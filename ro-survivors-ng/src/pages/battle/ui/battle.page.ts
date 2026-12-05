@@ -24,12 +24,15 @@ import {
   type BattleState,
 } from '../model/index';
 import { BattleScene } from '../lib/battle-scene';
+import { LevelUpPickerComponent } from '@widgets/level-up-picker';
+import type { BattlePickerState } from '../model/index';
 
 const STEP_MS = 1000 / 30;
 
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
 @Component({
   selector: 'app-battle',
+  imports: [LevelUpPickerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="battle-root">
@@ -41,6 +44,17 @@ const STEP_MS = 1000 / 30;
         <span data-testid="battle-kills">{{ hud().kills }}</span>
         <span data-testid="battle-combo">{{ hud().combo }}</span>
       </div>
+      @if (picker(); as p) {
+        <div class="picker-overlay">
+          <level-up-picker
+            [picker]="p"
+            (choose)="choosePicker($event)"
+            (reroll)="rerollPicker()"
+            (banish)="banishPicker($event)"
+            (focus)="focusPicker($event)"
+          />
+        </div>
+      }
       @if (error()) {
         <div class="battle-error">{{ error() }}</div>
       }
@@ -53,6 +67,7 @@ const STEP_MS = 1000 / 30;
       .battle-canvas { width: 100%; height: 100%; display: block; }
       .battle-hud { position: absolute; top: 8px; left: 8px; display: flex; gap: 12px; color: #fff; font-weight: 700; }
       .battle-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); }
+      .picker-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); }
     `,
   ],
 })
@@ -60,6 +75,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   @ViewChild('battleCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
 
   protected readonly hud = signal({ hp: 0, maxHp: 1, level: 1, elapsedSec: 0, kills: 0, combo: 0 });
+  protected readonly picker = signal<BattlePickerState | null>(null);
   protected readonly error = signal<string | undefined>(undefined);
 
   private readonly zone = inject(NgZone);
@@ -143,6 +159,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const intent = input.readIntent();
     const battleInput: BattleInput = { moveX: intent.move.x, moveY: intent.move.y };
     this.state = simulator.step(STEP_MS, battleInput);
+    this.picker.set(this.state.pendingPicker);
     if (this.state.phase === 'victory' || this.state.phase === 'defeat') {
       this.settle(this.state);
     }
@@ -169,6 +186,30 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       kills: state.wave.kills,
       combo: state.combo.count,
     });
+  }
+
+  protected choosePicker(index: number): void {
+    if (!this.simulator) return;
+    this.state = this.simulator.choosePickerOption(index);
+    this.picker.set(this.state.pendingPicker);
+  }
+
+  protected rerollPicker(): void {
+    if (!this.simulator) return;
+    this.state = this.simulator.rerollPicker();
+    this.picker.set(this.state.pendingPicker);
+  }
+
+  protected banishPicker(index: number): void {
+    if (!this.simulator) return;
+    this.state = this.simulator.banishPickerOption(index);
+    this.picker.set(this.state.pendingPicker);
+  }
+
+  protected focusPicker(index: number): void {
+    if (!this.simulator) return;
+    this.state = this.simulator.focusPickerOption(index);
+    this.picker.set(this.state.pendingPicker);
   }
 
   private settle(state: BattleState): void {
