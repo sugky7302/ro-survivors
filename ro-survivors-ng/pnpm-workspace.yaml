@@ -6,3 +6,6 @@ allowBuilds:
   esbuild: false
   lmdb: false
   msgpackr-extract: false
+
+# 固定 store 路徑。不同 agent 的預設 store 不同時，pnpm 會重新安裝 node_modules。
+storeDir: ../.pnpm-store
