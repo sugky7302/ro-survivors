@@ -1,0 +1,84 @@
+/**
+ * shared/lib/assets 公開 API。
+ * 提供 manifest 載入、路徑解析、256 色調色盤精靈、紙娃娃合成與 STR 特效動畫。
+ */
+export type {
+  AssetManifest,
+  CharacterGender,
+  DyeDefinition,
+  ManifestCardMeta,
+  ManifestCharactersSection,
+  ManifestEquipmentSection,
+  ManifestItemMeta,
+  PalettePartRef,
+} from './manifest.types';
+
+export {
+  DEFAULT_ASSET_BASE,
+  createConcurrencyLimiter,
+  getCreationClothRows,
+  getDyeDefinitions,
+  getHairStyleIds,
+  isValidClothRow,
+  normalizeAssetBase,
+  resolveAssetUrl,
+  resolveManifestBgmUrl,
+  resolveManifestCardImageUrl,
+  resolveManifestFxTextureUrl,
+  resolveManifestIconUrl,
+  resolveManifestItemArtUrl,
+  resolveManifestItemIconUrl,
+  resolveManifestMapUrl,
+  resolveManifestSoundUrl,
+  resolveRunItemIconUrl,
+  resolveStageBannerUrl,
+} from './asset-url';
+
+export {
+  AssetManifestService,
+  fetchAssetManifest,
+  isAssetManifest,
+  resolveStartupConcurrency,
+  runStartupPreload,
+  type FetchLike,
+  type LoadManifestOptions,
+} from './manifest-loader';
+
+export {
+  SpriteAssetLoader,
+  applyPaletteRow,
+  clampPaletteRow,
+  loadSpriteAsset,
+  sharedSpriteLoader,
+  type SpriteActionData,
+  type SpriteAsset,
+  type SpriteData,
+  type SpriteFrameEntry,
+} from './palette-swapper';
+
+export {
+  composePaperdollLayers,
+  getSpriteFrameEntry,
+  loadPaperdollEquipment,
+  resolveEquipmentPartPath,
+  resolveEquipmentSpritePaths,
+  selectEquipmentAttackAction,
+  type PaperdollEquipmentAssets,
+  type PaperdollEquipmentLook,
+  type PaperdollEquipmentPaths,
+  type PaperdollLayer,
+} from './paperdoll-composer';
+
+export {
+  StrAssetLoader,
+  sampleStrAnimation,
+  sampleStrLayer,
+  sharedStrLoader,
+  strAnimationDuration,
+  type StrAnimationAsset,
+  type StrAnimationData,
+  type StrEffectMetadata,
+  type StrKey,
+  type StrLayer,
+  type StrLayerPose,
+} from './str-animation';

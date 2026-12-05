@@ -1,0 +1,241 @@
+/**
+ * 角色紙娃娃裝備路徑解析與圖層合成純規則。
+ * 來源：build/soul_linker-JI7_ZzFw.js（fw=["단검","검","도끼"]、equipment / carts 結構）、
+ * 參考 my-ro-survivors/src/shared/lib/sprite-assets/equipment-sprites.ts 與 sprite-composition.ts。
+ */
+import { DEFAULT_ASSET_BASE } from './asset-url';
+import type { AssetManifest, CharacterGender } from './manifest.types';
+import {
+  loadSpriteAsset,
+  type SpriteAsset,
+  type SpriteData,
+} from './palette-swapper';
+
+/** 雙持武器組合鍵的固定排序（來源：soul_linker-JI7_ZzFw.js 的 fw）。 */
+const DUAL_WEAPON_ORDER = ['단검', '검', '도끼'] as const;
+
+export interface PaperdollEquipmentLook {
+  readonly bodyKey: string;
+  readonly gender: CharacterGender;
+  readonly headTop?: number;
+  readonly headMid?: number;
+  readonly headLow?: number;
+  readonly weapon?: number;
+  readonly shield?: number;
+  readonly offhand?: number;
+  readonly cart?: number;
+  /** 物品 ID 對應武器類型名稱（如 "단검"、"검"、"창"），用於雙持與同類武器備援解析。 */
+  readonly weaponTypes?: Readonly<Record<string, string>>;
+}
+
+export interface PaperdollEquipmentPaths {
+  readonly weapon?: string;
+  readonly shield?: string;
+  readonly headgear: readonly string[];
+  readonly cart?: string;
+}
+
+export interface PaperdollEquipmentAssets {
+  readonly weapon?: SpriteAsset;
+  readonly shield?: SpriteAsset;
+  readonly headgear: readonly SpriteAsset[];
+  readonly cart?: SpriteAsset;
+  readonly weaponType?: string;
+}
+
+export interface PaperdollLayer {
+  readonly role: string;
+  readonly asset: SpriteAsset;
+  readonly entry: readonly number[];
+  readonly dx: number;
+  readonly dy: number;
+  readonly order: number;
+}
+
+/** 從 manifest 解析單一裝備部件的 JSON 相對路徑。 */
+export function resolveEquipmentPartPath(
+  manifest: AssetManifest,
+  role: 'head' | 'weapon' | 'shield',
+  bodyKey: string,
+  gender: CharacterGender,
+  itemId: number,
+  weaponTypes?: Readonly<Record<string, string>>,
+): string | undefined {
+  if (role === 'head') {
+    return manifest.equipment.headgear[String(itemId)]?.[gender];
+  }
+  const table = role === 'weapon' ? manifest.equipment.weapons : manifest.equipment.shields;
+  const group = table[bodyKey]?.[gender];
+  if (!group) return undefined;
+  const direct = group[String(itemId)];
+  if (direct) return direct;
+  if (role !== 'weapon' || !weaponTypes) return undefined;
+
+  const targetType = weaponTypes[String(itemId)];
+  if (!targetType) return undefined;
+  return Object.entries(group).find(([otherId]) => weaponTypes[otherId] === targetType)?.[1];
+}
+
+/** 依角色裝備與手推車設定，從 manifest 解析所有紙娃娃部件路徑。 */
+export function resolveEquipmentSpritePaths(
+  manifest: AssetManifest,
+  look: PaperdollEquipmentLook,
+): PaperdollEquipmentPaths {
+  const { bodyKey, gender, weaponTypes } = look;
+
+  let weapon = look.weapon
+    ? resolveEquipmentPartPath(manifest, 'weapon', bodyKey, gender, look.weapon, weaponTypes)
+    : undefined;
+
+  if (look.weapon && look.offhand && weaponTypes) {
+    const mainType = weaponTypes[String(look.weapon)] ?? '';
+    const offType = weaponTypes[String(look.offhand)] ?? '';
+    const pairKey = [mainType, offType]
+      .sort(
+        (left, right) =>
+          DUAL_WEAPON_ORDER.indexOf(left as (typeof DUAL_WEAPON_ORDER)[number]) -
+          DUAL_WEAPON_ORDER.indexOf(right as (typeof DUAL_WEAPON_ORDER)[number]),
+      )
+      .join('_');
+    const dualPath = manifest.equipment.dual[bodyKey]?.[gender]?.[pairKey];
+    if (dualPath) {
+      weapon = dualPath;
+    }
+  }
+
+  const shield = look.shield
+    ? resolveEquipmentPartPath(manifest, 'shield', bodyKey, gender, look.shield)
+    : undefined;
+
+  const headgear = [look.headLow, look.headMid, look.headTop]
+    .filter((id): id is number => typeof id === 'number' && id > 0)
+    .map((id) => resolveEquipmentPartPath(manifest, 'head', bodyKey, gender, id))
+    .filter((path): path is string => typeof path === 'string');
+
+  const cart =
+    typeof look.cart === 'number' && look.cart >= 0 && look.cart < manifest.carts.length
+      ? manifest.carts[look.cart]
+      : undefined;
+
+  return { weapon, shield, headgear, cart };
+}
+
+/** 依武器類型與動作可用性決定攻擊動畫名稱。 */
+export function selectEquipmentAttackAction(
+  equipment: PaperdollEquipmentAssets | undefined,
+): string {
+  if (!equipment?.weapon) return 'attack';
+  const weaponData = equipment.weapon.data;
+  const isSpear = equipment.weaponType === '창' || equipment.weaponType === '양손창';
+  const choices: readonly [string, string] = isSpear
+    ? ['attack3', 'attack2']
+    : ['attack2', 'attack3'];
+
+  const hasVisibleFrame = (actionName: string): boolean => {
+    const action = weaponData.actions[actionName];
+    if (!action) return false;
+    return action.dirs.some((dirSequence) =>
+      dirSequence.some((entry) => {
+        const frameIndex = Array.isArray(entry) ? entry[0] : entry;
+        const frame = typeof frameIndex === 'number' ? weaponData.frames[frameIndex] : undefined;
+        return !!frame && (frame[2] ?? 0) * (frame[3] ?? 0) > 16;
+      }),
+    );
+  };
+
+  return hasVisibleFrame(choices[0]) || !hasVisibleFrame(choices[1]) ? choices[0] : choices[1];
+}
+
+/** 取得精靈在指定動作、方向與影格的繪製條目 `[frameIndex, anchorX, anchorY]`。 */
+export function getSpriteFrameEntry(
+  data: SpriteData,
+  action: string,
+  direction: number,
+  frame: number,
+): number[] | undefined {
+  const animation = data.actions[action] ?? data.actions['idle'];
+  if (!animation || animation.dirs.length === 0) return undefined;
+  const dirIndex = ((direction % animation.dirs.length) + animation.dirs.length) % animation.dirs.length;
+  const sequence = animation.dirs[dirIndex];
+  if (!sequence || sequence.length === 0) return undefined;
+  const seqIndex = action === 'idle' || action === 'sit' ? 0 : Math.abs(frame) % sequence.length;
+  const rawEntry = sequence[seqIndex];
+  if (rawEntry === undefined) return undefined;
+  const values = Array.isArray(rawEntry) ? [...rawEntry] : [rawEntry, 0, 0];
+  const frameIndex = values[0];
+  if (typeof frameIndex !== 'number' || frameIndex < 0 || !data.frames[frameIndex]) {
+    return undefined;
+  }
+  return values;
+}
+
+/**
+ * 依角色方向與影格合成紙娃娃全部圖層並按繪製順序（order）由後到前排序。
+ * 方向 2~5（側面至背面）時盾牌位於身體後方（order 1.5），其餘方向位於最前方（order 8）。
+ */
+export function composePaperdollLayers(
+  body: SpriteAsset,
+  head: SpriteAsset | undefined,
+  equipment: PaperdollEquipmentAssets | undefined,
+  action: string,
+  direction: number,
+  frame: number,
+): PaperdollLayer[] {
+  const bodyEntry = getSpriteFrameEntry(body.data, action, direction, frame);
+  if (!bodyEntry) return [];
+
+  const layers: PaperdollLayer[] = [
+    { role: 'body', asset: body, entry: bodyEntry, dx: 0, dy: 0, order: 2 },
+  ];
+
+  const appendLayer = (
+    role: string,
+    asset: SpriteAsset | undefined,
+    anchorToHead: boolean,
+    order: number,
+  ): void => {
+    if (!asset) return;
+    const entry = getSpriteFrameEntry(asset.data, action, direction, frame);
+    if (!entry) return;
+    const dx = anchorToHead ? (bodyEntry[1] ?? 0) - (entry[1] ?? 0) : 0;
+    const dy = anchorToHead ? (bodyEntry[2] ?? 0) - (entry[2] ?? 0) : 0;
+    layers.push({ role, asset, entry, dx, dy, order });
+  };
+
+  const normalizedDir = ((direction % 8) + 8) % 8;
+  const shieldBehindBody = normalizedDir >= 2 && normalizedDir <= 5;
+  const cartBehindBody = normalizedDir <= 2 || normalizedDir === 7;
+
+  appendLayer('cart', equipment?.cart, false, cartBehindBody ? 1 : 9);
+  appendLayer('head', head, true, 3);
+  for (const [index, headgearAsset] of (equipment?.headgear ?? []).entries()) {
+    appendLayer(`headgear${index}`, headgearAsset, true, 4 + index);
+  }
+  appendLayer('weapon', equipment?.weapon, false, 7);
+  appendLayer('shield', equipment?.shield, false, shieldBehindBody ? 1.5 : 8);
+
+  return layers.sort((left, right) => left.order - right.order);
+}
+
+/** 批次載入指定角色外觀對應的裝備與手推車精靈資源。 */
+export async function loadPaperdollEquipment(
+  manifest: AssetManifest,
+  look: PaperdollEquipmentLook,
+  base: string = DEFAULT_ASSET_BASE,
+): Promise<PaperdollEquipmentAssets> {
+  const paths = resolveEquipmentSpritePaths(manifest, look);
+  const loadOptional = (path: string | undefined): Promise<SpriteAsset | undefined> =>
+    path ? loadSpriteAsset(path, 0, base) : Promise.resolve(undefined);
+
+  const [weapon, shield, cart, ...headgear] = await Promise.all([
+    loadOptional(paths.weapon),
+    loadOptional(paths.shield),
+    loadOptional(paths.cart),
+    ...paths.headgear.map((path) => loadSpriteAsset(path, 0, base)),
+  ]);
+
+  const weaponType =
+    look.weapon && look.weaponTypes ? look.weaponTypes[String(look.weapon)] : undefined;
+
+  return { weapon, shield, cart, headgear, weaponType };
+}
