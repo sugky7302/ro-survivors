@@ -7,6 +7,7 @@ export const routes: Routes = [
     path: 'characters',
     loadComponent: () => import('@pages/character-select').then((m) => m.CharactersComponent),
   },
+  { path: 'battle', loadComponent: () => import('@pages/battle').then((m) => m.BattlePage) },
   { path: 'town', loadComponent: () => import('@pages/plaza').then((m) => m.TownComponent) },
   {
     path: 'talents',
