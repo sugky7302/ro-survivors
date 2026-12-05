@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { defToDamageReduction, getRefineMultiplier } from '@entities/item';
+import { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_TARGET_CAP } from '@entities/skill';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import {
@@ -224,7 +225,7 @@ import {
                 @for (t of curveTops; track t.label) {
                   <div class="wk-tope">
                     <b>{{ t.label | translate }}</b>
-                    <span class="wk-tope-v">{{ t.tope }}</span>
+                    <span class="wk-tope-v">{{ t.tope }}@if (t.topeExtra) { ({{ t.topeExtra.key | translate }} {{ t.topeExtra.value }})}</span>
                     @if (t.note) {
                       <small>{{ t.note | translate }}</small>
                     }
@@ -798,19 +799,24 @@ export class WikiDialogComponent {
   ] as const;
 
   /** 原作 curves 章節（Valores decrecientes）的頂蓋表。 */
-  readonly curveTops = [
+  readonly curveTops: readonly {
+    readonly label: string;
+    readonly tope: string;
+    readonly topeExtra?: { readonly key: string; readonly value: string };
+    readonly note?: string;
+  }[] = [
     { label: 'Reducción de daño', tope: '60%', note: '75% contando buffs temporales' },
     { label: 'Flee', tope: '50%', note: 'AGI 0,2% y LUK 0,1% por punto' },
     { label: 'Robo de vida', tope: '3% de la vida/s', note: 'lo que pase no cura' },
     { label: 'Descuento de cofres', tope: '60%', note: '' },
     { label: 'Área', tope: '+200%', note: 'lo de la partida, curva suave; el equipo y los talentos, enteros encima' },
     { label: 'Alcance y velocidad', tope: '+200%', note: 'lo de la partida, curva suave; el equipo y los talentos, enteros encima' },
-    { label: '+Proyectiles por cartas', tope: '—', note: 'ataque básico a distancia y Arrow Repel; Deity, talentos y equipo aparte' },
-    { label: '+Pulsos por cartas', tope: '—', note: 'skills con pulsos o andanadas (Arrow Shower, Arrow Rain, Zeny Rain…); talentos, Deity y mejoras de la Endless Tower aparte' },
-    { label: '+Objetivos por cartas', tope: '—', note: 'todas las skills; talentos, Deity y mejoras de la Endless Tower aparte' },
+    { label: '+Proyectiles por cartas', tope: `+${CARD_PROJECTILE_CAP}`, note: 'ataque básico a distancia y Arrow Repel; Deity, talentos y equipo aparte' },
+    { label: '+Pulsos por cartas', tope: `+${CARD_PULSE_CAP}`, note: 'skills con pulsos o andanadas (Arrow Shower, Arrow Rain, Zeny Rain…); talentos, Deity y mejoras de la Endless Tower aparte' },
+    { label: '+Objetivos por cartas', tope: `+${CARD_TARGET_CAP}`, topeExtra: { key: 'ataque básico cuerpo a cuerpo', value: `+${CARD_MELEE_BASIC_TARGET_CAP}` }, note: 'todas las skills; talentos, Deity y mejoras de la Endless Tower aparte' },
     { label: 'Perforación', tope: '75% (8 enemigos más)', note: 'es una probabilidad por enemigo: 2–10% por carta, 10% el Deity, 20% el Archer con arco' },
     { label: 'Enfriamiento', tope: 'nunca 0', note: 'cada punto rinde menos' },
-  ] as const;
+  ];
 
   /** 原作 survival 章節（Defensa y estados）的九種異常狀態。 */
   readonly survivalStates = [
