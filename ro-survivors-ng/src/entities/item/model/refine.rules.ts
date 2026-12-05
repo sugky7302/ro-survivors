@@ -1,6 +1,6 @@
 /**
  * 裝備精煉與基礎數值計算純規則（對應 bundle R5, pb, ic, j_, ed, C_, B_, kn, D_）。
- * 所有函式皆為無副作用純函式，精煉失敗不降級、不損毀。
+ * 所有函式皆為無副作用純函式；精煉失敗不降級，但超過安全值（+4）失敗會爆裝銷毀。
  */
 
 import { EQUIPMENT_CATALOG } from './data/equipment.data';
@@ -188,6 +188,7 @@ export function attemptRefine(
     return {
       attempted: false,
       success: false,
+      destroyed: false,
       fromLevel,
       toLevel: fromLevel,
       oreId: null,
@@ -199,13 +200,20 @@ export function attemptRefine(
   const oreId = getRefineOreId(kind, nextLevel);
   const chance = getRefineSuccessRate(nextLevel);
   const success = rng() * 100 < chance;
+  // 爆裝：超過安全值（+4）且失敗時銷毀，鑲嵌卡片一併銷毀（不退回）。
+  const destroyed = !success && nextLevel > SAFE_REFINE_LEVEL;
   return {
     attempted: true,
     success,
+    destroyed,
     fromLevel,
     toLevel: success ? nextLevel : fromLevel,
     oreId,
     chance,
-    instance: success ? { ...instance, refine: nextLevel } : instance,
+    instance: success
+      ? { ...instance, refine: nextLevel }
+      : destroyed
+        ? { ...instance, cards: [] }
+        : instance,
   };
 }

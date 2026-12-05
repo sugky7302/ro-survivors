@@ -174,6 +174,8 @@ export interface RefineOreDefinition {
 export interface RefineAttemptResult {
   readonly attempted: boolean;
   readonly success: boolean;
+  /** 精煉失敗且超過安全值時爆裝銷毀。 */
+  readonly destroyed: boolean;
   readonly fromLevel: number;
   readonly toLevel: number;
   readonly oreId: RefineOreId | null;

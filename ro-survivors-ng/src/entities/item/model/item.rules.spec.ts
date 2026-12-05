@@ -176,16 +176,20 @@ describe('entities/item 精煉與基礎數值規則', () => {
     expect(getRefineSellRefund('weapon', 5)).toBe(48);
   });
 
-  it('精煉嘗試為不可變純函式，失敗不降級、滿級不可再精煉', () => {
-    const inst = { uid: 'w-1', itemId: 1104, refine: 4, cards: [null] as readonly (number | null)[] };
-    const fail = attemptRefine(inst, () => 0.95); // +5 成功率 90% -> 失敗
+  it('精煉嘗試為不可變純函式，失敗爆裝銷毀，滿級不可再精煉', () => {
+    const inst = { uid: 'w-1', itemId: 1104, refine: 4, cards: [4305] as readonly (number | null)[] };
+    const fail = attemptRefine(inst, () => 0.95); // +5 成功率 90% -> 失敗 -> 爆裝
     expect(fail.attempted).toBe(true);
     expect(fail.success).toBe(false);
+    expect(fail.destroyed).toBe(true);
     expect(fail.toLevel).toBe(4);
-    expect(fail.instance).toBe(inst);
+    expect(fail.instance.cards).toEqual([]); // 卡片一併銷毀，不退回
+    expect(inst.cards).toEqual([4305]); // 原輸入不可變
+    expect(inst.refine).toBe(4);
 
     const pass = attemptRefine(inst, () => 0.1);
     expect(pass.success).toBe(true);
+    expect(pass.destroyed).toBe(false);
     expect(pass.toLevel).toBe(5);
     expect(pass.instance.refine).toBe(5);
     expect(inst.refine).toBe(4);
