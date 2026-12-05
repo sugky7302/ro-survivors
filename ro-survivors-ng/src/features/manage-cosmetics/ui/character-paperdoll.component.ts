@@ -1,0 +1,168 @@
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  DestroyRef,
+  DOCUMENT,
+  ElementRef,
+  inject,
+  input,
+  NgZone,
+  signal,
+  viewChild,
+} from '@angular/core';
+import type { GearInstance } from '@entities/account-stash';
+import type { CharacterV1 } from '@entities/character';
+import type { WornCosmetics } from '@entities/cosmetics';
+import {
+  AssetManifestService,
+  composePaperdollLayers,
+  loadPaperdollEquipment,
+  loadSpriteAsset,
+} from '@shared/lib/assets';
+import type { PaperdollEquipmentAssets, SpriteAsset } from '@shared/lib/assets';
+import { TranslatePipe } from '@shared/lib/i18n';
+import { buildPaperdollLook, previewPose } from '../model/paperdoll-appearance';
+
+interface PaperdollFrame {
+  readonly body: SpriteAsset;
+  readonly head?: SpriteAsset;
+  readonly equipment?: PaperdollEquipmentAssets;
+}
+
+@Component({
+  selector: 'ro-character-paperdoll',
+  imports: [TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <canvas
+      #canvas
+      [width]="width()"
+      [height]="height()"
+      role="img"
+      [attr.aria-label]="'Personaje' | translate"
+    ></canvas>
+    @if (failed()) {
+      <small role="status">{{ 'No se pudo cargar la vista previa.' | translate }}</small>
+    }
+  `,
+  styles: `
+    :host {
+      display: grid;
+      justify-items: center;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+    }
+    small {
+      color: var(--ro-muted);
+    }
+  `,
+})
+export class CharacterPaperdollComponent {
+  readonly character = input.required<CharacterV1>();
+  readonly inventory = input<readonly GearInstance[]>([]);
+  readonly worn = input<WornCosmetics>({});
+  readonly direction = input(0);
+  readonly width = input(176);
+  readonly height = input(220);
+  private readonly assets = inject(AssetManifestService);
+  private readonly document = inject(DOCUMENT);
+  private readonly zone = inject(NgZone);
+  private readonly destroy = inject(DestroyRef);
+  private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly frame = signal<PaperdollFrame | null>(null);
+  protected readonly failed = signal(false);
+  private readonly inputs = computed(() => {
+    const character = this.character();
+    return { character, inventory: this.inventory(), worn: this.worn() };
+  });
+
+  constructor() {
+    effect((cleanup) => {
+      const { character, inventory, worn } = this.inputs();
+      let cancelled = false;
+      cleanup(() => {
+        cancelled = true;
+      });
+      this.failed.set(false);
+      void this.assets
+        .load()
+        .then(async (manifest) => {
+          const look = buildPaperdollLook(manifest, character, inventory, worn);
+          const { hair, hairColor, cloth, gender } = character.look;
+          const body = manifest.characters.bodies[look.bodyKey]?.[gender];
+          const head = manifest.characters.heads[gender]?.[hair];
+          if (!body) throw new Error('找不到角色精靈。');
+          const base = this.assets.base();
+          const [bodySprite, headSprite, equipment] = await Promise.all([
+            loadSpriteAsset(body.json, cloth, base),
+            head ? loadSpriteAsset(head.json, hairColor, base).catch(() => undefined) : undefined,
+            loadPaperdollEquipment(manifest, look, base).catch(() => undefined),
+          ]);
+          if (!cancelled) this.frame.set({ body: bodySprite, head: headSprite, equipment });
+        })
+        .catch(() => {
+          if (cancelled) return;
+          this.frame.set(null);
+          this.failed.set(true);
+        });
+    });
+
+    effect(() => this.draw(0));
+    afterNextRender(() => {
+      const view = this.document.defaultView;
+      if (!view || view.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      let frameIndex = 0;
+      const timer = this.zone.runOutsideAngular(() =>
+        view.setInterval(() => this.draw(++frameIndex), 120),
+      );
+      this.destroy.onDestroy(() => view.clearInterval(timer));
+    });
+  }
+
+  private draw(frameIndex: number): void {
+    const frame = this.frame();
+    const canvas = this.canvas()?.nativeElement;
+    const direction = this.direction();
+    const width = this.width();
+    const height = this.height();
+    if (!canvas) return;
+    if (!frame) {
+      canvas.width = width;
+      return;
+    }
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.clearRect(0, 0, width, height);
+    context.imageSmoothingEnabled = false;
+    const scale = Math.min(width / 80, height / 92, 2.35);
+    for (const { asset, entry, dx, dy } of composePaperdollLayers(
+      frame.body,
+      frame.head,
+      frame.equipment,
+      previewPose(frame.equipment),
+      direction,
+      frameIndex,
+    )) {
+      const [sx, sy, sw, sh, ox = 0, oy = 0] = asset.data.frames[entry[0]];
+      if (sw <= 0 || sh <= 0) continue;
+      context.drawImage(
+        asset.image,
+        sx,
+        sy,
+        sw,
+        sh,
+        Math.round(width / 2 + (dx - ox) * scale),
+        Math.round(height * 0.76 + (dy - oy) * scale),
+        sw * scale,
+        sh * scale,
+      );
+    }
+  }
+}

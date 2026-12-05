@@ -1,0 +1,111 @@
+<div class="filters" role="group" [attr.aria-label]="'Cosméticos' | translate">
+  @for (entry of slots; track entry) {
+    <button
+      roButton
+      type="button"
+      size="small"
+      [active]="entry === slot()"
+      [attr.aria-pressed]="entry === slot()"
+      (click)="selectSlot(entry)"
+    >
+      {{ slotLabels[entry] | translate }}
+    </button>
+  }
+  <label
+    ><input
+      #owned
+      type="checkbox"
+      [checked]="onlyOwned()"
+      (change)="onlyOwned.set(owned.checked)"
+    />{{ 'Tienes {n}' | translate: { n: collection().owned.length } }}</label
+  >
+</div>
+<div class="cos-layout">
+  <div>
+    <div class="cos-grid" role="group" [attr.aria-label]="slotLabels[slot()] | translate">
+      <button
+        roButton
+        type="button"
+        size="small"
+        [active]="candidate() === null"
+        (click)="candidate.set(null)"
+      >
+        {{ 'Tu equipo' | translate }}
+      </button>
+      @if (canHide()) {
+        <button
+          roButton
+          type="button"
+          size="small"
+          [active]="candidate() === 0"
+          (click)="candidate.set(0)"
+        >
+          {{ 'Ocultar' | translate }}
+        </button>
+      }
+      @for (entry of entries(); track entry.id) {
+        <button
+          roButton
+          type="button"
+          size="small"
+          [class.unowned]="!owns().has(entry.id)"
+          [active]="candidate() === entry.id"
+          [attr.aria-pressed]="candidate() === entry.id"
+          [attr.aria-label]="name(entry.id) | translate"
+          [attr.title]="name(entry.id) | translate"
+          (click)="candidate.set(entry.id)"
+        >
+          <img [src]="icon(entry.id)" alt="" />
+          @if (!owns().has(entry.id)) {
+            <small aria-hidden="true">🔒</small>
+          }
+        </button>
+      }
+    </div>
+    <div class="info-panel" aria-live="polite">
+      @if (candidateDefinition(); as definition) {
+        <b>{{ name(definition.id) | translate }}</b> · {{ source(definition) }}
+      }
+      @if (candidate() !== undefined) {
+        <button
+          roButton
+          size="small"
+          variant="primary"
+          type="button"
+          [disabled]="!canWear(candidate() ?? null)"
+          (click)="apply(candidate() ?? null)"
+        >
+          {{ (candidate() === current()[slot()] ? 'Puesto' : 'Ponérselo') | translate }}
+        </button>
+      }
+    </div>
+  </div>
+  <div class="preview">
+    <ro-character-paperdoll
+      [character]="character()"
+      [inventory]="inventory()"
+      [worn]="preview()"
+      [direction]="direction()"
+    />
+    <div class="btn-row">
+      <button
+        roButton
+        type="button"
+        size="small"
+        [attr.aria-label]="'Girar' | translate"
+        (click)="rotate(1)"
+      >
+        ⟲
+      </button>
+      <button
+        roButton
+        type="button"
+        size="small"
+        [attr.aria-label]="'Girar' | translate"
+        (click)="rotate(-1)"
+      >
+        ⟳
+      </button>
+    </div>
+  </div>
+</div>
