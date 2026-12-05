@@ -1,0 +1,197 @@
+/**
+ * 角色面板 — 天賦分頁（#cp-tab-talents）。
+ * 複用 features/talent-tree 之 TalentTreeBoardComponent，支援一轉／二轉頁籤切換、加退點、免費重置天賦與 200 卡普拉重置二轉專精。
+ */
+
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import type { AccountStash } from '@entities/account-stash';
+import type { Character } from '@entities/character';
+import { getEquipmentById } from '@entities/item';
+import {
+  SPEC_RESET_KAFRA_COST,
+  TALENT_JOB_META,
+  getJobLineage,
+  getRemainingTalentPoints,
+  getTalentPointsBudget,
+  getTotalSpentPoints,
+} from '@entities/talent';
+import { TalentTreeBoardComponent } from '@features/talent-tree';
+import { TranslatePipe } from '@shared/lib/i18n';
+import { RoButtonDirective } from '@shared/ui';
+
+@Component({
+  selector: 'ro-talents-tab',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TalentTreeBoardComponent, RoButtonDirective, TranslatePipe],
+  template: `
+    @if (lineageJobs().length > 1) {
+      <div class="job-switch">
+        @for (jobId of lineageJobs(); track jobId) {
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="activeJobId() === jobId"
+            (click)="activeJobId.set(jobId)"
+          >
+            <span>{{ jobId | translate }}</span>
+            <span class="pts-tag">
+              {{ remainingFor(jobId) }} / {{ budgetFor(jobId) }}
+            </span>
+          </button>
+        }
+      </div>
+    }
+
+    <ro-talent-tree-board
+      [treeJobId]="activeJobId()"
+      [currentJobId]="character().job"
+      [jobLevel]="character().jobLevel"
+      [allocations]="character().talents"
+      [lockedSpec]="effectiveLockedSpec()"
+      [equippedWeaponType]="equippedWeaponType()"
+      [hasShield]="hasShield()"
+      instanceId="cp-tt"
+      (nodeAllocate)="allocateTalent.emit($event)"
+      (nodeDeallocate)="deallocateTalent.emit($event)"
+    />
+
+    <div class="btn-row cp-reset-row">
+      <span class="muted">
+        {{ 'Clic: añadir punto · Clic derecho: quitar' | translate }}
+      </span>
+      <span class="spacer"></span>
+      @if (showSpecReset()) {
+        <button
+          type="button"
+          roButton
+          size="small"
+          [disabled]="stash().kafra < specResetCost"
+          (click)="resetSpec.emit()"
+        >
+          {{ 'Reiniciar especialización' | translate }} ({{ specResetCost }} Kafra)
+        </button>
+      }
+      <button
+        type="button"
+        roButton
+        size="small"
+        [disabled]="spentInActiveJob() === 0"
+        (click)="resetTalents.emit(activeJobId())"
+      >
+        {{ 'Reiniciar talentos' | translate }}
+      </button>
+    </div>
+  `,
+  styles: `
+    .job-switch {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--ro-line);
+      background: #fff;
+      color: var(--ro-text);
+      font: inherit;
+      font-size: var(--fs-sm);
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--ro-blue-2);
+      border-color: var(--ro-blue-3);
+      color: #fff;
+    }
+
+    .pts-tag {
+      font-size: var(--fs-xs);
+      opacity: 0.85;
+    }
+
+    .cp-reset-row {
+      margin-top: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      font-size: var(--fs-xs);
+      color: var(--ro-muted);
+    }
+  `,
+})
+export class TalentsTabComponent {
+  readonly character = input.required<Character>();
+  readonly stash = input.required<AccountStash>();
+
+  readonly allocateTalent = output<string>();
+  readonly deallocateTalent = output<string>();
+  readonly resetTalents = output<string>();
+  readonly resetSpec = output<void>();
+
+  readonly specResetCost = SPEC_RESET_KAFRA_COST;
+  readonly activeJobId = signal<string>('swordsman');
+
+  readonly lineageJobs = computed(() => getJobLineage(this.character().job));
+
+  constructor() {
+    effect(() => {
+      const lineage = this.lineageJobs();
+      const cur = this.activeJobId();
+      if (!lineage.includes(cur)) {
+        this.activeJobId.set(this.character().job);
+      }
+    });
+  }
+
+  readonly effectiveLockedSpec = computed(() => {
+    const job = this.activeJobId();
+    const isSecond = (TALENT_JOB_META[job]?.rank ?? 1) >= 2;
+    return isSecond ? this.character().spec : undefined;
+  });
+
+  readonly showSpecReset = computed(() => {
+    const char = this.character();
+    const isSecond = (TALENT_JOB_META[char.job]?.rank ?? 1) >= 2;
+    return isSecond && char.spec !== undefined;
+  });
+
+  readonly spentInActiveJob = computed(() =>
+    getTotalSpentPoints(this.character().talents, this.activeJobId()),
+  );
+
+  readonly equippedWeaponType = computed<string | null>(() => {
+    const uid = this.character().equipped['weapon'];
+    if (!uid) return null;
+    const gear = this.stash().inventory.find((g) => g.uid === uid);
+    return gear ? (getEquipmentById(gear.itemId)?.wtype ?? null) : null;
+  });
+
+  readonly hasShield = computed<boolean>(() => Boolean(this.character().equipped['shield']));
+
+  remainingFor(jobId: string): number {
+    const char = this.character();
+    return getRemainingTalentPoints(char.job, char.jobLevel, char.talents, jobId);
+  }
+
+  budgetFor(jobId: string): number {
+    const char = this.character();
+    return getTalentPointsBudget(char.job, char.jobLevel, jobId);
+  }
+}

@@ -1,0 +1,419 @@
+/**
+ * 角色綜合面板純規則函式：裝備分數、衍生屬性、穿卸裝備、販賣、新裝備紅點。
+ * 組合 entities/item、entities/card、entities/jewel、entities/talent、entities/character、entities/account-stash、entities/job。
+ */
+
+import {
+  removeGearSafely,
+  type AccountStash,
+  type EquipmentReference,
+  type GearInstance,
+} from '@entities/account-stash';
+import { getCardById, scoreCardSlots } from '@entities/card';
+import {
+  PRIMARY_STATS,
+  type Character,
+  type PrimaryStat,
+} from '@entities/character';
+import {
+  EQUIPMENT_SLOTS,
+  calculateItemGearScore,
+  canEquipInSlot,
+  computeRefinedBaseStats,
+  defToDamageReduction,
+  getAffixStatEffects,
+  getEffectiveItemTier,
+  getEquipmentById,
+  getRareImplicitEffects,
+  getRefineKind,
+  getRefineMultiplier,
+  getRefineSellRefund,
+  isTwoHandedWeapon,
+  type EquipmentSlotId,
+  type GearAffix,
+  type ItemTier,
+} from '@entities/item';
+import {
+  JEWEL_FIXED_STAT_TO_PLAYER_STAT,
+  JEWEL_TWO_HANDED_MULTIPLIER,
+  getJewelValue,
+  parseJewelKey,
+  scoreJewelSlots,
+  type FixedJewelStatKey,
+} from '@entities/jewel';
+import { getJob, type JobId } from '@entities/job';
+import { getJobLineage, getTalentById } from '@entities/talent';
+import type { DerivedCombatStats } from './character-panel.types';
+
+/** 檢查指定職業（含一轉血統）是否可穿戴該裝備 */
+export function canJobEquipItem(jobId: string, itemId: number): boolean {
+  const def = getEquipmentById(itemId);
+  if (!def) return false;
+  if (!def.jobs || def.jobs.length === 0) return true;
+  const lineage = getJobLineage(jobId);
+  return lineage.some((j) => def.jobs!.includes(j));
+}
+
+function asGearAffixes(raw: readonly unknown[] | undefined): readonly GearAffix[] | undefined {
+  if (!raw) return undefined;
+  return raw as readonly GearAffix[];
+}
+
+function asJewelKeys(raw: readonly unknown[] | undefined): readonly (string | null)[] | undefined {
+  if (!raw) return undefined;
+  return raw as readonly (string | null)[];
+}
+
+/** 計算單件裝備含卡片與寶石的總裝備分數（對應 bundle Xo） */
+export function computeGearInstanceScore(gear: GearInstance, jobId: string): number {
+  const def = getEquipmentById(gear.itemId);
+  if (!def) return 0;
+  const cardSum = scoreCardSlots(gear.cards, jobId);
+  const jewelMult = isTwoHandedWeapon(def) ? JEWEL_TWO_HANDED_MULTIPLIER : 1;
+  const jewelSum = scoreJewelSlots(asJewelKeys(gear.jewels), jobId, jewelMult);
+  return calculateItemGearScore(
+    {
+      itemId: gear.itemId,
+      quality: gear.quality,
+      tier: gear.tier,
+      refine: gear.refine,
+      affixes: asGearAffixes(gear.affixes),
+    },
+    jobId,
+    { cardScoresSum: cardSum, jewelScoresSum: jewelSum },
+  );
+}
+
+/** 計算角色全身已穿戴裝備之總裝備分數（對應 bundle hl） */
+export function computeCharacterGearScore(character: Character, stash: AccountStash): number {
+  let total = 0;
+  for (const slot of EQUIPMENT_SLOTS) {
+    const uid = character.equipped[slot.id];
+    if (!uid) continue;
+    const gear = stash.inventory.find((item) => item.uid === uid);
+    if (gear) {
+      total += computeGearInstanceScore(gear, character.job);
+    }
+  }
+  return total;
+}
+
+/**
+ * 計算角色衍生實戰屬性（對齊 bundle K5 / MJ）。
+ * 彙總職業基底 + 角色六維 + 穿戴裝備（含基礎攻防、靜態詞條、隱性詞條、隨機詞綴、精煉）+ 卡片 + 寶石 + 天賦。
+ */
+export function computeDerivedCombatStats(
+  character: Character,
+  stash: AccountStash,
+): DerivedCombatStats {
+  const jobDef = getJob(character.job as JobId);
+  const baseHp = jobDef?.hp ?? 100;
+  const baseArmor = jobDef?.armor ?? 0;
+  const scaling = jobDef?.scaling ?? 'melee';
+
+  const stats: Record<string, number> = {
+    str: character.stats.str,
+    agi: character.stats.agi,
+    vit: character.stats.vit,
+    int: character.stats.int,
+    dex: character.stats.dex,
+    luk: character.stats.luk,
+    atk: 0,
+    matk: 0,
+    def: 0,
+    armor: baseArmor,
+    maxHp: baseHp,
+    maxHpPct: 0,
+    damageMult: 1,
+    damageReduction: 0,
+    critChance: 0.03,
+    critMult: 1.6,
+    flee: 0,
+    speedMult: 1,
+    areaMult: 1,
+    haste: 0,
+    castHaste: 0,
+    regen: 0,
+    discovery: 0,
+  };
+
+  const addEffect = (stat: string, delta: number) => {
+    stats[stat] = (stats[stat] ?? 0) + delta;
+  };
+
+  // 1. 穿戴裝備（基礎攻防 + 靜態詞條 + 隱性詞條 + 隨機詞綴 + 精煉倍率 + 卡片 + 固定屬性寶石）
+  for (const slot of EQUIPMENT_SLOTS) {
+    const uid = character.equipped[slot.id];
+    if (!uid) continue;
+    const gear = stash.inventory.find((item) => item.uid === uid);
+    if (!gear) continue;
+    const def = getEquipmentById(gear.itemId);
+    if (!def) continue;
+
+    const tier: ItemTier = getEffectiveItemTier(gear, 1);
+    const refineMult = getRefineMultiplier(gear.refine ?? 0);
+    const baseStats = computeRefinedBaseStats(gear);
+    addEffect('atk', baseStats.atk);
+    addEffect('matk', baseStats.matk);
+    addEffect('def', baseStats.def);
+
+    for (const bonus of def.bonuses) {
+      for (const eff of bonus.effects) {
+        addEffect(eff.stat, eff.value * refineMult);
+      }
+    }
+    for (const eff of getRareImplicitEffects(gear.itemId, tier)) {
+      addEffect(eff.stat, eff.value * refineMult);
+    }
+    for (const eff of getAffixStatEffects(asGearAffixes(gear.affixes))) {
+      addEffect(eff.stat, eff.value * refineMult);
+    }
+
+    for (const cardId of gear.cards) {
+      if (!cardId) continue;
+      const card = getCardById(cardId);
+      if (!card) continue;
+      for (const bonus of card.bonuses) {
+        for (const eff of bonus.effects) {
+          addEffect(eff.stat, eff.value);
+        }
+      }
+    }
+
+    const jewelMult = isTwoHandedWeapon(def) ? JEWEL_TWO_HANDED_MULTIPLIER : 1;
+    for (const jewelKey of asJewelKeys(gear.jewels) ?? []) {
+      if (!jewelKey) continue;
+      const parsed = parseJewelKey(jewelKey);
+      if (!parsed || parsed.color === 'r' || parsed.color === 'y') continue;
+      const playerStat = JEWEL_FIXED_STAT_TO_PLAYER_STAT[parsed.what as FixedJewelStatKey];
+      if (playerStat) {
+        addEffect(playerStat, getJewelValue(parsed, jewelMult));
+      }
+    }
+  }
+
+  // 2. 天賦屬性加成
+  for (const [talentId, rank] of Object.entries(character.talents)) {
+    if (rank <= 0) continue;
+    const node = getTalentById(talentId);
+    if (!node) continue;
+    if (node.statPerRank) {
+      for (const [stat, val] of Object.entries(node.statPerRank)) {
+        addEffect(stat, val * rank);
+      }
+    } else if (node.statByRank) {
+      const rankDeltas = node.statByRank[Math.min(rank, node.statByRank.length) - 1];
+      if (rankDeltas) {
+        for (const [stat, val] of Object.entries(rankDeltas)) {
+          addEffect(stat, val);
+        }
+      }
+    }
+  }
+
+  // 3. 六維轉衍生屬性（對應 bundle MJ / Q0 / Z0）
+  const str = Math.max(0, stats['str'] ?? 1);
+  const agi = Math.max(0, stats['agi'] ?? 1);
+  const vit = Math.max(0, stats['vit'] ?? 1);
+  const intel = Math.max(0, stats['int'] ?? 1);
+  const dex = Math.max(0, stats['dex'] ?? 1);
+  const luk = Math.max(0, stats['luk'] ?? 1);
+
+  const atkFinal =
+    scaling === 'ranged' ? (stats['atk'] ?? 0) + str + 3 * dex : (stats['atk'] ?? 0) + 3 * str;
+  const matkFinal = (stats['matk'] ?? 0) + 3 * intel;
+  const maxHpRaw = ((stats['maxHp'] ?? baseHp) + vit * 12) * (1 + (stats['maxHpPct'] ?? 0));
+  const defFinal = (stats['def'] ?? 0) + (stats['armor'] ?? 0) + vit * 0.5;
+  const totalDr = Math.min(0.6, (stats['damageReduction'] ?? 0) + defToDamageReduction(defFinal));
+  const totalFlee = Math.min(0.5, (stats['flee'] ?? 0) + agi * 0.005);
+  const totalCrit = (stats['critChance'] ?? 0.03) + luk * 0.003;
+  const totalHaste = (stats['haste'] ?? 0) + agi * 0.004;
+  const totalCastHaste = (stats['castHaste'] ?? 0) + dex * 0.005;
+  const totalSpeed = (stats['speedMult'] ?? 1) + agi * 0.002;
+  const totalRegen = (stats['regen'] ?? 0) + vit * 0.1;
+
+  return {
+    maxHp: Math.max(30, Math.round(maxHpRaw)),
+    atk: Math.round(atkFinal),
+    matk: Math.round(matkFinal),
+    def: Math.round(defFinal * 10) / 10,
+    damageReductionPct: Math.round(totalDr * 1000) / 10,
+    critChancePct: Math.round(totalCrit * 1000) / 10,
+    critMultPct: Math.round((stats['critMult'] ?? 1.6) * 100),
+    fleePct: Math.round(totalFlee * 1000) / 10,
+    speedMultPct: Math.round(totalSpeed * 100),
+    areaMultPct: Math.round((stats['areaMult'] ?? 1) * 100),
+    haste: Math.round(totalHaste * 100),
+    castHaste: Math.round(totalCastHaste * 100),
+    regen: Math.round(totalRegen * 10) / 10,
+    discoveryPct: Math.round((stats['discovery'] ?? 0) * 100),
+    damageMultPct: Math.round((stats['damageMult'] ?? 1) * 100),
+  };
+}
+
+/** 找出裝備若已被同帳號其他角色穿戴時的角色名稱 */
+export function findOtherHolderName(
+  uid: string,
+  characterId: string,
+  otherCharacters: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly equipped: Readonly<Record<string, string>>;
+  }[],
+): string | null {
+  const holder = otherCharacters.find(
+    (c) => c.id !== characterId && Object.values(c.equipped).includes(uid),
+  );
+  return holder?.name ?? null;
+}
+
+/**
+ * 穿戴指定裝備（純函式不可變）：
+ * - 自動檢查欄位、職業、他角佔用。
+ * - 雙手武器自動卸除盾牌；穿戴盾牌時若持有雙手武器則自動卸除雙手武器。
+ * - 若未指定 slotId 且裝備為飾品，優先填入空的 acc1 / acc2，皆滿則替換 acc1。
+ */
+export function equipGearItem(
+  character: Character,
+  stash: AccountStash,
+  uid: string,
+  targetSlotId?: EquipmentSlotId,
+  otherCharacters: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly equipped: Readonly<Record<string, string>>;
+  }[] = [],
+): { readonly ok: boolean; readonly character: Character; readonly slotId: EquipmentSlotId | null } {
+  const gear = stash.inventory.find((item) => item.uid === uid);
+  if (!gear) return { ok: false, character, slotId: null };
+  if (gear.owner && gear.owner !== character.id) return { ok: false, character, slotId: null };
+  if (findOtherHolderName(uid, character.id, otherCharacters)) {
+    return { ok: false, character, slotId: null };
+  }
+  const def = getEquipmentById(gear.itemId);
+  if (!def || !canJobEquipItem(character.job, gear.itemId)) {
+    return { ok: false, character, slotId: null };
+  }
+
+  let resolvedSlot: EquipmentSlotId | null = targetSlotId ?? null;
+  if (!resolvedSlot) {
+    if (def.slot === 'acc') {
+      resolvedSlot = !character.equipped['acc1']
+        ? 'acc1'
+        : !character.equipped['acc2']
+          ? 'acc2'
+          : 'acc1';
+    } else {
+      resolvedSlot = def.slot as EquipmentSlotId;
+    }
+  }
+  if (!canEquipInSlot(def, resolvedSlot)) {
+    return { ok: false, character, slotId: null };
+  }
+
+  const nextEquipped: Record<string, string> = { ...character.equipped };
+  // 若該件裝備已穿在另一飾品槽，先自原槽移除
+  for (const [k, v] of Object.entries(nextEquipped)) {
+    if (v === uid) delete nextEquipped[k];
+  }
+
+  if (resolvedSlot === 'weapon' && isTwoHandedWeapon(def)) {
+    delete nextEquipped['shield'];
+  } else if (resolvedSlot === 'shield' && nextEquipped['weapon']) {
+    const wep = stash.inventory.find((item) => item.uid === nextEquipped['weapon']);
+    if (wep && isTwoHandedWeapon(getEquipmentById(wep.itemId))) {
+      delete nextEquipped['weapon'];
+    }
+  }
+
+  nextEquipped[resolvedSlot] = uid;
+  return {
+    ok: true,
+    character: { ...character, equipped: nextEquipped },
+    slotId: resolvedSlot,
+  };
+}
+
+/** 卸除單一裝備欄位 */
+export function unequipGearSlot(character: Character, slotId: EquipmentSlotId): Character {
+  if (!character.equipped[slotId]) return character;
+  const next = { ...character.equipped };
+  delete next[slotId];
+  return { ...character, equipped: next };
+}
+
+/** 一鍵卸除角色全部已穿戴裝備 */
+export function stripAllEquippedGear(character: Character): Character {
+  if (Object.keys(character.equipped).length === 0) return character;
+  return { ...character, equipped: {} };
+}
+
+/** 計算裝備販售可得卡普拉點數（基礎價 + 精煉礦石折半返還） */
+export function computeGearSellPrice(gear: GearInstance): number {
+  const def = getEquipmentById(gear.itemId);
+  if (!def || def.starter) return 0;
+  const tier = getEffectiveItemTier(gear, 1);
+  const quality = gear.quality ?? 0;
+  const basePrice = Math.round(10 * tier * (1 + quality * 0.75));
+  const kind = getRefineKind(def);
+  const refineRefund = kind && gear.refine ? getRefineSellRefund(kind, gear.refine) : 0;
+  return basePrice + refineRefund;
+}
+
+/** 安全販賣裝備（經由 removeGearSafely 退回卡片、解除穿戴並加計卡普拉點數） */
+export function sellGearItem(
+  character: Character,
+  stash: AccountStash,
+  uid: string,
+  allCharacters: readonly EquipmentReference[] = [],
+): { readonly ok: boolean; readonly character: Character; readonly stash: AccountStash; readonly gained: number } {
+  const gear = stash.inventory.find((item) => item.uid === uid);
+  if (!gear) return { ok: false, character, stash, gained: 0 };
+  const def = getEquipmentById(gear.itemId);
+  if (def?.starter) return { ok: false, character, stash, gained: 0 };
+
+  const refs: EquipmentReference[] = allCharacters.length
+    ? [...allCharacters]
+    : [{ id: character.id, equipped: character.equipped }];
+  if (!refs.some((r) => r.id === character.id)) {
+    refs.push({ id: character.id, equipped: character.equipped });
+  }
+
+  const removal = removeGearSafely(stash, uid, character.id, refs);
+  if (!removal.ok) return { ok: false, character, stash, gained: 0 };
+
+  const gained = computeGearSellPrice(gear);
+  const updatedRef = removal.equipment.find((e) => e.id === character.id);
+  return {
+    ok: true,
+    character: updatedRef ? { ...character, equipped: updatedRef.equipped } : character,
+    stash: { ...removal.stash, kafra: removal.stash.kafra + gained },
+    gained,
+  };
+}
+
+/** 檢查角色可用背包中是否存在新獲得（isNew）裝備（控制 equip / inv 頁籤 has-new 紅點） */
+export function hasNewEquipmentForCharacter(character: Character, stash: AccountStash): boolean {
+  return stash.inventory.some(
+    (gear) =>
+      gear.isNew === true &&
+      (!gear.owner || gear.owner === character.id) &&
+      canJobEquipItem(character.job, gear.itemId),
+  );
+}
+
+/** 清除角色可見裝備上的 isNew 旗標 */
+export function clearNewEquipmentFlags(stash: AccountStash, characterId: string): AccountStash {
+  if (!stash.inventory.some((g) => g.isNew && (!g.owner || g.owner === characterId))) {
+    return stash;
+  }
+  return {
+    ...stash,
+    inventory: stash.inventory.map((g) =>
+      g.isNew && (!g.owner || g.owner === characterId) ? { ...g, isNew: false } : g,
+    ),
+  };
+}
+
+/** 取得六維屬性清單（轉發常數供模板迴圈使用） */
+export const PANEL_PRIMARY_STATS: readonly PrimaryStat[] = PRIMARY_STATS;

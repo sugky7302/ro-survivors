@@ -1,0 +1,568 @@
+/**
+ * 角色面板 — 背包分頁（#cp-tab-inv）。
+ * 使用 entities/account-stash 的 filterAndSortInventory 與分類／排序常數，提供篩選、檢視、穿戴、保護、拆卡與販賣操作。
+ */
+
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import {
+  INVENTORY_CATEGORIES,
+  INVENTORY_SORT_OPTIONS,
+  filterAndSortInventory,
+  type AccountStash,
+  type GearInstance,
+  type InventoryCategory,
+  type InventorySortKey,
+} from '@entities/account-stash';
+import type { Character } from '@entities/character';
+import {
+  computeRefinedBaseStats,
+  formatItemDisplayName,
+  getCardSlotCount,
+  getEffectiveItemTier,
+  getEquipmentById,
+  getRarityByIndex,
+  type GearAffix,
+} from '@entities/item';
+import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
+import { TranslatePipe } from '@shared/lib/i18n';
+import { RoButtonDirective } from '@shared/ui';
+import {
+  canJobEquipItem,
+  computeGearInstanceScore,
+  computeGearSellPrice,
+  findOtherHolderName,
+} from '../model/character-panel.rules';
+
+@Component({
+  selector: 'ro-inv-tab',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RoButtonDirective, TranslatePipe],
+  template: `
+    <div class="browse-layout">
+      <div class="inv-box inv-main">
+        <div class="box-title">
+          <span>{{ 'Inventario' | translate }}</span>
+          <span class="kafra">Kafra: {{ stash().kafra }}</span>
+        </div>
+
+        <div class="inv-filters">
+          @for (cat of categories; track cat.id) {
+            <button
+              type="button"
+              class="pill-btn"
+              [class.active]="category() === cat.id"
+              (click)="category.set(cat.id)"
+            >
+              {{ cat.name | translate }}
+            </button>
+          }
+        </div>
+
+        @if (category() !== 'mats') {
+          <div class="inv-controls">
+            <div class="inv-sort">
+              @for (opt of sortOptions; track opt.id) {
+                <button
+                  type="button"
+                  class="pill-btn small"
+                  [class.active]="sortBy() === opt.id"
+                  (click)="sortBy.set(opt.id)"
+                >
+                  {{ opt.name | translate }}
+                </button>
+              }
+            </div>
+            <div class="inv-sort">
+              <button
+                type="button"
+                class="pill-btn small"
+                [class.active]="tierFilter() === null"
+                (click)="tierFilter.set(null)"
+              >
+                T1–T3
+              </button>
+              @for (t of [1, 2, 3]; track t) {
+                <button
+                  type="button"
+                  class="pill-btn small"
+                  [class.active]="tierFilter() === t"
+                  (click)="tierFilter.set(t)"
+                >
+                  T{{ t }}
+                </button>
+              }
+              <button
+                type="button"
+                class="pill-btn small"
+                [class.active]="onlyCurrentJob()"
+                (click)="onlyCurrentJob.set(!onlyCurrentJob())"
+              >
+                {{ character().job | translate }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (queryResult(); as res) {
+          @if (res.kind === 'materials') {
+            <div class="item-grid">
+              @for (mat of res.items; track mat.itemId) {
+                <div class="grid-cell mat-cell">
+                  @if (itemIcon(mat.itemId); as url) {
+                    <img [src]="url" alt="" />
+                  } @else {
+                    <span>#{{ mat.itemId }}</span>
+                  }
+                  <span class="badge">×{{ mat.count }}</span>
+                </div>
+              } @empty {
+                <div class="muted-empty">—</div>
+              }
+            </div>
+          } @else {
+            <div class="item-grid">
+              @for (gear of res.items; track gear.uid) {
+                <button
+                  type="button"
+                  class="grid-cell"
+                  [class.sel]="selectedUid() === gear.uid"
+                  [class.equipped]="isEquippedByCurrent(gear.uid)"
+                  [attr.data-uid]="gear.uid"
+                  (click)="selectedUid.set(gear.uid)"
+                >
+                  @if (itemIcon(gear.itemId); as url) {
+                    <img [src]="url" alt="" />
+                  } @else {
+                    <span>#{{ gear.itemId }}</span>
+                  }
+                  @if (gear.refine) {
+                    <span class="refine-tag">+{{ gear.refine }}</span>
+                  }
+                  @if (gear.safe) {
+                    <span class="lock-tag" aria-hidden="true">🔒</span>
+                  }
+                  @if (gear.isNew) {
+                    <span class="new-dot" aria-hidden="true"></span>
+                  }
+                </button>
+              } @empty {
+                <div class="muted-empty">—</div>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <div class="inv-box browse-detail">
+        @if (selectedGear(); as gear) {
+          <div class="detail-head">
+            <b [class]="rarityCls(gear)">{{ displayName(gear) }}</b>
+            <span class="gs-pill">GS {{ scoreOf(gear) }}</span>
+          </div>
+          <div class="detail-meta">
+            Tier {{ tierOf(gear) }} · {{ baseStatsText(gear) }}
+          </div>
+          @if (staticBonuses(gear).length > 0) {
+            <ul class="bonus-list">
+              @for (b of staticBonuses(gear); track $index) {
+                <li>{{ b }}</li>
+              }
+            </ul>
+          }
+          <div class="detail-meta">
+            {{ 'Cartas' | translate }}: {{ filledCards(gear) }}/{{ maxCards(gear) }}
+          </div>
+          <div class="detail-actions">
+            <button
+              type="button"
+              roButton
+              size="small"
+              variant="primary"
+              [disabled]="!canEquipSelected() || !!holderOf(gear.uid)"
+              (click)="equipItem.emit(gear.uid)"
+            >
+              {{ 'Equipar' | translate }}
+            </button>
+            <button
+              type="button"
+              roButton
+              size="small"
+              (click)="toggleProtect.emit({ uid: gear.uid, safe: !gear.safe })"
+            >
+              {{ 'Proteger' | translate }}
+            </button>
+            @if (filledCards(gear) > 0) {
+              <button
+                type="button"
+                roButton
+                size="small"
+                (click)="stripCards.emit(gear.uid)"
+              >
+                {{ 'Quitar cartas' | translate }}
+              </button>
+            }
+            @if (maxCards(gear) > 0) {
+              <button
+                type="button"
+                roButton
+                size="small"
+                (click)="openSocketCards.emit(gear.uid)"
+              >
+                {{ 'Encajar cartas' | translate }}
+              </button>
+            }
+            <button
+              type="button"
+              roButton
+              size="small"
+              variant="danger"
+              [disabled]="!!gear.safe || isStarter(gear.itemId) || !!holderOf(gear.uid)"
+              (click)="sellItem.emit(gear.uid)"
+            >
+              {{ 'Vender' | translate }} ({{ sellPrice(gear) }})
+            </button>
+          </div>
+        } @else {
+          <div class="muted-empty">—</div>
+        }
+      </div>
+    </div>
+  `,
+  styles: `
+    .browse-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .inv-box {
+      padding: 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--ro-line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .browse-detail {
+      position: sticky;
+      top: 0;
+    }
+
+    .box-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      color: var(--ro-blue-3);
+      font-size: var(--fs-sm);
+      border-bottom: 1px solid var(--ro-line);
+      padding-bottom: 4px;
+    }
+
+    .kafra {
+      font-size: var(--fs-xs);
+      color: var(--ro-gold);
+    }
+
+    .inv-filters,
+    .inv-sort {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .inv-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--ro-line);
+      background: var(--ro-panel);
+      color: var(--ro-text);
+      font: inherit;
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--ro-blue-2);
+      border-color: var(--ro-blue-3);
+      color: #fff;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .grid-cell {
+      position: relative;
+      height: 46px;
+      border-radius: 9px;
+      border: 1px solid var(--ro-slot-border);
+      background: var(--ro-slot);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 10px;
+    }
+
+    .grid-cell img {
+      width: 28px;
+      height: 28px;
+      image-rendering: pixelated;
+    }
+
+    .grid-cell.sel {
+      border-color: var(--ro-blue-2);
+      box-shadow: 0 0 0 2px rgba(58, 91, 180, 0.3);
+      background: #edf3ff;
+    }
+
+    .grid-cell.equipped {
+      border-color: var(--ro-green);
+    }
+
+    .refine-tag {
+      position: absolute;
+      left: 2px;
+      top: 1px;
+      font-size: 9px;
+      font-weight: 900;
+      color: var(--ro-blue-3);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+
+    .lock-tag {
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      font-size: 10px;
+    }
+
+    .badge {
+      position: absolute;
+      right: 2px;
+      bottom: 1px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ro-blue-3);
+    }
+
+    .new-dot {
+      position: absolute;
+      right: 3px;
+      top: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ro-red);
+    }
+
+    .detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .gs-pill {
+      font-size: var(--fs-xs);
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--ro-panel-2);
+    }
+
+    .detail-meta {
+      font-size: var(--fs-xs);
+      color: var(--ro-muted);
+    }
+
+    .bonus-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: var(--fs-xs);
+      color: var(--ro-text);
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .muted-empty {
+      color: var(--ro-muted);
+      font-size: var(--fs-sm);
+    }
+
+    .r0 { color: #39445e; }
+    .r1 { color: #1b8c62; }
+    .r2 { color: #2464a3; }
+    .r3 { color: #7c2fb3; }
+    .r4 { color: #c96c0e; }
+    .r5 { color: #c4232c; }
+
+    @media (max-width: 720px) {
+      .browse-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  `,
+})
+export class InvTabComponent {
+  private readonly manifestService = inject(AssetManifestService);
+
+  readonly character = input.required<Character>();
+  readonly stash = input.required<AccountStash>();
+  readonly otherCharacters = input<
+    readonly {
+      readonly id: string;
+      readonly name: string;
+      readonly equipped: Readonly<Record<string, string>>;
+    }[]
+  >([]);
+
+  readonly equipItem = output<string>();
+  readonly toggleProtect = output<{ readonly uid: string; readonly safe: boolean }>();
+  readonly stripCards = output<string>();
+  readonly openSocketCards = output<string>();
+  readonly sellItem = output<string>();
+
+  readonly categories = INVENTORY_CATEGORIES;
+  readonly sortOptions = INVENTORY_SORT_OPTIONS;
+
+  readonly category = signal<InventoryCategory>('all');
+  readonly sortBy = signal<InventorySortKey>('gs');
+  readonly tierFilter = signal<number | null>(null);
+  readonly onlyCurrentJob = signal<boolean>(false);
+  readonly selectedUid = signal<string | null>(null);
+
+  readonly queryResult = computed(() => {
+    const char = this.character();
+    return filterAndSortInventory(
+      this.stash(),
+      char.id,
+      {
+        category: this.category(),
+        sortBy: this.sortBy(),
+        tier: this.tierFilter(),
+        onlyForCurrentJob: this.onlyCurrentJob(),
+        onlyNew: false,
+      },
+      (gear) => {
+        const def = getEquipmentById(gear.itemId);
+        if (!def) return undefined;
+        return {
+          slot: def.slot,
+          tier: getEffectiveItemTier(gear, 1),
+          score: computeGearInstanceScore(gear, char.job),
+          usable: canJobEquipItem(char.job, gear.itemId),
+        };
+      },
+    );
+  });
+
+  readonly selectedGear = computed<GearInstance | null>(() => {
+    const res = this.queryResult();
+    if (res.kind !== 'gear') return null;
+    const uid = this.selectedUid();
+    if (uid) {
+      const found = res.items.find((g) => g.uid === uid);
+      if (found) return found;
+    }
+    return res.items[0] ?? null;
+  });
+
+  readonly canEquipSelected = computed(() => {
+    const gear = this.selectedGear();
+    if (!gear) return false;
+    return canJobEquipItem(this.character().job, gear.itemId);
+  });
+
+  itemIcon(itemId: number): string | null {
+    const manifest = this.manifestService.manifest();
+    return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
+  }
+
+  isEquippedByCurrent(uid: string): boolean {
+    return Object.values(this.character().equipped).includes(uid);
+  }
+
+  holderOf(uid: string): string | null {
+    return findOtherHolderName(uid, this.character().id, this.otherCharacters());
+  }
+
+  displayName(gear: GearInstance): string {
+    return formatItemDisplayName({
+      itemId: gear.itemId,
+      refine: gear.refine,
+      affixes: gear.affixes as readonly GearAffix[] | undefined,
+    });
+  }
+
+  rarityCls(gear: GearInstance): string {
+    return getRarityByIndex(gear.quality ?? 0).cls;
+  }
+
+  scoreOf(gear: GearInstance): number {
+    return computeGearInstanceScore(gear, this.character().job);
+  }
+
+  tierOf(gear: GearInstance): number {
+    return getEffectiveItemTier(gear, 1);
+  }
+
+  baseStatsText(gear: GearInstance): string {
+    const s = computeRefinedBaseStats(gear);
+    const parts: string[] = [];
+    if (s.atk > 0) parts.push(`ATK ${s.atk}`);
+    if (s.matk > 0) parts.push(`MATK ${s.matk}`);
+    if (s.def > 0) parts.push(`DEF ${s.def}`);
+    return parts.join(' · ') || '—';
+  }
+
+  staticBonuses(gear: GearInstance): readonly string[] {
+    const def = getEquipmentById(gear.itemId);
+    return def ? def.bonuses.map((b) => b.text) : [];
+  }
+
+  filledCards(gear: GearInstance): number {
+    return gear.cards.filter((c) => c !== null).length;
+  }
+
+  maxCards(gear: GearInstance): number {
+    return getCardSlotCount(gear.itemId, gear.quality ?? 0);
+  }
+
+  isStarter(itemId: number): boolean {
+    return !!getEquipmentById(itemId)?.starter;
+  }
+
+  sellPrice(gear: GearInstance): number {
+    return computeGearSellPrice(gear);
+  }
+}

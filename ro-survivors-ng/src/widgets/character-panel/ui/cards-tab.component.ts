@@ -1,0 +1,645 @@
+/**
+ * 角色面板 — 卡片冊分頁（#cp-tab-cards）與卡片鑲嵌覆蓋視窗（#cp-sock）。
+ * 支援 8 部位篩選、卡片詳情檢視、以及免費對已穿戴或指定裝備進行卡片插拔。
+ */
+
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import type { AccountStash, GearInstance } from '@entities/account-stash';
+import {
+  CARD_FILTER_SLOTS,
+  canCardFitGearSlot,
+  getCardById,
+  listCardsByFilter,
+  scoreCard,
+  type CardDefinition,
+  type CardFilterSlot,
+} from '@entities/card';
+import type { Character } from '@entities/character';
+import {
+  formatItemDisplayName,
+  getCardSlotCount,
+  getEquipmentById,
+  type GearAffix,
+} from '@entities/item';
+import {
+  AssetManifestService,
+  resolveManifestCardImageUrl,
+  resolveManifestItemIconUrl,
+} from '@shared/lib/assets';
+import { TranslatePipe } from '@shared/lib/i18n';
+import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
+
+const CARD_FILTER_KEYS_ES: Readonly<Record<CardFilterSlot, string>> = {
+  all: 'Todas',
+  weapon: 'Arma',
+  headgear: 'Cabeza',
+  armor: 'Armadura',
+  shield: 'Escudo',
+  garment: 'Capa',
+  shoes: 'Calzado',
+  accessory: 'Accesorio',
+};
+
+interface OwnedCardVm {
+  readonly card: CardDefinition;
+  readonly count: number;
+  readonly score: number;
+  readonly imageUrl: string | null;
+}
+
+@Component({
+  selector: 'ro-cards-tab',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RoButtonDirective, RoWindowComponent, TranslatePipe],
+  template: `
+    <div class="browse-layout">
+      <div class="inv-box">
+        <div class="box-title">
+          <span>{{ 'Cartas' | translate }}</span>
+          <span class="count-pill">{{ ownedCards().length }}</span>
+        </div>
+
+        <div class="inv-filters">
+          @for (flt of filterSlots; track flt.id) {
+            <button
+              type="button"
+              class="pill-btn"
+              [class.active]="activeFilter() === flt.id"
+              (click)="activeFilter.set(flt.id)"
+            >
+              {{ filterLabelKey(flt.id) | translate }}
+            </button>
+          }
+        </div>
+
+        <div class="card-grid">
+          @for (entry of ownedCards(); track entry.card.id) {
+            <button
+              type="button"
+              class="card-cell"
+              [class.sel]="selectedCard()?.card?.id === entry.card.id"
+              (click)="selectedCardId.set(entry.card.id)"
+            >
+              @if (entry.imageUrl) {
+                <img [src]="entry.imageUrl" alt="" />
+              } @else {
+                <span class="card-fallback">{{ entry.card.name }}</span>
+              }
+              <span class="qty-badge">×{{ entry.count }}</span>
+            </button>
+          } @empty {
+            <div class="muted-empty">—</div>
+          }
+        </div>
+      </div>
+
+      <div class="inv-box browse-detail">
+        @if (selectedCard(); as entry) {
+          <div class="card-detail-head">
+            @if (entry.imageUrl) {
+              <img class="card-art" [src]="entry.imageUrl" alt="" />
+            }
+            <div>
+              <b class="card-title">{{ entry.card.name }}</b>
+              <div class="muted-small">
+                {{ filterLabelKey(entry.card.compound) | translate }} · GS +{{ entry.score }} · ×{{ entry.count }}
+              </div>
+            </div>
+          </div>
+
+          <ul class="bonus-list">
+            @for (b of entry.card.bonuses; track $index) {
+              <li>{{ b.text }}</li>
+            }
+          </ul>
+
+          <div class="sub-head">{{ 'Equipo' | translate }}</div>
+          <div class="compat-list">
+            @for (gear of compatibleEquippedGear(); track gear.uid) {
+              <div class="compat-row">
+                <span class="compat-name">{{ gearDisplayName(gear) }}</span>
+                <button
+                  type="button"
+                  roButton
+                  size="small"
+                  variant="primary"
+                  (click)="openSocketForGear.emit(gear.uid)"
+                >
+                  {{ 'Encajar cartas' | translate }}
+                </button>
+              </div>
+            } @empty {
+              <div class="muted-empty">—</div>
+            }
+          </div>
+        } @else {
+          <div class="muted-empty">—</div>
+        }
+      </div>
+    </div>
+
+    @if (socketGear(); as targetGear) {
+      <div class="sock-overlay" (click)="onSocketBackdropClick($event)">
+        <ro-window
+          class="sock-window"
+          [windowTitle]="'Encajar cartas' | translate"
+          [closable]="true"
+          [closeLabel]="'Cerrar' | translate"
+          (closed)="closeSocketOverlay.emit()"
+        >
+          <div class="sock-gear-head">
+            @if (gearIconUrl(targetGear.itemId); as gUrl) {
+              <img [src]="gUrl" alt="" />
+            }
+            <b>{{ gearDisplayName(targetGear) }}</b>
+          </div>
+
+          <div class="sock-row">
+            @for (slotCardId of socketSlotsOf(targetGear); track $index) {
+              <button
+                type="button"
+                class="sock"
+                [class.filled]="slotCardId !== null"
+                [class.sel]="activeSocketIndex() === $index"
+                (click)="activeSocketIndex.set($index)"
+              >
+                @if (slotCardId !== null) {
+                  @if (cardImage(slotCardId); as cImg) {
+                    <img [src]="cImg" alt="" />
+                  }
+                  <span>{{ cardName(slotCardId) }}</span>
+                } @else {
+                  <span class="muted-small">#{{ $index + 1 }}</span>
+                }
+              </button>
+            }
+          </div>
+
+          @if (activeSocketCardId() !== null) {
+            <div class="sock-remove-bar">
+              <button
+                type="button"
+                roButton
+                size="small"
+                (click)="unsocketCard.emit({ gearUid: targetGear.uid, slotIndex: activeSocketIndex() })"
+              >
+                {{ 'Quitar' | translate }}
+              </button>
+            </div>
+          }
+
+          <div class="sock-candidates">
+            @for (entry of socketableCardsForTarget(); track entry.card.id) {
+              <button
+                type="button"
+                class="sock-cand"
+                (click)="
+                  socketCard.emit({
+                    gearUid: targetGear.uid,
+                    slotIndex: activeSocketIndex(),
+                    cardId: entry.card.id,
+                  })
+                "
+              >
+                <span>{{ entry.card.name }}</span>
+                <span class="muted-small">GS +{{ entry.score }} · ×{{ entry.count }}</span>
+              </button>
+            } @empty {
+              <div class="muted-empty">—</div>
+            }
+          </div>
+
+          <div roWindowFooter class="btn-row pad">
+            <span class="spacer"></span>
+            <button
+              type="button"
+              roButton
+              variant="primary"
+              (click)="closeSocketOverlay.emit()"
+            >
+              {{ 'Hecho' | translate }}
+            </button>
+          </div>
+        </ro-window>
+      </div>
+    }
+  `,
+  styles: `
+    .browse-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .inv-box {
+      padding: 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--ro-line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .box-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      color: var(--ro-blue-3);
+      font-size: var(--fs-sm);
+      border-bottom: 1px solid var(--ro-line);
+      padding-bottom: 4px;
+    }
+
+    .count-pill {
+      font-size: var(--fs-xs);
+      color: var(--ro-muted);
+    }
+
+    .inv-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--ro-line);
+      background: var(--ro-panel);
+      color: var(--ro-text);
+      font: inherit;
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--ro-blue-2);
+      border-color: var(--ro-blue-3);
+      color: #fff;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .card-cell {
+      position: relative;
+      height: 82px;
+      border-radius: 9px;
+      border: 1px solid var(--ro-slot-border);
+      background: #faf6fc;
+      padding: 3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .card-cell.sel {
+      border-color: var(--ro-blue-2);
+      box-shadow: 0 0 0 2px rgba(58, 91, 180, 0.3);
+    }
+
+    .card-fallback {
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .qty-badge {
+      position: absolute;
+      right: 3px;
+      bottom: 2px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      background: rgba(36, 48, 79, 0.82);
+      padding: 0 4px;
+      border-radius: 5px;
+    }
+
+    .card-detail-head {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .card-art {
+      width: 56px;
+      height: 74px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--ro-line);
+    }
+
+    .card-title {
+      color: var(--ro-blue-3);
+      font-size: var(--fs-md);
+    }
+
+    .muted-small,
+    .muted-empty {
+      font-size: var(--fs-xs);
+      color: var(--ro-muted);
+    }
+
+    .bonus-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: var(--fs-xs);
+    }
+
+    .sub-head {
+      font-weight: 900;
+      font-size: var(--fs-xs);
+      color: var(--ro-blue-3);
+      margin-top: 4px;
+    }
+
+    .compat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .compat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background: var(--ro-panel);
+      border: 1px solid var(--ro-line);
+      font-size: var(--fs-xs);
+    }
+
+    .compat-name {
+      font-weight: 800;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(36, 48, 79, 0.35);
+    }
+
+    .sock-window {
+      width: min(520px, calc(100vw - 24px));
+      max-height: calc(100vh - 40px);
+    }
+
+    .sock-gear-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .sock-gear-head img {
+      width: 28px;
+      height: 28px;
+      image-rendering: pixelated;
+    }
+
+    .sock-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .sock {
+      width: 96px;
+      min-height: 76px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font: inherit;
+      font-size: var(--fs-xs);
+      color: var(--ro-text);
+      background: #faf6fc;
+      border: 1px dashed #b8a0c8;
+      border-radius: 10px;
+    }
+
+    .sock.filled {
+      border-style: solid;
+      background: #fff;
+    }
+
+    .sock.sel {
+      border-color: var(--ro-blue-2);
+      box-shadow: 0 0 0 2px rgba(58, 91, 180, 0.35);
+    }
+
+    .sock img {
+      width: 40px;
+      height: 52px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .sock-remove-bar {
+      margin-bottom: 8px;
+    }
+
+    .sock-candidates {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .sock-cand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--ro-line);
+      background: var(--ro-panel);
+      cursor: pointer;
+      font: inherit;
+      font-size: var(--fs-xs);
+      font-weight: 800;
+    }
+
+    .sock-cand:hover {
+      border-color: var(--ro-blue-1);
+      background: #edf3ff;
+    }
+
+    @media (max-width: 720px) {
+      .browse-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  `,
+})
+export class CardsTabComponent {
+  private readonly manifestService = inject(AssetManifestService);
+
+  readonly character = input.required<Character>();
+  readonly stash = input.required<AccountStash>();
+  /** 若非 null，開啟 #cp-sock 插卡覆蓋視窗針對該件裝備操作 */
+  readonly socketTargetUid = input<string | null>(null);
+
+  readonly openSocketForGear = output<string>();
+  readonly closeSocketOverlay = output<void>();
+  readonly socketCard = output<{
+    readonly gearUid: string;
+    readonly slotIndex: number;
+    readonly cardId: number;
+  }>();
+  readonly unsocketCard = output<{
+    readonly gearUid: string;
+    readonly slotIndex: number;
+  }>();
+
+  readonly filterSlots = CARD_FILTER_SLOTS;
+  readonly activeFilter = signal<CardFilterSlot>('all');
+  readonly selectedCardId = signal<number | null>(null);
+  readonly activeSocketIndex = signal<number>(0);
+
+  readonly ownedCards = computed<readonly OwnedCardVm[]>(() => {
+    const stock = this.stash().cards;
+    const job = this.character().job;
+    const manifest = this.manifestService.manifest();
+    return listCardsByFilter(this.activeFilter())
+      .filter((card) => (stock[card.id] ?? 0) > 0)
+      .map((card) => ({
+        card,
+        count: stock[card.id] ?? 0,
+        score: scoreCard(card, job),
+        imageUrl: manifest ? resolveManifestCardImageUrl(manifest, card.id) : null,
+      }))
+      .sort((a, b) => b.score - a.score || a.card.id - b.card.id);
+  });
+
+  readonly selectedCard = computed<OwnedCardVm | null>(() => {
+    const list = this.ownedCards();
+    const id = this.selectedCardId();
+    if (id !== null) {
+      const found = list.find((c) => c.card.id === id);
+      if (found) return found;
+    }
+    return list[0] ?? null;
+  });
+
+  readonly compatibleEquippedGear = computed<readonly GearInstance[]>(() => {
+    const entry = this.selectedCard();
+    if (!entry) return [];
+    const equippedUids = new Set(Object.values(this.character().equipped));
+    return this.stash().inventory.filter((gear) => {
+      if (!equippedUids.has(gear.uid)) return false;
+      const def = getEquipmentById(gear.itemId);
+      if (!def) return false;
+      const maxSlots = getCardSlotCount(gear.itemId, gear.quality ?? 0);
+      return maxSlots > 0 && canCardFitGearSlot(entry.card, def.slot);
+    });
+  });
+
+  readonly socketGear = computed<GearInstance | null>(() => {
+    const uid = this.socketTargetUid();
+    if (!uid) return null;
+    return this.stash().inventory.find((g) => g.uid === uid) ?? null;
+  });
+
+  readonly activeSocketCardId = computed<number | null>(() => {
+    const gear = this.socketGear();
+    if (!gear) return null;
+    return this.socketSlotsOf(gear)[this.activeSocketIndex()] ?? null;
+  });
+
+  readonly socketableCardsForTarget = computed<readonly OwnedCardVm[]>(() => {
+    const gear = this.socketGear();
+    if (!gear) return [];
+    const def = getEquipmentById(gear.itemId);
+    if (!def) return [];
+    const stock = this.stash().cards;
+    const job = this.character().job;
+    const manifest = this.manifestService.manifest();
+    return listCardsByFilter('all')
+      .filter((card) => (stock[card.id] ?? 0) > 0 && canCardFitGearSlot(card, def.slot))
+      .map((card) => ({
+        card,
+        count: stock[card.id] ?? 0,
+        score: scoreCard(card, job),
+        imageUrl: manifest ? resolveManifestCardImageUrl(manifest, card.id) : null,
+      }))
+      .sort((a, b) => b.score - a.score);
+  });
+
+  filterLabelKey(slot: CardFilterSlot): string {
+    return CARD_FILTER_KEYS_ES[slot];
+  }
+
+  gearDisplayName(gear: GearInstance): string {
+    return formatItemDisplayName({
+      itemId: gear.itemId,
+      refine: gear.refine,
+      affixes: gear.affixes as readonly GearAffix[] | undefined,
+    });
+  }
+
+  gearIconUrl(itemId: number): string | null {
+    const manifest = this.manifestService.manifest();
+    return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
+  }
+
+  cardImage(cardId: number): string | null {
+    const manifest = this.manifestService.manifest();
+    return manifest ? resolveManifestCardImageUrl(manifest, cardId) : null;
+  }
+
+  cardName(cardId: number): string {
+    return getCardById(cardId)?.name ?? `#${cardId}`;
+  }
+
+  socketSlotsOf(gear: GearInstance): readonly (number | null)[] {
+    const maxSlots = Math.max(gear.cards.length, getCardSlotCount(gear.itemId, gear.quality ?? 0));
+    return Array.from({ length: maxSlots }, (_, idx) => gear.cards[idx] ?? null);
+  }
+
+  onSocketBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.closeSocketOverlay.emit();
+    }
+  }
+}

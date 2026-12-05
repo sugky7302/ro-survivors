@@ -1,0 +1,53 @@
+/**
+ * 角色綜合面板（widgets/character-panel）型別定義。
+ */
+
+import type { AccountStash, GearInstance } from '@entities/account-stash';
+import type { Character } from '@entities/character';
+import type { WornCosmetics } from '@entities/cosmetics';
+import type { EquipmentSlotId } from '@entities/item';
+
+/** 角色面板 7 個分頁 ID（與原作 index.html data-tab 對齊） */
+export type CharacterPanelTab =
+  | 'equip'
+  | 'inv'
+  | 'cards'
+  | 'pets'
+  | 'cos'
+  | 'stats'
+  | 'talents';
+
+/** 衍生實戰數值摘要（供「狀態」分頁「本局中」區塊顯示） */
+export interface DerivedCombatStats {
+  readonly maxHp: number;
+  readonly atk: number;
+  readonly matk: number;
+  readonly def: number;
+  readonly damageReductionPct: number;
+  readonly critChancePct: number;
+  readonly critMultPct: number;
+  readonly fleePct: number;
+  readonly speedMultPct: number;
+  readonly areaMultPct: number;
+  readonly haste: number;
+  readonly castHaste: number;
+  readonly regen: number;
+  readonly discoveryPct: number;
+  readonly damageMultPct: number;
+}
+
+/** 面板狀態變更事件（回傳更新後之不可變角色與帳號倉庫，由外層或儲存庫持久化） */
+export interface CharacterPanelChangeEvent {
+  readonly character: Character;
+  readonly stash: AccountStash;
+  readonly wornCosmetics?: WornCosmetics;
+}
+
+/** 單件裝備加上已算好的裝備分數與狀態摘要（供裝備／背包頁籤顯示） */
+export interface GearViewMeta {
+  readonly gear: GearInstance;
+  readonly score: number;
+  readonly equippedSlot: EquipmentSlotId | null;
+  readonly equippedByOther: string | null;
+  readonly usable: boolean;
+}
