@@ -91,7 +91,7 @@ function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice
         targetId: skillId,
         rarity: 0,
         titleKey: activeSpec.name,
-        descriptionKey: 'Nueva habilidad',
+        descriptionKey: '¡NUEVA!',
         icon: activeSpec.icon,
         focused: ctx.focusedIds.has(skillId),
       });
@@ -106,7 +106,7 @@ function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice
         targetId: skillId,
         rarity: 0,
         titleKey: passiveSpec.name,
-        descriptionKey: 'Habilidad pasiva',
+        descriptionKey: 'Pasiva',
         icon: passiveSpec.icon,
         amount: 1,
         focused: ctx.focusedIds.has(skillId),
@@ -134,8 +134,8 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       targetId: slot.id,
       rarity: upgrade.rarity,
       titleKey: spec.name,
-      descriptionKey: `Mejora de ${upgrade.aspect}`,
-      descriptionArgs: { aspect: upgrade.aspect, amount: upgrade.amount },
+      descriptionKey: 'Nv {n}',
+      descriptionArgs: { n: slot.level + 1 },
       icon: spec.icon,
       aspect: upgrade.aspect,
       amount: upgrade.amount,
@@ -156,8 +156,8 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       targetId: passiveId,
       rarity,
       titleKey: spec.name,
-      descriptionKey: 'Mejora pasiva',
-      descriptionArgs: { rank: rank + 1, mult },
+      descriptionKey: 'Nv {n}',
+      descriptionArgs: { n: rank + 1 },
       icon: spec.icon,
       amount: mult,
       focused: ctx.focusedIds.has(passiveId),
@@ -167,17 +167,16 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
   return choices;
 }
 
-/** 退回回復藥水選項（所有技能滿級或被禁用時使用，對齊 `X8`） */
+/** 退回回復選項（所有技能滿級或被禁用時使用，對齊 `X8`）。原作卡片顯示「Carne」與「Recupera 50 HP.」。 */
 export function createFallbackHealChoice(): BattlePickerChoice {
   return {
     id: 'heal:potion',
     kind: 'heal',
     targetId: 'potion',
     rarity: 0,
-    titleKey: 'Poción de curación',
-    descriptionKey: '+50 HP',
-    descriptionArgs: { amount: 50 },
-    icon: 'potion',
+    titleKey: 'Carne',
+    descriptionKey: 'Recupera 50 HP.',
+    icon: 'meat',
     amount: 50,
   };
 }
