@@ -14,6 +14,9 @@ import {
 } from '@angular/core';
 import type { AccountStash, GearInstance } from '@entities/account-stash';
 import type { Character } from '@entities/character';
+import type { WornCosmetics } from '@entities/cosmetics';
+import { getJob } from '@entities/job';
+import { CharacterPaperdollComponent } from '@features/manage-cosmetics';
 import {
   EQUIPMENT_SLOTS,
   canEquipInSlot,
@@ -89,7 +92,7 @@ interface CandidateGearVm {
 @Component({
   selector: 'ro-equip-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, TranslatePipe],
+  imports: [RoButtonDirective, TranslatePipe, CharacterPaperdollComponent],
   template: `
     <div class="equip-layout">
       <div class="equip-col">
@@ -125,10 +128,11 @@ interface CandidateGearVm {
       <div class="equip-center">
         <div class="avatar-stage">
           <div class="avatar-name">{{ character().name }}</div>
-          <div class="avatar-job">{{ character().job | translate }}</div>
-          <div class="avatar-silhouette" aria-hidden="true">
-            <span class="avatar-lv">Lv.{{ character().level }}</span>
-          </div>
+          <div class="avatar-job">{{ jobName() | translate }}</div>
+          <button class="avatar-turn" type="button" [attr.aria-label]="'Clic para girar' | translate" (click)="rotateAvatar()">
+            <ro-character-paperdoll [character]="character()" [inventory]="stash().inventory"
+              [worn]="wornCosmetics()" [direction]="avatarDirection()" />
+          </button>
         </div>
         @if (hasAnyEquipped()) {
           <button
@@ -399,6 +403,8 @@ interface CandidateGearVm {
       gap: 4px;
     }
 
+    .avatar-turn { border:0; background:transparent; padding:0; max-width:100%; }
+
     .avatar-name {
       font-weight: 900;
       color: var(--ro-blue-3);
@@ -411,26 +417,6 @@ interface CandidateGearVm {
       font-weight: 800;
     }
 
-    .avatar-silhouette {
-      width: 96px;
-      height: 120px;
-      border-radius: 14px;
-      background: radial-gradient(circle at 50% 35%, #fff, #cbd8f3);
-      border: 1px solid var(--ro-border);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 8px;
-    }
-
-    .avatar-lv {
-      font-size: var(--fs-xs);
-      font-weight: 900;
-      color: var(--ro-blue-3);
-      background: rgba(255, 255, 255, 0.85);
-      padding: 1px 8px;
-      border-radius: 999px;
-    }
 
     .eq-work {
       display: grid;
@@ -581,6 +567,7 @@ export class EquipTabComponent {
   private readonly manifestService = inject(AssetManifestService);
 
   readonly character = input.required<Character>();
+  readonly wornCosmetics = input<WornCosmetics>({});
   readonly stash = input.required<AccountStash>();
   readonly otherCharacters = input<
     readonly {
@@ -597,6 +584,17 @@ export class EquipTabComponent {
 
   readonly selectedSlot = signal<EquipmentSlotId>('weapon');
   readonly hoveredCandidateUid = signal<string | null>(null);
+
+  readonly avatarDirection = signal(0);
+  readonly jobName = computed(() => {
+    const character = this.character();
+    const job = getJob(character.promotion ?? character.job);
+    return (character.look.gender === 'f' ? job?.nameF : undefined) ?? job?.name ?? character.job;
+  });
+
+  rotateAvatar(): void {
+    this.avatarDirection.update((direction) => (direction + 1) % 8);
+  }
 
   readonly equippedCount = computed(() => Object.keys(this.character().equipped).length);
   readonly hasAnyEquipped = computed(() => this.equippedCount() > 0);

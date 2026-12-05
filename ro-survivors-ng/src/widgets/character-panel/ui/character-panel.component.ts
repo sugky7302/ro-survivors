@@ -1,8 +1,6 @@
 /**
  * 角色綜合面板主元件（widgets/character-panel，對齊原作 #charpanel）。
- * 提供頂部 Base/Job 進度列、Gearscore、7 分頁切換（裝備、背包、卡片、寵物佔位、外觀佔位、狀態、天賦）、
- * 配裝方案對話框入口與 ESC 關閉處理。
- * 寵物（pets）與外觀（cos）分頁保留內容投影插槽給 t26 之後接入。
+ * 提供 Base/Job 進度、Gearscore、七個分頁、配裝方案與 ESC 關閉。
  */
 
 import {
@@ -31,7 +29,13 @@ import {
   type Character,
   type PrimaryStat,
 } from '@entities/character';
-import type { WornCosmetics } from '@entities/cosmetics';
+import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics as getWornCosmetics } from '@entities/cosmetics';
+import type { CosmeticCollection, WornCosmetics } from '@entities/cosmetics';
+import { ACHIEVEMENT_STORAGE_KEY } from '@entities/achievement';
+import type { AchievementProgress } from '@entities/achievement';
+import { canEquipPet, parsePetCollection, PET_STORAGE_KEY } from '@entities/pet';
+import type { PetCollection } from '@entities/pet';
+import { progressRevision, readProgressValue } from '@entities/save-game';
 import { getEquipmentById, type EquipmentSlotId } from '@entities/item';
 import {
   allocateTalent,
@@ -44,6 +48,9 @@ import {
   LoadoutPresetsDialogComponent,
   type ApplyPresetResult,
 } from '@features/loadout-presets';
+import { CosmeticWardrobeComponent } from '@features/manage-cosmetics';
+import { PetRosterComponent } from '@features/manage-pets';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import {
   RoButtonDirective,
@@ -81,6 +88,8 @@ import { TalentsTabComponent } from './talents-tab.component';
     StatsTabComponent,
     TalentsTabComponent,
     LoadoutPresetsDialogComponent,
+    CosmeticWardrobeComponent,
+    PetRosterComponent,
   ],
   host: {
     '(document:keydown.escape)': 'onEscape($event)',
@@ -140,6 +149,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               [character]="character()"
               [stash]="stash()"
               [otherCharacters]="otherCharacters()"
+              [wornCosmetics]="effectiveWorn()"
               (equipItem)="onEquipToSlot($event.uid, $event.slotId)"
               (unequipSlot)="onUnequipSlot($event)"
               (stripAll)="onStripAll()"
@@ -170,14 +180,15 @@ import { TalentsTabComponent } from './talents-tab.component';
             />
           }
           @case ('pets') {
-            <div class="placeholder-slot" data-tab-placeholder="pets">
-              <ng-content select="[characterPanelPetsTab]" />
-            </div>
+            <ng-content select="[characterPanelPetsTab]">
+              <ro-pet-roster [collection]="effectivePets()" [carried]="character().pet" (carry)="onCarryPet($event)" />
+            </ng-content>
           }
           @case ('cos') {
-            <div class="placeholder-slot" data-tab-placeholder="cos">
-              <ng-content select="[characterPanelCosmeticsTab]" />
-            </div>
+            <ng-content select="[characterPanelCosmeticsTab]">
+              <ro-cosmetic-wardrobe [character]="character()" [inventory]="stash().inventory"
+                [collection]="effectiveCosmetics()" [kills]="cosmeticKills()" (wear)="onWearCosmetics($event)" />
+            </ng-content>
           }
           @case ('stats') {
             <ro-stats-tab
@@ -230,8 +241,8 @@ import { TalentsTabComponent } from './talents-tab.component';
       <ro-loadout-presets-dialog
         [character]="character()"
         [stash]="stash()"
-        [wornCosmetics]="wornCosmetics()"
-        [applyContext]="{ otherCharacters: otherCharacters(), ownedPets: ownedPets() }"
+        [wornCosmetics]="effectiveWorn()"
+        [applyContext]="{ otherCharacters: otherCharacters(), ownedPets: effectiveOwnedPets() }"
         (applied)="onPresetApplied($event)"
         (closed)="presetsOpen.set(false)"
       />
@@ -337,9 +348,6 @@ import { TalentsTabComponent } from './talents-tab.component';
       min-height: 280px;
     }
 
-    .placeholder-slot {
-      min-height: 220px;
-    }
 
     .socket-only-host {
       display: contents;
@@ -358,10 +366,13 @@ import { TalentsTabComponent } from './talents-tab.component';
 })
 export class CharacterPanelComponent {
   private readonly i18n = inject(TranslateService);
+  private readonly storage = inject(LOCAL_STORAGE_PORT);
 
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
-  readonly wornCosmetics = input<WornCosmetics>({});
+  readonly wornCosmetics = input<WornCosmetics>();
+  readonly cosmeticsCollection = input<CosmeticCollection>();
+  readonly petCollection = input<PetCollection>();
   readonly otherCharacters = input<
     readonly {
       readonly id: string;
@@ -370,6 +381,18 @@ export class CharacterPanelComponent {
     }[]
   >([]);
   readonly ownedPets = input<ReadonlySet<string> | undefined>(undefined);
+  readonly effectivePets = computed(() => this.petCollection() ?? parsePetCollection(this.readProgress(PET_STORAGE_KEY)));
+  readonly effectiveOwnedPets = computed(() => this.ownedPets() ?? new Set(Object.keys(this.effectivePets().pets)));
+  readonly effectiveCosmetics = computed(() => {
+    const collection = this.cosmeticsCollection() ?? parseCosmeticCollection(this.readProgress(COSMETICS_STORAGE_KEY));
+    const override = this.wornCosmetics();
+    return override ? { ...collection, worn: { ...collection.worn, [this.character().id]: override } } : collection;
+  });
+  readonly effectiveWorn = computed(() => this.wornCosmetics() ?? getWornCosmetics(this.effectiveCosmetics(), this.character().id));
+  readonly cosmeticKills = computed(() => {
+    const progress = this.readProgress(ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined;
+    return progress?.kills ?? {};
+  });
   readonly activeTab = model<CharacterPanelTab>('equip');
 
   readonly stateChanged = output<CharacterPanelChangeEvent>();
@@ -632,6 +655,27 @@ export class CharacterPanelComponent {
       character: { ...char, talents: res.talents, spec: undefined },
       stash: { ...this.stash(), kafra: res.kafraRemaining },
     });
+  }
+
+  onCarryPet(id: string | undefined): void {
+    if (id && !canEquipPet(this.effectivePets(), id)) return;
+    const character = this.character();
+    if (character.pet === id) return;
+    this.stateChanged.emit({ character: { ...character, pet: id }, stash: this.stash() });
+  }
+
+  onWearCosmetics(collection: CosmeticCollection): void {
+    this.stateChanged.emit({ character: this.character(), stash: this.stash(),
+      wornCosmetics: getWornCosmetics(collection, this.character().id) });
+  }
+
+  private readProgress(key: typeof PET_STORAGE_KEY | typeof COSMETICS_STORAGE_KEY | typeof ACHIEVEMENT_STORAGE_KEY): unknown {
+    progressRevision();
+    try {
+      return readProgressValue(this.storage, key);
+    } catch {
+      return undefined;
+    }
   }
 
   onPresetApplied(result: ApplyPresetResult): void {

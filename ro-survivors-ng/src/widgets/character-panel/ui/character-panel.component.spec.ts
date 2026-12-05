@@ -46,11 +46,11 @@ describe('CharacterPanelComponent', () => {
     // 切換至寵物與外觀佔位分頁不報錯且渲染佔位容器
     fixture.componentInstance.onTabChange('pets');
     fixture.detectChanges();
-    expect(el.querySelector('[data-tab-placeholder="pets"]')).toBeTruthy();
+    expect(el.querySelector('ro-pet-roster')).toBeTruthy();
 
     fixture.componentInstance.onTabChange('cos');
     fixture.detectChanges();
-    expect(el.querySelector('[data-tab-placeholder="cos"]')).toBeTruthy();
+    expect(el.querySelector('ro-cosmetic-wardrobe')).toBeTruthy();
   });
 
   it('在素質分頁可配點並在天賦分頁可投資天賦點數', () => {
