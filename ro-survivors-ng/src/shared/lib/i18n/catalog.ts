@@ -27,13 +27,55 @@ function lookup(catalog: TranslationCatalog | undefined, key: string): string | 
   return catalog && Object.hasOwn(catalog, key) ? catalog[key] : undefined;
 }
 
-export function createTranslator(data: CatalogData, englishFallback?: TranslationCatalog): Translator {
+/** 原作 `IE=/\d+(?:,\d+)?/g`：西班牙文字串中的數字，小數以逗號分隔。 */
+const NUMBER_PATTERN = /\d+(?:,\d+)?/g;
+
+/** 原作 `fN`：把數字依序換成 `{0}`、`{1}`……，得到數字範本 key。 */
+export function toNumberTemplate(text: string): string {
+  let index = 0;
+  return text.replace(NUMBER_PATTERN, () => `{${index++}}`);
+}
+
+/**
+ * 原作 `ga` 的數字範本查詢：直接查不到時，以數字範本 key 再查一次，再把原字串的數字代回。
+ * 西班牙文與葡萄牙文保留小數逗號（原作 `jE`），其他語系改用小數點。
+ */
+function lookupNumberTemplate(
+  catalogs: readonly (TranslationCatalog | undefined)[],
+  source: string,
+  decimalComma: boolean,
+): string | undefined {
+  const numbers = source.match(NUMBER_PATTERN);
+  if (!numbers) return undefined;
+  const template = toNumberTemplate(source);
+  for (const catalog of catalogs) {
+    const translated = lookup(catalog, template);
+    if (translated === undefined) continue;
+    return translated.replace(/\{(\d+)\}/g, (placeholder, index: string) => {
+      const value = numbers[Number(index)];
+      if (value === undefined) return placeholder;
+      return decimalComma ? value : value.replace(',', '.');
+    });
+  }
+  return undefined;
+}
+
+export function createTranslator(
+  data: CatalogData,
+  englishFallback?: TranslationCatalog,
+  decimalComma = false,
+): Translator {
   const substituteTerms = translateTerms(data.terms);
   return (key, args) => {
     // gettext 語境分隔符保留同一來源文字在不同資料欄位的舊譯。
     const source = key.slice(key.indexOf('\u0004') + 1);
     const text = lookup(data.recovered, key) ?? lookup(data.translations, source) ??
-      substituteTerms(lookup(englishFallback, source) ?? source);
+      lookupNumberTemplate([data.recovered, data.translations], source, decimalComma) ??
+      substituteTerms(
+        lookup(englishFallback, source) ??
+          lookupNumberTemplate([englishFallback], source, decimalComma) ??
+          source,
+      );
     return args
       ? text.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
           Object.hasOwn(args, name) ? String(args[name]) : placeholder,
@@ -42,11 +84,15 @@ export function createTranslator(data: CatalogData, englishFallback?: Translatio
   };
 }
 
-export const spanishTranslator = createTranslator({
-  translations: spanishTranslations,
-  terms: spanishTerms,
-  recovered: recoveredSpanish,
-});
+export const spanishTranslator = createTranslator(
+  {
+    translations: spanishTranslations,
+    terms: spanishTerms,
+    recovered: recoveredSpanish,
+  },
+  undefined,
+  true,
+);
 
 const loaders = {
   en: async () => {
@@ -72,7 +118,7 @@ export function loadTranslator(locale: Locale): Promise<Translator> {
   const loaded = async () => {
     if (locale === 'en') return createTranslator(await loaders.en());
     const [primary, english] = await Promise.all([loaders[locale](), import('./data/en')]);
-    return createTranslator(primary, english.translations);
+    return createTranslator(primary, english.translations, locale === 'pt-BR');
   };
   const request = loaded().catch((error: unknown) => {
     pending.delete(locale);

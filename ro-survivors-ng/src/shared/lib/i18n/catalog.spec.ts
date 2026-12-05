@@ -64,3 +64,30 @@ describe('原作資料語系鍵', () => {
     expect(translate('EQUIPMENT_CATALOG.1252.name\u0004Katar')).toBe(equipment);
   });
 });
+
+describe('數字範本查詢（原作 ga 與 fN）', () => {
+  const zh = createTranslator({ translations: { '+{0}% de daño': '+{0}% 傷害', '{0} → {1}': '{0} → {1}' } });
+  const es = createTranslator({ translations: {} }, undefined, true);
+
+  it('直接查不到時改查數字範本，並代回原字串的數字', () => {
+    expect(zh('+15% de daño')).toBe('+15% 傷害');
+  });
+
+  it('非西語系把小數逗號改成小數點（原作 jE）', () => {
+    expect(zh('+2,5% de daño')).toBe('+2.5% 傷害');
+  });
+
+  it('西班牙文保留原字串與小數逗號', () => {
+    expect(es('+2,5% de daño')).toBe('+2,5% de daño');
+  });
+
+  it('沒有數字或範本不存在時沿用原本的後備規則', () => {
+    expect(zh('Sin números')).toBe('Sin números');
+    expect(zh('+3 de nada')).toBe('+3 de nada');
+  });
+
+  it('實際 zh-TW 字典能翻譯原作的升級說明', async () => {
+    const translate = await loadTranslator('zh-TW');
+    expect(translate('+15% de daño')).toBe('+15% 傷害');
+  });
+});
