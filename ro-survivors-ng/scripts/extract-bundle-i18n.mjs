@@ -8,19 +8,87 @@ import { fileURLToPath } from 'node:url';
  * 用法：node scripts/extract-bundle-i18n.mjs <bundleRoot> <outputJson>
  */
 
+/**
+ * 讀取一個字串常值（"、' 或 `），回傳 [內容, 結束後的位置]。
+ * 樣板字串的 ${...} 會換成 {0}、{1}…，與 catalog.ts 的數字樣板一致；
+ * ${...} 內可以有任意層的括號、大括號與字串。
+ */
+function readString(text, start) {
+  const quote = text[start];
+  let out = '';
+  let slot = 0;
+  let i = start + 1;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '\\') {
+      out += text.slice(i, i + 2);
+      i += 2;
+      continue;
+    }
+    if (ch === quote) return [out, i + 1];
+    if (quote === '`' && ch === '$' && text[i + 1] === '{') {
+      i = skipExpression(text, i + 2, '}');
+      out += `{${slot++}}`;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return [null, text.length];
+}
+
+/** 從 start 跳過一段運算式，直到深度歸零的 close 字元；回傳 close 之後的位置。 */
+function skipExpression(text, start, close) {
+  let depth = 0;
+  let i = start;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'" || ch === '`') {
+      i = readString(text, i)[1];
+      continue;
+    }
+    if (ch === '(' || ch === '[' || ch === '{') depth += 1;
+    else if (ch === ')' || ch === ']' || ch === '}') {
+      if (depth === 0 && ch === close) return i + 1;
+      depth -= 1;
+    }
+    i += 1;
+  }
+  return text.length;
+}
+
+/**
+ * 找出所有 fnName(a, b, c, d, e) 呼叫，五個參數都必須是字串常值。
+ * 用掃描器處理字串、樣板字串與任意層巢狀括號，不用正規表示式比對呼叫本身。
+ */
 function extractCalls(sourceText, fnName) {
   const out = [];
-  // 以 fnName("..." 開頭，抓 5 個字串參數（支援單引號/雙引號，不支援跨行）。
-  const re = new RegExp(`${fnName}\\(((?:[^()]|\\([^()]*\\))*)\\)`, 'g');
-  for (const m of sourceText.matchAll(re)) {
-    const args = m[1];
+  const head = new RegExp(`(?<![\\w$.])${fnName}\\(`, 'g');
+  for (const m of sourceText.matchAll(head)) {
+    let i = m.index + m[0].length;
     const strings = [];
-    const strRe = /"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'/g;
-    let sm;
-    while ((sm = strRe.exec(args)) !== null) {
-      strings.push(sm[1] ?? sm[2]);
+    let ok = true;
+    while (i < sourceText.length) {
+      while (/\s/.test(sourceText[i])) i += 1;
+      const ch = sourceText[i];
+      if (ch !== '"' && ch !== "'" && ch !== '`') { ok = false; break; }
+      const [value, next] = readString(sourceText, i);
+      if (value === null) { ok = false; break; }
+      strings.push(value);
+      i = next;
+      while (/\s/.test(sourceText[i])) i += 1;
+      if (sourceText[i] === ',') {
+        i += 1;
+        while (/\s/.test(sourceText[i])) i += 1;
+        // 允許最後一個參數後面的逗號（多行格式的程式常見）。
+        if (sourceText[i] === ')') break;
+        continue;
+      }
+      if (sourceText[i] === ')') break;
+      ok = false;
+      break;
     }
-    if (strings.length === 5) {
+    if (ok && strings.length === 5) {
       out.push({ es: strings[0], en: strings[1], zh: strings[2], pt: strings[3], ja: strings[4] });
     }
   }
