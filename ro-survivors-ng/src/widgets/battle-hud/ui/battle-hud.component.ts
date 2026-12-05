@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   effect,
   input,
@@ -43,8 +44,30 @@ const MINIMAP_ZOOMS = [1, 2, 4] as const;
       </div>
 
       <div class="timer-box" data-testid="hud-timer">
-        <div class="timer">{{ clock() }}</div>
+        @let time = clock();
+        <div class="timer" [class.mvp]="time.mvp" [class.loot]="time.urgent"
+          [title]="time.label | translate">{{ time.text }}</div>
       </div>
+
+      @if (bossRows().length) {
+        <div class="boss-bar" data-testid="hud-boss-bar">
+          @for (boss of bossRows(); track boss.id) {
+            @let bossName = boss.nameKey | translate;
+            <div class="boss-row" [class.mini]="boss.tier === 'mini'" [attr.data-boss]="boss.id">
+              <div class="boss-name">
+                <span class="mvp-tag">{{ (boss.tier === 'mvp' ? 'MVP' : 'Jefe') | translate }}</span>
+                <span>{{ bossName }}</span>
+              </div>
+              <div class="boss-segs">
+                <div class="bar boss" role="meter" [attr.aria-label]="bossName" aria-valuemin="0"
+                  aria-valuemax="100" [attr.aria-valuenow]="boss.percent > 100 ? 100 : boss.percent">
+                  <div [style.width.%]="boss.percent"></div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
 
       <div class="hud-chips">
         <span class="chip" data-testid="hud-kills">{{ 'Monstruos' | translate }} {{ view().kills }}</span>
@@ -131,6 +154,24 @@ const MINIMAP_ZOOMS = [1, 2, 4] as const;
       .timer-box { position: absolute; top: 10px; left: 50%; transform: translate(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; }
       .timer { font-size: 22px; font-weight: 900; letter-spacing: 1px; line-height: 1.15; padding: 1px 20px; border-radius: 16px;
         font-variant-numeric: tabular-nums; color: #4c8aff; background: var(--hud-panel, rgb(10 16 32 / 72%)); border: 1px solid #5b7fd4; }
+      .timer.mvp, .timer.loot { color: #c0392b; }
+      .timer.loot { animation: loot-tick 1s ease-in-out infinite; }
+      @keyframes loot-tick { 50% { transform: scale(1.08); } }
+      @media (prefers-reduced-motion: reduce) { .timer.loot { animation: none; } }
+      .boss-bar { position: absolute; top: 106px; left: 50%; transform: translateX(-50%);
+        width: min(440px, calc(100% - 24px)); text-align: center; display: flex; flex-direction: column; gap: 6px; }
+      .boss-name { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 4px;
+        margin-bottom: 4px; font-size: var(--fs-lg, 16px); font-weight: 900; letter-spacing: .4px;
+        text-shadow: 1px 1px 0 #1d2d57, var(--outline, 0 1px 2px #000); }
+      .mvp-tag { padding: 0 6px; border-radius: 5px; font-size: var(--fs-xs, 11px);
+        background: linear-gradient(#ff6a5a, #b3142a); text-shadow: 0 1px 0 #5a0010; }
+      .boss-segs { display: flex; }
+      .bar.boss { flex: 1; min-width: 0; height: 14px; border-radius: 8px;
+        box-shadow: 0 0 0 2px #fff9, 0 2px 8px #0006, inset 0 1px 2px #0008; }
+      .bar.boss > div { background: linear-gradient(90deg, #7e0f20, #d7303e 60%, #ff7a52); }
+      .mini .mvp-tag { background: linear-gradient(#ffb15a, #d0620e); }
+      .mini .bar.boss { height: 10px; }
+      .mini .bar.boss > div { background: linear-gradient(90deg, #8a3a06, #e5781c 60%, #ffb35a); }
       .hud-chips { position: absolute; left: 12px; top: 96px; display: flex; gap: 5px; }
       .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 12px; white-space: nowrap;
         font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
@@ -172,6 +213,27 @@ export class BattleHudComponent {
   readonly view = input.required<BattleHudView>();
   /** 按下累積升級按鈕（原作 `pressBank`）。 */
   readonly bank = output<void>();
+
+  /** 原作 bosses()/bossFills 為每個頭目依現有生命調整填條。 */
+  protected readonly bossRows = computed(() => (this.view().bosses ?? []).map((boss) => ({
+    ...boss,
+    percent: boss.maxHp > 0 ? Math.max(0, (boss.hp / boss.maxHp) * 100) : 0,
+  })));
+
+  /** 原作 timer 優先顯示撿寶期限，其次顯示 MVP 期限。 */
+  protected readonly clock = computed(() => {
+    const { elapsedMs, mvpEnrageAtMs, lootUntilMs } = this.view();
+    const deadline = lootUntilMs ?? mvpEnrageAtMs;
+    const total = deadline == null
+      ? Math.floor(elapsedMs / 1000)
+      : Math.max(0, Math.ceil((deadline - elapsedMs) / 1000));
+    const mvp = lootUntilMs == null && mvpEnrageAtMs != null;
+    const urgent = lootUntilMs != null || (mvp && total <= 30);
+    const label = lootUntilMs != null ? 'Tiempo para recoger el botín' : mvp ? 'Tiempo para vencer al MVP' : '';
+    const minutes = String(Math.floor(total / 60)).padStart(2, '0');
+    const seconds = String(total % 60).padStart(2, '0');
+    return { text: `${minutes}:${seconds}`, mvp, urgent, label };
+  });
 
   private readonly minimapCanvas = viewChild<ElementRef<HTMLCanvasElement>>('minimapCanvas');
   private zoomIndex = 0;
@@ -238,13 +300,6 @@ export class BattleHudComponent {
 
   protected cdSeconds(skill: { cooldownMs: number; maxCooldownMs: number }): string {
     return `${Math.ceil(skill.cooldownMs / 1000)}`;
-  }
-
-  protected clock(): string {
-    const total = Math.floor(this.view().elapsedMs / 1000);
-    const m = Math.floor(total / 60);
-    const s = total % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
   /** 原作小地圖縮放按鈕（`hx=[1,2,4]`）。 */

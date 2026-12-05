@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { TranslateService } from '@shared/lib/i18n';
 import { BattleHudComponent } from './battle-hud.component';
 import type { BattleHudView } from '../model/battle-hud.view';
 
@@ -24,7 +25,7 @@ describe('BattleHudComponent', () => {
   });
 });
 
-describe('BattleHudComponent 低血量與累積升級', () => {
+describe('BattleHudComponent 戰鬥狀態', () => {
   async function render(overrides: Partial<BattleHudView>) {
     await TestBed.configureTestingModule({ imports: [BattleHudComponent] }).compileComponents();
     const fixture = TestBed.createComponent(BattleHudComponent);
@@ -74,5 +75,86 @@ describe('BattleHudComponent 低血量與累積升級', () => {
   it('局內道具無資料時不顯示 runitems', async () => {
     const fixture = await render({ runItems: [] });
     expect(fixture.nativeElement.querySelector('[data-testid="hud-runitems"]')).toBeNull();
+  });
+
+  it('MVP 倒數使用差值進位，剩餘 30 秒開始提示，到期顯示 00:00', async () => {
+    const fixture = await render({ elapsedMs: 65_000, mvpEnrageAtMs: 95_001 });
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const timer = root.querySelector<HTMLElement>('.timer')!;
+    expect(timer.textContent).toBe('00:31');
+    expect(timer.title).toBe('剩餘擊敗 MVP 時間');
+    expect(timer.classList.contains('mvp')).toBe(true);
+    expect(timer.classList.contains('loot')).toBe(false);
+
+    fixture.componentRef.setInput('view', { ...view(), elapsedMs: 65_001, mvpEnrageAtMs: 95_001 });
+    fixture.detectChanges();
+    expect(timer.textContent).toBe('00:30');
+    expect(timer.classList.contains('loot')).toBe(true);
+
+    fixture.componentRef.setInput('view', { ...view(), elapsedMs: 100_000, mvpEnrageAtMs: 95_001 });
+    fixture.detectChanges();
+    expect(timer.textContent).toBe('00:00');
+  });
+
+  it('勝利後撿寶倒數優先於 MVP 倒數，從 15 秒更新到最後一秒', async () => {
+    const fixture = await render({ elapsedMs: 65_000, mvpEnrageAtMs: 100_000, lootUntilMs: 80_000 });
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const timer = root.querySelector<HTMLElement>('.timer')!;
+    expect(timer.textContent).toBe('00:15');
+    expect(timer.title).toBe('剩餘拾取戰利品時間');
+    expect(timer.classList.contains('mvp')).toBe(false);
+    expect(timer.classList.contains('loot')).toBe(true);
+
+    fixture.componentRef.setInput('view', { ...view(), elapsedMs: 79_999, lootUntilMs: 80_000 });
+    fixture.detectChanges();
+    expect(timer.textContent).toBe('00:01');
+    fixture.componentRef.setInput('view', { ...view(), elapsedMs: 80_000, lootUntilMs: 80_000 });
+    fixture.detectChanges();
+    expect(timer.textContent).toBe('00:00');
+  });
+
+  it('每個頭目各有一條血條，同名頭目依實例識別碼獨立更新', async () => {
+    const bosses: NonNullable<BattleHudView['bosses']> = [
+      { id: 1, nameKey: 'Mastering', tier: 'mvp', hp: 71, maxHp: 100 },
+      { id: 2, nameKey: 'Poring', tier: 'mini', hp: 25, maxHp: 50 },
+      { id: 3, nameKey: 'Poring', tier: 'mini', hp: 10, maxHp: 50 },
+      ...Array.from({ length: 4 }, (_, i) => (
+        { id: i + 4, nameKey: 'Poring', tier: 'mini' as const, hp: 50, maxHp: 50 }
+      )),
+    ];
+    const fixture = await render({ bosses });
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const row = (id: number) => root.querySelector<HTMLElement>(`[data-boss="${id}"]`)!;
+    const fill = (id: number) => row(id).querySelector<HTMLElement>('.bar > div')!;
+    expect(root.querySelectorAll('.boss-row')).toHaveLength(7);
+    expect(row(1).textContent).toContain('波利之王');
+    expect(row(2).textContent).toContain('頭目');
+    expect(fill(1).style.width).toBe('71%');
+    expect(fill(2).style.width).toBe('50%');
+    expect(fill(3).style.width).toBe('20%');
+
+    fixture.componentRef.setInput('view', { ...view(), bosses: [
+      { ...bosses[0]!, hp: 24 }, { ...bosses[1]!, hp: -5 }, ...bosses.slice(2),
+    ] });
+    fixture.detectChanges();
+    expect(fill(1).style.width).toBe('24%');
+    expect(fill(2).style.width).toBe('0%');
+    expect(fill(3).style.width).toBe('20%');
+  });
+
+  it('沒有新欄位時沿用經過時間並隱藏頭目血條', async () => {
+    const fixture = await render({ elapsedMs: 65_999 });
+    const root: HTMLElement = fixture.nativeElement;
+    const timer = root.querySelector<HTMLElement>('.timer')!;
+    expect(timer.textContent).toBe('01:05');
+    expect(timer.title).toBe('');
+    expect(timer.classList.contains('loot')).toBe(false);
+    expect(root.querySelector('.boss-bar')).toBeNull();
   });
 });

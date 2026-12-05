@@ -34,6 +34,15 @@ export interface RunItemHudView {
   readonly level: number;
 }
 
+export interface BossHudView {
+  /** 場上實例識別碼，同種頭目各有一個。 */
+  readonly id: number;
+  readonly nameKey: string;
+  readonly tier: 'mvp' | 'mini';
+  readonly hp: number;
+  readonly maxHp: number;
+}
+
 /** 小地圖 view：世界座標範圍 + 玩家位置／朝向 + 標記 + 底圖。 */
 export interface MinimapView {
   readonly width: number;
@@ -60,6 +69,12 @@ export interface BattleHudView {
   readonly expNext: number;
   readonly level: number;
   readonly elapsedMs: number;
+  /** 擊敗 MVP 的期限，與 elapsedMs 使用同一時間軸。 */
+  readonly mvpEnrageAtMs?: number | null;
+  /** 勝利後拾取戰利品的期限，與 elapsedMs 使用同一時間軸。 */
+  readonly lootUntilMs?: number | null;
+  /** 場上頭目。無資料時不顯示血條。 */
+  readonly bosses?: readonly BossHudView[];
   readonly kills: number;
   readonly combo: number;
   /** 角色名稱（原作 #hud-name）。 */
