@@ -97,6 +97,15 @@ import {
 
             @case ('stats') {
               <h3>{{ 'Estadísticas' | translate }}</h3>
+              <p>{{ 'Estadísticas de RO' | translate }} — {{ 'Se reparten fuera de partida y cuentan en todas' | translate }}</p>
+              <div class="wk-stats">
+                @for (s of statCards; track s.id) {
+                  <div class="wk-stat wk-stat-{{ s.id }}">
+                    <span class="wk-stat-e">{{ s.icon }}</span><b>{{ s.name }}</b><small>{{ s.desc | translate }}</small>
+                  </div>
+                }
+              </div>
+              <p class="wk-note">{{ 'Puedes reiniciar las stats desde el panel del personaje cuando quieras.' | translate }}</p>
               <div class="wk-calc">
                 <div class="calc-sliders">
                   @for (key of statKeys; track key) {
@@ -182,6 +191,30 @@ import {
               </div>
             }
 
+            @case ('damage') {
+              <h3>{{ 'Daño: ATK y MATK' | translate }}</h3>
+              <h4>{{ 'Cómo se calcula cada golpe' | translate }}</h4>
+              @for (step of damageChain; track step.label) {
+                <div class="wk-step">
+                  <span class="wk-step-icon">{{ step.icon }}</span>
+                  <div><b>{{ step.label | translate }}</b><p>{{ step.desc | translate }}</p></div>
+                </div>
+              }
+              <h4>{{ 'De dónde sale el ATK y el MATK' | translate }}</h4>
+              @for (src of damageSources; track src.label) {
+                <div class="wk-step">
+                  <span class="wk-step-icon">{{ src.icon }}</span>
+                  <div><b>{{ src.label | translate }}</b><p>{{ src.formula }}</p><p>{{ src.desc | translate }}</p></div>
+                </div>
+              }
+              <p>{{ 'Pasado 50, cada punto de STR, INT o DEX suma menos ATK/MATK que el anterior (con 99 cuenta como unos 79), aunque nunca deja de sumar. El ATK y el MATK del equipo cuentan enteros.' | translate }}</p>
+              <h4>{{ 'El poder: una curva que acelera' | translate }}</h4>
+              <p [innerHTML]="'El ATK no suma daño plano: se convierte en un <b>multiplicador de poder</b>. Los primeros puntos apenas se notan y los últimos muchísimo. El 2nd job usa la misma curva y rinde ×1,1 lo que daría el 1st job con las mismas stats; además, algunas skills del 1st job pegan menos con ciertos 2nd jobs.' | translate"></p>
+              <h4>{{ 'El ataque básico' | translate }}</h4>
+              <p [innerHTML]="'El básico pega muy a menudo, así que escala con la <b>raíz cuadrada</b> del poder para no eclipsar a las skills. El salto del 2nd job lo recibe entero, como las skills. Swordsman y Merchant (y sus 2nd jobs) hacen un <b>75% más</b> con el básico cuerpo a cuerpo con arma de una mano y un <b>125% más</b> con una a dos manos; el Thief, un <b>35%</b> y un <b>50% más</b>.' | translate"></p>
+              <h4>{{ 'Crítico y doble casteo' | translate }}</h4>
+              <p>{{ 'El doble casteo hace que una skill o un ataque salga dos veces seguidas sin gastar otro enfriamiento.' | translate }}</p>
+            }
             @case ('curves') {
               <h3>{{ sectionTitle('curves') }} · DEF → DR</h3>
               <p class="muted">{{ 'DR(def) = def / (def + 80), límite 60%.' | translate }}</p>
@@ -376,6 +409,12 @@ import {
     .wk-step-icon { flex: none; font-size: 18px; }
     .wk-step b { font-size: 14px; }
     .wk-step p { margin: 2px 0 0; color: var(--ro-text, #24304f); }
+    .wk-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; margin: 8px 0; }
+    .wk-stat { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--ro-border, #6b7ba8); border-radius: 8px; }
+    .wk-stat-e { font-size: 20px; }
+    .wk-stat b { font-size: 13px; }
+    .wk-stat small { color: var(--ro-text, #24304f); font-size: 11px; }
+    .wk-note { font-size: 12px; color: var(--ro-text, #24304f); margin: 6px 0; }
     .wiki-window {
       width: min(860px, calc(100vw - 24px));
       max-height: calc(100dvh - 32px);
@@ -651,14 +690,41 @@ export class WikiDialogComponent {
   readonly statKeys = ['str', 'agi', 'vit', 'int', 'dex', 'luk'] as const;
 
   /** 原作 start 章節（Cómo se juega）的步驟卡（icon + 標題 key + 說明 key）。 */
-  readonly startCards = [
-    { icon: '🏰', title: 'La plaza', desc: 'Prontera es tu base. Aquí hablas con los NPCs, repartes stats y talentos, equipas lo que has conseguido y quedas con otros jugadores.' },
+  readonly startCards = [    { icon: '🏰', title: 'La plaza', desc: 'Prontera es tu base. Aquí hablas con los NPCs, repartes stats y talentos, equipas lo que has conseguido y quedas con otros jugadores.' },
     { icon: '🗺️', title: 'La expedición', desc: 'El Capitán de expediciones te lleva a un stage. Cada partida empieza a nivel 1 de partida, sin skills salvo el ataque básico.' },
     { icon: '⚔️', title: 'Sobrevivir', desc: 'Solo te mueves: el ataque básico y las skills se lanzan solos en cuanto están listos y tienen a alguien a su alcance.' },
     { icon: '💎', title: 'Subir de nivel', desc: 'Los monstruos sueltan gemas de EXP. Cada nivel de partida eliges una de 3 cartas: una skill nueva o una mejora de las que ya tienes.' },
     { icon: '🎁', title: 'Cofres', desc: 'Las élites sueltan cofres. Abrirlos cuesta zeny y te dan piezas de partida (pociones, elixires, bendiciones, platos y Artefactos).' },
     { icon: '👑', title: 'Jefes y MVP', desc: 'Los minijefes salen a su minuto y el MVP al final. Vencer al MVP abre el siguiente stage para ese personaje.' },
     { icon: '📈', title: 'Progreso', desc: 'Al acabar te llevas EXP de personaje (Base Lv y Job Lv), el equipo y las cartas que hayas cogido. Eso es lo que te hace más fuerte para el siguiente intento.' },
+  ] as const;
+
+  /** 原作 stats 章節（Estadísticas）的六項素質卡（icon + 縮寫 + 說明）。 */
+  readonly statCards = [
+    { id: 'str', icon: '💪', name: 'STR', desc: 'Fuerza: +3 ATK por punto en jobs cuerpo a cuerpo, +1 ATK en jobs a distancia.' },
+    { id: 'agi', icon: '💨', name: 'AGI', desc: 'Agilidad: +0,67 de Celeridad por punto (con 99, un 40% menos de enfriamiento en todas las skills), y +0,2% de Flee por punto (cuenta también la AGI del equipo).' },
+    { id: 'vit', icon: '❤️', name: 'VIT', desc: 'Vitalidad: +2% de HP máximo, +0,1 HP/s de regeneración y +2% de curación de pociones por punto.' },
+    { id: 'int', icon: '🔮', name: 'INT', desc: 'Inteligencia: +3 MATK por punto (daño y curación de los jobs mágicos). Cada punto repartido da +2 % al veneno de las skills físicas.' },
+    { id: 'dex', icon: '🎯', name: 'DEX', desc: 'Destreza: casteos más cortos (instantáneos a 100 DEX a un objetivo, 150 DEX zonales). +0,1% de doble casteo por punto; en jobs a distancia, además +3 ATK por punto.' },
+    { id: 'luk', icon: '🍀', name: 'LUK', desc: 'Suerte: +0,3% de crítico, +0,1% de Flee y +0,05% de doble casteo por punto.' },
+  ] as const;
+
+  /** 原作 damage 章節（Daño: ATK y MATK）的傷害鏈與來源。 */
+  readonly damageChain = [
+    { icon: '⚔️', label: 'Daño base', desc: 'el propio de la skill: no cambia en toda la partida' },
+    { icon: '📈', label: '× (1 + mejoras)', desc: 'mejoras de daño de las cartas y talentos de la skill (se suman)' },
+    { icon: '💪', label: '× Poder', desc: 'ATK cuerpo a cuerpo, ATK a distancia o MATK, según la skill' },
+    { icon: '🔥', label: '× Daño', desc: 'bonus de daño del equipo, cofres y talentos, × nivel de partida, × buffs' },
+    { icon: '🎲', label: '× 90–110%', desc: 'variación aleatoria de cada golpe' },
+    { icon: '💥', label: '× Crítico', desc: 'crítico' },
+    { icon: '🎯', label: '× Objetivo', desc: 'jefes, élites, no-muertos, marcados, envenenados, petrificados…' },
+    { icon: '✨', label: '× Elemento', desc: 'elemento' },
+  ] as const;
+
+  readonly damageSources = [
+    { icon: '⚔️', label: 'Cuerpo a cuerpo', formula: 'ATK equipo + 3 × STR', desc: 'Bash, Mammonite, Envenom, golpes con arma…' },
+    { icon: '🏹', label: 'A distancia', formula: 'ATK equipo + STR + 3 × DEX', desc: 'Double Strafe, flechas, shurikens, balas…' },
+    { icon: '🔮', label: 'Mágico', formula: 'MATK equipo + 3 × INT', desc: 'Bolts, Soul Strike, Heal, Holy Light…' },
   ] as const;
 
   constructor() {
