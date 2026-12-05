@@ -1,0 +1,50 @@
+name: Check ro-survivors-ng
+
+# 檢查單機版 Angular 專案：架構邊界、資料語系、正式建置與單元測試。
+# 這個 workflow 只做檢查，不部署。部署仍由 pages.yml 負責。
+
+on:
+  push:
+    paths:
+      - 'ro-survivors-ng/**'
+      - '.github/workflows/ng-check.yml'
+  pull_request:
+    paths:
+      - 'ro-survivors-ng/**'
+      - '.github/workflows/ng-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ng-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ro-survivors-ng
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: ro-survivors-ng/package.json
+          cache: true
+          cache_dependency_path: ro-survivors-ng/pnpm-lock.yaml
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check architecture and data localization
+        run: pnpm run check:architecture
+      - name: Build
+        run: pnpm run build
+      - name: Test
+        run: pnpm test
