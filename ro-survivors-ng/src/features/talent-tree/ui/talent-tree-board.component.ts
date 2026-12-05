@@ -1,0 +1,718 @@
+/**
+ * 共用三分支天賦樹棋盤元件（供 widgets/character-panel 與 pages/talent-calculator 複用）。
+ * 視覺結構與 SVG 折線箭頭對齊原作 talents.html / talents-C3qgea03.js。
+ */
+
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import {
+  TALENT_POINTS_PER_ROW,
+  canAllocateTalent,
+  getBranchSpentPoints,
+  getConflictingPath,
+  getJobBranches,
+  getJobTalents,
+  getPrerequisiteIds,
+  getTalentById,
+  getTalentDescription,
+  getTalentTreeColumns,
+  meetsPrerequisites,
+  meetsRowRequirement,
+  type TalentAllocationMap,
+  type TalentBranchDefinition,
+  type TalentNodeDefinition,
+} from '@entities/talent';
+import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { clampTooltipPosition } from '@shared/ui';
+
+export type TalentBoardMode = 'add' | 'remove';
+
+interface TreeEdgeVm {
+  readonly id: string;
+  readonly points: string;
+  readonly active: boolean;
+}
+
+interface TreeNodeVm {
+  readonly node: TalentNodeDefinition;
+  readonly leftPct: number;
+  readonly topPct: number;
+  readonly rank: number;
+  readonly stateClass: string;
+  readonly isFinal: boolean;
+  readonly rankLabel: string;
+  readonly iconUrl: string | null;
+}
+
+interface TreeBranchVm {
+  readonly branch: TalentBranchDefinition;
+  readonly spent: number;
+  readonly totalRanks: number;
+  readonly dimmed: boolean;
+  readonly cols: number;
+  readonly rows: number;
+  readonly heightPx: number;
+  readonly viewBox: string;
+  readonly tiers: readonly { readonly topPct: number; readonly needed: number; readonly open: boolean }[];
+  readonly edges: readonly TreeEdgeVm[];
+  readonly nodes: readonly TreeNodeVm[];
+}
+
+interface HoveredTooltipState {
+  readonly node: TalentNodeDefinition;
+  readonly x: number;
+  readonly y: number;
+}
+
+const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
+  단검: 'Daga',
+  검: 'Espada',
+  양손검: 'Espada 2M',
+  창: 'Lanza',
+  양손창: 'Lanza 2M',
+  도끼: 'Hacha',
+  양손도끼: 'Hacha 2M',
+  클럽: 'Maza',
+  롯드: 'Bastón',
+  책: 'Libro',
+  활: 'Arco',
+  카타르: 'Katar',
+  너클: 'Nudillo',
+  악기: 'Instrumento',
+  채찍: 'Látigo',
+  권총: 'Pistola',
+  라이플: 'Rifle',
+  샷건: 'Escopeta',
+  수리검: 'Shuriken',
+};
+
+@Component({
+  selector: 'ro-talent-tree-board',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe],
+  template: `
+    <div class="trees" (mouseleave)="clearHover()">
+      @for (tree of branchVms(); track tree.branch.index) {
+        <section class="tree" [class.off]="tree.dimmed">
+          <header class="tree-head">
+            @if (branchIconUrl(tree.branch.icon); as iconUrl) {
+              <img [src]="iconUrl" alt="" />
+            }
+            <span>{{ tree.branch.name | translate }}</span>
+            <span class="pts">
+              {{ tree.spent }} / {{ '{n} rangos' | translate: { n: tree.totalRanks } }}
+            </span>
+          </header>
+
+          @if (tree.branch.desc) {
+            <div class="tree-desc">{{ tree.branch.desc | translate }}</div>
+          }
+
+          <div class="board" [style.height.px]="tree.heightPx">
+            @for (tier of tree.tiers; track tier.needed) {
+              <div class="tier" [class.open]="tier.open" [style.top.%]="tier.topPct">
+                <span>{{ tier.needed }}</span>
+              </div>
+            }
+
+            <svg [attr.viewBox]="tree.viewBox" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <marker
+                  [id]="markerId('ah', tree.branch.index)"
+                  markerWidth="4"
+                  markerHeight="4"
+                  refX="2"
+                  refY="2"
+                  orient="auto"
+                >
+                  <path d="M0,0 L4,2 L0,4 z" fill="#8fa8de" />
+                </marker>
+                <marker
+                  [id]="markerId('ahon', tree.branch.index)"
+                  markerWidth="4"
+                  markerHeight="4"
+                  refX="2"
+                  refY="2"
+                  orient="auto"
+                >
+                  <path d="M0,0 L4,2 L0,4 z" fill="#3f9a55" />
+                </marker>
+              </defs>
+              @for (edge of tree.edges; track edge.id) {
+                <polyline
+                  [attr.points]="edge.points"
+                  fill="none"
+                  [attr.stroke]="edge.active ? '#3f9a55' : '#8fa8de'"
+                  stroke-width="6"
+                  [attr.marker-end]="'url(#' + markerId(edge.active ? 'ahon' : 'ah', tree.branch.index) + ')'"
+                />
+              }
+            </svg>
+
+            @for (item of tree.nodes; track item.node.id) {
+              <button
+                type="button"
+                class="talent"
+                [class]="item.stateClass"
+                [class.learn]="!!item.node.learn"
+                [class.final]="item.isFinal"
+                [class.on]="hovered()?.node?.id === item.node.id"
+                [style.left.%]="item.leftPct"
+                [style.top.%]="item.topPct"
+                [attr.data-talent-id]="item.node.id"
+                [attr.aria-label]="item.node.name"
+                (click)="onNodeClick($event, item.node)"
+                (contextmenu)="onNodeContextMenu($event, item.node)"
+                (mouseenter)="onNodeHover($event, item.node)"
+                (focus)="onNodeHover($event, item.node)"
+                (blur)="clearHover()"
+              >
+                @if (item.iconUrl) {
+                  <img [src]="item.iconUrl" alt="" />
+                } @else {
+                  <span class="fallback-glyph">★</span>
+                }
+                @if (item.node.weapons?.length) {
+                  <span class="w" aria-hidden="true">⚔</span>
+                } @else if (item.node.needsShield) {
+                  <span class="w" aria-hidden="true">🛡</span>
+                }
+                <span class="rk">{{ item.rankLabel }}</span>
+              </button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    @if (showTooltip() && hovered(); as tip) {
+      <div
+        class="talent-tip"
+        role="tooltip"
+        [style.left.px]="tip.x"
+        [style.top.px]="tip.y"
+      >
+        <div class="tip-head">
+          <b class="n">{{ tip.node.name }}</b>
+          <span class="muted">
+            {{ 'Rango {r}/{max}' | translate: { r: currentRank(tip.node.id), max: tip.node.maxRank } }}
+            @if (tip.node.learn) {
+              · {{ 'aprende una skill' | translate }}
+            }
+          </span>
+        </div>
+
+        @if (tip.node.weapons?.length) {
+          <div class="wpn" [class.off]="!weaponRequirementMet(tip.node)">
+            {{ 'Solo con {weapons}' | translate: { weapons: formatWeapons(tip.node.weapons!) } }}
+          </div>
+        }
+        @if (tip.node.needsShield) {
+          <div class="wpn" [class.off]="hasShield() === false">
+            {{ 'Solo con escudo' | translate }}
+          </div>
+        }
+
+        <div class="tip-desc">{{ activeDesc(tip.node) }}</div>
+
+        @if (!tip.node.learn && tip.node.maxRank > 1 && currentRank(tip.node.id) < tip.node.maxRank) {
+          <div class="muted">
+            @if (currentRank(tip.node.id) > 0) {
+              {{ 'Siguiente rango' | translate }}: {{ getNextDesc(tip.node) }}
+            } @else {
+              {{ 'Al máximo' | translate }}: {{ getMaxDesc(tip.node) }}
+            }
+          </div>
+        }
+
+        @for (warn of requirementWarnings(tip.node); track warn) {
+          <div class="req">{{ warn }}</div>
+        }
+      </div>
+    }
+  `,
+  styles: `
+    .trees {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .tree {
+      border-radius: 12px;
+      border: 1px solid var(--ro-line);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .tree.off .tree-head {
+      filter: grayscale(1);
+    }
+
+    .tree.off .board,
+    .tree.off .tree-desc {
+      filter: grayscale(1) contrast(0.65) brightness(1.12);
+    }
+
+    .tree-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      color: #fff;
+      font-weight: 900;
+      background: linear-gradient(180deg, #8eaaf0, var(--ro-blue-2));
+    }
+
+    .tree-head img {
+      width: 22px;
+      height: 22px;
+      image-rendering: pixelated;
+      object-fit: contain;
+    }
+
+    .tree-head .pts {
+      margin-left: auto;
+      font-size: var(--fs-xs);
+      background: rgba(255, 255, 255, 0.22);
+      padding: 1px 8px;
+      border-radius: 8px;
+    }
+
+    .tree-desc {
+      padding: 6px 10px;
+      font-size: var(--fs-sm);
+      color: var(--ro-muted);
+      border-bottom: 1px solid var(--ro-line);
+      min-height: 36px;
+    }
+
+    .board {
+      position: relative;
+      margin: 6px 8px 10px 26px;
+    }
+
+    .board svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .tier {
+      position: absolute;
+      left: -22px;
+      width: calc(100% + 22px);
+      border-top: 1px dashed var(--ro-line);
+    }
+
+    .tier span {
+      position: absolute;
+      left: 0;
+      top: 1px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ro-muted);
+    }
+
+    .tier.open {
+      border-top-color: var(--ro-green);
+    }
+
+    .tier.open span {
+      color: var(--ro-green);
+    }
+
+    .talent {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      transform: translate(-50%, -50%);
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--ro-panel);
+      border: 2px solid var(--ro-line);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .talent img {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      object-fit: contain;
+    }
+
+    .fallback-glyph {
+      font-size: 14px;
+      color: var(--ro-blue-2);
+    }
+
+    .talent .rk {
+      position: absolute;
+      right: -6px;
+      bottom: -6px;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid var(--ro-line);
+      color: var(--ro-muted);
+    }
+
+    .talent .w {
+      position: absolute;
+      left: -6px;
+      top: -7px;
+      font-size: 11px;
+    }
+
+    .talent.learn {
+      border-color: var(--ro-green);
+      background: #eef8f0;
+    }
+
+    .talent.learn .rk {
+      color: var(--ro-green);
+      border-color: var(--ro-green);
+    }
+
+    .talent.final {
+      border-color: #c79a3a;
+    }
+
+    .talent.can {
+      border-color: var(--ro-blue-1);
+    }
+
+    .talent.some {
+      border-color: var(--ro-green);
+      background: #eef8f0;
+    }
+
+    .talent.maxed {
+      border-color: #c79a3a;
+      background: #fff4dd;
+    }
+
+    .talent.some .rk,
+    .talent.maxed .rk {
+      color: var(--ro-text);
+      border-color: currentColor;
+    }
+
+    .talent.locked img {
+      filter: grayscale(1) opacity(0.45);
+    }
+
+    .talent.closed {
+      background: #eceff5;
+      border-style: dashed;
+    }
+
+    .talent.closed img {
+      filter: grayscale(1) opacity(0.25);
+    }
+
+    .talent:hover,
+    .talent.on {
+      border-color: var(--ro-blue-2);
+      box-shadow: 0 0 0 3px rgba(58, 91, 180, 0.25);
+    }
+
+    .talent-tip {
+      position: fixed;
+      z-index: 60;
+      max-width: min(340px, calc(100vw - 16px));
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--ro-border);
+      box-shadow: 0 10px 28px rgba(36, 65, 142, 0.25);
+      font-size: var(--fs-sm);
+      line-height: 1.45;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tip-head {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tip-head .n {
+      color: var(--ro-blue-3);
+      font-weight: 900;
+    }
+
+    .muted {
+      color: var(--ro-muted);
+      font-size: var(--fs-xs);
+    }
+
+    .wpn {
+      color: var(--ro-blue-2);
+      font-size: var(--fs-xs);
+      font-weight: 800;
+    }
+
+    .wpn.off {
+      color: #a0522d;
+    }
+
+    .req {
+      color: #a0522d;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+    }
+  `,
+})
+export class TalentTreeBoardComponent {
+  private readonly manifestService = inject(AssetManifestService);
+  private readonly i18n = inject(TranslateService);
+
+  /** 正在顯示的職業頁籤 ID（如 'swordsman' 或 'knight'） */
+  readonly treeJobId = input.required<string>();
+  /** 角色當前最高職業 ID（用於血統預算計算；預設與 treeJobId 相同） */
+  readonly currentJobId = input<string | null>(null);
+  /** 角色當前職業等級（預設 50） */
+  readonly jobLevel = input<number>(50);
+  /** 完整天賦配點映射表 */
+  readonly allocations = input.required<TalentAllocationMap>();
+  /** 二轉已鎖定的專精分支索引（0..2 或 undefined） */
+  readonly lockedSpec = input<number | undefined>(undefined);
+  /** 點擊操作模式：加點或減點 */
+  readonly mode = input<TalentBoardMode>('add');
+  /** 角色當前穿戴武器類型（供提示警告用） */
+  readonly equippedWeaponType = input<string | null>(null);
+  /** 角色是否裝備盾牌（null 表示模擬器模式不檢查） */
+  readonly hasShield = input<boolean | null>(null);
+  /** 是否顯示浮動提示框 */
+  readonly showTooltip = input<boolean>(true);
+  /** 元件實例前綴（避免同一頁面 SVG marker id 衝突） */
+  readonly instanceId = input<string>('tt');
+
+  readonly nodeAllocate = output<string>();
+  readonly nodeDeallocate = output<string>();
+
+  readonly hovered = signal<HoveredTooltipState | null>(null);
+
+  readonly effectiveCurrentJob = computed(() => this.currentJobId() ?? this.treeJobId());
+
+  readonly branchVms = computed<readonly TreeBranchVm[]>(() => {
+    const jobId = this.treeJobId();
+    const curJob = this.effectiveCurrentJob();
+    const jobLv = this.jobLevel();
+    const alloc = this.allocations();
+    const spec = this.lockedSpec();
+    const manifest = this.manifestService.manifest();
+    const branches = getJobBranches(jobId);
+    const allJobNodes = getJobTalents(jobId);
+    const cols = getTalentTreeColumns(jobId);
+    const rows = Math.max(1, ...allJobNodes.map((n) => n.row + 1));
+
+    return branches.map((branch) => {
+      const nodes = allJobNodes.filter((n) => n.branch === branch.index);
+      const spent = getBranchSpentPoints(jobId, branch.index, alloc);
+      const totalRanks = nodes.reduce((sum, n) => sum + n.maxRank, 0);
+      const dimmed = spec !== undefined && spec !== branch.index;
+
+      const tiers = Array.from({ length: Math.max(0, rows - 1) }, (_, idx) => {
+        const needed = (idx + 1) * TALENT_POINTS_PER_ROW;
+        return {
+          topPct: ((idx + 1) / rows) * 100,
+          needed,
+          open: spent >= needed,
+        };
+      });
+
+      const edges: TreeEdgeVm[] = [];
+      for (const node of nodes) {
+        for (const reqId of getPrerequisiteIds(node)) {
+          const parent = getTalentById(reqId);
+          if (!parent || parent.branch !== branch.index) continue;
+          const x1 = (parent.col + 0.5) * 100;
+          const y1 = (parent.row + 0.5) * 100;
+          const x2 = (node.col + 0.5) * 100;
+          const y2 = (node.row + 0.5) * 100 - 32;
+          const active =
+            (alloc[parent.id] ?? 0) >= parent.maxRank &&
+            getConflictingPath(node, alloc) === null &&
+            !dimmed;
+          edges.push({
+            id: `${parent.id}->${node.id}`,
+            points: `${x1},${y1} ${x2},${y1} ${x2},${y2}`,
+            active,
+          });
+        }
+      }
+
+      const nodeVms: TreeNodeVm[] = nodes.map((node) => {
+        const rank = alloc[node.id] ?? 0;
+        const conflict = getConflictingPath(node, alloc) !== null;
+        const rowOk = meetsRowRequirement(node, alloc);
+        const prereqOk = meetsPrerequisites(node, alloc);
+        const canAdd = canAllocateTalent(node, curJob, jobLv, alloc, spec);
+
+        let stateClass = '';
+        if (rank >= node.maxRank) stateClass = 'maxed';
+        else if (rank > 0) stateClass = 'some';
+        else if (conflict) stateClass = 'locked closed';
+        else if (!rowOk || !prereqOk || dimmed) stateClass = 'locked';
+        else if (canAdd) stateClass = 'can';
+
+        return {
+          node,
+          leftPct: ((node.col + 0.5) / cols) * 100,
+          topPct: ((node.row + 0.5) / rows) * 100,
+          rank,
+          stateClass,
+          isFinal: !node.learn && node.row === rows - 1 && node.maxRank === 1,
+          rankLabel: node.learn && rank === 0 ? '★' : `${rank}/${node.maxRank}`,
+          iconUrl: manifest ? resolveManifestIconUrl(manifest, node.icon) : null,
+        };
+      });
+
+      return {
+        branch,
+        spent,
+        totalRanks,
+        dimmed,
+        cols,
+        rows,
+        heightPx: rows * 62,
+        viewBox: `0 0 ${cols * 100} ${rows * 100}`,
+        tiers,
+        edges,
+        nodes: nodeVms,
+      };
+    });
+  });
+
+  markerId(kind: 'ah' | 'ahon', branchIndex: number): string {
+    return `${this.instanceId()}-${kind}-${branchIndex}`;
+  }
+
+  branchIconUrl(iconKey: string | undefined): string | null {
+    const manifest = this.manifestService.manifest();
+    if (!iconKey || !manifest) return null;
+    return resolveManifestIconUrl(manifest, iconKey);
+  }
+
+  currentRank(talentId: string): number {
+    return this.allocations()[talentId] ?? 0;
+  }
+
+  activeDesc(node: TalentNodeDefinition): string {
+    const r = this.currentRank(node.id);
+    return getTalentDescription(node, r > 0 ? r : 1);
+  }
+
+  getNextDesc(node: TalentNodeDefinition): string {
+    return getTalentDescription(node, this.currentRank(node.id) + 1);
+  }
+
+  getMaxDesc(node: TalentNodeDefinition): string {
+    return getTalentDescription(node, node.maxRank);
+  }
+
+  formatWeapons(weapons: readonly string[]): string {
+    const sep = this.i18n.translate(' o ');
+    return weapons
+      .map((w) => this.i18n.translate(WEAPON_LABELS_ES[w] ?? w))
+      .join(sep);
+  }
+
+  weaponRequirementMet(node: TalentNodeDefinition): boolean {
+    const cur = this.equippedWeaponType();
+    if (cur === null || !node.weapons?.length) return true;
+    return node.weapons.includes(cur);
+  }
+
+  requirementWarnings(node: TalentNodeDefinition): string[] {
+    const alloc = this.allocations();
+    const warns: string[] = [];
+    const branchName = getJobBranches(node.job)[node.branch]?.name ?? '';
+    if (node.row > 0 && !meetsRowRequirement(node, alloc)) {
+      warns.push(
+        this.i18n.translate('Requiere {n} puntos en {branch}.', {
+          n: node.row * TALENT_POINTS_PER_ROW,
+          branch: this.i18n.translate(branchName),
+        }),
+      );
+    }
+    for (const reqId of getPrerequisiteIds(node)) {
+      const parent = getTalentById(reqId);
+      if (parent && (alloc[reqId] ?? 0) < parent.maxRank) {
+        warns.push(
+          this.i18n.translate('Requiere {talent} al máximo ({n}/{max}).', {
+            talent: parent.name,
+            n: alloc[reqId] ?? 0,
+            max: parent.maxRank,
+          }),
+        );
+      }
+    }
+    const conflict = getConflictingPath(node, alloc);
+    if (conflict) {
+      warns.push(
+        this.i18n.translate(
+          'Camino cerrado: ya vas por {path}. Los dos caminos de una skill no se juntan.',
+          { path: conflict },
+        ),
+      );
+    }
+    return warns;
+  }
+
+  onNodeClick(event: MouseEvent, node: TalentNodeDefinition): void {
+    const isRemove = this.mode() === 'remove' || event.shiftKey;
+    if (isRemove) {
+      this.nodeDeallocate.emit(node.id);
+    } else {
+      this.nodeAllocate.emit(node.id);
+    }
+  }
+
+  onNodeContextMenu(event: MouseEvent, node: TalentNodeDefinition): void {
+    event.preventDefault();
+    this.nodeDeallocate.emit(node.id);
+  }
+
+  onNodeHover(event: Event, node: TalentNodeDefinition): void {
+    if (!this.showTooltip()) return;
+    const el = event.currentTarget as HTMLElement | null;
+    if (!el || typeof window === 'undefined') return;
+    const rect = el.getBoundingClientRect();
+    const pos = clampTooltipPosition(
+      rect.left + rect.width / 2 - 150,
+      rect.bottom + 8,
+      320,
+      180,
+      window.innerWidth,
+      window.innerHeight,
+    );
+    this.hovered.set({ node, x: pos.left, y: pos.top });
+  }
+
+  clearHover(): void {
+    this.hovered.set(null);
+  }
+}
