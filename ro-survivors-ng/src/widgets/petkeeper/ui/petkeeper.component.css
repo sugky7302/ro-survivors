@@ -1,0 +1,52 @@
+dialog {
+  padding: 0;
+  border: 0;
+  color: var(--ro-text);
+  background: transparent;
+  zoom: var(--ui);
+  width: min(640px, calc((100vw - 24px) / var(--ui)));
+}
+dialog::backdrop {
+  background: rgb(15 20 40 / 0.56);
+}
+ro-window {
+  max-height: min(710px, calc(94dvh / var(--ui)));
+}
+.shop-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.pk-list {
+  height: min(400px, calc(100dvh / var(--ui) - 230px));
+  min-height: 100px;
+  overflow: auto;
+}
+.pk-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--ro-line);
+  margin-bottom: 6px;
+  border-radius: var(--radius-btn-sm);
+  background: white;
+}
+.pk-row img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.details {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.details small {
+  color: var(--ro-muted);
+}

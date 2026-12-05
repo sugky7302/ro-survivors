@@ -1,0 +1,232 @@
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import {
+  ACCOUNT_STASH_STORAGE_KEY,
+  normalizeAccountStash,
+  readAccountStash,
+} from '@entities/account-stash';
+import {
+  ACHIEVEMENT_STORAGE_KEY,
+  normalizeAchievements,
+  type AchievementProgress,
+} from '@entities/achievement';
+import { CharacterRepository, normalizeCharacter } from '@entities/character';
+import {
+  buyPetAccessory,
+  evolvePet,
+  parsePetCollection,
+  PET_ACCESSORY_MULTIPLIER,
+  PET_ACCESSORY_PRICE,
+  PET_EVOLUTION_KILLS,
+  PET_INTIMACY_TIERS,
+  PET_STORAGE_KEY,
+  visiblePetDefinitions,
+  type PetDefinition,
+} from '@entities/pet';
+import {
+  patchProgressValues,
+  progressRevision,
+  readProgressValue,
+  type ProgressKey,
+} from '@entities/save-game';
+import { petName, PetPreviewComponent } from '@features/manage-pets';
+import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
+import { TranslatePipe } from '@shared/lib/i18n';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
+
+@Component({
+  selector: 'ro-petkeeper',
+  imports: [
+    RoWindowComponent,
+    RoTabsComponent,
+    RoButtonDirective,
+    TranslatePipe,
+    PetPreviewComponent,
+  ],
+  providers: [TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './petkeeper.component.html',
+  styleUrl: './petkeeper.component.css',
+})
+export class PetKeeperComponent {
+  readonly initialTab = input<'acc' | 'evo'>('acc');
+  readonly closed = output<void>();
+  private readonly storage = inject(LOCAL_STORAGE_PORT);
+  private readonly characters = inject(CharacterRepository);
+  private readonly assets = inject(AssetManifestService);
+  private readonly translate = inject(TranslatePipe);
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+
+  protected readonly tab = signal<string>('acc');
+  protected readonly message = signal('');
+  protected readonly name = petName;
+  protected readonly price = PET_ACCESSORY_PRICE;
+  protected readonly tabs = computed(() => [
+    { id: 'acc', label: this.translate.transform('Accesorios') },
+    { id: 'evo', label: this.translate.transform('Evoluciones') },
+  ]);
+  protected readonly state = computed(() => {
+    progressRevision();
+    try {
+      return this.load();
+    } catch {
+      return {
+        stash: normalizeAccountStash(),
+        collection: { pets: {} },
+        kills: {},
+        error: 'No se pudo cargar la partida.',
+      };
+    }
+  });
+  protected readonly accessories = computed(() => {
+    const state = this.state();
+    const rank = (entry: PetDefinition) => {
+      const pet = state.collection.pets[entry.id];
+      return !pet ? 3 : pet.acc ? 2 : pet.intimacy < PET_INTIMACY_TIERS[1].min ? 1 : 0;
+    };
+    return visiblePetDefinitions(state.collection)
+      .filter(({ acc }) => !!acc)
+      .sort((left, right) => rank(left) - rank(right));
+  });
+  protected readonly evolutions = computed(() =>
+    visiblePetDefinitions(this.state().collection).filter(({ from }) => from),
+  );
+
+  constructor() {
+    afterNextRender(() => {
+      this.tab.set(this.initialTab());
+      this.dialog().nativeElement.showModal();
+    });
+    void this.assets.load().catch(() => undefined);
+  }
+
+  protected item(id: number): string {
+    return this.assets.manifest()?.items[id]?.name ?? String(id);
+  }
+  protected icon(id: number): string {
+    const manifest = this.assets.manifest();
+    return (
+      (manifest && resolveManifestItemIconUrl(manifest, id, this.assets.base())) ??
+      this.assets.resolveUrl(`items/${id}.png`)
+    );
+  }
+  protected canBuy(id: string): boolean {
+    const { collection, stash } = this.state();
+    return buyPetAccessory(collection, id, stash.kafra).ok;
+  }
+  protected owned(id: string): boolean {
+    return !!this.state().collection.pets[id];
+  }
+
+  protected accessoryHint(id: string): string {
+    const pet = this.state().collection.pets[id];
+    const name = this.translate.transform(petName(id));
+    if (!pet) return this.translate.transform('Necesitas a {pet}.', { pet: name });
+    if (pet.acc)
+      return this.translate.transform('Puesto: bonus ×{m}', { m: PET_ACCESSORY_MULTIPLIER });
+    if (pet.intimacy < PET_INTIMACY_TIERS[1].min)
+      return this.translate.transform('{pet} tiene que estar en Cordial ({n}/{min}).', {
+        pet: name,
+        n: pet.intimacy,
+        min: PET_INTIMACY_TIERS[1].min,
+      });
+    return this.translate.transform('Bonus del pet ×{m}', { m: PET_ACCESSORY_MULTIPLIER });
+  }
+
+  protected canEvolve(id: string): boolean {
+    const { collection, kills } = this.state();
+    return evolvePet(collection, id, kills, 0).ok;
+  }
+
+  protected evolutionHint(pet: PetDefinition): string {
+    const { collection, kills } = this.state();
+    const result = evolvePet(collection, pet.id, kills, 0);
+    const parent = this.translate.transform(petName(pet.from ?? ''));
+    if (result.ok) return this.translate.transform('¡Listo para evolucionar!');
+    switch (result.reason) {
+      case 'already-owned':
+        return this.translate.transform('Ya lo tienes.');
+      case 'missing-parent':
+        return this.translate.transform('Necesitas a {pet}.', { pet: parent });
+      case 'not-loyal':
+        return this.translate.transform('{pet} tiene que estar en Leal.', { pet: parent });
+      case 'not-enough-kills':
+        return this.translate.transform('Vence a {m} {n} veces ({k}/{n}).', {
+          m: this.translate.transform(petName(pet.id)),
+          n: PET_EVOLUTION_KILLS,
+          k: kills[pet.id] ?? 0,
+        });
+      default:
+        return '';
+    }
+  }
+
+  protected buy(pet: PetDefinition): void {
+    try {
+      const { collection, stash } = this.load();
+      const result = buyPetAccessory(collection, pet.id, stash.kafra);
+      if (!result.ok) return;
+      patchProgressValues(
+        this.storage,
+        new Map<ProgressKey, unknown>([
+          [PET_STORAGE_KEY, result.collection],
+          [ACCOUNT_STASH_STORAGE_KEY, { ...stash, kafra: result.kafra }],
+        ]),
+      );
+      this.message.set(
+        this.translate.transform('¡{pet} ya lleva su {acc}!', {
+          pet: this.translate.transform(petName(pet.id)),
+          acc: this.translate.transform(this.item(pet.acc ?? 0)),
+        }),
+      );
+    } catch {
+      this.message.set(this.translate.transform('No se pudieron guardar los cambios.'));
+    }
+  }
+
+  protected evolve(id: string): void {
+    try {
+      const { collection, kills } = this.load();
+      const result = evolvePet(collection, id, kills, Date.now());
+      if (!result.ok) return;
+      patchProgressValues(this.storage, new Map([[PET_STORAGE_KEY, result.collection]]));
+      this.message.set(
+        this.translate.transform('¡Ha nacido {pet}! Llévalo desde la pestaña Pets del personaje.', {
+          pet: this.translate.transform(petName(id)),
+        }),
+      );
+    } catch {
+      this.message.set(this.translate.transform('No se pudieron guardar los cambios.'));
+    }
+  }
+
+  protected close(event?: Event): void {
+    event?.preventDefault();
+    this.dialog().nativeElement.close();
+    this.closed.emit();
+  }
+
+  private load() {
+    const characters = this.characters.read();
+    const stash = readAccountStash(this.storage, characters);
+    const saved = readProgressValue(this.storage, ACHIEVEMENT_STORAGE_KEY) as
+      Partial<AchievementProgress> | undefined;
+    return {
+      stash,
+      collection: parsePetCollection(readProgressValue(this.storage, PET_STORAGE_KEY)),
+      kills: normalizeAchievements(saved, characters.map(normalizeCharacter)).kills,
+      error: '',
+    };
+  }
+}
