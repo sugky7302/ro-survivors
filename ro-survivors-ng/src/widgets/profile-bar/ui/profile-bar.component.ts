@@ -38,7 +38,7 @@ import { MonsterPortraitComponent } from './monster-portrait.component';
         >
       </button>
       <div class="pb-panel">
-        <b>{{ 'Personajes' | translate }} {{ count() }}/{{ maximum() }}</b>
+        <b>{{ 'Personajes {n}/{max}' | translate: { n: count(), max: maximum() } }}</b>
         <div class="pb-ach">
           <label for="profiles-achievements">{{ 'Logros' | translate }}</label>
           <progress
