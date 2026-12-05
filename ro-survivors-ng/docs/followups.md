@@ -10,3 +10,4 @@
 | 技能的傷害曲線與基本攻擊成長數值仍在 bundle 的 buildFn 內 | wave2b-t27 | battle、skills |
 | 外觀目錄缺少塔樓層獎勵 ID 對應 | wave2-t26 | cosmetics、endless-tower |
 | 無盡之塔 | 6 個主題的怪物池、小首領、詛咒與 Deity 清單尚未從目前 build 的 `Ps`、`hA`、`pA`、`pt` 重新擷取。 | t27 |
+| 廣場的玩家還沒讀取目前角色的外觀與紙娃娃，固定使用男性劍士 | `town.component.ts` 預設 `characterLook` | plaza |
