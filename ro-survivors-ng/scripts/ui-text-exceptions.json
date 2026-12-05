@@ -1,25 +1,26 @@
 {
   "src/index.html": {
-    "reason": "應用程式名稱（RO Survivors 為專有名詞）",
-    "values": { "text:RO Survivors": 1 }
-  },
-  "src/features/settings/ui/settings.component.html": {
-    "reason": "已以 translate pipe 翻譯之句子內的片段（innerHTML 含 HTML 標籤被拆分）",
+    "reason": "應用程式名稱（RO Survivors）",
     "values": {
-      "text:y luego": 1,
-      "text:Añadir a pantalla de inicio": 1
+      "text:RO Survivors": 1
     }
   },
   "src/features/difficulty/ui/difficulty-panel.component.ts": {
-    "reason": "階級標籤（Tier 3）",
-    "values": { "text:Tier 3": 1 }
+    "reason": "階級標籤與動態模板片段",
+    "values": {
+      "text:Base ×": 1,
+      "text:Tier 3": 1
+    }
   },
   "src/features/legal-notice/ui/legal-notice.component.ts": {
-    "reason": "函式庫署名（不可翻譯）",
-    "values": { "text:Angular · Three.js": 1 }
+    "reason": "函式庫／音樂署名",
+    "values": {
+      "text:· SoundTeMP": 1,
+      "text:Angular · Three.js": 1
+    }
   },
   "src/features/npc-shop/model/shop.ts": {
-    "reason": "精煉礦石專有名詞（Phracon／Emveretarcon／Oridecon／Elunium）",
+    "reason": "精煉礦石專有名詞",
     "values": {
       "property:Phracon": 1,
       "property:Emveretarcon": 1,
@@ -27,8 +28,47 @@
       "property:Elunium": 1
     }
   },
-  "src/pages/talent-calculator/ui/talent-calculator-page.component.ts": {
-    "reason": "西班牙文原文片段（已由 translate pipe 翻譯之句子組成）",
-    "values": { "text:una sola": 1 }
+  "src/pages/character-select/ui/characters.page.html": {
+    "reason": "動態模板片段（Base/Job Lv 標籤待抽 key）",
+    "values": {
+      "text:Base Lv  · Job Lv": 1
+    }
+  },
+  "src/widgets/character-panel/ui/character-panel.component.ts": {
+    "reason": "動態模板片段（Base/Job Lv 標籤待抽 key）",
+    "values": {
+      "text:Base Lv": 1,
+      "text:Job Lv": 1
+    }
+  },
+  "src/widgets/jeweler/ui/jeweler-dialog.component.ts": {
+    "reason": "動態模板片段",
+    "values": {
+      "text:Q: %": 1
+    }
+  },
+  "src/widgets/pause-summary/ui/pause-summary.component.ts": {
+    "reason": "動態模板片段",
+    "values": {
+      "text:: s": 1
+    }
+  },
+  "src/widgets/stage-select/ui/stage-select-dialog.component.ts": {
+    "reason": "動態模板片段（Lv/HP/DMG/EXP/GS/Tier 待抽 key）",
+    "values": {
+      "text:· GS": 1,
+      "text:· Lv  · Tier": 1,
+      "text:Lv  · HP  · DMG  · EXP": 1
+    }
+  },
+  "src/widgets/wiki/ui/wiki-dialog.component.ts": {
+    "reason": "Wiki 內容移植未完成（待 wave31 補章節後移除）",
+    "values": {
+      "text:RO Survivors ·": 1,
+      "text:HP/s": 1,
+      "text:· DEF → DR": 1,
+      "text:分解粉塵（Q0~Q4）：": 1,
+      "text:Egg #": 1
+    }
   }
 }

@@ -7,6 +7,7 @@ const LETTER = /\p{L}/u;
 const exceptionsUrl = new URL('./ui-text-exceptions.json', import.meta.url);
 const zhKeysUrl = new URL('../src/shared/lib/i18n/data/zh-tw.ts', import.meta.url);
 const standaloneKeysUrl = new URL('../src/shared/lib/i18n/data/standalone.ts', import.meta.url);
+const inlineKeysUrl = new URL('../src/shared/lib/i18n/data/recovered-inline.ts', import.meta.url);
 
 /** 排除：battle/plaza 暫時排除（t28/t26 編輯中，待其完成後移除）、i18n 資料本身、spec 檔、資料檔（另由 check-data-localization 負責）。 */
 const EXCLUDED = /(?:^|\/)src\/(?:pages\/battle|pages\/plaza|shared\/lib\/i18n)\/|(?:^|\/)model\/data\//;
@@ -15,9 +16,9 @@ const SPEC_FILE = /\.spec\.ts$/;
 /** 讀取 zh-tw.ts 與 standalone.ts 的翻譯鍵集合（西班牙文 key 為物件鍵）。 */
 function loadTranslateKeys() {
   const keys = new Set();
-  for (const url of [zhKeysUrl, standaloneKeysUrl]) {
+  for (const url of [zhKeysUrl, inlineKeysUrl, standaloneKeysUrl]) {
     const source = fs.readFileSync(url, 'utf8');
-    const match = source.match(/translations\s*(?::[^=]+)?=\s*\{([\s\S]*?)\n\};/) ?? source.match(/standaloneTranslations\s*(?::[^=]+)?=\s*\{([\s\S]*?)\n\};/);
+    const match = source.match(/translations\s*(?::[^=]+)?=\s*\{([\s\S]*?)\n\};/) ?? source.match(/standaloneTranslations\s*(?::[^=]+)?=\s*\{([\s\S]*?)\n\};/) ?? source.match(/recoveredInline\s*(?::[^=]+)?=\s*\{([\s\S]*?)\n\};/);
     if (match) {
       for (const m of match[1].matchAll(/(?:^|,)\s*['"]((?:[^'"\\]|\\.)*)['"]\s*:/g)) {
         keys.add(JSON.parse(`"${m[1]}"`));
@@ -73,12 +74,16 @@ function scanTemplate(template, baseLine) {
       hits.push({ line, text: value, kind: 'attribute' });
     }
   }
-  // 文字節點：標籤之間的內容，排除插值 {{ }}、Angular 控制流與純符號／數字。
+  // 先移除 Angular 綁定（屬性值與插值 {{ }}），避免把管道參數內的字串誤判為文字節點。
+  const stripped = source
+    .replace(/=\s*"((?:[^"\\]|\\.)*)"/g, '=""')
+    .replace(/=\s*'((?:[^'\\]|\\.)*)'/g, "=''")
+    .replace(/\{\{[\s\S]*?\}\}/g, '');
+  // 文字節點：標籤之間的內容，排除 Angular 控制流與純符號／數字。
   const textRe = />([^<>{}\n()=&|?;+]+)</g;
-  for (const m of source.matchAll(textRe)) {
+  for (const m of stripped.matchAll(textRe)) {
     const text = m[1].trim();
     if (!hasLetters(text)) continue;
-    if (text.startsWith('{{') || text.includes('| translate')) continue;
     if (/^[A-Za-z_$][A-Za-z0-9_$.:() ]*$/.test(text) && !text.includes(' ')) continue; // 識別名稱/屬性
     const line = baseLine + source.slice(0, m.index).split('\n').length - 1;
     hits.push({ line, text, kind: 'text' });
