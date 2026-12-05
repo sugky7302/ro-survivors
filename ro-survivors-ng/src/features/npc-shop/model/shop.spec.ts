@@ -72,6 +72,19 @@ describe('礦物商店原作計價及交易', () => {
     ).toBe('changed');
   });
 
+  it('取消交易不保留部分交易（重驗證或失敗時原庫存不變）', () => {
+    const gear: GearInstance = { uid: 'sale', itemId: 1104, quality: 4, cards: [4001] };
+    const stash = normalizeAccountStash({ inventory: [gear], cards: { 4001: 1 }, kafra: 0 });
+    const roster = [{ id: 'hero', equipped: {} }];
+    const selection = { gear: new Set(['sale']), cards: new Map([[4001, 1]]) };
+    const quote = quoteSale(stash, 'hero', roster, selection);
+    // 交易過程角色改為穿戴該裝備 -> 重驗證回傳 changed，不套用部分交易
+    const changed = sellSelection(stash, 'hero', [{ id: 'hero', equipped: { weapon: 'sale' } }], selection, quote);
+    expect(changed.status).toBe('changed');
+    expect(stash.inventory.map(({ uid }) => uid)).toEqual(['sale']);
+    expect(stash.cards).toEqual({ 4001: 1 });
+  });
+
   it('依一顆或十顆計價，餘額不足時保持原狀', () => {
     for (const [id, price] of [
       [1010, 15],

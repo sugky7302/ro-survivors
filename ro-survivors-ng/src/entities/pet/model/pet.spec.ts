@@ -54,4 +54,16 @@ describe('寵物規則', () => {
       poring: { intimacy: 910, acc: true }, mastering: { intimacy: 250, at: 30 },
     } } });
   });
+  it('進化保留親代個體，僅新增進化後代', () => {
+    const result = evolvePet(
+      { pets: { poring: { intimacy: 910, acc: true } } },
+      'mastering',
+      { mastering: 5 },
+      42,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(Object.hasOwn(result.collection.pets, 'poring')).toBe(true); // 親代保留
+    expect(result.collection.pets['mastering']).toEqual({ intimacy: 250, at: 42 });
+  });
 });
