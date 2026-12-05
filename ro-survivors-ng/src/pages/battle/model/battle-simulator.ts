@@ -72,6 +72,19 @@ import {
   isPlayerLowHp,
   tickMonsterStatuses,
 } from './damage-pipeline';
+import {
+  createTalentHookRuntimeState,
+  evaluateDamageMultHooks,
+  runCastHooks,
+  runHitHooks,
+  runHurtHooks,
+  runKillHooks,
+  runStartHooks,
+  runTickHooks,
+  type HitHookTarget,
+  type TalentHookActionHost,
+  type TalentHookRuntimeState,
+} from './talent-hooks';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from './data/skill-specs.data';
 import {
   type RuntimePickup,
@@ -238,6 +251,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private derived!: BattleDerivedPower;
   private loadout!: BattleLoadoutSummary;
   private playerBaseSpeed = 140;
+  private hookState: TalentHookRuntimeState = createTalentHookRuntimeState();
 
   // 技能、被動、局內道具、臨時增益
   private skills: RuntimeSkillSlot[] = [];
@@ -381,6 +395,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     // 1. 計算開場屬性
     this.recomputeStats(true);
     this.hp = this.stats.maxHp;
+    runStartHooks(this.hookState, this.derived);
 
     // 2. 初始化成就 perk 次數
     this.perksLeft = { ...this.loadout.perks };
@@ -455,6 +470,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     tickCombo(this.combo, clampedDtMs);
 
     // 7. 推進全技能冷卻／詠唱／釋放
+    runTickHooks(this.buildTalentHookHost(buffSnap), clampedDtSec);
     const skillHost = this.buildSkillHost(buffSnap);
     for (const slot of this.skills) {
       tickSkillSlot(slot, clampedDtMs, skillHost);
@@ -1331,6 +1347,54 @@ export class DefaultBattleSimulator implements BattleSimulator {
         case 'autoguard':
           snap.autoguard = Math.max(snap.autoguard, b.value);
           break;
+        case 'fervor':
+          snap.fervorCharges += b.stacks;
+          break;
+        case 'bashGuard':
+          snap.bashGuard = Math.max(snap.bashGuard, b.value);
+          break;
+        case 'wallRage':
+          snap.wallRage = Math.max(snap.wallRage, b.value);
+          break;
+        case 'lastBreath':
+          snap.lastBreath = Math.max(snap.lastBreath, b.value);
+          break;
+        case 'hindsight':
+          snap.hindsight = true;
+          break;
+        case 'enchant_poison':
+          snap.enchantPoison = true;
+          break;
+        case 'safetywall':
+          snap.safetywallCharges += b.stacks;
+          break;
+        case 'kaahi':
+          snap.kaahi = true;
+          break;
+        case 'grace':
+          snap.grace += b.value;
+          break;
+        case 'drum':
+          snap.drumActive = true;
+          break;
+        case 'siegfried':
+          snap.siegActive = true;
+          break;
+        case 'impositio':
+          snap.impoActive = true;
+          break;
+        case 'magnificat':
+          snap.magniActive = true;
+          break;
+        case 'quicken':
+          snap.quickenActive = true;
+          break;
+        case 'wp':
+          snap.wpActive = true;
+          break;
+        case 'cp':
+          snap.cpActive = true;
+          break;
         default:
           break;
       }
@@ -1559,6 +1623,25 @@ export class DefaultBattleSimulator implements BattleSimulator {
       scheduleAction: (delayMs, fn) => {
         this.scheduled.push({ delayMs, fn });
       },
+
+      grantZeny: (amount) => {
+        this.zeny += amount;
+      },
+      consumeSelfHp: (amount) => {
+        this.hp = Math.max(1, this.hp - amount);
+      },
+      applySignum: (targetId, value, durationSec, burst) => {
+        this.applyMonsterSignum(targetId, value, durationSec, burst);
+      },
+      applyDetectMark: (targetId, value, durationSec) => {
+        this.applyMonsterMark(targetId, value, durationSec, true);
+      },
+      applyVendMark: (targetId, durationSec) => {
+        this.applyMonsterVendMark(targetId, durationSec);
+      },
+      onSkillCastComplete: (skillId) => {
+        runCastHooks(this.buildTalentHookHost(this.getBuffSnapshot()), skillId);
+      },
     };
   }
 
@@ -1574,6 +1657,177 @@ export class DefaultBattleSimulator implements BattleSimulator {
       isBoss: m.tier !== 'normal',
       dead: m.dead,
     };
+  }
+
+  private toHitHookTarget(m: RuntimeMonster): HitHookTarget {
+    return {
+      id: m.id,
+      x: m.x,
+      y: m.y,
+      hp: m.hp,
+      maxHp: m.maxHp,
+      isBoss: m.tier !== 'normal',
+      dead: m.dead,
+      statuses: m.statuses,
+    };
+  }
+
+  private buildTalentHookHost(buffs: ActiveBuffSnapshot): TalentHookActionHost {
+    return {
+      nowSec: this.elapsedMs / 1000,
+      playerX: this.playerX,
+      playerY: this.playerY,
+      playerHp: this.hp,
+      playerMaxHp: this.stats.maxHp,
+      playerMoving: this.moving,
+      stats: this.stats,
+      derived: this.derived,
+      buffs,
+      hookState: this.hookState,
+      rng: this.rng,
+      findEnemiesInRadius: (x, y, radius) =>
+        this.monsters
+          .filter((m) => !m.dead && Math.hypot(m.x - x, m.y - y) <= radius + m.radius)
+          .map((m) => this.toHitHookTarget(m)),
+      dealFlatDamage: (p) => {
+        const target = this.monsters.find((m) => m.id === p.targetId && !m.dead);
+        if (!target) return;
+        this.damageMonsterWithPipeline({
+          monster: target,
+          rawDamage: p.amount,
+          skillId: p.skillId,
+          isBasic: false,
+          element: p.element ?? 'neutral',
+          fromX: p.fromX ?? this.playerX,
+          fromY: p.fromY ?? this.playerY,
+        });
+      },
+      applyBurn: (targetId, total, secs, skillId) => this.applyMonsterBurn(targetId, total, secs, skillId),
+      applyPoison: (targetId, dps, secs, skillId) => this.applyMonsterPoison(targetId, dps, secs, skillId),
+      applySlow: (targetId, factor, secs) => this.applyMonsterSlow(targetId, factor, secs),
+      applyStun: (targetId, secs) => this.applyMonsterStun(targetId, secs),
+      applyMark: (targetId, value, secs, isDetecting) => this.applyMonsterMark(targetId, value, secs, isDetecting),
+      applySignum: (targetId, value, secs, burst) => this.applyMonsterSignum(targetId, value, secs, burst),
+      addBuff: (id, value, durationMs, stacks) => this.addOrRefreshBuff(id, value, durationMs, stacks),
+      spendBuff: (id) => this.spendBuff(id),
+      healPlayer: (amount) => this.healPlayer(amount),
+      spawnFieldZone: (x, y, radius, durationMs, tickMs, rawDmg, skillId) =>
+        this.spawnFieldZone(x, y, radius, durationMs, tickMs, rawDmg, skillId),
+      reduceSkillCooldown: (skillId, factorOrMaxSec, isMaxSec) =>
+        this.reduceSkillCooldown(skillId, factorOrMaxSec, isMaxSec),
+      triggerFreeSkillCast: (skillId, damageMult) => this.triggerFreeSkillCast(skillId, damageMult),
+      scheduleAction: (delayMs, fn) => {
+        this.scheduled.push({ delayMs, fn });
+      },
+      emitFx: (x, y, radius, fx, durationMs) => {
+        this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+      },
+    };
+  }
+
+  private spendBuff(id: string): boolean {
+    const buff = this.buffs.find((b) => b.id === id);
+    if (!buff) return false;
+    if (buff.stacks > 1) {
+      buff.stacks -= 1;
+      return true;
+    }
+    this.buffs = this.buffs.filter((b) => b !== buff);
+    return true;
+  }
+
+  private applyMonsterBurn(targetId: number, total: number, secs: number, skillId: string): void {
+    const m = this.monsters.find((mon) => mon.id === targetId && !mon.dead);
+    if (!m) return;
+    m.statuses.burnMs = Math.max(m.statuses.burnMs, secs * 1000);
+    m.statuses.burnDps = total / Math.max(0.001, secs);
+    m.statuses.burnSrc = skillId;
+  }
+
+  private applyMonsterPoison(targetId: number, dps: number, secs: number, skillId: string): void {
+    const m = this.monsters.find((mon) => mon.id === targetId && !mon.dead);
+    if (!m) return;
+    m.statuses.poisonMs = Math.max(m.statuses.poisonMs, secs * 1000);
+    m.statuses.poisonDps = Math.max(m.statuses.poisonDps, dps);
+    m.statuses.poisonSrc = skillId;
+  }
+
+  private applyMonsterSlow(targetId: number, factor: number, secs: number): void {
+    const m = this.monsters.find((mon) => mon.id === targetId && !mon.dead);
+    if (!m) return;
+    m.statuses.slowMs = Math.max(m.statuses.slowMs, secs * 1000);
+    m.statuses.slowFactor = Math.max(m.statuses.slowFactor, factor);
+  }
+
+  private applyMonsterStun(targetId: number, secs: number): void {
+    const m = this.monsters.find((mon) => mon.id === targetId && !mon.dead);
+    if (!m) return;
+    m.statuses.stunMs = Math.max(m.statuses.stunMs, secs * 1000);
+  }
+
+  private applyMonsterMark(targetId: number, value: number, secs: number, isDetecting?: boolean): void {
+    const m = this.monsters.find((mon) => mon.id === targetId && !mon.dead);
+    if (!m) return;
+    if (isDetecting) {
+      m.statuses.detectMarkMs = Math.max(m.statuses.detectMarkMs, secs * 1000);
+      m.statuses.detectMarkValue = value;
+    } else {
+      m.statuses.preyMs = Math.max(m.statuses.preyMs, secs * 1000);
+    }
+  }
+
+  private applyMonsterSignum(targetId: number, value: number, secs: number, burst: number): void {
+    const m = this.monsters.find((mon) => mon.id === targetId && !mon.dead);
+    if (!m) return;
+    m.statuses.signumMs = Math.max(m.statuses.signumMs, secs * 1000);
+    m.statuses.signumValue = value;
+    m.statuses.signumBurst = burst;
+  }
+
+  private applyMonsterVendMark(targetId: number, secs: number): void {
+    const m = this.monsters.find((mon) => mon.id === targetId && !mon.dead);
+    if (!m) return;
+    m.statuses.vendMarkMs = Math.max(m.statuses.vendMarkMs, secs * 1000);
+  }
+
+  private spawnFieldZone(
+    x: number,
+    y: number,
+    radius: number,
+    durationMs: number,
+    tickMs: number,
+    rawDmg: number,
+    skillId: string,
+  ): void {
+    this.zones.push({
+      id: this.nextEntityId++,
+      skillId,
+      owner: 'player',
+      kind: 'ground',
+      x,
+      y,
+      radius,
+      ttlMs: durationMs,
+      maxTtlMs: durationMs,
+      tickMs,
+      tickAccMs: tickMs,
+      rawDamagePerTick: rawDmg,
+      element: 'neutral',
+      fx: 'fx_field',
+    });
+  }
+
+  private reduceSkillCooldown(skillId: string, factorOrMaxSec: number, isMaxSec: boolean): void {
+    const slot = this.skills.find((s) => s.id === skillId);
+    if (!slot) return;
+    if (isMaxSec) slot.cooldownMs = Math.min(slot.cooldownMs, factorOrMaxSec * 1000);
+    else slot.cooldownMs = Math.max(0, slot.cooldownMs * factorOrMaxSec);
+  }
+
+  private triggerFreeSkillCast(skillId: string, _damageMult: number): void {
+    const slot = this.skills.find((s) => s.id === skillId);
+    if (!slot) return;
+    slot.cooldownMs = 0;
   }
 
   private findNearestEnemies(count: number, maxRange: number): SkillTargetRef[] {
@@ -1635,6 +1889,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     const buffs = this.getBuffSnapshot();
     const lowHp = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk);
+    const talentDamageMult = evaluateDamageMultHooks({
+      skillId: params.skillId,
+      isBasic: params.isBasic,
+      element: params.element,
+      nowSec: this.elapsedMs / 1000,
+      derived: this.derived,
+      buffs,
+      hookState: this.hookState,
+      monsterId: monster.id,
+      monsterHp: monster.hp,
+      monsterMaxHp: monster.maxHp,
+      monsterIsBoss: monster.tier !== 'normal',
+      monsterIsElite: monster.elite,
+      monsterStatuses: monster.statuses,
+      consumeFervor: () => this.spendBuff('fervor'),
+    });
     const result = computeSkillDamage({
       rawDamage: params.rawDamage,
       skillId: params.skillId,
@@ -1644,6 +1914,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stats: this.stats,
       derived: this.derived,
       buffs,
+      talentDamageMult,
       playerJobId: this.config.character.job,
       lowHp,
       playerStill: this.stillTimeSec > STILL_THRESHOLD_SEC,
@@ -1659,6 +1930,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (result.amount <= 0) return;
 
     this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, params.element);
+    runHitHooks(
+      this.buildTalentHookHost(buffs),
+      this.toHitHookTarget(monster),
+      result.amount,
+      { skillId: params.skillId, isBasic: params.isBasic, crit: result.crit },
+    );
     if (result.lifestealHeal > 0) {
       this.healPlayer(result.lifestealHeal, false);
     }
@@ -1751,6 +2028,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (monster.dead) return;
     monster.dead = true;
     monster.hp = 0;
+
+    runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
 
     this.kills += 1;
     this.killsByMonster[monster.defId] = (this.killsByMonster[monster.defId] ?? 0) + 1;
@@ -1952,14 +2231,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     this.shield = Math.max(0, this.shield - res.shieldAbsorbed);
 
-    if (res.hpDamage > 0) {
-      this.hp -= res.hpDamage;
+    const hurt = runHurtHooks(
+      this.buildTalentHookHost(buffs),
+      res.hpDamage,
+      attacker ? this.toHitHookTarget(attacker) : undefined,
+    );
+    if (hurt.kaizelSaved) return;
+    const hpDamage = hurt.damage;
+
+    if (hpDamage > 0) {
+      this.hp -= hpDamage;
       this.hitFlashMs = 150;
       this.events.push({
         type: 'damage',
         x: this.playerX,
         y: this.playerY,
-        amount: res.hpDamage,
+        amount: hpDamage,
         crit: false,
         isPlayerTarget: true,
         skillId: attacker ? `mob_${attacker.defId}` : 'hazard',
