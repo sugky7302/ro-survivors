@@ -5,9 +5,18 @@ import {
   clampToPlaza,
   nearestNpc,
   plazaCenter,
+  plazaRoToWorld,
   resolveWalkable,
   TownEngine,
 } from './town-engine';
+
+describe('plazaRoToWorld', () => {
+  it('RO 座標轉換對齊原作（center=(2048,2048)，spot=center+ro）', () => {
+    expect(plazaRoToWorld(0, 0)).toEqual({ x: 2048, y: 2048 });
+    expect(plazaRoToWorld(0, 330)).toEqual({ x: 2048, y: 2378 });
+    expect(plazaRoToWorld(141, 378)).toEqual({ x: 2189, y: 2426 });
+  });
+});
 
 describe('town-engine', () => {
   it('plazaCenter 回傳世界中心', () => {

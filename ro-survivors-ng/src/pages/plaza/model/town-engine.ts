@@ -16,6 +16,21 @@ export interface TownCameraState {
   targetY: number;
 }
 
+/** 廣場地圖資料（來源：assets/maps/prontera_plaza/map.json 與 main-B5fPZH1M.js 的 `dt=64`）。 */
+export const PLAZA_MAP_META = { width: 64, height: 64, zoom: 10, center: [0, 0] as const, dt: 64 } as const;
+
+/**
+ * RO 座標 → 世界座標（原作 main-B5fPZH1M.js：
+ * `i=dt/zoom`，`center=((width*zoom/2+r)*i,(height*zoom/2-l)*i)`，`spot=center+(roX,roZ)`）。
+ */
+export function plazaRoToWorld(roX: number, roZ: number): PlazaPoint {
+  const i = PLAZA_MAP_META.dt / PLAZA_MAP_META.zoom;
+  const [r, l] = PLAZA_MAP_META.center;
+  const cx = ((PLAZA_MAP_META.width * PLAZA_MAP_META.zoom) / 2 + r) * i;
+  const cy = ((PLAZA_MAP_META.height * PLAZA_MAP_META.zoom) / 2 - l) * i;
+  return { x: cx + roX, y: cy + roZ };
+}
+
 /** 廣場中心（世界座標）。 */
 export function plazaCenter(worldWidth: number, worldHeight: number): PlazaPoint {
   return { x: worldWidth / 2, y: worldHeight / 2 };
@@ -81,11 +96,10 @@ export class TownEngine {
     private readonly isWalkable: (x: number, y: number) => boolean,
   ) {
     this.center = plazaCenter(worldWidth, worldHeight);
-    this.npcWorlds = npcs.map((npc) => ({
-      id: npc.id,
-      x: this.center.x + npc.roX,
-      y: this.center.y + npc.roZ,
-    }));
+    this.npcWorlds = npcs.map((npc) => {
+      const world = plazaRoToWorld(npc.roX, npc.roZ);
+      return { id: npc.id, x: world.x, y: world.y };
+    });
   }
 
   get centerPoint(): PlazaPoint {

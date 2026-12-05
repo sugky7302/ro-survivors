@@ -18,7 +18,7 @@ import { fetchAssetManifest } from '@shared/lib/assets';
 import type { AssetManifest } from '@shared/lib/assets';
 import { CAMERA_LIMITS } from '@shared/lib/world-renderer';
 import { PLAZA_MAP_ID, PLAZA_NPCS, PLAZA_START, plazaNpc } from '../model/npc-registry';
-import { TownEngine } from '../model/town-engine';
+import { plazaRoToWorld, TownEngine } from '../model/town-engine';
 import { PlazaScene, directionFromMove } from '../lib/plaza-scene';
 import { PlazaHudComponent } from './plaza-hud.component';
 
@@ -115,10 +115,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     const canvas = this.canvasRef.nativeElement;
     const worldWidth = 4096;
     const worldHeight = 4096;
-    this.player = {
-      x: worldWidth / 2 + PLAZA_START.roX,
-      y: worldHeight / 2 + PLAZA_START.roZ,
-    };
+    const start = plazaRoToWorld(PLAZA_START.roX, PLAZA_START.roZ);
+    this.player = { x: start.x, y: start.y };
 
     this.scene = new PlazaScene(canvas, manifest, PLAZA_NPCS, this.characterLook);
     this.scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);

@@ -22,8 +22,8 @@ export const NPC_CLICK_DISTANCE = 60;
 /** 廣場地圖 id。 */
 export const PLAZA_MAP_ID = 'prontera_plaza';
 
-/** 玩家起始 RO 座標。來源：`g$={roX:0,roZ:40}`。 */
-export const PLAZA_START = { roX: 0, roZ: 40 } as const;
+/** 玩家起始 RO 座標。來源：main-B5fPZH1M.js 的 `this.spot(0, 330)`。 */
+export const PLAZA_START = { roX: 0, roZ: 330 } as const;
 
 export const PLAZA_NPCS: readonly PlazaNpc[] = [
   { id: 'captain', spriteId: 'npc_knight', name: 'Expedition Captain', actionLabel: 'Talk to the captain', roX: 141, roZ: 378, direction: 0 },
