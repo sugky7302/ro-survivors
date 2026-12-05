@@ -96,16 +96,33 @@ export const spanishTranslator = createTranslator(
 
 const loaders = {
   en: async () => {
-    const [catalog, { recoveredTranslations }] = await Promise.all([import('./data/en'), import('./data/recovered-en')]);
-    return { ...catalog, recovered: recoveredTranslations };
+    const [catalog, { recoveredTranslations }, { standaloneTranslations }] = await Promise.all([import('./data/en'), import('./data/recovered-en'), import('./data/standalone')]);
+    return { ...catalog, recovered: recoveredTranslations, translations: { ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'en') } };
   },
   'zh-TW': async () => {
-    const [catalog, { recoveredTranslations }] = await Promise.all([import('./data/zh-tw'), import('./data/recovered-zh-tw')]);
-    return { ...catalog, recovered: recoveredTranslations };
+    const [catalog, { recoveredTranslations }, { standaloneTranslations }] = await Promise.all([import('./data/zh-tw'), import('./data/recovered-zh-tw'), import('./data/standalone')]);
+    return { ...catalog, recovered: recoveredTranslations, translations: { ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'zh-TW') } };
   },
-  'pt-BR': () => import('./data/pt-br'),
-  ja: () => import('./data/ja'),
+  'pt-BR': async () => {
+    const [catalog, { standaloneTranslations }] = await Promise.all([import('./data/pt-br'), import('./data/standalone')]);
+    return { ...catalog, translations: { ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'pt-BR') } };
+  },
+  ja: async () => {
+    const [catalog, { standaloneTranslations }] = await Promise.all([import('./data/ja'), import('./data/standalone')]);
+    return { ...catalog, translations: { ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'ja') } };
+  },
 } satisfies Record<Exclude<Locale, 'es'>, () => Promise<CatalogData>>;
+
+function toLocaleStandalone(
+  standalone: Readonly<Record<string, { readonly en: string; readonly 'zh-TW': string; readonly 'pt-BR': string; readonly ja: string }>>,
+  locale: 'en' | 'zh-TW' | 'pt-BR' | 'ja',
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(standalone)) {
+    out[key] = value[locale];
+  }
+  return out;
+}
 
 const pending = new Map<Locale, Promise<Translator>>();
 

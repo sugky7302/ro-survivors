@@ -5305,6 +5305,12 @@ export const translations: Readonly<Record<string, string>> = {
   "Stats de defensa · armadura, capa y zapatos": "Atributos de defesa · armadura, capa e sapatos",
   "No se ha podido hacer: vuelve a abrir el Joyero e inténtalo de nuevo.": "Não foi possível: abra o Joalheiro de novo e tente outra vez.",
   "Arma a dos manos: sus gemas rinden el doble.": "Arma de duas mãos: as gemas dela rendem o dobro.",
+  "ATK del equipo": "ATQ dos equipamentos",
+  "MATK del equipo": "ATQM dos equipamentos",
+  "DEF del equipo": "DEF do equipamento",
+  "No se pudo importar la partida.": "Não foi possível importar o save.",
+  "Partida importada.": "Save importado.",
+  "Elige un archivo JSON de RO Survivors compatible.": "Escolha um save JSON compatível de RO Survivors.",
 };
 
 // 來源：build/soul_linker-JI7_ZzFw.js 的 qE。

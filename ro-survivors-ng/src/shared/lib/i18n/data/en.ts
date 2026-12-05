@@ -5305,4 +5305,10 @@ export const translations: Readonly<Record<string, string>> = {
   "Stats de defensa · armadura, capa y zapatos": "Defense stats · armor, garment and shoes",
   "No se ha podido hacer: vuelve a abrir el Joyero e inténtalo de nuevo.": "That could not be done: reopen the Jeweler and try again.",
   "Arma a dos manos: sus gemas rinden el doble.": "Two-handed weapon: its gems are twice as strong.",
+  "ATK del equipo": "Gear ATK",
+  "MATK del equipo": "Gear MATK",
+  "DEF del equipo": "gear DEF",
+  "No se pudo importar la partida.": "The save could not be imported.",
+  "Partida importada.": "Save imported.",
+  "Elige un archivo JSON de RO Survivors compatible.": "Choose a compatible RO Survivors JSON save.",
 };

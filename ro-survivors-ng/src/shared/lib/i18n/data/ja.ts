@@ -5313,6 +5313,12 @@ export const translations: Readonly<Record<string, string>> = {
   "Stats de defensa · armadura, capa y zapatos": "防御系 · 鎧、肩、靴",
   "No se ha podido hacer: vuelve a abrir el Joyero e inténtalo de nuevo.": "できませんでした：宝石商を開き直してもう一度お試しください。",
   "Arma a dos manos: sus gemas rinden el doble.": "両手武器：宝石の効果が2倍になります。",
+  "ATK del equipo": "装備ATK",
+  "MATK del equipo": "装備MATK",
+  "DEF del equipo": "装備DEF",
+  "No se pudo importar la partida.": "セーブを読み込めませんでした。",
+  "Partida importada.": "セーブを読み込みました。",
+  "Elige un archivo JSON de RO Survivors compatible.": "対応する RO Survivors の JSON セーブを選んでください。",
 };
 
 // 來源：build/soul_linker-JI7_ZzFw.js 的 RE。
