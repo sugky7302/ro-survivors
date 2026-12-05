@@ -117,7 +117,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(timer.textContent).toBe('00:00');
   });
 
-  it('每個頭目各有一條血條，同名頭目依實例識別碼獨立更新', async () => {
+  it('原作 jx=6：超過六個頭目時顯示五條血條與其餘頭目數', async () => {
     const bosses: NonNullable<BattleHudView['bosses']> = [
       { id: 1, nameKey: 'Mastering', tier: 'mvp', hp: 71, maxHp: 100 },
       { id: 2, nameKey: 'Poring', tier: 'mini', hp: 25, maxHp: 50 },
@@ -132,7 +132,10 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     const root: HTMLElement = fixture.nativeElement;
     const row = (id: number) => root.querySelector<HTMLElement>(`[data-boss="${id}"]`)!;
     const fill = (id: number) => row(id).querySelector<HTMLElement>('.bar > div')!;
-    expect(root.querySelectorAll('.boss-row')).toHaveLength(7);
+    expect(root.querySelectorAll('.boss-row')).toHaveLength(6);
+    expect(root.querySelectorAll('.boss-row [role="meter"]')).toHaveLength(5);
+    expect(root.querySelector('.boss-row:last-child')?.textContent).toContain('還有2個頭目');
+    expect(root.querySelector('[data-boss="6"]')).toBeNull();
     expect(row(1).textContent).toContain('波利之王');
     expect(row(2).textContent).toContain('頭目');
     expect(fill(1).style.width).toBe('71%');
@@ -146,6 +149,11 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(fill(1).style.width).toBe('24%');
     expect(fill(2).style.width).toBe('0%');
     expect(fill(3).style.width).toBe('20%');
+
+    fixture.componentRef.setInput('view', { ...view(), bosses: bosses.slice(0, 6) });
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.boss-row [role="meter"]')).toHaveLength(6);
+    expect(root.querySelector('.boss-more')).toBeNull();
   });
 
   it('沒有新欄位時沿用經過時間並隱藏頭目血條', async () => {

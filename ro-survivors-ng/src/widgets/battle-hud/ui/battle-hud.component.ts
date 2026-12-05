@@ -13,6 +13,8 @@ import type { BattleHudView, MinimapView } from '../model/battle-hud.view';
 
 /** 原作小地圖縮放表 `hx=[1,2,4]`。 */
 const MINIMAP_ZOOMS = [1, 2, 4] as const;
+/** 原作 jx=6，超出時最後一列用於顯示其餘頭目數。 */
+const MAX_BOSS_ROWS = 6;
 
 /**
  * 戰鬥 HUD：生命、經驗、等級、時間、擊殺、連擊、技能冷卻與小地圖。
@@ -65,6 +67,9 @@ const MINIMAP_ZOOMS = [1, 2, 4] as const;
                 </div>
               </div>
             </div>
+          }
+          @if (hiddenBossCount(); as count) {
+            <div class="boss-row mini boss-more">{{ '+{n} jefes más' | translate: { n: count } }}</div>
           }
         </div>
       }
@@ -172,6 +177,7 @@ const MINIMAP_ZOOMS = [1, 2, 4] as const;
       .mini .mvp-tag { background: linear-gradient(#ffb15a, #d0620e); }
       .mini .bar.boss { height: 10px; }
       .mini .bar.boss > div { background: linear-gradient(90deg, #8a3a06, #e5781c 60%, #ffb35a); }
+      .boss-more { font-size: var(--fs-xs, 11px); color: var(--ro-muted, #6b7ba8); }
       .hud-chips { position: absolute; left: 12px; top: 96px; display: flex; gap: 5px; }
       .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 12px; white-space: nowrap;
         font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
@@ -214,11 +220,20 @@ export class BattleHudComponent {
   /** 按下累積升級按鈕（原作 `pressBank`）。 */
   readonly bank = output<void>();
 
-  /** 原作 bosses()/bossFills 為每個頭目依現有生命調整填條。 */
-  protected readonly bossRows = computed(() => (this.view().bosses ?? []).map((boss) => ({
-    ...boss,
-    percent: boss.maxHp > 0 ? Math.max(0, (boss.hp / boss.maxHp) * 100) : 0,
-  })));
+  protected readonly hiddenBossCount = computed(() => {
+    const count = this.view().bosses?.length ?? 0;
+    return count > MAX_BOSS_ROWS ? count - (MAX_BOSS_ROWS - 1) : 0;
+  });
+
+  /** 原作 bosses()/bossFills 依現有生命調整可見頭目的填條。 */
+  protected readonly bossRows = computed(() => {
+    const bosses = this.view().bosses ?? [];
+    const visible = this.hiddenBossCount() ? bosses.slice(0, MAX_BOSS_ROWS - 1) : bosses;
+    return visible.map((boss) => ({
+      ...boss,
+      percent: boss.maxHp > 0 ? Math.max(0, (boss.hp / boss.maxHp) * 100) : 0,
+    }));
+  });
 
   /** 原作 timer 優先顯示撿寶期限，其次顯示 MVP 期限。 */
   protected readonly clock = computed(() => {
