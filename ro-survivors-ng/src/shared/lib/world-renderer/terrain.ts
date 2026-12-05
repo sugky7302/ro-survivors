@@ -63,9 +63,19 @@ export function roToWorld(
   return { x: worldWidth / 2 + roX, y: worldHeight / 2 + roZ };
 }
 
+interface WaterSpec {
+  level?: number;
+  type?: number;
+  waveHeight?: number;
+  waveSpeed?: number;
+  wavePitch?: number;
+  animSpeed?: number;
+  frames?: number;
+}
+
 /**
  * 地圖地形渲染器：載入 map.json 與地形二進位資料，
- * 建立地面、牆面與 3D 模型，並提供高度、碰撞與小地圖查詢。
+ * 建立地面（atlas + 陰影 + 光照混色）、牆面、3D 模型與水面動畫。
  */
 export class TerrainRenderer {
   readonly ready: Promise<void>;
@@ -83,6 +93,11 @@ export class TerrainRenderer {
   private mapOffsetX = 0;
   private mapOffsetY = 0;
   private minimapCanvas: HTMLCanvasElement | null = null;
+  private waterFrames: THREE.Texture[] = [];
+  private waterMesh: THREE.Mesh | null = null;
+  private waterFrameIndex = 0;
+  private waterFrameAccum = 0;
+  private waterFrameInterval = 1 / 3;
   private disposed = false;
 
   constructor(scene: THREE.Scene, options: TerrainOptions) {
@@ -130,6 +145,19 @@ export class TerrainRenderer {
     const cy = Math.floor((y - this.mapOffsetY) / cellH);
     if (cx < 0 || cy < 0 || cx >= this.collisionWidth || cy >= this.collisionHeight) return false;
     return this.collisionMask[cy * this.collisionWidth + cx] !== 0;
+  }
+
+  /** 推進水面動畫。dtSec 為時間差。 */
+  update(dtSec: number): void {
+    if (!this.waterFrames.length || !this.waterMesh) return;
+    this.waterFrameAccum += dtSec;
+    const material = this.waterMesh.material as THREE.MeshBasicMaterial;
+    while (this.waterFrameAccum >= this.waterFrameInterval) {
+      this.waterFrameAccum -= this.waterFrameInterval;
+      this.waterFrameIndex = (this.waterFrameIndex + 1) % this.waterFrames.length;
+      material.map = this.waterFrames[this.waterFrameIndex];
+      material.needsUpdate = true;
+    }
   }
 
   dispose(): void {
@@ -208,8 +236,12 @@ export class TerrainRenderer {
     if (!map || !heights) return;
     const cells = new Float32Array(cellsBytes);
     const atlas = imageToTexture(atlasImage);
-    const light = imageToTexture(lightImage);
     const shadow = imageToTexture(shadowImage);
+    const light = imageToTexture(lightImage);
+    atlas.colorSpace = THREE.NoColorSpace;
+    shadow.colorSpace = THREE.NoColorSpace;
+    light.colorSpace = THREE.NoColorSpace;
+
     const positions: number[] = [];
     const uvs: number[] = [];
     const indices: number[] = [];
@@ -227,7 +259,6 @@ export class TerrainRenderer {
           left, -heights[hOffset + 2] * this.heightScale, top + CELL_SIZE,
           left + CELL_SIZE, -heights[hOffset + 3] * this.heightScale, top + CELL_SIZE,
         );
-        // cells.bin 每格 8 個 float：4 角各 (u, v)，順序為左上、右上、左下、右下。
         uvs.push(
           cells[uvOffset], cells[uvOffset + 1],
           cells[uvOffset + 2], cells[uvOffset + 3],
@@ -243,9 +274,39 @@ export class TerrainRenderer {
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     geometry.setIndex(indices);
     geometry.computeVertexNormals();
-    void light;
-    void shadow;
-    const material = new THREE.MeshLambertMaterial({ map: atlas });
+
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        atlas: { value: atlas },
+        shadowMap: { value: shadow },
+        lightMap: { value: light },
+        mapSize: { value: new THREE.Vector2(map.width * CELL_SIZE, map.height * CELL_SIZE) },
+        mapOffset: { value: new THREE.Vector2(this.mapOffsetX, this.mapOffsetY) },
+      },
+      vertexShader: `
+        varying vec2 atlasUv;
+        varying vec2 groundUv;
+        uniform vec2 mapSize;
+        uniform vec2 mapOffset;
+        void main() {
+          atlasUv = uv;
+          groundUv = (position.xz - mapOffset) / mapSize;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        uniform sampler2D atlas;
+        uniform sampler2D shadowMap;
+        uniform sampler2D lightMap;
+        varying vec2 atlasUv;
+        varying vec2 groundUv;
+        void main() {
+          vec3 base = texture2D(atlas, atlasUv).rgb;
+          float shade = texture2D(shadowMap, groundUv).r;
+          vec3 light = texture2D(lightMap, groundUv).rgb;
+          gl_FragColor = vec4(base * shade + light * 0.6, 1.0);
+        }`,
+      side: THREE.DoubleSide,
+    });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = true;
     this.scene.add(mesh);
@@ -260,7 +321,7 @@ export class TerrainRenderer {
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(decoded.positions, 3));
     geometry.setIndex(decoded.indices);
     geometry.computeVertexNormals();
-    const material = new THREE.MeshLambertMaterial({ color: 0x6a6a5a });
+    const material = new THREE.MeshLambertMaterial({ color: 0x8a8a7a });
     const mesh = new THREE.Mesh(geometry, material);
     this.scene.add(mesh);
     this.owned.push(mesh);
@@ -278,6 +339,7 @@ export class TerrainRenderer {
       textures: string[];
       models: Array<{ meshes: Array<{ tex: number; offset: number; count: number }> }>;
       instances: Array<{ m: number; pos: number[]; rot: number[]; scale: number[]; theme?: string }>;
+      water?: WaterSpec;
     };
     const vertices = new Float32Array(binary);
     if (vertices.length % 5 !== 0) throw new Error('地圖模型二進位資料長度不正確。');
@@ -319,12 +381,38 @@ export class TerrainRenderer {
         const material = new THREE.MeshLambertMaterial({
           map: imageToTexture(images[part.tex]),
           side: THREE.DoubleSide,
+          alphaTest: 0.5,
+          transparent: true,
         });
         const mesh = new THREE.Mesh(geometry, material);
         this.scene.add(mesh);
         this.owned.push(mesh);
       }
     }
+    await this.buildWater(models.water, map);
+  }
+
+  private async buildWater(spec: WaterSpec | undefined, map: TerrainMetadata): Promise<void> {
+    if (!spec || spec.frames === undefined || spec.frames <= 0) return;
+    const frames = spec.frames;
+    const level = -(spec.level ?? 0) * this.heightScale;
+    this.waterFrameInterval = spec.animSpeed && spec.animSpeed > 0 ? 1 / spec.animSpeed : 1 / 3;
+    const paths: string[] = [];
+    for (let frame = 0; frame < frames; frame += 1) paths.push(`${this.mapRoot}water/w${frame}.jpg`);
+    const images = await Promise.all(paths.map((path) => loadImage(path)));
+    if (this.disposed) return;
+    this.waterFrames = images.map((image) => imageToTexture(image));
+
+    const width = map.width * CELL_SIZE;
+    const height = map.height * CELL_SIZE;
+    const geometry = new THREE.PlaneGeometry(width, height);
+    geometry.rotateX(-Math.PI / 2);
+    const material = new THREE.MeshBasicMaterial({ map: this.waterFrames[0], transparent: true, opacity: 0.85 });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(this.mapOffsetX + width / 2, level, this.mapOffsetY + height / 2);
+    this.scene.add(mesh);
+    this.owned.push(mesh);
+    this.waterMesh = mesh;
   }
 }
 
@@ -341,6 +429,7 @@ function imageToTexture(image: HTMLImageElement): THREE.Texture {
   texture.generateMipmaps = false;
   texture.minFilter = THREE.NearestFilter;
   texture.magFilter = THREE.NearestFilter;
+  texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   return texture;
 }

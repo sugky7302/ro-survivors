@@ -19,7 +19,7 @@ import type { AssetManifest } from '@shared/lib/assets';
 import { CAMERA_LIMITS } from '@shared/lib/world-renderer';
 import { PLAZA_MAP_ID, PLAZA_NPCS, PLAZA_START, plazaNpc } from '../model/npc-registry';
 import { TownEngine } from '../model/town-engine';
-import { PlazaScene } from '../lib/plaza-scene';
+import { PlazaScene, directionFromMove } from '../lib/plaza-scene';
 import { PlazaHudComponent } from './plaza-hud.component';
 
 const PLAYER_SPEED = 320;
@@ -100,6 +100,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private player = { x: 0, y: 0 };
   private camera = { angle: 0, zoom: 1 };
   private lastTime = 0;
+  private moving = false;
+  private facing = 0;
 
   async ngAfterViewInit(): Promise<void> {
     let manifest: AssetManifest;
@@ -119,15 +121,21 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     };
 
     this.scene = new PlazaScene(canvas, manifest, PLAZA_NPCS, this.characterLook);
+    this.scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
     this.engine = new TownEngine(worldWidth, worldHeight, PLAZA_NPCS, (x, y) =>
       this.scene?.terrainWalkable(x, y) ?? true,
     );
     this.input = new InputRouter(window, { gamepadEnabled: true });
     this.input.attach();
 
-    await this.scene.ready;
-    const minimap = this.scene.minimap;
-    if (minimap) this.minimapUrl.set(minimap.toDataURL());
+    void this.scene.ready
+      .then(() => {
+        const minimap = this.scene?.minimap;
+        if (minimap) this.minimapUrl.set(minimap.toDataURL());
+      })
+      .catch(() => {
+        this.error.set('廣場地圖載入失敗。');
+      });
 
     this.zone.runOutsideAngular(() => {
       this.loop = new GameLoop({
@@ -160,6 +168,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.lastTime = now;
 
     const intent = input.readIntent();
+    this.moving = intent.move.x !== 0 || intent.move.y !== 0;
+    if (this.moving) this.facing = directionFromMove(intent.move.x, intent.move.y);
     this.player = engine.step(this.player, intent.move, PLAYER_SPEED, dtSec);
     this.camera = {
       angle: this.camera.angle + intent.camera.rotate,
@@ -188,6 +198,10 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       zoom: this.camera.zoom,
       targetX: this.player.x,
       targetY: this.player.y,
-    });
+    }, this.playerPose());
+  }
+
+  private playerPose(): { moving: boolean; direction: number } {
+    return { moving: this.moving, direction: this.facing };
   }
 }

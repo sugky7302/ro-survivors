@@ -33,8 +33,10 @@ export class WorldRenderer {
     this.recoverCooldownMs = options.recoverCooldownMs ?? 30000;
     this.onContextLost = options.onContextLost;
     this.onContextRestored = options.onContextRestored;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.setClearColor(0x68794f);
+    this.camera = new THREE.PerspectiveCamera(45, 1, 4, 30000);
     canvas.addEventListener('webglcontextlost', this.handleContextLost, false);
     canvas.addEventListener('webglcontextrestored', this.handleContextRestored, false);
   }
@@ -62,15 +64,16 @@ export class WorldRenderer {
     const angle = wrapAngle(state.angle);
     const pitch = clampPitch(state.pitch ?? CAMERA_LIMITS.defaultPitch);
     const zoom = clampZoom(state.zoom);
-    // 縮放映射到水平距離：zoom 越大越貼近。
-    const radius = 80 / zoom;
-    const height = Math.tan(pitch) * radius;
+    const orbit = CAMERA_LIMITS.orbit / zoom;
+    const groundY = state.groundY ?? 0;
+    const targetY = groundY + CAMERA_LIMITS.focusHeight;
+    const horizontal = Math.cos(pitch) * orbit;
     this.camera.position.set(
-      state.targetX + Math.cos(angle) * radius,
-      state.targetY + Math.sin(angle) * radius,
-      height,
+      state.targetX + Math.sin(angle) * horizontal,
+      targetY + Math.sin(pitch) * orbit,
+      state.targetY + Math.cos(angle) * horizontal,
     );
-    this.camera.lookAt(state.targetX, state.targetY, 0);
+    this.camera.lookAt(state.targetX, targetY, state.targetY);
   }
 
   render(): void {
@@ -109,7 +112,9 @@ export class WorldRenderer {
 
   private rebuildRenderer(): void {
     this.renderer.dispose();
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, preserveDrawingBuffer: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.setClearColor(0x68794f);
     this.applySize();
   }
 }

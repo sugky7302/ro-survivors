@@ -5,20 +5,28 @@ export interface CameraState {
   angle: number;
   /** 縮放倍率。1 = 最遠，越大越貼近目標。 */
   zoom: number;
-  /** 目標點（世界座標）。 */
+  /** 目標點（世界座標 X）。 */
   targetX: number;
+  /** 目標點（世界座標 Z）。 */
   targetY: number;
   /** 俯仰角（弧度）。0 = 俯視，越大越平。 */
   pitch?: number;
+  /** 目標點的地面高度（世界座標 Y），缺省 0。 */
+  groundY?: number;
 }
 
 export const CAMERA_LIMITS = {
   minZoom: 1,
   maxZoom: 3,
   defaultZoom: 1,
-  minPitch: 0.1,
-  maxPitch: 1.2,
-  defaultPitch: 0.9,
+  minPitch: 0.2,
+  maxPitch: 1.3,
+  /** 預設俯角 58°，與原作一致（來源：my-ro-survivors 對照 soul_linker bundle）。 */
+  defaultPitch: (58 * Math.PI) / 180,
+  /** 相機環繞半徑（世界單位）。來源：`q2=1100`。 */
+  orbit: 1100,
+  /** 鏡頭焦點高度（世界單位）。 */
+  focusHeight: 45,
 } as const;
 
 function clamp(value: number, min: number, max: number): number {

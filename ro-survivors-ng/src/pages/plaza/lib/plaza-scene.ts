@@ -5,6 +5,7 @@ import {
   WorldRenderer,
   spriteFrameRect,
   type CameraState,
+  type SpriteFrameRect,
 } from '@shared/lib/world-renderer';
 import {
   loadSpriteAsset,
@@ -21,15 +22,32 @@ const MAP_PIXELS_PER_CELL = 64;
 const WORLD_WIDTH = 4096;
 const WORLD_HEIGHT = 4096;
 
-/** 找出動作的第一個影格矩形（缺省 idle）。 */
-export function firstFrame(asset: SpriteAsset): ReturnType<typeof spriteFrameRect> | undefined {
+/** 依動作、方向與影格計數取出精靈影格矩形（缺省回 idle 首幀）。 */
+export function spriteFrame(
+  asset: SpriteAsset,
+  action: string,
+  direction: number,
+  tick: number,
+): SpriteFrameRect | undefined {
   const data: SpriteData = asset.data;
-  const action = data.actions['idle'] ?? Object.values(data.actions)[0];
-  const dirs = action?.dirs[0];
-  const entry = dirs?.[0];
+  const animation = data.actions[action] ?? data.actions['idle'] ?? Object.values(data.actions)[0];
+  if (!animation) return undefined;
+  const dirs = animation.dirs;
+  const sequence = dirs[((direction % dirs.length) + dirs.length) % dirs.length] ?? dirs[0];
+  if (!sequence?.length) return undefined;
+  const entry = sequence[tick % sequence.length];
   const frameIndex = Array.isArray(entry) ? (entry[0] ?? 0) : (entry ?? 0);
   const frame = data.frames[frameIndex];
   return frame ? spriteFrameRect(frame) : undefined;
+}
+
+/** 由移動向量求八方向索引（原作 pU 方向表）。 */
+export function directionFromMove(moveX: number, moveY: number): number {
+  if (moveX === 0 && moveY === 0) return 0;
+  const angle = Math.atan2(moveY, moveX);
+  const octant = Math.round(angle / (Math.PI / 4));
+  const table = [2, 1, 0, 7, 6, 5, 4, 3];
+  return table[((octant % 8) + 8) % 8];
 }
 
 /**
@@ -41,6 +59,10 @@ export class PlazaScene {
   private terrain: TerrainRenderer | null = null;
   private readonly playerBillboard: SpriteBillboard;
   private readonly npcBillboards = new Map<string, SpriteBillboard>();
+  private readonly npcAssets = new Map<string, SpriteAsset>();
+  private playerAsset: SpriteAsset | null = null;
+  private playerFrame: SpriteFrameRect | undefined;
+  private lastTime = 0;
   private disposed = false;
 
   constructor(
@@ -63,13 +85,17 @@ export class PlazaScene {
       worldHeight: WORLD_HEIGHT,
     });
 
-    // 玩家精靈平面（先放空，sprite 載入後更新）。
     const body = manifest.characters.bodies[playerLook.bodyKey]?.[playerLook.gender];
     this.playerBillboard = new SpriteBillboard(document.createElement('canvas'));
     this.playerBillboard.object3d.visible = false;
     this.world.sceneRef.add(this.playerBillboard.object3d);
     if (body) {
-      void loadSpriteAsset(body.json).then((asset) => this.applySprite(this.playerBillboard, asset));
+      void loadSpriteAsset(body.json).then((asset) => {
+        if (this.disposed) return;
+        this.playerAsset = asset;
+        this.playerFrame = spriteFrame(asset, 'idle', 0, 0);
+        this.applyFrame(this.playerBillboard, asset, this.playerFrame);
+      });
     }
 
     for (const npc of npcs) {
@@ -81,7 +107,12 @@ export class PlazaScene {
       this.world.sceneRef.add(billboard.object3d);
       this.npcBillboards.set(npc.id, billboard);
       if (spritePath) {
-        void loadSpriteAsset(spritePath).then((asset) => this.applySprite(billboard, asset));
+        void loadSpriteAsset(spritePath).then((asset) => {
+          if (this.disposed) return;
+          this.npcAssets.set(npc.id, asset);
+          const frame = spriteFrame(asset, 'idle', npc.direction, 0);
+          this.applyFrame(billboard, asset, frame);
+        });
       }
     }
   }
@@ -99,16 +130,40 @@ export class PlazaScene {
     return this.terrain?.isWalkable(x, y) ?? true;
   }
 
-  /** 依玩家位置與鏡頭角渲染一幀。 */
-  render(player: PlazaPoint, camera: CameraState): void {
+  /** 依玩家位置、鏡頭與動作渲染一幀。 */
+  render(
+    player: PlazaPoint,
+    camera: CameraState,
+    pose: { moving: boolean; direction: number },
+  ): void {
     if (this.disposed) return;
+    const now = performance.now();
+    const dtSec = this.lastTime ? Math.min(0.1, (now - this.lastTime) / 1000) : 0;
+    this.lastTime = now;
+    this.terrain?.update(dtSec);
+
     const ground = this.terrain?.heightAt(player.x, player.y) ?? 0;
     this.playerBillboard.object3d.position.set(player.x, ground, player.y);
-    this.world.setCamera({ ...camera, targetX: player.x, targetY: player.y });
-    for (const billboard of this.npcBillboards.values()) {
+
+    // 行走與方向動畫：移動時播 walk，否則 idle。
+    if (this.playerAsset && this.playerFrame) {
+      const action = pose.moving ? 'walk' : 'idle';
+      const tick = pose.moving ? Math.floor(now / 150) : 0;
+      this.playerFrame = spriteFrame(this.playerAsset, action, pose.direction, tick) ?? this.playerFrame;
+      this.applyFrame(this.playerBillboard, this.playerAsset, this.playerFrame);
+    }
+
+    this.world.setCamera({
+      ...camera,
+      targetX: player.x,
+      targetY: player.y,
+      groundY: ground,
+    });
+    for (const [npcId, billboard] of this.npcBillboards) {
       const pos = billboard.object3d.position;
       pos.y = this.terrain?.heightAt(pos.x, pos.z) ?? 0;
       billboard.faceCamera(this.world.cameraRef);
+      void npcId;
     }
     this.playerBillboard.faceCamera(this.world.cameraRef);
     this.world.render();
@@ -131,16 +186,15 @@ export class PlazaScene {
     return { x: WORLD_WIDTH / 2 + roX, y: WORLD_HEIGHT / 2 + roZ };
   }
 
-  private applySprite(billboard: SpriteBillboard, asset: SpriteAsset): void {
-    if (this.disposed) return;
-    const frame = firstFrame(asset);
+  private applyFrame(
+    billboard: SpriteBillboard,
+    asset: SpriteAsset,
+    frame: SpriteFrameRect | undefined,
+  ): void {
     if (!frame) return;
     billboard.setTexture(asset.image);
     billboard.setFrame(frame);
+    billboard.object3d.scale.set(frame.w / MAP_PIXELS_PER_CELL, frame.h / MAP_PIXELS_PER_CELL, 1);
     billboard.object3d.visible = true;
-    // 依精靈高度把錨點放到腳底。
-    const height = frame.h / MAP_PIXELS_PER_CELL;
-    billboard.object3d.scale.set(frame.w / MAP_PIXELS_PER_CELL, height, 1);
-    billboard.object3d.position.y = 0;
   }
 }
