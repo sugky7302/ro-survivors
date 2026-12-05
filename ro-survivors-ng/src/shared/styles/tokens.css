@@ -1,0 +1,59 @@
+/**
+ * RO Survivors 視覺權杖（Design Tokens）。
+ * 來源：ro-survivors-frontend-2026-12-02/build/main-hOcO6pzu.css（:root 變數）。
+ */
+:root {
+  /* 字級尺度（10px ~ 40px） */
+  --fs-xs: 10px;
+  --fs-sm: 11px;
+  --fs-md: 12px;
+  --fs-lg: 14px;
+  --fs-xl: 18px;
+  --fs-2xl: 24px;
+  --fs-3xl: 32px;
+  --fs-display: 40px;
+
+  /* 介面縮放比例（由設定套用至根元素） */
+  --ui: 1;
+
+  /* RO 經典淺藍主題色盤 */
+  --ro-blue-1: #6f8fd8;
+  --ro-blue-2: #3a5bb4;
+  --ro-blue-3: #24418e;
+  --ro-blue-4: #cc90c2;
+  --ro-panel: #f6f8fd;
+  --ro-panel-2: #eaeff9;
+  --ro-line: #d3dbef;
+  --ro-border: #6b7ba8;
+  --ro-hover: #edf2fc;
+  --ro-text: #24304f;
+  --ro-muted: #6c7896;
+  --ro-title: linear-gradient(180deg, #97b1e6 0%, #7d9ad6 45%, #5f7fc0 55%, #3a559a 100%);
+  --ro-slot: linear-gradient(#f7f8fc, #e3e7f2);
+  --ro-slot-border: #8b96b8;
+
+  /* HUD 與語意色彩 */
+  --hud-panel: linear-gradient(180deg, rgba(250, 251, 255, 0.94), rgba(232, 236, 246, 0.92));
+  --hud-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 #fff;
+  --ready: #8fd0ff;
+  --exp: #3a8ee8;
+  --boss: #c0392b;
+  --danger: #b83333;
+  --success: #2f8f4e;
+  --outline: 0 1px 1px #000, 0 0 2px #000, 0 0 3px rgba(0, 0, 0, 0.8);
+
+  /* 裝備品質色（r0 ~ r5，來源：soul_linker-JI7_ZzFw.js cm 陣列） */
+  --rarity-0: #6c7896;
+  --rarity-1: #2ba87c;
+  --rarity-2: #2f7abf;
+  --rarity-3: #a041df;
+  --rarity-4: #e07b1a;
+  --rarity-5: #e0363f;
+
+  /* 圓角與動畫時長 */
+  --radius-window: 12px;
+  --radius-btn: 10px;
+  --radius-btn-sm: 8px;
+  --dur-overlay-in: 180ms;
+  --dur-window-in: 220ms;
+}

@@ -1,0 +1,7 @@
+/**
+ * shared/styles 全域樣式入口（僅透過 src/styles.css 單行引入）。
+ */
+@import './tokens.css';
+@import './base.css';
+@import './ro-primitives.css';
+@import '../ui/brand/brand.css';

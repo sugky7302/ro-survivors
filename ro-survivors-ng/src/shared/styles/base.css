@@ -1,0 +1,176 @@
+/**
+ * 全域基礎重置、字型、焦點樣式、觸控／桌面條件顯示與共用關鍵影格動畫。
+ * 來源：ro-survivors-frontend-2026-12-02/build/main-hOcO6pzu.css。
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-width: 320px;
+  height: 100%;
+  overflow: hidden;
+  background: #030722;
+  font-family: Nunito, 'Segoe UI', Tahoma, Verdana, 'Microsoft JhengHei', 'PingFang TC',
+    'Noto Sans TC', sans-serif;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--ro-text);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+b,
+strong {
+  font-weight: 800;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #ffd659;
+  outline-offset: 2px;
+}
+
+button img {
+  pointer-events: none;
+}
+
+a {
+  color: var(--ro-blue-2);
+}
+
+hr {
+  border: none;
+  height: 1px;
+  margin: 10px 0;
+  background: linear-gradient(90deg, transparent, var(--ro-line) 15%, var(--ro-line) 85%, transparent);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.center {
+  text-align: center;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.muted {
+  color: var(--ro-muted);
+}
+
+/* 桌面與觸控條件顯示 */
+html:not(.touch) .touch-only {
+  display: none !important;
+}
+
+html.touch .desktop-only {
+  display: none !important;
+}
+
+html.touch,
+html.touch body {
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+}
+
+/* 介面縮放（套用於 HUD、覆蓋層子視窗與浮動提示） */
+#hud > *,
+.overlay > *,
+.tooltip {
+  zoom: var(--ui);
+}
+
+/* 共用動畫關鍵影格 */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

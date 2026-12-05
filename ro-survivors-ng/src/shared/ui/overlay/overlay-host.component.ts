@@ -1,0 +1,190 @@
+/**
+ * 全域覆蓋層宿主元件：集中呈現通用對話框、Toast 佇列、浮動 Tooltip 與載入遮罩。
+ * 來源：docs/ui-kit/PLAN.md、build/main-B5fPZH1M.js（qe 開啟時聚焦最後按鈕 lastElementChild.focus()）。
+ */
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  viewChildren,
+} from '@angular/core';
+import { RoButtonDirective } from '../ro-button';
+import { RoWindowComponent } from '../ro-window';
+import { OverlayService, clampTooltipPosition } from './overlay-state';
+
+@Component({
+  selector: 'ro-overlay-host',
+  imports: [NgTemplateOutlet, RoWindowComponent, RoButtonDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'onEscape($event)',
+  },
+  template: `
+    @if (overlay.activeDialog(); as active) {
+      <div
+        class="overlay"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="active.request.title"
+        (click)="onBackdropClick($event)"
+      >
+        <ro-window
+          [windowTitle]="active.request.title"
+          [width]="active.request.width ?? 'min(420px, calc((100vw - 24px) / var(--ui)))'"
+        >
+          @if (active.request.message) {
+            <p class="dialog-message">{{ active.request.message }}</p>
+          }
+          @if (active.request.template) {
+            <ng-container
+              [ngTemplateOutlet]="active.request.template"
+              [ngTemplateOutletContext]="active.request.templateContext ?? null"
+            />
+          }
+          <div roWindowFooter class="btn-row end pad">
+            @for (action of active.request.actions; track action.id) {
+              <button
+                #dialogActionButton
+                type="button"
+                roButton
+                [variant]="action.danger ? 'danger' : action.primary ? 'primary' : 'default'"
+                [disabled]="!!action.disabled"
+                (click)="overlay.closeTopDialog(action.id)"
+              >
+                {{ action.label }}
+              </button>
+            }
+          </div>
+        </ro-window>
+      </div>
+    }
+
+    @if (overlay.toasts().length > 0) {
+      <div class="toast-stack" aria-live="polite">
+        @for (toast of overlay.toasts(); track toast.id) {
+          <div class="toast" [class]="'toast tone-' + toast.tone">{{ toast.text }}</div>
+        }
+      </div>
+    }
+
+    @if (overlay.tooltip(); as tip) {
+      <div
+        class="tooltip"
+        role="tooltip"
+        [style.left.px]="tooltipPosition().left"
+        [style.top.px]="tooltipPosition().top"
+      >
+        @if (tip.title) {
+          <div class="tooltip-title">{{ tip.title }}</div>
+        }
+        @if (tip.text) {
+          <div>{{ tip.text }}</div>
+        }
+        @if (tip.template) {
+          <ng-container
+            [ngTemplateOutlet]="tip.template"
+            [ngTemplateOutletContext]="tip.templateContext ?? null"
+          />
+        }
+      </div>
+    }
+
+    @if (overlay.loading(); as loadingState) {
+      <div class="overlay loading-overlay" role="status" aria-live="polite">
+        <div class="loading-ring" aria-hidden="true"></div>
+        <div class="loading-text">{{ loadingState.label }}</div>
+        @if (loadingState.progress !== undefined) {
+          <div class="loading-progress" aria-hidden="true">
+            <div
+              class="loading-progress-fill"
+              [style.width.%]="clampPercent(loadingState.progress)"
+            ></div>
+          </div>
+        }
+      </div>
+    }
+  `,
+  styles: `
+    .dialog-message {
+      margin: 0;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .tooltip-title {
+      font-weight: 900;
+      color: var(--ro-blue-3);
+      margin-bottom: 3px;
+    }
+
+    .loading-progress {
+      width: min(240px, 70vw);
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      overflow: hidden;
+    }
+
+    .loading-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #8fd0ff, #fff);
+      transition: width 0.12s ease-out;
+    }
+  `,
+})
+export class OverlayHostComponent {
+  readonly overlay = inject(OverlayService);
+
+  private readonly actionButtons = viewChildren<ElementRef<HTMLButtonElement>>(
+    'dialogActionButton',
+  );
+
+  readonly tooltipPosition = computed(() => {
+    const tip = this.overlay.tooltip();
+    if (!tip) return { left: 0, top: 0 };
+    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 720;
+    return clampTooltipPosition(tip.x, tip.y, viewportWidth, viewportHeight);
+  });
+
+  constructor() {
+    // 對話框開啟後自動聚焦最後一個可用動作按鈕（對應原作 lastElementChild.focus()）
+    effect(() => {
+      const dialog = this.overlay.activeDialog();
+      const buttons = this.actionButtons();
+      if (!dialog || buttons.length === 0) return;
+      for (let index = buttons.length - 1; index >= 0; index--) {
+        const element = buttons[index]?.nativeElement;
+        if (element && !element.disabled) {
+          element.focus();
+          break;
+        }
+      }
+    });
+  }
+
+  onBackdropClick(event: MouseEvent): void {
+    const active = this.overlay.activeDialog();
+    if (!active || active.request.dismissible === false) return;
+    if (event.target === event.currentTarget) {
+      this.overlay.closeTopDialog(null);
+    }
+  }
+
+  onEscape(event: Event): void {
+    const active = this.overlay.activeDialog();
+    if (!active || active.request.dismissible === false) return;
+    event.preventDefault();
+    this.overlay.closeTopDialog(null);
+  }
+
+  clampPercent(ratio: number): number {
+    if (!Number.isFinite(ratio)) return 0;
+    return Math.round(Math.max(0, Math.min(1, ratio)) * 100);
+  }
+}

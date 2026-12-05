@@ -1,0 +1,63 @@
+/**
+ * RO Survivors 品牌標題與徽章樣式（不含外部特定背景圖 URL）。
+ * 來源：ro-survivors-frontend-2026-12-02/build/main-hOcO6pzu.css（.brand / .brand-name / .sp-logo）。
+ */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  line-height: 1;
+  text-align: center;
+}
+
+.brand-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-transform: uppercase;
+}
+
+.brand-name .brand-ro {
+  font-family: 'Cinzel Decorative', Georgia, serif;
+  font-weight: 900;
+  line-height: 0.95;
+  background: linear-gradient(
+    180deg,
+    #fffef2 0%,
+    #fff3ae 14%,
+    #ffd84d 35%,
+    #f2ae1c 50%,
+    #d9930f 65%,
+    #fff4bd 88%,
+    #c98a12 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 #3d2102) drop-shadow(0 7px 10px rgba(20, 10, 0, 0.5));
+}
+
+.brand-name .brand-sub {
+  margin-top: 0.15em;
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: #fff;
+  text-shadow:
+    0 2px 0 #142a6b,
+    0 4px 10px rgba(5, 10, 50, 0.55);
+}
+
+.brand-pill {
+  font-size: var(--fs-md);
+  font-weight: 800;
+  color: var(--ro-blue-3);
+  letter-spacing: 0.5px;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 5px 14px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(36, 65, 142, 0.2);
+}

@@ -1,0 +1,107 @@
+/**
+ * RO 風格頁籤列元件（支援鍵盤左右／Home／End 導覽、計數徽章與未讀紅點）。
+ * 來源：ro-survivors-frontend-2026-12-02/build/main-hOcO6pzu.css（.tabs / .tab-btn / .has-new）。
+ */
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  input,
+  model,
+  viewChildren,
+} from '@angular/core';
+
+export interface RoTabItem {
+  readonly id: string;
+  readonly label: string;
+  readonly badge?: string | number;
+  readonly hasNew?: boolean;
+  readonly disabled?: boolean;
+}
+
+@Component({
+  selector: 'ro-tabs',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="tabs" role="tablist" [attr.aria-label]="ariaLabel()">
+      @for (tab of tabs(); track tab.id) {
+        <button
+          #tabButton
+          type="button"
+          role="tab"
+          class="tab-btn"
+          [class.active]="activeId() === tab.id"
+          [class.has-new]="!!tab.hasNew"
+          [disabled]="!!tab.disabled"
+          [attr.aria-selected]="activeId() === tab.id"
+          [attr.tabindex]="activeId() === tab.id ? 0 : -1"
+          (click)="selectTab(tab)"
+          (keydown)="onKeydown($event, tab.id)"
+        >
+          <span>{{ tab.label }}</span>
+          @if (tab.badge !== undefined && tab.badge !== '') {
+            <span class="tab-badge">{{ tab.badge }}</span>
+          }
+        </button>
+      }
+    </div>
+  `,
+  styles: `
+    .tab-badge {
+      font-size: var(--fs-xs);
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(36, 65, 142, 0.14);
+      line-height: 1.2;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: rgba(255, 255, 255, 0.26);
+    }
+  `,
+})
+export class RoTabsComponent {
+  readonly tabs = input.required<readonly RoTabItem[]>();
+  readonly activeId = model<string>('');
+  readonly ariaLabel = input<string>('頁籤導覽');
+
+  private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
+
+  selectTab(tab: RoTabItem): void {
+    if (tab.disabled) return;
+    this.activeId.set(tab.id);
+  }
+
+  onKeydown(event: KeyboardEvent, currentId: string): void {
+    const enabledTabs = this.tabs().filter((item) => !item.disabled);
+    if (enabledTabs.length === 0) return;
+
+    const currentIndex = enabledTabs.findIndex((item) => item.id === currentId);
+    let nextTab: RoTabItem | undefined;
+
+    switch (event.key) {
+      case 'ArrowRight':
+        nextTab = enabledTabs[(currentIndex + 1) % enabledTabs.length];
+        break;
+      case 'ArrowLeft':
+        nextTab = enabledTabs[(currentIndex - 1 + enabledTabs.length) % enabledTabs.length];
+        break;
+      case 'Home':
+        nextTab = enabledTabs[0];
+        break;
+      case 'End':
+        nextTab = enabledTabs[enabledTabs.length - 1];
+        break;
+      default:
+        return;
+    }
+
+    if (!nextTab) return;
+    event.preventDefault();
+    this.activeId.set(nextTab.id);
+
+    const rawIndex = this.tabs().findIndex((item) => item.id === nextTab.id);
+    this.tabButtons()[rawIndex]?.nativeElement.focus();
+  }
+}
