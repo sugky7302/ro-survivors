@@ -9,6 +9,14 @@ import type { PerkId } from '@entities/achievement';
 import type { DifficultyConfig } from '@entities/difficulty';
 import { normalizeDifficulty } from '@entities/difficulty';
 import { getJob } from '@entities/job';
+import {
+  canMonsterSprout,
+  evaluateMonsterFuse,
+  evaluateMonsterHatch,
+  getMonsterSummonSpecs,
+  planMonsterSplit,
+  shouldCountMonsterKill,
+} from '@entities/monster';
 import type { RunItemSnapshot, RunSnapshotV1 } from '@entities/run-session';
 import { captureRunSnapshot, festivalBallsFromSnapshot, restoreRunSnapshot } from '@entities/run-session';
 import { getStageMaxLevel } from '@entities/stage';
@@ -252,6 +260,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private loadout!: BattleLoadoutSummary;
   private playerBaseSpeed = 140;
   private hookState: TalentHookRuntimeState = createTalentHookRuntimeState();
+  private bossSummonCdMs = new Map<number, number>();
 
   // 技能、被動、局內道具、臨時增益
   private skills: RuntimeSkillSlot[] = [];
@@ -489,6 +498,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       rng: this.rng,
       nextMonsterId: () => this.nextEntityId++,
       addMonster: (monster) => {
+        if (!canMonsterSprout(monster.defId, this.monsters.filter((m) => m.defId === monster.defId && !m.dead).length)) {
+          return;
+        }
         this.monsters.push(monster);
         this.events.push({
           type: 'monster_spawn',
@@ -586,6 +598,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
       },
     });
+
+    // 10b. 頭目召喚／分裂、卵孵化、自爆引信
+    this.updateMonsterBehaviors(clampedDtMs, clampedDtSec);
 
     // 11. 推進投射物與碰撞判定
     this.updateProjectiles(clampedDtSec, clampedDtMs);
@@ -1874,6 +1889,103 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return out;
   }
 
+  private spawnMonsterMinion(defId: string, x: number, y: number, hpMult: number): void {
+    const monster = createRuntimeMonster({
+      id: this.nextEntityId++,
+      defId,
+      x,
+      y,
+      elapsedSec: this.elapsedMs / 1000,
+      difficulty: this.difficulty,
+      stageTier: this.waveState.script.stageTier,
+      gemExpMult: 1,
+      elite: false,
+    });
+    if (!monster) return;
+    monster.hp *= hpMult;
+    monster.maxHp *= hpMult;
+    this.monsters.push(monster);
+    this.events.push({
+      type: 'monster_spawn',
+      monsterId: monster.id,
+      defId: monster.defId,
+      tier: monster.tier,
+      elite: monster.elite,
+      x: monster.x,
+      y: monster.y,
+    });
+  }
+
+  /** 頭目召喚／分裂、卵孵化與自爆引信（對齊 main `Ec`/`Co.summon`/`Co.hatch`/`Co.blowUp`）。 */
+  private updateMonsterBehaviors(dtMs: number, dtSec: number): void {
+    const elapsedSec = this.elapsedMs / 1000;
+    const waveTimeSec = elapsedSec;
+
+    for (const m of [...this.monsters]) {
+      if (m.dead) continue;
+      const ageSec = elapsedSec - m.bornAtSec;
+
+      // 卵孵化
+      const hatch = evaluateMonsterHatch({
+        defId: m.defId,
+        ageSec,
+        waveTimeSec,
+        mobHpMult: 1,
+      });
+      if (hatch.shouldHatch && hatch.spawnId) {
+        this.spawnMonsterMinion(hatch.spawnId, m.x, m.y, hatch.hpMult ?? 1);
+        m.dead = true;
+        m.hp = 0;
+        continue;
+      }
+
+      // 引信自爆
+      const fuse = evaluateMonsterFuse({
+        defId: m.defId,
+        ageSec,
+        monsterRadius: m.radius,
+        monsterDamage: m.damage,
+        distToPlayer: Math.hypot(this.playerX - m.x, this.playerY - m.y),
+        playerDead: this.dead,
+      });
+      if (fuse.detonated) {
+        if (fuse.hitsPlayer) {
+          this.hurtPlayer(fuse.damage, m, false);
+        }
+        m.dead = true;
+        m.hp = 0;
+        continue;
+      }
+
+      // 頭目召喚／分裂
+      const specs = getMonsterSummonSpecs(m.defId);
+      if (specs.length > 0 && m.tier !== 'normal') {
+        const prevCd = this.bossSummonCdMs.get(m.id) ?? 0;
+        const cd = Math.max(0, prevCd - dtMs);
+        if (cd <= 0) {
+          for (const spec of specs) {
+            if (Math.hypot(this.playerX - m.x, this.playerY - m.y) > spec.range) continue;
+            const spawns = planMonsterSplit({
+              spec,
+              originX: m.x,
+              originY: m.y,
+              waveTimeSec,
+              mobHpMult: 1,
+              clampWalkable: (x, y) => (this.mapBounds.isWalkable?.(x, y) ? [x, y] : [m.x, m.y]),
+              rng: this.rng,
+            });
+            for (const spawn of spawns) {
+              this.spawnMonsterMinion(spawn.defId, spawn.x, spawn.y, spawn.hpMult);
+            }
+          }
+          this.bossSummonCdMs.set(m.id, specs[0]!.cooldownSec * 1000);
+        } else {
+          this.bossSummonCdMs.set(m.id, cd);
+        }
+      }
+    }
+  }
+
   private damageMonsterWithPipeline(params: {
     readonly monster: RuntimeMonster;
     readonly rawDamage: number;
@@ -2032,7 +2144,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
 
     this.kills += 1;
-    this.killsByMonster[monster.defId] = (this.killsByMonster[monster.defId] ?? 0) + 1;
+    if (shouldCountMonsterKill(monster.defId, monster.isT3Unit)) {
+      this.killsByMonster[monster.defId] = (this.killsByMonster[monster.defId] ?? 0) + 1;
+    }
 
     if (monster.tier !== 'normal') {
       this.bossKills += 1;
