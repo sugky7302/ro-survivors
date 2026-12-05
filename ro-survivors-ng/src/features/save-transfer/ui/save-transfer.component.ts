@@ -127,6 +127,7 @@ export class SaveTransferComponent {
         this.close();
         return;
       }
+      this.save.set(null);
       transferBackup(this.storage, save, new Date(), (backup) => {
         const file = this.file(backup, 'backup');
         this.backup.set(file);

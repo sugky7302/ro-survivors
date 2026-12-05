@@ -67,4 +67,17 @@ describe('RunProgress', () => {
     expect(readAccountStash(storage, chars.read()).inventory).toMatchObject([{ itemId: 22847 }]);
     expect(run.read(character.id)).toMatchObject({ time: originalSnapshot.time });
   });
+
+  it('E1 跳過沉船只發放一次所選武器與故事解鎖，不增加經驗或場次', () => {
+    const veteran = { ...character, id: 'sunken-veteran', slot: 1, stagesCleared: ['sunken_story'] };
+    const { storage, run, chars } = setup([character, veteran]);
+    run.skipStory(character.id, 'sunken_story', { weapon: 1110 });
+    run.skipStory(character.id, 'sunken_story', { weapon: 1152 });
+    const [updated] = chars.read();
+    expect(updated).toMatchObject({ stagesCleared: ['sunken_story'], storyWeaponIds: [1110],
+      level: character.level, jobLevel: character.jobLevel, exp: 0, jobExp: 0, record: { runs: 0 } });
+    const stash = readAccountStash(storage, chars.read());
+    expect(stash.unlocks).toContain('gunslinger');
+    expect(stash.inventory).toMatchObject([{ itemId: 1110, quality: 2 }]);
+  });
 });
