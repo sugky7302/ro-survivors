@@ -2,7 +2,7 @@
  *  build/main-B5fPZH1M.js 的 `Rf`（20 強化）、`$z`（強化基價）、`Mz`（強化上限）、
  *  `Ez=1.08`（成本成長）、`Cz(a,e)=ceil(($z[a]??1)*(e+1)*1.08^e)`。
  *  詛咒來源：`Elige maldiciones` 與詛咒字串。 */
-import type { TowerCurse, TowerProgress, TowerUpgrade } from './types';
+import type { TowerProgress, TowerUpgrade } from './types';
 import { nonNegativeInteger, plainRecord } from './types';
 
 /** 強化基價（缺省 1）。來源：`$z={speed:3,regen:3,lifesteal:3,targets:15,proj:10,repeat:15,pierce:10}`。 */
@@ -50,16 +50,6 @@ export const TOWER_UPGRADES: readonly TowerUpgrade[] = [
   upgrade('regen', 'survive', 'Regeneración', { field: 'regen', type: 'add', perRank: 0.5 }),
   upgrade('lifesteal', 'survive', 'Robo de vida', { field: 'lifesteal', type: 'add', perRank: 0.0001 }),
   upgrade('speed', 'survive', 'Velocidad', { field: 'speedMult', type: 'multiply', perRank: 0.04 }),
-];
-
-/** 塔內詛咒（負面難度，來源：`Elige maldiciones` 與詛咒字串）。 */
-export const TOWER_CURSES: readonly TowerCurse[] = [
-  { id: 'vengeance', name: 'Vengeance', description: 'Enemies deal more damage as their HP drops.' },
-  { id: 'breathless', name: 'Breathless', description: 'Reduce healing on clearing a wave.' },
-  { id: 'fragile_combo', name: 'Fragile combo', description: 'The combo breaks sooner.' },
-  { id: 'monster_speed', name: 'Monster speed', description: 'Monsters move faster.' },
-  { id: 'boss_enrage', name: 'Furious bosses', description: 'Bosses enrage earlier.' },
-  { id: 'boss_hp', name: 'Boss health', description: 'Bosses have more health and damage.' },
 ];
 
 export function createTowerProgress(): TowerProgress {

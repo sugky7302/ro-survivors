@@ -1,6 +1,5 @@
 export type {
   TowerBestRecord,
-  TowerCurse,
   TowerDeity,
   TowerEligibility,
   TowerFloorSpec,
@@ -18,7 +17,6 @@ export {
   towerPointReward,
 } from './model/floors';
 export {
-  TOWER_CURSES,
   TOWER_UPGRADES,
   createTowerProgress,
   readTowerProgress,

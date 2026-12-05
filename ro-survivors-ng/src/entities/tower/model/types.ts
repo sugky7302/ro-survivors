@@ -52,12 +52,6 @@ export interface TowerUpgrade {
   effect: { field: string; type: 'add' | 'multiply'; perRank: number };
 }
 
-export interface TowerCurse {
-  id: string;
-  name: string;
-  description: string;
-}
-
 export interface TowerDeity {
   skillId: string;
   rank: number;

@@ -1,3 +1,11 @@
+/**
+ * 塔的主題資料。來源：先前實作的 `work/tower-functional-catalog.json`。
+ * 已用目前 build（`main-B5fPZH1M.js`）驗證：
+ * `Ps=We.filter(a=>a.map&&pt[a.id]&&!a.storyOnly&&!a.season&&a.tier<3)` 對 `@entities/stage` 的 STAGES 求值，
+ * 得到 prontera、sewer、sunken、byalan、payon、payon_cave 六個主題；
+ * 每個主題的 MVP、`hA` 怪物池與 `pA` 小首領都與本檔一致（2026-12-06 由 t24 比對）。
+ * 目前 build 的程式碼沒有使用塔的詛咒（只剩語系字串），所以本專案不實作詛咒。
+ */
 export const TOWER_SOURCE_DATA = {
     "blocks": [
         {

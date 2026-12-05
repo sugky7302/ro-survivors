@@ -2,7 +2,6 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Output, computed, input } from '@angular/core';
 import { TranslatePipe } from '@shared/lib/i18n';
 import {
-  TOWER_CURSES,
   TOWER_UPGRADES,
   towerAvailablePoints,
   towerUpgradeCost,
@@ -40,15 +39,6 @@ import {
           }
         </div>
 
-        <div class="tk-curses">
-          <h3>{{ 'Maldiciones de la torre' | translate }}</h3>
-          @for (curse of curses; track curse.id) {
-            <label class="tk-curse">
-              <input type="checkbox" (change)="toggleCurse.emit(curse.id)" />
-              <span>{{ curse.name | translate }}</span>
-            </label>
-          }
-        </div>
 
         <div class="tk-best">
           <h3>{{ 'Mejor puntuación' | translate }}</h3>
@@ -101,10 +91,8 @@ export class TowerkeeperComponent {
   @Output() reset = new EventEmitter<void>();
   @Output() close = new EventEmitter<void>();
   @Output() replay = new EventEmitter<string>();
-  @Output() toggleCurse = new EventEmitter<string>();
 
   readonly upgrades = TOWER_UPGRADES;
-  readonly curses = TOWER_CURSES;
 
   protected readonly availablePoints = computed(() => towerAvailablePoints(this.progress()));
 
