@@ -51,3 +51,16 @@ describe('翻譯字典', () => {
     expect(translate('constructor')).toBe('constructor');
   });
 });
+
+describe('原作資料語系鍵', () => {
+  it.each([
+    ['zh-TW', '普隆德拉原野', '狂擊：+6% 傷害。', '卡塔勒拳刃'],
+    ['es', 'Campos de Prontera', '+6% de daño en Golpe fuerte.', 'Katar'],
+    ['en', 'Prontera Fields', '+6% damage on Bash.', 'Katar'],
+  ] as const)('以 %s 顯示關卡、天賦敘述與同名裝備', async (locale, stage, talent, equipment) => {
+    const translate = await loadTranslator(locale);
+    expect(translate('Campos de Prontera')).toBe(stage);
+    expect(translate('+6% de daño en Bash.')).toBe(talent);
+    expect(translate('EQUIPMENT_CATALOG.1252.name\u0004Katar')).toBe(equipment);
+  });
+});

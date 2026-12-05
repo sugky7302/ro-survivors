@@ -225,9 +225,10 @@ export function getPrimaryAffixSuffix(affixes: readonly GearAffix[] | undefined)
 /** 格式化裝備顯示名稱（含精煉前綴與主屬性後綴，對應 bundle ea / WY） */
 export function formatItemDisplayName(
   instance: Pick<GearInstance, 'itemId' | 'refine' | 'affixes'>,
+  translate: (key: string) => string = (key) => key,
 ): string {
   const def = EQUIPMENT_CATALOG[instance.itemId];
-  const baseName = def ? def.name : `#${instance.itemId}`;
+  const baseName = def ? translate(def.name) : `#${instance.itemId}`;
   const suffix = getPrimaryAffixSuffix(instance.affixes);
   const fullName = suffix ? `${baseName} ${suffix}` : baseName;
   const refine = instance.refine ?? 0;

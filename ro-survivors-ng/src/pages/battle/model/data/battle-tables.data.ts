@@ -2213,7 +2213,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_regen": {
     "id": "p_regen",
     "slot": "potion",
-    "name": "回復藥水",
+    "name": "Poción de regeneración",
     "icon": 501,
     "range": [
       1,
@@ -2230,7 +2230,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_cd": {
     "id": "p_cd",
     "slot": "potion",
-    "name": "冷卻藥水",
+    "name": "Poción de enfriamiento",
     "icon": 656,
     "range": [
       0.06,
@@ -2248,7 +2248,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_hp": {
     "id": "p_hp",
     "slot": "potion",
-    "name": "生命藥水",
+    "name": "Poción de vida",
     "icon": 504,
     "range": [
       0.1,
@@ -2267,7 +2267,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_armor": {
     "id": "p_armor",
     "slot": "potion",
-    "name": "護甲藥水",
+    "name": "Poción de armadura",
     "icon": 502,
     "range": [
       1,
@@ -2284,7 +2284,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_area": {
     "id": "p_area",
     "slot": "potion",
-    "name": "範圍藥水",
+    "name": "Poción de área",
     "icon": 505,
     "range": [
       0.18,
@@ -2301,7 +2301,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_pickup": {
     "id": "p_pickup",
     "slot": "potion",
-    "name": "採集藥水",
+    "name": "Poción de recolección",
     "icon": 545,
     "range": [
       1,
@@ -2318,7 +2318,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_greed": {
     "id": "p_greed",
     "slot": "potion",
-    "name": "貪婪藥水",
+    "name": "Poción de la avaricia",
     "icon": 546,
     "range": [
       0.1,
@@ -2335,7 +2335,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_discovery": {
     "id": "p_discovery",
     "slot": "potion",
-    "name": "尋寶藥水",
+    "name": "Poción de descubrimiento",
     "icon": 501,
     "range": [
       0.1,
@@ -2352,7 +2352,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_speed": {
     "id": "p_speed",
     "slot": "potion",
-    "name": "速度藥水",
+    "name": "Poción de velocidad",
     "icon": 12016,
     "range": [
       0.1,
@@ -2369,7 +2369,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_cast": {
     "id": "p_cast",
     "slot": "potion",
-    "name": "詠唱藥水",
+    "name": "Poción de casteo",
     "icon": 547,
     "range": [
       0.06,
@@ -2386,7 +2386,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_reach": {
     "id": "p_reach",
     "slot": "potion",
-    "name": "範圍藥水",
+    "name": "Poción de alcance",
     "icon": 503,
     "range": [
       0.1,
@@ -2403,7 +2403,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "p_dmg": {
     "id": "p_dmg",
     "slot": "potion",
-    "name": "傷害藥水",
+    "name": "Poción de daño",
     "icon": 657,
     "range": [
       0.18,
@@ -2421,7 +2421,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "e_crit": {
     "id": "e_crit",
     "slot": "elixir",
-    "name": "爆擊秘藥",
+    "name": "Elixir de crítico",
     "icon": 645,
     "range": [
       0.01,
@@ -2438,7 +2438,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "e_dmg": {
     "id": "e_dmg",
     "slot": "elixir",
-    "name": "傷害秘藥",
+    "name": "Elixir de daño",
     "icon": 7308,
     "range": [
       0.1,
@@ -2456,7 +2456,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "e_hp": {
     "id": "e_hp",
     "slot": "elixir",
-    "name": "生命秘藥",
+    "name": "Elixir de vida",
     "icon": 607,
     "range": [
       15,
@@ -2473,7 +2473,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "e_critdmg": {
     "id": "e_critdmg",
     "slot": "elixir",
-    "name": "爆擊傷害秘藥",
+    "name": "Elixir de daño crítico",
     "icon": 522,
     "range": [
       0.18,
@@ -2491,7 +2491,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "e_surprise": {
     "id": "e_surprise",
     "slot": "elixir",
-    "name": "驚奇秘藥",
+    "name": "Elixir de sorpresa",
     "icon": 12259,
     "range": [
       0.1,
@@ -2508,7 +2508,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "e_dot": {
     "id": "e_dot",
     "slot": "elixir",
-    "name": "持續傷害秘藥",
+    "name": "Elixir de daño en el tiempo",
     "icon": 506,
     "range": [
       0.1,
@@ -2525,7 +2525,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "e_dodge": {
     "id": "e_dodge",
     "slot": "elixir",
-    "name": "迴避秘藥",
+    "name": "Elixir de Flee",
     "icon": 525,
     "range": [
       0.01,
@@ -2542,7 +2542,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "e_cast": {
     "id": "e_cast",
     "slot": "elixir",
-    "name": "詠唱秘藥",
+    "name": "Elixir de casteo",
     "icon": 12299,
     "range": [
       0.06,
@@ -2559,7 +2559,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "e_area": {
     "id": "e_area",
     "slot": "elixir",
-    "name": "範圍秘藥",
+    "name": "Elixir de área",
     "icon": 12114,
     "range": [
       0.1,
@@ -2576,7 +2576,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "e_armor": {
     "id": "e_armor",
     "slot": "elixir",
-    "name": "護甲秘藥",
+    "name": "Elixir de armadura",
     "icon": 526,
     "range": [
       0.01,
@@ -2593,7 +2593,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "b_dmg": {
     "id": "b_dmg",
     "slot": "blessing",
-    "name": "傷害祝福",
+    "name": "Bendición de daño",
     "icon": 12215,
     "range": [
       0.18,
@@ -2611,7 +2611,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "b_regen": {
     "id": "b_regen",
     "slot": "blessing",
-    "name": "回復祝福",
+    "name": "Bendición de regeneración",
     "icon": 12303,
     "range": [
       0.01,
@@ -2628,7 +2628,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "b_cd": {
     "id": "b_cd",
     "slot": "blessing",
-    "name": "冷卻祝福",
+    "name": "Bendición de enfriamiento",
     "icon": 12220,
     "range": [
       0.04,
@@ -2646,7 +2646,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "b_lifesteal": {
     "id": "b_lifesteal",
     "slot": "blessing",
-    "name": "吸血祝福",
+    "name": "Bendición vampírica",
     "icon": 12279,
     "range": [
       0.001,
@@ -2663,7 +2663,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "b_double": {
     "id": "b_double",
     "slot": "blessing",
-    "name": "雙重詠唱祝福",
+    "name": "Bendición de doble casteo",
     "icon": 12219,
     "range": [
       0.01,
@@ -2680,7 +2680,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "b_plenty": {
     "id": "b_plenty",
     "slot": "blessing",
-    "name": "豐饒祝福",
+    "name": "Bendición de la abundancia",
     "icon": 12315,
     "range": [
       0.1,
@@ -2701,7 +2701,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "b_cast": {
     "id": "b_cast",
     "slot": "blessing",
-    "name": "詠唱祝福",
+    "name": "Bendición de casteo",
     "icon": 717,
     "range": [
       0.04,
@@ -2718,7 +2718,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "b_area": {
     "id": "b_area",
     "slot": "blessing",
-    "name": "範圍祝福",
+    "name": "Bendición de área",
     "icon": 715,
     "range": [
       0.1,
@@ -2735,7 +2735,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "b_reach": {
     "id": "b_reach",
     "slot": "blessing",
-    "name": "範圍祝福",
+    "name": "Bendición de alcance",
     "icon": 686,
     "range": [
       0.1,
@@ -2752,7 +2752,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "b_wisdom": {
     "id": "b_wisdom",
     "slot": "blessing",
-    "name": "智慧祝福",
+    "name": "Bendición de la sabiduría",
     "icon": 7433,
     "range": [
       0.1,
@@ -2770,7 +2770,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "d_str": {
     "id": "d_str",
     "slot": "dish",
-    "name": "STR 料理",
+    "name": "Plato de STR",
     "icon": 12202,
     "range": [
       1,
@@ -2787,7 +2787,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "d_agi": {
     "id": "d_agi",
     "slot": "dish",
-    "name": "AGI 料理",
+    "name": "Plato de AGI",
     "icon": 12203,
     "range": [
       1,
@@ -2804,7 +2804,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "d_vit": {
     "id": "d_vit",
     "slot": "dish",
-    "name": "VIT 料理",
+    "name": "Plato de VIT",
     "icon": 12207,
     "range": [
       1,
@@ -2821,7 +2821,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "d_int": {
     "id": "d_int",
     "slot": "dish",
-    "name": "INT 料理",
+    "name": "Plato de INT",
     "icon": 12204,
     "range": [
       1,
@@ -2838,7 +2838,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "d_dex": {
     "id": "d_dex",
     "slot": "dish",
-    "name": "DEX 料理",
+    "name": "Plato de DEX",
     "icon": 12205,
     "range": [
       1,
@@ -2855,7 +2855,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "d_luk": {
     "id": "d_luk",
     "slot": "dish",
-    "name": "LUK 料理",
+    "name": "Plato de LUK",
     "icon": 12206,
     "range": [
       1,
@@ -2872,7 +2872,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_avarice": {
     "id": "g_avarice",
     "slot": "deity",
-    "name": "貪婪神器",
+    "name": "Artefacto de la avaricia",
     "icon": 2630,
     "range": [
       10,
@@ -2893,7 +2893,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_war": {
     "id": "g_war",
     "slot": "deity",
-    "name": "戰爭神器",
+    "name": "Artefacto de la guerra",
     "icon": 1530,
     "range": [
       10,
@@ -2914,7 +2914,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_executioner": {
     "id": "g_executioner",
     "slot": "deity",
-    "name": "處刑神器",
+    "name": "Artefacto del verdugo",
     "icon": 1413,
     "range": [
       10,
@@ -2935,7 +2935,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_might": {
     "id": "g_might",
     "slot": "deity",
-    "name": "力量神器",
+    "name": "Artefacto de la fuerza",
     "icon": 2629,
     "range": [
       10,
@@ -2956,7 +2956,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_thought": {
     "id": "g_thought",
     "slot": "deity",
-    "name": "思想神器",
+    "name": "Artefacto del pensamiento",
     "icon": 6599,
     "range": [
       10,
@@ -2977,7 +2977,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_memory": {
     "id": "g_memory",
     "slot": "deity",
-    "name": "記憶神器",
+    "name": "Artefacto de la memoria",
     "icon": 6600,
     "range": [
       10,
@@ -3002,7 +3002,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_bulwark": {
     "id": "g_bulwark",
     "slot": "deity",
-    "name": "堡壘神器",
+    "name": "Artefacto del baluarte",
     "icon": 2357,
     "range": [
       10,
@@ -3024,7 +3024,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_wind": {
     "id": "g_wind",
     "slot": "deity",
-    "name": "疾風神器",
+    "name": "Artefacto del viento",
     "icon": 2410,
     "range": [
       10,
@@ -3045,7 +3045,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_life": {
     "id": "g_life",
     "slot": "deity",
-    "name": "生命神器",
+    "name": "Artefacto de la vida",
     "icon": 2353,
     "range": [
       10,
@@ -3067,7 +3067,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_wisdom": {
     "id": "g_wisdom",
     "slot": "deity",
-    "name": "智慧神器",
+    "name": "Artefacto de la sabiduría",
     "icon": 7019,
     "range": [
       10,
@@ -3088,7 +3088,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_binding": {
     "id": "g_binding",
     "slot": "deity",
-    "name": "束縛神器",
+    "name": "Artefacto de la atadura",
     "icon": 7058,
     "range": [
       10,
@@ -3109,7 +3109,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_trickery": {
     "id": "g_trickery",
     "slot": "deity",
-    "name": "詭計神器",
+    "name": "Artefacto del engaño",
     "icon": 1262,
     "range": [
       10,
@@ -3130,7 +3130,7 @@ export const RUN_ITEM_SPECS: Readonly<Record<string, RunItemSpec>> = {
   "g_torment": {
     "id": "g_torment",
     "slot": "deity",
-    "name": "折磨神器",
+    "name": "Artefacto del tormento",
     "icon": 2678,
     "range": [
       10,

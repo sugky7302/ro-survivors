@@ -15,16 +15,16 @@ import type {
 
 /** 角色 10 個裝備欄位（對應 bundle IO / bU） */
 export const EQUIPMENT_SLOTS: readonly EquipmentSlotDefinition[] = [
-  { id: 'head_top', name: '頭部（上）', gear: 'head_top' },
-  { id: 'head_mid', name: '頭部（中）', gear: 'head_mid' },
-  { id: 'head_low', name: '頭部（下）', gear: 'head_low' },
-  { id: 'armor', name: '護甲', gear: 'armor' },
-  { id: 'weapon', name: '武器', gear: 'weapon' },
-  { id: 'shield', name: '盾牌', gear: 'shield' },
-  { id: 'garment', name: '披肩', gear: 'garment' },
-  { id: 'shoes', name: '鞋子', gear: 'shoes' },
-  { id: 'acc1', name: '飾品', gear: 'acc' },
-  { id: 'acc2', name: '飾品', gear: 'acc' },
+  { id: 'head_top', name: "Cabeza (arriba)", gear: 'head_top' },
+  { id: 'head_mid', name: "Cabeza (medio)", gear: 'head_mid' },
+  { id: 'head_low', name: "Cabeza (abajo)", gear: 'head_low' },
+  { id: 'armor', name: "Armadura", gear: 'armor' },
+  { id: 'weapon', name: "Arma", gear: 'weapon' },
+  { id: 'shield', name: "Escudo", gear: 'shield' },
+  { id: 'garment', name: "Capa", gear: 'garment' },
+  { id: 'shoes', name: "Calzado", gear: 'shoes' },
+  { id: 'acc1', name: "Accesorio", gear: 'acc' },
+  { id: 'acc2', name: "Accesorio", gear: 'acc' },
 ];
 
 /** 雙手武器類型清單（韓文原鍵名，對應 bundle HO） */
@@ -55,8 +55,8 @@ export const PIERCE_ELIGIBLE_WEAPON_TYPES: ReadonlySet<string> = new Set([
 export const RARITIES: readonly RarityDefinition[] = [
   {
     index: 0,
-    name: '普通',
-    nameF: '普通',
+    name: "Común",
+    nameF: "Común",
     cls: 'r0',
     color: 0xf2f2f2,
     hex: '#f2f2f2',
@@ -66,8 +66,8 @@ export const RARITIES: readonly RarityDefinition[] = [
   },
   {
     index: 1,
-    name: '優良',
-    nameF: '優良',
+    name: "Poco común",
+    nameF: "Poco común",
     cls: 'r1',
     color: 0x3ddc9a,
     hex: '#3ddc9a',
@@ -77,8 +77,8 @@ export const RARITIES: readonly RarityDefinition[] = [
   },
   {
     index: 2,
-    name: '稀有',
-    nameF: '稀有',
+    name: "Raro",
+    nameF: "Rara",
     cls: 'r2',
     color: 0x2f7bbf,
     hex: '#2f7bbf',
@@ -88,8 +88,8 @@ export const RARITIES: readonly RarityDefinition[] = [
   },
   {
     index: 3,
-    name: '史詩',
-    nameF: '史詩',
+    name: "Épico",
+    nameF: "Épica",
     cls: 'r3',
     color: 0xa041df,
     hex: '#a041df',
@@ -99,8 +99,8 @@ export const RARITIES: readonly RarityDefinition[] = [
   },
   {
     index: 4,
-    name: '傳說',
-    nameF: '傳說',
+    name: "Legendario",
+    nameF: "Legendaria",
     cls: 'r4',
     color: 0xff9b2e,
     hex: '#ff9b2e',
@@ -110,8 +110,8 @@ export const RARITIES: readonly RarityDefinition[] = [
   },
   {
     index: 5,
-    name: '聖物',
-    nameF: '聖物',
+    name: "Relic",
+    nameF: "Relic",
     cls: 'r5',
     color: 0xe0363f,
     hex: '#e0363f',

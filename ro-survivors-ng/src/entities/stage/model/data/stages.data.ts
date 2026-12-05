@@ -19,8 +19,8 @@ export const MVP_SUBSTITUTES: Readonly<Record<string, readonly string[]>> = {
 export const STAGES: readonly StageDefinition[] = [
   {
     "id": "prontera",
-    "name": "普隆德拉原野",
-    "place": "普隆德拉南方",
+    "name": "Campos de Prontera",
+    "place": "Al sur de Prontera",
     "levels": "1–8",
     "tier": 1,
     "gsMin": 0,
@@ -156,8 +156,8 @@ export const STAGES: readonly StageDefinition[] = [
   },
   {
     "id": "sewer",
-    "name": "普隆德拉地下水道",
-    "place": "普隆德拉街道地底",
+    "name": "Alcantarillas de Prontera",
+    "place": "Bajo las calles de Prontera",
     "levels": "9–12",
     "tier": 1,
     "gsMin": 20,
@@ -255,8 +255,8 @@ export const STAGES: readonly StageDefinition[] = [
   },
   {
     "id": "sunken",
-    "name": "失事輪",
-    "place": "艾爾貝塔海岸",
+    "name": "Barco hundido",
+    "place": "Costa de Alberta",
     "levels": "13–15",
     "tier": 1,
     "gsMin": 40,
@@ -347,8 +347,8 @@ export const STAGES: readonly StageDefinition[] = [
   },
   {
     "id": "byalan",
-    "name": "柏伊亞嵐島",
-    "place": "依斯魯得島海盜地洞",
+    "name": "Isla de Byalan",
+    "place": "Mazmorra de Izlude",
     "levels": "16–20",
     "tier": 2,
     "gsMin": 110,
@@ -456,8 +456,8 @@ export const STAGES: readonly StageDefinition[] = [
   },
   {
     "id": "payon",
-    "name": "斐揚森林",
-    "place": "斐揚近郊",
+    "name": "Bosque de Payon",
+    "place": "Alrededores de Payon",
     "levels": "21–25",
     "tier": 2,
     "gsMin": 135,
@@ -592,8 +592,8 @@ export const STAGES: readonly StageDefinition[] = [
   },
   {
     "id": "payon_cave",
-    "name": "斐揚洞穴",
-    "place": "斐揚山脈地底",
+    "name": "Cueva de Payon",
+    "place": "Bajo las montañas de Payon",
     "levels": "26–30",
     "tier": 2,
     "gsMin": 165,
@@ -707,8 +707,8 @@ export const STAGES: readonly StageDefinition[] = [
   },
   {
     "id": "prt_castle",
-    "name": "普隆德拉城",
-    "place": "王座廳",
+    "name": "Castillo de Prontera",
+    "place": "Sala del trono",
     "levels": "31–35",
     "tier": 2,
     "gsMin": 185,
@@ -760,8 +760,8 @@ export const STAGES: readonly StageDefinition[] = [
   },
   {
     "id": "geffen",
-    "name": "吉芬原野",
-    "place": "吉芬近郊",
+    "name": "Campos de Geffen",
+    "place": "Alrededores de Geffen",
     "levels": "31–34",
     "tier": 3,
     "gsMin": 280,
@@ -877,8 +877,8 @@ export const STAGES: readonly StageDefinition[] = [
   },
   {
     "id": "goblin_camp",
-    "name": "哥布靈營地",
-    "place": "吉芬森林",
+    "name": "Campamento goblin",
+    "place": "Bosque de Geffen",
     "levels": "34–37",
     "tier": 3,
     "gsMin": 310,
@@ -981,8 +981,8 @@ export const STAGES: readonly StageDefinition[] = [
   },
   {
     "id": "goblin_throne",
-    "name": "哥布靈王座",
-    "place": "吉芬山區",
+    "name": "Trono goblin",
+    "place": "Montes de Geffen",
     "levels": "37–40",
     "tier": 3,
     "gsMin": 340,
@@ -1074,8 +1074,8 @@ export const STAGES: readonly StageDefinition[] = [
   },
   {
     "id": "pyramid",
-    "name": "夢羅克金字塔",
-    "place": "蘇克拉特沙漠",
+    "name": "Pirámides de Morroc",
+    "place": "Desierto de Morroc",
     "levels": "41–50",
     "tier": 3,
     "gsMin": 1200,
@@ -1097,8 +1097,8 @@ export const STAGES: readonly StageDefinition[] = [
   },
   {
     "id": "louyang",
-    "name": "燈籠節",
-    "place": "洛陽",
+    "name": "Festival de los Faroles",
+    "place": "Louyang",
     "levels": "26–30",
     "tier": 2,
     "gsMin": 0,
@@ -1224,7 +1224,7 @@ export const STAGES: readonly StageDefinition[] = [
 export const SPECIAL_STAGES: Readonly<Record<string, SpecialStageDefinition>> = {
   "sunken_story": {
     "id": "sunken_story",
-    "name": "失事輪（劇情）",
+    "name": "Barco hundido (historia)",
     "monsters": [
       "kukre",
       "marina",
@@ -1307,7 +1307,7 @@ export const SPECIAL_STAGES: Readonly<Record<string, SpecialStageDefinition>> = 
   },
   "endless": {
     "id": "endless",
-    "name": "魔物終結塔",
+    "name": "Endless Tower",
     "monsters": [
       "poring"
     ],
@@ -1329,7 +1329,7 @@ export const SPECIAL_STAGES: Readonly<Record<string, SpecialStageDefinition>> = 
   },
   "mvp_arena": {
     "id": "mvp_arena",
-    "name": "Ms008的挑戰",
+    "name": "Desafío de Ms008",
     "monsters": [
       "poring"
     ],

@@ -8,21 +8,21 @@ import type { CardDefinition, CardFilterOption } from '../types';
 
 /** 卡片庫 8 個篩選部位頁籤（對應 bundle x0） */
 export const CARD_FILTER_SLOTS: readonly CardFilterOption[] = [
-  { id: 'all', label: '全部' },
-  { id: 'weapon', label: '武器' },
-  { id: 'headgear', label: '頭飾' },
-  { id: 'armor', label: '護甲' },
-  { id: 'shield', label: '盾牌' },
-  { id: 'garment', label: '披肩' },
-  { id: 'shoes', label: '鞋子' },
-  { id: 'accessory', label: '飾品' },
+  { id: 'all', label: "Todo" },
+  { id: 'weapon', label: "Arma" },
+  { id: 'headgear', label: "Casco" },
+  { id: 'armor', label: "Armadura" },
+  { id: 'shield', label: "Escudo" },
+  { id: 'garment', label: "Capa" },
+  { id: 'shoes', label: "Calzado" },
+  { id: 'accessory', label: "Accesorio" },
 ];
 
 /** 全部卡片靜態定義表（對應 bundle Zt / bG，共 119 張） */
 export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
   "4001": {
     "id": 4001,
-    "name": "Poring卡片",
+    "name": "Poring Card",
     "englishName": "Poring Card",
     "monster": "poring",
     "compound": "armor",
@@ -36,7 +36,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 迴避"
+        "text": "+3% de Flee"
       },
       {
         "effects": [
@@ -45,13 +45,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 爆擊"
+        "text": "+2% de crítico"
       }
     ]
   },
   "4002": {
     "id": 4002,
-    "name": "Fabre卡片",
+    "name": "Fabre Card",
     "englishName": "Fabre Card",
     "monster": "fabre",
     "compound": "armor",
@@ -65,13 +65,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 30
           }
         ],
-        "text": "+30 最大 HP"
+        "text": "+30 HP máximo"
       }
     ]
   },
   "4003": {
     "id": 4003,
-    "name": "Pupa卡片",
+    "name": "Pupa Card",
     "englishName": "Pupa Card",
     "monster": "pupa",
     "compound": "armor",
@@ -85,13 +85,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 40
           }
         ],
-        "text": "+40 最大 HP"
+        "text": "+40 HP máximo"
       }
     ]
   },
   "4004": {
     "id": 4004,
-    "name": "Drops卡片",
+    "name": "Drops Card",
     "englishName": "Drops Card",
     "monster": "drops",
     "compound": "accessory",
@@ -105,7 +105,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.06
           }
         ],
-        "text": "+6% 投射物速度"
+        "text": "+6% de velocidad de proyectil"
       },
       {
         "effects": [
@@ -114,13 +114,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 傷害"
+        "text": "+3% de daño"
       }
     ]
   },
   "4006": {
     "id": 4006,
-    "name": "Lunatic卡片",
+    "name": "Lunatic Card",
     "englishName": "Lunatic Card",
     "monster": "lunatic",
     "compound": "garment",
@@ -134,7 +134,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 爆擊"
+        "text": "+3% de crítico"
       },
       {
         "effects": [
@@ -143,13 +143,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 迴避"
+        "text": "+2% de Flee"
       }
     ]
   },
   "4007": {
     "id": 4007,
-    "name": "Peco Peco Egg卡片",
+    "name": "Pecopeco Egg Card",
     "englishName": "Pecopeco Egg Card",
     "monster": "peco_egg",
     "compound": "armor",
@@ -163,13 +163,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "-3% 受到傷害"
+        "text": "-3% de daño recibido"
       }
     ]
   },
   "4008": {
     "id": 4008,
-    "name": "Picky卡片",
+    "name": "Picky Card",
     "englishName": "Picky Card",
     "monster": "picky",
     "compound": "armor",
@@ -183,7 +183,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 傷害"
+        "text": "+3% de daño"
       },
       {
         "effects": [
@@ -192,13 +192,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 10
           }
         ],
-        "text": "+10 最大 HP"
+        "text": "+10 HP máximo"
       }
     ]
   },
   "4009": {
     "id": 4009,
-    "name": "Chonchon卡片",
+    "name": "Chonchon Card",
     "englishName": "Chonchon Card",
     "monster": "chonchon",
     "compound": "garment",
@@ -212,13 +212,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 移動速度"
+        "text": "+5% de velocidad de movimiento"
       }
     ]
   },
   "4010": {
     "id": 4010,
-    "name": "Willow卡片",
+    "name": "Willow Card",
     "englishName": "Willow Card",
     "monster": "willow",
     "compound": "headgear",
@@ -232,13 +232,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5 冷卻縮減"
+        "text": "+5 de Celeridad"
       }
     ]
   },
   "4012": {
     "id": 4012,
-    "name": "Thief Bug Egg卡片",
+    "name": "Thiefbug Egg Card",
     "englishName": "Thiefbug Egg Card",
     "monster": "thief_bug_egg",
     "compound": "armor",
@@ -252,7 +252,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 25
           }
         ],
-        "text": "+25 最大 HP"
+        "text": "+25 HP máximo"
       },
       {
         "effects": [
@@ -261,13 +261,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "+1 護甲"
+        "text": "+1 de armadura"
       }
     ]
   },
   "4014": {
     "id": 4014,
-    "name": "Roda Frog卡片",
+    "name": "Roda Frog Card",
     "englishName": "Roda Frog Card",
     "monster": "roda_frog",
     "compound": "armor",
@@ -281,13 +281,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 40
           }
         ],
-        "text": "+40 最大 HP"
+        "text": "+40 HP máximo"
       }
     ]
   },
   "4015": {
     "id": 4015,
-    "name": "Condor卡片",
+    "name": "Condor Card",
     "englishName": "Condor Card",
     "monster": "condor",
     "compound": "accessory",
@@ -301,13 +301,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 迴避"
+        "text": "+5% de Flee"
       }
     ]
   },
   "4016": {
     "id": 4016,
-    "name": "Thief Bug卡片",
+    "name": "Thief Bug Card",
     "englishName": "Thief Bug Card",
     "monster": "thief_bug",
     "compound": "armor",
@@ -321,13 +321,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 迴避"
+        "text": "+3% de Flee"
       }
     ]
   },
   "4017": {
     "id": 4017,
-    "name": "Savage Babe卡片",
+    "name": "Savage Bebe Card",
     "englishName": "Savage Bebe Card",
     "monster": "savage_babe",
     "compound": "weapon",
@@ -341,13 +341,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "命中時 +5% 暈眩"
+        "text": "+5% de aturdir al golpear"
       }
     ]
   },
   "4019": {
     "id": 4019,
-    "name": "Hornet卡片",
+    "name": "Hornet Card",
     "englishName": "Hornet Card",
     "monster": "hornet",
     "compound": "weapon",
@@ -361,7 +361,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 傷害"
+        "text": "+3% de daño"
       },
       {
         "effects": [
@@ -370,13 +370,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.01
           }
         ],
-        "text": "+1% 爆擊"
+        "text": "+1% de crítico"
       }
     ]
   },
   "4020": {
     "id": 4020,
-    "name": "Familiar卡片",
+    "name": "Familiar Card",
     "englishName": "Familiar Card",
     "monster": "familiar",
     "compound": "weapon",
@@ -390,13 +390,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "命中時 +3% 暈眩"
+        "text": "+3% de aturdir al golpear"
       }
     ]
   },
   "4021": {
     "id": 4021,
-    "name": "Rocker卡片",
+    "name": "Rocker Card",
     "englishName": "Rocker Card",
     "monster": "rocker",
     "compound": "accessory",
@@ -410,13 +410,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "+4% 傷害"
+        "text": "+4% de daño"
       }
     ]
   },
   "4022": {
     "id": 4022,
-    "name": "Spore卡片",
+    "name": "Spore Card",
     "englishName": "Spore Card",
     "monster": "spore",
     "compound": "armor",
@@ -430,13 +430,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 2
           }
         ],
-        "text": "+2 護甲"
+        "text": "+2 de armadura"
       }
     ]
   },
   "4023": {
     "id": 4023,
-    "name": "Baby Desert Wolf卡片",
+    "name": "Baby Desert Wolf Card",
     "englishName": "Baby Desert Wolf Card",
     "monster": "baby_desert_wolf",
     "compound": "weapon",
@@ -450,13 +450,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3 冷卻縮減"
+        "text": "+3 de Celeridad"
       }
     ]
   },
   "4024": {
     "id": 4024,
-    "name": "Plankton卡片",
+    "name": "Plankton Card",
     "englishName": "Plankton Card",
     "monster": "plankton",
     "compound": "weapon",
@@ -470,13 +470,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "命中時 +4% 暈眩"
+        "text": "+4% de aturdir al golpear"
       }
     ]
   },
   "4025": {
     "id": 4025,
-    "name": "Skeleton卡片",
+    "name": "Skeleton Card",
     "englishName": "Skeleton Card",
     "monster": "skeleton",
     "compound": "weapon",
@@ -490,7 +490,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "+4% 傷害"
+        "text": "+4% de daño"
       },
       {
         "effects": [
@@ -499,13 +499,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "命中時 +2% 暈眩"
+        "text": "+2% de aturdir al golpear"
       }
     ]
   },
   "4026": {
     "id": 4026,
-    "name": "Thief Bug Female卡片",
+    "name": "Female Thiefbug Card",
     "englishName": "Female Thiefbug Card",
     "monster": "thief_bug_female",
     "compound": "weapon",
@@ -519,7 +519,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 爆擊"
+        "text": "+2% de crítico"
       },
       {
         "effects": [
@@ -528,13 +528,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 傷害"
+        "text": "+2% de daño"
       }
     ]
   },
   "4027": {
     "id": 4027,
-    "name": "Kukre卡片",
+    "name": "Kukre Card",
     "englishName": "Kukre Card",
     "monster": "kukre",
     "compound": "accessory",
@@ -554,7 +554,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
   },
   "4028": {
     "id": 4028,
-    "name": "Tarou卡片",
+    "name": "Tarou Card",
     "englishName": "Tarou Card",
     "monster": "tarou",
     "compound": "accessory",
@@ -574,7 +574,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
   },
   "4029": {
     "id": 4029,
-    "name": "Wolf卡片",
+    "name": "Wolf Card",
     "englishName": "Wolf Card",
     "monster": "wolf",
     "compound": "weapon",
@@ -588,7 +588,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 傷害"
+        "text": "+3% de daño"
       },
       {
         "effects": [
@@ -597,13 +597,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 爆擊"
+        "text": "+2% de crítico"
       }
     ]
   },
   "4030": {
     "id": 4030,
-    "name": "Mandragora卡片",
+    "name": "Mandragora Card",
     "englishName": "Mandragora Card",
     "monster": "mandragora",
     "compound": "weapon",
@@ -617,13 +617,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 傷害"
+        "text": "+5% de daño"
       }
     ]
   },
   "4033": {
     "id": 4033,
-    "name": "Poporing卡片",
+    "name": "PoPoring Card",
     "englishName": "PoPoring Card",
     "monster": "poporing",
     "compound": "headgear",
@@ -637,13 +637,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.5
           }
         ],
-        "text": "+0.5 HP/秒"
+        "text": "+0,5 HP/s"
       }
     ]
   },
   "4034": {
     "id": 4034,
-    "name": "Wormtail卡片",
+    "name": "Wormtail Card",
     "englishName": "Wormtail Card",
     "monster": "worm_tail",
     "compound": "accessory",
@@ -663,7 +663,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
   },
   "4035": {
     "id": 4035,
-    "name": "Hydra卡片",
+    "name": "Hydra Card",
     "englishName": "Hydra Card",
     "monster": "hydra",
     "compound": "weapon",
@@ -677,13 +677,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 傷害"
+        "text": "+5% de daño"
       }
     ]
   },
   "4037": {
     "id": 4037,
-    "name": "Boa卡片",
+    "name": "Snake Card",
     "englishName": "Snake Card",
     "monster": "snake",
     "compound": "weapon",
@@ -697,7 +697,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 爆擊"
+        "text": "+3% de crítico"
       },
       {
         "effects": [
@@ -706,13 +706,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 傷害"
+        "text": "+2% de daño"
       }
     ]
   },
   "4038": {
     "id": 4038,
-    "name": "Zombie卡片",
+    "name": "Zombie Card",
     "englishName": "Zombie Card",
     "monster": "zombie",
     "compound": "armor",
@@ -726,13 +726,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "+1 HP/秒"
+        "text": "+1 HP/s"
       }
     ]
   },
   "4040": {
     "id": 4040,
-    "name": "Creamy卡片",
+    "name": "Creamy Card",
     "englishName": "Creamy Card",
     "monster": "creamy",
     "compound": "accessory",
@@ -746,7 +746,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "+4% 移動速度"
+        "text": "+4% de velocidad de movimiento"
       },
       {
         "effects": [
@@ -755,13 +755,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 迴避"
+        "text": "+2% de Flee"
       }
     ]
   },
   "4041": {
     "id": 4041,
-    "name": "Coco卡片",
+    "name": "Coco Card",
     "englishName": "Coco Card",
     "monster": "coco",
     "compound": "headgear",
@@ -775,7 +775,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "+1 護甲"
+        "text": "+1 de armadura"
       },
       {
         "effects": [
@@ -784,13 +784,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 20
           }
         ],
-        "text": "+20 最大 HP"
+        "text": "+20 HP máximo"
       }
     ]
   },
   "4044": {
     "id": 4044,
-    "name": "Smokie卡片",
+    "name": "Smokie Card",
     "englishName": "Smokie Card",
     "monster": "smokie",
     "compound": "accessory",
@@ -804,7 +804,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 15.6
           }
         ],
-        "text": "+12% 拾取範圍"
+        "text": "+12% de radio de recogida"
       },
       {
         "effects": [
@@ -813,13 +813,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 移動速度"
+        "text": "+3% de velocidad de movimiento"
       }
     ]
   },
   "4047": {
     "id": 4047,
-    "name": "Ghostring卡片",
+    "name": "Ghostring Card",
     "englishName": "Ghostring Card",
     "monster": "ghostring",
     "compound": "armor",
@@ -833,7 +833,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.12
           }
         ],
-        "text": "+12% 迴避"
+        "text": "+12% de Flee"
       },
       {
         "effects": [
@@ -842,13 +842,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": -0.5
           }
         ],
-        "text": "-0.5 HP/秒"
+        "text": "+-0,5 HP/s"
       }
     ]
   },
   "4048": {
     "id": 4048,
-    "name": "Poison Spore卡片",
+    "name": "Poison Spore Card",
     "englishName": "Poison Spore Card",
     "monster": "poison_spore",
     "compound": "accessory",
@@ -868,7 +868,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
   },
   "4049": {
     "id": 4049,
-    "name": "Vadon卡片",
+    "name": "Vadon Card",
     "englishName": "Vadon Card",
     "monster": "vadon",
     "compound": "weapon",
@@ -882,13 +882,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 傷害"
+        "text": "+5% de daño"
       }
     ]
   },
   "4052": {
     "id": 4052,
-    "name": "Elder Willow卡片",
+    "name": "Elder Willow Card",
     "englishName": "Elder Willow Card",
     "monster": "elder_willow",
     "compound": "headgear",
@@ -908,7 +908,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
   },
   "4054": {
     "id": 4054,
-    "name": "Angeling卡片",
+    "name": "Angelring Card",
     "englishName": "Angelring Card",
     "monster": "angeling",
     "compound": "armor",
@@ -922,7 +922,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 60
           }
         ],
-        "text": "+60 最大 HP"
+        "text": "+60 HP máximo"
       },
       {
         "effects": [
@@ -931,13 +931,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 2
           }
         ],
-        "text": "+2 護甲"
+        "text": "+2 de armadura"
       }
     ]
   },
   "4055": {
     "id": 4055,
-    "name": "Marina卡片",
+    "name": "Marina Card",
     "englishName": "Marina Card",
     "monster": "marina",
     "compound": "weapon",
@@ -951,7 +951,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "命中時 +5% 暈眩"
+        "text": "+5% de aturdir al golpear"
       },
       {
         "effects": [
@@ -960,13 +960,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 傷害"
+        "text": "+2% de daño"
       }
     ]
   },
   "4060": {
     "id": 4060,
-    "name": "Goblin卡片",
+    "name": "Goblin Card",
     "englishName": "Goblin Card",
     "monster": "goblin",
     "compound": "weapon",
@@ -980,13 +980,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.08
           }
         ],
-        "text": "+8% 傷害"
+        "text": "+8% de daño"
       }
     ]
   },
   "4061": {
     "id": 4061,
-    "name": "Cornutus卡片",
+    "name": "Cornutus Card",
     "englishName": "Cornutus Card",
     "monster": "cornutus",
     "compound": "armor",
@@ -1000,7 +1000,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "+1 護甲"
+        "text": "+1 de armadura"
       },
       {
         "effects": [
@@ -1009,13 +1009,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "-3% 受到傷害"
+        "text": "-3% de daño recibido"
       }
     ]
   },
   "4066": {
     "id": 4066,
-    "name": "Orc Warrior卡片",
+    "name": "Orc Warrior Card",
     "englishName": "Orc Warrior Card",
     "monster": "orc_warrior",
     "compound": "shield",
@@ -1029,13 +1029,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.08
           }
         ],
-        "text": "-8% 受到傷害"
+        "text": "-8% de daño recibido"
       }
     ]
   },
   "4069": {
     "id": 4069,
-    "name": "Drainliar卡片",
+    "name": "Drainliar Card",
     "englishName": "Drainliar Card",
     "monster": "drainliar",
     "compound": "weapon",
@@ -1049,13 +1049,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 傷害"
+        "text": "+5% de daño"
       }
     ]
   },
   "4073": {
     "id": 4073,
-    "name": "Pirate Skeleton卡片",
+    "name": "Pirate Skel Card",
     "englishName": "Pirate Skel Card",
     "monster": "pirate_skel",
     "compound": "accessory",
@@ -1069,13 +1069,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.15
           }
         ],
-        "text": "+15% 金幣"
+        "text": "+15% de zeny"
       }
     ]
   },
   "4074": {
     "id": 4074,
-    "name": "Bigfoot卡片",
+    "name": "Bigfoot Card",
     "englishName": "Bigfoot Card",
     "monster": "bigfoot",
     "compound": "shield",
@@ -1089,13 +1089,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "-3% 受到傷害"
+        "text": "-3% de daño recibido"
       }
     ]
   },
   "4075": {
     "id": 4075,
-    "name": "Argos卡片",
+    "name": "Argos Card",
     "englishName": "Argos Card",
     "monster": "argos",
     "compound": "shield",
@@ -1109,7 +1109,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "+1 護甲"
+        "text": "+1 de armadura"
       },
       {
         "effects": [
@@ -1118,13 +1118,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "-2% 受到傷害"
+        "text": "-2% de daño recibido"
       }
     ]
   },
   "4077": {
     "id": 4077,
-    "name": "Phen卡片",
+    "name": "Phen Card",
     "englishName": "Phen Card",
     "monster": "phen",
     "compound": "accessory",
@@ -1138,13 +1138,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "+4 冷卻縮減"
+        "text": "+4 de Celeridad"
       }
     ]
   },
   "4080": {
     "id": 4080,
-    "name": "Flora卡片",
+    "name": "Flora Card",
     "englishName": "Flora Card",
     "monster": "flora",
     "compound": "weapon",
@@ -1158,13 +1158,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 傷害"
+        "text": "+5% de daño"
       }
     ]
   },
   "4084": {
     "id": 4084,
-    "name": "Marine Sphere卡片",
+    "name": "Marine Sphere Card",
     "englishName": "Marine Sphere Card",
     "monster": "marine_sphere",
     "compound": "accessory",
@@ -1178,13 +1178,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 範圍"
+        "text": "+5% de área"
       }
     ]
   },
   "4085": {
     "id": 4085,
-    "name": "Orc Skeleton卡片",
+    "name": "Orc Skeleton Card",
     "englishName": "Orc Skeleton Card",
     "monster": "orc_skeleton",
     "compound": "weapon",
@@ -1198,13 +1198,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.12
           }
         ],
-        "text": "+12% 對頭目與不死族傷害"
+        "text": "+12% de daño a jefes y no-muertos"
       }
     ]
   },
   "4086": {
     "id": 4086,
-    "name": "Soldier Skeleton卡片",
+    "name": "Soldier Skeleton Card",
     "englishName": "Soldier Skeleton Card",
     "monster": "skel_soldier",
     "compound": "weapon",
@@ -1218,13 +1218,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 爆擊"
+        "text": "+5% de crítico"
       }
     ]
   },
   "4089": {
     "id": 4089,
-    "name": "Sword Fish卡片",
+    "name": "Swordfish Card",
     "englishName": "Swordfish Card",
     "monster": "sword_fish",
     "compound": "armor",
@@ -1238,7 +1238,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "+1 護甲"
+        "text": "+1 de armadura"
       },
       {
         "effects": [
@@ -1247,13 +1247,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "-3% 受到傷害"
+        "text": "-3% de daño recibido"
       }
     ]
   },
   "4090": {
     "id": 4090,
-    "name": "Munak卡片",
+    "name": "Munak Card",
     "englishName": "Munak Card",
     "monster": "munak",
     "compound": "shield",
@@ -1267,13 +1267,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 2
           }
         ],
-        "text": "+2 護甲"
+        "text": "+2 de armadura"
       }
     ]
   },
   "4091": {
     "id": 4091,
-    "name": "Kobold卡片",
+    "name": "Kobold Card",
     "englishName": "Kobold Card",
     "monster": "kobold",
     "compound": "weapon",
@@ -1287,13 +1287,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 爆擊"
+        "text": "+5% de crítico"
       }
     ]
   },
   "4093": {
     "id": 4093,
-    "name": "Obeaune卡片",
+    "name": "Obeaune Card",
     "englishName": "Obeaune Card",
     "monster": "obeaune",
     "compound": "accessory",
@@ -1307,13 +1307,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 25
           }
         ],
-        "text": "+25 最大 HP"
+        "text": "+25 HP máximo"
       }
     ]
   },
   "4094": {
     "id": 4094,
-    "name": "Archer Skeleton卡片",
+    "name": "Archer Skeleton Card",
     "englishName": "Archer Skeleton Card",
     "monster": "skel_archer",
     "compound": "weapon",
@@ -1327,7 +1327,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 爆擊"
+        "text": "+2% de crítico"
       },
       {
         "effects": [
@@ -1336,13 +1336,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 爆擊傷害"
+        "text": "+5% de daño crítico"
       }
     ]
   },
   "4095": {
     "id": 4095,
-    "name": "Marse卡片",
+    "name": "Marse Card",
     "englishName": "Marse Card",
     "monster": "marse",
     "compound": "garment",
@@ -1356,13 +1356,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 迴避"
+        "text": "+5% de Flee"
       }
     ]
   },
   "4098": {
     "id": 4098,
-    "name": "Dokebi卡片",
+    "name": "Dokkaebi Card",
     "englishName": "Dokkaebi Card",
     "monster": "dokebi",
     "compound": "armor",
@@ -1376,7 +1376,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "+4% 迴避"
+        "text": "+4% de Flee"
       },
       {
         "effects": [
@@ -1385,13 +1385,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 移動速度"
+        "text": "+2% de velocidad de movimiento"
       }
     ]
   },
   "4100": {
     "id": 4100,
-    "name": "Sohee卡片",
+    "name": "Sohee Card",
     "englishName": "Sohee Card",
     "monster": "sohee",
     "compound": "shoes",
@@ -1405,7 +1405,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "+4 冷卻縮減"
+        "text": "+4 de Celeridad"
       },
       {
         "effects": [
@@ -1414,13 +1414,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 15
           }
         ],
-        "text": "+15 最大 HP"
+        "text": "+15 HP máximo"
       }
     ]
   },
   "4102": {
     "id": 4102,
-    "name": "Whisper卡片",
+    "name": "Whisper Card",
     "englishName": "Whisper Card",
     "monster": "whisper",
     "compound": "garment",
@@ -1434,7 +1434,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.08
           }
         ],
-        "text": "+8% 迴避"
+        "text": "+8% de Flee"
       },
       {
         "effects": [
@@ -1443,13 +1443,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": -0.04
           }
         ],
-        "text": "+4% 受到傷害"
+        "text": "+4% de daño recibido"
       }
     ]
   },
   "4103": {
     "id": 4103,
-    "name": "Horong卡片",
+    "name": "Horong Card",
     "englishName": "Horong Card",
     "monster": "horong",
     "compound": "accessory",
@@ -1463,13 +1463,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "+4% 範圍"
+        "text": "+4% de área"
       }
     ]
   },
   "4111": {
     "id": 4111,
-    "name": "Strouf卡片",
+    "name": "Strouf Card",
     "englishName": "Strouf Card",
     "monster": "strouf",
     "compound": "weapon",
@@ -1483,13 +1483,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.08
           }
         ],
-        "text": "對頭目與菁英傷害 +8%"
+        "text": "+8% de daño a jefes y élites"
       }
     ]
   },
   "4114": {
     "id": 4114,
-    "name": "Argiope卡片",
+    "name": "Argiope Card",
     "englishName": "Argiope Card",
     "monster": "argiope",
     "compound": "armor",
@@ -1503,7 +1503,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "+1 護甲"
+        "text": "+1 de armadura"
       },
       {
         "effects": [
@@ -1512,13 +1512,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 25
           }
         ],
-        "text": "+25 最大 HP"
+        "text": "+25 HP máximo"
       }
     ]
   },
   "4118": {
     "id": 4118,
-    "name": "Petite卡片",
+    "name": "Earth Petite Card",
     "englishName": "Earth Petite Card",
     "monster": "petite",
     "compound": "weapon",
@@ -1532,13 +1532,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 傷害"
+        "text": "+5% de daño"
       }
     ]
   },
   "4120": {
     "id": 4120,
-    "name": "Petite卡片",
+    "name": "Sky Petite Card",
     "englishName": "Sky Petite Card",
     "monster": "petite_sky",
     "compound": "shield",
@@ -1552,13 +1552,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "-4% 受到傷害"
+        "text": "-4% de daño recibido"
       }
     ]
   },
   "4123": {
     "id": 4123,
-    "name": "Eddga卡片",
+    "name": "Eddga Card",
     "englishName": "Eddga Card",
     "monster": "eddga",
     "compound": "shoes",
@@ -1572,7 +1572,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.12
           }
         ],
-        "text": "+12% 移動速度"
+        "text": "+12% de velocidad de movimiento"
       },
       {
         "effects": [
@@ -1581,13 +1581,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 2
           }
         ],
-        "text": "+2 護甲"
+        "text": "+2 de armadura"
       }
     ]
   },
   "4125": {
     "id": 4125,
-    "name": "Deviace卡片",
+    "name": "Deviace Card",
     "englishName": "Deviace Card",
     "monster": "deviace",
     "compound": "weapon",
@@ -1601,13 +1601,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.06
           }
         ],
-        "text": "+6% 傷害"
+        "text": "+6% de daño"
       }
     ]
   },
   "4128": {
     "id": 4128,
-    "name": "Golden Thief Bug卡片",
+    "name": "Golden Thiefbug Card",
     "englishName": "Golden Thiefbug Card",
     "monster": "golden_thief_bug",
     "compound": "shield",
@@ -1621,13 +1621,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.15
           }
         ],
-        "text": "-15% 受到傷害"
+        "text": "-15% de daño recibido"
       }
     ]
   },
   "4131": {
     "id": 4131,
-    "name": "Moonlight Flower卡片",
+    "name": "Moonlight Flower Card",
     "englishName": "Moonlight Flower Card",
     "monster": "moonlight",
     "compound": "shoes",
@@ -1641,7 +1641,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.08
           }
         ],
-        "text": "+8% 移動速度"
+        "text": "+8% de velocidad de movimiento"
       },
       {
         "effects": [
@@ -1650,13 +1650,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.6
           }
         ],
-        "text": "移動時 +0.6 HP/秒"
+        "text": "+0,6 HP/s al moverte"
       }
     ]
   },
   "4137": {
     "id": 4137,
-    "name": "Drake卡片",
+    "name": "Drake Card",
     "englishName": "Drake Card",
     "monster": "drake",
     "compound": "weapon",
@@ -1670,7 +1670,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.15
           }
         ],
-        "text": "對頭目與菁英傷害 +15%"
+        "text": "+15% de daño a jefes y élites"
       },
       {
         "effects": [
@@ -1679,13 +1679,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 傷害"
+        "text": "+5% de daño"
       }
     ]
   },
   "4143": {
     "id": 4143,
-    "name": "Orc Hero卡片",
+    "name": "Orc Hero Card",
     "englishName": "Orc Hero Card",
     "monster": "orc_hero",
     "compound": "headgear",
@@ -1699,7 +1699,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 3
           }
         ],
-        "text": "+3 護甲"
+        "text": "+3 de armadura"
       },
       {
         "effects": [
@@ -1708,13 +1708,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 40
           }
         ],
-        "text": "+40 最大 HP"
+        "text": "+40 HP máximo"
       }
     ]
   },
   "4144": {
     "id": 4144,
-    "name": "Osiris卡片",
+    "name": "Osiris Card",
     "englishName": "Osiris Card",
     "monster": "osiris",
     "compound": "accessory",
@@ -1728,13 +1728,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "每局可滿血復活一次"
+        "text": "Revives una vez por partida con toda la vida"
       }
     ]
   },
   "4147": {
     "id": 4147,
-    "name": "Baphomet卡片",
+    "name": "Baphomet Card",
     "englishName": "Baphomet Card",
     "monster": "baphomet",
     "compound": "weapon",
@@ -1748,7 +1748,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.2
           }
         ],
-        "text": "+20% 範圍"
+        "text": "+20% de área"
       },
       {
         "effects": [
@@ -1757,13 +1757,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.1
           }
         ],
-        "text": "+10% 傷害"
+        "text": "+10% de daño"
       }
     ]
   },
   "4155": {
     "id": 4155,
-    "name": "Goblin Leader卡片",
+    "name": "Goblin Leader Card",
     "englishName": "Goblin Leader Card",
     "monster": "goblin_leader",
     "compound": "weapon",
@@ -1777,7 +1777,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.08
           }
         ],
-        "text": "+8% 傷害"
+        "text": "+8% de daño"
       },
       {
         "effects": [
@@ -1786,13 +1786,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 爆擊"
+        "text": "+3% de crítico"
       }
     ]
   },
   "4156": {
     "id": 4156,
-    "name": "Goblin Steamrider卡片",
+    "name": "Goblin Steamrider Card",
     "englishName": "Goblin Steamrider Card",
     "monster": "goblin_steam",
     "compound": "weapon",
@@ -1806,7 +1806,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 爆擊"
+        "text": "+2% de crítico"
       },
       {
         "effects": [
@@ -1815,13 +1815,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.1
           }
         ],
-        "text": "+10% 爆擊傷害"
+        "text": "+10% de daño crítico"
       }
     ]
   },
   "4157": {
     "id": 4157,
-    "name": "Goblin Archer卡片",
+    "name": "Goblin Archer Card",
     "englishName": "Goblin Archer Card",
     "monster": "goblin_archer",
     "compound": "weapon",
@@ -1835,7 +1835,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 爆擊"
+        "text": "+2% de crítico"
       },
       {
         "effects": [
@@ -1844,13 +1844,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.1
           }
         ],
-        "text": "+10% 爆擊傷害"
+        "text": "+10% de daño crítico"
       }
     ]
   },
   "4159": {
     "id": 4159,
-    "name": "Nine Tail卡片",
+    "name": "Nine Tail Card",
     "englishName": "Nine Tail Card",
     "monster": "nine_tail",
     "compound": "garment",
@@ -1873,13 +1873,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.025
           }
         ],
-        "text": "+2.5% 迴避"
+        "text": "+2,5% de Flee"
       }
     ]
   },
   "4172": {
     "id": 4172,
-    "name": "The Paper卡片",
+    "name": "The Paper Card",
     "englishName": "The Paper Card",
     "monster": "the_paper",
     "compound": "weapon",
@@ -1893,13 +1893,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.2
           }
         ],
-        "text": "+20% 爆擊傷害"
+        "text": "+20% de daño crítico"
       }
     ]
   },
   "4174": {
     "id": 4174,
-    "name": "Deviling卡片",
+    "name": "Devilring Card",
     "englishName": "Devilring Card",
     "monster": "deviling",
     "compound": "garment",
@@ -1913,13 +1913,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.12
           }
         ],
-        "text": "-12% 受到傷害"
+        "text": "-12% de daño recibido"
       }
     ]
   },
   "4178": {
     "id": 4178,
-    "name": "Dragon Tail卡片",
+    "name": "Dragon Tail Card",
     "englishName": "Dragon Tail Card",
     "monster": "dragon_tail",
     "compound": "garment",
@@ -1933,13 +1933,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "+4% 移動速度"
+        "text": "+4% de velocidad de movimiento"
       }
     ]
   },
   "4179": {
     "id": 4179,
-    "name": "Dragon Fly卡片",
+    "name": "Dragonfly Card",
     "englishName": "Dragonfly Card",
     "monster": "dragon_fly",
     "compound": "garment",
@@ -1962,13 +1962,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 迴避"
+        "text": "+2% de Flee"
       }
     ]
   },
   "4183": {
     "id": 4183,
-    "name": "Vagabond Wolf卡片",
+    "name": "Wandering Wolf Card",
     "englishName": "Wandering Wolf Card",
     "monster": "vagabond_wolf",
     "compound": "garment",
@@ -1991,13 +1991,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "+4% 傷害"
+        "text": "+4% de daño"
       }
     ]
   },
   "4195": {
     "id": 4195,
-    "name": "Leaf Cat卡片",
+    "name": "Leaf Cat Card",
     "englishName": "Leaf Cat Card",
     "monster": "leaf_cat",
     "compound": "armor",
@@ -2011,13 +2011,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "-5% 受到傷害"
+        "text": "-5% de daño recibido"
       }
     ]
   },
   "4197": {
     "id": 4197,
-    "name": "Mastering卡片",
+    "name": "Mastering Card",
     "englishName": "Mastering Card",
     "monster": "mastering",
     "compound": "accessory",
@@ -2031,7 +2031,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.06
           }
         ],
-        "text": "+6% 迴避"
+        "text": "+6% de Flee"
       },
       {
         "effects": [
@@ -2040,13 +2040,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 爆擊"
+        "text": "+3% de crítico"
       }
     ]
   },
   "4199": {
     "id": 4199,
-    "name": "Merman卡片",
+    "name": "Merman Card",
     "englishName": "Merman Card",
     "monster": "merman",
     "compound": "accessory",
@@ -2060,13 +2060,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.6
           }
         ],
-        "text": "+0.6 HP/秒"
+        "text": "+0,6 HP/s"
       }
     ]
   },
   "4210": {
     "id": 4210,
-    "name": "Wanderer卡片",
+    "name": "Wanderer Card",
     "englishName": "Wanderer Card",
     "monster": "wanderer",
     "compound": "shoes",
@@ -2080,7 +2080,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.06
           }
         ],
-        "text": "+6% 迴避"
+        "text": "+6% de Flee"
       },
       {
         "effects": [
@@ -2089,13 +2089,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "+4% 移動速度"
+        "text": "+4% de velocidad de movimiento"
       }
     ]
   },
   "4211": {
     "id": 4211,
-    "name": "Vocal卡片",
+    "name": "Vocal Card",
     "englishName": "Vocal Card",
     "monster": "vocal",
     "compound": "headgear",
@@ -2109,7 +2109,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.06
           }
         ],
-        "text": "+6% 移動速度"
+        "text": "+6% de velocidad de movimiento"
       },
       {
         "effects": [
@@ -2118,13 +2118,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 迴避"
+        "text": "+3% de Flee"
       }
     ]
   },
   "4212": {
     "id": 4212,
-    "name": "Bongun卡片",
+    "name": "Bongun Card",
     "englishName": "Bongun Card",
     "monster": "bon_gun",
     "compound": "accessory",
@@ -2144,7 +2144,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
   },
   "4217": {
     "id": 4217,
-    "name": "Live Peach Tree卡片",
+    "name": "Enchanted Peach Tree Card",
     "englishName": "Enchanted Peach Tree Card",
     "monster": "live_peach_tree",
     "compound": "headgear",
@@ -2158,13 +2158,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1.2
           }
         ],
-        "text": "+1.2 HP/秒"
+        "text": "+1,2 HP/s"
       }
     ]
   },
   "4221": {
     "id": 4221,
-    "name": "Skeleton General卡片",
+    "name": "Skeleton General Card",
     "englishName": "Skeleton General Card",
     "monster": "skeleton_general",
     "compound": "shoes",
@@ -2178,7 +2178,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.06
           }
         ],
-        "text": "+6% 移動速度"
+        "text": "+6% de velocidad de movimiento"
       },
       {
         "effects": [
@@ -2187,13 +2187,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 對頭目與不死族傷害"
+        "text": "+5% de daño a jefes y no-muertos"
       }
     ]
   },
   "4225": {
     "id": 4225,
-    "name": "Stone Shooter卡片",
+    "name": "Stone Shooter Card",
     "englishName": "Stone Shooter Card",
     "monster": "stone_shooter",
     "compound": "accessory",
@@ -2207,13 +2207,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 傷害"
+        "text": "+5% de daño"
       }
     ]
   },
   "4227": {
     "id": 4227,
-    "name": "Spring Rabbit卡片",
+    "name": "Spring Rabbit Card",
     "englishName": "Spring Rabbit Card",
     "monster": "spring_rabbit",
     "compound": "accessory",
@@ -2227,13 +2227,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.5
           }
         ],
-        "text": "+50% 肉的治療量"
+        "text": "+50% curación de la carne"
       }
     ]
   },
   "4239": {
     "id": 4239,
-    "name": "Iron Fist卡片",
+    "name": "Iron Fist Card",
     "englishName": "Iron Fist Card",
     "monster": "iron_fist",
     "compound": "weapon",
@@ -2247,13 +2247,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.08
           }
         ],
-        "text": "+8% 經驗值"
+        "text": "+8% de EXP"
       }
     ]
   },
   "4259": {
     "id": 4259,
-    "name": "Wooden Golem卡片",
+    "name": "Wooden Golem Card",
     "englishName": "Wooden Golem Card",
     "monster": "wooden_golem",
     "compound": "armor",
@@ -2267,7 +2267,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 2
           }
         ],
-        "text": "+2 護甲"
+        "text": "+2 de armadura"
       },
       {
         "effects": [
@@ -2276,13 +2276,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "+1 HP/秒"
+        "text": "+1 HP/s"
       }
     ]
   },
   "4266": {
     "id": 4266,
-    "name": "Eclipse卡片",
+    "name": "Eclipse Card",
     "englishName": "Eclipse Card",
     "monster": "eclipse",
     "compound": "garment",
@@ -2296,7 +2296,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 50
           }
         ],
-        "text": "+50 最大 HP"
+        "text": "+50 HP máximo"
       },
       {
         "effects": [
@@ -2305,13 +2305,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "+1 護甲"
+        "text": "+1 de armadura"
       }
     ]
   },
   "4283": {
     "id": 4283,
-    "name": "Greatest General卡片",
+    "name": "Greatest General Card",
     "englishName": "Greatest General Card",
     "monster": "greatest_general",
     "compound": "accessory",
@@ -2325,7 +2325,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 30
           }
         ],
-        "text": "+30 最大 HP"
+        "text": "+30 HP máximo"
       },
       {
         "effects": [
@@ -2334,13 +2334,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "+1 護甲"
+        "text": "+1 de armadura"
       }
     ]
   },
   "4287": {
     "id": 4287,
-    "name": "Kapha卡片",
+    "name": "Kapha Card",
     "englishName": "Kapha Card",
     "monster": "kapha",
     "compound": "garment",
@@ -2354,7 +2354,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "-4% 受到傷害"
+        "text": "-4% de daño recibido"
       },
       {
         "effects": [
@@ -2363,13 +2363,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 30
           }
         ],
-        "text": "+30 最大 HP"
+        "text": "+30 HP máximo"
       }
     ]
   },
   "4290": {
     "id": 4290,
-    "name": "Cat O' Nine Tails卡片",
+    "name": "Cat O' Nine Tails Card",
     "englishName": "Cat O' Nine Tails Card",
     "monster": "cat_o_nine_tail",
     "compound": "shoes",
@@ -2383,7 +2383,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 50
           }
         ],
-        "text": "+50 最大 HP"
+        "text": "+50 HP máximo"
       },
       {
         "effects": [
@@ -2392,13 +2392,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.5
           }
         ],
-        "text": "+0.5 HP/秒"
+        "text": "+0,5 HP/s"
       }
     ]
   },
   "4291": {
     "id": 4291,
-    "name": "Kobold Leader卡片",
+    "name": "Kobold Leader Card",
     "englishName": "Kobold Leader Card",
     "monster": "kobold_leader",
     "compound": "weapon",
@@ -2412,7 +2412,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.08
           }
         ],
-        "text": "+8% 傷害"
+        "text": "+8% de daño"
       },
       {
         "effects": [
@@ -2421,13 +2421,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 爆擊"
+        "text": "+3% de crítico"
       }
     ]
   },
   "4292": {
     "id": 4292,
-    "name": "Kobold Archer卡片",
+    "name": "Kobold Archer Card",
     "englishName": "Kobold Archer Card",
     "monster": "kobold_archer",
     "compound": "weapon",
@@ -2441,7 +2441,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.02
           }
         ],
-        "text": "+2% 爆擊"
+        "text": "+2% de crítico"
       },
       {
         "effects": [
@@ -2450,13 +2450,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.1
           }
         ],
-        "text": "+10% 爆擊傷害"
+        "text": "+10% de daño crítico"
       }
     ]
   },
   "4296": {
     "id": 4296,
-    "name": "Cramp卡片",
+    "name": "Cramp Card",
     "englishName": "Cramp Card",
     "monster": "cramp",
     "compound": "headgear",
@@ -2470,13 +2470,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.12
           }
         ],
-        "text": "+12% 金幣"
+        "text": "+12% de zeny"
       }
     ]
   },
   "4306": {
     "id": 4306,
-    "name": "Toad卡片",
+    "name": "Toad Card",
     "englishName": "Toad Card",
     "monster": "toad",
     "compound": "garment",
@@ -2490,13 +2490,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 迴避"
+        "text": "+5% de Flee"
       }
     ]
   },
   "4314": {
     "id": 4314,
-    "name": "Penomena卡片",
+    "name": "Penomena Card",
     "englishName": "Penomena Card",
     "monster": "penomena",
     "compound": "shield",
@@ -2510,13 +2510,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.06
           }
         ],
-        "text": "-6% 受到傷害"
+        "text": "-6% de daño recibido"
       }
     ]
   },
   "4328": {
     "id": 4328,
-    "name": "Hyegun卡片",
+    "name": "Yao Jun Card",
     "englishName": "Yao Jun Card",
     "monster": "hyegun",
     "compound": "garment",
@@ -2530,7 +2530,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.06
           }
         ],
-        "text": "-6% 受到傷害"
+        "text": "-6% de daño recibido"
       },
       {
         "effects": [
@@ -2539,13 +2539,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 迴避"
+        "text": "+3% de Flee"
       }
     ]
   },
   "4330": {
     "id": 4330,
-    "name": "Evil Snake Lord卡片",
+    "name": "Dark Snake Lord Card",
     "englishName": "Dark Snake Lord Card",
     "monster": "dark_snake_lord",
     "compound": "headgear",
@@ -2568,13 +2568,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.06
           }
         ],
-        "text": "+6 冷卻縮減"
+        "text": "+6 de Celeridad"
       }
     ]
   },
   "4372": {
     "id": 4372,
-    "name": "White Lady卡片",
+    "name": "White Lady Card",
     "englishName": "White Lady Card",
     "monster": "bacsojin",
     "compound": "headgear",
@@ -2588,7 +2588,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.08
           }
         ],
-        "text": "最大 HP +8%"
+        "text": "+8% de HP máximo"
       },
       {
         "effects": [
@@ -2597,13 +2597,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 1
           }
         ],
-        "text": "+1 HP/秒"
+        "text": "+1 HP/s"
       }
     ]
   },
   "4524": {
     "id": 4524,
-    "name": "King Dramoh卡片",
+    "name": "King Dramoh Card",
     "englishName": "King Dramoh Card",
     "monster": "king_dramoh",
     "compound": "headgear",
@@ -2623,7 +2623,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
   },
   "4525": {
     "id": 4525,
-    "name": "Kraken卡片",
+    "name": "Kraken Card",
     "englishName": "Kraken Card",
     "monster": "kraken",
     "compound": "garment",
@@ -2637,7 +2637,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.08
           }
         ],
-        "text": "+8% 迴避"
+        "text": "+8% de Flee"
       },
       {
         "effects": [
@@ -2646,13 +2646,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 爆擊"
+        "text": "+3% de crítico"
       }
     ]
   },
   "94147": {
     "id": 94147,
-    "name": "Baphomet卡片",
+    "name": "Baphomet Card [Prize]",
     "monster": "baphomet",
     "compound": "weapon",
     "tier": 1,
@@ -2664,7 +2664,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.2
           }
         ],
-        "text": "+20% 範圍"
+        "text": "+20% de área"
       },
       {
         "effects": [
@@ -2673,13 +2673,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.1
           }
         ],
-        "text": "+10% 傷害"
+        "text": "+10% de daño"
       }
     ]
   },
   "94148": {
     "id": 94148,
-    "name": "Baphomet卡片",
+    "name": "Baphomet Card [Prize · Expired]",
     "monster": "baphomet",
     "compound": "weapon",
     "tier": 1,
@@ -2687,7 +2687,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
   },
   "95061": {
     "id": 95061,
-    "name": "Goblin卡片",
+    "name": "Goblin Card I",
     "monster": "goblin_1",
     "compound": "weapon",
     "tier": 3,
@@ -2699,7 +2699,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.04
           }
         ],
-        "text": "+4% 爆擊"
+        "text": "+4% de crítico"
       },
       {
         "effects": [
@@ -2708,13 +2708,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.08
           }
         ],
-        "text": "+8% 爆擊傷害"
+        "text": "+8% de daño crítico"
       }
     ]
   },
   "95062": {
     "id": 95062,
-    "name": "Goblin卡片",
+    "name": "Goblin Card II",
     "monster": "goblin_2",
     "compound": "armor",
     "tier": 3,
@@ -2726,13 +2726,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 30
           }
         ],
-        "text": "+30 最大 HP"
+        "text": "+30 HP máximo"
       }
     ]
   },
   "95063": {
     "id": 95063,
-    "name": "Goblin卡片",
+    "name": "Goblin Card III",
     "monster": "goblin_3",
     "compound": "shoes",
     "tier": 3,
@@ -2744,13 +2744,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 移動速度"
+        "text": "+5% de velocidad de movimiento"
       }
     ]
   },
   "95064": {
     "id": 95064,
-    "name": "Goblin卡片",
+    "name": "Goblin Card IV",
     "monster": "goblin_4",
     "compound": "shield",
     "tier": 3,
@@ -2762,13 +2762,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "-3% 受到傷害"
+        "text": "-3% de daño recibido"
       }
     ]
   },
   "95065": {
     "id": 95065,
-    "name": "Goblin卡片",
+    "name": "Goblin Card V",
     "monster": "goblin_5",
     "compound": "garment",
     "tier": 3,
@@ -2780,13 +2780,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.03
           }
         ],
-        "text": "+3% 迴避"
+        "text": "+3% de Flee"
       }
     ]
   },
   "95092": {
     "id": 95092,
-    "name": "Kobold卡片",
+    "name": "Kobold Card II",
     "monster": "kobold_2",
     "compound": "headgear",
     "tier": 3,
@@ -2798,13 +2798,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5 冷卻縮減"
+        "text": "+5 de Celeridad"
       }
     ]
   },
   "95093": {
     "id": 95093,
-    "name": "Kobold卡片",
+    "name": "Kobold Card III",
     "monster": "kobold_3",
     "compound": "accessory",
     "tier": 3,
@@ -2816,13 +2816,13 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.05
           }
         ],
-        "text": "+5% 傷害"
+        "text": "+5% de daño"
       }
     ]
   },
   "300297": {
     "id": 300297,
-    "name": "Goblin King卡片",
+    "name": "Goblin King Card",
     "englishName": "Goblin King Card",
     "monster": "goblin_king",
     "compound": "shoes",
@@ -2836,7 +2836,7 @@ export const CARD_CATALOG: Readonly<Record<number, CardDefinition>> = {
             "value": 0.1
           }
         ],
-        "text": "+10% 傷害"
+        "text": "+10% de daño"
       }
     ]
   }

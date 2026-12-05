@@ -137,460 +137,460 @@ export const TALENT_BRANCHES_BY_JOB: Readonly<Record<string, readonly TalentBran
   "swordsman": [
     {
       "index": 0,
-      "name": "武器",
-      "desc": "狂擊、怒爆與劍術精通。",
+      "name": "Armas",
+      "desc": "Bash, Magnum Break y el dominio de la espada.",
       "icon": "sm_bash"
     },
     {
       "index": 1,
-      "name": "狂怒",
-      "desc": "快速普通攻擊、爆擊，HP 越低越危險。",
+      "name": "Furia",
+      "desc": "Ataques básicos rápidos, críticos y más peligro con poca vida.",
       "icon": "sm_autoberserk"
     },
     {
       "index": 2,
-      "name": "守護",
-      "desc": "HP、護甲與恢復。挑釁與霸體。",
+      "name": "Protección",
+      "desc": "Vida, armadura y recuperación. Provoke y Endure.",
       "icon": "sm_endure"
     }
   ],
   "mage": [
     {
       "index": 0,
-      "name": "火",
-      "desc": "火箭術、火焰之壁與環繞火焰。",
+      "name": "Fuego",
+      "desc": "Fire Bolt, Fire Wall y llamas orbitales.",
       "icon": "mg_firebolt"
     },
     {
       "index": 1,
-      "name": "冰",
-      "desc": "冰凍並控制怪物群。",
+      "name": "Hielo",
+      "desc": "Congela y controla a la horda.",
       "icon": "mg_frostdiver"
     },
     {
       "index": 2,
-      "name": "奧術",
-      "desc": "靈魂、雷擊與風暴。冷卻與詠唱。",
+      "name": "Arcano",
+      "desc": "Almas, rayos y tormentas. Enfriamiento y casteo.",
       "icon": "mg_soulstrike"
     }
   ],
   "archer": [
     {
       "index": 0,
-      "name": "神射手",
-      "desc": "普通攻擊、爆擊、二連矢與撤退。",
+      "name": "Tirador",
+      "desc": "Ataque básico, críticos, Double Strafe y Retirada.",
       "icon": "ac_double"
     },
     {
       "index": 1,
-      "name": "奧術",
-      "desc": "冷卻縮減、範圍、奧術射擊與火焰箭。",
+      "name": "Arcano",
+      "desc": "Celeridad, área, Arcane Shot y Flecha ígnea.",
       "icon": "ac_arcaneshot"
     },
     {
       "index": 2,
-      "name": "圍攻",
-      "desc": "箭雨、箭矢暴雨與衝鋒箭：堅守陣地，讓箭矢覆蓋戰場。",
+      "name": "Asedio",
+      "desc": "Arrow Shower, Arrow Rain y Arrow Repel: aguanta la posición y cubre el campo de flechas.",
       "icon": "ac_shower"
     }
   ],
   "acolyte": [
     {
       "index": 0,
-      "name": "神聖",
-      "desc": "治癒術、天使之淚與天使之賜福：在怪物群中自我治療撐下去。",
+      "name": "Sagrado",
+      "desc": "Heal, Aqua Benedicta y Blessing: aguantar curándote en medio de la horda.",
       "icon": "al_heal"
     },
     {
       "index": 1,
-      "name": "驅魔",
-      "desc": "神聖之光、天使之光與緩速術：淨化、標記並緩速的光。",
+      "name": "Exorcismo",
+      "desc": "Holy Light, Signum Crucis y Decrease AGI: la luz que purga, marca y frena.",
       "icon": "al_holylight"
     },
     {
       "index": 2,
-      "name": "懲戒",
-      "desc": "神聖重擊、鈍器／拳套／書本攻擊與光獵：通往武僧的路線。",
+      "name": "Retribution",
+      "desc": "Golpe sagrado, ataques con maza, nudillos o libro y Ruwach: la build de cara al Monk.",
       "icon": "pr_macemastery"
     }
   ],
   "thief": [
     {
       "index": 0,
-      "name": "暗殺",
-      "desc": "施毒、毒藥瓶與腐蝕怪物群的毒素。",
+      "name": "Asesinato",
+      "desc": "Envenom, Poison Bomb y venenos que pudren a la horda.",
       "icon": "tf_poison"
     },
     {
       "index": 1,
-      "name": "戰鬥",
-      "desc": "雙重攻擊、飛刀、撒沙、投石與掠奪。",
+      "name": "Combate",
+      "desc": "Golpes dobles, cuchillos, arena, piedras y botín.",
       "icon": "tf_double"
     },
     {
       "index": 2,
-      "name": "暗影",
-      "desc": "隱匿、影步與撒菱：脫逃且永不倒下。",
+      "name": "Sombras",
+      "desc": "Hiding, Shadowstep y Caltrops: escapar y no caer nunca.",
       "icon": "tf_hiding"
     }
   ],
   "merchant": [
     {
       "index": 0,
-      "name": "交易",
-      "desc": "金幣雨、露天商店與金幣：以金錢為武器。",
+      "name": "Comercio",
+      "desc": "Zeny Rain, Vending y zeny: el dinero como arma.",
       "icon": "mc_overcharge"
     },
     {
       "index": 1,
-      "name": "手推車",
-      "desc": "手推車攻擊與手推車衝撞：手推車既是武器也是盾牌。",
+      "name": "Carro",
+      "desc": "Cart Revolution y Cart Rush: el carro como arma y escudo.",
       "icon": "mc_cartrevolution"
     },
     {
       "index": 2,
-      "name": "鍛造",
-      "desc": "金錢攻擊、吶喊與武器打擊。",
+      "name": "Herrería",
+      "desc": "Mammonite, gritos y el golpe del arma.",
       "icon": "mc_mammonite"
     }
   ],
   "taekwon": [
     {
       "index": 0,
-      "name": "暴風雨",
-      "desc": "迴旋踢與轉身踢：橫掃一切的踢擊。",
+      "name": "Tormenta",
+      "desc": "Tornado Kick y Roundhouse: patadas que barren todo.",
       "icon": "tk_stormkick"
     },
     {
       "index": 1,
-      "name": "戰鬥",
-      "desc": "砸踢與還擊踢：致暈的打擊。",
+      "name": "Combate",
+      "desc": "Heel Drop y Counter Kick: golpes que aturden.",
       "icon": "tk_downkick"
     },
     {
       "index": 2,
-      "name": "修行",
-      "desc": "跑步、冥想與耐力。",
+      "name": "Disciplina",
+      "desc": "Sprint, meditación y aguante.",
       "icon": "tk_hptime"
     }
   ],
   "ninja": [
     {
       "index": 0,
-      "name": "投擲",
-      "desc": "手裡劍與風魔：鋼鐵之雨。",
+      "name": "Arrojadizas",
+      "desc": "Shuriken y Huuma: lluvia de acero.",
       "icon": "nj_syuriken"
     },
     {
       "index": 1,
-      "name": "忍術",
-      "desc": "火炎花與雷擊碎：忍者的火與雷。",
+      "name": "Ninjutsu",
+      "desc": "Flaming Petals y Lightning Strike: fuego y rayo ninja.",
       "icon": "nj_kouenka"
     },
     {
       "index": 2,
-      "name": "潛行",
-      "desc": "苦無、迴避與爆擊。",
+      "name": "Sigilo",
+      "desc": "Kunais, Flee y críticos.",
       "icon": "nj_utsusemi"
     }
   ],
   "gunslinger": [
     {
       "index": 0,
-      "name": "槍手",
-      "desc": "三連攻擊與五連擊：左輪連射。",
+      "name": "Pistolero",
+      "desc": "Triple Action y Rapid Shower: ráfagas de revólver.",
       "icon": "gs_tripleaction"
     },
     {
       "index": 1,
-      "name": "霰彈槍",
-      "desc": "火力全開與亡命之徒：近距離毀滅。",
+      "name": "Escopeta",
+      "desc": "Spread Attack y Desperado: destrucción a corta distancia.",
       "icon": "gs_spreadattack"
     },
     {
       "index": 2,
-      "name": "狙擊手",
-      "desc": "百步穿楊與四面埋伏：精準射擊與榴彈。",
+      "name": "Francotirador",
+      "desc": "Tracking y Ground Drift: disparos certeros y granadas.",
       "icon": "gs_tracking"
     }
   ],
   "knight": [
     {
       "index": 0,
-      "name": "騎兵",
-      "desc": "騎乘術讓你騎上大嘴鳥：踐踏、奔馳、騎乘攻擊與衝鋒攻擊。",
+      "name": "Caballería",
+      "desc": "Riding te monta en el Peco Peco: pisotón, galope, Brandish Spear y Charge Attack.",
       "icon": "kn_riding"
     },
     {
       "index": 1,
-      "name": "長矛",
-      "desc": "連刺攻擊與投擲長矛攻擊：突刺與迴返的長矛。",
+      "name": "Lanza",
+      "desc": "Pierce y Spear Boomerang: estocadas y lanzas que vuelven.",
       "icon": "kn_spearmastery"
     },
     {
       "index": 2,
-      "name": "雙手劍",
-      "desc": "反擊與怪物互擊：用雙手劍承受攻擊再加以回敬。",
+      "name": "Espadón",
+      "desc": "Counter Attack y Bowling Bash: la espada a dos manos, para aguantar el golpe y devolverlo.",
       "icon": "kn_twohandquicken"
     }
   ],
   "crusader": [
     {
       "index": 0,
-      "name": "神聖騎兵",
-      "desc": "神聖大嘴鳥讓你騎上大嘴鳥：神聖踐踏、長矛加速術與盾擊。",
+      "name": "Caballería sagrada",
+      "desc": "Grand Peco te monta en tu Peco: pisotón sagrado, Spear Quicken y Shield Charge.",
       "icon": "sl_crusader"
     },
     {
       "index": 1,
-      "name": "信仰",
-      "desc": "聖十字攻擊與聖十字審判：以 HP 為代價，以光為武器。",
+      "name": "Fe",
+      "desc": "Holy Cross y Grand Cross: la luz como arma, a costa de tu vida.",
       "icon": "cr_holycross"
     },
     {
       "index": 2,
-      "name": "盾牌",
-      "desc": "迴旋盾擊與自動防禦：用盾牌打擊，也用盾牌屹立不倒。",
+      "name": "Escudo",
+      "desc": "Shield Boomerang y Auto Guard: el escudo para golpear y para no caer.",
       "icon": "cr_shieldboomerang"
     }
   ],
   "wizard": [
     {
       "index": 0,
-      "name": "火",
-      "desc": "隕石術與火柱攻擊：天空與大地都在燃燒。",
+      "name": "Fuego",
+      "desc": "Meteor Storm y Fire Pillar: el cielo y el suelo arden.",
       "icon": "so_summon_agni"
     },
     {
       "index": 1,
-      "name": "冰",
-      "desc": "霜凍之術與暴風雪：冰凍整群怪物。",
+      "name": "Hielo",
+      "desc": "Frost Nova y Storm Gust: congela a la horda entera.",
       "icon": "wl_jackfrost"
     },
     {
       "index": 2,
-      "name": "暴風雨",
-      "desc": "雷鳴術與怒雷強擊：永不停歇的雷電。",
+      "name": "Tormenta",
+      "desc": "Jupitel Thunder y Lord of Vermilion: rayos que no paran.",
       "icon": "wz_yupitel"
     }
   ],
   "sage": [
     {
       "index": 0,
-      "name": "領域",
-      "desc": "火元素領域與水元素領域：站在其中就能強化你的地面領域。",
+      "name": "Campos",
+      "desc": "Volcano y Deluge: campos en el suelo que te refuerzan mientras estás dentro.",
       "icon": "so_warmer"
     },
     {
       "index": 1,
-      "name": "地",
-      "desc": "地震術與崩裂術：大地起身對抗怪物群。",
+      "name": "Tierra",
+      "desc": "Earth Spike y Heaven's Drive: la tierra se levanta contra la horda.",
       "icon": "sa_seismicweapon"
     },
     {
       "index": 2,
-      "name": "學者",
-      "desc": "自動念咒與隨機技能：自己施放的法術與異想天開的魔法。",
+      "name": "Erudito",
+      "desc": "Hindsight y Abracadabra: conjuros que salen solos y magia caprichosa.",
       "icon": "sa_autospell"
     }
   ],
   "hunter": [
     {
       "index": 0,
-      "name": "獵鷹",
-      "desc": "閃電衝擊與獵鷹尋敵：你的獵鷹與你一同狩獵並標記獵物。",
+      "name": "Halcón",
+      "desc": "Blitz Beat y Detecting: tu halcón caza contigo y señala a las presas.",
       "icon": "ht_falcon"
     },
     {
       "index": 1,
-      "name": "陷阱",
-      "desc": "爆散陷阱與睡魔陷阱：牠們踏過的地面是你的。",
+      "name": "Trampas",
+      "desc": "Claymore Trap y Sandman: el suelo que pisan es tuyo.",
       "icon": "ht_claymoretrap"
     },
     {
       "index": 2,
-      "name": "大型獵物",
-      "desc": "動物猛擊與幻影箭：為大型獵物準備的箭。",
+      "name": "Caza mayor",
+      "desc": "Beast Strafing y Phantasmic Arrow: flechas para las presas grandes.",
       "icon": "ra_wugmastery"
     }
   ],
   "bard": [
     {
       "index": 0,
-      "name": "演奏",
-      "desc": "奧義箭亂舞與不諧和音：用箭與音符對抗怪物群。",
+      "name": "Actuación",
+      "desc": "Arrow Vulcan y Dissonance: flechas y notas contra la horda.",
       "icon": "tr_rhythmshooting"
     },
     {
       "index": 1,
-      "name": "合奏",
-      "desc": "搖籃曲與洛奇的悲鳴：讓怪物群沉睡或失手。",
+      "name": "Conjunto",
+      "desc": "Lullaby y Loki's Veil: la horda duerme o no acierta.",
       "icon": "bd_adaptation"
     },
     {
       "index": 2,
-      "name": "聖歌",
-      "desc": "戰鼓震天與不死神齊格弗里德：讓你更強的歌曲。",
+      "name": "Himnos",
+      "desc": "A Drum on the Battlefield e Invulnerable Siegfried: canciones que te hacen más fuerte.",
       "icon": "ba_poembragi"
     }
   ],
   "priest": [
     {
       "index": 0,
-      "name": "聖域",
-      "desc": "光耀之堂與暗之障壁：神聖之地與屏障，讓你屹立不倒。",
+      "name": "Santuario",
+      "desc": "Sanctuary y Safety Wall: suelo sagrado y barreras para no caer.",
       "icon": "pr_sanctuary"
     },
     {
       "index": 1,
-      "name": "驅魔",
-      "desc": "聖母之祈福與十字驅魔攻擊：淨化怪物群的光。",
+      "name": "Exorcismo",
+      "desc": "Benedictio y Magnus Exorcismus: la luz que purga a la horda.",
       "icon": "pr_magnus"
     },
     {
       "index": 2,
-      "name": "禮拜",
-      "desc": "神威祈福與聖母之頌歌：讓你更強更快的祝福。",
+      "name": "Liturgia",
+      "desc": "Impositio Manus y Magnificat: bendiciones que te hacen más fuerte y más rápido.",
       "icon": "pr_impositio"
     }
   ],
   "monk": [
     {
       "index": 0,
-      "name": "氣彈",
-      "desc": "蓄氣與彈指神通：你的氣化為環繞與射出的氣彈。",
+      "name": "Esferas",
+      "desc": "Call Spirits y Finger Offensive: tu ki, en esferas que giran y que disparas.",
       "icon": "mo_callspirits"
     },
     {
       "index": 1,
-      "name": "連擊",
-      "desc": "連環全身掌與猛龍誇強：以終結技收尾的連續攻擊。",
+      "name": "Combo",
+      "desc": "Chain Combo y Combo Finish: golpes encadenados que acaban en un remate.",
       "icon": "ch_chaincrush"
     },
     {
       "index": 2,
-      "name": "阿修羅",
-      "desc": "爆氣與阿修羅霸凰拳：所有的氣集中於一擊。",
+      "name": "Asura",
+      "desc": "Fury y Asura Strike: todo tu ki en un solo golpe.",
       "icon": "mo_extremityfist"
     }
   ],
   "assassin": [
     {
       "index": 0,
-      "name": "拳刃",
-      "desc": "音速投擲與無影之牙：沒人看得見的斬擊。",
+      "name": "Katar",
+      "desc": "Sonic Blow y Grimtooth: cuchilladas que no se ven venir.",
       "icon": "as_katar"
     },
     {
       "index": 1,
-      "name": "毒",
-      "desc": "塗毒與病毒散撥：你碰到的一切都會中毒。",
+      "name": "Venenos",
+      "desc": "Enchant Poison y Venom Dust: todo lo que tocas se envenena.",
       "icon": "as_venomdust"
     },
     {
       "index": 2,
-      "name": "暗影",
-      "desc": "偽裝與毒刃：消失後從看不見的地方出手。",
+      "name": "Sombras",
+      "desc": "Cloaking y Venom Knife: desapareces y atacas desde donde no te ven.",
       "icon": "as_cloaking"
     }
   ],
   "rogue": [
     {
       "index": 0,
-      "name": "突擊",
-      "desc": "背刺與潛擊：永遠從背後。",
+      "name": "Asalto",
+      "desc": "Back Stab y Raid: siempre por la espalda.",
       "icon": "rg_backstap"
     },
     {
       "index": 1,
-      "name": "掠奪",
-      "desc": "卸除武器與脅持：讓怪物群失去武器與鬥志。",
+      "name": "Despojo",
+      "desc": "Divest Weapon e Intimidate: deja a la horda sin armas ni ganas de pelear.",
       "icon": "rg_stripweapon"
     },
     {
       "index": 2,
-      "name": "詭計",
-      "desc": "偷錢與塗鴉：別人的金幣與骯髒手段。",
+      "name": "Picardía",
+      "desc": "Steal Coin y Graffiti: zeny ajeno y trucos sucios.",
       "icon": "rg_stealcoin"
     }
   ],
   "blacksmith": [
     {
       "index": 0,
-      "name": "狂怒",
-      "desc": "旋風斧與回力斧：旋轉飛舞的斧頭。",
+      "name": "Furia",
+      "desc": "Axe Tornado y Axe Boomerang: el hacha que gira y que vuela.",
       "icon": "nc_axetornado"
     },
     {
       "index": 1,
-      "name": "鍛造",
-      "desc": "無視體型攻擊與衝擊震地：完美的武器與震撼大地的錘擊。",
+      "name": "Forja",
+      "desc": "Weapon Perfection y Rush Quake: un arma perfecta y un martillazo que sacude el suelo.",
       "icon": "bs_weaponperfect"
     },
     {
       "index": 2,
-      "name": "礦石",
-      "desc": "貪婪與尋找礦石：戰利品、金幣與礦石雨。",
+      "name": "Mena",
+      "desc": "Greed y Ore Discovery: botín, zeny y lluvias de mineral.",
       "icon": "bs_findingore"
     }
   ],
   "alchemist": [
     {
       "index": 0,
-      "name": "化學",
-      "desc": "強酸攻擊與火煙瓶投擲：腐蝕強酸與燃燒瓶。",
+      "name": "Química",
+      "desc": "Acid Terror y Demonstration: ácidos que corroen y botellas que arden.",
       "icon": "am_acidterror"
     },
     {
       "index": 1,
-      "name": "生命倫理",
-      "desc": "生命體召喚與生物調撥：與你並肩作戰的生物。",
+      "name": "Bioética",
+      "desc": "Call Homunculus y Summon Flora: criaturas que pelean a tu lado.",
       "icon": "am_bioethics"
     },
     {
       "index": 2,
-      "name": "製藥",
-      "desc": "藥水投擲與化學保護：讓你屹立不倒的藥水與防護。",
+      "name": "Farmacia",
+      "desc": "Potion Pitcher y Chemical Protection: pociones y protecciones para no caer.",
       "icon": "am_potionpitcher"
     }
   ],
   "star_gladiator": [
     {
       "index": 0,
-      "name": "太陽",
-      "desc": "太陽的溫暖與太陽爆發：焚燒怪物群的太陽。",
+      "name": "Sol",
+      "desc": "Warmth of the Sun y Solar Burst: el sol que quema a la horda.",
       "icon": "sj_sunstance"
     },
     {
       "index": 1,
-      "name": "月亮",
-      "desc": "滿月踢與新月踢：橫掃與從天而降的踢擊。",
+      "name": "Luna",
+      "desc": "Full Moon Kick y New Moon Kick: patadas que barren y que caen del cielo.",
       "icon": "sj_lunarstance"
     },
     {
       "index": 2,
-      "name": "星星",
-      "desc": "流星墜落與太陽和月亮和星星的融合：墜落的星星與三大天體之力。",
+      "name": "Estrellas",
+      "desc": "Falling Star y Union: estrellas que caen y el poder de los tres astros.",
       "icon": "sj_starstance"
     }
   ],
   "soul_linker": [
     {
       "index": 0,
-      "name": "咒術",
-      "desc": "艾斯麻與艾斯提：以靈魂為武器。",
+      "name": "Conjuro",
+      "desc": "Esma y Estin: el espíritu como arma.",
       "icon": "sl_sma"
     },
     {
       "index": 1,
-      "name": "靈魂",
-      "desc": "艾斯敦、凱易哲與各職業之魂：什麼都會一點。",
+      "name": "Espíritus",
+      "desc": "Estun, Kaizel y el espíritu de cada job: un poco de todos.",
       "icon": "sl_soullinker"
     },
     {
       "index": 2,
-      "name": "凱",
-      "desc": "凱阿希與凱誣僕：每次受擊都回血，並閃過關鍵的攻擊。",
+      "name": "Ka",
+      "desc": "Kaahi y Kaupe: curarte con cada golpe y esquivar los que importan.",
       "icon": "sl_kaahi"
     }
   ]
