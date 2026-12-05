@@ -10,7 +10,7 @@
   - 鐵匠精煉對話框（`#smith`）：可精煉裝備篩選與候選清單、精煉詳情面板、精煉階梯（`+1`～`+10`）與執行按鈕。
   - 可精煉部位規則（排除初始裝備、`acc`、`head_mid`、`head_low`；分為 `weapon` 與 `armor` 兩類）。
   - 精煉機率表（`+1`～`+10`）、安全門檻（`+4`）、各階礦石需求（Phracon、Emveretarcon、Oridecon、Elunium）與屬性成長倍率表。
-  - 本機精煉判定：消耗 1 顆對應礦石，成功則 `refine + 1`，失敗（`+5` 以上）則摧毀裝備並將已插卡片無損退回帳號卡片冊。
+  - 本機精煉判定：消耗 1 顆對應礦石，成功則 `refine + 1`，失敗（`+5` 以上）則摧毀裝備並一併銷毀已鑲嵌的卡片（不退回帳號卡片冊）。
   - 精煉成功／失敗音效（`bs_refinesuccess`、`bs_refinefailed`）與結果提示。
 - **不包含**：
   - 原作線上伺服器精煉 API（`jB(uid)`）與伺服端經濟驗證回滾邏輯。
@@ -25,7 +25,7 @@
 | 可精煉檢查函式 `R5(def)` 排除初始裝備（`starter`）、飾品（`acc`）、頭中（`head_mid`）與頭下（`head_low`）；其餘部位分為 `"weapon"`（武器）與 `"armor"`（鎧甲、盾牌、披肩、鞋子、頭上）。 | `build/main-B5fPZH1M.js`：`function R5(a){return!a||a.starter||a.slot==="acc"||a.slot==="head_mid"||a.slot==="head_low"?null:a.slot==="weapon"?"weapon":"armor"}` |
 | 礦石需求函式 `pb(kind, targetLv)`：`+1`～`+4` 消耗 Phracon（1010）；`+5`～`+7` 消耗 Emveretarcon（1011）；`+8`～`+10` 武器消耗 Oridecon（984），防具消耗 Elunium（985）。 | `build/main-B5fPZH1M.js`：`function pb(a,e)`、`Ut={phracon:1010,emveretarcon:1011,oridecon:984,elunium:985,...}` |
 | 每階精煉增幅陣列 `P_ = [0.04, 0.04, 0.04, 0.04, 0.06, 0.06, 0.06, 0.12, 0.12, 0.12]`（+1～+4 各 +4%，+5～+7 各 +6%，+8～+10 各 +12%）。 | `build/main-B5fPZH1M.js`：`P_=[.04,.04,.04,.04,.06,.06,.06,.12,.12,.12]` |
-| 本機精煉函式 `D_(gear)` 扣除 1 個對應礦石後以 `Math.random() * 100 < ic(refine + 1)` 判定；成功時 `refine` 加 1 並播放 `bs_refinesuccess`，失敗時裝備損毀（卡片退回卡片冊）並播放 `bs_refinefailed`。 | `build/main-B5fPZH1M.js`：`function D_(a)`、`bs_refinesuccess`、`bs_refinefailed`、`El refine ha fallado: {what} se ha roto.` |
+| 本機精煉函式 `D_(gear)` 扣除 1 個對應礦石後以 `Math.random() * 100 < ic(refine + 1)` 判定；成功時 `refine` 加 1 並播放 `bs_refinesuccess`，失敗時先清空 `E.cards = E.cards.map(() => null)` 再以 `J5(t, E.uid)` 移除裝備（卡片連同裝備一併銷毀，不退回卡冊）並播放 `bs_refinefailed`。 | `build/main-B5fPZH1M.js`：`function D_(a)`、`E.cards=E.cards.map(()=>null),J5(t,E.uid)`、`bs_refinesuccess`、`bs_refinefailed`、`El refine ha fallado: {what} se ha roto.` |
 | 精煉介面渲染 `+1`～`+10` 階梯條（`ref-ladder`）、安全區標示（`safe-chip`）、所需礦石持有數與機率、以及超過安全值時的爆裝警告（`ref-warn`）。 | `build/main-B5fPZH1M.js`：`ref-ladder`、`ref-ore`、`smith-detail`、`smith-go` |
 
 ## 4. FSD 結構
@@ -36,7 +36,7 @@
 src/entities/character/
 ├── model/
 │   ├── inventory-rules.data.ts        # MAX_REFINE=10、I5 機率表、P_ 增幅表、礦石 ID 對照
-│   └── inventory.ts                   # refinementFor / refineItem（含扣礦、爆裝與無損退卡）
+│   └── inventory.ts                   # refinementFor / refineItem（含扣礦、爆裝與連同卡片銷毀）
 └── index.ts
 
 src/pages/town/ui/
@@ -49,7 +49,7 @@ src/pages/town/ui/
 
 ## 5. 資料模型
 
-直接讀寫 `ro-survivors.account.v1`（`inventory[i].refine`、`materials[oreId]`、`cards`）與 `ro-survivors.characters.v1`（若穿戴中裝備爆裝，清除 `equipped[slot]` 引用）。
+直接讀寫 `ro-survivors.account.v1`（`inventory[i].refine`、`materials[oreId]`）與 `ro-survivors.characters.v1`（若穿戴中裝備爆裝，清除 `equipped[slot]` 引用；已插卡片隨裝備一併銷毀，不回補 `cards`）。
 
 ```ts
 export type RefineCategory = 'weapon' | 'armor';
@@ -79,7 +79,7 @@ export interface RefineOutcome {
   previousRefine: number;
   newRefine: number;
   destroyed: boolean;
-  returnedCards: number[];
+  destroyedCards: number[];
 }
 ```
 
@@ -101,7 +101,7 @@ export interface RefineOutcome {
 ## 7. 遷移步驟
 
 1. 在新專案的 `src/entities/character/model/inventory-rules.data.ts` 與 `inventory.ts` 中，參考並移植 `my-ro-survivors` 的 `refinementFor` 與 `refineItem`，對齊 Build `7e733d390` 的 `I5`、`P_`、`R5`、`pb` 與 `Ut` 常數並撰寫單元測試。
-2. 設計 `refineItem` 支援注入可控亂數來源以便測試，確保失敗爆裝時自動退還所有卡片至 `account.v1.cards` 並清除所有角色對該 `uid` 的 `equipped` 引用。
+2. 設計 `refineItem` 支援注入可控亂數來源以便測試，確保失敗爆裝時連同已插卡片一併銷毀（不退回 `account.v1.cards`）並清除所有角色對該 `uid` 的 `equipped` 引用。
 3. 在新專案建立 `src/pages/town/ui/blacksmith-dialog.component.ts`，實作可精煉部位篩選、`+1`～`+10` 階梯條、安全標記、爆裝警告與 `bs_refinesuccess`/`bs_refinefailed` 音效。
 4. 在新專案的 `TownComponent` 綁定鐵匠 NPC 互動開啟 `BlacksmithDialogComponent`，維持與 `ore-shop` 獨立分工。
 
@@ -110,7 +110,7 @@ export interface RefineOutcome {
 - [ ] 初始裝備、飾品、頭中與頭下不出現在可精煉清單中。
 - [ ] `+1`～`+4` 消耗 Phracon 且 100% 成功；`+5`～`+7` 消耗 Emveretarcon；`+8`～`+10` 武器耗 Oridecon、防具耗 Elunium。
 - [ ] 目標精煉超過 `+4` 時介面明確顯示爆裝風險警告與當前成功率（90%→20%）。
-- [ ] 精煉失敗爆裝時，該裝備從 `account.v1.inventory` 與角色 `equipped` 移除，原本鑲嵌的卡片全部退回 `account.v1.cards`。
+- [ ] 精煉失敗爆裝時，該裝備從 `account.v1.inventory` 與角色 `equipped` 移除，原本鑲嵌的卡片隨裝備一併銷毀（不退回 `account.v1.cards`）。
 - [ ] 精煉至 `+10` 時精煉按鈕停用。
 
 ## 9. 未解問題
