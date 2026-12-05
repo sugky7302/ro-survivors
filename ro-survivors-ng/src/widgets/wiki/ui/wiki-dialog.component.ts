@@ -476,7 +476,10 @@ import {
             }
 
             @case ('stages') {
-              <h3>{{ 'Expediciones' | translate }} ({{ data.stages.length }})</h3>
+              <h3>{{ 'Stages' | translate }}</h3>
+              <p>{{ 'Cada uno se abre al vencer al MVP del anterior' | translate }}</p>
+              <p [innerHTML]="'Para entrar en un stage hace falta haber vencido al MVP del anterior <b>con ese personaje</b> y llegar a su gearscore mínimo con lo que llevas puesto. El Castillo de Prontera pide además Job Lv 50: es la historia del ascenso a 2nd job y se juega una sola vez.' | translate"></p>
+              <p>{{ 'Las partidas empiezan siempre a nivel 1 de partida, así que en los stages altos los monstruos salen rebajados al principio y alcanzan su fuerza completa en los primeros minutos. Los jefes salen siempre con toda su fuerza.' | translate }}</p>
               <table class="wk-table">
                 <thead>
                   <tr>
@@ -499,6 +502,19 @@ import {
                   }
                 </tbody>
               </table>
+            }
+
+            @case ('plaza') {
+              <h3>{{ 'La plaza de Prontera' | translate }}</h3>
+              <p>{{ 'Quién es quién' | translate }}</p>
+              @for (n of plazaNpcs; track n.name) {
+                <div class="wk-step">
+                  <span class="wk-step-icon">{{ n.icon }}</span>
+                  <div><b>{{ n.name | translate }}</b><p>{{ n.desc | translate }}</p></div>
+                </div>
+              }
+              <h4>{{ 'Tu personaje' | translate }}</h4>
+              <p>{{ 'El botón de tu personaje abre su panel: equipo, cartas, stats, talentos, pet y récords. Desde ahí también se reinician stats y talentos. El inventario, las cartas sueltas, los minerales y los Puntos Kafra son de la cuenta: los comparten todos tus personajes.' | translate }}</p>
             }
 
             @case ('pets') {
@@ -859,12 +875,24 @@ export class WikiDialogComponent {
   ] as const;
 
   /** 原作 gear 章節（Equipo y refine）的品質與詞綴對照。 */
-  readonly gearAffixes = [
-    { cls: 'r0', name: 'Común', desc: 'Nada' },
+  readonly gearAffixes = [    { cls: 'r0', name: 'Común', desc: 'Nada' },
     { cls: 'r1', name: 'Poco común', desc: 'Una stat principal' },
     { cls: 'r2', name: 'Raro', desc: 'Una stat principal + crítico, Celeridad o área (o perforación en armaduras y armas a distancia)' },
     { cls: 'r3', name: 'Épico', desc: 'Dos stats principales + crítico/Celeridad/área + vida/armadura/velocidad/Flee' },
     { cls: 'r4', name: 'Legendario', desc: 'Todo lo de la épica y +10–20% de daño a una skill: hasta el tier 3, de un 1st job que puede usar la pieza; desde el tier 4, de un 2nd job que puede usarla. En su lugar puede traer +5% de daño de los ataques básicos por tier (+5% en el tier 1, +10% en el 2...): el básico cuenta como una skill más entre las que puede traer la pieza, todas igual de probables.' },
+  ] as const;
+
+  /** 原作 plaza 章節（La plaza de Prontera）的 NPC 列表（對齊 src/pages/plaza/model/npc-registry.ts）。 */
+  readonly plazaNpcs = [
+    { icon: '🗡️', name: 'Capitán de expediciones', desc: 'Elige stage, dificultad y sal de expedición. Una «!» avisa de un stage recién abierto.' },
+    { icon: '🪙', name: 'Vendedor de minerales', desc: 'Compra tu equipo y cartas a cambio de Puntos Kafra y vende los minerales de refine.' },
+    { icon: '🔨', name: 'Herrero Hollgrehenn', desc: 'Refina el equipo hasta +10 con minerales. Cuidado: a partir de +5 puede romperse.' },
+    { icon: '💎', name: 'Joyero', desc: 'Rompe gemas por gem dust, craftea gemas nuevas y las engarza en el equipo de tier 3. Más en la sección Gemas.' },
+    { icon: '🐾', name: 'Cuidadora de pets', desc: 'Vende los accesorios de tus pets y los hace evolucionar.' },
+    { icon: '💇', name: 'Estilista', desc: 'Cambia peinado, color de pelo y tinte de ropa gratis.' },
+    { icon: '📜', name: 'Cronista de hazañas', desc: 'Apunta los logros de la cuenta y, con sus puntos, vende mejoras del roll de cartas (Reroll, Banish, Focus…).' },
+    { icon: '🏮', name: 'Anfitriona del Festival', desc: 'Te lleva al Festival de los Faroles, el stage de temporada: sus monstruos sueltan su equipo y sus cartas y cada jefe, además, una bola del gacha (cosméticos y cartas de jefe). Desde su panel también abres las bolas y ves tu colección.' },
+    { icon: '🏰', name: 'Guardián de la Torre', desc: 'La puerta de la Endless Tower: oleadas sin fin.' },
   ] as const;
 
   /** 原作 stats 章節（Estadísticas）的六項素質卡（icon + 縮寫 + 說明）。 */

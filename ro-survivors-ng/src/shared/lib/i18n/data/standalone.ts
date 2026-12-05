@@ -62,4 +62,16 @@ export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> 
     'pt-BR': 'DR(def) = def / (def + 80), limite de 60%.',
     ja: 'DR(def) = def / (def + 80)、上限60%。',
   },
+  'La puerta de la Endless Tower: oleadas sin fin.': {
+    en: 'The Endless Tower gate: endless waves.',
+    'zh-TW': '魔物終結塔的入口：無盡波次。',
+    'pt-BR': 'A porta da Torre sem Fim: ondas sem fim.',
+    ja: 'エンドレスタワーの門：終わりのないウェーブ。',
+  },
+  'Te lleva al Festival de los Faroles, el stage de temporada: sus monstruos sueltan su equipo y sus cartas y cada jefe, además, una bola del gacha (cosméticos y cartas de jefe). Desde su panel también abres las bolas y ves tu colección.': {
+    en: 'Takes you to the Lantern Festival, the seasonal stage: its monsters drop their gear and cards, and each boss also drops a gacha ball (cosmetics and boss cards). From her panel you can also open your balls and see your collection.',
+    'zh-TW': '帶你前往季節關卡燈籠節：那裡的怪物會掉落自己的裝備和卡片，每個頭目還會掉一顆扭蛋（造型和頭目卡片）。從她的面板也可以打開扭蛋、查看收藏。',
+    'pt-BR': 'Leva você ao Festival das Lanternas, a fase de temporada: os monstros soltam seus equipamentos e cartas, e cada chefe também solta uma bola do gacha (cosméticos e cartas de chefe). No painel dela você também abre as bolas e vê sua coleção.',
+    ja: '季節のステージ、灯籠祭りへ案内します。モンスターは装備とカードを落とし、ボスはさらにガチャ玉（コスチュームとボスのカード）を落とします。彼女のパネルから玉を開けたり、コレクションを見たりもできます。',
+  },
 };
