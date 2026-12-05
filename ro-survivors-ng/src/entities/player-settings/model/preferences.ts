@@ -1,0 +1,90 @@
+import { DEFAULT_AUDIO_CONFIG, type AudioConfig } from '@shared/lib/audio';
+
+export const SETTINGS_KEY = 'ro-survivors:settings';
+
+export const UI_SCALES = [0, 0.8, 0.9, 1, 1.15, 1.35, 1.55] as const;
+export const FRAME_RATES = [30, 60, 120] as const;
+export const QUALITY_OPTIONS = ['high', 'mid', 'low'] as const;
+
+type Quality = (typeof QUALITY_OPTIONS)[number];
+export interface PlayerPreferences extends AudioConfig {
+  readonly damageNumbers: boolean;
+  readonly straightNumbers: boolean;
+  readonly screenShake: boolean;
+  readonly autoPause: boolean;
+  readonly uiScale: (typeof UI_SCALES)[number];
+  readonly fxOpacity: number;
+  readonly fxQuality: Quality;
+  readonly resolution: Quality;
+  readonly fpsCap: boolean;
+  readonly fpsLimit: (typeof FRAME_RATES)[number];
+  readonly weatherFx: boolean;
+  readonly gamepad: boolean;
+}
+
+// 來源：build/soul_linker-JI7_ZzFw.js 的 Vv，以及 build/main-B5fPZH1M.js 的 LA。
+export const DEFAULT_PREFERENCES: PlayerPreferences = {
+  ...DEFAULT_AUDIO_CONFIG,
+  damageNumbers: true,
+  straightNumbers: false,
+  screenShake: true,
+  autoPause: true,
+  uiScale: 0,
+  fxOpacity: 1,
+  fxQuality: 'high',
+  resolution: 'high',
+  fpsCap: false,
+  fpsLimit: 60,
+  weatherFx: true,
+  gamepad: true,
+};
+
+const RESET_FIELDS = {
+  sound: ['master', 'music', 'sfx', 'ambient', 'ui', 'muted', 'muteHidden'],
+  graphics: ['fxOpacity', 'fxQuality', 'resolution', 'fpsCap', 'fpsLimit', 'weatherFx'],
+  game: ['damageNumbers', 'straightNumbers', 'screenShake', 'autoPause', 'uiScale'],
+  controls: ['gamepad'],
+  lang: [],
+} as const satisfies Record<string, readonly (keyof PlayerPreferences)[]>;
+export type SettingsTab = keyof typeof RESET_FIELDS;
+
+export function resetSettingsTab(tab: SettingsTab): Partial<PlayerPreferences> {
+  return Object.fromEntries(RESET_FIELDS[tab].map((key) => [key, DEFAULT_PREFERENCES[key]]));
+}
+
+export function normalizePreferences(
+  data: Readonly<Record<string, unknown>> = {},
+): PlayerPreferences {
+  const defaults = DEFAULT_PREFERENCES;
+  const number = (key: keyof PlayerPreferences, min: number, max: number): number => {
+    const value = data[key];
+    return typeof value === 'number' && Number.isFinite(value)
+      ? Math.min(max, Math.max(min, value))
+      : Number(defaults[key]);
+  };
+  const bool = (key: keyof PlayerPreferences): boolean =>
+    typeof data[key] === 'boolean' ? Boolean(data[key]) : Boolean(defaults[key]);
+  const select = <T>(key: keyof PlayerPreferences, options: readonly T[], fallback: T): T =>
+    options.find((value) => value === data[key]) ?? fallback;
+  return {
+    master: number('master', 0, 1),
+    music: number('music', 0, 1),
+    sfx: number('sfx', 0, 1),
+    ambient: number('ambient', 0, 1),
+    ui: number('ui', 0, 1),
+    muted: bool('muted'),
+    muteHidden: bool('muteHidden'),
+    damageNumbers: bool('damageNumbers'),
+    straightNumbers: bool('straightNumbers'),
+    screenShake: bool('screenShake'),
+    autoPause: bool('autoPause'),
+    uiScale: select('uiScale', UI_SCALES, 0),
+    fxOpacity: number('fxOpacity', 0.1, 1),
+    fxQuality: select('fxQuality', QUALITY_OPTIONS, 'high'),
+    resolution: select('resolution', QUALITY_OPTIONS, 'high'),
+    fpsCap: bool('fpsCap'),
+    fpsLimit: select('fpsLimit', FRAME_RATES, 60),
+    weatherFx: bool('weatherFx'),
+    gamepad: bool('gamepad'),
+  };
+}

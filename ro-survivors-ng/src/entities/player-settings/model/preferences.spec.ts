@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_PREFERENCES, normalizePreferences, resetSettingsTab } from './preferences';
+
+describe('本機遊戲偏好', () => {
+  it('合併舊欄位並保留合法值，將危險範圍外的值限制在有效區間', () => {
+    const input = {
+      master: -1,
+      music: 0.4,
+      ambient: 2,
+      uiScale: 1.35,
+      gamepad: false,
+      chatGeneral: true,
+      resolution: 'medium',
+    };
+    expect(normalizePreferences(input)).toEqual({
+      ...DEFAULT_PREFERENCES,
+      master: 0,
+      music: 0.4,
+      ambient: 1,
+      uiScale: 1.35,
+      gamepad: false,
+    });
+    expect(normalizePreferences({ fxOpacity: 0, fpsLimit: 31 }).fxOpacity).toBe(0.1);
+    expect(normalizePreferences({ fxOpacity: 0, fpsLimit: 31 }).fpsLimit).toBe(60);
+  });
+
+  it('分頁重設只還原所屬欄位', () => {
+    expect(resetSettingsTab('controls')).toEqual({ gamepad: true });
+    expect(resetSettingsTab('lang')).toEqual({});
+    const preferences = normalizePreferences({ muted: true, gamepad: false, uiScale: 1.35 });
+    expect(normalizePreferences({ ...preferences, ...resetSettingsTab('sound') })).toMatchObject({
+      uiScale: 1.35,
+      gamepad: false,
+      muted: false,
+    });
+  });
+});

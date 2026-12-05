@@ -15,3 +15,4 @@ export {
 export type { LevelProgress } from './model/character-growth';
 export { characterNameError } from './model/character-name';
 export type { CharacterNameError } from './model/character-name';
+export { CharacterRepository } from './api/character.repository';
