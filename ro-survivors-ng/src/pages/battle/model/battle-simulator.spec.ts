@@ -123,6 +123,18 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
     expect(final.player.level).toBeGreaterThanOrEqual(2);
   });
 
+  it('累積模式只在非劇情關卡啟用（原作 banking 排除 isStory）', () => {
+    const normal = createBattleSimulator();
+    normal.init(createTestConfig({ difficulty: { ...DEFAULT_DIFFICULTY, bank: 1 } }));
+    expect(normal.getState().player.bankMode).toBe(true);
+    const story = createBattleSimulator();
+    story.init(createTestConfig({ difficulty: { ...DEFAULT_DIFFICULTY, bank: 1 }, isStory: true }));
+    expect(story.getState().player.bankMode).toBe(false);
+    const off = createBattleSimulator();
+    off.init(createTestConfig({ difficulty: { ...DEFAULT_DIFFICULTY, bank: 0 } }));
+    expect(off.getState().player.bankMode).toBe(false);
+  });
+
   it('支援 Bank 模式累積升級並透過 openBankedPicker 手動開啟', () => {
     const sim = createBattleSimulator();
     sim.init(

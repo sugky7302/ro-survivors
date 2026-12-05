@@ -634,6 +634,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       expNext: this.expNext,
       pendingLevelUps: this.pendingLevelUps,
       bankedLevels: this.bankedLevels,
+      bankMode: this.isBankMode(),
       invulnMs: Math.round(this.invulnMs),
       hitFlashMs: Math.round(this.hitFlashMs),
       attackAnimMs: Math.round(this.attackAnimMs),
@@ -1223,7 +1224,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   // ── 內部輔助方法 ──────────────────────────────────────────────────────────
 
   private isBankMode(): boolean {
-    return this.difficulty.bank === 1;
+    // 原作 `get banking(){return this.difficulty.bank===1&&!this.isStory&&!this.endless}`；本模擬器尚無無盡模式。
+    return this.difficulty.bank === 1 && !this.config.isStory;
   }
 
   private recomputeStats(initial: boolean): void {

@@ -16,5 +16,9 @@ export interface BattleHudView {
   readonly elapsedMs: number;
   readonly kills: number;
   readonly combo: number;
+  /** 累積升級模式（原作 `banking`）。為 false 時不顯示累積按鈕。 */
+  readonly banking: boolean;
+  /** 待選的累積升級數（原作 `bankCount`）。 */
+  readonly bankCount: number;
   readonly skills: readonly SkillCooldownView[];
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@shared/lib/i18n';
 import type { BattleHudView } from '../model/battle-hud.view';
 
@@ -10,7 +10,8 @@ import type { BattleHudView } from '../model/battle-hud.view';
   template: `
     <div class="hud" data-testid="battle-hud">
       <div class="hud-bars">
-        <div class="hp-bar" data-testid="hud-hp"><i [style.width.%]="hpPct()"></i></div>
+        <!-- 原作 \`classList.toggle("low",k<25)\`：HP 低於 25% 時 HP 條脈動。 -->
+        <div class="hp-bar" data-testid="hud-hp" [class.low]="hpPct() < 25"><i [style.width.%]="hpPct()"></i></div>
         <div class="exp-bar" data-testid="hud-exp"><i [style.width.%]="expPct()"></i></div>
       </div>
       <div class="hud-chips">
@@ -19,6 +20,11 @@ import type { BattleHudView } from '../model/battle-hud.view';
         <span>{{ 'Monstruos' | translate }} {{ view().kills }}</span>
         <span>{{ 'Combo' | translate }} {{ view().combo }}</span>
       </div>
+      @if (view().banking) {
+        <button type="button" class="bank-btn" data-testid="hud-bank" [disabled]="view().bankCount === 0" (click)="bank.emit()">
+          {{ 'Subidas' | translate }} <b>{{ view().bankCount }}</b> <kbd>B</kbd>
+        </button>
+      }
       <div class="hud-skills">
         @for (skill of view().skills; track skill.id) {
           <span class="skill-cd" [title]="skill.nameKey | translate" [attr.data-testid]="'cd-' + skill.id">
@@ -35,6 +41,10 @@ import type { BattleHudView } from '../model/battle-hud.view';
       .hp-bar, .exp-bar { position: relative; height: 10px; background: rgba(0,0,0,.4); border-radius: 5px; overflow: hidden; }
       .hp-bar i { position: absolute; inset: 0; background: #4cea62; }
       .exp-bar i { position: absolute; inset: 0; background: #4c8aff; }
+      .hp-bar.low i { animation: hp-low 0.7s ease-in-out infinite alternate; }
+      @keyframes hp-low { to { filter: brightness(1.35); } }
+      .bank-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: auto; }
+      .bank-btn b { min-width: 1.2em; text-align: center; }
       .hud-chips { display: flex; gap: 10px; font-size: 12px; }
       .hud-skills { display: flex; gap: 4px; }
       .skill-cd { position: relative; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.4); overflow: hidden; }
@@ -44,6 +54,8 @@ import type { BattleHudView } from '../model/battle-hud.view';
 })
 export class BattleHudComponent {
   readonly view = input.required<BattleHudView>();
+  /** 按下累積升級按鈕（原作 `pressBank`）。 */
+  readonly bank = output<void>();
 
   protected hpPct(): number {
     const v = this.view();

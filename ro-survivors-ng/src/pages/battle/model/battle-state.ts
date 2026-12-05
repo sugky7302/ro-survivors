@@ -171,6 +171,8 @@ export interface BattlePlayerState {
   readonly expNext: number;
   readonly pendingLevelUps: number;
   readonly bankedLevels: number;
+  /** 是否為累積升級模式（原作 `banking`）。 */
+  readonly bankMode: boolean;
   readonly invulnMs: number;
   readonly hitFlashMs: number;
   readonly attackAnimMs: number;

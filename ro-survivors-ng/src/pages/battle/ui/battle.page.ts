@@ -29,32 +29,40 @@ import { STORY_MAPS } from '../model/story/story-data';
 import { resolveStageScript } from '../model/wave-spawner';
 import {
   createBattleSimulator,
+  getActiveSkillSpec,
   type BattleInput,
   type BattleSimulator,
+  type BattleSkillDamageEntry,
   type BattleState,
 } from '../model/index';
 import { BattleScene } from '../lib/battle-scene';
 import { LevelUpPickerComponent } from '@widgets/level-up-picker';
+import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
+import { DpsMeterComponent, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
+import { PlayerPreferencesRepository } from '@entities/player-settings';
 import type { BattlePhase, BattlePickerState } from '../model/index';
 
 const STEP_MS = 1000 / 30;
+/** HUD 更新間隔（ms）。原作每幀比對後更新 DOM；這裡以 10 Hz 節流 signals。 */
+const HUD_INTERVAL_MS = 100;
+/** DPS 面板更新間隔（ms），原作 `fR=500`。 */
+const DPS_INTERVAL_MS = 500;
+/** DPS 面板開關的本機鍵，原作 `px="ro-survivors.dps-open"`。 */
+const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
 @Component({
   selector: 'app-battle',
-  imports: [LevelUpPickerComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, TranslatePipe],
+  imports: [LevelUpPickerComponent, BattleHudComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="battle-root">
       <canvas #battleCanvas class="battle-canvas"></canvas>
-      <div class="battle-hud">
-        <span data-testid="battle-hp">{{ hud().hp }} / {{ hud().maxHp }}</span>
-        <span data-testid="battle-level">Lv {{ hud().level }}</span>
-        <span data-testid="battle-time">{{ hud().elapsedSec }}s</span>
-        <span data-testid="battle-kills">{{ hud().kills }}</span>
-        <span data-testid="battle-combo">{{ hud().combo }}</span>
-      </div>
+      <battle-hud class="battle-hud" [view]="hudView()" (bank)="pressBank()" />
+      @if (showDps()) {
+        <dps-meter class="dps-meter" [view]="dpsView()" />
+      }
       @if (quest(); as objective) {
         <aside class="story-quest">
           <strong>{{ objective.key | translate: { n: objective.n, time: objective.time, mvp: objective.mvp | translate } }}</strong>
@@ -113,7 +121,8 @@ const STEP_MS = 1000 / 30;
       :host { display: block; width: 100%; height: 100%; }
       .battle-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #68794f; }
       .battle-canvas { width: 100%; height: 100%; display: block; }
-      .battle-hud { position: absolute; top: 8px; left: 8px; display: flex; gap: 12px; color: #fff; font-weight: 700; }
+      .battle-hud { position: absolute; top: 8px; left: 8px; color: #fff; }
+      .dps-meter { position: absolute; top: 8px; right: 8px; color: #fff; background: rgb(0 0 0 / 55%); padding: 8px; border-radius: 6px; min-width: 200px; }
       .battle-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); }
       .story-quest { position: absolute; top: 44px; left: 8px; color: #fff; background: rgb(0 0 0 / 70%); padding: 6px 10px; border-radius: 4px; }
       .story-quest span { margin-inline-start: 8px; }
@@ -127,7 +136,9 @@ const STEP_MS = 1000 / 30;
 export class BattlePage implements AfterViewInit, OnDestroy {
   @ViewChild('battleCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
 
-  protected readonly hud = signal({ hp: 0, maxHp: 1, level: 1, elapsedSec: 0, kills: 0, combo: 0 });
+  protected readonly hudView = signal<BattleHudView>({ hp: 0, maxHp: 1, exp: 0, expNext: 1, level: 1, elapsedMs: 0, kills: 0, combo: 0, skills: [], banking: false, bankCount: 0 });
+  protected readonly dpsView = signal<DpsView>({ entries: [], totalDamage: 0 });
+  protected readonly showDps = signal(false);
   protected readonly picker = signal<BattlePickerState | null>(null);
   protected readonly summary = signal<PauseSummaryView | null>(null);
   protected readonly phase = signal<BattlePhase>('running');
@@ -146,6 +157,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly difficulty = inject(DifficultyRepository);
   private readonly runs = inject(RunProgress);
   private readonly characters = inject(CharacterRepository);
+  private readonly preferences = inject(PlayerPreferencesRepository);
 
   private simulator: BattleSimulator | null = null;
   private state: BattleState | null = null;
@@ -161,8 +173,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private settlementAttempted = false;
   private destroyed = false;
   private lastCheckpoint = 0;
+  private lastDpsAt = 0;
 
   async ngAfterViewInit(): Promise<void> {
+    try {
+      this.showDps.set(this.storage.read(DPS_OPEN_KEY) === '1');
+    } catch {
+      // 預設隱藏。
+    }
     const query = this.route.snapshot.queryParamMap;
     const id = query.get('characterId') ?? this.characters.activeId();
     const roster = this.characters.read();
@@ -257,7 +275,29 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   @HostListener('document:visibilitychange')
   protected saveOnHide(): void {
-    if (document.hidden) this.checkpoint();
+    if (document.hidden) {
+      this.checkpoint();
+      // autoPause：切換分頁時自動暫停（依玩家偏好）。
+      if (this.preferences.preferences().autoPause && this.state?.phase === 'running' && !this.story?.dialogue && !this.state.summary) {
+        this.togglePause();
+      }
+    }
+  }
+
+  /** 原作 `onKey` 與 `bankKey`：輸入框、按住重複與組合鍵都不處理。K 切換 DPS，B 開啟累積升級。 */
+  @HostListener('window:keydown', ['$event'])
+  protected onKeydown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (target?.tagName === 'INPUT' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (this.showOptions() || this.dialogue() || this.reward()) return;
+    const key = event.key.toLowerCase();
+    if (key === 'k') {
+      event.preventDefault();
+      this.toggleDps();
+    } else if (key === 'b') {
+      event.preventDefault();
+      this.pressBank();
+    }
   }
 
   private step(): void {
@@ -343,6 +383,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.canSuspend.set(this.captureAllowed());
   }
 
+  /** 累積升級：原作 `pressBank` 只在累積模式、進行中且有待選升級時開啟選單。 */
+  protected pressBank(): void {
+    const state = this.state;
+    if (!this.simulator || !state || !state.player.bankMode || state.phase !== 'running' || state.player.bankedLevels === 0) return;
+    this.state = this.simulator.openBankedPicker();
+    this.syncState();
+  }
+
   private captureAllowed(): boolean {
     const state = this.state;
     return !!state && !!this.characterId && canCaptureRun({
@@ -377,17 +425,66 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   private throttleHud(state: BattleState): void {
     const now = performance.now();
-    if (now - this.lastHudAt < 100) return;
+    if (now - this.lastHudAt < HUD_INTERVAL_MS) return;
     this.lastHudAt = now;
     this.refreshStory();
-    this.hud.set({
-      hp: state.player.hp,
-      maxHp: state.player.maxHp,
-      level: state.player.level,
-      elapsedSec: Math.round(state.wave.elapsedMs / 1000),
+    this.hudView.set(this.buildHudView(state));
+    // 原作 DPS 面板關閉時不更新。
+    if (this.showDps() && now - this.lastDpsAt >= DPS_INTERVAL_MS) {
+      this.lastDpsAt = now;
+      this.dpsView.set(this.buildDpsView(state.damageLog));
+    }
+  }
+
+  /** 由 getState() 建立 battle-hud view。 */
+  private buildHudView(state: BattleState): BattleHudView {
+    const player = state.player;
+    return {
+      hp: player.hp,
+      maxHp: player.maxHp,
+      exp: player.exp,
+      expNext: player.expNext,
+      level: player.level,
+      elapsedMs: state.wave.elapsedMs,
       kills: state.wave.kills,
       combo: state.combo.count,
-    });
+      banking: player.bankMode,
+      bankCount: player.bankedLevels,
+      skills: player.skills.map((slot) => ({
+        id: slot.id,
+        nameKey: getActiveSkillSpec(slot.id)?.name ?? slot.id,
+        cooldownMs: slot.cooldownMs,
+        maxCooldownMs: slot.maxCooldownMs,
+      })),
+    };
+  }
+
+  /** 由 getState() 的 damageLog 建立 dps-meter view。 */
+  private buildDpsView(entries: readonly BattleSkillDamageEntry[]): DpsView {
+    const total = entries.reduce((sum, entry) => sum + entry.totalDamage, 0);
+    return {
+      totalDamage: total,
+      entries: entries.map((entry) => ({
+        skillKey: getActiveSkillSpec(entry.skillId)?.name ?? entry.skillId,
+        damage: entry.totalDamage,
+        ratio: total > 0 ? entry.totalDamage / total : 0,
+      })),
+    };
+  }
+
+  /** K 鍵切換 DPS 面板，並記住狀態（原作 `toggle`）。 */
+  protected toggleDps(): void {
+    const next = !this.showDps();
+    this.showDps.set(next);
+    if (next && this.state) {
+      this.lastDpsAt = performance.now();
+      this.dpsView.set(this.buildDpsView(this.state.damageLog));
+    }
+    try {
+      this.storage.write(DPS_OPEN_KEY, next ? '1' : '0');
+    } catch {
+      // 記憶失敗不影響本局切換。
+    }
   }
 
   protected choosePicker(index: number): void {

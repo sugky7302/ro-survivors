@@ -179,19 +179,24 @@
 - 邏輯存在於 `pages/battle/model`（battle-engine/wave-spawner/loot-system/combo-system），但無對應獨立 widget/feature 的 commit 驗證，判定未實作於該 slug 的對應層。
 
 ### E9 level-up-picker
-- 「累積升級暫存」「倒數自動處理」未實作。
+- 「累積升級暫存」已補 — 原作的累積按鈕在 HUD，不在選單內（`#bank-btn`，標籤 `Subidas`，B 鍵）。`battle-hud` 顯示待選數；`battle.page.ts` 的 `pressBank()` 呼叫 `openBankedPicker()`。累積模式排除劇情關卡（原作 `banking`）。測試：「累積模式顯示待選數，按下時送出 bank」「累積模式只在非劇情關卡啟用」。
+- 「倒數自動處理」不適用單機版 — 原作 `RC` 只在 `a.coop` 時設定截止時間，單機沒有倒數。
 
 ### E11 run-items
 - 「三類局內取得顯示 HUD」「曲線套用」部分。
 
 ### E13 battle-hud
-- 「低血量警示」「小地圖縮放」「任務框/屬性面板」未實作。
+- 「低血量警示」已補 — 原作 HP 低於 25% 時 HP 條加上 `low`，以 `brightness(1.35)` 脈動，沒有警示文字。測試：「HP 低於 25% 時 HP 條加上 low」。
+- 「小地圖縮放」未實作（待後續）。
 
 ### E14 dps-meter
-- 「K 切換、記住狀態」「500ms 節流」「快照恢復」未驗證。
+- 「K 切換、記住狀態」已補 — `battle.page.ts` 的 `toggleDps()`，以原作鍵 `ro-survivors.dps-open` 記住。
+- 「500ms 節流」已補 — DPS 面板開啟時才每 500ms 更新（原作 `fR=500`）。HUD 維持 100ms。
 
 ### E15 pause-summary
-- 「autoPause」「離開先存快照」「結算列全部戰利品與 DPS」未接線。
+- 「autoPause」已補 — `battle.page.ts` `saveOnHide()` 依 `PlayerPreferencesRepository.autoPause` 自動暫停。
+- 「離開先存快照」既有（`saveOnExit`/`pagehide` 呼叫 `checkpoint()`）。
+- 「結算列全部戰利品與 DPS」部分（summary 已列裝備/卡片數量，DPS 於 `dps-meter` 面板）。
 
 ### E16 run-snapshot
 - 「恢復保留完整狀態」「失敗重試不重複發獎」部分。
