@@ -561,6 +561,9 @@ export interface BattleSimulator {
   setPaused(paused: boolean): BattleState;
   /** 主動放棄本場戰鬥並產出失敗結算摘要 */
   abort(): BattleSummary;
+  moveStoryPlayer(x: number, y: number): BattleState;
+  spawnStoryBoss(id: string, x: number, y: number): BattleState;
+  completeStory(): BattleState;
   /** 匯出與 entities/run-session 相容的 v1 暫存快照 */
   toSnapshot(savedAt?: number): RunSnapshotV1;
   /** 從 RunSnapshotV1 恢復既有戰鬥狀態 */

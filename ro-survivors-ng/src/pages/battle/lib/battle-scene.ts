@@ -115,6 +115,7 @@ export class BattleScene {
   private pickupBillboards = new Map<number, SpriteBillboard>();
   private telegraphMeshes = new Map<number, THREE.Mesh>();
   private damageSprites: THREE.Sprite[] = [];
+  private readonly storyMarkers: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
   private cameraAngle = 0;
   private lastTime = 0;
   private disposed = false;
@@ -123,6 +124,7 @@ export class BattleScene {
     canvas: HTMLCanvasElement,
     private readonly manifest: AssetManifest,
     private readonly mapId: string,
+    size = { width: 4096, height: 4096 },
   ) {
     this.world = new WorldRenderer(canvas);
     this.world.sceneRef.add(new THREE.AmbientLight(0xffffff, 0.85));
@@ -131,11 +133,34 @@ export class BattleScene {
     this.world.sceneRef.add(sun);
     const mapUrl = resolveManifestMapUrl(manifest, mapId) ?? `maps/${mapId}/map.json`;
     const mapRoot = mapUrl.slice(0, mapUrl.lastIndexOf('/') + 1);
-    this.terrain = new TerrainRenderer(this.world.sceneRef, { mapRoot, worldWidth: 4096, worldHeight: 4096 });
+    this.terrain = new TerrainRenderer(this.world.sceneRef, { mapRoot, worldWidth: size.width, worldHeight: size.height });
   }
 
   get ready(): Promise<void> {
     return this.terrain?.ready ?? Promise.resolve();
+  }
+
+  isWalkable(x: number, y: number): boolean {
+    return this.terrain?.isWalkable(x, y) ?? false;
+  }
+
+  showStoryTargets(points: readonly { x: number; y: number; warp?: boolean }[]): void {
+    for (const [index, point] of points.entries()) {
+      let marker = this.storyMarkers[index];
+      if (!marker) {
+        marker = new THREE.Mesh(
+          new THREE.RingGeometry(42, 49, 28),
+          new THREE.MeshBasicMaterial({ color: 0xffce62, side: THREE.DoubleSide }),
+        );
+        marker.rotation.x = -Math.PI / 2;
+        this.world.sceneRef.add(marker);
+        this.storyMarkers[index] = marker;
+      }
+      marker.visible = true;
+      marker.material.color.setHex(point.warp ? 0x91bdff : 0xffce62);
+      marker.position.set(point.x, (this.terrain?.heightAt(point.x, point.y) ?? 0) + 3, point.y);
+    }
+    for (const marker of this.storyMarkers.slice(points.length)) marker.visible = false;
   }
 
   /** 預載玩家紙娃娃。 */
@@ -210,6 +235,11 @@ export class BattleScene {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    for (const marker of this.storyMarkers) {
+      marker.removeFromParent();
+      marker.geometry.dispose();
+      marker.material.dispose();
+    }
     for (const billboard of this.playerLayers.values()) billboard.dispose();
     for (const billboard of this.monsterBillboards.values()) billboard.dispose();
     for (const billboard of this.pickupBillboards.values()) billboard.dispose();

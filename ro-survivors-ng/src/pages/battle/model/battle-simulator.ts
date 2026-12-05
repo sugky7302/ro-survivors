@@ -10,9 +10,11 @@ import type { DifficultyConfig } from '@entities/difficulty';
 import { normalizeDifficulty } from '@entities/difficulty';
 import { getJob } from '@entities/job';
 import type { RunItemSnapshot, RunSnapshotV1 } from '@entities/run-session';
-import { captureRunSnapshot, restoreRunSnapshot } from '@entities/run-session';
+import { captureRunSnapshot, festivalBallsFromSnapshot, restoreRunSnapshot } from '@entities/run-session';
 import { getStageMaxLevel } from '@entities/stage';
 
+import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
+import { STORY_BOSS_HP } from './story/story-data';
 import {
   BLEED_HEAL_CAP_PER_SEC_PCT,
   DEATH_TRANSITION_SEC,
@@ -177,6 +179,8 @@ interface ScheduledAction {
 }
 
 /** 預設純 TypeScript 戰鬥模擬器實作 */
+const RUN_PICKUP_KINDS = new Set(['gem', 'meat', 'zeny', 'chest', 'gear', 'card', 'egg', 'jewel', 'ball', 'shrine']);
+
 export class DefaultBattleSimulator implements BattleSimulator {
   private config!: BattleInitConfig;
   private rng: () => number = Math.random;
@@ -893,6 +897,42 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return this.summary!;
   }
 
+  moveStoryPlayer(x: number, y: number): BattleState {
+    if (this.config.isStory && !this.summary) {
+      this.playerX = x;
+      this.playerY = y;
+      this.playerVx = 0;
+      this.playerVy = 0;
+    }
+    return this.getState();
+  }
+
+  spawnStoryBoss(id: string, x: number, y: number): BattleState {
+    if (!this.config.isStory || this.summary) return this.getState();
+    const { script } = this.waveState;
+    const boss = createRuntimeMonster({
+      id: this.nextEntityId++, defId: id, x, y, elapsedSec: this.elapsedMs / 1000,
+      difficulty: this.difficulty, stageTier: script.stageTier, gemExpMult: script.gemExpMult, elite: false,
+    });
+    if (boss && (boss.tier === 'mini' || boss.tier === 'mvp')) {
+      const health = STORY_BOSS_HP[id];
+      if (health) boss.maxHp = boss.hp = health;
+      this.monsters.push(boss);
+      this.events.push({ type: 'boss_announce', defId: id, tier: boss.tier, x, y });
+    }
+    return this.getState();
+  }
+
+  completeStory(): BattleState {
+    if (this.config.isStory && !this.summary) {
+      for (const pickup of this.pickups) {
+        if (!pickup.dead && pickup.kind !== 'chest') this.collectPickup(pickup);
+      }
+      this.finishBattle(true, false);
+    }
+    return this.getState();
+  }
+
   toSnapshot(savedAt = Date.now()): RunSnapshotV1 {
     const runItemMap = new Map<string, RunItemSnapshot>();
     for (const [id, entry] of Object.entries(this.runItems)) {
@@ -922,13 +962,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const pickups = this.pickups
       .filter((p) => !p.dead)
       .map((p) => ({
-        kind: p.kind,
+        kind: p.kind === 'gear' ? 'loot' : p.kind === 'jewel' ? 'drop' : p.kind,
         x: p.x,
         y: p.y,
         value: p.value,
-        ...(p.itemId !== undefined ? { itemId: p.itemId } : {}),
+        ...(p.itemId !== undefined ? { ref: p.itemId } : {}),
         ...(p.quality !== undefined ? { quality: p.quality } : {}),
-        ...(p.jewelKey !== undefined ? { jewelKey: p.jewelKey } : {}),
+        ...(p.jewelKey !== undefined ? { jewel: p.jewelKey } : {}),
+        ...(p.ballIndex !== undefined ? { ball: p.ballIndex } : {}),
       }));
 
     return captureRunSnapshot(
@@ -969,7 +1010,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         passives: Object.entries(this.passives),
         passiveRank: Object.entries(this.passiveRanks),
         runItems: runItemMap,
-        runLoot: this.lootGear.map((g) => ({ ...g })),
+        runLoot: this.lootGear.map((gear) => ({ ...gear, id: gear.itemId ?? gear['id'] })),
         runCards: [...this.lootCards],
         runEggs: [...this.lootEggs],
         runJewels: [...this.lootJewels],
@@ -984,6 +1025,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       },
       savedAt,
       {
+        hand: savePickerHand(this.pendingPicker),
         levelUp: this.phase === 'picker',
         openingChest: this.pendingPicker?.source === 'chest',
         bankOpen: this.pendingPicker?.source === 'bank',
@@ -1022,6 +1064,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (snap.nextEliteAt !== undefined) {
       this.waveState.nextEliteAtSec = snap.nextEliteAt;
     }
+
+    for (const id of Object.keys(this.perksLeft) as PerkId[]) {
+      this.perksLeft[id] = readPerkCount(snap.perks?.['left'], id, this.perksLeft[id]);
+    }
+    const banished = snap.perks?.['banished'];
+    if (Array.isArray(banished)) for (const id of banished) if (typeof id === 'string') this.banishedIds.add(id);
+    const focused = snap.perks?.['focused'];
+    if (Array.isArray(focused)) for (const id of focused) if (typeof id === 'string') this.focusedIds.add(id);
 
     this.playerX = snap.player.x;
     this.playerY = snap.player.y;
@@ -1076,7 +1126,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.lootCards = [...snap.runCards];
     this.lootEggs = [...(snap.runEggs ?? [])];
     this.lootJewels = (snap.runJewels ?? []).filter((j): j is string => typeof j === 'string');
-    this.lootBalls = [...(snap.runBalls ?? [])];
+    this.lootBalls = [...festivalBallsFromSnapshot(snap)];
     this.mvpsDefeated = [...(snap.mvpsKilled ?? [])];
 
     this.killsByMonster = {};
@@ -1126,17 +1176,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     for (const p of snap.pickups) {
-      const kind = p['kind'];
-      if (typeof kind !== 'string') continue;
+      const rawKind = p['kind'];
+      const kind = rawKind === 'loot' ? 'gear' : rawKind === 'drop' ? 'jewel' : rawKind;
+      if (typeof kind !== 'string' || !RUN_PICKUP_KINDS.has(kind)) continue;
+      const itemId = p['ref'] ?? p['itemId'];
+      const jewel = p['jewel'] ?? p['jewelKey'];
+      const ball = p['ball'] ?? p['ballIndex'];
       this.pickups.push({
         id: this.nextEntityId++,
         kind: kind as RuntimePickup['kind'],
         x: typeof p['x'] === 'number' ? p['x'] : this.playerX,
         y: typeof p['y'] === 'number' ? p['y'] : this.playerY,
         value: typeof p['value'] === 'number' ? p['value'] : 0,
-        itemId: typeof p['itemId'] === 'number' ? p['itemId'] : undefined,
+        itemId: typeof itemId === 'number' ? itemId : undefined,
         quality: typeof p['quality'] === 'number' ? p['quality'] : undefined,
-        jewelKey: typeof p['jewelKey'] === 'string' ? p['jewelKey'] : undefined,
+        jewelKey: typeof jewel === 'string' ? jewel : undefined,
+        ballIndex: ball === 0 || ball === 1 || ball === 2 ? ball : undefined,
         magnetizing: false,
         vacuum: false,
         dead: false,
@@ -1147,6 +1202,21 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.recomputeStats(false);
     this.hp = Math.max(1, Math.min(this.stats.maxHp, snap.hp ?? this.stats.maxHp));
 
+    const hand = loadPickerHand(snap.hand);
+    if (hand) {
+      this.pendingPicker = createPickerState({
+        ...hand,
+        rerollsLeft: this.perksLeft.reroll,
+        banishesLeft: this.perksLeft.banish,
+        focusesLeft: this.perksLeft.focus,
+        focusedIds: this.focusedIds,
+        banishedIds: this.banishedIds,
+      });
+      this.phase = 'picker';
+      this.pendingChestCost = hand.source === 'chest' ? hand.chestCost ?? 0 : 0;
+    } else if (this.pendingLevelUps > 0 && !this.isBankMode()) {
+      this.openLevelPicker('level');
+    }
     return this.getState();
   }
 
