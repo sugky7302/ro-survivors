@@ -97,7 +97,7 @@ export interface PassiveSkillSpec {
 export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   "bash": {
     "id": "bash",
-    "name": "狂擊",
+    "name": "Bash",
     "icon": "sm_bash",
     "type": "single",
     "tags": [
@@ -130,7 +130,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "magnum": {
     "id": "magnum",
-    "name": "怒爆",
+    "name": "Magnum Break",
     "icon": "sm_magnum",
     "type": "aoe",
     "tags": [
@@ -163,7 +163,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "sword_dance": {
     "id": "sword_dance",
-    "name": "劍舞",
+    "name": "Sword Dance",
     "icon": "kn_brandishspear",
     "type": "aoe",
     "tags": [
@@ -197,7 +197,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "provoke": {
     "id": "provoke",
-    "name": "挑釁",
+    "name": "Provoke",
     "icon": "sm_provoke",
     "type": "control",
     "tags": [
@@ -241,7 +241,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "demoralizing_shout": {
     "id": "demoralizing_shout",
-    "name": "降低士氣的吶喊",
+    "name": "Demoralizing Shout",
     "icon": "dc_scream",
     "type": "control",
     "tags": [
@@ -284,7 +284,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "shield_bash": {
     "id": "shield_bash",
-    "name": "盾牌衝擊",
+    "name": "Shield Bash",
     "icon": "sm_shieldbash",
     "type": "projectile",
     "tags": [
@@ -328,7 +328,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "endure": {
     "id": "endure",
-    "name": "霸體",
+    "name": "Endure",
     "icon": "sm_endure",
     "type": "buff",
     "tags": [
@@ -359,7 +359,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "hp_recovery": {
     "id": "hp_recovery",
-    "name": "快速恢復",
+    "name": "Increase HP Recovery",
     "icon": "sm_recovery",
     "type": "buff",
     "tags": [
@@ -389,7 +389,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "firebolt": {
     "id": "firebolt",
-    "name": "火箭術",
+    "name": "Fire Bolt",
     "icon": "mg_firebolt",
     "type": "multi",
     "tags": [
@@ -427,7 +427,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "coldbolt": {
     "id": "coldbolt",
-    "name": "冰箭術",
+    "name": "Cold Bolt",
     "icon": "mg_coldbolt",
     "type": "multi",
     "tags": [
@@ -465,7 +465,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "lightning": {
     "id": "lightning",
-    "name": "雷擊術",
+    "name": "Lightning Bolt",
     "icon": "mg_lightningbolt",
     "type": "multi",
     "tags": [
@@ -500,7 +500,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "soul_strike": {
     "id": "soul_strike",
-    "name": "聖靈召喚",
+    "name": "Soul Strike",
     "icon": "mg_soulstrike",
     "type": "multi",
     "tags": [
@@ -538,7 +538,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "napalm": {
     "id": "napalm",
-    "name": "心靈爆破",
+    "name": "Napalm Beat",
     "icon": "mg_napalmbeat",
     "type": "aoe",
     "tags": [
@@ -577,7 +577,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "fire_wall": {
     "id": "fire_wall",
-    "name": "火焰之壁",
+    "name": "Fire Wall",
     "icon": "mg_firewall",
     "type": "zone",
     "tags": [
@@ -617,7 +617,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "frost_diver": {
     "id": "frost_diver",
-    "name": "冰凍術",
+    "name": "Frost Diver",
     "icon": "mg_frostdiver",
     "type": "single",
     "tags": [
@@ -661,7 +661,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "sight": {
     "id": "sight",
-    "name": "火狩",
+    "name": "Sight",
     "icon": "mg_sight",
     "type": "orbit",
     "tags": [
@@ -695,7 +695,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "thunderstorm": {
     "id": "thunderstorm",
-    "name": "雷爆術",
+    "name": "Thunderstorm",
     "icon": "mg_thunderstorm",
     "type": "aoe",
     "tags": [
@@ -727,7 +727,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "double_strafe": {
     "id": "double_strafe",
-    "name": "二連矢",
+    "name": "Double Strafe",
     "icon": "ac_double",
     "type": "projectile",
     "tags": [
@@ -772,7 +772,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "arrow_shower": {
     "id": "arrow_shower",
-    "name": "箭雨",
+    "name": "Arrow Shower",
     "icon": "ac_shower",
     "type": "aoe",
     "tags": [
@@ -806,7 +806,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "arrow_rain": {
     "id": "arrow_rain",
-    "name": "箭矢暴雨",
+    "name": "Arrow Rain",
     "icon": "ac_arrowrain",
     "type": "aoe",
     "tags": [
@@ -842,7 +842,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "retreat": {
     "id": "retreat",
-    "name": "撤退",
+    "name": "Retirada",
     "icon": "ac_retreat",
     "type": "single",
     "tags": [
@@ -875,7 +875,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "arcane_shot": {
     "id": "arcane_shot",
-    "name": "奧術射擊",
+    "name": "Arcane Shot",
     "icon": "ac_arcaneshot",
     "type": "single",
     "tags": [
@@ -911,7 +911,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "fire_arrow": {
     "id": "fire_arrow",
-    "name": "火焰箭",
+    "name": "Flecha ígnea",
     "icon": "ac_firearrow",
     "type": "aoe",
     "tags": [
@@ -950,7 +950,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "arrow_repel": {
     "id": "arrow_repel",
-    "name": "衝鋒箭",
+    "name": "Arrow Repel",
     "icon": "ac_chargearrow",
     "type": "projectile",
     "tags": [
@@ -991,7 +991,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "concentration": {
     "id": "concentration",
-    "name": "心神凝聚",
+    "name": "Improve Concentration",
     "icon": "ac_concentration",
     "type": "buff",
     "tags": [
@@ -1021,7 +1021,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "heal": {
     "id": "heal",
-    "name": "治癒術",
+    "name": "Heal",
     "icon": "al_heal",
     "type": "aoe",
     "tags": [
@@ -1055,7 +1055,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "holy_light": {
     "id": "holy_light",
-    "name": "神聖之光",
+    "name": "Holy Light",
     "icon": "al_holylight",
     "type": "multi",
     "tags": [
@@ -1090,7 +1090,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "ruwach": {
     "id": "ruwach",
-    "name": "光獵",
+    "name": "Ruwach",
     "icon": "al_ruwach",
     "type": "orbit",
     "tags": [
@@ -1124,7 +1124,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "decrease_agi": {
     "id": "decrease_agi",
-    "name": "緩速術",
+    "name": "Decrease AGI",
     "icon": "al_decagi",
     "type": "control",
     "tags": [
@@ -1164,7 +1164,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "signum_crucis": {
     "id": "signum_crucis",
-    "name": "天使之光",
+    "name": "Signum Crucis",
     "icon": "al_crucis",
     "type": "zone",
     "tags": [
@@ -1206,7 +1206,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "aqua_benedicta": {
     "id": "aqua_benedicta",
-    "name": "天使之淚",
+    "name": "Aqua Benedicta",
     "icon": "al_holywater",
     "type": "zone",
     "tags": [
@@ -1248,7 +1248,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "blessing": {
     "id": "blessing",
-    "name": "天使之賜福",
+    "name": "Blessing",
     "icon": "al_blessing",
     "type": "buff",
     "tags": [
@@ -1283,7 +1283,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "holy_smite": {
     "id": "holy_smite",
-    "name": "神聖重擊",
+    "name": "Golpe sagrado",
     "icon": "pr_macemastery",
     "type": "single",
     "tags": [
@@ -1331,7 +1331,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "envenom": {
     "id": "envenom",
-    "name": "施毒",
+    "name": "Envenom",
     "icon": "tf_poison",
     "type": "single",
     "tags": [
@@ -1371,7 +1371,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "sand_attack": {
     "id": "sand_attack",
-    "name": "噴砂",
+    "name": "Sand Attack",
     "icon": "tf_sprinklesand",
     "type": "aoe",
     "tags": [
@@ -1412,7 +1412,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "throw_stone": {
     "id": "throw_stone",
-    "name": "投擲石頭",
+    "name": "Throw Stone",
     "icon": "tf_throwstone",
     "type": "projectile",
     "tags": [
@@ -1459,7 +1459,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "hiding": {
     "id": "hiding",
-    "name": "隱匿",
+    "name": "Hiding",
     "icon": "tf_hiding",
     "type": "buff",
     "tags": [
@@ -1489,7 +1489,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "poison_bomb": {
     "id": "poison_bomb",
-    "name": "毒藥瓶",
+    "name": "Poison Bomb",
     "icon": "tf_poisonbomb",
     "type": "aoe",
     "tags": [
@@ -1536,7 +1536,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "shadowstep": {
     "id": "shadowstep",
-    "name": "影步",
+    "name": "Shadowstep",
     "icon": "tf_shadowstep",
     "type": "buff",
     "tags": [
@@ -1573,7 +1573,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "fan_of_knives": {
     "id": "fan_of_knives",
-    "name": "飛刀扇",
+    "name": "Fan of Knives",
     "icon": "tf_fanofknives",
     "type": "aoe",
     "tags": [
@@ -1610,7 +1610,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "caltrops": {
     "id": "caltrops",
-    "name": "撒菱",
+    "name": "Caltrops",
     "icon": "tf_caltrops",
     "type": "zone",
     "tags": [
@@ -1650,7 +1650,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "mammonite": {
     "id": "mammonite",
-    "name": "金錢攻擊",
+    "name": "Mammonite",
     "icon": "mc_mammonite",
     "type": "single",
     "tags": [
@@ -1690,7 +1690,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "cart_revolution": {
     "id": "cart_revolution",
-    "name": "手推車攻擊",
+    "name": "Cart Revolution",
     "icon": "mc_cartrevolution",
     "type": "aoe",
     "tags": [
@@ -1727,7 +1727,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "crazy_uproar": {
     "id": "crazy_uproar",
-    "name": "大聲吶喊",
+    "name": "Crazy Uproar",
     "icon": "mc_loud",
     "type": "buff",
     "tags": [
@@ -1749,7 +1749,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "enlarge_weight": {
     "id": "enlarge_weight",
-    "name": "負重量上升",
+    "name": "Enlarge Weight Limit",
     "icon": "mc_inccarry",
     "type": "buff",
     "tags": [
@@ -1772,7 +1772,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "zeny_rain": {
     "id": "zeny_rain",
-    "name": "金幣雨",
+    "name": "Zeny Rain",
     "icon": "mc_zenyrain",
     "type": "aoe",
     "tags": [
@@ -1809,7 +1809,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "cart_rush": {
     "id": "cart_rush",
-    "name": "手推車衝撞",
+    "name": "Cart Rush",
     "icon": "mc_cartrush",
     "type": "aoe",
     "tags": [
@@ -1836,7 +1836,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "vending": {
     "id": "vending",
-    "name": "露天商店",
+    "name": "Vending",
     "icon": "mc_vending",
     "type": "zone",
     "tags": [
@@ -1876,7 +1876,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "tornado_kick": {
     "id": "tornado_kick",
-    "name": "迴旋踢",
+    "name": "Tornado Kick",
     "icon": "tk_stormkick",
     "type": "aoe",
     "tags": [
@@ -1907,7 +1907,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "heel_drop": {
     "id": "heel_drop",
-    "name": "砸踢",
+    "name": "Heel Drop",
     "icon": "tk_downkick",
     "type": "single",
     "tags": [
@@ -1948,7 +1948,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "roundhouse": {
     "id": "roundhouse",
-    "name": "轉身踢",
+    "name": "Roundhouse",
     "icon": "tk_turnkick",
     "type": "aoe",
     "tags": [
@@ -1979,7 +1979,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "counter_kick": {
     "id": "counter_kick",
-    "name": "還擊踢",
+    "name": "Counter Kick",
     "icon": "tk_counter",
     "type": "aoe",
     "tags": [
@@ -2008,7 +2008,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "sprint": {
     "id": "sprint",
-    "name": "跑步",
+    "name": "Sprint",
     "icon": "tk_run",
     "type": "buff",
     "tags": [
@@ -2038,7 +2038,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "shuriken": {
     "id": "shuriken",
-    "name": "投擲飛鏢",
+    "name": "Throw Shuriken",
     "icon": "nj_syuriken",
     "type": "projectile",
     "tags": [
@@ -2074,7 +2074,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "kunai": {
     "id": "kunai",
-    "name": "投擲飛刀",
+    "name": "Throw Kunai",
     "icon": "nj_kunai",
     "type": "projectile",
     "tags": [
@@ -2111,7 +2111,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "huuma": {
     "id": "huuma",
-    "name": "投擲風魔飛鏢",
+    "name": "Throw Huuma Shuriken",
     "icon": "nj_huuma",
     "type": "projectile",
     "tags": [
@@ -2150,7 +2150,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "flaming_petals": {
     "id": "flaming_petals",
-    "name": "火炎花",
+    "name": "Flaming Petals",
     "icon": "nj_kouenka",
     "type": "aoe",
     "tags": [
@@ -2182,7 +2182,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "lightning_strike": {
     "id": "lightning_strike",
-    "name": "雷擊碎",
+    "name": "Lightning Strike",
     "icon": "nj_raigekisai",
     "type": "aoe",
     "tags": [
@@ -2212,7 +2212,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "triple_action": {
     "id": "triple_action",
-    "name": "三連攻擊",
+    "name": "Triple Action",
     "icon": "gs_tripleaction",
     "type": "projectile",
     "tags": [
@@ -2249,7 +2249,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "rapid_shower": {
     "id": "rapid_shower",
-    "name": "五連擊",
+    "name": "Rapid Shower",
     "icon": "gs_rapidshower",
     "type": "projectile",
     "tags": [
@@ -2286,7 +2286,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "spread_attack": {
     "id": "spread_attack",
-    "name": "火力全開",
+    "name": "Spread Attack",
     "icon": "gs_spreadattack",
     "type": "aoe",
     "tags": [
@@ -2318,7 +2318,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "desperado": {
     "id": "desperado",
-    "name": "亡命之徒",
+    "name": "Desperado",
     "icon": "gs_desperado",
     "type": "aoe",
     "tags": [
@@ -2350,7 +2350,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "ground_drift": {
     "id": "ground_drift",
-    "name": "四面埋伏",
+    "name": "Ground Drift",
     "icon": "gs_grounddrift",
     "type": "aoe",
     "tags": [
@@ -2388,7 +2388,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "tracking": {
     "id": "tracking",
-    "name": "百步穿楊",
+    "name": "Tracking",
     "icon": "gs_tracking",
     "type": "single",
     "tags": [
@@ -2418,7 +2418,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_bow": {
     "id": "atk_bow",
-    "name": "攻擊：弓",
+    "name": "Ataque: Arco",
     "icon": "",
     "type": "projectile",
     "tags": [
@@ -2453,7 +2453,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_gun": {
     "id": "atk_gun",
-    "name": "攻擊：槍",
+    "name": "Ataque: Arma de fuego",
     "icon": "",
     "type": "projectile",
     "tags": [
@@ -2490,7 +2490,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_shuriken": {
     "id": "atk_shuriken",
-    "name": "攻擊：風魔手裡劍",
+    "name": "Ataque: Huuma",
     "icon": "",
     "type": "projectile",
     "tags": [
@@ -2527,7 +2527,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_rod": {
     "id": "atk_rod",
-    "name": "攻擊：法杖",
+    "name": "Ataque: Báculo",
     "icon": "",
     "type": "projectile",
     "tags": [
@@ -2563,7 +2563,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_infused": {
     "id": "atk_infused",
-    "name": "攻擊：屬性附加",
+    "name": "Ataque: Infusión elemental",
     "icon": "",
     "type": "projectile",
     "tags": [
@@ -2599,7 +2599,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_infused_melee": {
     "id": "atk_infused_melee",
-    "name": "攻擊：屬性附加（近戰）",
+    "name": "Ataque: Infusión elemental (cuerpo a cuerpo)",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2629,7 +2629,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_sword": {
     "id": "atk_sword",
-    "name": "攻擊：劍",
+    "name": "Ataque: Espada",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2660,7 +2660,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_twohand": {
     "id": "atk_twohand",
-    "name": "攻擊：雙手劍",
+    "name": "Ataque: Espada a dos manos",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2691,7 +2691,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_axe": {
     "id": "atk_axe",
-    "name": "攻擊：斧",
+    "name": "Ataque: Hacha",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2725,7 +2725,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_axe2": {
     "id": "atk_axe2",
-    "name": "攻擊：雙手斧",
+    "name": "Ataque: Hacha a dos manos",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2759,7 +2759,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_spear": {
     "id": "atk_spear",
-    "name": "攻擊：長矛",
+    "name": "Ataque: Lanza",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2790,7 +2790,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_lance": {
     "id": "atk_lance",
-    "name": "攻擊：雙手長矛",
+    "name": "Ataque: Lanza a dos manos",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2821,7 +2821,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_dagger": {
     "id": "atk_dagger",
-    "name": "攻擊：短劍",
+    "name": "Ataque: Daga",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2852,7 +2852,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_blunt": {
     "id": "atk_blunt",
-    "name": "攻擊：鈍器",
+    "name": "Ataque: Maza",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2886,7 +2886,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_fist": {
     "id": "atk_fist",
-    "name": "攻擊：拳頭",
+    "name": "Ataque: Puños",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2916,7 +2916,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_katar": {
     "id": "atk_katar",
-    "name": "攻擊：拳刃",
+    "name": "Ataque: Katar",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2947,7 +2947,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_knuckle": {
     "id": "atk_knuckle",
-    "name": "攻擊：拳套",
+    "name": "Ataque: Nudillos",
     "icon": "",
     "type": "single",
     "tags": [
@@ -2977,7 +2977,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_book": {
     "id": "atk_book",
-    "name": "攻擊：書",
+    "name": "Ataque: Libro",
     "icon": "",
     "type": "single",
     "tags": [
@@ -3011,7 +3011,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_instrument": {
     "id": "atk_instrument",
-    "name": "攻擊：樂器",
+    "name": "Ataque: Instrumento",
     "icon": "",
     "type": "projectile",
     "tags": [
@@ -3047,7 +3047,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "atk_whip": {
     "id": "atk_whip",
-    "name": "攻擊：鞭子",
+    "name": "Ataque: Látigo",
     "icon": "",
     "type": "single",
     "tags": [
@@ -3078,7 +3078,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "brandish_spear": {
     "id": "brandish_spear",
-    "name": "騎乘攻擊",
+    "name": "Brandish Spear",
     "icon": "pr_brandishspear",
     "type": "aoe",
     "tags": [
@@ -3110,7 +3110,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "charge_attack": {
     "id": "charge_attack",
-    "name": "衝鋒攻擊",
+    "name": "Charge Attack",
     "icon": "kn_chargeatk",
     "type": "single",
     "tags": [
@@ -3143,7 +3143,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "pierce": {
     "id": "pierce",
-    "name": "連刺攻擊",
+    "name": "Pierce",
     "icon": "kn_pierce",
     "type": "single",
     "tags": [
@@ -3181,7 +3181,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "spear_boomerang": {
     "id": "spear_boomerang",
-    "name": "投擲長矛攻擊",
+    "name": "Spear Boomerang",
     "icon": "kn_spearboomerang",
     "type": "projectile",
     "tags": [
@@ -3220,7 +3220,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "auto_counter": {
     "id": "auto_counter",
-    "name": "反擊",
+    "name": "Counter Attack",
     "icon": "kn_autocounter",
     "type": "aoe",
     "tags": [
@@ -3252,7 +3252,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "bowling_bash": {
     "id": "bowling_bash",
-    "name": "怪物互擊",
+    "name": "Bowling Bash",
     "icon": "kn_bowlingbash",
     "type": "single",
     "tags": [
@@ -3279,7 +3279,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "spear_quicken": {
     "id": "spear_quicken",
-    "name": "長矛加速術",
+    "name": "Spear Quicken",
     "icon": "cr_spearquicken",
     "type": "buff",
     "tags": [
@@ -3310,7 +3310,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "shield_charge": {
     "id": "shield_charge",
-    "name": "盾擊",
+    "name": "Shield Charge",
     "icon": "cr_shieldcharge",
     "type": "aoe",
     "tags": [
@@ -3346,7 +3346,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "holy_cross": {
     "id": "holy_cross",
-    "name": "聖十字攻擊",
+    "name": "Holy Cross",
     "icon": "cr_holycross",
     "type": "single",
     "tags": [
@@ -3384,7 +3384,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "grand_cross": {
     "id": "grand_cross",
-    "name": "聖錘 十字星",
+    "name": "Grand Cross",
     "icon": "cr_grandcross",
     "type": "aoe",
     "tags": [
@@ -3418,7 +3418,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "shield_boomerang": {
     "id": "shield_boomerang",
-    "name": "迴旋盾擊",
+    "name": "Shield Boomerang",
     "icon": "cr_shieldboomerang",
     "type": "projectile",
     "tags": [
@@ -3461,7 +3461,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "auto_guard": {
     "id": "auto_guard",
-    "name": "自動防禦",
+    "name": "Auto Guard",
     "icon": "cr_autoguard",
     "type": "buff",
     "tags": [
@@ -3493,7 +3493,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "meteor_storm": {
     "id": "meteor_storm",
-    "name": "隕石術",
+    "name": "Meteor Storm",
     "icon": "wz_meteor",
     "type": "aoe",
     "tags": [
@@ -3541,7 +3541,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "fire_pillar": {
     "id": "fire_pillar",
-    "name": "火柱攻擊",
+    "name": "Fire Pillar",
     "icon": "wz_firepillar",
     "type": "aoe",
     "tags": [
@@ -3579,7 +3579,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "frost_nova": {
     "id": "frost_nova",
-    "name": "霜凍之術",
+    "name": "Frost Nova",
     "icon": "wz_frostnova",
     "type": "aoe",
     "tags": [
@@ -3621,7 +3621,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "storm_gust": {
     "id": "storm_gust",
-    "name": "暴風雪",
+    "name": "Storm Gust",
     "icon": "wz_stormgust",
     "type": "aoe",
     "tags": [
@@ -3668,7 +3668,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "jupitel_thunder": {
     "id": "jupitel_thunder",
-    "name": "雷鳴術",
+    "name": "Jupitel Thunder",
     "icon": "wz_jupitel",
     "type": "projectile",
     "tags": [
@@ -3709,7 +3709,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "lord_of_vermilion": {
     "id": "lord_of_vermilion",
-    "name": "怒雷強擊",
+    "name": "Lord of Vermilion",
     "icon": "wz_vermilion",
     "type": "aoe",
     "tags": [
@@ -3754,7 +3754,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "volcano": {
     "id": "volcano",
-    "name": "火元素領域",
+    "name": "Volcano",
     "icon": "sa_volcano",
     "type": "zone",
     "tags": [
@@ -3785,7 +3785,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "deluge": {
     "id": "deluge",
-    "name": "水元素領域",
+    "name": "Deluge",
     "icon": "sa_deluge",
     "type": "zone",
     "tags": [
@@ -3816,7 +3816,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "earth_spike": {
     "id": "earth_spike",
-    "name": "地震術",
+    "name": "Earth Spike",
     "icon": "wz_earthspike",
     "type": "multi",
     "tags": [
@@ -3855,7 +3855,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "heavens_drive": {
     "id": "heavens_drive",
-    "name": "崩裂術",
+    "name": "Heaven's Drive",
     "icon": "wz_heavendrive",
     "type": "aoe",
     "tags": [
@@ -3891,7 +3891,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "hindsight": {
     "id": "hindsight",
-    "name": "自動念咒",
+    "name": "Hindsight",
     "icon": "sa_autospell",
     "type": "buff",
     "tags": [
@@ -3921,7 +3921,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "abracadabra": {
     "id": "abracadabra",
-    "name": "隨機技能",
+    "name": "Abracadabra",
     "icon": "sa_abracadabra",
     "type": "aoe",
     "tags": [
@@ -3947,7 +3947,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "blitz_beat": {
     "id": "blitz_beat",
-    "name": "閃電衝擊",
+    "name": "Blitz Beat",
     "icon": "ht_blitzbeat",
     "type": "multi",
     "tags": [
@@ -3976,7 +3976,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "detecting": {
     "id": "detecting",
-    "name": "獵鷹尋敵",
+    "name": "Detecting",
     "icon": "ht_detecting",
     "type": "control",
     "tags": [
@@ -4010,7 +4010,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "claymore_trap": {
     "id": "claymore_trap",
-    "name": "爆散陷阱",
+    "name": "Claymore Trap",
     "icon": "ht_claymoretrap",
     "type": "zone",
     "tags": [
@@ -4040,7 +4040,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "sandman": {
     "id": "sandman",
-    "name": "睡魔陷阱",
+    "name": "Sandman",
     "icon": "ht_sandman",
     "type": "control",
     "tags": [
@@ -4073,7 +4073,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "beast_strafing": {
     "id": "beast_strafing",
-    "name": "動物猛擊",
+    "name": "Beast Strafing",
     "icon": "ht_beastbane",
     "type": "projectile",
     "tags": [
@@ -4109,7 +4109,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "phantasmic_arrow": {
     "id": "phantasmic_arrow",
-    "name": "幻影箭",
+    "name": "Phantasmic Arrow",
     "icon": "ht_phantasmic",
     "type": "projectile",
     "tags": [
@@ -4148,7 +4148,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "arrow_vulcan": {
     "id": "arrow_vulcan",
-    "name": "奧義箭亂舞",
+    "name": "Arrow Vulcan",
     "icon": "cg_arrowvulcan",
     "type": "projectile",
     "tags": [
@@ -4184,7 +4184,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "dissonance": {
     "id": "dissonance",
-    "name": "不諧和音",
+    "name": "Dissonance",
     "icon": "ba_dissonance",
     "type": "aoe",
     "tags": [
@@ -4219,7 +4219,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "lullaby": {
     "id": "lullaby",
-    "name": "搖籃曲",
+    "name": "Lullaby",
     "icon": "bd_lullaby",
     "type": "control",
     "tags": [
@@ -4244,7 +4244,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "lokis_veil": {
     "id": "lokis_veil",
-    "name": "洛奇的悲鳴",
+    "name": "Loki's Veil",
     "icon": "bd_rokisweil",
     "type": "control",
     "tags": [
@@ -4270,7 +4270,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "drum_battlefield": {
     "id": "drum_battlefield",
-    "name": "戰鼓震天",
+    "name": "A Drum on the Battlefield",
     "icon": "bd_drumbattlefield",
     "type": "buff",
     "tags": [
@@ -4293,7 +4293,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "siegfried": {
     "id": "siegfried",
-    "name": "不死神齊格弗里德",
+    "name": "Invulnerable Siegfried",
     "icon": "bd_siegfried",
     "type": "buff",
     "tags": [
@@ -4316,7 +4316,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "sanctuary": {
     "id": "sanctuary",
-    "name": "光耀之堂",
+    "name": "Sanctuary",
     "icon": "pr_sanctuary",
     "type": "zone",
     "tags": [
@@ -4345,7 +4345,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "safety_wall": {
     "id": "safety_wall",
-    "name": "暗之障壁",
+    "name": "Safety Wall",
     "icon": "pr_safetywall",
     "type": "buff",
     "tags": [
@@ -4368,7 +4368,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "benedictio": {
     "id": "benedictio",
-    "name": "聖母之祈福",
+    "name": "Benedictio",
     "icon": "pr_benedictio",
     "type": "aoe",
     "tags": [
@@ -4402,7 +4402,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "magnus_exorcismus": {
     "id": "magnus_exorcismus",
-    "name": "十字驅魔攻擊",
+    "name": "Magnus Exorcismus",
     "icon": "pr_magnus",
     "type": "aoe",
     "tags": [
@@ -4435,7 +4435,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "impositio": {
     "id": "impositio",
-    "name": "神威祈福",
+    "name": "Impositio Manus",
     "icon": "pr_impositio",
     "type": "buff",
     "tags": [
@@ -4458,7 +4458,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "magnificat": {
     "id": "magnificat",
-    "name": "聖母之頌歌",
+    "name": "Magnificat",
     "icon": "pr_magnificat",
     "type": "buff",
     "tags": [
@@ -4489,7 +4489,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "call_spirits": {
     "id": "call_spirits",
-    "name": "蓄氣",
+    "name": "Call Spirits",
     "icon": "mo_callspirits",
     "type": "orbit",
     "tags": [
@@ -4528,7 +4528,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "finger_offensive": {
     "id": "finger_offensive",
-    "name": "彈指神通",
+    "name": "Finger Offensive",
     "icon": "mo_fingeroffensive",
     "type": "projectile",
     "tags": [
@@ -4569,7 +4569,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "chain_combo": {
     "id": "chain_combo",
-    "name": "連環全身掌",
+    "name": "Chain Combo",
     "icon": "mo_chaincombo",
     "type": "single",
     "tags": [
@@ -4605,7 +4605,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "combo_finish": {
     "id": "combo_finish",
-    "name": "猛龍誇強",
+    "name": "Combo Finish",
     "icon": "mo_combofinish",
     "type": "aoe",
     "tags": [
@@ -4644,7 +4644,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "fury": {
     "id": "fury",
-    "name": "爆氣",
+    "name": "Fury",
     "icon": "mo_explosionspirits",
     "type": "buff",
     "tags": [
@@ -4667,7 +4667,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "asura_strike": {
     "id": "asura_strike",
-    "name": "阿修羅霸凰拳",
+    "name": "Asura Strike",
     "icon": "mo_extremityfist",
     "type": "single",
     "tags": [
@@ -4703,7 +4703,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "sonic_blow": {
     "id": "sonic_blow",
-    "name": "音速投擲",
+    "name": "Sonic Blow",
     "icon": "as_sonicblow",
     "type": "single",
     "tags": [
@@ -4741,7 +4741,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "grimtooth": {
     "id": "grimtooth",
-    "name": "無影之牙",
+    "name": "Grimtooth",
     "icon": "as_grimtooth",
     "type": "aoe",
     "tags": [
@@ -4773,7 +4773,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "enchant_poison": {
     "id": "enchant_poison",
-    "name": "塗毒",
+    "name": "Enchant Poison",
     "icon": "as_enchantpoison",
     "type": "buff",
     "tags": [
@@ -4796,7 +4796,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "venom_dust": {
     "id": "venom_dust",
-    "name": "病毒散撥",
+    "name": "Venom Dust",
     "icon": "as_venomdust",
     "type": "zone",
     "tags": [
@@ -4825,7 +4825,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "cloaking": {
     "id": "cloaking",
-    "name": "偽裝",
+    "name": "Cloaking",
     "icon": "as_cloaking",
     "type": "buff",
     "tags": [
@@ -4848,7 +4848,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "venom_knife": {
     "id": "venom_knife",
-    "name": "毒刃",
+    "name": "Venom Knife",
     "icon": "as_venomknife",
     "type": "projectile",
     "tags": [
@@ -4889,7 +4889,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "back_stab": {
     "id": "back_stab",
-    "name": "背刺",
+    "name": "Back Stab",
     "icon": "rg_backstap",
     "type": "single",
     "tags": [
@@ -4915,7 +4915,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "raid": {
     "id": "raid",
-    "name": "潛擊",
+    "name": "Raid",
     "icon": "rg_raid",
     "type": "aoe",
     "tags": [
@@ -4950,7 +4950,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "divest_weapon": {
     "id": "divest_weapon",
-    "name": "卸除武器",
+    "name": "Divest Weapon",
     "icon": "rg_stripweapon",
     "type": "control",
     "tags": [
@@ -4975,7 +4975,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "intimidate": {
     "id": "intimidate",
-    "name": "脅持",
+    "name": "Intimidate",
     "icon": "rg_intimidate",
     "type": "single",
     "tags": [
@@ -5012,7 +5012,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "steal_coin": {
     "id": "steal_coin",
-    "name": "偷錢",
+    "name": "Steal Coin",
     "icon": "rg_stealcoin",
     "type": "single",
     "tags": [
@@ -5042,7 +5042,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "graffiti": {
     "id": "graffiti",
-    "name": "塗鴉",
+    "name": "Graffiti",
     "icon": "rg_graffiti",
     "type": "zone",
     "tags": [
@@ -5071,7 +5071,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "axe_tornado": {
     "id": "axe_tornado",
-    "name": "旋風斧",
+    "name": "Axe Tornado",
     "icon": "nc_axetornado",
     "type": "aoe",
     "tags": [
@@ -5107,7 +5107,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "axe_boomerang": {
     "id": "axe_boomerang",
-    "name": "回力斧",
+    "name": "Axe Boomerang",
     "icon": "nc_axeboomerang",
     "type": "projectile",
     "tags": [
@@ -5150,7 +5150,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "weapon_perfection": {
     "id": "weapon_perfection",
-    "name": "無視體型攻擊",
+    "name": "Weapon Perfection",
     "icon": "bs_weaponperfect",
     "type": "buff",
     "tags": [
@@ -5173,7 +5173,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "rush_quake": {
     "id": "rush_quake",
-    "name": "衝擊震地",
+    "name": "Rush Quake",
     "icon": "mt_rush_quake",
     "type": "aoe",
     "tags": [
@@ -5216,7 +5216,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "greed": {
     "id": "greed",
-    "name": "貪婪",
+    "name": "Greed",
     "icon": "bs_greed",
     "type": "aoe",
     "tags": [
@@ -5249,7 +5249,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "ore_discovery": {
     "id": "ore_discovery",
-    "name": "尋找礦石",
+    "name": "Ore Discovery",
     "icon": "bs_findingore",
     "type": "aoe",
     "tags": [
@@ -5285,7 +5285,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "acid_terror": {
     "id": "acid_terror",
-    "name": "強酸攻擊",
+    "name": "Acid Terror",
     "icon": "am_acidterror",
     "type": "projectile",
     "tags": [
@@ -5326,7 +5326,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "demonstration": {
     "id": "demonstration",
-    "name": "火煙瓶投擲",
+    "name": "Demonstration",
     "icon": "am_demonstration",
     "type": "zone",
     "tags": [
@@ -5355,7 +5355,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "call_homunculus": {
     "id": "call_homunculus",
-    "name": "生命體召喚",
+    "name": "Call Homunculus",
     "icon": "am_callhomun",
     "type": "orbit",
     "tags": [
@@ -5383,7 +5383,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "summon_flora": {
     "id": "summon_flora",
-    "name": "生物調撥",
+    "name": "Summon Flora",
     "icon": "am_cannibalize",
     "type": "zone",
     "tags": [
@@ -5413,7 +5413,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "potion_pitcher": {
     "id": "potion_pitcher",
-    "name": "藥水投擲",
+    "name": "Potion Pitcher",
     "icon": "am_potionpitcher",
     "type": "buff",
     "tags": [
@@ -5436,7 +5436,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "chemical_protection": {
     "id": "chemical_protection",
-    "name": "化學保護",
+    "name": "Chemical Protection",
     "icon": "am_cp_armor",
     "type": "buff",
     "tags": [
@@ -5459,7 +5459,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "warmth_sun": {
     "id": "warmth_sun",
-    "name": "太陽的溫暖",
+    "name": "Warmth of the Sun",
     "icon": "sg_sun_warm",
     "type": "zone",
     "tags": [
@@ -5489,7 +5489,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "solar_burst": {
     "id": "solar_burst",
-    "name": "太陽爆發",
+    "name": "Solar Burst",
     "icon": "sj_solarburst",
     "type": "aoe",
     "tags": [
@@ -5522,7 +5522,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "full_moon_kick": {
     "id": "full_moon_kick",
-    "name": "滿月踢",
+    "name": "Full Moon Kick",
     "icon": "sj_fullmoonkick",
     "type": "aoe",
     "tags": [
@@ -5555,7 +5555,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "new_moon_kick": {
     "id": "new_moon_kick",
-    "name": "新月踢",
+    "name": "New Moon Kick",
     "icon": "sj_newmoonkick",
     "type": "single",
     "tags": [
@@ -5581,7 +5581,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "falling_star": {
     "id": "falling_star",
-    "name": "流星墜落",
+    "name": "Falling Star",
     "icon": "sj_fallingstar",
     "type": "multi",
     "tags": [
@@ -5619,7 +5619,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "union": {
     "id": "union",
-    "name": "太陽和月亮和星星的融合",
+    "name": "Union of the Sun, Moon and Stars",
     "icon": "sg_fusion",
     "type": "buff",
     "tags": [
@@ -5642,7 +5642,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "esma": {
     "id": "esma",
-    "name": "艾斯麻",
+    "name": "Esma",
     "icon": "sl_sma",
     "type": "multi",
     "tags": [
@@ -5680,7 +5680,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "estin": {
     "id": "estin",
-    "name": "艾斯提",
+    "name": "Estin",
     "icon": "sl_stin",
     "type": "aoe",
     "tags": [
@@ -5718,7 +5718,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "estun": {
     "id": "estun",
-    "name": "艾斯敦",
+    "name": "Estun",
     "icon": "sl_stun",
     "type": "single",
     "tags": [
@@ -5760,7 +5760,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "kaizel": {
     "id": "kaizel",
-    "name": "凱易哲",
+    "name": "Kaizel",
     "icon": "sl_kaizel",
     "type": "buff",
     "tags": [
@@ -5783,7 +5783,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "kaahi": {
     "id": "kaahi",
-    "name": "凱阿希",
+    "name": "Kaahi",
     "icon": "sl_kaahi",
     "type": "buff",
     "tags": [
@@ -5806,7 +5806,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   },
   "kaupe": {
     "id": "kaupe",
-    "name": "凱誣僕",
+    "name": "Kaupe",
     "icon": "sl_kaupe",
     "type": "buff",
     "tags": [
@@ -5832,7 +5832,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
 export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   "sword_mastery": {
     "id": "sword_mastery",
-    "name": "單手劍使用熟練度",
+    "name": "Sword Mastery",
     "icon": "sm_sword",
     "stats": {
       "damageMult": 0.08
@@ -5840,7 +5840,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "two_hand": {
     "id": "two_hand",
-    "name": "雙手劍使用熟練度",
+    "name": "Two-Hand Mastery",
     "icon": "sm_twohand",
     "stats": {
       "areaMult": 0.08
@@ -5848,7 +5848,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "auto_berserk": {
     "id": "auto_berserk",
-    "name": "狂暴狀態",
+    "name": "Auto Berserk",
     "icon": "sm_autoberserk",
     "stats": {
       "lowHpDamage": 0.2
@@ -5856,7 +5856,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "sp_recovery": {
     "id": "sp_recovery",
-    "name": "禪心",
+    "name": "Increase SP Recovery",
     "icon": "mg_srecovery",
     "stats": {
       "haste": 0.06
@@ -5864,7 +5864,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "energy_coat": {
     "id": "energy_coat",
-    "name": "能量外套",
+    "name": "Energy Coat",
     "icon": "mg_energycoat",
     "stats": {
       "damageReduction": 0.06
@@ -5872,7 +5872,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "stone_curse": {
     "id": "stone_curse",
-    "name": "石化術",
+    "name": "Stone Curse",
     "icon": "mg_stonecurse",
     "stats": {
       "petrifyChance": 0.02
@@ -5880,7 +5880,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "owls_eye": {
     "id": "owls_eye",
-    "name": "梟之眼",
+    "name": "Owl's Eye",
     "icon": "ac_owl",
     "stats": {
       "critChance": 0.04
@@ -5888,7 +5888,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "vultures_eye": {
     "id": "vultures_eye",
-    "name": "鷹眼",
+    "name": "Vulture's Eye",
     "icon": "ac_vulture",
     "stats": {
       "projSpeedMult": 0.1,
@@ -5897,7 +5897,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "making_arrow": {
     "id": "making_arrow",
-    "name": "製作箭",
+    "name": "Arrow Crafting",
     "icon": "ac_makingarrow",
     "stats": {
       "extraProjectiles": 1
@@ -5905,7 +5905,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "increase_agi": {
     "id": "increase_agi",
-    "name": "加速術",
+    "name": "Increase AGI",
     "icon": "al_incagi",
     "stats": {
       "speedMult": 0.08,
@@ -5914,7 +5914,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "angelus": {
     "id": "angelus",
-    "name": "天使之護",
+    "name": "Angelus",
     "icon": "al_angelus",
     "stats": {
       "armor": 2
@@ -5922,7 +5922,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "divine_protection": {
     "id": "divine_protection",
-    "name": "天使之護",
+    "name": "Divine Protection",
     "icon": "al_dp",
     "stats": {
       "damageReduction": 0.05,
@@ -5931,7 +5931,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "demon_bane": {
     "id": "demon_bane",
-    "name": "天使之擊",
+    "name": "Demon Bane",
     "icon": "al_demonbane",
     "stats": {
       "bossUndeadMult": 0.12
@@ -5939,7 +5939,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "double_attack": {
     "id": "double_attack",
-    "name": "二刀連擊",
+    "name": "Double Attack",
     "icon": "tf_double",
     "stats": {
       "doubleChance": 0.05
@@ -5947,7 +5947,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "improve_dodge": {
     "id": "improve_dodge",
-    "name": "殘影",
+    "name": "Improve Dodge",
     "icon": "tf_miss",
     "stats": {
       "flee": 0.04,
@@ -5956,7 +5956,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "steal": {
     "id": "steal",
-    "name": "偷竊",
+    "name": "Steal",
     "icon": "tf_steal",
     "stats": {
       "extraGemChance": 0.06
@@ -5964,7 +5964,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "overcharge": {
     "id": "overcharge",
-    "name": "高價賣出",
+    "name": "Overcharge",
     "icon": "mc_overcharge",
     "stats": {
       "expMult": 0.08
@@ -5972,7 +5972,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "discount": {
     "id": "discount",
-    "name": "低價買進",
+    "name": "Discount",
     "icon": "mc_discount",
     "stats": {
       "potionMult": 0.25,
@@ -5981,7 +5981,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "pushcart": {
     "id": "pushcart",
-    "name": "手推車使用",
+    "name": "Pushcart",
     "icon": "mc_pushcart",
     "stats": {
       "damageMult": 0.05,
@@ -5990,7 +5990,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "peaceful_break": {
     "id": "peaceful_break",
-    "name": "平安的休息",
+    "name": "Peaceful Break",
     "icon": "tk_hptime",
     "stats": {
       "regenStill": 2
@@ -5998,7 +5998,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "kihop": {
     "id": "kihop",
-    "name": "氣合",
+    "name": "Kihop",
     "icon": "tk_power",
     "stats": {
       "damageMult": 0.06
@@ -6006,7 +6006,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "mild_wind": {
     "id": "mild_wind",
-    "name": "溫和之風",
+    "name": "Mild Wind",
     "icon": "tk_sevenwind",
     "stats": {
       "areaMult": 0.07,
@@ -6015,7 +6015,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "dagger_throwing": {
     "id": "dagger_throwing",
-    "name": "飛刀修練",
+    "name": "Dagger Throwing Practice",
     "icon": "nj_tobidougu",
     "stats": {
       "damageMult": 0.08,
@@ -6024,7 +6024,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "cicada": {
     "id": "cicada",
-    "name": "金蟬脫殼",
+    "name": "Cicada Skin Shed",
     "icon": "nj_utsusemi",
     "stats": {
       "flee": 0.05
@@ -6032,7 +6032,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "ninja_soul": {
     "id": "ninja_soul",
-    "name": "靈魂",
+    "name": "Soul",
     "icon": "nj_nen",
     "stats": {
       "damageMult": 0.1,
@@ -6041,7 +6041,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "single_action": {
     "id": "single_action",
-    "name": "單槍射擊",
+    "name": "Single Action",
     "icon": "gs_singleaction",
     "stats": {
       "damageMult": 0.06,
@@ -6050,7 +6050,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "snake_eye": {
     "id": "snake_eye",
-    "name": "瞄準之眼",
+    "name": "Snake Eye",
     "icon": "gs_snakeeye",
     "stats": {
       "projSpeedMult": 0.1,
@@ -6059,7 +6059,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "chain_action": {
     "id": "chain_action",
-    "name": "連鎖衝擊",
+    "name": "Chain Action",
     "icon": "gs_chainaction",
     "stats": {
       "doubleChance": 0.05
@@ -6067,7 +6067,7 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "madness_canceller": {
     "id": "madness_canceller",
-    "name": "瘋狂凱斯樂",
+    "name": "Madness Canceller",
     "icon": "gs_madnesscancel",
     "stats": {
       "haste": 0.06
@@ -6075,13 +6075,13 @@ export const PASSIVE_SKILL_SPECS: Readonly<Record<string, PassiveSkillSpec>> = {
   },
   "peco": {
     "id": "peco",
-    "name": "大嘴鳥",
+    "name": "Peco Peco",
     "icon": "kn_riding",
     "stats": {}
   },
   "homunculus": {
     "id": "homunculus",
-    "name": "凡尼米斯",
+    "name": "Vanilmirth",
     "icon": "am_callhomun",
     "stats": {}
   }
