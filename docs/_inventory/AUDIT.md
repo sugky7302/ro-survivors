@@ -1,0 +1,195 @@
+# 驗收條件盤點（2026-12-06，HEAD 8f08a9e）
+
+> 方法：`git ls-files src/` + `git grep`（HEAD）逐一對照 `docs/_inventory/FEATURES.md` 50 個 slug 的 PLAN 第 8 節。以下「已滿足」指該 slug 的驗收條件多數可對應到已 commit 的檔案／測試；「部分」指有實作但缺接線或部分條件未達；「未實作」指無 commit 程式。詳細條目只列「未滿足」者。
+
+## 總表
+
+| slug | 層級 | 已滿足/總 | 狀態 |
+|---|---|---|---|
+| A1 engine | shared | 3/4 | 部分 |
+| A2 assets | shared | 5/6 | 部分 |
+| A3 input | shared | 3/4 | 部分 |
+| A4 audio | shared | 2/4 | 部分 |
+| A5 i18n | shared | 5/5 | 已滿足 |
+| A6 storage | shared | 4/5 | 部分 |
+| A7 ui-kit | shared | 4/4 | 已滿足 |
+| A8 pwa | app | 0/5 | 未實作 |
+| B1 title-screen | pages | 2/4 | 部分 |
+| B2 character-select | pages | 2/5 | 部分 |
+| B3 character-create | features | 3/4 | 部分 |
+| B4 save-transfer | features | 3/6 | 部分 |
+| B5 settings | widgets | 2/5 | 部分 |
+| B6 news-legal-credits | widgets | 2/4 | 部分 |
+| B7 plaza | pages | 4/5 | 部分 |
+| C1 jobs | entities | 4/4 | 已滿足 |
+| C2 skills | entities | 2/3 | 部分 |
+| C3 character-panel | widgets | 1/5 | 部分 |
+| C4 equipment | entities | 3/6 | 部分 |
+| C5 inventory | entities | 3/5 | 部分 |
+| C6 cards | entities | 3/5 | 部分 |
+| C7 stats | entities | 4/6 | 部分 |
+| C8 talents | entities | 4/6 | 部分 |
+| C9 talent-calculator | pages | 2/5 | 部分 |
+| C10 loadout-presets | features | 1/5 | 部分 |
+| D1 npc-shop | widgets | 2/4 | 部分 |
+| D2 blacksmith | widgets | 2/5 | 部分 |
+| D3 jeweler | widgets | 1/5 | 部分 |
+| D4 pets | entities | 3/5 | 部分 |
+| D5 cosmetics | entities | 3/4 | 部分 |
+| D6 achievements | entities | 2/5 | 部分 |
+| D7 festival | widgets | 1/5 | 部分 |
+| D8 wiki | widgets | 3/5 | 部分 |
+| E1 stage-select | widgets | 2/5 | 部分 |
+| E2 difficulty | features | 2/5 | 部分 |
+| E3 story | features | 0/4 | 未實作 |
+| E4 maps | entities | 3/4 | 部分 |
+| E5 battle | pages | 2/4 | 部分 |
+| E6 monsters | entities | 2/4 | 部分 |
+| E7 waves | pages | 0/4 | 未實作（邏輯在 battle model，未單獨驗證） |
+| E8 boss | pages | 0/4 | 未實作（邏輯在 battle model） |
+| E9 level-up-picker | widgets | 2/4 | 部分 |
+| E10 loot | pages | 0/4 | 未實作（邏輯在 battle model） |
+| E11 run-items | entities | 1/3 | 部分 |
+| E12 combo | pages | 0/3 | 未實作（邏輯在 battle model） |
+| E13 battle-hud | widgets | 2/4 | 部分 |
+| E14 dps-meter | widgets | 1/5 | 部分 |
+| E15 pause-summary | widgets | 1/5 | 部分 |
+| E16 run-snapshot | entities | 1/4 | 部分 |
+| E17 endless-tower | entities | 2/5 | 部分 |
+
+## 各 slug 未滿足條目
+
+### A1 engine
+- 「Angular change detection 不介入每幀渲染」：迴圈在 `shared/lib/game-loop` 為純 TS，但無瀏覽器整合測試佐證。
+- 「強制觸發 WebGL context 遺失…自動復原」：`world-renderer.ts` 有 handler，無端到端測試。
+
+### A2 assets
+- 「播放未載入的 STR 特效時按需載入…不重複請求」：`str-animation` 有快取，缺「重複觸發不重複請求」測試。
+
+### A3 input
+- 「手把…十字鍵在選單導航」：`grid-navigation` 不在 commit 目錄（僅 input-router 有 gamepad 移動）。
+
+### A4 audio
+- 「進入戰鬥播放對應地圖 BGM、Boss 切換 boss.mp3」：`game-audio` 有 BGM API，但無戰鬥接線。
+- 「分頁切背景 BGM 靜音」：`setHidden` 有，無整合測試。
+
+### A6 storage
+- 「寫入中途失敗…回滾」：`replace-progress` 有回滾，缺失敗注入測試。
+
+### A8 pwa（未實作）
+- 全部 5 條：無 `src/app/pwa`、無 Service Worker 註冊程式。
+
+### B1 title-screen
+- 「離開標題後動畫停止釋放資源」「載入失敗顯示錯誤與重試」未見測試。
+
+### B2 character-select
+- 「匯入後刷新欄位及摘要、頭像保留」未驗證。
+
+### B3 character-create
+- 「八方向與六種動作」預覽動作未驗證。
+
+### B4 save-transfer
+- 「>16MiB／重複角色／重複欄位不寫入」「替換失敗回滾」部分驗證於 model，缺端到端。
+
+### B5 settings
+- 「三處入口同一狀態」「分頁重設不覆蓋」未接線驗證。
+
+### B6 news-legal-credits
+- 「語系切換相應文件」「發布文字反映單機版」部分。
+
+### B7 plaza
+- 「離開後…輸入監聽與預載釋放」未驗證。
+
+### C2 skills
+- 「技能升級後修飾（+damage/+area/-cd/+pierce）套用」：`skill-rules` 有 effectValue，但實際戰鬥套用未單獨驗證。
+
+### C3 character-panel
+- 「7 分頁切換」「未讀標記」「zoneless 無線上 API」多數未驗證。
+
+### C4 equipment
+- 「雙手武器 1.6 倍」「拔除全部卡片」「save-transfer 驗證」部分。
+
+### C5 inventory
+- 「9 分類數量」「4 排序」部分。
+
+### C6 cards
+- 「插卡/拔卡守恒」「110 立繪載入」部分。
+
+### C7 stats
+- 「48 點、公式、按鈕停用」於 `character-growth`，但「雷達圖▲▼」「60%/50%/30 上限」未驗證。
+
+### C8 talents
+- 「專精鎖定動畫」「免費/200 重置」部分。
+
+### C9 talent-calculator
+- 「/talents#sage 路由」「不載入 3D chunk」未驗證。
+
+### C10 loadout-presets
+- 大部分未接線（僅 model 有）。
+
+### D1 npc-shop
+- 「受保護/他角色穿戴」「取消不保留部分交易」部分。
+
+### D2 blacksmith
+- 「+8~+10 礦石」「爆裝銷毀卡片不退回」部分。
+
+### D3 jeweler
+- 「5 色部位規則」「拆解粉塵」「打造權重」部分。
+
+### D4 pets
+- 「配件扣款」「進化保留親代」部分。
+
+### D5 cosmetics
+- 「儲存後廣場與戰鬥同一造型」未驗證（廣場已讀外觀，戰鬥未接）。
+
+### D6 achievements
+- 「六類切換」「能力購買」部分。
+
+### D7 festival
+- 大部分未接線（widget 有，後端/流程未）。
+
+### D8 wiki
+- 「素質計算機與 finalizeCombatStats 一致」未驗證。
+
+### E1 stage-select
+- 「12 關卡橫幅」「NEW 標記寫入」「跳過故事」部分。
+
+### E2 difficulty
+- 「soloMax 2.5x」「Tier3 詞綴」「bank/easy」部分。
+
+### E3 story（未實作）
+- 無 commit 的 story feature（故事邏輯在 battle model，未單獨盤點）。
+
+### E4 maps
+- 「小地圖座標」「無盡塔主題切換」部分。
+
+### E5 battle
+- 「中斷快照恢復且不重複領獎」未驗證。
+
+### E6 monsters
+- 「Porings 分裂」「擊殺計入成就」部分。
+
+### E7 waves / E8 boss / E10 loot / E12 combo
+- 邏輯存在於 `pages/battle/model`（battle-engine/wave-spawner/loot-system/combo-system），但無對應獨立 widget/feature 的 commit 驗證，判定未實作於該 slug 的對應層。
+
+### E9 level-up-picker
+- 「累積升級暫存」「倒數自動處理」未實作。
+
+### E11 run-items
+- 「三類局內取得顯示 HUD」「曲線套用」部分。
+
+### E13 battle-hud
+- 「低血量警示」「小地圖縮放」「任務框/屬性面板」未實作。
+
+### E14 dps-meter
+- 「K 切換、記住狀態」「500ms 節流」「快照恢復」未驗證。
+
+### E15 pause-summary
+- 「autoPause」「離開先存快照」「結算列全部戰利品與 DPS」未接線。
+
+### E16 run-snapshot
+- 「恢復保留完整狀態」「失敗重試不重複發獎」部分。
+
+### E17 endless-tower
+- 「塔內倍速」「本機重播 #demo-bar」未實作。
+
