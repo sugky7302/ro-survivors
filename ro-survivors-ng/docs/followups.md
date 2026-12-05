@@ -16,3 +16,4 @@
 | 稀有掉落揭曉：原作 `Co.collect` 進入 `state="reveal"`，`#drop-reveal` 依佇列顯示；目前只有一般 `pickup` 事件。 | `Co.collect`、`nextReveal` | battle |
 | 塔戰：起始波次、最佳波次寫回、塔詛咒的連擊縮短，隨 t28 第 26 批確認。 | `Gg`、`ju`；t26 第 24 批 | battle |
 | `src/index.html` 仍從 Google Fonts 載入字型。單機版離線時會改用後備字型；考慮把字型檔放進專案。 | t26 第 24 批 | app |
+| Wiki 只移植了一部分：原作 `main-B5fPZH1M.js` 有 563 個行內五語 `S()` 文字，其中 400 個不在新專案中，多數是 Wiki 的章節內容（例如「El ciclo de una partida」、「Jefes y MVP」）。 | 2026-12-06 掃描 | wiki |
