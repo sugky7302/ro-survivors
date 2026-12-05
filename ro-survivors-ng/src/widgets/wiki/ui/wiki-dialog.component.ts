@@ -75,7 +75,7 @@ import {
                   <span class="wk-step-icon">{{ card.icon }}</span>
                   <div>
                     <b>{{ card.title | translate }}</b>
-                    <p>{{ card.desc | translate }}</p>
+                    <p>{{ card.desc | translate: startCardArgs }}</p>
                   </div>
                 </div>
               }
@@ -268,11 +268,13 @@ import {
             }
 
             @case ('quality') {
-              <h3>{{ 'Calidad' | translate }}</h3>
+              <h3>{{ 'Calidades' | translate }}</h3>
+              <p>{{ 'De común a legendario' | translate }}</p>
+              <p>{{ 'Los mismos cinco colores para todo lo que sale' | translate }}</p>
               <table class="wk-table">
                 <thead>
                   <tr>
-                    <th>{{ 'Calidad' | translate }}</th>
+                    <th>{{ 'Calidades' | translate }}</th>
                     <th>Mult</th>
                     <th>Base</th>
                     <th>Weight</th>
@@ -289,6 +291,25 @@ import {
                   }
                 </tbody>
               </table>
+              <h4>{{ 'Dónde se usan' | translate }}</h4>
+              <p>{{ 'Mejoras de skill' | translate }} — {{ 'Multiplica lo que sube la mejora. Las legendarias son dos mejoras a la vez (una épica y otra rara). En lo que va por unidades (objetivos, proyectiles): +1, +2 en épica y +3 en legendaria, salvo los +proyectiles con tope, que siempre salen de uno en uno en carta blanca. La probabilidad de perforar va del 2% en común al 10% en legendaria.' | translate }}</p>
+              <p>{{ 'Objetos de cofre' | translate }} — {{ 'Dentro del rango de cada objeto, común da el mínimo y legendario el máximo.' | translate }}</p>
+              <p>{{ 'Equipo' | translate }} — {{ 'Más affixes (ver Equipo) y algo más de ATK/MATK en las armas.' | translate }}</p>
+              <p>{{ 'Los jefes nunca sueltan piezas comunes.' | translate }}</p>
+            }
+
+            @case ('skills') {
+              <h3>{{ 'Skills' | translate }}</h3>
+              <p>{{ 'Se consiguen y se mejoran subiendo de nivel en la partida' | translate }}</p>
+              <p [innerHTML]="'Cada partida empiezas solo con el ataque básico de tu arma. Al subir de nivel salen skills de tu job hasta llenar <b>{0} huecos</b> ({1} en 2nd job); a partir de ahí, las cartas mejoran las que tienes. Las skills no tienen nivel máximo: cada carta de mejora que coges sube un aspecto de la skill (daño, enfriamiento, área…) según la calidad de la carta, y como el daño no tiene tope, siempre hay algo que mejorar. La skill emblemática de tu job sale en la primera elección.' | translate: skillArgs"></p>
+              <p>{{ 'Las skills se lanzan solas cuando se enfrían y tienen un objetivo. Las que tienen casteo marcan a su objetivo (o un círculo en el suelo si son zonales) mientras cargan. Las élites y los jefes tienen prioridad: las skills van a por ellos primero si están a su alcance.' | translate }}</p>
+              <h4>{{ 'Mejoras según el tipo de skill' | translate }}</h4>
+              <div class="wk-aspects">
+                @for (a of skillAspects; track a) {
+                  <span class="wk-aspect">{{ a | translate }}</span>
+                }
+              </div>
+              <p>{{ 'Además, muchas skills mejoran sus efectos propios: la congelación de Frost Diver, el daño del veneno de Envenom, la fuerza de un buff…' | translate }}</p>
             }
 
             @case ('jobs') {
@@ -455,6 +476,8 @@ import {
     .wk-tope b { font-size: 13px; }
     .wk-tope-v { font-weight: 800; color: #3a5bb4; }
     .wk-tope small { color: var(--ro-text, #24304f); font-size: 11px; }
+    .wk-aspects { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+    .wk-aspect { padding: 2px 8px; border: 1px solid var(--ro-border, #6b7ba8); border-radius: 999px; font-size: 11px; }
     .wiki-window {
       width: min(860px, calc(100vw - 24px));
       max-height: calc(100dvh - 32px);
@@ -733,11 +756,18 @@ export class WikiDialogComponent {
   readonly startCards = [    { icon: '🏰', title: 'La plaza', desc: 'Prontera es tu base. Aquí hablas con los NPCs, repartes stats y talentos, equipas lo que has conseguido y quedas con otros jugadores.' },
     { icon: '🗺️', title: 'La expedición', desc: 'El Capitán de expediciones te lleva a un stage. Cada partida empieza a nivel 1 de partida, sin skills salvo el ataque básico.' },
     { icon: '⚔️', title: 'Sobrevivir', desc: 'Solo te mueves: el ataque básico y las skills se lanzan solos en cuanto están listos y tienen a alguien a su alcance.' },
-    { icon: '💎', title: 'Subir de nivel', desc: 'Los monstruos sueltan gemas de EXP. Cada nivel de partida eliges una de 3 cartas: una skill nueva (hasta 4 huecos en 1st job, 5 en 2nd job) o una mejora de las que ya tienes.' },
+    { icon: '💎', title: 'Subir de nivel', desc: 'Los monstruos sueltan gemas de EXP. Cada nivel de partida eliges una de 3 cartas: una skill nueva (hasta {0} huecos en 1st job, {1} en 2nd job) o una mejora de las que ya tienes.' },
     { icon: '🎁', title: 'Cofres', desc: 'Las élites sueltan cofres. Abrirlos cuesta zeny y te dan piezas de partida (pociones, elixires, bendiciones, platos y Artefactos).' },
     { icon: '👑', title: 'Jefes y MVP', desc: 'Los minijefes salen a su minuto y el MVP al final. Vencer al MVP abre el siguiente stage para ese personaje.' },
     { icon: '📈', title: 'Progreso', desc: 'Al acabar te llevas EXP de personaje (Base Lv y Job Lv), el equipo y las cartas que hayas cogido. Eso es lo que te hace más fuerte para el siguiente intento.' },
   ] as const;
+
+  /** start 卡的動態數值（原作 ${fa}=4、${fa+1}=5）。 */
+  readonly startCardArgs = { 0: '4', 1: '5' } as const;
+  readonly skillArgs = { 0: '4', 1: '5' } as const;
+
+  /** skills 章節的十種強化方向（原作 `a` 對照表）。 */
+  readonly skillAspects = ['daño', 'enfriamiento', 'área', 'alcance', 'cantidad', 'objetivos', 'probabilidad de perforar', 'velocidad', 'duración', 'efecto'] as const;
 
   /** 原作 stats 章節（Estadísticas）的六項素質卡（icon + 縮寫 + 說明）。 */
   readonly statCards = [
