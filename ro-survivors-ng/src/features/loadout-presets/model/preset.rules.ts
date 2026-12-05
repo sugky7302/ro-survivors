@@ -1,0 +1,376 @@
+/**
+ * 角色配裝方案純規則：快照擷取（v9）、序列化長度檢查與套用還原（w9）。
+ * 純函式不可變設計，完整支援跨未穿戴裝備借卡搬移與缺件容錯提醒。
+ */
+
+import type { AccountStash, GearInstance } from '@entities/account-stash';
+import { getCardById, socketCard, unsocketCard } from '@entities/card';
+import {
+  PRIMARY_STATS,
+  STAT_MAXIMUM,
+  STAT_MINIMUM,
+  remainingStatPoints,
+  type Character,
+  type CharacterStats,
+  type PrimaryStat,
+} from '@entities/character';
+import type { WornCosmetics } from '@entities/cosmetics';
+import {
+  EQUIPMENT_SLOTS,
+  canEquipInSlot,
+  formatItemDisplayName,
+  getEquipmentById,
+  isTwoHandedWeapon,
+  type GearAffix,
+} from '@entities/item';
+import { petDefinition } from '@entities/pet';
+import {
+  TALENT_JOB_META,
+  getJobLineage,
+  getTalentById,
+  sanitizeTalentAllocations,
+} from '@entities/talent';
+import {
+  PRESET_MAX_BYTES,
+  type ApplyPresetContext,
+  type ApplyPresetResult,
+  type LoadoutPresetData,
+  type PresetWarning,
+} from './preset.types';
+
+/** 擷取角色當前育成狀態為 v1 方案快照（對應 bundle v9） */
+export function captureLoadoutPreset(
+  character: Character,
+  stash: AccountStash,
+  worn: WornCosmetics = {},
+): LoadoutPresetData {
+  const equippedMap: Record<string, readonly [string, number]> = {};
+  const cardsMap: Record<string, readonly (number | null)[]> = {};
+
+  for (const slot of EQUIPMENT_SLOTS) {
+    const uid = character.equipped[slot.id];
+    if (!uid) continue;
+    const gear = stash.inventory.find((item) => item.uid === uid);
+    if (!gear) continue;
+    equippedMap[slot.id] = [gear.uid, gear.itemId];
+    if (gear.cards.length > 0) {
+      cardsMap[gear.uid] = [...gear.cards];
+    }
+  }
+
+  const talents: Record<string, number> = {};
+  for (const [id, pts] of Object.entries(character.talents)) {
+    if (pts > 0) talents[id] = pts;
+  }
+
+  const statsTuple = PRIMARY_STATS.map((stat) => character.stats[stat]) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+
+  const wornEntries: Record<string, number> = {};
+  for (const [slot, itemId] of Object.entries(worn)) {
+    if (typeof itemId === 'number') wornEntries[slot] = itemId;
+  }
+
+  return {
+    v: 1,
+    j: character.job,
+    s: statsTuple,
+    t: talents,
+    ...(character.spec !== undefined ? { sp: character.spec } : {}),
+    e: equippedMap,
+    ...(Object.keys(cardsMap).length > 0 ? { c: cardsMap } : {}),
+    d: character.look.cloth,
+    p: character.pet ?? '',
+    ...(Object.keys(wornEntries).length > 0 ? { w: wornEntries } : {}),
+  };
+}
+
+/** 驗證方案序列化長度是否在 4096 bytes 以內 */
+export function isPresetWithinByteLimit(data: LoadoutPresetData): boolean {
+  return JSON.stringify(data).length <= PRESET_MAX_BYTES;
+}
+
+function formatStashGearName(gear: GearInstance): string {
+  return formatItemDisplayName({
+    itemId: gear.itemId,
+    refine: gear.refine,
+    affixes: gear.affixes as readonly GearAffix[] | undefined,
+  });
+}
+
+function canJobWearItem(jobId: string, itemId: number): boolean {
+  const def = getEquipmentById(itemId);
+  if (!def) return false;
+  if (!def.jobs || def.jobs.length === 0) return true;
+  const lineage = getJobLineage(jobId);
+  return lineage.some((j) => def.jobs!.includes(j));
+}
+
+/**
+ * 套用育成方案（對應 bundle w9 之純函式不可變實作）。
+ * - 素質：檢查 1..99 範圍與剩餘點數 >= 0。
+ * - 天賦：檢查同職業與二轉專精衝突；合法時逐點重放並回報無法配出的點數。
+ * - 裝備：逐格穿戴，檢查存在性、他角佔用、欄位／職業相容與雙手盾衝突。
+ * - 卡片：先拔除不符卡片，再從卡片冊鑲入；不足時自動從本次卸下的舊裝備借卡搬移。
+ * - 染料、寵物與外觀：驗證合法性與擁有狀態，缺件保留現狀並記錄提醒。
+ */
+export function applyLoadoutPreset(
+  character: Character,
+  stash: AccountStash,
+  preset: LoadoutPresetData,
+  context: ApplyPresetContext = {},
+): ApplyPresetResult {
+  const warnings: PresetWarning[] = [];
+  let nextStats: CharacterStats = character.stats;
+  let nextTalents: Record<string, number> = { ...character.talents };
+  let nextSpec: number | undefined = character.spec;
+  let nextLook = character.look;
+  let nextPet = character.pet;
+
+  // 1. 素質驗證與還原
+  const candidateStats = {} as Record<PrimaryStat, number>;
+  PRIMARY_STATS.forEach((stat, idx) => {
+    candidateStats[stat] = Math.round(Number(preset.s[idx]));
+  });
+  const statsValid =
+    PRIMARY_STATS.every(
+      (stat) =>
+        Number.isFinite(candidateStats[stat]) &&
+        candidateStats[stat] >= STAT_MINIMUM &&
+        candidateStats[stat] <= STAT_MAXIMUM,
+    ) && remainingStatPoints(character.level, candidateStats) >= 0;
+
+  if (statsValid) {
+    nextStats = candidateStats;
+  } else {
+    warnings.push({ key: 'Las estadísticas no caben: se quedan las de ahora.' });
+  }
+
+  // 2. 天賦與二轉專精驗證
+  const isSecondRank = (TALENT_JOB_META[character.job]?.rank ?? 1) >= 2;
+  if (preset.j !== character.job) {
+    warnings.push({ key: 'Los talentos son de otro job: se quedan los de ahora.' });
+  } else if (
+    isSecondRank &&
+    character.spec !== undefined &&
+    preset.sp !== undefined &&
+    preset.sp !== character.spec
+  ) {
+    warnings.push({
+      key: 'Los talentos son de otra especialización: se quedan los de ahora (cambiarla se hace en el panel).',
+    });
+  } else {
+    const effectiveSpec = character.spec ?? preset.sp;
+    const rawEntries = Object.entries(preset.t ?? {}).filter(
+      ([id, pts]) => !!getTalentById(id) && Number.isInteger(pts) && pts > 0,
+    );
+    const sanitized = sanitizeTalentAllocations(
+      rawEntries,
+      character.job,
+      character.jobLevel,
+      effectiveSpec,
+    );
+    nextTalents = sanitized;
+    if (
+      isSecondRank &&
+      character.spec === undefined &&
+      preset.sp !== undefined &&
+      Object.keys(sanitized).some((id) => getTalentById(id)?.job === character.job)
+    ) {
+      nextSpec = preset.sp;
+    }
+    const unplaced = rawEntries.reduce((sum, [id, pts]) => sum + pts - (sanitized[id] ?? 0), 0);
+    if (unplaced > 0) {
+      warnings.push({
+        key: '{n} puntos de talento no se han podido poner.',
+        args: { n: unplaced },
+      });
+    }
+  }
+
+  // 3. 裝備還原
+  const previousEquippedUids = Object.values(character.equipped).filter(Boolean);
+  const nextEquipped: Record<string, string> = {};
+  const otherChars = (context.otherCharacters ?? []).filter((c) => c.id !== character.id);
+
+  for (const slot of EQUIPMENT_SLOTS) {
+    const pair = preset.e[slot.id];
+    if (!pair) continue;
+    const [uid, itemId] = pair;
+    const gear = stash.inventory.find((item) => item.uid === uid);
+    if (!gear) {
+      const def = getEquipmentById(itemId);
+      warnings.push({
+        key: 'Ya no tienes {item}.',
+        args: { item: def?.name ?? `#${itemId}` },
+      });
+      continue;
+    }
+    const holder = otherChars.find((c) => Object.values(c.equipped).includes(uid));
+    if (holder) {
+      warnings.push({
+        key: '{item} lo lleva {char}.',
+        args: { item: formatStashGearName(gear), char: holder.name },
+      });
+      continue;
+    }
+    const def = getEquipmentById(gear.itemId);
+    const slotOk = canEquipInSlot(def, slot.id);
+    const jobOk = canJobWearItem(character.job, gear.itemId);
+    const alreadyEquipped = Object.values(nextEquipped).includes(uid);
+    if (!slotOk || !jobOk || alreadyEquipped) {
+      warnings.push({
+        key: 'No puedes ponerte {item}.',
+        args: { item: formatStashGearName(gear) },
+      });
+      continue;
+    }
+    // 雙手武器卸盾；盾牌與雙手武器互斥
+    if (slot.id === 'weapon' && isTwoHandedWeapon(def)) {
+      delete nextEquipped['shield'];
+    }
+    if (slot.id === 'shield' && nextEquipped['weapon']) {
+      const equippedWep = stash.inventory.find((item) => item.uid === nextEquipped['weapon']);
+      if (equippedWep && isTwoHandedWeapon(getEquipmentById(equippedWep.itemId))) {
+        warnings.push({
+          key: 'No puedes ponerte {item}.',
+          args: { item: formatStashGearName(gear) },
+        });
+        continue;
+      }
+    }
+    nextEquipped[slot.id] = uid;
+  }
+
+  // 4. 卡片智慧還原（含從本次卸下的舊裝備借卡）
+  const presetCards = preset.c ?? {};
+  const nextEquippedSet = new Set(Object.values(nextEquipped));
+  const borrowCandidates = previousEquippedUids.filter((uid) => !nextEquippedSet.has(uid));
+
+  const inventoryMap = new Map<string, GearInstance>(
+    stash.inventory.map((gear) => [gear.uid, { ...gear, cards: [...gear.cards] }]),
+  );
+  let cardStock: Record<number, number> = { ...stash.cards };
+
+  const tryBorrowCard = (cardId: number): boolean => {
+    for (const donorUid of borrowCandidates) {
+      const donor = inventoryMap.get(donorUid);
+      if (!donor) continue;
+      const desired = presetCards[donorUid];
+      const idx = donor.cards.findIndex(
+        (cid, slotIdx) => cid === cardId && (desired?.[slotIdx] ?? null) !== cardId,
+      );
+      if (idx >= 0) {
+        const res = unsocketCard(donor.cards, cardStock, idx);
+        if (res.changed) {
+          inventoryMap.set(donorUid, { ...donor, cards: res.slots });
+          cardStock = res.stock;
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  // 先拔除目標裝備上與方案不符的卡片
+  for (const [uid, targetCards] of Object.entries(presetCards)) {
+    const gear = inventoryMap.get(uid);
+    if (!gear || !Array.isArray(targetCards)) continue;
+    let slots = gear.cards;
+    for (let idx = 0; idx < slots.length; idx++) {
+      if (slots[idx] !== null && slots[idx] !== (targetCards[idx] ?? null)) {
+        const res = unsocketCard(slots, cardStock, idx);
+        if (res.changed) {
+          slots = res.slots;
+          cardStock = res.stock;
+        }
+      }
+    }
+    inventoryMap.set(uid, { ...gear, cards: slots });
+  }
+
+  // 逐孔鑲嵌方案卡片（庫存不足時嘗試借卡）
+  for (const [uid, targetCards] of Object.entries(presetCards)) {
+    const gear = inventoryMap.get(uid);
+    if (!gear || !Array.isArray(targetCards)) continue;
+    const def = getEquipmentById(gear.itemId);
+    if (!def) continue;
+    let slots = gear.cards;
+    for (let idx = 0; idx < slots.length; idx++) {
+      const wanted = targetCards[idx] ?? null;
+      if (wanted === null || slots[idx] === wanted) continue;
+      let res = socketCard(slots, cardStock, idx, wanted, def.slot);
+      if (!res.changed && (cardStock[wanted] ?? 0) <= 0 && tryBorrowCard(wanted)) {
+        res = socketCard(slots, cardStock, idx, wanted, def.slot);
+      }
+      if (res.changed) {
+        slots = res.slots;
+        cardStock = res.stock;
+      } else {
+        const cardDef = getCardById(wanted);
+        warnings.push({
+          key: 'Te falta {card}.',
+          args: { card: cardDef?.name ?? `#${wanted}` },
+        });
+      }
+    }
+    inventoryMap.set(uid, { ...gear, cards: slots });
+  }
+
+  // 5. 服裝染料
+  if (Number.isInteger(preset.d) && preset.d !== character.look.cloth) {
+    if (!context.isValidClothDye || context.isValidClothDye(preset.d)) {
+      nextLook = { ...character.look, cloth: preset.d };
+    } else {
+      warnings.push({ key: 'Ese tinte ya no lo puede llevar: se queda el de ahora.' });
+    }
+  }
+
+  // 6. 寵物
+  if (preset.p) {
+    const ownsPet = !context.ownedPets || context.ownedPets.has(preset.p);
+    if (ownsPet) {
+      nextPet = preset.p;
+    } else {
+      const pDef = petDefinition(preset.p);
+      warnings.push({
+        key: 'Ya no tienes a {pet}.',
+        args: { pet: pDef?.id ?? preset.p },
+      });
+    }
+  } else {
+    nextPet = undefined;
+  }
+
+  // 7. 外觀
+  const wornCosmetics: WornCosmetics = { ...(preset.w ?? {}) };
+
+  const nextCharacter: Character = {
+    ...character,
+    stats: nextStats,
+    talents: nextTalents,
+    equipped: nextEquipped,
+    look: nextLook,
+    ...(nextSpec !== undefined ? { spec: nextSpec } : { spec: undefined }),
+    ...(nextPet !== undefined ? { pet: nextPet } : { pet: undefined }),
+  };
+
+  const nextStash: AccountStash = {
+    ...stash,
+    inventory: stash.inventory.map((gear) => inventoryMap.get(gear.uid) ?? gear),
+    cards: cardStock,
+  };
+
+  return {
+    character: nextCharacter,
+    stash: nextStash,
+    wornCosmetics,
+    warnings,
+  };
+}
