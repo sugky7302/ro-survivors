@@ -1,0 +1,479 @@
+import * as THREE from 'three';
+import {
+  SpriteBillboard,
+  TerrainRenderer,
+  WorldRenderer,
+  spriteFrameRect,
+  type CameraState,
+  type SpriteFrameRect,
+} from '@shared/lib/world-renderer';
+import {
+  composePaperdollLayers,
+  loadPaperdollEquipment,
+  loadSpriteAsset,
+  resolveManifestMapUrl,
+  type AssetManifest,
+  type PaperdollEquipmentAssets,
+  type PaperdollLayer,
+  type SpriteAsset,
+} from '@shared/lib/assets';
+import type {
+  BattleEvent,
+  BattleMonsterState,
+  BattlePickupState,
+  BattleProjectileState,
+  BattleState,
+  BattleZoneState,
+} from '../model/battle-state';
+
+/** 傷害浮字顏色。 */
+export function damageNumberColor(event: Extract<BattleEvent, { type: 'damage' | 'heal' }>): string {
+  if (event.type === 'heal') return '#7de36b';
+  if (event.crit) return '#ffd24a';
+  if (event.status === 'poison') return '#9d5cff';
+  if (event.status === 'burn') return '#ff7a3c';
+  if (event.status === 'bleed') return '#ff4d5e';
+  return event.isPlayerTarget ? '#ff5a5a' : '#ffffff';
+}
+
+/** 怪物顯示縮放：精英與 Boss 放大。 */
+export function monsterScale(monster: BattleMonsterState): number {
+  const base = monster.scale ?? 1;
+  const elite = monster.elite ? 1.25 : 1;
+  const boss = monster.tier !== 'normal' ? 1.5 : 1;
+  return base * elite * boss;
+}
+
+/** 受擊閃爍：hitFlashMs 大於 0 時疊白。 */
+export function hitFlashColor(hitFlashMs: number): number {
+  return hitFlashMs > 0 ? 0xffffff : 0xffffff;
+}
+
+/** Boss 紅圈預警透明度（越接近結束越濃）。 */
+export function telegraphOpacity(remainingMs: number, totalMs: number): number {
+  if (totalMs <= 0) return 0;
+  const ratio = Math.max(0, Math.min(1, remainingMs / totalMs));
+  return 0.25 + 0.5 * (1 - ratio);
+}
+
+/** 相機震動偏移（衰減正弦）。 */
+export function shakeOffset(
+  elapsedMs: number,
+  magnitude: number,
+  seed = 0,
+): { x: number; y: number } {
+  if (magnitude <= 0) return { x: 0, y: 0 };
+  const t = elapsedMs / 1000;
+  return {
+    x: Math.sin(t * 61 + seed * 17) * magnitude,
+    y: Math.sin(t * 1.91 + seed) * magnitude,
+  };
+}
+
+/** 怪物精靈影格：依移動與朝向選 idle/walk。 */
+export function monsterFrame(
+  asset: SpriteAsset,
+  monster: BattleMonsterState,
+  elapsedMs: number,
+): SpriteFrameRect | undefined {
+  const data = asset.data;
+  const action = monster.vx !== 0 || monster.vy !== 0 ? 'walk' : 'idle';
+  const animation = data.actions[action] ?? data.actions['idle'] ?? Object.values(data.actions)[0];
+  if (!animation) return undefined;
+  const dirs = animation.dirs;
+  // 由移動向量求八方向（原作 pU 表）；靜止時依 facingX 決定左右。
+  const moving = monster.vx !== 0 || monster.vy !== 0;
+  const angle = moving ? Math.atan2(monster.vy, monster.vx) : (monster.facingX >= 0 ? 0 : Math.PI);
+  const dir = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+  const sequence = dirs[dir] ?? dirs[0];
+  if (!sequence?.length) return undefined;
+  const tick = action === 'idle' ? 0 : Math.floor(elapsedMs / Math.max(60, animation.delay ?? 100));
+  const entry = sequence[tick % sequence.length];
+  const frameIndex = Array.isArray(entry) ? (entry[0] ?? 0) : (entry ?? 0);
+  const frame = data.frames[frameIndex];
+  return frame ? spriteFrameRect(frame) : undefined;
+}
+
+interface PlayerPaperdoll {
+  readonly layers: readonly PaperdollLayer[];
+  readonly body: SpriteAsset;
+}
+
+/**
+ * 戰鬥 3D 場景：地圖、玩家紙娃娃、怪物、投射物、區域、掉落、紅圈預警、
+ * 傷害浮字與鏡頭跟隨／震動。只讀取 BattleState 與 drainEvents 的事件，不改變模擬狀態。
+ */
+export class BattleScene {
+  private readonly world: WorldRenderer;
+  private terrain: TerrainRenderer | null = null;
+  private playerLayers = new Map<string, SpriteBillboard>();
+  private playerPaperdoll: PlayerPaperdoll | null = null;
+  private monsterBillboards = new Map<number, SpriteBillboard>();
+  private monsterAssets = new Map<string, SpriteAsset>();
+  private projectileMeshes = new Map<number, THREE.Mesh>();
+  private zoneMeshes = new Map<number, THREE.Mesh>();
+  private pickupBillboards = new Map<number, SpriteBillboard>();
+  private telegraphMeshes = new Map<number, THREE.Mesh>();
+  private damageSprites: THREE.Sprite[] = [];
+  private cameraAngle = 0;
+  private lastTime = 0;
+  private disposed = false;
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    private readonly manifest: AssetManifest,
+    private readonly mapId: string,
+  ) {
+    this.world = new WorldRenderer(canvas);
+    this.world.sceneRef.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.6);
+    sun.position.set(400, 800, 300);
+    this.world.sceneRef.add(sun);
+    const mapUrl = resolveManifestMapUrl(manifest, mapId) ?? `maps/${mapId}/map.json`;
+    const mapRoot = mapUrl.slice(0, mapUrl.lastIndexOf('/') + 1);
+    this.terrain = new TerrainRenderer(this.world.sceneRef, { mapRoot, worldWidth: 4096, worldHeight: 4096 });
+  }
+
+  get ready(): Promise<void> {
+    return this.terrain?.ready ?? Promise.resolve();
+  }
+
+  /** 預載玩家紙娃娃。 */
+  async loadPlayerPaperdoll(bodyKey: string, gender: 'm' | 'f', equipment: PaperdollEquipmentAssets): Promise<void> {
+    const body = this.manifest.characters.bodies[bodyKey]?.[gender];
+    if (!body) return;
+    const bodyAsset = await loadSpriteAsset(body.json);
+    const headRef = this.manifest.characters.heads[gender]?.['default'];
+    const headAsset = headRef ? await loadSpriteAsset(headRef.json) : undefined;
+    const layers = composePaperdollLayers(bodyAsset, headAsset, equipment, 'idle', 0, 0);
+    this.playerPaperdoll = { layers, body: bodyAsset };
+  }
+
+  /** 依狀態與事件渲染一幀。 */
+  render(state: BattleState, events: readonly BattleEvent[]): void {
+    if (this.disposed) return;
+    const now = performance.now();
+    const dtSec = this.lastTime ? Math.min(0.1, (now - this.lastTime) / 1000) : 0;
+    this.lastTime = now;
+    this.terrain?.update(dtSec);
+
+    const player = state.player;
+    const ground = this.terrain?.heightAt(player.x, player.y) ?? 0;
+
+    // 鏡頭：跟隨玩家 + 震動（依 events 的 fx 中 radius 作為震幅）。
+    let shakeMag = 0;
+    for (const event of events) {
+      if (event.type === 'fx' && event.fx === 'shake') shakeMag = Math.max(shakeMag, event.radius);
+    }
+    const shake = shakeOffset(now, Math.min(24, shakeMag));
+    const camera: CameraState = {
+      angle: this.cameraAngle,
+      zoom: 1,
+      targetX: player.x,
+      targetY: player.y,
+      groundY: ground,
+    };
+    this.world.setCamera(camera);
+    this.world.cameraRef.position.x += shake.x;
+    this.world.cameraRef.position.y += shake.y;
+
+    this.renderPlayer(state, ground);
+    this.renderMonsters(state, now);
+    this.renderProjectiles(state);
+    this.renderZones(state);
+    this.renderPickups(state);
+    this.renderTelegraphs(state);
+    this.renderEvents(events, state);
+
+    for (const sprite of this.damageSprites) {
+      sprite.position.z += 40 * dtSec;
+      const material = sprite.material as THREE.SpriteMaterial;
+      material.opacity -= dtSec * 0.8;
+      if (material.opacity <= 0) this.world.sceneRef.remove(sprite);
+    }
+    this.damageSprites = this.damageSprites.filter((s) => (s.material as THREE.SpriteMaterial).opacity > 0);
+
+    this.world.render();
+  }
+
+  resize(width: number, height: number): void {
+    this.world.resize(width, height);
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    for (const billboard of this.playerLayers.values()) billboard.dispose();
+    for (const billboard of this.monsterBillboards.values()) billboard.dispose();
+    for (const billboard of this.pickupBillboards.values()) billboard.dispose();
+    for (const mesh of this.projectileMeshes.values()) mesh.geometry.dispose();
+    for (const mesh of this.zoneMeshes.values()) mesh.geometry.dispose();
+    for (const mesh of this.telegraphMeshes.values()) mesh.geometry.dispose();
+    for (const sprite of this.damageSprites) sprite.material.dispose();
+    this.terrain?.dispose();
+    this.world.dispose();
+  }
+
+  private renderPlayer(state: BattleState, ground: number): void {
+    const player = state.player;
+    if (!this.playerPaperdoll) return;
+    for (const layer of this.playerPaperdoll.layers) {
+      let billboard = this.playerLayers.get(layer.role);
+      if (!billboard) {
+        billboard = new SpriteBillboard(document.createElement('canvas'));
+        billboard.object3d.renderOrder = layer.order;
+        this.playerLayers.set(layer.role, billboard);
+        this.world.sceneRef.add(billboard.object3d);
+      }
+      const frameIndex = Array.isArray(layer.entry) ? (layer.entry[0] ?? 0) : (layer.entry ?? 0);
+      const frame = layer.asset.data.frames[frameIndex];
+      if (!frame) continue;
+      billboard.setTexture(layer.asset.image);
+      billboard.setFrame({
+        ...spriteFrameRect(frame),
+        // 圖層偏移（紙娃娃合成）
+        originX: spriteFrameRect(frame).originX - layer.dx,
+        originY: spriteFrameRect(frame).originY - layer.dy,
+      });
+      billboard.object3d.position.set(player.x, ground + 2, player.y);
+      billboard.faceCamera(this.world.cameraRef);
+      const tint = player.hitFlashMs > 0 ? 0xffffff : 0xffffff;
+      (billboard.object3d.material as THREE.MeshBasicMaterial).color.setHex(tint);
+    }
+  }
+
+  private async ensureMonsterAsset(spriteId: string): Promise<SpriteAsset | undefined> {
+    const existing = this.monsterAssets.get(spriteId);
+    if (existing) return existing;
+    const path = this.manifest.sprites[spriteId];
+    if (!path) return undefined;
+    const asset = await loadSpriteAsset(path);
+    this.monsterAssets.set(spriteId, asset);
+    return asset;
+  }
+
+  private renderMonsters(state: BattleState, now: number): void {
+    const seen = new Set<number>();
+    for (const monster of state.monsters) {
+      seen.add(monster.id);
+      let billboard = this.monsterBillboards.get(monster.id);
+      if (!billboard) {
+        billboard = new SpriteBillboard(document.createElement('canvas'));
+        this.monsterBillboards.set(monster.id, billboard);
+        this.world.sceneRef.add(billboard.object3d);
+      }
+      void this.ensureMonsterAsset(monster.sprite).then((asset) => {
+        if (!asset || this.disposed) return;
+        const frame = monsterFrame(asset, monster, now);
+        if (!frame) return;
+        billboard!.setTexture(asset.image);
+        billboard!.setFrame(frame);
+        billboard!.object3d.visible = true;
+      });
+      const ground = this.terrain?.heightAt(monster.x, monster.y) ?? 0;
+      billboard.object3d.position.set(monster.x, ground + 2, monster.y);
+      const scale = monsterScale(monster);
+      billboard.object3d.scale.setScalar(scale);
+      billboard.faceCamera(this.world.cameraRef);
+      (billboard.object3d.material as THREE.MeshBasicMaterial).color.setHex(hitFlashColor(monster.hitFlashMs));
+    }
+    for (const [id, billboard] of this.monsterBillboards) {
+      if (!seen.has(id)) {
+        this.world.sceneRef.remove(billboard.object3d);
+        billboard.dispose();
+        this.monsterBillboards.delete(id);
+      }
+    }
+  }
+
+  private renderProjectiles(state: BattleState): void {
+    const seen = new Set<number>();
+    for (const projectile of state.projectiles) {
+      seen.add(projectile.id);
+      let mesh = this.projectileMeshes.get(projectile.id);
+      if (!mesh) {
+        const geometry = new THREE.SphereGeometry(6, 8, 8);
+        const material = new THREE.MeshBasicMaterial({ color: 0xffdd88 });
+        mesh = new THREE.Mesh(geometry, material);
+        this.projectileMeshes.set(projectile.id, mesh);
+        this.world.sceneRef.add(mesh);
+      }
+      mesh.position.set(projectile.x, 0, projectile.y);
+    }
+    for (const [id, mesh] of this.projectileMeshes) {
+      if (!seen.has(id)) {
+        this.world.sceneRef.remove(mesh);
+        mesh.geometry.dispose();
+        this.projectileMeshes.delete(id);
+      }
+    }
+  }
+
+  private renderZones(state: BattleState): void {
+    const seen = new Set<number>();
+    for (const zone of state.zones) {
+      seen.add(zone.id);
+      let mesh = this.zoneMeshes.get(zone.id);
+      if (!mesh) {
+        const geometry = new THREE.RingGeometry(zone.radius * 0.85, zone.radius, 32);
+        const material = new THREE.MeshBasicMaterial({
+          color: zoneElementColor(zone.element),
+          transparent: true,
+          opacity: 0.35,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        mesh = new THREE.Mesh(geometry, material);
+        mesh.rotation.x = -Math.PI / 2;
+        this.zoneMeshes.set(zone.id, mesh);
+        this.world.sceneRef.add(mesh);
+      }
+      const ground = this.terrain?.heightAt(zone.x, zone.y) ?? 0;
+      mesh.position.set(zone.x, ground + 0.5, zone.y);
+    }
+    for (const [id, mesh] of this.zoneMeshes) {
+      if (!seen.has(id)) {
+        this.world.sceneRef.remove(mesh);
+        mesh.geometry.dispose();
+        this.zoneMeshes.delete(id);
+      }
+    }
+  }
+
+  private renderPickups(state: BattleState): void {
+    const seen = new Set<number>();
+    for (const pickup of state.pickups) {
+      seen.add(pickup.id);
+      let billboard = this.pickupBillboards.get(pickup.id);
+      if (!billboard) {
+        billboard = new SpriteBillboard(document.createElement('canvas'));
+        this.pickupBillboards.set(pickup.id, billboard);
+        this.world.sceneRef.add(billboard.object3d);
+        void this.applyPickupIcon(billboard, pickup);
+      }
+      const ground = this.terrain?.heightAt(pickup.x, pickup.y) ?? 0;
+      billboard.object3d.position.set(pickup.x, ground + 8, pickup.y);
+      billboard.faceCamera(this.world.cameraRef);
+    }
+    for (const [id, billboard] of this.pickupBillboards) {
+      if (!seen.has(id)) {
+        this.world.sceneRef.remove(billboard.object3d);
+        billboard.dispose();
+        this.pickupBillboards.delete(id);
+      }
+    }
+  }
+
+  private async applyPickupIcon(billboard: SpriteBillboard, pickup: BattlePickupState): Promise<void> {
+    const iconId = pickup.kind === 'zeny' ? 'zeny_mark' : pickup.kind;
+    const path = this.manifest.icons[iconId];
+    if (!path) return;
+    const icon = await loadImage(path);
+    billboard.setTexture(icon);
+    billboard.setFrame({ x: 0, y: 0, w: icon.width, h: icon.height, originX: icon.width / 2, originY: icon.height / 2 });
+    billboard.object3d.visible = true;
+  }
+
+  private renderTelegraphs(state: BattleState): void {
+    const seen = new Set<number>();
+    for (const monster of state.monsters) {
+      const telegraph = monster.telegraph;
+      if (!telegraph) continue;
+      seen.add(monster.id);
+      let mesh = this.telegraphMeshes.get(monster.id);
+      if (!mesh) {
+        const geometry = new THREE.RingGeometry(telegraph.radius * 0.9, telegraph.radius, 48);
+        const material = new THREE.MeshBasicMaterial({
+          color: 0xff2222,
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        mesh = new THREE.Mesh(geometry, material);
+        mesh.rotation.x = -Math.PI / 2;
+        this.telegraphMeshes.set(monster.id, mesh);
+        this.world.sceneRef.add(mesh);
+      }
+      const ground = this.terrain?.heightAt(telegraph.x, telegraph.y) ?? 0;
+      mesh.position.set(telegraph.x, ground + 1, telegraph.y);
+      (mesh.material as THREE.MeshBasicMaterial).opacity = telegraphOpacity(telegraph.remainingMs, telegraph.totalMs);
+    }
+    for (const [id, mesh] of this.telegraphMeshes) {
+      if (!seen.has(id)) {
+        this.world.sceneRef.remove(mesh);
+        mesh.geometry.dispose();
+        this.telegraphMeshes.delete(id);
+      }
+    }
+  }
+
+  private renderEvents(events: readonly BattleEvent[], state: BattleState): void {
+    for (const event of events) {
+      if (event.type === 'damage' || event.type === 'heal') {
+        this.spawnDamageNumber(event.x, event.y, event.amount, damageNumberColor(event));
+      } else if (event.type === 'fx' && event.strKey) {
+        this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
+      }
+    }
+    void state;
+  }
+
+  private spawnDamageNumber(x: number, y: number, amount: number, color: string): void {
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 64;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.font = '900 28px Nunito, sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.lineWidth = 4;
+    context.strokeStyle = '#1a1a1a';
+    context.strokeText(String(Math.round(amount)), 64, 32);
+    context.fillStyle = color;
+    context.fillText(String(Math.round(amount)), 64, 32);
+    const texture = new THREE.CanvasTexture(canvas);
+    const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
+    const sprite = new THREE.Sprite(material);
+    const ground = this.terrain?.heightAt(x, y) ?? 0;
+    sprite.position.set(x, ground + 60, y);
+    sprite.scale.set(48, 24, 1);
+    this.world.sceneRef.add(sprite);
+    this.damageSprites.push(sprite);
+  }
+
+  private spawnStrEffect(x: number, y: number, strKey: string, radius: number): void {
+    void strKey;
+    const geometry = new THREE.CircleGeometry(Math.max(8, radius), 24);
+    const material = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.rotation.x = -Math.PI / 2;
+    const ground = this.terrain?.heightAt(x, y) ?? 0;
+    mesh.position.set(x, ground + 2, y);
+    this.world.sceneRef.add(mesh);
+    setTimeout(() => {
+      this.world.sceneRef.remove(mesh);
+      mesh.geometry.dispose();
+      material.dispose();
+    }, 400);
+  }
+}
+
+function zoneElementColor(element?: string): number {
+  switch (element) {
+    case 'fire': return 0xff6633;
+    case 'water': return 0x3399ff;
+    case 'wind': return 0x66ffcc;
+    case 'earth': return 0xcc9966;
+    case 'holy': return 0xffffcc;
+    case 'ghost': return 0x9966ff;
+    default: return 0xcccccc;
+  }
+}
+
+async function loadImage(url: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
