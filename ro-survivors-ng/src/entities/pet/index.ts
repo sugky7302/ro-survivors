@@ -7,3 +7,4 @@ export {
 export type {
   PetBonus, PetCollection, PetDefinition, PetEntry, PetEvolutionResult, PetId, PetPurchaseResult, PetRunResult,
 } from './model/pet';
+export { parsePetCollection } from './model/read-pet-collection';

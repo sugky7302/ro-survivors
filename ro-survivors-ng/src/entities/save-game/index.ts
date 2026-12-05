@@ -7,3 +7,4 @@ export {
   serializeSaveV1,
 } from './model/save-v1';
 export type { SaveV1, SaveValidators } from './model/save-v1';
+export { patchProgressValues, readProgressValue } from './lib/progress-patch';

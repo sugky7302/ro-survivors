@@ -5,3 +5,4 @@ export {
   wearCosmetic, wornCosmetics,
 } from './model/cosmetics';
 export type { CosmeticAppearance, CosmeticCollection, CosmeticDefinition, CosmeticSlot, WornCosmetics } from './model/cosmetics';
+export { parseCosmeticCollection } from './model/read-collection';

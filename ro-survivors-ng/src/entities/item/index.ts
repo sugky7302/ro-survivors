@@ -134,3 +134,4 @@ export {
   scoreItemTierAndQuality,
   scoreStatEffect,
 } from './model/gearscore.rules';
+export { computeCardSellPrice, computeItemSellPrice } from './model/sell-price';

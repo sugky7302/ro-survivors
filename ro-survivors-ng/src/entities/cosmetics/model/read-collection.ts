@@ -1,0 +1,19 @@
+import type { CosmeticCollection, WornCosmetics } from './cosmetics';
+
+export function parseCosmeticCollection(value: unknown): CosmeticCollection {
+  if (!value || typeof value !== 'object') return { owned: [], worn: {} };
+  const owned =
+    'owned' in value && Array.isArray(value.owned)
+      ? value.owned.filter((id): id is number => Number.isSafeInteger(id) && id > 0)
+      : [];
+  const worn =
+    'worn' in value && value.worn && typeof value.worn === 'object' && !Array.isArray(value.worn)
+      ? Object.fromEntries(
+          Object.entries(value.worn).filter(
+            (entry): entry is [string, WornCosmetics] =>
+              !!entry[1] && typeof entry[1] === 'object' && !Array.isArray(entry[1]),
+          ),
+        )
+      : {};
+  return { owned, worn };
+}
