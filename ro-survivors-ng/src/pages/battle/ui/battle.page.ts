@@ -17,8 +17,10 @@ import { fetchAssetManifest, resolveManifestMapUrl, resolveManifestItemIconUrl, 
 import { CharacterRepository, type Character } from '@entities/character';
 import { getJob, getStartSkill, type JobId } from '@entities/job';
 import { getStageById } from '@entities/stage';
+import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
 import { DifficultyRepository } from '@features/difficulty';
+import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, type StoryRewardChoice } from '@features/run-progress';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -251,11 +253,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.syncState();
       this.refreshStory();
 
-      void scene.ready.then(() => scene.loadPlayerPaperdoll(
-        character.promotion ?? (character.job === 'novice' ? 'swordsman' : character.job),
-        character.look.gender, character.look.hair, character.look.hairColor,
-        { weapon: undefined, shield: undefined, headgear: [], cart: undefined },
-      )).catch(() => undefined);
+      const parts = buildPaperdollLook(manifest, config.character, config.stash.inventory, config.wornCosmetics ?? {});
+      const pet = config.character.pet && config.pets ? petSpriteId(config.pets, config.character.pet) : undefined;
+      void scene.setPlayerLook(config.character.look, parts, pet).catch(() => undefined);
     } catch {
       if (!this.destroyed) this.error.set('No se pudo cargar el juego.');
       return;

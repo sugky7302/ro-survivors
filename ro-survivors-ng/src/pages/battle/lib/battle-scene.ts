@@ -9,18 +9,22 @@ import {
 } from '@shared/lib/world-renderer';
 import {
   composePaperdollLayers,
+  getSpriteFrameEntry,
   loadPaperdollEquipment,
   loadSpriteAsset,
   resolveManifestMapUrl,
+  selectEquipmentAttackAction,
   type AssetManifest,
   type PaperdollEquipmentAssets,
-  type PaperdollLayer,
+  type PaperdollEquipmentLook,
   type SpriteAsset,
 } from '@shared/lib/assets';
+import type { CharacterLook } from '@entities/character';
 import type {
   BattleEvent,
   BattleMonsterState,
   BattlePickupState,
+  BattlePlayerState,
   BattleProjectileState,
   BattleState,
   BattleZoneState,
@@ -94,9 +98,84 @@ export function monsterFrame(
   return frame ? spriteFrameRect(frame) : undefined;
 }
 
-interface PlayerPaperdoll {
-  readonly layers: readonly PaperdollLayer[];
+/** 由戰鬥玩家速度或面向向量求八方向索引（原作 pU 方向表：0=南、2=西、4=北、6=東）。 */
+export function battlePlayerDirection(player: Pick<BattlePlayerState, 'vx' | 'vy' | 'facingX' | 'facingY' | 'moving'>): number {
+  const dx = player.moving && (player.vx !== 0 || player.vy !== 0) ? player.vx : player.facingX;
+  const dy = player.moving && (player.vx !== 0 || player.vy !== 0) ? player.vy : player.facingY;
+  if (dx === 0 && dy === 0) return 0;
+  const angle = Math.atan2(dy, dx);
+  const octant = Math.round(angle / (Math.PI / 4));
+  const table = [6, 7, 0, 1, 2, 3, 4, 5];
+  return table[((octant % 8) + 8) % 8] ?? 0;
+}
+
+/** 依戰鬥玩家動作狀態與手持裝備決定紙娃娃動作名稱（對齊原作 battle / plaza 紙娃娃）。 */
+export function battlePlayerAction(
+  player: Pick<BattlePlayerState, 'dead' | 'attackAnimMs' | 'castAnimMs' | 'moving'>,
+  equipment?: PaperdollEquipmentAssets,
+): string {
+  if (player.dead) return 'dead';
+  if (player.attackAnimMs > 0) return selectEquipmentAttackAction(equipment);
+  if (player.castAnimMs > 0) return 'cast';
+  if (player.moving) return 'walk';
+  return equipment?.weapon || equipment?.shield ? 'ready' : 'idle';
+}
+
+function battleSpriteFrame(
+  asset: SpriteAsset,
+  action: string,
+  direction: number,
+  tick: number,
+): SpriteFrameRect | undefined {
+  const entry = getSpriteFrameEntry(asset.data, action, direction, tick);
+  if (!entry) return undefined;
+  const frame = asset.data.frames[entry[0]];
+  return frame ? spriteFrameRect(frame) : undefined;
+}
+
+export interface BattlePlayerAppearance {
   readonly body: SpriteAsset;
+  readonly head?: SpriteAsset;
+  readonly equipment?: PaperdollEquipmentAssets;
+  readonly pet?: SpriteAsset;
+}
+
+export interface BattlePaperdollLoaders {
+  readonly loadSprite: (path: string, palette?: number) => Promise<SpriteAsset>;
+  readonly loadEquipment: (
+    manifest: AssetManifest,
+    look: PaperdollEquipmentLook,
+  ) => Promise<PaperdollEquipmentAssets>;
+}
+
+/**
+ * 依 manifest、角色外貌（含 cloth 染料、髮型與髮色）與紙娃娃裝備外觀載入戰鬥角色圖層素材。
+ * 與廣場 PlazaScene.setPlayerLook 採用完全相同的調色盤與部件解析規則（對齊 bundle YV / Qs / Ta）。
+ */
+export async function loadBattlePaperdollAppearance(
+  manifest: AssetManifest,
+  look: CharacterLook,
+  parts: PaperdollEquipmentLook,
+  petId?: string,
+  loaders: BattlePaperdollLoaders = {
+    loadSprite: (path, palette = 0) => loadSpriteAsset(path, palette),
+    loadEquipment: (m, l) => loadPaperdollEquipment(m, l),
+  },
+): Promise<BattlePlayerAppearance | null> {
+  const { gender, hair, hairColor, cloth } = look;
+  const body = manifest.characters.bodies[parts.bodyKey]?.[gender];
+  if (!body) return null;
+  const head = manifest.characters.heads[gender]?.[String(hair)];
+  const petPath = petId ? manifest.sprites[petId] : undefined;
+  const optionalSprite = (path?: string, palette = 0) =>
+    path ? loaders.loadSprite(path, palette).catch(() => undefined) : Promise.resolve(undefined);
+  const [bodyAsset, headAsset, equipment, petAsset] = await Promise.all([
+    loaders.loadSprite(body.json, cloth),
+    optionalSprite(head?.json, hairColor),
+    loaders.loadEquipment(manifest, parts).catch(() => undefined),
+    optionalSprite(petPath),
+  ]);
+  return { body: bodyAsset, head: headAsset, equipment, pet: petAsset };
 }
 
 /**
@@ -106,8 +185,11 @@ interface PlayerPaperdoll {
 export class BattleScene {
   private readonly world: WorldRenderer;
   private terrain: TerrainRenderer | null = null;
-  private playerLayers = new Map<string, SpriteBillboard>();
-  private playerPaperdoll: PlayerPaperdoll | null = null;
+  private readonly playerLayers: SpriteBillboard[] = [];
+  private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
+  private appearance: BattlePlayerAppearance | null = null;
+  private lookKey = '';
+  private lookRevision = 0;
   private monsterBillboards = new Map<number, SpriteBillboard>();
   private monsterAssets = new Map<string, SpriteAsset>();
   private projectileMeshes = new Map<number, THREE.Mesh>();
@@ -134,6 +216,8 @@ export class BattleScene {
     const mapUrl = resolveManifestMapUrl(manifest, mapId) ?? `maps/${mapId}/map.json`;
     const mapRoot = mapUrl.slice(0, mapUrl.lastIndexOf('/') + 1);
     this.terrain = new TerrainRenderer(this.world.sceneRef, { mapRoot, worldWidth: size.width, worldHeight: size.height });
+    this.petBillboard.object3d.visible = false;
+    this.world.sceneRef.add(this.petBillboard.object3d);
   }
 
   get ready(): Promise<void> {
@@ -163,22 +247,27 @@ export class BattleScene {
     for (const marker of this.storyMarkers.slice(points.length)) marker.visible = false;
   }
 
-  /** 預載玩家紙娃娃。 */
-  /** 預載玩家紙娃娃（身體 + 頭部圖層）。 */
-  async loadPlayerPaperdoll(
-    bodyKey: string,
-    gender: 'm' | 'f',
-    hair: number,
-    hairColor: number,
-    equipment: PaperdollEquipmentAssets,
+  /**
+   * 載入玩家紙娃娃外觀（身體含染料、頭髮與髮色、頭飾／武器／盾牌／手推車外觀覆寫與隨行寵物）。
+   * 規則與廣場 PlazaScene.setPlayerLook 及原作 main-B5fPZH1M.js (`YV` / `Qs` / `Ta`) 完全一致。
+   */
+  async setPlayerLook(
+    look: CharacterLook,
+    parts: PaperdollEquipmentLook,
+    petId?: string,
   ): Promise<void> {
-    const body = this.manifest.characters.bodies[bodyKey]?.[gender];
-    if (!body) return;
-    const bodyAsset = await loadSpriteAsset(body.json);
-    const headRef = this.manifest.characters.heads[gender]?.[String(hair)];
-    const headAsset = headRef ? await loadSpriteAsset(headRef.json, hairColor) : undefined;
-    const layers = composePaperdollLayers(bodyAsset, headAsset, equipment, 'idle', 0, 0);
-    this.playerPaperdoll = { layers, body: bodyAsset };
+    const key = JSON.stringify([look, parts, petId]);
+    if (this.lookKey === key) return;
+    this.lookKey = key;
+    const revision = ++this.lookRevision;
+    try {
+      const loaded = await loadBattlePaperdollAppearance(this.manifest, look, parts, petId);
+      if (!this.disposed && revision === this.lookRevision && loaded) {
+        this.appearance = loaded;
+      }
+    } catch {
+      if (revision === this.lookRevision) this.lookKey = '';
+    }
   }
 
   /** 依狀態與事件渲染一幀。 */
@@ -209,7 +298,7 @@ export class BattleScene {
     this.world.cameraRef.position.x += shake.x;
     this.world.cameraRef.position.y += shake.y;
 
-    this.renderPlayer(state, ground);
+    this.renderPlayer(state, ground, now);
     this.renderMonsters(state, now);
     this.renderProjectiles(state);
     this.renderZones(state);
@@ -240,7 +329,8 @@ export class BattleScene {
       marker.geometry.dispose();
       marker.material.dispose();
     }
-    for (const billboard of this.playerLayers.values()) billboard.dispose();
+    for (const billboard of this.playerLayers) billboard.dispose();
+    this.petBillboard.dispose();
     for (const billboard of this.monsterBillboards.values()) billboard.dispose();
     for (const billboard of this.pickupBillboards.values()) billboard.dispose();
     for (const mesh of this.projectileMeshes.values()) mesh.geometry.dispose();
@@ -251,31 +341,56 @@ export class BattleScene {
     this.world.dispose();
   }
 
-  private renderPlayer(state: BattleState, ground: number): void {
+  private renderPlayer(state: BattleState, ground: number, now: number): void {
+    const appearance = this.appearance;
+    if (!appearance) return;
     const player = state.player;
-    if (!this.playerPaperdoll) return;
-    for (const layer of this.playerPaperdoll.layers) {
-      let billboard = this.playerLayers.get(layer.role);
+    const { body, head, equipment, pet } = appearance;
+    const direction = battlePlayerDirection(player);
+    const action = battlePlayerAction(player, equipment);
+    const tick = action === 'idle' || action === 'dead' ? 0 : Math.floor(now / 150);
+    const layers = composePaperdollLayers(body, head, equipment, action, direction, tick);
+    const tint = hitFlashColor(player.hitFlashMs);
+
+    for (let i = 0; i < layers.length; i++) {
+      const { asset, entry, dx, dy } = layers[i]!;
+      const frameData = asset.data.frames[entry[0]];
+      if (!frameData) continue;
+      const frame = spriteFrameRect(frameData);
+      let billboard = this.playerLayers[i];
       if (!billboard) {
         billboard = new SpriteBillboard(document.createElement('canvas'));
-        billboard.object3d.renderOrder = layer.order;
-        this.playerLayers.set(layer.role, billboard);
         this.world.sceneRef.add(billboard.object3d);
+        this.playerLayers[i] = billboard;
       }
-      const frameIndex = Array.isArray(layer.entry) ? (layer.entry[0] ?? 0) : (layer.entry ?? 0);
-      const frame = layer.asset.data.frames[frameIndex];
-      if (!frame) continue;
-      billboard.setTexture(layer.asset.image);
-      billboard.setFrame({
-        ...spriteFrameRect(frame),
-        // 圖層偏移（紙娃娃合成）
-        originX: spriteFrameRect(frame).originX - layer.dx,
-        originY: spriteFrameRect(frame).originY - layer.dy,
-      });
+      billboard.object3d.renderOrder = 3 + i;
       billboard.object3d.position.set(player.x, ground + 2, player.y);
       billboard.faceCamera(this.world.cameraRef);
-      const tint = player.hitFlashMs > 0 ? 0xffffff : 0xffffff;
+      billboard.setTexture(asset.image);
+      billboard.setFrame({
+        ...frame,
+        originX: frame.originX - dx,
+        originY: frame.originY - dy,
+      });
+      billboard.object3d.visible = true;
       (billboard.object3d.material as THREE.MeshBasicMaterial).color.setHex(tint);
+    }
+    for (const billboard of this.playerLayers.slice(layers.length)) {
+      billboard.object3d.visible = false;
+    }
+
+    this.petBillboard.object3d.visible = false;
+    if (pet && !player.dead) {
+      const petX = player.x + 32;
+      const petY = player.y + 24;
+      const petFrame = battleSpriteFrame(pet, player.moving ? 'walk' : 'idle', direction, tick);
+      if (petFrame) {
+        this.petBillboard.object3d.position.set(petX, (this.terrain?.heightAt(petX, petY) ?? ground) + 2, petY);
+        this.petBillboard.faceCamera(this.world.cameraRef);
+        this.petBillboard.setTexture(pet.image);
+        this.petBillboard.setFrame(petFrame);
+        this.petBillboard.object3d.visible = true;
+      }
     }
   }
 

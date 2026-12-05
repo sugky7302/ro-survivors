@@ -1,7 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { normalizeCharacter } from '@entities/character';
+import type { GearInstance } from '@entities/account-stash';
+import { COSMETIC_HIDE } from '@entities/cosmetics';
+import { buildPaperdollLook } from '@features/manage-cosmetics';
+import type { AssetManifest, PaperdollEquipmentAssets, SpriteAsset } from '@shared/lib/assets';
 import {
+  battlePlayerAction,
+  battlePlayerDirection,
   damageNumberColor,
   hitFlashColor,
+  loadBattlePaperdollAppearance,
   monsterScale,
   shakeOffset,
   telegraphOpacity,
@@ -77,5 +85,114 @@ describe('battle-scene 純規則', () => {
   it('hitFlashColor：受擊時白光', () => {
     expect(hitFlashColor(50)).toBe(0xffffff);
     expect(hitFlashColor(0)).toBe(0xffffff);
+  });
+
+  it('battlePlayerDirection：依原作 pU 八方向表對應移動與面向', () => {
+    expect(battlePlayerDirection({ vx: 0, vy: 1, facingX: 1, facingY: 0, moving: true })).toBe(0);
+    expect(battlePlayerDirection({ vx: -1, vy: 0, facingX: 1, facingY: 0, moving: true })).toBe(2);
+    expect(battlePlayerDirection({ vx: 0, vy: -1, facingX: 1, facingY: 0, moving: true })).toBe(4);
+    expect(battlePlayerDirection({ vx: 1, vy: 0, facingX: 0, facingY: 1, moving: true })).toBe(6);
+    expect(battlePlayerDirection({ vx: 0, vy: 0, facingX: 0, facingY: -1, moving: false })).toBe(4);
+  });
+
+  it('battlePlayerAction：依死亡、攻擊、施法、移動與手持裝備決定動作', () => {
+    expect(battlePlayerAction({ dead: true, attackAnimMs: 100, castAnimMs: 0, moving: true })).toBe('dead');
+    expect(battlePlayerAction({ dead: false, attackAnimMs: 120, castAnimMs: 0, moving: true })).toBe('attack');
+    expect(battlePlayerAction({ dead: false, attackAnimMs: 0, castAnimMs: 80, moving: false })).toBe('cast');
+    expect(battlePlayerAction({ dead: false, attackAnimMs: 0, castAnimMs: 0, moving: true })).toBe('walk');
+    expect(battlePlayerAction({ dead: false, attackAnimMs: 0, castAnimMs: 0, moving: false })).toBe('idle');
+    const fakeAsset = { data: { frames: [], actions: {} }, image: {} as HTMLCanvasElement } as SpriteAsset;
+    const withWeapon: PaperdollEquipmentAssets = { headgear: [], weapon: fakeAsset };
+    expect(battlePlayerAction({ dead: false, attackAnimMs: 0, castAnimMs: 0, moving: false }, withWeapon)).toBe('ready');
+  });
+
+  it('D5 外觀一致：戰鬥紙娃娃與廣場使用相同的頭飾外觀覆寫、隱藏頭飾與服裝染料（cloth）', async () => {
+    const manifest: AssetManifest = {
+      sprites: { poring: 'sprites/poring.json' },
+      icons: {},
+      sounds: {},
+      bgm: {},
+      maps: {},
+      characters: {
+        bodies: { swordsman: { f: { json: 'chars/swordsman_f.json', palettes: 5 }, m: { json: 'chars/swordsman_m.json', palettes: 5 } } },
+        heads: { f: { '5': { json: 'chars/head_f_5.json', palettes: 9 } }, m: {} },
+      },
+      items: {},
+      cards: {},
+      equipment: {
+        headgear: {
+          '2206': { f: 'equip/head_2206_f.json', m: 'equip/head_2206_m.json' },
+          '2201': { f: 'equip/head_2201_f.json', m: 'equip/head_2201_m.json' },
+        },
+        weapons: {
+          swordsman: {
+            f: { '1104': 'equip/wpn_1104_f.json', '1105': 'equip/wpn_1105_f.json' },
+            m: {},
+          },
+        },
+        shields: {
+          swordsman: {
+            f: { '2102': 'equip/shd_2102_f.json', '2103': 'equip/shd_2103_f.json' },
+            m: {},
+          },
+        },
+        dual: {},
+      },
+      carts: [],
+      str: {},
+      fxTextures: {},
+    };
+
+    const character = normalizeCharacter({
+      id: 'hero-cos',
+      slot: 0,
+      name: 'CosTest',
+      job: 'swordsman',
+      look: { gender: 'f', hair: 5, hairColor: 2, cloth: 3 },
+      equipped: {
+        head_top: 'g-ht',
+        head_mid: 'g-hm',
+        weapon: 'g-wpn',
+        shield: 'g-shd',
+      },
+      record: {},
+    });
+    const inventory: GearInstance[] = [
+      { uid: 'g-ht', itemId: 2207, quality: 1, refine: 0, cards: [] },
+      { uid: 'g-hm', itemId: 2201, quality: 1, refine: 0, cards: [] },
+      { uid: 'g-wpn', itemId: 1105, quality: 1, refine: 0, cards: [] },
+      { uid: 'g-shd', itemId: 2103, quality: 1, refine: 0, cards: [] },
+    ];
+    const worn = {
+      head_top: 2206,
+      head_mid: COSMETIC_HIDE,
+      weapon: 1104,
+      shield: 2102,
+    };
+
+    // 廣場與戰鬥共用同一個 buildPaperdollLook 解析結果（對齊原作 Qs / iI）。
+    const parts = buildPaperdollLook(manifest, character, inventory, worn);
+    expect(parts.headTop).toBe(2206);
+    expect(parts.headMid).toBeUndefined();
+    expect(parts.weapon).toBe(1104);
+    expect(parts.shield).toBe(2102);
+
+    const fakeSprite = { data: { frames: [], actions: {} }, image: {} as HTMLCanvasElement } as SpriteAsset;
+    const loadSprite = vi.fn(async () => fakeSprite);
+    const loadEquipment = vi.fn(async () => ({ headgear: [fakeSprite], weapon: fakeSprite, shield: fakeSprite }));
+
+    const loaded = await loadBattlePaperdollAppearance(
+      manifest,
+      character.look,
+      parts,
+      'poring',
+      { loadSprite, loadEquipment },
+    );
+
+    expect(loaded).not.toBeNull();
+    expect(loadSprite).toHaveBeenCalledWith('chars/swordsman_f.json', 3);
+    expect(loadSprite).toHaveBeenCalledWith('chars/head_f_5.json', 2);
+    expect(loadSprite).toHaveBeenCalledWith('sprites/poring.json', 0);
+    expect(loadEquipment).toHaveBeenCalledWith(manifest, parts);
   });
 });
