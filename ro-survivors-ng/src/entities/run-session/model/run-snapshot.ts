@@ -1,0 +1,248 @@
+import { FESTIVAL_BOSS_BALLS } from './data/festival-snapshot.data';
+import { RUN_SNAPSHOT_STAGES } from './data/snapshot-stages.data';
+
+export const RUN_SNAPSHOT_PREFIX = 'ro-survivors.run.v1.';
+export type RunStageId = (typeof RUN_SNAPSHOT_STAGES)[number]['id'];
+const stageIds: ReadonlySet<string> = new Set(RUN_SNAPSHOT_STAGES.map(({ id }) => id));
+const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype']);
+const characterIdPattern = /^[\w-]{1,40}$/;
+
+export function isRunStage(id: string): id is RunStageId {
+  return stageIds.has(id);
+}
+
+export function runSnapshotKey(characterId: string): `ro-survivors.run.v1.${string}` {
+  if (!characterIdPattern.test(characterId)) throw new Error('快照角色識別碼無效。');
+  return `${RUN_SNAPSHOT_PREFIX}${characterId}`;
+}
+
+type JsonRecord = Readonly<Record<string, unknown>>;
+type Pair<Value> = readonly [string, Value];
+export interface RunWeaponSnapshot extends JsonRecord {
+  readonly id: string;
+  readonly history: readonly unknown[];
+}
+export interface RunItemSnapshot extends JsonRecord {
+  readonly vals: readonly unknown[];
+}
+
+export interface RunSnapshotV1 {
+  readonly v: 1;
+  readonly savedAt?: number;
+  readonly stage: string;
+  readonly time: number;
+  readonly level?: number;
+  readonly exp?: number;
+  readonly expNext?: number;
+  readonly pendingLevelUps?: number;
+  readonly autoPick?: 1;
+  readonly skillDeityPending?: 1;
+  readonly autoChest?: 1;
+  readonly banked?: readonly unknown[];
+  readonly hp?: number;
+  readonly zeny?: number;
+  readonly kills?: number;
+  readonly bossKills?: number;
+  readonly chestsOpened?: number;
+  readonly revivesUsed?: number;
+  readonly nextBoss?: number;
+  readonly mvpUntil?: number;
+  readonly nextEliteAt?: number;
+  readonly hostLag?: number;
+  readonly gate?: JsonRecord;
+  readonly difficulty?: JsonRecord;
+  readonly perks?: JsonRecord;
+  readonly hand?: JsonRecord;
+  readonly drops?: JsonRecord;
+  readonly festivalRare?: JsonRecord;
+  readonly disc?: readonly unknown[];
+  readonly mobLoot?: unknown;
+  readonly player: Readonly<{ x: number; y: number }>;
+  readonly charExp: Readonly<{ base?: number; job?: number; level?: number; exp?: number }>;
+  readonly weapons: readonly RunWeaponSnapshot[];
+  readonly slots: readonly unknown[];
+  readonly passives: readonly (readonly unknown[])[];
+  readonly passiveRank: readonly (readonly unknown[])[];
+  readonly runItems: readonly Pair<RunItemSnapshot>[];
+  readonly runLoot: readonly JsonRecord[];
+  readonly runCards: readonly number[];
+  readonly runEggs?: readonly number[];
+  readonly runJewels?: readonly unknown[];
+  readonly runBalls?: readonly number[];
+  readonly mvpsKilled?: readonly string[];
+  readonly bosses: readonly JsonRecord[];
+  readonly pickups: readonly JsonRecord[];
+  readonly killsBy?: readonly Pair<number>[];
+  readonly dmgLog?: readonly Pair<readonly Pair<number>[]>[];
+  readonly dmgSince?: readonly Pair<number>[];
+  readonly dmgMax?: readonly Pair<number>[];
+}
+
+function isRecord(value: unknown): value is JsonRecord {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean = isRunStage): value is RunSnapshotV1 {
+  if (!isRecord(value) || value['v'] !== 1 || typeof value['stage'] !== 'string' ||
+    !isStage(value['stage']) || typeof value['time'] !== 'number' ||
+    !Number.isFinite(value['time']) || value['time'] < 0) return false;
+  const player = value['player'];
+  const weapons = value['weapons'];
+  const items = value['runItems'];
+  if (!isRecord(player) || !Number.isFinite(player['x']) || !Number.isFinite(player['y']) ||
+    !isRecord(value['charExp']) ||
+    !Array.isArray(weapons) || !weapons.every((weapon) =>
+      isRecord(weapon) && typeof weapon['id'] === 'string' && Array.isArray(weapon['history'])) ||
+    !Array.isArray(items) || !items.every((entry) =>
+      Array.isArray(entry) && isRecord(entry[1]) && Array.isArray(entry[1]['vals']))) return false;
+  for (const key of ['runLoot', 'bosses', 'pickups']) {
+    const list = value[key];
+    if (!Array.isArray(list) || !list.every(isRecord)) return false;
+  }
+  for (const key of ['passives', 'passiveRank']) {
+    const list = value[key];
+    if (!Array.isArray(list) || !list.every(Array.isArray)) return false;
+  }
+  return Array.isArray(value['slots']) && Array.isArray(value['runCards']) &&
+    ['killsBy', 'dmgLog', 'dmgSince', 'dmgMax'].every((key) => {
+      const list = value[key];
+      return list === undefined || (Array.isArray(list) && list.every(Array.isArray));
+    }) &&
+    ['runEggs', 'runJewels', 'runBalls', 'mvpsKilled'].every((key) => value[key] === undefined || Array.isArray(value[key]));
+}
+
+export function decodeRunSnapshot(raw: string, isStage?: (id: string) => boolean): RunSnapshotV1 | null {
+  try {
+    const value: unknown = JSON.parse(raw.replace(/^\uFEFF/, ''), (key, child: unknown) => {
+      if (unsafeKeys.has(key)) throw new Error('快照包含無效資料鍵。');
+      return child;
+    });
+    return isRunSnapshotV1(value, isStage) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function encodeRunSnapshot(snapshot: RunSnapshotV1): string {
+  const json = JSON.stringify(snapshot);
+  if (json === undefined || !decodeRunSnapshot(json)) throw new Error('無法序列化無效的 v1 快照。');
+  return json;
+}
+
+export interface RunCaptureConditions {
+  readonly characterId: string;
+  readonly stage: string;
+  readonly state: string;
+  readonly dead: boolean;
+  readonly settled: boolean;
+  readonly story?: boolean;
+  readonly coop?: boolean;
+  readonly endless?: boolean;
+}
+
+export function canCaptureRun(conditions: RunCaptureConditions): boolean {
+  const stage = RUN_SNAPSHOT_STAGES.find(({ id }) => id === conditions.stage);
+  return !!stage && !('story' in stage) && characterIdPattern.test(conditions.characterId) &&
+    conditions.characterId !== 'dev' && conditions.state !== 'over' &&
+    !conditions.dead && !conditions.settled && !conditions.story && !conditions.coop && !conditions.endless;
+}
+
+interface RunDamageMaps {
+  readonly killsBy: ReadonlyMap<string, number>;
+  readonly dmgLog: ReadonlyMap<string, ReadonlyMap<string, number>>;
+  readonly dmgSince: ReadonlyMap<string, number>;
+  readonly dmgMax: ReadonlyMap<string, number>;
+}
+
+type MapKeys = keyof RunDamageMaps;
+export interface RunSnapshotCapture extends Omit<RunSnapshotV1, MapKeys | 'v' | 'runItems' | 'savedAt' | 'hand'>,
+  Partial<RunDamageMaps> {
+  readonly runItems: ReadonlyMap<string, RunItemSnapshot>;
+}
+
+export interface RunCaptureHand {
+  readonly hand?: JsonRecord;
+  readonly levelUp: boolean;
+  readonly openingChest: boolean;
+  readonly bankOpen: boolean;
+  readonly openingCost: number;
+}
+
+export function captureRunSnapshot(
+  current: RunSnapshotCapture, savedAt: number, selection?: RunCaptureHand,
+): RunSnapshotV1 {
+  const { killsBy, dmgLog, dmgSince, dmgMax, runItems, ...persistent } = current;
+  const activeHand = selection?.levelUp ? selection.hand : undefined;
+  const keepChest = activeHand && Object.hasOwn(activeHand, 'chest') &&
+    (selection?.openingChest || selection?.bankOpen);
+  const keepLevel = activeHand && Object.hasOwn(activeHand, 'level') && (current.pendingLevelUps ?? 0) > 0;
+  const refund = selection?.openingChest && !keepChest;
+  const snapshot: RunSnapshotV1 = {
+    ...persistent,
+    v: 1, savedAt,
+    zeny: refund ? (current.zeny ?? 0) + selection.openingCost : current.zeny,
+    chestsOpened: refund ? Math.max(0, (current.chestsOpened ?? 0) - 1) : current.chestsOpened,
+    hand: keepChest || keepLevel ? activeHand : undefined,
+    runItems: [...runItems],
+    killsBy: [...(killsBy ?? [])],
+    dmgLog: [...(dmgLog ?? [])].map(([id, parts]) => [id, [...parts]]),
+    dmgSince: [...(dmgSince ?? [])],
+    dmgMax: [...(dmgMax ?? [])],
+  };
+  return structuredClone(snapshot);
+}
+
+function numericPairs(entries: readonly unknown[] = []): Map<string, number> {
+  const result = new Map<string, number>();
+  for (const entry of entries) {
+    if (Array.isArray(entry) && typeof entry[0] === 'string' && !unsafeKeys.has(entry[0]) &&
+      typeof entry[1] === 'number' && Number.isFinite(entry[1])) result.set(entry[0], entry[1]);
+  }
+  return result;
+}
+
+export interface RestoredRunSnapshot extends RunDamageMaps {
+  readonly snapshot: RunSnapshotV1;
+  readonly runItems: ReadonlyMap<string, RunItemSnapshot>;
+}
+
+export function restoreRunSnapshot(saved: RunSnapshotV1): RestoredRunSnapshot {
+  const snapshot = structuredClone(saved);
+  const dmgLog = new Map<string, Map<string, number>>();
+  for (const [id, parts] of snapshot.dmgLog ?? []) {
+    if (typeof id === 'string' && Array.isArray(parts)) dmgLog.set(id, numericPairs(parts));
+  }
+  return {
+    snapshot, dmgLog,
+    killsBy: numericPairs(snapshot.killsBy), dmgSince: numericPairs(snapshot.dmgSince), dmgMax: numericPairs(snapshot.dmgMax),
+    runItems: new Map(snapshot.runItems.filter(([id]) => typeof id === 'string')),
+  };
+}
+
+export function festivalBallsFromSnapshot(snapshot: RunSnapshotV1): readonly number[] {
+  if (snapshot.stage !== 'louyang') return [];
+  if (Array.isArray(snapshot.runBalls)) return snapshot.runBalls.filter((ball) => ball === 0 || ball === 1 || ball === 2);
+  const kills = numericPairs(snapshot.killsBy);
+  type FestivalBoss = { readonly id: string; readonly ball: number; readonly group?: string };
+  const rewards: readonly FestivalBoss[] = FESTIVAL_BOSS_BALLS;
+  const seenGroups = new Set<string>();
+  return rewards.flatMap(({ id, ball, group }) => {
+    if ((kills.get(id) ?? 0) <= 0) return [];
+    if (group) {
+      if (seenGroups.has(group) || rewards.some((other) => other.group === group && (kills.get(other.id) ?? 0) <= 0)) return [];
+      seenGroups.add(group);
+    }
+    return [ball];
+  });
+}
+
+export function discardedRunResult(snapshot: RunSnapshotV1) {
+  return {
+    time: snapshot.time, level: snapshot.level ?? 1, kills: snapshot.kills ?? 0,
+    bossKills: snapshot.bossKills ?? 0, mvps: snapshot.mvpsKilled ?? [], stage: snapshot.stage,
+    win: false as const, loot: snapshot.runLoot, cards: snapshot.runCards, eggs: snapshot.runEggs ?? [],
+    jewels: snapshot.runJewels, balls: festivalBallsFromSnapshot(snapshot),
+    baseExp: snapshot.charExp.base ?? 0, jobExp: snapshot.charExp.job ?? 0,
+    killsBy: Object.fromEntries(numericPairs(snapshot.killsBy)),
+  };
+}
