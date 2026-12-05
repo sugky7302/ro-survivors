@@ -1,0 +1,149 @@
+import { LEGACY_STARTER_ITEM_IDS } from './data/inventory-options.data';
+
+export const ACCOUNT_STASH_STORAGE_KEY = 'ro-survivors.account.v1';
+
+export interface GearInstance {
+  readonly uid: string;
+  readonly itemId: number;
+  readonly cards: readonly (number | null)[];
+  readonly affixes?: readonly unknown[];
+  readonly jewels?: readonly unknown[];
+  readonly owner?: string;
+  readonly safe?: boolean;
+  readonly refine?: number;
+  readonly quality?: number;
+  readonly tier?: number;
+  readonly ilvl?: number;
+  readonly isNew?: boolean;
+  readonly unid?: boolean;
+  readonly [key: string]: unknown;
+}
+
+export interface AccountStashV1 {
+  readonly inventory?: readonly GearInstance[];
+  readonly cards?: Readonly<Record<number, number>>;
+  readonly materials?: Readonly<Record<number, number>>;
+  readonly jewels?: Readonly<Record<string, number>>;
+  readonly kafra?: number;
+  readonly dust?: number;
+  readonly unlocks?: readonly string[];
+  readonly prizeEnd?: number;
+}
+
+export interface AccountStash extends AccountStashV1 {
+  readonly inventory: readonly GearInstance[];
+  readonly cards: Readonly<Record<number, number>>;
+  readonly materials: Readonly<Record<number, number>>;
+  readonly kafra: number;
+  readonly unlocks: readonly string[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isCount(value: unknown): value is number {
+  return Number.isSafeInteger(value) && (value as number) >= 0;
+}
+
+export function isGearInstance(value: unknown): value is GearInstance {
+  return isRecord(value) && typeof value['uid'] === 'string' && isCount(value['itemId']) &&
+    Array.isArray(value['cards']) && value['cards'].every((card) => card === null || isCount(card)) &&
+    (value['affixes'] === undefined || Array.isArray(value['affixes'])) &&
+    (value['jewels'] === undefined || Array.isArray(value['jewels']));
+}
+
+export function isAccountStashV1(value: unknown): value is AccountStashV1 {
+  return isRecord(value) && ['cards', 'materials', 'jewels'].every((key) => {
+    const map = value[key];
+    return map === undefined || (isRecord(map) && Object.values(map).every(isCount));
+  }) && ['kafra', 'dust'].every((key) => value[key] === undefined || isCount(value[key])) &&
+    (value['inventory'] === undefined || (Array.isArray(value['inventory']) && value['inventory'].every(isGearInstance))) &&
+    (value['unlocks'] === undefined || Array.isArray(value['unlocks']));
+}
+
+export function normalizeAccountStash(saved: AccountStashV1 = {}): AccountStash {
+  return {
+    ...saved,
+    inventory: [...(saved.inventory ?? [])],
+    cards: { ...saved.cards },
+    materials: { ...saved.materials },
+    kafra: saved.kafra ?? 0,
+    unlocks: [...(saved.unlocks ?? [])],
+  };
+}
+
+export interface LegacyStashOwner {
+  readonly id: string;
+  readonly inventory?: readonly GearInstance[];
+  readonly cards?: Readonly<Record<number, number>>;
+}
+
+const starterIds: ReadonlySet<number> = new Set(LEGACY_STARTER_ITEM_IDS);
+
+export function migrateLegacyStash(characters: readonly LegacyStashOwner[]): AccountStash {
+  const inventory: GearInstance[] = [];
+  const cards: Record<number, number> = {};
+  for (const character of characters) {
+    for (const gear of character.inventory ?? []) {
+      inventory.push(starterIds.has(gear.itemId) ? { ...gear, owner: character.id } : gear);
+    }
+    for (const [id, count] of Object.entries(character.cards ?? {})) {
+      const numericId = Number(id);
+      const next = (cards[numericId] ?? 0) + count;
+      if (isCount(numericId) && isCount(count) && isCount(next)) cards[numericId] = next;
+    }
+  }
+  return normalizeAccountStash({ inventory, cards });
+}
+
+export function setItemProtection(stash: AccountStash, uid: string, safe: boolean): AccountStash {
+  if (!stash.inventory.some((gear) => gear.uid === uid && Boolean(gear.safe) !== safe)) return stash;
+  return {
+    ...stash,
+    inventory: stash.inventory.map((gear) => gear.uid === uid ? { ...gear, safe } : gear),
+  };
+}
+
+export interface EquipmentReference {
+  readonly id: string;
+  readonly equipped: Readonly<Record<string, string>>;
+}
+
+export function removeCharacterGear(stash: AccountStash, characterId: string): AccountStash {
+  return { ...stash, inventory: stash.inventory.filter(({ owner }) => owner !== characterId) };
+}
+
+export type GearRemovalResult =
+  | { readonly ok: true; readonly stash: AccountStash; readonly equipment: readonly EquipmentReference[] }
+  | { readonly ok: false; readonly reason: 'missing' | 'protected' | 'another-owner' | 'equipped-by-other' | 'card-overflow' };
+
+export function removeGearSafely(
+  stash: AccountStash,
+  uid: string,
+  characterId: string,
+  equipment: readonly EquipmentReference[],
+): GearRemovalResult {
+  const gear = stash.inventory.find((item) => item.uid === uid);
+  if (!gear) return { ok: false, reason: 'missing' };
+  if (gear.safe) return { ok: false, reason: 'protected' };
+  if (gear.owner && gear.owner !== characterId) return { ok: false, reason: 'another-owner' };
+  if (equipment.some((item) => item.id !== characterId && Object.values(item.equipped).includes(uid))) {
+    return { ok: false, reason: 'equipped-by-other' };
+  }
+  const cards = { ...stash.cards };
+  for (const id of gear.cards) {
+    if (!id) continue;
+    const count = (cards[id] ?? 0) + 1;
+    if (!isCount(count)) return { ok: false, reason: 'card-overflow' };
+    cards[id] = count;
+  }
+  return {
+    ok: true,
+    stash: { ...stash, cards, inventory: stash.inventory.filter((item) => item.uid !== uid) },
+    equipment: equipment.map((item) => ({
+      ...item,
+      equipped: Object.fromEntries(Object.entries(item.equipped).filter(([, equipped]) => equipped !== uid)),
+    })),
+  };
+}
