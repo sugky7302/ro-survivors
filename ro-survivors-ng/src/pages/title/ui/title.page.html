@@ -37,7 +37,7 @@
             </button>
           }
           @case ('failed') {
-            <p role="status">{{ 'No se pudo cargar el juego.' | translate }}</p>
+            <p role="status">{{ 'No se pudo cargar el juego. Pulsa para reintentar.' | translate }}</p>
             <button roButton variant="primary" type="button" class="sp-submit" (click)="load()">
               {{ 'Reintentar' | translate }}
             </button>

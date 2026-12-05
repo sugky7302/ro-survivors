@@ -95,16 +95,26 @@ export class EntryBackdropComponent {
   protected readonly background = `url("splash/geffen.jpg"), url("${resolveStageBannerUrl('geffen')}")`;
 
   constructor() {
-    afterNextRender(() => this.zone.runOutsideAngular(() => void this.start()));
+    afterNextRender(() => this.zone.runOutsideAngular(() => {
+      const canvases = [this.walk().nativeElement, this.fly().nativeElement];
+      this.destroy.onDestroy(() => {
+        for (const canvas of canvases) {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+      });
+      void this.start(canvases);
+    }));
   }
 
-  private async start(): Promise<void> {
+  private async start(canvases: readonly HTMLCanvasElement[]): Promise<void> {
     const view = this.document.defaultView;
     if (!view) return;
     const reduced = view.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (reduced?.matches) return;
     try {
       const manifest = await this.manifest.load();
+      if (this.destroy.destroyed) return;
       const loaded = await Promise.all(
         groups.map((group) =>
           Promise.all(
@@ -119,10 +129,10 @@ export class EntryBackdropComponent {
         ),
       );
       if (this.destroy.destroyed) return;
-      const canvases = [this.walk().nativeElement, this.fly().nativeElement];
       let request = 0;
       const origin = view.performance.now();
       const animate = (now: number) => {
+        if (this.destroy.destroyed) return;
         for (const [layer, canvas] of canvases.entries()) {
           const width = canvas.clientWidth;
           const height = canvas.clientHeight;
