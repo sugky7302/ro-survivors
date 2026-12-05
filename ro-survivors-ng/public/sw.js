@@ -3,15 +3,15 @@ const version = new URL(self.location.href).searchParams.get('v') ?? 'local';
 const namespace = 'ro-' + encodeURIComponent(scope.pathname);
 const shellName = namespace + '-shell-' + version;
 const assetsName = namespace + '-assets-' + version;
-const fontsName = namespace + '-fonts';
 const shellEntry = new URL('index.html', scope).href;
 const assetRoot = new URL('assets/', scope).href;
+const fontRoot = new URL('fonts/', scope).href;
+const fontStylesheet = new URL('fonts.css', fontRoot).href;
 const shellFiles = new Set([shellEntry]);
 const appRoute = /^(?:characters|town|battle|talents|credits|legal)?\/?$/;
 let warming;
 
 const urlInScope = (url) => url.origin === scope.origin && url.pathname.startsWith(scope.pathname);
-const isFont = (url) => ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname);
 
 async function report(progress) {
   const clients = await self.clients.matchAll({ includeUncontrolled: true });
@@ -40,11 +40,13 @@ async function precache() {
     }
     const blob = await response.clone().blob();
     bytes += blob.size;
-    if (url === shellEntry || url.endsWith('.js')) {
+    if (url === shellEntry || url === fontStylesheet || url.endsWith('.js')) {
       const source = await blob.text();
       const paths = url === shellEntry
         ? source.matchAll(/(?:src|href)=["']([^"']+\.(?:m?js|css))["']/g)
-        : source.matchAll(/["'\x60](\.\/chunk-[\w-]+\.js)["'\x60]/g);
+        : url === fontStylesheet
+          ? source.matchAll(/url\(\s*["']?([\w-]+\.woff2)["']?\s*\)/g)
+          : source.matchAll(/["'\x60](\.\/chunk-[\w-]+\.js)["'\x60]/g);
       for (const [, path] of paths) {
         const child = new URL(path, url);
         if (!urlInScope(child) || seen.has(child.href)) continue;
@@ -83,6 +85,7 @@ self.addEventListener('activate', (event) => event.waitUntil((async () => {
       await caches.delete(name);
     }
     if (name.startsWith(namespace + '-shell-') && name !== shellName) await caches.delete(name);
+    if (name === namespace + '-fonts') await caches.delete(name);
   }
   const shell = await caches.open(shellName);
   for (const request of await shell.keys()) shellFiles.add(request.url);
@@ -167,23 +170,13 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('range')) return;
   const url = new URL(request.url);
-  if (isFont(url)) {
-    const updated = fetch(request).then(async (response) => {
-      if (response.ok || response.type === 'opaque') {
-        const cache = await caches.open(fontsName);
-        await cache.put(request, response.clone()).catch(() => undefined);
-      }
-      return response;
-    });
-    event.waitUntil(updated.catch(() => undefined));
-    event.respondWith(caches.open(fontsName).then(async (cache) => await cache.match(request) ?? updated));
-    return;
-  }
   if (!urlInScope(url)) return;
   if (request.mode === 'navigate' && appRoute.test(url.pathname.slice(scope.pathname.length))) {
     event.respondWith(caches.open(shellName).then(async (cache) => await cache.match(shellEntry) ?? fetch(request)));
   } else if (url.href.startsWith(assetRoot)) {
     event.respondWith(cacheFetch(assetsName, request, url.pathname.endsWith('/assets/manifest.json')));
+  } else if (url.href === fontStylesheet || (url.href.startsWith(fontRoot) && url.pathname.endsWith('.woff2'))) {
+    event.respondWith(cacheFetch(shellName, request));
   } else if (shellFiles.has(url.href) || /\.(?:js|css|ico|png|json)$/.test(url.pathname)) {
     event.respondWith(caches.open(shellName).then(async (cache) => await cache.match(request) ?? fetch(request)));
   }
