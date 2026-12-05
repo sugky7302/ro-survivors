@@ -55,4 +55,24 @@ describe('BattleHudComponent 低血量與累積升級', () => {
     button.click();
     expect(pressed).toBe(1);
   });
+
+  it('局內道具（runItems）有資料時顯示槽位與 +等級', async () => {
+    const fixture = await render({
+      runItems: [
+        { id: 'potion', icon: 'assets/items/501.png', level: 2 },
+        { id: 'elixir', icon: 'assets/items/656.png', level: 0 },
+      ],
+      runItemMaxSlots: 5,
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('[data-testid="hud-runitems"]')).toBeTruthy();
+    expect(root.querySelectorAll('[data-testid="hud-runitems"] .run-slot').length).toBe(5);
+    expect(root.querySelector('[data-item="potion"] .lvl')?.textContent).toBe('+2');
+    expect(root.querySelector('[data-item="elixir"] .lvl')).toBeNull();
+  });
+
+  it('局內道具無資料時不顯示 runitems', async () => {
+    const fixture = await render({ runItems: [] });
+    expect(fixture.nativeElement.querySelector('[data-testid="hud-runitems"]')).toBeNull();
+  });
 });

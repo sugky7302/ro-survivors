@@ -24,6 +24,16 @@ export interface MinimapChestView {
   readonly y: number;
 }
 
+/** 局內道具顯示（原作 HUD `#runitems` 的 `df()` 格子）。 */
+export interface RunItemHudView {
+  /** 槽位 id（potion/elixir/blessing/dish/deity）。 */
+  readonly id: string;
+  /** 已解析的圖示 URL。 */
+  readonly icon: string;
+  /** 升級數（原作 `+${s.vals.length - 1}`）。 */
+  readonly level: number;
+}
+
 /** 小地圖 view：世界座標範圍 + 玩家位置／朝向 + 標記 + 底圖。 */
 export interface MinimapView {
   readonly width: number;
@@ -63,4 +73,10 @@ export interface BattleHudView {
   readonly skills: readonly SkillCooldownView[];
   /** 小地圖資料（null 表示不顯示）。 */
   readonly minimap: MinimapView | null;
+  /** 局內道具（無資料時不顯示）。 */
+  readonly runItems?: readonly RunItemHudView[];
+  /** 已填充槽位數。 */
+  readonly runItemSlots?: number;
+  /** 槽位上限（原作 `Hi.length`）。 */
+  readonly runItemMaxSlots?: number;
 }

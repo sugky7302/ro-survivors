@@ -73,6 +73,22 @@ const MINIMAP_ZOOMS = [1, 2, 4] as const;
         }
       </div>
 
+      @if ((view().runItems?.length ?? 0) > 0) {
+        <div class="runitems" data-testid="hud-runitems">
+          @for (item of view().runItems!; track item.id) {
+            <div class="run-slot" [attr.data-item]="item.id" [title]="item.id | translate">
+              <img [src]="item.icon" alt="" />
+              @if (item.level > 0) {
+                <span class="lvl">+{{ item.level }}</span>
+              }
+            </div>
+          }
+          @for (i of emptyRunSlots(); track i) {
+            <div class="run-slot empty"><span>+</span></div>
+          }
+        </div>
+      }
+
       @if (view().minimap; as mm) {
         <div class="minimap" data-testid="hud-minimap">
           <div class="ro-title"><span data-testid="minimap-name">{{ mm.areaName }}</span></div>
@@ -142,6 +158,13 @@ const MINIMAP_ZOOMS = [1, 2, 4] as const;
       .minimap-coords { position: absolute; right: 4px; top: 22px; font-weight: 700; color: #e3ecff; font-size: 11px; text-shadow: 0 1px 0 #000; }
       .mm-zoom { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 3px; }
       .mm-zoom button { width: 20px; height: 20px; line-height: 1; border: 1px solid #5b7fd4; border-radius: 5px; background: rgb(10 16 32 / 72%); color: #fff; cursor: pointer; }
+      .runitems { position: absolute; left: 50%; bottom: 86px; transform: translate(-50%); display: flex; gap: 4px; pointer-events: auto; }
+      .run-slot { position: relative; width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+        background: var(--ro-slot, #eef2fa); border: 1px solid var(--ro-slot-border, #6b7ba8); box-shadow: inset 0 1px #fff; }
+      .run-slot.empty { background: #ffffff80; border: 1px dashed #a9b4d2; box-shadow: none; }
+      .run-slot.empty span { color: #a9b4d2; font-size: 15px; font-weight: 800; }
+      .run-slot img { width: 24px; height: 24px; image-rendering: pixelated; }
+      .run-slot .lvl { position: absolute; right: 1px; bottom: 0; font-size: 11px; font-weight: 900; color: #fff; text-shadow: 0 1px 0 #000; }
     `,
   ],
 })
@@ -172,6 +195,14 @@ export class BattleHudComponent {
   protected initial(): string {
     const name = this.view().playerName.trim();
     return name ? name[0].toUpperCase() : '?';
+  }
+
+  /** 空槽位索引（原作 `df()` 的 `run-slot empty`）。 */
+  protected emptyRunSlots(): number[] {
+    const v = this.view();
+    const filled = v.runItems?.length ?? 0;
+    const max = v.runItemMaxSlots ?? 0;
+    return Array.from({ length: Math.max(0, max - filled) }, (_, i) => i);
   }
 
   protected hpPct(): number {
