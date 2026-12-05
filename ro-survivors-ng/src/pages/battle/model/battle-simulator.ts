@@ -73,6 +73,7 @@ import type {
   BattleSkillUpgradeEntry,
   BattleState,
   BattleSummary,
+  BattleTestMonsterSpec,
   BattleZoneState,
 } from './battle-state';
 import {
@@ -94,6 +95,7 @@ import {
 import {
   createTalentHookRuntimeState,
   evaluateDamageMultHooks,
+  getBurnRampMultiplier,
   runCastHooks,
   runHitHooks,
   runHurtHooks,
@@ -459,6 +461,20 @@ export class DefaultBattleSimulator implements BattleSimulator {
         block: this.endless.spec.block,
         themeId: this.endless.spec.themeId,
       });
+    }
+
+    // 6. 僅供整合測試指定角色初始主動技能（未設定時不影響正式遊戲流程）
+    if (config.testInitialSkills?.length) {
+      for (const entry of config.testInitialSkills) {
+        const id = typeof entry === 'string' ? entry : entry.id;
+        const level = typeof entry === 'string' ? 1 : Math.max(1, entry.level ?? 1);
+        if (ACTIVE_SKILL_SPECS[id] && !this.skills.some((s) => s.id === id)) {
+          const slot = createRuntimeSkillSlot(id, false);
+          slot.level = level;
+          this.skills.push(slot);
+          this.skillSlots.push(id);
+        }
+      }
     }
 
     return this.getState();
@@ -1016,6 +1032,47 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.finishBattle(true, false);
     }
     return this.getState();
+  }
+
+  /** 僅供整合測試於指定位置建立怪物並覆寫 elite / tier / isT3Unit / statuses（不影響正式遊戲）。 */
+  spawnTestMonster(spec: BattleTestMonsterSpec): number | null {
+    const monster = createRuntimeMonster({
+      id: this.nextEntityId++,
+      defId: spec.defId,
+      x: spec.x,
+      y: spec.y,
+      elapsedSec: this.elapsedMs / 1000,
+      difficulty: this.difficulty,
+      stageTier: this.waveState.script.stageTier,
+      gemExpMult: this.waveState.script.gemExpMult,
+      elite: Boolean(spec.elite),
+      isT3Unit: Boolean(spec.isT3Unit),
+    });
+    if (!monster) return null;
+    if (spec.tier) {
+      (monster as { tier: typeof spec.tier }).tier = spec.tier;
+    }
+    if (typeof spec.hp === 'number' && spec.hp > 0) {
+      monster.hp = spec.hp;
+      monster.maxHp = spec.hp;
+    }
+    if (typeof spec.bornAtSec === 'number') {
+      monster.bornAtSec = spec.bornAtSec;
+    }
+    if (spec.statuses) {
+      Object.assign(monster.statuses, spec.statuses);
+    }
+    this.monsters.push(monster);
+    this.events.push({
+      type: 'monster_spawn',
+      monsterId: monster.id,
+      defId: monster.defId,
+      tier: monster.tier,
+      elite: monster.elite,
+      x: monster.x,
+      y: monster.y,
+    });
+    return monster.id;
   }
 
   toSnapshot(savedAt = Date.now()): RunSnapshotV1 {
@@ -1809,8 +1866,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private applyMonsterBurn(targetId: number, total: number, secs: number, skillId: string): void {
     const m = this.monsters.find((mon) => mon.id === targetId && !mon.dead);
     if (!m) return;
+    const ramp = getBurnRampMultiplier(this.hookState, this.elapsedMs / 1000);
+    const scaled = total * ramp;
     m.statuses.burnMs = Math.max(m.statuses.burnMs, secs * 1000);
-    m.statuses.burnDps = total / Math.max(0.001, secs);
+    m.statuses.burnDps = scaled / Math.max(0.001, secs);
     m.statuses.burnSrc = skillId;
   }
 
@@ -2118,6 +2177,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         derived: this.derived,
         lowHp,
         monsterIsBoss: monster.tier !== 'normal',
+        burnRampMult: getBurnRampMultiplier(this.hookState, this.elapsedMs / 1000),
         rng: this.rng,
       });
 

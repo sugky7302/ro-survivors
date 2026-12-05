@@ -1,0 +1,277 @@
+import { describe, expect, it } from 'vitest';
+
+import { normalizeAccountStash } from '@entities/account-stash';
+import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats, type CharacterJobId } from '@entities/character';
+import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+
+import { createBattleSimulator } from './battle-simulator';
+import type { BattleInitConfig } from './battle-state';
+import { FIREBOLT_BURN_RAMP_MAX, FIREBOLT_BURN_RAMP_PER, FIREBOLT_BURN_RAMP_SECS, getBurnRampMultiplier } from './talent-hooks';
+
+function createSeededRng(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function makeConfig(overrides: {
+  job?: CharacterJobId;
+  promotion?: CharacterJobId;
+  talents?: Record<string, number>;
+  stageId?: string;
+  testInitialSkills?: BattleInitConfig['testInitialSkills'];
+  seed?: number;
+} = {}): BattleInitConfig {
+  const base = createCharacter(
+    {
+      name: 'IntegHero',
+      job: overrides.job ?? 'swordsman',
+      slot: 0,
+      look: DEFAULT_CHARACTER_LOOK,
+      stats: initialStats(),
+    },
+    { id: 'integ-hero-1', createdAt: 1, characters: [] },
+  );
+  return {
+    character: {
+      ...base,
+      promotion: overrides.promotion,
+      level: 30,
+      jobLevel: 30,
+      stats: { str: 50, agi: 20, vit: 40, int: 50, dex: 30, luk: 10 },
+      talents: overrides.talents ?? {},
+    },
+    stash: normalizeAccountStash({}),
+    stageId: overrides.stageId ?? 'prontera',
+    difficulty: DEFAULT_DIFFICULTY,
+    isStory: true, // 關閉自然波次出怪，確保測試只受 spawnTestMonster 控制
+    mapBounds: {
+      width: 2400,
+      height: 2400,
+      spawnX: 1200,
+      spawnY: 1200,
+      isWalkable: (x, y) => x >= 64 && x <= 2336 && y >= 64 && y <= 2336,
+    },
+    testInitialSkills: overrides.testInitialSkills,
+    rng: createSeededRng(overrides.seed ?? 20261206),
+  };
+}
+
+describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burnRamp）與怪物特殊行為', () => {
+  it('cast 天賦鉤子（comboLink）：施放 chain_combo 時大幅縮短 combo_finish 剩餘冷卻', () => {
+    const run = (talents: Record<string, number>) => {
+      const sim = createBattleSimulator();
+      sim.init(
+        makeConfig({
+          job: 'acolyte',
+          promotion: 'monk',
+          talents,
+          testInitialSkills: ['combo_finish', 'chain_combo'],
+          seed: 101,
+        }),
+      );
+      sim.spawnTestMonster({ defId: 'poring', x: 1250, y: 1200, hp: 50_000 });
+      // 跑過開場 400ms 冷卻與兩招施放窗口（combo_finish 先開冷卻，隨後 chain_combo 觸發 comboLink 縮減其冷卻）
+      for (let i = 0; i < 20; i++) sim.step(50, { moveX: 0, moveY: 0 });
+      return sim.getState().player.skills.find((s) => s.id === 'combo_finish')?.cooldownMs ?? 0;
+    };
+
+    const cdWithout = run({});
+    const cdWithComboLink = run({ 'monk.1.s1b2': 3 });
+    expect(cdWithout).toBeGreaterThan(0);
+    expect(cdWithComboLink).toBeLessThan(cdWithout);
+  });
+
+  it('damageMult 天賦鉤子（lexAeterna）：對帶 Signum 標記目標施放 holy_light 傷害顯著提升', () => {
+    const run = (talents: Record<string, number>) => {
+      const sim = createBattleSimulator();
+      sim.init(
+        makeConfig({
+          job: 'acolyte',
+          talents,
+          testInitialSkills: ['holy_light'],
+          seed: 202,
+        }),
+      );
+      sim.spawnTestMonster({
+        defId: 'poring',
+        x: 1240,
+        y: 1200,
+        hp: 100_000,
+        statuses: { signumMs: 10_000, signumValue: 0.5 },
+      });
+      for (let i = 0; i < 40; i++) sim.step(50, { moveX: 0, moveY: 0 });
+      return sim.getState().damageLog.find((d) => d.skillId === 'holy_light')?.totalDamage ?? 0;
+    };
+
+    const baseDmg = run({});
+    const boostedDmg = run({ 'acolyte.1.lex_aeterna': 1 });
+    expect(baseDmg).toBeGreaterThan(0);
+    expect(boostedDmg).toBeGreaterThan(baseDmg);
+  });
+
+  it('kill 天賦鉤子（iceBurst）：擊殺凍結目標時對鄰近敵人觸發冰爆傷害與特效', () => {
+    const sim = createBattleSimulator();
+    sim.init(
+      makeConfig({
+        job: 'mage',
+        talents: { 'mage.1.eternal_winter': 1 },
+        testInitialSkills: ['firebolt'],
+        seed: 303,
+      }),
+    );
+    // 目標 A（凍結、maxHp 80，被擊殺後引爆 10% maxHp 冰爆傷及鄰近目標 B）
+    sim.spawnTestMonster({
+      defId: 'poring',
+      x: 1235,
+      y: 1200,
+      hp: 80,
+      statuses: { freezeMs: 10_000 },
+    });
+    const neighborId = sim.spawnTestMonster({
+      defId: 'lunatic',
+      x: 1265,
+      y: 1200,
+      hp: 50_000,
+    });
+    expect(neighborId).not.toBeNull();
+
+    let sawIceBurstFx = false;
+    for (let i = 0; i < 60; i++) {
+      sim.step(50, { moveX: 0, moveY: 0 });
+      if (sim.drainEvents().some((e) => e.type === 'fx' && e.fx === 'fx_ice_burst')) {
+        sawIceBurstFx = true;
+      }
+    }
+    const state = sim.getState();
+    const coldboltDmg = state.damageLog.find((d) => d.skillId === 'coldbolt')?.totalDamage ?? 0;
+    const neighbor = state.monsters.find((m) => m.id === neighborId);
+    expect(sawIceBurstFx).toBe(true);
+    expect(coldboltDmg).toBeGreaterThan(0);
+    expect(neighbor?.hp ?? 50_000).toBeLessThan(50_000);
+  });
+
+  it('缺陷修正 burnRamp（ha.cast #12）：施放 firebolt 疊層後提高後續燃燒 DPS，且 4 秒後到期歸一', () => {
+    // 純倍率規則驗證（對齊 soul_linker _d={per:0.01, max:20, secs:4} 與 main ignite @546672）
+    expect(getBurnRampMultiplier({ fireboltBurnRamp: 0, fireboltBurnRampUntilSec: 10 }, 1)).toBe(1);
+    expect(
+      getBurnRampMultiplier({ fireboltBurnRamp: FIREBOLT_BURN_RAMP_MAX, fireboltBurnRampUntilSec: 10 }, 6),
+    ).toBeCloseTo(1 + FIREBOLT_BURN_RAMP_MAX * FIREBOLT_BURN_RAMP_PER, 6);
+    expect(
+      getBurnRampMultiplier({ fireboltBurnRamp: 5, fireboltBurnRampUntilSec: 4 }, 4 + FIREBOLT_BURN_RAMP_SECS),
+    ).toBe(1);
+
+    // 端對端整合：先施放 firebolt 疊層，再由第二次 magnum（cdBase=10s）點燃目標，燃燒 DPS 高於無 firebolt 疊層
+    const measureSecondMagnumBurnDps = (skills: readonly string[]) => {
+      const sim = createBattleSimulator();
+      sim.init({
+        ...makeConfig({
+          job: 'swordsman',
+          talents: { 'swordsman.0.magnum_inferno': 1 },
+          testInitialSkills: skills,
+        }),
+        rng: () => 0.99, // 排除隨機爆擊干擾，精確比較燃燒 DPS 倍率
+      });
+      const id = sim.spawnTestMonster({ defId: 'poring', x: 1245, y: 1200, hp: 500_000 });
+      let maxDps = 0;
+      for (let i = 0; i < 260; i++) {
+        sim.step(50, { moveX: 0, moveY: 0 });
+        const dps = sim.getState().monsters.find((m) => m.id === id)?.statuses.burnDps ?? 0;
+        if (dps > maxDps) maxDps = dps;
+      }
+      return maxDps;
+    };
+
+    const burnWithoutFirebolt = measureSecondMagnumBurnDps(['magnum']);
+    const burnWithFirebolt = measureSecondMagnumBurnDps(['firebolt', 'magnum']);
+    expect(burnWithoutFirebolt).toBeGreaterThan(0);
+    expect(burnWithFirebolt).toBeGreaterThan(burnWithoutFirebolt);
+  });
+
+  it('Mastering 分裂（¡Me parto en Porings!）：召喚出 8 隻 Poring', () => {
+    const sim = createBattleSimulator();
+    sim.init(makeConfig({ seed: 505 }));
+    sim.spawnTestMonster({
+      defId: 'mastering',
+      tier: 'mvp',
+      x: 1380,
+      y: 1200,
+      hp: 500_000,
+    });
+
+    sim.step(50, { moveX: 0, moveY: 0 });
+    const porings = sim.getState().monsters.filter((m) => m.defId === 'poring');
+    expect(porings.length).toBe(8);
+  });
+
+  it('蟲蛋孵化（thief_bug_egg）：滿 15 秒後孵化為 thief_bug 並移除卵體', () => {
+    const sim = createBattleSimulator();
+    sim.init(makeConfig({ seed: 606 }));
+    const eggId = sim.spawnTestMonster({
+      defId: 'thief_bug_egg',
+      x: 1650,
+      y: 1200,
+      hp: 50_000,
+      bornAtSec: -15,
+    });
+
+    sim.step(100, { moveX: 0, moveY: 0 });
+    const state = sim.getState();
+    expect(state.monsters.some((m) => m.id === eggId)).toBe(false);
+    expect(state.monsters.some((m) => m.defId === 'thief_bug')).toBe(true);
+  });
+
+  it('海洋球自爆（marine_sphere）：引信 10 秒到期時自爆並對範圍內玩家造成傷害', () => {
+    const sim = createBattleSimulator();
+    sim.init(makeConfig({ seed: 707 }));
+    const beforeHp = sim.getState().player.hp;
+    const sphereId = sim.spawnTestMonster({
+      defId: 'marine_sphere',
+      x: 1240,
+      y: 1200,
+      hp: 50_000,
+      bornAtSec: -10,
+    });
+
+    sim.step(100, { moveX: 0, moveY: 0 });
+    const state = sim.getState();
+    expect(state.monsters.some((m) => m.id === sphereId)).toBe(false);
+    expect(state.player.hp).toBeLessThan(beforeHp);
+  });
+
+  it('曼陀羅草破土上限（mandragora cap = 6）：場上已有 6 隻時波次不再生成第 7 隻', () => {
+    const sim = createBattleSimulator();
+    const cfg = makeConfig({ stageId: 'prontera', seed: 808 });
+    sim.init({ ...cfg, isStory: false });
+    // 預先放滿 6 隻 mandragora 在遠離玩家的位置
+    for (let i = 0; i < 6; i++) {
+      sim.spawnTestMonster({
+        defId: 'mandragora',
+        x: 2000 + i * 30,
+        y: 2000,
+        hp: 999_999,
+      });
+    }
+    // 推進波次（涵蓋 mandragora 波段），數量不可超過上限 6
+    for (let i = 0; i < 120; i++) {
+      const st = sim.step(100, { moveX: 0, moveY: 0 });
+      if (st.phase === 'picker') sim.choosePickerOption(0);
+    }
+    const mandragoras = sim.getState().monsters.filter((m) => m.defId === 'mandragora');
+    expect(mandragoras.length).toBeLessThanOrEqual(6);
+  });
+
+  it('Tier 3 臨時單位擊殺不計入 killsByMonster，一般怪物正常計入', () => {
+    const sim = createBattleSimulator();
+    sim.init(makeConfig({ seed: 909 }));
+    sim.spawnTestMonster({ defId: 'poring', x: 1230, y: 1200, hp: 1, isT3Unit: true });
+    sim.spawnTestMonster({ defId: 'lunatic', x: 1235, y: 1200, hp: 1, isT3Unit: false });
+
+    for (let i = 0; i < 25; i++) sim.step(50, { moveX: 0, moveY: 0 });
+    const killsBy = sim.getState().wave.killsByMonster;
+    expect(killsBy['poring'] ?? 0).toBe(0);
+    expect(killsBy['lunatic'] ?? 0).toBe(1);
+  });
+});

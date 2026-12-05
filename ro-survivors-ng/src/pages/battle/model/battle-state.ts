@@ -584,6 +584,46 @@ export interface BattleState {
   readonly endless?: BattleEndlessState;
 }
 
+/** 僅供整合測試使用的初始技能覆寫設定（不影響正式遊戲流程）。 */
+export type BattleTestInitialSkill =
+  | string
+  | { readonly id: string; readonly level?: number };
+
+/** 僅供整合測試使用的怪物生成規格（不影響正式遊戲流程）。 */
+export interface BattleTestMonsterSpec {
+  readonly defId: string;
+  readonly x: number;
+  readonly y: number;
+  readonly hp?: number;
+  readonly elite?: boolean;
+  readonly tier?: MonsterTier;
+  readonly isT3Unit?: boolean;
+  readonly bornAtSec?: number;
+  readonly statuses?: Partial<{
+    readonly poisonMs: number;
+    readonly poisonStacks: number;
+    readonly poisonDps: number;
+    readonly burnMs: number;
+    readonly burnDps: number;
+    readonly bleedMs: number;
+    readonly bleedDps: number;
+    readonly slowMs: number;
+    readonly slowFactor: number;
+    readonly stunMs: number;
+    readonly freezeMs: number;
+    readonly petrifyMs: number;
+    readonly vulnMs: number;
+    readonly vulnMult: number;
+    readonly markedMs: number;
+    readonly preyMs: number;
+    readonly detectMarkMs: number;
+    readonly detectMarkValue: number;
+    readonly signumMs: number;
+    readonly signumValue: number;
+    readonly signumBurst: number;
+  }>;
+}
+
 /** 戰鬥初始化設定 */
 export interface BattleInitConfig {
   readonly character: Character;
@@ -603,6 +643,8 @@ export interface BattleInitConfig {
   readonly towerMaxFloor?: number;
   /** 無盡之塔永久強化與預設技能快照（僅 stageId === 'endless' 時生效） */
   readonly towerProgress?: TowerProgress;
+  /** 僅供整合測試指定角色開場主動技能（未設定時不影響正式遊戲） */
+  readonly testInitialSkills?: readonly BattleTestInitialSkill[];
   /** 可注入決定性亂數 [0, 1)，測試可重現 */
   readonly rng?: () => number;
 }
@@ -634,6 +676,8 @@ export interface BattleSimulator {
   moveStoryPlayer(x: number, y: number): BattleState;
   spawnStoryBoss(id: string, x: number, y: number): BattleState;
   completeStory(): BattleState;
+  /** 僅供整合測試於指定位置建立指定怪物與狀態（不影響正式遊戲）。 */
+  spawnTestMonster(spec: BattleTestMonsterSpec): number | null;
   /** 匯出與 entities/run-session 相容的 v1 暫存快照 */
   toSnapshot(savedAt?: number): RunSnapshotV1;
   /** 從 RunSnapshotV1 恢復既有戰鬥狀態 */
