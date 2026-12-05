@@ -37,12 +37,13 @@ import { RunProgress, StoryRewardComponent, type StoryRewardChoice } from '@feat
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { MenuAudio } from '@features/settings';
 import { CHARACTER_STORAGE_KEY, CharacterRepository, normalizeCharacter, type Character } from '@entities/character';
-import { ACCOUNT_STASH_STORAGE_KEY, readAccountStash } from '@entities/account-stash';
+import { ACCOUNT_STASH_STORAGE_KEY, readAccountStash, type AccountStash } from '@entities/account-stash';
 import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics, type CosmeticCollection } from '@entities/cosmetics';
 import { PLAZA_NPCS, PLAZA_START, plazaNpc } from '../model/npc-registry';
 import { plazaRoToWorld, TownEngine } from '../model/town-engine';
 import { PlazaScene, directionFromMove } from '../lib/plaza-scene';
 import { PlazaHudComponent } from './plaza-hud.component';
+import { ArmoryDialogComponent } from './armory-dialog.component';
 import { BlacksmithDialogComponent } from '@widgets/blacksmith';
 import { JewelerDialogComponent } from '@widgets/jeweler';
 import {
@@ -65,7 +66,7 @@ import { warmAssets, stopWarmup } from '@shared/lib/pwa';
 const NPC_WINDOWS = {
   smith: 'smith', jeweler: 'jeweler', festival: 'festival', librarian: 'wiki',
   captain: 'stages', tower: 'tower', vendor: 'shop', petkeeper: 'petkeeper',
-  stylist: 'cosmetics', chronicle: 'achievements',
+  stylist: 'cosmetics', chronicle: 'achievements', armory: 'armory',
 } as const;
 type TownWindow = (typeof NPC_WINDOWS)[keyof typeof NPC_WINDOWS] | 'character' | 'options' | 'suspended' | 'skip-story';
 
@@ -79,6 +80,7 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
   selector: 'app-town',
   imports: [
     PlazaHudComponent,
+    ArmoryDialogComponent,
     BlacksmithDialogComponent,
     JewelerDialogComponent,
     FestivalDialogComponent,
@@ -113,6 +115,10 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
           @case ('smith') {
             <ro-blacksmith-dialog [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
               (refined)="saveChange($event)" (closed)="closeWindow()" />
+          }
+          @case ('armory') {
+            <ro-armory-dialog [character]="character" [stash]="stash()"
+              (purchased)="onArmoryPurchased($event.stash)" (closed)="closeWindow()" />
           }
           @case ('jeweler') {
             <ro-jeweler-dialog [character]="character" [stash]="stash()"
@@ -404,6 +410,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   protected goCharacters(): void {
     void this.router.navigate(['/characters']);
+  }
+
+  protected onArmoryPurchased(stash: AccountStash): void {
+    this.audio.playUi();
+    this.saveChange({ stash });
   }
 
   protected saveChange(change: Partial<CharacterPanelChangeEvent> & { cosmetics?: CosmeticCollection }): void {
