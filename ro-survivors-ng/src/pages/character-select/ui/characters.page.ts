@@ -1,0 +1,313 @@
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { Router } from '@angular/router';
+import { ACHIEVEMENT_CATALOG } from '@entities/achievement';
+import { normalizeAccountStash } from '@entities/account-stash';
+import {
+  CharacterRepository,
+  characterNameError,
+  createCharacter,
+  MAX_CHARACTERS,
+  moveCharacter,
+  normalizeCharacter,
+  renameCharacter,
+  sortCharacters,
+} from '@entities/character';
+import type { CharacterDraft, CharacterJobId, CharacterV1 } from '@entities/character';
+import { getJob } from '@entities/job';
+import { CharacterCreateComponent, CharacterPreviewComponent } from '@features/character-create';
+import { SaveTransferComponent } from '@features/save-transfer';
+import { InstallPrompt, MenuAudio } from '@features/settings';
+import { TranslatePipe } from '@shared/lib/i18n';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
+import { EntryBackdropComponent } from '@widgets/entry-backdrop';
+import { EntryToolbarComponent } from '@widgets/entry-toolbar';
+import { OptionsComponent } from '@widgets/options';
+import { ProfileBarComponent } from '@widgets/profile-bar';
+import { WikiDialogComponent } from '@widgets/wiki';
+import {
+  assignStarterGear,
+  deleteRosterCharacter,
+  gearScore,
+  profileProgress,
+  readStash,
+  saveRosterWithStash,
+} from '../model/roster-progress';
+
+const dragCharacterType = 'text/x-ro-char';
+
+const renameErrors = {
+  'invalid-name': 'El nombre debe tener entre 2 y 16 letras, números, espacios, _ o -.',
+  'blocked-name': 'Ese nombre no está permitido.',
+  'duplicate-name': 'Ya existe un personaje con ese nombre.',
+};
+
+@Component({
+  selector: 'app-characters-page',
+  imports: [
+    CharacterCreateComponent,
+    CharacterPreviewComponent,
+    SaveTransferComponent,
+    EntryBackdropComponent,
+    EntryToolbarComponent,
+    OptionsComponent,
+    ProfileBarComponent,
+    WikiDialogComponent,
+    RoButtonDirective,
+    RoWindowComponent,
+    TranslatePipe,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './characters.page.html',
+  styleUrl: './characters.page.css',
+})
+export class CharactersComponent {
+  private readonly storage = inject(LOCAL_STORAGE_PORT);
+  private readonly repository = inject(CharacterRepository);
+  private readonly router = inject(Router);
+  private readonly audio = inject(MenuAudio);
+  private readonly renameDialog = viewChild.required<ElementRef<HTMLDialogElement>>('renameDialog');
+  private readonly deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
+  private readonly wiki = viewChild.required<ElementRef<HTMLDialogElement>>('wiki');
+  protected readonly maximum = MAX_CHARACTERS;
+  protected readonly achievementMaximum = ACHIEVEMENT_CATALOG.length;
+  protected readonly characters = signal<readonly CharacterV1[]>([]);
+  protected readonly stash = signal(normalizeAccountStash());
+  protected readonly profile = signal<{ count: number; dyes: readonly number[] }>({
+    count: 0,
+    dyes: [],
+  });
+  protected readonly selectedSlot = signal(0);
+  protected readonly moving = signal<string | null>(null);
+  protected readonly creating = signal<number | null>(null);
+  protected readonly options = signal(false);
+  protected readonly showWiki = signal(false);
+  protected readonly error = signal('');
+  protected readonly dialogError = signal('');
+  protected readonly creationError = signal('');
+  protected readonly renameValue = signal('');
+  protected readonly loadingFailed = signal(false);
+  protected readonly navigating = signal(false);
+  protected readonly selected = computed(() =>
+    this.characters().find(({ slot }) => slot === this.selectedSlot()),
+  );
+  protected readonly slots = computed(() => {
+    const stored = new Map(this.characters().map((character) => [character.slot, character]));
+    const stash = this.stash();
+    return Array.from({ length: MAX_CHARACTERS }, (_, slot) => {
+      const character = stored.get(slot);
+      return { slot, character, score: character ? gearScore(character, stash) : 0 };
+    });
+  });
+
+  constructor() {
+    inject(InstallPrompt);
+    afterNextRender(() => this.refresh(this.repository.activeId()));
+  }
+
+  protected refresh(preferredId: string | null = null): void {
+    try {
+      const characters = this.repository.read();
+      const stash = readStash(this.storage, characters);
+      this.characters.set(characters);
+      this.stash.set(stash);
+      this.profile.set(profileProgress(this.storage, characters));
+      this.loadingFailed.set(false);
+      this.error.set('');
+      this.moving.set(null);
+      const preferred = characters.find(({ id }) => id === preferredId);
+      this.selectedSlot.set(preferred?.slot ?? this.firstSlot(characters));
+    } catch {
+      this.loadingFailed.set(true);
+      this.error.set('No se pudo cargar la partida.');
+    }
+  }
+
+  protected bodyKey(character: CharacterV1): CharacterJobId {
+    return character.promotion ?? (character.job === 'novice' ? 'swordsman' : character.job);
+  }
+
+  protected jobLabel(character: CharacterV1): string {
+    const job = getJob(this.bodyKey(character));
+    return (character.look.gender === 'f' && job?.nameF) || job?.name || this.bodyKey(character);
+  }
+
+  protected pick(slot: number): void {
+    const moving = this.moving();
+    if (!moving) {
+      this.selectedSlot.set(slot);
+      return;
+    }
+    this.moveTo(moving, slot);
+  }
+
+  protected beginDrag(event: DragEvent, character: CharacterV1 | undefined): void {
+    if (!character || !event.dataTransfer) return;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData(dragCharacterType, character.id);
+  }
+
+  protected acceptDrag(event: DragEvent): void {
+    if (event.dataTransfer?.types.includes(dragCharacterType)) event.preventDefault();
+  }
+
+  protected drop(event: DragEvent, slot: number): void {
+    const characterId = event.dataTransfer?.getData(dragCharacterType);
+    if (!characterId) return;
+    event.preventDefault();
+    this.moveTo(characterId, slot);
+  }
+
+  private moveTo(characterId: string, slot: number): void {
+    try {
+      const characters = this.repository.read();
+      if (!characters.some(({ id }) => id === characterId)) return;
+      this.repository.save(moveCharacter(characters, characterId, slot));
+      this.refresh(characterId);
+    } catch {
+      this.error.set('No se pudieron guardar los cambios.');
+    }
+  }
+
+  protected openCreation(): void {
+    if (this.selected() || this.loadingFailed() || this.moving()) return;
+    this.creationError.set('');
+    this.creating.set(this.selectedSlot());
+  }
+
+  protected add(draft: CharacterDraft): void {
+    try {
+      const stored = this.repository.read();
+      const stash = readStash(this.storage, stored);
+      const nextId = () => globalThis.crypto.randomUUID();
+      const created = createCharacter(draft, {
+        characters: stored,
+        id: nextId(),
+        createdAt: Date.now(),
+        unlocks: stash.unlocks,
+      });
+      const assigned = assignStarterGear(created, stash, nextId);
+      saveRosterWithStash(this.storage, [...stored, assigned.character], assigned.stash);
+      this.creating.set(null);
+      this.refresh(created.id);
+    } catch {
+      this.creationError.set('No se pudo crear el personaje.');
+    }
+  }
+
+  protected startMove(): void {
+    this.moving.set(this.moving() ? null : (this.selected()?.id ?? null));
+  }
+
+  protected sort(): void {
+    const selected = this.selected()?.id ?? null;
+    try {
+      this.repository.save(sortCharacters(this.repository.read()));
+      this.refresh(selected);
+    } catch {
+      this.error.set('No se pudieron guardar los cambios.');
+    }
+  }
+
+  protected openRename(): void {
+    const selected = this.selected();
+    if (!selected) return;
+    this.renameValue.set(selected.name);
+    this.dialogError.set('');
+    this.renameDialog().nativeElement.showModal();
+  }
+
+  protected confirmRename(event: Event): void {
+    event.preventDefault();
+    const selected = this.selected();
+    if (!selected) return;
+    try {
+      const stored = this.repository.read();
+      const error = characterNameError(this.renameValue(), stored, selected.id);
+      if (error) {
+        this.dialogError.set(renameErrors[error]);
+        return;
+      }
+      this.repository.save(renameCharacter(stored, selected.id, this.renameValue()));
+      this.renameDialog().nativeElement.close();
+      this.refresh(selected.id);
+    } catch {
+      this.dialogError.set('No se pudieron guardar los cambios.');
+    }
+  }
+
+  protected openDelete(): void {
+    if (!this.selected()) return;
+    this.dialogError.set('');
+    this.deleteDialog().nativeElement.showModal();
+  }
+
+  protected confirmDelete(): void {
+    const selected = this.selected();
+    if (!selected) return;
+    try {
+      const stored = this.repository.read();
+      deleteRosterCharacter(this.storage, stored, readStash(this.storage, stored), selected.id);
+      this.deleteDialog().nativeElement.close();
+      this.refresh();
+    } catch {
+      this.dialogError.set('No se pudieron guardar los cambios.');
+    }
+  }
+
+  protected async play(): Promise<void> {
+    const selected = this.selected();
+    if (!selected || this.moving() || this.navigating() || this.loadingFailed()) return;
+    this.navigating.set(true);
+    try {
+      if (!selected.starterGiven) {
+        const stored = this.repository.read();
+        const current = stored.find(({ id }) => id === selected.id);
+        if (!current) return;
+        const assigned = assignStarterGear(
+          normalizeCharacter(current),
+          readStash(this.storage, stored),
+          () => crypto.randomUUID(),
+        );
+        saveRosterWithStash(
+          this.storage,
+          stored.map((entry) => (entry.id === current.id ? assigned.character : entry)),
+          assigned.stash,
+        );
+      }
+      this.repository.select(selected.id);
+      this.audio.stop();
+      if (!(await this.router.navigate(['/town'], { queryParams: { characterId: selected.id } }))) {
+        this.error.set('No se pudo iniciar la partida.');
+      }
+    } catch {
+      this.error.set('No se pudo iniciar la partida.');
+    } finally {
+      this.navigating.set(false);
+    }
+  }
+
+  protected openWiki(): void {
+    this.showWiki.set(true);
+    this.wiki().nativeElement.showModal();
+  }
+
+  protected closeWiki(event?: Event): void {
+    event?.preventDefault();
+    this.wiki().nativeElement.close();
+    this.showWiki.set(false);
+  }
+
+  private firstSlot(characters: readonly CharacterV1[]): number {
+    return characters.length ? Math.min(...characters.map(({ slot }) => slot)) : 0;
+  }
+}

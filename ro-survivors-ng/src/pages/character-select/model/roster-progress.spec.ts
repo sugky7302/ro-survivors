@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { ACCOUNT_STASH_STORAGE_KEY, normalizeAccountStash } from '@entities/account-stash';
+import {
+  CHARACTER_STORAGE_KEY,
+  createCharacter,
+  DEFAULT_CHARACTER_LOOK,
+  initialStats,
+} from '@entities/character';
+import { COSMETICS_STORAGE_KEY } from '@entities/cosmetics';
+import { runSnapshotKey } from '@entities/run-session';
+import type { StoragePort } from '@shared/lib/storage';
+import { assignStarterGear, deleteRosterCharacter, readStash } from './roster-progress';
+
+function character(id: string, slot: number) {
+  return createCharacter(
+    { job: 'swordsman', look: DEFAULT_CHARACTER_LOOK, name: id, slot, stats: initialStats() },
+    { characters: [], id, createdAt: 3 },
+  );
+}
+
+describe('選角進度組合', () => {
+  it('發放一次專屬裝備並建立裝備欄引用', () => {
+    let index = 0;
+    const created = assignStarterGear(
+      character('char-1', 0),
+      normalizeAccountStash(),
+      () => `gear-${++index}`,
+    );
+    expect(created.stash.inventory.map(({ itemId }) => itemId)).toEqual([1101, 2101, 2301]);
+    expect(created.stash.inventory.every(({ owner }) => owner === 'char-1')).toBe(true);
+    expect(created.character.equipped).toEqual({
+      weapon: 'gear-1',
+      shield: 'gear-2',
+      armor: 'gear-3',
+    });
+    expect(assignStarterGear(created.character, created.stash, () => 'unused')).toEqual(created);
+  });
+
+  it('刪除角色專屬資料，保留共享裝備、收藏和其他角色', () => {
+    const first = character('char-1', 0);
+    const second = character('char-2', 5);
+    const run = runSnapshotKey(first.id);
+    const history = `ro-survivors.stages-seen.v1.${first.id}`;
+    const values = new Map<string, string>([
+      [CHARACTER_STORAGE_KEY, JSON.stringify([first, second])],
+      [
+        ACCOUNT_STASH_STORAGE_KEY,
+        JSON.stringify(
+          normalizeAccountStash({
+            inventory: [
+              { uid: 'starter', itemId: 1101, cards: [], owner: first.id },
+              { uid: 'shared', itemId: 2270, cards: [] },
+            ],
+          }),
+        ),
+      ],
+      [run, '{}'],
+      [history, '["prontera"]'],
+      [
+        COSMETICS_STORAGE_KEY,
+        '{"owned":[5367],"worn":{"char-1":{"head_top":5367},"char-2":{"head_top":5367}}}',
+      ],
+    ]);
+    const storage: StoragePort = {
+      keys: () => [...values.keys()],
+      read: (key) => values.get(key) ?? null,
+      write: (key, value) => {
+        values.set(key, value);
+      },
+      remove: (key) => {
+        values.delete(key);
+      },
+    };
+    deleteRosterCharacter(storage, [first, second], readStash(storage, [first, second]), first.id);
+    expect(JSON.parse(values.get(CHARACTER_STORAGE_KEY) ?? '')).toEqual([second]);
+    expect(readStash(storage, [second]).inventory.map(({ uid }) => uid)).toEqual(['shared']);
+    expect(values.has(run)).toBe(false);
+    expect(values.has(history)).toBe(false);
+    expect(JSON.parse(values.get(COSMETICS_STORAGE_KEY) ?? '')).toEqual({
+      owned: [5367],
+      worn: { 'char-2': { head_top: 5367 } },
+    });
+  });
+});

@@ -1,0 +1,200 @@
+<main id="charselect">
+  <app-entry-backdrop />
+  <app-entry-toolbar (wiki)="openWiki()" />
+  <app-profile-bar
+    [count]="characters().length"
+    [maximum]="maximum"
+    [achievements]="profile().count"
+    [achievementMaximum]="achievementMaximum"
+    [kafra]="stash().kafra"
+  />
+  <div class="brand">
+    <h1 class="brand-name"><span class="brand-ro">RO</span><b class="brand-sub">Survivors</b></h1>
+    <small>{{ 'Un survivors inspirado en Ragnarok Online' | translate }}</small>
+  </div>
+  <ro-window class="select-window" [windowTitle]="'Selección de personaje' | translate">
+    <app-save-transfer (imported)="refresh()" />
+    <div id="slots" [attr.aria-label]="'Personajes' | translate" role="group">
+      @for (item of slots(); track item.slot) {
+        <button
+          type="button"
+          class="slot"
+          [class.empty]="!item.character"
+          [class.selected]="item.slot === selectedSlot()"
+          [class.moving]="item.character && moving() === item.character.id"
+          [attr.aria-pressed]="item.slot === selectedSlot()"
+          [draggable]="!!item.character && !loadingFailed()"
+          (dragstart)="beginDrag($event, item.character)"
+          (dragover)="acceptDrag($event)"
+          (drop)="drop($event, item.slot)"
+          (click)="pick(item.slot)"
+          (dblclick)="item.character ? play() : openCreation()"
+        >
+          @if (item.character; as character) {
+            <app-character-preview
+              [job]="bodyKey(character)"
+              [look]="character.look"
+              [width]="62"
+              [height]="64"
+            />
+            <b class="slot-name">{{ character.name }}</b>
+            <span>{{ jobLabel(character) | translate }}</span>
+            <small>Base Lv {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}</small>
+            <span class="slot-gs">{{ 'Puntuación' | translate }} {{ item.score }}</span>
+          } @else {
+            <span aria-hidden="true" class="slot-plus">+</span>
+            <span>{{ (moving() ? 'Mover aquí' : 'Vacío') | translate }}</span>
+          }
+        </button>
+      }
+    </div>
+    <div id="slot-info" class="info-panel" aria-live="polite">
+      @if (moving()) {
+        {{ 'Mover aquí' | translate }}
+      } @else if (selected(); as character) {
+        <b>{{ character.name }}</b> · {{ jobLabel(character) | translate }} · Base Lv
+        {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}
+      } @else {
+        {{ 'Crear personaje' | translate }}
+      }
+    </div>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() | translate }}</p>
+    }
+    <div class="btn-row roster-actions">
+      <button
+        roButton
+        type="button"
+        [disabled]="!selected() || !!moving() || loadingFailed()"
+        (click)="openDelete()"
+      >
+        {{ 'Borrar' | translate }}
+      </button>
+      <button
+        roButton
+        type="button"
+        [disabled]="!selected() || !!moving() || loadingFailed()"
+        (click)="openRename()"
+      >
+        {{ 'Renombrar' | translate }}
+      </button>
+      <button
+        roButton
+        type="button"
+        [active]="!!moving()"
+        [disabled]="!selected() || loadingFailed()"
+        (click)="startMove()"
+      >
+        {{ (moving() ? 'Cancelar' : 'Mover') | translate }}
+      </button>
+      <button
+        roButton
+        type="button"
+        [attr.title]="'Ordenar por clase y nivel' | translate"
+        [disabled]="!characters().length || !!moving() || loadingFailed()"
+        (click)="sort()"
+      >
+        {{ 'Ordenar' | translate }}
+      </button>
+      <button roButton type="button" (click)="options.set(true)">
+        ⚙ {{ 'Opciones' | translate }}
+      </button>
+      <span class="spacer"></span>
+      <button
+        roButton
+        type="button"
+        [disabled]="!!selected() || !!moving() || loadingFailed()"
+        (click)="openCreation()"
+      >
+        {{ 'Crear' | translate }}
+      </button>
+      <button
+        roButton
+        variant="primary"
+        id="btn-play"
+        type="button"
+        [disabled]="!selected() || !!moving() || navigating() || loadingFailed()"
+        (click)="play()"
+      >
+        {{ 'Jugar' | translate }}
+      </button>
+    </div>
+  </ro-window>
+
+  @if (creating() !== null) {
+    <app-character-create
+      [slot]="creating() ?? 0"
+      [characters]="characters()"
+      [unlocks]="stash().unlocks"
+      [dyes]="profile().dyes"
+      [storageError]="creationError()"
+      (created)="add($event)"
+      (cancelled)="creating.set(null)"
+    />
+  }
+  @if (options()) {
+    <app-options (closed)="options.set(false)" />
+  }
+
+  <dialog #renameDialog [attr.aria-label]="'Renombrar' | translate">
+    <ro-window [windowTitle]="'Renombrar' | translate">
+      <form id="rename-character-form" (submit)="confirmRename($event)" novalidate>
+        <label
+          >{{ 'Nombre' | translate }}
+          <input
+            #renameInput
+            [value]="renameValue()"
+            (input)="renameValue.set(renameInput.value)"
+            maxlength="16"
+            type="text"
+            autocomplete="off"
+            autofocus
+        /></label>
+        @if (dialogError()) {
+          <p class="error" role="alert">{{ dialogError() | translate }}</p>
+        }
+      </form>
+      <div roWindowFooter class="btn-row pad">
+        <button roButton type="button" (click)="renameDialog.close()">
+          {{ 'Cancelar' | translate }}
+        </button>
+        <span class="spacer"></span
+        ><button roButton variant="primary" type="submit" form="rename-character-form">
+          {{ 'Renombrar' | translate }}
+        </button>
+      </div>
+    </ro-window>
+  </dialog>
+  <dialog #deleteDialog [attr.aria-label]="'Borrar personaje' | translate">
+    <ro-window [windowTitle]="'Borrar personaje' | translate">
+      <p>
+        {{
+          '¿Borrar a {who}? Se perderán sus récords y su equipo inicial.'
+            | translate: { who: selected()?.name ?? '' }
+        }}
+      </p>
+      @if (dialogError()) {
+        <p class="error" role="alert">{{ dialogError() | translate }}</p>
+      }
+      <div roWindowFooter class="btn-row pad">
+        <button roButton type="button" (click)="deleteDialog.close()" autofocus>
+          {{ 'Cancelar' | translate }}
+        </button>
+        <span class="spacer"></span
+        ><button roButton variant="danger" type="button" (click)="confirmDelete()">
+          {{ 'Borrar' | translate }}
+        </button>
+      </div>
+    </ro-window>
+  </dialog>
+  <dialog
+    #wiki
+    class="wiki-window"
+    [attr.aria-label]="'Wiki' | translate"
+    (cancel)="closeWiki($event)"
+  >
+    @if (showWiki()) {
+      <ro-wiki-dialog (closed)="closeWiki()" />
+    }
+  </dialog>
+</main>
