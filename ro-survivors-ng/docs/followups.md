@@ -11,3 +11,8 @@
 | 火球術天賦 `burnRamp`（`ha.cast` #12）只寫入 `hookState.fireboltBurnRamp`，`skill-executor.ts` 與 `damage-pipeline.ts` 都沒有讀取，所以天賦沒有效果。 | t27 第 25 批回報；`grep fireboltBurnRamp` | battle |
 | 模擬器缺少測試入口：指定初始技能、指定產生的怪物（含 elite、tier、`isT3Unit` 與狀態）。cast、damageMult、kill 三類鉤子與 5 種怪物行為的整合測試都需要它。 | t27 第 25 批回報 | battle |
 | `battle.page.ts` 還沒組裝 HUD 的 `runItems` 與結算畫面的 `lootItems`、`dps`。欄位來源見 t27 第 27 批回報：`player.runItems`、`RUN_ITEM_SPECS`、`BattleSummary.loot*`、`damageBySkill`。 | `1043884`、`4a88db7` | battle |
+| 流星雨時機：原作先預警，0.5 秒顯示特效，1.15 秒落地造成傷害，也能擊殺非頭目怪物；目前同一幀送出特效與傷害。普通關卡也還沒有以 `script.runLength` 期限啟動流星雨。 | `Co.timeUp`、`Co.meteorRain`；t26 第 24 批 | battle |
+| 頭目狂暴：原作期限到時發流星雨通告；同組頭目被擊殺時，其他頭目移速 ×1.2、傷害 ×1.25，並呼叫 `bossBrains.enrage`。目前到期時改為移速 ×1.3、傷害 ×1.5。 | `Co.killEnemy`；t26 第 24 批 | battle |
+| 稀有掉落揭曉：原作 `Co.collect` 進入 `state="reveal"`，`#drop-reveal` 依佇列顯示；目前只有一般 `pickup` 事件。 | `Co.collect`、`nextReveal` | battle |
+| 塔戰：起始波次、最佳波次寫回、塔詛咒的連擊縮短，隨 t28 第 26 批確認。 | `Gg`、`ju`；t26 第 24 批 | battle |
+| `src/index.html` 仍從 Google Fonts 載入字型。單機版離線時會改用後備字型；考慮把字型檔放進專案。 | t26 第 24 批 | app |
