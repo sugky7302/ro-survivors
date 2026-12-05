@@ -23,6 +23,16 @@ import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { patchProgressValues, progressRevision, readProgressValue, type ProgressKey } from '@entities/save-game';
 import { PET_STORAGE_KEY, parsePetCollection, petSpriteId } from '@entities/pet';
 import { getStageDisplayName, STAGES } from '@entities/stage';
+import { getJob } from '@entities/job';
+import {
+  bestTowerRecordForCharacter,
+  createTowerProgress,
+  readLocalTowerReplays,
+  readTowerProgress,
+  resetTowerUpgrades,
+  towerMaximumFloor,
+  upgradeTower,
+} from '@entities/tower';
 import { RunProgress, StoryRewardComponent, type StoryRewardChoice } from '@features/run-progress';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { MenuAudio } from '@features/settings';
@@ -117,7 +127,21 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
             <ro-stage-select-dialog [character]="character" [gearScore]="gearScore()" [otherCharacters]="otherCharacters()"
               (launched)="launchStage($event)" (storySkipped)="openSkipStory($event.storyId)" (closed)="closeWindow()" />
           }
-          @case ('tower') { <towerkeeper [progress]="towerProgress()" [kafra]="stash().kafra" (close)="closeWindow()" /> }
+          @case ('tower') {
+            <towerkeeper
+              [progress]="towerProgress()"
+              [kafra]="stash().kafra"
+              [eligible]="towerEligible()"
+              [maxFloor]="towerMaxFloor()"
+              [bestRecord]="towerBestRecord()"
+              [replays]="towerReplays()"
+              (enterTower)="enterTower($event)"
+              (requestUpgrade)="buyTowerUpgrade($event)"
+              (reset)="resetTower()"
+              (replay)="watchTowerReplay($event)"
+              (close)="closeWindow()"
+            />
+          }
           @case ('character') {
             <ro-character-panel [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
               [cosmeticsCollection]="cosmetics()" [petCollection]="pets()"
@@ -183,7 +207,6 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected readonly minimapUrl = signal<string | undefined>(undefined);
   protected readonly promptLabel = signal('Hablar');
   protected readonly error = signal<string | undefined>(undefined);
-  protected readonly towerProgress = signal({ reached: 1, best: 0, earned: 0, spent: 0, ups: {}, skills: [] });
   @ViewChild('dialog') private dialogRef?: ElementRef<HTMLDialogElement>;
 
   private readonly zone = inject(NgZone);
@@ -216,6 +239,39 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected readonly gearScore = computed(() => {
     const character = this.activeCharacter();
     return character ? computeCharacterGearScore(character, this.stash()) : 0;
+  });
+  protected readonly towerProgress = computed(() => {
+    const character = this.activeCharacter();
+    return readTowerProgress(character?.['endless']) ?? createTowerProgress();
+  });
+  protected readonly towerEligible = computed(() => {
+    const character = this.activeCharacter();
+    if (!character) return false;
+    const job = getJob(character.promotion ?? character.job) ?? getJob(character.job);
+    return Boolean(character.promotion) || (job?.rank ?? 1) >= 2;
+  });
+  protected readonly towerMaxFloor = computed(() => {
+    const character = this.activeCharacter();
+    if (!character) return 0;
+    return towerMaximumFloor({
+      advanced: this.towerEligible(),
+      defeatedMvpIds: character.mvpsDefeated ?? [],
+    });
+  });
+  private readonly allTowerReplays = computed(() => {
+    progressRevision();
+    return readLocalTowerReplays(this.storage);
+  });
+  protected readonly towerReplays = computed(() => {
+    const id = this.activeCharacter()?.id;
+    if (!id) return [];
+    return this.allTowerReplays()
+      .filter((entry) => entry.characterId === id)
+      .map((entry) => ({ id: entry.id, floor: entry.floorReached, score: entry.score }));
+  });
+  protected readonly towerBestRecord = computed(() => {
+    const id = this.activeCharacter()?.id;
+    return id ? bestTowerRecordForCharacter(this.allTowerReplays(), id) : undefined;
   });
   protected readonly skipStoryId = signal<string | null>(null);
   protected readonly activeWindow = signal<TownWindow | null>(null);
@@ -391,6 +447,40 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   protected launchStage(event: StageLaunchEvent): void {
     this.launch(event.stageId, event.isStory);
+  }
+
+  protected enterTower(floor: number): void {
+    if (!this.characterId || !this.towerEligible() || this.towerMaxFloor() <= 0) return;
+    const clamped = Math.max(1, Math.min(this.towerMaxFloor(), Math.trunc(floor)));
+    this.enterBattle('endless', { floor: clamped });
+  }
+
+  protected watchTowerReplay(replayId: string): void {
+    if (!this.characterId || !replayId) return;
+    this.closeWindow();
+    void this.router.navigate(['/battle'], {
+      queryParams: { stageId: 'endless', characterId: this.characterId, replayId },
+    });
+  }
+
+  protected buyTowerUpgrade(upgradeId: string): void {
+    const character = this.activeCharacter();
+    if (!character) return;
+    const res = upgradeTower(this.towerProgress(), upgradeId);
+    if (res.errorKey) return;
+    this.saveChange({ character: { ...character, endless: res.progress } });
+  }
+
+  protected resetTower(): void {
+    const character = this.activeCharacter();
+    if (!character) return;
+    const stash = this.stash();
+    const res = resetTowerUpgrades(this.towerProgress(), stash.kafra);
+    if (res.errorKey) return;
+    this.saveChange({
+      character: { ...character, endless: res.progress },
+      stash: { ...stash, kafra: res.kafra },
+    });
   }
 
   protected launch(stageId: string, story = false, incense = false): void {

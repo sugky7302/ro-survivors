@@ -6,15 +6,19 @@ import {
   CHARACTER_STORAGE_KEY, CharacterRepository, normalizeCharacter, settleCharacterRun, type CharacterRunResult,
 } from '@entities/character';
 import {
-  ACHIEVEMENT_STORAGE_KEY, normalizeAchievements, settleAchievementRun, type AchievementProgress,
+  ACHIEVEMENT_STORAGE_KEY, normalizeAchievements, settleAchievementRun, unlockAchievementDye, type AchievementProgress,
 } from '@entities/achievement';
-import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, unlockKillCosmetics, unlockLootCosmetics } from '@entities/cosmetics';
+import {
+  COSMETICS_STORAGE_KEY, grantCosmetics, nextTowerCosmetic, nextTowerDyeReward,
+  parseCosmeticCollection, unlockKillCosmetics, unlockLootCosmetics,
+} from '@entities/cosmetics';
 import { getCardSlotCount } from '@entities/item';
 import { parseJewelKey } from '@entities/jewel';
 import { parsePetCollection, settlePetRun, PET_STORAGE_KEY } from '@entities/pet';
 import { decodeRunSnapshot, discardedRunResult, encodeRunSnapshot, runSnapshotKey, type RunSnapshotV1 } from '@entities/run-session';
 import { readProgressEntries, readProgressValue, replaceProgressEntries } from '@entities/save-game';
 import { getSpecialStageById, getStageById } from '@entities/stage';
+import { createTowerProgress, readTowerProgress, recordTowerRunProgress } from '@entities/tower';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { storyPayout, type StoryRewardChoice } from './story-rewards';
 
@@ -28,6 +32,11 @@ export interface RunRewards extends CharacterRunResult {
   readonly killsBy?: Readonly<Record<string, number>>;
   readonly completedStory?: string;
   readonly storyChoice?: StoryRewardChoice;
+  readonly endless?: {
+    readonly highestClearedFloor: number;
+    readonly pointsEarned: number;
+    readonly score: number;
+  };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -81,12 +90,22 @@ export class RunProgress {
     });
     const story = rewards.completedStory;
     const payout = story ? storyPayout(normalizeCharacter(savedCharacter), story, rewards.storyChoice ?? {}) : undefined;
-    const updatedCharacter = story ? {
+    const nextTower = rewards.endless
+      ? recordTowerRunProgress(
+          readTowerProgress(character['endless']) ?? createTowerProgress(),
+          rewards.endless.highestClearedFloor,
+          rewards.endless.pointsEarned,
+        )
+      : undefined;
+    const updatedCharacter = {
       ...character,
-      stagesCleared: [...new Set([...(character.stagesCleared ?? []), story])],
-      ...(payout?.weapon && { storyWeapon: true, storyWeaponIds: [payout.weapon] }),
-      ...(payout?.promotion && { promotion: payout.promotion }),
-    } : character;
+      ...(story ? {
+        stagesCleared: [...new Set([...(character.stagesCleared ?? []), story])],
+        ...(payout?.weapon && { storyWeapon: true, storyWeaponIds: [payout.weapon] }),
+        ...(payout?.promotion && { promotion: payout.promotion }),
+      } : {}),
+      ...(nextTower ? { endless: nextTower } : {}),
+    };
     const stash = readAccountStash(this.storage, roster);
     const gear = [...rewards.gear, ...(payout?.gear ?? [])].flatMap((entry) => {
       const item = gearFromRun(entry);
@@ -125,10 +144,24 @@ export class RunProgress {
       const saved = readProgressValue(this.storage, ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined;
       const previous = normalizeAchievements(saved, roster.map(normalizeCharacter));
       const progress = settleAchievementRun(previous, { ...rewards, characterId, job: updatedCharacter.job });
-      const normalized = normalizeAchievements(progress, [updatedCharacter]);
+      let normalized = normalizeAchievements(progress, [updatedCharacter]);
+      // 通過第 50 層解鎖 Blood Savage 染料（對齊 bundle Dg / _1 / MI）。
+      if (nextTower) {
+        const dyeReward = nextTowerDyeReward(nextTower.best, normalized.dyes);
+        if (dyeReward) {
+          normalized = unlockAchievementDye(normalized, dyeReward.dyeId);
+        }
+      }
       entries.set(ACHIEVEMENT_STORAGE_KEY, JSON.stringify(normalized));
       const cosmetics = parseCosmeticCollection(readProgressValue(this.storage, COSMETICS_STORAGE_KEY));
-      const unlocked = unlockLootCosmetics(unlockKillCosmetics(cosmetics, normalized.kills), gear.map(({ itemId }) => itemId));
+      let unlocked = unlockLootCosmetics(unlockKillCosmetics(cosmetics, normalized.kills), gear.map(({ itemId }) => itemId));
+      if (nextTower) {
+        let rewardCosmetic = nextTowerCosmetic(unlocked, nextTower.best);
+        while (rewardCosmetic !== undefined) {
+          unlocked = grantCosmetics(unlocked, [rewardCosmetic]);
+          rewardCosmetic = nextTowerCosmetic(unlocked, nextTower.best);
+        }
+      }
       if (unlocked !== cosmetics) entries.set(COSMETICS_STORAGE_KEY, JSON.stringify(unlocked));
     }
     if (consumeSnapshot) entries.delete(runSnapshotKey(characterId));

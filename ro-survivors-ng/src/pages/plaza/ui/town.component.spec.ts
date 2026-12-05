@@ -13,6 +13,7 @@ import {
   FESTIVAL_INCENSE_ID,
   rollFestivalBalls,
 } from '@widgets/festival';
+import { TOWER_BLOCKS } from '@entities/tower';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { TownComponent } from './town.component';
 
@@ -153,6 +154,63 @@ describe('TownComponent', () => {
     expect(town['stash']().materials[FESTIVAL_INCENSE_ID]).toBeUndefined();
     expect(navigate).toHaveBeenLastCalledWith(['/battle'], {
       queryParams: { stageId: 'louyang', characterId: hero.id, incense: 1 },
+    });
+  });
+
+  it('E17 無盡之塔：一轉不可進塔；二轉可購買強化、500 Kafra 重置、入塔與播放本機重播', () => {
+    // 一轉角色無法進入
+    const first = setup();
+    first.town['enterTower'](1);
+    expect(first.navigate).not.toHaveBeenCalled();
+
+    // 二轉角色且已擊敗第一區 MVP，擁有 10 塔點與 700 Kafra
+    const storage = createBrowserStorage(() => sessionStorage);
+    const knight: CharacterV1 = {
+      ...hero,
+      id: 'tower-knight',
+      promotion: 'knight',
+      mvpsDefeated: [TOWER_BLOCKS[0]!.mvpId],
+      endless: { reached: 1, best: 5, earned: 10, spent: 0, ups: {}, skills: [] },
+    };
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([knight]));
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 700 }));
+    storage.write(COSMETICS_STORAGE_KEY, JSON.stringify({ owned: [], worn: {} }));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: LOCAL_STORAGE_PORT, useValue: storage },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ characterId: knight.id }) } } },
+        { provide: MenuAudio, useValue: { playUi: vi.fn() } },
+        { provide: RunProgress, useValue: { read: vi.fn(() => null), discard: vi.fn(() => null) } },
+      ],
+    });
+    const nav = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const town = TestBed.createComponent(TownComponent).componentInstance;
+
+    town['interactNpc']('tower');
+    expect(town['activeWindow']()).toBe('tower');
+    expect(town['towerEligible']()).toBe(true);
+    expect(town['towerMaxFloor']()).toBe(10);
+
+    // 購買強化與 500 Kafra 重置
+    town['buyTowerUpgrade']('damage');
+    expect(town['towerProgress']().ups['damage']).toBe(1);
+    expect(town['towerProgress']().spent).toBe(1);
+
+    town['resetTower']();
+    expect(town['towerProgress']().spent).toBe(0);
+    expect(town['stash']().kafra).toBe(200);
+
+    // 進入塔內第 5 層與播放本機重播
+    town['enterTower'](5);
+    expect(nav).toHaveBeenLastCalledWith(['/battle'], {
+      queryParams: { stageId: 'endless', characterId: knight.id, floor: 5 },
+    });
+
+    town['watchTowerReplay']('local-demo-42');
+    expect(nav).toHaveBeenLastCalledWith(['/battle'], {
+      queryParams: { stageId: 'endless', characterId: knight.id, replayId: 'local-demo-42' },
     });
   });
 });
