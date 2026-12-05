@@ -5,6 +5,7 @@
  */
 
 import { FOCUS_WEIGHT_MULTIPLIER } from '@entities/achievement';
+import { RARITIES } from '@entities/item';
 import type { JobId } from '@entities/job';
 import { getStartSkill } from '@entities/job';
 import { getJobSkillPool } from '@entities/skill';
@@ -94,6 +95,9 @@ function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice
         descriptionKey: '¡NUEVA!',
         icon: activeSpec.icon,
         focused: ctx.focusedIds.has(skillId),
+        badgeKey: 'Habilidad',
+        freshKey: '¡NUEVA!',
+        subKey: 'Activa',
       });
       continue;
     }
@@ -110,6 +114,9 @@ function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice
         icon: passiveSpec.icon,
         amount: 1,
         focused: ctx.focusedIds.has(skillId),
+        badgeKey: 'Habilidad',
+        freshKey: '¡NUEVA!',
+        subKey: 'Pasiva',
       });
     }
   }
@@ -128,6 +135,11 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
     const spec = ACTIVE_SKILL_SPECS[slot.id];
     if (!upgrade || !spec) continue;
 
+    // 基本攻擊（原作 nl()）：空手使用職業起始技能圖示；武器圖示需 manifest，於頁面層套用。
+    const icon = slot.isBasic
+      ? (ACTIVE_SKILL_SPECS[getStartSkill(ctx.jobId as JobId) ?? '']?.icon ?? spec.icon)
+      : spec.icon;
+
     choices.push({
       id: `up:${slot.id}:${upgrade.aspect}:${rarity}`,
       kind: 'upgrade_skill',
@@ -136,10 +148,13 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       titleKey: spec.name,
       descriptionKey: 'Nv {n}',
       descriptionArgs: { n: slot.level + 1 },
-      icon: spec.icon,
+      icon,
       aspect: upgrade.aspect,
       amount: upgrade.amount,
       focused: ctx.focusedIds.has(slot.id),
+      badgeKey: RARITIES[upgrade.rarity]?.name ?? 'Común',
+      subKey: 'Nv {n}',
+      lines: [{ part: { aspect: upgrade.aspect, amount: upgrade.amount }, current: (slot.mods as unknown as Record<string, number>)[upgrade.aspect] ?? 0, base: 0 }],
     });
   }
 
@@ -161,6 +176,8 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       icon: spec.icon,
       amount: mult,
       focused: ctx.focusedIds.has(passiveId),
+      badgeKey: RARITIES[rarity]?.name ?? 'Común',
+      subKey: 'Nv {n}',
     });
   }
 

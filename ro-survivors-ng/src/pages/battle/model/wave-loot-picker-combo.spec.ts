@@ -304,6 +304,48 @@ describe('loot-system、picker-system 與 combo-system', () => {
     expect(chestChoices.every((c) => c.kind === 'run_item')).toBe(true);
   });
 
+  it('picker-system 提供 badge、sub 與 lines（對齊原作卡片欄位）', () => {
+    const rng = createSeededRng(7);
+    const fresh = rollLevelUpChoices({
+      jobId: 'swordsman',
+      maxSkills: 4,
+      learnedTalentSkills: [],
+      hasShield: false,
+      slots: [],
+      activeSkills: [],
+      passiveRanks: {},
+      discovery: 0,
+      easyMode: false,
+      banishedIds: new Set(),
+      focusedIds: new Set(),
+      rng,
+    });
+    const newSkill = fresh.find((c) => c.kind === 'new_skill');
+    expect(newSkill?.badgeKey).toBe('Habilidad');
+    expect(newSkill?.freshKey).toBe('¡NUEVA!');
+    expect(newSkill?.subKey).toBe('Activa');
+
+    const rng2 = createSeededRng(3);
+    const upgrades = rollLevelUpChoices({
+      jobId: 'swordsman',
+      maxSkills: 1,
+      learnedTalentSkills: [],
+      hasShield: false,
+      slots: ['bash'],
+      activeSkills: [createRuntimeSkillSlot('bash', false)],
+      passiveRanks: {},
+      discovery: 0,
+      easyMode: false,
+      banishedIds: new Set(),
+      focusedIds: new Set(),
+      rng: rng2,
+    });
+    const upgrade = upgrades.find((c) => c.kind === 'upgrade_skill');
+    expect(upgrade?.badgeKey).toBeTruthy();
+    expect(upgrade?.subKey).toBe('Nv {n}');
+    expect(upgrade?.lines?.length).toBeGreaterThan(0);
+  });
+
   it('combo-system 每 20 連擊升階、3 秒後歸零且保留最高連擊 best', () => {
     const combo = createComboState();
     let tiered = false;

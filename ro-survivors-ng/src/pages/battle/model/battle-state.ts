@@ -363,6 +363,18 @@ export type BattlePickerChoiceKind =
   | 'heal'
   | 'zeny';
 
+/** 升級說明行的結構資料（由頁面層以目前語系翻譯後交給 widget）。 */
+export interface BattlePickerUpgradeLine {
+  readonly part: {
+    readonly aspect: string;
+    readonly amount: number;
+    readonly parts?: readonly BattlePickerUpgradeLine['part'][];
+    readonly text?: string;
+  };
+  readonly current: number;
+  readonly base: number;
+}
+
 /** 單一升級選項 */
 export interface BattlePickerChoice {
   readonly id: string;
@@ -377,6 +389,14 @@ export interface BattlePickerChoice {
   readonly amount?: number;
   readonly effect?: string;
   readonly focused?: boolean;
+  /** 徽章 key（原作卡片欄位 `badge`，如「Habilidad」或稀有度名）。 */
+  readonly badgeKey?: string;
+  /** 新鮮標記 key（原作卡片欄位 `fresh`，如「¡NUEVA!」）。 */
+  readonly freshKey?: string;
+  /** 副標（原作卡片欄位 `sub`）。 */
+  readonly subKey?: string;
+  /** 說明行結構（原作卡片欄位 `lines`；頁面層以目前語系翻譯）。 */
+  readonly lines?: readonly BattlePickerUpgradeLine[];
 }
 
 /** 待玩家抉擇的選卡狀態 */

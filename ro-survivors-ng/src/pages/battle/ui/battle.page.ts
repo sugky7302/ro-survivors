@@ -13,15 +13,15 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
-import { fetchAssetManifest, resolveManifestMapUrl, type AssetManifest } from '@shared/lib/assets';
+import { fetchAssetManifest, resolveManifestMapUrl, resolveManifestItemIconUrl, resolveManifestIconUrl, type AssetManifest } from '@shared/lib/assets';
 import { CharacterRepository, type Character } from '@entities/character';
-import { getJob, type JobId } from '@entities/job';
+import { getJob, getStartSkill, type JobId } from '@entities/job';
 import { getStageById } from '@entities/stage';
 import { canCaptureRun } from '@entities/run-session';
 import { DifficultyRepository } from '@features/difficulty';
 import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, type StoryRewardChoice } from '@features/run-progress';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
@@ -38,11 +38,12 @@ import {
   type BattleState,
 } from '../model/index';
 import { BattleScene } from '../lib/battle-scene';
-import { LevelUpPickerComponent } from '@widgets/level-up-picker';
+import { LevelUpPickerComponent, type PickerView } from '@widgets/level-up-picker';
 import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
 import { DpsMeterComponent, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
 import { PlayerPreferencesRepository } from '@entities/player-settings';
+import { FU } from '../model/upgrade-text';
 import type { BattlePhase, BattlePickerState } from '../model/index';
 
 const STEP_MS = 1000 / 30;
@@ -85,7 +86,7 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
           <ro-story-reward [character]="current.character" [stageId]="current.stage" (chosen)="chooseStoryReward($event)" />
         </div>
       }
-      @if (picker(); as p) {
+      @if (pickerView(); as p) {
         <div class="picker-overlay">
           <level-up-picker
             [picker]="p"
@@ -160,6 +161,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly runs = inject(RunProgress);
   private readonly characters = inject(CharacterRepository);
   private readonly preferences = inject(PlayerPreferencesRepository);
+  private readonly translate = inject(TranslateService);
 
   private simulator: BattleSimulator | null = null;
   private state: BattleState | null = null;
@@ -465,16 +467,31 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       bankCount: player.bankedLevels,
       skills: player.skills.map((slot) => {
         const spec = getActiveSkillSpec(slot.id);
+        const icon = slot.isBasic
+          ? this.basicAttackIcon(player)
+          : (spec && this.manifest ? (resolveManifestIconUrl(this.manifest, spec.icon) ?? '') : '');
         return {
           id: slot.id,
           nameKey: spec?.name ?? slot.id,
-          icon: spec ? (this.manifest?.icons[spec.icon] ?? '') : '',
+          icon,
           cooldownMs: slot.cooldownMs,
           maxCooldownMs: slot.maxCooldownMs,
         };
       }),
       minimap: this.buildMinimapView(state),
     };
+  }
+
+  /** 原作 `nl()`：基本攻擊使用武器物品圖示，空手使用職業起始技能圖示。 */
+  private basicAttackIcon(player: BattleState['player']): string {
+    const manifest = this.manifest;
+    if (!manifest) return '';
+    if (player.weaponItemId) {
+      return resolveManifestItemIconUrl(manifest, player.weaponItemId) ?? '';
+    }
+    const startSkillId = getStartSkill(player.jobId as JobId);
+    const startSpec = startSkillId ? getActiveSkillSpec(startSkillId) : undefined;
+    return startSpec ? (resolveManifestIconUrl(manifest, startSpec.icon) ?? '') : '';
   }
 
   /** 依 lR 建立小地圖 view：底圖、寶箱、Boss（紅／橘）與玩家。 */
@@ -530,6 +547,31 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     } catch {
       // 記憶失敗不影響本局切換。
     }
+  }
+
+  /** 組出 level-up-picker 的 view：基本攻擊有武器時補上武器物品圖示，並以目前語系翻譯說明行。 */
+  protected pickerView(): PickerView | null {
+    const p = this.picker();
+    if (!p) return null;
+    const player = this.state?.player;
+    const manifest = this.manifest;
+    const translateFn = (text: string): string => this.translate.translate(text);
+    const choices = p.choices.map((choice) => ({
+      id: choice.id,
+      titleKey: choice.titleKey,
+      descriptionKey: choice.descriptionKey,
+      descriptionArgs: choice.descriptionArgs,
+      icon: choice.targetId.startsWith('atk_') && player?.weaponItemId && manifest
+        ? (resolveManifestItemIconUrl(manifest, player.weaponItemId) ?? choice.icon)
+        : choice.icon,
+      badgeKey: choice.badgeKey,
+      freshKey: choice.freshKey,
+      subKey: choice.subKey,
+      lines: choice.lines?.map((line) => FU(line.part, () => [line.current, line.base], 'projSpeed', '', translateFn)),
+      rarity: choice.rarity,
+      focused: choice.focused,
+    }));
+    return { ...p, choices } as PickerView;
   }
 
   protected choosePicker(index: number): void {

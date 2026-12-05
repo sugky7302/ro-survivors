@@ -31,10 +31,10 @@ import type { PickerView } from '../model/picker-view';
             }
             <b class="pk-name">{{ choice.titleKey | translate }}</b>
             @if (choice.subKey) {
-              <small class="pk-sub">{{ choice.subKey | translate }}</small>
+              <small class="pk-sub">{{ choice.subKey | translate: choice.descriptionArgs }}</small>
             }
             @for (line of choice.lines ?? []; track line) {
-              <small class="pk-line">{{ line | translate }}</small>
+              <small class="pk-line">{{ line }}</small>
             }
             <kbd>{{ i + 1 }}</kbd>
           </button>
@@ -85,6 +85,8 @@ export class LevelUpPickerComponent {
   }
 
   protected icon(icon: string): string {
-    return icon.startsWith('/') ? icon : `assets/icons/${icon}.png`;
+    if (!icon) return '';
+    if (icon.startsWith('/') || icon.startsWith('assets/') || icon.startsWith('icons/') || icon.startsWith('items/')) return icon;
+    return `assets/icons/${icon}.png`;
   }
 }
