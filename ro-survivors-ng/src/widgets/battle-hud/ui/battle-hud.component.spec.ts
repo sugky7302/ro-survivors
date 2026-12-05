@@ -7,7 +7,8 @@ function view(): BattleHudView {
   return {
     hp: 50, maxHp: 100, exp: 25, expNext: 100, level: 3,
     elapsedMs: 65000, kills: 12, combo: 7, banking: false, bankCount: 0,
-    skills: [{ id: 'bash', nameKey: 'Bash', cooldownMs: 500, maxCooldownMs: 1000 }],
+    playerName: 'QA', jobLabel: 'Espadachín', minimap: null,
+    skills: [{ id: 'bash', nameKey: 'Bash', icon: '', cooldownMs: 500, maxCooldownMs: 1000 }],
   };
 }
 

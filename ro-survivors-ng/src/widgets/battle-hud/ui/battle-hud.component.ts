@@ -1,54 +1,144 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { TranslatePipe } from '@shared/lib/i18n';
-import type { BattleHudView } from '../model/battle-hud.view';
+import type { BattleHudView, MinimapView } from '../model/battle-hud.view';
 
-/** 戰鬥 HUD：生命、經驗、等級、時間、擊殺、連擊與技能冷卻。 */
+/** 原作小地圖縮放表 `hx=[1,2,4]`。 */
+const MINIMAP_ZOOMS = [1, 2, 4] as const;
+
+/**
+ * 戰鬥 HUD：生命、經驗、等級、時間、擊殺、連擊、技能冷卻與小地圖。
+ * 外觀對齊原作 `main-hOcO6pzu.css` 的 #hud / #basic-info / #timer / #skillbar / #minimap，
+ * 資料對齊 `main-B5fPZH1M.js` 的 HUD `update()` 與小地圖類別 `lR`。
+ */
 @Component({
   selector: 'battle-hud',
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="hud" data-testid="battle-hud">
-      <div class="hud-bars">
-        <!-- 原作 \`classList.toggle("low",k<25)\`：HP 低於 25% 時 HP 條脈動。 -->
-        <div class="hp-bar" data-testid="hud-hp" [class.low]="hpPct() < 25"><i [style.width.%]="hpPct()"></i></div>
-        <div class="exp-bar" data-testid="hud-exp"><i [style.width.%]="expPct()"></i></div>
+      <div class="basic-info">
+        <div class="hud-portrait" aria-hidden="true">
+          <span class="hud-initial">{{ initial() }}</span>
+          <span class="hud-lv" data-testid="hud-level">{{ view().level }}</span>
+        </div>
+        <div class="hud-bars">
+          <div class="hud-name"><span data-testid="hud-name">{{ view().playerName }}</span> <small>{{ view().jobLabel | translate }}</small></div>
+          <div class="bar hp" data-testid="hud-hp" [class.low]="hpPct() < 25">
+            <div [style.width.%]="hpPct()" [style.--hp-l]="hpLightness() + '%'"></div>
+            <span class="hp-text" data-testid="hud-hp-text">{{ hpText() }}</span>
+          </div>
+          <div class="hud-exp">
+            <div class="bar exp" data-testid="hud-exp"><div [style.width.%]="expPct()"></div></div>
+            <span>{{ expText() }}</span>
+          </div>
+        </div>
       </div>
+
+      <div class="timer-box" data-testid="hud-timer">
+        <div class="timer">{{ clock() }}</div>
+      </div>
+
       <div class="hud-chips">
-        <span>{{ 'Nv en partida' | translate }} {{ view().level }}</span>
-        <span>{{ 'Tiempo' | translate }} {{ clock() }}</span>
-        <span>{{ 'Monstruos' | translate }} {{ view().kills }}</span>
-        <span>{{ 'Combo' | translate }} {{ view().combo }}</span>
+        <span class="chip" data-testid="hud-kills">{{ 'Monstruos' | translate }} {{ view().kills }}</span>
+        <span class="chip" data-testid="hud-combo">{{ 'Combo' | translate }} {{ view().combo }}</span>
       </div>
+
       @if (view().banking) {
         <button type="button" class="bank-btn" data-testid="hud-bank" [disabled]="view().bankCount === 0" (click)="bank.emit()">
           {{ 'Subidas' | translate }} <b>{{ view().bankCount }}</b> <kbd>B</kbd>
         </button>
       }
-      <div class="hud-skills">
+
+      <div class="skillbar" data-testid="hud-skillbar">
         @for (skill of view().skills; track skill.id) {
-          <span class="skill-cd" [title]="skill.nameKey | translate" [attr.data-testid]="'cd-' + skill.id">
-            <i [style.height.%]="cdPct(skill)"></i>
+          <span class="skill-slot" [class.ready]="skill.cooldownMs <= 0" [title]="skill.nameKey | translate" [attr.data-testid]="'cd-' + skill.id">
+            @if (skill.icon) {
+              <img [src]="skill.icon" [alt]="skill.nameKey | translate" />
+            } @else {
+              <b class="skill-name">{{ skill.nameKey | translate }}</b>
+            }
+            <i class="cd" [style.--p]="cdProgress(skill)"></i>
+            @if (skill.cooldownMs > 0) {
+              <span class="cdt">{{ cdSeconds(skill) }}</span>
+            }
           </span>
         }
       </div>
+
+      @if (view().minimap; as mm) {
+        <div class="minimap" data-testid="hud-minimap">
+          <div class="ro-title"><span data-testid="minimap-name">{{ mm.areaName }}</span></div>
+          <canvas #minimapCanvas class="mm-canvas"></canvas>
+          <div class="minimap-coords" data-testid="minimap-coords">({{ mm.coordX }}, {{ mm.coordY }})</div>
+          <div class="mm-zoom">
+            <button type="button" data-zoom="out" (click)="zoom(-1)">−</button>
+            <button type="button" data-zoom="in" (click)="zoom(1)">+</button>
+          </div>
+        </div>
+      }
     </div>
   `,
   styles: [
     `
-      .hud { display: flex; flex-direction: column; gap: 4px; color: #fff; font-weight: 700; }
-      .hud-bars { display: flex; flex-direction: column; gap: 2px; width: 180px; }
-      .hp-bar, .exp-bar { position: relative; height: 10px; background: rgba(0,0,0,.4); border-radius: 5px; overflow: hidden; }
-      .hp-bar i { position: absolute; inset: 0; background: #4cea62; }
-      .exp-bar i { position: absolute; inset: 0; background: #4c8aff; }
-      .hp-bar.low i { animation: hp-low 0.7s ease-in-out infinite alternate; }
+      .hud { position: absolute; inset: 0; pointer-events: none; color: #fff; font-family: inherit; }
+      .basic-info { position: absolute; left: 12px; top: 12px; width: 310px; display: flex; align-items: center; }
+      .hud-portrait { position: relative; z-index: 1; flex: none; width: 72px; height: 72px; border-radius: 50%;
+        background: radial-gradient(circle at 50% 35%, #fff, #dfe7f8 55%, #b3c6ec); border: 2px solid #5b7fd4; box-shadow: 0 0 0 2px #00000040;
+        display: grid; place-items: center; }
+      .hud-initial { font-size: 30px; font-weight: 900; color: #2f4a8a; }
+      .hud-lv { position: absolute; left: 50%; bottom: -7px; transform: translate(-50%); white-space: nowrap; padding: 1px 8px;
+        border-radius: 999px; background: #2f4a8a; color: #fff; font-weight: 900; font-size: 13px; }
+      .hud-bars { flex: 1; padding: 0 8px 4px 37px; margin-left: -29px; background: var(--hud-panel, rgb(10 16 32 / 72%)); border: 1px solid #5b7fd4; border-radius: 10px; }
+      .hud-name { margin: 0 -10px 0 -46px; padding: 3px 10px 3px 46px; background: #2f4a8a; border-bottom: 1px solid #2f4a8a;
+        color: #fff; font-weight: 800; font-size: 14px; text-shadow: 1px 1px 0 #1d2d57; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hud-name small { color: #e3ecff; font-size: 12px; font-weight: 700; margin-left: 6px; }
+      .bar { position: relative; background: rgb(0 0 0 / 35%); overflow: hidden; }
+      .bar > div { position: absolute; inset: 0; }
+      .bar.hp { height: 16px; margin-top: 6px; border-radius: 8px; }
+      /* 原作 .bar.hp>div：--hp-l = round(22 + 0.4*k)%，k = hp% */
+      .bar.hp > div { background: linear-gradient(90deg, hsl(216 75% calc(var(--hp-l) - 10%)), hsl(212 85% var(--hp-l)) 70%, hsl(206 95% calc(var(--hp-l) + 14%))); }
+      .bar.hp.low > div { animation: hp-low 0.7s ease-in-out infinite alternate; }
       @keyframes hp-low { to { filter: brightness(1.35); } }
-      .bank-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: auto; }
+      .hp-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 900; text-shadow: 0 1px 0 #000; }
+      .hud-exp { display: flex; align-items: center; gap: 5px; margin-top: 4px; color: #4c8aff; font-size: 11px; font-weight: 900; }
+      .hud-exp .bar { flex: 1; height: 7px; border-radius: 4px; }
+      .bar.exp > div { background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, #8ee0ff); }
+      .hud-exp span:last-child { min-width: 36px; text-align: right; color: #e3ecff; font-variant-numeric: tabular-nums; }
+      .timer-box { position: absolute; top: 10px; left: 50%; transform: translate(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+      .timer { font-size: 22px; font-weight: 900; letter-spacing: 1px; line-height: 1.15; padding: 1px 20px; border-radius: 16px;
+        font-variant-numeric: tabular-nums; color: #4c8aff; background: var(--hud-panel, rgb(10 16 32 / 72%)); border: 1px solid #5b7fd4; }
+      .hud-chips { position: absolute; left: 12px; top: 96px; display: flex; gap: 5px; }
+      .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; white-space: nowrap;
+        background: var(--hud-panel, rgb(10 16 32 / 72%)); border: 1px solid #5b7fd4; font-size: 12px; }
+      .bank-btn { position: absolute; left: 12px; top: 132px; pointer-events: auto; display: inline-flex; align-items: center; gap: 5px;
+        white-space: nowrap; font-variant-numeric: tabular-nums; }
       .bank-btn b { min-width: 1.2em; text-align: center; }
-      .hud-chips { display: flex; gap: 10px; font-size: 12px; }
-      .hud-skills { display: flex; gap: 4px; }
-      .skill-cd { position: relative; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.4); overflow: hidden; }
-      .skill-cd i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.7); }
+      .skillbar { position: absolute; left: 50%; bottom: 12px; transform: translate(-50%); display: flex; align-items: center; gap: 6px;
+        padding: 6px; border-radius: 16px; background: var(--hud-panel, rgb(10 16 32 / 72%)); border: 1px solid #5b7fd4; pointer-events: auto; }
+      .skill-slot { position: relative; width: 34px; height: 34px; flex: none; overflow: hidden; border-radius: 8px; background: rgb(0 0 0 / 35%); }
+      .skill-slot img { display: block; width: 24px; height: 24px; margin: 5px auto; image-rendering: pixelated; }
+      .skill-name { display: grid; place-items: center; height: 100%; font-size: 9px; }
+      /* 原作 .skill-slot .cd：conic-gradient 剩餘冷卻遮罩 */
+      .skill-slot .cd { position: absolute; inset: 0; pointer-events: none;
+        background: conic-gradient(transparent calc((1 - var(--p, 0)) * 360deg), #0a0e1e9e 0); }
+      .skill-slot.ready .cd { display: none; }
+      .skill-slot .cdt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        pointer-events: none; color: #fff; font-weight: 900; font-size: 14px; text-shadow: 0 1px 0 #000; }
+      .minimap { position: absolute; right: 12px; top: 12px; width: 160px; pointer-events: auto; border-radius: 10px;
+        box-shadow: 0 0 0 2px #ffffff59, 0 3px 10px #0006; overflow: hidden; background: #10141f; }
+      .minimap .ro-title { font-size: 11px; font-weight: 800; padding: 3px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e3ecff; }
+      .mm-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; image-rendering: pixelated; background: #10141f; }
+      .minimap-coords { position: absolute; right: 4px; top: 22px; font-weight: 700; color: #e3ecff; font-size: 11px; text-shadow: 0 1px 0 #000; }
+      .mm-zoom { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 3px; }
+      .mm-zoom button { width: 20px; height: 20px; line-height: 1; border: 1px solid #5b7fd4; border-radius: 5px; background: rgb(10 16 32 / 72%); color: #fff; cursor: pointer; }
     `,
   ],
 })
@@ -57,9 +147,44 @@ export class BattleHudComponent {
   /** 按下累積升級按鈕（原作 `pressBank`）。 */
   readonly bank = output<void>();
 
+  private readonly minimapCanvas = viewChild<ElementRef<HTMLCanvasElement>>('minimapCanvas');
+  private zoomIndex = 0;
+  private readonly minimapImage = new Image();
+  private minimapImageUrl = '';
+
+  constructor() {
+    effect(() => {
+      const mm = this.view().minimap;
+      const canvas = this.minimapCanvas()?.nativeElement;
+      if (mm && canvas) {
+        if (mm.imageUrl && mm.imageUrl !== this.minimapImageUrl) {
+          this.minimapImageUrl = mm.imageUrl;
+          this.minimapImage.src = mm.imageUrl;
+        }
+        this.drawMinimap(canvas, mm);
+      }
+    });
+  }
+
+  protected initial(): string {
+    const name = this.view().playerName.trim();
+    return name ? name[0].toUpperCase() : '?';
+  }
+
   protected hpPct(): number {
     const v = this.view();
     return v.maxHp > 0 ? Math.max(0, Math.min(100, (v.hp / v.maxHp) * 100)) : 0;
+  }
+
+  /** 原作 `--hp-l = round(22 + 0.4*k)`，k = hp%。 */
+  protected hpLightness(): number {
+    return Math.round(22 + 0.4 * this.hpPct());
+  }
+
+  /** 原作 `hp-text = \`\${ceil(hp)} / \${max}\``。 */
+  protected hpText(): string {
+    const v = this.view();
+    return `${Math.ceil(v.hp)} / ${v.maxHp}`;
   }
 
   protected expPct(): number {
@@ -67,14 +192,107 @@ export class BattleHudComponent {
     return v.expNext > 0 ? Math.max(0, Math.min(100, (v.exp / v.expNext) * 100)) : 0;
   }
 
-  protected cdPct(skill: { cooldownMs: number; maxCooldownMs: number }): number {
-    return skill.maxCooldownMs > 0 ? Math.max(0, Math.min(100, (skill.cooldownMs / skill.maxCooldownMs) * 100)) : 0;
+  /** 原作 `exp-text = (exp/expNext*100).toFixed(1)%`。 */
+  protected expText(): string {
+    const v = this.view();
+    return v.expNext > 0 ? `${((v.exp / v.expNext) * 100).toFixed(1)}%` : '0.0%';
+  }
+
+  protected cdProgress(skill: { cooldownMs: number; maxCooldownMs: number }): number {
+    return skill.maxCooldownMs > 0 ? Math.max(0, Math.min(1, skill.cooldownMs / skill.maxCooldownMs)) : 0;
+  }
+
+  protected cdSeconds(skill: { cooldownMs: number; maxCooldownMs: number }): string {
+    return `${Math.ceil(skill.cooldownMs / 1000)}`;
   }
 
   protected clock(): string {
     const total = Math.floor(this.view().elapsedMs / 1000);
     const m = Math.floor(total / 60);
     const s = total % 60;
-    return `${m}:${s.toString().padStart(2, '0')}`;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  /** 原作小地圖縮放按鈕（`hx=[1,2,4]`）。 */
+  protected zoom(delta: number): void {
+    this.zoomIndex = Math.max(0, Math.min(MINIMAP_ZOOMS.length - 1, this.zoomIndex + delta));
+    const mm = this.view().minimap;
+    const canvas = this.minimapCanvas()?.nativeElement;
+    if (mm && canvas) this.drawMinimap(canvas, mm);
+  }
+
+  /** 依原作 lR 畫底圖、寶箱（#ffc83c）、Boss（紅／橘）、T3（紫）與玩家（白色三角形）。 */
+  private drawMinimap(canvas: HTMLCanvasElement, mm: MinimapView): void {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const size = canvas.clientWidth || 160;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const px = Math.round(size * dpr);
+    if (canvas.width !== px) canvas.width = canvas.height = px;
+    ctx.clearRect(0, 0, px, px);
+
+    const zoom = MINIMAP_ZOOMS[this.zoomIndex] ?? 1;
+    const view = (Math.min(mm.width, mm.height) || 1) / zoom;
+    const tx = Math.max(0, Math.min(mm.playerX - view / 2, mm.width - view));
+    const ty = Math.max(0, Math.min(mm.playerY - view / 2, mm.height - view));
+    const toX = (x: number): number => ((x - tx) / view) * px;
+    const toY = (y: number): number => ((y - ty) / view) * px;
+
+    // 底圖（原作 e.map.minimap）
+    if (this.minimapImage.complete && this.minimapImage.naturalWidth) {
+      const iw = this.minimapImage.naturalWidth;
+      const ih = this.minimapImage.naturalHeight;
+      ctx.imageSmoothingEnabled = zoom === 1;
+      ctx.drawImage(this.minimapImage, (tx / mm.width) * iw, (ty / mm.height) * ih, (view / mm.width) * iw, (view / mm.height) * ih, 0, 0, px, px);
+    }
+
+    // 寶箱（原作 #ffc83c 方塊）
+    for (const chest of mm.chests) {
+      const x = toX(chest.x);
+      const y = toY(chest.y);
+      const w = 6.5 * dpr;
+      const h = 5 * dpr;
+      ctx.fillStyle = '#ffc83c';
+      ctx.strokeStyle = '#5a3a12';
+      ctx.beginPath();
+      ctx.rect(x - w / 2, y - h / 2, w, h);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Boss / T3
+    ctx.lineWidth = 1.2 * dpr;
+    ctx.strokeStyle = '#1d2d57';
+    for (const dot of mm.dots) {
+      const x = toX(dot.x);
+      const y = toY(dot.y);
+      const radius = dot.kind === 't3' ? 6 * dpr : 4 * dpr;
+      ctx.fillStyle = dot.kind === 'mvp' ? '#ff2a2a' : dot.kind === 'mini' ? '#ff9a2e' : '#b06bff';
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 玩家白色三角形
+    const px2 = toX(mm.playerX);
+    const py = toY(mm.playerY);
+    const angle = Math.atan2(mm.facingY, mm.facingX);
+    const a = 6 * dpr;
+    ctx.save();
+    ctx.translate(px2, py);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(a, 0);
+    ctx.lineTo(-a * 0.7, -a * 0.65);
+    ctx.lineTo(-a * 0.35, 0);
+    ctx.lineTo(-a * 0.7, a * 0.65);
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#c0182a';
+    ctx.lineWidth = 1.5 * dpr;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
 }

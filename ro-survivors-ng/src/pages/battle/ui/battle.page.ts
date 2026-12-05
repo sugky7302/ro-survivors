@@ -13,8 +13,10 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
-import { fetchAssetManifest, resolveManifestMapUrl } from '@shared/lib/assets';
+import { fetchAssetManifest, resolveManifestMapUrl, type AssetManifest } from '@shared/lib/assets';
 import { CharacterRepository, type Character } from '@entities/character';
+import { getJob, type JobId } from '@entities/job';
+import { getStageById } from '@entities/stage';
 import { canCaptureRun } from '@entities/run-session';
 import { DifficultyRepository } from '@features/difficulty';
 import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, type StoryRewardChoice } from '@features/run-progress';
@@ -121,7 +123,7 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
       :host { display: block; width: 100%; height: 100%; }
       .battle-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #68794f; }
       .battle-canvas { width: 100%; height: 100%; display: block; }
-      .battle-hud { position: absolute; top: 8px; left: 8px; color: #fff; }
+      .battle-hud { position: absolute; inset: 0; color: #fff; pointer-events: none; display: block; }
       .dps-meter { position: absolute; top: 8px; right: 8px; color: #fff; background: rgb(0 0 0 / 55%); padding: 8px; border-radius: 6px; min-width: 200px; }
       .battle-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); }
       .story-quest { position: absolute; top: 44px; left: 8px; color: #fff; background: rgb(0 0 0 / 70%); padding: 6px 10px; border-radius: 4px; }
@@ -136,7 +138,7 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 export class BattlePage implements AfterViewInit, OnDestroy {
   @ViewChild('battleCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
 
-  protected readonly hudView = signal<BattleHudView>({ hp: 0, maxHp: 1, exp: 0, expNext: 1, level: 1, elapsedMs: 0, kills: 0, combo: 0, skills: [], banking: false, bankCount: 0 });
+  protected readonly hudView = signal<BattleHudView>({ hp: 0, maxHp: 1, exp: 0, expNext: 1, level: 1, elapsedMs: 0, kills: 0, combo: 0, playerName: '', jobLabel: '', skills: [], banking: false, bankCount: 0, minimap: null });
   protected readonly dpsView = signal<DpsView>({ entries: [], totalDamage: 0 });
   protected readonly showDps = signal(false);
   protected readonly picker = signal<BattlePickerState | null>(null);
@@ -162,6 +164,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private simulator: BattleSimulator | null = null;
   private state: BattleState | null = null;
   private scene: BattleScene | null = null;
+  private manifest: AssetManifest | null = null;
+  private stageId = '';
+  private mapId = '';
+  private minimapUrl = '';
   private input: InputRouter | null = null;
   private loop: GameLoop | null = null;
   private lastHudAt = 0;
@@ -191,6 +197,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
     this.characterId = character.id;
     const stageId = query.get('stageId') ?? 'prontera';
+    this.stageId = stageId;
     const snapshot = this.runs.read(character.id);
     const resume = query.get('resume') === '1' && snapshot?.stage === stageId;
     if (snapshot && !resume) {
@@ -207,7 +214,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     try {
       const manifest = await fetchAssetManifest();
       if (this.destroyed) return;
+      this.manifest = manifest;
       const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : resolveStageScript(stageId).mapId;
+      this.mapId = mapId;
+      const mapUrlForMinimap = resolveManifestMapUrl(manifest, mapId);
+      this.minimapUrl = mapUrlForMinimap ? mapUrlForMinimap.replace(/map\.json$/, 'minimap.png') : '';
       let map: StoryMap | undefined;
       if (isStoryId(stageId)) {
         const mapUrl = resolveManifestMapUrl(manifest, mapId);
@@ -448,14 +459,48 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       elapsedMs: state.wave.elapsedMs,
       kills: state.wave.kills,
       combo: state.combo.count,
+      playerName: player.name,
+      jobLabel: getJob((player.promotionId ?? player.jobId) as JobId)?.name ?? player.jobId,
       banking: player.bankMode,
       bankCount: player.bankedLevels,
-      skills: player.skills.map((slot) => ({
-        id: slot.id,
-        nameKey: getActiveSkillSpec(slot.id)?.name ?? slot.id,
-        cooldownMs: slot.cooldownMs,
-        maxCooldownMs: slot.maxCooldownMs,
-      })),
+      skills: player.skills.map((slot) => {
+        const spec = getActiveSkillSpec(slot.id);
+        return {
+          id: slot.id,
+          nameKey: spec?.name ?? slot.id,
+          icon: spec ? (this.manifest?.icons[spec.icon] ?? '') : '',
+          cooldownMs: slot.cooldownMs,
+          maxCooldownMs: slot.maxCooldownMs,
+        };
+      }),
+      minimap: this.buildMinimapView(state),
+    };
+  }
+
+  /** 依 lR 建立小地圖 view：底圖、寶箱、Boss（紅／橘）與玩家。 */
+  private buildMinimapView(state: BattleState): BattleHudView['minimap'] {
+    const bounds = state.mapBounds;
+    if (!bounds.width || !bounds.height) return null;
+    const dots = state.monsters
+      .filter((monster) => monster.tier !== 'normal')
+      .map((monster) => ({ x: monster.x, y: monster.y, kind: monster.tier as 'mvp' | 'mini' }));
+    const chests = state.pickups
+      .filter((pickup) => pickup.kind === 'chest')
+      .map((pickup) => ({ x: pickup.x, y: pickup.y }));
+    const grid = CELL_SIZE / 2;
+    return {
+      width: bounds.width,
+      height: bounds.height,
+      playerX: state.player.x,
+      playerY: state.player.y,
+      facingX: state.player.facingX,
+      facingY: state.player.facingY,
+      imageUrl: this.minimapUrl,
+      areaName: getStageById(this.stageId)?.name ?? this.mapId,
+      coordX: Math.floor(state.player.x / grid),
+      coordY: Math.floor(bounds.height / grid - state.player.y / grid),
+      dots,
+      chests,
     };
   }
 
