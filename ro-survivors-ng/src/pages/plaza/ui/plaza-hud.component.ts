@@ -9,19 +9,19 @@ import { TranslatePipe } from '@shared/lib/i18n';
   template: `
     <div class="plaza-hud">
       <div class="lobby-actions">
-        <button type="button" class="ro-btn" (click)="characterPanel.emit()">角色</button>
-        <button type="button" class="ro-btn" (click)="switchCharacter.emit()">切換角色</button>
-        <button type="button" class="ro-btn" (click)="options.emit()">設定</button>
+        <button type="button" class="ro-btn" (click)="characterPanel.emit()">{{ 'Personaje' | translate }}</button>
+        <button type="button" class="ro-btn" (click)="switchCharacter.emit()">{{ 'Cambiar personaje' | translate }}</button>
+        <button type="button" class="ro-btn" (click)="options.emit()">{{ 'Opciones' | translate }}</button>
       </div>
       @if (nearNpcId(); as npcId) {
         <div class="lobby-prompt">
           <span>{{ promptLabel | translate }}</span>
-          <button type="button" class="ro-btn" (click)="interact.emit(npcId)">{{ 'Hablar' | translate }}</button>
+          <button type="button" class="ro-btn" [attr.data-npc]="npcId" (click)="interact.emit(npcId)">{{ 'Hablar' | translate }}</button>
         </div>
       }
       @if (minimap(); as map) {
         <div class="minimap">
-          <img [src]="map" alt="小地圖" />
+          <img [src]="map" alt="" />
         </div>
       }
     </div>

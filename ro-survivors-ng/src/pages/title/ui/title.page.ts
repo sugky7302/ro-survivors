@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  DOCUMENT,
   ElementRef,
   inject,
   signal,
@@ -18,7 +17,7 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { EntryBackdropComponent } from '@widgets/entry-backdrop';
 import { EntryToolbarComponent } from '@widgets/entry-toolbar';
 import { WikiDialogComponent } from '@widgets/wiki';
-import { serviceWorkerProgress } from '../model/update-progress';
+import { PwaChannel } from '@shared/lib/pwa';
 
 type TitleState = { phase: 'loading'; percent: number } | { phase: 'ready' } | { phase: 'failed' };
 
@@ -45,27 +44,13 @@ export class TitlePageComponent {
   private readonly destroy = inject(DestroyRef);
   private readonly wiki = viewChild.required<ElementRef<HTMLDialogElement>>('wiki');
   private loadRequest = 0;
-  protected readonly updating = signal<number | null>(null);
+  protected readonly updating = inject(PwaChannel).progress;
   protected readonly state = signal<TitleState>({ phase: 'loading', percent: 0 });
   protected readonly navigating = signal(false);
   protected readonly showWiki = signal(false);
 
   constructor() {
     inject(InstallPrompt);
-    const worker = inject(DOCUMENT).defaultView?.navigator.serviceWorker;
-    if (worker) {
-      const listeners = new AbortController();
-      worker.addEventListener(
-        'message',
-        (event) => {
-          if (!worker.controller) return;
-          const progress = serviceWorkerProgress(event.data);
-          if (progress !== null) this.updating.set(progress >= 100 ? null : progress);
-        },
-        { signal: listeners.signal },
-      );
-      this.destroy.onDestroy(() => listeners.abort());
-    }
     afterNextRender(() => void this.load());
   }
 

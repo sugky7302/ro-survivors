@@ -8,14 +8,17 @@ import {
   type SpriteFrameRect,
 } from '@shared/lib/world-renderer';
 import {
+  composePaperdollLayers,
   getSpriteFrameEntry,
+  loadPaperdollEquipment,
   loadSpriteAsset,
   resolveManifestMapUrl,
   type AssetManifest,
-  type CharacterGender,
+  type PaperdollEquipmentAssets,
+  type PaperdollEquipmentLook,
   type SpriteAsset,
-  type SpriteData,
 } from '@shared/lib/assets';
+import type { CharacterLook } from '@entities/character';
 import { PLAZA_MAP_ID, type PlazaNpc } from '../model/npc-registry';
 import type { PlazaPoint } from '../model/town-engine';
 
@@ -51,14 +54,12 @@ export function directionFromMove(moveX: number, moveY: number): number {
 export class PlazaScene {
   private readonly world: WorldRenderer;
   private terrain: TerrainRenderer | null = null;
-  private readonly playerBillboard: SpriteBillboard;
-  private playerHead: SpriteBillboard | null = null;
+  private readonly playerLayers: SpriteBillboard[] = [];
+  private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
   private readonly npcBillboards = new Map<string, SpriteBillboard>();
-  private readonly npcAssets = new Map<string, SpriteAsset>();
-  private playerAsset: SpriteAsset | null = null;
-  private playerFrame: SpriteFrameRect | undefined;
-  private headAsset: SpriteAsset | null = null;
-  private headFrame: SpriteFrameRect | undefined;
+  private appearance?: { body: SpriteAsset; head?: SpriteAsset; equipment?: PaperdollEquipmentAssets; pet?: SpriteAsset };
+  private lookKey = '';
+  private lookRevision = 0;
   private lastTime = 0;
   private disposed = false;
 
@@ -66,7 +67,6 @@ export class PlazaScene {
     canvas: HTMLCanvasElement,
     private readonly manifest: AssetManifest,
     npcs: readonly PlazaNpc[],
-    playerLook: { bodyKey: string; gender: CharacterGender; hair?: number; hairColor?: number },
   ) {
     this.world = new WorldRenderer(canvas);
     this.world.sceneRef.add(new THREE.AmbientLight(0xffffff, 0.85));
@@ -82,34 +82,8 @@ export class PlazaScene {
       worldHeight: WORLD_HEIGHT,
     });
 
-    const body = manifest.characters.bodies[playerLook.bodyKey]?.[playerLook.gender];
-    this.playerBillboard = new SpriteBillboard(document.createElement('canvas'));
-    this.playerBillboard.object3d.visible = false;
-    this.world.sceneRef.add(this.playerBillboard.object3d);
-    if (body) {
-      void loadSpriteAsset(body.json).then((asset) => {
-        if (this.disposed) return;
-        this.playerAsset = asset;
-        this.playerFrame = spriteFrame(asset, 'idle', 0, 0);
-        this.applyFrame(this.playerBillboard, asset, this.playerFrame);
-      });
-    }
-    // 頭部圖層：parts 身體精靈為無頭身，需疊頭部精靈（缺頭會像倒地）。
-    const headRef = manifest.characters.heads[playerLook.gender]?.[String(playerLook.hair ?? 1)];
-    if (headRef) {
-      const head = new SpriteBillboard(document.createElement('canvas'));
-      head.object3d.visible = false;
-      head.object3d.renderOrder = 3;
-      this.world.sceneRef.add(head.object3d);
-      this.playerHead = head;
-      void loadSpriteAsset(headRef.json, playerLook.hairColor ?? 0).then((asset) => {
-        if (this.disposed) return;
-        this.headAsset = asset;
-        this.headFrame = spriteFrame(asset, 'idle', 0, 0);
-        this.applyFrame(head, asset, this.headFrame);
-      });
-    }
-
+    this.petBillboard.object3d.visible = false;
+    this.world.sceneRef.add(this.petBillboard.object3d);
     for (const npc of npcs) {
       const spritePath = manifest.sprites[npc.spriteId];
       const billboard = new SpriteBillboard(document.createElement('canvas'));
@@ -121,10 +95,9 @@ export class PlazaScene {
       if (spritePath) {
         void loadSpriteAsset(spritePath).then((asset) => {
           if (this.disposed) return;
-          this.npcAssets.set(npc.id, asset);
           const frame = spriteFrame(asset, 'idle', npc.direction, 0);
           this.applyFrame(billboard, asset, frame);
-        });
+        }).catch(() => undefined);
       }
     }
   }
@@ -135,6 +108,33 @@ export class PlazaScene {
 
   get minimap(): HTMLCanvasElement | null {
     return this.terrain?.minimap ?? null;
+  }
+
+  async setPlayerLook(look: CharacterLook, parts: PaperdollEquipmentLook, petId?: string): Promise<void> {
+    const { gender, hair, hairColor, cloth } = look;
+    const key = JSON.stringify([look, parts, petId]);
+    if (this.lookKey === key) return;
+    this.lookKey = key;
+    const revision = ++this.lookRevision;
+    const body = this.manifest.characters.bodies[parts.bodyKey]?.[gender];
+    if (!body) return;
+    const head = this.manifest.characters.heads[gender]?.[hair];
+    const pet = petId ? this.manifest.sprites[petId] : undefined;
+    const optionalSprite = (path?: string, palette = 0) =>
+      path ? loadSpriteAsset(path, palette).catch(() => undefined) : undefined;
+    try {
+      const [bodyAsset, headAsset, equipment, petAsset] = await Promise.all([
+        loadSpriteAsset(body.json, cloth),
+        optionalSprite(head?.json, hairColor),
+        loadPaperdollEquipment(this.manifest, parts).catch(() => undefined),
+        optionalSprite(pet),
+      ]);
+      if (!this.disposed && revision === this.lookRevision) {
+        this.appearance = { body: bodyAsset, head: headAsset, equipment, pet: petAsset };
+      }
+    } catch {
+      if (revision === this.lookRevision) this.lookKey = '';
+    }
   }
 
   /** 世界座標是否可行走（地形碰撞查詢）。 */
@@ -155,36 +155,51 @@ export class PlazaScene {
     this.terrain?.update(dtSec);
 
     const ground = this.terrain?.heightAt(player.x, player.y) ?? 0;
-    this.playerBillboard.object3d.position.set(player.x, ground, player.y);
-
-    // 行走與方向動畫：移動時播 walk，否則 idle。
-    if (this.playerAsset && this.playerFrame) {
-      const action = pose.moving ? 'walk' : 'idle';
-      const tick = pose.moving ? Math.floor(now / 150) : 0;
-      this.playerFrame = spriteFrame(this.playerAsset, action, pose.direction, tick) ?? this.playerFrame;
-      this.applyFrame(this.playerBillboard, this.playerAsset, this.playerFrame);
-      if (this.playerHead && this.headAsset) {
-        this.headFrame = spriteFrame(this.headAsset, action, pose.direction, tick) ?? this.headFrame;
-        this.applyFrame(this.playerHead, this.headAsset, this.headFrame);
-        this.playerHead.object3d.position.set(player.x, ground, player.y);
-        this.playerHead.faceCamera(this.world.cameraRef);
-      }
-    }
-
     this.world.setCamera({
       ...camera,
       targetX: player.x,
       targetY: player.y,
       groundY: ground,
     });
-    for (const [npcId, billboard] of this.npcBillboards) {
+    for (const billboard of this.npcBillboards.values()) {
       const pos = billboard.object3d.position;
       pos.y = this.terrain?.heightAt(pos.x, pos.z) ?? 0;
       billboard.faceCamera(this.world.cameraRef);
-      void npcId;
     }
-    this.playerBillboard.faceCamera(this.world.cameraRef);
+    this.renderPlayer(player, ground, pose, now);
     this.world.render();
+  }
+
+  private renderPlayer(player: PlazaPoint, ground: number, pose: { moving: boolean; direction: number }, now: number): void {
+    const appearance = this.appearance;
+    if (!appearance) return;
+    const { body, head, equipment, pet } = appearance;
+    const action = pose.moving ? 'walk' : equipment?.weapon || equipment?.shield ? 'ready' : 'idle';
+    const tick = pose.moving ? Math.floor(now / 150) : 0;
+    const layers = composePaperdollLayers(body, head, equipment, action, pose.direction, tick);
+    for (let i = 0; i < layers.length; i++) {
+      const { asset, entry, dx, dy } = layers[i];
+      const frame = spriteFrameRect(asset.data.frames[entry[0]]);
+      let billboard = this.playerLayers[i];
+      if (!billboard) {
+        billboard = new SpriteBillboard(document.createElement('canvas'));
+        this.world.sceneRef.add(billboard.object3d);
+        this.playerLayers[i] = billboard;
+      }
+      billboard.object3d.renderOrder = 3 + i;
+      billboard.object3d.position.set(player.x, ground, player.y);
+      billboard.faceCamera(this.world.cameraRef);
+      this.applyFrame(billboard, asset, { ...frame, originX: frame.originX - dx, originY: frame.originY - dy });
+    }
+    for (const billboard of this.playerLayers.slice(layers.length)) billboard.object3d.visible = false;
+    this.petBillboard.object3d.visible = false;
+    if (pet) {
+      const x = player.x + 32;
+      const y = player.y + 24;
+      this.petBillboard.object3d.position.set(x, this.terrain?.heightAt(x, y) ?? ground, y);
+      this.petBillboard.faceCamera(this.world.cameraRef);
+      this.applyFrame(this.petBillboard, pet, spriteFrame(pet, pose.moving ? 'walk' : 'idle', pose.direction, tick));
+    }
   }
 
   resize(width: number, height: number): void {
@@ -195,8 +210,8 @@ export class PlazaScene {
     if (this.disposed) return;
     this.disposed = true;
     for (const billboard of this.npcBillboards.values()) billboard.dispose();
-    this.playerBillboard.dispose();
-    this.playerHead?.dispose();
+    for (const billboard of this.playerLayers) billboard.dispose();
+    this.petBillboard.dispose();
     this.terrain?.dispose();
     this.world.dispose();
   }

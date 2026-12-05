@@ -7,19 +7,29 @@ import {
   OnDestroy,
   ViewChild,
   inject,
+  computed,
+  effect,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
 import { fetchAssetManifest } from '@shared/lib/assets';
 import type { AssetManifest } from '@shared/lib/assets';
 import { CAMERA_LIMITS } from '@shared/lib/world-renderer';
-import { OverlayService } from '@shared/ui/overlay';
-import { CharacterRepository, type CharacterV1 } from '@entities/character';
-import { normalizeAccountStash, type AccountStash } from '@entities/account-stash';
-import { parseCosmeticCollection, type CosmeticCollection } from '@entities/cosmetics';
-import { PLAZA_MAP_ID, PLAZA_NPCS, PLAZA_START, plazaNpc } from '../model/npc-registry';
+import { TranslatePipe } from '@shared/lib/i18n';
+import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { patchProgressValues, progressRevision, readProgressValue, type ProgressKey } from '@entities/save-game';
+import { PET_STORAGE_KEY, parsePetCollection, petSpriteId } from '@entities/pet';
+import { getStageDisplayName, STAGES } from '@entities/stage';
+import { RunProgress, StoryRewardComponent, type StoryRewardChoice } from '@features/run-progress';
+import { buildPaperdollLook } from '@features/manage-cosmetics';
+import { MenuAudio } from '@features/settings';
+import { CHARACTER_STORAGE_KEY, CharacterRepository, normalizeCharacter, type Character } from '@entities/character';
+import { ACCOUNT_STASH_STORAGE_KEY, readAccountStash } from '@entities/account-stash';
+import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics, type CosmeticCollection } from '@entities/cosmetics';
+import { PLAZA_NPCS, PLAZA_START, plazaNpc } from '../model/npc-registry';
 import { plazaRoToWorld, TownEngine } from '../model/town-engine';
 import { PlazaScene, directionFromMove } from '../lib/plaza-scene';
 import { PlazaHudComponent } from './plaza-hud.component';
@@ -27,11 +37,23 @@ import { BlacksmithDialogComponent } from '@widgets/blacksmith';
 import { JewelerDialogComponent } from '@widgets/jeweler';
 import { FestivalDialogComponent } from '@widgets/festival';
 import { WikiDialogComponent } from '@widgets/wiki';
-import { StageSelectDialogComponent } from '@widgets/stage-select';
+import { StageSelectDialogComponent, type StageLaunchEvent } from '@widgets/stage-select';
 import { TowerkeeperComponent } from '@widgets/towerkeeper';
-import { DifficultyDialogComponent } from '@features/difficulty';
-import { CharacterPanelComponent } from '@widgets/character-panel';
+import { CharacterPanelComponent, computeCharacterGearScore, type CharacterPanelChangeEvent } from '@widgets/character-panel';
 import { OptionsComponent } from '@widgets/options';
+
+import { NpcShopComponent } from '@widgets/npc-shop';
+import { PetKeeperComponent } from '@widgets/petkeeper';
+import { CosmeticsComponent } from '@widgets/cosmetics';
+import { AchievementsComponent } from '@widgets/achievements';
+import { warmAssets, stopWarmup } from '@shared/lib/pwa';
+
+const NPC_WINDOWS = {
+  smith: 'smith', jeweler: 'jeweler', festival: 'festival', librarian: 'wiki',
+  captain: 'stages', tower: 'tower', vendor: 'shop', petkeeper: 'petkeeper',
+  stylist: 'cosmetics', chronicle: 'achievements',
+} as const;
+type TownWindow = (typeof NPC_WINDOWS)[keyof typeof NPC_WINDOWS] | 'character' | 'options' | 'suspended' | 'skip-story';
 
 const PLAYER_SPEED = 320;
 
@@ -46,9 +68,9 @@ const PLAYER_SPEED = 320;
     WikiDialogComponent,
     StageSelectDialogComponent,
     TowerkeeperComponent,
-    DifficultyDialogComponent,
     CharacterPanelComponent,
-    OptionsComponent,
+    OptionsComponent, NpcShopComponent, PetKeeperComponent, CosmeticsComponent, AchievementsComponent,
+    RoWindowComponent, RoButtonDirective, StoryRewardComponent, TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -68,21 +90,81 @@ const PLAYER_SPEED = 320;
       }
     </div>
 
-    <ng-template #blacksmithTpl><ro-blacksmith-dialog [character]="$any(activeCharacter())" [stash]="$any(stash())" /></ng-template>
-    <ng-template #jewelerTpl><ro-jeweler-dialog [character]="$any(activeCharacter())" [stash]="$any(stash())" /></ng-template>
-    <ng-template #festivalTpl><ro-festival-dialog [stash]="$any(stash())" [cosmetics]="$any(cosmetics())" /></ng-template>
-    <ng-template #wikiTpl><ro-wiki-dialog /></ng-template>
-    <ng-template #stageSelectTpl><ro-stage-select-dialog [character]="$any(activeCharacter())" /></ng-template>
-    <ng-template #towerkeeperTpl><towerkeeper [progress]="towerProgress()" [kafra]="0" /></ng-template>
-    <ng-template #difficultyTpl><ro-difficulty-dialog /></ng-template>
-    <ng-template #characterPanelTpl><ro-character-panel [character]="$any(activeCharacter())" [stash]="$any(stash())" /></ng-template>
-    <ng-template #optionsTpl><app-options /></ng-template>
+    @if (activeCharacter(); as character) {
+      <dialog #dialog class="town-dialog" (cancel)="closeWindow($event)">
+        @switch (activeWindow()) {
+          @case ('smith') {
+            <ro-blacksmith-dialog [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
+              (refined)="saveChange($event)" (closed)="closeWindow()" />
+          }
+          @case ('jeweler') {
+            <ro-jeweler-dialog [character]="character" [stash]="stash()"
+              (stashChanged)="saveChange($event)" (closed)="closeWindow()" />
+          }
+          @case ('festival') {
+            <ro-festival-dialog [stash]="stash()" [cosmetics]="cosmetics()" (stateChanged)="saveChange($event)"
+              (playFestival)="launch($event.stageId, false, $event.useIncense)" (closed)="closeWindow()" />
+          }
+          @case ('wiki') { <ro-wiki-dialog (closed)="closeWindow()" /> }
+          @case ('stages') {
+            <ro-stage-select-dialog [character]="character" [gearScore]="gearScore()" [otherCharacters]="otherCharacters()"
+              (launched)="launchStage($event)" (storySkipped)="openSkipStory($event.storyId)" (closed)="closeWindow()" />
+          }
+          @case ('tower') { <towerkeeper [progress]="towerProgress()" [kafra]="stash().kafra" (close)="closeWindow()" /> }
+          @case ('character') {
+            <ro-character-panel [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
+              [cosmeticsCollection]="cosmetics()" [petCollection]="pets()"
+              (stateChanged)="saveChange($event)" (closed)="closeWindow()" />
+          }
+          @case ('skip-story') {
+            @if (skipStoryId(); as storyId) {
+              <ro-story-reward [character]="character" [stageId]="storyId" [canCancel]="true"
+                (chosen)="skipStory($event)" (cancelled)="openStageWindow()" />
+            }
+          }
+          @case ('suspended') {
+            @if (suspended(); as snapshot) {
+              <ro-window [windowTitle]="'Partida a medias' | translate" [closable]="true"
+                [closeLabel]="'Cerrar' | translate" (closed)="closeWindow()">
+                <p [innerHTML]="'Dejaste una partida en <b>{stage}</b> en el minuto <b>{t}</b> (Nv {lv}). ¿Quieres seguir desde ahí?' | translate: {
+                  stage: stageName(snapshot.stage) | translate, t: runTime(snapshot.time), lv: snapshot.level ?? 1
+                }"></p>
+                <div class="resume-actions">
+                  <button roButton type="button" (click)="resumeRun()">{{ 'Continuar' | translate }}</button>
+                  <button roButton type="button" (click)="discardRun()">{{ 'Descartar' | translate }}</button>
+                </div>
+              </ro-window>
+            }
+          }
+        }
+      </dialog>
+      @switch (activeWindow()) {
+        @case ('shop') { <ro-npc-shop [characterId]="character.id" (closed)="closeWindow()" /> }
+        @case ('petkeeper') { <ro-petkeeper (closed)="closeWindow()" /> }
+        @case ('cosmetics') { <ro-cosmetics [characterId]="character.id" (closed)="closeWindow()" /> }
+        @case ('achievements') { <ro-achievements (closed)="closeWindow()" /> }
+        @case ('options') { <app-options (closed)="closeWindow()" /> }
+      }
+      @if (notice(); as message) {
+        <aside class="town-notice" role="status">
+          <p>{{ message.title | translate }}</p>
+          @if (message.exp !== undefined) {
+            <p [innerHTML]="'Cobras lo que llevabas: <b>+{exp}</b> EXP base y <b>+{job}</b> EXP de job, y el botín que habías conseguido.' | translate: { exp: message.exp, job: message.job ?? 0 }"></p>
+          }
+          <button roButton type="button" (click)="notice.set(null)">{{ 'Cerrar' | translate }}</button>
+        </aside>
+      }
+    }
   `,
   styles: [
     `
       :host { display: block; width: 100%; height: 100%; }
       .town-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #68794f; }
       .town-canvas { width: 100%; height: 100%; display: block; }
+      .town-dialog { background: transparent; border: 0; color: inherit; padding: 0; max-width: min(96vw, 1080px); max-height: 94dvh; overflow: auto; }
+      .town-dialog::backdrop { background: rgb(0 0 0 / 36%); }
+      .resume-actions { display: flex; gap: 8px; justify-content: end; }
+      .town-notice { position: absolute; z-index: 10; bottom: 64px; right: 10px; max-width: 360px; padding: 12px; background: var(--ro-panel); color: var(--ro-text); border-radius: 7px; }
       .town-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); }
     `,
   ],
@@ -95,20 +177,64 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected readonly promptLabel = signal('Hablar');
   protected readonly error = signal<string | undefined>(undefined);
   protected readonly towerProgress = signal({ reached: 1, best: 0, earned: 0, spent: 0, ups: {}, skills: [] });
-  protected readonly activeCharacter = signal<CharacterV1 | undefined>(undefined);
-  protected readonly stash = signal<AccountStash>(normalizeAccountStash());
-  protected readonly cosmetics = signal<CosmeticCollection>(parseCosmeticCollection(undefined));
+  @ViewChild('dialog') private dialogRef?: ElementRef<HTMLDialogElement>;
 
   private readonly zone = inject(NgZone);
   private readonly router = inject(Router);
-  private readonly overlay = inject(OverlayService);
+  private readonly route = inject(ActivatedRoute);
   private readonly characters = inject(CharacterRepository);
+  private readonly storage = inject(LOCAL_STORAGE_PORT);
+  private readonly runs = inject(RunProgress);
+  private readonly audio = inject(MenuAudio);
+  private readonly characterId = this.route.snapshot.queryParamMap.get('characterId') ?? this.characters.activeId();
+  private readonly roster = computed(() => {
+    progressRevision();
+    return this.characters.read();
+  });
+  protected readonly activeCharacter = computed(() => {
+    const character = this.roster().find(({ id }) => id === this.characterId);
+    return character ? normalizeCharacter(character) : undefined;
+  });
+  protected readonly otherCharacters = computed(() => this.roster()
+    .filter(({ id }) => id !== this.characterId).map(normalizeCharacter));
+  protected readonly stash = computed(() => readAccountStash(this.storage, this.roster()));
+  protected readonly cosmetics = computed(() => {
+    progressRevision();
+    return parseCosmeticCollection(readProgressValue(this.storage, COSMETICS_STORAGE_KEY));
+  });
+  protected readonly pets = computed(() => {
+    progressRevision();
+    return parsePetCollection(readProgressValue(this.storage, PET_STORAGE_KEY));
+  });
+  protected readonly gearScore = computed(() => {
+    const character = this.activeCharacter();
+    return character ? computeCharacterGearScore(character, this.stash()) : 0;
+  });
+  protected readonly skipStoryId = signal<string | null>(null);
+  protected readonly activeWindow = signal<TownWindow | null>(null);
+  protected readonly suspended = signal<ReturnType<RunProgress['read']>>(null);
+  protected readonly notice = signal<{ title: string; exp?: number; job?: number } | null>(null);
+  protected readonly stageName = getStageDisplayName;
+  private readonly manifest = signal<AssetManifest | null>(null);
+  private destroyed = false;
+  private pendingLaunch?: { stageId: string; extra: Record<string, number> };
+  private lastConfirm = false;
+
+  constructor() {
+    effect(() => {
+      const manifest = this.manifest();
+      const character = this.activeCharacter();
+      if (!this.scene || !manifest || !character) return;
+      const parts = buildPaperdollLook(manifest, character, this.stash().inventory, wornCosmetics(this.cosmetics(), character.id));
+      const pet = character.pet ? petSpriteId(this.pets(), character.pet) : undefined;
+      void this.scene.setPlayerLook(character.look, parts, pet);
+    });
+  }
 
   private scene: PlazaScene | null = null;
   private engine: TownEngine | null = null;
   private input: InputRouter | null = null;
   private loop: GameLoop | null = null;
-  private manifest: AssetManifest | null = null;
   private player = { x: 0, y: 0 };
   private camera = { angle: 0, zoom: 1 };
   private lastTime = 0;
@@ -116,12 +242,12 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private facing = 4;
 
   async ngAfterViewInit(): Promise<void> {
-    const character = this.resolveCharacter();
-    this.activeCharacter.set(character);
+    const character = this.activeCharacter();
     if (!character) {
       void this.router.navigate(['/characters']);
       return;
     }
+    if (this.characters.activeId() !== character.id) this.characters.select(character.id);
 
     let manifest: AssetManifest;
     try {
@@ -130,20 +256,16 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       this.error.set('素材索引載入失敗。');
       return;
     }
-    this.manifest = manifest;
+    if (this.destroyed) return;
     const canvas = this.canvasRef.nativeElement;
     const worldWidth = 4096;
     const worldHeight = 4096;
     const start = plazaRoToWorld(PLAZA_START.roX, PLAZA_START.roZ);
     this.player = { x: start.x, y: start.y };
 
-    const playerLook = {
-      bodyKey: character.job,
-      gender: character.look.gender,
-      hair: character.look.hair,
-      hairColor: character.look.hairColor,
-    };
-    this.scene = new PlazaScene(canvas, manifest, PLAZA_NPCS, playerLook);
+    this.scene = new PlazaScene(canvas, manifest, PLAZA_NPCS);
+    this.manifest.set(manifest);
+    warmAssets(manifest, ['prontera_plaza', 'sunken', ...STAGES.flatMap(({ map }) => map ? [map] : [])]);
     this.scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
     this.engine = new TownEngine(worldWidth, worldHeight, PLAZA_NPCS, (x, y) =>
       this.scene?.terrainWalkable(x, y) ?? true,
@@ -172,48 +294,134 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
+    stopWarmup();
     this.loop?.stop();
     this.input?.detach();
     this.scene?.dispose();
   }
 
   protected interactNpc(npcId: string): void {
-    switch (npcId) {
-      case 'smith': this.openDialog('Herrero Hollgrehenn', 'blacksmithTpl'); break;
-      case 'jeweler': this.openDialog('Joyero', 'jewelerTpl'); break;
-      case 'festival': this.openDialog('Anfitriona del Festival', 'festivalTpl'); break;
-      case 'librarian': this.openDialog('Wiki', 'wikiTpl'); break;
-      case 'captain': this.openDialog('Capitán de expediciones', 'stageSelectTpl'); break;
-      case 'tower': this.openDialog('Guardián de la Torre', 'towerkeeperTpl'); break;
-      // TODO(t26)：shop（npc_vendor）、petkeeper、stylist、chronicle 的 widget 尚未接線。
-      default: break;
-    }
+    if (this.activeWindow() || !Object.hasOwn(NPC_WINDOWS, npcId)) return;
+    this.openWindow(NPC_WINDOWS[npcId as keyof typeof NPC_WINDOWS]);
   }
 
   protected openCharacterPanel(): void {
-    this.openDialog('Personaje', 'characterPanelTpl');
+    this.openWindow('character');
   }
 
   protected openOptions(): void {
-    this.openDialog('Opciones', 'optionsTpl');
+    this.openWindow('options');
+  }
+
+  protected closeWindow(event?: Event): void {
+    event?.preventDefault();
+    this.dialogRef?.nativeElement.close();
+    this.activeWindow.set(null);
+    this.input?.attach();
+    this.pendingLaunch = undefined;
   }
 
   protected goCharacters(): void {
     void this.router.navigate(['/characters']);
   }
 
-  private resolveCharacter(): CharacterV1 | undefined {
-    const id = this.router.url.includes('characterId=')
-      ? new URLSearchParams(this.router.url.split('?')[1]).get('characterId')
-      : this.characters.activeId();
-    if (!id) return undefined;
-    return this.characters.read().find((c) => c.id === id);
+  protected saveChange(change: Partial<CharacterPanelChangeEvent> & { cosmetics?: CosmeticCollection }): void {
+    const values = new Map<ProgressKey, unknown>();
+    const character = change.character;
+    if (character) {
+      values.set(CHARACTER_STORAGE_KEY, this.roster().map((entry) => entry.id === character.id ? character : entry));
+    }
+    if (change.stash) values.set(ACCOUNT_STASH_STORAGE_KEY, change.stash);
+    if (change.cosmetics) values.set(COSMETICS_STORAGE_KEY, change.cosmetics);
+    if (change.wornCosmetics && this.characterId) {
+      const collection = this.cosmetics();
+      values.set(COSMETICS_STORAGE_KEY, { ...collection, worn: { ...collection.worn, [this.characterId]: change.wornCosmetics } });
+    }
+    try {
+      patchProgressValues(this.storage, values);
+    } catch {
+      this.notice.set({ title: 'No se pudieron guardar los cambios.' });
+    }
   }
 
-  private openDialog(title: string, templateName: string): void {
-    // 以 TemplateRef 開啟對應 widget；此處用名稱索引，實際模板由 Angular 注入。
-    void templateName;
-    void this.overlay.openDialog({ title, message: '', actions: [{ id: 'close', label: 'Cerrar' }] });
+  protected openSkipStory(id: string): void {
+    this.skipStoryId.set(id);
+    this.openWindow('skip-story');
+  }
+
+  protected openStageWindow(): void {
+    this.openWindow('stages');
+  }
+
+  protected skipStory(choice: StoryRewardChoice): void {
+    const stage = this.skipStoryId();
+    if (!stage || !this.characterId) return;
+    try {
+      this.runs.skipStory(this.characterId, stage, choice);
+      this.openStageWindow();
+    } catch {
+      this.notice.set({ title: 'No se pudieron guardar los cambios.' });
+    }
+  }
+
+  protected launchStage(event: StageLaunchEvent): void {
+    this.launch(event.stageId, event.isStory);
+  }
+
+  protected launch(stageId: string, story = false, incense = false): void {
+    if (!this.characterId) return;
+    const extra = { ...(story && { story: 1 }), ...(incense && { incense: 1 }) };
+    const snapshot = this.runs.read(this.characterId);
+    if (snapshot) {
+      this.pendingLaunch = { stageId, extra };
+      this.suspended.set(snapshot);
+      this.openWindow('suspended');
+      return;
+    }
+    this.enterBattle(stageId, extra);
+  }
+
+  protected resumeRun(): void {
+    const snapshot = this.suspended();
+    if (snapshot) this.enterBattle(snapshot.stage, { resume: 1 });
+  }
+
+  protected discardRun(): void {
+    if (!this.characterId) return;
+    try {
+      const snapshot = this.runs.discard(this.characterId);
+      this.suspended.set(null);
+      const requested = this.pendingLaunch;
+      this.pendingLaunch = undefined;
+      if (requested) {
+        this.enterBattle(requested.stageId, requested.extra);
+        return;
+      }
+      this.openWindow('stages');
+      if (snapshot) this.notice.set({ title: 'Partida descartada', exp: snapshot.charExp.base ?? 0, job: snapshot.charExp.job ?? 0 });
+    } catch {
+      this.notice.set({ title: 'No se pudieron guardar los cambios.' });
+    }
+  }
+
+  protected runTime(seconds: number): string {
+    const whole = Math.floor(seconds);
+    return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+  }
+
+  private enterBattle(stageId: string, extra: Record<string, number>): void {
+    this.closeWindow();
+    void this.router.navigate(['/battle'], { queryParams: { stageId, characterId: this.characterId, ...extra } });
+  }
+
+  private openWindow(window: TownWindow): void {
+    this.activeWindow.set(window);
+    this.input?.detach();
+    const dialog = this.dialogRef?.nativeElement;
+    if (!dialog || dialog.open) return;
+    if (window === 'shop' || window === 'petkeeper' || window === 'cosmetics' || window === 'achievements' || window === 'options') return;
+    dialog.showModal();
   }
 
   private async snapWalkGrid(): Promise<void> {
@@ -238,6 +446,12 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.lastTime = now;
 
     const intent = input.readIntent();
+    const confirm = intent.confirm && !this.lastConfirm;
+    this.lastConfirm = intent.confirm;
+    if (this.activeWindow()) {
+      this.moving = false;
+      return;
+    }
     this.moving = intent.move.x !== 0 || intent.move.y !== 0;
     if (this.moving) this.facing = directionFromMove(intent.move.x, intent.move.y);
     this.player = engine.step(this.player, intent.move, PLAYER_SPEED, dtSec);
@@ -252,8 +466,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       this.nearNpcId.set(nearId);
       this.promptLabel.set(nearId ? (plazaNpc(nearId)?.actionLabel ?? 'Hablar') : 'Hablar');
     }
-    if (intent.confirm && nearId) {
-      this.interactNpc(nearId);
+    if (confirm && nearId) {
+      this.zone.run(() => {
+        this.audio.playUi();
+        this.interactNpc(nearId);
+      });
     }
   }
 

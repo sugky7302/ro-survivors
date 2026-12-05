@@ -25,7 +25,7 @@ import type { CharacterDraft, CharacterJobId, CharacterV1 } from '@entities/char
 import { getJob } from '@entities/job';
 import { CharacterCreateComponent, CharacterPreviewComponent } from '@features/character-create';
 import { SaveTransferComponent } from '@features/save-transfer';
-import { InstallPrompt, MenuAudio } from '@features/settings';
+import { InstallPrompt } from '@features/settings';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
@@ -74,7 +74,6 @@ export class CharactersComponent {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly repository = inject(CharacterRepository);
   private readonly router = inject(Router);
-  private readonly audio = inject(MenuAudio);
   private readonly renameDialog = viewChild.required<ElementRef<HTMLDialogElement>>('renameDialog');
   private readonly deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
   private readonly wiki = viewChild.required<ElementRef<HTMLDialogElement>>('wiki');
@@ -285,7 +284,6 @@ export class CharactersComponent {
         );
       }
       this.repository.select(selected.id);
-      this.audio.stop();
       if (!(await this.router.navigate(['/town'], { queryParams: { characterId: selected.id } }))) {
         this.error.set('No se pudo iniciar la partida.');
       }
