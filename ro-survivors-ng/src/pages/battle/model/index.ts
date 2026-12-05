@@ -125,3 +125,9 @@ export {
   toPublicComboState,
 } from './combo-system';
 export type { MutableComboState } from './combo-system';
+export {
+  applyBattleKillsToAchievements,
+  buildAchievementRunFromBattle,
+  recordMonsterKillToLedger,
+} from './monster-settlement';
+export type { KillLedgerSnapshot } from './monster-settlement';

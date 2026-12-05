@@ -38,13 +38,13 @@
 | D5 cosmetics | entities | 3/4 | 部分 |
 | D6 achievements | entities | 2/5 | 部分 |
 | D7 festival | widgets | 1/5 | 部分 |
-| D8 wiki | widgets | 3/5 | 部分 |
+| D8 wiki | widgets | 5/5 | 已補（wave20） |
 | E1 stage-select | widgets | 2/5 | 部分 |
 | E2 difficulty | features | 2/5 | 部分 |
 | E3 story | features | 0/4 | 未實作 |
 | E4 maps | entities | 3/4 | 部分 |
 | E5 battle | pages | 2/4 | 部分 |
-| E6 monsters | entities | 2/4 | 部分 |
+| E6 monsters | entities | 4/4 | 已補純規則與測試（wave20，待接進 battle-simulator.ts） |
 | E7 waves | pages | 0/4 | 未實作（邏輯在 battle model，未單獨驗證） |
 | E8 boss | pages | 0/4 | 未實作（邏輯在 battle model） |
 | E9 level-up-picker | widgets | 2/4 | 部分 |
@@ -168,7 +168,7 @@
 - 大部分未接線（widget 有，後端/流程未）。
 
 ### D8 wiki
-- 「素質計算機與 finalizeCombatStats 一致」未驗證。
+- 「素質計算機與 finalizeCombatStats 一致」已補（wave20）— `evaluateWikiCalculator`（`src/widgets/wiki/model/wiki.catalog.ts`）改為精確對齊原作 `jv()` / `MJ` / `P0` / `xr` / `xJ` / `VP` / `L9`（`main-B5fPZH1M.js` `@1011610`、`@1023638`；`soul_linker-JI7_ZzFw.js` `@2488481`），並以 6 組涵蓋 >50 軟上限、精煉裝備與一二轉職階的比對測試驗證與 `computeBattleStats` 完全一致（`src/pages/battle/model/wiki-stats-parity.spec.ts`、`src/widgets/wiki/model/wiki.catalog.spec.ts`）。
 
 ### E1 stage-select
 - 「12 關卡橫幅」「NEW 標記寫入」「跳過故事」部分。
@@ -186,7 +186,8 @@
 - 「中斷快照恢復且不重複領獎」未驗證。
 
 ### E6 monsters
-- 「Porings 分裂」「擊殺計入成就」部分。
+- 「Porings 分裂」已補純規則與測試（wave20，待接進 `battle-simulator.ts`）— `src/entities/monster/model/monster-behaviors.ts` 移植 Mastering「¡Me parto en Porings!」（`main-B5fPZH1M.js` `Ec.mastering` `@386234` → `Vt("poring", 8)` + `Co.summon` `@581552`，半徑 110 環形分裂 8 隻 Poring）與全部 23 項頭目召喚、孵化（`thief_bug_egg` 15s）、自爆（`marine_sphere`/`ink_snake`）、破土（`mandragora`/`flora` 上限 6）規則，測試見 `src/entities/monster/model/monster-behaviors.spec.ts`。
+- 「擊殺計入成就」已補純規則與測試（wave20，待接進 `battle-simulator.ts`）— `shouldCountMonsterKill`（排除 T3 臨時單位，`main` `Co.killEnemy` `@632945`）與 `src/pages/battle/model/monster-settlement.ts`（`recordMonsterKillToLedger`、`buildAchievementRunFromBattle`、`applyBattleKillsToAchievements`，對齊 `Rw` `@99212` → `SI` `@100500`）橋接 `@entities/achievement`，測試見 `src/pages/battle/model/monster-settlement.spec.ts`。
 
 ### E7 waves / E8 boss / E10 loot / E12 combo
 - 邏輯存在於 `pages/battle/model`（battle-engine/wave-spawner/loot-system/combo-system），但無對應獨立 widget/feature 的 commit 驗證，判定未實作於該 slug 的對應層。
