@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+.opt-body {
+  min-height: 228px;
+}
+.opt-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--ro-line);
+}
+.opt-row :first-child {
+  margin-inline-end: auto;
+}
+.opt-row small {
+  display: block;
+  color: var(--ro-muted);
+}
+.opt-row input[type='range'] {
+  max-width: 34%;
+  accent-color: var(--ro-blue-2);
+}
+.opt-row input[type='checkbox'] {
+  inline-size: 18px;
+  block-size: 18px;
+  accent-color: var(--ro-blue-2);
+}
+.opt-row output {
+  flex: 0 0 34px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.opt-footer {
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.opt-footer small {
+  color: var(--ro-muted);
+}
+select {
+  max-width: 48%;
+  background: var(--ro-panel);
+  color: var(--ro-text);
+  border-radius: var(--radius-btn-sm);
+  border: 1px solid var(--ro-border);
+  padding: 4px;
+}
+.bindings {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-block: 4px;
+}
+.error {
+  color: var(--danger);
+}

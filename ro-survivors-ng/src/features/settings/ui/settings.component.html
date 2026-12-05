@@ -1,0 +1,208 @@
+<ro-tabs
+  [tabs]="tabs()"
+  [activeId]="tab()"
+  [ariaLabel]="'Opciones' | translate"
+  (activeIdChange)="showTab($event)"
+/>
+<div class="opt-body">
+  @switch (tab()) {
+    @case ('sound') {
+      <ng-container
+        [ngTemplateOutlet]="toggleRow"
+        [ngTemplateOutletContext]="{
+          key: 'muted',
+          label: 'Silenciar todo',
+          hint: 'También con la tecla M',
+        }"
+      />
+      @for (control of sounds; track control.key) {
+        <label class="opt-row">
+          <span
+            ><b>{{ control.label | translate }}</b
+            ><small>{{ control.hint | translate }}</small></span
+          >
+          <input
+            #slider
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            [disabled]="current().muted"
+            [value]="current()[control.key] * 100"
+            (input)="percent(control.key, slider.value)"
+          />
+          <output>{{ current()[control.key] * 100 | number: '1.0-0' }}%</output>
+        </label>
+      }
+      <ng-container
+        [ngTemplateOutlet]="toggleRow"
+        [ngTemplateOutletContext]="{
+          key: 'muteHidden',
+          label: 'Silenciar en segundo plano',
+          hint: 'Cuando cambias de pestaña o de app',
+        }"
+      />
+    }
+    @case ('graphics') {
+      <label class="opt-row">
+        <span
+          ><b>{{ 'Opacidad de los efectos' | translate }}</b
+          ><small>{{
+            'Skills y golpes; los avisos de los jefes y el botín siempre se ven enteros' | translate
+          }}</small></span
+        >
+        <input
+          #opacity
+          type="range"
+          min="10"
+          max="100"
+          step="5"
+          [value]="current().fxOpacity * 100"
+          (input)="percent('fxOpacity', opacity.value)"
+        />
+        <output>{{ current().fxOpacity * 100 | number: '1.0-0' }}%</output>
+      </label>
+      <label class="opt-row">
+        <b>{{ 'Calidad de los efectos' | translate }}</b>
+        <select
+          #effectSelect
+          [value]="current().fxQuality"
+          (change)="value('fxQuality', effectSelect.value)"
+        >
+          @for (option of quality; track option) {
+            <option [value]="option">{{ qualityLabels[option] | translate }}</option>
+          }
+        </select>
+      </label>
+      <label class="opt-row">
+        <b>{{ 'Resolución' | translate }}</b>
+        <select #res [value]="current().resolution" (change)="value('resolution', res.value)">
+          @for (option of quality; track option) {
+            <option [value]="option">{{ qualityLabels[option] | translate }}</option>
+          }
+        </select>
+      </label>
+      <ng-container
+        [ngTemplateOutlet]="toggleRow"
+        [ngTemplateOutletContext]="{ key: 'fpsCap', label: 'Limitar FPS', hint: '' }"
+      />
+      @if (current().fpsCap) {
+        <label class="opt-row">
+          <b>{{ 'Tope de FPS' | translate }}</b>
+          <select #rate (change)="value('fpsLimit', rate.value)">
+            @for (option of fps; track option) {
+              <option [value]="option" [selected]="option === current().fpsLimit">
+                {{ option }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+      <ng-container
+        [ngTemplateOutlet]="toggleRow"
+        [ngTemplateOutletContext]="{
+          key: 'weatherFx',
+          label: 'Lluvia y relámpagos',
+          hint: 'Tormentas y destellos en los mapas de exterior',
+        }"
+      />
+    }
+    @case ('game') {
+      @for (control of game; track control.key) {
+        <ng-container [ngTemplateOutlet]="toggleRow" [ngTemplateOutletContext]="control" />
+      }
+      <label class="opt-row">
+        <span
+          ><b>{{ 'Tamaño de la interfaz' | translate }}</b
+          ><small>{{ 'Ventanas, HUD y textos' | translate }}</small></span
+        >
+        <select #scale (change)="value('uiScale', scale.value)">
+          @for (option of scales; track option) {
+            <option [value]="option" [selected]="option === current().uiScale">
+              {{ option ? (option * 100 | number: '1.0-0') + '%' : ('Auto' | translate) }}
+            </option>
+          }
+        </select>
+      </label>
+    }
+    @case ('lang') {
+      <label class="opt-row">
+        <span
+          ><b>{{ 'Idioma' | translate }}</b
+          ><small>{{ 'Textos del juego y de las ventanas' | translate }}</small></span
+        >
+        <select #lang (change)="language(lang.value)">
+          @for (option of locales; track option.id) {
+            <option [value]="option.id" [selected]="option.id === locale()">
+              {{ option.name | translate }}
+            </option>
+          }
+        </select>
+      </label>
+    }
+    @case ('controls') {
+      <h3>{{ 'Teclado' | translate }}</h3>
+      <dl class="bindings">
+        <dt>{{ 'Mover' | translate }}</dt>
+        <dd><kbd>WASD</kbd> <kbd>↑ ↓ ← →</kbd></dd>
+        <dt>{{ 'Pausa' | translate }}</dt>
+        <dd><kbd>Esc</kbd></dd>
+        <dt>{{ 'Silenciar todo' | translate }}</dt>
+        <dd><kbd>M</kbd></dd>
+      </dl>
+      <h3>{{ 'Mando' | translate }}</h3>
+      <ng-container
+        [ngTemplateOutlet]="toggleRow"
+        [ngTemplateOutletContext]="{
+          key: 'gamepad',
+          label: 'Usar mando',
+          hint: 'Apagado, el juego no hace caso al mando aunque esté conectado (solo en este navegador)',
+        }"
+      />
+      <dl class="bindings">
+        <dt>{{ 'Mover' | translate }}</dt>
+        <dd>
+          <kbd>{{ 'Stick izquierdo' | translate }}</kbd>
+        </dd>
+        <dt>{{ 'Aceptar' | translate }}</dt>
+        <dd><kbd>A</kbd></dd>
+        <dt>{{ 'Cancelar' | translate }}</dt>
+        <dd><kbd>B</kbd></dd>
+      </dl>
+    }
+  }
+</div>
+<ng-template #toggleRow let-key="key" let-label="label" let-hint="hint">
+  <label class="opt-row">
+    <span
+      ><b>{{ label | translate }}</b>
+      @if (hint) {
+        <small>{{ hint | translate }}</small>
+      }
+    </span>
+    <input
+      #check
+      type="checkbox"
+      [attr.aria-label]="label | translate"
+      [checked]="checked(key)"
+      (change)="toggle(key, check.checked)"
+    />
+  </label>
+</ng-template>
+<div class="btn-row opt-footer">
+  @if (tab() !== 'lang') {
+    <button roButton type="button" (click)="reset()">
+      {{ 'Valores por defecto' | translate }}
+    </button>
+  }
+  @if (installPrompt.available()) {
+    <button roButton type="button" (click)="installPrompt.install()">
+      {{ 'Instalar' | translate }}
+    </button>
+  }
+  <span class="spacer"></span>
+  <small>{{ 'Versión {v}' | translate: { v: version } }}</small>
+</div>
+@if (saveFailed()) {
+  <p class="error" role="status">{{ 'No se pudieron guardar los cambios.' | translate }}</p>
+}
