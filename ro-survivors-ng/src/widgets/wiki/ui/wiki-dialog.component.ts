@@ -19,7 +19,8 @@ import { JOB_LEVEL_CAP } from '@entities/character';
 import { JEWEL_EASY_MODE_DROP_CHANCE, JEWEL_TWO_HANDED_MULTIPLIER } from '@entities/jewel';
 import { TALENT_POINTS_PER_ROW } from '@entities/talent';
 import { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_TARGET_CAP } from '@entities/skill';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { PET_ACCESSORY_MULTIPLIER, PET_ACCESSORY_PRICE, PET_EGG_DROP_CHANCE, PET_EVOLUTION_KILLS } from '@entities/pet';
+import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import {
   WIKI_DATA_SNAPSHOT,
@@ -518,7 +519,10 @@ import {
             }
 
             @case ('pets') {
-              <h3>{{ 'Pets' | translate }} ({{ data.pets.length }})</h3>
+              <h3>{{ 'Pets' | translate }}</h3>
+              <p>{{ 'Te siguen en partida y te dan su bonus' | translate }}</p>
+              <p [innerHTML]="'Su huevo cae de su monstruo, como las cartas: {0} en monstruos normales y {1} en los jefes y minijefes. Un pet que ya tienes no vuelve a soltar huevo. Los pets evolucionados no salen de huevo: se consiguen evolucionando el pet de antes.' | translate: petEggArgs()"></p>
+              <p [innerHTML]="'La intimidad sube jugando partidas con el pet (unas 3 partidas largas hasta Leal). En Cordial, la Cuidadora vende su accesorio por {0} Puntos Kafra: el bonus sube ×{1}. Para evolucionar hace falta el pet en Leal y haber vencido {2} veces a su jefe (con cualquier personaje de la cuenta).' | translate: petIntimacyArgs()"></p>
               <div class="wk-scroll">
                 @for (pet of data.pets; track pet.id) {
                   <div class="wk-item-row">
@@ -526,6 +530,24 @@ import {
                     <span class="muted">Egg #{{ pet.egg }}</span>
                   </div>
                 }
+              </div>
+            }
+
+            @case ('more') {
+              <h3>{{ 'Logros e historia' | translate }}</h3>
+              <p>{{ 'Hazañas e historias' | translate }} — {{ 'Lo que cuenta para toda la cuenta' | translate }}</p>
+              <h4>{{ 'Logros' | translate }}</h4>
+              <p>{{ 'Los logros son hitos de toda la cuenta: stages superados, 2nd jobs, MVPs vencidos, monstruos cazados… Cada uno da Puntos de hazaña la primera vez, y el Cronista los cambia por rangos de las mejoras del roll de cartas: cada rango es un uso más por partida.' | translate }}</p>
+              <p>{{ 'Matar 200 veces a cada jefe de los stages da además su cosmético, para todos tus personajes (pestaña Cosméticos).' | translate }}</p>
+              <h4>{{ 'Modo historia' | translate }}</h4>
+              <p>{{ 'Algunos stages tienen una versión con historia, con diálogos y cinemáticas. En ellas no hay dificultad ni botín: la recompensa se elige en cartas al terminar. La historia se juega antes que la versión normal del stage, que no se abre hasta vencer a su MVP en la historia.' | translate }}</p>
+              <div class="wk-step">
+                <span class="wk-step-icon">🚢</span>
+                <div><b>{{ 'Barco hundido' | translate }}</b><p>{{ 'Tu primera misión oficial junto a los hermanos Lain y Haru, a las órdenes de Selene.' | translate }}</p></div>
+              </div>
+              <div class="wk-step">
+                <span class="wk-step-icon">🏰</span>
+                <div><b>{{ 'Castillo de Prontera' | translate }}</b><p>{{ 'La boda real, el asalto orco y tu ascenso a 2nd job.' | translate }}</p></div>
               </div>
             }
 
@@ -858,9 +880,22 @@ export class WikiDialogComponent {
   readonly progressRowArgs = { 0: String(TALENT_POINTS_PER_ROW) } as const;
   /** 原作雙手武器寶石倍率（×2）。 */
   readonly jewelArgs = { 0: String(JEWEL_TWO_HANDED_MULTIPLIER) } as const;
-  /** 原作簡易模式綠寶石掉落率（Kl=6%）。 */
   /** 原作以 it(Kl) 顯示百分比，Kl=.33。 */
   readonly jewelEasyArgs = { 0: `${Math.round(JEWEL_EASY_MODE_DROP_CHANCE * 100)}%` } as const;
+  /** 原作 it(x, d)：百分比固定 d 位小數，es 與 pt-BR 用逗號（soul_linker jE）。 */
+  private percent(value: number, digits: number): string {
+    const comma = ['es', 'pt-BR'].includes(this.i18n.locale());
+    const text = (value * 100).toFixed(digits);
+    return `${comma ? text.replace('.', ',') : text}%`;
+  }
+  /** 原作 Re(x, 1)：四捨五入到 1 位小數後用 qs() 的 locale 格式化。 */
+  private decimal(value: number, digits = 1): string {
+    return (Math.round(value * 10 ** digits) / 10 ** digits).toLocaleString(formatLocale(this.i18n.locale(), 'interface'));
+  }
+  /** 原作 it(un(!1),2) 與 it(un(!0),1)。 */
+  readonly petEggArgs = computed(() => ({ 0: this.percent(PET_EGG_DROP_CHANCE.mob, 2), 1: this.percent(PET_EGG_DROP_CHANCE.boss, 1) }));
+  /** 原作 Wn、Re(gn,1)、Si。 */
+  readonly petIntimacyArgs = computed(() => ({ 0: String(PET_ACCESSORY_PRICE), 1: this.decimal(PET_ACCESSORY_MULTIPLIER), 2: String(PET_EVOLUTION_KILLS) }));
 
   /** skills 章節的十種強化方向（原作 `a` 對照表）。 */
   readonly skillAspects = ['daño', 'enfriamiento', 'área', 'alcance', 'cantidad', 'objetivos', 'probabilidad de perforar', 'velocidad', 'duración', 'efecto'] as const;
