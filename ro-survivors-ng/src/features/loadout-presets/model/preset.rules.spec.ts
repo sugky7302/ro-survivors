@@ -53,7 +53,23 @@ describe('features/loadout-presets 方案擷取與套用純規則', () => {
     expect(isPresetWithinByteLimit(snap)).toBe(true);
   });
 
-  it('applyLoadoutPreset 可從卸下的舊裝備自動借卡搬移至目標裝備', () => {
+  it('C10 載入方案還原素質、天賦、穿戴裝備、插卡、外觀、染料與寵物', () => {
+    const base = makeChar();
+    const node = getJobTalents('swordsman').find((talent) => talent.row === 0 && !talent.req)!;
+    const armor = { uid: 'armor', itemId: 2357, quality: 2, cards: [4001] };
+    const character = { ...base, stats: { ...base.stats, str: 6 }, talents: { [node.id]: 1 },
+      equipped: { armor: armor.uid }, look: { ...base.look, cloth: 2 }, pet: 'poring' };
+    const preset = captureLoadoutPreset(character, normalizeAccountStash({ inventory: [armor] }), { head_top: 5367 });
+    const stash = normalizeAccountStash({ inventory: [{ ...armor, cards: [null] }], cards: { 4001: 1 } });
+    const result = applyLoadoutPreset(base, stash, preset, { ownedPets: new Set(['poring']), isValidClothDye: (row) => row === 2 });
+    expect(result.character).toMatchObject(character);
+    expect(result.stash.inventory[0].cards).toEqual([4001]);
+    expect(result.stash.cards).toEqual({});
+    expect(result.wornCosmetics).toEqual({ head_top: 5367 });
+    expect(result.warnings).toEqual([]);
+  });
+
+  it('C10 載入時從本次卸下的裝備借卡並搬移至目標裝備', () => {
     const baseChar = makeChar();
     const stashA = normalizeAccountStash({
       inventory: [

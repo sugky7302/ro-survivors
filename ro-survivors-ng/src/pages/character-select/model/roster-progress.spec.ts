@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { ACCOUNT_STASH_STORAGE_KEY, normalizeAccountStash } from '@entities/account-stash';
 import {
@@ -8,7 +9,8 @@ import {
 } from '@entities/character';
 import { COSMETICS_STORAGE_KEY } from '@entities/cosmetics';
 import { runSnapshotKey } from '@entities/run-session';
-import type { StoragePort } from '@shared/lib/storage';
+import { captureLoadoutPreset, LocalPresetRepository } from '@features/loadout-presets';
+import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
 import { assignStarterGear, deleteRosterCharacter, readStash } from './roster-progress';
 
 function character(id: string, slot: number) {
@@ -19,6 +21,23 @@ function character(id: string, slot: number) {
 }
 
 describe('選角進度組合', () => {
+  it('C10 刪除角色時同步清除其方案，保留其他角色的方案', () => {
+    const first = character('char-1', 0);
+    const second = character('char-2', 1);
+    const values = new Map([[CHARACTER_STORAGE_KEY, JSON.stringify([first, second])]]);
+    const storage: StoragePort = {
+      keys: () => [...values.keys()], read: (key) => values.get(key) ?? null,
+      write: (key, value) => { values.set(key, value); }, remove: (key) => { values.delete(key); },
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }] });
+    const presets = TestBed.inject(LocalPresetRepository);
+    const stash = normalizeAccountStash();
+    presets.saveSlot(first.id, 0, captureLoadoutPreset(first, stash));
+    presets.saveSlot(second.id, 2, captureLoadoutPreset(second, stash));
+    deleteRosterCharacter(storage, [first, second], stash, first.id, (id) => presets.deleteByCharacterId(id));
+    expect(presets.listForCharacter(first.id)).toEqual([null, null, null]);
+    expect(presets.listForCharacter(second.id)[2]).toBeTruthy();
+  });
   it('發放一次專屬裝備並建立裝備欄引用', () => {
     let index = 0;
     const created = assignStarterGear(

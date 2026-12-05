@@ -24,6 +24,7 @@ import {
 import type { CharacterDraft, CharacterJobId, CharacterV1 } from '@entities/character';
 import { getJob } from '@entities/job';
 import { CharacterCreateComponent, CharacterPreviewComponent } from '@features/character-create';
+import { LocalPresetRepository } from '@features/loadout-presets';
 import { SaveTransferComponent } from '@features/save-transfer';
 import { InstallPrompt } from '@features/settings';
 import { TranslatePipe } from '@shared/lib/i18n';
@@ -73,6 +74,7 @@ const renameErrors = {
 export class CharactersComponent {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly repository = inject(CharacterRepository);
+  private readonly presets = inject(LocalPresetRepository);
   private readonly router = inject(Router);
   private readonly renameDialog = viewChild.required<ElementRef<HTMLDialogElement>>('renameDialog');
   private readonly deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
@@ -255,7 +257,8 @@ export class CharactersComponent {
     if (!selected) return;
     try {
       const stored = this.repository.read();
-      deleteRosterCharacter(this.storage, stored, readStash(this.storage, stored), selected.id);
+      deleteRosterCharacter(this.storage, stored, readStash(this.storage, stored), selected.id,
+        (id) => this.presets.deleteByCharacterId(id));
       this.deleteDialog().nativeElement.close();
       this.refresh();
     } catch {

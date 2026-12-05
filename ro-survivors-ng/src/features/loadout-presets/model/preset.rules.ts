@@ -79,7 +79,7 @@ export function captureLoadoutPreset(
 
   return {
     v: 1,
-    j: character.job,
+    j: character.promotion ?? character.job,
     s: statsTuple,
     t: talents,
     ...(character.spec !== undefined ? { sp: character.spec } : {}),
@@ -151,8 +151,10 @@ export function applyLoadoutPreset(
   }
 
   // 2. 天賦與二轉專精驗證
-  const isSecondRank = (TALENT_JOB_META[character.job]?.rank ?? 1) >= 2;
-  if (preset.j !== character.job) {
+  const job = character.promotion ?? character.job;
+  const isSecondRank = (TALENT_JOB_META[job]?.rank ?? 1) >= 2;
+  const legacyBaseJob = character.promotion && preset.j === character.job && preset.sp === undefined;
+  if (preset.j !== job && !legacyBaseJob) {
     warnings.push({ key: 'Los talentos son de otro job: se quedan los de ahora.' });
   } else if (
     isSecondRank &&
@@ -170,7 +172,7 @@ export function applyLoadoutPreset(
     );
     const sanitized = sanitizeTalentAllocations(
       rawEntries,
-      character.job,
+      job,
       character.jobLevel,
       effectiveSpec,
     );
@@ -179,7 +181,7 @@ export function applyLoadoutPreset(
       isSecondRank &&
       character.spec === undefined &&
       preset.sp !== undefined &&
-      Object.keys(sanitized).some((id) => getTalentById(id)?.job === character.job)
+      Object.keys(sanitized).some((id) => getTalentById(id)?.job === job)
     ) {
       nextSpec = preset.sp;
     }
@@ -220,7 +222,7 @@ export function applyLoadoutPreset(
     }
     const def = getEquipmentById(gear.itemId);
     const slotOk = canEquipInSlot(def, slot.id);
-    const jobOk = canJobWearItem(character.job, gear.itemId);
+    const jobOk = canJobWearItem(job, gear.itemId);
     const alreadyEquipped = Object.values(nextEquipped).includes(uid);
     if (!slotOk || !jobOk || alreadyEquipped) {
       warnings.push({
@@ -279,7 +281,7 @@ export function applyLoadoutPreset(
   // 先拔除目標裝備上與方案不符的卡片
   for (const [uid, targetCards] of Object.entries(presetCards)) {
     const gear = inventoryMap.get(uid);
-    if (!gear || !Array.isArray(targetCards)) continue;
+    if (!gear || !nextEquippedSet.has(uid) || !Array.isArray(targetCards)) continue;
     let slots = gear.cards;
     for (let idx = 0; idx < slots.length; idx++) {
       if (slots[idx] !== null && slots[idx] !== (targetCards[idx] ?? null)) {
@@ -296,7 +298,7 @@ export function applyLoadoutPreset(
   // 逐孔鑲嵌方案卡片（庫存不足時嘗試借卡）
   for (const [uid, targetCards] of Object.entries(presetCards)) {
     const gear = inventoryMap.get(uid);
-    if (!gear || !Array.isArray(targetCards)) continue;
+    if (!gear || !nextEquippedSet.has(uid) || !Array.isArray(targetCards)) continue;
     const def = getEquipmentById(gear.itemId);
     if (!def) continue;
     let slots = gear.cards;

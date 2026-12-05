@@ -61,7 +61,7 @@ interface PresetSlotCardVm {
       >
         <div class="ps-list">
           @for (card of slotVms(); track card.index) {
-            <article class="ps-card" [class.empty]="!card.slot">
+            <article class="ps-card" [class.empty]="!card.slot" [attr.data-slot]="card.index">
               <header class="ps-head">
                 @if (editingSlot() === card.index) {
                   <input
@@ -96,7 +96,7 @@ interface PresetSlotCardVm {
                     <button
                       type="button"
                       class="ps-pen"
-                      [attr.aria-label]="'Renombrar' | translate"
+                      [attr.aria-label]="'Cambiar de nombre' | translate"
                       (click)="startRename(card.index, card.slot.name)"
                     >
                       ✎
@@ -128,7 +128,7 @@ interface PresetSlotCardVm {
                   }
                 </div>
               } @else {
-                <div class="ps-empty-hint">—</div>
+                <div class="ps-empty-hint">{{ 'Vacío' | translate }}</div>
               }
 
               <footer class="ps-actions">
@@ -138,6 +138,7 @@ interface PresetSlotCardVm {
                   size="small"
                   variant="primary"
                   [disabled]="!card.slot"
+                  data-action="load"
                   (click)="onLoad(card.index)"
                 >
                   {{ 'Cargar' | translate }}
@@ -146,6 +147,7 @@ interface PresetSlotCardVm {
                   type="button"
                   roButton
                   size="small"
+                  data-action="save"
                   (click)="onSave(card.index)"
                 >
                   {{ 'Guardar' | translate }}
@@ -155,6 +157,7 @@ interface PresetSlotCardVm {
                     type="button"
                     roButton
                     size="small"
+                    data-action="clear"
                     (click)="onClear(card.index)"
                   >
                     {{ 'Vaciar' | translate }}
@@ -327,6 +330,7 @@ export class LoadoutPresetsDialogComponent {
   private readonly i18n = inject(TranslateService);
 
   readonly character = input.required<Character>();
+  private readonly characterId = computed(() => this.character().id);
   readonly stash = input.required<AccountStash>();
   readonly wornCosmetics = input<WornCosmetics>({});
   readonly applyContext = input<ApplyPresetContext>({});
@@ -341,7 +345,7 @@ export class LoadoutPresetsDialogComponent {
 
   constructor() {
     effect(() => {
-      const charId = this.character().id;
+      const charId = this.characterId();
       this.slots.set(this.repo.listForCharacter(charId));
       this.warnings.set([]);
       this.editingSlot.set(null);
@@ -355,7 +359,7 @@ export class LoadoutPresetsDialogComponent {
 
     return ([0, 1, 2] as const).map((index) => {
       const slot = list[index] ?? null;
-      const title = slot?.name || `Preset ${index + 1}`;
+      const title = slot?.name || this.i18n.translate('Preset {n}', { n: index + 1 });
       if (!slot) {
         return {
           index,
@@ -422,7 +426,7 @@ export class LoadoutPresetsDialogComponent {
       void this.overlay
         .openDialog({
           title: this.i18n.translate('Guardar'),
-          message: existing.name || `Preset ${slotIndex + 1}`,
+          message: existing.name || this.i18n.translate('Preset {n}', { n: slotIndex + 1 }),
           actions: [
             { id: 'save', label: this.i18n.translate('Guardar'), primary: true },
             { id: 'cancel', label: this.i18n.translate('Cerrar') },

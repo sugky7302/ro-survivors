@@ -124,8 +124,10 @@ export function deleteRosterCharacter(
   characters: readonly CharacterV1[],
   stash: AccountStash,
   id: string,
+  deletePresets?: (characterId: string) => void,
 ): void {
   saveRosterWithStash(storage, removeCharacter(characters, id), removeCharacterGear(stash, id), id);
+  deletePresets?.(id);
 }
 
 export function gearScore(character: CharacterV1, stash: AccountStash): number {
