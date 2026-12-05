@@ -1,0 +1,972 @@
+/**
+ * 珠寶商視窗（#jeweler / Joyero）。
+ * 單機版完整開放 3 個分頁：鑲嵌（set）、製作（craft）、粉碎（break），頂部即時顯示 Gem dust 與卡普拉點數。
+ */
+
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import type { AccountStash, GearInstance } from '@entities/account-stash';
+import type { Character } from '@entities/character';
+import {
+  formatItemDisplayName,
+  getEquipmentById,
+  getRarityByIndex,
+  type GearAffix,
+} from '@entities/item';
+import {
+  JEWEL_BREAK_DUST,
+  JEWEL_COLORS,
+  JEWEL_COLOR_META,
+  JEWEL_CRAFT_DUST_COST,
+  JEWEL_CRAFT_KAFRA_COST,
+  JEWEL_CRAFT_QUALITY_ODDS,
+  JEWEL_FIXED_STATS,
+  JEWEL_FIXED_STAT_LABELS,
+  JEWEL_SKILL_TABLE,
+  JEWEL_UTILITY_LABELS,
+  canSocketJewelInSlot,
+  getJewelBreakDust,
+  getJewelSocketCount,
+  getJewelValue,
+  makeBasicJewelWhat,
+  parseJewelKey,
+  type FixedJewelStatKey,
+  type JewelBaseJobId,
+  type JewelColor,
+  type JewelUtilityKind,
+  type ParsedJewel,
+} from '@entities/jewel';
+import { AssetManifestService, resolveManifestIconUrl, resolveManifestItemIconUrl } from '@shared/lib/assets';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import {
+  OverlayService,
+  RoButtonDirective,
+  RoTabsComponent,
+  RoWindowComponent,
+  type RoTabItem,
+} from '@shared/ui';
+import {
+  breakJewelsInStash,
+  craftTargetedJewelInStash,
+  isJewelSocketableGear,
+  socketOrRemoveJewelOnGear,
+} from '../model/jeweler.rules';
+
+export type JewelerTab = 'set' | 'craft' | 'break';
+
+export interface JewelerChangeEvent {
+  readonly stash: AccountStash;
+}
+
+const COLOR_NAME_ES: Readonly<Record<JewelColor, string>> = {
+  g: 'Esmeralda',
+  r: 'Rubí',
+  y: 'Citrino',
+  o: 'Topacio',
+  b: 'Aguamarina',
+};
+
+const BASE_JOBS: readonly JewelBaseJobId[] = [
+  'swordsman',
+  'mage',
+  'archer',
+  'acolyte',
+  'thief',
+  'merchant',
+];
+
+interface OwnedJewelRow {
+  readonly key: string;
+  readonly parsed: ParsedJewel;
+  readonly count: number;
+  readonly label: string;
+  readonly valueText: string;
+  readonly dustEach: number;
+  readonly colorCss: string;
+  readonly iconUrl: string | null;
+}
+
+@Component({
+  selector: 'ro-jeweler-dialog',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, TranslatePipe],
+  template: `
+    <ro-window
+      class="jw-window"
+      [windowTitle]="'Joyero' | translate"
+      [closable]="true"
+      [closeLabel]="'Cerrar' | translate"
+      (closed)="closed.emit()"
+    >
+      <div class="jw-top">
+        <ro-tabs [tabs]="tabItems()" [(activeId)]="activeTab" />
+        <div class="jw-wallet">
+          <span>{{ 'Gem dust' | translate }}: <b>{{ stash().dust ?? 0 }}</b></span>
+          <span>{{ 'Puntos Kafra' | translate }}: <b>{{ stash().kafra }}</b></span>
+        </div>
+      </div>
+
+      @switch (activeTab()) {
+        @case ('set') {
+          <div class="jw-split">
+            <aside class="jw-side">
+              <div class="sub-head">Tier 3+ ({{ socketableGear().length }})</div>
+              <div class="cand-list">
+                @for (gear of socketableGear(); track gear.uid) {
+                  <button
+                    type="button"
+                    class="cand-row"
+                    [class.sel]="selectedGear()?.uid === gear.uid"
+                    (click)="selectGear(gear.uid)"
+                  >
+                    <span class="ico">
+                      @if (itemIcon(gear.itemId); as url) {
+                        <img [src]="url" alt="" />
+                      }
+                    </span>
+                    <span class="cand-name" [class]="rarityCls(gear)">{{ gearName(gear) }}</span>
+                    <span class="hole-badge">{{ holesOf(gear).length }}</span>
+                  </button>
+                } @empty {
+                  <div class="muted-empty">—</div>
+                }
+              </div>
+            </aside>
+
+            <section class="jw-detail">
+              @if (selectedGear(); as gear) {
+                <div class="gear-title" [class]="rarityCls(gear)">{{ gearName(gear) }}</div>
+
+                <div class="hole-row">
+                  @for (key of holesOf(gear); track $index) {
+                    <button
+                      type="button"
+                      class="hole-btn"
+                      [class.sel]="selectedHole() === $index"
+                      [class.filled]="key !== null"
+                      (click)="selectedHole.set($index)"
+                    >
+                      @if (key) {
+                        <span class="dot" [style.background]="colorCssOf(key)"></span>
+                        <span>{{ formatJewelLabel(key) }}</span>
+                      } @else {
+                        <span class="muted">#{{ $index + 1 }}</span>
+                      }
+                    </button>
+                  }
+                </div>
+
+                @if (currentHoleKey(); as curKey) {
+                  <div class="remove-bar">
+                    <button
+                      type="button"
+                      roButton
+                      size="small"
+                      variant="danger"
+                      (click)="onRemoveFromHole(gear.uid, curKey)"
+                    >
+                      {{ 'Quitar' | translate }}
+                    </button>
+                  </div>
+                }
+
+                <div class="sub-head">{{ 'Engarzar' | translate }}</div>
+                <div class="jewel-list">
+                  @for (j of compatibleOwnedJewels(); track j.key) {
+                    <button
+                      type="button"
+                      class="jewel-row"
+                      (click)="onSocketToHole(gear.uid, j.key)"
+                    >
+                      <span class="dot" [style.background]="j.colorCss"></span>
+                      <span class="j-name" [class]="'r' + j.parsed.quality">{{ j.label }}</span>
+                      <span class="j-val">{{ j.valueText }}</span>
+                      <span class="j-qty">×{{ j.count }}</span>
+                    </button>
+                  } @empty {
+                    <div class="muted-empty">—</div>
+                  }
+                </div>
+              } @else {
+                <div class="muted-empty">—</div>
+              }
+            </section>
+          </div>
+        }
+
+        @case ('craft') {
+          <div class="craft-layout">
+            <div class="color-bar">
+              @for (c of colors; track c) {
+                <button
+                  type="button"
+                  class="color-btn"
+                  [class.active]="craftColor() === c"
+                  (click)="selectCraftColor(c)"
+                >
+                  <span class="dot" [style.background]="colorMeta[c].css"></span>
+                  <span>{{ colorLabelKey(c) | translate }}</span>
+                </button>
+              }
+            </div>
+
+            <div class="craft-desc">{{ colorMeta[craftColor()].description }}</div>
+
+            @if (craftColor() === 'r' || craftColor() === 'y') {
+              <div class="job-bar">
+                @for (jb of baseJobs; track jb) {
+                  <button
+                    type="button"
+                    class="pill"
+                    [class.active]="craftJob() === jb"
+                    (click)="selectCraftJob(jb)"
+                  >
+                    {{ jb | translate }}
+                  </button>
+                }
+              </div>
+            }
+
+            <div class="target-grid">
+              @for (opt of craftTargetOptions(); track opt.what) {
+                <button
+                  type="button"
+                  class="pill"
+                  [class.active]="craftWhat() === opt.what"
+                  (click)="selectCraftWhat(opt.what)"
+                >
+                  {{ opt.label }}
+                </button>
+              }
+            </div>
+
+            @if (craftColor() === 'y' && craftUtilOptions().length > 0) {
+              <div class="util-bar">
+                @for (u of craftUtilOptions(); track u) {
+                  <button
+                    type="button"
+                    class="pill"
+                    [class.active]="craftUtil() === u"
+                    (click)="craftUtil.set(u)"
+                  >
+                    {{ utilLabel(u) }}
+                  </button>
+                }
+              </div>
+            }
+
+            <div class="odds-strip">
+              @for (pct of craftOdds; track $index) {
+                <span class="odd-chip" [class]="'r' + $index">Q{{ $index }}: {{ pct }}%</span>
+              }
+            </div>
+
+            <div class="cost-box">
+              <span>{{ 'Gem dust' | translate }}: <b>{{ craftDustCost }}</b></span>
+              <span>·</span>
+              <span>{{ 'Puntos Kafra' | translate }}: <b>{{ craftKafraCost }}</b></span>
+            </div>
+
+            @if (lastCraftedKey(); as crafted) {
+              <div class="craft-reveal">
+                <span class="dot" [style.background]="colorCssOf(crafted)"></span>
+                <b>{{ formatJewelLabel(crafted) }}</b>
+                <span>({{ formatJewelValue(crafted) }})</span>
+              </div>
+            }
+          </div>
+        }
+
+        @case ('break') {
+          <div class="break-layout">
+            @if (hasHighRarityMarked()) {
+              <div class="break-warn">
+                {{ 'Hay gemas épicas o legendarias entre las marcadas.' | translate }}
+              </div>
+            }
+
+            <div class="jewel-list break-list">
+              @for (j of allOwnedJewels(); track j.key) {
+                <div class="jewel-row static">
+                  <span class="dot" [style.background]="j.colorCss"></span>
+                  <span class="j-name" [class]="'r' + j.parsed.quality">{{ j.label }}</span>
+                  <span class="j-val">+{{ j.dustEach }} dust</span>
+                  <div class="qty-step">
+                    <button
+                      type="button"
+                      class="step-btn"
+                      [disabled]="markedCount(j.key) <= 0"
+                      (click)="adjustBreakCount(j.key, -1, j.count)"
+                    >
+                      −
+                    </button>
+                    <b>{{ markedCount(j.key) }} / {{ j.count }}</b>
+                    <button
+                      type="button"
+                      class="step-btn"
+                      [disabled]="markedCount(j.key) >= j.count"
+                      (click)="adjustBreakCount(j.key, 1, j.count)"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              } @empty {
+                <div class="muted-empty">—</div>
+              }
+            </div>
+          </div>
+        }
+      }
+
+      <div roWindowFooter class="btn-row pad">
+        <button type="button" roButton (click)="closed.emit()">
+          {{ 'Cerrar' | translate }}
+        </button>
+        @if (activeTab() === 'break' && breakDustPreview() > 0) {
+          <span class="dust-preview">+{{ breakDustPreview() }} {{ 'Gem dust' | translate }}</span>
+        }
+        <span class="spacer"></span>
+        @if (activeTab() === 'craft') {
+          <button
+            type="button"
+            roButton
+            variant="primary"
+            [disabled]="!canCraft()"
+            (click)="onCraftClick()"
+          >
+            {{ 'Craftear' | translate }}
+          </button>
+        } @else if (activeTab() === 'break') {
+          <button
+            type="button"
+            roButton
+            variant="danger"
+            [disabled]="breakDustPreview() <= 0"
+            (click)="onBreakClick()"
+          >
+            {{ 'Romper' | translate }}
+          </button>
+        }
+      </div>
+    </ro-window>
+  `,
+  styles: `
+    .jw-window {
+      width: min(760px, calc(100vw - 24px));
+      max-height: calc(100dvh - 32px);
+    }
+
+    .jw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .jw-wallet {
+      display: flex;
+      gap: 12px;
+      font-size: var(--fs-xs);
+      color: var(--ro-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--ro-line);
+    }
+
+    .jw-wallet b {
+      color: var(--ro-blue-3);
+      font-weight: 900;
+    }
+
+    .jw-split {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 12px;
+      min-height: 320px;
+    }
+
+    .jw-side {
+      border-right: 1px solid var(--ro-line);
+      padding-right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .jw-detail,
+    .craft-layout,
+    .break-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-head {
+      font-size: var(--fs-xs);
+      font-weight: 900;
+      color: var(--ro-blue-3);
+    }
+
+    .cand-list,
+    .jewel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .cand-row,
+    .jewel-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--ro-line);
+      background: #fff;
+      font: inherit;
+      font-size: var(--fs-xs);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .jewel-row.static {
+      cursor: default;
+    }
+
+    .cand-row.sel,
+    .cand-row:hover,
+    .jewel-row:not(.static):hover {
+      border-color: var(--ro-blue-1);
+      background: #eef3ff;
+    }
+
+    .ico {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .ico img {
+      width: 20px;
+      height: 20px;
+      image-rendering: pixelated;
+    }
+
+    .cand-name,
+    .j-name {
+      flex: 1;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hole-badge,
+    .j-val,
+    .j-qty {
+      font-size: 11px;
+      color: var(--ro-muted);
+      font-weight: 800;
+    }
+
+    .gear-title {
+      font-size: var(--fs-md);
+      font-weight: 900;
+    }
+
+    .hole-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hole-btn {
+      min-width: 120px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px dashed var(--ro-border);
+      background: var(--ro-panel);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font: inherit;
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hole-btn.filled {
+      border-style: solid;
+      background: #fff;
+    }
+
+    .hole-btn.sel {
+      border-color: var(--ro-blue-2);
+      box-shadow: 0 0 0 2px rgba(58, 91, 180, 0.3);
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex: none;
+      display: inline-block;
+    }
+
+    .color-bar,
+    .job-bar,
+    .target-grid,
+    .util-bar,
+    .odds-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .color-btn,
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--ro-line);
+      background: #fff;
+      color: var(--ro-text);
+      font: inherit;
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .color-btn.active,
+    .pill.active {
+      background: var(--ro-blue-2);
+      border-color: var(--ro-blue-3);
+      color: #fff;
+    }
+
+    .craft-desc {
+      font-size: var(--fs-xs);
+      color: var(--ro-muted);
+    }
+
+    .odd-chip {
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--ro-panel);
+      border: 1px solid var(--ro-line);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .cost-box {
+      display: flex;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--ro-panel);
+      border: 1px solid var(--ro-line);
+      font-size: var(--fs-xs);
+    }
+
+    .craft-reveal {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eef9f1;
+      border: 1px solid #96d1a4;
+      color: #1f6b33;
+      font-size: var(--fs-sm);
+    }
+
+    .break-warn {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #fff4df;
+      border: 1px solid #e6c278;
+      color: #824f00;
+      font-size: var(--fs-xs);
+      font-weight: 800;
+    }
+
+    .qty-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--ro-line);
+      background: var(--ro-panel);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .dust-preview {
+      font-size: var(--fs-xs);
+      font-weight: 900;
+      color: var(--ro-green);
+      align-self: center;
+    }
+
+    .muted,
+    .muted-empty {
+      font-size: var(--fs-xs);
+      color: var(--ro-muted);
+    }
+
+    .r0 { color: #39445e; }
+    .r1 { color: #1b8c62; }
+    .r2 { color: #2464a3; }
+    .r3 { color: #7c2fb3; }
+    .r4 { color: #c96c0e; }
+    .r5 { color: #c4232c; }
+
+    @media (max-width: 680px) {
+      .jw-split {
+        grid-template-columns: 1fr;
+      }
+
+      .jw-side {
+        border-right: 0;
+        border-bottom: 1px solid var(--ro-line);
+        padding-right: 0;
+        padding-bottom: 8px;
+      }
+    }
+  `,
+})
+export class JewelerDialogComponent {
+  private readonly manifestService = inject(AssetManifestService);
+  private readonly overlay = inject(OverlayService);
+  private readonly i18n = inject(TranslateService);
+
+  readonly character = input.required<Character>();
+  readonly stash = input.required<AccountStash>();
+
+  readonly stashChanged = output<JewelerChangeEvent>();
+  readonly closed = output<void>();
+
+  readonly activeTab = signal<string>('set');
+  readonly selectedGearUid = signal<string | null>(null);
+  readonly selectedHole = signal<number>(0);
+
+  // Craft state
+  readonly craftColor = signal<JewelColor>('g');
+  readonly craftJob = signal<JewelBaseJobId>('swordsman');
+  readonly craftWhat = signal<string>('str');
+  readonly craftUtil = signal<JewelUtilityKind>('haste');
+  readonly lastCraftedKey = signal<string | null>(null);
+
+  // Break state
+  readonly breakSelection = signal<Readonly<Record<string, number>>>({});
+
+  readonly colors = JEWEL_COLORS;
+  readonly colorMeta = JEWEL_COLOR_META;
+  readonly baseJobs = BASE_JOBS;
+  readonly craftOdds = JEWEL_CRAFT_QUALITY_ODDS;
+  readonly craftDustCost = JEWEL_CRAFT_DUST_COST;
+  readonly craftKafraCost = JEWEL_CRAFT_KAFRA_COST;
+  readonly breakDustTable = JEWEL_BREAK_DUST;
+
+  readonly tabItems = computed<readonly RoTabItem[]>(() => [
+    { id: 'set', label: this.i18n.translate('Engarzar') },
+    { id: 'craft', label: this.i18n.translate('Craftear') },
+    { id: 'break', label: this.i18n.translate('Romper') },
+  ]);
+
+  readonly socketableGear = computed<readonly GearInstance[]>(() =>
+    this.stash().inventory.filter((g) => isJewelSocketableGear(g)),
+  );
+
+  readonly selectedGear = computed<GearInstance | null>(() => {
+    const list = this.socketableGear();
+    const uid = this.selectedGearUid();
+    if (uid) {
+      const found = list.find((g) => g.uid === uid);
+      if (found) return found;
+    }
+    return list[0] ?? null;
+  });
+
+  readonly currentHoleKey = computed<string | null>(() => {
+    const gear = this.selectedGear();
+    if (!gear) return null;
+    return this.holesOf(gear)[this.selectedHole()] ?? null;
+  });
+
+  readonly allOwnedJewels = computed<readonly OwnedJewelRow[]>(() => {
+    const manifest = this.manifestService.manifest();
+    const jewels = this.stash().jewels ?? {};
+    const rows: OwnedJewelRow[] = [];
+    for (const [key, count] of Object.entries(jewels)) {
+      if (count <= 0) continue;
+      const parsed = parseJewelKey(key);
+      if (!parsed) continue;
+      const meta = JEWEL_COLOR_META[parsed.color];
+      rows.push({
+        key,
+        parsed,
+        count,
+        label: this.formatJewelLabel(key),
+        valueText: this.formatJewelValue(key),
+        dustEach: getJewelBreakDust(key),
+        colorCss: meta.css,
+        iconUrl: manifest ? resolveManifestIconUrl(manifest, meta.icon) : null,
+      });
+    }
+    return rows.sort((a, b) => b.parsed.quality - a.parsed.quality || a.key.localeCompare(b.key));
+  });
+
+  readonly compatibleOwnedJewels = computed<readonly OwnedJewelRow[]>(() => {
+    const gear = this.selectedGear();
+    if (!gear) return [];
+    const def = getEquipmentById(gear.itemId);
+    if (!def) return [];
+    return this.allOwnedJewels().filter((row) => canSocketJewelInSlot(row.parsed.color, def.slot));
+  });
+
+  readonly craftTargetOptions = computed<readonly { readonly what: string; readonly label: string }[]>(() => {
+    const color = this.craftColor();
+    if (color === 'g' || color === 'o' || color === 'b') {
+      return JEWEL_FIXED_STATS[color].map((stat) => ({
+        what: stat,
+        label: JEWEL_FIXED_STAT_LABELS[stat],
+      }));
+    }
+    const job = this.craftJob();
+    const skillMap = JEWEL_SKILL_TABLE[job];
+    const opts: { what: string; label: string }[] = [];
+    for (const [skill, spec] of Object.entries(skillMap)) {
+      if (color === 'r' && !spec.dmg) continue;
+      const what = skill === 'basic' ? makeBasicJewelWhat(job) : skill;
+      opts.push({ what, label: skill === 'basic' ? 'Basic Attack' : skill });
+    }
+    return opts;
+  });
+
+  readonly craftUtilOptions = computed<readonly JewelUtilityKind[]>(() => {
+    if (this.craftColor() !== 'y') return [];
+    const job = this.craftJob();
+    const what = this.craftWhat();
+    const skill = what.startsWith('basic-') ? 'basic' : what;
+    return JEWEL_SKILL_TABLE[job][skill]?.utils ?? ['haste'];
+  });
+
+  readonly canCraft = computed(() => {
+    const st = this.stash();
+    return (
+      (st.dust ?? 0) >= JEWEL_CRAFT_DUST_COST &&
+      st.kafra >= JEWEL_CRAFT_KAFRA_COST &&
+      this.craftWhat().length > 0
+    );
+  });
+
+  readonly breakDustPreview = computed(() => {
+    let sum = 0;
+    for (const [key, qty] of Object.entries(this.breakSelection())) {
+      if (qty > 0) sum += getJewelBreakDust(key) * qty;
+    }
+    return sum;
+  });
+
+  readonly hasHighRarityMarked = computed(() =>
+    Object.entries(this.breakSelection()).some(([key, qty]) => {
+      if (qty <= 0) return false;
+      const parsed = parseJewelKey(key);
+      return !!parsed && parsed.quality >= 3;
+    }),
+  );
+
+  constructor() {
+    effect(() => {
+      const opts = this.craftTargetOptions();
+      if (opts.length > 0 && !opts.some((o) => o.what === this.craftWhat())) {
+        this.craftWhat.set(opts[0]!.what);
+      }
+    });
+    effect(() => {
+      const utils = this.craftUtilOptions();
+      if (utils.length > 0 && !utils.includes(this.craftUtil())) {
+        this.craftUtil.set(utils[0]!);
+      }
+    });
+  }
+
+  selectGear(uid: string): void {
+    this.selectedGearUid.set(uid);
+    this.selectedHole.set(0);
+  }
+
+  selectCraftColor(color: JewelColor): void {
+    this.craftColor.set(color);
+    this.lastCraftedKey.set(null);
+  }
+
+  selectCraftJob(job: JewelBaseJobId): void {
+    this.craftJob.set(job);
+  }
+
+  selectCraftWhat(what: string): void {
+    this.craftWhat.set(what);
+  }
+
+  colorLabelKey(c: JewelColor): string {
+    return COLOR_NAME_ES[c];
+  }
+
+  utilLabel(u: JewelUtilityKind): string {
+    return JEWEL_UTILITY_LABELS[u];
+  }
+
+  itemIcon(itemId: number): string | null {
+    const manifest = this.manifestService.manifest();
+    return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
+  }
+
+  gearName(gear: GearInstance): string {
+    return formatItemDisplayName({
+      itemId: gear.itemId,
+      refine: gear.refine,
+      affixes: gear.affixes as readonly GearAffix[] | undefined,
+    });
+  }
+
+  rarityCls(gear: GearInstance): string {
+    return getRarityByIndex(gear.quality ?? 0).cls;
+  }
+
+  holesOf(gear: GearInstance): readonly (string | null)[] {
+    const count = getJewelSocketCount(gear.tier ?? 1, gear.quality ?? 0);
+    return Array.from({ length: count }, (_, idx) => (gear.jewels?.[idx] as string | null) ?? null);
+  }
+
+  colorCssOf(key: string): string {
+    const parsed = parseJewelKey(key);
+    return parsed ? JEWEL_COLOR_META[parsed.color].css : '#888';
+  }
+
+  formatJewelLabel(key: string): string {
+    const parsed = parseJewelKey(key);
+    if (!parsed) return key;
+    const stone = this.i18n.translate(COLOR_NAME_ES[parsed.color]);
+    const whatLabel =
+      parsed.color === 'r' || parsed.color === 'y'
+        ? parsed.what
+        : (JEWEL_FIXED_STAT_LABELS[parsed.what as FixedJewelStatKey] ?? parsed.what);
+    return parsed.util ? `${stone} · ${whatLabel} (${JEWEL_UTILITY_LABELS[parsed.util]})` : `${stone} · ${whatLabel}`;
+  }
+
+  formatJewelValue(key: string): string {
+    const parsed = parseJewelKey(key);
+    if (!parsed) return '';
+    const v = getJewelValue(parsed, 1);
+    if (parsed.color === 'g' || parsed.what === 'hp' || parsed.what === 'regen') {
+      return `+${v}`;
+    }
+    return `+${Math.round(v * 1000) / 10}%`;
+  }
+
+  onSocketToHole(gearUid: string, jewelKey: string): void {
+    const existing = this.currentHoleKey();
+    const run = () => {
+      const res = socketOrRemoveJewelOnGear(this.stash(), gearUid, this.selectedHole(), jewelKey);
+      if (res.ok) this.stashChanged.emit({ stash: res.stash });
+    };
+    if (existing) {
+      void this.overlay
+        .openDialog({
+          title: this.i18n.translate('Engarzar'),
+          message: this.i18n.translate(
+            'La gema que tiene ahora ({what}) se romperá y no te dará nada.',
+            { what: this.formatJewelLabel(existing) },
+          ),
+          actions: [
+            { id: 'ok', label: this.i18n.translate('Engarzar'), danger: true },
+            { id: 'cancel', label: this.i18n.translate('Cerrar') },
+          ],
+        })
+        .then((id) => {
+          if (id === 'ok') run();
+        });
+    } else {
+      run();
+    }
+  }
+
+  onRemoveFromHole(gearUid: string, existingKey: string): void {
+    void this.overlay
+      .openDialog({
+        title: this.i18n.translate('Quitar'),
+        message: this.i18n.translate(
+          'La gema que tiene ahora ({what}) se romperá y no te dará nada.',
+          { what: this.formatJewelLabel(existingKey) },
+        ),
+        actions: [
+          { id: 'ok', label: this.i18n.translate('Quitar'), danger: true },
+          { id: 'cancel', label: this.i18n.translate('Cerrar') },
+        ],
+      })
+      .then((id) => {
+        if (id !== 'ok') return;
+        const res = socketOrRemoveJewelOnGear(this.stash(), gearUid, this.selectedHole(), null);
+        if (res.ok) this.stashChanged.emit({ stash: res.stash });
+      });
+  }
+
+  onCraftClick(): void {
+    const res = craftTargetedJewelInStash(
+      this.stash(),
+      this.craftColor(),
+      this.craftWhat(),
+      this.craftColor() === 'y' ? this.craftUtil() : undefined,
+    );
+    if (!res.ok || !res.jewelKey) return;
+    this.lastCraftedKey.set(res.jewelKey);
+    this.stashChanged.emit({ stash: res.stash });
+  }
+
+  markedCount(key: string): number {
+    return this.breakSelection()[key] ?? 0;
+  }
+
+  adjustBreakCount(key: string, delta: number, max: number): void {
+    const next = Math.max(0, Math.min(max, this.markedCount(key) + delta));
+    this.breakSelection.update((prev) => {
+      const copy = { ...prev };
+      if (next > 0) copy[key] = next;
+      else delete copy[key];
+      return copy;
+    });
+  }
+
+  onBreakClick(): void {
+    const res = breakJewelsInStash(this.stash(), this.breakSelection());
+    if (!res.ok) return;
+    this.breakSelection.set({});
+    this.stashChanged.emit({ stash: res.stash });
+  }
+}
