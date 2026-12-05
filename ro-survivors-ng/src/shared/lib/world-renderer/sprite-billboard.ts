@@ -40,7 +40,7 @@ export class SpriteBillboard {
   private readonly geometry: THREE.BufferGeometry;
   private readonly material: THREE.MeshBasicMaterial;
   private texture: THREE.Texture | null = null;
-  private readonly image: HTMLImageElement | HTMLCanvasElement;
+  private image: HTMLImageElement | HTMLCanvasElement;
 
   constructor(image: HTMLImageElement | HTMLCanvasElement) {
     this.image = image;
@@ -66,6 +66,7 @@ export class SpriteBillboard {
   }
 
   setTexture(image: HTMLImageElement | HTMLCanvasElement): void {
+    this.image = image;
     if (this.texture && this.texture.image === image) return;
     this.texture?.dispose();
     this.texture = new THREE.Texture(image as never);
