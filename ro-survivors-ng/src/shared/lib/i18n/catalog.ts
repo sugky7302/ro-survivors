@@ -96,22 +96,33 @@ export const spanishTranslator = createTranslator(
 
 const loaders = {
   en: async () => {
-    const [catalog, { recoveredTranslations }, { standaloneTranslations }] = await Promise.all([import('./data/en'), import('./data/recovered-en'), import('./data/standalone')]);
-    return { ...catalog, recovered: recoveredTranslations, translations: { ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'en') } };
+    const [catalog, { recoveredTranslations }, { recoveredInline }, { standaloneTranslations }] = await Promise.all([import('./data/en'), import('./data/recovered-en'), import('./data/recovered-inline'), import('./data/standalone')]);
+    return { ...catalog, recovered: recoveredTranslations, translations: { ...toLocaleInline(recoveredInline, 'en'), ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'en') } };
   },
   'zh-TW': async () => {
-    const [catalog, { recoveredTranslations }, { standaloneTranslations }] = await Promise.all([import('./data/zh-tw'), import('./data/recovered-zh-tw'), import('./data/standalone')]);
-    return { ...catalog, recovered: recoveredTranslations, translations: { ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'zh-TW') } };
+    const [catalog, { recoveredTranslations }, { recoveredInline }, { standaloneTranslations }] = await Promise.all([import('./data/zh-tw'), import('./data/recovered-zh-tw'), import('./data/recovered-inline'), import('./data/standalone')]);
+    return { ...catalog, recovered: recoveredTranslations, translations: { ...toLocaleInline(recoveredInline, 'zh'), ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'zh-TW') } };
   },
   'pt-BR': async () => {
-    const [catalog, { standaloneTranslations }] = await Promise.all([import('./data/pt-br'), import('./data/standalone')]);
-    return { ...catalog, translations: { ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'pt-BR') } };
+    const [catalog, { recoveredInline }, { standaloneTranslations }] = await Promise.all([import('./data/pt-br'), import('./data/recovered-inline'), import('./data/standalone')]);
+    return { ...catalog, translations: { ...toLocaleInline(recoveredInline, 'pt'), ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'pt-BR') } };
   },
   ja: async () => {
-    const [catalog, { standaloneTranslations }] = await Promise.all([import('./data/ja'), import('./data/standalone')]);
-    return { ...catalog, translations: { ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'ja') } };
+    const [catalog, { recoveredInline }, { standaloneTranslations }] = await Promise.all([import('./data/ja'), import('./data/recovered-inline'), import('./data/standalone')]);
+    return { ...catalog, translations: { ...toLocaleInline(recoveredInline, 'ja'), ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'ja') } };
   },
 } satisfies Record<Exclude<Locale, 'es'>, () => Promise<CatalogData>>;
+
+function toLocaleInline(
+  inline: Readonly<Record<string, { readonly en: string; readonly zh: string; readonly pt: string; readonly ja: string }>>,
+  locale: 'en' | 'zh' | 'pt' | 'ja',
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(inline)) {
+    out[key] = value[locale];
+  }
+  return out;
+}
 
 function toLocaleStandalone(
   standalone: Readonly<Record<string, { readonly en: string; readonly 'zh-TW': string; readonly 'pt-BR': string; readonly ja: string }>>,

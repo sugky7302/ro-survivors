@@ -38,12 +38,6 @@ export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> 
     'pt-BR': 'Não foi possível iniciar a partida.',
     ja: 'ゲームを開始できませんでした。',
   },
-  'No se pudo exportar la partida.': {
-    en: "Couldn't export the save.",
-    'zh-TW': '無法匯出存檔。',
-    'pt-BR': 'Não foi possível exportar o save.',
-    ja: 'セーブを書き出せませんでした。',
-  },
   'El inventario ha cambiado.': {
     en: 'The inventory has changed.',
     'zh-TW': '背包已變更。',
