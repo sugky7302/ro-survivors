@@ -26,15 +26,15 @@ export const PLAZA_MAP_ID = 'prontera_plaza';
 export const PLAZA_START = { roX: 0, roZ: 330 } as const;
 
 export const PLAZA_NPCS: readonly PlazaNpc[] = [
-  { id: 'captain', spriteId: 'npc_knight', name: 'Expedition Captain', actionLabel: 'Talk to the captain', roX: 141, roZ: 378, direction: 0 },
-  { id: 'vendor', spriteId: 'npc_vendor', name: 'Mineral Vendor', actionLabel: 'Talk to the vendor', roX: 475, roZ: 584, direction: 3 },
-  { id: 'smith', spriteId: 'npc_smith', name: 'Blacksmith Hollgrehenn', actionLabel: 'Talk to the blacksmith', roX: 652, roZ: 408, direction: 3 },
-  { id: 'jeweler', spriteId: 'npc_jeweler', name: 'Jeweler', actionLabel: 'Talk to the jeweler', roX: 560, roZ: 496, direction: 3 },
-  { id: 'petkeeper', spriteId: 'npc_petkeeper', name: 'Pet Keeper', actionLabel: 'Talk to the pet keeper', roX: -250, roZ: 352, direction: 6 },
-  { id: 'stylist', spriteId: 'npc_stylist', name: 'Stylist', actionLabel: 'Talk to the stylist', roX: -475, roZ: 584, direction: 5 },
-  { id: 'chronicle', spriteId: 'npc_minister', name: 'Chronicle Keeper', actionLabel: 'Talk to the chronicler', roX: -153, roZ: 384, direction: 6 },
-  { id: 'festival', spriteId: 'npc_lantern_girl', name: 'Festival Host', actionLabel: 'Talk to the host', roX: 377, roZ: 135, direction: 0 },
-  { id: 'tower', spriteId: 'npc_tower', name: 'Tower Guardian', actionLabel: 'Talk to the guardian', roX: -652, roZ: 408, direction: 7 },
+  { id: 'captain', spriteId: 'npc_knight', name: 'Capitán de expediciones', actionLabel: 'Hablar con el capitán', roX: 141, roZ: 378, direction: 0 },
+  { id: 'vendor', spriteId: 'npc_vendor', name: 'Vendedor de minerales', actionLabel: 'Hablar con el vendedor', roX: 475, roZ: 584, direction: 3 },
+  { id: 'smith', spriteId: 'npc_smith', name: 'Herrero Hollgrehenn', actionLabel: 'Hablar con el herrero', roX: 652, roZ: 408, direction: 3 },
+  { id: 'jeweler', spriteId: 'npc_jeweler', name: 'Joyero', actionLabel: 'Hablar con el joyero', roX: 560, roZ: 496, direction: 3 },
+  { id: 'petkeeper', spriteId: 'npc_petkeeper', name: 'Cuidadora de pets', actionLabel: 'Hablar con la cuidadora', roX: -250, roZ: 352, direction: 6 },
+  { id: 'stylist', spriteId: 'npc_stylist', name: 'Estilista', actionLabel: 'Hablar con el estilista', roX: -475, roZ: 584, direction: 5 },
+  { id: 'chronicle', spriteId: 'npc_minister', name: 'Cronista de hazañas', actionLabel: 'Hablar con el cronista', roX: -153, roZ: 384, direction: 6 },
+  { id: 'festival', spriteId: 'npc_lantern_girl', name: 'Anfitriona del Festival', actionLabel: 'Hablar con la anfitriona', roX: 377, roZ: 135, direction: 0 },
+  { id: 'tower', spriteId: 'npc_tower', name: 'Guardián de la Torre', actionLabel: 'Hablar con el guardián', roX: -652, roZ: 408, direction: 7 },
 ];
 
 /** 依 id 查詢 NPC。 */

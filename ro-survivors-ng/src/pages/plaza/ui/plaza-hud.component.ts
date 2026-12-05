@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, input } from '@angular/core';
+import { TranslatePipe } from '@shared/lib/i18n';
 
 /** 廣場 HUD：大廳操作列、NPC 靠近提示與小地圖。 */
 @Component({
   selector: 'plaza-hud',
+  imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="plaza-hud">
@@ -13,8 +15,8 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, input 
       </div>
       @if (nearNpcId(); as npcId) {
         <div class="lobby-prompt">
-          <span>{{ promptLabel }}</span>
-          <button type="button" class="ro-btn" (click)="interact.emit(npcId)">對話</button>
+          <span>{{ promptLabel | translate }}</span>
+          <button type="button" class="ro-btn" (click)="interact.emit(npcId)">{{ 'Hablar' | translate }}</button>
         </div>
       }
       @if (minimap(); as map) {
