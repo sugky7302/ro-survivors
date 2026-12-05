@@ -42,6 +42,8 @@ import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
 import {
+  buildDropRevealItemView,
+  buildHudBosses,
   buildRunItemHudView,
   buildSummaryDps,
   buildSummaryLootItems,
@@ -65,6 +67,11 @@ import { BattleScene } from '../lib/battle-scene';
 import { DemoBarComponent } from './demo-bar.component';
 import { LevelUpPickerComponent, type PickerView } from '@widgets/level-up-picker';
 import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
+import {
+  DropRevealComponent,
+  type DropRevealItemView,
+  type DropRevealView,
+} from '@widgets/drop-reveal';
 import { DpsMeterComponent, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
 import { PlayerPreferencesRepository } from '@entities/player-settings';
@@ -90,7 +97,7 @@ function createDeterministicRng(seed: number): () => number {
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
 @Component({
   selector: 'app-battle',
-  imports: [LevelUpPickerComponent, BattleHudComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe],
+  imports: [LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="battle-root">
@@ -178,6 +185,10 @@ function createDeterministicRng(seed: number): () => number {
           />
         </div>
       }
+      <app-drop-reveal
+        [view]="dropRevealView()"
+        (dismissed)="onDropRevealDismissed($event)"
+      />
       <pause-summary
         [phase]="phase()"
         [summary]="summary()"
@@ -236,6 +247,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly showDps = signal(false);
   protected readonly picker = signal<BattlePickerState | null>(null);
   protected readonly summary = signal<PauseSummaryView | null>(null);
+  protected readonly dropRevealView = signal<DropRevealView>({});
   protected readonly phase = signal<BattlePhase>('running');
   protected readonly error = signal<string | undefined>(undefined);
   protected readonly dialogue = signal<StoryController['dialogue']>(undefined);
@@ -447,7 +459,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected onKeydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
     if (target?.tagName === 'INPUT' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (this.showOptions() || this.dialogue() || this.reward()) return;
+    if (this.showOptions() || this.dialogue() || this.reward() || this.hasActiveDropReveal()) return;
     const key = event.key.toLowerCase();
     if (key === 'k') {
       event.preventDefault();
@@ -470,7 +482,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
 
     const intent = input.readIntent();
-    if (this.reward()) return;
+    if (this.reward() || this.hasActiveDropReveal()) return;
     if (this.story?.dialogue) {
       if (intent.confirm) this.zone.run(() => this.advanceStory());
       return;
@@ -635,7 +647,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.phase.set(state.phase);
     this.picker.set(this.activeReplay() ? null : state.pendingPicker);
     this.endlessView.set(state.endless ?? null);
-    if (state.summary && !this.settlementAttempted && !this.activeReplay()) {
+    if (state.summary && !this.settlementAttempted && !this.activeReplay() && !this.hasActiveDropReveal()) {
       this.settlementAttempted = true;
       this.commitResults();
     }
@@ -676,9 +688,18 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const state = this.state;
     if (!scene || !simulator || !state) return;
     const events = simulator.drainEvents();
+    const pendingReveals: DropRevealItemView[] = [];
     for (const event of events) {
       if (event.type === 'monster_die') this.story?.defeated(event.defId);
       if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
+      if (event.type === 'drop_reveal' && !this.activeReplay()) {
+        pendingReveals.push(
+          buildDropRevealItemView(event, this.manifest, (key) => this.translate.translate(key)),
+        );
+      }
+    }
+    if (pendingReveals.length > 0) {
+      this.enqueueDropReveals(pendingReveals);
     }
     scene.render(state, events);
     this.throttleHud(state);
@@ -700,7 +721,16 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 由 getState() 建立 battle-hud view。 */
   private buildHudView(state: BattleState): BattleHudView {
     const player = state.player;
-    const runItemHud = buildRunItemHudView(player.runItems, this.manifest);
+    const runItemHud = buildRunItemHudView(
+      {
+        runItemSlots: player.runItemSlots,
+        runItems: player.runItems,
+        level: player.level,
+        isEndless: this.stageId === 'endless',
+        needsSkillDeity: player.needsSkillDeity,
+      },
+      this.manifest,
+    );
     return {
       hp: player.hp,
       maxHp: player.maxHp,
@@ -708,6 +738,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       expNext: player.expNext,
       level: player.level,
       elapsedMs: state.wave.elapsedMs,
+      mvpEnrageAtMs: state.wave.mvpEnrageAtMs,
+      lootUntilMs: state.wave.lootUntilMs,
+      bosses: buildHudBosses(state.wave.activeBossIds, state.monsters),
       kills: state.wave.kills,
       combo: state.combo.count,
       playerName: player.name,
@@ -728,7 +761,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         };
       }),
       minimap: this.buildMinimapView(state),
-      ...runItemHud,
+      runItems: runItemHud.runItems,
+      runItemSlots: runItemHud.runItemSlots,
+      runItemMaxSlots: runItemHud.runItemMaxSlots,
     };
   }
 
@@ -850,7 +885,35 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   protected closeOptions(): void {
     this.showOptions.set(false);
-    this.input?.attach();
+    if (!this.hasActiveDropReveal()) {
+      this.input?.attach();
+    }
+  }
+
+  protected hasActiveDropReveal(): boolean {
+    return (this.dropRevealView().queue?.length ?? 0) > 0;
+  }
+
+  private enqueueDropReveals(items: readonly DropRevealItemView[]): void {
+    if (items.length === 0) return;
+    const wasEmpty = !this.hasActiveDropReveal();
+    this.dropRevealView.update(({ queue = [] }) => ({ queue: [...queue, ...items] }));
+    if (wasEmpty) {
+      this.input?.detach();
+    }
+  }
+
+  protected onDropRevealDismissed(id: DropRevealItemView['id']): void {
+    this.dropRevealView.update(({ queue = [] }) => ({
+      queue: queue.filter((item) => item.id !== id),
+    }));
+    if (this.hasActiveDropReveal()) return;
+    if (!this.showOptions() && !this.state?.summary) {
+      this.input?.attach();
+    }
+    if (this.state?.summary) {
+      this.syncState();
+    }
   }
 
   protected abortRun(): void {

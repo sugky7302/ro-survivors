@@ -7,6 +7,9 @@ import { TranslateService } from '@shared/lib/i18n';
 
 import {
   RUN_ITEM_MAX_SLOTS,
+  SKILL_DEITY_UNLOCK_LEVEL,
+  buildDropRevealItemView,
+  buildHudBosses,
   buildRunItemHudView,
   buildSummaryDps,
   buildSummaryLootItems,
@@ -47,18 +50,142 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     expect(name).not.toBe('endless');
   });
 
-  it('buildRunItemHudView 依 RUN_ITEM_SPECS 產生最多 5 格且 level = vals.length - 1', () => {
-    const hud = buildRunItemHudView(
+  it('buildRunItemHudView 輸出原作 6 個固定格與 5 種狀態（filled/empty/pending/locked/hidden）', () => {
+    // 1. 等級 < 20：skill 格為 locked（Deity: se elige al llegar a Nv {n}, n=20），同類僅佔 1 格
+    const lockedHud = buildRunItemHudView(
       {
-        p_regen: { stacks: 3, vals: [0.5, 0.5, 0.5] },
-        p_cd: { stacks: 1, vals: [0.1] },
+        runItemSlots: {
+          potion: { item: 'p_regen', vals: [1, 2, 3], quality: 3 },
+          elixir: { item: 'e_crit', vals: [0.05], quality: 1 },
+        },
+        level: 10,
+        isEndless: false,
+        needsSkillDeity: false,
       },
       MOCK_MANIFEST,
     );
-    expect(hud.runItemMaxSlots).toBe(RUN_ITEM_MAX_SLOTS);
-    expect(hud.runItemSlots).toBe(2);
-    expect(hud.runItems.some((item) => item.id === 'Poción de regeneración' && item.icon === 'assets/items/501.png' && item.level === 2)).toBe(true);
-    expect(hud.runItems.some((item) => item.level === 0)).toBe(true);
+    expect(lockedHud.slots).toHaveLength(RUN_ITEM_MAX_SLOTS);
+    expect(lockedHud.slots.map((s) => s.slot)).toEqual([
+      'potion',
+      'elixir',
+      'blessing',
+      'dish',
+      'deity',
+      'skill',
+    ]);
+    expect(lockedHud.slots[0]).toMatchObject({
+      slot: 'potion',
+      nameKey: 'Poción de regeneración',
+      itemId: 'p_regen',
+      icon: 'assets/items/501.png',
+      quality: 3,
+      qualityCls: 'r3',
+      level: 2,
+      state: 'filled',
+    });
+    expect(lockedHud.slots[2]).toMatchObject({
+      slot: 'blessing',
+      nameKey: 'Bendición',
+      itemId: null,
+      quality: null,
+      state: 'empty',
+    });
+    expect(lockedHud.slots[5]).toMatchObject({
+      slot: 'skill',
+      nameKey: 'Deity: se elige al llegar a Nv {n}',
+      nameArgs: { n: SKILL_DEITY_UNLOCK_LEVEL },
+      state: 'locked',
+    });
+    expect(lockedHud.runItems).toHaveLength(2);
+    expect(lockedHud.runItemSlots).toBe(2);
+    expect(lockedHud.runItemMaxSlots).toBe(6);
+
+    // 2. Lv >= 20 且 needsSkillDeity：skill 格為 pending（Elige tu Deity）
+    const pendingHud = buildRunItemHudView(
+      { runItemSlots: {}, level: 20, isEndless: false, needsSkillDeity: true },
+      MOCK_MANIFEST,
+    );
+    expect(pendingHud.slots[5]).toMatchObject({
+      slot: 'skill',
+      nameKey: 'Elige tu Deity',
+      state: 'pending',
+    });
+
+    // 3. 塔內（endless）：skill 格為 hidden，可見槽位上限為 5
+    const endlessHud = buildRunItemHudView(
+      { runItemSlots: {}, level: 25, isEndless: true, needsSkillDeity: false },
+      MOCK_MANIFEST,
+    );
+    expect(endlessHud.slots[5]).toMatchObject({
+      slot: 'skill',
+      state: 'hidden',
+    });
+    expect(endlessHud.runItemMaxSlots).toBe(5);
+  });
+
+  it('buildHudBosses 依 activeBossIds 與實例 id 對應頭目血條，並忽略普通怪', () => {
+    const bosses = buildHudBosses(
+      [10, 11, 12],
+      [
+        { id: 10, name: 'Mastering', tier: 'mvp', hp: 4000, maxHp: 5000 } as never,
+        { id: 11, name: 'Biting Tarou', tier: 'mini', hp: 1200, maxHp: 5500 } as never,
+        { id: 12, name: 'Poring', tier: 'normal', hp: 20, maxHp: 30 } as never,
+      ],
+    );
+    expect(bosses).toEqual([
+      { id: 10, nameKey: 'Mastering', tier: 'mvp', hp: 4000, maxHp: 5000 },
+      { id: 11, nameKey: 'Biting Tarou', tier: 'mini', hp: 1200, maxHp: 5500 },
+    ]);
+  });
+
+  it('buildDropRevealItemView 正確組裝 gear / card / egg 三種揭曉檢視', () => {
+    const gearView = buildDropRevealItemView(
+      {
+        type: 'drop_reveal',
+        id: 'drop_1',
+        kind: 'gear',
+        itemId: 1104,
+        quality: 4,
+        tier: 1,
+        affixes: [{ stat: 'str', value: 3 }, { stat: 'crit', value: 0.05 }],
+      },
+      MOCK_MANIFEST,
+      (k) => k,
+    );
+    expect(gearView).toMatchObject({
+      id: 'drop_1',
+      nameKey: 'Falchion',
+      kind: 'gear',
+      quality: 4,
+      iconUrl: 'assets/items/1104.png',
+    });
+    expect(gearView.details?.some((d) => d.args?.['v'] === 3 && d.args?.['stat'] === 'STR')).toBe(true);
+
+    const cardView = buildDropRevealItemView(
+      { type: 'drop_reveal', id: 'card_1', kind: 'card', itemId: 4001, quality: 2 },
+      MOCK_MANIFEST,
+    );
+    expect(cardView).toMatchObject({
+      id: 'card_1',
+      nameKey: 'Poring Card',
+      kind: 'card',
+      quality: 2,
+      artUrl: 'assets/cards/4001.png',
+      iconUrl: 'assets/icons/card.png',
+    });
+    expect((cardView.details?.length ?? 0) > 0).toBe(true);
+
+    const eggView = buildDropRevealItemView(
+      { type: 'drop_reveal', id: 'egg_1', kind: 'egg', itemId: 9001, quality: 3 },
+      MOCK_MANIFEST,
+    );
+    expect(eggView).toMatchObject({
+      id: 'egg_1',
+      nameKey: 'Poring Egg',
+      kind: 'egg',
+      quality: 3,
+      iconUrl: 'assets/items/9001.png',
+    });
   });
 
   it('buildSummaryLootItems 與 buildSummaryDps 正確組裝 5 類戰利品與各技能 DPS', () => {
