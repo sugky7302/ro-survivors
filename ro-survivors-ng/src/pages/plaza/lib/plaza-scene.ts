@@ -40,12 +40,12 @@ export function spriteFrame(
   return frame ? spriteFrameRect(frame) : undefined;
 }
 
-/** 由移動向量求八方向索引（原作 pU 方向表）。 */
+/** 由移動向量求八方向索引（原作 pU 方向表：0=南、2=西、4=北、6=東）。 */
 export function directionFromMove(moveX: number, moveY: number): number {
   if (moveX === 0 && moveY === 0) return 0;
   const angle = Math.atan2(moveY, moveX);
   const octant = Math.round(angle / (Math.PI / 4));
-  const table = [2, 1, 0, 7, 6, 5, 4, 3];
+  const table = [6, 7, 0, 1, 2, 3, 4, 5];
   return table[((octant % 8) + 8) % 8];
 }
 

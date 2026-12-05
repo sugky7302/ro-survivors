@@ -101,7 +101,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private camera = { angle: 0, zoom: 1 };
   private lastTime = 0;
   private moving = false;
-  private facing = 0;
+  private facing = 4;
 
   async ngAfterViewInit(): Promise<void> {
     let manifest: AssetManifest;
