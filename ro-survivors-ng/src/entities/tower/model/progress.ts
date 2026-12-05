@@ -2,8 +2,34 @@
  *  build/main-B5fPZH1M.js 的 `Rf`（20 強化）、`$z`（強化基價）、`Mz`（強化上限）、
  *  `Ez=1.08`（成本成長）、`Cz(a,e)=ceil(($z[a]??1)*(e+1)*1.08^e)`。
  *  詛咒來源：`Elige maldiciones` 與詛咒字串。 */
-import type { TowerProgress, TowerUpgrade } from './types';
+import type { StoragePort } from '@shared/lib/storage';
+import type { TowerProgress, TowerSpeed, TowerUpgrade } from './types';
 import { nonNegativeInteger, plainRecord } from './types';
+
+/** 塔內倍速儲存鍵與倍率清單（來源：main-B5fPZH1M.js `Bm=[1,2,4]`、`_3="ro-survivors:tower-speed"`）。 */
+export const TOWER_SPEED_STORAGE_KEY = 'ro-survivors:tower-speed';
+export const TOWER_SPEEDS: readonly TowerSpeed[] = [1, 2, 4];
+
+/** 讀取塔內倍速偏好（預設 1x）。 */
+export function readTowerSpeed(storage: StoragePort): TowerSpeed {
+  try {
+    const raw = Number(storage.read(TOWER_SPEED_STORAGE_KEY));
+    return raw === 2 || raw === 4 ? raw : 1;
+  } catch {
+    return 1;
+  }
+}
+
+/** 寫入塔內倍速偏好至 `ro-survivors:tower-speed`。 */
+export function writeTowerSpeed(storage: StoragePort, speed: TowerSpeed): void {
+  storage.write(TOWER_SPEED_STORAGE_KEY, String(speed));
+}
+
+/** 循環切換下一個塔內倍速（1 -> 2 -> 4 -> 1）。 */
+export function nextTowerSpeed(current: TowerSpeed): TowerSpeed {
+  const index = TOWER_SPEEDS.indexOf(current);
+  return TOWER_SPEEDS[(index + 1) % TOWER_SPEEDS.length] ?? 1;
+}
 
 /** 強化基價（缺省 1）。來源：`$z={speed:3,regen:3,lifesteal:3,targets:15,proj:10,repeat:15,pierce:10}`。 */
 const COST_BASE: Record<string, number> = {
@@ -81,7 +107,54 @@ export function readTowerProgress(value: unknown): TowerProgress | null {
   const spent = value['spent'] ?? 0;
   if (![reached, best, earned, spent].every(nonNegativeInteger)) return null;
   if (Number(reached) < 1 || Number(reached) > Number(best) + 1 || Number(spent) > Number(earned)) return null;
-  return { reached: Number(reached), best: Number(best), earned: Number(earned), spent: Number(spent), ups: {}, skills: [] };
+
+  const ups: Record<string, number> = {};
+  if (plainRecord(value['ups'])) {
+    for (const [key, rawRank] of Object.entries(value['ups'])) {
+      const def = towerUpgradeDefinition(key);
+      if (def && nonNegativeInteger(rawRank) && rawRank > 0) {
+        ups[key] = Math.min(def.maximum, rawRank);
+      }
+    }
+  }
+
+  const skills: string[] = [];
+  if (Array.isArray(value['skills'])) {
+    for (const entry of value['skills']) {
+      if (typeof entry === 'string' && entry.length > 0 && !skills.includes(entry) && skills.length < 5) {
+        skills.push(entry);
+      }
+    }
+  }
+
+  return {
+    reached: Number(reached),
+    best: Number(best),
+    earned: Number(earned),
+    spent: Number(spent),
+    ups,
+    skills,
+  };
+}
+
+/** 結算一局無盡之塔後寫回最佳樓層、已達樓層與累積塔點數（對齊 bundle Xn / qu）。 */
+export function recordTowerRunProgress(
+  progress: TowerProgress,
+  highestClearedFloor: number,
+  pointsEarned: number,
+): TowerProgress {
+  const cleared = nonNegativeInteger(highestClearedFloor) ? highestClearedFloor : 0;
+  const gained = nonNegativeInteger(pointsEarned) ? pointsEarned : 0;
+  const nextBest = Math.max(progress.best, cleared);
+  const nextReached = Math.min(nextBest + 1, Math.max(progress.reached, cleared + 1));
+  return {
+    ...progress,
+    best: nextBest,
+    reached: Math.max(1, nextReached),
+    earned: progress.earned + gained,
+    ups: { ...progress.ups },
+    skills: [...progress.skills],
+  };
 }
 
 export function upgradeTower(progress: TowerProgress, id: string): { progress: TowerProgress; errorKey?: string } {

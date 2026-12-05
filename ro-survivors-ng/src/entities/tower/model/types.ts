@@ -65,6 +65,48 @@ export interface TowerBestRecord {
   clearedAt: number;
 }
 
+export type TowerSpeed = 1 | 2 | 4;
+
+export interface TowerReplayInputRun {
+  readonly moveX: -1 | 0 | 1;
+  readonly moveY: -1 | 0 | 1;
+  readonly ticks: number;
+}
+
+export interface TowerReplayPick {
+  readonly tick: number;
+  readonly choiceIndex: number;
+}
+
+export interface TowerReplayBuildSnapshot {
+  readonly level: number;
+  readonly jobLevel: number;
+  readonly stats: Readonly<Record<string, number>>;
+  readonly talents: Readonly<Record<string, number>>;
+  readonly skills: readonly string[];
+  readonly towerUps: Readonly<Record<string, number>>;
+  readonly equippedItemIds: readonly number[];
+}
+
+/** 本機無盡之塔重播紀錄（AD-8：只儲存與播放本機紀錄，不送後端）。 */
+export interface LocalTowerReplay {
+  readonly id: string;
+  readonly characterId: string;
+  readonly characterName: string;
+  readonly job: string;
+  readonly promotion?: string;
+  readonly startedAt: number;
+  readonly startFloor: number;
+  readonly maxFloor: number;
+  readonly floorReached: number;
+  readonly score: number;
+  readonly seed: number;
+  readonly totalTicks: number;
+  readonly runs: readonly TowerReplayInputRun[];
+  readonly picks: readonly TowerReplayPick[];
+  readonly build: TowerReplayBuildSnapshot;
+}
+
 export function nonNegativeInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0;
 }

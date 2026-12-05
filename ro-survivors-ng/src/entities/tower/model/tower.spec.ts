@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { createBrowserStorage } from '@shared/lib/storage';
 import {
   TOWER_BLOCKS,
   towerComboMultiplier,
@@ -8,12 +9,32 @@ import {
   towerPointReward,
 } from './floors';
 import {
+  TOWER_SPEED_STORAGE_KEY,
   createTowerProgress,
+  nextTowerSpeed,
+  readTowerProgress,
+  readTowerSpeed,
+  recordTowerRunProgress,
   resetTowerUpgrades,
   towerAvailablePoints,
   towerUpgradeCost,
   upgradeTower,
+  writeTowerSpeed,
 } from './progress';
+import {
+  TOWER_REPLAY_STORAGE_KEY,
+  appendReplayInput,
+  bestTowerRecordForCharacter,
+  findLocalTowerReplay,
+  formatReplayClock,
+  readLocalTowerReplays,
+  sampleReplayInputAtTick,
+  saveLocalTowerReplay,
+  totalReplayTicks,
+} from './local-replay';
+import type { LocalTowerReplay, TowerReplayInputRun } from './types';
+
+afterEach(() => sessionStorage.clear());
 
 describe('tower 樓層公式', () => {
   it('towerMaximumFloor 依擊敗 MVP 開放', () => {
@@ -72,5 +93,83 @@ describe('tower 強化', () => {
     const result = resetTowerUpgrades(progress, 500);
     expect(result.progress.spent).toBe(0);
     expect(result.kafra).toBe(0);
+  });
+
+  it('readTowerProgress 保留 ups 與 skills，recordTowerRunProgress 寫回最佳樓層與點數', () => {
+    const parsed = readTowerProgress({
+      reached: 11,
+      best: 10,
+      earned: 20,
+      spent: 4,
+      ups: { damage: 3, unknown: 99 },
+      skills: ['bash', 'magnum_break', 'bash'],
+    });
+    expect(parsed?.ups).toEqual({ damage: 3 });
+    expect(parsed?.skills).toEqual(['bash', 'magnum_break']);
+
+    const updated = recordTowerRunProgress(parsed!, 50, 15);
+    expect(updated.best).toBe(50);
+    expect(updated.reached).toBe(51);
+    expect(updated.earned).toBe(35);
+    expect(updated.ups).toEqual({ damage: 3 });
+  });
+
+  it('塔內倍速（1x/2x/4x）持久化於 ro-survivors:tower-speed', () => {
+    const storage = createBrowserStorage(() => sessionStorage);
+    expect(readTowerSpeed(storage)).toBe(1);
+    expect(nextTowerSpeed(1)).toBe(2);
+    expect(nextTowerSpeed(2)).toBe(4);
+    expect(nextTowerSpeed(4)).toBe(1);
+
+    writeTowerSpeed(storage, 4);
+    expect(storage.read(TOWER_SPEED_STORAGE_KEY)).toBe('4');
+    expect(readTowerSpeed(storage)).toBe(4);
+  });
+
+  it('本機重播紀錄 RLE 編解碼與儲存（AD-8：零網路請求）', () => {
+    const runs: TowerReplayInputRun[] = [];
+    appendReplayInput(runs, 1, 0);
+    appendReplayInput(runs, 0.8, 0);
+    appendReplayInput(runs, 0, -1);
+    expect(runs).toEqual([
+      { moveX: 1, moveY: 0, ticks: 2 },
+      { moveX: 0, moveY: -1, ticks: 1 },
+    ]);
+    expect(totalReplayTicks(runs)).toBe(3);
+    expect(sampleReplayInputAtTick(runs, 1)).toEqual({ moveX: 1, moveY: 0 });
+    expect(sampleReplayInputAtTick(runs, 2)).toEqual({ moveX: 0, moveY: -1 });
+    expect(formatReplayClock(900)).toBe('0:30');
+
+    const storage = createBrowserStorage(() => sessionStorage);
+    const replay: LocalTowerReplay = {
+      id: 'demo-1',
+      characterId: 'hero-1',
+      characterName: 'KnightQA',
+      job: 'swordsman',
+      promotion: 'knight',
+      startedAt: 1700000000000,
+      startFloor: 1,
+      maxFloor: 60,
+      floorReached: 12,
+      score: 48500,
+      seed: 12345,
+      totalTicks: 3,
+      runs,
+      picks: [{ tick: 2, choiceIndex: 0 }],
+      build: {
+        level: 50,
+        jobLevel: 50,
+        stats: { str: 50 },
+        talents: {},
+        skills: ['bash'],
+        towerUps: { damage: 2 },
+        equippedItemIds: [1104],
+      },
+    };
+    saveLocalTowerReplay(storage, replay);
+    expect(storage.read(TOWER_REPLAY_STORAGE_KEY)).toContain('"demo-1"');
+    expect(readLocalTowerReplays(storage)).toHaveLength(1);
+    expect(findLocalTowerReplay(storage, 'demo-1')?.score).toBe(48500);
+    expect(bestTowerRecordForCharacter(readLocalTowerReplays(storage), 'hero-1')?.floor).toBe(12);
   });
 });

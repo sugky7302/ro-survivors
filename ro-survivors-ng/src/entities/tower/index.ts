@@ -1,10 +1,15 @@
 export type {
+  LocalTowerReplay,
   TowerBestRecord,
   TowerDeity,
   TowerEligibility,
   TowerFloorSpec,
   TowerKillKind,
   TowerProgress,
+  TowerReplayBuildSnapshot,
+  TowerReplayInputRun,
+  TowerReplayPick,
+  TowerSpeed,
   TowerUpgrade,
 } from './model/types';
 export {
@@ -17,12 +22,34 @@ export {
   towerPointReward,
 } from './model/floors';
 export {
+  TOWER_SPEEDS,
+  TOWER_SPEED_STORAGE_KEY,
   TOWER_UPGRADES,
   createTowerProgress,
+  nextTowerSpeed,
   readTowerProgress,
+  readTowerSpeed,
+  recordTowerRunProgress,
   resetTowerUpgrades,
   towerAvailablePoints,
   towerUpgradeCost,
   towerUpgradeDefinition,
   upgradeTower,
+  writeTowerSpeed,
 } from './model/progress';
+export {
+  TOWER_DEMO_SPEEDS,
+  TOWER_REPLAY_MAX_PER_CHARACTER,
+  TOWER_REPLAY_STORAGE_KEY,
+  appendReplayInput,
+  bestTowerRecordForCharacter,
+  findLocalTowerReplay,
+  formatReplayClock,
+  parseLocalTowerReplays,
+  quantizeReplayAxis,
+  readLocalTowerReplays,
+  sampleReplayInputAtTick,
+  saveLocalTowerReplay,
+  totalReplayTicks,
+  type TowerDemoSpeed,
+} from './model/local-replay';
