@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, HostListener, Output, input } from '@angular/core';
 import { TranslatePipe } from '@shared/lib/i18n';
-import type { BattlePickerState } from '@pages/battle/model';
+import type { PickerView } from '../model/picker-view';
 
 /** 升級／寶箱三選一覆蓋層。只呈現模擬器給的選項，不改變模擬狀態。 */
 @Component({
@@ -40,7 +40,7 @@ import type { BattlePickerState } from '@pages/battle/model';
   ],
 })
 export class LevelUpPickerComponent {
-  readonly picker = input.required<BattlePickerState>();
+  readonly picker = input.required<PickerView>();
 
   @Output() choose = new EventEmitter<number>();
   @Output() reroll = new EventEmitter<void>();

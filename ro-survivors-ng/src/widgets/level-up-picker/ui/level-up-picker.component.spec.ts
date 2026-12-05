@@ -1,21 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { LevelUpPickerComponent } from './level-up-picker.component';
-import type { BattlePickerState } from '@pages/battle/model';
+import type { PickerView } from '../model/picker-view';
 
-function picker(): BattlePickerState {
+function picker(): PickerView {
   return {
-    source: 'level',
     choices: [
-      { id: 'a', kind: 'new_skill', targetId: 'bash', rarity: 1, titleKey: 'Bash', descriptionKey: 'Golpe fuerte', icon: 'sm_bash' },
-      { id: 'b', kind: 'upgrade_skill', targetId: 'bash', rarity: 1, titleKey: 'Bash', descriptionKey: 'Bash mejorado', icon: 'sm_bash' },
-      { id: 'c', kind: 'run_item', targetId: 'p_dmg', rarity: 1, titleKey: 'Poción de daño', descriptionKey: 'Más daño', icon: 'p_dmg' },
+      { id: 'a', titleKey: 'Bash', descriptionKey: '¡NUEVA!', icon: 'sm_bash' },
+      { id: 'b', titleKey: 'Bash', descriptionKey: 'Nv {n}', descriptionArgs: { n: 2 }, icon: 'sm_bash' },
+      { id: 'c', titleKey: 'Carne', descriptionKey: 'Recupera 50 HP.', icon: '' },
     ],
     rerollsLeft: 1,
     banishesLeft: 1,
     focusesLeft: 1,
-    focusedIds: [],
-    banishedIds: [],
   };
 }
 
