@@ -1,0 +1,85 @@
+<main id="splash">
+  <app-entry-backdrop />
+  <app-entry-toolbar (wiki)="openWiki()" />
+  <div class="sp-logo">
+    <h1 class="brand-name"><span class="brand-ro">RO</span><b class="brand-sub">Survivors</b></h1>
+    <small>{{ 'Un survivors inspirado en Ragnarok Online' | translate }}</small>
+    @if (updating() !== null) {
+      <p class="sp-update" role="status">
+        {{ 'Actualizando… {p}%' | translate: { p: updating() ?? 0 } }}
+      </p>
+    }
+  </div>
+  <ro-window class="sp-card" [windowTitle]="'Geffen te espera' | translate">
+    <div class="sp-pane">
+      <p class="sp-feat">
+        <img src="assets/items/1101.png" alt="" />
+        {{ 'Elige job, empuña tu arma y aguanta la horda. Sin descargas.' | translate }}
+      </p>
+      @if (state(); as current) {
+        @switch (current.phase) {
+          @case ('loading') {
+            <button roButton variant="primary" type="button" class="sp-submit" disabled>
+              <i class="sp-fill" [style.width.%]="current.percent" aria-hidden="true"></i>
+              <span>{{ 'Cargando… {p}%' | translate: { p: current.percent } }}</span>
+            </button>
+          }
+          @case ('ready') {
+            <button
+              roButton
+              variant="primary"
+              type="button"
+              class="sp-submit"
+              [disabled]="navigating()"
+              (click)="play()"
+            >
+              {{ '¡Jugar!' | translate }}
+            </button>
+          }
+          @case ('failed') {
+            <p role="status">{{ 'No se pudo cargar el juego.' | translate }}</p>
+            <button roButton variant="primary" type="button" class="sp-submit" (click)="load()">
+              {{ 'Reintentar' | translate }}
+            </button>
+          }
+        }
+      }
+    </div>
+  </ro-window>
+  <footer class="sp-foot">
+    <p>© Gravity Co., Ltd. &amp; Lee Myoung-Jin (studio DTDS) · Reven4nt</p>
+    <button type="button" class="sp-link" (click)="legal.showModal()">
+      {{ 'Aviso legal, normas y privacidad' | translate }}
+    </button>
+    <span aria-hidden="true"> · </span>
+    <a routerLink="/credits">{{ 'Créditos' | translate }}</a>
+  </footer>
+  <dialog
+    #legal
+    class="legal-window"
+    [attr.aria-label]="'Aviso legal, normas y privacidad' | translate"
+  >
+    <ro-window [windowTitle]="'Aviso legal, normas y privacidad' | translate">
+      <app-legal-notice />
+      <div roWindowFooter class="btn-row pad">
+        <a routerLink="/legal" (click)="legal.close()">{{
+          'Abrir en una página aparte ↗' | translate
+        }}</a>
+        <span class="spacer"></span>
+        <button roButton variant="primary" type="button" (click)="legal.close()">
+          {{ 'Cerrar' | translate }}
+        </button>
+      </div>
+    </ro-window>
+  </dialog>
+  <dialog
+    #wiki
+    class="wiki-window"
+    [attr.aria-label]="'Wiki' | translate"
+    (cancel)="closeWiki($event)"
+  >
+    @if (showWiki()) {
+      <ro-wiki-dialog (closed)="closeWiki()" />
+    }
+  </dialog>
+</main>

@@ -1,0 +1,126 @@
+#splash {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  align-items: center;
+  gap: clamp(16px, 4vw, 70px);
+  padding: 56px max(22px, 8vw) 86px;
+  min-height: 100dvh;
+}
+:host {
+  display: block;
+  height: 100dvh;
+  overflow: auto;
+}
+app-entry-toolbar {
+  position: absolute;
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto auto;
+  z-index: 2;
+}
+.sp-logo {
+  text-align: center;
+  color: #fff;
+  text-shadow: var(--outline);
+}
+.sp-logo h1 {
+  margin: 0 0 12px;
+}
+.sp-logo .brand-ro {
+  font-size: clamp(64px, 10vw, 150px);
+}
+.sp-logo .brand-sub {
+  font-size: clamp(24px, 3.6vw, 54px);
+  background: linear-gradient(#7f9de0, var(--ro-blue-2) 60%, var(--ro-blue-3));
+  padding: 0.12em 1em;
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+}
+.sp-logo small {
+  font-size: var(--fs-lg);
+}
+.sp-card {
+  zoom: var(--ui);
+  width: min(440px, 100%);
+  justify-self: start;
+}
+.sp-pane {
+  padding: 8px;
+}
+.sp-feat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-lg);
+  margin: 0 0 16px;
+}
+.sp-feat img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.sp-submit {
+  position: relative;
+  width: 100%;
+  min-height: 38px;
+  overflow: hidden;
+}
+.sp-submit span {
+  position: relative;
+}
+.sp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgb(255 255 255 / 0.22);
+}
+.sp-foot {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  text-align: center;
+  color: #fff;
+  text-shadow: var(--outline);
+  font-size: var(--fs-sm);
+}
+.sp-foot p {
+  margin: 0 0 5px;
+}
+.sp-foot a,
+.sp-link {
+  color: #fff;
+}
+.sp-link {
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  text-shadow: inherit;
+  padding: 0;
+}
+dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ro-text);
+  max-width: calc((100vw - 24px) / var(--ui));
+}
+dialog::backdrop {
+  background: rgb(15 20 40 / 0.56);
+}
+.legal-window {
+  width: min(760px, calc(100vw - 24px));
+}
+.wiki-window {
+  width: min(960px, calc(100vw - 24px));
+}
+@media (max-width: 700px) {
+  #splash {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-inline: 16px;
+  }
+  .sp-card {
+    justify-self: center;
+  }
+}
