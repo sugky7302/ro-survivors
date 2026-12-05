@@ -1,31 +1,28 @@
 import { describe, expect, it, vi } from 'vitest';
 
-// 以假 WebGLRenderer 取代 three，避免測試環境缺少 WebGL context。
-vi.mock('three', () => {
-  class WebGLRenderer {
-    setPixelRatio(): void {}
-    setClearColor(): void {}
-    setSize(): void {}
-    render(): void {}
-    dispose(): void {}
-  }
-  class Scene {}
-  class PerspectiveCamera {
-    readonly position = { set: (): void => undefined };
-    aspect = 1;
-    updateProjectionMatrix(): void {}
-    lookAt(): void {}
-  }
-  return { WebGLRenderer, Scene, PerspectiveCamera };
-});
-
+import type { WebGLRenderer } from 'three';
 import { WorldRenderer } from './world-renderer';
+
+/** 假的 WebGLRenderer。測試環境沒有 WebGL context，所以注入這個替身，不模擬整個 three 模組。 */
+class FakeRenderer {
+  setPixelRatio(): void {}
+  setClearColor(): void {}
+  setSize(): void {}
+  render(): void {}
+  dispose(): void {}
+}
 
 function makeRenderer(options: ConstructorParameters<typeof WorldRenderer>[1] = {}) {
   const canvas = document.createElement('canvas');
   const onContextLost = vi.fn();
   const onContextRestored = vi.fn();
-  const renderer = new WorldRenderer(canvas, { recoverCooldownMs: 30000, onContextLost, onContextRestored, ...options });
+  const renderer = new WorldRenderer(canvas, {
+    recoverCooldownMs: 30000,
+    onContextLost,
+    onContextRestored,
+    createRenderer: () => new FakeRenderer() as unknown as WebGLRenderer,
+    ...options,
+  });
   return { canvas, onContextLost, onContextRestored, renderer };
 }
 

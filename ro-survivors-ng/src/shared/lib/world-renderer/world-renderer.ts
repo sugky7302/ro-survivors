@@ -6,6 +6,12 @@ export interface WorldRendererOptions {
   recoverCooldownMs?: number;
   onContextLost?: () => void;
   onContextRestored?: () => void;
+  /** 建立 WebGLRenderer。測試可注入假的渲染器，不需要真正的 WebGL context。 */
+  createRenderer?: (canvas: HTMLCanvasElement) => THREE.WebGLRenderer;
+}
+
+function createWebGLRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
+  return new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
 }
 
 /**
@@ -19,6 +25,7 @@ export class WorldRenderer {
   private readonly recoverCooldownMs: number;
   private readonly onContextLost?: () => void;
   private readonly onContextRestored?: () => void;
+  private readonly createRenderer: (canvas: HTMLCanvasElement) => THREE.WebGLRenderer;
 
   private contextLost = false;
   private lastRecoverAt = 0;
@@ -33,7 +40,8 @@ export class WorldRenderer {
     this.recoverCooldownMs = options.recoverCooldownMs ?? 30000;
     this.onContextLost = options.onContextLost;
     this.onContextRestored = options.onContextRestored;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+    this.createRenderer = options.createRenderer ?? createWebGLRenderer;
+    this.renderer = this.createRenderer(canvas);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setClearColor(0x68794f);
     this.camera = new THREE.PerspectiveCamera(45, 1, 4, 30000);
@@ -112,7 +120,7 @@ export class WorldRenderer {
 
   private rebuildRenderer(): void {
     this.renderer.dispose();
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, preserveDrawingBuffer: true });
+    this.renderer = this.createRenderer(this.canvas);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setClearColor(0x68794f);
     this.applySize();
