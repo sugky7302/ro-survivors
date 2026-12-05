@@ -71,7 +71,8 @@ import {
 } from './battle-constants';
 import type { BattlePlayerStats, BattleSkillModDelta } from './battle-state';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
-import { PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { PASSIVE_SKILL_SPECS, type SkillHitFlags } from './data/skill-specs.data';
+import { TALENT_EFFECT_DETAILS } from './data/talent-effects.data';
 
 /** 內建戰鬥衍生倍率（含職階威力曲線、基礎普攻跳階與二轉係數，供 damage-pipeline 使用） */
 export interface BattleDerivedPower {
@@ -97,8 +98,18 @@ export interface BattleDerivedPower {
   readonly bleedLifesteal: number;
   readonly endureReflect: number;
   readonly sonicBlow: number;
+  readonly firestorm: number;
   readonly jobRank: 1 | 2;
   readonly activeJobId: string;
+  /** 天賦與職業擴充效果表（對應 bundle `stats.ext`，透過 `queryTalentExt` 讀取即原作 `ie(t, key)`） */
+  readonly ext: Readonly<Record<string, number>>;
+  /** 天賦附加的技能命中效果表（對應 bundle `loadout.mods[skill].hit`） */
+  readonly skillHitMods: Readonly<Record<string, SkillHitFlags>>;
+}
+
+/** 查詢天賦擴充數值（精確對應原作 `ie(t, "name")`） */
+export function queryTalentExt(derived: Pick<BattleDerivedPower, 'ext'>, key: string): number {
+  return derived.ext[key] ?? 0;
 }
 
 /** 裝備／天賦／成就組裝後的戰前配置摘要 */
@@ -207,6 +218,7 @@ interface MutableStats {
   bleedLifesteal: number;
   endureReflect: number;
   sonicBlow: number;
+  firestorm: number;
 }
 
 interface MutableSkillMod {
@@ -421,6 +433,9 @@ function applyStatDelta(target: MutableStats, key: string, value: number): void 
     case 'sonicBlow':
       target.sonicBlow += value;
       break;
+    case 'firestorm':
+      target.firestorm += value;
+      break;
     default:
       break;
   }
@@ -591,6 +606,7 @@ function createBaseStats(jobDef: JobDef | undefined): MutableStats {
     bleedLifesteal: 0,
     endureReflect: 0,
     sonicBlow: 0,
+    firestorm: 0,
   };
 }
 
@@ -614,6 +630,19 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
 
   const stats = createBaseStats(baseJobDef);
   const skillMods: Record<string, MutableSkillMod> = {};
+  const ext: Record<string, number> = {};
+  const skillHitMods: Record<string, Record<string, number | boolean | string | undefined>> = {};
+
+  const mergeHitMod = (skillId: string, hit: SkillHitFlags): void => {
+    const dest = (skillHitMods[skillId] ??= {});
+    for (const [k, v] of Object.entries(hit)) {
+      if (typeof v === 'number') {
+        dest[k] = (typeof dest[k] === 'number' ? (dest[k] as number) : 0) + v;
+      } else if (v !== undefined) {
+        dest[k] = v;
+      }
+    }
+  };
 
   // 1. 角色六維素質（character.stats 每項預設起始為 1，累加超出 1 的部分）
   stats.str += Math.max(0, character.stats.str - 1);
@@ -750,12 +779,65 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       }
     }
 
-    // 4b. 技能修飾
+    // 4b. 技能修飾（含 modAlso 與 modOwn）
+    const detail = TALENT_EFFECT_DETAILS[talentId];
     if (node.mod && node.mod.per) {
-      const mod = getOrCreateSkillMod(skillMods, node.mod.skill);
-      for (const [aspect, delta] of Object.entries(node.mod.per)) {
-        if (aspect in mod) {
-          (mod as unknown as Record<string, number>)[aspect] += delta * rank;
+      const targetSkills = [node.mod.skill, ...(detail?.modAlso ?? [])];
+      for (const skillKey of targetSkills) {
+        const mod = getOrCreateSkillMod(skillMods, skillKey);
+        const perMap =
+          skillKey === node.mod.skill && detail?.modOwn
+            ? { ...node.mod.per, ...detail.modOwn }
+            : node.mod.per;
+        for (const [aspect, delta] of Object.entries(perMap)) {
+          if (aspect in mod) {
+            (mod as unknown as Record<string, number>)[aspect] += delta * rank;
+          }
+        }
+      }
+    }
+
+    // 4b-2. 天賦進階擴充鍵（extByRank）、條件武器屬性（gearStat）與命中附加效果（modHitByRank）
+    if (detail) {
+      if (detail.extByRank && detail.extByRank.length > 0) {
+        const idx = Math.min(rank, detail.extByRank.length) - 1;
+        const extMap = detail.extByRank[idx];
+        if (extMap) {
+          for (const [ek, ev] of Object.entries(extMap)) {
+            ext[ek] = (ext[ek] ?? 0) + ev;
+          }
+        }
+      }
+
+      if (detail.gearStat && weaponType && detail.gearStat.weapons.includes(weaponType)) {
+        if (detail.gearStat.statByRank && detail.gearStat.statByRank.length > 0) {
+          const idx = Math.min(rank, detail.gearStat.statByRank.length) - 1;
+          const gStat = detail.gearStat.statByRank[idx];
+          if (gStat) {
+            for (const [gk, gv] of Object.entries(gStat)) {
+              applyStatDelta(stats, gk, gv);
+            }
+          }
+        }
+        if (detail.gearStat.extByRank && detail.gearStat.extByRank.length > 0) {
+          const idx = Math.min(rank, detail.gearStat.extByRank.length) - 1;
+          const gExt = detail.gearStat.extByRank[idx];
+          if (gExt) {
+            for (const [gk, gv] of Object.entries(gExt)) {
+              ext[gk] = (ext[gk] ?? 0) + gv;
+            }
+          }
+        }
+      }
+
+      if (detail.modHitSkill && detail.modHitByRank && detail.modHitByRank.length > 0) {
+        const idx = Math.min(rank, detail.modHitByRank.length) - 1;
+        const hitObj = detail.modHitByRank[idx];
+        if (hitObj) {
+          const targets = [detail.modHitSkill, ...(detail.modAlso ?? [])];
+          for (const targetSkill of targets) {
+            mergeHitMod(targetSkill, hitObj);
+          }
         }
       }
     }
@@ -896,7 +978,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   stats.reachMult = 1 + stats.reachBase + diminishRunStat(stats.reachMult - 1 - stats.reachBase);
   stats.speedMult = 1 + stats.speedBase + diminishRunStat(stats.speedMult - 1 - stats.speedBase);
 
-  stats.maxHp = Math.max(MIN_PLAYER_MAX_HP, Math.round(stats.maxHp));
+  stats.maxHp = Math.max(MIN_PLAYER_MAX_HP, Math.round(stats.maxHp + (ext['basilicaHp'] ?? 0)));
   stats.regen5 += stats.maxHp * stats.regenPct5;
 
   const publicStats: BattlePlayerStats = {
@@ -987,8 +1069,11 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     bleedLifesteal: stats.bleedLifesteal,
     endureReflect: stats.endureReflect,
     sonicBlow: stats.sonicBlow,
+    firestorm: stats.firestorm,
     jobRank,
     activeJobId,
+    ext,
+    skillHitMods,
   };
 
   const loadout: BattleLoadoutSummary = {

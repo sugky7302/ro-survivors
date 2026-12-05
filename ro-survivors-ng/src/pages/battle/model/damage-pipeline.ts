@@ -53,6 +53,22 @@ export interface ActiveBuffSnapshot {
   readonly kaizel: boolean;
   readonly kaupeCharges: number;
   readonly autoguard: number;
+  readonly fervorCharges: number;
+  readonly bashGuard: number;
+  readonly wallRage: number;
+  readonly lastBreath: number;
+  readonly hindsight: boolean;
+  readonly enchantPoison: boolean;
+  readonly safetywallCharges: number;
+  readonly kaahi: boolean;
+  readonly grace: number;
+  readonly drumActive: boolean;
+  readonly siegActive: boolean;
+  readonly impoActive: boolean;
+  readonly magniActive: boolean;
+  readonly quickenActive: boolean;
+  readonly wpActive: boolean;
+  readonly cpActive: boolean;
 }
 
 export const EMPTY_BUFF_SNAPSHOT: ActiveBuffSnapshot = {
@@ -80,6 +96,22 @@ export const EMPTY_BUFF_SNAPSHOT: ActiveBuffSnapshot = {
   kaizel: false,
   kaupeCharges: 0,
   autoguard: 0,
+  fervorCharges: 0,
+  bashGuard: 0,
+  wallRage: 0,
+  lastBreath: 0,
+  hindsight: false,
+  enchantPoison: false,
+  safetywallCharges: 0,
+  kaahi: false,
+  grace: 0,
+  drumActive: false,
+  siegActive: false,
+  impoActive: false,
+  magniActive: false,
+  quickenActive: false,
+  wpActive: false,
+  cpActive: false,
 };
 
 /** 可變怪物狀態結構（內部模擬器持有，轉換後輸出為唯讀 BattleMonsterStatuses） */
@@ -109,6 +141,16 @@ export interface MutableMonsterStatuses {
   revengeMs: number;
   weakMs: number;
   weakFactor: number;
+  // 天賦鉤子追蹤欄位（對齊 bundle Vu / preyUntil / meltFor* / detectMark / vendMark）
+  signumMs: number;
+  signumValue: number;
+  signumBurst: number;
+  preyMs: number;
+  meltForMammoMs: number;
+  meltForBasicMs: number;
+  detectMarkMs: number;
+  detectMarkValue: number;
+  vendMarkMs: number;
 }
 
 export function createEmptyMonsterStatuses(): MutableMonsterStatuses {
@@ -138,6 +180,15 @@ export function createEmptyMonsterStatuses(): MutableMonsterStatuses {
     revengeMs: 0,
     weakMs: 0,
     weakFactor: 0,
+    signumMs: 0,
+    signumValue: 0,
+    signumBurst: 0,
+    preyMs: 0,
+    meltForMammoMs: 0,
+    meltForBasicMs: 0,
+    detectMarkMs: 0,
+    detectMarkValue: 0,
+    vendMarkMs: 0,
   };
 }
 
@@ -245,6 +296,8 @@ export interface ComputeSkillDamageParams {
   readonly lowHp: boolean;
   readonly playerStill: boolean;
   readonly comboDmgMult: number;
+  /** 由 talent-hooks.evaluateDamageMultHooks 計算之額外天賦傷害倍率 */
+  readonly talentDamageMult?: number;
   readonly easyMode: boolean;
   readonly monsterDefId: string;
   readonly monsterIsBoss: boolean;
@@ -316,11 +369,18 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
     mult *= 1 + derived.stillDmg;
   }
 
-  // 暴擊判定
-  const critChance = stats.critChance + buffs.crit + (hitFlags?.critBonus ?? 0);
+  // 暴擊判定（含 blessCrit：有 Blessing 時普攻獲得額外暴擊率）
+  const blessCritBonus =
+    params.isBasic && buffs.blessing > 0 ? (derived.ext['blessCrit'] ?? 0) : 0;
+  const critChance = stats.critChance + buffs.crit + (hitFlags?.critBonus ?? 0) + blessCritBonus;
   const crit = params.rng() < critChance;
   if (crit) {
     mult *= stats.critMult + buffs.trueSight + (hitFlags?.critDmg ?? 0);
+  }
+
+  // 天賦 damageMult 鉤子群（19 個 ha.damageMult 鉤子彙總倍率）
+  if (params.talentDamageMult !== undefined && params.talentDamageMult !== 1) {
+    mult *= params.talentDamageMult;
   }
 
   // 非簡易模式下對 Boss 的技能倍率平衡（MQ / CQ）
@@ -468,10 +528,19 @@ export function applyHitStatuses(params: {
     statuses.markedMs = Math.max(statuses.markedMs, markMs);
   }
 
-  // 弱化怪物攻擊力
-  if (hitFlags?.weak && hitFlags.weak > 0) {
-    statuses.weakMs = Math.max(statuses.weakMs, (hitFlags.weakTime ?? 5) * 1000);
-    statuses.weakFactor = Math.max(statuses.weakFactor, hitFlags.weak);
+  // 弱化怪物攻擊力（支援 weak 與 weaken 兩鍵名）
+  const weakVal = hitFlags?.weak ?? (typeof hitFlags?.['weaken'] === 'number' ? (hitFlags['weaken'] as number) : 0);
+  const weakTime = hitFlags?.weakTime ?? (typeof hitFlags?.['weakenTime'] === 'number' ? (hitFlags['weakenTime'] as number) : 5);
+  if (weakVal > 0) {
+    statuses.weakMs = Math.max(statuses.weakMs, weakTime * 1000);
+    statuses.weakFactor = Math.max(statuses.weakFactor, weakVal);
+  }
+
+  // 機率暈眩（mod.hit 的 stunChance）
+  if (!monsterIsBoss && typeof hitFlags?.['stunChance'] === 'number' && hitFlags['stunChance'] > 0) {
+    if (params.rng() < (hitFlags['stunChance'] as number)) {
+      statuses.stunMs = Math.max(statuses.stunMs, (hitFlags.stun ?? 1.2) * 1000);
+    }
   }
 
   // 流血
@@ -548,6 +617,17 @@ export function tickMonsterStatuses(params: {
   statuses.revengeMs = Math.max(0, statuses.revengeMs - dtMs);
   statuses.weakMs = Math.max(0, statuses.weakMs - dtMs);
   if (statuses.weakMs <= 0) statuses.weakFactor = 0;
+  statuses.signumMs = Math.max(0, statuses.signumMs - dtMs);
+  if (statuses.signumMs <= 0) {
+    statuses.signumValue = 0;
+    statuses.signumBurst = 0;
+  }
+  statuses.preyMs = Math.max(0, statuses.preyMs - dtMs);
+  statuses.meltForMammoMs = Math.max(0, statuses.meltForMammoMs - dtMs);
+  statuses.meltForBasicMs = Math.max(0, statuses.meltForBasicMs - dtMs);
+  statuses.detectMarkMs = Math.max(0, statuses.detectMarkMs - dtMs);
+  if (statuses.detectMarkMs <= 0) statuses.detectMarkValue = 0;
+  statuses.vendMarkMs = Math.max(0, statuses.vendMarkMs - dtMs);
 
   // 1. 中毒 DoT
   if (statuses.poisonMs > 0) {

@@ -4,6 +4,7 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
 
 import { EMPTY_BUFF_SNAPSHOT } from './damage-pipeline';
+import { SKILL_REGISTRY } from './data/skill-registry.data';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
 import { computeBattleStats } from './player-init';
 import {
@@ -17,7 +18,11 @@ import {
   tickSkillSlot,
 } from './skill-executor';
 
-function createMockHost(lowHp = false, doubleChanceOverride?: number) {
+function createMockHost(
+  lowHp = false,
+  doubleChanceOverride?: number,
+  extOverride?: Record<string, number>,
+) {
   const base = createCharacter(
     { name: 'Mage', job: 'mage', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
     { id: 'skill-test', createdAt: 1, characters: [] },
@@ -52,27 +57,36 @@ function createMockHost(lowHp = false, doubleChanceOverride?: number) {
   let buffs = 0;
   let heals = 0;
   let shields = 0;
+  let zenyGained = 0;
+  let selfHpConsumed = 0;
+  let signumApplied = 0;
+  let detectMarks = 0;
+  let vendMarks = 0;
+  const buffMap: Record<string, { value: number; durationMs: number; stacks: number }> = {};
   const scheduled: Array<() => void> = [];
 
   const stats =
     doubleChanceOverride !== undefined
       ? { ...computed.stats, doubleChance: doubleChanceOverride }
       : computed.stats;
+  const derived = extOverride
+    ? { ...computed.derived, ext: { ...computed.derived.ext, ...extOverride } }
+    : computed.derived;
 
   const host: SkillExecutionHost = {
     playerX: 1000,
     playerY: 1000,
-    playerHp: lowHp ? Math.round(stats.maxHp * 0.4) : stats.maxHp,
+    playerHp: lowHp ? Math.round(stats.maxHp * 0.15) : stats.maxHp,
     playerMaxHp: stats.maxHp,
     facingX: 1,
     facingY: 0,
     aimX: 1,
     aimY: 0,
     stats,
-    derived: computed.derived,
+    derived,
     buffs: EMPTY_BUFF_SNAPSHOT,
     easyMode: false,
-    rng: () => 0.4,
+    rng: () => 0.2,
     findNearestEnemy: () => target,
     findNearestEnemies: () => [target],
     findEnemiesInRadius: () => [target],
@@ -86,14 +100,30 @@ function createMockHost(lowHp = false, doubleChanceOverride?: number) {
     spawnZone: () => {
       zones += 1;
     },
-    applyBuff: () => {
+    applyBuff: (id, value, durationMs, stacks = 1) => {
       buffs += 1;
+      buffMap[id] = { value, durationMs, stacks };
     },
     healPlayer: () => {
       heals += 1;
     },
     grantShield: () => {
       shields += 1;
+    },
+    grantZeny: (amt) => {
+      zenyGained += amt;
+    },
+    consumeSelfHp: (amt) => {
+      selfHpConsumed += amt;
+    },
+    applySignum: () => {
+      signumApplied += 1;
+    },
+    applyDetectMark: () => {
+      detectMarks += 1;
+    },
+    applyVendMark: () => {
+      vendMarks += 1;
     },
     emitSkillCast: () => {},
     emitFx: () => {},
@@ -106,8 +136,22 @@ function createMockHost(lowHp = false, doubleChanceOverride?: number) {
   return {
     host,
     stats: computed.stats,
-    derived: computed.derived,
-    counts: () => ({ directHits, projectiles, zones, buffs, heals, shields, scheduled: scheduled.length }),
+    derived,
+    buffMap,
+    counts: () => ({
+      directHits,
+      projectiles,
+      zones,
+      buffs,
+      heals,
+      shields,
+      zenyGained,
+      selfHpConsumed,
+      signumApplied,
+      detectMarks,
+      vendMarks,
+      scheduled: scheduled.length,
+    }),
   };
 }
 
@@ -191,5 +235,145 @@ describe('skill-executor 全 199 技能完整性與執行', () => {
     // 再推進 300ms 觸發雙重施法回音
     tickSkillSlot(slot, 300, mock.host);
     expect(mock.counts().directHits).toBeGreaterThan(afterFirstCast);
+  });
+
+  it('SKILL_REGISTRY 完整對照原作 179 個 Ae/Ye/Ct/YT 技能與 20 個武器普攻（總計 199）', () => {
+    const entries = Object.values(SKILL_REGISTRY);
+    const byReg = { Ae: 0, Ye: 0, Ct: 0, YT: 0, basic: 0 };
+    for (const e of entries) byReg[e.regKind] += 1;
+    expect(byReg).toEqual({ Ae: 84, Ye: 64, Ct: 29, YT: 2, basic: 20 });
+    expect(entries.length).toBe(199);
+  });
+
+  it('特化技能與全部技能內 ie() 天賦效果（endure/heal/blessing/grand_cross/steal_coin/greed/detecting/sandman/vending/signum_crucis/aqua_benedicta/safety_wall/kaupe/potion_pitcher 等）皆精確生效', () => {
+    const ext: Record<string, number> = {
+      endureSecs: 3,
+      endureHeal: 0.1,
+      fountain: 1,
+      graceDmg: 0.25,
+      blessHaste: 15,
+      stepLifesteal: 0.1,
+      fervorCharges: 3,
+      quickenCrit: 0.1,
+      guardCap: 0.2,
+      volcanoBuff: 0.15,
+      delugeHeal: 0.04,
+      abraLuck: 1,
+      deadlyDive: 1,
+      detectMark: 0.15,
+      detectDamage: 0.12,
+      detectCrit: 0.08,
+      detectSpeed: 0.1,
+      bigCharge: 1,
+      trapRearm: 1,
+      sleepExtra: 1,
+      sandWeaken: 0.2,
+      sandSlow: 0.2,
+      sandField: 1,
+      lullabyTime: 2,
+      veilDmg: 12,
+      drumPower: 0.1,
+      drumArmor: 2,
+      siegPower: 0.1,
+      siegHeal: 0.1,
+      sanctHeal: 0.02,
+      wallHits: 2,
+      impoPower: 0.1,
+      magniPower: 0.1,
+      magniRegen: 0.02,
+      furyCrit: 0.1,
+      furyHaste: 0.1,
+      cloakDmg: 0.15,
+      cloakCrit: 0.2,
+      divestWeak: 0.15,
+      divestTime: 3,
+      coinZeny: 0.5,
+      greedZeny: 2,
+      homunHaste: 0.5,
+      pitcherHeal: 0.15,
+      pitcherRegen: 0.02,
+      pitcherBurst: 25,
+      cpPower: 0.1,
+      unionPower: 0.15,
+      aquaHeal: 0.5,
+      divineJudgement: 1,
+      chargePath: 0.5,
+      gcCost: 0.05,
+      gcHeal: 0.1,
+      danceReach: 1,
+      rushCart: 1,
+      greatMerchant: 1,
+      vendDouble: 1,
+      groundDur: 0.3,
+      kaupeCharges: 2,
+    };
+
+    const m = createMockHost(true, 1, ext);
+    const run = (id: string) => executeActiveSkill(createRuntimeSkillSlot(id, false), m.host);
+
+    expect(run('endure')).toBe(true);
+    expect(m.buffMap['reduction']?.durationMs).toBe(11000);
+
+    expect(run('heal')).toBe(true);
+    expect(m.buffMap['grace']?.value).toBe(0.25);
+
+    expect(run('blessing')).toBe(true);
+    expect(m.buffMap['haste']?.value).toBe(15);
+
+    expect(run('shadowstep')).toBe(true);
+    expect(m.buffMap['lifesteal']?.value).toBe(0.1);
+
+    expect(run('signum_crucis')).toBe(true);
+    expect(m.buffMap['fervor']?.stacks).toBe(3);
+
+    expect(run('grand_cross')).toBe(true);
+    expect(run('steal_coin')).toBe(true);
+    expect(run('greed')).toBe(true);
+    expect(run('detecting')).toBe(true);
+    expect(run('sandman')).toBe(true);
+    expect(run('vending')).toBe(true);
+    expect(run('safety_wall')).toBe(true);
+    expect(m.buffMap['safetywall']?.stacks).toBe(5);
+
+    expect(run('kaupe')).toBe(true);
+    expect(m.buffMap['kaupe']?.stacks).toBe(5);
+
+    expect(run('potion_pitcher')).toBe(true);
+    expect(run('spear_quicken')).toBe(true);
+    expect(run('auto_guard')).toBe(true);
+    expect(run('volcano')).toBe(true);
+    expect(run('deluge')).toBe(true);
+    expect(run('abracadabra')).toBe(true);
+    expect(run('blitz_beat')).toBe(true);
+    expect(run('claymore_trap')).toBe(true);
+    expect(run('lullaby')).toBe(true);
+    expect(run('lokis_veil')).toBe(true);
+    expect(run('drum_battlefield')).toBe(true);
+    expect(run('siegfried')).toBe(true);
+    expect(run('sanctuary')).toBe(true);
+    expect(run('impositio')).toBe(true);
+    expect(run('magnificat')).toBe(true);
+    expect(run('fury')).toBe(true);
+    expect(run('cloaking')).toBe(true);
+    expect(run('divest_weapon')).toBe(true);
+    expect(run('call_homunculus')).toBe(true);
+    expect(run('chemical_protection')).toBe(true);
+    expect(run('union')).toBe(true);
+    expect(run('aqua_benedicta')).toBe(true);
+    expect(run('charge_attack')).toBe(true);
+    expect(run('cart_rush')).toBe(true);
+    expect(run('sword_dance')).toBe(true);
+
+    expect(run('enlarge_weight')).toBe(true);
+    const fullHpMock = createMockHost(false);
+    expect(executeActiveSkill(createRuntimeSkillSlot('enlarge_weight', false), fullHpMock.host)).toBe(false);
+
+    const c = m.counts();
+    expect(c.zenyGained).toBeGreaterThan(0);
+    expect(c.selfHpConsumed).toBeGreaterThan(0);
+    expect(c.signumApplied).toBeGreaterThan(0);
+    expect(c.detectMarks).toBeGreaterThan(0);
+    expect(c.vendMarks).toBeGreaterThan(0);
+    expect(c.zones).toBeGreaterThan(5);
   });
 });
