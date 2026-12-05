@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  COSMETIC_CATALOG, applyCosmeticAppearance, cosmeticDefinition, festivalCosmeticIds, grantCosmetics,
+  nextTowerCosmetic, unlockKillCosmetics, unlockLootCosmetics, wearCosmetic, wornCosmetics,
+} from '../index';
+import type { CosmeticCollection, CosmeticDefinition } from '../index';
+
+const empty: CosmeticCollection = { owned: [], worn: {} };
+
+describe('外觀收藏規則', () => {
+  it('完整收錄 216 項外觀與 22 項首領擊殺獎勵', () => {
+    expect(COSMETIC_CATALOG).toHaveLength(216);
+    expect(new Set(COSMETIC_CATALOG.map(({ id }) => id)).size).toBe(216);
+    expect(COSMETIC_CATALOG.filter(({ kills }) => kills)).toHaveLength(22);
+    expect(cosmeticDefinition(2270)).toMatchObject({ slot: 'head_low', ball: 0 });
+  });
+
+  it('合併首領群組計數，在 200 次時解鎖，並依掉落表解鎖', () => {
+    expect(unlockKillCosmetics(empty, { tarou_bite: 100, tarou_plague: 99 })).toBe(empty);
+    const unlocked = unlockKillCosmetics(empty, { tarou_bite: 100, tarou_plague: 99, tarou_burrow: 1 });
+    expect(unlocked.owned).toEqual([19999]);
+    expect(unlockLootCosmetics(unlocked, [1104, 1104, 2270, 0]).owned).toEqual([19999, 1104]);
+  });
+
+  it('依節慶球列出獎勵，並優先選取較低樓層的未取得獎勵', () => {
+    expect(festivalCosmeticIds(0)).toContain(2270);
+    expect(festivalCosmeticIds(1)).not.toContain(2270);
+    expect(nextTowerCosmetic(empty, 100)).toBeUndefined();
+    const tower: readonly CosmeticDefinition[] = [
+      { id: 2, slot: 'head_mid', tower: 2 }, { id: 1, slot: 'head_top', tower: 1 },
+    ];
+    expect(nextTowerCosmetic(empty, 2, tower)).toBe(1);
+    expect(nextTowerCosmetic({ ...empty, owned: [1] }, 2, tower)).toBe(2);
+  });
+
+  it('雙向排除互斥頭飾，且各角色的穿戴狀態獨立', () => {
+    const owned = grantCosmetics(empty, [2270, 18655, 5367]);
+    const low = wearCosmetic(owned, 'char-1', 'head_low', 2270);
+    const mid = wearCosmetic(low, 'char-1', 'head_mid', 18655);
+    const covered = wearCosmetic(mid, 'char-1', 'head_top', 5367);
+    expect(wornCosmetics(covered, 'char-1')).toEqual({ head_top: 5367 });
+    expect(wornCosmetics(covered, 'char-2')).toEqual({});
+    expect(wornCosmetics(wearCosmetic(covered, 'char-1', 'head_low', 2270), 'char-1')).toEqual({ head_low: 2270 });
+    expect(wearCosmetic(owned, 'char-1', 'head_top', 2270)).toBe(owned);
+  });
+
+  it('保留隱藏值 0 並依圖檔是否存在套用外觀', () => {
+    const owned = grantCosmetics(empty, [5367]);
+    expect(wearCosmetic(owned, 'char-1', 'weapon', 0)).toBe(owned);
+    const hidden = wearCosmetic(owned, 'char-1', 'head_mid', 0);
+    expect(wornCosmetics(hidden, 'char-1')).toEqual({ head_mid: 0 });
+    const equipment = { headTop: 10, headMid: 20, headLow: 30 };
+    expect(applyCosmeticAppearance(equipment, { head_top: 5367 }, () => true)).toEqual({ headTop: 5367 });
+    expect(applyCosmeticAppearance(equipment, { head_top: 5367, head_mid: 0 }, () => false))
+      .toEqual({ headTop: 10, headLow: 30 });
+  });
+});
