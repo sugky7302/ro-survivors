@@ -15,5 +15,5 @@
 | 頭目狂暴：原作期限到時發流星雨通告；同組頭目被擊殺時，其他頭目移速 ×1.2、傷害 ×1.25，並呼叫 `bossBrains.enrage`。目前到期時改為移速 ×1.3、傷害 ×1.5。 | `Co.killEnemy`；t26 第 24 批 | battle |
 | 稀有掉落揭曉：原作 `Co.collect` 進入 `state="reveal"`，`#drop-reveal` 依佇列顯示；目前只有一般 `pickup` 事件。 | `Co.collect`、`nextReveal` | battle |
 | 塔戰：起始波次、最佳波次寫回、塔詛咒的連擊縮短，隨 t28 第 26 批確認。 | `Gg`、`ju`；t26 第 24 批 | battle |
-| `src/index.html` 仍從 Google Fonts 載入字型。單機版離線時會改用後備字型；考慮把字型檔放進專案。 | t26 第 24 批 | app |
 | Wiki 只移植了一部分：原作 `main-B5fPZH1M.js` 有 563 個行內五語 `S()` 文字，其中 400 個不在新專案中，多數是 Wiki 的章節內容（例如「El ciclo de una partida」、「Jefes y MVP」）。 | 2026-12-06 掃描 | wiki |
+| 技能升級卡的數量上限沒有移植：原作 `countStep` 依單位分別封頂，投射物類 +3（`NU`，只限 `Tw` 清單的技能）、脈衝類 `Math.min(4, pulseRoom())`（`GU`）、目標類 +4（`Rw`）、`zw` 清單為 0；新版 `rollSkillUpgrade` 只用 `UPGRADE_ASPECT_SPECS.count.max` 一個上限。常數已放在 `@entities/skill` 的 `CARD_*_CAP`。 | soul_linker `countCardCap`、`targetCardCap`、`pulseRoom` | battle |
