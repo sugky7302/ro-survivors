@@ -65,9 +65,8 @@
     "reason": "Wiki 內容移植未完成（待 wave31 補章節後移除）",
     "values": {
       "text:RO Survivors ·": 1,
-      "text:HP/s": 1,
-      "text:· DEF → DR": 1,
       "text:分解粉塵（Q0~Q4）：": 1,
+      "text:HP/s": 1,
       "text:Egg #": 1
     }
   }

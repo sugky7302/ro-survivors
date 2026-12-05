@@ -216,7 +216,23 @@ import {
               <p>{{ 'El doble casteo hace que una skill o un ataque salga dos veces seguidas sin gastar otro enfriamiento.' | translate }}</p>
             }
             @case ('curves') {
-              <h3>{{ sectionTitle('curves') }} · DEF → DR</h3>
+              <h3>{{ 'Valores decrecientes' | translate }}</h3>
+              <p>{{ 'Apilar un solo bonus rinde cada vez menos' | translate }}</p>
+              <p>{{ 'Muchas estadísticas no suman en línea recta: los primeros puntos rinden mucho y los siguientes cada vez menos. Así ninguna build puede romper el juego apilando una sola cosa, y repartir suele salir a cuenta.' | translate }}</p>
+              <h4>{{ 'Topes' | translate }}</h4>
+              <div class="wk-topes">
+                @for (t of curveTops; track t.label) {
+                  <div class="wk-tope">
+                    <b>{{ t.label | translate }}</b>
+                    <span class="wk-tope-v">{{ t.tope }}</span>
+                    @if (t.note) {
+                      <small>{{ t.note | translate }}</small>
+                    }
+                  </div>
+                }
+              </div>
+              <p [innerHTML]="'Los bonus de daño, de crítico, de vida o de área de distintas fuentes se <b>suman</b> entre sí antes de aplicarse. La Celeridad y la rapidez de casteo también se suman, pero luego pasan por su curva. Las piezas de cofre de enfriamiento se encadenan: dos de −16% y −12% dejan el enfriamiento en el 74%, no en el 72%.' | translate"></p>
+              <h4>{{ 'DEF del equipo' | translate }}</h4>
               <p class="muted">{{ 'DR(def) = def / (def + 80), límite 60%.' | translate }}</p>
               <svg class="wk-chart" viewBox="0 0 360 150" [attr.aria-label]="'Reducción de daño' | translate">
                 <line x1="30" y1="125" x2="345" y2="125" stroke="#c3cee8" />
@@ -230,6 +246,25 @@ import {
                 <text x="34" y="24" font-size="10" fill="#6c7896">60%</text>
                 <text x="34" y="138" font-size="10" fill="#6c7896">{{ 'DEF 0 → 200' | translate }}</text>
               </svg>
+            }
+
+            @case ('survival') {
+              <h3>{{ 'Defensa y estados' | translate }}</h3>
+              <h4>{{ 'Estados alterados' | translate }}</h4>
+              @for (s of survivalStates; track s.name) {
+                <div class="wk-step">
+                  <span class="wk-step-icon">{{ s.icon }}</span>
+                  <div><b>{{ s.name | translate }}</b><p>{{ s.desc | translate }}</p></div>
+                </div>
+              }
+              <h4>{{ 'Aguantar la horda' | translate }}</h4>
+              <p [innerHTML]="'Antes de nada se tira el <b>Flee</b>: si esquivas, el golpe no hace nada (verás «Miss»). Después la <b>armadura</b> resta un número fijo a cada golpe (muy fuerte contra monstruos débiles), la <b>reducción</b> quita un porcentaje (tope 60%) y la <b>DEF</b> del equipo otro porcentaje aparte.' | translate"></p>
+              <h4>{{ 'Curarse' | translate }}</h4>
+              <p>{{ 'Regeneración' | translate }} — {{ '0,1 HP/s por punto de VIT, más la de equipo y cofres (algunas solo quieto o solo moviéndote)' | translate }}</p>
+              <p>{{ 'Carne' | translate }} — {{ 'Cura un 15% de la vida máxima (mínimo 30). La sueltan un 1,5% de los monstruos, las élites siempre y los jefes una doble. Si llevas 45 s sin carne y vas mal de vida, la siguiente muerte la suelta seguro.' | translate }}</p>
+              <p>{{ 'Subir de nivel' | translate }} — {{ 'Cada nivel de partida cura un 30% de la vida máxima.' | translate }}</p>
+              <p>{{ 'Robo de vida' | translate }} — {{ 'Cura una parte del daño que haces, hasta un 3% de tu vida por segundo.' | translate }}</p>
+              <p>{{ 'Revivir' | translate }} — {{ 'Algunos objetos y talentos te levantan con toda la vida una vez por partida.' | translate }}</p>
             }
 
             @case ('quality') {
@@ -415,6 +450,11 @@ import {
     .wk-stat b { font-size: 13px; }
     .wk-stat small { color: var(--ro-text, #24304f); font-size: 11px; }
     .wk-note { font-size: 12px; color: var(--ro-text, #24304f); margin: 6px 0; }
+    .wk-topes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; margin: 8px 0; }
+    .wk-tope { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 1px solid var(--ro-border, #6b7ba8); border-radius: 8px; }
+    .wk-tope b { font-size: 13px; }
+    .wk-tope-v { font-weight: 800; color: #3a5bb4; }
+    .wk-tope small { color: var(--ro-text, #24304f); font-size: 11px; }
     .wiki-window {
       width: min(860px, calc(100vw - 24px));
       max-height: calc(100dvh - 32px);
@@ -693,7 +733,7 @@ export class WikiDialogComponent {
   readonly startCards = [    { icon: '🏰', title: 'La plaza', desc: 'Prontera es tu base. Aquí hablas con los NPCs, repartes stats y talentos, equipas lo que has conseguido y quedas con otros jugadores.' },
     { icon: '🗺️', title: 'La expedición', desc: 'El Capitán de expediciones te lleva a un stage. Cada partida empieza a nivel 1 de partida, sin skills salvo el ataque básico.' },
     { icon: '⚔️', title: 'Sobrevivir', desc: 'Solo te mueves: el ataque básico y las skills se lanzan solos en cuanto están listos y tienen a alguien a su alcance.' },
-    { icon: '💎', title: 'Subir de nivel', desc: 'Los monstruos sueltan gemas de EXP. Cada nivel de partida eliges una de 3 cartas: una skill nueva o una mejora de las que ya tienes.' },
+    { icon: '💎', title: 'Subir de nivel', desc: 'Los monstruos sueltan gemas de EXP. Cada nivel de partida eliges una de 3 cartas: una skill nueva (hasta 4 huecos en 1st job, 5 en 2nd job) o una mejora de las que ya tienes.' },
     { icon: '🎁', title: 'Cofres', desc: 'Las élites sueltan cofres. Abrirlos cuesta zeny y te dan piezas de partida (pociones, elixires, bendiciones, platos y Artefactos).' },
     { icon: '👑', title: 'Jefes y MVP', desc: 'Los minijefes salen a su minuto y el MVP al final. Vencer al MVP abre el siguiente stage para ese personaje.' },
     { icon: '📈', title: 'Progreso', desc: 'Al acabar te llevas EXP de personaje (Base Lv y Job Lv), el equipo y las cartas que hayas cogido. Eso es lo que te hace más fuerte para el siguiente intento.' },
@@ -716,15 +756,43 @@ export class WikiDialogComponent {
     { icon: '💪', label: '× Poder', desc: 'ATK cuerpo a cuerpo, ATK a distancia o MATK, según la skill' },
     { icon: '🔥', label: '× Daño', desc: 'bonus de daño del equipo, cofres y talentos, × nivel de partida, × buffs' },
     { icon: '🎲', label: '× 90–110%', desc: 'variación aleatoria de cada golpe' },
-    { icon: '💥', label: '× Crítico', desc: 'crítico' },
+    { icon: '💥', label: '× Crítico', desc: 'si es crítico: ×1,6 de base, más el daño crítico que sumes' },
     { icon: '🎯', label: '× Objetivo', desc: 'jefes, élites, no-muertos, marcados, envenenados, petrificados…' },
-    { icon: '✨', label: '× Elemento', desc: 'elemento' },
+    { icon: '✨', label: '× Elemento', desc: '×1,5 si el elemento de la skill le gana al del monstruo y ×0,75 si es el mismo (agua, fuego, tierra, viento o sagrado). Agua > Fuego > Tierra > Viento > Agua; Sagrado > Sombra y No muerto; Fantasma > Fantasma; lo neutro, siempre ×1. El número sale naranja si es eficaz y gris si lo resiste' },
   ] as const;
 
   readonly damageSources = [
     { icon: '⚔️', label: 'Cuerpo a cuerpo', formula: 'ATK equipo + 3 × STR', desc: 'Bash, Mammonite, Envenom, golpes con arma…' },
     { icon: '🏹', label: 'A distancia', formula: 'ATK equipo + STR + 3 × DEX', desc: 'Double Strafe, flechas, shurikens, balas…' },
     { icon: '🔮', label: 'Mágico', formula: 'MATK equipo + 3 × INT', desc: 'Bolts, Soul Strike, Heal, Holy Light…' },
+  ] as const;
+
+  /** 原作 curves 章節（Valores decrecientes）的頂蓋表。 */
+  readonly curveTops = [
+    { label: 'Reducción de daño', tope: '60%', note: '75% contando buffs temporales' },
+    { label: 'Flee', tope: '50%', note: 'AGI 0,2% y LUK 0,1% por punto' },
+    { label: 'Robo de vida', tope: '3% de la vida/s', note: 'lo que pase no cura' },
+    { label: 'Descuento de cofres', tope: '60%', note: '' },
+    { label: 'Área', tope: '+200%', note: 'lo de la partida, curva suave; el equipo y los talentos, enteros encima' },
+    { label: 'Alcance y velocidad', tope: '+200%', note: 'lo de la partida, curva suave; el equipo y los talentos, enteros encima' },
+    { label: '+Proyectiles por cartas', tope: '—', note: 'ataque básico a distancia y Arrow Repel; Deity, talentos y equipo aparte' },
+    { label: '+Pulsos por cartas', tope: '—', note: 'skills con pulsos o andanadas (Arrow Shower, Arrow Rain, Zeny Rain…); talentos, Deity y mejoras de la Endless Tower aparte' },
+    { label: '+Objetivos por cartas', tope: '—', note: 'todas las skills; talentos, Deity y mejoras de la Endless Tower aparte' },
+    { label: 'Perforación', tope: '75% (8 enemigos más)', note: 'es una probabilidad por enemigo: 2–10% por carta, 10% el Deity, 20% el Archer con arco' },
+    { label: 'Enfriamiento', tope: 'nunca 0', note: 'cada punto rinde menos' },
+  ] as const;
+
+  /** 原作 survival 章節（Defensa y estados）的九種異常狀態。 */
+  readonly survivalStates = [
+    { icon: '💫', name: 'Aturdir', desc: 'El monstruo se queda quieto sin atacar. Los jefes no se aturden.' },
+    { icon: '❄️', name: 'Congelar', desc: 'Lo deja helado sin moverse. Los jefes no se congelan. Algunas skills pegan más a los congelados.' },
+    { icon: '🐢', name: 'Ralentizar', desc: 'Anda más despacio. Funciona también con los jefes.' },
+    { icon: '🌫️', name: 'Cegar', desc: 'Se desorienta y deja de perseguirte bien.' },
+    { icon: '☠️', name: 'Veneno', desc: 'Daño en el tiempo. Los venenos de skills distintas no se suman: solo hace daño el más fuerte, salvo con talentos que digan lo contrario. El de las skills físicas sale de su daño y su ATK, y cada punto de INT repartido le suma un 2 % (la INT del equipo no cuenta): repartir STR e INT rinde más que ir solo a STR.' },
+    { icon: '🔥', name: 'Quemadura', desc: 'Daño de fuego en el tiempo durante 10 s.' },
+    { icon: '🩸', name: 'Sangrado', desc: 'Reparte parte del daño del golpe en 3 s.' },
+    { icon: '🗿', name: 'Petrificar', desc: 'Lo convierte en piedra; con talentos, los petrificados reciben más daño.' },
+    { icon: '↔️', name: 'Empujar', desc: 'Lo aparta de ti. Los jefes no se empujan.' },
   ] as const;
 
   constructor() {
