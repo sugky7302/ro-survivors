@@ -66,19 +66,18 @@
         <b>{{ 'Calidad de los efectos' | translate }}</b>
         <select
           #effectSelect
-          [value]="current().fxQuality"
           (change)="value('fxQuality', effectSelect.value)"
         >
           @for (option of quality; track option) {
-            <option [value]="option">{{ qualityLabels[option] | translate }}</option>
+            <option [value]="option" [selected]="option === current().fxQuality">{{ qualityLabels[option] | translate }}</option>
           }
         </select>
       </label>
       <label class="opt-row">
         <b>{{ 'Resolución' | translate }}</b>
-        <select #res [value]="current().resolution" (change)="value('resolution', res.value)">
+        <select #res (change)="value('resolution', res.value)">
           @for (option of quality; track option) {
-            <option [value]="option">{{ qualityLabels[option] | translate }}</option>
+            <option [value]="option" [selected]="option === current().resolution">{{ qualityLabels[option] | translate }}</option>
           }
         </select>
       </label>
