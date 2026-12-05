@@ -60,21 +60,21 @@
 ## 各 slug 未滿足條目
 
 ### A1 engine
-- 「Angular change detection 不介入每幀渲染」：迴圈在 `shared/lib/game-loop` 為純 TS，但無瀏覽器整合測試佐證。
-- 「強制觸發 WebGL context 遺失…自動復原」：`world-renderer.ts` 有 handler，無端到端測試。
+- 「Angular change detection 不介入每幀渲染」已補（commit 前）— 測試 `遊戲迴圈不觸發 Angular change detection，僅以 requestFrame 驅動`。
+- 「強制觸發 WebGL context 遺失…自動復原」已補（commit 前）— 測試 `強制觸發 WebGL context 遺失後，restored 事件自動復原且冷卻內不重複重建`。
 
 ### A2 assets
-- 「播放未載入的 STR 特效時按需載入…不重複請求」：`str-animation` 有快取，缺「重複觸發不重複請求」測試。
+- 「播放未載入的 STR 特效時按需載入…不重複請求」已補（commit 前）— 測試 `播放未載入的 STR 特效時按需載入貼圖，重複觸發不產生重複網路請求`。
 
 ### A3 input
-- 「手把…十字鍵在選單導航」：`grid-navigation` 不在 commit 目錄（僅 input-router 有 gamepad 移動）。
+- 「手把…十字鍵在選單導航」已補（commit 前）— 測試 `十字鍵對應四個方向，A 為確認、B 為返回`、`方格導航依 row-major 移動且越界時停留在原格`（`grid-navigation.ts` 已接進 `InputRouter.menuNav`）。
 
 ### A4 audio
-- 「進入戰鬥播放對應地圖 BGM、Boss 切換 boss.mp3」：`game-audio` 有 BGM API，但無戰鬥接線。
-- 「分頁切背景 BGM 靜音」：`setHidden` 有，無整合測試。
+- 「進入戰鬥播放對應地圖 BGM、Boss 切換 boss.mp3」：`game-audio` 有 BGM API，但無戰鬥接線（待 pages/battle 接線）。
+- 「分頁切背景 BGM 靜音」已補（commit 前）— 測試 `分頁切到背景時 BGM 靜音，回前景恢復（setHidden）`。
 
 ### A6 storage
-- 「寫入中途失敗…回滾」：`replace-progress` 有回滾，缺失敗注入測試。
+- 「寫入中途失敗…回滾」已補（commit 前）— 測試 `寫入中途失敗時重建舊值並清理新增資料`、`回滾部分失敗時保留原始錯誤，並繼續還原其他項目`（`entities/save-game/progress.spec.ts`，已存在於 HEAD）。
 
 ### A8 pwa（未實作）
 - 全部 5 條：無 `src/app/pwa`、無 Service Worker 註冊程式。

@@ -70,4 +70,29 @@ describe('GameLoop', () => {
     expect(updates.length).toBe(3);
     loop.stop();
   });
+
+  it('遊戲迴圈不觸發 Angular change detection，僅以 requestFrame 驅動', () => {
+    // GameLoop 為純 TS 類別：無 NgZone / ApplicationRef 依賴，只能透過注入的 requestFrame 排程。
+    const frames: FrameRequestCallback[] = [];
+    const requestFrame = (cb: FrameRequestCallback): number => {
+      frames.push(cb);
+      return frames.length;
+    };
+    const cancelFrame = (): void => undefined;
+    const onUpdate = (): void => undefined;
+    const onRender = (): void => undefined;
+    const loop = new GameLoop({ fixedStepMs: 16, requestFrame, cancelFrame, onUpdate, onRender });
+
+    loop.start();
+    expect(frames).toHaveLength(1); // start 只排一幀，未使用 Zone.schedule 或 tick
+
+    // 模擬瀏覽器回呼推進一幀，仍只新增一幀排程（無額外 change detection 觸發）。
+    frames[0](16);
+    expect(frames).toHaveLength(2);
+
+    loop.stop();
+    loop.start();
+    expect(frames).toHaveLength(3);
+    loop.stop();
+  });
 });

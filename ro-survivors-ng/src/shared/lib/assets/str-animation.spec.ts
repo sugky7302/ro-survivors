@@ -123,4 +123,30 @@ describe('assets/str-animation', () => {
       'assets/str/str_meteor1/t2.png',
     ]);
   });
+
+  it('播放未載入的 STR 特效時按需載入貼圖，重複觸發不產生重複網路請求', async () => {
+    let fetchCount = 0;
+    let imageLoads = 0;
+    const loader = new StrAssetLoader(
+      async () => {
+        fetchCount++;
+        return { ok: true, status: 200, json: async () => SAMPLE_STR };
+      },
+      async (url) => {
+        imageLoads++;
+        return { src: url } as HTMLImageElement;
+      },
+    );
+
+    // 第一次：按需載入 str.json 與貼圖。
+    await loader.loadAnimation(SAMPLE_MANIFEST, 'str_meteor1');
+    expect(fetchCount).toBe(1);
+    expect(imageLoads).toBe(3);
+
+    // 第二次：同一特效重複觸發，命中快取，不發起任何新請求。
+    await loader.loadAnimation(SAMPLE_MANIFEST, 'str_meteor1');
+    await loader.loadAnimation(SAMPLE_MANIFEST, 'str_meteor1');
+    expect(fetchCount).toBe(1);
+    expect(imageLoads).toBe(3);
+  });
 });
