@@ -1,12 +1,39 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { describe, expect, it, vi } from 'vitest';
 
 import { TranslateService } from '@shared/lib/i18n';
 import { getJobTalents } from '@entities/talent';
 import { TalentCalculatorPageComponent } from '../index';
 
+vi.mock('three', () => { throw new Error('天賦模擬器不得載入 Three.js'); });
+vi.mock('@shared/lib/world-renderer', () => { throw new Error('天賦模擬器不得載入世界渲染器'); });
+
+function provideTalentRoute() {
+  TestBed.configureTestingModule({ providers: [provideRouter([{
+    path: 'talents',
+    loadComponent: () => import('../index').then((page) => page.TalentCalculatorPageComponent),
+  }])] });
+}
+
 describe('TalentCalculatorPageComponent', () => {
+  it('C9 /talents#sage 與 /talents?job=sage 都開啟賢者三分支', async () => {
+    provideTalentRoute();
+    const harness = await RouterTestingHarness.create();
+    for (const url of ['/talents#sage', '/talents?job=knight', '/talents?job=sage']) {
+      const page = await harness.navigateByUrl(url, TalentCalculatorPageComponent);
+      expect(page.store.selectedJobId()).toBe(url.includes('sage') ? 'sage' : 'knight');
+      expect(harness.routeNativeElement?.querySelectorAll('.tree[data-branch]')).toHaveLength(3);
+    }
+  });
+
+  it('C9 載入天賦模擬器頁面時不載入 Three.js 或 3D 世界渲染器', async () => {
+    provideTalentRoute();
+    const harness = await RouterTestingHarness.create('/talents#sage');
+    expect(harness.routeNativeElement?.querySelector('ro-talent-tree-board')).toBeTruthy();
+    expect(harness.routeNativeElement?.querySelector('canvas')).toBeNull();
+  });
   it('渲染全部 23 個職業切換鈕並支援 50 點模擬、二轉自動鎖定與重置', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([])],

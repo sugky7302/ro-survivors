@@ -101,7 +101,9 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
   template: `
     <div class="trees" (mouseleave)="clearHover()">
       @for (tree of branchVms(); track tree.branch.index) {
-        <section class="tree" [class.off]="tree.dimmed">
+        <section class="tree" [class.off]="tree.dimmed"
+          [class.spec-locked]="requireSpecialization() && tree.dimmed"
+          [attr.data-branch]="tree.branch.index">
           <header class="tree-head">
             @if (branchIconUrl(tree.branch.icon); as iconUrl) {
               <img [src]="iconUrl" alt="" />
@@ -114,6 +116,14 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
 
           @if (tree.branch.desc) {
             <div class="tree-desc">{{ tree.branch.desc | translate }}</div>
+          }
+
+          @if (requireSpecialization() && lockedSpec() === undefined) {
+            <button class="spec-btn" type="button" (click)="selectSpecialization.emit(tree.branch.index)">
+              {{ 'Especializarse en {branch}' | translate: { branch: (tree.branch.name | translate) } }}
+            </button>
+          } @else if (requireSpecialization() && tree.dimmed) {
+            <span class="spec-lock" aria-hidden="true">🔒</span>
           }
 
           <div class="board" [style.height.px]="tree.heightPx">
@@ -418,6 +428,30 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
       filter: grayscale(1) opacity(0.45);
     }
 
+    .spec-btn {
+      align-self: center;
+      margin: 4px 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--ro-blue-3);
+      border-radius: var(--r-xs, 4px);
+      color: var(--ro-text);
+      background: var(--ro-blue-2);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .spec-lock { display: block; text-align: center; }
+    .spec-locked .spec-lock { animation: spec-lock-in 260ms ease-out; }
+
+    @keyframes spec-lock-in {
+      from { opacity: 0; transform: translateY(-8px) scale(1.15); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spec-locked .spec-lock { animation: none; }
+    }
+
     .talent.closed {
       background: #eceff5;
       border-style: dashed;
@@ -498,6 +532,7 @@ export class TalentTreeBoardComponent {
   readonly allocations = input.required<TalentAllocationMap>();
   /** 二轉已鎖定的專精分支索引（0..2 或 undefined） */
   readonly lockedSpec = input<number | undefined>(undefined);
+  readonly requireSpecialization = input(false);
   /** 點擊操作模式：加點或減點 */
   readonly mode = input<TalentBoardMode>('add');
   /** 角色當前穿戴武器類型（供提示警告用） */
@@ -511,6 +546,7 @@ export class TalentTreeBoardComponent {
 
   readonly nodeAllocate = output<string>();
   readonly nodeDeallocate = output<string>();
+  readonly selectSpecialization = output<number>();
 
   readonly hovered = signal<HoveredTooltipState | null>(null);
 
@@ -575,7 +611,7 @@ export class TalentTreeBoardComponent {
         if (rank >= node.maxRank) stateClass = 'maxed';
         else if (rank > 0) stateClass = 'some';
         else if (conflict) stateClass = 'locked closed';
-        else if (!rowOk || !prereqOk || dimmed) stateClass = 'locked';
+        else if (!rowOk || !prereqOk || dimmed || (this.requireSpecialization() && spec === undefined)) stateClass = 'locked';
         else if (canAdd) stateClass = 'can';
 
         return {
@@ -687,6 +723,8 @@ export class TalentTreeBoardComponent {
     if (isRemove) {
       this.nodeDeallocate.emit(node.id);
     } else {
+      const spec = this.lockedSpec();
+      if (this.requireSpecialization() && spec !== node.branch) return;
       this.nodeAllocate.emit(node.id);
     }
   }

@@ -6,12 +6,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   inject,
   OnInit,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { combineLatest } from 'rxjs';
 import {
   getFirstJobs,
   getJob,
@@ -49,9 +52,6 @@ interface JobLineVm {
   selector: 'ro-talent-calculator-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, TalentTreeBoardComponent, TranslatePipe],
-  host: {
-    '(window:hashchange)': 'onHashChange()',
-  },
   template: `
     <div class="calc-shell">
       <main class="calc-main">
@@ -612,6 +612,8 @@ interface JobLineVm {
   `,
 })
 export class TalentCalculatorPageComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(TranslateService);
   private readonly manifestService = inject(AssetManifestService);
 
@@ -665,20 +667,23 @@ export class TalentCalculatorPageComponent implements OnInit {
 
   ngOnInit(): void {
     void this.manifestService.load().catch(() => {});
-    this.syncJobFromLocation();
-  }
-
-  onHashChange(): void {
-    this.syncJobFromLocation();
+    combineLatest([this.route.fragment, this.route.queryParamMap])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([fragment, query]) => {
+        const job = (fragment || query.get('job') || '').toLowerCase();
+        if (!Object.hasOwn(TALENT_JOB_META, job)) return;
+        this.store.selectJob(job);
+        this.hoveredSkill.set(null);
+      });
   }
 
   selectJob(jobId: string): void {
-    if (!(jobId in TALENT_JOB_META)) return;
+    if (!Object.hasOwn(TALENT_JOB_META, jobId)) return;
     this.store.selectJob(jobId);
     this.hoveredSkill.set(null);
     if (typeof window !== 'undefined' && typeof history !== 'undefined') {
       try {
-        history.replaceState(null, '', `#${jobId}`);
+        history.replaceState(history.state, '', `#${jobId}`);
       } catch {
         // 測試或受限環境忽略 history.replaceState 失敗
       }
@@ -713,13 +718,4 @@ export class TalentCalculatorPageComponent implements OnInit {
     return manifest ? resolveManifestIconUrl(manifest, skill.icon) : null;
   }
 
-  private syncJobFromLocation(): void {
-    if (typeof window === 'undefined') return;
-    const hashJob = window.location.hash.replace(/^#/, '').toLowerCase();
-    const queryJob = new URLSearchParams(window.location.search).get('job')?.toLowerCase() ?? '';
-    const candidate = hashJob || queryJob;
-    if (candidate && candidate in TALENT_JOB_META) {
-      this.store.selectJob(candidate);
-    }
-  }
 }
