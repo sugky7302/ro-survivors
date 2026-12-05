@@ -139,12 +139,19 @@ export class BattleScene {
   }
 
   /** 預載玩家紙娃娃。 */
-  async loadPlayerPaperdoll(bodyKey: string, gender: 'm' | 'f', equipment: PaperdollEquipmentAssets): Promise<void> {
+  /** 預載玩家紙娃娃（身體 + 頭部圖層）。 */
+  async loadPlayerPaperdoll(
+    bodyKey: string,
+    gender: 'm' | 'f',
+    hair: number,
+    hairColor: number,
+    equipment: PaperdollEquipmentAssets,
+  ): Promise<void> {
     const body = this.manifest.characters.bodies[bodyKey]?.[gender];
     if (!body) return;
     const bodyAsset = await loadSpriteAsset(body.json);
-    const headRef = this.manifest.characters.heads[gender]?.['default'];
-    const headAsset = headRef ? await loadSpriteAsset(headRef.json) : undefined;
+    const headRef = this.manifest.characters.heads[gender]?.[String(hair)];
+    const headAsset = headRef ? await loadSpriteAsset(headRef.json, hairColor) : undefined;
     const layers = composePaperdollLayers(bodyAsset, headAsset, equipment, 'idle', 0, 0);
     this.playerPaperdoll = { layers, body: bodyAsset };
   }

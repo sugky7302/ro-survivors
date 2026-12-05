@@ -95,6 +95,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.state = this.simulator.init({ character: normalizeCharacter(character), stash, stageId, difficulty });
     this.scene = new BattleScene(this.canvasRef.nativeElement, manifest, this.state.wave.mapId);
     this.scene.resize(this.canvasRef.nativeElement.clientWidth || 1280, this.canvasRef.nativeElement.clientHeight || 800);
+    void this.scene.ready.then(() => {
+      void this.scene?.loadPlayerPaperdoll(
+        character.job,
+        character.look.gender,
+        character.look.hair,
+        character.look.hairColor,
+        { weapon: undefined, shield: undefined, headgear: [], cart: undefined },
+      );
+    });
     this.input = new InputRouter(window, { gamepadEnabled: true });
     this.input.attach();
 
