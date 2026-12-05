@@ -8,13 +8,13 @@ import type { Character } from '@entities/character';
 export function canSkipStageStory(
   storyId: string | undefined,
   character: Character,
-  otherCharacters: readonly Pick<Character, 'id' | 'stagesCleared'>[],
+  otherCharacters: readonly Pick<Character, 'id' | 'stagesCleared' | 'promotion'>[],
 ): boolean {
   if (!storyId) return false;
-  if ((character.stagesCleared ?? []).includes(storyId)) return false;
-  return otherCharacters.some(
-    (other) => other.id !== character.id && (other.stagesCleared ?? []).includes(storyId),
-  );
+  const cleared = (entry: Pick<Character, 'stagesCleared' | 'promotion'>) =>
+    entry.stagesCleared?.includes(storyId) || (storyId === 'prt_castle' && !!entry.promotion);
+  if (character.id === 'dev' || cleared(character)) return false;
+  return otherCharacters.some((other) => other.id !== character.id && other.id !== 'dev' && cleared(other));
 }
 
 /** 本機執行跳過故事：將 storyId 標記於目前角色 stagesCleared（不給予 EXP） */

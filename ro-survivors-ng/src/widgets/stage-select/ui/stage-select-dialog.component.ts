@@ -197,11 +197,11 @@ interface StageRowVm {
             {{ 'Saltar historia' | translate }}
           </button>
         }
-        @if (selectedRow()?.stage?.story) {
+        @if (selectedRow()?.stage?.story || selectedRow()?.stage?.storyOnly) {
           <button
             type="button"
             roButton
-            [disabled]="!selectedRow()?.unlock?.unlocked"
+            [disabled]="!selectedRow()?.unlock?.unlocked || selectedRow()?.unlock?.closed"
             (click)="onLaunch(true)"
           >
             {{ 'Historia' | translate }}
@@ -485,7 +485,7 @@ export class StageSelectDialogComponent {
 
   readonly character = input.required<Character>();
   readonly gearScore = input<number>(0);
-  readonly otherCharacters = input<readonly Pick<Character, 'id' | 'stagesCleared'>[]>([]);
+  readonly otherCharacters = input<readonly Pick<Character, 'id' | 'stagesCleared' | 'promotion'>[]>([]);
 
   readonly launched = output<StageLaunchEvent>();
   readonly storySkipped = output<StageStorySkippedEvent>();
@@ -530,14 +530,14 @@ export class StageSelectDialogComponent {
 
   readonly canSkipStory = computed(() => {
     const row = this.selectedRow();
-    if (!row || !row.unlock.unlocked) return false;
-    return canSkipStageStory(row.stage.story, this.character(), this.otherCharacters());
+    if (!row || !row.unlock.unlocked || row.unlock.closed) return false;
+    return canSkipStageStory(row.stage.story ?? (row.stage.storyOnly ? row.stage.id : undefined), this.character(), this.otherCharacters());
   });
 
   readonly canStartNormal = computed(() => {
     const row = this.selectedRow();
     if (!row) return false;
-    return row.unlock.unlocked && row.unlock.storyOk && !row.unlock.closed;
+    return row.unlock.unlocked && row.unlock.storyOk && !row.unlock.closed && !row.stage.storyOnly;
   });
 
   selectStage(index: number): void {
@@ -567,7 +567,8 @@ export class StageSelectDialogComponent {
   }
 
   onSkipStory(): void {
-    const storyId = this.selectedRow()?.stage.story;
+    const stage = this.selectedRow()?.stage;
+    const storyId = stage?.story ?? (stage?.storyOnly ? stage.id : undefined);
     if (!storyId) return;
     const updated = applySkipStageStory(this.character(), storyId);
     this.storySkipped.emit({ storyId, character: updated });
@@ -575,7 +576,8 @@ export class StageSelectDialogComponent {
 
   onLaunch(isStory: boolean): void {
     const row = this.selectedRow();
-    if (!row) return;
+    if (!row || !row.unlock.unlocked || row.unlock.closed) return;
+    if (isStory ? !(row.stage.story || row.stage.storyOnly) : !this.canStartNormal()) return;
     const savedDiff = this.diffRepo.save(this.difficulty(), true);
     this.difficulty.set(savedDiff);
     const stageId = isStory && row.stage.story ? row.stage.story : row.stage.id;

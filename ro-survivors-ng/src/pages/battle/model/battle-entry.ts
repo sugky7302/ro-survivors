@@ -1,0 +1,58 @@
+import { ACHIEVEMENT_STORAGE_KEY, normalizeAchievements, type AchievementProgress } from '@entities/achievement';
+import { readAccountStash } from '@entities/account-stash';
+import { normalizeCharacter, type CharacterV1 } from '@entities/character';
+import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics } from '@entities/cosmetics';
+import { DEFAULT_DIFFICULTY, type DifficultyConfig } from '@entities/difficulty';
+import { PET_STORAGE_KEY, parsePetCollection } from '@entities/pet';
+import { readProgressValue } from '@entities/save-game';
+import { evaluateStageUnlockById, getSpecialStageById, getStageById, STAGES } from '@entities/stage';
+import { computeCharacterGearScore } from '@widgets/character-panel';
+import type { StoragePort } from '@shared/lib/storage';
+import type { BattleInitConfig, BattleSummary } from './battle-state';
+import type { RunRewards } from '@features/run-progress';
+import { STORY_MAPS, type StoryId } from './story/story-data';
+
+export function battleConfig(
+  storage: StoragePort, roster: readonly CharacterV1[], saved: CharacterV1,
+  stageId: string, difficulty: DifficultyConfig, useIncense: boolean, resuming: boolean,
+): BattleInitConfig | null {
+  const character = normalizeCharacter(saved);
+  const stash = readAccountStash(storage, roster);
+  const story = isStoryId(stageId);
+  const storyParent = STAGES.find((stage) => stage.story === stageId || (stage.storyOnly && stage.id === stageId));
+  const stage = getStageById(stageId);
+  if (!stage && !getSpecialStageById(stageId)) return null;
+  const gated = storyParent ?? stage;
+  if (gated && !resuming) {
+    const unlock = evaluateStageUnlockById({
+      ...character, gearScore: computeCharacterGearScore(character, stash),
+    }, gated.id);
+    if (!unlock?.unlocked || unlock.closed || (!story && !unlock.storyOk)) return null;
+  }
+  const achievements = normalizeAchievements(
+    readProgressValue(storage, ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined,
+    roster.map(normalizeCharacter),
+  );
+  return {
+    achievementProgress: achievements,
+    character, stash, stageId, difficulty: story ? DEFAULT_DIFFICULTY : difficulty, isStory: story, useIncense,
+    pets: parsePetCollection(readProgressValue(storage, PET_STORAGE_KEY)),
+    wornCosmetics: wornCosmetics(parseCosmeticCollection(readProgressValue(storage, COSMETICS_STORAGE_KEY)), saved.id),
+  };
+}
+
+export function isStoryId(id: string): id is StoryId {
+  return Object.hasOwn(STORY_MAPS, id);
+}
+
+export function battleRewards(summary: BattleSummary, completedStory?: string): RunRewards {
+  const mvps = completedStory === 'prt_castle'
+    ? [...new Set([...summary.mvpsDefeated, 'high_orc'])]
+    : summary.mvpsDefeated;
+  return {
+    win: summary.victory, time: summary.elapsedMs / 1000, level: summary.levelReached, kills: summary.kills,
+    stage: summary.stageId, mvps, baseExp: summary.baseExpGained, jobExp: summary.jobExpGained,
+    gear: summary.lootGear, cards: summary.lootCards, eggs: summary.lootEggs, jewels: summary.lootJewels,
+    balls: summary.runBalls, kafra: summary.kafraEarned, killsBy: summary.killsByMonster, completedStory,
+  };
+}

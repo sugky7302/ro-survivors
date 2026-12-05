@@ -1,0 +1,154 @@
+import { inject, Injectable } from '@angular/core';
+import {
+  ACCOUNT_STASH_STORAGE_KEY, isGearInstance, readAccountStash, type GearInstance,
+} from '@entities/account-stash';
+import {
+  CHARACTER_STORAGE_KEY, CharacterRepository, normalizeCharacter, settleCharacterRun, type CharacterRunResult,
+} from '@entities/character';
+import {
+  ACHIEVEMENT_STORAGE_KEY, normalizeAchievements, settleAchievementRun, type AchievementProgress,
+} from '@entities/achievement';
+import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, unlockKillCosmetics, unlockLootCosmetics } from '@entities/cosmetics';
+import { getCardSlotCount } from '@entities/item';
+import { parseJewelKey } from '@entities/jewel';
+import { parsePetCollection, settlePetRun, PET_STORAGE_KEY } from '@entities/pet';
+import { decodeRunSnapshot, discardedRunResult, encodeRunSnapshot, runSnapshotKey, type RunSnapshotV1 } from '@entities/run-session';
+import { readProgressEntries, readProgressValue, replaceProgressEntries } from '@entities/save-game';
+import { getSpecialStageById, getStageById } from '@entities/stage';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { storyPayout, type StoryRewardChoice } from './story-rewards';
+
+export interface RunRewards extends CharacterRunResult {
+  readonly gear: readonly unknown[];
+  readonly cards: readonly number[];
+  readonly eggs: readonly number[];
+  readonly jewels?: readonly unknown[];
+  readonly balls?: readonly number[];
+  readonly kafra?: number;
+  readonly killsBy?: Readonly<Record<string, number>>;
+  readonly completedStory?: string;
+  readonly storyChoice?: StoryRewardChoice;
+}
+
+@Injectable({ providedIn: 'root' })
+export class RunProgress {
+  private readonly storage = inject(LOCAL_STORAGE_PORT);
+  private readonly characters = inject(CharacterRepository);
+
+  read(characterId: string): RunSnapshotV1 | null {
+    const raw = this.storage.read(runSnapshotKey(characterId));
+    return raw === null ? null : decodeRunSnapshot(raw);
+  }
+
+  suspend(characterId: string, snapshot: RunSnapshotV1): void {
+    this.storage.write(runSnapshotKey(characterId), encodeRunSnapshot(snapshot));
+  }
+
+  discard(characterId: string): RunSnapshotV1 | null {
+    const snapshot = this.read(characterId);
+    if (!snapshot) return null;
+    const run = discardedRunResult(snapshot);
+    this.settle(characterId, {
+      ...run, gear: run.loot, kafra: 0,
+    });
+    return snapshot;
+  }
+
+  skipStory(characterId: string, stage: string, choice: StoryRewardChoice): void {
+    if (stage !== 'sunken_story' && stage !== 'prt_castle') return;
+    const roster = this.characters.read();
+    const cleared = (character: (typeof roster)[number]) => character.stagesCleared?.includes(stage) ||
+      (stage === 'prt_castle' && !!character.promotion);
+    const character = roster.find(({ id }) => id === characterId);
+    if (!character || cleared(character) || !roster.some((entry) => entry.id !== characterId && entry.id !== 'dev' && cleared(entry))) return;
+    const finalBoss = (getStageById(stage) ?? getSpecialStageById(stage))?.mvp?.id;
+    this.settle(characterId, {
+      completedStory: stage, storyChoice: choice, stage, skipped: true, win: true,
+      level: 1, time: 0, kills: 0, baseExp: 0, jobExp: 0,
+      mvps: finalBoss ? [finalBoss] : [], gear: [], cards: [], eggs: [],
+    }, false);
+  }
+
+  settle(characterId: string, rewards: RunRewards, consumeSnapshot = true): void {
+    const roster = this.characters.read();
+    const savedCharacter = roster.find(({ id }) => id === characterId);
+    if (!savedCharacter) return;
+
+    const stage = rewards.stage;
+    const stageFinalBoss = stage ? (getStageById(stage) ?? getSpecialStageById(stage))?.mvp?.id : undefined;
+    const character = settleCharacterRun(normalizeCharacter(savedCharacter), {
+      ...rewards, stageFinalBoss, countMvps: stage !== 'sunken_story' && stage !== 'mvp_arena',
+    });
+    const story = rewards.completedStory;
+    const payout = story ? storyPayout(normalizeCharacter(savedCharacter), story, rewards.storyChoice ?? {}) : undefined;
+    const updatedCharacter = story ? {
+      ...character,
+      stagesCleared: [...new Set([...(character.stagesCleared ?? []), story])],
+      ...(payout?.weapon && { storyWeapon: true, storyWeaponIds: [payout.weapon] }),
+      ...(payout?.promotion && { promotion: payout.promotion }),
+    } : character;
+    const stash = readAccountStash(this.storage, roster);
+    const gear = [...rewards.gear, ...(payout?.gear ?? [])].flatMap((entry) => {
+      const item = gearFromRun(entry);
+      return item ? [{ ...item, uid: globalThis.crypto.randomUUID(), isNew: true }] : [];
+    });
+    const cards = { ...stash.cards };
+    for (const id of rewards.cards) {
+      if (Number.isSafeInteger(id) && id >= 0) cards[id] = (cards[id] ?? 0) + 1;
+    }
+    const jewels = { ...stash.jewels };
+    for (const key of rewards.jewels ?? []) {
+      if (typeof key === 'string' && parseJewelKey(key)?.color === 'g') {
+        jewels[key] = (jewels[key] ?? 0) + 1;
+      }
+    }
+    const materials = { ...stash.materials };
+    // 原作節慶掉落使用三種龍珠的索引。
+    const ballItemIds = [25761, 25764, 25759];
+    for (const ball of rewards.balls ?? []) {
+      const id = ballItemIds[ball];
+      if (id !== undefined) materials[id] = (materials[id] ?? 0) + 1;
+    }
+    const entries = new Map(readProgressEntries(this.storage));
+    entries.set(CHARACTER_STORAGE_KEY, JSON.stringify(roster.map((entry) => entry.id === characterId ? updatedCharacter : entry)));
+    entries.set(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({
+      ...stash, inventory: [...stash.inventory, ...gear], cards, jewels, materials, kafra: stash.kafra + (rewards.kafra ?? 0),
+      unlocks: [...new Set(story === 'sunken_story' ? [...stash.unlocks, 'gunslinger'] : stash.unlocks)],
+    }));
+    if (rewards.eggs.length || updatedCharacter.pet) {
+      const pets = parsePetCollection(readProgressValue(this.storage, PET_STORAGE_KEY));
+      entries.set(PET_STORAGE_KEY, JSON.stringify(settlePetRun(pets, {
+        carried: updatedCharacter.pet, eggs: rewards.eggs, seconds: rewards.time, now: Date.now(),
+      })));
+    }
+    if (characterId !== 'dev') {
+      const saved = readProgressValue(this.storage, ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined;
+      const previous = normalizeAchievements(saved, roster.map(normalizeCharacter));
+      const progress = settleAchievementRun(previous, { ...rewards, characterId, job: updatedCharacter.job });
+      const normalized = normalizeAchievements(progress, [updatedCharacter]);
+      entries.set(ACHIEVEMENT_STORAGE_KEY, JSON.stringify(normalized));
+      const cosmetics = parseCosmeticCollection(readProgressValue(this.storage, COSMETICS_STORAGE_KEY));
+      const unlocked = unlockLootCosmetics(unlockKillCosmetics(cosmetics, normalized.kills), gear.map(({ itemId }) => itemId));
+      if (unlocked !== cosmetics) entries.set(COSMETICS_STORAGE_KEY, JSON.stringify(unlocked));
+    }
+    if (consumeSnapshot) entries.delete(runSnapshotKey(characterId));
+    replaceProgressEntries(entries, this.storage);
+  }
+}
+
+// 原作 xI() 的 runLoot 欄位，依 Rw() 的裝備規則轉成倉庫格式。
+function gearFromRun(value: unknown): GearInstance | undefined {
+  if (isGearInstance(value)) return value;
+  if (!value || typeof value !== 'object' || !('id' in value) ||
+      typeof value.id !== 'number' || !Number.isSafeInteger(value.id) || value.id <= 0) return undefined;
+  const raw = value as Readonly<Record<string, unknown>>;
+  const quality = typeof raw['quality'] === 'number' ? raw['quality'] : 0;
+  return {
+    uid: '', itemId: value.id, quality, cards: Array.from({ length: getCardSlotCount(value.id, quality) }, () => null),
+    affixes: Array.isArray(raw['affixes']) ? raw['affixes'] : undefined,
+    ilvl: typeof raw['ilvl'] === 'number' ? raw['ilvl'] : undefined,
+    tier: typeof raw['tier'] === 'number' ? raw['tier'] : undefined,
+    unid: raw['unid'] === true,
+    src: typeof raw['src'] === 'string' ? raw['src'] : undefined,
+  };
+}
