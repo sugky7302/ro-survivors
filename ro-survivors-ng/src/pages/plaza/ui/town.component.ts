@@ -314,7 +314,10 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.loop?.stop();
     this.input?.detach();
     this.scene?.dispose();
-    this.loop = this.input = this.scene = this.engine = null;
+    this.loop = null;
+    this.input = null;
+    this.scene = null;
+    this.engine = null;
     const dialog = this.dialogRef?.nativeElement;
     if (dialog?.open) dialog.close();
     this.activeWindow.set(null);
