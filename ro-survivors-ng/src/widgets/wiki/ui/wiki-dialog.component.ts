@@ -15,6 +15,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { defToDamageReduction, getRefineMultiplier } from '@entities/item';
+import { JOB_LEVEL_CAP } from '@entities/character';
+import { TALENT_POINTS_PER_ROW } from '@entities/talent';
 import { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_TARGET_CAP } from '@entities/skill';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
@@ -339,12 +341,9 @@ import {
             }
 
             @case ('jobs') {
-              <h3>{{ sectionTitle('jobs') }} (23)</h3>
-              <p>
-                <a class="wk-link" routerLink="/talents" (click)="closed.emit()">
-                  {{ 'Árboles de talentos' | translate }} →
-                </a>
-              </p>
+              <h3>{{ 'Jobs' | translate }}</h3>
+              <p [innerHTML]="'Con <b>Job Lv {0}</b> se abre la historia del Castillo de Prontera, donde se asciende a 2nd job. Cada 1st job puede elegir entre dos. Bard y Dancer son el mismo job: Bard con personaje chico y Dancer con chica. El 2nd job conserva el árbol y las skills de su 1st job, suma sus propios árboles con {1} puntos más, tiene entre ×2 y ×3 la vida y un hueco de skill más, y su ATK/MATK rinde un poco más (×1,1).' | translate: jobArgs"></p>
+              <p>{{ 'Los 2nd jobs están en desarrollo: sus skills, talentos y valores pueden cambiar antes de publicarse.' | translate }}</p>
               <div class="wk-list">
                 @for (first of data.firstJobs; track first.id) {
                   <div class="wk-job-row">
@@ -356,6 +355,27 @@ import {
                   </div>
                 }
               </div>
+              <p>
+                <a class="wk-link" routerLink="/talents" (click)="closed.emit()">
+                  {{ 'Ver todos los árboles de talentos' | translate }} →
+                </a>
+              </p>
+            }
+
+            @case ('progress') {
+              <h3>{{ 'Niveles y talentos' | translate }}</h3>
+              <p>{{ 'Base Lv, Job Lv y árboles' | translate }} — {{ 'Crecer con el personaje' | translate }} / {{ 'Lo que se queda entre partidas' | translate }}</p>
+              <h4>{{ 'Dos niveles distintos' | translate }}</h4>
+              <p>{{ 'Hasta 99. Da puntos de estado para STR, AGI, VIT, INT, DEX y LUK. Su EXP crece de forma exponencial, como en RO.' | translate }}</p>
+              <p [innerHTML]="'Hasta {0}. Cada nivel da un punto de talento. Sube a más del doble de ritmo que la base.' | translate: progressJobCapArgs"></p>
+              <h4>{{ 'Nivel de partida' | translate }}</h4>
+              <p>{{ 'Empieza en 1 cada partida y se pierde al acabar. Da las cartas de skills y mejoras.' | translate }}</p>
+              <h4>{{ 'EXP de Base Lv' | translate }}</h4>
+              <p>{{ 'Los monstruos que estén por debajo de tu Base Lv dan cada vez menos EXP (la mitad por cada nivel de diferencia): para subir hay que ir a stages más altos.' | translate }}</p>
+              <h4>{{ 'Árboles de talentos' | translate }}</h4>
+              <p [innerHTML]="'Cada job tiene tres árboles de talentos permanentes. Cada fila pide <b>{0} puntos</b> gastados en ese árbol por cada fila anterior, y algunos talentos piden otro al máximo (la flecha del árbol). Los talentos mejoran skills concretas (más daño, más objetivos, conos, efectos nuevos) o tus estadísticas, y los de las últimas filas transforman cómo juega una skill.' | translate: progressRowArgs"></p>
+              <p>{{ 'En 2nd job, de sus tres ramas solo se ponen puntos en una: tu especialización. Los puntos del 1st job se quedan con lo que gastaste al ascender. Se elige con el botón «Especializarse en…» de su rama y se puede reiniciar en el mismo panel por 200 Puntos Kafra.' | translate }}</p>
+              <p>{{ 'Puedes reiniciar los talentos desde el panel del personaje.' | translate }}</p>
             }
 
             @case ('gear') {
@@ -791,6 +811,10 @@ export class WikiDialogComponent {
   /** start 卡的動態數值（原作 ${fa}=4、${fa+1}=5）。 */
   readonly startCardArgs = { 0: '4', 1: '5' } as const;
   readonly skillArgs = { 0: '4', 1: '5' } as const;
+  /** 原作 2nd job 另得的天賦點數（15），專案中沒有對應常數。 */
+  readonly jobArgs = { 0: String(JOB_LEVEL_CAP[1]), 1: '15' } as const;
+  readonly progressJobCapArgs = { 0: String(JOB_LEVEL_CAP[1]) } as const;
+  readonly progressRowArgs = { 0: String(TALENT_POINTS_PER_ROW) } as const;
 
   /** skills 章節的十種強化方向（原作 `a` 對照表）。 */
   readonly skillAspects = ['daño', 'enfriamiento', 'área', 'alcance', 'cantidad', 'objetivos', 'probabilidad de perforar', 'velocidad', 'duración', 'efecto'] as const;
