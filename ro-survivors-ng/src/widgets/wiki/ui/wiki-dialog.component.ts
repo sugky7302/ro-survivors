@@ -379,7 +379,19 @@ import {
             }
 
             @case ('gear') {
-              <h3>{{ 'Refinar' | translate }} (+1 ~ +10)</h3>
+              <h3>{{ 'Equipo y refine' | translate }}</h3>
+              <p>{{ 'Tiers, affixes, cartas, herrero' | translate }}</p>
+              <p>{{ 'Durante la partida, lo que suelta un monstruo cae al suelo: la pieza, con el haz de su calidad, o la carta. Se recoge sola al acercarte, desde bastante lejos y sin que la partida se pare, y te dice qué es. Aunque no la recojas, ya es tuya. Si la partida no se puede cobrar al terminar (se cierra el juego o se corta la conexión), lo suyo entra en tu cuenta cuando vuelves a entrar. En grupo, cada uno ve y recoge la suya, y al final se reparte todo.' | translate }}</p>
+              <h4>{{ 'Affixes según la calidad' | translate }}</h4>
+              <table class="wk-table">
+                <thead><tr><th>{{ 'Calidad' | translate }}</th><th>{{ 'Affixes' | translate }}</th></tr></thead>
+                <tbody>
+                  @for (a of gearAffixes; track a.desc) {
+                    <tr><td><b [class]="a.cls">{{ a.name | translate }}</b></td><td>{{ a.desc | translate }}</td></tr>
+                  }
+                </tbody>
+              </table>
+              <h4>{{ 'Refine (Herrero Hollgrehenn)' | translate }}</h4>
               <table class="wk-table">
                 <thead>
                   <tr>
@@ -400,10 +412,19 @@ import {
                   }
                 </tbody>
               </table>
+              <p>{{ 'Si un refine falla, la pieza se rompe y se pierde con sus cartas. Hasta +4 es seguro. Los minerales se compran al Vendedor de minerales con Puntos Kafra. Accesorios, cabeza media o baja y el equipo inicial no se refinan. Al venderla, cada nivel de refine suma la mitad de lo que costó su mineral.' | translate }}</p>
+              <h4>{{ 'Cartas' | translate }}</h4>
+              <p>{{ 'Cada monstruo puede soltar su carta de RO (muy rara; más probable en los jefes). Se encajan en los huecos de las piezas desde el panel del personaje y dan sus bonus mientras lleves la pieza puesta.' | translate }}</p>
+              <h4>Gearscore</h4>
+              <p [innerHTML]="'Un número para comparar de un vistazo lo que vale una pieza o una carta <b>para tu job</b>: +STR vale mucho para un Swordsman y poco para un Mage. Cada pieza suma además por su tier y su calidad. Un arma a dos manos cuenta ×1,6 (con sus cartas), porque no deja llevar escudo. Los stages piden un gearscore mínimo con lo que llevas puesto (tu pet también cuenta).' | translate"></p>
+              <h4>{{ 'Puntos Kafra' | translate }}</h4>
+              <p>{{ 'La moneda de la cuenta. Se consiguen vendiendo equipo y cartas al Vendedor de minerales y sirven para comprar minerales, accesorios de pet y más. Los que ganas desde que llegó el comercio equitativo son comerciables: se pueden dar en un comercio, también los que recibes. Los de antes no, y se gastan primero.' | translate }}</p>
             }
 
             @case ('equip') {
-              <h3>{{ 'Equipo' | translate }} ({{ filteredEquipment().length }} / {{ data.equipmentList.length }})</h3>
+              <h3>{{ 'Equipo por pieza' | translate }}</h3>
+              <p>{{ 'Su ★ y dónde cae' | translate }}</p>
+              <p [innerHTML]="'Muchas piezas traen algo propio, sacado de lo que dan en RO: la <b>★</b> de la ficha. Sale en todas las calidades, aparte de los affixes, y su valor se multiplica por el tier del stage donde cae (tier 2 = ×2) y por el refine. 👑 = minijefe o MVP: sueltan su equipo mucho más a menudo que los monstruos normales.' | translate"></p>
               <div class="wk-scroll">
                 @for (item of filteredEquipment().slice(0, 60); track item.id) {
                   <div class="wk-item-row">
@@ -820,13 +841,21 @@ export class WikiDialogComponent {
   readonly skillAspects = ['daño', 'enfriamiento', 'área', 'alcance', 'cantidad', 'objetivos', 'probabilidad de perforar', 'velocidad', 'duración', 'efecto'] as const;
 
   /** 原作 run 章節（La partida）的節奏卡。 */
-  readonly runRhythm = [
-    { icon: '⭐', title: 'Élites cada 45 s', desc: 'Monstruos más grandes y duros. Siempre sueltan un cofre y carne.' },
+  readonly runRhythm = [    { icon: '⭐', title: 'Élites cada 45 s', desc: 'Monstruos más grandes y duros. Siempre sueltan un cofre y carne.' },
     { icon: '🌀', title: 'Hordas cada 2 min', desc: 'Un círculo de monstruos te rodea y se cierra despacio: ábrete paso antes de que te atrape.' },
     { icon: '👑', title: 'Jefes', desc: 'Minijefes a su minuto y el MVP al final. Sueltan equipo, cartas y huevos de pet.' },
     { icon: '🧲', title: 'Imán', desc: 'Atrae todas las gemas y los cofres del mapa. Muy raro en monstruos normales; las élites, un 10%.' },
     { icon: '💰', title: 'Zeny', desc: 'Lo sueltan los monstruos y solo sirve dentro de la partida: para abrir cofres.' },
     { icon: '📈', title: 'Más vida con el tiempo', desc: 'Los monstruos normales doblan su vida cada pocos minutos: tu build tiene que crecer al mismo ritmo.' },
+  ] as const;
+
+  /** 原作 gear 章節（Equipo y refine）的品質與詞綴對照。 */
+  readonly gearAffixes = [
+    { cls: 'r0', name: 'Común', desc: 'Nada' },
+    { cls: 'r1', name: 'Poco común', desc: 'Una stat principal' },
+    { cls: 'r2', name: 'Raro', desc: 'Una stat principal + crítico, Celeridad o área (o perforación en armaduras y armas a distancia)' },
+    { cls: 'r3', name: 'Épico', desc: 'Dos stats principales + crítico/Celeridad/área + vida/armadura/velocidad/Flee' },
+    { cls: 'r4', name: 'Legendario', desc: 'Todo lo de la épica y +10–20% de daño a una skill: hasta el tier 3, de un 1st job que puede usar la pieza; desde el tier 4, de un 2nd job que puede usarla. En su lugar puede traer +5% de daño de los ataques básicos por tier (+5% en el tier 1, +10% en el 2...): el básico cuenta como una skill más entre las que puede traer la pieza, todas igual de probables.' },
   ] as const;
 
   /** 原作 stats 章節（Estadísticas）的六項素質卡（icon + 縮寫 + 說明）。 */
