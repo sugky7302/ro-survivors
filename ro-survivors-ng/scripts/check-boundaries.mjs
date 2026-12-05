@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { checkDataLocalization } from './check-data-localization.mjs';
 import { checkOfflineApi } from './check-offline-api.mjs';
+import { checkUiText } from './check-ui-text.mjs';
 
 const LAYERS = ['shared', 'entities', 'features', 'widgets', 'pages', 'app'];
 const SLICED_LAYERS = new Set(['entities', 'features', 'widgets', 'pages']);
@@ -205,6 +206,15 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
         }
         if (offline.diagnostics.length) process.exitCode = 1;
         else console.log(`單機 API 檢查通過：${offline.inspected} 個來源檔案。`);
+        const uiTextFiles = [...graph.files, ...fs.readdirSync(path.join(projectRoot, 'src'), { recursive: true })
+            .map((file) => 'src/' + file.replaceAll('\\', '/'))
+            .filter((file) => file.endsWith('.html'))];
+        const uiText = checkUiText(projectRoot, uiTextFiles);
+        for (const { from, line, message } of uiText.diagnostics) {
+            console.error(`${from}:${line}：${message}`);
+        }
+        if (uiText.diagnostics.length) process.exitCode = 1;
+        else console.log(`介面文字檢查通過：${uiText.inspected} 個來源檔案。`);
     } catch (error) {
         console.error(`架構邊界檢查無法完成：${error.message}`);
         process.exitCode = 1;

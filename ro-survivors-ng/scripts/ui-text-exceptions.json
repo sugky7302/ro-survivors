@@ -1,0 +1,34 @@
+{
+  "src/index.html": {
+    "reason": "應用程式名稱（RO Survivors 為專有名詞）",
+    "values": { "text:RO Survivors": 1 }
+  },
+  "src/features/settings/ui/settings.component.html": {
+    "reason": "已以 translate pipe 翻譯之句子內的片段（innerHTML 含 HTML 標籤被拆分）",
+    "values": {
+      "text:y luego": 1,
+      "text:Añadir a pantalla de inicio": 1
+    }
+  },
+  "src/features/difficulty/ui/difficulty-panel.component.ts": {
+    "reason": "階級標籤（Tier 3）",
+    "values": { "text:Tier 3": 1 }
+  },
+  "src/features/legal-notice/ui/legal-notice.component.ts": {
+    "reason": "函式庫署名（不可翻譯）",
+    "values": { "text:Angular · Three.js": 1 }
+  },
+  "src/features/npc-shop/model/shop.ts": {
+    "reason": "精煉礦石專有名詞（Phracon／Emveretarcon／Oridecon／Elunium）",
+    "values": {
+      "property:Phracon": 1,
+      "property:Emveretarcon": 1,
+      "property:Oridecon": 1,
+      "property:Elunium": 1
+    }
+  },
+  "src/pages/talent-calculator/ui/talent-calculator-page.component.ts": {
+    "reason": "西班牙文原文片段（已由 translate pipe 翻譯之句子組成）",
+    "values": { "text:una sola": 1 }
+  }
+}
