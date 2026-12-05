@@ -77,7 +77,7 @@
 - 「寫入中途失敗…回滾」已補（commit 前）— 測試 `寫入中途失敗時重建舊值並清理新增資料`、`回滾部分失敗時保留原始錯誤，並繼續還原其他項目`（`entities/save-game/progress.spec.ts`，已存在於 HEAD）。
 
 ### A8 pwa（未實作）
-- 全部 5 條：無 `src/app/pwa`、無 Service Worker 註冊程式。
+- 已補 — `c6657c4`：manifest、安裝圖示、`public/sw.js`、`src/app/pwa/bootstrap-pwa.ts` 與更新提示。實機安裝與兩版部署接管仍待驗證。
 
 ### B1 title-screen
 - 已補（wave19）「B1 離開標題或選角時停止動畫並釋放兩張 Canvas 的繪圖空間」。
@@ -184,10 +184,11 @@
 - 已補（wave19）「E2 出發保存 bank 與 easy，並清除低階關卡隱藏的 Tier 3 詞綴」。戰鬥端沿用既有 Bank 測試和 Easy 模式戰鬥規則。
 
 ### E3 story（未實作）
-- 無 commit 的 story feature（故事邏輯在 battle model，未單獨盤點）。
+- 已補 — `d7af41f`：沉船與王座廳劇情、對話、任務 HUD 與頭目，位於 `src/pages/battle/model/story/`。
 
 ### E4 maps
-- 「小地圖座標」「無盡塔主題切換」部分。
+- 「小地圖座標」已補 — `250bdf0`，小地圖顯示座標與區域名稱。
+- 「無盡塔主題切換」未實作，隨 E17 處理。
 
 ### E5 battle
 - 「中斷快照恢復且不重複領獎」未驗證。
@@ -209,7 +210,7 @@
 
 ### E13 battle-hud
 - 「低血量警示」已補 — 原作 HP 低於 25% 時 HP 條加上 `low`，以 `brightness(1.35)` 脈動，沒有警示文字。測試：「HP 低於 25% 時 HP 條加上 low」。
-- 「小地圖縮放」未實作（待後續）。
+- 「小地圖縮放」已補 — `250bdf0`，縮放表 `hx=[1,2,4]`。
 
 ### E14 dps-meter
 - 「K 切換、記住狀態」已補 — `battle.page.ts` 的 `toggleDps()`，以原作鍵 `ro-survivors.dps-open` 記住。
