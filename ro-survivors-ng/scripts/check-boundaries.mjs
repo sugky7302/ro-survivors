@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { checkDataLocalization } from './check-data-localization.mjs';
 
 const LAYERS = ['shared', 'entities', 'features', 'widgets', 'pages', 'app'];
 const SLICED_LAYERS = new Set(['entities', 'features', 'widgets', 'pages']);
@@ -191,6 +192,12 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
             for (const diagnostic of diagnostics) console.error(`${diagnostic.from}${diagnostic.line ? ':' + diagnostic.line : ''}：${diagnostic.message}${diagnostic.to ? ' 目標：' + diagnostic.to : ''}`);
             process.exitCode = 1;
         } else console.log(`架構邊界檢查通過：${graph.files.length} 個來源檔案、${graph.edges.length} 條本機依賴。`);
+        const localization = checkDataLocalization(projectRoot, graph.files);
+        for (const diagnostic of localization.diagnostics) {
+            console.error(`${diagnostic.from}:${diagnostic.line}：${diagnostic.message}`);
+        }
+        if (localization.diagnostics.length) process.exitCode = 1;
+        else console.log(`資料語系檢查通過：${localization.inspected} 個資料檔。`);
     } catch (error) {
         console.error(`架構邊界檢查無法完成：${error.message}`);
         process.exitCode = 1;
