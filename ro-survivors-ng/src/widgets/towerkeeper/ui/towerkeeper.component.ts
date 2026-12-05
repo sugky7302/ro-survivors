@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Output, computed, input } from '@angular/core';
+import { TranslatePipe } from '@shared/lib/i18n';
 import {
   TOWER_CURSES,
   TOWER_UPGRADES,
@@ -12,16 +13,17 @@ import {
 /** 塔管理員視窗：樓層進度、強化、重置、本機最佳紀錄與本機重播清單。 */
 @Component({
   selector: 'towerkeeper',
-  imports: [DatePipe],
+  imports: [DatePipe, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="towerkeeper">
       <header class="tk-head">
-        <h2>無盡之塔</h2>
-        <span class="tk-best">最佳樓層 {{ progress().best }} · 可用塔點 {{ availablePoints() }}</span>
+        <h2>{{ 'Guardián de la Torre' | translate }}</h2>
+        <span class="tk-best">{{ 'Mejor piso' | translate }} {{ progress().best }} · {{ 'Puntos de la torre' | translate }} {{ availablePoints() }}</span>
       </header>
 
       <section class="tk-body">
+        <h3>{{ 'Mejoras de la torre' | translate }}</h3>
         <div class="tk-upgrades">
           @for (item of upgrades; track item.id) {
             <button
@@ -31,49 +33,49 @@ import {
               (click)="requestUpgrade.emit(item.id)"
             >
               <img [src]="item.icon" alt="" />
-              <span>{{ item.nameKey }}</span>
+              <span>{{ item.nameKey | translate }}</span>
               <b>{{ progress().ups[item.id] ?? 0 }}/{{ item.maximum }}</b>
-              <small>{{ upgradeCost(item.id) }} 點</small>
+              <small>{{ upgradeCost(item.id) }} {{ 'Puntos de la torre' | translate }}</small>
             </button>
           }
         </div>
 
         <div class="tk-curses">
-          <h3>詛咒</h3>
+          <h3>{{ 'Maldiciones de la torre' | translate }}</h3>
           @for (curse of curses; track curse.id) {
             <label class="tk-curse">
               <input type="checkbox" (change)="toggleCurse.emit(curse.id)" />
-              <span>{{ curse.name }}</span>
+              <span>{{ curse.name | translate }}</span>
             </label>
           }
         </div>
 
         <div class="tk-best">
-          <h3>本機最佳紀錄</h3>
+          <h3>{{ 'Mejor puntuación' | translate }}</h3>
           @if (bestRecord(); as record) {
-            <p>樓層 {{ record.floor }} · 分數 {{ record.score }} · {{ record.clearedAt | date: 'short' }}</p>
+            <p>{{ 'Piso' | translate }} {{ record.floor }} · {{ 'Puntuación' | translate }} {{ record.score }} · {{ record.clearedAt | date: 'short' }}</p>
           } @else {
-            <p>尚無紀錄</p>
+            <p>{{ 'Sin récords' | translate }}</p>
           }
         </div>
 
         <div class="tk-replays">
-          <h3>本機重播</h3>
+          <h3>{{ 'Repeticiones locales' | translate }}</h3>
           @if (replays().length) {
-            @for (entry of replays(); track entry.id) {
-              <button type="button" class="tk-replay" (click)="replay.emit(entry.id)">重播 {{ entry.floor }} 樓 · {{ entry.score }} 分</button>
+            @for (item of replays(); track item.id) {
+              <button type="button" class="tk-replay" (click)="replay.emit(item.id)">{{ 'Repetición local' | translate }} {{ item.floor }} {{ 'Piso' | translate }} · {{ item.score }} {{ 'Puntuación' | translate }}</button>
             }
           } @else {
-            <p>尚無本機重播</p>
+            <p>{{ 'Sin repeticiones locales' | translate }}</p>
           }
         </div>
       </section>
 
       <footer class="tk-foot">
         <button type="button" class="tk-reset" [disabled]="kafra() < 500" (click)="reset.emit()">
-          重置強化（500 卡普拉，現有 {{ kafra() }}）
+          {{ 'Reiniciar' | translate }} (500 Kafra, {{ kafra() }})
         </button>
-        <button type="button" class="tk-close" (click)="close.emit()">關閉</button>
+        <button type="button" class="tk-close" (click)="close.emit()">{{ 'Cerrar' | translate }}</button>
       </footer>
     </div>
   `,
