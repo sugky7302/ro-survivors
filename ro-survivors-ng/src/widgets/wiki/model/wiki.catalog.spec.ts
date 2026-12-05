@@ -24,8 +24,8 @@ describe('widgets/wiki 目錄、搜尋與計算機純規則', () => {
     expect(hits.map((h) => h.id)).toContain('jewels');
   });
 
-  it('evaluateWikiCalculator 正確計算攻防與減傷', () => {
-    const res = evaluateWikiCalculator({
+  it('evaluateWikiCalculator 對齊原作 P0/xr/xJ/MJ 公式（含 50 點軟上限與二轉 1.25x 跳階）', () => {
+    const r1 = evaluateWikiCalculator({
       str: 20,
       agi: 10,
       vit: 20,
@@ -34,13 +34,36 @@ describe('widgets/wiki 目錄、搜尋與計算機純規則', () => {
       luk: 10,
       gearAtk: 100,
       gearMatk: 50,
-      gearDef: 70,
+      gearDef: 80,
       jobRank: 1,
     });
-    expect(res.meleeAtk).toBe(160);
-    expect(res.matk).toBe(95);
-    expect(res.maxHpBonus).toBe(240);
-    // def = 70 + 10 = 80 -> DR = 80/(80+80) = 50%
-    expect(res.drPct).toBe(50);
+    expect(r1.meleeAtk).toBe(160);
+    expect(r1.rangedAtk).toBe(150);
+    expect(r1.matk).toBe(95);
+    expect(r1.maxHpPct).toBe(40);
+    expect(r1.maxHp).toBe(140);
+    expect(r1.regen).toBe(2);
+    expect(r1.critPct).toBe(6);
+    expect(r1.fleePct).toBe(3); // 0.002*10 + 0.001*10 = 3%
+    expect(r1.drPct).toBe(50); // xJ(80) = 80/(80+80) = 50%
+    expect(r1.singleCastSec).toBe(1.8);
+    expect(r1.areaCastSec).toBeCloseTo(4.67, 2);
+
+    const r2 = evaluateWikiCalculator({
+      str: 80, // 超過 50 觸發 P0 軟上限：50 + 20*(sqrt(4)-1) = 70
+      agi: 99,
+      vit: 30,
+      int: 80,
+      dex: 50,
+      luk: 50,
+      gearAtk: 100,
+      gearMatk: 100,
+      gearDef: 80,
+      jobRank: 2,
+    });
+    expect(r2.meleeAtk).toBe(310); // 100 + 3*70
+    expect(r2.matk).toBe(310);
+    expect(r2.powerMelee).toBeGreaterThan(r1.powerMelee * 1.25);
+    expect(r2.fleePct).toBe(24.8);
   });
 });

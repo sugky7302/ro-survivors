@@ -160,14 +160,16 @@ import {
                     </button>
                   </div>
                   <div class="out-grid">
-                    <div><span>Melee ATK</span><b>{{ calcOutput().meleeAtk }}</b></div>
-                    <div><span>Ranged ATK</span><b>{{ calcOutput().rangedAtk }}</b></div>
-                    <div><span>MATK</span><b>{{ calcOutput().matk }}</b></div>
-                    <div><span>HP Bonus</span><b>+{{ calcOutput().maxHpBonus }}</b></div>
+                    <div><span>{{ 'ATK cuerpo a cuerpo' | translate }}</span><b>{{ calcOutput().meleeAtk }} (×{{ calcOutput().powerMelee.toFixed(2) }})</b></div>
+                    <div><span>{{ 'ATK a distancia' | translate }}</span><b>{{ calcOutput().rangedAtk }} (×{{ calcOutput().powerRanged.toFixed(2) }})</b></div>
+                    <div><span>MATK</span><b>{{ calcOutput().matk }} (×{{ calcOutput().powerMagic.toFixed(2) }})</b></div>
+                    <div><span>{{ 'Vida máxima' | translate }}</span><b>+{{ calcOutput().maxHpPct }}% ({{ calcOutput().maxHp }})</b></div>
+                    <div><span>{{ 'Regeneración' | translate }}</span><b>{{ calcOutput().regen }} HP/s</b></div>
                     <div><span>{{ 'Crítico' | translate }}</span><b>{{ calcOutput().critPct }}%</b></div>
-                    <div><span>FLEE</span><b>{{ calcOutput().fleePct }}%</b></div>
-                    <div><span>DR</span><b>{{ calcOutput().drPct }}%</b></div>
-                    <div><span>Haste / Cast</span><b>{{ calcOutput().haste }} / {{ calcOutput().castHaste }}</b></div>
+                    <div><span>{{ 'Flee' | translate }}</span><b>{{ calcOutput().fleePct }}%</b></div>
+                    <div><span>{{ 'Daño recibido' | translate }}</span><b>-{{ calcOutput().drPct }}%</b></div>
+                    <div><span>{{ 'Celeridad' | translate }}</span><b>{{ calcOutput().haste }} (-{{ calcOutput().cooldownReductionPct }}%)</b></div>
+                    <div><span>{{ 'Doble casteo' | translate }}</span><b>{{ calcOutput().doubleCastPct }}% ({{ calcOutput().singleCastSec }}s / {{ calcOutput().areaCastSec }}s)</b></div>
                   </div>
                 </div>
               </div>
