@@ -5,13 +5,38 @@
 export * from './battle-state';
 export * from './battle-constants';
 export { DefaultBattleSimulator, createBattleSimulator } from './battle-simulator';
-export { computeBattleStats, addSkillMod } from './player-init';
+export { computeBattleStats, addSkillMod, queryTalentExt } from './player-init';
 export type {
   BattleDerivedPower,
   BattleLoadoutSummary,
   ComputeStatsInput,
   ComputedBattleStats,
 } from './player-init';
+export * from './talent-hooks';
+export {
+  ALL_BUNDLE_TALENT_EXT_KEYS,
+  FIN_AUTO_HOOKS,
+  FIN_CHAIN_SKILLS,
+  FIN_EMPOWER_HOOKS,
+  FIN_EXECUTE_HOOKS,
+  FIN_FIELD_HOOKS,
+  FIN_LEECH_HOOKS,
+  FIN_REFRESH_SKILLS,
+  STEP_CAST_BUFF_HOOKS,
+  TALENT_EFFECT_DETAILS,
+} from './data/talent-effects.data';
+export type {
+  FinAutoHookSpec,
+  FinEmpowerHookSpec,
+  FinExecuteHookSpec,
+  FinFieldHookSpec,
+  FinLeechHookSpec,
+  StepCastBuffHookSpec,
+  TalentEffectDetail,
+  TalentGearStatDetail,
+} from './data/talent-effects.data';
+export { SKILL_REGISTRY } from './data/skill-registry.data';
+export type { SkillRegKind, SkillRegistryEntry } from './data/skill-registry.data';
 export {
   EMPTY_BUFF_SNAPSHOT,
   applyHitStatuses,
