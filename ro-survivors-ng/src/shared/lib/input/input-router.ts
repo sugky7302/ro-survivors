@@ -1,4 +1,5 @@
 import { gamepadCamera, gamepadMove } from './gamepad';
+import { gamepadMenuNav } from './grid-navigation';
 import { keyAction } from './keyboard';
 import { keyboardMove } from './math';
 import { touchJoystickIntent, touchPinchIntent, type TouchPoint } from './touch';
@@ -117,12 +118,14 @@ export class InputRouter {
     let rotate = this.rotateAccum + this.keyboardRotate();
     const zoom = this.zoomAccum;
 
+    let menuNav = { x: 0, y: 0, confirm: false, back: false };
     if (this.gamepadEnabled) {
       const pad = this.firstGamepad();
       if (pad) {
         const padMove = gamepadMove(pad.axes);
         if (padMove.x !== 0 || padMove.y !== 0) move = padMove;
         rotate += gamepadCamera(pad.axes).rotate;
+        menuNav = gamepadMenuNav(pad.buttons);
       }
     }
 
@@ -132,7 +135,7 @@ export class InputRouter {
       pause: this.pauseQueued,
       mute: this.muteQueued,
       confirm: this.confirmQueued,
-      menuNav: { x: 0, y: 0, confirm: false, back: false },
+      menuNav,
     };
 
     this.zoomAccum = 0;
