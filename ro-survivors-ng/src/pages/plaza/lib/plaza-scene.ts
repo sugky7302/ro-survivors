@@ -52,10 +52,13 @@ export class PlazaScene {
   private readonly world: WorldRenderer;
   private terrain: TerrainRenderer | null = null;
   private readonly playerBillboard: SpriteBillboard;
+  private playerHead: SpriteBillboard | null = null;
   private readonly npcBillboards = new Map<string, SpriteBillboard>();
   private readonly npcAssets = new Map<string, SpriteAsset>();
   private playerAsset: SpriteAsset | null = null;
   private playerFrame: SpriteFrameRect | undefined;
+  private headAsset: SpriteAsset | null = null;
+  private headFrame: SpriteFrameRect | undefined;
   private lastTime = 0;
   private disposed = false;
 
@@ -63,7 +66,7 @@ export class PlazaScene {
     canvas: HTMLCanvasElement,
     private readonly manifest: AssetManifest,
     npcs: readonly PlazaNpc[],
-    playerLook: { bodyKey: string; gender: CharacterGender },
+    playerLook: { bodyKey: string; gender: CharacterGender; hair?: number; hairColor?: number },
   ) {
     this.world = new WorldRenderer(canvas);
     this.world.sceneRef.add(new THREE.AmbientLight(0xffffff, 0.85));
@@ -89,6 +92,21 @@ export class PlazaScene {
         this.playerAsset = asset;
         this.playerFrame = spriteFrame(asset, 'idle', 0, 0);
         this.applyFrame(this.playerBillboard, asset, this.playerFrame);
+      });
+    }
+    // 頭部圖層：parts 身體精靈為無頭身，需疊頭部精靈（缺頭會像倒地）。
+    const headRef = manifest.characters.heads[playerLook.gender]?.[String(playerLook.hair ?? 1)];
+    if (headRef) {
+      const head = new SpriteBillboard(document.createElement('canvas'));
+      head.object3d.visible = false;
+      head.object3d.renderOrder = 3;
+      this.world.sceneRef.add(head.object3d);
+      this.playerHead = head;
+      void loadSpriteAsset(headRef.json, playerLook.hairColor ?? 0).then((asset) => {
+        if (this.disposed) return;
+        this.headAsset = asset;
+        this.headFrame = spriteFrame(asset, 'idle', 0, 0);
+        this.applyFrame(head, asset, this.headFrame);
       });
     }
 
@@ -145,6 +163,12 @@ export class PlazaScene {
       const tick = pose.moving ? Math.floor(now / 150) : 0;
       this.playerFrame = spriteFrame(this.playerAsset, action, pose.direction, tick) ?? this.playerFrame;
       this.applyFrame(this.playerBillboard, this.playerAsset, this.playerFrame);
+      if (this.playerHead && this.headAsset) {
+        this.headFrame = spriteFrame(this.headAsset, action, pose.direction, tick) ?? this.headFrame;
+        this.applyFrame(this.playerHead, this.headAsset, this.headFrame);
+        this.playerHead.object3d.position.set(player.x, ground, player.y);
+        this.playerHead.faceCamera(this.world.cameraRef);
+      }
     }
 
     this.world.setCamera({
@@ -172,6 +196,7 @@ export class PlazaScene {
     this.disposed = true;
     for (const billboard of this.npcBillboards.values()) billboard.dispose();
     this.playerBillboard.dispose();
+    this.playerHead?.dispose();
     this.terrain?.dispose();
     this.world.dispose();
   }
