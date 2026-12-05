@@ -1,0 +1,35 @@
+/** 怪物資料型別。 */
+
+export type MonsterTier = 'normal' | 'mini' | 'mvp';
+
+export interface RangedAttack {
+  readonly range: number;
+  readonly cd: number;
+  readonly warn: number;
+  readonly windup: number;
+  readonly radius: number;
+  readonly fx: string;
+  readonly arrow?: number;
+}
+
+export interface MonsterDef {
+  readonly id: string;
+  /** 西班牙文名稱。 */
+  readonly name: string;
+  readonly level: number;
+  readonly hp: number;
+  readonly speed: number;
+  readonly damage: number;
+  readonly exp: number;
+  readonly radius: number;
+  readonly tier: MonsterTier;
+  /** 顯示縮放。 */
+  readonly scale?: number;
+  /** 使用的精靈圖（缺省為自身 id）。 */
+  readonly sprite?: string;
+  /** 群組（如 festival、kobold）。 */
+  readonly group?: string;
+  readonly aura?: number;
+  readonly tint?: number;
+  readonly ranged?: RangedAttack;
+}
