@@ -612,7 +612,7 @@ export class BlacksmithDialogComponent {
       itemId: gear.itemId,
       refine: gear.refine,
       affixes: gear.affixes as readonly GearAffix[] | undefined,
-    });
+    }, (key) => this.i18n.translate(key));
   }
 
   rarityCls(gear: GearInstance): string {
@@ -666,7 +666,7 @@ export class BlacksmithDialogComponent {
         this.lastMessage.set({
           ok: false,
           text: this.i18n.translate('El refine ha fallado: {what} se ha roto.', {
-            what: outcome.itemName,
+            what: this.displayName(gear),
           }),
         });
       }

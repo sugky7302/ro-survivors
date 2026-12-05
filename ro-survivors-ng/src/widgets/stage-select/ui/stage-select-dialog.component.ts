@@ -79,7 +79,7 @@ interface StageRowVm {
                 (click)="selectStage(row.index)"
               >
                 <div class="stg-row-top">
-                  <b>{{ row.stage.name }}</b>
+                  <b>{{ row.stage.name | translate }}</b>
                   <span class="tier-tag">T{{ row.stage.tier }}</span>
                   @if (row.isNew) {
                     <span class="stg-new">NEW</span>
@@ -104,8 +104,8 @@ interface StageRowVm {
             <div class="banner-box">
               <img [src]="bannerUrl(row.stage.id)" alt="" (error)="onBannerError($event)" />
               <div class="banner-overlay">
-                <h3>{{ row.stage.name }}</h3>
-                <span>{{ row.stage.place }} · Lv {{ row.stage.levels }} · Tier {{ row.stage.tier }}</span>
+                <h3>{{ row.stage.name | translate }}</h3>
+                <span>{{ row.stage.place | translate }} · Lv {{ row.stage.levels }} · Tier {{ row.stage.tier }}</span>
               </div>
             </div>
 

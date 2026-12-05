@@ -168,7 +168,7 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
                 [style.left.%]="item.leftPct"
                 [style.top.%]="item.topPct"
                 [attr.data-talent-id]="item.node.id"
-                [attr.aria-label]="item.node.name"
+                [attr.aria-label]="item.node.name | translate"
                 (click)="onNodeClick($event, item.node)"
                 (contextmenu)="onNodeContextMenu($event, item.node)"
                 (mouseenter)="onNodeHover($event, item.node)"
@@ -201,7 +201,7 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
         [style.top.px]="tip.y"
       >
         <div class="tip-head">
-          <b class="n">{{ tip.node.name }}</b>
+          <b class="n">{{ tip.node.name | translate }}</b>
           <span class="muted">
             {{ 'Rango {r}/{max}' | translate: { r: currentRank(tip.node.id), max: tip.node.maxRank } }}
             @if (tip.node.learn) {
@@ -221,14 +221,14 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
           </div>
         }
 
-        <div class="tip-desc">{{ activeDesc(tip.node) }}</div>
+        <div class="tip-desc">{{ activeDesc(tip.node) | translate }}</div>
 
         @if (!tip.node.learn && tip.node.maxRank > 1 && currentRank(tip.node.id) < tip.node.maxRank) {
           <div class="muted">
             @if (currentRank(tip.node.id) > 0) {
-              {{ 'Siguiente rango' | translate }}: {{ getNextDesc(tip.node) }}
+              {{ 'Siguiente rango' | translate }}: {{ getNextDesc(tip.node) | translate }}
             } @else {
-              {{ 'Al máximo' | translate }}: {{ getMaxDesc(tip.node) }}
+              {{ 'Al máximo' | translate }}: {{ getMaxDesc(tip.node) | translate }}
             }
           </div>
         }
@@ -663,7 +663,7 @@ export class TalentTreeBoardComponent {
       if (parent && (alloc[reqId] ?? 0) < parent.maxRank) {
         warns.push(
           this.i18n.translate('Requiere {talent} al máximo ({n}/{max}).', {
-            talent: parent.name,
+            talent: this.i18n.translate(parent.name),
             n: alloc[reqId] ?? 0,
             max: parent.maxRank,
           }),

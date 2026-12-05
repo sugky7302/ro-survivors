@@ -443,7 +443,7 @@ export class LoadoutPresetsDialogComponent {
       this.character(),
       this.stash(),
       slot.data,
-      this.applyContext(),
+      { ...this.applyContext(), translateName: (key) => this.i18n.translate(key) },
     );
     this.warnings.set(result.warnings);
     this.applied.emit(result);

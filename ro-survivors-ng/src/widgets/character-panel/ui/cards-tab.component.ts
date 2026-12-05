@@ -34,7 +34,7 @@ import {
   resolveManifestCardImageUrl,
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 
 const CARD_FILTER_KEYS_ES: Readonly<Record<CardFilterSlot, string>> = {
@@ -91,7 +91,7 @@ interface OwnedCardVm {
               @if (entry.imageUrl) {
                 <img [src]="entry.imageUrl" alt="" />
               } @else {
-                <span class="card-fallback">{{ entry.card.name }}</span>
+                <span class="card-fallback">{{ entry.card.name | translate }}</span>
               }
               <span class="qty-badge">×{{ entry.count }}</span>
             </button>
@@ -108,7 +108,7 @@ interface OwnedCardVm {
               <img class="card-art" [src]="entry.imageUrl" alt="" />
             }
             <div>
-              <b class="card-title">{{ entry.card.name }}</b>
+              <b class="card-title">{{ entry.card.name | translate }}</b>
               <div class="muted-small">
                 {{ filterLabelKey(entry.card.compound) | translate }} · GS +{{ entry.score }} · ×{{ entry.count }}
               </div>
@@ -117,7 +117,7 @@ interface OwnedCardVm {
 
           <ul class="bonus-list">
             @for (b of entry.card.bonuses; track $index) {
-              <li>{{ b.text }}</li>
+              <li>{{ b.text | translate }}</li>
             }
           </ul>
 
@@ -209,7 +209,7 @@ interface OwnedCardVm {
                   })
                 "
               >
-                <span>{{ entry.card.name }}</span>
+                <span>{{ entry.card.name | translate }}</span>
                 <span class="muted-small">GS +{{ entry.score }} · ×{{ entry.count }}</span>
               </button>
             } @empty {
@@ -514,6 +514,7 @@ interface OwnedCardVm {
 })
 export class CardsTabComponent {
   private readonly manifestService = inject(AssetManifestService);
+  private readonly i18n = inject(TranslateService);
 
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
@@ -615,7 +616,7 @@ export class CardsTabComponent {
       itemId: gear.itemId,
       refine: gear.refine,
       affixes: gear.affixes as readonly GearAffix[] | undefined,
-    });
+    }, (key) => this.i18n.translate(key));
   }
 
   gearIconUrl(itemId: number): string | null {
@@ -629,7 +630,7 @@ export class CardsTabComponent {
   }
 
   cardName(cardId: number): string {
-    return getCardById(cardId)?.name ?? `#${cardId}`;
+    return this.i18n.translate(getCardById(cardId)?.name ?? `#${cardId}`);
   }
 
   socketSlotsOf(gear: GearInstance): readonly (number | null)[] {

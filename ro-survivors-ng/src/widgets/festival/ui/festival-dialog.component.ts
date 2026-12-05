@@ -92,7 +92,7 @@ export interface FestivalPlayEvent {
                   <img [src]="ico" alt="" />
                 }
                 <div class="reveal-text">
-                  <b>{{ drawItemName(draw) }}</b>
+                  <b>{{ drawItemName(draw) | translate }}</b>
                   @if (draw.duplicate) {
                     <small>+1 Fragment</small>
                   } @else if (draw.kind === 'card') {
@@ -173,7 +173,7 @@ export interface FestivalPlayEvent {
                           } @else {
                             <span>#{{ cosId }}</span>
                           }
-                          <small>{{ cosmeticName(cosId) }}</small>
+                          <small>{{ cosmeticName(cosId) | translate }}</small>
                         </div>
                       }
                     </div>

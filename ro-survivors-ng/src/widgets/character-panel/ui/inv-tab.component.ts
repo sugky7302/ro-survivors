@@ -32,7 +32,7 @@ import {
   type GearAffix,
 } from '@entities/item';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import {
   canJobEquipItem,
@@ -173,7 +173,7 @@ import {
           @if (staticBonuses(gear).length > 0) {
             <ul class="bonus-list">
               @for (b of staticBonuses(gear); track $index) {
-                <li>{{ b }}</li>
+                <li>{{ b | translate }}</li>
               }
             </ul>
           }
@@ -435,6 +435,7 @@ import {
 })
 export class InvTabComponent {
   private readonly manifestService = inject(AssetManifestService);
+  private readonly i18n = inject(TranslateService);
 
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
@@ -521,7 +522,7 @@ export class InvTabComponent {
       itemId: gear.itemId,
       refine: gear.refine,
       affixes: gear.affixes as readonly GearAffix[] | undefined,
-    });
+    }, (key) => this.i18n.translate(key));
   }
 
   rarityCls(gear: GearInstance): string {

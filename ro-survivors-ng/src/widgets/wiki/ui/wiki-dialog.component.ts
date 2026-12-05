@@ -204,7 +204,7 @@ import {
                 <tbody>
                   @for (r of data.rarities; track r.index) {
                     <tr>
-                      <td><b [class]="r.cls">{{ r.name }}</b></td>
+                      <td><b [class]="r.cls">{{ r.name | translate }}</b></td>
                       <td>×{{ r.mult }}</td>
                       <td>×{{ r.baseMult }}</td>
                       <td>{{ r.weight }}</td>
@@ -263,7 +263,7 @@ import {
               <div class="wk-scroll">
                 @for (item of filteredEquipment().slice(0, 60); track item.id) {
                   <div class="wk-item-row">
-                    <b>{{ item.name }}</b>
+                    <b>{{ item.name | translate }}</b>
                     <span class="muted">{{ item.slot }}{{ item.relic ? ' · Relic' : '' }}</span>
                   </div>
                 }
@@ -275,8 +275,8 @@ import {
               <div class="wk-scroll">
                 @for (card of filteredCards().slice(0, 60); track card.id) {
                   <div class="wk-item-row">
-                    <b>{{ card.name }}</b>
-                    <span class="muted">{{ card.compound }} · {{ card.bonuses[0]?.text ?? 'Special' }}</span>
+                    <b>{{ card.name | translate }}</b>
+                    <span class="muted">{{ card.compound }} · {{ card.bonuses[0] ? (card.bonuses[0].text | translate) : 'Special' }}</span>
                   </div>
                 }
               </div>
@@ -321,7 +321,7 @@ import {
                 <tbody>
                   @for (st of data.stages; track st.id) {
                     <tr>
-                      <td><b>{{ st.name }}</b></td>
+                      <td><b>{{ st.name | translate }}</b></td>
                       <td>{{ st.levels }}</td>
                       <td>T{{ st.tier }}</td>
                       <td>{{ st.gsMin }}</td>
@@ -661,7 +661,7 @@ export class WikiDialogComponent {
     const q = normalizeWikiQuery(this.searchQuery());
     if (!q) return this.data.equipmentList;
     return this.data.equipmentList.filter((item) =>
-      normalizeWikiQuery(`${item.name} ${item.englishName ?? ''} ${item.slot}`).includes(q),
+      normalizeWikiQuery(`${this.i18n.translate(item.name)} ${item.englishName ?? ''} ${item.slot}`).includes(q),
     );
   });
 
@@ -669,7 +669,7 @@ export class WikiDialogComponent {
     const q = normalizeWikiQuery(this.searchQuery());
     if (!q) return this.data.cardList;
     return this.data.cardList.filter((c) =>
-      normalizeWikiQuery(`${c.name} ${c.englishName ?? ''} ${c.compound}`).includes(q),
+      normalizeWikiQuery(`${this.i18n.translate(c.name)} ${c.englishName ?? ''} ${c.compound}`).includes(q),
     );
   });
 

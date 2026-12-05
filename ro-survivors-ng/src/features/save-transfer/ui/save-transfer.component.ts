@@ -158,7 +158,7 @@ export class SaveTransferComponent {
   protected equipment(character: CharacterV1): readonly string[] {
     return Object.values(character.equipped ?? {}).flatMap((uid) => {
       const item = this.gear().find((entry) => entry.uid === uid);
-      return item ? [getEquipmentById(item.itemId)?.name ?? String(item.itemId)] : [];
+      return item ? [this.i18n.translate(getEquipmentById(item.itemId)?.name ?? String(item.itemId))] : [];
     });
   }
 

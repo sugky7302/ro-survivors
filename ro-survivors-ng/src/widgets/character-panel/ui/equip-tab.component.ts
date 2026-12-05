@@ -29,7 +29,7 @@ import {
   type GearAffix,
 } from '@entities/item';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import {
   canJobEquipItem,
@@ -565,6 +565,7 @@ interface CandidateGearVm {
 })
 export class EquipTabComponent {
   private readonly manifestService = inject(AssetManifestService);
+  private readonly i18n = inject(TranslateService);
 
   readonly character = input.required<Character>();
   readonly wornCosmetics = input<WornCosmetics>({});
@@ -704,7 +705,7 @@ export class EquipTabComponent {
       itemId: gear.itemId,
       refine: gear.refine,
       affixes: gear.affixes as readonly GearAffix[] | undefined,
-    });
+    }, (key) => this.i18n.translate(key));
   }
 
   rarityClsOf(gear: GearInstance): string {

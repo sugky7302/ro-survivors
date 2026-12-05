@@ -96,14 +96,6 @@ export function isPresetWithinByteLimit(data: LoadoutPresetData): boolean {
   return JSON.stringify(data).length <= PRESET_MAX_BYTES;
 }
 
-function formatStashGearName(gear: GearInstance): string {
-  return formatItemDisplayName({
-    itemId: gear.itemId,
-    refine: gear.refine,
-    affixes: gear.affixes as readonly GearAffix[] | undefined,
-  });
-}
-
 function canJobWearItem(jobId: string, itemId: number): boolean {
   const def = getEquipmentById(itemId);
   if (!def) return false;
@@ -127,6 +119,12 @@ export function applyLoadoutPreset(
   context: ApplyPresetContext = {},
 ): ApplyPresetResult {
   const warnings: PresetWarning[] = [];
+  const translateName = context.translateName ?? ((key: string) => key);
+  const gearName = (gear: GearInstance): string => formatItemDisplayName({
+    itemId: gear.itemId,
+    refine: gear.refine,
+    affixes: gear.affixes as readonly GearAffix[] | undefined,
+  }, translateName);
   let nextStats: CharacterStats = character.stats;
   let nextTalents: Record<string, number> = { ...character.talents };
   let nextSpec: number | undefined = character.spec;
@@ -208,7 +206,7 @@ export function applyLoadoutPreset(
       const def = getEquipmentById(itemId);
       warnings.push({
         key: 'Ya no tienes {item}.',
-        args: { item: def?.name ?? `#${itemId}` },
+        args: { item: translateName(def?.name ?? `#${itemId}`) },
       });
       continue;
     }
@@ -216,7 +214,7 @@ export function applyLoadoutPreset(
     if (holder) {
       warnings.push({
         key: '{item} lo lleva {char}.',
-        args: { item: formatStashGearName(gear), char: holder.name },
+        args: { item: gearName(gear), char: holder.name },
       });
       continue;
     }
@@ -227,7 +225,7 @@ export function applyLoadoutPreset(
     if (!slotOk || !jobOk || alreadyEquipped) {
       warnings.push({
         key: 'No puedes ponerte {item}.',
-        args: { item: formatStashGearName(gear) },
+        args: { item: gearName(gear) },
       });
       continue;
     }
@@ -240,7 +238,7 @@ export function applyLoadoutPreset(
       if (equippedWep && isTwoHandedWeapon(getEquipmentById(equippedWep.itemId))) {
         warnings.push({
           key: 'No puedes ponerte {item}.',
-          args: { item: formatStashGearName(gear) },
+          args: { item: gearName(gear) },
         });
         continue;
       }
@@ -316,7 +314,7 @@ export function applyLoadoutPreset(
         const cardDef = getCardById(wanted);
         warnings.push({
           key: 'Te falta {card}.',
-          args: { card: cardDef?.name ?? `#${wanted}` },
+          args: { card: translateName(cardDef?.name ?? `#${wanted}`) },
         });
       }
     }

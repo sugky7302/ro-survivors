@@ -43,6 +43,7 @@ export type PresetsByCharacter = Readonly<Record<string, readonly (LoadoutPreset
 
 /** 套用方案時的外部上下文（他角裝備與寵物／染料驗證） */
 export interface ApplyPresetContext {
+  readonly translateName?: (key: string) => string;
   /** 同帳號下其他角色已穿戴的裝備參考（避免搶穿他角裝備） */
   readonly otherCharacters?: readonly {
     readonly id: string;
