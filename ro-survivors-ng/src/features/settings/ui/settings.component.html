@@ -206,3 +206,10 @@
 @if (saveFailed()) {
   <p class="error" role="status">{{ 'No se pudieron guardar los cambios.' | translate }}</p>
 }
+
+@if (installPrompt.showHelp()) {
+  <section role="status">
+    <p [innerHTML]="'En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.' | translate"></p>
+    <button roButton type="button" (click)="installPrompt.showHelp.set(false)">{{ 'Entendido' | translate }}</button>
+  </section>
+}

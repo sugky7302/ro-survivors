@@ -1,69 +1,78 @@
 import { DestroyRef, DOCUMENT, effect, inject, Injectable } from '@angular/core';
 import { PlayerPreferencesRepository } from '@entities/player-settings';
-import { GameAudio } from '@shared/lib/audio';
+import { GameAudio, type BgmId } from '@shared/lib/audio';
+
+const UI_SOUND = 'assets/sounds/ef_coin.wav';
 
 @Injectable({ providedIn: 'root' })
 export class MenuAudio {
   private readonly audio = new GameAudio();
-  private active = false;
+  private track: BgmId | null = null;
+  private unlocked = false;
+  private lastUiSound = 0;
 
   constructor() {
     const document = inject(DOCUMENT);
     const repository = inject(PlayerPreferencesRepository);
+    const view = document.defaultView;
     const controller = new AbortController();
-    effect(() => {
-      const muted = this.audio.muted;
-      this.audio.setConfig(repository.preferences());
-      if (muted && !this.audio.muted) this.resume();
-    });
-    const visibility = () => {
-      const muted = this.audio.muted;
-      this.audio.setHidden(document.hidden);
-      if (muted && !this.audio.muted) this.resume();
+    const options = { signal: controller.signal };
+    effect(() => this.audio.setConfig(repository.preferences()));
+
+    const visibility = () => this.audio.setHidden(document.hidden || !document.hasFocus());
+    document.addEventListener('visibilitychange', visibility, options);
+    view?.addEventListener('blur', () => this.audio.setHidden(true), options);
+    view?.addEventListener('focus', visibility, options);
+    const unlock = () => {
+      if (!this.unlocked && this.track) {
+        visibility();
+        this.start();
+      }
     };
-    document.addEventListener('visibilitychange', visibility, { signal: controller.signal });
-    document.addEventListener(
-      'keydown',
-      (event) => {
-        const target = event.target;
-        if (
-          event.code !== 'KeyM' ||
-          event.repeat ||
-          event.altKey ||
-          event.ctrlKey ||
-          event.metaKey ||
-          (target instanceof Element &&
-            target.closest('input, textarea, select, [contenteditable]'))
-        )
-          return;
-        repository.patch({ muted: !repository.preferences().muted });
-      },
-      { signal: controller.signal },
-    );
+    document.addEventListener('pointerdown', unlock, options);
+    document.addEventListener('click', (event) => {
+      unlock();
+      const target = event.target;
+      if (target instanceof Element && target.closest('button:not([disabled]), a[href], [role="button"]')) this.playUi();
+    }, { ...options, capture: true });
+    document.addEventListener('keydown', (event) => {
+      unlock();
+      const target = event.target;
+      if (event.code !== 'KeyM' || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+          (target instanceof Element && target.closest('input, textarea, select, [contenteditable]'))) return;
+      repository.patch({ muted: !repository.preferences().muted });
+    }, options);
+
     inject(DestroyRef).onDestroy(() => {
       controller.abort();
       this.audio.dispose();
     });
   }
 
+  useTrack(track: BgmId | null): void {
+    this.track = track;
+    if (!track) this.audio.stopBgm();
+    else if (this.unlocked) this.audio.playBgm(track);
+  }
+
   start(): void {
     try {
+      this.unlocked = true;
+      this.track ??= 'title';
       this.audio.unlock();
-      this.audio.playBgm('title');
-      this.active = true;
+      this.audio.playBgm(this.track);
     } catch {
-      // 音訊裝置未就緒時，選角仍可使用。
+      this.unlocked = false;
     }
   }
 
   stop(): void {
-    this.active = false;
-    this.audio.stopBgm();
+    this.useTrack(null);
   }
 
-  private resume(): void {
-    if (!this.active) return;
-    this.audio.stopBgm();
-    this.audio.playBgm('title');
+  playUi(): void {
+    if (!this.track || !this.unlocked || performance.now() - this.lastUiSound < 70) return;
+    this.lastUiSound = performance.now();
+    void this.audio.playSfx(UI_SOUND, 'ui').catch(() => undefined);
   }
 }

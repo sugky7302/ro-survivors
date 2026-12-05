@@ -1,5 +1,5 @@
 import { bgmUrl } from './bgm-tracks';
-import type { AudioConfig, BgmId } from './types';
+import type { AudioConfig, AudioGroup, BgmId } from './types';
 import { DEFAULT_AUDIO_CONFIG, groupVolume } from './volume';
 
 /**
@@ -48,7 +48,7 @@ export class GameAudio {
         this.gains.set(group, gain);
       }
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
     this.applyVolumes();
   }
 
@@ -62,27 +62,27 @@ export class GameAudio {
     }
     this.bgm.src = bgmUrl(id);
     this.applyVolumes();
-    if (!this.muted) void this.bgm.play().catch(() => undefined);
   }
 
   stopBgm(): void {
     this.currentBgm = null;
     if (this.bgm) {
       this.bgm.pause();
-      this.bgm.src = '';
+      this.bgm.removeAttribute('src');
+      this.bgm.load();
     }
   }
 
   /** 播放一個 SFX（依 URL 載入並解碼）。 */
-  async playSfx(url: string): Promise<void> {
+  async playSfx(url: string, group: Exclude<AudioGroup, 'master' | 'music'> = 'sfx'): Promise<void> {
     if (this.disposed || this.muted) return;
     this.unlock();
     if (!this.ctx) return;
-    const buffer = await this.loadBuffer(url);
+    const buffer = await this.loadBuffer(url).catch(() => null);
     if (!buffer || this.disposed || this.muted) return;
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
-    source.connect(this.gains.get('sfx') ?? this.ctx.destination);
+    source.connect(this.gains.get(group) ?? this.ctx.destination);
     source.start();
   }
 
@@ -98,16 +98,17 @@ export class GameAudio {
   }
 
   private applyVolumes(): void {
-    if (this.bgm) {
+    if (this.bgm && this.currentBgm) {
       this.bgm.volume = groupVolume(this.config, 'music');
       this.bgm.muted = this.muted;
       if (this.muted) this.bgm.pause();
+      else if (this.bgm.paused) void this.bgm.play().catch(() => undefined);
     }
     if (this.ctx) {
       const groups = ['music', 'sfx', 'ambient', 'ui'] as const;
       for (const group of groups) {
         const gain = this.gains.get(group);
-        if (gain) gain.gain.value = groupVolume(this.config, group);
+        if (gain) gain.gain.value = this.muted ? 0 : groupVolume(this.config, group);
       }
     }
   }
