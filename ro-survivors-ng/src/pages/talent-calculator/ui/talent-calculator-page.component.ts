@@ -136,10 +136,9 @@ interface JobLineVm {
 
               <div class="rule">
                 @if (isSecond()) {
-                  {{
-                    'Viene de {base}, cuyo árbol conserva (50 puntos). Al subir eliges una sola de estas tres ramas como especialización y pones en ella sus 50 puntos: suma sus 2 skills. Cada clase de 2nd job está aún en desarrollo y puede cambiar.'
-                      | translate: { base: baseJobName() }
-                  }}
+                  <span
+                    [innerHTML]="'Viene de {base}, cuyo árbol conserva (50 puntos). Al subir eliges <b>una sola</b> de estas tres ramas como especialización y pones en ella sus 50 puntos: suma sus 2 skills. Cada clase de 2nd job está aún en desarrollo y puede cambiar.' | translate: { base: baseJobName() }"
+                  ></span>
                 } @else {
                   {{
                     '50 puntos de talento (uno por cada Job Lv), repartidos como quieras entre sus tres ramas.'

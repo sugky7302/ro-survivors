@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
+import { TranslateService } from '@shared/lib/i18n';
 import { getJobTalents } from '@entities/talent';
 import { TalentCalculatorPageComponent } from '../index';
 
@@ -44,4 +45,16 @@ describe('TalentCalculatorPageComponent', () => {
     expect(comp.store.spentPoints()).toBe(0);
     expect(comp.store.lockedSpec()).toBeUndefined();
   });
+  it('使用原作插值鍵翻譯二轉說明與重點粗體', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(TalentCalculatorPageComponent);
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    fixture.componentInstance.selectJob('knight');
+    fixture.detectChanges();
+    const rule = (fixture.nativeElement as HTMLElement).querySelector('.rule');
+    expect(rule?.textContent).toContain('轉職');
+    expect(rule?.querySelector('b')?.textContent).toBe('只選一個');
+    expect(rule?.textContent).not.toContain('{base}');
+  });
+
 });
