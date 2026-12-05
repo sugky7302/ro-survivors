@@ -1,0 +1,17 @@
+import type { TranslationArgs } from '@shared/lib/i18n';
+
+export interface DropRevealItemView {
+  /** 每次掉落使用不同的識別碼，即使是同一種物品。 */
+  readonly id: string | number;
+  readonly nameKey: string;
+  readonly kind: 'gear' | 'card' | 'egg';
+  readonly quality: number;
+  readonly artUrl?: string;
+  readonly iconUrl?: string;
+  readonly details?: readonly { readonly key: string; readonly args?: TranslationArgs }[];
+}
+
+export interface DropRevealView {
+  /** 依拾取順序排列。元件結束本次揭曉時會從隊首移除該筆。 */
+  readonly queue?: readonly DropRevealItemView[];
+}

@@ -1,0 +1,40 @@
+@if (activeItems().length) {
+  @let selected = activeItems()[0];
+  <dialog #dialog class="drop-reveal" [attr.aria-label]="selected.nameKey | translate"
+    [style.--q]="rarity(selected.quality)?.hex" (cancel)="dismiss($event)" (click)="dismiss()">
+    @for (item of activeItems(); track item.id) {
+      <div class="dr-inner" [attr.data-kind]="item.kind">
+        <div class="dr-stage" aria-hidden="true">
+          <div class="dr-rays"></div>
+          <div class="dr-glow"></div>
+          @for (particle of particles; track $index) {
+            <i class="dr-p" [style.--x]="particle.x + 'px'" [style.--y]="particle.y + 'px'"
+              [style.--d]="particle.delay + 'ms'"></i>
+          }
+          @if (item.artUrl || item.iconUrl) {
+            <div class="dr-card" [class.gear]="!item.artUrl">
+              @if (item.artUrl) {
+                <img class="art" [src]="item.artUrl" alt="" />
+              } @else {
+                <img class="icon" [src]="item.iconUrl" alt="" />
+              }
+            </div>
+          }
+        </div>
+        <h2 class="dr-name">{{ item.nameKey | translate }}</h2>
+        @if (rarity(item.quality); as quality) {
+          <div class="dr-q">{{ quality.name | translate }}</div>
+        }
+        @if (item.details?.length) {
+          <ul class="dr-stats">
+            @for (detail of item.details; track $index) {
+              <li>{{ detail.key | translate: detail.args }}</li>
+            }
+          </ul>
+        }
+        <button #confirm roButton variant="primary" class="dr-get" type="button"
+          [attr.aria-disabled]="readyId() !== item.id">{{ 'Coger' | translate }}</button>
+      </div>
+    }
+  </dialog>
+}
