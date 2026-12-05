@@ -13,11 +13,14 @@ export { clampToBounds, isWalkable } from './collision';
 export type { Point, WalkMask } from './collision';
 export {
   CELL_SIZE,
+  TOWER_THEME_GROUND_LIGHTS,
   TerrainRenderer,
+  applyThemeCellsToUvs,
   interpolateTerrainHeight,
+  resolveTerrainTheme,
   roToWorld,
 } from './terrain';
-export type { TerrainCollision, TerrainMetadata, TerrainOptions } from './terrain';
+export type { TerrainCollision, TerrainMetadata, TerrainOptions, TerrainThemeEntry } from './terrain';
 export { decodeWallGeometry } from './wall-geometry';
 export type { DecodedWallGeometry } from './wall-geometry';
 export { BILLBOARD_SCALE, SpriteBillboard, spriteFrameRect, spriteWorldSize } from './sprite-billboard';

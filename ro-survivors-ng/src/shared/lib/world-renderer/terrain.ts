@@ -10,6 +10,11 @@ export interface TerrainCollision {
   h: number;
 }
 
+export interface TerrainThemeEntry {
+  readonly id: string;
+  readonly cells: string;
+}
+
 export interface TerrainMetadata {
   width: number;
   height: number;
@@ -24,6 +29,43 @@ export interface TerrainMetadata {
   collision?: TerrainCollision;
   models?: string;
   center?: readonly [number, number];
+  themes?: readonly TerrainThemeEntry[];
+}
+
+/** 塔 6 主題地面色調（來源：main-B5fPZH1M.js `Yz` 與 `Jz`）。 */
+export const TOWER_THEME_GROUND_LIGHTS: Readonly<Record<string, number>> = {
+  prontera: 0xffffff,
+  sewer: 0xb8c8b0,
+  sunken: 0xa8bcd0,
+  byalan: 0x8ab8ff,
+  payon: 0xffeed0,
+  payon_cave: 0xd8b8c0,
+};
+
+/** 依主題 ID 從 map.json 的 themes 清單查出對應地表二進位檔案。 */
+export function resolveTerrainTheme(
+  themes: readonly TerrainThemeEntry[] | undefined,
+  themeId: string,
+): TerrainThemeEntry | undefined {
+  return themes?.find((entry) => entry.id === themeId);
+}
+
+/** 依地表 cell 索引清單將新的 `cells_<theme>.bin` UV 寫入目標 Float32Array。 */
+export function applyThemeCellsToUvs(
+  targetUvs: Float32Array,
+  cellIndices: readonly number[],
+  themeCells: Float32Array,
+): boolean {
+  if (targetUvs.length !== cellIndices.length * 8) return false;
+  for (let i = 0; i < cellIndices.length; i++) {
+    const srcOffset = cellIndices[i]! * 8;
+    const dstOffset = i * 8;
+    if (!Number.isFinite(themeCells[srcOffset])) continue;
+    for (let k = 0; k < 8; k++) {
+      targetUvs[dstOffset + k] = themeCells[srcOffset + k]!;
+    }
+  }
+  return true;
 }
 
 export interface TerrainOptions {
@@ -98,6 +140,15 @@ export class TerrainRenderer {
   private waterFrameIndex = 0;
   private waterFrameAccum = 0;
   private waterFrameInterval = 1 / 3;
+  private waterSpec: WaterSpec | undefined;
+  private floorGeometry: THREE.BufferGeometry | null = null;
+  private floorMaterial: THREE.ShaderMaterial | null = null;
+  private floorCellIndices: number[] = [];
+  private readonly themedMeshes = new Map<string, THREE.Mesh[]>();
+  private readonly themeCellsCache = new Map<string, Float32Array>();
+  private readonly themedWaterCache = new Map<string, THREE.Texture[]>();
+  private activeThemeId: string | null = null;
+  private themeRevision = 0;
   private disposed = false;
 
   constructor(scene: THREE.Scene, options: TerrainOptions) {
@@ -122,6 +173,58 @@ export class TerrainRenderer {
 
   get minimap(): HTMLCanvasElement | null {
     return this.minimapCanvas;
+  }
+
+  get currentThemeId(): string | null {
+    return this.activeThemeId;
+  }
+
+  /**
+   * 切換無盡之塔多主題地圖的地面 UV（cells_<theme>.bin）、地面色調、主題物件與水面。
+   * 對齊原作 main-B5fPZH1M.js (`Xz.setTheme` / `setGroundTheme` / `setArenaTheme` / `setGroundLight`)。
+   */
+  async setTheme(themeId: string): Promise<boolean> {
+    await this.ready;
+    if (this.disposed) return false;
+    const map = this.metadata;
+    const theme = resolveTerrainTheme(map?.themes, themeId);
+    if (!map || !theme) return false;
+    if (this.activeThemeId === themeId) return true;
+    const revision = ++this.themeRevision;
+
+    let cells = this.themeCellsCache.get(themeId);
+    if (!cells) {
+      const response = await fetch(`${this.mapRoot}${theme.cells}`);
+      if (!response.ok || this.disposed || revision !== this.themeRevision) return false;
+      const bytes = await response.arrayBuffer();
+      if (this.disposed || revision !== this.themeRevision) return false;
+      if (bytes.byteLength !== map.width * map.height * 8 * 4) return false;
+      cells = new Float32Array(bytes);
+      this.themeCellsCache.set(themeId, cells);
+    }
+
+    if (this.floorGeometry) {
+      const uvAttr = this.floorGeometry.getAttribute('uv');
+      if (uvAttr instanceof THREE.BufferAttribute && uvAttr.array instanceof Float32Array) {
+        if (applyThemeCellsToUvs(uvAttr.array, this.floorCellIndices, cells)) {
+          uvAttr.needsUpdate = true;
+        }
+      }
+    }
+
+    if (this.floorMaterial) {
+      const tintHex = TOWER_THEME_GROUND_LIGHTS[themeId] ?? 0xffffff;
+      (this.floorMaterial.uniforms['groundTint']?.value as THREE.Color | undefined)?.setHex(tintHex);
+    }
+
+    for (const [meshTheme, meshes] of this.themedMeshes) {
+      const visible = meshTheme === themeId;
+      for (const mesh of meshes) mesh.visible = visible;
+    }
+
+    this.activeThemeId = themeId;
+    await this.applyThemedWater(themeId, map, revision);
+    return true;
   }
 
   /** 世界座標的地面高度（負值向下）。 */
@@ -215,6 +318,14 @@ export class TerrainRenderer {
     this.buildFloor(cellsBytes, atlasImage, shadowImage, lightImage);
     this.buildWalls(wallBytes);
     await this.buildModels();
+    if (metadata.themes?.length && !this.disposed) {
+      const initialTheme = metadata.themes[0]!.id;
+      this.activeThemeId = initialTheme;
+      for (const [meshTheme, meshes] of this.themedMeshes) {
+        const visible = meshTheme === initialTheme;
+        for (const mesh of meshes) mesh.visible = visible;
+      }
+    }
   }
 
   private buildMinimap(image: HTMLImageElement): void {
@@ -245,11 +356,14 @@ export class TerrainRenderer {
     const positions: number[] = [];
     const uvs: number[] = [];
     const indices: number[] = [];
+    const cellIndices: number[] = [];
     for (let row = 0; row < map.height; row += 1) {
       for (let col = 0; col < map.width; col += 1) {
-        const uvOffset = (row * map.width + col) * 8;
+        const cellIndex = row * map.width + col;
+        const uvOffset = cellIndex * 8;
         if (!Number.isFinite(cells[uvOffset])) continue;
-        const hOffset = (row * map.width + col) * 4;
+        cellIndices.push(cellIndex);
+        const hOffset = cellIndex * 4;
         const vertex = positions.length / 3;
         const left = col * CELL_SIZE + this.mapOffsetX;
         const top = row * CELL_SIZE + this.mapOffsetY;
@@ -269,6 +383,7 @@ export class TerrainRenderer {
       }
     }
     if (!positions.length) return;
+    this.floorCellIndices = cellIndices;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
@@ -280,6 +395,7 @@ export class TerrainRenderer {
         atlas: { value: atlas },
         shadowMap: { value: shadow },
         lightMap: { value: light },
+        groundTint: { value: new THREE.Color(0xffffff) },
         mapSize: { value: new THREE.Vector2(map.width * CELL_SIZE, map.height * CELL_SIZE) },
         mapOffset: { value: new THREE.Vector2(this.mapOffsetX, this.mapOffsetY) },
       },
@@ -297,18 +413,21 @@ export class TerrainRenderer {
         uniform sampler2D atlas;
         uniform sampler2D shadowMap;
         uniform sampler2D lightMap;
+        uniform vec3 groundTint;
         varying vec2 atlasUv;
         varying vec2 groundUv;
         void main() {
           vec3 base = texture2D(atlas, atlasUv).rgb;
           float shade = texture2D(shadowMap, groundUv).r;
           vec3 light = texture2D(lightMap, groundUv).rgb;
-          gl_FragColor = vec4(base * shade + light * 0.6, 1.0);
+          gl_FragColor = vec4((base * shade + light * 0.6) * groundTint, 1.0);
         }`,
       side: THREE.DoubleSide,
     });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = true;
+    this.floorGeometry = geometry;
+    this.floorMaterial = material;
     this.scene.add(mesh);
     this.owned.push(mesh);
   }
@@ -385,11 +504,59 @@ export class TerrainRenderer {
           transparent: true,
         });
         const mesh = new THREE.Mesh(geometry, material);
+        if (instance.theme) {
+          const bucket = this.themedMeshes.get(instance.theme) ?? [];
+          bucket.push(mesh);
+          this.themedMeshes.set(instance.theme, bucket);
+        }
         this.scene.add(mesh);
         this.owned.push(mesh);
       }
     }
+    this.waterSpec = models.water;
     await this.buildWater(models.water, map);
+  }
+
+  private async applyThemedWater(themeId: string, map: TerrainMetadata, revision: number): Promise<void> {
+    const spec = this.waterSpec;
+    if (!spec) return;
+    let frames = this.themedWaterCache.get(themeId);
+    if (!frames) {
+      try {
+        const first = await loadImage(`${this.mapRoot}water_${themeId}/w0.jpg`);
+        if (this.disposed || revision !== this.themeRevision) return;
+        frames = [imageToTexture(first)];
+        this.themedWaterCache.set(themeId, frames);
+      } catch {
+        if (this.waterMesh) this.waterMesh.visible = false;
+        return;
+      }
+    }
+    if (!frames.length) {
+      if (this.waterMesh) this.waterMesh.visible = false;
+      return;
+    }
+    this.waterFrames = frames;
+    this.waterFrameIndex = 0;
+    this.waterFrameAccum = 0;
+    if (!this.waterMesh) {
+      const level = -(spec.level ?? 0) * this.heightScale;
+      const width = map.width * CELL_SIZE;
+      const height = map.height * CELL_SIZE;
+      const geometry = new THREE.PlaneGeometry(width, height);
+      geometry.rotateX(-Math.PI / 2);
+      const material = new THREE.MeshBasicMaterial({ map: frames[0], transparent: true, opacity: 0.72 });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(this.mapOffsetX + width / 2, level, this.mapOffsetY + height / 2);
+      this.scene.add(mesh);
+      this.owned.push(mesh);
+      this.waterMesh = mesh;
+    } else {
+      const material = this.waterMesh.material as THREE.MeshBasicMaterial;
+      material.map = frames[0];
+      material.needsUpdate = true;
+      this.waterMesh.visible = true;
+    }
   }
 
   private async buildWater(spec: WaterSpec | undefined, map: TerrainMetadata): Promise<void> {
