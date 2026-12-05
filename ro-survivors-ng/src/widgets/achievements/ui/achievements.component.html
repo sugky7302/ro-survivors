@@ -1,0 +1,102 @@
+<dialog #dialog [attr.aria-label]="'Cronista de hazañas' | translate" (cancel)="close($event)">
+  <ro-window [windowTitle]="'Cronista de hazañas' | translate">
+    <div class="shop-top">
+      <ro-tabs [tabs]="tabs()" [(activeId)]="tab" [ariaLabel]="'Cronista de hazañas' | translate" />
+      <span class="kafra"
+        >{{ 'Puntos de hazaña' | translate }} <b>{{ points().available }}</b> /
+        {{ points().earned }}</span
+      >
+    </div>
+    @if (tab() === 'perks') {
+      <div class="chr-list">
+        @for (perk of perks; track perk.id) {
+          @let currentRank = rank(perk.id);
+          <div class="chr-row">
+            <div class="detail">
+              <b>{{ perk.name | translate }}</b>
+              <span>{{ perk.desc | translate }}</span>
+              <span
+                class="rank-line"
+                [attr.aria-label]="
+                  ('Nivel' | translate) + ' ' + currentRank + '/' + perk.cost.length
+                "
+              >
+                @for (cost of perk.cost; track $index) {
+                  <i [class.on]="$index < currentRank"></i>
+                }
+                <small>{{ currentRank }}/{{ perk.cost.length }}</small>
+              </span>
+            </div>
+            @if (currentRank < perk.cost.length) {
+              <button
+                roButton
+                size="small"
+                type="button"
+                [disabled]="points().available < perk.cost[currentRank]"
+                (click)="buy(perk.id)"
+              >
+                {{ 'Comprar' | translate }} · {{ perk.cost[currentRank] }}
+              </button>
+            } @else {
+              <span class="done">{{ 'Máximo' | translate }}</span>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="filters" role="group" [attr.aria-label]="'Logros' | translate">
+        @for (filter of categories; track filter.id) {
+          <button
+            roButton
+            size="small"
+            type="button"
+            [active]="category() === filter.id"
+            [attr.aria-pressed]="category() === filter.id"
+            (click)="category.set(filter.id)"
+          >
+            {{ filter.name | translate }}
+          </button>
+        }
+      </div>
+      <p>{{ 'Logros' | translate }} · {{ completed() }}/{{ total }}</p>
+      <div class="chr-list">
+        @for (row of rows(); track row.definition.id) {
+          <div class="chr-row" [class.achieved]="row.value >= row.definition.goal">
+            <div class="detail">
+              <b
+                >{{ localize(row.definition.name, row.definition) }}
+                @if (newIds().has(row.definition.id)) {
+                  <span class="new">{{ 'Nuevo' | translate }}</span>
+                }
+              </b>
+              <span>{{ localize(row.definition.description, row.definition) }}</span>
+              <span class="progress-row"
+                ><progress
+                  [attr.aria-label]="localize(row.definition.name, row.definition)"
+                  [value]="row.value"
+                  [max]="row.definition.goal"
+                ></progress
+                >{{ row.value }}/{{ row.definition.goal }}</span
+              >
+            </div>
+            @if (row.definition.reward; as reward) {
+              <img
+                class="reward"
+                [src]="rewardIcon(reward)"
+                [alt]="rewardName(reward) | translate"
+              />
+            }
+            <b class="done">+{{ row.definition.points }}</b>
+          </div>
+        }
+      </div>
+    }
+    @if (message()) {
+      <p role="status" class="info-panel">{{ message() | translate }}</p>
+    }
+    <div roWindowFooter class="btn-row pad">
+      <span class="spacer"></span
+      ><button roButton type="button" (click)="close()">{{ 'Cerrar' | translate }}</button>
+    </div>
+  </ro-window>
+</dialog>

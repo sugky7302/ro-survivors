@@ -1,0 +1,85 @@
+dialog {
+  padding: 0;
+  border: 0;
+  color: var(--ro-text);
+  background: transparent;
+  zoom: var(--ui);
+  width: min(640px, calc((100vw - 24px) / var(--ui)));
+}
+dialog::backdrop {
+  background: rgb(15 20 40 / 0.56);
+}
+ro-window {
+  max-height: min(710px, calc(94dvh / var(--ui)));
+}
+.shop-top,
+.filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.filters {
+  justify-content: flex-start;
+  gap: 5px;
+}
+.chr-list {
+  max-height: min(440px, calc(100dvh / var(--ui) - 210px));
+  overflow: auto;
+}
+.chr-row {
+  display: flex;
+  align-items: center;
+  padding: 9px;
+  gap: 8px;
+  background: white;
+  border: 1px solid var(--ro-line);
+  border-radius: var(--radius-btn-sm);
+  margin-bottom: 6px;
+}
+.chr-row.achieved {
+  border-color: var(--success);
+}
+.detail {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+.detail > span {
+  color: var(--ro-muted);
+}
+.rank-line,
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rank-line i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--ro-line);
+}
+.rank-line i.on {
+  background: var(--exp);
+}
+.progress-row progress {
+  width: min(130px, 65%);
+  accent-color: var(--success);
+}
+.done {
+  color: var(--ro-blue-2);
+}
+.new {
+  color: var(--success);
+  margin-left: 4px;
+}
+.reward {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
