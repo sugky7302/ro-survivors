@@ -116,8 +116,11 @@ const MINIMAP_ZOOMS = [1, 2, 4] as const;
       .timer { font-size: 22px; font-weight: 900; letter-spacing: 1px; line-height: 1.15; padding: 1px 20px; border-radius: 16px;
         font-variant-numeric: tabular-nums; color: #4c8aff; background: var(--hud-panel, rgb(10 16 32 / 72%)); border: 1px solid #5b7fd4; }
       .hud-chips { position: absolute; left: 12px; top: 96px; display: flex; gap: 5px; }
-      .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; white-space: nowrap;
-        background: var(--hud-panel, rgb(10 16 32 / 72%)); border: 1px solid #5b7fd4; font-size: 12px; }
+      .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 12px; white-space: nowrap;
+        font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+        background: var(--hud-panel, linear-gradient(180deg, rgba(250,251,255,.94), rgba(232,236,246,.92)));
+        border: 1px solid var(--ro-border, #6b7ba8); color: var(--ro-text, #24304f);
+        box-shadow: var(--hud-shadow, 0 2px 8px rgba(0,0,0,.35), inset 0 1px 0 #fff); }
       .bank-btn { position: absolute; left: 12px; top: 132px; pointer-events: auto; display: inline-flex; align-items: center; gap: 5px;
         white-space: nowrap; font-variant-numeric: tabular-nums; }
       .bank-btn b { min-width: 1.2em; text-align: center; }
