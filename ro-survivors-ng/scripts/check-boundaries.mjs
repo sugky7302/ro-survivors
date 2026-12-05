@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { checkDataLocalization } from './check-data-localization.mjs';
+import { checkOfflineApi } from './check-offline-api.mjs';
 
 const LAYERS = ['shared', 'entities', 'features', 'widgets', 'pages', 'app'];
 const SLICED_LAYERS = new Set(['entities', 'features', 'widgets', 'pages']);
@@ -198,6 +199,12 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
         }
         if (localization.diagnostics.length) process.exitCode = 1;
         else console.log(`資料語系檢查通過：${localization.inspected} 個資料檔。`);
+        const offline = checkOfflineApi(projectRoot);
+        for (const { from, line, message } of offline.diagnostics) {
+            console.error(`${from}:${line}：${message}`);
+        }
+        if (offline.diagnostics.length) process.exitCode = 1;
+        else console.log(`單機 API 檢查通過：${offline.inspected} 個來源檔案。`);
     } catch (error) {
         console.error(`架構邊界檢查無法完成：${error.message}`);
         process.exitCode = 1;
