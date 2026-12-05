@@ -131,7 +131,7 @@ type SmithFilter = 'all' | 'weapon' | 'armor';
                 </div>
               </div>
 
-              <div class="ref-ladder" aria-label="精煉階梯">
+              <div class="ref-ladder" [attr.aria-label]="'Refinar' | translate">
                 @for (step of ladderSteps; track step) {
                   <div
                     class="step"

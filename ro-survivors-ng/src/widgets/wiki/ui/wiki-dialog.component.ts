@@ -50,7 +50,7 @@ import {
             [value]="searchQuery()"
             (input)="onSearchInput($event)"
           />
-          <nav class="wk-nav" aria-label="百科章節">
+          <nav class="wk-nav" [attr.aria-label]="'Wiki' | translate">
             @for (sec of visibleSections(); track sec.id) {
               <button
                 type="button"
@@ -106,7 +106,7 @@ import {
                     </label>
                   }
                   <label class="calc-row">
-                    <span>Gear ATK</span>
+                    <span>{{ 'ATK del equipo' | translate }}</span>
                     <input
                       type="range"
                       min="0"
@@ -117,7 +117,7 @@ import {
                     <b>{{ calcInput().gearAtk }}</b>
                   </label>
                   <label class="calc-row">
-                    <span>Gear MATK</span>
+                    <span>{{ 'MATK del equipo' | translate }}</span>
                     <input
                       type="range"
                       min="0"
@@ -128,7 +128,7 @@ import {
                     <b>{{ calcInput().gearMatk }}</b>
                   </label>
                   <label class="calc-row">
-                    <span>Gear DEF</span>
+                    <span>{{ 'DEF del equipo' | translate }}</span>
                     <input
                       type="range"
                       min="0"
@@ -177,8 +177,8 @@ import {
 
             @case ('curves') {
               <h3>{{ sectionTitle('curves') }} · DEF → DR</h3>
-              <p class="muted">DR(def) = def / (def + 80)，上限 60%。</p>
-              <svg class="wk-chart" viewBox="0 0 360 150" aria-label="防禦減傷曲線圖">
+              <p class="muted">{{ 'DR(def) = def / (def + 80), límite 60%.' | translate }}</p>
+              <svg class="wk-chart" viewBox="0 0 360 150" [attr.aria-label]="'Reducción de daño' | translate">
                 <line x1="30" y1="125" x2="345" y2="125" stroke="#c3cee8" />
                 <line x1="30" y1="15" x2="30" y2="125" stroke="#c3cee8" />
                 <polyline
@@ -188,7 +188,7 @@ import {
                   stroke-width="3"
                 />
                 <text x="34" y="24" font-size="10" fill="#6c7896">60%</text>
-                <text x="34" y="138" font-size="10" fill="#6c7896">DEF 0 → 200</text>
+                <text x="34" y="138" font-size="10" fill="#6c7896">{{ 'DEF 0 → 200' | translate }}</text>
               </svg>
             }
 

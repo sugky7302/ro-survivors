@@ -149,7 +149,7 @@ interface StageRowVm {
                 </div>
               </div>
               <div class="mob-group">
-                <span class="mob-lbl">Mini / MVP</span>
+                <span class="mob-lbl">{{ 'Mini / MVP' | translate }}</span>
                 <div class="mob-chips">
                   @for (mini of row.stage.minis; track mini.id) {
                     <button
