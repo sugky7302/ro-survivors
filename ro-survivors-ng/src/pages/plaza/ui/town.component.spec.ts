@@ -3,11 +3,16 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, normalizeCharacter, type CharacterV1 } from '@entities/character';
-import { COSMETICS_STORAGE_KEY } from '@entities/cosmetics';
+import { COSMETICS_STORAGE_KEY, festivalCosmeticIds } from '@entities/cosmetics';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { RunSnapshotV1 } from '@entities/run-session';
 import { RunProgress } from '@features/run-progress';
 import { MenuAudio } from '@features/settings';
+import {
+  FESTIVAL_BALL_IDS,
+  FESTIVAL_INCENSE_ID,
+  rollFestivalBalls,
+} from '@widgets/festival';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { TownComponent } from './town.component';
 
@@ -16,10 +21,13 @@ const hero: CharacterV1 = {
   look: { gender: 'm', cloth: 0, hair: 1, hairColor: 0 }, record: {},
 };
 
-function setup(snapshot: RunSnapshotV1 | null = null) {
+function setup(
+  snapshot: RunSnapshotV1 | null = null,
+  materials: Record<number, number> = {},
+) {
   const storage = createBrowserStorage(() => sessionStorage);
   storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
-  storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 700 }));
+  storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 700, materials }));
   storage.write(COSMETICS_STORAGE_KEY, JSON.stringify({ owned: [5016], worn: {} }));
   const run = { read: vi.fn(() => snapshot), discard: vi.fn(() => snapshot) };
   TestBed.configureTestingModule({
@@ -82,5 +90,69 @@ describe('TownComponent', () => {
     town['discardRun']();
     expect(run.discard).toHaveBeenCalledWith(hero.id);
     expect(navigate).toHaveBeenLastCalledWith(['/battle'], { queryParams: { stageId: 'prontera', characterId: hero.id } });
+  });
+
+  it('D7 花燈節完整流程：開啟視窗、轉蛋寫入倉庫與外觀、點香出征扣除香火', () => {
+    const { town, storage, navigate } = setup(null, {
+      [FESTIVAL_BALL_IDS[0]]: 3,
+      [FESTIVAL_INCENSE_ID]: 2,
+    });
+
+    town['interactNpc']('festival');
+    expect(town['activeWindow']()).toBe('festival');
+
+    // 執行轉蛋並透過廣場 saveChange 原子寫回倉庫與外觀
+    const outcome = rollFestivalBalls(town['stash'](), town['cosmetics'](), 0, 1, () => 0.5);
+    expect(outcome.ok).toBe(true);
+    const unlockedId = outcome.draws[0]!.itemId;
+    expect(festivalCosmeticIds(0)).toContain(unlockedId);
+    town['saveChange']({ stash: outcome.stash, cosmetics: outcome.cosmetics });
+
+    expect(town['stash']().materials[FESTIVAL_BALL_IDS[0]]).toBe(2);
+    expect(town['cosmetics']().owned).toContain(unlockedId);
+    expect(storage.read(ACCOUNT_STASH_STORAGE_KEY)).toContain(`"${FESTIVAL_BALL_IDS[0]}":2`);
+    expect(storage.read(COSMETICS_STORAGE_KEY)).toContain(String(unlockedId));
+
+    // 點香出發洛陽關卡：扣除 1 支香火並帶入 incense=1
+    town['launch']('louyang', false, true);
+    expect(town['stash']().materials[FESTIVAL_INCENSE_ID]).toBe(1);
+    expect(navigate).toHaveBeenLastCalledWith(['/battle'], {
+      queryParams: { stageId: 'louyang', characterId: hero.id, incense: 1 },
+    });
+
+    // 再消耗最後 1 支，接著庫存為 0 時不再帶入 incense 參數
+    town['launch']('louyang', false, true);
+    expect(town['stash']().materials[FESTIVAL_INCENSE_ID]).toBeUndefined();
+    town['launch']('louyang', false, true);
+    expect(navigate).toHaveBeenLastCalledWith(['/battle'], {
+      queryParams: { stageId: 'louyang', characterId: hero.id },
+    });
+  });
+
+  it('D7 有中斷進度時，續玩不扣香火，確認捨棄進入洛陽才扣除香火', () => {
+    const snapshot: RunSnapshotV1 = {
+      v: 1, stage: 'sewer', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
+      slots: [], passives: [], passiveRank: [], runItems: [], runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
+    };
+    const { town, navigate } = setup(snapshot, { [FESTIVAL_INCENSE_ID]: 1 });
+
+    town['launch']('louyang', false, true);
+    expect(town['activeWindow']()).toBe('suspended');
+    expect(town['stash']().materials[FESTIVAL_INCENSE_ID]).toBe(1);
+
+    // 續玩原本關卡不應消耗香火
+    town['resumeRun']();
+    expect(town['stash']().materials[FESTIVAL_INCENSE_ID]).toBe(1);
+    expect(navigate).toHaveBeenLastCalledWith(['/battle'], {
+      queryParams: { stageId: 'sewer', characterId: hero.id, resume: 1 },
+    });
+
+    // 再次點香出發並捨棄舊局，才扣除 1 支香火
+    town['launch']('louyang', false, true);
+    town['discardRun']();
+    expect(town['stash']().materials[FESTIVAL_INCENSE_ID]).toBeUndefined();
+    expect(navigate).toHaveBeenLastCalledWith(['/battle'], {
+      queryParams: { stageId: 'louyang', characterId: hero.id, incense: 1 },
+    });
   });
 });

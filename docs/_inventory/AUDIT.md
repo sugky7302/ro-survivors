@@ -35,9 +35,9 @@
 | D2 blacksmith | widgets | 2/5 | 部分 |
 | D3 jeweler | widgets | 1/5 | 部分 |
 | D4 pets | entities | 3/5 | 部分 |
-| D5 cosmetics | entities | 3/4 | 部分 |
+| D5 cosmetics | entities | 4/4 | 已補（wave22） |
 | D6 achievements | entities | 2/5 | 部分 |
-| D7 festival | widgets | 1/5 | 部分 |
+| D7 festival | widgets | 5/5 | 已補（wave22） |
 | D8 wiki | widgets | 5/5 | 已補（wave20） |
 | E1 stage-select | widgets | 2/5 | 部分 |
 | E2 difficulty | features | 2/5 | 部分 |
@@ -161,14 +161,19 @@
 - 「進化保留親代」已補（commit 前）— 測試 `進化保留親代個體，僅新增進化後代`。
 
 ### D5 cosmetics
-- 「儲存後廣場與戰鬥同一造型」未驗證（廣場已讀外觀，戰鬥未接）。
+- 「儲存後廣場與戰鬥同一造型」已補（wave22）— `src/pages/battle/lib/battle-scene.ts` 新增 `loadBattlePaperdollAppearance` 與 `BattleScene.setPlayerLook(look, parts, petId)`，改為載入身體服裝染料（`look.cloth`）、髮型髮色（`look.hair`/`look.hairColor`）、全套裝備／外觀（`loadPaperdollEquipment`）與隨行寵物，並每幀動態合成圖層（`composePaperdollLayers`）；`src/pages/battle/ui/battle.page.ts` 改用與廣場相同的 `buildPaperdollLook(manifest, config.character, config.stash.inventory, config.wornCosmetics ?? {})`（對齊 `main-B5fPZH1M.js` `YV` `@1652995`、`Qs` `@66204`、`iI` `@66612`）。單元測試見 `src/pages/battle/lib/battle-scene.spec.ts`，並以無頭瀏覽器截圖比對廣場與戰鬥同造型確認。
 
 ### D6 achievements
 - 「六類切換」已補（commit 前）— 測試 `完整收錄 6 類、109 個成就、224 點與 5 項特權`。
 - 「能力購買」已補（commit 前）— 測試 `依完成點數購買特權，並讀取使用者已停用的特權`。
 
 ### D7 festival
-- 大部分未接線（widget 有，後端/流程未）。
+- 全部 5 條驗收條件已補（wave22）—
+  - 離線三分頁與活動期間判定：`isFestivalActive()`（單機 `standalone: true` 永久開放，線上依 12/7 截止窗判定，對齊 `main-B5fPZH1M.js` `@1142526`、`@1629497`）、`FestivalDialogComponent`（扭蛋／收藏／香火三分頁零 API 呼叫，自動觸發 `AssetManifestService.load()` 並以 `manifest.items` 顯示正確造型名稱與圖示）。
+  - 轉蛋扣球、拉霸捲軸與音效：`rollFestivalBalls` 扣除 `materials[25761|25764|25759]`（單次連抽上限 `em = 9`，對齊 `@992055`、`@102411`）、`buildFestivalReelStrip` 固定停格於索引 27（`b = 28`，對齊 `@997280`）、`computeFestivalAudioSchedule` 與 `GameAudio` 排程播放 `gc_roulette`／`ef_coin`／`peco_egg_crash`／`ef_angelus`／`ef_blessing`（對齊 `@998458`）。
+  - 獎勵寫回與本機紀錄：新造型寫入 `ro-survivors.cosmetics.v1.owned`、Boss 卡寫入 `account.v1.cards`、重複外觀轉對應碎片 `materials[22682|6481|11723]`，抽獎歷程寫入 `ro-survivors.festival.v1`（上限 50 筆）。
+  - 香火合成與點香進場消耗：`craftFestivalIncense` 扣碎片（`[20, 10, 5]`）並寫入 `account.v1.materials[7555]`；`TownComponent.enterBattle` 於點香進入 `louyang` 時透過 `consumeFestivalIncense` 扣除 1 支香火並寫回倉庫（對齊 `useLocalFestivalIncense` `@104024`、`@1652785`，中斷續玩不重複扣除）。
+  - 測試見 `src/widgets/festival/model/festival.rules.spec.ts`、`src/widgets/festival/ui/festival-dialog.component.spec.ts`、`src/pages/plaza/ui/town.component.spec.ts`，並以無頭瀏覽器截圖驗證。
 
 ### D8 wiki
 - 「素質計算機與 finalizeCombatStats 一致」已補（wave20）— `evaluateWikiCalculator`（`src/widgets/wiki/model/wiki.catalog.ts`）改為精確對齊原作 `jv()` / `MJ` / `P0` / `xr` / `xJ` / `VP` / `L9`（`main-B5fPZH1M.js` `@1011610`、`@1023638`；`soul_linker-JI7_ZzFw.js` `@2488481`），並以 6 組涵蓋 >50 軟上限、精煉裝備與一二轉職階的比對測試驗證與 `computeBattleStats` 完全一致（`src/pages/battle/model/wiki-stats-parity.spec.ts`、`src/widgets/wiki/model/wiki.catalog.spec.ts`）。

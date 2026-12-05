@@ -1,12 +1,15 @@
 /**
  * 燈籠節活動視窗（#festival / Festival de los Faroles）。
- * 包含 3 色轉蛋球資產列、抽獎揭曉區、扭蛋／收藏／香 3 分頁、點香開關與直達洛陽節慶關卡按鈕。
+ * 包含 3 色轉蛋球與碎片資產列、拉霸捲軸揭曉區（含重複碎裂與音效排程）、
+ * 扭蛋／收藏／香 3 分頁、本機抽獎紀錄、點香開關與直達洛陽節慶關卡按鈕。
  */
 
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -20,8 +23,15 @@ import {
   type CosmeticCollection,
 } from '@entities/cosmetics';
 import { getEquipmentById } from '@entities/item';
-import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
+import { PlayerPreferencesRepository } from '@entities/player-settings';
+import {
+  AssetManifestService,
+  resolveManifestCardImageUrl,
+  resolveManifestItemIconUrl,
+} from '@shared/lib/assets';
+import { GameAudio } from '@shared/lib/audio';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import {
   RoButtonDirective,
   RoTabsComponent,
@@ -32,14 +42,27 @@ import {
   FESTIVAL_BALL_IDS,
   FESTIVAL_BALL_INDICES,
   FESTIVAL_BALL_NAME_KEYS,
+  FESTIVAL_BASE_RARE_CHANCE,
   FESTIVAL_FRAGMENT_IDS,
+  FESTIVAL_INCENSE_CHANCE,
   FESTIVAL_INCENSE_COSTS,
   FESTIVAL_INCENSE_ID,
+  FESTIVAL_MAX_MULTI_ROLL,
+  FESTIVAL_REEL_STOP_INDEX,
+  FESTIVAL_SFX,
+  appendFestivalHistory,
+  buildFestivalReelStrip,
+  computeFestivalAudioSchedule,
   craftFestivalIncense,
+  festivalRevealDurationMs,
   getFestivalBalances,
+  readFestivalHistory,
   rollFestivalBalls,
+  writeFestivalHistory,
   type FestivalBallIndex,
   type FestivalDrawResultItem,
+  type FestivalHistoryEntry,
+  type FestivalReelCell,
 } from '../model/festival.rules';
 
 export interface FestivalChangeEvent {
@@ -52,6 +75,14 @@ export interface FestivalPlayEvent {
   readonly useIncense: boolean;
 }
 
+interface FestivalRevealSlot {
+  readonly draw: FestivalDrawResultItem;
+  readonly cells: readonly FestivalReelCell[];
+  readonly spinSec: number;
+  readonly delaySec: number;
+  readonly glow: string;
+}
+
 @Component({
   selector: 'ro-festival-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,47 +93,92 @@ export interface FestivalPlayEvent {
       [windowTitle]="'Festival de los Faroles' | translate"
       [closable]="true"
       [closeLabel]="'Cerrar' | translate"
-      (closed)="closed.emit()"
+      (closed)="onClose()"
     >
       <div class="fe-splash">
         <div class="fe-bar">
-          @for (idx of ballIndices; track idx) {
-            <span class="fe-chip">
-              @if (itemIcon(ballIds[idx]); as ico) {
-                <img [src]="ico" alt="" />
-              }
-              <span>{{ ballNameKeys[idx] | translate }}</span>
-              <b>×{{ balances().balls[idx] }}</b>
-            </span>
-          }
-          <span class="fe-chip incense">
-            @if (itemIcon(incenseId); as ico) {
-              <img [src]="ico" alt="" />
-            }
-            <span>{{ 'Incienso' | translate }}</span>
-            <b>×{{ balances().incense }}</b>
-          </span>
-        </div>
-
-        @if (lastDraws().length > 0) {
-          <div class="fe-reveal">
-            @for (draw of lastDraws(); track $index) {
-              <div class="reveal-card" [class.dup]="draw.duplicate" [class.rare]="draw.kind === 'card'">
-                @if (itemIcon(draw.itemId); as ico) {
+          <div class="fe-group" [title]="'Fragmentos: con ellos se craftea incienso' | translate">
+            @for (idx of ballIndices; track idx) {
+              <span class="fe-chip frag">
+                @if (itemIcon(fragmentIds[idx]); as ico) {
                   <img [src]="ico" alt="" />
                 }
-                <div class="reveal-text">
-                  <b>{{ drawItemName(draw) | translate }}</b>
-                  @if (draw.duplicate) {
-                    <small>+1 Fragment</small>
-                  } @else if (draw.kind === 'card') {
-                    <small>BOSS CARD</small>
+                <b>{{ balances().fragments[idx] }}</b>
+              </span>
+            }
+            <span class="fe-chip incense" [title]="'Incienso' | translate">
+              @if (itemIcon(incenseId); as ico) {
+                <img [src]="ico" alt="" />
+              }
+              <b>{{ balances().incense }}</b>
+            </span>
+          </div>
+          <div class="fe-group">
+            @for (idx of ballIndices; track idx) {
+              <span class="fe-chip" [title]="ballNameKeys[idx] | translate">
+                @if (itemIcon(ballIds[idx]); as ico) {
+                  <img [src]="ico" alt="" />
+                }
+                <span>{{ ballNameKeys[idx] | translate }}</span>
+                <b>×{{ balances().balls[idx] }}</b>
+              </span>
+            }
+          </div>
+        </div>
+
+        @if (revealSlots().length > 0) {
+          <div
+            class="fe-reveal"
+            role="region"
+            (click)="dismissReveal()"
+          >
+            <div class="fe-slots" [class.multi]="revealSlots().length > 1">
+              @for (slot of revealSlots(); track $index) {
+                <div
+                  class="fe-slot"
+                  [class.dup]="slot.draw.duplicate"
+                  [class.new]="slot.draw.kind === 'cosmetic' && !slot.draw.duplicate"
+                  [class.card]="slot.draw.kind === 'card'"
+                  [style.--spin]="slot.spinSec + 's'"
+                  [style.--delay]="slot.delaySec + 's'"
+                  [style.--reel]="reelStopIndex"
+                  [style.--glow]="slot.glow || null"
+                >
+                  <div class="fe-reelbox">
+                    <div class="fe-reel">
+                      <div class="fe-strip">
+                        @for (cell of slot.cells; track $index) {
+                          @if (reelCellIcon(cell); as ico) {
+                            <img [src]="ico" alt="" />
+                          }
+                        }
+                      </div>
+                    </div>
+                    @if (slot.draw.kind === 'cosmetic' && slot.draw.duplicate) {
+                      <span class="fe-break" aria-hidden="true">
+                        @if (itemIcon(fragmentIds[slot.draw.ballIndex]); as fragIco) {
+                          <img class="fe-gem" [src]="fragIco" alt="" />
+                        }
+                      </span>
+                    }
+                  </div>
+                  <b>{{ drawItemName(slot.draw) | translate }}</b>
+                  @if (slot.draw.duplicate) {
+                    <small>{{ 'Repetido: +1 fragmento' | translate }}</small>
+                  } @else if (slot.draw.kind === 'card') {
+                    <small>{{ '¡Carta!' | translate }}</small>
                   } @else {
-                    <small>NEW</small>
+                    <small>{{ '¡Cosmético nuevo!' | translate }}</small>
+                  }
+                  @if ((slot.draw.kind === 'cosmetic' && !slot.draw.duplicate) || slot.draw.kind === 'card') {
+                    <i>★</i>
                   }
                 </div>
-              </div>
-            }
+              }
+            </div>
+            <button type="button" class="fe-tap" (click)="dismissReveal(); $event.stopPropagation()">
+              {{ 'Toca para cerrar' | translate }}
+            </button>
           </div>
         }
 
@@ -132,16 +208,17 @@ export interface FestivalPlayEvent {
                         [disabled]="balances().balls[idx] < 1"
                         (click)="onRoll(idx, 1)"
                       >
-                        ×1
+                        {{ 'Abrir' | translate }}
                       </button>
                       <button
                         type="button"
                         roButton
                         size="small"
+                        [variant]="balances().balls[idx] >= 2 ? 'primary' : 'default'"
                         [disabled]="balances().balls[idx] < 2"
-                        (click)="onRoll(idx, Math.min(10, balances().balls[idx]))"
+                        (click)="onRoll(idx, multiRollCount(idx))"
                       >
-                        ×{{ Math.max(2, Math.min(10, balances().balls[idx])) }}
+                        ×{{ multiRollLabel(idx) }}
                       </button>
                     </div>
                   </div>
@@ -153,6 +230,25 @@ export interface FestivalPlayEvent {
                     | translate
                 }}
               </p>
+              @if (recentHistory().length > 0) {
+                <div class="fe-history">
+                  @for (entry of recentHistory(); track $index) {
+                    <span class="fe-hist-item" [class.rare]="entry.kind === 'card'" [class.dup]="entry.duplicate">
+                      @if (historyIcon(entry); as ico) {
+                        <img [src]="ico" alt="" />
+                      }
+                      <span>{{ historyItemName(entry) | translate }}</span>
+                      @if (entry.duplicate) {
+                        <small>{{ 'Repetido: +1 fragmento' | translate }}</small>
+                      } @else if (entry.kind === 'card') {
+                        <small>{{ '¡Carta!' | translate }}</small>
+                      } @else {
+                        <small>{{ '¡Cosmético nuevo!' | translate }}</small>
+                      }
+                    </span>
+                  }
+                </div>
+              }
             }
 
             @case ('col') {
@@ -162,12 +258,16 @@ export interface FestivalPlayEvent {
                     <div class="col-title">
                       <b>{{ ballNameKeys[idx] | translate }}</b>
                       <span class="muted">
-                        {{ ownedCountInPool(idx) }} / {{ poolIds(idx).length }}
+                        {{ 'Colección {n}/{max}' | translate: { n: ownedCountInPool(idx), max: poolIds(idx).length } }}
                       </span>
                     </div>
                     <div class="col-grid">
                       @for (cosId of poolIds(idx); track cosId) {
-                        <div class="col-cell" [class.owned]="isCosmeticOwned(cosId)">
+                        <div
+                          class="col-cell"
+                          [class.owned]="isCosmeticOwned(cosId)"
+                          [title]="isCosmeticOwned(cosId) ? (cosmeticName(cosId) | translate) + ' — ' + ('Conseguido' | translate) : (cosmeticName(cosId) | translate)"
+                        >
                           @if (itemIcon(cosId); as ico) {
                             <img [src]="ico" alt="" />
                           } @else {
@@ -191,50 +291,77 @@ export interface FestivalPlayEvent {
                         <img [src]="ico" alt="" />
                       }
                       <div>
-                        <b>{{ ballNameKeys[idx] | translate }}</b>
+                        <b>{{ '{n} fragmentos' | translate: { n: incenseCosts[idx] } }}</b>
                         <div class="muted">
-                          {{ balances().fragments[idx] }} / {{ incenseCosts[idx] }}
+                          {{ ballNameKeys[idx] | translate }} ·
+                          {{ 'Tienes {n}' | translate: { n: balances().fragments[idx] } }}
                         </div>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      roButton
-                      size="small"
-                      variant="primary"
-                      [disabled]="balances().fragments[idx] < incenseCosts[idx]"
-                      (click)="onCraftIncense(idx)"
-                    >
-                      +1 {{ 'Incienso' | translate }}
-                    </button>
+                    <div class="inc-actions">
+                      <button
+                        type="button"
+                        roButton
+                        size="small"
+                        variant="primary"
+                        [disabled]="maxCraftable(idx) < 1"
+                        (click)="onCraftIncense(idx, 1)"
+                      >
+                        {{ 'Craftear' | translate }}
+                      </button>
+                      <button
+                        type="button"
+                        roButton
+                        size="small"
+                        [variant]="maxCraftable(idx) > 1 ? 'primary' : 'default'"
+                        [disabled]="maxCraftable(idx) < 2"
+                        (click)="onCraftIncense(idx, maxCraftable(idx))"
+                      >
+                        ×{{ Math.max(2, maxCraftable(idx)) }}
+                      </button>
+                    </div>
                   </div>
                 }
               </div>
+              @if (lastCrafted() > 0) {
+                <p class="fe-hint crafted">
+                  {{ '+{n} incienso' | translate: { n: lastCrafted() } }}
+                </p>
+              } @else {
+                <p class="fe-hint">
+                  {{
+                    'Enciende el incienso con el check de encima de Jugar: se gasta uno al entrar y Evil Snake Lord sale en el {p} de las partidas (sin incienso, en el {q}). En grupo basta con el de uno.'
+                      | translate: incenseHintArgs()
+                  }}
+                </p>
+              }
             }
           }
         </div>
       </div>
 
       <div roWindowFooter class="btn-row pad fe-foot">
-        <button type="button" roButton (click)="closed.emit()">
+        <button type="button" roButton (click)="onClose()">
           {{ 'Cerrar' | translate }}
         </button>
         <span class="spacer"></span>
-        @if (balances().incense > 0) {
-          <label class="inc-toggle">
-            <input
-              type="checkbox"
-              [checked]="useIncense()"
-              (change)="onToggleIncense($event)"
-            />
-            <span>{{ 'Incienso' | translate }} (×{{ balances().incense }})</span>
-          </label>
-        }
+        <label class="inc-toggle" [class.off]="balances().incense <= 0" [class.on]="useIncense() && balances().incense > 0">
+          <input
+            type="checkbox"
+            [checked]="useIncense() && balances().incense > 0"
+            [disabled]="balances().incense <= 0"
+            (change)="onToggleIncense($event)"
+          />
+          @if (itemIcon(incenseId); as ico) {
+            <img [src]="ico" alt="" />
+          }
+          <span>{{ 'Encender incienso' | translate }} <b>{{ balances().incense }}</b></span>
+        </label>
         <button
           type="button"
           roButton
           variant="primary"
-          (click)="playFestival.emit({ stageId: 'louyang', useIncense: useIncense() && balances().incense > 0 })"
+          (click)="onPlayFestival()"
         >
           {{ 'Jugar' | translate }}
         </button>
@@ -257,6 +384,13 @@ export interface FestivalPlayEvent {
     .fe-bar {
       display: flex;
       flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fe-group {
+      display: flex;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
@@ -270,6 +404,12 @@ export interface FestivalPlayEvent {
       border: 1px solid #e6c684;
       font-size: var(--fs-xs);
       color: #6b3b00;
+    }
+
+    .fe-chip.frag {
+      background: #f4f7fc;
+      border-color: var(--ro-line);
+      color: var(--ro-text);
     }
 
     .fe-chip.incense {
@@ -286,44 +426,183 @@ export interface FestivalPlayEvent {
 
     .fe-reveal {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: center;
       gap: 8px;
       padding: 10px;
       border-radius: 12px;
       background: linear-gradient(135deg, #3c1420, #681c2b);
       border: 1px solid #d4a44a;
       color: #fff6dc;
+      cursor: pointer;
     }
 
-    .reveal-card {
+    .fe-slots {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .fe-slot {
+      --h: 64px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 215, 130, 0.5);
-      font-size: var(--fs-xs);
+      gap: 4px;
+      width: 200px;
+      padding: 10px 8px 8px;
+      border-radius: 12px;
+      background: #fffffff2;
+      border: 2px solid var(--ro-line);
+      box-shadow: 0 8px 22px #140a2866;
+      text-align: center;
+      color: var(--ro-text);
     }
 
-    .reveal-card.rare {
-      border-color: #ffd059;
-      background: rgba(255, 208, 89, 0.22);
+    .fe-slots.multi .fe-slot {
+      --h: 48px;
+      width: 132px;
+      padding: 8px 6px 6px;
     }
 
-    .reveal-card.dup {
-      opacity: 0.8;
+    .fe-slot.card,
+    .fe-slot.new {
+      border-color: var(--glow, #e2b23c);
     }
 
-    .reveal-card img {
-      width: 26px;
-      height: 26px;
+    .fe-slot.dup .fe-reel {
+      filter: saturate(0.75);
+    }
+
+    .fe-reelbox {
+      position: relative;
+    }
+
+    .fe-reel {
+      position: relative;
+      width: calc(var(--h) * 2.3);
+      height: var(--h);
+      overflow: hidden;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #eef3fc, #fff 30%, #fff 70%, #eef3fc);
+      box-shadow: inset 0 2px 6px #140a282e;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+    }
+
+    .fe-reel::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: calc(50% - var(--h) / 2);
+      width: var(--h);
+      border: 2px solid rgba(107, 123, 168, 0.55);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .fe-strip {
+      display: flex;
+      flex-direction: row;
+      animation: fe-spin var(--spin, 2.5s) linear var(--delay, 0s) both;
+    }
+
+    .fe-strip img {
+      width: var(--h);
+      height: var(--h);
+      flex: none;
+      object-fit: contain;
+      padding: 6%;
       image-rendering: pixelated;
     }
 
-    .reveal-text {
-      display: flex;
-      flex-direction: column;
+    .fe-break {
+      position: absolute;
+      top: 0;
+      left: calc(50% - var(--h) / 2);
+      width: var(--h);
+      height: var(--h);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .fe-gem {
+      width: 24px;
+      height: 24px;
+      image-rendering: pixelated;
+      opacity: 0;
+      animation: fe-show 0.25s ease-out calc(var(--delay, 0s) + var(--spin, 2.5s) + 0.45s) forwards;
+    }
+
+    .fe-slot b {
+      font-size: var(--fs-xs);
+      color: var(--ro-blue-3);
+      line-height: 1.2;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .fe-slot small {
+      font-size: 11px;
+      color: var(--ro-muted);
+    }
+
+    .fe-slot i {
+      position: absolute;
+      top: -8px;
+      right: -6px;
+      font-style: normal;
+      font-size: 16px;
+      color: #e2b23c;
+      text-shadow: 0 1px 0 #fff;
+    }
+
+    .fe-tap {
+      background: transparent;
+      border: 0;
+      color: #ffe8b5;
+      font-size: var(--fs-xs);
+      cursor: pointer;
+    }
+
+    @keyframes fe-spin {
+      0% {
+        transform: translateX(0);
+        animation-timing-function: cubic-bezier(0.5, 0, 1, 1);
+      }
+      15% {
+        transform: translateX(calc(var(--h) * -3));
+        animation-timing-function: linear;
+      }
+      55% {
+        transform: translateX(calc(var(--h) * (9 - var(--reel))));
+        animation-timing-function: cubic-bezier(0, 0, 0.35, 1);
+      }
+      90% {
+        transform: translateX(calc(var(--h) * (0.35 - var(--reel))));
+        animation-timing-function: ease-in-out;
+      }
+      to {
+        transform: translateX(calc(var(--h) * (0.65 - var(--reel))));
+      }
+    }
+
+    @keyframes fe-show {
+      0% {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
     }
 
     .fe-card {
@@ -373,6 +652,49 @@ export interface FestivalPlayEvent {
     .fe-hint {
       margin: 0;
       font-size: var(--fs-xs);
+      color: var(--ro-muted);
+    }
+
+    .fe-hint.crafted {
+      color: var(--ro-green);
+      font-weight: 700;
+    }
+
+    .fe-history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--ro-line);
+    }
+
+    .fe-hist-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--ro-panel);
+      border: 1px solid var(--ro-line);
+      font-size: 11px;
+    }
+
+    .fe-hist-item.rare {
+      border-color: #e2b23c;
+      background: #fff8e3;
+    }
+
+    .fe-hist-item.dup {
+      opacity: 0.78;
+    }
+
+    .fe-hist-item img {
+      width: 16px;
+      height: 16px;
+      image-rendering: pixelated;
+    }
+
+    .fe-hist-item small {
       color: var(--ro-muted);
     }
 
@@ -451,6 +773,11 @@ export interface FestivalPlayEvent {
       image-rendering: pixelated;
     }
 
+    .inc-actions {
+      display: flex;
+      gap: 6px;
+    }
+
     .fe-foot {
       align-items: center;
     }
@@ -459,9 +786,30 @@ export interface FestivalPlayEvent {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--ro-line);
+      background: var(--ro-panel);
       font-size: var(--fs-xs);
       font-weight: 800;
       cursor: pointer;
+    }
+
+    .inc-toggle.off {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .inc-toggle.on {
+      border-color: #d45d79;
+      background: #fff0f4;
+      color: #8c1f2e;
+    }
+
+    .inc-toggle img {
+      width: 18px;
+      height: 18px;
+      image-rendering: pixelated;
     }
 
     .muted {
@@ -476,9 +824,13 @@ export interface FestivalPlayEvent {
     }
   `,
 })
-export class FestivalDialogComponent {
+export class FestivalDialogComponent implements OnDestroy {
   private readonly manifestService = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);
+  private readonly storage = inject(LOCAL_STORAGE_PORT);
+  private readonly preferences = inject(PlayerPreferencesRepository);
+  private readonly audio = new GameAudio();
+  private readonly timers: number[] = [];
 
   readonly stash = input.required<AccountStash>();
   readonly cosmetics = input.required<CosmeticCollection>();
@@ -490,6 +842,9 @@ export class FestivalDialogComponent {
   readonly activeTab = signal<string>('gacha');
   readonly useIncense = signal<boolean>(false);
   readonly lastDraws = signal<readonly FestivalDrawResultItem[]>([]);
+  readonly revealSlots = signal<readonly FestivalRevealSlot[]>([]);
+  readonly lastCrafted = signal<number>(0);
+  readonly history = signal<readonly FestivalHistoryEntry[]>(readFestivalHistory(this.storage));
 
   readonly Math = Math;
   readonly ballIndices = FESTIVAL_BALL_INDICES;
@@ -498,8 +853,10 @@ export class FestivalDialogComponent {
   readonly incenseId = FESTIVAL_INCENSE_ID;
   readonly incenseCosts = FESTIVAL_INCENSE_COSTS;
   readonly ballNameKeys = FESTIVAL_BALL_NAME_KEYS;
+  readonly reelStopIndex = FESTIVAL_REEL_STOP_INDEX;
 
   readonly balances = computed(() => getFestivalBalances(this.stash()));
+  readonly recentHistory = computed(() => this.history().slice(0, 6));
 
   readonly tabItems = computed<readonly RoTabItem[]>(() => [
     { id: 'gacha', label: this.i18n.translate('Gacha') },
@@ -507,9 +864,46 @@ export class FestivalDialogComponent {
     { id: 'inc', label: this.i18n.translate('Incienso') },
   ]);
 
+  readonly incenseHintArgs = computed(() => ({
+    p: `${Math.round(FESTIVAL_INCENSE_CHANCE * 100)} %`,
+    q: `${Math.round(FESTIVAL_BASE_RARE_CHANCE * 100)} %`,
+  }));
+
+  constructor() {
+    void this.manifestService.load().catch(() => undefined);
+    effect(() => {
+      this.audio.setConfig(this.preferences.preferences());
+    });
+    effect(() => {
+      if (this.balances().incense <= 0 && this.useIncense()) {
+        this.useIncense.set(false);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.clearTimers();
+    this.audio.dispose();
+  }
+
   itemIcon(itemId: number): string | null {
     const manifest = this.manifestService.manifest();
     return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
+  }
+
+  cardImage(cardId: number): string | null {
+    const manifest = this.manifestService.manifest();
+    return manifest ? resolveManifestCardImageUrl(manifest, cardId) : null;
+  }
+
+  reelCellIcon(cell: FestivalReelCell): string | null {
+    return cell.isCard ? (this.cardImage(cell.itemId) ?? this.itemIcon(cell.itemId)) : this.itemIcon(cell.itemId);
+  }
+
+  historyIcon(entry: FestivalHistoryEntry): string | null {
+    return entry.kind === 'card'
+      ? (this.cardImage(entry.itemId) ?? this.itemIcon(entry.itemId))
+      : this.itemIcon(entry.itemId);
   }
 
   poolIds(ballIndex: FestivalBallIndex): readonly number[] {
@@ -525,8 +919,26 @@ export class FestivalDialogComponent {
     return festivalCosmeticIds(ballIndex).filter((id) => owned.has(id)).length;
   }
 
+  multiRollCount(ballIndex: FestivalBallIndex): number {
+    return Math.min(FESTIVAL_MAX_MULTI_ROLL, this.balances().balls[ballIndex]);
+  }
+
+  multiRollLabel(ballIndex: FestivalBallIndex): number {
+    const owned = this.balances().balls[ballIndex];
+    return owned >= 2 ? Math.min(FESTIVAL_MAX_MULTI_ROLL, owned) : FESTIVAL_MAX_MULTI_ROLL;
+  }
+
+  maxCraftable(ballIndex: FestivalBallIndex): number {
+    return Math.floor(this.balances().fragments[ballIndex] / FESTIVAL_INCENSE_COSTS[ballIndex]);
+  }
+
   cosmeticName(cosId: number): string {
-    return getEquipmentById(cosId)?.name ?? cosmeticDefinition(cosId)?.slot ?? `#${cosId}`;
+    return (
+      this.manifestService.manifest()?.items[String(cosId)]?.name ??
+      getEquipmentById(cosId)?.name ??
+      cosmeticDefinition(cosId)?.slot ??
+      `#${cosId}`
+    );
   }
 
   drawItemName(draw: FestivalDrawResultItem): string {
@@ -536,20 +948,84 @@ export class FestivalDialogComponent {
     return this.cosmeticName(draw.itemId);
   }
 
+  historyItemName(entry: FestivalHistoryEntry): string {
+    if (entry.kind === 'card') {
+      return getCardById(entry.itemId)?.name ?? `#${entry.itemId}`;
+    }
+    return this.cosmeticName(entry.itemId);
+  }
+
   onRoll(ballIndex: FestivalBallIndex, count: number): void {
     const res = rollFestivalBalls(this.stash(), this.cosmetics(), ballIndex, count);
     if (!res.ok) return;
     this.lastDraws.set(res.draws);
+    const multi = res.draws.length > 1;
+    this.revealSlots.set(
+      res.draws.map((draw, index) => ({
+        draw,
+        cells: buildFestivalReelStrip(draw, ballIndex),
+        spinSec: multi ? 2 : 3,
+        delaySec: multi ? Number((index * 0.18).toFixed(2)) : 0,
+        glow: draw.kind === 'card' ? '#ff5fa2' : !draw.duplicate ? '#e2b23c' : '',
+      })),
+    );
+    this.scheduleRollAudio(res.draws);
+    const nextHistory = appendFestivalHistory(this.history(), res.draws);
+    this.history.set(nextHistory);
+    try {
+      writeFestivalHistory(this.storage, nextHistory);
+    } catch {
+      // 本機抽獎紀錄寫入失敗不阻斷轉蛋流程。
+    }
     this.stateChanged.emit({ stash: res.stash, cosmetics: res.cosmetics });
   }
 
-  onCraftIncense(ballIndex: FestivalBallIndex): void {
-    const res = craftFestivalIncense(this.stash(), ballIndex, 1);
+  onCraftIncense(ballIndex: FestivalBallIndex, count = 1): void {
+    const res = craftFestivalIncense(this.stash(), ballIndex, count);
     if (!res.ok) return;
+    this.lastCrafted.set(res.crafted);
+    void this.audio.playSfx(FESTIVAL_SFX.blessing, 'ui').catch(() => undefined);
     this.stateChanged.emit({ stash: res.stash, cosmetics: this.cosmetics() });
   }
 
   onToggleIncense(event: Event): void {
-    this.useIncense.set(Boolean((event.target as HTMLInputElement | null)?.checked));
+    const checked = Boolean((event.target as HTMLInputElement | null)?.checked);
+    this.useIncense.set(checked && this.balances().incense > 0);
+  }
+
+  dismissReveal(): void {
+    this.clearTimers();
+    this.revealSlots.set([]);
+  }
+
+  onPlayFestival(): void {
+    this.clearTimers();
+    this.playFestival.emit({
+      stageId: 'louyang',
+      useIncense: this.useIncense() && this.balances().incense > 0,
+    });
+  }
+
+  onClose(): void {
+    this.clearTimers();
+    this.closed.emit();
+  }
+
+  private scheduleRollAudio(draws: readonly FestivalDrawResultItem[]): void {
+    this.clearTimers();
+    const cues = computeFestivalAudioSchedule(draws);
+    const maxAt = festivalRevealDurationMs(draws.length) + 1000;
+    for (const cue of cues) {
+      if (cue.atMs > maxAt) continue;
+      const timer = window.setTimeout(() => {
+        void this.audio.playSfx(cue.sound, cue.group).catch(() => undefined);
+      }, cue.atMs);
+      this.timers.push(timer);
+    }
+  }
+
+  private clearTimers(): void {
+    for (const timer of this.timers) window.clearTimeout(timer);
+    this.timers.length = 0;
   }
 }

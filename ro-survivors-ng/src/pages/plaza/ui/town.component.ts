@@ -35,7 +35,11 @@ import { PlazaScene, directionFromMove } from '../lib/plaza-scene';
 import { PlazaHudComponent } from './plaza-hud.component';
 import { BlacksmithDialogComponent } from '@widgets/blacksmith';
 import { JewelerDialogComponent } from '@widgets/jeweler';
-import { FestivalDialogComponent } from '@widgets/festival';
+import {
+  FestivalDialogComponent,
+  consumeFestivalIncense,
+  isFestivalActive,
+} from '@widgets/festival';
 import { WikiDialogComponent } from '@widgets/wiki';
 import { StageSelectDialogComponent, type StageLaunchEvent } from '@widgets/stage-select';
 import { TowerkeeperComponent } from '@widgets/towerkeeper';
@@ -58,6 +62,9 @@ type TownWindow = (typeof NPC_WINDOWS)[keyof typeof NPC_WINDOWS] | 'character' |
 const PLAYER_SPEED = 320;
 
 /** 普隆德拉廣場頁面（路由 'town'）。 */
+/** 原作 `Gt.fail` 的載入失敗訊息 key。 */
+const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
+
 @Component({
   selector: 'app-town',
   imports: [
@@ -86,7 +93,7 @@ const PLAYER_SPEED = 320;
         (options)="openOptions()"
       />
       @if (error()) {
-        <div class="town-error">{{ error() }}</div>
+        <button type="button" class="town-error" (click)="retryLoad()">{{ error()! | translate }}</button>
       }
     </div>
 
@@ -165,7 +172,7 @@ const PLAYER_SPEED = 320;
       .town-dialog::backdrop { background: rgb(0 0 0 / 36%); }
       .resume-actions { display: flex; gap: 8px; justify-content: end; }
       .town-notice { position: absolute; z-index: 10; bottom: 64px; right: 10px; max-width: 360px; padding: 12px; background: var(--ro-panel); color: var(--ro-text); border-radius: 7px; }
-      .town-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); }
+      .town-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); border: 0; font: inherit; cursor: pointer; }
     `,
   ],
 })
@@ -217,6 +224,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected readonly stageName = getStageDisplayName;
   private readonly manifest = signal<AssetManifest | null>(null);
   private destroyed = false;
+  private readonly walkGridLoad = new AbortController();
   private pendingLaunch?: { stageId: string; extra: Record<string, number> };
   private lastConfirm = false;
 
@@ -253,7 +261,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     try {
       manifest = await fetchAssetManifest();
     } catch {
-      this.error.set('素材索引載入失敗。');
+      if (!this.destroyed) this.error.set(LOAD_FAILED_KEY);
       return;
     }
     if (this.destroyed) return;
@@ -263,11 +271,12 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     const start = plazaRoToWorld(PLAZA_START.roX, PLAZA_START.roZ);
     this.player = { x: start.x, y: start.y };
 
-    this.scene = new PlazaScene(canvas, manifest, PLAZA_NPCS);
+    const npcs = isFestivalActive() ? PLAZA_NPCS : PLAZA_NPCS.filter((npc) => npc.id !== 'festival');
+    this.scene = new PlazaScene(canvas, manifest, npcs);
     this.manifest.set(manifest);
     warmAssets(manifest, ['prontera_plaza', 'sunken', ...STAGES.flatMap(({ map }) => map ? [map] : [])]);
     this.scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
-    this.engine = new TownEngine(worldWidth, worldHeight, PLAZA_NPCS, (x, y) =>
+    this.engine = new TownEngine(worldWidth, worldHeight, npcs, (x, y) =>
       this.scene?.terrainWalkable(x, y) ?? true,
     );
     this.input = new InputRouter(window, { gamepadEnabled: true });
@@ -280,7 +289,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
         return this.snapWalkGrid();
       })
       .catch(() => {
-        this.error.set('廣場地圖載入失敗。');
+        if (!this.destroyed) this.error.set(LOAD_FAILED_KEY);
       });
 
     this.zone.runOutsideAngular(() => {
@@ -293,16 +302,28 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  /** 原作 `Gt.fail` 的「按此重試」：重新載入頁面。 */
+  protected retryLoad(): void {
+    window.location.reload();
+  }
+
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.walkGridLoad.abort();
     stopWarmup();
     this.loop?.stop();
     this.input?.detach();
     this.scene?.dispose();
+    this.loop = this.input = this.scene = this.engine = null;
+    const dialog = this.dialogRef?.nativeElement;
+    if (dialog?.open) dialog.close();
+    this.activeWindow.set(null);
+    this.pendingLaunch = undefined;
   }
 
   protected interactNpc(npcId: string): void {
     if (this.activeWindow() || !Object.hasOwn(NPC_WINDOWS, npcId)) return;
+    if (npcId === 'festival' && !isFestivalActive()) return;
     this.openWindow(NPC_WINDOWS[npcId as keyof typeof NPC_WINDOWS]);
   }
 
@@ -411,8 +432,23 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   }
 
   private enterBattle(stageId: string, extra: Record<string, number>): void {
+    let queryExtra = extra;
+    if (stageId === 'louyang' && extra['incense'] === 1) {
+      const consumed = consumeFestivalIncense(this.stash());
+      if (consumed.ok) {
+        try {
+          patchProgressValues(this.storage, new Map([[ACCOUNT_STASH_STORAGE_KEY, consumed.stash]]));
+        } catch {
+          this.notice.set({ title: 'No se pudieron guardar los cambios.' });
+          return;
+        }
+      } else {
+        const { incense: _unused, ...rest } = extra;
+        queryExtra = rest;
+      }
+    }
     this.closeWindow();
-    void this.router.navigate(['/battle'], { queryParams: { stageId, characterId: this.characterId, ...extra } });
+    void this.router.navigate(['/battle'], { queryParams: { stageId, characterId: this.characterId, ...queryExtra } });
   }
 
   private openWindow(window: TownWindow): void {
@@ -426,9 +462,10 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   private async snapWalkGrid(): Promise<void> {
     if (!this.engine) return;
-    const response = await fetch('assets/maps/prontera_plaza/walk.bin');
+    const response = await fetch('assets/maps/prontera_plaza/walk.bin', { signal: this.walkGridLoad.signal });
     if (!response.ok) return;
     const mask = new Uint8Array(await response.arrayBuffer());
+    if (!this.engine) return;
     const grid = { width: 128, height: 128, cellSize: 32, mask };
     this.engine.snapToWalkable(grid);
     const snapped = this.engine.snapPoint(grid, this.player.x, this.player.y);
