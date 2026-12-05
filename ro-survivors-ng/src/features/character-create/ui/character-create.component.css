@@ -1,0 +1,101 @@
+dialog {
+  zoom: var(--ui);
+  padding: 0;
+  border: 0;
+  color: var(--ro-text);
+  background: transparent;
+  width: min(740px, calc((100vw - 24px) / var(--ui)));
+}
+dialog::backdrop {
+  background: rgb(15 20 40 / 0.56);
+}
+ro-window {
+  max-height: min(765px, calc(93dvh / var(--ui)));
+}
+.create-body {
+  display: grid;
+  grid-template-columns: minmax(156px, 205px) 1fr;
+  gap: 14px;
+}
+.preview-col {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+}
+app-character-preview {
+  background: radial-gradient(ellipse at 50% 88%, var(--ro-line), var(--ro-panel-2) 70%);
+  border: 1px solid var(--ro-line);
+  border-radius: var(--radius-window);
+}
+.center {
+  justify-content: center;
+  margin-top: 6px;
+}
+.field {
+  display: block;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  margin: 0 0 10px;
+}
+.field > input {
+  display: block;
+  width: 100%;
+  background: var(--ro-panel);
+  border: 1px solid var(--ro-border);
+  border-radius: var(--radius-btn-sm);
+  padding: 6px 8px;
+}
+legend {
+  margin-block-end: 4px;
+}
+.stepper,
+.button-wrap,
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.stepper span {
+  min-width: 2em;
+  text-align: center;
+}
+.swatches button {
+  width: 34px;
+  height: 34px;
+  padding: 1px 0;
+}
+.swatches button[aria-pressed='true'] {
+  outline: 2px solid var(--ro-blue-2);
+  outline-offset: 1px;
+}
+.cc-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.cc-stats > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+.cc-stats button {
+  padding-inline: 7px;
+}
+.error {
+  color: var(--danger);
+}
+@media (max-width: 590px) {
+  .create-body {
+    grid-template-columns: 1fr;
+  }
+  app-character-preview {
+    max-height: 136px;
+    overflow: hidden;
+  }
+  app-character-preview canvas {
+    object-fit: contain;
+  }
+}

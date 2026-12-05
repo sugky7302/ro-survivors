@@ -1,0 +1,221 @@
+<dialog #dialog [attr.aria-label]="'Crear personaje' | translate" (cancel)="close($event)">
+  <ro-window class="create-window" [windowTitle]="'Crear personaje' | translate">
+    <form id="character-create-form" (submit)="submit($event)" novalidate>
+      <div class="create-body">
+        <div class="preview-col">
+          <app-character-preview
+            [job]="job()"
+            [look]="look()"
+            [direction]="direction()"
+            [action]="action().id"
+            [animate]="true"
+          />
+          <div class="btn-row center">
+            <button
+              roButton
+              size="small"
+              type="button"
+              [attr.aria-label]="'Girar' | translate"
+              (click)="rotate(1)"
+            >
+              ⟲
+            </button>
+            <button roButton size="small" type="button" (click)="nextAction()">
+              {{ action().label | translate }}
+            </button>
+            <button
+              roButton
+              size="small"
+              type="button"
+              [attr.aria-label]="'Girar' | translate"
+              (click)="rotate(-1)"
+            >
+              ⟳
+            </button>
+          </div>
+          <p class="info-panel">{{ description() | translate }}</p>
+        </div>
+        <div class="form-col">
+          <label class="field"
+            >{{ 'Nombre' | translate }}
+            <input
+              #nameInput
+              type="text"
+              maxlength="16"
+              autocomplete="off"
+              spellcheck="false"
+              [value]="name()"
+              (input)="name.set(nameInput.value)"
+              autofocus
+            />
+          </label>
+          <fieldset class="field">
+            <legend>{{ 'Sexo' | translate }}</legend>
+            <div class="button-wrap">
+              <button
+                roButton
+                size="small"
+                type="button"
+                [active]="look().gender === 'm'"
+                [attr.aria-pressed]="look().gender === 'm'"
+                (click)="updateLook({ ...look(), gender: 'm' })"
+              >
+                ♂ {{ 'Hombre' | translate }}
+              </button>
+              <button
+                roButton
+                size="small"
+                type="button"
+                [active]="look().gender === 'f'"
+                [attr.aria-pressed]="look().gender === 'f'"
+                (click)="updateLook({ ...look(), gender: 'f' })"
+              >
+                ♀ {{ 'Mujer' | translate }}
+              </button>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>{{ 'Job' | translate }}</legend>
+            <div class="button-wrap">
+              @for (entry of jobs; track entry.id) {
+                <button
+                  roButton
+                  size="small"
+                  type="button"
+                  [disabled]="locked(entry.id)"
+                  [active]="entry.id === job()"
+                  [attr.aria-pressed]="entry.id === job()"
+                  (click)="chooseJob(entry.id)"
+                >
+                  @if (locked(entry.id)) {
+                    <span aria-hidden="true">🔒</span>
+                  }
+                  {{ label(entry.id) | translate }}
+                </button>
+              }
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>{{ 'Peinado' | translate }}</legend>
+            <div class="stepper">
+              <button
+                roButton
+                size="small"
+                type="button"
+                [attr.aria-label]="'Anterior' | translate"
+                (click)="stepHair(-1)"
+              >
+                ◀
+              </button>
+              <span>{{ look().hair }}</span>
+              <button
+                roButton
+                size="small"
+                type="button"
+                [attr.aria-label]="'Siguiente' | translate"
+                (click)="stepHair(1)"
+              >
+                ▶
+              </button>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>{{ 'Color de pelo' | translate }}</legend>
+            <div class="swatches">
+              @for (row of hairSwatches(); track row) {
+                <button
+                  roButton
+                  size="small"
+                  type="button"
+                  [active]="look().hairColor === row"
+                  [attr.aria-pressed]="look().hairColor === row"
+                  [attr.aria-label]="swatchLabel(row) | translate: { n: row }"
+                  (click)="updateLook({ ...look(), hairColor: row })"
+                >
+                  <app-palette-swatch [part]="hairPart()" [row]="row" />
+                </button>
+              }
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>{{ 'Color de ropa' | translate }}</legend>
+            <div class="swatches">
+              @for (row of clothSwatches(); track row) {
+                <button
+                  roButton
+                  size="small"
+                  type="button"
+                  [active]="look().cloth === row"
+                  [attr.aria-pressed]="look().cloth === row"
+                  [attr.aria-label]="swatchLabel(row, true) | translate: { n: row }"
+                  (click)="updateLook({ ...look(), cloth: row })"
+                >
+                  <app-palette-swatch [part]="bodyPart()" [row]="row" />
+                </button>
+              }
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>
+              {{ 'Estadísticas' | translate }} · {{ 'Puntos restantes:' | translate }}
+              <b>{{ statPoints() }}</b>
+            </legend>
+            <div class="cc-stats">
+              @for (stat of primaryStats; track stat) {
+                <div>
+                  <b>{{ stat.toUpperCase() | translate }}</b>
+                  <button
+                    roButton
+                    size="small"
+                    type="button"
+                    [disabled]="stats()[stat] <= 1"
+                    [attr.aria-label]="stat.toUpperCase() + ' −'"
+                    (click)="changeStat(stat, -1)"
+                  >
+                    −
+                  </button>
+                  <span>{{ stats()[stat] }}</span>
+                  <button
+                    roButton
+                    size="small"
+                    type="button"
+                    [disabled]="!canRaise(stat)"
+                    [attr.aria-label]="stat.toUpperCase() + ' +'"
+                    (click)="changeStat(stat, 1)"
+                  >
+                    +
+                  </button>
+                </div>
+              }
+            </div>
+          </fieldset>
+          @if (assetError()) {
+            <p class="error" role="status">
+              {{ 'No se pudo cargar el juego.' | translate }}
+              <button roButton type="button" (click)="loadAssets()">
+                {{ 'Reintentar' | translate }}
+              </button>
+            </p>
+          }
+          @if (error() || storageError()) {
+            <p class="error" role="alert">{{ error() || storageError() | translate }}</p>
+          }
+        </div>
+      </div>
+    </form>
+    <div roWindowFooter class="btn-row pad">
+      <button roButton type="button" (click)="randomize()">{{ 'Aleatorio' | translate }}</button>
+      <span class="spacer"></span>
+      <button roButton type="button" (click)="close()">{{ 'Cancelar' | translate }}</button>
+      <button
+        roButton
+        variant="primary"
+        type="submit"
+        form="character-create-form"
+        [disabled]="busy() || assetError()"
+      >
+        {{ 'Crear' | translate }}
+      </button>
+    </div>
+  </ro-window>
+</dialog>
