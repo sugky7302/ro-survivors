@@ -1,0 +1,715 @@
+/**
+ * 怪物波次生成、精英／獸潮／頭目排程、Tier 3 修飾詞與怪物 AI 移動／分離／攻擊系統。
+ * 對齊 bundle：`Co.spawn`、`Co.horde`、`Co.spawnEnemy`、`Co.updateEnemies`、`Sz`（Tier 3）。
+ * 純 TypeScript，零 Angular / Three.js / DOM 依賴。
+ */
+
+import type { DifficultyConfig } from '@entities/difficulty';
+import { countTier3Modifiers, scaleByTier3Modifiers } from '@entities/difficulty';
+import type { MonsterDef, MonsterTier } from '@entities/monster';
+import { ELITE_MULTIPLIERS, getMonster } from '@entities/monster';
+import type { StageBossSpawn, StageTier, StageWaveDefinition } from '@entities/stage';
+import { getSpecialStageById, getStageById } from '@entities/stage';
+
+import {
+  DEFAULT_ELITE_INTERVAL_SEC,
+  DEFAULT_HORDE_INTERVAL_SEC,
+  DEFAULT_HP_GROWTH_SEC,
+  HORDE_ANNOUNCE_MS,
+  HORDE_SPEED_MULT,
+  MONSTER_MELEE_COOLDOWN_SEC,
+  MOVE_SPEED_SCALE,
+  MVP_TIMED_WINDOW_SEC,
+  NON_ENDLESS_HP_FACTOR,
+  PLAYER_COLLISION_RADIUS,
+  SPAWN_WARMUP_MIN_RATIO,
+  SPAWN_WARMUP_SEC,
+  T3_BOSS_UP,
+  T3_REVENGE,
+  T3_TOTEM,
+} from './battle-constants';
+import type {
+  BattleAttackTelegraph,
+  BattleMapBounds,
+  BattleMonsterState,
+} from './battle-state';
+import {
+  type MutableMonsterStatuses,
+  createEmptyMonsterStatuses,
+  toPublicMonsterStatuses,
+} from './damage-pipeline';
+
+/** 關卡解析後的戰鬥排程資料 */
+export interface ResolvedStageScript {
+  readonly stageId: string;
+  readonly mapId: string;
+  readonly stageTier: StageTier;
+  readonly runLengthSec: number;
+  readonly charExpMult: number;
+  readonly gemExpMult: number;
+  readonly isSeason: boolean;
+  readonly waves: readonly StageWaveDefinition[];
+  readonly bosses: readonly { readonly id: string; readonly t: number }[];
+  readonly defaultPool: readonly string[];
+}
+
+/** 場上可變怪物實體 */
+export interface RuntimeMonster {
+  readonly id: number;
+  readonly defId: string;
+  readonly def: MonsterDef;
+  readonly tier: MonsterTier;
+  readonly elite: boolean;
+  readonly isT3Unit: boolean;
+  enraged: boolean;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  kx: number;
+  ky: number;
+  facingX: number;
+  readonly radius: number;
+  readonly scale: number;
+  hp: number;
+  maxHp: number;
+  baseDamage: number;
+  damage: number;
+  speedMult: number;
+  readonly exp: number;
+  readonly gemMult: number;
+  hitFlashMs: number;
+  attackCooldownMs: number;
+  telegraph: MutableTelegraph | null;
+  readonly statuses: MutableMonsterStatuses;
+  dead: boolean;
+  bornAtSec: number;
+}
+
+export interface MutableTelegraph {
+  readonly kind: string;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  remainingMs: number;
+  readonly totalMs: number;
+  readonly fx: string;
+  readonly damage: number;
+  readonly isArrow: boolean;
+  readonly arrowSpeed: number;
+}
+
+/** 波次生成器執行期狀態 */
+export interface WaveSpawnerState {
+  readonly script: ResolvedStageScript;
+  spawnAcc: number;
+  waveIndex: number;
+  nextBossIndex: number;
+  nextEliteAtSec: number;
+  nextHordeAtSec: number;
+  hordeRemainingMs: number;
+  mvpEnrageAtSec: number | null;
+  mvpEnraged: boolean;
+  t3TotemTimerSec: number;
+  t3PulseTimerSec: number;
+  t3CasterTimerSec: number;
+  meteorAcc: number;
+}
+
+/** 解析關卡 ID 成標準戰鬥腳本 */
+export function resolveStageScript(stageId: string): ResolvedStageScript {
+  const stage = getStageById(stageId);
+  const special = stage ? undefined : getSpecialStageById(stageId);
+
+  const mapId = stage?.map ?? special?.map ?? 'prontera';
+  const stageTier: StageTier = stage?.tier ?? 1;
+  const runLengthSec = stage?.runLength ?? special?.runLength ?? 900;
+  const charExpMult = stage?.charExp ?? special?.charExp ?? 1;
+  const gemExpMult = stage?.gemExp ?? special?.gemExp ?? 1;
+  const isSeason = Boolean(stage?.season ?? special?.season);
+
+  const rawMonsters = stage?.monsters ?? special?.monsters ?? ['poring', 'lunatic', 'fabre'];
+  const defaultPool = rawMonsters.length > 0 ? rawMonsters : ['poring'];
+
+  const waves: readonly StageWaveDefinition[] =
+    (stage?.waves && stage.waves.length > 0 ? stage.waves : special?.waves) ?? [
+      { from: 0, to: runLengthSec, pool: defaultPool, perSecond: 1.5, maxAlive: 50 },
+    ];
+
+  const rawBosses: StageBossSpawn[] = [];
+  if (stage) {
+    rawBosses.push(...stage.minis);
+    if (stage.mvp) rawBosses.push(stage.mvp);
+  } else if (special) {
+    rawBosses.push(...special.minis);
+    if (special.mvp) rawBosses.push(special.mvp);
+  }
+
+  const bosses = rawBosses
+    .map((b, idx) => ({
+      id: b.id,
+      t: b.t ?? Math.round(((idx + 1) / Math.max(1, rawBosses.length)) * runLengthSec),
+    }))
+    .sort((a, b) => a.t - b.t);
+
+  return {
+    stageId,
+    mapId,
+    stageTier,
+    runLengthSec,
+    charExpMult,
+    gemExpMult,
+    isSeason,
+    waves,
+    bosses,
+    defaultPool,
+  };
+}
+
+/** 建立初始波次狀態 */
+export function createWaveSpawnerState(
+  script: ResolvedStageScript,
+  difficulty: DifficultyConfig,
+): WaveSpawnerState {
+  const eventsMult = Math.max(0.25, difficulty.events);
+  return {
+    script,
+    spawnAcc: 0,
+    waveIndex: 0,
+    nextBossIndex: 0,
+    nextEliteAtSec: DEFAULT_ELITE_INTERVAL_SEC / eventsMult,
+    nextHordeAtSec: DEFAULT_HORDE_INTERVAL_SEC / eventsMult,
+    hordeRemainingMs: 0,
+    mvpEnrageAtSec: null,
+    mvpEnraged: false,
+    t3TotemTimerSec: 60,
+    t3PulseTimerSec: T3_TOTEM.every,
+    t3CasterTimerSec: 75,
+    meteorAcc: 0,
+  };
+}
+
+/** 轉換 RuntimeMonster 為公開唯讀 BattleMonsterState */
+export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
+  const telegraph: BattleAttackTelegraph | undefined = m.telegraph
+    ? {
+        kind: m.telegraph.kind,
+        x: m.telegraph.x,
+        y: m.telegraph.y,
+        radius: m.telegraph.radius,
+        remainingMs: Math.max(0, Math.round(m.telegraph.remainingMs)),
+        totalMs: m.telegraph.totalMs,
+        fx: m.telegraph.fx,
+      }
+    : undefined;
+
+  return {
+    id: m.id,
+    defId: m.defId,
+    name: m.def.name,
+    sprite: m.def.sprite ?? m.defId,
+    tier: m.tier,
+    elite: m.elite,
+    enraged: m.enraged,
+    x: m.x,
+    y: m.y,
+    vx: m.vx,
+    vy: m.vy,
+    facingX: m.facingX,
+    radius: m.radius,
+    scale: m.scale,
+    hp: Math.max(0, Math.round(m.hp)),
+    maxHp: Math.max(1, Math.round(m.maxHp)),
+    speed: m.def.speed * m.speedMult,
+    damage: m.damage,
+    exp: m.exp,
+    hitFlashMs: Math.max(0, Math.round(m.hitFlashMs)),
+    attackCooldownMs: Math.max(0, Math.round(m.attackCooldownMs)),
+    telegraph,
+    statuses: toPublicMonsterStatuses(m.statuses),
+  };
+}
+
+/** 在玩家周圍安全距離選取可走生成點（對齊 `Co.spawnPoint`） */
+export function pickSpawnPoint(
+  playerX: number,
+  playerY: number,
+  bounds: BattleMapBounds,
+  minDist: number,
+  maxDist: number,
+  rng: () => number,
+): { readonly x: number; readonly y: number } {
+  const pad = 40;
+  for (let attempt = 0; attempt < 16; attempt++) {
+    const angle = rng() * Math.PI * 2;
+    const dist = minDist + rng() * Math.max(10, maxDist - minDist);
+    const x = Math.max(pad, Math.min(bounds.width - pad, playerX + Math.cos(angle) * dist));
+    const y = Math.max(pad, Math.min(bounds.height - pad, playerY + Math.sin(angle) * dist));
+    if (!bounds.isWalkable || bounds.isWalkable(x, y)) {
+      return { x, y };
+    }
+  }
+  const fallbackX = Math.max(pad, Math.min(bounds.width - pad, playerX + minDist));
+  const fallbackY = Math.max(pad, Math.min(bounds.height - pad, playerY));
+  return { x: fallbackX, y: fallbackY };
+}
+
+/** 建立一隻經過難度／波次／精英／Tier 3 縮放的怪物實例（對齊 `Co.spawnEnemy`） */
+export function createRuntimeMonster(params: {
+  readonly id: number;
+  readonly defId: string;
+  readonly x: number;
+  readonly y: number;
+  readonly elapsedSec: number;
+  readonly difficulty: DifficultyConfig;
+  readonly stageTier: StageTier;
+  readonly gemExpMult: number;
+  readonly elite: boolean;
+  readonly speedMult?: number;
+  readonly isT3Unit?: boolean;
+}): RuntimeMonster | null {
+  const def = getMonster(params.defId) ?? getMonster('poring');
+  if (!def) return null;
+
+  const isBoss = def.tier === 'mini' || def.tier === 'mvp';
+  const t3Count = params.stageTier >= 3 ? countTier3Modifiers(params.difficulty) : 0;
+  const t3BossUp = params.stageTier >= 3 && params.difficulty.bossUp === 1;
+
+  // 難度倍率（含 Tier 3 修飾詞遞增）
+  const mobHpMult = scaleByTier3Modifiers(params.difficulty.hp, t3Count);
+  const mobDmgMult = scaleByTier3Modifiers(params.difficulty.damage, t3Count);
+  const timeGrowth = isBoss ? 1 : 1 + params.elapsedSec / DEFAULT_HP_GROWTH_SEC;
+
+  let hp = def.hp * timeGrowth * mobHpMult * NON_ENDLESS_HP_FACTOR;
+  let dmg = def.damage * mobDmgMult;
+  const speedMult = params.speedMult ?? 1;
+
+  if (params.elite && !isBoss) {
+    hp *= ELITE_MULTIPLIERS.hp;
+    dmg *= ELITE_MULTIPLIERS.damage;
+  }
+
+  if (isBoss && t3BossUp) {
+    hp *= T3_BOSS_UP.hp;
+    dmg *= T3_BOSS_UP.dmg;
+  }
+
+  const maxHp = Math.max(1, Math.round(hp));
+  const damage = Math.max(1, Math.round(dmg));
+  const eliteScale = params.elite && !isBoss ? 1.3 : 1;
+  const scale = (def.scale ?? 1) * eliteScale;
+
+  return {
+    id: params.id,
+    defId: def.id,
+    def,
+    tier: def.tier,
+    elite: params.elite && !isBoss,
+    isT3Unit: Boolean(params.isT3Unit),
+    enraged: false,
+    x: params.x,
+    y: params.y,
+    vx: 0,
+    vy: 0,
+    kx: 0,
+    ky: 0,
+    facingX: 1,
+    radius: def.radius * eliteScale,
+    scale,
+    hp: maxHp,
+    maxHp,
+    baseDamage: damage,
+    damage,
+    speedMult,
+    exp: def.exp,
+    gemMult: params.gemExpMult,
+    hitFlashMs: 0,
+    attackCooldownMs: 600,
+    telegraph: null,
+    statuses: createEmptyMonsterStatuses(),
+    dead: false,
+    bornAtSec: params.elapsedSec,
+  };
+}
+
+/** 取得目前時間對應的波次索引與設定 */
+export function findCurrentWave(
+  script: ResolvedStageScript,
+  elapsedSec: number,
+): { readonly index: number; readonly wave: StageWaveDefinition } {
+  const idx = script.waves.findIndex((w) => elapsedSec >= w.from && elapsedSec < w.to);
+  const resolvedIdx = idx >= 0 ? idx : Math.max(0, script.waves.length - 1);
+  const wave = script.waves[resolvedIdx] ?? {
+    from: 0,
+    to: script.runLengthSec,
+    pool: script.defaultPool,
+    perSecond: 1.5,
+    maxAlive: 50,
+  };
+  return { index: resolvedIdx, wave };
+}
+
+export interface SpawnTickHost {
+  readonly elapsedSec: number;
+  readonly dtSec: number;
+  readonly playerX: number;
+  readonly playerY: number;
+  readonly bounds: BattleMapBounds;
+  readonly difficulty: DifficultyConfig;
+  readonly isStory: boolean;
+  readonly monsters: readonly RuntimeMonster[];
+  readonly rng: () => number;
+  nextMonsterId(): number;
+  addMonster(monster: RuntimeMonster): void;
+  onBossAnnounce(defId: string, tier: 'mini' | 'mvp', x: number, y: number): void;
+  onBossEnrage(monster: RuntimeMonster): void;
+  onHordeAnnounce(durationMs: number): void;
+  onMeteorHurtPlayer(rawDamage: number): void;
+  emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
+}
+
+/** 推進單步波次生成、頭目排程、精英、獸潮、MVP 狂暴與 Tier 3 修飾詞（對齊 `Co.spawn`） */
+export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): void {
+  const { script } = state;
+  const { elapsedSec, dtSec, difficulty, rng } = host;
+
+  // 1. 獸潮橫幅倒數
+  if (state.hordeRemainingMs > 0) {
+    state.hordeRemainingMs = Math.max(0, state.hordeRemainingMs - dtSec * 1000);
+  }
+
+  // 2. 頭目（Mini / MVP）排程登場
+  const nextBoss = host.isStory ? undefined : script.bosses[state.nextBossIndex];
+  if (nextBoss && elapsedSec >= nextBoss.t) {
+    const pt = pickSpawnPoint(host.playerX, host.playerY, host.bounds, 380, 520, rng);
+    const boss = createRuntimeMonster({
+      id: host.nextMonsterId(),
+      defId: nextBoss.id,
+      x: pt.x,
+      y: pt.y,
+      elapsedSec,
+      difficulty,
+      stageTier: script.stageTier,
+      gemExpMult: script.gemExpMult,
+      elite: false,
+    });
+    if (boss) {
+      host.addMonster(boss);
+      state.nextBossIndex += 1;
+      const announceTier: 'mini' | 'mvp' = boss.tier === 'mvp' ? 'mvp' : 'mini';
+      host.onBossAnnounce(boss.defId, announceTier, boss.x, boss.y);
+
+      // 最終 MVP 登場：啟動 120 秒狂暴限時計時
+      if (state.nextBossIndex >= script.bosses.length && boss.tier === 'mvp') {
+        state.mvpEnrageAtSec = elapsedSec + MVP_TIMED_WINDOW_SEC;
+      }
+    }
+  }
+
+  // 3. MVP 狂暴與限時流星雨（對齊 `Co.meteorRain`）
+  if (state.mvpEnrageAtSec !== null && elapsedSec >= state.mvpEnrageAtSec) {
+    if (!state.mvpEnraged) {
+      state.mvpEnraged = true;
+      for (const m of host.monsters) {
+        if (!m.dead && m.tier === 'mvp') {
+          m.enraged = true;
+          m.speedMult *= 1.3;
+          m.damage = Math.round(m.damage * 1.5);
+          host.onBossEnrage(m);
+        }
+      }
+    }
+    const overSec = elapsedSec - state.mvpEnrageAtSec;
+    state.meteorAcc += dtSec * Math.min(6, 1.5 + overSec / 8);
+    while (state.meteorAcc >= 1) {
+      state.meteorAcc -= 1;
+      const angle = rng() * Math.PI * 2;
+      const dist = rng() < 0.5 ? 0 : 60 + rng() * 220;
+      const mx = host.playerX + Math.cos(angle) * dist;
+      const my = host.playerY + Math.sin(angle) * dist;
+      const radius = 112;
+      host.emitFx(mx, my, radius, 'str_meteor', 650);
+      if (Math.hypot(host.playerX - mx, host.playerY - my) < radius) {
+        host.onMeteorHurtPlayer(0.15 + overSec * 0.02);
+      }
+    }
+  }
+
+  // 若最終 MVP 已經出現，不再持續刷普通小怪
+  if (state.mvpEnrageAtSec !== null) return;
+
+  // 4. 更新目前波次
+  const { index, wave } = findCurrentWave(script, elapsedSec);
+  state.waveIndex = index;
+  const pool = wave.pool.length > 0 ? wave.pool : script.defaultPool;
+
+  // 5. 獸潮環形刷怪（對齊 `Co.horde`）
+  const eventsMult = Math.max(0.25, difficulty.events);
+  if (!host.isStory && elapsedSec >= state.nextHordeAtSec && elapsedSec < script.runLengthSec) {
+    state.nextHordeAtSec += DEFAULT_HORDE_INTERVAL_SEC / eventsMult;
+    const hordeCount = Math.round(Math.min(120, 36 + elapsedSec / 8) * difficulty.count);
+    const ringRadius = 560;
+    let spawned = 0;
+    for (let i = 0; i < hordeCount; i++) {
+      const angle = (i / Math.max(1, hordeCount)) * Math.PI * 2 + (rng() - 0.5) * 0.04;
+      const r = ringRadius + rng() * 60;
+      const x = Math.max(40, Math.min(host.bounds.width - 40, host.playerX + Math.cos(angle) * r));
+      const y = Math.max(40, Math.min(host.bounds.height - 40, host.playerY + Math.sin(angle) * r));
+      if (host.bounds.isWalkable && !host.bounds.isWalkable(x, y)) continue;
+      const defId = pool[Math.floor(rng() * pool.length)] ?? 'poring';
+      const mob = createRuntimeMonster({
+        id: host.nextMonsterId(),
+        defId,
+        x,
+        y,
+        elapsedSec,
+        difficulty,
+        stageTier: script.stageTier,
+        gemExpMult: script.gemExpMult,
+        elite: false,
+        speedMult: HORDE_SPEED_MULT,
+      });
+      if (mob) {
+        host.addMonster(mob);
+        spawned += 1;
+      }
+    }
+    if (spawned > 0) {
+      state.hordeRemainingMs = HORDE_ANNOUNCE_MS;
+      host.onHordeAnnounce(HORDE_ANNOUNCE_MS);
+    }
+  }
+
+  // 6. 一般波次持續刷怪（前 30 秒暖機 20%→100%，並排程精英怪）
+  const aliveCount = host.monsters.reduce((acc, m) => acc + (m.dead ? 0 : 1), 0);
+  const warmup =
+    elapsedSec < SPAWN_WARMUP_SEC
+      ? SPAWN_WARMUP_MIN_RATIO + (1 - SPAWN_WARMUP_MIN_RATIO) * (elapsedSec / SPAWN_WARMUP_SEC)
+      : 1;
+  const effectiveMaxAlive = Math.max(1, Math.round(wave.maxAlive * difficulty.count * warmup));
+
+  if (aliveCount < effectiveMaxAlive) {
+    state.spawnAcc += dtSec * wave.perSecond * difficulty.count * warmup;
+    while (state.spawnAcc >= 1) {
+      state.spawnAcc -= 1;
+      const defId = pool[Math.floor(rng() * pool.length)] ?? 'poring';
+      const isElite = !host.isStory && elapsedSec >= state.nextEliteAtSec;
+      if (isElite) {
+        state.nextEliteAtSec += DEFAULT_ELITE_INTERVAL_SEC / eventsMult;
+      }
+      const pt = pickSpawnPoint(host.playerX, host.playerY, host.bounds, 420, 620, rng);
+      const mob = createRuntimeMonster({
+        id: host.nextMonsterId(),
+        defId,
+        x: pt.x,
+        y: pt.y,
+        elapsedSec,
+        difficulty,
+        stageTier: script.stageTier,
+        gemExpMult: script.gemExpMult,
+        elite: isElite,
+      });
+      if (mob) host.addMonster(mob);
+    }
+  }
+
+  // 7. Tier 3 修飾詞：圖騰（totem）脈衝增益與法師（caster）
+  if (script.stageTier >= 3 && difficulty.totem === 1) {
+    state.t3PulseTimerSec -= dtSec;
+    if (state.t3PulseTimerSec <= 0) {
+      state.t3PulseTimerSec = T3_TOTEM.every;
+      for (const m of host.monsters) {
+        if (m.dead) continue;
+        m.statuses.totemArmorMs = Math.max(m.statuses.totemArmorMs, T3_TOTEM.secs * 1000);
+        recomputeMonsterT3Damage(m);
+      }
+      host.emitFx(host.playerX, host.playerY, 220, 'fx_t3_totem', 600);
+    }
+  }
+}
+
+/** 重新計算受 Tier 3 revenge / totem 增益影響的怪物傷害（對齊 main `Tp(a)`） */
+export function recomputeMonsterT3Damage(m: RuntimeMonster): void {
+  const revMult = m.statuses.revengeMs > 0 ? 1 + T3_REVENGE.buff : 1;
+  const totMult = m.statuses.totemArmorMs > 0 ? 1 + T3_TOTEM.buff : 1;
+  const enrageMult = m.enraged ? 1.5 : 1;
+  m.damage = Math.max(1, Math.round(m.baseDamage * revMult * totMult * enrageMult));
+}
+
+/** 觸發 Tier 3 復仇（revenge）死亡擴散（對齊 main `Sz.onDeath`） */
+export function triggerTier3Revenge(
+  deadMonster: RuntimeMonster,
+  allMonsters: readonly RuntimeMonster[],
+  difficulty: DifficultyConfig,
+  stageTier: StageTier,
+  rng: () => number,
+): number {
+  if (stageTier < 3 || difficulty.revenge !== 1) return 0;
+  if (deadMonster.tier !== 'normal' || deadMonster.isT3Unit) return 0;
+  if (rng() >= T3_REVENGE.chance) return 0;
+
+  const rSq = T3_REVENGE.radius * T3_REVENGE.radius;
+  let buffed = 0;
+  for (const other of allMonsters) {
+    if (other.dead || other.id === deadMonster.id || other.isT3Unit) continue;
+    const dx = other.x - deadMonster.x;
+    const dy = other.y - deadMonster.y;
+    if (dx * dx + dy * dy <= rSq) {
+      other.hp = Math.min(other.maxHp, other.hp + Math.round(other.maxHp * T3_REVENGE.heal));
+      other.statuses.revengeMs = Math.max(other.statuses.revengeMs, T3_REVENGE.secs * 1000);
+      recomputeMonsterT3Damage(other);
+      buffed += 1;
+    }
+  }
+  return buffed;
+}
+
+export interface MonsterUpdateHost {
+  readonly dtSec: number;
+  readonly dtMs: number;
+  readonly playerX: number;
+  readonly playerY: number;
+  readonly playerDead: boolean;
+  readonly bounds: BattleMapBounds;
+  readonly difficulty: DifficultyConfig;
+  readonly poisonSlow: number;
+  readonly rng: () => number;
+  onMonsterMeleeHit(monster: RuntimeMonster): void;
+  onMonsterRangedHit(monster: RuntimeMonster, x: number, y: number, radius: number, damage: number): void;
+  onMonsterShootArrow(
+    monster: RuntimeMonster,
+    targetX: number,
+    targetY: number,
+    speed: number,
+    range: number,
+    fx: string,
+  ): void;
+  emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
+}
+
+/** 推進怪物移動、分離碰撞、近戰攻擊與遠程預警（對齊 `Co.updateEnemies`） */
+export function updateMonstersMovementAndAttacks(
+  monsters: readonly RuntimeMonster[],
+  host: MonsterUpdateHost,
+): void {
+  const { dtSec, dtMs, playerX, playerY, playerDead, bounds, difficulty, rng } = host;
+  const knockDecay = 0.0005 ** dtSec;
+
+  // 1. 輕量鄰近分離向量（避免怪物完全重疊成一點）
+  const alive = monsters.filter((m) => !m.dead);
+  for (let i = 0; i < alive.length; i++) {
+    const a = alive[i]!;
+    for (let j = i + 1; j < alive.length; j++) {
+      const b = alive[j]!;
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      const minSep = (a.radius + b.radius) * 0.72;
+      const dSq = dx * dx + dy * dy;
+      if (dSq > 0 && dSq < minSep * minSep) {
+        const d = Math.sqrt(dSq);
+        const push = ((minSep - d) / minSep) * 40 * dtSec;
+        const nx = dx / d;
+        const ny = dy / d;
+        a.x += nx * push;
+        a.y += ny * push;
+        b.x -= nx * push;
+        b.y -= ny * push;
+      }
+    }
+  }
+
+  // 2. 個別怪物移動、冷卻、攻擊與遠程預警
+  for (const m of alive) {
+    m.hitFlashMs = Math.max(0, m.hitFlashMs - dtMs);
+    m.attackCooldownMs = Math.max(0, m.attackCooldownMs - dtMs);
+
+    // 處理進行中的遠程／頭目蓄力預警
+    if (m.telegraph) {
+      m.telegraph.remainingMs -= dtMs;
+      if (m.telegraph.remainingMs <= 0) {
+        const tg = m.telegraph;
+        m.telegraph = null;
+        if (!playerDead) {
+          if (tg.isArrow) {
+            host.onMonsterShootArrow(m, tg.x, tg.y, tg.arrowSpeed, Math.max(300, tg.radius * 4), tg.fx);
+          } else {
+            host.emitFx(tg.x, tg.y, tg.radius, tg.fx, 400);
+            host.onMonsterRangedHit(m, tg.x, tg.y, tg.radius, tg.damage);
+          }
+        }
+      }
+    }
+
+    const stopped =
+      m.statuses.stunMs > 0 ||
+      m.statuses.freezeMs > 0 ||
+      m.statuses.petrifyMs > 0 ||
+      m.telegraph !== null;
+
+    const dx = playerX - m.x;
+    const dy = playerY - m.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const dirX = dx / dist;
+    const dirY = dy / dist;
+
+    // 計算有效移速（受緩速、中毒緩速、復仇加速與難度移速影響）
+    let speed = stopped
+      ? 0
+      : m.def.speed *
+        m.speedMult *
+        MOVE_SPEED_SCALE *
+        difficulty.speed *
+        (m.statuses.slowMs > 0 ? 1 - m.statuses.slowFactor : 1) *
+        (m.statuses.poisonMs > 0 ? Math.max(0.25, 1 - host.poisonSlow) : 1) *
+        (m.statuses.revengeMs > 0 ? 1 + T3_REVENGE.buff : 1);
+
+    const ranged = m.def.ranged;
+    const inRangedHold = Boolean(ranged && !playerDead && dist < ranged.range * 0.85);
+    if (inRangedHold) speed = 0;
+
+    const vx = dirX * speed + m.kx;
+    const vy = dirY * speed + m.ky;
+    m.vx = vx;
+    m.vy = vy;
+
+    const nextX = Math.max(24, Math.min(bounds.width - 24, m.x + vx * dtSec));
+    const nextY = Math.max(24, Math.min(bounds.height - 24, m.y + vy * dtSec));
+    if (!bounds.isWalkable || bounds.isWalkable(nextX, nextY)) {
+      m.x = nextX;
+      m.y = nextY;
+    }
+
+    m.kx *= knockDecay;
+    m.ky *= knockDecay;
+    if (Math.abs(dx) > 1) {
+      m.facingX = dx >= 0 ? 1 : -1;
+    }
+
+    if (playerDead || stopped) continue;
+
+    // 近戰接觸攻擊（對齊 `M < p.def.radius + 16 && p.attackCd <= 0`）
+    if (m.damage > 0 && dist < m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0) {
+      m.attackCooldownMs = MONSTER_MELEE_COOLDOWN_SEC * 1000;
+      host.onMonsterMeleeHit(m);
+      continue;
+    }
+
+    // 遠程攻擊預警（對齊 `p.def.ranged`）
+    if (ranged && dist < ranged.range && dist >= m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0) {
+      m.attackCooldownMs = Math.round(ranged.cd * (0.85 + rng() * 0.3) * 1000);
+      const totalMs = Math.max(200, Math.round((ranged.arrow ? ranged.windup : ranged.warn) * 1000));
+      m.telegraph = {
+        kind: ranged.arrow ? 'arrow' : 'aoe',
+        x: playerX,
+        y: playerY,
+        radius: ranged.radius,
+        remainingMs: totalMs,
+        totalMs,
+        fx: ranged.fx,
+        damage: m.damage,
+        isArrow: Boolean(ranged.arrow),
+        arrowSpeed: ranged.arrow ?? 360,
+      };
+    }
+  }
+}

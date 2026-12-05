@@ -1,0 +1,2244 @@
+/**
+ * 戰鬥模擬器主實作（純 TypeScript，零 Angular / Three.js / DOM 依賴）。
+ * 整合屬性合成、傷害管線、全 199 技能、波次／精英／獸潮／頭目／Tier 3、碰撞、掉落、
+ * 升級／寶箱選卡、連擊、勝負結算與 RunSnapshotV1 快照還原。
+ */
+
+import type { GearInstance } from '@entities/account-stash';
+import type { PerkId } from '@entities/achievement';
+import type { DifficultyConfig } from '@entities/difficulty';
+import { normalizeDifficulty } from '@entities/difficulty';
+import { getJob } from '@entities/job';
+import type { RunItemSnapshot, RunSnapshotV1 } from '@entities/run-session';
+import { captureRunSnapshot, restoreRunSnapshot } from '@entities/run-session';
+import { getStageMaxLevel } from '@entities/stage';
+
+import {
+  BLEED_HEAL_CAP_PER_SEC_PCT,
+  DEATH_TRANSITION_SEC,
+  DEFAULT_MAP_BOUNDS,
+  JOB_CAP_DECAY_BASE,
+  JOB_EXP_RATIO,
+  MAX_STEP_SEC,
+  MOVE_SPEED_SCALE,
+  PICKER_SHIELD_SEC,
+  PLAYER_COLLISION_RADIUS,
+  REGEN5_INTERVAL_SEC,
+  REVIVE_KNOCKBACK_FORCE,
+  REVIVE_KNOCKBACK_RADIUS,
+  STILL_THRESHOLD_SEC,
+  VICTORY_LOOT_GRACE_SEC,
+  chestCostFormula,
+  comboDamageMultiplier,
+  comboExpMultiplier,
+  expRequiredForLevel,
+  levelDiffExpPenalty,
+  maxSkillSlotsForRank,
+} from './battle-constants';
+import type {
+  BattleBuffState,
+  BattleEvent,
+  BattleInitConfig,
+  BattleInput,
+  BattleLootLedger,
+  BattleMapBounds,
+  BattlePhase,
+  BattlePickerChoice,
+  BattlePickerState,
+  BattlePlayerState,
+  BattleProjectileState,
+  BattleSimulator,
+  BattleSkillDamageEntry,
+  BattleSkillUpgradeEntry,
+  BattleState,
+  BattleSummary,
+  BattleZoneState,
+} from './battle-state';
+import {
+  type MutableComboState,
+  createComboState,
+  registerComboKill,
+  tickCombo,
+  toPublicComboState,
+} from './combo-system';
+import {
+  type ActiveBuffSnapshot,
+  EMPTY_BUFF_SNAPSHOT,
+  applyHitStatuses,
+  computeMonsterDamageToPlayer,
+  computeSkillDamage,
+  isPlayerLowHp,
+  tickMonsterStatuses,
+} from './damage-pipeline';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from './data/skill-specs.data';
+import {
+  type RuntimePickup,
+  rollDroppedGearInstance,
+  rollMonsterDeathDrops,
+  toPublicPickupState,
+  updatePickups,
+} from './loot-system';
+import {
+  createPickerState,
+  rollChestChoices,
+  rollLevelUpChoices,
+} from './picker-system';
+import {
+  type BattleDerivedPower,
+  type BattleLoadoutSummary,
+  computeBattleStats,
+} from './player-init';
+import {
+  type RuntimeSkillSlot,
+  type SkillExecutionHost,
+  type SkillTargetRef,
+  applySkillUpgrade,
+  createRuntimeSkillSlot,
+  isPassiveSkill,
+  tickSkillSlot,
+  toPublicSkillSlot,
+} from './skill-executor';
+import {
+  type RuntimeMonster,
+  type WaveSpawnerState,
+  createRuntimeMonster,
+  createWaveSpawnerState,
+  resolveStageScript,
+  tickWaveSpawner,
+  toPublicMonsterState,
+  triggerTier3Revenge,
+  updateMonstersMovementAndAttacks,
+} from './wave-spawner';
+
+interface RuntimeBuff {
+  readonly id: string;
+  value: number;
+  remainingMs: number;
+  durationMs: number;
+  stacks: number;
+}
+
+interface RuntimeProjectile {
+  readonly id: number;
+  readonly skillId: string;
+  readonly isBasic: boolean;
+  readonly owner: 'player' | 'monster';
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  readonly radius: number;
+  pierceLeft: number;
+  ttlMs: number;
+  readonly maxTtlMs: number;
+  readonly rawDamage: number;
+  readonly element: string;
+  readonly fx: string;
+  readonly hitFlags?: SkillHitFlags;
+  readonly returning?: boolean;
+  readonly hitIds: Set<number>;
+}
+
+interface RuntimeZone {
+  readonly id: number;
+  readonly skillId: string;
+  readonly owner: 'player' | 'monster';
+  readonly kind: BattleZoneState['kind'];
+  x: number;
+  y: number;
+  readonly radius: number;
+  ttlMs: number;
+  readonly maxTtlMs: number;
+  readonly tickMs: number;
+  tickAccMs: number;
+  readonly rawDamagePerTick: number;
+  readonly healPerTick?: number;
+  readonly element: string;
+  readonly fx: string;
+  readonly hitFlags?: SkillHitFlags;
+  orbitAngle?: number;
+  readonly orbitRadius?: number;
+  readonly orbitSpeed?: number;
+}
+
+interface MutableDamageEntry {
+  readonly skillId: string;
+  totalDamage: number;
+  hits: number;
+  kills: number;
+  maxHit: number;
+  sinceSec: number;
+  readonly byPart: Record<string, number>;
+}
+
+interface ScheduledAction {
+  delayMs: number;
+  readonly fn: () => void;
+}
+
+/** 預設純 TypeScript 戰鬥模擬器實作 */
+export class DefaultBattleSimulator implements BattleSimulator {
+  private config!: BattleInitConfig;
+  private rng: () => number = Math.random;
+  private difficulty!: DifficultyConfig;
+  private mapBounds: BattleMapBounds = DEFAULT_MAP_BOUNDS;
+  private waveState!: WaveSpawnerState;
+
+  private phase: BattlePhase = 'running';
+  private elapsedMs = 0;
+  private deathTimerMs = 0;
+  private victoryGraceMs: number | null = null;
+  private invulnMs = 0;
+  private hitFlashMs = 0;
+  private attackAnimMs = 0;
+  private castAnimMs = 0;
+  private castElement: string | undefined;
+
+  // 玩家位置與移動
+  private playerX: number = DEFAULT_MAP_BOUNDS.spawnX;
+  private playerY: number = DEFAULT_MAP_BOUNDS.spawnY;
+  private playerVx = 0;
+  private playerVy = 0;
+  private facingX = 1;
+  private facingY = 0;
+  private aimX = 1;
+  private aimY = 0;
+  private moving = false;
+  private stillTimeSec = 0;
+  private dead = false;
+
+  // 玩家生命、護盾、等級與經驗
+  private hp = 100;
+  private shield = 0;
+  private level = 1;
+  private exp = 0;
+  private expNext = expRequiredForLevel(1);
+  private pendingLevelUps = 0;
+  private bankedLevels = 0;
+  private revivesUsed = 0;
+
+  // 再生與流血吸血計時
+  private regen5TimerSec = REGEN5_INTERVAL_SEC;
+  private bleedHealResetSec = 0;
+  private bleedHealLeft = 0;
+  private lastMeatAtSec = 0;
+
+  // 角色局外累計經驗（對齊 Iw charExp）
+  private charBaseExpGained = 0;
+  private charJobExpGained = 0;
+  private charTrackBaseLevel = 1;
+  private charTrackJobLevel = 1;
+
+  // 屬性、衍生威力、配置
+  private stats!: BattlePlayerState['stats'];
+  private derived!: BattleDerivedPower;
+  private loadout!: BattleLoadoutSummary;
+  private playerBaseSpeed = 140;
+
+  // 技能、被動、局內道具、臨時增益
+  private skills: RuntimeSkillSlot[] = [];
+  private skillSlots: string[] = [];
+  private passives: Record<string, number> = {};
+  private passiveRanks: Record<string, number> = {};
+  private runItems: Record<string, { stacks: number; vals: number[] }> = {};
+  private buffs: RuntimeBuff[] = [];
+
+  // 選卡與成就 perk 剩餘次數
+  private perksLeft: Record<PerkId, number> = {
+    reroll: 0,
+    reroll_card: 0,
+    banish: 0,
+    banish_up: 0,
+    focus: 0,
+  };
+  private banishedIds = new Set<string>();
+  private focusedIds = new Set<string>();
+  private pendingPicker: BattlePickerState | null = null;
+  private pendingChestCost = 0;
+
+  // 實體清單與遞增 ID
+  private nextEntityId = 1;
+  private monsters: RuntimeMonster[] = [];
+  private projectiles: RuntimeProjectile[] = [];
+  private zones: RuntimeZone[] = [];
+  private pickups: RuntimePickup[] = [];
+  private scheduled: ScheduledAction[] = [];
+
+  // 連擊、擊殺與戰利品
+  private combo: MutableComboState = createComboState();
+  private kills = 0;
+  private bossKills = 0;
+  private killsByMonster: Record<string, number> = {};
+  private damageLogMap = new Map<string, MutableDamageEntry>();
+
+  private zeny = 0;
+  private kafra = 0;
+  private chestsOpened = 0;
+  private lootGear: GearInstance[] = [];
+  private lootCards: number[] = [];
+  private lootEggs: number[] = [];
+  private lootJewels: string[] = [];
+  private lootBalls: number[] = [];
+  private mvpsDefeated: string[] = [];
+
+  private events: BattleEvent[] = [];
+  private summary: BattleSummary | null = null;
+
+  init(config: BattleInitConfig): BattleState {
+    this.config = config;
+    this.rng = config.rng ?? Math.random;
+    this.difficulty = normalizeDifficulty({ ...config.difficulty });
+
+    const script = resolveStageScript(config.stageId);
+    this.waveState = createWaveSpawnerState(script, this.difficulty);
+    this.mapBounds = config.mapBounds ?? DEFAULT_MAP_BOUNDS;
+
+    this.phase = 'running';
+    this.elapsedMs = 0;
+    this.deathTimerMs = 0;
+    this.victoryGraceMs = null;
+    this.invulnMs = 0;
+    this.hitFlashMs = 0;
+    this.attackAnimMs = 0;
+    this.castAnimMs = 0;
+    this.castElement = undefined;
+
+    this.playerX = this.mapBounds.spawnX;
+    this.playerY = this.mapBounds.spawnY;
+    this.playerVx = 0;
+    this.playerVy = 0;
+    this.facingX = 1;
+    this.facingY = 0;
+    this.aimX = 1;
+    this.aimY = 0;
+    this.moving = false;
+    this.stillTimeSec = 0;
+    this.dead = false;
+
+    this.level = 1;
+    this.exp = 0;
+    this.expNext = expRequiredForLevel(1);
+    this.pendingLevelUps = 0;
+    this.bankedLevels = 0;
+    this.revivesUsed = 0;
+    this.shield = 0;
+
+    this.regen5TimerSec = REGEN5_INTERVAL_SEC;
+    this.bleedHealResetSec = 0;
+    this.bleedHealLeft = 0;
+    this.lastMeatAtSec = 0;
+
+    this.charBaseExpGained = 0;
+    this.charJobExpGained = 0;
+    this.charTrackBaseLevel = config.character.level;
+    this.charTrackJobLevel = config.character.jobLevel;
+
+    this.skills = [];
+    this.skillSlots = [];
+    this.passives = {};
+    this.passiveRanks = {};
+    this.runItems = {};
+    this.buffs = [];
+
+    this.banishedIds.clear();
+    this.focusedIds.clear();
+    this.pendingPicker = null;
+    this.pendingChestCost = 0;
+
+    this.nextEntityId = 1;
+    this.monsters = [];
+    this.projectiles = [];
+    this.zones = [];
+    this.pickups = [];
+    this.scheduled = [];
+
+    this.combo = createComboState();
+    this.kills = 0;
+    this.bossKills = 0;
+    this.killsByMonster = {};
+    this.damageLogMap.clear();
+
+    this.zeny = 0;
+    this.kafra = 0;
+    this.chestsOpened = 0;
+    this.lootGear = [];
+    this.lootCards = [];
+    this.lootEggs = [];
+    this.lootJewels = [];
+    this.lootBalls = [];
+    this.mvpsDefeated = [];
+
+    this.events = [];
+    this.summary = null;
+
+    const jobDef = getJob(config.character.promotion ?? config.character.job) ?? getJob(config.character.job);
+    this.playerBaseSpeed = jobDef?.speed ?? 140;
+
+    // 1. 計算開場屬性
+    this.recomputeStats(true);
+    this.hp = this.stats.maxHp;
+
+    // 2. 初始化成就 perk 次數
+    this.perksLeft = { ...this.loadout.perks };
+
+    // 3. 裝備基礎普攻技能（不佔主動技能槽）
+    this.skills.push(createRuntimeSkillSlot(this.loadout.basicSkillId, true));
+
+    // 4. 天賦賦予的起始攜帶技能
+    const maxSlots = maxSkillSlotsForRank(this.derived.jobRank);
+    for (const start of this.loadout.startSkills) {
+      if (this.skillSlots.length >= maxSlots) break;
+      if (ACTIVE_SKILL_SPECS[start.skill] && !this.skills.some((s) => s.id === start.skill)) {
+        const slot = createRuntimeSkillSlot(start.skill, false);
+        slot.level = Math.max(1, start.level);
+        this.skills.push(slot);
+        this.skillSlots.push(start.skill);
+      }
+    }
+
+    return this.getState();
+  }
+
+  step(dtMs: number, input: BattleInput): BattleState {
+    if (this.phase === 'victory' || this.phase === 'defeat' || this.phase === 'paused' || this.phase === 'picker') {
+      return this.getState();
+    }
+
+    // 允許手動打開累積升級（Bank）選單
+    if (input.openBank && this.bankedLevels > 0) {
+      return this.openBankedPicker();
+    }
+
+    const clampedDtSec = Math.min(MAX_STEP_SEC, Math.max(0, dtMs / 1000));
+    const clampedDtMs = clampedDtSec * 1000;
+    if (clampedDtMs <= 0) return this.getState();
+
+    // 1. 若玩家已死亡，倒數 1.4 秒後結算敗北
+    if (this.dead) {
+      this.deathTimerMs -= clampedDtMs;
+      if (this.deathTimerMs <= 0) {
+        this.finishBattle(false, false);
+      }
+      return this.getState();
+    }
+
+    // 2. 推進場內計時與排程動作
+    this.elapsedMs += clampedDtMs;
+    const elapsedSec = this.elapsedMs / 1000;
+    this.invulnMs = Math.max(0, this.invulnMs - clampedDtMs);
+    this.hitFlashMs = Math.max(0, this.hitFlashMs - clampedDtMs);
+    this.attackAnimMs = Math.max(0, this.attackAnimMs - clampedDtMs);
+    this.castAnimMs = Math.max(0, this.castAnimMs - clampedDtMs);
+    if (this.castAnimMs <= 0) this.castElement = undefined;
+
+    this.flushScheduledActions(clampedDtMs);
+
+    // 3. 推進增益 buff（若 agiDex 狀態變更則重算屬性）
+    const hadAgiDex = this.getBuffSnapshot().agiDex;
+    this.tickBuffs(clampedDtMs);
+    const buffSnap = this.getBuffSnapshot();
+    if (buffSnap.agiDex !== hadAgiDex) {
+      this.recomputeStats(false);
+    }
+
+    // 4. 玩家移動與邊界／可行走夾限
+    this.updatePlayerMovement(clampedDtSec, input, buffSnap);
+
+    // 5. 再生（持續再生、靜止／移動再生、每 5 秒 regen5）
+    this.updatePlayerRegen(clampedDtSec, buffSnap);
+
+    // 6. 連擊倒數
+    tickCombo(this.combo, clampedDtMs);
+
+    // 7. 推進全技能冷卻／詠唱／釋放
+    const skillHost = this.buildSkillHost(buffSnap);
+    for (const slot of this.skills) {
+      tickSkillSlot(slot, clampedDtMs, skillHost);
+    }
+
+    // 8. 推進波次、頭目、精英、獸潮、MVP 狂暴與 Tier 3
+    tickWaveSpawner(this.waveState, {
+      elapsedSec,
+      dtSec: clampedDtSec,
+      playerX: this.playerX,
+      playerY: this.playerY,
+      bounds: this.mapBounds,
+      difficulty: this.difficulty,
+      isStory: Boolean(this.config.isStory),
+      monsters: this.monsters,
+      rng: this.rng,
+      nextMonsterId: () => this.nextEntityId++,
+      addMonster: (monster) => {
+        this.monsters.push(monster);
+        this.events.push({
+          type: 'monster_spawn',
+          monsterId: monster.id,
+          defId: monster.defId,
+          tier: monster.tier,
+          elite: monster.elite,
+          x: monster.x,
+          y: monster.y,
+        });
+      },
+      onBossAnnounce: (defId, tier, x, y) => {
+        this.events.push({ type: 'boss_announce', defId, tier, x, y });
+      },
+      onBossEnrage: (monster) => {
+        this.events.push({ type: 'boss_enrage', monsterId: monster.id, defId: monster.defId });
+      },
+      onHordeAnnounce: (durationMs) => {
+        this.events.push({ type: 'horde_announce', durationMs });
+      },
+      onMeteorHurtPlayer: (hpFraction) => {
+        this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true);
+      },
+      emitFx: (x, y, radius, fx, durationMs) => {
+        this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+      },
+    });
+
+    // 9. 推進怪物異常狀態與 DoT 結算
+    const easyMode = this.difficulty.easy === 1;
+    for (const m of this.monsters) {
+      if (m.dead) continue;
+      const dotTicks = tickMonsterStatuses({
+        statuses: m.statuses,
+        dtMs: clampedDtMs,
+        stats: this.stats,
+        derived: this.derived,
+        buffs: buffSnap,
+        monsterIsBoss: m.tier !== 'normal',
+        easyMode,
+        rng: this.rng,
+      });
+      for (const tick of dotTicks) {
+        if (m.dead) break;
+        this.applyRawDamageToMonster(m, tick.amount, tick.crit, tick.skillId, undefined, tick.status);
+        if (tick.bleedHeal > 0) {
+          this.applyBleedHeal(tick.bleedHeal);
+        }
+      }
+    }
+
+    // 10. 怪物移動、分離、近戰與遠程攻擊
+    updateMonstersMovementAndAttacks(this.monsters, {
+      dtSec: clampedDtSec,
+      dtMs: clampedDtMs,
+      playerX: this.playerX,
+      playerY: this.playerY,
+      playerDead: this.dead,
+      bounds: this.mapBounds,
+      difficulty: this.difficulty,
+      poisonSlow: this.stats.poisonSlow,
+      rng: this.rng,
+      onMonsterMeleeHit: (monster) => {
+        this.hurtPlayer(monster.damage, monster, false);
+      },
+      onMonsterRangedHit: (monster, x, y, radius, damage) => {
+        if (Math.hypot(this.playerX - x, this.playerY - y) < radius) {
+          this.hurtPlayer(damage, monster, false);
+        }
+      },
+      onMonsterShootArrow: (monster, tx, ty, speed, range, fx) => {
+        const dx = tx - monster.x;
+        const dy = ty - monster.y;
+        const len = Math.hypot(dx, dy) || 1;
+        this.projectiles.push({
+          id: this.nextEntityId++,
+          skillId: `mob_${monster.defId}`,
+          isBasic: false,
+          owner: 'monster',
+          x: monster.x,
+          y: monster.y,
+          vx: (dx / len) * speed,
+          vy: (dy / len) * speed,
+          radius: 14,
+          pierceLeft: 0,
+          ttlMs: Math.round((range / Math.max(80, speed)) * 1000),
+          maxTtlMs: Math.round((range / Math.max(80, speed)) * 1000),
+          rawDamage: monster.damage,
+          element: 'neutral',
+          fx,
+          hitIds: new Set<number>(),
+        });
+      },
+      emitFx: (x, y, radius, fx, durationMs) => {
+        this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+      },
+    });
+
+    // 11. 推進投射物與碰撞判定
+    this.updateProjectiles(clampedDtSec, clampedDtMs);
+
+    // 12. 推進地面陣／環繞物與週期傷害／治療
+    this.updateZones(clampedDtSec, clampedDtMs);
+
+    // 13. 推進拾取物吸附與收集（若開啟寶箱選單會切換 phase 至 picker）
+    if (!this.dead) {
+      const chestCost = this.getChestCost();
+      updatePickups(this.pickups, {
+        dtSec: clampedDtSec,
+        playerX: this.playerX,
+        playerY: this.playerY,
+        pickupRadius: this.stats.pickupRadius + buffSnap.pickup,
+        canAffordChest: this.zeny >= chestCost,
+        canOpenChestNow: this.phase === 'running',
+        onCollectPickup: (p) => this.collectPickup(p),
+        onTryOpenChest: () => this.tryOpenChest(),
+      });
+    }
+
+    // 14. 清除已死亡的怪物與已收集的拾取物
+    this.monsters = this.monsters.filter((m) => !m.dead);
+    this.pickups = this.pickups.filter((p) => !p.dead);
+
+    // 15. 檢查勝利條件（排程頭目全數登場且場上無存活頭目 → 進入 15 秒拾取寬限 → victory）
+    this.checkVictoryCondition(clampedDtMs);
+
+    return this.getState();
+  }
+
+  getState(): BattleState {
+    const activeBossIds = this.monsters
+      .filter((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'))
+      .map((m) => m.id);
+    const nextBoss = this.waveState.script.bosses[this.waveState.nextBossIndex];
+
+    const player: BattlePlayerState = {
+      characterId: this.config.character.id,
+      name: this.config.character.name,
+      jobId: this.config.character.job,
+      promotionId: this.config.character.promotion,
+      look: this.config.character.look,
+      wornCosmetics: this.config.wornCosmetics ?? {},
+      petId: this.config.character.pet,
+      weaponItemId: this.loadout.weaponItemId,
+      weaponType: this.loadout.weaponType,
+      shieldItemId: this.loadout.shieldItemId,
+      x: this.playerX,
+      y: this.playerY,
+      vx: this.playerVx,
+      vy: this.playerVy,
+      facingX: this.facingX,
+      facingY: this.facingY,
+      radius: PLAYER_COLLISION_RADIUS,
+      hp: Math.max(0, Math.round(this.hp)),
+      maxHp: this.stats.maxHp,
+      shield: Math.max(0, Math.round(this.shield)),
+      level: this.level,
+      exp: Math.floor(this.exp),
+      expNext: this.expNext,
+      pendingLevelUps: this.pendingLevelUps,
+      bankedLevels: this.bankedLevels,
+      invulnMs: Math.round(this.invulnMs),
+      hitFlashMs: Math.round(this.hitFlashMs),
+      attackAnimMs: Math.round(this.attackAnimMs),
+      castAnimMs: Math.round(this.castAnimMs),
+      castElement: this.castElement,
+      moving: this.moving,
+      dead: this.dead,
+      revivesLeft: Math.max(0, this.stats.revives - this.revivesUsed),
+      revivesUsed: this.revivesUsed,
+      stats: this.stats,
+      skills: this.skills.map(toPublicSkillSlot),
+      passives: { ...this.passiveRanks },
+      runItems: Object.fromEntries(
+        Object.entries(this.runItems).map(([id, e]) => [id, { stacks: e.stacks, vals: [...e.vals] }]),
+      ),
+      buffs: this.buffs.map(
+        (b): BattleBuffState => ({
+          id: b.id,
+          remainingMs: Math.max(0, Math.round(b.remainingMs)),
+          durationMs: Math.round(b.durationMs),
+          stacks: b.stacks,
+        }),
+      ),
+    };
+
+    const loot: BattleLootLedger = {
+      zeny: this.zeny,
+      kafra: this.kafra,
+      chestsOpened: this.chestsOpened,
+      gear: [...this.lootGear],
+      cards: [...this.lootCards],
+      eggs: [...this.lootEggs],
+      jewels: [...this.lootJewels],
+      balls: [...this.lootBalls],
+      mvpsDefeated: [...this.mvpsDefeated],
+    };
+
+    const damageLog = this.buildDamageLogSnapshot();
+
+    return {
+      phase: this.phase,
+      difficulty: this.difficulty,
+      mapBounds: this.mapBounds,
+      player,
+      monsters: this.monsters.map(toPublicMonsterState),
+      projectiles: this.projectiles.map(
+        (p): BattleProjectileState => ({
+          id: p.id,
+          skillId: p.skillId,
+          owner: p.owner,
+          x: p.x,
+          y: p.y,
+          vx: p.vx,
+          vy: p.vy,
+          radius: p.radius,
+          angle: Math.atan2(p.vy, p.vx),
+          pierceLeft: p.pierceLeft,
+          ttlMs: Math.max(0, Math.round(p.ttlMs)),
+          maxTtlMs: p.maxTtlMs,
+          fx: p.fx,
+          element: p.element,
+          returning: p.returning,
+        }),
+      ),
+      zones: this.zones.map(
+        (z): BattleZoneState => ({
+          id: z.id,
+          skillId: z.skillId,
+          owner: z.owner,
+          kind: z.kind,
+          x: z.x,
+          y: z.y,
+          radius: z.radius,
+          ttlMs: Math.max(0, Math.round(z.ttlMs)),
+          maxTtlMs: z.maxTtlMs,
+          angle: z.orbitAngle,
+          fx: z.fx,
+          element: z.element,
+        }),
+      ),
+      pickups: this.pickups.map(toPublicPickupState),
+      combo: toPublicComboState(this.combo),
+      wave: {
+        stageId: this.waveState.script.stageId,
+        mapId: this.waveState.script.mapId,
+        stageTier: this.waveState.script.stageTier,
+        elapsedMs: Math.round(this.elapsedMs),
+        runLengthMs: this.waveState.script.runLengthSec * 1000,
+        waveIndex: this.waveState.waveIndex,
+        hordeActive: this.waveState.hordeRemainingMs > 0,
+        hordeRemainingMs: Math.round(this.waveState.hordeRemainingMs),
+        nextBossIndex: this.waveState.nextBossIndex,
+        nextBossId: nextBoss?.id ?? null,
+        nextBossAtMs: nextBoss ? nextBoss.t * 1000 : null,
+        activeBossIds,
+        mvpEnrageAtMs:
+          this.waveState.mvpEnrageAtSec !== null
+            ? Math.round(this.waveState.mvpEnrageAtSec * 1000)
+            : null,
+        mvpEnraged: this.waveState.mvpEnraged,
+        kills: this.kills,
+        bossKills: this.bossKills,
+        killsByMonster: { ...this.killsByMonster },
+      },
+      loot,
+      damageLog,
+      pendingPicker: this.pendingPicker,
+      summary: this.summary,
+    };
+  }
+
+  drainEvents(): readonly BattleEvent[] {
+    const out = this.events;
+    this.events = [];
+    return out;
+  }
+
+  choosePickerOption(index: number): BattleState {
+    if (this.phase !== 'picker' || !this.pendingPicker) return this.getState();
+    const choice = this.pendingPicker.choices[index];
+    if (!choice) return this.getState();
+
+    const source = this.pendingPicker.source;
+    this.applyPickerChoice(choice);
+
+    if (source === 'chest') {
+      this.pendingPicker = null;
+      this.pendingChestCost = 0;
+      if (this.pendingLevelUps > 0 && !this.isBankMode()) {
+        this.openLevelPicker('level');
+      } else {
+        this.phase = 'running';
+        this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
+      }
+      return this.getState();
+    }
+
+    if (source === 'bank') {
+      this.bankedLevels = Math.max(0, this.bankedLevels - 1);
+      this.pendingLevelUps = Math.max(0, this.pendingLevelUps - 1);
+      if (this.bankedLevels > 0) {
+        this.openLevelPicker('bank');
+      } else {
+        this.pendingPicker = null;
+        this.phase = 'running';
+        this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
+      }
+      return this.getState();
+    }
+
+    // 一般升級選單
+    this.pendingLevelUps = Math.max(0, this.pendingLevelUps - 1);
+    if (this.pendingLevelUps > 0) {
+      this.openLevelPicker('level');
+    } else {
+      this.pendingPicker = null;
+      this.phase = 'running';
+      this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
+    }
+    return this.getState();
+  }
+
+  rerollPicker(): BattleState {
+    if (this.phase !== 'picker' || !this.pendingPicker || this.perksLeft.reroll <= 0) {
+      return this.getState();
+    }
+    this.perksLeft.reroll -= 1;
+    const source = this.pendingPicker.source;
+    const choices =
+      source === 'chest' ? this.rollCurrentChestChoices() : this.rollCurrentLevelChoices();
+    this.pendingPicker = createPickerState({
+      source,
+      level: this.pendingPicker.level,
+      chestCost: this.pendingPicker.chestCost,
+      choices,
+      rerollsLeft: this.perksLeft.reroll,
+      banishesLeft: this.perksLeft.banish,
+      focusesLeft: this.perksLeft.focus,
+      focusedIds: this.focusedIds,
+      banishedIds: this.banishedIds,
+    });
+    return this.getState();
+  }
+
+  banishPickerOption(index: number): BattleState {
+    if (this.phase !== 'picker' || !this.pendingPicker || this.perksLeft.banish <= 0) {
+      return this.getState();
+    }
+    const target = this.pendingPicker.choices[index];
+    if (!target || target.kind === 'heal') return this.getState();
+
+    this.perksLeft.banish -= 1;
+    this.banishedIds.add(target.targetId);
+    this.focusedIds.delete(target.targetId);
+
+    const source = this.pendingPicker.source;
+    const choices =
+      source === 'chest' ? this.rollCurrentChestChoices() : this.rollCurrentLevelChoices();
+    this.pendingPicker = createPickerState({
+      source,
+      level: this.pendingPicker.level,
+      chestCost: this.pendingPicker.chestCost,
+      choices,
+      rerollsLeft: this.perksLeft.reroll,
+      banishesLeft: this.perksLeft.banish,
+      focusesLeft: this.perksLeft.focus,
+      focusedIds: this.focusedIds,
+      banishedIds: this.banishedIds,
+    });
+    return this.getState();
+  }
+
+  focusPickerOption(index: number): BattleState {
+    if (this.phase !== 'picker' || !this.pendingPicker || this.perksLeft.focus <= 0) {
+      return this.getState();
+    }
+    const target = this.pendingPicker.choices[index];
+    if (!target || target.kind === 'heal' || this.focusedIds.has(target.targetId)) {
+      return this.getState();
+    }
+    this.perksLeft.focus -= 1;
+    this.focusedIds.add(target.targetId);
+
+    const updatedChoices = this.pendingPicker.choices.map((c) =>
+      c.targetId === target.targetId ? { ...c, focused: true } : c,
+    );
+    this.pendingPicker = createPickerState({
+      source: this.pendingPicker.source,
+      level: this.pendingPicker.level,
+      chestCost: this.pendingPicker.chestCost,
+      choices: updatedChoices,
+      rerollsLeft: this.perksLeft.reroll,
+      banishesLeft: this.perksLeft.banish,
+      focusesLeft: this.perksLeft.focus,
+      focusedIds: this.focusedIds,
+      banishedIds: this.banishedIds,
+    });
+    return this.getState();
+  }
+
+  openBankedPicker(): BattleState {
+    if (this.phase !== 'running' || this.dead || this.bankedLevels <= 0) {
+      return this.getState();
+    }
+    this.openLevelPicker('bank');
+    return this.getState();
+  }
+
+  setPaused(paused: boolean): BattleState {
+    if (paused && this.phase === 'running') {
+      this.phase = 'paused';
+    } else if (!paused && this.phase === 'paused') {
+      this.phase = 'running';
+    }
+    return this.getState();
+  }
+
+  abort(): BattleSummary {
+    if (this.summary) return this.summary;
+    this.finishBattle(false, true);
+    return this.summary!;
+  }
+
+  toSnapshot(savedAt = Date.now()): RunSnapshotV1 {
+    const runItemMap = new Map<string, RunItemSnapshot>();
+    for (const [id, entry] of Object.entries(this.runItems)) {
+      runItemMap.set(id, { vals: [...entry.vals] });
+    }
+
+    const killsMap = new Map<string, number>(Object.entries(this.killsByMonster));
+    const dmgLog = new Map<string, Map<string, number>>();
+    const dmgSince = new Map<string, number>();
+    const dmgMax = new Map<string, number>();
+    for (const [skillId, entry] of this.damageLogMap) {
+      dmgLog.set(skillId, new Map(Object.entries(entry.byPart)));
+      dmgSince.set(skillId, entry.sinceSec);
+      dmgMax.set(skillId, entry.maxHit);
+    }
+
+    const bosses = this.monsters
+      .filter((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'))
+      .map((m) => ({
+        id: m.defId,
+        x: m.x,
+        y: m.y,
+        hp: Math.round(m.hp),
+        maxHp: Math.round(m.maxHp),
+      }));
+
+    const pickups = this.pickups
+      .filter((p) => !p.dead)
+      .map((p) => ({
+        kind: p.kind,
+        x: p.x,
+        y: p.y,
+        value: p.value,
+        ...(p.itemId !== undefined ? { itemId: p.itemId } : {}),
+        ...(p.quality !== undefined ? { quality: p.quality } : {}),
+        ...(p.jewelKey !== undefined ? { jewelKey: p.jewelKey } : {}),
+      }));
+
+    return captureRunSnapshot(
+      {
+        stage: this.waveState.script.stageId,
+        time: Number((this.elapsedMs / 1000).toFixed(3)),
+        level: this.level,
+        exp: Math.floor(this.exp),
+        expNext: this.expNext,
+        pendingLevelUps: this.pendingLevelUps,
+        hp: Math.round(this.hp),
+        zeny: this.zeny,
+        kills: this.kills,
+        bossKills: this.bossKills,
+        chestsOpened: this.chestsOpened,
+        revivesUsed: this.revivesUsed,
+        nextBoss: this.waveState.nextBossIndex,
+        mvpUntil: this.waveState.mvpEnrageAtSec ?? undefined,
+        nextEliteAt: this.waveState.nextEliteAtSec,
+        difficulty: { ...this.difficulty },
+        perks: {
+          left: { ...this.perksLeft },
+          banished: [...this.banishedIds],
+          focused: [...this.focusedIds],
+        },
+        player: { x: this.playerX, y: this.playerY },
+        charExp: {
+          base: Math.round(this.charBaseExpGained),
+          job: Math.round(this.charJobExpGained),
+          level: this.charTrackBaseLevel,
+          exp: this.config.character.exp,
+        },
+        weapons: this.skills.map((s) => ({
+          id: s.id,
+          history: s.history.map((h) => ({ ...h })),
+        })),
+        slots: [...this.skillSlots],
+        passives: Object.entries(this.passives),
+        passiveRank: Object.entries(this.passiveRanks),
+        runItems: runItemMap,
+        runLoot: this.lootGear.map((g) => ({ ...g })),
+        runCards: [...this.lootCards],
+        runEggs: [...this.lootEggs],
+        runJewels: [...this.lootJewels],
+        runBalls: [...this.lootBalls],
+        mvpsKilled: [...this.mvpsDefeated],
+        bosses,
+        pickups,
+        killsBy: killsMap,
+        dmgLog,
+        dmgSince,
+        dmgMax,
+      },
+      savedAt,
+      {
+        levelUp: this.phase === 'picker',
+        openingChest: this.pendingPicker?.source === 'chest',
+        bankOpen: this.pendingPicker?.source === 'bank',
+        openingCost: this.pendingChestCost,
+      },
+    );
+  }
+
+  fromSnapshot(snapshot: RunSnapshotV1, config: BattleInitConfig): BattleState {
+    const restored = restoreRunSnapshot(snapshot);
+    const snap = restored.snapshot;
+
+    const restoredDifficulty = snap.difficulty
+      ? normalizeDifficulty(snap.difficulty as Partial<DifficultyConfig>)
+      : config.difficulty;
+
+    this.init({
+      ...config,
+      stageId: snap.stage,
+      difficulty: restoredDifficulty,
+    });
+
+    this.elapsedMs = Math.max(0, snap.time * 1000);
+    this.level = Math.max(1, snap.level ?? 1);
+    this.exp = Math.max(0, snap.exp ?? 0);
+    this.expNext = snap.expNext ?? expRequiredForLevel(this.level);
+    this.pendingLevelUps = Math.max(0, snap.pendingLevelUps ?? 0);
+    this.bankedLevels = this.isBankMode() ? this.pendingLevelUps : 0;
+    this.zeny = Math.max(0, snap.zeny ?? 0);
+    this.kills = Math.max(0, snap.kills ?? 0);
+    this.bossKills = Math.max(0, snap.bossKills ?? 0);
+    this.chestsOpened = Math.max(0, snap.chestsOpened ?? 0);
+    this.revivesUsed = Math.max(0, snap.revivesUsed ?? 0);
+    this.waveState.nextBossIndex = Math.max(0, snap.nextBoss ?? 0);
+    this.waveState.mvpEnrageAtSec = snap.mvpUntil ?? null;
+    if (snap.nextEliteAt !== undefined) {
+      this.waveState.nextEliteAtSec = snap.nextEliteAt;
+    }
+
+    this.playerX = snap.player.x;
+    this.playerY = snap.player.y;
+    this.charBaseExpGained = snap.charExp.base ?? 0;
+    this.charJobExpGained = snap.charExp.job ?? 0;
+    this.charTrackBaseLevel = snap.charExp.level ?? config.character.level;
+
+    // 還原技能槽與升級歷程
+    this.skills = [];
+    for (const w of snap.weapons) {
+      const isBasic = w.id === this.loadout.basicSkillId || Boolean(ACTIVE_SKILL_SPECS[w.id]?.tags.includes('basic'));
+      const slot = createRuntimeSkillSlot(w.id, isBasic);
+      for (const rawEntry of w.history) {
+        if (rawEntry && typeof rawEntry === 'object') {
+          const entry = rawEntry as BattleSkillUpgradeEntry;
+          if (entry.aspect && typeof entry.amount === 'number') {
+            applySkillUpgrade(slot, entry);
+          }
+        }
+      }
+      this.skills.push(slot);
+    }
+    if (!this.skills.some((s) => s.isBasic)) {
+      this.skills.unshift(createRuntimeSkillSlot(this.loadout.basicSkillId, true));
+    }
+
+    this.skillSlots = snap.slots.filter((s): s is string => typeof s === 'string');
+
+    // 還原被動技能
+    this.passives = {};
+    for (const pair of snap.passives) {
+      if (typeof pair[0] === 'string' && typeof pair[1] === 'number') {
+        this.passives[pair[0]] = pair[1];
+      }
+    }
+    this.passiveRanks = {};
+    for (const pair of snap.passiveRank) {
+      if (typeof pair[0] === 'string' && typeof pair[1] === 'number') {
+        this.passiveRanks[pair[0]] = pair[1];
+      }
+    }
+
+    // 還原局內道具
+    this.runItems = {};
+    for (const [id, entry] of restored.runItems) {
+      const vals = entry.vals.filter((v): v is number => typeof v === 'number');
+      this.runItems[id] = { stacks: vals.length, vals };
+    }
+
+    // 還原戰利品與統計
+    this.lootGear = snap.runLoot.map((g) => g as unknown as GearInstance);
+    this.lootCards = [...snap.runCards];
+    this.lootEggs = [...(snap.runEggs ?? [])];
+    this.lootJewels = (snap.runJewels ?? []).filter((j): j is string => typeof j === 'string');
+    this.lootBalls = [...(snap.runBalls ?? [])];
+    this.mvpsDefeated = [...(snap.mvpsKilled ?? [])];
+
+    this.killsByMonster = {};
+    for (const [mobId, count] of restored.killsBy) {
+      this.killsByMonster[mobId] = count;
+    }
+
+    this.damageLogMap.clear();
+    for (const [skillId, parts] of restored.dmgLog) {
+      const byPart: Record<string, number> = {};
+      let total = 0;
+      for (const [part, val] of parts) {
+        byPart[part] = val;
+        total += val;
+      }
+      this.damageLogMap.set(skillId, {
+        skillId,
+        totalDamage: total,
+        hits: total > 0 ? 1 : 0,
+        kills: 0,
+        maxHit: restored.dmgMax.get(skillId) ?? total,
+        sinceSec: restored.dmgSince.get(skillId) ?? 0,
+        byPart,
+      });
+    }
+
+    // 還原場上 Boss 與拾取物
+    for (const b of snap.bosses) {
+      const defId = typeof b['id'] === 'string' ? b['id'] : null;
+      if (!defId) continue;
+      const boss = createRuntimeMonster({
+        id: this.nextEntityId++,
+        defId,
+        x: typeof b['x'] === 'number' ? b['x'] : this.playerX + 320,
+        y: typeof b['y'] === 'number' ? b['y'] : this.playerY,
+        elapsedSec: snap.time,
+        difficulty: this.difficulty,
+        stageTier: this.waveState.script.stageTier,
+        gemExpMult: this.waveState.script.gemExpMult,
+        elite: false,
+      });
+      if (boss) {
+        if (typeof b['maxHp'] === 'number') boss.maxHp = Math.max(1, b['maxHp']);
+        if (typeof b['hp'] === 'number') boss.hp = Math.max(1, Math.min(boss.maxHp, b['hp']));
+        this.monsters.push(boss);
+      }
+    }
+
+    for (const p of snap.pickups) {
+      const kind = p['kind'];
+      if (typeof kind !== 'string') continue;
+      this.pickups.push({
+        id: this.nextEntityId++,
+        kind: kind as RuntimePickup['kind'],
+        x: typeof p['x'] === 'number' ? p['x'] : this.playerX,
+        y: typeof p['y'] === 'number' ? p['y'] : this.playerY,
+        value: typeof p['value'] === 'number' ? p['value'] : 0,
+        itemId: typeof p['itemId'] === 'number' ? p['itemId'] : undefined,
+        quality: typeof p['quality'] === 'number' ? p['quality'] : undefined,
+        jewelKey: typeof p['jewelKey'] === 'string' ? p['jewelKey'] : undefined,
+        magnetizing: false,
+        vacuum: false,
+        dead: false,
+      });
+    }
+
+    // 重算屬性並還原 HP
+    this.recomputeStats(false);
+    this.hp = Math.max(1, Math.min(this.stats.maxHp, snap.hp ?? this.stats.maxHp));
+
+    return this.getState();
+  }
+
+  // ── 內部輔助方法 ──────────────────────────────────────────────────────────
+
+  private isBankMode(): boolean {
+    return this.difficulty.bank === 1;
+  }
+
+  private recomputeStats(initial: boolean): void {
+    const prevMaxHp = initial ? 0 : this.stats?.maxHp ?? 0;
+    const computed = computeBattleStats({
+      character: this.config.character,
+      stash: this.config.stash,
+      pets: this.config.pets,
+      achievementProgress: this.config.achievementProgress,
+      activePerks: this.config.activePerks,
+      runLevel: this.level,
+      passives: this.passives,
+      runItems: this.runItems,
+      agiDexBuff: this.getBuffSnapshot().agiDex,
+      easyMode: this.difficulty.easy === 1,
+    });
+    this.stats = computed.stats;
+    this.derived = computed.derived;
+    this.loadout = computed.loadout;
+
+    if (!initial && prevMaxHp > 0) {
+      if (this.stats.maxHp > prevMaxHp) {
+        this.hp += this.stats.maxHp - prevMaxHp;
+      }
+      this.hp = Math.min(this.hp, this.stats.maxHp);
+    }
+  }
+
+  private getBuffSnapshot(): ActiveBuffSnapshot {
+    if (this.buffs.length === 0) return EMPTY_BUFF_SNAPSHOT;
+    const snap = { ...EMPTY_BUFF_SNAPSHOT };
+    for (const b of this.buffs) {
+      switch (b.id) {
+        case 'damage':
+          snap.damage += b.value;
+          break;
+        case 'morale':
+          snap.morale += b.value;
+          break;
+        case 'blessing':
+          snap.blessing += b.value;
+          break;
+        case 'dodgeDmg':
+          snap.dodgeDmg += b.value;
+          break;
+        case 'ambush':
+          snap.ambush += b.value;
+          break;
+        case 'crit':
+          snap.crit += b.value;
+          break;
+        case 'trueSight':
+          snap.trueSight += b.value;
+          break;
+        case 'lifesteal':
+          snap.lifesteal += b.value;
+          break;
+        case 'flee':
+          snap.flee = Math.max(snap.flee, b.value);
+          break;
+        case 'armor':
+          snap.armor += b.value;
+          break;
+        case 'reduction':
+          snap.reduction += b.value;
+          break;
+        case 'soulWard':
+          snap.soulWard += b.value;
+          break;
+        case 'brace':
+          snap.brace = Math.max(snap.brace, b.value);
+          break;
+        case 'immune':
+          snap.immune = true;
+          break;
+        case 'haste':
+          snap.haste += b.value;
+          break;
+        case 'adrenaline':
+          snap.adrenaline += b.value;
+          break;
+        case 'speed':
+          snap.speed += b.value;
+          break;
+        case 'slow':
+          snap.slow = Math.max(snap.slow, b.value);
+          break;
+        case 'regen':
+          snap.regen += b.value;
+          break;
+        case 'pickup':
+          snap.pickup += b.value;
+          break;
+        case 'agiDex':
+          snap.agiDex += b.value;
+          break;
+        case 'kaizel':
+          snap.kaizel = true;
+          break;
+        case 'kaupe':
+          snap.kaupeCharges += b.stacks;
+          break;
+        case 'autoguard':
+          snap.autoguard = Math.max(snap.autoguard, b.value);
+          break;
+        default:
+          break;
+      }
+    }
+    return snap;
+  }
+
+  private addOrRefreshBuff(id: string, value: number, durationMs: number, stacks = 1): void {
+    const existing = this.buffs.find((b) => b.id === id);
+    if (existing) {
+      existing.value = Math.max(existing.value, value);
+      existing.remainingMs = Math.max(existing.remainingMs, durationMs);
+      existing.durationMs = Math.max(existing.durationMs, durationMs);
+      existing.stacks = Math.max(existing.stacks, stacks);
+    } else {
+      this.buffs.push({ id, value, remainingMs: durationMs, durationMs, stacks });
+    }
+    if (id === 'agiDex') {
+      this.recomputeStats(false);
+    }
+  }
+
+  private tickBuffs(dtMs: number): void {
+    for (let i = this.buffs.length - 1; i >= 0; i--) {
+      const b = this.buffs[i]!;
+      b.remainingMs -= dtMs;
+      if (b.remainingMs <= 0 || b.stacks <= 0) {
+        this.buffs.splice(i, 1);
+      }
+    }
+  }
+
+  private flushScheduledActions(dtMs: number): void {
+    const due: Array<() => void> = [];
+    let write = 0;
+    for (let i = 0; i < this.scheduled.length; i++) {
+      const item = this.scheduled[i]!;
+      item.delayMs -= dtMs;
+      if (item.delayMs <= 0) due.push(item.fn);
+      else this.scheduled[write++] = item;
+    }
+    this.scheduled.length = write;
+    for (const fn of due) fn();
+  }
+
+  private updatePlayerMovement(dtSec: number, input: BattleInput, buffs: ActiveBuffSnapshot): void {
+    let mx = Number.isFinite(input.moveX) ? input.moveX : 0;
+    let my = Number.isFinite(input.moveY) ? input.moveY : 0;
+    const len = Math.hypot(mx, my);
+    if (len > 1) {
+      mx /= len;
+      my /= len;
+    }
+
+    const speed =
+      this.playerBaseSpeed *
+      MOVE_SPEED_SCALE *
+      this.stats.speedMult *
+      (1 + buffs.speed) *
+      Math.max(0.25, 1 - buffs.slow);
+
+    this.playerVx = mx * speed;
+    this.playerVy = my * speed;
+    this.moving = len > 0.01;
+    this.stillTimeSec = this.moving ? 0 : this.stillTimeSec + dtSec;
+
+    if (this.moving) {
+      this.facingX = mx / (len || 1);
+      this.facingY = my / (len || 1);
+    }
+
+    if (input.aimX !== undefined && input.aimY !== undefined) {
+      const aimLen = Math.hypot(input.aimX, input.aimY);
+      if (aimLen > 0.01) {
+        this.aimX = input.aimX / aimLen;
+        this.aimY = input.aimY / aimLen;
+      }
+    } else if (this.moving) {
+      this.aimX = this.facingX;
+      this.aimY = this.facingY;
+    }
+
+    const pad = PLAYER_COLLISION_RADIUS;
+    const nextX = Math.max(pad, Math.min(this.mapBounds.width - pad, this.playerX + this.playerVx * dtSec));
+    const nextY = Math.max(pad, Math.min(this.mapBounds.height - pad, this.playerY + this.playerVy * dtSec));
+
+    if (!this.mapBounds.isWalkable || this.mapBounds.isWalkable(nextX, nextY)) {
+      this.playerX = nextX;
+      this.playerY = nextY;
+    } else {
+      // 單軸滑牆處理
+      if (this.mapBounds.isWalkable(nextX, this.playerY)) this.playerX = nextX;
+      else if (this.mapBounds.isWalkable(this.playerX, nextY)) this.playerY = nextY;
+    }
+  }
+
+  private updatePlayerRegen(dtSec: number, buffs: ActiveBuffSnapshot): void {
+    const perSec =
+      this.stats.regen +
+      buffs.regen +
+      (this.stillTimeSec > STILL_THRESHOLD_SEC ? this.stats.regenStill : this.stats.regenMoving);
+    if (perSec > 0 && this.hp < this.stats.maxHp) {
+      this.hp = Math.min(this.stats.maxHp, this.hp + perSec * dtSec);
+    }
+
+    this.regen5TimerSec -= dtSec;
+    if (this.regen5TimerSec <= 0) {
+      this.regen5TimerSec = REGEN5_INTERVAL_SEC;
+      if (this.stats.regen5 > 0) {
+        this.healPlayer(this.stats.regen5);
+      }
+    }
+  }
+
+  private buildSkillHost(buffs: ActiveBuffSnapshot): SkillExecutionHost {
+    return {
+      playerX: this.playerX,
+      playerY: this.playerY,
+      playerHp: this.hp,
+      playerMaxHp: this.stats.maxHp,
+      facingX: this.facingX,
+      facingY: this.facingY,
+      aimX: this.aimX,
+      aimY: this.aimY,
+      stats: this.stats,
+      derived: this.derived,
+      buffs,
+      easyMode: this.difficulty.easy === 1,
+      rng: this.rng,
+
+      findNearestEnemy: (maxRange) => this.findNearestEnemies(1, maxRange)[0] ?? null,
+      findNearestEnemies: (count, maxRange) => this.findNearestEnemies(count, maxRange),
+      findEnemiesInRadius: (x, y, radius) => this.findEnemiesInRadius(x, y, radius),
+      findRandomEnemies: (count, maxRange) => this.findRandomEnemies(count, maxRange),
+
+      dealDirectDamage: (params) => {
+        const target = this.monsters.find((m) => m.id === params.targetId && !m.dead);
+        if (!target) return;
+        this.damageMonsterWithPipeline({
+          monster: target,
+          rawDamage: params.rawDamage,
+          skillId: params.skillId,
+          isBasic: params.isBasic,
+          element: params.element,
+          hitFlags: params.hitFlags,
+          fromX: params.fromX,
+          fromY: params.fromY,
+        });
+      },
+
+      spawnProjectile: (p) => {
+        this.projectiles.push({
+          id: this.nextEntityId++,
+          skillId: p.skillId,
+          isBasic: p.isBasic,
+          owner: 'player',
+          x: p.x,
+          y: p.y,
+          vx: p.vx,
+          vy: p.vy,
+          radius: p.radius,
+          pierceLeft: p.pierce,
+          ttlMs: p.ttlMs,
+          maxTtlMs: p.ttlMs,
+          rawDamage: p.rawDamage,
+          element: p.element,
+          fx: p.fx,
+          hitFlags: p.hitFlags,
+          returning: p.returning,
+          hitIds: new Set<number>(),
+        });
+      },
+
+      spawnZone: (z) => {
+        this.zones.push({
+          id: this.nextEntityId++,
+          skillId: z.skillId,
+          owner: 'player',
+          kind: z.kind,
+          x: z.x,
+          y: z.y,
+          radius: z.radius,
+          ttlMs: z.ttlMs,
+          maxTtlMs: z.ttlMs,
+          tickMs: z.tickMs,
+          tickAccMs: z.tickMs, // 落地首幀可立即判定
+          rawDamagePerTick: z.rawDamagePerTick,
+          healPerTick: z.healPerTick,
+          element: z.element,
+          fx: z.fx,
+          hitFlags: z.hitFlags,
+          orbitAngle: z.orbitAngle,
+          orbitRadius: z.orbitRadius,
+          orbitSpeed: z.orbitSpeed,
+        });
+      },
+
+      applyBuff: (id, value, durationMs, stacks) => this.addOrRefreshBuff(id, value, durationMs, stacks),
+      healPlayer: (amount) => this.healPlayer(amount),
+      grantShield: (amount) => {
+        this.shield = Math.max(this.shield, amount);
+      },
+      emitSkillCast: (skillId, dirX, dirY, isCast) => {
+        if (isCast) {
+          this.castAnimMs = 260;
+          this.castElement = ACTIVE_SKILL_SPECS[skillId]?.element;
+        } else {
+          this.attackAnimMs = 220;
+        }
+        this.events.push({
+          type: 'skill_cast',
+          skillId,
+          x: this.playerX,
+          y: this.playerY,
+          dirX,
+          dirY,
+          castAction: isCast ? 'cast' : 'attack',
+        });
+      },
+      emitFx: (x, y, radius, fx, durationMs) => {
+        this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+      },
+      emitSfx: (sound, volume) => {
+        this.events.push({ type: 'sfx', sound, volume });
+      },
+      scheduleAction: (delayMs, fn) => {
+        this.scheduled.push({ delayMs, fn });
+      },
+    };
+  }
+
+  private toSkillTargetRef(m: RuntimeMonster): SkillTargetRef {
+    return {
+      id: m.id,
+      defId: m.defId,
+      x: m.x,
+      y: m.y,
+      radius: m.radius,
+      hp: m.hp,
+      maxHp: m.maxHp,
+      isBoss: m.tier !== 'normal',
+      dead: m.dead,
+    };
+  }
+
+  private findNearestEnemies(count: number, maxRange: number): SkillTargetRef[] {
+    const rSq = maxRange * maxRange;
+    const candidates: Array<{ readonly m: RuntimeMonster; readonly dSq: number }> = [];
+    for (const m of this.monsters) {
+      if (m.dead) continue;
+      const dx = m.x - this.playerX;
+      const dy = m.y - this.playerY;
+      const dSq = dx * dx + dy * dy;
+      if (dSq <= rSq) candidates.push({ m, dSq });
+    }
+    candidates.sort((a, b) => a.dSq - b.dSq);
+    return candidates.slice(0, count).map((c) => this.toSkillTargetRef(c.m));
+  }
+
+  private findEnemiesInRadius(x: number, y: number, radius: number): SkillTargetRef[] {
+    const out: SkillTargetRef[] = [];
+    for (const m of this.monsters) {
+      if (m.dead) continue;
+      const reach = radius + m.radius;
+      const dx = m.x - x;
+      const dy = m.y - y;
+      if (dx * dx + dy * dy <= reach * reach) {
+        out.push(this.toSkillTargetRef(m));
+      }
+    }
+    return out;
+  }
+
+  private findRandomEnemies(count: number, maxRange: number): SkillTargetRef[] {
+    const rSq = maxRange * maxRange;
+    const pool = this.monsters.filter((m) => {
+      if (m.dead) return false;
+      const dx = m.x - this.playerX;
+      const dy = m.y - this.playerY;
+      return dx * dx + dy * dy <= rSq;
+    });
+    const out: SkillTargetRef[] = [];
+    for (let i = 0; i < count && pool.length > 0; i++) {
+      const idx = Math.floor(this.rng() * pool.length);
+      out.push(this.toSkillTargetRef(pool[idx]!));
+    }
+    return out;
+  }
+
+  private damageMonsterWithPipeline(params: {
+    readonly monster: RuntimeMonster;
+    readonly rawDamage: number;
+    readonly skillId: string;
+    readonly isBasic: boolean;
+    readonly element: string;
+    readonly hitFlags?: SkillHitFlags;
+    readonly fromX: number;
+    readonly fromY: number;
+  }): void {
+    const { monster } = params;
+    if (monster.dead) return;
+
+    const buffs = this.getBuffSnapshot();
+    const lowHp = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk);
+    const result = computeSkillDamage({
+      rawDamage: params.rawDamage,
+      skillId: params.skillId,
+      isBasic: params.isBasic,
+      element: params.element,
+      hitFlags: params.hitFlags,
+      stats: this.stats,
+      derived: this.derived,
+      buffs,
+      playerJobId: this.config.character.job,
+      lowHp,
+      playerStill: this.stillTimeSec > STILL_THRESHOLD_SEC,
+      comboDmgMult: comboDamageMultiplier(this.combo.count),
+      easyMode: this.difficulty.easy === 1,
+      monsterDefId: monster.defId,
+      monsterIsBoss: monster.tier !== 'normal',
+      monsterIsElite: monster.elite,
+      monsterStatuses: monster.statuses,
+      rng: this.rng,
+    });
+
+    if (result.amount <= 0) return;
+
+    this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, params.element);
+    if (result.lifestealHeal > 0) {
+      this.healPlayer(result.lifestealHeal, false);
+    }
+
+    if (!monster.dead) {
+      const { knockForce } = applyHitStatuses({
+        statuses: monster.statuses,
+        hitDamage: result.amount,
+        crit: result.crit,
+        skillId: params.skillId,
+        hitFlags: params.hitFlags,
+        stats: this.stats,
+        derived: this.derived,
+        lowHp,
+        monsterIsBoss: monster.tier !== 'normal',
+        rng: this.rng,
+      });
+
+      if (knockForce > 0 && monster.tier === 'normal') {
+        const dx = monster.x - params.fromX;
+        const dy = monster.y - params.fromY;
+        const len = Math.hypot(dx, dy) || 1;
+        monster.kx += (dx / len) * knockForce;
+        monster.ky += (dy / len) * knockForce;
+      }
+    }
+  }
+
+  private applyRawDamageToMonster(
+    monster: RuntimeMonster,
+    amount: number,
+    crit: boolean,
+    skillId: string,
+    element?: string,
+    status?: 'poison' | 'burn' | 'bleed',
+  ): void {
+    if (monster.dead || amount <= 0) return;
+    const clampedDamage = Math.min(monster.hp, amount);
+    monster.hp -= amount;
+    monster.hitFlashMs = 120;
+
+    const killed = monster.hp <= 0;
+    this.recordSkillDamage(skillId, status ?? 'Golpe', clampedDamage, amount, killed);
+
+    this.events.push({
+      type: 'damage',
+      x: monster.x,
+      y: monster.y,
+      amount,
+      crit,
+      isPlayerTarget: false,
+      skillId,
+      element,
+      status,
+    });
+
+    if (killed) {
+      this.killMonster(monster);
+    }
+  }
+
+  private recordSkillDamage(
+    skillId: string,
+    part: string,
+    effectiveDamage: number,
+    hitAmount: number,
+    killed: boolean,
+  ): void {
+    let entry = this.damageLogMap.get(skillId);
+    if (!entry) {
+      entry = {
+        skillId,
+        totalDamage: 0,
+        hits: 0,
+        kills: 0,
+        maxHit: 0,
+        sinceSec: Number((this.elapsedMs / 1000).toFixed(2)),
+        byPart: {},
+      };
+      this.damageLogMap.set(skillId, entry);
+    }
+    entry.totalDamage += effectiveDamage;
+    entry.hits += 1;
+    if (killed) entry.kills += 1;
+    if (hitAmount > entry.maxHit) entry.maxHit = hitAmount;
+    entry.byPart[part] = (entry.byPart[part] ?? 0) + effectiveDamage;
+  }
+
+  private killMonster(monster: RuntimeMonster): void {
+    if (monster.dead) return;
+    monster.dead = true;
+    monster.hp = 0;
+
+    this.kills += 1;
+    this.killsByMonster[monster.defId] = (this.killsByMonster[monster.defId] ?? 0) + 1;
+
+    if (monster.tier !== 'normal') {
+      this.bossKills += 1;
+      if (monster.tier === 'mvp' && !this.mvpsDefeated.includes(monster.defId)) {
+        this.mvpsDefeated.push(monster.defId);
+      }
+    }
+
+    // 連擊更新
+    const comboRes = registerComboKill(this.combo);
+    if (comboRes.tieredUp) {
+      this.events.push({ type: 'combo_tier', tier: comboRes.tier, count: comboRes.count });
+    }
+
+    // 角色局外 Base / Job EXP 累計（對齊 Iw.kill）
+    if (!this.dead) {
+      const stageCap = getStageMaxLevel(this.waveState.script.stageId) ?? Number.POSITIVE_INFINITY;
+      const mobExp = monster.exp * (monster.elite ? 5 : 1);
+      const baseGain =
+        mobExp *
+        this.waveState.script.charExpMult *
+        levelDiffExpPenalty(this.charTrackBaseLevel, monster.def.level);
+      this.charBaseExpGained += baseGain;
+
+      const overCap = this.charTrackJobLevel - stageCap;
+      const jobPenalty = overCap < 0 ? 1 : JOB_CAP_DECAY_BASE ** (overCap + 1);
+      this.charJobExpGained += baseGain * JOB_EXP_RATIO * jobPenalty;
+    }
+
+    // Tier 3 復仇觸發
+    triggerTier3Revenge(
+      monster,
+      this.monsters,
+      this.difficulty,
+      this.waveState.script.stageTier,
+      this.rng,
+    );
+
+    // 計算掉落物
+    const elapsedSec = this.elapsedMs / 1000;
+    const dropRes = rollMonsterDeathDrops({
+      monster,
+      difficulty: this.difficulty,
+      stageTier: this.waveState.script.stageTier,
+      isStory: Boolean(this.config.isStory),
+      isSeason: this.waveState.script.isSeason,
+      elapsedSec,
+      lastMeatAtSec: this.lastMeatAtSec,
+      playerHp: this.hp,
+      playerMaxHp: this.stats.maxHp,
+      discovery: this.stats.discovery,
+      extraGemChance: this.stats.extraGemChance,
+      potionDropMult: this.stats.potionDropMult,
+      zenyMult: this.stats.zenyMult,
+      rng: this.rng,
+      nextPickupId: () => this.nextEntityId++,
+    });
+    if (dropRes.droppedMeat) this.lastMeatAtSec = elapsedSec;
+    this.pickups.push(...dropRes.pickups);
+
+    this.events.push({
+      type: 'monster_die',
+      monsterId: monster.id,
+      defId: monster.defId,
+      tier: monster.tier,
+      x: monster.x,
+      y: monster.y,
+    });
+  }
+
+  private updateProjectiles(dtSec: number, dtMs: number): void {
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      const p = this.projectiles[i]!;
+      p.ttlMs -= dtMs;
+      p.x += p.vx * dtSec;
+      p.y += p.vy * dtSec;
+
+      if (p.ttlMs <= 0) {
+        this.projectiles.splice(i, 1);
+        continue;
+      }
+
+      if (p.owner === 'monster') {
+        if (!this.dead) {
+          const dist = Math.hypot(this.playerX - p.x, this.playerY - p.y);
+          if (dist <= p.radius + PLAYER_COLLISION_RADIUS) {
+            this.hurtPlayer(p.rawDamage, undefined, false);
+            this.projectiles.splice(i, 1);
+          }
+        }
+        continue;
+      }
+
+      // 玩家投射物碰撞怪物
+      let consumed = false;
+      for (const m of this.monsters) {
+        if (m.dead || p.hitIds.has(m.id)) continue;
+        const reach = p.radius + m.radius;
+        const dx = m.x - p.x;
+        const dy = m.y - p.y;
+        if (dx * dx + dy * dy <= reach * reach) {
+          p.hitIds.add(m.id);
+          this.damageMonsterWithPipeline({
+            monster: m,
+            rawDamage: p.rawDamage,
+            skillId: p.skillId,
+            isBasic: p.isBasic,
+            element: p.element,
+            hitFlags: p.hitFlags,
+            fromX: p.x,
+            fromY: p.y,
+          });
+          if (p.pierceLeft <= 0) {
+            consumed = true;
+            break;
+          }
+          p.pierceLeft -= 1;
+        }
+      }
+      if (consumed) {
+        this.projectiles.splice(i, 1);
+      }
+    }
+  }
+
+  private updateZones(dtSec: number, dtMs: number): void {
+    for (let i = this.zones.length - 1; i >= 0; i--) {
+      const z = this.zones[i]!;
+      z.ttlMs -= dtMs;
+      if (z.ttlMs <= 0) {
+        this.zones.splice(i, 1);
+        continue;
+      }
+
+      // 環繞型（orbit）跟隨玩家旋轉
+      if (z.kind === 'orbit' && z.orbitAngle !== undefined && z.orbitRadius !== undefined) {
+        z.orbitAngle += (z.orbitSpeed ?? 2.8) * dtSec;
+        z.x = this.playerX + Math.cos(z.orbitAngle) * z.orbitRadius;
+        z.y = this.playerY + Math.sin(z.orbitAngle) * z.orbitRadius;
+      }
+
+      z.tickAccMs += dtMs;
+      if (z.tickAccMs < z.tickMs) continue;
+      z.tickAccMs -= z.tickMs;
+
+      if (z.healPerTick && z.healPerTick > 0) {
+        if (Math.hypot(this.playerX - z.x, this.playerY - z.y) <= z.radius + PLAYER_COLLISION_RADIUS) {
+          this.healPlayer(z.healPerTick);
+        }
+      }
+
+      if (z.rawDamagePerTick > 0 && z.owner === 'player') {
+        for (const m of this.monsters) {
+          if (m.dead) continue;
+          const reach = z.radius + m.radius;
+          const dx = m.x - z.x;
+          const dy = m.y - z.y;
+          if (dx * dx + dy * dy <= reach * reach) {
+            this.damageMonsterWithPipeline({
+              monster: m,
+              rawDamage: z.rawDamagePerTick,
+              skillId: z.skillId,
+              isBasic: false,
+              element: z.element,
+              hitFlags: z.hitFlags,
+              fromX: z.x,
+              fromY: z.y,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  private hurtPlayer(rawDamage: number, attacker: RuntimeMonster | undefined, trueDamage: boolean): void {
+    if (this.dead || this.invulnMs > 0) return;
+
+    const buffs = this.getBuffSnapshot();
+    const res = computeMonsterDamageToPlayer({
+      rawDamage,
+      trueDamage,
+      attackerWeakFactor: attacker && attacker.statuses.weakMs > 0 ? attacker.statuses.weakFactor : 0,
+      stats: this.stats,
+      buffs,
+      shield: this.shield,
+      rng: this.rng,
+    });
+
+    if (res.consumedKaupe) {
+      const kaupe = this.buffs.find((b) => b.id === 'kaupe');
+      if (kaupe) kaupe.stacks = Math.max(0, kaupe.stacks - 1);
+      return;
+    }
+
+    if (res.dodged || res.blocked) return;
+
+    this.shield = Math.max(0, this.shield - res.shieldAbsorbed);
+
+    if (res.hpDamage > 0) {
+      this.hp -= res.hpDamage;
+      this.hitFlashMs = 150;
+      this.events.push({
+        type: 'damage',
+        x: this.playerX,
+        y: this.playerY,
+        amount: res.hpDamage,
+        crit: false,
+        isPlayerTarget: true,
+        skillId: attacker ? `mob_${attacker.defId}` : 'hazard',
+      });
+
+      // 堅韌（Endure）反傷
+      if (attacker && !attacker.dead && this.derived.endureReflect > 0 && buffs.reduction > 0) {
+        const reflect = Math.max(1, Math.round(rawDamage * this.derived.endureReflect));
+        this.applyRawDamageToMonster(attacker, reflect, false, 'endure');
+      }
+    }
+
+    // 死亡判定與復活（revives 或 Kaizel 增益）
+    if (this.hp <= 0) {
+      if (buffs.kaizel || this.revivesUsed < this.stats.revives) {
+        if (buffs.kaizel) {
+          this.buffs = this.buffs.filter((b) => b.id !== 'kaizel');
+        } else {
+          this.revivesUsed += 1;
+        }
+        this.hp = this.stats.maxHp;
+        this.invulnMs = 1500;
+        for (const m of this.monsters) {
+          if (m.dead || m.tier !== 'normal') continue;
+          const dx = m.x - this.playerX;
+          const dy = m.y - this.playerY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < REVIVE_KNOCKBACK_RADIUS && dist > 0.01) {
+            m.kx += (dx / dist) * REVIVE_KNOCKBACK_FORCE;
+            m.ky += (dy / dist) * REVIVE_KNOCKBACK_FORCE;
+          }
+        }
+        this.events.push({
+          type: 'revive',
+          x: this.playerX,
+          y: this.playerY,
+          revivesLeft: Math.max(0, this.stats.revives - this.revivesUsed),
+        });
+        return;
+      }
+
+      this.hp = 0;
+      this.dead = true;
+      this.deathTimerMs = DEATH_TRANSITION_SEC * 1000;
+    }
+  }
+
+  private healPlayer(amount: number, emitEvent = true): void {
+    if (this.dead || amount <= 0) return;
+    const prev = this.hp;
+    this.hp = Math.min(this.stats.maxHp, this.hp + amount);
+    const healed = Math.round(this.hp - prev);
+    if (emitEvent && healed > 0) {
+      this.events.push({ type: 'heal', x: this.playerX, y: this.playerY, amount: healed });
+    }
+  }
+
+  private applyBleedHeal(amount: number): void {
+    const nowSec = this.elapsedMs / 1000;
+    if (nowSec >= this.bleedHealResetSec) {
+      this.bleedHealResetSec = nowSec + 1;
+      this.bleedHealLeft = this.stats.maxHp * BLEED_HEAL_CAP_PER_SEC_PCT;
+    }
+    const grant = Math.min(this.bleedHealLeft, amount);
+    if (grant > 0) {
+      this.bleedHealLeft -= grant;
+      this.healPlayer(grant, false);
+    }
+  }
+
+  private gainRunExp(rawExp: number): void {
+    if (rawExp <= 0 || this.dead) return;
+    const mult = this.stats.expMult * comboExpMultiplier(this.combo.count);
+    this.exp += rawExp * mult;
+
+    let levelsGained = 0;
+    while (this.exp >= this.expNext) {
+      this.exp -= this.expNext;
+      this.level += 1;
+      this.expNext = expRequiredForLevel(this.level);
+      this.pendingLevelUps += 1;
+      levelsGained += 1;
+      this.events.push({ type: 'level_up', level: this.level });
+    }
+
+    if (levelsGained > 0) {
+      this.recomputeStats(false);
+      this.healPlayer(this.stats.maxHp * this.stats.levelUpHeal * levelsGained);
+      if (this.isBankMode()) {
+        this.bankedLevels += levelsGained;
+      } else if (this.phase === 'running') {
+        this.openLevelPicker('level');
+      }
+    }
+  }
+
+  private getChestCost(): number {
+    return chestCostFormula(this.chestsOpened, this.stats.chestDiscount);
+  }
+
+  private tryOpenChest(): boolean {
+    const cost = this.getChestCost();
+    if (this.zeny < cost) return false;
+
+    const free = this.rng() < this.stats.freeChest;
+    const paid = free ? 0 : cost;
+    this.zeny -= paid;
+    this.chestsOpened += 1;
+    this.pendingChestCost = paid;
+
+    const choices = this.rollCurrentChestChoices();
+    if (choices.length === 0) {
+      this.gainRunExp(30);
+      return true;
+    }
+
+    this.pendingPicker = createPickerState({
+      source: 'chest',
+      chestCost: paid,
+      choices,
+      rerollsLeft: this.perksLeft.reroll,
+      banishesLeft: this.perksLeft.banish,
+      focusesLeft: this.perksLeft.focus,
+      focusedIds: this.focusedIds,
+      banishedIds: this.banishedIds,
+    });
+    this.phase = 'picker';
+    return true;
+  }
+
+  private collectPickup(p: RuntimePickup): void {
+    this.events.push({
+      type: 'pickup',
+      kind: p.kind,
+      x: p.x,
+      y: p.y,
+      value: p.value,
+      itemId: p.itemId,
+    });
+
+    switch (p.kind) {
+      case 'gem':
+        this.gainRunExp(p.value);
+        break;
+      case 'meat':
+        this.healPlayer(p.value * this.stats.potionMult);
+        break;
+      case 'zeny':
+        this.zeny += p.value;
+        break;
+      case 'gear':
+        if (p.itemId !== undefined) {
+          const gear = rollDroppedGearInstance({
+            uid: `drop_${this.waveState.script.stageId}_${this.nextEntityId++}`,
+            itemId: p.itemId,
+            quality: p.quality ?? 0,
+            tier: this.waveState.script.stageTier,
+            itemLevel: Math.max(1, this.level),
+            rng: this.rng,
+          });
+          this.lootGear.push(gear);
+        }
+        break;
+      case 'card':
+        if (p.itemId !== undefined) this.lootCards.push(p.itemId);
+        break;
+      case 'egg':
+        if (p.itemId !== undefined) this.lootEggs.push(p.itemId);
+        break;
+      case 'jewel':
+        if (p.jewelKey) this.lootJewels.push(p.jewelKey);
+        break;
+      case 'ball':
+        if (p.ballIndex !== undefined) this.lootBalls.push(p.ballIndex);
+        break;
+      default:
+        break;
+    }
+  }
+
+  private rollCurrentLevelChoices(): BattlePickerChoice[] {
+    return rollLevelUpChoices({
+      jobId: this.config.character.job,
+      promotionId: this.config.character.promotion,
+      maxSkills: maxSkillSlotsForRank(this.derived.jobRank),
+      learnedTalentSkills: this.loadout.learnedSkills,
+      weaponType: this.loadout.weaponType,
+      hasShield: this.loadout.hasShield,
+      slots: this.skillSlots,
+      activeSkills: this.skills,
+      passiveRanks: this.passiveRanks,
+      discovery: this.stats.discovery,
+      easyMode: this.difficulty.easy === 1,
+      banishedIds: this.banishedIds,
+      focusedIds: this.focusedIds,
+      rng: this.rng,
+    });
+  }
+
+  private rollCurrentChestChoices(): BattlePickerChoice[] {
+    return rollChestChoices({
+      discovery: this.stats.discovery,
+      easyMode: this.difficulty.easy === 1,
+      banishedIds: this.banishedIds,
+      focusedIds: this.focusedIds,
+      rng: this.rng,
+    });
+  }
+
+  private openLevelPicker(source: 'level' | 'bank'): void {
+    const choices = this.rollCurrentLevelChoices();
+    this.pendingPicker = createPickerState({
+      source,
+      level: this.level,
+      choices,
+      rerollsLeft: this.perksLeft.reroll,
+      banishesLeft: this.perksLeft.banish,
+      focusesLeft: this.perksLeft.focus,
+      focusedIds: this.focusedIds,
+      banishedIds: this.banishedIds,
+    });
+    this.phase = 'picker';
+  }
+
+  private applyPickerChoice(choice: BattlePickerChoice): void {
+    switch (choice.kind) {
+      case 'heal':
+        this.healPlayer(choice.amount ?? 50);
+        break;
+      case 'zeny':
+        this.zeny += choice.amount ?? 50;
+        break;
+      case 'new_skill':
+        if (ACTIVE_SKILL_SPECS[choice.targetId]) {
+          if (!this.skills.some((s) => s.id === choice.targetId)) {
+            this.skills.push(createRuntimeSkillSlot(choice.targetId, false));
+            if (!this.skillSlots.includes(choice.targetId)) {
+              this.skillSlots.push(choice.targetId);
+            }
+          }
+        }
+        break;
+      case 'upgrade_skill': {
+        const slot = this.skills.find((s) => s.id === choice.targetId);
+        if (slot && choice.aspect && choice.amount !== undefined) {
+          applySkillUpgrade(slot, {
+            aspect: choice.aspect,
+            rarity: choice.rarity,
+            amount: choice.amount,
+          });
+        }
+        break;
+      }
+      case 'passive': {
+        if (isPassiveSkill(choice.targetId) && PASSIVE_SKILL_SPECS[choice.targetId]) {
+          const power = choice.amount ?? 1;
+          this.passives[choice.targetId] = (this.passives[choice.targetId] ?? 0) + power;
+          this.passiveRanks[choice.targetId] = (this.passiveRanks[choice.targetId] ?? 0) + 1;
+          if (!this.skillSlots.includes(choice.targetId)) {
+            this.skillSlots.push(choice.targetId);
+          }
+          this.recomputeStats(false);
+        }
+        break;
+      }
+      case 'run_item': {
+        const val = choice.amount ?? 0.1;
+        const entry = this.runItems[choice.targetId];
+        if (entry) {
+          entry.stacks += 1;
+          entry.vals.push(val);
+        } else {
+          this.runItems[choice.targetId] = { stacks: 1, vals: [val] };
+        }
+        this.recomputeStats(false);
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  private checkVictoryCondition(dtMs: number): void {
+    if (this.config.isStory) return;
+    const allBossesSpawned = this.waveState.nextBossIndex >= this.waveState.script.bosses.length;
+    const anyBossAlive = this.monsters.some((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'));
+
+    if (this.victoryGraceMs === null && allBossesSpawned && this.waveState.script.bosses.length > 0 && !anyBossAlive) {
+      this.victoryGraceMs = VICTORY_LOOT_GRACE_SEC * 1000;
+      // 勝利後全圖吸取地上所有經驗與戰利品
+      for (const p of this.pickups) {
+        if (!p.dead && p.kind !== 'chest') {
+          p.magnetizing = true;
+          p.vacuum = true;
+        }
+      }
+      return;
+    }
+
+    if (this.victoryGraceMs !== null) {
+      this.victoryGraceMs -= dtMs;
+      if (this.victoryGraceMs <= 0) {
+        this.finishBattle(true, false);
+      }
+    }
+  }
+
+  private buildDamageLogSnapshot(): readonly BattleSkillDamageEntry[] {
+    return [...this.damageLogMap.values()]
+      .sort((a, b) => b.totalDamage - a.totalDamage)
+      .map((entry) => ({
+        skillId: entry.skillId,
+        totalDamage: Math.round(entry.totalDamage),
+        hits: entry.hits,
+        kills: entry.kills,
+        maxHit: Math.round(entry.maxHit),
+        sinceSec: entry.sinceSec,
+        byPart: { ...entry.byPart },
+      }));
+  }
+
+  private finishBattle(victory: boolean, aborted: boolean): void {
+    this.phase = victory ? 'victory' : 'defeat';
+    this.pendingPicker = null;
+    this.summary = {
+      victory,
+      aborted,
+      stageId: this.waveState.script.stageId,
+      elapsedMs: Math.round(this.elapsedMs),
+      levelReached: this.level,
+      kills: this.kills,
+      bossKills: this.bossKills,
+      bestCombo: this.combo.best,
+      baseExpGained: Math.round(this.charBaseExpGained),
+      jobExpGained: Math.round(this.charJobExpGained),
+      zenyEarned: this.zeny,
+      kafraEarned: this.kafra,
+      mvpsDefeated: [...this.mvpsDefeated],
+      lootGear: [...this.lootGear],
+      lootCards: [...this.lootCards],
+      lootEggs: [...this.lootEggs],
+      lootJewels: [...this.lootJewels],
+      runBalls: [...this.lootBalls],
+      killsByMonster: { ...this.killsByMonster },
+      damageBySkill: this.buildDamageLogSnapshot(),
+    };
+    this.events.push({ type: 'battle_end', victory });
+  }
+}
+
+/** 建立新的純 TypeScript 戰鬥模擬器實例 */
+export function createBattleSimulator(): BattleSimulator {
+  return new DefaultBattleSimulator();
+}

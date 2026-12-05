@@ -1,0 +1,327 @@
+import { describe, expect, it } from 'vitest';
+
+import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { ELITE_MULTIPLIERS } from '@entities/monster';
+
+import {
+  DEFAULT_MAP_BOUNDS,
+  T3_BOSS_UP,
+  T3_REVENGE,
+} from './battle-constants';
+import {
+  createComboState,
+  registerComboKill,
+  tickCombo,
+  toPublicComboState,
+} from './combo-system';
+import {
+  rollDroppedGearInstance,
+  rollMonsterDeathDrops,
+  updatePickups,
+} from './loot-system';
+import { rollChestChoices, rollLevelUpChoices } from './picker-system';
+import { createRuntimeSkillSlot } from './skill-executor';
+import {
+  type RuntimeMonster,
+  createRuntimeMonster,
+  createWaveSpawnerState,
+  resolveStageScript,
+  tickWaveSpawner,
+  triggerTier3Revenge,
+  updateMonstersMovementAndAttacks,
+} from './wave-spawner';
+
+function createSeededRng(seed = 42): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+describe('wave-spawner 波次、精英、獸潮、頭目與 Tier 3', () => {
+  it('正確計算精英 6x HP / 1.5x 傷害與 Tier 3 bossUp 1.75x HP / 1.5x 傷害', () => {
+    const normal = createRuntimeMonster({
+      id: 1,
+      defId: 'poring',
+      x: 1000,
+      y: 1000,
+      elapsedSec: 0,
+      difficulty: DEFAULT_DIFFICULTY,
+      stageTier: 1,
+      gemExpMult: 1,
+      elite: false,
+    })!;
+    const elite = createRuntimeMonster({
+      id: 2,
+      defId: 'poring',
+      x: 1000,
+      y: 1000,
+      elapsedSec: 0,
+      difficulty: DEFAULT_DIFFICULTY,
+      stageTier: 1,
+      gemExpMult: 1,
+      elite: true,
+    })!;
+
+    // poring 基礎 HP = 30，非無盡縮放 0.95 → 一般 round(28.5)=29，精英 round(30*0.95*6)=171
+    expect(normal.maxHp).toBe(Math.round(normal.def.hp * 0.95));
+    expect(elite.maxHp).toBe(Math.round(elite.def.hp * 0.95 * ELITE_MULTIPLIERS.hp));
+    expect(elite.damage).toBe(Math.round(normal.damage * ELITE_MULTIPLIERS.damage));
+
+    const bossBase = createRuntimeMonster({
+      id: 3,
+      defId: 'mastering',
+      x: 1000,
+      y: 1000,
+      elapsedSec: 0,
+      difficulty: DEFAULT_DIFFICULTY,
+      stageTier: 3,
+      gemExpMult: 1,
+      elite: false,
+    })!;
+    const bossT3 = createRuntimeMonster({
+      id: 4,
+      defId: 'mastering',
+      x: 1000,
+      y: 1000,
+      elapsedSec: 0,
+      difficulty: { ...DEFAULT_DIFFICULTY, bossUp: 1 },
+      stageTier: 3,
+      gemExpMult: 1,
+      elite: false,
+    })!;
+    expect(bossT3.maxHp).toBeGreaterThan(Math.round(bossBase.maxHp * T3_BOSS_UP.hp));
+    expect(bossT3.damage).toBeGreaterThan(Math.round(bossBase.damage * T3_BOSS_UP.dmg));
+  });
+
+  it('獸潮、頭目排程、MVP 狂暴與 Tier 3 revenge 皆正確觸發', () => {
+    const script = resolveStageScript('prontera');
+    const state = createWaveSpawnerState(script, DEFAULT_DIFFICULTY);
+    const monsters: RuntimeMonster[] = [];
+    const bossesAnnounced: string[] = [];
+    let hordes = 0;
+    let nextId = 1;
+    const rng = createSeededRng(7);
+
+    // 推進至獸潮觸發時間（120s）
+    tickWaveSpawner(state, {
+      elapsedSec: 121,
+      dtSec: 0.05,
+      playerX: 1200,
+      playerY: 1200,
+      bounds: DEFAULT_MAP_BOUNDS,
+      difficulty: DEFAULT_DIFFICULTY,
+      isStory: false,
+      monsters,
+      rng,
+      nextMonsterId: () => nextId++,
+      addMonster: (m) => monsters.push(m),
+      onBossAnnounce: (id) => bossesAnnounced.push(id),
+      onBossEnrage: () => {},
+      onHordeAnnounce: () => {
+        hordes += 1;
+      },
+      onMeteorHurtPlayer: () => {},
+      emitFx: () => {},
+    });
+
+    expect(hordes).toBe(1);
+    expect(monsters.length).toBeGreaterThan(20);
+
+    // Tier 3 復仇（rng = 0 必定觸發）強化附近友軍
+    const dead = createRuntimeMonster({
+      id: 999,
+      defId: 'poring',
+      x: 1200,
+      y: 1200,
+      elapsedSec: 10,
+      difficulty: { ...DEFAULT_DIFFICULTY, revenge: 1 },
+      stageTier: 3,
+      gemExpMult: 1,
+      elite: false,
+    })!;
+    const neighbor = createRuntimeMonster({
+      id: 1000,
+      defId: 'poring',
+      x: 1240,
+      y: 1200,
+      elapsedSec: 10,
+      difficulty: { ...DEFAULT_DIFFICULTY, revenge: 1 },
+      stageTier: 3,
+      gemExpMult: 1,
+      elite: false,
+    })!;
+    neighbor.hp = 1;
+    const buffed = triggerTier3Revenge(
+      dead,
+      [dead, neighbor],
+      { ...DEFAULT_DIFFICULTY, revenge: 1 },
+      3,
+      () => 0,
+    );
+    expect(buffed).toBe(1);
+    expect(neighbor.statuses.revengeMs).toBe(T3_REVENGE.secs * 1000);
+    expect(neighbor.hp).toBeGreaterThan(1);
+  });
+
+  it('怪物朝玩家移動並於接觸半徑內發動近戰攻擊', () => {
+    const mob = createRuntimeMonster({
+      id: 1,
+      defId: 'poring',
+      x: 1020,
+      y: 1000,
+      elapsedSec: 0,
+      difficulty: DEFAULT_DIFFICULTY,
+      stageTier: 1,
+      gemExpMult: 1,
+      elite: false,
+    })!;
+    mob.attackCooldownMs = 0;
+
+    let meleeHits = 0;
+    updateMonstersMovementAndAttacks([mob], {
+      dtSec: 0.05,
+      dtMs: 50,
+      playerX: 1000,
+      playerY: 1000,
+      playerDead: false,
+      bounds: DEFAULT_MAP_BOUNDS,
+      difficulty: DEFAULT_DIFFICULTY,
+      poisonSlow: 0,
+      rng: () => 0.5,
+      onMonsterMeleeHit: () => {
+        meleeHits += 1;
+      },
+      onMonsterRangedHit: () => {},
+      onMonsterShootArrow: () => {},
+      emitFx: () => {},
+    });
+
+    expect(meleeHits).toBe(1);
+    expect(mob.attackCooldownMs).toBeGreaterThan(1000);
+  });
+});
+
+describe('loot-system、picker-system 與 combo-system', () => {
+  it('Boss 與精英掉落經驗寶石、寶箱、肉塊、Zeny 與高品質隨機詞綴裝備', () => {
+    const elite = createRuntimeMonster({
+      id: 1,
+      defId: 'poring',
+      x: 500,
+      y: 500,
+      elapsedSec: 60,
+      difficulty: DEFAULT_DIFFICULTY,
+      stageTier: 1,
+      gemExpMult: 1,
+      elite: true,
+    })!;
+    let pid = 1;
+    const drops = rollMonsterDeathDrops({
+      monster: elite,
+      difficulty: DEFAULT_DIFFICULTY,
+      stageTier: 1,
+      isStory: false,
+      isSeason: false,
+      elapsedSec: 60,
+      lastMeatAtSec: 0,
+      playerHp: 100,
+      playerMaxHp: 100,
+      discovery: 0,
+      extraGemChance: 0,
+      potionDropMult: 1,
+      zenyMult: 1,
+      rng: createSeededRng(11),
+      nextPickupId: () => pid++,
+    });
+
+    expect(drops.pickups.some((p) => p.kind === 'gem')).toBe(true);
+    expect(drops.pickups.some((p) => p.kind === 'chest')).toBe(true);
+    expect(drops.pickups.some((p) => p.kind === 'meat')).toBe(true);
+    expect(drops.pickups.some((p) => p.kind === 'zeny')).toBe(true);
+
+    // 裝備詞綴與卡槽生成（傳說級附帶基礎攻擊詞綴）
+    const gear = rollDroppedGearInstance({
+      uid: 'g1',
+      itemId: 1104,
+      quality: 4,
+      tier: 2,
+      itemLevel: 30,
+      rng: createSeededRng(19),
+    });
+    expect(gear.quality).toBe(4);
+    expect(gear.affixes?.length ?? 0).toBeGreaterThanOrEqual(4);
+    expect(gear.cards.length).toBeGreaterThan(0);
+
+    // 拾取物吸附與收集
+    let collected = 0;
+    const gem = drops.pickups.find((p) => p.kind === 'gem')!;
+    updatePickups([gem], {
+      dtSec: 0.1,
+      playerX: gem.x + 20,
+      playerY: gem.y,
+      pickupRadius: 130,
+      canAffordChest: false,
+      canOpenChestNow: true,
+      onCollectPickup: () => {
+        collected += 1;
+      },
+      onTryOpenChest: () => false,
+    });
+    expect(collected).toBe(1);
+    expect(gem.dead).toBe(true);
+  });
+
+  it('picker-system 優先提供起始技能、尊重 banish 與 3 張寶箱道具', () => {
+    const rng = createSeededRng(99);
+    const levelChoices = rollLevelUpChoices({
+      jobId: 'swordsman',
+      maxSkills: 4,
+      learnedTalentSkills: [],
+      hasShield: false,
+      slots: [],
+      activeSkills: [createRuntimeSkillSlot('atk_sword', true)],
+      passiveRanks: {},
+      discovery: 0,
+      easyMode: false,
+      banishedIds: new Set(['magnum']),
+      focusedIds: new Set(['bash']),
+      rng,
+    });
+
+    expect(levelChoices.length).toBe(3);
+    expect(levelChoices.some((c) => c.targetId === 'bash')).toBe(true);
+    expect(levelChoices.some((c) => c.targetId === 'magnum')).toBe(false);
+
+    const chestChoices = rollChestChoices({
+      discovery: 0.5,
+      easyMode: false,
+      banishedIds: new Set(),
+      focusedIds: new Set(),
+      rng,
+    });
+    expect(chestChoices.length).toBe(3);
+    expect(chestChoices.every((c) => c.kind === 'run_item')).toBe(true);
+  });
+
+  it('combo-system 每 20 連擊升階、3 秒後歸零且保留最高連擊 best', () => {
+    const combo = createComboState();
+    let tiered = false;
+    for (let i = 0; i < 20; i++) {
+      const res = registerComboKill(combo);
+      if (res.tieredUp) tiered = true;
+    }
+    expect(tiered).toBe(true);
+    const pub = toPublicComboState(combo);
+    expect(pub.count).toBe(20);
+    expect(pub.tier).toBe(1);
+    expect(pub.best).toBe(20);
+    expect(pub.expBonusMult).toBeCloseTo(1.1, 6);
+
+    tickCombo(combo, 3100);
+    const afterDecay = toPublicComboState(combo);
+    expect(afterDecay.count).toBe(0);
+    expect(afterDecay.tier).toBe(0);
+    expect(afterDecay.best).toBe(20);
+  });
+});

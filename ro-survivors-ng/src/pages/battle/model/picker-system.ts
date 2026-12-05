@@ -1,0 +1,297 @@
+/**
+ * 升級與寶箱三選一選卡系統（支援 Reroll / Banish / Focus / Bank）。
+ * 對齊 bundle：`Co.rollChoices`、`Co.upgradeChoices`、`Co.freshChoices`、`Co.rollChest`、`Co.takeChoice`。
+ * 純 TypeScript，零 Angular / Three.js / DOM 依賴。
+ */
+
+import { FOCUS_WEIGHT_MULTIPLIER } from '@entities/achievement';
+import type { JobId } from '@entities/job';
+import { getStartSkill } from '@entities/job';
+import { getJobSkillPool } from '@entities/skill';
+
+import { RARITY_UPGRADE_MULTS } from './battle-constants';
+import type { BattlePickerChoice, BattlePickerState } from './battle-state';
+import { RUN_ITEM_SPECS } from './data/battle-tables.data';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { rollQualityIndex } from './loot-system';
+import { type RuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
+
+export interface LevelPickerRollContext {
+  readonly jobId: string;
+  readonly promotionId?: string;
+  readonly maxSkills: number;
+  readonly learnedTalentSkills: readonly string[];
+  readonly weaponType?: string;
+  readonly hasShield: boolean;
+  readonly slots: readonly string[];
+  readonly activeSkills: readonly RuntimeSkillSlot[];
+  readonly passiveRanks: Readonly<Record<string, number>>;
+  readonly discovery: number;
+  readonly easyMode: boolean;
+  readonly banishedIds: ReadonlySet<string>;
+  readonly focusedIds: ReadonlySet<string>;
+  readonly rng: () => number;
+}
+
+/** 依 Focus 權重（3 倍）從候選清單抽出一張並移除（對齊 `Co.takeChoice`） */
+function takeWeightedChoice(
+  pool: BattlePickerChoice[],
+  focusedIds: ReadonlySet<string>,
+  rng: () => number,
+): BattlePickerChoice {
+  const weightOf = (c: BattlePickerChoice): number =>
+    focusedIds.has(c.targetId) ? FOCUS_WEIGHT_MULTIPLIER : 1;
+  const total = pool.reduce((sum, c) => sum + weightOf(c), 0);
+  let r = rng() * total;
+  let idx = 0;
+  for (; idx < pool.length - 1; idx++) {
+    r -= weightOf(pool[idx]!);
+    if (r < 0) break;
+  }
+  return pool.splice(idx, 1)[0]!;
+}
+
+/** 產生可新習得技能候選清單（對齊 `Co.freshChoices`） */
+function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
+  if (ctx.slots.length >= ctx.maxSkills) return [];
+
+  const poolSet = new Set<string>();
+  const basePool = getJobSkillPool(ctx.jobId);
+  for (const id of basePool) poolSet.add(id);
+  if (ctx.promotionId) {
+    const promoPool = getJobSkillPool(ctx.promotionId);
+    for (const id of promoPool) poolSet.add(id);
+  }
+  for (const id of ctx.learnedTalentSkills) {
+    poolSet.add(id);
+  }
+
+  const owned = new Set<string>([
+    ...ctx.activeSkills.map((s) => s.id),
+    ...Object.keys(ctx.passiveRanks),
+  ]);
+
+  const choices: BattlePickerChoice[] = [];
+  for (const skillId of poolSet) {
+    if (owned.has(skillId) || ctx.banishedIds.has(skillId)) continue;
+
+    const activeSpec = ACTIVE_SKILL_SPECS[skillId];
+    if (activeSpec) {
+      if (activeSpec.needsShield && !ctx.hasShield) continue;
+      if (
+        activeSpec.weapons &&
+        activeSpec.weapons.length > 0 &&
+        (!ctx.weaponType || !activeSpec.weapons.includes(ctx.weaponType))
+      ) {
+        continue;
+      }
+      choices.push({
+        id: `new:${skillId}`,
+        kind: 'new_skill',
+        targetId: skillId,
+        rarity: 0,
+        titleKey: activeSpec.name,
+        descriptionKey: 'Nueva habilidad',
+        icon: activeSpec.icon,
+        focused: ctx.focusedIds.has(skillId),
+      });
+      continue;
+    }
+
+    const passiveSpec = PASSIVE_SKILL_SPECS[skillId];
+    if (passiveSpec) {
+      choices.push({
+        id: `passive:${skillId}`,
+        kind: 'passive',
+        targetId: skillId,
+        rarity: 0,
+        titleKey: passiveSpec.name,
+        descriptionKey: 'Habilidad pasiva',
+        icon: passiveSpec.icon,
+        amount: 1,
+        focused: ctx.focusedIds.has(skillId),
+      });
+    }
+  }
+
+  return choices;
+}
+
+/** 產生已習得主動與被動技能升級候選清單（對齊 `Co.upgradeChoices`） */
+function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
+  const choices: BattlePickerChoice[] = [];
+
+  for (const slot of ctx.activeSkills) {
+    if (ctx.banishedIds.has(slot.id)) continue;
+    const rarity = rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
+    const upgrade = rollSkillUpgrade(slot, rarity, ctx.rng);
+    const spec = ACTIVE_SKILL_SPECS[slot.id];
+    if (!upgrade || !spec) continue;
+
+    choices.push({
+      id: `up:${slot.id}:${upgrade.aspect}:${rarity}`,
+      kind: 'upgrade_skill',
+      targetId: slot.id,
+      rarity: upgrade.rarity,
+      titleKey: spec.name,
+      descriptionKey: `Mejora de ${upgrade.aspect}`,
+      descriptionArgs: { aspect: upgrade.aspect, amount: upgrade.amount },
+      icon: spec.icon,
+      aspect: upgrade.aspect,
+      amount: upgrade.amount,
+      focused: ctx.focusedIds.has(slot.id),
+    });
+  }
+
+  for (const [passiveId, rank] of Object.entries(ctx.passiveRanks)) {
+    if (rank <= 0 || ctx.banishedIds.has(passiveId)) continue;
+    const spec = PASSIVE_SKILL_SPECS[passiveId];
+    if (!spec) continue;
+    const rarity = rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
+    const mult = RARITY_UPGRADE_MULTS[rarity] ?? 1;
+
+    choices.push({
+      id: `passive_up:${passiveId}:${rarity}`,
+      kind: 'passive',
+      targetId: passiveId,
+      rarity,
+      titleKey: spec.name,
+      descriptionKey: 'Mejora pasiva',
+      descriptionArgs: { rank: rank + 1, mult },
+      icon: spec.icon,
+      amount: mult,
+      focused: ctx.focusedIds.has(passiveId),
+    });
+  }
+
+  return choices;
+}
+
+/** 退回回復藥水選項（所有技能滿級或被禁用時使用，對齊 `X8`） */
+export function createFallbackHealChoice(): BattlePickerChoice {
+  return {
+    id: 'heal:potion',
+    kind: 'heal',
+    targetId: 'potion',
+    rarity: 0,
+    titleKey: 'Poción de curación',
+    descriptionKey: '+50 HP',
+    descriptionArgs: { amount: 50 },
+    icon: 'potion',
+    amount: 50,
+  };
+}
+
+/** 產生 3 張升級三選一卡牌（對齊 `Co.rollChoices`） */
+export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
+  const upgrades = buildUpgradeChoices(ctx);
+  const fresh = buildFreshSkillChoices(ctx);
+  const picked: BattlePickerChoice[] = [];
+
+  // 第一格優先確保起始職業技能（若尚未選擇任何技能槽）
+  const startSkill = getStartSkill(ctx.jobId as JobId);
+  const startIdx = startSkill ? fresh.findIndex((c) => c.targetId === startSkill) : -1;
+  if (startIdx >= 0 && ctx.slots.length === 0) {
+    picked.push(fresh.splice(startIdx, 1)[0]!);
+  } else if (fresh.length > 0) {
+    picked.push(takeWeightedChoice(fresh, ctx.focusedIds, ctx.rng));
+  }
+
+  const combined = [...fresh, ...upgrades];
+  while (picked.length < 3 && combined.length > 0) {
+    picked.push(takeWeightedChoice(combined, ctx.focusedIds, ctx.rng));
+  }
+
+  if (picked.length === 0) {
+    picked.push(createFallbackHealChoice());
+  }
+
+  // 新技能優先排在前面
+  return picked.sort((a, b) => Number(b.kind === 'new_skill') - Number(a.kind === 'new_skill'));
+}
+
+export interface ChestPickerRollContext {
+  readonly discovery: number;
+  readonly easyMode: boolean;
+  readonly banishedIds: ReadonlySet<string>;
+  readonly focusedIds: ReadonlySet<string>;
+  readonly rng: () => number;
+}
+
+/** 產生 3 張寶箱局內道具卡牌（藥水／靈藥／祝福，對齊 `Co.rollChest`） */
+export function rollChestChoices(ctx: ChestPickerRollContext): BattlePickerChoice[] {
+  const slotGroups: Array<'potion' | 'elixir' | 'blessing'> = ['potion', 'elixir', 'blessing'];
+  const allSpecs = Object.values(RUN_ITEM_SPECS).filter(
+    (s) =>
+      (s.slot === 'potion' || s.slot === 'elixir' || s.slot === 'blessing') &&
+      !ctx.banishedIds.has(s.id),
+  );
+
+  const picked: BattlePickerChoice[] = [];
+  const usedIds = new Set<string>();
+
+  for (const slot of slotGroups) {
+    const candidates = allSpecs.filter((s) => s.slot === slot && !usedIds.has(s.id));
+    if (candidates.length === 0) continue;
+
+    const totalWeight = candidates.reduce(
+      (sum, c) => sum + (ctx.focusedIds.has(c.id) ? FOCUS_WEIGHT_MULTIPLIER : 1),
+      0,
+    );
+    let r = ctx.rng() * totalWeight;
+    let chosen = candidates[candidates.length - 1]!;
+    for (const c of candidates) {
+      r -= ctx.focusedIds.has(c.id) ? FOCUS_WEIGHT_MULTIPLIER : 1;
+      if (r < 0) {
+        chosen = c;
+        break;
+      }
+    }
+    usedIds.add(chosen.id);
+
+    const rarity = rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
+    const ratio = rarity / 4;
+    const rawVal = chosen.range[0] + (chosen.range[1] - chosen.range[0]) * ratio;
+    const value = chosen.unit ? Math.max(1, Math.round(rawVal)) : Number(rawVal.toFixed(4));
+
+    picked.push({
+      id: `run_item:${chosen.id}:${rarity}`,
+      kind: 'run_item',
+      targetId: chosen.id,
+      rarity,
+      titleKey: chosen.name,
+      descriptionKey: chosen.slot,
+      descriptionArgs: { value },
+      icon: String(chosen.icon),
+      amount: value,
+      focused: ctx.focusedIds.has(chosen.id),
+    });
+  }
+
+  return picked;
+}
+
+/** 建立 BattlePickerState 快照物件 */
+export function createPickerState(params: {
+  readonly source: BattlePickerState['source'];
+  readonly level?: number;
+  readonly chestCost?: number;
+  readonly choices: readonly BattlePickerChoice[];
+  readonly rerollsLeft: number;
+  readonly banishesLeft: number;
+  readonly focusesLeft: number;
+  readonly focusedIds: ReadonlySet<string>;
+  readonly banishedIds: ReadonlySet<string>;
+}): BattlePickerState {
+  return {
+    source: params.source,
+    level: params.level,
+    chestCost: params.chestCost,
+    choices: params.choices,
+    rerollsLeft: params.rerollsLeft,
+    banishesLeft: params.banishesLeft,
+    focusesLeft: params.focusesLeft,
+    focusedIds: [...params.focusedIds],
+    banishedIds: [...params.banishedIds],
+  };
+}

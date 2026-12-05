@@ -1,0 +1,610 @@
+/**
+ * 戰鬥傷害計算與異常狀態管線（純函式）。
+ * 完全對齊原作 bundle：
+ * - `Weapon.power(e)`（近戰／遠程／魔法／混合威力、普攻指數 basicExp、二轉職階係數 fU）
+ * - `Co.damageMultiplier()`、`Co.damageEnemy()`（暴擊、元素相剋、對 Boss/不死/精英加成、易傷、隨機浮動）
+ * - `Co.hurtPlayer()`（閃避、護甲、減傷上限、DEF→DR、護盾吸收）
+ * - `Co.updateEnemies()` 異常狀態與 0.5 秒 DoT 結算（中毒、燃燒、流血、暈眩、冰凍、石化、緩速、標記）
+ */
+
+import {
+  BLEED_DURATION_SEC,
+  BOSS_BASIC_SCALED_JOBS,
+  BOSS_BASIC_SWORD_LINE_SCALE,
+  BOSS_POISON_MULT,
+  BOSS_SKILL_DAMAGE_SCALE,
+  DAMAGE_VARIANCE_MIN,
+  DAMAGE_VARIANCE_SPAN,
+  DOT_TICK_INTERVAL_SEC,
+  LOW_HP_THRESHOLD,
+  MAX_TOTAL_COMBAT_REDUCTION,
+  SKILL_POWER_EXEMPT_IDS,
+  defToDr,
+  elementalMultiplier,
+} from './battle-constants';
+import type { BattleMonsterStatuses, BattlePlayerStats } from './battle-state';
+import { MONSTER_ELEMENTS } from './data/battle-tables.data';
+import type { ActiveSkillSpec, SkillHitFlags } from './data/skill-specs.data';
+import type { BattleDerivedPower } from './player-init';
+
+/** 玩家場上臨時增益查詢（由模擬器彙總同 ID buff 的數值） */
+export interface ActiveBuffSnapshot {
+  readonly damage: number;
+  readonly morale: number;
+  readonly blessing: number;
+  readonly dodgeDmg: number;
+  readonly ambush: number;
+  readonly crit: number;
+  readonly trueSight: number;
+  readonly lifesteal: number;
+  readonly flee: number;
+  readonly armor: number;
+  readonly reduction: number;
+  readonly soulWard: number;
+  readonly brace: number;
+  readonly immune: boolean;
+  readonly haste: number;
+  readonly adrenaline: number;
+  readonly speed: number;
+  readonly slow: number;
+  readonly regen: number;
+  readonly pickup: number;
+  readonly agiDex: number;
+  readonly kaizel: boolean;
+  readonly kaupeCharges: number;
+  readonly autoguard: number;
+}
+
+export const EMPTY_BUFF_SNAPSHOT: ActiveBuffSnapshot = {
+  damage: 0,
+  morale: 0,
+  blessing: 0,
+  dodgeDmg: 0,
+  ambush: 0,
+  crit: 0,
+  trueSight: 0,
+  lifesteal: 0,
+  flee: 0,
+  armor: 0,
+  reduction: 0,
+  soulWard: 0,
+  brace: 0,
+  immune: false,
+  haste: 0,
+  adrenaline: 0,
+  speed: 0,
+  slow: 0,
+  regen: 0,
+  pickup: 0,
+  agiDex: 0,
+  kaizel: false,
+  kaupeCharges: 0,
+  autoguard: 0,
+};
+
+/** 可變怪物狀態結構（內部模擬器持有，轉換後輸出為唯讀 BattleMonsterStatuses） */
+export interface MutableMonsterStatuses {
+  poisonMs: number;
+  poisonStacks: number;
+  poisonDps: number;
+  poisonTickMs: number;
+  poisonSrc: string;
+  burnMs: number;
+  burnDps: number;
+  burnTickMs: number;
+  burnSrc: string;
+  bleedMs: number;
+  bleedDps: number;
+  bleedTickMs: number;
+  bleedSrc: string;
+  slowMs: number;
+  slowFactor: number;
+  stunMs: number;
+  freezeMs: number;
+  petrifyMs: number;
+  vulnMs: number;
+  vulnMult: number;
+  markedMs: number;
+  totemArmorMs: number;
+  revengeMs: number;
+  weakMs: number;
+  weakFactor: number;
+}
+
+export function createEmptyMonsterStatuses(): MutableMonsterStatuses {
+  return {
+    poisonMs: 0,
+    poisonStacks: 0,
+    poisonDps: 0,
+    poisonTickMs: 0,
+    poisonSrc: 'envenom',
+    burnMs: 0,
+    burnDps: 0,
+    burnTickMs: 0,
+    burnSrc: 'magnum',
+    bleedMs: 0,
+    bleedDps: 0,
+    bleedTickMs: 0,
+    bleedSrc: 'bleed',
+    slowMs: 0,
+    slowFactor: 0,
+    stunMs: 0,
+    freezeMs: 0,
+    petrifyMs: 0,
+    vulnMs: 0,
+    vulnMult: 0,
+    markedMs: 0,
+    totemArmorMs: 0,
+    revengeMs: 0,
+    weakMs: 0,
+    weakFactor: 0,
+  };
+}
+
+export function toPublicMonsterStatuses(s: MutableMonsterStatuses): BattleMonsterStatuses {
+  return {
+    poisonMs: Math.max(0, Math.round(s.poisonMs)),
+    poisonStacks: s.poisonStacks,
+    poisonDps: s.poisonDps,
+    burnMs: Math.max(0, Math.round(s.burnMs)),
+    burnDps: s.burnDps,
+    bleedMs: Math.max(0, Math.round(s.bleedMs)),
+    bleedDps: s.bleedDps,
+    slowMs: Math.max(0, Math.round(s.slowMs)),
+    slowFactor: s.slowFactor,
+    stunMs: Math.max(0, Math.round(s.stunMs)),
+    freezeMs: Math.max(0, Math.round(s.freezeMs)),
+    petrifyMs: Math.max(0, Math.round(s.petrifyMs)),
+    vulnMs: Math.max(0, Math.round(s.vulnMs)),
+    vulnMult: s.vulnMult,
+    markedMs: Math.max(0, Math.round(s.markedMs)),
+  };
+}
+
+/** 計算技能威力倍率（完全對齊 soul_linker `Weapon.power(e)`） */
+export function computeSkillPower(
+  spec: Pick<ActiveSkillSpec, 'id' | 'tags' | 'basicExp'>,
+  derived: BattleDerivedPower,
+): number {
+  const has = (tag: string): boolean => spec.tags.includes(tag);
+  const raw = has('hybrid')
+    ? derived.powerHybrid * (1 + derived.hybridDmg)
+    : has('magic')
+      ? derived.powerMagic
+      : has('physical')
+        ? has('melee')
+          ? derived.powerMelee
+          : derived.powerRanged
+        : 1;
+
+  if (has('basic')) {
+    const jump = has('hybrid')
+      ? derived.jumpHybrid
+      : has('magic')
+        ? derived.jumpMagic
+        : has('physical')
+          ? has('melee')
+            ? derived.jumpMelee
+            : derived.jumpRanged
+          : 1;
+    const exp = Math.min(1, spec.basicExp + derived.basicExpBonus);
+    return (raw / jump) ** exp * jump;
+  }
+
+  const skillScale = SKILL_POWER_EXEMPT_IDS.includes(spec.id)
+    ? 1
+    : has('hybrid')
+      ? derived.skillHybrid
+      : has('magic')
+        ? derived.skillMagic
+        : has('physical')
+          ? has('melee')
+            ? derived.skillMelee
+            : derived.skillRanged
+          : 1;
+
+  return raw * skillScale;
+}
+
+/** 玩家是否處於低血量狀態（對齊 `Co.lowHp`） */
+export function isPlayerLowHp(hp: number, maxHp: number, berserk: number): boolean {
+  return berserk > 0 || hp < maxHp * LOW_HP_THRESHOLD;
+}
+
+/** 計算玩家全域傷害倍率（對齊 `Co.damageMultiplier` + 連擊加成） */
+export function computePlayerDamageMultiplier(
+  stats: BattlePlayerStats,
+  buffs: ActiveBuffSnapshot,
+  lowHp: boolean,
+  comboDmgMult = 1,
+): number {
+  let mult =
+    stats.damageMult *
+    (1 + buffs.damage) *
+    (1 + buffs.morale) *
+    (1 + buffs.blessing) *
+    (1 + buffs.dodgeDmg) *
+    (1 + buffs.ambush) *
+    comboDmgMult;
+  if (stats.lowHpDamage > 0 && lowHp) {
+    mult *= 1 + stats.lowHpDamage;
+  }
+  return mult;
+}
+
+export interface ComputeSkillDamageParams {
+  readonly rawDamage: number;
+  readonly skillId: string;
+  readonly isBasic: boolean;
+  readonly element: string;
+  readonly hitFlags?: SkillHitFlags;
+  readonly stats: BattlePlayerStats;
+  readonly derived: BattleDerivedPower;
+  readonly buffs: ActiveBuffSnapshot;
+  readonly playerJobId: string;
+  readonly lowHp: boolean;
+  readonly playerStill: boolean;
+  readonly comboDmgMult: number;
+  readonly easyMode: boolean;
+  readonly monsterDefId: string;
+  readonly monsterIsBoss: boolean;
+  readonly monsterIsElite: boolean;
+  readonly monsterStatuses: MutableMonsterStatuses;
+  readonly rng: () => number;
+}
+
+export interface SkillDamageResult {
+  readonly amount: number;
+  readonly crit: boolean;
+  readonly elementMult: number;
+  readonly lifestealHeal: number;
+}
+
+/** 計算單次玩家技能對怪物的最終傷害（對齊 `Co.damageEnemy`） */
+export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamageResult {
+  if (params.rawDamage <= 0) {
+    return { amount: 0, crit: false, elementMult: 1, lifestealHeal: 0 };
+  }
+
+  const { stats, derived, buffs, monsterStatuses, hitFlags } = params;
+  const variance = DAMAGE_VARIANCE_MIN + params.rng() * DAMAGE_VARIANCE_SPAN;
+  let mult = computePlayerDamageMultiplier(stats, buffs, params.lowHp, params.comboDmgMult) * variance;
+
+  // Tier 3 圖騰護甲減傷（25%）
+  if (monsterStatuses.totemArmorMs > 0) {
+    mult *= 0.75;
+  }
+
+  // 挑釁／易傷標記
+  if (monsterStatuses.vulnMs > 0 && monsterStatuses.vulnMult > 0) {
+    mult *= 1 + monsterStatuses.vulnMult;
+  }
+
+  // 中毒易傷（poisonVuln）
+  if (monsterStatuses.poisonMs > 0 && stats.poisonVuln > 0) {
+    mult *= 1 + stats.poisonVuln;
+  }
+
+  // 對不死／Boss 加成
+  const monsterInfo = MONSTER_ELEMENTS[params.monsterDefId];
+  const isUndead = monsterInfo?.race === 'undead' || monsterInfo?.element === 'undead';
+  if (isUndead || params.monsterIsBoss) {
+    mult *= stats.bossUndeadMult;
+  }
+  if (isUndead && hitFlags?.undeadMult) {
+    mult *= hitFlags.undeadMult;
+  }
+
+  // 對精英／Boss 加成
+  if (params.monsterIsElite || params.monsterIsBoss) {
+    mult *= stats.bossEliteMult;
+  } else if (hitFlags?.normalMult) {
+    mult *= hitFlags.normalMult;
+  }
+
+  // 屬性相剋
+  const elemMult = elementalMultiplier(params.element, params.monsterDefId);
+  mult *= elemMult;
+
+  // 冰凍加傷
+  if (hitFlags?.frozenBonus && monsterStatuses.freezeMs > 0) {
+    mult *= 1 + hitFlags.frozenBonus;
+  }
+
+  // 靜止加傷
+  if (derived.stillDmg > 0 && params.playerStill) {
+    mult *= 1 + derived.stillDmg;
+  }
+
+  // 暴擊判定
+  const critChance = stats.critChance + buffs.crit + (hitFlags?.critBonus ?? 0);
+  const crit = params.rng() < critChance;
+  if (crit) {
+    mult *= stats.critMult + buffs.trueSight + (hitFlags?.critDmg ?? 0);
+  }
+
+  // 非簡易模式下對 Boss 的技能倍率平衡（MQ / CQ）
+  if (params.monsterIsBoss && !params.easyMode) {
+    const bossScale =
+      BOSS_SKILL_DAMAGE_SCALE[params.skillId] ??
+      (params.isBasic && BOSS_BASIC_SCALED_JOBS.includes(params.playerJobId)
+        ? BOSS_BASIC_SWORD_LINE_SCALE
+        : undefined);
+    if (bossScale !== undefined) {
+      mult *= bossScale;
+    }
+  }
+
+  const amount = Math.max(1, Math.round(params.rawDamage * mult));
+  const totalLifesteal = stats.lifesteal + buffs.lifesteal;
+  const lifestealHeal = totalLifesteal > 0 ? amount * totalLifesteal : 0;
+
+  return { amount, crit, elementMult: elemMult, lifestealHeal };
+}
+
+export interface ComputePlayerHurtParams {
+  readonly rawDamage: number;
+  readonly trueDamage?: boolean;
+  readonly attackerWeakFactor?: number;
+  readonly stats: BattlePlayerStats;
+  readonly buffs: ActiveBuffSnapshot;
+  readonly shield: number;
+  readonly rng: () => number;
+}
+
+export interface PlayerHurtResult {
+  readonly dodged: boolean;
+  readonly blocked: boolean;
+  readonly shieldAbsorbed: number;
+  readonly hpDamage: number;
+  readonly consumedKaupe: boolean;
+}
+
+/** 計算怪物對玩家的最終傷害（對齊 `Co.hurtPlayer`） */
+export function computeMonsterDamageToPlayer(params: ComputePlayerHurtParams): PlayerHurtResult {
+  if (params.buffs.immune || params.rawDamage <= 0) {
+    return { dodged: false, blocked: true, shieldAbsorbed: 0, hpDamage: 0, consumedKaupe: false };
+  }
+
+  // 凱巫佩（Kaupe）充能完全閃避
+  if (!params.trueDamage && params.buffs.kaupeCharges > 0) {
+    return { dodged: true, blocked: false, shieldAbsorbed: 0, hpDamage: 0, consumedKaupe: true };
+  }
+
+  // 自動防禦（Auto Guard）格擋
+  if (!params.trueDamage && params.buffs.autoguard > 0 && params.rng() < params.buffs.autoguard) {
+    return { dodged: false, blocked: true, shieldAbsorbed: 0, hpDamage: 0, consumedKaupe: false };
+  }
+
+  // 閃避判定（結合裝備／屬性 Flee 與 buff Flee）
+  const combinedFlee =
+    params.buffs.flee > 0
+      ? 1 - (1 - params.stats.flee) * (1 - params.buffs.flee)
+      : params.stats.flee;
+  if (!params.trueDamage && params.rng() < combinedFlee) {
+    return { dodged: true, blocked: false, shieldAbsorbed: 0, hpDamage: 0, consumedKaupe: false };
+  }
+
+  let dmg = params.rawDamage;
+  if (params.attackerWeakFactor && params.attackerWeakFactor > 0) {
+    dmg *= Math.max(0.1, 1 - params.attackerWeakFactor);
+  }
+
+  let finalDmg: number;
+  if (params.trueDamage) {
+    finalDmg = Math.max(1, Math.round(dmg));
+  } else {
+    const brace = params.buffs.brace;
+    const drCap = Math.max(MAX_TOTAL_COMBAT_REDUCTION, brace);
+    const totalDr = Math.min(
+      drCap,
+      params.stats.damageReduction + params.buffs.reduction + params.buffs.soulWard + brace,
+    );
+    const afterArmor = dmg - params.stats.armor - params.buffs.armor;
+    finalDmg = Math.max(1, Math.round(afterArmor * (1 - totalDr) * (1 - defToDr(params.stats.def))));
+  }
+
+  const shieldAbsorbed = Math.min(params.shield, finalDmg);
+  const hpDamage = finalDmg - shieldAbsorbed;
+
+  return {
+    dodged: false,
+    blocked: false,
+    shieldAbsorbed,
+    hpDamage,
+    consumedKaupe: false,
+  };
+}
+
+/** 命中怪物後套用異常狀態與持續傷害（DoT） */
+export function applyHitStatuses(params: {
+  readonly statuses: MutableMonsterStatuses;
+  readonly hitDamage: number;
+  readonly crit: boolean;
+  readonly skillId: string;
+  readonly hitFlags?: SkillHitFlags;
+  readonly stats: BattlePlayerStats;
+  readonly derived: BattleDerivedPower;
+  readonly lowHp: boolean;
+  readonly monsterIsBoss: boolean;
+  readonly rng: () => number;
+}): { readonly knockForce: number } {
+  const { statuses, hitFlags, stats, derived, hitDamage, crit, skillId, monsterIsBoss } = params;
+  const dotMult = 1 + stats.dotDmg;
+
+  // 控場狀態（Boss 免疫硬控）
+  if (!monsterIsBoss) {
+    if (hitFlags?.stun && hitFlags.stun > 0) {
+      statuses.stunMs = Math.max(statuses.stunMs, hitFlags.stun * 1000);
+    } else if (stats.stunChance > 0 && params.rng() < stats.stunChance) {
+      statuses.stunMs = Math.max(statuses.stunMs, 1000);
+    }
+    if (crit && derived.critStun > 0) {
+      statuses.stunMs = Math.max(statuses.stunMs, derived.critStun * 1000);
+    }
+
+    if (hitFlags?.freeze && hitFlags.freeze > 0) {
+      statuses.freezeMs = Math.max(statuses.freezeMs, hitFlags.freeze * 1000);
+      statuses.petrifyMs = 0;
+    }
+
+    if (stats.petrifyChance > 0 && params.rng() < stats.petrifyChance) {
+      statuses.petrifyMs = Math.max(statuses.petrifyMs, 2500);
+    }
+  }
+
+  // 緩速
+  if (hitFlags?.slow && hitFlags.slow > 0) {
+    const slowMs = (hitFlags.slowTime ?? 3) * 1000;
+    statuses.slowMs = Math.max(statuses.slowMs, slowMs);
+    statuses.slowFactor = Math.max(statuses.slowFactor, Math.min(0.65, hitFlags.slow));
+  }
+
+  // 易傷／標記
+  if (hitFlags?.mark && hitFlags.mark > 0) {
+    const markMs = (hitFlags.markTime ?? 5) * 1000;
+    statuses.vulnMs = Math.max(statuses.vulnMs, markMs);
+    statuses.vulnMult = Math.max(statuses.vulnMult, hitFlags.mark);
+    statuses.markedMs = Math.max(statuses.markedMs, markMs);
+  }
+
+  // 弱化怪物攻擊力
+  if (hitFlags?.weak && hitFlags.weak > 0) {
+    statuses.weakMs = Math.max(statuses.weakMs, (hitFlags.weakTime ?? 5) * 1000);
+    statuses.weakFactor = Math.max(statuses.weakFactor, hitFlags.weak);
+  }
+
+  // 流血
+  const bleedRatio = (hitFlags?.bleed ?? 0) + (stats.lowHpBleed > 0 && params.lowHp ? stats.lowHpBleed : 0);
+  const flatBleed = hitFlags?.bleedDps ? hitFlags.bleedDps * derived.powerMelee * dotMult : 0;
+  if ((bleedRatio > 0 || flatBleed > 0) && hitDamage > 0) {
+    const newDps = (hitDamage * bleedRatio * dotMult) / BLEED_DURATION_SEC + flatBleed;
+    statuses.bleedDps = Math.max(statuses.bleedMs > 0 ? statuses.bleedDps : 0, newDps);
+    statuses.bleedMs = BLEED_DURATION_SEC * 1000;
+    statuses.bleedSrc = skillId;
+  }
+
+  // 燃燒
+  if (hitFlags?.burn && hitFlags.burn > 0 && hitDamage > 0) {
+    const burnSecs = 3;
+    const newDps = (hitDamage * hitFlags.burn * dotMult) / burnSecs;
+    statuses.burnDps = Math.max(statuses.burnMs > 0 ? statuses.burnDps : 0, newDps);
+    statuses.burnMs = Math.max(statuses.burnMs, burnSecs * 1000);
+    statuses.burnSrc = skillId;
+  }
+
+  // 中毒（受 INT 與 poisonDmg 加成，可疊層）
+  if ((hitFlags?.poison && hitFlags.poison > 0) || (hitFlags?.poisonDps && hitFlags.poisonDps > 0)) {
+    const maxStacks = Math.max(1, 3 + Math.floor(stats.poisonStack));
+    const durSecs = (4 + stats.poisonTime);
+    const addDps =
+      ((hitFlags.poisonDps ?? hitDamage * (hitFlags.poison ?? 0.25)) *
+        (1 + stats.poisonDmg) *
+        dotMult *
+        derived.poisonIntX) /
+      durSecs;
+    statuses.poisonStacks = Math.min(maxStacks, statuses.poisonStacks + 1);
+    statuses.poisonDps = Math.max(statuses.poisonDps, addDps * statuses.poisonStacks);
+    statuses.poisonMs = Math.max(statuses.poisonMs, durSecs * 1000);
+    statuses.poisonSrc = skillId;
+  }
+
+  return { knockForce: hitFlags?.knock ?? 0 };
+}
+
+export interface DotTickDamage {
+  readonly status: 'poison' | 'burn' | 'bleed';
+  readonly skillId: string;
+  readonly amount: number;
+  readonly crit: boolean;
+  readonly bleedHeal: number;
+}
+
+/** 推進怪物異常狀態計時與 0.5 秒 DoT 結算（對齊 `Co.updateEnemies`） */
+export function tickMonsterStatuses(params: {
+  readonly statuses: MutableMonsterStatuses;
+  readonly dtMs: number;
+  readonly stats: BattlePlayerStats;
+  readonly derived: BattleDerivedPower;
+  readonly buffs: ActiveBuffSnapshot;
+  readonly monsterIsBoss: boolean;
+  readonly easyMode: boolean;
+  readonly rng: () => number;
+}): DotTickDamage[] {
+  const { statuses, dtMs, stats, derived, buffs, monsterIsBoss, easyMode, rng } = params;
+  const ticks: DotTickDamage[] = [];
+  const tickIntervalMs = DOT_TICK_INTERVAL_SEC * 1000;
+
+  // 倒數所有狀態時間
+  statuses.stunMs = Math.max(0, statuses.stunMs - dtMs);
+  statuses.freezeMs = Math.max(0, statuses.freezeMs - dtMs);
+  statuses.petrifyMs = Math.max(0, statuses.petrifyMs - dtMs);
+  statuses.slowMs = Math.max(0, statuses.slowMs - dtMs);
+  if (statuses.slowMs <= 0) statuses.slowFactor = 0;
+  statuses.vulnMs = Math.max(0, statuses.vulnMs - dtMs);
+  if (statuses.vulnMs <= 0) statuses.vulnMult = 0;
+  statuses.markedMs = Math.max(0, statuses.markedMs - dtMs);
+  statuses.totemArmorMs = Math.max(0, statuses.totemArmorMs - dtMs);
+  statuses.revengeMs = Math.max(0, statuses.revengeMs - dtMs);
+  statuses.weakMs = Math.max(0, statuses.weakMs - dtMs);
+  if (statuses.weakMs <= 0) statuses.weakFactor = 0;
+
+  // 1. 中毒 DoT
+  if (statuses.poisonMs > 0) {
+    statuses.poisonMs = Math.max(0, statuses.poisonMs - dtMs);
+    statuses.poisonTickMs += dtMs;
+    if (statuses.poisonTickMs >= tickIntervalMs) {
+      statuses.poisonTickMs -= tickIntervalMs;
+      let dmg = Math.max(
+        1,
+        Math.round(statuses.poisonDps * DOT_TICK_INTERVAL_SEC * (1 + stats.poisonVuln)),
+      );
+      if (monsterIsBoss && !easyMode) {
+        dmg = Math.max(1, Math.round(dmg * BOSS_POISON_MULT));
+      }
+      ticks.push({ status: 'poison', skillId: statuses.poisonSrc, amount: dmg, crit: false, bleedHeal: 0 });
+    }
+    if (statuses.poisonMs <= 0) {
+      statuses.poisonDps = 0;
+      statuses.poisonStacks = 0;
+      statuses.poisonTickMs = 0;
+    }
+  }
+
+  // 2. 流血 DoT
+  if (statuses.bleedMs > 0) {
+    statuses.bleedMs = Math.max(0, statuses.bleedMs - dtMs);
+    statuses.bleedTickMs += dtMs;
+    if (statuses.bleedTickMs >= tickIntervalMs) {
+      statuses.bleedTickMs -= tickIntervalMs;
+      const dmg = Math.max(1, Math.round(statuses.bleedDps * DOT_TICK_INTERVAL_SEC));
+      const bleedHeal = derived.bleedLifesteal > 0 ? dmg * derived.bleedLifesteal : 0;
+      ticks.push({ status: 'bleed', skillId: statuses.bleedSrc, amount: dmg, crit: false, bleedHeal });
+    }
+    if (statuses.bleedMs <= 0) {
+      statuses.bleedDps = 0;
+      statuses.bleedTickMs = 0;
+    }
+  }
+
+  // 3. 燃燒 DoT
+  if (statuses.burnMs > 0) {
+    statuses.burnMs = Math.max(0, statuses.burnMs - dtMs);
+    statuses.burnTickMs += dtMs;
+    if (statuses.burnTickMs >= tickIntervalMs) {
+      statuses.burnTickMs -= tickIntervalMs;
+      const crit = derived.burnCrit > 0 && rng() < stats.critChance + buffs.crit;
+      const dmg = Math.max(
+        1,
+        Math.round(statuses.burnDps * DOT_TICK_INTERVAL_SEC * (crit ? stats.critMult : 1)),
+      );
+      ticks.push({ status: 'burn', skillId: statuses.burnSrc, amount: dmg, crit, bleedHeal: 0 });
+    }
+    if (statuses.burnMs <= 0) {
+      statuses.burnDps = 0;
+      statuses.burnTickMs = 0;
+    }
+  }
+
+  return ticks;
+}

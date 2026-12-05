@@ -1,0 +1,381 @@
+/**
+ * 戰利品掉落、裝備隨機生成、地面拾取吸附與收集系統。
+ * 對齊 bundle：`Co.killEnemy`、`Co.updatePickups`、`Co.collect`、`QX`、`JX`、`Jb`、`WJ`。
+ * 純 TypeScript，零 Angular / Three.js / DOM 依賴。
+ */
+
+import type { GearInstance } from '@entities/account-stash';
+import type { DifficultyConfig } from '@entities/difficulty';
+import { calculateFinalDropMult } from '@entities/difficulty';
+import {
+  AFFIX_SLOTS_BY_RARITY,
+  BASIC_ATTACK_SKILL_ID,
+  DEFENSIVE_AFFIX_POOL,
+  PRIMARY_AFFIXES,
+  PRIMARY_AFFIX_BASE_VALUE,
+  SECONDARY_AFFIXES,
+  getBasicAttackAffixValue,
+  getCardSlotCount,
+  getEquipmentById,
+  getOffensiveAffixPool,
+  getTierDefinition,
+} from '@entities/item';
+import type { GearAffix, ItemTier, PrimaryAffixStat, RarityIndex } from '@entities/item';
+import {
+  JEWEL_FIXED_STATS,
+  formatJewelKey,
+  rollJewelQuality,
+} from '@entities/jewel';
+import { PET_CATALOG } from '@entities/pet';
+import type { StageTier } from '@entities/stage';
+
+import {
+  BOSS_JEWEL_DROP_CHANCE,
+  CARD_DROP_RATE_BOSS,
+  CARD_DROP_RATE_MOB,
+  CHEST_OPEN_RADIUS,
+  EGG_DROP_RATE_BOSS,
+  EGG_DROP_RATE_MOB,
+  ELITE_EXP_MULT,
+  FESTIVAL_BALL_DROP_CHANCE,
+  MEAT_BASE_HEAL,
+  MEAT_PITY_INTERVAL_SEC,
+  MEAT_STORY_PITY_INTERVAL_SEC,
+  MOB_CHEST_DROP_CHANCE,
+  MOB_MEAT_DROP_CHANCE,
+  MOB_ZENY_DROP_CHANCE,
+  PICKUP_COLLECT_RADIUS,
+  PICKUP_MAGNET_SPEED,
+  PICKUP_VACUUM_SPEED,
+  QUALITY_EPIC,
+  QUALITY_LEGENDARY,
+  QUALITY_RARE,
+  QUALITY_UNCOMMON,
+  computeRarityWeights,
+  gearDropRate,
+} from './battle-constants';
+import type { BattlePickupKind, BattlePickupState } from './battle-state';
+import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from './data/battle-tables.data';
+import type { RuntimeMonster } from './wave-spawner';
+
+/** 場上可變拾取物實體 */
+export interface RuntimePickup {
+  readonly id: number;
+  readonly kind: BattlePickupKind;
+  x: number;
+  y: number;
+  readonly value: number;
+  readonly itemId?: number;
+  readonly quality?: number;
+  readonly jewelKey?: string;
+  readonly ballIndex?: number;
+  readonly cost?: number;
+  magnetizing: boolean;
+  vacuum: boolean;
+  dead: boolean;
+}
+
+export function toPublicPickupState(p: RuntimePickup): BattlePickupState {
+  return {
+    id: p.id,
+    kind: p.kind,
+    x: p.x,
+    y: p.y,
+    value: p.value,
+    itemId: p.itemId,
+    quality: p.quality,
+    jewelKey: p.jewelKey,
+    ballIndex: p.ballIndex,
+    cost: p.cost,
+    magnetizing: p.magnetizing,
+  };
+}
+
+/** 依稀有度權重表隨機抽取品質等級 0..4（對齊 `Jb`） */
+export function rollQualityIndex(
+  minRarity: number,
+  discovery: number,
+  easyMode: boolean,
+  rng: () => number,
+): RarityIndex {
+  const weights = computeRarityWeights(minRarity, discovery, easyMode);
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  if (total <= 0) return Math.min(4, Math.max(0, minRarity)) as RarityIndex;
+  let roll = rng() * total;
+  for (let i = 0; i < weights.length; i++) {
+    roll -= weights[i] ?? 0;
+    if (roll < 0) return i as RarityIndex;
+  }
+  return Math.min(4, Math.max(0, minRarity)) as RarityIndex;
+}
+
+/** 依品質與關卡階級產生完整 GearInstance（對齊 `WJ`） */
+export function rollDroppedGearInstance(params: {
+  readonly uid: string;
+  readonly itemId: number;
+  readonly quality: number;
+  readonly tier: StageTier;
+  readonly itemLevel: number;
+  readonly rng: () => number;
+}): GearInstance {
+  const clampedQuality = Math.max(0, Math.min(QUALITY_LEGENDARY, Math.round(params.quality))) as RarityIndex;
+  const itemTier: ItemTier = params.tier;
+  const tierMult = getTierDefinition(itemTier).mult;
+  const slots = AFFIX_SLOTS_BY_RARITY[clampedQuality] ?? [];
+  const affixes: GearAffix[] = [];
+  const primaryPool = Object.keys(PRIMARY_AFFIXES) as PrimaryAffixStat[];
+  const offensivePool = getOffensiveAffixPool(params.itemId);
+
+  for (const slotKind of slots) {
+    if (slotKind === 1 || slotKind === 2) {
+      if (primaryPool.length > 0) {
+        const idx = Math.floor(params.rng() * primaryPool.length);
+        const stat = primaryPool.splice(idx, 1)[0]!;
+        affixes.push({ stat, value: PRIMARY_AFFIX_BASE_VALUE * tierMult });
+      }
+    } else {
+      const pool = slotKind === 3 ? offensivePool : DEFENSIVE_AFFIX_POOL;
+      const stat = pool[Math.floor(params.rng() * pool.length)] ?? 'maxHp';
+      const secondary = SECONDARY_AFFIXES[stat];
+      const base = secondary?.base ?? 0.05;
+      affixes.push({ stat, value: Number((base * tierMult).toFixed(3)) });
+    }
+  }
+
+  // 傳說（quality >= 4）額外附帶基礎普攻／技能詞綴
+  if (clampedQuality >= QUALITY_LEGENDARY) {
+    affixes.push({
+      stat: BASIC_ATTACK_SKILL_ID,
+      value: getBasicAttackAffixValue(itemTier),
+    });
+  }
+
+  const cardSlotCount = getCardSlotCount(params.itemId, clampedQuality);
+
+  return {
+    uid: params.uid,
+    itemId: params.itemId,
+    quality: clampedQuality,
+    affixes,
+    cards: Array.from({ length: cardSlotCount }, () => null),
+    refine: 0,
+    ilvl: params.itemLevel,
+    tier: itemTier,
+  };
+}
+
+export interface MonsterDropInput {
+  readonly monster: RuntimeMonster;
+  readonly difficulty: DifficultyConfig;
+  readonly stageTier: StageTier;
+  readonly isStory: boolean;
+  readonly isSeason: boolean;
+  readonly elapsedSec: number;
+  readonly lastMeatAtSec: number;
+  readonly playerHp: number;
+  readonly playerMaxHp: number;
+  readonly discovery: number;
+  readonly extraGemChance: number;
+  readonly potionDropMult: number;
+  readonly zenyMult: number;
+  readonly rng: () => number;
+  nextPickupId(): number;
+}
+
+export interface MonsterDropResult {
+  readonly pickups: RuntimePickup[];
+  readonly droppedMeat: boolean;
+}
+
+/** 計算怪物死亡後的全部地面掉落物（對齊 `Co.killEnemy`） */
+export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResult {
+  const { monster, difficulty, stageTier, rng } = input;
+  const pickups: RuntimePickup[] = [];
+  let droppedMeat = false;
+
+  const isBoss = monster.tier === 'mini' || monster.tier === 'mvp';
+  const isMvp = monster.tier === 'mvp';
+  const easyMode = difficulty.easy === 1;
+  const dropMult = calculateFinalDropMult(difficulty);
+
+  const pushPickup = (
+    kind: BattlePickupKind,
+    dx: number,
+    dy: number,
+    value: number,
+    extra: Partial<Pick<RuntimePickup, 'itemId' | 'quality' | 'jewelKey' | 'ballIndex'>> = {},
+  ): void => {
+    pickups.push({
+      id: input.nextPickupId(),
+      kind,
+      x: monster.x + dx,
+      y: monster.y + dy,
+      value,
+      itemId: extra.itemId,
+      quality: extra.quality,
+      jewelKey: extra.jewelKey,
+      ballIndex: extra.ballIndex,
+      magnetizing: false,
+      vacuum: false,
+      dead: false,
+    });
+  };
+
+  // 1. 卡片掉落（JX）
+  const cardId = MONSTER_CARD_DROPS[monster.defId];
+  if (cardId && !input.isStory) {
+    const cardRate = (isBoss ? CARD_DROP_RATE_BOSS : CARD_DROP_RATE_MOB) * dropMult;
+    if (!(isBoss && easyMode) && rng() < cardRate) {
+      pushPickup('card', -14, 4, 0, { itemId: cardId, quality: QUALITY_EPIC });
+    }
+  }
+
+  // 2. 寵物蛋掉落
+  const petDef = PET_CATALOG.find((p) => p.id === monster.defId && !p.from && !p.secret);
+  if (petDef && !input.isStory && !input.isSeason) {
+    const eggRate = (isBoss ? EGG_DROP_RATE_BOSS : EGG_DROP_RATE_MOB) * dropMult;
+    if (rng() < eggRate) {
+      pushPickup('egg', 14, 4, 0, { itemId: petDef.egg, quality: QUALITY_EPIC });
+    }
+  }
+
+  // 3. 裝備掉落（QX + qi）
+  if (!input.isStory) {
+    const gearTable = MONSTER_GEAR_DROPS[monster.defId] ?? [];
+    const minQuality = isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0;
+    for (const entry of gearTable) {
+      const def = getEquipmentById(entry.id);
+      const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
+      const chance = gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * dropMult;
+      if (rng() < chance) {
+        const quality = rollQualityIndex(minQuality, input.discovery, easyMode, rng);
+        pushPickup('gear', (rng() - 0.5) * 70, 10 + rng() * 20, 0, {
+          itemId: entry.id,
+          quality,
+        });
+        if (isBoss) break;
+      }
+    }
+  }
+
+  // 4. Tier 3 寶石掉落（Boss）
+  if (!input.isStory && isBoss && stageTier >= 3 && rng() < BOSS_JEWEL_DROP_CHANCE * dropMult) {
+    const blueStats = JEWEL_FIXED_STATS.b;
+    const stat = blueStats[Math.floor(rng() * blueStats.length)] ?? 'str';
+    const quality = rollJewelQuality(rng);
+    const jewelKey = formatJewelKey({ color: 'b', what: stat, quality });
+    pushPickup('jewel', 22, 12, 0, { jewelKey, quality });
+  }
+
+  // 5. 節慶球掉落（季節關卡）
+  if (input.isSeason && rng() < FESTIVAL_BALL_DROP_CHANCE * (isBoss ? 8 : 1)) {
+    const ballIndex = Math.floor(rng() * 7);
+    pushPickup('ball', 0, -16, ballIndex, { ballIndex });
+  }
+
+  // 6. 經驗寶石、肉塊、Zeny 與寶箱
+  if (isBoss) {
+    const perGem = Math.max(1, Math.ceil(monster.exp / 12));
+    for (let i = 0; i < 12; i++) {
+      pushPickup('gem', (rng() - 0.5) * 120, (rng() - 0.5) * 80, perGem);
+    }
+    pushPickup('meat', -10, 6, MEAT_BASE_HEAL * 2);
+    droppedMeat = true;
+    const bossZeny = Math.max(1, Math.round(monster.exp * 0.6 * input.zenyMult));
+    pushPickup('zeny', 20, -10, bossZeny);
+  } else {
+    const baseGem = Math.max(1, Math.round(monster.exp * monster.gemMult * (monster.elite ? ELITE_EXP_MULT : 1)));
+    pushPickup('gem', 0, 0, baseGem);
+
+    if (input.extraGemChance > 0 && rng() < input.extraGemChance) {
+      pushPickup('gem', 12, 6, Math.max(1, Math.round(monster.exp * monster.gemMult)));
+    }
+
+    if (monster.elite) {
+      pushPickup('chest', 0, 6, 0);
+      pushPickup('meat', -14, 4, MEAT_BASE_HEAL);
+      droppedMeat = true;
+      const eliteZeny = Math.max(1, Math.round((15 + monster.exp * 3) * input.zenyMult));
+      pushPickup('zeny', 16, -8, eliteZeny);
+    } else {
+      if (rng() < MOB_ZENY_DROP_CHANCE) {
+        const mobZeny = Math.max(1, Math.round((1 + Math.ceil(monster.exp / 2)) * input.zenyMult));
+        pushPickup('zeny', -8, 4, mobZeny);
+      }
+      if (!input.isStory && rng() < MOB_CHEST_DROP_CHANCE) {
+        pushPickup('chest', 0, 6, 0);
+      }
+      const pityInterval = input.isStory ? MEAT_STORY_PITY_INTERVAL_SEC : MEAT_PITY_INTERVAL_SEC;
+      const pityTriggered =
+        input.elapsedSec - input.lastMeatAtSec > pityInterval &&
+        input.playerHp < input.playerMaxHp * 0.4;
+      const meatChance = MOB_MEAT_DROP_CHANCE * input.potionDropMult * (input.isStory ? 3 : 1);
+      if (pityTriggered || rng() < meatChance) {
+        pushPickup('meat', 10, 0, MEAT_BASE_HEAL);
+        droppedMeat = true;
+      }
+    }
+  }
+
+  return { pickups, droppedMeat };
+}
+
+export interface PickupUpdateHost {
+  readonly dtSec: number;
+  readonly playerX: number;
+  readonly playerY: number;
+  readonly pickupRadius: number;
+  readonly canAffordChest: boolean;
+  readonly canOpenChestNow: boolean;
+  onCollectPickup(pickup: RuntimePickup): void;
+  onTryOpenChest(pickup: RuntimePickup): boolean;
+}
+
+/** 推進拾取物吸附與接觸收集（對齊 `Co.updatePickups`） */
+export function updatePickups(pickups: RuntimePickup[], host: PickupUpdateHost): void {
+  const radiusSq = host.pickupRadius * host.pickupRadius;
+  const chestOpenSq = CHEST_OPEN_RADIUS * CHEST_OPEN_RADIUS;
+
+  for (const p of pickups) {
+    if (p.dead) continue;
+    const dx = host.playerX - p.x;
+    const dy = host.playerY - p.y;
+    const distSq = dx * dx + dy * dy;
+
+    if (p.kind === 'chest') {
+      if (!p.vacuum && host.canAffordChest && distSq < radiusSq) {
+        p.vacuum = true;
+        p.magnetizing = true;
+      }
+      if (p.vacuum && distSq > 1) {
+        const dist = Math.sqrt(distSq);
+        const step = Math.min(dist, PICKUP_MAGNET_SPEED * host.dtSec);
+        p.x += (dx / dist) * step;
+        p.y += (dy / dist) * step;
+      }
+      if (distSq < chestOpenSq && host.canOpenChestNow) {
+        if (host.onTryOpenChest(p)) {
+          p.dead = true;
+        }
+      }
+      continue;
+    }
+
+    if (!p.magnetizing && distSq < radiusSq) {
+      p.magnetizing = true;
+    }
+
+    if (p.magnetizing) {
+      const dist = Math.sqrt(distSq) || 1;
+      const speed = p.vacuum ? PICKUP_VACUUM_SPEED : PICKUP_MAGNET_SPEED;
+      const step = Math.min(dist, speed * host.dtSec);
+      p.x += (dx / dist) * step;
+      p.y += (dy / dist) * step;
+
+      if (dist - step < PICKUP_COLLECT_RADIUS) {
+        p.dead = true;
+        host.onCollectPickup(p);
+      }
+    }
+  }
+}
