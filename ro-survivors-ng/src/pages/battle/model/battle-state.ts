@@ -12,6 +12,7 @@ import type { DifficultyConfig } from '@entities/difficulty';
 import type { MonsterTier } from '@entities/monster';
 import type { PetCollection } from '@entities/pet';
 import type { RunSnapshotV1 } from '@entities/run-session';
+import type { TowerProgress } from '@entities/tower';
 
 /** 戰鬥模擬生命週期狀態 */
 export type BattlePhase = 'running' | 'paused' | 'picker' | 'victory' | 'defeat';
@@ -425,6 +426,43 @@ export interface BattleLootLedger {
   readonly mvpsDefeated: readonly string[];
 }
 
+/** 無盡之塔戰鬥即時狀態（對應 bundle Xz） */
+export interface BattleEndlessState {
+  readonly floor: number;
+  readonly maxFloor: number;
+  readonly block: number;
+  readonly themeId: string;
+  readonly state: 'intro' | 'fight' | 'rest' | 'pick' | 'done';
+  readonly timeLeftMs: number;
+  readonly floorDurationMs: number;
+  readonly score: number;
+  readonly floorScore: number;
+  readonly quota: number;
+  readonly combo: number;
+  readonly bestCombo: number;
+  readonly comboMult: number;
+  readonly comboLeftMs: number;
+  readonly pointsEarned: number;
+  readonly clearedFloors: number;
+  readonly highestClearedFloor: number;
+  readonly isMvpFloor: boolean;
+  readonly failedReason?: 'boss' | 'quota';
+  readonly announcementKey?: string;
+  readonly announcementArgs?: Readonly<Record<string, string | number>>;
+}
+
+/** 無盡之塔結算摘要 */
+export interface BattleEndlessSummary {
+  readonly startFloor: number;
+  readonly highestClearedFloor: number;
+  readonly clearedFloors: number;
+  readonly score: number;
+  readonly pointsEarned: number;
+  readonly bestCombo: number;
+  readonly bloodSavageUnlocked: boolean;
+  readonly failedReason?: 'boss' | 'quota';
+}
+
 /** 本局勝負結算摘要（供 pause-summary 與角色存檔結算使用） */
 export interface BattleSummary {
   readonly victory: boolean;
@@ -447,6 +485,7 @@ export interface BattleSummary {
   readonly runBalls: readonly number[];
   readonly killsByMonster: Readonly<Record<string, number>>;
   readonly damageBySkill: readonly BattleSkillDamageEntry[];
+  readonly endless?: BattleEndlessSummary;
 }
 
 /** 渲染層（t27）與 HUD／音效（t26）消費的單步事件流 */
@@ -522,6 +561,8 @@ export type BattleEvent =
     }
   | { readonly type: 'combo_tier'; readonly tier: number; readonly count: number }
   | { readonly type: 'revive'; readonly x: number; readonly y: number; readonly revivesLeft: number }
+  | { readonly type: 'tower_theme'; readonly block: number; readonly themeId: string }
+  | { readonly type: 'tower_floor_clear'; readonly floor: number; readonly points: number }
   | { readonly type: 'battle_end'; readonly victory: boolean };
 
 /** 完整唯讀戰鬥狀態快照（每幀供 3D 渲染與節流後的 HUD signals 讀取） */
@@ -540,6 +581,7 @@ export interface BattleState {
   readonly damageLog: readonly BattleSkillDamageEntry[];
   readonly pendingPicker: BattlePickerState | null;
   readonly summary: BattleSummary | null;
+  readonly endless?: BattleEndlessState;
 }
 
 /** 戰鬥初始化設定 */
@@ -555,6 +597,12 @@ export interface BattleInitConfig {
   readonly achievementProgress?: AchievementProgress;
   readonly activePerks?: readonly PerkId[];
   readonly mapBounds?: BattleMapBounds;
+  /** 無盡之塔起始樓層（僅 stageId === 'endless' 時生效） */
+  readonly towerStartFloor?: number;
+  /** 無盡之塔本角色已解鎖最高樓層上限（僅 stageId === 'endless' 時生效） */
+  readonly towerMaxFloor?: number;
+  /** 無盡之塔永久強化與預設技能快照（僅 stageId === 'endless' 時生效） */
+  readonly towerProgress?: TowerProgress;
   /** 可注入決定性亂數 [0, 1)，測試可重現 */
   readonly rng?: () => number;
 }

@@ -5,6 +5,17 @@
 export * from './battle-state';
 export * from './battle-constants';
 export { DefaultBattleSimulator, createBattleSimulator } from './battle-simulator';
+export {
+  BLOOD_SAVAGE_FLOOR,
+  applyTowerUpgradesToStats,
+  clearEndlessFloor,
+  createEndlessRuntime,
+  registerEndlessKill,
+  resumeEndlessAfterPick,
+  toEndlessSummary,
+  toPublicEndlessState,
+  type MutableEndlessState,
+} from './endless-tower';
 export { computeBattleStats, addSkillMod, queryTalentExt } from './player-init';
 export type {
   BattleDerivedPower,

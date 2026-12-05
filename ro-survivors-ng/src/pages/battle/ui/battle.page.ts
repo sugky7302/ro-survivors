@@ -16,9 +16,23 @@ import { InputRouter } from '@shared/lib/input';
 import { fetchAssetManifest, resolveManifestMapUrl, resolveManifestItemIconUrl, resolveManifestIconUrl, type AssetManifest } from '@shared/lib/assets';
 import { CharacterRepository, type Character } from '@entities/character';
 import { getJob, getStartSkill, type JobId } from '@entities/job';
-import { getStageById } from '@entities/stage';
+import { getSpecialStageById, getStageById } from '@entities/stage';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
+import {
+  appendReplayInput,
+  findLocalTowerReplay,
+  nextTowerSpeed,
+  readTowerSpeed,
+  sampleReplayInputAtTick,
+  saveLocalTowerReplay,
+  writeTowerSpeed,
+  type LocalTowerReplay,
+  type TowerDemoSpeed,
+  type TowerReplayInputRun,
+  type TowerReplayPick,
+  type TowerSpeed,
+} from '@entities/tower';
 import { DifficultyRepository } from '@features/difficulty';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, type StoryRewardChoice } from '@features/run-progress';
@@ -34,12 +48,15 @@ import { resolveStageScript } from '../model/wave-spawner';
 import {
   createBattleSimulator,
   getActiveSkillSpec,
+  type BattleEndlessState,
+  type BattleInitConfig,
   type BattleInput,
   type BattleSimulator,
   type BattleSkillDamageEntry,
   type BattleState,
 } from '../model/index';
 import { BattleScene } from '../lib/battle-scene';
+import { DemoBarComponent } from './demo-bar.component';
 import { LevelUpPickerComponent, type PickerView } from '@widgets/level-up-picker';
 import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
 import { DpsMeterComponent, type DpsView } from '@widgets/dps-meter';
@@ -56,15 +73,71 @@ const DPS_INTERVAL_MS = 500;
 /** DPS 面板開關的本機鍵，原作 `px="ro-survivors.dps-open"`。 */
 const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 
+function createDeterministicRng(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
 @Component({
   selector: 'app-battle',
-  imports: [LevelUpPickerComponent, BattleHudComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, TranslatePipe],
+  imports: [LevelUpPickerComponent, BattleHudComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="battle-root">
       <canvas #battleCanvas class="battle-canvas"></canvas>
       <battle-hud class="battle-hud" [view]="hudView()" (bank)="pressBank()" />
+      @if (endlessView(); as tower) {
+        <aside id="endless-hud" class="endless-hud">
+          <div class="eh-row">
+            <strong>{{ 'Piso {n}' | translate: { n: tower.floor } }}</strong>
+            <span class="eh-time">{{ formatClock(tower.timeLeftMs) }}</span>
+            <span class="eh-score">{{ 'Puntuación' | translate }} {{ tower.score }}</span>
+            @if (!activeReplay()) {
+              <button
+                type="button"
+                id="speed-btn"
+                class="eh-speed"
+                [class.on]="towerSpeed() > 1"
+                (click)="cycleTowerSpeed()"
+              >
+                ×{{ towerSpeed() }}
+              </button>
+            }
+          </div>
+          @if (!tower.isMvpFloor && tower.quota > 0) {
+            <div class="eh-quota">
+              <div class="eh-bar"><i [style.width.%]="quotaPct(tower)"></i></div>
+              <span>{{ tower.floorScore }} / {{ tower.quota }}</span>
+            </div>
+          }
+          @if (tower.announcementKey) {
+            <div class="eh-announce">{{ tower.announcementKey | translate: tower.announcementArgs }}</div>
+          }
+        </aside>
+        @if (tower.combo >= 2) {
+          <aside id="endless-combo" class="endless-combo">
+            <b>{{ tower.combo }}</b>
+            <span>×{{ tower.comboMult.toFixed(1) }}</span>
+          </aside>
+        }
+      }
+      @if (activeReplay(); as demo) {
+        <battle-demo-bar
+          [replay]="demo"
+          [tick]="replayTick()"
+          [totalTicks]="demo.totalTicks"
+          [playing]="replayPlaying()"
+          [speed]="replaySpeed()"
+          (togglePlay)="toggleReplayPlay()"
+          (seek)="seekReplay($event)"
+          (speedChange)="setReplaySpeed($event)"
+          (exit)="backToTown()"
+        />
+      }
       @if (showDps()) {
         <dps-meter class="dps-meter" [view]="dpsView()" />
       }
@@ -135,6 +208,17 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
       .story-overlay { position: absolute; z-index: 55; inset: 0; display: grid; align-items: end; justify-items: center; padding: 20px; background: rgb(0 0 0 / 25%); }
       .story-overlay ro-window { width: min(520px, 100%); }
       .picker-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); }
+      .endless-hud { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 30; min-width: 300px; padding: 8px 12px; border-radius: 10px; background: rgba(18, 22, 42, 0.86); border: 1px solid rgba(154, 185, 255, 0.45); color: #eef3ff; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-xs, 12px); }
+      .eh-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+      .eh-time, .eh-score { font-variant-numeric: tabular-nums; }
+      .eh-speed { padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(180, 200, 240, 0.45); background: rgba(255, 255, 255, 0.14); color: #fff; font-weight: 800; cursor: pointer; }
+      .eh-speed.on { background: #e29b2a; border-color: #ffe08a; color: #1b1200; }
+      .eh-quota { display: flex; align-items: center; gap: 8px; }
+      .eh-bar { flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+      .eh-bar i { display: block; height: 100%; background: linear-gradient(90deg, #56b3ff, #ffd66b); }
+      .eh-announce { text-align: center; color: #ffe08a; font-weight: 700; }
+      .endless-combo { position: absolute; top: 120px; right: 16px; z-index: 30; padding: 6px 12px; border-radius: 10px; background: rgba(48, 20, 48, 0.85); border: 1px solid #ff9ed2; color: #fff; display: flex; align-items: baseline; gap: 6px; }
+      .endless-combo b { font-size: 20px; }
     `,
   ],
 })
@@ -154,6 +238,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly canSuspend = signal(false);
   protected readonly reward = signal<{ character: Character; stage: string } | null>(null);
   protected readonly showOptions = signal(false);
+  protected readonly endlessView = signal<BattleEndlessState | null>(null);
+  protected readonly towerSpeed = signal<TowerSpeed>(1);
+  protected readonly activeReplay = signal<LocalTowerReplay | null>(null);
+  protected readonly replayTick = signal(0);
+  protected readonly replayPlaying = signal(true);
+  protected readonly replaySpeed = signal<TowerDemoSpeed>(1);
 
   private readonly zone = inject(NgZone);
   private readonly router = inject(Router);
@@ -184,6 +274,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private destroyed = false;
   private lastCheckpoint = 0;
   private lastDpsAt = 0;
+  private baseInitConfig: BattleInitConfig | null = null;
+  private replayAcc = 0;
+  private replayPickCursor = 0;
+  private recordSeed = 0;
+  private recordStartedAt = 0;
+  private recordTick = 0;
+  private recordRuns: TowerReplayInputRun[] = [];
+  private recordPicks: TowerReplayPick[] = [];
+  private replaySaved = false;
 
   async ngAfterViewInit(): Promise<void> {
     try {
@@ -202,16 +301,44 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.characterId = character.id;
     const stageId = query.get('stageId') ?? 'prontera';
     this.stageId = stageId;
-    const snapshot = this.runs.read(character.id);
-    const resume = query.get('resume') === '1' && snapshot?.stage === stageId;
+    const replayId = query.get('replayId');
+    const replay = replayId ? findLocalTowerReplay(this.storage, replayId) : undefined;
+    if (replayId && !replay) {
+      this.backToTown();
+      return;
+    }
+    const requestedFloor = replay ? replay.startFloor : Number(query.get('floor')) || undefined;
+    const snapshot = replay ? null : this.runs.read(character.id);
+    const resume = !replay && query.get('resume') === '1' && snapshot?.stage === stageId;
     if (snapshot && !resume) {
       this.backToTown();
       return;
     }
-    const config = battleConfig(this.storage, roster, character, stageId, this.difficulty.load(true), query.get('incense') === '1', resume);
+    const config = battleConfig(
+      this.storage, roster, character, stageId,
+      this.difficulty.load(true), query.get('incense') === '1', resume, requestedFloor,
+    );
     if (!config || (query.get('resume') === '1' && !resume)) {
       this.backToTown();
       return;
+    }
+    if (stageId === 'endless') {
+      this.towerSpeed.set(readTowerSpeed(this.storage));
+    }
+    if (replay) {
+      this.activeReplay.set(replay);
+      this.replayTick.set(0);
+      this.replayPlaying.set(true);
+      this.replaySpeed.set(1);
+      this.replayAcc = 0;
+      this.replayPickCursor = 0;
+    } else if (stageId === 'endless') {
+      this.recordSeed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+      this.recordStartedAt = Date.now();
+      this.recordTick = 0;
+      this.recordRuns = [];
+      this.recordPicks = [];
+      this.replaySaved = false;
     }
 
     this.character = config.character;
@@ -241,17 +368,29 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (this.destroyed) return;
       if (map && isStoryId(stageId)) this.story = new StoryController(stageId, map, (x, y) => scene.isWalkable(x, y));
       const story = this.story;
-      const init = story ? {
+      const baseInit: BattleInitConfig = story ? {
         ...config, mapBounds: {
           width: story.width, height: story.height, spawnX: story.spawn.x, spawnY: story.spawn.y,
           isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
         },
+      } : replay ? {
+        ...config,
+        towerStartFloor: replay.startFloor,
+        towerMaxFloor: replay.maxFloor,
+        rng: createDeterministicRng(replay.seed),
+      } : stageId === 'endless' ? {
+        ...config,
+        rng: createDeterministicRng(this.recordSeed),
       } : config;
+      this.baseInitConfig = baseInit;
       this.simulator = createBattleSimulator();
-      this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, init) : this.simulator.init(init);
+      this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, baseInit) : this.simulator.init(baseInit);
       this.lastCheckpoint = this.state.wave.elapsedMs;
       this.syncState();
       this.refreshStory();
+      if (this.state.endless?.themeId) {
+        void scene.setTerrainTheme(this.state.endless.themeId).catch(() => undefined);
+      }
 
       const parts = buildPaperdollLook(manifest, config.character, config.stash.inventory, config.wornCosmetics ?? {});
       const pet = config.character.pet && config.pets ? petSpriteId(config.pets, config.character.pet) : undefined;
@@ -317,6 +456,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const simulator = this.simulator;
     const input = this.input;
     if (!simulator || !input || !this.state) return;
+
+    const demo = this.activeReplay();
+    if (demo) {
+      this.stepReplay(demo, simulator);
+      return;
+    }
+
     const intent = input.readIntent();
     if (this.reward()) return;
     if (this.story?.dialogue) {
@@ -327,7 +473,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (this.state.summary) return;
 
     const battleInput: BattleInput = { moveX: intent.move.x, moveY: intent.move.y };
-    this.state = simulator.step(STEP_MS, battleInput);
+    const steps = this.stageId === 'endless' && this.state.phase === 'running' ? this.towerSpeed() : 1;
+    for (let i = 0; i < steps; i++) {
+      if (this.state.phase !== 'running') break;
+      if (this.stageId === 'endless') {
+        appendReplayInput(this.recordRuns, battleInput.moveX, battleInput.moveY);
+        this.recordTick += 1;
+      }
+      this.state = simulator.step(STEP_MS, battleInput);
+    }
     if (this.story && this.state.phase === 'running') {
       this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
     }
@@ -336,6 +490,91 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.lastCheckpoint = this.state.wave.elapsedMs;
       this.checkpoint();
     }
+  }
+
+  private stepReplay(demo: LocalTowerReplay, simulator: BattleSimulator): void {
+    if (!this.replayPlaying() || !this.state) return;
+    this.replayAcc = Math.min(this.replayAcc + this.replaySpeed(), 48);
+    while (this.replayAcc >= 1 && this.replayTick() < demo.totalTicks && !this.state.summary) {
+      this.replayAcc -= 1;
+      this.advanceOneReplayTick(demo, simulator);
+    }
+    if (this.replayTick() >= demo.totalTicks || this.state.summary) {
+      this.replayPlaying.set(false);
+    }
+    this.syncState();
+  }
+
+  private advanceOneReplayTick(demo: LocalTowerReplay, simulator: BattleSimulator): void {
+    const tick = this.replayTick();
+    while (this.state?.phase === 'picker' && this.replayPickCursor < demo.picks.length) {
+      const nextPick = demo.picks[this.replayPickCursor]!;
+      if (nextPick.tick > tick) break;
+      this.replayPickCursor += 1;
+      this.state = simulator.choosePickerOption(nextPick.choiceIndex);
+    }
+    if (this.state?.phase === 'picker') {
+      this.state = simulator.choosePickerOption(0);
+    }
+    const sample = sampleReplayInputAtTick(demo.runs, tick);
+    this.state = simulator.step(STEP_MS, { moveX: sample.moveX, moveY: sample.moveY });
+    this.replayTick.set(tick + 1);
+  }
+
+  protected cycleTowerSpeed(): void {
+    const next = nextTowerSpeed(this.towerSpeed());
+    this.towerSpeed.set(next);
+    try {
+      writeTowerSpeed(this.storage, next);
+    } catch {
+      // 忽略本機寫入錯誤。
+    }
+  }
+
+  protected formatClock(ms: number): string {
+    const sec = Math.max(0, Math.ceil(ms / 1000));
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  }
+
+  protected quotaPct(tower: BattleEndlessState): number {
+    if (tower.quota <= 0) return 100;
+    return Math.min(100, Math.max(0, (tower.floorScore / tower.quota) * 100));
+  }
+
+  protected toggleReplayPlay(): void {
+    const demo = this.activeReplay();
+    if (!demo) return;
+    if (this.replayTick() >= demo.totalTicks) {
+      this.seekReplay(0);
+      this.replayPlaying.set(true);
+      return;
+    }
+    this.replayPlaying.set(!this.replayPlaying());
+  }
+
+  protected setReplaySpeed(speed: TowerDemoSpeed): void {
+    this.replaySpeed.set(speed);
+  }
+
+  protected seekReplay(targetTick: number): void {
+    const demo = this.activeReplay();
+    const simulator = this.simulator;
+    const base = this.baseInitConfig;
+    if (!demo || !simulator || !base) return;
+    const clamped = Math.max(0, Math.min(demo.totalTicks, Math.trunc(targetTick)));
+    const wasPlaying = this.replayPlaying();
+    this.replayPlaying.set(false);
+    if (clamped < this.replayTick()) {
+      this.state = simulator.init({ ...base, rng: createDeterministicRng(demo.seed) });
+      this.replayTick.set(0);
+      this.replayPickCursor = 0;
+    }
+    while (this.replayTick() < clamped && this.state && !this.state.summary) {
+      this.advanceOneReplayTick(demo, simulator);
+    }
+    this.replayAcc = 0;
+    this.replayPlaying.set(wasPlaying && this.replayTick() < demo.totalTicks);
+    this.syncState();
   }
 
   protected advanceStory(): void {
@@ -388,12 +627,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const state = this.state;
     if (!state) return;
     this.phase.set(state.phase);
-    this.picker.set(state.pendingPicker);
-    if (state.summary && !this.settlementAttempted) {
+    this.picker.set(this.activeReplay() ? null : state.pendingPicker);
+    this.endlessView.set(state.endless ?? null);
+    if (state.summary && !this.settlementAttempted && !this.activeReplay()) {
       this.settlementAttempted = true;
       this.commitResults();
     }
-    this.canSuspend.set(this.captureAllowed());
+    this.canSuspend.set(!this.activeReplay() && this.captureAllowed());
   }
 
   /** 累積升級：原作 `pressBank` 只在累積模式、進行中且有待選升級時開啟選單。 */
@@ -405,6 +645,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   private captureAllowed(): boolean {
+    if (this.activeReplay() || this.stageId === 'endless') return false;
     const state = this.state;
     return !!state && !!this.characterId && canCaptureRun({
       characterId: this.characterId, stage: state.wave.stageId, state: state.phase,
@@ -431,6 +672,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const events = simulator.drainEvents();
     for (const event of events) {
       if (event.type === 'monster_die') this.story?.defeated(event.defId);
+      if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
     }
     scene.render(state, events);
     this.throttleHud(state);
@@ -513,7 +755,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       facingX: state.player.facingX,
       facingY: state.player.facingY,
       imageUrl: this.minimapUrl,
-      areaName: getStageById(this.stageId)?.name ?? this.mapId,
+      areaName: getStageById(this.stageId)?.name ?? getSpecialStageById(this.stageId)?.name ?? this.mapId,
       coordX: Math.floor(state.player.x / grid),
       coordY: Math.floor(bounds.height / grid - state.player.y / grid),
       dots,
@@ -576,6 +818,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   protected choosePicker(index: number): void {
     if (!this.simulator) return;
+    if (this.stageId === 'endless' && !this.activeReplay()) {
+      this.recordPicks.push({ tick: this.recordTick, choiceIndex: index });
+    }
     this.state = this.simulator.choosePickerOption(index);
     this.picker.set(this.state.pendingPicker);
   }
@@ -663,12 +908,48 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   private commitResults(): boolean {
     const summary = this.state?.summary;
-    if (!summary || !this.characterId) return false;
+    if (!summary || !this.characterId || this.activeReplay()) return false;
     if (this.settled) return true;
     try {
       this.runs.settle(this.characterId, {
         ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined), storyChoice: this.rewardChoice,
       }, !this.story);
+      if (summary.endless && !this.replaySaved && this.character) {
+        this.replaySaved = true;
+        const equippedItemIds = Object.values(this.character.equipped)
+          .map((uid) => this.baseInitConfig?.stash.inventory.find((g) => g.uid === uid)?.itemId)
+          .filter((id): id is number => typeof id === 'number');
+        const replay: LocalTowerReplay = {
+          id: `${this.recordStartedAt.toString(36)}-${this.recordSeed.toString(36)}`,
+          characterId: this.character.id,
+          characterName: this.character.name,
+          job: this.character.job,
+          ...(this.character.promotion ? { promotion: this.character.promotion } : {}),
+          startedAt: this.recordStartedAt,
+          startFloor: summary.endless.startFloor,
+          maxFloor: this.baseInitConfig?.towerMaxFloor ?? summary.endless.startFloor,
+          floorReached: Math.max(summary.endless.highestClearedFloor, summary.endless.startFloor),
+          score: summary.endless.score,
+          seed: this.recordSeed,
+          totalTicks: this.recordTick,
+          runs: [...this.recordRuns],
+          picks: [...this.recordPicks],
+          build: {
+            level: this.character.level,
+            jobLevel: this.character.jobLevel,
+            stats: { ...this.character.stats },
+            talents: { ...this.character.talents },
+            skills: this.state?.player.skills.filter((s) => !s.isBasic).map((s) => s.id) ?? [],
+            towerUps: { ...(this.baseInitConfig?.towerProgress?.ups ?? {}) },
+            equippedItemIds,
+          },
+        };
+        try {
+          saveLocalTowerReplay(this.storage, replay);
+        } catch {
+          // 本機重播儲存失敗不影響結算。
+        }
+      }
       this.settled = true;
       this.failedSettlement.set(false);
       this.error.set(undefined);

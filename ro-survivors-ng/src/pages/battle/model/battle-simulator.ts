@@ -20,6 +20,17 @@ import {
 import type { RunItemSnapshot, RunSnapshotV1 } from '@entities/run-session';
 import { captureRunSnapshot, festivalBallsFromSnapshot, restoreRunSnapshot } from '@entities/run-session';
 import { getStageMaxLevel } from '@entities/stage';
+import { TOWER_RULES, type TowerKillKind } from '@entities/tower';
+import {
+  applyTowerUpgradesToStats,
+  clearEndlessFloor,
+  createEndlessRuntime,
+  registerEndlessKill,
+  resumeEndlessAfterPick,
+  toEndlessSummary,
+  toPublicEndlessState,
+  type MutableEndlessState,
+} from './endless-tower';
 
 import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
 import { STORY_BOSS_HP } from './story/story-data';
@@ -126,6 +137,7 @@ import {
   type WaveSpawnerState,
   createRuntimeMonster,
   createWaveSpawnerState,
+  pickSpawnPoint,
   resolveStageScript,
   tickWaveSpawner,
   toPublicMonsterState,
@@ -310,6 +322,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   private events: BattleEvent[] = [];
   private summary: BattleSummary | null = null;
+  private endless: MutableEndlessState | null = null;
 
   init(config: BattleInitConfig): BattleState {
     this.config = config;
@@ -397,6 +410,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     this.events = [];
     this.summary = null;
+    this.endless =
+      config.stageId === 'endless'
+        ? createEndlessRuntime(
+            config.towerStartFloor ?? config.towerProgress?.reached ?? 1,
+            config.towerMaxFloor ?? Math.max(10, config.towerStartFloor ?? 1),
+            config.towerProgress,
+          )
+        : null;
 
     const jobDef = getJob(config.character.promotion ?? config.character.job) ?? getJob(config.character.job);
     this.playerBaseSpeed = jobDef?.speed ?? 140;
@@ -422,6 +443,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.skills.push(slot);
         this.skillSlots.push(start.skill);
       }
+    }
+
+    // 5. 無盡之塔預選技能與初始主題事件（對齊 bundle YV / Xz）
+    if (this.endless) {
+      for (const skillId of config.towerProgress?.skills ?? []) {
+        if (this.skillSlots.length >= maxSlots) break;
+        if (ACTIVE_SKILL_SPECS[skillId] && !this.skills.some((s) => s.id === skillId)) {
+          this.skills.push(createRuntimeSkillSlot(skillId, false));
+          this.skillSlots.push(skillId);
+        }
+      }
+      this.events.push({
+        type: 'tower_theme',
+        block: this.endless.spec.block,
+        themeId: this.endless.spec.themeId,
+      });
     }
 
     return this.getState();
@@ -485,49 +522,53 @@ export class DefaultBattleSimulator implements BattleSimulator {
       tickSkillSlot(slot, clampedDtMs, skillHost);
     }
 
-    // 8. 推進波次、頭目、精英、獸潮、MVP 狂暴與 Tier 3
-    tickWaveSpawner(this.waveState, {
-      elapsedSec,
-      dtSec: clampedDtSec,
-      playerX: this.playerX,
-      playerY: this.playerY,
-      bounds: this.mapBounds,
-      difficulty: this.difficulty,
-      isStory: Boolean(this.config.isStory),
-      monsters: this.monsters,
-      rng: this.rng,
-      nextMonsterId: () => this.nextEntityId++,
-      addMonster: (monster) => {
-        if (!canMonsterSprout(monster.defId, this.monsters.filter((m) => m.defId === monster.defId && !m.dead).length)) {
-          return;
-        }
-        this.monsters.push(monster);
-        this.events.push({
-          type: 'monster_spawn',
-          monsterId: monster.id,
-          defId: monster.defId,
-          tier: monster.tier,
-          elite: monster.elite,
-          x: monster.x,
-          y: monster.y,
-        });
-      },
-      onBossAnnounce: (defId, tier, x, y) => {
-        this.events.push({ type: 'boss_announce', defId, tier, x, y });
-      },
-      onBossEnrage: (monster) => {
-        this.events.push({ type: 'boss_enrage', monsterId: monster.id, defId: monster.defId });
-      },
-      onHordeAnnounce: (durationMs) => {
-        this.events.push({ type: 'horde_announce', durationMs });
-      },
-      onMeteorHurtPlayer: (hpFraction) => {
-        this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true);
-      },
-      emitFx: (x, y, radius, fx, durationMs) => {
-        this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
-      },
-    });
+    // 8. 推進波次、頭目、精英、獸潮、MVP 狂暴與 Tier 3（無盡之塔由樓層系統接管）
+    if (this.endless) {
+      this.tickEndless(clampedDtMs, clampedDtSec);
+    } else {
+      tickWaveSpawner(this.waveState, {
+        elapsedSec,
+        dtSec: clampedDtSec,
+        playerX: this.playerX,
+        playerY: this.playerY,
+        bounds: this.mapBounds,
+        difficulty: this.difficulty,
+        isStory: Boolean(this.config.isStory),
+        monsters: this.monsters,
+        rng: this.rng,
+        nextMonsterId: () => this.nextEntityId++,
+        addMonster: (monster) => {
+          if (!canMonsterSprout(monster.defId, this.monsters.filter((m) => m.defId === monster.defId && !m.dead).length)) {
+            return;
+          }
+          this.monsters.push(monster);
+          this.events.push({
+            type: 'monster_spawn',
+            monsterId: monster.id,
+            defId: monster.defId,
+            tier: monster.tier,
+            elite: monster.elite,
+            x: monster.x,
+            y: monster.y,
+          });
+        },
+        onBossAnnounce: (defId, tier, x, y) => {
+          this.events.push({ type: 'boss_announce', defId, tier, x, y });
+        },
+        onBossEnrage: (monster) => {
+          this.events.push({ type: 'boss_enrage', monsterId: monster.id, defId: monster.defId });
+        },
+        onHordeAnnounce: (durationMs) => {
+          this.events.push({ type: 'horde_announce', durationMs });
+        },
+        onMeteorHurtPlayer: (hpFraction) => {
+          this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true);
+        },
+        emitFx: (x, y, radius, fx, durationMs) => {
+          this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+        },
+      });
+    }
 
     // 9. 推進怪物異常狀態與 DoT 結算
     const easyMode = this.difficulty.easy === 1;
@@ -774,6 +815,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       damageLog,
       pendingPicker: this.pendingPicker,
       summary: this.summary,
+      ...(this.endless ? { endless: toPublicEndlessState(this.endless) } : {}),
     };
   }
 
@@ -813,6 +855,17 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.phase = 'running';
         this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
       }
+      return this.getState();
+    }
+
+    if (source === 'deity' && this.endless) {
+      const themeEvent = resumeEndlessAfterPick(this.endless);
+      if (themeEvent) {
+        this.events.push({ type: 'tower_theme', block: themeEvent.block, themeId: themeEvent.themeId });
+      }
+      this.pendingPicker = null;
+      this.phase = 'running';
+      this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
       return this.getState();
     }
 
@@ -1255,8 +1308,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   // ── 內部輔助方法 ──────────────────────────────────────────────────────────
 
   private isBankMode(): boolean {
-    // 原作 `get banking(){return this.difficulty.bank===1&&!this.isStory&&!this.endless}`；本模擬器尚無無盡模式。
-    return this.difficulty.bank === 1 && !this.config.isStory;
+    // 原作 `get banking(){return this.difficulty.bank===1&&!this.isStory&&!this.endless}`。
+    return this.difficulty.bank === 1 && !this.config.isStory && !this.endless;
   }
 
   private recomputeStats(initial: boolean): void {
@@ -1273,7 +1326,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       agiDexBuff: this.getBuffSnapshot().agiDex,
       easyMode: this.difficulty.easy === 1,
     });
-    this.stats = computed.stats;
+    this.stats = this.endless
+      ? applyTowerUpgradesToStats(computed.stats, this.endless.towerUps)
+      : computed.stats;
     this.derived = computed.derived;
     this.loadout = computed.loadout;
 
@@ -2161,6 +2216,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.events.push({ type: 'combo_tier', tier: comboRes.tier, count: comboRes.count });
     }
 
+    if (this.endless) {
+      registerEndlessKill(this.endless, monster.id);
+      this.events.push({
+        type: 'monster_die',
+        monsterId: monster.id,
+        defId: monster.defId,
+        tier: monster.tier,
+        x: monster.x,
+        y: monster.y,
+      });
+      return;
+    }
+
     // 角色局外 Base / Job EXP 累計（對齊 Iw.kill）
     if (!this.dead) {
       const stageCap = getStageMaxLevel(this.waveState.script.stageId) ?? Number.POSITIVE_INFINITY;
@@ -2644,7 +2712,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   private checkVictoryCondition(dtMs: number): void {
-    if (this.config.isStory) return;
+    if (this.config.isStory || this.endless) return;
     const allBossesSpawned = this.waveState.nextBossIndex >= this.waveState.script.bosses.length;
     const anyBossAlive = this.monsters.some((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'));
 
@@ -2706,8 +2774,193 @@ export class DefaultBattleSimulator implements BattleSimulator {
       runBalls: [...this.lootBalls],
       killsByMonster: { ...this.killsByMonster },
       damageBySkill: this.buildDamageLogSnapshot(),
+      ...(this.endless ? { endless: toEndlessSummary(this.endless) } : {}),
     };
     this.events.push({ type: 'battle_end', victory });
+  }
+
+  /** 推進無盡之塔樓層狀態機：intro/rest -> fight -> clear/fail -> 樓層選卡 -> 下一層與主題切換（對齊 bundle Xz）。 */
+  private tickEndless(dtMs: number, dtSec: number): void {
+    const endless = this.endless;
+    if (!endless || endless.state === 'done' || endless.state === 'pick') return;
+
+    if (endless.combo > 0) {
+      endless.comboLeftMs -= dtMs;
+      if (endless.comboLeftMs <= 0) {
+        endless.combo = 0;
+        endless.comboLeftMs = 0;
+      }
+    }
+
+    if (endless.state === 'intro' || endless.state === 'rest') {
+      endless.leftMs -= dtMs;
+      if (endless.leftMs <= 0) {
+        this.startEndlessFloor(endless);
+      }
+      return;
+    }
+
+    const spec = endless.spec;
+    // 1.5 秒後依序生成樓層頭目
+    if (
+      endless.bossesSpawned < spec.bosses.length &&
+      endless.leftMs <= (spec.seconds - spec.bossSpawnAfterSeconds) * 1000
+    ) {
+      const bossSpec = spec.bosses[endless.bossesSpawned]!;
+      const angle = (endless.bossesSpawned / Math.max(1, spec.bosses.length)) * Math.PI * 2 + this.rng() * 0.5;
+      const dist = 360;
+      const x = Math.max(64, Math.min(this.mapBounds.width - 64, this.playerX + Math.cos(angle) * dist));
+      const y = Math.max(64, Math.min(this.mapBounds.height - 64, this.playerY + Math.sin(angle) * dist));
+      this.spawnEndlessMonster(endless, bossSpec.id, bossSpec.kind, bossSpec.hp, bossSpec.damage, bossSpec.speedMultiplier, x, y);
+      endless.bossesSpawned += 1;
+    }
+
+    // 一般怪生成（依樓層主題池 Ps/hA 與 perSecond）
+    endless.leftMs -= dtMs;
+    if (spec.perSecond > 0 && spec.pool.length > 0) {
+      endless.spawnAcc = Math.min(3, endless.spawnAcc + dtSec * spec.perSecond);
+      let alive = this.monsters.reduce((n, m) => n + (m.dead ? 0 : 1), 0);
+      while (endless.spawnAcc >= 1 && alive < spec.maximumAlive) {
+        endless.spawnAcc -= 1;
+        const defId = spec.pool[Math.min(spec.pool.length - 1, Math.floor(this.rng() * spec.pool.length))]!;
+        const pt = pickSpawnPoint(this.playerX, this.playerY, this.mapBounds, 320, 560, this.rng);
+        this.spawnEndlessMonster(endless, defId, 'mob', spec.targetMonsterHp, spec.targetMonsterDamage, 1, pt.x, pt.y);
+        alive += 1;
+      }
+    }
+
+    const bossRemaining =
+      endless.bossesSpawned < spec.bosses.length ||
+      endless.bossIds.some((id) => this.monsters.some((m) => m.id === id && !m.dead));
+
+    if (spec.mvp && !bossRemaining) {
+      this.completeEndlessFloor(endless);
+      return;
+    }
+
+    if (endless.leftMs <= 0) {
+      if (bossRemaining) {
+        endless.failedReason = 'boss';
+        endless.state = 'done';
+        endless.announcementKey = '¡Los jefes siguen vivos! Fin de la partida';
+        this.finishBattle(false, false);
+      } else if (endless.floorScore < endless.quota) {
+        endless.failedReason = 'quota';
+        endless.state = 'done';
+        endless.announcementKey = '¡No has llegado a los puntos del piso! Fin de la partida';
+        this.finishBattle(false, false);
+      } else {
+        this.completeEndlessFloor(endless);
+      }
+    }
+  }
+
+  private startEndlessFloor(endless: MutableEndlessState): void {
+    const spec = endless.spec;
+    endless.state = 'fight';
+    endless.leftMs = spec.seconds * 1000;
+    endless.spawnAcc = 0;
+    endless.bossesSpawned = 0;
+    endless.bossIds = [];
+    endless.counted.clear();
+    endless.floorScore = 0;
+    endless.quota = spec.minimumScore;
+    if (spec.mvp && spec.bosses[0]) {
+      endless.announcementKey = '¡Piso {n}! ¡MVP {name} ha aparecido!';
+      endless.announcementArgs = { n: spec.floor, name: spec.bosses[0].id };
+    } else if (spec.bosses.length > 0) {
+      endless.announcementKey = '¡Piso {n}! ¡Jefes en camino!';
+      endless.announcementArgs = { n: spec.floor };
+    } else {
+      endless.announcementKey = '¡Piso {n}!';
+      endless.announcementArgs = { n: spec.floor };
+    }
+  }
+
+  private spawnEndlessMonster(
+    endless: MutableEndlessState,
+    defId: string,
+    kind: TowerKillKind,
+    targetHp: number,
+    targetDamage: number,
+    speedMult: number,
+    x: number,
+    y: number,
+  ): void {
+    const monster = createRuntimeMonster({
+      id: this.nextEntityId++,
+      defId,
+      x,
+      y,
+      elapsedSec: 0,
+      difficulty: this.difficulty,
+      stageTier: 1,
+      gemExpMult: 0,
+      elite: false,
+      speedMult,
+    });
+    if (!monster) return;
+    const hp = Math.max(1, Math.round(targetHp));
+    const dmg = Math.max(1, targetDamage);
+    monster.hp = hp;
+    monster.maxHp = hp;
+    monster.baseDamage = dmg;
+    monster.damage = dmg;
+    this.monsters.push(monster);
+    endless.counted.set(monster.id, kind);
+    if (kind !== 'mob') {
+      endless.bossIds.push(monster.id);
+      this.events.push({ type: 'boss_announce', defId: monster.defId, tier: kind, x, y });
+    }
+    this.events.push({
+      type: 'monster_spawn',
+      monsterId: monster.id,
+      defId: monster.defId,
+      tier: monster.tier,
+      elite: false,
+      x,
+      y,
+    });
+  }
+
+  private completeEndlessFloor(endless: MutableEndlessState): void {
+    const res = clearEndlessFloor(endless);
+    // 過層清怪並回復 25% 最大生命（對齊 bundle Uz = 0.25）
+    this.monsters = [];
+    const heal = Math.round(this.stats.maxHp * TOWER_RULES.healAfterFloor);
+    if (heal > 0 && !this.dead) {
+      this.hp = Math.min(this.stats.maxHp, this.hp + heal);
+      this.events.push({ type: 'heal', x: this.playerX, y: this.playerY, amount: heal });
+    }
+    this.events.push({ type: 'tower_floor_clear', floor: res.clearedFloor, points: res.points });
+
+    if (res.completedAll) {
+      this.finishBattle(true, false);
+      return;
+    }
+
+    // 過層發放 1 次樓層選卡，選完後切入 5 秒休息期並觸發新區塊主題事件
+    this.level += 1;
+    this.recomputeStats(false);
+    const choices = this.rollCurrentLevelChoices();
+    if (choices.length > 0) {
+      this.pendingPicker = createPickerState({
+        source: 'deity',
+        level: res.nextFloor,
+        choices,
+        rerollsLeft: this.perksLeft.reroll,
+        banishesLeft: this.perksLeft.banish,
+        focusesLeft: this.perksLeft.focus,
+        focusedIds: this.focusedIds,
+        banishedIds: this.banishedIds,
+      });
+      this.phase = 'picker';
+    } else {
+      const themeEvent = resumeEndlessAfterPick(endless);
+      if (themeEvent) {
+        this.events.push({ type: 'tower_theme', block: themeEvent.block, themeId: themeEvent.themeId });
+      }
+    }
   }
 }
 

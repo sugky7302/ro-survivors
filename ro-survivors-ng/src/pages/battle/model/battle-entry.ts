@@ -3,9 +3,11 @@ import { readAccountStash } from '@entities/account-stash';
 import { normalizeCharacter, type CharacterV1 } from '@entities/character';
 import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics } from '@entities/cosmetics';
 import { DEFAULT_DIFFICULTY, type DifficultyConfig } from '@entities/difficulty';
+import { getJob } from '@entities/job';
 import { PET_STORAGE_KEY, parsePetCollection } from '@entities/pet';
 import { readProgressValue } from '@entities/save-game';
 import { evaluateStageUnlockById, getSpecialStageById, getStageById, STAGES } from '@entities/stage';
+import { createTowerProgress, readTowerProgress, towerMaximumFloor } from '@entities/tower';
 import { computeCharacterGearScore } from '@widgets/character-panel';
 import type { StoragePort } from '@shared/lib/storage';
 import type { BattleInitConfig, BattleSummary } from './battle-state';
@@ -15,13 +17,30 @@ import { STORY_MAPS, type StoryId } from './story/story-data';
 export function battleConfig(
   storage: StoragePort, roster: readonly CharacterV1[], saved: CharacterV1,
   stageId: string, difficulty: DifficultyConfig, useIncense: boolean, resuming: boolean,
+  towerStartFloor?: number,
 ): BattleInitConfig | null {
   const character = normalizeCharacter(saved);
   const stash = readAccountStash(storage, roster);
   const story = isStoryId(stageId);
+  const endless = stageId === 'endless';
   const storyParent = STAGES.find((stage) => stage.story === stageId || (stage.storyOnly && stage.id === stageId));
   const stage = getStageById(stageId);
   if (!stage && !getSpecialStageById(stageId)) return null;
+
+  let towerMaxFloor: number | undefined;
+  let resolvedTowerFloor: number | undefined;
+  let towerProgress: ReturnType<typeof createTowerProgress> | undefined;
+  if (endless) {
+    const activeJob = getJob(character.promotion ?? character.job) ?? getJob(character.job);
+    const advanced = Boolean(character.promotion) || (activeJob?.rank ?? 1) >= 2;
+    const maxFloor = towerMaximumFloor({ advanced, defeatedMvpIds: character.mvpsDefeated ?? [] });
+    if (maxFloor <= 0) return null;
+    towerProgress = readTowerProgress(character['endless']) ?? createTowerProgress();
+    towerMaxFloor = maxFloor;
+    const requested = towerStartFloor ?? towerProgress.reached;
+    resolvedTowerFloor = Math.max(1, Math.min(maxFloor, Math.trunc(requested)));
+  }
+
   const gated = storyParent ?? stage;
   if (gated && !resuming) {
     const unlock = evaluateStageUnlockById({
@@ -35,9 +54,12 @@ export function battleConfig(
   );
   return {
     achievementProgress: achievements,
-    character, stash, stageId, difficulty: story ? DEFAULT_DIFFICULTY : difficulty, isStory: story, useIncense,
+    character, stash, stageId,
+    difficulty: story || endless ? DEFAULT_DIFFICULTY : difficulty,
+    isStory: story, useIncense,
     pets: parsePetCollection(readProgressValue(storage, PET_STORAGE_KEY)),
     wornCosmetics: wornCosmetics(parseCosmeticCollection(readProgressValue(storage, COSMETICS_STORAGE_KEY)), saved.id),
+    ...(endless ? { towerStartFloor: resolvedTowerFloor, towerMaxFloor, towerProgress } : {}),
   };
 }
 
@@ -54,5 +76,12 @@ export function battleRewards(summary: BattleSummary, completedStory?: string): 
     stage: summary.stageId, mvps, baseExp: summary.baseExpGained, jobExp: summary.jobExpGained,
     gear: summary.lootGear, cards: summary.lootCards, eggs: summary.lootEggs, jewels: summary.lootJewels,
     balls: summary.runBalls, kafra: summary.kafraEarned, killsBy: summary.killsByMonster, completedStory,
+    ...(summary.endless ? {
+      endless: {
+        highestClearedFloor: summary.endless.highestClearedFloor,
+        pointsEarned: summary.endless.pointsEarned,
+        score: summary.endless.score,
+      },
+    } : {}),
   };
 }

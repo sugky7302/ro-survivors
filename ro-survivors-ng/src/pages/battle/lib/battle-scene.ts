@@ -200,6 +200,7 @@ export class BattleScene {
   private readonly storyMarkers: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
   private cameraAngle = 0;
   private lastTime = 0;
+  private activeThemeId: string | null = null;
   private disposed = false;
 
   constructor(
@@ -226,6 +227,13 @@ export class BattleScene {
 
   isWalkable(x: number, y: number): boolean {
     return this.terrain?.isWalkable(x, y) ?? false;
+  }
+
+  /** 切換無盡之塔多主題地形（對齊原作 Xz.setTheme -> world3d.setGroundTheme / setArenaTheme）。 */
+  async setTerrainTheme(themeId: string): Promise<boolean> {
+    if (!this.terrain || this.disposed) return false;
+    this.activeThemeId = themeId;
+    return this.terrain.setTheme(themeId);
   }
 
   showStoryTargets(points: readonly { x: number; y: number; warp?: boolean }[]): void {
@@ -297,6 +305,11 @@ export class BattleScene {
     this.world.setCamera(camera);
     this.world.cameraRef.position.x += shake.x;
     this.world.cameraRef.position.y += shake.y;
+
+    const themeId = state.endless?.themeId;
+    if (themeId && themeId !== this.activeThemeId) {
+      void this.setTerrainTheme(themeId).catch(() => undefined);
+    }
 
     this.renderPlayer(state, ground, now);
     this.renderMonsters(state, now);
