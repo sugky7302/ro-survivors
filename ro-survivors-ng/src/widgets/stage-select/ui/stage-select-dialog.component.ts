@@ -15,7 +15,7 @@ import {
   signal,
 } from '@angular/core';
 import type { Character } from '@entities/character';
-import { DEFAULT_DIFFICULTY, type DifficultyConfig } from '@entities/difficulty';
+import { clearTier3Modifiers, DEFAULT_DIFFICULTY, TIER3_MODIFIER_MIN_STAGE_TIER, type DifficultyConfig } from '@entities/difficulty';
 import { getMonster, type MonsterDef } from '@entities/monster';
 import {
   STAGES,
@@ -102,7 +102,9 @@ interface StageRowVm {
         <section class="stg-detail">
           @if (selectedRow(); as row) {
             <div class="banner-box">
-              <img [src]="bannerUrl(row.stage.id)" alt="" (error)="onBannerError($event)" />
+              @for (stage of [row.stage]; track stage.id) {
+                <img [src]="bannerUrl(stage.id)" alt="" (error)="onBannerError($event)" />
+              }
               <div class="banner-overlay">
                 <h3>{{ row.stage.name | translate }}</h3>
                 <span>{{ row.stage.place | translate }} · Lv {{ row.stage.levels }} · Tier {{ row.stage.tier }}</span>
@@ -193,7 +195,7 @@ interface StageRowVm {
         </button>
         <span class="spacer"></span>
         @if (canSkipStory()) {
-          <button type="button" roButton (click)="onSkipStory()">
+          <button type="button" roButton data-action="skip-story" (click)="onSkipStory()">
             {{ 'Saltar historia' | translate }}
           </button>
         }
@@ -211,6 +213,7 @@ interface StageRowVm {
           type="button"
           roButton
           variant="primary"
+          data-action="depart"
           [disabled]="!canStartNormal()"
           (click)="onLaunch(false)"
         >
@@ -567,6 +570,7 @@ export class StageSelectDialogComponent {
   }
 
   onSkipStory(): void {
+    if (!this.canSkipStory()) return;
     const stage = this.selectedRow()?.stage;
     const storyId = stage?.story ?? (stage?.storyOnly ? stage.id : undefined);
     if (!storyId) return;
@@ -578,7 +582,9 @@ export class StageSelectDialogComponent {
     const row = this.selectedRow();
     if (!row || !row.unlock.unlocked || row.unlock.closed) return;
     if (isStory ? !(row.stage.story || row.stage.storyOnly) : !this.canStartNormal()) return;
-    const savedDiff = this.diffRepo.save(this.difficulty(), true);
+    const preferences = this.difficulty();
+    const pending = row.stage.tier >= TIER3_MODIFIER_MIN_STAGE_TIER ? preferences : clearTier3Modifiers(preferences);
+    const savedDiff = this.diffRepo.save(pending, true);
     this.difficulty.set(savedDiff);
     const stageId = isStory && row.stage.story ? row.stage.story : row.stage.id;
     this.launched.emit({ stageId, isStory, difficulty: savedDiff });

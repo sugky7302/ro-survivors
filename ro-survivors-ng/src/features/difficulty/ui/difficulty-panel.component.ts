@@ -133,20 +133,22 @@ const T3_DESC_ES: Readonly<Record<Tier3ModifierKey, string>> = {
 
         <label class="check-opt">
           <input
+            data-flag="bank"
             type="checkbox"
             [checked]="config().bank === 1"
             (change)="toggleFlag('bank', $event)"
           />
-          <span>Bank</span>
+          <span>{{ 'Subidas acumuladas' | translate }}</span>
         </label>
 
         <label class="check-opt">
           <input
+            data-flag="easy"
             type="checkbox"
             [checked]="config().easy === 1"
             (change)="toggleEasy($event)"
           />
-          <span>Easy</span>
+          <span>{{ 'Modo fácil' | translate }}</span>
         </label>
       </div>
 

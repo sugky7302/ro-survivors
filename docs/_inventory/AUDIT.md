@@ -80,22 +80,25 @@
 - 全部 5 條：無 `src/app/pwa`、無 Service Worker 註冊程式。
 
 ### B1 title-screen
-- 「離開標題後動畫停止釋放資源」「載入失敗顯示錯誤與重試」未見測試。
+- 已補（wave19）「B1 離開標題或選角時停止動畫並釋放兩張 Canvas 的繪圖空間」。
+- 已補（wave19）「B1 載入失敗顯示錯誤與重試，就緒後只要求進入選角一次」。
 
 ### B2 character-select
-- 「匯入後刷新欄位及摘要、頭像保留」未驗證。
+- 已補（wave19）「B2/B4 由選角匯入與再匯出 v1，刷新欄位與摘要，重開後保留頭像與偏好」。
 
 ### B3 character-create
-- 「八方向與六種動作」預覽動作未驗證。
+- 已補（wave19）「B3 建立角色的預覽可繪製八方向與六種動作，取消不建立角色」。
 
 ### B4 save-transfer
-- 「>16MiB／重複角色／重複欄位不寫入」「替換失敗回滾」部分驗證於 model，缺端到端。
+- 已補（wave19）「B4 檔案選擇拒絕檔案大於 16 MiB，且不寫入或備份」「B4 檔案選擇拒絕重複角色 ID，且不寫入或備份」「B4 檔案選擇拒絕重複角色欄位，且不寫入或備份」。
+- 已補（wave19）「B4 匯入前先備份，替換失敗時回滾全部舊值並顯示錯誤」。選角匯入與再匯出的流程測試見 B2。
 
 ### B5 settings
-- 「三處入口同一狀態」「分頁重設不覆蓋」未接線驗證。
+- 已補（wave19）「B5 依序開啟選角、廣場與戰鬥共用的設定視窗，讀取同一狀態且只重設目前分頁」。
 
 ### B6 news-legal-credits
-- 「語系切換相應文件」「發布文字反映單機版」部分。
+- 已補（wave19）「B6 法律聲明與製作名單隨語系顯示文件，未提供的語系使用英文」。
+- 已補（wave19）「B6 三語發布說明反映單機儲存與第三方素材，日文和葡文回退英文」「B6 新聞視窗開啟後清除紅點，切換語系更新發布文件並保留已讀」。
 
 ### B7 plaza
 - 「離開後…輸入監聽與預載釋放」未驗證。
@@ -171,10 +174,14 @@
 - 「素質計算機與 finalizeCombatStats 一致」已補（wave20）— `evaluateWikiCalculator`（`src/widgets/wiki/model/wiki.catalog.ts`）改為精確對齊原作 `jv()` / `MJ` / `P0` / `xr` / `xJ` / `VP` / `L9`（`main-B5fPZH1M.js` `@1011610`、`@1023638`；`soul_linker-JI7_ZzFw.js` `@2488481`），並以 6 組涵蓋 >50 軟上限、精煉裝備與一二轉職階的比對測試驗證與 `computeBattleStats` 完全一致（`src/pages/battle/model/wiki-stats-parity.spec.ts`、`src/widgets/wiki/model/wiki.catalog.spec.ts`）。
 
 ### E1 stage-select
-- 「12 關卡橫幅」「NEW 標記寫入」「跳過故事」部分。
+- 已補（wave19）「E1 顯示十二張關卡橫幅，鎖定關卡不能出發且不受上一張橫幅失敗影響」。
+- 已補（wave19）「E1 點閱新解鎖關卡後清除 NEW 並立即儲存該角色的已讀鍵」。
+- 已補（wave19）「E1 只有同帳號其他角色完成故事時才提供跳過故事，發出本機領獎事件」「E1 跳過沉船只發放一次所選武器與故事解鎖，不增加經驗或場次」。
 
 ### E2 difficulty
-- 「soloMax 2.5x」「Tier3 詞綴」「bank/easy」部分。
+- 已補（wave19）「E2 五項單機滑桿可達 soloMax，基礎倍率最高 2.5 倍並依節奏除算」。
+- 已補（wave19）「E2 只有 Tier 3 提供四項詞綴，啟用 easy 後停用並清除詞綴」。
+- 已補（wave19）「E2 出發保存 bank 與 easy，並清除低階關卡隱藏的 Tier 3 詞綴」。戰鬥端沿用既有 Bank 測試和 Easy 模式戰鬥規則。
 
 ### E3 story（未實作）
 - 無 commit 的 story feature（故事邏輯在 battle model，未單獨盤點）。
