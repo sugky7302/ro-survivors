@@ -147,17 +147,24 @@ describe('E7 波次與戰局期限', () => {
     expect(prontera.step(50, idle).wave.waveIndex).toBe(1);
   });
 
-  it('E7 MVP 限時到期觸發流星雨和敗北，關卡總期限尚未獨立觸發', () => {
-    // main Co.timeUp 回退 script.runLength+hostLag，Co.meteorRain 從期限開始。
+  it('E7 MVP 限時與普通關卡總期限到期皆觸發流星雨和敗北', () => {
+    // main Co.timeUp 回退 script.runLength+hostLag，Co.meteorRain 從期限開始（0s 預警、0.5s 特效、1.15s 落地）。
     const nextBoss = resolveStageScript('prontera').bosses.length;
     const fight = { nextBoss, hp: 1, bosses: [monster('mastering', 800, 52_000)] };
     const runDeadline = restore(config({ rng: () => 0 }), { ...fight, time: 899.95 });
-    const deadlineEvents = advance(runDeadline, 3000);
-    expect(runDeadline.getState().phase).toBe('running');
-    expect(deadlineEvents.some((event) => event.type === 'fx' && event.fx === 'str_meteor')).toBe(false);
+    const deadlineEvents = advance(runDeadline, 3500);
+    expect(deadlineEvents).toEqual(expect.arrayContaining([
+      { type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' },
+      expect.objectContaining({ type: 'fx', fx: 'tex_magic_target' }),
+      expect.objectContaining({ type: 'fx', fx: 'str_meteor' }),
+      expect.objectContaining({ type: 'damage', isPlayerTarget: true, skillId: 'hazard' }),
+      { type: 'battle_end', victory: false },
+    ]));
+    expect(runDeadline.getState().phase).toBe('defeat');
 
     const mvpDeadline = restore(config({ rng: () => 0 }), { ...fight, time: 839.95, mvpUntil: 840 });
-    expect(advance(mvpDeadline, 3000)).toEqual(expect.arrayContaining([
+    expect(advance(mvpDeadline, 3500)).toEqual(expect.arrayContaining([
+      { type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' },
       expect.objectContaining({ type: 'fx', fx: 'str_meteor' }),
       expect.objectContaining({ type: 'damage', isPlayerTarget: true, skillId: 'hazard' }),
       { type: 'battle_end', victory: false },
@@ -217,16 +224,18 @@ describe('E8 頭目通告、生命與限時擊殺', () => {
     expect(end.hp / end.maxHp).toBeLessThan(1);
   });
 
-  it('E8 MVP 未在期限內擊敗時進入狂暴，通告只發出一次', () => {
+  it('E8 MVP 期限到期發出流星雨通告一次（不狂暴頭目）', () => {
+    // main Co.meteorRain：期限到時發出流星雨通告，頭目狂暴改由同組頭目被擊殺觸發（Co.killEnemy）。
     const sim = restore(config(), {
       time: 839.9, nextBoss: resolveStageScript('prontera').bosses.length, mvpUntil: 840,
       bosses: [monster('mastering', 800, 52_000)],
     });
     expect(sim.step(50, idle).wave.mvpEnraged).toBe(false);
     const onDeadline = advance(sim, 50);
-    expect(onDeadline).toContainEqual(expect.objectContaining({ type: 'boss_enrage', defId: 'mastering' }));
-    expect(sim.getState().monsters[0]?.enraged).toBe(true);
-    expect(advance(sim, 500).filter((event) => event.type === 'boss_enrage')).toHaveLength(0);
+    expect(onDeadline).toContainEqual({ type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' });
+    expect(onDeadline.filter((event) => event.type === 'boss_enrage')).toHaveLength(0);
+    expect(sim.getState().monsters[0]?.enraged).toBe(false);
+    expect(advance(sim, 500).filter((event) => event.type === 'announce')).toHaveLength(0);
   });
 
   it('E8 擊殺 Mastering 寫入 MVP 統計，掉落並拾取專屬 4197 卡片', () => {
@@ -307,10 +316,14 @@ describe('E10 掉落與拾取', () => {
     expect(discount.getState().pickups).toHaveLength(0);
   });
 
-  it('E10 傳說裝備保留稀有度，目前仍只產生一般拾取事件', () => {
-    // main drop-reveal 的 reveals.shift() 取特殊掉落並顯示揭曉。
+  it('E10 傳說裝備保留稀有度並發出 drop_reveal 揭曉事件', () => {
+    // main Co.collect 進入 state="reveal" 並發送 onDrop；drop-reveal 依佇列顯示。
     const sim = restore(config(), { pickups: [{ kind: 'loot', x: center, y: center, ref: 1202, quality: 4 }] });
-    expect(advance(sim, 50)).toEqual([expect.objectContaining({ type: 'pickup', kind: 'gear', itemId: 1202 })]);
+    const events = advance(sim, 50);
+    expect(events).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: 'pickup', kind: 'gear', itemId: 1202 }),
+      expect.objectContaining({ type: 'drop_reveal', kind: 'gear', itemId: 1202, quality: 4, tier: 1 }),
+    ]));
     expect(sim.getState().loot.gear).toMatchObject([{ itemId: 1202, quality: 4 }]);
   });
 });

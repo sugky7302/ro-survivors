@@ -68,6 +68,8 @@ import type {
   BattlePickerState,
   BattlePlayerState,
   BattleProjectileState,
+  BattleRunItemSlotEntry,
+  BattleRunItemSlotId,
   BattleSimulator,
   BattleSkillDamageEntry,
   BattleSkillUpgradeEntry,
@@ -106,6 +108,7 @@ import {
   type TalentHookActionHost,
   type TalentHookRuntimeState,
 } from './talent-hooks';
+import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from './data/skill-specs.data';
 import {
   type RuntimePickup,
@@ -139,6 +142,7 @@ import {
   type WaveSpawnerState,
   createRuntimeMonster,
   createWaveSpawnerState,
+  enrageSiblingGroupBosses,
   pickSpawnPoint,
   resolveStageScript,
   tickWaveSpawner,
@@ -227,6 +231,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private elapsedMs = 0;
   private deathTimerMs = 0;
   private victoryGraceMs: number | null = null;
+  private lootUntilMs: number | null = null;
   private invulnMs = 0;
   private hitFlashMs = 0;
   private attackAnimMs = 0;
@@ -281,7 +286,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private skillSlots: string[] = [];
   private passives: Record<string, number> = {};
   private passiveRanks: Record<string, number> = {};
-  private runItems: Record<string, { stacks: number; vals: number[] }> = {};
+  /** 原作 `kp.slots`：以槽位 ID 為鍵的 Map，每格最多一件道具（`soul_linker-JI7_ZzFw.js` `@2590760`）。 */
+  private runItemSlots = new Map<
+    BattleRunItemSlotId,
+    { item: string; vals: number[]; quality: number }
+  >();
   private buffs: RuntimeBuff[] = [];
 
   // 選卡與成就 perk 剩餘次數
@@ -339,6 +348,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.elapsedMs = 0;
     this.deathTimerMs = 0;
     this.victoryGraceMs = null;
+    this.lootUntilMs = null;
     this.invulnMs = 0;
     this.hitFlashMs = 0;
     this.attackAnimMs = 0;
@@ -379,7 +389,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.skillSlots = [];
     this.passives = {};
     this.passiveRanks = {};
-    this.runItems = {};
+    this.runItemSlots.clear();
     this.buffs = [];
 
     this.banishedIds.clear();
@@ -550,6 +560,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         bounds: this.mapBounds,
         difficulty: this.difficulty,
         isStory: Boolean(this.config.isStory),
+        lootGraceActive: this.victoryGraceMs !== null,
         monsters: this.monsters,
         rng: this.rng,
         nextMonsterId: () => this.nextEntityId++,
@@ -574,14 +585,32 @@ export class DefaultBattleSimulator implements BattleSimulator {
         onBossEnrage: (monster) => {
           this.events.push({ type: 'boss_enrage', monsterId: monster.id, defId: monster.defId });
         },
+        onAnnounce: (key, args) => {
+          this.events.push({ type: 'announce', key, ...(args ? { args } : {}) });
+        },
         onHordeAnnounce: (durationMs) => {
           this.events.push({ type: 'horde_announce', durationMs });
         },
         onMeteorHurtPlayer: (hpFraction) => {
           this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true);
         },
+        onMeteorImpact: (mx, my, radius, hpFraction) => {
+          if (Math.hypot(this.playerX - mx, this.playerY - my) < radius) {
+            this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true);
+          }
+          // 原作 `Co.meteorRain`：落地時擊殺半徑內非頭目怪物（`h.def.boss || this.killEnemy(h)`）
+          for (const target of [...this.monsters]) {
+            if (target.dead || target.tier !== 'normal') continue;
+            if (Math.hypot(target.x - mx, target.y - my) <= radius) {
+              this.killMonster(target);
+            }
+          }
+        },
         emitFx: (x, y, radius, fx, durationMs) => {
           this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+        },
+        emitSfx: (sound, volume) => {
+          this.events.push({ type: 'sfx', sound, volume });
         },
       });
     }
@@ -735,9 +764,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stats: this.stats,
       skills: this.skills.map(toPublicSkillSlot),
       passives: { ...this.passiveRanks },
-      runItems: Object.fromEntries(
-        Object.entries(this.runItems).map(([id, e]) => [id, { stacks: e.stacks, vals: [...e.vals] }]),
-      ),
+      runItems: this.toItemKeyedRunItems(),
+      runItemSlots: this.toPublicRunItemSlots(),
+      needsSkillDeity: this.needsSkillDeity(),
       buffs: this.buffs.map(
         (b): BattleBuffState => ({
           id: b.id,
@@ -823,6 +852,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
             ? Math.round(this.waveState.mvpEnrageAtSec * 1000)
             : null,
         mvpEnraged: this.waveState.mvpEnraged,
+        lootUntilMs: this.lootUntilMs,
         kills: this.kills,
         bossKills: this.bossKills,
         killsByMonster: { ...this.killsByMonster },
@@ -1027,7 +1057,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   completeStory(): BattleState {
     if (this.config.isStory && !this.summary) {
       for (const pickup of this.pickups) {
-        if (!pickup.dead && pickup.kind !== 'chest') this.collectPickup(pickup);
+        if (!pickup.dead && pickup.kind !== 'chest') this.collectPickup(pickup, true);
       }
       this.finishBattle(true, false);
     }
@@ -1077,8 +1107,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   toSnapshot(savedAt = Date.now()): RunSnapshotV1 {
     const runItemMap = new Map<string, RunItemSnapshot>();
-    for (const [id, entry] of Object.entries(this.runItems)) {
-      runItemMap.set(id, { vals: [...entry.vals] });
+    for (const [slotId, entry] of this.runItemSlots) {
+      runItemMap.set(slotId, { item: entry.item, vals: [...entry.vals], quality: entry.quality });
     }
 
     const killsMap = new Map<string, number>(Object.entries(this.killsByMonster));
@@ -1256,11 +1286,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
       }
     }
 
-    // 還原局內道具
-    this.runItems = {};
-    for (const [id, entry] of restored.runItems) {
+    // 還原局內道具（相容原作槽位鍵 `{ item, vals, quality }` 與舊版道具鍵 `[itemId, { vals }]`）
+    this.runItemSlots.clear();
+    for (const [key, entry] of restored.runItems) {
       const vals = entry.vals.filter((v): v is number => typeof v === 'number');
-      this.runItems[id] = { stacks: vals.length, vals };
+      const rawItem = typeof entry['item'] === 'string' ? entry['item'] : key;
+      const rawQuality = typeof entry['quality'] === 'number' ? Math.max(0, Math.trunc(entry['quality'])) : 0;
+      const slotId = this.resolveRunItemSlot(key, rawItem);
+      if (slotId) {
+        this.runItemSlots.set(slotId, { item: rawItem, vals, quality: rawQuality });
+      }
     }
 
     // 還原戰利品與統計
@@ -1379,7 +1414,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       activePerks: this.config.activePerks,
       runLevel: this.level,
       passives: this.passives,
-      runItems: this.runItems,
+      runItems: this.toItemKeyedRunItems(),
       agiDexBuff: this.getBuffSnapshot().agiDex,
       easyMode: this.difficulty.easy === 1,
     });
@@ -2092,7 +2127,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
               this.spawnMonsterMinion(spawn.defId, spawn.x, spawn.y, spawn.hpMult);
             }
           }
-          this.bossSummonCdMs.set(m.id, specs[0]!.cooldownSec * 1000);
+          this.bossSummonCdMs.set(m.id, specs[0]!.cooldownSec * 1000 * m.bossBrainHaste);
         } else {
           this.bossSummonCdMs.set(m.id, cd);
         }
@@ -2267,6 +2302,23 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.bossKills += 1;
       if (monster.tier === 'mvp' && !this.mvpsDefeated.includes(monster.defId)) {
         this.mvpsDefeated.push(monster.defId);
+      }
+      // 同組頭目狂暴（對齊 `main-B5fPZH1M.js` `Co.killEnemy` `@636280` 與 `BossBrain.enrage` `@403887`）
+      const enragedSiblings = enrageSiblingGroupBosses(monster, this.monsters);
+      for (const { monster: sibling, brainEnraged } of enragedSiblings) {
+        if (brainEnraged) {
+          const prevCd = this.bossSummonCdMs.get(sibling.id);
+          if (prevCd !== undefined) {
+            this.bossSummonCdMs.set(sibling.id, prevCd * sibling.bossBrainHaste);
+          }
+          this.events.push({ type: 'announce', key: '¡Furia!' });
+        }
+        this.events.push({ type: 'boss_enrage', monsterId: sibling.id, defId: sibling.defId });
+        this.events.push({
+          type: 'announce',
+          key: '¡{name} se enfurece!',
+          args: { name: sibling.def.name },
+        });
       }
     }
 
@@ -2619,7 +2671,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return true;
   }
 
-  private collectPickup(p: RuntimePickup): void {
+  private collectPickup(p: RuntimePickup, silent = false): void {
     this.events.push({
       type: 'pickup',
       kind: p.kind,
@@ -2644,19 +2696,52 @@ export class DefaultBattleSimulator implements BattleSimulator {
           const gear = rollDroppedGearInstance({
             uid: `drop_${this.waveState.script.stageId}_${this.nextEntityId++}`,
             itemId: p.itemId,
-            quality: p.quality ?? 0,
+            quality: Math.max(0, p.quality ?? 0),
             tier: this.waveState.script.stageTier,
             itemLevel: Math.max(1, this.level),
             rng: this.rng,
           });
           this.lootGear.push(gear);
+          if (!silent) {
+            this.events.push({
+              type: 'drop_reveal',
+              id: gear.uid,
+              kind: 'gear',
+              itemId: gear.itemId,
+              quality: Math.max(0, gear.quality ?? 0),
+              tier: gear.tier,
+              affixes: gear.affixes,
+            });
+          }
         }
         break;
       case 'card':
-        if (p.itemId !== undefined) this.lootCards.push(p.itemId);
+        if (p.itemId !== undefined) {
+          this.lootCards.push(p.itemId);
+          if (!silent) {
+            this.events.push({
+              type: 'drop_reveal',
+              id: `card_${p.id}`,
+              kind: 'card',
+              itemId: p.itemId,
+              quality: Math.max(0, p.quality ?? 0),
+            });
+          }
+        }
         break;
       case 'egg':
-        if (p.itemId !== undefined) this.lootEggs.push(p.itemId);
+        if (p.itemId !== undefined) {
+          this.lootEggs.push(p.itemId);
+          if (!silent) {
+            this.events.push({
+              type: 'drop_reveal',
+              id: `egg_${p.id}`,
+              kind: 'egg',
+              itemId: p.itemId,
+              quality: Math.max(0, p.quality ?? 0),
+            });
+          }
+        }
         break;
       case 'jewel':
         if (p.jewelKey) this.lootJewels.push(p.jewelKey);
@@ -2694,6 +2779,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       easyMode: this.difficulty.easy === 1,
       banishedIds: this.banishedIds,
       focusedIds: this.focusedIds,
+      occupiedSlots: this.runItemSlots,
       rng: this.rng,
     });
   }
@@ -2756,14 +2842,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
       }
       case 'run_item': {
         const val = choice.amount ?? 0.1;
-        const entry = this.runItems[choice.targetId];
-        if (entry) {
-          entry.stacks += 1;
-          entry.vals.push(val);
-        } else {
-          this.runItems[choice.targetId] = { stacks: 1, vals: [val] };
+        const spec = RUN_ITEM_SPECS[choice.targetId];
+        const slotId = this.resolveRunItemSlot(spec?.slot ?? choice.descriptionKey, choice.targetId);
+        if (slotId) {
+          this.chooseRunItem(slotId, choice.targetId, val, choice.rarity);
+          this.recomputeStats(false);
         }
-        this.recomputeStats(false);
         break;
       }
       default:
@@ -2778,6 +2862,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     if (this.victoryGraceMs === null && allBossesSpawned && this.waveState.script.bosses.length > 0 && !anyBossAlive) {
       this.victoryGraceMs = VICTORY_LOOT_GRACE_SEC * 1000;
+      this.lootUntilMs = Math.round(this.elapsedMs + VICTORY_LOOT_GRACE_SEC * 1000);
       // 勝利後全圖吸取地上所有經驗與戰利品
       for (const p of this.pickups) {
         if (!p.dead && p.kind !== 'chest') {
@@ -2810,8 +2895,77 @@ export class DefaultBattleSimulator implements BattleSimulator {
       }));
   }
 
+  /** 原作 `kp.choose`（`soul_linker-JI7_ZzFw.js` `@2592836`）：同槽同物疊加與取最高品質；同槽異物直接替換。 */
+  private chooseRunItem(
+    slot: BattleRunItemSlotId,
+    itemId: string,
+    value: number,
+    quality: number,
+  ): void {
+    const existing = this.runItemSlots.get(slot);
+    if (existing && existing.item === itemId) {
+      existing.vals.push(value);
+      existing.quality = Math.max(existing.quality, quality);
+    } else {
+      this.runItemSlots.set(slot, { item: itemId, vals: [value], quality });
+    }
+  }
+
+  private resolveRunItemSlot(slotOrKey: string | undefined, itemId: string): BattleRunItemSlotId | null {
+    if (
+      slotOrKey === 'potion' ||
+      slotOrKey === 'elixir' ||
+      slotOrKey === 'blessing' ||
+      slotOrKey === 'dish' ||
+      slotOrKey === 'deity' ||
+      slotOrKey === 'skill'
+    ) {
+      return slotOrKey;
+    }
+    const spec = RUN_ITEM_SPECS[itemId];
+    return spec ? spec.slot : null;
+  }
+
+  private hasSkillDeity(): boolean {
+    if (this.runItemSlots.has('skill')) return true;
+    const deity = this.runItemSlots.get('deity');
+    return Boolean(deity && !RUN_ITEM_SPECS[deity.item]);
+  }
+
+  private needsSkillDeity(): boolean {
+    if (this.endless || this.level < 20 || this.hasSkillDeity()) return false;
+    return this.skills.some((s) => !s.isBasic);
+  }
+
+  private toItemKeyedRunItems(): Readonly<
+    Record<string, { readonly stacks: number; readonly vals: readonly number[]; readonly quality: number }>
+  > {
+    const out: Record<string, { readonly stacks: number; readonly vals: readonly number[]; readonly quality: number }> = {};
+    for (const entry of this.runItemSlots.values()) {
+      out[entry.item] = {
+        stacks: entry.vals.length,
+        vals: [...entry.vals],
+        quality: entry.quality,
+      };
+    }
+    return out;
+  }
+
+  private toPublicRunItemSlots(): Readonly<Partial<Record<BattleRunItemSlotId, BattleRunItemSlotEntry>>> {
+    const out: Partial<Record<BattleRunItemSlotId, BattleRunItemSlotEntry>> = {};
+    for (const [slotId, entry] of this.runItemSlots) {
+      out[slotId] = {
+        item: entry.item,
+        vals: [...entry.vals],
+        quality: entry.quality,
+      };
+    }
+    return out;
+  }
+
   private finishBattle(victory: boolean, aborted: boolean): void {
     this.phase = victory ? 'victory' : 'defeat';
+    this.lootUntilMs = null;
     this.pendingPicker = null;
     this.summary = {
       victory,

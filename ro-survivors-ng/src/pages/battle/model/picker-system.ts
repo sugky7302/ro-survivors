@@ -11,7 +11,12 @@ import { getStartSkill } from '@entities/job';
 import { getJobSkillPool } from '@entities/skill';
 
 import { RARITY_UPGRADE_MULTS } from './battle-constants';
-import type { BattlePickerChoice, BattlePickerState } from './battle-state';
+import type {
+  BattlePickerChoice,
+  BattlePickerState,
+  BattleRunItemSlotEntry,
+  BattleRunItemSlotId,
+} from './battle-state';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
 import { rollQualityIndex } from './loot-system';
@@ -231,23 +236,49 @@ export interface ChestPickerRollContext {
   readonly easyMode: boolean;
   readonly banishedIds: ReadonlySet<string>;
   readonly focusedIds: ReadonlySet<string>;
+  /** 原作 `kp.slots`：已佔槽位時該格只會骰出同一件道具以疊加精煉，不會出現同類第二件。 */
+  readonly occupiedSlots?: ReadonlyMap<BattleRunItemSlotId, BattleRunItemSlotEntry>;
   readonly rng: () => number;
 }
 
-/** 產生 3 張寶箱局內道具卡牌（藥水／靈藥／祝福，對齊 `Co.rollChest`） */
+const CHEST_ROLL_SLOTS: readonly Exclude<BattleRunItemSlotId, 'skill'>[] = [
+  'potion',
+  'elixir',
+  'blessing',
+  'dish',
+  'deity',
+];
+
+/** 產生 3 張寶箱局內道具卡牌（依 `soul_linker` `kp.roll` / `kp.rollSlot`：每格最多一件，已佔格僅骰該件精煉）。 */
 export function rollChestChoices(ctx: ChestPickerRollContext): BattlePickerChoice[] {
-  const slotGroups: Array<'potion' | 'elixir' | 'blessing'> = ['potion', 'elixir', 'blessing'];
-  const allSpecs = Object.values(RUN_ITEM_SPECS).filter(
-    (s) =>
-      (s.slot === 'potion' || s.slot === 'elixir' || s.slot === 'blessing') &&
-      !ctx.banishedIds.has(s.id),
-  );
+  const remainingSlots: Exclude<BattleRunItemSlotId, 'skill'>[] = [...CHEST_ROLL_SLOTS];
+  const allSpecs = Object.values(RUN_ITEM_SPECS);
+
+  const candidatesForSlot = (slot: Exclude<BattleRunItemSlotId, 'skill'>) => {
+    const existing = ctx.occupiedSlots?.get(slot);
+    if (existing && RUN_ITEM_SPECS[existing.item]) {
+      return ctx.banishedIds.has(existing.item) ? [] : [RUN_ITEM_SPECS[existing.item]!];
+    }
+    return allSpecs.filter((s) => s.slot === slot && !ctx.banishedIds.has(s.id));
+  };
 
   const picked: BattlePickerChoice[] = [];
-  const usedIds = new Set<string>();
-
-  for (const slot of slotGroups) {
-    const candidates = allSpecs.filter((s) => s.slot === slot && !usedIds.has(s.id));
+  while (picked.length < 3 && remainingSlots.length > 0) {
+    const slotWeights = remainingSlots.map((slot) =>
+      candidatesForSlot(slot).some((c) => ctx.focusedIds.has(c.id)) ? FOCUS_WEIGHT_MULTIPLIER : 1,
+    );
+    const totalSlotWeight = slotWeights.reduce((sum, w) => sum + w, 0);
+    let slotPick = ctx.rng() * totalSlotWeight;
+    let slotIdx = remainingSlots.length - 1;
+    for (let i = 0; i < remainingSlots.length; i++) {
+      slotPick -= slotWeights[i]!;
+      if (slotPick < 0) {
+        slotIdx = i;
+        break;
+      }
+    }
+    const slot = remainingSlots.splice(slotIdx, 1)[0]!;
+    const candidates = candidatesForSlot(slot);
     if (candidates.length === 0) continue;
 
     const totalWeight = candidates.reduce(
@@ -263,7 +294,6 @@ export function rollChestChoices(ctx: ChestPickerRollContext): BattlePickerChoic
         break;
       }
     }
-    usedIds.add(chosen.id);
 
     const rarity = rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
     const ratio = rarity / 4;

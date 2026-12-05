@@ -145,6 +145,16 @@ export interface BattleBuffState {
   readonly stacks: number;
 }
 
+/** 原作局內道具 6 個固定槽位 ID（`soul_linker` `uk` / `main` `Hi`）。 */
+export type BattleRunItemSlotId = 'potion' | 'elixir' | 'blessing' | 'dish' | 'deity' | 'skill';
+
+/** 單一局內道具槽位狀態（對齊 `kp.slots` Map 項目 `{ item, vals, quality }`）。 */
+export interface BattleRunItemSlotEntry {
+  readonly item: string;
+  readonly vals: readonly number[];
+  readonly quality: number;
+}
+
 /** 玩家即時戰鬥狀態 */
 export interface BattlePlayerState {
   readonly characterId: string;
@@ -186,7 +196,13 @@ export interface BattlePlayerState {
   readonly stats: BattlePlayerStats;
   readonly skills: readonly BattleSkillSlotState[];
   readonly passives: Readonly<Record<string, number>>;
-  readonly runItems: Readonly<Record<string, { readonly stacks: number; readonly vals: readonly number[] }>>;
+  readonly runItems: Readonly<
+    Record<string, { readonly stacks: number; readonly vals: readonly number[]; readonly quality?: number }>
+  >;
+  /** 原作槽位鍵局內道具表（每格最多 1 項，對齊 `kp.slots`）。 */
+  readonly runItemSlots: Readonly<Partial<Record<BattleRunItemSlotId, BattleRunItemSlotEntry>>>;
+  /** 是否已達 Lv 20 且可選擇技能 Deity（對齊 `Co.needsSkillDeity()`）。 */
+  readonly needsSkillDeity: boolean;
   readonly buffs: readonly BattleBuffState[];
 }
 
@@ -338,6 +354,8 @@ export interface BattleWaveState {
   readonly activeBossIds: readonly number[];
   readonly mvpEnrageAtMs: number | null;
   readonly mvpEnraged: boolean;
+  /** 勝利後 15 秒撿寶倒數截止時間（與 elapsedMs 同軸；非撿寶階段為 null）。 */
+  readonly lootUntilMs: number | null;
   readonly kills: number;
   readonly bossKills: number;
   readonly killsByMonster: Readonly<Record<string, number>>;
@@ -549,6 +567,11 @@ export type BattleEvent =
       readonly y: number;
     }
   | { readonly type: 'boss_enrage'; readonly monsterId: number; readonly defId: string }
+  | {
+      readonly type: 'announce';
+      readonly key: string;
+      readonly args?: Readonly<Record<string, string | number>>;
+    }
   | { readonly type: 'horde_announce'; readonly durationMs: number }
   | { readonly type: 'level_up'; readonly level: number }
   | {
@@ -558,6 +581,15 @@ export type BattleEvent =
       readonly y: number;
       readonly value: number;
       readonly itemId?: number;
+    }
+  | {
+      readonly type: 'drop_reveal';
+      readonly id: string;
+      readonly kind: 'gear' | 'card' | 'egg';
+      readonly itemId: number;
+      readonly quality: number;
+      readonly tier?: number;
+      readonly affixes?: GearInstance['affixes'];
     }
   | { readonly type: 'combo_tier'; readonly tier: number; readonly count: number }
   | { readonly type: 'revive'; readonly x: number; readonly y: number; readonly revivesLeft: number }

@@ -61,6 +61,8 @@ export interface RuntimeMonster {
   readonly tier: MonsterTier;
   readonly elite: boolean;
   readonly isT3Unit: boolean;
+  /** 頭目 AI 施放冷卻倍率（原作 `BossBrain.haste`，節慶同組狂暴降為 `0.55`）。 */
+  bossBrainHaste: number;
   enraged: boolean;
   x: number;
   y: number;
@@ -99,6 +101,29 @@ export interface MutableTelegraph {
   readonly arrowSpeed: number;
 }
 
+/** 進行中的排程流星（對齊 `Co.meteorRain`：0s 預警、0.5s 特效、1.15s 落地傷害）。 */
+export interface PendingMeteor {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly overSecAtSpawn: number;
+  elapsedMs: number;
+  fxEmitted: boolean;
+}
+
+/** 原作流星雨常數（`main-B5fPZH1M.js` `Co.meteorRain` `@578960`）。 */
+export const METEOR_FX_DELAY_SEC = 0.5;
+export const METEOR_IMPACT_DELAY_SEC = 1.15;
+export const METEOR_FX_DELAY_MS = 500;
+export const METEOR_IMPACT_DELAY_MS = 1150;
+export const METEOR_RADIUS = 112;
+
+/** 原作同組頭目狂暴常數（`main-B5fPZH1M.js` `Co.killEnemy` `@636280`、`BossBrain.enrage` `@403887`、`JF` `@396258`）。 */
+export const GROUP_BOSS_ENRAGE_SPEED_MULT = 1.2;
+export const GROUP_BOSS_ENRAGE_DAMAGE_MULT = 1.25;
+export const BOSS_BRAIN_ENRAGE_HASTE = 0.55;
+export const BOSS_BRAIN_ENRAGE_GROUPS: ReadonlySet<string> = new Set(['festival']);
+
 /** 波次生成器執行期狀態 */
 export interface WaveSpawnerState {
   readonly script: ResolvedStageScript;
@@ -110,6 +135,8 @@ export interface WaveSpawnerState {
   hordeRemainingMs: number;
   mvpEnrageAtSec: number | null;
   mvpEnraged: boolean;
+  meteorsOn: boolean;
+  pendingMeteors: PendingMeteor[];
   t3TotemTimerSec: number;
   t3PulseTimerSec: number;
   t3CasterTimerSec: number;
@@ -182,6 +209,8 @@ export function createWaveSpawnerState(
     hordeRemainingMs: 0,
     mvpEnrageAtSec: null,
     mvpEnraged: false,
+    meteorsOn: false,
+    pendingMeteors: [],
     t3TotemTimerSec: 60,
     t3PulseTimerSec: T3_TOTEM.every,
     t3CasterTimerSec: 75,
@@ -306,6 +335,7 @@ export function createRuntimeMonster(params: {
     tier: def.tier,
     elite: params.elite && !isBoss,
     isT3Unit: Boolean(params.isT3Unit),
+    bossBrainHaste: 1,
     enraged: false,
     x: params.x,
     y: params.y,
@@ -357,15 +387,21 @@ export interface SpawnTickHost {
   readonly bounds: BattleMapBounds;
   readonly difficulty: DifficultyConfig;
   readonly isStory: boolean;
+  /** 是否正處於勝利後 15 秒撿寶寬限期（寬限期內不觸發流星雨，對齊 `this.closeAt >= 0`）。 */
+  readonly lootGraceActive?: boolean;
   readonly monsters: readonly RuntimeMonster[];
   readonly rng: () => number;
   nextMonsterId(): number;
   addMonster(monster: RuntimeMonster): void;
   onBossAnnounce(defId: string, tier: 'mini' | 'mvp', x: number, y: number): void;
   onBossEnrage(monster: RuntimeMonster): void;
+  onAnnounce?(key: string, args?: Readonly<Record<string, string | number>>): void;
   onHordeAnnounce(durationMs: number): void;
   onMeteorHurtPlayer(rawDamage: number): void;
+  /** 流星 1.15 秒落地結算（同時傷害玩家與擊殺半徑內非頭目怪物，對齊 `Co.meteorRain`）。 */
+  onMeteorImpact?(x: number, y: number, radius: number, hpFraction: number): void;
   emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
+  emitSfx?(sound: string, volume?: number): void;
 }
 
 /** 推進單步波次生成、頭目排程、精英、獸潮、MVP 狂暴與 Tier 3 修飾詞（對齊 `Co.spawn`） */
@@ -406,20 +442,36 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     }
   }
 
-  // 3. MVP 狂暴與限時流星雨（對齊 `Co.meteorRain`）
-  if (state.mvpEnrageAtSec !== null && elapsedSec >= state.mvpEnrageAtSec) {
-    if (!state.mvpEnraged) {
-      state.mvpEnraged = true;
-      for (const m of host.monsters) {
-        if (!m.dead && m.tier === 'mvp') {
-          m.enraged = true;
-          m.speedMult *= 1.3;
-          m.damage = Math.round(m.damage * 1.5);
-          host.onBossEnrage(m);
-        }
-      }
+  // 3. 推進排程中的流星雨（0s 預警 → 0.5s 特效 → 1.15s 落地傷害與擊殺非頭目，對齊 `Co.meteorRain`）
+  const dtMs = Math.round(dtSec * 1000);
+  for (let i = state.pendingMeteors.length - 1; i >= 0; i--) {
+    const meteor = state.pendingMeteors[i]!;
+    meteor.elapsedMs += dtMs;
+    if (!meteor.fxEmitted && meteor.elapsedMs >= METEOR_FX_DELAY_MS) {
+      meteor.fxEmitted = true;
+      host.emitFx(meteor.x, meteor.y, meteor.radius, 'str_meteor', 650);
+      host.emitSfx?.('meteor', 0.4);
     }
-    const overSec = elapsedSec - state.mvpEnrageAtSec;
+    if (meteor.elapsedMs >= METEOR_IMPACT_DELAY_MS) {
+      const hpFraction = 0.15 + meteor.overSecAtSpawn * 0.02;
+      if (host.onMeteorImpact) {
+        host.onMeteorImpact(meteor.x, meteor.y, meteor.radius, hpFraction);
+      } else if (Math.hypot(host.playerX - meteor.x, host.playerY - meteor.y) < meteor.radius) {
+        host.onMeteorHurtPlayer(hpFraction);
+      }
+      state.pendingMeteors.splice(i, 1);
+    }
+  }
+
+  // 3b. 限時到期觸發流星雨（對齊 `Co.timeUp`：`mvpUntil >= 0 ? mvpUntil : script.runLength`；發流星雨通告，不狂暴頭目）
+  const timeUpSec = state.mvpEnrageAtSec !== null ? state.mvpEnrageAtSec : script.runLengthSec;
+  if (!host.isStory && !host.lootGraceActive && elapsedSec >= timeUpSec) {
+    if (!state.meteorsOn) {
+      state.meteorsOn = true;
+      state.mvpEnraged = true;
+      host.onAnnounce?.('¡Se acabó el tiempo! Lluvia de meteoritos');
+    }
+    const overSec = Math.max(0, elapsedSec - timeUpSec);
     state.meteorAcc += dtSec * Math.min(6, 1.5 + overSec / 8);
     while (state.meteorAcc >= 1) {
       state.meteorAcc -= 1;
@@ -427,11 +479,15 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       const dist = rng() < 0.5 ? 0 : 60 + rng() * 220;
       const mx = host.playerX + Math.cos(angle) * dist;
       const my = host.playerY + Math.sin(angle) * dist;
-      const radius = 112;
-      host.emitFx(mx, my, radius, 'str_meteor', 650);
-      if (Math.hypot(host.playerX - mx, host.playerY - my) < radius) {
-        host.onMeteorHurtPlayer(0.15 + overSec * 0.02);
-      }
+      host.emitFx(mx, my, METEOR_RADIUS, 'tex_magic_target', METEOR_IMPACT_DELAY_MS);
+      state.pendingMeteors.push({
+        x: mx,
+        y: my,
+        radius: METEOR_RADIUS,
+        overSecAtSpawn: overSec,
+        elapsedMs: 0,
+        fxEmitted: false,
+      });
     }
   }
 
@@ -528,12 +584,41 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   }
 }
 
+/**
+ * 同組頭目被擊殺時，狂暴其餘存活同組頭目（對齊 `main-B5fPZH1M.js` `Co.killEnemy` `@636280` 與 `BossBrain.enrage` `@403887`）：
+ * - 移速 ×1.2、傷害 ×1.25（疊乘）
+ * - 若群組屬於 `JF`（`festival`），呼叫 `bossBrains.enrage`：`bossBrainHaste = Math.min(haste, 0.55)` 並回傳 `brainEnraged: true`
+ */
+export function enrageSiblingGroupBosses(
+  deadBoss: RuntimeMonster,
+  allMonsters: readonly RuntimeMonster[],
+): readonly { readonly monster: RuntimeMonster; readonly brainEnraged: boolean }[] {
+  const group = deadBoss.def.group;
+  if (!group) return [];
+  const results: { readonly monster: RuntimeMonster; readonly brainEnraged: boolean }[] = [];
+  for (const sibling of allMonsters) {
+    if (sibling === deadBoss || sibling.dead) continue;
+    if (sibling.tier !== 'mini' && sibling.tier !== 'mvp') continue;
+    if (sibling.def.group !== group) continue;
+    sibling.speedMult *= GROUP_BOSS_ENRAGE_SPEED_MULT;
+    sibling.baseDamage = Math.max(1, Math.round(sibling.baseDamage * GROUP_BOSS_ENRAGE_DAMAGE_MULT));
+    recomputeMonsterT3Damage(sibling);
+    const wasBrainEnraged = sibling.enraged && sibling.bossBrainHaste <= BOSS_BRAIN_ENRAGE_HASTE;
+    sibling.enraged = true;
+    const brainEnraged = !wasBrainEnraged && BOSS_BRAIN_ENRAGE_GROUPS.has(group);
+    if (brainEnraged) {
+      sibling.bossBrainHaste = Math.min(sibling.bossBrainHaste, BOSS_BRAIN_ENRAGE_HASTE);
+    }
+    results.push({ monster: sibling, brainEnraged });
+  }
+  return results;
+}
+
 /** 重新計算受 Tier 3 revenge / totem 增益影響的怪物傷害（對齊 main `Tp(a)`） */
 export function recomputeMonsterT3Damage(m: RuntimeMonster): void {
   const revMult = m.statuses.revengeMs > 0 ? 1 + T3_REVENGE.buff : 1;
   const totMult = m.statuses.totemArmorMs > 0 ? 1 + T3_TOTEM.buff : 1;
-  const enrageMult = m.enraged ? 1.5 : 1;
-  m.damage = Math.max(1, Math.round(m.baseDamage * revMult * totMult * enrageMult));
+  m.damage = Math.max(1, Math.round(m.baseDamage * revMult * totMult));
 }
 
 /** 觸發 Tier 3 復仇（revenge）死亡擴散（對齊 main `Sz.onDeath`） */
