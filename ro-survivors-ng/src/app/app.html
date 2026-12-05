@@ -1,2 +1,13 @@
 <router-outlet />
 <ro-overlay-host />
+
+@if (pwa.available()) {
+  <ro-window class="pwa-update" role="region" [attr.aria-label]="'Versión nueva' | translate"
+    [windowTitle]="'Versión nueva' | translate">
+    <p>{{ 'Hay una versión nueva del juego. Recarga la página para ponerla: se descarga en la portada y vuelves a entrar.' | translate }}</p>
+    <div class="pwa-actions">
+      <button roButton type="button" (click)="pwa.defer()">{{ 'Más tarde' | translate }}</button>
+      <button roButton type="button" variant="primary" (click)="pwa.requestUpdate()">{{ 'Recargar' | translate }}</button>
+    </div>
+  </ro-window>
+}
