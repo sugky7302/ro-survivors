@@ -1,0 +1,416 @@
+/**
+ * 天賦樹純規則函式：血統預算、同分支每層 5 點門檻、雙前置檢查、路線互斥、二轉單專精鎖定、加點／退點／正規化與專精重置。
+ * 來源對齊：soul_linker-JI7_ZzFw.js (e5, n5, a5, t5, OK, FQ, o5, VK, K1, UK, BQ, WK, s5, KK, jQ, IQ, HQ)
+ * 及 main-B5fPZH1M.js (Sb = 200)。
+ */
+
+import {
+  SPEC_RESET_KAFRA_COST,
+  TALENT_BRANCHES_BY_JOB,
+  TALENT_JOB_META,
+  TALENT_MIN_COLUMNS,
+  TALENT_POINTS_PER_ROW,
+  TALENT_RANK_POINT_CAPS,
+} from './data/talent-branches.data';
+import { TALENT_CATALOG } from './data/talents.data';
+import type {
+  TalentAllocationMap,
+  TalentBranchDefinition,
+  TalentNodeDefinition,
+  TalentSpecResetResult,
+} from './types';
+
+const JOB_TALENTS_CACHE = new Map<string, readonly TalentNodeDefinition[]>();
+
+/** 取得職業所屬血統陣列（由基礎職業至當前職業，對應 bundle Wd） */
+export function getJobLineage(jobId: string): readonly string[] {
+  const meta = TALENT_JOB_META[jobId];
+  if (!meta) return [jobId];
+  return meta.base ? [...getJobLineage(meta.base), meta.id] : [meta.id];
+}
+
+/** 取得單一天賦節點靜態定義 */
+export function getTalentById(talentId: string): TalentNodeDefinition | undefined {
+  return TALENT_CATALOG[talentId];
+}
+
+/** 取得指定職業的 3 條天賦分支定義 */
+export function getJobBranches(jobId: string): readonly TalentBranchDefinition[] {
+  return TALENT_BRANCHES_BY_JOB[jobId] ?? [];
+}
+
+/** 取得指定職業的全部天賦節點清單（對應 bundle gm） */
+export function getJobTalents(jobId: string): readonly TalentNodeDefinition[] {
+  const cached = JOB_TALENTS_CACHE.get(jobId);
+  if (cached) return cached;
+  const list = Object.values(TALENT_CATALOG).filter((node) => node.job === jobId);
+  JOB_TALENTS_CACHE.set(jobId, list);
+  return list;
+}
+
+/** 取得天賦在指定等級（預設 1）的正體中文描述 */
+export function getTalentDescription(node: TalentNodeDefinition, rank: number = 1): string {
+  if (node.descriptions.length === 0) return '';
+  const idx = Math.max(0, Math.min(node.descriptions.length - 1, Math.trunc(rank) - 1));
+  return node.descriptions[idx] ?? '';
+}
+
+/** 計算指定職業與分支的已投資總點數（對應 bundle e5） */
+export function getBranchSpentPoints(
+  jobId: string,
+  branch: number,
+  allocations: TalentAllocationMap,
+): number {
+  let sum = 0;
+  for (const node of getJobTalents(jobId)) {
+    if (node.branch === branch) {
+      sum += allocations[node.id] ?? 0;
+    }
+  }
+  return sum;
+}
+
+/** 計算同一職業、同一分支且 row >= node.row 的已投資點數（對應 bundle n5） */
+export function getSpentPointsFromRow(
+  node: TalentNodeDefinition,
+  allocations: TalentAllocationMap,
+): number {
+  let sum = 0;
+  for (const other of getJobTalents(node.job)) {
+    if (other.branch === node.branch && other.row >= node.row) {
+      sum += allocations[other.id] ?? 0;
+    }
+  }
+  return sum;
+}
+
+/** 計算配點表中總已投資點數，可選擇僅統計特定職業（對應 bundle a5） */
+export function getTotalSpentPoints(
+  allocations: TalentAllocationMap,
+  jobFilter?: string,
+): number {
+  let total = 0;
+  for (const [id, pts] of Object.entries(allocations)) {
+    if (pts <= 0) continue;
+    if (!jobFilter || TALENT_CATALOG[id]?.job === jobFilter) {
+      total += pts;
+    }
+  }
+  return total;
+}
+
+/**
+ * 計算指定職業頁籤可用的總天賦點數預算（對應 bundle t5）。
+ * 當前職業的預算等於 jobLevel；前置職業（如二轉回頭點一轉樹）享有該階級滿額上限（50）。
+ */
+export function getTalentPointsBudget(
+  currentJobId: string,
+  jobLevel: number,
+  targetJobId: string = currentJobId,
+): number {
+  if (targetJobId === currentJobId) {
+    return Math.max(0, Math.trunc(jobLevel));
+  }
+  if (!getJobLineage(currentJobId).includes(targetJobId)) {
+    return 0;
+  }
+  const rank = TALENT_JOB_META[targetJobId]?.rank ?? 1;
+  return TALENT_RANK_POINT_CAPS[rank] ?? 0;
+}
+
+/** 計算指定職業頁籤剩餘可配點數（對應 bundle OK） */
+export function getRemainingTalentPoints(
+  currentJobId: string,
+  jobLevel: number,
+  allocations: TalentAllocationMap,
+  targetJobId: string = currentJobId,
+): number {
+  const budget = getTalentPointsBudget(currentJobId, jobLevel, targetJobId);
+  const spent = getTotalSpentPoints(allocations, targetJobId);
+  return Math.max(0, budget - spent);
+}
+
+/** 檢查配點表是否存在非所屬血統職業節點或超出點數預算（對應 bundle FQ） */
+export function hasInvalidJobOrOverBudget(
+  currentJobId: string,
+  jobLevel: number,
+  allocations: TalentAllocationMap,
+): boolean {
+  const lineage = getJobLineage(currentJobId);
+  for (const [id, pts] of Object.entries(allocations)) {
+    if (pts <= 0) continue;
+    const node = TALENT_CATALOG[id];
+    if (!node || !lineage.includes(node.job)) return true;
+  }
+  return lineage.some(
+    (jobId) => getTotalSpentPoints(allocations, jobId) > getTalentPointsBudget(currentJobId, jobLevel, jobId),
+  );
+}
+
+/** 檢查節點是否滿足所在列的點數門檻（同分支前置列總點數 >= row * 5，對應 bundle o5） */
+export function meetsRowRequirement(
+  node: TalentNodeDefinition,
+  allocations: TalentAllocationMap,
+): boolean {
+  return (
+    getBranchSpentPoints(node.job, node.branch, allocations) -
+      getSpentPointsFromRow(node, allocations) >=
+    node.row * TALENT_POINTS_PER_ROW
+  );
+}
+
+/** 取得節點的所有前置天賦 ID（req / req2，對應 bundle VK） */
+export function getPrerequisiteIds(node: TalentNodeDefinition): readonly string[] {
+  const reqs: string[] = [];
+  if (node.req) reqs.push(node.req);
+  if (node.req2) reqs.push(node.req2);
+  return reqs;
+}
+
+/** 檢查節點所有前置天賦是否皆已點滿 maxRank（對應 bundle K1） */
+export function meetsPrerequisites(
+  node: TalentNodeDefinition,
+  allocations: TalentAllocationMap,
+): boolean {
+  return getPrerequisiteIds(node).every((reqId) => {
+    const reqNode = TALENT_CATALOG[reqId];
+    return (allocations[reqId] ?? 0) >= (reqNode?.maxRank ?? 0);
+  });
+}
+
+/** 檢查二轉單分支專精鎖定（一轉職業不鎖定；二轉已鎖 spec 時僅允許該分支，對應 bundle UK） */
+export function meetsSpecConstraint(
+  node: TalentNodeDefinition,
+  lockedSpec?: number,
+): boolean {
+  const rank = TALENT_JOB_META[node.job]?.rank ?? 1;
+  return rank < 2 || lockedSpec === undefined || lockedSpec === node.branch;
+}
+
+/** 計算指定職業天賦樹的顯示欄數（至少 4 欄，對應 bundle BQ） */
+export function getTalentTreeColumns(jobId: string): number {
+  let maxCol = TALENT_MIN_COLUMNS;
+  for (const node of getJobTalents(jobId)) {
+    const needed = Math.ceil(node.col) + 1;
+    if (needed > maxCol) maxCol = needed;
+  }
+  return maxCol;
+}
+
+/**
+ * 檢查互斥路線衝突（對應 bundle WK）。
+ * 同職業同分支且 `path` 最後一個 `.` 之前前綴相同、完整 `path` 不同且已投資點數 > 0 時回傳衝突路線名。
+ */
+export function getConflictingPath(
+  node: TalentNodeDefinition,
+  allocations: TalentAllocationMap,
+): string | null {
+  if (!node.path) return null;
+  const dotIdx = node.path.lastIndexOf('.');
+  const prefix = dotIdx >= 0 ? node.path.slice(0, dotIdx) : '';
+  for (const other of getJobTalents(node.job)) {
+    if (
+      other.branch !== node.branch ||
+      !other.path ||
+      other.path === node.path ||
+      (allocations[other.id] ?? 0) <= 0
+    ) {
+      continue;
+    }
+    const otherDot = other.path.lastIndexOf('.');
+    const otherPrefix = otherDot >= 0 ? other.path.slice(0, otherDot) : '';
+    if (otherPrefix === prefix) {
+      return other.path;
+    }
+  }
+  return null;
+}
+
+/** 檢查節點是否無路線衝突（對應 bundle s5） */
+export function hasNoPathConflict(
+  node: TalentNodeDefinition,
+  allocations: TalentAllocationMap,
+): boolean {
+  return getConflictingPath(node, allocations) === null;
+}
+
+/** 判斷目前是否可對指定天賦節點加 1 點（對應 bundle KK） */
+export function canAllocateTalent(
+  node: TalentNodeDefinition,
+  currentJobId: string,
+  jobLevel: number,
+  allocations: TalentAllocationMap,
+  lockedSpec?: number,
+): boolean {
+  return (
+    meetsSpecConstraint(node, lockedSpec) &&
+    hasNoPathConflict(node, allocations) &&
+    (allocations[node.id] ?? 0) < node.maxRank &&
+    getRemainingTalentPoints(currentJobId, jobLevel, allocations, node.job) > 0 &&
+    meetsRowRequirement(node, allocations) &&
+    meetsPrerequisites(node, allocations)
+  );
+}
+
+/**
+ * 判斷目前是否可對指定天賦節點退 1 點（對應 bundle jQ）。
+ * 退點後同分支內所有已點節點必須仍滿足列點數門檻與前置滿級條件。
+ */
+export function canDeallocateTalent(
+  node: TalentNodeDefinition,
+  allocations: TalentAllocationMap,
+): boolean {
+  const current = allocations[node.id] ?? 0;
+  if (current <= 0) return false;
+  const next: Record<string, number> = { ...allocations, [node.id]: current - 1 };
+  return getJobTalents(node.job)
+    .filter((other) => other.branch === node.branch && (next[other.id] ?? 0) > 0)
+    .every(
+      (other) =>
+        getBranchSpentPoints(node.job, node.branch, next) - getSpentPointsFromRow(other, next) >=
+          other.row * TALENT_POINTS_PER_ROW && meetsPrerequisites(other, next),
+    );
+}
+
+/** 純函式執行加 1 點，若為二轉首次配點同時回傳鎖定的專精分支索引 */
+export function allocateTalent(
+  talentId: string,
+  currentJobId: string,
+  jobLevel: number,
+  allocations: TalentAllocationMap,
+  lockedSpec?: number,
+): { readonly changed: boolean; readonly talents: Record<string, number>; readonly spec: number | undefined } {
+  const node = TALENT_CATALOG[talentId];
+  if (!node || !canAllocateTalent(node, currentJobId, jobLevel, allocations, lockedSpec)) {
+    return { changed: false, talents: { ...allocations }, spec: lockedSpec };
+  }
+  const next: Record<string, number> = {
+    ...allocations,
+    [talentId]: (allocations[talentId] ?? 0) + 1,
+  };
+  const rank = TALENT_JOB_META[node.job]?.rank ?? 1;
+  const nextSpec = rank >= 2 && lockedSpec === undefined ? node.branch : lockedSpec;
+  return { changed: true, talents: next, spec: nextSpec };
+}
+
+/** 純函式執行退 1 點（點數降為 0 時移除該鍵） */
+export function deallocateTalent(
+  talentId: string,
+  allocations: TalentAllocationMap,
+): { readonly changed: boolean; readonly talents: Record<string, number> } {
+  const node = TALENT_CATALOG[talentId];
+  if (!node || !canDeallocateTalent(node, allocations)) {
+    return { changed: false, talents: { ...allocations } };
+  }
+  const next: Record<string, number> = { ...allocations };
+  const remaining = (next[talentId] ?? 0) - 1;
+  if (remaining > 0) {
+    next[talentId] = remaining;
+  } else {
+    delete next[talentId];
+  }
+  return { changed: true, talents: next };
+}
+
+/**
+ * 依階級與列序逐點重放驗證，過濾並修剪不合法的輸入配點（對應 bundle IQ）。
+ */
+export function sanitizeTalentAllocations(
+  entries: readonly (readonly [string, number])[],
+  currentJobId: string,
+  jobLevel: number,
+  lockedSpec?: number,
+): Record<string, number> {
+  const valid = entries
+    .filter(([id, pts]) => !!TALENT_CATALOG[id] && Number.isInteger(pts) && pts > 0)
+    .map(([id, pts]) => [id, pts] as const);
+
+  valid.sort(([idA], [idB]) => {
+    const a = TALENT_CATALOG[idA]!;
+    const b = TALENT_CATALOG[idB]!;
+    const rankA = TALENT_JOB_META[a.job]?.rank ?? 1;
+    const rankB = TALENT_JOB_META[b.job]?.rank ?? 1;
+    return rankA - rankB || a.row - b.row;
+  });
+
+  const out: Record<string, number> = {};
+  let progressed = true;
+  while (progressed) {
+    progressed = false;
+    for (const [id, target] of valid) {
+      const node = TALENT_CATALOG[id]!;
+      while ((out[id] ?? 0) < target && canAllocateTalent(node, currentJobId, jobLevel, out, lockedSpec)) {
+        out[id] = (out[id] ?? 0) + 1;
+        progressed = true;
+      }
+    }
+  }
+  return out;
+}
+
+/** 驗證整個配點表的每一筆點數皆合法（對應 bundle HQ） */
+export function isAllocationTreeValid(allocations: TalentAllocationMap): boolean {
+  for (const [id, pts] of Object.entries(allocations)) {
+    if (pts <= 0) continue;
+    const node = TALENT_CATALOG[id];
+    if (
+      !node ||
+      pts > node.maxRank ||
+      !meetsRowRequirement(node, allocations) ||
+      !meetsPrerequisites(node, allocations) ||
+      !hasNoPathConflict(node, allocations)
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** 重置指定職業頁籤的所有天賦配點（保留其他職業血統的配點） */
+export function resetJobTalents(
+  allocations: TalentAllocationMap,
+  jobId: string,
+): Record<string, number> {
+  const next: Record<string, number> = {};
+  for (const [id, pts] of Object.entries(allocations)) {
+    if (pts > 0 && TALENT_CATALOG[id]?.job !== jobId) {
+      next[id] = pts;
+    }
+  }
+  return next;
+}
+
+/**
+ * 重置二轉專精鎖定（消耗 200 卡普拉點數，清除該二轉職業全部天賦並解除 spec 鎖定）。
+ */
+export function resetSpecialization(
+  allocations: TalentAllocationMap,
+  promotionJobId: string,
+  kafra: number,
+  lockedSpec: number | undefined,
+): TalentSpecResetResult {
+  if (lockedSpec === undefined) {
+    return {
+      ok: false,
+      reason: 'no_spec_to_reset',
+      kafraRemaining: kafra,
+      talents: { ...allocations },
+      spec: undefined,
+    };
+  }
+  if (kafra < SPEC_RESET_KAFRA_COST) {
+    return {
+      ok: false,
+      reason: 'insufficient_kafra',
+      kafraRemaining: kafra,
+      talents: { ...allocations },
+      spec: undefined,
+    };
+  }
+  return {
+    ok: true,
+    kafraRemaining: kafra - SPEC_RESET_KAFRA_COST,
+    talents: resetJobTalents(allocations, promotionJobId),
+    spec: undefined,
+  };
+}
