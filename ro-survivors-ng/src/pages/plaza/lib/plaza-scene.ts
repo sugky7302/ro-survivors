@@ -8,6 +8,7 @@ import {
   type SpriteFrameRect,
 } from '@shared/lib/world-renderer';
 import {
+  getSpriteFrameEntry,
   loadSpriteAsset,
   resolveManifestMapUrl,
   type AssetManifest,
@@ -21,22 +22,16 @@ import type { PlazaPoint } from '../model/town-engine';
 const WORLD_WIDTH = 4096;
 const WORLD_HEIGHT = 4096;
 
-/** 依動作、方向與影格計數取出精靈影格矩形（缺省回 idle 首幀）。 */
+/** 依動作、方向與影格計數取出精靈影格矩形（使用原作紙娃娃動作表 getSpriteFrameEntry）。 */
 export function spriteFrame(
   asset: SpriteAsset,
   action: string,
   direction: number,
   tick: number,
 ): SpriteFrameRect | undefined {
-  const data: SpriteData = asset.data;
-  const animation = data.actions[action] ?? data.actions['idle'] ?? Object.values(data.actions)[0];
-  if (!animation) return undefined;
-  const dirs = animation.dirs;
-  const sequence = dirs[((direction % dirs.length) + dirs.length) % dirs.length] ?? dirs[0];
-  if (!sequence?.length) return undefined;
-  const entry = sequence[tick % sequence.length];
-  const frameIndex = Array.isArray(entry) ? (entry[0] ?? 0) : (entry ?? 0);
-  const frame = data.frames[frameIndex];
+  const entry = getSpriteFrameEntry(asset.data, action, direction, tick);
+  if (!entry) return undefined;
+  const frame = asset.data.frames[entry[0]];
   return frame ? spriteFrameRect(frame) : undefined;
 }
 
