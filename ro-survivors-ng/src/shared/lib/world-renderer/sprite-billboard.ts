@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 
+/** 精靈像素 → 世界單位的縮放（來源：my-ro-survivors 對照原作）。 */
+export const BILLBOARD_SCALE = 1.45;
+
 /** 精靈影格矩形：[x, y, w, h, originX, originY]。 */
 export interface SpriteFrameRect {
   x: number;
@@ -22,9 +25,15 @@ export function spriteFrameRect(frame: readonly number[]): SpriteFrameRect {
   };
 }
 
+/** 影格在世界空間的尺寸（像素 × BILLBOARD_SCALE）。 */
+export function spriteWorldSize(frame: SpriteFrameRect): { width: number; height: number } {
+  return { width: frame.w * BILLBOARD_SCALE, height: frame.h * BILLBOARD_SCALE };
+}
+
 /**
- * 面向鏡頭的精靈平面。以一張平面承載 sprite 影格貼圖，
- * 每幀依相機四元數轉向（billboard）。
+ * 面向鏡頭的精靈平面（billboard）。以一張平面承載 sprite 影格貼圖，
+ * 每幀依相機四元數轉向。平面尺寸依影格像素 × BILLBOARD_SCALE，
+ * 並以影格的 origin 作為錨點（腳底）對齊世界位置。
  */
 export class SpriteBillboard {
   private readonly mesh: THREE.Mesh;
@@ -33,13 +42,11 @@ export class SpriteBillboard {
   private texture: THREE.Texture | null = null;
   private readonly image: HTMLImageElement | HTMLCanvasElement;
 
-  constructor(image: HTMLImageElement | HTMLCanvasElement, scale = 1) {
+  constructor(image: HTMLImageElement | HTMLCanvasElement) {
     this.image = image;
     this.geometry = new THREE.BufferGeometry();
-    const positions = new Float32Array([
-      -0.5, 0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 0,
-    ]);
-    const uvs = new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]);
+    const positions = new Float32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const uvs = new Float32Array([0, 1, 1, 1, 0, 0, 1, 0]);
     this.geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     this.geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     this.geometry.setIndex([0, 2, 1, 1, 2, 3]);
@@ -50,7 +57,6 @@ export class SpriteBillboard {
       side: THREE.DoubleSide,
     });
     this.mesh = new THREE.Mesh(this.geometry, this.material);
-    this.mesh.scale.setScalar(scale);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 2;
   }
@@ -67,23 +73,26 @@ export class SpriteBillboard {
     this.texture.generateMipmaps = false;
     this.texture.minFilter = THREE.NearestFilter;
     this.texture.magFilter = THREE.NearestFilter;
+    this.texture.colorSpace = THREE.SRGBColorSpace;
     this.texture.needsUpdate = true;
     this.material.map = this.texture;
     this.material.needsUpdate = true;
   }
 
-  /** 依影格矩形更新平面尺寸與 UV。 */
+  /** 依影格矩形更新平面尺寸與 UV，並以 origin 作為錨點。 */
   setFrame(frame: SpriteFrameRect): void {
     const image = this.image;
     const imageWidth = image.width || 1;
     const imageHeight = image.height || 1;
-    const halfW = frame.w / 2;
-    const halfH = frame.h / 2;
+    const left = -frame.originX * BILLBOARD_SCALE;
+    const right = left + frame.w * BILLBOARD_SCALE;
+    const top = frame.originY * BILLBOARD_SCALE;
+    const bottom = top - frame.h * BILLBOARD_SCALE;
     const positions = this.geometry.getAttribute('position') as THREE.BufferAttribute;
-    positions.setXYZ(0, -halfW, halfH, 0);
-    positions.setXYZ(1, halfW, halfH, 0);
-    positions.setXYZ(2, -halfW, -halfH, 0);
-    positions.setXYZ(3, halfW, -halfH, 0);
+    positions.setXYZ(0, left, top, 0);
+    positions.setXYZ(1, right, top, 0);
+    positions.setXYZ(2, left, bottom, 0);
+    positions.setXYZ(3, right, bottom, 0);
     positions.needsUpdate = true;
     const uvs = this.geometry.getAttribute('uv') as THREE.BufferAttribute;
     uvs.setXY(0, frame.x / imageWidth, frame.y / imageHeight);
@@ -91,6 +100,7 @@ export class SpriteBillboard {
     uvs.setXY(2, frame.x / imageWidth, (frame.y + frame.h) / imageHeight);
     uvs.setXY(3, (frame.x + frame.w) / imageWidth, (frame.y + frame.h) / imageHeight);
     uvs.needsUpdate = true;
+    this.mesh.scale.setScalar(1);
   }
 
   /** 面向鏡頭。 */

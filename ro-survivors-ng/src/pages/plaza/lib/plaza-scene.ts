@@ -18,7 +18,6 @@ import {
 import { PLAZA_MAP_ID, type PlazaNpc } from '../model/npc-registry';
 import type { PlazaPoint } from '../model/town-engine';
 
-const MAP_PIXELS_PER_CELL = 64;
 const WORLD_WIDTH = 4096;
 const WORLD_HEIGHT = 4096;
 
@@ -194,7 +193,6 @@ export class PlazaScene {
     if (!frame) return;
     billboard.setTexture(asset.image);
     billboard.setFrame(frame);
-    billboard.object3d.scale.set(frame.w / MAP_PIXELS_PER_CELL, frame.h / MAP_PIXELS_PER_CELL, 1);
     billboard.object3d.visible = true;
   }
 }

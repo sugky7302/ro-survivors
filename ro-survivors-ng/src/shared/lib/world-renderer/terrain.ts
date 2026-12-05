@@ -356,9 +356,9 @@ export class TerrainRenderer {
         .makeScale(this.heightScale, this.heightScale, this.heightScale)
         .multiply(
           step.makeTranslation(
-            (map.width * CELL_SIZE) / 2 + instance.pos[0],
+            (map.width * map.zoom) / 2 + instance.pos[0],
             -instance.pos[1],
-            (map.height * CELL_SIZE) / 2 - instance.pos[2],
+            (map.height * map.zoom) / 2 - instance.pos[2],
           ),
         )
         .multiply(step.makeRotationZ(-instance.rot[2] * degrees))

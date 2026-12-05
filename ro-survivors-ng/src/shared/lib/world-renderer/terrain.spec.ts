@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { interpolateTerrainHeight, roToWorld } from './terrain';
-import { spriteFrameRect } from './sprite-billboard';
+import { BILLBOARD_SCALE, spriteFrameRect, spriteWorldSize } from './sprite-billboard';
 
 describe('interpolateTerrainHeight', () => {
   it('四角高度做雙線性內插', () => {
@@ -33,5 +33,11 @@ describe('spriteFrameRect', () => {
       originX: 5,
       originY: 6,
     });
+  });
+
+  it('spriteWorldSize 依 BILLBOARD_SCALE 換算世界尺寸', () => {
+    const size = spriteWorldSize(spriteFrameRect([0, 0, 44, 96, 22, 87]));
+    expect(size.width).toBeCloseTo(44 * BILLBOARD_SCALE);
+    expect(size.height).toBeCloseTo(96 * BILLBOARD_SCALE);
   });
 });
