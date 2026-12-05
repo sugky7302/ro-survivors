@@ -130,6 +130,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       .then(() => {
         const minimap = this.scene?.minimap;
         if (minimap) this.minimapUrl.set(minimap.toDataURL());
+        return this.snapWalkGrid();
       })
       .catch(() => {
         this.error.set('廣場地圖載入失敗。');
@@ -149,6 +150,17 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.loop?.stop();
     this.input?.detach();
     this.scene?.dispose();
+  }
+
+  private async snapWalkGrid(): Promise<void> {
+    if (!this.engine) return;
+    const response = await fetch('assets/maps/prontera_plaza/walk.bin');
+    if (!response.ok) return;
+    const mask = new Uint8Array(await response.arrayBuffer());
+    const grid = { width: 128, height: 128, cellSize: 32, mask };
+    this.engine.snapToWalkable(grid);
+    const snapped = this.engine.snapPoint(grid, this.player.x, this.player.y);
+    this.player = snapped;
   }
 
   protected interactNpc(npcId: string): void {

@@ -1,4 +1,5 @@
 import type { MoveIntent } from '@shared/lib/input';
+import { nearestWalkableCell, type WalkGrid } from './walk-grid';
 import { NPC_INTERACTION_DISTANCE, type PlazaNpc } from './npc-registry';
 
 /** 廣場可移動範圍半徑（世界單位）。來源：`y$=1024`。 */
@@ -87,7 +88,7 @@ export function nearestNpc(
 /** 廣場遊戲狀態（不含渲染）。 */
 export class TownEngine {
   private center: PlazaPoint;
-  readonly npcWorlds: Array<PlazaPoint & { id: string }>;
+  npcWorlds: Array<PlazaPoint & { id: string }>;
 
   constructor(
     readonly worldWidth: number,
@@ -116,6 +117,18 @@ export class TownEngine {
     const moved = applyMovement(pos, move, speed, dtSec);
     const clamped = clampToPlaza(moved, this.center, PLAZA_MOVE_RADIUS);
     return resolveWalkable(clamped, pos, this.isWalkable);
+  }
+
+  /** 把玩家起始點與所有 NPC 位置套用 nearestWalkable（原作 spot 會做）。 */
+  snapToWalkable(grid: WalkGrid): void {
+    this.npcWorlds = this.npcWorlds.map((npc) => {
+      const snapped = nearestWalkableCell(grid, npc.x, npc.y);
+      return { ...npc, x: snapped.x, y: snapped.y };
+    });
+  }
+
+  snapPoint(grid: WalkGrid, x: number, y: number): { x: number; y: number } {
+    return nearestWalkableCell(grid, x, y);
   }
 
   /** 找最近 NPC（門檻內）。 */
