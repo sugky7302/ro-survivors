@@ -1,0 +1,568 @@
+/**
+ * 戰鬥模擬核心公開契約（純 TypeScript，零 Angular / Three.js / DOM 依賴）。
+ * 供渲染層（t27）、戰鬥 HUD（t26）與無畫面單元測試共同消費。
+ * 所有介面與欄位維持向後相容。
+ */
+
+import type { AccountStash, GearInstance } from '@entities/account-stash';
+import type { AchievementProgress, PerkId } from '@entities/achievement';
+import type { Character, CharacterLook } from '@entities/character';
+import type { WornCosmetics } from '@entities/cosmetics';
+import type { DifficultyConfig } from '@entities/difficulty';
+import type { MonsterTier } from '@entities/monster';
+import type { PetCollection } from '@entities/pet';
+import type { RunSnapshotV1 } from '@entities/run-session';
+
+/** 戰鬥模擬生命週期狀態 */
+export type BattlePhase = 'running' | 'paused' | 'picker' | 'victory' | 'defeat';
+
+/** 單步更新輸入（由鍵盤／搖桿／觸控轉換，數值範圍 [-1, 1]） */
+export interface BattleInput {
+  readonly moveX: number;
+  readonly moveY: number;
+  /** 選用：手動瞄準方向（單位向量），未提供時自動鎖定最近敵人或朝向移動方向 */
+  readonly aimX?: number;
+  readonly aimY?: number;
+  /** 選用：觸發手動開啟累積升級（Bank）選單 */
+  readonly openBank?: boolean;
+}
+
+/** 地圖邊界與可行走查詢（純函式介面，避免依賴 DOM / Canvas / Three.js） */
+export interface BattleMapBounds {
+  readonly width: number;
+  readonly height: number;
+  readonly spawnX: number;
+  readonly spawnY: number;
+  readonly isWalkable?: (x: number, y: number) => boolean;
+}
+
+/** 角色實戰完整屬性表（對齊 bundle bJ） */
+export interface BattlePlayerStats {
+  readonly str: number;
+  readonly agi: number;
+  readonly vit: number;
+  readonly int: number;
+  readonly dex: number;
+  readonly luk: number;
+  readonly atk: number;
+  readonly matk: number;
+  readonly atkRanged: number;
+  readonly def: number;
+  readonly armor: number;
+  readonly maxHp: number;
+  readonly maxHpPct: number;
+  readonly damageMult: number;
+  readonly damageReduction: number;
+  readonly critChance: number;
+  readonly critMult: number;
+  readonly doubleChance: number;
+  readonly pierceChance: number;
+  readonly flee: number;
+  readonly speedMult: number;
+  readonly speedBase: number;
+  readonly haste: number;
+  readonly castHaste: number;
+  readonly areaMult: number;
+  readonly areaBase: number;
+  readonly areaRun: number;
+  readonly reachMult: number;
+  readonly reachBase: number;
+  readonly projSpeedMult: number;
+  readonly extraProjectiles: number;
+  readonly pickupRadius: number;
+  readonly regen: number;
+  readonly regenStill: number;
+  readonly regenMoving: number;
+  readonly regen5: number;
+  readonly regenPct5: number;
+  readonly lifesteal: number;
+  readonly levelUpHeal: number;
+  readonly expMult: number;
+  readonly zenyMult: number;
+  readonly discovery: number;
+  readonly potionMult: number;
+  readonly potionDropMult: number;
+  readonly bossUndeadMult: number;
+  readonly bossEliteMult: number;
+  readonly lowHpDamage: number;
+  readonly lowHpBleed: number;
+  readonly poisonDmg: number;
+  readonly dotDmg: number;
+  readonly poisonStack: number;
+  readonly poisonTime: number;
+  readonly poisonSlow: number;
+  readonly poisonVuln: number;
+  readonly poisonSpread: number;
+  readonly stunChance: number;
+  readonly petrifyChance: number;
+  readonly revives: number;
+  readonly chestDiscount: number;
+  readonly freeChest: number;
+  readonly extraGemChance: number;
+  /** 技能專屬增幅（來自裝備詞綴、寶石與天賦，skillId -> 數值修飾） */
+  readonly skillMods: Readonly<Record<string, Readonly<BattleSkillModDelta>>>;
+}
+
+/** 單一技能之詞綴／天賦／寶石／升級增量 */
+export interface BattleSkillModDelta {
+  readonly dmg: number;
+  readonly cd: number;
+  readonly area: number;
+  readonly reach: number;
+  readonly count: number;
+  readonly targets: number;
+  readonly pierce: number;
+  readonly speed: number;
+  readonly duration: number;
+  readonly effect: number;
+}
+
+/** 升級歷程單筆記錄（相容 RunWeaponSnapshot.history） */
+export interface BattleSkillUpgradeEntry {
+  readonly aspect: keyof BattleSkillModDelta;
+  readonly rarity: number;
+  readonly amount: number;
+  readonly effect?: string;
+}
+
+/** 玩家已習得主動／普攻技能執行狀態 */
+export interface BattleSkillSlotState {
+  readonly id: string;
+  readonly isBasic: boolean;
+  readonly level: number;
+  readonly cooldownMs: number;
+  readonly maxCooldownMs: number;
+  readonly mods: BattleSkillModDelta;
+  readonly history: readonly BattleSkillUpgradeEntry[];
+}
+
+/** 玩家場內臨時增益狀態 */
+export interface BattleBuffState {
+  readonly id: string;
+  readonly remainingMs: number;
+  readonly durationMs: number;
+  readonly stacks: number;
+}
+
+/** 玩家即時戰鬥狀態 */
+export interface BattlePlayerState {
+  readonly characterId: string;
+  readonly name: string;
+  readonly jobId: string;
+  readonly promotionId?: string;
+  readonly look: CharacterLook;
+  readonly wornCosmetics: WornCosmetics;
+  readonly petId?: string;
+  readonly weaponItemId?: number;
+  readonly weaponType?: string;
+  readonly shieldItemId?: number;
+  readonly x: number;
+  readonly y: number;
+  readonly vx: number;
+  readonly vy: number;
+  readonly facingX: number;
+  readonly facingY: number;
+  readonly radius: number;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly shield: number;
+  readonly level: number;
+  readonly exp: number;
+  readonly expNext: number;
+  readonly pendingLevelUps: number;
+  readonly bankedLevels: number;
+  readonly invulnMs: number;
+  readonly hitFlashMs: number;
+  readonly attackAnimMs: number;
+  readonly castAnimMs: number;
+  readonly castElement?: string;
+  readonly moving: boolean;
+  readonly dead: boolean;
+  readonly revivesLeft: number;
+  readonly revivesUsed: number;
+  readonly stats: BattlePlayerStats;
+  readonly skills: readonly BattleSkillSlotState[];
+  readonly passives: Readonly<Record<string, number>>;
+  readonly runItems: Readonly<Record<string, { readonly stacks: number; readonly vals: readonly number[] }>>;
+  readonly buffs: readonly BattleBuffState[];
+}
+
+/** 怪物異常狀態 */
+export interface BattleMonsterStatuses {
+  readonly poisonMs: number;
+  readonly poisonStacks: number;
+  readonly poisonDps: number;
+  readonly burnMs: number;
+  readonly burnDps: number;
+  readonly bleedMs: number;
+  readonly bleedDps: number;
+  readonly slowMs: number;
+  readonly slowFactor: number;
+  readonly stunMs: number;
+  readonly freezeMs: number;
+  readonly petrifyMs: number;
+  readonly vulnMs: number;
+  readonly vulnMult: number;
+  readonly markedMs: number;
+}
+
+/** 怪物遠程／頭目蓄力預警區（供 3D 渲染層繪製紅圈／蓄力特效） */
+export interface BattleAttackTelegraph {
+  readonly kind: string;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly remainingMs: number;
+  readonly totalMs: number;
+  readonly fx: string;
+}
+
+/** 場上怪物實例狀態 */
+export interface BattleMonsterState {
+  readonly id: number;
+  readonly defId: string;
+  readonly name: string;
+  readonly sprite: string;
+  readonly tier: MonsterTier;
+  readonly elite: boolean;
+  readonly enraged: boolean;
+  readonly x: number;
+  readonly y: number;
+  readonly vx: number;
+  readonly vy: number;
+  readonly facingX: number;
+  readonly radius: number;
+  readonly scale: number;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly speed: number;
+  readonly damage: number;
+  readonly exp: number;
+  readonly hitFlashMs: number;
+  readonly attackCooldownMs: number;
+  readonly telegraph?: BattleAttackTelegraph;
+  readonly statuses: BattleMonsterStatuses;
+}
+
+/** 場上投射物狀態 */
+export interface BattleProjectileState {
+  readonly id: number;
+  readonly skillId: string;
+  readonly owner: 'player' | 'monster';
+  readonly x: number;
+  readonly y: number;
+  readonly vx: number;
+  readonly vy: number;
+  readonly radius: number;
+  readonly angle: number;
+  readonly pierceLeft: number;
+  readonly ttlMs: number;
+  readonly maxTtlMs: number;
+  readonly fx: string;
+  readonly element?: string;
+  readonly returning?: boolean;
+}
+
+/** 場上區域／持續特效狀態（地板陣、光環、環繞物、圖騰、火牆） */
+export interface BattleZoneState {
+  readonly id: number;
+  readonly skillId: string;
+  readonly owner: 'player' | 'monster';
+  readonly kind: 'aoe' | 'ground' | 'aura' | 'orbit' | 'totem' | 'wall';
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly ttlMs: number;
+  readonly maxTtlMs: number;
+  readonly angle?: number;
+  readonly fx: string;
+  readonly strKey?: string;
+  readonly element?: string;
+}
+
+/** 地面可拾取物種類 */
+export type BattlePickupKind =
+  | 'gem'
+  | 'meat'
+  | 'zeny'
+  | 'chest'
+  | 'gear'
+  | 'card'
+  | 'egg'
+  | 'jewel'
+  | 'ball'
+  | 'shrine';
+
+/** 地面掉落物與互動點狀態 */
+export interface BattlePickupState {
+  readonly id: number;
+  readonly kind: BattlePickupKind;
+  readonly x: number;
+  readonly y: number;
+  readonly value: number;
+  readonly itemId?: number;
+  readonly quality?: number;
+  readonly jewelKey?: string;
+  readonly ballIndex?: number;
+  readonly cost?: number;
+  readonly magnetizing: boolean;
+}
+
+/** 連擊狀態（對應 bundle combo） */
+export interface BattleComboState {
+  readonly count: number;
+  readonly tier: number;
+  readonly timerMs: number;
+  readonly maxTimerMs: number;
+  readonly best: number;
+  readonly expBonusMult: number;
+  readonly dmgBonusMult: number;
+}
+
+/** 波次與計時狀態 */
+export interface BattleWaveState {
+  readonly stageId: string;
+  readonly mapId: string;
+  readonly stageTier: 1 | 2 | 3;
+  readonly elapsedMs: number;
+  readonly runLengthMs: number;
+  readonly waveIndex: number;
+  readonly hordeActive: boolean;
+  readonly hordeRemainingMs: number;
+  readonly nextBossIndex: number;
+  readonly nextBossId: string | null;
+  readonly nextBossAtMs: number | null;
+  readonly activeBossIds: readonly number[];
+  readonly mvpEnrageAtMs: number | null;
+  readonly mvpEnraged: boolean;
+  readonly kills: number;
+  readonly bossKills: number;
+  readonly killsByMonster: Readonly<Record<string, number>>;
+}
+
+/** 單一技能傷害統計 */
+export interface BattleSkillDamageEntry {
+  readonly skillId: string;
+  readonly totalDamage: number;
+  readonly hits: number;
+  readonly kills: number;
+  readonly maxHit: number;
+  readonly sinceSec: number;
+  readonly byPart: Readonly<Record<string, number>>;
+}
+
+/** 升級／寶箱／祭壇三選一選項種類 */
+export type BattlePickerChoiceKind =
+  | 'new_skill'
+  | 'upgrade_skill'
+  | 'passive'
+  | 'run_item'
+  | 'deity'
+  | 'heal'
+  | 'zeny';
+
+/** 單一升級選項 */
+export interface BattlePickerChoice {
+  readonly id: string;
+  readonly kind: BattlePickerChoiceKind;
+  readonly targetId: string;
+  readonly rarity: number;
+  readonly titleKey: string;
+  readonly descriptionKey: string;
+  readonly descriptionArgs?: Readonly<Record<string, string | number>>;
+  readonly icon: string;
+  readonly aspect?: keyof BattleSkillModDelta;
+  readonly amount?: number;
+  readonly effect?: string;
+  readonly focused?: boolean;
+}
+
+/** 待玩家抉擇的選卡狀態 */
+export interface BattlePickerState {
+  readonly source: 'level' | 'chest' | 'shrine' | 'deity' | 'bank';
+  readonly level?: number;
+  readonly chestCost?: number;
+  readonly choices: readonly BattlePickerChoice[];
+  readonly rerollsLeft: number;
+  readonly banishesLeft: number;
+  readonly focusesLeft: number;
+  readonly focusedIds: readonly string[];
+  readonly banishedIds: readonly string[];
+}
+
+/** 本局累積戰利品帳本 */
+export interface BattleLootLedger {
+  readonly zeny: number;
+  readonly kafra: number;
+  readonly chestsOpened: number;
+  readonly gear: readonly GearInstance[];
+  readonly cards: readonly number[];
+  readonly eggs: readonly number[];
+  readonly jewels: readonly string[];
+  readonly balls: readonly number[];
+  readonly mvpsDefeated: readonly string[];
+}
+
+/** 本局勝負結算摘要（供 pause-summary 與角色存檔結算使用） */
+export interface BattleSummary {
+  readonly victory: boolean;
+  readonly aborted: boolean;
+  readonly stageId: string;
+  readonly elapsedMs: number;
+  readonly levelReached: number;
+  readonly kills: number;
+  readonly bossKills: number;
+  readonly bestCombo: number;
+  readonly baseExpGained: number;
+  readonly jobExpGained: number;
+  readonly zenyEarned: number;
+  readonly kafraEarned: number;
+  readonly mvpsDefeated: readonly string[];
+  readonly lootGear: readonly GearInstance[];
+  readonly lootCards: readonly number[];
+  readonly lootEggs: readonly number[];
+  readonly lootJewels: readonly string[];
+  readonly runBalls: readonly number[];
+  readonly killsByMonster: Readonly<Record<string, number>>;
+  readonly damageBySkill: readonly BattleSkillDamageEntry[];
+}
+
+/** 渲染層（t27）與 HUD／音效（t26）消費的單步事件流 */
+export type BattleEvent =
+  | {
+      readonly type: 'damage';
+      readonly x: number;
+      readonly y: number;
+      readonly amount: number;
+      readonly crit: boolean;
+      readonly isPlayerTarget: boolean;
+      readonly skillId: string;
+      readonly element?: string;
+      readonly status?: 'poison' | 'burn' | 'bleed';
+    }
+  | { readonly type: 'heal'; readonly x: number; readonly y: number; readonly amount: number }
+  | {
+      readonly type: 'fx';
+      readonly x: number;
+      readonly y: number;
+      readonly radius: number;
+      readonly fx: string;
+      readonly strKey?: string;
+      readonly angle?: number;
+      readonly durationMs?: number;
+      readonly targetX?: number;
+      readonly targetY?: number;
+    }
+  | { readonly type: 'sfx'; readonly sound: string; readonly volume?: number }
+  | {
+      readonly type: 'skill_cast';
+      readonly skillId: string;
+      readonly x: number;
+      readonly y: number;
+      readonly dirX: number;
+      readonly dirY: number;
+      readonly castAction: 'cast' | 'attack';
+    }
+  | {
+      readonly type: 'monster_spawn';
+      readonly monsterId: number;
+      readonly defId: string;
+      readonly tier: MonsterTier;
+      readonly elite: boolean;
+      readonly x: number;
+      readonly y: number;
+    }
+  | {
+      readonly type: 'monster_die';
+      readonly monsterId: number;
+      readonly defId: string;
+      readonly tier: MonsterTier;
+      readonly x: number;
+      readonly y: number;
+    }
+  | {
+      readonly type: 'boss_announce';
+      readonly defId: string;
+      readonly tier: 'mini' | 'mvp';
+      readonly x: number;
+      readonly y: number;
+    }
+  | { readonly type: 'boss_enrage'; readonly monsterId: number; readonly defId: string }
+  | { readonly type: 'horde_announce'; readonly durationMs: number }
+  | { readonly type: 'level_up'; readonly level: number }
+  | {
+      readonly type: 'pickup';
+      readonly kind: BattlePickupKind;
+      readonly x: number;
+      readonly y: number;
+      readonly value: number;
+      readonly itemId?: number;
+    }
+  | { readonly type: 'combo_tier'; readonly tier: number; readonly count: number }
+  | { readonly type: 'revive'; readonly x: number; readonly y: number; readonly revivesLeft: number }
+  | { readonly type: 'battle_end'; readonly victory: boolean };
+
+/** 完整唯讀戰鬥狀態快照（每幀供 3D 渲染與節流後的 HUD signals 讀取） */
+export interface BattleState {
+  readonly phase: BattlePhase;
+  readonly difficulty: DifficultyConfig;
+  readonly mapBounds: BattleMapBounds;
+  readonly player: BattlePlayerState;
+  readonly monsters: readonly BattleMonsterState[];
+  readonly projectiles: readonly BattleProjectileState[];
+  readonly zones: readonly BattleZoneState[];
+  readonly pickups: readonly BattlePickupState[];
+  readonly combo: BattleComboState;
+  readonly wave: BattleWaveState;
+  readonly loot: BattleLootLedger;
+  readonly damageLog: readonly BattleSkillDamageEntry[];
+  readonly pendingPicker: BattlePickerState | null;
+  readonly summary: BattleSummary | null;
+}
+
+/** 戰鬥初始化設定 */
+export interface BattleInitConfig {
+  readonly character: Character;
+  readonly stash: AccountStash;
+  readonly stageId: string;
+  readonly difficulty: DifficultyConfig;
+  readonly isStory?: boolean;
+  readonly useIncense?: boolean;
+  readonly pets?: PetCollection;
+  readonly wornCosmetics?: WornCosmetics;
+  readonly achievementProgress?: AchievementProgress;
+  readonly activePerks?: readonly PerkId[];
+  readonly mapBounds?: BattleMapBounds;
+  /** 可注入決定性亂數 [0, 1)，測試可重現 */
+  readonly rng?: () => number;
+}
+
+/** 戰鬥模擬器公開介面（純 TypeScript 類別實作） */
+export interface BattleSimulator {
+  /** 初始化新的一場戰鬥 */
+  init(config: BattleInitConfig): BattleState;
+  /** 推進固定步長模擬（dtMs 單位為毫秒，內部會夾限單步上限避免數值爆走） */
+  step(dtMs: number, input: BattleInput): BattleState;
+  /** 取得目前唯讀戰鬥狀態 */
+  getState(): BattleState;
+  /** 取出並清空自上次呼叫以來累積的所有渲染／音效／HUD 事件 */
+  drainEvents(): readonly BattleEvent[];
+  /** 在 picker 階段選擇指定索引的選項 */
+  choosePickerOption(index: number): BattleState;
+  /** 重骰目前升級選項（消耗 1 次 reroll） */
+  rerollPicker(): BattleState;
+  /** 禁用指定索引的選項（消耗 1 次 banish） */
+  banishPickerOption(index: number): BattleState;
+  /** 鎖定關注指定索引的選項（消耗 1 次 focus，提升後續權重） */
+  focusPickerOption(index: number): BattleState;
+  /** 手動開啟累積升級（Bank）選單 */
+  openBankedPicker(): BattleState;
+  /** 切換暫停／繼續（僅在 running 與 paused 間切換） */
+  setPaused(paused: boolean): BattleState;
+  /** 主動放棄本場戰鬥並產出失敗結算摘要 */
+  abort(): BattleSummary;
+  /** 匯出與 entities/run-session 相容的 v1 暫存快照 */
+  toSnapshot(savedAt?: number): RunSnapshotV1;
+  /** 從 RunSnapshotV1 恢復既有戰鬥狀態 */
+  fromSnapshot(snapshot: RunSnapshotV1, config: BattleInitConfig): BattleState;
+}
