@@ -1,0 +1,222 @@
+{
+  "format": "ro-survivors-save",
+  "version": 1,
+  "exportedAt": "2026-12-05T21:14:01.414Z",
+  "data": {
+    "ro-survivors.cosmetics.v1": {
+      "owned": [
+        2220,
+        2207
+      ],
+      "worn": {
+        "x07gn100mxawa510": {
+          "head_top": 2220
+        },
+        "7631184a-dce2-4c02-b155-f67e56f5d72e": {
+          "head_top": 2207
+        }
+      }
+    },
+    "ro-survivors.achievements.v1": {
+      "kills": {
+        "picky": 4,
+        "savage_babe": 5,
+        "baby_desert_wolf": 1,
+        "fabre": 3,
+        "poring": 33,
+        "condor": 5,
+        "lunatic": 55,
+        "roda_frog": 4,
+        "creamy": 3,
+        "hornet": 3,
+        "rocker": 1
+      },
+      "totalKills": 88,
+      "runs": 1,
+      "wins": 0,
+      "stages": [],
+      "promotions": [],
+      "jobs": [
+        "swordsman"
+      ],
+      "maxLevel": 18,
+      "maxJobLevel": 14,
+      "perks": {},
+      "perksOff": [],
+      "seen": [],
+      "dyes": []
+    },
+    "ro-survivors.stages-seen.v1.x07gn100mxawa510": [
+      "prontera"
+    ],
+    "ro-survivors.characters.v1": [
+      {
+        "id": "x07gn100mxawa510",
+        "slot": 0,
+        "name": "Legacy Marina",
+        "job": "swordsman",
+        "look": {
+          "gender": "f",
+          "hair": 2,
+          "hairColor": 0,
+          "cloth": 0
+        },
+        "createdAt": 1796504309748,
+        "record": {
+          "bestTime": 60,
+          "bestLevel": 4,
+          "bestKills": 36,
+          "totalKills": 36,
+          "runs": 1,
+          "wins": 0,
+          "totalTime": 60
+        },
+        "level": 2,
+        "exp": 51,
+        "jobLevel": 3,
+        "jobExp": 6,
+        "talents": {},
+        "stats": {
+          "str": 1,
+          "agi": 1,
+          "vit": 1,
+          "int": 1,
+          "dex": 1,
+          "luk": 1
+        },
+        "equipped": {
+          "weapon": "wave32-legacy-sword",
+          "shield": "fdlnmkhsmxawa511",
+          "armor": "m9owhnt6mxawa511"
+        },
+        "starterGiven": true,
+        "levelRules": 5
+      },
+      {
+        "id": "7631184a-dce2-4c02-b155-f67e56f5d72e",
+        "createdAt": 1796505240154,
+        "name": "Nova Cobalt",
+        "job": "mage",
+        "slot": 1,
+        "look": {
+          "gender": "m",
+          "hair": 1,
+          "hairColor": 0,
+          "cloth": 0
+        },
+        "stats": {
+          "str": 1,
+          "agi": 1,
+          "vit": 1,
+          "int": 1,
+          "dex": 1,
+          "luk": 1
+        },
+        "record": {
+          "bestTime": 0,
+          "bestLevel": 0,
+          "bestKills": 0,
+          "totalKills": 0,
+          "runs": 0,
+          "wins": 0
+        },
+        "level": 18,
+        "exp": 0,
+        "jobLevel": 14,
+        "jobExp": 0,
+        "levelRules": 5,
+        "equipped": {
+          "weapon": "f109273d-b657-434c-8aee-6b9bf57b448c",
+          "armor": "d0429b11-1ece-457c-84ca-936cc229face",
+          "head_top": "wave32-angular-gear"
+        },
+        "talents": {
+          "mage.0.firebolt_dmg": 1
+        },
+        "starterGiven": true
+      }
+    ],
+    "ro-survivors.account.v1": {
+      "inventory": [
+        {
+          "uid": "bs42ugjxmxawa511",
+          "itemId": 1101,
+          "cards": [],
+          "owner": "x07gn100mxawa510"
+        },
+        {
+          "uid": "fdlnmkhsmxawa511",
+          "itemId": 2101,
+          "cards": [],
+          "owner": "x07gn100mxawa510"
+        },
+        {
+          "uid": "m9owhnt6mxawa511",
+          "itemId": 2301,
+          "cards": [],
+          "owner": "x07gn100mxawa510"
+        },
+        {
+          "uid": "wave32-legacy-sword",
+          "itemId": 1104,
+          "quality": 2,
+          "tier": 1,
+          "ilvl": 12,
+          "refine": 3,
+          "cards": [
+            null,
+            null
+          ],
+          "affixes": [
+            {
+              "stat": "str",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "uid": "f109273d-b657-434c-8aee-6b9bf57b448c",
+          "itemId": 1601,
+          "cards": [],
+          "owner": "7631184a-dce2-4c02-b155-f67e56f5d72e"
+        },
+        {
+          "uid": "d0429b11-1ece-457c-84ca-936cc229face",
+          "itemId": 2301,
+          "cards": [],
+          "owner": "7631184a-dce2-4c02-b155-f67e56f5d72e"
+        },
+        {
+          "uid": "wave32-angular-gear",
+          "itemId": 2220,
+          "quality": 3,
+          "tier": 1,
+          "ilvl": 15,
+          "refine": 2,
+          "cards": [
+            null
+          ],
+          "affixes": [
+            {
+              "stat": "vit",
+              "value": 2
+            }
+          ]
+        }
+      ],
+      "cards": {
+        "4001": 2,
+        "4002": 3
+      },
+      "kafra": 402,
+      "materials": {
+        "984": 6,
+        "985": 4
+      },
+      "unlocks": []
+    },
+    "ro-survivors.pets.v1": {
+      "pets": {}
+    }
+  }
+}
