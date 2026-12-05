@@ -876,6 +876,22 @@ export function runTickHooks(host: TalentHookActionHost, dtSec: number): void {
   }
 }
 
+/** 原作火球術 Brasas / burnRamp 常數（來源：soul_linker-JI7_ZzFw.js `_d={per:.01,max:20,secs:4}`）。 */
+export const FIREBOLT_BURN_RAMP_PER = 0.01;
+export const FIREBOLT_BURN_RAMP_MAX = 20;
+export const FIREBOLT_BURN_RAMP_SECS = 4;
+
+/** 計算目前生效中的 firebolt burnRamp 燃燒增傷倍率（來源：main-B5fPZH1M.js `ignite` `@546672`）。 */
+export function getBurnRampMultiplier(
+  hookState: Pick<TalentHookRuntimeState, 'fireboltBurnRamp' | 'fireboltBurnRampUntilSec'>,
+  nowSec: number,
+): number {
+  if (hookState.fireboltBurnRamp <= 0 || hookState.fireboltBurnRampUntilSec <= nowSec) {
+    return 1;
+  }
+  return 1 + hookState.fireboltBurnRamp * FIREBOLT_BURN_RAMP_PER;
+}
+
 /**
  * 執行全部 4 個 `ha.cast` 鉤子。
  * 對應 bundle：`#12 firebolt burnRamp`、`#33 fin.empower.* (y5)`、`#34 step.* (_5)`、`#46 comboLink`。
@@ -883,11 +899,11 @@ export function runTickHooks(host: TalentHookActionHost, dtSec: number): void {
 export function runCastHooks(host: TalentHookActionHost, skillId: string): void {
   const { derived, hookState, nowSec } = host;
 
-  // [#12] firebolt burnRamp 疊層
+  // [#12] firebolt burnRamp 疊層（來源：soul_linker-JI7_ZzFw.js `@2689543`，_d={per:.01,max:20,secs:4}）
   if (skillId === 'firebolt') {
     if (hookState.fireboltBurnRampUntilSec <= nowSec) hookState.fireboltBurnRamp = 0;
-    hookState.fireboltBurnRamp = Math.min(5, hookState.fireboltBurnRamp + 1);
-    hookState.fireboltBurnRampUntilSec = nowSec + 8;
+    hookState.fireboltBurnRamp = Math.min(FIREBOLT_BURN_RAMP_MAX, hookState.fireboltBurnRamp + 1);
+    hookState.fireboltBurnRampUntilSec = nowSec + FIREBOLT_BURN_RAMP_SECS;
   }
 
   // [#33] fin.empower.<skill> (y5)

@@ -487,6 +487,8 @@ export function applyHitStatuses(params: {
   readonly derived: BattleDerivedPower;
   readonly lowHp: boolean;
   readonly monsterIsBoss: boolean;
+  /** 火球術 burnRamp 燃燒增傷倍率（來源：main-B5fPZH1M.js `ignite` `@546672`），預設 1。 */
+  readonly burnRampMult?: number;
   readonly rng: () => number;
 }): { readonly knockForce: number } {
   const { statuses, hitFlags, stats, derived, hitDamage, crit, skillId, monsterIsBoss } = params;
@@ -553,10 +555,11 @@ export function applyHitStatuses(params: {
     statuses.bleedSrc = skillId;
   }
 
-  // 燃燒
+  // 燃燒（對齊 main-B5fPZH1M.js `ignite`：受 dotDmg 與 firebolt burnRamp 加成）
   if (hitFlags?.burn && hitFlags.burn > 0 && hitDamage > 0) {
     const burnSecs = 3;
-    const newDps = (hitDamage * hitFlags.burn * dotMult) / burnSecs;
+    const burnMult = dotMult * (params.burnRampMult ?? 1);
+    const newDps = (hitDamage * hitFlags.burn * burnMult) / burnSecs;
     statuses.burnDps = Math.max(statuses.burnMs > 0 ? statuses.burnDps : 0, newDps);
     statuses.burnMs = Math.max(statuses.burnMs, burnSecs * 1000);
     statuses.burnSrc = skillId;
