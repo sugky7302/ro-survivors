@@ -79,7 +79,7 @@ export class PlazaHudComponent {
   readonly nearNpcId = input<string | undefined>(undefined);
   readonly minimap = input<string | undefined>(undefined);
 
-  @Input() promptLabel = '對話';
+  @Input() promptLabel = 'Hablar';
   @Output() interact = new EventEmitter<string>();
   @Output() characterPanel = new EventEmitter<void>();
   @Output() switchCharacter = new EventEmitter<void>();

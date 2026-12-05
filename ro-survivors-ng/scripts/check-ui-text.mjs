@@ -9,8 +9,8 @@ const zhKeysUrl = new URL('../src/shared/lib/i18n/data/zh-tw.ts', import.meta.ur
 const standaloneKeysUrl = new URL('../src/shared/lib/i18n/data/standalone.ts', import.meta.url);
 const inlineKeysUrl = new URL('../src/shared/lib/i18n/data/recovered-inline.ts', import.meta.url);
 
-/** 排除：battle/plaza 暫時排除（t28/t26 編輯中，待其完成後移除）、i18n 資料本身、spec 檔、資料檔（另由 check-data-localization 負責）。 */
-const EXCLUDED = /(?:^|\/)src\/(?:pages\/battle|pages\/plaza|shared\/lib\/i18n)\/|(?:^|\/)model\/data\//;
+/** 排除：i18n 資料本身、spec 檔、資料檔（另由 check-data-localization 負責）。 */
+const EXCLUDED = /(?:^|\/)src\/shared\/lib\/i18n\/|(?:^|\/)model\/data\//;
 const SPEC_FILE = /\.spec\.ts$/;
 
 /** 讀取 zh-tw.ts 與 standalone.ts 的翻譯鍵集合（西班牙文 key 為物件鍵）。 */

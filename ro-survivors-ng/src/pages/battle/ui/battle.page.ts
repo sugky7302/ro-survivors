@@ -208,6 +208,8 @@ function createDeterministicRng(seed: number): () => number {
           <p role="alert">{{ message | translate }}</p>
           @if (failedSettlement()) {
             <button roButton type="button" (click)="retrySettlement()">{{ 'Reintentar' | translate }}</button>
+          } @else {
+            <button roButton type="button" (click)="retryLoad()">{{ 'Reintentar' | translate }}</button>
           }
           <button roButton type="button" (click)="backToTown()">{{ 'Volver a Prontera' | translate }}</button>
         </div>
@@ -421,7 +423,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const pet = config.character.pet && config.pets ? petSpriteId(config.pets, config.character.pet) : undefined;
       void scene.setPlayerLook(config.character.look, parts, pet).catch(() => undefined);
     } catch {
-      if (!this.destroyed) this.error.set('No se pudo cargar el juego.');
+      if (!this.destroyed) this.error.set('No se pudo cargar el juego. Pulsa para reintentar.');
       return;
     }
     this.input = new InputRouter(window, { gamepadEnabled: true });
@@ -1003,6 +1005,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   protected backToTown(): void {
     void this.router.navigate(['/town'], { queryParams: { characterId: this.characterId } });
+  }
+
+  protected retryLoad(): void {
+    window.location.reload();
   }
 
   protected retrySettlement(): void {
