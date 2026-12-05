@@ -1,0 +1,32 @@
+import { JOBS } from './data/jobs.data';
+import type { JobDef, JobId } from './job';
+
+/** 依 id 查詢職業。 */
+export function getJob(id: JobId): JobDef | undefined {
+  return JOBS.find((job) => job.id === id);
+}
+
+/** 是否為二轉職業。 */
+export function isSecondJob(id: JobId): boolean {
+  return getJob(id)?.rank === 2;
+}
+
+/** 回傳二轉的一轉來源；一轉回傳 undefined。 */
+export function getBaseJob(id: JobId): JobId | undefined {
+  return getJob(id)?.base;
+}
+
+/** 回傳某個一轉的全部二轉職業。 */
+export function getSecondJobs(baseId: JobId): readonly JobDef[] {
+  return JOBS.filter((job) => job.base === baseId);
+}
+
+/** 回傳全部一轉職業。 */
+export function getFirstJobs(): readonly JobDef[] {
+  return JOBS.filter((job) => job.rank === 1);
+}
+
+/** 回傳職業的起始武器技能 id。 */
+export function getStartSkill(id: JobId): string | undefined {
+  return getJob(id)?.start;
+}
