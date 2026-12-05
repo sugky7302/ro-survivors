@@ -17,6 +17,7 @@ import {
   planMonsterSplit,
   shouldCountMonsterKill,
 } from '@entities/monster';
+import { PET_CATALOG } from '@entities/pet';
 import type { RunItemSnapshot, RunSnapshotV1 } from '@entities/run-session';
 import { captureRunSnapshot, festivalBallsFromSnapshot, restoreRunSnapshot } from '@entities/run-session';
 import { getStageMaxLevel } from '@entities/stage';
@@ -286,6 +287,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private playerBaseSpeed = 140;
   private hookState: TalentHookRuntimeState = createTalentHookRuntimeState();
   private bossSummonCdMs = new Map<number, number>();
+  /** 本局不重複掉落寵物蛋之寵物 ID 集合（對齊 `main-B5fPZH1M.js` `@539257` `this.noEgg = new Set(U_())`）。 */
+  private noEgg = new Set<string>();
 
   // 技能、被動、局內道具、臨時增益
   private skills: RuntimeSkillSlot[] = [];
@@ -424,6 +427,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.lootGear = [];
     this.lootCards = [];
     this.lootEggs = [];
+    this.noEgg = new Set<string>();
+    if (config.pets) {
+      for (const pet of PET_CATALOG) {
+        if (config.pets.pets[pet.id]) this.noEgg.add(pet.id);
+      }
+    }
     this.lootJewels = [];
     this.lootBalls = [];
     this.mvpsDefeated = [];
@@ -1372,6 +1381,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.lootGear = snap.runLoot.map((g) => g as unknown as GearInstance);
     this.lootCards = [...snap.runCards];
     this.lootEggs = [...(snap.runEggs ?? [])];
+    for (const eggItemId of this.lootEggs) {
+      for (const pet of PET_CATALOG) {
+        if (pet.egg === eggItemId) this.noEgg.add(pet.id);
+      }
+    }
     this.lootJewels = (snap.runJewels ?? []).filter((j): j is string => typeof j === 'string');
     this.lootBalls = [...festivalBallsFromSnapshot(snap)];
     this.mvpsDefeated = [...(snap.mvpsKilled ?? [])];
@@ -1444,6 +1458,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
         vacuum: false,
         dead: false,
       });
+      if (kind === 'egg' && typeof itemId === 'number') {
+        for (const pet of PET_CATALOG) {
+          if (pet.egg === itemId) this.noEgg.add(pet.id);
+        }
+      }
     }
 
     // 重算屬性並還原 HP
@@ -2372,6 +2391,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.killsByMonster[monster.defId] = (this.killsByMonster[monster.defId] ?? 0) + 1;
     }
 
+    let hasAliveGroupSibling = false;
     if (monster.tier !== 'normal') {
       this.bossKills += 1;
       if (monster.tier === 'mvp' && !this.mvpsDefeated.includes(monster.defId)) {
@@ -2379,6 +2399,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       }
       // 同組頭目狂暴（對齊 `main-B5fPZH1M.js` `Co.killEnemy` `@636280` 與 `BossBrain.enrage` `@403887`）
       const enragedSiblings = enrageSiblingGroupBosses(monster, this.monsters);
+      hasAliveGroupSibling = enragedSiblings.length > 0;
       for (const { monster: sibling, brainEnraged } of enragedSiblings) {
         if (brainEnraged) {
           const prevCd = this.bossSummonCdMs.get(sibling.id);
@@ -2447,6 +2468,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stageTier: this.waveState.script.stageTier,
       isStory: Boolean(this.config.isStory),
       isSeason: this.waveState.script.isSeason,
+      isArena: this.waveState.script.isArena,
+      hasAliveGroupSibling,
+      noEgg: this.noEgg,
       elapsedSec,
       lastMeatAtSec: this.lastMeatAtSec,
       playerHp: this.hp,

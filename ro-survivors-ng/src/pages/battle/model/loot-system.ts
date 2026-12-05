@@ -28,15 +28,13 @@ import {
   formatJewelKey,
   type JewelQuality,
 } from '@entities/jewel';
-import { PET_CATALOG } from '@entities/pet';
+import { PET_CATALOG, PET_EGG_DROP_CHANCE } from '@entities/pet';
 import type { StageTier } from '@entities/stage';
 
 import {
   CARD_DROP_RATE_BOSS,
   CARD_DROP_RATE_MOB,
   CHEST_OPEN_RADIUS,
-  EGG_DROP_RATE_BOSS,
-  EGG_DROP_RATE_MOB,
   ELITE_EXP_MULT,
   FESTIVAL_BALL_DROP_CHANCE,
   MEAT_BASE_HEAL,
@@ -171,6 +169,12 @@ export interface MonsterDropInput {
   readonly stageTier: StageTier;
   readonly isStory: boolean;
   readonly isSeason: boolean;
+  /** 是否為競技場模式（對齊 `!!this.script.arena`） */
+  readonly isArena?: boolean;
+  /** 該頭目所屬 group 是否仍有其他存活頭目（對齊 `r.length > 0`） */
+  readonly hasAliveGroupSibling?: boolean;
+  /** 本局／帳號已擁有或已掉落之寵物 ID 集合（對齊 `this.noEgg`，命中掉落後自動加入） */
+  readonly noEgg?: Set<string>;
   readonly elapsedSec: number;
   readonly lastMeatAtSec: number;
   readonly playerHp: number;
@@ -222,26 +226,38 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     });
   };
 
+  // 原作 `l`（`main-B5fPZH1M.js` `@634510`）：故事模式、同組仍有存活頭目或競技場模式時不掉卡／蛋／裝／寶石
+  const suppressSpecialLoot =
+    input.isStory || Boolean(input.hasAliveGroupSibling) || Boolean(input.isArena);
+
   // 1. 卡片掉落（JX）
   const cardId = MONSTER_CARD_DROPS[monster.defId];
-  if (cardId && !input.isStory) {
+  if (cardId && !suppressSpecialLoot) {
     const cardRate = (isBoss ? CARD_DROP_RATE_BOSS : CARD_DROP_RATE_MOB) * dropMult;
     if (!(isBoss && easyMode) && rng() < cardRate) {
       pushPickup('card', -14, 4, 0, { itemId: cardId, quality: QUALITY_EPIC });
     }
   }
 
-  // 2. 寵物蛋掉落
-  const petDef = PET_CATALOG.find((p) => p.id === monster.defId && !p.from && !p.secret);
-  if (petDef && !input.isStory && !input.isSeason) {
-    const eggRate = (isBoss ? EGG_DROP_RATE_BOSS : EGG_DROP_RATE_MOB) * dropMult;
+  // 2. 寵物蛋掉落（對齊 `main-B5fPZH1M.js` `@634964`：`h&&!h.from&&!h.secret&&!l&&!season&&!noEgg.has(h.id)&&ge()<un(!!boss)*c`）
+  const petDef = PET_CATALOG.find((p) => p.id === monster.defId);
+  if (
+    petDef &&
+    !petDef.from &&
+    !petDef.secret &&
+    !suppressSpecialLoot &&
+    !input.isSeason &&
+    !input.noEgg?.has(petDef.id)
+  ) {
+    const eggRate = (isBoss ? PET_EGG_DROP_CHANCE.boss : PET_EGG_DROP_CHANCE.mob) * dropMult;
     if (rng() < eggRate) {
+      input.noEgg?.add(petDef.id);
       pushPickup('egg', 14, 4, 0, { itemId: petDef.egg, quality: QUALITY_EPIC });
     }
   }
 
   // 3. 裝備掉落（QX + qi）
-  if (!input.isStory) {
+  if (!suppressSpecialLoot) {
     const gearTable = MONSTER_GEAR_DROPS[monster.defId] ?? [];
     const minQuality = isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0;
     for (const entry of gearTable) {
@@ -260,7 +276,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   }
 
   // 4. Tier 3 綠寶石掉落（每個頭目與小頭目，對齊 `main-B5fPZH1M.js` `dropJewel` `@639434`：`m_ = 1`、`Kl = 0.33`、`L5 = 3`、`fw.g`）
-  if (!input.isStory && isBoss && stageTier >= JEWEL_MIN_ITEM_TIER) {
+  if (!suppressSpecialLoot && isBoss && stageTier >= JEWEL_MIN_ITEM_TIER) {
     const jewelChance = easyMode ? JEWEL_EASY_MODE_DROP_CHANCE : 1;
     if (rng() < jewelChance) {
       const statRoll = rng();

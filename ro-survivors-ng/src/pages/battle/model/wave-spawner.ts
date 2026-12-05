@@ -48,6 +48,7 @@ export interface ResolvedStageScript {
   readonly charExpMult: number;
   readonly gemExpMult: number;
   readonly isSeason: boolean;
+  readonly isArena: boolean;
   readonly waves: readonly StageWaveDefinition[];
   readonly bosses: readonly { readonly id: string; readonly t: number }[];
   readonly defaultPool: readonly string[];
@@ -154,6 +155,7 @@ export function resolveStageScript(stageId: string): ResolvedStageScript {
   const charExpMult = stage?.charExp ?? special?.charExp ?? 1;
   const gemExpMult = stage?.gemExp ?? special?.gemExp ?? 1;
   const isSeason = Boolean(stage?.season ?? special?.season);
+  const isArena = stageId === 'mvp_arena' || Boolean((special as { readonly arena?: boolean } | undefined)?.arena);
 
   const rawMonsters = stage?.monsters ?? special?.monsters ?? ['poring', 'lunatic', 'fabre'];
   const defaultPool = rawMonsters.length > 0 ? rawMonsters : ['poring'];
@@ -187,6 +189,7 @@ export function resolveStageScript(stageId: string): ResolvedStageScript {
     charExpMult,
     gemExpMult,
     isSeason,
+    isArena,
     waves,
     bosses,
     defaultPool,

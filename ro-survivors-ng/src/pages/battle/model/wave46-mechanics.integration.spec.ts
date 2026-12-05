@@ -12,12 +12,13 @@ import {
   DEFAULT_CHARACTER_LOOK,
   initialStats,
 } from '@entities/character';
-import { applyEasyPreset, DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { applyEasyPreset, calculateFinalDropMult, DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import {
   JEWEL_EASY_MODE_DROP_CHANCE,
   JEWEL_FIXED_STATS,
   parseJewelKey,
 } from '@entities/jewel';
+import { PET_EGG_DROP_CHANCE } from '@entities/pet';
 import {
   decodeRunSnapshot,
   encodeRunSnapshot,
@@ -419,5 +420,144 @@ describe('Wave 46 (2) E5/E16 中斷快照完整恢復與結算冪等性', () => 
     const savedHero = (JSON.parse(rosterAfterFirst!) as { level: number; exp: number; jobLevel: number; jobExp: number }[])[0]!;
     expect(savedHero.level > 1 || savedHero.exp > 0).toBe(true);
     expect(savedHero.jobLevel > 1 || savedHero.jobExp > 0).toBe(true);
+  });
+});
+
+describe('Wave 46 (4) 寵物蛋掉率與條件（main @634964 / PET_EGG_DROP_CHANCE / noEgg）', () => {
+  function makeMob(defId: string, id = 200): RuntimeMonster {
+    const mob = createRuntimeMonster({
+      id,
+      defId,
+      x: CENTER + 40,
+      y: CENTER,
+      elapsedSec: 60,
+      difficulty: DEFAULT_DIFFICULTY,
+      stageTier: 1,
+      gemExpMult: 1,
+      elite: false,
+    });
+    if (!mob) throw new Error(`Missing monster def: ${defId}`);
+    mob.hp = 0;
+    mob.dead = true;
+    return mob;
+  }
+
+  it('小怪 0.001、頭目 0.01 並乘上 calculateFinalDropMult(difficulty)，完整對齊 un(!!boss) * c', () => {
+    expect(PET_EGG_DROP_CHANCE).toEqual({ mob: 0.001, boss: 0.01 });
+    let nextId = 1;
+    const base = {
+      stageTier: 1 as const,
+      difficulty: DEFAULT_DIFFICULTY,
+      isStory: false,
+      isSeason: false,
+      elapsedSec: 60,
+      lastMeatAtSec: 60,
+      playerHp: 500,
+      playerMaxHp: 500,
+      discovery: 0,
+      extraGemChance: 0,
+      potionDropMult: 1,
+      zenyMult: 1,
+      nextPickupId: () => nextId++,
+    };
+
+    // 一般怪物 poring：0.0011 不掉（舊版 0.0015 會誤掉），0.0009 掉蛋 9001
+    const mobMiss = rollMonsterDeathDrops({ ...base, monster: makeMob('poring'), rng: () => 0.0011 });
+    expect(mobMiss.pickups.some((p) => p.kind === 'egg')).toBe(false);
+
+    const noEggMob = new Set<string>();
+    const mobHit = rollMonsterDeathDrops({ ...base, monster: makeMob('poring'), noEgg: noEggMob, rng: () => 0.0009 });
+    expect(mobHit.pickups.find((p) => p.kind === 'egg')?.itemId).toBe(9001);
+    expect(noEggMob.has('poring')).toBe(true);
+
+    // 同局第二次擊殺 poring：noEgg 阻擋重複掉落
+    const mobDup = rollMonsterDeathDrops({ ...base, monster: makeMob('poring'), noEgg: noEggMob, rng: () => 0.0001 });
+    expect(mobDup.pickups.some((p) => p.kind === 'egg')).toBe(false);
+
+    // 頭目 moonlight：0.015 不掉（舊版 0.04 會誤掉），0.009 掉蛋 9112
+    const bossMiss = rollMonsterDeathDrops({ ...base, monster: makeMob('moonlight'), rng: () => 0.015 });
+    expect(bossMiss.pickups.some((p) => p.kind === 'egg')).toBe(false);
+
+    const bossHit = rollMonsterDeathDrops({ ...base, monster: makeMob('moonlight'), rng: () => 0.009 });
+    expect(bossHit.pickups.find((p) => p.kind === 'egg')?.itemId).toBe(9112);
+
+    // 倍速 pace = 2 使掉落倍率減半（0.01 * 0.5 = 0.005）
+    const pace2 = { ...DEFAULT_DIFFICULTY, pace: 2 as const };
+    expect(calculateFinalDropMult(pace2)).toBeCloseTo(0.5, 5);
+    expect(
+      rollMonsterDeathDrops({ ...base, difficulty: pace2, monster: makeMob('moonlight'), rng: () => 0.007 })
+        .pickups.some((p) => p.kind === 'egg'),
+    ).toBe(false);
+    expect(
+      rollMonsterDeathDrops({ ...base, difficulty: pace2, monster: makeMob('moonlight'), rng: () => 0.004 })
+        .pickups.find((p) => p.kind === 'egg')?.itemId,
+    ).toBe(9112);
+  });
+
+  it('嚴格執行排除條件：進化寵 (from)、隱藏寵 (secret)、劇情/競技場/同組存活頭目 (l)、季節關卡 (season) 皆不掉蛋', () => {
+    let nextId = 1;
+    const base = {
+      stageTier: 1 as const,
+      difficulty: DEFAULT_DIFFICULTY,
+      isStory: false,
+      isSeason: false,
+      elapsedSec: 60,
+      lastMeatAtSec: 60,
+      playerHp: 500,
+      playerMaxHp: 500,
+      discovery: 0,
+      extraGemChance: 0,
+      potionDropMult: 1,
+      zenyMult: 1,
+      rng: () => 0.0001,
+      nextPickupId: () => nextId++,
+    };
+
+    // 進化寵 mastering (from: 'poring') 不掉蛋
+    expect(rollMonsterDeathDrops({ ...base, monster: makeMob('mastering') }).pickups.some((p) => p.kind === 'egg')).toBe(false);
+    // 隱藏寵 dark_snake_lord (secret: true) 不掉蛋
+    expect(rollMonsterDeathDrops({ ...base, monster: makeMob('dark_snake_lord') }).pickups.some((p) => p.kind === 'egg')).toBe(false);
+    // 劇情關卡 (isStory)、競技場 (isArena)、同組仍有存活頭目 (hasAliveGroupSibling)、季節關卡 (isSeason) 皆不掉蛋
+    expect(rollMonsterDeathDrops({ ...base, isStory: true, monster: makeMob('poring') }).pickups.some((p) => p.kind === 'egg')).toBe(false);
+    expect(rollMonsterDeathDrops({ ...base, isArena: true, monster: makeMob('poring') }).pickups.some((p) => p.kind === 'egg')).toBe(false);
+    expect(rollMonsterDeathDrops({ ...base, hasAliveGroupSibling: true, monster: makeMob('moonlight') }).pickups.some((p) => p.kind === 'egg')).toBe(false);
+    expect(rollMonsterDeathDrops({ ...base, isSeason: true, monster: makeMob('poring') }).pickups.some((p) => p.kind === 'egg')).toBe(false);
+  });
+
+  it('BattleSimulator 依帳號已擁有寵物 (U_) 與快照 runEggs 初始化 noEgg，避免重複掉蛋', () => {
+    // 帳號已擁有 poring，開場即加入 noEgg
+    const ownedCfg = makeConfig({
+      stageId: 'prontera',
+      pets: { pets: { poring: { intimacy: 250, at: 1 } } },
+      rng: () => 0.0001,
+    });
+    const simOwned = createBattleSimulator();
+    simOwned.init(ownedCfg);
+    simOwned.spawnTestMonster({ defId: 'poring', x: CENTER + 20, y: CENTER, hp: 1 });
+    for (let i = 0; i < 40; i++) {
+      simOwned.step(50, IDLE);
+      if (simOwned.getState().wave.kills > 0) break;
+    }
+    expect(simOwned.getState().wave.kills).toBeGreaterThan(0);
+    expect(simOwned.getState().pickups.some((p) => p.kind === 'egg')).toBe(false);
+    expect(simOwned.abort().lootEggs).toEqual([]);
+
+    // 帳號未擁有 poring，但快照已拾取過 runEggs: [9001]：恢復後加入 noEgg，不再重複掉落
+    const resumeCfg = makeConfig({
+      stageId: 'prontera',
+      pets: { pets: {} },
+      rng: () => 0.0001,
+    });
+    const simResumed = createBattleSimulator();
+    simResumed.init(resumeCfg);
+    simResumed.fromSnapshot({ ...simResumed.toSnapshot(0), expNext: 1_000_000, runEggs: [9001] }, resumeCfg);
+    simResumed.spawnTestMonster({ defId: 'poring', x: CENTER + 20, y: CENTER, hp: 1 });
+    for (let i = 0; i < 40; i++) {
+      simResumed.step(50, IDLE);
+      if (simResumed.getState().wave.kills > 0) break;
+    }
+    expect(simResumed.getState().wave.kills).toBeGreaterThan(0);
+    expect(simResumed.getState().pickups.some((p) => p.kind === 'egg')).toBe(false);
+    expect(simResumed.abort().lootEggs).toEqual([9001]);
   });
 });
