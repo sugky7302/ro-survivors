@@ -42,7 +42,7 @@
 | E1 stage-select | widgets | 2/5 | 部分 |
 | E2 difficulty | features | 2/5 | 部分 |
 | E3 story | features | 0/4 | 未實作 |
-| E4 maps | entities | 3/4 | 部分 |
+| E4 maps | entities | 4/4 | 已補（wave26） |
 | E5 battle | pages | 2/4 | 部分 |
 | E6 monsters | entities | 4/4 | 已補純規則與測試（wave20，待接進 battle-simulator.ts） |
 | E7 waves | pages | 1/4 | 已驗證戰鬥模擬器，塔與期限接線仍缺（wave24） |
@@ -55,7 +55,7 @@
 | E14 dps-meter | widgets | 1/5 | 部分 |
 | E15 pause-summary | widgets | 1/5 | 部分 |
 | E16 run-snapshot | entities | 1/4 | 部分 |
-| E17 endless-tower | entities | 2/5 | 部分 |
+| E17 endless-tower | entities | 5/5 | 已補（wave26） |
 
 ## 各 slug 未滿足條目
 
@@ -193,7 +193,7 @@
 
 ### E4 maps
 - 「小地圖座標」已補 — `250bdf0`，小地圖顯示座標與區域名稱。
-- 「無盡塔主題切換」未實作，隨 E17 處理。
+- 「無盡塔主題切換」已補（wave26）— `TerrainRenderer.setTheme(themeId)`（`src/shared/lib/world-renderer/terrain.ts`）支援 6 主題（`prontera`/`sewer`/`sunken`/`byalan`/`payon`/`payon_cave`）動態切換 `cells_<theme>.bin` UV 緩衝、主題地面光色（`TOWER_THEME_GROUND_LIGHTS`）、主題 3D 模型可見性與 `water_<theme>` 水面；由 `BattleScene.setTerrainTheme` 隨塔區塊切換即時套用。測試見 `src/shared/lib/world-renderer/terrain.spec.ts` 與無頭 Chrome 截圖（第 1 層 prontera vs 第 11 層 sewer）。
 
 ### E5 battle
 - 「中斷快照恢復且不重複領獎」未驗證。
@@ -248,5 +248,10 @@
 - 「恢復保留完整狀態」「失敗重試不重複發獎」部分。
 
 ### E17 endless-tower
-- 「塔內倍速」「本機重播 #demo-bar」未實作。
+- 全部 5 條驗收條件已補（wave26）—
+  - 進塔資格與樓層推進：`TowerkeeperComponent` 與 `TownComponent` 接線二轉資格檢查、最高解鎖樓層 `towerMaximumFloor`（最高 60 層）、20 項永久強化購買與 500 Kafra 重置，並以路由 `/battle?stageId=endless&characterId=<id>&floor=<n>` 進塔；`DefaultBattleSimulator` 與 `src/pages/battle/model/endless-tower.ts` 實作樓層節奏（一般層 60s 配額、第 10 層 MVP 120s、過層回血 25%、點數獎勵、塔內永久強化套用、跨區切換 6 主題事件），並強制停用累積升級（`isBankMode() === false`，對齊原作 `banking` 排除 `endless`）。
+  - 獎勵與最佳樓層寫回：`RunProgress.settle` 寫回 `character.endless`（`best`、`reached`、`earned`）並於通過第 50 層解鎖 **Blood Savage** 染料（`dyeId: 32`，對齊 bundle `Dg` / `_1` / `MI`）及塔外觀獎勵。
+  - 塔內倍速：`#endless-hud` 提供 `1×`/`2×`/`4×` 即時倍速切換並持久化於 `ro-survivors:tower-speed`（對齊 bundle `Bm=[1,2,4]`、`_3`）。
+  - 本機重播 `#demo-bar`（AD-8 零後端）：`src/entities/tower/model/local-replay.ts` 儲存決定性 RLE 輸入與選卡紀錄於 `ro-survivors.tower-replays.v1`，`DemoBarComponent`（`src/pages/battle/ui/demo-bar.component.ts`）支援播放／暫停、進度條拖曳定位、`×0.5..×16` 倍速與展開進塔 Build。
+  - 測試見 `src/entities/tower/model/tower.spec.ts`、`src/pages/battle/model/endless-tower.spec.ts`、`src/pages/plaza/ui/town.component.spec.ts` 與無頭 Chrome 截圖；`battle-simulator.spec.ts` 黃金值回歸維持全過。
 
