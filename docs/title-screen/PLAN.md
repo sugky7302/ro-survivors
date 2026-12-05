@@ -1,0 +1,83 @@
+# 遊戲標題與啟動（`title-screen`）
+
+## 1. 目標
+
+讓玩家看見遊戲載入進度，並在資源就緒後進入角色選擇。入口提供語系與遊戲資料的快速連結。
+
+## 2. 範圍
+
+- **包含**　標誌、背景、波利遊行、開始按鈕、載入與失敗狀態、入口工具列、PWA 更新呈現。
+- **不包含**　登入、註冊、訪客上傳、維護狀態、遙測。選角與廣場由各自頁面處理。
+
+## 3. 原作行為
+
+| 行為 | 證據 |
+|---|---|
+| 開始按鈕初始停用。資源載入時文字顯示四捨五入的百分比。就緒後接受開始操作並解鎖音訊。 | `index.html:740–766` 的 `sp-play`、`sp-fill`；`build/main-B5fPZH1M.js:1655,5435` 的 `ZK()`、`Gt.progress()`、`Gt.ready()`、`H.unlock()`。 |
+| 兩個 Canvas 分開畫行走與飛行的遊行角色。減少動態效果偏好停用額外 WebGL 背景。 | `build/main-B5fPZH1M.js:1655` 的 `VK`、`HK`、`sp-parade-fly`、`prefers-reduced-motion`。 |
+| 進入選角時保留標題背景。進入廣場時停止遊行及背景動畫。 | `build/main-B5fPZH1M.js:1655,5435` 的 `Gt.menu()`、`sp-backdrop`、`Gt.hide()`、`stop()`。 |
+| 工具列位於標題覆蓋層外，提供 Wiki、天賦、新聞及語系。Service Worker 更新另顯示進度。 | `index.html:835–847` 的 `sp-top`、`wiki-btn`、`talents-btn`、`news-btn`；`build/main-B5fPZH1M.js:1655` 的 `QK()`、`ro-update`。 |
+| 單機模式停用帳號服務。入口可直接進入選角。 | `build/main-B5fPZH1M.js:5417–5435` 的 `isStandaloneGame()`、`at.enabled=!offline`、`Ov()`、`jc()`。 |
+
+## 4. FSD 結構
+
+```text
+src/pages/title/
+├── ui/title-page.component.ts
+├── model/title-startup.ts
+└── index.ts
+src/shared/ui/parade/
+├── parade.component.ts
+└── index.ts
+```
+
+- **職責**　頁面顯示進度與動作。啟動狀態控制就緒和重試。沿用共用遊行畫布，渲染迴圈在 Angular 變更偵測之外執行。 `app` 組合選角共用背景和入口工具列。
+- **公開 API**　`TitlePageComponent`、`ParadeComponent`。切換畫面由 `app` 接收頁面輸出。
+
+## 5. 資料模型
+
+```ts
+type TitleState =
+  | { phase: 'loading'; progress: number }
+  | { phase: 'ready' }
+  | { phase: 'failed'; message: string };
+interface ParadeSettings { reducedMotion: boolean; visible: boolean }
+```
+
+- **localStorage**　無新鍵。原作 `ro-splash-tab` 用於帳號頁籤，單機版不讀取。
+- **v1 存檔**　無對應欄位。
+
+## 5.1 與 my-ro-survivors 對照
+
+| 項目 | 內容 |
+|---|---|
+| 現有位置 | `my-ro-survivors/src/pages/title/ui/title-page.component.ts`、`my-ro-survivors/src/shared/ui/parade/`、`my-ro-survivors/src/app/app.component.ts`。 |
+| 已完成 | 有標題、遊行及畫面切換。 `my-ro-survivors/docs/evidence/title-mobile-360.jpg` 記錄手機版面。 `my-ro-survivors/docs/部署驗證.md:75` 記錄正式入口及公告。 |
+| 與原作的差異 | 參考版入口保留登入和註冊，公告位於頁面和應用程式外殼。原作另外有資源及 Worker 進度與單機直接開始分支。 |
+| 後端依賴 | 原有正式帳號接 `server/auth`。單機啟動只讀本機角色，移除工作階段要求。 |
+| 可參考的部分 | 可參考頁面版面與 `app` 畫面組合，可移植遊行元件。新入口改用本機載入狀態並接上 PWA。 |
+
+## 6. 相依
+
+- **依賴**　`assets`、`audio`、`i18n`、`ui-kit`、`pwa`。組合層掛接 `news-legal-credits`、`wiki`、`talent-calculator`。
+- **被依賴**　應用程式啟動及返回標題的流程。`character-select` 是下一畫面，路由接線由 `app` 負責。
+
+## 7. 遷移步驟
+
+1. 在新專案建立 `pages/title` 與 `app` 畫面組合。以成功與失敗的資源載入替身測試啟動狀態。
+2. 加入雙 Canvas 渲染與釋放。測試標題、選角和廣場的畫面變換。
+3. 接入工具列、語系和 Worker 進度。測試更新與啟動載入能各自顯示。
+4. 接入開始操作。測試滑鼠、鍵盤及連按只進入一次選角。
+
+## 8. 驗收條件
+
+- [ ] 新專案的 `scripts/check-boundaries.mjs` 檢查通過，外部引用使用公開 `index.ts`。
+- [ ] 資源載入期間顯示進度並停用開始操作。
+- [ ] 就緒後可直接進入本機角色選擇。
+- [ ] 離開標題與選角背景後，動畫停止並釋放資源。
+- [ ] 載入失敗時顯示可讀的錯誤與重試入口。
+
+## 9. 未解問題
+
+- 原版背景與遊行素材可直接發布的範圍待確認。
+- 開源版啟動失敗提示的文案及可執行的重試方式待驗證。

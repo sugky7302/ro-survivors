@@ -1,0 +1,133 @@
+# 無盡之塔系統（`endless-tower`）
+
+## 1. 目標
+
+提供二轉角色專屬的終局挑戰模式「無盡之塔（Endless Tower）」。結合 1 分鐘樓層制與六主題動態地圖切換、神祇祝福技能（Deity）、樓層卡片構築、負面詛咒難度、20 項塔內永久強化、多倍速切換與本機紀錄重播檢視器。
+
+## 2. 範圍
+
+- **包含**：
+  - 進入資格檢查：僅限二轉職業，按順序擊敗 6 個主題關卡 MVP（普隆德拉、下水道、沉船、海洞、斐揚、斐揚洞穴，含替代 MVP 認定）每主題解鎖 10 層，正常上限 60 層（公式可推算至 100 層以上）。
+  - 塔準備介面（`ManageTowerComponent`）：樓層選擇、初選技能配置（最多 5 格，檢查武器／盾牌限制）、20 項塔內永久強化購買與 500 卡普拉點數重置、以及「本機個人歷史最佳紀錄」（取代線上月度排行榜）。
+  - 樓層戰鬥機制（`entities/tower` + `pages/expedition/model/tower-battle.ts`）：一般層 60 秒達標門檻與小首領、第 10 層 MVP 120 秒、過層回血 25% 與 5 秒休息、神祇選取與每跨 10 層升階、樓層卡片挑選（第 5/10 層後為史詩卡）與負面詛咒。
+  - 塔內專屬 HUD 與控制：配額進度條（`#endless-hud`）、3 秒連擊倍率條（`#endless-combo`，每 20 連擊 +0.1x 最高 3x）與 `1×` / `2×` / `4×` 倍速切換（`ro-survivors:tower-speed`）。
+  - 單次暫存恢復（7 日內可恢復 1 次）與**本機紀錄重播檢視器**（`#demo-bar`，只播放本機紀錄，支援暫停、時間條、倍速與展開當時 Build）。
+- **不包含**：
+  - 線上月度職業排行榜（`/api/tower/leaderboard`、伺服端驗分）與觀賞他人重播。
+  - 伺服端防作弊錄影上傳與審查。
+
+## 3. 原作行為
+
+| 行為 | 證據 |
+|---|---|
+| 僅二轉職業可入塔；角色塔進度存於 `ro-survivors.characters.v1` 的 `endless` 欄位：`{ reached, best, earned, spent, ups, skills }`。 | `build/main-B5fPZH1M.js`：`Solo los personajes con 2nd job pueden entrar en la torre.`、`function Xn(a)`、`function qu(a,e)` |
+| 最高解鎖樓層 `Wc(char)` 與連續擊敗主題 MVP 數 `fA(char)` 成正比（`fA(char) * 10`）；塔點獎勵 `mA(floor) = 1 + floor((f-1)/10) + (mod===5 ? 1 : mod===10 ? 3 : 0)`。 | `build/main-B5fPZH1M.js`：`function mA(a)`、`function fA(a)`、`function Wc(a)`、`function Lp(a){return a.earned-a.spent}` |
+| 20 項塔內永久強化（對應 `assets/runitems/*.png` 圖示表 `h9`）：`damage`、`crit`、`critDmg`、`haste`、`area`、`hp`、`guard`、`speed`、`regen`、`proj`、`boss`、`dot`、`double`、`cast`、`reach`、`targets`、`pierce`、`flee`、`lifesteal`；下一階費用 `ceil(base * (rank+1) * 1.08^rank)`，重置消耗 500 卡普拉點數。 | `build/main-B5fPZH1M.js`：`h9={damage:"e_dmg",...,lifesteal:"b_lifesteal"}`、`tk-up-tiles`；`my-ro-survivors/docs/tower-rules.md` |
+| 塔內使用多主題共享地圖 `assets/maps/endless/`，依樓層區塊動態切換 `cells_prontera/payon/payon_cave/byalan/sewer/sunken.bin` 與對應水面；每層開始前選神威或卡片，樓層模式提供 `tkp-scroll` 橫向選卡與 `#tk-floor-pick`/`#tk-floor-reset`。 | `assets/maps/endless/`；`build/main-B5fPZH1M.js`：`this.setTheme(this.wave.block,1.6)`、`towerDeitySkills()`、`tkp-scroll` |
+| 支援負面詛咒選擇（`Reloj de arena`、`Armadura rota`、`Cadáveres`、`Torpeza`、`Sin aliento`、`Combo frágil`、`Venganza` 等）與 `1×`/`2×`/`4×` 三段倍速（`ro-survivors:tower-speed`）。 | `build/soul_linker-JI7_ZzFw.js`：`Combo frágil`、`Venganza`；`build/main-B5fPZH1M.js`：`Bm=[1,2,4]`、`_3="ro-survivors:tower-speed"` |
+| 重播檢視器（`#demo-bar`）顯示紀錄標題、時間、分數、播放／暫停、進度條、倍速按鈕與可展開角色 Build（`demo-build`、`db-tal`）。 | `build/main-B5fPZH1M.js`：`id="demo-bar"`、`demo-build-btn`、`demo-build` |
+
+## 4. FSD 結構
+
+直接沿用 `my-ro-survivors/` 的三層分工：`entities/tower` 放純規則與本機重播模型，`features/manage-tower` 放塔準備與本機最佳紀錄介面，`pages/expedition` 放塔戰鬥控制、無盡 HUD 與本機重播列（角色實體不反向引用塔實體）。
+
+```text
+src/entities/tower/
+├── model/
+│   ├── types.ts                # TowerProgress, TowerFloorSpec, TowerRun, LocalTowerReplay
+│   ├── tower-catalog.data.ts   # 6 主題、20 項升級、詛咒表、93 魔物數值
+│   ├── floors.ts               # 樓層上限、怪物縮放、配額、點數與連擊公式
+│   ├── progress.ts             # readTowerProgress / upgradeTower / resetTowerUpgrades / selectTowerSkills
+│   ├── run.ts                  # startTowerRun / chooseTowerDeity / chooseTowerCard / suspend / resume
+│   └── local-replay.store.ts   # 本機最佳重播紀錄儲存（取代 ranking.ts 線上月榜）
+└── index.ts
+
+src/features/manage-tower/
+├── ui/
+│   ├── manage-tower.component.ts    # 樓層、技能、20 強化與本機最佳紀錄分頁（移除線上 tower-api.ts）
+│   ├── manage-tower.component.html
+│   └── manage-tower.css
+└── index.ts
+
+src/pages/expedition/
+├── model/
+│   └── tower-battle.ts              # 塔戰鬥引擎接合、詛咒套用、倍速與重播錄製／播放
+└── ui/
+    ├── endless-hud.component.ts     # 配額條、連擊條與 1x/2x/4x 倍速切換（頁面私有）
+    ├── tower-floor-picker.component.ts # 神祇、詛咒與樓層橫向選卡（頁面私有）
+    └── replay-bar.component.ts      # #demo-bar 本機重播控制列與 Build 展開（頁面私有）
+```
+
+- **公開 API**：
+  - `entities/tower`：`TOWER_BLOCKS`、`TOWER_UPGRADES`、`towerMaximumFloor`、`towerFloorSpec`、`towerPointReward`、`readTowerProgress`、`upgradeTower`、`resetTowerUpgrades`、`selectTowerSkills`、`startTowerRun`、`chooseTowerDeity`、`chooseTowerCard`、`suspendTowerRun`、`resumeTowerRun`、`LocalTowerReplayStore`。
+  - `features/manage-tower`：`ManageTowerComponent`、`TowerAction`。
+
+## 5. 資料模型
+
+對應 `localStorage` key：
+- `ro-survivors.characters.v1`（角色物件的 `endless` 欄位，納入 `ro-survivors-save` v1 存檔）。
+- `ro-survivors:tower-speed`（`1 | 2 | 4`）。
+- 單機版新增本機重播儲存（IndexedDB `ro-survivors-replays` 或 `localStorage` 上限控制），不寫入 `ro-survivors-save` v1 白名單。
+
+```ts
+export type TowerSpeed = 1 | 2 | 4;
+
+export interface TowerProgress {
+  reached: number;
+  best: number;
+  earned: number;
+  spent: number;
+  ups: Record<string, number>;
+  skills: string[];
+}
+
+export interface LocalTowerReplay {
+  id: string;
+  charId: string;
+  charName: string;
+  job: string;
+  startedAt: number;
+  score: number;
+  floorReached: number;
+  seed: number;
+  curses: string[];
+  charSnapshot: unknown;
+  inputs: unknown[];
+}
+```
+
+## 5.1 與 my-ro-survivors 對照
+
+| 項目 | 內容 |
+|---|---|
+| 現有位置 | `my-ro-survivors/src/entities/tower/`（`floors.ts`、`progress.ts`、`ranking.ts`、`run.ts`、`tower-catalog.data.ts`、`types.ts`）、`my-ro-survivors/src/features/manage-tower/`（`manage-tower.component.*`、`api/tower-api.ts`）、`my-ro-survivors/src/pages/expedition/model/tower-battle.ts`；規則與驗證見 `my-ro-survivors/docs/tower-rules.md` 與 `docs/六十層通關驗證.md` |
+| 已完成 | 已完整實作 6 主題 60 層（含 100+ 層公式）、20 項永久強化與 500 卡普拉重置、5 格初選技能、神威升階、每層選卡與史詩卡、單次 7 日暫存恢復、第 50 層染料與第 55/60 層外觀解鎖，並通過 `tests/tower-domain.test.mjs` 與 1 至 60 層完整引擎通關驗證。 |
+| 與原作的差異 | 1. `my-ro-survivors` 缺少 Build `7e733d390` 新增的「負面詛咒挑選（`Elige maldiciones`）」、「`1×`/`2×`/`4×` 塔倍速持久化（`ro-survivors:tower-speed`）」與「重播檢視器（`#demo-bar`）」。2. `ManageTowerComponent` 的排行榜分頁目前串接線上 `/api/tower/leaderboard`，單機版須改為本機歷史最佳紀錄並串接本機重播播放。 |
+| 後端依賴 | 原有 `features/manage-tower/api/tower-api.ts` 與 `server/characters/application/battle-service.mjs` 負責線上強化扣款、月榜查詢與驗分；單機版移除 `tower-api.ts` 與線上月榜，強化與結算直接寫入 `LocalCharacterRepository`，重播改存本機 `LocalTowerReplayStore`。 |
+| 可參考的部分 | 可高度移植 `my-ro-survivors/src/entities/tower/`（`floors.ts`、`progress.ts`、`run.ts`、`tower-catalog.data.ts`、`types.ts`）、`tests/tower-domain.test.mjs` 與 `src/pages/expedition/model/tower-battle.ts` 已通過 60 層驗證的純規則與戰鬥接合；移植至新專案時，跳過 `tower-api.ts` 與線上月榜，將 `ManageTowerComponent` 排行榜分頁改為本機最佳紀錄，並新增負面詛咒挑選、`1×`/`2×`/`4×` 倍速持久化與本機重播檢視器（`#demo-bar`）。 |
+
+## 6. 相依
+
+- **依賴**：`engine`、`assets`、`audio`、`ui-kit`、`i18n`、`storage`、`jobs`、`skills`、`maps`、`waves`、`boss`、`combo`、`level-up-picker`、`run-items`、`pause-summary`。
+- **被依賴**：`plaza`、`battle`、`wiki`。
+
+## 7. 遷移步驟
+
+1. 在新專案建立 `src/entities/tower/`，參考並移植 `my-ro-survivors` 的 `types.ts`、`tower-catalog.data.ts`、`floors.ts`、`progress.ts` 與 `run.ts`（不移植線上月榜 `ranking.ts`），並引入對應領域測試驗證 60 層與 100+ 層規則。
+2. 在 `entities/tower` 補齊從 `build/main-B5fPZH1M.js` 與 `soul_linker-JI7_ZzFw.js` 抽離的負面詛咒定義與 `local-replay.store.ts` 本機重播儲存。
+3. 在新專案建立 `src/features/manage-tower/`，參考 `my-ro-survivors` 的準備與 20 項強化介面（不建立 `tower-api.ts`），所有升級、500 Kafra 重置與歷史最佳紀錄皆對接本機儲存。
+4. 在新專案建立 `src/pages/expedition/model/tower-battle.ts` 與頁面私有元件 `endless-hud.component.ts`、`tower-floor-picker.component.ts`、`replay-bar.component.ts`，串接 6 主題地圖切換、`1×`/`2×`/`4×` 倍速（`ro-survivors:tower-speed`）與決定性本機重播錄製／回放。
+5. 驗證從 `ManageTowerComponent` 購買強化、重置、入塔通關後，可在「本機紀錄」分頁重播該局並展開當時角色 Build。
+
+## 8. 驗收條件
+
+- [ ] 一轉角色無法進入無盡之塔；二轉角色依連續擊敗之主題 MVP 數解鎖最高樓層（每主題 10 層，最高 60 層）。
+- [ ] 通關樓層正確頒發塔點數（第 5 層 +1、第 10 層 +3），20 項強化可購買並可消耗 500 卡普拉點數重置退點。
+- [ ] 塔內依區塊自動切換 6 組主題地圖與水面，支援選擇神威、樓層卡片與負面詛咒。
+- [ ] 塔內倍速（`1×`/`2×`/`4×`）即時生效並記憶於 `ro-survivors:tower-speed`。
+- [ ] 本機紀錄分頁零網路請求，可列出個人最佳紀錄並於 `#demo-bar` 重播與檢視當時 Build。
+
+## 9. 未解問題
+
+- 本機重播檔案若採 IndexedDB 儲存，建議每個職業最多保留前 3 筆最佳本機紀錄以避免佔用過多磁碟空間，保留上限策略待使用者確認。
+- 負面詛咒在 Build `7e733d390` 的完整清單、每項對分數加成係數與實戰數值修正，須於步驟 3 從 `main-B5fPZH1M.js` 逐條抽取並補寫單元測試。

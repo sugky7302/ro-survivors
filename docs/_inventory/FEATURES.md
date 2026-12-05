@@ -1,0 +1,129 @@
+# RO Survivors 功能清單（單機版重構用）
+
+本清單合併三份盤點結果。原始盤點放在 `docs/_inventory/raw/`：
+
+- `t26-ui.md`：介面流程與外圍系統（Codex）
+- `t27-gameplay.md`：戰鬥與遊戲玩法（Pi）
+- `t28-assets-ui.md`：UI 元件、素材、存檔結構（Antigravity）
+
+來源是 `ro-survivors-frontend-2026-12-02/` 的打包產出（Build `7e733d390`，2026-12-01）。證據都是字串與識別名稱，沒有執行過遊戲。
+
+## 技術基礎
+
+- 2D 渲染使用 PixiJS v8（WebGL、WebGPU、Canvas）。
+- 3D 地圖使用 Three.js。
+- 原作以 Vite 加 TypeScript 建置。
+- 原作支援五種語系：`es`、`en`、`zh-TW`、`pt-BR`、`ja`。
+
+## 合併時的更正
+
+- `t27` 說標準模式沒有難度選項。`t26` 和 `t28` 找到難度滑桿（`ro-survivors.difficulty.v1`）。本清單以後兩者為準。
+- `t27` 只寫了 PixiJS。地圖實際上使用 Three.js（見 `t28` 第 31 項與 `credits.html`）。
+
+## 欄位說明
+
+- **slug**：對應 `docs/<slug>/PLAN.md` 的目錄名稱。
+- **FSD**：建議的主要層級。
+- **單機**：「保留」、「簡化」或「移除」。
+
+## A. 平台與共用基礎
+
+| # | slug | 功能 | FSD | 單機 | 證據來源 |
+|---|---|---|---|---|---|
+| A1 | `engine` | 遊戲迴圈、PixiJS 與 Three.js 渲染、WebGL context 遺失復原 | `shared/engine` | 保留 | t27 §1、t28 #31、`ro-survivors.gl-reload` |
+| A2 | `assets` | `assets/manifest.json` 載入、紙娃娃合成、STR 特效、VFX 貼圖 | `shared/assets` | 保留 | t28 #29、§2.2、t27 §12 |
+| A3 | `input` | 鍵盤滑鼠、觸控搖桿、遊戲手把、操作提示 | `shared/input` 加 `widgets/touch-controls` | 保留 | t27 §2、t28 #3 |
+| A4 | `audio` | BGM、音效、五組音量、背景靜音 | `shared/audio` | 保留 | t27 §13 |
+| A5 | `i18n` | 五種語系、`ro-lang` 事件 | `shared/i18n` | 保留 | t26 #13 |
+| A6 | `storage` | 存檔命名空間、進度 key 白名單（`bP`）、`ro-save-replaced` | `shared/storage` 加 `entities/save-game` | 簡化（移除帳號加密同步） | t28 #33、§3.2 |
+| A7 | `ui-kit` | RO 視窗、按鈕、頁籤、對話框、Toast、Tooltip、載入遮罩、design token | `shared/ui` | 保留 | t28 #1、#2 |
+| A8 | `pwa` | app manifest、Service Worker 快取、更新、安裝、地圖預載 | `app/pwa` | 保留 | t26 #14、#15、t28 #30、#38 |
+
+## B. 遊戲外流程（標題、角色、城鎮）
+
+| # | slug | 功能 | FSD | 單機 | 證據來源 |
+|---|---|---|---|---|---|
+| B1 | `title-screen` | 標題、波利遊行、開始按鈕、入口工具列 | `pages/title` | 簡化（移除登入、註冊、維護） | t26 #1、#16、t28 #4 |
+| B2 | `character-select` | 15 個角色欄位、更名、移動、排序、刪除、個人資料列、頭像 | `pages/character-select` 加 `widgets/profile-bar` | 保留 | t26 #7、#9、t28 #6 |
+| B3 | `character-create` | 姓名、性別、職業、髮型、染色、初始素質、預覽 | `features/character-create` | 保留 | t26 #8、t28 #7 |
+| B4 | `save-transfer` | JSON 匯出、匯入、驗證、備份、回滾 | `features/save-transfer` | 保留 | t26 #10、#11、t28 #34 |
+| B5 | `settings` | 音效、畫面、遊戲、語系、操作分頁 | `widgets/options` 加 `features/settings` | 簡化（移除聊天選項） | t26 #12、t28 #27 |
+| B6 | `news-legal-credits` | 更新日誌、已讀紅點、法律聲明、製作名單 | `widgets` 加 `pages` | 簡化（改寫為開源聲明） | t26 #16、t28 #8、#35、#36 |
+| B7 | `plaza` | 普隆德拉廣場場景、NPC 互動入口、大廳操作列 | `pages/plaza` | 簡化（移除分流與他人選單） | t26 #17、t28 #24 |
+
+## C. 角色養成
+
+| # | slug | 功能 | FSD | 單機 | 證據來源 |
+|---|---|---|---|---|---|
+| C1 | `jobs` | 9 個一轉、18 個二轉、轉職流程 | `entities/job` 加 `features/job-change` | 保留 | t27 §3 |
+| C2 | `skills` | 職業技能資料、冷卻、範圍、投射物、成長曲線 | `entities/skill` | 保留 | t27 §4.1 |
+| C3 | `character-panel` | 角色綜合面板的分頁框架 | `widgets/character-panel` | 保留 | t28 #9 |
+| C4 | `equipment` | 10 個裝備欄位、稀有度、武器類型、裝備比較、裝備分數 | `entities/item` 加 `features/equip-gear` | 保留 | t27 §8.1、§8.2、t28 #9 |
+| C5 | `inventory` | 共享倉庫、篩選、排序 | `entities/account-stash` | 保留 | t28 #9、`account.v1` |
+| C6 | `cards` | 卡片收藏、插卡、拔卡 | `entities/card` 加 `features/socket-card` | 保留 | t27 §8.3、t28 #9 |
+| C7 | `stats` | 六維素質配點、衍生屬性、雷達圖、重置 | `features/allocate-stats` | 保留 | t28 #9 |
+| C8 | `talents` | 每職 3 分支天賦樹、二轉專精、重置 | `entities/talent` 加 `features/talent-tree` | 保留 | t27 §9.1、t28 #9 |
+| C9 | `talent-calculator` | 獨立天賦模擬器頁面（`talents.html`） | `pages/talent-calculator` | 保留 | t27 §9.2、t28 #37 |
+| C10 | `loadout-presets` | 裝備與寵物配置方案 | `features/loadout-presets` | 保留 | t28 #10 |
+
+## D. 城鎮 NPC 功能
+
+| # | slug | 功能 | FSD | 單機 | 證據來源 |
+|---|---|---|---|---|---|
+| D1 | `npc-shop` | 出售裝備換 Kafra 點數、購買礦石 | `widgets` 加 `features/npc-shop` | 簡化（只留本機分支） | t26 #23、t28 #16 |
+| D2 | `blacksmith` | 精煉、安全門檻、爆裝警告 | `features/refine-gear` | 保留 | t27 §8.4、t28 #17 |
+| D3 | `jeweler` | 寶石合成、打洞、鑲嵌、粉塵 | `entities/jewel` 加 `features/jewel-crafting` | 保留 | t28 #18 |
+| D4 | `pets` | 寵物收藏、攜帶、親密度、配件、進化 | `entities/pet` 加 `features/manage-pets` | 保留 | t26 #21、t28 #19 |
+| D5 | `cosmetics` | 外觀收藏、穿戴、造型師 | `entities/cosmetics` 加 `features/customize-look` | 保留 | t26 #22、t28 #20 |
+| D6 | `achievements` | 編年史、成就點數、永久加成 | `entities/achievement` 加 `features/achievement-perks` | 保留 | t26 #20、t28 #21 |
+| D7 | `festival` | 節慶活動、轉蛋、碎片兌換、節慶關卡 | `widgets` 加 `features/gacha-draw` | 保留 | t28 #22 |
+| D8 | `wiki` | 遊戲內百科、搜尋、公式計算機 | `widgets/in-game-wiki` | 保留 | t28 #23 |
+
+## E. 關卡與戰鬥
+
+| # | slug | 功能 | FSD | 單機 | 證據來源 |
+|---|---|---|---|---|---|
+| E1 | `stage-select` | 關卡清單、解鎖、需求、掉落預覽、NEW 標記 | `widgets/stage-selector` 加 `entities/stage` | 保留 | t26 #3、t28 #13 |
+| E2 | `difficulty` | 難度滑桿（數量、傷害、血量、速度、事件、獎勵、bank、easy） | `features/difficulty-config` | 保留 | t28 #13、`difficulty.v1` |
+| E3 | `story` | 故事關卡、任務目標、劇情對話、故事 Boss、跳過故事 | `features/story` 加 `widgets/story-banner` | 保留 | t27 §6.2、§11.2 |
+| E4 | `maps` | 19 張 3D 地圖、高度、碰撞、光影、水面、小地圖 | `entities/map` | 保留 | t27 §6.1、t28 #31 |
+| E5 | `battle` | 戰鬥場景、移動、鏡頭、碰撞 | `pages/battle` | 保留 | t26 #2、t27 §2 |
+| E6 | `monsters` | 怪物資料、普通、精英、mini、MVP、AI | `entities/monster` | 保留 | t27 §5.1 |
+| E7 | `waves` | 1 分鐘波次、無盡波次、自由模式、時間到流星雨 | `features/waves` | 保留 | t27 §5.2 |
+| E8 | `boss` | MVP 限時登場、Boss 血條、狂暴 | `features/boss` | 保留 | t27 §11.1 |
+| E9 | `level-up-picker` | 升級三選一、Reroll、Banish、Focus、累積升級 | `widgets/levelup-picker` 加 `features/pick-upgrade` | 保留 | t27 §4.2、t28 #12 |
+| E10 | `loot` | 掉落、拾取範圍、限時撿寶、稀有掉落揭曉、zeny、素材 | `features/loot` | 保留 | t27 §7.1、§7.3、t28 #15 |
+| E11 | `run-items` | 局內藥水、靈藥、祝福、料理 | `entities/run-item` | 保留 | t27 §7.2 |
+| E12 | `combo` | 連擊計分、最佳連擊 | `features/combo` | 保留 | t27 §5.3 |
+| E13 | `battle-hud` | HP、EXP、Buff、技能列、計時、小地圖、任務框、局內屬性面板 | `widgets/battle-hud` | 保留 | t27 §14、t28 #11 |
+| E14 | `dps-meter` | 即時 DPS 面板、結算傷害摘要 | `widgets/dps-meter` | 簡化（移除組隊模式） | t26 #24 |
+| E15 | `pause-summary` | 暫停、自動暫停、結算畫面 | `widgets/pause-menu` 加 `widgets/run-summary` | 保留 | t27 §15、t28 #15 |
+| E16 | `run-snapshot` | 未完成關卡快照、繼續、捨棄 | `entities/run-session` 加 `features` | 保留 | t26 #4、`run.v1.*` |
+| E17 | `endless-tower` | 無盡之塔、樓層、Deity、詛咒、塔內強化、塔 HUD、倍速 | `widgets` 加 `features/tower-*` | 簡化（移除線上排行榜，重播只播放本機紀錄） | t27 §6.3、§10、t28 #14 |
+
+## F. 單機版建議移除
+
+這些功能依賴後端伺服器：
+
+| 功能 | 證據來源 |
+|---|---|
+| 線上帳號、訪客 session、安全問題、密碼復原 | t26 #5、#6、t28 #5 |
+| 大廳分流、聊天、表情、好友、組隊、玩家檢視、交易、信箱 | t26 #18、#19、t28 #25、#26 |
+| 組隊掉落擲骰（Need、Greed、Pass） | t28 #15 |
+| 線上排行榜與他人重播 | t28 #14 |
+| 反作弊與 banhammer 動畫 | t28 #28、§3.2 註 |
+| 維護狀態（`status.json`） | t28 #39 |
+| 遙測與造訪統計（`blackbox`、`incidents`、`visit`） | t28 §3.2 C |
+
+## 已確認的決策（2026-12-06）
+
+1. D7 `festival` 的轉蛋與活動保留。
+2. E17 的重播檢視器只播放本機紀錄。
+3. F 區的功能全部移除。
+4. 每個 slug 各建一份 `docs/<slug>/PLAN.md`，共 50 份。
+5. 單機版從零建立新專案。`my-ro-survivors/` 只當參考實作。
+
+## 盤點的限制
+
+- 數值公式、怪物 AI、技能曲線只確認了存在，沒有還原細節。撰寫各功能的 PLAN.md 時，要再針對該功能深入分析 bundle。
+- 部分行號與縮寫識別名稱（例如 `bP`、`Zc()`）只對這個 build 有效。

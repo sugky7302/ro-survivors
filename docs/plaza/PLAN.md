@@ -1,0 +1,84 @@
+# 普隆德拉廣場（`plaza`）
+
+## 1. 目標
+
+讓玩家以選定角色探索廣場，使用 NPC 功能或出發。提供查看角色、切換角色及設定入口。
+
+## 2. 範圍
+
+- **包含**　`prontera_plaza` 場景、角色與寵物、移動、NPC 標籤和互動、場景載入、廣場操作列與預載生命週期。
+- **不包含**　好友、分流、其他玩家、聊天、組隊、交易、信箱及線上重整資料。
+
+## 3. 原作行為
+
+| 行為 | 證據 |
+|---|---|
+| 選定角色後載入 `prontera_plaza` 和外觀資源。場景就緒才收起遮罩。廣場建立時帶入角色當前寵物。 | `build/main-B5fPZH1M.js:1322,5435` 的 `Hf`、`os()`、`new mU`、`world3d.whenReady()`、`setPet()`。 |
+| 廣場起點為 `roX: 0`、`roZ: 40`。原作用場景單位距離 170 搜尋最近的 NPC。接近後顯示提示，可用空白鍵或 Enter 互動。 | `build/main-B5fPZH1M.js:1322` 的 `g$`、`T0=170`、`Math.hypot`、`this.near.onTalk()`、`lobby-prompt`。 |
+| NPC 註冊資料包含 ID、精靈圖、名稱、互動文案、位置及方向。找不到精靈圖時跳過該 NPC 並記錄提示。 | `build/main-B5fPZH1M.js:1322,5435` 的 `addNpc()`、`sheetInfo()`、`Sprite no extraído`。 |
+| 探險隊長座標為 141、378、方向 0；礦物商人為 475、584、方向 3；寵物管理員為 -250、352、方向 6；造型師為 -475、584、方向 5。 | `build/main-B5fPZH1M.js:5435` 的 `npc_knight`、`npc_vendor`、`npc_petkeeper`、`npc_stylist`。 |
+| `C` 開角色、`X` 切角色，`Esc` 提供設定。離開廣場時關閉 NPC 視窗並取消資源預載。 | `index.html:95–118` 的 `lobby-char`、`lobby-switch`、`lobby-options`；`build/main-B5fPZH1M.js:5416,5435` 的 `Ws()`、`warm-stop`。 |
+
+## 4. FSD 結構
+
+```text
+src/pages/town/
+├── ui/town.component.ts
+├── ui/plaza-hud.component.ts
+├── model/town-engine.ts
+├── model/npc-registry.ts
+├── lib/plaza-scene.ts
+└── index.ts
+```
+
+- **職責**　沿用主城頁面。場景在 Angular 變更偵測之外更新。NPC 註冊、專用商店和 HUD 留在本頁。角色與戰鬥輸出由應用程式組合。
+- **公開 API**　`TownComponent`。出發與切換角色透過頁面事件交給 `app`。
+
+## 5. 資料模型
+
+```ts
+interface PlazaNpc {
+  id: string; spriteId: string; label: string; actionLabel: string;
+  roX: number; roZ: number; direction: number;
+}
+interface PlazaSession { characterId: string; mapId: 'prontera_plaza'; nearNpcId?: string }
+```
+
+- **localStorage**　廣場不增加專屬鍵。原作分流與重整鍵不帶入。
+- **v1 存檔**　讀取選定角色及外觀、寵物資料。廣場位置與互動狀態不匯出。
+
+## 5.1 與 my-ro-survivors 對照
+
+| 項目 | 內容 |
+|---|---|
+| 現有位置 | `my-ro-survivors/src/pages/town/ui/town.component.ts`、`model/town-engine.ts`、`my-ro-survivors/src/shared/lib/world-renderer/`。 |
+| 已完成 | 參考版有十位 NPC、碰撞、移動和互動距離。 `my-ro-survivors/tests/town-domain.test.mjs` 涵蓋可行走格及最近 NPC。 `my-ro-survivors/docs/驗證/手機靠近NPC.jpg` 提供手機證據。 |
+| 與原作的差異 | 參考版使用座標起點 `(1300,1000)`、互動距離 180 及自己的 NPC 排列。原作採 RO 座標起點及門檻 170。需先對齊座標尺度。 |
+| 後端依賴 | 參考版廣場社群、節慶和部分 NPC 動作接遠端。單機版刪除社群，保留的 NPC 讀寫本機角色和共享資產。 |
+| 可參考的部分 | 可參考 `pages/town` 結構，可移植 Three.js 繪圖和輸入管線。新專案對齊原作座標、尺度和 NPC 入口。 |
+
+## 6. 相依
+
+- **依賴**　`engine`、`maps`、`assets`、`input`、`audio`、`i18n`、`ui-kit`、`pwa`、`character-panel`、`settings`。NPC 入口組合 `stage-select`、`npc-shop`、`blacksmith`、`jeweler`、`pets`、`cosmetics`、`achievements`、`festival`、`wiki`、`loadout-presets`、`endless-tower`。
+- **被依賴**　`character-select` 和戰鬥結束流程透過路由進入廣場。
+
+## 7. 遷移步驟
+
+1. 在新專案建立 `pages/town` 並掛接角色與渲染介面。以地圖和起點測試就緒遮罩及場景銷毀。
+2. 註冊 NPC。測試距離門檻、多 NPC 最近者及資源缺失。
+3. 掛接操作列與 NPC 功能。從鍵盤、觸控各完成一次互動。
+4. 掛接角色外觀刷新與預載。測試連續切角與快速出發。
+
+## 8. 驗收條件
+
+- [ ] 新專案的 `scripts/check-boundaries.mjs` 檢查通過，外部引用使用公開 `index.ts`。
+- [ ] 選角後可載入 `prontera_plaza`，顯示所選角色及寵物。
+- [ ] 接近 NPC 時只提示最近者，可用滑鼠、鍵盤或觸控開啟。
+- [ ] 可開角色面板、設定與 NPC 視窗，可回選角及出發。
+- [ ] 離開後場景、對話框、輸入監聽與預載均已釋放。
+- [ ] 廣場不建立多人 WebSocket 或呼叫線上玩家功能。
+
+## 9. 未解問題
+
+- 場景縮放後的 170 單位需用實際地圖驗證互動範圍。
+- 原作武器商的本機入口存在，但功能清單未為它分配獨立 slug。廣場保留範圍待確認。

@@ -1,0 +1,83 @@
+# 更新日誌、法律聲明與製作名單（`news-legal-credits`）
+
+## 1. 目標
+
+讓玩家從入口查閱更新、來源歸屬和開源版聲明。以本機已讀狀態提示新增的更新內容。
+
+## 2. 範圍
+
+- **包含**　更新日誌、版本分頁、已讀標記、遊戲內法律摘要、可直接開啟的聲明和製作名單頁。
+- **不包含**　維護輪詢、原作線上服務條款與帳號資料流程。實際授權文字與素材授權清單需由專案確認。
+
+## 3. 原作行為
+
+| 行為 | 證據 |
+|---|---|
+| 主程式內嵌西文、英文和繁中日誌。巴葡與日文使用英文日誌。每個版本標題對應一個分頁。 | `build/main-B5fPZH1M.js:1655,2966,4261,5416` 的 `g3`、`hV`、`pV`、`b3()`、`bV()`。 |
+| 依西文日誌的標題和渲染內容計算有號 32 位元雜湊。開啟新聞時清除新訊標記並寫入該雜湊。語系切換可更新已開啟的視窗。 | `build/main-B5fPZH1M.js:5416` 的 `v3()`、`yV()`、`e*31`、`ro-survivors.news-seen`、`fresh`。 |
+| 遊戲內載入 `legal.html`，先選當前語系的 article，再回退英文或第一篇。可在獨立頁開啟。 | `build/main-B5fPZH1M.js:1655` 的 `sp-legal-link`、`article[data-lang]`、`legal-open`；`index.html:256–266` 的 `legal-popup`。 |
+| 法律和製作名單各有三語內容。獨立頁語系依查詢參數、既有偏好及瀏覽器語言決定。製作名單列出原作、音樂與技術來源。 | `legal.html:427–434`、`credits.html:64–79,132–139` 的 `data-lang`、`?lang=`、`ro-survivors:settings`、`Gravity`、`SoundTeMP`。 |
+
+## 4. FSD 結構
+
+```text
+src/features/read-changelog/
+├── ui/changelog.component.ts
+├── model/news-read-state.ts
+└── index.ts
+src/pages/legal/
+├── ui/legal.page.ts
+└── index.ts
+src/pages/credits/
+├── ui/credits.page.ts
+└── index.ts
+```
+
+- **職責**　沿用標題及選角入口共用的公告功能。法律預覽留在入口組合層。各獨立文件頁擁有私有版面，資料由共用靜態資源提供。
+- **公開 API**　`ChangelogComponent`、`LegalPage`、`CreditsPage`。各頁之間由 `app` 接線。
+
+## 5. 資料模型
+
+```ts
+type PublicationLocale = 'es' | 'en' | 'zh-TW';
+interface ReleaseNote { id: string; title: string; sections: readonly string[] }
+interface Publication { locale: PublicationLocale; title: string; sectionIds: readonly string[] }
+```
+
+- **localStorage**　`ro-survivors.news-seen` 儲存版本雜湊字串。文件頁可讀取 `ro-survivors:settings.lang`。
+- **v1 存檔**　無對應欄位。
+
+## 5.1 與 my-ro-survivors 對照
+
+| 項目 | 內容 |
+|---|---|
+| 現有位置 | `my-ro-survivors/src/features/read-changelog/`、`my-ro-survivors/src/pages/title/ui/title-page.component.ts`、`my-ro-survivors/src/app/app.component.ts`。未找到獨立法律或製作名單頁。 |
+| 已完成 | 公告依兩語讀取 Markdown 並跳過 HTTP 快取。 `my-ro-survivors/tests/changelog.test.mjs` 涵蓋解析與空白狀態。 `my-ro-survivors/docs/交付紀錄.md:28` 記錄公告正文留白。 |
+| 與原作的差異 | 參考版按請求讀取日誌。原作內嵌三語、有版本分頁及本機已讀雜湊，並提供法律與製作名單頁。 |
+| 後端依賴 | 公告為靜態檔案，無後端資料依賴。文件與更新內容隨單機版發布。 |
+| 可參考的部分 | 可移植 Markdown 解析與渲染測試。新專案增加版本、已讀狀態、兩個靜態文件頁。 |
+
+## 6. 相依
+
+- **依賴**　`storage`、`i18n`、`ui-kit`。開源版聲明與素材清單由專案提供。
+- **被依賴**　`title-screen` 和共用入口工具列。
+
+## 7. 遷移步驟
+
+1. 在新專案建立靜態日誌資料、日期與版本分頁模型。測試三語版本標題及語系備援。
+2. 產生單一已讀識別值。測試切換語系、重新載入和新增版本。
+3. 建立獨立聲明與製作名單頁。測試直接進入、語系參數及對應錨點。
+4. 接入入口視窗及連結。檢查開源版內容與已確認的授權清單一致。
+
+## 8. 驗收條件
+
+- [ ] 新專案的 `scripts/check-boundaries.mjs` 檢查通過，外部引用使用公開 `index.ts`。
+- [ ] 新版顯示紅點。開啟日誌後清除，重新載入維持已讀。
+- [ ] 語系切換能顯示相應文件或英文備援。
+- [ ] 法律摘要與獨立頁可從入口開啟，製作名單可直接存取。
+- [ ] 發布文字反映單機版實際儲存與第三方資源使用方式。
+
+## 9. 未解問題
+
+- 程式、素材、音樂與品牌的發布授權文字待專案確認。
+- 是否保留原作所有歷史日誌和舊錨點，需確認發布範圍。
