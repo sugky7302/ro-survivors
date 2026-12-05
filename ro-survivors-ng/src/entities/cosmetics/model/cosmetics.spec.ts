@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
+import { TOWER_DYE_REWARDS, nextTowerDyeReward,
   COSMETIC_CATALOG, applyCosmeticAppearance, cosmeticDefinition, festivalCosmeticIds, grantCosmetics,
   nextTowerCosmetic, unlockKillCosmetics, unlockLootCosmetics, wearCosmetic, wornCosmetics,
 } from '../index';
@@ -54,5 +54,11 @@ describe('外觀收藏規則', () => {
     expect(applyCosmeticAppearance(equipment, { head_top: 5367 }, () => true)).toEqual({ headTop: 5367 });
     expect(applyCosmeticAppearance(equipment, { head_top: 5367, head_mid: 0 }, () => false))
       .toEqual({ headTop: 10, headLow: 30 });
+  });
+  it('塔染料獎勵依最佳樓層解鎖', () => {
+    expect(nextTowerDyeReward(49)).toBeUndefined();
+    expect(nextTowerDyeReward(50)?.dyeId).toBe(32);
+    expect(nextTowerDyeReward(60, [32])).toBeUndefined();
+    expect(TOWER_DYE_REWARDS).toHaveLength(1);
   });
 });
