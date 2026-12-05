@@ -1,0 +1,331 @@
+/**
+ * 卡片純規則函式：部位正規化、篩選、卡片裝備分數（Wl）、免費插拔／全拆／轉移操作。
+ * 不匯入其他 entity slice（如 item / job），保持 entities 層嚴格隔離。
+ */
+
+import { CARD_CATALOG } from './data/cards.data';
+import type {
+  CardCompoundSlot,
+  CardDefinition,
+  CardFilterSlot,
+  CardJobScaling,
+  CardSocketMutationResult,
+  CardStockMap,
+  CardStripResult,
+  CardTransferResult,
+} from './types';
+
+const BASE_PICKUP_RADIUS = 130;
+
+/** 與 main-B5fPZH1M.js H5 / K_ / V_ 一致的卡片評分權重 */
+const CARD_BASE_WEIGHTS: Readonly<Record<string, number>> = {
+  damageMult: 250,
+  speedMult: 120,
+  areaMult: 100,
+  extraProjectiles: 30,
+  armor: 4,
+  damageReduction: 250,
+  maxHp: 0.25,
+  maxHpPct: 180,
+  regen: 12,
+  regenStill: 6,
+  regenMoving: 6,
+  regen5: 2,
+  lifesteal: 300,
+  discovery: 80,
+  dotDmg: 80,
+  critChance: 150,
+  pierceChance: 60,
+  critMult: 50,
+  doubleChance: 150,
+  flee: 220,
+  expMult: 60,
+  zenyMult: 30,
+  potionMult: 20,
+  bossUndeadMult: 70,
+  bossEliteMult: 70,
+  lowHpDamage: 40,
+  lowHpBleed: 50,
+  endureReduction: 60,
+  endureReflect: 40,
+  berserk: 20,
+  bleedLifesteal: 50,
+  petrifyChance: 80,
+  stunChance: 120,
+  revives: 60,
+  castHaste: 60,
+  haste: 250,
+  atk: 0.3,
+  matk: 0.3,
+  str: 1,
+  agi: 1.5,
+  vit: 1.5,
+  int: 1,
+  dex: 1.5,
+  luk: 1.5,
+};
+
+const CARD_SCALING_WEIGHTS: Readonly<Record<CardJobScaling, Readonly<Record<string, number>>>> = {
+  melee: {
+    atk: 1.2,
+    str: 3,
+    dex: 1.5,
+    reachMult: 80,
+    critChance: 180,
+    castHaste: 40,
+  },
+  ranged: {
+    atk: 1.2,
+    dex: 3,
+    str: 1,
+    projSpeedMult: 40,
+    extraProjectiles: 50,
+    critChance: 180,
+    pierceChance: 150,
+    castHaste: 40,
+  },
+  magic: {
+    matk: 1.2,
+    int: 3,
+    dex: 2.5,
+    atk: 0.2,
+    str: 0.3,
+    castHaste: 180,
+    critChance: 180,
+    doubleChance: 40,
+  },
+};
+
+const JOB_SCALING_LOOKUP: Readonly<Record<string, CardJobScaling>> = {
+  swordsman: 'melee',
+  mage: 'magic',
+  archer: 'ranged',
+  acolyte: 'magic',
+  thief: 'melee',
+  merchant: 'melee',
+  taekwon: 'melee',
+  ninja: 'ranged',
+  gunslinger: 'ranged',
+  knight: 'melee',
+  crusader: 'melee',
+  wizard: 'magic',
+  sage: 'magic',
+  hunter: 'ranged',
+  bard: 'ranged',
+  priest: 'magic',
+  monk: 'melee',
+  assassin: 'melee',
+  rogue: 'melee',
+  blacksmith: 'melee',
+  alchemist: 'melee',
+  star_gladiator: 'melee',
+  soul_linker: 'magic',
+};
+
+/** 依卡片 ID 查詢定義 */
+export function getCardById(cardId: number): CardDefinition | undefined {
+  return CARD_CATALOG[cardId];
+}
+
+/**
+ * 將裝備欄位名稱正規化為卡片鑲嵌部位（對應 bundle UX）。
+ * head_top / head_mid / head_low -> headgear
+ * acc / acc1 / acc2 -> accessory
+ */
+export function normalizeCardSlot(gearSlot: string): CardCompoundSlot {
+  if (gearSlot.startsWith('head')) return 'headgear';
+  if (gearSlot === 'acc' || gearSlot === 'acc1' || gearSlot === 'acc2') return 'accessory';
+  return gearSlot as CardCompoundSlot;
+}
+
+/** 檢查指定卡片能否鑲嵌到該裝備欄位 */
+export function canCardFitGearSlot(cardOrId: number | CardDefinition, gearSlot: string): boolean {
+  const card = typeof cardOrId === 'number' ? CARD_CATALOG[cardOrId] : cardOrId;
+  if (!card) return false;
+  return card.compound === normalizeCardSlot(gearSlot);
+}
+
+/** 依篩選部位列出卡片（'all' 回傳全部 119 張） */
+export function listCardsByFilter(filter: CardFilterSlot): CardDefinition[] {
+  const all = Object.values(CARD_CATALOG);
+  if (filter === 'all') return all;
+  return all.filter((card) => card.compound === filter);
+}
+
+/**
+ * 計算單張卡片的裝備分數（對應 bundle Wl）。
+ * @param cardOrId 卡片 ID 或卡片定義
+ * @param jobOrScaling 職業 ID（如 'swordsman'）或主軸（'melee' | 'ranged' | 'magic'）
+ */
+export function scoreCard(cardOrId: number | CardDefinition, jobOrScaling: string): number {
+  const card = typeof cardOrId === 'number' ? CARD_CATALOG[cardOrId] : cardOrId;
+  if (!card) return 0;
+  const scaling: CardJobScaling =
+    jobOrScaling === 'melee' || jobOrScaling === 'ranged' || jobOrScaling === 'magic'
+      ? jobOrScaling
+      : (JOB_SCALING_LOOKUP[jobOrScaling] ?? 'melee');
+  const weights: Record<string, number> = {
+    ...CARD_BASE_WEIGHTS,
+    ...CARD_SCALING_WEIGHTS[scaling],
+  };
+
+  let raw = 0;
+  for (const bonus of card.bonuses) {
+    for (const effect of bonus.effects) {
+      if (effect.stat === 'pickupRadius') {
+        raw += 40 * (effect.value / BASE_PICKUP_RADIUS);
+      } else {
+        raw += (weights[effect.stat] ?? 0) * effect.value;
+      }
+    }
+  }
+  return Math.max(0, Math.round(raw));
+}
+
+/** 計算一組裝備插槽內全部卡片的裝備分數加總 */
+export function scoreCardSlots(
+  slots: readonly (number | null)[],
+  jobOrScaling: string,
+): number {
+  return slots.reduce<number>(
+    (sum, cardId) => sum + (cardId !== null ? scoreCard(cardId, jobOrScaling) : 0),
+    0,
+  );
+}
+
+function addCardToStock(stock: Record<number, number>, cardId: number, delta: number): void {
+  const next = (stock[cardId] ?? 0) + delta;
+  if (next > 0) {
+    stock[cardId] = next;
+  } else {
+    delete stock[cardId];
+  }
+}
+
+/**
+ * 免費鑲嵌卡片（若原插槽已有他卡，自動免費退回庫存，不耗費 Zeny）。
+ */
+export function socketCard(
+  slots: readonly (number | null)[],
+  stock: CardStockMap,
+  slotIndex: number,
+  cardId: number,
+  gearSlot: string,
+): CardSocketMutationResult {
+  if (slotIndex < 0 || slotIndex >= slots.length) {
+    return { changed: false, slots, stock: { ...stock }, removedCardId: null };
+  }
+  if (!canCardFitGearSlot(cardId, gearSlot)) {
+    return { changed: false, slots, stock: { ...stock }, removedCardId: null };
+  }
+  const currentCardId = slots[slotIndex] ?? null;
+  if (currentCardId === cardId) {
+    return { changed: false, slots, stock: { ...stock }, removedCardId: null };
+  }
+  if ((stock[cardId] ?? 0) <= 0) {
+    return { changed: false, slots, stock: { ...stock }, removedCardId: null };
+  }
+
+  const nextSlots = [...slots];
+  const nextStock: Record<number, number> = { ...stock };
+  if (currentCardId !== null) {
+    addCardToStock(nextStock, currentCardId, 1);
+  }
+  addCardToStock(nextStock, cardId, -1);
+  nextSlots[slotIndex] = cardId;
+
+  return {
+    changed: true,
+    slots: nextSlots,
+    stock: nextStock,
+    removedCardId: currentCardId,
+  };
+}
+
+/**
+ * 免費拆除單一插槽卡片並退回庫存（對應 bundle Xu 的純函式版本）。
+ */
+export function unsocketCard(
+  slots: readonly (number | null)[],
+  stock: CardStockMap,
+  slotIndex: number,
+): CardSocketMutationResult {
+  if (slotIndex < 0 || slotIndex >= slots.length) {
+    return { changed: false, slots, stock: { ...stock }, removedCardId: null };
+  }
+  const existing = slots[slotIndex] ?? null;
+  if (existing === null) {
+    return { changed: false, slots, stock: { ...stock }, removedCardId: null };
+  }
+  const nextSlots = [...slots];
+  const nextStock: Record<number, number> = { ...stock };
+  nextSlots[slotIndex] = null;
+  addCardToStock(nextStock, existing, 1);
+  return {
+    changed: true,
+    slots: nextSlots,
+    stock: nextStock,
+    removedCardId: existing,
+  };
+}
+
+/**
+ * 免費拆除裝備上全部卡片並退回庫存（對應 bundle fy 的純函式版本）。
+ */
+export function stripAllCards(
+  slots: readonly (number | null)[],
+  stock: CardStockMap,
+): CardStripResult {
+  const nextSlots = [...slots];
+  const nextStock: Record<number, number> = { ...stock };
+  let removedCount = 0;
+  for (let i = 0; i < nextSlots.length; i++) {
+    const cardId = nextSlots[i];
+    if (cardId !== null && cardId !== undefined) {
+      nextSlots[i] = null;
+      addCardToStock(nextStock, cardId, 1);
+      removedCount++;
+    }
+  }
+  return { removedCount, slots: nextSlots, stock: nextStock };
+}
+
+/**
+ * 將舊裝備上的卡片免費轉移至新裝備的空插槽；
+ * 無法相容或超出新裝備空位的卡片自動退回卡片庫存。
+ */
+export function transferCards(
+  fromSlots: readonly (number | null)[],
+  toSlots: readonly (number | null)[],
+  stock: CardStockMap,
+  toGearSlot: string,
+): CardTransferResult {
+  const nextFrom = [...fromSlots];
+  const nextTo = [...toSlots];
+  const nextStock: Record<number, number> = { ...stock };
+  let movedCount = 0;
+  let returnedToStockCount = 0;
+
+  for (let i = 0; i < nextFrom.length; i++) {
+    const cardId = nextFrom[i];
+    if (cardId === null || cardId === undefined) continue;
+    nextFrom[i] = null;
+
+    const emptyIdx = nextTo.findIndex((slot) => slot === null);
+    if (emptyIdx >= 0 && canCardFitGearSlot(cardId, toGearSlot)) {
+      nextTo[emptyIdx] = cardId;
+      movedCount++;
+    } else {
+      addCardToStock(nextStock, cardId, 1);
+      returnedToStockCount++;
+    }
+  }
+
+  return {
+    movedCount,
+    returnedToStockCount,
+    fromSlots: nextFrom,
+    toSlots: nextTo,
+    stock: nextStock,
+  };
+}
