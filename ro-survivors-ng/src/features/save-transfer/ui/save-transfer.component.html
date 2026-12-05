@@ -1,0 +1,78 @@
+<div id="save-transfer-actions">
+  <button roButton size="small" type="button" (click)="requestExport()">
+    {{ 'Exportar partida' | translate }}
+  </button>
+  <button roButton size="small" type="button" [disabled]="busy()" (click)="fileInput.click()">
+    {{ 'Importar partida' | translate }}
+  </button>
+  <input
+    #fileInput
+    type="file"
+    accept=".json,application/json"
+    hidden
+    (change)="readFile(fileInput)"
+  />
+</div>
+<dialog #preview [attr.aria-label]="title() | translate" (cancel)="close($event)">
+  <ro-window [windowTitle]="title() | translate">
+    @if (save(); as archive) {
+      <p>{{ 'Fecha del respaldo' | translate }} · {{ date(archive) }}</p>
+      <p>
+        {{ 'Personajes' | translate }} {{ characters().length }} ·
+        {{ 'Partidas en curso' | translate }} {{ summary().runs }}
+      </p>
+      @if (intent() === 'export') {
+        <p>
+          {{ 'Piezas de equipo' | translate }} {{ summary().gear }} · {{ 'Cartas' | translate }}
+          {{ summary().cards }} · {{ 'Mascotas' | translate }} {{ summary().pets }} ·
+          {{ 'Cosméticos' | translate }} {{ summary().cosmetics }}
+        </p>
+        @for (character of characters(); track character.id; let first = $first) {
+          <details [open]="first">
+            <summary>
+              {{ character.name }} · {{ job(character) | translate }} · Base Lv
+              {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}
+            </summary>
+            <ul>
+              @for (item of equipment(character); track $index) {
+                <li>{{ item | translate }}</li>
+              } @empty {
+                <li>{{ 'Sin equipo puesto' | translate }}</li>
+              }
+            </ul>
+          </details>
+        }
+      } @else {
+        <ul>
+          @for (character of characters(); track character.id) {
+            <li>
+              {{ character.name }} · {{ job(character) | translate }} · Lv
+              {{ character.level ?? 1 }}
+            </li>
+          }
+        </ul>
+        <p>
+          {{
+            'Se descargará una copia y después se reemplazará la partida de este navegador.'
+              | translate
+          }}
+        </p>
+      }
+    } @else {
+      <p role="status">{{ message() | translate }}</p>
+      @if (backup(); as file) {
+        <a [href]="file.url" [download]="file.filename">{{ 'Descargar respaldo' | translate }}</a>
+      }
+    }
+    <div roWindowFooter class="btn-row pad">
+      <button roButton type="button" (click)="close()">
+        {{ (save() ? 'Cancelar' : 'Cerrar') | translate }}
+      </button>
+      @if (save()) {
+        <button roButton variant="primary" type="button" (click)="confirm()">
+          {{ (intent() === 'export' ? 'Descargar JSON' : 'Respaldar e importar') | translate }}
+        </button>
+      }
+    </div>
+  </ro-window>
+</dialog>

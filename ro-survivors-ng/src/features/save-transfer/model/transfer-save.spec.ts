@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createSaveV1,
+  SAVE_CHARACTERS_KEY,
+  saveV1Filename,
+  serializeSaveV1,
+} from '@entities/save-game';
+import type { ProgressKey } from '@entities/save-game';
+import type { StoragePort } from '@shared/lib/storage';
+import { readTransferSave, transferBackup } from './transfer-save';
+
+const now = new Date('2026-12-01T06:02:03Z');
+const legacyCharacter = {
+  id: 'base',
+  name: '諾亞',
+  job: 'novice',
+  slot: 4,
+  look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
+  record: {},
+  inventory: [{ uid: 'sword', itemId: 1101, cards: [null] }],
+};
+const old = createSaveV1(new Map([[SAVE_CHARACTERS_KEY, JSON.stringify([legacyCharacter])]]), now);
+const empty = createSaveV1(new Map(), now);
+
+function memory(entries: Map<string, string>): StoragePort {
+  return {
+    keys: () => [...entries.keys()],
+    read: (key) => entries.get(key) ?? null,
+    write: (key, value) => {
+      entries.set(key, value);
+    },
+    remove: (key) => {
+      entries.delete(key);
+    },
+  };
+}
+
+describe('v1 存檔傳輸', () => {
+  it('接受 BOM 和舊 novice 存檔，輸出原作的空存檔與備份檔名', () => {
+    expect(readTransferSave('\uFEFF' + serializeSaveV1(old))).toEqual(old);
+    expect(readTransferSave(serializeSaveV1(empty)).data).toEqual({ [SAVE_CHARACTERS_KEY]: [] });
+    expect(saveV1Filename(empty, 'backup')).toBe(
+      'ro-survivors-backup-2026-12-01T06-02-03-000Z.json',
+    );
+  });
+
+  it('拒絕重複角色、欄位、偏好鍵、保留鍵和超額檔案', () => {
+    const situations = [
+      [legacyCharacter, legacyCharacter],
+      [legacyCharacter, { ...legacyCharacter, id: 'other' }],
+      [legacyCharacter, { ...legacyCharacter, id: 'other', slot: 15 }],
+    ];
+    for (const list of situations) {
+      const archive = { ...old, data: { [SAVE_CHARACTERS_KEY]: list } };
+      expect(() => readTransferSave(JSON.stringify(archive))).toThrow();
+    }
+    expect(() =>
+      readTransferSave(
+        JSON.stringify({ ...old, data: { ...old.data, 'ro-survivors:settings': {} } }),
+      ),
+    ).toThrow();
+    expect(() =>
+      readTransferSave(
+        serializeSaveV1(old).replace('"record": {}', '"record": {"constructor": true}'),
+      ),
+    ).toThrow();
+    expect(() => readTransferSave(' '.repeat(16 * 1024 * 1024 + 1))).toThrow();
+  });
+
+  it('接受原作允許的已瀏覽關卡與游離角色鍵，但拒絕 endless 快照', () => {
+    const run = {
+      v: 1,
+      stage: 'prontera',
+      time: 100,
+      player: { x: 0, y: 0 },
+      charExp: {},
+      slots: [],
+      weapons: [],
+      passives: [],
+      passiveRank: [],
+      runItems: [],
+      runLoot: [],
+      runCards: [],
+      bosses: [],
+      pickups: [],
+    };
+    const seenKey = 'ro-survivors.stages-seen.v1.unlisted';
+    const runKey = 'ro-survivors.run.v1.unlisted';
+    const archive = { ...empty, data: { ...empty.data, [runKey]: run, [seenKey]: ['prontera'] } };
+    expect(readTransferSave(JSON.stringify(archive))).toEqual(archive);
+    expect(() =>
+      readTransferSave(
+        JSON.stringify({
+          ...archive,
+          data: {
+            ...archive.data,
+            [runKey]: { ...run, stage: 'endless' },
+          },
+        }),
+      ),
+    ).toThrow();
+  });
+
+  it('下載備份後才開始替換，保留使用者偏好', () => {
+    const settings = 'ro-survivors:settings';
+    const values = new Map([
+      [SAVE_CHARACTERS_KEY, JSON.stringify([legacyCharacter])],
+      [settings, '{"lang":"ja"}'],
+    ]);
+    const storage = memory(values);
+    transferBackup(storage, empty, now, (backup) => {
+      expect(backup).toEqual(old);
+      expect(JSON.parse(storage.read(SAVE_CHARACTERS_KEY) ?? '')).toEqual([legacyCharacter]);
+    });
+    expect(storage.read(SAVE_CHARACTERS_KEY)).toBe('[]');
+    expect(storage.read(settings)).toBe('{"lang":"ja"}');
+  });
+
+  it('備份動作失敗時保留進度，替換中斷時還原舊內容', () => {
+    const pets: ProgressKey = 'ro-survivors.pets.v1';
+    const values = new Map<string, string>([
+      [SAVE_CHARACTERS_KEY, '[]'],
+      [pets, '{"pets":{}}'],
+    ]);
+    const storage = memory(values);
+    expect(() =>
+      transferBackup(storage, old, now, () => {
+        throw new Error('備份失敗');
+      }),
+    ).toThrow('備份失敗');
+    expect(values.size).toBe(2);
+
+    const previous = new Map(values);
+    const originalWrite = storage.write;
+    storage.write = (key, value) => {
+      if (key === SAVE_CHARACTERS_KEY && value !== '[]') throw new Error('空間不足');
+      originalWrite(key, value);
+    };
+    expect(() => transferBackup(storage, old, now, () => undefined)).toThrow();
+    expect(values).toEqual(previous);
+  });
+});
