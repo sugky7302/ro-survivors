@@ -7,11 +7,15 @@ import {
   type CameraState,
   type SpriteFrameRect,
 } from '@shared/lib/world-renderer';
+import { getRarityByIndex } from '@entities/item';
+import { JEWEL_COLOR_META } from '@entities/jewel';
 import {
   composePaperdollLayers,
   getSpriteFrameEntry,
   loadPaperdollEquipment,
   loadSpriteAsset,
+  resolveManifestIconUrl,
+  resolveManifestItemIconUrl,
   resolveManifestMapUrl,
   selectEquipmentAttackAction,
   type AssetManifest,
@@ -195,6 +199,7 @@ export class BattleScene {
   private projectileMeshes = new Map<number, THREE.Mesh>();
   private zoneMeshes = new Map<number, THREE.Mesh>();
   private pickupBillboards = new Map<number, SpriteBillboard>();
+  private pickupBeams = new Map<number, THREE.Mesh>();
   private telegraphMeshes = new Map<number, THREE.Mesh>();
   private damageSprites: THREE.Sprite[] = [];
   private readonly storyMarkers: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
@@ -346,6 +351,11 @@ export class BattleScene {
     this.petBillboard.dispose();
     for (const billboard of this.monsterBillboards.values()) billboard.dispose();
     for (const billboard of this.pickupBillboards.values()) billboard.dispose();
+    for (const beam of this.pickupBeams.values()) {
+      beam.geometry.dispose();
+      (beam.material as THREE.Material).dispose();
+    }
+    this.pickupBeams.clear();
     for (const mesh of this.projectileMeshes.values()) mesh.geometry.dispose();
     for (const mesh of this.zoneMeshes.values()) mesh.geometry.dispose();
     for (const mesh of this.telegraphMeshes.values()) mesh.geometry.dispose();
@@ -519,6 +529,27 @@ export class BattleScene {
       const ground = this.terrain?.heightAt(pickup.x, pickup.y) ?? 0;
       billboard.object3d.position.set(pickup.x, ground + 8, pickup.y);
       billboard.faceCamera(this.world.cameraRef);
+
+      // 地面光柱特效（對齊 `main-B5fPZH1M.js` `dropPickup` `@653115`：`world3d.addBeam(x, y, Ue[quality].color)`）
+      const beamColor = pickupBeamColor(pickup);
+      if (beamColor !== null) {
+        let beam = this.pickupBeams.get(pickup.id);
+        if (!beam) {
+          const geometry = new THREE.CylinderGeometry(3, 9, 130, 12, 1, true);
+          const material = new THREE.MeshBasicMaterial({
+            color: beamColor,
+            transparent: true,
+            opacity: 0.42,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          });
+          beam = new THREE.Mesh(geometry, material);
+          this.pickupBeams.set(pickup.id, beam);
+          this.world.sceneRef.add(beam);
+        }
+        beam.position.set(pickup.x, ground + 65, pickup.y);
+      }
     }
     for (const [id, billboard] of this.pickupBillboards) {
       if (!seen.has(id)) {
@@ -527,13 +558,28 @@ export class BattleScene {
         this.pickupBillboards.delete(id);
       }
     }
+    for (const [id, beam] of this.pickupBeams) {
+      if (!seen.has(id)) {
+        this.world.sceneRef.remove(beam);
+        beam.geometry.dispose();
+        (beam.material as THREE.Material).dispose();
+        this.pickupBeams.delete(id);
+      }
+    }
   }
 
   private async applyPickupIcon(billboard: SpriteBillboard, pickup: BattlePickupState): Promise<void> {
-    const iconId = pickup.kind === 'zeny' ? 'zeny_mark' : pickup.kind;
-    const path = this.manifest.icons[iconId];
-    if (!path) return;
-    const icon = await loadImage(path);
+    let url: string | undefined;
+    if (pickup.kind === 'jewel') {
+      url = resolveManifestIconUrl(this.manifest, JEWEL_COLOR_META.g.icon) ?? undefined;
+    } else if ((pickup.kind === 'gear' || pickup.kind === 'egg') && pickup.itemId !== undefined) {
+      url = resolveManifestItemIconUrl(this.manifest, pickup.itemId) ?? undefined;
+    } else {
+      const iconId = pickup.kind === 'zeny' ? 'zeny_mark' : pickup.kind;
+      url = resolveManifestIconUrl(this.manifest, iconId) ?? this.manifest.icons[iconId];
+    }
+    if (!url) return;
+    const icon = await loadImage(url);
     billboard.setTexture(icon);
     billboard.setFrame({ x: 0, y: 0, w: icon.width, h: icon.height, originX: icon.width / 2, originY: icon.height / 2 });
     billboard.object3d.visible = true;
@@ -622,6 +668,20 @@ export class BattleScene {
       material.dispose();
     }, 400);
   }
+}
+
+/** 依原作 `dropPickup`（`@653115`）計算高價值掉落（寶石／裝備／卡片／寵物蛋／扭蛋球）之地面光柱色碼。 */
+export function pickupBeamColor(pickup: Pick<BattlePickupState, 'kind' | 'quality'>): number | null {
+  if (
+    pickup.kind === 'jewel' ||
+    pickup.kind === 'gear' ||
+    pickup.kind === 'card' ||
+    pickup.kind === 'egg' ||
+    pickup.kind === 'ball'
+  ) {
+    return getRarityByIndex(Math.max(0, pickup.quality ?? 0)).color;
+  }
+  return null;
 }
 
 function zoneElementColor(element?: string): number {

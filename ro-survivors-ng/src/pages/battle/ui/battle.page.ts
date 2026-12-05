@@ -295,6 +295,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private characterId?: string;
   private settled = false;
   private settlementAttempted = false;
+  private readonly runSettleId = globalThis.crypto?.randomUUID?.() ?? `run_${Date.now()}`;
   private destroyed = false;
   private lastCheckpoint = 0;
   private lastDpsAt = 0;
@@ -1014,7 +1015,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (this.settled) return true;
     try {
       this.runs.settle(this.characterId, {
-        ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined), storyChoice: this.rewardChoice,
+        ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined),
+        settleId: this.runSettleId,
+        storyChoice: this.rewardChoice,
       }, !this.story);
       if (summary.endless && !this.replaySaved && this.character) {
         this.replaySaved = true;

@@ -22,15 +22,16 @@ import {
 } from '@entities/item';
 import type { GearAffix, ItemTier, PrimaryAffixStat, RarityIndex } from '@entities/item';
 import {
+  JEWEL_EASY_MODE_DROP_CHANCE,
   JEWEL_FIXED_STATS,
+  JEWEL_MIN_ITEM_TIER,
   formatJewelKey,
-  rollJewelQuality,
+  type JewelQuality,
 } from '@entities/jewel';
 import { PET_CATALOG } from '@entities/pet';
 import type { StageTier } from '@entities/stage';
 
 import {
-  BOSS_JEWEL_DROP_CHANCE,
   CARD_DROP_RATE_BOSS,
   CARD_DROP_RATE_MOB,
   CHEST_OPEN_RADIUS,
@@ -258,13 +259,19 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     }
   }
 
-  // 4. Tier 3 寶石掉落（Boss）
-  if (!input.isStory && isBoss && stageTier >= 3 && rng() < BOSS_JEWEL_DROP_CHANCE * dropMult) {
-    const blueStats = JEWEL_FIXED_STATS.b;
-    const stat = blueStats[Math.floor(rng() * blueStats.length)] ?? 'str';
-    const quality = rollJewelQuality(rng);
-    const jewelKey = formatJewelKey({ color: 'b', what: stat, quality });
-    pushPickup('jewel', 22, 12, 0, { jewelKey, quality });
+  // 4. Tier 3 綠寶石掉落（每個頭目與小頭目，對齊 `main-B5fPZH1M.js` `dropJewel` `@639434`：`m_ = 1`、`Kl = 0.33`、`L5 = 3`、`fw.g`）
+  if (!input.isStory && isBoss && stageTier >= JEWEL_MIN_ITEM_TIER) {
+    const jewelChance = easyMode ? JEWEL_EASY_MODE_DROP_CHANCE : 1;
+    if (rng() < jewelChance) {
+      const statRoll = rng();
+      const minQuality = isMvp ? QUALITY_RARE : QUALITY_UNCOMMON;
+      const quality = Math.min(QUALITY_LEGENDARY, rollQualityIndex(minQuality, input.discovery, easyMode, rng)) as JewelQuality;
+      const greenStats = JEWEL_FIXED_STATS.g;
+      const stat = greenStats[Math.min(greenStats.length - 1, Math.floor(statRoll * greenStats.length))] ?? 'str';
+      const jewelKey = formatJewelKey({ color: 'g', what: stat, quality });
+      const offsetX = (((statRoll * 7) % 1) - 0.5) * 60;
+      pushPickup('jewel', offsetX, -10, 2, { jewelKey, quality });
+    }
   }
 
   // 5. 節慶球掉落（季節關卡）
@@ -361,13 +368,16 @@ export function updatePickups(pickups: RuntimePickup[], host: PickupUpdateHost):
       continue;
     }
 
-    if (!p.magnetizing && distSq < radiusSq) {
+    // 原作 `updateDrop`（`@640376`）：寶石吸附距離為 `pickupRadius * kM`（`kM = 3.5`），吸附速度 600（全圖吸取 1100）
+    const effectiveRadiusSq = p.kind === 'jewel' ? radiusSq * 3.5 * 3.5 : radiusSq;
+    if (!p.magnetizing && distSq < effectiveRadiusSq) {
       p.magnetizing = true;
     }
 
     if (p.magnetizing) {
       const dist = Math.sqrt(distSq) || 1;
-      const speed = p.vacuum ? PICKUP_VACUUM_SPEED : PICKUP_MAGNET_SPEED;
+      const baseSpeed = p.kind === 'jewel' ? 600 : PICKUP_MAGNET_SPEED;
+      const speed = p.vacuum ? PICKUP_VACUUM_SPEED : baseSpeed;
       const step = Math.min(dist, speed * host.dtSec);
       p.x += (dx / dist) * step;
       p.y += (dy / dist) * step;

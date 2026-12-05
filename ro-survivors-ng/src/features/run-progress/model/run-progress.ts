@@ -23,6 +23,8 @@ import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { storyPayout, type StoryRewardChoice } from './story-rewards';
 
 export interface RunRewards extends CharacterRunResult {
+  /** 選用：本局結算唯一識別碼，避免重試或重複呼叫 `settle()` 時重複發獎。 */
+  readonly settleId?: string;
   readonly gear: readonly unknown[];
   readonly cards: readonly number[];
   readonly eggs: readonly number[];
@@ -43,6 +45,7 @@ export interface RunRewards extends CharacterRunResult {
 export class RunProgress {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly characters = inject(CharacterRepository);
+  private readonly settledIds = new Set<string>();
 
   read(characterId: string): RunSnapshotV1 | null {
     const raw = this.storage.read(runSnapshotKey(characterId));
@@ -79,6 +82,7 @@ export class RunProgress {
   }
 
   settle(characterId: string, rewards: RunRewards, consumeSnapshot = true): void {
+    if (rewards.settleId && this.settledIds.has(rewards.settleId)) return;
     const roster = this.characters.read();
     const savedCharacter = roster.find(({ id }) => id === characterId);
     if (!savedCharacter) return;
@@ -166,6 +170,7 @@ export class RunProgress {
     }
     if (consumeSnapshot) entries.delete(runSnapshotKey(characterId));
     replaceProgressEntries(entries, this.storage);
+    if (rewards.settleId) this.settledIds.add(rewards.settleId);
   }
 }
 

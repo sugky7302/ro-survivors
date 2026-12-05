@@ -1,0 +1,423 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import {
+  ACCOUNT_STASH_STORAGE_KEY,
+  normalizeAccountStash,
+  readAccountStash,
+} from '@entities/account-stash';
+import {
+  CHARACTER_STORAGE_KEY,
+  createCharacter,
+  DEFAULT_CHARACTER_LOOK,
+  initialStats,
+} from '@entities/character';
+import { applyEasyPreset, DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import {
+  JEWEL_EASY_MODE_DROP_CHANCE,
+  JEWEL_FIXED_STATS,
+  parseJewelKey,
+} from '@entities/jewel';
+import {
+  decodeRunSnapshot,
+  encodeRunSnapshot,
+  type RunSnapshotV1,
+} from '@entities/run-session';
+import { RunProgress } from '@features/run-progress';
+import { createBrowserStorage, LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
+
+import { createBattleSimulator } from './battle-simulator';
+import type { BattleInitConfig } from './battle-state';
+import { rollMonsterDeathDrops, updatePickups } from './loot-system';
+import { createRuntimeMonster, type RuntimeMonster } from './wave-spawner';
+
+const CENTER = 1200;
+const IDLE = { moveX: 0, moveY: 0 };
+
+function makeConfig(overrides: Partial<BattleInitConfig> = {}): BattleInitConfig {
+  return {
+    character: createCharacter(
+      { name: 'Wave46', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+      { id: 'w46', createdAt: 1, characters: [] },
+    ),
+    stash: normalizeAccountStash({}),
+    stageId: 'geffen',
+    difficulty: DEFAULT_DIFFICULTY,
+    mapBounds: { width: 2400, height: 2400, spawnX: CENTER, spawnY: CENTER },
+    rng: () => 0.4,
+    ...overrides,
+  };
+}
+
+function makeBossMonster(tier: 'mini' | 'mvp', id = 100): RuntimeMonster {
+  const defId = tier === 'mvp' ? 'kobold_leader' : 'gef_argiope';
+  const mob = createRuntimeMonster({
+    id,
+    defId,
+    x: CENTER + 80,
+    y: CENTER,
+    elapsedSec: 300,
+    difficulty: DEFAULT_DIFFICULTY,
+    stageTier: 3,
+    gemExpMult: 1,
+    elite: false,
+  });
+  if (!mob) throw new Error(`Missing monster def: ${defId}`);
+  mob.hp = 0;
+  mob.dead = true;
+  return mob;
+}
+
+afterEach(() => {
+  sessionStorage.clear();
+  TestBed.resetTestingModule();
+});
+
+describe('Wave 46 (1) Tier 3 頭目綠寶石掉落、拾取吸附、音效與結算', () => {
+  it('Tier 3 關卡的小頭目與 MVP 100% 掉落綠寶石（簡易模式為 Kl = 0.33），Tier 1 不掉', () => {
+    let nextId = 1;
+    const baseInput = {
+      stageTier: 3 as const,
+      difficulty: DEFAULT_DIFFICULTY,
+      isStory: false,
+      isSeason: false,
+      elapsedSec: 300,
+      lastMeatAtSec: 295,
+      playerHp: 500,
+      playerMaxHp: 500,
+      discovery: 0,
+      extraGemChance: 0,
+      potionDropMult: 1,
+      zenyMult: 1,
+      nextPickupId: () => nextId++,
+    };
+
+    // Tier 3 一般模式：mini 必定掉綠寶石且品質 >= 1（Uncommon）
+    const miniDrops = rollMonsterDeathDrops({
+      ...baseInput,
+      monster: makeBossMonster('mini'),
+      rng: () => 0.99,
+    });
+    const miniJewel = miniDrops.pickups.find((p) => p.kind === 'jewel');
+    expect(miniJewel).toBeDefined();
+    expect(miniJewel?.jewelKey).toBeTruthy();
+    const parsedMini = parseJewelKey(miniJewel!.jewelKey!);
+    expect(parsedMini?.color).toBe('g');
+    expect(JEWEL_FIXED_STATS.g).toContain(parsedMini?.what);
+    expect(parsedMini?.quality).toBeGreaterThanOrEqual(1);
+    expect(miniJewel?.quality).toBe(parsedMini?.quality);
+
+    // Tier 3 一般模式：mvp 必定掉綠寶石且品質 >= 2（Rare）
+    const mvpDrops = rollMonsterDeathDrops({
+      ...baseInput,
+      monster: makeBossMonster('mvp'),
+      rng: () => 0.01,
+    });
+    const mvpJewel = mvpDrops.pickups.find((p) => p.kind === 'jewel');
+    expect(mvpJewel).toBeDefined();
+    const parsedMvp = parseJewelKey(mvpJewel!.jewelKey!);
+    expect(parsedMvp?.color).toBe('g');
+    expect(JEWEL_FIXED_STATS.g).toContain(parsedMvp?.what);
+    expect(parsedMvp?.quality).toBeGreaterThanOrEqual(2);
+
+    // Tier 3 簡易模式：套用 JEWEL_EASY_MODE_DROP_CHANCE (0.33)
+    const easyDifficulty = applyEasyPreset({ ...DEFAULT_DIFFICULTY, easy: 1 });
+    const easyMiss = rollMonsterDeathDrops({
+      ...baseInput,
+      monster: makeBossMonster('mvp'),
+      difficulty: easyDifficulty,
+      rng: () => JEWEL_EASY_MODE_DROP_CHANCE + 0.05,
+    });
+    expect(easyMiss.pickups.some((p) => p.kind === 'jewel')).toBe(false);
+
+    const easyHit = rollMonsterDeathDrops({
+      ...baseInput,
+      monster: makeBossMonster('mvp'),
+      difficulty: easyDifficulty,
+      rng: () => JEWEL_EASY_MODE_DROP_CHANCE - 0.05,
+    });
+    const easyJewel = easyHit.pickups.find((p) => p.kind === 'jewel');
+    expect(easyJewel).toBeDefined();
+    expect(parseJewelKey(easyJewel!.jewelKey!)?.color).toBe('g');
+
+    // Tier 1 關卡（Prontera）：頭目不掉寶石
+    const t1Drops = rollMonsterDeathDrops({
+      ...baseInput,
+      monster: makeBossMonster('mvp'),
+      stageTier: 1,
+      rng: () => 0.01,
+    });
+    expect(t1Drops.pickups.some((p) => p.kind === 'jewel')).toBe(false);
+  });
+
+  it('綠寶石依 kM = 3.5 倍半徑吸附、收集後發出 bs_refinesuccess 音效並進入 lootJewels 與倉庫結算', () => {
+    // 1. 吸附距離測試：pickupRadius = 60 -> 寶石吸附半徑 = 60 * 3.5 = 210
+    const pickups = [
+      {
+        id: 1,
+        kind: 'jewel' as const,
+        x: CENTER + 180,
+        y: CENTER,
+        value: 1,
+        quality: 2,
+        jewelKey: 'g.str.2',
+        magnetizing: false,
+        vacuum: false,
+        dead: false,
+      },
+    ];
+    updatePickups(pickups, {
+      dtSec: 0.05,
+      playerX: CENTER,
+      playerY: CENTER,
+      pickupRadius: 60,
+      canAffordChest: false,
+      canOpenChestNow: false,
+      onCollectPickup: () => undefined,
+      onTryOpenChest: () => false,
+    });
+    expect(pickups[0]!.magnetizing).toBe(true);
+    expect(pickups[0]!.x).toBeLessThan(CENTER + 180);
+
+    // 2. 模擬器收集寶石：記入 lootJewels 並發出 bs_refinesuccess 音效
+    const cfg = makeConfig({ stageId: 'geffen' });
+    const sim = createBattleSimulator();
+    sim.init(cfg);
+    sim.fromSnapshot(
+      {
+        ...sim.toSnapshot(0),
+        expNext: 1_000_000,
+        pickups: [{ kind: 'drop', x: CENTER + 5, y: CENTER, value: 2, quality: 2, jewel: 'g.str.2' }],
+      },
+      cfg,
+    );
+    sim.drainEvents();
+    sim.step(50, IDLE);
+
+    const events = sim.drainEvents();
+    expect(events.some((e) => e.type === 'sfx' && e.sound === 'bs_refinesuccess')).toBe(true);
+
+    const summary = sim.abort();
+    expect(summary.lootJewels).toEqual(['g.str.2']);
+
+    // 3. 透過 RunProgress.settle 寫入帳號倉庫的 stash.jewels
+    const storage = createBrowserStorage(() => sessionStorage);
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([cfg.character]));
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 0, jewels: {} }));
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }],
+    });
+    const runs = TestBed.inject(RunProgress);
+    runs.settle(cfg.character.id, {
+      settleId: 'run-jewel-1',
+      stage: 'geffen',
+      win: true,
+      level: summary.levelReached,
+      time: summary.elapsedMs / 1000,
+      kills: summary.kills,
+      baseExp: 100,
+      jobExp: 50,
+      mvps: [],
+      gear: [],
+      cards: [],
+      eggs: [],
+      jewels: summary.lootJewels,
+      kafra: 10,
+    });
+
+    const savedStash = readAccountStash(storage, [cfg.character]);
+    expect(savedStash.jewels?.['g.str.2']).toBe(1);
+  });
+});
+
+describe('Wave 46 (2) E5/E16 中斷快照完整恢復與結算冪等性', () => {
+  it('快照編碼/解碼並恢復後完整保留位置、HP、技能與升級、6 格局內道具與 Deity、波次、頭目、地上掉落、連擊與倒數', () => {
+    const cfg = makeConfig({ stageId: 'geffen', rng: () => 0.35 });
+    const sim = createBattleSimulator();
+    sim.init(cfg);
+
+    // 構造完整對戰進行中狀態（移動、受傷、技能與升級、6 格道具 + Lv 20 Skill Deity、狂暴頭目、地上綠寶石/經驗球、連擊、倒數）
+    const seededSnap: RunSnapshotV1 = {
+      ...sim.toSnapshot(0),
+      time: 312.5,
+      kills: 148,
+      level: 20,
+      exp: 120,
+      expNext: 9999,
+      hp: 315,
+      nextBoss: 2,
+      mvpUntil: 590,
+      lootUntil: 325,
+      combo: { count: 42, tier: 2, timerMs: 3200, best: 55 },
+      player: { x: 1412, y: 1088 },
+      weapons: [
+        {
+          id: 'atk_sword',
+          history: [
+            { aspect: 'dmg', amount: 0.25, label: '+25% DMG' },
+            { aspect: 'count', amount: 1, label: '+1' },
+          ],
+        },
+        {
+          id: 'bash',
+          history: [
+            { aspect: 'dmg', amount: 0.3, label: '+30% DMG' },
+            { aspect: 'count', amount: 1, label: '+1' },
+          ],
+        },
+      ],
+      slots: ['atk_sword', 'bash'],
+      runItems: [
+        ['potion', { item: 'white_potion', vals: [15, 25], quality: 1 }],
+        ['elixir', { item: 'awakening', vals: [12], quality: 2 }],
+        ['blessing', { item: 'blessing', vals: [8], quality: 1 }],
+        ['dish', { item: 'str_dish', vals: [10], quality: 0 }],
+        ['deity', { item: 'odin_relic', vals: [18], quality: 3 }],
+        ['skill', { item: 'bash', vals: [1], quality: 2 }],
+      ],
+      bosses: [
+        { id: 'gef_argiope', x: 1620, y: 1120, hp: 2450, maxHp: 5000, enraged: true },
+      ],
+      pickups: [
+        { kind: 'drop', x: 1550, y: 1100, value: 2, quality: 3, jewel: 'g.dex.3' },
+        { kind: 'gem', x: 1300, y: 1050, value: 35 },
+      ],
+    };
+
+    // 先還原至 sim，推進一步，再經 encodeRunSnapshot -> decodeRunSnapshot 還原到 sim2 驗證往返保真
+    sim.fromSnapshot(seededSnap, cfg);
+    sim.step(50, { moveX: 1, moveY: 0 });
+    const beforeState = sim.getState();
+    const rawJson = encodeRunSnapshot(sim.toSnapshot(0));
+    const decoded = decodeRunSnapshot(rawJson);
+    expect(decoded).not.toBeNull();
+
+    const sim2 = createBattleSimulator();
+    sim2.init(cfg);
+    sim2.fromSnapshot(decoded!, cfg);
+    const afterState = sim2.getState();
+
+    // 位置與 HP
+    expect(afterState.player.x).toBeCloseTo(beforeState.player.x, 3);
+    expect(afterState.player.y).toBeCloseTo(beforeState.player.y, 3);
+    expect(afterState.player.hp).toBeCloseTo(beforeState.player.hp, 1);
+
+    // 技能與等級、修飾
+    expect(afterState.player.skills.map((s) => ({ id: s.id, level: s.level, mods: s.mods })))
+      .toEqual(beforeState.player.skills.map((s) => ({ id: s.id, level: s.level, mods: s.mods })));
+
+    // 局內 6 格道具（含 skill Deity 格）
+    expect(afterState.player.runItemSlots).toEqual(beforeState.player.runItemSlots);
+    expect(afterState.player.runItemSlots['skill']?.item).toBe('bash');
+    expect(Object.keys(afterState.player.runItemSlots)).toHaveLength(6);
+
+    // 波次與時間、倒數
+    expect(afterState.wave.waveIndex).toBe(beforeState.wave.waveIndex);
+    expect(afterState.wave.nextBossIndex).toBe(beforeState.wave.nextBossIndex);
+    expect(afterState.wave.mvpEnrageAtMs).toBe(beforeState.wave.mvpEnrageAtMs);
+    expect(afterState.wave.lootUntilMs).toBe(beforeState.wave.lootUntilMs);
+    expect(afterState.wave.mvpEnrageAtMs).toBe(590_000);
+    expect(afterState.wave.lootUntilMs).toBe(325_000);
+
+    // 頭目（位置、血量、狂暴旗標）
+    const bossBefore = beforeState.monsters.find((m) => m.tier === 'mini');
+    const bossAfter = afterState.monsters.find((m) => m.tier === 'mini');
+    expect(bossBefore).toBeDefined();
+    expect(bossAfter).toBeDefined();
+    expect(bossAfter!.x).toBeCloseTo(bossBefore!.x, 3);
+    expect(bossAfter!.y).toBeCloseTo(bossBefore!.y, 3);
+    expect(bossAfter!.hp).toBeCloseTo(bossBefore!.hp, 1);
+    expect(bossAfter!.enraged).toBe(true);
+
+    // 地上掉落（含綠寶石與經驗球）
+    expect(
+      afterState.pickups.map((p) => ({
+        kind: p.kind,
+        x: Math.round(p.x),
+        y: Math.round(p.y),
+        jk: p.jewelKey,
+        q: p.quality,
+      })),
+    ).toEqual(
+      beforeState.pickups.map((p) => ({
+        kind: p.kind,
+        x: Math.round(p.x),
+        y: Math.round(p.y),
+        jk: p.jewelKey,
+        q: p.quality,
+      })),
+    );
+
+    // 連擊狀態
+    expect(afterState.combo).toEqual(beforeState.combo);
+    expect(afterState.combo.count).toBe(42);
+    expect(afterState.combo.best).toBe(55);
+  });
+
+  it('RunProgress.settle 具備冪等性：相同 settleId 重複呼叫不重複發獎，寫入失敗後重試仍只發一次', () => {
+    const hero = createCharacter(
+      { name: 'IdemHero', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+      { id: 'idem1', createdAt: 1, characters: [] },
+    );
+
+    const backing = new Map<string, string>();
+    backing.set(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
+    backing.set(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 100, inventory: [], cards: {}, jewels: {} }));
+
+    let failNextWrite = true;
+    const flakyStorage: StoragePort = {
+      read: (k) => backing.get(k) ?? null,
+      write: (k, v) => {
+        if (failNextWrite) {
+          failNextWrite = false;
+          throw new Error('QuotaExceededError');
+        }
+        backing.set(k, v);
+      },
+      remove: (k) => { backing.delete(k); },
+      keys: () => [...backing.keys()],
+    };
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOCAL_STORAGE_PORT, useValue: flakyStorage }],
+    });
+    const runs = TestBed.inject(RunProgress);
+
+    const reward = {
+      settleId: 'run-idem-42',
+      stage: 'geffen',
+      win: true,
+      level: 10,
+      time: 300,
+      kills: 80,
+      baseExp: 250,
+      jobExp: 120,
+      mvps: [],
+      gear: [{ uid: 'g-1', itemId: 1104, cards: [null], quality: 2, tier: 3 }],
+      cards: [4001],
+      eggs: [],
+      jewels: ['g.str.2'],
+      kafra: 50,
+    };
+
+    // 第一次寫入拋錯：不應標記為已結算，且資料不應被污染
+    expect(() => runs.settle(hero.id, reward)).toThrow();
+
+    // 重試第二次：寫入成功，發放獎勵一次
+    runs.settle(hero.id, reward);
+    const rosterAfterFirst = backing.get(CHARACTER_STORAGE_KEY);
+
+    // 再次以相同 settleId 呼叫（例如重試或雙擊）：應直接忽略，不重複發獎
+    runs.settle(hero.id, reward);
+
+    const stash = readAccountStash(flakyStorage, [hero]);
+    expect(stash.kafra).toBe(150); // 100 + 50，只加一次
+    expect(stash.inventory.filter((g) => g.itemId === 1104)).toHaveLength(1);
+    expect(stash.cards[4001]).toBe(1);
+    expect(stash.jewels?.['g.str.2']).toBe(1);
+    expect(backing.get(CHARACTER_STORAGE_KEY)).toBe(rosterAfterFirst);
+    const savedHero = (JSON.parse(rosterAfterFirst!) as { level: number; exp: number; jobLevel: number; jobExp: number }[])[0]!;
+    expect(savedHero.level > 1 || savedHero.exp > 0).toBe(true);
+    expect(savedHero.jobLevel > 1 || savedHero.jobExp > 0).toBe(true);
+  });
+});

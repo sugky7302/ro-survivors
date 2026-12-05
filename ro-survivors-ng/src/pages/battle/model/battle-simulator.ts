@@ -148,6 +148,7 @@ import {
   createRuntimeMonster,
   createWaveSpawnerState,
   enrageSiblingGroupBosses,
+  findCurrentWave,
   pickSpawnPoint,
   resolveStageScript,
   tickWaveSpawner,
@@ -1172,6 +1173,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         y: m.y,
         hp: Math.round(m.hp),
         maxHp: Math.round(m.maxHp),
+        ...(m.enraged ? { enraged: true } : {}),
       }));
 
     const pickups = this.pickups
@@ -1204,6 +1206,17 @@ export class DefaultBattleSimulator implements BattleSimulator {
         revivesUsed: this.revivesUsed,
         nextBoss: this.waveState.nextBossIndex,
         mvpUntil: this.waveState.mvpEnrageAtSec ?? undefined,
+        ...(this.lootUntilMs !== null ? { lootUntil: Number((this.lootUntilMs / 1000).toFixed(3)) } : {}),
+        ...(this.combo.count > 0 || this.combo.best > 0
+          ? {
+              combo: {
+                count: this.combo.count,
+                tier: this.combo.tier,
+                timerMs: Math.round(this.combo.timerMs),
+                best: this.combo.best,
+              },
+            }
+          : {}),
         nextEliteAt: this.waveState.nextEliteAtSec,
         difficulty: { ...this.difficulty },
         perks: {
@@ -1277,7 +1290,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.chestsOpened = Math.max(0, snap.chestsOpened ?? 0);
     this.revivesUsed = Math.max(0, snap.revivesUsed ?? 0);
     this.waveState.nextBossIndex = Math.max(0, snap.nextBoss ?? 0);
+    this.waveState.waveIndex = findCurrentWave(this.waveState.script, snap.time).index;
     this.waveState.mvpEnrageAtSec = snap.mvpUntil ?? null;
+    if (typeof snap.lootUntil === 'number' && Number.isFinite(snap.lootUntil)) {
+      this.lootUntilMs = Math.round(snap.lootUntil * 1000);
+      this.victoryGraceMs = Math.max(0, this.lootUntilMs - this.elapsedMs);
+    }
+    if (snap.combo && typeof snap.combo === 'object') {
+      const c = snap.combo;
+      if (typeof c['count'] === 'number') this.combo.count = Math.max(0, Math.trunc(c['count']));
+      if (typeof c['tier'] === 'number') this.combo.tier = Math.max(0, Math.trunc(c['tier']));
+      if (typeof c['timerMs'] === 'number') this.combo.timerMs = Math.max(0, c['timerMs']);
+      if (typeof c['best'] === 'number') this.combo.best = Math.max(this.combo.count, Math.trunc(c['best']));
+    }
     if (snap.nextEliteAt !== undefined) {
       this.waveState.nextEliteAtSec = snap.nextEliteAt;
     }
@@ -1393,6 +1418,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (boss) {
         if (typeof b['maxHp'] === 'number') boss.maxHp = Math.max(1, b['maxHp']);
         if (typeof b['hp'] === 'number') boss.hp = Math.max(1, Math.min(boss.maxHp, b['hp']));
+        if (b['enraged'] === true) boss.enraged = true;
         this.monsters.push(boss);
       }
     }
@@ -2792,7 +2818,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
         break;
       case 'jewel':
-        if (p.jewelKey) this.lootJewels.push(p.jewelKey);
+        if (p.jewelKey) {
+          this.lootJewels.push(p.jewelKey);
+          if (!silent) {
+            this.events.push({ type: 'sfx', sound: 'bs_refinesuccess', volume: 0.45 });
+          }
+        }
         break;
       case 'ball':
         if (p.ballIndex !== undefined) this.lootBalls.push(p.ballIndex);

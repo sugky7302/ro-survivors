@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { normalizeCharacter } from '@entities/character';
 import type { GearInstance } from '@entities/account-stash';
 import { COSMETIC_HIDE } from '@entities/cosmetics';
+import { getRarityByIndex } from '@entities/item';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import type { AssetManifest, PaperdollEquipmentAssets, SpriteAsset } from '@shared/lib/assets';
 import {
@@ -11,6 +12,7 @@ import {
   hitFlashColor,
   loadBattlePaperdollAppearance,
   monsterScale,
+  pickupBeamColor,
   shakeOffset,
   telegraphOpacity,
 } from './battle-scene';
@@ -194,5 +196,16 @@ describe('battle-scene 純規則', () => {
     expect(loadSprite).toHaveBeenCalledWith('chars/head_f_5.json', 2);
     expect(loadSprite).toHaveBeenCalledWith('sprites/poring.json', 0);
     expect(loadEquipment).toHaveBeenCalledWith(manifest, parts);
+  });
+
+  it('pickupBeamColor：寶石與稀有掉落依品質顯示光柱色碼，一般經驗球與金幣無光柱', () => {
+    expect(pickupBeamColor({ kind: 'jewel', quality: 1 })).toBe(getRarityByIndex(1).color);
+    expect(pickupBeamColor({ kind: 'jewel', quality: 2 })).toBe(getRarityByIndex(2).color);
+    expect(pickupBeamColor({ kind: 'jewel', quality: 3 })).toBe(getRarityByIndex(3).color);
+    expect(pickupBeamColor({ kind: 'gear', quality: 4 })).toBe(getRarityByIndex(4).color);
+    expect(pickupBeamColor({ kind: 'card', quality: 2 })).toBe(getRarityByIndex(2).color);
+    expect(pickupBeamColor({ kind: 'egg', quality: 3 })).toBe(getRarityByIndex(3).color);
+    expect(pickupBeamColor({ kind: 'gem' })).toBeNull();
+    expect(pickupBeamColor({ kind: 'zeny' })).toBeNull();
   });
 });

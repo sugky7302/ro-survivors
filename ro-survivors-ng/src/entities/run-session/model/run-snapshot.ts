@@ -47,6 +47,8 @@ export interface RunSnapshotV1 {
   readonly revivesUsed?: number;
   readonly nextBoss?: number;
   readonly mvpUntil?: number;
+  readonly lootUntil?: number;
+  readonly combo?: JsonRecord;
   readonly nextEliteAt?: number;
   readonly hostLag?: number;
   readonly gate?: JsonRecord;
