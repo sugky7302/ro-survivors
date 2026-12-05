@@ -1,0 +1,28 @@
+/**
+ * 選關視窗輔助純規則：跨角色故事跳過資格檢查與本機跳過執行。
+ */
+
+import type { Character } from '@entities/character';
+
+/** 判定帳號內其他角色是否已通關該劇情，使目前角色可跳過故事 */
+export function canSkipStageStory(
+  storyId: string | undefined,
+  character: Character,
+  otherCharacters: readonly Pick<Character, 'id' | 'stagesCleared'>[],
+): boolean {
+  if (!storyId) return false;
+  if ((character.stagesCleared ?? []).includes(storyId)) return false;
+  return otherCharacters.some(
+    (other) => other.id !== character.id && (other.stagesCleared ?? []).includes(storyId),
+  );
+}
+
+/** 本機執行跳過故事：將 storyId 標記於目前角色 stagesCleared（不給予 EXP） */
+export function applySkipStageStory(character: Character, storyId: string): Character {
+  const cleared = character.stagesCleared ?? [];
+  if (cleared.includes(storyId)) return character;
+  return {
+    ...character,
+    stagesCleared: [...cleared, storyId],
+  };
+}
