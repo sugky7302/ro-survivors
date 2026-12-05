@@ -68,10 +68,17 @@ import {
         <section class="wk-detail">
           @switch (activeSection()) {
             @case ('start') {
-              <h3>RO Survivors · {{ sectionTitle('start') }}</h3>
-              <p>
-                單機離線開源版完整保留普隆德拉城鎮整備、12 張遠征關卡、6 大基礎職與擴充職共 23 職業天賦樹、鐵匠精煉、珠寶匠 5 色寶石、花燈節轉蛋與魔物終結塔。
-              </p>
+              <h3>RO Survivors · {{ 'Cómo se juega' | translate }}</h3>
+              <p>{{ 'Bienvenido a la Biblioteca' | translate }} — {{ 'Todo lo que necesitas saber para sobrevivir a la horda' | translate }}</p>
+              @for (card of startCards; track card.title) {
+                <div class="wk-step">
+                  <span class="wk-step-icon">{{ card.icon }}</span>
+                  <div>
+                    <b>{{ card.title | translate }}</b>
+                    <p>{{ card.desc | translate }}</p>
+                  </div>
+                </div>
+              }
               <div class="wk-cards-row">
                 <button type="button" class="wk-jump" (click)="activeSection.set('stats')">
                   {{ 'Estadísticas' | translate }} →
@@ -365,6 +372,10 @@ import {
     </ro-window>
   `,
   styles: `
+    .wk-step { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+    .wk-step-icon { flex: none; font-size: 18px; }
+    .wk-step b { font-size: 14px; }
+    .wk-step p { margin: 2px 0 0; color: var(--ro-text, #24304f); }
     .wiki-window {
       width: min(860px, calc(100vw - 24px));
       max-height: calc(100dvh - 32px);
@@ -638,6 +649,17 @@ export class WikiDialogComponent {
   readonly Math = Math;
   readonly data = WIKI_DATA_SNAPSHOT;
   readonly statKeys = ['str', 'agi', 'vit', 'int', 'dex', 'luk'] as const;
+
+  /** 原作 start 章節（Cómo se juega）的步驟卡（icon + 標題 key + 說明 key）。 */
+  readonly startCards = [
+    { icon: '🏰', title: 'La plaza', desc: 'Prontera es tu base. Aquí hablas con los NPCs, repartes stats y talentos, equipas lo que has conseguido y quedas con otros jugadores.' },
+    { icon: '🗺️', title: 'La expedición', desc: 'El Capitán de expediciones te lleva a un stage. Cada partida empieza a nivel 1 de partida, sin skills salvo el ataque básico.' },
+    { icon: '⚔️', title: 'Sobrevivir', desc: 'Solo te mueves: el ataque básico y las skills se lanzan solos en cuanto están listos y tienen a alguien a su alcance.' },
+    { icon: '💎', title: 'Subir de nivel', desc: 'Los monstruos sueltan gemas de EXP. Cada nivel de partida eliges una de 3 cartas: una skill nueva o una mejora de las que ya tienes.' },
+    { icon: '🎁', title: 'Cofres', desc: 'Las élites sueltan cofres. Abrirlos cuesta zeny y te dan piezas de partida (pociones, elixires, bendiciones, platos y Artefactos).' },
+    { icon: '👑', title: 'Jefes y MVP', desc: 'Los minijefes salen a su minuto y el MVP al final. Vencer al MVP abre el siguiente stage para ese personaje.' },
+    { icon: '📈', title: 'Progreso', desc: 'Al acabar te llevas EXP de personaje (Base Lv y Job Lv), el equipo y las cartas que hayas cogido. Eso es lo que te hace más fuerte para el siguiente intento.' },
+  ] as const;
 
   constructor() {
     effect(() => {
