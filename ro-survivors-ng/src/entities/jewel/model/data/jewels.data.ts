@@ -25,6 +25,9 @@ export const JEWEL_DOUBLE_SOCKET_MIN_QUALITY = 5;
 /** 雙手武器上的寶石效果倍率（對應 bundle Vl） */
 export const JEWEL_TWO_HANDED_MULTIPLIER = 2;
 
+/** 簡易模式下，tier 3 頭目與小頭目掉落綠寶石的機率（對應 main bundle Kl=.33）。 */
+export const JEWEL_EASY_MODE_DROP_CHANCE = 0.33;
+
 /** 普攻紅／黃寶石鍵值前綴（對應 bundle Ti） */
 export const JEWEL_BASIC_SKILL_PREFIX = 'basic';
 

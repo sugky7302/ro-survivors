@@ -16,6 +16,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { defToDamageReduction, getRefineMultiplier } from '@entities/item';
 import { JOB_LEVEL_CAP } from '@entities/character';
+import { JEWEL_EASY_MODE_DROP_CHANCE, JEWEL_TWO_HANDED_MULTIPLIER } from '@entities/jewel';
 import { TALENT_POINTS_PER_ROW } from '@entities/talent';
 import { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_TARGET_CAP } from '@entities/skill';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -436,7 +437,9 @@ import {
             }
 
             @case ('cards') {
-              <h3>{{ 'Cartas' | translate }} ({{ filteredCards().length }} / {{ data.cardList.length }})</h3>
+              <h3>{{ 'Cartas por pieza' | translate }}</h3>
+              <p>{{ 'Todas las que caen en los stages' | translate }}</p>
+              <p>{{ 'Cada carta solo se encaja en un tipo de pieza (las de casco valen para las tres partes de la cabeza). Cada monstruo suelta la suya, muy de vez en cuando; los jefes (👑) bastante más. Su bonus crece con el tier de la carta (el del stage más bajo donde cae su monstruo) y con la clase del monstruo: las de minijefe dan un 25% más y las de MVP un 50% más; si una carta da dos cosas, cada una se queda en el 60%. El refine de la pieza no lo cambia.' | translate }}</p>
               <div class="wk-scroll">
                 @for (card of filteredCards().slice(0, 60); track card.id) {
                   <div class="wk-item-row">
@@ -448,10 +451,9 @@ import {
             }
 
             @case ('jewels') {
-              <h3>{{ 'Joyero' | translate }}</h3>
-              <p class="muted">
-                Tier 3 裝備 1 孔、Tier 3 聖物 2 孔。打造消耗 {{ data.jewelCraftDust }} Gem dust + {{ data.jewelCraftKafra }} Kafra；品質機率 {{ data.jewelCraftOdds.join('% / ') }}%。
-              </p>
+              <h3>{{ 'Gemas' | translate }}</h3>
+              <p>{{ 'El Joyero y los huecos del tier 3' | translate }}</p>
+              <p [innerHTML]="'Las piezas de los stages de tier 3 tienen un hueco de gema, aparte de los de cartas; las Relic, dos. El equipo de tier 1 y 2 no tiene. En un arma a dos manos las gemas rinden ×{0}, porque no deja llevar escudo. Las gemas también suben el GS.' | translate: jewelArgs"></p>
               <table class="wk-table">
                 <thead>
                   <tr>
@@ -469,6 +471,8 @@ import {
                 </tbody>
               </table>
               <p class="muted">分解粉塵（Q0~Q4）：{{ data.jewelBreakDust.join(' / ') }}</p>
+              <p>{{ 'Cada jefe y minijefe de un stage de tier 3 suelta una esmeralda (verde) al morir, con su haz en el suelo; en modo fácil, el {0} de las veces. En grupo cae una para cada jugador, fuera del Need/Greed; si no estabas al repartir, te llega por el Cartero. Su calidad sale como la del equipo, con el descubrimiento y la dificultad. Las demás gemas se craftean en el Joyero.' | translate: jewelEasyArgs }}</p>
+              <p>{{ 'Las gemas son de la cuenta, en su propio saco, y no se comercian. Una pieza con gema queda ligada para siempre, aunque se la quites. Quitar una gema la rompe sin dar gem dust. Si el refine rompe la pieza, sus gemas se pierden con ella. La misma skill en dos piezas suma.' | translate }}</p>
             }
 
             @case ('stages') {
@@ -836,6 +840,11 @@ export class WikiDialogComponent {
   readonly jobArgs = { 0: String(JOB_LEVEL_CAP[1]), 1: '15' } as const;
   readonly progressJobCapArgs = { 0: String(JOB_LEVEL_CAP[1]) } as const;
   readonly progressRowArgs = { 0: String(TALENT_POINTS_PER_ROW) } as const;
+  /** 原作雙手武器寶石倍率（×2）。 */
+  readonly jewelArgs = { 0: String(JEWEL_TWO_HANDED_MULTIPLIER) } as const;
+  /** 原作簡易模式綠寶石掉落率（Kl=6%）。 */
+  /** 原作以 it(Kl) 顯示百分比，Kl=.33。 */
+  readonly jewelEasyArgs = { 0: `${Math.round(JEWEL_EASY_MODE_DROP_CHANCE * 100)}%` } as const;
 
   /** skills 章節的十種強化方向（原作 `a` 對照表）。 */
   readonly skillAspects = ['daño', 'enfriamiento', 'área', 'alcance', 'cantidad', 'objetivos', 'probabilidad de perforar', 'velocidad', 'duración', 'efecto'] as const;
