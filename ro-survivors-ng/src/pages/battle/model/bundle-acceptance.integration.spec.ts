@@ -1,0 +1,358 @@
+import { describe, expect, it } from 'vitest';
+import { normalizeAccountStash } from '@entities/account-stash';
+import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats, settleCharacterRun } from '@entities/character';
+import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import type { RunSnapshotV1 } from '@entities/run-session';
+import { readTowerProgress, towerFloorSpec, towerKillScore } from '@entities/tower';
+import { createBattleSimulator } from './battle-simulator';
+import type { BattleEvent, BattleInitConfig, BattleSimulator, BattleSkillModDelta } from './battle-state';
+import { savePickerHand } from './run-picker-snapshot';
+import { createRuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
+import { resolveStageScript } from './wave-spawner';
+
+const center = 1200;
+const idle = { moveX: 0, moveY: 0 };
+
+function config(overrides: Partial<BattleInitConfig> = {}): BattleInitConfig {
+  return {
+    character: createCharacter(
+      { name: 'Acceptance', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+      { id: 'acceptance', createdAt: 1, characters: [] },
+    ),
+    stash: normalizeAccountStash({}),
+    stageId: 'prontera',
+    difficulty: DEFAULT_DIFFICULTY,
+    mapBounds: { width: 2400, height: 2400, spawnX: center, spawnY: center },
+    rng: () => 0.95,
+    ...overrides,
+  };
+}
+
+function restore(settings: BattleInitConfig, changes: Partial<RunSnapshotV1> = {}): BattleSimulator {
+  const sim = createBattleSimulator();
+  sim.init(settings);
+  sim.fromSnapshot({ ...sim.toSnapshot(0), expNext: 1_000_000, ...changes }, settings);
+  sim.drainEvents();
+  return sim;
+}
+
+function monster(id: string, offset: number, hp: number, y = center) {
+  return { id, x: center + offset, y, hp, maxHp: hp };
+}
+
+function advance(sim: BattleSimulator, duration: number, input = idle): BattleEvent[] {
+  const events: BattleEvent[] = [];
+  for (let elapsed = 0; elapsed < duration; elapsed += 50) {
+    sim.step(Math.min(50, duration - elapsed), input);
+    events.push(...sim.drainEvents());
+  }
+  return events;
+}
+
+type DamageEvent = Extract<BattleEvent, { type: 'damage' }>;
+
+function damage(events: readonly BattleEvent[], skillId?: string) {
+  return events.filter((event): event is DamageEvent =>
+    event.type === 'damage' && !event.isPlayerTarget && (!skillId || event.skillId === skillId),
+  );
+}
+
+function skillFight(
+  skillId: string,
+  bosses: RunSnapshotV1['bosses'],
+  upgrade?: { aspect: keyof BattleSkillModDelta; roll: number; rarity?: number },
+  rng = 0.95,
+) {
+  const slot = createRuntimeSkillSlot(skillId, false);
+  const entry = upgrade ? rollSkillUpgrade(slot, upgrade.rarity ?? 0, () => upgrade.roll) : undefined;
+  if (upgrade) expect(entry?.aspect).toBe(upgrade.aspect);
+  const hand = entry ? savePickerHand({
+    source: 'level', level: 2, rerollsLeft: 0, banishesLeft: 0, focusesLeft: 0, focusedIds: [], banishedIds: [],
+    choices: [{
+      id: 'upgrade', kind: 'upgrade_skill', targetId: skillId,
+      titleKey: skillId, descriptionKey: skillId, icon: '', ...entry,
+    }],
+  }) : undefined;
+  const sim = restore(config({ isStory: true, rng: () => rng }), {
+    weapons: [{ id: slot.id, history: [] }], slots: [slot.id], bosses, hand, pendingLevelUps: entry ? 1 : 0,
+  });
+  if (entry) {
+    expect(sim.getState().phase).toBe('picker');
+    const state = sim.choosePickerOption(0);
+    expect(state.phase).toBe('running');
+    expect(state.player.skills.find((skill) => skill.id === skillId)?.history).toEqual([entry]);
+  }
+  return sim;
+}
+
+// soul_linker: xu、DU、Weapon.mod。升級骰出數值後，實際經 picker、施放與碰撞套用。
+describe('C2 技能升級實戰', () => {
+  it('C2 選擇 +damage 後，同條件下 Bash 命中傷害提高', () => {
+    const targets = [monster('poring', 78, 100_000)];
+    const base = damage(advance(skillFight('bash', targets), 500), 'bash');
+    const upgraded = damage(advance(skillFight('bash', targets, { aspect: 'dmg', roll: 0 }), 500), 'bash');
+    expect(base).toHaveLength(1);
+    expect(upgraded).toHaveLength(1);
+    expect(upgraded[0]?.amount).toBeGreaterThan(base[0]!.amount);
+  });
+
+  it('C2 選擇 +area 後，Magnum Break 命中原範圍以外的敵人', () => {
+    const targets = [monster('poring', 65, 100_000), monster('poring', 0, 100_000, center + 190)];
+    const base = damage(advance(skillFight('magnum', targets), 400), 'magnum');
+    const upgraded = damage(advance(skillFight('magnum', targets, { aspect: 'area', roll: 0.4, rarity: 2 }), 400), 'magnum');
+    expect(base).toHaveLength(1);
+    expect(upgraded).toHaveLength(2);
+    expect(upgraded.some((hit) => hit.y > center + 145)).toBe(true);
+  });
+
+  it('C2 選擇 -cd 後，兩次實際 Bash 施放的間隔縮短', () => {
+    const targets = [monster('poring', 64, 100_000)];
+    function interval(sim: BattleSimulator) {
+      const casts: number[] = [];
+      for (let index = 0; index < 125 && casts.length < 2; index++) {
+        const state = sim.step(50, idle);
+        if (sim.drainEvents().some((event) => event.type === 'skill_cast' && event.skillId === 'bash')) {
+          casts.push(state.wave.elapsedMs);
+        }
+      }
+      expect(casts).toHaveLength(2);
+      return casts[1]! - casts[0]!;
+    }
+    expect(interval(skillFight('bash', targets, { aspect: 'cd', roll: 0.3, rarity: 2 })))
+      .toBeLessThan(interval(skillFight('bash', targets)));
+  });
+
+  it('C2 選擇 +pierce 後，Acid Terror 的單發投射物穿透並傷及第二隻敵人', () => {
+    const targets = [monster('poring', 72, 100_000), monster('poring', 140, 100_000)];
+    const base = damage(advance(skillFight('acid_terror', targets, undefined, 0.05), 650), 'acid_terror');
+    const upgraded = damage(advance(skillFight('acid_terror', targets, { aspect: 'pierce', roll: 0.7, rarity: 4 }, 0.05), 650), 'acid_terror');
+    expect(base).toHaveLength(1);
+    expect(upgraded).toHaveLength(2);
+    expect(upgraded[1]?.x).toBeGreaterThan(upgraded[0]!.x);
+  });
+});
+
+describe('E7 波次與戰局期限', () => {
+  it('E7 塔規格為一般波 60 秒與 MVP 波 120 秒，模擬器尚未在 60 秒切換塔波次', () => {
+    // main Tz=60、Az=120、ju() 回傳 seconds:h?Az:Tz。
+    expect(towerFloorSpec(1)?.seconds).toBe(60);
+    expect(towerFloorSpec(10)?.seconds).toBe(120);
+    const tower = restore(config({ stageId: 'endless' }), { time: 59.95 });
+    advance(tower, 50);
+    expect(tower.getState().wave).toMatchObject({ elapsedMs: 60_000, waveIndex: 0 });
+    expect(tower.getState().monsters).toHaveLength(0);
+
+    const prontera = restore(config(), { time: 89.9 });
+    expect(prontera.step(50, idle).wave.waveIndex).toBe(0);
+    expect(prontera.step(50, idle).wave.waveIndex).toBe(1);
+  });
+
+  it('E7 MVP 限時到期觸發流星雨和敗北，關卡總期限尚未獨立觸發', () => {
+    // main Co.timeUp 回退 script.runLength+hostLag，Co.meteorRain 從期限開始。
+    const nextBoss = resolveStageScript('prontera').bosses.length;
+    const fight = { nextBoss, hp: 1, bosses: [monster('mastering', 800, 52_000)] };
+    const runDeadline = restore(config({ rng: () => 0 }), { ...fight, time: 899.95 });
+    const deadlineEvents = advance(runDeadline, 3000);
+    expect(runDeadline.getState().phase).toBe('running');
+    expect(deadlineEvents.some((event) => event.type === 'fx' && event.fx === 'str_meteor')).toBe(false);
+
+    const mvpDeadline = restore(config({ rng: () => 0 }), { ...fight, time: 839.95, mvpUntil: 840 });
+    expect(advance(mvpDeadline, 3000)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: 'fx', fx: 'str_meteor' }),
+      expect.objectContaining({ type: 'damage', isPlayerTarget: true, skillId: 'hazard' }),
+      { type: 'battle_end', victory: false },
+    ]));
+    expect(mvpDeadline.getState().phase).toBe('defeat');
+  });
+
+  it('E7 擊敗最後頭目後仍可撿寶，滿 15 秒才結束並結算勝利', () => {
+    // main Co.step：closeAt=lootUntil=time+ny；ny=15。
+    const sim = restore(config(), {
+      time: 720, nextBoss: resolveStageScript('prontera').bosses.length, mvpUntil: 840,
+      pickups: [{ kind: 'zeny', x: center + 260, y: center, value: 42 }],
+    });
+    expect(sim.step(50, idle).phase).toBe('running');
+    expect(sim.getState().pickups[0]?.magnetizing).toBe(true);
+    advance(sim, 14_999);
+    expect(sim.getState()).toMatchObject({ phase: 'running', loot: { zeny: 42 } });
+    expect(advance(sim, 1)).toContainEqual({ type: 'battle_end', victory: true });
+    expect(sim.getState().summary).toMatchObject({ victory: true, zenyEarned: 42 });
+  });
+
+  it('E7 塔進度能保存最高波次，模擬器的塔關卡目前仍從索引 0 啟動', () => {
+    // main constructor this.startWave=t 和 Gg 的 bestWave。
+    const progress = readTowerProgress(JSON.parse('{"reached":7,"best":6,"earned":10,"spent":0}'));
+    expect(progress).toMatchObject({ reached: 7, best: 6 });
+    expect(towerFloorSpec(progress!.reached)?.floor).toBe(7);
+    const sim = createBattleSimulator();
+    expect(sim.init(config({ stageId: 'endless' })).wave.waveIndex).toBe(0);
+  });
+});
+
+describe('E8 頭目通告、生命與限時擊殺', () => {
+  it('E8 最終 MVP 登場發出通告並設定 120 秒倒數', () => {
+    // main Co：mvpUntil=time+tb，HUD timer 取 mvpUntil-time。
+    const bosses = resolveStageScript('prontera').bosses;
+    expect(bosses.at(-1)).toEqual({ id: 'mastering', t: 720 });
+    const sim = restore(config(), { time: 719.9, nextBoss: bosses.length - 1 });
+    expect(advance(sim, 50).some((event) => event.type === 'boss_announce')).toBe(false);
+    expect(sim.getState().wave.mvpEnrageAtMs).toBeNull();
+    expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
+      type: 'boss_announce', defId: 'mastering', tier: 'mvp',
+    }));
+    const wave = sim.getState().wave;
+    expect(wave.mvpEnrageAtMs! - wave.elapsedMs).toBe(120_000);
+  });
+
+  it('E8 頭目受擊依傷害量扣血，公開狀態提供各頭目的 hp 和 maxHp', () => {
+    // main HUD.bosses：bossFills[n].style.width = max(0, hp/maxHp*100)。
+    const sim = skillFight('bash', [monster('orc_hero', 76, 22_500)]);
+    const startHp = sim.getState().monsters[0]!.hp;
+    const hits = damage(advance(sim, 400));
+    const bashHits = damage(hits, 'bash');
+    const end = sim.getState().monsters[0]!;
+    expect(bashHits).toHaveLength(1);
+    expect(end.maxHp).toBe(22_500);
+    expect(end.hp).toBeCloseTo(startHp - hits.reduce((sum, hit) => sum + hit.amount, 0), 0);
+    expect(end.hp / end.maxHp).toBeLessThan(1);
+  });
+
+  it('E8 MVP 未在期限內擊敗時進入狂暴，通告只發出一次', () => {
+    const sim = restore(config(), {
+      time: 839.9, nextBoss: resolveStageScript('prontera').bosses.length, mvpUntil: 840,
+      bosses: [monster('mastering', 800, 52_000)],
+    });
+    expect(sim.step(50, idle).wave.mvpEnraged).toBe(false);
+    const onDeadline = advance(sim, 50);
+    expect(onDeadline).toContainEqual(expect.objectContaining({ type: 'boss_enrage', defId: 'mastering' }));
+    expect(sim.getState().monsters[0]?.enraged).toBe(true);
+    expect(advance(sim, 500).filter((event) => event.type === 'boss_enrage')).toHaveLength(0);
+  });
+
+  it('E8 擊殺 Mastering 寫入 MVP 統計，掉落並拾取專屬 4197 卡片', () => {
+    // main Co.killEnemy 寫入 mvpsKilled；soul_linker de(4197,"mastering","accessory",1,...)。
+    const settings = config({ rng: () => 0 });
+    const sim = restore(settings, { bosses: [monster('mastering', 26, 1)] });
+    const events = advance(sim, 1000);
+    expect(events).toContainEqual(expect.objectContaining({ type: 'monster_die', defId: 'mastering', tier: 'mvp' }));
+    expect(events).toContainEqual(expect.objectContaining({ type: 'pickup', kind: 'card', itemId: 4197 }));
+    expect(sim.toSnapshot(0)).toMatchObject({ mvpsKilled: ['mastering'], runCards: [4197], bossKills: 1 });
+    const summary = sim.abort();
+    const character = settleCharacterRun(settings.character, {
+      stage: summary.stageId, time: summary.elapsedMs / 1000, kills: summary.kills,
+      level: summary.levelReached, win: summary.victory,
+      baseExp: summary.baseExpGained, jobExp: summary.jobExpGained, mvps: summary.mvpsDefeated,
+    });
+    expect(summary.lootCards).toContain(4197);
+    expect(character.mvpsDefeated).toContain('mastering');
+  });
+});
+
+describe('E10 掉落與拾取', () => {
+  it('E10 怪物死亡落下 Zeny 和裝備，實際拾取後進入本局帳本', () => {
+    // main Co.killEnemy、Co.updatePickups、Co.collect。
+    const sim = restore(config({ rng: () => 0 }), {
+      bosses: [monster('poring', 110, 1)], weapons: [{ id: 'bash', history: [] }],
+    });
+    let death: BattleEvent[] = [];
+    for (let frame = 0; frame < 8 && !death.some((event) => event.type === 'monster_die'); frame++) {
+      death = advance(sim, 50);
+    }
+    expect(death).toContainEqual(expect.objectContaining({ type: 'monster_die', defId: 'poring' }));
+    expect(sim.getState().pickups).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: 'zeny', value: expect.any(Number) }),
+      expect.objectContaining({ kind: 'gear', itemId: 1202 }),
+    ]));
+    const picked = advance(sim, 1000);
+    expect(picked).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: 'pickup', kind: 'zeny' }),
+      expect.objectContaining({ type: 'pickup', kind: 'gear', itemId: 1202 }),
+    ]));
+    expect(sim.getState().loot.zeny).toBeGreaterThan(0);
+    expect(sim.getState().loot.gear).toContainEqual(expect.objectContaining({ itemId: 1202 }));
+  });
+
+  it('E10 拾取半徑加成讓原範圍外的 Zeny 吸附並進帳', () => {
+    // main Co.updatePickups；p_pickup 每點增 32 拾取半徑。
+    const pile = { kind: 'zeny', x: center + 145, y: center, value: 17 };
+    const withoutPotion = restore(config(), { pickups: [pile] });
+    advance(withoutPotion, 600);
+    expect(withoutPotion.getState().loot.zeny).toBe(0);
+    expect(withoutPotion.getState().pickups).toMatchObject([{ magnetizing: false }]);
+
+    const withPotion = restore(config(), { pickups: [pile], runItems: [['p_pickup', { vals: [1] }]] });
+    expect(withPotion.getState().player.stats.pickupRadius - withoutPotion.getState().player.stats.pickupRadius).toBe(32);
+    expect(withPotion.step(50, idle).pickups[0]?.magnetizing).toBe(true);
+    expect(advance(withPotion, 550)).toContainEqual(expect.objectContaining({ type: 'pickup', kind: 'zeny', value: 17 }));
+    expect(withPotion.getState().loot.zeny).toBe(17);
+  });
+
+  it('E10 寶箱餘額不足時保留，商人 12% 折扣使價格從 30 降到 26 Zeny', () => {
+    // main Co.chestCost：round((30+25*t+1.5*t*t)*(1-stats.chestDiscount))。
+    const chest = { kind: 'chest', x: center, y: center, value: 0 };
+    const regular = restore(config(), { pickups: [chest], zeny: 26 });
+    expect(regular.step(50, idle)).toMatchObject({ phase: 'running', loot: { zeny: 26, chestsOpened: 0 } });
+    expect(regular.getState().pickups).toMatchObject([{ kind: 'chest' }]);
+
+    const original = config();
+    const merchant = config({
+      character: { ...original.character, job: 'merchant', talents: { 'merchant.0.good_eye': 3 } },
+    });
+    const discount = restore(merchant, { pickups: [chest], zeny: 26 });
+    expect(discount.getState().player.stats.chestDiscount).toBeCloseTo(0.12);
+    expect(discount.step(50, idle)).toMatchObject({
+      phase: 'picker', pendingPicker: { source: 'chest', chestCost: 26 }, loot: { zeny: 0, chestsOpened: 1 },
+    });
+    expect(discount.choosePickerOption(0).phase).toBe('running');
+    expect(discount.getState().pickups).toHaveLength(0);
+  });
+
+  it('E10 傳說裝備保留稀有度，目前仍只產生一般拾取事件', () => {
+    // main drop-reveal 的 reveals.shift() 取特殊掉落並顯示揭曉。
+    const sim = restore(config(), { pickups: [{ kind: 'loot', x: center, y: center, ref: 1202, quality: 4 }] });
+    expect(advance(sim, 50)).toEqual([expect.objectContaining({ type: 'pickup', kind: 'gear', itemId: 1202 })]);
+    expect(sim.getState().loot.gear).toMatchObject([{ itemId: 1202, quality: 4 }]);
+  });
+});
+
+describe('E12 擊殺連擊與計分', () => {
+  function comboFight(stageId = 'prontera') {
+    return restore(config({ stageId, isStory: stageId === 'prontera' }), {
+      weapons: [{ id: 'magnum', history: [] }],
+      bosses: [monster('poring', 70, 1), monster('lunatic', -65, 1)],
+    });
+  }
+
+  it('E12 連續擊殺使連擊遞增，3 秒到期後歸零並保留最高連擊', () => {
+    // main tS=3、cA=20。
+    const sim = comboFight();
+    expect(advance(sim, 400).filter((event) => event.type === 'monster_die')).toHaveLength(2);
+    expect(sim.getState().combo).toMatchObject({ count: 2, best: 2, maxTimerMs: 3000 });
+    advance(sim, 2999);
+    expect(sim.getState().combo.count).toBe(2);
+    advance(sim, 1);
+    expect(sim.getState().combo).toMatchObject({ count: 0, best: 2 });
+    expect(sim.abort().bestCombo).toBe(2);
+  });
+
+  it('E12 塔計分公式包含連擊加成，目前結算只保留最佳連擊', () => {
+    // main qz={mob:10,mini:400,mvp:2500}；Gg 輸出 score，QV 保存進度。
+    expect(towerKillScore('mob', 1, 20)).toBe(11);
+    expect(towerKillScore('mini', 1, 20)).toBe(440);
+    expect(towerKillScore('mvp', 1, 20)).toBe(2750);
+    const sim = comboFight('endless');
+    advance(sim, 400);
+    const summary = sim.abort();
+    expect(summary.bestCombo).toBe(2);
+    expect(summary).not.toHaveProperty('score');
+  });
+
+  it('E12 塔模式尚未接線連擊詛咒，進塔後仍套用 3 秒', () => {
+    // soul_linker 字串 El combo se rompe {v} antes，main 塔流程另設詛咒數值。
+    const sim = comboFight('endless');
+    advance(sim, 400);
+    expect(sim.getState().combo).toMatchObject({ count: 2, maxTimerMs: 3000 });
+    advance(sim, 2500);
+    expect(sim.getState().combo.count).toBe(2);
+  });
+});

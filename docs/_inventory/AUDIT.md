@@ -20,9 +20,9 @@
 | B4 save-transfer | features | 3/6 | 部分 |
 | B5 settings | widgets | 2/5 | 部分 |
 | B6 news-legal-credits | widgets | 2/4 | 部分 |
-| B7 plaza | pages | 4/5 | 部分 |
+| B7 plaza | pages | 5/5 | 已補離開清理（wave24） |
 | C1 jobs | entities | 4/4 | 已滿足 |
-| C2 skills | entities | 2/3 | 部分 |
+| C2 skills | entities | 3/3 | 已補實戰升級驗證（wave24） |
 | C3 character-panel | widgets | 1/5 | 部分 |
 | C4 equipment | entities | 3/6 | 部分 |
 | C5 inventory | entities | 3/5 | 部分 |
@@ -45,12 +45,12 @@
 | E4 maps | entities | 3/4 | 部分 |
 | E5 battle | pages | 2/4 | 部分 |
 | E6 monsters | entities | 4/4 | 已補純規則與測試（wave20，待接進 battle-simulator.ts） |
-| E7 waves | pages | 0/4 | 未實作（邏輯在 battle model，未單獨驗證） |
-| E8 boss | pages | 0/4 | 未實作（邏輯在 battle model） |
+| E7 waves | pages | 1/4 | 已驗證戰鬥模擬器，塔與期限接線仍缺（wave24） |
+| E8 boss | pages | 2/4 | 已驗證頭目狀態，HUD 顯示仍缺（wave24） |
 | E9 level-up-picker | widgets | 2/4 | 部分 |
-| E10 loot | pages | 0/4 | 未實作（邏輯在 battle model） |
+| E10 loot | pages | 3/4 | 已驗證掉落與拾取，揭曉動畫仍缺（wave24） |
 | E11 run-items | entities | 1/3 | 部分 |
-| E12 combo | pages | 0/3 | 未實作（邏輯在 battle model） |
+| E12 combo | pages | 1/3 | 已驗證連擊，最佳分數與詛咒接線仍缺（wave24） |
 | E13 battle-hud | widgets | 2/4 | 部分 |
 | E14 dps-meter | widgets | 1/5 | 部分 |
 | E15 pause-summary | widgets | 1/5 | 部分 |
@@ -101,15 +101,15 @@
 - 已補（wave19）「B6 三語發布說明反映單機儲存與第三方素材，日文和葡文回退英文」「B6 新聞視窗開啟後清除紅點，切換語系更新發布文件並保留已讀」。
 
 ### B7 plaza
-- 「離開後…輸入監聽與預載釋放」未驗證。
+- 已補（wave24）「B7 離開廣場後停止場景與輸入，關閉對話框並取消已啟動和待啟動的預載」「B7 離開時中止行走網格請求，丟棄遲到的結果」。原作 `Ws` 關閉場景與視窗後呼叫 `w3`，後者發出 `warm-stop`。
 
 ### C2 skills
-- 「技能升級後修飾（+damage/+area/-cd/+pierce）套用」：`skill-rules` 有 effectValue，但實際戰鬥套用未單獨驗證。
+- 已補（wave24）「C2 選擇 +damage 後，同條件下 Bash 命中傷害提高」「C2 選擇 +area 後，Magnum Break 命中原範圍以外的敵人」「C2 選擇 -cd 後，兩次實際 Bash 施放的間隔縮短」「C2 選擇 +pierce 後，Acid Terror 的單發投射物穿透並傷及第二隻敵人」。原作 `xu` 與 `DU` 定義升級數值，技能原型套用修飾。
 
 ### C3 character-panel
 - 已補（wave17）「C3 預設裝備並切換 7 個分頁，點數只在對應分頁顯示」。
 - 已補（wave17）「C3 裝備與背包標記本職未讀裝備，查看單件才清除其標記」。
-- zoneless 全流程無線上 API 的驗證仍待補。
+- 已補單機 API 靜態檢查（wave24）「C3 整個 src 無線上 API 請求」。`check:architecture` 掃描 `src/`，檢查線上 API 和 fetch 目的地。動態素材與 PWA 應用程式殼使用指定載入點。這項檢查涵蓋 API 條件。各分頁所有操作的 zoneless 寫回與畫面更新仍需端對端驗證。
 
 ### C4 equipment
 - 已補（wave17）「C4 Gearscore 雙手武器以 1.6 倍補償本體和卡片，再加寶石分數」。
@@ -202,8 +202,21 @@
 - 「Porings 分裂」已補純規則與測試（wave20，待接進 `battle-simulator.ts`）— `src/entities/monster/model/monster-behaviors.ts` 移植 Mastering「¡Me parto en Porings!」（`main-B5fPZH1M.js` `Ec.mastering` `@386234` → `Vt("poring", 8)` + `Co.summon` `@581552`，半徑 110 環形分裂 8 隻 Poring）與全部 23 項頭目召喚、孵化（`thief_bug_egg` 15s）、自爆（`marine_sphere`/`ink_snake`）、破土（`mandragora`/`flora` 上限 6）規則，測試見 `src/entities/monster/model/monster-behaviors.spec.ts`。
 - 「擊殺計入成就」已補純規則與測試（wave20，待接進 `battle-simulator.ts`）— `shouldCountMonsterKill`（排除 T3 臨時單位，`main` `Co.killEnemy` `@632945`）與 `src/pages/battle/model/monster-settlement.ts`（`recordMonsterKillToLedger`、`buildAchievementRunFromBattle`、`applyBattleKillsToAchievements`，對齊 `Rw` `@99212` → `SI` `@100500`）橋接 `@entities/achievement`，測試見 `src/pages/battle/model/monster-settlement.spec.ts`。
 
-### E7 waves / E8 boss / E10 loot / E12 combo
-- 邏輯存在於 `pages/battle/model`（battle-engine/wave-spawner/loot-system/combo-system），但無對應獨立 widget/feature 的 commit 驗證，判定未實作於該 slug 的對應層。
+### E7 waves
+
+- 已驗證（wave24）「E7 擊敗最後頭目後仍可撿寶，滿 15 秒才結束並結算勝利」。原作 `Co` 設 `lootUntil=time+ny`。目前 HUD 尚未顯示這段倒數。
+- 差異已驗證（wave24）「E7 塔規格為一般波 60 秒與 MVP 波 120 秒，模擬器尚未在 60 秒切換塔波次」「E7 塔進度能保存最高波次，模擬器的塔關卡目前仍從索引 0 啟動」。原作 `ju` 設波次秒數，`Gg` 產生 `bestWave`。
+- 部分（wave24）「E7 MVP 限時到期觸發流星雨和敗北，關卡總期限尚未獨立觸發」。原作 `Co.timeUp` 可回退至 `script.runLength+hostLag`。
+
+### E8 boss
+
+- 已驗證（wave24）「E8 MVP 未在期限內擊敗時進入狂暴，通告只發出一次」「E8 擊殺 Mastering 寫入 MVP 統計，掉落並拾取專屬 4197 卡片」。原作 `Co.meteorRain` 和 `Co.killEnemy` 的期限及狂暴觸發有差異，詳見回報。
+- 部分（wave24）「E8 最終 MVP 登場發出通告並設定 120 秒倒數」「E8 頭目受擊依傷害量扣血，公開狀態提供各頭目的 hp 和 maxHp」。模擬器有資料，畫面尚缺通告、倒數和原作 `boss-bar` 的逐頭目顯示。
+
+### E10 loot
+
+- 已驗證（wave24）「E10 怪物死亡落下 Zeny 和裝備，實際拾取後進入本局帳本」「E10 拾取半徑加成讓原範圍外的 Zeny 吸附並進帳」「E10 寶箱餘額不足時保留，商人 12% 折扣使價格從 30 降到 26 Zeny」。原作 `Co.killEnemy`、`Co.updatePickups` 與 `Co.chestCost`。
+- 差異已驗證（wave24）「E10 傳說裝備保留稀有度，目前仍只產生一般拾取事件」。原作由 `onDrop` 呼叫 `reveal`。
 
 ### E9 level-up-picker
 - 「累積升級暫存」已補 — 原作的累積按鈕在 HUD，不在選單內（`#bank-btn`，標籤 `Subidas`，B 鍵）。`battle-hud` 顯示待選數；`battle.page.ts` 的 `pressBank()` 呼叫 `openBankedPicker()`。累積模式排除劇情關卡（原作 `banking`）。測試：「累積模式顯示待選數，按下時送出 bank」「累積模式只在非劇情關卡啟用」。
@@ -212,6 +225,11 @@
 
 ### E11 run-items
 - 「三類局內取得顯示 HUD」「曲線套用」部分。
+
+### E12 combo
+
+- 已驗證（wave24）「E12 連續擊殺使連擊遞增，3 秒到期後歸零並保留最高連擊」。原作 `tS=3`。
+- 差異已驗證（wave24）「E12 塔計分公式包含連擊加成，目前結算只保留最佳連擊」「E12 塔模式尚未接線連擊詛咒，進塔後仍套用 3 秒」。原作 `Gg` 輸出 `score`。詛咒的證據為語系鍵 `El combo se rompe {v} antes`。
 
 ### E13 battle-hud
 - 「低血量警示」已補 — 原作 HP 低於 25% 時 HP 條加上 `low`，以 `brightness(1.35)` 脈動，沒有警示文字。測試：「HP 低於 25% 時 HP 條加上 low」。
