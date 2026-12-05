@@ -3,7 +3,7 @@
  * 不匯入其他 entity slice（如 item / job），保持 entities 層嚴格隔離。
  */
 
-import { CARD_CATALOG } from './data/cards.data';
+import { CARD_ART_ALIASES, CARD_CATALOG } from './data/cards.data';
 import type {
   CardCompoundSlot,
   CardDefinition,
@@ -125,6 +125,10 @@ const JOB_SCALING_LOOKUP: Readonly<Record<string, CardJobScaling>> = {
 /** 依卡片 ID 查詢定義 */
 export function getCardById(cardId: number): CardDefinition | undefined {
   return CARD_CATALOG[cardId];
+}
+
+export function getCardArtworkId(cardId: number): number {
+  return CARD_ART_ALIASES[cardId] ?? cardId;
 }
 
 /**

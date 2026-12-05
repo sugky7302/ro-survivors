@@ -1,12 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import { normalizeAccountStash } from '@entities/account-stash';
-import { createCharacter, initialStats } from '@entities/character';
+import { isAccountStashV1, normalizeAccountStash, type AccountStashV1 } from '@entities/account-stash';
+import { createCharacter, initialStats, isCharacterV1, type Character } from '@entities/character';
 import { getJobTalents } from '@entities/talent';
+import { LocalPresetRepository, captureLoadoutPreset } from '@features/loadout-presets';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { OverlayService } from '@shared/ui';
 import { CharacterPanelComponent } from '../index';
+import type { CharacterPanelChangeEvent } from '../model/character-panel.types';
 
-function createFixture() {
+function createFixture(overrides?: Partial<Character>, savedStash?: AccountStashV1) {
   const created = createCharacter(
     {
       name: 'Nova',
@@ -17,8 +22,8 @@ function createFixture() {
     },
     { id: 'c-ui-1', createdAt: 1000, characters: [] },
   );
-  const character = { ...created, level: 10, jobLevel: 10 };
-  const stash = normalizeAccountStash({
+  const character = { ...created, level: 10, jobLevel: 10, ...overrides };
+  const stash = normalizeAccountStash(savedStash ?? {
     inventory: [
       { uid: 'w1', itemId: 1104, quality: 2, tier: 1, cards: [null, null], isNew: true },
     ],
@@ -26,6 +31,13 @@ function createFixture() {
     kafra: 500,
   });
 
+  const values = new Map<string, string>();
+  TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: {
+    keys: () => [...values.keys()],
+    read: (key: string) => values.get(key) ?? null,
+    write: (key: string, value: string) => values.set(key, value),
+    remove: (key: string) => values.delete(key),
+  } }] });
   const fixture = TestBed.createComponent(CharacterPanelComponent);
   fixture.componentRef.setInput('character', character);
   fixture.componentRef.setInput('stash', stash);
@@ -33,8 +45,39 @@ function createFixture() {
   return { fixture, character, stash };
 }
 
+function bindChanges(fixture: ComponentFixture<CharacterPanelComponent>) {
+  const events: CharacterPanelChangeEvent[] = [];
+  fixture.componentInstance.stateChanged.subscribe((change) => {
+    events.push(change);
+    fixture.componentRef.setInput('character', change.character);
+    fixture.componentRef.setInput('stash', change.stash);
+    if (change.wornCosmetics) fixture.componentRef.setInput('wornCosmetics', change.wornCosmetics);
+  });
+  return events;
+}
+
+function click(fixture: ComponentFixture<CharacterPanelComponent>, selector: string): void {
+  const root: HTMLElement = fixture.nativeElement;
+  root.querySelector<HTMLElement>(selector)!.click();
+  fixture.detectChanges();
+}
+
+function selectTab(fixture: ComponentFixture<CharacterPanelComponent>, index: number): void {
+  const root: HTMLElement = fixture.nativeElement;
+  root.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index].click();
+  fixture.detectChanges();
+}
+
+async function answer(fixture: ComponentFixture<CharacterPanelComponent>, action: string): Promise<void> {
+  const overlay = fixture.debugElement.injector.get(OverlayService);
+  expect(overlay.activeDialog()?.request.actions.some(({ id }) => id === action)).toBe(true);
+  overlay.closeTopDialog(action);
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+
 describe('CharacterPanelComponent', () => {
-  it('預設開啟裝備分頁，顯示 7 個頁籤（含寵物與外觀佔位）與裝備分數', () => {
+  it('C3 預設裝備並切換 7 個分頁，點數只在對應分頁顯示', () => {
     const { fixture } = createFixture();
     const el = fixture.nativeElement as HTMLElement;
 
@@ -43,14 +86,90 @@ describe('CharacterPanelComponent', () => {
     expect(fixture.componentInstance.activeTab()).toBe('equip');
     expect(el.querySelector('.gs-total')).toBeTruthy();
 
-    // 切換至寵物與外觀佔位分頁不報錯且渲染佔位容器
-    fixture.componentInstance.onTabChange('pets');
-    fixture.detectChanges();
-    expect(el.querySelector('ro-pet-roster')).toBeTruthy();
+    const tabsByContent = [
+      'ro-equip-tab', 'ro-inv-tab', 'ro-cards-tab', 'ro-pet-roster',
+      'ro-cosmetic-wardrobe', 'ro-stats-tab', 'ro-talents-tab',
+    ];
+    for (const [index, selector] of tabsByContent.entries()) {
+      selectTab(fixture, index);
+      expect(el.querySelector(selector)).toBeTruthy();
+      expect(el.querySelectorAll('[role="tab"]')[index].getAttribute('aria-selected')).toBe('true');
+      const [statPoints, talentPoints] = el.querySelectorAll<HTMLElement>('.cp-header .points-pill');
+      expect(statPoints.style.visibility).toBe(index === 5 ? 'visible' : 'hidden');
+      expect(talentPoints.style.visibility).toBe(index === 6 ? 'visible' : 'hidden');
+    }
+  });
 
-    fixture.componentInstance.onTabChange('cos');
+  it('C3 裝備與背包標記本職未讀裝備，查看單件才清除其標記', () => {
+    const { fixture } = createFixture(undefined, { inventory: [
+      { uid: 'w1', itemId: 1104, cards: [], isNew: true },
+      { uid: 'w2', itemId: 1104, cards: [], isNew: true },
+      { uid: 'other', itemId: 1104, cards: [], isNew: true, owner: 'other-character' },
+    ] });
+    const events = bindChanges(fixture);
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelectorAll('[role="tab"].has-new')).toHaveLength(2);
+    selectTab(fixture, 1);
+    expect(events).toHaveLength(0);
+    click(fixture, '[data-uid="w1"]');
+    expect(events.at(-1)?.stash.inventory[1].isNew).toBe(true);
+    expect(root.querySelectorAll('[role="tab"].has-new')).toHaveLength(2);
+    click(fixture, '[data-uid="w2"]');
+    expect(root.querySelectorAll('[role="tab"].has-new')).toHaveLength(0);
+    expect(events.at(-1)?.stash.inventory[2].isNew).toBe(true);
+  });
+
+  it('C4 確認後拔除身上全部卡片並退回帳號卡冊，產出合法存檔結構', async () => {
+    const { fixture } = createFixture({ equipped: { armor: 'a1', weapon: 'w1' } }, {
+      inventory: [
+        { uid: 'a1', itemId: 2357, cards: [4001, null, 4001] },
+        { uid: 'w1', itemId: 1104, cards: [4004] },
+        { uid: 'spare', itemId: 2357, cards: [4001] },
+      ],
+      cards: { 4001: 2 },
+    });
+    const events = bindChanges(fixture);
+    click(fixture, '[data-testid="strip-equipped-cards"]');
+    await answer(fixture, 'cancel');
+    expect(events).toHaveLength(0);
+    click(fixture, '[data-testid="strip-equipped-cards"]');
+    await answer(fixture, 'confirm');
+    const { character, stash } = events[0];
+    expect(character.equipped).toEqual({ armor: 'a1', weapon: 'w1' });
+    expect(stash.cards).toEqual({ 4001: 4, 4004: 1 });
+    expect(stash.inventory.map(({ cards }) => cards)).toEqual([[null, null, null], [null], [4001]]);
+    expect(isCharacterV1(character)).toBe(true);
+    expect(isAccountStashV1(stash)).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="strip-equipped-cards"]')).toBeNull();
+  });
+
+  it('C6 換裝只移至空孔，插卡、替換與拔卡往返後逐種卡片數量守恆', async () => {
+    const { fixture, stash } = createFixture({ equipped: { armor: 'old' } }, { inventory: [
+      { uid: 'old', itemId: 2357, cards: [4001, 4001] },
+      { uid: 'new', itemId: 2357, cards: [null] },
+    ], cards: { 4001: 1, 4002: 1 } });
+    const events = bindChanges(fixture);
+    const panel = fixture.componentInstance;
+    const equip = panel.onEquipToSlot('new', 'armor');
+    await answer(fixture, 'move');
+    await equip;
+    expect(events.at(-1)?.stash.inventory.map(({ cards }) => cards)).toEqual([[null, 4001], [4001]]);
+    panel.onSocketCard('new', 0, 4002);
     fixture.detectChanges();
-    expect(el.querySelector('ro-cosmetic-wardrobe')).toBeTruthy();
+    panel.onUnsocketCard('new', 0);
+    fixture.detectChanges();
+    panel.onSocketCard('new', 0, 4001);
+    fixture.detectChanges();
+
+    const total = (account: typeof stash) => {
+      const counts = { ...account.cards };
+      for (const card of account.inventory.flatMap(({ cards }) => cards)) {
+        if (card) counts[card] = (counts[card] ?? 0) + 1;
+      }
+      return counts;
+    };
+    expect(events).toHaveLength(4);
+    for (const { stash: updated } of events) expect(total(updated)).toEqual(total(stash));
   });
 
   it('在素質分頁可配點並在天賦分頁可投資天賦點數', () => {
@@ -69,5 +188,118 @@ describe('CharacterPanelComponent', () => {
     const prevCount = emitted.length;
     fixture.componentInstance.onAllocateTalent(row0.id);
     expect(emitted.length).toBe(prevCount + 1);
+  });
+
+  it('C7 加減點立即更新雷達圖，衍生數值標示 ▲ 與 ▼', () => {
+    const { fixture } = createFixture();
+    bindChanges(fixture);
+    selectTab(fixture, 5);
+    const root: HTMLElement = fixture.nativeElement;
+    const points = () => root.querySelector('.radar-fill')?.getAttribute('points');
+    const before = points();
+    click(fixture, '[data-stat="str"] button:last-child');
+    expect(root.querySelector('[data-derived="atk"] .hit.up')?.textContent).toContain('▲');
+    expect(points()).not.toBe(before);
+    expect(root.querySelector('[data-derived="maxHp"] .hit')).toBeNull();
+    click(fixture, '[data-stat="str"] button:first-of-type');
+    expect(root.querySelector('[data-derived="atk"] .hit.down')?.textContent).toContain('▼');
+    expect(points()).toBe(before);
+  });
+
+  it('C8 已二轉角色確認選擇一條專精分支，立即鎖定其餘兩條', async () => {
+    const { fixture } = createFixture({ promotion: 'knight', jobLevel: 50 });
+    const events = bindChanges(fixture);
+    selectTab(fixture, 6);
+    click(fixture, '.job-switch .pill-btn:last-child');
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelectorAll('.spec-btn')).toHaveLength(3);
+    click(fixture, '[data-branch="1"] .spec-btn');
+    await answer(fixture, 'cancel');
+    expect(events).toHaveLength(0);
+    click(fixture, '[data-branch="1"] .spec-btn');
+    await answer(fixture, 'confirm');
+    expect(events.at(-1)?.character.spec).toBe(1);
+    expect(events.at(-1)?.character.talents).toEqual({});
+    expect(Array.from(root.querySelectorAll('.spec-locked'), (tree) => tree.getAttribute('data-branch'))).toEqual(['0', '2']);
+    const locked = getJobTalents('knight').find((node) => node.branch === 0 && node.row === 0)!;
+    click(fixture, '[data-talent-id="' + locked.id + '"]');
+    expect(events).toHaveLength(1);
+  });
+
+  it('C8 一轉天賦免費重置，二轉專精未滿 200 拒絕且滿 200 扣款解除鎖定', async () => {
+    const first = getJobTalents('swordsman').find((node) => node.row === 0 && !node.req)!;
+    const second = getJobTalents('knight').find((node) => node.branch === 0 && node.row === 0 && !node.req)!;
+    const { fixture } = createFixture({ promotion: 'knight', spec: 0, jobLevel: 50,
+      talents: { [first.id]: 2, [second.id]: 1 } }, { kafra: 199 });
+    const events = bindChanges(fixture);
+    selectTab(fixture, 6);
+    click(fixture, '[data-testid="reset-talents"]');
+    await answer(fixture, 'confirm');
+    expect(events.at(-1)?.character.talents).toEqual({ [second.id]: 1 });
+    expect(events.at(-1)?.stash.kafra).toBe(199);
+    click(fixture, '.job-switch .pill-btn:last-child');
+    click(fixture, '[data-testid="reset-specialization"]');
+    await answer(fixture, 'close');
+    expect(events).toHaveLength(1);
+    fixture.componentRef.setInput('stash', normalizeAccountStash({ kafra: 200 }));
+    fixture.detectChanges();
+    click(fixture, '[data-testid="reset-specialization"]');
+    await answer(fixture, 'confirm');
+    expect(events.at(-1)?.stash.kafra).toBe(0);
+    expect(events.at(-1)?.character.talents).toEqual({});
+    expect(events.at(-1)?.character.spec).toBeUndefined();
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.spec-btn')).toHaveLength(3);
+  });
+
+  it('C10 角色面板連接三格本機方案，可儲存、確認覆寫、改名、載入與清空', async () => {
+    const { fixture, character, stash } = createFixture();
+    const root: HTMLElement = fixture.nativeElement;
+    const events = bindChanges(fixture);
+    const repo = TestBed.inject(LocalPresetRepository);
+    click(fixture, '[data-testid="open-presets"]');
+    expect(root.querySelectorAll('.ps-card')).toHaveLength(3);
+    click(fixture, '.ps-card[data-slot="0"] [data-action="save"]');
+    expect(repo.listForCharacter(character.id)[0]?.data).toEqual(captureLoadoutPreset(character, stash));
+
+    fixture.componentRef.setInput('character', { ...character, stats: { ...character.stats, str: 4 } });
+    fixture.detectChanges();
+    click(fixture, '.ps-card[data-slot="0"] [data-action="save"]');
+    expect(root.querySelector('ro-overlay-host [role="dialog"]')).toBeTruthy();
+    await answer(fixture, 'cancel');
+    expect(repo.listForCharacter(character.id)[0]?.data.s[0]).toBe(1);
+    click(fixture, '.ps-card[data-slot="0"] [data-action="save"]');
+    await answer(fixture, 'save');
+    expect(repo.listForCharacter(character.id)[0]?.data.s[0]).toBe(4);
+
+    click(fixture, '.ps-card[data-slot="0"] .ps-pen');
+    const name = root.querySelector<HTMLInputElement>('.ps-name-input')!;
+    name.value = 'Nova A';
+    name.dispatchEvent(new Event('input'));
+    name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(root.querySelector('.ps-title')?.textContent).toBe('Nova A');
+
+    fixture.componentRef.setInput('character', character);
+    fixture.detectChanges();
+    click(fixture, '.ps-card[data-slot="0"] [data-action="load"]');
+    expect(events.at(-1)?.character.stats.str).toBe(4);
+    click(fixture, '.ps-card[data-slot="0"] [data-action="clear"]');
+    expect(repo.listForCharacter(character.id)[0]).toBeNull();
+  });
+
+  it('C10 方案標記遺失裝備，載入時略過欄位並保留底部提醒', () => {
+    const { fixture, character } = createFixture();
+    const root: HTMLElement = fixture.nativeElement;
+    const events = bindChanges(fixture);
+    const repo = TestBed.inject(LocalPresetRepository);
+    const missing = { ...character, equipped: { armor: 'sold' } };
+    repo.saveSlot(character.id, 0, captureLoadoutPreset(missing, normalizeAccountStash({
+      inventory: [{ uid: 'sold', itemId: 2357, cards: [4001] }],
+    })));
+    click(fixture, '[data-testid="open-presets"]');
+    expect(root.querySelector('.ps-gear-item.gone')).toBeTruthy();
+    click(fixture, '.ps-card[data-slot="0"] [data-action="load"]');
+    expect(events.at(-1)?.character.equipped['armor']).toBeUndefined();
+    expect(root.querySelector('.ps-note')?.textContent?.trim()).toBeTruthy();
   });
 });

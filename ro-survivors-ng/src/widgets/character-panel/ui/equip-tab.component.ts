@@ -144,6 +144,12 @@ interface CandidateGearVm {
             {{ 'Quitar' | translate }} ({{ equippedCount() }})
           </button>
         }
+        @if (equippedCardCount(); as count) {
+          <button type="button" roButton size="small" data-testid="strip-equipped-cards"
+            (click)="stripEquippedCards.emit(count)">
+            {{ 'Quitar todas las cartas' | translate }}
+          </button>
+        }
       </div>
 
       <div class="equip-col">
@@ -581,6 +587,8 @@ export class EquipTabComponent {
   readonly equipItem = output<{ readonly uid: string; readonly slotId: EquipmentSlotId }>();
   readonly unequipSlot = output<EquipmentSlotId>();
   readonly stripAll = output<void>();
+  readonly stripEquippedCards = output<number>();
+  readonly readGear = output<string>();
   readonly openSocketCards = output<string>();
 
   readonly selectedSlot = signal<EquipmentSlotId>('weapon');
@@ -599,6 +607,11 @@ export class EquipTabComponent {
 
   readonly equippedCount = computed(() => Object.keys(this.character().equipped).length);
   readonly hasAnyEquipped = computed(() => this.equippedCount() > 0);
+  readonly equippedCardCount = computed(() => {
+    const equipped = new Set(Object.values(this.character().equipped));
+    return this.stash().inventory.reduce((count, gear) =>
+      count + (equipped.has(gear.uid) ? gear.cards.filter(Boolean).length : 0), 0);
+  });
   readonly selectedSlotLabelKey = computed(() => SLOT_LABELS_ES[this.selectedSlot()]);
 
   private buildSlotVm(slotId: EquipmentSlotId): SlotCardVm {
@@ -697,6 +710,8 @@ export class EquipTabComponent {
     this.hoveredCandidateUid.set(cand.gear.uid);
     if (!cand.holder && !cand.isEquippedHere) {
       this.equipItem.emit({ uid: cand.gear.uid, slotId: this.selectedSlot() });
+    } else if (cand.isEquippedHere) {
+      this.readGear.emit(cand.gear.uid);
     }
   }
 

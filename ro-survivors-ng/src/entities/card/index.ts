@@ -16,6 +16,7 @@ export { CARD_CATALOG, CARD_FILTER_SLOTS } from './model/data/cards.data';
 
 export {
   canCardFitGearSlot,
+  getCardArtworkId,
   getCardById,
   listCardsByFilter,
   normalizeCardSlot,

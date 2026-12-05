@@ -21,6 +21,7 @@ import {
 import { socketCard, stripAllCards, unsocketCard } from '@entities/card';
 import {
   STAT_MINIMUM,
+  CharacterRepository,
   baseExperienceToNext,
   canRaiseStat,
   initialStats,
@@ -37,34 +38,46 @@ import { canEquipPet, parsePetCollection, PET_STORAGE_KEY } from '@entities/pet'
 import type { PetCollection } from '@entities/pet';
 import { progressRevision, readProgressValue } from '@entities/save-game';
 import { getEquipmentById, type EquipmentSlotId } from '@entities/item';
+import { getJob } from '@entities/job';
 import {
+  SPEC_RESET_KAFRA_COST,
+  TALENT_JOB_META,
   allocateTalent,
   deallocateTalent,
+  getJobBranches,
+  getJobLineage,
   getRemainingTalentPoints,
+  getTalentById,
   resetJobTalents,
   resetSpecialization,
 } from '@entities/talent';
 import {
   LoadoutPresetsDialogComponent,
+  type ApplyPresetContext,
   type ApplyPresetResult,
 } from '@features/loadout-presets';
-import { CosmeticWardrobeComponent } from '@features/manage-cosmetics';
+import { CosmeticWardrobeComponent, isStylistLookAllowed } from '@features/manage-cosmetics';
 import { PetRosterComponent } from '@features/manage-pets';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { AssetManifestService } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import {
   RoButtonDirective,
+  OverlayHostComponent,
+  OverlayService,
   RoTabsComponent,
   RoWindowComponent,
   type RoTabItem,
 } from '@shared/ui';
 import {
-  clearNewEquipmentFlags,
   computeCharacterGearScore,
   equipGearItem,
   hasNewEquipmentForCharacter,
+  markEquipmentRead,
+  moveEquippedCards,
   sellGearItem,
   stripAllEquippedGear,
+  stripEquippedCards,
   unequipGearSlot,
 } from '../model/character-panel.rules';
 import type { CharacterPanelChangeEvent, CharacterPanelTab } from '../model/character-panel.types';
@@ -77,7 +90,9 @@ import { TalentsTabComponent } from './talents-tab.component';
 @Component({
   selector: 'ro-character-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [OverlayService],
   imports: [
+    OverlayHostComponent,
     RoWindowComponent,
     RoTabsComponent,
     RoButtonDirective,
@@ -153,6 +168,8 @@ import { TalentsTabComponent } from './talents-tab.component';
               (equipItem)="onEquipToSlot($event.uid, $event.slotId)"
               (unequipSlot)="onUnequipSlot($event)"
               (stripAll)="onStripAll()"
+              (stripEquippedCards)="onStripEquippedCards($event)"
+              (readGear)="onReadGear($event)"
               (openSocketCards)="openSocketOverlay($event)"
             />
           }
@@ -166,6 +183,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               (stripCards)="onStripCardsFromGear($event)"
               (openSocketCards)="openSocketOverlay($event)"
               (sellItem)="onSellItem($event)"
+              (readGear)="onReadGear($event)"
             />
           }
           @case ('cards') {
@@ -206,6 +224,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               (deallocateTalent)="onDeallocateTalent($event)"
               (resetTalents)="onResetTalents($event)"
               (resetSpec)="onResetSpec()"
+              (chooseSpec)="onChooseSpec($event)"
             />
           }
         }
@@ -228,7 +247,7 @@ import { TalentsTabComponent } from './talents-tab.component';
           {{ 'Cambiar personaje' | translate }}
         </button>
         <span class="spacer"></span>
-        <button type="button" roButton (click)="presetsOpen.set(true)">
+        <button type="button" roButton data-testid="open-presets" (click)="presetsOpen.set(true)">
           {{ 'Kafra de presets' | translate }}
         </button>
         <button type="button" roButton variant="primary" (click)="closed.emit()">
@@ -242,15 +261,21 @@ import { TalentsTabComponent } from './talents-tab.component';
         [character]="character()"
         [stash]="stash()"
         [wornCosmetics]="effectiveWorn()"
-        [applyContext]="{ otherCharacters: otherCharacters(), ownedPets: effectiveOwnedPets() }"
+        [applyContext]="presetContext()"
         (applied)="onPresetApplied($event)"
         (closed)="presetsOpen.set(false)"
       />
     }
+    <ro-overlay-host class="panel-overlays" />
   `,
   styles: `
     :host {
       display: block;
+    }
+
+    .panel-overlays {
+      position: relative;
+      z-index: 60;
     }
 
     .panel-window {
@@ -365,6 +390,9 @@ import { TalentsTabComponent } from './talents-tab.component';
   `,
 })
 export class CharacterPanelComponent {
+  private readonly overlay = inject(OverlayService);
+  private readonly assets = inject(AssetManifestService);
+  private readonly characters = inject(CharacterRepository);
   private readonly i18n = inject(TranslateService);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
 
@@ -394,6 +422,7 @@ export class CharacterPanelComponent {
     return progress?.kills ?? {};
   });
   readonly activeTab = model<CharacterPanelTab>('equip');
+  private readonly talentJob = computed(() => this.character().promotion ?? this.character().job);
 
   readonly stateChanged = output<CharacterPanelChangeEvent>();
   readonly backRequested = output<void>();
@@ -401,6 +430,11 @@ export class CharacterPanelComponent {
 
   readonly socketTargetUid = signal<string | null>(null);
   readonly presetsOpen = signal<boolean>(false);
+  readonly presetContext = computed<ApplyPresetContext>(() => ({
+    otherCharacters: this.otherCharacters(),
+    ownedPets: this.effectiveOwnedPets(),
+    isValidClothDye: (cloth) => this.canUsePresetDye(cloth),
+  }));
 
   readonly panelTitle = computed(
     () => `${this.i18n.translate('Personaje')} · ${this.character().name}`,
@@ -421,7 +455,7 @@ export class CharacterPanelComponent {
 
   readonly talentPointsLeft = computed(() =>
     getRemainingTalentPoints(
-      this.character().job,
+      this.talentJob(),
       this.character().jobLevel,
       this.character().talents,
     ),
@@ -449,6 +483,7 @@ export class CharacterPanelComponent {
   });
 
   onEscape(event: Event): void {
+    if (event.defaultPrevented || this.overlay.activeDialog()) return;
     if (this.presetsOpen()) {
       event.preventDefault();
       this.presetsOpen.set(false);
@@ -463,31 +498,51 @@ export class CharacterPanelComponent {
   }
 
   onTabChange(tabId: string): void {
-    const next = tabId as CharacterPanelTab;
-    this.activeTab.set(next);
-    if ((next === 'equip' || next === 'inv') && this.hasNewEquip()) {
-      const cleaned = clearNewEquipmentFlags(this.stash(), this.character().id);
-      if (cleaned !== this.stash()) {
-        this.stateChanged.emit({ character: this.character(), stash: cleaned });
-      }
-    }
+    this.activeTab.set(tabId as CharacterPanelTab);
+  }
+
+  onReadGear(uid: string): void {
+    const character = this.character();
+    const stash = markEquipmentRead(this.stash(), uid, character.id);
+    if (stash !== this.stash()) this.stateChanged.emit({ character, stash });
   }
 
   openSocketOverlay(gearUid: string): void {
     this.socketTargetUid.set(gearUid);
   }
 
-  onEquipToSlot(uid: string, slotId: EquipmentSlotId): void {
-    const res = equipGearItem(
-      this.character(),
-      this.stash(),
-      uid,
-      slotId,
-      this.otherCharacters(),
-    );
-    if (res.ok) {
-      this.stateChanged.emit({ character: res.character, stash: this.stash() });
+  async onEquipToSlot(uid: string, slotId: EquipmentSlotId): Promise<void> {
+    const before = this.character();
+    const fromUid = before.equipped[slotId];
+    const stash = this.stash();
+    const from = stash.inventory.find((gear) => gear.uid === fromUid);
+    const to = stash.inventory.find((gear) => gear.uid === uid);
+    const oldCount = from?.cards.filter(Boolean).length ?? 0;
+    const openSlots = to?.cards.filter((card) => card === null).length ?? 0;
+    let moveCards = false;
+    if (from && to && from !== to && oldCount && openSlots) {
+      const oldName = this.i18n.translate(getEquipmentById(from.itemId)?.name ?? String(from.itemId));
+      const newName = this.i18n.translate(getEquipmentById(to.itemId)?.name ?? String(to.itemId));
+      const oldText = this.i18n.translate(oldCount === 1 ? '{old} lleva 1 carta encajada.' : '{old} lleva {n} cartas encajadas.', { old: oldName, n: oldCount });
+      const moveText = this.i18n.translate(openSlots >= oldCount ? '¿Las pasas a {new}?' : '¿Pasas {n} a {new}? Las demás se quedan en la pieza que quitas.', { new: newName, n: openSlots });
+      const choice = await this.overlay.openDialog({
+        title: this.i18n.translate('Cambiar equipo'), message: `${oldText} ${moveText}`,
+        actions: [
+          { id: 'keep', label: this.i18n.translate('Dejarlas') },
+          { id: 'move', label: this.i18n.translate('Pasar cartas'), primary: true },
+          { id: 'cancel', label: this.i18n.translate('Cancelar') },
+        ],
+      });
+      if (choice !== 'keep' && choice !== 'move') return;
+      moveCards = choice === 'move';
     }
+    const character = this.character();
+    const currentStash = this.stash();
+    if (character.id !== before.id || character.equipped[slotId] !== fromUid) return;
+    const res = equipGearItem(character, currentStash, uid, slotId, this.otherCharacters());
+    if (!res.ok) return;
+    const next = moveCards ? moveEquippedCards(currentStash, fromUid, uid) : currentStash;
+    this.stateChanged.emit({ character: res.character, stash: markEquipmentRead(next, uid, character.id) });
   }
 
   onEquipAuto(uid: string): void {
@@ -499,7 +554,7 @@ export class CharacterPanelComponent {
       this.otherCharacters(),
     );
     if (res.ok) {
-      this.stateChanged.emit({ character: res.character, stash: this.stash() });
+      this.stateChanged.emit({ character: res.character, stash: markEquipmentRead(this.stash(), uid, res.character.id) });
     }
   }
 
@@ -515,6 +570,18 @@ export class CharacterPanelComponent {
     if (next !== this.character()) {
       this.stateChanged.emit({ character: next, stash: this.stash() });
     }
+  }
+
+  async onStripEquippedCards(count: number): Promise<void> {
+    const characterId = this.character().id;
+    const message = count === 1
+      ? 'Se va a quitar 1 carta del equipo que llevas puesto. Vuelve a tu álbum.'
+      : 'Se van a quitar {n} cartas de todo el equipo que llevas puesto. Vuelven a tu álbum.';
+    if (!(await this.confirm('Quitar todas las cartas', 'Quitar cartas', message, { n: count }))) return;
+    const character = this.character();
+    if (character.id !== characterId) return;
+    const stash = stripEquippedCards(character, this.stash());
+    if (stash !== this.stash()) this.stateChanged.emit({ character, stash });
   }
 
   onToggleProtect(uid: string, safe: boolean): void {
@@ -620,7 +687,10 @@ export class CharacterPanelComponent {
 
   onAllocateTalent(talentId: string): void {
     const char = this.character();
-    const res = allocateTalent(talentId, char.job, char.jobLevel, char.talents, char.spec);
+    const job = this.talentJob();
+    const node = getTalentById(talentId);
+    if (node?.job === job && (TALENT_JOB_META[job]?.rank ?? 1) >= 2 && char.spec === undefined) return;
+    const res = allocateTalent(talentId, job, char.jobLevel, char.talents, char.spec);
     if (!res.changed) return;
     this.stateChanged.emit({
       character: { ...char, talents: res.talents, spec: res.spec },
@@ -638,8 +708,27 @@ export class CharacterPanelComponent {
     });
   }
 
-  onResetTalents(jobId: string): void {
+  async onChooseSpec(branchIndex: number): Promise<void> {
+    const current = this.character();
+    const job = this.talentJob();
+    const branch = getJobBranches(job).find(({ index }) => index === branchIndex);
+    if (!branch || current.spec !== undefined || (TALENT_JOB_META[job]?.rank ?? 1) < 2) return;
+    const accepted = await this.confirm('Especialización', 'Elegir',
+      '¿Especializarte en <b>{branch}</b>? Solo podrás poner puntos en esa rama de {job}: suma sus 2 skills. Para cambiarla, reiníciala en este panel ({price} Puntos Kafra).',
+      { branch: this.i18n.translate(branch.name), job: this.jobDisplayName(current), price: SPEC_RESET_KAFRA_COST },
+    );
+    const character = this.character();
+    if (!accepted || character.id !== current.id || this.talentJob() !== job || character.spec !== undefined) return;
+    this.stateChanged.emit({ character: { ...character, spec: branchIndex }, stash: this.stash() });
+  }
+
+  async onResetTalents(jobId: string): Promise<void> {
+    const before = this.character();
+    const job = this.talentJob();
+    if (!getJobLineage(job).includes(jobId)) return;
+    if (!(await this.confirm('Reiniciar talentos', 'Reiniciar', '¿Reiniciar todos los talentos? Recuperas todos los puntos.'))) return;
     const char = this.character();
+    if (char.id !== before.id || this.talentJob() !== job) return;
     const nextTalents = resetJobTalents(char.talents, jobId);
     this.stateChanged.emit({
       character: { ...char, talents: nextTalents },
@@ -647,9 +736,25 @@ export class CharacterPanelComponent {
     });
   }
 
-  onResetSpec(): void {
+  async onResetSpec(): Promise<void> {
+    const before = this.character();
+    const job = this.talentJob();
+    if (before.spec === undefined || (TALENT_JOB_META[job]?.rank ?? 1) < 2) return;
+    const title = 'Reiniciar especialización';
+    const message = '¿Reiniciar la especialización por {price} Puntos Kafra? Recuperas los puntos de tus árboles de {job} y vuelves a elegir una de sus tres ramas. Tienes {kafra}.';
+    const args = { price: SPEC_RESET_KAFRA_COST, job: this.jobDisplayName(before), kafra: this.stash().kafra };
+    if (args.kafra < args.price) {
+      await this.overlay.openDialog({
+        title: this.i18n.translate(title),
+        message: `${this.i18n.translate(message, args)}\n${this.i18n.translate('No tienes Puntos Kafra suficientes.')}`,
+        actions: [{ id: 'close', label: this.i18n.translate('Cerrar') }],
+      });
+      return;
+    }
+    if (!(await this.confirm(title, 'Reiniciar', message, args))) return;
     const char = this.character();
-    const res = resetSpecialization(char.talents, char.job, this.stash().kafra, char.spec);
+    if (char.id !== before.id || this.talentJob() !== job || char.spec !== before.spec) return;
+    const res = resetSpecialization(char.talents, job, this.stash().kafra, char.spec);
     if (!res.ok) return;
     this.stateChanged.emit({
       character: { ...char, talents: res.talents, spec: undefined },
@@ -684,5 +789,40 @@ export class CharacterPanelComponent {
       stash: result.stash,
       wornCosmetics: result.wornCosmetics,
     });
+  }
+
+  private jobDisplayName(character: Character): string {
+    const job = getJob(character.promotion ?? character.job);
+    const feminineName = character.look.gender === 'f' ? job?.nameF : undefined;
+    return this.i18n.translate(feminineName ?? job?.name ?? character.job);
+  }
+
+  private canUsePresetDye(cloth: number): boolean {
+    const manifest = this.assets.manifest();
+    if (!manifest) return false;
+    const character = this.character();
+    const achievement = this.readProgress(ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined;
+    const bestFloor = Math.max(0, ...this.characters.read().filter(({ id }) => id !== 'dev').map((entry) => {
+      const tower = entry['endless'];
+      return tower && typeof tower === 'object' && 'best' in tower && typeof tower.best === 'number' ? tower.best : 0;
+    }));
+    return isStylistLookAllowed(manifest, character, { ...character.look, cloth }, achievement?.dyes ?? [], bestFloor);
+  }
+
+  private async confirm(
+    title: string,
+    action: string,
+    message: string,
+    args?: Readonly<Record<string, string | number>>,
+  ): Promise<boolean> {
+    const answer = await this.overlay.openDialog({
+      title: this.i18n.translate(title),
+      message: this.i18n.translate(message, args).replaceAll(/<\/?b>/g, ''),
+      actions: [
+        { id: 'confirm', label: this.i18n.translate(action), primary: true },
+        { id: 'cancel', label: this.i18n.translate('Cancelar') },
+      ],
+    });
+    return answer === 'confirm';
   }
 }

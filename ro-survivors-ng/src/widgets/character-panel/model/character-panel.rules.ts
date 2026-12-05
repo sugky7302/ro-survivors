@@ -9,7 +9,7 @@ import {
   type EquipmentReference,
   type GearInstance,
 } from '@entities/account-stash';
-import { getCardById, scoreCardSlots } from '@entities/card';
+import { canCardFitGearSlot, getCardById, scoreCardSlots, stripAllCards } from '@entities/card';
 import {
   PRIMARY_STATS,
   type Character,
@@ -106,6 +106,10 @@ export function computeDerivedCombatStats(
   character: Character,
   stash: AccountStash,
 ): DerivedCombatStats {
+  return computeCharacterStats(character, stash).derived;
+}
+
+export function computeCharacterStats(character: Character, stash: AccountStash) {
   const jobDef = getJob(character.job as JobId);
   const baseHp = jobDef?.hp ?? 100;
   const baseArmor = jobDef?.armor ?? 0;
@@ -232,7 +236,7 @@ export function computeDerivedCombatStats(
   const totalSpeed = (stats['speedMult'] ?? 1) + agi * 0.002;
   const totalRegen = (stats['regen'] ?? 0) + vit * 0.1;
 
-  return {
+  const derived: DerivedCombatStats = {
     maxHp: Math.max(30, Math.round(maxHpRaw)),
     atk: Math.round(atkFinal),
     matk: Math.round(matkFinal),
@@ -249,6 +253,7 @@ export function computeDerivedCombatStats(
     discoveryPct: Math.round((stats['discovery'] ?? 0) * 100),
     damageMultPct: Math.round((stats['damageMult'] ?? 1) * 100),
   };
+  return { primary: { str, agi, vit, int: intel, dex, luk }, derived };
 }
 
 /** 找出裝備若已被同帳號其他角色穿戴時的角色名稱 */
@@ -346,6 +351,53 @@ export function unequipGearSlot(character: Character, slotId: EquipmentSlotId): 
 export function stripAllEquippedGear(character: Character): Character {
   if (Object.keys(character.equipped).length === 0) return character;
   return { ...character, equipped: {} };
+}
+
+/** 原作 cp-strip-all / fy。依穿戴 UID 拔卡，未穿戴裝備保留原狀。 */
+export function stripEquippedCards(character: Character, stash: AccountStash): AccountStash {
+  const equipped = new Set(Object.values(character.equipped));
+  let cards = stash.cards;
+  const inventory = stash.inventory.map((gear) => {
+    if (!equipped.has(gear.uid)) return gear;
+    const stripped = stripAllCards(gear.cards, cards);
+    if (!stripped.removedCount) return gear;
+    cards = stripped.stock;
+    return { ...gear, cards: stripped.slots };
+  });
+  return cards === stash.cards ? stash : { ...stash, inventory, cards };
+}
+
+/** 原作 pI。只填入空插槽，多餘的卡片留在舊裝備。 */
+export function moveEquippedCards(stash: AccountStash, fromUid: string, toUid: string): AccountStash {
+  if (fromUid === toUid) return stash;
+  const from = stash.inventory.find(({ uid }) => uid === fromUid);
+  const to = stash.inventory.find(({ uid }) => uid === toUid);
+  const slot = to && getEquipmentById(to.itemId)?.slot;
+  if (!from || !to || !slot) return stash;
+  const toCards = [...to.cards];
+  let moved = false;
+  const fromCards = from.cards.map((id) => {
+    const openSlot = toCards.indexOf(null);
+    const card = id && getCardById(id);
+    if (openSlot < 0 || !card || !canCardFitGearSlot(card, slot)) return id;
+    toCards[openSlot] = id;
+    moved = true;
+    return null;
+  });
+  if (!moved) return stash;
+  const inventory = stash.inventory.map((gear) => {
+    if (gear === from) return { ...gear, cards: fromCards };
+    if (gear === to) return { ...gear, cards: toCards };
+    return gear;
+  });
+  return { ...stash, inventory };
+}
+
+export function markEquipmentRead(stash: AccountStash, uid: string, characterId: string): AccountStash {
+  const gear = stash.inventory.find((entry) => entry.uid === uid);
+  if (!gear?.isNew || (gear.owner && gear.owner !== characterId)) return stash;
+  const { isNew: _isNew, ...readGear } = gear;
+  return { ...stash, inventory: stash.inventory.map((entry) => entry === gear ? readGear : entry) };
 }
 
 /** 計算裝備販售可得卡普拉點數（基礎價 + 精煉礦石折半返還） */

@@ -59,11 +59,18 @@ import {
               type="button"
               class="pill-btn"
               [class.active]="category() === cat.id"
+              [attr.data-category]="cat.id"
+              [disabled]="cat.id !== 'all' && cat.id !== 'mats' && !categoryCounts()[cat.id] && category() !== cat.id"
               (click)="category.set(cat.id)"
             >
-              {{ cat.name | translate }}
+              {{ cat.name | translate }} <small>{{ categoryCounts()[cat.id] }}</small>
             </button>
           }
+          <label>
+            <input type="checkbox" #mine [checked]="onlyCurrentJob()"
+              (change)="onlyCurrentJob.set(mine.checked); tierFilter.set(null)" />
+            {{ 'Solo mi job' | translate }}
+          </label>
         </div>
 
         @if (category() !== 'mats') {
@@ -74,12 +81,19 @@ import {
                   type="button"
                   class="pill-btn small"
                   [class.active]="sortBy() === opt.id"
+                  [attr.data-sort]="opt.id"
                   (click)="sortBy.set(opt.id)"
                 >
                   {{ opt.name | translate }}
                 </button>
               }
+              <label>
+                <input type="checkbox" #onlyUnread [disabled]="newGearCount() === 0" [checked]="onlyNew() && newGearCount() > 0"
+                  (change)="onlyNew.set(onlyUnread.checked)" />
+                {{ 'Solo lo nuevo' | translate }} <small>{{ newGearCount() }}</small>
+              </label>
             </div>
+            @if (availableTiers().length > 1) {
             <div class="inv-sort">
               <button
                 type="button"
@@ -87,9 +101,9 @@ import {
                 [class.active]="tierFilter() === null"
                 (click)="tierFilter.set(null)"
               >
-                T1–T3
+                  {{ 'Todo' | translate }}
               </button>
-              @for (t of [1, 2, 3]; track t) {
+              @for (t of availableTiers(); track t) {
                 <button
                   type="button"
                   class="pill-btn small"
@@ -99,15 +113,8 @@ import {
                   T{{ t }}
                 </button>
               }
-              <button
-                type="button"
-                class="pill-btn small"
-                [class.active]="onlyCurrentJob()"
-                (click)="onlyCurrentJob.set(!onlyCurrentJob())"
-              >
-                {{ character().job | translate }}
-              </button>
             </div>
+            }
           </div>
         }
 
@@ -136,7 +143,7 @@ import {
                   [class.sel]="selectedUid() === gear.uid"
                   [class.equipped]="isEquippedByCurrent(gear.uid)"
                   [attr.data-uid]="gear.uid"
-                  (click)="selectedUid.set(gear.uid)"
+                  (click)="selectedUid.set(gear.uid); readGear.emit(gear.uid)"
                 >
                   @if (itemIcon(gear.itemId); as url) {
                     <img [src]="url" alt="" />
@@ -452,6 +459,7 @@ export class InvTabComponent {
   readonly stripCards = output<string>();
   readonly openSocketCards = output<string>();
   readonly sellItem = output<string>();
+  readonly readGear = output<string>();
 
   readonly categories = INVENTORY_CATEGORIES;
   readonly sortOptions = INVENTORY_SORT_OPTIONS;
@@ -460,32 +468,46 @@ export class InvTabComponent {
   readonly sortBy = signal<InventorySortKey>('gs');
   readonly tierFilter = signal<number | null>(null);
   readonly onlyCurrentJob = signal<boolean>(false);
+  readonly onlyNew = signal(false);
   readonly selectedUid = signal<string | null>(null);
 
-  readonly queryResult = computed(() => {
+  private readonly inventoryMetadata = computed(() => {
     const char = this.character();
-    return filterAndSortInventory(
-      this.stash(),
-      char.id,
-      {
-        category: this.category(),
-        sortBy: this.sortBy(),
-        tier: this.tierFilter(),
-        onlyForCurrentJob: this.onlyCurrentJob(),
-        onlyNew: false,
-      },
-      (gear) => {
-        const def = getEquipmentById(gear.itemId);
-        if (!def) return undefined;
-        return {
+    return new Map(this.stash().inventory.flatMap((gear) => {
+      const def = getEquipmentById(gear.itemId);
+      return def ? [[gear.uid, {
           slot: def.slot,
           tier: getEffectiveItemTier(gear, 1),
           score: computeGearInstanceScore(gear, char.job),
           usable: canJobEquipItem(char.job, gear.itemId),
-        };
-      },
-    );
+      }] as const] : [];
+    }));
   });
+
+  private query(category: InventoryCategory, tier: number | null, onlyNew: boolean, sortBy: InventorySortKey = 'new') {
+    const metadata = this.inventoryMetadata();
+    return filterAndSortInventory(
+      this.stash(), this.character().id,
+      { category, tier, onlyNew, sortBy, onlyForCurrentJob: this.onlyCurrentJob() },
+      (gear) => metadata.get(gear.uid),
+    );
+  }
+
+  readonly newGearCount = computed(() => this.query('all', null, true).items.length);
+  readonly availableTiers = computed(() => {
+    const inventory = this.query('all', null, false);
+    const metadata = this.inventoryMetadata();
+    if (inventory.kind !== 'gear') return [];
+    return [...new Set(inventory.items.map((gear) => metadata.get(gear.uid)!.tier))].sort((a, b) => a - b);
+  });
+  readonly effectiveTier = computed(() => this.availableTiers().length > 1 ? this.tierFilter() : null);
+  readonly filterNewGear = computed(() => this.onlyNew() && this.newGearCount() > 0);
+  readonly categoryCounts = computed(() => Object.fromEntries(this.categories.map(({ id }) => [
+    id, this.query(id, this.effectiveTier(), this.filterNewGear()).items.length,
+  ])));
+  readonly queryResult = computed(() =>
+    this.query(this.category(), this.effectiveTier(), this.filterNewGear(), this.sortBy()),
+  );
 
   readonly selectedGear = computed<GearInstance | null>(() => {
     const res = this.queryResult();

@@ -16,6 +16,7 @@ import type { AccountStash, GearInstance } from '@entities/account-stash';
 import {
   CARD_FILTER_SLOTS,
   canCardFitGearSlot,
+  getCardArtworkId,
   getCardById,
   listCardsByFilter,
   scoreCard,
@@ -548,7 +549,7 @@ export class CardsTabComponent {
         card,
         count: stock[card.id] ?? 0,
         score: scoreCard(card, job),
-        imageUrl: manifest ? resolveManifestCardImageUrl(manifest, card.id) : null,
+        imageUrl: manifest ? resolveManifestCardImageUrl(manifest, getCardArtworkId(card.id)) : null,
       }))
       .sort((a, b) => b.score - a.score || a.card.id - b.card.id);
   });
@@ -602,7 +603,7 @@ export class CardsTabComponent {
         card,
         count: stock[card.id] ?? 0,
         score: scoreCard(card, job),
-        imageUrl: manifest ? resolveManifestCardImageUrl(manifest, card.id) : null,
+        imageUrl: manifest ? resolveManifestCardImageUrl(manifest, getCardArtworkId(card.id)) : null,
       }))
       .sort((a, b) => b.score - a.score);
   });
@@ -626,7 +627,7 @@ export class CardsTabComponent {
 
   cardImage(cardId: number): string | null {
     const manifest = this.manifestService.manifest();
-    return manifest ? resolveManifestCardImageUrl(manifest, cardId) : null;
+    return manifest ? resolveManifestCardImageUrl(manifest, getCardArtworkId(cardId)) : null;
   }
 
   cardName(cardId: number): string {

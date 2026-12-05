@@ -52,15 +52,17 @@ import { RoButtonDirective } from '@shared/ui';
 
     <ro-talent-tree-board
       [treeJobId]="activeJobId()"
-      [currentJobId]="character().job"
+      [currentJobId]="currentJob()"
       [jobLevel]="character().jobLevel"
       [allocations]="character().talents"
       [lockedSpec]="effectiveLockedSpec()"
+      [requireSpecialization]="isSpecializationTree()"
       [equippedWeaponType]="equippedWeaponType()"
       [hasShield]="hasShield()"
       instanceId="cp-tt"
       (nodeAllocate)="allocateTalent.emit($event)"
       (nodeDeallocate)="deallocateTalent.emit($event)"
+      (selectSpecialization)="chooseSpec.emit($event)"
     />
 
     <div class="btn-row cp-reset-row">
@@ -73,7 +75,7 @@ import { RoButtonDirective } from '@shared/ui';
           type="button"
           roButton
           size="small"
-          [disabled]="stash().kafra < specResetCost"
+          data-testid="reset-specialization"
           (click)="resetSpec.emit()"
         >
           {{ 'Reiniciar especialización' | translate }} ({{ specResetCost }} Kafra)
@@ -83,6 +85,7 @@ import { RoButtonDirective } from '@shared/ui';
         type="button"
         roButton
         size="small"
+        data-testid="reset-talents"
         [disabled]="spentInActiveJob() === 0"
         (click)="resetTalents.emit(activeJobId())"
       >
@@ -144,32 +147,30 @@ export class TalentsTabComponent {
   readonly deallocateTalent = output<string>();
   readonly resetTalents = output<string>();
   readonly resetSpec = output<void>();
+  readonly chooseSpec = output<number>();
 
   readonly specResetCost = SPEC_RESET_KAFRA_COST;
   readonly activeJobId = signal<string>('swordsman');
 
-  readonly lineageJobs = computed(() => getJobLineage(this.character().job));
+  readonly currentJob = computed(() => this.character().promotion ?? this.character().job);
+  readonly lineageJobs = computed(() => getJobLineage(this.currentJob()));
 
   constructor() {
     effect(() => {
       const lineage = this.lineageJobs();
       const cur = this.activeJobId();
       if (!lineage.includes(cur)) {
-        this.activeJobId.set(this.character().job);
+        this.activeJobId.set(this.currentJob());
       }
     });
   }
 
-  readonly effectiveLockedSpec = computed(() => {
-    const job = this.activeJobId();
-    const isSecond = (TALENT_JOB_META[job]?.rank ?? 1) >= 2;
-    return isSecond ? this.character().spec : undefined;
-  });
+  readonly isSpecializationTree = computed(() => (TALENT_JOB_META[this.activeJobId()]?.rank ?? 1) >= 2);
+  readonly effectiveLockedSpec = computed(() => this.isSpecializationTree() ? this.character().spec : undefined);
 
   readonly showSpecReset = computed(() => {
     const char = this.character();
-    const isSecond = (TALENT_JOB_META[char.job]?.rank ?? 1) >= 2;
-    return isSecond && char.spec !== undefined;
+    return this.isSpecializationTree() && this.activeJobId() === this.currentJob() && char.spec !== undefined;
   });
 
   readonly spentInActiveJob = computed(() =>
@@ -187,11 +188,11 @@ export class TalentsTabComponent {
 
   remainingFor(jobId: string): number {
     const char = this.character();
-    return getRemainingTalentPoints(char.job, char.jobLevel, char.talents, jobId);
+    return getRemainingTalentPoints(this.currentJob(), char.jobLevel, char.talents, jobId);
   }
 
   budgetFor(jobId: string): number {
     const char = this.character();
-    return getTalentPointsBudget(char.job, char.jobLevel, jobId);
+    return getTalentPointsBudget(this.currentJob(), char.jobLevel, jobId);
   }
 }

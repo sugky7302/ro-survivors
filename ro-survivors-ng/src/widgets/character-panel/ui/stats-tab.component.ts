@@ -9,11 +9,13 @@ import {
   computed,
   input,
   output,
+  signal,
 } from '@angular/core';
 import type { AccountStash } from '@entities/account-stash';
 import {
   PRIMARY_STATS,
   STAT_MINIMUM,
+  STAT_MAXIMUM,
   canRaiseStat,
   initialStats,
   remainingStatPoints,
@@ -23,7 +25,8 @@ import {
 } from '@entities/character';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
-import { computeDerivedCombatStats } from '../model/character-panel.rules';
+import { computeCharacterStats } from '../model/character-panel.rules';
+import type { DerivedCombatStats } from '../model/character-panel.types';
 
 const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
   str: 'STR',
@@ -33,6 +36,31 @@ const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
   dex: 'DEX',
   luk: 'LUK',
 };
+
+interface DerivedRow {
+  readonly stat: keyof DerivedCombatStats;
+  readonly labelKey?: string;
+  readonly symbol?: string;
+  readonly prefix?: string;
+  readonly unit?: string;
+}
+
+const DERIVED_ROWS: readonly DerivedRow[] = [
+  { stat: 'maxHp', symbol: 'HP' },
+  { stat: 'atk', symbol: 'ATK' },
+  { stat: 'matk', symbol: 'MATK' },
+  { stat: 'def', symbol: 'DEF' },
+  { stat: 'damageReductionPct', labelKey: 'Reducción de daño', unit: '%' },
+  { stat: 'critChancePct', labelKey: 'Crítico', unit: '%' },
+  { stat: 'critMultPct', labelKey: 'Daño crítico', unit: '%' },
+  { stat: 'fleePct', symbol: 'FLEE', unit: '%' },
+  { stat: 'haste', labelKey: 'Celeridad' },
+  { stat: 'castHaste', symbol: 'CAST' },
+  { stat: 'areaMultPct', labelKey: 'Área', unit: '%' },
+  { stat: 'speedMultPct', symbol: 'SPD', unit: '%' },
+  { stat: 'regen', labelKey: 'Regeneración', unit: '/s' },
+  { stat: 'discoveryPct', labelKey: 'Descubrimiento', prefix: '+', unit: '%' },
+];
 
 @Component({
   selector: 'ro-stats-tab',
@@ -46,8 +74,9 @@ const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
         <div class="radar">
           <svg viewBox="0 0 200 180" aria-hidden="true">
             <polygon [attr.points]="gridPolygon(1)" class="radar-grid" />
-            <polygon [attr.points]="gridPolygon(0.66)" class="radar-grid" />
-            <polygon [attr.points]="gridPolygon(0.33)" class="radar-grid" />
+            <polygon [attr.points]="gridPolygon(2 / 3)" class="radar-grid" />
+            <polygon [attr.points]="gridPolygon(1 / 3)" class="radar-grid" />
+            <polygon [attr.points]="valuePolygon(true)" class="radar-total" />
             <polygon [attr.points]="valuePolygon()" class="radar-fill" />
             @for (axis of radarLabels(); track axis.stat) {
               <text [attr.x]="axis.x" [attr.y]="axis.y" class="radar-label" text-anchor="middle">
@@ -68,7 +97,7 @@ const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
                 roButton
                 size="small"
                 [disabled]="!row.canDecrease"
-                (click)="adjustStat.emit({ stat: row.stat, delta: -1 })"
+                (click)="applyAdjustment(row.stat, -1)"
                 (contextmenu)="onMinusContextMenu($event, row.stat)"
               >
                 −
@@ -79,7 +108,7 @@ const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
                 size="small"
                 variant="primary"
                 [disabled]="!row.canIncrease"
-                (click)="adjustStat.emit({ stat: row.stat, delta: 1 })"
+                (click)="applyAdjustment(row.stat, 1)"
                 (contextmenu)="onPlusContextMenu($event, row.stat)"
               >
                 +
@@ -97,50 +126,15 @@ const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
       <section class="status-box">
         <div class="box-title">{{ 'En partida' | translate }}</div>
         <div class="stat-grid">
-          <div class="derived-item"><span>HP</span><b>{{ derived().maxHp }}</b></div>
-          <div class="derived-item"><span>ATK</span><b>{{ derived().atk }}</b></div>
-          <div class="derived-item"><span>MATK</span><b>{{ derived().matk }}</b></div>
-          <div class="derived-item"><span>DEF</span><b>{{ derived().def }}</b></div>
-          <div class="derived-item">
-            <span>{{ 'Reducción de daño' | translate }}</span>
-            <b>{{ derived().damageReductionPct }}%</b>
-          </div>
-          <div class="derived-item">
-            <span>{{ 'Crítico' | translate }}</span>
-            <b>{{ derived().critChancePct }}%</b>
-          </div>
-          <div class="derived-item">
-            <span>{{ 'Daño crítico' | translate }}</span>
-            <b>{{ derived().critMultPct }}%</b>
-          </div>
-          <div class="derived-item">
-            <span>FLEE</span>
-            <b>{{ derived().fleePct }}%</b>
-          </div>
-          <div class="derived-item">
-            <span>{{ 'Celeridad' | translate }}</span>
-            <b>{{ derived().haste }}</b>
-          </div>
-          <div class="derived-item">
-            <span>CAST</span>
-            <b>{{ derived().castHaste }}</b>
-          </div>
-          <div class="derived-item">
-            <span>{{ 'Área' | translate }}</span>
-            <b>{{ derived().areaMultPct }}%</b>
-          </div>
-          <div class="derived-item">
-            <span>SPD</span>
-            <b>{{ derived().speedMultPct }}%</b>
-          </div>
-          <div class="derived-item">
-            <span>{{ 'Regeneración' | translate }}</span>
-            <b>{{ derived().regen }}/s</b>
-          </div>
-          <div class="derived-item">
-            <span>{{ 'Descubrimiento' | translate }}</span>
-            <b>+{{ derived().discoveryPct }}%</b>
-          </div>
+          @for (row of derivedRows; track row.stat) {
+            @let delta = trend(row.stat);
+            <div class="derived-item" [attr.data-derived]="row.stat">
+              <span>{{ row.labelKey ? (row.labelKey | translate) : row.symbol }}</span>
+              <b [class.hit]="delta" [class.up]="delta === '▲'" [class.down]="delta === '▼'">
+                {{ delta }} {{ row.prefix ?? '' }}{{ derived()[row.stat] }}{{ row.unit ?? '' }}
+              </b>
+            </div>
+          }
         </div>
       </section>
     </div>
@@ -155,7 +149,7 @@ const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
         roButton
         size="small"
         [disabled]="!canReset()"
-        (click)="resetStats.emit()"
+        (click)="onReset()"
       >
         {{ 'Reiniciar estadísticas' | translate }}
       </button>
@@ -202,6 +196,16 @@ const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
       stroke: var(--ro-line);
       stroke-width: 1;
     }
+
+    .radar-total {
+      fill: var(--ro-blue-2);
+      fill-opacity: 0.35;
+      stroke: var(--ro-line);
+      stroke-width: 1;
+    }
+
+    .derived-item .up { color: var(--ro-green, #25662c); }
+    .derived-item .down { color: var(--ro-red, #9c2d35); }
 
     .radar-fill {
       fill: rgba(58, 91, 180, 0.25);
@@ -314,9 +318,10 @@ export class StatsTabComponent {
     remainingStatPoints(this.character().level, this.character().stats),
   );
 
-  readonly derived = computed(() =>
-    computeDerivedCombatStats(this.character(), this.stash()),
-  );
+  private readonly totals = computed(() => computeCharacterStats(this.character(), this.stash()));
+  private readonly previousDerived = signal<{ characterId: string; stats: DerivedCombatStats } | null>(null);
+  readonly derivedRows = DERIVED_ROWS;
+  readonly derived = computed(() => this.totals().derived);
 
   readonly canReset = computed(() => {
     const char = this.character();
@@ -359,11 +364,14 @@ export class StatsTabComponent {
     }).join(' ');
   }
 
-  valuePolygon(): string {
-    const stats = this.character().stats;
-    const maxVal = Math.max(25, ...PRIMARY_STATS.map((s) => stats[s]));
+  /** 原作 AG。以總素質決定刻度，再用相同刻度繪製基礎與總素質。 */
+  valuePolygon(total = false): string {
+    const totals = this.totals().primary;
+    const stats = total ? totals : this.character().stats;
+    const highest = Math.max(...Object.values(totals));
+    const maxVal = Math.min(STAT_MAXIMUM, Math.max(20, Math.ceil(highest / 10) * 10));
     return PRIMARY_STATS.map((stat, idx) => {
-      const ratio = Math.min(1, Math.max(0.08, stats[stat] / maxVal));
+      const ratio = Math.min(1, stats[stat] / maxVal);
       const angle = -Math.PI / 2 + (idx * Math.PI * 2) / 6;
       const x = 100 + Math.cos(angle) * 62 * ratio;
       const y = 92 + Math.sin(angle) * 62 * ratio;
@@ -371,13 +379,35 @@ export class StatsTabComponent {
     }).join(' ');
   }
 
+  /** 原作 zA。只標示本次調整造成的衍生數值變動。 */
+  trend(stat: keyof DerivedCombatStats): '▲' | '▼' | '' {
+    const previous = this.previousDerived();
+    if (!previous || previous.characterId !== this.character().id) return '';
+    const delta = this.derived()[stat] - previous.stats[stat];
+    return delta > 0 ? '▲' : delta < 0 ? '▼' : '';
+  }
+
+  applyAdjustment(stat: PrimaryStat, delta: number): void {
+    const character = this.character();
+    if (delta > 0 ? !canRaiseStat(character.level, character.stats, stat) : character.stats[stat] <= STAT_MINIMUM) {
+      return;
+    }
+    this.previousDerived.set({ characterId: character.id, stats: this.derived() });
+    this.adjustStat.emit({ stat, delta });
+  }
+
+  onReset(): void {
+    this.previousDerived.set(null);
+    this.resetStats.emit();
+  }
+
   onPlusContextMenu(event: MouseEvent, stat: PrimaryStat): void {
     event.preventDefault();
-    this.adjustStat.emit({ stat, delta: 10 });
+    this.applyAdjustment(stat, 10);
   }
 
   onMinusContextMenu(event: MouseEvent, stat: PrimaryStat): void {
     event.preventDefault();
-    this.adjustStat.emit({ stat, delta: -10 });
+    this.applyAdjustment(stat, -10);
   }
 }

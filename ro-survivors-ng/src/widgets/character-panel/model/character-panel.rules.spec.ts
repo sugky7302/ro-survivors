@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
+import { CARD_CATALOG, scoreCardSlots } from '@entities/card';
 import { createCharacter, initialStats } from '@entities/character';
-import { EQUIPMENT_CATALOG } from '@entities/item';
+import { EQUIPMENT_CATALOG, isTwoHandedWeapon, scoreItemIntrinsic } from '@entities/item';
+import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
 import {
   canJobEquipItem,
   clearNewEquipmentFlags,
@@ -35,6 +37,28 @@ function makeChar() {
 }
 
 describe('widgets/character-panel 純規則', () => {
+  it('C4 Gearscore 雙手武器以 1.6 倍補償本體和卡片，再加寶石分數', () => {
+    const job = 'swordsman';
+    const weapon = Object.values(EQUIPMENT_CATALOG).find((def) => isTwoHandedWeapon(def) && canJobEquipItem(job, def.id))!;
+    const card = Object.values(CARD_CATALOG).find(({ id, compound }) => compound === 'weapon' && scoreCardSlots([id], job) > 0)!;
+    const gear = { uid: 'two-handed', itemId: weapon.id, tier: 3, quality: 4, cards: [card.id], jewels: ['g.str.4'] } as const;
+    const stash = normalizeAccountStash({ inventory: [gear] });
+    const base = scoreItemIntrinsic(gear, job);
+    const cards = scoreCardSlots(gear.cards, job);
+    const jewels = scoreJewelSlots(gear.jewels, job, JEWEL_TWO_HANDED_MULTIPLIER);
+    expect(cards).toBeGreaterThan(0);
+    expect(jewels).toBeGreaterThan(0);
+    expect(computeCharacterGearScore({ ...makeChar(), equipped: { weapon: gear.uid } }, stash)).toBe(Math.round((base + cards) * 1.6) + jewels);
+  });
+  it('C7 衍生屬性的減傷最高 60%、Flee 最高 50%、MaxHP 最低 30', () => {
+    const char = { ...makeChar(), equipped: { armor: 'cap-test' } };
+    const stash = normalizeAccountStash({ inventory: [{ uid: 'cap-test', itemId: 2357, cards: [], affixes: [
+      { stat: 'armor', value: 1000 }, { stat: 'flee', value: 1 }, { stat: 'hp', value: -1000 },
+    ] }] });
+    expect(computeDerivedCombatStats(char, stash)).toMatchObject({
+      damageReductionPct: 60, fleePct: 50, maxHp: 30,
+    });
+  });
   it('計算裝備分數與衍生實戰屬性', () => {
     const char = { ...makeChar(), equipped: { weapon: 'w1', armor: 'a1' } };
     const stash = normalizeAccountStash({

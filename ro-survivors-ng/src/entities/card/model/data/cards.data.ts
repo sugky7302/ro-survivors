@@ -6,6 +6,13 @@
 
 import type { CardDefinition, CardFilterOption } from '../types';
 
+// 來源：build/soul_linker-JI7_ZzFw.js 的 YY、RA、Ku、_f、qA。
+export const CARD_ART_ALIASES: Readonly<Partial<Record<number, number>>> = {
+  94147: 4147, 94148: 4147,
+  95061: 4060, 95062: 4060, 95063: 4060, 95064: 4060, 95065: 4060,
+  95092: 4091, 95093: 4091,
+};
+
 /** 卡片庫 8 個篩選部位頁籤（對應 bundle x0） */
 export const CARD_FILTER_SLOTS: readonly CardFilterOption[] = [
   { id: 'all', label: "Todo" },
