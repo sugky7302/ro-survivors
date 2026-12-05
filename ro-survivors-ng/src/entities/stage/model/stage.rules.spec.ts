@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  MVP_SUBSTITUTES,
+  SPECIAL_STAGES,
+  STAGES,
+  STAGES_SEEN_KEY_PREFIX,
+  evaluateStageUnlock,
+  evaluateStageUnlockById,
+  getSpecialStageById,
+  getStageById,
+  getStageDisplayName,
+  getStageMaxLevel,
+  getStageTier,
+  getStagesSeenStorageKey,
+  hasDefeatedMvp,
+  normalizeSeenStages,
+} from '../index';
+
+describe('entities/stage 靜態資料完整性', () => {
+  it('包含完整 12 個選單關卡與 3 個特殊模式關卡', () => {
+    expect(STAGES).toHaveLength(12);
+    expect(Object.keys(SPECIAL_STAGES).sort()).toEqual(['endless', 'mvp_arena', 'sunken_story']);
+    expect(getStageById('prontera')?.tier).toBe(1);
+    expect(getStageById('louyang')?.season).toBe(true);
+    expect(getSpecialStageById('endless')?.monsters.length).toBeGreaterThan(0);
+    expect(MVP_SUBSTITUTES['mastering']).toEqual(['golden_thief_bug']);
+  });
+});
+
+describe('entities/stage 替代 MVP 與解鎖條件規則', () => {
+  it('hasDefeatedMvp 支援替代 MVP 認定（mastering / kraken）', () => {
+    expect(hasDefeatedMvp(['mastering'], 'mastering')).toBe(true);
+    expect(hasDefeatedMvp(['golden_thief_bug'], 'mastering')).toBe(true);
+    expect(hasDefeatedMvp(['eddga'], 'kraken')).toBe(true);
+    expect(hasDefeatedMvp(['moonlight'], 'kraken')).toBe(true);
+    expect(hasDefeatedMvp(['poring'], 'kraken')).toBe(false);
+  });
+
+  it('evaluateStageUnlock 正確判定普隆德拉、水道、失事輪劇情與普隆德拉城轉職門檻', () => {
+    // 第一關預設解鎖
+    const p = evaluateStageUnlockById({ jobLevel: 1, gearScore: 0 }, 'prontera')!;
+    expect(p.unlocked).toBe(true);
+    expect(p.needMvpStage).toBeNull();
+
+    // 地下水道需要擊敗波利之王（或黃金蟲）且 GS >= 20
+    const sewerLocked = evaluateStageUnlockById({ jobLevel: 10, gearScore: 15, mvpsDefeated: ['mastering'] }, 'sewer')!;
+    expect(sewerLocked.mvpOk).toBe(true);
+    expect(sewerLocked.gsOk).toBe(false);
+    expect(sewerLocked.unlocked).toBe(false);
+
+    const sewerOk = evaluateStageUnlockById({ jobLevel: 10, gearScore: 20, mvpsDefeated: ['golden_thief_bug'] }, 'sewer')!;
+    expect(sewerOk.unlocked).toBe(true);
+
+    // 失事輪帶有 story: 'sunken_story'
+    const sunkenNoStory = evaluateStageUnlockById(
+      { jobLevel: 20, gearScore: 50, mvpsDefeated: ['golden_thief_bug'] },
+      'sunken',
+    )!;
+    expect(sunkenNoStory.unlocked).toBe(true);
+    expect(sunkenNoStory.storyOk).toBe(false);
+
+    const sunkenWithStory = evaluateStageUnlockById(
+      { jobLevel: 20, gearScore: 50, mvpsDefeated: ['golden_thief_bug'], stagesCleared: ['sunken_story'] },
+      'sunken',
+    )!;
+    expect(sunkenWithStory.storyOk).toBe(true);
+
+    // 普隆德拉城要求 jobLvMin = 50、GS >= 185、前關 MVP (moonlight)
+    const castleLowJob = evaluateStageUnlockById(
+      { jobLevel: 49, gearScore: 200, mvpsDefeated: ['moonlight'] },
+      'prt_castle',
+    )!;
+    expect(castleLowJob.jobOk).toBe(false);
+    expect(castleLowJob.unlocked).toBe(false);
+
+    const castleOk = evaluateStageUnlockById(
+      { jobLevel: 50, gearScore: 185, mvpsDefeated: ['moonlight'] },
+      'prt_castle',
+    )!;
+    expect(castleOk.unlocked).toBe(true);
+  });
+
+  it('季節關卡（洛陽燈籠節）免前置 MVP 且 gsMin=0 直接解鎖', () => {
+    const louyang = evaluateStageUnlockById({ jobLevel: 1, gearScore: 0 }, 'louyang')!;
+    expect(louyang.needMvpStage).toBeNull();
+    expect(louyang.unlocked).toBe(true);
+  });
+
+  it('關卡等級上限、階級、名稱與 stages-seen 工具函式正確', () => {
+    expect(getStageMaxLevel('prontera')).toBe(8);
+    expect(getStageMaxLevel('sunken_story')).toBe(15);
+    expect(getStageTier('sunken_story')).toBe(1);
+    expect(getStageTier('geffen')).toBe(3);
+    expect(getStageDisplayName('endless')).toBe('魔物終結塔');
+    expect(getStageDisplayName('sunken_story')).toContain('失事輪');
+    expect(getStagesSeenStorageKey('c1')).toBe(`${STAGES_SEEN_KEY_PREFIX}c1`);
+    expect(normalizeSeenStages(['prontera', 'prontera', 'invalid', 123])).toEqual(['prontera']);
+    expect(evaluateStageUnlock({ jobLevel: 1, gearScore: 0 }, 99)).toBeNull();
+  });
+});
