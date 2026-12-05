@@ -1,0 +1,317 @@
+/**
+ * 裝備純規則函式：查詢、稀有度、插槽數、雙手判定、隱性詞條、隨機詞綴解析、名稱格式化與實例驗證。
+ * 不依賴其他 entity slice，不存取全域 DOM / localStorage。
+ */
+
+import { EQUIPMENT_CATALOG, RARE_IMPLICIT_DEFINITIONS, RARE_IMPLICIT_MAP } from './data/equipment.data';
+import {
+  AFFIX_SLOTS_BY_RARITY,
+  ARMOR_CARD_SLOTS_BY_RARITY,
+  BASIC_AFFIX_BASE_VALUE,
+  BASIC_ATTACK_SKILL_ID,
+  EQUIPMENT_SLOTS,
+  ITEM_TIERS,
+  LEGACY_AFFIX_STAT_MAP,
+  OFFENSIVE_AFFIX_POOL,
+  PIERCE_ELIGIBLE_WEAPON_TYPES,
+  PRIMARY_AFFIXES,
+  RARITIES,
+  RELIC_ITEM_IDS,
+  SECONDARY_AFFIXES,
+  TWO_HANDED_WEAPON_TYPES,
+  WEAPON_CARD_SLOTS_BY_RARITY,
+} from './data/rarity.data';
+import type {
+  EquipmentDefinition,
+  EquipmentSlotDefinition,
+  EquipmentSlotId,
+  GearAffix,
+  GearInstance,
+  GearSlotKind,
+  ItemStatEffect,
+  ItemTier,
+  ItemTierDefinition,
+  LegacyAffixStat,
+  PrimaryAffixStat,
+  RarityDefinition,
+  RarityIndex,
+  SecondaryAffixStat,
+  SkillDamageAffix,
+} from './types';
+
+/** 依裝備 ID 查詢靜態定義 */
+export function getEquipmentById(itemId: number): EquipmentDefinition | undefined {
+  return EQUIPMENT_CATALOG[itemId];
+}
+
+/** 依角色裝備欄位 ID 查詢欄位定義 */
+export function getEquipmentSlotById(slotId: EquipmentSlotId): EquipmentSlotDefinition | undefined {
+  return EQUIPMENT_SLOTS.find((slot) => slot.id === slotId);
+}
+
+/** 檢查裝備能否裝備於指定的角色欄位（acc1 / acc2 皆對應 'acc'） */
+export function canEquipInSlot(def: EquipmentDefinition | undefined, slotId: EquipmentSlotId): boolean {
+  if (!def) return false;
+  const slotDef = getEquipmentSlotById(slotId);
+  return slotDef !== undefined && def.slot === slotDef.gear;
+}
+
+/** 判定是否為雙手武器（對應 bundle AP） */
+export function isTwoHandedWeapon(def: EquipmentDefinition | undefined): boolean {
+  return !!def && def.slot === 'weapon' && TWO_HANDED_WEAPON_TYPES.has(def.wtype ?? '');
+}
+
+/** 判定是否為 6 件聖物（Relic）之一（對應 bundle Du / dm.has） */
+export function isRelicItem(itemId: number): boolean {
+  return RELIC_ITEM_IDS.has(itemId);
+}
+
+/** 依稀有度索引取得定義（超出範圍時夾限至 0..5） */
+export function getRarityByIndex(quality: number = 0): RarityDefinition {
+  const idx = Math.max(0, Math.min(RARITIES.length - 1, Math.trunc(quality)));
+  return RARITIES[idx] ?? RARITIES[0];
+}
+
+/** 取得稀有度十六進位色碼（對應 bundle DJ） */
+export function getRarityHexColor(quality: number = 0): string {
+  return getRarityByIndex(quality).hex;
+}
+
+/** 取得階級倍率定義（Tier 1..3，對應 bundle m1 / wL） */
+export function getTierDefinition(tier: number = 1): ItemTierDefinition {
+  return ITEM_TIERS.find((entry) => entry.tier === tier) ?? ITEM_TIERS[0];
+}
+
+/** 驗證並正規化階級值（對應 bundle AX） */
+export function normalizeItemTier(tier: unknown): ItemTier | undefined {
+  if (typeof tier === 'number' && ITEM_TIERS.some((entry) => entry.tier === tier)) {
+    return tier as ItemTier;
+  }
+  return undefined;
+}
+
+/**
+ * 計算裝備卡片插槽上限（對應 bundle WX）。
+ * 新手裝備沿用靜態 cardSlots；其餘依武器／防具與品質查 NO / GO 表。
+ */
+export function getCardSlotCount(itemId: number, quality: number = 0): number {
+  const def = EQUIPMENT_CATALOG[itemId];
+  if (!def) return 0;
+  if (def.starter) return def.cardSlots;
+  const table = def.slot === 'weapon' ? WEAPON_CARD_SLOTS_BY_RARITY : ARMOR_CARD_SLOTS_BY_RARITY;
+  return table[quality] ?? 0;
+}
+
+/**
+ * 取得裝備實例的有效階級（對應 bundle En 的純函式版本）。
+ * 若實例未記錄 tier，可用外部傳入的 fallbackTier（預設 1）。
+ */
+export function getEffectiveItemTier(instance: Pick<GearInstance, 'tier'>, fallbackTier: ItemTier = 1): ItemTier {
+  return normalizeItemTier(instance.tier) ?? fallbackTier;
+}
+
+/** 取得稀有裝備隨階級成長的隱性數值加成清單（對應 bundle YX / ng） */
+export function getRareImplicitEffects(itemId: number, tier: number = 1): ItemStatEffect[] {
+  const keys = RARE_IMPLICIT_MAP[itemId];
+  if (!keys || keys.length === 0) return [];
+  const mult = getTierDefinition(tier).mult;
+  const effects: ItemStatEffect[] = [];
+  for (const key of keys) {
+    const def = RARE_IMPLICIT_DEFINITIONS[key];
+    if (def) {
+      effects.push({ stat: def.stat, value: def.baseValue * mult });
+    }
+  }
+  return effects;
+}
+
+/** 取得某品質擁有的基礎隨機詞綴數量（不含傳說額外技能詞綴，對應 bundle OJ） */
+export function getBaseAffixSlotCount(quality: number = 0): number {
+  const idx = Math.max(0, Math.min(AFFIX_SLOTS_BY_RARITY.length - 1, Math.trunc(quality)));
+  return AFFIX_SLOTS_BY_RARITY[idx]?.length ?? 0;
+}
+
+/** 取得指定裝備在進攻副詞綴池中可抽取的鍵值（對應 bundle w8） */
+export function getOffensiveAffixPool(itemId: number): readonly SecondaryAffixStat[] {
+  const def = EQUIPMENT_CATALOG[itemId];
+  if (
+    def &&
+    (def.slot === 'armor' || (def.slot === 'weapon' && PIERCE_ELIGIBLE_WEAPON_TYPES.has(def.wtype ?? '')))
+  ) {
+    return [...OFFENSIVE_AFFIX_POOL, 'pierce'];
+  }
+  return OFFENSIVE_AFFIX_POOL;
+}
+
+/** 計算普攻傷害詞綴依階級縮放後的數值（對應 bundle E8） */
+export function getBasicAttackAffixValue(tier: number = 1): number {
+  return Number((BASIC_AFFIX_BASE_VALUE * getTierDefinition(tier).mult).toFixed(3));
+}
+
+/** 檢查單一詞綴鍵值是否屬於主屬性 */
+export function isPrimaryAffixStat(stat: string): stat is PrimaryAffixStat {
+  return stat in PRIMARY_AFFIXES;
+}
+
+/** 檢查單一詞綴鍵值是否屬於副屬性 */
+export function isSecondaryAffixStat(stat: string): stat is SecondaryAffixStat {
+  return stat in SECONDARY_AFFIXES;
+}
+
+/** 檢查單一詞綴鍵值是否屬於舊版相容詞綴 */
+export function isLegacyAffixStat(stat: string): stat is LegacyAffixStat {
+  return stat in LEGACY_AFFIX_STAT_MAP;
+}
+
+/** 將隨機詞綴清單展開為角色屬性增量（不含 skill / basic 技能詞綴，對應 bundle B8 / KJ / Vv） */
+export function getAffixStatEffects(affixes: readonly GearAffix[] | undefined): ItemStatEffect[] {
+  if (!affixes || affixes.length === 0) return [];
+  const result: ItemStatEffect[] = [];
+  for (const affix of affixes) {
+    if (affix.stat === 'skill' || affix.stat === BASIC_ATTACK_SKILL_ID) continue;
+    if (isPrimaryAffixStat(affix.stat)) {
+      result.push({ stat: PRIMARY_AFFIXES[affix.stat].stat, value: affix.value });
+    } else if (isSecondaryAffixStat(affix.stat)) {
+      result.push({ stat: SECONDARY_AFFIXES[affix.stat].stat, value: affix.value });
+    } else if (isLegacyAffixStat(affix.stat)) {
+      const legacy = LEGACY_AFFIX_STAT_MAP[affix.stat];
+      result.push({ stat: legacy.stat, value: affix.value * legacy.scale });
+    }
+  }
+  return result;
+}
+
+/** 擷取裝備詞綴中的技能與普攻傷害加成（對應 bundle $J / ME） */
+export function getSkillDamageAffixes(
+  affixes: readonly GearAffix[] | undefined,
+  refineMult: number = 1,
+): SkillDamageAffix[] {
+  if (!affixes || affixes.length === 0) return [];
+  const result: SkillDamageAffix[] = [];
+  for (const affix of affixes) {
+    if (affix.stat === 'skill' && affix.skill) {
+      result.push({ skill: affix.skill, dmg: affix.value * refineMult });
+    } else if (affix.stat === BASIC_ATTACK_SKILL_ID) {
+      result.push({ skill: BASIC_ATTACK_SKILL_ID, dmg: affix.value * refineMult });
+    }
+  }
+  return result;
+}
+
+/** 驗證詞綴陣列中每一筆的 stat 皆合法（對應 bundle YJ） */
+export function areAffixesValid(affixes: readonly GearAffix[] | undefined): boolean {
+  if (!affixes) return true;
+  return affixes.every(
+    (affix) =>
+      affix.stat === 'skill' ||
+      affix.stat === BASIC_ATTACK_SKILL_ID ||
+      isPrimaryAffixStat(affix.stat) ||
+      isSecondaryAffixStat(affix.stat) ||
+      isLegacyAffixStat(affix.stat),
+  );
+}
+
+/** 找出最高數值主屬性詞綴的英文後綴（對應 bundle XJ / vh） */
+export function getPrimaryAffixSuffix(affixes: readonly GearAffix[] | undefined): string {
+  let best: { stat: PrimaryAffixStat; value: number } | null = null;
+  for (const affix of affixes ?? []) {
+    if (isPrimaryAffixStat(affix.stat) && (!best || affix.value > best.value)) {
+      best = { stat: affix.stat, value: affix.value };
+    }
+  }
+  return best ? PRIMARY_AFFIXES[best.stat].suffix : '';
+}
+
+/** 格式化裝備顯示名稱（含精煉前綴與主屬性後綴，對應 bundle ea / WY） */
+export function formatItemDisplayName(
+  instance: Pick<GearInstance, 'itemId' | 'refine' | 'affixes'>,
+): string {
+  const def = EQUIPMENT_CATALOG[instance.itemId];
+  const baseName = def ? def.name : `#${instance.itemId}`;
+  const suffix = getPrimaryAffixSuffix(instance.affixes);
+  const fullName = suffix ? `${baseName} ${suffix}` : baseName;
+  const refine = instance.refine ?? 0;
+  return refine > 0 ? `+${refine} ${fullName}` : fullName;
+}
+
+/**
+ * 依加權機率抽取稀有度索引（對應 bundle Jb / RU 的純函式版本）。
+ * @param minRarity 最低稀有度（0..4）
+ * @param discovery 尋寶率原始值（>= 0），內部轉為 d / (1 + d)
+ * @param isRelic 是否為聖物固定掉落（true 時固定回傳 5）
+ * @param rng 隨機數函式 [0, 1)，便於單元測試固定種子
+ */
+export function rollRarityIndex(
+  minRarity: number = 0,
+  discovery: number = 0,
+  isRelic: boolean = false,
+  rng: () => number = Math.random,
+): RarityIndex {
+  if (isRelic) return 5;
+  const floorIdx = Math.max(0, Math.min(4, Math.trunc(minRarity)));
+  const safeDisc = Math.max(0, discovery);
+  const discFactor = safeDisc / (1 + safeDisc);
+  const weights = RARITIES.map((rarity, idx) =>
+    idx >= floorIdx ? rarity.weight * (1 + discFactor) ** idx : 0,
+  );
+  const total = weights.reduce((acc, w) => acc + w, 0);
+  if (total <= 0) return floorIdx as RarityIndex;
+  let roll = rng() * total;
+  for (let i = 0; i < weights.length; i++) {
+    roll -= weights[i] ?? 0;
+    if (roll < 0) return i as RarityIndex;
+  }
+  return floorIdx as RarityIndex;
+}
+
+/**
+ * 驗證裝備實例結構是否合法（對齊原版 save-transfer.js validGear）。
+ */
+export function isValidGearInstance(value: unknown): value is GearInstance {
+  if (!value || typeof value !== 'object') return false;
+  const obj = value as Record<string, unknown>;
+  if (typeof obj['uid'] !== 'string' || obj['uid'].length === 0 || obj['uid'].length > 64) {
+    return false;
+  }
+  if (typeof obj['itemId'] !== 'number' || !Number.isInteger(obj['itemId']) || obj['itemId'] <= 0) {
+    return false;
+  }
+  if (
+    obj['quality'] !== undefined &&
+    (typeof obj['quality'] !== 'number' ||
+      !Number.isInteger(obj['quality']) ||
+      obj['quality'] < 0 ||
+      obj['quality'] > 5)
+  ) {
+    return false;
+  }
+  if (
+    obj['refine'] !== undefined &&
+    (typeof obj['refine'] !== 'number' ||
+      !Number.isInteger(obj['refine']) ||
+      obj['refine'] < 0 ||
+      obj['refine'] > 10)
+  ) {
+    return false;
+  }
+  if (!Array.isArray(obj['cards']) || obj['cards'].length > 4) {
+    return false;
+  }
+  for (const cardId of obj['cards']) {
+    if (cardId !== null && (typeof cardId !== 'number' || !Number.isInteger(cardId) || cardId <= 0)) {
+      return false;
+    }
+  }
+  if (obj['jewels'] !== undefined) {
+    if (!Array.isArray(obj['jewels']) || obj['jewels'].length > 2) return false;
+    for (const j of obj['jewels']) {
+      if (j !== null && (typeof j !== 'string' || j.length > 48)) return false;
+    }
+  }
+  return true;
+}
+
+/** 依裝備欄位種類篩選全部靜態裝備 */
+export function listEquipmentBySlot(slot: GearSlotKind): EquipmentDefinition[] {
+  return Object.values(EQUIPMENT_CATALOG).filter((item) => item.slot === slot);
+}
