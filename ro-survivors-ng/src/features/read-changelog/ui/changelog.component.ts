@@ -11,7 +11,8 @@ import {
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
-import { hasUnreadNews, loadNews, markNewsRead } from '../model/changelog';
+import { hasUnreadNews, loadNews, markNewsRead, publicationLocale } from '../model/changelog';
+import { archiveLabels } from '../model/data/edition-note';
 import type { ReleaseNote } from '../model/changelog';
 
 @Component({
@@ -35,9 +36,12 @@ import type { ReleaseNote } from '../model/changelog';
     <dialog #dialog [attr.aria-label]="'Novedades' | translate" (cancel)="close($event)">
       <ro-window [windowTitle]="'Novedades' | translate">
         <ro-tabs [ariaLabel]="'Novedades' | translate" [tabs]="tabs()" [(activeId)]="index" />
-        <section class="news-body" #body aria-live="polite">
+        <section class="news-body" #body aria-live="polite" [attr.lang]="documentLocale()">
           @if (entry(); as note) {
-            <h2>{{ note.title | translate }}</h2>
+            @if (index() !== '0') {
+              <p>{{ archiveLabel() }}</p>
+            }
+            <h2>{{ note.title }}</h2>
             <div [innerHTML]="note.html"></div>
           } @else {
             <p>{{ (loading() ? 'Cargando…' : 'Pronto habrá novedades.') | translate }}</p>
@@ -113,6 +117,8 @@ export class ChangelogComponent {
   protected readonly unread = signal(hasUnreadNews(this.storage));
   protected readonly loading = signal(false);
   protected readonly index = signal('0');
+  protected readonly documentLocale = computed(() => publicationLocale(this.i18n.locale()));
+  protected readonly archiveLabel = computed(() => archiveLabels[this.documentLocale()]);
   protected readonly tabs = computed(() =>
     this.releases().map(({ tab }, index) => ({ id: String(index), label: tab })),
   );
@@ -121,9 +127,10 @@ export class ChangelogComponent {
   constructor() {
     effect((onCleanup) => {
       if (!this.opened()) return;
-      const locale = this.i18n.locale();
+      const locale = this.documentLocale();
       let cancelled = false;
       this.loading.set(true);
+      this.releases.set([]);
       void loadNews(locale)
         .then((releases) => {
           if (cancelled) return;
@@ -141,7 +148,7 @@ export class ChangelogComponent {
       });
     });
     effect(() => {
-      if (this.entry()) this.body()?.nativeElement.scrollTo({ top: 0 });
+      if (this.entry()) this.body()?.nativeElement.scrollTo?.({ top: 0 });
     });
   }
 
