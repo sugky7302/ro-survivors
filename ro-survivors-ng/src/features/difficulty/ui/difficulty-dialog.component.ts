@@ -1,0 +1,62 @@
+/**
+ * 獨立難度設定視窗（將 DifficultyPanelComponent 包裝於 ro-window 供廣場或遠征準備呼叫）。
+ */
+
+import { ChangeDetectionStrategy, Component, inject, input, model, output } from '@angular/core';
+import { DEFAULT_DIFFICULTY, type DifficultyConfig } from '@entities/difficulty';
+import { TranslatePipe } from '@shared/lib/i18n';
+import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
+import { DifficultyRepository } from '../api/difficulty.repository';
+import { DifficultyPanelComponent } from './difficulty-panel.component';
+
+@Component({
+  selector: 'ro-difficulty-dialog',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RoWindowComponent, RoButtonDirective, DifficultyPanelComponent, TranslatePipe],
+  template: `
+    <ro-window
+      class="diff-window"
+      [windowTitle]="'Dificultad' | translate"
+      [closable]="true"
+      [closeLabel]="'Cerrar' | translate"
+      (closed)="closed.emit()"
+    >
+      <ro-difficulty-panel
+        [(config)]="config"
+        [stageTier]="stageTier()"
+        [solo]="solo()"
+      />
+
+      <div roWindowFooter class="btn-row pad">
+        <button type="button" roButton (click)="closed.emit()">
+          {{ 'Cerrar' | translate }}
+        </button>
+        <span class="spacer"></span>
+        <button type="button" roButton variant="primary" (click)="onConfirm()">
+          {{ 'Guardar' | translate }}
+        </button>
+      </div>
+    </ro-window>
+  `,
+  styles: `
+    .diff-window {
+      width: min(560px, calc(100vw - 24px));
+    }
+  `,
+})
+export class DifficultyDialogComponent {
+  private readonly repo = inject(DifficultyRepository);
+
+  readonly config = model<DifficultyConfig>({ ...DEFAULT_DIFFICULTY, pace: 1, bank: 0, easy: 0 });
+  readonly stageTier = input<number>(3);
+  readonly solo = input<boolean>(true);
+
+  readonly confirmed = output<DifficultyConfig>();
+  readonly closed = output<void>();
+
+  onConfirm(): void {
+    const saved = this.repo.save(this.config(), this.solo());
+    this.config.set(saved);
+    this.confirmed.emit(saved);
+  }
+}
