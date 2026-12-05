@@ -313,6 +313,31 @@ import {
               <p>{{ 'Además, muchas skills mejoran sus efectos propios: la congelación de Frost Diver, el daño del veneno de Envenom, la fuerza de un buff…' | translate }}</p>
             }
 
+            @case ('run') {
+              <h3>{{ 'La partida' | translate }}</h3>
+              <p>{{ 'Dentro de la partida' | translate }} — {{ 'Lo que pasa durante los minutos de cada stage' | translate }}</p>
+              <h4>{{ 'El ritmo' | translate }}</h4>
+              @for (r of runRhythm; track r.title) {
+                <div class="wk-step">
+                  <span class="wk-step-icon">{{ r.icon }}</span>
+                  <div><b>{{ r.title | translate }}</b><p>{{ r.desc | translate }}</p></div>
+                </div>
+              }
+              <h4>{{ 'Cofres' | translate }}</h4>
+              <p>{{ 'Al abrir un cofre salen tres opciones de huecos distintos. Si el hueco está vacío puede salir cualquiera de sus objetos; si ya tiene uno, solo ese, para refinarlo (sin tope). Cada cofre cuesta más que el anterior:' | translate }}</p>
+              <p><b>coste = 30 + 25·n + 1,5·n² zeny (n = cofres ya abiertos)</b></p>
+              <p>{{ 'Las élites sueltan cofre siempre y los monstruos normales, muy de vez en cuando (0,25%).' | translate }}</p>
+            }
+
+            @case ('deity') {
+              <h3>{{ 'Deity por job' | translate }}</h3>
+              <p>{{ 'Deity' | translate }} — {{ 'Se elige a Nv 20: transforma una skill' | translate }}</p>
+              <h4>{{ 'Cómo funcionan' | translate }}</h4>
+              <p>{{ 'Al llegar a Nv 20 en un stage eliges la Deity de una de tus skills (todas las que llevas). Entra con rango 1 y sube un rango cada 10 niveles (Nv 30, 40, 50…), sin tope: los números de abajo crecen con él. Ya no sale en los cofres; su hueco es aparte del de los Artefactos. En la Endless Tower eliges una al empezar y sube un rango cada 10 pisos.' | translate }}</p>
+              <h4>{{ 'Artefactos' | translate }}</h4>
+              <p>{{ 'Salen en los cofres, en su propio hueco. Valen para cualquier job. Cada refinado suma otra tirada.' | translate }}</p>
+            }
+
             @case ('jobs') {
               <h3>{{ sectionTitle('jobs') }} (23)</h3>
               <p>
@@ -769,6 +794,16 @@ export class WikiDialogComponent {
 
   /** skills 章節的十種強化方向（原作 `a` 對照表）。 */
   readonly skillAspects = ['daño', 'enfriamiento', 'área', 'alcance', 'cantidad', 'objetivos', 'probabilidad de perforar', 'velocidad', 'duración', 'efecto'] as const;
+
+  /** 原作 run 章節（La partida）的節奏卡。 */
+  readonly runRhythm = [
+    { icon: '⭐', title: 'Élites cada 45 s', desc: 'Monstruos más grandes y duros. Siempre sueltan un cofre y carne.' },
+    { icon: '🌀', title: 'Hordas cada 2 min', desc: 'Un círculo de monstruos te rodea y se cierra despacio: ábrete paso antes de que te atrape.' },
+    { icon: '👑', title: 'Jefes', desc: 'Minijefes a su minuto y el MVP al final. Sueltan equipo, cartas y huevos de pet.' },
+    { icon: '🧲', title: 'Imán', desc: 'Atrae todas las gemas y los cofres del mapa. Muy raro en monstruos normales; las élites, un 10%.' },
+    { icon: '💰', title: 'Zeny', desc: 'Lo sueltan los monstruos y solo sirve dentro de la partida: para abrir cofres.' },
+    { icon: '📈', title: 'Más vida con el tiempo', desc: 'Los monstruos normales doblan su vida cada pocos minutos: tu build tiene que crecer al mismo ritmo.' },
+  ] as const;
 
   /** 原作 stats 章節（Estadísticas）的六項素質卡（icon + 縮寫 + 說明）。 */
   readonly statCards = [
