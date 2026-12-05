@@ -39,6 +39,7 @@ export interface MutableEndlessState {
   combo: number;
   bestCombo: number;
   comboLeftMs: number;
+  readonly comboWindowMs: number;
   pointsEarned: number;
   clearedFloors: number;
   highestClearedFloor: number;
@@ -52,10 +53,15 @@ export function createEndlessRuntime(
   startFloor: number,
   maxFloor: number,
   progress?: TowerProgress,
+  comboDecayReductionSec = 0,
 ): MutableEndlessState {
   const clampedMax = Math.max(1, Math.trunc(maxFloor));
   const clampedStart = Math.max(1, Math.min(clampedMax, Math.trunc(startFloor)));
   const spec = towerFloorSpec(clampedStart) ?? towerFloorSpec(1)!;
+  const comboWindowMs = Math.max(
+    500,
+    Math.round((TOWER_RULES.comboSeconds - Math.max(0, comboDecayReductionSec)) * 1000),
+  );
   return {
     startFloor: clampedStart,
     maxFloor: clampedMax,
@@ -73,6 +79,7 @@ export function createEndlessRuntime(
     combo: 0,
     bestCombo: 0,
     comboLeftMs: 0,
+    comboWindowMs,
     pointsEarned: 0,
     clearedFloors: 0,
     highestClearedFloor: 0,
@@ -164,7 +171,7 @@ export function registerEndlessKill(endless: MutableEndlessState, monsterId: num
   if (!kind || endless.state !== 'fight') return 0;
   endless.counted.delete(monsterId);
   endless.combo += 1;
-  endless.comboLeftMs = TOWER_RULES.comboSeconds * 1000;
+  endless.comboLeftMs = endless.comboWindowMs;
   if (endless.combo > endless.bestCombo) endless.bestCombo = endless.combo;
   const gained = towerKillScore(kind, endless.spec.floor, endless.combo);
   endless.score += gained;
@@ -261,9 +268,11 @@ export function toPublicEndlessState(endless: MutableEndlessState): BattleEndles
 }
 
 export function toEndlessSummary(endless: MutableEndlessState): BattleEndlessSummary {
+  const bestWave = endless.clearedFloors > 0 ? endless.startFloor + endless.clearedFloors - 1 : 0;
   return {
     startFloor: endless.startFloor,
     highestClearedFloor: endless.highestClearedFloor,
+    bestWave,
     clearedFloors: endless.clearedFloors,
     score: endless.score,
     pointsEarned: endless.pointsEarned,

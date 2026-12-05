@@ -7,6 +7,13 @@
  */
 
 import {
+  CARD_MELEE_BASIC_TARGET_CAP,
+  CARD_PROJECTILE_CAP,
+  CARD_PULSE_CAP,
+  CARD_TARGET_CAP,
+} from '@entities/skill';
+
+import {
   DIMINISH_AREA_RUN,
   DIMINISH_SKILL_MODS,
   DOUBLE_CAST_ECHO_DELAY_SEC,
@@ -295,7 +302,156 @@ function mergeSkillHitFlags(
   return out;
 }
 
-/** 為已習得主動技能隨機骰出一筆合法升級（對齊 soul_linker `DU`） */
+/** 原作技能計數單位（`soul_linker-JI7_ZzFw.js` `Mn.countUnit()` 及各子類）。 */
+export type SkillCountUnit =
+  | 'proyectil'
+  | 'objetivo'
+  | 'pulso'
+  | 'andanada'
+  | 'celda'
+  | 'orbe'
+  | 'flecha'
+  | 'carga';
+
+/** `Tw`：受 `CARD_PROJECTILE_CAP`（`NU = 3`）封頂的投射物類技能（`soul_linker` `@2497855`）。 */
+const PROJECTILE_CAP_SKILLS: ReadonlySet<string> = new Set([
+  'atk_bow',
+  'atk_gun',
+  'atk_shuriken',
+  'atk_rod',
+  'atk_instrument',
+  'arrow_repel',
+]);
+
+/** `UU`：不可獲得 `count` 升級卡的技能（`soul_linker` `@2497995`）。 */
+const ZERO_COUNT_SKILLS: ReadonlySet<string> = new Set(['atk_infused']);
+
+/** `zw`：無特例 `countCards` 時封頂為 0 的單位（`soul_linker` `@2497936`）。 */
+const ZERO_COUNT_UNITS: ReadonlySet<SkillCountUnit> = new Set(['celda', 'orbe']);
+
+/** `VU`：套用 `Math.min(CARD_PULSE_CAP, pulseRoom())` 的脈衝／齊射單位（`soul_linker` `@2497980`）。 */
+const PULSE_CAP_UNITS: ReadonlySet<SkillCountUnit> = new Set(['pulso', 'andanada']);
+
+/** 明確覆寫 `countCardCap()` 的技能（`soul_linker` `countCards`）。 */
+const EXPLICIT_COUNT_CARD_CAPS: Readonly<Record<string, number>> = {
+  shield_bash: 2,
+  fire_wall: 4,
+  frost_diver: 2,
+  sight: 4,
+  arcane_shot: 3,
+  ruwach: 4,
+  throw_stone: 3,
+};
+
+/** 明確覆寫 `targetCardCap()` 的技能（`soul_linker` `targetCards`）。 */
+const EXPLICIT_TARGET_CARD_CAPS: Readonly<Record<string, number>> = {
+  shield_bash: 3,
+  throw_stone: 1,
+};
+
+/** 明確覆寫 `pulseRoom()` 的最大脈衝上限（`soul_linker` `maxTicks`：`sword_dance` `ticks: 3, maxTicks: 4`）。 */
+const EXPLICIT_MAX_PULSES: Readonly<Record<string, { readonly baseTicks: number; readonly maxTicks: number }>> = {
+  sword_dance: { baseTicks: 3, maxTicks: 4 },
+};
+
+const TARGET_UNIT_SKILLS: ReadonlySet<string> = new Set([
+  'bash', 'firebolt', 'coldbolt', 'lightning', 'soul_strike', 'napalm', 'frost_diver',
+  'double_strafe', 'arcane_shot', 'fire_arrow', 'holy_light', 'holy_smite', 'envenom',
+  'sand_attack', 'poison_bomb', 'mammonite', 'cart_revolution', 'heel_drop', 'tracking',
+  'brandish_spear', 'pierce', 'holy_cross', 'earth_spike', 'chain_combo', 'combo_finish',
+  'asura_strike', 'sonic_blow', 'grimtooth', 'intimidate', 'steal_coin', 'solar_burst',
+  'falling_star', 'esma', 'estin', 'estun', 'heal',
+]);
+
+const PULSE_UNIT_SKILLS: ReadonlySet<string> = new Set([
+  'magnum', 'sword_dance', 'provoke', 'demoralizing_shout', 'thunderstorm', 'arrow_rain',
+  'decrease_agi', 'fan_of_knives', 'zeny_rain', 'tornado_kick', 'roundhouse', 'flaming_petals',
+  'lightning_strike', 'spread_attack', 'desperado', 'ground_drift', 'grand_cross',
+  'meteor_storm', 'fire_pillar', 'frost_nova', 'storm_gust', 'lord_of_vermilion',
+  'heavens_drive', 'dissonance', 'benedictio', 'magnus_exorcismus', 'raid', 'axe_tornado',
+  'rush_quake', 'greed', 'ore_discovery', 'full_moon_kick',
+]);
+
+const VOLLEY_UNIT_SKILLS: ReadonlySet<string> = new Set(['arrow_shower']);
+const CELL_UNIT_SKILLS: ReadonlySet<string> = new Set(['fire_wall', 'signum_crucis', 'aqua_benedicta', 'caltrops']);
+const ORB_UNIT_SKILLS: ReadonlySet<string> = new Set(['sight', 'ruwach', 'call_spirits']);
+
+function isMeleeBasicSkill(skillId: string): boolean {
+  return (
+    skillId.startsWith('atk_') &&
+    !PROJECTILE_CAP_SKILLS.has(skillId) &&
+    !ZERO_COUNT_SKILLS.has(skillId)
+  );
+}
+
+/** 取得技能在原作 `Mn.countUnit()` 對應的計數單位。 */
+export function getSkillCountUnit(skillId: string): SkillCountUnit {
+  if (isMeleeBasicSkill(skillId) || TARGET_UNIT_SKILLS.has(skillId)) return 'objetivo';
+  if (VOLLEY_UNIT_SKILLS.has(skillId)) return 'andanada';
+  if (PULSE_UNIT_SKILLS.has(skillId)) return 'pulso';
+  if (CELL_UNIT_SKILLS.has(skillId)) return 'celda';
+  if (ORB_UNIT_SKILLS.has(skillId)) return 'orbe';
+  const spec = ACTIVE_SKILL_SPECS[skillId];
+  if (spec?.type === 'orbit') return 'orbe';
+  if (spec?.type === 'zone') return 'celda';
+  return 'proyectil';
+}
+
+/**
+ * 計算技能剩餘可取得之 `count` 升級卡數（對齊 `soul_linker-JI7_ZzFw.js` `countLeft()` `@2502110`）。
+ * 回傳值單位為「張數」（乘上 `spec.countStep` 即為可增加之 count 量）；無上限時回傳 `Infinity`。
+ */
+export function getSkillCountCardsRemaining(slot: Pick<RuntimeSkillSlot, 'id' | 'mods'>): number {
+  if (ZERO_COUNT_SKILLS.has(slot.id)) return 0;
+  const spec = ACTIVE_SKILL_SPECS[slot.id];
+  const step = Math.max(1, spec?.countStep ?? 1);
+  const usedCards = slot.mods.count / step;
+
+  // 明確 countCardCap 覆寫（含近戰普攻 On(this) -> CARD_MELEE_BASIC_TARGET_CAP = 3）
+  const explicitCap =
+    EXPLICIT_COUNT_CARD_CAPS[slot.id] ??
+    (isMeleeBasicSkill(slot.id) ? CARD_MELEE_BASIC_TARGET_CAP : null);
+  if (explicitCap !== null) {
+    return Math.max(0, explicitCap - usedCards);
+  }
+
+  const unit = getSkillCountUnit(slot.id);
+  if (ZERO_COUNT_UNITS.has(unit)) return 0;
+  if (unit === 'objetivo') {
+    return Math.max(0, CARD_TARGET_CAP - usedCards);
+  }
+  if (PULSE_CAP_UNITS.has(unit)) {
+    const pulseSpec = EXPLICIT_MAX_PULSES[slot.id];
+    const pulseRoom = pulseSpec
+      ? Math.max(0, pulseSpec.maxTicks - pulseSpec.baseTicks)
+      : Number.POSITIVE_INFINITY;
+    return Math.max(0, Math.min(CARD_PULSE_CAP, pulseRoom) - usedCards);
+  }
+  if (PROJECTILE_CAP_SKILLS.has(slot.id)) {
+    return Math.max(0, CARD_PROJECTILE_CAP - usedCards);
+  }
+  return Number.POSITIVE_INFINITY;
+}
+
+/** 計算技能單一升級維度之剩餘可升量（對齊 `countLeft()` 與 `targetCardCap()`）。 */
+function getSkillAspectRemaining(
+  slot: RuntimeSkillSlot,
+  spec: ActiveSkillSpec,
+  aspect: keyof BattleSkillModDelta,
+): number {
+  if (aspect === 'count') {
+    const cardsLeft = getSkillCountCardsRemaining(slot);
+    if (!Number.isFinite(cardsLeft)) return Number.POSITIVE_INFINITY;
+    return Math.max(0, cardsLeft * Math.max(1, spec.countStep || 1));
+  }
+  if (aspect === 'targets' && EXPLICIT_TARGET_CARD_CAPS[slot.id] !== undefined) {
+    return Math.max(0, EXPLICIT_TARGET_CARD_CAPS[slot.id]! - slot.mods.targets);
+  }
+  const rule = UPGRADE_ASPECT_SPECS[aspect];
+  return Math.max(0, rule.max - slot.mods[aspect]);
+}
+
+/** 為已習得主動技能隨機骰出一筆合法升級（對齊 soul_linker `DU` 與 `countLeft()`） */
 export function rollSkillUpgrade(
   slot: RuntimeSkillSlot,
   rarity: number,
@@ -308,11 +464,9 @@ export function rollSkillUpgrade(
     spec.aspects.length > 0 ? spec.aspects : ['dmg', 'cd']
   ).filter((a): a is keyof BattleSkillModDelta => a in UPGRADE_ASPECT_SPECS);
 
-  const available = candidateAspects.filter((aspect) => {
-    const rule = UPGRADE_ASPECT_SPECS[aspect];
-    const current = slot.mods[aspect];
-    return rule.max - current > 1e-9;
-  });
+  const available = candidateAspects.filter(
+    (aspect) => getSkillAspectRemaining(slot, spec, aspect) > 1e-9,
+  );
 
   if (available.length === 0) return null;
   const chosen = available[Math.floor(rng() * available.length)] ?? 'dmg';
@@ -321,13 +475,15 @@ export function rollSkillUpgrade(
   const rarityMult = RARITY_UPGRADE_MULTS[clampedRarity] ?? 1;
 
   const rawAmount = rule.int
-    ? integerAspectGain(clampedRarity)
+    ? integerAspectGain(clampedRarity) * (chosen === 'count' ? Math.max(1, spec.countStep || 1) : 1)
     : chosen === 'pierce'
       ? rule.base * (clampedRarity + 1)
       : rule.base * rarityMult;
 
-  const remaining = rule.max - slot.mods[chosen];
-  const amount = Number(Math.min(rawAmount, remaining).toFixed(4));
+  const remaining = getSkillAspectRemaining(slot, spec, chosen);
+  const amount = Number(
+    (Number.isFinite(remaining) ? Math.min(rawAmount, remaining) : rawAmount).toFixed(4),
+  );
   if (amount <= 0) return null;
 
   return {

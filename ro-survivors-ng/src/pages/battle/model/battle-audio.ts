@@ -1,0 +1,53 @@
+/**
+ * 戰鬥背景音樂切換規則（A4 戰鬥音樂）。
+ * 來源對齊：
+ * - 各關卡 BGM：`soul_linker-JI7_ZzFw.js` `u1` (`@2407957..@2412708`)
+ * - 頭目戰切換 `assets/bgm/boss.mp3` 與恢復原關卡 BGM：`main-B5fPZH1M.js` `@419402`, `@421590`, `@423115`, `@546193`, `@554648`, `@576420`, `@588956`, `@589056`, `@636520`, `@641873`
+ */
+
+import type { BgmId } from '@shared/lib/audio';
+
+/** 原作各關卡對應 BGM ID（對應 `assets/bgm/<id>.mp3`）。 */
+export const STAGE_BGM_MAP: Readonly<Record<string, BgmId>> = {
+  prontera: 'field',
+  sewer: 'sewer',
+  sunken: 'sunken',
+  sunken_story: 'sunken',
+  byalan: 'byalan',
+  payon: 'payon',
+  payon_cave: 'payon_cave',
+  louyang: 'louyang',
+  geffen: 'geffen',
+  goblin_camp: 'geffen',
+  goblin_throne: 'geffen',
+  prt_castle: 'prontera',
+  pyramid: 'glast',
+  endless: 'endless',
+  mvp_arena: 'endless',
+};
+
+/** 取得關卡預設戰鬥背景音樂。 */
+export function stageBgmId(stageId: string): BgmId {
+  return STAGE_BGM_MAP[stageId] ?? 'field';
+}
+
+export interface BattleBgmContext {
+  readonly stageId: string;
+  readonly hasAliveMvp: boolean;
+  readonly hasAnyAliveBoss?: boolean;
+  readonly inLootGrace?: boolean;
+}
+
+/**
+ * 依目前戰況決定應播放的戰鬥 BGM：
+ * - 勝利後 15 秒撿寶寬限期：切回關卡原 BGM（`H.music(this.script.bgm)`）
+ * - MVP 存活（或 `mvp_arena` 場上有任何頭目）：播放 `'boss'`（`assets/bgm/boss.mp3`）
+ * - 其餘時間：播放該關卡的預設 BGM（塔戰為 `'endless'`）
+ */
+export function resolveBattleBgmTrack(ctx: BattleBgmContext): BgmId {
+  const base = stageBgmId(ctx.stageId);
+  if (ctx.inLootGrace) return base;
+  if (ctx.stageId === 'mvp_arena' && ctx.hasAnyAliveBoss) return 'boss';
+  if (ctx.hasAliveMvp) return 'boss';
+  return base;
+}

@@ -20,7 +20,7 @@ import {
 import type { RunItemSnapshot, RunSnapshotV1 } from '@entities/run-session';
 import { captureRunSnapshot, festivalBallsFromSnapshot, restoreRunSnapshot } from '@entities/run-session';
 import { getStageMaxLevel } from '@entities/stage';
-import { TOWER_RULES, type TowerKillKind } from '@entities/tower';
+import { TOWER_RULES, readTowerProgress, type TowerKillKind } from '@entities/tower';
 import {
   applyTowerUpgradesToStats,
   clearEndlessFloor,
@@ -31,6 +31,11 @@ import {
   toPublicEndlessState,
   type MutableEndlessState,
 } from './endless-tower';
+import {
+  SKILL_DEITY_RULE,
+  computeSkillDeityMod,
+  skillDeityRankForLevel,
+} from './skill-deity';
 
 import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
 import { STORY_BOSS_HP } from './story/story-data';
@@ -305,6 +310,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private focusedIds = new Set<string>();
   private pendingPicker: BattlePickerState | null = null;
   private pendingChestCost = 0;
+  private skillDeityPending = false;
 
   // 實體清單與遞增 ID
   private nextEntityId = 1;
@@ -396,6 +402,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.focusedIds.clear();
     this.pendingPicker = null;
     this.pendingChestCost = 0;
+    this.skillDeityPending = false;
 
     this.nextEntityId = 1;
     this.monsters = [];
@@ -422,14 +429,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     this.events = [];
     this.summary = null;
-    this.endless =
-      config.stageId === 'endless'
-        ? createEndlessRuntime(
-            config.towerStartFloor ?? config.towerProgress?.reached ?? 1,
-            config.towerMaxFloor ?? Math.max(10, config.towerStartFloor ?? 1),
-            config.towerProgress,
-          )
-        : null;
+    if (config.stageId === 'endless') {
+      const resolvedProgress =
+        config.towerProgress ?? readTowerProgress(config.character['endless']) ?? undefined;
+      const startFloor = config.towerStartFloor ?? resolvedProgress?.reached ?? 1;
+      const maxFloor =
+        config.towerMaxFloor ??
+        Math.max(10, startFloor, (resolvedProgress?.best ?? 0) + 1);
+      const comboReduction = Math.max(0, config.towerComboDecayReductionSec ?? 0);
+      this.endless = createEndlessRuntime(startFloor, maxFloor, resolvedProgress, comboReduction);
+      this.combo = createComboState(this.endless.comboWindowMs);
+    } else {
+      this.endless = null;
+    }
 
     const jobDef = getJob(config.character.promotion ?? config.character.job) ?? getJob(config.character.job);
     this.playerBaseSpeed = jobDef?.speed ?? 140;
@@ -767,6 +779,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       runItems: this.toItemKeyedRunItems(),
       runItemSlots: this.toPublicRunItemSlots(),
       needsSkillDeity: this.needsSkillDeity(),
+      ...(this.getSkillDeityEntry() ? { skillDeityId: this.getSkillDeityEntry()!.item } : {}),
+      skillDeityRank: this.getSkillDeityRank(),
       buffs: this.buffs.map(
         (b): BattleBuffState => ({
           id: b.id,
@@ -840,7 +854,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         stageTier: this.waveState.script.stageTier,
         elapsedMs: Math.round(this.elapsedMs),
         runLengthMs: this.waveState.script.runLengthSec * 1000,
-        waveIndex: this.waveState.waveIndex,
+        waveIndex: this.endless ? this.endless.spec.floor - 1 : this.waveState.waveIndex,
         hordeActive: this.waveState.hordeRemainingMs > 0,
         hordeRemainingMs: Math.round(this.waveState.hordeRemainingMs),
         nextBossIndex: this.waveState.nextBossIndex,
@@ -896,7 +910,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.pendingLevelUps = Math.max(0, this.pendingLevelUps - 1);
       if (this.bankedLevels > 0) {
         this.openLevelPicker('bank');
-      } else {
+      } else if (!this.askSkillDeity()) {
         this.pendingPicker = null;
         this.phase = 'running';
         this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
@@ -915,11 +929,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
       return this.getState();
     }
 
+    if (source === 'deity') {
+      this.pendingPicker = null;
+      this.phase = 'running';
+      this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
+      return this.getState();
+    }
+
     // 一般升級選單
     this.pendingLevelUps = Math.max(0, this.pendingLevelUps - 1);
     if (this.pendingLevelUps > 0) {
       this.openLevelPicker('level');
-    } else {
+    } else if (!this.askSkillDeity()) {
       this.pendingPicker = null;
       this.phase = 'running';
       this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
@@ -1010,6 +1031,28 @@ export class DefaultBattleSimulator implements BattleSimulator {
       return this.getState();
     }
     this.openLevelPicker('bank');
+    return this.getState();
+  }
+
+  /** 手動開啟 Lv 20 技能 Deity 進化選單（對齊 `main-B5fPZH1M.js` `Co.openSkillDeity()` `@569037`）。 */
+  openSkillDeityPicker(): BattleState {
+    if (this.phase === 'running' && !this.dead && this.needsSkillDeity()) {
+      this.askSkillDeity();
+    }
+    return this.getState();
+  }
+
+  /** 選擇指定技能作為本局 Deity 進化對象（對齊 `main-B5fPZH1M.js` `Co.chooseSkillDeity(e)` `@569221`）。 */
+  chooseSkillDeity(skillId: string): BattleState {
+    if (!this.needsSkillDeity() || !this.skillDeityEligibleSkills().includes(skillId)) {
+      return this.getState();
+    }
+    this.setSkillDeity(skillId);
+    if (this.phase === 'picker' && this.pendingPicker?.source === 'deity') {
+      this.pendingPicker = null;
+      this.phase = 'running';
+      this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
+    }
     return this.getState();
   }
 
@@ -1152,6 +1195,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         exp: Math.floor(this.exp),
         expNext: this.expNext,
         pendingLevelUps: this.pendingLevelUps,
+        ...(this.skillDeityPending ? { skillDeityPending: 1 as const } : {}),
         hp: Math.round(this.hp),
         zeny: this.zeny,
         kills: this.kills,
@@ -1225,6 +1269,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.exp = Math.max(0, snap.exp ?? 0);
     this.expNext = snap.expNext ?? expRequiredForLevel(this.level);
     this.pendingLevelUps = Math.max(0, snap.pendingLevelUps ?? 0);
+    this.skillDeityPending = snap.skillDeityPending === 1;
     this.bankedLevels = this.isBankMode() ? this.pendingLevelUps : 0;
     this.zeny = Math.max(0, snap.zeny ?? 0);
     this.kills = Math.max(0, snap.kills ?? 0);
@@ -1406,6 +1451,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   private recomputeStats(initial: boolean): void {
     const prevMaxHp = initial ? 0 : this.stats?.maxHp ?? 0;
+    this.syncSkillDeity();
     const computed = computeBattleStats({
       character: this.config.character,
       stash: this.config.stash,
@@ -1418,11 +1464,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
       agiDexBuff: this.getBuffSnapshot().agiDex,
       easyMode: this.difficulty.easy === 1,
     });
-    this.stats = this.endless
+    const baseStats = this.endless
       ? applyTowerUpgradesToStats(computed.stats, this.endless.towerUps)
       : computed.stats;
+    this.stats = baseStats;
     this.derived = computed.derived;
     this.loadout = computed.loadout;
+    this.applySkillDeityModifiers();
 
     if (!initial && prevMaxHp > 0) {
       if (this.stats.maxHp > prevMaxHp) {
@@ -2850,6 +2898,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
         break;
       }
+      case 'deity': {
+        this.setSkillDeity(choice.targetId);
+        break;
+      }
       default:
         break;
     }
@@ -2926,15 +2978,136 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return spec ? spec.slot : null;
   }
 
+  private getSkillDeityEntry(): { item: string; vals: number[]; quality: number } | undefined {
+    const skillSlot = this.runItemSlots.get('skill');
+    if (skillSlot) return skillSlot;
+    const deitySlot = this.runItemSlots.get('deity');
+    return deitySlot && !RUN_ITEM_SPECS[deitySlot.item] ? deitySlot : undefined;
+  }
+
+  private getSkillDeityRank(): number {
+    return this.getSkillDeityEntry()?.vals.length ?? 0;
+  }
+
   private hasSkillDeity(): boolean {
-    if (this.runItemSlots.has('skill')) return true;
-    const deity = this.runItemSlots.get('deity');
-    return Boolean(deity && !RUN_ITEM_SPECS[deity.item]);
+    return this.getSkillDeityEntry() !== undefined;
+  }
+
+  /** 原作 `Co.skillDeitySkills()`（`main-B5fPZH1M.js` `@568710`）：已學主動技＋基本普攻皆可作為 Deity 目標。 */
+  private skillDeityEligibleSkills(): string[] {
+    const list = this.skills
+      .filter((s) => !s.isBasic && Boolean(ACTIVE_SKILL_SPECS[s.id]))
+      .map((s) => s.id);
+    const basic = this.skills.find((s) => s.isBasic);
+    if (basic && ACTIVE_SKILL_SPECS[basic.id]) {
+      list.push(basic.id);
+    }
+    return list;
   }
 
   private needsSkillDeity(): boolean {
-    if (this.endless || this.level < 20 || this.hasSkillDeity()) return false;
-    return this.skills.some((s) => !s.isBasic);
+    if (this.endless || this.level < SKILL_DEITY_RULE.level || this.hasSkillDeity()) return false;
+    return this.skillDeityEligibleSkills().length > 0;
+  }
+
+  /** 原作 `Co.askSkillDeity()`（`main-B5fPZH1M.js` `@568857`）：達 Lv 20 且未選 Deity 時開啟選擇視窗。 */
+  private askSkillDeity(): boolean {
+    if (!this.needsSkillDeity()) return false;
+    const eligible = this.skillDeityEligibleSkills();
+    if (eligible.length === 0) return false;
+    this.skillDeityPending = true;
+    const rank = Math.max(1, skillDeityRankForLevel(this.level));
+    const choices: BattlePickerChoice[] = eligible.map((skillId) => {
+      const spec = ACTIVE_SKILL_SPECS[skillId];
+      return {
+        id: `deity:${skillId}`,
+        kind: 'deity',
+        targetId: skillId,
+        rarity: 4,
+        titleKey: spec?.name ?? skillId,
+        descriptionKey: 'Elige tu Deity',
+        descriptionArgs: { n: rank },
+        icon: spec?.icon ?? '',
+        badgeKey: 'Deity',
+        subKey: 'Rango {n}',
+      };
+    });
+    this.pendingPicker = createPickerState({
+      source: 'deity',
+      level: this.level,
+      choices,
+      rerollsLeft: 0,
+      banishesLeft: 0,
+      focusesLeft: 0,
+      focusedIds: this.focusedIds,
+      banishedIds: this.banishedIds,
+    });
+    this.phase = 'picker';
+    return true;
+  }
+
+  /** 原作 `Co.setSkillDeity(e)`（`main-B5fPZH1M.js` `@569360`）。 */
+  private setSkillDeity(skillId: string): void {
+    const rank = Math.max(1, skillDeityRankForLevel(this.level));
+    this.runItemSlots.set('skill', {
+      item: skillId,
+      vals: Array.from({ length: rank }, () => 1),
+      quality: 4,
+    });
+    this.skillDeityPending = false;
+    this.recomputeStats(false);
+  }
+
+  /** 原作 `Co.syncSkillDeity()`（`main-B5fPZH1M.js` `@569496`）：依 `JJ(level)` 每 10 級自動升階。 */
+  private syncSkillDeity(): void {
+    const entry = this.runItemSlots.get('skill');
+    if (!entry) return;
+    const targetRank = skillDeityRankForLevel(this.level);
+    if (targetRank > 0 && entry.vals.length !== targetRank) {
+      entry.vals = Array.from({ length: targetRank }, () => 1);
+    }
+  }
+
+  /** 將已選技能 Deity 的 `dM` 增幅合併至 `stats.skillMods` 與 `derived.skillHitMods`（對齊 `main @561789`）。 */
+  private applySkillDeityModifiers(): void {
+    const entry = this.getSkillDeityEntry();
+    if (!entry) return;
+    const rank = entry.vals.length;
+    const deity = computeSkillDeityMod(entry.item, rank);
+    if (!deity) return;
+
+    const prevMod = this.stats.skillMods[entry.item] ?? {
+      dmg: 0, cd: 0, area: 0, reach: 0, count: 0, targets: 0, pierce: 0, speed: 0, duration: 0, effect: 0,
+    };
+    const mergedMod = {
+      dmg: prevMod.dmg + (deity.mod.dmg ?? 0),
+      cd: prevMod.cd + (deity.mod.cd ?? 0),
+      area: prevMod.area + (deity.mod.area ?? 0),
+      reach: prevMod.reach + (deity.mod.reach ?? 0),
+      count: prevMod.count + (deity.mod.count ?? 0),
+      targets: prevMod.targets + (deity.mod.targets ?? 0),
+      pierce: prevMod.pierce + (deity.mod.pierce ?? 0),
+      speed: prevMod.speed + (deity.mod.speed ?? 0),
+      duration: prevMod.duration + (deity.mod.duration ?? 0),
+      effect: prevMod.effect + (deity.mod.effect ?? 0),
+    };
+    this.stats = {
+      ...this.stats,
+      skillMods: {
+        ...this.stats.skillMods,
+        [entry.item]: mergedMod,
+      },
+    };
+    if (Object.keys(deity.hit).length > 0) {
+      const prevHit = this.derived.skillHitMods[entry.item] ?? {};
+      this.derived = {
+        ...this.derived,
+        skillHitMods: {
+          ...this.derived.skillHitMods,
+          [entry.item]: { ...prevHit, ...deity.hit },
+        },
+      };
+    }
   }
 
   private toItemKeyedRunItems(): Readonly<

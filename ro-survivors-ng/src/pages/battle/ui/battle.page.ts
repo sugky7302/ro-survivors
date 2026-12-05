@@ -35,11 +35,14 @@ import {
 import { DifficultyRepository } from '@features/difficulty';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, type StoryRewardChoice } from '@features/run-progress';
+import { MenuAudio } from '@features/settings';
+import type { BgmId } from '@shared/lib/audio';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
+import { resolveBattleBgmTrack } from '../model/battle-audio';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
 import {
   buildDropRevealItemView,
@@ -272,6 +275,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly characters = inject(CharacterRepository);
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly translate = inject(TranslateService);
+  private readonly audio = inject(MenuAudio);
+
+  private currentBgm: BgmId | null = null;
 
   private simulator: BattleSimulator | null = null;
   private state: BattleState | null = null;
@@ -436,6 +442,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.loop?.stop();
     this.input?.detach();
     this.scene?.dispose();
+    this.currentBgm = null;
+    this.audio.stop();
   }
 
   @HostListener('window:pagehide')
@@ -652,6 +660,23 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.commitResults();
     }
     this.canSuspend.set(!this.activeReplay() && this.captureAllowed());
+    this.syncBattleBgm(state);
+  }
+
+  /** 依目前戰況切換戰鬥 BGM（關卡原音樂 ↔ MVP/Arena 頭目戰 boss.mp3，尊重設定音量與靜音）。 */
+  private syncBattleBgm(state: BattleState): void {
+    const hasAliveMvp = state.monsters.some((m) => m.tier === 'mvp' && m.hp > 0);
+    const hasAnyAliveBoss = state.monsters.some((m) => (m.tier === 'mini' || m.tier === 'mvp') && m.hp > 0);
+    const track = resolveBattleBgmTrack({
+      stageId: this.stageId || state.wave.stageId,
+      hasAliveMvp,
+      hasAnyAliveBoss,
+      inLootGrace: state.wave.lootUntilMs !== null,
+    });
+    if (track !== this.currentBgm) {
+      this.currentBgm = track;
+      this.audio.useTrack(track);
+    }
   }
 
   /** 累積升級：原作 `pressBank` 只在累積模式、進行中且有待選升級時開啟選單。 */

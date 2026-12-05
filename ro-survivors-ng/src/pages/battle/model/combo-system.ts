@@ -18,14 +18,16 @@ export interface MutableComboState {
   count: number;
   tier: number;
   timerMs: number;
+  maxTimerMs: number;
   best: number;
 }
 
-export function createComboState(): MutableComboState {
+export function createComboState(maxTimerMs = COMBO_TIMEOUT_SEC * 1000): MutableComboState {
   return {
     count: 0,
     tier: 0,
     timerMs: 0,
+    maxTimerMs: Math.max(500, Math.round(maxTimerMs)),
     best: 0,
   };
 }
@@ -37,7 +39,7 @@ export function registerComboKill(state: MutableComboState): {
   readonly count: number;
 } {
   state.count += 1;
-  state.timerMs = COMBO_TIMEOUT_SEC * 1000;
+  state.timerMs = state.maxTimerMs;
   if (state.count > state.best) {
     state.best = state.count;
   }
@@ -64,7 +66,7 @@ export function toPublicComboState(state: MutableComboState): BattleComboState {
     count: state.count,
     tier: state.tier,
     timerMs: Math.max(0, Math.round(state.timerMs)),
-    maxTimerMs: COMBO_TIMEOUT_SEC * 1000,
+    maxTimerMs: state.maxTimerMs,
     best: state.best,
     expBonusMult: comboExpMultiplier(state.count),
     dmgBonusMult: comboDamageMultiplier(state.count),

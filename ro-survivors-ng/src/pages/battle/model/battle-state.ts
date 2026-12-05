@@ -203,6 +203,10 @@ export interface BattlePlayerState {
   readonly runItemSlots: Readonly<Partial<Record<BattleRunItemSlotId, BattleRunItemSlotEntry>>>;
   /** 是否已達 Lv 20 且可選擇技能 Deity（對齊 `Co.needsSkillDeity()`）。 */
   readonly needsSkillDeity: boolean;
+  /** 目前已選擇的技能 Deity 目標技能 ID（未選擇時為 undefined）。 */
+  readonly skillDeityId?: string;
+  /** 目前技能 Deity 階級（Lv 20 起為 1，之後每 +10 級升 1 階，未選擇為 0）。 */
+  readonly skillDeityRank: number;
   readonly buffs: readonly BattleBuffState[];
 }
 
@@ -473,6 +477,8 @@ export interface BattleEndlessState {
 export interface BattleEndlessSummary {
   readonly startFloor: number;
   readonly highestClearedFloor: number;
+  /** 原作 `Gg(a).bestWave`：`clearedFloors > 0 ? startFloor + clearedFloors - 1 : 0`。 */
+  readonly bestWave?: number;
   readonly clearedFloors: number;
   readonly score: number;
   readonly pointsEarned: number;
@@ -675,6 +681,8 @@ export interface BattleInitConfig {
   readonly towerMaxFloor?: number;
   /** 無盡之塔永久強化與預設技能快照（僅 stageId === 'endless' 時生效） */
   readonly towerProgress?: TowerProgress;
+  /** 選用：塔連擊時間縮短秒數（預設 0，即原作 2026-12-02 bundle 的 `tS = 3` 秒；供連擊詛咒縮短測試與擴充） */
+  readonly towerComboDecayReductionSec?: number;
   /** 僅供整合測試指定角色開場主動技能（未設定時不影響正式遊戲） */
   readonly testInitialSkills?: readonly BattleTestInitialSkill[];
   /** 可注入決定性亂數 [0, 1)，測試可重現 */
@@ -701,6 +709,10 @@ export interface BattleSimulator {
   focusPickerOption(index: number): BattleState;
   /** 手動開啟累積升級（Bank）選單 */
   openBankedPicker(): BattleState;
+  /** 手動開啟 Lv 20 技能 Deity 進化選單（對齊 `Co.openSkillDeity()`） */
+  openSkillDeityPicker(): BattleState;
+  /** 選擇指定技能作為本局 Deity 進化對象（對齊 `Co.chooseSkillDeity(id)`） */
+  chooseSkillDeity(skillId: string): BattleState;
   /** 切換暫停／繼續（僅在 running 與 paused 間切換） */
   setPaused(paused: boolean): BattleState;
   /** 主動放棄本場戰鬥並產出失敗結算摘要 */
