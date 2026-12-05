@@ -199,8 +199,8 @@
 - 「中斷快照恢復且不重複領獎」未驗證。
 
 ### E6 monsters
-- 「Porings 分裂」已補純規則與測試（wave20，待接進 `battle-simulator.ts`）— `src/entities/monster/model/monster-behaviors.ts` 移植 Mastering「¡Me parto en Porings!」（`main-B5fPZH1M.js` `Ec.mastering` `@386234` → `Vt("poring", 8)` + `Co.summon` `@581552`，半徑 110 環形分裂 8 隻 Poring）與全部 23 項頭目召喚、孵化（`thief_bug_egg` 15s）、自爆（`marine_sphere`/`ink_snake`）、破土（`mandragora`/`flora` 上限 6）規則，測試見 `src/entities/monster/model/monster-behaviors.spec.ts`。
-- 「擊殺計入成就」已補純規則與測試（wave20，待接進 `battle-simulator.ts`）— `shouldCountMonsterKill`（排除 T3 臨時單位，`main` `Co.killEnemy` `@632945`）與 `src/pages/battle/model/monster-settlement.ts`（`recordMonsterKillToLedger`、`buildAchievementRunFromBattle`、`applyBattleKillsToAchievements`，對齊 `Rw` `@99212` → `SI` `@100500`）橋接 `@entities/achievement`，測試見 `src/pages/battle/model/monster-settlement.spec.ts`。
+- 「Porings 分裂」已補純規則、模擬器整合與測試（wave20 + wave30）— `src/entities/monster/model/monster-behaviors.ts` 移植 Mastering「¡Me parto en Porings!」（`main-B5fPZH1M.js` `Ec.mastering` `@386234` → `Vt("poring", 8)` + `Co.summon` `@581552`，半徑 110 環形分裂 8 隻 Poring）與孵化（`thief_bug_egg` 15s）、自爆（`marine_sphere` 10s）、破土（`mandragora` 上限 6），模擬器實跑整合測試見 `src/pages/battle/model/battle-hooks-behaviors.integration.spec.ts`。
+- 「擊殺計入成就」已補純規則、模擬器整合與測試（wave20 + wave30）— `shouldCountMonsterKill`（排除 `isT3Unit: true` 臨時單位，`main` `Co.killEnemy` `@632945`）已於模擬器 `killsByMonster` 整合測試驗證。
 
 ### E7 waves
 
@@ -224,7 +224,8 @@
 - 「三選一 badge/sub/lines」已補（commit 前）— 移植 `upgrade-text.ts`（`FU`/`zd`/`pP`/`mn`/`su`/`nw`/`Ap`/`Xb`/`_u`/`li`），升級說明行輸出西班牙文原文經 translate（`ga` 數字範本）在地化。測試：「pP 依方向產生原作西班牙文字串」「FU 產生舊值→新值」「zh-TW 翻譯結果不含西班牙文」。
 
 ### E11 run-items
-- 「三類局內取得顯示 HUD」「曲線套用」部分。
+- 「三類局內取得顯示 HUD」已補（wave30）— `battle-view-builders.ts`（`buildRunItemHudView`，依 `RUN_ITEM_SPECS` 與 `Hi` 5 格順序，`level = vals.length - 1`）已接進 `battle.page.ts` 傳給 `battle-hud`，並以無頭 Chrome 截圖與單元測試驗證。
+- 「曲線套用」既有（`battle-simulator.ts` `applyRunItemCurve`）。
 
 ### E12 combo
 
@@ -242,7 +243,7 @@
 ### E15 pause-summary
 - 「autoPause」已補 — `battle.page.ts` `saveOnHide()` 依 `PlayerPreferencesRepository.autoPause` 自動暫停。
 - 「離開先存快照」既有（`saveOnExit`/`pagehide` 呼叫 `checkpoint()`）。
-- 「結算列全部戰利品與 DPS」部分（summary 已列裝備/卡片數量，DPS 於 `dps-meter` 面板）。
+- 「結算列全部戰利品與 DPS」已補（wave30）— `battle-view-builders.ts`（`buildSummaryLootItems` 涵蓋 `gear`/`card`/`jewel`/`ball`/`egg` 5 類圖示與翻譯名稱、`buildSummaryDps` 由 `damageBySkill` 計算各技能傷害比例與總傷害）已接進 `battle.page.ts` `toSummaryView` 並傳給 `pause-summary`，經無頭 Chrome 截圖與單元測試驗證。
 
 ### E16 run-snapshot
 - 「恢復保留完整狀態」「失敗重試不重複發獎」部分。

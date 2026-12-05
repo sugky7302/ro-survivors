@@ -16,7 +16,6 @@ import { InputRouter } from '@shared/lib/input';
 import { fetchAssetManifest, resolveManifestMapUrl, resolveManifestItemIconUrl, resolveManifestIconUrl, type AssetManifest } from '@shared/lib/assets';
 import { CharacterRepository, type Character } from '@entities/character';
 import { getJob, getStartSkill, type JobId } from '@entities/job';
-import { getSpecialStageById, getStageById } from '@entities/stage';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
 import {
@@ -42,6 +41,12 @@ import { RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
+import {
+  buildRunItemHudView,
+  buildSummaryDps,
+  buildSummaryLootItems,
+  resolveBattleAreaName,
+} from '../model/battle-view-builders';
 import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
 import { STORY_MAPS } from '../model/story/story-data';
 import { resolveStageScript } from '../model/wave-spawner';
@@ -54,6 +59,7 @@ import {
   type BattleSimulator,
   type BattleSkillDamageEntry,
   type BattleState,
+  type BattleSummary,
 } from '../model/index';
 import { BattleScene } from '../lib/battle-scene';
 import { DemoBarComponent } from './demo-bar.component';
@@ -694,6 +700,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 由 getState() 建立 battle-hud view。 */
   private buildHudView(state: BattleState): BattleHudView {
     const player = state.player;
+    const runItemHud = buildRunItemHudView(player.runItems, this.manifest);
     return {
       hp: player.hp,
       maxHp: player.maxHp,
@@ -721,6 +728,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         };
       }),
       minimap: this.buildMinimapView(state),
+      ...runItemHud,
     };
   }
 
@@ -755,7 +763,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       facingX: state.player.facingX,
       facingY: state.player.facingY,
       imageUrl: this.minimapUrl,
-      areaName: getStageById(this.stageId)?.name ?? getSpecialStageById(this.stageId)?.name ?? this.mapId,
+      areaName: resolveBattleAreaName(this.stageId, this.mapId, (key) => this.translate.translate(key)),
       coordX: Math.floor(state.player.x / grid),
       coordY: Math.floor(bounds.height / grid - state.player.y / grid),
       dots,
@@ -875,8 +883,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.picker.set(this.state.pendingPicker);
   }
 
-  private toSummaryView(s: { victory: boolean; elapsedMs: number; levelReached: number; kills: number; bossKills: number; baseExpGained: number; jobExpGained: number; zenyEarned: number; kafraEarned: number; lootGear: readonly unknown[]; lootCards: readonly unknown[] } | null): PauseSummaryView | null {
+  private toSummaryView(s: BattleSummary | null): PauseSummaryView | null {
     if (!s) return null;
+    const translateFn = (key: string): string => this.translate.translate(key);
+    const lootItems = buildSummaryLootItems(s, this.manifest, translateFn);
+    const { dps, totalDamage } = buildSummaryDps(s.damageBySkill);
     return {
       victory: s.victory,
       elapsedMs: s.elapsedMs,
@@ -889,6 +900,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       kafraEarned: s.kafraEarned,
       lootGearCount: s.lootGear.length,
       lootCardCount: s.lootCards.length,
+      lootItems,
+      dps,
+      totalDamage,
     };
   }
 

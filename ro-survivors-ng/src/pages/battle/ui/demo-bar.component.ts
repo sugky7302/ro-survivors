@@ -12,13 +12,17 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { getJob, type JobId } from '@entities/job';
+import { TALENT_CATALOG } from '@entities/talent';
 import {
   TOWER_DEMO_SPEEDS,
   formatReplayClock,
+  towerUpgradeDefinition,
   type LocalTowerReplay,
   type TowerDemoSpeed,
 } from '@entities/tower';
 import { TranslatePipe } from '@shared/lib/i18n';
+import { getActiveSkillSpec } from '../model/index';
 
 @Component({
   selector: 'battle-demo-bar',
@@ -29,7 +33,7 @@ import { TranslatePipe } from '@shared/lib/i18n';
       <div class="demo-info">
         <b>{{ 'Demo' | translate }} #{{ replay().id }}</b>
         <span>
-          {{ replay().characterName }} · {{ replay().promotion ?? replay().job }}
+          {{ replay().characterName }} · {{ jobNameKey() | translate }}
         </span>
         <span class="muted">
           {{ replay().startedAt | date: 'short' }} ·
@@ -83,26 +87,43 @@ import { TranslatePipe } from '@shared/lib/i18n';
 
       @if (showBuild()) {
         <div class="demo-build">
-          <div class="db-sec">
+          <div class="db-sec db-head">
             <b>{{ replay().characterName }}</b>
-            <span>Lv {{ replay().build.level }} · Job Lv {{ replay().build.jobLevel }}</span>
+            <span>
+              {{ jobNameKey() | translate }} ·
+              {{ 'Nv {n}' | translate: { n: replay().build.level } }} ·
+              {{ 'Job {n}' | translate: { n: replay().build.jobLevel } }}
+            </span>
           </div>
           <div class="db-sec">
+            <h4>{{ 'Stats' | translate }}</h4>
             @for (stat of replay().build.stats | keyvalue; track stat.key) {
               <span class="db-chip">{{ stat.key.toUpperCase() }} {{ stat.value }}</span>
             }
           </div>
-          @if (replay().build.skills.length > 0) {
+          @if (talentEntries().length > 0) {
             <div class="db-sec">
-              @for (sk of replay().build.skills; track sk) {
-                <span class="db-chip">{{ sk }}</span>
+              <h4>{{ 'Talentos' | translate }}</h4>
+              @for (tal of talentEntries(); track tal.id) {
+                <span class="db-chip">
+                  {{ tal.nameKey | translate }} <b>{{ tal.rank }}/{{ tal.maxRank }}</b>
+                </span>
               }
             </div>
           }
-          @if ((replay().build.towerUps | keyvalue).length > 0) {
+          @if (skillEntries().length > 0) {
             <div class="db-sec">
-              @for (up of replay().build.towerUps | keyvalue; track up.key) {
-                <span class="db-chip">{{ up.key }} +{{ up.value }}</span>
+              <h4>{{ 'Skills de la torre' | translate }}</h4>
+              @for (sk of skillEntries(); track sk.id) {
+                <span class="db-chip">{{ sk.nameKey | translate }}</span>
+              }
+            </div>
+          }
+          @if (towerUpgradeEntries().length > 0) {
+            <div class="db-sec">
+              <h4>{{ 'Mejoras de la torre' | translate }}</h4>
+              @for (up of towerUpgradeEntries(); track up.id) {
+                <span class="db-chip">{{ up.nameKey | translate }} <b>{{ up.rank }}</b></span>
               }
             </div>
           }
@@ -204,6 +225,13 @@ import { TranslatePipe } from '@shared/lib/i18n';
       align-items: center;
     }
 
+    .db-sec h4 {
+      margin: 0 4px 0 0;
+      font-size: 11px;
+      color: #9fb4e8;
+      font-weight: 800;
+    }
+
     .db-chip {
       padding: 2px 7px;
       border-radius: 999px;
@@ -234,6 +262,44 @@ export class DemoBarComponent {
     if (total <= 0) return 0;
     return Math.min(100, Math.max(0, (this.tick() / total) * 100));
   });
+
+  /** 依原作 `i9(a)` 解析轉職職業名、技能名、天賦名與塔強化翻譯鍵。 */
+  readonly jobNameKey = computed(() => {
+    const r = this.replay();
+    const id = (r.promotion ?? r.job) as JobId;
+    return getJob(id)?.name ?? r.promotion ?? r.job;
+  });
+
+  readonly skillEntries = computed(() =>
+    this.replay().build.skills.map((id) => ({
+      id,
+      nameKey: getActiveSkillSpec(id)?.name ?? id,
+    })),
+  );
+
+  readonly towerUpgradeEntries = computed(() =>
+    Object.entries(this.replay().build.towerUps)
+      .filter(([, rank]) => rank > 0)
+      .map(([id, rank]) => ({
+        id,
+        nameKey: towerUpgradeDefinition(id)?.nameKey ?? id,
+        rank,
+      })),
+  );
+
+  readonly talentEntries = computed(() =>
+    Object.entries(this.replay().build.talents)
+      .filter(([, rank]) => rank > 0)
+      .map(([id, rank]) => {
+        const node = TALENT_CATALOG[id];
+        return {
+          id,
+          nameKey: node?.name ?? id,
+          rank,
+          maxRank: node?.maxRank ?? rank,
+        };
+      }),
+  );
 
   @HostListener('window:keydown', ['$event'])
   protected onKey(event: KeyboardEvent): void {
