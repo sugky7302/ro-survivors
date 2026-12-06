@@ -22,11 +22,11 @@
 | `03-characters` | 個人資訊列：原作含圓形頭像＋右下 `✎` 編輯徽章與藍色漸層標題條（`訪客 角色 1/15`）；新版為方形白底框且無漸層標題條，行動版頭像與卡片分離並把主標題擠到下方。 | 中 | `#profile-bar`, `#pb-portrait`, `.pb-edit`, `.pb-panel`, `.pb-name` | `src/widgets/profile-bar`、`src/pages/character-select` | 待修 |
 | `03-characters` | 視窗上方 `RO Survivors` 標誌在桌面版過小、純黑 `RO` 且部分被 `.select-window` 遮住；匯出／匯入存檔鈕原作靠左、新版靠右；空格原作有斜線條紋與「空欄位」，新版為純色與「空」。 | 低 | `#charselect .brand`, `#save-transfer-actions`, `#slots .slot.empty` | `src/pages/character-select`、`src/features/save-transfer` | 待修 |
 | `04-options` | 原作使用自訂圓角撥桿（toggle switch）、圓角卡片列、膠囊分頁，並把「恢復預設值」放在頁尾左側；新版使用瀏覽器原生 checkbox、扁平分隔線，且把「恢復預設值」放在內容區內。 | 中 | `#options .opt-row`, `.opt-switch`, `#opt-defaults` | `src/widgets/options`、`src/features/settings` | 待修 |
-| `05-charcreate` | `zh-TW` 語系下性別按鈕未翻譯，顯示西文 `♂ Hombre` / `♀ Mujer`（原作顯示 `♂ 男性` / `♀ 女性`）。 | 高 | `#charcreate [data-gender]` | `src/features/character-create`、`src/shared/lib/i18n` | 待修 |
-| `05-charcreate` | 職業按鈕缺少職業圖示（原作每格皆有職業技能圖示與鎖頭樣式，新版僅純文字按鈕）。 | 高 | `#cc-jobs` | `src/features/character-create` | 待修 |
-| `05-charcreate` | 左側職業說明框缺少基礎數值（`HP 130 · 速度 150 · 護甲 1`）、招牌技能圖示與完整職業技能圖示列；新版僅有一句文字簡介。 | 高 | `#cc-jobinfo.info-panel` | `src/features/character-create` | 待修 |
-| `05-charcreate` | 素質分配列缺少主屬性星標（`STR ★`）、主屬性說明與下點所需費用（`費用 2` / `coste 2`）。 | 高 | `#cc-stats .cc-stat`, `.cc-stat-cost`, `.cc-main-note` | `src/features/character-create` | 待修 |
-| `05-charcreate` | 行動版（390×844）角色預覽區高度不足，腳部與靴子遭裁切；髮型計數缺少總數（原作 `1 / 64`，新版 `1`），預覽框缺少藍色漸層背景框。 | 中 | `#cc-preview`, `#cc-hair` | `src/features/character-create` | 待修 |
+| `05-charcreate` | `zh-TW` 語系下性別按鈕未翻譯，顯示西文 `♂ Hombre` / `♀ Mujer`（原作顯示 `♂ 男性` / `♀ 女性`）。 | 高 | `#charcreate [data-gender]` | `src/features/character-create`、`src/shared/lib/i18n` | 已修 |
+| `05-charcreate` | 職業按鈕缺少職業圖示（原作每格皆有職業技能圖示與鎖頭樣式，新版僅純文字按鈕）。 | 高 | `#cc-jobs` | `src/features/character-create` | 已修 |
+| `05-charcreate` | 左側職業說明框缺少基礎數值（`HP 130 · 速度 150 · 護甲 1`）、招牌技能圖示與完整職業技能圖示列；新版僅有一句文字簡介。 | 高 | `#cc-jobinfo.info-panel` | `src/features/character-create` | 已修 |
+| `05-charcreate` | 素質分配列缺少主屬性星標（`STR ★`）、主屬性說明與下點所需費用（`費用 2` / `coste 2`）。 | 高 | `#cc-stats .cc-stat`, `.cc-stat-cost`, `.cc-main-note` | `src/features/character-create` | 已修 |
+| `05-charcreate` | 行動版（390×844）角色預覽區高度不足，腳部與靴子遭裁切；髮型計數缺少總數（原作 `1 / 64`，新版 `1`），預覽框缺少藍色漸層背景框。 | 中 | `#cc-preview`, `#cc-hair` | `src/features/character-create` | 已修 |
 | `06-plaza` | 缺少上方中央地名橫幅（`普隆德拉 / 噴泉廣場`）以及每位 NPC 頭上的浮動名稱標籤。 | 高 | `#lobby-place`, `#lobby-labels`, `.lobby-name` | `src/pages/plaza` | 待修 |
 | `06-plaza` | 操作按鈕位置與快捷鍵：原作在**右上角**並標註快捷鍵（`角色 C`、`切換角色 X`、`⚙ Esc`）；新版放在**左下角**且無快捷鍵徽章。 | 中 | `#lobby-actions`, `#lobby-char`, `#lobby-switch`, `#lobby-options` | `src/pages/plaza` | 待修 |
 | `06-plaza` | 廣場鏡頭縮放距離較遠，且右上角額外加入小地圖（原作廣場鏡頭較近且無小地圖）。 | 中 | `main-B5fPZH1M.js` 廣場鏡頭 `targetZoom` 與 `#lobby-ui` | `src/pages/plaza` | 待修 |

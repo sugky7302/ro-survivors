@@ -4,6 +4,7 @@
       <div class="create-body">
         <div class="preview-col">
           <app-character-preview
+            id="cc-preview"
             [job]="job()"
             [look]="look()"
             [direction]="direction()"
@@ -33,13 +34,50 @@
               ⟳
             </button>
           </div>
-          <p class="info-panel">{{ description() | translate }}</p>
+          @if (selectedJob(); as currentJob) {
+            <div id="cc-jobinfo" class="info-panel">
+              <b>{{ currentJob.name | translate }}</b> — {{ currentJob.desc | translate }}<br />
+              HP <b>{{ currentJob.hp }}</b> · {{ 'Velocidad' | translate }}
+              <b>{{ currentJob.speed }}</b> · {{ 'Armadura' | translate }}
+              <b>{{ currentJob.armor }}</b><br />
+              {{ 'Empieza con el ataque de su arma' | translate }} ·
+              {{ 'Emblemática' | translate }}:
+              @if (startSkill(); as start) {
+                @if (iconUrl(start.icon); as url) {
+                  <img
+                    class="tree-icon"
+                    [src]="url"
+                    [alt]="start.name | translate"
+                    [attr.title]="start.name | translate"
+                  />
+                }
+                <b>{{ start.name | translate }}</b>
+              }
+              ({{ 'en la 1.ª subida' | translate }})
+              @if (jobSkills().length) {
+                <div class="tree">
+                  <span>{{ 'Habilidades' | translate }}</span>
+                  @for (skill of jobSkills(); track skill.id) {
+                    @if (iconUrl(skill.icon); as url) {
+                      <img
+                        class="tree-icon"
+                        [src]="url"
+                        [alt]="skill.name | translate"
+                        [attr.title]="skill.name | translate"
+                      />
+                    }
+                  }
+                </div>
+              }
+            </div>
+          }
         </div>
         <div class="form-col">
           <label class="field"
             >{{ 'Nombre' | translate }}
             <input
               #nameInput
+              id="cc-name"
               type="text"
               maxlength="16"
               autocomplete="off"
@@ -51,46 +89,54 @@
           </label>
           <fieldset class="field">
             <legend>{{ 'Sexo' | translate }}</legend>
-            <div class="button-wrap">
+            <div class="seg">
               <button
                 roButton
                 size="small"
                 type="button"
+                data-gender="m"
                 [active]="look().gender === 'm'"
                 [attr.aria-pressed]="look().gender === 'm'"
                 (click)="updateLook({ ...look(), gender: 'm' })"
               >
-                ♂ {{ 'Hombre' | translate }}
+                {{ '♂ Hombre' | translate }}
               </button>
               <button
                 roButton
                 size="small"
                 type="button"
+                data-gender="f"
                 [active]="look().gender === 'f'"
                 [attr.aria-pressed]="look().gender === 'f'"
                 (click)="updateLook({ ...look(), gender: 'f' })"
               >
-                ♀ {{ 'Mujer' | translate }}
+                {{ '♀ Mujer' | translate }}
               </button>
             </div>
           </fieldset>
           <fieldset class="field">
             <legend>{{ 'Job' | translate }}</legend>
-            <div class="button-wrap">
+            <div id="cc-jobs">
               @for (entry of jobs; track entry.id) {
                 <button
                   roButton
-                  size="small"
                   type="button"
-                  [disabled]="locked(entry.id)"
+                  class="job-btn"
+                  [class.locked]="locked(entry.id)"
                   [active]="entry.id === job()"
                   [attr.aria-pressed]="entry.id === job()"
+                  [attr.aria-disabled]="locked(entry.id) ? 'true' : null"
+                  [attr.title]="jobTitle(entry.id)"
+                  [attr.data-job]="entry.id"
                   (click)="chooseJob(entry.id)"
                 >
-                  @if (locked(entry.id)) {
-                    <span aria-hidden="true">🔒</span>
+                  @if (jobIconUrl(entry.id); as url) {
+                    <img [src]="url" alt="" />
                   }
-                  {{ label(entry.id) | translate }}
+                  <span>{{ label(entry.id) | translate }}</span>
+                  @if (locked(entry.id)) {
+                    <i class="job-lock" aria-hidden="true">🔒</i>
+                  }
                 </button>
               }
             </div>
@@ -107,7 +153,7 @@
               >
                 ◀
               </button>
-              <span>{{ look().hair }}</span>
+              <span id="cc-hair">{{ hairCounter() }}</span>
               <button
                 roButton
                 size="small"
@@ -121,12 +167,13 @@
           </fieldset>
           <fieldset class="field">
             <legend>{{ 'Color de pelo' | translate }}</legend>
-            <div class="swatches">
+            <div id="cc-haircolors" class="swatches">
               @for (row of hairSwatches(); track row) {
                 <button
                   roButton
                   size="small"
                   type="button"
+                  class="swatch"
                   [active]="look().hairColor === row"
                   [attr.aria-pressed]="look().hairColor === row"
                   [attr.aria-label]="swatchLabel(row) | translate: { n: row }"
@@ -139,12 +186,13 @@
           </fieldset>
           <fieldset class="field">
             <legend>{{ 'Color de ropa' | translate }}</legend>
-            <div class="swatches">
+            <div id="cc-clothcolors" class="swatches">
               @for (row of clothSwatches(); track row) {
                 <button
                   roButton
                   size="small"
                   type="button"
+                  class="swatch"
                   [active]="look().cloth === row"
                   [attr.aria-pressed]="look().cloth === row"
                   [attr.aria-label]="swatchLabel(row, true) | translate: { n: row }"
@@ -156,19 +204,30 @@
             </div>
           </fieldset>
           <fieldset class="field">
-            <legend>
-              {{ 'Estadísticas' | translate }} · {{ 'Puntos restantes:' | translate }}
-              <b>{{ statPoints() }}</b>
+            <legend class="cc-stats-legend">
+              <span>{{ 'Estadísticas' | translate }}</span>
+              <span class="cc-stat-left">
+                {{ 'Puntos restantes:' | translate }}
+                <b id="cc-stat-left">{{ statPoints() }}</b>
+              </span>
             </legend>
-            <div class="cc-stats">
+            <div id="cc-stats" class="cc-stats">
               @for (stat of primaryStats; track stat) {
-                <div>
-                  <b>{{ stat.toUpperCase() | translate }}</b>
+                <div
+                  class="cc-stat"
+                  [class.main]="isMainStat(stat)"
+                  [attr.data-uid]="'stat-' + stat"
+                >
+                  <b>
+                    {{ stat.toUpperCase() | translate }}@if (isMainStat(stat)) {
+                      <i aria-hidden="true">★</i>
+                    }
+                  </b>
                   <button
                     roButton
                     size="small"
                     type="button"
-                    [disabled]="stats()[stat] <= 1"
+                    [disabled]="stats()[stat] <= statMin"
                     [attr.aria-label]="stat.toUpperCase() + ' −'"
                     (click)="changeStat(stat, -1)"
                   >
@@ -185,8 +244,18 @@
                   >
                     +
                   </button>
+                  <small class="cc-stat-cost">
+                    @if (stats()[stat] < statMax) {
+                      {{ 'coste' | translate }} {{ statCost(stat) }}
+                    } @else {
+                      {{ 'máx.' | translate }}
+                    }
+                  </small>
                 </div>
               }
+              <div class="cc-main-note">
+                <i aria-hidden="true">★</i> {{ mainStatNote() }}
+              </div>
             </div>
           </fieldset>
           @if (assetError()) {
@@ -197,8 +266,8 @@
               </button>
             </p>
           }
-          @if (error() || storageError()) {
-            <p class="error" role="alert">{{ error() || storageError() | translate }}</p>
+          @if (displayError()) {
+            <p id="cc-error" class="error" role="alert">{{ displayError() }}</p>
           }
         </div>
       </div>

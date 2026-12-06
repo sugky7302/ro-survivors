@@ -24,7 +24,7 @@ export type PreviewAction = 'idle' | 'walk' | 'ready' | 'attack' | 'cast' | 'sit
   template:
     '<canvas #canvas [attr.width]="width()" [attr.height]="height()" aria-hidden="true"></canvas>',
   styles:
-    ':host,canvas { display:block; max-inline-size:100%; } canvas { image-rendering:pixelated; }',
+    ':host,canvas { display:block; max-inline-size:100%; max-block-size:100%; } canvas { image-rendering:pixelated; object-fit:contain; }',
 })
 export class CharacterPreviewComponent {
   readonly look = input.required<CharacterLook>();

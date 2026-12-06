@@ -20,6 +20,9 @@ import {
   PRIMARY_STATS,
   remainingStatPoints,
   rollStartingStats,
+  STAT_MAXIMUM,
+  STAT_MINIMUM,
+  statUpgradeCost,
 } from '@entities/character';
 import type {
   CharacterDraft,
@@ -28,9 +31,11 @@ import type {
   CharacterV1,
   PrimaryStat,
 } from '@entities/character';
-import { getJob } from '@entities/job';
-import { AssetManifestService, getDyeDefinitions } from '@shared/lib/assets';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { getJob, type JobDef, type JobScaling } from '@entities/job';
+import { getJobSkillPool, getSkill, type SkillDef } from '@entities/skill';
+import { findSecretJobStage } from '@entities/stage';
+import { AssetManifestService, getDyeDefinitions, resolveManifestIconUrl } from '@shared/lib/assets';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import {
   clothChoices,
@@ -57,6 +62,23 @@ const nameErrors = {
   'duplicate-name': 'Ya existe un personaje con ese nombre.',
 };
 
+/** 依原作 eG：由職業攻擊類型決定主屬性。 */
+const SCALING_MAIN_STAT: Readonly<Record<JobScaling, PrimaryStat>> = {
+  melee: 'str',
+  ranged: 'dex',
+  magic: 'int',
+};
+
+/** 依原作 Dd：服事依二轉路線同時標記 INT 與 STR。 */
+const SPECIAL_MAIN_STATS: Readonly<
+  Partial<Record<CharacterJobId, { readonly stats: readonly PrimaryStat[]; readonly noteKey: string }>>
+> = {
+  acolyte: {
+    stats: ['int', 'str'],
+    noteKey: 'Daño del Acolyte: INT camino de Priest, STR camino de Monk.',
+  },
+};
+
 @Component({
   selector: 'app-character-create',
   imports: [
@@ -80,6 +102,7 @@ export class CharacterCreateComponent {
   readonly cancelled = output<void>();
 
   private readonly assets = inject(AssetManifestService);
+  private readonly i18n = inject(TranslateService);
   private readonly destroy = inject(DestroyRef);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -89,11 +112,52 @@ export class CharacterCreateComponent {
   protected readonly stats = signal(initialStats());
   protected readonly name = signal('');
   protected readonly error = signal('');
+  protected readonly lockedJobError = signal<CharacterJobId | null>(null);
   protected readonly direction = signal(0);
   protected readonly actionIndex = signal(0);
   protected readonly action = computed(() => actions[this.actionIndex()]);
   protected readonly primaryStats = PRIMARY_STATS;
+  protected readonly statMin = STAT_MINIMUM;
+  protected readonly statMax = STAT_MAXIMUM;
   protected readonly statPoints = computed(() => remainingStatPoints(1, this.stats()));
+
+  protected readonly selectedJob = computed<JobDef | undefined>(() => getJob(this.job()));
+  protected readonly startSkill = computed<SkillDef | undefined>(() => {
+    const startId = this.selectedJob()?.start;
+    return startId ? getSkill(startId) : undefined;
+  });
+  protected readonly jobSkills = computed<readonly SkillDef[]>(() =>
+    getJobSkillPool(this.job())
+      .map((id) => getSkill(id))
+      .filter((skill): skill is SkillDef => skill !== undefined && (skill.kind === 'basic' || skill.kind === 'active')),
+  );
+  protected readonly mainStats = computed<readonly PrimaryStat[]>(() => {
+    const special = SPECIAL_MAIN_STATS[this.job()];
+    if (special) return special.stats;
+    const scaling = this.selectedJob()?.scaling ?? 'melee';
+    return [SCALING_MAIN_STAT[scaling]];
+  });
+  protected readonly mainStatNote = computed(() => {
+    const jobId = this.job();
+    const special = SPECIAL_MAIN_STATS[jobId];
+    if (special) return this.i18n.translate(special.noteKey);
+    const stat = this.mainStats()[0].toUpperCase();
+    const jobName = this.i18n.translate(this.label(jobId));
+    return this.i18n.translate('{stat}: de ella sale el daño del {job}.', { stat, job: jobName });
+  });
+  protected readonly hairList = computed(() => hairChoices(this.assets.manifest(), this.look().gender));
+  protected readonly hairCounter = computed(() => {
+    const list = this.hairList();
+    const index = list.indexOf(this.look().hair);
+    return `${(index >= 0 ? index : 0) + 1} / ${list.length}`;
+  });
+  protected readonly displayError = computed(() => {
+    const lockedJob = this.lockedJobError();
+    if (lockedJob) return `🔒 ${this.lockReason(lockedJob)}`;
+    const raw = this.error() || this.storageError();
+    return raw ? this.i18n.translate(raw) : '';
+  });
+
   protected readonly hairPart = computed(
     () => this.assets.manifest()?.characters.heads[this.look().gender]?.[String(this.look().hair)],
   );
@@ -134,14 +198,49 @@ export class CharacterCreateComponent {
     return getJob(this.job())?.desc ?? '';
   }
 
+  protected iconUrl(iconId: string | undefined): string | null {
+    const manifest = this.assets.manifest();
+    if (!manifest?.icons || !iconId) return null;
+    return resolveManifestIconUrl(manifest, iconId, this.assets.base());
+  }
+
+  protected jobIconUrl(jobId: CharacterJobId): string | null {
+    const startId = getJob(jobId)?.start;
+    const iconId = startId ? getSkill(startId)?.icon : undefined;
+    return this.iconUrl(iconId);
+  }
+
   protected locked(job: CharacterJobId): boolean {
     return this.jobs.some(
       (entry) => entry.id === job && entry.tier === 'extended' && !this.unlocks().includes(job),
     );
   }
 
+  protected lockReason(jobId: CharacterJobId): string {
+    const jobName = this.i18n.translate(this.label(jobId));
+    const stage = findSecretJobStage(jobId);
+    if (stage) {
+      return this.i18n.translate('{job} se desbloquea con un secreto de {stage}', {
+        job: jobName,
+        stage: this.i18n.translate(stage.name),
+      });
+    }
+    return this.i18n.translate('{job} se desbloquea con un secreto', { job: jobName });
+  }
+
+  protected jobTitle(jobId: CharacterJobId): string {
+    if (this.locked(jobId)) return this.lockReason(jobId);
+    return this.i18n.translate(getJob(jobId)?.desc ?? '');
+  }
+
   protected chooseJob(job: CharacterJobId): void {
-    if (this.locked(job)) return;
+    if (this.locked(job)) {
+      this.error.set('');
+      this.lockedJobError.set(job);
+      return;
+    }
+    this.error.set('');
+    this.lockedJobError.set(null);
     this.job.set(job);
     this.updateLook(this.look());
   }
@@ -152,7 +251,7 @@ export class CharacterCreateComponent {
 
   protected stepHair(step: number): void {
     const look = this.look();
-    const choices = hairChoices(this.assets.manifest(), look.gender);
+    const choices = this.hairList();
     const index = (choices.indexOf(look.hair) + step + choices.length) % choices.length;
     this.updateLook({ ...look, hair: choices[index] });
   }
@@ -174,12 +273,22 @@ export class CharacterCreateComponent {
     this.actionIndex.update((index) => (index + 1) % actions.length);
   }
 
+  protected isMainStat(stat: PrimaryStat): boolean {
+    return this.mainStats().includes(stat);
+  }
+
+  protected statCost(stat: PrimaryStat): number {
+    return statUpgradeCost(this.stats()[stat]);
+  }
+
   protected canRaise(stat: PrimaryStat): boolean {
     return canRaiseStat(1, this.stats(), stat);
   }
 
   protected changeStat(stat: PrimaryStat, step: -1 | 1): void {
-    if (step === 1 ? !this.canRaise(stat) : this.stats()[stat] <= 1) return;
+    if (step === 1 ? !this.canRaise(stat) : this.stats()[stat] <= this.statMin) return;
+    this.error.set('');
+    this.lockedJobError.set(null);
     this.stats.update((stats) => ({ ...stats, [stat]: stats[stat] + step }));
   }
 
@@ -191,6 +300,8 @@ export class CharacterCreateComponent {
     const gender = choose(['m', 'f'] as const);
     const hair = choose(hairChoices(manifest, gender).slice(0, 30));
     const next = { gender, hair, hairColor: 0, cloth: 0 };
+    this.error.set('');
+    this.lockedJobError.set(null);
     this.job.set(job);
     this.updateLook({
       ...next,
@@ -209,6 +320,7 @@ export class CharacterCreateComponent {
     event.preventDefault();
     const name = this.name();
     const error = characterNameError(name, this.characters());
+    this.lockedJobError.set(null);
     this.error.set(error ? nameErrors[error] : '');
     if (error || this.locked(this.job()) || this.busy() || this.assetError()) return;
     this.created.emit({
