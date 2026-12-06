@@ -676,8 +676,17 @@ interface CardSlotVm {
     .r4 { color: #c96c0e; }
     .r5 { color: #c4232c; }
 
-    @media (max-width: 720px) {
-      .equip-layout,
+    @media (max-width: 700px) {
+      .equip-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6px;
+      }
+      .equip-center {
+        width: auto;
+        grid-column: 1 / -1;
+        order: -1;
+        height: 180px;
+      }
       .eq-work {
         grid-template-columns: 1fr;
       }
