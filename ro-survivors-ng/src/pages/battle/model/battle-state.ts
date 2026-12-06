@@ -547,6 +547,16 @@ export type BattleEvent =
     }
   | { readonly type: 'sfx'; readonly sound: string; readonly volume?: number }
   | {
+      readonly type: 'speech';
+      readonly x: number;
+      readonly y: number;
+      readonly textKey: string;
+      readonly emote?: number;
+      readonly sound?: string;
+      readonly durationMs?: number;
+      readonly fadeMs?: number;
+    }
+  | {
       readonly type: 'skill_cast';
       readonly skillId: string;
       readonly x: number;

@@ -43,6 +43,17 @@ import type { DeityDash, DeityVending, SkillPoint } from './skill-execution-host
 import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
 import { nearestWalkablePoint } from './nearest-walkable';
 import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
+import {
+  PET_SPEECH,
+  PET_SPEECH_SOUNDS,
+  createPetSpeechState,
+  petSpeechDeath,
+  petSpeechGreeting,
+  petSpeechHurt,
+  petSpeechKill,
+  type PetSpeechEvent,
+  type PetSpeechState,
+} from './pet-speech';
 import { STORY_BOSS_HP } from './story/story-data';
 import {
   BLEED_HEAL_CAP_PER_SEC_PCT,
@@ -260,6 +271,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private config!: BattleInitConfig;
   private rng: () => number = Math.random;
   private seed = 0;
+  private petRng: () => number = Math.random;
+  private petSpeech: PetSpeechState = createPetSpeechState();
   private difficulty!: DifficultyConfig;
   private mapBounds: BattleMapBounds = DEFAULT_MAP_BOUNDS;
   private waveState!: WaveSpawnerState;
@@ -386,6 +399,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.config = config;
     this.rng = config.rng ?? Math.random;
     this.seed = config.seed ?? 0;
+    // 寵物發言用獨立 RNG（原作 JH.say 用 oa()，不消耗戰鬥 RNG）。
+    this.petRng = createMulberry32((this.seed ^ 0x6d2b79f5) >>> 0);
+    this.petSpeech = createPetSpeechState();
     this.difficulty = normalizeDifficulty({ ...config.difficulty });
 
     const script = resolveStageScript(config.stageId);
@@ -552,6 +568,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
           this.skillSlots.push(id);
         }
       }
+    }
+
+    // 7. 寵物發言（原作 schedule(1.2, () => petTalk.start())）
+    if (this.config.character.pet) {
+      const petId = this.config.character.pet;
+      const sound = PET_SPEECH_SOUNDS[petId];
+      this.scheduled.push({
+        delayMs: 1200,
+        fn: () => {
+          const speech = petSpeechGreeting(this.petSpeech, this.elapsedMs, this.dead, this.petRng, sound);
+          if (speech) this.emitPetSpeech(speech);
+        },
+      });
     }
 
     return this.getState();
@@ -2806,6 +2835,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
     entry.byPart[part] = (entry.byPart[part] ?? 0) + effectiveDamage;
   }
 
+  private emitPetSpeech(speech: PetSpeechEvent): void {
+    this.events.push({
+      type: 'speech',
+      x: this.playerX - 30,
+      y: this.playerY + 10,
+      textKey: speech.textKey,
+      emote: speech.emote,
+      ...(speech.sound ? { sound: speech.sound } : {}),
+      durationMs: PET_SPEECH.bubbleDurationMs,
+      fadeMs: PET_SPEECH.bubbleFadeMs,
+    });
+  }
+
   private killMonster(monster: RuntimeMonster): void {
     if (monster.dead) return;
     monster.dead = true;
@@ -2830,6 +2872,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     this.kills += 1;
+    if (this.config.character.pet) {
+      const speech = petSpeechKill(this.petSpeech, this.elapsedMs, this.petRng);
+      if (speech) this.emitPetSpeech(speech);
+    }
     if (shouldCountMonsterKill(monster.defId, monster.isT3Unit)) {
       this.killsByMonster[monster.defId] = (this.killsByMonster[monster.defId] ?? 0) + 1;
     }
@@ -3106,6 +3152,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (hpDamage > 0) {
       this.hp -= hpDamage;
       this.hitFlashMs = 150;
+      if (this.config.character.pet) {
+        const speech = petSpeechHurt(this.petSpeech, this.hp + hpDamage, this.hp, this.stats.maxHp, this.elapsedMs, this.petRng);
+        if (speech) this.emitPetSpeech(speech);
+      }
       this.events.push({
         type: 'damage',
         x: this.playerX,
@@ -3160,6 +3210,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.hp = 0;
       this.dead = true;
       this.deathTimerMs = DEATH_TRANSITION_SEC * 1000;
+      if (this.config.character.pet) {
+        this.emitPetSpeech(petSpeechDeath(this.petSpeech, this.elapsedMs, this.petRng));
+      }
     }
   }
 
