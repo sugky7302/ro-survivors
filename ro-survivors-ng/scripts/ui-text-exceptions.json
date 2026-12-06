@@ -55,14 +55,6 @@
       "text:·  DPS": 2
     }
   },
-  "src/widgets/stage-select/ui/stage-select-dialog.component.ts": {
-    "reason": "動態模板片段（Lv/HP/DMG/EXP/GS/Tier 待抽 key）",
-    "values": {
-      "text:· GS": 1,
-      "text:· Lv  · Tier": 1,
-      "text:Lv  · HP  · DMG  · EXP": 1
-    }
-  },
   "src/widgets/wiki/ui/wiki-dialog.component.ts": {
     "reason": "Wiki 內容移植未完成（待 wave31 補章節後移除）",
     "values": {
