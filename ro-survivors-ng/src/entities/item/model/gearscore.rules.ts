@@ -230,7 +230,7 @@ export function scoreItemIntrinsic(
   if (!def) return 0;
   const fallbackTier = options?.fallbackTier ?? 1;
 
-  const bonusScore = getGearStatEffects(instance, fallbackTier).reduce(
+  const bonusScore = getGearStatEffects(instance, fallbackTier, false).reduce(
     (sum, effect) => sum + scoreStatEffect(effect, jobOrScaling),
     0,
   );

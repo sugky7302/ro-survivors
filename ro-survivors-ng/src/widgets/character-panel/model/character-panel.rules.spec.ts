@@ -78,6 +78,7 @@ describe('widgets/character-panel 純規則', () => {
     expect(derived.maxHp).toBe(133);
     expect(derived.atk).toBe(51);
     expect(derived.powerMelee).toBeCloseTo(1.49, 2);
+    expect(computeCharacterGearScore(char, stash)).toBe(63);
   });
   it('計算裝備分數與衍生實戰屬性', () => {
     const char = { ...makeChar(), equipped: { weapon: 'w1', armor: 'a1' } };

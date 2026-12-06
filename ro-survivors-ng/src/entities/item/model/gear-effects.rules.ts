@@ -27,6 +27,7 @@ export function getGearStatEffects(
     readonly affixes?: readonly unknown[];
   },
   fallbackTier: ItemTier = 1,
+  roundPrimary = true,
 ): ItemStatEffect[] {
   const def = EQUIPMENT_CATALOG[instance.itemId];
   if (!def) return [];
@@ -38,7 +39,7 @@ export function getGearStatEffects(
     const refined = effect.value * refineMult;
     effects.push({
       stat: effect.stat,
-      value: PRIMARY_STAT_KEYS.has(effect.stat) ? Math.round(refined) : refined,
+      value: roundPrimary && PRIMARY_STAT_KEYS.has(effect.stat) ? Math.round(refined) : refined,
     });
   };
 
