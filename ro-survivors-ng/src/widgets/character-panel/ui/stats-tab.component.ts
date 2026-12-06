@@ -116,6 +116,12 @@ interface DerivedRowVm {
       </section>
     </div>
 
+    <div class="stat-strip">
+      @for (row of summaryStrip(); track row.labelKey) {
+        <div class="stat-chip"><span>{{ row.labelKey | translate }}</span><b>{{ row.text }}</b></div>
+      }
+    </div>
+
     <div class="btn-row cp-reset-row">
       <span class="muted">
         {{ '+: subir · Clic derecho en +: subir 10 · −: bajar' | translate }}
@@ -284,6 +290,33 @@ interface DerivedRowVm {
       align-items: center;
     }
 
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .stat-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--ro-panel);
+      border: 1px solid var(--ro-line);
+      font-size: var(--fs-xs);
+    }
+
+    .stat-chip span {
+      color: var(--ro-muted);
+      font-weight: 700;
+    }
+
+    .stat-chip b {
+      color: var(--ro-blue-3);
+    }
+
     .muted {
       font-size: var(--fs-xs);
       color: var(--ro-muted);
@@ -314,10 +347,11 @@ export class StatsTabComponent {
 
   readonly derivedList = computed<readonly DerivedRowVm[]>(() => {
     const d = this.derived();
-    const rawHaste = d.haste / 100;
+    const rawHaste = d.haste;
+    const hasteText = Math.round(rawHaste * 1000) / 10;
     const coolPct = rawHaste > 0 ? Math.round((1 - 1 / (1 + rawHaste)) * 1000) / 10 : 0;
     const dex = this.totals().primary.dex;
-    const castHaste = d.castHaste / 100;
+    const castHaste = d.castHaste;
     const singleCast = castTimeSeconds(2, 'single', dex, castHaste);
     const areaCast = castTimeSeconds(5, 'area', dex, castHaste);
     const fmtSec = (v: number): string => (v > 0 ? `${Math.round(v * 100) / 100} s` : this.i18n.translate('instantáneo'));
@@ -327,11 +361,34 @@ export class StatsTabComponent {
       { labelKey: 'ATK cuerpo a cuerpo', text: `${d.atk} (×${d.powerMelee})` },
       { labelKey: 'ATK a distancia', text: `${d.atkRanged} (×${d.powerRanged})` },
       { labelKey: 'MATK', text: `${d.matk} (×${d.powerMagic})` },
-      { labelKey: 'Celeridad', text: `${d.haste} (-${coolPct}% ${this.i18n.translate('de enfriamiento')})` },
+      { labelKey: 'Celeridad', text: `${hasteText} (-${coolPct}% ${this.i18n.translate('de enfriamiento')})` },
       { labelKey: 'Crítico', text: `${d.critChancePct}%` },
       { labelKey: 'Casteo máx. (un objetivo)', text: fmtSec(singleCast) },
       { labelKey: 'Casteo máx. (zonal)', text: fmtSec(areaCast) },
     ];
+  });
+
+  readonly summaryStrip = computed<readonly DerivedRowVm[]>(() => {
+    const d = this.derived();
+    const pct = (v: number): string => `${Math.round(v)}%`;
+    const rawHaste = d.haste;
+    const coolInt = Math.round((1 - 1 / (1 + Math.max(0, rawHaste))) * 100);
+    const rawCast = d.castHaste;
+    const castCool = Math.round((1 - 1 / (1 + Math.max(0, rawCast))) * 100);
+    const rows: DerivedRowVm[] = [
+      { labelKey: 'HP', text: `${d.maxHp}` },
+      { labelKey: 'Daño', text: `+${pct(d.damageMultPct - 100)}` },
+      { labelKey: 'Celeridad', text: `${Math.round(rawHaste * 100)} (-${coolInt}% ${this.i18n.translate('de enfriamiento')})` },
+      { labelKey: 'Velocidad', text: `+${pct(d.speedMultPct - 100)}` },
+      { labelKey: 'DEF', text: `${d.def} (-${pct(d.damageReductionPct)} ${this.i18n.translate('de daño')})` },
+      { labelKey: 'Daño recibido', text: `-${pct(d.damageReductionPct)}` },
+      { labelKey: 'Crítico', text: pct(d.critChancePct) },
+      { labelKey: 'Flee', text: pct(d.fleePct) },
+      { labelKey: 'Área', text: `+${pct(d.areaMultPct - 100)}` },
+      { labelKey: 'Descubrimiento', text: `+${pct(d.discoveryPct)}` },
+      { labelKey: 'Rapidez de casteo', text: `${Math.round(rawCast * 100)} (-${castCool}%)` },
+    ];
+    return rows;
   });
 
   readonly canReset = computed(() => {

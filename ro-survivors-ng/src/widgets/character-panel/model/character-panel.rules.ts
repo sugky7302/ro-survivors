@@ -240,7 +240,7 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
   const totalDr = Math.min(0.6, (stats['damageReduction'] ?? 0) + defToDamageReduction(defFinal));
   const totalFlee = Math.min(0.5, (stats['flee'] ?? 0) + agi * 0.005);
   const totalCrit = (stats['critChance'] ?? 0.03) + luk * 0.003;
-  const totalHaste = (stats['haste'] ?? 0) + agi * 0.004;
+  const totalHaste = (stats['haste'] ?? 0) + agi * 0.006734;
   const totalCastHaste = (stats['castHaste'] ?? 0);
   const totalSpeed = (stats['speedMult'] ?? 1) + agi * 0.002;
   const totalRegen = (stats['regen'] ?? 0) + vit * 0.1;
@@ -260,8 +260,8 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
     fleePct: Math.round(totalFlee * 1000) / 10,
     speedMultPct: Math.round(totalSpeed * 100),
     areaMultPct: Math.round((stats['areaMult'] ?? 1) * 100),
-    haste: Math.round(totalHaste * 100),
-    castHaste: Math.round(totalCastHaste * 100),
+    haste: totalHaste,
+    castHaste: totalCastHaste,
     regen: Math.round(totalRegen * 10) / 10,
     discoveryPct: Math.round((stats['discovery'] ?? 0) * 100),
     damageMultPct: Math.round((stats['damageMult'] ?? 1) * 100),
