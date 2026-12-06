@@ -742,7 +742,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (monster.dead) continue;
       const flee = evaluateMonsterFlee({ def: monster.def, hp: monster.hp, maxHp: monster.maxHp });
       if (flee.shouldFlee) {
-        this.events.push({ type: 'announce', key: flee.line! });
+        // 原作 `${d(name)}: «${d(line)}»`：名稱與台詞各自翻譯，公告含書名號格式。
+        this.events.push({
+          type: 'announce',
+          key: '{name}: «{line}»',
+          args: { name: monster.def.name, line: flee.line! },
+        });
         this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 34, fx: 'fx_smoke', durationMs: 500 });
         this.killMonster(monster);
       }
