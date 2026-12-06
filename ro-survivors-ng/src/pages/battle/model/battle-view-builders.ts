@@ -8,7 +8,7 @@
  */
 
 import { getCardArtworkId, getCardById } from '@entities/card';
-import { getEquipmentById, getRarityByIndex, type GearAffix } from '@entities/item';
+import { formatItemDisplayName, getEquipmentById, getRarityByIndex, type GearAffix } from '@entities/item';
 import {
   JEWEL_COLOR_META,
   JEWEL_FIXED_STAT_LABELS,
@@ -344,6 +344,7 @@ export function buildDropRevealItemView(
   event: DropRevealEvent,
   manifest: AssetManifest | null,
   translate: TranslateFn = (k) => k,
+  locale: 'es' | 'en' | 'zh-TW' | 'pt-BR' | 'ja' = 'es',
 ): DropRevealItemView {
   if (event.kind === 'card') {
     const card = getCardById(event.itemId);
@@ -385,6 +386,11 @@ export function buildDropRevealItemView(
 
   const equip = getEquipmentById(event.itemId);
   const nameKey = equip?.name ?? manifest?.items[String(event.itemId)]?.name ?? `#${event.itemId}`;
+  const name = formatItemDisplayName(
+    { itemId: event.itemId, affixes: event.affixes as readonly GearAffix[] | undefined },
+    translate,
+    locale,
+  );
   const iconUrl = manifest
     ? (resolveManifestItemIconUrl(manifest, event.itemId) ?? undefined)
     : undefined;
@@ -405,6 +411,7 @@ export function buildDropRevealItemView(
   return {
     id: event.id,
     nameKey,
+    name,
     kind: 'gear',
     quality: event.quality,
     ...(iconUrl ? { iconUrl } : {}),
@@ -417,18 +424,23 @@ export function buildSummaryLootItems(
   summary: Pick<BattleSummary, 'lootGear' | 'lootCards' | 'lootJewels' | 'runBalls' | 'lootEggs'>,
   manifest: AssetManifest | null,
   translate: TranslateFn,
+  locale: 'es' | 'en' | 'zh-TW' | 'pt-BR' | 'ja' = 'es',
 ): { readonly items: readonly SummaryLootItemView[]; readonly cards: readonly SummaryLootItemView[] } {
   const items: SummaryLootItemView[] = [];
   const cards: SummaryLootItemView[] = [];
 
   for (const gear of summary.lootGear) {
-    const rawName =
-      manifest?.items[String(gear.itemId)]?.name ??
-      getEquipmentById(gear.itemId)?.name ??
-      `#${gear.itemId}`;
+    const title = formatItemDisplayName(
+      {
+        itemId: gear.itemId,
+        affixes: gear.affixes as readonly GearAffix[] | undefined,
+      },
+      translate,
+      locale,
+    );
     items.push({
       icon: manifest ? (resolveManifestItemIconUrl(manifest, gear.itemId) ?? '') : '',
-      title: translate(rawName),
+      title,
       quality: Math.max(1, Math.min(5, (gear.quality ?? 0) + 1)),
     });
   }

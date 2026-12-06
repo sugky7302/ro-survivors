@@ -617,7 +617,7 @@ export class CardsTabComponent {
       itemId: gear.itemId,
       refine: gear.refine,
       affixes: gear.affixes as readonly GearAffix[] | undefined,
-    }, (key) => this.i18n.translate(key));
+    }, (key) => this.i18n.translate(key), this.i18n.locale());
   }
 
   gearIconUrl(itemId: number): string | null {

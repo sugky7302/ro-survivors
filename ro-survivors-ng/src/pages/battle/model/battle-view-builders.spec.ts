@@ -155,6 +155,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     expect(gearView).toMatchObject({
       id: 'drop_1',
       nameKey: 'Falchion',
+      name: 'Falchion of Strength',
       kind: 'gear',
       quality: 4,
       iconUrl: 'assets/items/1104.png',

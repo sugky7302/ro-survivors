@@ -5311,6 +5311,12 @@ export const translations: Readonly<Record<string, string>> = {
   "No se pudo importar la partida.": "Não foi possível importar o save.",
   "Partida importada.": "Save importado.",
   "Elige un archivo JSON de RO Survivors compatible.": "Escolha um save JSON compatível de RO Survivors.",
+  "of Strength": "da Força",
+  "of Agility": "da Agilidade",
+  "of Vitality": "da Vitalidade",
+  "of Intelligence": "da Inteligência",
+  "of Dexterity": "da Destreza",
+  "of Luck": "da Sorte",
 };
 
 // 來源：build/soul_linker-JI7_ZzFw.js 的 qE。

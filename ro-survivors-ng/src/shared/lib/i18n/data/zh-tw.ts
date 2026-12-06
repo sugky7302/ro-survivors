@@ -5324,6 +5324,12 @@ export const translations: Readonly<Record<string, string>> = {
   "No se pudo importar la partida.": "無法匯入存檔。",
   "Partida importada.": "存檔已匯入。",
   "Elige un archivo JSON de RO Survivors compatible.": "請選擇相容的 RO Survivors JSON 存檔。",
+  "of Strength": "力量之",
+  "of Agility": "敏捷之",
+  "of Vitality": "體力之",
+  "of Intelligence": "智力之",
+  "of Dexterity": "靈巧之",
+  "of Luck": "幸運之",
 };
 
 // 來源：build/soul_linker-JI7_ZzFw.js 的 LE。

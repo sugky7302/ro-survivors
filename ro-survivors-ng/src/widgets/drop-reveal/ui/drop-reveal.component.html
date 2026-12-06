@@ -1,6 +1,6 @@
 @if (activeItems().length) {
   @let selected = activeItems()[0];
-  <dialog #dialog class="drop-reveal" [attr.aria-label]="selected.nameKey | translate"
+  <dialog #dialog class="drop-reveal" [attr.aria-label]="selected.name ?? (selected.nameKey | translate)"
     [style.--q]="rarity(selected.quality)?.hex" (cancel)="dismiss($event)" (click)="dismiss()">
     @for (item of activeItems(); track item.id) {
       <div class="dr-inner" [attr.data-kind]="item.kind">
@@ -21,7 +21,7 @@
             </div>
           }
         </div>
-        <h2 class="dr-name">{{ item.nameKey | translate }}</h2>
+        <h2 class="dr-name">{{ item.name ?? (item.nameKey | translate) }}</h2>
         @if (rarity(item.quality); as quality) {
           <div class="dr-q">{{ quality.name | translate }}</div>
         }

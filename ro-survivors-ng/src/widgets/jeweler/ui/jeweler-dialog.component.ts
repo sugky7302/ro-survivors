@@ -852,7 +852,7 @@ export class JewelerDialogComponent {
       itemId: gear.itemId,
       refine: gear.refine,
       affixes: gear.affixes as readonly GearAffix[] | undefined,
-    }, (key) => this.i18n.translate(key));
+    }, (key) => this.i18n.translate(key), this.i18n.locale());
   }
 
   rarityCls(gear: GearInstance): string {

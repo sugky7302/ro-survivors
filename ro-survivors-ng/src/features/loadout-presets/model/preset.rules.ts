@@ -120,11 +120,12 @@ export function applyLoadoutPreset(
 ): ApplyPresetResult {
   const warnings: PresetWarning[] = [];
   const translateName = context.translateName ?? ((key: string) => key);
+  const locale = context.locale ?? 'es';
   const gearName = (gear: GearInstance): string => formatItemDisplayName({
     itemId: gear.itemId,
     refine: gear.refine,
     affixes: gear.affixes as readonly GearAffix[] | undefined,
-  }, translateName);
+  }, translateName, locale);
   let nextStats: CharacterStats = character.stats;
   let nextTalents: Record<string, number> = { ...character.talents };
   let nextSpec: number | undefined = character.spec;

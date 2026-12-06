@@ -736,7 +736,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
       if (event.type === 'drop_reveal' && !this.activeReplay()) {
         pendingReveals.push(
-          buildDropRevealItemView(event, this.manifest, (key) => this.translate.translate(key)),
+          buildDropRevealItemView(event, this.manifest, (key) => this.translate.translate(key), this.translate.locale()),
         );
       }
     }
@@ -1008,7 +1008,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private toSummaryView(s: BattleSummary | null): PauseSummaryView | null {
     if (!s) return null;
     const translateFn = (key: string): string => this.translate.translate(key);
-    const { items: lootItems, cards: lootCards } = buildSummaryLootItems(s, this.manifest, translateFn);
+    const { items: lootItems, cards: lootCards } = buildSummaryLootItems(s, this.manifest, translateFn, this.translate.locale());
     const { dps, totalDamage } = buildSummaryDps(s.damageBySkill, s.elapsedMs);
 
     // 升級結果：以結算前後的角色差值計算（與 settleCharacterRun 同一份結算，避免兩份邏輯）。

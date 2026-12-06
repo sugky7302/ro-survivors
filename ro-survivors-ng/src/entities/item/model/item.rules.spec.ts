@@ -120,6 +120,36 @@ describe('entities/item 裝備規則', () => {
     ).toBe(`+7 ${def?.name} of Strength`);
   });
 
+  it('格式化裝備名稱遵守原作 WY 五語系組字規則', () => {
+    const affixes: readonly { stat: 'str'; value: number }[] = [{ stat: 'str', value: 4 }];
+    const locales = [
+      { locale: 'es', name: 'Falchion', suffix: 'of Strength', expected: 'Falchion of Strength' },
+      { locale: 'en', name: 'Falchion', suffix: 'of Strength', expected: 'Falchion of Strength' },
+      { locale: 'zh-TW', name: '圓月刀', suffix: '力量之', expected: '力量之圓月刀' },
+      { locale: 'pt-BR', name: 'Alfanje', suffix: 'da Força', expected: 'Alfanje da Força' },
+      { locale: 'ja', name: 'ナイフ', suffix: '(力)', expected: 'ナイフ(力)' },
+    ] as const;
+    for (const c of locales) {
+      const translate = (key: string): string => {
+        if (key === 'Falchion') return c.name;
+        if (key === 'of Strength') return c.suffix;
+        return key;
+      };
+      const noRefine = formatItemDisplayName({ itemId: 1104, affixes }, translate, c.locale);
+      expect(noRefine).toBe(c.expected);
+      const withRefine = formatItemDisplayName({ itemId: 1104, refine: 3, affixes }, translate, c.locale);
+      expect(withRefine).toBe(`+3 ${c.expected}`);
+    }
+  });
+
+  it('無主屬性詞綴時只回傳基礎名稱（含精煉前綴，對應 WY 的 e 為空分支）', () => {
+    const translate = (key: string): string => (key === 'Falchion' ? '圓月刀' : key);
+    expect(formatItemDisplayName({ itemId: 1104, refine: 5, affixes: [] }, translate, 'zh-TW')).toBe(
+      '+5 圓月刀',
+    );
+    expect(formatItemDisplayName({ itemId: 1104, affixes: undefined }, translate, 'zh-TW')).toBe('圓月刀');
+  });
+
   it('rollRarityIndex 支援聖物固定回傳 5 與決定性 rng', () => {
     expect(rollRarityIndex(0, 0, true)).toBe(5);
     expect(rollRarityIndex(2, 0, false, () => 0)).toBe(2);

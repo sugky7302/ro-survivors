@@ -222,15 +222,25 @@ export function getPrimaryAffixSuffix(affixes: readonly GearAffix[] | undefined)
   return best ? PRIMARY_AFFIXES[best.stat].suffix : '';
 }
 
-/** 格式化裝備顯示名稱（含精煉前綴與主屬性後綴，對應 bundle ea / WY） */
+/** 格式化裝備顯示名稱（含精煉前綴與主屬性後綴，對應 bundle ea / WY）。
+ * 語系組字規則對齊 WY：zh-TW 後綴在前（「力量之圓月刀」）、ja 名稱在前無空格（「ナイフ(力)」）、其餘名稱在前空一格。 */
 export function formatItemDisplayName(
   instance: Pick<GearInstance, 'itemId' | 'refine' | 'affixes'>,
   translate: (key: string) => string = (key) => key,
+  locale: 'es' | 'en' | 'zh-TW' | 'pt-BR' | 'ja' = 'es',
 ): string {
   const def = EQUIPMENT_CATALOG[instance.itemId];
   const baseName = def ? translate(def.name) : `#${instance.itemId}`;
   const suffix = getPrimaryAffixSuffix(instance.affixes);
-  const fullName = suffix ? `${baseName} ${suffix}` : baseName;
+  const localizedSuffix = suffix ? translate(suffix) : '';
+  let fullName: string;
+  if (localizedSuffix) {
+    if (locale === 'zh-TW') fullName = `${localizedSuffix}${baseName}`;
+    else if (locale === 'ja') fullName = `${baseName}${localizedSuffix}`;
+    else fullName = `${baseName} ${localizedSuffix}`;
+  } else {
+    fullName = baseName;
+  }
   const refine = instance.refine ?? 0;
   return refine > 0 ? `+${refine} ${fullName}` : fullName;
 }

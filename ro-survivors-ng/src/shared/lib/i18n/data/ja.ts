@@ -5319,6 +5319,12 @@ export const translations: Readonly<Record<string, string>> = {
   "No se pudo importar la partida.": "セーブを読み込めませんでした。",
   "Partida importada.": "セーブを読み込みました。",
   "Elige un archivo JSON de RO Survivors compatible.": "対応する RO Survivors の JSON セーブを選んでください。",
+  "of Strength": "(力)",
+  "of Agility": "(素早さ)",
+  "of Vitality": "(体力)",
+  "of Intelligence": "(知力)",
+  "of Dexterity": "(器用さ)",
+  "of Luck": "(運)",
 };
 
 // 來源：build/soul_linker-JI7_ZzFw.js 的 RE。

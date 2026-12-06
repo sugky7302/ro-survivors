@@ -4,6 +4,8 @@ export interface DropRevealItemView {
   /** 每次掉落使用不同的識別碼，即使是同一種物品。 */
   readonly id: string | number;
   readonly nameKey: string;
+  /** 已依語系組好的顯示名稱（裝備後綴，對應原作 `to(id, vh(affixes))`）；存在時優先於 nameKey。 */
+  readonly name?: string;
   readonly kind: 'gear' | 'card' | 'egg';
   readonly quality: number;
   readonly artUrl?: string;

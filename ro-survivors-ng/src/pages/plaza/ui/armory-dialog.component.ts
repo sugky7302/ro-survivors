@@ -184,7 +184,7 @@ export class ArmoryDialogComponent {
   }
 
   protected weaponName(itemId: number): string {
-    return formatItemDisplayName({ itemId }, (key) => this.i18n.translate(key));
+    return formatItemDisplayName({ itemId }, (key) => this.i18n.translate(key), this.i18n.locale());
   }
 
   protected itemIcon(itemId: number): string {
