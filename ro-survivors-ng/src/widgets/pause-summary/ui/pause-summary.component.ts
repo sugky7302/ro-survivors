@@ -1,7 +1,12 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Output, input } from '@angular/core';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { RoWindowComponent } from '@shared/ui';
+import {
+  computeSummaryDpsBarStyle,
+  formatSummaryDpsLabel,
+  type SummaryDpsBarStyle,
+} from '../model/dps-summary.rules';
 
 export type PausePhase = 'running' | 'paused' | 'picker' | 'victory' | 'defeat';
 
@@ -16,12 +21,16 @@ export interface SummaryLootItemView {
 
 /** 單一技能傷害列。 */
 export interface SummaryDpsView {
-  /** 已翻譯的顯示名稱。 */
+  /** 原作技能名稱鍵（或已翻譯顯示名稱）。 */
   readonly name: string;
   readonly damage: number;
   readonly dps: number;
   /** 占總傷害比例 0..1。 */
   readonly ratio: number;
+  /** 選用：命中／觸發類型鍵（對齊原作 `Dw` `part`，非 `Golpe`／基礎 `Cono` 時顯示 `· <類型>`）。 */
+  readonly part?: string;
+  /** 選用：是否為基礎武器攻擊（用於原作 `hR = "Cono"` 隱藏字尾判定）。 */
+  readonly isBasic?: boolean;
 }
 
 /** 暫停選單與結算畫面（對齊原作 `#pause` 與 `#gameover`）。 */
@@ -150,10 +159,11 @@ export interface PauseSummaryView {
                 @if (s.dps.length === 0) {
                   <div class="dps-empty">{{ 'Aún no has hecho daño.' | translate }}</div>
                 } @else {
-                  @for (entry of s.dps; track entry.name; let i = $index) {
-                    <div class="dps-row">
-                      <div class="dps-fill" [style.width.%]="entryFill(entry)"></div>
-                      <span class="dps-name">{{ i + 1 }}. {{ entry.name | translate }}</span>
+                  @for (entry of s.dps; track $index; let i = $index) {
+                    @let bar = entryBar(entry);
+                    <div class="dps-row" [class.dark]="bar.dark" [class.full]="bar.full">
+                      <div class="dps-fill" [style.width.%]="entryFill(entry)" [style.background]="bar.background"></div>
+                      <span class="dps-name">{{ i + 1 }}. {{ entryLabel(entry) }}</span>
                       <span class="dps-val"><small>{{ fmt(entry.damage) }} · {{ fmt(entry.dps) }} DPS</small><b>{{ pct(entry.ratio) }}</b></span>
                     </div>
                   }
@@ -182,43 +192,53 @@ export interface PauseSummaryView {
       .go-stats { margin: 2px 0 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
       .go-box { padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid var(--ro-line, #c5d3ee); box-shadow: 0 1px 2px #24304f14; }
       .go-box-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px;
-        font-weight: 900; font-size: 13px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--ro-blue-2, #3a5bb4); }
-      .go-box-title b { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--ro-blue-3, #24427e); }
+        font-weight: 900; font-size: var(--fs-sm); letter-spacing: 0.6px; text-transform: uppercase; color: var(--ro-blue-2, #3a5bb4); }
+      .go-box-title b { font-size: var(--fs-md); letter-spacing: 0; text-transform: none; color: var(--ro-blue-3, #24427e); }
       .go-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 4px; }
       .go-chip { display: flex; flex-direction: column; align-items: center; padding: 4px 6px; border-radius: 8px; background: var(--ro-panel-2, #eef2fa); }
-      .go-chip span { font-size: 12px; color: var(--ro-muted, #6c7896); }
-      .go-chip b { font-size: 15px; }
-      .go-exp { line-height: 1.6; font-size: 15px; display: flex; flex-direction: column; }
-      .go-exp b { font-weight: 900; }
-      .levelup-msg { color: #2f5fbf; font-weight: 900; }
-      .bar { position: relative; height: 10px; border-radius: 5px; background: rgba(0, 0, 0, 0.08); overflow: hidden; margin: 4px 0; }
-      .bar > div { position: absolute; inset: 0; background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, #8ee0ff); }
+      .go-chip span { font-size: var(--fs-xs); color: var(--ro-muted, #6c7896); }
+      .go-chip b { font-size: var(--fs-md); }
+      .go-exp { line-height: 1.6; font-size: var(--fs-md); display: flex; flex-direction: column; }
+      .go-exp b { font-weight: 800; }
+      .levelup-msg { color: #2f5fbf; font-weight: 800; }
+      .bar { position: relative; height: 10px; border-radius: 6px; background: linear-gradient(#3a3f4c, #555b6a); border: 1px solid #2a2e38; box-shadow: inset 0 1px 2px #00000080; overflow: hidden; margin: 4px 0; }
+      .bar > div { position: relative; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, #8ee0ff); }
+      .bar > div::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 48%; background: linear-gradient(#ffffff80, #ffffff14); border-radius: inherit; }
       .bar.job > div { background: linear-gradient(90deg, #2f9a68, #48c58a 70%, #a3edc4); }
       .go-loot { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
-      .go-items { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 30px); grid-auto-columns: 30px; gap: 4px; overflow-x: auto; }
-      .go-items img { width: 30px; height: 30px; box-sizing: border-box; image-rendering: pixelated; border: 1px solid var(--ro-blue-1, #5b7fd4); border-radius: 7px; padding: 2px; }
-      .go-items img.q1 { border-color: #3cc25c; }
+      .go-loot .go-box { min-width: 0; padding-bottom: 4px; }
+      .go-items, .go-cards { overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
+      .go-items { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 30px); grid-auto-columns: 30px; gap: 4px; }
+      .go-items img { width: 30px; height: 30px; box-sizing: border-box; image-rendering: pixelated; border: 1px solid var(--ro-blue-1, #5b7fd4); border-radius: 7px; padding: 2px; background: linear-gradient(#f3f7ff, #d3e0f8); }
+      .go-items img.q1 { border-color: #3cc25c; background: linear-gradient(#f2fcf4, #d2f1da); }
       .go-items img.q2 { border-color: #4a82e6; }
-      .go-items img.q3 { border-color: #a050e0; }
-      .go-items img.q4 { border-color: #f08a20; }
-      .go-items img.q5 { border-color: #e0394f; }
-      .go-cards { display: flex; gap: 5px; overflow-x: auto; }
+      .go-items img.q3 { border-color: #a050e0; background: linear-gradient(#f9f2ff, #e6d5f8); }
+      .go-items img.q4 { border-color: #f08a20; background: linear-gradient(#fff7ec, #fde0bd); }
+      .go-items img.q5 { border-color: #e0394f; background: linear-gradient(#fff2f4, #fbd2d8); }
+      .go-cards { display: flex; gap: 5px; }
       .cardimg { width: 36px; height: 48px; padding: 0; border-color: #c95cc9; }
       .go-cards img { flex: none; height: 64px; width: auto; aspect-ratio: 3 / 4; border-radius: 6px; border: 1px solid #c95cc9; box-sizing: border-box; }
       .dps-list { padding: 0; display: flex; flex-direction: column; gap: 3px; }
       .dps-empty { color: var(--ro-muted, #6c7896); padding: 4px 2px; }
-      .dps-row { position: relative; height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; border-radius: 6px; background: var(--ro-panel-2, #eef2fa); overflow: hidden; font-size: 15px; }
+      .dps-row { position: relative; height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; border-radius: 6px; background: var(--ro-panel-2, #eaeff9); overflow: hidden; font-size: var(--fs-md); }
       .dps-fill { position: absolute; inset: 0 auto 0 0; background: hsl(222, 62%, 78%); box-shadow: inset 0 1px #ffffff59; }
-      .dps-name, .dps-val { position: relative; color: var(--ro-text, #24304f); white-space: nowrap; }
+      .dps-name, .dps-val { position: relative; color: var(--ro-text, #24304f); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); white-space: nowrap; }
+      .dps-row.dark .dps-name, .dps-row.full .dps-val { color: #fff; text-shadow: 0 1px 1px rgba(20, 35, 80, 0.7); }
       .dps-name { overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
       .dps-val { flex: none; display: flex; align-items: baseline; gap: 8px; font-weight: 700; }
-      .dps-val small { font-size: 12px; font-weight: 700; opacity: 0.85; }
-      .dps-val b { min-width: 42px; text-align: right; font-size: 15px; font-weight: 900; }
-      .btn-row.pad { display: flex; justify-content: center; width: 100%; }
+      .dps-val small { font-size: var(--fs-xs); font-weight: 700; opacity: 0.85; }
+      .dps-val b { min-width: 42px; text-align: right; font-size: var(--fs-md); font-weight: 900; }
+      .btn-row.pad { display: flex; justify-content: center; width: 100%; padding: 10px 12px 12px; margin-top: 0; border-top: 1px solid var(--ro-line); background: #eaeff999; }
+      @media (max-width: 720px) {
+        .go-loot { grid-template-columns: minmax(0, 1fr); }
+        .btn-row.pad { padding: 8px; }
+      }
     `,
   ],
 })
 export class PauseSummaryComponent {
+  private readonly i18n = inject(TranslateService);
+
   readonly phase = input.required<PausePhase>();
   readonly canSuspend = input(false);
   readonly endless = input(false);
@@ -280,5 +300,13 @@ export class PauseSummaryComponent {
     const s = this.summary();
     const top = s?.dps[0]?.damage ?? 0;
     return top > 0 ? Math.max(0, Math.min(100, (entry.damage / top) * 100)) : 0;
+  }
+
+  protected entryBar(entry: SummaryDpsView): SummaryDpsBarStyle {
+    return computeSummaryDpsBarStyle(entry.ratio, this.entryFill(entry));
+  }
+
+  protected entryLabel(entry: SummaryDpsView): string {
+    return formatSummaryDpsLabel(entry, (key) => this.i18n.translate(key));
   }
 }

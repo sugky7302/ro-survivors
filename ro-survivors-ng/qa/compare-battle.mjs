@@ -32,6 +32,14 @@ const PROFILES = [
   { id: 'mobile-es', width: 390, height: 844, mobile: true, lang: 'es' },
 ];
 
+const ALL_SCREENS = [
+  '26-battle-hud',
+  '27-battle-pause',
+  '28-battle-levelup',
+  '29-battle-chest',
+  '30-battle-summary',
+];
+
 function parseArgs(argv) {
   let outDir = process.env.QA_BATTLE_OUT ?? DEFAULT_OUT_DIR;
   let distDir = process.env.QA_DIST ?? path.join(NG_ROOT, 'dist/ro-survivors-ng/browser');
@@ -39,6 +47,7 @@ function parseArgs(argv) {
   let origUrl = process.env.QA_ORIG_URL ?? '';
   let ngUrl = process.env.QA_NG_URL ?? '';
   let selectedProfiles = new Set(['desktop-zh', 'mobile-zh']);
+  let selectedScreens = new Set(ALL_SCREENS);
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -49,9 +58,11 @@ function parseArgs(argv) {
     else if (arg === '--ng-url' && argv[i + 1]) ngUrl = argv[++i];
     else if (arg === '--profiles' && argv[i + 1]) {
       selectedProfiles = new Set(argv[++i].split(',').map((s) => s.trim()).filter(Boolean));
+    } else if (arg === '--screens' && argv[i + 1]) {
+      selectedScreens = new Set(argv[++i].split(',').map((s) => s.trim()).filter(Boolean));
     } else if (arg === '--help' || arg === '-h') {
       console.log(
-        '用法：node qa/compare-battle.mjs [--dist <建置目錄>] [--out <輸出目錄>] [--profiles desktop-zh,mobile-zh]',
+        '用法：node qa/compare-battle.mjs [--dist <建置目錄>] [--out <輸出目錄>] [--profiles desktop-zh,mobile-zh] [--screens 30-battle-summary]',
       );
       process.exit(0);
     }
@@ -61,7 +72,11 @@ function parseArgs(argv) {
   if (profiles.length === 0) {
     throw new Error('找不到指定的 profile，可用值：desktop-zh, mobile-zh, desktop-es, mobile-es');
   }
-  return { outDir, distDir, savePath, origUrl, ngUrl, profiles };
+  const screens = new Set(ALL_SCREENS.filter((s) => selectedScreens.has(s)));
+  if (screens.size === 0) {
+    throw new Error(`找不到指定的 screen，可用值：${ALL_SCREENS.join(', ')}`);
+  }
+  return { outDir, distDir, savePath, origUrl, ngUrl, profiles, screens };
 }
 
 async function startServer(scriptPath, args) {
@@ -223,9 +238,10 @@ function makeSummarySnapshotPatch(snap, isAngular) {
     },
   ];
   snap.runCards = [4001];
+  // 原作一般命中預設鍵為 "Golpe"（uR 集合內不加字尾；非 Golpe 如 "hit" 才會顯示「· hit」）。
   snap.dmgLog = [
-    ['atk_sword', [['hit', 1850]]],
-    ['bash', [['hit', 920]]],
+    ['atk_sword', [['Golpe', 1850]]],
+    ['bash', [['Golpe', 920]]],
   ];
   snap.dmgSince = [
     ['atk_sword', 0],
@@ -380,7 +396,7 @@ async function origResumeWithPatch(cdp, origUrl, baseSnapJson, patchFn, extraArg
   await cdp.wait('#hud:not(.hidden)', { timeoutMs: 25_000 });
 }
 
-async function captureOriginalBattle(origUrl, profile, savePath) {
+async function captureOriginalBattle(origUrl, profile, savePath, screens) {
   const shots = new Map();
   const errors = [];
   const cdp = await launchChrome({
@@ -431,55 +447,65 @@ async function captureOriginalBattle(origUrl, profile, savePath) {
     await origImportSaveOnce(cdp, origUrl, profile, savePath);
 
     // 26. 戰鬥 HUD
-    await tryStep('26-battle-hud', async () => {
-      await origStartFreshBattle(cdp, origUrl);
-      await cdp.wait(800);
-      await snap('26-battle-hud');
-    });
+    if (screens.has('26-battle-hud')) {
+      await tryStep('26-battle-hud', async () => {
+        await origStartFreshBattle(cdp, origUrl);
+        await cdp.wait(800);
+        await snap('26-battle-hud');
+      });
+    }
 
     // 27. 暫停畫面（同時保存基準暫停快照供 28～30 獨立使用）
-    await tryStep('27-battle-pause', async () => {
-      if (!(await cdp.visible('#hud:not(.hidden)'))) {
-        await origStartFreshBattle(cdp, origUrl);
-        await cdp.wait(400);
-      }
-      await origOpenPause(cdp);
-      await cdp.wait(250);
-      await snap('27-battle-pause');
-      await cdp.click('#btn-quit');
-      await cdp.wait('#lobby-ui:not(.hidden)', { timeoutMs: 20_000 });
-      const raw = await cdp.evaluate((key) => localStorage.getItem(key), SNAP_KEY);
-      if (raw) baseSnapJson = raw;
-    });
+    if (screens.has('27-battle-pause')) {
+      await tryStep('27-battle-pause', async () => {
+        if (!(await cdp.visible('#hud:not(.hidden)'))) {
+          await origStartFreshBattle(cdp, origUrl);
+          await cdp.wait(400);
+        }
+        await origOpenPause(cdp);
+        await cdp.wait(250);
+        await snap('27-battle-pause');
+        await cdp.click('#btn-quit');
+        await cdp.wait('#lobby-ui:not(.hidden)', { timeoutMs: 20_000 });
+        const raw = await cdp.evaluate((key) => localStorage.getItem(key), SNAP_KEY);
+        if (raw) baseSnapJson = raw;
+      });
+    }
 
     // 28. 升級選卡（pendingLevelUps=1，進場第 0 幀即開 #picker）
-    await tryStep('28-battle-levelup', async () => {
-      const base = await ensureBaseSnap();
-      await origResumeWithPatch(cdp, origUrl, base, makeLevelUpSnapshotPatch, undefined);
-      await cdp.wait('#picker:not(.hidden) .pk-card', { timeoutMs: 15_000, label: '[原作] 升級選卡 #picker' });
-      await cdp.wait(300);
-      await snap('28-battle-levelup');
-    });
+    if (screens.has('28-battle-levelup')) {
+      await tryStep('28-battle-levelup', async () => {
+        const base = await ensureBaseSnap();
+        await origResumeWithPatch(cdp, origUrl, base, makeLevelUpSnapshotPatch, undefined);
+        await cdp.wait('#picker:not(.hidden) .pk-card', { timeoutMs: 15_000, label: '[原作] 升級選卡 #picker' });
+        await cdp.wait(300);
+        await snap('28-battle-levelup');
+      });
+    }
 
     // 29. 寶箱選卡（玩家中心寶箱＋500 Zeny，第 1 幀自動開啟 #picker）
-    await tryStep('29-battle-chest', async () => {
-      const base = await ensureBaseSnap();
-      await origResumeWithPatch(cdp, origUrl, base, makeChestSnapshotPatch, undefined);
-      await cdp.wait('#picker:not(.hidden) .pk-card', { timeoutMs: 15_000, label: '[原作] 寶箱選卡 #picker' });
-      await cdp.wait(300);
-      await snap('29-battle-chest');
-    });
+    if (screens.has('29-battle-chest')) {
+      await tryStep('29-battle-chest', async () => {
+        const base = await ensureBaseSnap();
+        await origResumeWithPatch(cdp, origUrl, base, makeChestSnapshotPatch, undefined);
+        await cdp.wait('#picker:not(.hidden) .pk-card', { timeoutMs: 15_000, label: '[原作] 寶箱選卡 #picker' });
+        await cdp.wait(300);
+        await snap('29-battle-chest');
+      });
+    }
 
     // 30. 結算畫面（nextBoss=99 直接出現 #finish-btn，點擊進入 #gameover）
-    await tryStep('30-battle-summary', async () => {
-      const base = await ensureBaseSnap();
-      await origResumeWithPatch(cdp, origUrl, base, makeSummarySnapshotPatch, false);
-      await cdp.wait('#finish-btn:not(.hidden)', { timeoutMs: 15_000, label: '[原作] 等待結束按鈕 #finish-btn' });
-      await cdp.click('#finish-btn');
-      await cdp.wait('#gameover:not(.hidden)', { timeoutMs: 15_000, label: '[原作] 等待結算視窗 #gameover' });
-      await cdp.wait(300);
-      await snap('30-battle-summary');
-    });
+    if (screens.has('30-battle-summary')) {
+      await tryStep('30-battle-summary', async () => {
+        const base = await ensureBaseSnap();
+        await origResumeWithPatch(cdp, origUrl, base, makeSummarySnapshotPatch, false);
+        await cdp.wait('#finish-btn:not(.hidden)', { timeoutMs: 15_000, label: '[原作] 等待結束按鈕 #finish-btn' });
+        await cdp.click('#finish-btn');
+        await cdp.wait('#gameover:not(.hidden)', { timeoutMs: 15_000, label: '[原作] 等待結算視窗 #gameover' });
+        await cdp.wait(300);
+        await snap('30-battle-summary');
+      });
+    }
 
     return {
       shots,
@@ -584,7 +610,7 @@ async function ngResumeWithPatch(cdp, ngUrl, baseSnapJson, patchFn, extraArg) {
   await cdp.goto(`${ngUrl}/battle?characterId=${CHAR_ID}&stageId=prontera&resume=1`);
 }
 
-async function captureAngularBattle(ngUrl, profile, savePath) {
+async function captureAngularBattle(ngUrl, profile, savePath, screens) {
   const shots = new Map();
   const errors = [];
   const cdp = await launchChrome({
@@ -639,61 +665,71 @@ async function captureAngularBattle(ngUrl, profile, savePath) {
     await ngImportSaveOnce(cdp, ngUrl, profile, savePath);
 
     // 26. 戰鬥 HUD
-    await tryStep('26-battle-hud', async () => {
-      await ngOpenFreshBattle(cdp, ngUrl);
-      await cdp.wait(600);
-      await snap('26-battle-hud');
-    });
+    if (screens.has('26-battle-hud')) {
+      await tryStep('26-battle-hud', async () => {
+        await ngOpenFreshBattle(cdp, ngUrl);
+        await cdp.wait(600);
+        await snap('26-battle-hud');
+      });
+    }
 
     // 27. 暫停畫面（同時保存基準暫停快照供 28～30 獨立使用）
-    await tryStep('27-battle-pause', async () => {
-      if (!(await cdp.visible('[data-testid="battle-hud"]'))) {
-        await ngOpenFreshBattle(cdp, ngUrl);
-        await cdp.wait(400);
-      }
-      await cdp.pressKey('Escape');
-      await cdp.wait(NG_PAUSE_QUIT_SEL, { timeoutMs: 10_000 });
-      await cdp.wait(250);
-      await snap('27-battle-pause');
-      await cdp.click(NG_PAUSE_QUIT_SEL);
-      await cdp
-        .wait(async () => cdp.evaluate((key) => Boolean(localStorage.getItem(key)), SNAP_KEY), {
-          timeoutMs: 10_000,
-        })
-        .catch(() => {});
-      const raw = await cdp.evaluate((key) => localStorage.getItem(key), SNAP_KEY);
-      if (raw) baseSnapJson = raw;
-    });
+    if (screens.has('27-battle-pause')) {
+      await tryStep('27-battle-pause', async () => {
+        if (!(await cdp.visible('[data-testid="battle-hud"]'))) {
+          await ngOpenFreshBattle(cdp, ngUrl);
+          await cdp.wait(400);
+        }
+        await cdp.pressKey('Escape');
+        await cdp.wait(NG_PAUSE_QUIT_SEL, { timeoutMs: 10_000 });
+        await cdp.wait(250);
+        await snap('27-battle-pause');
+        await cdp.click(NG_PAUSE_QUIT_SEL);
+        await cdp
+          .wait(async () => cdp.evaluate((key) => Boolean(localStorage.getItem(key)), SNAP_KEY), {
+            timeoutMs: 10_000,
+          })
+          .catch(() => {});
+        const raw = await cdp.evaluate((key) => localStorage.getItem(key), SNAP_KEY);
+        if (raw) baseSnapJson = raw;
+      });
+    }
 
     // 28. 升級選卡（pendingLevelUps=1，進場第 0 幀即開選卡）
-    await tryStep('28-battle-levelup', async () => {
-      const base = await ensureBaseSnap();
-      await ngResumeWithPatch(cdp, ngUrl, base, makeLevelUpSnapshotPatch, undefined);
-      await cdp.wait('level-up-picker .pk-card', { timeoutMs: 15_000, label: '[新版] 升級選卡' });
-      await cdp.wait(300);
-      await snap('28-battle-levelup');
-    });
+    if (screens.has('28-battle-levelup')) {
+      await tryStep('28-battle-levelup', async () => {
+        const base = await ensureBaseSnap();
+        await ngResumeWithPatch(cdp, ngUrl, base, makeLevelUpSnapshotPatch, undefined);
+        await cdp.wait('level-up-picker .pk-card', { timeoutMs: 15_000, label: '[新版] 升級選卡' });
+        await cdp.wait(300);
+        await snap('28-battle-levelup');
+      });
+    }
 
     // 29. 寶箱選卡（玩家中心寶箱＋500 Zeny，第 1 幀自動開啟選卡）
-    await tryStep('29-battle-chest', async () => {
-      const base = await ensureBaseSnap();
-      await ngResumeWithPatch(cdp, ngUrl, base, makeChestSnapshotPatch, undefined);
-      await cdp.wait('level-up-picker .pk-card', { timeoutMs: 15_000, label: '[新版] 寶箱選卡' });
-      await cdp.wait(300);
-      await snap('29-battle-chest');
-    });
+    if (screens.has('29-battle-chest')) {
+      await tryStep('29-battle-chest', async () => {
+        const base = await ensureBaseSnap();
+        await ngResumeWithPatch(cdp, ngUrl, base, makeChestSnapshotPatch, undefined);
+        await cdp.wait('level-up-picker .pk-card', { timeoutMs: 15_000, label: '[新版] 寶箱選卡' });
+        await cdp.wait(300);
+        await snap('29-battle-chest');
+      });
+    }
 
     // 30. 結算畫面（nextBoss=99 + lootUntil=time+0.35 自動進入結算）
-    await tryStep('30-battle-summary', async () => {
-      const base = await ensureBaseSnap();
-      await ngResumeWithPatch(cdp, ngUrl, base, makeSummarySnapshotPatch, true);
-      await cdp.wait('pause-summary [data-testid="summary-loot"]', {
-        timeoutMs: 20_000,
-        label: '[新版] 結算視窗',
+    if (screens.has('30-battle-summary')) {
+      await tryStep('30-battle-summary', async () => {
+        const base = await ensureBaseSnap();
+        await ngResumeWithPatch(cdp, ngUrl, base, makeSummarySnapshotPatch, true);
+        await cdp.wait('pause-summary [data-testid="summary-loot"]', {
+          timeoutMs: 20_000,
+          label: '[新版] 結算視窗',
+        });
+        await cdp.wait(300);
+        await snap('30-battle-summary');
       });
-      await cdp.wait(300);
-      await snap('30-battle-summary');
-    });
+    }
 
     return {
       shots,
@@ -715,7 +751,7 @@ async function captureAngularBattle(ngUrl, profile, savePath) {
 }
 
 async function run() {
-  const { outDir, distDir, savePath, origUrl: cliOrigUrl, ngUrl: cliNgUrl, profiles } = parseArgs(
+  const { outDir, distDir, savePath, origUrl: cliOrigUrl, ngUrl: cliNgUrl, profiles, screens } = parseArgs(
     process.argv.slice(2),
   );
   if (!fs.existsSync(savePath)) {
@@ -759,8 +795,8 @@ async function run() {
     try {
       for (const profile of profiles) {
         console.log(`\n=== Profile: ${profile.id} (${profile.width}x${profile.height}, ${profile.lang}) ===`);
-        const origRes = await captureOriginalBattle(origUrl, profile, savePath);
-        const ngRes = await captureAngularBattle(ngUrl, profile, savePath);
+        const origRes = await captureOriginalBattle(origUrl, profile, savePath, screens);
+        const ngRes = await captureAngularBattle(ngUrl, profile, savePath, screens);
 
         const profileDir = path.join(outDir, profile.id);
         fs.rmSync(profileDir, { recursive: true, force: true });

@@ -95,15 +95,29 @@ describe('PauseSummaryComponent', () => {
     expect(root.textContent).toContain('800');
   });
 
-  it('DPS 列的技能名稱依語系翻譯', async () => {
+  it('DPS 列的技能名稱依語系翻譯，並依原作規則套用深藍／中藍條色與命中字尾', async () => {
     const root = await render(summary({
-      dps: [{ name: 'Ataque: Espada', damage: 19, dps: 41, ratio: 1 }],
-      totalDamage: 19,
+      dps: [
+        { name: 'Ataque: Espada', damage: 1850, dps: 30, ratio: 0.67, part: 'Golpe', isBasic: true },
+        { name: 'Bash', damage: 920, dps: 16, ratio: 0.33, part: 'Sangrado' },
+      ],
+      totalDamage: 2770,
     }), 'zh-TW');
 
-    const name = root.querySelector('[data-testid="summary-dps"] .dps-name')?.textContent ?? '';
-    expect(name).toContain('攻擊：劍');
-    expect(name).not.toContain('Espada');
+    const rows = [...root.querySelectorAll('[data-testid="summary-dps"] .dps-row')];
+    expect(rows.length).toBe(2);
+
+    expect(rows[0]!.classList.contains('dark')).toBe(true);
+    expect(rows[0]!.classList.contains('full')).toBe(true);
+    expect((rows[0]!.querySelector('.dps-fill') as HTMLElement).style.background).toContain('rgb(');
+    const firstName = rows[0]!.querySelector('.dps-name')?.textContent ?? '';
+    expect(firstName).toContain('攻擊：劍');
+    expect(firstName).not.toContain('·');
+
+    expect(rows[1]!.classList.contains('dark')).toBe(true);
+    expect(rows[1]!.classList.contains('full')).toBe(false);
+    const secondName = rows[1]!.querySelector('.dps-name')?.textContent ?? '';
+    expect(secondName).toContain('狂擊 · 流血');
   });
 
   it('無戰利品與 DPS 時不顯示對應區塊', async () => {
