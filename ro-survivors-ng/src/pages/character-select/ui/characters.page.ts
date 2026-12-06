@@ -22,12 +22,17 @@ import {
   sortCharacters,
 } from '@entities/character';
 import type { CharacterDraft, CharacterJobId, CharacterV1 } from '@entities/character';
+import {
+  wornCosmetics,
+  type CosmeticCollection,
+  type WornCosmetics,
+} from '@entities/cosmetics';
 import { getJob } from '@entities/job';
-import { CharacterCreateComponent, CharacterPreviewComponent } from '@features/character-create';
+import { CharacterCreateComponent } from '@features/character-create';
 import { LocalPresetRepository } from '@features/loadout-presets';
 import { SaveTransferComponent } from '@features/save-transfer';
 import { InstallPrompt } from '@features/settings';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { EntryBackdropComponent } from '@widgets/entry-backdrop';
@@ -38,11 +43,12 @@ import { WikiDialogComponent } from '@widgets/wiki';
 import {
   assignStarterGear,
   deleteRosterCharacter,
-  gearScore,
   profileProgress,
+  readCosmetics,
   readStash,
   saveRosterWithStash,
 } from '../model/roster-progress';
+import { SlotCharacterPreviewComponent } from './slot-character-preview.component';
 
 const dragCharacterType = 'text/x-ro-char';
 
@@ -56,7 +62,7 @@ const renameErrors = {
   selector: 'app-characters-page',
   imports: [
     CharacterCreateComponent,
-    CharacterPreviewComponent,
+    SlotCharacterPreviewComponent,
     SaveTransferComponent,
     EntryBackdropComponent,
     EntryToolbarComponent,
@@ -76,6 +82,7 @@ export class CharactersComponent {
   private readonly repository = inject(CharacterRepository);
   private readonly presets = inject(LocalPresetRepository);
   private readonly router = inject(Router);
+  private readonly i18n = inject(TranslateService);
   private readonly renameDialog = viewChild.required<ElementRef<HTMLDialogElement>>('renameDialog');
   private readonly deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
   private readonly wiki = viewChild.required<ElementRef<HTMLDialogElement>>('wiki');
@@ -83,6 +90,7 @@ export class CharactersComponent {
   protected readonly achievementMaximum = ACHIEVEMENT_CATALOG.length;
   protected readonly characters = signal<readonly CharacterV1[]>([]);
   protected readonly stash = signal(normalizeAccountStash());
+  protected readonly cosmetics = signal<CosmeticCollection>({ owned: [], worn: {} });
   protected readonly profile = signal<{ count: number; dyes: readonly number[] }>({
     count: 0,
     dyes: [],
@@ -101,18 +109,22 @@ export class CharactersComponent {
   protected readonly selected = computed(() =>
     this.characters().find(({ slot }) => slot === this.selectedSlot()),
   );
+  protected readonly movingCharacter = computed(() => {
+    const id = this.moving();
+    return id ? this.characters().find((entry) => entry.id === id) : undefined;
+  });
   protected readonly slots = computed(() => {
     const stored = new Map(this.characters().map((character) => [character.slot, character]));
-    const stash = this.stash();
-    return Array.from({ length: MAX_CHARACTERS }, (_, slot) => {
-      const character = stored.get(slot);
-      return { slot, character, score: character ? gearScore(character, stash) : 0 };
-    });
+    return Array.from({ length: MAX_CHARACTERS }, (_, slot) => ({
+      slot,
+      character: stored.get(slot),
+    }));
   });
 
   constructor() {
     inject(InstallPrompt);
-    afterNextRender(() => this.refresh(this.repository.activeId()));
+    // 照原作 jA()：每次進入角色列表預設選取「欄位編號最小且有角色」的那一格。
+    afterNextRender(() => this.refresh());
   }
 
   protected refresh(preferredId: string | null = null): void {
@@ -121,11 +133,12 @@ export class CharactersComponent {
       const stash = readStash(this.storage, characters);
       this.characters.set(characters);
       this.stash.set(stash);
+      this.cosmetics.set(readCosmetics(this.storage));
       this.profile.set(profileProgress(this.storage, characters));
       this.loadingFailed.set(false);
       this.error.set('');
       this.moving.set(null);
-      const preferred = characters.find(({ id }) => id === preferredId);
+      const preferred = preferredId ? characters.find(({ id }) => id === preferredId) : undefined;
       this.selectedSlot.set(preferred?.slot ?? this.firstSlot(characters));
     } catch {
       this.loadingFailed.set(true);
@@ -140,6 +153,17 @@ export class CharactersComponent {
   protected jobLabel(character: CharacterV1): string {
     const job = getJob(this.bodyKey(character));
     return (character.look.gender === 'f' && job?.nameF) || job?.name || this.bodyKey(character);
+  }
+
+  protected wornFor(character: CharacterV1): WornCosmetics {
+    return wornCosmetics(this.cosmetics(), character.id);
+  }
+
+  protected playTime(character: CharacterV1): string {
+    const minutes = Math.floor((character.record.totalTime ?? 0) / 60);
+    return minutes >= 60
+      ? this.i18n.translate('{h} h {m} min', { h: Math.floor(minutes / 60), m: minutes % 60 })
+      : this.i18n.translate('{m} min', { m: minutes });
   }
 
   protected pick(slot: number): void {

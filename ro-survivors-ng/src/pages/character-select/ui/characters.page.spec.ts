@@ -6,11 +6,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { CharacterRepository, CHARACTER_STORAGE_KEY } from '@entities/character';
 import { MenuAudio } from '@features/settings';
 import { SaveTransferComponent } from '@features/save-transfer';
-import { AssetManifestService } from '@shared/lib/assets';
+import { AssetManifestService, sharedSpriteLoader, type SpriteAsset } from '@shared/lib/assets';
 import type { AssetManifest } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { CharactersComponent } from './characters.page';
+import { measurePaperdollBounds } from './slot-character-preview.component';
 
 const manifest: AssetManifest = {
   sprites: {},
@@ -215,6 +216,191 @@ describe('本機角色選擇頁', () => {
         if (previous) Object.defineProperty(proto, key, previous);
         else Reflect.deleteProperty(proto, key);
       }
+    }
+  });
+
+  it('照原作預設選取編號最小欄位、顯示雙欄統計與空欄位文案、渲染個人資訊列與裝備紙娃娃預覽', async () => {
+    const heroA = {
+      id: 'hero-a',
+      name: 'Alpha',
+      slot: 1,
+      job: 'swordsman',
+      level: 12,
+      jobLevel: 15,
+      look: { gender: 'f', hair: 2, hairColor: 1, cloth: 0 },
+      equipped: { head_top: 'h1', weapon: 'w1', shield: 's1' },
+      record: { runs: 5, wins: 3, bestLevel: 24, totalKills: 1850, totalTime: 4500 },
+    };
+    const heroB = {
+      id: 'hero-b',
+      name: 'Beta',
+      slot: 6,
+      job: 'mage',
+      level: 3,
+      jobLevel: 4,
+      look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
+      equipped: {},
+      record: { runs: 1, wins: 0, bestLevel: 6, totalKills: 42, totalTime: 180 },
+    };
+    const values = new Map<string, string>([
+      [CHARACTER_STORAGE_KEY, JSON.stringify([heroB, heroA])],
+      ['ro-survivors.active-character.v1', 'hero-b'],
+      [
+        'ro-survivors.cosmetics.v1',
+        JSON.stringify({
+          owned: [2220],
+          worn: { 'hero-a': { head_top: 2220 } },
+        }),
+      ],
+      [
+        'ro-survivors.account.v1',
+        JSON.stringify({
+          kafra: 256,
+          inventory: [
+            { uid: 'h1', itemId: 2211, cards: [] },
+            { uid: 'w1', itemId: 1104, cards: [null, null] },
+            { uid: 's1', itemId: 2101, cards: [null] },
+          ],
+        }),
+      ],
+      ['ro-survivors:settings', JSON.stringify({ lang: 'zh-TW' })],
+    ]);
+    const port = {
+      keys: () => [...values.keys()],
+      read: (key: string) => values.get(key) ?? null,
+      write: (key: string, value: string) => values.set(key, value),
+      remove: (key: string) => values.delete(key),
+    };
+
+    const makeSprite = (height: number, oy: number): SpriteAsset => ({
+      image: document.createElement('canvas'),
+      data: {
+        frames: [[0, 0, 28, height, 14, oy]],
+        actions: {
+          idle: { delay: 100, dirs: Array.from({ length: 8 }, () => [[0, 0, 0]]) },
+          ready: { delay: 110, dirs: Array.from({ length: 8 }, () => [[0, 0, 0]]) },
+          walk: { delay: 110, dirs: Array.from({ length: 8 }, () => [[0, 0, 0]]) },
+        },
+      },
+    });
+    const bodySprite = makeSprite(80, 72);
+    const headgearSprite = makeSprite(26, 22);
+    const weaponSprite = makeSprite(50, 40);
+    const shieldSprite = makeSprite(34, 24);
+    const loadedUrls: string[] = [];
+    const spriteSpy = vi.spyOn(sharedSpriteLoader, 'load').mockImplementation(async (url: string) => {
+      loadedUrls.push(url);
+      if (url.includes('headgear')) return headgearSprite;
+      if (url.includes('weapon')) return weaponSprite;
+      if (url.includes('shield')) return shieldSprite;
+      return bodySprite;
+    });
+    const drawImageSpy = vi.fn();
+    const contextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage: drawImageSpy,
+      clearRect: vi.fn(),
+      imageSmoothingEnabled: true,
+    } as unknown as CanvasRenderingContext2D);
+    const richManifest: AssetManifest = {
+      ...manifest,
+      characters: {
+        bodies: {
+          swordsman: {
+            m: { json: 'body_sw_m.json', palettes: 1 },
+            f: { json: 'body_sw_f.json', palettes: 1 },
+          },
+          mage: {
+            m: { json: 'body_mg_m.json', palettes: 1 },
+            f: { json: 'body_mg_f.json', palettes: 1 },
+          },
+        },
+        heads: { m: {}, f: {} },
+      },
+      equipment: {
+        headgear: {
+          '2211': { m: 'headgear_2211_m.json', f: 'headgear_2211_f.json' },
+          '2220': { m: 'headgear_2220_m.json', f: 'headgear_2220_f.json' },
+        },
+        weapons: { swordsman: { m: {}, f: { '1104': 'weapon_1104.json' } } },
+        shields: { swordsman: { m: {}, f: { '2101': 'shield_2101.json' } } },
+        dual: {},
+      },
+    };
+
+    try {
+      await TestBed.configureTestingModule({
+        imports: [CharactersComponent],
+        providers: [
+          provideRouter([]),
+          { provide: LOCAL_STORAGE_PORT, useValue: port },
+          { provide: MenuAudio, useValue: { stop: vi.fn() } },
+          {
+            provide: AssetManifestService,
+            useValue: {
+              manifest: signal(richManifest),
+              loading: signal(false),
+              load: async () => richManifest,
+              base: () => 'assets/',
+            },
+          },
+        ],
+      }).compileComponents();
+      await TestBed.inject(TranslateService).setLocale('zh-TW');
+      const fixture = TestBed.createComponent(CharactersComponent);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+      const slots = host.querySelectorAll<HTMLButtonElement>('#slots .slot');
+
+      // 即使 activeId 指向 slot 6，進入角色列表時仍選取編號最小欄位（slot 1）。
+      expect(slots[1].classList.contains('selected')).toBe(true);
+      expect(slots[6].classList.contains('selected')).toBe(false);
+
+      // 空格顯示「空欄位」。
+      expect(slots[0].classList.contains('empty')).toBe(true);
+      expect(slots[0].textContent).toContain('空欄位');
+
+      // 底部資訊欄顯示雙欄 6 項統計（含小時與分鐘格式化）。
+      const slotInfo = host.querySelector<HTMLElement>('#slot-info')!;
+      expect(slotInfo.querySelectorAll('.grid > div')).toHaveLength(6);
+      expect(slotInfo.textContent).toContain('Alpha');
+      expect(slotInfo.textContent).toContain('劍士');
+      expect(slotInfo.textContent).toContain('5');
+      expect(slotInfo.textContent).toContain('3 勝');
+      expect(slotInfo.textContent).toContain('24');
+      expect(slotInfo.textContent).toContain('1850');
+      expect(slotInfo.textContent).toContain('1 小時 15 分');
+
+      // 個人資訊列包含圓形頭像、✎ 徽章、藍色標題列（訪客＋角色 2/15）與卡普拉點數。
+      expect(host.querySelector('#pb-portrait .pb-edit')?.textContent).toContain('✎');
+      expect(host.querySelector('#profile-bar .pb-name')?.textContent).toContain('訪客');
+      expect(host.querySelector('#profile-bar .pb-name')?.textContent).toContain('2/15');
+      expect(host.querySelector('#pb-kafra')?.textContent).toContain('256');
+
+      // 角色欄位預覽載入外觀頭飾（優先覆蓋裝備頭飾）、武器與盾牌並繪製多圖層，且依包圍盒留白不裁切頭頂（dy >= 4）。
+      await vi.waitFor(() => expect(drawImageSpy.mock.calls.length).toBeGreaterThanOrEqual(4));
+      expect(loadedUrls.some((url) => url.includes('headgear_2220_f.json'))).toBe(true);
+      expect(loadedUrls.some((url) => url.includes('headgear_2211_f.json'))).toBe(false);
+      const drawnYs = drawImageSpy.mock.calls.map((call) => Number(call[6]));
+      expect(drawnYs.every((dy) => dy >= 4)).toBe(true);
+
+      // 切換選取空格時顯示建立提示。
+      slots[0].click();
+      fixture.detectChanges();
+      expect(slotInfo.textContent).toContain('空欄位');
+      expect(slotInfo.textContent).toContain('建立');
+
+      // 包圍盒計算函式涵蓋高頭飾與武器不溢出。
+      const bounds = measurePaperdollBounds(bodySprite, undefined, { weapon: weaponSprite, shield: shieldSprite, headgear: [] }, ['idle', 'ready'], 0);
+      expect(bounds.y0).toBe(-72);
+      expect(bounds.y1).toBe(10);
+
+      fixture.destroy();
+    } finally {
+      spriteSpy.mockRestore();
+      contextSpy.mockRestore();
     }
   });
 });

@@ -22,6 +22,7 @@
           [class.empty]="!item.character"
           [class.selected]="item.slot === selectedSlot()"
           [class.moving]="item.character && moving() === item.character.id"
+          [class.drop]="!!moving() && item.character?.id !== moving()"
           [attr.aria-pressed]="item.slot === selectedSlot()"
           [draggable]="!!item.character && !loadingFailed()"
           (dragstart)="beginDrag($event, item.character)"
@@ -31,37 +32,56 @@
           (dblclick)="item.character ? play() : openCreation()"
         >
           @if (item.character; as character) {
-            <app-character-preview
-              [job]="bodyKey(character)"
-              [look]="character.look"
-              [width]="62"
-              [height]="64"
+            <app-slot-character-preview
+              [character]="character"
+              [inventory]="stash().inventory"
+              [worn]="wornFor(character)"
+              [selected]="item.slot === selectedSlot()"
             />
-            <b class="slot-name">{{ character.name }}</b>
-            <span>{{ jobLabel(character) | translate }}</span>
-            <small>Base Lv {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}</small>
-            <span class="slot-gs">{{ 'Puntuación' | translate }} {{ item.score }}</span>
+            <div class="slot-name">{{ character.name }}</div>
+            <div class="slot-job">
+              <span>{{ jobLabel(character) | translate }}</span>
+              <small>Base Lv {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}</small>
+            </div>
           } @else {
-            <span aria-hidden="true" class="slot-plus">+</span>
-            <span>{{ (moving() ? 'Mover aquí' : 'Vacío') | translate }}</span>
+            <span aria-hidden="true" class="slot-plus">{{ moving() ? '⇄' : '+' }}</span>
+            <span>{{ (moving() ? 'Mover aquí' : 'Slot vacío') | translate }}</span>
           }
         </button>
       }
     </div>
     <div id="slot-info" class="info-panel" aria-live="polite">
-      @if (moving()) {
-        {{ 'Mover aquí' | translate }}
+      @if (movingCharacter(); as moved) {
+        {{
+          'Elige el hueco nuevo de {who}. Si está ocupado, los dos personajes se cambian de sitio.'
+            | translate: { who: moved.name }
+        }}
       } @else if (selected(); as character) {
-        <b>{{ character.name }}</b> · {{ jobLabel(character) | translate }} · Base Lv
-        {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}
+        <div class="grid">
+          <div>{{ 'Nombre' | translate }}: <b class="n">{{ character.name }}</b></div>
+          <div>Job: <b>{{ jobLabel(character) | translate }}</b></div>
+          <div>
+            {{ 'Partidas' | translate }}: <b>{{ character.record.runs ?? 0 }}</b>
+            ({{ '{n} victorias' | translate: { n: character.record.wins ?? 0 } }})
+          </div>
+          <div>
+            {{ 'Nv récord en partida' | translate }}: <b>{{ character.record.bestLevel ?? 0 }}</b>
+          </div>
+          <div>
+            {{ 'Monstruos' | translate }}: <b>{{ character.record.totalKills ?? 0 }}</b>
+          </div>
+          <div>
+            {{ 'Tiempo jugado' | translate }}: <b>{{ playTime(character) }}</b>
+          </div>
+        </div>
       } @else {
-        {{ 'Crear personaje' | translate }}
+        <span [innerHTML]="'Slot vacío. Pulsa <b>Crear</b> para hacer un personaje nuevo.' | translate"></span>
       }
     </div>
     @if (error()) {
       <p class="error" role="alert">{{ error() | translate }}</p>
     }
-    <div class="btn-row roster-actions">
+    <div roWindowFooter class="btn-row pad roster-actions">
       <button
         roButton
         type="button"
@@ -91,7 +111,7 @@
         roButton
         type="button"
         [attr.title]="'Ordenar por clase y nivel' | translate"
-        [disabled]="!characters().length || !!moving() || loadingFailed()"
+        [disabled]="characters().length < 2 || !!moving() || loadingFailed()"
         (click)="sort()"
       >
         {{ 'Ordenar' | translate }}

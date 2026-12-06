@@ -16,11 +16,11 @@
 | `01-title` | 主卡特色說明列原作為淺藍圓角底框，新版為無底框純文字。 | 中 | `#splash .sp-card .sp-feat` | `src/pages/title` | 待修 |
 | `01-title` | 底部法務與版本資訊：原作於開始鈕下方顯示版本號，法務連結包在霧面白色圓角膠囊中並標示「原作者為R大」；新版無版本列、法務為無框白字。 | 低 | `#sp-version`, `.sp-foot`, `.sp-legal` | `src/pages/title` | 待修 |
 | `02-news` | 原作以「左側直向版本清單 + 右側內容區」呈現，章節標題為藍漸層橫幅且標籤為彩色膠囊（`[新]`/`[修正]`）；新版把約 30 個版本按鈕排成上方多行橫向網格（佔近 40% 視窗高度），並預設停在額外的「單機版」分頁。 | 中 | `#news-popup .news-main`, `.news-tabs`, `.news-tag` | `src/features/read-changelog` | 待修 |
-| `03-characters` | 角色欄位預覽圖：新版 `Legacy Marina` **背對鏡頭**、未繪製手上裝備的劍與盾且頭頂略被裁切；原作面向正面待機並顯示裝備中武器與盾牌。 | 高 | `#slots .slot canvas`（角色預覽渲染方向與裝備圖層） | `src/pages/character-select`、`src/entities/character` | 待修 |
-| `03-characters` | 底部資訊欄：原作顯示雙欄詳細統計（名稱、職業、場數與勝場、最高局內等級、怪物擊殺、遊玩時間）；新版僅顯示單行摘要（名稱 · 職業 · Base Lv · Job Lv）。 | 高 | `#slot-info.info-panel` | `src/pages/character-select` | 待修 |
-| `03-characters` | 行動版（390×844）：新版 15 格未設內部捲動高度，將整排操作鈕（刪除／改名／移動／排序／選項／建立／**開始遊戲**）全推到畫面外看不到；原作 `#slots` 內部捲動並將按鈕固定在視窗底部。 | 高 | `#charselect .select-window`, `#slots`（`@media` 行動版捲動區） | `src/pages/character-select` | 待修 |
-| `03-characters` | 個人資訊列：原作含圓形頭像＋右下 `✎` 編輯徽章與藍色漸層標題條（`訪客 角色 1/15`）；新版為方形白底框且無漸層標題條，行動版頭像與卡片分離並把主標題擠到下方。 | 中 | `#profile-bar`, `#pb-portrait`, `.pb-edit`, `.pb-panel`, `.pb-name` | `src/widgets/profile-bar`、`src/pages/character-select` | 待修 |
-| `03-characters` | 視窗上方 `RO Survivors` 標誌在桌面版過小、純黑 `RO` 且部分被 `.select-window` 遮住；匯出／匯入存檔鈕原作靠左、新版靠右；空格原作有斜線條紋與「空欄位」，新版為純色與「空」。 | 低 | `#charselect .brand`, `#save-transfer-actions`, `#slots .slot.empty` | `src/pages/character-select`、`src/features/save-transfer` | 待修 |
+| `03-characters` | 角色欄位預覽圖：新版 `Legacy Marina` **背對鏡頭**、未繪製手上裝備的劍與盾且頭頂略被裁切；原作面向正面待機並顯示裝備中武器與盾牌。 | 高 | `#slots .slot canvas`（角色預覽渲染方向與裝備圖層） | `src/pages/character-select`、`src/entities/character` | 已修 |
+| `03-characters` | 底部資訊欄：原作顯示雙欄詳細統計（名稱、職業、場數與勝場、最高局內等級、怪物擊殺、遊玩時間）；新版僅顯示單行摘要（名稱 · 職業 · Base Lv · Job Lv）。 | 高 | `#slot-info.info-panel` | `src/pages/character-select` | 已修 |
+| `03-characters` | 行動版（390×844）：新版 15 格未設內部捲動高度，將整排操作鈕（刪除／改名／移動／排序／選項／建立／**開始遊戲**）全推到畫面外看不到；原作 `#slots` 內部捲動並將按鈕固定在視窗底部。 | 高 | `#charselect .select-window`, `#slots`（`@media` 行動版捲動區） | `src/pages/character-select` | 已修 |
+| `03-characters` | 個人資訊列：原作含圓形頭像＋右下 `✎` 編輯徽章與藍色漸層標題條（`訪客 角色 1/15`）；新版為方形白底框且無漸層標題條，行動版頭像與卡片分離並把主標題擠到下方。 | 中 | `#profile-bar`, `#pb-portrait`, `.pb-edit`, `.pb-panel`, `.pb-name` | `src/widgets/profile-bar`、`src/pages/character-select` | 已修 |
+| `03-characters` | 視窗上方 `RO Survivors` 標誌在桌面版過小、純黑 `RO` 且部分被 `.select-window` 遮住；匯出／匯入存檔鈕原作靠左、新版靠右；空格原作有斜線條紋與「空欄位」，新版為純色與「空」。 | 低 | `#charselect .brand`, `#save-transfer-actions`, `#slots .slot.empty` | `src/pages/character-select`、`src/features/save-transfer` | 已修 |
 | `04-options` | 原作使用自訂圓角撥桿（toggle switch）、圓角卡片列、膠囊分頁，並把「恢復預設值」放在頁尾左側；新版使用瀏覽器原生 checkbox、扁平分隔線，且把「恢復預設值」放在內容區內。 | 中 | `#options .opt-row`, `.opt-switch`, `#opt-defaults` | `src/widgets/options`、`src/features/settings` | 待修 |
 | `05-charcreate` | `zh-TW` 語系下性別按鈕未翻譯，顯示西文 `♂ Hombre` / `♀ Mujer`（原作顯示 `♂ 男性` / `♀ 女性`）。 | 高 | `#charcreate [data-gender]` | `src/features/character-create`、`src/shared/lib/i18n` | 已修 |
 | `05-charcreate` | 職業按鈕缺少職業圖示（原作每格皆有職業技能圖示與鎖頭樣式，新版僅純文字按鈕）。 | 高 | `#cc-jobs` | `src/features/character-create` | 已修 |
@@ -34,7 +34,7 @@
 | `07-charpanel-equip` | 裝備詞綴名稱在 `zh-TW` 未翻譯：原作「`+3 力量之圓月刀`」，新版顯示英中混雜「`+3 圓月刀 of Strength`」。 | 高 | `main-B5fPZH1M.js` 詞綴名稱翻譯函式（前綴「力量之」） | `src/entities/item`、`src/shared/lib/i18n` | 已修 |
 | `07-charpanel-equip` | 左下已裝備詳情欄缺少稀有度與階級（`稀有 · Tier 1 · 武器`）、完整詞綴列表（`★ +1.1% 範圍`、`+3 STR`）與圖形化卡槽菱形（`◇ ◇`），新版僅顯示 `ATK 39` 與文字 `卡片: 0/2`。 | 高 | `#cp-eq-current`, `.eq-info`, `.eq-item` | `src/widgets/character-panel` | 已修 |
 | `07-charpanel-equip` | 右下清單原作標題為「`此欄位 (1)`」，僅列出可裝備於該欄的候選道具（`長劍`）並顯示裝備分數增減（`GS 0 ▼63`）；新版顯示「`背包 (2)`」，把已裝備中的武器也列進去且未標示 GS 增減。 | 高 | `#cp-eq-list-title`, `#cp-eq-list.cand-list`, `.cand-side` | `src/widgets/character-panel` | 已修 |
-| `07-charpanel-equip` | 行動版（390×844）：新版裝備格排成單欄縱列，把角色預覽擠到最下方，且視窗頁尾三顆按鈕被底部裁切；原作將角色預覽置頂、下方為緊湊雙欄裝備格、頁尾清晰完整。 | 高 | `#charpanel .equip-layout`, `.cp-foot`（行動版 `@media`） | `src/widgets/character-panel` | 待修 |
+| `07-charpanel-equip` | 行動版（390×844）：新版裝備格排成單欄縱列，把角色預覽擠到最下方，且視窗頁尾三顆按鈕被底部裁切；原作將角色預覽置頂、下方為緊湊雙欄裝備格、頁尾清晰完整。 | 高 | `#charpanel .equip-layout`, `.cp-foot`（行動版 `@media`） | `src/widgets/character-panel` | 已修 |
 | `07-charpanel-equip` | 視窗尺寸與頁首／頁尾：原作接近全螢幕、標題為「`Legacy Marina · 劍士`」、頁尾只有一顆「`返回普隆德拉`」；新版為較小彈窗、標題「`角色 · Legacy Marina`」含右上 `×`，頁尾多出「`切換角色`」「`預設組合卡普拉`」「`關閉`」。 | 中 | `#charpanel .panel-window`, `#cp-title`, `.cp-foot`, `#cp-back` | `src/widgets/character-panel` | 已修 |
 | `07-charpanel-equip` | 裝備欄左右兩欄順序不同：原作左欄為「頭部(上/中)、護甲、披肩、飾品」、右欄為「頭部(下)、武器、盾牌、鞋子、飾品」；新版把頭部三格全放左欄、兩個飾品全放右欄。 | 中 | `#cp-slots-left`, `#cp-slots-right` | `src/widgets/character-panel` | 已修 |
 | `08-charpanel-inv` | 倉庫右上角顯示未翻譯英文 `Kafra: 256`（原作 `256 卡普拉點數`）；裝備詞綴未翻譯且詳情欄缺詞綴明細；物品格缺少已裝備 `E` 徽章，且對已裝備武器顯示紅色「`販賣 (46)`」鈕。 | 高 | `#cp-kafra.kafra`, `#cp-inventory`, `#cp-inv-detail` | `src/widgets/character-panel`、`src/shared/lib/i18n` | 已修 |

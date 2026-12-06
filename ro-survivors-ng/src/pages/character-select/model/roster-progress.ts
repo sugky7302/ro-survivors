@@ -19,7 +19,7 @@ import {
   removeCharacter,
 } from '@entities/character';
 import type { Character, CharacterV1 } from '@entities/character';
-import { COSMETICS_STORAGE_KEY } from '@entities/cosmetics';
+import { COSMETICS_STORAGE_KEY, parseCosmeticCollection } from '@entities/cosmetics';
 import type { CosmeticCollection } from '@entities/cosmetics';
 import {
   calculateItemGearScore,
@@ -47,6 +47,15 @@ export function readStash(storage: StoragePort, characters: readonly CharacterV1
   if (saved === undefined) return migrateLegacyStash(characters);
   if (!isAccountStashV1(saved)) throw new Error('帳號倉庫資料無效。');
   return normalizeAccountStash(saved);
+}
+
+/** 讀取並解析本機外觀收藏（含各角色穿戴中的外觀頭飾／武器／盾牌）。 */
+export function readCosmetics(storage: StoragePort): CosmeticCollection {
+  try {
+    return parseCosmeticCollection(readParsed(storage, COSMETICS_STORAGE_KEY));
+  } catch {
+    return { owned: [], worn: {} };
+  }
 }
 
 export function profileProgress(storage: StoragePort, characters: readonly CharacterV1[]) {
