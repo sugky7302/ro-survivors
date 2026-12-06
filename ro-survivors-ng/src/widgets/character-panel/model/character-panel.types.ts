@@ -38,6 +38,17 @@ export interface DerivedCombatStats {
   readonly regen: number;
   readonly discoveryPct: number;
   readonly damageMultPct: number;
+  readonly armor: number;
+  readonly expMultPct: number;
+  readonly zenyMultPct: number;
+  readonly piercePct: number;
+  readonly doubleChancePct: number;
+  readonly bossEliteMultPct: number;
+  readonly bossUndeadMultPct: number;
+  readonly reachMultPct: number;
+  readonly lowHpDamagePct: number;
+  readonly stunChancePct: number;
+  readonly lifestealPct: number;
 }
 
 /** 面板狀態變更事件（回傳更新後之不可變角色與帳號倉庫，由外層或儲存庫持久化） */

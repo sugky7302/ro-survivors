@@ -5,6 +5,7 @@
  */
 
 import { FOCUS_WEIGHT_MULTIPLIER } from '@entities/achievement';
+import { RUN_LEVEL_CARD_CHOICES } from '@entities/character';
 import { RARITIES } from '@entities/item';
 import type { JobId } from '@entities/job';
 import { getStartSkill } from '@entities/job';
@@ -219,7 +220,7 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
   }
 
   const combined = [...fresh, ...upgrades];
-  while (picked.length < 3 && combined.length > 0) {
+  while (picked.length < RUN_LEVEL_CARD_CHOICES && combined.length > 0) {
     picked.push(takeWeightedChoice(combined, ctx.focusedIds, ctx.rng));
   }
 

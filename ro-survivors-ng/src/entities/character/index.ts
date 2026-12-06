@@ -17,3 +17,10 @@ export { characterNameError } from './model/character-name';
 export type { CharacterNameError } from './model/character-name';
 export { CharacterRepository } from './api/character.repository';
 export { CAST_DEX_DIVISOR, castTimeSeconds, hasteFactor } from './model/cast-time';
+export {
+  AGI_HASTE_PER_POINT,
+  BASE_LEVEL_UP_HEAL_PCT,
+  RUN_LEVEL_CARD_CHOICES,
+  RUN_LEVEL_DAMAGE_PER_LEVEL,
+  RUN_LEVEL_HP_PER_LEVEL,
+} from './model/combat-constants';

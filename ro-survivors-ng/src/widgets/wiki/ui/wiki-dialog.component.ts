@@ -19,7 +19,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES } from '@entities/achievement';
 import { defToDamageReduction, getRefineMultiplier } from '@entities/item';
-import { JOB_LEVEL_CAP } from '@entities/character';
+import { JOB_LEVEL_CAP, BASE_LEVEL_UP_HEAL_PCT, RUN_LEVEL_CARD_CHOICES, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL } from '@entities/character';
 import { JEWEL_EASY_MODE_DROP_CHANCE, JEWEL_TWO_HANDED_MULTIPLIER } from '@entities/jewel';
 import { getMonster } from '@entities/monster';
 import { TALENT_POINTS_PER_ROW } from '@entities/talent';
@@ -155,6 +155,15 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                     </li>
                   }
                 </ol>
+              </section>
+              <section class="wk-panel">
+                <h4>{{ 'En cada nivel de partida' | translate }}</h4>
+                <ul class="wk-run-levels">
+                  <li><span>{{ 'Daño' | translate }}</span><b>+{{ runLevelDamagePct }}</b></li>
+                  <li><span>{{ 'Vida máxima' | translate }}</span><b>+{{ runLevelHpPct }}</b></li>
+                  <li><span>{{ 'Curación al subir' | translate }}</span><b>{{ runLevelHealPct }}</b></li>
+                  <li><span>{{ 'Cartas a elegir' | translate }}</span><b>{{ runLevelCards }}</b></li>
+                </ul>
               </section>
               <div class="wk-cards-row">
                 <button type="button" class="wk-jump" (click)="activeSection.set('stats')">
@@ -783,6 +792,12 @@ export class WikiDialogComponent {
     { icon: '👑', title: 'Jefes y MVP', desc: 'Los minijefes salen a su minuto y el MVP al final. Vencer al MVP abre el siguiente stage para ese personaje.' },
     { icon: '📈', title: 'Progreso', desc: 'Al acabar te llevas EXP de personaje (Base Lv y Job Lv), el equipo y las cartas que hayas cogido. Eso es lo que te hace más fuerte para el siguiente intento.' },
   ] as const;
+
+  /** 每個本局等級（原作 main `En cada nivel de partida` 區塊，數值來自 entities/character 常數）。 */
+  readonly runLevelDamagePct = `${Math.round(RUN_LEVEL_DAMAGE_PER_LEVEL * 100)}%`;
+  readonly runLevelHpPct = `${Math.round(RUN_LEVEL_HP_PER_LEVEL * 1000) / 10}%`;
+  readonly runLevelHealPct = `${Math.round(BASE_LEVEL_UP_HEAL_PCT * 100)}%`;
+  readonly runLevelCards = RUN_LEVEL_CARD_CHOICES;
 
   /** start 卡的動態數值（原作 ${fa}=4、${fa+1}=5）。 */
   readonly startCardArgs = { 0: '4', 1: '5' } as const;

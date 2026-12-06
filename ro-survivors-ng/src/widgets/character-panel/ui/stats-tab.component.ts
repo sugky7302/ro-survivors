@@ -385,6 +385,12 @@ export class StatsTabComponent {
       { labelKey: 'Crítico', text: pct(d.critChancePct) },
       { labelKey: 'Flee', text: pct(d.fleePct) },
       { labelKey: 'Área', text: `+${pct(d.areaMultPct - 100)}` },
+      { labelKey: 'Armadura', text: `${d.armor}` },
+      { labelKey: 'EXP', text: `+${pct(d.expMultPct - 100)}` },
+      { labelKey: 'Zeny', text: `+${pct(d.zenyMultPct - 100)}` },
+      { labelKey: 'Perforación', text: pct(d.piercePct) },
+      { labelKey: 'Daño crítico', text: `×${Math.round(d.critMultPct) / 100}` },
+      { labelKey: 'Doble casteo', text: pct(d.doubleChancePct) },
       { labelKey: 'Descubrimiento', text: `+${pct(d.discoveryPct)}` },
       { labelKey: 'Rapidez de casteo', text: `${Math.round(rawCast * 100)} (-${castCool}%)` },
     ];

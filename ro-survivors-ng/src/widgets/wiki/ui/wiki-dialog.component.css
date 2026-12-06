@@ -505,3 +505,26 @@ ro-wiki-dialog {
     .wk-calc { grid-template-columns: minmax(0, 1fr); }
   }
 }
+.wk-run-levels {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.wk-run-levels li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border: 1px solid var(--ro-line);
+  border-radius: 8px;
+  background: var(--ro-panel);
+  font-size: var(--fs-xs);
+}
+.wk-run-levels li span {
+  color: var(--ro-muted);
+}
+.wk-run-levels li b {
+  color: var(--ro-blue-3);
+}

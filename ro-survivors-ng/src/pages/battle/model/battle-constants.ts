@@ -51,7 +51,7 @@ export const SKILL_POWER_EXEMPT_IDS: readonly string[] = ['sword_dance'];
 export const DEF_REDUCTION_DIVISOR = 80;
 
 /** 六維屬性衍生係數，來源：soul_linker `aU, jP, tU, oU, IP, sU, _U, xU, SU, bU` */
-export const AGI_HASTE_PER_POINT = (1 / 0.6 - 1) / 99; // ≈ 0.006734
+export { AGI_HASTE_PER_POINT, BASE_LEVEL_UP_HEAL_PCT, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL } from '@entities/character';
 export const AGI_FLEE_PER_POINT = 0.002; // jP
 export const LUK_CRIT_PER_POINT = 0.003; // tU
 export const LUK_FLEE_PER_POINT = AGI_FLEE_PER_POINT / 2; // oU = 0.001
@@ -62,15 +62,10 @@ export const VIT_REGEN_PER_POINT = 0.1; // xU
 export const VIT_POTION_MULT_PER_POINT = 0.02; // SU
 export const INT_POISON_MULT_PER_POINT = 0.02; // bU
 
-/** 局內等級加成係數，來源：soul_linker `SJ=.03`（每等傷害+3%）、`wJ=.005`（每等最大HP+0.5%） */
-export const RUN_LEVEL_DAMAGE_PER_LEVEL = 0.03;
-export const RUN_LEVEL_HP_PER_LEVEL = 0.005;
-
 /** 基礎戰鬥起始屬性預設值，來源：soul_linker `bJ(t)` */
 export const BASE_PICKUP_RADIUS = 130;
 export const BASE_CRIT_CHANCE = 0.03;
 export const BASE_CRIT_MULT = 1.6;
-export const BASE_LEVEL_UP_HEAL_PCT = 0.3;
 
 /** 屬性上下限，來源：main `K5` / `recomputeStats` */
 export const MAX_DAMAGE_REDUCTION = 0.6;

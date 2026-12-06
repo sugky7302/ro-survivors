@@ -12,6 +12,7 @@ import {
 import { canCardFitGearSlot, getCardById, scoreCardSlots, stripAllCards } from '@entities/card';
 import {
   PRIMARY_STATS,
+  AGI_HASTE_PER_POINT,
   type Character,
   type PrimaryStat,
 } from '@entities/character';
@@ -154,6 +155,16 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
     castHaste: 0,
     regen: 0,
     discovery: 0,
+    expMult: 1,
+    zenyMult: 1,
+    pierceChance: 0,
+    doubleChance: 0,
+    bossEliteMult: 1,
+    bossUndeadMult: 1,
+    reachMult: 1,
+    lowHpDamage: 0,
+    stunChance: 0,
+    lifesteal: 0,
   };
 
   const addEffect = (stat: string, delta: number) => {
@@ -240,7 +251,7 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
   const totalDr = Math.min(0.6, (stats['damageReduction'] ?? 0) + defToDamageReduction(defFinal));
   const totalFlee = Math.min(0.5, (stats['flee'] ?? 0) + agi * 0.005);
   const totalCrit = (stats['critChance'] ?? 0.03) + luk * 0.003;
-  const totalHaste = (stats['haste'] ?? 0) + agi * 0.006734;
+  const totalHaste = (stats['haste'] ?? 0) + agi * AGI_HASTE_PER_POINT;
   const totalCastHaste = (stats['castHaste'] ?? 0);
   const totalSpeed = (stats['speedMult'] ?? 1) + agi * 0.002;
   const totalRegen = (stats['regen'] ?? 0) + vit * 0.1;
@@ -265,6 +276,17 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
     regen: Math.round(totalRegen * 10) / 10,
     discoveryPct: Math.round((stats['discovery'] ?? 0) * 100),
     damageMultPct: Math.round((stats['damageMult'] ?? 1) * 100),
+    armor: Math.round((stats['armor'] ?? 0) * 10) / 10,
+    expMultPct: Math.round((stats['expMult'] ?? 1) * 100),
+    zenyMultPct: Math.round((stats['zenyMult'] ?? 1) * 100),
+    piercePct: Math.round((stats['pierceChance'] ?? 0) * 1000) / 10,
+    doubleChancePct: Math.round((stats['doubleChance'] ?? 0) * 1000) / 10,
+    bossEliteMultPct: Math.round((stats['bossEliteMult'] ?? 1) * 100),
+    bossUndeadMultPct: Math.round((stats['bossUndeadMult'] ?? 1) * 100),
+    reachMultPct: Math.round((stats['reachMult'] ?? 1) * 100),
+    lowHpDamagePct: Math.round((stats['lowHpDamage'] ?? 0) * 100),
+    stunChancePct: Math.round((stats['stunChance'] ?? 0) * 1000) / 10,
+    lifestealPct: Math.round((stats['lifesteal'] ?? 0) * 1000) / 10,
   };
   return { primary: { str, agi, vit, int: intel, dex, luk }, derived };
 }
