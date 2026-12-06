@@ -1,0 +1,56 @@
+# 瀏覽器驗收工具（`qa/`）
+
+本目錄包含 `ro-survivors-ng` 的單機瀏覽器端到端驗收工具，全部使用 Python 標準函式庫與 Node 內建 API（含 `WebSocket`），不需額外安裝套件，也不會納入 `src/` 建置產物。
+
+## 檔案說明
+
+- `serve.py`：僅綁定 `127.0.0.1` 的靜態 HTTP 伺服器，將 `/assets/*` 對應到 `../ro-survivors-frontend-2026-12-02/assets/`、將 `/splash/*` 對應到 `../ro-survivors-frontend-2026-12-02/splash/`，並把 SPA 路由（`town`、`battle`、`characters`、`talents`、`credits`、`legal`）回退至 `index.html`。
+- `cdp.mjs`：以 Node 內建 `WebSocket` 與 Chrome DevTools Protocol 啟動並控制 headless Chrome（使用暫時設定檔），封鎖並記錄所有 `127.0.0.1` 以外的請求，收集 `console` / 未捕捉例外錯誤，並提供 `goto`、`click`、`fill`、`visible`、`check`、`wait`、`evaluate`、`screenshot`、`download` 與鍵盤操作。
+- `play-through.mjs`：完整遊玩驗收腳本，依序驗證標題、建角、角色列表、廣場、遠征隊長選關與難度、戰鬥、升級選卡、開寶箱選卡、拾取戰利品、撤退結算、回廣場確認存檔、角色面板、廣場各 NPC（鐵匠、商店、寵物、外觀、成就、圖書館員百科）以及匯出存檔內容。每個檢查點都會截圖並檢查 console errors，最後斷言零對外請求與零 console errors。
+
+## 執行需求
+
+- Node.js 22 以上（具備內建 `WebSocket`）
+- Python 3.10 以上
+- Google Chrome 或 Chromium（可用環境變數 `CHROME_BIN` 指定路徑）
+
+## 使用步驟
+
+請在 `ro-survivors-ng/` 目錄下依序執行：
+
+### 1. 建置應用程式
+
+```bash
+pnpm run build
+# 或
+npx ng build
+```
+
+建置輸出預設位於 `dist/ro-survivors-ng/browser`。
+
+### 2. 啟動本機靜態伺服器
+
+```bash
+python3 qa/serve.py dist/ro-survivors-ng/browser 4173
+```
+
+參數順序為 `建置目錄` 與 `埠號`（省略時預設為 `dist/ro-survivors-ng/browser` 與 `4173`）。伺服器就緒後會輸出：
+
+```text
+READY http://127.0.0.1:4173/
+```
+
+### 3. 執行完整遊玩驗收
+
+另開一個終端機視窗，執行：
+
+```bash
+node qa/play-through.mjs --url http://127.0.0.1:4173
+```
+
+可選參數：
+
+- `--url <網址>`（或環境變數 `QA_BASE_URL`）：指定 `serve.py` 的網址，預設為 `http://127.0.0.1:4173`。
+- `--out <目錄>`（或環境變數 `QA_OUT_DIR`）：指定檢查點截圖輸出目錄；未指定時會自動建立系統暫存目錄並在開頭印出路徑。
+
+驗收全部通過時會以結束碼 `0` 退出；若發生任一檢查點失敗、console error 或對外網路請求，會印出詳細錯誤並以非零結束碼退出。
