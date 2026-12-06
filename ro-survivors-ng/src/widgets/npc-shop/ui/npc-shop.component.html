@@ -101,8 +101,8 @@
             [active]="selectedGear().has(row.gear.uid)"
             [attr.aria-pressed]="selectedGear().has(row.gear.uid)"
             [disabled]="row.blocked"
-            [attr.title]="(row.item.name | translate) + ' · ' + points(itemPrice(row.gear))"
-            [attr.aria-label]="(row.item.name | translate) + ' · ' + points(itemPrice(row.gear))"
+            [attr.title]="(row.item.name | itemName) + ' · ' + points(itemPrice(row.gear))"
+            [attr.aria-label]="(row.item.name | itemName) + ' · ' + points(itemPrice(row.gear))"
             (click)="toggleGear(row.gear.uid)"
           >
             <img [src]="gearIcon(row.item.id)" alt="" /><small>{{ itemPrice(row.gear) }}</small>
@@ -118,8 +118,8 @@
             type="button"
             class="shop-cell"
             [active]="!!selectedCards().get(row.id)"
-            [attr.aria-label]="(row.name | translate) + ' · ' + points(cardPrice(row.id))"
-            [attr.title]="(row.name | translate) + ' · ' + points(cardPrice(row.id))"
+            [attr.aria-label]="(row.name | itemName) + ' · ' + points(cardPrice(row.id))"
+            [attr.title]="(row.name | itemName) + ' · ' + points(cardPrice(row.id))"
             (click)="cycleCard(row.id, row.count)"
           >
             <img [src]="cardIcon(row.id)" alt="" /><small

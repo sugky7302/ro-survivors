@@ -1,4 +1,5 @@
 import { createTranslator, loadTranslator } from './catalog';
+import { lookupItemName } from './item-names';
 import { detectLocale, formatLocale, supportedLocales, type Locale } from './index';
 
 describe('語系與區域格式', () => {
@@ -49,6 +50,48 @@ describe('翻譯字典', () => {
     expect(translate('{count} {name} / {count} {missing} {inherited}', args))
       .toBe('0 <玩家> / 0 {missing} {inherited}');
     expect(translate('constructor')).toBe('constructor');
+  });
+});
+
+describe('名稱字典（原作 JL/YL/XL，由 scripts/extract-name-dictionaries.mjs 產生）', () => {
+  const EQUIPMENT = ['Falchion', 'Knife', 'Sword'] as const;
+  const CARDS = ['Poring Card', 'Fabre Card'] as const;
+  it.each<[Locale, readonly string[]]>([
+    ['es', ['Falchion', 'Knife', 'Sword', 'Poring Card', 'Fabre Card']],
+    ['en', ['Falchion', 'Knife', 'Sword', 'Poring Card', 'Fabre Card']],
+    ['zh-TW', ['圓月刀', '短劍', '長劍', '波利卡片', '綠棉蟲卡片']],
+    ['pt-BR', ['Alfanje', 'Faca', 'Espada', 'Carta Poring', 'Carta Fabre']],
+    ['ja', ['ファルシオン', 'ナイフ', 'ソード', 'ポリンカード', 'ファブルカード']],
+  ] as const)('%s 的 3 件裝備與 2 張卡片名稱與原作一致（itemName 查表）', (locale, expected) => {
+    for (const [index, name] of [...EQUIPMENT, ...CARDS].entries()) {
+      expect(lookupItemName(name, locale)).toBe(expected[index]);
+    }
+  });
+
+  it('物品名稱與天賦分支名稱分開查表（Asura / Katar 不互相污染）', async () => {
+    const zh = await loadTranslator('zh-TW');
+    const ja = await loadTranslator('ja');
+    // 天賦分支走 translate（原作分類字典）
+    expect(zh('Asura')).toBe('阿修羅');
+    expect(ja('Asura')).toBe('阿修羅');
+    expect(zh('Katar')).toBe('拳刃');
+    expect(ja('Katar')).toBe('カタール');
+    // 物品走 itemName（原作 Op / JL）
+    expect(lookupItemName('Asura', 'zh-TW')).toBe('匕首');
+    expect(lookupItemName('Katar', 'zh-TW')).toBe('卡塔勒拳刃');
+    // ja 原作缺值時回傳英文原名（`XL[t]??t`）
+    expect(lookupItemName('Asura', 'ja')).toBe('Asura');
+    expect(lookupItemName('Katar', 'ja')).toBe('Katar');
+  });
+
+  it('名稱字典不影響既有 translate 字典（recovered 與 translations 結果不變）', async () => {
+    const zh = await loadTranslator('zh-TW');
+    const ja = await loadTranslator('ja');
+    // 這些鍵同時出現在名稱字典與一般字典；一般字典應維持原狀。
+    expect(zh('Asura')).toBe('阿修羅');
+    expect(ja('Katar')).toBe('カタール');
+    expect(zh('Katar')).toBe('拳刃');
+    expect(ja('Asura')).toBe('阿修羅');
   });
 });
 

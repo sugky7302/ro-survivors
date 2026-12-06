@@ -41,7 +41,7 @@ import {
 } from '@entities/save-game';
 import { petName, PetPreviewComponent } from '@features/manage-pets';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
 
@@ -51,6 +51,7 @@ import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/u
     RoWindowComponent,
     RoTabsComponent,
     RoButtonDirective,
+    ItemNamePipe,
     TranslatePipe,
     PetPreviewComponent,
   ],
@@ -66,6 +67,7 @@ export class PetKeeperComponent {
   private readonly characters = inject(CharacterRepository);
   private readonly assets = inject(AssetManifestService);
   private readonly translate = inject(TranslatePipe);
+  private readonly i18n = inject(TranslateService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly tab = signal<string>('acc');
@@ -187,7 +189,7 @@ export class PetKeeperComponent {
       this.message.set(
         this.translate.transform('¡{pet} ya lleva su {acc}!', {
           pet: this.translate.transform(petName(pet.id)),
-          acc: this.translate.transform(this.item(pet.acc ?? 0)),
+          acc: this.i18n.itemName(this.item(pet.acc ?? 0)),
         }),
       );
     } catch {

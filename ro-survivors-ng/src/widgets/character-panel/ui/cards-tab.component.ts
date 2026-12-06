@@ -35,7 +35,7 @@ import {
   resolveManifestCardImageUrl,
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 
 const CARD_FILTER_KEYS_ES: Readonly<Record<CardFilterSlot, string>> = {
@@ -59,7 +59,7 @@ interface OwnedCardVm {
 @Component({
   selector: 'ro-cards-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, RoWindowComponent, TranslatePipe],
+  imports: [RoButtonDirective, RoWindowComponent, ItemNamePipe, TranslatePipe],
   template: `
     <div class="browse-layout">
       <div class="inv-box">
@@ -92,7 +92,7 @@ interface OwnedCardVm {
               @if (entry.imageUrl) {
                 <img [src]="entry.imageUrl" alt="" />
               } @else {
-                <span class="card-fallback">{{ entry.card.name | translate }}</span>
+                <span class="card-fallback">{{ entry.card.name | itemName }}</span>
               }
               <span class="qty-badge">×{{ entry.count }}</span>
             </button>
@@ -109,7 +109,7 @@ interface OwnedCardVm {
               <img class="card-art" [src]="entry.imageUrl" alt="" />
             }
             <div>
-              <b class="card-title">{{ entry.card.name | translate }}</b>
+              <b class="card-title">{{ entry.card.name | itemName }}</b>
               <div class="muted-small">
                 {{ filterLabelKey(entry.card.compound) | translate }} · GS +{{ entry.score }} · ×{{ entry.count }}
               </div>
@@ -210,7 +210,7 @@ interface OwnedCardVm {
                   })
                 "
               >
-                <span>{{ entry.card.name | translate }}</span>
+                <span>{{ entry.card.name | itemName }}</span>
                 <span class="muted-small">GS +{{ entry.score }} · ×{{ entry.count }}</span>
               </button>
             } @empty {
@@ -631,7 +631,7 @@ export class CardsTabComponent {
   }
 
   cardName(cardId: number): string {
-    return this.i18n.translate(getCardById(cardId)?.name ?? `#${cardId}`);
+    return this.i18n.itemName(getCardById(cardId)?.name ?? `#${cardId}`);
   }
 
   socketSlotsOf(gear: GearInstance): readonly (number | null)[] {

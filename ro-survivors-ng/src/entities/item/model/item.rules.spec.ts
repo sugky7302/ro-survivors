@@ -120,21 +120,17 @@ describe('entities/item 裝備規則', () => {
     ).toBe(`+7 ${def?.name} of Strength`);
   });
 
-  it('格式化裝備名稱遵守原作 WY 五語系組字規則', () => {
+  it('格式化裝備名稱遵守原作 WY 五語系組字規則（基礎名走 itemName，後綴走 translate）', () => {
     const affixes: readonly { stat: 'str'; value: number }[] = [{ stat: 'str', value: 4 }];
     const locales = [
-      { locale: 'es', name: 'Falchion', suffix: 'of Strength', expected: 'Falchion of Strength' },
-      { locale: 'en', name: 'Falchion', suffix: 'of Strength', expected: 'Falchion of Strength' },
-      { locale: 'zh-TW', name: '圓月刀', suffix: '力量之', expected: '力量之圓月刀' },
-      { locale: 'pt-BR', name: 'Alfanje', suffix: 'da Força', expected: 'Alfanje da Força' },
-      { locale: 'ja', name: 'ナイフ', suffix: '(力)', expected: 'ナイフ(力)' },
+      { locale: 'es', base: 'Falchion', suffix: 'of Strength', expected: 'Falchion of Strength' },
+      { locale: 'en', base: 'Falchion', suffix: 'of Strength', expected: 'Falchion of Strength' },
+      { locale: 'zh-TW', base: '圓月刀', suffix: '力量之', expected: '力量之圓月刀' },
+      { locale: 'pt-BR', base: 'Alfanje', suffix: 'da Força', expected: 'Alfanje da Força' },
+      { locale: 'ja', base: 'ファルシオン', suffix: '(力)', expected: 'ファルシオン(力)' },
     ] as const;
     for (const c of locales) {
-      const translate = (key: string): string => {
-        if (key === 'Falchion') return c.name;
-        if (key === 'of Strength') return c.suffix;
-        return key;
-      };
+      const translate = (key: string): string => (key === 'of Strength' ? c.suffix : key);
       const noRefine = formatItemDisplayName({ itemId: 1104, affixes }, translate, c.locale);
       expect(noRefine).toBe(c.expected);
       const withRefine = formatItemDisplayName({ itemId: 1104, refine: 3, affixes }, translate, c.locale);
@@ -143,7 +139,7 @@ describe('entities/item 裝備規則', () => {
   });
 
   it('無主屬性詞綴時只回傳基礎名稱（含精煉前綴，對應 WY 的 e 為空分支）', () => {
-    const translate = (key: string): string => (key === 'Falchion' ? '圓月刀' : key);
+    const translate = (key: string): string => key;
     expect(formatItemDisplayName({ itemId: 1104, refine: 5, affixes: [] }, translate, 'zh-TW')).toBe(
       '+5 圓月刀',
     );

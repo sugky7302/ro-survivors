@@ -1,6 +1,7 @@
 import { computed, DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import { LOCAL_STORAGE_PORT, patchJsonRecord, readJsonRecord } from '@shared/lib/storage';
 import { loadTranslator, spanishTranslator, type TranslationArgs, type Translator } from './catalog';
+import { lookupItemName } from './item-names';
 import { detectLocale, isLocale, supportedLocales, type Locale } from './locale';
 
 const settingsKey = 'ro-survivors:settings';
@@ -34,6 +35,11 @@ export class TranslateService {
 
   translate(key: string, args?: TranslationArgs): string {
     return this.current().translate(key, args);
+  }
+
+  /** 物品／卡片／寵物蛋／藥水素材名稱查表（原作 Op，只吃英文原名）。 */
+  itemName(englishName: string): string {
+    return lookupItemName(englishName, this.locale());
   }
 
   private preferredLocale(): Locale {

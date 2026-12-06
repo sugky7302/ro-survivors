@@ -521,8 +521,8 @@ export class CharacterPanelComponent {
     const openSlots = to?.cards.filter((card) => card === null).length ?? 0;
     let moveCards = false;
     if (from && to && from !== to && oldCount && openSlots) {
-      const oldName = this.i18n.translate(getEquipmentById(from.itemId)?.name ?? String(from.itemId));
-      const newName = this.i18n.translate(getEquipmentById(to.itemId)?.name ?? String(to.itemId));
+      const oldName = this.i18n.itemName(getEquipmentById(from.itemId)?.name ?? String(from.itemId));
+      const newName = this.i18n.itemName(getEquipmentById(to.itemId)?.name ?? String(to.itemId));
       const oldText = this.i18n.translate(oldCount === 1 ? '{old} lleva 1 carta encajada.' : '{old} lleva {n} cartas encajadas.', { old: oldName, n: oldCount });
       const moveText = this.i18n.translate(openSlots >= oldCount ? '¿Las pasas a {new}?' : '¿Pasas {n} a {new}? Las demás se quedan en la pieza que quitas.', { new: newName, n: openSlots });
       const choice = await this.overlay.openDialog({

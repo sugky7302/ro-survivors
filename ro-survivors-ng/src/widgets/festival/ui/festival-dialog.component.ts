@@ -30,7 +30,7 @@ import {
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
 import { GameAudio } from '@shared/lib/audio';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import {
   RoButtonDirective,
@@ -86,7 +86,7 @@ interface FestivalRevealSlot {
 @Component({
   selector: 'ro-festival-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, TranslatePipe],
+  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, ItemNamePipe, TranslatePipe],
   template: `
     <ro-window
       class="festival-window"
@@ -162,7 +162,7 @@ interface FestivalRevealSlot {
                       </span>
                     }
                   </div>
-                  <b>{{ drawItemName(slot.draw) | translate }}</b>
+                  <b>{{ drawItemName(slot.draw) | itemName }}</b>
                   @if (slot.draw.duplicate) {
                     <small>{{ 'Repetido: +1 fragmento' | translate }}</small>
                   } @else if (slot.draw.kind === 'card') {
@@ -237,7 +237,7 @@ interface FestivalRevealSlot {
                       @if (historyIcon(entry); as ico) {
                         <img [src]="ico" alt="" />
                       }
-                      <span>{{ historyItemName(entry) | translate }}</span>
+                      <span>{{ historyItemName(entry) | itemName }}</span>
                       @if (entry.duplicate) {
                         <small>{{ 'Repetido: +1 fragmento' | translate }}</small>
                       } @else if (entry.kind === 'card') {
@@ -266,14 +266,14 @@ interface FestivalRevealSlot {
                         <div
                           class="col-cell"
                           [class.owned]="isCosmeticOwned(cosId)"
-                          [title]="isCosmeticOwned(cosId) ? (cosmeticName(cosId) | translate) + ' — ' + ('Conseguido' | translate) : (cosmeticName(cosId) | translate)"
+                          [title]="isCosmeticOwned(cosId) ? (cosmeticName(cosId) | itemName) + ' — ' + ('Conseguido' | translate) : (cosmeticName(cosId) | itemName)"
                         >
                           @if (itemIcon(cosId); as ico) {
                             <img [src]="ico" alt="" />
                           } @else {
                             <span>#{{ cosId }}</span>
                           }
-                          <small>{{ cosmeticName(cosId) | translate }}</small>
+                          <small>{{ cosmeticName(cosId) | itemName }}</small>
                         </div>
                       }
                     </div>

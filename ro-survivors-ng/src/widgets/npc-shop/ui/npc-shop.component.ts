@@ -42,7 +42,7 @@ import {
   resolveManifestCardImageUrl,
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
 
@@ -55,7 +55,7 @@ const saveError = 'No se pudieron guardar los cambios.';
 
 @Component({
   selector: 'ro-npc-shop',
-  imports: [RoWindowComponent, RoButtonDirective, RoTabsComponent, TranslatePipe],
+  imports: [RoWindowComponent, RoButtonDirective, RoTabsComponent, ItemNamePipe, TranslatePipe],
   providers: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './npc-shop.component.html',

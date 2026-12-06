@@ -9,6 +9,7 @@
 
 import { getCardArtworkId, getCardById } from '@entities/card';
 import { formatItemDisplayName, getEquipmentById, getRarityByIndex, type GearAffix } from '@entities/item';
+import { lookupItemName } from '@shared/lib/i18n/item-names';
 import {
   JEWEL_COLOR_META,
   JEWEL_FIXED_STAT_LABELS,
@@ -360,6 +361,7 @@ export function buildDropRevealItemView(
     return {
       id: event.id,
       nameKey,
+      name: lookupItemName(nameKey, locale),
       kind: 'card',
       quality: event.quality,
       ...(artUrl ? { artUrl } : {}),
@@ -377,6 +379,7 @@ export function buildDropRevealItemView(
     return {
       id: event.id,
       nameKey,
+      name: lookupItemName(nameKey, locale),
       kind: 'egg',
       quality: event.quality,
       ...(iconUrl ? { iconUrl } : {}),
@@ -453,7 +456,7 @@ export function buildSummaryLootItems(
       : '';
     cards.push({
       icon,
-      title: translate(rawName),
+      title: lookupItemName(rawName, locale),
       quality: 0,
     });
   }
@@ -490,7 +493,7 @@ export function buildSummaryLootItems(
     const rawName = manifest?.items[String(eggId)]?.name ?? pet?.id ?? `#${eggId}`;
     items.push({
       icon: manifest ? (resolveManifestItemIconUrl(manifest, eggId) ?? '') : '',
-      title: translate(rawName),
+      title: lookupItemName(rawName, locale),
       quality: 0,
     });
   }

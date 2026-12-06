@@ -13,7 +13,7 @@
           <div class="pk-row">
             <img [src]="icon(pet.acc ?? 0)" alt="" />
             <div class="details">
-              <b>{{ item(pet.acc ?? 0) | translate }} · {{ name(pet.id) | translate }}</b
+              <b>{{ item(pet.acc ?? 0) | itemName }} · {{ name(pet.id) | translate }}</b
               ><small>{{ accessoryHint(pet.id) }}</small>
             </div>
             @if (state().collection.pets[pet.id]?.acc) {

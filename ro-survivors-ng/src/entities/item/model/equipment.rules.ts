@@ -4,6 +4,7 @@
  */
 
 import { EQUIPMENT_CATALOG, RARE_IMPLICIT_DEFINITIONS, RARE_IMPLICIT_MAP } from './data/equipment.data';
+import { lookupItemName } from '@shared/lib/i18n/item-names';
 import {
   AFFIX_SLOTS_BY_RARITY,
   ARMOR_CARD_SLOTS_BY_RARITY,
@@ -230,7 +231,7 @@ export function formatItemDisplayName(
   locale: 'es' | 'en' | 'zh-TW' | 'pt-BR' | 'ja' = 'es',
 ): string {
   const def = EQUIPMENT_CATALOG[instance.itemId];
-  const baseName = def ? translate(def.name) : `#${instance.itemId}`;
+  const baseName = def ? lookupItemName(def.englishName ?? def.name, locale) : `#${instance.itemId}`;
   const suffix = getPrimaryAffixSuffix(instance.affixes);
   const localizedSuffix = suffix ? translate(suffix) : '';
   let fullName: string;
