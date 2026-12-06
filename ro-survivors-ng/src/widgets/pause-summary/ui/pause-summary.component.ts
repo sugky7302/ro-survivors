@@ -153,7 +153,7 @@ export interface PauseSummaryView {
                   @for (entry of s.dps; track entry.name; let i = $index) {
                     <div class="dps-row">
                       <div class="dps-fill" [style.width.%]="entryFill(entry)"></div>
-                      <span class="dps-name">{{ i + 1 }}. {{ entry.name }}</span>
+                      <span class="dps-name">{{ i + 1 }}. {{ entry.name | translate }}</span>
                       <span class="dps-val"><small>{{ fmt(entry.damage) }} · {{ fmt(entry.dps) }} DPS</small><b>{{ pct(entry.ratio) }}</b></span>
                     </div>
                   }

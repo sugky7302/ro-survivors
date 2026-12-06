@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { TranslateService } from '@shared/lib/i18n';
 import { PauseSummaryComponent, type PauseSummaryView } from './pause-summary.component';
 
 function summary(overrides: Partial<PauseSummaryView> = {}): PauseSummaryView {
@@ -32,9 +33,10 @@ function summary(overrides: Partial<PauseSummaryView> = {}): PauseSummaryView {
   };
 }
 
-async function render(view: PauseSummaryView): Promise<HTMLElement> {
+async function render(view: PauseSummaryView, locale?: 'zh-TW'): Promise<HTMLElement> {
   TestBed.resetTestingModule();
   await TestBed.configureTestingModule({ imports: [PauseSummaryComponent] }).compileComponents();
+  if (locale) await TestBed.inject(TranslateService).setLocale(locale);
   const fixture = TestBed.createComponent(PauseSummaryComponent);
   fixture.componentRef.setInput('phase', 'victory');
   fixture.componentRef.setInput('summary', view);
@@ -91,6 +93,17 @@ describe('PauseSummaryComponent', () => {
     expect(dps).toBeTruthy();
     expect(dps!.querySelectorAll('.dps-row').length).toBe(2);
     expect(root.textContent).toContain('800');
+  });
+
+  it('DPS 列的技能名稱依語系翻譯', async () => {
+    const root = await render(summary({
+      dps: [{ name: 'Ataque: Espada', damage: 19, dps: 41, ratio: 1 }],
+      totalDamage: 19,
+    }), 'zh-TW');
+
+    const name = root.querySelector('[data-testid="summary-dps"] .dps-name')?.textContent ?? '';
+    expect(name).toContain('攻擊：劍');
+    expect(name).not.toContain('Espada');
   });
 
   it('無戰利品與 DPS 時不顯示對應區塊', async () => {
