@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
+import { skillLevelValue } from '@entities/skill';
 
 import { EMPTY_BUFF_SNAPSHOT } from './damage-pipeline';
 import { SKILL_REGISTRY } from './data/skill-registry.data';
-import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type ActiveSkillSpec } from './data/skill-specs.data';
 import { computeBattleStats } from './player-init';
 import {
   type SkillExecutionHost,
@@ -48,6 +49,7 @@ function createMockHost(
     hp: 500,
     maxHp: 500,
     isBoss: false,
+    isElite: false,
     dead: false,
   };
 
@@ -138,6 +140,9 @@ function createMockHost(
     stats: computed.stats,
     derived,
     buffMap,
+    flushScheduled: () => {
+      for (const action of scheduled.splice(0)) action();
+    },
     counts: () => ({
       directHits,
       projectiles,
@@ -176,12 +181,68 @@ describe('skill-executor 全 199 技能完整性與執行', () => {
     ]);
   });
 
+  it('對照所有參考欄位的第 1 級數值，列出靜態規格的差異', () => {
+    const fields = {
+      area: null,
+      burst: 'burst',
+      cd: 'cdBase',
+      cells: 'count',
+      cooldown: 'cdBase',
+      count: 'count',
+      dmg: 'dmgBase',
+      duration: 'duration',
+      pierce: 'pierce',
+      pulseRoom: null,
+      radius: 'radius',
+      range: 'range',
+      splash: 'splash',
+      ticks: 'ticks',
+      volleys: null,
+    } satisfies Record<string, keyof ActiveSkillSpec | null>;
+    const differences: Record<string, readonly [number | null, number]> = {};
+    let checked = 0;
+    for (const spec of Object.values(ACTIVE_SKILL_SPECS)) {
+      for (const [key, field] of Object.entries(fields)) {
+        const reference = skillLevelValue(spec.id, key, 1);
+        if (reference === undefined) continue;
+        const value = field === null ? null : spec[field] ?? null;
+        if (value !== reference) differences[`${spec.id}.${key}`] = [value, reference];
+        checked++;
+      }
+    }
+
+    expect(checked).toBe(170);
+    expect(differences).toEqual({
+      'arrow_rain.area': [null, 92],
+      'arrow_shower.pulseRoom': [null, 3],
+      'arrow_shower.volleys': [null, 2],
+      'coldbolt.dmg': [19.0451, 19.045125],
+      'counter_kick.cd': [6, 3.6],
+      'counter_kick.cooldown': [6, 3.6],
+      'double_strafe.dmg': [31.7333, 31.733333],
+      'envenom.dmg': [61.3333, 61.333333],
+      'firebolt.dmg': [18.0929, 18.092869],
+      'flaming_petals.area': [null, 80],
+      'heavens_drive.area': [null, 110],
+      'lightning.dmg': [23.0446, 23.044601],
+      'lord_of_vermilion.area': [null, 185],
+      'meteor_storm.area': [null, 130],
+      'napalm.splash': [85.39, 85.3875],
+      'ore_discovery.area': [null, 115],
+      'storm_gust.area': [null, 150],
+      'sword_dance.dmg': [15.7617, 15.761662],
+      'thunderstorm.area': [null, 114],
+      'thunderstorm.dmg': [61.1297, 61.129688],
+    });
+  });
+
   it('全部 168 個主動與普攻技能皆可無例外成功施放並產生實際戰鬥效果', () => {
     for (const spec of Object.values(ACTIVE_SKILL_SPECS)) {
       const mock = createMockHost(true);
       const slot = createRuntimeSkillSlot(spec.id, spec.tags.includes('basic'));
       const fired = executeActiveSkill(slot, mock.host);
       expect(fired, `skill ${spec.id} (${spec.type}) should fire`).toBe(true);
+      mock.flushScheduled();
       const c = mock.counts();
       const totalEffect = c.directHits + c.projectiles + c.zones + c.buffs + c.heals + c.shields;
       expect(totalEffect, `skill ${spec.id} should produce an effect`).toBeGreaterThan(0);

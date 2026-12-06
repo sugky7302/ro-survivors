@@ -1,0 +1,264 @@
+import { describe, expect, it } from 'vitest';
+
+import { normalizeAccountStash } from '@entities/account-stash';
+import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
+import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { skillLevelValue } from '@entities/skill';
+
+import { castTimeSeconds, hasteFactor } from './battle-constants';
+import { createBattleSimulator } from './battle-simulator';
+import type { BattleEvent, BattleInitConfig, BattleSimulator, BattleSkillUpgradeEntry, BattleTestMonsterSpec } from './battle-state';
+import {
+  EMPTY_BUFF_SNAPSHOT,
+  computeSkillDamage,
+  computeSkillPower,
+  createEmptyMonsterStatuses,
+} from './damage-pipeline';
+import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { computeBattleStats } from './player-init';
+import { createRuntimeSkillSlot, getSkillCountCardsRemaining } from './skill-executor';
+
+const SPAWN = 1200;
+const STEP_MS = 25;
+const roll = (): number => 0.5;
+
+const COOLDOWN_CARD: BattleSkillUpgradeEntry = { aspect: 'cd', rarity: 0, amount: 0.02 };
+
+function startBattle(
+  id: string,
+  rank: number,
+  card: BattleSkillUpgradeEntry = COOLDOWN_CARD,
+) {
+  const config: BattleInitConfig = {
+    character: createCharacter(
+      { name: 'Hero', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+      { id: 'skill-levels', createdAt: 1, characters: [] },
+    ),
+    stash: normalizeAccountStash({}),
+    stageId: 'prontera',
+    difficulty: DEFAULT_DIFFICULTY,
+    isStory: true,
+    mapBounds: { width: 2400, height: 2400, spawnX: SPAWN, spawnY: SPAWN, isWalkable: () => true },
+    testInitialSkills: [id],
+    rng: roll,
+  };
+  const sim = createBattleSimulator();
+  sim.init(config);
+  if (rank > 1) {
+    const snapshot = sim.toSnapshot(1);
+    const history = Array.from({ length: rank - 1 }, () => card);
+    const weapons = snapshot.weapons.map((weapon) =>
+      weapon.id === id ? { ...weapon, history } : weapon,
+    );
+    sim.fromSnapshot({ ...snapshot, weapons }, config);
+  }
+  const { player } = sim.getState();
+  expect(player.skills.find((slot) => slot.id === id)?.level).toBe(rank);
+  return { sim, config, stats: player.stats };
+}
+
+function addTarget(sim: BattleSimulator, distance: number, overrides: Partial<BattleTestMonsterSpec> = {}): void {
+  expect(sim.spawnTestMonster({
+    defId: 'poring',
+    x: SPAWN + distance,
+    y: SPAWN,
+    hp: 100_000,
+    statuses: { stunMs: 10_000 },
+    ...overrides,
+  })).not.toBeNull();
+}
+
+function step(sim: BattleSimulator, steps: number): readonly BattleEvent[] {
+  for (let i = 0; i < steps; i++) sim.step(STEP_MS, { moveX: 0, moveY: 0 });
+  return sim.drainEvents();
+}
+
+function hitAmounts(events: readonly BattleEvent[], id: string): number[] {
+  return events.flatMap((event) =>
+    event.type === 'damage' && event.skillId === id && !event.status ? [event.amount] : [],
+  );
+}
+
+function expectedDamage(id: string, config: BattleInitConfig): number {
+  const spec = ACTIVE_SKILL_SPECS[id]!;
+  const { stats, derived } = computeBattleStats({
+    character: config.character,
+    stash: config.stash,
+    runLevel: 1,
+    passives: {},
+    runItems: {},
+  });
+  return computeSkillDamage({
+    rawDamage: skillLevelValue(id, 'dmg', 1)! * computeSkillPower(spec, derived) * spec.dmgScale,
+    skillId: id,
+    isBasic: false,
+    element: spec.element,
+    stats,
+    derived,
+    buffs: EMPTY_BUFF_SNAPSHOT,
+    playerJobId: config.character.job,
+    lowHp: false,
+    playerStill: false,
+    comboDmgMult: 1,
+    easyMode: false,
+    monsterDefId: 'poring',
+    monsterIsBoss: false,
+    monsterIsElite: false,
+    monsterStatuses: createEmptyMonsterStatuses(),
+    rng: roll,
+  }).amount;
+}
+
+describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
+  it.each([1, 8])('Bash 第 %i 階維持第 1 級範圍與傷害', (rank) => {
+    const id = 'bash';
+    const { sim, stats, config } = startBattle(id, rank);
+    const reach = skillLevelValue(id, 'range', 1)! * stats.reachMult;
+    addTarget(sim, -(reach + 0.25));
+    expect(hitAmounts(step(sim, 16), id)).toEqual([]);
+
+    addTarget(sim, reach - 0.25);
+    expect(hitAmounts(step(sim, 6), id)).toEqual([expectedDamage(id, config)]);
+  });
+
+  it.each([1, 4, 5, 9])('Fire Bolt 第 %i 階使用第 1 級傷害，並依階級增加連擊', (rank) => {
+    const id = 'firebolt';
+    const { sim, config } = startBattle(id, rank);
+    addTarget(sim, 75);
+    const amounts = hitAmounts(step(sim, 160), id);
+    expect(amounts).toHaveLength(1 + Math.floor((rank - 1) / 4));
+    expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config)));
+  });
+
+  it.each([1, 8])('Sword Dance 第 %i 階維持第 1 級首波半徑與傷害', (rank) => {
+    const id = 'sword_dance';
+    const { sim, config, stats } = startBattle(id, rank);
+    addTarget(sim, 90);
+    const events = step(sim, 16);
+    const pulse = events.find((event) => event.type === 'fx' && event.fx === 'fx_sword_dance');
+    expect(pulse?.type === 'fx' ? pulse.radius : undefined).toBeCloseTo(skillLevelValue(id, 'radius', 1)! * stats.areaMult);
+    expect(hitAmounts(events, id)).toEqual([expectedDamage(id, config)]);
+  });
+
+  it.each([1, 8])('Fire Wall 第 %i 階維持第 1 級詠唱時間、格數與持續時間', (rank) => {
+    const id = 'fire_wall';
+    const { sim, stats } = startBattle(id, rank);
+    addTarget(sim, 140);
+    step(sim, 16);
+    const castTime = castTimeSeconds(2, 'area', stats.dex, stats.castHaste);
+    expect(sim.getState().player.skills.find((slot) => slot.id === id)?.cooldownMs).toBe(0);
+    step(sim, Math.ceil(Math.round(castTime * 1000) / STEP_MS) - 1);
+    expect(sim.getState().zones.find((zone) => zone.skillId === id)).toBeUndefined();
+    step(sim, 1);
+
+    const zones = sim.getState().zones.filter((zone) => zone.skillId === id);
+    expect(zones).toHaveLength(skillLevelValue(id, 'cells', 1)!);
+    expect(zones.every((zone) => zone.x === SPAWN + 140)).toBe(true);
+    expect(new Set(zones.map((zone) => zone.y)).size).toBe(zones.length);
+    expect(zones.map((zone) => zone.maxTtlMs)).toEqual(
+      zones.map(() => Math.round(skillLevelValue(id, 'duration', 1)! * 1000)),
+    );
+  });
+
+  it.each([1, 8])('Arrow Shower 第 %i 階維持第 1 級齊射數與升級上限', (rank) => {
+    const id = 'arrow_shower';
+    const { sim } = startBattle(id, rank);
+    addTarget(sim, 75);
+    expect(hitAmounts(step(sim, 60), id)).toHaveLength(skillLevelValue(id, 'volleys', 1)!);
+    const slot = createRuntimeSkillSlot(id, false);
+    slot.level = rank;
+    expect(getSkillCountCardsRemaining(slot)).toBe(skillLevelValue(id, 'pulseRoom', 1));
+  });
+
+  it.each([1, 8])('Earth Spike 第 %i 階的連擊數等於階級，每次命中採第 1 級傷害', (rank) => {
+    const id = 'earth_spike';
+    const { sim, config } = startBattle(id, rank);
+    addTarget(sim, 75);
+    const amounts = hitAmounts(step(sim, 160), id);
+    expect(amounts).toHaveLength(rank);
+    expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config)));
+  });
+
+  it.each([1, 8])('Arrow Rain 第 %i 階維持第 1 級散布範圍、脈衝數與命中半徑', (rank) => {
+    const id = 'arrow_rain';
+    const { sim, stats } = startBattle(id, rank);
+    const distance = 180;
+    addTarget(sim, distance);
+    const pulses = step(sim, 120).flatMap((event) =>
+      event.type === 'fx' && event.fx === 'fx_arrow_rain' ? [event] : [],
+    );
+    expect(pulses).toHaveLength(skillLevelValue(id, 'ticks', 1)!);
+    const spread = skillLevelValue(id, 'area', 1)! * stats.areaMult;
+    expect(pulses[0]?.x).toBeCloseTo(SPAWN + distance - Math.sqrt(roll()) * spread);
+    expect(pulses[0]?.radius).toBeCloseTo(ACTIVE_SKILL_SPECS[id]!.radius! * stats.areaMult);
+  });
+
+  it.each([1, 8])('Shuriken 第 %i 階維持第 1 級投射物數與穿透數', (rank) => {
+    const id = 'shuriken';
+    const { sim } = startBattle(id, rank);
+    addTarget(sim, 300);
+    step(sim, 24);
+    const projectiles = sim.getState().projectiles.filter((projectile) => projectile.skillId === id);
+    expect(projectiles).toHaveLength(skillLevelValue(id, 'count', 1)!);
+    expect(projectiles.map((projectile) => projectile.pierceLeft)).toEqual(
+      projectiles.map(() => skillLevelValue(id, 'pierce', 1)),
+    );
+  });
+
+  it.each([1, 8])('Counter Kick 第 %i 階以規格的基礎冷卻施放', (rank) => {
+    const id = 'counter_kick';
+    const { sim, stats } = startBattle(id, rank, { aspect: 'dmg', rarity: 0, amount: 0.1 });
+    addTarget(sim, 75);
+    step(sim, 16);
+    const skill = sim.getState().player.skills.find((slot) => slot.id === id);
+    expect(skill?.maxCooldownMs).toBe(Math.round(ACTIVE_SKILL_SPECS[id]!.cdBase * hasteFactor(stats.haste) * 1000));
+  });
+
+  it('從升級歷程恢復階級，快照省略技能 level', () => {
+    const id = 'earth_spike';
+    const { sim, config } = startBattle(id, 5);
+    const saved = sim.toSnapshot(1);
+    const skill = saved.weapons.find((weapon) => weapon.id === id);
+    expect(skill?.history).toHaveLength(4);
+    expect(skill).not.toHaveProperty('level');
+
+    const resumed = createBattleSimulator();
+    const snapshotWithLevel = { ...saved, weapons: saved.weapons.map((weapon) => ({ ...weapon, level: 8 })) };
+    const restored = resumed.fromSnapshot(snapshotWithLevel, config);
+    expect(restored.player.skills.find((slot) => slot.id === id)?.level).toBe(5);
+  });
+
+  it('Arrow Shower 以全部敵人的權重選擇總分最高的扇形', () => {
+    const id = 'arrow_shower';
+    const { sim } = startBattle(id, 1);
+    addTarget(sim, 65, { tier: 'mini' });
+    addTarget(sim, -130, { y: SPAWN + 15, elite: true });
+    addTarget(sim, -150, { y: SPAWN - 15, elite: true });
+    addTarget(sim, -175);
+    const events = step(sim, 16);
+    const casts = events.flatMap((event) => event.type === 'skill_cast' && event.skillId === id ? [event] : []);
+    expect(casts[0]?.dirX).toBeLessThan(-0.9);
+    expect(hitAmounts(events, id)).toHaveLength(3);
+  });
+
+  it('Caltrops 第 8 階維持第 1 級的中心與外圈格數', () => {
+    const id = 'caltrops';
+    const { sim } = startBattle(id, 8);
+    addTarget(sim, 140);
+    step(sim, 16);
+    const zones = sim.getState().zones.filter((zone) => zone.skillId === id);
+    expect(zones).toHaveLength(skillLevelValue(id, 'cells', 1)!);
+    expect(zones.filter((zone) => zone.x === SPAWN + 140 && zone.y === SPAWN)).toHaveLength(1);
+  });
+
+  it.each([1, 8])('Frost Diver 第 %i 階維持第 1 級凍結時間', (rank) => {
+    const id = 'frost_diver';
+    const { sim } = startBattle(id, rank);
+    addTarget(sim, 75);
+    for (let i = 0; i < 120; i++) {
+      if (hitAmounts(step(sim, 1), id).length > 0) break;
+    }
+    const freezeMs = 2250;
+    expect(sim.getState().monsters[0]?.statuses.freezeMs).toBeCloseTo(freezeMs - STEP_MS);
+  });
+});

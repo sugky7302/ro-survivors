@@ -11,6 +11,7 @@ import {
   CARD_PROJECTILE_CAP,
   CARD_PULSE_CAP,
   CARD_TARGET_CAP,
+  skillLevelValue,
 } from '@entities/skill';
 
 import {
@@ -48,6 +49,7 @@ import { type BattleDerivedPower, addSkillMod, queryTalentExt } from './player-i
 export interface RuntimeSkillSlot {
   readonly id: string;
   readonly isBasic: boolean;
+  /** 局內升級階級，對應原作 rank。 */
   level: number;
   cooldownMs: number;
   maxCooldownMs: number;
@@ -71,6 +73,7 @@ export interface SkillTargetRef {
   readonly hp: number;
   readonly maxHp: number;
   readonly isBoss: boolean;
+  readonly isElite: boolean;
   readonly dead: boolean;
 }
 
@@ -421,16 +424,21 @@ export function getSkillCountCardsRemaining(slot: Pick<RuntimeSkillSlot, 'id' | 
     return Math.max(0, CARD_TARGET_CAP - usedCards);
   }
   if (PULSE_CAP_UNITS.has(unit)) {
-    const pulseSpec = EXPLICIT_MAX_PULSES[slot.id];
-    const pulseRoom = pulseSpec
-      ? Math.max(0, pulseSpec.maxTicks - pulseSpec.baseTicks)
-      : Number.POSITIVE_INFINITY;
-    return Math.max(0, Math.min(CARD_PULSE_CAP, pulseRoom) - usedCards);
+    return Math.max(0, Math.min(CARD_PULSE_CAP, skillPulseRoom(slot.id)) - usedCards);
   }
   if (PROJECTILE_CAP_SKILLS.has(slot.id)) {
     return Math.max(0, CARD_PROJECTILE_CAP - usedCards);
   }
   return Number.POSITIVE_INFINITY;
+}
+
+function skillPulseRoom(skillId: string): number {
+  const room = skillLevelValue(skillId, 'pulseRoom', 1);
+  if (room !== undefined) return room;
+  const pulseSpec = EXPLICIT_MAX_PULSES[skillId];
+  if (!pulseSpec) return Number.POSITIVE_INFINITY;
+  const ticks = skillLevelValue(skillId, 'ticks', 1) ?? pulseSpec.baseTicks;
+  return Math.max(0, pulseSpec.maxTicks - ticks);
 }
 
 /** 計算技能單一升級維度之剩餘可升量（對齊 `countLeft()` 與 `targetCardCap()`）。 */
@@ -505,7 +513,6 @@ export function applySkillUpgrade(slot: RuntimeSkillSlot, entry: BattleSkillUpgr
  * 若非特化技能則回傳 `null`，交由下方 8 種原型標準管線處理。
  */
 function executeDedicatedSkill(
-  slot: RuntimeSkillSlot,
   spec: ActiveSkillSpec,
   eff: ReturnType<typeof computeEffectiveSkillMod>,
   rawDamage: number,
@@ -1619,6 +1626,131 @@ function executeDedicatedSkill(
   }
 }
 
+/** 原作 Arrow Shower 的齊射以玩家位置為起點，並讓每波傷害依序衰減。 */
+function executeArrowShower(
+  slot: RuntimeSkillSlot,
+  spec: ActiveSkillSpec,
+  host: SkillExecutionHost,
+  rawDamage: number,
+  hitFlags: SkillHitFlags,
+  volleys: number,
+  areaFactor: number,
+): boolean {
+  const range = (spec.range ?? 300) * Math.sqrt(areaFactor);
+  const x = host.playerX;
+  const y = host.playerY;
+  const enemies = host.findEnemiesInRadius(x, y, range).filter((enemy) => !enemy.dead);
+  if (enemies.length === 0) return false;
+
+  const halfAngle = Math.min(120, 60 * (1 + (areaFactor - 1) * 0.5)) * Math.PI / 360;
+  const angleTo = (enemy: SkillTargetRef): number => Math.atan2(enemy.y - y, enemy.x - x);
+  const inCone = (enemy: SkillTargetRef, angle: number): boolean => {
+    const delta = angleTo(enemy) - angle;
+    const offset = Math.atan2(Math.sin(delta), Math.cos(delta));
+    const distance = Math.hypot(enemy.x - x, enemy.y - y);
+    return Math.abs(offset) <= halfAngle + Math.min(0.6, 22 / Math.max(1, distance));
+  };
+
+  // 原作 IU 用部分 Fisher–Yates 洗牌取樣，評分時仍使用全部敵人。
+  const candidates = enemies.slice();
+  const candidateCount = Math.min(16, candidates.length);
+  if (candidates.length > candidateCount) {
+    for (let i = 0; i < candidateCount; i++) {
+      const j = i + Math.floor(host.rng() * (candidates.length - i));
+      [candidates[i], candidates[j]] = [candidates[j]!, candidates[i]!];
+    }
+  }
+
+  let angle = 0;
+  let bestScore = -1;
+  for (const candidate of candidates.slice(0, candidateCount)) {
+    const direction = angleTo(candidate);
+    let score = 0;
+    for (const enemy of enemies) {
+      if (inCone(enemy, direction)) score += enemy.isBoss ? 6 : enemy.isElite ? 3 : 1;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      angle = direction;
+    }
+  }
+  const dirX = Math.cos(angle);
+  const dirY = Math.sin(angle);
+
+  for (let i = 0; i < volleys; i++) {
+    const fireVolley = (): void => {
+      for (const enemy of host.findEnemiesInRadius(x, y, range)) {
+        if (enemy.dead || !inCone(enemy, angle)) continue;
+        host.dealDirectDamage({
+          targetId: enemy.id,
+          rawDamage: rawDamage * 0.9 ** i,
+          skillId: spec.id,
+          isBasic: slot.isBasic,
+          element: spec.element,
+          hitFlags,
+          fromX: x,
+          fromY: y,
+        });
+      }
+      host.emitFx(x, y, range, 'fx_arrow_shower', 450);
+      if (spec.sound) host.emitSfx(spec.sound, 0.4);
+    };
+    if (i === 0) fireVolley();
+    else host.scheduleAction(i * 160, fireVolley);
+  }
+
+  host.emitSkillCast(spec.id, dirX, dirY, !slot.isBasic);
+  return true;
+}
+
+function skillZoneCenter(
+  skillId: string,
+  host: SkillExecutionHost,
+  target: SkillTargetRef,
+  radius: number,
+  count: number,
+  index: number,
+): { readonly x: number; readonly y: number } {
+  const facing = Math.atan2(target.y - host.playerY, target.x - host.playerX);
+  switch (skillId) {
+    case 'fire_wall': {
+      // 原作 jf：火牆沿施放方向的垂直線排列。
+      const offset = (index - (count - 1) / 2) * 61.2 * host.stats.areaMult;
+      return { x: target.x - Math.sin(facing) * offset, y: target.y + Math.cos(facing) * offset * 0.75 };
+    }
+    case 'caltrops': {
+      if (index === 0) return target;
+      const gap = radius * 34 / 28;
+      const distance = Math.max(gap, (count - 1) * gap / (Math.PI * 2));
+      const angle = facing + (index - 1) / (count - 1) * Math.PI * 2;
+      return { x: target.x + Math.cos(angle) * distance, y: target.y + Math.sin(angle) * distance * 0.75 };
+    }
+    default: {
+      const angle = index / count * Math.PI * 2;
+      const distance = count === 1 ? 0 : radius * 0.65;
+      return { x: target.x + Math.cos(angle) * distance, y: target.y + Math.sin(angle) * distance };
+    }
+  }
+}
+
+/** 原作 kt.fire 以局內 rank 計算連擊。一般技能規格固定取第 1 級。 */
+function skillBurstCount(spec: ActiveSkillSpec, rank: number): number {
+  switch (spec.id) {
+    // 原作 O1：從第 1 階起，每 4 階多一發。
+    case 'firebolt':
+    case 'coldbolt':
+    case 'lightning':
+      return 1 + Math.floor((rank - 1) / 4);
+    case 'soul_strike':
+      return rank + 2;
+    case 'earth_spike':
+    case 'esma':
+      return rank;
+    default:
+      return spec.burst ?? 1;
+  }
+}
+
 /** 執行單一技能（涵蓋全部 168 主動／普攻技能，先檢查專屬行為再走 8 種原型標準管線） */
 export function executeActiveSkill(
   slot: RuntimeSkillSlot,
@@ -1633,19 +1765,26 @@ export function executeActiveSkill(
     return false;
   }
 
+  const baseValue = (key: string): number | undefined => skillLevelValue(spec.id, key, 1);
   const eff = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode);
   const baseDmg = spec.dmgBase > 0 ? spec.dmgBase : 14;
   const rawDamage = baseDmg * eff.dmgFactor;
   const hitFlags = mergeSkillHitFlags(spec.hit, host.derived.skillHitMods[spec.id]);
 
   // 1. 先執行專屬技能處理器（覆蓋所有 custom onFire 與含特殊 ie() 規則之技能）
-  const dedicated = executeDedicatedSkill(slot, spec, eff, rawDamage, hitFlags, host);
+  const dedicated = executeDedicatedSkill(spec, eff, rawDamage, hitFlags, host);
   if (dedicated !== null) {
     if (dedicated) {
       host.emitSkillCast(spec.id, host.facingX, host.facingY, !slot.isBasic);
     }
     return dedicated;
   }
+
+  const referenceRange = baseValue('range');
+  const range = referenceRange ?? spec.range;
+  const radius = baseValue('radius') ?? spec.radius;
+  const count = baseValue('count') ?? spec.count;
+  const duration = baseValue('duration') ?? spec.duration;
 
   // 2. 標準 8 種原型管線（支援 cone、slam、stagger、zoneSlow、danceReach、fervorCharges 等完整細節）
   switch (spec.type) {
@@ -1664,9 +1803,9 @@ export function executeActiveSkill(
     }
 
     case 'single': {
-      const baseRange = spec.range ?? (spec.tags.includes('melee') ? 130 : 320);
+      const baseRange = range ?? (spec.tags.includes('melee') ? 130 : 320);
       const reach = baseRange * host.stats.reachMult * eff.reachFactor;
-      const targetCount = Math.max(1, (spec.count ?? 1) + eff.targetsBonus + eff.countBonus);
+      const targetCount = Math.max(1, (count ?? 1) + eff.targetsBonus + eff.countBonus);
       const targets = host.findNearestEnemies(targetCount, reach);
       if (targets.length === 0) return false;
 
@@ -1679,14 +1818,15 @@ export function executeActiveSkill(
       const dx = primary.x - host.playerX;
       const dy = primary.y - host.playerY;
       const len = Math.hypot(dx, dy) || 1;
-      const singleFlags = mergeSkillHitFlags(
-        hitFlags,
-        spec.id === 'frost_diver'
-          ? { freeze: getEffectVal(spec, 'freeze', eff.effectRank, 2.25) }
-          : undefined,
-        { knock: hitFlags.knock ?? 40 },
-      );
+      // 第 1 級的凍結時間由技能效果與天賦決定。
+      const freeze = spec.id === 'frost_diver'
+        ? getEffectVal(spec, 'freeze', eff.effectRank, 2.25)
+          + (host.derived.skillHitMods[spec.id]?.freeze ?? 0)
+        : hitFlags.freeze;
+      const singleFlags = mergeSkillHitFlags({ ...hitFlags, freeze }, undefined, { knock: hitFlags.knock ?? 40 });
 
+      const splash = baseValue('splash') ?? reg?.slamRadius ?? spec.splash ?? 0;
+      const splashRadius = splash * host.stats.areaMult * eff.areaFactor;
       const hitSet = new Set<number>(targets.map((t) => t.id));
       for (const target of targets) {
         host.dealDirectDamage({
@@ -1717,11 +1857,6 @@ export function executeActiveSkill(
             });
           }
         }
-        const splashRadius = reg?.slamRadius
-          ? reg.slamRadius * host.stats.areaMult * eff.areaFactor
-          : spec.splash
-            ? spec.splash * host.stats.areaMult * eff.areaFactor
-            : 0;
         if (splashRadius > 0) {
           const splashPct = spec.splashPct ?? 0.6;
           for (const extra of host.findEnemiesInRadius(target.x, target.y, splashRadius)) {
@@ -1746,30 +1881,53 @@ export function executeActiveSkill(
     }
 
     case 'aoe': {
-      let baseRadius = spec.radius ?? 145;
+      const splash = baseValue('splash');
+      const area = baseValue('area');
+      const volleys = baseValue('volleys');
+      if (volleys !== undefined) {
+        const pulses = Math.max(1, volleys + eff.countBonus);
+        return executeArrowShower(slot, spec, host, rawDamage, hitFlags, pulses, host.stats.areaMult * eff.areaFactor);
+      }
+      let baseRadius = splash ?? referenceRange ?? radius ?? 145;
       if (spec.id === 'sword_dance' && queryTalentExt(host.derived, 'danceReach') > 0) {
         baseRadius = Math.max(baseRadius, 145 * host.stats.reachMult);
       }
-      const radius = baseRadius * host.stats.areaMult * eff.areaFactor;
-      const isRangedAoe = spec.tags.includes('ranged_strike') || spec.tags.includes('ground');
+      const areaFactor = host.stats.areaMult * eff.areaFactor;
+      const waveBaseRadius = referenceRange === undefined
+        ? baseRadius * areaFactor
+        : baseRadius * host.stats.reachMult * eff.reachFactor;
+      const isRangedAoe = splash !== undefined || spec.tags.includes('ranged_strike') || spec.tags.includes('ground');
       let centerX = host.playerX;
       let centerY = host.playerY;
 
       if (isRangedAoe) {
-        const target = host.findNearestEnemy((spec.range ?? 360) * eff.reachFactor);
+        const reach = (range ?? 360) * eff.reachFactor;
+        const target = host.findNearestEnemy(reach * (spec.tags.includes('melee') ? host.stats.reachMult : 1));
         if (!target) return false;
         centerX = target.x;
         centerY = target.y;
-      } else if (reg?.needEnemies !== false && host.findEnemiesInRadius(centerX, centerY, radius + 30).length === 0) {
+      } else if (reg?.needEnemies !== false && host.findEnemiesInRadius(centerX, centerY, waveBaseRadius + 30).length === 0) {
         return false;
       }
 
-      const hits = Math.max(1, (spec.ticks ?? 1) + (spec.grow ? eff.countBonus : 0));
-      const hitDelayMs = Math.round((spec.burstGap ?? 0.25) * 1000);
+      const ticks = baseValue('ticks') ?? spec.ticks;
+      const bonusPulses = ticks === undefined ? 0 : eff.countBonus;
+      const hits = Math.max(1, (ticks ?? 1) + bonusPulses);
+      const scatterInterval = area !== undefined ? spec.tick : undefined;
+      const hitDelayMs = Math.round((scatterInterval ?? spec.burstGap ?? 0.25) * 1000);
+      const firstHitMs = scatterInterval === undefined ? 0 : Math.round((spec.burstGap ?? 0) * 1000);
 
       const applyWave = (waveIdx: number): void => {
-        const waveRadius = radius * (1 + (spec.grow ?? 0) * waveIdx);
-        const enemies = host.findEnemiesInRadius(centerX, centerY, waveRadius);
+        let waveX = centerX;
+        let waveY = centerY;
+        if (area !== undefined) {
+          const angle = host.rng() * Math.PI * 2;
+          const distance = Math.sqrt(host.rng()) * area * areaFactor;
+          waveX += Math.cos(angle) * distance;
+          waveY += Math.sin(angle) * distance * 0.7;
+        }
+        const waveRadius = waveBaseRadius * (1 + (spec.grow ?? 0) * waveIdx);
+        const enemies = host.findEnemiesInRadius(waveX, waveY, waveRadius);
         const waveDmg = rawDamage * (waveIdx === 0 ? 1 : spec.repeatHit ?? 1);
         for (const e of enemies) {
           host.dealDirectDamage({
@@ -1779,16 +1937,17 @@ export function executeActiveSkill(
             isBasic: slot.isBasic,
             element: spec.element,
             hitFlags,
-            fromX: centerX,
-            fromY: centerY,
+            fromX: waveX,
+            fromY: waveY,
           });
         }
-        host.emitFx(centerX, centerY, waveRadius, `fx_${spec.id}`, 450);
+        host.emitFx(waveX, waveY, waveRadius, `fx_${spec.id}`, 450);
       };
 
-      applyWave(0);
-      for (let i = 1; i < hits; i++) {
-        host.scheduleAction(hitDelayMs * i, () => applyWave(i));
+      for (let i = 0; i < hits; i++) {
+        const delay = firstHitMs + hitDelayMs * i;
+        if (delay === 0) applyWave(i);
+        else host.scheduleAction(delay, () => applyWave(i));
       }
 
       host.emitSkillCast(spec.id, host.facingX, host.facingY, true);
@@ -1797,8 +1956,8 @@ export function executeActiveSkill(
     }
 
     case 'control': {
-      const radius = (spec.radius ?? 200) * host.stats.areaMult * eff.areaFactor;
-      const targets = host.findEnemiesInRadius(host.playerX, host.playerY, radius);
+      const controlRadius = (radius ?? 200) * host.stats.areaMult * eff.areaFactor;
+      const targets = host.findEnemiesInRadius(host.playerX, host.playerY, controlRadius);
       if (targets.length === 0) return false;
 
       const controlFlags = mergeSkillHitFlags(
@@ -1824,27 +1983,27 @@ export function executeActiveSkill(
         });
       }
 
-      host.emitFx(host.playerX, host.playerY, radius, `fx_${spec.id}`, 500);
+      host.emitFx(host.playerX, host.playerY, controlRadius, `fx_${spec.id}`, 500);
       host.emitSkillCast(spec.id, host.facingX, host.facingY, true);
       if (spec.sound) host.emitSfx(spec.sound, 0.45);
       return true;
     }
 
     case 'projectile': {
-      const range = (spec.range ?? 420) * eff.reachFactor;
-      const target = host.findNearestEnemy(range);
+      const reach = (range ?? 420) * eff.reachFactor;
+      const target = host.findNearestEnemy(reach);
       if (!target && !aimOverride) return false;
 
       const dirX = aimOverride ? aimOverride.x : target ? target.x - host.playerX : host.aimX;
       const dirY = aimOverride ? aimOverride.y : target ? target.y - host.playerY : host.aimY;
       const baseAngle = Math.atan2(dirY, dirX);
 
-      const totalCount = Math.max(1, (spec.count ?? 1) + eff.countBonus + host.stats.extraProjectiles);
+      const totalCount = Math.max(1, (count ?? 1) + eff.countBonus + host.stats.extraProjectiles);
       const spread = spec.spread ?? (totalCount > 1 ? 0.16 : 0);
       const speed = (spec.speed ?? 480) * host.stats.projSpeedMult * (1 + eff.speedBonus);
-      const lifeSec = (spec.life ?? Math.max(0.45, range / Math.max(120, speed))) * eff.durationFactor;
-      const radius = (spec.radius ?? 18) * host.stats.areaMult * eff.areaFactor;
-      const basePierce = spec.pierce ?? 0;
+      const lifeSec = (spec.life ?? Math.max(0.45, reach / Math.max(120, speed))) * eff.durationFactor;
+      const projectileRadius = (radius ?? 18) * host.stats.areaMult * eff.areaFactor;
+      const basePierce = baseValue('pierce') ?? spec.pierce ?? 0;
       const extraPierce = host.rng() < host.stats.pierceChance + eff.pierceBonus ? 1 : 0;
       const staggerMs = reg?.stagger ? Math.round(reg.stagger * 1000) : 0;
 
@@ -1859,7 +2018,7 @@ export function executeActiveSkill(
             y: host.playerY,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
-            radius,
+            radius: projectileRadius,
             ttlMs: Math.round(lifeSec * 1000),
             pierce: basePierce + extraPierce + eff.targetsBonus,
             rawDamage,
@@ -1878,12 +2037,13 @@ export function executeActiveSkill(
     }
 
     case 'multi': {
-      const range = (spec.range ?? 420) * eff.reachFactor;
-      const totalHits = Math.max(1, (spec.count ?? 3) + eff.countBonus * spec.countStep);
+      const reach = (range ?? 420) * eff.reachFactor;
+      const totalTargets = Math.max(1, (count ?? 3) + eff.countBonus * spec.countStep);
+      const burst = skillBurstCount(spec, slot.level);
       const pool =
         spec.target === 'random'
-          ? host.findRandomEnemies(totalHits, range)
-          : host.findNearestEnemies(totalHits, range);
+          ? host.findRandomEnemies(totalTargets, reach)
+          : host.findNearestEnemies(totalTargets, reach);
       if (pool.length === 0) return false;
 
       const gapMs = Math.round((spec.burstGap ?? 0.15) * 1000);
@@ -1892,8 +2052,8 @@ export function executeActiveSkill(
       const dy = first.y - host.playerY;
       const len = Math.hypot(dx, dy) || 1;
 
-      for (let i = 0; i < totalHits; i++) {
-        const target = pool[i % pool.length]!;
+      for (let i = 0; i < totalTargets * burst; i++) {
+        const target = pool[Math.floor(i / burst) % pool.length]!;
         const strike = (): void => {
           host.dealDirectDamage({
             targetId: target.id,
@@ -1917,25 +2077,27 @@ export function executeActiveSkill(
     }
 
     case 'zone': {
-      const range = (spec.range ?? 340) * eff.reachFactor;
-      const target = host.findNearestEnemy(range);
+      const reach = (range ?? 340) * eff.reachFactor;
+      const target = host.findNearestEnemy(reach);
       if (!target) return false;
 
-      const radius = (spec.radius ?? 95) * host.stats.areaMult * eff.areaFactor;
-      const durationMs = Math.round((spec.duration ?? 6) * 1000 * eff.durationFactor);
+      const zoneRadius = (radius ?? 95) * host.stats.areaMult * eff.areaFactor;
+      const durationMs = Math.round((duration ?? 6) * 1000 * eff.durationFactor);
       const tickMs = Math.max(200, Math.round((spec.tick ?? 0.5) * 1000));
-      const zoneCount = Math.max(1, Math.min(4, (spec.count ?? 1) + eff.countBonus));
+      const cells = baseValue('cells');
+      const zoneCount = Math.max(1, cells === undefined
+        ? Math.min(4, (count ?? 1) + eff.countBonus)
+        : cells + eff.countBonus);
       const zoneFlags = mergeSkillHitFlags(hitFlags, reg?.zoneSlow ? { slow: 0.25, slowTime: 1 } : undefined);
 
       for (let i = 0; i < zoneCount; i++) {
-        const angle = (i / zoneCount) * Math.PI * 2;
-        const dist = zoneCount === 1 ? 0 : radius * 0.65;
+        const point = skillZoneCenter(spec.id, host, target, zoneRadius, zoneCount, i);
         host.spawnZone({
           skillId: spec.id,
           kind: spec.id === 'fire_wall' ? 'wall' : 'ground',
-          x: target.x + Math.cos(angle) * dist,
-          y: target.y + Math.sin(angle) * dist,
-          radius,
+          x: point.x,
+          y: point.y,
+          radius: zoneRadius,
           ttlMs: durationMs,
           tickMs,
           rawDamagePerTick: rawDamage,
@@ -1951,9 +2113,9 @@ export function executeActiveSkill(
     }
 
     case 'orbit': {
-      const orbCount = Math.max(1, (spec.count ?? 2) + eff.countBonus);
-      const orbitRadius = (spec.radius ?? 90) * host.stats.areaMult * eff.areaFactor;
-      const durationMs = Math.round((spec.duration ?? 8) * 1000 * eff.durationFactor);
+      const orbCount = Math.max(1, (count ?? 2) + eff.countBonus);
+      const orbitRadius = (radius ?? 90) * host.stats.areaMult * eff.areaFactor;
+      const durationMs = Math.round((duration ?? 8) * 1000 * eff.durationFactor);
       const tickMs = Math.max(200, Math.round((spec.tick ?? 0.45) * 1000));
       const orbitSpeed = (spec.speed ?? 2.8) * (1 + eff.speedBonus);
 
@@ -2017,9 +2179,10 @@ export function tickSkillSlot(
   slot.cooldownMs -= dtMs;
   if (slot.cooldownMs > 0) return;
 
-  const castSec = castTimeSeconds(spec.castTime, spec.castKind, host.stats.dex, host.stats.castHaste);
+  const castTime = skillBaseCastTime(spec);
+  const castSec = castTimeSeconds(castTime, spec.castKind, host.stats.dex, host.stats.castHaste);
   if (castSec > 0.02) {
-    const range = (spec.range ?? spec.radius ?? 400) * 1.2;
+    const range = initialCastReach(spec) * 1.2;
     if (spec.type !== 'buff' && !host.findNearestEnemy(range)) {
       slot.cooldownMs = 150;
       return;
@@ -2030,6 +2193,27 @@ export function tickSkillSlot(
   }
 
   releaseSkill(slot, spec, host);
+}
+
+/** 詠唱前以目標距離判斷。落點至命中範圍的半徑只用於命中。 */
+function initialCastReach(spec: ActiveSkillSpec): number {
+  const range = skillLevelValue(spec.id, 'range', 1) ?? spec.range;
+  if (range !== undefined) return range;
+  if (spec.type === 'zone' && spec.id !== 'signum_crucis') return 340;
+  if (spec.type === 'aoe' && (spec.tags.includes('ground') || spec.tags.includes('ranged_strike'))) return 360;
+  return skillLevelValue(spec.id, 'radius', 1) ?? spec.radius ?? 400;
+}
+
+/** 原作 Mn.finalCastTime 在技能第 1 級的 Tp 數值。 */
+function skillBaseCastTime(spec: ActiveSkillSpec): number {
+  switch (spec.id) {
+    case 'fire_wall': return 2;
+    case 'thunderstorm':
+    case 'soul_strike':
+    case 'aqua_benedicta': return 1;
+    case 'decrease_agi': return 1.5;
+    default: return spec.castTime;
+  }
 }
 
 function releaseSkill(

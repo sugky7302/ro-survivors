@@ -1910,6 +1910,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       hp: m.hp,
       maxHp: m.maxHp,
       isBoss: m.tier !== 'normal',
+      isElite: m.elite,
       dead: m.dead,
     };
   }
