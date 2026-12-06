@@ -25,6 +25,7 @@ import {
   type PaperdollEquipmentLook,
 } from '@shared/lib/assets';
 import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext, statBudget } from '@entities/character';
+import { activeAchievementPerks } from '@entities/achievement';
 import { getJob, getStartSkill, type JobId } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
@@ -65,7 +66,9 @@ import {
 import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
 import { STORY_MAPS } from '../model/story/story-data';
 import { resolveStageScript } from '../model/wave-spawner';
+import { buildPickerSkillSlots, pickerProgressLevel } from '../model/picker-view.rules';
 import {
+  PASSIVE_SKILL_SPECS,
   chestCostFormula,
   createBattleSimulator,
   getActiveSkillSpec,
@@ -1065,7 +1068,44 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       rarity: choice.rarity,
       focused: choice.focused,
     }));
-    return { ...p, choices } as PickerView;
+
+    // 欄位狀態（原作 pickerView：普攻放 basic，其餘已學技能依本局欄位順序放 learned）
+    let skillSlots: PickerView['skillSlots'];
+    let level = p.level;
+    if (player) {
+      const jobRank = getJob((player.promotionId ?? player.jobId) as JobId)?.rank ?? 1;
+      const sources = [
+        ...player.skills.map((slot) => ({ id: slot.id, isBasic: slot.isBasic, level: slot.level })),
+        ...Object.entries(player.passives).map(([id, passiveLevel]) => ({ id, isBasic: false, level: passiveLevel })),
+      ];
+      skillSlots = buildPickerSkillSlots(sources, jobRank, (slot) => {
+        const active = getActiveSkillSpec(slot.id);
+        const passive = PASSIVE_SKILL_SPECS[slot.id];
+        const iconId = active?.icon ?? passive?.icon;
+        return {
+          nameKey: active?.name ?? passive?.name ?? slot.id,
+          icon: slot.isBasic
+            ? this.basicAttackIcon(player)
+            : (iconId && manifest ? (resolveManifestIconUrl(manifest, iconId) ?? '') : ''),
+          ...(passive ? { isPassive: true } : {}),
+        };
+      });
+      level = pickerProgressLevel(player.level, player.pendingLevelUps);
+    }
+
+    // 本局初始 perk 次數（activeAchievementPerks）
+    const achievementProgress = this.baseInitConfig?.achievementProgress;
+    const perkLimits = achievementProgress
+      ? activeAchievementPerks(achievementProgress)
+      : undefined;
+
+    return {
+      ...p,
+      choices,
+      ...(level !== undefined ? { level } : {}),
+      ...(skillSlots ? { skillSlots } : {}),
+      ...(perkLimits ? { perkLimits } : {}),
+    } as PickerView;
   }
 
   /** 物品編號用 manifest 的物品圖示（原作 `Li()`），其他用 manifest 的技能圖示。 */
