@@ -15,6 +15,7 @@ import {
 import type { AccountStash } from '@entities/account-stash';
 import type { Character } from '@entities/character';
 import { getEquipmentById } from '@entities/item';
+import { getJob, type JobId } from '@entities/job';
 import {
   SPEC_RESET_KAFRA_COST,
   TALENT_JOB_META,
@@ -39,12 +40,17 @@ import { RoButtonDirective } from '@shared/ui';
             type="button"
             class="pill-btn"
             [class.active]="activeJobId() === jobId"
+            [class.locked]="isJobLocked(jobId)"
             (click)="activeJobId.set(jobId)"
           >
             <span>{{ jobId | translate }}</span>
-            <span class="pts-tag">
-              {{ remainingFor(jobId) }} / {{ budgetFor(jobId) }}
-            </span>
+            @if (isJobLocked(jobId)) {
+              <span class="tree-lock" aria-hidden="true">🔒</span>
+            } @else {
+              <span class="pts-tag">
+                {{ spentFor(jobId) }} / {{ budgetFor(jobId) }}
+              </span>
+            }
           </button>
         }
       </div>
@@ -127,6 +133,14 @@ import { RoButtonDirective } from '@shared/ui';
       opacity: 0.85;
     }
 
+    .tree-lock {
+      font-size: var(--fs-xs);
+    }
+
+    .pill-btn.locked {
+      opacity: 0.7;
+    }
+
     .cp-reset-row {
       margin-top: 10px;
       align-items: center;
@@ -194,5 +208,14 @@ export class TalentsTabComponent {
   budgetFor(jobId: string): number {
     const char = this.character();
     return getTalentPointsBudget(this.currentJob(), char.jobLevel, jobId);
+  }
+
+  spentFor(jobId: string): number {
+    return getTotalSpentPoints(this.character().talents, jobId);
+  }
+
+  isJobLocked(jobId: string): boolean {
+    const job = getJob(jobId as JobId);
+    return !!job && job.rank >= 2 && this.character().promotion !== jobId;
   }
 }

@@ -17,6 +17,7 @@ import {
   STAT_MINIMUM,
   STAT_MAXIMUM,
   canRaiseStat,
+  castTimeSeconds,
   initialStats,
   remainingStatPoints,
   statUpgradeCost,
@@ -315,6 +316,11 @@ export class StatsTabComponent {
     const d = this.derived();
     const rawHaste = d.haste / 100;
     const coolPct = rawHaste > 0 ? Math.round((1 - 1 / (1 + rawHaste)) * 1000) / 10 : 0;
+    const dex = this.totals().primary.dex;
+    const castHaste = d.castHaste / 100;
+    const singleCast = castTimeSeconds(2, 'single', dex, castHaste);
+    const areaCast = castTimeSeconds(5, 'area', dex, castHaste);
+    const fmtSec = (v: number): string => (v > 0 ? `${Math.round(v * 100) / 100} s` : this.i18n.translate('instantáneo'));
     return [
       { labelKey: 'HP máximo', text: `${d.maxHp}` },
       { labelKey: 'Regeneración', text: `${d.regen} HP/s` },
@@ -323,6 +329,8 @@ export class StatsTabComponent {
       { labelKey: 'MATK', text: `${d.matk} (×${d.powerMagic})` },
       { labelKey: 'Celeridad', text: `${d.haste} (-${coolPct}% ${this.i18n.translate('de enfriamiento')})` },
       { labelKey: 'Crítico', text: `${d.critChancePct}%` },
+      { labelKey: 'Casteo máx. (un objetivo)', text: fmtSec(singleCast) },
+      { labelKey: 'Casteo máx. (zonal)', text: fmtSec(areaCast) },
     ];
   });
 

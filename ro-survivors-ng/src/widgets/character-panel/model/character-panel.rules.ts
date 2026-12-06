@@ -241,7 +241,7 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
   const totalFlee = Math.min(0.5, (stats['flee'] ?? 0) + agi * 0.005);
   const totalCrit = (stats['critChance'] ?? 0.03) + luk * 0.003;
   const totalHaste = (stats['haste'] ?? 0) + agi * 0.004;
-  const totalCastHaste = (stats['castHaste'] ?? 0) + dex * 0.005;
+  const totalCastHaste = (stats['castHaste'] ?? 0);
   const totalSpeed = (stats['speedMult'] ?? 1) + agi * 0.002;
   const totalRegen = (stats['regen'] ?? 0) + vit * 0.1;
 

@@ -81,11 +81,8 @@ export const MIN_PLAYER_MAX_HP = 30;
 export const BERSERK_HP_MULT = 0.4; // MJ `t.berserk>0&&(t.maxHp*=.4)`
 export const LOW_HP_THRESHOLD = 0.4; // lowHp `hp < maxHp * .4`
 
-/** 詠唱 DEX 減免分母，來源：soul_linker `OP={single:100,area:150}`, `VP(t,e,a)` */
-export const CAST_DEX_DIVISOR: Readonly<Record<'single' | 'area', number>> = {
-  single: 100,
-  area: 150,
-};
+/** 詠唱 DEX 減免分母，來源：soul_linker `OP={single:100,area:150}`, `VP(t,e,a)`（已移至 @entities/character）。 */
+export { CAST_DEX_DIVISOR, castTimeSeconds, hasteFactor } from '@entities/character';
 
 /** 局內屬性遞減曲線（[膝點, 漸近上限]），來源：soul_linker `Ap, pd, BP, wU` */
 export const DIMINISH_SKILL_MODS: Readonly<Record<'dmg' | 'poison' | 'cd', readonly [number, number]>> = {
@@ -377,10 +374,7 @@ export function defToDr(def: number): number {
   return def > 0 ? def / (def + DEF_REDUCTION_DIVISOR) : 0;
 }
 
-/** 加速／詠唱速率轉冷卻係數（soul_linker `sf(h)`） */
-export function hasteFactor(haste: number): number {
-  return 1 / (1 + Math.max(0, haste));
-}
+/** 加速／詠唱速率轉冷卻係數（soul_linker `sf(h)`，已移至 @entities/character）。 */
 
 /** 遞減曲線（soul_linker `li(v, [knee, cap])`） */
 export function diminishCurve(value: number, curve: readonly [number, number]): number {
@@ -395,17 +389,6 @@ export function diminishRunStat(value: number): number {
 }
 
 /** 詠唱時間計算（秒，soul_linker `VP(baseCast, mode, stats)`） */
-export function castTimeSeconds(
-  baseCastSec: number,
-  mode: 'single' | 'area',
-  dex: number,
-  castHaste: number,
-): number {
-  if (baseCastSec <= 0) return 0;
-  const dexFactor = Math.max(0, 1 - dex / CAST_DEX_DIVISOR[mode]);
-  return baseCastSec * dexFactor * hasteFactor(castHaste);
-}
-
 /** 局內升下一等所需 EXP（soul_linker `MX` / main `ay`） */
 export function expRequiredForLevel(level: number): number {
   const raw = 6 + level * 7 + level * level * 0.8;
