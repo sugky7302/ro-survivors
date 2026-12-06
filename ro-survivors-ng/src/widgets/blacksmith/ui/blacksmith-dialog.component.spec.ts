@@ -101,3 +101,32 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     expect(chips[2]?.hasAttribute('disabled')).toBe(true);
   });
 });
+
+  it('記住上次選取的物品（原作 j$）', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
+    });
+    const make = () => {
+      const fixture = TestBed.createComponent(BlacksmithDialogComponent);
+      const character = { ...makeChar(), equipped: { weapon: 'w1' } };
+      const stash = normalizeAccountStash({
+        inventory: [
+          { uid: 'w1', itemId: 1104, refine: 3, cards: [4001, null], quality: 2, affixes: [{ stat: 'str', value: 3 }, { stat: 'crit', value: 0.02 }] },
+          { uid: 'w2', itemId: 1105, refine: 0, cards: [], quality: 0 },
+          { uid: 'a1', itemId: 2302, refine: 0, cards: [], quality: 0 },
+        ],
+      });
+      fixture.componentRef.setInput('character', character);
+      fixture.componentRef.setInput('stash', stash);
+      fixture.detectChanges();
+      return fixture;
+    };
+    const first = make();
+    first.componentInstance.selectGear('w2');
+    first.detectChanges();
+    first.destroy();
+
+    const second = make();
+    expect(second.componentInstance.selectedGear()?.uid).toBe('w2');
+    second.destroy();
+  });

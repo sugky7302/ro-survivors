@@ -8,6 +8,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -633,6 +634,9 @@ interface GainRow {
   `,
 })
 export class BlacksmithDialogComponent {
+  /** 原作 `j$`：依角色記住上次選取的物品。 */
+  private static readonly lastSelection = new Map<string, string>();
+
   private readonly manifestService = inject(AssetManifestService);
   private readonly overlay = inject(OverlayService);
   private readonly i18n = inject(TranslateService);
@@ -647,6 +651,16 @@ export class BlacksmithDialogComponent {
   readonly filter = signal<SmithFilter>('all');
   readonly selectedUid = signal<string | null>(null);
   readonly lastMessage = signal<{ readonly ok: boolean; readonly text: string } | null>(null);
+
+  constructor() {
+    effect(() => {
+      const charId = this.character().id;
+      const saved = BlacksmithDialogComponent.lastSelection.get(charId);
+      if (saved && this.selectedUid() === null && this.refinableItems().some((g) => g.uid === saved)) {
+        this.selectedUid.set(saved);
+      }
+    });
+  }
 
   readonly safeLevel = getSafeRefineLevel();
   readonly ladderSteps = Array.from({ length: MAX_REFINE_LEVEL }, (_, i) => i + 1);
@@ -702,6 +716,7 @@ export class BlacksmithDialogComponent {
 
   selectGear(uid: string): void {
     this.selectedUid.set(uid);
+    BlacksmithDialogComponent.lastSelection.set(this.character().id, uid);
     this.lastMessage.set(null);
   }
 
