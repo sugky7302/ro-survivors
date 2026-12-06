@@ -64,3 +64,31 @@ it('C5 四種排序正常運作，並保留階級、本職與僅新裝備篩選'
   click('.inv-sort input');
   expect(uids()).toEqual(['tier']);
 });
+
+it('C5 不預選物品、已裝備 E 徽章、卡普拉文字與詞綴明細', () => {
+  const fixture = TestBed.createComponent(InvTabComponent);
+  fixture.componentRef.setInput('character', normalizeCharacter({
+    id: 'hero', name: 'Hero', job: 'swordsman', slot: 0, record: {},
+    look: { gender: 'f', hair: 1, hairColor: 0, cloth: 0 },
+    equipped: { weapon: 'w1' },
+  }));
+  fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory: [
+    { uid: 'w1', itemId: 1104, refine: 3, cards: [null, null], affixes: [{ stat: 'str', value: 3 }] },
+    { uid: 'w2', itemId: 1105, cards: [] },
+  ] }));
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  // 不預選
+  expect(fixture.componentInstance.selectedGear()).toBeNull();
+  expect(root.querySelector('.browse-detail')?.textContent).toContain('Selecciona un objeto');
+  // 卡普拉文字
+  expect(root.querySelector('.kafra')?.textContent).toContain('Puntos Kafra');
+  // E 徽章
+  expect(root.querySelector('[data-uid="w1"] .eq-tag')?.textContent).toBe('E');
+  // 選取已裝備武器
+  root.querySelector<HTMLButtonElement>('[data-uid="w1"]')!.click();
+  fixture.detectChanges();
+  expect(root.querySelector('.detail-actions .danger')?.hasAttribute('disabled')).toBe(true);
+  const lines = root.querySelectorAll('.bonus-list li');
+  expect(Array.from(lines, (li) => li.textContent?.trim()).some((t) => t?.includes('★'))).toBe(true);
+});

@@ -25,13 +25,10 @@ import {
   getCardSlotCount,
   getEffectiveItemTier,
   getEquipmentById,
-  getRareImplicitEffects,
   getRarityByIndex,
   type EquipmentSlotId,
   type GearAffix,
-  type ItemStatEffect,
 } from '@entities/item';
-import { getSkill } from '@entities/skill';
 import {
   AssetManifestService,
   resolveManifestCardImageUrl,
@@ -45,6 +42,7 @@ import {
   computeGearInstanceScore,
   findOtherHolderName,
 } from '../model/character-panel.rules';
+import { buildGearAffixLines } from '../model/gear-affix-lines';
 
 /** 原作 z()：左欄與右欄的欄位順序。 */
 const LEFT_SLOT_IDS: readonly EquipmentSlotId[] = [
@@ -76,42 +74,6 @@ const SLOT_LABELS_ES: Readonly<Record<EquipmentSlotId, string>> = {
   acc2: 'Accesorio',
 };
 
-/** 原作 formatAffixDetail 的詞綴標籤（西班牙來源鍵）。 */
-const AFFIX_LABEL_KEYS: Readonly<Record<string, string>> = {
-  str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK',
-  crit: 'Crítico', pierce: 'Perforación', cd: 'Celeridad', area: 'Área',
-  hp: 'HP máximo', armor: 'Armadura', spd: 'Velocidad', flee: 'Evasión',
-  discovery: 'Descubrimiento', basic: 'Ataque básico',
-  dmg: 'Daño', cast: 'Vel. de casteo', regen: 'Regeneración',
-  pickup: 'Alcance de recogida', exp: 'Experiencia', zeny: 'Zeny', dodge: 'Esquiva',
-};
-
-const AFFIX_PERCENT_STATS = new Set<string>([
-  'crit', 'pierce', 'cd', 'area', 'spd', 'flee', 'discovery',
-  'dmg', 'cast', 'exp', 'zeny', 'dodge',
-]);
-
-/** 稀有內建詞條（原作 ng / 裝備自身 ★）的玩家屬性標籤。 */
-const RARE_IMPLICIT_LABELS: Readonly<Record<string, string>> = {
-  str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK',
-  areaMult: 'Área', armor: 'Armadura', bossUndeadMult: 'Daño a jefes y no-muertos',
-  castHaste: 'Vel. de casteo', critChance: 'Crítico', critMult: 'Daño crítico',
-  damageMult: 'Daño', damageReduction: 'Reducción de daño', discovery: 'Descubrimiento',
-  dotDmg: 'Daño en el tiempo', doubleChance: 'Doble', extraProjectiles: 'Proyectiles',
-  flee: 'Evasión', haste: 'Celeridad', lowHpDamage: 'Daño a baja vida',
-  maxHp: 'HP máximo', maxHpPct: 'HP máximo', pickupRadius: 'Alcance de recogida',
-  potionMult: 'Curación de pociones', projSpeedMult: 'Vel. de proyectil',
-  reachMult: 'Alcance', regen: 'Regeneración', speedMult: 'Velocidad',
-  stunChance: 'Aturdimiento', zenyMult: 'Zeny',
-};
-
-const RARE_IMPLICIT_PERCENT = new Set<string>([
-  'areaMult', 'bossUndeadMult', 'critChance', 'critMult', 'damageMult',
-  'damageReduction', 'discovery', 'dotDmg', 'doubleChance', 'flee',
-  'lowHpDamage', 'maxHpPct', 'potionMult', 'projSpeedMult', 'reachMult',
-  'speedMult', 'stunChance', 'zenyMult',
-]);
-
 interface SlotCardVm {
   readonly id: EquipmentSlotId;
   readonly labelKey: string;
@@ -138,11 +100,6 @@ interface CandidateGearVm {
 interface CardSlotVm {
   readonly filled: boolean;
   readonly imageUrl: string | null;
-}
-
-interface AffixLine {
-  readonly text: string;
-  readonly starred: boolean;
 }
 
 @Component({
@@ -920,43 +877,9 @@ export class EquipTabComponent {
     return parts.join(' · ') || '—';
   }
 
-  /** 原作 Ri()：靜態詞條 → 稀有內建詞條（★）→ 隨機詞綴。 */
-  affixLines(gear: GearInstance): AffixLine[] {
-    const lines: AffixLine[] = [];
-    const def = getEquipmentById(gear.itemId);
-    for (const bonus of def?.bonuses ?? []) {
-      lines.push({ text: this.i18n.translate(bonus.text), starred: false });
-    }
-    const tier = getEffectiveItemTier(gear);
-    for (const effect of getRareImplicitEffects(gear.itemId, tier)) {
-      lines.push({ text: this.formatRareImplicit(effect), starred: true });
-    }
-    for (const affix of gear.affixes as readonly GearAffix[] | undefined ?? []) {
-      lines.push({ text: this.formatAffix(affix), starred: false });
-    }
-    return lines;
-  }
-
-  private formatRareImplicit(effect: ItemStatEffect): string {
-    const label = this.i18n.translate(RARE_IMPLICIT_LABELS[effect.stat] ?? effect.stat);
-    if (RARE_IMPLICIT_PERCENT.has(effect.stat)) {
-      return `+${Math.round(effect.value * 1000) / 10}% ${label}`;
-    }
-    const value = Math.round(effect.value * 10) / 10;
-    return `+${value} ${label}`;
-  }
-
-  private formatAffix(affix: GearAffix): string {
-    if (affix.stat === 'skill' && affix.skill) {
-      const name = this.i18n.translate(getSkill(affix.skill)?.name ?? affix.skill);
-      return `+${Math.round(affix.value * 100)}% ${name}`;
-    }
-    const label = this.i18n.translate(AFFIX_LABEL_KEYS[affix.stat] ?? affix.stat);
-    if (AFFIX_PERCENT_STATS.has(affix.stat)) {
-      return `+${Math.round(affix.value * 100)}% ${label}`;
-    }
-    const value = Math.round(affix.value * 10) / 10;
-    return `+${value} ${label}`;
+  /** 原作 Ri()：靜態詞條 → 稀有內建詞條（★）→ 隨機詞綴（共用 buildGearAffixLines）。 */
+  affixLines(gear: GearInstance) {
+    return buildGearAffixLines(gear, (key, args) => this.i18n.translate(key, args));
   }
 
   cardSlots(gear: GearInstance): CardSlotVm[] {

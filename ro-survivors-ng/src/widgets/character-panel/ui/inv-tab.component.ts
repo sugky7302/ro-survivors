@@ -40,6 +40,7 @@ import {
   computeGearSellPrice,
   findOtherHolderName,
 } from '../model/character-panel.rules';
+import { buildGearAffixLines } from '../model/gear-affix-lines';
 
 @Component({
   selector: 'ro-inv-tab',
@@ -50,7 +51,7 @@ import {
       <div class="inv-box inv-main">
         <div class="box-title">
           <span>{{ 'Inventario' | translate }}</span>
-          <span class="kafra">Kafra: {{ stash().kafra }}</span>
+          <span class="kafra">{{ stash().kafra }} {{ 'Puntos Kafra' | translate }}</span>
         </div>
 
         <div class="inv-filters">
@@ -150,6 +151,9 @@ import {
                   } @else {
                     <span>#{{ gear.itemId }}</span>
                   }
+                  @if (isEquippedByCurrent(gear.uid)) {
+                    <span class="eq-tag" aria-hidden="true">E</span>
+                  }
                   @if (gear.refine) {
                     <span class="refine-tag">+{{ gear.refine }}</span>
                   }
@@ -177,10 +181,10 @@ import {
           <div class="detail-meta">
             Tier {{ tierOf(gear) }} · {{ baseStatsText(gear) }}
           </div>
-          @if (staticBonuses(gear).length > 0) {
+          @if (affixLines(gear); as lines) {
             <ul class="bonus-list">
-              @for (b of staticBonuses(gear); track $index) {
-                <li>{{ b | translate }}</li>
+              @for (line of lines; track $index) {
+                <li [class.star]="line.starred">{{ line.starred ? '★ ' : '' }}{{ line.text }}</li>
               }
             </ul>
           }
@@ -231,14 +235,14 @@ import {
               roButton
               size="small"
               variant="danger"
-              [disabled]="!!gear.safe || isStarter(gear.itemId) || !!holderOf(gear.uid)"
+              [disabled]="!!gear.safe || isStarter(gear.itemId) || !!holderOf(gear.uid) || isEquippedByCurrent(gear.uid)"
               (click)="sellItem.emit(gear.uid)"
             >
               {{ 'Vender' | translate }} ({{ sellPrice(gear) }})
             </button>
           </div>
         } @else {
-          <div class="muted-empty">—</div>
+          <div class="empty-note">{{ 'Selecciona un objeto para ver sus estadísticas.' | translate }}</div>
         }
       </div>
     </div>
@@ -388,6 +392,24 @@ import {
       background: var(--ro-red);
     }
 
+    .eq-tag {
+      position: absolute;
+      left: 2px;
+      bottom: 1px;
+      font-size: 9px;
+      font-weight: 900;
+      color: var(--ro-green);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+
+    .empty-note {
+      color: var(--ro-muted);
+      font-size: var(--fs-sm);
+      padding: 4px;
+    }
+
     .detail-head {
       display: flex;
       align-items: center;
@@ -413,6 +435,11 @@ import {
       padding-left: 16px;
       font-size: var(--fs-xs);
       color: var(--ro-text);
+    }
+
+    .bonus-list li.star {
+      color: var(--ro-blue-3);
+      font-weight: 800;
     }
 
     .detail-actions {
@@ -513,11 +540,8 @@ export class InvTabComponent {
     const res = this.queryResult();
     if (res.kind !== 'gear') return null;
     const uid = this.selectedUid();
-    if (uid) {
-      const found = res.items.find((g) => g.uid === uid);
-      if (found) return found;
-    }
-    return res.items[0] ?? null;
+    if (!uid) return null;
+    return res.items.find((g) => g.uid === uid) ?? null;
   });
 
   readonly canEquipSelected = computed(() => {
@@ -571,6 +595,10 @@ export class InvTabComponent {
   staticBonuses(gear: GearInstance): readonly string[] {
     const def = getEquipmentById(gear.itemId);
     return def ? def.bonuses.map((b) => b.text) : [];
+  }
+
+  affixLines(gear: GearInstance) {
+    return buildGearAffixLines(gear, (key, args) => this.i18n.translate(key, args));
   }
 
   filledCards(gear: GearInstance): number {

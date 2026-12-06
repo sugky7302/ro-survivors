@@ -1,0 +1,141 @@
+/**
+ * 裝備詞綴明細共用規則（裝備分頁與背包分頁共用，對齊原作 Ri / #cp-eq-current）。
+ * 回傳「靜態詞條 → 稀有內建（★）→ 隨機詞綴」文字清單；數值照原作 VX 取精煉後的值，
+ * 主要素質在乘倍率後取整（ic），百分比取一位小數（uo），其餘取兩位小數（sm）。
+ */
+
+import {
+  getAffixStatEffects,
+  getEffectiveItemTier,
+  getEquipmentById,
+  getRareImplicitEffects,
+  getRefineMultiplier,
+  type GearAffix,
+} from '@entities/item';
+import { getSkill } from '@entities/skill';
+import type { Translator } from '@shared/lib/i18n/catalog';
+
+const PRIMARY_STAT_KEYS = new Set(['str', 'agi', 'vit', 'int', 'dex', 'luk']);
+
+const AFFIX_LABEL_KEYS: Readonly<Record<string, string>> = {
+  str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK',
+  crit: 'Crítico', pierce: 'Perforación', cd: 'Celeridad', area: 'Área',
+  hp: 'HP máximo', armor: 'Armadura', spd: 'Velocidad', flee: 'Evasión',
+  discovery: 'Descubrimiento', basic: 'Ataque básico',
+  dmg: 'Daño', cast: 'Vel. de casteo', regen: 'Regeneración',
+  pickup: 'Alcance de recogida', exp: 'Experiencia', zeny: 'Zeny', dodge: 'Esquiva',
+};
+
+const AFFIX_PERCENT_STATS = new Set<string>([
+  'crit', 'pierce', 'cd', 'area', 'spd', 'flee', 'discovery',
+  'dmg', 'cast', 'exp', 'zeny', 'dodge',
+]);
+
+const RARE_IMPLICIT_LABELS: Readonly<Record<string, string>> = {
+  str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK',
+  areaMult: 'Área', armor: 'Armadura', bossUndeadMult: 'Daño a jefes y no-muertos',
+  castHaste: 'Vel. de casteo', critChance: 'Crítico', critMult: 'Daño crítico',
+  damageMult: 'Daño', damageReduction: 'Reducción de daño', discovery: 'Descubrimiento',
+  dotDmg: 'Daño en el tiempo', doubleChance: 'Doble', extraProjectiles: 'Proyectiles',
+  flee: 'Evasión', haste: 'Celeridad', lowHpDamage: 'Daño a baja vida',
+  maxHp: 'HP máximo', maxHpPct: 'HP máximo', pickupRadius: 'Alcance de recogida',
+  potionMult: 'Curación de pociones', projSpeedMult: 'Vel. de proyectil',
+  reachMult: 'Alcance', regen: 'Regeneración', speedMult: 'Velocidad',
+  stunChance: 'Aturdimiento', zenyMult: 'Zeny',
+};
+
+const RARE_IMPLICIT_PERCENT = new Set<string>([
+  'areaMult', 'bossUndeadMult', 'critChance', 'critMult', 'damageMult',
+  'damageReduction', 'discovery', 'dotDmg', 'doubleChance', 'flee',
+  'lowHpDamage', 'maxHpPct', 'potionMult', 'projSpeedMult', 'reachMult',
+  'speedMult', 'stunChance', 'zenyMult',
+]);
+
+export interface GearAffixLine {
+  readonly text: string;
+  readonly starred: boolean;
+}
+
+/** 原作 uo：數值為原始效果值，回傳百分比一位小數。 */
+function fmtPercent(value: number): string {
+  return String(Math.round(value * 1000) / 10);
+}
+
+/** 原作 sm：一般數值取兩位小數。 */
+function fmtFlat(value: number): string {
+  return String(Math.round(value * 100) / 100);
+}
+
+/** 原作 Ri()：靜態詞條 → 稀有內建詞條（★）→ 隨機詞綴，數值為精煉後的值。 */
+export function buildGearAffixLines(
+  gear: {
+    readonly itemId: number;
+    readonly tier?: number;
+    readonly refine?: number;
+    readonly affixes?: readonly unknown[];
+  },
+  translate: Translator,
+): GearAffixLine[] {
+  const lines: GearAffixLine[] = [];
+  const def = getEquipmentById(gear.itemId);
+  const refineMult = getRefineMultiplier(gear.refine ?? 0);
+  const tier = getEffectiveItemTier(gear);
+
+  // 靜態詞條（翻譯鍵，原作 vL 亦乘精煉倍率，但文字為固定描述）
+  for (const bonus of def?.bonuses ?? []) {
+    lines.push({ text: translate(bonus.text), starred: false });
+  }
+
+  // 稀有內建詞條（★，乘精煉倍率）
+  for (const effect of getRareImplicitEffects(gear.itemId, tier)) {
+    const refined = effect.value * refineMult;
+    lines.push({
+      text: formatLabeled(effect.stat, refined, RARE_IMPLICIT_LABELS, RARE_IMPLICIT_PERCENT, translate),
+      starred: true,
+    });
+  }
+
+  // 隨機詞綴（主要素質乘倍率後取整）
+  for (const affix of (gear.affixes ?? []) as readonly GearAffix[]) {
+    lines.push({ text: formatAffix(affix, refineMult, translate), starred: false });
+  }
+
+  return lines;
+}
+
+function formatLabeled(
+  stat: string,
+  value: number,
+  labels: Readonly<Record<string, string>>,
+  percentSet: ReadonlySet<string>,
+  translate: Translator,
+): string {
+  const label = translate(labels[stat] ?? stat);
+  if (percentSet.has(stat)) {
+    return `+${fmtPercent(value)}% ${label}`;
+  }
+  return `+${fmtFlat(value)} ${label}`;
+}
+
+function formatAffix(affix: GearAffix, refineMult: number, translate: Translator): string {
+  if (affix.stat === 'skill' && affix.skill) {
+    const name = translate(getSkill(affix.skill)?.name ?? affix.skill);
+    return `+${fmtPercent(affix.value * refineMult)}% ${name}`;
+  }
+  if (affix.stat === 'basic') {
+    const label = translate(AFFIX_LABEL_KEYS['basic'] ?? 'basic');
+    return `+${fmtPercent(affix.value * refineMult)}% ${label}`;
+  }
+  const effect = getAffixStatEffects([affix])[0];
+  if (!effect) return '';
+  const refined = effect.value * refineMult;
+  if (PRIMARY_STAT_KEYS.has(effect.stat)) {
+    const label = translate(AFFIX_LABEL_KEYS[affix.stat] ?? affix.stat);
+    return `+${Math.round(refined)} ${label}`;
+  }
+  const label = translate(AFFIX_LABEL_KEYS[affix.stat] ?? affix.stat);
+  if (AFFIX_PERCENT_STATS.has(affix.stat)) {
+    return `+${fmtPercent(refined)}% ${label}`;
+  }
+  return `+${fmtFlat(refined)} ${label}`;
+}

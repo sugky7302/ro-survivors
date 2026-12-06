@@ -74,9 +74,10 @@ interface OwnedCardVm {
               type="button"
               class="pill-btn"
               [class.active]="activeFilter() === flt.id"
+              [class.dim]="activeFilter() !== flt.id && filterCounts()[flt.id] === 0"
               (click)="activeFilter.set(flt.id)"
             >
-              {{ filterLabelKey(flt.id) | translate }}
+              {{ filterLabelKey(flt.id) | translate }} <small>{{ filterCounts()[flt.id] }}</small>
             </button>
           }
         </div>
@@ -289,6 +290,16 @@ interface OwnedCardVm {
       background: var(--ro-blue-2);
       border-color: var(--ro-blue-3);
       color: #fff;
+    }
+
+    .pill-btn.dim {
+      opacity: 0.55;
+    }
+
+    .pill-btn small {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      opacity: 0.75;
     }
 
     .card-grid {
@@ -552,6 +563,14 @@ export class CardsTabComponent {
         imageUrl: manifest ? resolveManifestCardImageUrl(manifest, getCardArtworkId(card.id)) : null,
       }))
       .sort((a, b) => b.score - a.score || a.card.id - b.card.id);
+  });
+
+  readonly filterCounts = computed(() => {
+    const stock = this.stash().cards;
+    return Object.fromEntries(CARD_FILTER_SLOTS.map((slot) => [
+      slot.id,
+      listCardsByFilter(slot.id).filter((card) => (stock[card.id] ?? 0) > 0).length,
+    ])) as Record<CardFilterSlot, number>;
   });
 
   readonly selectedCard = computed<OwnedCardVm | null>(() => {
