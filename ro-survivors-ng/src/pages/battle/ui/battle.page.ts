@@ -105,7 +105,7 @@ function createDeterministicRng(seed: number): () => number {
   template: `
     <div class="battle-root">
       <canvas #battleCanvas class="battle-canvas"></canvas>
-      <battle-hud class="battle-hud" [view]="hudView()" (bank)="pressBank()" />
+      <battle-hud class="battle-hud" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" />
       @if (endlessView(); as tower) {
         <aside id="endless-hud" class="endless-hud">
           <div class="eh-row">
@@ -690,6 +690,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.syncState();
   }
 
+  /** 原作 `df()` 的待選 Deity 格：點擊後開啟技能 Deity 選單（`Co.openSkillDeity()`）。 */
+  protected pickDeity(): void {
+    if (!this.simulator || this.state?.phase !== 'running') return;
+    this.state = this.simulator.openSkillDeityPicker();
+    this.syncState();
+  }
+
   private captureAllowed(): boolean {
     if (this.activeReplay() || this.stageId === 'endless') return false;
     const state = this.state;
@@ -789,6 +796,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         };
       }),
       minimap: this.buildMinimapView(state),
+      runItemSlotViews: runItemHud.slots,
       runItems: runItemHud.runItems,
       runItemSlots: runItemHud.runItemSlots,
       runItemMaxSlots: runItemHud.runItemMaxSlots,
