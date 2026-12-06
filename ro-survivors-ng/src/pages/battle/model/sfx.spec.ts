@@ -54,3 +54,26 @@ describe('戰鬥 sfx 事件（照原作 H.play）', () => {
     expect(events.some((e) => e.type === 'sfx' && e.sound === 'ef_angelus' && e.volume === 0.35 && e.limit === 2)).toBe(true);
   });
 });
+
+describe('其餘戰鬥音效（照原作 H.play）', () => {
+  it('開寶箱發 ef_coin（音量 0.5）', () => {
+    const sim = initSim();
+    const internal = sim as unknown as { zeny: number; tryOpenChest: () => boolean };
+    internal.zeny = 99999;
+    internal.tryOpenChest();
+    const events = sim.drainEvents();
+    expect(events.some((e) => e.type === 'sfx' && e.sound === 'ef_coin' && e.volume === 0.5)).toBe(true);
+  });
+
+  it('吃肉（喝藥水）發 heal（音量 0.4）', () => {
+    const sim = initSim();
+    const internal = sim as unknown as {
+      pickups: Array<{ id: number; kind: string; x: number; y: number; value: number; magnetizing: boolean; vacuum: boolean; dead: boolean }>;
+      collectPickup: (p: unknown) => void;
+    };
+    internal.pickups.push({ id: 3, kind: 'meat', x: 1200, y: 1200, value: 10, magnetizing: false, vacuum: false, dead: false });
+    internal.collectPickup(internal.pickups[0]);
+    const events = sim.drainEvents();
+    expect(events.some((e) => e.type === 'sfx' && e.sound === 'heal' && e.volume === 0.4)).toBe(true);
+  });
+});

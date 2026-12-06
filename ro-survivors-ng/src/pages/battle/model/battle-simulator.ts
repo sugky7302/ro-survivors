@@ -1929,6 +1929,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
             params.skillId, params.element, undefined, params.part);
           return;
         }
+        // 原作 damageEnemy：s.sound && H.play(s.sound, .3, 3)。沒有 sound 的技能與普攻不播命中音效
+        // （hit_sword、hit_arrow 只出現在劇情過場）。
+        const hitSound = ACTIVE_SKILL_SPECS[params.skillId]?.sound;
+        if (hitSound) this.events.push({ type: 'sfx', sound: hitSound, volume: 0.3, limit: 3 });
         this.damageMonsterWithPipeline({
           monster: target,
           rawDamage: params.rawDamage,
@@ -3232,6 +3236,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.hp = 0;
       this.dead = true;
       this.deathTimerMs = DEATH_TRANSITION_SEC * 1000;
+      // 原作 hurtPlayer 死亡：H.play("player_clothes", .6)
+      this.events.push({ type: 'sfx', sound: 'player_clothes', volume: 0.6 });
       if (this.config.character.pet) {
         this.emitPetSpeech(petSpeechDeath(this.petSpeech, this.elapsedMs, this.petRng));
       }
@@ -3302,6 +3308,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.zeny -= paid;
     this.chestsOpened += 1;
     this.pendingChestCost = paid;
+    // 原作 rollChest/openingChest：H.play("ef_coin", .5)
+    this.events.push({ type: 'sfx', sound: 'ef_coin', volume: 0.5 });
 
     const choices = this.rollCurrentChestChoices();
     if (choices.length === 0) {
@@ -3339,6 +3347,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         break;
       case 'meat':
         this.healPlayer(p.value * this.stats.potionMult);
+        // 原作 collect meat：H.play("heal", .4)
+        this.events.push({ type: 'sfx', sound: 'heal', volume: 0.4 });
         break;
       case 'zeny':
         this.zeny += p.value;
