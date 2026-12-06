@@ -23,6 +23,7 @@ import {
   type SpriteAsset,
 } from '@shared/lib/assets';
 import type { CharacterLook } from '@entities/character';
+import { spanishTranslator, type Translator } from '@shared/lib/i18n';
 import type {
   BattleEvent,
   BattleMonsterState,
@@ -201,6 +202,17 @@ export class BattleScene {
   private pickupBeams = new Map<number, THREE.Mesh>();
   private telegraphMeshes = new Map<number, THREE.Mesh>();
   private damageSprites: THREE.Sprite[] = [];
+  /** 寵物發言泡泡（原作 JH.say 的 chat-bubble）。 */
+  private speechSprites: Array<{
+    sprite: THREE.Sprite;
+    material: THREE.SpriteMaterial;
+    ageMs: number;
+    durationMs: number;
+    fadeMs: number;
+    lift: number;
+  }> = [];
+  /** 泡泡文字翻譯器（頁面可覆寫為目前語系）。 */
+  translator: Translator = spanishTranslator;
   private readonly storyMarkers: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
   private cameraAngle = 0;
   private viewportWidth = 1280;
@@ -325,6 +337,15 @@ export class BattleScene {
       if (material.opacity <= 0) this.world.sceneRef.remove(sprite);
     }
     this.damageSprites = this.damageSprites.filter((s) => (s.material as THREE.SpriteMaterial).opacity > 0);
+
+    for (const speech of this.speechSprites) {
+      speech.ageMs += dtSec * 1000;
+      speech.sprite.position.z += 40 * dtSec;
+      const remaining = speech.durationMs + speech.fadeMs - speech.ageMs;
+      speech.material.opacity = Math.max(0, Math.min(1, remaining / speech.fadeMs));
+      if (remaining <= 0) this.world.sceneRef.remove(speech.sprite);
+    }
+    this.speechSprites = this.speechSprites.filter((speech) => speech.durationMs + speech.fadeMs > speech.ageMs);
 
     this.world.render();
   }
@@ -692,9 +713,61 @@ export class BattleScene {
         this.spawnDamageNumber(event.x, event.y, event.amount, damageNumberColor(event));
       } else if (event.type === 'fx' && event.strKey) {
         this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
+      } else if (event.type === 'speech') {
+        this.spawnSpeechBubble(event.x, event.y, event.textKey, event.durationMs ?? 1600, event.fadeMs ?? 300);
       }
     }
     void state;
+  }
+
+  private spawnSpeechBubble(x: number, y: number, textKey: string, durationMs: number, fadeMs: number): void {
+    const text = this.translator(textKey);
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const font = '700 13px Nunito, Segoe UI, sans-serif';
+    context.font = font;
+    const width = Math.min(190, Math.max(40, Math.ceil(context.measureText(text).width) + 18));
+    const height = 26;
+    canvas.width = width * 2;
+    canvas.height = height * 2;
+    const ctx2 = canvas.getContext('2d')!;
+    ctx2.scale(2, 2);
+    ctx2.font = font;
+    ctx2.textAlign = 'center';
+    ctx2.textBaseline = 'middle';
+    ctx2.fillStyle = 'rgba(255,255,246,0.95)';
+    ctx2.strokeStyle = '#c9b896';
+    ctx2.lineWidth = 1.5;
+    ctx2.beginPath();
+    const r = 8;
+    const cx = width / 2;
+    const bubbleTop = 1;
+    const bubbleBottom = height - 5;
+    ctx2.moveTo(cx - r, bubbleTop);
+    ctx2.arcTo(cx + r, bubbleTop, cx + r, bubbleBottom, r);
+    ctx2.arcTo(cx + r, bubbleBottom, cx - r, bubbleBottom, r);
+    ctx2.arcTo(cx - r, bubbleBottom, cx - r, bubbleTop, r);
+    ctx2.arcTo(cx - r, bubbleTop, cx + r, bubbleTop, r);
+    ctx2.fill();
+    ctx2.stroke();
+    ctx2.beginPath();
+    ctx2.moveTo(cx - 5, bubbleBottom);
+    ctx2.lineTo(cx + 5, bubbleBottom);
+    ctx2.lineTo(cx, height);
+    ctx2.closePath();
+    ctx2.fill();
+    ctx2.fillStyle = '#4a4a4a';
+    ctx2.fillText(text, cx, (bubbleTop + bubbleBottom) / 2);
+    const texture = new THREE.CanvasTexture(canvas);
+    const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
+    const sprite = new THREE.Sprite(material);
+    const ground = this.terrain?.heightAt(x, y) ?? 0;
+    const lift = 62;
+    sprite.position.set(x, ground + lift + height / 2, y);
+    sprite.scale.set(width * 0.6, height * 0.6, 1);
+    this.world.sceneRef.add(sprite);
+    this.speechSprites.push({ sprite, material, ageMs: 0, durationMs, fadeMs, lift });
   }
 
   private spawnDamageNumber(x: number, y: number, amount: number, color: string): void {
