@@ -48,9 +48,11 @@
     }
   },
   "src/widgets/pause-summary/ui/pause-summary.component.ts": {
-    "reason": "動態模板片段",
+    "reason": "RO 慣用縮寫（原作以字面呈現，不翻譯）：Base Lv / Job Lv / DPS",
     "values": {
-      "text:: s": 1
+      "text:· Base Lv": 1,
+      "text:· Job Lv": 1,
+      "text:·  DPS": 2
     }
   },
   "src/widgets/stage-select/ui/stage-select-dialog.component.ts": {

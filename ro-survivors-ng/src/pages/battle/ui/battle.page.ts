@@ -14,7 +14,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
 import { fetchAssetManifest, resolveManifestMapUrl, resolveManifestItemIconUrl, resolveManifestIconUrl, type AssetManifest } from '@shared/lib/assets';
-import { CharacterRepository, type Character } from '@entities/character';
+import { CharacterRepository, type Character, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext, statBudget } from '@entities/character';
 import { getJob, getStartSkill, type JobId } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
@@ -196,6 +196,9 @@ function createDeterministicRng(seed: number): () => number {
         [phase]="phase()"
         [summary]="summary()"
         [canSuspend]="canSuspend()"
+        [endless]="stageId === 'endless'"
+        [floorMode]="floorMode()"
+        [saveUsed]="towerSaveUsed()"
         (suspend)="suspendRun()"
         (resume)="resume()"
         (openOptions)="openOptions()"
@@ -288,6 +291,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private stageId = '';
   private mapId = '';
   private minimapUrl = '';
+  private towerFloorMode = false;
+  private towerSaveUsedFlag = false;
   private input: InputRouter | null = null;
   private loop: GameLoop | null = null;
   private lastHudAt = 0;
@@ -337,6 +342,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const requestedFloor = replay ? replay.startFloor : Number(query.get('floor')) || undefined;
     const snapshot = replay ? null : this.runs.read(character.id);
     const resume = !replay && query.get('resume') === '1' && snapshot?.stage === stageId;
+    this.towerFloorMode = stageId === 'endless' && requestedFloor !== undefined && requestedFloor > 1;
+    this.towerSaveUsedFlag = stageId === 'endless' && resume;
     if (snapshot && !resume) {
       this.backToTown();
       return;
@@ -990,24 +997,60 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.picker.set(this.state.pendingPicker);
   }
 
+  protected floorMode(): boolean {
+    return this.towerFloorMode;
+  }
+
+  protected towerSaveUsed(): boolean {
+    return this.towerSaveUsedFlag;
+  }
+
   private toSummaryView(s: BattleSummary | null): PauseSummaryView | null {
     if (!s) return null;
     const translateFn = (key: string): string => this.translate.translate(key);
-    const lootItems = buildSummaryLootItems(s, this.manifest, translateFn);
-    const { dps, totalDamage } = buildSummaryDps(s.damageBySkill);
+    const { items: lootItems, cards: lootCards } = buildSummaryLootItems(s, this.manifest, translateFn);
+    const { dps, totalDamage } = buildSummaryDps(s.damageBySkill, s.elapsedMs);
+
+    // 升級結果：以結算前後的角色差值計算（與 settleCharacterRun 同一份結算，避免兩份邏輯）。
+    const before = this.character;
+    const after = before ? this.characters.read().find((c) => c.id === before.id) : undefined;
+    const oldLevel = before?.level ?? 1;
+    const oldJobLevel = before?.jobLevel ?? 1;
+    const newLevel = after?.level ?? oldLevel;
+    const newJobLevel = after?.jobLevel ?? oldJobLevel;
+    const promoted = !!before?.promotion;
+    const jobName = before
+      ? this.translate.translate(getJob((before.promotion ?? before.job) as JobId)?.name ?? before.job)
+      : '';
+    const rank = before ? (characterJob(before.job)?.rank ?? 1) : 1;
+    const baseCap = BASE_LEVEL_CAP;
+    const jobCap = JOB_LEVEL_CAP[rank as 1 | 2 | 3];
+    const isBaseMax = newLevel >= baseCap;
+    const isJobMax = newJobLevel >= jobCap;
+
     return {
       victory: s.victory,
       elapsedMs: s.elapsedMs,
       levelReached: s.levelReached,
       kills: s.kills,
       bossKills: s.bossKills,
+      jobName,
+      hasExp: s.baseExpGained > 0 || s.jobExpGained > 0,
       baseExpGained: s.baseExpGained,
-      jobExpGained: s.jobExpGained,
-      zenyEarned: s.zenyEarned,
-      kafraEarned: s.kafraEarned,
-      lootGearCount: s.lootGear.length,
-      lootCardCount: s.lootCards.length,
+      baseLevelsGained: newLevel - oldLevel,
+      newBaseLevel: newLevel,
+      statPointsGained: statBudget(newLevel) - statBudget(oldLevel),
+      baseExpRatio: isBaseMax ? 1 : ((after?.exp ?? 0) / baseExperienceToNext(newLevel)),
+      isBaseMaxLevel: isBaseMax,
+      jobExpGained: promoted ? 0 : s.jobExpGained,
+      jobLevelsGained: newJobLevel - oldJobLevel,
+      newJobLevel,
+      talentPointsGained: newJobLevel - oldJobLevel,
+      jobExpRatio: promoted ? 0 : (isJobMax ? 1 : ((after?.jobExp ?? 0) / jobExperienceToNext(newJobLevel))),
+      isJobMaxLevel: isJobMax,
+      isPromoted: promoted,
       lootItems,
+      lootCards,
       dps,
       totalDamage,
     };

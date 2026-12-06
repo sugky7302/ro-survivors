@@ -9,17 +9,31 @@ function summary(overrides: Partial<PauseSummaryView> = {}): PauseSummaryView {
     levelReached: 4,
     kills: 12,
     bossKills: 1,
+    jobName: 'Espadachín',
+    hasExp: true,
     baseExpGained: 100,
+    baseLevelsGained: 1,
+    newBaseLevel: 5,
+    statPointsGained: 3,
+    baseExpRatio: 0.4,
+    isBaseMaxLevel: false,
     jobExpGained: 80,
-    zenyEarned: 300,
-    kafraEarned: 5,
-    lootGearCount: 1,
-    lootCardCount: 1,
+    jobLevelsGained: 0,
+    newJobLevel: 2,
+    talentPointsGained: 0,
+    jobExpRatio: 0.5,
+    isJobMaxLevel: false,
+    isPromoted: false,
+    lootItems: [],
+    lootCards: [],
+    dps: [],
+    totalDamage: 800,
     ...overrides,
   };
 }
 
 async function render(view: PauseSummaryView): Promise<HTMLElement> {
+  TestBed.resetTestingModule();
   await TestBed.configureTestingModule({ imports: [PauseSummaryComponent] }).compileComponents();
   const fixture = TestBed.createComponent(PauseSummaryComponent);
   fixture.componentRef.setInput('phase', 'victory');
@@ -28,35 +42,120 @@ async function render(view: PauseSummaryView): Promise<HTMLElement> {
   return fixture.nativeElement as HTMLElement;
 }
 
+interface PauseFixture {
+  root: HTMLElement;
+  component: PauseSummaryComponent;
+  clicks: { resume: number; suspend: number; abort: number; openOptions: number };
+}
+
+async function renderPaused(overrides: { endless?: boolean; floorMode?: boolean; saveUsed?: boolean; canSuspend?: boolean } = {}): Promise<PauseFixture> {
+  TestBed.resetTestingModule();
+  await TestBed.configureTestingModule({ imports: [PauseSummaryComponent] }).compileComponents();
+  const fixture = TestBed.createComponent(PauseSummaryComponent);
+  fixture.componentRef.setInput('phase', 'paused');
+  fixture.componentRef.setInput('endless', overrides.endless ?? false);
+  fixture.componentRef.setInput('floorMode', overrides.floorMode ?? false);
+  fixture.componentRef.setInput('saveUsed', overrides.saveUsed ?? false);
+  fixture.componentRef.setInput('canSuspend', overrides.canSuspend ?? true);
+  const clicks = { resume: 0, suspend: 0, abort: 0, openOptions: 0 };
+  fixture.componentInstance.resume.subscribe(() => clicks.resume++);
+  fixture.componentInstance.suspend.subscribe(() => clicks.suspend++);
+  fixture.componentInstance.abort.subscribe(() => clicks.abort++);
+  fixture.componentInstance.openOptions.subscribe(() => clicks.openOptions++);
+  fixture.detectChanges();
+  return { root: fixture.nativeElement as HTMLElement, component: fixture.componentInstance, clicks };
+}
+
 describe('PauseSummaryComponent', () => {
   it('結算畫面列出全部戰利品與 DPS 摘要', async () => {
     const root = await render(summary({
       lootItems: [
-        { kind: 'gear', icon: 'assets/items/1104.png', name: 'Falchion' },
-        { kind: 'card', icon: 'assets/cards/4001.png', name: 'Poring Card' },
-        { kind: 'egg', icon: 'assets/items/9001.png', name: 'Poring Egg' },
+        { icon: 'assets/items/1104.png', title: 'Falchion', quality: 2 },
+        { icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 0 },
       ],
+      lootCards: [{ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 0 }],
       dps: [
-        { skillKey: 'Bash', damage: 500, ratio: 0.625 },
-        { skillKey: 'Magnum Break', damage: 300, ratio: 0.375 },
+        { name: 'Bash', damage: 500, dps: 50, ratio: 0.625 },
+        { name: 'Magnum Break', damage: 300, dps: 30, ratio: 0.375 },
       ],
       totalDamage: 800,
     }));
 
     const loot = root.querySelector('[data-testid="summary-loot"]');
     expect(loot).toBeTruthy();
-    expect(loot!.querySelectorAll('.loot-item').length).toBe(3);
-    expect(loot!.querySelector('[data-kind="gear"] b')?.textContent).toBe('Falchion');
+    expect(loot!.querySelectorAll('.go-items img').length).toBe(2);
+    expect(loot!.querySelectorAll('.go-cards img').length).toBe(1);
+    expect(loot!.querySelector('.go-items img')?.getAttribute('title')).toBe('Falchion');
 
     const dps = root.querySelector('[data-testid="summary-dps"]');
     expect(dps).toBeTruthy();
     expect(dps!.querySelectorAll('.dps-row').length).toBe(2);
-    expect(dps!.querySelector('.dps-total')?.textContent).toContain('800');
+    expect(root.textContent).toContain('800');
   });
 
   it('無戰利品與 DPS 時不顯示對應區塊', async () => {
-    const root = await render(summary({ lootItems: [], dps: [] }));
+    const root = await render(summary({ lootItems: [], lootCards: [], dps: [], totalDamage: 0 }));
     expect(root.querySelector('[data-testid="summary-loot"]')).toBeNull();
-    expect(root.querySelector('[data-testid="summary-dps"]')).toBeNull();
+    expect(root.querySelector('.dps-empty')).toBeTruthy();
+  });
+
+  it('升級時顯示升級訊息與狀態／天賦點數', async () => {
+    const root = await render(summary({
+      baseLevelsGained: 1,
+      newBaseLevel: 5,
+      statPointsGained: 3,
+      jobLevelsGained: 1,
+      newJobLevel: 3,
+      talentPointsGained: 1,
+    }));
+    const text = root.textContent ?? '';
+    expect(text).toContain('¡Subes a Base Lv');
+    expect(text).toContain('¡Subes a Job Lv');
+  });
+
+  it('一般關卡暫停選單只顯示三個按鈕，Salir al menú 依 canSuspend 發出 suspend 或 abort', async () => {
+    const can = await renderPaused({ endless: false, canSuspend: true });
+    const buttons = [...can.root.querySelectorAll('button')].map((b) => b.textContent?.trim());
+    expect(buttons).toEqual(['Continuar', 'Opciones', 'Salir al menú']);
+    const quit = can.root.querySelectorAll('button')[2] as HTMLButtonElement;
+    quit.click();
+    expect(can.clicks.suspend).toBe(1);
+    expect(can.clicks.abort).toBe(0);
+
+    const cannot = await renderPaused({ endless: false, canSuspend: false });
+    const quit2 = cannot.root.querySelectorAll('button')[2] as HTMLButtonElement;
+    quit2.click();
+    expect(cannot.clicks.suspend).toBe(0);
+    expect(cannot.clicks.abort).toBe(1);
+  });
+
+  it('無盡之塔樓層模式顯示 Salir (sigues en este piso)，不顯示 Terminar la partida', async () => {
+    const f = await renderPaused({ endless: true, floorMode: true, saveUsed: false });
+    const buttons = [...f.root.querySelectorAll('button')].map((b) => b.textContent?.trim());
+    expect(buttons).toContain('Salir (sigues en este piso)');
+    expect(buttons).not.toContain('Terminar la partida');
+    const quit = f.root.querySelectorAll('button')[2] as HTMLButtonElement;
+    quit.click();
+    expect(f.clicks.abort).toBe(1);
+  });
+
+  it('無盡之塔未存檔時顯示 Guardar y salir (solo una vez) 並發出 suspend', async () => {
+    const f = await renderPaused({ endless: true, floorMode: false, saveUsed: false, canSuspend: true });
+    const buttons = [...f.root.querySelectorAll('button')].map((b) => b.textContent?.trim());
+    expect(buttons).toContain('Guardar y salir (solo una vez)');
+    expect(buttons).toContain('Terminar la partida');
+    const quit = f.root.querySelectorAll('button')[2] as HTMLButtonElement;
+    quit.click();
+    expect(f.clicks.suspend).toBe(1);
+  });
+
+  it('無盡之塔已存檔時顯示 Terminar y salir 並發出 abort', async () => {
+    const f = await renderPaused({ endless: true, floorMode: false, saveUsed: true });
+    const buttons = [...f.root.querySelectorAll('button')].map((b) => b.textContent?.trim());
+    expect(buttons).toContain('Terminar y salir');
+    expect(buttons).toContain('Terminar la partida');
+    const quit = f.root.querySelectorAll('button')[2] as HTMLButtonElement;
+    quit.click();
+    expect(f.clicks.abort).toBe(1);
   });
 });

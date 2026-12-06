@@ -417,8 +417,9 @@ export function buildSummaryLootItems(
   summary: Pick<BattleSummary, 'lootGear' | 'lootCards' | 'lootJewels' | 'runBalls' | 'lootEggs'>,
   manifest: AssetManifest | null,
   translate: TranslateFn,
-): readonly SummaryLootItemView[] {
+): { readonly items: readonly SummaryLootItemView[]; readonly cards: readonly SummaryLootItemView[] } {
   const items: SummaryLootItemView[] = [];
+  const cards: SummaryLootItemView[] = [];
 
   for (const gear of summary.lootGear) {
     const rawName =
@@ -426,9 +427,9 @@ export function buildSummaryLootItems(
       getEquipmentById(gear.itemId)?.name ??
       `#${gear.itemId}`;
     items.push({
-      kind: 'gear',
       icon: manifest ? (resolveManifestItemIconUrl(manifest, gear.itemId) ?? '') : '',
-      name: translate(rawName),
+      title: translate(rawName),
+      quality: Math.max(1, Math.min(5, (gear.quality ?? 0) + 1)),
     });
   }
 
@@ -438,10 +439,10 @@ export function buildSummaryLootItems(
     const icon = manifest
       ? (resolveManifestCardImageUrl(manifest, cardId) ?? resolveManifestIconUrl(manifest, 'card') ?? '')
       : '';
-    items.push({
-      kind: 'card',
+    cards.push({
       icon,
-      name: translate(rawName),
+      title: translate(rawName),
+      quality: 0,
     });
   }
 
@@ -455,9 +456,9 @@ export function buildSummaryLootItems(
       getActiveSkillSpec(parsed.what)?.name ??
       parsed.what;
     items.push({
-      kind: 'jewel',
       icon: manifest ? (resolveManifestIconUrl(manifest, meta.icon) ?? '') : '',
-      name: `${translate(meta.name)} (${translate(detail)})`,
+      title: `${translate(meta.name)} (${translate(detail)})`,
+      quality: Math.max(1, Math.min(5, (parsed.quality ?? 0) + 1)),
     });
   }
 
@@ -466,9 +467,9 @@ export function buildSummaryLootItems(
     const nameKey = FESTIVAL_BALL_NAME_KEYS[ballIndex];
     if (itemId === undefined || !nameKey) continue;
     items.push({
-      kind: 'ball',
       icon: manifest ? (resolveManifestItemIconUrl(manifest, itemId) ?? '') : '',
-      name: translate(nameKey),
+      title: translate(nameKey),
+      quality: 3,
     });
   }
 
@@ -476,24 +477,30 @@ export function buildSummaryLootItems(
     const pet = PET_CATALOG.find((p) => p.egg === eggId);
     const rawName = manifest?.items[String(eggId)]?.name ?? pet?.id ?? `#${eggId}`;
     items.push({
-      kind: 'egg',
       icon: manifest ? (resolveManifestItemIconUrl(manifest, eggId) ?? '') : '',
-      name: translate(rawName),
+      title: translate(rawName),
+      quality: 0,
     });
   }
 
-  return items;
+  return { items, cards };
 }
 
 /** 由 `damageBySkill` 組裝結算畫面 DPS 摘要與總傷害。 */
 export function buildSummaryDps(
   damageBySkill: readonly BattleSkillDamageEntry[],
+  elapsedMs: number,
 ): { readonly dps: readonly SummaryDpsView[]; readonly totalDamage: number } {
   const totalDamage = damageBySkill.reduce((sum, entry) => sum + entry.totalDamage, 0);
-  const dps: SummaryDpsView[] = damageBySkill.map((entry) => ({
-    skillKey: getActiveSkillSpec(entry.skillId)?.name ?? entry.skillId,
-    damage: entry.totalDamage,
-    ratio: totalDamage > 0 ? entry.totalDamage / totalDamage : 0,
-  }));
+  const timeSec = Math.max(1, elapsedMs / 1000);
+  const dps: SummaryDpsView[] = damageBySkill.map((entry) => {
+    const sinceSec = Math.max(0, timeSec - Math.max(0, entry.sinceSec));
+    return {
+      name: getActiveSkillSpec(entry.skillId)?.name ?? entry.skillId,
+      damage: entry.totalDamage,
+      dps: sinceSec > 0 ? entry.totalDamage / sinceSec : entry.totalDamage,
+      ratio: totalDamage > 0 ? entry.totalDamage / totalDamage : 0,
+    };
+  });
   return { dps, totalDamage };
 }

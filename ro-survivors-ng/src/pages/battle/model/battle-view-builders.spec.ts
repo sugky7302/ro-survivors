@@ -190,7 +190,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
 
   it('buildSummaryLootItems 與 buildSummaryDps 正確組裝 5 類戰利品與各技能 DPS', () => {
     const tr = (k: string) => `[${k}]`;
-    const loot = buildSummaryLootItems(
+    const { items, cards } = buildSummaryLootItems(
       {
         lootGear: [{ uid: 'g1', itemId: 1104, quality: 2, refine: 0, cards: [] }],
         lootCards: [4001],
@@ -201,20 +201,20 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
       MOCK_MANIFEST,
       tr,
     );
-    expect(loot.map((l) => l.kind)).toEqual(['gear', 'card', 'jewel', 'ball', 'egg']);
-    expect(loot[0]).toEqual({ kind: 'gear', icon: 'assets/items/1104.png', name: '[Falchion]' });
-    expect(loot[1]).toEqual({ kind: 'card', icon: 'assets/cards/4001.png', name: '[Poring Card]' });
-    expect(loot[2]?.icon).toBe('assets/icons/jewel_g.png');
-    expect(loot[3]).toEqual({ kind: 'ball', icon: 'assets/items/25761.png', name: '[Bola del Festival]' });
-    expect(loot[4]).toEqual({ kind: 'egg', icon: 'assets/items/9001.png', name: '[Poring Egg]' });
+    expect(items.map((l) => l.quality)).toEqual([3, 3, 3, 0]);
+    expect(items[0]).toEqual({ icon: 'assets/items/1104.png', title: '[Falchion]', quality: 3 });
+    expect(items[1]?.icon).toBe('assets/icons/jewel_g.png');
+    expect(items[2]).toEqual({ icon: 'assets/items/25761.png', title: '[Bola del Festival]', quality: 3 });
+    expect(items[3]).toEqual({ icon: 'assets/items/9001.png', title: '[Poring Egg]', quality: 0 });
+    expect(cards).toEqual([{ icon: 'assets/cards/4001.png', title: '[Poring Card]', quality: 0 }]);
 
     const { dps, totalDamage } = buildSummaryDps([
       { skillId: 'bash', totalDamage: 600, hits: 10, kills: 3, maxHit: 90, sinceSec: 1, byPart: {} },
       { skillId: 'magnum', totalDamage: 400, hits: 5, kills: 2, maxHit: 120, sinceSec: 2, byPart: {} },
-    ]);
+    ], 10000);
     expect(totalDamage).toBe(1000);
-    expect(dps[0]).toEqual({ skillKey: 'Bash', damage: 600, ratio: 0.6 });
-    expect(dps[1]).toEqual({ skillKey: 'Magnum Break', damage: 400, ratio: 0.4 });
+    expect(dps[0]).toEqual({ name: 'Bash', damage: 600, dps: 600 / 9, ratio: 0.6 });
+    expect(dps[1]).toEqual({ name: 'Magnum Break', damage: 400, dps: 400 / 8, ratio: 0.4 });
   });
 
   it('DemoBarComponent Build 面板顯示翻譯後的職業、技能與塔強化名稱（不顯示原始 ID）', async () => {
