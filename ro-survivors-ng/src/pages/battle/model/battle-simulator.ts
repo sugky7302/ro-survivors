@@ -41,6 +41,7 @@ import {
 import { bounceThrowStone, hitDeityArea } from './skill-deity-effects';
 import type { DeityDash, DeityVending, SkillPoint } from './skill-execution-host';
 import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
+import { nearestWalkablePoint } from './nearest-walkable';
 import { STORY_BOSS_HP } from './story/story-data';
 import {
   BLEED_HEAL_CAP_PER_SEC_PCT,
@@ -96,6 +97,7 @@ import {
 import {
   type ActiveBuffSnapshot,
   EMPTY_BUFF_SNAPSHOT,
+  accumulatePoison,
   applyHitStatuses,
   computeMonsterDamageToPlayer,
   computeSkillDamage,
@@ -2057,7 +2059,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   /** @2983938：以平方緩動靠近落點。完成拉動時附加易傷四秒。 */
-  private arcanePull(origin: SkillTargetRef, radius: number, mark: number): void {
+  private arcanePull(origin: { x: number; y: number }, radius: number, mark: number): void {
     const targets = this.findEnemiesInRadius(origin.x, origin.y, radius).filter((target) => !target.isBoss);
     this.events.push({ type: 'fx', x: origin.x, y: origin.y, radius, fx: 'fx_arcane_pull', durationMs: 260 });
     for (let step = 1; step <= 8; step++) {
@@ -2198,13 +2200,15 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   private stepBehind(target: SkillTargetRef): { x: number; y: number } {
     const angle = Math.atan2(target.y - this.playerY, target.x - this.playerX);
-    const x = Math.max(24, Math.min(this.mapBounds.width - 24, target.x + Math.cos(angle) * 34));
-    const y = Math.max(24, Math.min(this.mapBounds.height - 24, target.y + Math.sin(angle) * 34));
-    if (!this.mapBounds.isWalkable || this.mapBounds.isWalkable(x, y)) {
-      this.playerX = x;
-      this.playerY = y;
-      this.playerVx = this.playerVy = 0;
-    }
+    const behindX = target.x + Math.cos(angle) * 34;
+    const behindY = target.y + Math.sin(angle) * 34;
+    // 原作 shadowstep `e.walk.nearestWalkable`：背後受阻時搜尋最近可行走點，而非留在原地。
+    const dest = this.mapBounds.isWalkable
+      ? nearestWalkablePoint(this.mapBounds.isWalkable, this.mapBounds.width, this.mapBounds.height, behindX, behindY)
+      : { x: behindX, y: behindY };
+    this.playerX = Math.max(24, Math.min(this.mapBounds.width - 24, dest.x));
+    this.playerY = Math.max(24, Math.min(this.mapBounds.height - 24, dest.y));
+    this.playerVx = this.playerVy = 0;
     return { x: this.playerX, y: this.playerY };
   }
 
@@ -2364,9 +2368,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private applyMonsterPoison(targetId: number, dps: number, secs: number, skillId: string): void {
     const m = this.monsters.find((mon) => mon.id === targetId && !mon.dead);
     if (!m) return;
-    m.statuses.poisonMs = Math.max(m.statuses.poisonMs, secs * 1000);
-    m.statuses.poisonDps = Math.max(m.statuses.poisonDps, dps);
-    m.statuses.poisonSrc = skillId;
+    accumulatePoison(m.statuses, skillId, dps, secs * 1000);
   }
 
   private applyMonsterSlow(targetId: number, factor: number, secs: number): void {

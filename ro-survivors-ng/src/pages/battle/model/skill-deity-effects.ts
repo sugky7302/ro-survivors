@@ -2,6 +2,9 @@
 import type { SkillHitFlags } from './data/skill-specs.data';
 import type { SkillExecutionHost, SkillPoint, SkillTargetRef } from './skill-execution-host';
 
+/** 原作 U9 逐幀套用緩速（30 fps）。原作以 FX 每幀回呼，非固定 150 ms 脈衝。 */
+export const CART_DUST_SLOW_FRAME_MS = 33;
+
 interface DeityArea {
   readonly x: number;
   readonly y: number;
@@ -245,7 +248,8 @@ export function startStampede(
       host.emitFx(point.x, point.y, 180, 'fx_cart_rush', 500);
       onLand();
       for (const dust of trail) host.emitFx(dust.x, dust.y, 34, 'fx_cart_dust', 3000);
-      for (let pulse = 0; pulse < 3000; pulse += 150) {
+      // 原作 U9 `oP(…, gk*1e3, cb)`：逐幀（30 fps）套用緩速，而非固定 150 ms 脈衝。
+      for (let pulse = 0; pulse < 3000; pulse += CART_DUST_SLOW_FRAME_MS) {
         host.scheduleAction(pulse, () => {
           const slowed = new Set<number>();
           for (const dust of trail) {

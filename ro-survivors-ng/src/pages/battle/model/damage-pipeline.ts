@@ -121,6 +121,8 @@ export interface MutableMonsterStatuses {
   poisonDps: number;
   poisonTickMs: number;
   poisonSrc: string;
+  /** 依來源分開的中毒 DPS（原作 `e.poisons` 以 src 為 key，總 DPS 為各來源相加）。 */
+  poisonBySource: Record<string, number>;
   burnMs: number;
   burnDps: number;
   burnTickMs: number;
@@ -163,6 +165,7 @@ export function createEmptyMonsterStatuses(): MutableMonsterStatuses {
     poisonDps: 0,
     poisonTickMs: 0,
     poisonSrc: 'envenom',
+    poisonBySource: {},
     burnMs: 0,
     burnDps: 0,
     burnTickMs: 0,
@@ -196,6 +199,31 @@ export function createEmptyMonsterStatuses(): MutableMonsterStatuses {
     vendMarkMs: 0,
     zenyMarkMs: 0,
   };
+}
+
+/**
+ * 依來源累積中毒 DPS（原作 `addPoison`：不同 src 各自記錄，總 DPS 為各來源相加）。
+ * 同來源取較高 DPS，並以最高 DPS 的來源作為 DoT 標籤。
+ */
+export function accumulatePoison(
+  statuses: MutableMonsterStatuses,
+  source: string,
+  dps: number,
+  ms: number,
+): void {
+  const key = source || '?';
+  statuses.poisonBySource[key] = Math.max(statuses.poisonBySource[key] ?? 0, dps);
+  statuses.poisonDps = Object.values(statuses.poisonBySource).reduce((sum, value) => sum + value, 0);
+  statuses.poisonMs = Math.max(statuses.poisonMs, ms);
+  let bestSource = key;
+  let bestDps = -1;
+  for (const [src, value] of Object.entries(statuses.poisonBySource)) {
+    if (value > bestDps) {
+      bestDps = value;
+      bestSource = src;
+    }
+  }
+  statuses.poisonSrc = bestSource;
 }
 
 export function toPublicMonsterStatuses(s: MutableMonsterStatuses): BattleMonsterStatuses {
@@ -584,9 +612,7 @@ export function applyHitStatuses(params: {
         derived.poisonIntX) /
       durSecs;
     statuses.poisonStacks = Math.min(maxStacks, statuses.poisonStacks + 1);
-    statuses.poisonDps = Math.max(statuses.poisonDps, addDps * statuses.poisonStacks);
-    statuses.poisonMs = Math.max(statuses.poisonMs, durSecs * 1000);
-    statuses.poisonSrc = skillId;
+    accumulatePoison(statuses, skillId, addDps * statuses.poisonStacks, durSecs * 1000);
   }
 
   return { knockForce: hitFlags?.knock ?? 0 };
@@ -661,6 +687,7 @@ export function tickMonsterStatuses(params: {
       statuses.poisonDps = 0;
       statuses.poisonStacks = 0;
       statuses.poisonTickMs = 0;
+      statuses.poisonBySource = {};
     }
   }
 

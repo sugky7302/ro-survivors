@@ -135,7 +135,7 @@ export interface SkillExecutionHost {
   freeDeityCast?(skillId: string): void;
   raiseBastion?(amount: number, durationMs: number): void;
   plantYggdrasil?(durationMs: number): void;
-  applyArcanePull?(target: SkillTargetRef, radius: number, mark: number): void;
+  applyArcanePull?(point: { readonly x: number; readonly y: number }, radius: number, mark: number): void;
   startDeityVending?(vending: DeityVending): void;
   extraSkillCooldownMs?(skillId: string): number;
 }

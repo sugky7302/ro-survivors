@@ -339,17 +339,20 @@ describe('戰鬥神祇技能效果', () => {
     expect(sim.getState().player.buffs.find((buff) => buff.id === 'windWalk')?.stacks).toBe(4);
   });
 
-  it('Arcane Shot 將普通敵人拉到距落點 22 單位並標記四秒', () => {
+  it('Arcane Shot 依敵群選落點：拉到最密集群的中心並標記四秒', () => {
     const sim = battle('arcane_shot', 1, 90);
-    const pulled = enemy(sim, 175);
-    const boss = enemy(sim, 205, { tier: 'mini' });
+    const lone = enemy(sim, 90)!;
+    const clusterA = enemy(sim, 300)!;
+    const clusterB = enemy(sim, 320, { y: CENTER + 30 })!;
+    const clusterC = enemy(sim, 310, { y: CENTER - 30 })!;
     advance(sim, 860);
     const state = sim.getState();
-    const target = state.monsters.find((monster) => monster.id === pulled);
-    expect(target?.x).toBeCloseTo(CENTER + 112, 0);
-    expect(target?.statuses.vulnMult).toBeCloseTo(0.2);
-    expect(target?.statuses.vulnMs).toBeGreaterThan(3900);
-    expect(state.monsters.find((monster) => monster.id === boss)?.statuses.vulnMs).toBe(0);
+    const markMs = (id: number): number => state.monsters.find((monster) => monster.id === id)?.statuses.vulnMs ?? 0;
+    // 落點是密集群（三隻）的質心，而非最近的單隻敵人。
+    expect(markMs(clusterA)).toBeGreaterThan(3900);
+    expect(markMs(clusterB)).toBeGreaterThan(3900);
+    expect(markMs(clusterC)).toBeGreaterThan(3900);
+    expect(markMs(lone)).toBe(0);
   });
 
   it('Throw Stone 每隔 260 ms 反彈一次，最多兩次並逐次衰減', () => {

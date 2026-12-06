@@ -55,6 +55,8 @@ import {
   scheduleJudex,
   startStampede,
 } from './skill-deity-effects';
+import type { ClusterSpot } from './cluster-targeting';
+import { findClusterSpot } from './cluster-targeting';
 import type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
 
 export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
@@ -1855,7 +1857,21 @@ export function executeActiveSkill(
       const baseRange = range ?? (spec.tags.includes('melee') ? 130 : 320);
       const reach = baseRange * host.stats.reachMult * eff.reachFactor;
       const targetCount = Math.max(1, (count ?? 1) + eff.targetsBonus + eff.countBonus);
-      const targets = host.findNearestEnemies(targetCount, reach);
+      // 原作 arcane_shot 為 target:"cluster"：依敵群選落點，而非基本施放的最近敵人。
+      let targets: SkillTargetRef[];
+      let clusterSpot: ClusterSpot | null = null;
+      if (spec.target === 'cluster') {
+        const clusterR = 140 * host.stats.areaMult * eff.areaFactor;
+        clusterSpot = findClusterSpot({
+          enemies: host.findEnemiesInRadius(host.playerX, host.playerY, reach),
+          playerX: host.playerX,
+          playerY: host.playerY,
+          radius: clusterR,
+        });
+        targets = clusterSpot ? [clusterSpot.target] : [];
+      } else {
+        targets = host.findNearestEnemies(targetCount, reach);
+      }
       if (targets.length === 0) return false;
 
       if (spec.id === 'holy_smite' && deityRank > 0) {
@@ -1869,6 +1885,8 @@ export function executeActiveSkill(
       }
 
       const primary = targets[0]!;
+      // cluster 技能的落點是敵群質心，而非中心敵人的位置。
+      const hitCenter = clusterSpot ? { x: clusterSpot.x, y: clusterSpot.y } : { x: primary.x, y: primary.y };
       const dx = primary.x - host.playerX;
       const dy = primary.y - host.playerY;
       const len = Math.hypot(dx, dy) || 1;
@@ -1893,9 +1911,9 @@ export function executeActiveSkill(
           fromX: host.playerX,
           fromY: host.playerY,
         });
-        host.emitFx(target.x, target.y, 44, `fx_${spec.id}`, 320);
+        host.emitFx(hitCenter.x, hitCenter.y, 44, `fx_${spec.id}`, 320);
         if (spec.id === 'arcane_shot' && deityRank > 0 && target.id === primary.id) {
-          host.scheduleAction(180, () => host.applyArcanePull?.(target,
+          host.scheduleAction(180, () => host.applyArcanePull?.(hitCenter,
             140 * host.stats.areaMult * eff.areaFactor, 0.2 + 0.02 * (deityRank - 1)));
         }
         if (spec.id === 'frost_diver' && deityRank > 0 && target.id === primary.id) {
@@ -1920,7 +1938,7 @@ export function executeActiveSkill(
         }
         if (splashRadius > 0) {
           const splashPct = spec.splashPct ?? 0.6;
-          for (const extra of host.findEnemiesInRadius(target.x, target.y, splashRadius)) {
+          for (const extra of host.findEnemiesInRadius(hitCenter.x, hitCenter.y, splashRadius)) {
             if (hitSet.has(extra.id)) continue;
             host.dealDirectDamage({
               targetId: extra.id,
@@ -1929,8 +1947,8 @@ export function executeActiveSkill(
               isBasic: slot.isBasic,
               element: spec.element,
               hitFlags: singleFlags,
-              fromX: target.x,
-              fromY: target.y,
+              fromX: hitCenter.x,
+              fromY: hitCenter.y,
             });
           }
         }
