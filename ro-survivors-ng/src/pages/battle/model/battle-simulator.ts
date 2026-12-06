@@ -3274,6 +3274,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.pendingLevelUps += 1;
       levelsGained += 1;
       this.events.push({ type: 'level_up', level: this.level });
+      // 原作 leveledUp：H.play("levelup", .6)
+      this.events.push({ type: 'sfx', sound: 'levelup', volume: 0.6 });
     }
 
     if (levelsGained > 0) {
@@ -3340,8 +3342,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
         break;
       case 'zeny':
         this.zeny += p.value;
+        this.events.push({ type: 'sfx', sound: 'ef_coin', volume: 0.25, limit: 2 });
         break;
       case 'gear':
+        this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: 0.35, limit: 2 });
         if (p.itemId !== undefined) {
           const gear = rollDroppedGearInstance({
             uid: `drop_${this.waveState.script.stageId}_${this.nextEntityId++}`,
@@ -3366,6 +3370,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
         break;
       case 'card':
+        this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: 0.35, limit: 2 });
         if (p.itemId !== undefined) {
           this.lootCards.push(p.itemId);
           if (!silent) {
@@ -3380,6 +3385,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
         break;
       case 'egg':
+        this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: 0.35, limit: 2 });
         if (p.itemId !== undefined) {
           this.lootEggs.push(p.itemId);
           if (!silent) {

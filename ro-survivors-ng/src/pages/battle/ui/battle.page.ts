@@ -20,6 +20,7 @@ import {
   resolveManifestMapUrl,
   resolveManifestItemIconUrl,
   resolveManifestIconUrl,
+  resolveManifestSoundUrl,
   type AssetManifest,
   type PaperdollEquipmentLook,
 } from '@shared/lib/assets';
@@ -45,7 +46,7 @@ import { DifficultyRepository } from '@features/difficulty';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, type StoryRewardChoice } from '@features/run-progress';
 import { MenuAudio } from '@features/settings';
-import type { BgmId } from '@shared/lib/audio';
+import { GameAudio, type BgmId } from '@shared/lib/audio';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { TranslatePipe, TranslateService, type Translator } from '@shared/lib/i18n';
 import { RoWindowComponent, RoButtonDirective } from '@shared/ui';
@@ -299,6 +300,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly translate = inject(TranslateService);
   private readonly audio = inject(MenuAudio);
+  private readonly battleSfx = new GameAudio();
 
   private currentBgm: BgmId | null = null;
 
@@ -339,6 +341,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   constructor() {
     effect(() => {
       this.translate.locale();
+      this.battleSfx.setConfig(this.preferences.preferences());
       if (this.scene) {
         bindBattleSceneTranslator(this.scene, this.translate);
       }
@@ -507,6 +510,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.scene?.dispose();
     this.currentBgm = null;
     this.audio.stop();
+    this.battleSfx.dispose();
   }
 
   @HostListener('window:pagehide')
@@ -787,6 +791,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     for (const event of events) {
       if (event.type === 'monster_die') this.story?.defeated(event.defId);
       if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
+      if (event.type === 'sfx' && this.manifest) {
+        const url = resolveManifestSoundUrl(this.manifest, event.sound);
+        if (url) {
+          void this.battleSfx.playSfx(url, {
+            volume: event.volume ?? 1,
+            ...(event.limit !== undefined ? { limit: event.limit } : {}),
+          }).catch(() => undefined);
+        }
+      }
       if (event.type === 'drop_reveal' && !this.activeReplay()) {
         pendingReveals.push(
           buildDropRevealItemView(event, this.manifest, (key) => this.translate.translate(key), this.translate.locale()),
