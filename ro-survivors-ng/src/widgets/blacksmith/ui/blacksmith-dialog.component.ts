@@ -1,6 +1,7 @@
 /**
  * 鐵匠忽克連精煉視窗（#smith / Herrero Hollgrehenn）。
- * 支援部位篩選、+1~+10 精煉階梯與安全區標示、屬性增幅前後預覽、爆裝確認提示與即時結果回饋。
+ * 對齊原作 main-B5fPZH1M.js 的 `WU()`：分頁含數量、未選取狀態、物品列（卡槽 ◆◇／狀態／GS）、
+ * 選取後的裝備卡、礦石列、+1~+10 精煉階梯、安全／警告、增幅預覽與結果回饋。
  */
 
 import {
@@ -13,20 +14,26 @@ import {
   signal,
 } from '@angular/core';
 import type { AccountStash, EquipmentReference, GearInstance } from '@entities/account-stash';
+import { scoreCardSlots } from '@entities/card';
 import type { Character } from '@entities/character';
 import {
   MAX_REFINE_LEVEL,
   REFINE_ORES,
+  calculateItemGearScore,
   computeRefinedBaseStats,
   formatItemDisplayName,
+  getEffectiveItemTier,
   getEquipmentById,
   getRarityByIndex,
   getRefineKind,
   getRefineMultiplier,
   getRefineSuccessRate,
   getSafeRefineLevel,
+  isTwoHandedWeapon,
   type GearAffix,
+  type GearSlotKind,
 } from '@entities/item';
+import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { OverlayService, RoButtonDirective, RoWindowComponent } from '@shared/ui';
@@ -45,6 +52,33 @@ export interface BlacksmithChangeEvent {
 
 type SmithFilter = 'all' | 'weapon' | 'armor';
 
+/** 原作 D7 / a$：裝備欄位顯示名（西班牙來源鍵）。 */
+const GEAR_SLOT_NAMES: Readonly<Record<GearSlotKind, string>> = {
+  head_top: 'Casco',
+  head_mid: 'Casco',
+  head_low: 'Casco',
+  armor: 'Armadura',
+  weapon: 'Arma',
+  shield: 'Escudo',
+  garment: 'Capa',
+  shoes: 'Calzado',
+  acc: 'Accesorio',
+};
+
+interface SmithTab {
+  readonly id: SmithFilter;
+  readonly name: string;
+  readonly count: number;
+  readonly disabled: boolean;
+}
+
+interface GainRow {
+  readonly k: string;
+  readonly x: string;
+  readonly y: string;
+  readonly same: boolean;
+}
+
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,55 +94,48 @@ type SmithFilter = 'all' | 'weapon' | 'armor';
       <div class="smith-body">
         <aside class="smith-side">
           <div class="inv-filters">
-            <button
-              type="button"
-              class="pill"
-              [class.active]="filter() === 'all'"
-              (click)="filter.set('all')"
-            >
-              {{ 'Todo' | translate }}
-            </button>
-            <button
-              type="button"
-              class="pill"
-              [class.active]="filter() === 'weapon'"
-              (click)="filter.set('weapon')"
-            >
-              {{ 'Arma' | translate }}
-            </button>
-            <button
-              type="button"
-              class="pill"
-              [class.active]="filter() === 'armor'"
-              (click)="filter.set('armor')"
-            >
-              {{ 'Armadura' | translate }}
-            </button>
+            @for (tab of filterTabs(); track tab.id) {
+              <button
+                type="button"
+                class="inv-chip"
+                [class.active]="filter() === tab.id"
+                [disabled]="tab.disabled"
+                (click)="selectFilter(tab.id)"
+              >
+                {{ tab.name | translate }} <small>{{ tab.count }}</small>
+              </button>
+            }
           </div>
 
           <div class="cand-list">
             @for (gear of refinableItems(); track gear.uid) {
-              <button
-                type="button"
-                class="cand-row"
+              <div
+                class="cand"
+                [class]="'q' + (gear.quality ?? 0)"
                 [class.sel]="selectedGear()?.uid === gear.uid"
                 [attr.data-uid]="gear.uid"
                 (click)="selectGear(gear.uid)"
               >
-                <span class="cand-ico">
+                <div class="ico">
                   @if (itemIcon(gear.itemId); as url) {
                     <img [src]="url" alt="" />
                   } @else {
                     <span>#{{ gear.itemId }}</span>
                   }
-                </span>
-                <span class="cand-name" [class]="rarityCls(gear)">{{ displayName(gear) }}</span>
-                @if (isEquipped(gear.uid)) {
-                  <span class="eq-tag">E</span>
-                }
-              </button>
+                </div>
+                <div class="cand-info">
+                  <b [style.color]="rarityHex(gear)">{{ displayName(gear) }}</b>
+                  <small>{{ statusText(gear) | translate }}</small>
+                </div>
+                <div class="cand-side">
+                  @if (gear.cards.length) {
+                    <span class="card-gems" [class.has]="filledCards(gear) > 0">{{ cardGems(gear) }}</span>
+                  }
+                  <span class="gs">GS <b>{{ gearScore(gear) }}</b></span>
+                </div>
+              </div>
             } @empty {
-              <div class="muted-empty">—</div>
+              <div class="empty-note">{{ 'No tienes nada que se pueda refinar.' | translate }}</div>
             }
           </div>
         </aside>
@@ -116,80 +143,86 @@ type SmithFilter = 'all' | 'weapon' | 'armor';
         <section class="smith-detail">
           @if (selectedGear(); as gear) {
             @if (preview(); as info) {
-              <div class="detail-head">
-                <span class="big-ico">
-                  @if (itemIcon(gear.itemId); as url) {
-                    <img [src]="url" alt="" />
-                  }
-                </span>
-                <div>
-                  <b class="item-title" [class]="rarityCls(gear)">{{ displayName(gear) }}</b>
-                  <div class="sub-meta">
-                    +{{ info.currentLevel }} / +{{ info.maxLevel }} ·
-                    <span class="safe-chip">Safe +{{ info.safeLevel }}</span>
+              <div class="eq-item">
+                <img class="big" [src]="itemIcon(gear.itemId) ?? ''" alt="" />
+                <div class="eq-info">
+                  <div class="eq-name">
+                    <b [style.color]="rarityHex(gear)">{{ displayName(gear) }}</b>
+                    @if (gear.cards.length) {
+                      <span class="card-gems" [class.has]="filledCards(gear) > 0">{{ cardGems(gear) }}</span>
+                    }
+                    <span class="gs">GS <b>{{ gearScore(gear) }}</b></span>
                   </div>
+                  <span class="muted">
+                    {{ qualityText(gear) }} · {{ slotAndTier(gear) }} ·
+                    {{ 'Seguro hasta +{n}' | translate: { n: info.safeLevel } }}
+                  </span>
+                  @if (baseStatsText(gear, info.currentLevel); as stats) {
+                    <div class="base-stats">{{ stats }}</div>
+                  }
                 </div>
               </div>
 
-              <div class="ref-ladder" [attr.aria-label]="'Refinar' | translate">
+              <div class="ref-ores">
+                <div class="ref-ore sel">
+                  @if (itemIcon(info.oreId); as oreUrl) {
+                    <img [src]="oreUrl" alt="" />
+                  }
+                  <span class="cand-info">
+                    <b>{{ oreName(info.oreId) | translate }}</b>
+                    <small>{{ 'tienes {n}' | translate: { n: info.oreOwned } }}</small>
+                  </span>
+                  @if (info.currentLevel < info.maxLevel) {
+                    <span class="pct">{{ info.successRate }}%</span>
+                  }
+                </div>
+              </div>
+
+              <div class="ref-ladder">
                 @for (step of ladderSteps; track step) {
-                  <div
-                    class="step"
+                  <span
                     [class.done]="step <= info.currentLevel"
                     [class.next]="step === info.nextLevel && info.currentLevel < info.maxLevel"
-                    [class.safe]="step <= safeLevel"
-                    [class.danger]="step > safeLevel"
+                    [class.risk]="rateOf(step) < 100"
                   >
-                    <span>+{{ step }}</span>
-                    <small>{{ rateOf(step) }}%</small>
-                  </div>
+                    +{{ step }}<b>{{ rateOf(step) }}%</b>
+                  </span>
                 }
               </div>
 
-              <div class="stat-compare">
-                <div class="stat-col">
-                  <span class="muted">+{{ info.currentLevel }}</span>
-                  <b>×{{ multOf(info.currentLevel).toFixed(2) }}</b>
-                  <small>{{ baseStatsText(gear, info.currentLevel) }}</small>
-                </div>
-                <span class="arrow">→</span>
-                <div class="stat-col next">
-                  <span class="muted">+{{ info.nextLevel }}</span>
-                  <b>×{{ multOf(info.nextLevel).toFixed(2) }}</b>
-                  <small>{{ baseStatsText(gear, info.nextLevel) }}</small>
-                </div>
-              </div>
-
-              <div class="ref-ore">
-                @if (itemIcon(info.oreId); as oreUrl) {
-                  <img [src]="oreUrl" alt="" />
-                }
-                <div class="ore-text">
-                  <b>{{ oreName(info.oreId) }}</b>
-                  <span [class.lack]="info.oreOwned <= 0">×{{ info.oreOwned }} / 1</span>
-                </div>
-                <div class="rate-pill" [class.risk]="info.canBreak">
-                  {{ info.successRate }}%
-                </div>
-              </div>
-
-              @if (info.canBreak) {
+              @if (info.currentLevel >= info.maxLevel) {
+                <div class="ref-safe">{{ 'Ya está al máximo (+{n}).' | translate: { n: info.maxLevel } }}</div>
+              } @else if (info.successRate >= 100) {
+                <div class="ref-safe">{{ 'Seguro hasta +{n}: no puede fallar.' | translate: { n: info.safeLevel } }}</div>
+              } @else {
                 <div class="ref-warn">
                   {{
                     '{p}% de éxito. Si falla, la pieza se rompe y se pierde junto con sus cartas.'
                       | translate: { p: info.successRate }
                   }}
+                  @if (hasJewels(gear)) {
+                    {{ 'También se pierden sus gemas.' | translate }}
+                  }
                 </div>
+              }
+
+              @if (gainRows(gear, info); as rows) {
+                <div class="box-title">{{ 'Al subir a +{n}' | translate: { n: info.nextLevel } }}</div>
+                <div class="ref-gain">
+                  @for (row of rows; track $index) {
+                    <span [class.same]="row.same">{{ row.k ? row.k + ' ' : '' }}{{ row.x }}</span>
+                    <span [class.same]="row.same">▶</span>
+                    <i [class.same]="row.same">{{ row.y }}</i>
+                  }
+                </div>
+              }
+
+              @if (lastMessage(); as msg) {
+                <div class="ref-result" [class.ok]="msg.ok" [class.fail]="!msg.ok">{{ msg.text }}</div>
               }
             }
           } @else {
-            <div class="muted-empty">—</div>
-          }
-
-          @if (lastMessage(); as msg) {
-            <div class="ref-result" [class.ok]="msg.ok" [class.fail]="!msg.ok">
-              {{ msg.text }}
-            </div>
+            <div class="empty-note">{{ 'Elige la pieza que quieres refinar.' | translate }}</div>
           }
         </section>
       </div>
@@ -221,309 +254,360 @@ type SmithFilter = 'all' | 'weapon' | 'armor';
   `,
   styles: `
     .smith-window {
-      width: min(760px, calc(100vw - 24px));
-      max-height: calc(100dvh - 32px);
+      width: min(780px, calc(100vw - 24px));
+      max-height: calc(100vh - 40px);
     }
 
     .smith-body {
       display: grid;
-      grid-template-columns: 240px 1fr;
+      grid-template-columns: 280px 1fr;
       gap: 12px;
-      min-height: 360px;
+      min-height: 0;
+      overflow-y: auto;
     }
 
     .smith-side {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      border-right: 1px solid var(--ro-line);
-      padding-right: 10px;
+      min-width: 0;
     }
 
     .inv-filters {
       display: flex;
-      gap: 4px;
       flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
     }
 
-    .pill {
-      border: 1px solid var(--ro-line);
-      background: var(--ro-panel);
-      color: var(--ro-text);
+    .inv-chip {
       font: inherit;
-      font-size: var(--fs-xs);
+      font-size: var(--fs-sm);
       font-weight: 800;
+      color: #5a6a92;
       padding: 3px 9px;
-      border-radius: 999px;
+      border-radius: 10px;
       cursor: pointer;
+      background: var(--ro-panel-2);
+      border: 1px solid var(--ro-line);
     }
 
-    .pill.active {
-      background: var(--ro-blue-2);
-      border-color: var(--ro-blue-3);
+    .inv-chip.active {
       color: #fff;
+      background: var(--ro-title);
+      border-color: var(--ro-blue-2);
+      text-shadow: 1px 1px 0 #1d2d57;
+    }
+
+    .inv-chip:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .inv-chip small {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      opacity: 0.75;
     }
 
     .cand-list {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 340px;
+      max-height: 420px;
       overflow-y: auto;
     }
 
-    .cand-row {
-      display: flex;
+    .cand {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
       align-items: center;
-      gap: 6px;
-      padding: 5px 7px;
-      border-radius: 9px;
-      border: 1px solid var(--ro-line);
-      background: #fff;
+      gap: 8px;
+      padding: 4px 6px 4px 4px;
       cursor: pointer;
-      font: inherit;
-      font-size: var(--fs-xs);
+      background: #fff;
+      border: 1px solid var(--ro-line);
+      border-left-width: 3px;
+      border-radius: 10px;
       text-align: left;
     }
 
-    .cand-row.sel,
-    .cand-row:hover {
+    .cand:hover,
+    .cand.sel {
       border-color: var(--ro-blue-1);
-      background: #eef3ff;
+      box-shadow: 0 0 0 2px #6f8fd840;
     }
 
-    .cand-ico {
-      width: 26px;
-      height: 26px;
-      display: inline-flex;
+    .cand.sel {
+      background: #f1f5ff;
+    }
+
+    .cand.q1 { border-left-color: #3cc25c; }
+    .cand.q2 { border-left-color: #4a82e6; }
+    .cand.q3 { border-left-color: #a050e0; }
+    .cand.q4 { border-left-color: #f08a20; }
+    .cand.q5 { border-left-color: #e0394f; }
+
+    .cand .ico {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      flex: none;
       background: var(--ro-slot);
-      border-radius: 6px;
+      border: 1px solid var(--ro-slot-border);
+      border-radius: 8px;
     }
 
-    .cand-ico img {
-      width: 22px;
-      height: 22px;
+    .cand .ico img {
+      width: 24px;
+      height: 24px;
       image-rendering: pixelated;
     }
 
-    .cand-name {
-      flex: 1;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .cand-info {
+      min-width: 0;
     }
 
-    .eq-tag {
-      font-size: 10px;
-      font-weight: 900;
-      padding: 1px 5px;
-      border-radius: 5px;
-      background: #e4f6ea;
-      color: var(--ro-green);
+    .cand-info b,
+    .cand-info small {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cand-info small {
+      color: var(--ro-muted);
+      font-size: var(--fs-xs);
+    }
+
+    .cand-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .card-gems {
+      color: #b04ab0;
+      font-size: var(--fs-sm);
+      white-space: nowrap;
+      letter-spacing: 1px;
+    }
+
+    .gs {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 0 7px;
+      border-radius: 8px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--ro-muted);
+      background: var(--ro-panel-2);
+      border: 1px solid var(--ro-line);
+      white-space: nowrap;
     }
 
     .smith-detail {
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
     }
 
-    .detail-head {
+    .empty-note {
+      color: #9ba6c2;
+      font-size: var(--fs-sm);
+      padding: 4px;
+    }
+
+    .eq-item {
       display: flex;
-      align-items: center;
       gap: 10px;
     }
 
-    .big-ico {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
+    .eq-item .big {
+      width: 40px;
+      height: 40px;
+      padding: 6px;
+      box-sizing: content-box;
+      image-rendering: pixelated;
+      flex: none;
       background: var(--ro-slot);
       border: 1px solid var(--ro-slot-border);
-      display: inline-flex;
+      border-radius: 12px;
+    }
+
+    .eq-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .eq-name {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
+      gap: 4px 8px;
     }
 
-    .big-ico img {
-      width: 32px;
-      height: 32px;
-      image-rendering: pixelated;
-    }
-
-    .item-title {
+    .eq-name b {
       font-size: var(--fs-md);
       font-weight: 900;
     }
 
-    .sub-meta {
-      font-size: var(--fs-xs);
+    .eq-info .muted {
+      display: block;
       color: var(--ro-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      font-size: var(--fs-xs);
     }
 
-    .safe-chip {
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: #e4f6ea;
-      color: var(--ro-green);
+    .base-stats {
+      margin-top: 2px;
+      font-weight: 800;
+      color: #2f5fbf;
+      font-size: var(--fs-xs);
+    }
+
+    .ref-ores {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ref-ore {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      color: var(--ro-text);
+      background: #fff;
+      border: 1px solid var(--ro-line);
+      border-radius: 10px;
+    }
+
+    .ref-ore.sel {
+      border-color: var(--ro-blue-2);
+      background: #f1f5ff;
+      box-shadow: 0 0 0 2px #3a5bb459;
+    }
+
+    .ref-ore img {
+      width: 26px;
+      height: 26px;
+      image-rendering: pixelated;
+    }
+
+    .ref-ore .pct {
+      font-size: var(--fs-md);
       font-weight: 900;
+      color: var(--ro-blue-2);
     }
 
     .ref-ladder {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 5px;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+      margin-bottom: 8px;
     }
 
-    .step {
-      padding: 5px 4px;
-      border-radius: 8px;
-      border: 1px solid var(--ro-line);
-      background: var(--ro-panel);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    .ref-ladder span {
+      padding: 2px 0;
+      text-align: center;
       font-size: var(--fs-xs);
       font-weight: 800;
-    }
-
-    .step small {
-      font-size: 10px;
+      line-height: 1.25;
       color: var(--ro-muted);
+      background: var(--ro-panel-2);
+      border: 1px solid var(--ro-line);
+      border-radius: 6px;
     }
 
-    .step.done {
-      background: #e7f6eb;
-      border-color: var(--ro-green);
-      color: var(--ro-green);
+    .ref-ladder span b {
+      display: block;
+      color: var(--ro-text);
     }
 
-    .step.next {
+    .ref-ladder span.done {
+      background: #e2f3e6;
+      border-color: #9fd2ab;
+    }
+
+    .ref-ladder span.next {
       border-color: var(--ro-blue-2);
-      box-shadow: 0 0 0 2px rgba(58, 91, 180, 0.28);
-      background: #eef3ff;
+      box-shadow: 0 0 0 2px #3a5bb44d;
     }
 
-    .step.danger.next {
-      border-color: var(--ro-red);
-      background: #fff2f2;
+    .ref-ladder span.risk {
+      color: #b03a2e;
     }
 
-    .stat-compare {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: #fff;
-      border: 1px solid var(--ro-line);
-    }
-
-    .stat-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: var(--fs-xs);
-    }
-
-    .stat-col b {
-      font-size: var(--fs-md);
-      color: var(--ro-blue-3);
-    }
-
-    .stat-col.next b {
-      color: var(--ro-green);
-    }
-
-    .arrow {
-      font-weight: 900;
-      color: var(--ro-muted);
-    }
-
-    .ref-ore {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--ro-panel);
-      border: 1px solid var(--ro-line);
-    }
-
-    .ref-ore img {
-      width: 28px;
-      height: 28px;
-      image-rendering: pixelated;
-    }
-
-    .ore-text {
-      display: flex;
-      flex-direction: column;
-      font-size: var(--fs-xs);
-      flex: 1;
-    }
-
-    .ore-text .lack {
-      color: var(--ro-red);
-      font-weight: 900;
-    }
-
-    .rate-pill {
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: #e4f6ea;
-      color: var(--ro-green);
-      font-weight: 900;
+    .ref-safe,
+    .ref-warn {
+      padding: 6px 8px;
+      margin: 6px 0;
       font-size: var(--fs-sm);
+      font-weight: 700;
+      border-radius: 8px;
     }
 
-    .rate-pill.risk {
-      background: #ffe8e8;
-      color: var(--ro-red);
+    .ref-safe {
+      color: #2f7d45;
+      background: #eaf7ed;
+      border: 1px solid #b8e0c2;
     }
 
     .ref-warn {
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: #fff1f1;
-      border: 1px solid #eab5b5;
-      color: #a62626;
-      font-size: var(--fs-xs);
+      color: #b03a2e;
+      background: #fdeeee;
+      border: 1px solid #f0c4c0;
+    }
+
+    .box-title {
+      font-weight: 900;
+      font-size: var(--fs-sm);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--ro-blue-2);
+      margin-bottom: 6px;
+    }
+
+    .ref-gain {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 2px 10px;
+      margin: 6px 0;
+      font-size: var(--fs-sm);
+    }
+
+    .ref-gain i {
+      font-style: normal;
       font-weight: 800;
+      color: var(--ro-blue-2);
+    }
+
+    .ref-gain .same {
+      color: var(--ro-muted);
+      font-weight: 400;
     }
 
     .ref-result {
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: var(--fs-xs);
+      min-height: 20px;
+      margin-top: 6px;
       font-weight: 800;
+      text-align: center;
     }
 
     .ref-result.ok {
-      background: #e7f6eb;
-      border: 1px solid #9bd1a7;
       color: #1f6b33;
     }
 
     .ref-result.fail {
-      background: #fff0f0;
-      border: 1px solid #e7a5a5;
       color: #a62626;
-    }
-
-    .muted,
-    .muted-empty {
-      color: var(--ro-muted);
-      font-size: var(--fs-xs);
     }
 
     .r0 { color: #39445e; }
@@ -533,16 +617,17 @@ type SmithFilter = 'all' | 'weapon' | 'armor';
     .r4 { color: #c96c0e; }
     .r5 { color: #c4232c; }
 
-    @media (max-width: 680px) {
+    @media (max-width: 700px) {
       .smith-body {
         grid-template-columns: 1fr;
       }
 
-      .smith-side {
-        border-right: 0;
-        border-bottom: 1px solid var(--ro-line);
-        padding-right: 0;
-        padding-bottom: 8px;
+      .smith-side .cand-list {
+        max-height: 200px;
+      }
+
+      .ref-ladder {
+        grid-template-columns: repeat(5, 1fr);
       }
     }
   `,
@@ -566,36 +651,54 @@ export class BlacksmithDialogComponent {
   readonly safeLevel = getSafeRefineLevel();
   readonly ladderSteps = Array.from({ length: MAX_REFINE_LEVEL }, (_, i) => i + 1);
 
-  readonly refinableItems = computed<readonly GearInstance[]>(() => {
+  readonly refinableAll = computed<readonly GearInstance[]>(() => {
     const char = this.character();
-    const flt = this.filter();
     const equippedSet = new Set(Object.values(char.equipped));
     return this.stash()
-      .inventory.filter((gear) => {
-        if (!isRefinableGear(gear, char.id)) return false;
-        const kind = getRefineKind(getEquipmentById(gear.itemId));
-        return flt === 'all' || kind === flt;
-      })
+      .inventory.filter((gear) => isRefinableGear(gear, char.id))
       .sort((a, b) => {
         const eqDiff = Number(equippedSet.has(b.uid)) - Number(equippedSet.has(a.uid));
         return eqDiff || (b.refine ?? 0) - (a.refine ?? 0) || (b.quality ?? 0) - (a.quality ?? 0);
       });
   });
 
-  readonly selectedGear = computed<GearInstance | null>(() => {
-    const list = this.refinableItems();
-    const uid = this.selectedUid();
-    if (uid) {
-      const found = list.find((g) => g.uid === uid);
-      if (found) return found;
+  readonly refinableItems = computed<readonly GearInstance[]>(() => {
+    const flt = this.filter();
+    if (flt === 'all') return this.refinableAll();
+    return this.refinableAll().filter((gear) => getRefineKind(getEquipmentById(gear.itemId)) === flt);
+  });
+
+  readonly filterTabs = computed<readonly SmithTab[]>(() => {
+    const list = this.refinableAll();
+    const counts: Record<SmithFilter, number> = { all: list.length, weapon: 0, armor: 0 };
+    for (const gear of list) {
+      const kind = getRefineKind(getEquipmentById(gear.itemId));
+      if (kind === 'weapon') counts.weapon += 1;
+      else if (kind === 'armor') counts.armor += 1;
     }
-    return list[0] ?? null;
+    return [
+      { id: 'all', name: 'Todo', count: counts.all, disabled: false },
+      { id: 'weapon', name: 'Armas', count: counts.weapon, disabled: counts.weapon === 0 },
+      { id: 'armor', name: 'Armaduras', count: counts.armor, disabled: counts.armor === 0 },
+    ];
+  });
+
+  /** 原作開啟時不預選：僅在使用者點擊後才有選取。 */
+  readonly selectedGear = computed<GearInstance | null>(() => {
+    const uid = this.selectedUid();
+    if (!uid) return null;
+    return this.refinableItems().find((g) => g.uid === uid) ?? null;
   });
 
   readonly preview = computed(() => {
     const gear = this.selectedGear();
     return gear ? getBlacksmithRefinePreview(gear, this.stash()) : null;
   });
+
+  selectFilter(id: SmithFilter): void {
+    if (this.filter() === id) return;
+    this.filter.set(id);
+  }
 
   selectGear(uid: string): void {
     this.selectedUid.set(uid);
@@ -615,8 +718,57 @@ export class BlacksmithDialogComponent {
     }, (key) => this.i18n.translate(key), this.i18n.locale());
   }
 
-  rarityCls(gear: GearInstance): string {
-    return getRarityByIndex(gear.quality ?? 0).cls;
+  rarityHex(gear: GearInstance): string {
+    return getRarityByIndex(gear.quality ?? 0).hex;
+  }
+
+  statusText(gear: GearInstance): string {
+    if (this.isEquipped(gear.uid)) return 'Equipado';
+    const slot = getEquipmentById(gear.itemId)?.slot;
+    return slot ? GEAR_SLOT_NAMES[slot] : '';
+  }
+
+  filledCards(gear: GearInstance): number {
+    return gear.cards.filter(Boolean).length;
+  }
+
+  cardGems(gear: GearInstance): string {
+    const filled = this.filledCards(gear);
+    return '◆'.repeat(filled) + '◇'.repeat(gear.cards.length - filled);
+  }
+
+  hasJewels(gear: GearInstance): boolean {
+    return (gear.jewels ?? []).some(Boolean);
+  }
+
+  gearScore(gear: GearInstance): number {
+    const def = getEquipmentById(gear.itemId);
+    if (!def) return 0;
+    const job = this.character().job;
+    const cardSum = scoreCardSlots(gear.cards, job);
+    const jewelMult = isTwoHandedWeapon(def) ? JEWEL_TWO_HANDED_MULTIPLIER : 1;
+    const jewelSum = scoreJewelSlots(gear.jewels as readonly (string | null)[] | undefined, job, jewelMult);
+    return calculateItemGearScore(
+      {
+        itemId: gear.itemId,
+        quality: gear.quality,
+        tier: gear.tier,
+        refine: gear.refine,
+        affixes: gear.affixes as readonly GearAffix[] | undefined,
+      },
+      job,
+      { cardScoresSum: cardSum, jewelScoresSum: jewelSum },
+    );
+  }
+
+  qualityText(gear: GearInstance): string {
+    return this.i18n.translate(getRarityByIndex(gear.quality ?? 0).name);
+  }
+
+  slotAndTier(gear: GearInstance): string {
+    const kind = getRefineKind(getEquipmentById(gear.itemId));
+    const slotKey = kind === 'armor' ? 'Armadura' : 'Arma';
+    return `${this.i18n.translate(slotKey)} · Tier ${getEffectiveItemTier(gear)}`;
   }
 
   isEquipped(uid: string): boolean {
@@ -634,10 +786,28 @@ export class BlacksmithDialogComponent {
   baseStatsText(gear: GearInstance, level: number): string {
     const s = computeRefinedBaseStats(gear, level);
     const parts: string[] = [];
-    if (s.atk > 0) parts.push(`ATK ${s.atk}`);
-    if (s.matk > 0) parts.push(`MATK ${s.matk}`);
-    if (s.def > 0) parts.push(`DEF ${s.def}`);
+    if (s.atk > 0) parts.push(`+${s.atk} ATK`);
+    if (s.matk > 0) parts.push(`+${s.matk} MATK`);
+    if (s.def > 0) parts.push(`DEF ${this.fmtDef(s.def)}`);
     return parts.join(' · ') || '—';
+  }
+
+  gainRows(gear: GearInstance, info: ReturnType<typeof getBlacksmithRefinePreview>): GainRow[] {
+    if (!info || info.currentLevel >= info.maxLevel) return [];
+    const cur = computeRefinedBaseStats(gear, info.currentLevel);
+    const next = computeRefinedBaseStats(gear, info.nextLevel);
+    const rows: GainRow[] = [];
+    const push = (k: string, x: string, y: string): void => {
+      rows.push({ k, x, y, same: x === y });
+    };
+    push('ATK', String(cur.atk), String(next.atk));
+    push('MATK', String(cur.matk), String(next.matk));
+    push('DEF', this.fmtDef(cur.def), this.fmtDef(next.def));
+    return rows;
+  }
+
+  private fmtDef(value: number): string {
+    return Number.isInteger(value) ? String(value) : value.toFixed(1);
   }
 
   oreName(oreId: number): string {

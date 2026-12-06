@@ -1,0 +1,103 @@
+import { TestBed } from '@angular/core/testing';
+import { normalizeAccountStash } from '@entities/account-stash';
+import { createCharacter, initialStats } from '@entities/character';
+import { REFINE_ORE_IDS } from '@entities/item';
+import { AssetManifestService } from '@shared/lib/assets';
+import { describe, expect, it } from 'vitest';
+import { BlacksmithDialogComponent } from './blacksmith-dialog.component';
+
+function makeChar() {
+  return createCharacter(
+    {
+      name: 'Smithy',
+      slot: 0,
+      job: 'swordsman',
+      look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
+      stats: initialStats(),
+    },
+    { id: 'c1', createdAt: 1000, characters: [] },
+  );
+}
+
+function setup() {
+  TestBed.configureTestingModule({
+    providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
+  });
+  const fixture = TestBed.createComponent(BlacksmithDialogComponent);
+  const character = { ...makeChar(), equipped: { weapon: 'w1' } };
+  const stash = normalizeAccountStash({
+    inventory: [
+      { uid: 'w1', itemId: 1104, refine: 3, cards: [4001, null], quality: 2 },
+      { uid: 'w2', itemId: 1105, refine: 0, cards: [], quality: 0 },
+      { uid: 'a1', itemId: 2302, refine: 0, cards: [], quality: 0 },
+    ],
+    materials: { [REFINE_ORE_IDS.phracon]: 5 },
+  });
+  fixture.componentRef.setInput('character', character);
+  fixture.componentRef.setInput('stash', stash);
+  fixture.detectChanges();
+  return { fixture, character, stash };
+}
+
+describe('ro-blacksmith-dialog 原作版面', () => {
+  it('分頁標籤帶數量（全部/武器/防具），依完整可精煉清單計數', () => {
+    const { fixture } = setup();
+    const component = fixture.componentInstance;
+    expect(component.filterTabs().map((t) => [t.id, t.name, t.count, t.disabled])).toEqual([
+      ['all', 'Todo', 3, false],
+      ['weapon', 'Armas', 2, false],
+      ['armor', 'Armaduras', 1, false],
+    ]);
+
+    const root: HTMLElement = fixture.nativeElement;
+    const chips = Array.from(root.querySelectorAll('.inv-chip'));
+    expect(chips).toHaveLength(3);
+    expect(chips[0]?.textContent).toContain('3');
+    expect(chips[1]?.textContent).toContain('2');
+    expect(chips[2]?.textContent).toContain('1');
+    expect(chips[2]?.hasAttribute('disabled')).toBe(false);
+  });
+
+  it('開啟時不預選物品：右側顯示提示、精煉按鈕停用', () => {
+    const { fixture } = setup();
+    expect(fixture.componentInstance.selectedGear()).toBeNull();
+
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.smith-detail')?.textContent).toContain(
+      'Elige la pieza que quieres refinar.',
+    );
+    const refineBtn = root.querySelector<HTMLButtonElement>('button.ro-btn.primary');
+    expect(refineBtn?.disabled).toBe(true);
+  });
+
+  it('物品列顯示名稱、已裝備狀態、卡槽 ◆◇ 與 GS；未裝備顯示部位名', () => {
+    const { fixture } = setup();
+    const root: HTMLElement = fixture.nativeElement;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('.cand'));
+    expect(rows).toHaveLength(3);
+
+    const equipped = rows[0]!;
+    expect(equipped.textContent).toContain('Falchion');
+    expect(equipped.textContent).toContain('Equipado');
+    expect(equipped.querySelector('.card-gems')?.textContent).toBe('◆◇');
+    expect(equipped.querySelector('.gs')?.textContent).toContain('GS');
+
+    const texts = rows.map((row) => row.textContent ?? '');
+    expect(texts.some((text) => text.includes('Arma'))).toBe(true);
+    expect(texts.some((text) => text.includes('Armadura'))).toBe(true);
+  });
+
+  it('數量為 0 的防具分頁停用', () => {
+    const { fixture, stash } = setup();
+    fixture.componentRef.setInput('stash', normalizeAccountStash({
+      inventory: stash.inventory.filter((gear) => gear.itemId !== 2302),
+      materials: stash.materials,
+    }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.filterTabs()[2]).toEqual({
+      id: 'armor', name: 'Armaduras', count: 0, disabled: true,
+    });
+    const chips = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.inv-chip'));
+    expect(chips[2]?.hasAttribute('disabled')).toBe(true);
+  });
+});
