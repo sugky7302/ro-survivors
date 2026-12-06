@@ -1,0 +1,237 @@
+:host {
+  display: contents;
+  zoom: 1 !important;
+}
+
+.skillbar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translate(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 16px;
+  pointer-events: auto;
+  background: var(--hud-panel);
+  border: 1px solid var(--ro-border);
+  box-shadow: var(--hud-shadow);
+  zoom: var(--ui, 1);
+}
+
+.skill-slot {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ro-slot);
+  border: 1px solid var(--ro-slot-border);
+  border-radius: 12px;
+  box-shadow: inset 0 1px #fff, 0 1px 2px #0003;
+}
+
+.skill-slot.ready {
+  box-shadow: inset 0 0 0 1px #8fd0ff, 0 0 6px #8fd0ffb3, 0 1px 2px #0003;
+}
+
+.skill-slot.basic {
+  border-color: var(--ro-blue-2);
+  background: linear-gradient(#f3f7ff, #d3e0f8);
+  border-radius: 50%;
+}
+
+.skill-slot.passive {
+  border-color: #6fa8cf;
+  background: linear-gradient(#f4faff, #dbecf8);
+}
+
+.skill-slot.empty {
+  background: #ffffff80;
+  border: 1px dashed #a9b4d2;
+  box-shadow: none;
+}
+
+.skill-slot.empty span {
+  color: #a9b4d2;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.slot-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 4px 2px;
+  background: linear-gradient(transparent, var(--ro-slot-border), transparent);
+}
+
+.skill-slot img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.skill-name {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 9px;
+  color: var(--ro-text);
+}
+
+.skill-slot .cd {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: conic-gradient(transparent calc((1 - var(--p, 0)) * 360deg), #0a0e1e9e 0);
+}
+
+.skill-slot.ready .cd {
+  display: none;
+}
+
+.skill-slot .cdt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #fff;
+  font-weight: 900;
+  font-size: 14px;
+  text-shadow: 0 1px 0 #000;
+}
+
+.skill-slot .lvl {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  min-width: 13px;
+  padding: 0 3px;
+  border-radius: 6px;
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: 900;
+  line-height: 13px;
+  color: #fff;
+  background: #3b5598e6;
+  box-shadow: 0 0 0 1px #fff;
+}
+
+.runitems {
+  position: absolute;
+  left: 50%;
+  bottom: 86px;
+  transform: translate(-50%);
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+  zoom: var(--ui, 1);
+}
+
+.run-slot,
+.run-stats-btn {
+  position: relative;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--ro-slot);
+  border: 1px solid var(--ro-slot-border);
+  box-shadow: inset 0 1px #fff;
+}
+
+.run-slot.empty {
+  background: #ffffff80;
+  border: 1px dashed #a9b4d2;
+  box-shadow: none;
+}
+
+.run-slot.empty span {
+  color: #a9b4d2;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.run-slot.r1 { border-color: #3cc25c; }
+.run-slot.r2 { border-color: #4a82e6; }
+.run-slot.r3 { border-color: #a050e0; }
+.run-slot.r4 { border-color: #f08a20; box-shadow: inset 0 1px #fff, 0 0 6px #f08a208c; }
+.run-slot.r5 { border-color: #e0394f; box-shadow: inset 0 1px #fff, 0 0 6px #e0394f8c; }
+
+.run-slot.empty.pending {
+  cursor: pointer;
+  border: 1px solid #a07ae0;
+  background: #f3ecff;
+  box-shadow: 0 0 6px #a07ae0b3;
+}
+
+.run-slot.pending span {
+  color: #7a4fd0;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.run-slot.locked span {
+  font-size: 13px;
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.run-slot img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.run-slot .lvl {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 0 #000;
+}
+
+.run-stats-btn {
+  margin-left: 4px;
+  cursor: pointer;
+  color: var(--ro-blue-2);
+  background: linear-gradient(#f3f7ff, #d3e0f8);
+  border-color: var(--ro-blue-1);
+}
+
+.run-stats-btn svg {
+  display: block;
+  fill: currentColor;
+}
+
+@media (max-width: 720px), (max-height: 500px) {
+  .runitems {
+    bottom: 72px;
+    gap: 3px;
+  }
+
+  .run-slot,
+  .run-stats-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .run-slot img {
+    width: 20px;
+    height: 20px;
+  }
+}

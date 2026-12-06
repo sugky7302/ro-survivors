@@ -3,9 +3,9 @@
  * RO Survivors 戰鬥畫面並排比對工具（26-battle-hud ～ 30-battle-summary）。
  * - 原作透過 qa/serve-original.py --qa-hook 提供 ../ro-survivors-frontend-2026-12-02/。
  * - 新版透過 qa/serve.py 提供 --dist（或 QA_DIST）指定的建置目錄。
- * - 原作端每個畫面獨立重新載入並續戰覆寫快照（不依賴前一步關閉彈窗）；
- *   新版端直接導向 `/battle?characterId=...&stageId=prontera`（續戰加 `&resume=1`），不經由廣場走路。
- * - 每個畫面失敗時自動重試一次並保留已拍截圖繼續下一個。
+ * - 每個畫面皆先離開戰鬥頁（避免 `window:pagehide` 覆寫快照）再寫入對應快照，
+ *   以遊戲內建還原路徑直接進入目標狀態（`pendingLevelUps=1` 觸發 28、玩家腳下寶箱觸發 29、`nextBoss=99` 觸發 30），
+ *   零走路、零跨步依賴；單一畫面失敗時自動重試一次並保留其餘截圖。
  */
 
 import { spawn } from 'node:child_process';
@@ -20,7 +20,7 @@ const DEFAULT_SAVE_PATH = path.join(
   NG_ROOT,
   'src/features/save-transfer/test-data/original-browser-export.json',
 );
-const DEFAULT_OUT_DIR = '/private/tmp/claude-501/s/255777120542/scratchpad/wave76/shots';
+const DEFAULT_OUT_DIR = '/private/tmp/claude-501/s/255777120542/scratchpad/wave86/shots';
 const CHAR_ID = 'x07gn100mxawa510';
 const CHAR_NAME = 'Legacy Marina';
 const SNAP_KEY = `ro-survivors.run.v1.${CHAR_ID}`;
@@ -113,16 +113,6 @@ async function startServer(scriptPath, args) {
   };
 }
 
-async function holdKeysUntil(cdp, keys, predicate, { timeoutMs = 12_000, intervalMs = 70, label } = {}) {
-  if (await predicate()) return true;
-  for (const code of keys) await cdp.keyDown(code);
-  try {
-    return await cdp.wait(predicate, { timeoutMs, intervalMs, label });
-  } finally {
-    for (const code of keys) await cdp.keyUp(code);
-  }
-}
-
 async function capturePng(cdp) {
   const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' });
   return Buffer.from(data, 'base64');
@@ -176,34 +166,36 @@ async function stitchSideBySide(cdp, leftBuf, rightBuf, { screen, profile }) {
   return Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64');
 }
 
-/** 僅觸發升級選卡（給足經驗值並置於玩家腳下，不含寶箱）。 */
+/** 28 升級選卡：設定 pendingLevelUps=1，原作 restore() 與新版 fromSnapshot() 皆於第 0 幀直接開選卡。 */
 function makeLevelUpSnapshotPatch(snap) {
-  const px = snap.player.x;
-  const py = snap.player.y;
-  const expNeeded = Math.max(100, Math.ceil(((snap.expNext ?? 5) - (snap.exp ?? 0)) * 2));
-  snap.pickups = [
-    { kind: 'gem', x: px, y: py, value: expNeeded },
-    { kind: 'zeny', x: px + 10, y: py, value: 500 },
-  ];
+  snap.level = Math.max(snap.level ?? 1, 2);
+  snap.pendingLevelUps = 1;
+  snap.difficulty = { ...(snap.difficulty ?? {}), bank: 0 };
+  delete snap.hand;
+  snap.pickups = [];
   return snap;
 }
 
-/** 僅觸發寶箱選卡（給足 Zeny 並將寶箱放於玩家右側，不含升級寶石）。 */
+/** 29 寶箱選卡：給足 Zeny 並於玩家中心放置寶箱（距離 10px < 34px），兩端於第 1 幀自動觸發開寶箱。 */
 function makeChestSnapshotPatch(snap) {
   const px = snap.player.x;
   const py = snap.player.y;
-  snap.zeny = Math.max(snap.zeny ?? 0, 500);
-  snap.pickups = [
-    { kind: 'zeny', x: px, y: py, value: 500 },
-    { kind: 'chest', x: px + 95, y: py, value: 0 },
-  ];
+  snap.pendingLevelUps = 0;
+  snap.chestsOpened = 0;
+  snap.zeny = 500;
+  snap.difficulty = { ...(snap.difficulty ?? {}), bank: 0 };
+  delete snap.hand;
+  snap.pickups = [{ kind: 'chest', x: px, y: py - 10, value: 0 }];
   return snap;
 }
 
-/** 建立統一的結算快照（相同擊殺、戰利品、卡片、DPS 與經驗）。 */
+/** 30 結算畫面：統一擊殺、戰利品、卡片、DPS 與經驗，nextBoss=99 且無存活 Boss 直接進入勝利拾取階段。 */
 function makeSummarySnapshotPatch(snap, isAngular) {
   snap.time = Math.max(snap.time ?? 10, 62);
   snap.level = Math.max(snap.level ?? 2, 4);
+  snap.pendingLevelUps = 0;
+  snap.difficulty = { ...(snap.difficulty ?? {}), bank: 0 };
+  delete snap.hand;
   snap.kills = 42;
   snap.bossKills = 1;
   snap.nextBoss = 99;
@@ -249,30 +241,7 @@ function makeSummarySnapshotPatch(snap, isAngular) {
   return snap;
 }
 
-// ── 原作端：每個畫面透過重新載入＋獨立快照續戰，徹底消除跨步干擾 ───────────────
-
-async function origDismissNonResumePopups(cdp) {
-  await cdp.wait(300);
-  for (let i = 0; i < 4; i++) {
-    const hasAccDlg = await cdp.visible('#account-popup:not(.hidden) #acc-decline');
-    if (hasAccDlg) {
-      await cdp.click('#account-popup:not(.hidden) #acc-decline');
-      await cdp.wait('#account-popup:not(.hidden)', { hidden: true, timeoutMs: 5000 }).catch(() => {});
-      await cdp.wait(150);
-      continue;
-    }
-    const hasNpcDlg = await cdp.visible('#npc-dialog:not(.hidden)');
-    if (hasNpcDlg) {
-      const hasSnap = await cdp.evaluate((key) => Boolean(localStorage.getItem(key)), SNAP_KEY);
-      if (hasSnap) break; // 保留續戰彈窗，絕不點「放棄」刪除快照。
-      await cdp.click('#npc-dialog:not(.hidden) #npc-options button:first-of-type');
-      await cdp.wait('#npc-dialog:not(.hidden)', { hidden: true, timeoutMs: 5000 }).catch(() => {});
-      await cdp.wait(150);
-      continue;
-    }
-    break;
-  }
-}
+// ── 原作端：先回標題頁（釋放舊戰鬥避免 pagehide 覆寫）再寫快照並續戰 ────────────
 
 async function origImportSaveOnce(cdp, origUrl, profile, savePath) {
   await cdp.goto(`${origUrl}/`);
@@ -280,7 +249,7 @@ async function origImportSaveOnce(cdp, origUrl, profile, savePath) {
   await cdp.click('#sp-lang .sp-lang-btn');
   await cdp.wait(`#sp-lang [data-lang="${profile.lang}"]`, { timeoutMs: 5000 });
   await cdp.click(`#sp-lang [data-lang="${profile.lang}"]`);
-  await cdp.wait(250);
+  await cdp.wait(200);
 
   await cdp.click('#sp-play');
   await cdp.wait('#charselect:not(.hidden) #save-transfer-actions:not(.hidden)', { timeoutMs: 15_000 });
@@ -303,17 +272,23 @@ async function origImportSaveOnce(cdp, origUrl, profile, savePath) {
   await cdp.wait('#slots .slot:not(.empty)', { timeoutMs: 10_000 });
 }
 
-/** 重新載入原作並進入廣場（保留或清除快照由呼叫端控制）。 */
-async function origReloadToLobby(cdp, origUrl) {
+async function origGotoTitle(cdp, origUrl) {
   await cdp.goto(`${origUrl}/`);
-  await cdp.wait('#sp-play:not([disabled])', { timeoutMs: 30_000 });
+  await cdp.wait('#sp-play:not([disabled])', { timeoutMs: 30_000, label: '[原作] 回到標題頁' });
+}
+
+async function origEnterLobbyFromTitle(cdp) {
   await cdp.click('#sp-play');
   await cdp.wait('#slots .slot:not(.empty)', { timeoutMs: 15_000 });
   await cdp.click('#slots .slot:not(.empty)');
   await cdp.wait('#btn-play:not([disabled])', { timeoutMs: 10_000 });
   await cdp.click('#btn-play');
   await cdp.wait('#lobby-ui:not(.hidden)', { timeoutMs: 25_000 });
-  await origDismissNonResumePopups(cdp);
+  await cdp.wait(250);
+  if (await cdp.visible('#account-popup:not(.hidden) #acc-decline')) {
+    await cdp.click('#account-popup:not(.hidden) #acc-decline');
+    await cdp.wait('#account-popup:not(.hidden)', { hidden: true, timeoutMs: 5000 }).catch(() => {});
+  }
 }
 
 async function origOpenCaptain(cdp) {
@@ -342,9 +317,15 @@ async function origOpenPause(cdp) {
   await cdp.wait('#pause:not(.hidden)', { timeoutMs: 4000, label: '[原作] 等待暫停視窗 #pause' });
 }
 
-async function origEnterFreshBattle(cdp, origUrl) {
-  await cdp.evaluate((key) => localStorage.removeItem(key), SNAP_KEY).catch(() => {});
-  await origReloadToLobby(cdp, origUrl);
+async function origStartFreshBattle(cdp, origUrl) {
+  await origGotoTitle(cdp, origUrl);
+  await cdp.evaluate((key) => localStorage.removeItem(key), SNAP_KEY);
+  await origEnterLobbyFromTitle(cdp);
+  // 清除非續戰彈窗（例如線上頻道提示）。
+  if (await cdp.visible('#npc-dialog:not(.hidden)')) {
+    await cdp.click('#npc-dialog:not(.hidden) #npc-options button:first-of-type');
+    await cdp.wait('#npc-dialog:not(.hidden)', { hidden: true, timeoutMs: 5000 }).catch(() => {});
+  }
   await origOpenCaptain(cdp);
   await cdp.wait('#stages:not(.hidden) #stg-go:not([disabled])', { timeoutMs: 10_000 });
   await cdp.click('#stg-go');
@@ -353,8 +334,9 @@ async function origEnterFreshBattle(cdp, origUrl) {
   await cdp.wait('#hud:not(.hidden)', { timeoutMs: 25_000 });
 }
 
-/** 將覆寫後的快照寫入 localStorage，重載進廣場後直接點「進行中的戰鬥 → 繼續」進戰。 */
+/** 先回標題頁寫入覆寫快照，進廣場後確認「進行中的戰鬥」續戰彈窗（絕不誤點頻道彈窗或放棄）。 */
 async function origResumeWithPatch(cdp, origUrl, baseSnapJson, patchFn, extraArg) {
+  await origGotoTitle(cdp, origUrl);
   await cdp.evaluate(
     (key, rawBase, patchFnSrc, arg) => {
       const patch = new Function(`return (${patchFnSrc})`)();
@@ -365,13 +347,30 @@ async function origResumeWithPatch(cdp, origUrl, baseSnapJson, patchFn, extraArg
     patchFn.toString(),
     extraArg,
   );
-  await origReloadToLobby(cdp, origUrl);
-  // 原作載入廣場時若偵測到快照會自動彈出「進行中的戰鬥」；若未彈出則開啟隊長觸發。
-  const hasAutoResume = await cdp
-    .wait('#npc-dialog:not(.hidden) #npc-options button.primary', { timeoutMs: 4000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!hasAutoResume) {
+  await origEnterLobbyFromTitle(cdp);
+
+  // 檢查是否已自動彈出「進行中的戰鬥」續戰彈窗（j3）；若出現其他彈窗先拒絕再由隊長開啟。
+  let resumeOpened = false;
+  for (let i = 0; i < 3; i++) {
+    const visible = await cdp
+      .wait('#npc-dialog:not(.hidden) #npc-options button.primary', { timeoutMs: 2500 })
+      .then(() => true)
+      .catch(() => false);
+    if (!visible) break;
+    const isResumeDlg = await cdp.evaluate(() => {
+      const text = (document.getElementById('npc-text')?.textContent ?? '').toLowerCase();
+      return text.includes('prontera') || text.includes('普隆德拉') || text.includes('nv') || text.includes('lv');
+    });
+    if (isResumeDlg) {
+      resumeOpened = true;
+      break;
+    }
+    await cdp.click('#npc-dialog:not(.hidden) #npc-options button:first-of-type');
+    await cdp.wait('#npc-dialog:not(.hidden)', { hidden: true, timeoutMs: 5000 }).catch(() => {});
+    await cdp.wait(150);
+  }
+
+  if (!resumeOpened) {
     await origOpenCaptain(cdp);
     await cdp.wait('#stages:not(.hidden) #stg-go', { timeoutMs: 10_000 });
     await cdp.click('#stg-go');
@@ -398,12 +397,9 @@ async function captureOriginalBattle(origUrl, profile, savePath) {
   let baseSnapJson = null;
   const ensureBaseSnap = async () => {
     if (baseSnapJson) return baseSnapJson;
-    if (!(await cdp.visible('#hud:not(.hidden)'))) {
-      await origEnterFreshBattle(cdp, origUrl);
-      await cdp.wait(300);
-    }
+    await origStartFreshBattle(cdp, origUrl);
+    await cdp.wait(300);
     await origOpenPause(cdp);
-    await cdp.wait('#pause:not(.hidden) #btn-quit', { timeoutMs: 8000 });
     await cdp.click('#btn-quit');
     await cdp.wait('#lobby-ui:not(.hidden)', { timeoutMs: 20_000 });
     const raw = await cdp.evaluate((key) => localStorage.getItem(key), SNAP_KEY);
@@ -425,7 +421,7 @@ async function captureOriginalBattle(origUrl, profile, savePath) {
           return false;
         }
         console.warn(`  [RETRY ORIG ${profile.id}] ${screen} 第 1 次失敗（${msg}），重試中…`);
-        await cdp.wait(300);
+        await cdp.wait(250);
       }
     }
     return false;
@@ -436,15 +432,15 @@ async function captureOriginalBattle(origUrl, profile, savePath) {
 
     // 26. 戰鬥 HUD
     await tryStep('26-battle-hud', async () => {
-      await origEnterFreshBattle(cdp, origUrl);
-      await cdp.wait(900);
+      await origStartFreshBattle(cdp, origUrl);
+      await cdp.wait(800);
       await snap('26-battle-hud');
     });
 
-    // 27. 暫停畫面（同時趁暫停取出基準快照）
+    // 27. 暫停畫面（同時保存基準暫停快照供 28～30 獨立使用）
     await tryStep('27-battle-pause', async () => {
       if (!(await cdp.visible('#hud:not(.hidden)'))) {
-        await origEnterFreshBattle(cdp, origUrl);
+        await origStartFreshBattle(cdp, origUrl);
         await cdp.wait(400);
       }
       await origOpenPause(cdp);
@@ -456,39 +452,32 @@ async function captureOriginalBattle(origUrl, profile, savePath) {
       if (raw) baseSnapJson = raw;
     });
 
-    // 28. 升級選卡（獨立重載＋快照續戰，若未立即彈出則短暫移動拾取經驗）
+    // 28. 升級選卡（pendingLevelUps=1，進場第 0 幀即開 #picker）
     await tryStep('28-battle-levelup', async () => {
       const base = await ensureBaseSnap();
       await origResumeWithPatch(cdp, origUrl, base, makeLevelUpSnapshotPatch, undefined);
-      await holdKeysUntil(cdp, ['KeyD'], () => cdp.visible('#picker:not(.hidden) .pk-card'), {
-        timeoutMs: 14_000,
-        label: '[原作] 升級選卡 #picker',
-      });
-      await cdp.wait(350);
+      await cdp.wait('#picker:not(.hidden) .pk-card', { timeoutMs: 15_000, label: '[原作] 升級選卡 #picker' });
+      await cdp.wait(300);
       await snap('28-battle-levelup');
     });
 
-    // 29. 寶箱選卡（獨立重載＋僅放寶箱與 Zeny）
+    // 29. 寶箱選卡（玩家中心寶箱＋500 Zeny，第 1 幀自動開啟 #picker）
     await tryStep('29-battle-chest', async () => {
       const base = await ensureBaseSnap();
       await origResumeWithPatch(cdp, origUrl, base, makeChestSnapshotPatch, undefined);
-      await cdp.wait(250);
-      await holdKeysUntil(cdp, ['KeyD'], () => cdp.visible('#picker:not(.hidden) .pk-card'), {
-        timeoutMs: 14_000,
-        label: '[原作] 開寶箱選卡',
-      });
-      await cdp.wait(350);
+      await cdp.wait('#picker:not(.hidden) .pk-card', { timeoutMs: 15_000, label: '[原作] 寶箱選卡 #picker' });
+      await cdp.wait(300);
       await snap('29-battle-chest');
     });
 
-    // 30. 結算畫面（獨立重載＋勝利結算快照）
+    // 30. 結算畫面（nextBoss=99 直接出現 #finish-btn，點擊進入 #gameover）
     await tryStep('30-battle-summary', async () => {
       const base = await ensureBaseSnap();
       await origResumeWithPatch(cdp, origUrl, base, makeSummarySnapshotPatch, false);
-      await cdp.wait('#finish-btn:not(.hidden)', { timeoutMs: 20_000 });
+      await cdp.wait('#finish-btn:not(.hidden)', { timeoutMs: 15_000, label: '[原作] 等待結束按鈕 #finish-btn' });
       await cdp.click('#finish-btn');
-      await cdp.wait('#gameover:not(.hidden)', { timeoutMs: 15_000 });
-      await cdp.wait(350);
+      await cdp.wait('#gameover:not(.hidden)', { timeoutMs: 15_000, label: '[原作] 等待結算視窗 #gameover' });
+      await cdp.wait(300);
       await snap('30-battle-summary');
     });
 
@@ -511,7 +500,7 @@ async function captureOriginalBattle(origUrl, profile, savePath) {
   }
 }
 
-// ── 新版端：直接導向 /battle 路由，不經由廣場走路 ───────────────────────────────
+// ── 新版端：先切至 /characters（避免 /battle pagehide 覆寫快照）再直達 /battle ──
 
 const NG_PAUSE_QUIT_SEL = 'pause-summary .pause-btns button:nth-of-type(3)';
 
@@ -521,12 +510,12 @@ async function ngImportSaveOnce(cdp, ngUrl, profile, savePath) {
   await cdp.click('#sp-lang .sp-lang-btn');
   await cdp.wait(`#sp-lang [data-lang="${profile.lang}"]`, { timeoutMs: 5000 });
   await cdp.click(`#sp-lang [data-lang="${profile.lang}"]`);
-  await cdp.wait(250);
+  await cdp.wait(200);
 
   await cdp.click('#splash button.sp-submit');
   await cdp.wait(async () => cdp.evaluate(() => location.pathname === '/characters'), { timeoutMs: 15_000 });
   await cdp.wait('#charselect #save-transfer-actions', { timeoutMs: 15_000 });
-  await cdp.wait(250);
+  await cdp.wait(200);
   await cdp.setFileInputFiles('app-save-transfer input[type="file"]', [savePath]);
   await cdp.wait('app-save-transfer dialog[open] [roWindowFooter] button:last-of-type', { timeoutMs: 10_000 });
   await cdp.click('app-save-transfer dialog[open] [roWindowFooter] button:last-of-type');
@@ -544,6 +533,12 @@ async function ngImportSaveOnce(cdp, ngUrl, profile, savePath) {
     await cdp.wait('app-save-transfer dialog[open]', { hidden: true, timeoutMs: 8000 });
   }
   await cdp.wait('#slots button.slot:not(.empty)', { timeoutMs: 10_000 });
+}
+
+async function ngGotoSafePage(cdp, ngUrl) {
+  // 先離戰切到 /characters，讓舊戰鬥頁的 pagehide 寫檔結束，避免覆蓋後續寫入的測試快照。
+  await cdp.goto(`${ngUrl}/characters`);
+  await cdp.wait('#charselect', { timeoutMs: 15_000, label: '[新版] 回到角色頁釋放舊戰鬥' });
 }
 
 async function ngWaitBattleReady(cdp) {
@@ -568,12 +563,14 @@ async function ngWaitBattleReady(cdp) {
 }
 
 async function ngOpenFreshBattle(cdp, ngUrl) {
+  await ngGotoSafePage(cdp, ngUrl);
   await cdp.evaluate((key) => localStorage.removeItem(key), SNAP_KEY);
   await cdp.goto(`${ngUrl}/battle?characterId=${CHAR_ID}&stageId=prontera`);
   await ngWaitBattleReady(cdp);
 }
 
 async function ngResumeWithPatch(cdp, ngUrl, baseSnapJson, patchFn, extraArg) {
+  await ngGotoSafePage(cdp, ngUrl);
   await cdp.evaluate(
     (key, rawBase, patchFnSrc, arg) => {
       const patch = new Function(`return (${patchFnSrc})`)();
@@ -632,7 +629,7 @@ async function captureAngularBattle(ngUrl, profile, savePath) {
           return false;
         }
         console.warn(`  [RETRY NG ${profile.id}] ${screen} 第 1 次失敗（${msg}），重試中…`);
-        await cdp.wait(300);
+        await cdp.wait(250);
       }
     }
     return false;
@@ -648,7 +645,7 @@ async function captureAngularBattle(ngUrl, profile, savePath) {
       await snap('26-battle-hud');
     });
 
-    // 27. 暫停畫面（同時儲存一份基準快照）
+    // 27. 暫停畫面（同時保存基準暫停快照供 28～30 獨立使用）
     await tryStep('27-battle-pause', async () => {
       if (!(await cdp.visible('[data-testid="battle-hud"]'))) {
         await ngOpenFreshBattle(cdp, ngUrl);
@@ -668,37 +665,32 @@ async function captureAngularBattle(ngUrl, profile, savePath) {
       if (raw) baseSnapJson = raw;
     });
 
-    // 28. 升級選卡（直接導向 /battle&resume=1）
+    // 28. 升級選卡（pendingLevelUps=1，進場第 0 幀即開選卡）
     await tryStep('28-battle-levelup', async () => {
       const base = await ensureBaseSnap();
       await ngResumeWithPatch(cdp, ngUrl, base, makeLevelUpSnapshotPatch, undefined);
-      await holdKeysUntil(cdp, ['KeyD'], () => cdp.visible('level-up-picker .pk-card'), {
-        timeoutMs: 15_000,
-        label: '[新版] 升級選卡',
-      });
+      await cdp.wait('level-up-picker .pk-card', { timeoutMs: 15_000, label: '[新版] 升級選卡' });
       await cdp.wait(300);
       await snap('28-battle-levelup');
     });
 
-    // 29. 寶箱選卡（直接導向 /battle&resume=1，僅放寶箱與 Zeny）
+    // 29. 寶箱選卡（玩家中心寶箱＋500 Zeny，第 1 幀自動開啟選卡）
     await tryStep('29-battle-chest', async () => {
       const base = await ensureBaseSnap();
       await ngResumeWithPatch(cdp, ngUrl, base, makeChestSnapshotPatch, undefined);
-      await ngWaitBattleReady(cdp);
-      await cdp.wait(250);
-      await holdKeysUntil(cdp, ['KeyD'], () => cdp.visible('level-up-picker .pk-card'), {
-        timeoutMs: 15_000,
-        label: '[新版] 開寶箱選卡',
-      });
+      await cdp.wait('level-up-picker .pk-card', { timeoutMs: 15_000, label: '[新版] 寶箱選卡' });
       await cdp.wait(300);
       await snap('29-battle-chest');
     });
 
-    // 30. 結算畫面（直接導向 /battle&resume=1）
+    // 30. 結算畫面（nextBoss=99 + lootUntil=time+0.35 自動進入結算）
     await tryStep('30-battle-summary', async () => {
       const base = await ensureBaseSnap();
       await ngResumeWithPatch(cdp, ngUrl, base, makeSummarySnapshotPatch, true);
-      await cdp.wait('pause-summary [data-testid="summary-loot"]', { timeoutMs: 20_000 });
+      await cdp.wait('pause-summary [data-testid="summary-loot"]', {
+        timeoutMs: 20_000,
+        label: '[新版] 結算視窗',
+      });
       await cdp.wait(300);
       await snap('30-battle-summary');
     });

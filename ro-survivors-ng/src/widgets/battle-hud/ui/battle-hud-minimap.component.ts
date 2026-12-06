@@ -1,0 +1,154 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
+import { TranslatePipe } from '@shared/lib/i18n';
+import type { MinimapView } from '../model/battle-hud.view';
+
+/** 原作小地圖縮放表 `hx=[1,2,4]`。 */
+const MINIMAP_ZOOMS = [1, 2, 4] as const;
+
+/** 戰鬥小地圖子元件（對齊原作 `lR` 與 `#minimap`／`#dps-toggle`）。 */
+@Component({
+  selector: 'battle-hud-minimap',
+  imports: [TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './battle-hud-minimap.component.css',
+  template: `
+    <div id="minimap" class="minimap ro-window" data-testid="hud-minimap">
+      <div class="ro-title">
+        <span id="minimap-name" data-testid="minimap-name">{{ minimap().areaName }}</span>
+        <span id="minimap-coords" data-testid="minimap-coords"> ({{ minimap().coordX }}, {{ minimap().coordY }})</span>
+      </div>
+      <canvas #minimapCanvas class="mm-canvas"></canvas>
+      <button type="button" id="dps-toggle" class="ro-btn small" data-testid="hud-dps-toggle"
+        [class.on]="dpsOpen()"
+        [title]="('Daño de la partida' | translate) + ' (K)'"
+        [attr.aria-label]="'Daño de la partida' | translate"
+        (click)="toggleDps.emit()">
+        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="2" y="8" width="3" height="6" rx="1"/><rect x="6.5" y="3" width="3" height="11" rx="1"/><rect x="11" y="6" width="3" height="8" rx="1"/></svg>
+      </button>
+      <div class="mm-zoom">
+        <button type="button" class="ro-btn small" data-zoom="out" (click)="zoom(-1)">−</button>
+        <button type="button" class="ro-btn small" data-zoom="in" (click)="zoom(1)">+</button>
+      </div>
+    </div>
+  `,
+})
+export class BattleHudMinimapComponent {
+  readonly minimap = input.required<MinimapView>();
+  readonly dpsOpen = input<boolean>(false);
+  readonly toggleDps = output<void>();
+
+  private readonly minimapCanvas = viewChild<ElementRef<HTMLCanvasElement>>('minimapCanvas');
+  private zoomIndex = 0;
+  private readonly minimapImage = new Image();
+  private minimapImageUrl = '';
+
+  constructor() {
+    effect(() => {
+      const mm = this.minimap();
+      const canvas = this.minimapCanvas()?.nativeElement;
+      if (canvas) {
+        if (mm.imageUrl && mm.imageUrl !== this.minimapImageUrl) {
+          this.minimapImageUrl = mm.imageUrl;
+          this.minimapImage.src = mm.imageUrl;
+        }
+        this.drawMinimap(canvas, mm);
+      }
+    });
+  }
+
+  /** 原作小地圖縮放按鈕（`hx=[1,2,4]`）。 */
+  protected zoom(delta: number): void {
+    this.zoomIndex = Math.max(0, Math.min(MINIMAP_ZOOMS.length - 1, this.zoomIndex + delta));
+    const canvas = this.minimapCanvas()?.nativeElement;
+    if (canvas) this.drawMinimap(canvas, this.minimap());
+  }
+
+  /** 依原作 lR 畫底圖、寶箱（#ffc83c）、Boss（紅／橘）、T3（紫）與玩家（白色三角形）。 */
+  private drawMinimap(canvas: HTMLCanvasElement, mm: MinimapView): void {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const size = canvas.clientWidth || 160;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const px = Math.round(size * dpr);
+    if (canvas.width !== px) canvas.width = canvas.height = px;
+    ctx.clearRect(0, 0, px, px);
+
+    const zoom = MINIMAP_ZOOMS[this.zoomIndex] ?? 1;
+    const view = (Math.min(mm.width, mm.height) || 1) / zoom;
+    const tx = Math.max(0, Math.min(mm.playerX - view / 2, mm.width - view));
+    const ty = Math.max(0, Math.min(mm.playerY - view / 2, mm.height - view));
+    const toX = (x: number): number => ((x - tx) / view) * px;
+    const toY = (y: number): number => ((y - ty) / view) * px;
+
+    if (this.minimapImage.complete && this.minimapImage.naturalWidth) {
+      const iw = this.minimapImage.naturalWidth;
+      const ih = this.minimapImage.naturalHeight;
+      ctx.imageSmoothingEnabled = zoom === 1;
+      ctx.drawImage(
+        this.minimapImage,
+        (tx / mm.width) * iw,
+        (ty / mm.height) * ih,
+        (view / mm.width) * iw,
+        (view / mm.height) * ih,
+        0,
+        0,
+        px,
+        px,
+      );
+    }
+
+    for (const chest of mm.chests) {
+      const x = toX(chest.x);
+      const y = toY(chest.y);
+      const w = 6.5 * dpr;
+      const h = 5 * dpr;
+      ctx.fillStyle = '#ffc83c';
+      ctx.strokeStyle = '#5a3a12';
+      ctx.beginPath();
+      ctx.rect(x - w / 2, y - h / 2, w, h);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.lineWidth = 1.2 * dpr;
+    ctx.strokeStyle = '#1d2d57';
+    for (const dot of mm.dots) {
+      const x = toX(dot.x);
+      const y = toY(dot.y);
+      const radius = dot.kind === 't3' ? 6 * dpr : 4 * dpr;
+      ctx.fillStyle = dot.kind === 'mvp' ? '#ff2a2a' : dot.kind === 'mini' ? '#ff9a2e' : '#b06bff';
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    const px2 = toX(mm.playerX);
+    const py = toY(mm.playerY);
+    const angle = Math.atan2(mm.facingY, mm.facingX);
+    const a = 6 * dpr;
+    ctx.save();
+    ctx.translate(px2, py);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(a, 0);
+    ctx.lineTo(-a * 0.7, -a * 0.65);
+    ctx.lineTo(-a * 0.35, 0);
+    ctx.lineTo(-a * 0.7, a * 0.65);
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#c0182a';
+    ctx.lineWidth = 1.5 * dpr;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+}

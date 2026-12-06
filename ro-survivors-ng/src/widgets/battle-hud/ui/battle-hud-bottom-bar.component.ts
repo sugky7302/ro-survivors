@@ -1,0 +1,133 @@
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslatePipe } from '@shared/lib/i18n';
+import type {
+  RunItemHudView,
+  RunItemSlotHudView,
+  SkillCooldownView,
+} from '../model/battle-hud.view';
+
+/** 戰鬥底部技能列與局內道具列子元件（對齊原作 `#skillbar` 與 `#runitems`）。 */
+@Component({
+  selector: 'battle-hud-bottom-bar',
+  imports: [TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './battle-hud-bottom-bar.component.css',
+  template: `
+    <div id="skillbar" class="skillbar" data-testid="hud-skillbar">
+      @for (skill of skills(); track skill.id) {
+        <div class="skill-slot" [class.basic]="skill.isBasic" [class.passive]="skill.isPassive"
+          [class.ready]="isSkillReady(skill)" [title]="skill.nameKey | translate" [attr.data-testid]="'cd-' + skill.id">
+          @if (skill.icon) {
+            <img [src]="skill.icon" [alt]="skill.nameKey | translate" />
+          } @else {
+            <b class="skill-name">{{ skill.nameKey | translate }}</b>
+          }
+          @if (!skill.isPassive) {
+            <i class="cd" [style.--p]="cdProgress(skill)"></i>
+            @if (skill.cooldownMs >= 950) {
+              <span class="cdt">{{ cdSeconds(skill) }}</span>
+            }
+          }
+          @if (skill.level != null) {
+            <span class="lvl">{{ skill.level }}</span>
+          }
+        </div>
+        @if (skill.isBasic) {
+          <div class="slot-sep" aria-hidden="true"></div>
+        }
+      }
+      @for (idx of emptySkillSlots(); track idx) {
+        <div class="skill-slot empty" data-testid="skill-empty" [title]="'Hueco libre' | translate"><span>+</span></div>
+      }
+    </div>
+
+    @let fixedSlots = visibleRunItemSlots();
+    @if (fixedSlots) {
+      @if (fixedSlots.length) {
+        <div id="runitems" class="runitems" data-testid="hud-runitems">
+          @for (slot of fixedSlots; track slot.slot) {
+            @let label = slot.nameKey | translate: slot.nameArgs;
+            @switch (slot.state) {
+              @case ('filled') {
+                <div class="run-slot" [class]="slot.qualityCls" [attr.data-item]="slot.slot"
+                  [attr.data-slot]="slot.slot" [title]="label">
+                  @if (slot.icon) { <img [src]="slot.icon" alt="" /> }
+                  <span class="lvl">+{{ slot.level }}</span>
+                </div>
+              }
+              @case ('empty') {
+                <div class="run-slot empty" [attr.data-slot]="slot.slot" [title]="label"><span>+</span></div>
+              }
+              @case ('pending') {
+                <button class="run-slot empty pending" type="button" [attr.data-slot]="slot.slot"
+                  [title]="label" [attr.aria-label]="label" (click)="pickDeity.emit()"><span>!</span></button>
+              }
+              @case ('locked') {
+                <div class="run-slot empty locked" [attr.data-slot]="slot.slot" [title]="label"><span>🔒</span></div>
+              }
+            }
+          }
+          <button type="button" id="run-stats-btn" class="run-stats-btn" data-testid="hud-run-stats"
+            [title]="('Estadísticas de la partida' | translate) + ' (C)'"
+            [attr.aria-label]="'Estadísticas de la partida' | translate"
+            (click)="runStats.emit()">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2" y="3" width="12" height="2" rx="1"/><rect x="2" y="7" width="9" height="2" rx="1"/><rect x="2" y="11" width="11" height="2" rx="1"/></svg>
+          </button>
+        </div>
+      }
+    } @else if ((runItems()?.length ?? 0) > 0) {
+      <div id="runitems" class="runitems" data-testid="hud-runitems">
+        @for (item of runItems()!; track item.id) {
+          <div class="run-slot" [attr.data-item]="item.id" [title]="item.id | translate">
+            <img [src]="item.icon" alt="" />
+            @if (item.level > 0) {
+              <span class="lvl">+{{ item.level }}</span>
+            }
+          </div>
+        }
+        @for (i of emptyRunSlots(); track i) {
+          <div class="run-slot empty"><span>+</span></div>
+        }
+      </div>
+    }
+  `,
+})
+export class BattleHudBottomBarComponent {
+  readonly skills = input.required<readonly SkillCooldownView[]>();
+  readonly maxSkills = input<number>(4);
+  readonly runItemSlotViews = input<readonly RunItemSlotHudView[] | undefined>(undefined);
+  readonly runItems = input<readonly RunItemHudView[] | undefined>(undefined);
+  readonly runItemMaxSlots = input<number>(0);
+
+  readonly pickDeity = output<void>();
+  readonly runStats = output<void>();
+
+  protected readonly visibleRunItemSlots = computed(() =>
+    this.runItemSlotViews()?.filter((slot) => slot.state !== 'hidden'),
+  );
+
+  /** 底部技能列未填滿的空格索引（原作 `_C()` 補齊至 `maxSkills` 的 `+` 格）。 */
+  protected readonly emptySkillSlots = computed(() => {
+    const nonBasicCount = this.skills().filter((s) => !s.isBasic).length;
+    return Array.from({ length: Math.max(0, this.maxSkills() - nonBasicCount) }, (_, i) => i);
+  });
+
+  protected emptyRunSlots(): number[] {
+    const filled = this.runItems()?.length ?? 0;
+    return Array.from({ length: Math.max(0, this.runItemMaxSlots() - filled) }, (_, i) => i);
+  }
+
+  /** 原作 `cdFraction() === 0`：基本攻擊於無目標 150ms 重試期視為就緒，避免圖示出現半片冷卻陰影。 */
+  protected isSkillReady(skill: { isBasic?: boolean; cooldownMs: number }): boolean {
+    return skill.cooldownMs <= 0 || (Boolean(skill.isBasic) && skill.cooldownMs <= 150);
+  }
+
+  protected cdProgress(skill: { isBasic?: boolean; cooldownMs: number; maxCooldownMs: number }): number {
+    if (this.isSkillReady(skill)) return 0;
+    return skill.maxCooldownMs > 0 ? Math.max(0, Math.min(1, skill.cooldownMs / skill.maxCooldownMs)) : 0;
+  }
+
+  protected cdSeconds(skill: { cooldownMs: number }): string {
+    return `${Math.ceil(skill.cooldownMs / 1000)}`;
+  }
+}

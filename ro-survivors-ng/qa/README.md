@@ -9,7 +9,7 @@
 - `cdp.mjs`：以 Node 內建 `WebSocket` 與 Chrome DevTools Protocol 啟動並控制 headless Chrome（使用暫時設定檔），封鎖並記錄所有 `127.0.0.1` 以外的請求，收集 `console` / 未捕捉例外錯誤，並提供 `goto`、`click`、`fill`、`visible`、`check`、`wait`、`evaluate`、`setFileInputFiles`、`screenshot`、`download` 與鍵盤操作。
 - `play-through.mjs`：完整遊玩驗收腳本，依序驗證標題、建角、角色列表、廣場、遠征隊長選關與難度、戰鬥、升級選卡、開寶箱選卡、拾取戰利品、撤退結算、回廣場確認存檔、角色面板、廣場各 NPC（鐵匠、商店、寵物、外觀、成就、圖書館員百科）以及匯出存檔內容。每個檢查點都會截圖並檢查 console errors，最後斷言零對外請求與零 console errors。
 - `compare-screens.mjs`：原作與新版畫面並排比對腳本。自動啟動 `serve-original.py` 與 `serve.py`，於 `1280×800` 與 `390×844`、`es` 與 `zh-TW` 下匯入同一份 `ro-survivors-save` v1 存檔，依序拍攝所有主要畫面並合成左原作、右新版的 PNG。
-- `compare-battle.mjs`：戰鬥畫面（`26-battle-hud`、`27-battle-pause`、`28-battle-levelup`、`29-battle-chest`、`30-battle-summary`）專用並排比對腳本。原作進入戰鬥時會先確認難度視窗（`#npc-dialog #npc-options button.primary`），並以相同的暫停快照覆寫兩邊的經驗、寶箱與結算資料，預設拍攝 `desktop-zh`（`1280×800`）與 `mobile-zh`（`390×844`）並合成並排圖。
+- `compare-battle.mjs`：戰鬥畫面（`26-battle-hud`、`27-battle-pause`、`28-battle-levelup`、`29-battle-chest`、`30-battle-summary`）專用並排比對腳本。每個畫面皆先離開舊戰鬥（避免 `pagehide` 覆寫快照）再獨立寫入快照並直達目標狀態（`pendingLevelUps=1` 觸發升級選卡、玩家中心寶箱觸發寶箱選卡、`nextBoss=99` 觸發結算），預設拍攝 `desktop-zh`（`1280×800`）與 `mobile-zh`（`390×844`）並合成並排圖。
 
 ## 執行需求
 

@@ -7,6 +7,7 @@ import {
   NgZone,
   OnDestroy,
   ViewChild,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -46,7 +47,7 @@ import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, typ
 import { MenuAudio } from '@features/settings';
 import type { BgmId } from '@shared/lib/audio';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService, type Translator } from '@shared/lib/i18n';
 import { RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
@@ -104,6 +105,14 @@ function createDeterministicRng(seed: number): () => number {
     s = (Math.imul(1664525, s) + 1013904223) >>> 0;
     return s / 4294967296;
   };
+}
+
+/** 將目前語系的翻譯函式接給戰鬥場景（供寵物發言泡泡與語系切換即時生效）。 */
+export function bindBattleSceneTranslator(
+  target: { translator: Translator },
+  translate: Pick<TranslateService, 'translate'>,
+): void {
+  target.translator = (key, args) => translate.translate(key, args);
 }
 
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
@@ -327,6 +336,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private recordPicks: TowerReplayPick[] = [];
   private replaySaved = false;
 
+  constructor() {
+    effect(() => {
+      this.translate.locale();
+      if (this.scene) {
+        bindBattleSceneTranslator(this.scene, this.translate);
+      }
+    });
+  }
+
   async ngAfterViewInit(): Promise<void> {
     try {
       this.showDps.set(this.storage.read(DPS_OPEN_KEY) === '1');
@@ -413,6 +431,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const canvas = this.canvasRef.nativeElement;
       const size = map ? { width: map.width * CELL_SIZE, height: map.height * CELL_SIZE } : undefined;
       const scene = new BattleScene(canvas, manifest, mapId, size);
+      bindBattleSceneTranslator(scene, this.translate);
       this.scene = scene;
       scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
       if (map) await scene.ready;
