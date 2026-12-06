@@ -34,3 +34,5 @@ export {
   type ToastTone,
   type TooltipRequest,
 } from './overlay';
+export { RoExpeditionWindowComponent } from './ro-expedition-window/ro-expedition-window.component';
+export { RoSpritePreviewComponent } from './ro-sprite-preview/ro-sprite-preview.component';

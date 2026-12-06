@@ -1,163 +1,40 @@
 import { DatePipe } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Output,
-  computed,
-  effect,
-  input,
-  signal,
+  ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, output, signal, viewChild,
 } from '@angular/core';
-import { TranslatePipe } from '@shared/lib/i18n';
-import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
+import { ActivatedRoute } from '@angular/router';
+import { readAccountStash } from '@entities/account-stash';
+import { CHARACTER_STORAGE_KEY, CharacterRepository } from '@entities/character';
+import { getEquipmentById, isTwoHandedWeapon } from '@entities/item';
+import { patchProgressValues, progressRevision } from '@entities/save-game';
+import { getJobSkillPool, getSkill, type SkillDef } from '@entities/skill';
+import { getStageById } from '@entities/stage';
+import { getJobLineage, getTalentById } from '@entities/talent';
 import {
-  TOWER_UPGRADES,
-  towerAvailablePoints,
-  towerUpgradeCost,
-  type TowerBestRecord,
-  type TowerProgress,
+  TOWER_BLOCKS, TOWER_RULES, TOWER_UPGRADES, canPreselectTowerSkill, isTowerActiveSkill, readTowerProgress,
+  towerAvailablePoints, towerUpgradeCost, type TowerBestRecord, type TowerProgress,
 } from '@entities/tower';
+import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
+import { TranslatePipe, type TranslationArgs } from '@shared/lib/i18n';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { RoButtonDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent } from '@shared/ui';
 
-/** 塔管理員視窗：進塔資格、樓層選擇、20 項永久強化、500 卡普拉重置、本機最佳紀錄與本機重播清單。 */
+type TowerTab = 'tower' | 'skills' | 'upgrades' | 'records';
+
+interface TowerTabCard {
+  readonly id: TowerTab;
+  readonly label: string;
+  readonly icon: string;
+  readonly subtitle: string;
+  readonly args?: TranslationArgs;
+}
+
 @Component({
   selector: 'towerkeeper',
-  imports: [DatePipe, RoWindowComponent, RoButtonDirective, TranslatePipe],
+  imports: [DatePipe, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <ro-window
-      class="tower-window"
-      [windowTitle]="'Guardián de la Torre' | translate"
-      [closable]="true"
-      [closeLabel]="'Cerrar' | translate"
-      (closed)="close.emit()"
-    >
-      <div class="towerkeeper">
-        <header class="tk-head">
-          <span class="tk-badge">
-            {{ 'Mejor piso' | translate }}: <b>{{ progress().best }}</b>
-          </span>
-          <span class="tk-badge">
-            {{ 'Puntos de la torre' | translate }}: <b>{{ availablePoints() }}</b>
-          </span>
-        </header>
-
-        <section class="tk-entry">
-          @if (!eligible()) {
-            <p class="tk-locked">{{ 'Solo los personajes con 2nd job pueden entrar en la torre.' | translate }}</p>
-          } @else if (maxFloor() <= 0) {
-            <p class="tk-locked">{{ 'Pisos de la torre' | translate }}: 0</p>
-          } @else {
-            <div class="tk-floor-row">
-              <label class="tk-floor-select">
-                <span>{{ 'Piso' | translate }}</span>
-                <input
-                  type="number"
-                  min="1"
-                  [max]="maxFloor()"
-                  [value]="selectedFloor()"
-                  (input)="onFloorInput($event)"
-                />
-                <small>/ {{ maxFloor() }}</small>
-              </label>
-              <button
-                type="button"
-                roButton
-                variant="primary"
-                class="tk-enter"
-                (click)="enterTower.emit(selectedFloor())"
-              >
-                {{ 'Jugar el piso {n}' | translate: { n: selectedFloor() } }}
-              </button>
-            </div>
-          }
-        </section>
-
-        <section class="tk-body">
-          <h3>{{ 'Mejoras de la torre' | translate }}</h3>
-          <div class="tk-upgrades">
-            @for (item of upgrades; track item.id) {
-              <button
-                type="button"
-                class="tk-upgrade"
-                [disabled]="!canBuyUpgrade(item.id, item.maximum)"
-                (click)="requestUpgrade.emit(item.id)"
-              >
-                <span>{{ item.nameKey | translate }}</span>
-                <b>{{ progress().ups[item.id] ?? 0 }}/{{ item.maximum }}</b>
-                <small>{{ upgradeCost(item.id) }} {{ 'Puntos de la torre' | translate }}</small>
-              </button>
-            }
-          </div>
-
-          <div class="tk-best">
-            <h3>{{ 'Mejor puntuación' | translate }}</h3>
-            @if (bestRecord(); as record) {
-              <p>
-                {{ 'Piso' | translate }} {{ record.floor }} ·
-                {{ 'Puntuación' | translate }} {{ record.score }} ·
-                {{ record.clearedAt | date: 'short' }}
-              </p>
-            } @else {
-              <p class="muted">{{ 'Sin récords' | translate }}</p>
-            }
-          </div>
-
-          <div class="tk-replays">
-            <h3>{{ 'Repeticiones locales' | translate }}</h3>
-            @if (replays().length) {
-              <div class="tk-replay-list">
-                @for (item of replays(); track item.id) {
-                  <button type="button" roButton size="small" class="tk-replay" (click)="replay.emit(item.id)">
-                    {{ 'Repetición local' | translate }} · {{ 'Piso {n}' | translate: { n: item.floor } }} · {{ 'Puntuación' | translate }} {{ item.score }}
-                  </button>
-                }
-              </div>
-            } @else {
-              <p class="muted">{{ 'Sin repeticiones locales' | translate }}</p>
-            }
-          </div>
-        </section>
-      </div>
-
-      <div roWindowFooter class="btn-row pad tk-foot">
-        <button
-          type="button"
-          roButton
-          class="tk-reset"
-          [disabled]="kafra() < 500 || progress().spent <= 0"
-          (click)="reset.emit()"
-        >
-          {{ 'Reiniciar' | translate }} (500 Kafra, {{ kafra() }})
-        </button>
-        <span class="spacer"></span>
-        <button type="button" roButton class="tk-close" (click)="close.emit()">
-          {{ 'Cerrar' | translate }}
-        </button>
-      </div>
-    </ro-window>
-  `,
-  styles: [
-    `
-      .tower-window { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); }
-      .towerkeeper { display: flex; flex-direction: column; gap: 10px; }
-      .tk-head { display: flex; flex-wrap: wrap; gap: 8px; }
-      .tk-badge { padding: 4px 10px; border-radius: 999px; background: var(--ro-panel); border: 1px solid var(--ro-line); font-size: var(--fs-xs); }
-      .tk-entry { padding: 10px; border-radius: 10px; background: #f3f7ff; border: 1px solid var(--ro-line); }
-      .tk-locked { margin: 0; color: var(--ro-muted); font-size: var(--fs-xs); }
-      .tk-floor-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-      .tk-floor-select { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 700; }
-      .tk-floor-select input { width: 68px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--ro-line); }
-      .tk-body { display: flex; flex-direction: column; gap: 12px; max-height: 46vh; overflow-y: auto; }
-      .tk-body h3 { margin: 0; font-size: var(--fs-sm); }
-      .tk-upgrades { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
-      .tk-upgrade { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--ro-line); background: #fff; cursor: pointer; font-size: var(--fs-xs); text-align: left; }
-      .tk-upgrade:disabled { opacity: 0.5; cursor: not-allowed; }
-      .tk-replay-list { display: flex; flex-wrap: wrap; gap: 6px; }
-      .tk-foot { align-items: center; }
-      .muted { margin: 0; color: var(--ro-muted); font-size: var(--fs-xs); }
-    `,
-  ],
+  templateUrl: './towerkeeper.component.html',
+  styleUrl: './towerkeeper.component.css',
 })
 export class TowerkeeperComponent {
   readonly progress = input.required<TowerProgress>();
@@ -167,16 +44,107 @@ export class TowerkeeperComponent {
   readonly bestRecord = input<TowerBestRecord | undefined>(undefined);
   readonly replays = input<readonly { id: string; floor: number; score: number }[]>([]);
 
-  @Output() enterTower = new EventEmitter<number>();
-  @Output() requestUpgrade = new EventEmitter<string>();
-  @Output() reset = new EventEmitter<void>();
-  @Output() close = new EventEmitter<void>();
-  @Output() replay = new EventEmitter<string>();
+  readonly enterTower = output<number>();
+  readonly requestUpgrade = output<string>();
+  readonly reset = output<void>();
+  readonly close = output<void>();
+  readonly replay = output<string>();
 
-  readonly upgrades = TOWER_UPGRADES;
+  private readonly assets = inject(AssetManifestService);
+  private readonly characters = inject(CharacterRepository);
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly storage = inject(LOCAL_STORAGE_PORT);
+  private readonly detail = viewChild<ElementRef<HTMLElement>>('detail');
+
+  protected readonly upgrades = TOWER_UPGRADES;
+  protected readonly resetCost = TOWER_RULES.resetKafra;
+  protected readonly skillLimit = TOWER_RULES.skillSlots;
+  protected readonly activeTab = signal<TowerTab>('tower');
+  protected readonly saveError = signal(false);
   readonly selectedFloor = signal(1);
 
+  protected readonly floorBlocks = TOWER_BLOCKS.map((block, index) => ({
+    stageId: block.id,
+    name: getStageById(block.id)?.name ?? block.id,
+    first: index * TOWER_RULES.floorsPerBlock + 1,
+    last: (index + 1) * TOWER_RULES.floorsPerBlock,
+  }));
+  protected readonly firstStage = this.floorBlocks[0].name;
   protected readonly availablePoints = computed(() => towerAvailablePoints(this.progress()));
+
+  private readonly characterId = computed(() => this.route?.snapshot.queryParamMap.get('characterId') ?? this.characters.activeId());
+  private readonly roster = computed(() => {
+    progressRevision();
+    return this.characters.read();
+  });
+  private readonly activeCharacter = computed(() => this.roster().find(({ id }) => id === this.characterId()));
+  private readonly skillProgress = computed(() => readTowerProgress(this.activeCharacter()?.['endless']) ?? this.progress());
+
+  private readonly gear = computed(() => {
+    const character = this.activeCharacter();
+    if (!character) return { weapon: undefined, shield: false };
+    const stash = readAccountStash(this.storage, this.roster());
+    const equipped = character.equipped ?? {};
+    const weaponId = stash.inventory.find(({ uid }) => uid === equipped['weapon'])?.itemId;
+    const weapon = weaponId === undefined ? undefined : getEquipmentById(weaponId);
+    return { weapon: weapon?.wtype, shield: !!equipped['shield'] && !isTwoHandedWeapon(weapon) };
+  });
+
+  private readonly lineage = computed(() => {
+    const character = this.activeCharacter();
+    return character ? getJobLineage(character.promotion ?? character.job) : [];
+  });
+
+  private readonly talents = computed(() => {
+    const jobs = this.lineage();
+    return Object.entries(this.activeCharacter()?.talents ?? {}).flatMap(([id, rank]) => {
+      const talent = getTalentById(id);
+      return rank > 0 && talent && jobs.includes(talent.job) ? [talent] : [];
+    });
+  });
+
+  protected readonly fixedSkills = computed(() => {
+    const { weapon, shield } = this.gear();
+    const ids = this.talents().flatMap((talent) => {
+      if (!talent.start || !isTowerActiveSkill(talent.start.skill)) return [];
+      if (talent.needsShield && !shield) return [];
+      if (talent.weapons?.length && !talent.weapons.includes(weapon ?? '')) return [];
+      return [talent.start.skill];
+    });
+    return [...new Set(ids)].slice(0, this.skillLimit);
+  });
+
+  protected readonly skillPool = computed(() => {
+    const fixed = this.fixedSkills();
+    const { weapon, shield } = this.gear();
+    const learned = this.talents().flatMap(({ learn }) => learn ? [learn] : []);
+    const ids = new Set([...fixed, ...this.lineage().flatMap(getJobSkillPool), ...learned]);
+    return [...ids].flatMap((id): SkillDef[] => {
+      const skill = getSkill(id);
+      return skill && (fixed.includes(id) || canPreselectTowerSkill(id, weapon, shield)) ? [skill] : [];
+    });
+  });
+
+  protected readonly chosenSkills = computed(() => {
+    const fixed = this.fixedSkills();
+    const available = new Set(this.skillPool().map(({ id }) => id));
+    return this.skillProgress().skills.filter((id) => available.has(id) && !fixed.includes(id));
+  });
+  protected readonly slotCount = computed(() => this.fixedSkills().length + this.chosenSkills().length);
+  protected readonly skillSlots = computed(() => {
+    const selected = [...this.fixedSkills(), ...this.chosenSkills()];
+    return Array.from({ length: Math.max(this.skillLimit, selected.length) }, (_, index) => getSkill(selected[index]));
+  });
+
+  protected readonly tabs = computed((): readonly TowerTabCard[] => {
+    const best = this.bestRecord();
+    return [
+      { id: 'tower', label: 'Endless Tower', icon: 'tk_tower', subtitle: best ? 'Mejor: {n}' : 'Pisos sin fin', args: best ? { n: best.score } : undefined },
+      { id: 'skills', label: 'Skills', icon: 'tk_skills', subtitle: '{n} de {max} elegidas', args: { n: this.slotCount(), max: this.skillLimit } },
+      { id: 'upgrades', label: 'Mejoras', icon: 'tk_ups', subtitle: '{n} puntos libres', args: { n: this.availablePoints() } },
+      { id: 'records', label: 'Ladder', icon: 'tk_ladder', subtitle: 'Repeticiones locales' },
+    ];
+  });
 
   constructor() {
     effect(() => {
@@ -184,6 +152,44 @@ export class TowerkeeperComponent {
       const preferred = Math.min(cap, Math.max(1, this.progress().reached));
       this.selectedFloor.set(preferred);
     });
+  }
+
+  protected selectTab(tab: TowerTab): void {
+    this.activeTab.set(tab);
+    const scroll = this.detail()?.nativeElement.parentElement;
+    if (scroll) scroll.scrollTop = 0;
+  }
+
+  protected toggleSkill(id: string): void {
+    if (this.fixedSkills().includes(id) || !this.skillPool().some((skill) => skill.id === id)) return;
+    const characterId = this.characterId();
+    if (!characterId) return;
+    try {
+      const roster = this.characters.read();
+      const current = roster.find((character) => character.id === characterId);
+      if (!current) return;
+      const progress = readTowerProgress(current['endless']) ?? this.progress();
+      const currentSkills = this.chosenSkills();
+      const chosen = currentSkills.includes(id)
+        ? currentSkills.filter((skill) => skill !== id)
+        : [...currentSkills, id];
+      if (chosen.length > currentSkills.length && this.slotCount() >= this.skillLimit) return;
+      const updated = roster.map((character) => character.id === characterId
+        ? { ...character, endless: { ...progress, skills: chosen } }
+        : character);
+      patchProgressValues(this.storage, new Map([[CHARACTER_STORAGE_KEY, updated]]));
+      this.saveError.set(false);
+    } catch {
+      this.saveError.set(true);
+    }
+  }
+
+  protected iconUrl(id: string): string {
+    return resolveAssetUrl(`icons/${id}.png`, this.assets.base());
+  }
+
+  protected blockArt(stageId: string): string {
+    return `url("${resolveStageBannerUrl(stageId, this.assets.base())}")`;
   }
 
   protected onFloorInput(event: Event): void {
@@ -199,8 +205,7 @@ export class TowerkeeperComponent {
 
   protected canBuyUpgrade(id: string, maximum: number): boolean {
     const rank = this.progress().ups[id] ?? 0;
-    if (rank >= maximum) return false;
     const cost = towerUpgradeCost(id, rank);
-    return cost !== undefined && cost <= this.availablePoints();
+    return rank < maximum && cost !== undefined && cost <= this.availablePoints();
   }
 }

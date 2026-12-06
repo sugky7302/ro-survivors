@@ -29,7 +29,7 @@ it('切換語系時更新關卡名稱和地點', async () => {
     fixture.detectChanges();
     expect(root.querySelector('[data-stage="prontera"] b')?.textContent?.trim()).toBe(name);
     expect(root.querySelector('.banner-overlay h3')?.textContent?.trim()).toBe(name);
-    expect(root.querySelector('.banner-overlay span')?.textContent?.trim()).toBe(`${place} · Lv 1–8 · Tier 1`);
+    expect(root.querySelector('.banner-overlay p')?.textContent?.trim()).toContain(`${place} · MVP`);
   }
 });
 
@@ -91,6 +91,61 @@ it('E1 點閱新解鎖關卡後清除 NEW 並立即儲存該角色的已讀鍵',
   reopened.componentRef.setInput('gearScore', 175);
   reopened.detectChanges();
   expect((reopened.nativeElement as HTMLElement).querySelector('[data-stage="sewer"] .stg-new')).toBeNull();
+});
+
+it('E1 以關卡資料顯示圖卡、出場時間、頭目屬性與掉落', async () => {
+  const { fixture, root, click } = setup();
+  await TestBed.inject(TranslateService).setLocale('zh-TW');
+  fixture.detectChanges();
+  const firstStage = root.querySelector('[data-stage="prontera"]');
+  expect(firstStage?.querySelector('.stg-face canvas')).not.toBeNull();
+  expect(firstStage?.querySelector('.stg-lv')?.textContent).toContain('1–8');
+  expect(firstStage?.querySelector('.stg-state')?.textContent).toContain('可挑戰');
+  expect(firstStage?.querySelector('.stg-card-info small')?.textContent).toContain('MVP Mastering');
+  expect(root.querySelector('[data-stage="byalan"] .stg-card-info small')?.textContent).toContain('MVP Kraken');
+  expect(root.querySelector('.banner-overlay p')?.textContent).toContain('MVP Mastering');
+  expect(root.querySelector('.stg-bosses .stg-boss:nth-child(1) b')?.textContent).toBe('Eclipse');
+  expect(root.querySelector('.stg-bosses .stg-boss:nth-child(2) b')?.textContent).toBe('Toad');
+  expect(root.querySelector('.stg-bosses')?.textContent).toMatch(/Mini\s*·\s*分\s*2:30/);
+  expect(root.querySelector('.stg-bosses .mvp')?.textContent).toMatch(/MVP\s*·\s*分\s*12:00/);
+  expect(root.querySelector('.stg-mobs canvas')).not.toBeNull();
+  expect(root.querySelector('.stg-loots img')).not.toBeNull();
+  click('.stg-bosses .mvp');
+  expect(root.querySelector('.stg-monster-detail h4')?.textContent).toBe('Mastering');
+  expect(root.querySelector('.stg-monster-detail')?.textContent).toContain('HP');
+  expect(root.querySelector('.stg-monster-detail .stg-tags')?.textContent).toContain('屬性');
+  expect(root.querySelector('.stg-drops img[src*="cards/"]')).not.toBeNull();
+  click('[data-stage="sewer"]');
+  expect(root.querySelector('.stg-monster-detail')).toBeNull();
+  click('[data-stage="byalan"]');
+  click('.stg-bosses .mvp');
+  expect(root.querySelector('.stg-monster-detail h4')?.textContent).toBe('Kraken');
+  expect(root.querySelector('.stg-monster-detail')?.textContent).toContain('280000');
+});
+
+it('E2 難度控制留在掉寶下方，滑桿、節奏及選卡時間可更新', async () => {
+  const { fixture, root, click } = setup();
+  await TestBed.inject(TranslateService).setLocale('zh-TW');
+  fixture.detectChanges();
+  const loot = root.querySelector('.stg-loots')!;
+  const difficulty = root.querySelector('.stg-difficulty')!;
+  expect(loot.compareDocumentPosition(difficulty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(difficulty.querySelectorAll('input[type="range"]')).toHaveLength(5);
+  const first = difficulty.querySelector<HTMLInputElement>('input[type="range"]')!;
+  const before = difficulty.querySelector('.slider-val')?.textContent;
+  click('.stg-difficulty [data-pace="3"]');
+  expect(difficulty.querySelector('[data-pace="3"]')?.getAttribute('aria-pressed')).toBe('true');
+  click('.stg-difficulty [data-pick="2"]');
+  expect(difficulty.querySelector('[data-pick="2"]')?.getAttribute('aria-pressed')).toBe('true');
+  first.stepUp();
+  first.dispatchEvent(new Event('input', { bubbles: true }));
+  fixture.detectChanges();
+  expect(difficulty.querySelector('.slider-val')?.textContent).not.toBe(before);
+  expect(fixture.componentInstance.difficulty().pace).toBe(3);
+  expect(fixture.componentInstance.difficulty().pick).toBe(2);
+  expect(difficulty.querySelector('.opt-group:first-child .active')?.textContent?.trim()).toBe('×3');
+  expect(difficulty.querySelector('.opt-group:nth-child(2) .active')?.textContent?.trim()).toBe('2');
+  expect(difficulty.textContent).toContain('選卡時間');
 });
 
 it('E1 只有同帳號其他角色完成故事時才提供跳過故事，發出本機領獎事件', () => {

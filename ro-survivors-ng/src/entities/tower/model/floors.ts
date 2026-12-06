@@ -11,6 +11,7 @@ export const TOWER_RULES = {
   restSeconds: 5,
   comboSeconds: 3,
   resetKafra: 500,
+  skillSlots: 4,
   healAfterFloor: 0.25,
   maximumAlive: 1500,
 } as const;

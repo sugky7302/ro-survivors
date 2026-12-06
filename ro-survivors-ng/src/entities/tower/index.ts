@@ -12,6 +12,7 @@ export type {
   TowerSpeed,
   TowerUpgrade,
 } from './model/types';
+export { canPreselectTowerSkill, isTowerActiveSkill } from './model/tower-skill.rules';
 export {
   TOWER_BLOCKS,
   TOWER_RULES,

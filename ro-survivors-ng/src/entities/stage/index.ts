@@ -30,3 +30,4 @@ export {
   hasDefeatedMvp,
   normalizeSeenStages,
 } from './model/stage.rules';
+export { STAGE_ENCOUNTERS } from './model/data/stage-encounters.data';

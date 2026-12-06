@@ -1,0 +1,131 @@
+dialog.town-dialog[open]:has(> * > ro-expedition-window) {
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: hidden;
+}
+
+ro-expedition-window {
+  display: block;
+
+  .stages-window { width: min(1060px, calc(100vw - 24px)); height: min(736px, calc(100dvh - 24px)); }
+  .stages-window > .ro-body { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+  .stages-body {
+    display: grid;
+    grid-template-columns: minmax(210px, 1fr) minmax(0, 2fr);
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+  .stg-side, [expeditionSide] {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+  }
+  .stg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: auto;
+    padding: 3px;
+  }
+  .stg-card {
+    display: grid;
+    position: relative;
+    grid-template-columns: 60px minmax(0, 1fr);
+    align-items: center;
+    gap: 3px 9px;
+    padding: 6px 9px 6px 6px;
+    flex: none;
+    min-height: 72px;
+    border: 1px solid var(--ro-line);
+    border-radius: 14px;
+    background: linear-gradient(100deg, #f4f8ff, #dfe9fb);
+    color: var(--ro-text);
+    text-align: start;
+    font: inherit;
+    cursor: pointer;
+  }
+  .stg-card:hover, .stg-card.sel { border-color: var(--ro-blue-2); }
+  .stg-card.sel { background: linear-gradient(100deg, #fff, #d3e2fb); box-shadow: 0 0 0 2px #3a5bb440; }
+  .stg-card.locked { background: linear-gradient(100deg, #f2f4f9, #e3e8f2); }
+  .stg-card.locked .stg-face { filter: grayscale(.65); }
+  .stg-face {
+    display: grid;
+    grid-row: 1 / span 2;
+    width: 60px;
+    height: 60px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 60%, #fff, #c6d7f5);
+  }
+  .stg-face img { max-width: 42px; max-height: 42px; object-fit: contain; image-rendering: pixelated; }
+  .stg-card-info { min-width: 0; }
+  .stg-card-info b, .stg-card-info small { display: block; }
+  .stg-card-info b { color: var(--ro-blue-3); }
+  .stg-card-info small { color: var(--ro-muted); font-size: var(--fs-xs); }
+
+  .stg-detail { min-width: 0; min-height: 0; overflow: auto; padding: 2px; }
+  [expeditionDetail] { display: flex; flex-direction: column; gap: 9px; }
+  .stg-banner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 184px;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 10px 13px;
+    border: 1px solid var(--ro-border);
+    border-radius: 16px;
+    background:
+      linear-gradient(180deg, #17274220 25%, #172742bb),
+      var(--expedition-art, none) center 60% / cover,
+      linear-gradient(135deg, #b8ccee, #657eaf);
+    color: #fff;
+    box-shadow: inset 0 0 0 2px #ffffff65;
+  }
+  .stg-banner-mvp {
+    position: absolute;
+    right: 12px;
+    bottom: 6px;
+    z-index: -1;
+    filter: drop-shadow(0 3px 5px #10213d88);
+  }
+  .stg-banner-text { max-width: 75%; text-shadow: 0 1px 3px #151d32; }
+  .stg-banner-text h3, .stg-banner-text p { margin: 0; }
+  .stg-banner-text p { font-size: var(--fs-xs); }
+  .stg-banner-lv, .stg-lv {
+    align-self: start;
+    width: fit-content;
+    padding: 2px 8px;
+    border-radius: 9px;
+    background: var(--ro-blue-2);
+    color: #fff;
+    font-size: var(--fs-xs);
+    font-weight: 800;
+  }
+  .stg-sec {
+    padding: 9px 11px;
+    border: 1px solid var(--ro-line);
+    border-radius: 12px;
+    background: var(--ro-panel);
+    min-width: 0;
+  }
+  .stg-sec > h3, .stg-sec > h4 { margin: 0 0 6px; color: var(--ro-blue-3); font-size: var(--fs-sm); }
+  .expedition-footer { flex: none; flex-wrap: wrap; }
+
+  @media (max-width: 720px) {
+    .stages-window { height: calc(100dvh - 16px); }
+    .stages-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .stg-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+    .stg-card { width: 188px; min-height: 64px; grid-template-columns: 48px minmax(0, 1fr); }
+    .stg-face { width: 48px; height: 48px; }
+    .stg-face canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .stg-banner { min-height: 144px; }
+    .stg-banner-mvp canvas { max-height: 127px; width: auto; }
+  }
+}

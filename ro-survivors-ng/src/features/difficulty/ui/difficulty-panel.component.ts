@@ -107,6 +107,8 @@ const T3_DESC_ES: Readonly<Record<Tier3ModifierKey, string>> = {
                 type="button"
                 class="pill"
                 [class.active]="currentPace() === p"
+                [attr.aria-pressed]="currentPace() === p"
+                [attr.data-pace]="p"
                 (click)="setPace(p)"
               >
                 ×{{ p }}
@@ -116,13 +118,15 @@ const T3_DESC_ES: Readonly<Record<Tier3ModifierKey, string>> = {
         </div>
 
         <div class="opt-group">
-          <span class="opt-lbl">Pick</span>
+          <span class="opt-lbl">{{ 'Tiempo para elegir carta' | translate }}</span>
           <div class="pill-group">
             @for (pk of pickOptions; track pk) {
               <button
                 type="button"
                 class="pill"
                 [class.active]="currentPick() === pk"
+                [attr.aria-pressed]="currentPick() === pk"
+                [attr.data-pick]="pk"
                 (click)="setPick(pk)"
               >
                 {{ pk }}

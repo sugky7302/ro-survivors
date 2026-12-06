@@ -3,6 +3,7 @@
  *  `Ez=1.08`（成本成長）、`Cz(a,e)=ceil(($z[a]??1)*(e+1)*1.08^e)`。
  *  詛咒來源：`Elige maldiciones` 與詛咒字串。 */
 import type { StoragePort } from '@shared/lib/storage';
+import { TOWER_RULES } from './floors';
 import type { TowerProgress, TowerSpeed, TowerUpgrade } from './types';
 import { nonNegativeInteger, plainRecord } from './types';
 
@@ -176,6 +177,6 @@ export function resetTowerUpgrades(
     return { progress, kafra, errorKey: 'tower.errors.invalidProgress' };
   }
   if (!progress.spent) return { progress, kafra, errorKey: 'tower.errors.nothingToReset' };
-  if (kafra < 500) return { progress, kafra, errorKey: 'tower.errors.notEnoughKafra' };
-  return { progress: { ...progress, ups: {}, spent: 0 }, kafra: kafra - 500 };
+  if (kafra < TOWER_RULES.resetKafra) return { progress, kafra, errorKey: 'tower.errors.notEnoughKafra' };
+  return { progress: { ...progress, ups: {}, spent: 0 }, kafra: kafra - TOWER_RULES.resetKafra };
 }
