@@ -302,12 +302,22 @@ async function origWalkToNpc(cdp, npcId, lang, steps) {
   });
 }
 
-/** 關閉原作進入廣場時可能自動彈出的線上頻道邀請等提示視窗（如「Canal 中文」/「中文頻道」的「Ahora no」/「現在不要」）。 */
-async function origDismissPopups(cdp) {
+/** 關閉原作進入廣場時自動彈出的線上頻道邀請等提示（保留「進行中的戰鬥」續戰彈窗，絕不點「放棄」刪除快照）。 */
+async function origDismissPopups(cdp, { keepResume = false } = {}) {
   await cdp.wait(350);
   for (let i = 0; i < 4; i++) {
     const hasNpcDlg = await cdp.visible('#npc-dialog:not(.hidden)');
     if (hasNpcDlg) {
+      if (keepResume) {
+        const hasSnap = await cdp.evaluate((charId) => {
+          return Boolean(localStorage.getItem(`ro-survivors.run.v1.${charId}`));
+        }, CHAR_ID);
+        if (hasSnap) {
+          await cdp.evaluate(() => document.getElementById('npc-dialog')?.classList.add('hidden'));
+          await cdp.wait(150);
+          continue;
+        }
+      }
       // 第一顆為「Ahora no / 現在不要」等拒絕鈕，避免開啟線上頻道。
       await cdp.click('#npc-dialog:not(.hidden) #npc-options button:first-of-type');
       await cdp.wait('#npc-dialog:not(.hidden)', { hidden: true, timeoutMs: 5000 }).catch(() => {});
@@ -326,8 +336,8 @@ async function origDismissPopups(cdp) {
 }
 
 /** 透過原作廣場實例的 NPC 互動回呼開啟視窗（與玩家靠近按下空白鍵完全相同）。 */
-async function origOpenNpc(cdp, npcId) {
-  await origDismissPopups(cdp);
+async function origOpenNpc(cdp, npcId, { keepResume = false } = {}) {
+  await origDismissPopups(cdp, { keepResume });
   await cdp.wait(
     async () =>
       cdp.evaluate((id) => Boolean(globalThis.__qaLobby?.npcs?.some((n) => n.id === id)), npcId),
@@ -521,20 +531,23 @@ async function captureOriginal(origUrl, profile, savePath) {
       await origOpenNpc(cdp, 'captain');
       await cdp.wait('#stages:not(.hidden) #stg-go:not([disabled])', { timeoutMs: 10_000 });
       await cdp.click('#stg-go');
+      // 原作點擊「出發」後會先開啟難度確認視窗（#npc-dialog），按主按鈕「前往戰場」才進入戰鬥。
+      await cdp.wait('#npc-dialog:not(.hidden) #npc-options button.primary', { timeoutMs: 10_000 });
+      await cdp.click('#npc-dialog:not(.hidden) #npc-options button.primary');
       await cdp.wait('#hud:not(.hidden)', { timeoutMs: 25_000 });
       await cdp.wait(900);
       await snap('26-battle-hud');
 
-      // 暫停畫面
-      await cdp.pressKey('Escape');
+      // 暫停畫面（派發原作 `ro-pause` 事件，避免 headless 焦點影響 Escape）
+      await cdp.evaluate(() => window.dispatchEvent(new Event('ro-pause')));
       await cdp.wait('#pause:not(.hidden)', { timeoutMs: 10_000 });
       await cdp.wait(250);
       await snap('27-battle-pause');
 
-      // 儲存並返回廣場以安排升級與寶箱掉落
+      // 儲存並返回廣場以安排升級與寶箱掉落（保留快照，不點放棄）
       await cdp.click('#btn-quit');
       await cdp.wait('#lobby-ui:not(.hidden)', { timeoutMs: 20_000 });
-      await origDismissPopups(cdp);
+      await origDismissPopups(cdp, { keepResume: true });
 
       const snapKey = `ro-survivors.run.v1.${CHAR_ID}`;
       await cdp.evaluate(
@@ -550,7 +563,7 @@ async function captureOriginal(origUrl, profile, savePath) {
       );
 
       // 續戰 → 升級選卡 → 寶箱選卡
-      await origOpenNpc(cdp, 'captain');
+      await origOpenNpc(cdp, 'captain', { keepResume: true });
       await cdp.wait('#stages:not(.hidden) #stg-go', { timeoutMs: 10_000 });
       await cdp.click('#stg-go');
       await cdp.wait('#npc-dialog:not(.hidden) #npc-options button.primary', { timeoutMs: 10_000 });
@@ -572,11 +585,11 @@ async function captureOriginal(origUrl, profile, savePath) {
       await cdp.wait('#picker:not(.hidden)', { hidden: true, timeoutMs: 10_000 });
 
       // 再暫停一次，將快照改為統一戰利品與 DPS 的勝利結算
-      await cdp.pressKey('Escape');
+      await cdp.evaluate(() => window.dispatchEvent(new Event('ro-pause')));
       await cdp.wait('#pause:not(.hidden) #btn-quit', { timeoutMs: 10_000 });
       await cdp.click('#btn-quit');
       await cdp.wait('#lobby-ui:not(.hidden)', { timeoutMs: 20_000 });
-      await origDismissPopups(cdp);
+      await origDismissPopups(cdp, { keepResume: true });
 
       await cdp.evaluate(
         (key, patchFnSrc) => {
@@ -590,7 +603,7 @@ async function captureOriginal(origUrl, profile, savePath) {
         makeSummarySnapshotPatch.toString(),
       );
 
-      await origOpenNpc(cdp, 'captain');
+      await origOpenNpc(cdp, 'captain', { keepResume: true });
       await cdp.wait('#stages:not(.hidden) #stg-go', { timeoutMs: 10_000 });
       await cdp.click('#stg-go');
       await cdp.wait('#npc-dialog:not(.hidden) #npc-options button.primary', { timeoutMs: 10_000 });
@@ -647,7 +660,7 @@ async function ngWalkToNpc(cdp, npcId, steps) {
 }
 
 async function ngResetPlazaSpawn(cdp) {
-  await cdp.click('plaza-hud .lobby-actions button:nth-of-type(2)');
+  await cdp.click('#lobby-switch');
   await cdp.wait(async () => cdp.evaluate(() => location.pathname === '/characters'), { timeoutMs: 15_000 });
   await cdp.wait('#charselect #slots button.slot:not(.empty)', { timeoutMs: 15_000 });
   await cdp.wait(250);
@@ -656,7 +669,7 @@ async function ngResetPlazaSpawn(cdp) {
   await cdp.wait(150);
   await cdp.click('#btn-play');
   await cdp.wait('app-town canvas.town-canvas', { timeoutMs: 20_000 });
-  await cdp.wait('plaza-hud .minimap img', { timeoutMs: 20_000 });
+  await cdp.wait('#lobby-place b', { timeoutMs: 20_000 });
   await cdp.wait('plaza-hud button[data-npc="captain"]', { timeoutMs: 10_000 });
   await cdp.wait(300);
 }
@@ -692,12 +705,9 @@ async function captureAngular(ngUrl, profile, savePath) {
       timeoutMs: 30_000,
       label: '[新版] 標題頁載入',
     });
-    await cdp.evaluate((lang) => {
-      const sel = document.querySelector('app-entry-toolbar select');
-      if (!sel) throw new Error('找不到語系選單');
-      sel.value = lang;
-      sel.dispatchEvent(new Event('change', { bubbles: true }));
-    }, profile.lang);
+    await cdp.click('#sp-lang .sp-lang-btn');
+    await cdp.wait(`#sp-lang [data-lang="${profile.lang}"]`, { timeoutMs: 5000 });
+    await cdp.click(`#sp-lang [data-lang="${profile.lang}"]`);
     await cdp.wait(400);
     await snap('01-title');
 
@@ -768,7 +778,7 @@ async function captureAngular(ngUrl, profile, savePath) {
     await cdp.wait(150);
     await cdp.click('#btn-play');
     await cdp.wait('app-town canvas.town-canvas', { timeoutMs: 20_000 });
-    await cdp.wait('plaza-hud .minimap img', { timeoutMs: 20_000 });
+    await cdp.wait('#lobby-place b', { timeoutMs: 20_000 });
     await cdp.wait('plaza-hud button[data-npc="captain"]', { timeoutMs: 10_000 });
     await cdp.wait(500);
 
@@ -777,7 +787,7 @@ async function captureAngular(ngUrl, profile, savePath) {
 
     // 7~13. 角色面板各分頁
     await safeStep('07-charpanel', async () => {
-      await cdp.click('plaza-hud .lobby-actions button:nth-of-type(1)');
+      await cdp.click('#lobby-char');
       await cdp.wait('dialog.town-dialog[open] ro-character-panel', { timeoutMs: 10_000 });
       await cdp.wait(350);
       await snap('07-charpanel-equip');

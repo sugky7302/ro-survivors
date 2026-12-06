@@ -247,4 +247,76 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(timer.classList.contains('loot')).toBe(false);
     expect(root.querySelector('.boss-bar')).toBeNull();
   });
+
+  it('顯示頭像圖片、Lv 徽章、擊殺／Zeny／寶箱費用與天氣文字', async () => {
+    const fixture = await render({
+      level: 7,
+      kills: 18,
+      zeny: 420,
+      chestCost: 57,
+      zenyIcon: 'assets/icons/zeny.png',
+      portraitUrl: 'data:image/png;base64,AA==',
+      weatherLabel: '早晨 · 晴朗',
+    });
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector<HTMLImageElement>('#hud-portrait')?.src).toContain('data:image/png');
+    expect(root.querySelector('#lv')?.textContent).toBe('7');
+    expect(root.querySelector('#kills')?.textContent).toContain('18');
+    expect(root.querySelector('#zeny-text')?.textContent).toContain('420 z');
+    expect(root.querySelector('#chest-cost')?.textContent).toContain('寶箱 57 z');
+    expect(root.querySelector('#weather')?.textContent).toBe('早晨 · 晴朗');
+  });
+
+  it('顯示底部武器分隔線與 4 個空槽、角色腳下血條、小地圖標題座標與 DPS／本局素質鈕', async () => {
+    const fixture = await render({
+      skills: [{ id: 'atk_sword', nameKey: 'Ataque', icon: '', cooldownMs: 0, maxCooldownMs: 1000, isBasic: true, level: 1 }],
+      maxSkills: 4,
+      dpsOpen: true,
+      playerBar: { x: 640, y: 420, scale: 1.2, hpRatio: 0.2 },
+      runItemSlotViews: [emptySlot('potion', 'Poción')],
+      minimap: {
+        width: 12800, height: 12800, playerX: 6400, playerY: 6400, facingX: 0, facingY: 1,
+        imageUrl: '', areaName: '普隆德拉原野', coordX: 200, coordY: 200, dots: [], chests: [],
+      },
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    let dpsClicks = 0;
+    let statsClicks = 0;
+    fixture.componentInstance.toggleDps.subscribe(() => dpsClicks++);
+    fixture.componentInstance.runStats.subscribe(() => statsClicks++);
+
+    expect(root.querySelector('.slot-sep')).toBeTruthy();
+    expect(root.querySelectorAll('[data-testid="skill-empty"]')).toHaveLength(4);
+    expect(root.querySelector('[data-testid="cd-atk_sword"] .lvl')?.textContent).toBe('1');
+    expect(root.querySelector('#player-bar .pb-fill')?.classList.contains('low')).toBe(true);
+    expect(root.querySelector('#minimap .ro-title')?.textContent).toContain('普隆德拉原野 (200, 200)');
+
+    const dpsBtn = root.querySelector<HTMLButtonElement>('#dps-toggle')!;
+    expect(dpsBtn.classList.contains('on')).toBe(true);
+    dpsBtn.click();
+    expect(dpsClicks).toBe(1);
+
+    root.querySelector<HTMLButtonElement>('#run-stats-btn')!.click();
+    expect(statsClicks).toBe(1);
+  });
+
+  it('基本武器格在無目標 150ms 重試期保持就緒且不顯示冷卻數字，僅 >=950ms 顯示倒數秒數', async () => {
+    const fixture = await render({
+      skills: [
+        { id: 'atk_sword', nameKey: 'Ataque', icon: '', cooldownMs: 150, maxCooldownMs: 900, isBasic: true, level: 1 },
+        { id: 'bash', nameKey: 'Bash', icon: '', cooldownMs: 950, maxCooldownMs: 3000, isBasic: false, level: 2 },
+      ],
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    const basic = root.querySelector<HTMLElement>('[data-testid="cd-atk_sword"]')!;
+    expect(basic.classList.contains('basic')).toBe(true);
+    expect(basic.classList.contains('ready')).toBe(true);
+    expect(basic.querySelector('.cdt')).toBeNull();
+
+    const bash = root.querySelector<HTMLElement>('[data-testid="cd-bash"]')!;
+    expect(bash.classList.contains('ready')).toBe(false);
+    expect(bash.querySelector('.cdt')?.textContent).toBe('1');
+  });
 });

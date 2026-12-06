@@ -13,8 +13,16 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
-import { fetchAssetManifest, resolveManifestMapUrl, resolveManifestItemIconUrl, resolveManifestIconUrl, type AssetManifest } from '@shared/lib/assets';
-import { CharacterRepository, type Character, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext, statBudget } from '@entities/character';
+import {
+  composePaperdollLayers,
+  fetchAssetManifest,
+  resolveManifestMapUrl,
+  resolveManifestItemIconUrl,
+  resolveManifestIconUrl,
+  type AssetManifest,
+  type PaperdollEquipmentLook,
+} from '@shared/lib/assets';
+import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext, statBudget } from '@entities/character';
 import { getJob, getStartSkill, type JobId } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
@@ -56,6 +64,7 @@ import { StoryController, type StoryCommand, type StoryMap } from '../model/stor
 import { STORY_MAPS } from '../model/story/story-data';
 import { resolveStageScript } from '../model/wave-spawner';
 import {
+  chestCostFormula,
   createBattleSimulator,
   getActiveSkillSpec,
   type BattleEndlessState,
@@ -66,7 +75,7 @@ import {
   type BattleState,
   type BattleSummary,
 } from '../model/index';
-import { BattleScene } from '../lib/battle-scene';
+import { BattleScene, loadBattlePaperdollAppearance } from '../lib/battle-scene';
 import { DemoBarComponent } from './demo-bar.component';
 import { LevelUpPickerComponent, type PickerView } from '@widgets/level-up-picker';
 import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
@@ -105,7 +114,7 @@ function createDeterministicRng(seed: number): () => number {
   template: `
     <div class="battle-root">
       <canvas #battleCanvas class="battle-canvas"></canvas>
-      <battle-hud class="battle-hud" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" />
+      <battle-hud class="battle-hud" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" (toggleDps)="toggleDps()" />
       @if (endlessView(); as tower) {
         <aside id="endless-hud" class="endless-hud">
           <div class="eh-row">
@@ -291,6 +300,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private stageId = '';
   private mapId = '';
   private minimapUrl = '';
+  private portraitUrl = '';
+  private zenyIconUrl = '';
   private towerFloorMode = false;
   private towerSaveUsedFlag = false;
   private input: InputRouter | null = null;
@@ -366,13 +377,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.replaySpeed.set(1);
       this.replayAcc = 0;
       this.replayPickCursor = 0;
-    } else if (stageId === 'endless') {
+    } else {
       this.recordSeed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
-      this.recordStartedAt = Date.now();
-      this.recordTick = 0;
-      this.recordRuns = [];
-      this.recordPicks = [];
-      this.replaySaved = false;
+      if (stageId === 'endless') {
+        this.recordStartedAt = Date.now();
+        this.recordTick = 0;
+        this.recordRuns = [];
+        this.recordPicks = [];
+        this.replaySaved = false;
+      }
     }
 
     this.character = config.character;
@@ -382,16 +395,20 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.manifest = manifest;
       const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : resolveStageScript(stageId).mapId;
       this.mapId = mapId;
-      const mapUrlForMinimap = resolveManifestMapUrl(manifest, mapId);
-      this.minimapUrl = mapUrlForMinimap ? mapUrlForMinimap.replace(/map\.json$/, 'minimap.png') : '';
+      const mapUrl = resolveManifestMapUrl(manifest, mapId);
+      this.minimapUrl = mapUrl ? mapUrl.replace(/map\.json$/, 'minimap.png') : '';
+      this.zenyIconUrl = resolveManifestIconUrl(manifest, 'zeny') ?? '';
       let map: StoryMap | undefined;
-      if (isStoryId(stageId)) {
-        const mapUrl = resolveManifestMapUrl(manifest, mapId);
-        if (!mapUrl) throw new Error('Missing story terrain');
+      if (mapUrl) {
         const response = await fetch(mapUrl);
-        if (!response.ok) throw new Error('Missing story map');
-        map = await response.json() as StoryMap;
-        if (this.destroyed) return;
+        if (response.ok) {
+          map = (await response.json()) as StoryMap;
+          if (this.destroyed) return;
+        } else if (isStoryId(stageId)) {
+          throw new Error('Missing story map');
+        }
+      } else if (isStoryId(stageId)) {
+        throw new Error('Missing story terrain');
       }
       const canvas = this.canvasRef.nativeElement;
       const size = map ? { width: map.width * CELL_SIZE, height: map.height * CELL_SIZE } : undefined;
@@ -402,8 +419,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (this.destroyed) return;
       if (map && isStoryId(stageId)) this.story = new StoryController(stageId, map, (x, y) => scene.isWalkable(x, y));
       const story = this.story;
+      const fieldBounds = !story && size && stageId !== 'endless' ? {
+        width: size.width,
+        height: size.height,
+        spawnX: size.width / 2,
+        spawnY: size.height / 2,
+        isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
+      } : undefined;
       const baseInit: BattleInitConfig = story ? {
-        ...config, mapBounds: {
+        ...config, seed: this.recordSeed, mapBounds: {
           width: story.width, height: story.height, spawnX: story.spawn.x, spawnY: story.spawn.y,
           isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
         },
@@ -411,11 +435,20 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         ...config,
         towerStartFloor: replay.startFloor,
         towerMaxFloor: replay.maxFloor,
+        seed: replay.seed,
         rng: createDeterministicRng(replay.seed),
       } : stageId === 'endless' ? {
         ...config,
+        seed: this.recordSeed,
         rng: createDeterministicRng(this.recordSeed),
-      } : config;
+      } : fieldBounds ? {
+        ...config,
+        seed: this.recordSeed,
+        mapBounds: fieldBounds,
+      } : {
+        ...config,
+        seed: this.recordSeed,
+      };
       this.baseInitConfig = baseInit;
       this.simulator = createBattleSimulator();
       this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, baseInit) : this.simulator.init(baseInit);
@@ -429,6 +462,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const parts = buildPaperdollLook(manifest, config.character, config.stash.inventory, config.wornCosmetics ?? {});
       const pet = config.character.pet && config.pets ? petSpriteId(config.pets, config.character.pet) : undefined;
       void scene.setPlayerLook(config.character.look, parts, pet).catch(() => undefined);
+      void this.renderHudPortrait(manifest, config.character.look, parts);
     } catch {
       if (!this.destroyed) this.error.set('No se pudo cargar el juego. Pulsa para reintentar.');
       return;
@@ -601,7 +635,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const wasPlaying = this.replayPlaying();
     this.replayPlaying.set(false);
     if (clamped < this.replayTick()) {
-      this.state = simulator.init({ ...base, rng: createDeterministicRng(demo.seed) });
+      this.state = simulator.init({ ...base, seed: demo.seed, rng: createDeterministicRng(demo.seed) });
       this.replayTick.set(0);
       this.replayPickCursor = 0;
     }
@@ -784,6 +818,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       lootUntilMs: state.wave.lootUntilMs,
       bosses: buildHudBosses(state.wave.activeBossIds, state.monsters),
       kills: state.wave.kills,
+      zeny: state.loot.zeny,
+      chestCost: chestCostFormula(state.loot.chestsOpened, player.stats.chestDiscount),
+      zenyIcon: this.zenyIconUrl,
+      portraitUrl: this.portraitUrl,
+      weatherLabel: this.resolveWeatherLabel(state.wave.elapsedMs),
+      maxSkills: 4,
+      dpsOpen: this.showDps(),
+      playerBar: this.buildPlayerWorldBar(state),
       combo: state.combo.count,
       playerName: player.name,
       jobLabel: getJob((player.promotionId ?? player.jobId) as JobId)?.name ?? player.jobId,
@@ -800,6 +842,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           icon,
           cooldownMs: slot.cooldownMs,
           maxCooldownMs: slot.maxCooldownMs,
+          isBasic: slot.isBasic,
+          level: slot.level,
         };
       }),
       minimap: this.buildMinimapView(state),
@@ -808,6 +852,96 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       runItemSlots: runItemHud.runItemSlots,
       runItemMaxSlots: runItemHud.runItemMaxSlots,
     };
+  }
+
+  /** 原作 `dS.label()` / `uS()` / `iH()`：原野關卡顯示時段與天氣（如「早晨 · 晴朗」）。 */
+  private resolveWeatherLabel(elapsedMs: number): string {
+    const mapId = this.mapId;
+    const outdoor = /_fild\d/.test(mapId) || mapId === 'prontera_field' || mapId === 'payon_field' || mapId === 'festival';
+    if (!outdoor) return '';
+    const phase = (0.3 + elapsedMs / 1000 / 300) % 1;
+    const periodKey = phase < 0.21 || phase >= 0.86
+      ? 'Noche'
+      : phase < 0.3
+        ? 'Amanecer'
+        : phase < 0.45
+          ? 'Mañana'
+          : phase < 0.62
+            ? 'Mediodía'
+            : phase < 0.73
+              ? 'Tarde'
+              : 'Atardecer';
+    return `${this.translate.translate(periodKey)} · ${this.translate.translate('Despejado')}`;
+  }
+
+  /** 原作 `placePlayerBar()`：將角色腳下座標投影至螢幕以顯示綠色血條。 */
+  private buildPlayerWorldBar(state: BattleState): BattleHudView['playerBar'] {
+    const player = state.player;
+    if (player.dead || !this.scene) return null;
+    const projected = this.scene.projectPlayerFeet(player.x, player.y);
+    if (!projected) return null;
+    const hpRatio = player.maxHp > 0 ? Math.max(0, Math.min(1, player.hp / player.maxHp)) : 0;
+    return { ...projected, hpRatio };
+  }
+
+  /**
+   * 原作 `jC()`：開戰時將角色 idle 正面紙娃娃畫至 96×96 離屏畫布並存為頭像資料網址，
+   * 僅渲染一次，避免每幀重繪。
+   */
+  private async renderHudPortrait(
+    manifest: AssetManifest,
+    look: CharacterLook,
+    parts: PaperdollEquipmentLook,
+  ): Promise<void> {
+    try {
+      const appearance = await loadBattlePaperdollAppearance(manifest, look, parts);
+      if (this.destroyed || !appearance) return;
+      const layers = composePaperdollLayers(appearance.body, appearance.head, appearance.equipment, 'idle', 0, 0);
+      if (layers.length === 0) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = 96;
+      canvas.height = 96;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, 96, 96);
+      ctx.imageSmoothingEnabled = false;
+      const scale = 2.2;
+      const headLayer = layers.find((layer) => layer.role === 'head');
+      const headFrame = headLayer ? headLayer.asset.data.frames[headLayer.entry[0]] : undefined;
+      const headCenterX = headLayer && headFrame
+        ? headLayer.dx - (headFrame[4] ?? 0) + (headFrame[2] ?? 0) / 2
+        : 0;
+      const headCenterY = headLayer && headFrame
+        ? headLayer.dy - (headFrame[5] ?? 0) + (headFrame[3] ?? 0) / 2
+        : -70;
+      const anchorX = 96 / 2 - headCenterX * scale;
+      const anchorY = 96 * 0.44 - headCenterY * scale;
+      for (const layer of layers) {
+        const frame = layer.asset.data.frames[layer.entry[0]];
+        if (!frame) continue;
+        const [sx = 0, sy = 0, w = 0, h = 0, ox = 0, oy = 0] = frame;
+        if (w <= 0 || h <= 0) continue;
+        ctx.drawImage(
+          layer.asset.image,
+          sx,
+          sy,
+          w,
+          h,
+          Math.round(anchorX + (layer.dx - ox) * scale),
+          Math.round(anchorY + (layer.dy - oy) * scale),
+          Math.round(w * scale),
+          Math.round(h * scale),
+        );
+      }
+      const url = canvas.toDataURL();
+      if (this.destroyed || !url) return;
+      this.portraitUrl = url;
+      if (this.state) {
+        this.hudView.set(this.buildHudView(this.state));
+      }
+    } catch {
+      // 頭像載入失敗時維持退回字母圓。
+    }
   }
 
   /** 原作 `nl()`：基本攻擊使用武器物品圖示，空手使用職業起始技能圖示。 */

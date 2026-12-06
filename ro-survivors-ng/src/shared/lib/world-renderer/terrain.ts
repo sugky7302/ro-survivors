@@ -594,8 +594,9 @@ function imageToTexture(image: HTMLImageElement): THREE.Texture {
   const texture = new THREE.Texture(image);
   texture.flipY = false;
   texture.generateMipmaps = false;
-  texture.minFilter = THREE.NearestFilter;
-  texture.magFilter = THREE.NearestFilter;
+  // 對齊原作 soul_linker hn(source, true)：地形圖集、陰影圖與 3D 模型使用 LinearFilter，避免樹木與陰影鋸齒像素化。
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   return texture;

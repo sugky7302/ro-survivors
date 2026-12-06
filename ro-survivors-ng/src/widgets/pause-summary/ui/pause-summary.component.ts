@@ -171,9 +171,14 @@ export interface PauseSummaryView {
   styles: [
     `
       .overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.5); z-index: 50; }
+      @media (min-width: 1280px) and (min-height: 760px) { .overlay { --ui: 1.15; } }
+      @media (min-width: 1600px) and (min-height: 880px) { .overlay { --ui: 1.35; } }
+      @media (min-width: 2200px) and (min-height: 1200px) { .overlay { --ui: 1.55; } }
+      @media (min-width: 2800px) and (min-height: 1500px) { .overlay { --ui: 1.85; } }
+      .overlay > * { zoom: var(--ui, 1); }
       .small-window { width: 290px; }
       .pause-btns { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; }
-      .summary-window { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); }
+      .summary-window { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); max-height: calc((100dvh - 24px) / var(--ui, 1)); }
       .go-stats { margin: 2px 0 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
       .go-box { padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid var(--ro-line, #c5d3ee); box-shadow: 0 1px 2px #24304f14; }
       .go-box-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px;
@@ -209,6 +214,7 @@ export interface PauseSummaryView {
       .dps-val { flex: none; display: flex; align-items: baseline; gap: 8px; font-weight: 700; }
       .dps-val small { font-size: 12px; font-weight: 700; opacity: 0.85; }
       .dps-val b { min-width: 42px; text-align: right; font-size: 15px; font-weight: 900; }
+      .btn-row.pad { display: flex; justify-content: center; width: 100%; }
     `,
   ],
 })

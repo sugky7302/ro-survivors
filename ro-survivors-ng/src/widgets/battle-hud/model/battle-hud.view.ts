@@ -9,6 +9,20 @@ export interface SkillCooldownView {
   readonly icon: string;
   readonly cooldownMs: number;
   readonly maxCooldownMs: number;
+  /** 是否為基本武器攻擊（原作 `.skill-slot.basic` 後接 `.slot-sep`）。 */
+  readonly isBasic?: boolean;
+  /** 是否為被動技能（原作 `.skill-slot.passive`）。 */
+  readonly isPassive?: boolean;
+  /** 技能等級（原作右下角 `.lvl`）。 */
+  readonly level?: number;
+}
+
+/** 角色腳下即時血條的螢幕投影（對齊原作 `placePlayerBar()`）。 */
+export interface PlayerWorldBarView {
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+  readonly hpRatio: number;
 }
 
 /** 小地圖上的單一標記（玩家／Boss／T3／寶箱）。 */
@@ -91,6 +105,22 @@ export interface BattleHudView {
   readonly bosses?: readonly BossHudView[];
   readonly kills: number;
   readonly combo: number;
+  /** 本局持有 Zeny（原作 #zeny-text）。 */
+  readonly zeny?: number;
+  /** 下個寶箱所需 Zeny（原作 #chest-cost）。 */
+  readonly chestCost?: number;
+  /** Zeny 圖示 URL（原作 #zeny-icon）。 */
+  readonly zenyIcon?: string;
+  /** 角色 96×96 頭像 Data URL（原作 #hud-portrait，僅進場渲染一次）。 */
+  readonly portraitUrl?: string;
+  /** 計時器下方時段與天氣文字（如「早晨 · 晴朗」，原作 `#weather`）。 */
+  readonly weatherLabel?: string;
+  /** 底部技能列（不含基本攻擊）的總槽數，預設 4（原作 `a.maxSkills`）。 */
+  readonly maxSkills?: number;
+  /** DPS 面板是否開啟（小地圖左下 `#dps-toggle` 啟用態）。 */
+  readonly dpsOpen?: boolean;
+  /** 角色腳下即時血條（原作 `placePlayerBar()`）。 */
+  readonly playerBar?: PlayerWorldBarView | null;
   /** 角色名稱（原作 #hud-name）。 */
   readonly playerName: string;
   /** 職業名稱（原作 #hud-name small）。 */

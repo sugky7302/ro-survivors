@@ -4,7 +4,6 @@ import {
   TerrainRenderer,
   WorldRenderer,
   spriteFrameRect,
-  type CameraState,
   type SpriteFrameRect,
 } from '@shared/lib/world-renderer';
 import { getRarityByIndex } from '@entities/item';
@@ -204,6 +203,10 @@ export class BattleScene {
   private damageSprites: THREE.Sprite[] = [];
   private readonly storyMarkers: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
   private cameraAngle = 0;
+  private viewportWidth = 1280;
+  private viewportHeight = 800;
+  private readonly projVec = new THREE.Vector3();
+  private readonly camFwd = new THREE.Vector3();
   private lastTime = 0;
   private activeThemeId: string | null = null;
   private disposed = false;
@@ -294,22 +297,13 @@ export class BattleScene {
     const player = state.player;
     const ground = this.terrain?.heightAt(player.x, player.y) ?? 0;
 
-    // 鏡頭：跟隨玩家 + 震動（依 events 的 fx 中 radius 作為震幅）。
+    // 鏡頭：依原作 world3d.setView（Vt.zoom = 0.2、PE/QH/TE/ZH 與直向螢幕補償 CG = 0.75）跟隨玩家並套用震動。
     let shakeMag = 0;
     for (const event of events) {
       if (event.type === 'fx' && event.fx === 'shake') shakeMag = Math.max(shakeMag, event.radius);
     }
     const shake = shakeOffset(now, Math.min(24, shakeMag));
-    const camera: CameraState = {
-      angle: this.cameraAngle,
-      zoom: 1,
-      targetX: player.x,
-      targetY: player.y,
-      groundY: ground,
-    };
-    this.world.setCamera(camera);
-    this.world.cameraRef.position.x += shake.x;
-    this.world.cameraRef.position.y += shake.y;
+    this.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y);
 
     const themeId = state.endless?.themeId;
     if (themeId && themeId !== this.activeThemeId) {
@@ -336,7 +330,81 @@ export class BattleScene {
   }
 
   resize(width: number, height: number): void {
-    this.world.resize(width, height);
+    this.viewportWidth = Math.max(1, width);
+    this.viewportHeight = Math.max(1, height);
+    this.world.resize(this.viewportWidth, this.viewportHeight);
+  }
+
+  /**
+   * 依原作 `placePlayerBar()` 將玩家腳下座標投影至螢幕像素與像素縮放比，
+   * 供 HUD 顯示角色腳下綠色 HP 條（對齊 `scaleAt` / `project`）。
+   */
+  projectPlayerFeet(playerX: number, playerY: number): { x: number; y: number; scale: number } | null {
+    const cam = this.world.cameraRef;
+    const ground = this.terrain?.heightAt(playerX, playerY) ?? 0;
+    cam.getWorldDirection(this.camFwd);
+    const depth = this.projVec
+      .set(playerX, ground, playerY)
+      .sub(cam.position)
+      .dot(this.camFwd);
+    if (depth <= 1) return null;
+    const pixelScale = this.viewportHeight / 2 / (Math.tan((cam.fov * Math.PI) / 360) * depth);
+    if (pixelScale <= 0) return null;
+    const ndc = this.projVec.set(playerX, ground, playerY).project(cam);
+    if (ndc.z < -1 || ndc.z > 1) return null;
+    const screenX = ((ndc.x + 1) / 2) * this.viewportWidth;
+    const screenY = ((1 - ndc.y) / 2) * this.viewportHeight;
+    return {
+      x: Math.round(screenX),
+      y: Math.round(screenY + 8 * pixelScale),
+      scale: Math.max(0.8, Math.min(2.2, pixelScale)),
+    };
+  }
+
+  /** 對齊原作 `soul_linker` `setView`（`Vt.zoom = 0.2`、`PE`/`QH`/`TE`/`ZH`、`CG = 0.75`）。 */
+  private applyBattleCamera(
+    targetX: number,
+    targetZ: number,
+    groundY: number,
+    shakeX: number,
+    shakeY: number,
+  ): void {
+    const zoom = 0.2;
+    const farDist = 1250;
+    const nearDist = 300;
+    const farPitch = (58 * Math.PI) / 180;
+    const nearPitch = (14 * Math.PI) / 180;
+    const fovMin = 10;
+    const fovMax = 45;
+    const pitch = farPitch + (nearPitch - farPitch) * Math.pow(zoom, 1.4);
+    const t = Math.min(1, zoom / 0.7);
+    const fov = fovMin + (fovMax - fovMin) * t * t * (3 - 2 * t);
+    const baseDist = farDist * Math.pow(nearDist / farDist, zoom);
+    const width = this.viewportWidth;
+    const height = this.viewportHeight;
+    const portrait = height > width ? Math.pow(height / width, 0.75) : 1;
+    const aspectScale = 1 + (portrait - 1) * (1 - zoom);
+    const orbit =
+      baseDist *
+      (Math.tan((fovMax * Math.PI) / 360) / Math.tan((fov * Math.PI) / 360)) *
+      aspectScale;
+    const focusY = groundY + (0.4 + 0.9 * (1 - pitch / (Math.PI / 2))) * 60;
+    const horizontal = Math.cos(pitch) * orbit;
+    const eyeX = targetX + Math.sin(this.cameraAngle) * horizontal;
+    const eyeZ = targetZ + Math.cos(this.cameraAngle) * horizontal;
+    const minEyeY = (this.terrain?.heightAt(eyeX, eyeZ) ?? 0) + 40;
+    const eyeY = Math.max(minEyeY, focusY + Math.sin(pitch) * orbit);
+
+    const cam = this.world.cameraRef;
+    cam.aspect = width / height;
+    cam.fov = fov;
+    cam.near = Math.max(4, (orbit - 1500) * 0.3);
+    cam.far = 30000;
+    cam.updateProjectionMatrix();
+    cam.position.set(eyeX + shakeX, eyeY + shakeY, eyeZ);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(targetX, focusY, targetZ);
+    cam.updateMatrixWorld();
   }
 
   dispose(): void {
