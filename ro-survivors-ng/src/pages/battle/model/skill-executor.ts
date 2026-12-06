@@ -44,123 +44,10 @@ import {
   type SkillHitFlags,
 } from './data/skill-specs.data';
 import { type BattleDerivedPower, addSkillMod, queryTalentExt } from './player-init';
+import { endDeityScatter, scheduleColuceo, scheduleJudex } from './skill-deity-effects';
+import type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
 
-/** 內部可變主動技能槽位執行期資料 */
-export interface RuntimeSkillSlot {
-  readonly id: string;
-  readonly isBasic: boolean;
-  /** 局內升級階級，對應原作 rank。 */
-  level: number;
-  cooldownMs: number;
-  maxCooldownMs: number;
-  castingMs: number;
-  castingTotalMs: number;
-  echoDelayMs: number;
-  echoAimX: number;
-  echoAimY: number;
-  mods: BattleSkillModDelta;
-  history: BattleSkillUpgradeEntry[];
-  casts: number;
-}
-
-/** 供技能執行器讀取的精簡怪物目標描述 */
-export interface SkillTargetRef {
-  readonly id: number;
-  readonly defId: string;
-  readonly x: number;
-  readonly y: number;
-  readonly radius: number;
-  readonly hp: number;
-  readonly maxHp: number;
-  readonly isBoss: boolean;
-  readonly isElite: boolean;
-  readonly dead: boolean;
-}
-
-/** 技能施放時回調給主模擬器的純動作介面（新增鉤子均為選用，維持向後相容） */
-export interface SkillExecutionHost {
-  readonly playerX: number;
-  readonly playerY: number;
-  readonly playerHp: number;
-  readonly playerMaxHp: number;
-  readonly facingX: number;
-  readonly facingY: number;
-  readonly aimX: number;
-  readonly aimY: number;
-  readonly stats: BattlePlayerStats;
-  readonly derived: BattleDerivedPower;
-  readonly buffs: ActiveBuffSnapshot;
-  readonly easyMode: boolean;
-  readonly rng: () => number;
-
-  findNearestEnemy(maxRange: number): SkillTargetRef | null;
-  findNearestEnemies(count: number, maxRange: number): SkillTargetRef[];
-  findEnemiesInRadius(x: number, y: number, radius: number): SkillTargetRef[];
-  findRandomEnemies(count: number, maxRange: number): SkillTargetRef[];
-
-  dealDirectDamage(params: {
-    readonly targetId: number;
-    readonly rawDamage: number;
-    readonly skillId: string;
-    readonly isBasic: boolean;
-    readonly element: string;
-    readonly hitFlags?: SkillHitFlags;
-    readonly fromX: number;
-    readonly fromY: number;
-  }): void;
-
-  spawnProjectile(params: {
-    readonly skillId: string;
-    readonly isBasic: boolean;
-    readonly x: number;
-    readonly y: number;
-    readonly vx: number;
-    readonly vy: number;
-    readonly radius: number;
-    readonly ttlMs: number;
-    readonly pierce: number;
-    readonly rawDamage: number;
-    readonly element: string;
-    readonly fx: string;
-    readonly hitFlags?: SkillHitFlags;
-    readonly returning?: boolean;
-  }): void;
-
-  spawnZone(params: {
-    readonly skillId: string;
-    readonly kind: 'aoe' | 'ground' | 'aura' | 'orbit' | 'totem' | 'wall';
-    readonly x: number;
-    readonly y: number;
-    readonly radius: number;
-    readonly ttlMs: number;
-    readonly tickMs: number;
-    readonly rawDamagePerTick: number;
-    readonly healPerTick?: number;
-    readonly element: string;
-    readonly fx: string;
-    readonly hitFlags?: SkillHitFlags;
-    readonly orbitAngle?: number;
-    readonly orbitRadius?: number;
-    readonly orbitSpeed?: number;
-  }): void;
-
-  applyBuff(id: string, value: number, durationMs: number, stacks?: number): void;
-  healPlayer(amount: number): void;
-  grantShield(amount: number): void;
-  emitSkillCast(skillId: string, dirX: number, dirY: number, isCast: boolean): void;
-  emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
-  emitSfx(sound: string, volume?: number): void;
-  scheduleAction(delayMs: number, fn: () => void): void;
-
-  // 選用進階回調（供 Steal Coin / Greed / Grand Cross / Signum Crucis / Detecting / Vending / ha.cast 接線）
-  grantZeny?(amount: number): void;
-  consumeSelfHp?(amount: number): void;
-  applySignum?(targetId: number, value: number, durationSec: number, burst: number): void;
-  applyDetectMark?(targetId: number, value: number, durationSec: number): void;
-  applyVendMark?(targetId: number, durationSec: number): void;
-  onSkillCastComplete?(skillId: string): void;
-  sharedSkillUpgrades?(slot: RuntimeSkillSlot): SkillUpgrades;
-}
+export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
 
 /** 查詢主動技能規格 */
 export function getActiveSkillSpec(skillId: string): ActiveSkillSpec | undefined {
@@ -204,11 +91,6 @@ export function toPublicSkillSlot(slot: RuntimeSkillSlot): BattleSkillSlotState 
     mods: { ...slot.mods },
     history: [...slot.history],
   };
-}
-
-interface SkillUpgrades {
-  readonly rank: number;
-  readonly up: BattleSkillModDelta;
 }
 
 /** Conduit 的位元依火、水、風排列，對齊原作 Zh 和 wk。 */
@@ -556,6 +438,7 @@ function executeDedicatedSkill(
   const ie = (key: string): number => queryTalentExt(host.derived, key);
   const durMs = (baseSec: number): number => Math.round(baseSec * 1000 * eff.durationFactor);
   const groundDurFactor = 1 + ie('groundDur');
+  const deityRank = host.deityRank?.(spec.id) ?? 0;
 
   switch (spec.id) {
     // ── 一轉與二轉增益／治療／護盾技能 ─────────────────────────────────────
@@ -628,6 +511,12 @@ function executeDedicatedSkill(
           });
         }
       }
+      if (deityRank > 0) {
+        scheduleColuceo(host, {
+          x: host.playerX, y: host.playerY, radius: r, skillId: spec.id,
+          rawDamage: Math.max(8, healAmount), element: 'holy', hitFlags: { knock: 30 },
+        }, healAmount, deityRank);
+      }
       host.emitFx(host.playerX, host.playerY, r, 'fx_heal', 500);
       host.emitSfx('heal', 0.5);
       return true;
@@ -639,6 +528,10 @@ function executeDedicatedSkill(
       host.applyBuff('blessing', dmg, dur);
       const blessHaste = ie('blessHaste');
       if (blessHaste > 0) host.applyBuff('haste', blessHaste, dur);
+      if (deityRank > 0) {
+        // Clementia：sM(rank)=1.5+.25*(rank-1)，受 MATK 加成。
+        host.applyBuff('regen', (1.5 + 0.25 * (deityRank - 1)) * (1 + host.stats.matk / 150), dur);
+      }
       host.emitFx(host.playerX, host.playerY, 70, 'fx_blessing', 600);
       host.emitSfx('ef_blessing', 0.45);
       return true;
@@ -647,7 +540,13 @@ function executeDedicatedSkill(
     case 'concentration': {
       if (!host.findNearestEnemy(500)) return false;
       const val = getEffectVal(spec, 'agiDex', eff.effectRank, 0.12);
-      host.applyBuff('agiDex', val, durMs(10));
+      const duration = durMs(10);
+      host.applyBuff('agiDex', val, duration);
+      if (deityRank > 0) {
+        host.applyBuff('trueSight', 0.5 + 0.05 * (deityRank - 1), duration);
+        host.applyBuff('trueSightPierce', 0.1, duration);
+        host.applyBuff('crit', 0.05, duration);
+      }
       host.emitFx(host.playerX, host.playerY, 70, 'str_concentration', 600);
       host.emitSfx('ac_concentration', 0.5);
       return true;
@@ -1678,11 +1577,11 @@ function executeArrowShower(
 
   const halfAngle = Math.min(120, 60 * (1 + (areaFactor - 1) * 0.5)) * Math.PI / 360;
   const angleTo = (enemy: SkillTargetRef): number => Math.atan2(enemy.y - y, enemy.x - x);
-  const inCone = (enemy: SkillTargetRef, angle: number): boolean => {
+  const inCone = (enemy: SkillTargetRef, angle: number, spread = halfAngle): boolean => {
     const delta = angleTo(enemy) - angle;
     const offset = Math.atan2(Math.sin(delta), Math.cos(delta));
     const distance = Math.hypot(enemy.x - x, enemy.y - y);
-    return Math.abs(offset) <= halfAngle + Math.min(0.6, 22 / Math.max(1, distance));
+    return Math.abs(offset) <= spread + Math.min(0.6, 22 / Math.max(1, distance));
   };
 
   // 原作 IU 用部分 Fisher–Yates 洗牌取樣，評分時仍使用全部敵人。
@@ -1711,23 +1610,31 @@ function executeArrowShower(
   const dirX = Math.cos(angle);
   const dirY = Math.sin(angle);
 
+  const rank = host.deityRank?.(spec.id) ?? 0;
+  const hitCone = (reach: number, spread: number, damage: number, flags: SkillHitFlags, part?: string): void => {
+    for (const enemy of host.findEnemiesInRadius(x, y, reach)) {
+      if (enemy.dead || !inCone(enemy, angle, spread)) continue;
+      host.dealDirectDamage({
+        targetId: enemy.id, rawDamage: damage, skillId: spec.id, part, isBasic: slot.isBasic,
+        element: spec.element, hitFlags: flags, fromX: x, fromY: y,
+      });
+    }
+  };
   for (let i = 0; i < volleys; i++) {
     const fireVolley = (): void => {
-      for (const enemy of host.findEnemiesInRadius(x, y, range)) {
-        if (enemy.dead || !inCone(enemy, angle)) continue;
-        host.dealDirectDamage({
-          targetId: enemy.id,
-          rawDamage: rawDamage * 0.9 ** i,
-          skillId: spec.id,
-          isBasic: slot.isBasic,
-          element: spec.element,
-          hitFlags,
-          fromX: x,
-          fromY: y,
-        });
-      }
+      const damage = rawDamage * 0.9 ** i;
+      hitCone(range, halfAngle, damage, hitFlags);
       host.emitFx(x, y, range, 'fx_arrow_shower', 450);
       if (spec.sound) host.emitSfx(spec.sound, 0.4);
+      if (rank > 0) {
+        // Galerna @2981576、f9 @2985583：Rk=1.15，S7=.12，Lk=1.5。
+        host.scheduleAction(120, () => {
+          const echoRange = range * 1.15;
+          host.emitFx(x, y, echoRange, 'fx_galerna', 450);
+          hitCone(echoRange, Math.min(Math.PI / 3, halfAngle * 1.25),
+            damage * (0.2 + 0.02 * (rank - 1)), { ...hitFlags, knock: 0, slowTime: 1.5, slow: 0.5 }, 'Galerna');
+        });
+      }
     };
     if (i === 0) fireVolley();
     else host.scheduleAction(i * 160, fireVolley);
@@ -1800,6 +1707,7 @@ export function executeActiveSkill(
   }
 
   const baseValue = (key: string): number | undefined => skillLevelValue(spec.id, key, 1);
+  const deityRank = host.deityRank?.(spec.id) ?? 0;
   const upgrades = host.sharedSkillUpgrades?.(slot);
   const eff = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, upgrades?.up);
   const baseDmg = spec.dmgBase > 0 ? spec.dmgBase : 14;
@@ -1928,8 +1836,9 @@ export function executeActiveSkill(
         baseRadius = Math.max(baseRadius, 145 * host.stats.reachMult);
       }
       const areaFactor = host.stats.areaMult * eff.areaFactor;
+      const greaterFan = spec.id === 'fan_of_knives' && deityRank > 0;
       const waveBaseRadius = referenceRange === undefined
-        ? baseRadius * areaFactor
+        ? baseRadius * areaFactor * (greaterFan ? 1.35 : 1)
         : baseRadius * host.stats.reachMult * eff.reachFactor;
       const isRangedAoe = splash !== undefined || spec.tags.includes('ranged_strike') || spec.tags.includes('ground');
       let centerX = host.playerX;
@@ -1963,7 +1872,7 @@ export function executeActiveSkill(
         }
         const waveRadius = waveBaseRadius * (1 + (spec.grow ?? 0) * waveIdx);
         const enemies = host.findEnemiesInRadius(waveX, waveY, waveRadius);
-        const waveDmg = rawDamage * (waveIdx === 0 ? 1 : spec.repeatHit ?? 1);
+        const waveDmg = rawDamage * (waveIdx === 0 ? 1 : spec.repeatHit ?? 1) * (greaterFan ? 1.3 : 1);
         for (const e of enemies) {
           host.dealDirectDamage({
             targetId: e.id,
@@ -1985,6 +1894,12 @@ export function executeActiveSkill(
         else host.scheduleAction(delay, () => applyWave(i));
       }
 
+      if (deityRank > 0 && area !== undefined) {
+        endDeityScatter(host, {
+          x: centerX, y: centerY, radius: area * areaFactor, skillId: spec.id,
+          rawDamage, element: spec.element, hitFlags,
+        }, spec.radius ?? waveBaseRadius, hits, firstHitMs + hitDelayMs * hits, deityRank);
+      }
       host.emitSkillCast(spec.id, host.facingX, host.facingY, true);
       if (spec.sound) host.emitSfx(spec.sound, 0.45);
       return true;
@@ -1995,6 +1910,10 @@ export function executeActiveSkill(
       const targets = host.findEnemiesInRadius(host.playerX, host.playerY, controlRadius);
       if (targets.length === 0) return false;
 
+      const silentium = spec.id === 'decrease_agi' && deityRank > 0
+        ? 0.15 + 0.02 * (deityRank - 1)
+        : 0;
+      const slowTime = getEffectVal(spec, 'slow', eff.effectRank, hitFlags.slowTime ?? 3);
       const controlFlags = mergeSkillHitFlags(
         hitFlags,
         spec.id === 'provoke'
@@ -2003,6 +1922,7 @@ export function executeActiveSkill(
               markTime: getEffectVal(spec, 'markTime', eff.effectRank, 5),
             }
           : undefined,
+        silentium > 0 ? { weak: silentium, weakTime: slowTime, mark: silentium, markTime: slowTime } : undefined,
       );
 
       for (const e of targets) {
@@ -2012,7 +1932,7 @@ export function executeActiveSkill(
           skillId: spec.id,
           isBasic: false,
           element: spec.element,
-          hitFlags: controlFlags,
+          hitFlags: silentium > 0 ? { ...controlFlags, slow: 0.5, slowTime } : controlFlags,
           fromX: host.playerX,
           fromY: host.playerY,
         });
@@ -2027,7 +1947,7 @@ export function executeActiveSkill(
     case 'projectile': {
       const reach = (range ?? 420) * eff.reachFactor;
       const target = host.findNearestEnemy(reach);
-      if (!target && !aimOverride) return false;
+      if (!target && !aimOverride && !(spec.id === 'shield_bash' && deityRank > 0)) return false;
 
       const dirX = aimOverride ? aimOverride.x : target ? target.x - host.playerX : host.aimX;
       const dirY = aimOverride ? aimOverride.y : target ? target.y - host.playerY : host.aimY;
@@ -2039,12 +1959,14 @@ export function executeActiveSkill(
       const lifeSec = (spec.life ?? Math.max(0.45, reach / Math.max(120, speed))) * eff.durationFactor;
       const projectileRadius = (radius ?? 18) * host.stats.areaMult * eff.areaFactor;
       const basePierce = baseValue('pierce') ?? spec.pierce ?? 0;
-      const extraPierce = host.rng() < host.stats.pierceChance + eff.pierceBonus ? 1 : 0;
+      const extraPierce = host.rng() < host.stats.pierceChance + eff.pierceBonus + (host.readBuff?.('trueSightPierce') ?? 0) ? 1 : 0;
+      const shieldRing = spec.id === 'shield_bash' && deityRank > 0;
+      const projectileCount = shieldRing ? totalCount * Math.max(1, 1 + eff.targetsBonus) : totalCount;
       const staggerMs = reg?.stagger ? Math.round(reg.stagger * 1000) : 0;
 
-      for (let i = 0; i < totalCount; i++) {
+      for (let i = 0; i < projectileCount; i++) {
         const offset = totalCount === 1 ? 0 : (i - (totalCount - 1) / 2) * spread;
-        const angle = baseAngle + offset;
+        const angle = shieldRing ? i / projectileCount * Math.PI * 2 : baseAngle + offset;
         const launch = (): void => {
           host.spawnProjectile({
             skillId: spec.id,
@@ -2062,7 +1984,7 @@ export function executeActiveSkill(
             hitFlags,
           });
         };
-        if (i === 0 || staggerMs <= 0) launch();
+        if (shieldRing || i === 0 || staggerMs <= 0) launch();
         else host.scheduleAction(staggerMs * i, launch);
       }
 
@@ -2101,6 +2023,12 @@ export function executeActiveSkill(
             fromY: host.playerY,
           });
           host.emitFx(target.x, target.y, 40, `fx_${spec.id}`, 300);
+          if (spec.id === 'holy_light' && deityRank > 0) {
+            scheduleJudex(host, {
+              x: target.x, y: target.y, radius: (spec.splash ?? 80) * host.stats.areaMult * eff.areaFactor,
+              skillId: spec.id, rawDamage, element: spec.element,
+            }, deityRank);
+          }
         };
         if (i === 0 || gapMs <= 0) strike();
         else host.scheduleAction(gapMs * i, strike);
@@ -2139,6 +2067,9 @@ export function executeActiveSkill(
           element: spec.element,
           fx: `fx_${spec.id}`,
           hitFlags: zoneFlags,
+          wallSpin: spec.id === 'fire_wall' && deityRank > 0
+            ? { x: target.x, y: target.y, speed: Math.PI / 4 }
+            : undefined,
         });
       }
 

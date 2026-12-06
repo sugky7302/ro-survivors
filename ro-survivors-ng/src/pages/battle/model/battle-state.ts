@@ -524,6 +524,7 @@ export type BattleEvent =
       readonly skillId: string;
       readonly element?: string;
       readonly status?: 'poison' | 'burn' | 'bleed';
+      readonly part?: string;
     }
   | { readonly type: 'heal'; readonly x: number; readonly y: number; readonly amount: number }
   | {

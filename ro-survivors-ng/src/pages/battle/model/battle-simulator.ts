@@ -210,6 +210,7 @@ interface RuntimeZone {
   orbitAngle?: number;
   readonly orbitRadius?: number;
   readonly orbitSpeed?: number;
+  readonly wallSpin?: { readonly x: number; readonly y: number; readonly speed: number };
 }
 
 interface MutableDamageEntry {
@@ -1785,6 +1786,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       rng: this.rng,
 
       sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
+      deityRank: (skillId) => this.getSkillDeityEntry()?.item === skillId ? this.getSkillDeityRank() : 0,
+      readPlayerPosition: () => ({ x: this.playerX, y: this.playerY }),
+      readBuff: (id) => this.buffs.find((buff) => buff.id === id)?.value ?? 0,
+      spendBuff: (id) => this.spendBuff(id),
       findNearestEnemy: (maxRange) => this.findNearestEnemies(1, maxRange)[0] ?? null,
       findNearestEnemies: (count, maxRange) => this.findNearestEnemies(count, maxRange),
       findEnemiesInRadius: (x, y, radius) => this.findEnemiesInRadius(x, y, radius),
@@ -1797,6 +1802,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           monster: target,
           rawDamage: params.rawDamage,
           skillId: params.skillId,
+          part: params.part,
           isBasic: params.isBasic,
           element: params.element,
           hitFlags: params.hitFlags,
@@ -1849,6 +1855,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           orbitAngle: z.orbitAngle,
           orbitRadius: z.orbitRadius,
           orbitSpeed: z.orbitSpeed,
+          wallSpin: z.wallSpin,
         });
       },
 
@@ -2238,6 +2245,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     readonly monster: RuntimeMonster;
     readonly rawDamage: number;
     readonly skillId: string;
+    readonly part?: string;
     readonly isBasic: boolean;
     readonly element: string;
     readonly hitFlags?: SkillHitFlags;
@@ -2251,6 +2259,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const lowHp = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk);
     const talentDamageMult = evaluateDamageMultHooks({
       skillId: params.skillId,
+      part: params.part,
       isBasic: params.isBasic,
       element: params.element,
       nowSec: this.elapsedMs / 1000,
@@ -2289,12 +2298,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     if (result.amount <= 0) return;
 
-    this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, params.element);
+    this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, params.element, undefined, params.part);
     runHitHooks(
       this.buildTalentHookHost(buffs),
       this.toHitHookTarget(monster),
       result.amount,
-      { skillId: params.skillId, isBasic: params.isBasic, crit: result.crit },
+      { skillId: params.skillId, isBasic: params.isBasic, crit: result.crit, part: params.part },
     );
     if (result.lifestealHeal > 0) {
       this.healPlayer(result.lifestealHeal, false);
@@ -2332,6 +2341,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     skillId: string,
     element?: string,
     status?: 'poison' | 'burn' | 'bleed',
+    part?: string,
   ): void {
     if (monster.dead || amount <= 0) return;
     const clampedDamage = Math.min(monster.hp, amount);
@@ -2339,7 +2349,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     monster.hitFlashMs = 120;
 
     const killed = monster.hp <= 0;
-    this.recordSkillDamage(skillId, status ?? 'Golpe', clampedDamage, amount, killed);
+    this.recordSkillDamage(skillId, part ?? status ?? 'Golpe', clampedDamage, amount, killed);
 
     this.events.push({
       type: 'damage',
@@ -2351,6 +2361,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       skillId,
       element,
       status,
+      ...(part ? { part } : {}),
     });
 
     if (killed) {
@@ -2571,6 +2582,15 @@ export class DefaultBattleSimulator implements BattleSimulator {
         z.orbitAngle += (z.orbitSpeed ?? 2.8) * dtSec;
         z.x = this.playerX + Math.cos(z.orbitAngle) * z.orbitRadius;
         z.y = this.playerY + Math.sin(z.orbitAngle) * z.orbitRadius;
+      }
+
+      if (z.wallSpin) {
+        const { x, y, speed } = z.wallSpin;
+        const dx = z.x - x;
+        const dy = (z.y - y) / 0.75;
+        const angle = speed * dtSec;
+        z.x = x + dx * Math.cos(angle) - dy * Math.sin(angle);
+        z.y = y + (dx * Math.sin(angle) + dy * Math.cos(angle)) * 0.75;
       }
 
       z.tickAccMs += dtMs;

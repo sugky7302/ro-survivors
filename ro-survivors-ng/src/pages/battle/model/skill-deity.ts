@@ -86,6 +86,29 @@ export function computeSkillDeityMod(skillId: string, rank: number): SkillDeityM
   const hit: Record<string, number | boolean | string | undefined> = {};
 
   switch (skillId) {
+    case 'arrow_shower':
+    case 'arrow_rain':
+    case 'holy_light':
+      mod.dmg += 0.15 * rank;
+      mod.area += 0.1 + 0.02 * rank;
+      break;
+    case 'heal':
+      mod.dmg += 0.15 * rank;
+      break;
+    case 'fan_of_knives':
+      mod.dmg += 0.15 * rank;
+      mod.count += addHalfCeil(rank);
+      break;
+    case 'decrease_agi':
+      mod.cd += 0.1 * rank;
+      mod.area += 0.15 + 0.03 * rank;
+      break;
+    case 'concentration':
+      break;
+    case 'blessing':
+      mod.cd += 0.12 * rank;
+      mod.duration += 0.25 + 0.25 * rank;
+      break;
     case 'bash':
       mod.dmg += 0.2 * rank;
       mod.targets += addTargetStep(rank);

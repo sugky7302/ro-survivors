@@ -1,0 +1,133 @@
+import type { BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry } from './battle-state';
+import type { ActiveBuffSnapshot } from './damage-pipeline';
+import type { SkillHitFlags } from './data/skill-specs.data';
+import type { BattleDerivedPower } from './player-init';
+
+/** 內部可變主動技能槽位執行期資料 */
+export interface RuntimeSkillSlot {
+  readonly id: string;
+  readonly isBasic: boolean;
+  /** 局內升級階級，對應原作 rank。 */
+  level: number;
+  cooldownMs: number;
+  maxCooldownMs: number;
+  castingMs: number;
+  castingTotalMs: number;
+  echoDelayMs: number;
+  echoAimX: number;
+  echoAimY: number;
+  mods: BattleSkillModDelta;
+  history: BattleSkillUpgradeEntry[];
+  casts: number;
+}
+
+/** 供技能執行器讀取的精簡怪物目標描述 */
+export interface SkillTargetRef {
+  readonly id: number;
+  readonly defId: string;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly isBoss: boolean;
+  readonly isElite: boolean;
+  readonly dead: boolean;
+}
+
+/** 技能施放時回調給主模擬器的純動作介面（新增鉤子均為選用，維持向後相容） */
+export interface SkillExecutionHost {
+  readonly playerX: number;
+  readonly playerY: number;
+  readonly playerHp: number;
+  readonly playerMaxHp: number;
+  readonly facingX: number;
+  readonly facingY: number;
+  readonly aimX: number;
+  readonly aimY: number;
+  readonly stats: BattlePlayerStats;
+  readonly derived: BattleDerivedPower;
+  readonly buffs: ActiveBuffSnapshot;
+  readonly easyMode: boolean;
+  readonly rng: () => number;
+
+  findNearestEnemy(maxRange: number): SkillTargetRef | null;
+  findNearestEnemies(count: number, maxRange: number): SkillTargetRef[];
+  findEnemiesInRadius(x: number, y: number, radius: number): SkillTargetRef[];
+  findRandomEnemies(count: number, maxRange: number): SkillTargetRef[];
+
+  dealDirectDamage(params: {
+    readonly targetId: number;
+    readonly rawDamage: number;
+    readonly skillId: string;
+    readonly part?: string;
+    readonly isBasic: boolean;
+    readonly element: string;
+    readonly hitFlags?: SkillHitFlags;
+    readonly fromX: number;
+    readonly fromY: number;
+  }): void;
+
+  spawnProjectile(params: {
+    readonly skillId: string;
+    readonly isBasic: boolean;
+    readonly x: number;
+    readonly y: number;
+    readonly vx: number;
+    readonly vy: number;
+    readonly radius: number;
+    readonly ttlMs: number;
+    readonly pierce: number;
+    readonly rawDamage: number;
+    readonly element: string;
+    readonly fx: string;
+    readonly hitFlags?: SkillHitFlags;
+    readonly returning?: boolean;
+  }): void;
+
+  spawnZone(params: {
+    readonly skillId: string;
+    readonly kind: 'aoe' | 'ground' | 'aura' | 'orbit' | 'totem' | 'wall';
+    readonly x: number;
+    readonly y: number;
+    readonly radius: number;
+    readonly ttlMs: number;
+    readonly tickMs: number;
+    readonly rawDamagePerTick: number;
+    readonly healPerTick?: number;
+    readonly element: string;
+    readonly fx: string;
+    readonly hitFlags?: SkillHitFlags;
+    readonly orbitAngle?: number;
+    readonly orbitRadius?: number;
+    readonly orbitSpeed?: number;
+    readonly wallSpin?: { readonly x: number; readonly y: number; readonly speed: number };
+  }): void;
+
+  applyBuff(id: string, value: number, durationMs: number, stacks?: number): void;
+  healPlayer(amount: number): void;
+  grantShield(amount: number): void;
+  emitSkillCast(skillId: string, dirX: number, dirY: number, isCast: boolean): void;
+  emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
+  emitSfx(sound: string, volume?: number): void;
+  scheduleAction(delayMs: number, fn: () => void): void;
+
+  // 選用進階回調（供 Steal Coin / Greed / Grand Cross / Signum Crucis / Detecting / Vending / ha.cast 接線）
+  grantZeny?(amount: number): void;
+  consumeSelfHp?(amount: number): void;
+  applySignum?(targetId: number, value: number, durationSec: number, burst: number): void;
+  applyDetectMark?(targetId: number, value: number, durationSec: number): void;
+  applyVendMark?(targetId: number, durationSec: number): void;
+  onSkillCastComplete?(skillId: string): void;
+  sharedSkillUpgrades?(slot: RuntimeSkillSlot): SkillUpgrades;
+  deityRank?(skillId: string): number;
+  readPlayerPosition?(): { readonly x: number; readonly y: number };
+  readBuff?(id: string): number;
+  spendBuff?(id: string): boolean;
+}
+
+export interface SkillUpgrades {
+  readonly rank: number;
+  readonly up: BattleSkillModDelta;
+}
+
