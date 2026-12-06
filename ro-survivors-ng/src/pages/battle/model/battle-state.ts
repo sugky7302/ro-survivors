@@ -545,7 +545,7 @@ export type BattleEvent =
       readonly targetX?: number;
       readonly targetY?: number;
     }
-  | { readonly type: 'sfx'; readonly sound: string; readonly volume?: number }
+  | { readonly type: 'sfx'; readonly sound: string; readonly volume?: number; readonly limit?: number }
   | {
       readonly type: 'speech';
       readonly x: number;

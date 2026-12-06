@@ -12,6 +12,7 @@ export class GameAudio {
   private disposed = false;
   private ctx: AudioContext | null = null;
   private readonly gains = new Map<'music' | 'sfx' | 'ambient' | 'ui', GainNode>();
+  private readonly activeVoices = new Map<string, number>();
   private bgm: HTMLAudioElement | null = null;
   private currentBgm: BgmId | null = null;
   private readonly bufferCache = new Map<string, AudioBuffer>();
@@ -73,16 +74,55 @@ export class GameAudio {
     }
   }
 
-  /** 播放一個 SFX（依 URL 載入並解碼）。 */
-  async playSfx(url: string, group: Exclude<AudioGroup, 'master' | 'music'> = 'sfx'): Promise<void> {
+  /** 播放一個 SFX（依 URL 載入並解碼）。
+   * 照原作 `playAt`：`volume` 套 GainNode、`limit` 為同一音效同時播放上限（預設 4，結束時減一）、`pan` 為立體聲平移。 */
+  async playSfx(
+    url: string,
+    options:
+      | Exclude<AudioGroup, 'master' | 'music'>
+      | {
+          readonly volume?: number;
+          readonly limit?: number;
+          readonly pan?: number;
+          readonly group?: Exclude<AudioGroup, 'master' | 'music'>;
+        } = 'sfx',
+  ): Promise<void> {
+    const opts = typeof options === 'string' ? { group: options } : options;
+    const { volume = 1, limit = 4, pan = 0, group = 'sfx' } = opts;
     if (this.disposed || this.muted) return;
     this.unlock();
     if (!this.ctx) return;
+
+    // 上限檢查（原作 `const l=this.voices.get(e)??0; if(l>=s) return`）
+    if ((this.activeVoices.get(url) ?? 0) >= limit) return;
+
     const buffer = await this.loadBuffer(url).catch(() => null);
     if (!buffer || this.disposed || this.muted) return;
+    if ((this.activeVoices.get(url) ?? 0) >= limit) return;
+    this.activeVoices.set(url, (this.activeVoices.get(url) ?? 0) + 1);
+
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
-    source.connect(this.gains.get(group) ?? this.ctx.destination);
+    const groupGain = this.gains.get(group) ?? this.ctx.destination;
+    let node: AudioNode = groupGain;
+    if (volume !== 1) {
+      const gain = this.ctx.createGain();
+      gain.gain.value = volume;
+      gain.connect(groupGain);
+      node = gain;
+    }
+    if (pan !== 0 && typeof this.ctx.createStereoPanner === 'function') {
+      const panner = this.ctx.createStereoPanner();
+      panner.pan.value = pan;
+      panner.connect(node);
+      node = panner;
+    }
+    source.connect(node);
+    source.onended = () => {
+      const count = this.activeVoices.get(url) ?? 0;
+      if (count <= 1) this.activeVoices.delete(url);
+      else this.activeVoices.set(url, count - 1);
+    };
     source.start();
   }
 
