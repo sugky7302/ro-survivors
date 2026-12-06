@@ -1,4 +1,5 @@
 /** 戰鬥 HUD 的 view 型別（本 widget 自行定義，不匯入 @pages）。 */
+import type { TranslationArgs } from '@shared/lib/i18n';
 
 export interface SkillCooldownView {
   readonly id: string;
@@ -32,6 +33,19 @@ export interface RunItemHudView {
   readonly icon: string;
   /** 升級數（原作 `+${s.vals.length - 1}`）。 */
   readonly level: number;
+}
+
+/** 原作 df() 的固定槽位。由戰鬥頁面依原作順序提供。 */
+export interface RunItemSlotHudView {
+  readonly slot: 'potion' | 'elixir' | 'blessing' | 'dish' | 'deity' | 'skill';
+  readonly nameKey: string;
+  readonly nameArgs?: TranslationArgs;
+  readonly itemId: string | null;
+  readonly icon: string;
+  readonly quality: number | null;
+  readonly qualityCls: string;
+  readonly level: number;
+  readonly state: 'filled' | 'empty' | 'pending' | 'locked' | 'hidden';
 }
 
 export interface BossHudView {
@@ -88,6 +102,8 @@ export interface BattleHudView {
   readonly skills: readonly SkillCooldownView[];
   /** 小地圖資料（null 表示不顯示）。 */
   readonly minimap: MinimapView | null;
+  /** 提供時以固定槽位取代舊有的道具列。 */
+  readonly runItemSlotViews?: readonly RunItemSlotHudView[];
   /** 局內道具（無資料時不顯示）。 */
   readonly runItems?: readonly RunItemHudView[];
   /** 已填充槽位數。 */

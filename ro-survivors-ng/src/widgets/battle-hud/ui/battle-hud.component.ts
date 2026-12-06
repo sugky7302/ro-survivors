@@ -101,7 +101,35 @@ const MAX_BOSS_ROWS = 6;
         }
       </div>
 
-      @if ((view().runItems?.length ?? 0) > 0) {
+      @let fixedSlots = visibleRunItemSlots();
+      @if (fixedSlots) {
+        @if (fixedSlots.length) {
+          <div class="runitems" data-testid="hud-runitems">
+            @for (slot of fixedSlots; track slot.slot) {
+              @let label = slot.nameKey | translate: slot.nameArgs;
+              @switch (slot.state) {
+                @case ('filled') {
+                  <div class="run-slot" [class]="slot.qualityCls" [attr.data-item]="slot.slot"
+                    [attr.data-slot]="slot.slot" [title]="label">
+                    @if (slot.icon) { <img [src]="slot.icon" alt="" /> }
+                    <span class="lvl">+{{ slot.level }}</span>
+                  </div>
+                }
+                @case ('empty') {
+                  <div class="run-slot empty" [attr.data-slot]="slot.slot" [title]="label"><span>+</span></div>
+                }
+                @case ('pending') {
+                  <button class="run-slot empty pending" type="button" [attr.data-slot]="slot.slot"
+                    [title]="label" [attr.aria-label]="label" (click)="pickDeity.emit()"><span>!</span></button>
+                }
+                @case ('locked') {
+                  <div class="run-slot empty locked" [attr.data-slot]="slot.slot" [title]="label"><span>🔒</span></div>
+                }
+              }
+            }
+          </div>
+        }
+      } @else if ((view().runItems?.length ?? 0) > 0) {
         <div class="runitems" data-testid="hud-runitems">
           @for (item of view().runItems!; track item.id) {
             <div class="run-slot" [attr.data-item]="item.id" [title]="item.id | translate">
@@ -206,12 +234,25 @@ const MAX_BOSS_ROWS = 6;
       .mm-zoom { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 3px; }
       .mm-zoom button { width: 20px; height: 20px; line-height: 1; border: 1px solid #5b7fd4; border-radius: 5px; background: rgb(10 16 32 / 72%); color: #fff; cursor: pointer; }
       .runitems { position: absolute; left: 50%; bottom: 86px; transform: translate(-50%); display: flex; gap: 4px; pointer-events: auto; }
-      .run-slot { position: relative; width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
-        background: var(--ro-slot, #eef2fa); border: 1px solid var(--ro-slot-border, #6b7ba8); box-shadow: inset 0 1px #fff; }
+      .run-slot { position: relative; box-sizing: border-box; width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+        padding: 0; background: var(--ro-slot, #eef2fa); border: 1px solid var(--ro-slot-border, #6b7ba8); box-shadow: inset 0 1px #fff; }
       .run-slot.empty { background: #ffffff80; border: 1px dashed #a9b4d2; box-shadow: none; }
       .run-slot.empty span { color: #a9b4d2; font-size: 15px; font-weight: 800; }
+      .run-slot.r1 { border-color: #3cc25c; }
+      .run-slot.r2 { border-color: #4a82e6; }
+      .run-slot.r3 { border-color: #a050e0; }
+      .run-slot.r4 { border-color: #f08a20; box-shadow: inset 0 1px #fff, 0 0 6px #f08a208c; }
+      .run-slot.r5 { border-color: #e0394f; box-shadow: inset 0 1px #fff, 0 0 6px #e0394f8c; }
+      .run-slot.empty.pending { cursor: pointer; border: 1px solid #a07ae0; background: #f3ecff; box-shadow: 0 0 6px #a07ae0b3; }
+      .run-slot.pending span { color: #7a4fd0; font-size: 17px; font-weight: 900; }
+      .run-slot.locked span { font-size: 13px; filter: grayscale(1); opacity: .6; }
       .run-slot img { width: 24px; height: 24px; image-rendering: pixelated; }
       .run-slot .lvl { position: absolute; right: 1px; bottom: 0; font-size: 11px; font-weight: 900; color: #fff; text-shadow: 0 1px 0 #000; }
+      @media (max-width: 720px), (max-height: 500px) {
+        .runitems { bottom: 72px; gap: 3px; }
+        .run-slot { width: 28px; height: 28px; border-radius: 8px; }
+        .run-slot img { width: 20px; height: 20px; }
+      }
     `,
   ],
 })
@@ -219,6 +260,11 @@ export class BattleHudComponent {
   readonly view = input.required<BattleHudView>();
   /** 按下累積升級按鈕（原作 `pressBank`）。 */
   readonly bank = output<void>();
+  readonly pickDeity = output<void>();
+
+  protected readonly visibleRunItemSlots = computed(() =>
+    this.view().runItemSlotViews?.filter((slot) => slot.state !== 'hidden'),
+  );
 
   protected readonly hiddenBossCount = computed(() => {
     const count = this.view().bosses?.length ?? 0;

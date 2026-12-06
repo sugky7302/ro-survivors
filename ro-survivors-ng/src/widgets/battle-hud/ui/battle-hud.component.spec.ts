@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { TranslateService } from '@shared/lib/i18n';
 import { BattleHudComponent } from './battle-hud.component';
-import type { BattleHudView } from '../model/battle-hud.view';
+import type { BattleHudView, RunItemSlotHudView } from '../model/battle-hud.view';
 
 function view(): BattleHudView {
   return {
@@ -74,6 +74,88 @@ describe('BattleHudComponent 戰鬥狀態', () => {
 
   it('局內道具無資料時不顯示 runitems', async () => {
     const fixture = await render({ runItems: [] });
+    expect(fixture.nativeElement.querySelector('[data-testid="hud-runitems"]')).toBeNull();
+  });
+
+  const emptySlot = (slot: RunItemSlotHudView['slot'], nameKey: string): RunItemSlotHudView => ({
+    slot, nameKey, itemId: null, icon: '', quality: null, qualityCls: '', level: 0, state: 'empty',
+  });
+
+  it('df() 依六個固定槽位順序顯示品質、+等級、空格與鎖定說明', async () => {
+    const runItemSlotViews: RunItemSlotHudView[] = [
+      {
+        ...emptySlot('potion', 'Poción'), state: 'filled', itemId: 'potion',
+        icon: 'assets/items/501.png', quality: 3, qualityCls: 'r3', level: 2,
+      },
+      emptySlot('elixir', 'Elixir'),
+      {
+        ...emptySlot('blessing', 'Bendición'), state: 'filled', itemId: 'blessing',
+        icon: 'assets/items/656.png', quality: 1, qualityCls: 'r1',
+      },
+      emptySlot('dish', 'Plato'),
+      emptySlot('deity', 'Artefacto'),
+      {
+        ...emptySlot('skill', 'Deity: se elige al llegar a Nv {n}'),
+        state: 'locked', nameArgs: { n: 20 },
+      },
+    ];
+    const fixture = await render({
+      runItemSlotViews,
+      runItems: [{ id: 'legacy', icon: '', level: 1 }],
+      runItemMaxSlots: 7,
+    });
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const slots = [...root.querySelectorAll<HTMLElement>('.run-slot')];
+    expect(slots.map((slot) => slot.dataset['slot'])).toEqual([
+      'potion', 'elixir', 'blessing', 'dish', 'deity', 'skill',
+    ]);
+    expect(slots[0].classList.contains('r3')).toBe(true);
+    expect(slots[0].querySelector('img')?.getAttribute('src')).toBe('assets/items/501.png');
+    expect(slots[0].querySelector('.lvl')?.textContent).toBe('+2');
+    expect(slots[1].classList.contains('empty')).toBe(true);
+    expect(slots[1].textContent?.trim()).toBe('+');
+    expect(slots[1].title).toBe('秘藥');
+    expect(slots[2].querySelector('.lvl')?.textContent).toBe('+0');
+    expect(slots[5].matches('div.locked')).toBe(true);
+    expect(slots[5].textContent?.trim()).toBe('🔒');
+    expect(slots[5].title).toBe('神祇：達到 Lv 20 時選擇');
+  });
+
+  it('df() 的待選神祇槽顯示可按的 !，按一下輸出 pickDeity，隱藏時移除整格', async () => {
+    const pendingSlot: RunItemSlotHudView = {
+      ...emptySlot('skill', 'Elige tu Deity'), state: 'pending',
+    };
+    const baseSlots = [emptySlot('potion', 'Poción')];
+    const fixture = await render({ runItemSlotViews: [...baseSlots, pendingSlot] });
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const picks: void[] = [];
+    fixture.componentInstance.pickDeity.subscribe((value) => picks.push(value));
+    const pending = root.querySelector<HTMLButtonElement>('button.pending[data-slot="skill"]')!;
+    expect(pending.title).toBe('選擇你的神祇');
+    expect(pending.getAttribute('aria-label')).toBe(pending.title);
+    expect(pending.textContent?.trim()).toBe('!');
+    pending.click();
+    expect(picks).toEqual([undefined]);
+
+    fixture.componentRef.setInput('view', {
+      ...view(), runItemSlotViews: [...baseSlots, { ...pendingSlot, state: 'hidden' }],
+    } satisfies BattleHudView);
+    fixture.detectChanges();
+    expect(root.querySelector('[data-slot="skill"]')).toBeNull();
+    expect(root.querySelectorAll('.run-slot')).toHaveLength(1);
+  });
+
+  it('固定道具列明確提供空陣列時，仍以固定道具列為準', async () => {
+    const fixture = await render({
+      runItemSlotViews: [],
+      runItems: [{ id: 'potion', icon: 'assets/items/501.png', level: 2 }],
+      runItemSlots: 1,
+      runItemMaxSlots: 5,
+    });
     expect(fixture.nativeElement.querySelector('[data-testid="hud-runitems"]')).toBeNull();
   });
 
