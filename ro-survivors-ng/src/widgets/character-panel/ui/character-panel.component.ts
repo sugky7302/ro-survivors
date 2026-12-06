@@ -6,6 +6,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ViewEncapsulation,
   computed,
   inject,
   input,
@@ -90,6 +91,7 @@ import { TalentsTabComponent } from './talents-tab.component';
 @Component({
   selector: 'ro-character-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
   providers: [OverlayService],
   imports: [
     OverlayHostComponent,
@@ -112,6 +114,7 @@ import { TalentsTabComponent } from './talents-tab.component';
   template: `
     <ro-window
       class="panel-window"
+      [class.cp-fixed-actions]="activeTab() === 'stats' || activeTab() === 'talents'"
       [windowTitle]="panelTitle()"
       [closable]="true"
       [closeLabel]="'Cerrar' | translate"
@@ -261,128 +264,7 @@ import { TalentsTabComponent } from './talents-tab.component';
     }
     <ro-overlay-host class="panel-overlays" />
   `,
-  styles: `
-    :host {
-      display: block;
-    }
-
-    .panel-overlays {
-      position: relative;
-      z-index: 60;
-    }
-
-    .panel-window {
-      width: min(960px, calc((100vw - 24px) / var(--ui, 1)));
-      height: min(920px, calc(94dvh / var(--ui, 1)));
-    }
-
-    .cp-header {
-      display: grid;
-      grid-template-columns: auto 1fr auto auto;
-      align-items: center;
-      gap: 6px 12px;
-      margin-bottom: 10px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: #fff;
-      border: 1px solid var(--ro-line);
-    }
-
-    .cp-lv {
-      color: var(--ro-blue-2);
-      font-size: var(--fs-md);
-      font-weight: 900;
-      white-space: nowrap;
-    }
-
-    .cp-exp {
-      height: 10px;
-      background: var(--ro-panel-2);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--ro-line);
-    }
-
-    .bar.exp > div {
-      height: 100%;
-      background: linear-gradient(90deg, #3a5bb4, #6f8fd8 70%, #b3c9f7);
-    }
-
-    .bar.exp.job > div {
-      background: linear-gradient(90deg, #2f9a68, #48c58a 70%, #a3edc4);
-    }
-
-    .exp-text {
-      font-size: var(--fs-sm);
-      font-weight: 800;
-      color: var(--ro-muted);
-      white-space: nowrap;
-    }
-
-    .points-pill {
-      font-weight: 800;
-      font-size: var(--fs-xs);
-      padding: 2px 10px;
-      border-radius: 10px;
-      white-space: nowrap;
-      color: #2f5fbf;
-      background: #e6eeff;
-      border: 1px solid #bccdf2;
-    }
-
-    .points-pill.none {
-      color: var(--ro-muted);
-      background: var(--ro-panel-2);
-      border-color: var(--ro-line);
-    }
-
-    .cp-tabrow {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .gs-total {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 6px;
-      padding: 4px 12px;
-      border-radius: 10px;
-      background: #fff;
-      border: 1px solid var(--ro-line);
-      font-size: var(--fs-xs);
-      color: var(--ro-muted);
-    }
-
-    .gs-total b {
-      color: var(--ro-blue-3);
-      font-size: var(--fs-md);
-      font-weight: 900;
-    }
-
-    .cp-tab-body {
-      min-height: 280px;
-    }
-
-
-    .socket-only-host {
-      display: contents;
-    }
-
-    .cp-foot {
-      border-top: 1px solid var(--ro-line);
-      margin-top: auto;
-    }
-
-    @media (max-width: 640px) {
-      .cp-header {
-        grid-template-columns: auto 1fr;
-      }
-    }
-  `,
+  styleUrl: './character-panel.component.css',
 })
 export class CharacterPanelComponent {
   private readonly overlay = inject(OverlayService);

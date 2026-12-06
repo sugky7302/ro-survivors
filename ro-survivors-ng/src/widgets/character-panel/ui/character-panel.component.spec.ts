@@ -197,10 +197,71 @@ describe('CharacterPanelComponent', () => {
     const root: HTMLElement = fixture.nativeElement;
     const points = () => root.querySelector('.radar-fill')?.getAttribute('points');
     const before = points();
-    click(fixture, '[data-stat="str"] button:last-child');
+    click(fixture, '#cp-prim button[aria-label="+ STR"]');
     expect(points()).not.toBe(before);
-    click(fixture, '[data-stat="str"] button:first-of-type');
+    click(fixture, '#cp-prim button[aria-label="− STR"]');
     expect(points()).toBe(before);
+  });
+
+  it('狀態分頁顯示雷達頂點、緊湊配點按鈕、兩欄清單及捲動區外的重置列', () => {
+    const { fixture } = createFixture({ level: 2, equipped: { weapon: 'w1' } }, {
+      inventory: [{ uid: 'w1', itemId: 1104, cards: [], affixes: [{ stat: 'str', value: 3 }] }],
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    selectTab(fixture, 5);
+
+    const radar = root.querySelector('#cp-radar')!;
+    const compactText = (node: Element | null) => node?.textContent?.replace(/\s+/g, ' ').trim();
+    expect(radar.querySelectorAll('.radar-label')).toHaveLength(6);
+    const str = radar.querySelector('.radar-label[data-stat="str"]')!;
+    expect(compactText(str)).toMatch(/^STR\s*1\s*\+3$/);
+    expect(compactText(radar.querySelector('.radar-scale'))).toContain('0–20');
+    expect(compactText(root.querySelector('.status-left b'))).toBe('51');
+
+    const row = root.querySelector('#cp-prim [data-stat="str"]')!;
+    expect(Array.from(row.querySelectorAll('button.small'), compactText)).toEqual(['−', '+']);
+    expect(compactText(row.querySelector('.prim-cost'))).toMatch(/ 2$/);
+    expect(root.querySelectorAll('#cp-derived .derived-item:has(> dt + dd)')).toHaveLength(9);
+    expect(root.querySelectorAll('#cp-stats.stat-strip .stat-chip')).toHaveLength(17);
+
+    const reset = root.querySelector('.cp-tab-scroll + .cp-reset-row')!;
+    expect(reset.querySelector('.muted')?.textContent).toContain('10');
+    expect(reset.querySelector('#cp-stat-reset')).toBeTruthy();
+    expect(root.querySelector('.panel-window.cp-fixed-actions > .cp-foot')).toBeTruthy();
+  });
+
+  it('一轉天賦樹上方顯示已花點數及鎖定的二轉按鈕，重置列放在捲動區外', () => {
+    const { fixture } = createFixture({ jobLevel: 3, talents: { 'swordsman.0.tempered': 2 } });
+    const root: HTMLElement = fixture.nativeElement;
+    selectTab(fixture, 6);
+
+    const [firstJob, secondJob] = root.querySelectorAll<HTMLButtonElement>('.tree-jobs > button');
+    expect(firstJob.getAttribute('aria-pressed')).toBe('true');
+    expect(firstJob.querySelector('.pts-tag')?.textContent?.trim()).toBe('2/3');
+    expect(secondJob.disabled).toBe(true);
+    expect(secondJob.querySelector('.tree-lock')?.textContent).toBe('🔒');
+    expect(firstJob.parentElement?.nextElementSibling?.tagName).toBe('RO-TALENT-TREE-BOARD');
+
+    const reset = root.querySelector('.cp-tab-scroll + .cp-reset-row')!;
+    expect(reset.querySelector('.muted')?.textContent?.trim()).toBeTruthy();
+    expect(reset.querySelector<HTMLButtonElement>('#cp-reset')?.disabled).toBe(false);
+    expect(root.querySelector('.panel-window.cp-fixed-actions > .cp-foot')).toBeTruthy();
+  });
+
+  it('重置素質可以點擊，且只在已配點時更新角色', () => {
+    const { fixture } = createFixture();
+    const root: HTMLElement = fixture.nativeElement;
+    const events = bindChanges(fixture);
+    selectTab(fixture, 5);
+
+    expect(root.querySelector<HTMLButtonElement>('#cp-stat-reset')?.disabled).toBe(false);
+    click(fixture, '#cp-stat-reset');
+    expect(events).toHaveLength(0);
+
+    click(fixture, '#cp-prim button[aria-label="+ STR"]');
+    expect(events[0].character.stats.str).toBe(2);
+    click(fixture, '#cp-stat-reset');
+    expect(events[1].character.stats).toEqual(initialStats());
   });
 
   it('C8 已二轉角色確認選擇一條專精分支，立即鎖定其餘兩條', async () => {

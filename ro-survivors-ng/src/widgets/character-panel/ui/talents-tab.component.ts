@@ -33,70 +33,72 @@ import { RoButtonDirective } from '@shared/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TalentTreeBoardComponent, RoButtonDirective, TranslatePipe],
   template: `
-    @if (lineageJobs().length > 1) {
-      <div class="job-switch">
+    <div class="cp-tab-scroll">
+      <div class="job-switch tree-jobs">
         @for (jobId of lineageJobs(); track jobId) {
           <button
             type="button"
             class="pill-btn"
             [class.active]="activeJobId() === jobId"
-            [class.locked]="isJobLocked(jobId)"
+            [attr.aria-pressed]="activeJobId() === jobId"
             (click)="activeJobId.set(jobId)"
           >
-            <span>{{ jobId | translate }}</span>
-            @if (isJobLocked(jobId)) {
-              <span class="tree-lock" aria-hidden="true">🔒</span>
-            } @else {
-              <span class="pts-tag">
-                {{ spentFor(jobId) }} / {{ budgetFor(jobId) }}
-              </span>
-            }
+            <span>{{ jobLabel(jobId) | translate }}</span>
+            <span class="pts-tag">{{ spentFor(jobId) }}/{{ budgetFor(jobId) }}</span>
+          </button>
+        }
+        @if (showLockedPromotion()) {
+          <button type="button" class="pill-btn locked" disabled>
+            <span>{{ '2nd job' | translate }}</span>
+            <span class="tree-lock" aria-hidden="true">🔒</span>
           </button>
         }
       </div>
-    }
 
-    <ro-talent-tree-board
-      [treeJobId]="activeJobId()"
-      [currentJobId]="currentJob()"
-      [jobLevel]="character().jobLevel"
-      [allocations]="character().talents"
-      [lockedSpec]="effectiveLockedSpec()"
-      [requireSpecialization]="isSpecializationTree()"
-      [equippedWeaponType]="equippedWeaponType()"
-      [hasShield]="hasShield()"
-      instanceId="cp-tt"
-      (nodeAllocate)="allocateTalent.emit($event)"
-      (nodeDeallocate)="deallocateTalent.emit($event)"
-      (selectSpecialization)="chooseSpec.emit($event)"
-    />
+      <ro-talent-tree-board
+        [treeJobId]="activeJobId()"
+        [currentJobId]="currentJob()"
+        [jobLevel]="character().jobLevel"
+        [allocations]="character().talents"
+        [lockedSpec]="effectiveLockedSpec()"
+        [requireSpecialization]="isSpecializationTree()"
+        [equippedWeaponType]="equippedWeaponType()"
+        [hasShield]="hasShield()"
+        instanceId="cp-tt"
+        (nodeAllocate)="allocateTalent.emit($event)"
+        (nodeDeallocate)="deallocateTalent.emit($event)"
+        (selectSpecialization)="chooseSpec.emit($event)"
+      />
+    </div>
 
     <div class="btn-row cp-reset-row">
       <span class="muted">
         {{ 'Clic: añadir punto · Clic derecho: quitar' | translate }}
       </span>
-      <span class="spacer"></span>
-      @if (showSpecReset()) {
+      <div class="cp-reset-actions">
+        @if (showSpecReset()) {
+          <button
+            type="button"
+            roButton
+            size="small"
+            data-testid="reset-specialization"
+            (click)="resetSpec.emit()"
+          >
+            {{ 'Reiniciar especialización' | translate }} ({{ specResetCost }} Kafra)
+          </button>
+        }
         <button
           type="button"
           roButton
           size="small"
-          data-testid="reset-specialization"
-          (click)="resetSpec.emit()"
+          id="cp-reset"
+          data-testid="reset-talents"
+          [disabled]="spentInActiveJob() === 0"
+          (click)="resetTalents.emit(activeJobId())"
         >
-          {{ 'Reiniciar especialización' | translate }} ({{ specResetCost }} Kafra)
+          {{ 'Reiniciar talentos' | translate }}
         </button>
-      }
-      <button
-        type="button"
-        roButton
-        size="small"
-        data-testid="reset-talents"
-        [disabled]="spentInActiveJob() === 0"
-        (click)="resetTalents.emit(activeJobId())"
-      >
-        {{ 'Reiniciar talentos' | translate }}
-      </button>
+      </div>
     </div>
   `,
   styles: `
@@ -112,20 +114,21 @@ import { RoButtonDirective } from '@shared/ui';
       align-items: center;
       gap: 6px;
       border: 1px solid var(--ro-line);
-      background: #fff;
+      background: linear-gradient(#fff, #e2e8f7);
       color: var(--ro-text);
       font: inherit;
       font-size: var(--fs-sm);
       font-weight: 800;
-      padding: 4px 12px;
-      border-radius: 999px;
+      padding: 5px 12px;
+      border-radius: var(--radius-btn-sm);
+      box-shadow: 0 2px #bcc7e6;
       cursor: pointer;
     }
 
     .pill-btn.active {
-      background: var(--ro-blue-2);
-      border-color: var(--ro-blue-3);
-      color: #fff;
+      background: linear-gradient(#edf4ff, #b4caf2);
+      border-color: var(--ro-blue-2);
+      color: var(--ro-blue-3);
     }
 
     .pts-tag {
@@ -137,14 +140,9 @@ import { RoButtonDirective } from '@shared/ui';
       font-size: var(--fs-xs);
     }
 
-    .pill-btn.locked {
+    .pill-btn:disabled {
       opacity: 0.7;
-    }
-
-    .cp-reset-row {
-      margin-top: 10px;
-      align-items: center;
-      flex-wrap: wrap;
+      cursor: default;
     }
 
     .muted {
@@ -168,6 +166,7 @@ export class TalentsTabComponent {
 
   readonly currentJob = computed(() => this.character().promotion ?? this.character().job);
   readonly lineageJobs = computed(() => getJobLineage(this.currentJob()));
+  readonly showLockedPromotion = computed(() => TALENT_JOB_META[this.currentJob()]?.rank === 1);
 
   constructor() {
     effect(() => {
@@ -214,8 +213,8 @@ export class TalentsTabComponent {
     return getTotalSpentPoints(this.character().talents, jobId);
   }
 
-  isJobLocked(jobId: string): boolean {
+  jobLabel(jobId: string): string {
     const job = getJob(jobId as JobId);
-    return !!job && job.rank >= 2 && this.character().promotion !== jobId;
+    return (this.character().look.gender === 'f' ? job?.nameF : undefined) ?? job?.name ?? jobId;
   }
 }

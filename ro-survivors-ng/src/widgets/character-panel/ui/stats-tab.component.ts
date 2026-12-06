@@ -47,131 +47,154 @@ interface DerivedRowVm {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RoButtonDirective, TranslatePipe],
   template: `
-    <div class="status-layout">
-      <section class="status-box">
-        <div class="box-title">{{ 'Estadísticas' | translate }}</div>
+    <div class="cp-tab-scroll">
+      <div class="status-layout">
+        <section class="status-box">
+          <div class="box-title">{{ 'Estadísticas' | translate }}</div>
 
-        <div class="radar">
-          <svg viewBox="0 0 200 180" aria-hidden="true">
-            <polygon [attr.points]="gridPolygon(1)" class="radar-grid" />
-            <polygon [attr.points]="gridPolygon(2 / 3)" class="radar-grid" />
-            <polygon [attr.points]="gridPolygon(1 / 3)" class="radar-grid" />
-            <polygon [attr.points]="valuePolygon(true)" class="radar-total" />
-            <polygon [attr.points]="valuePolygon()" class="radar-fill" />
-            @for (axis of radarLabels(); track axis.stat) {
-              <text [attr.x]="axis.x" [attr.y]="axis.y" class="radar-label" text-anchor="middle">
-                {{ axis.label }}
-              </text>
+          <div class="primary-layout">
+            <div class="radar" id="cp-radar">
+              <svg viewBox="0 0 200 190" aria-hidden="true">
+                <polygon [attr.points]="gridPolygon(1)" class="radar-grid" />
+                <polygon [attr.points]="gridPolygon(2 / 3)" class="radar-grid" />
+                <polygon [attr.points]="gridPolygon(1 / 3)" class="radar-grid" />
+                <polygon [attr.points]="valuePolygon(true)" class="radar-total" />
+                <polygon [attr.points]="valuePolygon()" class="radar-fill" />
+                @for (axis of radarLabels(); track axis.stat) {
+                  <text [attr.x]="axis.x" [attr.y]="axis.y" [attr.data-stat]="axis.stat" class="radar-label" text-anchor="middle">
+                    {{ axis.label }}
+                    <tspan [attr.x]="axis.x" dy="1em" class="radar-value">
+                      {{ axis.value }}@if (axis.equipBonus > 0) {
+                        <tspan class="radar-bonus">{{ '\u00a0+' + axis.equipBonus }}</tspan>
+                      }
+                    </tspan>
+                  </text>
+                }
+              </svg>
+              <span class="radar-scale">{{ 'escala' | translate }} 0–{{ radarScale() }}</span>
+            </div>
+
+            <div class="primary-controls">
+              <div class="prim-list" id="cp-prim">
+                @for (row of primaryRows(); track row.stat) {
+                  <div class="prim-row" [attr.data-stat]="row.stat">
+                    <span class="prim-name">{{ row.label }}</span>
+                    <b class="prim-val">{{ row.value }}@if (row.equipBonus > 0) {
+                      <i class="prim-bonus">{{ ' +' + row.equipBonus }}</i>
+                    }</b>
+                    <button
+                      type="button"
+                      roButton
+                      size="small"
+                      [attr.aria-label]="'− ' + row.label"
+                      [disabled]="!row.canDecrease"
+                      (click)="applyAdjustment(row.stat, -1)"
+                      (contextmenu)="onMinusContextMenu($event, row.stat)"
+                    >
+                      −
+                    </button>
+                    <button
+                      type="button"
+                      roButton
+                      size="small"
+                      variant="primary"
+                      [attr.aria-label]="'+ ' + row.label"
+                      [disabled]="!row.canIncrease"
+                      (click)="applyAdjustment(row.stat, 1)"
+                      (contextmenu)="onPlusContextMenu($event, row.stat)"
+                    >
+                      +
+                    </button>
+                    <span class="prim-cost">{{ row.canIncrease ? (('coste' | translate) + ' ' + row.cost) : ('máx.' | translate) }}</span>
+                  </div>
+                }
+              </div>
+
+              <div class="status-left">
+                <span>{{ 'Puntos restantes:' | translate }}</span>
+                <b>{{ pointsLeft() }}</b>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="status-box">
+          <div class="box-title">{{ 'En partida' | translate }}</div>
+          <dl class="stat-grid" id="cp-derived">
+            @for (row of derivedList(); track row.labelKey) {
+              <div class="derived-item">
+                <dt>{{ row.labelKey | translate }}</dt>
+                <dd>{{ row.text }}</dd>
+              </div>
             }
-          </svg>
-        </div>
+          </dl>
+        </section>
+      </div>
 
-        <div class="prim-list">
-          @for (row of primaryRows(); track row.stat) {
-            <div class="prim-row" [attr.data-stat]="row.stat">
-              <span class="prim-name">{{ row.label }}</span>
-              <b class="prim-val">{{ row.value }}<i class="prim-bonus" [class.show]="row.equipBonus > 0"> +{{ row.equipBonus }}</i></b>
-              <span class="prim-cost">{{ row.canIncrease ? (('coste' | translate) + ' ' + row.cost) : ('máx.' | translate) }}</span>
-              <button
-                type="button"
-                roButton
-                size="small"
-                [disabled]="!row.canDecrease"
-                (click)="applyAdjustment(row.stat, -1)"
-                (contextmenu)="onMinusContextMenu($event, row.stat)"
-              >
-                −
-              </button>
-              <button
-                type="button"
-                roButton
-                size="small"
-                variant="primary"
-                [disabled]="!row.canIncrease"
-                (click)="applyAdjustment(row.stat, 1)"
-                (contextmenu)="onPlusContextMenu($event, row.stat)"
-              >
-                +
-              </button>
-            </div>
-          }
-        </div>
-
-        <div class="status-left">
-          <span>{{ 'Puntos restantes:' | translate }}</span>
-          <b>{{ pointsLeft() }}</b>
-        </div>
-      </section>
-
-      <section class="status-box">
-        <div class="box-title">{{ 'En partida' | translate }}</div>
-        <div class="stat-grid">
-          @for (row of derivedList(); track row.labelKey) {
-            <div class="derived-item">
-              <span>{{ row.labelKey | translate }}</span>
-              <b>{{ row.text }}</b>
-            </div>
-          }
-        </div>
-      </section>
-    </div>
-
-    <div class="stat-strip">
-      @for (row of summaryStrip(); track row.labelKey) {
-        <div class="stat-chip"><span>{{ row.labelKey | translate }}</span><b>{{ row.text }}</b></div>
-      }
+      <div class="stat-strip" id="cp-stats">
+        @for (row of summaryStrip(); track row.labelKey) {
+          <div class="stat-chip"><span>{{ row.labelKey | translate }}</span><b>{{ row.text }}</b></div>
+        }
+      </div>
     </div>
 
     <div class="btn-row cp-reset-row">
       <span class="muted">
         {{ '+: subir · Clic derecho en +: subir 10 · −: bajar' | translate }}
       </span>
-      <span class="spacer"></span>
-      <button
-        type="button"
-        roButton
-        size="small"
-        [disabled]="!canReset()"
-        (click)="onReset()"
-      >
-        {{ 'Reiniciar estadísticas' | translate }}
-      </button>
+      <div class="cp-reset-actions">
+        <button
+          id="cp-stat-reset"
+          type="button"
+          roButton
+          size="small"
+          (click)="onReset()"
+        >
+          {{ 'Reiniciar estadísticas' | translate }}
+        </button>
+      </div>
     </div>
   `,
   styles: `
     .status-layout {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       gap: 10px;
-      align-items: start;
     }
 
-    .status-box {
+    .status-box,
+    .stat-strip {
       padding: 10px 12px;
       border-radius: 12px;
       background: #fff;
       border: 1px solid var(--ro-line);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
 
     .box-title {
+      margin-bottom: 6px;
       font-weight: 900;
       color: var(--ro-blue-3);
       font-size: var(--fs-sm);
-      border-bottom: 1px solid var(--ro-line);
-      padding-bottom: 4px;
+    }
+
+    .primary-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
     }
 
     .radar {
-      display: flex;
-      justify-content: center;
+      display: grid;
+      justify-items: center;
+      min-width: 0;
+      padding-inline-end: 14px;
+      border-inline-end: 1px solid var(--ro-line);
     }
 
     .radar svg {
-      width: 190px;
-      height: 168px;
+      display: block;
+      width: min(100%, 258px);
+      height: auto;
     }
 
     .radar-grid {
@@ -187,9 +210,6 @@ interface DerivedRowVm {
       stroke-width: 1;
     }
 
-    .derived-item .up { color: var(--ro-green, #25662c); }
-    .derived-item .down { color: var(--ro-red, #9c2d35); }
-
     .radar-fill {
       fill: rgba(58, 91, 180, 0.25);
       stroke: var(--ro-blue-2);
@@ -197,26 +217,47 @@ interface DerivedRowVm {
     }
 
     .radar-label {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
       fill: var(--ro-blue-3);
     }
 
-    .prim-list {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
+    .radar-value {
+      fill: var(--ro-text);
+    }
+
+    .radar-bonus {
+      fill: var(--ro-blue-2);
+    }
+
+    .radar-scale {
+      justify-self: end;
+      color: var(--ro-muted);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+    }
+
+    .primary-controls {
+      padding-inline-start: 14px;
     }
 
     .prim-row {
       display: grid;
-      grid-template-columns: 44px 36px 40px auto auto;
+      grid-template-columns: minmax(2.5em, 1fr) max-content 30px 30px 5em;
       align-items: center;
-      gap: 6px;
-      padding: 4px 6px;
-      border-radius: 8px;
-      background: var(--ro-panel);
-      border: 1px solid var(--ro-line);
+      gap: 4px;
+      min-height: 36px;
+    }
+
+    .prim-row + .prim-row {
+      border-top: 1px solid var(--ro-panel-2);
+    }
+
+    .prim-row button {
+      width: 30px;
+      height: 28px;
+      margin: 0;
+      padding: 0;
     }
 
     .prim-name {
@@ -225,22 +266,21 @@ interface DerivedRowVm {
       font-size: var(--fs-sm);
     }
 
+    .prim-val,
+    .prim-cost {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
     .prim-val {
       text-align: right;
-      font-size: var(--fs-md);
+      font-size: var(--fs-sm);
       color: var(--ro-text);
     }
 
     .prim-bonus {
       font-style: normal;
-      font-size: var(--fs-xs);
-      color: var(--ro-green);
-      font-weight: 900;
-      display: none;
-    }
-
-    .prim-bonus.show {
-      display: inline;
+      color: var(--ro-blue-2);
     }
 
     .prim-cost {
@@ -250,44 +290,45 @@ interface DerivedRowVm {
 
     .status-left {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 6px;
-      border-top: 1px solid var(--ro-line);
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 8px;
       font-size: var(--fs-sm);
-      color: var(--ro-blue-3);
+      font-weight: 800;
+    }
+
+    .status-left b {
+      color: var(--ro-blue-2);
     }
 
     .stat-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      margin: 0;
+    }
+
+    .derived-item,
+    .stat-chip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
       gap: 6px;
+      font-size: var(--fs-sm);
     }
 
-    .derived-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: var(--ro-panel);
-      border: 1px solid var(--ro-line);
-      font-size: var(--fs-xs);
-    }
-
-    .derived-item span {
+    .derived-item dt,
+    .stat-chip span {
       color: var(--ro-muted);
       font-weight: 700;
     }
 
-    .derived-item b {
-      color: var(--ro-blue-3);
-      font-size: var(--fs-sm);
-    }
-
-    .cp-reset-row {
-      margin-top: 10px;
-      align-items: center;
+    .derived-item dd,
+    .stat-chip b {
+      margin: 0;
+      text-align: end;
+      color: var(--ro-text);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
     }
 
     .stat-strip {
@@ -295,26 +336,13 @@ interface DerivedRowVm {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       margin-top: 10px;
+      padding: 8px;
     }
 
     .stat-chip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       padding: 4px 8px;
       border-radius: 8px;
-      background: var(--ro-panel);
-      border: 1px solid var(--ro-line);
-      font-size: var(--fs-xs);
-    }
-
-    .stat-chip span {
-      color: var(--ro-muted);
-      font-weight: 700;
-    }
-
-    .stat-chip b {
-      color: var(--ro-blue-3);
+      background: var(--ro-panel-2);
     }
 
     .muted {
@@ -322,9 +350,30 @@ interface DerivedRowVm {
       color: var(--ro-muted);
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 960px) {
       .status-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .primary-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .radar {
+        padding-inline-end: 0;
+        border-inline-end: 0;
+      }
+
+      .primary-controls {
+        padding-inline-start: 0;
+      }
+
+      .stat-chip {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+        overflow-wrap: anywhere;
       }
     }
   `,
@@ -397,7 +446,7 @@ export class StatsTabComponent {
     return rows;
   });
 
-  readonly canReset = computed(() => {
+  private readonly canReset = computed(() => {
     const char = this.character();
     return remainingStatPoints(char.level, initialStats()) !== remainingStatPoints(char.level, char.stats);
   });
@@ -420,12 +469,16 @@ export class StatsTabComponent {
     });
   });
 
+  readonly radarScale = computed(() => {
+    const highest = Math.max(...Object.values(this.totals().primary));
+    return Math.min(STAT_MAXIMUM, Math.max(20, Math.ceil(highest / 10) * 10));
+  });
+
   readonly radarLabels = computed(() =>
-    PRIMARY_STATS.map((stat, idx) => {
+    this.primaryRows().map((row, idx) => {
       const angle = -Math.PI / 2 + (idx * Math.PI * 2) / 6;
       return {
-        stat,
-        label: STAT_LABELS[stat],
+        ...row,
         x: 100 + Math.cos(angle) * 78,
         y: 92 + Math.sin(angle) * 72 + 4,
       };
@@ -445,8 +498,7 @@ export class StatsTabComponent {
   valuePolygon(total = false): string {
     const totals = this.totals().primary;
     const stats = total ? totals : this.character().stats;
-    const highest = Math.max(...Object.values(totals));
-    const maxVal = Math.min(STAT_MAXIMUM, Math.max(20, Math.ceil(highest / 10) * 10));
+    const maxVal = this.radarScale();
     return PRIMARY_STATS.map((stat, idx) => {
       const ratio = Math.min(1, stats[stat] / maxVal);
       const angle = -Math.PI / 2 + (idx * Math.PI * 2) / 6;
@@ -465,7 +517,7 @@ export class StatsTabComponent {
   }
 
   onReset(): void {
-    this.resetStats.emit();
+    if (this.canReset()) this.resetStats.emit();
   }
 
   onPlusContextMenu(event: MouseEvent, stat: PrimaryStat): void {
