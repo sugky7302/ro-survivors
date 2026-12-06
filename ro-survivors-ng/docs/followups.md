@@ -6,3 +6,4 @@
 |---|---|---|
 | Wiki 補完：覆蓋率腳本顯示原作百科還有 257 段文字未移植（表格、計算機、提示框）。廣場章也要加回 Armero。 | `scripts/wiki-coverage.py` | wiki |
 | 神祇效果的小差異：Arcane Shot 用基本施放選目標（原作依敵群選落點）；Shadowstep 背後受阻時不搜尋最近可行走點；毒霧不分中毒來源；塵土每 150 ms 刷新緩速（原作逐幀）。 | `wave54e`、`wave54f` 報告 | battle |
+| 無盡之塔暫停按鈕：新版沒有「樓層模式」狀態，以網址 `floor>1` 近似原作的 `endless.floors`。 | `wave56b-t27` 報告 | battle |
