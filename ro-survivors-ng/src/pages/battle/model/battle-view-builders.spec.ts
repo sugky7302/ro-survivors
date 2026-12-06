@@ -268,3 +268,10 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     expect(text).not.toContain('haste');
   });
 });
+
+  it('分段血條扣減：受擊後 buildHudBosses 的 hp 下降，maxHp 不變', () => {
+    const before = buildHudBosses([10], [{ id: 10, name: 'Drake', tier: 'mvp', hp: 5000, maxHp: 5000 } as never]);
+    const after = buildHudBosses([10], [{ id: 10, name: 'Drake', tier: 'mvp', hp: 3250, maxHp: 5000 } as never]);
+    expect(before[0]).toMatchObject({ hp: 5000, maxHp: 5000 });
+    expect(after[0]).toMatchObject({ hp: 3250, maxHp: 5000 });
+  });
