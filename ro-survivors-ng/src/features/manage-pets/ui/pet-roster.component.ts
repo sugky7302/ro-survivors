@@ -15,6 +15,7 @@ import {
   PET_MAX_INTIMACY,
 } from '@entities/pet';
 import type { PetCollection } from '@entities/pet';
+import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { petBonusLabel, petBonusValue, petName } from '../model/pet-labels';
@@ -27,6 +28,10 @@ import { PetPreviewComponent } from './pet-preview.component';
   template: `
     <div class="pet-layout">
       <div class="pet-list" role="group" [attr.aria-label]="'Pets' | translate">
+        <div class="box-title">
+          <span>{{ 'Pets' | translate }}</span>
+          <small>{{ ownedCount() }}/{{ totalCount() }}</small>
+        </div>
         @for (entry of visible(); track entry.id) {
           <button
             roButton
@@ -36,8 +41,11 @@ import { PetPreviewComponent } from './pet-preview.component';
             [class.unowned]="!collection().pets[entry.id]"
             (click)="selection.set(entry.id)"
           >
-            <ro-pet-preview [sprite]="sprite(entry.id)" [size]="38" />
-            <span>{{ name(entry.id) | translate }}</span>
+            @if (eggIcon(entry.id); as url) {
+              <img [src]="url" alt="" />
+            } @else {
+              <span>{{ name(entry.id) | translate }}</span>
+            }
             @if (carried() === entry.id) {
               <span aria-hidden="true">✓</span>
             }
@@ -88,7 +96,7 @@ import { PetPreviewComponent } from './pet-preview.component';
     .pet-list {
       display: grid;
       align-content: start;
-      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
       gap: 5px;
       max-height: 350px;
       overflow: auto;
@@ -96,10 +104,24 @@ import { PetPreviewComponent } from './pet-preview.component';
     .pet-list button {
       display: grid;
       justify-items: center;
-      gap: 4px;
+      gap: 2px;
+      padding: 3px;
+    }
+    .pet-list img {
+      width: 30px;
+      height: 30px;
+      image-rendering: pixelated;
+    }
+    .box-title {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 900;
+      color: var(--ro-blue-3);
+      font-size: var(--fs-sm);
     }
     .unowned {
-      opacity: 0.65;
+      opacity: 0.5;
     }
     .pet-detail {
       padding: 10px;
@@ -151,8 +173,21 @@ export class PetRosterComponent {
   protected readonly bonusLabel = petBonusLabel;
   protected readonly maximum = PET_MAX_INTIMACY;
   private readonly i18n = inject(TranslateService);
+  private readonly assets = inject(AssetManifestService);
+
   protected sprite(id: string): string {
     return petSpriteId(this.collection(), id) ?? `${id}_pet`;
+  }
+  protected eggIcon(id: string): string | null {
+    const manifest = this.assets.manifest();
+    const egg = this.visible().find((p) => p.id === id)?.egg;
+    return manifest && egg ? resolveManifestItemIconUrl(manifest, egg) : null;
+  }
+  protected ownedCount(): number {
+    return this.visible().filter((p) => Object.hasOwn(this.collection().pets, p.id)).length;
+  }
+  protected totalCount(): number {
+    return this.visible().length;
   }
   protected formatBonus(bonus: Parameters<typeof petBonusValue>[0]): string {
     return petBonusValue(bonus, this.i18n.locale());
