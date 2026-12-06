@@ -53,3 +53,16 @@ describe('goblin_king 低血逃跑的公告與音效（原作 Co.killEnemy）', 
     expect(events.some((e) => e.type === 'sfx')).toBe(false);
   });
 });
+
+describe('怪物死亡音效（原作 dieSounds）', () => {
+  it('一般怪物死亡發出對應音效（poring → poring_die）', () => {
+    const sim = initSim();
+    sim.spawnTestMonster({ defId: 'poring', x: 1250, y: 1200 });
+    let sawSfx: string | undefined;
+    for (let i = 0; i < 60 && !sawSfx; i++) {
+      sim.step(50, { moveX: 0, moveY: 0 });
+      sawSfx = sim.drainEvents().find((e) => e.type === 'sfx')?.sound;
+    }
+    expect(sawSfx).toBe('poring_die');
+  });
+});

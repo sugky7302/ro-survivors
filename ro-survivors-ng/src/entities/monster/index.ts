@@ -26,4 +26,5 @@ export type {
   PlannedMonsterSpawn,
 } from './model/monster-behaviors';
 export type { MonsterDef, MonsterTier, RangedAttack } from './model/monster';
+export { MONSTER_DIE_SOUNDS } from './model/data/monsters.data';
 export type { MonsterCardDrop } from './model/data/monster-cards.data';
