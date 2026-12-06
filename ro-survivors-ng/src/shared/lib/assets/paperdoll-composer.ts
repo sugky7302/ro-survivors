@@ -217,6 +217,48 @@ export function composePaperdollLayers(
   return layers.sort((left, right) => left.order - right.order);
 }
 
+/** 依原作 IE() 計算指定動作與方向下，紙娃娃所有圖層的包圍盒，避免頭飾或武器被裁切。 */
+export function measurePaperdollBounds(
+  body: SpriteAsset,
+  head: SpriteAsset | undefined,
+  equipment: PaperdollEquipmentAssets | undefined,
+  actions: readonly string[],
+  direction: number,
+): { x0: number; x1: number; y0: number; y1: number } {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (const action of actions) {
+    const seqLen = Math.max(1, body.data.actions[action]?.dirs[direction]?.length ?? 1);
+    for (let frame = 0; frame < seqLen; frame++) {
+      for (const { asset, entry, dx, dy } of composePaperdollLayers(
+        body,
+        head,
+        equipment,
+        action,
+        direction,
+        frame,
+      )) {
+        const frameRect = asset.data.frames[entry[0]];
+        if (!frameRect) continue;
+        const [, , w, h, ox = 0, oy = 0] = frameRect;
+        if (w <= 0 || h <= 0) continue;
+        const left = dx - ox;
+        const top = dy - oy;
+        if (left < x0) x0 = left;
+        if (left + w > x1) x1 = left + w;
+        if (top < y0) y0 = top;
+        if (top + h > y1) y1 = top + h;
+      }
+    }
+  }
+  if (!Number.isFinite(x0)) {
+    return { x0: -24, x1: 24, y0: -64, y1: 8 };
+  }
+  return { x0, x1, y0, y1 };
+}
+
 /** 批次載入指定角色外觀對應的裝備與手推車精靈資源。 */
 export async function loadPaperdollEquipment(
   manifest: AssetManifest,

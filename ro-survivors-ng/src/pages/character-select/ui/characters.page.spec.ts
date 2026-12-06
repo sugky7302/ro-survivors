@@ -11,7 +11,7 @@ import type { AssetManifest } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { CharactersComponent } from './characters.page';
-import { measurePaperdollBounds } from './slot-character-preview.component';
+import { measurePaperdollBounds } from '@shared/lib/assets';
 
 const manifest: AssetManifest = {
   sprites: {},

@@ -60,6 +60,7 @@ export {
   composePaperdollLayers,
   getSpriteFrameEntry,
   loadPaperdollEquipment,
+  measurePaperdollBounds,
   resolveEquipmentPartPath,
   resolveEquipmentSpritePaths,
   selectEquipmentAttackAction,

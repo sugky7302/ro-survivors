@@ -21,6 +21,7 @@ import {
   composePaperdollLayers,
   loadPaperdollEquipment,
   loadSpriteAsset,
+  measurePaperdollBounds,
 } from '@shared/lib/assets';
 import type { PaperdollEquipmentAssets, SpriteAsset } from '@shared/lib/assets';
 import { TranslatePipe } from '@shared/lib/i18n';
@@ -30,6 +31,7 @@ interface PaperdollFrame {
   readonly body: SpriteAsset;
   readonly head?: SpriteAsset;
   readonly equipment?: PaperdollEquipmentAssets;
+  readonly bounds: { x0: number; x1: number; y0: number; y1: number };
 }
 
 @Component({
@@ -105,7 +107,15 @@ export class CharacterPaperdollComponent {
             head ? loadSpriteAsset(head.json, hairColor, base).catch(() => undefined) : undefined,
             loadPaperdollEquipment(manifest, look, base).catch(() => undefined),
           ]);
-          if (!cancelled) this.frame.set({ body: bodySprite, head: headSprite, equipment });
+          if (!cancelled) {
+            const pose = previewPose(equipment);
+            this.frame.set({
+              body: bodySprite,
+              head: headSprite,
+              equipment,
+              bounds: measurePaperdollBounds(bodySprite, headSprite, equipment, ['idle', pose], 0),
+            });
+          }
         })
         .catch(() => {
           if (cancelled) return;
@@ -141,7 +151,12 @@ export class CharacterPaperdollComponent {
     if (!context) return;
     context.clearRect(0, 0, width, height);
     context.imageSmoothingEnabled = false;
-    const scale = Math.min(width / 80, height / 92, 2.35);
+    const { bounds } = frame;
+    const contentWidth = Math.max(80, Math.max(-bounds.x0, bounds.x1) * 2);
+    const contentHeight = Math.max(92, bounds.y1 - bounds.y0);
+    const scale = Math.min(width / contentWidth, height / contentHeight, 2.35);
+    const anchorX = width / 2;
+    const anchorY = height - 6 - bounds.y1 * scale;
     for (const { asset, entry, dx, dy } of composePaperdollLayers(
       frame.body,
       frame.head,
@@ -158,8 +173,8 @@ export class CharacterPaperdollComponent {
         sy,
         sw,
         sh,
-        Math.round(width / 2 + (dx - ox) * scale),
-        Math.round(height * 0.76 + (dy - oy) * scale),
+        Math.round(anchorX + (dx - ox) * scale),
+        Math.round(anchorY + (dy - oy) * scale),
         sw * scale,
         sh * scale,
       );
