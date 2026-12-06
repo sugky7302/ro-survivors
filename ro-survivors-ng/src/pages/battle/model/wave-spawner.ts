@@ -662,6 +662,8 @@ export interface MonsterUpdateHost {
   readonly difficulty: DifficultyConfig;
   readonly poisonSlow: number;
   readonly rng: () => number;
+  getDecoy?(monster: RuntimeMonster): { readonly x: number; readonly y: number; readonly speed: number } | undefined;
+  onDecoyHit?(monster: RuntimeMonster): void;
   onMonsterMeleeHit(monster: RuntimeMonster): void;
   onMonsterRangedHit(monster: RuntimeMonster, x: number, y: number, radius: number, damage: number): void;
   onMonsterShootArrow(
@@ -734,8 +736,9 @@ export function updateMonstersMovementAndAttacks(
       m.statuses.petrifyMs > 0 ||
       m.telegraph !== null;
 
-    const dx = playerX - m.x;
-    const dy = playerY - m.y;
+    const decoy = host.getDecoy?.(m);
+    const dx = (decoy?.x ?? playerX) - m.x;
+    const dy = (decoy?.y ?? playerY) - m.y;
     const dist = Math.hypot(dx, dy) || 1;
     const blinded = m.statuses.blindMs > 0;
     const dirX = blinded ? Math.cos(m.statuses.blindAngle) : dx / dist;
@@ -748,12 +751,13 @@ export function updateMonstersMovementAndAttacks(
         m.speedMult *
         MOVE_SPEED_SCALE *
         difficulty.speed *
+        (decoy?.speed ?? 1) *
         (m.statuses.slowMs > 0 ? 1 - m.statuses.slowFactor : 1) *
         (m.statuses.poisonMs > 0 ? Math.max(0.25, 1 - host.poisonSlow) : 1) *
         (m.statuses.revengeMs > 0 ? 1 + T3_REVENGE.buff : 1);
 
     const ranged = m.def.ranged;
-    const inRangedHold = Boolean(ranged && !blinded && !playerDead && dist < ranged.range * 0.85);
+    const inRangedHold = Boolean(ranged && !decoy && !blinded && !playerDead && dist < ranged.range * 0.85);
     if (inRangedHold) speed = 0;
 
     const vx = dirX * speed + m.kx;
@@ -779,9 +783,11 @@ export function updateMonstersMovementAndAttacks(
     // 近戰接觸攻擊（對齊 `M < p.def.radius + 16 && p.attackCd <= 0`）
     if (m.damage > 0 && dist < m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0) {
       m.attackCooldownMs = MONSTER_MELEE_COOLDOWN_SEC * 1000;
-      host.onMonsterMeleeHit(m);
+      if (decoy) host.onDecoyHit?.(m);
+      else host.onMonsterMeleeHit(m);
       continue;
     }
+    if (decoy) continue;
 
     // 遠程攻擊預警（對齊 `p.def.ranged`）
     if (ranged && dist < ranged.range && dist >= m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0) {

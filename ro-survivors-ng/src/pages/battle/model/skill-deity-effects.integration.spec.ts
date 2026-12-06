@@ -5,12 +5,12 @@ import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
 import { createBattleSimulator } from './battle-simulator';
-import type { BattleInitConfig, BattleSimulator } from './battle-state';
+import type { BattleInitConfig, BattleSimulator, BattleTestMonsterSpec } from './battle-state';
 
 const CENTER = 1200;
 const STEP_MS = 20;
 
-function battle(skill: string, rank = 1, distance = 90, hp?: number) {
+function battle(skill: string, rank = 1, distance = 90, hp?: number, otherSkills: readonly string[] = []) {
   const config: BattleInitConfig = {
     character: createCharacter(
       { name: 'Tester', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
@@ -21,7 +21,7 @@ function battle(skill: string, rank = 1, distance = 90, hp?: number) {
     difficulty: DEFAULT_DIFFICULTY,
     isStory: true,
     mapBounds: { width: 2400, height: 2400, spawnX: CENTER, spawnY: CENTER, isWalkable: () => true },
-    testInitialSkills: [skill],
+    testInitialSkills: [skill, ...otherSkills],
     rng: () => 0.5,
   };
   const sim = createBattleSimulator();
@@ -37,10 +37,14 @@ function battle(skill: string, rank = 1, distance = 90, hp?: number) {
     ),
     runItems: rank > 0 ? [['skill', { item: skill, vals: Array.from({ length: rank }, () => 1), quality: 1 }]] : [],
   }, config);
-  sim.spawnTestMonster({
-    defId: 'poring', x: CENTER + distance, y: CENTER, hp: 100_000, statuses: { stunMs: 20_000 },
-  });
+  enemy(sim, distance);
   return sim;
+}
+
+function enemy(sim: BattleSimulator, offset: number, overrides: Partial<BattleTestMonsterSpec> = {}) {
+  return sim.spawnTestMonster({
+    defId: 'poring', x: CENTER + offset, y: CENTER, hp: 100_000, statuses: { stunMs: 20_000 }, ...overrides,
+  });
 }
 
 function advance(sim: BattleSimulator, durationMs: number) {
@@ -277,4 +281,157 @@ describe('戰鬥神祇技能效果', () => {
     expect(shields.reduce((sum, projectile) => sum + projectile.vx, 0)).toBeCloseTo(0);
     expect(shields.reduce((sum, projectile) => sum + projectile.vy, 0)).toBeCloseTo(0);
   });
+
+  it('Endure 的 Bastion 吸收受擊傷害，到期後反擊並免費施放兩種技能', () => {
+    const sim = battle('endure', 1, 50);
+    advance(sim, 400);
+    const player = sim.getState().player;
+    expect(player.shield).toBe(Math.round(player.maxHp * 0.2));
+    enemy(sim, 17, { statuses: {} });
+    advance(sim, 620);
+    expect(sim.getState().player.shield).toBeLessThan(player.shield);
+    expect(sim.getState().player.hp).toBe(player.hp);
+    const casts = advance(sim, 7500).filter((event) => event.type === 'skill_cast').map((event) => event.skillId);
+    expect(casts).toEqual(expect.arrayContaining(['demoralizing_shout', 'provoke']));
+    expect(partDamage(sim, 'endure', 'Bastión (Deity)')).toBeGreaterThan(0);
+  });
+
+  it('HP Recovery 的 Yggdrasil 在圈內加倍再生', () => {
+    const inside = battle('hp_recovery', 1, 180, 20);
+    const outside = battle('hp_recovery', 1, 180, 20);
+    const root = advance(inside, 400).find((event) => event.type === 'fx' && event.fx === 'fx_yggdrasil');
+    expect(root?.type === 'fx' ? root.radius : 0).toBe(110);
+    advance(outside, 400);
+    outside.moveStoryPlayer(CENTER - 200, CENTER);
+    advance(inside, 4000);
+    advance(outside, 4000);
+    expect(inside.getState().player.hp).toBeGreaterThan(outside.getState().player.hp);
+  });
+
+  it('Sight 每個火球在啟動時及每兩秒發出 Sightrasher', () => {
+    const sim = battle('sight', 1, 50);
+    const countPulses = (durationMs: number) =>
+      advance(sim, durationMs).filter((event) => event.type === 'fx' && event.fx === 'fx_sightrasher').length;
+    expect(countPulses(400)).toBe(3);
+    expect(countPulses(1980)).toBe(0);
+    expect(countPulses(20)).toBe(3);
+    expect(partDamage(sim, 'sight', 'Sightrasher')).toBeGreaterThan(0);
+  });
+
+  it('Double Strafe 的 Sharp Shooting 命中射線內的目標與後方敵人', () => {
+    const sim = battle('double_strafe', 1, 100);
+    enemy(sim, 410);
+    enemy(sim, 310, { y: CENTER + 80 });
+    const events = advance(sim, 900);
+    expect(events.filter((event) => event.type === 'damage' && event.part === 'Sharp Shooting')).toHaveLength(2);
+    expect(events.filter((event) => event.type === 'damage' && event.skillId === 'double_strafe' && !event.part)).toHaveLength(1);
+  });
+
+  it('Retreat 後退 156 單位，落地後提供五次保證雙重施放', () => {
+    const sim = battle('retreat', 1, 100, undefined, ['firebolt']);
+    advance(sim, 620);
+    const player = sim.getState().player;
+    expect(player.x).toBeCloseTo(CENTER - 156);
+    expect(player.buffs.find((buff) => buff.id === 'windWalk')?.stacks).toBe(5);
+    expect(player.buffs.find((buff) => buff.id === 'speed')?.durationMs).toBe(4000);
+    const events = advance(sim, 2200);
+    expect(events.filter((event) => event.type === 'skill_cast' && event.skillId === 'firebolt')).toHaveLength(2);
+    expect(sim.getState().player.buffs.find((buff) => buff.id === 'windWalk')?.stacks).toBe(4);
+  });
+
+  it('Arcane Shot 將普通敵人拉到距落點 22 單位並標記四秒', () => {
+    const sim = battle('arcane_shot', 1, 90);
+    const pulled = enemy(sim, 175);
+    const boss = enemy(sim, 205, { tier: 'mini' });
+    advance(sim, 860);
+    const state = sim.getState();
+    const target = state.monsters.find((monster) => monster.id === pulled);
+    expect(target?.x).toBeCloseTo(CENTER + 112, 0);
+    expect(target?.statuses.vulnMult).toBeCloseTo(0.2);
+    expect(target?.statuses.vulnMs).toBeGreaterThan(3900);
+    expect(state.monsters.find((monster) => monster.id === boss)?.statuses.vulnMs).toBe(0);
+  });
+
+  it('Throw Stone 每隔 260 ms 反彈一次，最多兩次並逐次衰減', () => {
+    const sim = battle('throw_stone', 1, 90);
+    enemy(sim, 210);
+    enemy(sim, 340);
+    const hits = advance(sim, 1320).flatMap((event) =>
+      event.type === 'damage' && event.skillId === 'throw_stone' ? [event] : []);
+    expect(hits.filter((event) => event.part === 'Rebote').map((event) => event.amount)).toEqual([
+      Math.round(hits[0]!.amount * 0.7), Math.round(hits[0]!.amount * 0.49),
+    ]);
+  });
+
+  it('Cart Revolution 往尚未命中的最遠敵人反彈兩次', () => {
+    const sim = battle('cart_revolution', 1, 90);
+    enemy(sim, 300);
+    enemy(sim, 470);
+    const events = advance(sim, 1520);
+    const bounces = events.flatMap((event) => event.type === 'fx' && event.fx === 'fx_cart_bounce' ? [event.x] : []);
+    expect(bounces).toEqual([CENTER + 300, CENTER + 470]);
+    expect(partDamage(sim, 'cart_revolution', 'Rebote')).toBeGreaterThan(0);
+  });
+
+  it('Crazy Uproar 具有四次目標充能，下一次適用技能多打一個目標', () => {
+    const ready = battle('crazy_uproar', 1, 55);
+    advance(ready, 400);
+    expect(ready.getState().player.buffs.find((buff) => buff.id === 'marketCry')?.stacks).toBe(4);
+
+    const used = battle('crazy_uproar', 1, 55, undefined, ['bash']);
+    enemy(used, -55);
+    const hits = advance(used, 400).filter((event) => event.type === 'damage' && event.skillId === 'bash');
+    expect(hits).toHaveLength(2);
+    expect(used.getState().player.buffs.find((buff) => buff.id === 'marketCry')?.stacks).toBe(3);
+  });
+
+  it('Enlarge Weight 額外自療並在架勢中擊退攻擊者', () => {
+    const sim = battle('enlarge_weight', 2, 90, 5);
+    advance(sim, 400);
+    const player = sim.getState().player;
+    expect(player.hp - 5).toBeCloseTo(Math.round(player.maxHp * 0.37), 0);
+    enemy(sim, 18, { statuses: {} });
+    expect(advance(sim, 660).some((event) => event.type === 'fx' && event.fx === 'fx_armored_cart_hit')).toBe(true);
+  });
+
+  it('Zeny Rain 使標記敵人死亡時掉落 Zeny 並縮短 Mammonite 冷卻', () => {
+    const sim = battle('zeny_rain', 1, 95, undefined, ['mammonite']);
+    const victim = enemy(sim, 195, { hp: 20 });
+    advance(sim, 720);
+    expect(sim.getState().monsters.find((monster) => monster.id === victim)?.statuses.zenyMarkMs).toBeGreaterThan(9800);
+    const payout = advance(sim, 620).filter((event) => event.type === 'fx' && event.fx === 'fx_zeny_payout');
+    expect(payout).toHaveLength(1);
+    const skills = sim.getState().player.skills;
+    const mammonite = skills.find((slot) => slot.id === 'mammonite')!;
+    expect(mammonite.maxCooldownMs - mammonite.cooldownMs).toBeGreaterThan(1800);
+    expect(sim.getState().pickups.some((pickup) => pickup.kind === 'zeny')).toBe(true);
+  });
+
+  it('Cart Rush 在 260 ms 後觸發震波，路上留下三秒的塵土', () => {
+    const sim = battle('cart_rush', 1, 165);
+    enemy(sim, 415);
+    const events = advance(sim, 680);
+    expect(sim.getState().player.x).toBeCloseTo(CENTER + 336);
+    expect(events.some((event) => event.type === 'fx' && event.fx === 'fx_stampede' && event.radius === 110)).toBe(true);
+    const dust = events.filter((event) => event.type === 'fx' && event.fx === 'fx_cart_dust');
+    expect(dust.length).toBeGreaterThan(1);
+    expect(dust.every((event) => event.type === 'fx' && event.durationMs === 3000)).toBe(true);
+    expect(partDamage(sim, 'cart_rush', 'Estampida')).toBeGreaterThan(0);
+  });
+
+  it('Vending 擴大引誘半徑，怪物轉向機器，爆炸保持原半徑', () => {
+    const sim = battle('vending', 1, 350);
+    const lured = enemy(sim, 340, { statuses: {} });
+    enemy(sim, 160, { tier: 'mini' });
+    const spawn = advance(sim, 420).find((event) => event.type === 'fx' && event.fx === 'fx_vending_clientele');
+    const startX = sim.getState().monsters.find((monster) => monster.id === lured)!.x;
+    sim.moveStoryPlayer(CENTER + 550, CENTER);
+    advance(sim, 1500);
+    expect(sim.getState().monsters.find((monster) => monster.id === lured)?.x).toBeLessThan(startX);
+    expect(partDamage(sim, 'vending', 'Cápsula')).toBeGreaterThan(0);
+    const blast = advance(sim, 3000).find((event) => event.type === 'fx' && event.fx === 'fx_vending_blast');
+    expect(blast?.type).toBe('fx');
+    expect(spawn?.type === 'fx' ? spawn.radius : 0).toBeCloseTo((blast?.type === 'fx' ? blast.radius : 1) * 1.5);
+  });
+
 });

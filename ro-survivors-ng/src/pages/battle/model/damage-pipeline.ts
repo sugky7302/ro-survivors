@@ -153,6 +153,7 @@ export interface MutableMonsterStatuses {
   detectMarkMs: number;
   detectMarkValue: number;
   vendMarkMs: number;
+  zenyMarkMs: number;
 }
 
 export function createEmptyMonsterStatuses(): MutableMonsterStatuses {
@@ -193,6 +194,7 @@ export function createEmptyMonsterStatuses(): MutableMonsterStatuses {
     detectMarkMs: 0,
     detectMarkValue: 0,
     vendMarkMs: 0,
+    zenyMarkMs: 0,
   };
 }
 
@@ -208,6 +210,7 @@ export function toPublicMonsterStatuses(s: MutableMonsterStatuses): BattleMonste
     slowMs: Math.max(0, Math.round(s.slowMs)),
     slowFactor: s.slowFactor,
     ...(s.blindMs > 0 ? { blindMs: Math.round(s.blindMs) } : {}),
+    ...(s.zenyMarkMs > 0 ? { zenyMarkMs: Math.round(s.zenyMarkMs) } : {}),
     stunMs: Math.max(0, Math.round(s.stunMs)),
     freezeMs: Math.max(0, Math.round(s.freezeMs)),
     petrifyMs: Math.max(0, Math.round(s.petrifyMs)),
@@ -637,6 +640,7 @@ export function tickMonsterStatuses(params: {
   statuses.detectMarkMs = Math.max(0, statuses.detectMarkMs - dtMs);
   if (statuses.detectMarkMs <= 0) statuses.detectMarkValue = 0;
   statuses.vendMarkMs = Math.max(0, statuses.vendMarkMs - dtMs);
+  statuses.zenyMarkMs = Math.max(0, statuses.zenyMarkMs - dtMs);
 
   // 1. 中毒 DoT
   if (statuses.poisonMs > 0) {

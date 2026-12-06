@@ -46,10 +46,14 @@ import {
 import { type BattleDerivedPower, addSkillMod, queryTalentExt } from './player-init';
 import {
   applyDeityStatusInRadius,
+  bounceCartRevolution,
   endDeityScatter,
+  fireDeityLine,
+  fireSharpStrafe,
   scheduleColuceo,
   scheduleEpiclesis,
   scheduleJudex,
+  startStampede,
 } from './skill-deity-effects';
 import type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
 
@@ -453,6 +457,10 @@ function executeDedicatedSkill(
       const val = Math.min(0.5, getEffectVal(spec, 'reduction', eff.effectRank, 0.24));
       const secs = 8 + ie('endureSecs');
       host.applyBuff('reduction', val, durMs(secs));
+      if (deityRank > 0) {
+        // @2972995：Bastion 容量取最大生命的 20%，每階追加 5 個百分點。
+        host.raiseBastion?.(host.playerMaxHp * (0.2 + 0.05 * (deityRank - 1)), durMs(secs));
+      }
       const healPct = ie('endureHeal');
       if (healPct > 0) host.healPlayer(host.playerMaxHp * healPct);
       host.emitFx(host.playerX, host.playerY, 70, 'fx_endure', 600);
@@ -461,9 +469,11 @@ function executeDedicatedSkill(
     }
 
     case 'hp_recovery': {
-      if (host.playerHp >= host.playerMaxHp * 0.85) return false;
+      if (host.playerHp >= host.playerMaxHp * (deityRank > 0 ? 0.8 : 0.85)) return false;
       const pctPerSec = getEffectVal(spec, 'heal', eff.effectRank, 0.01);
-      host.applyBuff('regen', host.playerMaxHp * pctPerSec, durMs(8));
+      const duration = durMs(deityRank > 0 ? 10 : 8);
+      host.applyBuff('regen', host.playerMaxHp * pctPerSec, duration);
+      if (deityRank > 0) host.plantYggdrasil?.(duration);
       host.emitFx(host.playerX, host.playerY, 60, 'fx_heal', 700);
       host.emitSfx('heal', 0.4);
       return true;
@@ -603,13 +613,30 @@ function executeDedicatedSkill(
 
     case 'crazy_uproar': {
       if (!host.findNearestEnemy(450)) return false;
-      host.applyBuff('damage', 0.18 + eff.effectRank * 0.03, durMs(12));
+      if (deityRank > 0) {
+        // @3012218：三次基礎充能與一次神祇充能，命中增傷隨階級成長。
+        host.applyBuff('marketCry', 0.15 + 0.03 * (deityRank - 1), Number.MAX_SAFE_INTEGER, 4 + eff.countBonus);
+      } else {
+        host.applyBuff('damage', 0.18 + eff.effectRank * 0.03, durMs(12));
+      }
       host.emitFx(host.playerX, host.playerY, 75, 'str_loud', 600);
       host.emitSfx('mc_loud', 0.5);
       return true;
     }
 
     case 'enlarge_weight': {
+      if (deityRank > 0) {
+        // @3013490：架勢持續 4 秒，基礎治療 20%，神祇額外治療 bk(rank)。
+        const duration = durMs(4);
+        host.applyBuff('brace', 0.8, duration);
+        host.applyBuff('slow', 0.25, duration);
+        host.applyBuff('armoredCart', 1, duration);
+        host.healPlayer(host.playerMaxHp * (0.35 + 0.02 * (deityRank - 1)));
+        applyDeityStatusInRadius(host, host.playerX, host.playerY, 190, spec.id, { knock: 420 });
+        host.emitFx(host.playerX, host.playerY, 190, 'fx_armored_cart', duration);
+        host.emitSfx('ef_magnumbreak', 0.5);
+        return true;
+      }
       host.applyBuff('brace', 0.4, durMs(8));
       for (const e of host.findEnemiesInRadius(host.playerX, host.playerY, 160)) {
         host.dealDirectDamage({
@@ -630,6 +657,12 @@ function executeDedicatedSkill(
     case 'cart_rush': {
       const range = 260 * host.stats.reachMult * eff.reachFactor;
       if (!host.findNearestEnemy(range)) return false;
+      if (deityRank > 0 && host.startDeityDash) {
+        return startStampede(host, eff.reachFactor, eff.dmgFactor, hitFlags, () => {
+          const rushCart = ie('rushCart');
+          if (rushCart > 0 && host.rng() < rushCart) host.freeDeityCast?.('cart_revolution');
+        });
+      }
       const targets = host.findEnemiesInRadius(host.playerX + host.facingX * 90, host.playerY + host.facingY * 90, 110 * host.stats.areaMult * eff.areaFactor);
       host.applyBuff('immune', 1, 500);
       for (const t of targets) {
@@ -664,6 +697,21 @@ function executeDedicatedSkill(
     }
 
     case 'vending': {
+      if (deityRank > 0 && host.startDeityVending) {
+        const blastRadius = 241.5 * host.stats.areaMult * eff.areaFactor;
+        const lureRadius = blastRadius * 1.5;
+        if (host.findEnemiesInRadius(host.playerX, host.playerY, lureRadius).length === 0) return false;
+        const duration = durMs(getEffectVal(spec, 'secs', eff.effectRank, 3.5));
+        host.startDeityVending({
+          x: host.playerX, y: host.playerY, blastRadius, lureRadius, durationMs: duration,
+          targetCount: Math.round(getEffectVal(spec, 'lure', eff.effectRank, 40)),
+          damage: 115 * eff.dmgFactor * (1 + 0.04 * duration / 1000),
+          hitFlags, marked: ie('greatMerchant') > 0,
+          doubleChance: ie('vendDouble') > 0 ? host.stats.doubleChance : 0,
+        });
+        host.emitSfx('ef_coin2', 0.5);
+        return true;
+      }
       const radius = 140 * host.stats.areaMult * eff.areaFactor;
       if (host.findEnemiesInRadius(host.playerX, host.playerY, radius).length === 0) return false;
       const secs = getEffectVal(spec, 'secs', eff.effectRank, 3.5);
@@ -691,6 +739,29 @@ function executeDedicatedSkill(
         }
       }
       host.emitSfx('ef_coin2', 0.5);
+      return true;
+    }
+
+    case 'retreat': {
+      if (deityRank <= 0 || !host.startDeityDash) return null;
+      const target = host.findNearestEnemy(260 * eff.reachFactor);
+      if (!target) return false;
+      const angle = Math.atan2(target.y - host.playerY, target.x - host.playerX);
+      const started = host.startDeityDash({
+        dirX: -Math.cos(angle), dirY: -Math.sin(angle), distance: 156, durationMs: 200,
+        onLand: (point) => {
+          // @2982978：落地獲得五次保證雙重施法與四秒移速。
+          host.applyBuff('windWalk', 1, Number.MAX_SAFE_INTEGER, 5);
+          host.applyBuff('speed', 0.3 + 0.03 * (deityRank - 1), 4000);
+          host.emitFx(point.x, point.y, 42, 'fx_wind_walk', 4000);
+          const direction = Math.atan2(target.y - point.y, target.x - point.x);
+          fireDeityLine(host, { ...point, skillId: spec.id, rawDamage, element: spec.element, hitFlags },
+            { x: Math.cos(direction), y: Math.sin(direction) }, 540, 'Retreat');
+        },
+      });
+      if (!started) return false;
+      host.applyBuff('immune', 1, 1500);
+      host.emitSfx('ef_hiding', 0.45);
       return true;
     }
 
@@ -1738,7 +1809,13 @@ export function executeActiveSkill(
   const baseValue = (key: string): number | undefined => skillLevelValue(spec.id, key, 1);
   const deityRank = host.deityRank?.(spec.id) ?? 0;
   const upgrades = host.sharedSkillUpgrades?.(slot);
-  const eff = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, upgrades?.up);
+  const effective = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, upgrades?.up);
+  const marketCry = usesMarketCry(slot, spec) ? host.readBuff?.('marketCry') ?? 0 : 0;
+  const eff = marketCry > 0 ? {
+    ...effective,
+    dmgFactor: effective.dmgFactor * (1 + marketCry),
+    countBonus: effective.countBonus + 1,
+  } : effective;
   const baseDmg = spec.dmgBase > 0 ? spec.dmgBase : 14;
   const rawDamage = baseDmg * eff.dmgFactor;
   const hitFlags = mergeSkillHitFlags(spec.hit, host.derived.skillHitMods[spec.id]);
@@ -1817,6 +1894,10 @@ export function executeActiveSkill(
           fromY: host.playerY,
         });
         host.emitFx(target.x, target.y, 44, `fx_${spec.id}`, 320);
+        if (spec.id === 'arcane_shot' && deityRank > 0 && target.id === primary.id) {
+          host.scheduleAction(180, () => host.applyArcanePull?.(target,
+            140 * host.stats.areaMult * eff.areaFactor, 0.2 + 0.02 * (deityRank - 1)));
+        }
         if (spec.id === 'frost_diver' && deityRank > 0 && target.id === primary.id) {
           host.castFrostDiverBolt?.(target.id);
         }
@@ -1895,8 +1976,16 @@ export function executeActiveSkill(
       const bonusPulses = ticks === undefined ? 0 : eff.countBonus;
       const hits = Math.max(1, (ticks ?? 1) + bonusPulses);
       const scatterInterval = area !== undefined ? spec.tick : undefined;
-      const hitDelayMs = Math.round((scatterInterval ?? spec.burstGap ?? 0.25) * 1000);
-      const firstHitMs = scatterInterval === undefined ? 0 : Math.round((spec.burstGap ?? 0) * 1000);
+      const bouncingCart = spec.id === 'cart_revolution' && deityRank > 0;
+      const zenyRain = spec.id === 'zeny_rain' && deityRank > 0;
+      const zenyHits = new Set<number>();
+      const hitDelayMs = zenyRain ? 550 : Math.round((scatterInterval ?? spec.burstGap ?? 0.25) * 1000);
+      let firstHitMs = scatterInterval === undefined ? 0 : Math.round((spec.burstGap ?? 0) * 1000);
+      if (bouncingCart) firstHitMs = Math.round(400 / Math.max(0.01, 1 + eff.speedBonus));
+      if (zenyRain) {
+        firstHitMs = 300;
+        host.emitFx(centerX, centerY, waveBaseRadius, 'fx_zeny_advance', firstHitMs + hits * hitDelayMs);
+      }
       if (deityRank > 0) {
         if (spec.id === 'magnum') {
           // @2969407：ru.buff=5。後續攻擊點燃目標。
@@ -1928,12 +2017,17 @@ export function executeActiveSkill(
             skillId: spec.id,
             isBasic: slot.isBasic,
             element: spec.element,
-            hitFlags,
+            hitFlags: zenyRain && !zenyHits.has(e.id) ? { ...hitFlags, stun: 1.2 } : hitFlags,
             fromX: waveX,
             fromY: waveY,
           });
+          if (zenyRain) zenyHits.add(e.id);
         }
-        host.emitFx(waveX, waveY, waveRadius, `fx_${spec.id}`, 450);
+        host.emitFx(waveX, waveY, waveRadius, zenyRain ? 'fx_zeny_advance_pulse' : `fx_${spec.id}`, 450);
+        if (bouncingCart && waveIdx === 0) {
+          bounceCartRevolution(host, { x: waveX, y: waveY, radius: waveBaseRadius,
+            skillId: spec.id, rawDamage, element: spec.element }, new Set(enemies.map((enemy) => enemy.id)));
+        }
       };
 
       for (let i = 0; i < hits; i++) {
@@ -2027,6 +2121,17 @@ export function executeActiveSkill(
 
     case 'projectile': {
       const reach = (range ?? 420) * eff.reachFactor;
+      if (spec.id === 'double_strafe' && deityRank > 0) {
+        const targets = host.findNearestEnemies(Math.max(1, 1 + eff.targetsBonus), reach);
+        const target = targets[0];
+        if (!target) return false;
+        fireSharpStrafe(host, targets, rawDamage, hitFlags,
+          130 / Math.max(0.01, host.stats.projSpeedMult * (1 + eff.speedBonus)));
+        const angle = Math.atan2(target.y - host.playerY, target.x - host.playerX);
+        host.emitSkillCast(spec.id, Math.cos(angle), Math.sin(angle), true);
+        if (spec.sound) host.emitSfx(spec.sound, 0.4);
+        return true;
+      }
       const target = host.findNearestEnemy(reach);
       if (!target && !aimOverride && !(spec.id === 'shield_bash' && deityRank > 0)) return false;
 
@@ -2183,6 +2288,9 @@ export function executeActiveSkill(
           orbitAngle: angle,
           orbitRadius,
           orbitSpeed,
+          sightPulse: spec.id === 'sight' && deityRank > 0
+            ? { radius: 90 * host.stats.areaMult, damage: rawDamage * (0.35 + 0.02 * (deityRank - 1)) }
+            : undefined,
         });
       }
 
@@ -2313,12 +2421,19 @@ function releaseSkill(
 
   startSkillCooldown(slot, spec, host);
 
+  if (usesMarketCry(slot, spec)) host.spendBuff?.('marketCry');
+
   const canRepeat = spec.type !== 'buff' && spec.type !== 'orbit' && !spec.noRepeat;
-  if (canRepeat && host.rng() < host.stats.doubleChance) {
+  const windWalk = canRepeat && !slot.isBasic && host.spendBuff?.('windWalk');
+  if (canRepeat && (windWalk || host.rng() < host.stats.doubleChance)) {
     slot.echoDelayMs = Math.round(DOUBLE_CAST_ECHO_DELAY_SEC * 1000);
     slot.echoAimX = host.aimX;
     slot.echoAimY = host.aimY;
   }
+}
+
+function usesMarketCry(slot: RuntimeSkillSlot, spec: ActiveSkillSpec): boolean {
+  return !slot.isBasic && spec.type !== 'buff' && spec.type !== 'orbit' && spec.id !== 'zeny_rain';
 }
 
 function startSkillCooldown(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost): void {
@@ -2330,7 +2445,7 @@ function startSkillCooldown(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host:
     host.buffs,
     host.easyMode,
     host.sharedSkillUpgrades?.(slot).up,
-  );
+  ) + (host.extraSkillCooldownMs?.(spec.id) ?? 0);
   slot.maxCooldownMs = cdMs;
   slot.cooldownMs = cdMs;
 }

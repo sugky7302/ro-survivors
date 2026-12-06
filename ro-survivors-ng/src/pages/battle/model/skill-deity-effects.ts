@@ -1,6 +1,6 @@
 /** 技能神祇的施放效果。來源：soul_linker-JI7_ZzFw.js。 */
 import type { SkillHitFlags } from './data/skill-specs.data';
-import type { SkillExecutionHost } from './skill-execution-host';
+import type { SkillExecutionHost, SkillPoint, SkillTargetRef } from './skill-execution-host';
 
 interface DeityArea {
   readonly x: number;
@@ -126,4 +126,167 @@ export function scheduleEpiclesis(
       }
     });
   }
+}
+
+
+/** @2808060：沿直線搜尋目標，依每個目標的距離計算飛行時間。 */
+export function fireDeityLine(
+  host: SkillExecutionHost,
+  area: Omit<DeityArea, 'radius'>,
+  direction: SkillPoint,
+  length: number,
+  part: 'Sharp Shooting' | 'Retreat',
+): void {
+  const width = 34;
+  host.emitFx(area.x + direction.x * length / 2, area.y + direction.y * length / 2,
+    length / 2, part === 'Retreat' ? 'fx_retreat_shot' : 'fx_sharp_shooting', length / 2.6);
+  for (const target of host.findEnemiesInRadius(
+    area.x + direction.x * length / 2, area.y + direction.y * length / 2, length / 2 + width,
+  )) {
+    const dx = target.x - area.x;
+    const dy = target.y - area.y;
+    const forward = dx * direction.x + dy * direction.y;
+    const sideways = Math.abs(-dx * direction.y + dy * direction.x);
+    if (forward < 0 || forward > length || sideways > width) continue;
+    const hitFlags = { ...area.hitFlags, knock: part === 'Retreat' ? area.hitFlags?.knock : 60 };
+    if (part === 'Sharp Shooting' && !target.isBoss) hitFlags.critBonus = (hitFlags.critBonus ?? 0) + 0.25;
+    host.scheduleAction(forward / 2.6, () => host.dealDirectDamage({
+      targetId: target.id, skillId: area.skillId, part, rawDamage: area.rawDamage,
+      isBasic: false, element: area.element, hitFlags, fromX: area.x, fromY: area.y,
+    }));
+  }
+}
+
+/** @2980726：雙重射擊第二發改由致命射擊取代。 */
+export function fireSharpStrafe(
+  host: SkillExecutionHost,
+  targets: readonly SkillTargetRef[],
+  damage: number,
+  hitFlags: SkillHitFlags,
+  flightMs: number,
+): void {
+  const origin = { x: host.playerX, y: host.playerY };
+  for (const target of targets) {
+    host.scheduleAction(flightMs, () => host.dealDirectDamage({
+      targetId: target.id, skillId: 'double_strafe', rawDamage: damage,
+      isBasic: false, element: 'neutral', hitFlags, fromX: origin.x, fromY: origin.y,
+    }));
+  }
+  host.scheduleAction(50, () => {
+    const start = host.readPlayerPosition?.() ?? origin;
+    for (const target of targets) {
+      const angle = Math.atan2(target.y - start.y, target.x - start.x);
+      fireDeityLine(host, { ...start, skillId: 'double_strafe', element: 'neutral',
+        rawDamage: damage * 0.6, hitFlags }, { x: Math.cos(angle), y: Math.sin(angle) },
+      Math.hypot(target.x - start.x, target.y - start.y) + 360, 'Sharp Shooting');
+    }
+  });
+}
+
+/** @3011124：第一次落點後，向最遠的未命中敵人反彈兩次。 */
+export function bounceCartRevolution(
+  host: SkillExecutionHost, area: DeityArea, visited: Set<number>, bounce = 0,
+): void {
+  if (bounce >= 2) return;
+  const target = host.findEnemiesInRadius(area.x, area.y, area.radius + 240)
+    .filter((enemy) => !enemy.dead && !visited.has(enemy.id))
+    .sort((a, b) => Math.hypot(b.x - area.x, b.y - area.y) - Math.hypot(a.x - area.x, a.y - area.y))[0];
+  if (!target) return;
+  host.scheduleAction(300, () => {
+    const radius = area.radius * 0.75;
+    const damage = area.rawDamage * (bounce === 0 ? 0.6 : 0.3);
+    host.emitFx(target.x, target.y, radius, 'fx_cart_bounce', 450);
+    for (const enemy of host.findEnemiesInRadius(target.x, target.y, radius)) {
+      host.dealDirectDamage({
+        targetId: enemy.id, skillId: 'cart_revolution', part: 'Rebote',
+        rawDamage: damage * (visited.has(enemy.id) ? 0.5 : 1),
+        isBasic: false, element: area.element, hitFlags: { knock: 260 }, fromX: target.x, fromY: target.y,
+      });
+      visited.add(enemy.id);
+    }
+    visited.add(target.id);
+    bounceCartRevolution(host, { ...area, x: target.x, y: target.y }, visited, bounce + 1);
+  });
+}
+
+/** @3015378：神祇衝刺沿路只撞擊一次，並在終點留下震波與塵土。 */
+export function startStampede(
+  host: SkillExecutionHost, reachFactor: number, damageFactor: number, hitFlags: SkillHitFlags,
+  onLand: () => void,
+): boolean {
+  const visited = new Set<number>();
+  const trail: SkillPoint[] = [{ x: host.playerX, y: host.playerY }];
+  const angle = Math.atan2(host.facingY, host.facingX);
+  const dirX = Math.cos(angle);
+  const dirY = Math.sin(angle);
+  const rawDamage = 60 * damageFactor;
+  const launched = host.startDeityDash?.({
+    dirX, dirY, distance: 280 * reachFactor, durationMs: 260,
+    onAdvance: (point) => {
+      const last = trail.at(-1)!;
+      if (Math.hypot(point.x - last.x, point.y - last.y) > 22) trail.push(point);
+      for (const target of host.findEnemiesInRadius(point.x + dirX * 20, point.y + dirY * 20, 75)) {
+        if (visited.has(target.id)) continue;
+        visited.add(target.id);
+        const side = Math.sign(dirX * (target.y - point.y) - dirY * (target.x - point.x)) || (host.rng() < 0.5 ? -1 : 1);
+        host.dealDirectDamage({
+          targetId: target.id, skillId: 'cart_rush', rawDamage, isBasic: false,
+          element: 'neutral', hitFlags: { ...hitFlags, knock: 300 + (hitFlags.knock ?? 0) },
+          fromX: target.x + dirY * side * 10, fromY: target.y - dirX * side * 10,
+        });
+      }
+    },
+    onLand: (point) => {
+      const center = { x: point.x + dirX * 34, y: point.y + dirY * 34 };
+      host.emitFx(center.x, center.y, 110, 'fx_stampede', 450);
+      hitDeityArea(host, { ...center, radius: 110, skillId: 'cart_rush',
+        rawDamage: rawDamage * 0.6, element: 'neutral', hitFlags: { knock: 280 } }, 'Estampida');
+      applyDeityStatusInRadius(host, point.x, point.y, 180, 'cart_rush', { stun: 1 });
+      host.emitFx(point.x, point.y, 180, 'fx_cart_rush', 500);
+      onLand();
+      for (const dust of trail) host.emitFx(dust.x, dust.y, 34, 'fx_cart_dust', 3000);
+      for (let pulse = 0; pulse < 3000; pulse += 150) {
+        host.scheduleAction(pulse, () => {
+          const slowed = new Set<number>();
+          for (const dust of trail) {
+            for (const enemy of host.findEnemiesInRadius(dust.x, dust.y, 34)) {
+              if (enemy.isBoss || slowed.has(enemy.id)) continue;
+              slowed.add(enemy.id);
+              host.applyDeityStatus?.(enemy.id, 'cart_rush', { slow: 0.5, slowTime: 0.25 }, dust.x, dust.y);
+            }
+          }
+        });
+      }
+    },
+  }) ?? false;
+  if (launched) {
+    host.applyBuff('immune', 1, 360);
+    host.emitSfx('ef_magnumbreak', 0.35);
+  }
+  return launched;
+}
+
+
+/** @3002204：反彈依最近的未命中敵人選擇，延遲 260 ms 後造成 70% 傷害。 */
+export function bounceThrowStone(
+  host: SkillExecutionHost, origin: SkillPoint, damage: number, visited: Set<number>, remaining = 2,
+): void {
+  if (remaining <= 0) return;
+  const target = host.findEnemiesInRadius(origin.x, origin.y, 200)
+    .filter((enemy) => !enemy.dead && !visited.has(enemy.id))
+    .sort((a, b) => Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y))[0];
+  if (!target) return;
+  visited.add(target.id);
+  host.emitFx(target.x, target.y, 50, 'fx_stone_bounce', 260);
+  const { x, y } = origin;
+  host.scheduleAction(260, () => {
+    const current = host.findEnemyById ? host.findEnemyById(target.id) : target;
+    if (!current) return;
+    const nextDamage = damage * 0.7;
+    host.dealDirectDamage({
+      targetId: current.id, skillId: 'throw_stone', part: 'Rebote', rawDamage: nextDamage, finalDamage: true,
+      isBasic: false, element: 'neutral', hitFlags: { stun: 1, knock: 60 }, fromX: x, fromY: y,
+    });
+    bounceThrowStone(host, current, nextDamage, visited, remaining - 1);
+  });
 }

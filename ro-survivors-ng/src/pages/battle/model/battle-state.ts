@@ -222,6 +222,7 @@ export interface BattleMonsterStatuses {
   readonly slowMs: number;
   readonly slowFactor: number;
   readonly blindMs?: number;
+  readonly zenyMarkMs?: number;
   readonly stunMs: number;
   readonly freezeMs: number;
   readonly petrifyMs: number;

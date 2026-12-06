@@ -52,6 +52,7 @@ export interface SkillExecutionHost {
   readonly rng: () => number;
 
   findNearestEnemy(maxRange: number): SkillTargetRef | null;
+  findEnemyById?(targetId: number): SkillTargetRef | null;
   findNearestEnemies(count: number, maxRange: number): SkillTargetRef[];
   findEnemiesInRadius(x: number, y: number, radius: number): SkillTargetRef[];
   findRandomEnemies(count: number, maxRange: number): SkillTargetRef[];
@@ -61,6 +62,7 @@ export interface SkillExecutionHost {
     readonly rawDamage: number;
     readonly skillId: string;
     readonly part?: string;
+    readonly finalDamage?: boolean;
     readonly isBasic: boolean;
     readonly element: string;
     readonly hitFlags?: SkillHitFlags;
@@ -101,6 +103,7 @@ export interface SkillExecutionHost {
     readonly orbitAngle?: number;
     readonly orbitRadius?: number;
     readonly orbitSpeed?: number;
+    readonly sightPulse?: { readonly radius: number; readonly damage: number };
     readonly wallSpin?: { readonly x: number; readonly y: number; readonly speed: number };
   }): void;
 
@@ -127,7 +130,14 @@ export interface SkillExecutionHost {
   chainProvoked?(radius: number, durationMs: number): void;
   castFrostDiverBolt?(targetId: number): void;
   applyDeityStatus?(targetId: number, skillId: string, flags: SkillHitFlags, x: number, y: number): void;
-  stepBehind?(target: SkillTargetRef): { readonly x: number; readonly y: number };
+  stepBehind?(target: SkillTargetRef): SkillPoint;
+  startDeityDash?(dash: DeityDash): boolean;
+  freeDeityCast?(skillId: string): void;
+  raiseBastion?(amount: number, durationMs: number): void;
+  plantYggdrasil?(durationMs: number): void;
+  applyArcanePull?(target: SkillTargetRef, radius: number, mark: number): void;
+  startDeityVending?(vending: DeityVending): void;
+  extraSkillCooldownMs?(skillId: string): number;
 }
 
 export interface SkillUpgrades {
@@ -135,3 +145,28 @@ export interface SkillUpgrades {
   readonly up: BattleSkillModDelta;
 }
 
+
+export interface SkillPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface DeityDash {
+  readonly dirX: number;
+  readonly dirY: number;
+  readonly distance: number;
+  readonly durationMs: number;
+  onAdvance?(position: SkillPoint): void;
+  onLand(position: SkillPoint): void;
+}
+
+export interface DeityVending extends SkillPoint {
+  readonly blastRadius: number;
+  readonly lureRadius: number;
+  readonly targetCount: number;
+  readonly durationMs: number;
+  readonly damage: number;
+  readonly hitFlags: SkillHitFlags;
+  readonly marked: boolean;
+  readonly doubleChance: number;
+}

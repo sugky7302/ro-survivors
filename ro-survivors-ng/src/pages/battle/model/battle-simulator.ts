@@ -38,6 +38,8 @@ import {
   skillDeityRankForLevel,
 } from './skill-deity';
 
+import { bounceThrowStone, hitDeityArea } from './skill-deity-effects';
+import type { DeityDash, DeityVending, SkillPoint } from './skill-execution-host';
 import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
 import { STORY_BOSS_HP } from './story/story-data';
 import {
@@ -213,6 +215,24 @@ interface RuntimeZone {
   readonly orbitRadius?: number;
   readonly orbitSpeed?: number;
   readonly wallSpin?: { readonly x: number; readonly y: number; readonly speed: number };
+  readonly sightPulse?: { readonly radius: number; readonly damage: number };
+  nextSightPulseMs?: number;
+}
+
+interface ActiveBastion {
+  remaining: number;
+  absorbed: number;
+  expiresMs: number;
+}
+
+interface ActiveDeityVending {
+  readonly skill: DeityVending;
+  readonly activeMs: number;
+  readonly expiresMs: number;
+  targets: Set<number>;
+  refreshTargetsMs: number;
+  nextBossShotMs: number;
+  nextMeleeShotMs: number;
 }
 
 interface MutableDamageEntry {
@@ -332,6 +352,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private readonly provokedUntil = new Map<number, number>();
   private ruwachHealUntil = 0;
   private ruwachHealCount = 0;
+  private bastion: ActiveBastion | null = null;
+  private yggdrasil: (SkillPoint & { readonly expiresMs: number }) | null = null;
+  private deityDash: { readonly effect: DeityDash; ageMs: number } | null = null;
+  private deityVending: ActiveDeityVending | null = null;
 
   // 連擊、擊殺與戰利品
   private combo: MutableComboState = createComboState();
@@ -424,6 +448,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.pickups = [];
     this.scheduled = [];
     this.provokedUntil.clear();
+    this.bastion = null;
+    this.yggdrasil = null;
+    this.deityDash = null;
+    this.deityVending = null;
     this.ruwachHealUntil = 0;
     this.ruwachHealCount = 0;
 
@@ -557,6 +585,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (this.castAnimMs <= 0) this.castElement = undefined;
 
     this.flushScheduledActions(clampedDtMs);
+    this.updateDeityObjects();
 
     // 3. 推進增益 buff（若 agiDex 狀態變更則重算屬性）
     const hadAgiDex = this.getBuffSnapshot().agiDex;
@@ -683,6 +712,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
       difficulty: this.difficulty,
       poisonSlow: this.stats.poisonSlow,
       rng: this.rng,
+      getDecoy: (monster) => {
+        const vending = this.deityVending;
+        return vending?.targets.has(monster.id) ? { x: vending.skill.x, y: vending.skill.y, speed: 1.4 } : undefined;
+      },
+      onDecoyHit: () => this.vendingMeleeHit(),
       onMonsterMeleeHit: (monster) => {
         this.hurtPlayer(monster.damage, monster, false);
       },
@@ -780,7 +814,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       radius: PLAYER_COLLISION_RADIUS,
       hp: Math.max(0, Math.round(this.hp)),
       maxHp: this.stats.maxHp,
-      shield: Math.max(0, Math.round(this.shield)),
+      shield: Math.max(0, Math.round(this.shield + (this.bastion?.remaining ?? 0))),
       level: this.level,
       exp: Math.floor(this.exp),
       expNext: this.expNext,
@@ -1709,6 +1743,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   private updatePlayerMovement(dtSec: number, input: BattleInput, buffs: ActiveBuffSnapshot): void {
+    if (this.deityDash) {
+      this.advanceDeityDash(dtSec);
+      return;
+    }
     let mx = Number.isFinite(input.moveX) ? input.moveX : 0;
     let my = Number.isFinite(input.moveY) ? input.moveY : 0;
     const len = Math.hypot(mx, my);
@@ -1765,7 +1803,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       buffs.regen +
       (this.stillTimeSec > STILL_THRESHOLD_SEC ? this.stats.regenStill : this.stats.regenMoving);
     if (perSec > 0 && this.hp < this.stats.maxHp) {
-      this.hp = Math.min(this.stats.maxHp, this.hp + perSec * dtSec);
+      this.healPlayer(perSec * dtSec, false);
     }
 
     this.regen5TimerSec -= dtSec;
@@ -1799,9 +1837,32 @@ export class DefaultBattleSimulator implements BattleSimulator {
       castFrostDiverBolt: (targetId) => this.castFrostDiverBolt(targetId),
       applyDeityStatus: (targetId, skillId, flags, x, y) => this.applyDeityStatus(targetId, skillId, flags, x, y),
       stepBehind: (target) => this.stepBehind(target),
+      startDeityDash: (effect) => {
+        if (this.deityDash) return false;
+        this.deityDash = { effect, ageMs: 0 };
+        return true;
+      },
+      freeDeityCast: (skillId) => this.freeDeityCast(skillId),
+      raiseBastion: (amount, durationMs) => {
+        this.bastion = { remaining: amount, absorbed: this.bastion?.absorbed ?? 0, expiresMs: this.elapsedMs + durationMs };
+        this.addOrRefreshBuff('bastion', 1, durationMs);
+        this.events.push({ type: 'fx', x: this.playerX, y: this.playerY, radius: 90, fx: 'fx_bastion', durationMs });
+      },
+      plantYggdrasil: (durationMs) => {
+        this.yggdrasil = { x: this.playerX, y: this.playerY, expiresMs: this.elapsedMs + durationMs };
+        this.events.push({ type: 'fx', x: this.playerX, y: this.playerY, radius: 110, fx: 'fx_yggdrasil', durationMs });
+      },
+      applyArcanePull: (target, radius, mark) => this.arcanePull(target, radius, mark),
+      startDeityVending: (effect) => this.startDeityVending(effect),
+      // 原作 Vending 把機器運作時間寫入 cdExtra。
+      extraSkillCooldownMs: (id) => id === 'vending' ? this.deityVending?.skill.durationMs ?? 0 : 0,
       readPlayerPosition: () => ({ x: this.playerX, y: this.playerY }),
       readBuff: (id) => this.buffs.find((buff) => buff.id === id)?.value ?? 0,
       spendBuff: (id) => this.spendBuff(id),
+      findEnemyById: (id) => {
+        const monster = this.monsters.find((entry) => entry.id === id && !entry.dead);
+        return monster ? this.toSkillTargetRef(monster) : null;
+      },
       findNearestEnemy: (maxRange) => this.findNearestEnemies(1, maxRange)[0] ?? null,
       findNearestEnemies: (count, maxRange) => this.findNearestEnemies(count, maxRange),
       findEnemiesInRadius: (x, y, radius) => this.findEnemiesInRadius(x, y, radius),
@@ -1810,6 +1871,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
       dealDirectDamage: (params) => {
         const target = this.monsters.find((m) => m.id === params.targetId && !m.dead);
         if (!target) return;
+        if (params.finalDamage) {
+          if (params.hitFlags) this.applyDeityStatus(target.id, params.skillId, params.hitFlags, params.fromX, params.fromY);
+          this.applyRawDamageToMonster(target, Math.max(1, Math.round(params.rawDamage)), false,
+            params.skillId, params.element, undefined, params.part);
+          return;
+        }
         this.damageMonsterWithPipeline({
           monster: target,
           rawDamage: params.rawDamage,
@@ -1868,6 +1935,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
           orbitRadius: z.orbitRadius,
           orbitSpeed: z.orbitSpeed,
           wallSpin: z.wallSpin,
+          sightPulse: z.sightPulse,
+          nextSightPulseMs: z.sightPulse ? this.elapsedMs : undefined,
         });
       },
 
@@ -1922,6 +1991,183 @@ export class DefaultBattleSimulator implements BattleSimulator {
         runCastHooks(this.buildTalentHookHost(this.getBuffSnapshot()), skillId);
       },
     };
+  }
+
+  private advanceDeityDash(dtSec: number): void {
+    const dash = this.deityDash!;
+    const { effect } = dash;
+    const oldProgress = dash.ageMs / effect.durationMs;
+    dash.ageMs = Math.min(effect.durationMs, dash.ageMs + dtSec * 1000);
+    const progress = dash.ageMs / effect.durationMs;
+    const distance = effect.distance * ((1 - oldProgress) ** 2 - (1 - progress) ** 2);
+    const pad = PLAYER_COLLISION_RADIUS;
+    const x = Math.max(pad, Math.min(this.mapBounds.width - pad, this.playerX + effect.dirX * distance));
+    const y = Math.max(pad, Math.min(this.mapBounds.height - pad, this.playerY + effect.dirY * distance));
+    const isWalkable = this.mapBounds.isWalkable;
+    if (!isWalkable || isWalkable(x, y)) {
+      this.playerX = x;
+      this.playerY = y;
+    } else if (isWalkable(x, this.playerY)) {
+      this.playerX = x;
+    } else if (isWalkable(this.playerX, y)) {
+      this.playerY = y;
+    }
+    this.playerVx = this.playerVy = 0;
+    this.moving = progress < 1;
+    this.stillTimeSec = 0;
+    const position = { x: this.playerX, y: this.playerY };
+    effect.onAdvance?.(position);
+    if (progress >= 1) {
+      this.deityDash = null;
+      effect.onLand(position);
+    }
+  }
+
+  private isInsideYggdrasil(): boolean {
+    const tree = this.yggdrasil;
+    return !!tree && this.elapsedMs < tree.expiresMs && Math.hypot(this.playerX - tree.x, this.playerY - tree.y) <= 110;
+  }
+
+  private updateDeityObjects(): void {
+    if (this.bastion && this.bastion.expiresMs <= this.elapsedMs) this.burstBastion();
+    this.updateDeityVending();
+  }
+
+  /** main @624905：反擊為已吸收傷害的兩倍，最低為最大生命 10%。 */
+  private burstBastion(): void {
+    const bastion = this.bastion;
+    if (!bastion) return;
+    this.bastion = null;
+    this.buffs = this.buffs.filter((buff) => buff.id !== 'bastion');
+    const radius = 90 * this.stats.areaMult;
+    const host = this.buildSkillHost(this.getBuffSnapshot());
+    host.emitFx(this.playerX, this.playerY, radius, 'fx_bastion_burst', 420);
+    hitDeityArea(host, {
+      x: this.playerX, y: this.playerY, radius, skillId: 'endure',
+      rawDamage: Math.max(bastion.absorbed * 2, this.stats.maxHp * 0.1),
+      element: 'neutral', hitFlags: { knock: 160 },
+    }, 'Bastión (Deity)');
+    this.freeDeityCast('demoralizing_shout');
+    this.freeDeityCast('provoke');
+  }
+
+  private freeDeityCast(skillId: string): void {
+    const skill = this.skills.find((slot) => slot.id === skillId) ?? createRuntimeSkillSlot(skillId, false);
+    executeActiveSkill(skill, this.buildSkillHost(this.getBuffSnapshot()));
+  }
+
+  /** @2983938：以平方緩動靠近落點。完成拉動時附加易傷四秒。 */
+  private arcanePull(origin: SkillTargetRef, radius: number, mark: number): void {
+    const targets = this.findEnemiesInRadius(origin.x, origin.y, radius).filter((target) => !target.isBoss);
+    this.events.push({ type: 'fx', x: origin.x, y: origin.y, radius, fx: 'fx_arcane_pull', durationMs: 260 });
+    for (let step = 1; step <= 8; step++) {
+      const progress = (step / 8) ** 2;
+      this.scheduled.push({
+        delayMs: step * 260 / 8,
+        fn: () => {
+          for (const target of targets) {
+            const monster = this.monsters.find((candidate) => candidate.id === target.id && !candidate.dead);
+            if (!monster) continue;
+            const dx = target.x - origin.x;
+            const dy = target.y - origin.y;
+            const distance = Math.hypot(dx, dy) || 1;
+            const factor = 1 - Math.max(0, distance - 22) / distance * progress;
+            monster.x = origin.x + dx * factor;
+            monster.y = origin.y + dy * factor;
+            monster.kx = monster.ky = 0;
+            if (step === 8) {
+              monster.statuses.stunMs = Math.max(monster.statuses.stunMs, 500);
+              monster.statuses.vulnMult = Math.max(monster.statuses.vulnMult, mark);
+              monster.statuses.vulnMs = Math.max(monster.statuses.vulnMs, 4000);
+              monster.statuses.markedMs = Math.max(monster.statuses.markedMs, 4000);
+            }
+          }
+        },
+      });
+    }
+  }
+
+  private startDeityVending(skill: DeityVending): void {
+    const activeMs = this.elapsedMs + 260;
+    this.deityVending = {
+      skill, activeMs, expiresMs: this.elapsedMs + skill.durationMs,
+      targets: new Set(), refreshTargetsMs: activeMs, nextBossShotMs: activeMs, nextMeleeShotMs: activeMs,
+    };
+    this.events.push({ type: 'fx', x: skill.x, y: skill.y, radius: skill.lureRadius,
+      fx: 'fx_vending_clientele', durationMs: skill.durationMs });
+  }
+
+  /** @3017728、QG @2601502：引誘範圍與爆炸範圍各自計算。 */
+  private updateDeityVending(): void {
+    const vending = this.deityVending;
+    if (!vending) return;
+    const { skill } = vending;
+    if (this.elapsedMs >= vending.expiresMs) {
+      this.deityVending = null;
+      const host = this.buildSkillHost(this.getBuffSnapshot());
+      host.emitFx(skill.x, skill.y, skill.blastRadius, 'fx_vending_blast', 450);
+      for (const enemy of host.findEnemiesInRadius(skill.x, skill.y, skill.blastRadius)) {
+        const distance = Math.hypot(enemy.x - skill.x, enemy.y - skill.y) / skill.blastRadius;
+        const falloff = Math.max(0, Math.min(1, (distance - 0.33) / 0.67));
+        host.dealDirectDamage({
+          targetId: enemy.id, skillId: 'vending', isBasic: false, element: 'neutral',
+          rawDamage: skill.damage * (1 - 0.5 * falloff), hitFlags: { ...skill.hitFlags, knock: 260 },
+          fromX: skill.x, fromY: skill.y,
+        });
+      }
+      return;
+    }
+    if (this.elapsedMs < vending.activeMs) return;
+    if (this.elapsedMs >= vending.refreshTargetsMs) {
+      vending.refreshTargetsMs = this.elapsedMs + 250;
+      vending.targets = new Set(this.findEnemiesInRadius(skill.x, skill.y, skill.lureRadius)
+        .filter((enemy) => !enemy.isBoss)
+        .sort((a, b) => Math.hypot(a.x - skill.x, a.y - skill.y) - Math.hypot(b.x - skill.x, b.y - skill.y))
+        .slice(0, skill.targetCount).map((enemy) => enemy.id));
+    }
+    if (this.elapsedMs >= vending.nextBossShotMs) {
+      vending.nextBossShotMs = this.elapsedMs + 500;
+      this.fireVendingCapsules(vending, true);
+    }
+  }
+
+  private vendingMeleeHit(): void {
+    const vending = this.deityVending;
+    if (!vending || this.elapsedMs < vending.nextMeleeShotMs) return;
+    vending.nextMeleeShotMs = this.elapsedMs + 350;
+    this.fireVendingCapsules(vending, false);
+  }
+
+  private fireVendingCapsules(vending: ActiveDeityVending, isBoss: boolean): void {
+    const { skill } = vending;
+    const fire = (): void => {
+      const candidates = this.findEnemiesInRadius(skill.x, skill.y, isBoss ? skill.lureRadius : 220)
+        .filter((enemy) => !isBoss || enemy.isBoss);
+      if (candidates.length === 0) return;
+      const target = candidates[Math.floor(this.rng() * candidates.length)]!;
+      const angle = Math.atan2(target.y - skill.y, target.x - skill.x) + (isBoss ? 0 : (this.rng() - 0.5) * 0.6);
+      const distance = Math.hypot(target.x - skill.x, target.y - skill.y);
+      const reach = isBoss ? distance : Math.max(distance, 90 + 50 * this.rng());
+      const x = skill.x + Math.cos(angle) * reach;
+      const y = skill.y + Math.sin(angle) * reach;
+      this.events.push({ type: 'fx', x, y, radius: 55, fx: 'fx_vending_capsule', durationMs: 720 });
+      this.scheduled.push({
+        delayMs: 720,
+        fn: () => {
+          const host = this.buildSkillHost(this.getBuffSnapshot());
+          for (const enemy of host.findEnemiesInRadius(x, y, 55)) {
+            if (skill.marked) host.applyVendMark?.(enemy.id, 10);
+            host.dealDirectDamage({
+              targetId: enemy.id, skillId: 'vending', part: 'Cápsula', isBasic: false, element: 'neutral',
+              rawDamage: skill.damage * 0.3 * (skill.marked ? 1.5 : 1) * (enemy.isBoss ? 0.25 : 1),
+              hitFlags: { knock: 120 }, fromX: x, fromY: y,
+            });
+          }
+        },
+      });
+    };
+    fire();
+    if (skill.doubleChance > 0 && this.rng() < skill.doubleChance) this.scheduled.push({ delayMs: 200, fn: fire });
   }
 
   private applyDeityStatus(targetId: number, skillId: string, flags: SkillHitFlags, x: number, y: number): void {
@@ -2375,6 +2621,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       monsterStatuses: monster.statuses,
       consumeFervor: () => this.spendBuff('fervor'),
     });
+    const zenyRank = monster.statuses.zenyMarkMs > 0 ? this.deityRankFor('zeny_rain') : 0;
+    const skillZenyBonus = params.hitFlags?.['zenyBonus'];
+    const zenyBonus = zenyRank > 0 && (params.skillId === 'mammonite' || params.hitFlags?.['zenyVuln'])
+      ? 0.65 + 0.01 * (zenyRank - 1) + (typeof skillZenyBonus === 'number' ? skillZenyBonus : 0) : 0;
     const result = computeSkillDamage({
       rawDamage: params.rawDamage,
       skillId: params.skillId,
@@ -2384,7 +2634,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stats: this.stats,
       derived: this.derived,
       buffs,
-      talentDamageMult,
+      talentDamageMult: talentDamageMult * (1 + zenyBonus),
       playerJobId: this.config.character.job,
       lowHp,
       playerStill: this.stillTimeSec > STILL_THRESHOLD_SEC,
@@ -2399,6 +2649,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     if (result.amount <= 0) return;
 
+    const zenyMark = params.hitFlags?.['zenyMark'];
+    if (typeof zenyMark === 'number' && zenyMark > 0 && this.deityRankFor('zeny_rain') > 0) {
+      monster.statuses.zenyMarkMs = Math.max(monster.statuses.zenyMarkMs, zenyMark * 1000);
+    }
     this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, params.element, undefined, params.part);
     runHitHooks(
       this.buildTalentHookHost(buffs),
@@ -2408,6 +2662,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     );
     if (result.lifestealHeal > 0) {
       this.healPlayer(result.lifestealHeal, false);
+    }
+
+    if (params.skillId === 'throw_stone' && !params.part && this.deityRankFor('throw_stone') > 0) {
+      bounceThrowStone(this.buildSkillHost(buffs), monster, result.amount, new Set([monster.id]));
     }
 
     const chargeRank = this.buffs.find((buff) => buff.id === 'swordDanceCharge')?.value ?? 0;
@@ -2552,6 +2810,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.provokedUntil.delete(monster.id);
     if (provokedUntil > this.elapsedMs) this.healPlayer(this.stats.maxHp * 0.02);
     runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
+
+    if (monster.statuses.zenyMarkMs > 0 && this.deityRankFor('zeny_rain') > 0) {
+      const mammonite = this.skills.find((slot) => slot.id === 'mammonite');
+      if (mammonite) mammonite.cooldownMs = Math.max(0, mammonite.cooldownMs - 1000);
+      if (!this.endless) {
+        this.pickups.push({
+          id: this.nextEntityId++, kind: 'zeny', x: monster.x, y: monster.y,
+          value: (2 + Math.ceil(monster.def.exp / 2)) * this.stats.zenyMult,
+          magnetizing: false, vacuum: false, dead: false,
+        });
+        this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 35, fx: 'fx_zeny_payout', durationMs: 520 });
+      }
+    }
 
     this.kills += 1;
     if (shouldCountMonsterKill(monster.defId, monster.isT3Unit)) {
@@ -2743,6 +3014,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
         z.y = y + (dx * Math.sin(angle) + dy * Math.cos(angle)) * 0.75;
       }
 
+      if (z.sightPulse && z.nextSightPulseMs !== undefined && this.elapsedMs >= z.nextSightPulseMs) {
+        z.nextSightPulseMs += 2000;
+        const host = this.buildSkillHost(this.getBuffSnapshot());
+        host.emitFx(z.x, z.y, z.sightPulse.radius, 'fx_sightrasher', 450);
+        hitDeityArea(host, { x: z.x, y: z.y, radius: z.sightPulse.radius, rawDamage: z.sightPulse.damage,
+          skillId: 'sight', element: 'fire', hitFlags: { ...z.hitFlags, knock: 0 } }, 'Sightrasher');
+      }
+
       z.tickAccMs += dtMs;
       if (z.tickAccMs < z.tickMs) continue;
       z.tickAccMs -= z.tickMs;
@@ -2781,7 +3060,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     const buffs = this.getBuffSnapshot();
     const res = computeMonsterDamageToPlayer({
-      rawDamage,
+      rawDamage: rawDamage * (this.isInsideYggdrasil() ? 0.85 : 1),
       trueDamage,
       attackerWeakFactor: attacker && attacker.statuses.weakMs > 0 ? attacker.statuses.weakFactor : 0,
       stats: this.stats,
@@ -2806,7 +3085,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
       attacker ? this.toHitHookTarget(attacker) : undefined,
     );
     if (hurt.kaizelSaved) return;
-    const hpDamage = hurt.damage;
+    let hpDamage = hurt.damage;
+    if (hpDamage > 0 && attacker && !attacker.dead && this.buffs.some((buff) => buff.id === 'armoredCart')) {
+      this.applyDeityStatus(attacker.id, 'enlarge_weight', { knock: 320 }, this.playerX, this.playerY);
+      this.events.push({ type: 'fx', x: attacker.x, y: attacker.y, radius: 34, fx: 'fx_armored_cart_hit', durationMs: 260 });
+    }
+    if (hpDamage > 0 && this.bastion) {
+      const absorbed = Math.min(hpDamage, this.bastion.remaining);
+      this.bastion.remaining -= absorbed;
+      this.bastion.absorbed += absorbed;
+      hpDamage -= absorbed;
+      if (this.bastion.remaining <= 0) this.burstBastion();
+    }
 
     if (hpDamage > 0) {
       this.hp -= hpDamage;
@@ -2871,7 +3161,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private healPlayer(amount: number, emitEvent = true): void {
     if (this.dead || amount <= 0) return;
     const prev = this.hp;
-    this.hp = Math.min(this.stats.maxHp, this.hp + amount);
+    this.hp = Math.min(this.stats.maxHp, this.hp + amount * (this.isInsideYggdrasil() ? 2 : 1));
     const healed = Math.round(this.hp - prev);
     if (emitEvent && healed > 0) {
       this.events.push({ type: 'heal', x: this.playerX, y: this.playerY, amount: healed });

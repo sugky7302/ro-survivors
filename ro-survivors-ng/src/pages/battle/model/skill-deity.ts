@@ -142,6 +142,15 @@ export function computeSkillDeityMod(skillId: string, rank: number): SkillDeityM
       mod.dmg += 0.15 * rank;
       mod.area += 0.12 + 0.03 * rank;
       break;
+    case 'double_strafe':
+    case 'retreat':
+    case 'arcane_shot':
+    case 'throw_stone':
+    case 'cart_revolution':
+      mod.dmg += 0.15 * rank;
+      break;
+    case 'zeny_rain':
+      break;
     case 'shield_bash':
       mod.dmg += 0.1 * rank;
       mod.speed += 1;
