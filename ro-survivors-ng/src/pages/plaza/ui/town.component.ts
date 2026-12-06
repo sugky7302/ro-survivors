@@ -50,6 +50,7 @@ import {
   type PlazaCameraState,
 } from '../model/plaza-camera';
 import { resolvePlazaShortcut } from '../model/plaza-shortcuts';
+import { canSkipStory } from '../model/story-skip.rules';
 import { plazaRoToWorld, TownEngine } from '../model/town-engine';
 import { PlazaScene, directionFromMove } from '../lib/plaza-scene';
 import { PlazaHudComponent } from './plaza-hud.component';
@@ -509,6 +510,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   }
 
   protected openSkipStory(id: string): void {
+    if (!this.characterId || !canSkipStory(this.roster(), this.characterId, id)) return;
     this.skipStoryId.set(id);
     this.openWindow('skip-story');
   }
@@ -519,7 +521,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   protected skipStory(choice: StoryRewardChoice): void {
     const stage = this.skipStoryId();
-    if (!stage || !this.characterId) return;
+    if (!stage || !this.characterId || !canSkipStory(this.roster(), this.characterId, stage)) return;
     try {
       this.runs.skipStory(this.characterId, stage, choice);
       this.openStageWindow();

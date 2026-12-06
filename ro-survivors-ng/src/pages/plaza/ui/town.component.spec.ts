@@ -2,7 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
-import { CHARACTER_STORAGE_KEY, normalizeCharacter, type CharacterV1 } from '@entities/character';
+import {
+  CHARACTER_STORAGE_KEY,
+  CURRENT_LEVEL_RULES,
+  normalizeCharacter,
+  type CharacterV1,
+} from '@entities/character';
 import { COSMETICS_STORAGE_KEY, festivalCosmeticIds } from '@entities/cosmetics';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { RunSnapshotV1 } from '@entities/run-session';
@@ -253,5 +258,69 @@ describe('TownComponent', () => {
     // X 切換角色（導向 /characters）
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }));
     expect(navigate).toHaveBeenCalledWith(['/characters']);
+  });
+
+  it('跳過故事規則：不符資格時阻擋，符合資格時 0 EXP 並解鎖下一關', () => {
+    const alt: CharacterV1 = {
+      ...hero,
+      id: 'alt-skip',
+      slot: 0,
+      level: 20,
+      exp: 77,
+      jobLevel: 15,
+      jobExp: 33,
+      levelRules: CURRENT_LEVEL_RULES,
+      stagesCleared: [],
+      mvpsDefeated: ['mastering', 'golden_thief_bug', 'drake', 'kraken', 'eddga', 'moonlight'],
+    };
+    const veteran: CharacterV1 = {
+      ...hero,
+      id: 'vet-skip',
+      slot: 1,
+      stagesCleared: ['sunken_story', 'prt_castle'],
+      promotion: 'knight',
+    };
+    const storage = createBrowserStorage(() => sessionStorage);
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([alt]));
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 0, materials: {} }));
+    storage.write(COSMETICS_STORAGE_KEY, JSON.stringify({ owned: [], worn: {} }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: LOCAL_STORAGE_PORT, useValue: storage },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ characterId: alt.id }) } } },
+        { provide: MenuAudio, useValue: { playUi: vi.fn() } },
+      ],
+    });
+    const town = TestBed.createComponent(TownComponent).componentInstance;
+
+    // 沒有其他已通關角色時，不可開啟跳過故事視窗
+    town['openSkipStory']('prt_castle');
+    expect(town['activeWindow']()).toBeNull();
+
+    // 加入已通關角色後，允許開啟並跳過 prt_castle
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([alt, veteran]));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: LOCAL_STORAGE_PORT, useValue: storage },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ characterId: alt.id }) } } },
+        { provide: MenuAudio, useValue: { playUi: vi.fn() } },
+      ],
+    });
+    const town2 = TestBed.createComponent(TownComponent).componentInstance;
+    town2['openSkipStory']('prt_castle');
+    expect(town2['activeWindow']()).toBe('skip-story');
+    town2['skipStory']({ promotion: 'knight' });
+
+    const after = town2['activeCharacter']()!;
+    expect(after.level).toBe(20);
+    expect(after.exp).toBe(77);
+    expect(after.jobLevel).toBe(15);
+    expect(after.jobExp).toBe(33);
+    expect(after.stagesCleared).toContain('prt_castle');
+    expect(after.mvpsDefeated).toContain('high_orc');
+    expect(after.promotion).toBe('knight');
   });
 });
