@@ -884,7 +884,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       descriptionArgs: choice.descriptionArgs,
       icon: choice.targetId.startsWith('atk_') && player?.weaponItemId && manifest
         ? (resolveManifestItemIconUrl(manifest, player.weaponItemId) ?? choice.icon)
-        : choice.icon,
+        : this.pickerIcon(choice.icon),
       badgeKey: choice.badgeKey,
       freshKey: choice.freshKey,
       subKey: choice.subKey,
@@ -893,6 +893,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       focused: choice.focused,
     }));
     return { ...p, choices } as PickerView;
+  }
+
+  /** 物品編號用 manifest 的物品圖示（原作 `Li()`），其他用 manifest 的技能圖示。 */
+  private pickerIcon(icon: string): string {
+    const manifest = this.manifest;
+    if (!icon || !manifest) return icon;
+    if (/^\d+$/.test(icon)) return resolveManifestItemIconUrl(manifest, icon) ?? icon;
+    return resolveManifestIconUrl(manifest, icon) ?? icon;
   }
 
   protected choosePicker(index: number): void {
