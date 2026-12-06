@@ -14,12 +14,15 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES } from '@entities/achievement';
 import { defToDamageReduction, getRefineMultiplier } from '@entities/item';
 import { JOB_LEVEL_CAP } from '@entities/character';
 import { JEWEL_EASY_MODE_DROP_CHANCE, JEWEL_TWO_HANDED_MULTIPLIER } from '@entities/jewel';
+import { getMonster } from '@entities/monster';
 import { TALENT_POINTS_PER_ROW } from '@entities/talent';
 import { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_TARGET_CAP } from '@entities/skill';
-import { PET_ACCESSORY_MULTIPLIER, PET_ACCESSORY_PRICE, PET_EGG_DROP_CHANCE, PET_EVOLUTION_KILLS } from '@entities/pet';
+import { PET_ACCESSORY_MULTIPLIER, PET_ACCESSORY_PRICE, PET_EGG_DROP_CHANCE, PET_EVOLUTION_KILLS, PET_INTIMACY_TIERS, type PetBonus } from '@entities/pet';
+import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
 import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import {
@@ -31,11 +34,35 @@ import {
   type WikiCalcInput,
   type WikiSectionId,
 } from '../model/wiki.catalog';
+import { WikiSpriteComponent } from './wiki-sprite.component';
+
+/** 寵物加成沿用原作的數字翻譯範本。 */
+const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
+  str: '+{0} STR',
+  agi: '+{0} AGI',
+  vit: '+{0} VIT',
+  int: '+{0} INT',
+  dex: '+{0} DEX',
+  luk: '+{0} LUK',
+  critChance: '+{0}% de crítico',
+  damageMult: '+{0}% de daño',
+  maxHp: '+{0} HP máximo',
+  haste: '+{0} de Celeridad',
+  regen: '+{0} HP/s',
+  flee: '+{0}% de Flee',
+  damageReduction: '-{0}% de daño recibido',
+  castHaste: '+{0} de rapidez de casteo',
+  maxHpPct: '+{0}% de HP máximo',
+  potionMult: '+{0}% curación de la carne',
+  armor: '+{0} de armadura',
+  regenMoving: '+{0} HP/s al moverte',
+  speedMult: '+{0}% de velocidad de movimiento',
+};
 
 @Component({
   selector: 'ro-wiki-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoButtonDirective, RouterLink, TranslatePipe],
+  imports: [RoWindowComponent, RoButtonDirective, RouterLink, TranslatePipe, WikiSpriteComponent],
   template: `
     <ro-window
       class="wiki-window"
@@ -65,6 +92,11 @@ import {
                 (click)="activeSection.set(sec.id)"
               >
                 {{ sectionTitle(sec.id) }}
+                @if (sec.id === 'pets') {
+                  <small>{{ '{0} compañeros con bonus' | translate: petCountArgs }}</small>
+                } @else if (sec.subtitleKey; as subtitle) {
+                  <small>{{ subtitle | translate }}</small>
+                }
               </button>
             }
           </nav>
@@ -506,48 +538,128 @@ import {
             }
 
             @case ('plaza') {
-              <h3>{{ 'La plaza de Prontera' | translate }}</h3>
-              <p>{{ 'Quién es quién' | translate }}</p>
-              @for (n of plazaNpcs; track n.name) {
-                <div class="wk-step">
-                  <span class="wk-step-icon">{{ n.icon }}</span>
-                  <div><b>{{ n.name | translate }}</b><p>{{ n.desc | translate }}</p></div>
+              <header class="wk-banner" [style.background-image]="plazaArt()">
+                <div>
+                  <small>{{ 'Mundo' | translate }}</small>
+                  <h3>{{ 'La plaza de la fuente' | translate }}</h3>
+                  <p>{{ 'Tu punto de partida y de vuelta' | translate }}</p>
                 </div>
-              }
+                <ro-wiki-sprite sprite="npc_kafra" [width]="88" [height]="124" />
+              </header>
+              <h4>{{ 'NPCs' | translate }}</h4>
+              <div class="wk-npcs">
+                @for (npc of plazaNpcs; track npc.sprite) {
+                  <div class="wk-npc">
+                    <ro-wiki-sprite class="wk-npc-face" [sprite]="npc.sprite" [height]="64" />
+                    <div>
+                      <b>{{ npc.name | translate }}</b>
+                      <small>{{ npc.desc | translate }}</small>
+                    </div>
+                  </div>
+                }
+              </div>
               <h4>{{ 'Tu personaje' | translate }}</h4>
               <p>{{ 'El botón de tu personaje abre su panel: equipo, cartas, stats, talentos, pet y récords. Desde ahí también se reinician stats y talentos. El inventario, las cartas sueltas, los minerales y los Puntos Kafra son de la cuenta: los comparten todos tus personajes.' | translate }}</p>
             }
 
             @case ('pets') {
-              <h3>{{ 'Pets' | translate }}</h3>
-              <p>{{ 'Te siguen en partida y te dan su bonus' | translate }}</p>
-              <p [innerHTML]="'Su huevo cae de su monstruo, como las cartas: {0} en monstruos normales y {1} en los jefes y minijefes. Un pet que ya tienes no vuelve a soltar huevo. Los pets evolucionados no salen de huevo: se consiguen evolucionando el pet de antes.' | translate: petEggArgs()"></p>
-              <p [innerHTML]="'La intimidad sube jugando partidas con el pet (unas 3 partidas largas hasta Leal). En Cordial, la Cuidadora vende su accesorio por {0} Puntos Kafra: el bonus sube ×{1}. Para evolucionar hace falta el pet en Leal y haber vencido {2} veces a su jefe (con cualquier personaje de la cuenta).' | translate: petIntimacyArgs()"></p>
-              <div class="wk-scroll">
-                @for (pet of data.pets; track pet.id) {
-                  <div class="wk-item-row">
-                    <b>{{ pet.id }}</b>
-                    <span class="muted">Egg #{{ pet.egg }}</span>
+              <header class="wk-banner wk-tone-green">
+                <div>
+                  <small>{{ 'Compañeros' | translate }}</small>
+                  <h3>{{ 'Pets' | translate }}</h3>
+                  <p>{{ 'Te siguen en partida y te dan su bonus' | translate }}</p>
+                </div>
+                <ro-wiki-sprite sprite="poring_pet" [width]="112" [height]="96" />
+              </header>
+              <h4>{{ 'Cómo se consiguen' | translate }}</h4>
+              <p>{{ 'Su huevo cae de su monstruo, como las cartas: {0} en monstruos normales y {1} en los jefes y minijefes. Un pet que ya tienes no vuelve a soltar huevo. Los pets evolucionados no salen de huevo: se consiguen evolucionando el pet de antes.' | translate: petEggArgs() }}</p>
+              <table class="wk-table wk-compact">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'Intimidad' | translate }}</th>
+                    <th scope="col">{{ 'Desde' | translate }}</th>
+                    <th scope="col">{{ 'Bonus' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (tier of petIntimacyTiers; track tier.name) {
+                    <tr>
+                      <th scope="row">{{ tier.name | translate }}</th>
+                      <td>{{ tier.min }}</td>
+                      <td>{{ percent(tier.multiplier, 0) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              <p>{{ 'La intimidad sube jugando partidas con el pet (unas 3 partidas largas hasta Leal). En Cordial, la Cuidadora vende su accesorio por {0} Puntos Kafra: el bonus sube ×{1}. Para evolucionar hace falta el pet en Leal y haber vencido {2} veces a su jefe (con cualquier personaje de la cuenta).' | translate: petIntimacyArgs() }}</p>
+              <h4>{{ 'Todos los pets (bonus en Leal, sin accesorio)' | translate }}</h4>
+              <div class="wk-pets">
+                @for (pet of wikiPets; track pet.id) {
+                  <div class="wk-pet" [class.evo]="pet.from">
+                    <ro-wiki-sprite class="wk-pet-face" [sprite]="pet.id + '_pet'" [width]="80" />
+                    <b>{{ petName(pet.id) | translate }}</b>
+                    <small class="wk-pet-how">
+                      @if (pet.from; as parent) {
+                        <span aria-hidden="true">✨</span>
+                        {{ 'Evoluciona de {0}' | translate: { '0': (petName(parent) | translate) } }}
+                      } @else {
+                        <img class="wk-egg" [src]="petEggIcon(pet.egg)" alt="" loading="lazy" />
+                        {{ 'Huevo' | translate }}
+                      }
+                    </small>
+                    <small>
+                      @for (bonus of pet.bonuses; track bonus.stat) {
+                        @if (!$first) { · }
+                        {{ petBonusText(bonus) }}
+                      }
+                    </small>
                   </div>
                 }
               </div>
             }
 
             @case ('more') {
-              <h3>{{ 'Logros e historia' | translate }}</h3>
-              <p>{{ 'Hazañas e historias' | translate }} — {{ 'Lo que cuenta para toda la cuenta' | translate }}</p>
+              <header class="wk-banner" [style.background-image]="storyArt()">
+                <div>
+                  <small>{{ 'Cuenta' | translate }}</small>
+                  <h3>{{ 'Hazañas e historias' | translate }}</h3>
+                  <p>{{ 'Lo que cuenta para toda la cuenta' | translate }}</p>
+                </div>
+              </header>
               <h4>{{ 'Logros' | translate }}</h4>
               <p>{{ 'Los logros son hitos de toda la cuenta: stages superados, 2nd jobs, MVPs vencidos, monstruos cazados… Cada uno da Puntos de hazaña la primera vez, y el Cronista los cambia por rangos de las mejoras del roll de cartas: cada rango es un uso más por partida.' | translate }}</p>
               <p>{{ 'Matar 200 veces a cada jefe de los stages da además su cosmético, para todos tus personajes (pestaña Cosméticos).' | translate }}</p>
+              <table class="wk-table wk-compact">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'Categoría' | translate }}</th>
+                    <th scope="col">{{ 'Logros' | translate }}</th>
+                    <th scope="col">{{ 'Puntos' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (category of achievementCategories; track category.id) {
+                    <tr>
+                      <th scope="row">{{ category.name | translate }}</th>
+                      <td>{{ category.count }}</td>
+                      <td>{{ category.points }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
               <h4>{{ 'Modo historia' | translate }}</h4>
               <p>{{ 'Algunos stages tienen una versión con historia, con diálogos y cinemáticas. En ellas no hay dificultad ni botín: la recompensa se elige en cartas al terminar. La historia se juega antes que la versión normal del stage, que no se abre hasta vencer a su MVP en la historia.' | translate }}</p>
-              <div class="wk-step">
-                <span class="wk-step-icon">🚢</span>
-                <div><b>{{ 'Barco hundido' | translate }}</b><p>{{ 'Tu primera misión oficial junto a los hermanos Lain y Haru, a las órdenes de Selene.' | translate }}</p></div>
-              </div>
-              <div class="wk-step">
-                <span class="wk-step-icon">🏰</span>
-                <div><b>{{ 'Castillo de Prontera' | translate }}</b><p>{{ 'La boda real, el asalto orco y tu ascenso a 2nd job.' | translate }}</p></div>
+              <div class="wk-grid3">
+                <div class="wk-mini">
+                  <span aria-hidden="true">⚓</span>
+                  <b>{{ 'Barco hundido' | translate }}</b>
+                  <small>{{ 'Tu primera misión oficial junto a los hermanos Lain y Haru, a las órdenes de Selene.' | translate }}</small>
+                </div>
+                <div class="wk-mini">
+                  <span aria-hidden="true">🏰</span>
+                  <b>{{ 'Castillo de Prontera' | translate }}</b>
+                  <small>{{ 'La boda real, el asalto orco y tu ascenso a 2nd job.' | translate }}</small>
+                </div>
               </div>
             }
 
@@ -580,6 +692,67 @@ import {
     </ro-window>
   `,
   styles: `
+    .wk-nav-btn small { display: block; font-weight: normal; }
+    .wk-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 8px;
+      min-height: 150px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background-color: var(--ro-panel-2);
+      background-position: center;
+      background-size: cover;
+      color: #fff;
+    }
+    .wk-detail .wk-banner h3, .wk-banner p { margin: 3px 0 0; color: inherit; }
+    .wk-banner small { font-weight: bold; }
+    .wk-banner ro-wiki-sprite { align-self: end; }
+    .wk-tone-green { background: linear-gradient(135deg, #2c694a, #ccebd4); }
+    .wk-npcs, .wk-pets, .wk-grid3 { display: grid; gap: 8px; }
+    .wk-npcs { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+    .wk-npc {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 6px 10px 6px 6px;
+      border: 1px solid var(--ro-line);
+      border-radius: 12px;
+      background: linear-gradient(160deg, #fff, #e9f0fb);
+    }
+    .wk-npc-face {
+      overflow: hidden;
+      border-radius: 10px;
+      background: radial-gradient(circle at 50% 70%, #fff, #d2dff6);
+    }
+    .wk-npc b { display: block; }
+    .wk-npc small, .wk-mini small, .wk-pet small { color: var(--ro-muted); line-height: 1.4; }
+    .wk-pets { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
+    .wk-pet, .wk-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--ro-line);
+    }
+    .wk-pet {
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(160deg, #fff, #e8f5ec);
+      border-color: #cfe8d6;
+    }
+    .wk-pet.evo { background: linear-gradient(160deg, #fffdf6, #fbefd3); border-color: #f0d27a; }
+    .wk-pet .wk-pet-how { display: flex; align-items: center; gap: 3px; color: #257540; font-weight: bold; }
+    .wk-pet.evo .wk-pet-how { color: #815800; }
+    .wk-egg { width: 16px; height: 16px; image-rendering: pixelated; }
+    .wk-grid3 { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+    .wk-mini { padding: 8px 10px; background: linear-gradient(160deg, #fff, #eaf0fb); }
+    .wk-mini > span { font-size: 22px; line-height: 1.1; }
+    .wk-table.wk-compact td, .wk-table.wk-compact th { padding: 3px 10px; font-variant-numeric: tabular-nums; }
+    .wk-table.wk-compact tbody th { background: transparent; }
     .wk-step { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
     .wk-step-icon { flex: none; font-size: 18px; }
     .wk-step b { font-size: 14px; }
@@ -848,6 +1021,7 @@ import {
 })
 export class WikiDialogComponent {
   private readonly i18n = inject(TranslateService);
+  private readonly assets = inject(AssetManifestService);
 
   readonly initialSection = input<WikiSectionId>('start');
   readonly closed = output<void>();
@@ -869,6 +1043,19 @@ export class WikiDialogComponent {
 
   readonly Math = Math;
   readonly data = WIKI_DATA_SNAPSHOT;
+  readonly wikiPets = this.data.pets.filter((pet) => !pet.secret);
+  readonly petCountArgs = { 0: this.wikiPets.length };
+  readonly petIntimacyTiers = PET_INTIMACY_TIERS;
+  readonly achievementCategories = ACHIEVEMENT_CATEGORIES.map((category) => {
+    const achievements = ACHIEVEMENT_CATALOG.filter(({ category: id }) => id === category.id);
+    return {
+      ...category,
+      count: achievements.length,
+      points: achievements.reduce((points, achievement) => points + achievement.points, 0),
+    };
+  });
+  readonly plazaArt = computed(() => this.bannerArt('prontera'));
+  readonly storyArt = computed(() => this.bannerArt('sunken'));
   readonly statKeys = ['str', 'agi', 'vit', 'int', 'dex', 'luk'] as const;
 
   /** 原作 start 章節（Cómo se juega）的步驟卡（icon + 標題 key + 說明 key）。 */
@@ -893,7 +1080,7 @@ export class WikiDialogComponent {
   /** 原作以 it(Kl) 顯示百分比，Kl=.33。 */
   readonly jewelEasyArgs = { 0: `${Math.round(JEWEL_EASY_MODE_DROP_CHANCE * 100)}%` } as const;
   /** 原作 it(x, d)：百分比固定 d 位小數，es 與 pt-BR 用逗號（soul_linker jE）。 */
-  private percent(value: number, digits: number): string {
+  protected percent(value: number, digits: number): string {
     const comma = ['es', 'pt-BR'].includes(this.i18n.locale());
     const text = (value * 100).toFixed(digits);
     return `${comma ? text.replace('.', ',') : text}%`;
@@ -906,6 +1093,29 @@ export class WikiDialogComponent {
   readonly petEggArgs = computed(() => ({ 0: this.percent(PET_EGG_DROP_CHANCE.mob, 2), 1: this.percent(PET_EGG_DROP_CHANCE.boss, 1) }));
   /** 原作 Wn、Re(gn,1)、Si。 */
   readonly petIntimacyArgs = computed(() => ({ 0: String(PET_ACCESSORY_PRICE), 1: this.decimal(PET_ACCESSORY_MULTIPLIER), 2: String(PET_EVOLUTION_KILLS) }));
+
+  protected petName(id: string): string {
+    return getMonster(id)?.name ?? id;
+  }
+
+  protected petEggIcon(egg: number): string {
+    return resolveAssetUrl(`items/${egg}.png`, this.assets.base());
+  }
+
+  protected petBonusText({ stat, value }: PetBonus): string {
+    const key = PET_BONUS_KEYS[stat];
+    if (key.includes('%')) {
+      const digits = Math.round(value * 1000) % 10 === 0 ? 0 : 1;
+      return this.i18n.translate(key, { 0: this.percent(value, digits).slice(0, -1) });
+    }
+    const points = stat === 'haste' || stat === 'castHaste' ? value * 100 : value;
+    return this.i18n.translate(key, { 0: this.decimal(points) });
+  }
+
+  private bannerArt(stage: string): string {
+    const art = resolveStageBannerUrl(stage, this.assets.base());
+    return `linear-gradient(90deg, #162341e6, #16234142), url("${art}")`;
+  }
 
   /** skills 章節的十種強化方向（原作 `a` 對照表）。 */
   readonly skillAspects = ['daño', 'enfriamiento', 'área', 'alcance', 'cantidad', 'objetivos', 'probabilidad de perforar', 'velocidad', 'duración', 'efecto'] as const;
@@ -929,15 +1139,17 @@ export class WikiDialogComponent {
 
   /** 原作 plaza 章節（La plaza de Prontera）的 NPC 列表（對齊 src/pages/plaza/model/npc-registry.ts）。 */
   readonly plazaNpcs = [
-    { icon: '🗡️', name: 'Capitán de expediciones', desc: 'Elige stage, dificultad y sal de expedición. Una «!» avisa de un stage recién abierto.' },
-    { icon: '🪙', name: 'Vendedor de minerales', desc: 'Compra tu equipo y cartas a cambio de Puntos Kafra y vende los minerales de refine.' },
-    { icon: '🔨', name: 'Herrero Hollgrehenn', desc: 'Refina el equipo hasta +10 con minerales. Cuidado: a partir de +5 puede romperse.' },
-    { icon: '💎', name: 'Joyero', desc: 'Rompe gemas por gem dust, craftea gemas nuevas y las engarza en el equipo de tier 3. Más en la sección Gemas.' },
-    { icon: '🐾', name: 'Cuidadora de pets', desc: 'Vende los accesorios de tus pets y los hace evolucionar.' },
-    { icon: '💇', name: 'Estilista', desc: 'Cambia peinado, color de pelo y tinte de ropa gratis.' },
-    { icon: '📜', name: 'Cronista de hazañas', desc: 'Apunta los logros de la cuenta y, con sus puntos, vende mejoras del roll de cartas (Reroll, Banish, Focus…).' },
-    { icon: '🏮', name: 'Anfitriona del Festival', desc: 'Te lleva al Festival de los Faroles, el stage de temporada: sus monstruos sueltan su equipo y sus cartas y cada jefe, además, una bola del gacha (cosméticos y cartas de jefe). Desde su panel también abres las bolas y ves tu colección.' },
-    { icon: '🏰', name: 'Guardián de la Torre', desc: 'La puerta de la Endless Tower: oleadas sin fin.' },
+    { sprite: 'npc_knight', name: 'Capitán de expediciones', desc: 'Elige stage, dificultad y sal de expedición. Una «!» avisa de un stage recién abierto.' },
+    { sprite: 'npc_vendor', name: 'Vendedor de minerales', desc: 'Compra tu equipo y cartas a cambio de Puntos Kafra y vende los minerales de refine.' },
+    { sprite: 'npc_weapons', name: 'Armero', desc: 'Vende las armas de inicio por 60 Puntos Kafra: las que puede llevar tu personaje, y quedan suyas.' },
+    { sprite: 'npc_smith', name: 'Herrero Hollgrehenn', desc: 'Refina el equipo hasta +10 con minerales. Cuidado: a partir de +5 puede romperse.' },
+    { sprite: 'npc_minister', name: 'Cronista de hazañas', desc: 'Apunta los logros de la cuenta y, con sus puntos, vende mejoras del roll de cartas (Reroll, Banish, Focus…).' },
+    { sprite: 'npc_petkeeper', name: 'Cuidadora de pets', desc: 'Vende los accesorios de tus pets y los hace evolucionar.' },
+    { sprite: 'npc_stylist', name: 'Estilista', desc: 'Cambia peinado, color de pelo y tinte de ropa gratis.' },
+    { sprite: 'npc_librarian', name: 'Bibliotecario', desc: 'Yo mismo: esta wiki.' },
+    { sprite: 'npc_lantern_girl', name: 'Anfitriona del Festival', desc: 'Te lleva al Festival de los Faroles, el stage de temporada: sus monstruos sueltan su equipo y sus cartas y cada jefe, además, una bola del gacha (cosméticos y cartas de jefe). Desde su panel también abres las bolas y ves tu colección.' },
+    { sprite: 'npc_jeweler', name: 'Joyero', desc: 'Rompe gemas por gem dust, craftea gemas nuevas y las engarza en el equipo de tier 3. Más en la sección Gemas.' },
+    { sprite: 'npc_tower', name: 'Guardián de la Torre', desc: 'La puerta de la Endless Tower: oleadas sin fin.' },
   ] as const;
 
   /** 原作 stats 章節（Estadísticas）的六項素質卡（icon + 縮寫 + 說明）。 */

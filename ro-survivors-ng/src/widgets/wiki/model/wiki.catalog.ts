@@ -35,6 +35,7 @@ export type WikiSectionId =
 export interface WikiSectionMeta {
   readonly id: WikiSectionId;
   readonly titleKey: string;
+  readonly subtitleKey?: string;
   readonly localizedTitles?: Readonly<Record<string, string>>;
   readonly keywords: readonly string[];
 }
@@ -126,13 +127,15 @@ export const WIKI_SECTIONS: readonly WikiSectionMeta[] = [
   {
     id: 'plaza',
     titleKey: 'La plaza de Prontera',
+    subtitleKey: 'Quién es quién',
     localizedTitles: { es: 'La plaza de Prontera', en: 'Prontera plaza', 'zh-TW': '普隆德拉廣場', 'pt-BR': 'A praça de Prontera', ja: 'プロンテラ広場' },
-    keywords: ['plaza', 'npc', 'town', '普隆德拉', '城鎮'],
+    keywords: ['plaza', 'npc', 'town', 'armero', 'weapon dealer', '普隆德拉', '城鎮', '武器商人'],
   },
   { id: 'pets', titleKey: 'Pets', keywords: ['pets', 'intimacy', '寵物', '親密度'] },
   {
     id: 'more',
     titleKey: 'Logros e historia',
+    subtitleKey: 'Cronista y modo historia',
     localizedTitles: { es: 'Logros e historia', en: 'Achievements & story', 'zh-TW': '成就與劇情', 'pt-BR': 'Conquistas e história', ja: '実績とストーリー' },
     keywords: ['more', 'save', 'json', 'export', '存檔', '匯出', '單機', '成就'],
   },
