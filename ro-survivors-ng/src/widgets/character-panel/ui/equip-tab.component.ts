@@ -25,10 +25,11 @@ import {
   getCardSlotCount,
   getEffectiveItemTier,
   getEquipmentById,
+  getRareImplicitEffects,
   getRarityByIndex,
-  isPrimaryAffixStat,
   type EquipmentSlotId,
   type GearAffix,
+  type ItemStatEffect,
 } from '@entities/item';
 import { getSkill } from '@entities/skill';
 import {
@@ -88,6 +89,27 @@ const AFFIX_LABEL_KEYS: Readonly<Record<string, string>> = {
 const AFFIX_PERCENT_STATS = new Set<string>([
   'crit', 'pierce', 'cd', 'area', 'spd', 'flee', 'discovery',
   'dmg', 'cast', 'exp', 'zeny', 'dodge',
+]);
+
+/** 稀有內建詞條（原作 ng / 裝備自身 ★）的玩家屬性標籤。 */
+const RARE_IMPLICIT_LABELS: Readonly<Record<string, string>> = {
+  str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK',
+  areaMult: 'Área', armor: 'Armadura', bossUndeadMult: 'Daño a jefes y no-muertos',
+  castHaste: 'Vel. de casteo', critChance: 'Crítico', critMult: 'Daño crítico',
+  damageMult: 'Daño', damageReduction: 'Reducción de daño', discovery: 'Descubrimiento',
+  dotDmg: 'Daño en el tiempo', doubleChance: 'Doble', extraProjectiles: 'Proyectiles',
+  flee: 'Evasión', haste: 'Celeridad', lowHpDamage: 'Daño a baja vida',
+  maxHp: 'HP máximo', maxHpPct: 'HP máximo', pickupRadius: 'Alcance de recogida',
+  potionMult: 'Curación de pociones', projSpeedMult: 'Vel. de proyectil',
+  reachMult: 'Alcance', regen: 'Regeneración', speedMult: 'Velocidad',
+  stunChance: 'Aturdimiento', zenyMult: 'Zeny',
+};
+
+const RARE_IMPLICIT_PERCENT = new Set<string>([
+  'areaMult', 'bossUndeadMult', 'critChance', 'critMult', 'damageMult',
+  'damageReduction', 'discovery', 'dotDmg', 'doubleChance', 'flee',
+  'lowHpDamage', 'maxHpPct', 'potionMult', 'projSpeedMult', 'reachMult',
+  'speedMult', 'stunChance', 'zenyMult',
 ]);
 
 interface SlotCardVm {
@@ -215,14 +237,14 @@ interface AffixLine {
                 <span class="gs">GS <b>{{ scoreOf(eq) }}</b></span>
               </div>
               <span class="muted">{{ metaText(eq) }}</span>
+              <div class="base-stats">{{ baseStatsSummary(eq) }}</div>
               @if (affixLines(eq); as lines) {
                 <ul class="bon-list">
                   @for (line of lines; track $index) {
-                    <li [class.primary]="line.starred">{{ line.starred ? '★ ' : '' }}{{ line.text }}</li>
+                    <li [class.star]="line.starred">{{ line.starred ? '★ ' : '' }}{{ line.text }}</li>
                   }
                 </ul>
               }
-              <div class="base-stats">{{ baseStatsSummary(eq) }}</div>
               @if (cardSlots(eq); as slots) {
                 <div class="card-slots click" (click)="openSocketCards.emit(eq.uid)">
                   @for (slot of slots; track $index) {
@@ -528,7 +550,7 @@ interface AffixLine {
       color: var(--ro-muted);
     }
 
-    .bon-list li.primary {
+    .bon-list li.star {
       color: var(--ro-blue-3);
       font-weight: 800;
     }
@@ -790,10 +812,12 @@ export class EquipTabComponent {
     const currentScore = current ? computeGearInstanceScore(current, char.job) : 0;
     const manifest = this.manifestService.manifest();
     const others = this.otherCharacters();
+    const equippedSet = new Set(Object.values(char.equipped));
 
     return this.stash()
       .inventory.filter((gear) => {
         if (gear.owner && gear.owner !== char.id) return false;
+        if (equippedSet.has(gear.uid)) return false;
         const def = getEquipmentById(gear.itemId);
         return canEquipInSlot(def, slotId) && canJobEquipItem(char.job, gear.itemId);
       })
@@ -896,27 +920,30 @@ export class EquipTabComponent {
     return parts.join(' · ') || '—';
   }
 
-  private primaryAffixStat(affixes: readonly GearAffix[] | undefined): string | null {
-    let best: GearAffix | null = null;
-    for (const affix of affixes ?? []) {
-      if (isPrimaryAffixStat(affix.stat) && (!best || affix.value > best.value)) {
-        best = affix;
-      }
-    }
-    return best?.stat ?? null;
-  }
-
+  /** 原作 Ri()：靜態詞條 → 稀有內建詞條（★）→ 隨機詞綴。 */
   affixLines(gear: GearInstance): AffixLine[] {
     const lines: AffixLine[] = [];
     const def = getEquipmentById(gear.itemId);
     for (const bonus of def?.bonuses ?? []) {
       lines.push({ text: this.i18n.translate(bonus.text), starred: false });
     }
-    const primary = this.primaryAffixStat(gear.affixes as readonly GearAffix[] | undefined);
+    const tier = getEffectiveItemTier(gear);
+    for (const effect of getRareImplicitEffects(gear.itemId, tier)) {
+      lines.push({ text: this.formatRareImplicit(effect), starred: true });
+    }
     for (const affix of gear.affixes as readonly GearAffix[] | undefined ?? []) {
-      lines.push({ text: this.formatAffix(affix), starred: affix.stat === primary });
+      lines.push({ text: this.formatAffix(affix), starred: false });
     }
     return lines;
+  }
+
+  private formatRareImplicit(effect: ItemStatEffect): string {
+    const label = this.i18n.translate(RARE_IMPLICIT_LABELS[effect.stat] ?? effect.stat);
+    if (RARE_IMPLICIT_PERCENT.has(effect.stat)) {
+      return `+${Math.round(effect.value * 1000) / 10}% ${label}`;
+    }
+    const value = Math.round(effect.value * 10) / 10;
+    return `+${value} ${label}`;
   }
 
   private formatAffix(affix: GearAffix): string {

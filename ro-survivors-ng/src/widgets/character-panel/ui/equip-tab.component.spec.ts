@@ -62,23 +62,37 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     );
   });
 
-  it('「此欄位」標題帶數量，且只列出可裝進目前欄位的物品', () => {
+  it('「此欄位」標題帶數量，且只列出可裝進目前欄位、未裝備的物品', () => {
     const { fixture } = setup();
     const component = fixture.componentInstance;
     component.selectedSlot.set('weapon');
     fixture.detectChanges();
 
     const candidates = component.candidates();
-    expect(candidates.length).toBe(2); // 兩把武器；護甲被排除
-    expect(candidates.every((c) => c.gear.itemId !== 2302)).toBe(true);
+    expect(candidates.length).toBe(1); // w1 已裝備被排除、a1 是護甲也被排除
+    expect(candidates[0]?.gear.uid).toBe('w2');
 
     const root: HTMLElement = fixture.nativeElement;
     const listTitle = Array.from(root.querySelectorAll('.box-title'))[2];
     expect(listTitle?.textContent).toContain('Para esta ranura');
-    expect(listTitle?.textContent).toContain('(2)');
+    expect(listTitle?.textContent).toContain('(1)');
   });
 
-  it('詳細欄顯示詞綴（★ 主要詞綴）與卡槽 ◇／已填', () => {
+  it('詳細欄順序：主要數值在詞綴清單之前（原作 p(P) → Ri()）', () => {
+    const { fixture } = setup();
+    const component = fixture.componentInstance;
+    component.selectedSlot.set('weapon');
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const detail = root.querySelector('.eq-info')!;
+    const baseIndex = Array.from(detail.children).findIndex((el) => el.classList.contains('base-stats'));
+    const listIndex = Array.from(detail.children).findIndex((el) => el.classList.contains('bon-list'));
+    expect(baseIndex).toBeGreaterThanOrEqual(0);
+    expect(listIndex).toBeGreaterThan(baseIndex);
+  });
+
+  it('詳細欄顯示詞綴（★ 稀有內建詞條）與卡槽 ◇／已填', () => {
     const { fixture } = setup();
     const component = fixture.componentInstance;
     component.selectedSlot.set('weapon');
@@ -88,7 +102,8 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(gear.uid).toBe('w1');
 
     const lines = component.affixLines(gear);
-    expect(lines.some((l) => l.starred && l.text.includes('STR'))).toBe(true);
+    expect(lines.some((l) => l.starred && l.text.includes('Área'))).toBe(true);
+    expect(lines.some((l) => !l.starred && l.text.includes('STR'))).toBe(true);
     expect(lines.some((l) => !l.starred && l.text.includes('Crítico'))).toBe(true);
 
     const slots = component.cardSlots(gear);

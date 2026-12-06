@@ -55,6 +55,7 @@ import { WikiDialogComponent } from '@widgets/wiki';
 import { StageSelectDialogComponent, type StageLaunchEvent } from '@widgets/stage-select';
 import { TowerkeeperComponent } from '@widgets/towerkeeper';
 import { CharacterPanelComponent, computeCharacterGearScore, type CharacterPanelChangeEvent } from '@widgets/character-panel';
+import { LoadoutPresetsDialogComponent, type ApplyPresetContext, type ApplyPresetResult } from '@features/loadout-presets';
 import { OptionsComponent } from '@widgets/options';
 
 import { NpcShopComponent } from '@widgets/npc-shop';
@@ -66,7 +67,7 @@ import { warmAssets, stopWarmup } from '@shared/lib/pwa';
 const NPC_WINDOWS = {
   smith: 'smith', jeweler: 'jeweler', festival: 'festival', librarian: 'wiki',
   captain: 'stages', tower: 'tower', vendor: 'shop', petkeeper: 'petkeeper',
-  stylist: 'cosmetics', chronicle: 'achievements', armory: 'armory',
+  stylist: 'cosmetics', chronicle: 'achievements', armory: 'armory', kafra: 'presets',
 } as const;
 type TownWindow = (typeof NPC_WINDOWS)[keyof typeof NPC_WINDOWS] | 'character' | 'options' | 'suspended' | 'skip-story';
 
@@ -88,6 +89,7 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
     StageSelectDialogComponent,
     TowerkeeperComponent,
     CharacterPanelComponent,
+    LoadoutPresetsDialogComponent,
     OptionsComponent, NpcShopComponent, PetKeeperComponent, CosmeticsComponent, AchievementsComponent,
     RoWindowComponent, RoButtonDirective, StoryRewardComponent, TranslatePipe,
   ],
@@ -152,6 +154,16 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
             <ro-character-panel [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
               [cosmeticsCollection]="cosmetics()" [petCollection]="pets()"
               (stateChanged)="saveChange($event)" (closed)="closeWindow()" />
+          }
+          @case ('presets') {
+            <ro-loadout-presets-dialog
+              [character]="character"
+              [stash]="stash()"
+              [wornCosmetics]="wornFor(character)"
+              [applyContext]="presetContext()"
+              (applied)="onPresetApplied($event)"
+              (closed)="closeWindow()"
+            />
           }
           @case ('skip-story') {
             @if (skipStoryId(); as storyId) {
@@ -242,6 +254,10 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     progressRevision();
     return parsePetCollection(readProgressValue(this.storage, PET_STORAGE_KEY));
   });
+  protected readonly presetContext = computed<ApplyPresetContext>(() => ({
+    otherCharacters: this.otherCharacters(),
+    ownedPets: new Set(Object.keys(this.pets().pets)),
+  }));
   protected readonly gearScore = computed(() => {
     const character = this.activeCharacter();
     return character ? computeCharacterGearScore(character, this.stash()) : 0;
@@ -434,6 +450,18 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     } catch {
       this.notice.set({ title: 'No se pudieron guardar los cambios.' });
     }
+  }
+
+  protected onPresetApplied(result: ApplyPresetResult): void {
+    this.saveChange({
+      character: result.character,
+      stash: result.stash,
+      wornCosmetics: result.wornCosmetics,
+    });
+  }
+
+  protected wornFor(character: Character): ReturnType<typeof wornCosmetics> {
+    return wornCosmetics(this.cosmetics(), character.id);
   }
 
   protected openSkipStory(id: string): void {

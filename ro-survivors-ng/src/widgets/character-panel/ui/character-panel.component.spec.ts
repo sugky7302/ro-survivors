@@ -256,7 +256,8 @@ describe('CharacterPanelComponent', () => {
     const root: HTMLElement = fixture.nativeElement;
     const events = bindChanges(fixture);
     const repo = TestBed.inject(LocalPresetRepository);
-    click(fixture, '[data-testid="open-presets"]');
+    fixture.componentInstance.presetsOpen.set(true);
+    fixture.detectChanges();
     expect(root.querySelectorAll('.ps-card')).toHaveLength(3);
     click(fixture, '.ps-card[data-slot="0"] [data-action="save"]');
     expect(repo.listForCharacter(character.id)[0]?.data).toEqual(captureLoadoutPreset(character, stash));
@@ -296,7 +297,8 @@ describe('CharacterPanelComponent', () => {
     repo.saveSlot(character.id, 0, captureLoadoutPreset(missing, normalizeAccountStash({
       inventory: [{ uid: 'sold', itemId: 2357, cards: [4001] }],
     })));
-    click(fixture, '[data-testid="open-presets"]');
+    fixture.componentInstance.presetsOpen.set(true);
+    fixture.detectChanges();
     expect(root.querySelector('.ps-gear-item.gone')).toBeTruthy();
     click(fixture, '.ps-card[data-slot="0"] [data-action="load"]');
     expect(events.at(-1)?.character.equipped['armor']).toBeUndefined();

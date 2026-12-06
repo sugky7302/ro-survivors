@@ -3,8 +3,8 @@ import { NPC_INTERACTION_DISTANCE, PLAZA_NPCS, plazaNpc } from './npc-registry';
 import { plazaRoToWorld, TownEngine } from './town-engine';
 
 describe('npc-registry', () => {
-  it('註冊 11 個 NPC（含武器商 Armero）', () => {
-    expect(PLAZA_NPCS).toHaveLength(11);
+  it('註冊 12 個 NPC（含武器商 Armero 與卡普拉）', () => {
+    expect(PLAZA_NPCS).toHaveLength(12);
     expect(plazaNpc('armory')).toMatchObject({
       spriteId: 'npc_weapons',
       name: 'Armero',
@@ -12,6 +12,14 @@ describe('npc-registry', () => {
       roX: 362,
       roZ: 720,
       direction: 3,
+    });
+    expect(plazaNpc('kafra')).toMatchObject({
+      spriteId: 'npc_kafra',
+      name: 'Kafra de presets',
+      actionLabel: 'Hablar con la Kafra',
+      roX: -362,
+      roZ: 720,
+      direction: 5,
     });
   });
 

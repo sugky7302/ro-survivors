@@ -37,6 +37,7 @@ export const PLAZA_NPCS: readonly PlazaNpc[] = [
   { id: 'festival', spriteId: 'npc_lantern_girl', name: 'Anfitriona del Festival', actionLabel: 'Hablar con la anfitriona', roX: 377, roZ: 135, direction: 0 },
   { id: 'tower', spriteId: 'npc_tower', name: 'Guardián de la Torre', actionLabel: 'Hablar con el guardián', roX: -652, roZ: 408, direction: 7 },
   { id: 'armory', spriteId: 'npc_weapons', name: 'Armero', actionLabel: 'Hablar con el armero', roX: 362, roZ: 720, direction: 3 },
+  { id: 'kafra', spriteId: 'npc_kafra', name: 'Kafra de presets', actionLabel: 'Hablar con la Kafra', roX: -362, roZ: 720, direction: 5 },
 ];
 
 /** 依 id 查詢 NPC。 */

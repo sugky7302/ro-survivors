@@ -155,9 +155,6 @@ import { TalentsTabComponent } from './talents-tab.component';
           <span>{{ 'Gearscore' | translate }}</span>
           <b>{{ totalGearScore() }}</b>
         </div>
-        <button type="button" roButton size="small" data-testid="open-presets" (click)="presetsOpen.set(true)">
-          {{ 'Kafra de presets' | translate }}
-        </button>
       </div>
 
       <div class="cp-tab-body">
