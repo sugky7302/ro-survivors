@@ -1,0 +1,104 @@
+<div id="picker" role="dialog" aria-modal="true" aria-labelledby="pk-title" [attr.aria-describedby]="subtitleKey() ? 'pk-sub' : null">
+  <div class="pk-inner">
+    <header class="pk-head">
+      <h2 id="pk-title">{{ titleKey() | translate }}</h2>
+      @if (gainArgs(); as gain) {
+        <div id="pk-gain"><span aria-hidden="true">▲</span> {{ 'Nv {n}: +{d}% de daño · +{h}% de vida' | translate: gain }}</div>
+      }
+      @if (subtitleKey(); as subtitle) {
+        <p id="pk-sub">{{ subtitle | translate: chestArgs() }}</p>
+      }
+    </header>
+
+    @if (skillBar(); as bar) {
+      <div id="lu-sockets">
+        <span>{{ 'Habilidades' | translate }} {{ bar.count }}/{{ bar.limit }}</span>
+        <div class="sockets">
+          @for (slot of bar.filled; track slot.id) {
+            <span class="skill-slot" [class.basic]="slot.isBasic" [class.passive]="slot.isPassive"
+              [attr.title]="slot.nameKey | translate">
+              @if (slot.icon) {
+                <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate" />
+              }
+              <small class="lvl">{{ slot.level }}</small>
+            </span>
+            @if (slot.isBasic) { <span class="slot-sep" aria-hidden="true"></span> }
+          }
+          @for (empty of bar.empty; track $index) {
+            <span class="skill-slot empty" [attr.title]="'Hueco libre' | translate" aria-hidden="true">+</span>
+          }
+        </div>
+        @if (bar.full) {
+          <small>{{ 'Huecos llenos: ya solo puedes mejorar estas.' | translate }}</small>
+        }
+      </div>
+    }
+
+    <div id="pk-cards" [style.--n]="cards().length">
+      @for (card of cards(); track card.id; let index = $index) {
+        <div class="pk-slot" [style.--q]="card.color">
+          <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index" (click)="choose.emit(index)">
+            <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
+            @if (card.badgeKey; as badge) {
+              <span class="pk-badge">{{ badge | translate }}</span>
+            }
+            @if (card.freshKey; as fresh) {
+              <span class="pk-ribbon"><span>{{ fresh | translate }}</span></span>
+            }
+            @if (card.icon) {
+              <span class="pk-art"><img [src]="iconUrl(card.icon)" alt="" /></span>
+            }
+            <span class="pk-copy">
+              <b class="pk-name">{{ card.title }}</b>
+              @if (card.subtitle) {
+                <small class="pk-sub">{{ card.subtitle }}</small>
+              }
+              @if (card.lines.length) {
+                <span class="pk-lines" role="list">
+                  @for (line of card.lines; track $index) {
+                    <span role="listitem">{{ line }}</span>
+                  }
+                </span>
+              }
+              @if (card.focused) {
+                <span class="pk-mark">★ {{ 'Focus' | translate }}</span>
+              }
+            </span>
+          </button>
+          @if (card.actionable && (showPerk('focus', picker().focusesLeft) || showPerk('banish', picker().banishesLeft))) {
+            <div class="pk-acts">
+              @if (showPerk('focus', picker().focusesLeft)) {
+                <button type="button" class="pk-act" [disabled]="picker().focusesLeft <= 0 || card.focused"
+                  [attr.title]="(card.focused ? 'Ya sale con prioridad.' : 'Focus: esta habilidad saldrá con prioridad el resto de la partida.') | translate"
+                  (click)="focus.emit(index)">{{ 'Focus' | translate }} <small>{{ picker().focusesLeft }}</small></button>
+              }
+              @if (showPerk('banish', picker().banishesLeft)) {
+                <button type="button" class="pk-act" [disabled]="picker().banishesLeft <= 0"
+                  [attr.title]="(card.isNewSkill ? 'Banish: esta habilidad no volverá a salir en la partida.' : 'Banish: esta habilidad dejará de salir para mejorarla en la partida.') | translate"
+                  (click)="banish.emit(index)">{{ 'Banish' | translate }} <small>{{ picker().banishesLeft }}</small></button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (cards().length > 1) {
+      <p id="pk-hint">{{ 'Elige una carta (1–{n})' | translate: { n: cards().length } }}</p>
+    }
+    @if (showPerk('reroll', picker().rerollsLeft) || isLevelPicker()) {
+      <div id="pk-bar">
+        @if (showPerk('reroll', picker().rerollsLeft)) {
+          <button type="button" class="pk-act" [disabled]="picker().rerollsLeft <= 0"
+            [attr.title]="'Cambia todas las cartas por otras nuevas.' | translate"
+            (click)="reroll.emit()">{{ 'Reroll deck' | translate }} <small>{{ picker().rerollsLeft }}</small></button>
+        }
+        @if (isLevelPicker()) {
+          <button type="button" class="pk-act pk-auto" [disabled]="!picker().canAutoSelectSkills"
+            [attr.title]="'Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano.' | translate"
+            (click)="enableAutoSelect()">{{ 'Auto skills' | translate }}</button>
+        }
+      </div>
+    }
+  </div>
+</div>

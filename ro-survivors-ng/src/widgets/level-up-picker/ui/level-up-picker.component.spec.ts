@@ -1,29 +1,189 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
-import { LevelUpPickerComponent } from './level-up-picker.component';
+import { describe, expect, it, vi } from 'vitest';
+import { RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS } from '@entities/character';
+import { TranslateService } from '@shared/lib/i18n';
 import type { PickerView } from '../model/picker-view';
+import { LevelUpPickerComponent } from './level-up-picker.component';
 
 function picker(): PickerView {
   return {
+    source: 'level',
+    level: 2,
+    skillSlots: {
+      jobRank: 1,
+      basic: { id: 'atk_sword', nameKey: 'Basic Attack', icon: 'basic_attack', level: 1 },
+      learned: [],
+    },
     choices: [
-      { id: 'a', titleKey: 'Bash', descriptionKey: '¡NUEVA!', icon: 'sm_bash' },
-      { id: 'b', titleKey: 'Bash', descriptionKey: 'Nv {n}', descriptionArgs: { n: 2 }, icon: 'sm_bash' },
-      { id: 'c', titleKey: 'Carne', descriptionKey: 'Recupera 50 HP.', icon: '' },
+      { id: 'new:bash', titleKey: 'Bash', descriptionKey: '¡NUEVA!', icon: 'sm_bash' },
+      { id: 'up:magnum:damage', titleKey: 'Magnum Break', descriptionKey: 'Nv {n}', badgeKey: 'Mejora', icon: 'sm_magnum', lines: ['+3% 傷害'] },
+      { id: 'heal:potion', titleKey: 'Carne', descriptionKey: 'Recupera 50 HP.', icon: '' },
     ],
-    rerollsLeft: 1,
-    banishesLeft: 1,
-    focusesLeft: 1,
+    rerollsLeft: 0,
+    banishesLeft: 0,
+    focusesLeft: 0,
   };
 }
 
+async function openPicker(view: PickerView = picker()) {
+  await TestBed.configureTestingModule({ imports: [LevelUpPickerComponent] }).compileComponents();
+  await TestBed.inject(TranslateService).setLocale('zh-TW');
+  const fixture = TestBed.createComponent(LevelUpPickerComponent);
+  fixture.componentRef.setInput('picker', view);
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  const textOf = (selector: string) => root.querySelector(selector)?.textContent?.trim();
+  return { fixture, root, textOf };
+}
+
 describe('LevelUpPickerComponent', () => {
-  it('渲染三張卡與三個操作按鈕', async () => {
-    await TestBed.configureTestingModule({ imports: [LevelUpPickerComponent] }).compileComponents();
-    const fixture = TestBed.createComponent(LevelUpPickerComponent);
-    fixture.componentRef.setInput('picker', picker());
+  it('以全畫面深色對話框呈現升級標題、當前等級與每級成長', async () => {
+    const { root, textOf } = await openPicker();
+    const dialog = root.querySelector<HTMLElement>('#picker[role="dialog"][aria-modal="true"]')!;
+    expect(dialog.getAttribute('aria-labelledby')).toBe('pk-title');
+    expect(getComputedStyle(dialog).position).toBe('fixed');
+    expect(getComputedStyle(dialog).inset).toBe('0px');
+    expect(getComputedStyle(dialog).backgroundImage).toContain('radial-gradient');
+    expect(textOf('#pk-title')).toBe('升級！');
+    const damage = RUN_LEVEL_DAMAGE_PER_LEVEL * 100;
+    const hp = RUN_LEVEL_HP_PER_LEVEL * 100;
+    expect(textOf('#pk-gain')).toBe(`▲ Lv 2：+${damage}% 傷害 · +${hp}% HP`);
+    expect(textOf('#pk-sub')).toBe('選擇技能');
+  });
+
+  it('將普通攻擊與技能欄位分開計數，依職業階級顯示空格與強化副標', async () => {
+    const view = picker();
+    const { fixture, root, textOf } = await openPicker(view);
+    const bar = root.querySelector('#lu-sockets')!;
+    expect(bar.previousElementSibling).toBe(root.querySelector('.pk-head:has(#pk-sub)'));
+    expect(bar.nextElementSibling).toBe(root.querySelector('#pk-cards'));
+    expect(textOf('#lu-sockets > span')).toBe(`技能 0/${RUN_SKILL_SLOTS[1]}`);
+    expect(root.querySelector('.skill-slot.basic img')?.getAttribute('src')).toBe('assets/icons/basic_attack.png');
+    const emptySlots = () => Array.from(root.querySelectorAll('.skill-slot.empty'), (slot) => slot.textContent?.trim());
+    expect(emptySlots()).toEqual(Array.from({ length: RUN_SKILL_SLOTS[1] }, () => '+'));
+
+    const bash = { id: 'bash', nameKey: 'Bash', icon: 'sm_bash', level: 2 };
+    fixture.componentRef.setInput('picker', {
+      ...view, skillSlots: { jobRank: 1, basic: view.skillSlots?.basic, learned: [bash] },
+    });
     fixture.detectChanges();
-    const root: HTMLElement = fixture.nativeElement;
+    expect(textOf('#lu-sockets > span')).toBe(`技能 1/${RUN_SKILL_SLOTS[1]}`);
+    expect(root.querySelector('.skill-slot:not(.basic) img')?.getAttribute('alt')).toBe('狂擊');
+    expect(emptySlots()).toHaveLength(RUN_SKILL_SLOTS[1] - 1);
+
+    const learned = Array.from({ length: RUN_SKILL_SLOTS[2] }, (_, index) => ({
+      id: `skill-${index}`, nameKey: 'Bash', icon: 'sm_bash', level: 2, isPassive: index === 0,
+    }));
+    fixture.componentRef.setInput('picker', { ...view, skillSlots: { jobRank: 2, learned } });
+    fixture.detectChanges();
+    expect(textOf('#lu-sockets > span')).toBe(`技能 ${RUN_SKILL_SLOTS[2]}/${RUN_SKILL_SLOTS[2]}`);
+    expect(root.querySelectorAll('.skill-slot.empty')).toHaveLength(0);
+    expect(root.querySelector('.skill-slot.passive img')?.getAttribute('src')).toBe('assets/icons/sm_bash.png');
+    expect(textOf('.skill-slot .lvl')).toBe('2');
+    expect(textOf('#pk-sub')).toBe('強化技能');
+    expect(textOf('#lu-sockets > small')).toBe('欄位已滿：現在只能強化這些技能。');
+  });
+
+  it('開啟選卡後收到欄位資料時顯示技能 0/4 與五個格子', async () => {
+    const view = picker();
+    const { fixture, root, textOf } = await openPicker({ ...view, skillSlots: undefined });
+    expect(root.querySelector('#lu-sockets')).toBeNull();
+    expect(textOf('#pk-sub')).toBe('選擇技能');
+
+    fixture.componentRef.setInput('picker', view);
+    fixture.detectChanges();
+    const row = root.querySelector<HTMLElement>('#lu-sockets')!;
+    expect(row.textContent).toContain('技能 0/4');
+    expect(getComputedStyle(row).display).toBe('flex');
+    expect(row.querySelectorAll('.sockets > .skill-slot')).toHaveLength(5);
+    expect(row.querySelectorAll('.skill-slot.basic img')).toHaveLength(1);
+    expect(row.querySelectorAll('.skill-slot.empty')).toHaveLength(4);
+  });
+
+  it('以原作文字呈現技能標籤、英文名、類型、說明、按鍵與緞帶', async () => {
+    const { root, textOf } = await openPicker();
+    expect(root.querySelectorAll('#pk-cards > .pk-slot > .pk-card')).toHaveLength(3);
+    expect(Array.from(root.querySelectorAll('.pk-key'), (key) => key.textContent)).toEqual(['1', '2', '3']);
+    expect(textOf('.pk-badge')).toBe('技能');
+    expect(textOf('.pk-name')).toBe('狂擊');
+    expect(textOf('.pk-sub')).toBe('(Bash) · 單體');
+    expect(textOf('.pk-lines')).toBe('對最近的敵人施以強力一擊。傷害強化卡會讓它有機率暈眩敵人。');
+    expect(textOf('.pk-ribbon')).toBe('新！');
+    expect(root.querySelector('.pk-art img')?.getAttribute('src')).toBe('assets/icons/sm_bash.png');
+    expect(textOf('.pk-slot:nth-child(2) .pk-lines')).toBe('+3% 傷害');
+  });
+
+  it('顯示選卡提示，接線後才允許啟用自動技能', async () => {
+    const view = picker();
+    const { fixture, root, textOf } = await openPicker(view);
+    const enableAuto = vi.fn();
+    fixture.componentInstance.autoSelectSkills.subscribe(enableAuto);
+    const auto = root.querySelector<HTMLButtonElement>('#pk-bar .pk-auto')!;
+    expect(textOf('#pk-hint')).toBe('選一張卡片（1–3）');
+    expect(auto.textContent?.trim()).toBe('自動技能');
+    expect(auto.disabled).toBe(true);
+    auto.click();
+    expect(enableAuto).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('picker', { ...view, canAutoSelectSkills: true });
+    fixture.detectChanges();
+    auto.click();
+    expect(enableAuto).toHaveBeenCalledOnce();
+  });
+
+  it('隱藏未購買的次數，停用用完的次數，將專注及放逐送給指定卡片', async () => {
+    const view = picker();
+    const { fixture, root } = await openPicker(view);
+    expect(root.querySelectorAll('.pk-acts, #pk-bar .pk-act:not(.pk-auto)')).toHaveLength(0);
+
+    fixture.componentRef.setInput('picker', {
+      ...view, rerollsLeft: 1, banishesLeft: 1, focusesLeft: 1,
+      choices: [{ ...view.choices[0], focused: true }, ...view.choices.slice(1)],
+      perkLimits: { reroll: 1, banish: 1, focus: 1 },
+    });
+    fixture.detectChanges();
+    const reroll = vi.fn();
+    const banish = vi.fn();
+    const focus = vi.fn();
+    fixture.componentInstance.reroll.subscribe(reroll);
+    fixture.componentInstance.banish.subscribe(banish);
+    fixture.componentInstance.focus.subscribe(focus);
+    const button = (selector: string) => root.querySelector<HTMLButtonElement>(selector)!;
+    expect(button('.pk-slot:first-child .pk-acts button').disabled).toBe(true);
+    expect(root.querySelector('.pk-slot:last-child .pk-acts')).toBeNull();
+    button('#pk-bar .pk-act:not(.pk-auto)').click();
+    button('.pk-slot:nth-child(2) .pk-acts button:first-child').click();
+    button('.pk-slot:nth-child(2) .pk-acts button:last-child').click();
+    expect(reroll).toHaveBeenCalledOnce();
+    expect(focus).toHaveBeenCalledWith(1);
+    expect(banish).toHaveBeenCalledWith(1);
+
+    fixture.componentRef.setInput('picker', { ...view, perkLimits: { reroll: 1, banish: 1, focus: 1 } });
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.pk-acts button:disabled, #pk-bar .pk-act:not(.pk-auto):disabled')).toHaveLength(5);
+  });
+
+  it('依 1–3 選卡，忽略重複、組合鍵、範圍外與缺少的卡片', async () => {
+    const view = picker();
+    const { fixture } = await openPicker(view);
+    const choose = vi.fn();
+    fixture.componentInstance.choose.subscribe(choose);
+    const press = (key: string, options?: KeyboardEventInit) => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key, ...options }));
+    };
+    for (const key of ['1', '2', '3', '0', '4', 'a']) press(key);
+    press('1', { ctrlKey: true });
+    press('2', { repeat: true });
+    fixture.componentRef.setInput('picker', { ...view, choices: view.choices.slice(0, 1) });
+    fixture.detectChanges();
+    press('3');
+    expect(choose.mock.calls).toEqual([[0], [1], [2]]);
+  });
+
+  it('寶箱仍呈現價格與卡片，省略升級專用區塊', async () => {
+    const { root, textOf } = await openPicker({ ...picker(), source: 'chest', chestCost: 100 });
+    expect(textOf('#pk-title')).toBe('寶箱');
+    expect(textOf('#pk-sub')).toBe('選擇一件裝備 · −100 金幣');
+    expect(root.querySelector('#pk-gain, #lu-sockets, .pk-auto')).toBeNull();
     expect(root.querySelectorAll('.pk-card')).toHaveLength(3);
-    expect(root.querySelectorAll('.pk-actions button')).toHaveLength(3);
   });
 });
