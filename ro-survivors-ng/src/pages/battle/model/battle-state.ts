@@ -454,6 +454,8 @@ export interface BattleLootLedger {
 export interface BattleEndlessState {
   readonly floor: number;
   readonly maxFloor: number;
+  /** 原作 `endless.floors`（Xz `get floors(){return this.preset!==null}`）：null=無盡波次模式，number=樓層模式的下一樓層。 */
+  readonly floorsNext: number | null;
   readonly block: number;
   readonly themeId: string;
   readonly state: 'intro' | 'fight' | 'rest' | 'pick' | 'done';
@@ -479,6 +481,8 @@ export interface BattleEndlessState {
 export interface BattleEndlessSummary {
   readonly startFloor: number;
   readonly highestClearedFloor: number;
+  /** 原作 `endless.floors`：null=無盡波次模式（結算顯示分數/最佳連擊），number=樓層模式（結算顯示「繼續下一層」）。 */
+  readonly floorsNext: number | null;
   /** 原作 `Gg(a).bestWave`：`clearedFloors > 0 ? startFloor + clearedFloors - 1 : 0`。 */
   readonly bestWave?: number;
   readonly clearedFloors: number;
@@ -682,6 +686,8 @@ export interface BattleInitConfig {
   readonly towerStartFloor?: number;
   /** 無盡之塔本角色已解鎖最高樓層上限（僅 stageId === 'endless' 時生效） */
   readonly towerMaxFloor?: number;
+  /** 樓層模式（原作 `endless.preset !== null` / `mode:"floors"`）：true=「Por pisos」按樓層開始，false/未設=無盡波次模式。 */
+  readonly towerFloorsMode?: boolean;
   /** 無盡之塔永久強化與預設技能快照（僅 stageId === 'endless' 時生效） */
   readonly towerProgress?: TowerProgress;
   /** 選用：塔連擊時間縮短秒數（預設 0，即原作 2026-12-02 bundle 的 `tS = 3` 秒；供連擊詛咒縮短測試與擴充） */

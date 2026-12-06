@@ -59,7 +59,7 @@ export function battleConfig(
     isStory: story, useIncense,
     pets: parsePetCollection(readProgressValue(storage, PET_STORAGE_KEY)),
     wornCosmetics: wornCosmetics(parseCosmeticCollection(readProgressValue(storage, COSMETICS_STORAGE_KEY)), saved.id),
-    ...(endless ? { towerStartFloor: resolvedTowerFloor, towerMaxFloor, towerProgress } : {}),
+    ...(endless ? { towerStartFloor: resolvedTowerFloor, towerMaxFloor, towerProgress, towerFloorsMode: towerStartFloor !== undefined } : {}),
   };
 }
 

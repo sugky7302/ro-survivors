@@ -489,7 +489,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         config.towerMaxFloor ??
         Math.max(10, startFloor, (resolvedProgress?.best ?? 0) + 1);
       const comboReduction = Math.max(0, config.towerComboDecayReductionSec ?? 0);
-      this.endless = createEndlessRuntime(startFloor, maxFloor, resolvedProgress, comboReduction);
+      this.endless = createEndlessRuntime(startFloor, maxFloor, resolvedProgress, comboReduction, config.towerFloorsMode);
       this.combo = createComboState(this.endless.comboWindowMs);
     } else {
       this.endless = null;

@@ -26,6 +26,8 @@ export interface MutableEndlessState {
   readonly startFloor: number;
   readonly maxFloor: number;
   readonly towerUps: Readonly<Record<string, number>>;
+  /** 原作 Xz `get floors(){return this.preset!==null}`：null=無盡波次，{next}=樓層模式。 */
+  readonly floors: { readonly next: number } | null;
   spec: TowerFloorSpec;
   state: 'intro' | 'fight' | 'rest' | 'pick' | 'done';
   leftMs: number;
@@ -54,6 +56,7 @@ export function createEndlessRuntime(
   maxFloor: number,
   progress?: TowerProgress,
   comboDecayReductionSec = 0,
+  floorsMode = false,
 ): MutableEndlessState {
   const clampedMax = Math.max(1, Math.trunc(maxFloor));
   const clampedStart = Math.max(1, Math.min(clampedMax, Math.trunc(startFloor)));
@@ -66,6 +69,7 @@ export function createEndlessRuntime(
     startFloor: clampedStart,
     maxFloor: clampedMax,
     towerUps: progress ? { ...progress.ups } : {},
+    floors: floorsMode ? { next: clampedStart } : null,
     spec,
     state: 'intro',
     leftMs: TOWER_RULES.introSeconds * 1000,
@@ -245,6 +249,7 @@ export function toPublicEndlessState(endless: MutableEndlessState): BattleEndles
   return {
     floor: endless.spec.floor,
     maxFloor: endless.maxFloor,
+    floorsNext: endless.floors?.next ?? null,
     block: endless.spec.block,
     themeId: endless.spec.themeId,
     state: endless.state,
@@ -272,6 +277,7 @@ export function toEndlessSummary(endless: MutableEndlessState): BattleEndlessSum
   return {
     startFloor: endless.startFloor,
     highestClearedFloor: endless.highestClearedFloor,
+    floorsNext: endless.floors?.next ?? null,
     bestWave,
     clearedFloors: endless.clearedFloors,
     score: endless.score,

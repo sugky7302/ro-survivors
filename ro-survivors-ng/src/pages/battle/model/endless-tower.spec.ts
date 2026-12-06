@@ -72,13 +72,27 @@ describe('E17 無盡之塔戰鬥模擬與結算整合', () => {
     expect(cfg).not.toBeNull();
     expect(cfg!.towerStartFloor).toBe(15);
     expect(cfg!.towerMaxFloor).toBe(60);
+    expect(cfg!.towerFloorsMode).toBe(true);
 
     const sim = createBattleSimulator();
     const state = sim.init({ ...cfg!, rng: createSeededRng(100) });
     // 原作 get banking(){return this.difficulty.bank===1&&!this.isStory&&!this.endless}
     expect(state.player.bankMode).toBe(false);
     expect(state.endless?.floor).toBe(15);
+    expect(state.endless?.floorsNext).toBe(15);
     expect(state.endless?.themeId).toBe('sewer');
+  });
+
+  it('未指定樓層時為一般無盡（波次）模式，floorsNext 為 null', () => {
+    const knight = createKnight();
+    const storage = createBrowserStorage();
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([knight]));
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 0 }));
+    const cfg = battleConfig(storage, [knight], knight, 'endless', DEFAULT_DIFFICULTY, false, false, undefined);
+    expect(cfg!.towerFloorsMode).toBe(false);
+    const sim = createBattleSimulator();
+    const state = sim.init({ ...cfg!, rng: createSeededRng(101) });
+    expect(state.endless?.floorsNext).toBeNull();
   });
 
   it('塔內 20 項永久強化套用至角色戰鬥屬性', () => {
@@ -214,6 +228,7 @@ describe('E17 無盡之塔戰鬥模擬與結算整合', () => {
       endless: {
         startFloor: 50,
         highestClearedFloor: 50,
+        floorsNext: 50,
         clearedFloors: 1,
         score: 99999,
         pointsEarned: towerPointReward(50),
