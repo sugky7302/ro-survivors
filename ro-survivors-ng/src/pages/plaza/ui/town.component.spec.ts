@@ -213,4 +213,45 @@ describe('TownComponent', () => {
       queryParams: { stageId: 'endless', characterId: knight.id, replayId: 'local-demo-42' },
     });
   });
+
+  it('快捷鍵 C / X / Esc / Space 正常觸發，輸入框聚焦或對話框開啟時不觸發', () => {
+    const { town, navigate } = setup();
+
+    // 輸入框聚焦時所有快捷鍵皆不觸發
+    const input = document.createElement('input');
+    input.type = 'text';
+    document.body.appendChild(input);
+    try {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(town['activeWindow']()).toBeNull();
+      expect(navigate).not.toHaveBeenCalled();
+    } finally {
+      input.remove();
+    }
+
+    // C 開啟角色面板；面板開啟時 X / Esc（非選項）不會誤觸發切換角色或開選項
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+    expect(town['activeWindow']()).toBe('character');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }));
+    expect(navigate).not.toHaveBeenCalled();
+    town['closeWindow']();
+
+    // Esc 開啟選項，再按一次 Esc 關閉選項
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(town['activeWindow']()).toBe('options');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(town['activeWindow']()).toBeNull();
+
+    // 靠近 NPC 時按空白鍵互動
+    town['nearNpcId'].set('captain');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    expect(town['activeWindow']()).toBe('stages');
+    town['closeWindow']();
+
+    // X 切換角色（導向 /characters）
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }));
+    expect(navigate).toHaveBeenCalledWith(['/characters']);
+  });
 });

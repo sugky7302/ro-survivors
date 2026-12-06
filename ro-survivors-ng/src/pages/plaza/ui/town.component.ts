@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  HostListener,
   NgZone,
   OnDestroy,
   ViewChild,
@@ -16,7 +17,6 @@ import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
 import { fetchAssetManifest } from '@shared/lib/assets';
 import type { AssetManifest } from '@shared/lib/assets';
-import { CAMERA_LIMITS } from '@shared/lib/world-renderer';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
@@ -40,6 +40,16 @@ import { CHARACTER_STORAGE_KEY, CharacterRepository, normalizeCharacter, type Ch
 import { ACCOUNT_STASH_STORAGE_KEY, readAccountStash, type AccountStash } from '@entities/account-stash';
 import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics, type CosmeticCollection } from '@entities/cosmetics';
 import { PLAZA_NPCS, PLAZA_START, plazaNpc } from '../model/npc-registry';
+import {
+  PLAZA_CAMERA,
+  applyPlazaWheelZoom,
+  applyPlazaZoomFactor,
+  createPlazaCamera,
+  rotateMoveByYaw,
+  stepPlazaCamera,
+  type PlazaCameraState,
+} from '../model/plaza-camera';
+import { resolvePlazaShortcut } from '../model/plaza-shortcuts';
 import { plazaRoToWorld, TownEngine } from '../model/town-engine';
 import { PlazaScene, directionFromMove } from '../lib/plaza-scene';
 import { PlazaHudComponent } from './plaza-hud.component';
@@ -98,8 +108,9 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
     <div class="town-root">
       <canvas #battleCanvas class="town-canvas"></canvas>
       <plaza-hud
+        [npcs]="plazaNpcs"
+        [playerName]="activeCharacter()?.name"
         [nearNpcId]="nearNpcId()"
-        [minimap]="minimapUrl()"
         [promptLabel]="promptLabel()"
         (interact)="interactNpc($event)"
         (characterPanel)="openCharacterPanel()"
@@ -220,9 +231,12 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
 })
 export class TownComponent implements AfterViewInit, OnDestroy {
   @ViewChild('battleCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild(PlazaHudComponent) private hudRef?: PlazaHudComponent;
 
+  protected readonly plazaNpcs = isFestivalActive()
+    ? PLAZA_NPCS
+    : PLAZA_NPCS.filter((npc) => npc.id !== 'festival');
   protected readonly nearNpcId = signal<string | undefined>(undefined);
-  protected readonly minimapUrl = signal<string | undefined>(undefined);
   protected readonly promptLabel = signal('Hablar');
   protected readonly error = signal<string | undefined>(undefined);
   @ViewChild('dialog') private dialogRef?: ElementRef<HTMLDialogElement>;
@@ -321,8 +335,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private engine: TownEngine | null = null;
   private input: InputRouter | null = null;
   private loop: GameLoop | null = null;
+  private readonly cameraCleanups: Array<() => void> = [];
   private player = { x: 0, y: 0 };
-  private camera = { angle: 0, zoom: 1 };
+  private camera: PlazaCameraState = createPlazaCamera();
   private lastTime = 0;
   private moving = false;
   private facing = 4;
@@ -349,23 +364,19 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     const start = plazaRoToWorld(PLAZA_START.roX, PLAZA_START.roZ);
     this.player = { x: start.x, y: start.y };
 
-    const npcs = isFestivalActive() ? PLAZA_NPCS : PLAZA_NPCS.filter((npc) => npc.id !== 'festival');
-    this.scene = new PlazaScene(canvas, manifest, npcs);
+    this.scene = new PlazaScene(canvas, manifest, this.plazaNpcs);
     this.manifest.set(manifest);
     warmAssets(manifest, ['prontera_plaza', 'sunken', ...STAGES.flatMap(({ map }) => map ? [map] : [])]);
     this.scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
-    this.engine = new TownEngine(worldWidth, worldHeight, npcs, (x, y) =>
+    this.engine = new TownEngine(worldWidth, worldHeight, this.plazaNpcs, (x, y) =>
       this.scene?.terrainWalkable(x, y) ?? true,
     );
     this.input = new InputRouter(window, { gamepadEnabled: true });
     this.input.attach();
+    this.bindCameraControls(canvas);
 
     void this.scene.ready
-      .then(() => {
-        const minimap = this.scene?.minimap;
-        if (minimap) this.minimapUrl.set(minimap.toDataURL());
-        return this.snapWalkGrid();
-      })
+      .then(() => this.snapWalkGrid())
       .catch(() => {
         if (!this.destroyed) this.error.set(LOAD_FAILED_KEY);
       });
@@ -389,6 +400,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.destroyed = true;
     this.walkGridLoad.abort();
     stopWarmup();
+    for (const cleanup of this.cameraCleanups) cleanup();
+    this.cameraCleanups.length = 0;
     this.loop?.stop();
     this.input?.detach();
     this.scene?.dispose();
@@ -400,6 +413,37 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     if (dialog?.open) dialog.close();
     this.activeWindow.set(null);
     this.pendingLaunch = undefined;
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  protected onWindowKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.activeWindow() === 'options') {
+      event.preventDefault();
+      this.closeWindow();
+      return;
+    }
+    const action = resolvePlazaShortcut({
+      key: event.key,
+      repeat: event.repeat,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      altKey: event.altKey,
+      target: event.target,
+      dialogOpen: this.isDialogOpen(),
+      hasNearNpc: Boolean(this.nearNpcId()),
+    });
+    if (!action) return;
+    event.preventDefault();
+    if (action === 'character') this.openCharacterPanel();
+    else if (action === 'switch') this.goCharacters();
+    else if (action === 'options') this.openOptions();
+    else if (action === 'interact') {
+      const nearId = this.nearNpcId();
+      if (nearId) {
+        this.audio.playUi();
+        this.interactNpc(nearId);
+      }
+    }
   }
 
   protected interactNpc(npcId: string): void {
@@ -592,6 +636,55 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     dialog.showModal();
   }
 
+  private isDialogOpen(): boolean {
+    if (this.activeWindow() !== null) return true;
+    return Boolean(document.querySelector('dialog[open], .overlay:not(.hidden)'));
+  }
+
+  private bindCameraControls(canvas: HTMLCanvasElement): void {
+    let dragX: number | null = null;
+    const onWheel = (event: WheelEvent): void => {
+      if (this.isDialogOpen()) return;
+      event.preventDefault();
+      this.camera = {
+        ...this.camera,
+        targetZoom: applyPlazaWheelZoom(this.camera.targetZoom, event.deltaY),
+      };
+    };
+    const onPointerDown = (event: PointerEvent): void => {
+      if (event.button === 2 && !this.isDialogOpen()) dragX = event.clientX;
+    };
+    const onPointerMove = (event: PointerEvent): void => {
+      if (dragX === null) return;
+      this.camera = {
+        ...this.camera,
+        targetYaw: this.camera.targetYaw - (event.clientX - dragX) * PLAZA_CAMERA.yawDragSpeed,
+      };
+      dragX = event.clientX;
+    };
+    const onPointerUp = (event: PointerEvent): void => {
+      if (event.button === 2) dragX = null;
+    };
+    const onContextMenu = (event: MouseEvent): void => event.preventDefault();
+    const onResize = (): void => {
+      this.scene?.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);
+    };
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('contextmenu', onContextMenu);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('resize', onResize);
+    this.cameraCleanups.push(() => {
+      canvas.removeEventListener('wheel', onWheel);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('contextmenu', onContextMenu);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('resize', onResize);
+    });
+  }
+
   private async snapWalkGrid(): Promise<void> {
     if (!this.engine) return;
     const response = await fetch('assets/maps/prontera_plaza/walk.bin', { signal: this.walkGridLoad.signal });
@@ -600,6 +693,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     if (!this.engine) return;
     const grid = { width: 128, height: 128, cellSize: 32, mask };
     this.engine.snapToWalkable(grid);
+    this.scene?.syncNpcPositions(this.engine.npcWorlds);
     const snapped = this.engine.snapPoint(grid, this.player.x, this.player.y);
     this.player = snapped;
   }
@@ -619,21 +713,31 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.lastConfirm = intent.confirm;
     if (this.activeWindow()) {
       this.moving = false;
+      this.camera = stepPlazaCamera(this.camera, dtSec);
       return;
     }
-    this.moving = intent.move.x !== 0 || intent.move.y !== 0;
-    if (this.moving) this.facing = directionFromMove(intent.move.x, intent.move.y);
-    this.player = engine.step(this.player, intent.move, PLAYER_SPEED, dtSec);
-    this.camera = {
-      angle: this.camera.angle + intent.camera.rotate,
-      zoom: Math.min(CAMERA_LIMITS.maxZoom, Math.max(CAMERA_LIMITS.minZoom, this.camera.zoom + intent.camera.zoom)),
-    };
+    const worldMove = rotateMoveByYaw(intent.move.x, intent.move.y, this.camera.yaw);
+    this.moving = worldMove.x !== 0 || worldMove.y !== 0;
+    if (this.moving) this.facing = directionFromMove(worldMove.x, worldMove.y);
+    this.player = engine.step(this.player, worldMove, PLAYER_SPEED, dtSec);
+    if (intent.camera.rotate !== 0) {
+      this.camera = { ...this.camera, targetYaw: this.camera.targetYaw - intent.camera.rotate };
+    }
+    if (intent.camera.zoom !== 0) {
+      this.camera = {
+        ...this.camera,
+        targetZoom: applyPlazaZoomFactor(this.camera.targetZoom, Math.exp(intent.camera.zoom)),
+      };
+    }
+    this.camera = stepPlazaCamera(this.camera, dtSec);
 
     const near = engine.nearNpc(this.player);
     const nearId = near?.id;
     if (nearId !== this.nearNpcId()) {
-      this.nearNpcId.set(nearId);
-      this.promptLabel.set(nearId ? (plazaNpc(nearId)?.actionLabel ?? 'Hablar') : 'Hablar');
+      this.zone.run(() => {
+        this.nearNpcId.set(nearId);
+        this.promptLabel.set(nearId ? (plazaNpc(nearId)?.actionLabel ?? 'Hablar') : 'Hablar');
+      });
     }
     if (confirm && nearId) {
       this.zone.run(() => {
@@ -646,7 +750,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private render(): void {
     const scene = this.scene;
     if (!scene) return;
-    scene.render(this.player, { angle: this.camera.angle, zoom: this.camera.zoom, targetX: this.player.x, targetY: this.player.y }, this.playerPose());
+    scene.render(this.player, this.camera, this.playerPose());
+    const labels = scene.projectLabels(this.player);
+    this.hudRef?.updateLabelPositions(labels.npcs, labels.player);
   }
 
   private playerPose(): { moving: boolean; direction: number } {

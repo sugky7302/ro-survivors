@@ -1,0 +1,75 @@
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { TranslateService } from '@shared/lib/i18n';
+import { PLAZA_NPCS } from '../model/npc-registry';
+import { PlazaHudComponent } from './plaza-hud.component';
+
+describe('PlazaHudComponent', () => {
+  async function createHud(nearNpcId?: string, promptLabel = 'Hablar con el capitán') {
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    const fixture = TestBed.createComponent(PlazaHudComponent);
+    fixture.componentRef.setInput('npcs', PLAZA_NPCS.slice(0, 3));
+    fixture.componentRef.setInput('playerName', 'Legacy Marina');
+    fixture.componentRef.setInput('nearNpcId', nearNpcId);
+    fixture.componentRef.setInput('promptLabel', promptLabel);
+    fixture.detectChanges();
+    return { fixture, hud: fixture.componentInstance, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('顯示地名橫幅（普隆德拉 / 噴泉廣場）、右上角快捷鍵按鈕，且無小地圖', async () => {
+    const { el } = await createHud();
+
+    const place = el.querySelector('#lobby-place');
+    expect(place?.querySelector('b')?.textContent?.trim()).toBe('普隆德拉');
+    expect(place?.querySelector('small')?.textContent?.trim()).toBe('噴泉廣場');
+
+    expect(el.querySelector('#lobby-char')?.textContent).toContain('角色');
+    expect(el.querySelector('#lobby-char kbd')?.textContent?.trim()).toBe('C');
+    expect(el.querySelector('#lobby-switch')?.textContent).toContain('切換角色');
+    expect(el.querySelector('#lobby-switch kbd')?.textContent?.trim()).toBe('X');
+    expect(el.querySelector('#lobby-options')?.textContent).toContain('⚙');
+    expect(el.querySelector('#lobby-options kbd')?.textContent?.trim()).toBe('Esc');
+
+    expect(el.querySelector('.minimap')).toBeNull();
+    expect(el.querySelector('#lobby-prompt')).toBeNull();
+  });
+
+  it('靠近 NPC 時顯示單顆深藍膠囊互動鈕（含 <kbd>空格</kbd>）且點擊會觸發 interact', async () => {
+    const { hud, el } = await createHud('captain', 'Hablar con el capitán');
+    const onInteract = vi.fn();
+    hud.interact.subscribe(onInteract);
+
+    const prompt = el.querySelector<HTMLButtonElement>('#lobby-prompt');
+    expect(prompt).not.toBeNull();
+    expect(prompt?.dataset['npc']).toBe('captain');
+    expect(prompt?.textContent).toContain('與隊長交談');
+    expect(prompt?.querySelector('kbd')?.textContent?.trim()).toBe('空格');
+
+    prompt?.click();
+    expect(onInteract).toHaveBeenCalledWith('captain');
+  });
+
+  it('updateLabelPositions 直接寫入 DOM transform 與 visibility 以更新 NPC 與玩家標籤', async () => {
+    const { hud, el } = await createHud();
+
+    hud.updateLabelPositions(
+      [
+        { id: 'captain', x: 740.4, y: 312.6, visible: true },
+        { id: 'vendor', x: -1e5, y: -1e5, visible: false },
+      ],
+      { x: 640, y: 460, visible: true },
+    );
+
+    const captainLabel = el.querySelector<HTMLElement>('[data-npc-label="captain"]');
+    const vendorLabel = el.querySelector<HTMLElement>('[data-npc-label="vendor"]');
+    const playerLabel = el.querySelector<HTMLElement>('[data-player-label]');
+
+    expect(captainLabel?.textContent?.trim()).toBe('遠征隊長');
+    expect(captainLabel?.style.visibility).toBe('visible');
+    expect(captainLabel?.style.transform).toBe('translate(740px, 313px) translate(-50%, -100%)');
+    expect(vendorLabel?.style.visibility).toBe('hidden');
+    expect(playerLabel?.style.visibility).toBe('visible');
+    expect(playerLabel?.style.transform).toMatch(/^translate\(640px, 460px\) translate\(-50%(, 0(px)?)?\)$/);
+  });
+});

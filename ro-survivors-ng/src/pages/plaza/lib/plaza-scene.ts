@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import {
+  BILLBOARD_SCALE,
   SpriteBillboard,
   TerrainRenderer,
   WorldRenderer,
   spriteFrameRect,
-  type CameraState,
   type SpriteFrameRect,
 } from '@shared/lib/world-renderer';
 import {
@@ -20,10 +20,39 @@ import {
 } from '@shared/lib/assets';
 import type { CharacterLook } from '@entities/character';
 import { PLAZA_MAP_ID, type PlazaNpc } from '../model/npc-registry';
+import { computePlazaCameraPose, type PlazaCameraState } from '../model/plaza-camera';
+import {
+  computeBillboardHeadWorldPoint,
+  projectWorldPointToScreen,
+  type ScreenPoint,
+} from '../model/plaza-labels';
 import type { PlazaPoint } from '../model/town-engine';
 
 const WORLD_WIDTH = 4096;
 const WORLD_HEIGHT = 4096;
+const DEFAULT_NPC_ORIGIN_Y = 88;
+const NPC_LABEL_MARGIN_PX = 6;
+const PLAYER_LABEL_OFFSET_Y = -6;
+
+export interface ProjectedPlazaLabels {
+  readonly npcs: ReadonlyArray<{ readonly id: string; readonly x: number; readonly y: number; readonly visible: boolean }>;
+  readonly player: ScreenPoint;
+}
+
+/** 計算 NPC 待機影格的中位數頭頂偏移（像素），對齊原作 `addNpc` 的 `top`。 */
+function medianIdleOriginY(asset: SpriteAsset, direction: number): number {
+  const dirs = asset.data.actions?.['idle']?.dirs;
+  if (!dirs || dirs.length === 0) return DEFAULT_NPC_ORIGIN_Y;
+  const dirFrames = dirs[((direction % dirs.length) + dirs.length) % dirs.length] ?? [];
+  const origins = dirFrames
+    .map((entry) => {
+      const idx = typeof entry === 'number' ? entry : entry[0];
+      return idx !== undefined ? asset.data.frames[idx]?.[5] : undefined;
+    })
+    .filter((v): v is number => typeof v === 'number' && v > 0)
+    .sort((a, b) => a - b);
+  return origins.length > 0 ? origins[origins.length >> 1] : DEFAULT_NPC_ORIGIN_Y;
+}
 
 /** 依動作、方向與影格計數取出精靈影格矩形（使用原作紙娃娃動作表 getSpriteFrameEntry）。 */
 export function spriteFrame(
@@ -57,6 +86,11 @@ export class PlazaScene {
   private readonly playerLayers: SpriteBillboard[] = [];
   private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
   private readonly npcBillboards = new Map<string, SpriteBillboard>();
+  private readonly npcOrigins = new Map<string, number>();
+  private readonly viewProjMatrix = new THREE.Matrix4();
+  private readonly cameraUpVec = new THREE.Vector3();
+  private viewportWidth = 1280;
+  private viewportHeight = 800;
   private appearance?: { body: SpriteAsset; head?: SpriteAsset; equipment?: PaperdollEquipmentAssets; pet?: SpriteAsset };
   private lookKey = '';
   private lookRevision = 0;
@@ -92,9 +126,11 @@ export class PlazaScene {
       billboard.object3d.position.set(anchor.x, 0, anchor.y);
       this.world.sceneRef.add(billboard.object3d);
       this.npcBillboards.set(npc.id, billboard);
+      this.npcOrigins.set(npc.id, DEFAULT_NPC_ORIGIN_Y);
       if (spritePath) {
         void loadSpriteAsset(spritePath).then((asset) => {
           if (this.disposed) return;
+          this.npcOrigins.set(npc.id, medianIdleOriginY(asset, npc.direction));
           const frame = spriteFrame(asset, 'idle', npc.direction, 0);
           this.applyFrame(billboard, asset, frame);
         }).catch(() => undefined);
@@ -106,8 +142,14 @@ export class PlazaScene {
     return this.terrain?.ready ?? Promise.resolve();
   }
 
-  get minimap(): HTMLCanvasElement | null {
-    return this.terrain?.minimap ?? null;
+  /** 將行走網格吸附後的 NPC 世界座標同步回場景精靈與標籤基準點。 */
+  syncNpcPositions(npcWorlds: ReadonlyArray<PlazaPoint & { id: string }>): void {
+    for (const npc of npcWorlds) {
+      const billboard = this.npcBillboards.get(npc.id);
+      if (!billboard) continue;
+      billboard.object3d.position.x = npc.x;
+      billboard.object3d.position.z = npc.y;
+    }
   }
 
   async setPlayerLook(look: CharacterLook, parts: PaperdollEquipmentLook, petId?: string): Promise<void> {
@@ -142,10 +184,10 @@ export class PlazaScene {
     return this.terrain?.isWalkable(x, y) ?? true;
   }
 
-  /** 依玩家位置、鏡頭與動作渲染一幀。 */
+  /** 依玩家位置、原作廣場鏡頭與動作渲染一幀。 */
   render(
     player: PlazaPoint,
-    camera: CameraState,
+    camera: PlazaCameraState,
     pose: { moving: boolean; direction: number },
   ): void {
     if (this.disposed) return;
@@ -155,19 +197,66 @@ export class PlazaScene {
     this.terrain?.update(dtSec);
 
     const ground = this.terrain?.heightAt(player.x, player.y) ?? 0;
-    this.world.setCamera({
-      ...camera,
-      targetX: player.x,
-      targetY: player.y,
-      groundY: ground,
-    });
+    const pose3d = computePlazaCameraPose(
+      camera,
+      player.x,
+      player.y,
+      ground,
+      this.viewportWidth,
+      this.viewportHeight,
+      (x, z) => this.terrain?.heightAt(x, z) ?? 0,
+    );
+    const cam = this.world.cameraRef;
+    cam.fov = pose3d.fov;
+    cam.aspect = pose3d.aspect;
+    cam.near = pose3d.near;
+    cam.far = pose3d.far;
+    cam.updateProjectionMatrix();
+    cam.position.set(pose3d.eye.x, pose3d.eye.y, pose3d.eye.z);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(pose3d.lookAt.x, pose3d.lookAt.y, pose3d.lookAt.z);
+    cam.updateMatrixWorld();
+
     for (const billboard of this.npcBillboards.values()) {
       const pos = billboard.object3d.position;
       pos.y = this.terrain?.heightAt(pos.x, pos.z) ?? 0;
-      billboard.faceCamera(this.world.cameraRef);
+      billboard.faceCamera(cam);
     }
     this.renderPlayer(player, ground, pose, now);
     this.world.render();
+  }
+
+  /** 將所有 NPC 頭頂與玩家腳下座標投影到螢幕像素（供遊戲迴圈直接更新 DOM，不觸發變更偵測）。 */
+  projectLabels(player: PlazaPoint): ProjectedPlazaLabels {
+    const cam = this.world.cameraRef;
+    this.viewProjMatrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    this.cameraUpVec.set(0, 1, 0).applyQuaternion(cam.quaternion);
+    const elems = this.viewProjMatrix.elements;
+    const width = this.viewportWidth;
+    const height = this.viewportHeight;
+
+    const npcs: Array<{ id: string; x: number; y: number; visible: boolean }> = [];
+    for (const [id, billboard] of this.npcBillboards) {
+      const pos = billboard.object3d.position;
+      const originY = this.npcOrigins.get(id) ?? DEFAULT_NPC_ORIGIN_Y;
+      const liftWorld = (originY + NPC_LABEL_MARGIN_PX) * BILLBOARD_SCALE;
+      const head = computeBillboardHeadWorldPoint(
+        { x: pos.x, y: pos.y, z: pos.z },
+        this.cameraUpVec,
+        liftWorld,
+      );
+      const projected = projectWorldPointToScreen(head, elems, width, height);
+      npcs.push({ id, ...projected });
+    }
+
+    const ground = this.terrain?.heightAt(player.x, player.y) ?? 0;
+    const playerPoint = projectWorldPointToScreen(
+      { x: player.x, y: ground + PLAYER_LABEL_OFFSET_Y, z: player.y },
+      elems,
+      width,
+      height,
+    );
+    return { npcs, player: playerPoint };
   }
 
   private renderPlayer(player: PlazaPoint, ground: number, pose: { moving: boolean; direction: number }, now: number): void {
@@ -203,7 +292,9 @@ export class PlazaScene {
   }
 
   resize(width: number, height: number): void {
-    this.world.resize(width, height);
+    this.viewportWidth = Math.max(1, width);
+    this.viewportHeight = Math.max(1, height);
+    this.world.resize(this.viewportWidth, this.viewportHeight);
   }
 
   dispose(): void {

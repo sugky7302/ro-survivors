@@ -27,10 +27,10 @@
 | `05-charcreate` | 左側職業說明框缺少基礎數值（`HP 130 · 速度 150 · 護甲 1`）、招牌技能圖示與完整職業技能圖示列；新版僅有一句文字簡介。 | 高 | `#cc-jobinfo.info-panel` | `src/features/character-create` | 已修 |
 | `05-charcreate` | 素質分配列缺少主屬性星標（`STR ★`）、主屬性說明與下點所需費用（`費用 2` / `coste 2`）。 | 高 | `#cc-stats .cc-stat`, `.cc-stat-cost`, `.cc-main-note` | `src/features/character-create` | 已修 |
 | `05-charcreate` | 行動版（390×844）角色預覽區高度不足，腳部與靴子遭裁切；髮型計數缺少總數（原作 `1 / 64`，新版 `1`），預覽框缺少藍色漸層背景框。 | 中 | `#cc-preview`, `#cc-hair` | `src/features/character-create` | 已修 |
-| `06-plaza` | 缺少上方中央地名橫幅（`普隆德拉 / 噴泉廣場`）以及每位 NPC 頭上的浮動名稱標籤。 | 高 | `#lobby-place`, `#lobby-labels`, `.lobby-name` | `src/pages/plaza` | 待修 |
-| `06-plaza` | 操作按鈕位置與快捷鍵：原作在**右上角**並標註快捷鍵（`角色 C`、`切換角色 X`、`⚙ Esc`）；新版放在**左下角**且無快捷鍵徽章。 | 中 | `#lobby-actions`, `#lobby-char`, `#lobby-switch`, `#lobby-options` | `src/pages/plaza` | 待修 |
-| `06-plaza` | 廣場鏡頭縮放距離較遠，且右上角額外加入小地圖（原作廣場鏡頭較近且無小地圖）。 | 中 | `main-B5fPZH1M.js` 廣場鏡頭 `targetZoom` 與 `#lobby-ui` | `src/pages/plaza` | 待修 |
-| `06-plaza` | NPC 互動提示原作是單顆深藍膠囊按鈕含 `<kbd>空格</kbd>`；新版拆成深藍外框文字加上右側獨立白底「交談」鈕。 | 低 | `#lobby-prompt` | `src/pages/plaza` | 待修 |
+| `06-plaza` | 缺少上方中央地名橫幅（`普隆德拉 / 噴泉廣場`）以及每位 NPC 頭上的浮動名稱標籤。 | 高 | `#lobby-place`, `#lobby-labels`, `.lobby-name` | `src/pages/plaza` | 已修 |
+| `06-plaza` | 操作按鈕位置與快捷鍵：原作在**右上角**並標註快捷鍵（`角色 C`、`切換角色 X`、`⚙ Esc`）；新版放在**左下角**且無快捷鍵徽章。 | 中 | `#lobby-actions`, `#lobby-char`, `#lobby-switch`, `#lobby-options` | `src/pages/plaza` | 已修 |
+| `06-plaza` | 廣場鏡頭縮放距離較遠，且右上角額外加入小地圖（原作廣場鏡頭較近且無小地圖）。 | 中 | `main-B5fPZH1M.js` 廣場鏡頭 `targetZoom` 與 `#lobby-ui` | `src/pages/plaza` | 已修 |
+| `06-plaza` | NPC 互動提示原作是單顆深藍膠囊按鈕含 `<kbd>空格</kbd>`；新版拆成深藍外框文字加上右側獨立白底「交談」鈕。 | 低 | `#lobby-prompt` | `src/pages/plaza` | 已修 |
 | `07-charpanel-equip` | 裝備詞綴名稱在 `zh-TW` 未翻譯：原作「`+3 力量之圓月刀`」，新版顯示英中混雜「`+3 圓月刀 of Strength`」。 | 高 | `main-B5fPZH1M.js` 詞綴名稱翻譯函式（前綴「力量之」） | `src/entities/item`、`src/shared/lib/i18n` | 已修 |
 | `07-charpanel-equip` | 左下已裝備詳情欄缺少稀有度與階級（`稀有 · Tier 1 · 武器`）、完整詞綴列表（`★ +1.1% 範圍`、`+3 STR`）與圖形化卡槽菱形（`◇ ◇`），新版僅顯示 `ATK 39` 與文字 `卡片: 0/2`。 | 高 | `#cp-eq-current`, `.eq-info`, `.eq-item` | `src/widgets/character-panel` | 已修 |
 | `07-charpanel-equip` | 右下清單原作標題為「`此欄位 (1)`」，僅列出可裝備於該欄的候選道具（`長劍`）並顯示裝備分數增減（`GS 0 ▼63`）；新版顯示「`背包 (2)`」，把已裝備中的武器也列進去且未標示 GS 增減。 | 高 | `#cp-eq-list-title`, `#cp-eq-list.cand-list`, `.cand-side` | `src/widgets/character-panel` | 已修 |
