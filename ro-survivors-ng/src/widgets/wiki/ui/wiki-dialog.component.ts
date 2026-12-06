@@ -6,12 +6,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  ViewEncapsulation,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES } from '@entities/achievement';
@@ -34,6 +37,7 @@ import {
   type WikiCalcInput,
   type WikiSectionId,
 } from '../model/wiki.catalog';
+import { WIKI_PRESENTATION } from '../model/wiki-presentation';
 import { WikiSpriteComponent } from './wiki-sprite.component';
 
 /** 寵物加成沿用原作的數字翻譯範本。 */
@@ -61,11 +65,12 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
 
 @Component({
   selector: 'ro-wiki-dialog',
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RoWindowComponent, RoButtonDirective, RouterLink, TranslatePipe, WikiSpriteComponent],
   template: `
     <ro-window
-      class="wiki-window"
+      class="wk-window"
       [windowTitle]="'Bibliotecario de Prontera' | translate"
       [closable]="true"
       [closeLabel]="'Cerrar' | translate"
@@ -84,38 +89,73 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
           />
           <nav class="wk-nav" [attr.aria-label]="'Wiki' | translate">
             @for (sec of visibleSections(); track sec.id) {
+              @let face = presentation[sec.id].face;
               <button
                 type="button"
-                class="wk-nav-btn"
+                class="wk-nav-card"
                 [class.active]="activeSection() === sec.id"
+                [attr.aria-current]="activeSection() === sec.id ? 'true' : null"
                 [attr.data-section]="sec.id"
                 (click)="activeSection.set(sec.id)"
               >
-                {{ sectionTitle(sec.id) }}
-                @if (sec.id === 'pets') {
-                  <small>{{ '{0} compañeros con bonus' | translate: petCountArgs }}</small>
-                } @else if (sec.subtitleKey; as subtitle) {
-                  <small>{{ subtitle | translate }}</small>
-                }
+                <span class="wk-nav-icon" aria-hidden="true">
+                  @switch (face.kind) {
+                    @case ('sprite') {
+                      <ro-wiki-sprite [sprite]="face.value" [width]="36" [height]="38" />
+                    }
+                    @case ('image') {
+                      <img [src]="assetUrl(face.value)" alt="" width="30" height="30" />
+                    }
+                    @case ('emoji') { {{ face.value }} }
+                    @case ('quality') {
+                      <span class="wk-qdots">
+                        @for (rarity of data.rarities; track rarity.index) {
+                          <i [style.background-color]="rarity.hex"></i>
+                        }
+                      </span>
+                    }
+                  }
+                </span>
+                <span class="wk-nav-label">
+                  <b>{{ sectionTitle(sec.id) }}</b>
+                  <small>{{ presentation[sec.id].subtitleKey | translate: navArgs(sec.id) }}</small>
+                </span>
               </button>
             }
           </nav>
         </aside>
 
-        <section class="wk-detail">
+        <section #detail class="wk-detail">
+          @let banner = presentation[activeSection()].banner;
+          <header
+            class="wk-banner"
+            [attr.data-tone]="banner.tone"
+            [style.background-image]="banner.art ? bannerArt(banner.art) : null"
+          >
+            <small class="wk-banner-tag">{{ banner.tagKey | translate }}</small>
+            <div class="wk-banner-copy">
+              <h3>{{ banner.titleKey | translate }}</h3>
+              <p>{{ banner.subtitleKey | translate }}</p>
+            </div>
+            @if (banner.sprite; as sprite) {
+              <ro-wiki-sprite [sprite]="sprite" [width]="132" [height]="156" />
+            }
+          </header>
           @switch (activeSection()) {
             @case ('start') {
-              <h3>RO Survivors · {{ 'Cómo se juega' | translate }}</h3>
-              <p>{{ 'Bienvenido a la Biblioteca' | translate }} — {{ 'Todo lo que necesitas saber para sobrevivir a la horda' | translate }}</p>
-              @for (card of startCards; track card.title) {
-                <div class="wk-step">
-                  <span class="wk-step-icon">{{ card.icon }}</span>
-                  <div>
-                    <b>{{ card.title | translate }}</b>
-                    <p>{{ card.desc | translate: startCardArgs }}</p>
-                  </div>
-                </div>
-              }
+              <section class="wk-panel">
+                <h4>{{ 'El ciclo del juego' | translate }}</h4>
+                <ol class="wk-steps">
+                  @for (card of startCards; track card.title; let step = $index) {
+                    <li class="wk-step-card">
+                      <span class="wk-step-number" aria-hidden="true">{{ step + 1 }}</span>
+                      <span class="wk-step-icon" aria-hidden="true">{{ card.icon }}</span>
+                      <b>{{ card.title | translate }}</b>
+                      <p>{{ card.desc | translate: startCardArgs }}</p>
+                    </li>
+                  }
+                </ol>
+              </section>
               <div class="wk-cards-row">
                 <button type="button" class="wk-jump" (click)="activeSection.set('stats')">
                   {{ 'Estadísticas' | translate }} →
@@ -133,103 +173,107 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('stats') {
-              <h3>{{ 'Estadísticas' | translate }}</h3>
-              <p>{{ 'Estadísticas de RO' | translate }} — {{ 'Se reparten fuera de partida y cuentan en todas' | translate }}</p>
-              <div class="wk-stats">
-                @for (s of statCards; track s.id) {
-                  <div class="wk-stat wk-stat-{{ s.id }}">
-                    <span class="wk-stat-e">{{ s.icon }}</span><b>{{ s.name }}</b><small>{{ s.desc | translate }}</small>
-                  </div>
-                }
-              </div>
-              <p class="wk-note">{{ 'Puedes reiniciar las stats desde el panel del personaje cuando quieras.' | translate }}</p>
-              <div class="wk-calc">
-                <div class="calc-sliders">
-                  @for (key of statKeys; track key) {
+              <section class="wk-panel">
+                <h4>{{ 'Qué hace cada una' | translate }}</h4>
+                <div class="wk-stats">
+                  @for (s of statCards; track s.id) {
+                    <div class="wk-stat wk-stat-{{ s.id }}">
+                      <span class="wk-stat-e" aria-hidden="true">{{ s.icon }}</span>
+                      <div><b>{{ s.name }}</b><small>{{ s.desc | translate }}</small></div>
+                    </div>
+                  }
+                </div>
+              </section>
+              <section class="wk-panel">
+                <h4>{{ 'Calculadora de stats' | translate }}</h4>
+                <div class="wk-calc">
+                  <div class="calc-sliders">
+                    @for (key of statKeys; track key) {
+                      <label class="calc-row">
+                        <span>{{ key.toUpperCase() }}</span>
+                        <input
+                          type="range"
+                          min="1"
+                          max="99"
+                          [value]="calcInput()[key]"
+                          (input)="setCalcField(key, $event)"
+                        />
+                        <b>{{ calcInput()[key] }}</b>
+                      </label>
+                    }
                     <label class="calc-row">
-                      <span>{{ key.toUpperCase() }}</span>
+                      <span>{{ 'ATK del equipo' | translate }}</span>
                       <input
                         type="range"
-                        min="1"
-                        max="99"
-                        [value]="calcInput()[key]"
-                        (input)="setCalcField(key, $event)"
+                        min="0"
+                        max="400"
+                        [value]="calcInput().gearAtk"
+                        (input)="setCalcField('gearAtk', $event)"
                       />
-                      <b>{{ calcInput()[key] }}</b>
+                      <b>{{ calcInput().gearAtk }}</b>
                     </label>
-                  }
-                  <label class="calc-row">
-                    <span>{{ 'ATK del equipo' | translate }}</span>
-                    <input
-                      type="range"
-                      min="0"
-                      max="400"
-                      [value]="calcInput().gearAtk"
-                      (input)="setCalcField('gearAtk', $event)"
-                    />
-                    <b>{{ calcInput().gearAtk }}</b>
-                  </label>
-                  <label class="calc-row">
-                    <span>{{ 'MATK del equipo' | translate }}</span>
-                    <input
-                      type="range"
-                      min="0"
-                      max="400"
-                      [value]="calcInput().gearMatk"
-                      (input)="setCalcField('gearMatk', $event)"
-                    />
-                    <b>{{ calcInput().gearMatk }}</b>
-                  </label>
-                  <label class="calc-row">
-                    <span>{{ 'DEF del equipo' | translate }}</span>
-                    <input
-                      type="range"
-                      min="0"
-                      max="200"
-                      [value]="calcInput().gearDef"
-                      (input)="setCalcField('gearDef', $event)"
-                    />
-                    <b>{{ calcInput().gearDef }}</b>
-                  </label>
-                </div>
+                    <label class="calc-row">
+                      <span>{{ 'MATK del equipo' | translate }}</span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="400"
+                        [value]="calcInput().gearMatk"
+                        (input)="setCalcField('gearMatk', $event)"
+                      />
+                      <b>{{ calcInput().gearMatk }}</b>
+                    </label>
+                    <label class="calc-row">
+                      <span>{{ 'DEF del equipo' | translate }}</span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="200"
+                        [value]="calcInput().gearDef"
+                        (input)="setCalcField('gearDef', $event)"
+                      />
+                      <b>{{ calcInput().gearDef }}</b>
+                    </label>
+                  </div>
 
-                <div class="calc-out">
-                  <div class="rank-toggle">
-                    <button
-                      type="button"
-                      class="pill"
-                      [class.active]="calcInput().jobRank === 1"
-                      (click)="setJobRank(1)"
-                    >
-                      {{ '1st job' | translate }}
-                    </button>
-                    <button
-                      type="button"
-                      class="pill"
-                      [class.active]="calcInput().jobRank === 2"
-                      (click)="setJobRank(2)"
-                    >
-                      {{ '2nd job' | translate }}
-                    </button>
-                  </div>
-                  <div class="out-grid">
-                    <div><span>{{ 'ATK cuerpo a cuerpo' | translate }}</span><b>{{ calcOutput().meleeAtk }} (×{{ calcOutput().powerMelee.toFixed(2) }})</b></div>
-                    <div><span>{{ 'ATK a distancia' | translate }}</span><b>{{ calcOutput().rangedAtk }} (×{{ calcOutput().powerRanged.toFixed(2) }})</b></div>
-                    <div><span>MATK</span><b>{{ calcOutput().matk }} (×{{ calcOutput().powerMagic.toFixed(2) }})</b></div>
-                    <div><span>{{ 'Vida máxima' | translate }}</span><b>+{{ calcOutput().maxHpPct }}% ({{ calcOutput().maxHp }})</b></div>
-                    <div><span>{{ 'Regeneración' | translate }}</span><b>{{ calcOutput().regen }} HP/s</b></div>
-                    <div><span>{{ 'Crítico' | translate }}</span><b>{{ calcOutput().critPct }}%</b></div>
-                    <div><span>{{ 'Flee' | translate }}</span><b>{{ calcOutput().fleePct }}%</b></div>
-                    <div><span>{{ 'Daño recibido' | translate }}</span><b>-{{ calcOutput().drPct }}%</b></div>
-                    <div><span>{{ 'Celeridad' | translate }}</span><b>{{ calcOutput().haste }} (-{{ calcOutput().cooldownReductionPct }}%)</b></div>
-                    <div><span>{{ 'Doble casteo' | translate }}</span><b>{{ calcOutput().doubleCastPct }}% ({{ calcOutput().singleCastSec }}s / {{ calcOutput().areaCastSec }}s)</b></div>
+                  <div class="calc-out">
+                    <div class="rank-toggle">
+                      <button
+                        type="button"
+                        class="pill"
+                        [class.active]="calcInput().jobRank === 1"
+                        (click)="setJobRank(1)"
+                      >
+                        {{ '1st job' | translate }}
+                      </button>
+                      <button
+                        type="button"
+                        class="pill"
+                        [class.active]="calcInput().jobRank === 2"
+                        (click)="setJobRank(2)"
+                      >
+                        {{ '2nd job' | translate }}
+                      </button>
+                    </div>
+                    <div class="out-grid">
+                      <div><span>{{ 'ATK cuerpo a cuerpo' | translate }}</span><b>{{ calcOutput().meleeAtk }} (×{{ calcOutput().powerMelee.toFixed(2) }})</b></div>
+                      <div><span>{{ 'ATK a distancia' | translate }}</span><b>{{ calcOutput().rangedAtk }} (×{{ calcOutput().powerRanged.toFixed(2) }})</b></div>
+                      <div><span>MATK</span><b>{{ calcOutput().matk }} (×{{ calcOutput().powerMagic.toFixed(2) }})</b></div>
+                      <div><span>{{ 'Vida máxima' | translate }}</span><b>+{{ calcOutput().maxHpPct }}% ({{ calcOutput().maxHp }})</b></div>
+                      <div><span>{{ 'Regeneración' | translate }}</span><b>{{ calcOutput().regen }} HP/s</b></div>
+                      <div><span>{{ 'Crítico' | translate }}</span><b>{{ calcOutput().critPct }}%</b></div>
+                      <div><span>{{ 'Flee' | translate }}</span><b>{{ calcOutput().fleePct }}%</b></div>
+                      <div><span>{{ 'Daño recibido' | translate }}</span><b>-{{ calcOutput().drPct }}%</b></div>
+                      <div><span>{{ 'Celeridad' | translate }}</span><b>{{ calcOutput().haste }} (-{{ calcOutput().cooldownReductionPct }}%)</b></div>
+                      <div><span>{{ 'Doble casteo' | translate }}</span><b>{{ calcOutput().doubleCastPct }}% ({{ calcOutput().singleCastSec }}s / {{ calcOutput().areaCastSec }}s)</b></div>
+                    </div>
                   </div>
                 </div>
-              </div>
+                <p class="wk-note">{{ 'Puedes reiniciar las stats desde el panel del personaje cuando quieras.' | translate }}</p>
+              </section>
             }
 
             @case ('damage') {
-              <h3>{{ 'Daño: ATK y MATK' | translate }}</h3>
               <h4>{{ 'Cómo se calcula cada golpe' | translate }}</h4>
               @for (step of damageChain; track step.label) {
                 <div class="wk-step">
@@ -253,8 +297,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
               <p>{{ 'El doble casteo hace que una skill o un ataque salga dos veces seguidas sin gastar otro enfriamiento.' | translate }}</p>
             }
             @case ('curves') {
-              <h3>{{ 'Valores decrecientes' | translate }}</h3>
-              <p>{{ 'Apilar un solo bonus rinde cada vez menos' | translate }}</p>
               <p>{{ 'Muchas estadísticas no suman en línea recta: los primeros puntos rinden mucho y los siguientes cada vez menos. Así ninguna build puede romper el juego apilando una sola cosa, y repartir suele salir a cuenta.' | translate }}</p>
               <h4>{{ 'Topes' | translate }}</h4>
               <div class="wk-topes">
@@ -286,7 +328,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('survival') {
-              <h3>{{ 'Defensa y estados' | translate }}</h3>
               <h4>{{ 'Estados alterados' | translate }}</h4>
               @for (s of survivalStates; track s.name) {
                 <div class="wk-step">
@@ -305,9 +346,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('quality') {
-              <h3>{{ 'Calidades' | translate }}</h3>
-              <p>{{ 'De común a legendario' | translate }}</p>
-              <p>{{ 'Los mismos cinco colores para todo lo que sale' | translate }}</p>
               <table class="wk-table">
                 <thead>
                   <tr>
@@ -336,8 +374,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('skills') {
-              <h3>{{ 'Skills' | translate }}</h3>
-              <p>{{ 'Se consiguen y se mejoran subiendo de nivel en la partida' | translate }}</p>
               <p [innerHTML]="'Cada partida empiezas solo con el ataque básico de tu arma. Al subir de nivel salen skills de tu job hasta llenar <b>{0} huecos</b> ({1} en 2nd job); a partir de ahí, las cartas mejoran las que tienes. Las skills no tienen nivel máximo: cada carta de mejora que coges sube un aspecto de la skill (daño, enfriamiento, área…) según la calidad de la carta, y como el daño no tiene tope, siempre hay algo que mejorar. La skill emblemática de tu job sale en la primera elección.' | translate: skillArgs"></p>
               <p>{{ 'Las skills se lanzan solas cuando se enfrían y tienen un objetivo. Las que tienen casteo marcan a su objetivo (o un círculo en el suelo si son zonales) mientras cargan. Las élites y los jefes tienen prioridad: las skills van a por ellos primero si están a su alcance.' | translate }}</p>
               <h4>{{ 'Mejoras según el tipo de skill' | translate }}</h4>
@@ -350,8 +386,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('run') {
-              <h3>{{ 'La partida' | translate }}</h3>
-              <p>{{ 'Dentro de la partida' | translate }} — {{ 'Lo que pasa durante los minutos de cada stage' | translate }}</p>
               <h4>{{ 'El ritmo' | translate }}</h4>
               @for (r of runRhythm; track r.title) {
                 <div class="wk-step">
@@ -366,8 +400,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('deity') {
-              <h3>{{ 'Deity por job' | translate }}</h3>
-              <p>{{ 'Deity' | translate }} — {{ 'Se elige a Nv 20: transforma una skill' | translate }}</p>
               <h4>{{ 'Cómo funcionan' | translate }}</h4>
               <p>{{ 'Al llegar a Nv 20 en un stage eliges la Deity de una de tus skills (todas las que llevas). Entra con rango 1 y sube un rango cada 10 niveles (Nv 30, 40, 50…), sin tope: los números de abajo crecen con él. Ya no sale en los cofres; su hueco es aparte del de los Artefactos. En la Endless Tower eliges una al empezar y sube un rango cada 10 pisos.' | translate }}</p>
               <h4>{{ 'Artefactos' | translate }}</h4>
@@ -375,7 +407,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('jobs') {
-              <h3>{{ 'Jobs' | translate }}</h3>
               <p [innerHTML]="'Con <b>Job Lv {0}</b> se abre la historia del Castillo de Prontera, donde se asciende a 2nd job. Cada 1st job puede elegir entre dos. Bard y Dancer son el mismo job: Bard con personaje chico y Dancer con chica. El 2nd job conserva el árbol y las skills de su 1st job, suma sus propios árboles con {1} puntos más, tiene entre ×2 y ×3 la vida y un hueco de skill más, y su ATK/MATK rinde un poco más (×1,1).' | translate: jobArgs"></p>
               <p>{{ 'Los 2nd jobs están en desarrollo: sus skills, talentos y valores pueden cambiar antes de publicarse.' | translate }}</p>
               <div class="wk-list">
@@ -397,8 +428,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('progress') {
-              <h3>{{ 'Niveles y talentos' | translate }}</h3>
-              <p>{{ 'Base Lv, Job Lv y árboles' | translate }} — {{ 'Crecer con el personaje' | translate }} / {{ 'Lo que se queda entre partidas' | translate }}</p>
               <h4>{{ 'Dos niveles distintos' | translate }}</h4>
               <p>{{ 'Hasta 99. Da puntos de estado para STR, AGI, VIT, INT, DEX y LUK. Su EXP crece de forma exponencial, como en RO.' | translate }}</p>
               <p [innerHTML]="'Hasta {0}. Cada nivel da un punto de talento. Sube a más del doble de ritmo que la base.' | translate: progressJobCapArgs"></p>
@@ -413,9 +442,15 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('gear') {
-              <h3>{{ 'Equipo y refine' | translate }}</h3>
-              <p>{{ 'Tiers, affixes, cartas, herrero' | translate }}</p>
-              <p>{{ 'Durante la partida, lo que suelta un monstruo cae al suelo: la pieza, con el haz de su calidad, o la carta. Se recoge sola al acercarte, desde bastante lejos y sin que la partida se pare, y te dice qué es. Aunque no la recojas, ya es tuya. Si la partida no se puede cobrar al terminar (se cierra el juego o se corta la conexión), lo suyo entra en tu cuenta cuando vuelves a entrar. En grupo, cada uno ve y recoge la suya, y al final se reparte todo.' | translate }}</p>
+              <section class="wk-panel">
+                <h4>{{ 'Huecos de equipo' | translate }}</h4>
+                <ul class="wk-slots">
+                  @for (slot of gearSlots; track slot.name) {
+                    <li><span aria-hidden="true">{{ slot.icon }}</span><b>{{ slot.name | translate }}</b></li>
+                  }
+                </ul>
+                <p>{{ 'Durante la partida, lo que suelta un monstruo cae al suelo: la pieza, con el haz de su calidad, o la carta. Se recoge sola al acercarte, desde bastante lejos y sin que la partida se pare, y te dice qué es. Aunque no la recojas, ya es tuya. Si la partida no se puede cobrar al terminar (se cierra el juego o se corta la conexión), lo suyo entra en tu cuenta cuando vuelves a entrar. En grupo, cada uno ve y recoge la suya, y al final se reparte todo.' | translate }}</p>
+              </section>
               <h4>{{ 'Affixes según la calidad' | translate }}</h4>
               <table class="wk-table">
                 <thead><tr><th>{{ 'Calidad' | translate }}</th><th>{{ 'Affixes' | translate }}</th></tr></thead>
@@ -456,8 +491,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('equip') {
-              <h3>{{ 'Equipo por pieza' | translate }}</h3>
-              <p>{{ 'Su ★ y dónde cae' | translate }}</p>
               <p [innerHTML]="'Muchas piezas traen algo propio, sacado de lo que dan en RO: la <b>★</b> de la ficha. Sale en todas las calidades, aparte de los affixes, y su valor se multiplica por el tier del stage donde cae (tier 2 = ×2) y por el refine. 👑 = minijefe o MVP: sueltan su equipo mucho más a menudo que los monstruos normales.' | translate"></p>
               <div class="wk-scroll">
                 @for (item of filteredEquipment().slice(0, 60); track item.id) {
@@ -470,8 +503,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('cards') {
-              <h3>{{ 'Cartas por pieza' | translate }}</h3>
-              <p>{{ 'Todas las que caen en los stages' | translate }}</p>
               <p>{{ 'Cada carta solo se encaja en un tipo de pieza (las de casco valen para las tres partes de la cabeza). Cada monstruo suelta la suya, muy de vez en cuando; los jefes (👑) bastante más. Su bonus crece con el tier de la carta (el del stage más bajo donde cae su monstruo) y con la clase del monstruo: las de minijefe dan un 25% más y las de MVP un 50% más; si una carta da dos cosas, cada una se queda en el 60%. El refine de la pieza no lo cambia.' | translate }}</p>
               <div class="wk-scroll">
                 @for (card of filteredCards().slice(0, 60); track card.id) {
@@ -484,8 +515,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('jewels') {
-              <h3>{{ 'Gemas' | translate }}</h3>
-              <p>{{ 'El Joyero y los huecos del tier 3' | translate }}</p>
               <p [innerHTML]="'Las piezas de los stages de tier 3 tienen un hueco de gema, aparte de los de cartas; las Relic, dos. El equipo de tier 1 y 2 no tiene. En un arma a dos manos las gemas rinden ×{0}, porque no deja llevar escudo. Las gemas también suben el GS.' | translate: jewelArgs"></p>
               <table class="wk-table">
                 <thead>
@@ -509,43 +538,60 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('stages') {
-              <h3>{{ 'Stages' | translate }}</h3>
-              <p>{{ 'Cada uno se abre al vencer al MVP del anterior' | translate }}</p>
-              <p [innerHTML]="'Para entrar en un stage hace falta haber vencido al MVP del anterior <b>con ese personaje</b> y llegar a su gearscore mínimo con lo que llevas puesto. El Castillo de Prontera pide además Job Lv 50: es la historia del ascenso a 2nd job y se juega una sola vez.' | translate"></p>
-              <p>{{ 'Las partidas empiezan siempre a nivel 1 de partida, así que en los stages altos los monstruos salen rebajados al principio y alcanzan su fuerza completa en los primeros minutos. Los jefes salen siempre con toda su fuerza.' | translate }}</p>
-              <table class="wk-table">
-                <thead>
-                  <tr>
-                    <th>Stage</th>
-                    <th>Lv</th>
-                    <th>Tier</th>
-                    <th>GS</th>
-                    <th>MVP</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (st of data.stages; track st.id) {
-                    <tr>
-                      <td><b>{{ st.name | translate }}</b></td>
-                      <td>{{ st.levels }}</td>
-                      <td>T{{ st.tier }}</td>
-                      <td>{{ st.gsMin }}</td>
-                      <td>{{ st.mvp.id }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+              <section class="wk-panel">
+                <h4>{{ 'Requisitos' | translate }}</h4>
+                <p [innerHTML]="'Para entrar en un stage hace falta haber vencido al MVP del anterior <b>con ese personaje</b> y llegar a su gearscore mínimo con lo que llevas puesto. El Castillo de Prontera pide además Job Lv 50: es la historia del ascenso a 2nd job y se juega una sola vez.' | translate"></p>
+                <p>{{ 'Las partidas empiezan siempre a nivel 1 de partida, así que en los stages altos los monstruos salen rebajados al principio y alcanzan su fuerza completa en los primeros minutos. Los jefes salen siempre con toda su fuerza.' | translate }}</p>
+              </section>
+              <div class="wk-stages">
+                @for (stage of wikiStages; track stage.id; let index = $index) {
+                  <article class="wk-stage" [class.soon]="!stage.map" [style.background-image]="bannerArt(stage.id)">
+                    <div class="wk-stage-top">
+                      <span>Lv {{ stage.levels }}</span>
+                      <span>Tier {{ stage.tier }}</span>
+                      @if (stage.story || stage.storyOnly) {
+                        <span>{{ 'Historia' | translate }}</span>
+                      }
+                      @if (!stage.map) {
+                        <span>{{ 'Próximamente' | translate }}</span>
+                      }
+                    </div>
+                    <ro-wiki-sprite class="wk-stage-mvp" [sprite]="monsterSprite(stage.mvp.id)" [width]="116" [height]="105" />
+                    <div class="wk-stage-body">
+                      <h4>{{ stage.name | translate }}</h4>
+                      <p>
+                        {{ stage.place | translate }}
+                        @if (stage.runLength && stage.map && !stage.storyOnly) {
+                          · {{ decimal(stage.runLength / 60, 0) }} min
+                        }
+                      </p>
+                      <div class="wk-stage-row">
+                        <span class="wk-stage-boss">👑 {{ monsterName(stage.mvp.id) | translate }}</span>
+                        @for (mini of stage.minis; track mini.id) {
+                          <ro-wiki-sprite [sprite]="monsterSprite(mini.id)" [width]="30" [height]="29" [title]="monsterName(mini.id) | translate" />
+                        }
+                      </div>
+                      <div class="wk-stage-row">
+                        @if (wikiStages[index - 1]; as previous) {
+                          <span>{{ 'MVP de {0}' | translate: { '0': (previous.name | translate) } }}</span>
+                        }
+                        @if (stage.gsMin) {
+                          <span>GS {{ stage.gsMin }}</span>
+                        }
+                        @if (stage.jobLvMin) {
+                          <span>{{ 'Job Lv' | translate }} {{ stage.jobLvMin }}</span>
+                        }
+                        @if (index === 0) {
+                          <span>{{ 'Abierto desde el principio' | translate }}</span>
+                        }
+                      </div>
+                    </div>
+                  </article>
+                }
+              </div>
             }
 
             @case ('plaza') {
-              <header class="wk-banner" [style.background-image]="plazaArt()">
-                <div>
-                  <small>{{ 'Mundo' | translate }}</small>
-                  <h3>{{ 'La plaza de la fuente' | translate }}</h3>
-                  <p>{{ 'Tu punto de partida y de vuelta' | translate }}</p>
-                </div>
-                <ro-wiki-sprite sprite="npc_kafra" [width]="88" [height]="124" />
-              </header>
               <h4>{{ 'NPCs' | translate }}</h4>
               <div class="wk-npcs">
                 @for (npc of plazaNpcs; track npc.sprite) {
@@ -563,14 +609,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('pets') {
-              <header class="wk-banner wk-tone-green">
-                <div>
-                  <small>{{ 'Compañeros' | translate }}</small>
-                  <h3>{{ 'Pets' | translate }}</h3>
-                  <p>{{ 'Te siguen en partida y te dan su bonus' | translate }}</p>
-                </div>
-                <ro-wiki-sprite sprite="poring_pet" [width]="112" [height]="96" />
-              </header>
               <h4>{{ 'Cómo se consiguen' | translate }}</h4>
               <p>{{ 'Su huevo cae de su monstruo, como las cartas: {0} en monstruos normales y {1} en los jefes y minijefes. Un pet que ya tienes no vuelve a soltar huevo. Los pets evolucionados no salen de huevo: se consiguen evolucionando el pet de antes.' | translate: petEggArgs() }}</p>
               <table class="wk-table wk-compact">
@@ -597,11 +635,11 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                 @for (pet of wikiPets; track pet.id) {
                   <div class="wk-pet" [class.evo]="pet.from">
                     <ro-wiki-sprite class="wk-pet-face" [sprite]="pet.id + '_pet'" [width]="80" />
-                    <b>{{ petName(pet.id) | translate }}</b>
+                    <b>{{ monsterName(pet.id) | translate }}</b>
                     <small class="wk-pet-how">
                       @if (pet.from; as parent) {
                         <span aria-hidden="true">✨</span>
-                        {{ 'Evoluciona de {0}' | translate: { '0': (petName(parent) | translate) } }}
+                        {{ 'Evoluciona de {0}' | translate: { '0': (monsterName(parent) | translate) } }}
                       } @else {
                         <img class="wk-egg" [src]="petEggIcon(pet.egg)" alt="" loading="lazy" />
                         {{ 'Huevo' | translate }}
@@ -619,13 +657,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('more') {
-              <header class="wk-banner" [style.background-image]="storyArt()">
-                <div>
-                  <small>{{ 'Cuenta' | translate }}</small>
-                  <h3>{{ 'Hazañas e historias' | translate }}</h3>
-                  <p>{{ 'Lo que cuenta para toda la cuenta' | translate }}</p>
-                </div>
-              </header>
               <h4>{{ 'Logros' | translate }}</h4>
               <p>{{ 'Los logros son hitos de toda la cuenta: stages superados, 2nd jobs, MVPs vencidos, monstruos cazados… Cada uno da Puntos de hazaña la primera vez, y el Cronista los cambia por rangos de las mejoras del roll de cartas: cada rango es un uso más por partida.' | translate }}</p>
               <p>{{ 'Matar 200 veces a cada jefe de los stages da además su cosmético, para todos tus personajes (pestaña Cosméticos).' | translate }}</p>
@@ -664,8 +695,6 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('tower') {
-              <h3>{{ 'Endless Tower' | translate }}</h3>
-              <p>{{ 'Mata sin parar' | translate }}</p>
               <p [innerHTML]="'Solo para personajes con 2nd job. Pisos de un minuto, cada vez más duros, con monstruos que no paran de salir: para superar cada uno hay que llegar a sus puntos mínimos y, si tiene jefes, matarlos antes de que acabe el tiempo; si no, se acaba la partida. Los pisos 10, 20, 30... duran dos minutos y solo sale el MVP del bloque, que llama a 30 monstruos cada 15 segundos: hay que matarlo a tiempo. Al empezar eliges la Deity de una de tus skills (sube un rango cada 10 pisos) y antes de cada piso eliges una de las cartas de mejora común que salen, una para el ataque básico y otra por cada skill que llevas (+3% de daño y +0,5% de vida, como al subir de nivel); tras los pisos 5 y 10 de cada bloque, las cartas son épicas. Superar el piso 50 desbloquea el tinte Blood Savage para todos tus personajes (se pone en el Estilista). Una partida se puede guardar y retomar una sola vez, desde el principio del piso en el que ibas. Las mejoras y skills de la torre se compran con sus propios puntos en el Guardián.' | translate"></p>
               <p>{{ 'Los pisos 55, 60 y 65 dan el yelmo, el parche y la bufanda Blood Savage (cosméticos, en la pestaña Cosméticos del personaje).' | translate }}</p>
               <p>{{ 'En los pisos que ese personaje ya tiene superados puedes acelerar la partida a x2 o x4 con el botón de velocidad del marcador (o la tecla V); mientras va acelerada, los gráficos bajan al mínimo. Al llegar a un piso que aún no has superado vuelve sola a la velocidad normal y a tus gráficos. Cuenta igual que a velocidad normal.' | translate }}</p>
@@ -691,333 +720,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
       </div>
     </ro-window>
   `,
-  styles: `
-    .wk-nav-btn small { display: block; font-weight: normal; }
-    .wk-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 8px;
-      min-height: 150px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background-color: var(--ro-panel-2);
-      background-position: center;
-      background-size: cover;
-      color: #fff;
-    }
-    .wk-detail .wk-banner h3, .wk-banner p { margin: 3px 0 0; color: inherit; }
-    .wk-banner small { font-weight: bold; }
-    .wk-banner ro-wiki-sprite { align-self: end; }
-    .wk-tone-green { background: linear-gradient(135deg, #2c694a, #ccebd4); }
-    .wk-npcs, .wk-pets, .wk-grid3 { display: grid; gap: 8px; }
-    .wk-npcs { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
-    .wk-npc {
-      display: grid;
-      grid-template-columns: 56px 1fr;
-      gap: 10px;
-      align-items: center;
-      padding: 6px 10px 6px 6px;
-      border: 1px solid var(--ro-line);
-      border-radius: 12px;
-      background: linear-gradient(160deg, #fff, #e9f0fb);
-    }
-    .wk-npc-face {
-      overflow: hidden;
-      border-radius: 10px;
-      background: radial-gradient(circle at 50% 70%, #fff, #d2dff6);
-    }
-    .wk-npc b { display: block; }
-    .wk-npc small, .wk-mini small, .wk-pet small { color: var(--ro-muted); line-height: 1.4; }
-    .wk-pets { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
-    .wk-pet, .wk-mini {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 8px;
-      border-radius: 12px;
-      border: 1px solid var(--ro-line);
-    }
-    .wk-pet {
-      align-items: center;
-      text-align: center;
-      background: linear-gradient(160deg, #fff, #e8f5ec);
-      border-color: #cfe8d6;
-    }
-    .wk-pet.evo { background: linear-gradient(160deg, #fffdf6, #fbefd3); border-color: #f0d27a; }
-    .wk-pet .wk-pet-how { display: flex; align-items: center; gap: 3px; color: #257540; font-weight: bold; }
-    .wk-pet.evo .wk-pet-how { color: #815800; }
-    .wk-egg { width: 16px; height: 16px; image-rendering: pixelated; }
-    .wk-grid3 { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
-    .wk-mini { padding: 8px 10px; background: linear-gradient(160deg, #fff, #eaf0fb); }
-    .wk-mini > span { font-size: 22px; line-height: 1.1; }
-    .wk-table.wk-compact td, .wk-table.wk-compact th { padding: 3px 10px; font-variant-numeric: tabular-nums; }
-    .wk-table.wk-compact tbody th { background: transparent; }
-    .wk-step { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
-    .wk-step-icon { flex: none; font-size: 18px; }
-    .wk-step b { font-size: 14px; }
-    .wk-step p { margin: 2px 0 0; color: var(--ro-text, #24304f); }
-    .wk-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; margin: 8px 0; }
-    .wk-stat { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--ro-border, #6b7ba8); border-radius: 8px; }
-    .wk-stat-e { font-size: 20px; }
-    .wk-stat b { font-size: 13px; }
-    .wk-stat small { color: var(--ro-text, #24304f); font-size: 11px; }
-    .wk-note { font-size: 12px; color: var(--ro-text, #24304f); margin: 6px 0; }
-    .wk-topes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; margin: 8px 0; }
-    .wk-tope { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 1px solid var(--ro-border, #6b7ba8); border-radius: 8px; }
-    .wk-tope b { font-size: 13px; }
-    .wk-tope-v { font-weight: 800; color: #3a5bb4; }
-    .wk-tope small { color: var(--ro-text, #24304f); font-size: 11px; }
-    .wk-aspects { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
-    .wk-aspect { padding: 2px 8px; border: 1px solid var(--ro-border, #6b7ba8); border-radius: 999px; font-size: 11px; }
-    .wiki-window {
-      width: min(860px, calc(100vw - 24px));
-      max-height: calc(100dvh - 32px);
-    }
-
-    .wiki-body {
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 12px;
-      min-height: 400px;
-    }
-
-    .wk-side {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      border-right: 1px solid var(--ro-line);
-      padding-right: 10px;
-    }
-
-    .wk-search {
-      width: 100%;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--ro-border);
-      font: inherit;
-      font-size: var(--fs-xs);
-    }
-
-    .wk-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      max-height: 360px;
-      overflow-y: auto;
-    }
-
-    .wk-nav-btn {
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: transparent;
-      text-align: left;
-      font: inherit;
-      font-size: var(--fs-xs);
-      font-weight: 800;
-      color: var(--ro-text);
-      cursor: pointer;
-    }
-
-    .wk-nav-btn:hover {
-      background: var(--ro-panel-2);
-    }
-
-    .wk-nav-btn.active {
-      background: var(--ro-blue-2);
-      color: #fff;
-    }
-
-    .wk-detail {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 420px;
-      overflow-y: auto;
-    }
-
-    .wk-detail h3 {
-      margin: 0;
-      color: var(--ro-blue-3);
-      font-size: var(--fs-lg);
-    }
-
-    .wk-cards-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .wk-jump,
-    .wk-link {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--ro-line);
-      background: #eef3ff;
-      color: var(--ro-blue-3);
-      font: inherit;
-      font-size: var(--fs-xs);
-      font-weight: 900;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .wk-calc {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 10px;
-      background: var(--ro-panel);
-      border: 1px solid var(--ro-line);
-    }
-
-    .calc-sliders {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .calc-row {
-      display: grid;
-      grid-template-columns: 74px 1fr 34px;
-      align-items: center;
-      gap: 6px;
-      font-size: var(--fs-xs);
-      font-weight: 800;
-    }
-
-    .calc-row input {
-      width: 100%;
-    }
-
-    .calc-out {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .rank-toggle {
-      display: flex;
-      gap: 6px;
-    }
-
-    .pill {
-      border: 1px solid var(--ro-line);
-      background: #fff;
-      font: inherit;
-      font-size: var(--fs-xs);
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .pill.active {
-      background: var(--ro-blue-2);
-      color: #fff;
-    }
-
-    .out-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      font-size: var(--fs-xs);
-    }
-
-    .out-grid > div {
-      display: flex;
-      justify-content: space-between;
-      padding: 5px 8px;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px solid var(--ro-line);
-    }
-
-    .wk-chart {
-      width: 100%;
-      max-width: 400px;
-      background: #fff;
-      border: 1px solid var(--ro-line);
-      border-radius: 10px;
-    }
-
-    .wk-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: var(--fs-xs);
-      background: #fff;
-    }
-
-    .wk-table th,
-    .wk-table td {
-      padding: 5px 8px;
-      border: 1px solid var(--ro-line);
-      text-align: left;
-    }
-
-    .wk-table th {
-      background: var(--ro-panel-2);
-      color: var(--ro-blue-3);
-    }
-
-    .wk-list,
-    .wk-scroll {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .wk-job-row,
-    .wk-item-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 8px;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px solid var(--ro-line);
-      font-size: var(--fs-xs);
-    }
-
-    .sec-chip {
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--ro-panel-2);
-      color: var(--ro-blue-3);
-      font-weight: 800;
-    }
-
-    .muted {
-      color: var(--ro-muted);
-      font-size: var(--fs-xs);
-    }
-
-    .r0 { color: #39445e; }
-    .r1 { color: #1b8c62; }
-    .r2 { color: #2464a3; }
-    .r3 { color: #7c2fb3; }
-    .r4 { color: #c96c0e; }
-    .r5 { color: #c4232c; }
-
-    @media (max-width: 720px) {
-      .wiki-body,
-      .wk-calc {
-        grid-template-columns: 1fr;
-      }
-
-      .wk-side {
-        border-right: 0;
-        border-bottom: 1px solid var(--ro-line);
-        padding-right: 0;
-        padding-bottom: 8px;
-      }
-    }
-  `,
+  styleUrl: './wiki-dialog.component.css',
 })
 export class WikiDialogComponent {
   private readonly i18n = inject(TranslateService);
@@ -1054,8 +757,21 @@ export class WikiDialogComponent {
       points: achievements.reduce((points, achievement) => points + achievement.points, 0),
     };
   });
-  readonly plazaArt = computed(() => this.bannerArt('prontera'));
-  readonly storyArt = computed(() => this.bannerArt('sunken'));
+  protected readonly presentation = WIKI_PRESENTATION;
+  private readonly detail = viewChild<ElementRef<HTMLElement>>('detail');
+  private readonly jobCountArgs = {
+    0: this.data.firstJobs.reduce((count, job) => count + 1 + this.data.secondJobsOf(job.id).length, 0),
+  };
+  protected readonly wikiStages = this.data.stages.filter((stage) => !stage.season);
+  protected readonly gearSlots = [
+    { icon: '🪖', name: 'Cabeza (arriba, medio, abajo)' },
+    { icon: '👕', name: 'Armadura' },
+    { icon: '🗡️', name: 'Arma' },
+    { icon: '🛡️', name: 'Escudo' },
+    { icon: '🧣', name: 'Capa' },
+    { icon: '👢', name: 'Calzado' },
+    { icon: '💍', name: 'Accesorios' },
+  ];
   readonly statKeys = ['str', 'agi', 'vit', 'int', 'dex', 'luk'] as const;
 
   /** 原作 start 章節（Cómo se juega）的步驟卡（icon + 標題 key + 說明 key）。 */
@@ -1086,7 +802,7 @@ export class WikiDialogComponent {
     return `${comma ? text.replace('.', ',') : text}%`;
   }
   /** 原作 Re(x, 1)：四捨五入到 1 位小數後用 qs() 的 locale 格式化。 */
-  private decimal(value: number, digits = 1): string {
+  protected decimal(value: number, digits = 1): string {
     return (Math.round(value * 10 ** digits) / 10 ** digits).toLocaleString(formatLocale(this.i18n.locale(), 'interface'));
   }
   /** 原作 it(un(!1),2) 與 it(un(!0),1)。 */
@@ -1094,8 +810,13 @@ export class WikiDialogComponent {
   /** 原作 Wn、Re(gn,1)、Si。 */
   readonly petIntimacyArgs = computed(() => ({ 0: String(PET_ACCESSORY_PRICE), 1: this.decimal(PET_ACCESSORY_MULTIPLIER), 2: String(PET_EVOLUTION_KILLS) }));
 
-  protected petName(id: string): string {
-    return getMonster(id)?.name ?? id;
+  protected monsterName(id: string): string {
+    return getMonster(id)?.name ?? getMonster(this.monsterSprite(id))?.name ?? id;
+  }
+
+  protected monsterSprite(id: string): string {
+    // 王座版哥布靈王與普通版共用精靈。
+    return getMonster(id)?.sprite ?? (id === 'goblin_king_t' ? 'goblin_king' : id);
   }
 
   protected petEggIcon(egg: number): string {
@@ -1112,9 +833,19 @@ export class WikiDialogComponent {
     return this.i18n.translate(key, { 0: this.decimal(points) });
   }
 
-  private bannerArt(stage: string): string {
+  protected assetUrl(path: string): string {
+    return resolveAssetUrl(path, this.assets.base());
+  }
+
+  protected navArgs(id: WikiSectionId) {
+    if (id === 'pets') return this.petCountArgs;
+    if (id === 'jobs') return this.jobCountArgs;
+    return undefined;
+  }
+
+  protected bannerArt(stage: string): string {
     const art = resolveStageBannerUrl(stage, this.assets.base());
-    return `linear-gradient(90deg, #162341e6, #16234142), url("${art}")`;
+    return `linear-gradient(180deg, #16234110 10%, #162341cb 100%), url("${art}")`;
   }
 
   /** skills 章節的十種強化方向（原作 `a` 對照表）。 */
@@ -1145,6 +876,7 @@ export class WikiDialogComponent {
     { sprite: 'npc_smith', name: 'Herrero Hollgrehenn', desc: 'Refina el equipo hasta +10 con minerales. Cuidado: a partir de +5 puede romperse.' },
     { sprite: 'npc_minister', name: 'Cronista de hazañas', desc: 'Apunta los logros de la cuenta y, con sus puntos, vende mejoras del roll de cartas (Reroll, Banish, Focus…).' },
     { sprite: 'npc_petkeeper', name: 'Cuidadora de pets', desc: 'Vende los accesorios de tus pets y los hace evolucionar.' },
+    { sprite: 'npc_kafra', name: 'Kafra de presets', desc: 'Guarda en 3 presets por personaje sus stats, talentos, equipo con sus cartas, cosméticos, tinte y pet, y te los vuelve a poner con un clic.' },
     { sprite: 'npc_stylist', name: 'Estilista', desc: 'Cambia peinado, color de pelo y tinte de ropa gratis.' },
     { sprite: 'npc_librarian', name: 'Bibliotecario', desc: 'Yo mismo: esta wiki.' },
     { sprite: 'npc_lantern_girl', name: 'Anfitriona del Festival', desc: 'Te lleva al Festival de los Faroles, el stage de temporada: sus monstruos sueltan su equipo y sus cartas y cada jefe, además, una bola del gacha (cosméticos y cartas de jefe). Desde su panel también abres las bolas y ves tu colección.' },
@@ -1216,6 +948,11 @@ export class WikiDialogComponent {
   constructor() {
     effect(() => {
       this.activeSection.set(this.initialSection());
+    });
+    effect(() => {
+      this.activeSection();
+      const detail = this.detail()?.nativeElement;
+      if (detail) detail.scrollTop = 0;
     });
   }
 

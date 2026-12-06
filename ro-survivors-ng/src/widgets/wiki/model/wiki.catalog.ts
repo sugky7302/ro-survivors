@@ -35,7 +35,6 @@ export type WikiSectionId =
 export interface WikiSectionMeta {
   readonly id: WikiSectionId;
   readonly titleKey: string;
-  readonly subtitleKey?: string;
   readonly localizedTitles?: Readonly<Record<string, string>>;
   readonly keywords: readonly string[];
 }
@@ -95,39 +94,38 @@ export const WIKI_SECTIONS: readonly WikiSectionMeta[] = [
     keywords: ['start', 'guide', '入門', '新手', 'inicio', '怎麼玩'],
   },
   { id: 'stats', titleKey: 'Estadísticas', keywords: ['stats', 'str', 'agi', 'vit', 'int', 'dex', 'luk', '素質', '計算機'] },
-  { id: 'damage', titleKey: 'Daño', keywords: ['damage', 'atk', 'matk', 'crit', '傷害', '公式', '爆擊'] },
+  { id: 'damage', titleKey: 'Daño: ATK y MATK', keywords: ['Daño', 'damage', 'atk', 'matk', 'crit', '傷害', '公式', '爆擊'] },
   {
     id: 'curves',
     titleKey: 'Valores decrecientes',
     localizedTitles: { es: 'Valores decrecientes', en: 'Diminishing returns', 'zh-TW': '收益遞減', 'pt-BR': 'Retornos decrescentes', ja: '収穫逓減' },
     keywords: ['curves', 'def', 'refine', '曲線', '減傷', '圖表', '收益遞減'],
   },
-  { id: 'survival', titleKey: 'Supervivencia', keywords: ['survival', 'hp', 'flee', 'dr', '生存', '迴避', '護甲'] },
+  { id: 'survival', titleKey: 'Defensa y estados', keywords: ['Supervivencia', 'survival', 'hp', 'flee', 'dr', '生存', '迴避', '護甲'] },
   { id: 'skills', titleKey: 'Skills', keywords: ['skills', 'haste', 'area', '技能', '冷卻'] },
-  { id: 'quality', titleKey: 'Calidad', keywords: ['quality', 'rarity', 'relic', '稀有度', '品質', '聖物', '詞綴'] },
-  { id: 'run', titleKey: 'En partida', keywords: ['run', 'potion', 'elixir', 'blessing', '藥水', '聖水', '場內'] },
+  { id: 'quality', titleKey: 'Calidades', keywords: ['Calidad', 'quality', 'rarity', 'relic', '稀有度', '品質', '聖物', '詞綴'] },
+  { id: 'run', titleKey: 'La partida', keywords: ['En partida', 'run', 'potion', 'elixir', 'blessing', '藥水', '聖水', '場內'] },
   {
     id: 'deity',
     titleKey: 'Deity por job',
     localizedTitles: { es: 'Deity por job', en: 'Deity by job', 'zh-TW': '各職業神祇', 'pt-BR': 'Divindade por classe', ja: '職業ごとの神格' },
     keywords: ['deity', 'odin', 'freya', 'thor', '神威', '神祇'],
   },
-  { id: 'jobs', titleKey: 'Job', keywords: ['jobs', '1st', '2nd', 'talents', '職業', '轉職', '天賦'] },
+  { id: 'jobs', titleKey: 'Jobs', keywords: ['Job', 'jobs', '1st', '2nd', 'talents', '職業', '轉職', '天賦'] },
   {
     id: 'progress',
     titleKey: 'Niveles y talentos',
     localizedTitles: { es: 'Niveles y talentos', en: 'Levels & talents', 'zh-TW': '等級與天賦', 'pt-BR': 'Níveis e talentos', ja: 'レベルとタレント' },
     keywords: ['progress', 'level', 'exp', '升級', '經驗', '進度', '等級'],
   },
-  { id: 'gear', titleKey: 'Refinar', keywords: ['gear', 'refine', 'blacksmith', 'ore', '精煉', '鐵匠', '礦石'] },
-  { id: 'equip', titleKey: 'Equipo', keywords: ['equip', 'weapon', 'armor', '裝備', '武器', '護甲'] },
-  { id: 'cards', titleKey: 'Cartas', keywords: ['cards', 'socket', '卡片', '插卡', 'boss'] },
-  { id: 'jewels', titleKey: 'Joyero', keywords: ['jewels', 'gem', 'dust', '寶石', '珠寶', '粉塵', 'tier 3'] },
-  { id: 'stages', titleKey: 'Expediciones', keywords: ['stages', 'mvp', 'boss', 'prontera', 'geffen', '關卡', '遠征'] },
+  { id: 'gear', titleKey: 'Equipo y refine', keywords: ['Refinar', 'gear', 'refine', 'blacksmith', 'ore', '精煉', '鐵匠', '礦石'] },
+  { id: 'equip', titleKey: 'Equipo por pieza', keywords: ['Equipo', 'equip', 'weapon', 'armor', '裝備', '武器', '護甲'] },
+  { id: 'cards', titleKey: 'Cartas por pieza', keywords: ['Cartas', 'cards', 'socket', '卡片', '插卡', 'boss'] },
+  { id: 'jewels', titleKey: 'Gemas', keywords: ['Joyero', 'jewels', 'gem', 'dust', '寶石', '珠寶', '粉塵', 'tier 3'] },
+  { id: 'stages', titleKey: 'Stages', keywords: ['Expediciones', 'stages', 'mvp', 'boss', 'prontera', 'geffen', '關卡', '遠征'] },
   {
     id: 'plaza',
     titleKey: 'La plaza de Prontera',
-    subtitleKey: 'Quién es quién',
     localizedTitles: { es: 'La plaza de Prontera', en: 'Prontera plaza', 'zh-TW': '普隆德拉廣場', 'pt-BR': 'A praça de Prontera', ja: 'プロンテラ広場' },
     keywords: ['plaza', 'npc', 'town', 'armero', 'weapon dealer', '普隆德拉', '城鎮', '武器商人'],
   },
@@ -135,7 +133,6 @@ export const WIKI_SECTIONS: readonly WikiSectionMeta[] = [
   {
     id: 'more',
     titleKey: 'Logros e historia',
-    subtitleKey: 'Cronista y modo historia',
     localizedTitles: { es: 'Logros e historia', en: 'Achievements & story', 'zh-TW': '成就與劇情', 'pt-BR': 'Conquistas e história', ja: '実績とストーリー' },
     keywords: ['more', 'save', 'json', 'export', '存檔', '匯出', '單機', '成就'],
   },

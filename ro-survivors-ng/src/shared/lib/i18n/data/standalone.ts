@@ -68,6 +68,12 @@ export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> 
     'pt-BR': 'A porta da Torre sem Fim: ondas sem fim.',
     ja: 'エンドレスタワーの門：終わりのないウェーブ。',
   },
+  'Guarda en 3 presets por personaje sus stats, talentos, equipo con sus cartas, cosméticos, tinte y pet, y te los vuelve a poner con un clic.': {
+    en: 'Saves 3 presets per character with their stats, talents, gear with its cards, cosmetics, dye and pet, and puts them back on with one click.',
+    'zh-TW': '每個角色可儲存 3 組預設組合：素質、天賦、裝備與其卡片、外觀、染色與寵物，一鍵即可換回。',
+    'pt-BR': 'Guarda 3 presets por personagem com atributos, talentos, equipamento com suas cartas, cosméticos, tintura e mascote, e os coloca de volta com um clique.',
+    ja: 'キャラクターごとに3つのプリセットで、ステータス、タレント、カード付きの装備、コスチューム、染料、ペットを保存し、ワンクリックで元に戻します。',
+  },
   'Te lleva al Festival de los Faroles, el stage de temporada: sus monstruos sueltan su equipo y sus cartas y cada jefe, además, una bola del gacha (cosméticos y cartas de jefe). Desde su panel también abres las bolas y ves tu colección.': {
     en: 'Takes you to the Lantern Festival, the seasonal stage: its monsters drop their gear and cards, and each boss also drops a gacha ball (cosmetics and boss cards). From her panel you can also open your balls and see your collection.',
     'zh-TW': '帶你前往季節關卡燈籠節：那裡的怪物會掉落自己的裝備和卡片，每個頭目還會掉一顆扭蛋（造型和頭目卡片）。從她的面板也可以打開扭蛋、查看收藏。',

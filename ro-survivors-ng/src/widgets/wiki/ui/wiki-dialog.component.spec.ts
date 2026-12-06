@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES } from '@entities/achievement';
 import { COSMETIC_KILL_GOAL } from '@entities/cosmetics';
 import { PET_CATALOG, PET_INTIMACY_TIERS } from '@entities/pet';
+import { STAGES } from '@entities/stage';
 import { AssetManifestService } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
 import { expect, it } from 'vitest';
@@ -33,9 +34,22 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
   const element: HTMLElement = fixture.nativeElement;
   await TestBed.inject(TranslateService).setLocale('zh-TW');
 
+  fixture.detectChanges();
+  expect(element.querySelectorAll('.wk-nav-card')).toHaveLength(20);
+  expect(element.querySelectorAll('.wk-step-card')).toHaveLength(7);
+  expect(element.querySelector('.wk-banner h3')?.textContent).toContain('歡迎來到圖書館');
+
+  fixture.componentRef.setInput('initialSection', 'stages');
+  fixture.detectChanges();
+  expect(element.querySelectorAll('.wk-stage')).toHaveLength(STAGES.filter(({ season }) => !season).length);
+  expect(element.querySelector('.wk-stage-mvp canvas')).not.toBeNull();
+
   fixture.componentRef.setInput('initialSection', 'plaza');
   fixture.detectChanges();
-  expect(element.querySelectorAll('.wk-npc')).toHaveLength(11);
+  expect(element.querySelectorAll('.wk-npc')).toHaveLength(12);
+  expect(element.querySelector('.wk-npc')?.textContent).toContain('遠征隊長');
+  expect(element.textContent).toContain('每個角色可儲存 3 組預設組合');
+  expect(element.textContent).not.toContain('需要帳號');
   expect(element.textContent).toContain('武器商人');
   expect(element.textContent).toContain('卡普拉點數');
   expect(element.textContent).not.toContain('排行榜');
