@@ -13,9 +13,11 @@ import {
   type SkillTargetRef,
   applySkillUpgrade,
   computeSkillCooldownMs,
+  counterPlayerHit,
   createRuntimeSkillSlot,
   executeActiveSkill,
   rollSkillUpgrade,
+  sharedSkillUpgrades,
   tickSkillSlot,
 } from './skill-executor';
 
@@ -236,12 +238,56 @@ describe('skill-executor 全 199 技能完整性與執行', () => {
     });
   });
 
+  it.each([
+    { ext: { boltConduit: 1 }, fireRank: 5, coldRank: 2 },
+    { ext: { boltConduit: 2 }, fireRank: 3, coldRank: 5 },
+    { ext: { boltConduit: 1, allColdBolt: 1 }, fireRank: 5, coldRank: 5 },
+    { ext: { boltConduit: 7, allColdBolt: 1 }, fireRank: 5, coldRank: 5 },
+  ])('合併冷系或 Conduit 的共享階級與卡片加成 $ext', ({ ext, fireRank, coldRank }) => {
+    const { host, derived } = createMockHost();
+    const fire = createRuntimeSkillSlot('firebolt', false);
+    const cold = createRuntimeSkillSlot('coldbolt', false);
+    const wind = createRuntimeSkillSlot('lightning', false);
+    const unrelated = createRuntimeSkillSlot('soul_strike', false);
+    applySkillUpgrade(fire, { aspect: 'dmg', rarity: 0, amount: 0.1 });
+    applySkillUpgrade(fire, { aspect: 'cd', rarity: 0, amount: 0.03 });
+    applySkillUpgrade(cold, { aspect: 'dmg', rarity: 0, amount: 0.2 });
+    applySkillUpgrade(wind, { aspect: 'area', rarity: 0, amount: 0.1 });
+    applySkillUpgrade(unrelated, { aspect: 'dmg', rarity: 0, amount: 0.5 });
+    const skills = [fire, cold, wind, unrelated];
+    const scope = { ...derived, ext: { boltConduit: ext.boltConduit, allColdBolt: ext.allColdBolt ?? 0 } };
+    const resolve = (slot: typeof fire) => sharedSkillUpgrades(slot, skills, scope);
+    const fireUp = resolve(fire);
+    const coldUp = resolve(cold);
+    expect(fireUp.rank).toBe(fireRank);
+    expect(coldUp.rank).toBe(coldRank);
+    expect(fireUp.up.dmg).toBeCloseTo(fireRank === 5 ? 0.3 : 0.1);
+    expect(coldUp.up.cd).toBeCloseTo(coldRank === 5 ? 0.03 : 0);
+    expect(resolve(unrelated).rank).toBe(2);
+
+    const damage: number[] = [];
+    expect(executeActiveSkill(fire, {
+      ...host,
+      sharedSkillUpgrades: resolve,
+      dealDirectDamage: (hit) => damage.push(hit.rawDamage),
+      scheduleAction: (_, action) => action(),
+    })).toBe(true);
+    expect(damage).toHaveLength(fireRank === 5 ? 2 : 1);
+    expect(damage[0]).toBeGreaterThan(0);
+  });
+
   it('全部 168 個主動與普攻技能皆可無例外成功施放並產生實際戰鬥效果', () => {
     for (const spec of Object.values(ACTIVE_SKILL_SPECS)) {
       const mock = createMockHost(true);
       const slot = createRuntimeSkillSlot(spec.id, spec.tags.includes('basic'));
-      const fired = executeActiveSkill(slot, mock.host);
-      expect(fired, `skill ${spec.id} (${spec.type}) should fire`).toBe(true);
+      if (spec.id === 'counter_kick') {
+        expect(executeActiveSkill(slot, mock.host)).toBe(false);
+        tickSkillSlot(slot, 400, mock.host);
+        counterPlayerHit(slot, mock.host.findNearestEnemy(90)!, mock.host);
+      } else {
+        const fired = executeActiveSkill(slot, mock.host);
+        expect(fired, `skill ${spec.id} (${spec.type}) should fire`).toBe(true);
+      }
       mock.flushScheduled();
       const c = mock.counts();
       const totalEffect = c.directHits + c.projectiles + c.zones + c.buffs + c.heals + c.shields;

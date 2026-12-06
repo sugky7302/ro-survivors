@@ -138,8 +138,10 @@ import {
   type SkillExecutionHost,
   type SkillTargetRef,
   applySkillUpgrade,
+  counterPlayerHit,
   createRuntimeSkillSlot,
   isPassiveSkill,
+  sharedSkillUpgrades,
   tickSkillSlot,
   toPublicSkillSlot,
 } from './skill-executor';
@@ -171,6 +173,7 @@ interface RuntimeProjectile {
   readonly skillId: string;
   readonly isBasic: boolean;
   readonly owner: 'player' | 'monster';
+  readonly attackerId?: number;
   x: number;
   y: number;
   vx: number;
@@ -688,6 +691,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           skillId: `mob_${monster.defId}`,
           isBasic: false,
           owner: 'monster',
+          attackerId: monster.id,
           x: monster.x,
           y: monster.y,
           vx: (dx / len) * speed,
@@ -1780,6 +1784,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       easyMode: this.difficulty.easy === 1,
       rng: this.rng,
 
+      sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
       findNearestEnemy: (maxRange) => this.findNearestEnemies(1, maxRange)[0] ?? null,
       findNearestEnemies: (count, maxRange) => this.findNearestEnemies(count, maxRange),
       findEnemiesInRadius: (x, y, radius) => this.findEnemiesInRadius(x, y, radius),
@@ -2512,7 +2517,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         if (!this.dead) {
           const dist = Math.hypot(this.playerX - p.x, this.playerY - p.y);
           if (dist <= p.radius + PLAYER_COLLISION_RADIUS) {
-            this.hurtPlayer(p.rawDamage, undefined, false);
+            const attacker = this.monsters.find((monster) => monster.id === p.attackerId && !monster.dead);
+            this.hurtPlayer(p.rawDamage, attacker, false);
             this.projectiles.splice(i, 1);
           }
         }
@@ -2644,6 +2650,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
         isPlayerTarget: true,
         skillId: attacker ? `mob_${attacker.defId}` : 'hazard',
       });
+
+      const counter = attacker && this.skills.find((slot) => slot.id === 'counter_kick');
+      if (attacker && counter) {
+        counterPlayerHit(counter, this.toSkillTargetRef(attacker), this.buildSkillHost(buffs));
+      }
 
       // 堅韌（Endure）反傷
       if (attacker && !attacker.dead && this.derived.endureReflect > 0 && buffs.reduction > 0) {

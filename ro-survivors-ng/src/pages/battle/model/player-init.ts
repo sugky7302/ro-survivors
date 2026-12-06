@@ -775,7 +775,11 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       }
     } else if (node.statPerRank) {
       for (const [k, v] of Object.entries(node.statPerRank)) {
-        applyStatDelta(stats, k, v * rank);
+        if (k === 'boltConduit' || k === 'allColdBolt') {
+          ext[k] = (ext[k] ?? 0) | v;
+        } else {
+          applyStatDelta(stats, k, v * rank);
+        }
       }
     }
 

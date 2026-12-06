@@ -205,11 +205,19 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     );
   });
 
-  it.each([1, 8])('Counter Kick 第 %i 階以規格的基礎冷卻施放', (rank) => {
+  it.each([1, 8])('Counter Kick 第 %i 階在受擊後反擊，並遵守冷卻', (rank) => {
     const id = 'counter_kick';
     const { sim, stats } = startBattle(id, rank, { aspect: 'dmg', rarity: 0, amount: 0.1 });
-    addTarget(sim, 75);
-    step(sim, 16);
+    addTarget(sim, -60);
+    expect(hitAmounts(step(sim, 16), id)).toEqual([]);
+
+    addTarget(sim, 25, { statuses: {} });
+    const events = step(sim, 120);
+    const incoming = events.filter((event) => event.type === 'damage' && event.isPlayerTarget);
+    expect(incoming.length).toBeGreaterThan(1);
+    const hits = hitAmounts(events, id);
+    expect(hits).toHaveLength(2);
+    expect(Math.abs(hits[0]! - 1.5 * hits[1]!)).toBeLessThanOrEqual(1.25);
     const skill = sim.getState().player.skills.find((slot) => slot.id === id);
     expect(skill?.maxCooldownMs).toBe(Math.round(ACTIVE_SKILL_SPECS[id]!.cdBase * hasteFactor(stats.haste) * 1000));
   });

@@ -159,6 +159,7 @@ export interface SkillExecutionHost {
   applyDetectMark?(targetId: number, value: number, durationSec: number): void;
   applyVendMark?(targetId: number, durationSec: number): void;
   onSkillCastComplete?(skillId: string): void;
+  sharedSkillUpgrades?(slot: RuntimeSkillSlot): SkillUpgrades;
 }
 
 /** 查詢主動技能規格 */
@@ -205,6 +206,38 @@ export function toPublicSkillSlot(slot: RuntimeSkillSlot): BattleSkillSlotState 
   };
 }
 
+interface SkillUpgrades {
+  readonly rank: number;
+  readonly up: BattleSkillModDelta;
+}
+
+/** Conduit 的位元依火、水、風排列，對齊原作 Zh 和 wk。 */
+const ELEMENT_BOLTS = ['firebolt', 'coldbolt', 'lightning'] as const;
+
+export function sharedSkillUpgrades(
+  slot: RuntimeSkillSlot,
+  skills: readonly RuntimeSkillSlot[],
+  derived: BattleDerivedPower,
+): SkillUpgrades {
+  const isBolt = ELEMENT_BOLTS.some((id) => id === slot.id);
+  if (!isBolt) return { rank: slot.level, up: slot.mods };
+
+  const coldGroup = queryTalentExt(derived, 'allColdBolt') > 0;
+  const modKey = coldGroup ? 'coldbolt' : slot.id;
+  const element = ELEMENT_BOLTS.findIndex((id) => id === modKey);
+  const conduit = (queryTalentExt(derived, 'boltConduit') & (1 << element)) !== 0;
+  if (!coldGroup && !conduit) return { rank: slot.level, up: slot.mods };
+
+  let rank = slot.level;
+  let up = slot.mods;
+  for (const peer of skills) {
+    if (peer.id === slot.id || !ELEMENT_BOLTS.some((id) => id === peer.id)) continue;
+    rank += peer.level - 1;
+    up = addSkillMod(up, peer.mods);
+  }
+  return { rank, up };
+}
+
 /** 合併裝備／天賦／寶石修飾與局內升級修飾（對齊 `Weapon.mod`） */
 export function computeEffectiveSkillMod(
   slot: RuntimeSkillSlot,
@@ -212,6 +245,7 @@ export function computeEffectiveSkillMod(
   stats: BattlePlayerStats,
   derived: BattleDerivedPower,
   easyMode: boolean,
+  up = slot.mods,
 ): {
   readonly dmgFactor: number;
   readonly cdBonus: number;
@@ -225,7 +259,6 @@ export function computeEffectiveSkillMod(
   readonly effectRank: number;
 } {
   const gearMod = stats.skillMods[slot.id] ?? createEmptySkillMod();
-  const up = slot.mods;
 
   const upDmg = easyMode ? up.dmg : diminishCurve(up.dmg, DIMINISH_SKILL_MODS.dmg);
   const upCd = easyMode ? up.cd : diminishCurve(up.cd, DIMINISH_SKILL_MODS.cd);
@@ -269,8 +302,9 @@ export function computeSkillCooldownMs(
   derived: BattleDerivedPower,
   buffs: ActiveBuffSnapshot,
   easyMode: boolean,
+  up = slot.mods,
 ): number {
-  const eff = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode);
+  const eff = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
   const totalHaste = stats.haste + eff.cdBonus + buffs.haste / 100 + buffs.adrenaline / 100;
   const cdSec = spec.cdBase * hasteFactor(totalHaste);
   return Math.max(120, Math.round(cdSec * 1000));
@@ -1758,7 +1792,7 @@ export function executeActiveSkill(
   aimOverride?: { readonly x: number; readonly y: number },
 ): boolean {
   const spec = ACTIVE_SKILL_SPECS[slot.id];
-  if (!spec) return false;
+  if (!spec || spec.id === 'counter_kick') return false;
 
   const reg = SKILL_REGISTRY[slot.id];
   if (reg?.lowHpThreshold && host.playerHp > host.playerMaxHp * reg.lowHpThreshold) {
@@ -1766,7 +1800,8 @@ export function executeActiveSkill(
   }
 
   const baseValue = (key: string): number | undefined => skillLevelValue(spec.id, key, 1);
-  const eff = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode);
+  const upgrades = host.sharedSkillUpgrades?.(slot);
+  const eff = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, upgrades?.up);
   const baseDmg = spec.dmgBase > 0 ? spec.dmgBase : 14;
   const rawDamage = baseDmg * eff.dmgFactor;
   const hitFlags = mergeSkillHitFlags(spec.hit, host.derived.skillHitMods[spec.id]);
@@ -2039,7 +2074,7 @@ export function executeActiveSkill(
     case 'multi': {
       const reach = (range ?? 420) * eff.reachFactor;
       const totalTargets = Math.max(1, (count ?? 3) + eff.countBonus * spec.countStep);
-      const burst = skillBurstCount(spec, slot.level);
+      const burst = skillBurstCount(spec, upgrades?.rank ?? slot.level);
       const pool =
         spec.target === 'random'
           ? host.findRandomEnemies(totalTargets, reach)
@@ -2146,6 +2181,36 @@ export function executeActiveSkill(
   }
 }
 
+/** 原作 nk.onPlayerHit：回擊攻擊者，再打擊玩家周圍的其他敵人。 */
+export function counterPlayerHit(slot: RuntimeSkillSlot, attacker: SkillTargetRef, host: SkillExecutionHost): void {
+  if (slot.id !== 'counter_kick' || slot.cooldownMs > 0) return;
+  const spec = ACTIVE_SKILL_SPECS[slot.id]!;
+  const eff = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode);
+  const radius = (spec.radius ?? 90) * host.stats.areaMult * eff.areaFactor;
+  const rawDamage = spec.dmgBase * eff.dmgFactor;
+  startSkillCooldown(slot, spec, host);
+  host.emitSkillCast(spec.id, host.facingX, host.facingY, true);
+  host.emitFx(host.playerX, host.playerY, radius, 'fx_counter_kick', 450);
+  if (spec.sound) host.emitSfx(spec.sound, 0.5);
+
+  const hit = (target: SkillTargetRef, damage: number, hitFlags: SkillHitFlags): void => {
+    host.dealDirectDamage({
+      targetId: target.id,
+      rawDamage: damage,
+      skillId: spec.id,
+      isBasic: false,
+      element: spec.element,
+      hitFlags,
+      fromX: host.playerX,
+      fromY: host.playerY,
+    });
+  };
+  hit(attacker, rawDamage * 1.5, { knock: 260, ...spec.hit });
+  for (const enemy of host.findEnemiesInRadius(host.playerX, host.playerY, radius)) {
+    if (enemy.id !== attacker.id) hit(enemy, rawDamage, { knock: 180 });
+  }
+}
+
 /**
  * 推進單一技能槽位計時（含冷卻、詠唱、雙重施法回音與 ha.cast 鉤子回調）。
  * 對齊 bundle `Weapon.step(dt, game)` 與 `Weapon.release`。
@@ -2157,6 +2222,10 @@ export function tickSkillSlot(
 ): void {
   const spec = ACTIVE_SKILL_SPECS[slot.id];
   if (!spec) return;
+  if (spec.id === 'counter_kick') {
+    slot.cooldownMs = Math.max(0, slot.cooldownMs - dtMs);
+    return;
+  }
 
   if (slot.echoDelayMs > 0) {
     slot.echoDelayMs -= dtMs;
@@ -2230,16 +2299,7 @@ function releaseSkill(
   slot.casts += 1;
   host.onSkillCastComplete?.(spec.id);
 
-  const cdMs = computeSkillCooldownMs(
-    slot,
-    spec,
-    host.stats,
-    host.derived,
-    host.buffs,
-    host.easyMode,
-  );
-  slot.maxCooldownMs = cdMs;
-  slot.cooldownMs = cdMs;
+  startSkillCooldown(slot, spec, host);
 
   const canRepeat = spec.type !== 'buff' && spec.type !== 'orbit' && !spec.noRepeat;
   if (canRepeat && host.rng() < host.stats.doubleChance) {
@@ -2247,4 +2307,18 @@ function releaseSkill(
     slot.echoAimX = host.aimX;
     slot.echoAimY = host.aimY;
   }
+}
+
+function startSkillCooldown(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost): void {
+  const cdMs = computeSkillCooldownMs(
+    slot,
+    spec,
+    host.stats,
+    host.derived,
+    host.buffs,
+    host.easyMode,
+    host.sharedSkillUpgrades?.(slot).up,
+  );
+  slot.maxCooldownMs = cdMs;
+  slot.cooldownMs = cdMs;
 }
