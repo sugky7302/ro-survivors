@@ -32,6 +32,7 @@ export const PLAZA_NPCS: readonly PlazaNpc[] = [
   { id: 'jeweler', spriteId: 'npc_jeweler', name: 'Joyero', actionLabel: 'Hablar con el joyero', roX: 560, roZ: 496, direction: 3 },
   { id: 'petkeeper', spriteId: 'npc_petkeeper', name: 'Cuidadora de pets', actionLabel: 'Hablar con la cuidadora', roX: -250, roZ: 352, direction: 6 },
   { id: 'stylist', spriteId: 'npc_stylist', name: 'Estilista', actionLabel: 'Hablar con el estilista', roX: -475, roZ: 584, direction: 5 },
+  { id: 'librarian', spriteId: 'npc_librarian', name: 'Bibliotecario', actionLabel: 'Hablar con el bibliotecario', roX: -211, roZ: 910, direction: 0 },
   { id: 'chronicle', spriteId: 'npc_minister', name: 'Cronista de hazañas', actionLabel: 'Hablar con el cronista', roX: -153, roZ: 384, direction: 6 },
   { id: 'festival', spriteId: 'npc_lantern_girl', name: 'Anfitriona del Festival', actionLabel: 'Hablar con la anfitriona', roX: 377, roZ: 135, direction: 0 },
   { id: 'tower', spriteId: 'npc_tower', name: 'Guardián de la Torre', actionLabel: 'Hablar con el guardián', roX: -652, roZ: 408, direction: 7 },

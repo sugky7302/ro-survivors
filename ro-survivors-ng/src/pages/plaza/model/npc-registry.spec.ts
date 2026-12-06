@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { NPC_INTERACTION_DISTANCE, PLAZA_NPCS, plazaNpc } from './npc-registry';
+import { plazaRoToWorld, TownEngine } from './town-engine';
 
 describe('npc-registry', () => {
-  it('註冊 10 個 NPC（含武器商 Armero）', () => {
-    expect(PLAZA_NPCS).toHaveLength(10);
+  it('註冊 11 個 NPC（含武器商 Armero）', () => {
+    expect(PLAZA_NPCS).toHaveLength(11);
     expect(plazaNpc('armory')).toMatchObject({
       spriteId: 'npc_weapons',
       name: 'Armero',
@@ -12,6 +13,19 @@ describe('npc-registry', () => {
       roZ: 720,
       direction: 3,
     });
+  });
+
+  it('接近原作圖書館員位置時提供百科的 NPC 互動入口', () => {
+    expect(plazaNpc('librarian')).toMatchObject({
+      spriteId: 'npc_librarian',
+      name: 'Bibliotecario',
+      actionLabel: 'Hablar con el bibliotecario',
+      roX: -211,
+      roZ: 910,
+      direction: 0,
+    });
+    const town = new TownEngine(4096, 4096, PLAZA_NPCS, () => true);
+    expect(town.nearNpc(plazaRoToWorld(-211, 910))?.id).toBe('librarian');
   });
 
   it('plazaNpc 依 id 查詢', () => {
