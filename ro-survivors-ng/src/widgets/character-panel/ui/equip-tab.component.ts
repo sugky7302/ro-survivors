@@ -42,7 +42,8 @@ import {
   computeGearInstanceScore,
   findOtherHolderName,
 } from '../model/character-panel.rules';
-import { buildGearAffixLines } from '../model/gear-affix-lines';
+import { buildGearAffixLines } from '@entities/item';
+import { getSkill } from '@entities/skill';
 
 /** 原作 z()：左欄與右欄的欄位順序。 */
 const LEFT_SLOT_IDS: readonly EquipmentSlotId[] = [
@@ -888,7 +889,7 @@ export class EquipTabComponent {
 
   /** 原作 Ri()：靜態詞條 → 稀有內建詞條（★）→ 隨機詞綴（共用 buildGearAffixLines）。 */
   affixLines(gear: GearInstance) {
-    return buildGearAffixLines(gear, (key, args) => this.i18n.translate(key, args));
+    return buildGearAffixLines(gear, (key, args) => this.i18n.translate(key, args), (id) => getSkill(id)?.name ?? id);
   }
 
   cardSlots(gear: GearInstance): CardSlotVm[] {

@@ -130,3 +130,30 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     expect(second.componentInstance.selectedGear()?.uid).toBe('w2');
     second.destroy();
   });
+
+  it('gainRows：+3 圓月刀的 +3 → +4 比較含詞條文字（原作 z()/wn(Ri)）', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
+    });
+    const fixture = TestBed.createComponent(BlacksmithDialogComponent);
+    const gear = {
+      uid: 'wave32-legacy-sword',
+      itemId: 1104,
+      quality: 2,
+      tier: 1,
+      refine: 3,
+      cards: [null, null] as readonly (number | null)[],
+      affixes: [{ stat: 'str', value: 3 }],
+    } as Parameters<BlacksmithDialogComponent['gainRows']>[0];
+    const stash = normalizeAccountStash({ materials: { [REFINE_ORE_IDS.phracon]: 5 } });
+    const preview = {
+      currentLevel: 3, nextLevel: 4, maxLevel: 10, safeLevel: 4,
+      canRefine: true, canBreak: false, successRate: 100, oreId: REFINE_ORE_IDS.phracon, oreOwned: 5,
+    };
+    const rows = fixture.componentInstance.gainRows(gear, preview as Parameters<BlacksmithDialogComponent['gainRows']>[1]);
+    expect(rows).toEqual([
+      { k: 'ATK', x: '39', y: '41', same: false },
+      { k: '', x: '★ +1.1% Área', y: '★ +1.2% Área', same: false },
+      { k: '', x: '+3 STR', y: '+3 STR', same: true },
+    ]);
+  });

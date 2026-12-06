@@ -40,7 +40,8 @@ import {
   computeGearSellPrice,
   findOtherHolderName,
 } from '../model/character-panel.rules';
-import { buildGearAffixLines } from '../model/gear-affix-lines';
+import { buildGearAffixLines } from '@entities/item';
+import { getSkill } from '@entities/skill';
 
 @Component({
   selector: 'ro-inv-tab',
@@ -598,7 +599,7 @@ export class InvTabComponent {
   }
 
   affixLines(gear: GearInstance) {
-    return buildGearAffixLines(gear, (key, args) => this.i18n.translate(key, args));
+    return buildGearAffixLines(gear, (key, args) => this.i18n.translate(key, args), (id) => getSkill(id)?.name ?? id);
   }
 
   filledCards(gear: GearInstance): number {

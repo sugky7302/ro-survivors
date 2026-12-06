@@ -20,6 +20,7 @@ import type { Character } from '@entities/character';
 import {
   MAX_REFINE_LEVEL,
   REFINE_ORES,
+  buildGearAffixLines,
   calculateItemGearScore,
   computeRefinedBaseStats,
   formatItemDisplayName,
@@ -35,6 +36,7 @@ import {
   type GearSlotKind,
 } from '@entities/item';
 import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
+import { getSkill } from '@entities/skill';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { OverlayService, RoButtonDirective, RoWindowComponent } from '@shared/ui';
@@ -809,15 +811,31 @@ export class BlacksmithDialogComponent {
 
   gainRows(gear: GearInstance, info: ReturnType<typeof getBlacksmithRefinePreview>): GainRow[] {
     if (!info || info.currentLevel >= info.maxLevel) return [];
+    const translate = (key: string, args?: Record<string, string | number>): string => this.i18n.translate(key, args);
+    const skillName = (id: string): string => getSkill(id)?.name ?? id;
+
     const cur = computeRefinedBaseStats(gear, info.currentLevel);
     const next = computeRefinedBaseStats(gear, info.nextLevel);
+    const max = computeRefinedBaseStats(gear, info.maxLevel);
+
+    const curLines = buildGearAffixLines({ ...gear, refine: info.currentLevel }, translate, skillName);
+    const nextLines = buildGearAffixLines({ ...gear, refine: info.nextLevel }, translate, skillName);
+    const maxLines = buildGearAffixLines({ ...gear, refine: info.maxLevel }, translate, skillName);
+
     const rows: GainRow[] = [];
-    const push = (k: string, x: string, y: string): void => {
-      rows.push({ k, x, y, same: x === y });
+    const push = (k: string, x: string, y: string, mx: string): void => {
+      if (x !== mx) rows.push({ k, x, y, same: x === y });
     };
-    push('ATK', String(cur.atk), String(next.atk));
-    push('MATK', String(cur.matk), String(next.matk));
-    push('DEF', this.fmtDef(cur.def), this.fmtDef(next.def));
+    push('ATK', String(cur.atk), String(next.atk), String(max.atk));
+    push('MATK', String(cur.matk), String(next.matk), String(max.matk));
+    push('DEF', this.fmtDef(cur.def), this.fmtDef(next.def), this.fmtDef(max.def));
+
+    const len = Math.max(curLines.length, nextLines.length, maxLines.length);
+    const fmtLine = (line?: { readonly text: string; readonly starred: boolean }): string =>
+      line ? (line.starred ? `★ ${line.text}` : line.text) : '';
+    for (let i = 0; i < len; i++) {
+      push('', fmtLine(curLines[i]), fmtLine(nextLines[i]), fmtLine(maxLines[i]));
+    }
     return rows;
   }
 

@@ -99,6 +99,7 @@ export {
 } from './model/equipment.rules';
 
 export { getGearStatEffects } from './model/gear-effects.rules';
+export { buildGearAffixLines, type GearAffixLine } from './model/gear-affix-lines';
 
 export {
   attemptRefine,

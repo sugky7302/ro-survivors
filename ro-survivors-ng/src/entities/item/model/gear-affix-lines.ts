@@ -1,5 +1,5 @@
 /**
- * 裝備詞綴明細共用規則（裝備分頁與背包分頁共用，對齊原作 Ri / #cp-eq-current）。
+ * 裝備詞綴明細共用規則（對齊原作 Ri / #cp-eq-current）。
  * 回傳「靜態詞條 → 稀有內建（★）→ 隨機詞綴」文字清單；數值照原作 VX 取精煉後的值，
  * 主要素質在乘倍率後取整（ic），百分比取一位小數（uo），其餘取兩位小數（sm）。
  */
@@ -9,10 +9,9 @@ import {
   getEffectiveItemTier,
   getEquipmentById,
   getRareImplicitEffects,
-  getRefineMultiplier,
-  type GearAffix,
-} from '@entities/item';
-import { getSkill } from '@entities/skill';
+} from './equipment.rules';
+import { getRefineMultiplier } from './refine.rules';
+import type { GearAffix } from './types';
 import type { Translator } from '@shared/lib/i18n/catalog';
 
 const PRIMARY_STAT_KEYS = new Set(['str', 'agi', 'vit', 'int', 'dex', 'luk']);
@@ -75,6 +74,7 @@ export function buildGearAffixLines(
     readonly affixes?: readonly unknown[];
   },
   translate: Translator,
+  skillName?: (skillId: string) => string,
 ): GearAffixLine[] {
   const lines: GearAffixLine[] = [];
   const def = getEquipmentById(gear.itemId);
@@ -97,7 +97,7 @@ export function buildGearAffixLines(
 
   // 隨機詞綴（主要素質乘倍率後取整）
   for (const affix of (gear.affixes ?? []) as readonly GearAffix[]) {
-    lines.push({ text: formatAffix(affix, refineMult, translate), starred: false });
+    lines.push({ text: formatAffix(affix, refineMult, translate, skillName), starred: false });
   }
 
   return lines;
@@ -117,9 +117,14 @@ function formatLabeled(
   return `+${fmtFlat(value)} ${label}`;
 }
 
-function formatAffix(affix: GearAffix, refineMult: number, translate: Translator): string {
+function formatAffix(
+  affix: GearAffix,
+  refineMult: number,
+  translate: Translator,
+  skillName?: (skillId: string) => string,
+): string {
   if (affix.stat === 'skill' && affix.skill) {
-    const name = translate(getSkill(affix.skill)?.name ?? affix.skill);
+    const name = translate(skillName ? skillName(affix.skill) : affix.skill);
     return `+${fmtPercent(affix.value * refineMult)}% ${name}`;
   }
   if (affix.stat === 'basic') {
