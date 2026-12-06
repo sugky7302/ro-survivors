@@ -59,7 +59,12 @@
     }
 
     <div id="pk-cards" [style.--n]="cards().length">
+      @let perks = cardPerks();
+      @let showFocus = showPerk('focus', picker().focusesLeft);
+      @let showBanish = showPerk('banish', picker().banishesLeft);
       @for (card of cards(); track card.id; let index = $index) {
+        @let showRerollCard = card.canReroll && perks.showReroll;
+        @let showBanishUpgrade = card.canBanishUpgrade && perks.showBanish;
         <div class="pk-slot" [style.--q]="card.color">
           <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index" (click)="choose.emit(index)">
             <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
@@ -89,14 +94,24 @@
               }
             </span>
           </button>
-          @if (card.actionable && (showPerk('focus', picker().focusesLeft) || showPerk('banish', picker().banishesLeft))) {
+          @if (card.actionable && (showRerollCard || showBanishUpgrade || showFocus || showBanish)) {
             <div class="pk-acts">
-              @if (showPerk('focus', picker().focusesLeft)) {
+              @if (showRerollCard) {
+                <button type="button" class="pk-act" [disabled]="perks.rerollCardsLeft <= 0"
+                  [attr.title]="(isChestPicker() ? 'Reroll card: el mismo hueco con otra tirada.' : 'Reroll card: la misma habilidad con otra mejora.') | translate"
+                  (click)="rerollCard.emit(index)">{{ 'Reroll' | translate }} <small>{{ perks.rerollCardsLeft }}</small></button>
+              }
+              @if (showBanishUpgrade) {
+                <button type="button" class="pk-act" [disabled]="perks.banishUpsLeft <= 0 || card.noBanUp === true"
+                  [attr.title]="(card.noBanUp ? 'Es la única mejora que le queda a esta habilidad.' : 'Banish card improvement: esta mejora no volverá a salir para esta habilidad en la partida.') | translate"
+                  (click)="banishUpgrade.emit(index)">{{ 'Banish +' | translate }} <small>{{ perks.banishUpsLeft }}</small></button>
+              }
+              @if (showFocus) {
                 <button type="button" class="pk-act" [disabled]="picker().focusesLeft <= 0 || card.focused"
                   [attr.title]="(card.focused ? 'Ya sale con prioridad.' : isChestPicker() ? 'Focus: saldrá con prioridad en los cofres el resto de la partida.' : 'Focus: esta habilidad saldrá con prioridad el resto de la partida.') | translate"
                   (click)="focus.emit(index)">{{ 'Focus' | translate }} <small>{{ picker().focusesLeft }}</small></button>
               }
-              @if (showPerk('banish', picker().banishesLeft)) {
+              @if (showBanish) {
                 <button type="button" class="pk-act" [disabled]="picker().banishesLeft <= 0"
                   [attr.title]="(isChestPicker() ? 'Banish: no volverá a salir en los cofres de la partida.' : card.isNewSkill ? 'Banish: esta habilidad no volverá a salir en la partida.' : 'Banish: esta habilidad dejará de salir para mejorarla en la partida.') | translate"
                   (click)="banish.emit(index)">{{ 'Banish' | translate }} <small>{{ picker().banishesLeft }}</small></button>

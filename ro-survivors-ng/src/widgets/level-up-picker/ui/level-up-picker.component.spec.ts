@@ -186,6 +186,94 @@ describe('LevelUpPickerComponent', () => {
     expect(root.querySelectorAll('.pk-acts button:disabled, #pk-bar .pk-act:not(.pk-auto):disabled')).toHaveLength(5);
   });
 
+  it('只在購買強化且卡片符合資格時，依原作順序顯示卡片操作與次數', async () => {
+    const view = picker();
+    const eligible = { ...view.choices[1], canReroll: true, canBanishUpgrade: true };
+    const eligibleView: PickerView = {
+      ...view,
+      choices: [{ ...view.choices[0], canReroll: false, canBanishUpgrade: false }, eligible, view.choices[2]],
+      rerollCardsLeft: 2, banishUpsLeft: 1, focusesLeft: 1, banishesLeft: 1,
+      perkLimits: { reroll_card: 2, banish_up: 1 },
+    };
+    const { fixture, root } = await openPicker(eligibleView);
+    const actions = (slot: number) => Array.from(root.querySelectorAll<HTMLButtonElement>(`.pk-slot:nth-child(${slot}) .pk-acts button`));
+    expect(actions(1).map((button) => button.textContent?.trim())).toEqual(['專注 1', '放逐 1']);
+    expect(actions(2).map((button) => button.textContent?.trim()))
+      .toEqual(['重抽 2', '放逐強化 1', '專注 1', '放逐 1']);
+    expect(actions(3)).toHaveLength(0);
+    expect(actions(2)[0].title).toBe('重抽卡片：同一技能的不同強化。');
+    expect(actions(2)[1].title).toBe('放逐強化：此強化本局不會再出現在這個技能上。');
+
+    fixture.componentRef.setInput('picker', { ...eligibleView, perkLimits: { reroll_card: 0, banish_up: 0 } });
+    fixture.detectChanges();
+    expect(actions(2).map((button) => button.textContent?.trim())).toEqual(['專注 1', '放逐 1']);
+  });
+
+  it('已購買的操作用完時保留按鈕，顯示 0 並停用', async () => {
+    const view = picker();
+    const { fixture, root } = await openPicker({
+      ...view,
+      choices: [view.choices[0], { ...view.choices[1], canReroll: true, canBanishUpgrade: true }],
+      rerollCardsLeft: 0, banishUpsLeft: 0,
+      perkLimits: { reroll_card: 1, banish_up: 1 },
+    });
+    const disabledAction = vi.fn();
+    fixture.componentInstance.rerollCard.subscribe(disabledAction);
+    fixture.componentInstance.banishUpgrade.subscribe(disabledAction);
+
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.pk-acts .pk-act')];
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) {
+      expect(button.disabled).toBe(true);
+      expect(button.querySelector('small')?.textContent).toBe('0');
+      expect(getComputedStyle(button).opacity).toBe('0.45');
+      expect(getComputedStyle(button.querySelector('small')!).backgroundColor).toBe('rgb(154, 166, 196)');
+      button.click();
+    }
+    expect(disabledAction).not.toHaveBeenCalled();
+  });
+
+  it('傳出操作所在的卡片索引，且保護技能唯一剩下的強化', async () => {
+    const view = picker();
+    const locked = { ...view.choices[1], canReroll: true, canBanishUpgrade: true, noBanUp: true };
+    const unlocked = { ...view.choices[1], id: 'up:bash:damage', canBanishUpgrade: true };
+    const { fixture, root } = await openPicker({
+      ...view,
+      choices: [view.choices[0], locked, unlocked],
+      rerollCardsLeft: 2, banishUpsLeft: 3,
+    });
+    const choose = vi.fn();
+    const reroll = vi.fn();
+    const banish = vi.fn();
+    fixture.componentInstance.choose.subscribe(choose);
+    fixture.componentInstance.rerollCard.subscribe(reroll);
+    fixture.componentInstance.banishUpgrade.subscribe(banish);
+    const [rerollButton, lockedBanish] = root.querySelectorAll<HTMLButtonElement>('.pk-slot:nth-child(2) .pk-acts button');
+    expect(lockedBanish.title).toBe('這是此技能僅剩的強化。');
+    expect(lockedBanish.disabled).toBe(true);
+    expect(lockedBanish.querySelector('small')?.textContent).toBe('3');
+    lockedBanish.click();
+    expect(banish).not.toHaveBeenCalled();
+
+    rerollButton.click();
+    root.querySelector<HTMLButtonElement>('.pk-slot:nth-child(3) .pk-acts button')!.click();
+    expect(reroll.mock.calls).toEqual([[1]]);
+    expect(banish.mock.calls).toEqual([[2]]);
+    expect(choose).not.toHaveBeenCalled();
+  });
+
+  it('寶箱單卡重抽使用原作的同欄位提示', async () => {
+    const view = chestPicker();
+    const { root } = await openPicker({
+      ...view,
+      choices: [{ ...view.choices[0], canReroll: true }, ...view.choices.slice(1)],
+      rerollCardsLeft: 1,
+    });
+    const buttons = root.querySelectorAll<HTMLButtonElement>('.pk-acts button');
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].title).toBe('重抽卡片：同一欄位，不同抽選結果。');
+  });
+
   it('依 1–3 選卡，忽略重複、組合鍵、範圍外與缺少的卡片', async () => {
     const view = picker();
     const { fixture } = await openPicker(view);

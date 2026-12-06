@@ -17,6 +17,12 @@ export interface PickerChoiceView {
   /** 稀有度（0 為普通）。 */
   readonly rarity?: number;
   readonly focused?: boolean;
+  /** 戰鬥頁提供單卡重抽的資格。 */
+  readonly canReroll?: boolean;
+  /** 戰鬥頁提供單項強化放逐的資格。 */
+  readonly canBanishUpgrade?: boolean;
+  /** 原作 noBanUp。只剩一項可用強化時，保留按鈕並停用。 */
+  readonly noBanUp?: boolean;
 }
 
 /** 欄位圖示由戰鬥頁解析。普通攻擊獨立於技能欄位計數。 */
@@ -68,8 +74,10 @@ export interface PickerView {
   /** 戰鬥控制器提供自動寶箱操作時才顯示按鈕。 */
   readonly canAutoSelectChests?: boolean;
   /** 本局的初始可用次數。用來區分未購買與次數用完。 */
-  readonly perkLimits?: Readonly<Partial<Record<'reroll' | 'banish' | 'focus', number>>>;
+  readonly perkLimits?: Readonly<Partial<Record<'reroll' | 'reroll_card' | 'banish' | 'banish_up' | 'focus', number>>>;
   readonly rerollsLeft: number;
+  readonly rerollCardsLeft?: number;
   readonly banishesLeft: number;
+  readonly banishUpsLeft?: number;
   readonly focusesLeft: number;
 }

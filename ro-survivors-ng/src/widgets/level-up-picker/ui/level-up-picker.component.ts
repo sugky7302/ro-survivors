@@ -24,7 +24,9 @@ export class LevelUpPickerComponent {
   readonly picker = input.required<PickerView>();
   readonly choose = output<number>();
   readonly reroll = output<void>();
+  readonly rerollCard = output<number>();
   readonly banish = output<number>();
+  readonly banishUpgrade = output<number>();
   readonly focus = output<number>();
   readonly autoSelectSkills = output<void>();
   readonly autoSelectChests = output<void>();
@@ -99,7 +101,17 @@ export class LevelUpPickerComponent {
     return { slots, count: slots.filter((slot) => slot.state === 'filled').length, capacity: bar.capacity };
   });
 
-  protected showPerk(perk: 'reroll' | 'banish' | 'focus', remaining: number): boolean {
+  protected readonly cardPerks = computed(() => {
+    const { rerollCardsLeft = 0, banishUpsLeft = 0 } = this.picker();
+    return {
+      rerollCardsLeft,
+      banishUpsLeft,
+      showReroll: this.showPerk('reroll_card', rerollCardsLeft),
+      showBanish: this.showPerk('banish_up', banishUpsLeft),
+    };
+  });
+
+  protected showPerk(perk: keyof NonNullable<PickerView['perkLimits']>, remaining: number): boolean {
     return (this.picker().perkLimits?.[perk] ?? remaining) > 0;
   }
 
