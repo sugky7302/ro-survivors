@@ -692,6 +692,8 @@ export interface BattleInitConfig {
   readonly towerProgress?: TowerProgress;
   /** 選用：塔連擊時間縮短秒數（預設 0，即原作 2026-12-02 bundle 的 `tS = 3` 秒；供連擊詛咒縮短測試與擴充） */
   readonly towerComboDecayReductionSec?: number;
+  /** 選用：本局基礎種子（樓層模式抽卡固定種子 = seed ^ Math.imul(floor, 2654435761)）。未設定時以 0 為基礎。 */
+  readonly seed?: number;
   /** 僅供整合測試指定角色開場主動技能（未設定時不影響正式遊戲） */
   readonly testInitialSkills?: readonly BattleTestInitialSkill[];
   /** 可注入決定性亂數 [0, 1)，測試可重現 */

@@ -42,6 +42,7 @@ import { bounceThrowStone, hitDeityArea } from './skill-deity-effects';
 import type { DeityDash, DeityVending, SkillPoint } from './skill-execution-host';
 import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
 import { nearestWalkablePoint } from './nearest-walkable';
+import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
 import { STORY_BOSS_HP } from './story/story-data';
 import {
   BLEED_HEAL_CAP_PER_SEC_PCT,
@@ -258,6 +259,7 @@ const RUN_PICKUP_KINDS = new Set(['gem', 'meat', 'zeny', 'chest', 'gear', 'card'
 export class DefaultBattleSimulator implements BattleSimulator {
   private config!: BattleInitConfig;
   private rng: () => number = Math.random;
+  private seed = 0;
   private difficulty!: DifficultyConfig;
   private mapBounds: BattleMapBounds = DEFAULT_MAP_BOUNDS;
   private waveState!: WaveSpawnerState;
@@ -383,6 +385,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   init(config: BattleInitConfig): BattleState {
     this.config = config;
     this.rng = config.rng ?? Math.random;
+    this.seed = config.seed ?? 0;
     this.difficulty = normalizeDifficulty({ ...config.difficulty });
 
     const script = resolveStageScript(config.stageId);
@@ -3331,7 +3334,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
-  private rollCurrentLevelChoices(): BattlePickerChoice[] {
+  private rollCurrentLevelChoices(rngOverride?: () => number): BattlePickerChoice[] {
     return rollLevelUpChoices({
       jobId: this.config.character.job,
       promotionId: this.config.character.promotion,
@@ -3346,7 +3349,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       easyMode: this.difficulty.easy === 1,
       banishedIds: this.banishedIds,
       focusedIds: this.focusedIds,
-      rng: this.rng,
+      rng: rngOverride ?? this.rng,
     });
   }
 
@@ -3863,7 +3866,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     // 過層發放 1 次樓層選卡，選完後切入 5 秒休息期並觸發新區塊主題事件
     this.level += 1;
     this.recomputeStats(false);
-    const choices = this.rollCurrentLevelChoices();
+    // 原作 offerCard：樓層模式（preset/floors）以固定種子抽卡（seed ^ Math.imul(floor, 2654435761)）。
+    const choices = endless.floors
+      ? this.rollCurrentLevelChoices(createMulberry32(towerFloorCardSeed(this.seed, res.nextFloor ?? res.clearedFloor + 1)))
+      : this.rollCurrentLevelChoices();
     if (choices.length > 0) {
       this.pendingPicker = createPickerState({
         source: 'deity',
