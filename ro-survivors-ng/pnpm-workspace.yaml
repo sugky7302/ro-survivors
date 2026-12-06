@@ -9,3 +9,6 @@ allowBuilds:
 
 # 固定 store 路徑。不同 agent 的預設 store 不同時，pnpm 會重新安裝 node_modules。
 storeDir: ../.pnpm-store
+
+# 不要在 pnpm exec 或 pnpm run 前自動檢查並重新連結相依套件。多個 agent 同時建置時，自動連結會讓其他建置找不到模組。
+verifyDepsBeforeRun: false
