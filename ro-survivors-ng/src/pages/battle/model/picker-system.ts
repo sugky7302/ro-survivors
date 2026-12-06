@@ -325,7 +325,9 @@ export function createPickerState(params: {
   readonly chestCost?: number;
   readonly choices: readonly BattlePickerChoice[];
   readonly rerollsLeft: number;
+  readonly rerollCardsLeft: number;
   readonly banishesLeft: number;
+  readonly banishUpsLeft: number;
   readonly focusesLeft: number;
   readonly focusedIds: ReadonlySet<string>;
   readonly banishedIds: ReadonlySet<string>;
@@ -336,9 +338,21 @@ export function createPickerState(params: {
     chestCost: params.chestCost,
     choices: params.choices,
     rerollsLeft: params.rerollsLeft,
+    rerollCardsLeft: params.rerollCardsLeft,
     banishesLeft: params.banishesLeft,
+    banishUpsLeft: params.banishUpsLeft,
     focusesLeft: params.focusesLeft,
     focusedIds: [...params.focusedIds],
     banishedIds: [...params.banishedIds],
   };
+}
+
+/** 原作 canRerollCard：非新卡且非藥水。 */
+export function canRerollCard(choice: BattlePickerChoice): boolean {
+  return choice.kind !== 'new_skill' && choice.kind !== 'heal';
+}
+
+/** 原作 canBanishUpgrade：非新卡、有強化且稀有度低於傳奇。 */
+export function canBanishUpgrade(choice: BattlePickerChoice): boolean {
+  return choice.kind !== 'new_skill' && choice.kind !== 'heal' && choice.aspect !== undefined && choice.rarity < 4;
 }

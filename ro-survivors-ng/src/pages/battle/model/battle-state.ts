@@ -422,6 +422,10 @@ export interface BattlePickerChoice {
   readonly subKey?: string;
   /** 說明行結構（原作卡片欄位 `lines`；頁面層以目前語系翻譯）。 */
   readonly lines?: readonly BattlePickerUpgradeLine[];
+  /** 原作 canRerollCard：此卡可單卡重抽。 */
+  readonly canReroll?: boolean;
+  /** 原作 canBanishUpgrade：此卡可單項強化放逐。 */
+  readonly canBanishUpgrade?: boolean;
 }
 
 /** 待玩家抉擇的選卡狀態 */
@@ -431,7 +435,9 @@ export interface BattlePickerState {
   readonly chestCost?: number;
   readonly choices: readonly BattlePickerChoice[];
   readonly rerollsLeft: number;
+  readonly rerollCardsLeft: number;
   readonly banishesLeft: number;
+  readonly banishUpsLeft: number;
   readonly focusesLeft: number;
   readonly focusedIds: readonly string[];
   readonly banishedIds: readonly string[];
@@ -724,10 +730,16 @@ export interface BattleSimulator {
   choosePickerOption(index: number): BattleState;
   /** 重骰目前升級選項（消耗 1 次 reroll） */
   rerollPicker(): BattleState;
+  /** 原作 rerollCard：單卡重抽（消耗 1 次 reroll） */
+  rerollCard(index: number): BattleState;
   /** 禁用指定索引的選項（消耗 1 次 banish） */
   banishPickerOption(index: number): BattleState;
+  /** 原作 banishUpgrade：單項強化放逐（消耗 1 次 banish） */
+  banishUpgrade(index: number): BattleState;
   /** 鎖定關注指定索引的選項（消耗 1 次 focus，提升後續權重） */
   focusPickerOption(index: number): BattleState;
+  /** 原作 autoPicks：自動選取目前與之後的升級卡（寶箱維持手動） */
+  setAutoSelectSkills(value: boolean): BattleState;
   /** 手動開啟累積升級（Bank）選單 */
   openBankedPicker(): BattleState;
   /** 手動開啟 Lv 20 技能 Deity 進化選單（對齊 `Co.openSkillDeity()`） */

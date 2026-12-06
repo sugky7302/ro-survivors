@@ -207,6 +207,7 @@ export function bindBattleSceneTranslator(
             (reroll)="rerollPicker()"
             (banish)="banishPicker($event)"
             (focus)="focusPicker($event)"
+            (autoSelectSkills)="autoSelectSkills()"
           />
         </div>
       }
@@ -1200,6 +1201,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected focusPicker(index: number): void {
     if (!this.simulator) return;
     this.state = this.simulator.focusPickerOption(index);
+    this.picker.set(this.state.pendingPicker);
+  }
+
+  protected autoSelectSkills(): void {
+    if (!this.simulator) return;
+    this.state = this.simulator.setAutoSelectSkills(true);
     this.picker.set(this.state.pendingPicker);
   }
 

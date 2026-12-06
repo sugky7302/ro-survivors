@@ -54,7 +54,9 @@ describe('Wave 37 模擬器整合驗證（runItems 一格一類、lootUntilMs、
       hand: savePickerHand({
         source: 'chest',
         rerollsLeft: 0,
+        rerollCardsLeft: 0,
         banishesLeft: 0,
+        banishUpsLeft: 0,
         focusesLeft: 0,
         focusedIds: [],
         banishedIds: [],
@@ -86,7 +88,9 @@ describe('Wave 37 模擬器整合驗證（runItems 一格一類、lootUntilMs、
         hand: savePickerHand({
           source: 'chest',
           rerollsLeft: 0,
+          rerollCardsLeft: 0,
           banishesLeft: 0,
+          banishUpsLeft: 0,
           focusesLeft: 0,
           focusedIds: [],
           banishedIds: [],
@@ -117,7 +121,9 @@ describe('Wave 37 模擬器整合驗證（runItems 一格一類、lootUntilMs、
         hand: savePickerHand({
           source: 'chest',
           rerollsLeft: 0,
+          rerollCardsLeft: 0,
           banishesLeft: 0,
+          banishUpsLeft: 0,
           focusesLeft: 0,
           focusedIds: [],
           banishedIds: [],

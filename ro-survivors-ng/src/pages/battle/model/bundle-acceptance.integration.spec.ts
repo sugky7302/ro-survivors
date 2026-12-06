@@ -67,7 +67,7 @@ function skillFight(
   const entry = upgrade ? rollSkillUpgrade(slot, upgrade.rarity ?? 0, () => upgrade.roll) : undefined;
   if (upgrade) expect(entry?.aspect).toBe(upgrade.aspect);
   const hand = entry ? savePickerHand({
-    source: 'level', level: 2, rerollsLeft: 0, banishesLeft: 0, focusesLeft: 0, focusedIds: [], banishedIds: [],
+    source: 'level', level: 2, rerollsLeft: 0, banishesLeft: 0, rerollCardsLeft: 0, banishUpsLeft: 0, focusesLeft: 0, focusedIds: [], banishedIds: [],
     choices: [{
       id: 'upgrade', kind: 'upgrade_skill', targetId: skillId,
       titleKey: skillId, descriptionKey: skillId, icon: '', ...entry,

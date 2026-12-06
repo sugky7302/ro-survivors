@@ -142,6 +142,8 @@ import {
   updatePickups,
 } from './loot-system';
 import {
+  canBanishUpgrade,
+  canRerollCard,
   createPickerState,
   rollChestChoices,
   rollLevelUpChoices,
@@ -275,6 +277,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private seed = 0;
   private petRng: () => number = Math.random;
   private petSpeech: PetSpeechState = createPetSpeechState();
+  private autoSelectSkills = false;
   private difficulty!: DifficultyConfig;
   private mapBounds: BattleMapBounds = DEFAULT_MAP_BOUNDS;
   private waveState!: WaveSpawnerState;
@@ -1071,7 +1074,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       chestCost: this.pendingPicker.chestCost,
       choices,
       rerollsLeft: this.perksLeft.reroll,
+      rerollCardsLeft: this.perksLeft.reroll_card,
       banishesLeft: this.perksLeft.banish,
+      banishUpsLeft: this.perksLeft.banish_up,
       focusesLeft: this.perksLeft.focus,
       focusedIds: this.focusedIds,
       banishedIds: this.banishedIds,
@@ -1099,7 +1104,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       chestCost: this.pendingPicker.chestCost,
       choices,
       rerollsLeft: this.perksLeft.reroll,
+      rerollCardsLeft: this.perksLeft.reroll_card,
       banishesLeft: this.perksLeft.banish,
+      banishUpsLeft: this.perksLeft.banish_up,
       focusesLeft: this.perksLeft.focus,
       focusedIds: this.focusedIds,
       banishedIds: this.banishedIds,
@@ -1127,7 +1134,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       chestCost: this.pendingPicker.chestCost,
       choices: updatedChoices,
       rerollsLeft: this.perksLeft.reroll,
+      rerollCardsLeft: this.perksLeft.reroll_card,
       banishesLeft: this.perksLeft.banish,
+      banishUpsLeft: this.perksLeft.banish_up,
       focusesLeft: this.perksLeft.focus,
       focusedIds: this.focusedIds,
       banishedIds: this.banishedIds,
@@ -1140,6 +1149,75 @@ export class DefaultBattleSimulator implements BattleSimulator {
       return this.getState();
     }
     this.openLevelPicker('bank');
+    return this.getState();
+  }
+
+  /** 原作 autoPicks：啟用後自動選取目前與之後的升級卡（寶箱維持手動）。 */
+  setAutoSelectSkills(value: boolean): BattleState {
+    this.autoSelectSkills = value;
+    if (value) this.autoChoosePendingSkills();
+    return this.getState();
+  }
+
+  private autoChoosePendingSkills(): void {
+    while (this.phase === 'picker' && this.pendingPicker?.source === 'level' && this.autoSelectSkills) {
+      this.choosePickerOption(0);
+    }
+  }
+
+  /** 原作 rerollCard：單卡重抽（同技能換一個強化）。 */
+  rerollCard(index: number): BattleState {
+    if (this.phase !== 'picker' || !this.pendingPicker || this.perksLeft.reroll_card <= 0) {
+      return this.getState();
+    }
+    const target = this.pendingPicker.choices[index];
+    if (!target || !canRerollCard(target)) return this.getState();
+    this.perksLeft.reroll_card -= 1;
+    const rolled = this.rollCurrentLevelChoices();
+    const replacement = rolled.find((c) => c.targetId === target.targetId) ?? rolled[0];
+    const choices = this.pendingPicker.choices.map((c, i) => (i === index && replacement ? replacement : c));
+    this.pendingPicker = createPickerState({
+      source: this.pendingPicker.source,
+      level: this.pendingPicker.level,
+      chestCost: this.pendingPicker.chestCost,
+      choices,
+      rerollsLeft: this.perksLeft.reroll,
+      rerollCardsLeft: this.perksLeft.reroll_card,
+      banishesLeft: this.perksLeft.banish,
+      banishUpsLeft: this.perksLeft.banish_up,
+      focusesLeft: this.perksLeft.focus,
+      focusedIds: this.focusedIds,
+      banishedIds: this.banishedIds,
+    });
+    return this.getState();
+  }
+
+  /** 原作 banishUpgrade：單項強化放逐（該強化不再出現）。 */
+  banishUpgrade(index: number): BattleState {
+    if (this.phase !== 'picker' || !this.pendingPicker || this.perksLeft.banish_up <= 0) {
+      return this.getState();
+    }
+    const target = this.pendingPicker.choices[index];
+    if (!target || !canBanishUpgrade(target)) return this.getState();
+    this.perksLeft.banish_up -= 1;
+    const key = `${target.targetId}:${String(target.aspect)}`;
+    this.banishedIds.add(key);
+    const rolled = this.rollCurrentLevelChoices();
+    const replacement = rolled.find((c) => c.targetId === target.targetId && c.aspect !== target.aspect) ?? rolled[0];
+    const choices = this.pendingPicker.choices.map((c, i) => (i === index && replacement ? replacement : c));
+    this.pendingPicker = createPickerState({
+      source: this.pendingPicker.source,
+      level: this.pendingPicker.level,
+      chestCost: this.pendingPicker.chestCost,
+      choices,
+      rerollsLeft: this.perksLeft.reroll,
+      rerollCardsLeft: this.perksLeft.reroll_card,
+      banishesLeft: this.perksLeft.banish,
+      banishUpsLeft: this.perksLeft.banish_up,
+      focusesLeft: this.perksLeft.focus,
+      focusedIds: this.focusedIds,
+      banishedIds: this.banishedIds,
+    });
     return this.getState();
   }
 
@@ -1573,7 +1651,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.pendingPicker = createPickerState({
         ...hand,
         rerollsLeft: this.perksLeft.reroll,
+        rerollCardsLeft: hand.rerollCardsLeft ?? this.perksLeft.reroll_card,
         banishesLeft: this.perksLeft.banish,
+        banishUpsLeft: hand.banishUpsLeft ?? this.perksLeft.banish_up,
         focusesLeft: this.perksLeft.focus,
         focusedIds: this.focusedIds,
         banishedIds: this.banishedIds,
@@ -3322,7 +3402,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       chestCost: paid,
       choices,
       rerollsLeft: this.perksLeft.reroll,
+      rerollCardsLeft: this.perksLeft.reroll_card,
       banishesLeft: this.perksLeft.banish,
+      banishUpsLeft: this.perksLeft.banish_up,
       focusesLeft: this.perksLeft.focus,
       focusedIds: this.focusedIds,
       banishedIds: this.banishedIds,
@@ -3462,7 +3544,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       level: this.level,
       choices,
       rerollsLeft: this.perksLeft.reroll,
+      rerollCardsLeft: this.perksLeft.reroll_card,
       banishesLeft: this.perksLeft.banish,
+      banishUpsLeft: this.perksLeft.banish_up,
       focusesLeft: this.perksLeft.focus,
       focusedIds: this.focusedIds,
       banishedIds: this.banishedIds,
@@ -3665,7 +3749,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       level: this.level,
       choices,
       rerollsLeft: 0,
+      rerollCardsLeft: 0,
       banishesLeft: 0,
+      banishUpsLeft: 0,
       focusesLeft: 0,
       focusedIds: this.focusedIds,
       banishedIds: this.banishedIds,
@@ -3967,7 +4053,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
         level: res.nextFloor,
         choices,
         rerollsLeft: this.perksLeft.reroll,
+        rerollCardsLeft: this.perksLeft.reroll_card,
         banishesLeft: this.perksLeft.banish,
+        banishUpsLeft: this.perksLeft.banish_up,
         focusesLeft: this.perksLeft.focus,
         focusedIds: this.focusedIds,
         banishedIds: this.banishedIds,
