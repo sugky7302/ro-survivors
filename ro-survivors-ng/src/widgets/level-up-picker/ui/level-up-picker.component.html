@@ -33,6 +33,30 @@
         }
       </div>
     }
+    @if (chestBar(); as bar) {
+      <div id="lu-sockets">
+        <span>{{ 'Objetos' | translate }} {{ bar.count }}/{{ bar.capacity }}</span>
+        <div class="sockets">
+          @for (slot of bar.slots; track slot.slot) {
+            <span class="run-slot" [class.empty]="slot.state !== 'filled'" [class.locked]="slot.state === 'locked'"
+              [class.pending]="slot.state === 'pending'" [attr.title]="slot.nameKey | translate: slot.nameArgs"
+              [attr.aria-label]="slot.nameKey | translate: slot.nameArgs" [attr.data-quality]="slot.quality">
+              @switch (slot.state) {
+                @case ('filled') {
+                  @if (slot.icon) {
+                    <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate: slot.nameArgs" />
+                  }
+                  <span class="run-refine">+{{ slot.level ?? 0 }}</span>
+                }
+                @case ('locked') { <span aria-hidden="true">🔒</span> }
+                @case ('pending') { <span aria-hidden="true">!</span> }
+                @case ('empty') { <span aria-hidden="true">+</span> }
+              }
+            </span>
+          }
+        </div>
+      </div>
+    }
 
     <div id="pk-cards" [style.--n]="cards().length">
       @for (card of cards(); track card.id; let index = $index) {
@@ -69,12 +93,12 @@
             <div class="pk-acts">
               @if (showPerk('focus', picker().focusesLeft)) {
                 <button type="button" class="pk-act" [disabled]="picker().focusesLeft <= 0 || card.focused"
-                  [attr.title]="(card.focused ? 'Ya sale con prioridad.' : 'Focus: esta habilidad saldrá con prioridad el resto de la partida.') | translate"
+                  [attr.title]="(card.focused ? 'Ya sale con prioridad.' : isChestPicker() ? 'Focus: saldrá con prioridad en los cofres el resto de la partida.' : 'Focus: esta habilidad saldrá con prioridad el resto de la partida.') | translate"
                   (click)="focus.emit(index)">{{ 'Focus' | translate }} <small>{{ picker().focusesLeft }}</small></button>
               }
               @if (showPerk('banish', picker().banishesLeft)) {
                 <button type="button" class="pk-act" [disabled]="picker().banishesLeft <= 0"
-                  [attr.title]="(card.isNewSkill ? 'Banish: esta habilidad no volverá a salir en la partida.' : 'Banish: esta habilidad dejará de salir para mejorarla en la partida.') | translate"
+                  [attr.title]="(isChestPicker() ? 'Banish: no volverá a salir en los cofres de la partida.' : card.isNewSkill ? 'Banish: esta habilidad no volverá a salir en la partida.' : 'Banish: esta habilidad dejará de salir para mejorarla en la partida.') | translate"
                   (click)="banish.emit(index)">{{ 'Banish' | translate }} <small>{{ picker().banishesLeft }}</small></button>
               }
             </div>
@@ -86,7 +110,7 @@
     @if (cards().length > 1) {
       <p id="pk-hint">{{ 'Elige una carta (1–{n})' | translate: { n: cards().length } }}</p>
     }
-    @if (showPerk('reroll', picker().rerollsLeft) || isLevelPicker()) {
+    @if (showPerk('reroll', picker().rerollsLeft) || isLevelPicker() || showAutoChests()) {
       <div id="pk-bar">
         @if (showPerk('reroll', picker().rerollsLeft)) {
           <button type="button" class="pk-act" [disabled]="picker().rerollsLeft <= 0"
@@ -97,6 +121,10 @@
           <button type="button" class="pk-act pk-auto" [disabled]="!picker().canAutoSelectSkills"
             [attr.title]="'Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano.' | translate"
             (click)="enableAutoSelect()">{{ 'Auto skills' | translate }}</button>
+        } @else if (showAutoChests()) {
+          <button type="button" class="pk-act pk-auto"
+            [attr.title]="'Elige este y todos los siguientes cofres al azar, sin parar la partida. Las habilidades siguen a mano.' | translate"
+            (click)="enableAutoSelect()">{{ 'Auto cofres' | translate }}</button>
         }
       </div>
     }

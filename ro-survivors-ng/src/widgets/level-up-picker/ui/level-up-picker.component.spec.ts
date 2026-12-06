@@ -25,6 +25,30 @@ function picker(): PickerView {
   };
 }
 
+function chestPicker(): PickerView {
+  return {
+    ...picker(),
+    source: 'chest',
+    chestCost: 30,
+    chestSlots: {
+      capacity: 6,
+      entries: [
+        { slot: 'potion', state: 'empty', nameKey: 'Poción' },
+        { slot: 'elixir', state: 'empty', nameKey: 'Elixir' },
+        { slot: 'blessing', state: 'empty', nameKey: 'Bendición' },
+        { slot: 'dish', state: 'empty', nameKey: 'Plato' },
+        { slot: 'deity', state: 'empty', nameKey: 'Artefacto' },
+        { slot: 'skill', state: 'locked', nameKey: 'Deity: se elige al llegar a Nv {n}', nameArgs: { n: 20 } },
+      ],
+    },
+    choices: [
+      { id: 'run_item:p_dmg:0', titleKey: 'Poción de daño', descriptionKey: 'potion', descriptionArgs: { value: 0.18 }, icon: '657', rarity: 0 },
+      { id: 'run_item:b_reach:3', titleKey: 'Bendición de alcance', descriptionKey: 'blessing', descriptionArgs: { value: 0.175 }, icon: '686', rarity: 3 },
+      { id: 'run_item:d_vit:0', titleKey: 'Plato de VIT', descriptionKey: 'dish', descriptionArgs: { value: 1 }, icon: '12207', rarity: 0 },
+    ],
+  };
+}
+
 async function openPicker(view: PickerView = picker()) {
   await TestBed.configureTestingModule({ imports: [LevelUpPickerComponent] }).compileComponents();
   await TestBed.inject(TranslateService).setLocale('zh-TW');
@@ -179,11 +203,97 @@ describe('LevelUpPickerComponent', () => {
     expect(choose.mock.calls).toEqual([[0], [1], [2]]);
   });
 
-  it('寶箱仍呈現價格與卡片，省略升級專用區塊', async () => {
-    const { root, textOf } = await openPicker({ ...picker(), source: 'chest', chestCost: 100 });
+  it('寶箱共用全畫面遮罩，顯示實際費用並支援免費寶箱', async () => {
+    const view = chestPicker();
+    const { fixture, root, textOf } = await openPicker(view);
+    const overlay = getComputedStyle(root.querySelector<HTMLElement>('#picker')!);
+    expect(overlay.position).toBe('fixed');
+    expect(overlay.inset).toBe('0px');
+    expect(overlay.backgroundImage).toContain('radial-gradient');
     expect(textOf('#pk-title')).toBe('寶箱');
-    expect(textOf('#pk-sub')).toBe('選擇一件裝備 · −100 金幣');
-    expect(root.querySelector('#pk-gain, #lu-sockets, .pk-auto')).toBeNull();
-    expect(root.querySelectorAll('.pk-card')).toHaveLength(3);
+    expect(textOf('#pk-sub')).toBe('選擇一件裝備 · −30 金幣');
+    expect(root.querySelector('#pk-gain, #lu-sockets .skill-slot')).toBeNull();
+    fixture.componentRef.setInput('picker', { ...view, chestCost: 0 });
+    fixture.detectChanges();
+    expect(textOf('#pk-sub')).toBe('選擇一件裝備 · −0 金幣');
+  });
+
+  it('寶箱欄位區分五個空格和鎖定格，更新後呈現持有圖示、精煉及塔的欄位數', async () => {
+    const view = chestPicker();
+    const { fixture, root, textOf } = await openPicker(view);
+    const row = root.querySelector('#lu-sockets')!;
+    expect(row.previousElementSibling).toBe(root.querySelector('.pk-head'));
+    expect(row.nextElementSibling).toBe(root.querySelector('#pk-cards'));
+    expect(textOf('#lu-sockets > span')).toBe('道具 0/6');
+    expect(row.querySelectorAll('.run-slot')).toHaveLength(6);
+    expect(row.querySelectorAll('.run-slot.empty:not(.locked)')).toHaveLength(5);
+    expect(textOf('.run-slot.locked')).toBe('🔒');
+    expect(row.querySelector('.locked')?.getAttribute('title')).toBe('神祇：達到 Lv 20 時選擇');
+
+    const entries = view.chestSlots!.entries.map((slot) => {
+      if (slot.slot === 'potion') {
+        return { ...slot, state: 'filled' as const, itemId: 'p_dmg', nameKey: 'Poción de daño', icon: '657', quality: 1, level: 0, values: [0.18] };
+      }
+      return slot.slot === 'skill' ? { ...slot, state: 'pending' as const, nameKey: 'Elige tu Deity' } : slot;
+    });
+    fixture.componentRef.setInput('picker', { ...view, chestSlots: { capacity: 6, entries } });
+    fixture.detectChanges();
+    expect(textOf('#lu-sockets > span')).toBe('道具 1/6');
+    expect(row.querySelector('.run-slot img')?.getAttribute('src')).toBe('assets/runitems/p_dmg.png');
+    expect(textOf('.run-refine')).toBe('+0');
+    expect(textOf('.run-slot.pending')).toBe('!');
+    expect(textOf('.pk-slot:first-child .pk-name')).toBe('傷害藥水 +1');
+    expect(textOf('.pk-slot:first-child .pk-lines')).toBe('+18% → +36% 傷害');
+    expect(root.querySelector('.pk-slot:first-child .pk-ribbon')).toBeNull();
+
+    fixture.componentRef.setInput('picker', {
+      ...view, chestSlots: {
+        capacity: 5,
+        entries: entries.map((slot) => slot.slot === 'skill' ? { ...slot, state: 'hidden' } : slot),
+      },
+    });
+    fixture.detectChanges();
+    expect(textOf('#lu-sockets > span')).toBe('道具 1/5');
+    expect(row.querySelectorAll('.run-slot')).toHaveLength(5);
+  });
+
+  it('寶箱卡片顯示原作稀有度顏色、類別及本次抽選值', async () => {
+    const { root, textOf } = await openPicker(chestPicker());
+    const cards = [...root.querySelectorAll<HTMLElement>('.pk-slot')];
+    expect(cards).toHaveLength(3);
+    expect(cards.map((card) => card.style.getPropertyValue('--q'))).toEqual(['#9aa6c4', '#a040ff', '#9aa6c4']);
+    expect(cards.map((card) => card.querySelector('.pk-badge')?.textContent)).toEqual(['普通', '史詩', '普通']);
+    expect(cards.map((card) => card.querySelector('.pk-sub')?.textContent)).toEqual(['藥水', '祝福', '料理']);
+    expect(cards.map((card) => card.querySelector('.pk-art img')?.getAttribute('src')))
+      .toEqual(['assets/runitems/p_dmg.png', 'assets/runitems/b_reach.png', 'assets/items/12207.png']);
+    expect(textOf('.pk-name')).toBe('傷害藥水');
+    expect(textOf('.pk-lines')).toBe('+18% 傷害');
+    expect(textOf('.pk-slot:nth-child(2) .pk-lines')).toBe('+17.5% 近戰攻擊範圍');
+    expect(textOf('.pk-slot:nth-child(3) .pk-lines')).toBe('+1 VIT');
+    expect(cards.map((card) => card.querySelector('.pk-ribbon')?.textContent)).toEqual(['新！', '新！', '新！']);
+  });
+
+  it('寶箱只在控制器提供操作時顯示可點擊的自動寶箱', async () => {
+    const view = chestPicker();
+    const { fixture, root, textOf } = await openPicker(view);
+    const autoChest = vi.fn();
+    const autoSkills = vi.fn();
+    fixture.componentInstance.autoSelectChests.subscribe(autoChest);
+    fixture.componentInstance.autoSelectSkills.subscribe(autoSkills);
+    expect(textOf('#pk-hint')).toBe('選一張卡片（1–3）');
+    expect(root.querySelector('.pk-auto')).toBeNull();
+    expect(autoChest).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('picker', { ...view, canAutoSelectChests: true });
+    fixture.detectChanges();
+    const button = root.querySelector<HTMLButtonElement>('.pk-auto')!;
+    expect(button.textContent?.trim()).toBe('自動寶箱');
+    expect(button.disabled).toBe(false);
+    expect(getComputedStyle(button).backgroundImage).toContain('linear-gradient');
+    button.click();
+    expect(autoChest).toHaveBeenCalledOnce();
+    expect(autoSkills).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('picker', { ...view, canAutoSelectChests: false });
+    fixture.detectChanges();
+    expect(root.querySelector('.pk-auto')).toBeNull();
   });
 });

@@ -1,0 +1,78 @@
+import { chestItemsByGroup } from '@entities/run-item';
+import { resolveRunItemIconUrl } from '@shared/lib/assets';
+
+// 原作 main 的 uf 與 soul_linker 的 cm。普通卡採用中性色膠囊與白底。
+export const CHEST_PICKER_COLORS = ['#9aa6c4', '#3ddc5a', '#2f7bff', '#a040ff', '#ff9a2e', '#e0394f'] as const;
+
+const categories = {
+  potion: 'Poción',
+  elixir: 'Elixir',
+  blessing: 'Bendición',
+  dish: 'Plato',
+  deity: 'Artefacto',
+} as const;
+
+type Category = keyof typeof categories;
+
+const items = new Map(
+  (Object.keys(categories) as Category[]).flatMap((category) =>
+    chestItemsByGroup(category).map((item) => [item.id, item] as const),
+  ),
+);
+
+/** 原作 Li 優先使用 potion、elixir 和 blessing 的專用 runitems 素材。 */
+export function chestItemIcon(itemId: string | null | undefined, fallback = ''): string {
+  const item = itemId ? items.get(itemId) : undefined;
+  if (item?.slot === 'potion' || item?.slot === 'elixir' || item?.slot === 'blessing') {
+    return resolveRunItemIconUrl(item.id);
+  }
+  return fallback;
+}
+
+// 依現行 RUN_ITEM_SPECS 的欄位順序，將神器的抽選值轉成效果文字使用的單位。
+const artifactScales: Readonly<Partial<Record<string, readonly number[]>>> = {
+  g_avarice: [1, 0.4],
+  g_war: [1, 0.1],
+  g_executioner: [0.1, 1],
+  g_might: [0.1, 0.2],
+  g_thought: [0.1, 0.2],
+  g_memory: [0.1, 0.1, 0.25],
+  g_bulwark: [0.06, 0.5],
+  g_wind: [0.5, 0.3],
+  g_life: [0.2, 0.5],
+  g_wisdom: [0.5, 0.4],
+  g_binding: [1, 1],
+  g_trickery: [0.3, 1.5],
+  g_torment: [1, 1],
+};
+
+const unitItems = new Set(['p_regen', 'p_armor', 'p_pickup', 'e_hp']);
+const number = /\d+(?:[.,]\d+)?/;
+const effectNumber = /[+−-]?\d+(?:[.,]\d+)?(?:\s?%)?/;
+
+export function chestCardCopy(
+  itemId: string | undefined,
+  amount: string | number | undefined,
+  previous: readonly number[],
+  translate: (key: string) => string,
+): { readonly typeKey: string; readonly lines: readonly string[] } | undefined {
+  const item = itemId ? items.get(itemId) : undefined;
+  if (!item) return undefined;
+  const value = typeof amount === 'number' && Number.isFinite(amount) ? amount : undefined;
+  const unitScale = item.slot === 'dish' || unitItems.has(item.id) ? 1 : 100;
+  const scales = artifactScales[item.id];
+  const priorTotal = previous.reduce((sum, roll) => sum + roll, 0);
+  return {
+    typeKey: categories[item.slot],
+    lines: item.min.map((template, index) => {
+      if (value === undefined) return '';
+      const scale = scales?.[index] ?? unitScale;
+      const format = (total: number) => translate(template.replace(number,
+        String(Math.round(total * scale * 100) / 100).replace('.', ',')));
+      const next = format(priorTotal + value);
+      if (!previous.length) return next;
+      const before = format(priorTotal).match(effectNumber)?.[0];
+      return before ? next.replace(effectNumber, (after) => before === after ? after : before + ' → ' + after) : next;
+    }).filter(Boolean),
+  };
+}

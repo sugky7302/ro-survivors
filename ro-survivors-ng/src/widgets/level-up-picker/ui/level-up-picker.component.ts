@@ -2,20 +2,21 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import {
   RUN_LEVEL_CARD_CHOICES, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS,
 } from '@entities/character';
-import { getRarityHexColor } from '@entities/item';
+import { getRarityByIndex, getRarityHexColor } from '@entities/item';
 import { getSkill } from '@entities/skill';
 import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { CHEST_PICKER_COLORS, chestCardCopy, chestItemIcon } from '../model/picker-chest-copy';
 import { PICKER_SKILL_COPY } from '../model/picker-skill-copy';
 import type { PickerChoiceView, PickerView } from '../model/picker-view';
 
-/** 原作 ml、Gw 與 h4 的升級選卡呈現。選項、重抽、放逐與專注都交給戰鬥控制器。 */
+/** 原作 ml、Gw 與 _b 的選卡呈現。所有選卡操作都交給戰鬥控制器。 */
 @Component({
   selector: 'level-up-picker',
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './level-up-picker.component.html',
-  styleUrl: './level-up-picker.component.css',
+  styleUrls: ['./level-up-picker.component.css', './level-up-picker-chest.css'],
 })
 export class LevelUpPickerComponent {
   private readonly i18n = inject(TranslateService);
@@ -26,13 +27,19 @@ export class LevelUpPickerComponent {
   readonly banish = output<number>();
   readonly focus = output<number>();
   readonly autoSelectSkills = output<void>();
+  readonly autoSelectChests = output<void>();
 
   protected readonly isLevelPicker = computed(() => {
     const source = this.picker().source;
     return !source || source === 'level' || source === 'bank';
   });
 
-  protected readonly cards = computed(() => this.picker().choices.map((choice) => this.buildCard(choice)));
+  protected readonly isChestPicker = computed(() => this.picker().source === 'chest');
+  protected readonly showAutoChests = computed(() => this.isChestPicker() && this.picker().canAutoSelectChests === true);
+
+  protected readonly cards = computed(() => this.picker().choices.map((choice) =>
+    this.isChestPicker() ? this.buildChestCard(choice) : this.buildCard(choice),
+  ));
 
   protected readonly titleKey = computed(() => {
     if (this.isLevelPicker()) return '¡Level Up!';
@@ -83,12 +90,22 @@ export class LevelUpPickerComponent {
     };
   });
 
+  protected readonly chestBar = computed(() => {
+    const bar = this.picker().chestSlots;
+    if (!this.isChestPicker() || !bar) return null;
+    const slots = bar.entries
+      .filter((slot) => slot.state !== 'hidden')
+      .map((slot) => ({ ...slot, icon: chestItemIcon(slot.itemId, slot.icon) }));
+    return { slots, count: slots.filter((slot) => slot.state === 'filled').length, capacity: bar.capacity };
+  });
+
   protected showPerk(perk: 'reroll' | 'banish' | 'focus', remaining: number): boolean {
     return (this.picker().perkLimits?.[perk] ?? remaining) > 0;
   }
 
   protected enableAutoSelect(): void {
     if (this.isLevelPicker() && this.picker().canAutoSelectSkills) this.autoSelectSkills.emit();
+    if (this.showAutoChests()) this.autoSelectChests.emit();
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -105,6 +122,28 @@ export class LevelUpPickerComponent {
     if (icon.startsWith('icons/') || icon.startsWith('items/') || icon.startsWith('runitems/')) return 'assets/' + icon;
     if (/^\d+$/.test(icon)) return 'assets/items/' + icon + '.png';
     return 'assets/icons/' + icon + '.png';
+  }
+
+  private buildChestCard(choice: PickerChoiceView) {
+    const itemId = choice.targetId ?? choice.id.split(':')[1];
+    const item = this.chestBar()?.slots.find((slot) => slot.state === 'filled' && slot.itemId === itemId);
+    const quality = getRarityByIndex(choice.rarity);
+    const copy = chestCardCopy(itemId, choice.descriptionArgs?.['value'], item?.values ?? [],
+      (key) => this.i18n.translate(key));
+    const name = this.i18n.translate(choice.titleKey);
+    const typeKey = copy?.typeKey ?? choice.subKey;
+    return {
+      ...choice,
+      icon: chestItemIcon(itemId, choice.icon),
+      isNewSkill: false,
+      badgeKey: quality.name,
+      freshKey: item ? undefined : '¡NUEVO!',
+      title: item ? name + ' +' + ((item.level ?? 0) + 1) : name,
+      subtitle: typeKey ? this.i18n.translate(typeKey) : '',
+      lines: choice.lines?.length ? choice.lines : copy?.lines ?? [],
+      color: CHEST_PICKER_COLORS[quality.index] ?? CHEST_PICKER_COLORS[0],
+      actionable: true,
+    };
   }
 
   private buildCard(choice: PickerChoiceView) {

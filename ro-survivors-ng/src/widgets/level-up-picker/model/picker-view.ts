@@ -34,6 +34,26 @@ export interface PickerSkillSlotsView {
   readonly learned: readonly PickerSkillSlotView[];
 }
 
+/** 可直接使用戰鬥 HUD 解析的欄位狀態與素材。 */
+export interface PickerRunItemSlotView {
+  readonly slot: string;
+  readonly state: 'filled' | 'empty' | 'pending' | 'locked' | 'hidden';
+  readonly nameKey: string;
+  readonly nameArgs?: Readonly<Record<string, string | number>>;
+  readonly itemId?: string | null;
+  readonly icon?: string;
+  readonly quality?: number | null;
+  readonly level?: number;
+  /** 已持有道具的各次抽選值，供精煉卡呈現前後效果。 */
+  readonly values?: readonly number[];
+}
+
+export interface PickerChestSlotsView {
+  readonly entries: readonly PickerRunItemSlotView[];
+  /** 原作在一般關卡顯示 6，無盡之塔顯示 5。 */
+  readonly capacity: number;
+}
+
 /** 三選一覆蓋層的顯示資料。 */
 export interface PickerView {
   readonly choices: readonly PickerChoiceView[];
@@ -42,8 +62,11 @@ export interface PickerView {
   readonly chestCost?: number;
   /** 戰鬥頁提供本局欄位狀態。learned 為空陣列時顯示所有空格。 */
   readonly skillSlots?: PickerSkillSlotsView;
+  readonly chestSlots?: PickerChestSlotsView;
   /** 戰鬥控制器已接線時才允許啟用自動技能。 */
   readonly canAutoSelectSkills?: boolean;
+  /** 戰鬥控制器提供自動寶箱操作時才顯示按鈕。 */
+  readonly canAutoSelectChests?: boolean;
   /** 本局的初始可用次數。用來區分未購買與次數用完。 */
   readonly perkLimits?: Readonly<Partial<Record<'reroll' | 'banish' | 'focus', number>>>;
   readonly rerollsLeft: number;
