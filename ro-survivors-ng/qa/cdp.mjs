@@ -172,6 +172,7 @@ export async function launchChrome(options = {}) {
   const {
     width = 1280,
     height = 800,
+    mobile = false,
     chromePath = findChromeBinary(),
     downloadDir: customDownloadDir,
     extraArgs = [],
@@ -306,6 +307,7 @@ export async function launchChrome(options = {}) {
       ownsDownloadDir,
       width,
       height,
+      mobile,
     });
     await controller.init();
     return controller;
@@ -322,7 +324,7 @@ export async function launchChrome(options = {}) {
 
 /** Headless Chrome 頁面控制器。 */
 export class CdpController {
-  constructor({ proc, conn, userDataDir, downloadDir, ownsDownloadDir, width, height }) {
+  constructor({ proc, conn, userDataDir, downloadDir, ownsDownloadDir, width, height, mobile = false }) {
     this.proc = proc;
     this.conn = conn;
     this.userDataDir = userDataDir;
@@ -330,6 +332,7 @@ export class CdpController {
     this.ownsDownloadDir = ownsDownloadDir;
     this.width = width;
     this.height = height;
+    this.mobile = mobile;
     this.sessionId = null;
     this.targetId = null;
     this.blockedRequests = [];
@@ -453,7 +456,7 @@ export class CdpController {
         width: this.width,
         height: this.height,
         deviceScaleFactor: 1,
-        mobile: false,
+        mobile: this.mobile,
       }),
     ]);
   }
@@ -592,11 +595,15 @@ export class CdpController {
             if ('disabled' in el && el.disabled) return null;
             if (el.getAttribute('aria-disabled') === 'true') return null;
             let rect = el.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const hit = document.elementFromPoint(cx, cy);
             const inView =
               rect.top >= 0 &&
               rect.left >= 0 &&
               rect.bottom <= window.innerHeight &&
-              rect.right <= window.innerWidth;
+              rect.right <= window.innerWidth &&
+              Boolean(hit && (el === hit || el.contains(hit)));
             if (!inView) {
               el.scrollIntoView({ block: 'center', inline: 'center' });
               rect = el.getBoundingClientRect();
@@ -715,6 +722,25 @@ export class CdpController {
     await this.keyDown(code);
     await sleep(holdMs);
     await this.keyUp(code);
+  }
+
+  /** 對 `<input type="file">` 指定本機檔案清單（透過 CDP DOM.setFileInputFiles）。 */
+  async setFileInputFiles(selector, files, options = {}) {
+    const { timeoutMs = DEFAULT_TIMEOUT_MS } = options;
+    await this.wait(
+      async () => this.evaluate((sel) => Boolean(document.querySelector(sel)), selector),
+      { timeoutMs, label: `尋找檔案輸入元素 ${selector}` },
+    );
+    await this.send('DOM.enable');
+    const { root } = await this.send('DOM.getDocument', { depth: -1 });
+    const { nodeId } = await this.send('DOM.querySelector', {
+      nodeId: root.nodeId,
+      selector,
+    });
+    if (!nodeId) {
+      throw new Error(`setFileInputFiles 失敗：找不到 ${selector}`);
+    }
+    await this.send('DOM.setFileInputFiles', { nodeId, files });
   }
 
   /** 擷取目前畫面並存成 PNG 檔。 */

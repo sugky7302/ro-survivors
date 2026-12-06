@@ -2,7 +2,7 @@
 /**
  * RO Survivors 完整遊玩驗收腳本。
  * 順序：標題 → 建角 → 角色列表 → 廣場 → 遠征隊長選關與難度 → 進入戰鬥 →
- * 升級選卡 → 開寶箱選卡 → 撿戰利品 → 撤退結算 → 回廣場確認存檔 → 角色面板 →
+ * 升級選卡 → 開寶箱選卡 → 撿戰利品 → 死亡結算 → 回廣場確認存檔 → 角色面板 →
  * 鐵匠、商店、寵物、外觀、成就、圖書館員（百科）→ 匯出存檔並檢查內容。
  */
 
@@ -247,14 +247,15 @@ async function run() {
     await cdp.wait(400);
     await checkpoint(cdp, outDir, 6, 'battle-enter');
 
-    // 透過一般 UI 暫停並「儲存並離開」，由遊戲產出合法暫停快照。
+    // 透過一般 UI 暫停並按「Salir al menú」（一般關卡可暫存時會寫出暫停快照並返回廣場）。
     currentStep = '06b-suspend-and-resume';
+    const pauseExitSel = 'pause-summary .pause-btns button:nth-of-type(3)';
     await cdp.pressKey('Escape');
-    await cdp.wait('pause-summary .panel button:nth-of-type(3)', {
+    await cdp.wait(pauseExitSel, {
       timeoutMs: 10_000,
-      label: '戰鬥暫停選單',
+      label: '戰鬥暫停選單（Salir al menú）',
     });
-    await cdp.click('pause-summary .panel button:nth-of-type(3)');
+    await cdp.click(pauseExitSel);
     await cdp.wait('app-town canvas.town-canvas', { timeoutMs: 15_000 });
     await cdp.wait('plaza-hud button[data-npc="captain"]', { timeoutMs: 10_000 });
 
@@ -347,18 +348,67 @@ async function run() {
     }
     await cdp.wait('dialog.drop-reveal[open]', { hidden: true, timeoutMs: 10_000 });
 
-    // 10. 撤退結算（Esc 暫停 → 結束並離開 → 檢視結算畫面 → 返回普隆德拉）
+    // 10. 陣亡結算（暫停按 Salir al menú 產出快照 → 把快照改為 hp=1 並在身旁放敵人 → 續戰讓角色死亡進入結算 → 按 Volver al personaje）
     currentStep = '10-battle-summary';
     await cdp.pressKey('Escape');
-    await cdp.wait('pause-summary .panel button:last-of-type', { timeoutMs: 10_000 });
-    await cdp.click('pause-summary .panel button:last-of-type');
-    await cdp.wait('pause-summary [data-testid="summary-loot"]', {
-      timeoutMs: 15_000,
-      label: '戰鬥結算戰利品清單',
+    await cdp.wait(pauseExitSel, { timeoutMs: 10_000, label: '第二次暫停選單（Salir al menú）' });
+    await cdp.click(pauseExitSel);
+    await cdp.wait('app-town canvas.town-canvas', { timeoutMs: 15_000 });
+    await cdp.wait('plaza-hud button[data-npc="captain"]', { timeoutMs: 10_000 });
+
+    const patchedDeath = await cdp.evaluate((key) => {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const snap = JSON.parse(raw);
+      const px = snap.player.x;
+      const py = snap.player.y;
+      // 清除殘留拾取物與待處理選卡，並拉高升級門檻避免死亡前因升級回血並暫停戰鬥。
+      snap.hp = 1;
+      snap.exp = 0;
+      snap.expNext = 999999;
+      snap.pendingLevelUps = 0;
+      snap.skillDeityPending = 0;
+      snap.hand = null;
+      snap.pickups = [];
+      snap.bosses = [
+        { id: 'mastering', x: px, y: py, hp: 52000, maxHp: 52000, enraged: true },
+        { id: 'mastering', x: px + 10, y: py, hp: 52000, maxHp: 52000, enraged: true },
+        { id: 'mastering', x: px - 10, y: py, hp: 52000, maxHp: 52000, enraged: true },
+      ];
+      localStorage.setItem(key, JSON.stringify(snap));
+      return { hp: snap.hp, expNext: snap.expNext, bosses: snap.bosses.length };
+    }, snapshotKey);
+    assert.ok(patchedDeath, `第二次暫停後應寫入暫停快照 ${snapshotKey}`);
+
+    await cdp.click('plaza-hud button[data-npc="captain"]');
+    await cdp.wait('ro-stage-select-dialog button[data-action="depart"]', { timeoutMs: 10_000 });
+    await cdp.click('ro-stage-select-dialog button[data-action="depart"]');
+    await cdp.wait('dialog.town-dialog[open] .resume-actions button:first-of-type', {
+      timeoutMs: 10_000,
+      label: '續戰確認視窗（觸發死亡結算）',
     });
+    await cdp.click('dialog.town-dialog[open] .resume-actions button:first-of-type');
+
+    await cdp.wait(
+      async () => {
+        if (await cdp.visible('pause-summary [data-testid="summary-loot"]')) return true;
+        // 防禦性處理：若途中仍觸發升級／寶箱選卡或掉落揭曉，立即關閉以免暫停戰鬥迴圈。
+        if (await cdp.visible('level-up-picker .pk-card')) {
+          await cdp.click('level-up-picker .pk-card', { index: 0 }).catch(() => {});
+        } else if (await cdp.visible('dialog.drop-reveal[open] .dr-get')) {
+          await cdp.click('dialog.drop-reveal[open] .dr-get').catch(() => {});
+        }
+        return false;
+      },
+      {
+        timeoutMs: 25_000,
+        intervalMs: 150,
+        label: '戰鬥死亡結算戰利品清單',
+      },
+    );
     await cdp.wait(200);
     await checkpoint(cdp, outDir, 10, 'battle-summary');
-    await cdp.click('pause-summary .panel > button:last-of-type');
+    await cdp.click('pause-summary .summary-window [roWindowFooter] button');
 
     // 11. 回廣場確認存檔
     currentStep = '11-plaza-saved';

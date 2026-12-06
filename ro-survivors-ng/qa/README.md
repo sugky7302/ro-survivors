@@ -5,8 +5,10 @@
 ## 檔案說明
 
 - `serve.py`：僅綁定 `127.0.0.1` 的靜態 HTTP 伺服器，將 `/assets/*` 對應到 `../ro-survivors-frontend-2026-12-02/assets/`、將 `/splash/*` 對應到 `../ro-survivors-frontend-2026-12-02/splash/`，並把 SPA 路由（`town`、`battle`、`characters`、`talents`、`credits`、`legal`）回退至 `index.html`。
-- `cdp.mjs`：以 Node 內建 `WebSocket` 與 Chrome DevTools Protocol 啟動並控制 headless Chrome（使用暫時設定檔），封鎖並記錄所有 `127.0.0.1` 以外的請求，收集 `console` / 未捕捉例外錯誤，並提供 `goto`、`click`、`fill`、`visible`、`check`、`wait`、`evaluate`、`screenshot`、`download` 與鍵盤操作。
+- `serve-original.py`：僅綁定 `127.0.0.1` 的原作靜態伺服器，提供整個 `../ro-survivors-frontend-2026-12-02/` 目錄供並排畫面比對使用。
+- `cdp.mjs`：以 Node 內建 `WebSocket` 與 Chrome DevTools Protocol 啟動並控制 headless Chrome（使用暫時設定檔），封鎖並記錄所有 `127.0.0.1` 以外的請求，收集 `console` / 未捕捉例外錯誤，並提供 `goto`、`click`、`fill`、`visible`、`check`、`wait`、`evaluate`、`setFileInputFiles`、`screenshot`、`download` 與鍵盤操作。
 - `play-through.mjs`：完整遊玩驗收腳本，依序驗證標題、建角、角色列表、廣場、遠征隊長選關與難度、戰鬥、升級選卡、開寶箱選卡、拾取戰利品、撤退結算、回廣場確認存檔、角色面板、廣場各 NPC（鐵匠、商店、寵物、外觀、成就、圖書館員百科）以及匯出存檔內容。每個檢查點都會截圖並檢查 console errors，最後斷言零對外請求與零 console errors。
+- `compare-screens.mjs`：原作與新版畫面並排比對腳本。自動啟動 `serve-original.py` 與 `serve.py`，於 `1280×800` 與 `390×844`、`es` 與 `zh-TW` 下匯入同一份 `ro-survivors-save` v1 存檔，依序拍攝所有主要畫面並合成左原作、右新版的 PNG。
 
 ## 執行需求
 
