@@ -122,7 +122,7 @@ import { TalentsTabComponent } from './talents-tab.component';
         <div class="bar exp cp-exp">
           <div [style.width.%]="baseExpPct()"></div>
         </div>
-        <div class="muted exp-text">{{ character().exp }} / {{ baseExpNeeded() }}</div>
+        <div class="muted exp-text">{{ baseExpText() }}</div>
         <div
           class="points-pill"
           [class.none]="statPointsLeft() === 0"
@@ -135,7 +135,7 @@ import { TalentsTabComponent } from './talents-tab.component';
         <div class="bar exp job cp-exp">
           <div [style.width.%]="jobExpPct()"></div>
         </div>
-        <div class="muted exp-text">{{ character().jobExp }} / {{ jobExpNeeded() }}</div>
+        <div class="muted exp-text">{{ jobExpText() }}</div>
         <div
           class="points-pill"
           [class.none]="talentPointsLeft() === 0"
@@ -155,6 +155,9 @@ import { TalentsTabComponent } from './talents-tab.component';
           <span>{{ 'Gearscore' | translate }}</span>
           <b>{{ totalGearScore() }}</b>
         </div>
+        <button type="button" roButton size="small" data-testid="open-presets" (click)="presetsOpen.set(true)">
+          {{ 'Kafra de presets' | translate }}
+        </button>
       </div>
 
       <div class="cp-tab-body">
@@ -243,15 +246,8 @@ import { TalentsTabComponent } from './talents-tab.component';
       }
 
       <div roWindowFooter class="btn-row pad cp-foot">
-        <button type="button" roButton (click)="backRequested.emit()">
-          {{ 'Cambiar personaje' | translate }}
-        </button>
-        <span class="spacer"></span>
-        <button type="button" roButton data-testid="open-presets" (click)="presetsOpen.set(true)">
-          {{ 'Kafra de presets' | translate }}
-        </button>
-        <button type="button" roButton variant="primary" (click)="closed.emit()">
-          {{ 'Cerrar' | translate }}
+        <button type="button" roButton (click)="closed.emit()">
+          {{ 'Volver a Prontera' | translate }}
         </button>
       </div>
     </ro-window>
@@ -320,7 +316,8 @@ import { TalentsTabComponent } from './talents-tab.component';
     }
 
     .exp-text {
-      font-size: var(--fs-xs);
+      font-size: var(--fs-sm);
+      font-weight: 800;
       color: var(--ro-muted);
       white-space: nowrap;
     }
@@ -437,11 +434,13 @@ export class CharacterPanelComponent {
   }));
 
   readonly panelTitle = computed(
-    () => `${this.i18n.translate('Personaje')} · ${this.character().name}`,
+    () => `${this.character().name} · ${this.jobDisplayName(this.character())}`,
   );
 
   readonly baseExpNeeded = computed(() => Math.max(1, baseExperienceToNext(this.character().level)));
   readonly jobExpNeeded = computed(() => Math.max(1, jobExperienceToNext(this.character().jobLevel)));
+  readonly baseExpText = computed(() => `${this.character().exp} / ${this.baseExpNeeded()} EXP`);
+  readonly jobExpText = computed(() => `${this.character().jobExp} / ${this.jobExpNeeded()} EXP`);
   readonly baseExpPct = computed(() =>
     Math.min(100, Math.round((this.character().exp / this.baseExpNeeded()) * 100)),
   );

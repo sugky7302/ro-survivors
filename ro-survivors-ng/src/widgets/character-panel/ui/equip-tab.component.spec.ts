@@ -1,0 +1,103 @@
+import { TestBed } from '@angular/core/testing';
+import { normalizeAccountStash } from '@entities/account-stash';
+import { createCharacter, initialStats } from '@entities/character';
+import { AssetManifestService } from '@shared/lib/assets';
+import { describe, expect, it } from 'vitest';
+import { EquipTabComponent } from './equip-tab.component';
+
+function makeChar() {
+  return createCharacter(
+    {
+      name: 'Knightly',
+      slot: 0,
+      job: 'swordsman',
+      look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
+      stats: initialStats(),
+    },
+    { id: 'c1', createdAt: 1000, characters: [] },
+  );
+}
+
+function setup() {
+  TestBed.configureTestingModule({
+    providers: [{
+      provide: AssetManifestService,
+      useValue: { manifest: () => null, load: () => Promise.reject(new Error('no manifest')), base: () => '' },
+    }],
+  });
+  const fixture = TestBed.createComponent(EquipTabComponent);
+  const character = { ...makeChar(), equipped: { weapon: 'w1' } };
+  const stash = normalizeAccountStash({
+    inventory: [
+      { uid: 'w1', itemId: 1104, refine: 3, cards: [4001, null], quality: 2,
+        affixes: [{ stat: 'str', value: 3 }, { stat: 'crit', value: 0.02 }] },
+      { uid: 'w2', itemId: 1105, refine: 0, cards: [], quality: 0 },
+      { uid: 'a1', itemId: 2302, refine: 0, cards: [], quality: 0 },
+    ],
+  });
+  fixture.componentRef.setInput('character', character);
+  fixture.componentRef.setInput('stash', stash);
+  fixture.detectChanges();
+  return { fixture, character, stash };
+}
+
+describe('ro-equip-tab 原作裝備分頁', () => {
+  it('欄位順序：左 5 格與右 5 格與原作 z() 一致', () => {
+    const { fixture } = setup();
+    const component = fixture.componentInstance;
+    expect(component.leftSlots().map((s) => s.id)).toEqual([
+      'head_top', 'head_mid', 'armor', 'garment', 'acc1',
+    ]);
+    expect(component.rightSlots().map((s) => s.id)).toEqual([
+      'head_low', 'weapon', 'shield', 'shoes', 'acc2',
+    ]);
+  });
+
+  it('未選取時比較欄顯示提示文字', () => {
+    const { fixture } = setup();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(fixture.componentInstance.comparedCandidate()).toBeNull();
+    expect(root.querySelector('.cmp-hint')?.textContent).toContain(
+      'Pasa el ratón por un objeto de la lista (o tócalo) para ver qué ganas y qué pierdes.',
+    );
+  });
+
+  it('「此欄位」標題帶數量，且只列出可裝進目前欄位的物品', () => {
+    const { fixture } = setup();
+    const component = fixture.componentInstance;
+    component.selectedSlot.set('weapon');
+    fixture.detectChanges();
+
+    const candidates = component.candidates();
+    expect(candidates.length).toBe(2); // 兩把武器；護甲被排除
+    expect(candidates.every((c) => c.gear.itemId !== 2302)).toBe(true);
+
+    const root: HTMLElement = fixture.nativeElement;
+    const listTitle = Array.from(root.querySelectorAll('.box-title'))[2];
+    expect(listTitle?.textContent).toContain('Para esta ranura');
+    expect(listTitle?.textContent).toContain('(2)');
+  });
+
+  it('詳細欄顯示詞綴（★ 主要詞綴）與卡槽 ◇／已填', () => {
+    const { fixture } = setup();
+    const component = fixture.componentInstance;
+    component.selectedSlot.set('weapon');
+    fixture.detectChanges();
+
+    const gear = component.currentEquippedGear()!;
+    expect(gear.uid).toBe('w1');
+
+    const lines = component.affixLines(gear);
+    expect(lines.some((l) => l.starred && l.text.includes('STR'))).toBe(true);
+    expect(lines.some((l) => !l.starred && l.text.includes('Crítico'))).toBe(true);
+
+    const slots = component.cardSlots(gear);
+    expect(slots).toHaveLength(2);
+    expect(slots[0]?.filled).toBe(true);
+    expect(slots[1]?.filled).toBe(false);
+
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.card-slot.filled')).toBeTruthy();
+    expect(root.querySelectorAll('.card-slot').length).toBe(2);
+  });
+});

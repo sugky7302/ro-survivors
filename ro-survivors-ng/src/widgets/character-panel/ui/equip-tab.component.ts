@@ -1,6 +1,8 @@
 /**
  * 角色面板 — 裝備分頁（#cp-tab-equip）。
- * 3 欄佈局（左 5 格裝備、中紙娃娃預覽與一鍵全卸、右 5 格裝備）+ 下方當前裝備／比較／候選裝備清單。
+ * 對齊原作 main-B5fPZH1M.js 的 `z()` / `D()` / `R()`：
+ * 左 5 格（頭頂、頭中、護甲、披肩、飾品）、右 5 格（頭下、武器、盾牌、鞋子、飾品）、
+ * 中間只有紙娃娃；下方為「當前裝備（部位 · 已裝備）／比較／此欄位 (n)」。
  */
 
 import {
@@ -13,43 +15,50 @@ import {
   signal,
 } from '@angular/core';
 import type { AccountStash, GearInstance } from '@entities/account-stash';
+import { getCardArtworkId } from '@entities/card';
 import type { Character } from '@entities/character';
 import type { WornCosmetics } from '@entities/cosmetics';
-import { getJob } from '@entities/job';
-import { CharacterPaperdollComponent } from '@features/manage-cosmetics';
 import {
-  EQUIPMENT_SLOTS,
   canEquipInSlot,
   computeRefinedBaseStats,
   formatItemDisplayName,
   getCardSlotCount,
+  getEffectiveItemTier,
   getEquipmentById,
   getRarityByIndex,
+  isPrimaryAffixStat,
   type EquipmentSlotId,
   type GearAffix,
 } from '@entities/item';
-import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
+import { getSkill } from '@entities/skill';
+import {
+  AssetManifestService,
+  resolveManifestCardImageUrl,
+  resolveManifestItemIconUrl,
+} from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
+import { CharacterPaperdollComponent } from '@features/manage-cosmetics';
 import {
   canJobEquipItem,
   computeGearInstanceScore,
   findOtherHolderName,
 } from '../model/character-panel.rules';
 
+/** 原作 z()：左欄與右欄的欄位順序。 */
 const LEFT_SLOT_IDS: readonly EquipmentSlotId[] = [
   'head_top',
   'head_mid',
-  'head_low',
   'armor',
   'garment',
+  'acc1',
 ];
 
 const RIGHT_SLOT_IDS: readonly EquipmentSlotId[] = [
+  'head_low',
   'weapon',
   'shield',
   'shoes',
-  'acc1',
   'acc2',
 ];
 
@@ -65,6 +74,21 @@ const SLOT_LABELS_ES: Readonly<Record<EquipmentSlotId, string>> = {
   acc1: 'Accesorio',
   acc2: 'Accesorio',
 };
+
+/** 原作 formatAffixDetail 的詞綴標籤（西班牙來源鍵）。 */
+const AFFIX_LABEL_KEYS: Readonly<Record<string, string>> = {
+  str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK',
+  crit: 'Crítico', pierce: 'Perforación', cd: 'Celeridad', area: 'Área',
+  hp: 'HP máximo', armor: 'Armadura', spd: 'Velocidad', flee: 'Evasión',
+  discovery: 'Descubrimiento', basic: 'Ataque básico',
+  dmg: 'Daño', cast: 'Vel. de casteo', regen: 'Regeneración',
+  pickup: 'Alcance de recogida', exp: 'Experiencia', zeny: 'Zeny', dodge: 'Esquiva',
+};
+
+const AFFIX_PERCENT_STATS = new Set<string>([
+  'crit', 'pierce', 'cd', 'area', 'spd', 'flee', 'discovery',
+  'dmg', 'cast', 'exp', 'zeny', 'dodge',
+]);
 
 interface SlotCardVm {
   readonly id: EquipmentSlotId;
@@ -87,6 +111,16 @@ interface CandidateGearVm {
   readonly diff: number;
   readonly holder: string | null;
   readonly isEquippedHere: boolean;
+}
+
+interface CardSlotVm {
+  readonly filled: boolean;
+  readonly imageUrl: string | null;
+}
+
+interface AffixLine {
+  readonly text: string;
+  readonly starred: boolean;
 }
 
 @Component({
@@ -126,24 +160,10 @@ interface CandidateGearVm {
       </div>
 
       <div class="equip-center">
-        <div class="avatar-stage">
-          <div class="avatar-name">{{ character().name }}</div>
-          <div class="avatar-job">{{ jobName() | translate }}</div>
-          <button class="avatar-turn" type="button" [attr.aria-label]="'Clic para girar' | translate" (click)="rotateAvatar()">
-            <ro-character-paperdoll [character]="character()" [inventory]="stash().inventory"
-              [worn]="wornCosmetics()" [direction]="avatarDirection()" />
-          </button>
-        </div>
-        @if (hasAnyEquipped()) {
-          <button
-            type="button"
-            roButton
-            size="small"
-            (click)="stripAll.emit()"
-          >
-            {{ 'Quitar' | translate }} ({{ equippedCount() }})
-          </button>
-        }
+        <button class="avatar-turn" type="button" [attr.aria-label]="'Clic para girar' | translate" (click)="rotateAvatar()">
+          <ro-character-paperdoll [character]="character()" [inventory]="stash().inventory"
+            [worn]="wornCosmetics()" [direction]="avatarDirection()" />
+        </button>
         @if (equippedCardCount(); as count) {
           <button type="button" roButton size="small" data-testid="strip-equipped-cards"
             (click)="stripEquippedCards.emit(count)">
@@ -185,106 +205,118 @@ interface CandidateGearVm {
 
     <div class="eq-work">
       <div class="inv-box">
-        <div class="box-title">{{ selectedSlotLabelKey() | translate }}</div>
+        <div class="box-title">{{ selectedSlotLabelKey() | translate }} · {{ 'Equipado' | translate }}</div>
         @if (currentEquippedGear(); as eq) {
-          <div class="gear-detail">
-            <div class="gear-head">
-              <b [class]="rarityClsOf(eq)">{{ displayName(eq) }}</b>
-              <span class="gs-pill">GS {{ scoreOf(eq) }}</span>
-            </div>
-            <div class="gear-stats">{{ baseStatsSummary(eq) }}</div>
-            <div class="gear-cards">
-              {{ 'Cartas' | translate }}: {{ filledCardCount(eq) }}/{{ maxCardSlots(eq) }}
-            </div>
-            <div class="gear-actions">
-              <button
-                type="button"
-                roButton
-                size="small"
-                (click)="unequipSlot.emit(selectedSlot())"
-              >
-                {{ 'Quitar' | translate }}
-              </button>
-              @if (maxCardSlots(eq) > 0) {
-                <button
-                  type="button"
-                  roButton
-                  size="small"
-                  variant="primary"
-                  (click)="openSocketCards.emit(eq.uid)"
-                >
-                  {{ 'Encajar cartas' | translate }}
-                </button>
+          <div class="eq-item">
+            <img class="big" [src]="itemIcon(eq.itemId) ?? ''" alt="" />
+            <div class="eq-info">
+              <div class="eq-name">
+                <b [class]="rarityClsOf(eq)">{{ displayName(eq) }}</b>
+                <span class="gs">GS <b>{{ scoreOf(eq) }}</b></span>
+              </div>
+              <span class="muted">{{ metaText(eq) }}</span>
+              @if (affixLines(eq); as lines) {
+                <ul class="bon-list">
+                  @for (line of lines; track $index) {
+                    <li [class.primary]="line.starred">{{ line.starred ? '★ ' : '' }}{{ line.text }}</li>
+                  }
+                </ul>
               }
+              <div class="base-stats">{{ baseStatsSummary(eq) }}</div>
+              @if (cardSlots(eq); as slots) {
+                <div class="card-slots click" (click)="openSocketCards.emit(eq.uid)">
+                  @for (slot of slots; track $index) {
+                    @if (slot.filled) {
+                      <div class="card-slot filled">
+                        @if (slot.imageUrl) {
+                          <img [src]="slot.imageUrl" alt="" />
+                        } @else {
+                          ◆
+                        }
+                      </div>
+                    } @else {
+                      <div class="card-slot">◇</div>
+                    }
+                  }
+                </div>
+              }
+              <div class="gear-actions">
+                @if (maxCardSlots(eq) > 0) {
+                  <button type="button" roButton size="small" variant="primary" (click)="openSocketCards.emit(eq.uid)">
+                    {{ 'Añadir cartas' | translate }}
+                  </button>
+                }
+                @if (filledCardCount(eq) > 0) {
+                  <button type="button" roButton size="small" (click)="stripEquippedCards.emit(filledCardCount(eq))">
+                    {{ 'Quitar cartas' | translate }}
+                  </button>
+                }
+                <button type="button" roButton size="small" (click)="unequipSlot.emit(selectedSlot())">
+                  {{ 'Quitar' | translate }}
+                </button>
+              </div>
             </div>
           </div>
         } @else {
-          <div class="muted-empty">—</div>
+          <div class="empty-note">{{ 'Nada equipado en esta ranura.' | translate }}</div>
         }
       </div>
 
       <div class="inv-box">
         <div class="box-title">{{ 'Comparación' | translate }}</div>
         @if (comparedCandidate(); as cand) {
-          <div class="gear-detail">
-            <div class="gear-head">
-              <b [class]="cand.rarityCls">{{ cand.name }}</b>
-              <span
-                class="diff-pill"
-                [class.pos]="cand.diff > 0"
-                [class.neg]="cand.diff < 0"
-              >
-                {{ cand.diff > 0 ? '+' : '' }}{{ cand.diff }}
-              </span>
-            </div>
-            <div class="gear-stats">{{ baseStatsSummary(cand.gear) }}</div>
-            <div class="gear-actions">
-              <button
-                type="button"
-                roButton
-                size="small"
-                variant="primary"
-                [disabled]="!!cand.holder || cand.isEquippedHere"
-                (click)="equipItem.emit({ uid: cand.gear.uid, slotId: selectedSlot() })"
-              >
-                {{ 'Equipar' | translate }}
-              </button>
-            </div>
+          <div class="cmp-head">
+            {{ 'Si cambias por' | translate }}
+            <b [class]="cand.rarityCls">{{ cand.name }}</b>
+            <span class="diff-pill" [class.pos]="cand.diff > 0" [class.neg]="cand.diff < 0">
+              {{ cand.diff > 0 ? '+' : '' }}{{ cand.diff }}
+            </span>
           </div>
+          <div class="base-stats">{{ baseStatsSummary(cand.gear) }}</div>
         } @else {
-          <div class="muted-empty">—</div>
+          <div class="cmp-hint">
+            {{ 'Pasa el ratón por un objeto de la lista (o tócalo) para ver qué ganas y qué pierdes.' | translate }}
+          </div>
         }
       </div>
 
       <div class="inv-box">
-        <div class="box-title">{{ 'Inventario' | translate }} ({{ candidates().length }})</div>
+        <div class="box-title">{{ 'Para esta ranura' | translate }} ({{ candidates().length }})</div>
         <div class="cand-list">
           @for (cand of candidates(); track cand.gear.uid) {
-            <button
-              type="button"
-              class="cand-row"
+            <div
+              class="cand"
+              [class]="'q' + (cand.gear.quality ?? 0)"
               [class.sel]="hoveredCandidateUid() === cand.gear.uid"
-              [disabled]="!!cand.holder"
+              [class.worn]="!!cand.holder"
               (mouseenter)="hoveredCandidateUid.set(cand.gear.uid)"
               (focus)="hoveredCandidateUid.set(cand.gear.uid)"
               (click)="onCandidateClick(cand)"
             >
-              <span class="cand-ico">
+              <div class="ico">
                 @if (cand.iconUrl) {
                   <img [src]="cand.iconUrl" alt="" />
                 }
-              </span>
-              <span class="cand-name" [class]="cand.rarityCls">{{ cand.name }}</span>
-              <span
-                class="cand-diff"
-                [class.pos]="cand.diff > 0"
-                [class.neg]="cand.diff < 0"
-              >
-                {{ cand.score }}
-              </span>
-            </button>
+              </div>
+              <div class="cand-info">
+                <b [class]="cand.rarityCls">{{ cand.name }}</b>
+                <small>{{ cand.holder ? ('lo lleva {who}' | translate: { who: cand.holder }) : (selectedSlotLabelKey() | translate) }}</small>
+              </div>
+              <div class="cand-side">
+                <span class="gs">GS <b>{{ cand.score }}</b>
+                  @if (cand.diff !== 0) {
+                    <i [class]="cand.diff > 0 ? 'up' : 'down'">{{ cand.diff > 0 ? '▲' : '▼' }}{{ cand.diff > 0 ? cand.diff : -cand.diff }}</i>
+                  }
+                </span>
+                @if (!cand.holder) {
+                  <button type="button" roButton size="small" class="cand-eq" (click)="onEquipCandidate(cand)">
+                    {{ 'Equipar' | translate }}
+                  </button>
+                }
+              </div>
+            </div>
           } @empty {
-            <div class="muted-empty">—</div>
+            <div class="empty-note">{{ 'No tienes nada para esta ranura.' | translate }}</div>
           }
         </div>
       </div>
@@ -401,28 +433,7 @@ interface CandidateGearVm {
       border: 1px solid var(--ro-line);
     }
 
-    .avatar-stage {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .avatar-turn { border:0; background:transparent; padding:0; max-width:100%; }
-
-    .avatar-name {
-      font-weight: 900;
-      color: var(--ro-blue-3);
-      font-size: var(--fs-md);
-    }
-
-    .avatar-job {
-      font-size: var(--fs-xs);
-      color: var(--ro-muted);
-      font-weight: 800;
-    }
-
+    .avatar-turn { border: 0; background: transparent; padding: 0; max-width: 100%; }
 
     .eq-work {
       display: grid;
@@ -449,43 +460,115 @@ interface CandidateGearVm {
       padding-bottom: 4px;
     }
 
-    .gear-detail {
+    .eq-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .eq-item .big {
+      width: 40px;
+      height: 40px;
+      padding: 6px;
+      box-sizing: content-box;
+      image-rendering: pixelated;
+      flex: none;
+      background: var(--ro-slot);
+      border: 1px solid var(--ro-slot-border);
+      border-radius: 12px;
+    }
+
+    .eq-info {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       font-size: var(--fs-sm);
     }
 
-    .gear-head {
+    .eq-name {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      gap: 4px 8px;
     }
 
-    .gs-pill,
-    .diff-pill {
-      font-size: var(--fs-xs);
+    .eq-name b {
       font-weight: 900;
-      padding: 1px 7px;
-      border-radius: 999px;
+    }
+
+    .gs {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 0 7px;
+      border-radius: 8px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--ro-muted);
       background: var(--ro-panel-2);
+      border: 1px solid var(--ro-line);
+      white-space: nowrap;
     }
 
-    .diff-pill.pos,
-    .cand-diff.pos {
-      color: var(--ro-green);
+    .gs i.up { color: var(--ro-green); font-style: normal; font-weight: 900; }
+    .gs i.down { color: var(--ro-red); font-style: normal; font-weight: 900; }
+
+    .muted {
+      color: var(--ro-muted);
+      font-size: var(--fs-xs);
     }
 
-    .diff-pill.neg,
-    .cand-diff.neg {
-      color: var(--ro-red);
-    }
-
-    .gear-stats,
-    .gear-cards {
+    .bon-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
       font-size: var(--fs-xs);
       color: var(--ro-muted);
+    }
+
+    .bon-list li.primary {
+      color: var(--ro-blue-3);
+      font-weight: 800;
+    }
+
+    .base-stats {
+      margin-top: 2px;
+      font-weight: 800;
+      color: #2f5fbf;
+      font-size: var(--fs-xs);
+    }
+
+    .card-slots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .card-slots.click { cursor: pointer; }
+
+    .card-slot {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #b8c2dc;
+      border-radius: 5px;
+      background: var(--ro-panel-2);
+      color: var(--ro-muted);
+      font-size: 13px;
+    }
+
+    .card-slot.filled {
+      border-style: solid;
+      background: #fff;
+    }
+
+    .card-slot img {
+      width: 20px;
+      height: 20px;
+      image-rendering: pixelated;
     }
 
     .gear-actions {
@@ -494,64 +577,117 @@ interface CandidateGearVm {
       flex-wrap: wrap;
     }
 
+    .cmp-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: var(--fs-sm);
+    }
+
+    .cmp-hint {
+      color: var(--ro-muted);
+      font-size: var(--fs-sm);
+    }
+
+    .diff-pill {
+      font-size: var(--fs-xs);
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--ro-panel-2);
+    }
+
+    .diff-pill.pos { color: var(--ro-green); }
+    .diff-pill.neg { color: var(--ro-red); }
+
     .cand-list {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 220px;
+      max-height: 260px;
       overflow-y: auto;
     }
 
-    .cand-row {
-      display: flex;
+    .cand {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
       align-items: center;
-      gap: 6px;
-      padding: 4px 6px;
-      border-radius: 8px;
-      border: 1px solid var(--ro-line);
-      background: var(--ro-panel);
+      gap: 8px;
+      padding: 4px 6px 4px 4px;
       cursor: pointer;
-      font: inherit;
-      font-size: var(--fs-xs);
+      background: #fff;
+      border: 1px solid var(--ro-line);
+      border-left-width: 3px;
+      border-radius: 10px;
       text-align: left;
     }
 
-    .cand-row:hover,
-    .cand-row.sel {
+    .cand:hover,
+    .cand.sel {
       border-color: var(--ro-blue-1);
-      background: #eef3ff;
+      box-shadow: 0 0 0 2px #6f8fd840;
     }
 
-    .cand-ico {
-      width: 24px;
-      height: 24px;
-      display: inline-flex;
+    .cand.sel { background: #f1f5ff; }
+    .cand.worn { opacity: 0.55; cursor: default; }
+
+    .cand.q1 { border-left-color: #3cc25c; }
+    .cand.q2 { border-left-color: #4a82e6; }
+    .cand.q3 { border-left-color: #a050e0; }
+    .cand.q4 { border-left-color: #f08a20; }
+    .cand.q5 { border-left-color: #e0394f; }
+
+    .cand .ico {
+      width: 32px;
+      height: 32px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      flex: none;
+      background: var(--ro-slot);
+      border: 1px solid var(--ro-slot-border);
+      border-radius: 8px;
     }
 
-    .cand-ico img {
-      width: 20px;
-      height: 20px;
+    .cand .ico img {
+      width: 24px;
+      height: 24px;
       image-rendering: pixelated;
     }
 
-    .cand-name {
-      flex: 1;
-      font-weight: 800;
-      white-space: nowrap;
+    .cand-info {
+      min-width: 0;
+    }
+
+    .cand-info b,
+    .cand-info small {
+      display: block;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .cand-diff {
-      font-weight: 900;
-    }
-
-    .muted-empty {
-      color: var(--ro-muted);
+    .cand-info b {
+      font-weight: 800;
       font-size: var(--fs-sm);
+    }
+
+    .cand-info small {
+      color: var(--ro-muted);
+      font-size: var(--fs-xs);
+    }
+
+    .cand-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .empty-note {
+      color: #9ba6c2;
+      font-size: var(--fs-sm);
+      padding: 4px;
     }
 
     .r0 { color: #39445e; }
@@ -595,18 +731,11 @@ export class EquipTabComponent {
   readonly hoveredCandidateUid = signal<string | null>(null);
 
   readonly avatarDirection = signal(0);
-  readonly jobName = computed(() => {
-    const character = this.character();
-    const job = getJob(character.promotion ?? character.job);
-    return (character.look.gender === 'f' ? job?.nameF : undefined) ?? job?.name ?? character.job;
-  });
 
   rotateAvatar(): void {
     this.avatarDirection.update((direction) => (direction + 1) % 8);
   }
 
-  readonly equippedCount = computed(() => Object.keys(this.character().equipped).length);
-  readonly hasAnyEquipped = computed(() => this.equippedCount() > 0);
   readonly equippedCardCount = computed(() => {
     const equipped = new Set(Object.values(this.character().equipped));
     return this.stash().inventory.reduce((count, gear) =>
@@ -691,7 +820,7 @@ export class EquipTabComponent {
       const found = list.find((c) => c.gear.uid === hover);
       if (found) return found;
     }
-    return list.find((c) => !c.isEquippedHere) ?? list[0] ?? null;
+    return null;
   });
 
   selectSlot(slotId: EquipmentSlotId): void {
@@ -708,11 +837,20 @@ export class EquipTabComponent {
 
   onCandidateClick(cand: CandidateGearVm): void {
     this.hoveredCandidateUid.set(cand.gear.uid);
-    if (!cand.holder && !cand.isEquippedHere) {
-      this.equipItem.emit({ uid: cand.gear.uid, slotId: this.selectedSlot() });
-    } else if (cand.isEquippedHere) {
+    if (cand.isEquippedHere) {
       this.readGear.emit(cand.gear.uid);
     }
+  }
+
+  onEquipCandidate(cand: CandidateGearVm): void {
+    if (!cand.holder && !cand.isEquippedHere) {
+      this.equipItem.emit({ uid: cand.gear.uid, slotId: this.selectedSlot() });
+    }
+  }
+
+  itemIcon(itemId: number): string | null {
+    const manifest = this.manifestService.manifest();
+    return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
   }
 
   displayName(gear: GearInstance): string {
@@ -739,14 +877,68 @@ export class EquipTabComponent {
     return getCardSlotCount(gear.itemId, gear.quality ?? 0);
   }
 
+  metaText(gear: GearInstance): string {
+    const def = getEquipmentById(gear.itemId);
+    const quality = this.i18n.translate(getRarityByIndex(gear.quality ?? 0).name);
+    const tier = def?.starter ? '' : `Tier ${getEffectiveItemTier(gear)} · `;
+    const slot = this.i18n.translate(this.selectedSlotLabelKey());
+    const rare = def?.rare ? ` · ★ ${this.i18n.translate('raro')}` : '';
+    const starter = def?.starter ? ` · ${this.i18n.translate('equipo inicial')}` : '';
+    return `${quality} · ${tier}${slot}${rare}${starter}`;
+  }
+
   baseStatsSummary(gear: GearInstance): string {
     const s = computeRefinedBaseStats(gear);
     const parts: string[] = [];
-    if (s.atk > 0) parts.push(`ATK ${s.atk}`);
-    if (s.matk > 0) parts.push(`MATK ${s.matk}`);
-    if (s.def > 0) parts.push(`DEF ${s.def}`);
+    if (s.atk > 0) parts.push(`+${s.atk} ATK`);
+    if (s.matk > 0) parts.push(`+${s.matk} MATK`);
+    if (s.def > 0) parts.push(`DEF ${Number.isInteger(s.def) ? s.def : s.def.toFixed(1)}`);
     return parts.join(' · ') || '—';
   }
 
-  readonly allSlotCount = EQUIPMENT_SLOTS.length;
+  private primaryAffixStat(affixes: readonly GearAffix[] | undefined): string | null {
+    let best: GearAffix | null = null;
+    for (const affix of affixes ?? []) {
+      if (isPrimaryAffixStat(affix.stat) && (!best || affix.value > best.value)) {
+        best = affix;
+      }
+    }
+    return best?.stat ?? null;
+  }
+
+  affixLines(gear: GearInstance): AffixLine[] {
+    const lines: AffixLine[] = [];
+    const def = getEquipmentById(gear.itemId);
+    for (const bonus of def?.bonuses ?? []) {
+      lines.push({ text: this.i18n.translate(bonus.text), starred: false });
+    }
+    const primary = this.primaryAffixStat(gear.affixes as readonly GearAffix[] | undefined);
+    for (const affix of gear.affixes as readonly GearAffix[] | undefined ?? []) {
+      lines.push({ text: this.formatAffix(affix), starred: affix.stat === primary });
+    }
+    return lines;
+  }
+
+  private formatAffix(affix: GearAffix): string {
+    if (affix.stat === 'skill' && affix.skill) {
+      const name = this.i18n.translate(getSkill(affix.skill)?.name ?? affix.skill);
+      return `+${Math.round(affix.value * 100)}% ${name}`;
+    }
+    const label = this.i18n.translate(AFFIX_LABEL_KEYS[affix.stat] ?? affix.stat);
+    if (AFFIX_PERCENT_STATS.has(affix.stat)) {
+      return `+${Math.round(affix.value * 100)}% ${label}`;
+    }
+    const value = Math.round(affix.value * 10) / 10;
+    return `+${value} ${label}`;
+  }
+
+  cardSlots(gear: GearInstance): CardSlotVm[] {
+    const manifest = this.manifestService.manifest();
+    return gear.cards.map((cardId) => {
+      if (cardId === null) return { filled: false, imageUrl: null };
+      const artworkId = getCardArtworkId(cardId);
+      const imageUrl = manifest ? (resolveManifestCardImageUrl(manifest, artworkId) ?? null) : null;
+      return { filled: true, imageUrl };
+    });
+  }
 }
