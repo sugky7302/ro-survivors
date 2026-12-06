@@ -36,6 +36,7 @@
 ## AD-5 素材
 
 - 素材不複製進本專案。`game-assets` 是指向 `../ro-survivors-frontend-2026-12-02/assets` 的符號連結。
+- 標題背景在原作的 `splash/`，不在 `assets/`。`game-splash` 是指向它的符號連結，處理方式與 `game-assets` 相同。
 - 開發建置把素材複製到 `assets/`。正式建置不含素材，部署時另外合併。
 - 程式以 `assets/manifest.json` 為素材索引。
 

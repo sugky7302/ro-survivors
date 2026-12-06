@@ -65,6 +65,11 @@
                   "glob": "**/*",
                   "input": "game-assets",
                   "output": "assets"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "game-splash",
+                  "output": "splash"
                 }
               ]
             }
