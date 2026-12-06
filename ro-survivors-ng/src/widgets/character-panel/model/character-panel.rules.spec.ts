@@ -59,6 +59,26 @@ describe('widgets/character-panel 純規則', () => {
       damageReductionPct: 60, fleePct: 50, maxHp: 30,
     });
   });
+
+  it('C12 狀態分頁與戰鬥一致：Legacy Marina 最大 HP 133、近戰 ATK 52（與存檔一致）', () => {
+    const char = {
+      ...createCharacter(
+        { name: 'Legacy Marina', slot: 0, job: 'swordsman', look: { gender: 'f', hair: 1, hairColor: 0, cloth: 0 }, stats: initialStats() },
+        { id: 'x07gn100mxawa510', createdAt: 1000, characters: [] },
+      ),
+      equipped: { weapon: 'wave32-legacy-sword', armor: 'm9owhnt6mxawa511', shield: 'fdlnmkhsmxawa511' },
+      talents: { 'swordsman.0.tempered': 2 },
+    };
+    const stash = normalizeAccountStash({ inventory: [
+      { uid: 'wave32-legacy-sword', itemId: 1104, quality: 2, tier: 1, refine: 3, cards: [null, null], affixes: [{ stat: 'str', value: 3 }] },
+      { uid: 'm9owhnt6mxawa511', itemId: 2301, cards: [] },
+      { uid: 'fdlnmkhsmxawa511', itemId: 2101, cards: [] },
+    ] });
+    const derived = computeDerivedCombatStats(char, stash);
+    expect(derived.maxHp).toBe(133);
+    expect(derived.atk).toBe(51);
+    expect(derived.powerMelee).toBeCloseTo(1.49, 2);
+  });
   it('計算裝備分數與衍生實戰屬性', () => {
     const char = { ...makeChar(), equipped: { weapon: 'w1', armor: 'a1' } };
     const stash = normalizeAccountStash({

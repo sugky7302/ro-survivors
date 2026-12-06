@@ -21,7 +21,11 @@ export type CharacterPanelTab =
 export interface DerivedCombatStats {
   readonly maxHp: number;
   readonly atk: number;
+  readonly atkRanged: number;
   readonly matk: number;
+  readonly powerMelee: number;
+  readonly powerRanged: number;
+  readonly powerMagic: number;
   readonly def: number;
   readonly damageReductionPct: number;
   readonly critChancePct: number;

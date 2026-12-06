@@ -10,7 +10,7 @@ import type { GearInstance } from '@entities/account-stash';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
 import type { CharacterStats } from '@entities/character';
-import { computeRefinedBaseStats, defToDamageReduction } from '@entities/item';
+import { computeRefinedBaseStats, defToDamageReduction, getGearStatEffects } from '@entities/item';
 import { evaluateWikiCalculator } from '@widgets/wiki';
 
 import { castTimeSeconds } from './battle-constants';
@@ -125,24 +125,31 @@ describe('D8 wiki 素質計算機與戰鬥核心 computeBattleStats 一致性比
         runItems: {},
       });
 
-      // 由實際穿戴裝備算出傳給 wiki 計算機的 gearAtk / gearMatk / gearDef
+      // 由實際穿戴裝備算出傳給 wiki 計算機的 gearAtk / gearMatk / gearDef 與六維加成
       let gearAtk = 0;
       let gearMatk = 0;
       let gearDef = 0;
+      const gearPrimary = { str: 0, agi: 0, vit: 0, int: 0, dex: 0, luk: 0 };
       for (const g of sc.gear) {
         const refined = computeRefinedBaseStats(g.inst);
         gearAtk += refined.atk;
         gearMatk += refined.matk;
         gearDef += refined.def;
+        for (const eff of getGearStatEffects(g.inst)) {
+          if (eff.stat === 'atk') gearAtk += eff.value;
+          else if (eff.stat === 'matk') gearMatk += eff.value;
+          else if (eff.stat === 'def') gearDef += eff.value;
+          else if (eff.stat in gearPrimary) gearPrimary[eff.stat as keyof typeof gearPrimary] += eff.value;
+        }
       }
 
       const wiki = evaluateWikiCalculator({
-        str: sc.stats.str,
-        agi: sc.stats.agi,
-        vit: sc.stats.vit,
-        int: sc.stats.int,
-        dex: sc.stats.dex,
-        luk: sc.stats.luk,
+        str: sc.stats.str + gearPrimary.str,
+        agi: sc.stats.agi + gearPrimary.agi,
+        vit: sc.stats.vit + gearPrimary.vit,
+        int: sc.stats.int + gearPrimary.int,
+        dex: sc.stats.dex + gearPrimary.dex,
+        luk: sc.stats.luk + gearPrimary.luk,
         gearAtk,
         gearMatk,
         gearDef,

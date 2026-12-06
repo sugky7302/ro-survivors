@@ -10,12 +10,11 @@
 import { EQUIPMENT_CATALOG } from './data/equipment.data';
 import { BASIC_ATTACK_SKILL_ID } from './data/rarity.data';
 import {
-  getAffixStatEffects,
   getEffectiveItemTier,
-  getRareImplicitEffects,
   getSkillDamageAffixes,
   isTwoHandedWeapon,
 } from './equipment.rules';
+import { getGearStatEffects } from './gear-effects.rules';
 import {
   computeRefinedBaseStats,
   defToDamageReduction,
@@ -230,18 +229,11 @@ export function scoreItemIntrinsic(
   const def = EQUIPMENT_CATALOG[instance.itemId];
   if (!def) return 0;
   const fallbackTier = options?.fallbackTier ?? 1;
-  const tier = getEffectiveItemTier(instance, fallbackTier);
-  const refineMult = getRefineMultiplier(instance.refine ?? 0);
 
-  const staticEffects = def.bonuses.flatMap((bonus) => bonus.effects);
-  const rareEffects = getRareImplicitEffects(instance.itemId, tier);
-  const affixEffects = getAffixStatEffects(instance.affixes);
-
-  const bonusScore =
-    [...staticEffects, ...rareEffects, ...affixEffects].reduce(
-      (sum, effect) => sum + scoreStatEffect(effect, jobOrScaling),
-      0,
-    ) * refineMult;
+  const bonusScore = getGearStatEffects(instance, fallbackTier).reduce(
+    (sum, effect) => sum + scoreStatEffect(effect, jobOrScaling),
+    0,
+  );
 
   const total =
     scoreItemBaseStats(instance, jobOrScaling, fallbackTier) +

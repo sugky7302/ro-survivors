@@ -14,10 +14,8 @@ import {
   BASIC_ATTACK_SKILL_ID,
   EQUIPMENT_SLOTS,
   computeRefinedBaseStats,
-  getAffixStatEffects,
-  getEffectiveItemTier,
   getEquipmentById,
-  getRareImplicitEffects,
+  getGearStatEffects,
   getRefineMultiplier,
   getSkillDamageAffixes,
   isTwoHandedWeapon,
@@ -675,30 +673,14 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     stats.matk += base.matk;
     stats.def += base.def;
 
-    // 3b. 裝備靜態詞條
-    if (def.bonuses) {
-      for (const bonus of def.bonuses) {
-        for (const eff of bonus.effects) {
-          applyStatDelta(stats, eff.stat, eff.value);
-        }
-      }
+    // 3b~3d. 靜態詞條＋稀有內建詞條＋隨機詞綴，全部受精煉倍率（原作 Ri / vL）
+    for (const eff of getGearStatEffects(instance)) {
+      applyStatDelta(stats, eff.stat, eff.value);
     }
 
-    // 3c. 稀有以上隱性詞條（quality >= 2）
-    if ((instance.quality ?? 0) >= 2) {
-      const rareEffects = getRareImplicitEffects(instance.itemId, getEffectiveItemTier(instance));
-      for (const eff of rareEffects) {
-        applyStatDelta(stats, eff.stat, eff.value);
-      }
-    }
-
-    // 3d. 裝備詞綴（受精煉倍率加成）
+    // 3d. 技能／普攻傷害詞綴（受精煉倍率）
     const refineMult = getRefineMultiplier(instance.refine);
     const typedAffixes = (instance.affixes ?? []) as readonly GearAffix[];
-    const affixEffects = getAffixStatEffects(typedAffixes);
-    for (const eff of affixEffects) {
-      applyStatDelta(stats, eff.stat, eff.value * refineMult);
-    }
     const skillAffixes = getSkillDamageAffixes(typedAffixes, refineMult);
     for (const sa of skillAffixes) {
       const key = sa.skill === BASIC_ATTACK_SKILL_ID ? basicSkillId : sa.skill;

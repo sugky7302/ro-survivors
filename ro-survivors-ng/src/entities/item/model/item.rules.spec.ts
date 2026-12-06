@@ -21,6 +21,7 @@ import {
   getBaseAffixSlotCount,
   getCardSlotCount,
   getEquipmentById,
+  getGearStatEffects,
   getOffensiveAffixPool,
   getRareImplicitEffects,
   getRefineKind,
@@ -166,6 +167,31 @@ describe('entities/item 裝備規則', () => {
     expect(isValidGearInstance({ uid: '', itemId: 1104, cards: [] })).toBe(false);
     expect(isValidGearInstance({ uid: 'g-1', itemId: 1104, refine: 11, cards: [] })).toBe(false);
     expect(isValidGearInstance({ uid: 'g-1', itemId: 1104, cards: [1, 2, 3, 4, 5] })).toBe(false);
+  });
+
+  it('getGearStatEffects：品質 0 的 Falchion 也含稀有內建 ★ area；精煉 +3 三類效果都乘上倍率', () => {
+    const effects = getGearStatEffects({
+      itemId: 1104,
+      tier: 1,
+      refine: 3,
+      affixes: [{ stat: 'str', value: 3 }],
+    });
+    // 品質 0 仍含稀有內建詞條 areaMult（原作 YX 不設品質條件）
+    const area = effects.find((e) => e.stat === 'areaMult');
+    expect(area).toBeTruthy();
+    // 精煉 +3 倍率 1.12：隨機詞綴主要素質 STR 取整 3（原作 ic 乘倍率後取整）；稀有內建 areaMult 0.01 → 0.0112
+    expect(effects.find((e) => e.stat === 'str')?.value).toBe(3);
+    expect(area?.value).toBeCloseTo(0.0112, 4);
+  });
+
+  it('getGearStatEffects：稀有內建詞條的主要素質也在乘倍率後取整（原作 YO.str = lc = ic("str")）', () => {
+    const rareStr = getRareImplicitEffects(1135, 1).find((e) => e.stat === 'str');
+    expect(rareStr).toBeTruthy();
+    const effects = getGearStatEffects({ itemId: 1135, tier: 1, refine: 3, affixes: [] });
+    const str = effects.filter((e) => e.stat === 'str');
+    expect(str).toHaveLength(1);
+    expect(Number.isInteger(str[0].value)).toBe(true);
+    expect(str[0].value).toBe(Math.round(rareStr!.value * 1.12));
   });
 });
 

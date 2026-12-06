@@ -98,6 +98,8 @@ export {
   rollRarityIndex,
 } from './model/equipment.rules';
 
+export { getGearStatEffects } from './model/gear-effects.rules';
+
 export {
   attemptRefine,
   canRefineInstance,

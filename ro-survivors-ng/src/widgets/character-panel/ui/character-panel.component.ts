@@ -141,7 +141,7 @@ import { TalentsTabComponent } from './talents-tab.component';
           [class.none]="talentPointsLeft() === 0"
           [style.visibility]="activeTab() === 'talents' ? 'visible' : 'hidden'"
         >
-          {{ 'Puntos: {n}/{max}' | translate: { n: talentPointsLeft(), max: character().jobLevel } }}
+          {{ talentPointsText() }}
         </div>
       </div>
 
@@ -273,7 +273,7 @@ import { TalentsTabComponent } from './talents-tab.component';
 
     .panel-window {
       width: min(960px, calc((100vw - 24px) / var(--ui, 1)));
-      max-height: min(920px, calc((100dvh - 16px) / var(--ui, 1)));
+      height: min(920px, calc((100dvh - 16px) / var(--ui, 1)));
     }
 
     .cp-header {
@@ -456,6 +456,12 @@ export class CharacterPanelComponent {
       this.character().talents,
     ),
   );
+
+  readonly talentPointsText = computed(() => {
+    const n = this.talentPointsLeft();
+    const key = n === 1 ? '{n} punto de talento' : '{n} puntos de talento';
+    return this.i18n.translate(key, { n });
+  });
 
   readonly totalGearScore = computed(() =>
     computeCharacterGearScore(this.character(), this.stash()),

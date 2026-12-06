@@ -1,0 +1,52 @@
+/**
+ * 裝備詞條效果統一套用（對齊原作 Ri / vL）：
+ * 靜態加成＋稀有內建詞條＋隨機詞綴，全部乘上精煉倍率。
+ * 獨立成檔以避免 equipment.rules ↔ refine.rules 循環依賴。
+ */
+
+import { EQUIPMENT_CATALOG } from './data/equipment.data';
+import {
+  getAffixStatEffects,
+  getEffectiveItemTier,
+  getRareImplicitEffects,
+} from './equipment.rules';
+import { getRefineMultiplier } from './refine.rules';
+import type { GearAffix, ItemStatEffect, ItemTier } from './types';
+
+/** 六項主要素質（原作 ic() 在乘精煉倍率後取整）。 */
+const PRIMARY_STAT_KEYS = new Set(['str', 'agi', 'vit', 'int', 'dex', 'luk']);
+
+/** 照原作 Ri()：三類效果（靜態／稀有內建／隨機詞綴）全部乘上精煉倍率 ed(refine)。
+ *  六項主要素質不論來源，都在乘倍率後取整：原作的主要素質效果都由
+ *  ic(t)=Ka((e,a)=>e[t]+=Math.round(a)) 建立（詞綴 Nu、稀有內建 YO、卡片 de() 都用 lc/rm/g1/im/v1/MP）。 */
+export function getGearStatEffects(
+  instance: {
+    readonly itemId: number;
+    readonly tier?: number;
+    readonly refine?: number;
+    readonly affixes?: readonly unknown[];
+  },
+  fallbackTier: ItemTier = 1,
+): ItemStatEffect[] {
+  const def = EQUIPMENT_CATALOG[instance.itemId];
+  if (!def) return [];
+  const refineMult = getRefineMultiplier(instance.refine ?? 0);
+  const tier = getEffectiveItemTier(instance, fallbackTier);
+  const effects: ItemStatEffect[] = [];
+
+  const push = (effect: ItemStatEffect): void => {
+    const refined = effect.value * refineMult;
+    effects.push({
+      stat: effect.stat,
+      value: PRIMARY_STAT_KEYS.has(effect.stat) ? Math.round(refined) : refined,
+    });
+  };
+
+  for (const bonus of def.bonuses) {
+    for (const effect of bonus.effects) push(effect);
+  }
+  for (const effect of getRareImplicitEffects(instance.itemId, tier)) push(effect);
+  for (const effect of getAffixStatEffects(instance.affixes as readonly GearAffix[] | undefined)) push(effect);
+
+  return effects;
+}

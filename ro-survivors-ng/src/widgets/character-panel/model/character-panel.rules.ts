@@ -21,12 +21,10 @@ import {
   canEquipInSlot,
   computeRefinedBaseStats,
   defToDamageReduction,
-  getAffixStatEffects,
   getEffectiveItemTier,
   getEquipmentById,
-  getRareImplicitEffects,
+  getGearStatEffects,
   getRefineKind,
-  getRefineMultiplier,
   getRefineSellRefund,
   isTwoHandedWeapon,
   type EquipmentSlotId,
@@ -62,6 +60,24 @@ function asGearAffixes(raw: readonly unknown[] | undefined): readonly GearAffix[
 function asJewelKeys(raw: readonly unknown[] | undefined): readonly (string | null)[] | undefined {
   if (!raw) return undefined;
   return raw as readonly (string | null)[];
+}
+
+/** 原作 soul_linker `P0` 素質軟上限（超過 50 點後平方根曲線）。 */
+function effectivePrimaryStat(stat: number): number {
+  const excess = stat - 50;
+  if (excess <= 0) return stat;
+  return 50 + 20 * (Math.sqrt(1 + excess / 10) - 1);
+}
+
+/** 原作 soul_linker `xr(atk, rank, k)` 威力曲線（×倍率）。 */
+function powerCurve(atk: number, rank = 1): number {
+  const ratio = Math.max(0, atk) / 15.46;
+  const coeff = 0.045;
+  const value = 1 + ratio ** 2 * coeff;
+  if (rank > 1) {
+    return Math.max(value, 1.25 * powerCurve(atk, rank - 1));
+  }
+  return value;
 }
 
 /** 計算單件裝備含卡片與寶石的總裝備分數（對應 bundle Xo） */
@@ -113,7 +129,6 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
   const jobDef = getJob(character.job as JobId);
   const baseHp = jobDef?.hp ?? 100;
   const baseArmor = jobDef?.armor ?? 0;
-  const scaling = jobDef?.scaling ?? 'melee';
 
   const stats: Record<string, number> = {
     str: character.stats.str,
@@ -154,23 +169,13 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
     const def = getEquipmentById(gear.itemId);
     if (!def) continue;
 
-    const tier: ItemTier = getEffectiveItemTier(gear, 1);
-    const refineMult = getRefineMultiplier(gear.refine ?? 0);
     const baseStats = computeRefinedBaseStats(gear);
     addEffect('atk', baseStats.atk);
     addEffect('matk', baseStats.matk);
     addEffect('def', baseStats.def);
 
-    for (const bonus of def.bonuses) {
-      for (const eff of bonus.effects) {
-        addEffect(eff.stat, eff.value * refineMult);
-      }
-    }
-    for (const eff of getRareImplicitEffects(gear.itemId, tier)) {
-      addEffect(eff.stat, eff.value * refineMult);
-    }
-    for (const eff of getAffixStatEffects(asGearAffixes(gear.affixes))) {
-      addEffect(eff.stat, eff.value * refineMult);
+    for (const eff of getGearStatEffects(gear)) {
+      addEffect(eff.stat, eff.value);
     }
 
     for (const cardId of gear.cards) {
@@ -223,10 +228,14 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
   const dex = Math.max(0, stats['dex'] ?? 1);
   const luk = Math.max(0, stats['luk'] ?? 1);
 
-  const atkFinal =
-    scaling === 'ranged' ? (stats['atk'] ?? 0) + str + 3 * dex : (stats['atk'] ?? 0) + 3 * str;
-  const matkFinal = (stats['matk'] ?? 0) + 3 * intel;
-  const maxHpRaw = ((stats['maxHp'] ?? baseHp) + vit * 12) * (1 + (stats['maxHpPct'] ?? 0));
+  const effStr = effectivePrimaryStat(str);
+  const effDex = effectivePrimaryStat(dex);
+  const effInt = effectivePrimaryStat(intel);
+  const jobRank = jobDef?.rank ?? 1;
+  const atkMelee = (stats['atk'] ?? 0) + 3 * effStr;
+  const atkRanged = (stats['atk'] ?? 0) + effStr + 3 * effDex;
+  const matkFinal = (stats['matk'] ?? 0) + 3 * effInt;
+  const maxHpRaw = (stats['maxHp'] ?? baseHp) * (1 + 0.02 * vit + (stats['maxHpPct'] ?? 0));
   const defFinal = (stats['def'] ?? 0) + (stats['armor'] ?? 0) + vit * 0.5;
   const totalDr = Math.min(0.6, (stats['damageReduction'] ?? 0) + defToDamageReduction(defFinal));
   const totalFlee = Math.min(0.5, (stats['flee'] ?? 0) + agi * 0.005);
@@ -238,8 +247,12 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
 
   const derived: DerivedCombatStats = {
     maxHp: Math.max(30, Math.round(maxHpRaw)),
-    atk: Math.round(atkFinal),
+    atk: Math.round(atkMelee),
+    atkRanged: Math.round(atkRanged),
     matk: Math.round(matkFinal),
+    powerMelee: Math.round(powerCurve(atkMelee, jobRank) * 100) / 100,
+    powerRanged: Math.round(powerCurve(atkRanged, jobRank) * 100) / 100,
+    powerMagic: Math.round(powerCurve(matkFinal, jobRank) * 100) / 100,
     def: Math.round(defFinal * 10) / 10,
     damageReductionPct: Math.round(totalDr * 1000) / 10,
     critChancePct: Math.round(totalCrit * 1000) / 10,

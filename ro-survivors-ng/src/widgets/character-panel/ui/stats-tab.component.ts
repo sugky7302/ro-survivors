@@ -7,9 +7,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   output,
-  signal,
 } from '@angular/core';
 import type { AccountStash } from '@entities/account-stash';
 import {
@@ -23,10 +23,9 @@ import {
   type Character,
   type PrimaryStat,
 } from '@entities/character';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { computeCharacterStats } from '../model/character-panel.rules';
-import type { DerivedCombatStats } from '../model/character-panel.types';
 
 const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
   str: 'STR',
@@ -37,30 +36,10 @@ const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
   luk: 'LUK',
 };
 
-interface DerivedRow {
-  readonly stat: keyof DerivedCombatStats;
-  readonly labelKey?: string;
-  readonly symbol?: string;
-  readonly prefix?: string;
-  readonly unit?: string;
+interface DerivedRowVm {
+  readonly labelKey: string;
+  readonly text: string;
 }
-
-const DERIVED_ROWS: readonly DerivedRow[] = [
-  { stat: 'maxHp', symbol: 'HP' },
-  { stat: 'atk', symbol: 'ATK' },
-  { stat: 'matk', symbol: 'MATK' },
-  { stat: 'def', symbol: 'DEF' },
-  { stat: 'damageReductionPct', labelKey: 'Reducción de daño', unit: '%' },
-  { stat: 'critChancePct', labelKey: 'Crítico', unit: '%' },
-  { stat: 'critMultPct', labelKey: 'Daño crítico', unit: '%' },
-  { stat: 'fleePct', symbol: 'FLEE', unit: '%' },
-  { stat: 'haste', labelKey: 'Celeridad' },
-  { stat: 'castHaste', symbol: 'CAST' },
-  { stat: 'areaMultPct', labelKey: 'Área', unit: '%' },
-  { stat: 'speedMultPct', symbol: 'SPD', unit: '%' },
-  { stat: 'regen', labelKey: 'Regeneración', unit: '/s' },
-  { stat: 'discoveryPct', labelKey: 'Descubrimiento', prefix: '+', unit: '%' },
-];
 
 @Component({
   selector: 'ro-stats-tab',
@@ -90,8 +69,8 @@ const DERIVED_ROWS: readonly DerivedRow[] = [
           @for (row of primaryRows(); track row.stat) {
             <div class="prim-row" [attr.data-stat]="row.stat">
               <span class="prim-name">{{ row.label }}</span>
-              <b class="prim-val">{{ row.value }}</b>
-              <span class="prim-cost">({{ row.cost }})</span>
+              <b class="prim-val">{{ row.value }}<i class="prim-bonus" [class.show]="row.equipBonus > 0"> +{{ row.equipBonus }}</i></b>
+              <span class="prim-cost">{{ row.canIncrease ? (('coste' | translate) + ' ' + row.cost) : ('máx.' | translate) }}</span>
               <button
                 type="button"
                 roButton
@@ -126,13 +105,10 @@ const DERIVED_ROWS: readonly DerivedRow[] = [
       <section class="status-box">
         <div class="box-title">{{ 'En partida' | translate }}</div>
         <div class="stat-grid">
-          @for (row of derivedRows; track row.stat) {
-            @let delta = trend(row.stat);
-            <div class="derived-item" [attr.data-derived]="row.stat">
-              <span>{{ row.labelKey ? (row.labelKey | translate) : row.symbol }}</span>
-              <b [class.hit]="delta" [class.up]="delta === '▲'" [class.down]="delta === '▼'">
-                {{ delta }} {{ row.prefix ?? '' }}{{ derived()[row.stat] }}{{ row.unit ?? '' }}
-              </b>
+          @for (row of derivedList(); track row.labelKey) {
+            <div class="derived-item">
+              <span>{{ row.labelKey | translate }}</span>
+              <b>{{ row.text }}</b>
             </div>
           }
         </div>
@@ -248,6 +224,18 @@ const DERIVED_ROWS: readonly DerivedRow[] = [
       color: var(--ro-text);
     }
 
+    .prim-bonus {
+      font-style: normal;
+      font-size: var(--fs-xs);
+      color: var(--ro-green);
+      font-weight: 900;
+      display: none;
+    }
+
+    .prim-bonus.show {
+      display: inline;
+    }
+
     .prim-cost {
       font-size: var(--fs-xs);
       color: var(--ro-muted);
@@ -308,6 +296,8 @@ const DERIVED_ROWS: readonly DerivedRow[] = [
   `,
 })
 export class StatsTabComponent {
+  private readonly i18n = inject(TranslateService);
+
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
 
@@ -319,9 +309,22 @@ export class StatsTabComponent {
   );
 
   private readonly totals = computed(() => computeCharacterStats(this.character(), this.stash()));
-  private readonly previousDerived = signal<{ characterId: string; stats: DerivedCombatStats } | null>(null);
-  readonly derivedRows = DERIVED_ROWS;
   readonly derived = computed(() => this.totals().derived);
+
+  readonly derivedList = computed<readonly DerivedRowVm[]>(() => {
+    const d = this.derived();
+    const rawHaste = d.haste / 100;
+    const coolPct = rawHaste > 0 ? Math.round((1 - 1 / (1 + rawHaste)) * 1000) / 10 : 0;
+    return [
+      { labelKey: 'HP máximo', text: `${d.maxHp}` },
+      { labelKey: 'Regeneración', text: `${d.regen} HP/s` },
+      { labelKey: 'ATK cuerpo a cuerpo', text: `${d.atk} (×${d.powerMelee})` },
+      { labelKey: 'ATK a distancia', text: `${d.atkRanged} (×${d.powerRanged})` },
+      { labelKey: 'MATK', text: `${d.matk} (×${d.powerMagic})` },
+      { labelKey: 'Celeridad', text: `${d.haste} (-${coolPct}% ${this.i18n.translate('de enfriamiento')})` },
+      { labelKey: 'Crítico', text: `${d.critChancePct}%` },
+    ];
+  });
 
   readonly canReset = computed(() => {
     const char = this.character();
@@ -330,12 +333,15 @@ export class StatsTabComponent {
 
   readonly primaryRows = computed(() => {
     const char = this.character();
+    const totalPrimary = this.totals().primary;
     return PRIMARY_STATS.map((stat) => {
       const value = char.stats[stat];
+      const equipBonus = Math.round(totalPrimary[stat] - value);
       return {
         stat,
         label: STAT_LABELS[stat],
         value,
+        equipBonus,
         cost: statUpgradeCost(value),
         canIncrease: canRaiseStat(char.level, char.stats, stat),
         canDecrease: value > STAT_MINIMUM,
@@ -379,25 +385,15 @@ export class StatsTabComponent {
     }).join(' ');
   }
 
-  /** 原作 zA。只標示本次調整造成的衍生數值變動。 */
-  trend(stat: keyof DerivedCombatStats): '▲' | '▼' | '' {
-    const previous = this.previousDerived();
-    if (!previous || previous.characterId !== this.character().id) return '';
-    const delta = this.derived()[stat] - previous.stats[stat];
-    return delta > 0 ? '▲' : delta < 0 ? '▼' : '';
-  }
-
   applyAdjustment(stat: PrimaryStat, delta: number): void {
     const character = this.character();
     if (delta > 0 ? !canRaiseStat(character.level, character.stats, stat) : character.stats[stat] <= STAT_MINIMUM) {
       return;
     }
-    this.previousDerived.set({ characterId: character.id, stats: this.derived() });
     this.adjustStat.emit({ stat, delta });
   }
 
   onReset(): void {
-    this.previousDerived.set(null);
     this.resetStats.emit();
   }
 

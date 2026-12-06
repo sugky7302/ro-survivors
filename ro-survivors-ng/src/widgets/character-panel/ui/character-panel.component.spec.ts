@@ -190,7 +190,7 @@ describe('CharacterPanelComponent', () => {
     expect(emitted.length).toBe(prevCount + 1);
   });
 
-  it('C7 加減點立即更新雷達圖，衍生數值標示 ▲ 與 ▼', () => {
+  it('C7 加減點立即更新雷達圖', () => {
     const { fixture } = createFixture();
     bindChanges(fixture);
     selectTab(fixture, 5);
@@ -198,11 +198,8 @@ describe('CharacterPanelComponent', () => {
     const points = () => root.querySelector('.radar-fill')?.getAttribute('points');
     const before = points();
     click(fixture, '[data-stat="str"] button:last-child');
-    expect(root.querySelector('[data-derived="atk"] .hit.up')?.textContent).toContain('▲');
     expect(points()).not.toBe(before);
-    expect(root.querySelector('[data-derived="maxHp"] .hit')).toBeNull();
     click(fixture, '[data-stat="str"] button:first-of-type');
-    expect(root.querySelector('[data-derived="atk"] .hit.down')?.textContent).toContain('▼');
     expect(points()).toBe(before);
   });
 

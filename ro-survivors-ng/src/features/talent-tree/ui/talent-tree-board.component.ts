@@ -110,7 +110,7 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
             }
             <span>{{ tree.branch.name | translate }}</span>
             <span class="pts">
-              {{ tree.spent }} / {{ '{n} rangos' | translate: { n: tree.totalRanks } }}
+              {{ tree.spent }}
             </span>
           </header>
 
