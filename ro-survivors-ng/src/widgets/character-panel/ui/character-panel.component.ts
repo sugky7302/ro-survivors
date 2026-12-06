@@ -273,7 +273,7 @@ import { TalentsTabComponent } from './talents-tab.component';
 
     .panel-window {
       width: min(960px, calc((100vw - 24px) / var(--ui, 1)));
-      height: min(920px, calc((100dvh - 16px) / var(--ui, 1)));
+      height: min(920px, calc(94dvh / var(--ui, 1)));
     }
 
     .cp-header {
@@ -374,6 +374,7 @@ import { TalentsTabComponent } from './talents-tab.component';
 
     .cp-foot {
       border-top: 1px solid var(--ro-line);
+      margin-top: auto;
     }
 
     @media (max-width: 640px) {

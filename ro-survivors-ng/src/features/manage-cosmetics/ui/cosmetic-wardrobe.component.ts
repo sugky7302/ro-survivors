@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -53,13 +54,26 @@ export class CosmeticWardrobeComponent {
   protected readonly slots = COSMETIC_SLOTS;
   protected readonly slotLabels = slotLabels;
   protected readonly slot = signal<CosmeticSlot>('head_top');
-  protected readonly candidate = signal<number | null | undefined>(undefined);
+  protected readonly candidate = signal<number | null | undefined>(null);
   protected readonly onlyOwned = signal(false);
   protected readonly direction = signal(0);
   protected readonly current = computed(() =>
     wornCosmetics(this.collection(), this.character().id),
   );
+
+  constructor() {
+    effect(() => {
+      const slot = this.slot();
+      if (this.candidate() === null) {
+        this.candidate.set(this.current()[slot] ?? null);
+      }
+    });
+  }
   protected readonly owns = computed(() => new Set(this.collection().owned));
+  protected readonly totalCount = COSMETIC_CATALOG.length;
+  protected slotCount(slot: CosmeticSlot): number {
+    return COSMETIC_CATALOG.filter(({ id, slot: s }) => s === slot && this.owns().has(id)).length;
+  }
   protected readonly entries = computed(() =>
     COSMETIC_CATALOG.filter(
       ({ slot, id }) => slot === this.slot() && (!this.onlyOwned() || this.owns().has(id)),
@@ -85,7 +99,7 @@ export class CosmeticWardrobeComponent {
 
   protected selectSlot(slot: CosmeticSlot): void {
     this.slot.set(slot);
-    this.candidate.set(undefined);
+    this.candidate.set(this.current()[slot] ?? null);
   }
   protected rotate(step: number): void {
     this.direction.update((value) => (value + step + 8) % 8);

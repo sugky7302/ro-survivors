@@ -8,17 +8,13 @@
       [attr.aria-pressed]="entry === slot()"
       (click)="selectSlot(entry)"
     >
-      {{ slotLabels[entry] | translate }}
+      {{ slotLabels[entry] | translate }} <small>{{ slotCount(entry) }}</small>
     </button>
   }
-  <label
-    ><input
-      #owned
-      type="checkbox"
-      [checked]="onlyOwned()"
-      (change)="onlyOwned.set(owned.checked)"
-    />{{ 'Tienes {n}' | translate: { n: collection().owned.length } }}</label
-  >
+</div>
+<div class="box-title">
+  <span>{{ 'Cosméticos' | translate }}</span>
+  <small>{{ collection().owned.length }}/{{ totalCount }}</small>
 </div>
 <div class="cos-layout">
   <div>
@@ -28,9 +24,11 @@
         type="button"
         size="small"
         [active]="candidate() === null"
+        [attr.title]="'Tu equipo' | translate"
+        [attr.aria-label]="'Tu equipo' | translate"
         (click)="candidate.set(null)"
       >
-        {{ 'Tu equipo' | translate }}
+        <span class="cos-mark">—</span>
       </button>
       @if (canHide()) {
         <button
@@ -38,9 +36,11 @@
           type="button"
           size="small"
           [active]="candidate() === 0"
+          [attr.title]="'Ocultar' | translate"
+          [attr.aria-label]="'Ocultar' | translate"
           (click)="candidate.set(0)"
         >
-          {{ 'Ocultar' | translate }}
+          <span class="cos-mark">✕</span>
         </button>
       }
       @for (entry of entries(); track entry.id) {
@@ -59,28 +59,15 @@
           @if (!owns().has(entry.id)) {
             <small aria-hidden="true">🔒</small>
           }
-        </button>
-      }
-    </div>
-    <div class="info-panel" aria-live="polite">
-      @if (candidateDefinition(); as definition) {
-        <b>{{ name(definition.id) | translate }}</b> · {{ source(definition) }}
-      }
-      @if (candidate() !== undefined) {
-        <button
-          roButton
-          size="small"
-          variant="primary"
-          type="button"
-          [disabled]="!canWear(candidate() ?? null)"
-          (click)="apply(candidate() ?? null)"
-        >
-          {{ (candidate() === current()[slot()] ? 'Puesto' : 'Ponérselo') | translate }}
+          @if (current()[slot()] === entry.id) {
+            <span class="eq-tag" aria-hidden="true">E</span>
+          }
         </button>
       }
     </div>
   </div>
   <div class="preview">
+    <div class="box-title">{{ 'Aspecto' | translate }}</div>
     <ro-character-paperdoll
       [character]="character()"
       [inventory]="inventory()"
@@ -107,5 +94,24 @@
         ⟳
       </button>
     </div>
+    @if (candidateDefinition(); as definition) {
+      <div class="eq-name"><b>{{ name(definition.id) | translate }}</b></div>
+      <div class="muted">{{ source(definition) }}</div>
+    }
+    @if (candidate() !== undefined) {
+      <button
+        roButton
+        size="small"
+        [variant]="candidate() === current()[slot()] ? 'default' : 'primary'"
+        type="button"
+        [disabled]="!canWear(candidate() ?? null)"
+        (click)="apply(candidate() ?? null)"
+      >
+        {{ (candidate() === current()[slot()] ? 'Puesto' : 'Ponérselo') | translate }}
+      </button>
+    }
+    @if (collection().owned.length === 0) {
+      <div class="empty-note">{{ 'Aún no tienes cosméticos.' | translate }}</div>
+    }
   </div>
 </div>
