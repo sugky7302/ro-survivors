@@ -1,0 +1,210 @@
+/** 職業卡片、職業詳情與神祇技能清單。 */
+:host { display: block; }
+
+.wk-jobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(118px,1fr));
+  gap: 6px;
+}
+.wk-job {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 12px;
+  color: var(--ro-text);
+  border: 1px solid var(--ro-line);
+  background: linear-gradient(160deg,#fff,#e5edfb);
+  transition: transform .12s,border-color .12s;
+}
+.wk-job:hover {
+  border-color: var(--ro-blue-1);
+  transform: translateY(-1px);
+}
+.wk-job.sel {
+  border-color: var(--ro-blue-2);
+  box-shadow: 0 0 0 2px #3a5bb44d;
+  background: linear-gradient(160deg,#fff,#cfdef9);
+}
+.wk-job img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+.wk-job b {
+  font-size: var(--fs-sm);
+  color: var(--ro-blue-3);
+}
+.wk-job small {
+  font-size: 10px;
+  color: var(--ro-muted);
+  text-align: center;
+}
+.wk-job-box {
+  box-shadow: 0 0 0 2px #6f8fd826;
+}
+.wk-jobd {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.wk-jobd-face {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 60%,#fff,#c6d7f5);
+}
+.wk-jobd-face img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+.wk-jobd-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.wk-bar {
+  display: grid;
+  grid-template-columns: 80px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.wk-bar i {
+  height: 8px;
+  border-radius: 4px;
+  background: #e3e9f6;
+  overflow: hidden;
+}
+.wk-bar em {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg,var(--ro-blue-1),var(--ro-blue-2));
+}
+.wk-bar b {
+  text-align: right;
+  color: var(--ro-blue-3);
+  font-variant-numeric: tabular-nums;
+}
+.wk-skillicons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wk-skillicons span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 3px;
+  border-radius: 9px;
+  background: #f2f6fd;
+  border: 1px solid var(--ro-line);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.wk-skillicons img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+.wk-dev {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 9px;
+  border-radius: 9px;
+  font-size: var(--fs-xs);
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #b25a0c;
+  background: #fff1e2;
+  border: 1px solid #f6cfae;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.wk-job {
+  position: relative;
+}
+.wk-job.dev {
+  padding-top: 22px;
+}
+.wk-dev-tag {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 7px;
+  border-radius: 7px;
+  font-size: 9px;
+  font-weight: 900;
+  color: #b25a0c;
+  background: #fff1e2;
+  border: 1px solid #f6cfae;
+  white-space: nowrap;
+}
+.wk-tab-ic {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.wk-deity-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 6px;
+}
+.wk-deity-sk {
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: linear-gradient(#fbfaff,#f1ecfb);
+  border: 1px solid #ddd2f3;
+}
+.wk-deity-hd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.wk-deity-hd img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.wk-deity-hd b {
+  font-size: var(--fs-sm);
+  color: #6a48b0;
+}
+.wk-deity-sk ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: var(--fs-xs);
+  color: var(--ro-text);
+  line-height: 1.4;
+}
+
+.wk-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ro-line);
+  background: #eef3ff;
+  color: var(--ro-blue-3);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 900;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.wk-deity-tabs .tab-btn { display: inline-flex; align-items: center; gap: 4px; }

@@ -4,6 +4,7 @@
  */
 
 import { CARD_CATALOG } from '@entities/card';
+import { CAST_DEX_DIVISOR, primaryCombatPreview } from '@entities/character';
 import { EQUIPMENT_CATALOG, RARITIES, REFINE_ORES, REFINE_STAT_STEPS, REFINE_SUCCESS_RATES, defToDamageReduction } from '@entities/item';
 import { JEWEL_BREAK_DUST, JEWEL_COLORS, JEWEL_COLOR_META, JEWEL_CRAFT_DUST_COST, JEWEL_CRAFT_KAFRA_COST, JEWEL_CRAFT_QUALITY_ODDS } from '@entities/jewel';
 import { getFirstJobs, getSecondJobs } from '@entities/job';
@@ -60,6 +61,7 @@ export interface WikiCalcOutput {
   readonly powerMelee: number;
   readonly powerRanged: number;
   readonly powerMagic: number;
+  readonly powerHybrid: number;
   /** 近戰普攻倍率（對齊 main `L9(powerMelee, jumpMelee)`） */
   readonly basicMeleePower: number;
   /** 最大生命值與相對基礎劍士（HP=100）之生命增量 */
@@ -163,99 +165,33 @@ export function filterWikiSections(
   });
 }
 
-// 原作素質終算常數（對齊 soul_linker `P0, uU, mU, pU, aU, jP, oU, tU, IP, sU, _U, xU, SU, GP, OP, bJ` 與 main `jv`）
-const WIKI_STAT_SOFTCAP_START = 50;
-const WIKI_STAT_SOFTCAP_CURVE = 10;
-const WIKI_POWER_DIVISOR = 15.46;
-const WIKI_POWER_COEFF = 0.045;
-const WIKI_POWER_RANK_JUMP = 1.25;
-const WIKI_AGI_HASTE = (1 / 0.6 - 1) / 99;
-const WIKI_AGI_FLEE = 0.002;
-const WIKI_LUK_FLEE = 0.001;
-const WIKI_LUK_CRIT = 0.003;
-const WIKI_DEX_DOUBLE = 0.001;
-const WIKI_LUK_DOUBLE = 0.0005;
-const WIKI_VIT_HP_PCT = 0.02;
-const WIKI_VIT_REGEN = 0.1;
-const WIKI_VIT_POTION = 0.02;
-const WIKI_BASE_HP_SWORDSMAN = 100; // main `jv()` 使用 `Ia(_e("swordsman"))`
-
-function wikiEffectiveStat(stat: number): number {
-  const excess = stat - WIKI_STAT_SOFTCAP_START;
-  if (excess <= 0) return stat;
-  return (
-    WIKI_STAT_SOFTCAP_START +
-    2 * WIKI_STAT_SOFTCAP_CURVE * (Math.sqrt(1 + excess / WIKI_STAT_SOFTCAP_CURVE) - 1)
-  );
-}
-
-function wikiPowerCurve(atk: number, rank: 1 | 2): number {
-  const ratio = Math.max(0, atk) / WIKI_POWER_DIVISOR;
-  const value = 1 + ratio * ratio * WIKI_POWER_COEFF;
-  if (rank > 1) {
-    return Math.max(value, WIKI_POWER_RANK_JUMP * wikiPowerCurve(atk, 1));
-  }
-  return value;
-}
-
-/** 百科互動素質計算機（與原作 `jv()` / `MJ` 及 `computeBattleStats` 完全一致） */
+/** 將角色規則的結果整理為百科試算與既有呼叫端需要的精度。 */
 export function evaluateWikiCalculator(input: WikiCalcInput): WikiCalcOutput {
-  const effStr = wikiEffectiveStat(input.str);
-  const effDex = wikiEffectiveStat(input.dex);
-  const effInt = wikiEffectiveStat(input.int);
-
-  const meleeAtkRaw = input.gearAtk + 3 * effStr;
-  const rangedAtkRaw = input.gearAtk + effStr + 3 * effDex;
-  const matkRaw = input.gearMatk + 3 * effInt;
-
-  const powerMelee = wikiPowerCurve(meleeAtkRaw, input.jobRank);
-  const powerRanged = wikiPowerCurve(rangedAtkRaw, input.jobRank);
-  const powerMagic = wikiPowerCurve(matkRaw, input.jobRank);
-  const jumpMelee = powerMelee / wikiPowerCurve(meleeAtkRaw, 1);
-  const basicMeleePower = Math.pow(powerMelee / jumpMelee, 0.5) * jumpMelee;
-
-  const maxHp = Math.max(30, Math.round(WIKI_BASE_HP_SWORDSMAN * (1 + WIKI_VIT_HP_PCT * input.vit)));
-  const maxHpPct = Math.round(WIKI_VIT_HP_PCT * input.vit * 100);
-  const maxHpBonus = maxHp - WIKI_BASE_HP_SWORDSMAN;
-  const regen = Number((WIKI_VIT_REGEN * input.vit).toFixed(2));
-  const potionMult = Number((1 + WIKI_VIT_POTION * input.vit).toFixed(4));
-
-  const critPct = Number(((0.03 + WIKI_LUK_CRIT * input.luk) * 100).toFixed(1));
-  const fleeRaw = Math.min(0.5, WIKI_AGI_FLEE * input.agi + WIKI_LUK_FLEE * input.luk);
-  const fleePct = Number((fleeRaw * 100).toFixed(1));
-  const doubleCastPct = Number(((WIKI_DEX_DOUBLE * input.dex + WIKI_LUK_DOUBLE * input.luk) * 100).toFixed(2));
-
-  const drPct = Number((defToDamageReduction(input.gearDef) * 100).toFixed(1));
-  const hasteRaw = WIKI_AGI_HASTE * input.agi;
-  const haste = Number((hasteRaw * 100).toFixed(1));
-  const cooldownReductionPct = Number(((1 - 1 / (1 + hasteRaw)) * 100).toFixed(1));
-
-  const singleCastSec = Number((2 * Math.max(0, 1 - input.dex / 100)).toFixed(2));
-  const areaCastSec = Number((5 * Math.max(0, 1 - input.dex / 150)).toFixed(2));
-  const castHaste = Math.min(100, Math.round(input.dex));
-
+  const result = primaryCombatPreview(input, input.gearAtk, input.gearMatk, input.jobRank, 100);
+  const rounded = (value: number, digits: number) => Number(value.toFixed(digits));
   return {
-    meleeAtk: Math.round(meleeAtkRaw),
-    rangedAtk: Math.round(rangedAtkRaw),
-    matk: Math.round(matkRaw),
-    powerMelee: Number(powerMelee.toFixed(4)),
-    powerRanged: Number(powerRanged.toFixed(4)),
-    powerMagic: Number(powerMagic.toFixed(4)),
-    basicMeleePower: Number(basicMeleePower.toFixed(4)),
-    maxHp,
-    maxHpPct,
-    maxHpBonus,
-    regen,
-    potionMult,
-    critPct,
-    fleePct,
-    doubleCastPct,
-    drPct,
-    haste,
-    cooldownReductionPct,
-    singleCastSec,
-    areaCastSec,
-    castHaste,
+    meleeAtk: Math.round(result.meleeAtk),
+    rangedAtk: Math.round(result.rangedAtk),
+    matk: Math.round(result.matk),
+    powerMelee: rounded(result.powerMelee, 4),
+    powerRanged: rounded(result.powerRanged, 4),
+    powerMagic: rounded(result.powerMagic, 4),
+    powerHybrid: rounded(result.powerHybrid, 4),
+    basicMeleePower: rounded(result.basicMeleePower, 4),
+    maxHp: result.maxHp,
+    maxHpPct: Math.round(result.maxHpBonus * 100),
+    maxHpBonus: result.maxHp - 100,
+    regen: rounded(result.regen, 2),
+    potionMult: rounded(result.potionMult, 4),
+    critPct: rounded(result.critChance * 100, 1),
+    fleePct: rounded(result.flee * 100, 1),
+    doubleCastPct: rounded(result.doubleCast * 100, 2),
+    drPct: rounded(defToDamageReduction(input.gearDef) * 100, 1),
+    haste: rounded(result.haste * 100, 1),
+    cooldownReductionPct: rounded(result.cooldownReduction * 100, 1),
+    singleCastSec: rounded(result.singleCastSec, 2),
+    areaCastSec: rounded(result.areaCastSec, 2),
+    castHaste: Math.min(100, Math.round(input.dex / CAST_DEX_DIVISOR.single * 100)),
   };
 }
 

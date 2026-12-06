@@ -1,0 +1,105 @@
+@if (section() === 'jobs') {
+  @for (group of jobGroups; track group.label; let secondJob = $last) {
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ group.label | translate }}</h4>
+      @if (secondJob) {
+        <div class="wk-tip warn">{{ 'Los 2nd jobs están en desarrollo: sus skills, talentos y valores pueden cambiar antes de publicarse.' | translate }}</div>
+      }
+      <div class="wk-jobs">
+        @for (card of group.cards; track card.key) {
+          <button type="button" class="wk-job" [class.sel]="selectedJob() === card.key" [class.dev]="secondJob"
+            [attr.aria-pressed]="selectedJob() === card.key" [attr.data-job]="card.key" (click)="selectedJob.set(card.key); jobDetail.scrollIntoView?.({ block: 'nearest' })">
+            @if (secondJob) { <span class="wk-dev-tag">{{ 'En desarrollo' | translate }}</span> }
+            <img [src]="asset('icons/' + card.icon + '.png')" alt="" width="24" height="24" />
+            <b>{{ card.name | translate }}</b>
+            <small>{{ card.scaling | translate }}</small>
+          </button>
+        }
+      </div>
+      @if (secondJob) {
+        <p class="wk-p" [innerHTML]="'Con <b>Job Lv {0}</b> se abre la historia del Castillo de Prontera, donde se asciende a 2nd job. Cada 1st job puede elegir entre dos. Bard y Dancer son el mismo job: Bard con personaje chico y Dancer con chica. El 2nd job conserva el árbol y las skills de su 1st job, suma sus propios árboles con {1} puntos más, tiene entre ×2 y ×3 la vida y un hueco de skill más, y su ATK/MATK rinde un poco más (×1,1).' | translate: promotionArgs"></p>
+      }
+    </section>
+  }
+  <div #jobDetail id="wk-job-detail">
+    @let selected = jobsDetail();
+    <section class="stg-sec wk-box wk-job-box">
+      <h4 class="box-title">{{ selected.name | translate }} @if (selected.job.rank === 2) { <span class="wk-dev">{{ 'En desarrollo' | translate }}</span> }</h4>
+      <div class="wk-jobd">
+        <div class="wk-jobd-face"><img [src]="asset('icons/' + selected.icon + '.png')" alt="" width="48" height="48" /></div>
+        <div class="wk-jobd-info">
+          <p class="wk-p">{{ selected.desc | translate }}</p>
+          @for (bar of selected.bars; track bar.label) {
+            <div class="wk-bar"><span>{{ bar.label | translate }}</span><i aria-hidden="true"><em [style.width.%]="100 * bar.value / bar.maximum"></em></i><b>{{ bar.value }}</b></div>
+          }
+          <div class="wk-chips">
+            <span class="wk-chip"><small>{{ 'Escala con' | translate }}</small><b>{{ selected.scaling | translate }}</b></span>
+            <span class="wk-chip"><small>{{ 'Skill inicial' | translate }}</small><b>{{ (selected.start?.name ?? '—') | translate }}</b></span>
+            @if (selected.base; as base) { <span class="wk-chip"><small>{{ 'Viene de' | translate }}</small><b>{{ base.name | translate }}</b></span> }
+            @if (selected.promotions.length) {
+              <span class="wk-chip"><small>{{ 'Asciende a' | translate }}</small><b>
+                @for (promotion of selected.promotions; track promotion.id; let last = $last) {
+                  {{ promotion.name | translate }}@if (promotion.nameF) { / {{ promotion.nameF | translate }}}@if (!last) { / }
+                }
+              </b></span>
+            }
+            @if (selected.job.mount) { <span class="wk-chip"><small>{{ 'Montura' | translate }}</small><b>{{ 'Peco Peco' | translate }}</b></span> }
+          </div>
+        </div>
+      </div>
+      <div class="wk-skillicons">
+        @for (skill of selected.skills; track skill.id) {
+          <span><img [src]="asset('icons/' + skill.icon + '.png')" alt="" width="24" height="24" /><small>{{ skill.name | translate }}</small></span>
+        }
+      </div>
+    </section>
+  </div>
+  <a class="ro-btn wk-link" routerLink="/talents" (click)="leave.emit()">{{ 'Ver todos los árboles de talentos' | translate }} →</a>
+} @else {
+  <section class="stg-sec wk-box">
+    <h4 class="box-title">{{ 'Cómo funcionan' | translate }}</h4>
+    <p class="wk-p">{{ 'Al llegar a Nv 20 en un stage eliges la Deity de una de tus skills (todas las que llevas). Entra con rango 1 y sube un rango cada 10 niveles (Nv 30, 40, 50…), sin tope: los números de abajo crecen con él. Ya no sale en los cofres; su hueco es aparte del de los Artefactos. En la Endless Tower eliges una al empezar y sube un rango cada 10 pisos.' | translate }}</p>
+    <ro-wiki-slider [slider]="rankSlider" [value]="rank()" (changed)="rank.set($event)" />
+  </section>
+  <section class="stg-sec wk-box">
+    <h4 class="box-title">{{ 'Artefactos' | translate }} <span class="wk-count">{{ artifacts.length }}</span></h4>
+    <div class="wk-items">
+      @for (item of artifacts; track item.id) {
+        <div class="wk-item">
+          <img [src]="asset('items/' + item.icon + '.png')" alt="" width="32" height="32" />
+          <div><b>{{ item.name | translate }}</b><small>{{ formatEffects(item.min) }} → {{ formatEffects(item.max) }}</small></div>
+        </div>
+      }
+    </div>
+    <p class="wk-p">{{ 'Salen en los cofres, en su propio hueco. Valen para cualquier job. Cada refinado suma otra tirada.' | translate }}</p>
+  </section>
+  <div class="tabs wk-deity-tabs">
+    @for (card of deityJobs; track card.key) {
+      <button type="button" class="tab-btn" [class.active]="selectedDeityJob() === card.key" [attr.aria-pressed]="selectedDeityJob() === card.key"
+        [attr.data-deity-job]="card.key" (click)="selectedDeityJob.set(card.key)">
+        <img class="wk-tab-ic" [src]="asset('icons/' + card.icon + '.png')" alt="" width="20" height="20" />
+        {{ card.name | translate }} @if (card.job.nameF) { / {{ card.job.nameF | translate }} }
+      </button>
+    }
+  </div>
+  @let selected = deityDetail();
+  <section class="stg-sec wk-box">
+    <h4 class="box-title">{{ selected.name | translate }}</h4>
+    <div class="wk-deity-list">
+      @for (row of selected.skills; track row.skill.id) {
+        <div class="wk-deity-sk">
+          <div class="wk-deity-hd">
+            <img [src]="asset('icons/' + row.skill.icon + '.png')" alt="" width="24" height="24" />
+            <b>{{ row.skill.name | translate }} {{ 'Deity' | translate }}</b>
+          </div>
+          <ul [attr.data-dsk]="row.skill.id">
+            @for (effect of row.effects; track $index) { <li>{{ effect | translate }}</li> }
+          </ul>
+        </div>
+      }
+    </div>
+    @if (selected.base) {
+      <p class="wk-p">{{ 'Además, todas las Deity del {0}: el {1} conserva sus skills.' | translate: selected.inheritedArgs }}</p>
+    }
+  </section>
+}

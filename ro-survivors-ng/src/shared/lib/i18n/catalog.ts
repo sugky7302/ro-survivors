@@ -69,7 +69,7 @@ export function createTranslator(
   return (key, args) => {
     // gettext 語境分隔符保留同一來源文字在不同資料欄位的舊譯。
     const source = key.slice(key.indexOf('\u0004') + 1);
-    const text = lookup(data.recovered, key) ?? lookup(data.translations, source) ??
+    const text = lookup(data.recovered, key) ?? lookup(data.translations, key) ?? lookup(data.translations, source) ??
       lookupNumberTemplate([data.recovered, data.translations], source, decimalComma) ??
       substituteTerms(
         lookup(englishFallback, source) ??

@@ -1,0 +1,230 @@
+/** 百科各章共用的表格、標籤、圖例及提示。來源為原作 main-hOcO6pzu.css。 */
+ro-wiki-dialog {
+  .wk-q::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: block;
+  }
+  .wk-q.r0::before {
+    background: #d6d9e2;
+    box-shadow: inset 0 0 0 1px #aab0c0;
+  }
+  .wk-q.r1::before {
+    background: #3ddc5a;
+  }
+  .wk-q.r2::before {
+    background: #2f7bff;
+  }
+  .wk-q.r3::before {
+    background: #a040ff;
+  }
+  .wk-q.r4::before {
+    background: #ff9a2e;
+  }
+  .wk-q.r5::before {
+    background: #e0394f;
+  }
+  .wk-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-block: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--ro-line);
+    border-radius: 12px;
+    background: #f8faff;
+  }
+  .wk-box > .box-title {
+    margin: 0 0 8px;
+    color: var(--ro-blue-3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .wk-count {
+    padding: 0 7px;
+    border-radius: 8px;
+    font-size: var(--fs-xs);
+    color: #fff;
+    background: var(--ro-blue-1);
+    letter-spacing: 0;
+  }
+  .wk-p {
+    margin: 0;
+    line-height: 1.5;
+    font-size: var(--fs-sm);
+    color: var(--ro-text);
+  }
+  .wk-p b {
+    color: var(--ro-blue-3);
+  }
+  .wk-tip {
+    padding: 8px 12px 8px 36px;
+    border-radius: 10px;
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    position: relative;
+    background: #eef4ff;
+    border: 1px solid #c9d8f5;
+    color: var(--ro-text);
+  }
+  .wk-tip::before {
+    content: "ℹ️";
+    position: absolute;
+    left: 11px;
+    top: 8px;
+  }
+  .wk-tip.good {
+    background: #eefaf1;
+    border-color: #bfe6c8;
+  }
+  .wk-tip.good::before {
+    content: "💡";
+  }
+  .wk-tip.warn {
+    background: #fff4ec;
+    border-color: #f6cfae;
+  }
+  .wk-tip.warn::before {
+    content: "⚠️";
+  }
+  .wk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .wk-chip {
+    display: flex;
+    flex-direction: column;
+    padding: 5px 12px;
+    border-radius: 10px;
+    background: linear-gradient(#f8faff,#e6ecf8);
+    border: 1px solid var(--ro-line);
+  }
+  .wk-chip small {
+    font-size: var(--fs-xs);
+    color: var(--ro-muted);
+  }
+  .wk-chip b {
+    font-size: var(--fs-lg);
+    color: var(--ro-blue-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .wk-table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--ro-line);
+  }
+  .wk-q {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 800;
+  }
+  .wk-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-xs);
+    background: #fff;
+  }
+
+  .wk-table th,
+  .wk-table td {
+    padding: 5px 8px;
+    border: 1px solid var(--ro-line);
+    text-align: left;
+  }
+
+  .wk-table th {
+    background: var(--ro-panel-2);
+    color: var(--ro-blue-3);
+  }
+
+  .wk-table.wk-compact td, .wk-table.wk-compact th { padding: 3px 10px; font-variant-numeric: tabular-nums; }
+  .wk-table.wk-compact tbody th { background: transparent; }
+  .wk-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+  .wk-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border: 1px solid var(--ro-line);
+    border-radius: 12px;
+    background: linear-gradient(160deg, #fff, #eaf0fb);
+  }
+  .wk-mini small { color: var(--ro-muted); line-height: 1.4; }
+  .wk-mini > span { font-size: 22px; line-height: 1.1; }
+  .wk-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(230px,1fr));
+    gap: 6px;
+  }
+  .wk-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    background: linear-gradient(#fbfcff,#eef2fa);
+    border: 1px solid var(--ro-line);
+  }
+  .wk-item img {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+  .wk-item b {
+    display: block;
+    font-size: var(--fs-sm);
+    color: var(--ro-blue-3);
+  }
+  .wk-item small {
+    font-size: var(--fs-xs);
+    color: var(--ro-muted);
+    line-height: 1.35;
+  }
+  .wk-items .wk-item { min-width: 0; }
+  .muted {
+    color: var(--ro-muted);
+    font-size: var(--fs-xs);
+  }
+
+  .r0 { color: #39445e; }
+  .r1 { color: #1b8c62; }
+  .r2 { color: #2464a3; }
+  .r3 { color: #7c2fb3; }
+  .r4 { color: #c96c0e; }
+  .r5 { color: #c4232c; }
+  .wk-formula {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-family: ui-monospace,Cascadia Mono,Consolas,monospace;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--ro-blue-3);
+    background: linear-gradient(#f7f9ff,#e9effb);
+    border: 1px dashed #b7c7ea;
+    overflow-x: auto;
+  }
+  .wk-select {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fs-sm);
+    font-weight: 800;
+  }
+  .wk-select select {
+    font: inherit;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--ro-line);
+    background: #fff;
+    color: var(--ro-text);
+  }
+}

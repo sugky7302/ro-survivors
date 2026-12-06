@@ -1,0 +1,22 @@
+// 原作 main-B5fPZH1M.js 的 Jd。裝備百科使用這些武器類型標籤。
+export const WEAPON_TYPE_LABELS = {
+  '단검': 'Dagas',
+  '검': 'Espadas',
+  '양손검': 'Espadas a dos manos',
+  '카타르': 'Katar',
+  '창': 'Lanzas',
+  '양손창': 'Lanzas a dos manos',
+  '도끼': 'Hachas',
+  '양손도끼': 'Hachas a dos manos',
+  '클럽': 'Mazas',
+  '너클': 'Nudillos',
+  '롯드': 'Varas',
+  '책': 'Libros',
+  '활': 'Arcos',
+  '악기': 'Instrumentos',
+  '채찍': 'Látigos',
+  '권총': 'Pistolas',
+  '라이플': 'Rifles',
+  '샷건': 'Escopetas',
+  '수리검': 'Huuma',
+} as const;

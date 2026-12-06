@@ -14,6 +14,13 @@ export interface StandaloneLocale {
 }
 
 export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> = {
+  // 原作 O9 使用範圍，Q9 的同名鍵使用階級。
+  'wiki-difficulty\u0004Rango': {
+    en: 'Range',
+    'zh-TW': '範圍',
+    'pt-BR': 'Faixa',
+    ja: '範囲',
+  },
   'No se pudo cargar la partida.': {
     en: "Couldn't load the game.",
     'zh-TW': '無法載入遊戲。',
@@ -99,4 +106,40 @@ export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> 
     ja: "あわてずに登るためのモード：前回止まった階から、神格とすでに持っているカード（もう持っていないスキルのカードは数えません）を持って始まり、もう一方のランと同じように1階ずつ進みます。入る前にすべて選び直すこともできます：神格と、その階までの各階のカード1枚（品質はそのまま）。倒れたり、階の条件を満たせなかったり、退出したりすると、次はその階に戻り、最後にクリアした階までのカードを持っています。スコアはありませんが、クリアした階ごとに塔ポイントがもらえ、最高到達階に数えられます：スコアモードのx2/x4速度、塔の染料とコスメ。「最初からやり直す」でカードなしの1階に戻ります。最高到達階、ポイント、解放したものはそのまま残ります。",
   },
 
+  "Prontera es tu base. Aquí hablas con los NPCs, repartes stats y talentos, equipas lo que has conseguido.": {
+    en: "Prontera is your base. Talk to the NPCs, spend stats and talents, equip your loot.",
+    'zh-TW': "普隆德拉是你的基地。和 NPC 交談、分配素質與天賦、裝備戰利品。",
+    'pt-BR': "Prontera é sua base. Converse com os NPCs, distribua pontos de atributo e talento, equipe os itens obtidos.",
+    ja: "プロンテラが拠点です。NPCと話し、ステータスとタレントを振り、戦利品を装備して。",
+  },
+  "Antes de salir puedes subir la dificultad. Cada control endurece un aspecto de los monstruos y se lleva una parte igual del premio: con todo al máximo, el botín se dobla. Jugando solo, los controles llegan más lejos y el botín sube hasta ×2,5.": {
+    en: "Before leaving you can raise the difficulty. Each slider toughens one aspect of the monsters and gives an equal share of the reward: with everything maxed, loot is doubled. Playing solo, the sliders go further and loot goes up to ×2.5.",
+    'zh-TW': "出發前可以提高難度。每個滑桿強化怪物的一個面向，並平均分配獎勵：全部拉滿時，戰利品加倍。單人遊玩時，滑桿可以拉得更高，戰利品最高 ×2.5。",
+    'pt-BR': "Antes de sair você pode aumentar a dificuldade. Cada controle endurece um aspecto dos monstros e leva uma parte igual do prêmio: com tudo no máximo, o saque dobra. Jogando sozinho, os controles vão mais longe e o saque sobe até ×2,5.",
+    ja: "出発前に難易度を上げられます。各スライダーはモンスターの一面を強化し、同じ割合で報酬が増えます。すべて最大にすると戦利品は2倍。ソロではスライダーをさらに上げられ、戦利品は最大×2.5。",
+  },
+  "Antes de salir eliges también cómo subes de nivel. «Al momento»: la partida se para en cada nivel y cada cofre. «Acumular»: los niveles y los cofres se guardan sin parar la partida y el botón «Subidas» (tecla B) dice cuántos llevas; al pulsarlo eliges todos seguidos, primero los cofres y luego los niveles, y no se cierra hasta el último. Los cofres se pagan al cogerlos (con su posibilidad de salir gratis) y sus cartas salen al abrirlos; la cura de cada nivel llega al subir. Si caes con subidas guardadas, se pierden. En las historias y en la Endless Tower se sube nivel a nivel.": {
+    en: "Before heading out you also choose how you level up. «Right away»: the run stops at every level and every chest. «Save up»: levels and chests are stored without stopping the run and the «Level-ups» button (B key) shows how many you have; press it to pick them all in a row, chests first and then levels, and it does not close until the last one. Chests are paid when you pick them up (with their chance to be free) and their cards are rolled when you open them; the heal for each level happens when you level up. If you die with level-ups saved, they are lost. Stories and the Endless Tower level up one level at a time.",
+    'zh-TW': "出發前也要選擇升級方式。「立即」：每次升級和每個寶箱都會暫停關卡。「累積」：升級和寶箱會存起來而不暫停關卡，「升級」按鈕（B 鍵）會顯示你累積了多少；按下後依序選完全部，先寶箱再等級，選到最後一個才會關閉。寶箱在撿起時付款（仍有機會免費），卡片在打開時才抽出；每次升級的回復在升級時立即生效。若帶著累積的升級倒下，它們就會消失。劇情與無盡之塔仍然一級一級升。",
+    'pt-BR': "Antes de sair você também escolhe como sobe de nível. «Na hora»: a partida para a cada nível e a cada baú. «Acumular»: os níveis e os baús ficam guardados sem parar a partida e o botão «Níveis» (tecla B) mostra quantos você tem; ao apertar, você escolhe todos em sequência, primeiro os baús e depois os níveis, e ele não fecha até o último. Os baús são pagos ao pegar (com a chance de sair grátis) e as cartas saem ao abrir; a cura de cada nível chega ao subir. Se você cair com níveis guardados, eles se perdem. Nas histórias e na Endless Tower você sobe nível a nível.",
+    ja: "出発前にレベルアップの方法も選べます。「すぐに」：レベルアップと宝箱のたびにランが止まります。「ためる」：ランを止めずにレベルと宝箱をためておき、「レベルアップ」ボタン（Bキー）に数が表示されます。押すと宝箱、レベルの順にまとめて選べ、最後の1つまで閉じません。宝箱は拾った時に支払い（無料になる確率あり）、カードは開けた時に決まります。レベルごとの回復はレベルアップした時に行われます。ためたまま倒れると失われます。ストーリーとエンドレスタワーでは1レベルずつ上がります。",
+  },
+  "Durante la partida, lo que suelta un monstruo cae al suelo: la pieza, con el haz de su calidad, o la carta. Se recoge sola al acercarte, desde bastante lejos y sin que la partida se pare, y te dice qué es. Aunque no la recojas, ya es tuya.": {
+    en: "During the run, what a monster drops falls on the ground: the piece, with the beam of its quality, or the card. It comes to you when you get close, from quite far away and without pausing the run, and tells you what it is. Even if you do not pick it up, it is already yours.",
+    'zh-TW': "關卡中，怪物掉落的東西會落在地上：裝備（帶有其品質的光柱）或卡片。靠近時會自己飛過來，距離很遠也行，關卡不會暫停，並告訴你那是什麼。即使沒有撿，也已經是你的了。",
+    'pt-BR': "Durante a partida, o que um monstro solta cai no chão: a peça, com o feixe da sua qualidade, ou a carta. Ela vem até você quando você se aproxima, de bem longe e sem pausar a partida, e diz o que é. Mesmo que você não a pegue, ela já é sua.",
+    ja: "ラン中にモンスターがドロップしたものは地面に落ちます。装備なら品質の光の柱つき、またはカードです。近づくとかなり遠くからでも、ランを止めずに引き寄せられ、何かを教えてくれます。拾わなくてもすでにあなたのものです。",
+  },
+  "Las piezas que caen en una partida salen <b>sin identificar</b>: ves su calidad, pero sus affixes se revelan al terminar.": {
+    en: "Gear that drops during a run is <b>unidentified</b>: you see its quality, but its affixes are revealed when the run ends.",
+    'zh-TW': "關卡中掉落的裝備是<b>未鑑定</b>的：可以看到品質，但詞綴要等關卡結束才會揭曉。",
+    'pt-BR': "As peças que caem numa fase vêm <b>não identificadas</b>: você vê a qualidade, mas os afixos só aparecem ao fim.",
+    ja: "ラン中にドロップした装備は<b>未鑑定</b>です。品質はわかりますが、付与効果はラン終了時にで判明します。",
+  },
+  "La moneda de la cuenta. Se consiguen vendiendo equipo y cartas al Vendedor de minerales y sirven para comprar minerales, accesorios de pet y más.": {
+    en: "The account currency. Earn them by selling gear and cards to the Ore Merchant and spend them on ores, pet accessories and more.",
+    'zh-TW': "帳號共用的貨幣。把裝備與卡片賣給礦石商人即可賺取，可用來購買礦石、寵物配件等。",
+    'pt-BR': "A moeda da conta. São obtidos vendendo equipamento e cartas ao Mercador de Minérios e servem para comprar minérios, acessórios de mascote e mais.",
+    ja: "アカウントの通貨です。鉱石商人に装備やカードを売って稼ぎ、鉱石やペットのアクセサリーなどに使います。",
+  },
 };

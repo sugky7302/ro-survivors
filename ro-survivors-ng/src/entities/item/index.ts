@@ -95,6 +95,7 @@ export {
   isValidGearInstance,
   listEquipmentBySlot,
   normalizeItemTier,
+  rarityProbabilities,
   rollRarityIndex,
 } from './model/equipment.rules';
 

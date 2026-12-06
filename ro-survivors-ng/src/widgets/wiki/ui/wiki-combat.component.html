@@ -1,0 +1,311 @@
+@switch (section()) {
+  @case ('stats') {
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Qué hace cada una' | translate }}</h4>
+      <div class="wk-stats">
+        @for (stat of statCards; track stat.id) {
+          <div class="wk-stat wk-stat-{{ stat.id }}">
+            <span class="wk-stat-e" aria-hidden="true">{{ stat.icon }}</span>
+            <div><b>{{ stat.name }}</b><small>{{ stat.desc | translate }}</small></div>
+          </div>
+        }
+      </div>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Calculadora de stats' | translate }}</h4>
+      <div class="wk-calc">
+        <div class="wk-calc-in">
+          @for (slider of statSliders; track slider.id) {
+            <ro-wiki-slider [slider]="slider" [value]="stats()[slider.key]" (changed)="setStat(slider.key, $event)" />
+          }
+          <div class="tabs wk-rank">
+            <button type="button" class="tab-btn" [class.active]="stats().jobRank === 1"
+              [attr.aria-pressed]="stats().jobRank === 1" (click)="setRank(1)">{{ '1st job' | translate }}</button>
+            <button type="button" class="tab-btn" [class.active]="stats().jobRank === 2"
+              [attr.aria-pressed]="stats().jobRank === 2" (click)="setRank(2)">{{ '2nd job' | translate }}</button>
+          </div>
+        </div>
+        <div class="wk-calc-out" id="wk-calc-out">
+          @let stat = result();
+          <div class="wk-out-group">
+            <h5 class="wk-out-h">⚔️ {{ 'Ataque' | translate }}</h5>
+            <div class="wk-out-row"><span>{{ 'ATK cuerpo a cuerpo' | translate }}<small>{{ 'equipo + 3×STR' | translate }}</small></span><b>{{ stat.meleeAtk }}</b></div>
+            <div class="wk-out-row"><span>{{ 'ATK a distancia' | translate }}<small>{{ 'equipo + STR + 3×DEX' | translate }}</small></span><b>{{ stat.rangedAtk }}</b></div>
+            <div class="wk-out-row"><span>MATK<small>{{ 'equipo + 3×INT' | translate }}</small></span><b>{{ stat.matk }}</b></div>
+            <div class="wk-out-row"><span>{{ 'Poder de skills cuerpo a cuerpo' | translate }}</span><b>×{{ number(stat.powerMelee, 2) }}</b></div>
+            <div class="wk-out-row"><span>{{ 'Poder de skills a distancia' | translate }}</span><b>×{{ number(stat.powerRanged, 2) }}</b></div>
+            <div class="wk-out-row"><span>{{ 'Poder de skills mágicas' | translate }}</span><b>×{{ number(stat.powerMagic, 2) }}</b></div>
+            <div class="wk-out-row"><span>{{ 'Ataque básico cuerpo a cuerpo' | translate }}<small>{{ 'raíz del poder' | translate }}</small></span><b>×{{ number(stat.basicMeleePower, 2) }}</b></div>
+          </div>
+          <div class="wk-out-group">
+            <h5 class="wk-out-h">⏱️ {{ 'Ritmo' | translate }}</h5>
+            <div class="wk-out-row"><span>{{ 'Celeridad' | translate }}<small>{{ 'AGI × 0,67' | translate }}</small></span><b>{{ number(stat.haste, 1) }}</b></div>
+            <div class="wk-out-row"><span>{{ 'Enfriamiento de las skills' | translate }}</span><b>−{{ number(stat.cooldownReductionPct, 1) }}%</b></div>
+            <div class="wk-out-row"><span>{{ 'Casteo a un objetivo' | translate }}<small>{{ 'base' | translate }} {{ castSeconds.single }} s</small></span><b>{{ number(stat.singleCastSec, 2) }} s</b></div>
+            <div class="wk-out-row"><span>{{ 'Casteo zonal' | translate }}<small>{{ 'base' | translate }} {{ castSeconds.area }} s</small></span><b>{{ number(stat.areaCastSec, 2) }} s</b></div>
+            <div class="wk-out-row"><span>{{ 'Doble casteo' | translate }}</span><b>{{ number(stat.doubleCastPct, 1) }}%</b></div>
+          </div>
+          <div class="wk-out-group">
+            <h5 class="wk-out-h">🛡️ {{ 'Supervivencia' | translate }}</h5>
+            <div class="wk-out-row"><span>{{ 'Vida máxima' | translate }}</span><b>+{{ stat.maxHpPct }}%</b></div>
+            <div class="wk-out-row"><span>{{ 'Regeneración' | translate }}</span><b>{{ number(stat.regen, 1) }} {{ 'HP/s' | translate }}</b></div>
+            <div class="wk-out-row"><span>{{ 'Curación de la carne' | translate }}</span><b>×{{ number(stat.potionMult, 2) }}</b></div>
+            <div class="wk-out-row"><span>{{ 'Flee' | translate }}<small>{{ 'tope 50%' | translate }}</small></span><b>{{ number(stat.fleePct, 1) }}%</b></div>
+            <div class="wk-out-row"><span>{{ 'Crítico' | translate }}<small>{{ '3% + 0,3% por LUK' | translate }}</small></span><b>{{ number(stat.critPct, 1) }}%</b></div>
+          </div>
+          <div class="wk-out-foot" [class.bad]="!build().affordable">
+            <span [innerHTML]="'Esta build gasta <b>{0}</b> puntos de estado: hace falta <b>Base Lv {1}</b>.' | translate: build().args"></span>
+            @if (!build().affordable) { {{ '(¡No llega ni a nivel 99!)' | translate }} }
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Puntos de estado' | translate }}</h4>
+      <p class="wk-p" [innerHTML]="'Empiezas con <b>{0}</b> puntos al crear el personaje y cada Base Lv te da <b>floor(nivel / 5) + 3</b> más: <b>{1}</b> en total a nivel 99. Subir una stat cuesta más cuanto más alta está, como en RO:' | translate: budget()"></p>
+      <div class="wk-table-wrap">
+        <table class="wk-table wk-compact">
+          <thead><tr><th>{{ 'Subida' | translate }}</th><th>{{ 'Cuesta' | translate }}</th><th>{{ 'Total gastado' | translate }}</th></tr></thead>
+          <tbody>
+            @for (row of statCosts; track row.current) {
+              <tr><td>{{ row.current }} → {{ row.current + 1 }}</td><td>{{ row.cost }}</td><td>{{ row.spent }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="wk-tip info">{{ 'Puedes reiniciar las stats desde el panel del personaje cuando quieras.' | translate }}</div>
+    </section>
+  }
+  @case ('damage') {
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'La cadena del daño' | translate }}</h4>
+      <div class="wk-pipe">
+        @for (step of damageChain; track step.label; let last = $last) {
+          <div class="wk-pipe-step"><b>{{ step.label | translate }}</b><small>{{ step.desc | translate }}</small></div>
+          @if (!last) { <span class="wk-pipe-arrow" aria-hidden="true">➜</span> }
+        }
+      </div>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'De dónde sale el ATK y el MATK' | translate }}</h4>
+      <div class="wk-trio">
+        @for (source of damageSources; track source.label) {
+          <div class="wk-trio-c">
+            <b>{{ source.icon }} {{ source.label | translate }}</b>
+            <div class="wk-formula">{{ source.formula | translate }}</div>
+            <small>{{ source.desc | translate }}</small>
+          </div>
+        }
+      </div>
+      <div class="wk-tip info">{{ 'Lo que usa cada skill lo deciden sus etiquetas, no tu job: un Acolyte con STR pega con la maza igual de bien que con magia si la skill es física. Las skills híbridas (Arcane Shot, Flecha ígnea) suman el ATK a distancia y el MATK.' | translate }}</div>
+      <div class="wk-tip info">{{ 'Pasado 50, cada punto de STR, INT o DEX suma menos ATK/MATK que el anterior (con 99 cuenta como unos 79), aunque nunca deja de sumar. El ATK y el MATK del equipo cuentan enteros.' | translate }}</div>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'El poder: una curva que acelera' | translate }}</h4>
+      <p class="wk-p" [innerHTML]="'El ATK no suma daño plano: se convierte en un <b>multiplicador de poder</b>. Los primeros puntos apenas se notan y los últimos muchísimo. El 2nd job usa la misma curva y rinde ×1,1 lo que daría el 1st job con las mismas stats; además, algunas skills del 1st job pegan menos con ciertos 2nd jobs.' | translate"></p>
+      <div class="wk-formula">
+        {{ '1st job' | translate }} {{ 'poder' | translate }} = 1 + (ATK / {{ number(powerFormula.divisor, 2) }})<sup>2</sup> × {{ number(powerFormula.coefficient, 3) }}<br />
+        {{ '2nd job' | translate }} {{ 'poder' | translate }} = {{ number(powerFormula.promotion, 2) }} × {{ '1st job' | translate }}
+      </div>
+      <ro-wiki-chart [plot]="powerChart" [marker]="damageMarker()" />
+      <ro-wiki-slider [slider]="{ id: 'wk-pw', labelKey: 'ATK / MATK', min: 0, max: 300 }" [value]="damageMarker()" (changed)="powerAt.set($event)" />
+      <div class="wk-read">{{ 'Con' | translate }} <b>{{ damageMarker() }}</b>
+        · {{ 'Skills 1st job' | translate }} <b>{{ power(damageMarker(), 0) }}</b>
+        · {{ 'Skills 2nd job' | translate }} <b>{{ power(damageMarker(), 1) }}</b>
+        · {{ 'Básico 1st job' | translate }} <b>{{ power(damageMarker(), 2) }}</b>
+      </div>
+      <div class="wk-table-wrap">
+        <table class="wk-table wk-compact">
+          <thead><tr><th>ATK</th><th>{{ 'Skills 1st job' | translate }}</th><th>{{ 'Skills 2nd job' | translate }}</th><th>{{ 'Básico 1st' | translate }}</th></tr></thead>
+          <tbody>
+            @for (sample of powerSamples; track sample) {
+              <tr><td>{{ sample }}</td><td>{{ power(sample, 0) }}</td><td>{{ power(sample, 1) }}</td><td>{{ power(sample, 2) }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'El ataque básico' | translate }}</h4>
+      <p class="wk-p" [innerHTML]="'El básico pega muy a menudo, así que escala con la <b>raíz cuadrada</b> del poder para no eclipsar a las skills. El salto del 2nd job lo recibe entero, como las skills. Swordsman y Merchant (y sus 2nd jobs) hacen un <b>75% más</b> con el básico cuerpo a cuerpo con arma de una mano y un <b>125% más</b> con una a dos manos; el Thief, un <b>35%</b> y un <b>50% más</b>.' | translate"></p>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Calculadora de golpe' | translate }}</h4>
+      <div class="wk-hit">
+        <label class="wk-select">
+          <span>{{ 'Skill' | translate }}</span>
+          <select #skill id="wk-hit-skill" [value]="hitSkillId()" (change)="hitSkillId.set(skill.value)">
+            @for (option of hitSkills; track option.id) {
+              <option [value]="option.id">{{ option.name | translate }}</option>
+            }
+          </select>
+        </label>
+        @for (control of hitSliders; track control.slider.id) {
+          <ro-wiki-slider [slider]="control.slider" [value]="control.value()" (changed)="control.value.set($event)" />
+        }
+        <div class="wk-hit-out" id="wk-hit-out" aria-live="polite">
+          @let estimate = hit();
+          <div class="wk-hit-big"><small>{{ 'Golpe normal' | translate }}</small><b>{{ number(estimate.low) }} – {{ number(estimate.high) }}</b></div>
+          <div class="wk-hit-big crit"><small>{{ 'Crítico' | translate }}</small><b>{{ number(estimate.critLow) }} – {{ number(estimate.critHigh) }}</b></div>
+          <div class="wk-hit-note">{{ 'Base' | translate }} {{ number(estimate.base, 1) }} · {{ 'escala con' | translate }} {{ estimate.scaling | translate }} (×{{ number(estimate.power, 2) }})</div>
+        </div>
+      </div>
+      <div class="wk-tip info">{{ 'Usa las stats de la calculadora de la sección Estadísticas. Es una estimación: no cuenta marcas, buffs, talentos con efectos propios ni la vulnerabilidad del objetivo.' | translate }}</div>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Crítico y doble casteo' | translate }}</h4>
+      <div class="wk-chips">
+        @for (line of criticalStats; track line[0]) {
+          <span class="wk-chip"><small>{{ line[0] | translate }}</small><b>{{ line[2] }}{{ line[2] === '×' ? number(line[1], 1) : percent(line[1], 2) }}</b></span>
+        }
+      </div>
+      <p class="wk-p">{{ 'El doble casteo hace que una skill o un ataque salga dos veces seguidas sin gastar otro enfriamiento.' | translate }}</p>
+    </section>
+  }
+  @case ('curves') {
+    <div class="wk-tip info">{{ 'Muchas estadísticas no suman en línea recta: los primeros puntos rinden mucho y los siguientes cada vez menos. Así ninguna build puede romper el juego apilando una sola cosa, y repartir suele salir a cuenta.' | translate }}</div>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Curvas interactivas' | translate }}</h4>
+      <div class="tabs wk-curve-tabs">
+        @for (curve of curves; track curve.id) {
+          <button type="button" class="tab-btn" [class.active]="activeCurve() === curve.id" [attr.data-curve]="curve.id"
+            [attr.aria-pressed]="activeCurve() === curve.id" (click)="selectCurve(curve.id)">{{ curve.labelKey | translate }}</button>
+        }
+      </div>
+      <div id="wk-curve"><ro-wiki-chart [plot]="curveChart()" [marker]="curveAt()" /></div>
+      <ro-wiki-slider [slider]="curveSlider()" [value]="curveAt()" (changed)="curveAt.set($event)" />
+      <div id="wk-curve-read" class="wk-read" aria-live="polite">
+        @let values = curveReads();
+        @switch (activeCurve()) {
+          @case ('haste') {
+            {{ curveAt() }} {{ 'de Celeridad' | translate }} → {{ 'enfriamiento al' | translate }}
+            <b>{{ number(values[0], 1) }}%</b> (−{{ number(100 - values[0], 1) }}%) ·
+            {{ 'equivale a' | translate }} <b>{{ agiEquivalent() }}</b> AGI
+          }
+          @case ('soft') {
+            +{{ curveAt() }}% → {{ 'área' | translate }} <b>+{{ number(values[0]) }}%</b>
+            · {{ 'alcance y velocidad' | translate }} <b>+{{ number(values[1]) }}%</b>
+          }
+          @case ('def') {
+            {{ curveAt() }} DEF → <b>−{{ number(values[0], 1) }}%</b> {{ 'de cada golpe' | translate }}
+          }
+          @case ('disc') {
+            @for (row of discoveryReads(); track row.rarity.name; let index = $index) {
+              <span class="wk-q r{{ index }}">{{ row.rarity.name | translate }} {{ percent(row.value, 1) }}</span>
+            }
+          }
+          @case ('exp') {
+            +{{ curveAt() }} {{ 'niveles' | translate }} → <b>{{ number(values[0], 1) }}%</b> {{ 'de la EXP' | translate }}
+          }
+        }
+      </div>
+      <div id="wk-curve-note">
+        @switch (activeCurve()) {
+          @case ('haste') {
+            <div class="wk-formula">{{ 'enfriamiento = base × 1 / (1 + Celeridad / 100)' | translate }}</div>
+            <p class="wk-p">{{ 'Viene de la AGI ({0} por punto), de las mejoras de enfriamiento de cada skill (+6 por mejora común), de pociones, bendiciones, equipo y buffs. 100 puntos dejan el enfriamiento a la mitad; 300, a la cuarta parte. La rapidez de casteo funciona igual, después de que la DEX haya recortado el casteo (instantáneo con {1} DEX a un objetivo y {2} DEX en zonales).' | translate: hasteNote() }}</p>
+          }
+          @case ('soft') {
+            <div class="wk-formula">{{ 'alcance y velocidad: aplicado = bonus / (1 + bonus / 2)' | translate }}</div>
+            <p class="wk-p">{{ 'El área suma todas sus fuentes (equipo, cofres, pasivas, talentos, cartas de la skill y Deity) y pasa una sola vez por su curva: entera hasta +70% y, luego, cada punto rinde menos hasta acercarse a +200%. El alcance de los golpes cuerpo a cuerpo y la velocidad de movimiento rinden menos desde el primer punto, también con tope en +200%.' | translate }}</p>
+          }
+          @case ('def') {
+            <div class="wk-formula">DEF / (DEF + {{ defDivisor }})</div>
+            <p class="wk-p">{{ 'La DEF del equipo (y su refine) funciona como la hard DEF de RO: quita un porcentaje de cada golpe y cada punto rinde algo menos que el anterior. Se multiplica con las demás reducciones, no se suma a su tope.' | translate }}</p>
+          }
+          @case ('disc') {
+            <p class="wk-p">{{ 'El descubrimiento hace que cada calidad pese más cuanto más alta es (mejoras de skill, objetos de cofre y botín). Rinde cada vez menos: d / (1 + d), y nunca llega a doblar el peso de cada escalón.' | translate }}</p>
+          }
+          @case ('exp') {
+            <p class="wk-p">{{ 'Por cada nivel que tu Base Lv supere al del monstruo, su EXP (base y de job) se queda en el {0}, nunca por debajo del 1%. Los monstruos de más nivel dan su EXP entera. Por eso cada stage solo sirve para subir hasta poco más del nivel de sus monstruos.' | translate: expNote }}</p>
+          }
+        }
+      </div>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Topes' | translate }}</h4>
+      <div class="wk-table-wrap">
+        <table class="wk-table">
+          <thead><tr><th>{{ 'Estadística' | translate }}</th><th>{{ 'Tope' | translate }}</th><th>{{ 'Notas' | translate }}</th></tr></thead>
+          <tbody>
+            @for (row of curveCaps; track row.label) {
+              <tr><td>{{ row.label | translate }}</td><td>{{ row.cap | translate }} @if (row.basicCap) { ({{ 'ataque básico cuerpo a cuerpo' | translate }} +{{ row.basicCap }}) }</td><td>{{ row.note | translate: areaNote }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Lo que se suma y lo que se encadena' | translate }}</h4>
+      <p class="wk-p" [innerHTML]="'Los bonus de daño, de crítico, de vida o de área de distintas fuentes se <b>suman</b> entre sí antes de aplicarse. La Celeridad y la rapidez de casteo también se suman, pero luego pasan por su curva. Las piezas de cofre de enfriamiento se encadenan: dos de −16% y −12% dejan el enfriamiento en el 74%, no en el 72%.' | translate"></p>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Ganancia decreciente' | translate }}</h4>
+      <p class="wk-p">{{ 'Lo que suma la partida cuenta entero hasta un umbral; pasado él, cada punto rinde menos y el total se acerca al techo sin llegar nunca. Las cartas de cada skill cuentan juntas; cada carta de cofre y cada pasiva, por separado, con su propia curva; el equipo, los talentos y la Deity cuentan siempre enteros. El área va aparte: todo lo que da la partida (cofres, pasivas, cartas y Deity) pasa junto por una sola curva, y el equipo y los talentos se suman enteros encima.' | translate }}</p>
+      <div class="wk-table-wrap">
+        <table class="wk-table">
+          <thead><tr><th>{{ 'Fuente' | translate }}</th><th>{{ 'Estadística' | translate }}</th><th>{{ 'Entera hasta' | translate }}</th><th>{{ 'Techo' | translate }}</th></tr></thead>
+          <tbody>
+            @for (row of curveThresholds; track $index) {
+              <tr><td>{{ row[0] | translate }}</td><td>{{ row[1] | translate }}</td><td>{{ row[3] ? number(row[2][0] * 100) : '+' + percent(row[2][0]) }}</td><td>{{ row[3] ? number(row[2][1] * 100) : '+' + percent(row[2][1]) }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+  @case ('survival') {
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Daño que recibes' | translate }}</h4>
+      <div class="wk-formula">{{ 'daño = máx(1, (golpe − armadura) × (1 − reducción) × (1 − DEF%))' | translate }}</div>
+      <p class="wk-p" [innerHTML]="'Antes de nada se tira el <b>Flee</b>: si esquivas, el golpe no hace nada (verás «Miss»). Después la <b>armadura</b> resta un número fijo a cada golpe (muy fuerte contra monstruos débiles), la <b>reducción</b> quita un porcentaje (tope 60%) y la <b>DEF</b> del equipo otro porcentaje aparte.' | translate"></p>
+      <div class="wk-hit">
+        @for (control of survivalSliders; track control.slider.id) {
+          <ro-wiki-slider [slider]="control.slider" [value]="control.value()" (changed)="control.value.set($event)" />
+        }
+        <div class="wk-hit-out" id="wk-d-out" aria-live="polite">
+          <div class="wk-hit-big"><small>{{ 'Por golpe que entra' | translate }}</small><b>{{ incoming().landed }}</b></div>
+          <div class="wk-hit-big good"><small>{{ 'Media contando el Flee' | translate }}</small><b>{{ number(incoming().average, 1) }}</b></div>
+          <div class="wk-hit-note">{{ 'Te quitas' | translate }} {{ percent(incoming().avoided) }} {{ 'del daño' | translate }}</div>
+        </div>
+      </div>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Curarse' | translate }}</h4>
+      <div class="wk-table-wrap">
+        <table class="wk-table">
+          <thead><tr><th>{{ 'Fuente' | translate }}</th><th>{{ 'Cómo' | translate }}</th></tr></thead>
+          <tbody>
+            <tr><td>{{ 'Regeneración' | translate }}</td><td>{{ '0,1 HP/s por punto de VIT, más la de equipo y cofres (algunas solo quieto o solo moviéndote)' | translate }}</td></tr>
+            <tr><td>{{ 'Carne' | translate }}</td><td>{{ 'Cura un 15% de la vida máxima (mínimo 30). La sueltan un 1,5% de los monstruos, las élites siempre y los jefes una doble. Si llevas 45 s sin carne y vas mal de vida, la siguiente muerte la suelta seguro.' | translate }}</td></tr>
+            <tr><td>{{ 'Subir de nivel' | translate }}</td><td>{{ 'Cada nivel de partida cura un 30% de la vida máxima.' | translate }}</td></tr>
+            <tr><td>{{ 'Robo de vida' | translate }}</td><td>{{ 'Cura una parte del daño que haces, hasta un 3% de tu vida por segundo.' | translate }}</td></tr>
+            <tr><td>{{ 'Revivir' | translate }}</td><td>{{ 'Algunos objetos y talentos te levantan con toda la vida una vez por partida.' | translate }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="wk-tip info">{{ 'La VIT también sube la curación de la carne un 2% por punto.' | translate }}</div>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Estados alterados' | translate }}</h4>
+      <div class="wk-grid3">
+        @for (state of survivalStates; track state.name) {
+          <div class="wk-mini"><span aria-hidden="true">{{ state.icon }}</span><b>{{ state.name | translate }}</b><small>{{ state.desc | translate }}</small></div>
+        }
+      </div>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Los jefes avisan' | translate }}</h4>
+      <p class="wk-p">{{ 'Las skills de los minijefes y MVP marcan en el suelo la zona roja que van a golpear y la rellenan desde dentro: cuando se llena, golpea a quien siga dentro. Los monstruos a distancia hacen lo mismo con un círculo a tus pies, y las flechas se esquivan saliendo de su línea.' | translate }}</p>
+    </section>
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ 'Resistencia de los jefes' | translate }}</h4>
+      <p class="wk-p">{{ 'Los minijefes y MVP resisten parte del daño de estas skills, también el de sus talentos y su Deity. También resisten los ataques básicos de abajo; las demás skills y el resto de básicos les pegan entero.' | translate }}</p>
+      @for (row of bossResistances(); track row.multiplier) {
+        <p class="wk-p"><b>{{ row.multiplier > 1 ? '+' : '−' }}{{ percent(row.difference) }}</b>
+          @for (name of row.names; track name; let last = $last) { {{ name | translate }}@if (!last) {, } }
+        </p>
+      }
+    </section>
+  }
+}

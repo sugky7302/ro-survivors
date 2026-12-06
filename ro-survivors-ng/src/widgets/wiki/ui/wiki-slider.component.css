@@ -1,0 +1,26 @@
+/** 百科滑桿的欄位與讀值。 */
+:host { display: block; }
+
+.wk-slider {
+  display: grid;
+  grid-template-columns: 120px 1fr 42px;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--ro-text);
+}
+.wk-slider input[type=range] {
+  width: 100%;
+  accent-color: var(--ro-blue-2);
+  cursor: pointer;
+}
+.wk-slider output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ro-blue-3);
+}
+
+@media (max-width: 640px) {
+  .wk-slider { grid-template-columns: 96px minmax(0, 1fr) 36px; }
+}

@@ -17,3 +17,6 @@ export const BASE_LEVEL_UP_HEAL_PCT = 0.3;
 
 /** 升級三選一的可選卡片數（soul_linker `Co.rollChoices` = 3）。 */
 export const RUN_LEVEL_CARD_CHOICES = 3;
+
+/** 原作 fa。一轉與二轉可學的局內技能格數。 */
+export const RUN_SKILL_SLOTS = { 1: 4, 2: 5 } as const;

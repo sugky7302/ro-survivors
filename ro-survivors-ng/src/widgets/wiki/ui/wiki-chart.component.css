@@ -1,0 +1,55 @@
+/** 互動曲線的刻度、標記與圖例。 */
+:host { display: block; }
+
+.wk-chart {
+  width: 100%;
+  padding: 6px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--ro-line);
+}
+.wk-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.wk-grid {
+  stroke: #e6ebf6;
+  stroke-width: 1;
+}
+.wk-axisline {
+  stroke: #b7c3df;
+  stroke-width: 1.2;
+}
+.wk-axis {
+  font-size: 11px;
+  fill: var(--ro-muted);
+  font-weight: 700;
+}
+.wk-mark {
+  stroke: #9aaedb;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.wk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 2px 8px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: var(--ro-text);
+}
+.wk-legend i {
+  display: inline-block;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.wk-legend em {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--ro-muted);
+}

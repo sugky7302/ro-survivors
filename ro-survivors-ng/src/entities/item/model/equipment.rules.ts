@@ -261,12 +261,8 @@ export function rollRarityIndex(
 ): RarityIndex {
   if (isRelic) return 5;
   const floorIdx = Math.max(0, Math.min(4, Math.trunc(minRarity)));
-  const safeDisc = Math.max(0, discovery);
-  const discFactor = safeDisc / (1 + safeDisc);
-  const weights = RARITIES.map((rarity, idx) =>
-    idx >= floorIdx ? rarity.weight * (1 + discFactor) ** idx : 0,
-  );
-  const total = weights.reduce((acc, w) => acc + w, 0);
+  const weights = rarityWeights(discovery, floorIdx);
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
   if (total <= 0) return floorIdx as RarityIndex;
   let roll = rng() * total;
   for (let i = 0; i < weights.length; i++) {
@@ -274,6 +270,19 @@ export function rollRarityIndex(
     if (roll < 0) return i as RarityIndex;
   }
   return floorIdx as RarityIndex;
+}
+
+/** main 的 D$，依尋寶率取得各品質的機率。 */
+export function rarityProbabilities(discovery: number): readonly number[] {
+  const weights = rarityWeights(discovery, 0);
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  return weights.map((weight) => total > 0 ? weight / total : 0);
+}
+
+function rarityWeights(discovery: number, minRarity: number): number[] {
+  const safeDiscovery = Math.max(0, discovery);
+  const factor = safeDiscovery / (1 + safeDiscovery);
+  return RARITIES.map((rarity, index) => index >= minRarity ? rarity.weight * (1 + factor) ** index : 0);
 }
 
 /**

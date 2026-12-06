@@ -1,4 +1,7 @@
 export { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_TARGET_CAP } from './model/card-caps';
 export { effectValue, getJobSkillPool, getSkill, hasTag, skillLevelValue, skillsByKind } from './model/skill-rules';
+export { skillDamagePreview } from './model/skill-damage-preview';
+export { BOSS_SKILL_MULTIPLIERS, BOSS_SPECIAL_MULTIPLIERS } from './model/boss-skill-multipliers';
+export { DEITY_WIKI_MAX_RANK, deityEffectTexts } from './model/deity-effect-texts';
 export type { SkillCast, SkillCastMode, SkillDef, SkillEffect, SkillKind, SkillTag, SkillType } from './model/skill';
 export type { JobSkillPool } from './model/data/skill-pools.data';

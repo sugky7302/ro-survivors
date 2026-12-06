@@ -16,10 +16,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES } from '@entities/achievement';
-import { defToDamageReduction, getRefineMultiplier } from '@entities/item';
-import { JOB_LEVEL_CAP, BASE_LEVEL_UP_HEAL_PCT, RUN_LEVEL_CARD_CHOICES, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL } from '@entities/character';
+import { JOB_LEVEL_CAP, BASE_LEVEL_UP_HEAL_PCT, RUN_LEVEL_CARD_CHOICES, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS } from '@entities/character';
 import { JEWEL_EASY_MODE_DROP_CHANCE, JEWEL_TWO_HANDED_MULTIPLIER } from '@entities/jewel';
 import { getMonster } from '@entities/monster';
 import { TALENT_POINTS_PER_ROW } from '@entities/talent';
@@ -31,7 +29,6 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import {
   WIKI_DATA_SNAPSHOT,
   WIKI_SECTIONS,
-  evaluateWikiCalculator,
   filterWikiSections,
   normalizeWikiQuery,
   type WikiCalcInput,
@@ -39,6 +36,10 @@ import {
 } from '../model/wiki.catalog';
 import { WIKI_PRESENTATION } from '../model/wiki-presentation';
 import { WikiSpriteComponent } from './wiki-sprite.component';
+import { WikiCombatComponent } from './wiki-combat.component';
+import { WikiJobsComponent } from './wiki-jobs.component';
+import { WikiLootComponent } from './wiki-loot.component';
+import { WEAPON_TYPE_LABELS } from '../model/wiki-equipment-labels';
 
 /** 寵物加成沿用原作的數字翻譯範本。 */
 const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
@@ -67,7 +68,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
   selector: 'ro-wiki-dialog',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoButtonDirective, RouterLink, TranslatePipe, WikiSpriteComponent],
+  imports: [RoWindowComponent, RoButtonDirective, TranslatePipe, WikiSpriteComponent, WikiCombatComponent, WikiJobsComponent, WikiLootComponent],
   template: `
     <ro-window
       class="wk-window"
@@ -151,7 +152,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                       <span class="wk-step-number" aria-hidden="true">{{ step + 1 }}</span>
                       <span class="wk-step-icon" aria-hidden="true">{{ card.icon }}</span>
                       <b>{{ card.title | translate }}</b>
-                      <p>{{ card.desc | translate: startCardArgs }}</p>
+                  <p>{{ card.desc | translate: skillArgs }}</p>
                     </li>
                   }
                 </ol>
@@ -164,7 +165,29 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                   <li><span>{{ 'Curación al subir' | translate }}</span><b>{{ runLevelHealPct }}</b></li>
                   <li><span>{{ 'Cartas a elegir' | translate }}</span><b>{{ runLevelCards }}</b></li>
                 </ul>
+                <p class="wk-p">{{ 'Estos bonus se multiplican sobre todo lo demás: a nivel 30 de partida pegas un 87% más que a nivel 1 con las mismas cartas.' | translate }}</p>
               </section>
+
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Controles' | translate }}</h4>
+                <div class="wk-table-wrap">
+                  <table class="wk-table">
+                    <thead><tr>
+                      <th scope="col">{{ 'Acción' | translate }}</th>
+                      <th scope="col">{{ 'Teclado y ratón' | translate }}</th>
+                      <th scope="col">{{ 'Móvil / mando' | translate }}</th>
+                    </tr></thead>
+                    <tbody>
+                      <tr><td>{{ 'Moverse' | translate }}</td><td>{{ 'WASD' | translate }} · {{ 'flechas' | translate }} · {{ 'clic' | translate }}</td><td>{{ 'joystick táctil · stick izquierdo' | translate }}</td></tr>
+                      <tr><td>{{ 'Medidor de daño' | translate }}</td><td>K</td><td>{{ 'botón del minimapa' | translate }}</td></tr>
+                      <tr><td>{{ 'Pausa / cerrar ventanas' | translate }}</td><td>Esc</td><td>{{ 'Start · B' | translate }}</td></tr>
+                      <tr><td>{{ 'Elegir carta' | translate }}</td><td>{{ 'clic' | translate }}</td><td>{{ 'toque · A' | translate }}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+              <p class="wk-p">{{ 'El mando se puede apagar en Opciones › Controles › Usar mando (solo en ese navegador). Con un mando genérico, si L2 y R2 mueven además un eje, el juego lo nota al pulsarlos y los trata como LT/RT.' | translate }}</p>
+              <div class="wk-tip good">{{ 'Consejo: al principio de cada partida hay un arranque suave de 30 segundos en el que salen menos monstruos y más despacio. Aprovéchalo para coger tu primera skill.' | translate }}</div>
               <div class="wk-cards-row">
                 <button type="button" class="wk-jump" (click)="activeSection.set('stats')">
                   {{ 'Estadísticas' | translate }} →
@@ -182,176 +205,16 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('stats') {
-              <section class="wk-panel">
-                <h4>{{ 'Qué hace cada una' | translate }}</h4>
-                <div class="wk-stats">
-                  @for (s of statCards; track s.id) {
-                    <div class="wk-stat wk-stat-{{ s.id }}">
-                      <span class="wk-stat-e" aria-hidden="true">{{ s.icon }}</span>
-                      <div><b>{{ s.name }}</b><small>{{ s.desc | translate }}</small></div>
-                    </div>
-                  }
-                </div>
-              </section>
-              <section class="wk-panel">
-                <h4>{{ 'Calculadora de stats' | translate }}</h4>
-                <div class="wk-calc">
-                  <div class="calc-sliders">
-                    @for (key of statKeys; track key) {
-                      <label class="calc-row">
-                        <span>{{ key.toUpperCase() }}</span>
-                        <input
-                          type="range"
-                          min="1"
-                          max="99"
-                          [value]="calcInput()[key]"
-                          (input)="setCalcField(key, $event)"
-                        />
-                        <b>{{ calcInput()[key] }}</b>
-                      </label>
-                    }
-                    <label class="calc-row">
-                      <span>{{ 'ATK del equipo' | translate }}</span>
-                      <input
-                        type="range"
-                        min="0"
-                        max="400"
-                        [value]="calcInput().gearAtk"
-                        (input)="setCalcField('gearAtk', $event)"
-                      />
-                      <b>{{ calcInput().gearAtk }}</b>
-                    </label>
-                    <label class="calc-row">
-                      <span>{{ 'MATK del equipo' | translate }}</span>
-                      <input
-                        type="range"
-                        min="0"
-                        max="400"
-                        [value]="calcInput().gearMatk"
-                        (input)="setCalcField('gearMatk', $event)"
-                      />
-                      <b>{{ calcInput().gearMatk }}</b>
-                    </label>
-                    <label class="calc-row">
-                      <span>{{ 'DEF del equipo' | translate }}</span>
-                      <input
-                        type="range"
-                        min="0"
-                        max="200"
-                        [value]="calcInput().gearDef"
-                        (input)="setCalcField('gearDef', $event)"
-                      />
-                      <b>{{ calcInput().gearDef }}</b>
-                    </label>
-                  </div>
-
-                  <div class="calc-out">
-                    <div class="rank-toggle">
-                      <button
-                        type="button"
-                        class="pill"
-                        [class.active]="calcInput().jobRank === 1"
-                        (click)="setJobRank(1)"
-                      >
-                        {{ '1st job' | translate }}
-                      </button>
-                      <button
-                        type="button"
-                        class="pill"
-                        [class.active]="calcInput().jobRank === 2"
-                        (click)="setJobRank(2)"
-                      >
-                        {{ '2nd job' | translate }}
-                      </button>
-                    </div>
-                    <div class="out-grid">
-                      <div><span>{{ 'ATK cuerpo a cuerpo' | translate }}</span><b>{{ calcOutput().meleeAtk }} (×{{ calcOutput().powerMelee.toFixed(2) }})</b></div>
-                      <div><span>{{ 'ATK a distancia' | translate }}</span><b>{{ calcOutput().rangedAtk }} (×{{ calcOutput().powerRanged.toFixed(2) }})</b></div>
-                      <div><span>MATK</span><b>{{ calcOutput().matk }} (×{{ calcOutput().powerMagic.toFixed(2) }})</b></div>
-                      <div><span>{{ 'Vida máxima' | translate }}</span><b>+{{ calcOutput().maxHpPct }}% ({{ calcOutput().maxHp }})</b></div>
-                      <div><span>{{ 'Regeneración' | translate }}</span><b>{{ calcOutput().regen }} HP/s</b></div>
-                      <div><span>{{ 'Crítico' | translate }}</span><b>{{ calcOutput().critPct }}%</b></div>
-                      <div><span>{{ 'Flee' | translate }}</span><b>{{ calcOutput().fleePct }}%</b></div>
-                      <div><span>{{ 'Daño recibido' | translate }}</span><b>-{{ calcOutput().drPct }}%</b></div>
-                      <div><span>{{ 'Celeridad' | translate }}</span><b>{{ calcOutput().haste }} (-{{ calcOutput().cooldownReductionPct }}%)</b></div>
-                      <div><span>{{ 'Doble casteo' | translate }}</span><b>{{ calcOutput().doubleCastPct }}% ({{ calcOutput().singleCastSec }}s / {{ calcOutput().areaCastSec }}s)</b></div>
-                    </div>
-                  </div>
-                </div>
-                <p class="wk-note">{{ 'Puedes reiniciar las stats desde el panel del personaje cuando quieras.' | translate }}</p>
-              </section>
+              <ro-wiki-combat section="stats" [(stats)]="calcInput" />
             }
-
             @case ('damage') {
-              <h4>{{ 'Cómo se calcula cada golpe' | translate }}</h4>
-              @for (step of damageChain; track step.label) {
-                <div class="wk-step">
-                  <span class="wk-step-icon">{{ step.icon }}</span>
-                  <div><b>{{ step.label | translate }}</b><p>{{ step.desc | translate }}</p></div>
-                </div>
-              }
-              <h4>{{ 'De dónde sale el ATK y el MATK' | translate }}</h4>
-              @for (src of damageSources; track src.label) {
-                <div class="wk-step">
-                  <span class="wk-step-icon">{{ src.icon }}</span>
-                  <div><b>{{ src.label | translate }}</b><p>{{ src.formula }}</p><p>{{ src.desc | translate }}</p></div>
-                </div>
-              }
-              <p>{{ 'Pasado 50, cada punto de STR, INT o DEX suma menos ATK/MATK que el anterior (con 99 cuenta como unos 79), aunque nunca deja de sumar. El ATK y el MATK del equipo cuentan enteros.' | translate }}</p>
-              <h4>{{ 'El poder: una curva que acelera' | translate }}</h4>
-              <p [innerHTML]="'El ATK no suma daño plano: se convierte en un <b>multiplicador de poder</b>. Los primeros puntos apenas se notan y los últimos muchísimo. El 2nd job usa la misma curva y rinde ×1,1 lo que daría el 1st job con las mismas stats; además, algunas skills del 1st job pegan menos con ciertos 2nd jobs.' | translate"></p>
-              <h4>{{ 'El ataque básico' | translate }}</h4>
-              <p [innerHTML]="'El básico pega muy a menudo, así que escala con la <b>raíz cuadrada</b> del poder para no eclipsar a las skills. El salto del 2nd job lo recibe entero, como las skills. Swordsman y Merchant (y sus 2nd jobs) hacen un <b>75% más</b> con el básico cuerpo a cuerpo con arma de una mano y un <b>125% más</b> con una a dos manos; el Thief, un <b>35%</b> y un <b>50% más</b>.' | translate"></p>
-              <h4>{{ 'Crítico y doble casteo' | translate }}</h4>
-              <p>{{ 'El doble casteo hace que una skill o un ataque salga dos veces seguidas sin gastar otro enfriamiento.' | translate }}</p>
+              <ro-wiki-combat section="damage" [(stats)]="calcInput" />
             }
             @case ('curves') {
-              <p>{{ 'Muchas estadísticas no suman en línea recta: los primeros puntos rinden mucho y los siguientes cada vez menos. Así ninguna build puede romper el juego apilando una sola cosa, y repartir suele salir a cuenta.' | translate }}</p>
-              <h4>{{ 'Topes' | translate }}</h4>
-              <div class="wk-topes">
-                @for (t of curveTops; track t.label) {
-                  <div class="wk-tope">
-                    <b>{{ t.label | translate }}</b>
-                    <span class="wk-tope-v">{{ t.tope }}@if (t.topeExtra) { ({{ t.topeExtra.key | translate }} {{ t.topeExtra.value }})}</span>
-                    @if (t.note) {
-                      <small>{{ t.note | translate }}</small>
-                    }
-                  </div>
-                }
-              </div>
-              <p [innerHTML]="'Los bonus de daño, de crítico, de vida o de área de distintas fuentes se <b>suman</b> entre sí antes de aplicarse. La Celeridad y la rapidez de casteo también se suman, pero luego pasan por su curva. Las piezas de cofre de enfriamiento se encadenan: dos de −16% y −12% dejan el enfriamiento en el 74%, no en el 72%.' | translate"></p>
-              <h4>{{ 'DEF del equipo' | translate }}</h4>
-              <p class="muted">{{ 'DR(def) = def / (def + 80), límite 60%.' | translate }}</p>
-              <svg class="wk-chart" viewBox="0 0 360 150" [attr.aria-label]="'Reducción de daño' | translate">
-                <line x1="30" y1="125" x2="345" y2="125" stroke="#c3cee8" />
-                <line x1="30" y1="15" x2="30" y2="125" stroke="#c3cee8" />
-                <polyline
-                  [attr.points]="defCurvePoints()"
-                  fill="none"
-                  stroke="#3a5bb4"
-                  stroke-width="3"
-                />
-                <text x="34" y="24" font-size="10" fill="#6c7896">60%</text>
-                <text x="34" y="138" font-size="10" fill="#6c7896">{{ 'DEF 0 → 200' | translate }}</text>
-              </svg>
+              <ro-wiki-combat section="curves" [(stats)]="calcInput" />
             }
-
             @case ('survival') {
-              <h4>{{ 'Estados alterados' | translate }}</h4>
-              @for (s of survivalStates; track s.name) {
-                <div class="wk-step">
-                  <span class="wk-step-icon">{{ s.icon }}</span>
-                  <div><b>{{ s.name | translate }}</b><p>{{ s.desc | translate }}</p></div>
-                </div>
-              }
-              <h4>{{ 'Aguantar la horda' | translate }}</h4>
-              <p [innerHTML]="'Antes de nada se tira el <b>Flee</b>: si esquivas, el golpe no hace nada (verás «Miss»). Después la <b>armadura</b> resta un número fijo a cada golpe (muy fuerte contra monstruos débiles), la <b>reducción</b> quita un porcentaje (tope 60%) y la <b>DEF</b> del equipo otro porcentaje aparte.' | translate"></p>
-              <h4>{{ 'Curarse' | translate }}</h4>
-              <p>{{ 'Regeneración' | translate }} — {{ '0,1 HP/s por punto de VIT, más la de equipo y cofres (algunas solo quieto o solo moviéndote)' | translate }}</p>
-              <p>{{ 'Carne' | translate }} — {{ 'Cura un 15% de la vida máxima (mínimo 30). La sueltan un 1,5% de los monstruos, las élites siempre y los jefes una doble. Si llevas 45 s sin carne y vas mal de vida, la siguiente muerte la suelta seguro.' | translate }}</p>
-              <p>{{ 'Subir de nivel' | translate }} — {{ 'Cada nivel de partida cura un 30% de la vida máxima.' | translate }}</p>
-              <p>{{ 'Robo de vida' | translate }} — {{ 'Cura una parte del daño que haces, hasta un 3% de tu vida por segundo.' | translate }}</p>
-              <p>{{ 'Revivir' | translate }} — {{ 'Algunos objetos y talentos te levantan con toda la vida una vez por partida.' | translate }}</p>
+              <ro-wiki-combat section="survival" [(stats)]="calcInput" />
             }
 
             @case ('quality') {
@@ -395,45 +258,15 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('run') {
-              <h4>{{ 'El ritmo' | translate }}</h4>
-              @for (r of runRhythm; track r.title) {
-                <div class="wk-step">
-                  <span class="wk-step-icon">{{ r.icon }}</span>
-                  <div><b>{{ r.title | translate }}</b><p>{{ r.desc | translate }}</p></div>
-                </div>
-              }
-              <h4>{{ 'Cofres' | translate }}</h4>
-              <p>{{ 'Al abrir un cofre salen tres opciones de huecos distintos. Si el hueco está vacío puede salir cualquiera de sus objetos; si ya tiene uno, solo ese, para refinarlo (sin tope). Cada cofre cuesta más que el anterior:' | translate }}</p>
-              <p><b>coste = 30 + 25·n + 1,5·n² zeny (n = cofres ya abiertos)</b></p>
-              <p>{{ 'Las élites sueltan cofre siempre y los monstruos normales, muy de vez en cuando (0,25%).' | translate }}</p>
+              <ro-wiki-loot section="run" />
             }
 
             @case ('deity') {
-              <h4>{{ 'Cómo funcionan' | translate }}</h4>
-              <p>{{ 'Al llegar a Nv 20 en un stage eliges la Deity de una de tus skills (todas las que llevas). Entra con rango 1 y sube un rango cada 10 niveles (Nv 30, 40, 50…), sin tope: los números de abajo crecen con él. Ya no sale en los cofres; su hueco es aparte del de los Artefactos. En la Endless Tower eliges una al empezar y sube un rango cada 10 pisos.' | translate }}</p>
-              <h4>{{ 'Artefactos' | translate }}</h4>
-              <p>{{ 'Salen en los cofres, en su propio hueco. Valen para cualquier job. Cada refinado suma otra tirada.' | translate }}</p>
+              <ro-wiki-jobs section="deity" />
             }
 
             @case ('jobs') {
-              <p [innerHTML]="'Con <b>Job Lv {0}</b> se abre la historia del Castillo de Prontera, donde se asciende a 2nd job. Cada 1st job puede elegir entre dos. Bard y Dancer son el mismo job: Bard con personaje chico y Dancer con chica. El 2nd job conserva el árbol y las skills de su 1st job, suma sus propios árboles con {1} puntos más, tiene entre ×2 y ×3 la vida y un hueco de skill más, y su ATK/MATK rinde un poco más (×1,1).' | translate: jobArgs"></p>
-              <p>{{ 'Los 2nd jobs están en desarrollo: sus skills, talentos y valores pueden cambiar antes de publicarse.' | translate }}</p>
-              <div class="wk-list">
-                @for (first of data.firstJobs; track first.id) {
-                  <div class="wk-job-row">
-                    <b>{{ first.name | translate }}</b>
-                    <span class="muted">({{ first.scaling }})</span>
-                    @for (sec of data.secondJobsOf(first.id); track sec.id) {
-                      <span class="sec-chip">{{ sec.name | translate }}</span>
-                    }
-                  </div>
-                }
-              </div>
-              <p>
-                <a class="wk-link" routerLink="/talents" (click)="closed.emit()">
-                  {{ 'Ver todos los árboles de talentos' | translate }} →
-                </a>
-              </p>
+              <ro-wiki-jobs section="jobs" (leave)="closed.emit()" />
             }
 
             @case ('progress') {
@@ -451,56 +284,20 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('gear') {
-              <section class="wk-panel">
-                <h4>{{ 'Huecos de equipo' | translate }}</h4>
-                <ul class="wk-slots">
-                  @for (slot of gearSlots; track slot.name) {
-                    <li><span aria-hidden="true">{{ slot.icon }}</span><b>{{ slot.name | translate }}</b></li>
-                  }
-                </ul>
-                <p>{{ 'Durante la partida, lo que suelta un monstruo cae al suelo: la pieza, con el haz de su calidad, o la carta. Se recoge sola al acercarte, desde bastante lejos y sin que la partida se pare, y te dice qué es. Aunque no la recojas, ya es tuya. Si la partida no se puede cobrar al terminar (se cierra el juego o se corta la conexión), lo suyo entra en tu cuenta cuando vuelves a entrar. En grupo, cada uno ve y recoge la suya, y al final se reparte todo.' | translate }}</p>
-              </section>
-              <h4>{{ 'Affixes según la calidad' | translate }}</h4>
-              <table class="wk-table">
-                <thead><tr><th>{{ 'Calidad' | translate }}</th><th>{{ 'Affixes' | translate }}</th></tr></thead>
-                <tbody>
-                  @for (a of gearAffixes; track a.desc) {
-                    <tr><td><b [class]="a.cls">{{ a.name | translate }}</b></td><td>{{ a.desc | translate }}</td></tr>
-                  }
-                </tbody>
-              </table>
-              <h4>{{ 'Refine (Herrero Hollgrehenn)' | translate }}</h4>
-              <table class="wk-table">
-                <thead>
-                  <tr>
-                    <th>Lv</th>
-                    <th>%</th>
-                    <th>Step</th>
-                    <th>Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (rate of data.refineRates; track $index) {
-                    <tr>
-                      <td>+{{ $index + 1 }}</td>
-                      <td>{{ rate }}%</td>
-                      <td>+{{ Math.round((data.refineSteps[$index] ?? 0) * 100) }}%</td>
-                      <td>×{{ refineMult($index + 1).toFixed(2) }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-              <p>{{ 'Si un refine falla, la pieza se rompe y se pierde con sus cartas. Hasta +4 es seguro. Los minerales se compran al Vendedor de minerales con Puntos Kafra. Accesorios, cabeza media o baja y el equipo inicial no se refinan. Al venderla, cada nivel de refine suma la mitad de lo que costó su mineral.' | translate }}</p>
-              <h4>{{ 'Cartas' | translate }}</h4>
-              <p>{{ 'Cada monstruo puede soltar su carta de RO (muy rara; más probable en los jefes). Se encajan en los huecos de las piezas desde el panel del personaje y dan sus bonus mientras lleves la pieza puesta.' | translate }}</p>
-              <h4>Gearscore</h4>
-              <p [innerHTML]="'Un número para comparar de un vistazo lo que vale una pieza o una carta <b>para tu job</b>: +STR vale mucho para un Swordsman y poco para un Mage. Cada pieza suma además por su tier y su calidad. Un arma a dos manos cuenta ×1,6 (con sus cartas), porque no deja llevar escudo. Los stages piden un gearscore mínimo con lo que llevas puesto (tu pet también cuenta).' | translate"></p>
-              <h4>{{ 'Puntos Kafra' | translate }}</h4>
-              <p>{{ 'La moneda de la cuenta. Se consiguen vendiendo equipo y cartas al Vendedor de minerales y sirven para comprar minerales, accesorios de pet y más. Los que ganas desde que llegó el comercio equitativo son comerciables: se pueden dar en un comercio, también los que recibes. Los de antes no, y se gastan primero.' | translate }}</p>
+              <ro-wiki-loot section="gear" />
             }
 
             @case ('equip') {
               <p [innerHTML]="'Muchas piezas traen algo propio, sacado de lo que dan en RO: la <b>★</b> de la ficha. Sale en todas las calidades, aparte de los affixes, y su valor se multiplica por el tier del stage donde cae (tier 2 = ×2) y por el refine. 👑 = minijefe o MVP: sueltan su equipo mucho más a menudo que los monstruos normales.' | translate"></p>
+              <label class="wk-select">
+                <span>{{ 'Arma' | translate }}</span>
+                <select #weaponType [value]="equipmentWeaponType()" (change)="equipmentWeaponType.set(weaponType.value)">
+                  <option value="">{{ 'Todas' | translate }}</option>
+                  @for (type of weaponTypes; track type[0]) {
+                    <option [value]="type[0]">{{ type[1] | translate }}</option>
+                  }
+                </select>
+              </label>
               <div class="wk-scroll">
                 @for (item of filteredEquipment().slice(0, 60); track item.id) {
                   <div class="wk-item-row">
@@ -729,7 +526,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
       </div>
     </ro-window>
   `,
-  styleUrl: './wiki-dialog.component.css',
+  styleUrls: ['./wiki-dialog.component.css', './wiki-dialog-sections.css', './wiki-reference.css'],
 })
 export class WikiDialogComponent {
   private readonly i18n = inject(TranslateService);
@@ -769,22 +566,13 @@ export class WikiDialogComponent {
   protected readonly presentation = WIKI_PRESENTATION;
   private readonly detail = viewChild<ElementRef<HTMLElement>>('detail');
   private readonly jobCountArgs = {
-    0: this.data.firstJobs.reduce((count, job) => count + 1 + this.data.secondJobsOf(job.id).length, 0),
+    0: this.data.firstJobs.filter(({ tier }) => tier !== 'extended').reduce((count, job) =>
+      count + 1 + this.data.secondJobsOf(job.id).reduce((sum, promotion) => sum + (promotion.nameF ? 2 : 1), 0), 0),
   };
   protected readonly wikiStages = this.data.stages.filter((stage) => !stage.season);
-  protected readonly gearSlots = [
-    { icon: '🪖', name: 'Cabeza (arriba, medio, abajo)' },
-    { icon: '👕', name: 'Armadura' },
-    { icon: '🗡️', name: 'Arma' },
-    { icon: '🛡️', name: 'Escudo' },
-    { icon: '🧣', name: 'Capa' },
-    { icon: '👢', name: 'Calzado' },
-    { icon: '💍', name: 'Accesorios' },
-  ];
-  readonly statKeys = ['str', 'agi', 'vit', 'int', 'dex', 'luk'] as const;
 
   /** 原作 start 章節（Cómo se juega）的步驟卡（icon + 標題 key + 說明 key）。 */
-  readonly startCards = [    { icon: '🏰', title: 'La plaza', desc: 'Prontera es tu base. Aquí hablas con los NPCs, repartes stats y talentos, equipas lo que has conseguido y quedas con otros jugadores.' },
+  readonly startCards = [    { icon: '🏰', title: 'La plaza', desc: 'Prontera es tu base. Aquí hablas con los NPCs, repartes stats y talentos, equipas lo que has conseguido.' },
     { icon: '🗺️', title: 'La expedición', desc: 'El Capitán de expediciones te lleva a un stage. Cada partida empieza a nivel 1 de partida, sin skills salvo el ataque básico.' },
     { icon: '⚔️', title: 'Sobrevivir', desc: 'Solo te mueves: el ataque básico y las skills se lanzan solos en cuanto están listos y tienen a alguien a su alcance.' },
     { icon: '💎', title: 'Subir de nivel', desc: 'Los monstruos sueltan gemas de EXP. Cada nivel de partida eliges una de 3 cartas: una skill nueva (hasta {0} huecos en 1st job, {1} en 2nd job) o una mejora de las que ya tienes.' },
@@ -800,10 +588,7 @@ export class WikiDialogComponent {
   readonly runLevelCards = RUN_LEVEL_CARD_CHOICES;
 
   /** start 卡的動態數值（原作 ${fa}=4、${fa+1}=5）。 */
-  readonly startCardArgs = { 0: '4', 1: '5' } as const;
-  readonly skillArgs = { 0: '4', 1: '5' } as const;
-  /** 原作 2nd job 另得的天賦點數（15），專案中沒有對應常數。 */
-  readonly jobArgs = { 0: String(JOB_LEVEL_CAP[1]), 1: '15' } as const;
+  readonly skillArgs = { 0: RUN_SKILL_SLOTS[1], 1: RUN_SKILL_SLOTS[2] };
   readonly progressJobCapArgs = { 0: String(JOB_LEVEL_CAP[1]) } as const;
   readonly progressRowArgs = { 0: String(TALENT_POINTS_PER_ROW) } as const;
   /** 原作雙手武器寶石倍率（×2）。 */
@@ -866,23 +651,6 @@ export class WikiDialogComponent {
   /** skills 章節的十種強化方向（原作 `a` 對照表）。 */
   readonly skillAspects = ['daño', 'enfriamiento', 'área', 'alcance', 'cantidad', 'objetivos', 'probabilidad de perforar', 'velocidad', 'duración', 'efecto'] as const;
 
-  /** 原作 run 章節（La partida）的節奏卡。 */
-  readonly runRhythm = [    { icon: '⭐', title: 'Élites cada 45 s', desc: 'Monstruos más grandes y duros. Siempre sueltan un cofre y carne.' },
-    { icon: '🌀', title: 'Hordas cada 2 min', desc: 'Un círculo de monstruos te rodea y se cierra despacio: ábrete paso antes de que te atrape.' },
-    { icon: '👑', title: 'Jefes', desc: 'Minijefes a su minuto y el MVP al final. Sueltan equipo, cartas y huevos de pet.' },
-    { icon: '🧲', title: 'Imán', desc: 'Atrae todas las gemas y los cofres del mapa. Muy raro en monstruos normales; las élites, un 10%.' },
-    { icon: '💰', title: 'Zeny', desc: 'Lo sueltan los monstruos y solo sirve dentro de la partida: para abrir cofres.' },
-    { icon: '📈', title: 'Más vida con el tiempo', desc: 'Los monstruos normales doblan su vida cada pocos minutos: tu build tiene que crecer al mismo ritmo.' },
-  ] as const;
-
-  /** 原作 gear 章節（Equipo y refine）的品質與詞綴對照。 */
-  readonly gearAffixes = [    { cls: 'r0', name: 'Común', desc: 'Nada' },
-    { cls: 'r1', name: 'Poco común', desc: 'Una stat principal' },
-    { cls: 'r2', name: 'Raro', desc: 'Una stat principal + crítico, Celeridad o área (o perforación en armaduras y armas a distancia)' },
-    { cls: 'r3', name: 'Épico', desc: 'Dos stats principales + crítico/Celeridad/área + vida/armadura/velocidad/Flee' },
-    { cls: 'r4', name: 'Legendario', desc: 'Todo lo de la épica y +10–20% de daño a una skill: hasta el tier 3, de un 1st job que puede usar la pieza; desde el tier 4, de un 2nd job que puede usarla. En su lugar puede traer +5% de daño de los ataques básicos por tier (+5% en el tier 1, +10% en el 2...): el básico cuenta como una skill más entre las que puede traer la pieza, todas igual de probables.' },
-  ] as const;
-
   /** 原作 plaza 章節（La plaza de Prontera）的 NPC 列表（對齊 src/pages/plaza/model/npc-registry.ts）。 */
   readonly plazaNpcs = [
     { sprite: 'npc_knight', name: 'Capitán de expediciones', desc: 'Elige stage, dificultad y sal de expedición. Una «!» avisa de un stage recién abierto.' },
@@ -897,67 +665,6 @@ export class WikiDialogComponent {
     { sprite: 'npc_lantern_girl', name: 'Anfitriona del Festival', desc: 'Te lleva al Festival de los Faroles, el stage de temporada: sus monstruos sueltan su equipo y sus cartas y cada jefe, además, una bola del gacha (cosméticos y cartas de jefe). Desde su panel también abres las bolas y ves tu colección.' },
     { sprite: 'npc_jeweler', name: 'Joyero', desc: 'Rompe gemas por gem dust, craftea gemas nuevas y las engarza en el equipo de tier 3. Más en la sección Gemas.' },
     { sprite: 'npc_tower', name: 'Guardián de la Torre', desc: 'La puerta de la Endless Tower: oleadas sin fin.' },
-  ] as const;
-
-  /** 原作 stats 章節（Estadísticas）的六項素質卡（icon + 縮寫 + 說明）。 */
-  readonly statCards = [
-    { id: 'str', icon: '💪', name: 'STR', desc: 'Fuerza: +3 ATK por punto en jobs cuerpo a cuerpo, +1 ATK en jobs a distancia.' },
-    { id: 'agi', icon: '💨', name: 'AGI', desc: 'Agilidad: +0,67 de Celeridad por punto (con 99, un 40% menos de enfriamiento en todas las skills), y +0,2% de Flee por punto (cuenta también la AGI del equipo).' },
-    { id: 'vit', icon: '❤️', name: 'VIT', desc: 'Vitalidad: +2% de HP máximo, +0,1 HP/s de regeneración y +2% de curación de pociones por punto.' },
-    { id: 'int', icon: '🔮', name: 'INT', desc: 'Inteligencia: +3 MATK por punto (daño y curación de los jobs mágicos). Cada punto repartido da +2 % al veneno de las skills físicas.' },
-    { id: 'dex', icon: '🎯', name: 'DEX', desc: 'Destreza: casteos más cortos (instantáneos a 100 DEX a un objetivo, 150 DEX zonales). +0,1% de doble casteo por punto; en jobs a distancia, además +3 ATK por punto.' },
-    { id: 'luk', icon: '🍀', name: 'LUK', desc: 'Suerte: +0,3% de crítico, +0,1% de Flee y +0,05% de doble casteo por punto.' },
-  ] as const;
-
-  /** 原作 damage 章節（Daño: ATK y MATK）的傷害鏈與來源。 */
-  readonly damageChain = [
-    { icon: '⚔️', label: 'Daño base', desc: 'el propio de la skill: no cambia en toda la partida' },
-    { icon: '📈', label: '× (1 + mejoras)', desc: 'mejoras de daño de las cartas y talentos de la skill (se suman)' },
-    { icon: '💪', label: '× Poder', desc: 'ATK cuerpo a cuerpo, ATK a distancia o MATK, según la skill' },
-    { icon: '🔥', label: '× Daño', desc: 'bonus de daño del equipo, cofres y talentos, × nivel de partida, × buffs' },
-    { icon: '🎲', label: '× 90–110%', desc: 'variación aleatoria de cada golpe' },
-    { icon: '💥', label: '× Crítico', desc: 'si es crítico: ×1,6 de base, más el daño crítico que sumes' },
-    { icon: '🎯', label: '× Objetivo', desc: 'jefes, élites, no-muertos, marcados, envenenados, petrificados…' },
-    { icon: '✨', label: '× Elemento', desc: '×1,5 si el elemento de la skill le gana al del monstruo y ×0,75 si es el mismo (agua, fuego, tierra, viento o sagrado). Agua > Fuego > Tierra > Viento > Agua; Sagrado > Sombra y No muerto; Fantasma > Fantasma; lo neutro, siempre ×1. El número sale naranja si es eficaz y gris si lo resiste' },
-  ] as const;
-
-  readonly damageSources = [
-    { icon: '⚔️', label: 'Cuerpo a cuerpo', formula: 'ATK equipo + 3 × STR', desc: 'Bash, Mammonite, Envenom, golpes con arma…' },
-    { icon: '🏹', label: 'A distancia', formula: 'ATK equipo + STR + 3 × DEX', desc: 'Double Strafe, flechas, shurikens, balas…' },
-    { icon: '🔮', label: 'Mágico', formula: 'MATK equipo + 3 × INT', desc: 'Bolts, Soul Strike, Heal, Holy Light…' },
-  ] as const;
-
-  /** 原作 curves 章節（Valores decrecientes）的頂蓋表。 */
-  readonly curveTops: readonly {
-    readonly label: string;
-    readonly tope: string;
-    readonly topeExtra?: { readonly key: string; readonly value: string };
-    readonly note?: string;
-  }[] = [
-    { label: 'Reducción de daño', tope: '60%', note: '75% contando buffs temporales' },
-    { label: 'Flee', tope: '50%', note: 'AGI 0,2% y LUK 0,1% por punto' },
-    { label: 'Robo de vida', tope: '3% de la vida/s', note: 'lo que pase no cura' },
-    { label: 'Descuento de cofres', tope: '60%', note: '' },
-    { label: 'Área', tope: '+200%', note: 'lo de la partida, curva suave; el equipo y los talentos, enteros encima' },
-    { label: 'Alcance y velocidad', tope: '+200%', note: 'lo de la partida, curva suave; el equipo y los talentos, enteros encima' },
-    { label: '+Proyectiles por cartas', tope: `+${CARD_PROJECTILE_CAP}`, note: 'ataque básico a distancia y Arrow Repel; Deity, talentos y equipo aparte' },
-    { label: '+Pulsos por cartas', tope: `+${CARD_PULSE_CAP}`, note: 'skills con pulsos o andanadas (Arrow Shower, Arrow Rain, Zeny Rain…); talentos, Deity y mejoras de la Endless Tower aparte' },
-    { label: '+Objetivos por cartas', tope: `+${CARD_TARGET_CAP}`, topeExtra: { key: 'ataque básico cuerpo a cuerpo', value: `+${CARD_MELEE_BASIC_TARGET_CAP}` }, note: 'todas las skills; talentos, Deity y mejoras de la Endless Tower aparte' },
-    { label: 'Perforación', tope: '75% (8 enemigos más)', note: 'es una probabilidad por enemigo: 2–10% por carta, 10% el Deity, 20% el Archer con arco' },
-    { label: 'Enfriamiento', tope: 'nunca 0', note: 'cada punto rinde menos' },
-  ];
-
-  /** 原作 survival 章節（Defensa y estados）的九種異常狀態。 */
-  readonly survivalStates = [
-    { icon: '💫', name: 'Aturdir', desc: 'El monstruo se queda quieto sin atacar. Los jefes no se aturden.' },
-    { icon: '❄️', name: 'Congelar', desc: 'Lo deja helado sin moverse. Los jefes no se congelan. Algunas skills pegan más a los congelados.' },
-    { icon: '🐢', name: 'Ralentizar', desc: 'Anda más despacio. Funciona también con los jefes.' },
-    { icon: '🌫️', name: 'Cegar', desc: 'Se desorienta y deja de perseguirte bien.' },
-    { icon: '☠️', name: 'Veneno', desc: 'Daño en el tiempo. Los venenos de skills distintas no se suman: solo hace daño el más fuerte, salvo con talentos que digan lo contrario. El de las skills físicas sale de su daño y su ATK, y cada punto de INT repartido le suma un 2 % (la INT del equipo no cuenta): repartir STR e INT rinde más que ir solo a STR.' },
-    { icon: '🔥', name: 'Quemadura', desc: 'Daño de fuego en el tiempo durante 10 s.' },
-    { icon: '🩸', name: 'Sangrado', desc: 'Reparte parte del daño del golpe en 3 s.' },
-    { icon: '🗿', name: 'Petrificar', desc: 'Lo convierte en piedra; con talentos, los petrificados reciben más daño.' },
-    { icon: '↔️', name: 'Empujar', desc: 'Lo aparta de ti. Los jefes no se empujan.' },
   ] as const;
 
   constructor() {
@@ -983,13 +690,15 @@ export class WikiDialogComponent {
     return this.i18n.translate(sec.titleKey);
   }
 
-  readonly calcOutput = computed(() => evaluateWikiCalculator(this.calcInput()));
 
+  protected readonly weaponTypes = Object.entries(WEAPON_TYPE_LABELS);
+  protected readonly equipmentWeaponType = signal('');
   readonly filteredEquipment = computed(() => {
     const q = normalizeWikiQuery(this.searchQuery());
-    if (!q) return this.data.equipmentList;
+    const type = this.equipmentWeaponType();
     return this.data.equipmentList.filter((item) =>
-      normalizeWikiQuery(`${this.i18n.translate(item.name)} ${item.englishName ?? ''} ${item.slot}`).includes(q),
+      (!type || item.wtype === type) && (!q ||
+        normalizeWikiQuery(`${this.i18n.translate(item.name)} ${item.englishName ?? ''} ${item.slot}`).includes(q)),
     );
   });
 
@@ -1001,34 +710,8 @@ export class WikiDialogComponent {
     );
   });
 
-  readonly defCurvePoints = computed(() => {
-    const pts: string[] = [];
-    for (let def = 0; def <= 200; def += 10) {
-      const dr = Math.min(0.6, defToDamageReduction(def));
-      const x = 30 + (def / 200) * 310;
-      const y = 125 - (dr / 0.6) * 105;
-      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-    }
-    return pts.join(' ');
-  });
-
   onSearchInput(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement | null)?.value ?? '');
   }
 
-  setCalcField(
-    field: 'str' | 'agi' | 'vit' | 'int' | 'dex' | 'luk' | 'gearAtk' | 'gearMatk' | 'gearDef',
-    event: Event,
-  ): void {
-    const val = Number((event.target as HTMLInputElement | null)?.value ?? 1);
-    this.calcInput.update((prev) => ({ ...prev, [field]: val }));
-  }
-
-  setJobRank(rank: 1 | 2): void {
-    this.calcInput.update((prev) => ({ ...prev, jobRank: rank }));
-  }
-
-  refineMult(level: number): number {
-    return getRefineMultiplier(level);
-  }
 }
