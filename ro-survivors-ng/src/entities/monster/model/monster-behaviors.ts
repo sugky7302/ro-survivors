@@ -7,6 +7,8 @@
  * - build/soul_linker-JI7_ZzFw.js：`thief_bug_egg`（@2386721）、`mandragora`/`flora`（@2385793）、`marine_sphere`/`ink_snake`
  */
 
+import type { MonsterDef } from './monster';
+
 /** 頭目召喚／分裂技能定義（對應 main `K(name, cd, range, Vt(minionId, count))`） */
 export interface MonsterSummonSpec {
   readonly bossId: string;
@@ -167,6 +169,17 @@ export function evaluateMonsterHatch(params: {
     spawnId: spec.spawnId,
     hpMult: (1 + Math.max(0, params.waveTimeSec) / hpGrowth) * params.mobHpMult,
   };
+}
+
+/** 低血逃跑判定（原作 `Co.updateEnemies`：`p.def.flee && p.hp <= p.maxHp * p.def.flee.at` → `killEnemy`）。 */
+export function evaluateMonsterFlee(params: {
+  readonly def: Pick<MonsterDef, 'flee'>;
+  readonly hp: number;
+  readonly maxHp: number;
+}): { readonly shouldFlee: boolean; readonly line?: string } {
+  const flee = params.def.flee;
+  if (!flee || params.hp > params.maxHp * flee.at) return { shouldFlee: false };
+  return { shouldFlee: true, line: flee.line };
 }
 
 /** 判斷自爆怪物是否觸發引信並計算爆炸半徑與傷害（對齊 main `Co.blowUp` @599241） */

@@ -142,5 +142,5 @@ export const MONSTERS: readonly MonsterDef[] = [
   { id: "goblin_5", name: "Goblin", level: 37, hp: 6950.0, speed: 100, damage: 52, exp: 26, radius: 17, tier: "normal" },
   { id: "goblin_steamrider", name: "Goblin Steamrider", level: 35, hp: 370000.0, speed: 140, damage: 66, exp: 800, radius: 30, tier: "mini", scale: 1.4, sprite: "steam_goblin" },
   { id: "goblin_leader", name: "Goblin Leader", level: 36, hp: 1360000.0, speed: 115, damage: 70, exp: 900, radius: 28, tier: "mini", scale: 1.6 },
-  { id: "goblin_king", name: "Goblin King", level: 37, hp: 2475000.0, speed: 110, damage: 94, exp: 1800, radius: 44, tier: "mvp", scale: 1.5 },
+  { id: "goblin_king", name: "Goblin King", level: 37, hp: 2475000.0, speed: 110, damage: 94, exp: 1800, radius: 44, tier: "mvp", scale: 1.5, flee: { at: 0.1, line: "¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!" } },
 ];

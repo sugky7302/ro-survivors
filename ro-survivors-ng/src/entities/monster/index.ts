@@ -11,6 +11,7 @@ export {
   MONSTER_SUMMON_RING_RADIUS,
   MONSTER_SUMMON_SPECS,
   canMonsterSprout,
+  evaluateMonsterFlee,
   evaluateMonsterFuse,
   evaluateMonsterHatch,
   getMonsterSummonSpecs,

@@ -11,6 +11,7 @@ import { normalizeDifficulty } from '@entities/difficulty';
 import { getJob } from '@entities/job';
 import {
   canMonsterSprout,
+  evaluateMonsterFlee,
   evaluateMonsterFuse,
   evaluateMonsterHatch,
   getMonsterSummonSpecs,
@@ -736,6 +737,17 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     // 10. 怪物移動、分離、近戰與遠程攻擊
+    // 10a. 低血逃跑（原作 Co.updateEnemies：`p.def.flee && p.hp <= p.maxHp * at` → killEnemy）
+    for (const monster of this.monsters) {
+      if (monster.dead) continue;
+      const flee = evaluateMonsterFlee({ def: monster.def, hp: monster.hp, maxHp: monster.maxHp });
+      if (flee.shouldFlee) {
+        this.events.push({ type: 'announce', key: flee.line! });
+        this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 34, fx: 'fx_smoke', durationMs: 500 });
+        this.killMonster(monster);
+      }
+    }
+
     updateMonstersMovementAndAttacks(this.monsters, {
       dtSec: clampedDtSec,
       dtMs: clampedDtMs,

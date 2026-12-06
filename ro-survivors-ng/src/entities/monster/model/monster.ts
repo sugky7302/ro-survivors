@@ -32,4 +32,6 @@ export interface MonsterDef {
   readonly aura?: number;
   readonly tint?: number;
   readonly ranged?: RangedAttack;
+  /** 低血逃跑（原作 goblin_king `flee:{at:.1,line:…}`）：血量 ≤ maxHp*at 時消失並公告台詞。 */
+  readonly flee?: { readonly at: number; readonly line: string };
 }

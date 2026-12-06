@@ -4,6 +4,7 @@ import {
   MONSTER_SUMMON_RING_RADIUS,
   MONSTER_SUMMON_SPECS,
   canMonsterSprout,
+  evaluateMonsterFlee,
   evaluateMonsterFuse,
   evaluateMonsterHatch,
   getMonsterSummonSpecs,
@@ -112,5 +113,23 @@ describe('entities/monster 怪物特殊行為（Porings 分裂、孵化、自爆
     expect(shouldCountMonsterKill('t3_totem', false)).toBe(false);
     expect(shouldCountMonsterKill('t3_caster', false)).toBe(false);
     expect(shouldCountMonsterKill('poring', true)).toBe(false);
+  });
+});
+
+describe('evaluateMonsterFlee（原作 goblin_king flee）', () => {
+  const fleeDef = { flee: { at: 0.1, line: '¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!' } };
+
+  it('HP 跌破門檻（≤ maxHp*0.1）時觸發逃跑並回傳台詞', () => {
+    const res = evaluateMonsterFlee({ def: fleeDef, hp: 1000, maxHp: 10000 });
+    expect(res.shouldFlee).toBe(true);
+    expect(res.line).toBe(fleeDef.flee.line);
+  });
+
+  it('HP 高於門檻不觸發', () => {
+    expect(evaluateMonsterFlee({ def: fleeDef, hp: 1001, maxHp: 10000 }).shouldFlee).toBe(false);
+  });
+
+  it('無 flee 定義的怪物不觸發', () => {
+    expect(evaluateMonsterFlee({ def: {}, hp: 1, maxHp: 100 }).shouldFlee).toBe(false);
   });
 });
