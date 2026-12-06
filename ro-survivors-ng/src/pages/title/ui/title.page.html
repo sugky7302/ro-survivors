@@ -1,25 +1,27 @@
 <main id="splash">
   <app-entry-backdrop />
   <app-entry-toolbar (wiki)="openWiki()" />
-  <div class="sp-logo">
-    <h1 class="brand-name"><span class="brand-ro">RO</span><b class="brand-sub">Survivors</b></h1>
-    <small>{{ 'Un survivors inspirado en Ragnarok Online' | translate }}</small>
+  <ro-brand
+    class="sp-logo"
+    variant="splash"
+    [subtitle]="'Un survivors inspirado en Ragnarok Online' | translate"
+  >
     @if (updating() !== null) {
       <p class="sp-update" role="status">
         {{ 'Actualizando… {p}%' | translate: { p: updating() ?? 0 } }}
       </p>
     }
-  </div>
+  </ro-brand>
   <ro-window class="sp-card" [windowTitle]="'Geffen te espera' | translate">
     <div class="sp-pane">
-      <p class="sp-feat">
+      <div class="sp-feat">
         <img src="assets/items/1101.png" alt="" />
-        {{ 'Elige job, empuña tu arma y aguanta la horda. Sin descargas.' | translate }}
-      </p>
+        <span>{{ 'Elige job, empuña tu arma y aguanta la horda. Sin descargas.' | translate }}</span>
+      </div>
       @if (state(); as current) {
         @switch (current.phase) {
           @case ('loading') {
-            <button roButton variant="primary" type="button" class="sp-submit" disabled>
+            <button roButton variant="primary" type="button" id="sp-play" class="sp-submit" disabled>
               <i class="sp-fill" [style.width.%]="current.percent" aria-hidden="true"></i>
               <span>{{ 'Cargando… {p}%' | translate: { p: current.percent } }}</span>
             </button>
@@ -29,30 +31,43 @@
               roButton
               variant="primary"
               type="button"
-              class="sp-submit"
+              id="sp-play"
+              class="sp-submit ready"
               [disabled]="navigating()"
               (click)="play()"
             >
-              {{ '¡Jugar!' | translate }}
+              <span>{{ '¡Jugar!' | translate }}</span>
             </button>
           }
           @case ('failed') {
-            <p role="status">{{ 'No se pudo cargar el juego. Pulsa para reintentar.' | translate }}</p>
-            <button roButton variant="primary" type="button" class="sp-submit" (click)="load()">
-              {{ 'Reintentar' | translate }}
+            <p class="sp-error" role="status">
+              {{ 'No se pudo cargar el juego. Pulsa para reintentar.' | translate }}
+            </p>
+            <button roButton variant="primary" type="button" id="sp-play" class="sp-submit" (click)="load()">
+              <span>{{ 'Reintentar' | translate }}</span>
             </button>
           }
         }
       }
+      <small class="sp-status" id="sp-version">{{ versionText }}</small>
     </div>
   </ro-window>
   <footer class="sp-foot">
-    <p>© Gravity Co., Ltd. &amp; Lee Myoung-Jin (studio DTDS) · Reven4nt</p>
-    <button type="button" class="sp-link" (click)="legal.showModal()">
-      {{ 'Aviso legal, normas y privacidad' | translate }}
-    </button>
-    <span aria-hidden="true"> · </span>
-    <a routerLink="/credits">{{ 'Créditos' | translate }}</a>
+    <p class="sp-legal">
+      {{
+        'RO Survivors es un fan game no oficial y gratuito, sin anuncios ni compras. No está afiliado, patrocinado ni respaldado por Gravity Co., Ltd. ni por Lee Myoung-Jin (studio DTDS). Ragnarok Online y sus personajes, gráficos y músicas son propiedad de sus respectivos dueños. © Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS).'
+          | translate
+      }}
+    </p>
+    <p class="sp-meta">
+      <button type="button" class="sp-link" id="sp-legal-link" (click)="legal.showModal()">
+        {{ 'Aviso legal, normas y privacidad' | translate }}
+      </button>
+      <span aria-hidden="true"> · </span>
+      <a routerLink="/credits">{{ 'Créditos' | translate }}</a>
+      <span aria-hidden="true"> · </span>
+      <span lang="zh-Hant">{{ originalAuthorNote }}</span>
+    </p>
   </footer>
   <dialog
     #legal

@@ -6,7 +6,9 @@ import {
 } from '@angular/core';
 import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { TranslateService } from '@shared/lib/i18n';
+import { APP_BUILD_INFO } from '@shared/ui';
 import { MenuAudio } from '@features/settings';
+import { APP_BUILD } from '@app/build-info';
 import { bootstrapPwa } from './pwa/bootstrap-pwa';
 import { routes } from './app.routes';
 
@@ -14,6 +16,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
+    { provide: APP_BUILD_INFO, useValue: APP_BUILD },
     provideAppInitializer(bootstrapPwa),
     provideAppInitializer(() => {
       const audio = inject(MenuAudio);

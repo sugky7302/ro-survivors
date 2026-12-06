@@ -34,7 +34,7 @@ import { SaveTransferComponent } from '@features/save-transfer';
 import { InstallPrompt } from '@features/settings';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
-import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
+import { RoBrandComponent, RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { EntryBackdropComponent } from '@widgets/entry-backdrop';
 import { EntryToolbarComponent } from '@widgets/entry-toolbar';
 import { OptionsComponent } from '@widgets/options';
@@ -69,6 +69,7 @@ const renameErrors = {
     OptionsComponent,
     ProfileBarComponent,
     WikiDialogComponent,
+    RoBrandComponent,
     RoButtonDirective,
     RoWindowComponent,
     TranslatePipe,

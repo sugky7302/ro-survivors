@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AssetManifestService } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { APP_BUILD_INFO } from '@shared/ui';
 import { MenuAudio } from '@features/settings';
 import { TitlePageComponent } from './title.page';
 
@@ -43,6 +44,45 @@ describe('標題入口', () => {
       play?.click();
       expect(navigation).toHaveBeenCalledExactlyOnceWith(['/characters']);
       expect(audio.start).toHaveBeenCalledTimes(1);
+      fixture.destroy();
+    } finally {
+      context.mockRestore();
+    }
+  });
+
+  it('使用共用標誌、從 APP_BUILD_INFO 格式化 #sp-version，並顯示原作法務與原作者署名', async () => {
+    const storage = { keys: () => [], read: () => null, write: vi.fn(), remove: vi.fn() };
+    const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    try {
+      await TestBed.configureTestingModule({
+        imports: [TitlePageComponent],
+        providers: [
+          provideRouter([]),
+          {
+            provide: AssetManifestService,
+            useValue: { load: async () => ({ sprites: {} }), base: () => 'assets/' },
+          },
+          { provide: LOCAL_STORAGE_PORT, useValue: storage },
+          { provide: MenuAudio, useValue: { start: vi.fn(), stop: vi.fn() } },
+          {
+            provide: APP_BUILD_INFO,
+            useValue: { date: '2026-05-01T10:30:00.000Z', commit: 'abc1234' },
+          },
+        ],
+      }).compileComponents();
+      await TestBed.inject(TranslateService).setLocale('zh-TW');
+      const fixture = TestBed.createComponent(TitlePageComponent);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.querySelector('ro-brand .brand-ro')?.textContent?.trim()).toBe('RO');
+      expect(host.querySelector('ro-brand .brand-sub')?.textContent?.trim()).toBe('Survivors');
+      expect(host.querySelector('#sp-version')?.textContent?.trim()).toBe('v2026.05.01 · abc1234');
+      expect(host.querySelector('.sp-feat')).toBeTruthy();
+      expect(host.querySelector('.sp-legal')?.textContent).toContain('Gravity Co., Ltd.');
+      expect(host.querySelector('.sp-meta')?.textContent).toContain('原作者為R大');
       fixture.destroy();
     } finally {
       context.mockRestore();

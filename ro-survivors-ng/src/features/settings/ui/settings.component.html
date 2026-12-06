@@ -1,10 +1,12 @@
-<ro-tabs
-  [tabs]="tabs()"
-  [activeId]="tab()"
-  [ariaLabel]="'Opciones' | translate"
-  (activeIdChange)="showTab($event)"
-/>
-<div class="opt-body">
+<div id="opt-tabs">
+  <ro-tabs
+    [tabs]="tabs()"
+    [activeId]="tab()"
+    [ariaLabel]="'Opciones' | translate"
+    (activeIdChange)="showTab($event)"
+  />
+</div>
+<div id="opt-body" class="opt-body">
   @switch (tab()) {
     @case ('sound') {
       <ng-container
@@ -16,7 +18,7 @@
         }"
       />
       @for (control of sounds; track control.key) {
-        <label class="opt-row">
+        <label class="opt-row opt-range" [class.off]="current().muted">
           <span
             ><b>{{ control.label | translate }}</b
             ><small>{{ control.hint | translate }}</small></span
@@ -44,7 +46,7 @@
       />
     }
     @case ('graphics') {
-      <label class="opt-row">
+      <label class="opt-row opt-range">
         <span
           ><b>{{ 'Opacidad de los efectos' | translate }}</b
           ><small>{{
@@ -63,21 +65,22 @@
         <output>{{ current().fxOpacity * 100 | number: '1.0-0' }}%</output>
       </label>
       <label class="opt-row">
-        <b>{{ 'Calidad de los efectos' | translate }}</b>
-        <select
-          #effectSelect
-          (change)="value('fxQuality', effectSelect.value)"
-        >
+        <span><b>{{ 'Calidad de los efectos' | translate }}</b></span>
+        <select #effectSelect (change)="value('fxQuality', effectSelect.value)">
           @for (option of quality; track option) {
-            <option [value]="option" [selected]="option === current().fxQuality">{{ qualityLabels[option] | translate }}</option>
+            <option [value]="option" [selected]="option === current().fxQuality">
+              {{ qualityLabels[option] | translate }}
+            </option>
           }
         </select>
       </label>
       <label class="opt-row">
-        <b>{{ 'Resolución' | translate }}</b>
+        <span><b>{{ 'Resolución' | translate }}</b></span>
         <select #res (change)="value('resolution', res.value)">
           @for (option of quality; track option) {
-            <option [value]="option" [selected]="option === current().resolution">{{ qualityLabels[option] | translate }}</option>
+            <option [value]="option" [selected]="option === current().resolution">
+              {{ qualityLabels[option] | translate }}
+            </option>
           }
         </select>
       </label>
@@ -87,7 +90,7 @@
       />
       @if (current().fpsCap) {
         <label class="opt-row">
-          <b>{{ 'Tope de FPS' | translate }}</b>
+          <span><b>{{ 'Tope de FPS' | translate }}</b></span>
           <select #rate (change)="value('fpsLimit', rate.value)">
             @for (option of fps; track option) {
               <option [value]="option" [selected]="option === current().fpsLimit">
@@ -140,16 +143,16 @@
       </label>
     }
     @case ('controls') {
-      <h3>{{ 'Teclado' | translate }}</h3>
-      <dl class="bindings">
-        <dt>{{ 'Mover' | translate }}</dt>
-        <dd><kbd>WASD</kbd> <kbd>↑ ↓ ← →</kbd></dd>
-        <dt>{{ 'Pausa' | translate }}</dt>
-        <dd><kbd>Esc</kbd></dd>
-        <dt>{{ 'Silenciar todo' | translate }}</dt>
-        <dd><kbd>M</kbd></dd>
+      <div class="opt-keys-title">{{ 'Teclado' | translate }}</div>
+      <dl class="opt-keys">
+        <dt><kbd>WASD</kbd> <kbd>↑ ↓ ← →</kbd></dt>
+        <dd>{{ 'Mover' | translate }}</dd>
+        <dt><kbd>Esc</kbd></dt>
+        <dd>{{ 'Pausa' | translate }}</dd>
+        <dt><kbd>M</kbd></dt>
+        <dd>{{ 'Silenciar todo' | translate }}</dd>
       </dl>
-      <h3>{{ 'Mando' | translate }}</h3>
+      <div class="opt-keys-title">{{ 'Mando' | translate }}</div>
       <ng-container
         [ngTemplateOutlet]="toggleRow"
         [ngTemplateOutletContext]="{
@@ -158,21 +161,21 @@
           hint: 'Apagado, el juego no hace caso al mando aunque esté conectado (solo en este navegador)',
         }"
       />
-      <dl class="bindings">
-        <dt>{{ 'Mover' | translate }}</dt>
-        <dd>
+      <dl class="opt-keys">
+        <dt>
           <kbd>{{ 'Stick izquierdo' | translate }}</kbd>
-        </dd>
-        <dt>{{ 'Aceptar' | translate }}</dt>
-        <dd><kbd>A</kbd></dd>
-        <dt>{{ 'Cancelar' | translate }}</dt>
-        <dd><kbd>B</kbd></dd>
+        </dt>
+        <dd>{{ 'Mover' | translate }}</dd>
+        <dt><kbd>A</kbd></dt>
+        <dd>{{ 'Aceptar' | translate }}</dd>
+        <dt><kbd>B</kbd></dt>
+        <dd>{{ 'Cancelar' | translate }}</dd>
       </dl>
     }
   }
 </div>
 <ng-template #toggleRow let-key="key" let-label="label" let-hint="hint">
-  <label class="opt-row">
+  <label class="opt-row opt-check">
     <span
       ><b>{{ label | translate }}</b>
       @if (hint) {
@@ -182,33 +185,29 @@
     <input
       #check
       type="checkbox"
+      role="switch"
+      [attr.aria-checked]="checked(key)"
       [attr.aria-label]="label | translate"
       [checked]="checked(key)"
       (change)="toggle(key, check.checked)"
     />
+    <i class="opt-switch" aria-hidden="true"></i>
   </label>
 </ng-template>
-<div class="btn-row opt-footer">
-  @if (tab() !== 'lang') {
-    <button roButton type="button" (click)="reset()">
-      {{ 'Valores por defecto' | translate }}
-    </button>
-  }
-  @if (installPrompt.available()) {
-    <button roButton type="button" (click)="installPrompt.install()">
-      {{ 'Instalar' | translate }}
-    </button>
-  }
-  <span class="spacer"></span>
-  <small>{{ 'Versión {v}' | translate: { v: version } }}</small>
-</div>
 @if (saveFailed()) {
   <p class="error" role="status">{{ 'No se pudieron guardar los cambios.' | translate }}</p>
 }
 
 @if (installPrompt.showHelp()) {
-  <section role="status">
-    <p [innerHTML]="'En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.' | translate"></p>
-    <button roButton type="button" (click)="installPrompt.showHelp.set(false)">{{ 'Entendido' | translate }}</button>
+  <section class="opt-note" role="status">
+    <p
+      [innerHTML]="
+        'En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.'
+          | translate
+      "
+    ></p>
+    <button roButton type="button" (click)="installPrompt.showHelp.set(false)">
+      {{ 'Entendido' | translate }}
+    </button>
   </section>
 }

@@ -30,55 +30,6 @@ app-profile-bar {
 }
 .brand {
   flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  line-height: 1;
-}
-.brand-name {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  margin: 0;
-  text-transform: uppercase;
-}
-.brand-ro {
-  font: 900 clamp(44px, 6vw, 72px) 'Cinzel Decorative', Georgia, serif;
-  letter-spacing: 0;
-  line-height: 0.95;
-  background: linear-gradient(#fff6c8, #ffd54a 45%, #c98512);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(1.5px 0 0 #5a3206) drop-shadow(-1.5px 0 0 #5a3206)
-    drop-shadow(0 -1.5px 0 #5a3206) drop-shadow(0 3px 0 #5a3206)
-    drop-shadow(0 6px 10px rgb(40 30 10 / 0.4));
-}
-.brand-sub {
-  margin-top: 0.14em;
-  padding: 0.14em 1.1em 0.1em;
-  font: 900 clamp(17px, 2.2vw, 26px) Cinzel, Georgia, serif;
-  letter-spacing: 0.22em;
-  text-indent: 0.22em;
-  line-height: 1.1;
-  color: #fff;
-  background: linear-gradient(#7f9de0, #3a5bb4 60%, #2f4d9e);
-  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
-  text-shadow: 0 2px 0 #1d3577;
-  filter: drop-shadow(0 6px 8px rgb(20 40 110 / 0.35));
-}
-.brand small {
-  color: var(--ro-blue-3);
-  background: rgb(255 255 255 / 0.78);
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: var(--fs-md);
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-shadow: none;
 }
 .select-window {
   zoom: var(--ui);
@@ -216,8 +167,6 @@ dialog::backdrop {
   }
   .brand {
     order: -2;
-    margin-bottom: 8px;
-    gap: 5px;
   }
   app-profile-bar {
     position: static;
@@ -234,16 +183,6 @@ dialog::backdrop {
 @media (max-width: 590px) {
   #charselect {
     padding-inline: 8px;
-  }
-  .brand-ro {
-    font-size: 38px;
-  }
-  .brand-sub {
-    font-size: 15px;
-  }
-  .brand small {
-    font-size: var(--fs-sm);
-    padding: 3px 10px;
   }
   #slots {
     grid-template-columns: repeat(3, minmax(0, 1fr));

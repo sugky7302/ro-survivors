@@ -11,17 +11,17 @@
 
 | 畫面 | 差異描述 | 嚴重度 | 原作 class 或程式片段 | 建議修改的 slice | 狀態 |
 | --- | --- | --- | --- | --- | --- |
-| `01-title` | Logo `RO` 字樣原作為金色金屬漸層，新版為純黑色。 | 中 | `#splash .sp-logo-name span` | `src/pages/title` | 待修 |
-| `01-title` | 右上工具列原作使用圓角白底膠囊鈕與自訂語系下拉（顯示 `ZH-TW ▾` / `ES ▾`），新版為矩形按鈕與原生 `<select>`（顯示 `繁體中文`）。 | 中 | `.sp-top`, `.sp-news-btn`, `.sp-lang-btn`, `.sp-lang-list` | `src/widgets/entry-toolbar` | 待修 |
-| `01-title` | 主卡特色說明列原作為淺藍圓角底框，新版為無底框純文字。 | 中 | `#splash .sp-card .sp-feat` | `src/pages/title` | 待修 |
-| `01-title` | 底部法務與版本資訊：原作於開始鈕下方顯示版本號，法務連結包在霧面白色圓角膠囊中並標示「原作者為R大」；新版無版本列、法務為無框白字。 | 低 | `#sp-version`, `.sp-foot`, `.sp-legal` | `src/pages/title` | 待修 |
-| `02-news` | 原作以「左側直向版本清單 + 右側內容區」呈現，章節標題為藍漸層橫幅且標籤為彩色膠囊（`[新]`/`[修正]`）；新版把約 30 個版本按鈕排成上方多行橫向網格（佔近 40% 視窗高度），並預設停在額外的「單機版」分頁。 | 中 | `#news-popup .news-main`, `.news-tabs`, `.news-tag` | `src/features/read-changelog` | 待修 |
+| `01-title` | Logo `RO` 字樣原作為金色金屬漸層，新版為純黑色。 | 中 | `#splash .sp-logo-name span` | `src/pages/title` | 已修 |
+| `01-title` | 右上工具列原作使用圓角白底膠囊鈕與自訂語系下拉（顯示 `ZH-TW ▾` / `ES ▾`），新版為矩形按鈕與原生 `<select>`（顯示 `繁體中文`）。 | 中 | `.sp-top`, `.sp-news-btn`, `.sp-lang-btn`, `.sp-lang-list` | `src/widgets/entry-toolbar` | 已修 |
+| `01-title` | 主卡特色說明列原作為淺藍圓角底框，新版為無底框純文字。 | 中 | `#splash .sp-card .sp-feat` | `src/pages/title` | 已修 |
+| `01-title` | 底部法務與版本資訊：原作於開始鈕下方顯示版本號，法務連結包在霧面白色圓角膠囊中並標示「原作者為R大」；新版無版本列、法務為無框白字。 | 低 | `#sp-version`, `.sp-foot`, `.sp-legal` | `src/pages/title` | 已修 |
+| `02-news` | 原作以「左側直向版本清單 + 右側內容區」呈現，章節標題為藍漸層橫幅且標籤為彩色膠囊（`[新]`/`[修正]`）；新版把約 30 個版本按鈕排成上方多行橫向網格（佔近 40% 視窗高度），並預設停在額外的「單機版」分頁。 | 中 | `#news-popup .news-main`, `.news-tabs`, `.news-tag` | `src/features/read-changelog` | 已修 |
 | `03-characters` | 角色欄位預覽圖：新版 `Legacy Marina` **背對鏡頭**、未繪製手上裝備的劍與盾且頭頂略被裁切；原作面向正面待機並顯示裝備中武器與盾牌。 | 高 | `#slots .slot canvas`（角色預覽渲染方向與裝備圖層） | `src/pages/character-select`、`src/entities/character` | 已修 |
 | `03-characters` | 底部資訊欄：原作顯示雙欄詳細統計（名稱、職業、場數與勝場、最高局內等級、怪物擊殺、遊玩時間）；新版僅顯示單行摘要（名稱 · 職業 · Base Lv · Job Lv）。 | 高 | `#slot-info.info-panel` | `src/pages/character-select` | 已修 |
 | `03-characters` | 行動版（390×844）：新版 15 格未設內部捲動高度，將整排操作鈕（刪除／改名／移動／排序／選項／建立／**開始遊戲**）全推到畫面外看不到；原作 `#slots` 內部捲動並將按鈕固定在視窗底部。 | 高 | `#charselect .select-window`, `#slots`（`@media` 行動版捲動區） | `src/pages/character-select` | 已修 |
 | `03-characters` | 個人資訊列：原作含圓形頭像＋右下 `✎` 編輯徽章與藍色漸層標題條（`訪客 角色 1/15`）；新版為方形白底框且無漸層標題條，行動版頭像與卡片分離並把主標題擠到下方。 | 中 | `#profile-bar`, `#pb-portrait`, `.pb-edit`, `.pb-panel`, `.pb-name` | `src/widgets/profile-bar`、`src/pages/character-select` | 已修 |
 | `03-characters` | 視窗上方 `RO Survivors` 標誌在桌面版過小、純黑 `RO` 且部分被 `.select-window` 遮住；匯出／匯入存檔鈕原作靠左、新版靠右；空格原作有斜線條紋與「空欄位」，新版為純色與「空」。 | 低 | `#charselect .brand`, `#save-transfer-actions`, `#slots .slot.empty` | `src/pages/character-select`、`src/features/save-transfer` | 已修 |
-| `04-options` | 原作使用自訂圓角撥桿（toggle switch）、圓角卡片列、膠囊分頁，並把「恢復預設值」放在頁尾左側；新版使用瀏覽器原生 checkbox、扁平分隔線，且把「恢復預設值」放在內容區內。 | 中 | `#options .opt-row`, `.opt-switch`, `#opt-defaults` | `src/widgets/options`、`src/features/settings` | 待修 |
+| `04-options` | 原作使用自訂圓角撥桿（toggle switch）、圓角卡片列、膠囊分頁，並把「恢復預設值」放在頁尾左側；新版使用瀏覽器原生 checkbox、扁平分隔線，且把「恢復預設值」放在內容區內。 | 中 | `#options .opt-row`, `.opt-switch`, `#opt-defaults` | `src/widgets/options`、`src/features/settings` | 已修 |
 | `05-charcreate` | `zh-TW` 語系下性別按鈕未翻譯，顯示西文 `♂ Hombre` / `♀ Mujer`（原作顯示 `♂ 男性` / `♀ 女性`）。 | 高 | `#charcreate [data-gender]` | `src/features/character-create`、`src/shared/lib/i18n` | 已修 |
 | `05-charcreate` | 職業按鈕缺少職業圖示（原作每格皆有職業技能圖示與鎖頭樣式，新版僅純文字按鈕）。 | 高 | `#cc-jobs` | `src/features/character-create` | 已修 |
 | `05-charcreate` | 左側職業說明框缺少基礎數值（`HP 130 · 速度 150 · 護甲 1`）、招牌技能圖示與完整職業技能圖示列；新版僅有一句文字簡介。 | 高 | `#cc-jobinfo.info-panel` | `src/features/character-create` | 已修 |

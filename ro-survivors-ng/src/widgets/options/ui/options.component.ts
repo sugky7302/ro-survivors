@@ -15,14 +15,27 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
   imports: [SettingsComponent, RoWindowComponent, RoButtonDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <dialog #options [attr.aria-label]="'Opciones' | translate" (cancel)="close($event)">
-      <ro-window [windowTitle]="'Opciones' | translate">
-        <app-settings />
-        <div roWindowFooter class="btn-row pad">
+    <dialog #options id="options" [attr.aria-label]="'Opciones' | translate" (cancel)="close($event)">
+      <ro-window class="options-window" [windowTitle]="'Opciones' | translate">
+        <app-settings #settings />
+        <div roWindowFooter class="btn-row pad opt-footer">
+          @if (settings.canReset()) {
+            <button roButton type="button" id="opt-defaults" (click)="settings.reset()">
+              {{ 'Valores por defecto' | translate }}
+            </button>
+          }
+          @if (settings.canInstall()) {
+            <button roButton type="button" id="opt-install" (click)="settings.install()">
+              {{ 'Instalar' | translate }}
+            </button>
+          }
           <span class="spacer"></span>
-          <button roButton variant="primary" type="button" (click)="close()">
+          <button roButton variant="primary" type="button" id="opt-close" (click)="close()">
             {{ 'Cerrar' | translate }}
           </button>
+          <small class="opt-version" id="opt-version">
+            {{ 'Versión {v}' | translate: { v: settings.versionLabel() } }}
+          </small>
         </div>
       </ro-window>
     </dialog>
@@ -34,13 +47,23 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
       padding: 0;
       color: var(--ro-text);
       background: transparent;
-      width: min(520px, calc((100vw - 24px) / var(--ui)));
+      width: min(520px, calc((100vw - 32px) / var(--ui)));
     }
     dialog::backdrop {
       background: rgb(15 20 40 / 0.56);
     }
-    ro-window {
+    .options-window {
+      width: 100%;
       max-height: min(685px, calc(90dvh / var(--ui)));
+    }
+    .opt-footer {
+      flex-wrap: wrap;
+    }
+    .opt-version {
+      flex-basis: 100%;
+      text-align: center;
+      font-size: var(--fs-sm);
+      color: var(--ro-muted);
     }
   `,
 })

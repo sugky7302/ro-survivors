@@ -1,6 +1,14 @@
 /**
- * shared/ui 公開 API（視窗、按鈕、頁籤、通用覆蓋層宿主與介面縮放工具）。
+ * shared/ui 公開 API（視窗、按鈕、頁籤、品牌標誌、版本資訊與通用覆蓋層宿主）。
  */
+export { RoBrandComponent, type RoBrandVariant } from './brand/ro-brand.component';
+export {
+  APP_BUILD_INFO,
+  DEFAULT_APP_BUILD_INFO,
+  formatOptionsVersion,
+  formatSplashVersion,
+  type AppBuildInfo,
+} from './app-version';
 export { RoWindowComponent } from './ro-window';
 export {
   RoButtonDirective,

@@ -8,7 +8,12 @@ import {
 } from '@entities/player-settings';
 import type { PlayerPreferences, SettingsTab } from '@entities/player-settings';
 import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoTabsComponent } from '@shared/ui';
+import {
+  APP_BUILD_INFO,
+  formatOptionsVersion,
+  RoButtonDirective,
+  RoTabsComponent,
+} from '@shared/ui';
 import { InstallPrompt } from '../model/install-prompt';
 
 type KeyOfType<T> = {
@@ -64,6 +69,7 @@ export class SettingsComponent {
   private readonly i18n = inject(TranslateService);
   private readonly translate = inject(TranslatePipe);
   private readonly repository = inject(PlayerPreferencesRepository);
+  private readonly buildInfo = inject(APP_BUILD_INFO);
   protected readonly installPrompt = inject(InstallPrompt);
   protected readonly current = this.repository.preferences;
   protected readonly saveFailed = this.repository.saveFailed;
@@ -79,7 +85,19 @@ export class SettingsComponent {
   protected readonly tabs = computed(() =>
     tabs.map((entry) => ({ ...entry, label: this.translate.transform(entry.label) })),
   );
-  protected readonly version = '0.1.0';
+
+  /** 供外層 OptionsComponent 頁尾使用（恢復預設值、安裝、版本）。 */
+  readonly canReset = computed(() => this.tab() !== 'lang');
+  readonly canInstall = this.installPrompt.available;
+  readonly versionLabel = computed(() => formatOptionsVersion(this.buildInfo, this.locale()));
+
+  reset(): void {
+    this.repository.reset(this.tab());
+  }
+
+  install(): void {
+    void this.installPrompt.install();
+  }
 
   protected showTab(id: string): void {
     const tab = tabs.find((entry) => entry.id === id);
@@ -107,9 +125,5 @@ export class SettingsComponent {
   protected async language(locale: string): Promise<void> {
     if (!isLocale(locale)) return;
     await this.i18n.setLocale(locale);
-  }
-
-  protected reset(): void {
-    this.repository.reset(this.tab());
   }
 }

@@ -10,20 +10,23 @@ import {
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
-import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
+import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { hasUnreadNews, loadNews, markNewsRead, publicationLocale } from '../model/changelog';
-import { archiveLabels } from '../model/data/edition-note';
 import type { ReleaseNote } from '../model/changelog';
+
+/** 預設開啟最新原作發布版本（清單索引 0 為單機版說明，索引 1 為最新版本）。 */
+function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
+  return releases.length > 1 ? 1 : 0;
+}
 
 @Component({
   selector: 'app-changelog',
-  imports: [RoButtonDirective, RoTabsComponent, RoWindowComponent, TranslatePipe],
+  imports: [RoButtonDirective, RoWindowComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
-      roButton
-      size="small"
       type="button"
+      id="news-btn"
       class="sp-news-btn"
       [class.fresh]="unread()"
       (click)="open()"
@@ -33,23 +36,50 @@ import type { ReleaseNote } from '../model/changelog';
         <span class="visually-hidden">{{ 'Novedades sin leer' | translate }}</span>
       }
     </button>
-    <dialog #dialog [attr.aria-label]="'Novedades' | translate" (cancel)="close($event)">
-      <ro-window [windowTitle]="'Novedades' | translate">
-        <ro-tabs [ariaLabel]="'Novedades' | translate" [tabs]="tabs()" [(activeId)]="index" />
-        <section class="news-body" #body aria-live="polite" [attr.lang]="documentLocale()">
-          @if (entry(); as note) {
-            @if (index() !== '0') {
-              <p>{{ archiveLabel() }}</p>
-            }
-            <h2>{{ note.title }}</h2>
-            <div [innerHTML]="note.html"></div>
-          } @else {
-            <p>{{ (loading() ? 'Cargando…' : 'Pronto habrá novedades.') | translate }}</p>
+    <dialog #dialog id="news-popup" [attr.aria-label]="'Novedades' | translate" (cancel)="close($event)">
+      <ro-window class="news-window" [windowTitle]="'Novedades' | translate" [padded]="false">
+        <div class="news-main">
+          @if (releases().length) {
+            <div
+              class="news-tabs"
+              id="news-tabs"
+              role="tablist"
+              [attr.aria-label]="'Novedades' | translate"
+            >
+              @for (note of releases(); track $index) {
+                <button
+                  type="button"
+                  role="tab"
+                  [class.active]="index() === $index"
+                  [attr.aria-selected]="index() === $index"
+                  [attr.data-i]="$index"
+                  (click)="selectRelease($index)"
+                >
+                  {{ note.tab }}
+                </button>
+              }
+            </div>
           }
-        </section>
+          <section
+            class="news-body"
+            id="news-body"
+            #body
+            aria-live="polite"
+            [attr.lang]="documentLocale()"
+          >
+            @if (entry(); as note) {
+              <h2>{{ note.title }}</h2>
+              <div [innerHTML]="note.html"></div>
+            } @else {
+              <p class="news-empty">
+                {{ (loading() ? 'Cargando…' : 'Pronto habrá novedades.') | translate }}
+              </p>
+            }
+          </section>
+        </div>
         <div roWindowFooter class="btn-row pad">
-          <span class="spacer"></span
-          ><button roButton variant="primary" type="button" (click)="close()">
+          <span class="spacer"></span>
+          <button roButton variant="primary" type="button" id="news-close" (click)="close()">
             {{ 'Cerrar' | translate }}
           </button>
         </div>
@@ -59,15 +89,33 @@ import type { ReleaseNote } from '../model/changelog';
   styles: `
     .sp-news-btn {
       position: relative;
+      height: 30px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 900;
+      font-size: var(--fs-md);
+      color: var(--ro-blue-3);
+      background: rgb(255 255 255 / 0.9);
+      box-shadow: 0 2px 8px rgb(36 65 142 / 0.2);
+      display: inline-flex;
+      align-items: center;
     }
-    .fresh::after {
+    .sp-news-btn:hover {
+      background: #fff;
+    }
+    .sp-news-btn.fresh::after {
       content: '';
       position: absolute;
-      inline-size: 9px;
-      block-size: 9px;
+      top: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: var(--danger);
-      inset: -2px -2px auto auto;
+      background: #e8463a;
+      border: 2px solid #fff;
     }
     .visually-hidden {
       position: absolute;
@@ -82,27 +130,193 @@ import type { ReleaseNote } from '../model/changelog';
       border: 0;
       background: transparent;
       color: var(--ro-text);
-      width: min(900px, calc((100vw - 24px) / var(--ui)));
+      max-width: calc((100vw - 24px) / var(--ui));
     }
     dialog::backdrop {
       background: rgb(15 20 40 / 0.56);
     }
-    ro-window {
-      height: min(680px, calc(92dvh / var(--ui)));
+    .news-window {
+      width: min(680px, calc((100vw - 24px) / var(--ui)));
+      max-height: calc((100dvh - 16px) / var(--ui));
     }
-    ro-tabs {
-      display: block;
-      overflow-x: auto;
+    .news-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      height: 100%;
+    }
+    .news-tabs {
+      display: flex;
+      flex: none;
+      gap: 4px;
+      scrollbar-width: thin;
+      background: var(--ro-panel-2);
+    }
+    .news-tabs button {
+      flex: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      font-weight: 900;
+      font-size: var(--fs-md);
+      color: var(--ro-muted);
+      background: none;
+      white-space: nowrap;
+    }
+    .news-tabs button:hover:not(.active) {
+      color: var(--ro-blue-2);
+    }
+    .news-tabs button.active {
+      color: var(--ro-blue-3);
+      background: #fff;
+      border-color: var(--ro-line);
     }
     .news-body {
-      padding: 6px 14px;
-      max-height: min(510px, 70dvh);
-      overflow: auto;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 20px 18px;
+      font-size: var(--fs-lg);
+      line-height: 1.5;
+      color: var(--ro-text);
+      scrollbar-gutter: stable;
       user-select: text;
-      line-height: 1.45;
     }
-    h2 {
+    .news-body h2 {
+      margin: 14px 0 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: var(--fs-xl);
+      font-weight: 900;
+      color: #fff;
+      background: var(--ro-title);
+      text-shadow: 1px 1px 0 #1d2d57;
+    }
+    .news-empty {
+      color: var(--ro-muted);
+      text-align: center;
+      padding: 24px 0;
+    }
+    :host ::ng-deep .news-body h3 {
+      margin: 14px 0 4px;
+      font-size: var(--fs-lg);
+      font-weight: 900;
+      color: var(--ro-blue-2);
+    }
+    :host ::ng-deep .news-body p {
+      margin: 6px 0;
+    }
+    :host ::ng-deep .news-body ul {
+      margin: 4px 0;
+      padding-left: 20px;
+    }
+    :host ::ng-deep .news-body li {
+      margin: 4px 0;
+    }
+    :host ::ng-deep .news-body code {
+      font-size: 0.92em;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: var(--ro-panel-2);
+    }
+    :host ::ng-deep .news-body .news-tag {
+      display: inline-block;
+      min-width: 64px;
+      margin-right: 4px;
+      padding: 0 6px;
+      border-radius: 4px;
+      border: 1px solid;
+      font-size: 0.78em;
+      font-weight: 900;
+      line-height: 1.5;
+      text-align: center;
+      vertical-align: 1px;
+      text-transform: uppercase;
+    }
+    :host ::ng-deep .news-body .news-tag.tag-new {
+      color: #2e7d32;
+      background: #e6f4e6;
+      border-color: #9fd0a1;
+    }
+    :host ::ng-deep .news-body .news-tag.tag-change {
       color: var(--ro-blue-3);
+      background: var(--ro-panel-2);
+      border-color: var(--ro-blue-1);
+    }
+    :host ::ng-deep .news-body .news-tag.tag-better {
+      color: #7b4bb0;
+      background: #f2ebfa;
+      border-color: #c6aee3;
+    }
+    :host ::ng-deep .news-body .news-tag.tag-fix {
+      color: #b45a14;
+      background: #fdf0e3;
+      border-color: #ecbb8c;
+    }
+    :host ::ng-deep .news-body .news-tag.tag-other {
+      color: var(--ro-muted);
+      background: #fff;
+      border-color: var(--ro-line);
+    }
+    :host ::ng-deep .news-window > .ro-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (min-width: 561px) {
+      .news-window {
+        width: min(900px, calc((100vw - 24px) / var(--ui)));
+        height: min(680px, calc((100dvh - 16px) / var(--ui)));
+      }
+      .news-tabs {
+        flex-direction: column;
+        width: 140px;
+        padding: 10px 0 10px 10px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        border-right: 1px solid var(--ro-line);
+        scrollbar-gutter: stable;
+      }
+      .news-tabs button {
+        padding: 7px 12px;
+        border-right: none;
+        border-radius: 9px 0 0 9px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .news-tabs button.active {
+        margin-right: -1px;
+      }
+    }
+    @media (max-width: 560px) {
+      .news-window {
+        height: min(620px, calc((100dvh - 24px) / var(--ui)));
+      }
+      .news-main {
+        flex-direction: column;
+      }
+      .news-tabs {
+        padding: 8px 12px 0;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--ro-line);
+      }
+      .news-tabs button {
+        padding: 6px 14px;
+        border-bottom: none;
+        border-radius: 9px 9px 0 0;
+      }
+      .news-tabs button.active {
+        margin-bottom: -1px;
+      }
+      .news-body {
+        padding: 2px 12px 14px;
+        font-size: var(--fs-md);
+      }
     }
   `,
 })
@@ -112,17 +326,14 @@ export class ChangelogComponent {
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
   private readonly i18n = inject(TranslateService);
   private readonly opened = signal(false);
-  private readonly releases = signal<readonly ReleaseNote[]>([]);
+  private readonly userPicked = signal(false);
 
+  protected readonly releases = signal<readonly ReleaseNote[]>([]);
   protected readonly unread = signal(hasUnreadNews(this.storage));
   protected readonly loading = signal(false);
-  protected readonly index = signal('0');
+  protected readonly index = signal(1);
   protected readonly documentLocale = computed(() => publicationLocale(this.i18n.locale()));
-  protected readonly archiveLabel = computed(() => archiveLabels[this.documentLocale()]);
-  protected readonly tabs = computed(() =>
-    this.releases().map(({ tab }, index) => ({ id: String(index), label: tab })),
-  );
-  protected readonly entry = computed(() => this.releases()[Number(this.index())]);
+  protected readonly entry = computed(() => this.releases()[this.index()]);
 
   constructor() {
     effect((onCleanup) => {
@@ -135,7 +346,9 @@ export class ChangelogComponent {
         .then((releases) => {
           if (cancelled) return;
           this.releases.set(releases);
-          if (!releases[Number(this.index())]) this.index.set('0');
+          if (!this.userPicked() || !releases[this.index()]) {
+            this.index.set(defaultReleaseIndex(releases));
+          }
         })
         .catch(() => {
           if (!cancelled) this.releases.set([]);
@@ -152,8 +365,14 @@ export class ChangelogComponent {
     });
   }
 
+  protected selectRelease(next: number): void {
+    this.userPicked.set(true);
+    this.index.set(next);
+  }
+
   protected open(): void {
-    this.index.set('0');
+    this.userPicked.set(false);
+    this.index.set(defaultReleaseIndex(this.releases()));
     this.opened.set(true);
     markNewsRead(this.storage);
     this.unread.set(false);

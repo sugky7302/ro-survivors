@@ -8,10 +8,11 @@
     [achievementMaximum]="achievementMaximum"
     [kafra]="stash().kafra"
   />
-  <div class="brand">
-    <h1 class="brand-name"><span class="brand-ro">RO</span><b class="brand-sub">Survivors</b></h1>
-    <small>{{ 'Un survivors inspirado en Ragnarok Online' | translate }}</small>
-  </div>
+  <ro-brand
+    class="brand"
+    variant="compact"
+    [subtitle]="'Un survivors inspirado en Ragnarok Online' | translate"
+  />
   <ro-window class="select-window" [windowTitle]="'Selección de personaje' | translate">
     <app-save-transfer (imported)="refresh()" />
     <div id="slots" [attr.aria-label]="'Personajes' | translate" role="group">
