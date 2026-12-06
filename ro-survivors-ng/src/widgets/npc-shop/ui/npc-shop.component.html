@@ -6,7 +6,7 @@
         [(activeId)]="tab"
         [ariaLabel]="'Vendedor de minerales' | translate"
       />
-      <b class="kafra">{{ '{n} Puntos Kafra' | translate: { n: current().stash.kafra } }}</b>
+      <span id="shop-kafra" class="kafra">{{ points(current().stash.kafra) }}</span>
     </div>
     @if (current().error) {
       <p role="alert">{{ current().error | translate }}</p>
@@ -43,151 +43,193 @@
         }
       </div>
     } @else if (tab() === 'sell') {
-      <div class="filters" role="group" [attr.aria-label]="'Equipo' | translate">
-        @for (category of categories; track category.id) {
-          <button
-            roButton
-            size="small"
-            type="button"
-            [active]="selectedCategory() === category.id"
-            [attr.aria-pressed]="selectedCategory() === category.id"
-            (click)="selectedCategory.set(category.id)"
-          >
-            {{ category.name | translate }}
-          </button>
-        }
-      </div>
-      @if (tiers().length > 0) {
-        <div class="filters">
-          <b>{{ 'Tier' | translate }}</b>
-          @for (tier of tiers(); track tier) {
+      <div id="shop-sell">
+        <div id="shop-filters" class="inv-filters" role="group" [attr.aria-label]="'Equipo' | translate">
+          @for (category of categoryChips(); track category.id) {
             <button
-              roButton
-              size="small"
               type="button"
-              [active]="selectedTiers().has(tier)"
-              [attr.aria-pressed]="selectedTiers().has(tier)"
-              (click)="changeTier(tier)"
+              class="inv-chip"
+              [class.active]="selectedCategory() === category.id"
+              [attr.aria-pressed]="selectedCategory() === category.id"
+              [disabled]="category.count === 0 && category.id !== 'all'"
+              (click)="selectCategory(category.id)"
             >
-              {{ tier }}
+              {{ category.name | translate }} <small>{{ category.count }}</small>
             </button>
           }
         </div>
-      }
-      @if (visibleGear().length > 0) {
-        <div class="filters">
-          <b>{{ 'Calidad' | translate }}</b>
-          @for (quality of qualities; track $index) {
-            <button
-              roButton
-              size="small"
-              type="button"
-              [style.--rarity]="rarity($index)"
-              (click)="toggleQuality($index)"
-            >
-              {{ quality.name | translate }}
-            </button>
-          }
-        </div>
-      }
-      <div class="shop-grid">
-        @for (row of visibleGear(); track row.gear.uid) {
-          <button
-            roButton
-            size="small"
-            type="button"
-            class="shop-cell"
-            [style.--rarity]="rarity(row.quality)"
-            [active]="selectedGear().has(row.gear.uid)"
-            [attr.aria-pressed]="selectedGear().has(row.gear.uid)"
-            [disabled]="row.blocked"
-            [attr.title]="(row.item.name | itemName) + ' · ' + points(itemPrice(row.gear))"
-            [attr.aria-label]="(row.item.name | itemName) + ' · ' + points(itemPrice(row.gear))"
-            (click)="toggleGear(row.gear.uid)"
-          >
-            <img [src]="gearIcon(row.item.id)" alt="" /><small>{{ itemPrice(row.gear) }}</small>
-            @if (row.blocked) {
-              <span class="locked" aria-hidden="true">🔒</span>
+        @if (tierChips().length > 0) {
+          <div id="shop-tiers" class="shop-quality">
+            <span class="muted">Tier:</span>
+            @for (tier of tierChips(); track tier.tier) {
+              <button
+                type="button"
+                class="inv-chip"
+                [class.active]="selectedTiers().has(tier.tier)"
+                [attr.aria-pressed]="selectedTiers().has(tier.tier)"
+                (click)="changeTier(tier.tier)"
+              >
+                {{ tier.tier }} <small>{{ tier.count }}</small>
+              </button>
             }
-          </button>
-        }
-        @for (row of visibleCards(); track row.id) {
-          <button
-            roButton
-            size="small"
-            type="button"
-            class="shop-cell"
-            [active]="!!selectedCards().get(row.id)"
-            [attr.aria-label]="(row.name | itemName) + ' · ' + points(cardPrice(row.id))"
-            [attr.title]="(row.name | itemName) + ' · ' + points(cardPrice(row.id))"
-            (click)="cycleCard(row.id, row.count)"
-          >
-            <img [src]="cardIcon(row.id)" alt="" /><small
-              >{{ selectedCards().get(row.id) ?? 0 }}/{{ row.count }}</small
-            >
-          </button>
-        }
-      </div>
-      <p class="info-panel">
-        {{
-          'Haz clic en lo que quieras vender para marcarlo. En las cartas, cada clic marca una copia más. Lo que lleva puesto algún personaje o está protegido no se puede vender.'
-            | translate
-        }}
-      </p>
-    } @else {
-      @for (ore of ores; track ore.id) {
-        <div class="ore-row">
-          <img [src]="gearIcon(ore.id)" alt="" />
-          <div class="ore-detail">
-            <b>{{ ore.label | translate }}</b><small>{{ ore.hint | translate }}</small>
-            <small>{{
-              'Tienes {n}' | translate: { n: current().stash.materials[ore.id] ?? 0 }
-            }}</small>
           </div>
-          @for (quantity of quantities; track quantity) {
+        }
+        <div id="shop-quality" class="shop-quality">
+          <span class="muted">{{ 'Marcar por calidad:' | translate }}</span>
+          @for (quality of qualityChips(); track quality.index) {
             <button
-              roButton
-              size="small"
               type="button"
-              [disabled]="current().stash.kafra < orePrice(ore.id) * quantity"
-              [attr.aria-label]="
-                ('Comprar' | translate) +
-                ' ×' +
-                quantity +
-                ' · ' +
-                points(orePrice(ore.id) * quantity)
-              "
-              (click)="buy(ore.id, quantity)"
+              class="inv-chip q-chip"
+              [class.active]="quality.allPicked"
+              [style.--q]="quality.color"
+              [disabled]="quality.count === 0"
+              (click)="toggleQuality(quality.index)"
             >
-              ×{{ quantity }} · {{ orePrice(ore.id) * quantity }}
+              {{ quality.name | translate }} <small>{{ quality.count }}</small>
+            </button>
+          }
+          <button
+            type="button"
+            class="inv-chip"
+            data-q="all"
+            [class.active]="allVisiblePicked()"
+            [disabled]="sellableVisibleCount() === 0"
+            (click)="toggleAllSellable()"
+          >
+            {{ 'Marcar todo' | translate }} <small>{{ sellableVisibleCount() }}</small>
+          </button>
+          @if (quote().count > 0) {
+            <button type="button" class="inv-chip" data-q="none" (click)="clearSelection()">
+              {{ 'Desmarcar todo' | translate }}
             </button>
           }
         </div>
-      }
-    }
-    @if (message()) {
-      <p class="info-panel" role="status">{{ message() | translate }}</p>
+        <div id="shop-items" class="item-grid shop-grid">
+          @for (row of visibleGear(); track row.gear.uid) {
+            <button
+              type="button"
+              class="item-cell shop-cell"
+              [class.q1]="row.quality === 1"
+              [class.q2]="row.quality === 2"
+              [class.q3]="row.quality === 3"
+              [class.q4]="row.quality === 4"
+              [class.q5]="row.quality === 5"
+              [class.picked]="selectedGear().has(row.gear.uid)"
+              [class.worn]="!!row.wornBy"
+              [class.safe]="row.safe"
+              [style.--qc]="rarity(row.quality)"
+              [attr.aria-pressed]="selectedGear().has(row.gear.uid)"
+              [attr.title]="(row.item.name | itemName) + ' · ' + points(itemPrice(row.gear))"
+              [attr.aria-label]="(row.item.name | itemName) + ' · ' + points(itemPrice(row.gear))"
+              (click)="toggleGear(row.gear.uid)"
+            >
+              <img [src]="gearIcon(row.item.id)" alt="" />
+              @if (row.safe) {
+                <span class="safe-mark" aria-hidden="true">🔒</span>
+              }
+              <span class="price">{{ formatNum(itemPrice(row.gear)) }}</span>
+            </button>
+          }
+          @for (row of visibleCards(); track row.id) {
+            @let pickedQty = selectedCards().get(row.id) ?? 0;
+            <button
+              type="button"
+              class="item-cell shop-cell"
+              [class.picked]="pickedQty > 0"
+              [attr.data-card]="row.id"
+              [attr.aria-label]="(row.name | itemName) + ' · ' + points(cardPrice(row.id))"
+              [attr.title]="(row.name | itemName) + ' · ' + points(cardPrice(row.id))"
+              (click)="cycleCard(row.id, row.count, row.name)"
+            >
+              <img [src]="cardIcon()" alt="" />
+              <span class="qty">{{ pickedQty ? pickedQty + '/' + row.count : row.count }}</span>
+              <span class="price">{{ formatNum(cardPrice(row.id)) }}</span>
+            </button>
+          }
+          @if (visibleGear().length === 0 && visibleCards().length === 0) {
+            <div class="empty-note">{{ 'No tienes nada de este tipo para vender.' | translate }}</div>
+          }
+        </div>
+        <div id="shop-info" class="info-panel" role="status">
+          @if (message()) {
+            <span>{{ message() }}</span>
+          } @else {
+            <span class="muted">{{
+              'Haz clic en lo que quieras vender para marcarlo. En las cartas, cada clic marca una copia más. Lo que lleva puesto algún personaje o está protegido no se puede vender.'
+                | translate
+            }}</span>
+          }
+        </div>
+      </div>
+    } @else {
+      <div id="shop-buy">
+        <div class="ore-list">
+          @for (ore of ores; track ore.id) {
+            <div class="ore-row">
+              <img [src]="gearIcon(ore.id)" alt="" />
+              <div class="ore-detail">
+                <b>{{ ore.label | itemName }}</b
+                ><small>{{ ore.hint | translate }}</small>
+              </div>
+              <span class="qty-tag">{{
+                'tienes {n}' | translate: { n: formatNum(current().stash.materials[ore.id] ?? 0) }
+              }}</span>
+              <div class="ore-buy">
+                @for (quantity of quantities; track quantity) {
+                  <button
+                    roButton
+                    size="small"
+                    type="button"
+                    [disabled]="current().stash.kafra < orePrice(ore.id) * quantity"
+                    [attr.aria-label]="
+                      ('Comprar' | translate) +
+                      ' ×' +
+                      quantity +
+                      ' · ' +
+                      points(orePrice(ore.id) * quantity)
+                    "
+                    (click)="buy(ore.id, quantity)"
+                  >
+                    ×{{ quantity }} · {{ formatNum(orePrice(ore.id) * quantity) }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        <div class="info-panel" role="status">
+          @if (message()) {
+            <span>{{ message() }}</span>
+          } @else {
+            <span class="muted">{{
+              'Minerales para refinar el equipo. Para refinar, habla con el herrero Hollgrehenn en la plaza.'
+                | translate
+            }}</span>
+          }
+        </div>
+      </div>
     }
     <div roWindowFooter class="btn-row pad">
-      @if (tab() === 'sell' && quote().count) {
-        <span
-          >{{
+      <span id="shop-total" class="shop-total">
+        @if (tab() === 'sell' && quote().count > 0) {
+          {{
             (quote().count === 1 ? '{n} seleccionado' : '{n} seleccionados')
               | translate: { n: quote().count }
           }}
-          · {{ points(quote().total) }}</span
-        >
-      }
+          · <b>{{ formatNum(quote().total) }}</b> {{ 'Puntos Kafra' | translate }}
+        }
+      </span>
       <span class="spacer"></span>
-      <button roButton type="button" (click)="close()">
+      <button id="shop-close" roButton type="button" (click)="close()">
         {{ (confirmation() ? 'Cancelar' : 'Cerrar') | translate }}
       </button>
       @if (confirmation(); as sale) {
-        <button roButton variant="danger" type="button" (click)="confirmSale(sale)">
+        <button id="shop-sell-btn" roButton variant="danger" type="button" (click)="confirmSale(sale)">
           {{ 'Vender' | translate }}
         </button>
       } @else if (tab() === 'sell') {
         <button
+          id="shop-sell-btn"
           roButton
           variant="primary"
           type="button"

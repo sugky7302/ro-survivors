@@ -73,6 +73,8 @@ export class CharacterPaperdollComponent {
   readonly direction = input(0);
   readonly width = input(176);
   readonly height = input(220);
+  readonly pose = input<'auto' | 'idle'>('auto');
+  readonly showShadow = input(false);
   private readonly assets = inject(AssetManifestService);
   private readonly document = inject(DOCUMENT);
   private readonly zone = inject(NgZone);
@@ -108,12 +110,12 @@ export class CharacterPaperdollComponent {
             loadPaperdollEquipment(manifest, look, base).catch(() => undefined),
           ]);
           if (!cancelled) {
-            const pose = previewPose(equipment);
+            const resolvedPose = this.pose() === 'idle' ? 'idle' : previewPose(equipment);
             this.frame.set({
               body: bodySprite,
               head: headSprite,
               equipment,
-              bounds: measurePaperdollBounds(bodySprite, headSprite, equipment, ['idle', pose], 0),
+              bounds: measurePaperdollBounds(bodySprite, headSprite, equipment, ['idle', resolvedPose], 0),
             });
           }
         })
@@ -152,16 +154,28 @@ export class CharacterPaperdollComponent {
     context.clearRect(0, 0, width, height);
     context.imageSmoothingEnabled = false;
     const { bounds } = frame;
+    const padTop = 10;
+    const padBottom = this.showShadow() ? 24 : 12;
+    const padX = 12;
     const contentWidth = Math.max(80, Math.max(-bounds.x0, bounds.x1) * 2);
     const contentHeight = Math.max(92, bounds.y1 - bounds.y0);
-    const scale = Math.min(width / contentWidth, height / contentHeight, 2.35);
+    const usableW = Math.max(1, width - padX);
+    const usableH = Math.max(1, height - padTop - padBottom);
+    const scale = Math.min(usableW / contentWidth, usableH / contentHeight, 2.15);
     const anchorX = width / 2;
-    const anchorY = height - 6 - bounds.y1 * scale;
+    const anchorY = Math.max(padTop - bounds.y0 * scale, height - padBottom - bounds.y1 * scale);
+    if (this.showShadow()) {
+      context.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      context.beginPath();
+      context.ellipse(anchorX, anchorY, 34, 11, 0, 0, Math.PI * 2);
+      context.fill();
+    }
+    const action = this.pose() === 'idle' ? 'idle' : previewPose(frame.equipment);
     for (const { asset, entry, dx, dy } of composePaperdollLayers(
       frame.body,
       frame.head,
       frame.equipment,
-      previewPose(frame.equipment),
+      action,
       direction,
       frameIndex,
     )) {

@@ -97,7 +97,7 @@ export class AchievementsComponent {
   constructor() {
     afterNextRender(() => {
       this.initialize();
-      this.dialog().nativeElement.showModal();
+      this.dialog().nativeElement.showModal?.();
     });
     void this.assets.load().catch(() => undefined);
   }
@@ -137,9 +137,21 @@ export class AchievementsComponent {
       const updated = buyAchievementPerk(progress, id, inputs);
       if (updated === progress) return;
       patchProgressValues(this.storage, new Map([[ACHIEVEMENT_STORAGE_KEY, updated]]));
-      this.message.set('Comprado');
+      const perk = ACHIEVEMENT_PERKS.find((entry) => entry.id === id);
+      if (perk) {
+        const nextRank = updated.perks[id] ?? 0;
+        this.message.set(
+          this.translate.transform('¡{name} mejorada! Ahora tienes {r}/{max}.', {
+            name: this.translate.transform(perk.name),
+            r: nextRank,
+            max: perk.cost.length,
+          }),
+        );
+      } else {
+        this.message.set(this.translate.transform('Comprado'));
+      }
     } catch {
-      this.message.set('No se pudieron guardar los cambios.');
+      this.message.set(this.translate.transform('No se pudieron guardar los cambios.'));
     }
   }
 

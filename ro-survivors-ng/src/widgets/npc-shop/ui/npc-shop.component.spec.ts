@@ -1,0 +1,74 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, describe, expect, it } from 'vitest';
+import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
+import { CHARACTER_STORAGE_KEY, type CharacterV1 } from '@entities/character';
+import { TranslateService } from '@shared/lib/i18n';
+import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { NpcShopComponent } from './npc-shop.component';
+
+const hero: CharacterV1 = {
+  id: 'shop-hero',
+  slot: 0,
+  name: 'Legacy Marina',
+  job: 'swordsman',
+  look: { gender: 'f', cloth: 0, hair: 2, hairColor: 0 },
+  equipped: { weapon: 'eq-1' },
+  record: {},
+};
+
+afterEach(() => sessionStorage.clear());
+
+describe('NpcShopComponent', () => {
+  it('篩選與品質按鈕含數量與全部選取、卡片顯示賣價、選取後底部顯示總計', async () => {
+    const storage = createBrowserStorage(() => sessionStorage);
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
+    storage.write(
+      ACCOUNT_STASH_STORAGE_KEY,
+      JSON.stringify({
+        kafra: 256,
+        inventory: [
+          { uid: 'eq-1', itemId: 1104, tier: 1, quality: 2, refine: 3, cards: [] },
+          { uid: 'bag-1', itemId: 1101, tier: 1, quality: 0, refine: 0, cards: [] },
+        ],
+        cards: { 4001: 2 },
+      }),
+    );
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }],
+    });
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    const fixture = TestBed.createComponent(NpcShopComponent);
+    fixture.componentRef.setInput('characterId', hero.id);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const filters = Array.from(el.querySelectorAll('#shop-filters .inv-chip')).map((b) =>
+      b.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(filters[0]).toBe('全部 3');
+    expect(filters.some((t) => t === '武器 2')).toBe(true);
+    expect(filters.some((t) => t === '卡片 1')).toBe(true);
+
+    const selectAll = el.querySelector<HTMLButtonElement>('#shop-quality [data-q="all"]');
+    expect(selectAll?.textContent?.replace(/\s+/g, ' ').trim()).toBe('全部選取 1');
+
+    // 卡片格底部顯示賣價（150），右側顯示數量（2）
+    const cardCell = el.querySelector<HTMLButtonElement>('#shop-items [data-card="4001"]');
+    expect(cardCell?.querySelector('.price')?.textContent?.trim()).toBe('150');
+    expect(cardCell?.querySelector('.qty')?.textContent?.trim()).toBe('2');
+
+    // 點擊卡片標記 1 張後，底部 #shop-total 顯示已選件數與賣價，數量變 1/2
+    cardCell?.click();
+    fixture.detectChanges();
+    expect(cardCell?.querySelector('.qty')?.textContent?.trim()).toBe('1/2');
+    expect(el.querySelector('#shop-total')?.textContent).toContain('已選 1 件');
+    expect(el.querySelector('#shop-total')?.textContent).toContain('150');
+
+    // 點擊全部選取會一併標記可賣裝備
+    selectAll?.click();
+    fixture.detectChanges();
+    expect(el.querySelector('#shop-total')?.textContent).toContain('已選 2 件');
+  });
+});

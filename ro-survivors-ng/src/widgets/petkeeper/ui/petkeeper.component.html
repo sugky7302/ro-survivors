@@ -1,27 +1,31 @@
 <dialog #dialog [attr.aria-label]="'Cuidadora de pets' | translate" (cancel)="close($event)">
-  <ro-window [windowTitle]="'Cuidadora de pets' | translate">
+  <ro-window class="chronicle-window" [windowTitle]="'Cuidadora de pets' | translate">
     <div class="shop-top">
       <ro-tabs [tabs]="tabs()" [(activeId)]="tab" [ariaLabel]="'Cuidadora de pets' | translate" />
-      <b class="kafra">{{ '{n} Puntos Kafra' | translate: { n: state().stash.kafra } }}</b>
+      <span id="pk-kafra" class="kafra">{{ formatKafra(state().stash.kafra) }}</span>
     </div>
-    @if (state().error || message()) {
-      <p class="info-panel" role="status">{{ state().error || message() | translate }}</p>
-    }
-    <div class="pk-list">
+    <div id="pk-list" class="chr-list pk-list">
       @if (tab() === 'acc') {
         @for (pet of accessories(); track pet.id) {
-          <div class="pk-row">
-            <img [src]="icon(pet.acc ?? 0)" alt="" />
-            <div class="details">
-              <b>{{ item(pet.acc ?? 0) | itemName }} · {{ name(pet.id) | translate }}</b
-              ><small>{{ accessoryHint(pet.id) }}</small>
+          @let bought = !!state().collection.pets[pet.id]?.acc;
+          <div class="chr-ach" [class.done]="bought">
+            <span class="pk-icon"><img [src]="icon(pet.acc ?? 0)" alt="" /></span>
+            <div class="chr-info">
+              <b
+                >{{ item(pet.acc ?? 0) | itemName }}
+                <small>· {{ name(pet.id) | translate }}</small></b
+              >
+              <small>{{ accessoryHint(pet.id) }}</small>
             </div>
-            @if (state().collection.pets[pet.id]?.acc) {
-              <span>{{ 'Comprado' | translate }}</span>
+            @if (bought) {
+              <span class="chr-maxed">{{ 'Comprado' | translate }}</span>
+            } @else if (accessoryLocked(pet.id)) {
+              <span class="chr-maxed pk-locked">{{ 'Bloqueado' | translate }}</span>
             } @else {
               <button
                 roButton
                 size="small"
+                [variant]="canBuy(pet.id) ? 'primary' : 'default'"
                 type="button"
                 [disabled]="!canBuy(pet.id)"
                 (click)="buy(pet)"
@@ -33,36 +37,50 @@
         }
       } @else {
         @for (pet of evolutions(); track pet.id) {
-          <div class="pk-row">
-            <ro-pet-preview [sprite]="pet.id + '_pet'" [size]="36" />
-            <div class="details">
-              <b>{{ name(pet.from ?? '') | translate }} → {{ name(pet.id) | translate }}</b
-              ><small>{{ evolutionHint(pet) }}</small>
+          @let hasPet = owned(pet.id);
+          <div class="chr-ach" [class.done]="hasPet">
+            <span class="pk-icon"><ro-pet-preview [sprite]="pet.id + '_pet'" [size]="30" /></span>
+            <div class="chr-info">
+              <b>{{ name(pet.from ?? '') | translate }} → {{ name(pet.id) | translate }}</b>
+              <small>{{ evolutionHint(pet) }}</small>
             </div>
-            <button
-              roButton
-              size="small"
-              type="button"
-              [disabled]="!canEvolve(pet.id)"
-              (click)="evolve(pet.id)"
-            >
-              {{ 'Evolucionar' | translate }}
-            </button>
+            @if (hasPet) {
+              <span class="chr-maxed">{{ 'Conseguido' | translate }}</span>
+            } @else {
+              <button
+                roButton
+                size="small"
+                [variant]="canEvolve(pet.id) ? 'primary' : 'default'"
+                type="button"
+                [disabled]="!canEvolve(pet.id)"
+                (click)="evolve(pet.id)"
+              >
+                {{ 'Evolucionar' | translate }}
+              </button>
+            }
           </div>
         }
       }
     </div>
-    <p class="info-panel">
-      {{
-        (tab() === 'acc'
-          ? 'Cada pet puede llevar su accesorio de RO cuando llega a Cordial. Los Puntos Kafra se ganan vendiendo equipo y cartas.'
-          : 'Los pets de los jefes nacen evolucionando al de antes: con él en Leal y el jefe vencido varias veces. El de antes se queda.'
-        ) | translate
-      }}
-    </p>
+    <div id="pk-note" class="info-panel" role="status">
+      @if (state().error || message()) {
+        <span>{{ state().error ? (state().error | translate) : message() }}</span>
+      } @else {
+        <span class="muted">
+          {{
+            (tab() === 'acc'
+              ? 'Cada pet puede llevar su accesorio de RO cuando llega a Cordial. Los Puntos Kafra se ganan vendiendo equipo y cartas.'
+              : 'Los pets de los jefes nacen evolucionando al de antes: con él en Leal y el jefe vencido varias veces. El de antes se queda.'
+            ) | translate
+          }}
+        </span>
+      }
+    </div>
     <div roWindowFooter class="btn-row pad">
       <span class="spacer"></span
-      ><button roButton type="button" (click)="close()">{{ 'Cerrar' | translate }}</button>
+      ><button id="pk-close" roButton type="button" (click)="close()">
+        {{ 'Cerrar' | translate }}
+      </button>
     </div>
   </ro-window>
 </dialog>

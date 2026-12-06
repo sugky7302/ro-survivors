@@ -102,20 +102,29 @@ interface OwnedJewelRow {
     <ro-window
       class="jw-window"
       [windowTitle]="'Joyero' | translate"
-      [closable]="true"
-      [closeLabel]="'Cerrar' | translate"
-      (closed)="closed.emit()"
+      [closable]="false"
     >
       <div class="jw-top">
-        <ro-tabs [tabs]="tabItems()" [(activeId)]="activeTab" />
-        <div class="jw-wallet">
-          <span>{{ 'Gem dust' | translate }}: <b>{{ stash().dust ?? 0 }}</b></span>
-          <span>{{ 'Puntos Kafra' | translate }}: <b>{{ stash().kafra }}</b></span>
-        </div>
+        <ro-tabs id="jw-tabs" [tabs]="tabItems()" [(activeId)]="activeTab" />
+        @if (hasTier3Content()) {
+          <div id="jw-wallet" class="jw-wallet">
+            <span>{{ 'Gem dust' | translate }}: <b>{{ stash().dust ?? 0 }}</b></span>
+            <span>{{ 'Puntos Kafra' | translate }}: <b>{{ stash().kafra }}</b></span>
+          </div>
+        }
       </div>
 
+      <div id="jw-content">
       @switch (activeTab()) {
         @case ('set') {
+          @if (socketableGear().length === 0) {
+            <div class="empty-note jw-empty">
+              {{
+                'No tienes piezas de tier 3. Solo el equipo de los stages de tier 3 tiene hueco para gemas.'
+                  | translate
+              }}
+            </div>
+          } @else {
           <div class="jw-split">
             <aside class="jw-side">
               <div class="sub-head">Tier 3+ ({{ socketableGear().length }})</div>
@@ -135,8 +144,6 @@ interface OwnedJewelRow {
                     <span class="cand-name" [class]="rarityCls(gear)">{{ gearName(gear) }}</span>
                     <span class="hole-badge">{{ holesOf(gear).length }}</span>
                   </button>
-                } @empty {
-                  <div class="muted-empty">—</div>
                 }
               </div>
             </aside>
@@ -192,14 +199,13 @@ interface OwnedJewelRow {
                       <span class="j-qty">×{{ j.count }}</span>
                     </button>
                   } @empty {
-                    <div class="muted-empty">—</div>
+                    <div class="empty-note">{{ 'No tienes gemas. Las verdes caen de los jefes de los stages de tier 3.' | translate }}</div>
                   }
                 </div>
-              } @else {
-                <div class="muted-empty">—</div>
               }
             </section>
           </div>
+          }
         }
 
         @case ('craft') {
@@ -326,9 +332,10 @@ interface OwnedJewelRow {
           </div>
         }
       }
+      </div>
 
       <div roWindowFooter class="btn-row pad">
-        <button type="button" roButton (click)="closed.emit()">
+        <button id="jw-close" type="button" roButton (click)="closed.emit()">
           {{ 'Cerrar' | translate }}
         </button>
         @if (activeTab() === 'break' && breakDustPreview() > 0) {
@@ -361,8 +368,20 @@ interface OwnedJewelRow {
   `,
   styles: `
     .jw-window {
-      width: min(760px, calc(100vw - 24px));
+      width: min(820px, calc(100vw - 24px));
       max-height: calc(100dvh - 32px);
+    }
+
+    #jw-content {
+      margin-top: 10px;
+      min-height: 0;
+    }
+
+    .jw-empty {
+      padding: 28px 12px;
+      text-align: center;
+      color: var(--ro-muted);
+      font-size: var(--fs-md);
     }
 
     .jw-top {
@@ -670,7 +689,8 @@ export class JewelerDialogComponent {
   readonly stashChanged = output<JewelerChangeEvent>();
   readonly closed = output<void>();
 
-  readonly activeTab = signal<string>('set');
+  private readonly defaultTab: JewelerTab = 'set';
+  readonly activeTab = signal<string>(this.defaultTab);
   readonly selectedGearUid = signal<string | null>(null);
   readonly selectedHole = signal<number>(0);
 
@@ -692,11 +712,21 @@ export class JewelerDialogComponent {
   readonly craftKafraCost = JEWEL_CRAFT_KAFRA_COST;
   readonly breakDustTable = JEWEL_BREAK_DUST;
 
-  readonly tabItems = computed<readonly RoTabItem[]>(() => [
-    { id: 'set', label: this.i18n.translate('Engarzar') },
-    { id: 'craft', label: this.i18n.translate('Craftear') },
-    { id: 'break', label: this.i18n.translate('Romper') },
-  ]);
+  readonly hasTier3Content = computed(
+    () =>
+      this.socketableGear().length > 0 ||
+      this.allOwnedJewels().length > 0 ||
+      (this.stash().dust ?? 0) > 0,
+  );
+
+  readonly tabItems = computed<readonly RoTabItem[]>(() => {
+    const all: RoTabItem[] = [
+      { id: 'set', label: this.i18n.translate('Engarzar') },
+      { id: 'craft', label: this.i18n.translate('Craftear') },
+      { id: 'break', label: this.i18n.translate('Romper') },
+    ];
+    return this.hasTier3Content() ? all : [all[0]!];
+  });
 
   readonly socketableGear = computed<readonly GearInstance[]>(() =>
     this.stash().inventory.filter((g) => isJewelSocketableGear(g)),
@@ -802,6 +832,11 @@ export class JewelerDialogComponent {
   );
 
   constructor() {
+    effect(() => {
+      if (!this.hasTier3Content() && this.activeTab() !== this.defaultTab) {
+        this.activeTab.set(this.defaultTab);
+      }
+    });
     effect(() => {
       const opts = this.craftTargetOptions();
       if (opts.length > 0 && !opts.some((o) => o.what === this.craftWhat())) {

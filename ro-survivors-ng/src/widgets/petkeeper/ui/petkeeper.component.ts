@@ -108,7 +108,7 @@ export class PetKeeperComponent {
   constructor() {
     afterNextRender(() => {
       this.tab.set(this.initialTab());
-      this.dialog().nativeElement.showModal();
+      this.dialog().nativeElement.showModal?.();
     });
     void this.assets.load().catch(() => undefined);
   }
@@ -129,6 +129,15 @@ export class PetKeeperComponent {
   }
   protected owned(id: string): boolean {
     return !!this.state().collection.pets[id];
+  }
+  protected accessoryLocked(id: string): boolean {
+    const pet = this.state().collection.pets[id];
+    return !pet || pet.intimacy < PET_INTIMACY_TIERS[1].min;
+  }
+  protected formatKafra(n: number): string {
+    return this.translate.transform('{n} Puntos Kafra', {
+      n: n.toLocaleString(this.i18n.locale()),
+    });
   }
 
   protected accessoryHint(id: string): string {

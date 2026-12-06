@@ -20,33 +20,89 @@ ro-window {
   flex-wrap: wrap;
   margin-bottom: 8px;
 }
-.pk-list {
-  height: min(400px, calc(100dvh / var(--ui) - 230px));
-  min-height: 100px;
-  overflow: auto;
+.kafra {
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: var(--fs-md);
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--ro-blue-3);
+  background: var(--ro-panel-2);
+  border: 1px solid var(--ro-line);
 }
-.pk-row {
+.chr-list {
   display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#pk-list {
+  height: min(400px, calc(100dvh / var(--ui) - 230px));
+  min-height: 120px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  margin-bottom: 8px;
+}
+.chr-ach {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
   align-items: center;
   gap: 8px;
-  padding: 6px;
+  padding: 6px 10px 6px 6px;
+  background: #fff;
   border: 1px solid var(--ro-line);
-  margin-bottom: 6px;
-  border-radius: var(--radius-btn-sm);
-  background: white;
+  border-radius: 10px;
 }
-.pk-row img {
-  width: 30px;
-  height: 30px;
+.chr-ach.done {
+  background: #f3f8ff;
+  border-color: #b9cdf2;
+}
+.pk-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--ro-panel-2);
+  border: 1px solid var(--ro-line);
+  overflow: hidden;
+}
+.pk-icon img {
+  max-width: 30px;
+  max-height: 30px;
   object-fit: contain;
   image-rendering: pixelated;
 }
-.details {
-  flex: 1;
-  min-width: 0;
-  display: grid;
+.chr-info {
+  display: flex;
+  flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
-.details small {
+.chr-info b {
+  color: var(--ro-blue-3);
+}
+.chr-info small {
+  font-size: var(--fs-sm);
   color: var(--ro-muted);
+  line-height: 1.35;
+}
+.chr-info b small {
+  font-weight: 700;
+}
+.chr-maxed {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--ro-blue-2);
+  white-space: nowrap;
+}
+.pk-locked {
+  color: var(--ro-muted);
+}
+#pk-note {
+  margin: 0;
+}
+@media (max-height: 500px) {
+  #pk-list {
+    height: calc(100dvh / var(--ui) - 220px);
+  }
 }
