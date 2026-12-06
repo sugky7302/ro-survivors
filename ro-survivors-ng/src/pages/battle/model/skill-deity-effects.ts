@@ -92,3 +92,38 @@ export function scheduleJudex(host: SkillExecutionHost, area: DeityArea, rank: n
     host.scheduleAction(100 + pulse, () => hitDeityArea(host, column, 'Judex'));
   }
 }
+
+
+export function applyDeityStatusInRadius(
+  host: SkillExecutionHost, x: number, y: number, radius: number, skillId: string, flags: SkillHitFlags,
+): void {
+  for (const target of host.findEnemiesInRadius(x, y, radius)) {
+    host.applyDeityStatus?.(target.id, skillId, flags, x, y);
+  }
+}
+
+/** @2996759：水池結束後，光樹每秒治療並向附近敵人發射光線。 */
+export function scheduleEpiclesis(
+  host: SkillExecutionHost, area: DeityArea, startMs: number, durationFactor: number,
+  heal: number, targets: number, rank: number,
+): void {
+  const durationMs = 5000 * durationFactor;
+  host.scheduleAction(startMs, () => host.emitFx(area.x, area.y, area.radius, 'fx_epiclesis', durationMs));
+  for (let pulse = 1000; pulse <= durationMs; pulse += 1000) {
+    host.scheduleAction(startMs + pulse, () => {
+      const player = host.readPlayerPosition?.() ?? { x: host.playerX, y: host.playerY };
+      if (Math.hypot(player.x - area.x, player.y - area.y) <= area.radius * 1.3) host.healPlayer(heal);
+      const enemies = host.findEnemiesInRadius(area.x, area.y, area.radius * 1.6)
+        .filter((enemy) => !enemy.dead)
+        .sort((a, b) => Math.hypot(a.x - area.x, a.y - area.y) - Math.hypot(b.x - area.x, b.y - area.y))
+        .slice(0, targets);
+      for (const enemy of enemies) {
+        host.scheduleAction(160, () => host.dealDirectDamage({
+          targetId: enemy.id, skillId: area.skillId, part: 'Epiclesis', isBasic: false,
+          element: area.element, hitFlags: area.hitFlags,
+          rawDamage: area.rawDamage * (0.8 + 0.08 * (rank - 1)), fromX: area.x, fromY: area.y,
+        }));
+      }
+    });
+  }
+}

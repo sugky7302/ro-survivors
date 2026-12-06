@@ -166,14 +166,21 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     // 端對端整合：先施放 firebolt 疊層，再由第二次 magnum（cdBase=10s）點燃目標，燃燒 DPS 高於無 firebolt 疊層
     const measureSecondMagnumBurnDps = (skills: readonly string[]) => {
       const sim = createBattleSimulator();
-      sim.init({
+      const config = {
         ...makeConfig({
           job: 'swordsman',
           talents: { 'swordsman.0.magnum_inferno': 1 },
           testInitialSkills: skills,
         }),
         rng: () => 0.99, // 排除隨機爆擊干擾，精確比較燃燒 DPS 倍率
-      });
+      };
+      sim.init(config);
+      if (skills.includes('firebolt')) {
+        sim.fromSnapshot({
+          ...sim.toSnapshot(1),
+          runItems: [['skill', { item: 'firebolt', vals: [1], quality: 1 }]],
+        }, config);
+      }
       const id = sim.spawnTestMonster({ defId: 'poring', x: 1245, y: 1200, hp: 500_000 });
       let maxDps = 0;
       for (let i = 0; i < 260; i++) {

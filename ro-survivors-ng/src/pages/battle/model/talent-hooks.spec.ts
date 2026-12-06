@@ -492,7 +492,7 @@ describe('talent-hooks 全部 52 個 ha.* 天賦鉤子驗證', () => {
     expect(h.log.slows.length).toBeGreaterThan(0);
 
     // 4 個 ha.cast
-    runCastHooks(h.host, 'firebolt');
+    runCastHooks({ ...h.host, deityRank: (id) => id === 'firebolt' ? 1 : 0 }, 'firebolt');
     expect(h.hookState.fireboltBurnRamp).toBe(1);
     runCastHooks(h.host, FIN_EMPOWER_HOOKS[0]!.skill);
     runCastHooks(h.host, STEP_CAST_BUFF_HOOKS[0]!.skill);

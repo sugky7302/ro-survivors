@@ -345,6 +345,7 @@ export interface TalentHookActionHost {
   readonly buffs: ActiveBuffSnapshot;
   readonly hookState: TalentHookRuntimeState;
   readonly rng: () => number;
+  deityRank?(skillId: string): number;
 
   findEnemiesInRadius(x: number, y: number, radius: number): readonly {
     readonly id: number;
@@ -362,6 +363,7 @@ export interface TalentHookActionHost {
     readonly amount: number;
     readonly skillId: string;
     readonly part: string;
+    readonly finalDamage?: boolean;
     readonly element?: string;
     readonly knock?: number;
     readonly fromX?: number;
@@ -413,6 +415,18 @@ export function runHitHooks(
     hookState.fervorProcMonsterId = null;
     const radius = HOOK_FERVOR_WAVE_RADIUS * stats.areaMult;
     host.emitFx(target.x, target.y, radius, 'fx_holy_wave', 300);
+    const smiteRank = host.deityRank?.('holy_smite') ?? 0;
+    if (smiteRank > 0) {
+      // @2954105：狂熱普攻在 80 ms 後附帶 Duple Light，係數 eT(rank)。
+      host.scheduleAction(80, () => {
+        host.emitFx(target.x, target.y, 44, 'fx_duple_light', 300);
+        host.dealFlatDamage({
+          targetId: target.id, amount: dealtDamage * (0.6 + 0.05 * (smiteRank - 1)),
+          skillId: 'holy_smite', part: 'Duple Light', element: 'holy', finalDamage: true,
+          fromX: target.x, fromY: target.y,
+        });
+      });
+    }
     for (const other of host.findEnemiesInRadius(target.x, target.y, radius)) {
       if (other.id === target.id || other.dead) continue;
       host.dealFlatDamage({
@@ -429,8 +443,9 @@ export function runHitHooks(
   }
 
   // [#4] Bash Deity 護衛減傷（bashGuard）
-  if (skillId === 'bash' && dealtDamage > 0 && !part && queryTalentExt(derived, 'bashDeity') > 0) {
-    if (nowSec - hookState.bashGuardAtSec > 2) {
+  if (skillId === 'bash' && dealtDamage > 0 && !part &&
+      ((host.deityRank?.('bash') ?? 0) > 0 || queryTalentExt(derived, 'bashDeity') > 0)) {
+    if (nowSec - hookState.bashGuardAtSec > 0.25) {
       hookState.bashGuardAtSec = nowSec;
       hookState.bashGuardCount = 0;
     }
@@ -900,7 +915,7 @@ export function runCastHooks(host: TalentHookActionHost, skillId: string): void 
   const { derived, hookState, nowSec } = host;
 
   // [#12] firebolt burnRamp 疊層（來源：soul_linker-JI7_ZzFw.js `@2689543`，_d={per:.01,max:20,secs:4}）
-  if (skillId === 'firebolt') {
+  if (skillId === 'firebolt' && (host.deityRank?.('firebolt') ?? 0) > 0) {
     if (hookState.fireboltBurnRampUntilSec <= nowSec) hookState.fireboltBurnRamp = 0;
     hookState.fireboltBurnRamp = Math.min(FIREBOLT_BURN_RAMP_MAX, hookState.fireboltBurnRamp + 1);
     hookState.fireboltBurnRampUntilSec = nowSec + FIREBOLT_BURN_RAMP_SECS;

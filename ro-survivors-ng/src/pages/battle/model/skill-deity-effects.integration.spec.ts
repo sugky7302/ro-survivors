@@ -145,6 +145,130 @@ describe('戰鬥神祇技能效果', () => {
     expect(rotated.find((zone) => zone.id === wall[1]?.id)?.x).toBeCloseTo(CENTER + 130);
   });
 
+  it('Bash 命中給予半秒的護衛增益', () => {
+    const sim = battle('bash');
+    advance(sim, 400);
+    const guard = sim.getState().player.buffs.find((buff) => buff.id === 'bashGuard');
+    expect(guard?.durationMs).toBe(500);
+    advance(sim, 520);
+    expect(sim.getState().player.buffs.some((buff) => buff.id === 'bashGuard')).toBe(false);
+  });
+
+  it('Magnum 在五秒內使後續命中點燃目標', () => {
+    const sim = battle('magnum', 1, 1);
+    advance(sim, 400);
+    expect(sim.getState().player.buffs.find((buff) => buff.id === 'igniteWeapon')?.durationMs).toBe(5000);
+    advance(sim, 650);
+    expect(sim.getState().monsters[0]?.statuses.burnMs).toBeGreaterThan(0);
+  });
+
+  it('Sword Dance 末波完成後，後續普攻產生連鎖電擊傷害', () => {
+    const sim = battle('sword_dance', 1, 0);
+    advance(sim, 420);
+    expect(partDamage(sim, 'sword_dance', 'Rayo (Deity)')).toBe(0);
+    advance(sim, 1200);
+    expect(sim.getState().player.buffs.find((buff) => buff.id === 'swordDanceCharge')?.durationMs).toBe(5000);
+    expect(partDamage(sim, 'sword_dance', 'Rayo (Deity)')).toBeGreaterThan(0);
+  });
+
+  it('Provoke 把普通敵人拉近玩家，讓首領保留原來位置', () => {
+    const sim = battle('provoke', 1, 140);
+    const bossId = sim.spawnTestMonster({ defId: 'poring', tier: 'mini', x: CENTER - 140, y: CENTER,
+      hp: 100_000, statuses: { stunMs: 20_000 } });
+    advance(sim, 720);
+    const monsters = sim.getState().monsters;
+    expect(monsters[0]?.x).toBeCloseTo(CENTER + 47);
+    expect(monsters.find((item) => item.id === bossId)?.x).toBe(CENTER - 140);
+  });
+
+  it('Demoralizing Shout 的士氣在 380 ms 後生效並維持六秒', () => {
+    const sim = battle('demoralizing_shout');
+    advance(sim, 760);
+    expect(sim.getState().player.buffs.some((buff) => buff.id === 'morale')).toBe(false);
+    advance(sim, 40);
+    expect(sim.getState().player.buffs.find((buff) => buff.id === 'morale')?.durationMs).toBe(6000);
+  });
+
+  it('Frost Diver 只向首個凍結的目標補發 Cold Bolt', () => {
+    const sim = battle('frost_diver');
+    advance(sim, 2700);
+    expect(sim.getState().monsters[0]?.statuses.freezeMs).toBeGreaterThan(0);
+    const bolts = advance(sim, 400).filter((event) => event.type === 'damage' && event.skillId === 'coldbolt');
+    expect(bolts).toHaveLength(1);
+  });
+
+  it('Holy Smite 提供額外狂熱充能，狂熱普攻附帶 Duple Light', () => {
+    const sim = battle('holy_smite', 1, 0);
+    advance(sim, 400);
+    expect(sim.getState().player.buffs.find((buff) => buff.id === 'fervor')?.stacks).toBe(10);
+    advance(sim, 1200);
+    expect(partDamage(sim, 'holy_smite', 'Duple Light')).toBeGreaterThan(0);
+  });
+
+  it('Signum Crucis 的神祇脈衝標記敵人，使其死亡時觸發 Oratio', () => {
+    const sim = battle('signum_crucis', 1, 110);
+    sim.spawnTestMonster({ defId: 'poring', x: CENTER + 124, y: CENTER, hp: 24, statuses: { stunMs: 20000 } });
+    const events = advance(sim, 7800);
+    expect(events.some((event) => event.type === 'fx' && event.fx === 'fx_oratio')).toBe(true);
+    expect(partDamage(sim, 'signum_crucis', 'Oratio')).toBeGreaterThan(0);
+  });
+
+  it('Aqua Benedicta 的光樹在水池結束後開始施放 Epiclesis', () => {
+    const sim = battle('aqua_benedicta', 1, 100, 10);
+    const initialEvents = advance(sim, 7300);
+    expect(initialEvents.some((event) => event.type === 'fx' && event.fx === 'fx_epiclesis')).toBe(false);
+    const events = advance(sim, 2200);
+    const tree = events.find((event) => event.type === 'fx' && event.fx === 'fx_epiclesis');
+    expect(tree?.type === 'fx' ? tree.durationMs : 0).toBe(5000);
+    expect(partDamage(sim, 'aqua_benedicta', 'Epiclesis')).toBeGreaterThan(0);
+  });
+
+  it('Ruwach 觸碰使敵人致盲並治療玩家', () => {
+    const sim = battle('ruwach', 1, 100, 20);
+    for (const y of [CENTER - 87, CENTER + 87]) {
+      sim.spawnTestMonster({ defId: 'poring', x: CENTER - 50, y, hp: 100_000, statuses: { stunMs: 20000 } });
+    }
+    advance(sim, 420);
+    const state = sim.getState();
+    expect(state.monsters[0]?.statuses.blindMs).toBeGreaterThan(1900);
+    expect(state.player.hp).toBeGreaterThan(20);
+  });
+
+  it('Hiding 的煙霧使周圍敵人致盲兩秒', () => {
+    const sim = battle('hiding');
+    const events = advance(sim, 400);
+    expect(events.some((event) => event.type === 'fx' && event.fx === 'fx_smoke_bomb')).toBe(true);
+    expect(sim.getState().monsters[0]?.statuses.blindMs).toBeGreaterThan(1900);
+  });
+
+  it('Shadowstep 從敵人背後的落點發出暈眩波', () => {
+    const sim = battle('shadowstep');
+    const events = advance(sim, 400);
+    const state = sim.getState();
+    const wave = events.find((event) => event.type === 'fx' && event.fx === 'fx_shadow_dance');
+    expect(wave?.type === 'fx' ? wave.radius : 0).toBe(120);
+    expect(state.player.x).toBeCloseTo(CENTER + 90 + 34);
+    expect(wave?.type === 'fx' ? wave.x : 0).toBeCloseTo(state.player.x);
+  });
+
+  it('Sand Attack 留下三秒的沙暴，反覆施加致盲及緩速', () => {
+    const sim = battle('sand_attack', 1, 130);
+    const events = advance(sim, 3200);
+    const field = events.find((event) => event.type === 'fx' && event.fx === 'fx_sandstorm');
+    expect(field?.type === 'fx' ? field.durationMs : 0).toBe(3000);
+    expect(sim.getState().monsters[0]?.statuses.blindMs).toBeGreaterThan(1000);
+    expect(sim.getState().monsters[0]?.statuses.slowMs).toBeGreaterThan(2500);
+  });
+
+  it('Poison Bomb 落地後留下四秒毒霧並持續造成中毒和緩速', () => {
+    const sim = battle('poison_bomb', 1, 100);
+    const events = advance(sim, 1380);
+    const field = events.find((event) => event.type === 'fx' && event.fx === 'fx_toxic_cloud');
+    expect(field?.type === 'fx' ? field.durationMs : 0).toBe(4000);
+    expect(sim.getState().monsters[0]?.statuses.poisonMs).toBeGreaterThan(2800);
+    expect(sim.getState().monsters[0]?.statuses.slowMs).toBeGreaterThan(500);
+  });
+
   it('Shield Bash 的盾牌同時射向環形上的各個方向', () => {
     const sim = battle('shield_bash');
     advance(sim, 400);

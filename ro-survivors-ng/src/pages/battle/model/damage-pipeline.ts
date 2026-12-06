@@ -131,6 +131,8 @@ export interface MutableMonsterStatuses {
   bleedSrc: string;
   slowMs: number;
   slowFactor: number;
+  blindMs: number;
+  blindAngle: number;
   stunMs: number;
   freezeMs: number;
   petrifyMs: number;
@@ -170,6 +172,8 @@ export function createEmptyMonsterStatuses(): MutableMonsterStatuses {
     bleedSrc: 'bleed',
     slowMs: 0,
     slowFactor: 0,
+    blindMs: 0,
+    blindAngle: 0,
     stunMs: 0,
     freezeMs: 0,
     petrifyMs: 0,
@@ -203,6 +207,7 @@ export function toPublicMonsterStatuses(s: MutableMonsterStatuses): BattleMonste
     bleedDps: s.bleedDps,
     slowMs: Math.max(0, Math.round(s.slowMs)),
     slowFactor: s.slowFactor,
+    ...(s.blindMs > 0 ? { blindMs: Math.round(s.blindMs) } : {}),
     stunMs: Math.max(0, Math.round(s.stunMs)),
     freezeMs: Math.max(0, Math.round(s.freezeMs)),
     petrifyMs: Math.max(0, Math.round(s.petrifyMs)),
@@ -609,6 +614,7 @@ export function tickMonsterStatuses(params: {
 
   // 倒數所有狀態時間
   statuses.stunMs = Math.max(0, statuses.stunMs - dtMs);
+  statuses.blindMs = Math.max(0, statuses.blindMs - dtMs);
   statuses.freezeMs = Math.max(0, statuses.freezeMs - dtMs);
   statuses.petrifyMs = Math.max(0, statuses.petrifyMs - dtMs);
   statuses.slowMs = Math.max(0, statuses.slowMs - dtMs);

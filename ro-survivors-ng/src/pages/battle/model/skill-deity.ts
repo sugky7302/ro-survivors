@@ -109,6 +109,31 @@ export function computeSkillDeityMod(skillId: string, rank: number): SkillDeityM
       mod.cd += 0.12 * rank;
       mod.duration += 0.25 + 0.25 * rank;
       break;
+    case 'holy_smite':
+      mod.dmg += 0.2 * rank;
+      break;
+    case 'signum_crucis':
+      mod.dmg += 0.15 * rank;
+      mod.duration += 0.2 + 0.05 * rank;
+      break;
+    case 'aqua_benedicta':
+    case 'sand_attack':
+    case 'poison_bomb':
+      mod.dmg += 0.15 * rank;
+      mod.area += 0.1 + 0.02 * rank;
+      break;
+    case 'ruwach':
+      mod.dmg += 0.15 * rank;
+      mod.count += addHalfCeil(rank);
+      break;
+    case 'hiding':
+      mod.cd += 0.12 * rank;
+      mod.duration += 0.25 + 0.25 * rank;
+      break;
+    case 'shadowstep':
+      mod.cd += 0.1 * rank;
+      mod.duration += 0.2 + 0.05 * rank;
+      break;
     case 'bash':
       mod.dmg += 0.2 * rank;
       mod.targets += addTargetStep(rank);

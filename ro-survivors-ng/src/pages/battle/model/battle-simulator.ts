@@ -132,6 +132,7 @@ import {
   type BattleDerivedPower,
   type BattleLoadoutSummary,
   computeBattleStats,
+  queryTalentExt,
 } from './player-init';
 import {
   type RuntimeSkillSlot,
@@ -140,6 +141,7 @@ import {
   applySkillUpgrade,
   counterPlayerHit,
   createRuntimeSkillSlot,
+  executeActiveSkill,
   isPassiveSkill,
   sharedSkillUpgrades,
   tickSkillSlot,
@@ -327,6 +329,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private zones: RuntimeZone[] = [];
   private pickups: RuntimePickup[] = [];
   private scheduled: ScheduledAction[] = [];
+  private readonly provokedUntil = new Map<number, number>();
+  private ruwachHealUntil = 0;
+  private ruwachHealCount = 0;
 
   // 連擊、擊殺與戰利品
   private combo: MutableComboState = createComboState();
@@ -418,6 +423,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.zones = [];
     this.pickups = [];
     this.scheduled = [];
+    this.provokedUntil.clear();
+    this.ruwachHealUntil = 0;
+    this.ruwachHealCount = 0;
 
     this.combo = createComboState();
     this.kills = 0;
@@ -1786,7 +1794,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
       rng: this.rng,
 
       sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
-      deityRank: (skillId) => this.getSkillDeityEntry()?.item === skillId ? this.getSkillDeityRank() : 0,
+      deityRank: (skillId) => this.deityRankFor(skillId),
+      chainProvoked: (radius, durationMs) => this.chainProvoked(radius, durationMs),
+      castFrostDiverBolt: (targetId) => this.castFrostDiverBolt(targetId),
+      applyDeityStatus: (targetId, skillId, flags, x, y) => this.applyDeityStatus(targetId, skillId, flags, x, y),
+      stepBehind: (target) => this.stepBehind(target),
       readPlayerPosition: () => ({ x: this.playerX, y: this.playerY }),
       readBuff: (id) => this.buffs.find((buff) => buff.id === id)?.value ?? 0,
       spendBuff: (id) => this.spendBuff(id),
@@ -1912,6 +1924,88 @@ export class DefaultBattleSimulator implements BattleSimulator {
     };
   }
 
+  private applyDeityStatus(targetId: number, skillId: string, flags: SkillHitFlags, x: number, y: number): void {
+    const target = this.monsters.find((monster) => monster.id === targetId && !monster.dead);
+    if (!target) return;
+    const boss = target.tier !== 'normal';
+    if (flags.slow && flags.slowTime) {
+      this.applyMonsterSlow(targetId, flags.slow, flags.slowTime * (boss ? 0.5 : 1));
+    }
+    if (flags.poisonDps) {
+      const dps = flags.poisonDps * (1 + this.stats.poisonDmg + this.stats.dotDmg) * this.derived.poisonIntX;
+      this.applyMonsterPoison(targetId, dps, 3 + this.stats.poisonTime, skillId);
+    }
+    if (boss) return;
+    if (flags.blind) {
+      target.statuses.blindMs = Math.max(target.statuses.blindMs, flags.blind * 1000);
+      target.statuses.blindAngle = this.rng() * Math.PI * 2;
+    }
+    if (flags.stun) this.applyMonsterStun(targetId, flags.stun);
+    if (flags.knock) {
+      const dx = target.x - x;
+      const dy = target.y - y;
+      const distance = Math.hypot(dx, dy) || 1;
+      target.kx += dx / distance * flags.knock;
+      target.ky += dy / distance * flags.knock;
+    }
+  }
+
+  private stepBehind(target: SkillTargetRef): { x: number; y: number } {
+    const angle = Math.atan2(target.y - this.playerY, target.x - this.playerX);
+    const x = Math.max(24, Math.min(this.mapBounds.width - 24, target.x + Math.cos(angle) * 34));
+    const y = Math.max(24, Math.min(this.mapBounds.height - 24, target.y + Math.sin(angle) * 34));
+    if (!this.mapBounds.isWalkable || this.mapBounds.isWalkable(x, y)) {
+      this.playerX = x;
+      this.playerY = y;
+      this.playerVx = this.playerVy = 0;
+    }
+    return { x: this.playerX, y: this.playerY };
+  }
+
+  /** main @620358、@624584：非首領在 0.3 秒內以 cubic ease-out 靠近玩家。 */
+  private chainProvoked(radius: number, durationMs: number): void {
+    const x = this.playerX;
+    const y = this.playerY;
+    for (const target of this.findEnemiesInRadius(x, y, radius)) {
+      this.provokedUntil.set(target.id, this.elapsedMs + durationMs);
+      if (target.isBoss) continue;
+      const angle = Math.atan2(target.y - y, target.x - x);
+      const distance = 34 + this.rng() * 26;
+      const endX = x + Math.cos(angle) * distance;
+      const endY = y + Math.sin(angle) * distance;
+      for (let step = 1; step <= 15; step++) {
+        this.scheduled.push({
+          delayMs: step * 20,
+          fn: () => {
+            const monster = this.monsters.find((candidate) => candidate.id === target.id && !candidate.dead);
+            if (!monster) return;
+            const progress = 1 - (1 - step / 15) ** 3;
+            monster.x = target.x + (endX - target.x) * progress;
+            monster.y = target.y + (endY - target.y) * progress;
+            monster.kx = monster.ky = 0;
+            monster.statuses.stunMs = Math.max(monster.statuses.stunMs, 100);
+          },
+        });
+      }
+    }
+  }
+
+  /** main @623177：對 Frost Diver 已凍結的首個目標施放 Cold Bolt。 */
+  private castFrostDiverBolt(targetId: number): void {
+    const monster = this.monsters.find((target) =>
+      target.id === targetId && !target.dead && target.statuses.freezeMs > 0,
+    );
+    if (!monster) return;
+    this.scheduled.push({
+      delayMs: 450,
+      fn: () => {
+        if (monster.dead) return;
+        const coldBolt = this.skills.find((slot) => slot.id === 'coldbolt') ?? createRuntimeSkillSlot('coldbolt', false);
+        executeActiveSkill(coldBolt, this.buildSkillHost(this.getBuffSnapshot()), undefined, this.toSkillTargetRef(monster));
+      },
+    });
+  }
+
   private toSkillTargetRef(m: RuntimeMonster): SkillTargetRef {
     return {
       id: m.id,
@@ -1950,6 +2044,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       playerMoving: this.moving,
       stats: this.stats,
       derived: this.derived,
+      deityRank: (skillId) => this.deityRankFor(skillId),
       buffs,
       hookState: this.hookState,
       rng: this.rng,
@@ -1960,10 +2055,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
       dealFlatDamage: (p) => {
         const target = this.monsters.find((m) => m.id === p.targetId && !m.dead);
         if (!target) return;
+        if (p.finalDamage) {
+          this.applyRawDamageToMonster(target, Math.max(1, Math.round(p.amount)), false, p.skillId, p.element,
+            undefined, p.part);
+          return;
+        }
         this.damageMonsterWithPipeline({
           monster: target,
           rawDamage: p.amount,
           skillId: p.skillId,
+          part: p.part === 'Oratio' ? p.part : undefined,
           isBasic: false,
           element: p.element ?? 'neutral',
           fromX: p.fromX ?? this.playerX,
@@ -2309,6 +2410,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.healPlayer(result.lifestealHeal, false);
     }
 
+    const chargeRank = this.buffs.find((buff) => buff.id === 'swordDanceCharge')?.value ?? 0;
+    if (params.isBasic && chargeRank > 0 && !params.part) {
+      this.dischargeSwordDance(monster, result.amount, chargeRank);
+    }
+
     if (!monster.dead) {
       const { knockForce } = applyHitStatuses({
         statuses: monster.statuses,
@@ -2331,6 +2437,47 @@ export class DefaultBattleSimulator implements BattleSimulator {
         monster.kx += (dx / len) * knockForce;
         monster.ky += (dy / len) * knockForce;
       }
+      const oratioMark = params.hitFlags?.['oratioMark'];
+      const oratioBurst = params.hitFlags?.['oratioBurst'];
+      if (typeof oratioMark === 'number' && typeof oratioBurst === 'number') {
+        this.applyMonsterSignum(monster.id, oratioMark, 2, result.amount * oratioBurst);
+      }
+      if (params.skillId === 'ruwach' && this.deityRankFor('ruwach') > 0) {
+        this.applyDeityStatus(monster.id, 'ruwach', { blind: 2 }, params.fromX, params.fromY);
+        if (this.elapsedMs >= this.ruwachHealUntil) {
+          this.ruwachHealUntil = this.elapsedMs + 1000;
+          this.ruwachHealCount = 0;
+        }
+        if (this.ruwachHealCount < 5) {
+          this.ruwachHealCount += 1;
+          this.healPlayer(this.stats.maxHp * 0.002);
+        }
+      }
+      if (params.skillId !== 'magnum' && this.buffs.some((buff) => buff.id === 'igniteWeapon')) {
+        const duration = queryTalentExt(this.derived, 'magnumInferno') > 0 ? 5 : 10;
+        this.applyMonsterBurn(monster.id, result.amount, duration, 'magnum');
+      }
+    }
+  }
+
+  /** main @626683：普攻連鎖至 4 個額外目標，每次少 20% 初始電擊傷害。 */
+  private dischargeSwordDance(target: RuntimeMonster, damage: number, rank: number): void {
+    const visited = new Set([target.id]);
+    const initial = damage * (0.6 + 0.05 * (rank - 1));
+    let center = target;
+    this.applyRawDamageToMonster(target, Math.max(1, Math.round(initial)), false, 'sword_dance', 'wind',
+      undefined, 'Rayo (Deity)');
+    for (let jump = 1; jump <= 4; jump++) {
+      const next = this.monsters
+        .filter((monster) => !monster.dead && !visited.has(monster.id) &&
+          Math.hypot(monster.x - center.x, monster.y - center.y) < 180)
+        .sort((a, b) => Math.hypot(a.x - center.x, a.y - center.y) - Math.hypot(b.x - center.x, b.y - center.y))[0];
+      if (!next) break;
+      visited.add(next.id);
+      this.events.push({ type: 'fx', x: next.x, y: next.y, radius: 45, fx: 'fx_sword_dance_chain', durationMs: 300 });
+      this.applyRawDamageToMonster(next, Math.max(1, Math.round(initial * (1 - 0.2 * jump))), false,
+        'sword_dance', 'wind', undefined, 'Rayo (Deity)');
+      center = next;
     }
   }
 
@@ -2401,6 +2548,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     monster.dead = true;
     monster.hp = 0;
 
+    const provokedUntil = this.provokedUntil.get(monster.id) ?? 0;
+    this.provokedUntil.delete(monster.id);
+    if (provokedUntil > this.elapsedMs) this.healPlayer(this.stats.maxHp * 0.02);
     runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
 
     this.kills += 1;
@@ -3070,6 +3220,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (skillSlot) return skillSlot;
     const deitySlot = this.runItemSlots.get('deity');
     return deitySlot && !RUN_ITEM_SPECS[deitySlot.item] ? deitySlot : undefined;
+  }
+
+  private deityRankFor(skillId: string): number {
+    const entry = this.getSkillDeityEntry();
+    return entry?.item === skillId ? entry.vals.length : 0;
   }
 
   private getSkillDeityRank(): number {

@@ -737,8 +737,9 @@ export function updateMonstersMovementAndAttacks(
     const dx = playerX - m.x;
     const dy = playerY - m.y;
     const dist = Math.hypot(dx, dy) || 1;
-    const dirX = dx / dist;
-    const dirY = dy / dist;
+    const blinded = m.statuses.blindMs > 0;
+    const dirX = blinded ? Math.cos(m.statuses.blindAngle) : dx / dist;
+    const dirY = blinded ? Math.sin(m.statuses.blindAngle) : dy / dist;
 
     // 計算有效移速（受緩速、中毒緩速、復仇加速與難度移速影響）
     let speed = stopped
@@ -752,7 +753,7 @@ export function updateMonstersMovementAndAttacks(
         (m.statuses.revengeMs > 0 ? 1 + T3_REVENGE.buff : 1);
 
     const ranged = m.def.ranged;
-    const inRangedHold = Boolean(ranged && !playerDead && dist < ranged.range * 0.85);
+    const inRangedHold = Boolean(ranged && !blinded && !playerDead && dist < ranged.range * 0.85);
     if (inRangedHold) speed = 0;
 
     const vx = dirX * speed + m.kx;
@@ -773,7 +774,7 @@ export function updateMonstersMovementAndAttacks(
       m.facingX = dx >= 0 ? 1 : -1;
     }
 
-    if (playerDead || stopped) continue;
+    if (playerDead || stopped || blinded) continue;
 
     // 近戰接觸攻擊（對齊 `M < p.def.radius + 16 && p.attackCd <= 0`）
     if (m.damage > 0 && dist < m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0) {

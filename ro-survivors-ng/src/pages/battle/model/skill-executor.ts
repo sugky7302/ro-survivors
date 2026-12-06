@@ -44,7 +44,13 @@ import {
   type SkillHitFlags,
 } from './data/skill-specs.data';
 import { type BattleDerivedPower, addSkillMod, queryTalentExt } from './player-init';
-import { endDeityScatter, scheduleColuceo, scheduleJudex } from './skill-deity-effects';
+import {
+  applyDeityStatusInRadius,
+  endDeityScatter,
+  scheduleColuceo,
+  scheduleEpiclesis,
+  scheduleJudex,
+} from './skill-deity-effects';
 import type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
 
 export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
@@ -557,6 +563,11 @@ function executeDedicatedSkill(
       const dmg = getEffectVal(spec, 'dmg', eff.effectRank, 0.15);
       host.applyBuff('flee', 0.35, durMs(3));
       host.applyBuff('ambush', dmg, durMs(5));
+      if (deityRank > 0) {
+        // @3003409：煙霧彈的作用半徑 160，致盲兩秒。
+        applyDeityStatusInRadius(host, host.playerX, host.playerY, 160, spec.id, { blind: 2, knock: 160 });
+        host.emitFx(host.playerX, host.playerY, 128, 'fx_smoke_bomb', 1200);
+      }
       host.emitFx(host.playerX, host.playerY, 60, 'fx_smoke', 500);
       host.emitSfx('ef_hiding', 0.5);
       return true;
@@ -580,6 +591,12 @@ function executeDedicatedSkill(
         fromX: host.playerX,
         fromY: host.playerY,
       });
+      if (deityRank > 0) {
+        // @3005916：出現時的波及半徑為 120。
+        const point = host.stepBehind?.(near) ?? near;
+        applyDeityStatusInRadius(host, point.x, point.y, 120, spec.id, { stun: 1, knock: 90 });
+        host.emitFx(point.x, point.y, 120, 'fx_shadow_dance', 450);
+      }
       host.emitFx(near.x, near.y, 55, 'fx_shadowstep', 450);
       return true;
     }
@@ -1518,9 +1535,13 @@ function executeDedicatedSkill(
         rawDamagePerTick: rawDamage,
         element: 'holy',
         fx: 'fx_signum_crucis',
-        hitFlags,
+        hitFlags: deityRank > 0 ? {
+          ...hitFlags,
+          oratioMark: getEffectVal(spec, 'holy', eff.effectRank, 0.2) + 0.1,
+          oratioBurst: 1.5 + 0.15 * (deityRank - 1),
+        } : hitFlags,
       });
-      if (host.applySignum) {
+      if (deityRank === 0 && host.applySignum) {
         for (const e of host.findEnemiesInRadius(host.playerX, host.playerY, radius)) {
           host.applySignum(e.id, 0.25, dur / 1000, rawDamage * 1.5);
         }
@@ -1550,6 +1571,13 @@ function executeDedicatedSkill(
         fx: 'fx_aqua_benedicta',
         hitFlags,
       });
+      if (deityRank > 0) {
+        const treeHeal = getEffectVal(spec, 'heal', eff.effectRank, 6) * 0.5 * (1 + host.stats.matk / 150);
+        scheduleEpiclesis(host, {
+          x: target.x, y: target.y, radius, rawDamage: rawDamage * judgeMult,
+          skillId: spec.id, element: 'holy', hitFlags,
+        }, dur, eff.durationFactor, treeHeal, 3 + Math.max(0, eff.targetsBonus), deityRank);
+      }
       host.emitSfx('water_spray', 0.45);
       return true;
     }
@@ -1697,6 +1725,7 @@ export function executeActiveSkill(
   slot: RuntimeSkillSlot,
   host: SkillExecutionHost,
   aimOverride?: { readonly x: number; readonly y: number },
+  targetOverride?: SkillTargetRef,
 ): boolean {
   const spec = ACTIVE_SKILL_SPECS[slot.id];
   if (!spec || spec.id === 'counter_kick') return false;
@@ -1752,6 +1781,11 @@ export function executeActiveSkill(
       const targets = host.findNearestEnemies(targetCount, reach);
       if (targets.length === 0) return false;
 
+      if (spec.id === 'holy_smite' && deityRank > 0) {
+        const fervor = getEffectVal(spec, 'fervor', eff.effectRank, 8) + queryTalentExt(host.derived, 'fervorCharges');
+        host.applyBuff('fervor', 1, 60000, Math.round(fervor) + 2);
+      }
+
       if (spec.id === 'holy_light') {
         const fervor = queryTalentExt(host.derived, 'fervorCharges');
         if (fervor > 0) host.applyBuff('fervor', 1, 10000, Math.round(fervor));
@@ -1783,6 +1817,9 @@ export function executeActiveSkill(
           fromY: host.playerY,
         });
         host.emitFx(target.x, target.y, 44, `fx_${spec.id}`, 320);
+        if (spec.id === 'frost_diver' && deityRank > 0 && target.id === primary.id) {
+          host.castFrostDiverBolt?.(target.id);
+        }
 
         // 扇形揮擊（reg.conePct / reg.coneDeg）或震波重擊（reg.slamRadius）或濺射（spec.splash）
         if (reg?.conePct && reg.conePct > 0) {
@@ -1860,6 +1897,17 @@ export function executeActiveSkill(
       const scatterInterval = area !== undefined ? spec.tick : undefined;
       const hitDelayMs = Math.round((scatterInterval ?? spec.burstGap ?? 0.25) * 1000);
       const firstHitMs = scatterInterval === undefined ? 0 : Math.round((spec.burstGap ?? 0) * 1000);
+      if (deityRank > 0) {
+        if (spec.id === 'magnum') {
+          // @2969407：ru.buff=5。後續攻擊點燃目標。
+          host.applyBuff('igniteWeapon', 1, 5000);
+          host.emitFx(centerX, centerY, waveBaseRadius * 1.15, 'fx_ignite_weapon', 520);
+        }
+        if (spec.id === 'sword_dance') {
+          // @2970129：最後一波開始時儲存雷電充能，持續 5 秒。
+          host.scheduleAction((hits - 1) * hitDelayMs, () => host.applyBuff('swordDanceCharge', deityRank, 5000));
+        }
+      }
 
       const applyWave = (waveIdx: number): void => {
         let waveX = centerX;
@@ -1894,6 +1942,30 @@ export function executeActiveSkill(
         else host.scheduleAction(delay, () => applyWave(i));
       }
 
+      if (deityRank > 0 && spec.id === 'sand_attack') {
+        // P9 @3000593：前方 0.6 倍距離，範圍是攻擊距離的一半。
+        const target = host.findNearestEnemy(waveBaseRadius);
+        const angle = target ? Math.atan2(target.y - centerY, target.x - centerX)
+          : Math.atan2(host.facingY, host.facingX);
+        const x = centerX + Math.cos(angle) * waveBaseRadius * 0.6;
+        const y = centerY + Math.sin(angle) * waveBaseRadius * 0.6;
+        host.emitFx(x, y, waveBaseRadius * 0.5, 'fx_sandstorm', 3000);
+        for (let i = 1; i <= 7; i++) {
+          host.scheduleAction(i * 400, () => {
+            applyDeityStatusInRadius(host, x, y, waveBaseRadius * 0.5, spec.id, { blind: 1.5, slow: 0.5, slowTime: 3 });
+          });
+        }
+      }
+      if (deityRank > 0 && spec.id === 'poison_bomb') {
+        // D9 @3003710：落地 0.45 秒，毒霧每半秒作用，持續四秒。
+        const poisonDps = 11 * getEffectVal(spec, 'poison', eff.effectRank, 1) * host.derived.powerMelee;
+        host.scheduleAction(450, () => host.emitFx(centerX, centerY, waveBaseRadius, 'fx_toxic_cloud', 4000));
+        for (let i = 1; i <= 8; i++) {
+          host.scheduleAction(450 + i * 500, () => {
+            applyDeityStatusInRadius(host, centerX, centerY, waveBaseRadius, spec.id, { poisonDps, slow: 0.5, slowTime: 0.6 });
+          });
+        }
+      }
       if (deityRank > 0 && area !== undefined) {
         endDeityScatter(host, {
           x: centerX, y: centerY, radius: area * areaFactor, skillId: spec.id,
@@ -1938,6 +2010,15 @@ export function executeActiveSkill(
         });
       }
 
+      if (spec.id === 'provoke' && deityRank > 0) {
+        // @2970623：拉近時間與挑釁標記時間相同。
+        host.chainProvoked?.(controlRadius, getEffectVal(spec, 'markTime', eff.effectRank, 5) * 1000);
+      }
+      if (spec.id === 'demoralizing_shout' && deityRank > 0) {
+        // @2971159、main @619969：每個敵人給 2%，0.38 秒後生效並持續 6 秒。
+        const morale = Math.min(0.2 + 0.02 * (deityRank - 1), 0.02 * targets.length);
+        host.scheduleAction(380, () => host.applyBuff('morale', morale, 6000));
+      }
       host.emitFx(host.playerX, host.playerY, controlRadius, `fx_${spec.id}`, 500);
       host.emitSkillCast(spec.id, host.facingX, host.facingY, true);
       if (spec.sound) host.emitSfx(spec.sound, 0.45);
@@ -1997,10 +2078,9 @@ export function executeActiveSkill(
       const reach = (range ?? 420) * eff.reachFactor;
       const totalTargets = Math.max(1, (count ?? 3) + eff.countBonus * spec.countStep);
       const burst = skillBurstCount(spec, upgrades?.rank ?? slot.level);
-      const pool =
-        spec.target === 'random'
-          ? host.findRandomEnemies(totalTargets, reach)
-          : host.findNearestEnemies(totalTargets, reach);
+      const pool = targetOverride ? [targetOverride] : spec.target === 'random'
+        ? host.findRandomEnemies(totalTargets, reach)
+        : host.findNearestEnemies(totalTargets, reach);
       if (pool.length === 0) return false;
 
       const gapMs = Math.round((spec.burstGap ?? 0.15) * 1000);
@@ -2009,7 +2089,8 @@ export function executeActiveSkill(
       const dy = first.y - host.playerY;
       const len = Math.hypot(dx, dy) || 1;
 
-      for (let i = 0; i < totalTargets * burst; i++) {
+      const strikeCount = (targetOverride ? 1 : totalTargets) * burst;
+      for (let i = 0; i < strikeCount; i++) {
         const target = pool[Math.floor(i / burst) % pool.length]!;
         const strike = (): void => {
           host.dealDirectDamage({

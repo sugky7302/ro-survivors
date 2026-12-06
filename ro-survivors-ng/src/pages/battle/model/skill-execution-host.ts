@@ -124,6 +124,10 @@ export interface SkillExecutionHost {
   readPlayerPosition?(): { readonly x: number; readonly y: number };
   readBuff?(id: string): number;
   spendBuff?(id: string): boolean;
+  chainProvoked?(radius: number, durationMs: number): void;
+  castFrostDiverBolt?(targetId: number): void;
+  applyDeityStatus?(targetId: number, skillId: string, flags: SkillHitFlags, x: number, y: number): void;
+  stepBehind?(target: SkillTargetRef): { readonly x: number; readonly y: number };
 }
 
 export interface SkillUpgrades {
