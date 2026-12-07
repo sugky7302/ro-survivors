@@ -466,7 +466,6 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     else if (action === 'interact') {
       const nearId = this.nearNpcId();
       if (nearId) {
-        this.audio.playUi();
         this.interactNpc(nearId);
       }
     }
@@ -792,7 +791,6 @@ export class TownComponent implements AfterViewInit, OnDestroy {
         this.moving = false;
         if (talkTo) {
           this.zone.run(() => {
-            this.audio.playUi();
             this.interactNpc(talkTo);
           });
         }
@@ -833,7 +831,6 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     }
     if (confirm && nearId) {
       this.zone.run(() => {
-        this.audio.playUi();
         this.interactNpc(nearId);
       });
     }

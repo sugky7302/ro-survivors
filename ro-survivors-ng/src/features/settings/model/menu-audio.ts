@@ -30,11 +30,8 @@ export class MenuAudio {
       }
     };
     document.addEventListener('pointerdown', unlock, options);
-    document.addEventListener('click', (event) => {
-      unlock();
-      const target = event.target;
-      if (target instanceof Element && target.closest('button:not([disabled]), a[href], [role="button"]')) this.playUi();
-    }, { ...options, capture: true });
+    // The original plays UI sounds only on specific actions, never on every button click.
+    document.addEventListener('click', unlock, { ...options, capture: true });
     document.addEventListener('keydown', (event) => {
       unlock();
       const target = event.target;
