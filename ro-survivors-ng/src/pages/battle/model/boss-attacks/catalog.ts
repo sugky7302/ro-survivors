@@ -111,6 +111,7 @@ export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['goblin_king', 'goblin_king_attack'],
   ['goblin_king_t', 'goblin_king_attack'],
   ['osiris', 'osiris_attack1'],
+  ['baphomet', 'baphomet_attack'],
   ['t3_caster', 'necromancer_attack'],
 ]);
 
@@ -729,6 +730,13 @@ const catalog = new Map<string, BossAttack[]>([
     attack('Maldición de la momia', 9, 650, fallingCircles(8, 66, 1100, 220, 200, 1.7, DARK_SMOKE)),
     attack('Arenas del desierto', 11, 260, circle(225, 1600, 2.4, dustImpact(225))),
     attack('Teletransporte', 8, 480, jump(100, 1100, 2.4, DARK_SMOKE)),
+  ]],
+  // 原作 main-B5fPZH1M.js @396550：巴風特四招（Tormenta oscura / Guadaña / Embestida / Terremoto）
+  ['baphomet', [
+    attack('Tormenta oscura', 10, 700, fallingCircles(12, 76, 1200, 150, 250, 1.8, THUNDER)),
+    attack('Guadaña', 6, 290, cone(280, 0.75, 950, 2.8, { areaFx: 'slash' })),
+    attack('Embestida', 8, 560, lineCharge(560, 110, 1000, 2.6)),
+    attack('Terremoto', 12, 290, circle(260, 1700, 2.8, dustImpact(260))),
   ]],
   ['dancing_dragon', [
     attack('Danza del dragón', 9, 520, dragonDance),

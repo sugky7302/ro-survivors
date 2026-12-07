@@ -9,7 +9,7 @@ import { getJob } from '@entities/job';
 import { PET_CATALOG, PET_INTIMACY_TIERS } from '@entities/pet';
 import { chestCost } from '@entities/run-item';
 import { SKILL_TYPE_WIKI_META } from '@entities/skill';
-import { STAGES } from '@entities/stage';
+import { listStages, STAGES } from '@entities/stage';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
@@ -50,13 +50,18 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
 
   fixture.componentRef.setInput('initialSection', 'stages');
   fixture.detectChanges();
-  expect(element.querySelectorAll('.wk-stage')).toHaveLength(STAGES.filter(({ season }) => !season).length);
-  expect(element.querySelector('.wk-stage-mvp canvas')).not.toBeNull();
   const expanded = TestBed.inject(ExpandedContentSetting);
+  expect(element.querySelectorAll('.wk-stage')).toHaveLength(
+    listStages(expanded.enabled()).filter(({ season }) => !season).length,
+  );
+  expect(element.querySelector('.wk-stage-mvp canvas')).not.toBeNull();
   expanded.setEnabled(true);
   fixture.detectChanges();
-  const stages = element.querySelectorAll('.wk-stage');
-  const pyramid = stages[stages.length - 1];
+  const stages = [...element.querySelectorAll('.wk-stage')];
+  const pyramid = stages.find((stage) => stage.textContent?.includes('夢羅克金字塔'))!;
+  const maze = stages.at(-1)!;
+  expect(maze.textContent).toContain('擴充');
+  expect(maze.classList.contains('soon')).toBe(false);
   expect(pyramid.textContent).toContain('夢羅克金字塔');
   expect(pyramid.textContent).toContain('擴充');
   expect(pyramid.textContent).toContain('GS 1200');

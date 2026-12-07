@@ -2,9 +2,10 @@ import type { MonsterAttributes } from '../monster-attributes';
 import type { MonsterDef } from '../monster';
 
 /**
- * E6-1。等級落在金字塔 Lv 41–50。
- * 一般怪以 goblin_4、goblin_5 和 goblin_steam 的 HP、傷害與 EXP 向上延伸。
- * Mini 以 goblin_steamrider 為基準。移速與碰撞半徑沿用本機金字塔素材對應設定。
+ * E6 官網版本擴充怪物定義。
+ * - E6-1 金字塔（Lv 41–50）：以 goblin_4、goblin_5 和 goblin_steam 的 HP、傷害與 EXP 向上延伸。
+ * - E6-2 普隆德拉迷宮（Lv 51–60）：接在金字塔 side_winder（Lv 49，HP 10,800，傷害 64）之後等比延伸。
+ * 移速與碰撞半徑沿用本機素材對應設定。
  */
 export const EXPANDED_MONSTERS: readonly MonsterDef[] = [
   { id: 'verit', name: 'Verit', level: 41, hp: 7600, speed: 110, damage: 53, exp: 27, radius: 15, tier: 'normal' },
@@ -14,6 +15,9 @@ export const EXPANDED_MONSTERS: readonly MonsterDef[] = [
   { id: 'minorous', name: 'Minorous', level: 48, hp: 10300, speed: 100, damage: 62, exp: 31, radius: 19, tier: 'normal' },
   { id: 'side_winder', name: 'Sidewinder', level: 49, hp: 10800, speed: 110, damage: 64, exp: 32, radius: 16, tier: 'normal' },
   { id: 'ancient_mummy', name: 'Ancient Mummy', level: 50, hp: 460000, speed: 85, damage: 79, exp: 950, radius: 24, tier: 'mini', scale: 1.5 },
+  { id: 'hunter_fly', name: 'Hunter Fly', level: 52, hp: 12200, speed: 145, damage: 68, exp: 35, radius: 15, tier: 'normal' },
+  { id: 'killer_mantis', name: 'Killer Mantis', level: 55, hp: 14000, speed: 105, damage: 73, exp: 38, radius: 18, tier: 'normal' },
+  { id: 'baphomet_jr', name: 'Baphomet Jr.', level: 58, hp: 16200, speed: 115, damage: 78, exp: 41, radius: 17, tier: 'normal' },
 ];
 
 function ro(
@@ -31,4 +35,7 @@ export const EXPANDED_MONSTER_ATTRIBUTES: Readonly<Record<string, MonsterAttribu
   minorous: ro('fire', 2, 'brute', 'large'),
   side_winder: ro('poison', 1, 'brute', 'medium'),
   ancient_mummy: ro('undead', 2, 'undead', 'medium'),
+  hunter_fly: ro('wind', 2, 'insect', 'small'),
+  killer_mantis: ro('earth', 1, 'insect', 'medium'),
+  baphomet_jr: ro('shadow', 1, 'demon', 'small'),
 };

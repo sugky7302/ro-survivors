@@ -220,6 +220,43 @@ export const expansionTranslations: Readonly<Record<string, ExpansionLocaleEntry
     'pt-BR': 'Itens da partida',
     ja: '冒険アイテム',
   },
+  // E6-2 普隆德拉迷宮（關卡與怪物名稱）
+  'Bosque Laberinto': {
+    en: 'Labyrinth Forest',
+    'zh-TW': '普隆德拉迷宮',
+    'pt-BR': 'Floresta do Labirinto',
+    ja: '迷宮の森',
+  },
+  'Norte de Prontera': {
+    en: 'North of Prontera',
+    'zh-TW': '普隆德拉北方',
+    'pt-BR': 'Norte de Prontera',
+    ja: 'プロンテラ北部',
+  },
+  'Adéntrate en el bosque laberinto y derrota a Baphomet.': {
+    en: 'Venture into the Labyrinth Forest and defeat Baphomet.',
+    'zh-TW': '深入普隆德拉迷宮森林，擊敗巴風特。',
+    'pt-BR': 'Adentre a Floresta do Labirinto e derrote Bafomé.',
+    ja: '迷宮の森の奥へ進み、バフォメットを倒そう。',
+  },
+  'Baphomet Jr.': {
+    en: 'Baphomet Jr.',
+    'zh-TW': '小巴風特',
+    'pt-BR': 'Bafomé Jr.',
+    ja: 'バフォメット.Jr',
+  },
+  'Hunter Fly': {
+    en: 'Hunter Fly',
+    'zh-TW': '獵蠅',
+    'pt-BR': 'Mosca Caçadora',
+    ja: 'ハンターフライ',
+  },
+  'Killer Mantis': {
+    en: 'Killer Mantis',
+    'zh-TW': '殺手螳螂',
+    'pt-BR': 'Louva-a-Deus Assassino',
+    ja: 'キラーマンティス',
+  },
 };
 
 export const expansionItemNames: Readonly<Record<string, ExpansionItemNameEntry>> = {

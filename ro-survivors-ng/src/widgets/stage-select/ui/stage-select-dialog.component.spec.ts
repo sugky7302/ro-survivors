@@ -87,9 +87,8 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   fixture.componentRef.setInput('gearScore', 1199);
   fixture.detectChanges();
 
-  const cards = root.querySelectorAll('[data-stage]');
-  const pyramid = cards[cards.length - 1];
-  expect(pyramid.getAttribute('data-stage')).toBe('pyramid');
+  const pyramid = root.querySelector('[data-stage="pyramid"]')!;
+  expect(pyramid).toBeTruthy();
   expect(pyramid.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
   click('[data-stage="pyramid"]');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('狂暴木乃伊');
@@ -108,9 +107,22 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   click('[data-action="depart"]');
   expect(launched).toEqual([expect.objectContaining({ stageId: 'pyramid', isStory: false })]);
 
+  // E6-2 普隆德拉迷宮排在金字塔之後；未擊敗俄塞里斯時鎖定，橫幅指向擴充素材
+  const cards = [...root.querySelectorAll('[data-stage]')].map((el) => el.getAttribute('data-stage'));
+  expect(cards.slice(-2)).toEqual(['pyramid', 'maze']);
+  const mazeCard = root.querySelector('[data-stage="maze"]')!;
+  expect(mazeCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
+  click('[data-stage="maze"]');
+  expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/../expansion/stages/maze.jpg');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('巴風特');
+  expect(root.querySelectorAll('.stg-mob')).toHaveLength(6);
+  expect(depart.disabled).toBe(true);
+
+  click('[data-stage="pyramid"]');
   expanded.setEnabled(false);
   fixture.detectChanges();
   expect(root.querySelector('.stg-expanded')).toBeNull();
+  expect(root.querySelector('[data-stage="maze"]')).toBeNull();
   expect(root.querySelectorAll('[data-stage]')[10].getAttribute('data-stage')).toBe('pyramid');
   expect(depart.textContent?.trim()).toBe('即將推出');
 });

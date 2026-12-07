@@ -9,9 +9,14 @@ export const DEFAULT_ASSET_BASE = 'assets/';
 
 const expansionMapPaths: ReadonlyMap<string, string> = new Map([
   ['moc_pryd04', '../expansion/maps/moc_pryd04/map.json'],
+  ['prt_maze02', '../expansion/maps/prt_maze02/map.json'],
+]);
+const expansionStageBannerPaths: ReadonlyMap<string, string> = new Map([
+  ['maze', '../expansion/stages/maze.jpg'],
 ]);
 const expansionSpriteIds = new Set([
   'isis', 'mummy', 'ancient_mummy', 'matyr', 'verit', 'minorous', 'side_winder',
+  'baphomet_jr', 'hunter_fly', 'killer_mantis',
 ]);
 
 /** 取得精靈描述檔路徑，讓載入器以相同目錄解析 PNG。 */
@@ -35,7 +40,8 @@ export function resolveAssetUrl(relativePath: string, base: string = DEFAULT_ASS
 
 /** 解析非 manifest 規則路徑：關卡封面橫幅圖。 */
 export function resolveStageBannerUrl(stageId: string, base: string = DEFAULT_ASSET_BASE): string {
-  return resolveAssetUrl(`stages/${stageId}.jpg`, base);
+  const expanded = expansionStageBannerPaths.get(stageId);
+  return resolveAssetUrl(expanded ?? `stages/${stageId}.jpg`, base);
 }
 
 /** 解析非 manifest 規則路徑：局內道具與塔內強化圖示。 */
