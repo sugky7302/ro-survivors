@@ -26,5 +26,6 @@ export function effectiveMuted(config: AudioConfig, hidden: boolean): boolean {
 /** 某群組的有效音量 = master × group，靜音時為 0。 */
 export function groupVolume(config: AudioConfig, group: AudioGroup): number {
   if (effectiveMuted(config, false)) return 0;
-  return clampVolume(config.master) * clampVolume(config[group]);
+  const master = clampVolume(config.master);
+  return group === 'master' ? master : master * clampVolume(config[group]);
 }

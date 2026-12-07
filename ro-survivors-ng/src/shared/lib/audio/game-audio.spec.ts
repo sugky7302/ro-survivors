@@ -16,6 +16,7 @@ interface FakeAudioElement {
 
 describe('GameAudio 失焦靜音', () => {
   let audioInstances: FakeAudioElement[] = [];
+  let audio: GameAudio;
 
   class FakeAudio implements FakeAudioElement {
     loop = false;
@@ -43,30 +44,69 @@ describe('GameAudio 失焦靜音', () => {
   });
 
   afterEach(() => {
+    audio?.dispose();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it('分頁切到背景時 BGM 靜音，回前景恢復（setHidden）', () => {
-    const audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muted: false, muteHidden: true });
+  it('分頁切到背景時 BGM 保持播放但輸出為零，回前景恢復原音量', () => {
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, master: 0.5, music: 0.8, muteHidden: true });
     audio.playBgm('prontera');
     const el = audioInstances[0];
-    expect(el.play).toHaveBeenCalled();
+    expect(el.play).toHaveBeenCalledTimes(1);
 
-    audio.setHidden(true);
+    hidden.mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
     expect(audio.muted).toBe(true);
     expect(el.muted).toBe(true);
-    expect(el.pause).toHaveBeenCalled();
+    expect(el.volume).toBe(0);
+    expect(el.pause).not.toHaveBeenCalled();
 
-    audio.setHidden(false);
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
     expect(audio.muted).toBe(false);
     expect(el.muted).toBe(false);
+    expect(el.volume).toBeCloseTo(0.4);
+    expect(el.play).toHaveBeenCalledTimes(1);
   });
 
   it('失焦靜音關閉時，分頁切到背景不靜音 BGM', () => {
-    const audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muted: false, muteHidden: false });
+    audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muteHidden: false });
     audio.playBgm('prontera');
-    audio.setHidden(true);
+    window.dispatchEvent(new Event('blur'));
     expect(audio.muted).toBe(false);
     expect(audioInstances[0].muted).toBe(false);
+  });
+
+  it('頭目曲目切換會播放新曲目，重複選同一首不中斷', () => {
+    audio = new GameAudio();
+    audio.playBgm('field');
+    const el = audioInstances[0];
+    audio.playBgm('boss');
+    expect(el.src).toBe('assets/bgm/boss.mp3');
+    expect(el.play).toHaveBeenCalledTimes(2);
+    expect(el.pause).toHaveBeenCalledTimes(1);
+    audio.playBgm('boss');
+    expect(el.play).toHaveBeenCalledTimes(2);
+    expect(el.pause).toHaveBeenCalledTimes(1);
+    audio.playBgm('field');
+    expect(el.src).toBe('assets/bgm/field.mp3');
+    expect(el.play).toHaveBeenCalledTimes(3);
+  });
+
+  it('被瀏覽器拒絕的 BGM 可在手勢後重試同一首曲目', async () => {
+    audio = new GameAudio();
+    audio.playBgm('field');
+    const el = audioInstances[0];
+    el.play.mockRejectedValueOnce(new DOMException('requires activation', 'NotAllowedError'));
+    audio.playBgm('boss');
+    await Promise.resolve();
+    expect(el.paused).toBe(true);
+    window.dispatchEvent(new Event('pointerdown'));
+    expect(el.src).toBe('assets/bgm/boss.mp3');
+    expect(el.play).toHaveBeenCalledTimes(3);
+    expect(el.paused).toBe(false);
   });
 });

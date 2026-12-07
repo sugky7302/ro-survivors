@@ -28,7 +28,7 @@ export const STAGE_BGM_MAP: Readonly<Record<string, BgmId>> = {
 
 /** 取得關卡預設戰鬥背景音樂。 */
 export function stageBgmId(stageId: string): BgmId {
-  return STAGE_BGM_MAP[stageId] ?? 'field';
+  return Object.hasOwn(STAGE_BGM_MAP, stageId) ? STAGE_BGM_MAP[stageId] : 'field';
 }
 
 export interface BattleBgmContext {

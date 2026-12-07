@@ -19,6 +19,15 @@ describe('audio volume 純規則', () => {
     expect(groupVolume(config, 'music')).toBeCloseTo(0.4);
   });
 
+  it('主音量與四個播放群組各自使用設定值', () => {
+    const config = { ...DEFAULT_AUDIO_CONFIG, master: 0.5, music: 0.2, sfx: 0.4, ambient: 0.6, ui: 0.8 };
+    expect(groupVolume(config, 'master')).toBeCloseTo(0.5);
+    expect(groupVolume(config, 'music')).toBeCloseTo(0.1);
+    expect(groupVolume(config, 'sfx')).toBeCloseTo(0.2);
+    expect(groupVolume(config, 'ambient')).toBeCloseTo(0.3);
+    expect(groupVolume(config, 'ui')).toBeCloseTo(0.4);
+  });
+
   it('groupVolume 靜音時為 0', () => {
     expect(groupVolume({ ...DEFAULT_AUDIO_CONFIG, muted: true }, 'sfx')).toBe(0);
   });

@@ -22,10 +22,18 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
   const sources: FakeBufferSource[] = [];
   const gains: FakeGainNode[] = [];
   let started = 0;
+  let contextState: AudioContextState;
+  let audio: GameAudio;
+  const createContext = vi.fn();
+  const fetchAudio = vi.fn(() => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) }));
 
   const fakeCtx = {
-    state: 'running',
-    resume: vi.fn(() => Promise.resolve()),
+    get state() { return contextState; },
+    resume: vi.fn(() => {
+      contextState = 'running';
+      return Promise.resolve();
+    }),
+    close: vi.fn(() => Promise.resolve()),
     destination: {},
     createGain: vi.fn(() => {
       const g = new FakeGainNode();
@@ -46,16 +54,22 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
     sources.length = 0;
     gains.length = 0;
     started = 0;
-    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })));
-    vi.stubGlobal('AudioContext', class { constructor() { return fakeCtx; } });
+    contextState = 'running';
+    createContext.mockClear();
+    fetchAudio.mockClear();
+    vi.mocked(fakeCtx.resume).mockClear();
+    vi.stubGlobal('fetch', fetchAudio);
+    vi.stubGlobal('AudioContext', class { constructor() { createContext(); return fakeCtx; } });
   });
 
   afterEach(() => {
+    audio?.dispose();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
   it('同音效第 4 次（上限 3）不播放，結束後可再播放', async () => {
-    const audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muted: false });
+    audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muted: false });
     const url = 'sounds/poring_die.wav';
     for (let i = 0; i < 3; i++) await audio.playSfx(url, { volume: 0.3, limit: 3 });
     expect(started).toBe(3);
@@ -70,9 +84,60 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
   });
 
   it('音量套用到 GainNode', async () => {
-    const audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muted: false });
+    audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muted: false });
     await audio.playSfx('sounds/poring_die.wav', { volume: 0.3, limit: 3 });
     const volGain = gains.find((g) => g.gain.value === 0.3);
     expect(volGain).toBeDefined();
+  });
+
+  it('手勢前不建立音訊 context，手勢後解鎖並播出後續音效', async () => {
+    const activation = { hasBeenActive: false };
+    vi.stubGlobal('navigator', { userActivation: activation });
+    contextState = 'suspended';
+    audio = new GameAudio();
+    const url = 'assets/sounds/poring_die.wav';
+    await audio.playSfx(url);
+    expect(createContext).not.toHaveBeenCalled();
+    expect(fetchAudio).not.toHaveBeenCalled();
+    expect(started).toBe(0);
+
+    activation.hasBeenActive = true;
+    window.dispatchEvent(new Event('pointerdown'));
+    await audio.playSfx(url);
+    expect(createContext).toHaveBeenCalledTimes(1);
+    expect(fakeCtx.resume).toHaveBeenCalledTimes(1);
+    expect(started).toBe(1);
+  });
+
+  it('音效、環境與介面依各自群組播放，變更音量時即時套用至既有節點', async () => {
+    audio = new GameAudio();
+    await audio.playSfx('ambient.wav', 'ambient');
+    await audio.playSfx('ui.wav', 'ui');
+    await audio.playSfx('hit.wav', 'sfx');
+    const [music, sfx, ambient, ui] = gains;
+    expect(sources[0].connect).toHaveBeenCalledWith(ambient);
+    expect(sources[1].connect).toHaveBeenCalledWith(ui);
+    expect(sources[2].connect).toHaveBeenCalledWith(sfx);
+    const config = { ...DEFAULT_AUDIO_CONFIG, master: 0.5, music: 0.2, sfx: 0.4, ambient: 0.6, ui: 0.8 };
+    audio.setConfig(config);
+    expect([music.gain.value, sfx.gain.value, ambient.gain.value, ui.gain.value]).toEqual([0.1, 0.2, 0.3, 0.4]);
+    audio.setConfig({ ...config, muted: true });
+    expect(gains.every((gain) => gain.gain.value === 0)).toBe(true);
+  });
+
+  it('失焦時壓低 SFX 群組並略過新音效，重新取得焦點後恢復', async () => {
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    audio = new GameAudio();
+    await audio.playSfx('hit.wav');
+    window.dispatchEvent(new Event('blur'));
+    expect(gains[1].gain.value).toBe(0);
+    await audio.playSfx('hit.wav');
+    expect(started).toBe(1);
+
+    window.dispatchEvent(new Event('focus'));
+    expect(gains[1].gain.value).toBe(1);
+    await audio.playSfx('hit.wav');
+    expect(started).toBe(2);
   });
 });

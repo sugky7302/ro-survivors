@@ -11,6 +11,8 @@ export class GameAudio {
   private hidden = false;
   private disposed = false;
   private ctx: AudioContext | null = null;
+  private resumePending: Promise<void> | null = null;
+  private readonly browserEvents = new AbortController();
   private readonly gains = new Map<'music' | 'sfx' | 'ambient' | 'ui', GainNode>();
   private readonly activeVoices = new Map<string, number>();
   private bgm: HTMLAudioElement | null = null;
@@ -19,6 +21,18 @@ export class GameAudio {
 
   constructor(config: AudioConfig = DEFAULT_AUDIO_CONFIG) {
     this.config = config;
+    const view = globalThis.window;
+    if (!view) return;
+    const options = { signal: this.browserEvents.signal };
+    const visibility = () => this.setHidden(view.document.hidden || !view.document.hasFocus());
+    view.document.addEventListener('visibilitychange', visibility, options);
+    view.addEventListener('blur', () => this.setHidden(true), options);
+    view.addEventListener('focus', visibility, options);
+    const unlock = () => {
+      if (!this.ctx || this.ctx.state === 'suspended' || this.bgm?.paused) this.unlock();
+    };
+    view.addEventListener('pointerdown', unlock, options);
+    view.addEventListener('keydown', unlock, options);
   }
 
   get muted(): boolean {
@@ -30,8 +44,9 @@ export class GameAudio {
     this.applyVolumes();
   }
 
-  /** 設定是否失焦；失焦靜音時會暫停 BGM 並停用 SFX。 */
+  /** 設定是否失焦。背景靜音時 BGM 保留進度，並停止送出新音效。 */
   setHidden(hidden: boolean): void {
+    if (this.hidden === hidden) return;
     this.hidden = hidden;
     this.applyVolumes();
   }
@@ -41,7 +56,10 @@ export class GameAudio {
     if (this.disposed) return;
     if (!this.ctx) {
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctor) return;
+      if (!Ctor) {
+        this.applyVolumes();
+        return;
+      }
       this.ctx = new Ctor();
       for (const group of ['music', 'sfx', 'ambient', 'ui'] as const) {
         const gain = this.ctx.createGain();
@@ -49,19 +67,25 @@ export class GameAudio {
         this.gains.set(group, gain);
       }
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
+    if (this.ctx.state === 'suspended' && !this.resumePending) {
+      this.resumePending = this.ctx.resume().catch(() => undefined).finally(() => {
+        this.resumePending = null;
+      });
+    }
     this.applyVolumes();
   }
 
   playBgm(id: BgmId): void {
     if (this.disposed) return;
-    if (this.currentBgm === id) return;
-    this.currentBgm = id;
-    if (!this.bgm) {
-      this.bgm = new Audio();
-      this.bgm.loop = true;
+    if (this.currentBgm !== id) {
+      this.currentBgm = id;
+      if (this.bgm) this.bgm.pause();
+      else {
+        this.bgm = new Audio();
+        this.bgm.loop = true;
+      }
+      this.bgm.src = bgmUrl(id);
     }
-    this.bgm.src = bgmUrl(id);
     this.applyVolumes();
   }
 
@@ -90,8 +114,12 @@ export class GameAudio {
     const opts = typeof options === 'string' ? { group: options } : options;
     const { volume = 1, limit = 4, pan = 0, group = 'sfx' } = opts;
     if (this.disposed || this.muted) return;
+    // 瀏覽器尚未收到手勢時略過這次音效。之後由正常手勢解鎖。
+    if (globalThis.navigator?.userActivation?.hasBeenActive === false) return;
     this.unlock();
-    if (!this.ctx) return;
+    if (this.resumePending) await this.resumePending;
+    const ctx = this.ctx;
+    if (ctx?.state !== 'running' || this.muted) return;
 
     // 上限檢查（原作 `const l=this.voices.get(e)??0; if(l>=s) return`）
     if ((this.activeVoices.get(url) ?? 0) >= limit) return;
@@ -101,18 +129,18 @@ export class GameAudio {
     if ((this.activeVoices.get(url) ?? 0) >= limit) return;
     this.activeVoices.set(url, (this.activeVoices.get(url) ?? 0) + 1);
 
-    const source = this.ctx.createBufferSource();
+    const source = ctx.createBufferSource();
     source.buffer = buffer;
-    const groupGain = this.gains.get(group) ?? this.ctx.destination;
+    const groupGain = this.gains.get(group) ?? ctx.destination;
     let node: AudioNode = groupGain;
     if (volume !== 1) {
-      const gain = this.ctx.createGain();
+      const gain = ctx.createGain();
       gain.gain.value = volume;
       gain.connect(groupGain);
       node = gain;
     }
-    if (pan !== 0 && typeof this.ctx.createStereoPanner === 'function') {
-      const panner = this.ctx.createStereoPanner();
+    if (pan !== 0 && typeof ctx.createStereoPanner === 'function') {
+      const panner = ctx.createStereoPanner();
       panner.pan.value = pan;
       panner.connect(node);
       node = panner;
@@ -129,6 +157,7 @@ export class GameAudio {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.browserEvents.abort();
     this.stopBgm();
     this.bgm = null;
     void this.ctx?.close().catch(() => undefined);
@@ -139,9 +168,9 @@ export class GameAudio {
 
   private applyVolumes(): void {
     if (this.bgm && this.currentBgm) {
-      this.bgm.volume = groupVolume(this.config, 'music');
-      this.bgm.muted = this.muted;
-      if (this.muted) this.bgm.pause();
+      this.bgm.volume = this.muted ? 0 : groupVolume(this.config, 'music');
+      this.bgm.muted = this.bgm.volume === 0;
+      if (this.config.muted) this.bgm.pause();
       else if (this.bgm.paused) void this.bgm.play().catch(() => undefined);
     }
     if (this.ctx) {
