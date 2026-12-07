@@ -4,6 +4,8 @@
  * 不匯入其他 entity slice；怪物／裝備／職業皆以 ID 字串或數字參考。
  */
 
+import type { BgmId } from '@shared/lib/audio';
+
 /** 關卡階級（1..3） */
 export type StageTier = 1 | 2 | 3;
 
@@ -20,6 +22,13 @@ export interface StageWaveDefinition {
 export interface StageBossSpawn {
   readonly id: string;
   readonly t?: number;
+  /** 可選覆寫。保留同一個頭目 ID、招式和掉落。 */
+  readonly stats?: {
+    readonly level: number;
+    readonly hp: number;
+    readonly damage: number;
+    readonly exp: number;
+  };
 }
 
 /** 關卡隱藏職業解鎖條件（若有） */
@@ -40,6 +49,12 @@ export interface StageDefinition {
   readonly storyOnly?: boolean;
   readonly season?: boolean;
   readonly secret?: StageSecretUnlock;
+  readonly expanded?: true;
+  readonly prerequisiteStageId?: string;
+  readonly description?: string;
+  readonly bgm?: BgmId;
+  /** 擴充地圖起點，以碰撞格的欄、列表示。 */
+  readonly spawnCell?: readonly [number, number];
   readonly map?: string;
   readonly reward?: number;
   readonly runLength?: number;

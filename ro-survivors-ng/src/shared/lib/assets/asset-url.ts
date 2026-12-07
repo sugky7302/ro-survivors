@@ -7,6 +7,19 @@ import type { AssetManifest, CharacterGender, DyeDefinition } from './manifest.t
 
 export const DEFAULT_ASSET_BASE = 'assets/';
 
+const expansionMapPaths: ReadonlyMap<string, string> = new Map([
+  ['moc_pryd04', '../expansion/maps/moc_pryd04/map.json'],
+]);
+const expansionSpriteIds = new Set([
+  'isis', 'mummy', 'ancient_mummy', 'matyr', 'verit', 'minorous', 'side_winder',
+]);
+
+/** 取得精靈描述檔路徑，讓載入器以相同目錄解析 PNG。 */
+export function resolveManifestSpritePath(manifest: AssetManifest, spriteId: string): string | undefined {
+  return manifest.sprites[spriteId]
+    ?? (expansionSpriteIds.has(spriteId) ? '../expansion/sprites/' + spriteId + '.json' : undefined);
+}
+
 /** 將素材基底路徑正規化為單一結尾斜線。 */
 export function normalizeAssetBase(base: string = DEFAULT_ASSET_BASE): string {
   if (!base) return DEFAULT_ASSET_BASE;
@@ -106,7 +119,7 @@ export function resolveManifestMapUrl(
   mapId: string,
   base: string = DEFAULT_ASSET_BASE,
 ): string | null {
-  const path = manifest.maps[mapId];
+  const path = manifest.maps[mapId] ?? expansionMapPaths.get(mapId);
   return path ? resolveAssetUrl(path, base) : null;
 }
 

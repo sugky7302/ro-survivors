@@ -28,6 +28,7 @@ export {
   getStageTier,
   getStagesSeenStorageKey,
   hasDefeatedMvp,
+  listStages,
   normalizeSeenStages,
 } from './model/stage.rules';
 export {

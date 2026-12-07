@@ -8,6 +8,7 @@ import { PET_STORAGE_KEY, parsePetCollection } from '@entities/pet';
 import { readProgressValue } from '@entities/save-game';
 import { evaluateStageUnlockById, getSpecialStageById, getStageById, STAGES } from '@entities/stage';
 import { createTowerProgress, readTowerProgress, towerMaximumFloor } from '@entities/tower';
+import { readExpandedContentSetting } from '@features/settings';
 import { computeCharacterGearScore } from '@widgets/character-panel';
 import type { StoragePort } from '@shared/lib/storage';
 import type { BattleInitConfig, BattleSummary } from './battle-state';
@@ -24,8 +25,9 @@ export function battleConfig(
   const story = isStoryId(stageId);
   const endless = stageId === 'endless';
   const storyParent = STAGES.find((stage) => stage.story === stageId || (stage.storyOnly && stage.id === stageId));
-  const stage = getStageById(stageId);
-  if (!stage && !getSpecialStageById(stageId)) return null;
+  const expandedContent = readExpandedContentSetting(storage);
+  const stage = getStageById(stageId, expandedContent);
+  if (!stage?.map && !story && !getSpecialStageById(stageId)) return null;
 
   let towerMaxFloor: number | undefined;
   let resolvedTowerFloor: number | undefined;
@@ -45,7 +47,7 @@ export function battleConfig(
   if (gated && !resuming) {
     const unlock = evaluateStageUnlockById({
       ...character, gearScore: computeCharacterGearScore(character, stash),
-    }, gated.id);
+    }, gated.id, expandedContent);
     if (!unlock?.unlocked || unlock.closed || (!story && !unlock.storyOk)) return null;
   }
   const achievements = normalizeAchievements(
@@ -56,7 +58,7 @@ export function battleConfig(
     achievementProgress: achievements,
     character, stash, stageId,
     difficulty: story || endless ? DEFAULT_DIFFICULTY : difficulty,
-    isStory: story, useIncense,
+    isStory: story, useIncense, expandedContent,
     pets: parsePetCollection(readProgressValue(storage, PET_STORAGE_KEY)),
     wornCosmetics: wornCosmetics(parseCosmeticCollection(readProgressValue(storage, COSMETICS_STORAGE_KEY)), saved.id),
     ...(endless ? { towerStartFloor: resolvedTowerFloor, towerMaxFloor, towerProgress, towerFloorsMode: towerStartFloor !== undefined } : {}),

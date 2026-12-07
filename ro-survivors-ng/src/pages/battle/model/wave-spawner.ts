@@ -8,7 +8,7 @@ import type { DifficultyConfig } from '@entities/difficulty';
 import { countTier3Modifiers, scaleByTier3Modifiers } from '@entities/difficulty';
 import type { MonsterDef, MonsterTier } from '@entities/monster';
 import { ELITE_MULTIPLIERS, getMonster } from '@entities/monster';
-import type { StageBossSpawn, StageTier, StageWaveDefinition } from '@entities/stage';
+import type { StageBossSpawn, StageDefinition, StageTier, StageWaveDefinition } from '@entities/stage';
 import { getSpecialStageById, getStageById } from '@entities/stage';
 
 import { bossAttackDefinitions, bossPhaseDefinitions } from './boss-attacks/catalog';
@@ -48,6 +48,7 @@ import {
 export interface ResolvedStageScript {
   readonly stageId: string;
   readonly mapId: string;
+  readonly spawnCell?: StageDefinition['spawnCell'];
   readonly stageTier: StageTier;
   readonly runLengthSec: number;
   readonly charExpMult: number;
@@ -55,7 +56,7 @@ export interface ResolvedStageScript {
   readonly isSeason: boolean;
   readonly isArena: boolean;
   readonly waves: readonly StageWaveDefinition[];
-  readonly bosses: readonly { readonly id: string; readonly t: number }[];
+  readonly bosses: readonly (StageBossSpawn & { readonly t: number })[];
   readonly defaultPool: readonly string[];
 }
 
@@ -160,8 +161,8 @@ export interface WaveSpawnerState {
 }
 
 /** 解析關卡 ID 成標準戰鬥腳本 */
-export function resolveStageScript(stageId: string): ResolvedStageScript {
-  const stage = getStageById(stageId);
+export function resolveStageScript(stageId: string, expandedContent = false): ResolvedStageScript {
+  const stage = getStageById(stageId, expandedContent);
   const special = stage ? undefined : getSpecialStageById(stageId);
 
   const mapId = stage?.map ?? special?.map ?? 'prontera';
@@ -191,7 +192,7 @@ export function resolveStageScript(stageId: string): ResolvedStageScript {
 
   const bosses = rawBosses
     .map((b, idx) => ({
-      id: b.id,
+      ...b,
       t: b.t ?? Math.round(((idx + 1) / Math.max(1, rawBosses.length)) * runLengthSec),
     }))
     .sort((a, b) => a.t - b.t);
@@ -199,6 +200,7 @@ export function resolveStageScript(stageId: string): ResolvedStageScript {
   return {
     stageId,
     mapId,
+    ...(stage?.spawnCell ? { spawnCell: stage.spawnCell } : {}),
     stageTier,
     runLengthSec,
     charExpMult,
@@ -315,9 +317,11 @@ export function createRuntimeMonster(params: {
   readonly elite: boolean;
   readonly speedMult?: number;
   readonly isT3Unit?: boolean;
+  readonly stats?: StageBossSpawn['stats'];
 }): RuntimeMonster | null {
-  const def = getMonster(params.defId) ?? getMonster('poring');
-  if (!def) return null;
+  const base = getMonster(params.defId) ?? getMonster('poring');
+  if (!base) return null;
+  const def = params.stats ? { ...base, ...params.stats } : base;
 
   const isBoss = def.tier === 'mini' || def.tier === 'mvp';
   const t3Count = params.stageTier >= 3 ? countTier3Modifiers(params.difficulty) : 0;
@@ -444,6 +448,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     const boss = createRuntimeMonster({
       id: host.nextMonsterId(),
       defId: nextBoss.id,
+      stats: nextBoss.stats,
       x: pt.x,
       y: pt.y,
       elapsedSec,

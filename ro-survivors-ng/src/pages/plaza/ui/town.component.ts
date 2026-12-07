@@ -22,7 +22,7 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { patchProgressValues, progressRevision, readProgressValue, type ProgressKey } from '@entities/save-game';
 import { PET_STORAGE_KEY, parsePetCollection, petSpriteId } from '@entities/pet';
-import { getStageDisplayName, STAGES } from '@entities/stage';
+import { getStageById, getStageDisplayName, STAGES } from '@entities/stage';
 import { getJob } from '@entities/job';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
 import {
@@ -194,7 +194,8 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
                   stage: stageName(snapshot.stage) | translate, t: runTime(snapshot.time), lv: snapshot.level ?? 1
                 }"></p>
                 <div class="resume-actions">
-                  <button roButton type="button" (click)="resumeRun()">{{ 'Continuar' | translate }}</button>
+                  <button roButton type="button" [disabled]="!canResumeStage(snapshot.stage)"
+                    (click)="resumeRun()">{{ 'Continuar' | translate }}</button>
                   <button roButton type="button" (click)="discardRun()">{{ 'Descartar' | translate }}</button>
                 </div>
               </ro-window>
@@ -605,9 +606,13 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.enterBattle(stageId, extra);
   }
 
+  protected canResumeStage(stageId: string): boolean {
+    return this.preferences.preferences().expandedContent || !getStageById(stageId, true)?.expanded;
+  }
+
   protected resumeRun(): void {
     const snapshot = this.suspended();
-    if (snapshot) this.enterBattle(snapshot.stage, { resume: 1 });
+    if (snapshot && this.canResumeStage(snapshot.stage)) this.enterBattle(snapshot.stage, { resume: 1 });
   }
 
   protected discardRun(): void {

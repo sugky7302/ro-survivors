@@ -25,18 +25,20 @@ import {
   RACE_LABEL_KEYS,
   SIZE_LABEL_KEYS,
   getMonster,
+  getMonsterAttributes,
   getOriginalElementResistance,
   getOriginalElementWeaknesses,
   getOriginalMonsterAttributes,
 } from '@entities/monster';
 import {
-  STAGES,
+  listStages,
   STAGE_ENCOUNTERS,
   evaluateStageUnlock,
   type StageDefinition,
   type StageUnlockStatus,
 } from '@entities/stage';
 import { DifficultyPanelComponent, DifficultyRepository } from '@features/difficulty';
+import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent } from '@shared/ui';
@@ -92,7 +94,8 @@ export class StageSelectDialogComponent {
   readonly storySkipped = output<StageStorySkippedEvent>();
   readonly closed = output<void>();
 
-  readonly selectedIndex = signal<number>(0);
+  private readonly selectedStageId = signal('prontera');
+  private readonly expandedContent = inject(ExpandedContentSetting);
   readonly seenStages = signal<readonly string[]>([]);
   readonly difficulty = signal<DifficultyConfig>({ ...DEFAULT_DIFFICULTY, pace: 1, bank: 0, easy: 0 });
   private readonly selectedMonsterId = signal<string | null>(null);
@@ -112,7 +115,8 @@ export class StageSelectDialogComponent {
     const char = this.character();
     const gs = this.gearScore();
     const seen = new Set(this.seenStages());
-    return STAGES.map((stage, index) => {
+    const expanded = this.expandedContent.enabled();
+    return listStages(expanded).map((stage, index) => {
       const unlock = evaluateStageUnlock(
         {
           jobLevel: char.jobLevel,
@@ -122,6 +126,7 @@ export class StageSelectDialogComponent {
           promotion: char.promotion,
         },
         index,
+        expanded,
       )!;
       const isNew = unlock.unlocked && index > 0 && !stage.season && !seen.has(stage.id);
       return { index, stage, unlock, isNew };
@@ -129,7 +134,7 @@ export class StageSelectDialogComponent {
   });
 
   readonly selectedRow = computed<StageRowVm | null>(
-    () => this.stageRows()[this.selectedIndex()] ?? this.stageRows()[0] ?? null,
+    () => this.stageRows().find(({ stage }) => stage.id === this.selectedStageId()) ?? this.stageRows()[0] ?? null,
   );
 
   readonly canSkipStory = computed(() => {
@@ -145,12 +150,13 @@ export class StageSelectDialogComponent {
   });
 
   selectStage(index: number): void {
-    this.selectedIndex.set(index);
+    const row = this.stageRows()[index];
+    if (!row) return;
+    this.selectedStageId.set(row.stage.id);
     this.selectedMonsterId.set(null);
     const scroll = this.detail()?.nativeElement.parentElement;
     if (scroll) scroll.scrollTop = 0;
-    const row = this.stageRows()[index];
-    if (row && row.unlock.unlocked) {
+    if (row.unlock.unlocked) {
       this.seenStages.set(this.seenRepo.markSeen(this.character().id, row.stage.id));
     }
   }
@@ -182,7 +188,9 @@ export class StageSelectDialogComponent {
     const id = this.selectedMonsterId();
     if (!id) return null;
     const definition = this.monsterDefinition(id);
-    const attrs = getOriginalMonsterAttributes(id);
+    const attrs = this.selectedRow()?.stage.expanded
+      ? getMonsterAttributes(id)
+      : getOriginalMonsterAttributes(id);
     const weaknesses = attrs ? getOriginalElementWeaknesses(attrs.element) : [];
     const resistance = attrs ? getOriginalElementResistance(attrs.element) : null;
     const t = (key: string) => this.i18n.translate(key);
@@ -224,13 +232,17 @@ export class StageSelectDialogComponent {
     return this.monsterDefinition(id)?.sprite ?? STAGE_ENCOUNTERS[id]?.monsterAlias ?? id;
   }
 
-  protected monsterName(id: string): string {
-    return this.monsterDefinition(id)?.name ?? id;
+  protected monsterName(id: string, expanded?: true): string {
+    const name = this.monsterDefinition(id)?.name ?? id;
+    return expanded ? this.i18n.translate(name) : name;
   }
 
   private monsterDefinition(id: string) {
     const encounter = STAGE_ENCOUNTERS[id];
-    return getMonster(encounter?.monsterAlias ?? id) ?? encounter?.monster;
+    const definition = getMonster(encounter?.monsterAlias ?? id) ?? encounter?.monster;
+    const stage = this.selectedRow()?.stage;
+    const stats = stage?.mvp.id === id ? stage.mvp.stats : stage?.minis.find((mini) => mini.id === id)?.stats;
+    return definition && stats ? { ...definition, ...stats } : definition;
   }
 
   protected spawnTime(seconds: number): string {
@@ -257,7 +269,7 @@ export class StageSelectDialogComponent {
   onLaunch(isStory: boolean): void {
     const row = this.selectedRow();
     if (!row || !row.unlock.unlocked || row.unlock.closed) return;
-    if (isStory ? !(row.stage.story || row.stage.storyOnly) : !this.canStartNormal()) return;
+    if (isStory ? !(row.stage.story || row.stage.storyOnly) : !row.stage.map || !this.canStartNormal()) return;
     const preferences = this.difficulty();
     const pending = row.stage.tier >= TIER3_MODIFIER_MIN_STAGE_TIER ? preferences : clearTier3Modifiers(preferences);
     const savedDiff = this.diffRepo.save(pending, true);

@@ -3,6 +3,7 @@ import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, CharacterRepository, normal
 import { DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY } from '@entities/difficulty';
 import { DifficultyRepository } from '@features/difficulty';
 import { RunProgress } from '@features/run-progress';
+import { ExpandedContentSetting } from '@features/settings';
 import { TranslateService, type Locale } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT, createBrowserStorage } from '@shared/lib/storage';
 import { expect, it, vi } from 'vitest';
@@ -56,14 +57,17 @@ function setup(progress: Partial<CharacterV1> = {}) {
 }
 
 it('E1 顯示十二張關卡橫幅，鎖定關卡不能出發且不受上一張橫幅失敗影響', () => {
-  const { root, click } = setup();
+  const { root, click, fixture } = setup();
+  TestBed.inject(ExpandedContentSetting).setEnabled(false);
+  fixture.detectChanges();
   const stageIds = ['prontera', 'sewer', 'sunken', 'byalan', 'payon', 'payon_cave', 'prt_castle', 'geffen',
     'goblin_camp', 'goblin_throne', 'pyramid', 'louyang'];
   const rows = Array.from(root.querySelectorAll('[data-stage]'), (row) => row.getAttribute('data-stage'));
-  expect(rows.sort()).toEqual(stageIds.sort());
+  expect(rows).toEqual(stageIds);
   const banner = () => root.querySelector<HTMLImageElement>('.banner-box img')!;
   banner().dispatchEvent(new Event('error'));
   expect(banner().style.display).toBe('none');
+  click('[data-stage="sewer"]');
   for (const id of stageIds) {
     click('[data-stage="' + id + '"]');
     expect(banner().getAttribute('src')).toBe('assets/stages/' + id + '.jpg');
@@ -73,6 +77,42 @@ it('E1 顯示十二張關卡橫幅，鎖定關卡不能出發且不受上一張�
   expect(root.querySelector('[data-stage="pyramid"].locked')).toBeTruthy();
   expect(root.querySelector('.req-chip.bad')?.textContent).toContain('✗');
   expect(root.querySelector<HTMLButtonElement>('[data-action="depart"]')?.disabled).toBe(true);
+});
+
+it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時更新', async () => {
+  const { fixture, root, click } = setup({ mvpsDefeated: ['goblin_king_t'] });
+  await TestBed.inject(TranslateService).setLocale('zh-TW');
+  const expanded = TestBed.inject(ExpandedContentSetting);
+  expanded.setEnabled(true);
+  fixture.componentRef.setInput('gearScore', 1199);
+  fixture.detectChanges();
+
+  const cards = root.querySelectorAll('[data-stage]');
+  const pyramid = cards[cards.length - 1];
+  expect(pyramid.getAttribute('data-stage')).toBe('pyramid');
+  expect(pyramid.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
+  click('[data-stage="pyramid"]');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('狂暴木乃伊');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('俄塞里斯');
+  expect(root.querySelectorAll('.stg-mob')).toHaveLength(6);
+  click('.stg-mob[aria-label="木乃伊犬"]');
+  expect(root.querySelector('.stg-tags')?.textContent).toContain('不死');
+  const depart = root.querySelector<HTMLButtonElement>('[data-action="depart"]')!;
+  expect(depart.disabled).toBe(true);
+
+  fixture.componentRef.setInput('gearScore', 1200);
+  fixture.detectChanges();
+  expect(depart.disabled).toBe(false);
+  const launched: unknown[] = [];
+  fixture.componentInstance.launched.subscribe((event) => launched.push(event));
+  click('[data-action="depart"]');
+  expect(launched).toEqual([expect.objectContaining({ stageId: 'pyramid', isStory: false })]);
+
+  expanded.setEnabled(false);
+  fixture.detectChanges();
+  expect(root.querySelector('.stg-expanded')).toBeNull();
+  expect(root.querySelectorAll('[data-stage]')[10].getAttribute('data-stage')).toBe('pyramid');
+  expect(depart.textContent?.trim()).toBe('即將推出');
 });
 
 it('E1 點閱新解鎖關卡後清除 NEW 並立即儲存該角色的已讀鍵', () => {

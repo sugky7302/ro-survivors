@@ -50,7 +50,7 @@ import {
 import { DifficultyRepository } from '@features/difficulty';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, type StoryRewardChoice } from '@features/run-progress';
-import { ExpandedContentSetting, MenuAudio } from '@features/settings';
+import { MenuAudio } from '@features/settings';
 import { GameAudio, type BgmId } from '@shared/lib/audio';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { TranslatePipe, TranslateService, type Translator } from '@shared/lib/i18n';
@@ -345,7 +345,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly runs = inject(RunProgress);
   private readonly characters = inject(CharacterRepository);
   private readonly preferences = inject(PlayerPreferencesRepository);
-  private readonly expandedContent = inject(ExpandedContentSetting);
   private readonly translate = inject(TranslateService);
   private readonly audio = inject(MenuAudio);
   private readonly battleSfx = new GameAudio();
@@ -489,7 +488,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const manifest = await fetchAssetManifest();
       if (this.destroyed) return;
       this.manifest = manifest;
-      const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : resolveStageScript(stageId).mapId;
+      const expandedContent = config.expandedContent;
+      const script = resolveStageScript(stageId, expandedContent);
+      const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : script.mapId;
       this.mapId = mapId;
       const mapUrl = resolveManifestMapUrl(manifest, mapId);
       this.minimapUrl = mapUrl ? mapUrl.replace(/map\.json$/, 'minimap.png') : '';
@@ -506,6 +507,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       } else if (isStoryId(stageId)) {
         throw new Error('Missing story terrain');
       }
+      if (!map && script.spawnCell) throw new Error('無法載入遠征地形');
       const canvas = this.canvasRef.nativeElement;
       const size = map ? { width: map.width * CELL_SIZE, height: map.height * CELL_SIZE } : undefined;
       const scene = new BattleScene(canvas, manifest, mapId, size);
@@ -523,11 +525,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const fieldBounds = !story && size && stageId !== 'endless' ? {
         width: size.width,
         height: size.height,
-        spawnX: size.width / 2,
-        spawnY: size.height / 2,
+        spawnX: script.spawnCell ? (script.spawnCell[0] + 0.5) * CELL_SIZE / 2 : size.width / 2,
+        spawnY: script.spawnCell ? (script.spawnCell[1] + 0.5) * CELL_SIZE / 2 : size.height / 2,
         isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
       } : undefined;
-      const expandedContent = this.expandedContent.isEnabled();
       const baseInit: BattleInitConfig = story ? {
         ...config, expandedContent, seed: this.recordSeed, mapBounds: {
           width: story.width, height: story.height, spawnX: story.spawn.x, spawnY: story.spawn.y,

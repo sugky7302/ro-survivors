@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, viewChild } from '@angular/core';
-import { AssetManifestService, getSpriteFrameEntry, loadSpriteAsset } from '@shared/lib/assets';
+import { AssetManifestService, getSpriteFrameEntry, loadSpriteAsset, resolveManifestSpritePath } from '@shared/lib/assets';
 
 @Component({
   selector: 'ro-sprite-preview',
@@ -27,7 +27,7 @@ export class RoSpritePreviewComponent {
       let cancelled = false;
       cleanup(() => { cancelled = true; });
       void this.assets.load().then(async (manifest) => {
-        const path = manifest.sprites[id];
+        const path = resolveManifestSpritePath(manifest, id);
         if (!path || cancelled) return;
         const asset = await loadSpriteAsset(path, 0, base);
         if (cancelled) return;

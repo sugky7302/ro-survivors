@@ -14,4 +14,5 @@ export const RUN_SNAPSHOT_STAGES = [
   { id: 'goblin_throne' },
   { id: 'prt_castle', story: true },
   { id: 'mvp_arena' },
+  { id: 'pyramid' },
 ] as const;

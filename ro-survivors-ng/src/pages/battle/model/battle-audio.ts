@@ -5,6 +5,7 @@
  * - 頭目戰切換 `assets/bgm/boss.mp3` 與恢復原關卡 BGM：`main-B5fPZH1M.js` `@419402`, `@421590`, `@423115`, `@546193`, `@554648`, `@576420`, `@588956`, `@589056`, `@636520`, `@641873`
  */
 
+import { getStageById } from '@entities/stage';
 import type { BgmId } from '@shared/lib/audio';
 
 /** 原作各關卡對應 BGM ID（對應 `assets/bgm/<id>.mp3`）。 */
@@ -21,14 +22,14 @@ export const STAGE_BGM_MAP: Readonly<Record<string, BgmId>> = {
   goblin_camp: 'geffen',
   goblin_throne: 'geffen',
   prt_castle: 'prontera',
-  pyramid: 'glast',
   endless: 'endless',
   mvp_arena: 'endless',
 };
 
 /** 取得關卡預設戰鬥背景音樂。 */
 export function stageBgmId(stageId: string): BgmId {
-  return Object.hasOwn(STAGE_BGM_MAP, stageId) ? STAGE_BGM_MAP[stageId] : 'field';
+  return getStageById(stageId, true)?.bgm
+    ?? (Object.hasOwn(STAGE_BGM_MAP, stageId) ? STAGE_BGM_MAP[stageId] : 'field');
 }
 
 export interface BattleBgmContext {

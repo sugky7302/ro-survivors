@@ -29,6 +29,7 @@ export {
   resolveManifestItemArtUrl,
   resolveManifestItemIconUrl,
   resolveManifestMapUrl,
+  resolveManifestSpritePath,
   resolveManifestSoundUrl,
   resolveRunItemIconUrl,
   resolveStageBannerUrl,

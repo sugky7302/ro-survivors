@@ -470,7 +470,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.petSpeech = createPetSpeechState();
     this.difficulty = normalizeDifficulty({ ...config.difficulty });
 
-    const script = resolveStageScript(config.stageId);
+    const script = resolveStageScript(config.stageId, this.expandedContent);
     this.waveState = createWaveSpawnerState(script, this.difficulty);
     if (script.stageId === 'louyang' && !config.isStory) {
       this.waveState.festivalRare = festivalRareAtStart(this.seed, config.useIncense === true);
@@ -1854,6 +1854,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const boss = createRuntimeMonster({
         id: this.nextEntityId++,
         defId,
+        stats: this.waveState.script.bosses.find(({ id }) => id === defId)?.stats,
         x: typeof b['x'] === 'number' ? b['x'] : this.playerX + 320,
         y: typeof b['y'] === 'number' ? b['y'] : this.playerY,
         elapsedSec: snap.time,

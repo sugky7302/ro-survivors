@@ -160,7 +160,7 @@ export function resolveBattleAreaName(
   mapId: string,
   translate: TranslateFn,
 ): string {
-  const key = getStageById(stageId)?.name ?? getSpecialStageById(stageId)?.name ?? mapId;
+  const key = getStageById(stageId, true)?.name ?? getSpecialStageById(stageId)?.name ?? mapId;
   return translate(key);
 }
 

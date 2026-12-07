@@ -29,6 +29,8 @@ export interface TerrainMetadata {
   minimap: string;
   collision?: TerrainCollision;
   models?: string;
+  texturedWalls?: boolean;
+  clipWaterToTerrain?: boolean;
   center?: readonly [number, number];
   themes?: readonly TerrainThemeEntry[];
 }
@@ -280,15 +282,15 @@ export class TerrainRenderer {
 
   dispose(): void {
     this.disposed = true;
+    const materials = new Set<THREE.Material>();
     for (const object of this.owned) {
       object.parent?.remove(object);
       if (object instanceof THREE.Mesh) {
         object.geometry.dispose();
-        const material = object.material;
-        if (Array.isArray(material)) material.forEach((m) => m.dispose());
-        else material.dispose();
+        for (const material of [object.material].flat()) materials.add(material);
       }
     }
+    for (const material of materials) material.dispose();
     this.owned.length = 0;
   }
 
@@ -454,8 +456,13 @@ export class TerrainRenderer {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(decoded.positions, 3));
     geometry.setIndex(decoded.indices);
-    geometry.computeVertexNormals();
-    const material = new THREE.MeshLambertMaterial({ color: 0x8a8a7a });
+    const floorMaterial = this.metadata?.texturedWalls ? this.floorMaterial : null;
+    if (floorMaterial) {
+      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(decoded.uvs, 2));
+    } else {
+      geometry.computeVertexNormals();
+    }
+    const material = floorMaterial ?? new THREE.MeshLambertMaterial({ color: 0x8a8a7a });
     const mesh = new THREE.Mesh(geometry, material);
     this.scene.add(mesh);
     this.owned.push(mesh);
@@ -576,25 +583,76 @@ export class TerrainRenderer {
 
   private async buildWater(spec: WaterSpec | undefined, map: TerrainMetadata): Promise<void> {
     if (!spec || spec.frames === undefined || spec.frames <= 0) return;
-    const frames = spec.frames;
     const level = -(spec.level ?? 0) * this.heightScale;
-    this.waterFrameInterval = spec.animSpeed && spec.animSpeed > 0 ? 1 / spec.animSpeed : 1 / 3;
-    const paths: string[] = [];
-    for (let frame = 0; frame < frames; frame += 1) paths.push(`${this.mapRoot}water/w${frame}.jpg`);
-    const images = await Promise.all(paths.map((path) => loadImage(path)));
-    if (this.disposed) return;
-    this.waterFrames = images.map((image) => imageToTexture(image));
-
     const width = map.width * CELL_SIZE;
     const height = map.height * CELL_SIZE;
-    const geometry = new THREE.PlaneGeometry(width, height);
-    geometry.rotateX(-Math.PI / 2);
-    const material = new THREE.MeshBasicMaterial({ map: this.waterFrames[0], transparent: true, opacity: 0.85 });
+    const clipped = map.clipWaterToTerrain === true;
+    const geometry = clipped
+      ? this.createWaterSurface(map.width, (spec.level ?? 0) - (spec.waveHeight ?? 0) - 1)
+      : new THREE.PlaneGeometry(width, height).rotateX(-Math.PI / 2);
+    if (!geometry) return;
+    this.waterFrameInterval = clipped ? 1 / 12 : 1 / (spec.animSpeed && spec.animSpeed > 0 ? spec.animSpeed : 3);
+    const frames = spec.frames;
+    const paths: string[] = [];
+    for (let frame = 0; frame < frames; frame += 1) paths.push(`${this.mapRoot}water/w${frame}.jpg`);
+    let images: HTMLImageElement[];
+    try {
+      images = await Promise.all(paths.map(loadImage));
+    } catch (error) {
+      geometry.dispose();
+      throw error;
+    }
+    if (this.disposed) {
+      geometry.dispose();
+      return;
+    }
+    this.waterFrames = images.map((image) => {
+      const texture = imageToTexture(image);
+      if (clipped) texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      return texture;
+    });
+
+    const material = new THREE.MeshBasicMaterial({
+      map: this.waterFrames[0], transparent: true, opacity: clipped ? 0.62 : 0.85,
+      depthWrite: !clipped,
+    });
     const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(this.mapOffsetX + width / 2, level, this.mapOffsetY + height / 2);
+    mesh.position.set(
+      this.mapOffsetX + (clipped ? 0 : width / 2),
+      level,
+      this.mapOffsetY + (clipped ? 0 : height / 2),
+    );
     this.scene.add(mesh);
     this.owned.push(mesh);
     this.waterMesh = mesh;
+  }
+
+  /** 只為有效地格中達到水位的地面建立水面。 */
+  private createWaterSurface(columns: number, threshold: number): THREE.BufferGeometry | null {
+    const heights = this.heights;
+    if (!heights) return null;
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+    for (const cell of this.floorCellIndices) {
+      const offset = cell * 4;
+      const deepest = Math.max(heights[offset], heights[offset + 1], heights[offset + 2], heights[offset + 3]);
+      if (!Number.isFinite(deepest) || deepest < threshold) continue;
+      const column = cell % columns;
+      const row = Math.floor(cell / columns);
+      const start = positions.length / 3;
+      for (const [x, z] of [[column, row], [column + 1, row], [column, row + 1], [column + 1, row + 1]]) {
+        positions.push(x * CELL_SIZE, 0, z * CELL_SIZE);
+        uvs.push(x / 4, z / 4);
+      }
+      indices.push(start, start + 2, start + 1, start + 1, start + 2, start + 3);
+    }
+    if (!indices.length) return null;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    return geometry;
   }
 }
 

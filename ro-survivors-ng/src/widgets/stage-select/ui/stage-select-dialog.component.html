@@ -6,16 +6,17 @@
     </div>
     <nav class="stg-list" [attr.aria-label]="'Expediciones' | translate">
       @for (row of stageRows(); track row.stage.id) {
-        <button type="button" class="stg-card" [class.sel]="selectedIndex() === row.index"
+        <button type="button" class="stg-card" [class.sel]="selectedRow()?.stage.id === row.stage.id"
           [class.locked]="!row.unlock.unlocked" [class.cleared]="row.unlock.cleared"
-          [attr.aria-current]="selectedIndex() === row.index ? 'true' : null"
+          [attr.aria-current]="selectedRow()?.stage.id === row.stage.id ? 'true' : null"
           [attr.data-stage]="row.stage.id" (click)="selectStage(row.index)">
           <span class="stg-face">
             <ro-sprite-preview [sprite]="monsterSprite(row.stage.mvp.id)" />
           </span>
           <span class="stg-card-info">
             <b>{{ row.stage.name | translate }}</b>
-            <small>MVP {{ monsterName(row.stage.mvp.id) }}</small>
+            @if (row.stage.expanded) { <small class="stg-expanded">{{ 'Ampliado' | translate }}</small> }
+            <small>MVP {{ monsterName(row.stage.mvp.id, row.stage.expanded) }}</small>
           </span>
           <span class="stg-lv">{{ 'Nv {n}' | translate: { n: row.stage.levels } }}</span>
           <span class="stg-state">{{ stateKey(row) | translate }}</span>
@@ -38,9 +39,12 @@
         <ro-sprite-preview class="stg-banner-mvp" [sprite]="monsterSprite(row.stage.mvp.id)" [width]="144" [height]="166" />
         <div class="stg-banner-text banner-overlay">
           <h3>{{ row.stage.name | translate }}</h3>
-          <p>{{ row.stage.place | translate }} · {{ 'MVP' | translate }} {{ monsterName(row.stage.mvp.id) }}</p>
+          <p>{{ row.stage.place | translate }} · {{ 'MVP' | translate }} {{ monsterName(row.stage.mvp.id, row.stage.expanded) }}</p>
         </div>
       </div>
+      @if (row.stage.description; as description) {
+        <p class="stg-sec">{{ description | translate }}</p>
+      }
 
       <section class="stg-sec">
         <h4>{{ 'Jefes' | translate }}</h4>
@@ -50,7 +54,7 @@
               [attr.aria-pressed]="selectedMonster()?.id === boss.id"
               (click)="selectMonster(boss.id)">
               <ro-sprite-preview class="stg-boss-face" [sprite]="monsterSprite(boss.id)" [width]="62" [height]="62" />
-              <span><b>{{ monsterName(boss.id) }}</b>
+              <span><b>{{ monsterName(boss.id, row.stage.expanded) }}</b>
                 <small>{{ boss.mvp ? 'MVP' : 'Mini' }}@if (boss.t != null) { · {{ 'min' | translate }} {{ spawnTime(boss.t) }} }</small>
               </span>
             </button>
@@ -62,8 +66,8 @@
         <h4>{{ 'Monstruos' | translate }}</h4>
         <div class="stg-mobs">
           @for (mobId of row.stage.monsters; track mobId) {
-            <button type="button" [attr.aria-label]="monsterName(mobId)"
-              [title]="monsterName(mobId)" [attr.aria-pressed]="selectedMonster()?.id === mobId"
+            <button type="button" [attr.aria-label]="monsterName(mobId, row.stage.expanded)"
+              [title]="monsterName(mobId, row.stage.expanded)" [attr.aria-pressed]="selectedMonster()?.id === mobId"
               class="stg-mob" (click)="selectMonster(mobId)">
               <ro-sprite-preview [sprite]="monsterSprite(mobId)" [width]="35" [height]="35" />
             </button>
@@ -75,7 +79,7 @@
         <section class="stg-sec stg-monster-detail" aria-live="polite">
           <div class="stg-monster-heading">
             <ro-sprite-preview [sprite]="monsterSprite(mob.id)" />
-            <div><h4>{{ monsterName(mob.id) }}</h4>
+            <div><h4>{{ monsterName(mob.id, row.stage.expanded) }}</h4>
               @if (mob.definition; as stats) {
                 <span>{{ 'Nv {n}' | translate: { n: stats.level } }} · {{ 'HP' | translate }} {{ stats.hp }} ·
                   {{ 'Daño' | translate }} {{ stats.damage }} · {{ 'EXP' | translate }} {{ stats.exp }}</span>

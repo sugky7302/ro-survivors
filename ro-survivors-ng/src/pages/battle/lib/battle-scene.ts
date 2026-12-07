@@ -20,6 +20,7 @@ import {
   resolveManifestIconUrl,
   resolveManifestItemIconUrl,
   resolveManifestMapUrl,
+  resolveManifestSpritePath,
   selectEquipmentAttackAction,
   type AssetManifest,
   type PaperdollEquipmentAssets,
@@ -792,7 +793,7 @@ export class BattleScene {
   private async ensureMonsterAsset(spriteId: string): Promise<SpriteAsset | undefined> {
     const existing = this.monsterAssets.get(spriteId);
     if (existing) return existing;
-    const path = this.manifest.sprites[spriteId];
+    const path = resolveManifestSpritePath(this.manifest, spriteId);
     if (!path) return undefined;
     const asset = await loadSpriteAsset(path);
     this.monsterAssets.set(spriteId, asset);

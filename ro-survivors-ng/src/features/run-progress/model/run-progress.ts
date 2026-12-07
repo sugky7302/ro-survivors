@@ -88,7 +88,7 @@ export class RunProgress {
     if (!savedCharacter) return;
 
     const stage = rewards.stage;
-    const stageFinalBoss = stage ? (getStageById(stage) ?? getSpecialStageById(stage))?.mvp?.id : undefined;
+    const stageFinalBoss = stage ? (getStageById(stage, true) ?? getSpecialStageById(stage))?.mvp?.id : undefined;
     const character = settleCharacterRun(normalizeCharacter(savedCharacter), {
       ...rewards, stageFinalBoss, countMvps: stage !== 'sunken_story' && stage !== 'mvp_arena',
     });

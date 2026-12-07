@@ -8,6 +8,7 @@
   background: var(--ro-panel-2);
 }
 .stg-gs b { color: var(--ro-blue-3); }
+.stg-card-info .stg-expanded { color: var(--ro-blue-3); font-weight: 800; }
 .stg-lv { position: absolute; left: 7px; bottom: 6px; }
 .stg-state {
   justify-self: start;

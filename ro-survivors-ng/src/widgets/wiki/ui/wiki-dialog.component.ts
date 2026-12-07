@@ -38,8 +38,10 @@ import {
   type JewelColor,
 } from '@entities/jewel';
 import { getMonster } from '@entities/monster';
+import { getStageById, listStages, type StageDefinition } from '@entities/stage';
 import { TALENT_POINTS_PER_ROW } from '@entities/talent';
 import { PET_ACCESSORY_MULTIPLIER, PET_ACCESSORY_PRICE, PET_EGG_DROP_CHANCE, PET_EVOLUTION_KILLS, PET_INTIMACY_TIERS, type PetBonus } from '@entities/pet';
+import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
 import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
@@ -423,13 +425,16 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                 <div class="wk-tip info">{{ 'En los stages normales salen todos sus monstruos desde el primer minuto, mezclados, con la vida, el daño y la EXP que tocan a esa altura de la partida: no hace falta esperar al final para cazar a los últimos (ni sus cartas). Las historias y la Endless Tower van por oleadas.' | translate }}</div>
               </section>
               <div class="wk-stages">
-                @for (stage of wikiStages; track stage.id; let index = $index) {
+                @for (stage of wikiStages(); track stage.id; let index = $index) {
                   <article class="wk-stage" [class.soon]="!stage.map" [style.background-image]="bannerArt(stage.id)">
                     <div class="wk-stage-top">
                       <span>Lv {{ stage.levels }}</span>
                       <span>Tier {{ stage.tier }}</span>
                       @if (stage.story || stage.storyOnly) {
                         <span>{{ 'Historia' | translate }}</span>
+                      }
+                      @if (stage.expanded) {
+                        <span>{{ 'Ampliado' | translate }}</span>
                       }
                       @if (!stage.map) {
                         <span>{{ 'Próximamente' | translate }}</span>
@@ -451,7 +456,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                         }
                       </div>
                       <div class="wk-stage-row">
-                        @if (wikiStages[index - 1]; as previous) {
+                        @if (previousWikiStage(stage, index); as previous) {
                           <span>{{ 'MVP de {0}' | translate: { '0': (previous.name | translate) } }}</span>
                         }
                         @if (stage.gsMin) {
@@ -652,7 +657,14 @@ export class WikiDialogComponent {
     0: this.data.firstJobs.filter(({ tier }) => tier !== 'extended').reduce((count, job) =>
       count + 1 + this.data.secondJobsOf(job.id).reduce((sum, promotion) => sum + (promotion.nameF ? 2 : 1), 0), 0),
   };
-  protected readonly wikiStages = this.data.stages.filter((stage) => !stage.season);
+  private readonly expandedContent = inject(ExpandedContentSetting);
+  protected readonly wikiStages = computed(() => listStages(this.expandedContent.enabled()).filter(({ season }) => !season));
+
+  protected previousWikiStage(stage: StageDefinition, index: number): StageDefinition | undefined {
+    return stage.prerequisiteStageId
+      ? getStageById(stage.prerequisiteStageId, this.expandedContent.enabled())
+      : this.wikiStages()[index - 1];
+  }
 
   /** 原作 start 章節（Cómo se juega）的步驟卡（icon + 標題 key + 說明 key）。 */
   readonly startCards = [    { icon: '🏰', title: 'La plaza', desc: 'Prontera es tu base. Aquí hablas con los NPCs, repartes stats y talentos, equipas lo que has conseguido.' },

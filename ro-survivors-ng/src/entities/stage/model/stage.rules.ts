@@ -10,6 +10,7 @@ import {
   STAGES,
   STAGES_SEEN_KEY_PREFIX,
 } from './data/stages.data';
+import { EXPANDED_STAGES } from './data/expanded-stages.data';
 import type {
   SpecialStageDefinition,
   StageDefinition,
@@ -18,14 +19,25 @@ import type {
   StageUnlockStatus,
 } from './types';
 
+const expandedStageIds = new Set(EXPANDED_STAGES.map(({ id }) => id));
+const stagesWithExpansion = [
+  ...STAGES.filter(({ id }) => !expandedStageIds.has(id)),
+  ...EXPANDED_STAGES,
+];
+
+/** 依擴充內容設定取得可列出的關卡。擴充版會取代相同 ID 的原作預告。 */
+export function listStages(expandedContent = false): readonly StageDefinition[] {
+  return expandedContent ? stagesWithExpansion : STAGES;
+}
+
 /** 依關卡 ID 查詢一般／季節關卡定義 */
-export function getStageById(stageId: string): StageDefinition | undefined {
-  return STAGES.find((stage) => stage.id === stageId);
+export function getStageById(stageId: string, expandedContent = false): StageDefinition | undefined {
+  return listStages(expandedContent).find((stage) => stage.id === stageId);
 }
 
 /** 依關卡 ID 查詢索引位置（找不到回傳 -1） */
-export function getStageIndexById(stageId: string): number {
-  return STAGES.findIndex((stage) => stage.id === stageId);
+export function getStageIndexById(stageId: string, expandedContent = false): number {
+  return listStages(expandedContent).findIndex((stage) => stage.id === stageId);
 }
 
 /** 依 ID 查詢劇情或特殊模式關卡（sunken_story / endless / mvp_arena） */
@@ -37,7 +49,7 @@ export function getSpecialStageById(stageId: string): SpecialStageDefinition | u
 export function getStageDisplayName(stageId: string = 'prontera'): string {
   const special = SPECIAL_STAGES[stageId];
   if (special) return special.name;
-  const stage = STAGES.find((entry) => entry.id === stageId);
+  const stage = getStageById(stageId, true);
   if (stage) return stage.name;
   const byStory = STAGES.find((entry) => entry.story === stageId);
   if (byStory) return `${byStory.name}（劇情）`;
@@ -60,18 +72,23 @@ export function hasDefeatedMvp(mvpsDefeated: readonly string[], mvpId: string): 
 export function evaluateStageUnlock(
   progress: StageUnlockProgressInput,
   stageIndex: number,
+  expandedContent = false,
 ): StageUnlockStatus | null {
-  const stage = STAGES[stageIndex];
+  const stages = listStages(expandedContent);
+  const stage = stages[stageIndex];
   if (!stage) return null;
 
   const defeated = progress.mvpsDefeated ?? [];
   const clearedStages = progress.stagesCleared ?? [];
 
   let prevIdx = stageIndex - 1;
-  while (prevIdx >= 0 && STAGES[prevIdx]?.season) {
+  while (prevIdx >= 0 && stages[prevIdx]?.season) {
     prevIdx--;
   }
-  const needMvpStage = stage.season || prevIdx < 0 ? null : (STAGES[prevIdx] ?? null);
+  const previous = stage.prerequisiteStageId
+    ? getStageById(stage.prerequisiteStageId, expandedContent)
+    : stages[prevIdx];
+  const needMvpStage = stage.season ? null : previous ?? null;
   const mvpOk = !needMvpStage || hasDefeatedMvp(defeated, needMvpStage.mvp.id);
   const gsOk = progress.gearScore >= stage.gsMin;
   const jobOk = !stage.jobLvMin || progress.jobLevel >= stage.jobLvMin;
@@ -94,14 +111,15 @@ export function evaluateStageUnlock(
 export function evaluateStageUnlockById(
   progress: StageUnlockProgressInput,
   stageId: string,
+  expandedContent = false,
 ): StageUnlockStatus | null {
-  const idx = getStageIndexById(stageId);
-  return idx >= 0 ? evaluateStageUnlock(progress, idx) : null;
+  const idx = getStageIndexById(stageId, expandedContent);
+  return idx >= 0 ? evaluateStageUnlock(progress, idx, expandedContent) : null;
 }
 
 /** 取得關卡建議最高等級（對應 bundle Ch，預設 10） */
 export function getStageMaxLevel(stageId: string): number {
-  const stage = STAGES.find((entry) => entry.id === stageId || entry.story === stageId);
+  const stage = stagesWithExpansion.find((entry) => entry.id === stageId || entry.story === stageId);
   const matches = stage?.levels.match(/\d+/g);
   const last = matches ? matches[matches.length - 1] : undefined;
   return last ? Number(last) : 10;
@@ -109,7 +127,7 @@ export function getStageMaxLevel(stageId: string): number {
 
 /** 取得關卡階級 Tier 1..3（對應 bundle xn，預設 1） */
 export function getStageTier(stageId: string): StageTier {
-  const stage = STAGES.find((entry) => entry.id === stageId || entry.story === stageId);
+  const stage = stagesWithExpansion.find((entry) => entry.id === stageId || entry.story === stageId);
   return stage?.tier ?? 1;
 }
 
@@ -126,7 +144,7 @@ export function getStagesSeenStorageKey(charId: string): string {
 /** 驗證並去重已看過的關卡 ID 清單 */
 export function normalizeSeenStages(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
-  const validIds = new Set(STAGES.map((stage) => stage.id));
+  const validIds = new Set(stagesWithExpansion.map((stage) => stage.id));
   const seen = new Set<string>();
   for (const item of raw) {
     if (typeof item === 'string' && validIds.has(item)) {
