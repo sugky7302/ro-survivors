@@ -49,7 +49,7 @@ import {
 import { DifficultyRepository } from '@features/difficulty';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, type StoryRewardChoice } from '@features/run-progress';
-import { MenuAudio } from '@features/settings';
+import { ExpandedContentSetting, MenuAudio } from '@features/settings';
 import { GameAudio, type BgmId } from '@shared/lib/audio';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { TranslatePipe, TranslateService, type Translator } from '@shared/lib/i18n';
@@ -344,6 +344,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly runs = inject(RunProgress);
   private readonly characters = inject(CharacterRepository);
   private readonly preferences = inject(PlayerPreferencesRepository);
+  private readonly expandedContent = inject(ExpandedContentSetting);
   private readonly translate = inject(TranslateService);
   private readonly audio = inject(MenuAudio);
   private readonly battleSfx = new GameAudio();
@@ -525,27 +526,32 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         spawnY: size.height / 2,
         isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
       } : undefined;
+      const expandedContent = this.expandedContent.isEnabled();
       const baseInit: BattleInitConfig = story ? {
-        ...config, seed: this.recordSeed, mapBounds: {
+        ...config, expandedContent, seed: this.recordSeed, mapBounds: {
           width: story.width, height: story.height, spawnX: story.spawn.x, spawnY: story.spawn.y,
           isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
         },
       } : replay ? {
         ...config,
+        expandedContent,
         towerStartFloor: replay.startFloor,
         towerMaxFloor: replay.maxFloor,
         seed: replay.seed,
         rng: createDeterministicRng(replay.seed),
       } : stageId === 'endless' ? {
         ...config,
+        expandedContent,
         seed: this.recordSeed,
         rng: createDeterministicRng(this.recordSeed),
       } : fieldBounds ? {
         ...config,
+        expandedContent,
         seed: this.recordSeed,
         mapBounds: fieldBounds,
       } : {
         ...config,
+        expandedContent,
         seed: this.recordSeed,
       };
       this.baseInitConfig = baseInit;

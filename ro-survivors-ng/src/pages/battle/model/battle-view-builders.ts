@@ -7,7 +7,13 @@
  * - 稀有掉落揭曉：`main-B5fPZH1M.js` `nextReveal()`
  */
 
-import { getCardArtworkId, getCardById } from '@entities/card';
+import {
+  getCardArtworkId,
+  getCardArtworkPath,
+  getCardById,
+  getExpandedCardById,
+  isExpandedCard,
+} from '@entities/card';
 import { formatItemDisplayName, getEquipmentById, getRarityByIndex, type GearAffix } from '@entities/item';
 import { lookupItemName } from '@shared/lib/i18n/item-names';
 import {
@@ -348,16 +354,27 @@ export function buildDropRevealItemView(
   locale: 'es' | 'en' | 'zh-TW' | 'pt-BR' | 'ja' = 'es',
 ): DropRevealItemView {
   if (event.kind === 'card') {
-    const card = getCardById(event.itemId);
+    const baseCard = getCardById(event.itemId);
+    const expandedCard = baseCard ? undefined : getExpandedCardById(event.itemId);
+    const card = baseCard ?? expandedCard;
     const nameKey = card?.name ?? manifest?.cards[String(event.itemId)]?.name ?? `#${event.itemId}`;
-    const artworkId = getCardArtworkId(event.itemId);
-    const artUrl = manifest
-      ? (resolveManifestCardImageUrl(manifest, artworkId) ?? undefined)
-      : undefined;
+    const artUrl = expandedCard
+      ? getCardArtworkPath(event.itemId)
+      : manifest
+        ? (resolveManifestCardImageUrl(manifest, getCardArtworkId(event.itemId)) ?? undefined)
+        : undefined;
     const iconUrl = manifest
       ? (resolveManifestIconUrl(manifest, 'card') ?? undefined)
       : undefined;
-    const details = card?.bonuses.map((bonus) => ({ key: bonus.text })) ?? [];
+    const details = [
+      ...(card?.bonuses.map((bonus) => ({ key: bonus.text })) ?? []),
+      ...(expandedCard?.attackModifiers ?? [])
+        .filter((m): m is typeof m & { readonly text: string } => Boolean(m.text))
+        .map((m) => ({ key: m.text })),
+      ...(expandedCard?.defenseModifiers ?? [])
+        .filter((m): m is typeof m & { readonly text: string } => Boolean(m.text))
+        .map((m) => ({ key: m.text })),
+    ];
     return {
       id: event.id,
       nameKey,
@@ -449,11 +466,15 @@ export function buildSummaryLootItems(
   }
 
   for (const cardId of summary.lootCards) {
-    const rawName =
-      getCardById(cardId)?.name ?? manifest?.cards[String(cardId)]?.name ?? `#${cardId}`;
-    const icon = manifest
-      ? (resolveManifestCardImageUrl(manifest, cardId) ?? resolveManifestIconUrl(manifest, 'card') ?? '')
-      : '';
+    const card = getCardById(cardId) ?? getExpandedCardById(cardId);
+    const rawName = card?.name ?? manifest?.cards[String(cardId)]?.name ?? `#${cardId}`;
+    const icon = isExpandedCard(cardId)
+      ? getCardArtworkPath(cardId)
+      : manifest
+        ? (resolveManifestCardImageUrl(manifest, getCardArtworkId(cardId)) ??
+          resolveManifestIconUrl(manifest, 'card') ??
+          '')
+        : '';
     cards.push({
       icon,
       title: lookupItemName(rawName, locale),

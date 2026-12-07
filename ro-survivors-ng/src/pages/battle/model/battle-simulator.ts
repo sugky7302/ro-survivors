@@ -419,9 +419,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private lastIceBurstShakeMs = -Infinity;
   private summary: BattleSummary | null = null;
   private endless: MutableEndlessState | null = null;
+  private expandedContent = false;
 
   init(config: BattleInitConfig): BattleState {
     this.config = config;
+    this.expandedContent = Boolean(config.expandedContent);
     this.seed = config.seed ?? 0;
     this.rng = config.rng ?? createMulberry32(this.seed);
     this.bossAttacks.reset(this.seed);
@@ -1503,6 +1505,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           : {}),
         nextEliteAt: this.waveState.nextEliteAtSec,
         difficulty: { ...this.difficulty },
+        expandedContent: this.expandedContent,
         perks: {
           left: { ...this.perksLeft },
           banished: [...this.banishedIds],
@@ -1559,6 +1562,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...config,
       stageId: snap.stage,
       difficulty: restoredDifficulty,
+      expandedContent:
+        typeof snap.expandedContent === 'boolean'
+          ? snap.expandedContent
+          : Boolean(config.expandedContent),
     });
 
     this.elapsedMs = Math.max(0, snap.time * 1000);
@@ -1801,6 +1808,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       runItems: this.toItemKeyedRunItems(),
       agiDexBuff: this.getBuffSnapshot().agiDex,
       easyMode: this.difficulty.easy === 1,
+      expandedContent: this.expandedContent,
     });
     const baseStats = this.endless
       ? applyTowerUpgradesToStats(computed.stats, this.endless.towerUps)
@@ -2918,6 +2926,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       monsterIsBoss: monster.tier !== 'normal',
       monsterIsElite: monster.elite,
       monsterStatuses: monster.statuses,
+      expandedContent: this.expandedContent,
+      expandedCardAttackModifiers: this.loadout.expandedAttackModifiers,
       rng: this.rng,
     });
 
@@ -3220,6 +3230,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       extraGemChance: this.stats.extraGemChance,
       potionDropMult: this.stats.potionDropMult,
       zenyMult: this.stats.zenyMult,
+      expandedContent: this.expandedContent,
       rng: this.rng,
       nextPickupId: () => this.nextEntityId++,
     });
@@ -3371,6 +3382,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stats: this.stats,
       buffs,
       shield: this.shield,
+      expandedContent: this.expandedContent,
+      attackerDefId: attacker?.defId,
+      expandedCardDefenseModifiers: this.loadout.expandedDefenseModifiers,
       rng: this.rng,
     });
 

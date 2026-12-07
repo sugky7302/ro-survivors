@@ -4,7 +4,13 @@
  * 每個常數旁皆標註來源識別名稱以利查驗。
  */
 
-import { getOriginalMonsterAttributes } from '@entities/monster';
+import {
+  MONSTER_ELEMENTS,
+  elementMultiplier,
+  getMonsterAttributes,
+  getOriginalMonsterAttributes,
+  type MonsterElement,
+} from '@entities/monster';
 import type { BattleSkillModDelta } from './battle-state';
 
 // ── 固定模擬步長與物理邊界 ──────────────────────────────────────────────────
@@ -449,8 +455,27 @@ export function computeRarityWeights(
   return weights;
 }
 
-/** 依屬性與怪物 ID 查詢屬性相剋倍率（main `wS` @468591；非擴充模式統一由 @entities/monster 查詢原作 jr） */
-export function elementalMultiplier(attackElement: string, monsterDefId: string): number {
+const VALID_MONSTER_ELEMENTS: ReadonlySet<string> = new Set(MONSTER_ELEMENTS);
+
+/**
+ * 依攻擊屬性與怪物 ID 查詢屬性相剋倍率：
+ * - 非擴充模式（`expandedContent = false`）：維持原作 `wS`（`main-B5fPZH1M.js` `@468591`：`1.5× / 0.75× / 1×`，`ink_snake`／`ink_serpent` 為 `1`）。
+ * - 擴充模式（`expandedContent = true`）：改用 `@entities/monster` 的 RO 10×10×4 相剋表與怪物屬性等級。
+ */
+export function elementalMultiplier(
+  attackElement: string,
+  monsterDefId: string,
+  expandedContent = false,
+): number {
+  if (expandedContent) {
+    const info = getMonsterAttributes(monsterDefId) ?? getOriginalMonsterAttributes(monsterDefId);
+    if (!info) return 1;
+    const attackEl: MonsterElement =
+      attackElement && VALID_MONSTER_ELEMENTS.has(attackElement)
+        ? (attackElement as MonsterElement)
+        : 'neutral';
+    return elementMultiplier(attackEl, info.element, info.elementLevel);
+  }
   if (!attackElement || attackElement === 'neutral') return 1;
   const info = getOriginalMonsterAttributes(monsterDefId);
   if (!info) return 1;

@@ -8,7 +8,14 @@
 import type { AccountStash, GearInstance } from '@entities/account-stash';
 import type { AchievementProgress, PerkId } from '@entities/achievement';
 import { activeAchievementPerks } from '@entities/achievement';
-import { getCardById } from '@entities/card';
+import {
+  EXPANDED_CARD_CATALOG,
+  collectExpandedCardModifiers,
+  getCardById,
+  getExpandedCardById,
+  type CardAttackModifier,
+  type CardDefenseModifier,
+} from '@entities/card';
 import type { Character } from '@entities/character';
 import {
   BASIC_ATTACK_SKILL_ID,
@@ -120,6 +127,9 @@ export interface BattleLoadoutSummary {
   readonly learnedSkills: readonly string[];
   readonly startSkills: readonly TalentStartSkill[];
   readonly perks: Readonly<Record<PerkId, number>>;
+  /** 擴充模式（expandedContent=true）下由已穿戴裝備卡片彙整之種族／屬性／體型攻防修正；非擴充模式恆為空。 */
+  readonly expandedAttackModifiers: readonly CardAttackModifier[];
+  readonly expandedDefenseModifiers: readonly CardDefenseModifier[];
 }
 
 /** 完整計算結果：公開 BattlePlayerStats + 內部衍生倍率 + 戰前配置 */
@@ -141,6 +151,8 @@ export interface ComputeStatsInput {
   readonly runItems: Readonly<Record<string, { readonly stacks: number; readonly vals: readonly number[] }>>;
   readonly agiDexBuff?: number;
   readonly easyMode?: boolean;
+  /** 是否啟用擴充內容（預設 false，非擴充模式忽略擴充卡片）。 */
+  readonly expandedContent?: boolean;
 }
 
 interface MutableStats {
@@ -663,6 +675,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
 
   // 3. 裝備基礎值、精煉、靜態詞條、稀有隱性、詞綴、卡片、寶石
   const jobLineage = getJobLineage(activeJobId);
+  const equippedCardIds: number[] = [];
   for (const { instance } of equipped) {
     const def = getEquipmentById(instance.itemId);
     if (!def) continue;
@@ -687,10 +700,12 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       getOrCreateSkillMod(skillMods, key).dmg += sa.dmg;
     }
 
-    // 3e. 鑲嵌卡片
+    // 3e. 鑲嵌卡片（非擴充模式僅讀原作 CARD_CATALOG；擴充模式一併讀取 EXPANDED_CARD_CATALOG）
     for (const cardId of instance.cards) {
       if (!cardId) continue;
-      const card = getCardById(cardId);
+      equippedCardIds.push(cardId);
+      const card =
+        getCardById(cardId) ?? (input.expandedContent ? getExpandedCardById(cardId) : undefined);
       if (!card) continue;
       for (const bonus of card.bonuses) {
         for (const eff of bonus.effects) {
@@ -1062,6 +1077,15 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     skillHitMods,
   };
 
+  const {
+    attackModifiers: expandedAttackModifiers,
+    defenseModifiers: expandedDefenseModifiers,
+  } = collectExpandedCardModifiers(
+    equippedCardIds,
+    EXPANDED_CARD_CATALOG,
+    Boolean(input.expandedContent),
+  );
+
   const loadout: BattleLoadoutSummary = {
     weaponItemId: weaponEntry?.instance.itemId,
     weaponType,
@@ -1071,6 +1095,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     learnedSkills,
     startSkills,
     perks: resolvePerks(input.achievementProgress, input.activePerks),
+    expandedAttackModifiers,
+    expandedDefenseModifiers,
   };
 
   return { stats: publicStats, derived, loadout };

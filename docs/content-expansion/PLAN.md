@@ -34,8 +34,8 @@
 
 | 階段 | 內容 | 依賴 |
 |---|---|---|
-| E1 屬性等級與相剋表 | 已完成資料與純規則（72a8825）：屬性等級、RO 10×10×4 相剋表、武器體型修正。下一步：把三份 `jr` 資料合一到 `entities/monster`，再在 `expandedContent` 開啟時接到傷害流程。 | 無 |
-| E2 卡片與裝備 | 加入依種族、屬性與體型生效的卡片效果（例如對某種族傷害增加、某屬性傷害減少），使用未用的卡片圖。加入屬性武器。 | E1 |
+| E1 屬性等級與相剋表 | 已完成資料、純規則、`jr` 合一並於 `expandedContent` 開啟時接入戰鬥傷害管線（72a8825、c680c26、wave138）；關閉時維持原作 `wS`（×1.5／×0.75）。（武器體型修正待後續階段接入，選關屬性等級顯示待續。） | 無 |
+| E2 卡片與裝備 | 已完成 6 張種族／屬性／體型擴充卡片資料、RO 同類相加不同類相乘純規則、設定開關、卡片冊與百科顯示、以及戰鬥傷害／防禦減傷與 Mini／MVP 頭目額外掉落接線（66f3002、02ac813、eeeaa33、wave138）。待續：屬性武器。 | E1 |
 | E3 異常狀態 | 依 RO 補齊異常狀態（暈眩、冰凍、石化、睡眠、中毒、詛咒、沉默、黑暗、出血）在怪物與玩家身上的效果、時間與抗性。 | E1 |
 | E4 料理與消耗品 | 加入料理增益（素質加成、持續時間），使用現有道具圖示。 | 無 |
 | E5 新頭目 | 使用現有、未使用的 sprite 加入新頭目。Baphomet 已在原作 `Q()` 中（MVP），要先確認原作是否在某個關卡使用它。招式沿用頭目排程器。 | 頭目招式移植 |
@@ -74,7 +74,8 @@ roidv 的屬性表、異常狀態、寵物與料理頁面由 JavaScript 載入�
 
 - **卡圖來源**：自使用者先前專案 `my-ro-survivors/public/assets/cards/` 挑選不在原作 `CARD_CATALOG`（119 張）中、且在 RO 官方確實具備種族／屬性／體型攻防效果的 6 張卡片立繪，複製至 `ro-survivors-ng/public/expansion/cards/<id>.png`（由 `public/` 提供，不更動原作 `game-assets`）。
 - **核對來源**：RO 官方設定（`roidv.com` 台版名稱與數值、RateMyServer / Divine Pride 輔助複核；2026-12-07）。
-- **資料位置**：`ro-survivors-ng/src/entities/card/model/data/expanded-cards.data.ts`（獨立於原作 `cards.data.ts`，皆標記 `expanded: true`）。以下 6 張卡片對應之 RO 怪物皆不在本作既有 141 種怪物中，掉落來源待後續另行指定。
+- **資料位置**：`ro-survivors-ng/src/entities/card/model/data/expanded-cards.data.ts`（獨立於原作 `cards.data.ts`，皆標記 `expanded: true`）。
+- **掉落來源（wave138 決議與實作）**：6 張卡片對應之 RO 怪物皆不在既有 141 種中；擴充模式下擊倒 Mini／MVP 頭目時額外抽一次擴充卡片（機率同原作頭目掉卡率 `CARD_DROP_RATE_BOSS * dropMult`，6 張平均抽選，走原作拾取／揭曉／結算／卡片冊流程）；非擴充模式完全不抽。
 
 | ID | 台版名稱 | 英文名稱 | 部位 | RO 效果（種族／屬性／體型與基礎加成） | 圖檔 |
 |---:|---|---|---|---|---|

@@ -808,6 +808,8 @@ export interface BattleInitConfig {
   readonly towerComboDecayReductionSec?: number;
   /** 選用：本局基礎種子（樓層模式抽卡固定種子 = seed ^ Math.imul(floor, 2654435761)）。未設定時以 0 為基礎。 */
   readonly seed?: number;
+  /** 啟用擴充內容（預設 false，確保既有測試與原作黃金值不變；戰鬥頁開局時由 ExpandedContentSetting 傳入）。 */
+  readonly expandedContent?: boolean;
   /** 僅供整合測試指定角色開場主動技能（未設定時不影響正式遊戲） */
   readonly testInitialSkills?: readonly BattleTestInitialSkill[];
   /** 可注入決定性亂數 [0, 1)，測試可重現 */

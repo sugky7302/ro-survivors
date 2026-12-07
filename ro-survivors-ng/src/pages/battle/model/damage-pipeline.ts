@@ -7,7 +7,13 @@
  * - `Co.updateEnemies()` 異常狀態與 0.5 秒 DoT 結算（中毒、燃燒、流血、暈眩、冰凍、石化、緩速、標記）
  */
 
-import { getOriginalMonsterAttributes } from '@entities/monster';
+import {
+  computeCardAttackMultiplier,
+  computeCardDefenseMultiplier,
+  type CardAttackModifier,
+  type CardDefenseModifier,
+} from '@entities/card';
+import { getMonsterAttributes, getOriginalMonsterAttributes } from '@entities/monster';
 import {
   BLEED_DURATION_SEC,
   BOSS_BASIC_SCALED_JOBS,
@@ -339,6 +345,9 @@ export interface ComputeSkillDamageParams {
   readonly monsterIsBoss: boolean;
   readonly monsterIsElite: boolean;
   readonly monsterStatuses: MutableMonsterStatuses;
+  /** 啟用擴充內容（預設 false）：改用 RO 10×10×4 相剋表並套用擴充卡片攻擊乘區。 */
+  readonly expandedContent?: boolean;
+  readonly expandedCardAttackModifiers?: readonly CardAttackModifier[];
   readonly rng: () => number;
 }
 
@@ -375,7 +384,9 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   }
 
   // 對不死／Boss 加成
-  const monsterInfo = getOriginalMonsterAttributes(params.monsterDefId);
+  const monsterInfo = params.expandedContent
+    ? (getMonsterAttributes(params.monsterDefId) ?? getOriginalMonsterAttributes(params.monsterDefId))
+    : getOriginalMonsterAttributes(params.monsterDefId);
   const isUndead = monsterInfo?.race === 'undead' || monsterInfo?.element === 'undead';
   if (isUndead || params.monsterIsBoss) {
     mult *= stats.bossUndeadMult;
@@ -391,9 +402,18 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
     mult *= hitFlags.normalMult;
   }
 
-  // 屬性相剋
-  const elemMult = elementalMultiplier(params.element, params.monsterDefId);
+  // 屬性相剋（擴充模式使用 RO 10×10×4；非擴充模式維持原作 wS）
+  const elemMult = elementalMultiplier(
+    params.element,
+    params.monsterDefId,
+    Boolean(params.expandedContent),
+  );
   mult *= elemMult;
+
+  // 擴充卡片種族／屬性／體型攻擊乘區（RO 同類相加、不同類相乘；非擴充模式略過）
+  if (params.expandedContent && params.expandedCardAttackModifiers?.length) {
+    mult *= computeCardAttackMultiplier(params.expandedCardAttackModifiers, monsterInfo, true);
+  }
 
   // 冰凍加傷
   if (hitFlags?.frozenBonus && monsterStatuses.freezeMs > 0) {
@@ -445,6 +465,11 @@ export interface ComputePlayerHurtParams {
   readonly stats: BattlePlayerStats;
   readonly buffs: ActiveBuffSnapshot;
   readonly shield: number;
+  /** 啟用擴充內容（預設 false）：依攻擊怪物本體屬性與種族套用擴充卡片防禦減傷。 */
+  readonly expandedContent?: boolean;
+  /** 攻擊來源怪物 ID（原作怪物無獨立攻擊屬性欄位，擴充模式採該怪物之屬性／種族／體型）。 */
+  readonly attackerDefId?: string;
+  readonly expandedCardDefenseModifiers?: readonly CardDefenseModifier[];
   readonly rng: () => number;
 }
 
@@ -497,7 +522,26 @@ export function computeMonsterDamageToPlayer(params: ComputePlayerHurtParams): P
       params.stats.damageReduction + params.buffs.reduction + params.buffs.soulWard + brace,
     );
     const afterArmor = dmg - params.stats.armor - params.buffs.armor;
-    finalDmg = Math.max(1, Math.round(afterArmor * (1 - totalDr) * (1 - defToDr(params.stats.def))));
+    // 擴充模式防禦卡片減傷：原作 hurtPlayer 無怪物攻擊屬性欄位，故以攻擊怪物本身之屬性與種族套用 RO 減傷乘區
+    let cardDefenseMult = 1;
+    if (
+      params.expandedContent &&
+      params.attackerDefId &&
+      params.expandedCardDefenseModifiers?.length
+    ) {
+      const attackerAttrs =
+        getMonsterAttributes(params.attackerDefId) ??
+        getOriginalMonsterAttributes(params.attackerDefId);
+      cardDefenseMult = computeCardDefenseMultiplier(
+        params.expandedCardDefenseModifiers,
+        attackerAttrs,
+        true,
+      );
+    }
+    finalDmg = Math.max(
+      1,
+      Math.round(afterArmor * (1 - totalDr) * (1 - defToDr(params.stats.def)) * cardDefenseMult),
+    );
   }
 
   const shieldAbsorbed = Math.min(params.shield, finalDmg);

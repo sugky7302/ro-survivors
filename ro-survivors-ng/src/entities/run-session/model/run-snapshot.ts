@@ -53,6 +53,8 @@ export interface RunSnapshotV1 {
   readonly hostLag?: number;
   readonly gate?: JsonRecord;
   readonly difficulty?: JsonRecord;
+  /** 開局時鎖定的擴充內容旗標（續玩時保持開局設定，不隨設定頁即時切換）。 */
+  readonly expandedContent?: boolean;
   readonly perks?: JsonRecord;
   readonly hand?: JsonRecord;
   readonly drops?: JsonRecord;
