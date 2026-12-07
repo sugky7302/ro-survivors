@@ -168,6 +168,11 @@ ro-wiki-dialog {
     font-variant-numeric: tabular-nums;
   }
   .wk-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+  /* 原作 `.wk-grid4{grid-template-columns:repeat(4,minmax(0,1fr))}`。 */
+  .wk-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 760px) {
+    .wk-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   .wk-mini {
     display: flex;
     flex-direction: column;
@@ -179,6 +184,10 @@ ro-wiki-dialog {
   }
   .wk-mini small { color: var(--ro-muted); line-height: 1.4; }
   .wk-mini > span { font-size: 22px; line-height: 1.1; }
+  /* 原作 `.wk-mini.small{flex-direction:row;align-items:center;gap:8px}`、`.wk-mini.small>span{font-size:18px}`：
+     裝備欄位方塊是「圖示＋名稱同一列」。 */
+  .wk-mini.small { flex-direction: row; align-items: center; gap: 8px; }
+  .wk-mini.small > span { font-size: 18px; }
   .wk-items {
     display: grid;
     grid-template-columns: repeat(auto-fill,minmax(230px,1fr));
