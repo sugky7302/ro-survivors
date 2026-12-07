@@ -756,7 +756,7 @@ async function captureAngular(ngUrl, profile, savePath) {
       await cdp.wait('app-options dialog[open]', { timeoutMs: 10_000 });
       await cdp.wait(250);
       await snap('04-options');
-      await cdp.click('app-options dialog[open] [roWindowFooter] button');
+      await cdp.click('app-options dialog[open] #opt-close');
       await cdp.wait('app-options dialog[open]', { hidden: true, timeoutMs: 8000 });
     });
 
@@ -836,7 +836,7 @@ async function captureAngular(ngUrl, profile, savePath) {
         reset: true,
         steps: [{ keys: ['ArrowRight'], durationMs: 1050 }, { keys: ['ArrowRight', 'ArrowDown'] }],
         panel: 'dialog.town-dialog[open] ro-jeweler-dialog',
-        close: 'ro-jeweler-dialog .ro-window-close',
+        close: 'ro-jeweler-dialog #jw-close',
       },
       {
         npcId: 'vendor',
@@ -860,7 +860,7 @@ async function captureAngular(ngUrl, profile, savePath) {
         reset: true,
         steps: [{ keys: ['ArrowLeft', 'ArrowDown'] }],
         panel: 'ro-cosmetics dialog[open]',
-        close: 'ro-cosmetics [roWindowFooter] button',
+        close: 'ro-cosmetics #st-close',
       },
       {
         npcId: 'chronicle',
@@ -868,7 +868,7 @@ async function captureAngular(ngUrl, profile, savePath) {
         reset: true,
         steps: [{ keys: ['ArrowLeft'] }],
         panel: 'ro-achievements dialog[open]',
-        close: 'ro-achievements [roWindowFooter] button',
+        close: 'ro-achievements #chr-close',
       },
       {
         npcId: 'tower',
@@ -907,7 +907,7 @@ async function captureAngular(ngUrl, profile, savePath) {
         await cdp.wait(250);
         await snap(ch.shot);
       }
-      await cdp.click('ro-wiki-dialog .ro-window-close');
+      await cdp.click('ro-wiki-dialog [roWindowFooter] button');
       await cdp.wait('dialog.town-dialog[open]', { hidden: true, timeoutMs: 8000 });
     });
 
