@@ -14,6 +14,8 @@ export interface CameraIntent {
   rotateDelta: number;
   /** 縮放 log 倍率（滾輪、雙指）。 */
   zoomLog: number;
+  /** 連續縮放軸（手把右搖桿上下，-1..1）；consumer 乘以 dt*speed。 */
+  zoomAxis: number;
 }
 
 /** 聚合後的輸入意圖。 */
@@ -29,7 +31,7 @@ export interface InputIntent {
 
 export const EMPTY_INPUT: InputIntent = {
   move: { x: 0, y: 0 },
-  camera: { rotateAxis: 0, rotateDelta: 0, zoomLog: 0 },
+  camera: { rotateAxis: 0, rotateDelta: 0, zoomLog: 0, zoomAxis: 0 },
   pause: false,
   mute: false,
   confirm: false,

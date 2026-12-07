@@ -61,6 +61,8 @@ export const PLAZA_CAMERA = {
   /** 旋轉靈敏度（右鍵拖曳 px → rad，Q/E 每秒弧度）。 */
   yawDragSpeed: 0.005,
   yawKeySpeed: 1.3,
+  /** 手把右搖桿上下縮放（原作 `-look.y*t*1.6`）。 */
+  zoomKeySpeed: 1.6,
   /** 相機最低離地高度與遠裁面。 */
   minEyeClearance: 40,
   farPlane: 30000,

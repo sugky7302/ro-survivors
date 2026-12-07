@@ -14,7 +14,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
-import { orbitMoveByYaw } from '@shared/lib/orbit-camera';
+import { orbitMoveByYaw, ORBIT_CAMERA } from '@shared/lib/orbit-camera';
 import {
   composePaperdollLayers,
   fetchAssetManifest,
@@ -704,7 +704,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
     // 鏡頭縮放與旋轉（原作 zoomBy／targetYaw）。
     if (this.scene) {
-      if (intent.camera.zoomLog !== 0) this.scene.zoomBy(intent.camera.zoomLog);
+      const zoomLog = intent.camera.zoomLog + intent.camera.zoomAxis * (STEP_MS / 1000) * ORBIT_CAMERA.zoomKeySpeed;
+      if (zoomLog !== 0) this.scene.zoomBy(zoomLog);
       if (intent.camera.rotateDelta !== 0) this.scene.rotateBy(intent.camera.rotateDelta);
       if (intent.camera.rotateAxis !== 0) this.scene.rotateAxis(intent.camera.rotateAxis, STEP_MS / 1000);
     }

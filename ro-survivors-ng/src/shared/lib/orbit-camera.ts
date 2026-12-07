@@ -24,6 +24,8 @@ export const ORBIT_CAMERA = {
   yawDragSpeed: 0.005,
   /** Q/E 每秒弧度。 */
   yawKeySpeed: 1.3,
+  /** 手把右搖桿上下縮放（原作 `-look.y*t*1.6`）。 */
+  zoomKeySpeed: 1.6,
   /** 滾輪 sensitivity（`Math.exp(-deltaY * 0.001)`）。 */
   wheelSensitivity: 0.001,
 } as const;

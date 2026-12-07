@@ -134,6 +134,7 @@ export class InputRouter {
     let rotateAxis = this.keyboardRotate();
     const rotateDelta = this.rotateAccum;
     const zoomLog = this.zoomAccum;
+    let zoomAxis = 0;
 
     let menuNav = { x: 0, y: 0, confirm: false, back: false };
     if (this.gamepadEnabled) {
@@ -141,14 +142,16 @@ export class InputRouter {
       if (pad) {
         const padMove = gamepadMove(pad.axes);
         if (padMove.x !== 0 || padMove.y !== 0) move = padMove;
-        rotateAxis += gamepadCamera(pad.axes).rotateAxis;
+        const padCam = gamepadCamera(pad.axes, pad.buttons);
+        rotateAxis += padCam.rotateAxis;
+        zoomAxis += padCam.zoomAxis;
         menuNav = gamepadMenuNav(pad.buttons);
       }
     }
 
     const intent: InputIntent = {
       move,
-      camera: { rotateAxis, rotateDelta, zoomLog },
+      camera: { rotateAxis, rotateDelta, zoomLog, zoomAxis },
       pause: this.pauseQueued,
       mute: this.muteQueued,
       confirm: this.confirmQueued,

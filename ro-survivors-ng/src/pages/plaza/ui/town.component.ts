@@ -739,10 +739,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     if (axisYaw !== 0 || deltaYaw !== 0) {
       this.camera = { ...this.camera, targetYaw: this.camera.targetYaw + axisYaw + deltaYaw };
     }
-    if (intent.camera.zoomLog !== 0) {
+    if (intent.camera.zoomLog !== 0 || intent.camera.zoomAxis !== 0) {
+      const zoomLog = intent.camera.zoomLog + intent.camera.zoomAxis * dtSec * PLAZA_CAMERA.zoomKeySpeed;
       this.camera = {
         ...this.camera,
-        targetZoom: applyPlazaZoomFactor(this.camera.targetZoom, Math.exp(intent.camera.zoomLog)),
+        targetZoom: applyPlazaZoomFactor(this.camera.targetZoom, Math.exp(zoomLog)),
       };
     }
     this.camera = stepPlazaCamera(this.camera, dtSec);

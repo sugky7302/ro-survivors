@@ -1,15 +1,15 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { InputRouter } from './input-router';
 
-function fakePad(): { axes: number[]; buttons: unknown[] } {
-  return { axes: [1, 0], buttons: [] };
+function fakePad(over: Partial<{ axes: number[]; buttons: { pressed: boolean }[] }> = {}): { axes: number[]; buttons: { pressed: boolean }[] } {
+  return { axes: [0, 0, 0, 0], buttons: [], ...over };
 }
 
 describe('InputRouter gamepad 開關', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('setGamepadEnabled(false) 後 gamepad 不再產生意圖', () => {
-    vi.stubGlobal('navigator', { getGamepads: () => [fakePad() as never] });
+    vi.stubGlobal('navigator', { getGamepads: () => [fakePad({ axes: [1, 0, 0, 0] }) as never] });
     const router = new InputRouter(window, { gamepadEnabled: true });
     const on = router.readIntent();
     expect(on.move.x).not.toBe(0);
@@ -18,6 +18,28 @@ describe('InputRouter gamepad 開關', () => {
     const off = router.readIntent();
     expect(off.move.x).toBe(0);
     expect(off.camera.rotateAxis).toBe(0);
+    expect(off.camera.zoomAxis).toBe(0);
+  });
+
+  it('右搖桿上下產生連續縮放軸，LB/RB 產生旋轉軸', () => {
+    const pad = fakePad({
+      axes: [0, 0, 0, -0.5],
+      buttons: [false, false, false, false, false, false].map((p) => ({ pressed: p })),
+    });
+    vi.stubGlobal('navigator', { getGamepads: () => [pad as never] });
+    const router = new InputRouter(window, { gamepadEnabled: true });
+    expect(router.readIntent().camera.zoomAxis).toBeCloseTo(0.5);
+  });
+
+  it('LB/RB 旋轉方向照原作', () => {
+    const btn = (pressed: boolean) => ({ pressed });
+    const lbPad = fakePad({ buttons: [false, false, false, false, true, false].map(btn) });
+    vi.stubGlobal('navigator', { getGamepads: () => [lbPad as never] });
+    const router = new InputRouter(window, { gamepadEnabled: true });
+    expect(router.readIntent().camera.rotateAxis).toBe(1);
+    const rbPad = fakePad({ buttons: [false, false, false, false, false, true].map(btn) });
+    vi.stubGlobal('navigator', { getGamepads: () => [rbPad as never] });
+    expect(router.readIntent().camera.rotateAxis).toBe(-1);
   });
 });
 
