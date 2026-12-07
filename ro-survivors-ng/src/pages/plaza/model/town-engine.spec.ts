@@ -39,9 +39,15 @@ describe('town-engine', () => {
     expect(Math.hypot(clamped.x - 2048, clamped.y - 2048)).toBeCloseTo(1024);
   });
 
-  it('resolveWalkable 不可走時回退原位', () => {
-    expect(resolveWalkable({ x: 1, y: 1 }, { x: 0, y: 0 }, () => false)).toEqual({ x: 0, y: 0 });
+  it('resolveWalkable 照原作 resolve：直走／滑步分軸／卡住', () => {
+    // 目標可行走 → 直接移動。
     expect(resolveWalkable({ x: 1, y: 1 }, { x: 0, y: 0 }, () => true)).toEqual({ x: 1, y: 1 });
+    // 目標 (1,1) 不可走，但 (1,0) 可走 → 滑 x 軸。
+    const slideX = (x: number, y: number) => !(x === 1 && y === 1);
+    expect(resolveWalkable({ x: 1, y: 1 }, { x: 0, y: 0 }, slideX)).toEqual({ x: 1, y: 0 });
+    // 目標不可走，但 (0,1) 可走 → 滑 y 軸（x 軸滑步也不可走）。
+    const slideY = (x: number, y: number) => x !== 1; // (1,*) 都不可走，(0,1) 可走
+    expect(resolveWalkable({ x: 1, y: 1 }, { x: 0, y: 0 }, slideY)).toEqual({ x: 0, y: 1 });
   });
 
   it('nearestNpc 回傳門檻內最近者', () => {

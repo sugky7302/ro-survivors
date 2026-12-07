@@ -58,13 +58,16 @@ export function clampToPlaza(pos: PlazaPoint, center: PlazaPoint, radius: number
   return { x: center.x + dx * scale, y: center.y + dy * scale };
 }
 
-/** 依碰撞遮罩決定可走位置：不可走時回傳原位置。 */
+/** 依碰撞遮罩決定可走位置（原作 `walk.resolve(e,t,s,n)`：可直走／滑步分軸移動，而非卡住）。 */
 export function resolveWalkable(
   pos: PlazaPoint,
   previous: PlazaPoint,
   isWalkable: (x: number, y: number) => boolean,
 ): PlazaPoint {
-  return isWalkable(pos.x, pos.y) ? pos : previous;
+  if (isWalkable(pos.x, pos.y) || !isWalkable(previous.x, previous.y)) return pos;
+  if (isWalkable(pos.x, previous.y)) return { x: pos.x, y: previous.y };
+  if (isWalkable(previous.x, pos.y)) return { x: previous.x, y: pos.y };
+  return previous;
 }
 
 /** 找最近的 NPC（距離小於門檻）。 */
