@@ -47,7 +47,7 @@ ro-wiki-dialog {
   .wk-side, .wk-nav {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     min-width: 0;
     min-height: 0;
   }
@@ -67,7 +67,7 @@ ro-wiki-dialog {
   }
   .wk-search:focus {
     border-color: var(--ro-blue-1);
-    box-shadow: 0 0 0 2px #6f8fd833, inset 0 1px 3px #24304f1a;
+    box-shadow: 0 0 0 3px #6f8fd840;
   }
 
   .wk-nav {
@@ -77,11 +77,11 @@ ro-wiki-dialog {
 
   .wk-nav-card {
     display: grid;
-    grid-template-columns: 46px minmax(0, 1fr);
+    grid-template-columns: 40px minmax(0, 1fr);
     align-items: center;
     gap: 10px;
     flex: none;
-    min-height: 58px;
+    min-height: 52px;
     padding: 5px 10px 5px 6px;
     border: 1px solid var(--ro-line);
     border-radius: 12px;
@@ -103,8 +103,8 @@ ro-wiki-dialog {
 
   .wk-nav-icon {
     display: grid;
-    width: 46px;
-    height: 46px;
+    width: 40px;
+    height: 40px;
     place-items: center;
     overflow: hidden;
     border-radius: 10px;
@@ -112,9 +112,10 @@ ro-wiki-dialog {
     font-size: 20px;
   }
 
-  .wk-nav-icon img { object-fit: contain; image-rendering: pixelated; }
-  .wk-qdots { display: grid; grid-template-columns: repeat(3, 8px); gap: 3px; }
-  .wk-qdots i { width: 8px; height: 8px; border-radius: 50%; }
+  .wk-nav-icon img { object-fit: contain; image-rendering: pixelated; max-width: 36px; max-height: 36px; }
+  .wk-nav-label b { font-size: var(--fs-md); }
+  .wk-qdots { display: grid; grid-template-columns: repeat(3, 9px); gap: 3px; }
+  .wk-qdots i { width: 9px; height: 9px; border-radius: 50%; }
   .wk-nav-label { display: grid; gap: 2px; min-width: 0; }
   .wk-nav-label b, .wk-nav-label small {
     overflow: hidden;
@@ -142,7 +143,7 @@ ro-wiki-dialog {
     position: relative;
     display: flex;
     align-items: end;
-    height: 172px;
+    height: 150px;
     overflow: hidden;
     padding: 12px 15px;
     border: 1px solid var(--ro-border);
