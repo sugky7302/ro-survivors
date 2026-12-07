@@ -6,11 +6,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import {
   TALENT_POINTS_PER_ROW,
@@ -31,7 +35,7 @@ import {
 } from '@entities/talent';
 import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { clampTooltipPosition } from '@shared/ui';
+import { placeTalentTooltip } from '../model/tooltip-placement';
 
 export type TalentBoardMode = 'add' | 'remove';
 
@@ -70,6 +74,8 @@ interface HoveredTooltipState {
   readonly node: TalentNodeDefinition;
   readonly x: number;
   readonly y: number;
+  /** False until the rendered box is measured; the tooltip stays hidden for that frame. */
+  readonly measured?: boolean;
 }
 
 const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
@@ -205,10 +211,12 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
 
     @if (showTooltip() && hovered(); as tip) {
       <div
+        #tipBox
         class="talent-tip"
         role="tooltip"
         [style.left.px]="tip.x"
         [style.top.px]="tip.y"
+        [style.visibility]="tip.measured === false ? 'hidden' : null"
       >
         <div class="tip-head">
           <b class="n">{{ tip.node.name | translate }}</b>
@@ -549,6 +557,8 @@ export class TalentTreeBoardComponent {
   readonly selectSpecialization = output<number>();
 
   readonly hovered = signal<HoveredTooltipState | null>(null);
+  private readonly tipBox = viewChild<ElementRef<HTMLElement>>('tipBox');
+  private readonly injector = inject(Injector);
 
   readonly effectiveCurrentJob = computed(() => this.currentJobId() ?? this.treeJobId());
 
@@ -738,16 +748,20 @@ export class TalentTreeBoardComponent {
     if (!this.showTooltip()) return;
     const el = event.currentTarget as HTMLElement | null;
     if (!el || typeof window === 'undefined') return;
-    const rect = el.getBoundingClientRect();
-    const pos = clampTooltipPosition(
-      rect.left + rect.width / 2 - 150,
-      rect.bottom + 8,
-      320,
-      180,
-      window.innerWidth,
-      window.innerHeight,
-    );
-    this.hovered.set({ node, x: pos.left, y: pos.top });
+    const anchor = el.getBoundingClientRect();
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    // First pass: place with an estimated size, then measure the rendered box (original measures offsetWidth/Height).
+    const estimate = placeTalentTooltip(anchor, { width: 320, height: 180 }, viewport);
+    this.hovered.set({ node, x: estimate.left, y: estimate.top, measured: false });
+    afterNextRender(() => {
+      const tip = this.tipBox()?.nativeElement;
+      if (!tip || this.hovered()?.node !== node) return;
+      const rect = tip.getBoundingClientRect();
+      // Rendered width divided by layout width gives the CSS zoom of the container.
+      const scale = tip.offsetWidth > 0 ? rect.width / tip.offsetWidth : 1;
+      const pos = placeTalentTooltip(anchor, { width: rect.width, height: rect.height }, viewport, scale);
+      this.hovered.set({ node, x: pos.left, y: pos.top, measured: true });
+    }, { injector: this.injector });
   }
 
   clearHover(): void {
