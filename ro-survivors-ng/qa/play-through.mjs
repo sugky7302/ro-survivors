@@ -3,7 +3,8 @@
  * RO Survivors 完整遊玩驗收腳本。
  * 順序：標題 → 建角 → 角色列表 → 廣場 → 遠征隊長選關與難度 → 進入戰鬥 →
  * 升級選卡 → 開寶箱選卡 → 撿戰利品 → 死亡結算 → 回廣場確認存檔 → 角色面板 →
- * 鐵匠、商店、寵物、外觀、成就、圖書館員（百科）→ 匯出存檔並檢查內容。
+ * 鐵匠、商店、寵物、外觀、成就、圖書館員（百科）→ 匯出存檔 →
+ * 城堡精銳戰 → 四個擴充關卡 → 料理與冰凍 → 存檔匯入往返。
  */
 
 import assert from 'node:assert/strict';
@@ -11,6 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { launchChrome } from './cdp.mjs';
+import { verifyExpandedPlayThrough } from './play-through-expansion.mjs';
 
 const DEFAULT_URL = 'http://127.0.0.1:4173';
 const CHAR_NAME = 'QA Knight';
@@ -51,6 +53,7 @@ async function checkpoint(cdp, outDir, index, name) {
     const formatted = cdp.consoleErrors.map((e) => `[${e.source}] ${e.text}`).join('\n  ');
     throw new Error(`檢查點 ${tag} 發現 console errors：\n  ${formatted}`);
   }
+  assert.deepEqual(cdp.blockedRequests, [], `檢查點 ${tag} 偵測到對外請求`);
   console.log(`[PASS] ${tag} -> ${shotPath}`);
 }
 
@@ -537,7 +540,7 @@ async function run() {
     if (!previewOpened) {
       await cdp.click('#save-transfer-actions button:first-of-type');
     }
-    await cdp.wait('app-save-transfer dialog[open] [roWindowFooter] button:last-of-type', {
+    await cdp.wait('app-save-transfer dialog[open] [roWindowFooter] button.primary', {
       timeoutMs: 10_000,
       label: '匯出存檔預覽視窗',
     });
@@ -545,7 +548,7 @@ async function run() {
     await checkpoint(cdp, outDir, 19, 'export-save');
 
     const downloaded = await cdp.download(() =>
-      cdp.click('app-save-transfer dialog[open] [roWindowFooter] button:last-of-type'),
+      cdp.click('app-save-transfer dialog[open] [roWindowFooter] button.primary'),
     );
     assert.match(downloaded.filename, /\.json$/i, `匯出檔名應為 JSON：${downloaded.filename}`);
 
@@ -578,8 +581,18 @@ async function run() {
     );
     console.log(`[PASS] 匯出存檔驗證通過：${downloaded.filename}（${downloaded.buffer.length} bytes）`);
 
+    await verifyExpandedPlayThrough(cdp, {
+      baseUrl, outDir, characterId,
+      setStep: (step) => { currentStep = step; },
+      shot: async (index, name, metrics) => {
+        currentStep = `${index}-${name}`;
+        await checkpoint(cdp, outDir, index, name);
+        console.log(`[METRICS] ${currentStep} ${JSON.stringify(metrics)}`);
+      },
+    });
+
     // 最後斷言：沒有任何對外請求、沒有任何 console errors。
-    currentStep = '20-final-assertions';
+    currentStep = '37-final-assertions';
     assert.deepEqual(
       cdp.blockedRequests,
       [],
