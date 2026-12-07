@@ -908,7 +908,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       },
       onDecoyHit: () => this.vendingMeleeHit(),
       onMonsterMeleeHit: (monster) => {
-        this.hurtPlayer(monster.damage, monster, false);
+        this.hurtPlayer(monster.damage, monster, false, undefined, true);
       },
       onMonsterRangedHit: (monster, x, y, radius, damage) => {
         if (Math.hypot(this.playerX - x, this.playerY - y) < radius) {
@@ -3886,12 +3886,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.playerStatuses = nextList;
   }
 
-  private tryInflictMonsterExpandedStatuses(monster: RuntimeMonster): void {
-    if (!this.expandedContent || monster.dead) return;
-    const cardInflictors = this.loadout.expandedStatusInflictors;
-    const testInflictors = this.config.testStatusInflictors;
-    if (cardInflictors.length === 0 && (!testInflictors || testInflictors.length === 0)) return;
-
+  private applyExpandedStatusesToMonster(
+    monster: RuntimeMonster,
+    inflictors: readonly { readonly statusId: 'sleep' | 'curse' | 'silence' | 'freeze'; readonly chance: number }[],
+  ): void {
+    if (!this.expandedContent || monster.dead || inflictors.length === 0) return;
     const attrs =
       getMonsterAttributes(monster.defId) ?? getOriginalMonsterAttributes(monster.defId);
     const targetStats = deriveMonsterStatusStats(monster.def.level);
@@ -3901,17 +3900,15 @@ export class DefaultBattleSimulator implements BattleSimulator {
       race: attrs?.race,
     };
 
-    const allInflictors = testInflictors?.length
-      ? [...cardInflictors, ...testInflictors]
-      : cardInflictors;
-
-    for (const inflictor of allInflictors) {
+    for (const inflictor of inflictors) {
       const existingMs =
         inflictor.statusId === 'sleep'
           ? monster.statuses.sleepMs
           : inflictor.statusId === 'curse'
             ? monster.statuses.curseMs
-            : monster.statuses.silenceMs;
+            : inflictor.statusId === 'silence'
+              ? monster.statuses.silenceMs
+              : monster.statuses.freezeMs;
       const existing: ActiveStatusInstance | null =
         existingMs > 0
           ? { id: inflictor.statusId, remainingSec: existingMs / 1000, tickAccSec: 0, stacks: 1 }
@@ -3934,8 +3931,30 @@ export class DefaultBattleSimulator implements BattleSimulator {
         monster.statuses.curseMs = Math.max(monster.statuses.curseMs, nextMs);
       } else if (inflictor.statusId === 'silence') {
         monster.statuses.silenceMs = Math.max(monster.statuses.silenceMs, nextMs);
+      } else if (inflictor.statusId === 'freeze') {
+        monster.statuses.freezeMs = Math.max(monster.statuses.freezeMs, nextMs);
       }
     }
+  }
+
+  private tryInflictMonsterExpandedStatuses(monster: RuntimeMonster): void {
+    if (!this.expandedContent || monster.dead) return;
+    const cardInflictors = this.loadout.expandedStatusInflictors;
+    const testInflictors = this.config.testStatusInflictors;
+    if (cardInflictors.length === 0 && (!testInflictors || testInflictors.length === 0)) return;
+    const allInflictors = testInflictors?.length
+      ? [...cardInflictors, ...testInflictors]
+      : cardInflictors;
+    this.applyExpandedStatusesToMonster(monster, allInflictors);
+  }
+
+  private tryInflictMonsterOnHitTakenStatuses(attacker: RuntimeMonster, melee: boolean): void {
+    if (!this.expandedContent || attacker.dead) return;
+    const mods = this.loadout.expandedStatusOnHitTaken;
+    if (mods.length === 0) return;
+    const matched = mods.filter((mod) => !mod.melee || melee);
+    if (matched.length === 0) return;
+    this.applyExpandedStatusesToMonster(attacker, matched);
   }
 
   private tryInflictPlayerStatus(monsterDefId: string): void {
@@ -4004,6 +4023,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     attacker: RuntimeMonster | undefined,
     trueDamage: boolean,
     attackerDefIdOverride?: string,
+    melee = false,
   ): void {
     if (this.dead || this.invulnMs > 0) return;
 
@@ -4162,6 +4182,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (sourceDefId) {
         this.tryInflictPlayerStatus(sourceDefId);
       }
+    }
+
+    // 擴充模式：受怪物近戰物理攻擊命中時觸發卡片反制異常狀態（例如卡崙卡片 50% 反凍）
+    if (this.expandedContent && melee && !trueDamage && (hpDamage > 0 || res.shieldAbsorbed > 0) && attacker && !attacker.dead) {
+      this.tryInflictMonsterOnHitTakenStatuses(attacker, true);
     }
 
     if (hpDamage > 0 && this.hp > 0) {

@@ -25,6 +25,7 @@ const expansionSpriteIds = new Set([
   'cookie', 'christmas_goblin', 'myst_case', 'cruiser', 'siroma', 'gazeti', 'ice_titan',
   'baby_hatii', 'hatii', 'stormy_knight',
 ]);
+const expansionCardIds = new Set([4071, 4116, 4126, 4188, 4318, 4324, 4340, 4375]);
 
 /** 取得精靈描述檔路徑，讓載入器以相同目錄解析 PNG。 */
 export function resolveManifestSpritePath(manifest: AssetManifest, spriteId: string): string | undefined {
@@ -93,7 +94,9 @@ export function resolveManifestCardImageUrl(
   base: string = DEFAULT_ASSET_BASE,
 ): string | null {
   const meta = manifest.cards[String(cardId)];
-  return meta ? resolveAssetUrl(meta.image, base) : null;
+  if (meta) return resolveAssetUrl(meta.image, base);
+  const id = Number(cardId);
+  return expansionCardIds.has(id) ? resolveAssetUrl(`../expansion/cards/${id}.png`, base) : null;
 }
 
 /** 解析 manifest 中的音效路徑。 */

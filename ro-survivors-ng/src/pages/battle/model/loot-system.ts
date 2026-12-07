@@ -5,7 +5,7 @@
  */
 
 import type { GearInstance } from '@entities/account-stash';
-import { listExpandedCards } from '@entities/card';
+import { getExpandedMonsterCardDrop, listExpandedGenericDropCards } from '@entities/card';
 import type { DifficultyConfig } from '@entities/difficulty';
 import { calculateFinalDropMult } from '@entities/difficulty';
 import {
@@ -234,7 +234,9 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     input.isStory || Boolean(input.hasAliveGroupSibling) || Boolean(input.isArena);
 
   // 1. 卡片掉落（JX：`soul_linker-JI7_ZzFw.js` `@2742427` `JX={boss:.01,mob:.001}`；`main-B5fPZH1M.js` `@635568` `kl.boss`）
-  const cardId = MONSTER_CARD_DROPS[monster.defId];
+  const cardId =
+    MONSTER_CARD_DROPS[monster.defId] ??
+    (input.expandedContent ? getExpandedMonsterCardDrop(monster.defId) : undefined);
   if (cardId && !suppressSpecialLoot) {
     const cardRate = (isBoss ? CARD_DROP_RATE_BOSS : CARD_DROP_RATE_MOB) * dropMult;
     if (!(isBoss && easyMode) && rng() < cardRate) {
@@ -242,9 +244,9 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     }
   }
 
-  // 1b. 擴充內容頭目額外卡片掉落：Mini／MVP 擊倒時額外以相同頭目掉卡率平均抽 6 張擴充卡片（非擴充模式完全不抽、不耗 RNG）
+  // 1b. 擴充內容頭目額外卡片掉落：Mini／MVP 擊倒時額外以相同頭目掉卡率平均抽無專屬怪物的 6 張 E2 擴充卡片（非擴充模式完全不抽、不耗 RNG）
   if (input.expandedContent && isBoss && !suppressSpecialLoot && !easyMode) {
-    const expandedCards = listExpandedCards().sort((a, b) => a.id - b.id);
+    const expandedCards = listExpandedGenericDropCards().sort((a, b) => a.id - b.id);
     if (expandedCards.length > 0 && rng() < CARD_DROP_RATE_BOSS * dropMult) {
       const picked = expandedCards[Math.floor(rng() * expandedCards.length)]!;
       pushPickup('card', 14, -4, 0, { itemId: picked.id, quality: QUALITY_EPIC });

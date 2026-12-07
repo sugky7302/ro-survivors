@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
+import { ACCOUNT_STASH_STORAGE_KEY, normalizeAccountStash } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { getMonster, getMonsterAttributes, getOriginalMonsterAttributes } from '@entities/monster';
@@ -12,10 +12,15 @@ import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
 import { describe, expect, it } from 'vitest';
 import { stageBgmId } from './battle-audio';
+import { CARD_DROP_RATE_BOSS } from './battle-constants';
 import { battleConfig, battleRewards } from './battle-entry';
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
+import { buildDropRevealItemView, buildSummaryLootItems } from './battle-view-builders';
 import { BossAttackController } from './boss-attacks/controller';
+import { createMulberry32 } from './deterministic-rng';
+import { rollMonsterDeathDrops } from './loot-system';
+import { computeBattleStats } from './player-init';
 import { createRuntimeMonster } from './wave-spawner';
 
 const stageId = 'toy_factory';
@@ -510,5 +515,287 @@ describe('E6-4 冰暴騎士與卡崙 7 招固定種子驗證（預警、命中�
     fight.setDistance(400);
     expect(fight.tick(14_999).casts).toEqual([]);
     expect(fight.tick(15_000).casts).toEqual(['Salto glacial']);
+  });
+});
+
+describe('E6-4 冰暴騎士卡片（4318）與卡崙卡片（4324）實戰掉落、揭曉與裝備效果', () => {
+  it('擴充開啟時冰暴騎士掉 4318、卡崙掉 4324（比照頭目機率），關閉擴充完全不掉；揭曉與結算正確顯示', () => {
+    const stormy = createRuntimeMonster({
+      defId: 'stormy_knight', id: 10, x: 200, y: 200, elapsedSec: 600,
+      difficulty: DEFAULT_DIFFICULTY, stageTier: 3, gemExpMult: 1, elite: false,
+    })!;
+    const garm = createRuntimeMonster({
+      defId: 'hatii', id: 11, x: 200, y: 200, elapsedSec: 390,
+      difficulty: DEFAULT_DIFFICULTY, stageTier: 3, gemExpMult: 1, elite: false,
+    })!;
+
+    let nextId = 1;
+    const rollBoss = (monster: typeof stormy, expandedContent: boolean, firstRoll: number) => {
+      let step = 0;
+      return rollMonsterDeathDrops({
+        monster,
+        difficulty: DEFAULT_DIFFICULTY,
+        stageTier: 3,
+        isStory: false,
+        isSeason: false,
+        elapsedSec: 600,
+        lastMeatAtSec: 0,
+        playerHp: 100,
+        playerMaxHp: 100,
+        discovery: 0,
+        extraGemChance: 0,
+        potionDropMult: 1,
+        zenyMult: 1,
+        expandedContent,
+        rng: () => (step++ === 0 ? firstRoll : 0.99),
+        nextPickupId: () => nextId++,
+      });
+    };
+
+    // 關閉擴充：即使隨機數低於 CARD_DROP_RATE_BOSS 亦完全不掉 4318／4324
+    expect(rollBoss(stormy, false, CARD_DROP_RATE_BOSS * 0.5).pickups.filter((p) => p.kind === 'card')).toEqual([]);
+    expect(rollBoss(garm, false, CARD_DROP_RATE_BOSS * 0.5).pickups.filter((p) => p.kind === 'card')).toEqual([]);
+
+    // 開啟擴充：未命中頭目掉卡率不掉，命中則各自掉落專屬卡 4318／4324
+    expect(rollBoss(stormy, true, CARD_DROP_RATE_BOSS).pickups.filter((p) => p.itemId === 4318)).toEqual([]);
+    expect(rollBoss(stormy, true, CARD_DROP_RATE_BOSS * 0.5).pickups.filter((p) => p.kind === 'card')).toEqual([
+      expect.objectContaining({ kind: 'card', itemId: 4318 }),
+    ]);
+    expect(rollBoss(garm, true, CARD_DROP_RATE_BOSS * 0.5).pickups.filter((p) => p.kind === 'card')).toEqual([
+      expect.objectContaining({ kind: 'card', itemId: 4324 }),
+    ]);
+
+    // 揭曉與結算畫面顯示中文卡名與 expansion/cards/<id>.png
+    expect(buildDropRevealItemView(
+      { type: 'drop_reveal', id: 'sk', kind: 'card', itemId: 4318, quality: 3 },
+      null,
+      (k) => k,
+      'zh-TW',
+    )).toMatchObject({ name: '冰暴騎士卡片', artUrl: 'expansion/cards/4318.png' });
+
+    expect(buildDropRevealItemView(
+      { type: 'drop_reveal', id: 'garm', kind: 'card', itemId: 4324, quality: 3 },
+      null,
+      (k) => k,
+      'zh-TW',
+    )).toMatchObject({ name: '卡崙卡片', artUrl: 'expansion/cards/4324.png' });
+
+    expect(buildSummaryLootItems(
+      { lootGear: [], lootCards: [4318, 4324], lootJewels: [], runBalls: [], lootEggs: [] },
+      null,
+      (k) => k,
+      'zh-TW',
+    ).cards).toEqual([
+      { icon: 'expansion/cards/4318.png', title: '冰暴騎士卡片', quality: 0 },
+      { icon: 'expansion/cards/4324.png', title: '卡崙卡片', quality: 0 },
+    ]);
+  });
+
+  it('冰凍狀態：怪物停止移動與攻擊、基準時長約 2 秒、受擊不解除，頭目與不死屬性免疫', () => {
+    const { character, storage } = setup();
+    storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
+    const cfg = battleConfig(storage, [character], character, 'prontera', DEFAULT_DIFFICULTY, false, false)!;
+
+    // 1. 冰凍怪物在射程外不會朝玩家移動，時間隨步進遞減
+    const freezeSim = createBattleSimulator();
+    freezeSim.init({ ...cfg, seed: 163 });
+    const p = freezeSim.getState().player;
+    const distantId = freezeSim.spawnTestMonster({
+      defId: 'poring',
+      x: p.x + 260,
+      y: p.y,
+      hp: 999_999,
+      statuses: { freezeMs: 2000 },
+    })!;
+    const meleeId = freezeSim.spawnTestMonster({
+      defId: 'poring',
+      x: p.x + 10,
+      y: p.y,
+      hp: 999_999,
+      statuses: { freezeMs: 2000 },
+    })!;
+    const hpBefore = freezeSim.getState().player.hp;
+    const distantBefore = freezeSim.getState().monsters.find((m) => m.id === distantId)!;
+    // 推進 400 ms：遠方冰凍怪完全不移動、貼身冰凍怪不發動近戰攻擊、freezeMs 約剩 1600 ms
+    advance(freezeSim, 400);
+    const distantAfter = freezeSim.getState().monsters.find((m) => m.id === distantId)!;
+    expect(distantAfter.x).toBe(distantBefore.x);
+    expect(distantAfter.y).toBe(distantBefore.y);
+    expect(freezeSim.getState().player.hp).toBe(hpBefore);
+    expect(distantAfter.statuses.freezeMs).toBeGreaterThan(1500);
+    expect(distantAfter.statuses.freezeMs).toBeLessThanOrEqual(1650);
+
+    // 2. 受擊不解除冰凍（與睡眠不同）：貼身怪物受到直接傷害後，freezeMs 仍 > 0
+    const meleeBefore = freezeSim.getState().monsters.find((m) => m.id === meleeId)!;
+    let damagedWhileFrozen = meleeBefore.hp < 999_999 && meleeBefore.statuses.freezeMs > 0;
+    for (let i = 0; i < 30 && !damagedWhileFrozen; i++) {
+      freezeSim.step(50, idle);
+      const m = freezeSim.getState().monsters.find((x) => x.id === meleeId);
+      if (m && m.hp < 999_999 && m.statuses.freezeMs > 0) {
+        damagedWhileFrozen = true;
+      }
+    }
+    expect(damagedWhileFrozen).toBe(true);
+  });
+
+  it('4318 冰暴騎士卡片（20% 攻擊冰凍）與 4324 卡崙卡片（僅近戰 50% 反凍）照 RO 實作，無捏造加成且頭目／不死免疫', async () => {
+    const buildSim = (
+      cards: { weapon?: number[]; armor?: number[] },
+      expandedContent: boolean,
+      rng?: () => number,
+    ) => {
+      const { character, storage } = setup();
+      storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent }));
+      const stash = JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!) as {
+        inventory: Array<{ uid: string; itemId: number; quality: number; tier: number; refine: number; cards: number[]; jewels: string[]; affixes: Array<{ stat: string; value: number }> }>;
+      };
+      for (const item of stash.inventory) {
+        item.cards = [];
+        if (item.uid === 'test-weapon' && cards.weapon) item.cards = cards.weapon;
+        if (item.uid === 'test-armor' && cards.armor) item.cards = cards.armor;
+      }
+      storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify(stash));
+      const computed = computeBattleStats({
+        character,
+        stash: normalizeAccountStash({ inventory: stash.inventory }),
+        runLevel: 1,
+        passives: {},
+        runItems: {},
+        expandedContent,
+      });
+      const cfg = battleConfig(storage, [character], character, 'prontera', DEFAULT_DIFFICULTY, false, false)!;
+      const sim = createBattleSimulator();
+      sim.init({ ...cfg, seed: 163, ...(rng ? { rng } : {}) });
+      return { sim, computed };
+    };
+
+    // 確認兩張卡沒有額外捏造數值（無 areaMult / stunChance / damageReduction / armor / defenseModifiers）
+    const baseStats = buildSim({}, true).computed;
+    const bothStats = buildSim({ weapon: [4318], armor: [4324] }, true).computed;
+    expect(bothStats.stats.stunChance).toBe(baseStats.stats.stunChance);
+    expect(bothStats.stats.areaMult).toBe(baseStats.stats.areaMult);
+    expect(bothStats.stats.damageReduction).toBe(baseStats.stats.damageReduction);
+    expect(bothStats.stats.armor).toBe(baseStats.stats.armor);
+    expect(bothStats.loadout.expandedDefenseModifiers).toEqual([]);
+    expect(bothStats.loadout.expandedStatusInflictors).toEqual([
+      expect.objectContaining({ statusId: 'freeze', chance: 0.2 }),
+    ]);
+    expect(bothStats.loadout.expandedStatusOnHitTaken).toEqual([
+      expect.objectContaining({ statusId: 'freeze', chance: 0.5, melee: true }),
+    ]);
+
+    // 1. 冰暴騎士卡片（4318）：攻擊一般非不死怪觸發 20% 冰凍（持續約 2.0 s），頭目與不死怪免疫
+    const hitWithStormy = (defId: string) => {
+      const { sim } = buildSim({ weapon: [4318] }, true, () => 0.1);
+      const p = sim.getState().player;
+      const id = sim.spawnTestMonster({ defId, x: p.x + 20, y: p.y, hp: 500_000 })!;
+      let peakFreeze = 0;
+      let tookHit = false;
+      for (let i = 0; i < 40; i++) {
+        sim.step(50, idle);
+        const mob = sim.getState().monsters.find((m) => m.id === id);
+        if (mob) {
+          if (mob.hp < 500_000) tookHit = true;
+          peakFreeze = Math.max(peakFreeze, mob.statuses.freezeMs);
+        }
+        if (peakFreeze >= 1900) break;
+      }
+      return { tookHit, peakFreeze };
+    };
+    const skPoring = hitWithStormy('poring');
+    expect(skPoring.tookHit).toBe(true);
+    expect(skPoring.peakFreeze).toBeGreaterThanOrEqual(1900);
+
+    const skZombie = hitWithStormy('zombie');
+    expect(skZombie.tookHit).toBe(true);
+    expect(skZombie.peakFreeze).toBe(0);
+
+    const skBoss = hitWithStormy('eclipse');
+    expect(skBoss.tookHit).toBe(true);
+    expect(skBoss.peakFreeze).toBe(0);
+
+    // 2. 卡崙卡片（4324）：近戰命中玩家時 50% 反凍一般怪，頭目與不死怪免疫
+    const meleeHitWithGarm = (defId: string) => {
+      const { sim } = buildSim({ armor: [4324] }, true, () => 0.1);
+      const p = sim.getState().player;
+      const startHp = p.hp;
+      const id = sim.spawnTestMonster({ defId, x: p.x + 6, y: p.y, hp: 500_000 })!;
+      let peakFreeze = 0;
+      let playerHit = false;
+      for (let i = 0; i < 40; i++) {
+        sim.step(50, idle);
+        if (sim.getState().player.hp < startHp) playerHit = true;
+        const mob = sim.getState().monsters.find((m) => m.id === id);
+        if (mob) peakFreeze = Math.max(peakFreeze, mob.statuses.freezeMs);
+        if (peakFreeze >= 1800) break;
+      }
+      return { playerHit, peakFreeze };
+    };
+    const gmPoring = meleeHitWithGarm('poring');
+    expect(gmPoring.playerHit).toBe(true);
+    expect(gmPoring.peakFreeze).toBeGreaterThanOrEqual(1800);
+
+    const gmZombie = meleeHitWithGarm('zombie');
+    expect(gmZombie.playerHit).toBe(true);
+    expect(gmZombie.peakFreeze).toBe(0);
+
+    const gmBoss = meleeHitWithGarm('baby_hatii');
+    expect(gmBoss.playerHit).toBe(true);
+    expect(gmBoss.peakFreeze).toBe(0);
+
+    // 3. 卡崙卡片（4324）：遠程攻擊（cruiser 箭矢）命中玩家時不觸發反凍
+    const { sim: garmRanged } = buildSim({ armor: [4324] }, true, () => 0.1);
+    const grP = garmRanged.getState().player;
+    const archerId = garmRanged.spawnTestMonster({ defId: 'cruiser', x: grP.x + 260, y: grP.y, hp: 500_000 })!;
+    let tookRangedDamage = false;
+    const startHp = grP.hp;
+    for (let i = 0; i < 120; i++) {
+      garmRanged.step(50, idle);
+      if (garmRanged.getState().player.hp < startHp) {
+        tookRangedDamage = true;
+        break;
+      }
+    }
+    expect(tookRangedDamage).toBe(true);
+    expect(garmRanged.getState().monsters.find((m) => m.id === archerId)?.statuses.freezeMs ?? 0).toBe(0);
+
+    // 4. 關閉擴充時：不查詢、不耗 RNG（裝 4318+4324 與空插槽的 RNG 消耗次數完全一致）
+    const runOffRngSteps = (cards: { weapon?: number[]; armor?: number[] }) => {
+      const inner = createMulberry32(999);
+      let calls = 0;
+      const countedRng = () => {
+        calls++;
+        return inner();
+      };
+      const { sim } = buildSim(cards, false, countedRng);
+      const p = sim.getState().player;
+      const mId = sim.spawnTestMonster({ defId: 'poring', x: p.x + 8, y: p.y, hp: 500_000 })!;
+      for (let i = 0; i < 40; i++) sim.step(50, idle);
+      const mob = sim.getState().monsters.find((m) => m.id === mId)!;
+      return { calls, freezeMs: mob.statuses.freezeMs, mobHp: mob.hp, playerHp: sim.getState().player.hp };
+    };
+    const offEmpty = runOffRngSteps({});
+    const offCards = runOffRngSteps({ weapon: [4318], armor: [4324] });
+    expect(offCards).toEqual(offEmpty);
+    expect(offCards.freezeMs).toBe(0);
+
+    // 5. 四語系驗證兩條 RO 效果文字與卡名
+    TestBed.resetTestingModule();
+    const i18n = TestBed.inject(TranslateService);
+    for (const locale of ['zh-TW', 'en', 'pt-BR', 'ja', 'es'] as const) {
+      await i18n.setLocale(locale);
+      const skText = i18n.translate('+20% de probabilidad de congelar al golpear');
+      const garmText = i18n.translate('+50% de probabilidad de congelar al atacante cuerpo a cuerpo');
+      expect(skText).toContain('20');
+      expect(garmText).toContain('50');
+      if (locale !== 'es') {
+        expect(skText).not.toBe('+20% de probabilidad de congelar al golpear');
+        expect(garmText).not.toBe('+50% de probabilidad de congelar al atacante cuerpo a cuerpo');
+      }
+      if (locale === 'zh-TW') {
+        expect(skText).toBe('攻擊時 +20% 機率令目標冰凍');
+        expect(garmText).toBe('受到近戰攻擊時 +50% 機率令攻擊者冰凍');
+      }
+    }
   });
 });

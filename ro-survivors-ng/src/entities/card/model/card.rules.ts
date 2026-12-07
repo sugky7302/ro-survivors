@@ -7,6 +7,7 @@ import type { CardStatusInflictModifier, ExpandedCardDefinition } from './card-m
 import { CARD_ART_ALIASES, CARD_CATALOG } from './data/cards.data';
 import {
   EXPANDED_CARD_CATALOG,
+  EXPANDED_CARD_DROPS,
   ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
 } from './data/expanded-cards.data';
 import type {
@@ -156,6 +157,17 @@ export function listExpandedCards(): ExpandedCardDefinition[] {
   return Object.values(EXPANDED_CARD_CATALOG);
 }
 
+/** 查詢擴充怪物專屬掉落卡片編號（僅供擴充模式使用，不改動原作掉落表）。 */
+export function getExpandedMonsterCardDrop(monsterId: string): number | undefined {
+  return EXPANDED_CARD_DROPS.find((entry) => entry.monsterId === monsterId)?.cardId;
+}
+
+/** 列出未綁定特定怪物掉落的泛用擴充卡片（供頭目隨機擴充卡池抽取）。 */
+export function listExpandedGenericDropCards(): ExpandedCardDefinition[] {
+  const dedicated = new Set(EXPANDED_CARD_DROPS.map((entry) => entry.cardId));
+  return Object.values(EXPANDED_CARD_CATALOG).filter((card) => !dedicated.has(card.id));
+}
+
 export function getCardArtworkId(cardId: number): number {
   return CARD_ART_ALIASES[cardId] ?? cardId;
 }
@@ -186,7 +198,10 @@ export function normalizeCardSlot(gearSlot: string): CardCompoundSlot {
 
 /** 檢查指定卡片能否鑲嵌到該裝備欄位 */
 export function canCardFitGearSlot(cardOrId: number | CardDefinition, gearSlot: string): boolean {
-  const card = typeof cardOrId === 'number' ? CARD_CATALOG[cardOrId] : cardOrId;
+  const card =
+    typeof cardOrId === 'number'
+      ? (CARD_CATALOG[cardOrId] ?? EXPANDED_CARD_CATALOG[cardOrId])
+      : cardOrId;
   if (!card) return false;
   return card.compound === normalizeCardSlot(gearSlot);
 }
@@ -204,7 +219,10 @@ export function listCardsByFilter(filter: CardFilterSlot): CardDefinition[] {
  * @param jobOrScaling 職業 ID（如 'swordsman'）或主軸（'melee' | 'ranged' | 'magic'）
  */
 export function scoreCard(cardOrId: number | CardDefinition, jobOrScaling: string): number {
-  const card = typeof cardOrId === 'number' ? CARD_CATALOG[cardOrId] : cardOrId;
+  const card =
+    typeof cardOrId === 'number'
+      ? (CARD_CATALOG[cardOrId] ?? EXPANDED_CARD_CATALOG[cardOrId])
+      : cardOrId;
   if (!card) return 0;
   const scaling: CardJobScaling =
     jobOrScaling === 'melee' || jobOrScaling === 'ranged' || jobOrScaling === 'magic'

@@ -67,13 +67,22 @@ export type CardDefenseModifier =
 /** 擴充卡片可攜帶的條件式戰鬥修正（皆屬擴充內容 E2）。 */
 export type CardTargetModifier = CardAttackModifier | CardDefenseModifier;
 
-/** 擴充卡片對一般怪物可施加的 E3 玩家對怪物專屬異常狀態（與 `@entities/status-effect` 結構相容）。 */
-export type CardStatusInflictId = 'sleep' | 'curse' | 'silence';
+/** 擴充卡片對一般怪物可施加的 E3 玩家對怪物異常狀態（與 `@entities/status-effect` 結構相容）。 */
+export type CardStatusInflictId = 'sleep' | 'curse' | 'silence' | 'freeze';
 
 /** 擴充卡片命中怪物時附帶異常狀態的觸發詞綴（`chance` 為 0..1 基礎機率）。 */
 export interface CardStatusInflictModifier {
   readonly statusId: CardStatusInflictId;
   readonly chance: number;
+  readonly expanded?: boolean;
+  readonly text?: string;
+}
+
+/** 擴充卡片受到怪物攻擊時反制施加異常狀態的觸發詞綴（`chance` 為 0..1 基礎機率；`melee` 表示僅近戰物理攻擊觸發）。 */
+export interface CardStatusOnHitTakenModifier {
+  readonly statusId: CardStatusInflictId;
+  readonly chance: number;
+  readonly melee?: boolean;
   readonly expanded?: boolean;
   readonly text?: string;
 }
@@ -86,6 +95,7 @@ export interface ExpandedCardDefinition extends CardDefinition {
   readonly attackModifiers?: readonly CardAttackModifier[];
   readonly defenseModifiers?: readonly CardDefenseModifier[];
   readonly statusInflicts?: readonly CardStatusInflictModifier[];
+  readonly statusOnHitTaken?: readonly CardStatusOnHitTakenModifier[];
 }
 
 /**
@@ -150,6 +160,32 @@ export function collectExpandedCardStatusInflictors(
     const extra = originalOverrides?.[id];
     if (extra?.length) {
       for (const mod of extra) {
+        if (mod.chance > 0) {
+          result.push({ ...mod, expanded: true });
+        }
+      }
+    }
+  }
+  return result;
+}
+
+/**
+ * 依裝備插槽上的卡片編號列表收集受擊反制施加異常狀態的擴充詞綴（例如卡崙卡片受近戰攻擊 50% 反凍）。
+ * - `expanded === false` 時直接回傳空陣列。
+ * - 同張卡片多插槽鑲嵌會依張數累加收集，各自獨立判定。
+ */
+export function collectExpandedCardStatusOnHitTaken(
+  cardIds: readonly (number | null | undefined)[],
+  catalog: Readonly<Record<number, ExpandedCardDefinition>>,
+  expanded = true,
+): readonly CardStatusOnHitTakenModifier[] {
+  if (!expanded || cardIds.length === 0) return [];
+  const result: CardStatusOnHitTakenModifier[] = [];
+  for (const id of cardIds) {
+    if (id == null) continue;
+    const card = catalog[id];
+    if (card?.expanded && card.statusOnHitTaken?.length) {
+      for (const mod of card.statusOnHitTaken) {
         if (mod.chance > 0) {
           result.push({ ...mod, expanded: true });
         }

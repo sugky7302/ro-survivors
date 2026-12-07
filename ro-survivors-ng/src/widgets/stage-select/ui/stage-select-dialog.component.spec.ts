@@ -156,6 +156,13 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('卡崙寶寶');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('卡崙');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('冰暴騎士');
+  const toyLootImgs = [...root.querySelectorAll<HTMLImageElement>('.stg-loots img')];
+  expect(toyLootImgs.map((img) => img.getAttribute('src'))).toEqual([
+    'assets/../expansion/cards/4324.png',
+    'assets/../expansion/cards/4318.png',
+  ]);
+  expect(toyLootImgs.map((img) => img.getAttribute('alt'))).toEqual(['卡崙卡片', '冰暴騎士卡片']);
+  expect(root.querySelector('.stg-loots')?.textContent).not.toContain('尚未發現');
   expect(root.querySelectorAll('.stg-mob')).toHaveLength(7);
   expect(depart.disabled).toBe(true);
 

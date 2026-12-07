@@ -3,15 +3,21 @@ import {
   CARD_CATALOG,
   EXPANDED_CARD_CATALOG,
   EXPANDED_CARD_DROPS,
+  canCardFitGearSlot,
   collectExpandedCardModifiers,
+  collectExpandedCardStatusInflictors,
+  collectExpandedCardStatusOnHitTaken,
   computeCardAttackMultiplier,
   computeCardDefenseMultiplier,
   computeCardDefenseReduction,
   getCardArtworkPath,
   getExpandedCardById,
+  getExpandedMonsterCardDrop,
   isExpandedCard,
   listCardsByFilter,
   listExpandedCards,
+  listExpandedGenericDropCards,
+  scoreCard,
 } from '../index';
 
 /** `public/expansion/cards/` 實際收錄的擴充卡片立繪檔名清單（與 EXPANDED_CARD_CATALOG 一對一對應）。 */
@@ -20,6 +26,8 @@ const PUBLIC_EXPANSION_CARD_FILES = [
   '4116.png',
   '4126.png',
   '4188.png',
+  '4318.png',
+  '4324.png',
   '4340.png',
   '4375.png',
 ] as const;
@@ -58,8 +66,43 @@ describe('擴充內容 E2 卡片目錄與圖檔完整性', () => {
     expect(getCardArtworkPath(94147)).toBe('cards/4147.png');
   });
 
-  it('擴充卡片掉落表獨立於原作，目前 6 張對應之 RO 怪物不在既有 141 種中故暫為空', () => {
-    expect(EXPANDED_CARD_DROPS).toEqual([]);
+  it('擴充卡片掉落表獨立於原作，收錄冰暴騎士（4318）與卡崙（4324），泛用頭目卡池維持其餘 6 張', () => {
+    expect(EXPANDED_CARD_DROPS).toEqual([
+      { monsterId: 'stormy_knight', cardId: 4318, slot: 'weapon', tier: 3, expanded: true },
+      { monsterId: 'hatii', cardId: 4324, slot: 'armor', tier: 3, expanded: true },
+    ]);
+    expect(getExpandedMonsterCardDrop('stormy_knight')).toBe(4318);
+    expect(getExpandedMonsterCardDrop('hatii')).toBe(4324);
+    expect(getExpandedMonsterCardDrop('baby_hatii')).toBeUndefined();
+    expect(listExpandedGenericDropCards().map((c) => c.id).sort((a, b) => a - b)).toEqual([
+      4071, 4116, 4126, 4188, 4340, 4375,
+    ]);
+  });
+
+  it('4318 冰暴騎士卡片與 4324 卡崙卡片僅保留 RO 原效果（攻擊 20% 冰凍／受近戰 50% 反凍）', () => {
+    const sk = getExpandedCardById(4318)!;
+    expect(sk.compound).toBe('weapon');
+    expect(sk.bonuses).toEqual([]);
+    expect(sk.attackModifiers).toBeUndefined();
+    expect(sk.defenseModifiers).toBeUndefined();
+    expect(canCardFitGearSlot(4318, 'weapon')).toBe(true);
+    expect(canCardFitGearSlot(4318, 'armor')).toBe(false);
+    expect(collectExpandedCardStatusInflictors([4318], EXPANDED_CARD_CATALOG, true)).toEqual([
+      expect.objectContaining({ statusId: 'freeze', chance: 0.2, expanded: true }),
+    ]);
+    expect(collectExpandedCardStatusInflictors([4318], EXPANDED_CARD_CATALOG, false)).toEqual([]);
+
+    const garm = getExpandedCardById(4324)!;
+    expect(garm.compound).toBe('armor');
+    expect(garm.bonuses).toEqual([]);
+    expect(garm.attackModifiers).toBeUndefined();
+    expect(garm.defenseModifiers).toBeUndefined();
+    expect(canCardFitGearSlot(4324, 'armor')).toBe(true);
+    expect(canCardFitGearSlot(4324, 'weapon')).toBe(false);
+    expect(collectExpandedCardStatusOnHitTaken([4324], EXPANDED_CARD_CATALOG, true)).toEqual([
+      expect.objectContaining({ statusId: 'freeze', chance: 0.5, melee: true, expanded: true }),
+    ]);
+    expect(collectExpandedCardStatusOnHitTaken([4324], EXPANDED_CARD_CATALOG, false)).toEqual([]);
   });
 });
 

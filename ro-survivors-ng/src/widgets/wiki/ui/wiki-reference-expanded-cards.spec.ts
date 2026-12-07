@@ -72,12 +72,40 @@ describe('WikiReferenceComponent 原作卡片擴充異常狀態顯示（E3 方�
     expect(orcHeroCard?.textContent).toContain('獸人村');
     expect(orcHeroCard?.textContent).toContain('獸人英雄');
 
-    // 關閉擴充後，4143 與 4147 不再列入原作掉落索引
+    // 武器分頁：冰暴騎士卡片（4318）帶「擴充」標籤、RO 原效果文字且列出玩具工廠 冰暴騎士掉落來源
+    page.querySelector<HTMLElement>('[data-card-slot="weapon"]')!.click();
+    fixture.detectChanges();
+    const stormyCard = page.querySelector<HTMLElement>('.wk-card[data-card-id="4318"]');
+    expect(stormyCard).toBeTruthy();
+    expect(stormyCard?.querySelector('.wk-exp')?.textContent?.trim()).toBe('擴充');
+    expect(stormyCard?.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4318.png');
+    expect(stormyCard?.textContent).toContain('冰暴騎士卡片');
+    expect(stormyCard?.textContent).toContain('攻擊時 +20% 機率令目標冰凍');
+    expect(stormyCard?.textContent).toContain('玩具工廠');
+    expect(stormyCard?.textContent).toContain('冰暴騎士');
+
+    // 鎧甲分頁：卡崙卡片（4324）帶「擴充」標籤、RO 原效果文字且列出玩具工廠 卡崙掉落來源
+    page.querySelector<HTMLElement>('[data-card-slot="armor"]')!.click();
+    fixture.detectChanges();
+    const garmCard = page.querySelector<HTMLElement>('.wk-card[data-card-id="4324"]');
+    expect(garmCard).toBeTruthy();
+    expect(garmCard?.querySelector('.wk-exp')?.textContent?.trim()).toBe('擴充');
+    expect(garmCard?.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4324.png');
+    expect(garmCard?.textContent).toContain('卡崙卡片');
+    expect(garmCard?.textContent).toContain('受到近戰攻擊時 +50% 機率令攻擊者冰凍');
+    expect(garmCard?.textContent).toContain('玩具工廠');
+    expect(garmCard?.textContent).toContain('卡崙');
+
+    // 關閉擴充後，4143、4147、4318 與 4324 均不再列入百科索引
     expanded.setEnabled(false);
+    fixture.detectChanges();
+    expect(page.querySelector('.wk-card[data-card-id="4324"]')).toBeNull();
+    page.querySelector<HTMLElement>('[data-card-slot="headgear"]')!.click();
     fixture.detectChanges();
     expect(page.querySelector('.wk-card[data-card-id="4143"]')).toBeNull();
     page.querySelector<HTMLElement>('[data-card-slot="weapon"]')!.click();
     fixture.detectChanges();
     expect(page.querySelector('.wk-card[data-card-id="4147"]')).toBeNull();
+    expect(page.querySelector('.wk-card[data-card-id="4318"]')).toBeNull();
   });
 });

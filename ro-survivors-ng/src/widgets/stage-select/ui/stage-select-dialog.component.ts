@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import type { Character } from '@entities/character';
 import { clearTier3Modifiers, DEFAULT_DIFFICULTY, TIER3_MODIFIER_MIN_STAGE_TIER, type DifficultyConfig } from '@entities/difficulty';
-import { getCardArtworkId, getCardById } from '@entities/card';
+import { getCardArtworkId, getCardArtworkPath, getCardById, getExpandedCardById, isExpandedCard } from '@entities/card';
 import { getEquipmentById } from '@entities/item';
 import {
   ELEMENT_LABEL_KEYS,
@@ -69,9 +69,21 @@ function stageLoot(id: string, expandedContent: boolean) {
     const gear = getEquipmentById(itemId);
     return gear ? [{ key: gear.id, icon: gear.icon ?? `items/${gear.id}.png`, name: gear.englishName ?? gear.name, card: false }] : [];
   });
-  const card = encounter?.card ? getCardById(encounter.card) : undefined;
+  const card = encounter?.card
+    ? (getCardById(encounter.card) ?? (expandedContent ? getExpandedCardById(encounter.card) : undefined))
+    : undefined;
   return card
-    ? [...equipment, { key: card.id, icon: `cards/${getCardArtworkId(card.id)}.png`, name: card.englishName ?? card.name, card: true }]
+    ? [
+        ...equipment,
+        {
+          key: card.id,
+          icon: isExpandedCard(card.id)
+            ? `../${getCardArtworkPath(card.id)}`
+            : `cards/${getCardArtworkId(card.id)}.png`,
+          name: card.englishName ?? card.name,
+          card: true,
+        },
+      ]
     : equipment;
 }
 

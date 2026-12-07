@@ -21,7 +21,7 @@ export interface ExpandedCardDrop {
   readonly expanded: true;
 }
 
-/** 擴充內容（E2）種族／屬性／體型卡片目錄（共 6 張）。 */
+/** 擴充內容（E2／E6）卡片目錄（共 8 張）。 */
 export const EXPANDED_CARD_CATALOG: Readonly<Record<number, ExpandedCardDefinition>> = {
   4071: {
     id: 4071,
@@ -122,6 +122,47 @@ export const EXPANDED_CARD_CATALOG: Readonly<Record<number, ExpandedCardDefiniti
       },
     ],
   },
+  4318: {
+    id: 4318,
+    name: 'Stormy Knight Card',
+    englishName: 'Stormy Knight Card',
+    monster: 'stormy_knight',
+    compound: 'weapon',
+    tier: 3,
+    image: 'expansion/cards/4318.png',
+    expanded: true,
+    source: 'RO official (iRO Wiki / RateMyServer / roidv.com: Weapon, 20% chance to Freeze target on physical attack; 2% auto-cast Lv1 Storm Gust not implemented)',
+    bonuses: [],
+    statusInflicts: [
+      {
+        statusId: 'freeze',
+        chance: 0.2,
+        expanded: true,
+        text: '+20% de probabilidad de congelar al golpear',
+      },
+    ],
+  },
+  4324: {
+    id: 4324,
+    name: 'Garm Card',
+    englishName: 'Garm Card',
+    monster: 'hatii',
+    compound: 'armor',
+    tier: 3,
+    image: 'expansion/cards/4324.png',
+    expanded: true,
+    source: 'RO official (iRO Wiki / RateMyServer / roidv.com: Armor, 50% chance to Freeze melee physical attacker when hit; Garm Baby set bonus not implemented)',
+    bonuses: [],
+    statusOnHitTaken: [
+      {
+        statusId: 'freeze',
+        chance: 0.5,
+        melee: true,
+        expanded: true,
+        text: '+50% de probabilidad de congelar al atacante cuerpo a cuerpo',
+      },
+    ],
+  },
   4340: {
     id: 4340,
     name: 'Teddy Bear Card',
@@ -172,11 +213,15 @@ export const EXPANDED_CARD_CATALOG: Readonly<Record<number, ExpandedCardDefiniti
 };
 
 /**
- * 擴充卡片怪物掉落表（獨立於原作掉落表）。
- * 目前收錄的 6 張擴充卡片對應之 RO 原怪物（orc_zombie、isis、minorous、leib_olmai、teddy_bear、orc_baby）
- * 均不在本作既有 141 種怪物清單中，因此本表先保持空陣列，待後續決定掉落管道（例如頭目寶箱）再補入。
+ * 擴充卡片怪物掉落表（獨立於原作掉落表，僅於擴充內容開啟時生效）。
+ * - `stormy_knight`（玩具工廠 MVP）掉落 4318 Stormy Knight Card（冰暴騎士卡片）；
+ * - `hatii`（玩具工廠高階 Mini）掉落 4324 Garm Card（卡崙卡片）；
+ * - 其餘 6 張 E2 擴充卡片（4071/4116/4126/4188/4340/4375）維持由頭目擴充卡池隨機抽選。
  */
-export const EXPANDED_CARD_DROPS: readonly ExpandedCardDrop[] = [];
+export const EXPANDED_CARD_DROPS: readonly ExpandedCardDrop[] = [
+  { monsterId: 'stormy_knight', cardId: 4318, slot: 'weapon', tier: 3, expanded: true },
+  { monsterId: 'hatii', cardId: 4324, slot: 'armor', tier: 3, expanded: true },
+];
 
 /**
  * 原作既有卡片（CARD_CATALOG 119 張）於擴充內容開啟時附加的 RO 攻擊異常狀態詞綴（E3 方案 A）。

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getExpandedMonsterCardDrop } from '@entities/card';
 import {
   EXPANDED_STAGE_ENCOUNTERS,
   STAGE_ENCOUNTERS,
@@ -13,12 +14,16 @@ describe('E6 擴充頭目掉寶顯示資料與實戰掉落表一致性', () => {
     expect(getStageEncounters()).toBe(STAGE_ENCOUNTERS);
     expect(getStageEncounters(false)['baphomet']).toBeUndefined();
     expect(getStageEncounters(false)['orc_hero']).toBeUndefined();
+    expect(getStageEncounters(false)['hatii']).toBeUndefined();
+    expect(getStageEncounters(false)['stormy_knight']).toBeUndefined();
   });
 
-  it('開啟擴充時補齊巴風特（4147）與獸人英雄（4143）卡片顯示，並保留原作全部條目', () => {
+  it('開啟擴充時補齊巴風特（4147）、獸人英雄（4143）、卡崙（4324）與冰暴騎士（4318）卡片顯示，並保留原作全部條目', () => {
     const encounters = getStageEncounters(true);
     expect(encounters['baphomet']).toEqual({ gear: [], card: 4147 });
     expect(encounters['orc_hero']).toEqual({ gear: [], card: 4143 });
+    expect(encounters['hatii']).toEqual({ gear: [], card: 4324 });
+    expect(encounters['stormy_knight']).toEqual({ gear: [], card: 4318 });
     expect(encounters['osiris']).toEqual(STAGE_ENCOUNTERS['osiris']);
     expect(encounters['vagabond_wolf']).toEqual(STAGE_ENCOUNTERS['vagabond_wolf']);
     expect(encounters['dragon_fly']).toEqual(STAGE_ENCOUNTERS['dragon_fly']);
@@ -32,9 +37,10 @@ describe('E6 擴充頭目掉寶顯示資料與實戰掉落表一致性', () => {
     for (const [monsterId, details] of entries) {
       expect(details).toBeDefined();
       if (details!.card !== undefined) {
+        const actualCard = MONSTER_CARD_DROPS[monsterId] ?? getExpandedMonsterCardDrop(monsterId);
         expect(
-          MONSTER_CARD_DROPS[monsterId],
-          `怪物 ${monsterId} 顯示卡片 ${details!.card} 必須與 battle-tables 實際掉落一致`,
+          actualCard,
+          `怪物 ${monsterId} 顯示卡片 ${details!.card} 必須與實戰掉落表一致`,
         ).toBe(details!.card);
       }
       const actualGearIds = new Set((MONSTER_GEAR_DROPS[monsterId] ?? []).map((entry) => entry.id));
@@ -65,7 +71,7 @@ describe('E6 擴充頭目掉寶顯示資料與實戰掉落表一致性', () => {
 
     for (const bossId of bossIds) {
       const shown = encounters[bossId];
-      const actualCard = MONSTER_CARD_DROPS[bossId];
+      const actualCard = MONSTER_CARD_DROPS[bossId] ?? getExpandedMonsterCardDrop(bossId);
       const actualGearIds = [...new Set((MONSTER_GEAR_DROPS[bossId] ?? []).map((g) => g.id))].sort((a, b) => a - b);
       const shownGearIds = [...(shown?.gear ?? [])].sort((a, b) => a - b);
 

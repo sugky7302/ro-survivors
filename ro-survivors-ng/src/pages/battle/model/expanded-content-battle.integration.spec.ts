@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash, type AccountStash, type GearInstance } from '@entities/account-stash';
-import { EXPANDED_CARD_CATALOG, listExpandedCards } from '@entities/card';
+import { EXPANDED_CARD_CATALOG, listExpandedGenericDropCards } from '@entities/card';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats, type Character } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { getMonsterAttributes } from '@entities/monster';
@@ -360,8 +360,8 @@ describe('擴充內容接線至戰鬥（E1 屬性相剋、E2 擴充卡片、頭�
     expect(offVsZombie.hpDamage).toBe(noCardVsZombie.hpDamage);
   });
 
-  it('擴充模式下擊倒 Mini／MVP 頭目依原作頭目機率額外平均抽選 6 張擴充卡片，且結算與揭曉正常顯示', () => {
-    const expandedIds = new Set(listExpandedCards().map((c) => c.id));
+  it('擴充模式下擊倒 Mini／MVP 頭目依原作頭目機率額外平均抽選 6 張泛用擴充卡片，且結算與揭曉正常顯示', () => {
+    const expandedIds = new Set(listExpandedGenericDropCards().map((c) => c.id));
     const boss = createRuntimeMonster({
       id: 1,
       defId: 'eclipse', // Mini boss

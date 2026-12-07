@@ -91,6 +91,9 @@ describe('assets/asset-url', () => {
     expect(resolveManifestItemIconUrl(manifest, 501)).toBe('assets/items/501.png');
     expect(resolveManifestItemArtUrl(manifest, 501)).toBe('assets/items/501_art.png');
     expect(resolveManifestCardImageUrl(manifest, 4001)).toBe('assets/cards/4001.png');
+    expect(resolveManifestCardImageUrl(manifest, 4318)).toBe('assets/../expansion/cards/4318.png');
+    expect(resolveManifestCardImageUrl(manifest, 4324)).toBe('assets/../expansion/cards/4324.png');
+    expect(resolveManifestCardImageUrl(manifest, 999999)).toBeNull();
     expect(resolveManifestBgmUrl(manifest, 'prontera')).toBe('assets/bgm/prontera.mp3');
   });
 

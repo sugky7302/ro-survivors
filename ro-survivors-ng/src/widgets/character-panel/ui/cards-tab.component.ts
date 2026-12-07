@@ -78,6 +78,16 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
       if (mod.text) texts.push(mod.text);
     }
   }
+  if ('statusInflicts' in card && card.statusInflicts) {
+    for (const mod of card.statusInflicts) {
+      if (mod.text) texts.push(mod.text);
+    }
+  }
+  if ('statusOnHitTaken' in card && card.statusOnHitTaken) {
+    for (const mod of card.statusOnHitTaken) {
+      if (mod.text) texts.push(mod.text);
+    }
+  }
   return texts;
 }
 

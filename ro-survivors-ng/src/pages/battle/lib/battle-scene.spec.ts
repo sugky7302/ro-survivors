@@ -13,6 +13,7 @@ import {
   hitFlashColor,
   loadBattlePaperdollAppearance,
   monsterScale,
+  monsterStatusVisual,
   pickupBeamColor,
   shakeOffset,
   telegraphOpacity,
@@ -215,5 +216,17 @@ describe('battle-scene 純規則', () => {
     expect(pickupBeamColor({ kind: 'egg', quality: 3 })).toBe(getRarityByIndex(3).color);
     expect(pickupBeamColor({ kind: 'gem' })).toBeNull();
     expect(pickupBeamColor({ kind: 'zeny' })).toBeNull();
+  });
+
+  it('monsterStatusVisual：怪物冰凍顯示 ❄ 圖示與淡藍著色', () => {
+    const base = monster({}).statuses;
+    expect(monsterStatusVisual(base)).toBeNull();
+    expect(monsterStatusVisual({ ...base, freezeMs: 1800 })).toEqual({
+      id: 'freeze',
+      glyph: '❄',
+      bgColor: '#1a4f7a',
+      borderColor: '#8ce8ff',
+      tint: 0x8cd8ff,
+    });
   });
 });

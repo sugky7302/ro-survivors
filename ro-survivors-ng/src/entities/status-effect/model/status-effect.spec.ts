@@ -43,15 +43,16 @@ describe('E3 擴充異常狀態目錄與作用方向界定', () => {
   });
 
   it('依原作盤點結果嚴格區分雙向全新與僅怪對玩家擴充', () => {
-    // 玩家對怪物方向僅 sleep / curse / silence 屬於原作完全沒有的新狀態
+    // 玩家對怪物方向：sleep / curse / silence 與卡片冰凍 freeze 納入 E3 擴充範圍
     const playerToMonster = listExpandedStatuses('player_to_monster').map((d) => d.id);
-    expect(playerToMonster).toEqual(['sleep', 'curse', 'silence']);
+    expect(playerToMonster).toEqual(['sleep', 'curse', 'silence', 'freeze']);
 
     // 怪物對玩家方向原作完全沒有通用異常系統，全部 9 種皆為擴充
     const monsterToPlayer = listExpandedStatuses('monster_to_player').map((d) => d.id);
     expect(monsterToPlayer).toEqual([...EXPANDED_STATUS_IDS]);
 
     expect(isExpandedStatusDirection('sleep', 'player_to_monster')).toBe(true);
+    expect(isExpandedStatusDirection('freeze', 'player_to_monster')).toBe(true);
     expect(isExpandedStatusDirection('stun', 'player_to_monster')).toBe(false);
     expect(isExpandedStatusDirection('blind', 'player_to_monster')).toBe(false);
     expect(isExpandedStatusDirection('stun', 'monster_to_player')).toBe(true);

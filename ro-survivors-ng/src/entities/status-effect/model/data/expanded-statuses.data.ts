@@ -128,13 +128,13 @@ export const EXPANDED_STATUS_CATALOG: Readonly<Record<ExpandedStatusId, Expanded
     source: RO_STATUS_SOURCE,
   },
 
-  // 冰凍（僅怪→玩家為擴充；RO 原時長 12 s → 本遊戲 2.0 s；MDEF 缺省由 INT 代理 + LUK/3 抗性；轉水 1、DEF -50%、受擊解）
+  // 冰凍（RO 原時長 12 s → 本遊戲 2.0 s；MDEF 缺省由 INT 代理 + LUK/3 抗性；對玩家轉水 1／DEF -50%／受擊解；對怪物定身且受擊不解除、頭目與不死免疫）
   freeze: {
     id: 'freeze',
     name: 'Freeze',
     category: 'hard_cc',
     expanded: true,
-    expandedDirections: MONSTER_TO_PLAYER_ONLY,
+    expandedDirections: BOTH_DIRECTIONS,
     baseDurationSec: 2.0,
     stackable: false,
     maxStacks: 1,

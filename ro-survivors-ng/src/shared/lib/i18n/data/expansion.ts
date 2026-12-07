@@ -73,6 +73,18 @@ export const expansionTranslations: Readonly<Record<string, ExpansionLocaleEntry
     'pt-BR': '-{0}% de dano da propriedade Sombrio',
     ja: '闇属性攻撃のダメージ -{0}%',
   },
+  '+{0}% de probabilidad de congelar al golpear': {
+    en: '+{0}% chance to inflict Freeze on hit',
+    'zh-TW': '攻擊時 +{0}% 機率令目標冰凍',
+    'pt-BR': '+{0}% de chance de congelar ao atacar',
+    ja: '攻撃時+{0}%の確率で凍結を付与',
+  },
+  '+{0}% de probabilidad de congelar al atacante cuerpo a cuerpo': {
+    en: '+{0}% chance to freeze melee attackers when hit',
+    'zh-TW': '受到近戰攻擊時 +{0}% 機率令攻擊者冰凍',
+    'pt-BR': '+{0}% de chance de congelar atacantes corpo a corpo ao ser atingido',
+    ja: '近接攻撃を受けた時+{0}%の確率で攻撃者を凍結',
+  },
   '-{0}% de daño de elemento Fuego': {
     en: '-{0}% damage from Fire element',
     'zh-TW': '受到火屬性傷害 -{0}%',
@@ -425,6 +437,16 @@ export const expansionItemNames: Readonly<Record<string, ExpansionItemNameEntry>
     zh: '狂暴大腳熊卡片',
     pt: 'Carta Leib Olmai',
     ja: 'レイブオルマイカード',
+  },
+  'Stormy Knight Card': {
+    zh: '冰暴騎士卡片',
+    pt: 'Carta Cavaleiro da Tempestade',
+    ja: 'ストームナイトカード',
+  },
+  'Garm Card': {
+    zh: '卡崙卡片',
+    pt: 'Carta Hatii',
+    ja: 'ハティーカード',
   },
   'Teddy Bear Card': {
     zh: '玩偶熊卡片',

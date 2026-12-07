@@ -142,7 +142,28 @@ it('擴充內容開啟時卡片冊顯示 6 張擴充卡片（未擁有呈未擁�
   expect(root.querySelector('.card-title')?.textContent).toContain('擴充');
   expect(root.querySelector('.bonus-list')?.textContent).toContain('受到不死屬性傷害 -30%');
 
-  // 關閉擴充內容後，6 張擴充卡片完全隱藏
+  // 玩具工廠兩張頭目擴充卡片（4318 冰暴騎士、4324 卡崙）皆帶「擴充」標記、正確圖檔與 RO 原效果中文說明
+  const skCell = root.querySelector<HTMLButtonElement>('.card-cell[data-card-id="4318"]')!;
+  expect(skCell).toBeTruthy();
+  expect(skCell.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4318.png');
+  expect(skCell.querySelector('.exp-badge')?.textContent?.trim()).toBe('擴充');
+  skCell.click();
+  fixture.detectChanges();
+  expect(root.querySelector('.card-title')?.textContent).toContain('冰暴騎士卡片');
+  expect(root.querySelector('.bonus-list')?.textContent).toContain('攻擊時 +20% 機率令目標冰凍');
+  expect(root.querySelector('.bonus-list')?.textContent).not.toContain('範圍');
+
+  const garmCell = root.querySelector<HTMLButtonElement>('.card-cell[data-card-id="4324"]')!;
+  expect(garmCell).toBeTruthy();
+  expect(garmCell.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4324.png');
+  expect(garmCell.querySelector('.exp-badge')?.textContent?.trim()).toBe('擴充');
+  garmCell.click();
+  fixture.detectChanges();
+  expect(root.querySelector('.card-title')?.textContent).toContain('卡崙卡片');
+  expect(root.querySelector('.bonus-list')?.textContent).toContain('受到近戰攻擊時 +50% 機率令攻擊者冰凍');
+  expect(root.querySelector('.bonus-list')?.textContent).not.toContain('護甲');
+
+  // 關閉擴充內容後，擴充卡片完全隱藏
   expanded.setEnabled(false);
   fixture.detectChanges();
   expect(root.querySelectorAll('.card-cell')).toHaveLength(0);

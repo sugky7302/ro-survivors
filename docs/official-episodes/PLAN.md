@@ -138,7 +138,17 @@
 
 - **頭目配置與 10 分鐘節奏理由**：
   - 原作關卡結算與 `StageDefinition.mvp` 為單一 MVP 結構（10:00 登場並觸發 120 秒 MVP 限時）。因此安排 **3:30 卡崙寶寶（`baby_hatii`）**作為前中段暖身 Mini、**6:30 卡崙（`hatii`）**作為高血量後段冰雪 Mini（配專屬 3 招）、**10:00 冰暴騎士（`stormy_knight`）**壓軸 MVP（配專屬 4 招），既契合 10 分鐘三段高潮節奏，亦不更動 `battle-simulator.ts` 結算核心。
-- **掉寶核對**：經查 `battle-tables.data.ts`（`MONSTER_CARD_DROPS`、`MONSTER_GEAR_DROPS`）與 `cards.data.ts`，`stormy_knight`、`hatii`、`baby_hatii` 與玩具工廠怪物在實戰掉寶表中皆無專屬卡片／裝備掉落，依原則不虛構掉寶顯示資料。
+- **頭目卡片掉落（第 163 批，擴充開啟時生效，關閉時完全不變）**：
+  - 原作 `battle-tables.data.ts` 無玩具工廠頭目卡片；擴充模式於 `EXPANDED_CARD_CATALOG`／`EXPANDED_CARD_DROPS`／`EXPANDED_STAGE_ENCOUNTERS` 補上兩張 RO 官方卡片（卡圖自 `my-ro-survivors/public/assets/cards/{4318,4324}.png` 複製至 `public/expansion/cards/`），掉落率比照原作 `CARD_DROP_RATE_BOSS`（1% × `dropMult`），`baby_hatii` 維持無專屬卡不虛構。
+  - **E3 補齊「玩家對怪物冰凍（`freeze`）」**：沿用 `entities/status-effect` 的冰凍基準時長（2.0 s）與抗性／免疫規則（頭目與不死屬性／種族免疫），怪物冰凍期間停止移動與攻擊且**受擊不會解除**；場景顯示頭頂冰凍圖示 `❄` 與淡藍著色。
+  - **#4318 冰暴騎士卡片（Stormy Knight Card，武器，Tier 3，由 `stormy_knight` 掉落）**：
+    - RO 原作依據（iRO Wiki / RateMyServer / roidv.com）：武器插槽；物理攻擊時 20% 機率令敵人冰凍、2% 機率自動施放暴風雪 Lv 1。
+    - 實作：`statusInflicts: [{ statusId: 'freeze', chance: 0.2 }]`（攻擊時 +20% 機率令目標冰凍）。
+    - **缺少（不做、不捏造替代數值）**：攻擊時 2% 自動施放暴風雪 Lv 1（新版無卡片自動施放主動技能機制）。
+  - **#4324 卡崙卡片（Garm Card，鎧甲，Tier 3，由 `hatii` 掉落）**：
+    - RO 原作依據（iRO Wiki / RateMyServer / roidv.com）：鎧甲插槽；受到近戰物理攻擊時 50% 機率令攻擊者冰凍；與卡崙寶寶卡片搭配套裝時機率提升。
+    - 實作：`statusOnHitTaken: [{ statusId: 'freeze', chance: 0.5, melee: true }]`（僅在怪物近戰命中玩家結算時判定，遠程與頭目招式不觸發）。
+    - **缺少（不做、不捏造替代數值）**：與卡崙寶寶卡片的套卡連動效果。
 
 | 怪物 | 等級 | HP | 攻擊 | RO 屬性／種族／體型 | 數值依據 |
 |---|---:|---:|---:|---|---|

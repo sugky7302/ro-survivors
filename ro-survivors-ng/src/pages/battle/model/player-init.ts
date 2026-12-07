@@ -13,11 +13,13 @@ import {
   ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
   collectExpandedCardModifiers,
   collectExpandedCardStatusInflictors,
+  collectExpandedCardStatusOnHitTaken,
   getCardById,
   getExpandedCardById,
   type CardAttackModifier,
   type CardDefenseModifier,
   type CardStatusInflictModifier,
+  type CardStatusOnHitTakenModifier,
 } from '@entities/card';
 import type { Character } from '@entities/character';
 import {
@@ -136,6 +138,8 @@ export interface BattleLoadoutSummary {
   readonly expandedDefenseModifiers: readonly CardDefenseModifier[];
   /** 擴充模式（E3）下由已穿戴裝備卡片彙整之對怪異常狀態施加詞綴；非擴充模式恆為空。 */
   readonly expandedStatusInflictors: readonly CardStatusInflictModifier[];
+  /** 擴充模式（E3）下由已穿戴裝備卡片彙整之受擊反制異常狀態詞綴；非擴充模式恆為空。 */
+  readonly expandedStatusOnHitTaken: readonly CardStatusOnHitTakenModifier[];
 }
 
 /** 完整計算結果：公開 BattlePlayerStats + 內部衍生倍率 + 戰前配置 */
@@ -1107,6 +1111,11 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     Boolean(input.expandedContent),
     ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
   );
+  const expandedStatusOnHitTaken = collectExpandedCardStatusOnHitTaken(
+    equippedCardIds,
+    EXPANDED_CARD_CATALOG,
+    Boolean(input.expandedContent),
+  );
 
   const loadout: BattleLoadoutSummary = {
     weaponItemId: weaponEntry?.instance.itemId,
@@ -1120,6 +1129,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     expandedAttackModifiers,
     expandedDefenseModifiers,
     expandedStatusInflictors,
+    expandedStatusOnHitTaken,
   };
 
   return { stats: publicStats, derived, loadout };

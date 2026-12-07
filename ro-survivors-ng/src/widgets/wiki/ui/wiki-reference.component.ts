@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import {
   CARD_CATALOG,
+  EXPANDED_CARD_CATALOG,
   getCardArtworkPath,
   getOriginalCardExpandedStatusInflicts,
   isExpandedCard,
@@ -95,7 +96,7 @@ function buildCardDropIndex(expanded: boolean): ReadonlyMap<number, readonly Dro
   const index = new Map<number, DropEntry[]>();
   const encounters = getStageEncounters(expanded);
   const add = (cardId: number, entry: DropEntry) => {
-    if (!CARD_CATALOG[cardId]) return;
+    if (!CARD_CATALOG[cardId] && !(expanded && EXPANDED_CARD_CATALOG[cardId])) return;
     let list = index.get(cardId);
     if (!list) {
       list = [];
@@ -357,7 +358,21 @@ export class WikiReferenceComponent {
               ...card.bonuses.map((b) => this.i18n.translate(b.text)),
               ...(card.attackModifiers ?? []).map((m) => (m.text ? this.i18n.translate(m.text) : '')),
               ...(card.defenseModifiers ?? []).map((m) => (m.text ? this.i18n.translate(m.text) : '')),
+              ...(card.statusInflicts ?? []).map((m) => (m.text ? this.i18n.translate(m.text) : '')),
+              ...(card.statusOnHitTaken ?? []).map((m) => (m.text ? this.i18n.translate(m.text) : '')),
             ].filter(Boolean);
+            const drops = cardDrops.get(card.id) ?? [];
+            const stageIndices = [...new Set(drops.map((d) => d.stageIndex))].sort((a, b) => a - b);
+            const stageDrops = stageIndices.map((stageIndex) => {
+              const stage = stages[stageIndex];
+              const entries = drops.filter((d) => d.stageIndex === stageIndex);
+              return {
+                stageId: stage.id,
+                stageName: this.i18n.translate(stage.name),
+                tier: stage.tier,
+                sources: entries.map((d) => this.formatDropSource(d)).join(', '),
+              };
+            });
             return {
               id: card.id,
               displayName,
@@ -365,7 +380,7 @@ export class WikiReferenceComponent {
               isExpanded: true,
               bonusText: parts.join(' · '),
               expandedExtraText: '',
-              stageDrops: [],
+              stageDrops,
             };
           })
       : [];
