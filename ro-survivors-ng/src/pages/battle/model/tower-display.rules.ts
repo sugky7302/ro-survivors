@@ -17,3 +17,8 @@ export function towerContinueQueryParams(
 ): { readonly stageId: 'endless'; readonly characterId: string; readonly floor: number } {
   return { stageId: 'endless', characterId, floor: Math.max(1, Math.floor(floor)) };
 }
+
+/** 每局新的結算 ID（原作 settleId 唯一，避免第二層被當成重複結算）。 */
+export function newRunSettleId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `run_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+}

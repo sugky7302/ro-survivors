@@ -63,6 +63,7 @@ import {
   buildSummaryLootItems,
   resolveBattleAreaName,
 } from '../model/battle-view-builders';
+import { buildChestSlots } from '../model/chest-slots.rules';
 import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
 import { STORY_MAPS } from '../model/story/story-data';
 import { resolveStageScript } from '../model/wave-spawner';
@@ -73,6 +74,7 @@ import {
   createBattleSimulator,
   getActiveSkillSpec,
   pickerChoiceFlags,
+  newRunSettleId,
   towerContinueQueryParams,
   towerHudScoreText,
   type BattleEndlessState,
@@ -94,7 +96,7 @@ import {
 } from '@widgets/drop-reveal';
 import { DpsMeterComponent, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
-import { PlayerPreferencesRepository } from '@entities/player-settings';
+import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
 import { FU } from '../model/upgrade-text';
 import type { BattlePhase, BattlePickerState } from '../model/index';
 
@@ -335,7 +337,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private characterId?: string;
   private settled = false;
   private settlementAttempted = false;
-  private readonly runSettleId = globalThis.crypto?.randomUUID?.() ?? `run_${Date.now()}`;
+  private runSettleId = newRunSettleId();
   private destroyed = false;
   private loadedOnce = false;
   private querySub: { unsubscribe(): void } | null = null;
@@ -354,9 +356,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   constructor() {
     effect(() => {
       this.translate.locale();
-      this.battleSfx.setConfig(this.preferences.preferences());
+      const prefs = this.preferences.preferences();
+      this.battleSfx.setConfig(prefs);
+      if (this.loop) this.loop.setFpsLimit(resolveFpsLimit(prefs));
       if (this.scene) {
         bindBattleSceneTranslator(this.scene, this.translate);
+        this.scene.applyDisplaySettings(prefs);
       }
     });
   }
@@ -373,6 +378,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   private async startBattle(): Promise<void> {
+    // 每局重新產生結算 ID（原作每局 settleId 唯一，避免第二層被當成重複結算）。
+    this.runSettleId = newRunSettleId();
     try {
       this.showDps.set(this.storage.read(DPS_OPEN_KEY) === '1');
     } catch {
@@ -460,6 +467,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const scene = new BattleScene(canvas, manifest, mapId, size);
       bindBattleSceneTranslator(scene, this.translate);
       this.scene = scene;
+      scene.applyDisplaySettings(this.preferences.preferences());
       scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
       if (map) await scene.ready;
       if (this.destroyed) return;
@@ -522,6 +530,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         onUpdate: () => this.step(),
         onRender: () => this.render(),
       });
+      this.loop.setFpsLimit(resolveFpsLimit(this.preferences.preferences()));
       this.loop.start();
     });
   }
@@ -1187,11 +1196,26 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       ? activeAchievementPerks(achievementProgress)
       : undefined;
 
+    // 寶箱模式傳入 chestSlots（共用 buildRunItemHudView 的欄位加 vals）
+    let chestSlots: PickerView['chestSlots'];
+    if (p.source === 'chest' && player) {
+      chestSlots = buildChestSlots(
+        {
+          runItemSlots: player.runItemSlots,
+          level: player.level,
+          isEndless: this.stageId === 'endless',
+          needsSkillDeity: player.needsSkillDeity,
+        },
+        manifest,
+      );
+    }
+
     return {
       ...p,
       choices,
       ...(level !== undefined ? { level } : {}),
       ...(skillSlots ? { skillSlots } : {}),
+      ...(chestSlots ? { chestSlots } : {}),
       ...(perkLimits ? { perkLimits } : {}),
     } as PickerView;
   }

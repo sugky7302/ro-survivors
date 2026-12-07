@@ -146,4 +146,5 @@ export {
   recordMonsterKillToLedger,
 } from './monster-settlement';
 export type { KillLedgerSnapshot } from './monster-settlement';
-export { towerHudScoreText, towerSettleShowsScore, towerContinueQueryParams } from './tower-display.rules';
+export { towerHudScoreText, towerSettleShowsScore, towerContinueQueryParams, newRunSettleId } from './tower-display.rules';
+export { buildChestSlots } from './chest-slots.rules';
