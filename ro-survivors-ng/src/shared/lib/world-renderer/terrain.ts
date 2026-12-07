@@ -28,6 +28,7 @@ export interface TerrainMetadata {
   light: string;
   minimap: string;
   collision?: TerrainCollision;
+  altitude?: { file: string; w: number; h: number };
   models?: string;
   texturedWalls?: boolean;
   clipWaterToTerrain?: boolean;
@@ -131,6 +132,7 @@ export class TerrainRenderer {
   private readonly owned: THREE.Object3D[] = [];
   private metadata: TerrainMetadata | null = null;
   private heights: Float32Array | null = null;
+  private altitudeHeights: Float32Array | null = null;
   private collisionMask: Uint8Array | null = null;
   private collisionWidth = 0;
   private collisionHeight = 0;
@@ -235,9 +237,14 @@ export class TerrainRenderer {
     const map = this.metadata;
     const heights = this.heights;
     if (!map || !heights) return 0;
-    const column = (x - this.mapOffsetX) / CELL_SIZE;
-    const row = (y - this.mapOffsetY) / CELL_SIZE;
-    return -interpolateTerrainHeight(heights, map.width, map.height, column, row) * this.heightScale;
+    // 原作 World3D.heightAt 優先取每邊加倍的 altitude 網格，地面網格留給地形幾何。
+    const altitude = this.altitudeHeights && map.altitude;
+    const cellSize = altitude ? CELL_SIZE / 2 : CELL_SIZE;
+    const column = (x - this.mapOffsetX) / cellSize;
+    const row = (y - this.mapOffsetY) / cellSize;
+    return -interpolateTerrainHeight(
+      this.altitudeHeights ?? heights, altitude?.w ?? map.width, altitude?.h ?? map.height, column, row,
+    ) * this.heightScale;
   }
 
   /** 世界座標是否可行走。 */
@@ -301,7 +308,7 @@ export class TerrainRenderer {
     if (![metadata.width, metadata.height, metadata.zoom].every((v) => Number.isFinite(v) && v > 0)) {
       throw new Error('地圖尺寸或比例無效。');
     }
-    const [cellsBytes, heightBytes, wallBytes, atlasImage, shadowImage, lightImage, minimapImage] =
+    const [cellsBytes, heightBytes, wallBytes, atlasImage, shadowImage, lightImage, minimapImage, altitudeBytes] =
       await Promise.all([
         fetch(`${this.mapRoot}${metadata.cells}`).then((r) => r.arrayBuffer()),
         fetch(`${this.mapRoot}${metadata.heights}`).then((r) => r.arrayBuffer()),
@@ -310,10 +317,19 @@ export class TerrainRenderer {
         loadImage(`${this.mapRoot}${metadata.shadow}`),
         loadImage(`${this.mapRoot}${metadata.light}`),
         loadImage(`${this.mapRoot}${metadata.minimap}`),
+        metadata.altitude?.file === 'altitude.bin'
+          ? fetch(`${this.mapRoot}altitude.bin`)
+            .then((result) => result.ok ? result.arrayBuffer() : null).catch(() => null)
+          : null,
       ]);
     if (this.disposed) return;
     this.metadata = metadata;
     this.heights = new Float32Array(heightBytes);
+    const altitude = metadata.altitude;
+    if (altitude && altitudeBytes && altitude.w === metadata.width * 2 && altitude.h === metadata.height * 2
+        && altitudeBytes.byteLength === altitude.w * altitude.h * 4 * Float32Array.BYTES_PER_ELEMENT) {
+      this.altitudeHeights = new Float32Array(altitudeBytes);
+    }
     if (
       cellsBytes.byteLength !== metadata.width * metadata.height * 8 * 4 ||
       this.heights.length !== metadata.width * metadata.height * 4

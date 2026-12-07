@@ -58,11 +58,11 @@ describe('怪物死亡音效（原作 dieSounds）', () => {
   it('一般怪物死亡發出對應音效（poring → poring_die）', () => {
     const sim = initSim();
     sim.spawnTestMonster({ defId: 'poring', x: 1250, y: 1200 });
-    let sawSfx: string | undefined;
-    for (let i = 0; i < 60 && !sawSfx; i++) {
+    let heardDeathSound = false;
+    for (let i = 0; i < 60 && !heardDeathSound; i++) {
       sim.step(50, { moveX: 0, moveY: 0 });
-      sawSfx = sim.drainEvents().find((e) => e.type === 'sfx')?.sound;
+      heardDeathSound = sim.drainEvents().some((event) => event.type === 'sfx' && event.sound === 'poring_die');
     }
-    expect(sawSfx).toBe('poring_die');
+    expect(heardDeathSound).toBe(true);
   });
 });

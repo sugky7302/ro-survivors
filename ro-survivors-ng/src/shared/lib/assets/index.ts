@@ -84,3 +84,7 @@ export {
   type StrLayer,
   type StrLayerPose,
 } from './str-animation';
+
+export {
+  PAPERDOLL_CAST_CYCLE_MS, PAPERDOLL_WALK_CYCLE_MS, PaperdollAnimationClock, paperdollAnimationFrame, paperdollDirection,
+} from './paperdoll-animation';

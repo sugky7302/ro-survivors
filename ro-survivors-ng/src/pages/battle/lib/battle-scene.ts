@@ -3,6 +3,7 @@ import {
   SpriteBillboard,
   TerrainRenderer,
   WorldRenderer,
+  placePaperdollBillboard,
   spriteFrameRect,
   type SpriteFrameRect,
   type WorldRendererOptions,
@@ -13,7 +14,12 @@ import type { WalkGrid } from '@shared/lib/walk-grid';
 import { JEWEL_COLOR_META } from '@entities/jewel';
 import { DEFAULT_PREFERENCES, type PlayerPreferences } from '@entities/player-settings';
 import {
+  PAPERDOLL_CAST_CYCLE_MS,
+  PAPERDOLL_WALK_CYCLE_MS,
+  PaperdollAnimationClock,
   composePaperdollLayers,
+  paperdollAnimationFrame,
+  paperdollDirection,
   getSpriteFrameEntry,
   loadPaperdollEquipment,
   loadSpriteAsset,
@@ -31,6 +37,7 @@ import { festivalRitualAreas } from '../model/festival-rare';
 import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite-fight';
 import { CastleEliteFightView } from './castle-elite-fight-view';
 import { KoboldDuelVisual } from './kobold-duel-visual';
+import { MageSkillVisuals } from './mage-skill-visuals';
 import { MoonBellVisual } from './moon-bell-visual';
 import type { CharacterLook } from '@entities/character';
 import { spanishTranslator, type Translator } from '@shared/lib/i18n';
@@ -174,14 +181,12 @@ export function monsterFrame(
 }
 
 /** 由戰鬥玩家速度或面向向量求八方向索引（原作 pU 方向表：0=南、2=西、4=北、6=東）。 */
-export function battlePlayerDirection(player: Pick<BattlePlayerState, 'vx' | 'vy' | 'facingX' | 'facingY' | 'moving'>): number {
-  const dx = player.moving && (player.vx !== 0 || player.vy !== 0) ? player.vx : player.facingX;
-  const dy = player.moving && (player.vx !== 0 || player.vy !== 0) ? player.vy : player.facingY;
-  if (dx === 0 && dy === 0) return 0;
-  const angle = Math.atan2(dy, dx);
-  const octant = Math.round(angle / (Math.PI / 4));
-  const table = [6, 7, 0, 1, 2, 3, 4, 5];
-  return table[((octant % 8) + 8) % 8] ?? 0;
+export function battlePlayerDirection(
+  player: Pick<BattlePlayerState, 'vx' | 'vy' | 'facingX' | 'facingY' | 'moving'>,
+  yaw = 0,
+): number {
+  const moves = player.moving && (player.vx !== 0 || player.vy !== 0);
+  return paperdollDirection(moves ? player.vx : player.facingX, moves ? player.vy : player.facingY, yaw);
 }
 
 /** 依戰鬥玩家動作狀態與手持裝備決定紙娃娃動作名稱（對齊原作 battle / plaza 紙娃娃）。 */
@@ -343,6 +348,10 @@ type BossFlightEvent = Extract<BattleEvent, { type: 'boss_bubble' | 'boss_ember'
 export class BattleScene {
   private readonly world: WorldRenderer;
   private terrain: TerrainRenderer | null = null;
+  private readonly playerAnimation = new PaperdollAnimationClock();
+  private playerPose?: { action: string; until: number };
+  private previousAttackMs = 0;
+  private previousCastMs = 0;
   private readonly playerLayers: SpriteBillboard[] = [];
   private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
   private appearance: BattlePlayerAppearance | null = null;
@@ -355,6 +364,7 @@ export class BattleScene {
   private projectileMeshes = new Map<number, EffectMesh>();
   private zoneMeshes = new Map<number, EffectMesh>();
   private readonly fxLayer = new THREE.Group();
+  private readonly mageVisuals: MageSkillVisuals;
   private readonly effects = new Map<EffectMesh, EffectStyle>();
   private screenShake = DEFAULT_PREFERENCES.screenShake;
   private shakeRemainingMs = 0;
@@ -417,6 +427,9 @@ export class BattleScene {
     sun.position.set(400, 800, 300);
     this.world.sceneRef.add(sun);
     this.world.sceneRef.add(this.fxLayer);
+    this.mageVisuals = new MageSkillVisuals(
+      this.fxLayer, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0, this.world.cameraRef,
+    );
     const mapUrl = resolveManifestMapUrl(manifest, mapId) ?? `maps/${mapId}/map.json`;
     const mapRoot = mapUrl.slice(0, mapUrl.lastIndexOf('/') + 1);
     this.terrain = new TerrainRenderer(this.world.sceneRef, { mapRoot, worldWidth: size.width, worldHeight: size.height });
@@ -546,6 +559,8 @@ export class BattleScene {
     this.renderPlayer(visibleState, ground, now);
     this.renderMonsters(visibleState, now);
     this.renderProjectiles(visibleState);
+    const skillVisualDt = visibleState.phase === 'running' ? dtSec * 1000 : 0;
+    this.mageVisuals.syncWalls(visibleState.zones, skillVisualDt, this.fxOpacity);
     this.renderZones(visibleState);
     this.renderVending(visibleState);
     this.renderPickups(visibleState);
@@ -555,6 +570,7 @@ export class BattleScene {
     this.castleView?.render(castle?.actors ?? [], this.world.cameraRef, this.fxOpacity, dtSec * 1000);
     this.updateBossFlights(dtSec * 1000, state);
     this.updateRangedSprites(dtSec * 1000);
+    this.mageVisuals.update(skillVisualDt, this.fxOpacity);
 
     for (const sprite of this.damageSprites) {
       sprite.position.z += 40 * dtSec;
@@ -743,6 +759,7 @@ export class BattleScene {
     if (this.disposed) return;
     this.disposed = true;
     this.castleView?.dispose();
+    this.mageVisuals.dispose();
     for (const marker of this.storyMarkers) {
       marker.removeFromParent();
       marker.geometry.dispose();
@@ -793,9 +810,24 @@ export class BattleScene {
     if (!appearance) return;
     const player = state.player;
     const { body, head, equipment, pet } = appearance;
-    const direction = battlePlayerDirection(player);
-    const action = now < this.storyHurtUntil ? 'hurt' : battlePlayerAction(player, equipment);
-    const tick = action === 'idle' || action === 'dead' ? 0 : Math.floor(now / 150);
+    const direction = battlePlayerDirection(player, this.cameraYaw);
+    const time = state.wave.elapsedMs;
+    const castStarted = player.castAnimMs > this.previousCastMs;
+    const attackStarted = player.attackAnimMs > this.previousAttackMs;
+    this.previousCastMs = player.castAnimMs;
+    this.previousAttackMs = player.attackAnimMs;
+    if (castStarted || attackStarted) {
+      this.playerPose = {
+        action: castStarted ? 'cast' : selectEquipmentAttackAction(equipment),
+        until: time + PAPERDOLL_CAST_CYCLE_MS,
+      };
+    }
+    const activePose = !player.dead && this.playerPose && time < this.playerPose.until ? this.playerPose : undefined;
+    const action = now < this.storyHurtUntil ? 'hurt' : activePose?.action ?? battlePlayerAction(player, equipment);
+    const oneShot = activePose?.action === action;
+    const elapsed = this.playerAnimation.elapsed(action, time, oneShot && (castStarted || attackStarted));
+    const duration = oneShot ? PAPERDOLL_CAST_CYCLE_MS : action === 'walk' ? PAPERDOLL_WALK_CYCLE_MS : undefined;
+    const tick = paperdollAnimationFrame(body.data, action, direction, elapsed, duration, !oneShot && !player.dead);
     const layers = composePaperdollLayers(body, head, equipment, action, direction, tick);
     const tint = hitFlashColor(player.hitFlashMs);
 
@@ -811,14 +843,13 @@ export class BattleScene {
         this.playerLayers[i] = billboard;
       }
       billboard.object3d.renderOrder = 3 + i;
-      billboard.object3d.position.set(player.x, ground + 2, player.y);
-      billboard.faceCamera(this.world.cameraRef);
       billboard.setTexture(asset.image);
       billboard.setFrame({
         ...frame,
         originX: frame.originX - dx,
         originY: frame.originY - dy,
       });
+      placePaperdollBillboard(billboard.object3d, this.world.cameraRef, player.x, ground, player.y, i);
       billboard.object3d.visible = true;
       (billboard.object3d.material as THREE.MeshBasicMaterial).color.setHex(tint);
     }
@@ -830,7 +861,9 @@ export class BattleScene {
     if (pet && !player.dead) {
       const petX = player.x + 32;
       const petY = player.y + 24;
-      const petFrame = battleSpriteFrame(pet, player.moving ? 'walk' : 'idle', direction, tick);
+      const petAction = player.moving ? 'walk' : 'idle';
+      const petTick = paperdollAnimationFrame(pet.data, petAction, direction, elapsed);
+      const petFrame = battleSpriteFrame(pet, petAction, direction, petTick);
       if (petFrame) {
         this.petBillboard.object3d.position.set(petX, (this.terrain?.heightAt(petX, petY) ?? ground) + 2, petY);
         this.petBillboard.faceCamera(this.world.cameraRef);
@@ -962,6 +995,7 @@ export class BattleScene {
   private renderZones(state: BattleState): void {
     const seen = new Set<number>();
     for (const zone of state.zones) {
+      if (this.mageVisuals.hasWall(zone.id)) continue;
       seen.add(zone.id);
       let mesh = this.zoneMeshes.get(zone.id);
       if (!mesh) {
@@ -1339,10 +1373,13 @@ export class BattleScene {
     for (const event of events) {
       if (event.type === 'damage' || event.type === 'heal') {
         this.spawnDamageNumber(event.x, event.y, event.amount, damageNumberColor(event));
-      } else if (event.type === 'fx' && event.sprite) {
-        void this.spawnRangedSprite(event.sprite, event.x, event.y).catch(() => undefined);
-      } else if (event.type === 'fx' && event.strKey) {
-        this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
+      } else if (event.type === 'fx') {
+        this.mageVisuals.add(event, state.player);
+        if (event.sprite) {
+          void this.spawnRangedSprite(event.sprite, event.x, event.y).catch(() => undefined);
+        } else if (event.strKey) {
+          this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
+        }
       } else if (event.type === 'castle_str') {
         if (!this.castleView?.addStr(event)) this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
       } else if (event.type === 'castle_arrow') {

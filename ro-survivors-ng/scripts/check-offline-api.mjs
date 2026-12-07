@@ -24,7 +24,7 @@ const localFetches = new Map([
   ['src/shared/lib/world-renderer/terrain.ts', [
     'fetch(`${this.mapRoot}map.json`)', 'fetch(`${this.mapRoot}${metadata.cells}`)',
     'fetch(`${this.mapRoot}${metadata.heights}`)', 'fetch(`${this.mapRoot}${metadata.walls}`)',
-    'fetch(`${this.mapRoot}${metadata.collision.file}`)',
+    'fetch(`${this.mapRoot}${metadata.collision.file}`)', 'fetch(`${this.mapRoot}altitude.bin`)',
     'fetch(`${this.mapRoot}${theme.cells}`)',
     'fetch(`${this.mapRoot}models.json`)', 'fetch(`${this.mapRoot}models.bin`)',
   ]],

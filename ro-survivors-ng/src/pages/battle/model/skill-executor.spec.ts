@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
@@ -486,4 +486,16 @@ describe('skill-executor 全 199 技能完整性與執行', () => {
     expect(c.markedVending).toBe(true);
     expect(c.zones).toBeGreaterThan(5);
   });
+});
+
+it('雷爆術只在中心發出一次特效，保留七段傷害判定', () => {
+  const { host, flushScheduled, counts } = createMockHost();
+  const emitFx = vi.fn();
+  const emitSfx = vi.fn();
+  const slot = createRuntimeSkillSlot('thunderstorm', false);
+  expect(executeActiveSkill(slot, { ...host, emitFx, emitSfx })).toBe(true);
+  flushScheduled();
+  expect(counts().directHits).toBe(7);
+  expect(emitFx).toHaveBeenCalledExactlyOnceWith(1060, 1000, expect.any(Number), 'fx_thunderstorm', 1000);
+  expect(emitSfx).toHaveBeenCalledExactlyOnceWith('magician_thunderstorm', 0.45);
 });

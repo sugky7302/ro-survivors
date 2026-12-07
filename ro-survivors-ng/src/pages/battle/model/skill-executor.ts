@@ -1975,6 +1975,11 @@ export function executeActiveSkill(
       const bonusPulses = ticks === undefined ? 0 : eff.countBonus;
       const hits = Math.max(1, (ticks ?? 1) + bonusPulses);
       const scatterInterval = area !== undefined ? spec.tick : undefined;
+      if (spec.id === 'thunderstorm') {
+        // soul_linker Cn 的 fxStart，在整組雷暴開始時播放一次 STR。
+        host.emitFx(centerX, centerY, waveBaseRadius, 'fx_thunderstorm', 1000);
+        if (!spec.sound) host.emitSfx('magician_thunderstorm', 0.45);
+      }
       const bouncingCart = spec.id === 'cart_revolution' && deityRank > 0;
       const zenyRain = spec.id === 'zeny_rain' && deityRank > 0;
       const zenyHits = new Set<number>();
@@ -2022,7 +2027,9 @@ export function executeActiveSkill(
           });
           if (zenyRain) zenyHits.add(e.id);
         }
-        host.emitFx(waveX, waveY, waveRadius, zenyRain ? 'fx_zeny_advance_pulse' : `fx_${spec.id}`, 450);
+        if (spec.id !== 'thunderstorm') {
+          host.emitFx(waveX, waveY, waveRadius, zenyRain ? 'fx_zeny_advance_pulse' : `fx_${spec.id}`, 450);
+        }
         if (bouncingCart && waveIdx === 0) {
           bounceCartRevolution(host, { x: waveX, y: waveY, radius: waveBaseRadius,
             skillId: spec.id, rawDamage, element: spec.element }, new Set(enemies.map((enemy) => enemy.id)));

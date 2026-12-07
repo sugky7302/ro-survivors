@@ -89,7 +89,7 @@ describe('頭目招式模擬', () => {
     expect(boss()?.x).toBeCloseTo(warning.x + Math.cos(warning.angle) * 420);
     expect(boss()?.y).toBeCloseTo(warning.y + Math.sin(warning.angle) * 420);
     expect(travel.filter((event) => event.type === 'shake')).toEqual([{ type: 'shake', durationMs: 200, magnitude: 3 }]);
-    expect(travel.filter((event) => event.type === 'sfx')).toEqual([{ type: 'sfx', sound: 'hammerfall', volume: 0.4, limit: 3 }]);
+    expect(travel.filter((event) => event.type === 'sfx' && !event.sound.startsWith('hit_fist'))).toEqual([{ type: 'sfx', sound: 'hammerfall', volume: 0.4, limit: 3 }]);
   });
 
   it('Eclipse Luna llena 分五次取目前玩家位置，允許多個圓形預警並存', () => {
@@ -213,7 +213,7 @@ describe('普隆德拉原野其餘頭目的招式', () => {
     expect(boss()?.bossTelegraphs).toMatchObject([{ kind: 'cone', radius: 260, halfAngle: 0.45, totalMs: 850 }]);
     const impact = step(sim, 850);
     expect(hits(impact, 'dragon_fly')).toHaveLength(1);
-    expect(impact.some((event) => event.type === 'sfx' || event.type === 'shake')).toBe(false);
+    expect(impact.some((event) => (event.type === 'sfx' && !event.sound.startsWith('hit_fist')) || event.type === 'shake')).toBe(false);
   });
 
   it('Dragon Fly Enjambre 與傷害招式共用排程，召喚六隻 Chonchon', () => {

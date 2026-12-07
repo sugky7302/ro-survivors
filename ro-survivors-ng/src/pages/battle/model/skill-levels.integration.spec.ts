@@ -130,6 +130,24 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config)));
   });
 
+  it('火箭術的施放聲、命中聲與怪物死亡聲各自發出', () => {
+    const { sim } = startBattle('firebolt', 1);
+    addTarget(sim, 120, { hp: 1 });
+    const events = step(sim, 160);
+    expect(events).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_firearrow' }));
+    expect(events).toContainEqual({ type: 'sfx', sound: 'ef_firehit', volume: 0.3, limit: 3 });
+    expect(events).toContainEqual({ type: 'sfx', sound: 'poring_die', volume: 0.3, limit: 3 });
+  });
+
+  it('法杖的投射物只有擊中怪物時才播放原作命中聲', () => {
+    const { sim } = startBattle('atk_rod', 1);
+    expect(step(sim, 20)).not.toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_firehit' }));
+    addTarget(sim, 125);
+    const events = step(sim, 100);
+    expect(events).toContainEqual(expect.objectContaining({ type: 'damage', skillId: 'atk_rod' }));
+    expect(events).toContainEqual({ type: 'sfx', sound: 'ef_firehit', volume: 0.3, limit: 3 });
+  });
+
   it.each([1, 8])('Sword Dance 第 %i 階維持第 1 級首波半徑與傷害', (rank) => {
     const id = 'sword_dance';
     const { sim, config, stats } = startBattle(id, rank);

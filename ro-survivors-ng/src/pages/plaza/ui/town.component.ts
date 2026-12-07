@@ -353,7 +353,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private camera: PlazaCameraState = createPlazaCamera();
   private lastTime = 0;
   private moving = false;
-  private facing = 4;
+  private facing = { x: 0, y: -1 };
   private walkGrid: WalkGrid | null = null;
   private clickPath: PlazaPoint[] | null = null;
   private clickTalkToId: string | null = null;
@@ -779,7 +779,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       this.clickPath = null;
       this.clickTalkToId = null;
       this.moving = true;
-      this.facing = directionFromMove(worldMove.x, worldMove.y);
+      this.facing = worldMove;
       this.player = engine.step(this.player, worldMove, PLAYER_SPEED, dtSec);
     } else if (this.clickPath) {
       const advanced = advanceClickPath(this.player, this.clickPath);
@@ -801,7 +801,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
         const dist = Math.hypot(dx, dy) || 1;
         const move = { x: dx / dist, y: dy / dist };
         this.moving = true;
-        this.facing = directionFromMove(move.x, move.y);
+        this.facing = move;
         this.player = engine.step(this.player, move, PLAYER_SPEED, dtSec);
       }
     } else {
@@ -845,6 +845,6 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   }
 
   private playerPose(): { moving: boolean; direction: number } {
-    return { moving: this.moving, direction: this.facing };
+    return { moving: this.moving, direction: directionFromMove(this.facing.x, this.facing.y, this.camera.yaw) };
   }
 }

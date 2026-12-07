@@ -51,3 +51,38 @@ it('使用地面圖集畫牆，水面只覆蓋有效且低於水位的地格', a
     terrain.dispose();
   }
 });
+
+it.each([true, false])('依地圖原點取半格海拔，缺少海拔檔時使用舊地形高度 (%s)', async (hasAltitude) => {
+  const map = {
+    width: 1, height: 1, zoom: 64, cells: 'cells.bin', heights: 'heights.bin',
+    walls: 'walls.bin', atlas: 'atlas.png', shadow: 'shadow.png', light: 'light.png',
+    minimap: 'minimap.png', altitude: { file: 'altitude.bin', w: 2, h: 2 },
+  };
+  const assets = new Map<string, string | ArrayBuffer>([
+    ['map.json', JSON.stringify(map)],
+    ['cells.bin', new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]).buffer],
+    ['heights.bin', new Float32Array([2, 2, 2, 2]).buffer],
+    ['walls.bin', new ArrayBuffer(0)],
+  ]);
+  if (hasAltitude) {
+    assets.set('altitude.bin', new Float32Array([0, 0, 0, 0, 4, 8, 12, 16, 0, 0, 0, 0, 0, 0, 0, 0]).buffer);
+  }
+  vi.stubGlobal('fetch', async (url: string) => {
+    const key = url.split('/').at(-1)!;
+    return new Response(assets.get(key), { status: assets.has(key) ? 200 : 404 });
+  });
+  class TestImage {
+    readonly width = 1;
+    readonly height = 1;
+    decode(): Promise<void> { return Promise.resolve(); }
+  }
+  vi.stubGlobal('Image', TestImage);
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  const terrain = new TerrainRenderer(new THREE.Scene(), { mapRoot: 'map/', worldWidth: 128, worldHeight: 128 });
+  try {
+    await terrain.ready;
+    expect(terrain.heightAt(80, 48)).toBeCloseTo(hasAltitude ? -10 : -2);
+  } finally {
+    terrain.dispose();
+  }
+});

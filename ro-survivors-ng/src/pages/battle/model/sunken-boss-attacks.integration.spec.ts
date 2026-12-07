@@ -214,7 +214,7 @@ describe('Drake 的招式', () => {
     expect(boss()?.bossTelegraphs).toMatchObject([{ kind: 'cone', halfAngle: 0.5, radius: 480, totalMs: 750 }]);
     const impact = step(sim, 750);
     expect(hits(impact, 'drake')).toHaveLength(1);
-    expect(impact.some((event) => event.type === 'sfx' || event.type === 'shake')).toBe(false);
+    expect(impact.some((event) => (event.type === 'sfx' && !event.sound.startsWith('hit_fist')) || event.type === 'shake')).toBe(false);
   });
 
   it('Remolino 有四波，最後一波會命中半徑 510–680 的環帶', () => {

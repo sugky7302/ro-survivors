@@ -162,6 +162,7 @@ import {
   type TalentHookRuntimeState,
 } from './talent-hooks';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
+import { BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound } from './battle-skill-audio';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from './data/skill-specs.data';
 import {
   type RuntimePickup,
@@ -2407,10 +2408,6 @@ export class DefaultBattleSimulator implements BattleSimulator {
             params.skillId, params.element, undefined, params.part);
           return;
         }
-        // 原作 damageEnemy：s.sound && H.play(s.sound, .3, 3)。沒有 sound 的技能與普攻不播命中音效
-        // （hit_sword、hit_arrow 只出現在劇情過場）。
-        const hitSound = ACTIVE_SKILL_SPECS[params.skillId]?.sound;
-        if (hitSound) this.events.push({ type: 'sfx', sound: hitSound, volume: 0.3, limit: 3 });
         this.damageMonsterWithPipeline({
           monster: target,
           rawDamage: params.rawDamage,
@@ -2499,6 +2496,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
         if (skillId === 'enlarge_weight') this.emitShake(200, 6);
         if (skillId === 'demoralizing_shout' || (skillId === 'crazy_uproar' && this.deityRankFor(skillId) > 0)) {
           this.emitShake(180, 3);
+        }
+        const castSound = BASIC_ATTACK_CAST_SOUNDS[skillId];
+        if (castSound && !ACTIVE_SKILL_SPECS[skillId]?.sound) {
+          this.events.push({ type: 'sfx', sound: castSound, volume: 0.45 });
         }
         if (isCast) {
           this.castAnimMs = 260;
@@ -3288,6 +3289,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     });
 
     if (result.amount <= 0) return;
+    const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
+    const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
+      typeof soundOverride === 'string' ? soundOverride : undefined);
+    if (hitSound) this.events.push({ type: 'sfx', ...hitSound, volume: 0.3 });
     if (guardReduction > 0) this.bossAttacks.markGuardHit(monster, this.elapsedMs);
 
     // 擴充模式（E3）：睡眠怪物受到直接傷害立即驚醒（本擊已於 computeSkillDamage 套用 +50% 暴擊率）

@@ -4,11 +4,16 @@ import {
   SpriteBillboard,
   TerrainRenderer,
   WorldRenderer,
+  placePaperdollBillboard,
   spriteFrameRect,
   type SpriteFrameRect,
 } from '@shared/lib/world-renderer';
 import {
+  PAPERDOLL_WALK_CYCLE_MS,
+  PaperdollAnimationClock,
   composePaperdollLayers,
+  paperdollAnimationFrame,
+  paperdollDirection,
   getSpriteFrameEntry,
   loadPaperdollEquipment,
   loadSpriteAsset,
@@ -67,12 +72,8 @@ export function spriteFrame(
 }
 
 /** 由移動向量求八方向索引（原作 pU 方向表：0=南、2=西、4=北、6=東）。 */
-export function directionFromMove(moveX: number, moveY: number): number {
-  if (moveX === 0 && moveY === 0) return 0;
-  const angle = Math.atan2(moveY, moveX);
-  const octant = Math.round(angle / (Math.PI / 4));
-  const table = [6, 7, 0, 1, 2, 3, 4, 5];
-  return table[((octant % 8) + 8) % 8];
+export function directionFromMove(moveX: number, moveY: number, yaw = 0): number {
+  return paperdollDirection(moveX, moveY, yaw);
 }
 
 /**
@@ -82,6 +83,7 @@ export function directionFromMove(moveX: number, moveY: number): number {
 export class PlazaScene {
   private readonly world: WorldRenderer;
   private terrain: TerrainRenderer | null = null;
+  private readonly playerAnimation = new PaperdollAnimationClock();
   private readonly playerLayers: SpriteBillboard[] = [];
   private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
   private readonly npcBillboards = new Map<string, SpriteBillboard>();
@@ -278,7 +280,9 @@ export class PlazaScene {
     if (!appearance) return;
     const { body, head, equipment, pet } = appearance;
     const action = pose.moving ? 'walk' : equipment?.weapon || equipment?.shield ? 'ready' : 'idle';
-    const tick = pose.moving ? Math.floor(now / 150) : 0;
+    const elapsed = this.playerAnimation.elapsed(action, now);
+    const tick = paperdollAnimationFrame(body.data, action, pose.direction, elapsed,
+      pose.moving ? PAPERDOLL_WALK_CYCLE_MS : undefined);
     const layers = composePaperdollLayers(body, head, equipment, action, pose.direction, tick);
     for (let i = 0; i < layers.length; i++) {
       const { asset, entry, dx, dy } = layers[i];
@@ -290,9 +294,8 @@ export class PlazaScene {
         this.playerLayers[i] = billboard;
       }
       billboard.object3d.renderOrder = 3 + i;
-      billboard.object3d.position.set(player.x, ground, player.y);
-      billboard.faceCamera(this.world.cameraRef);
       this.applyFrame(billboard, asset, { ...frame, originX: frame.originX - dx, originY: frame.originY - dy });
+      placePaperdollBillboard(billboard.object3d, this.world.cameraRef, player.x, ground, player.y, i);
     }
     for (const billboard of this.playerLayers.slice(layers.length)) billboard.object3d.visible = false;
     this.petBillboard.object3d.visible = false;
@@ -301,7 +304,9 @@ export class PlazaScene {
       const y = player.y + 24;
       this.petBillboard.object3d.position.set(x, this.terrain?.heightAt(x, y) ?? ground, y);
       this.petBillboard.faceCamera(this.world.cameraRef);
-      this.applyFrame(this.petBillboard, pet, spriteFrame(pet, pose.moving ? 'walk' : 'idle', pose.direction, tick));
+      const petAction = pose.moving ? 'walk' : 'idle';
+      const petTick = paperdollAnimationFrame(pet.data, petAction, pose.direction, elapsed);
+      this.applyFrame(this.petBillboard, pet, spriteFrame(pet, petAction, pose.direction, petTick));
     }
   }
 
