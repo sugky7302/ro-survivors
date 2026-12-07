@@ -59,6 +59,10 @@ export const MONSTERS: readonly MonsterDef[] = [
   { id: "obeaune", name: "Obeaune", level: 18, hp: 1200.0, speed: 100, damage: 15, exp: 7, radius: 16, tier: "normal" },
   { id: "marine_sphere", name: "Marine Sphere", level: 19, hp: 950.0, speed: 0, damage: 16, exp: 7, radius: 15, tier: "normal" },
   { id: "merman", name: "Merman", level: 20, hp: 1400.0, speed: 105, damage: 18, exp: 9, radius: 17, tier: "normal" },
+  // 原作 soul_linker-JI7_ZzFw.js @2674071。
+  { id: "kraken", name: "Kraken", level: 20, hp: 280000.0, speed: 45, damage: 62, exp: 1000, radius: 41, tier: "mvp", scale: 1.5 },
+  // 原作 @2671940。
+  { id: "baphomet", name: "Baphomet", level: 1, hp: 60000.0, speed: 96, damage: 80, exp: 1000, radius: 40, tier: "mvp", scale: 1.5 },
   { id: "kraken_leg", name: "Kraken Leg", level: 20, hp: 9000.0, speed: 0, damage: 22, exp: 20, radius: 22, tier: "normal", ranged: { range: 420.0, cd: 2.8, warn: 1.3, windup: 0.12, radius: 46.0, fx: 'fx_hydra_atk' } },
   { id: "deviace", name: "Deviace", level: 17, hp: 30000.0, speed: 110, damage: 30, exp: 210, radius: 22, tier: "mini", scale: 1.35 },
   { id: "strouf", name: "Strouf", level: 19, hp: 50000.0, speed: 95, damage: 35, exp: 280, radius: 24, tier: "mini", scale: 1.35 },
@@ -138,11 +142,15 @@ export const MONSTERS: readonly MonsterDef[] = [
   { id: "goblin_2", name: "Goblin", level: 34, hp: 4450.0, speed: 100, damage: 40, exp: 24, radius: 17, tier: "normal" },
   { id: "goblin_3", name: "Goblin", level: 35, hp: 4050.0, speed: 95, damage: 41, exp: 25, radius: 17, tier: "normal" },
   { id: "goblin_archer", name: "Goblin Archer", level: 35, hp: 5250.0, speed: 60, damage: 45, exp: 25, radius: 16, tier: "normal", ranged: { range: 380.0, cd: 4.3, warn: 0.0, windup: 0.3, radius: 0.0, fx: 'fx_arrow', arrow: 560.0 } },
+  // 原作 @2682805。
+  { id: "goblin_steam", name: "Goblin Steamrider", level: 35, hp: 5080.0, speed: 125, damage: 44.4, exp: 25.2, radius: 20, tier: "normal", sprite: "steam_goblin" },
   { id: "goblin_4", name: "Goblin", level: 36, hp: 5150.0, speed: 105, damage: 46, exp: 26, radius: 17, tier: "normal" },
   { id: "goblin_5", name: "Goblin", level: 37, hp: 6950.0, speed: 100, damage: 52, exp: 26, radius: 17, tier: "normal" },
   { id: "goblin_steamrider", name: "Goblin Steamrider", level: 35, hp: 370000.0, speed: 140, damage: 66, exp: 800, radius: 30, tier: "mini", scale: 1.4, sprite: "steam_goblin" },
   { id: "goblin_leader", name: "Goblin Leader", level: 36, hp: 1360000.0, speed: 115, damage: 70, exp: 900, radius: 28, tier: "mini", scale: 1.6 },
   { id: "goblin_king", name: "Goblin King", level: 37, hp: 2475000.0, speed: 110, damage: 94, exp: 1800, radius: 44, tier: "mvp", scale: 1.5, flee: { at: 0.1, line: "¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!" } },
+  // 原作 @2683596（無盡之塔版本）。原作另有 lootRolls: 3，目錄尚無此欄位。
+  { id: "goblin_king_t", name: "Goblin King", level: 40, hp: 10000000.0, speed: 110, damage: 100, exp: 2000, radius: 44, tier: "mvp", scale: 1.5, sprite: "goblin_king" },
 ];
 
 /** 怪物死亡音效（原作 dieSounds：sprite sheet `actions.die.sounds` 的第一個值）。 */
