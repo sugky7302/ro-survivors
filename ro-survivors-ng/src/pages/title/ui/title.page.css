@@ -178,3 +178,10 @@ dialog::backdrop {
     white-space: nowrap;
   }
 }
+
+/* 自動備份需要重新授權時（原作沒有的新功能）。 */
+.sp-backup-reauth {
+  margin-top: 10px;
+  zoom: var(--ui);
+  animation: fade-in 0.2s ease-out;
+}

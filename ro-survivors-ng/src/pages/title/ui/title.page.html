@@ -12,6 +12,17 @@
       </p>
     }
   </ro-brand>
+  @if (backup.needsPermission()) {
+    <button
+      roButton
+      type="button"
+      id="sp-backup-reauth"
+      class="sp-backup-reauth"
+      (click)="backup.reauthorize()"
+    >
+      {{ 'Reactivar la copia automática' | translate }}
+    </button>
+  }
   <ro-window class="sp-card" [windowTitle]="'Geffen te espera' | translate">
     <div class="sp-pane">
       <div class="sp-feat">

@@ -6,18 +6,21 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { AutoBackupSettingsComponent } from '@features/auto-backup';
 import { SettingsComponent } from '@features/settings';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-options',
-  imports: [SettingsComponent, RoWindowComponent, RoButtonDirective, TranslatePipe],
+  imports: [SettingsComponent, AutoBackupSettingsComponent, RoWindowComponent, RoButtonDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog #options id="options" [attr.aria-label]="'Opciones' | translate" (cancel)="close($event)">
       <ro-window class="options-window" [windowTitle]="'Opciones' | translate">
-        <app-settings #settings />
+        <app-settings #settings>
+          <ro-auto-backup-settings settingsAutoBackup />
+        </app-settings>
         <div roWindowFooter class="btn-row pad opt-footer">
           @if (settings.canReset()) {
             <button roButton type="button" id="opt-defaults" (click)="settings.reset()">

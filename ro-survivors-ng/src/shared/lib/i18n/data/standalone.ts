@@ -14,6 +14,91 @@ export interface StandaloneLocale {
 }
 
 export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> = {
+  // --- 自動備份（原作沒有的新功能，wave172） ---
+  'Copia de seguridad automática': {
+    en: 'Automatic backup',
+    'zh-TW': '自動備份',
+    'pt-BR': 'Cópia de segurança automática',
+    ja: '自動バックアップ',
+  },
+  'Guarda tu partida en una carpeta de tu ordenador': {
+    en: 'Save your run into a folder on your computer',
+    'zh-TW': '把存檔備份到電腦上的資料夾',
+    'pt-BR': 'Guarde a sua partida numa pasta do seu computador',
+    ja: 'セーブをパソコンのフォルダーに保存します',
+  },
+  'Elegir carpeta de copia': {
+    en: 'Choose backup folder',
+    'zh-TW': '選擇備份資料夾',
+    'pt-BR': 'Escolher pasta da cópia',
+    ja: 'バックアップ先フォルダーを選ぶ',
+  },
+  'Cambiar carpeta': {
+    en: 'Change folder',
+    'zh-TW': '變更資料夾',
+    'pt-BR': 'Mudar pasta',
+    ja: 'フォルダーを変更',
+  },
+  'Reactivar la copia automática': {
+    en: 'Re-enable automatic backup',
+    'zh-TW': '重新啟用自動備份',
+    'pt-BR': 'Reativar a cópia automática',
+    ja: '自動バックアップを再有効化',
+  },
+  'Desactivar la copia automática': {
+    en: 'Turn off automatic backup',
+    'zh-TW': '停用自動備份',
+    'pt-BR': 'Desativar a cópia automática',
+    ja: '自動バックアップを停止',
+  },
+  'Activa': {
+    en: 'On',
+    'zh-TW': '已啟用',
+    'pt-BR': 'Ativa',
+    ja: '有効',
+  },
+  'Sin configurar': {
+    en: 'Not set up',
+    'zh-TW': '未設定',
+    'pt-BR': 'Não configurada',
+    ja: '未設定',
+  },
+  'Necesita permiso para volver a escribir': {
+    en: 'Needs permission to write again',
+    'zh-TW': '需要重新授權才能寫入',
+    'pt-BR': 'Precisa de permissão para voltar a escrever',
+    ja: '書き込みの許可が必要です',
+  },
+  'No se pudo escribir la copia': {
+    en: 'The backup could not be written',
+    'zh-TW': '備份寫入失敗',
+    'pt-BR': 'Não foi possível escrever a cópia',
+    ja: 'バックアップを書き込めませんでした',
+  },
+  'Carpeta: {name}': {
+    en: 'Folder: {name}',
+    'zh-TW': '資料夾：{name}',
+    'pt-BR': 'Pasta: {name}',
+    ja: 'フォルダー: {name}',
+  },
+  'Última copia: {time}': {
+    en: 'Last backup: {time}',
+    'zh-TW': '最後備份：{time}',
+    'pt-BR': 'Última cópia: {time}',
+    ja: '最終バックアップ: {time}',
+  },
+  'Este navegador no permite elegir una carpeta. Usa «Exportar partida» en la selección de personaje.': {
+    en: 'This browser cannot pick a folder. Use “Export save” on the character select screen instead.',
+    'zh-TW': '這個瀏覽器不支援選擇資料夾。請改用角色選擇畫面的「匯出存檔」。',
+    'pt-BR': 'Este navegador não permite escolher uma pasta. Use «Exportar partida» na seleção de personagem.',
+    ja: 'このブラウザーではフォルダーを選べません。キャラクター選択画面の「セーブを書き出す」を使ってください。',
+  },
+  'Si pierdes la partida, usa «Importar partida» en la selección de personaje y elige el archivo de la carpeta de copia.': {
+    en: 'If you lose your save, use “Import save” on the character select screen and pick the file from the backup folder.',
+    'zh-TW': '如果存檔遺失，請用角色選擇畫面的「匯入存檔」選擇備份資料夾中的檔案。',
+    'pt-BR': 'Se perder a partida, use «Importar partida» na seleção de personagem e escolha o ficheiro da pasta da cópia.',
+    ja: 'セーブを失ったときは、キャラクター選択画面の「セーブを読み込む」でバックアップ先フォルダーのファイルを選んでください。',
+  },
   // 原作 O9 使用範圍，Q9 的同名鍵使用階級。
   'wiki-difficulty\u0004Rango': {
     en: 'Range',

@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { AutoBackupService } from '@features/auto-backup';
 import { LegalNoticeComponent } from '@features/legal-notice';
 import { InstallPrompt, MenuAudio } from '@features/settings';
 import { AssetManifestService, loadSpriteAsset, runStartupPreload } from '@shared/lib/assets';
@@ -58,6 +59,8 @@ export class TitlePageComponent {
   protected readonly state = signal<TitleState>({ phase: 'loading', percent: 0 });
   protected readonly navigating = signal(false);
   protected readonly showWiki = signal(false);
+  /** 原作沒有的新功能：自動備份需要重新授權時，在標題畫面提供按鈕（需要使用者手勢）。 */
+  protected readonly backup = inject(AutoBackupService);
 
   constructor() {
     inject(InstallPrompt);

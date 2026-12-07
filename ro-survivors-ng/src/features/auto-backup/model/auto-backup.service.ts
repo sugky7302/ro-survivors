@@ -1,0 +1,90 @@
+/**
+ * Angular 包裝：把 {@link AutoBackupController} 接到 localStorage 存檔、IndexedDB handle 與瀏覽器事件。
+ * 啟動掛鉤在 app 層（`provideAppInitializer`）。
+ */
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { createSaveV1, progressRevision, readProgressEntries, serializeSaveV1 } from '@entities/save-game';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { AutoBackupController } from './auto-backup-controller';
+import type { AutoBackupState } from './backup.types';
+import { browserDirectoryPicker } from './directory-picker';
+import { IdbBackupHandleStore } from './idb-handle-store';
+
+/** 啟動時要求瀏覽器不要把網站資料自動清掉（失敗安靜結束）。 */
+export async function requestPersistentStorage(
+  storage: StorageManager | undefined = typeof navigator === 'undefined' ? undefined : navigator.storage,
+): Promise<boolean> {
+  if (!storage || typeof storage.persist !== 'function') return false;
+  try {
+    if (typeof storage.persisted === 'function' && (await storage.persisted())) return true;
+    return await storage.persist();
+  } catch {
+    return false;
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class AutoBackupService {
+  private readonly localStorage = inject(LOCAL_STORAGE_PORT);
+  private readonly handleStore = inject(IdbBackupHandleStore);
+  private readonly state = signal<AutoBackupState>({
+    status: browserDirectoryPicker() ? 'unconfigured' : 'unsupported',
+    folderName: null,
+    lastBackupAt: null,
+    lastError: null,
+  });
+  private controller: AutoBackupController | null = null;
+  private listening = false;
+
+  readonly view = computed(() => this.state());
+  readonly supported = computed(() => this.state().status !== 'unsupported');
+  readonly needsPermission = computed(() => this.state().status === 'needs-permission');
+
+  constructor() {
+    // 進度被替換（任何 storage.write 之後）→ 2 秒後合併成一次備份。
+    let revision = untracked(() => progressRevision());
+    effect(() => {
+      const next = progressRevision();
+      if (next === revision) return;
+      revision = next;
+      untracked(() => this.controller?.scheduleSoon());
+    });
+  }
+
+  /** App 啟動時呼叫：讀回資料夾、掛上存檔變更的監聽。 */
+  async start(): Promise<void> {
+    if (this.controller) return;
+    const controller = new AutoBackupController({
+      storage: { keys: () => this.localStorage.keys(), read: (key) => this.localStorage.read(key) },
+      handleStore: this.handleStore,
+      picker: browserDirectoryPicker(),
+      serializeSave: (now) => serializeSaveV1(createSaveV1(readProgressEntries(this.localStorage), now)),
+      onChange: (next) => this.state.set(next),
+    });
+    this.controller = controller;
+    this.attachListeners();
+    await controller.start();
+  }
+
+  async chooseFolder(): Promise<void> {
+    await this.controller?.chooseFolder();
+  }
+
+  async reauthorize(): Promise<boolean> {
+    return (await this.controller?.reauthorize()) ?? false;
+  }
+
+  async disable(): Promise<void> {
+    await this.controller?.disable();
+  }
+
+  private attachListeners(): void {
+    if (this.listening || typeof window === 'undefined') return;
+    this.listening = true;
+    window.addEventListener('ro-save-replaced', () => this.controller?.scheduleSoon());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') void this.controller?.runNow();
+    });
+    window.addEventListener('pagehide', () => void this.controller?.runNow());
+  }
+}

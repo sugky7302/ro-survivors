@@ -134,6 +134,8 @@
           hint: 'Añade contenido de RO que no estaba en el original (elementos, cartas, etc.)',
         }"
       />
+      <!-- 由較高層（widgets/options）投射「自動備份」區塊；features 之間不可互相引用。 -->
+      <ng-content select="[settingsAutoBackup]" />
     }
     @case ('lang') {
       <label class="opt-row">
