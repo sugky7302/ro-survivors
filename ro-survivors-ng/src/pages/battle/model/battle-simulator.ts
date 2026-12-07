@@ -142,6 +142,7 @@ import {
   updatePickups,
 } from './loot-system';
 import {
+  autoChestChoice,
   canBanishUpgrade,
   canRerollCard,
   createPickerState,
@@ -293,6 +294,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private petRng: () => number = Math.random;
   private petSpeech: PetSpeechState = createPetSpeechState();
   private autoSelectSkills = false;
+  private autoSelectChests = false;
   private difficulty!: DifficultyConfig;
   private mapBounds: BattleMapBounds = DEFAULT_MAP_BOUNDS;
   private waveState!: WaveSpawnerState;
@@ -1184,6 +1186,28 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private autoChoosePendingSkills(): void {
     while (this.phase === 'picker' && this.pendingPicker?.source === 'level' && this.autoSelectSkills) {
       this.choosePickerOption(0);
+    }
+  }
+
+  /** 原作 autoChest：啟用後開寶箱時用 autoChestChoice 自動選不替換的卡；無可自動時停在選卡。 */
+  setAutoSelectChests(value: boolean): BattleState {
+    this.autoSelectChests = value;
+    if (value) this.autoChoosePendingChest();
+    return this.getState();
+  }
+
+  private autoChoosePendingChest(): void {
+    while (this.phase === 'picker' && this.pendingPicker?.source === 'chest' && this.autoSelectChests) {
+      const choice = autoChestChoice(
+        this.pendingPicker.choices,
+        Object.fromEntries(this.runItemSlots) as Record<string, { item: string }>,
+        this.focusedIds,
+        this.rng,
+      );
+      if (!choice) return;
+      const index = this.pendingPicker.choices.indexOf(choice);
+      if (index < 0) return;
+      this.choosePickerOption(index);
     }
   }
 

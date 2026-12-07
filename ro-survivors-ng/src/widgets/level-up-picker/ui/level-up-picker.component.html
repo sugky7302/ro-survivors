@@ -40,7 +40,8 @@
           @for (slot of bar.slots; track slot.slot) {
             <span class="run-slot" [class.empty]="slot.state !== 'filled'" [class.locked]="slot.state === 'locked'"
               [class.pending]="slot.state === 'pending'" [attr.title]="slot.nameKey | translate: slot.nameArgs"
-              [attr.aria-label]="slot.nameKey | translate: slot.nameArgs" [attr.data-quality]="slot.quality">
+              [attr.aria-label]="slot.nameKey | translate: slot.nameArgs" [attr.data-quality]="slot.quality"
+              (click)="onChestSlotClick(slot)">
               @switch (slot.state) {
                 @case ('filled') {
                   @if (slot.icon) {

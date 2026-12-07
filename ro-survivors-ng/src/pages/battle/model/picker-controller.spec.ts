@@ -6,7 +6,7 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { PerkId } from '@entities/achievement';
 
 import { createBattleSimulator } from './battle-simulator';
-import { canBanishUpgrade, canRerollCard, pickerChoiceFlags } from './picker-system';
+import { autoChestChoice, canBanishUpgrade, canRerollCard, pickerChoiceFlags } from './picker-system';
 
 function initSim(perks: readonly PerkId[] = ['reroll', 'banish', 'focus', 'reroll_card', 'banish_up']) {
   const sim = createBattleSimulator();
@@ -138,5 +138,62 @@ describe('pickerChoiceFlags／noBanUpgrade（原作 canRerollCard/canBanishUpgra
   it('傳奇（rarity>=4）不可放逐強化', () => {
     const flags = pickerChoiceFlags({ id: 'x', kind: 'upgrade_skill', targetId: 'bash', rarity: 4, aspect: 'dmg', titleKey: 'x', descriptionKey: 'x', icon: '' }, { id: 'bash', mods: { dmg: 0 } as never });
     expect(flags.canBanishUpgrade).toBe(false);
+  });
+});
+
+describe('autoChestChoice（原作自動寶箱）', () => {
+  it('選不替換現有道具的卡；focused 優先；需要替換時回 null', () => {
+    const mk = (id: string, item: string): Parameters<typeof autoChestChoice>[0][number] =>
+      ({ id, kind: 'run_item', targetId: item, rarity: 1, titleKey: item, descriptionKey: 'x', icon: '' } as never);
+    const choices = [mk('a', 'p_regen'), mk('b', 'p_hp')];
+    // p_regen 已持有 → 不替換；p_hp 未持有 → 替換。因此只有 p_regen 可自動。
+    const slots = { potion: { item: 'p_regen' }, elixir: { item: '' } } as never;
+    const pick = autoChestChoice(choices as never, slots, new Set(), () => 0.5);
+    expect(pick!.id).toBe('a');
+
+    // 全部都需要替換 → null
+    const allReplace = autoChestChoice([mk('b', 'p_hp')] as never, { potion: { item: 'p_regen' } } as never, new Set(), () => 0.5);
+    expect(allReplace).toBeNull();
+  });
+});
+
+describe('setAutoSelectChests（原作自動寶箱）', () => {
+  function injectChest(sim: ReturnType<typeof createBattleSimulator>, items: Array<{ id: string; item: string; slot: string }>, slots: Record<string, { item: string }>) {
+    const internal = sim as unknown as {
+      phase: string;
+      runItemSlots: Map<string, { item: string; vals: number[]; quality: number }>;
+      pendingPicker: { source: string; choices: Array<{ id: string; kind: string; targetId: string; rarity: number; titleKey: string; descriptionKey: string; icon: string }>; rerollsLeft: number; rerollCardsLeft: number; banishesLeft: number; banishUpsLeft: number; focusesLeft: number; focusedIds: string[]; banishedIds: string[] };
+    };
+    internal.phase = 'picker';
+    internal.runItemSlots = new Map(Object.entries(slots).map(([k, v]) => [k, { ...v, vals: [], quality: 0 }]));
+    internal.pendingPicker = {
+      source: 'chest',
+      choices: items.map((it) => ({ id: it.id, kind: 'run_item', targetId: it.item, rarity: 1, titleKey: it.item, descriptionKey: 'x', icon: '' })),
+      rerollsLeft: 0, rerollCardsLeft: 0, banishesLeft: 0, banishUpsLeft: 0, focusesLeft: 0, focusedIds: [], banishedIds: [],
+    };
+  }
+
+  it('有不替換的卡時自動選擇，phase 回到 running', () => {
+    const { sim } = initSim();
+    injectChest(sim, [{ id: 'a', item: 'p_regen', slot: 'potion' }], { potion: { item: 'p_regen' } });
+    sim.setAutoSelectChests(true);
+    expect(sim.getState().phase).toBe('running');
+    expect(sim.getState().pendingPicker).toBeNull();
+  });
+
+  it('全部需要替換時停在 picker', () => {
+    const { sim } = initSim();
+    injectChest(sim, [{ id: 'b', item: 'p_hp', slot: 'potion' }], { potion: { item: 'p_regen' } });
+    sim.setAutoSelectChests(true);
+    expect(sim.getState().phase).toBe('picker');
+    expect(sim.getState().pendingPicker).not.toBeNull();
+  });
+
+  it('升級選卡（source=level）不受自動寶箱影響', () => {
+    const { sim } = initSim();
+    reachPicker(sim);
+    sim.setAutoSelectChests(true);
+    // level picker 應保持（若無待選等級則 running；此處 pendingLevelUps>0 → 仍 picker）
+    expect(sim.getState().pendingPicker?.source).not.toBe('chest');
   });
 });

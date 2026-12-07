@@ -382,3 +382,36 @@ export function pickerChoiceFlags(
     noBanUp: choice.kind === 'upgrade_skill' && slot ? noBanUpgrade(slot.id, slot.mods) : false,
   };
 }
+
+/** 原作自動寶箱 N()：選「不會替換現有道具」的卡（同槽同物或空格）；focusedItems 優先，否則隨機。 */
+export function autoChestChoice(
+  choices: readonly BattlePickerChoice[],
+  runItemSlots: Readonly<Record<string, { readonly item: string }>>,
+  focusedIds: ReadonlySet<string>,
+  rng: () => number,
+): BattlePickerChoice | null {
+  const nonReplacing = choices.filter((c) => {
+    if (c.kind !== 'run_item') return false;
+    const spec = RUN_ITEM_SPECS[c.targetId];
+    if (!spec) return false;
+    const slot = runItemSlots[spec.slot];
+    return !slot || slot.item === c.targetId;
+  });
+  if (nonReplacing.length === 0) return null;
+  const focused = nonReplacing.find((c) => focusedIds.has(c.targetId));
+  return focused ?? nonReplacing[Math.floor(rng() * nonReplacing.length)]!;
+}
+
+/** 原作：有不替換的卡時才顯示自動寶箱按鈕。 */
+export function hasAutoChestChoice(
+  choices: readonly BattlePickerChoice[],
+  runItemSlots: Readonly<Record<string, { readonly item: string }>>,
+): boolean {
+  return choices.some((c) => {
+    if (c.kind !== 'run_item') return false;
+    const spec = RUN_ITEM_SPECS[c.targetId];
+    if (!spec) return false;
+    const slot = runItemSlots[spec.slot];
+    return !slot || slot.item === c.targetId;
+  });
+}

@@ -73,6 +73,7 @@ import {
   chestCostFormula,
   createBattleSimulator,
   getActiveSkillSpec,
+  hasAutoChestChoice,
   pickerChoiceFlags,
   newRunSettleId,
   towerContinueQueryParams,
@@ -215,6 +216,8 @@ export function bindBattleSceneTranslator(
             (banishUpgrade)="banishUpgradePicker($event)"
             (focus)="focusPicker($event)"
             (autoSelectSkills)="autoSelectSkills()"
+            (autoSelectChests)="autoSelectChests()"
+            (deitySlot)="pickDeity()"
           />
         </div>
       }
@@ -1213,6 +1216,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return {
       ...p,
       choices,
+      canAutoSelectChests: p.source === 'chest' && player
+        ? hasAutoChestChoice(p.choices, player.runItemSlots)
+        : false,
       ...(level !== undefined ? { level } : {}),
       ...(skillSlots ? { skillSlots } : {}),
       ...(chestSlots ? { chestSlots } : {}),
@@ -1339,6 +1345,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected autoSelectSkills(): void {
     if (!this.simulator) return;
     this.state = this.simulator.setAutoSelectSkills(true);
+    this.picker.set(this.state.pendingPicker);
+  }
+
+  protected autoSelectChests(): void {
+    if (!this.simulator) return;
+    this.state = this.simulator.setAutoSelectChests(true);
     this.picker.set(this.state.pendingPicker);
   }
 

@@ -741,6 +741,8 @@ export interface BattleSimulator {
   focusPickerOption(index: number): BattleState;
   /** 原作 autoPicks：自動選取目前與之後的升級卡（寶箱維持手動） */
   setAutoSelectSkills(value: boolean): BattleState;
+  /** 原作 autoChest：自動寶箱。 */
+  setAutoSelectChests(value: boolean): BattleState;
   /** 手動開啟累積升級（Bank）選單 */
   openBankedPicker(): BattleState;
   /** 手動開啟 Lv 20 技能 Deity 進化選單（對齊 `Co.openSkillDeity()`） */

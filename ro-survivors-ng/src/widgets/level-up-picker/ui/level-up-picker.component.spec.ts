@@ -385,3 +385,40 @@ describe('LevelUpPickerComponent', () => {
     expect(root.querySelector('.pk-auto')).toBeNull();
   });
 });
+
+describe('deitySlot 輸出（待選神祇格）', () => {
+  it('pending 格點擊送出 deitySlot', async () => {
+    const base = chestPicker();
+    const view: PickerView = {
+      ...base,
+      chestSlots: {
+        capacity: 6,
+        entries: [
+          ...(base.chestSlots?.entries ?? []).filter((e) => e.slot !== 'skill'),
+          { slot: 'skill', state: 'pending', nameKey: 'Elige tu Deity' },
+        ],
+      },
+    };
+    const { fixture, root } = await openPicker(view);
+    const emitted: number[] = [];
+    fixture.componentInstance.deitySlot.subscribe(() => emitted.push(1));
+    fixture.detectChanges();
+    const pending = root.querySelector('.run-slot.pending') as HTMLElement;
+    expect(pending).toBeTruthy();
+    pending.click();
+    fixture.detectChanges();
+    expect(emitted).toHaveLength(1);
+  });
+
+  it('locked 格點擊不送出 deitySlot', async () => {
+    const { fixture, root } = await openPicker(chestPicker());
+    const emitted: number[] = [];
+    fixture.componentInstance.deitySlot.subscribe(() => emitted.push(1));
+    fixture.detectChanges();
+    const locked = root.querySelector('.run-slot.locked') as HTMLElement;
+    expect(locked).toBeTruthy();
+    locked.click();
+    fixture.detectChanges();
+    expect(emitted).toHaveLength(0);
+  });
+});

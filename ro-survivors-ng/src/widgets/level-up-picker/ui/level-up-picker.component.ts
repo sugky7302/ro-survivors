@@ -30,6 +30,7 @@ export class LevelUpPickerComponent {
   readonly focus = output<number>();
   readonly autoSelectSkills = output<void>();
   readonly autoSelectChests = output<void>();
+  readonly deitySlot = output<void>();
 
   protected readonly isLevelPicker = computed(() => {
     const source = this.picker().source;
@@ -113,6 +114,10 @@ export class LevelUpPickerComponent {
 
   protected showPerk(perk: keyof NonNullable<PickerView['perkLimits']>, remaining: number): boolean {
     return (this.picker().perkLimits?.[perk] ?? remaining) > 0;
+  }
+
+  protected onChestSlotClick(slot: { readonly state: string }): void {
+    if (slot.state === 'pending') this.deitySlot.emit();
   }
 
   protected enableAutoSelect(): void {
