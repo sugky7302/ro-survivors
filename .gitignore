@@ -1,2 +1,6 @@
 /ro-survivors-frontend-2026-12-02.zip
 .DS_Store
+node_modules/
+test-results/
+__pycache__/
+/.impeccable/review/
