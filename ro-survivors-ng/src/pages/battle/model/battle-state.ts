@@ -260,11 +260,12 @@ export type BattleBossAreaFx =
   | 'wave' | 'wave_cone' | 'wave_cross' | 'wave_inner'
   | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash' | 'dark' | 'shadow_smoke'
   | 'blaze' | 'blaze_cone' | 'blaze_line' | 'wood' | 'wood_line' | 'peach' | 'peach_line' | 'flour'
+  | 'rose' | 'jade_line' | 'ink_burst' | 'wash'
   | 'charge' | 'venom' | 'shaman' | 'shaman_line' | 'seismic' | 'thunder' | 'arrows' | 'guards';
 
 export interface BattleBossZone extends Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius' | 'totalMs' | 'remainingMs'> {
   readonly id: number;
-  readonly style: 'poison' | 'ink' | 'vortex' | 'fire' | 'web' | 'mochi';
+  readonly style: 'poison' | 'ink' | 'vortex' | 'rose_vortex' | 'fire' | 'web' | 'mochi';
 }
 
 export type BattleBossTraceArea = BattleBossArea & {
@@ -274,7 +275,7 @@ export type BattleBossTraceArea = BattleBossArea & {
 
 export interface BattleBossTrace {
   readonly id: number;
-  readonly style: 'thunder' | 'spear' | 'guards' | 'net';
+  readonly style: 'thunder' | 'spear' | 'guards' | 'net' | 'ink_sketch' | 'ink_stroke' | 'ink_seal' | 'ink_frame' | 'ink_clean' | 'ink_water';
   readonly areas: readonly BattleBossTraceArea[];
 }
 
@@ -352,6 +353,7 @@ export interface BattleMonsterState {
   readonly bossBanner?: { readonly x: number; readonly y: number; readonly radius: number };
   readonly bossBlades?: readonly BattleBossBlade[];
   readonly bossTraces?: readonly BattleBossTrace[];
+  readonly bossInkVision?: boolean;
   readonly goblinThrone?: BattleGoblinThrone;
   readonly bossBurrowed?: boolean;
   readonly bossOpacity?: number;

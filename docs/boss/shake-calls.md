@@ -8,7 +8,7 @@
 
 | 位元組偏移 | 所在函式與呼叫 | 原作觸發點 | 處理 |
 |---:|---|---|---|
-| 307106 | `Fe`，`a.shake(.2,Math.min(7,2+n/40))` | 頭目塵土落點，限有聲段。幅度依半徑 n 計算。 | 已接上 Eclipse 的 Salto lunar、Embestida（第 112 批），Dragon Fly 的 Picado、Vocal 的 Saltos de grillo、Mastering 的 Rebote gelatinoso、Aplastamiento、Gran salto（第 116 批），以及 Biting Tarou 的 Carrera rabiosa、Burrowing Tarou 的 Madriguera（第 117 批）。第 124 批加入 Vagabond Wolf 的 Salto del lobo、Carrera salvaje、Golpe de tierra。第 126 批加入 Skeleton General 的 ¡A la carga!、¡Arqueros, disparad!。第 129 批加入吉芬 Dragon Fly 的 Picado、Vuelo rasante、Sombra en picado，及 Kobold 的 Grieta、Ondas sísmicas、Guardia。其他招式依 `attack-gap.md` 追蹤。 第 139 批加入 Spring Rabbit 的 Saltos de primavera、Madriguera 及 Patada giratoria。 |
+| 307106 | `Fe`，`a.shake(.2,Math.min(7,2+n/40))` | 頭目塵土落點，限有聲段。幅度依半徑 n 計算。 | 已接上 Eclipse 的 Salto lunar、Embestida（第 112 批），Dragon Fly 的 Picado、Vocal 的 Saltos de grillo、Mastering 的 Rebote gelatinoso、Aplastamiento、Gran salto（第 116 批），以及 Biting Tarou 的 Carrera rabiosa、Burrowing Tarou 的 Madriguera（第 117 批）。第 124 批加入 Vagabond Wolf 的 Salto del lobo、Carrera salvaje、Golpe de tierra。第 126 批加入 Skeleton General 的 ¡A la carga!、¡Arqueros, disparad!。第 129 批加入吉芬 Dragon Fly 的 Picado、Vuelo rasante、Sombra en picado，及 Kobold 的 Grieta、Ondas sísmicas、Guardia。其他招式依 `attack-gap.md` 追蹤。 第 139 批加入 Spring Rabbit 的 Saltos de primavera、Madriguera 及 Patada giratoria。 第 143 批加入 Osiris 的 Arenas del desierto。 |
 | 307219 | `Fe`，`a.shake(.2,Math.min(6,2+n/45))` | 頭目木屑落點，限有聲段。幅度依半徑 n 計算。 | 第 139 批接上 Salto del tronco、Raíces que te siguen、Terremoto por cuadrantes、Tronco rodante、Corteza espinosa 和 Bosque caído 的有聲木屑落點。 |
 | 307968 | `Fe`，`a.shake(.25,Math.min(6,2+n/50))` | 頭目環形火浪，限有聲段。幅度依半徑 n 計算。 | 已接上 Eddga 的 Salto del tigre、Rugido infernal、Lluvia de brasas（第 124 批）。Lluvia de brasas 只在首個落點觸發。 第 126 批加入 Cat O’ Nine Tails 的 Fuego de zorro、Paso de zorro、Nueve colas，以及 Moonlight Flower 的 Fuego fatuo、Paso de la luna、Danza lunar、Luna de fuego。兩招狐火只在首個落點觸發。 第 139 批加入 Dancing Dragon 的 Coletazo。 |
 | 308104 | `Fe`，`a.shake(.2,Math.min(6,2+n/50))` | 頭目金幣落點，限有聲段。幅度依半徑 n 計算。 | 已接上 Golden Thief Bug 的 Excavación dorada、Caparazón de oro、Embestida dorada、Mandíbulas de oro（第 117 批），以及 Penomena 的 Raíces del fondo（第 120 批）。第 134 批加入營地及王座的 Tesoro del rey。其他招式依 `attack-gap.md` 追蹤。 |
@@ -18,7 +18,7 @@
 | 314817 | `aa`，`o.shake(.2,3)` | 頭目扇形斬的 blaze 火浪分支。 | 已接上 Eddga 的 Zarpazo ígneo（第 124 批）。結算時震動 200 ms、幅度 3。 第 126 批加入 Cat O’ Nine Tails 的 Zarpazos 和 Moonlight Flower 的 Abanico de llamas。 第 139 批加入 Dancing Dragon 的 Aliento de fuego。 |
 | 319273 | `mO`，`o.shake(.25,4)` | Kraken Latigazo cruzado 十字水浪。 | 已接上（第 122 批）。兩條水浪各在結算時震動 250 ms、幅度 4。 |
 | 319576 | `WT`，`l.shake(.35,5)` | 渦流 venom 分支的附加震動。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
-| 319698 | `WT`，`l.shake(.35,5)` | Kraken／Bacsojin 等渦流完成時的共用震動。 | 已接上 Kraken 的 Vórtice del abismo（第 122 批）。蓄力結束時震動 350 ms、幅度 5。其他渦流依個別招式追蹤。 |
+| 319698 | `WT`，`l.shake(.35,5)` | Kraken／Bacsojin 等渦流完成時的共用震動。 | 已接上 Kraken 的 Vórtice del abismo（第 122 批）。蓄力結束時震動 350 ms、幅度 5。其他渦流依個別招式追蹤。 第 143 批加入 White Lady 的 Remolino del lago，結算時同樣震動 350 ms、幅度 5。 |
 | 321048 | `yO`，`o.shake(.3,5)` | Kraken Abrazo del Kraken 的內圈水浪。 | 已接上（第 122 批）。內圈水浪結算時震動 300 ms、幅度 5。 |
 | 321518 | `bO`，`n.shake(.35,7)` | Golden Thief Bug 金殼解除蓄力爆發。 | 已接上（第 117 批）。金殼解除時另觸發 350 ms、幅度 7 的爆發震動。 |
 | 321995 | `vO > m`，`r.shake(.15,3)` | Golden Thief Bug Codicia 金幣棋盤。每波第一條觸發。 | 已接上（第 117 批）。每波的第一格觸發 150 ms、幅度 3 的震動。 |
@@ -29,8 +29,8 @@
 | 329160 | `jO`，`o.shake(.2,4)` | Wooden Golem 四分區地震。 | 第 139 批接上 Terremoto por cuadrantes。六個危險扇形各震動一次，每波首區另有木屑震動。 |
 | 330627 | `_O`，`i.shake(.3,6)` | Wooden Golem Bosque caído 倒木攻擊。 | 第 139 批接上 Bosque caído。五條倒木各震動一次，首條另有木屑震動。 |
 | 330947 | `IO`，`i.shake(.2,4)` | Rice Cake Boy Mochitsuki 交替圓形與環形衝擊。 | 第 139 批接上 Mochitsuki。四次搗擊各震動一次。 |
-| 334755 | `HO`，`n.shake(.2,4)` | Bacsojin Reflejo del lago 的兩次扇形攻擊。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
-| 335546 | `UO`，`n.shake(.25,4)` | Bacsojin Crecida del lago 階段環形波。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
+| 334755 | `HO`，`n.shake(.2,4)` | Bacsojin Reflejo del lago 的兩次扇形攻擊。 | 第 143 批接上 Reflejo del lago。正反兩個半圓各震動 200 ms、幅度 4。 |
+| 335546 | `UO`，`n.shake(.25,4)` | Bacsojin Crecida del lago 階段環形波。 | 第 143 批接上 Crecida del lago。三道環形水位各震動 250 ms、幅度 4。 |
 | 343025 | `tF`，`a.shake(.4,3+c*4)` | Evil Snake Lord 召喚儀式的三段計時。c 為 0.15、0.5、0.85。 | 新版沒有對應觸發點。缺少稀有頭目召喚儀式的分段排程。 |
 | 343102 | `tF`，`a.shake(.6,9)` | Evil Snake Lord 召喚儀式結束。 | 新版沒有對應觸發點。缺少稀有頭目召喚儀式的終段爆發。 |
 | 345313 | `hv > update`，`t.shake(.7,10)` | Moonlight 的鐘響時震動。解除封印有獨立提示音。 | 已接上場地版月之鐘、封印之鐘與塔版月之鐘（第 126 批）。各在倒數結束時震動 700 ms、幅度 10。 |

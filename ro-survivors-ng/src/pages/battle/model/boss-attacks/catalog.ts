@@ -9,7 +9,7 @@ import {
   maceGuard, t3ArgiopeRain, t3KoboldCombo, t3LeaderSlash,
 } from './geffen-attacks';
 
-import { firePatch, goldBurst, jumpTo, type AreaImpact, type BossCast, type CircleArea, type Factory, type Impact, type Point } from './cast';
+import { firePatch, goldBurst, jumpTo, vortex, type AreaImpact, type BossCast, type CircleArea, type Factory, type Impact, type Point } from './cast';
 import {
   captureNet, electricMoat, goblinCharge, goblinHook, kingFury, kingLunges, kingSweep, kingTreasure,
   lightningChain, lightningTrident, royalGuard, royalSiege, royalStorm, spearThrow, spinningSpear,
@@ -21,6 +21,11 @@ import {
   mochiPounding, peachBloom, peachBombardment, peachShade, peachSpiral, quadrantQuake, rollingLog, spinningCross,
   springHops, starRoots, stickyMochi, thornBark, thousandCuts, trackingRoots, wanderingShadows, wanderingSpirit,
 } from './louyang-attacks';
+
+import {
+  inkFrame, inkInEyes, inkSeals, lastStroke, livingPainting, masterpiece, serpentineBrush, snakeCalligraphy, venomStrokes,
+} from './snake-lord';
+import { floodingLake, jadeFan, lakeReflection, lakeVortex, lotusFlower, paperCranes } from './white-lady';
 
 export type { Point } from './cast';
 
@@ -103,6 +108,7 @@ export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['kobold_leader', 'kobold_attack'],
   ['goblin_king', 'goblin_king_attack'],
   ['goblin_king_t', 'goblin_king_attack'],
+  ['osiris', 'osiris_attack1'],
 ]);
 
 function attack(nameKey: string, cooldownSec: number, range: number, run: Factory): BossAttack {
@@ -420,18 +426,9 @@ function innerWave(cast: BossCast): number {
   return 2500;
 }
 
-/** 原作 WT。渦流在蓄力期間拉動玩家，最後才結算中心傷害。 */
-function abyssVortex(cast: BossCast): number {
-  const center = cast.origin();
-  cast.attack();
-  cast.persist({ kind: 'circle', ...center, radius: 650 }, 3200, {
-    style: 'vortex', pull: { speed: 110, innerRadius: 20 },
-  });
-  cast.warn({ kind: 'circle', ...center, radius: 230 }, 3200, 3, {
-    ...WAVE, volume: 0.5, shake: { durationMs: 350, magnitude: 5 },
-  });
-  return 3500;
-}
+const abyssVortex = vortex(650, 110, 230, 3, {
+  ...WAVE, volume: 0.5, shake: { durationMs: 350, magnitude: 5 },
+});
 
 /** 原作 xp。每次從地下出現前重新鎖定玩家位置。 */
 function excavation(count: number, radius: number, windupMs: number, damage: number, gold: boolean): Factory {
@@ -700,6 +697,25 @@ const catalog = new Map<string, BossAttack[]>([
     attack('Derrape', 12, 650, steamDrift),
     attack('Tablero de vapor', 11, 650, steamBoard),
   ]],
+  ['bacsojin', [
+    attack('Abanico de jade', 7, 420, jadeFan),
+    attack('Grullas de papel', 12, 800, paperCranes),
+    attack('Reflejo del lago', 10, 420, lakeReflection),
+    attack('Flor de loto', 13, 650, lotusFlower),
+  ]],
+  ['dark_snake_lord', [
+    attack('Trazos venenosos', 10, 800, venomStrokes),
+    attack('Caligrafía de la serpiente', 14, 800, snakeCalligraphy),
+    attack('Pinceladas serpenteantes', 10, 800, serpentineBrush),
+    { ...attack('Pintura viviente', 16, 800, livingPainting), summon: true, fieldOnly: true },
+    attack('Sellos de tinta', 22, 800, inkSeals),
+    attack('Tinta en los ojos', 15, 700, inkInEyes),
+  ]],
+  ['osiris', [
+    attack('Maldición de la momia', 9, 650, fallingCircles(8, 66, 1100, 220, 200, 1.7, DARK_SMOKE)),
+    attack('Arenas del desierto', 11, 260, circle(225, 1600, 2.4, dustImpact(225))),
+    attack('Teletransporte', 8, 480, jump(100, 1100, 2.4, DARK_SMOKE)),
+  ]],
   ['dancing_dragon', [
     attack('Danza del dragón', 9, 520, dragonDance),
     attack('Petardos', 10, 650, fallingCircles(8, 60, 1000, 180, 210, 1.5, undefined, {
@@ -815,6 +831,15 @@ const phaseCatalog = new Map<string, readonly BossPhaseAttack[]>([
   ['live_peach_tree', [{ atHpRatio: 0.5, nameKey: 'Floración', run: peachBloom, haste: 0.6 }]],
   ['wanderer', [{ atHpRatio: 0.5, nameKey: 'Espíritu errante', run: wanderingSpirit, haste: 0.6 }]],
   ['wooden_golem', [{ atHpRatio: 0.5, nameKey: 'Bosque caído', run: fallenForest, haste: 0.6 }]],
+  ['bacsojin', [
+    { atHpRatio: 0.66, nameKey: 'Remolino del lago', run: lakeVortex },
+    { atHpRatio: 0.33, nameKey: 'Crecida del lago', run: floodingLake, haste: 0.6 },
+  ]],
+  ['dark_snake_lord', [
+    { atHpRatio: 0.66, nameKey: 'Marco de tinta', run: inkFrame },
+    { atHpRatio: 0.33, nameKey: 'Obra maestra', run: masterpiece, haste: 0.6 },
+    { atHpRatio: 0.1, nameKey: 'Último trazo', run: lastStroke },
+  ]],
   ['kraken', [{
     atHpRatio: 0.5,
     nameKey: phaseSummon.skillNameKey,

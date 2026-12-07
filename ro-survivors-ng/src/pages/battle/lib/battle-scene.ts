@@ -240,6 +240,10 @@ const BOSS_AREA_FX = {
   shaman_line: { color: 0xb675ee, durationMs: 660 },
   seismic: { color: 0xd8af80, durationMs: 420 },
   thunder: { color: 0x91d9ff, durationMs: 520 },
+  rose: { color: 0xe8a052, durationMs: 520 },
+  jade_line: { color: 0xbff5de, durationMs: 1020 },
+  ink_burst: { color: 0x6a359e, durationMs: 460 },
+  wash: { color: 0xc1efff, durationMs: 380 },
   arrows: { color: 0xd7b5a7, durationMs: 360 },
   guards: { color: 0xe2c290, durationMs: 420 },
 } as const;
@@ -248,6 +252,7 @@ const BOSS_ZONE_COLORS: Readonly<Record<BattleBossZone['style'], number>> = {
   poison: 0x59e533,
   ink: 0x512e8c,
   vortex: 0x79d4ff,
+  rose_vortex: 0xf598ad,
   fire: 0xff7328,
   web: 0xd8d6c5,
   mochi: 0xfaf5e6,
@@ -263,6 +268,8 @@ export function bossZoneOpacity(zone: BattleBossZone, fxOpacity: number): number
 
 const BOSS_TRACE_COLORS: Readonly<Record<BattleBossTrace['style'], number>> = {
   thunder: 0x79c7ff, spear: 0xeceef2, guards: 0xdebd90, net: 0xe8bc88,
+  ink_sketch: 0x9b4bc4, ink_stroke: 0x4d1970, ink_seal: 0x9b4bc4,
+  ink_frame: 0x321040, ink_clean: 0xe8d8bc, ink_water: 0x75ceff,
 };
 
 const WARNING_TINT = { poison: 0x73d24d, safe: 0x77ef86, shadow: 0x703b8c, tier3: 0xad60ef } as const;
@@ -327,9 +334,10 @@ export class BattleScene {
   private lastTime = 0;
   private activeThemeId: string | null = null;
   private disposed = false;
+  private inkVignette?: HTMLDivElement;
 
   constructor(
-    canvas: HTMLCanvasElement,
+    private readonly canvas: HTMLCanvasElement,
     private readonly manifest: AssetManifest,
     private readonly mapId: string,
     size = { width: 4096, height: 4096 },
@@ -425,6 +433,7 @@ export class BattleScene {
     this.lastTime = now;
     this.terrain?.update(dtSec);
 
+    this.renderInkVignette(state.monsters.some((monster) => monster.bossInkVision));
     const player = state.player;
     const ground = this.terrain?.heightAt(player.x, player.y) ?? 0;
 
@@ -661,6 +670,8 @@ export class BattleScene {
     for (const billboard of this.rangedSprites.keys()) billboard.dispose();
     this.rangedSprites.clear();
     this.terrain?.dispose();
+    this.inkVignette?.remove();
+    this.inkVignette = undefined;
     this.world.dispose();
   }
 
@@ -978,22 +989,51 @@ export class BattleScene {
     }
   }
 
+  private renderInkVignette(active: boolean): void {
+    if (active && !this.inkVignette && this.canvas.parentElement) {
+      const vignette = document.createElement('div');
+      vignette.setAttribute('aria-hidden', 'true');
+      Object.assign(vignette.style, {
+        position: 'fixed',
+        inset: '0',
+        pointerEvents: 'none',
+        background: 'radial-gradient(ellipse, transparent 32%, rgba(20, 6, 30, 0.9) 80%)',
+        transition: 'opacity 450ms',
+      });
+      this.canvas.after(vignette);
+      this.inkVignette = vignette;
+    }
+    if (this.inkVignette) this.inkVignette.style.opacity = active ? '1' : '0';
+  }
+
   private renderBossTrace(key: string, style: BattleBossTrace['style'], area: BattleBossTraceArea): void {
     const mesh = this.persistentBossMesh(key, () => {
       if (area.kind === 'line') return new THREE.PlaneGeometry(1, 1);
+      if (area.kind === 'circle') return new THREE.CircleGeometry(1, 48);
       if (area.kind === 'ring') {
         const gap = area.gapWidth ?? 0;
         return new THREE.RingGeometry(0.9, 1, 64, 1, gap / 2, 2 * Math.PI - gap);
       }
       return bossAreaGeometry(area);
     }, BOSS_TRACE_COLORS[style]);
-    this.placeBossArea(mesh, area, 2);
+    this.placeBossArea(mesh, area, style === 'ink_clean' || style === 'ink_sketch' ? 3 : 2);
     if (area.kind === 'line') mesh.scale.set(area.radius, area.width, 1);
+    if (area.kind === 'circle') mesh.scale.setScalar(area.radius);
     if (area.kind === 'ring') {
       mesh.scale.set(area.radius, area.radius, 1);
       mesh.rotation.z = -(area.gapAngle ?? 0);
+      if (style === 'ink_frame') {
+        const position = mesh.geometry.getAttribute('position');
+        // RingGeometry 先儲存內環頂點，再儲存外環頂點。
+        const ratio = area.innerRadius / area.radius;
+        for (let i = 0; i <= 64; i++) {
+          const angle = i / 64 * Math.PI * 2;
+          position.setXY(i, Math.cos(angle) * ratio, Math.sin(angle) * ratio);
+        }
+        position.needsUpdate = true;
+      }
     }
-    mesh.material.opacity = style === 'thunder' ? 0.52 : 0.4;
+    mesh.material.opacity = style === 'ink_sketch' ? 0.24 : style === 'thunder' ? 0.52 : 0.4;
   }
 
   private persistentBossMesh(key: string, geometry: () => THREE.BufferGeometry, color: number): EffectMesh {
@@ -1010,9 +1050,10 @@ export class BattleScene {
 
   private renderBossZone(key: string, zone: BattleBossZone): void {
     const area = { ...zone, kind: 'circle' } as const;
+    const isVortex = zone.style === 'vortex' || zone.style === 'rose_vortex';
     let mesh = this.telegraphMeshes.get(key);
     if (!mesh) {
-      const geometry = zone.style === 'vortex'
+      const geometry = isVortex
         ? new THREE.RingGeometry(zone.radius * 0.89, zone.radius, 64, 1, 0, Math.PI * 1.78)
         : bossAreaGeometry(area);
       mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
@@ -1022,7 +1063,7 @@ export class BattleScene {
       this.world.sceneRef.add(mesh);
     }
     this.placeBossArea(mesh, area, 2);
-    if (zone.style === 'vortex') mesh.rotateZ((zone.totalMs - zone.remainingMs) * 0.003);
+    if (isVortex) mesh.rotateZ((zone.totalMs - zone.remainingMs) * 0.003);
     mesh.material.opacity = bossZoneOpacity(zone, this.fxOpacity);
   }
 

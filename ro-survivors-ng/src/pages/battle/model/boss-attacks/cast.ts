@@ -43,6 +43,9 @@ export interface BossCast {
   liveAim(): Point | undefined;
   healthRatio(): number;
   maxHp(): number;
+  healFraction(fraction: number): void;
+  harmPlayer(multiplier: number): void;
+  inkVision(durationMs: number): boolean;
   baseRadius(): number;
   groupPeer(): (() => Point) | undefined;
   face(point: Point): void;
@@ -88,6 +91,7 @@ export interface BossCast {
   ): void;
   ember(target: Point, offset: Point, height: number, radius: number): void;
   summon(spec: MonsterSummonSpec): void;
+  summonAt(defId: string, point: Point): void;
   moonBell(durationMs: number, sealed: boolean): number;
 }
 
@@ -124,4 +128,70 @@ export function jumpTo(
     cast.attack();
     onImpact?.();
   });
+}
+
+
+/** 原作 WT。蓄力期間拉動玩家，結束時才在中心結算傷害。 */
+export function vortex(
+  pullRadius: number, speed: number, impactRadius: number, damage: number, impact: AreaImpact,
+  style: 'vortex' | 'rose_vortex' = 'vortex',
+): Factory {
+  return (cast) => {
+    const center = cast.origin();
+    cast.attack();
+    cast.persist({ kind: 'circle', ...center, radius: pullRadius }, 3200, {
+      style, pull: { speed, innerRadius: 20 },
+    });
+    cast.warn({ kind: 'circle', ...center, radius: impactRadius }, 3200, damage, impact);
+    return 3500;
+  };
+}
+
+export interface BossPath {
+  readonly length: number;
+  distanceTo(point: Point, from?: number, to?: number): number;
+  segments(width: number, from?: number, to?: number): readonly BattleBossTraceArea[];
+}
+
+/** 以沿折線的距離切出同一段碰撞範圍及預警。 */
+export function bossPath(points: readonly Point[]): BossPath {
+  let length = 0;
+  const links = points.slice(0, -1).flatMap((start, index) => {
+    const end = points[index + 1]!;
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const size = Math.hypot(dx, dy);
+    if (size === 0) return [];
+    const begin = length;
+    length += size;
+    return [{ start, begin, size, dx: dx / size, dy: dy / size, angle: Math.atan2(dy, dx) }];
+  });
+
+  function slice(from: number, to: number) {
+    return links.flatMap((link) => {
+      const start = Math.max(from - link.begin, 0);
+      const end = Math.min(to - link.begin, link.size);
+      return end > start ? [{ link, start, end }] : [];
+    });
+  }
+
+  return {
+    length,
+    distanceTo: (point, from = 0, to = length) => {
+      let distance = Infinity;
+      for (const { link, start, end } of slice(from, to)) {
+        const { dx, dy } = link;
+        const x = point.x - link.start.x;
+        const y = point.y - link.start.y;
+        const along = Math.max(start, Math.min(end, x * dx + y * dy));
+        distance = Math.min(distance, Math.hypot(x - along * dx, y - along * dy));
+      }
+      return distance;
+    },
+    segments: (width, from = 0, to = length) => slice(from, to).map(({ link, start, end }) => ({
+      kind: 'line',
+      x: link.start.x + link.dx * start, y: link.start.y + link.dy * start,
+      angle: link.angle, radius: end - start, width,
+    })),
+  };
 }

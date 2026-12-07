@@ -37,7 +37,7 @@ interface BossAttackHost {
 type Warning = Omit<BattleBossAttackTelegraph, 'remainingMs'> & BattleBossArea & { readonly endsAt: number };
 type BossView = Pick<BattleMonsterState, 'bossTelegraphs' | 'bossZones' | 'bossBurrowed' | 'bossOpacity'
   | 'bossGuardMs' | 'bossGuardHitMs' | 'bossElevation' | 'bossAttackAnimMs' | 'moonBell'
-  | 'bossDuel' | 'bossBanner' | 'bossBlades' | 'bossTraces' | 'goblinThrone'>;
+  | 'bossInkVision' | 'bossDuel' | 'bossBanner' | 'bossBlades' | 'bossTraces' | 'goblinThrone'>;
 type Zone = Omit<BattleBossZone, 'remainingMs'> & {
   readonly endsAt: number;
   readonly pull?: PersistentArea['pull'];
@@ -156,6 +156,7 @@ export class BossAttackController {
   private readonly groupReadyAt = new Map<string, number>();
   private trueDamageReadyAt = new WeakMap<RuntimeMonster, number>();
   private venom?: { readonly source: RuntimeMonster; until: number };
+  private inkVision?: { readonly source: RuntimeMonster; readonly until: number };
 
   reset(seed: number): void {
     this.brains = new WeakMap();
@@ -167,6 +168,7 @@ export class BossAttackController {
     this.groupReadyAt.clear();
     this.trueDamageReadyAt = new WeakMap();
     this.venom = undefined;
+    this.inkVision = undefined;
   }
 
   cancel(monster: RuntimeMonster): void {
@@ -174,6 +176,7 @@ export class BossAttackController {
     this.resumedThrones.delete(monster);
     this.geffen.cancel(monster);
     if (this.venom?.source === monster) this.venom = undefined;
+    if (this.inkVision?.source === monster) this.inkVision = undefined;
   }
 
   isHidden(monster: RuntimeMonster, now: number): boolean {
@@ -277,6 +280,7 @@ export class BossAttackController {
       moonBell: bell && moonBellView(bell, now),
       bossDuel,
       bossBanner,
+      bossInkVision: this.inkVision?.source === monster && now < this.inkVision.until,
       bossBlades: brain.blades,
       bossTraces: brain.traces?.size ? [...brain.traces.values()] : undefined,
       goblinThrone,
@@ -501,6 +505,11 @@ export class BossAttackController {
       next();
     };
     const areaEffect: BossCast['areaEffect'] = (area, style) => host.emit({ type: 'boss_area_fx', area, style });
+    const summonAt = (defId: string, point: Point) => {
+      if (host.spawn(defId, point.x, point.y)) {
+        host.emit({ type: 'fx', x: point.x, y: point.y, radius: 22, fx: 'fx_smoke', strKey: 'fx_smoke' });
+      }
+    };
     const cast: BossCast = {
       rng,
       origin: () => ({ x: monster.x, y: monster.y }),
@@ -508,6 +517,17 @@ export class BossAttackController {
       liveAim: () => host.target(),
       healthRatio: () => monster.hp / monster.maxHp,
       maxHp: () => monster.maxHp,
+      healFraction: (fraction) => { monster.hp = Math.min(monster.maxHp, monster.hp + monster.maxHp * fraction); },
+      harmPlayer: (multiplier) => { if (host.target()) host.hurt(monster.damage * multiplier); },
+      inkVision: (durationMs) => {
+        if (durationMs === 0) {
+          if (this.inkVision?.source === monster) this.inkVision = undefined;
+          return false;
+        }
+        if (this.inkVision && at < this.inkVision.until) return false;
+        this.inkVision = { source: monster, until: at + durationMs };
+        return true;
+      },
       baseRadius: () => monster.def.radius,
       groupPeer: () => {
         const group = monster.def.group;
@@ -727,6 +747,7 @@ export class BossAttackController {
         effect(cast.origin(), 45, { fx: 'fx_smoke' });
         return durationMs + MOON_BELL_RECOVERY_MS;
       },
+      summonAt: (id, point) => summonAt(id, safePoint(point)),
       summon: (spec) => {
         const spawns = planMonsterSplit({
           spec,
@@ -744,9 +765,7 @@ export class BossAttackController {
           },
         });
         for (const spawn of spawns) {
-          if (host.spawn(spawn.defId, spawn.x, spawn.y)) {
-            host.emit({ type: 'fx', x: spawn.x, y: spawn.y, radius: 22, fx: 'fx_smoke', strKey: 'fx_smoke' });
-          }
+          summonAt(spawn.defId, spawn);
         }
       },
     };
