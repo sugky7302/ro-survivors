@@ -1,3 +1,12 @@
+import {
+  applyOrbitWheelZoom,
+  applyOrbitZoomFactor,
+  clampOrbitZoom,
+  stepOrbitCamera,
+  type OrbitCameraState,
+  orbitMoveByYaw,
+} from '@shared/lib/orbit-camera';
+
 /**
  * 普隆德拉廣場鏡頭參數與純計算規則。
  * 來源：ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js（$p、EE、Vt、PE、QH、TE、ZH、XY、setView）
@@ -57,8 +66,22 @@ export const PLAZA_CAMERA = {
   farPlane: 30000,
 } as const;
 
+export interface PlazaCameraState extends OrbitCameraState {}
+
 export function clampPlazaZoom(zoom: number): number {
-  return Math.max(PLAZA_CAMERA.minZoom, Math.min(PLAZA_CAMERA.maxZoom, zoom));
+  return clampOrbitZoom(zoom);
+}
+
+export function applyPlazaZoomFactor(targetZoom: number, factor: number): number {
+  return applyOrbitZoomFactor(targetZoom, factor);
+}
+
+export function applyPlazaWheelZoom(targetZoom: number, deltaY: number): number {
+  return applyOrbitWheelZoom(targetZoom, deltaY);
+}
+
+export function stepPlazaCamera(state: PlazaCameraState, dtSec: number): PlazaCameraState {
+  return stepOrbitCamera(state, dtSec);
 }
 
 export function createPlazaCamera(zoom: number = PLAZA_CAMERA.defaultZoom): PlazaCameraState {
@@ -97,31 +120,9 @@ export function plazaCameraOrbit(zoom: number, viewportWidth: number, viewportHe
   return plazaCameraDistance(z) * (Math.tan(refRad) / Math.tan(fovRad)) * aspectScale;
 }
 
-/** 原作 `zoomBy(e)`：`ut.targetZoom = clamp(ut.targetZoom + Math.log(e) * 1.1, 0, 1)`。 */
-export function applyPlazaZoomFactor(targetZoom: number, factor: number): number {
-  const safe = Math.max(0.01, factor);
-  return clampPlazaZoom(targetZoom + Math.log(safe) * PLAZA_CAMERA.zoomLogScale);
-}
-
-/** 原作滾輪縮放：`this.zoomBy(Math.exp(-event.deltaY * 0.001))`。 */
-export function applyPlazaWheelZoom(targetZoom: number, deltaY: number): number {
-  return applyPlazaZoomFactor(targetZoom, Math.exp(-deltaY * PLAZA_CAMERA.wheelSensitivity));
-}
-
-/** 原作 `XY(dt)`：指數平滑趨近目標方位角與縮放。 */
-export function stepPlazaCamera(state: PlazaCameraState, dtSec: number): PlazaCameraState {
-  const k = 1 - Math.exp(-Math.max(0, dtSec) * PLAZA_CAMERA.smoothRate);
-  let yaw = state.yaw + (state.targetYaw - state.yaw) * k;
-  if (Math.abs(state.targetYaw - yaw) < 1e-4) yaw = state.targetYaw;
-  const zoom = clampPlazaZoom(state.zoom + (state.targetZoom - state.zoom) * k);
-  return { ...state, yaw, zoom };
-}
-
 /** 原作 `JY(moveX, moveY)`：依鏡頭方位角把螢幕方向移動轉為世界平面向量。 */
 export function rotateMoveByYaw(moveX: number, moveY: number, yaw: number): { x: number; y: number } {
-  const c = Math.cos(yaw);
-  const s = Math.sin(yaw);
-  return { x: moveX * c + moveY * s, y: -moveX * s + moveY * c };
+  return orbitMoveByYaw(moveX, moveY, yaw);
 }
 
 /** 依原作 `setView` 計算完整 Three.js 相機姿態。 */

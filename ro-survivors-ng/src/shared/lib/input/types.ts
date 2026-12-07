@@ -6,10 +6,14 @@ export interface MoveIntent {
   y: number;
 }
 
-/** 鏡頭意圖。rotate 為方位角增量，zoom 為縮放增量。 */
+/** 鏡頭意圖。 */
 export interface CameraIntent {
-  rotate: number;
-  zoom: number;
+  /** 連續旋轉軸（鍵盤 Q/E 與手把右搖桿，-1..1）；consumer 乘以 dt*speed。 */
+  rotateAxis: number;
+  /** 一次性旋轉量（右鍵拖曳、雙指，弧度）。 */
+  rotateDelta: number;
+  /** 縮放 log 倍率（滾輪、雙指）。 */
+  zoomLog: number;
 }
 
 /** 聚合後的輸入意圖。 */
@@ -25,7 +29,7 @@ export interface InputIntent {
 
 export const EMPTY_INPUT: InputIntent = {
   move: { x: 0, y: 0 },
-  camera: { rotate: 0, zoom: 0 },
+  camera: { rotateAxis: 0, rotateDelta: 0, zoomLog: 0 },
   pause: false,
   mute: false,
   confirm: false,

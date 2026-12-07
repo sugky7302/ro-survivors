@@ -6,7 +6,6 @@ import { touchJoystickIntent, touchPinchIntent, type TouchPoint } from './touch'
 import type { InputIntent, InputSourceOptions } from './types';
 
 const JOYSTICK_RADIUS = 60;
-const KEYBOARD_ROTATE_STEP = 0.03;
 
 /**
  * 聚合鍵盤、滑鼠滾輪、觸控與手把的輸入路由器。
@@ -21,6 +20,7 @@ export class InputRouter {
   private pinchPrev: [TouchPoint, TouchPoint] | null = null;
   private zoomAccum = 0;
   private rotateAccum = 0;
+  private dragX: number | null = null;
   private pauseQueued = false;
   private muteQueued = false;
   private confirmQueued = false;
@@ -65,36 +65,52 @@ export class InputRouter {
     if (this.target instanceof HTMLElement) {
       const el = this.target;
       const wheel = (event: WheelEvent): void => {
-        this.zoomAccum += event.deltaY < 0 ? 0.1 : -0.1;
+        this.zoomAccum -= event.deltaY * 0.001;
         event.preventDefault();
       };
       el.addEventListener('wheel', wheel, { passive: false });
       this.cleanups.push(() => el.removeEventListener('wheel', wheel));
 
       const down = (event: PointerEvent): void => {
+        if (event.button === 2) {
+          this.dragX = event.clientX;
+          return;
+        }
         this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         this.recomputeTouchState();
       };
       const move = (event: PointerEvent): void => {
+        if (this.dragX !== null) {
+          this.rotateAccum -= (event.clientX - this.dragX) * 0.005;
+          this.dragX = event.clientX;
+          return;
+        }
         if (!this.pointers.has(event.pointerId)) return;
         this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         this.recomputeTouchState();
       };
       const up = (event: PointerEvent): void => {
+        if (event.button === 2) {
+          this.dragX = null;
+          return;
+        }
         this.pointers.delete(event.pointerId);
         if (event.pointerId === this.joyId) this.joyId = null;
         this.pinchPrev = null;
         this.recomputeTouchState();
       };
+      const contextmenu = (event: MouseEvent): void => event.preventDefault();
       el.addEventListener('pointerdown', down);
       el.addEventListener('pointermove', move);
       el.addEventListener('pointerup', up);
       el.addEventListener('pointercancel', up);
+      el.addEventListener('contextmenu', contextmenu);
       this.cleanups.push(() => {
         el.removeEventListener('pointerdown', down);
         el.removeEventListener('pointermove', move);
         el.removeEventListener('pointerup', up);
         el.removeEventListener('pointercancel', up);
+        el.removeEventListener('contextmenu', contextmenu);
       });
     }
   }
@@ -115,8 +131,9 @@ export class InputRouter {
     const joy = this.joystickIntent();
     if (joy.x !== 0 || joy.y !== 0) move = joy;
 
-    let rotate = this.rotateAccum + this.keyboardRotate();
-    const zoom = this.zoomAccum;
+    let rotateAxis = this.keyboardRotate();
+    const rotateDelta = this.rotateAccum;
+    const zoomLog = this.zoomAccum;
 
     let menuNav = { x: 0, y: 0, confirm: false, back: false };
     if (this.gamepadEnabled) {
@@ -124,14 +141,14 @@ export class InputRouter {
       if (pad) {
         const padMove = gamepadMove(pad.axes);
         if (padMove.x !== 0 || padMove.y !== 0) move = padMove;
-        rotate += gamepadCamera(pad.axes).rotate;
+        rotateAxis += gamepadCamera(pad.axes).rotateAxis;
         menuNav = gamepadMenuNav(pad.buttons);
       }
     }
 
     const intent: InputIntent = {
       move,
-      camera: { rotate, zoom },
+      camera: { rotateAxis, rotateDelta, zoomLog },
       pause: this.pauseQueued,
       mute: this.muteQueued,
       confirm: this.confirmQueued,
@@ -156,8 +173,8 @@ export class InputRouter {
   }
 
   private keyboardRotate(): number {
-    const dir = (this.isHeld('rotateRight') ? 1 : 0) - (this.isHeld('rotateLeft') ? 1 : 0);
-    return dir * KEYBOARD_ROTATE_STEP;
+    // 原作 s=(q-e)-look.x：Q（rotateLeft）為正。
+    return (this.isHeld('rotateLeft') ? 1 : 0) - (this.isHeld('rotateRight') ? 1 : 0);
   }
 
   private isHeld(action: ReturnType<typeof keyAction>): boolean {
@@ -189,8 +206,8 @@ export class InputRouter {
     const [a, b] = pts;
     if (this.pinchPrev) {
       const intent = touchPinchIntent(this.pinchPrev[0], this.pinchPrev[1], a, b);
-      this.zoomAccum += intent.zoom - 1;
-      this.rotateAccum += intent.rotate;
+      this.zoomAccum += intent.zoomLog;
+      this.rotateAccum += intent.rotateDelta;
     }
     this.pinchPrev = [a, b];
   }

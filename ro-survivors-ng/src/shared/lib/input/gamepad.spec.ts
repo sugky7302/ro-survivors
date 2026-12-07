@@ -12,9 +12,10 @@ describe('gamepad 對應', () => {
     expect(Math.hypot(v.x, v.y)).toBeCloseTo(1);
   });
 
-  it('右搖桿回傳水平旋轉', () => {
+  it('右搖桿回傳連續旋轉軸，方向照原作 -look.x', () => {
     const intent = gamepadCamera([0, 0, 0.6, 0]);
-    expect(intent.rotate).toBeCloseTo(0.5);
-    expect(intent.zoom).toBe(0);
+    expect(intent.rotateAxis).toBeCloseTo(-0.5);
+    expect(intent.rotateDelta).toBe(0);
+    expect(intent.zoomLog).toBe(0);
   });
 });

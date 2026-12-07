@@ -8,8 +8,8 @@ export function gamepadMove(axes: readonly number[]): MoveIntent {
   return normalizeMove(x, y);
 }
 
-/** 手把右搖桿（axes[2]=x，axes[3]=y）→ 鏡頭意圖（只取水平旋轉）。 */
+/** 手把右搖桿（axes[2]=x，axes[3]=y）→ 鏡頭連續旋轉軸（原作 `-look.x`）。 */
 export function gamepadCamera(axes: readonly number[]): CameraIntent {
   const x = deadzone(axes[2] ?? 0);
-  return { rotate: x, zoom: 0 };
+  return { rotateAxis: -x, rotateDelta: 0, zoomLog: 0 };
 }

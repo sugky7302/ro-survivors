@@ -1,5 +1,5 @@
 import { joystickVector, pinchIntent } from './math';
-import type { CameraIntent, MoveIntent } from './types';
+import type { MoveIntent } from './types';
 
 export interface TouchPoint {
   x: number;
@@ -21,7 +21,7 @@ export function touchPinchIntent(
   prevB: TouchPoint,
   a: TouchPoint,
   b: TouchPoint,
-): CameraIntent {
+): { readonly zoomLog: number; readonly rotateDelta: number } {
   const pinch = pinchIntent(prevA, prevB, a, b);
-  return { zoom: pinch.zoom, rotate: pinch.rotate };
+  return { zoomLog: Math.log(Math.max(0.01, pinch.zoom)), rotateDelta: pinch.rotate };
 }

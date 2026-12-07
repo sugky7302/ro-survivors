@@ -7,6 +7,7 @@ import {
   type SpriteFrameRect,
   type WorldRendererOptions,
 } from '@shared/lib/world-renderer';
+import { applyOrbitWheelZoom, applyOrbitZoomFactor, orbitYawDrag, stepOrbitCamera, ORBIT_CAMERA } from '@shared/lib/orbit-camera';
 import { getRarityByIndex } from '@entities/item';
 import { JEWEL_COLOR_META } from '@entities/jewel';
 import { DEFAULT_PREFERENCES, type PlayerPreferences } from '@entities/player-settings';
@@ -260,7 +261,10 @@ export class BattleScene {
   /** 泡泡文字翻譯器（頁面可覆寫為目前語系）。 */
   translator: Translator = spanishTranslator;
   private readonly storyMarkers: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
-  private cameraAngle = 0;
+  private cameraYaw = 0;
+  private targetYaw = 0;
+  private cameraZoom = 0.2;
+  private targetZoom = 0.2;
   private viewportWidth = 1280;
   private viewportHeight = 800;
   private readonly projVec = new THREE.Vector3();
@@ -381,7 +385,7 @@ export class BattleScene {
       }
     }
     const shake = shakeOffset(now, this.shakeMagnitude);
-    this.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y);
+    this.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y, dtSec);
 
     const themeId = state.endless?.themeId;
     if (themeId && themeId !== this.activeThemeId) {
@@ -464,14 +468,52 @@ export class BattleScene {
   }
 
   /** 對齊原作 `soul_linker` `setView`（`Vt.zoom = 0.2`、`PE`/`QH`/`TE`/`ZH`、`CG = 0.75`）。 */
+  /** 目前鏡頭方位角，用於把移動方向轉成畫面方向。 */
+  get yaw(): number {
+    return this.cameraYaw;
+  }
+
+  /** 原作 zoomBy：log 倍率乘 1.1，夾在 0..1。 */
+  zoomBy(logFactor: number): void {
+    this.targetZoom = applyOrbitZoomFactor(this.targetZoom, Math.exp(logFactor));
+  }
+
+  /** 原作滾輪：zoomBy(Math.exp(-deltaY * 0.001))。 */
+  wheelZoom(deltaY: number): void {
+    this.targetZoom = applyOrbitWheelZoom(this.targetZoom, deltaY);
+  }
+
+  /** 一次性旋轉量（雙指，弧度）。 */
+  rotateBy(delta: number): void {
+    this.targetYaw += delta;
+  }
+
+  /** 右鍵拖曳：原作 targetYaw -= dx * 0.005。 */
+  rotateDrag(dx: number): void {
+    this.targetYaw = orbitYawDrag(this.targetYaw, dx);
+  }
+
+  /** Q/E 與手把右搖桿：原作 targetYaw += s * dt * 1.3。 */
+  rotateAxis(axis: number, dtSec: number): void {
+    this.targetYaw += axis * dtSec * ORBIT_CAMERA.yawKeySpeed;
+  }
+
   private applyBattleCamera(
     targetX: number,
     targetZ: number,
     groundY: number,
     shakeX: number,
     shakeY: number,
+    dtSec: number,
   ): void {
-    const zoom = 0.2;
+    // 原作 XY：每幀以 1 - exp(-dt * 6) 趨近目標值。
+    const smoothed = stepOrbitCamera(
+      { yaw: this.cameraYaw, targetYaw: this.targetYaw, zoom: this.cameraZoom, targetZoom: this.targetZoom },
+      dtSec,
+    );
+    this.cameraYaw = smoothed.yaw;
+    this.cameraZoom = smoothed.zoom;
+    const zoom = smoothed.zoom;
     const farDist = 1250;
     const nearDist = 300;
     const farPitch = (58 * Math.PI) / 180;
@@ -492,8 +534,8 @@ export class BattleScene {
       aspectScale;
     const focusY = groundY + (0.4 + 0.9 * (1 - pitch / (Math.PI / 2))) * 60;
     const horizontal = Math.cos(pitch) * orbit;
-    const eyeX = targetX + Math.sin(this.cameraAngle) * horizontal;
-    const eyeZ = targetZ + Math.cos(this.cameraAngle) * horizontal;
+    const eyeX = targetX + Math.sin(this.cameraYaw) * horizontal;
+    const eyeZ = targetZ + Math.cos(this.cameraYaw) * horizontal;
     const minEyeY = (this.terrain?.heightAt(eyeX, eyeZ) ?? 0) + 40;
     const eyeY = Math.max(minEyeY, focusY + Math.sin(pitch) * orbit);
 

@@ -14,6 +14,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
+import { orbitMoveByYaw } from '@shared/lib/orbit-camera';
 import {
   composePaperdollLayers,
   fetchAssetManifest,
@@ -375,6 +376,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   async ngAfterViewInit(): Promise<void> {
+    this.bindCameraControls();
     void this.startBattle();
     this.querySub = this.route.queryParamMap.subscribe((params) => {
       if (!this.loadedOnce) {
@@ -543,9 +545,47 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     });
   }
 
+  private cameraCleanups: (() => void)[] = [];
+
+  /** 原作的滾輪縮放與右鍵拖曳旋轉（與廣場相同，綁在畫布上）。 */
+  private bindCameraControls(): void {
+    const canvas = this.canvasRef.nativeElement;
+    let dragX: number | null = null;
+    const onWheel = (event: WheelEvent): void => {
+      event.preventDefault();
+      this.scene?.wheelZoom(event.deltaY);
+    };
+    const onPointerDown = (event: PointerEvent): void => {
+      if (event.button === 2) dragX = event.clientX;
+    };
+    const onPointerMove = (event: PointerEvent): void => {
+      if (dragX === null) return;
+      this.scene?.rotateDrag(event.clientX - dragX);
+      dragX = event.clientX;
+    };
+    const onPointerUp = (event: PointerEvent): void => {
+      if (event.button === 2) dragX = null;
+    };
+    const onContextMenu = (event: MouseEvent): void => event.preventDefault();
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('contextmenu', onContextMenu);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    this.cameraCleanups.push(() => {
+      canvas.removeEventListener('wheel', onWheel);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('contextmenu', onContextMenu);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+    });
+  }
+
   ngOnDestroy(): void {
     this.destroyed = true;
     this.querySub?.unsubscribe();
+    for (const cleanup of this.cameraCleanups) cleanup();
+    this.cameraCleanups = [];
     this.checkpoint();
     this.teardownBattle();
     // 音效播放器跨樓層共用；只在離開頁面時釋放（dispose 後無法再播放）。
@@ -662,7 +702,16 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (intent.pause && !this.showOptions()) this.togglePause();
     if (this.state.summary) return;
 
-    const battleInput: BattleInput = { moveX: intent.move.x, moveY: intent.move.y };
+    // 鏡頭縮放與旋轉（原作 zoomBy／targetYaw）。
+    if (this.scene) {
+      if (intent.camera.zoomLog !== 0) this.scene.zoomBy(intent.camera.zoomLog);
+      if (intent.camera.rotateDelta !== 0) this.scene.rotateBy(intent.camera.rotateDelta);
+      if (intent.camera.rotateAxis !== 0) this.scene.rotateAxis(intent.camera.rotateAxis, STEP_MS / 1000);
+    }
+
+    // 原作 eN：移動方向跟著鏡頭方位角旋轉。
+    const move = orbitMoveByYaw(intent.move.x, intent.move.y, this.scene?.yaw ?? 0);
+    const battleInput: BattleInput = { moveX: move.x, moveY: move.y };
     const steps = this.stageId === 'endless' && this.state.phase === 'running' ? this.towerSpeed() : 1;
     for (let i = 0; i < steps; i++) {
       if (this.state.phase !== 'running') break;

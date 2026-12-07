@@ -734,13 +734,15 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.moving = worldMove.x !== 0 || worldMove.y !== 0;
     if (this.moving) this.facing = directionFromMove(worldMove.x, worldMove.y);
     this.player = engine.step(this.player, worldMove, PLAYER_SPEED, dtSec);
-    if (intent.camera.rotate !== 0) {
-      this.camera = { ...this.camera, targetYaw: this.camera.targetYaw - intent.camera.rotate };
+    const axisYaw = intent.camera.rotateAxis * dtSec * PLAZA_CAMERA.yawKeySpeed;
+    const deltaYaw = intent.camera.rotateDelta;
+    if (axisYaw !== 0 || deltaYaw !== 0) {
+      this.camera = { ...this.camera, targetYaw: this.camera.targetYaw + axisYaw + deltaYaw };
     }
-    if (intent.camera.zoom !== 0) {
+    if (intent.camera.zoomLog !== 0) {
       this.camera = {
         ...this.camera,
-        targetZoom: applyPlazaZoomFactor(this.camera.targetZoom, Math.exp(intent.camera.zoom)),
+        targetZoom: applyPlazaZoomFactor(this.camera.targetZoom, Math.exp(intent.camera.zoomLog)),
       };
     }
     this.camera = stepPlazaCamera(this.camera, dtSec);
