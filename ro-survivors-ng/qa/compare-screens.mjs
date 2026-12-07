@@ -57,6 +57,7 @@ function parseArgs(argv) {
   let origUrl = process.env.QA_ORIG_URL ?? '';
   let ngUrl = process.env.QA_NG_URL ?? '';
   let selectedProfiles = null;
+  let onlyPlaza = false;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -67,7 +68,8 @@ function parseArgs(argv) {
     else if (arg === '--ng-url' && argv[i + 1]) ngUrl = argv[++i];
     else if (arg === '--profiles' && argv[i + 1]) {
       selectedProfiles = new Set(argv[++i].split(',').map((s) => s.trim()).filter(Boolean));
-    } else if (arg === '--help' || arg === '-h') {
+    } else if (arg === '--only-plaza') onlyPlaza = true;
+    else if (arg === '--help' || arg === '-h') {
       console.log(
         '用法：node qa/compare-screens.mjs [--dist <建置目錄>] [--out <輸出目錄>] [--profiles desktop-es,desktop-zh,mobile-es,mobile-zh]',
       );
@@ -81,7 +83,7 @@ function parseArgs(argv) {
   if (profiles.length === 0) {
     throw new Error('找不到指定的 profile，可用值：desktop-es, desktop-zh, mobile-es, mobile-zh');
   }
-  return { outDir, distDir, savePath, origUrl, ngUrl, profiles };
+  return { outDir, distDir, savePath, origUrl, ngUrl, profiles, onlyPlaza };
 }
 
 /** 啟動本機 Python 靜態伺服器並解析 READY 網址。 */
@@ -352,7 +354,273 @@ async function origOpenNpc(cdp, npcId, { keepResume = false } = {}) {
   if (!ok) throw new Error(`[原作] 無法開啟 NPC：${npcId}`);
 }
 
-async function captureOriginal(origUrl, profile, savePath) {
+
+/**
+ * 量測廣場鏡頭：讀取所有 NPC 名稱標籤的螢幕座標，回傳包圍盒尺寸。
+ * 兩邊使用同一組 NPC 與標籤投影，包圍盒大小與鏡頭距離成反比，可直接比較。
+ */
+async function measurePlazaLabels(cdp) {
+  return cdp.evaluate(() => {
+    const zoomProduct = (el) => {
+      let z = 1;
+      for (let node = el; node; node = node.parentElement) {
+        const v = parseFloat(getComputedStyle(node).zoom || '1');
+        if (Number.isFinite(v) && v > 0) z *= v;
+      }
+      return z;
+    };
+    const lobby = globalThis.__qaLobby;
+    let camera = null;
+    if (lobby && lobby.world3d && lobby.player) {
+      const cam = lobby.world3d.activeCamera;
+      const p = lobby.player;
+      if (cam && cam.position) {
+        const distXZ = Math.hypot(cam.position.x - p.x, cam.position.z - p.y);
+        camera = {
+          fov: Math.round(cam.fov * 100) / 100,
+          distXZ: Math.round(distXZ),
+          camY: Math.round(cam.position.y),
+          playerX: Math.round(p.x),
+          playerZ: Math.round(p.y),
+          // scaleAt(p) = 螢幕半高 / (tan(fov/2) * 相機深度)，等於像素/世界單位。
+          pxPerWorld: Math.round(lobby.world3d.scaleAt(p.x, p.y) * 100) / 100,
+        };
+      }
+    }
+    const labelsRoot = document.querySelector('#lobby-labels');
+    const captainLabel = document.querySelector('#lobby-labels .lobby-name.npc[data-npc-label="captain"]')
+      ?? [...document.querySelectorAll('#lobby-labels .lobby-name.npc')].find((el) => el.textContent === '遠征隊長');
+    const captainLabelRect = captainLabel ? captainLabel.getBoundingClientRect() : null;
+    let projProbe = null;
+    if (lobby && lobby.world3d && lobby.npcs) {
+      const npc = lobby.npcs.find((n) => n.id === 'captain') ?? lobby.npcs[0];
+      if (npc) {
+        const projected = lobby.world3d.project(npc.x, npc.y, lobby.world3d.spriteLift(npc.top + 6));
+        const el = npc.label;
+        const rect = el ? el.getBoundingClientRect() : null;
+        // 以 sprite 影格高度換算螢幕像素：頭頂與腳底各投影一次。
+        const frameH = npc.view?.height ?? 0;
+        const top = npc.top ?? 0;
+        const liftHead = lobby.world3d.spriteLift(top + 6);
+        const liftFeet = lobby.world3d.spriteLift(top + 6 - frameH);
+        const headPx = lobby.world3d.project(npc.x, npc.y, liftHead);
+        const feetPx = lobby.world3d.project(npc.x, npc.y, liftFeet);
+        const spriteScreenH = Math.round((feetPx.y - headPx.y) * 10) / 10;
+        const spriteProbe = (obj) => {
+          if (!obj || !obj.view) return null;
+          const v = obj.view;
+          return {
+            pxH: Math.round((v.height ?? 0) * 100) / 100,
+            pxW: Math.round((v.width ?? 0) * 100) / 100,
+            scaleY: Math.round((v.scale?.y ?? 1) * 1000) / 1000,
+            screenH: Math.round((v.height ?? 0) * (v.scale?.y ?? 1) * 10) / 10,
+          };
+        };
+        const camP = lobby.world3d.activeCamera;
+        const p0 = lobby.world3d.project(lobby.player.x, lobby.player.y, 0);
+        const p1 = lobby.world3d.project(lobby.player.x + 100, lobby.player.y, 0);
+        projProbe = {
+          npcPos: [Math.round(npc.x * 10) / 10, Math.round(npc.y * 10) / 10],
+          npcSprite: spriteProbe(npc),
+          frameH,
+          spriteScreenH,
+          playerSprite: spriteProbe(lobby.player),
+          innerW: window.innerWidth,
+          innerH: window.innerHeight,
+          camAspect: Math.round(camP.aspect * 1e4) / 1e4,
+          pxPer100X: Math.round((p1.x - p0.x) * 100) / 100,
+          id: npc.id,
+          projected: [Math.round(projected.x), Math.round(projected.y)],
+          rectCenter: rect ? [Math.round(rect.left + rect.width / 2), Math.round(rect.bottom)] : null,
+          labelsTransform: labelsRoot ? getComputedStyle(labelsRoot).transform : null,
+          labelsZoom: labelsRoot ? getComputedStyle(labelsRoot).zoom : null,
+        };
+      }
+    }
+    // 精靈螢幕外框：原作讀 Pixi getBounds()，新版讀 __qaSprites（instrumented 建置）後投影。
+    const spriteBoxes = (() => {
+      const qaS = globalThis.__qaSprites;
+      const proj = globalThis.__qaProject;
+      if (qaS && proj) {
+        const out = {};
+        for (const [id, box] of Object.entries(qaS)) {
+          const pts = (box.corners ?? []).map(([x, y, z]) => proj(x, y, z));
+          if (pts.length === 0) continue;
+          const ys = pts.map((p) => p.y);
+          const xs = pts.map((p) => p.x);
+          out[id] = {
+            h: Math.round((Math.max(...ys) - Math.min(...ys)) * 10) / 10,
+            w: Math.round((Math.max(...xs) - Math.min(...xs)) * 10) / 10,
+            top: Math.round(Math.min(...ys) * 10) / 10,
+            bottom: Math.round(Math.max(...ys) * 10) / 10,
+          };
+        }
+        return out;
+      }
+      const lobby = globalThis.__qaLobby;
+      if (!lobby) return null;
+      const out = {};
+      const add = (id, obj) => {
+        const view = obj?.view;
+        if (!view || !view.getBounds) return;
+        const b = view.getBounds();
+        out[id] = {
+          h: Math.round(b.height * 10) / 10,
+          w: Math.round(b.width * 10) / 10,
+          top: Math.round(b.y * 10) / 10,
+          bottom: Math.round((b.y + b.height) * 10) / 10,
+        };
+      };
+      add('player', lobby.player);
+      const captain = lobby.npcs?.find((n) => n.id === 'captain');
+      if (captain) add('captain', captain);
+      return out;
+    })();
+    const qaPose = globalThis.__qaPose ?? null;
+    const qaProject = globalThis.__qaProject ?? (globalThis.__qaLobby
+      ? (x, y, z) => globalThis.__qaLobby.world3d.project(x, z, y)
+      : null);
+    // 純鏡頭比對：把同一組世界座標投影到螢幕，不受 NPC 位置或標籤排版影響。
+    const cameraPoints = qaProject
+      ? [
+          { id: 'p0', x: 2048, y: 0, z: 2378 },
+          { id: 'px100', x: 2148, y: 0, z: 2378 },
+          { id: 'pz100', x: 2048, y: 0, z: 2478 },
+          { id: 'npc_captain', x: 2189, y: 0, z: 2426 },
+        ].map((p) => ({ id: p.id, at: [Math.round(qaProject(p.x, p.y, p.z).x * 10) / 10, Math.round(qaProject(p.x, p.y, p.z).y * 10) / 10] }))
+      : null;
+    const canvas = document.querySelector('canvas');
+    const canvasInfo = canvas
+      ? { cssW: Math.round(canvas.getBoundingClientRect().width), cssH: Math.round(canvas.getBoundingClientRect().height), clientW: canvas.clientWidth, clientH: canvas.clientHeight, attrW: canvas.width, attrH: canvas.height }
+      : null;
+    const rootZoom = labelsRoot ? zoomProduct(labelsRoot) : 1;
+    const labels = [...document.querySelectorAll('#lobby-labels .lobby-name.npc')];
+    const points = [];
+    for (const el of labels) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue;
+      points.push({ x: r.left + r.width / 2 + el.offsetWidth / 2 * 0, y: r.top + r.height / 2, text: el.textContent });
+    }
+    if (points.length < 2) return { count: points.length };
+    const xs = points.map((p) => p.x);
+    const ys = points.map((p) => p.y);
+    const spanX = Math.max(...xs) - Math.min(...xs);
+    const spanY = Math.max(...ys) - Math.min(...ys);
+    // 以所有標籤中心的最大成對距離作為尺度指標。
+    let maxDist = 0;
+    for (let i = 0; i < points.length; i++) {
+      for (let j = i + 1; j < points.length; j++) {
+        const d = Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y);
+        if (d > maxDist) maxDist = d;
+      }
+    }
+    return {
+      captainLabelRect: captainLabelRect
+        ? { top: Math.round(captainLabelRect.top * 10) / 10, bottom: Math.round(captainLabelRect.bottom * 10) / 10, h: Math.round(captainLabelRect.height * 10) / 10 }
+        : null,
+      spriteBoxes,
+      cameraPoints,
+      pose: qaPose,
+      projProbe,
+      canvas: canvasInfo,
+      camera,
+      rootZoom: Math.round(rootZoom * 1000) / 1000,
+      count: points.length,
+      spanX: Math.round(spanX),
+      spanY: Math.round(spanY),
+      maxDist: Math.round(maxDist),
+      points: points.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y), text: p.text })),
+    };
+  });
+}
+
+
+/** 包裝：沒有 QA hook（一般建置）時回傳 null，不中斷拍攝。 */
+async function measureSpritePixelsSafe(cdp, hideCaptain, box) {
+  try {
+    return await measureSpritePixels(cdp, hideCaptain, box);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes('no-hook')) return null;
+    throw err;
+  }
+}
+
+/**
+ * 以「顯示／隱藏遠征隊長精靈」兩張截圖的像素差異，量出精靈在畫面上的實際外框。
+ * 兩側都用同一招（原作隱藏 Pixi view、新版隱藏 billboard），不依賴任何內部尺寸。
+ */
+async function measureSpritePixels(cdp, hideCaptain, box) {
+  const win = box ?? await cdp.evaluate(() => {
+    const el = document.querySelector('#lobby-labels .lobby-name.npc[data-npc-label="captain"]')
+      ?? [...document.querySelectorAll('#lobby-labels .lobby-name.npc')].find((n) => n.textContent === '遠征隊長');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left - 60, y: r.top - 80, w: r.width + 120, h: 260 };
+  });
+  if (!win) return null;
+  await cdp.evaluate(() => {
+    const labels = document.getElementById('lobby-labels');
+    if (labels) labels.style.visibility = 'hidden';
+  });
+  await cdp.wait(150);
+  const withSprite = await capturePng(cdp);
+  await hideCaptain(true);
+  await cdp.wait(150);
+  const withoutSprite = await capturePng(cdp);
+  await hideCaptain(false);
+  await cdp.evaluate(() => {
+    const labels = document.getElementById('lobby-labels');
+    if (labels) labels.style.visibility = '';
+  });
+
+  return cdp.evaluate(async (aB64, bB64, win) => {
+    const load = (b64) => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('decode failed'));
+      img.src = `data:image/png;base64,${b64}`;
+    });
+    const [imgA, imgB] = await Promise.all([load(aB64), load(bB64)]);
+    const w = imgA.width;
+    const h = imgA.height;
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(imgA, 0, 0);
+    const dataA = ctx.getImageData(0, 0, w, h).data;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(imgB, 0, 0);
+    const dataB = ctx.getImageData(0, 0, w, h).data;
+    const x0 = Math.max(0, Math.floor(win.x));
+    const x1 = Math.min(w, Math.ceil(win.x + win.w));
+    const y0 = Math.max(0, Math.floor(win.y));
+    const y1 = Math.min(h, Math.ceil(win.y + win.h));
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, hit = 0;
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const i = (y * w + x) * 4;
+        const d = Math.abs(dataA[i] - dataB[i]) + Math.abs(dataA[i + 1] - dataB[i + 1]) + Math.abs(dataA[i + 2] - dataB[i + 2]);
+        if (d > 24) {
+          hit++;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (!hit) return { hit: 0 };
+    return {
+      hit,
+      x: minX, y: minY,
+      w: maxX - minX + 1,
+      h: maxY - minY + 1,
+    };
+  }, withSprite.toString('base64'), withoutSprite.toString('base64'), win);
+}
+
+async function captureOriginal(origUrl, profile, savePath, onlyPlaza = false) {
   const shots = new Map();
   const errors = [];
   const cdp = await launchChrome({
@@ -456,6 +724,20 @@ async function captureOriginal(origUrl, profile, savePath) {
 
     // 6. 廣場
     await snap('06-plaza');
+    const plazaLabels = await measurePlazaLabels(cdp);
+    console.log(`  [ORIG ${profile.id}] plaza labels: ${JSON.stringify(plazaLabels)}`);
+    plazaLabels.spritePixels = await measureSpritePixelsSafe(
+      cdp,
+      async (hide) => cdp.evaluate((h) => {
+        const n = globalThis.__qaLobby?.npcs?.find((x) => x.id === 'captain');
+        if (n) n.view.visible = !h;
+      }, hide),
+      null,
+    );
+    console.log(`  [ORIG ${profile.id}] captain sprite pixels: ${JSON.stringify(plazaLabels.spritePixels)}`);
+    if (onlyPlaza) {
+      return { shots, errors, plazaLabels, blockedRequests: [...cdp.blockedRequests], consoleErrors: [...cdp.consoleErrors] };
+    }
 
     // 7~13. 角色面板各分頁
     await safeStep('07-charpanel', async () => {
@@ -674,7 +956,7 @@ async function ngResetPlazaSpawn(cdp) {
   await cdp.wait(300);
 }
 
-async function captureAngular(ngUrl, profile, savePath) {
+async function captureAngular(ngUrl, profile, savePath, onlyPlaza = false) {
   const shots = new Map();
   const errors = [];
   const cdp = await launchChrome({
@@ -784,6 +1066,25 @@ async function captureAngular(ngUrl, profile, savePath) {
 
     // 6. 廣場
     await snap('06-plaza');
+    const plazaLabels = await measurePlazaLabels(cdp);
+    console.log(`  [NG   ${profile.id}] plaza labels: ${JSON.stringify(plazaLabels)}`);
+    plazaLabels.spritePixels = await measureSpritePixelsSafe(
+      cdp,
+      async (hide) => {
+        const ok = await cdp.evaluate((h) => {
+          const fn = globalThis.__qaSetNpcVisible;
+          if (!fn) return false;
+          fn('captain', !h);
+          return true;
+        }, hide);
+        if (!ok) throw new Error('no-hook');
+      },
+      null,
+    );
+    console.log(`  [NG   ${profile.id}] captain sprite pixels: ${JSON.stringify(plazaLabels.spritePixels)}`);
+    if (onlyPlaza) {
+      return { shots, errors, plazaLabels, blockedRequests: [...cdp.blockedRequests], consoleErrors: [...cdp.consoleErrors] };
+    }
 
     // 7~13. 角色面板各分頁
     await safeStep('07-charpanel', async () => {
@@ -1017,7 +1318,7 @@ async function captureAngular(ngUrl, profile, savePath) {
 }
 
 async function run() {
-  const { outDir, distDir, savePath, origUrl: cliOrigUrl, ngUrl: cliNgUrl, profiles } = parseArgs(
+  const { outDir, distDir, savePath, origUrl: cliOrigUrl, ngUrl: cliNgUrl, profiles, onlyPlaza } = parseArgs(
     process.argv.slice(2),
   );
   if (!fs.existsSync(savePath)) {
@@ -1061,8 +1362,8 @@ async function run() {
     try {
       for (const profile of profiles) {
         console.log(`\n=== Profile: ${profile.id} (${profile.width}x${profile.height}, ${profile.lang}) ===`);
-        const origRes = await captureOriginal(origUrl, profile, savePath);
-        const ngRes = await captureAngular(ngUrl, profile, savePath);
+        const origRes = await captureOriginal(origUrl, profile, savePath, onlyPlaza);
+        const ngRes = await captureAngular(ngUrl, profile, savePath, onlyPlaza);
 
         const profileDir = path.join(outDir, profile.id);
         // 每次執行先清空該設定的輸出資料夾，避免殘留前幾輪的 -ng-only / -orig-only 舊檔。
@@ -1095,6 +1396,8 @@ async function run() {
           errors: [...origRes.errors, ...ngRes.errors],
           ngBlockedRequests: ngRes.blockedRequests,
           ngConsoleErrors: ngRes.consoleErrors,
+          plazaLabelsOrig: origRes.plazaLabels ?? null,
+          plazaLabelsNg: ngRes.plazaLabels ?? null,
           origBlockedRequestsCount: origRes.blockedRequests.length,
           origConsoleErrors: origRes.consoleErrors,
         };

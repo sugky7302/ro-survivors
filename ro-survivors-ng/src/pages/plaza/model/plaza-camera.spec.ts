@@ -52,3 +52,31 @@ describe('plaza-camera', () => {
     expect(state.yaw).toBeGreaterThan(0);
   });
 });
+
+describe('plaza-camera 與原作量測一致（wave147）', () => {
+  it('1280×800、zoom 0.3 的相機姿態等於原作量測值', () => {
+    const pose = computePlazaCameraPose(createPlazaCamera(0.3), 2048, 2378, 0, 1280, 800);
+    // 原作 `__qaLobby.world3d.activeCamera` 量測：fov 23.78、水平距離 1034、camY 1267。
+    expect(pose.fov).toBeCloseTo(23.78, 2);
+    expect(Math.abs(pose.eye.z - pose.lookAt.z)).toBeCloseTo(1034, 0);
+    expect(pose.eye.y).toBeGreaterThan(1200);
+    expect(pose.eye.y).toBeLessThan(1320);
+  });
+
+  it('390×844（直向）的相機姿態等於原作量測值', () => {
+    const pose = computePlazaCameraPose(createPlazaCamera(0.3), 2048, 2378, 0, 390, 844);
+    // 原作量測：fov 23.77、水平距離 1601、camY 1940。
+    expect(pose.fov).toBeCloseTo(23.776, 2);
+    expect(Math.abs(pose.eye.z - pose.lookAt.z)).toBeCloseTo(1601, 0);
+    expect(pose.eye.y).toBeGreaterThan(1900);
+    expect(pose.eye.y).toBeLessThan(1990);
+  });
+
+  it('縮放範圍 0..1，預設 0.3', () => {
+    expect(PLAZA_CAMERA.minZoom).toBe(0);
+    expect(PLAZA_CAMERA.maxZoom).toBe(1);
+    expect(createPlazaCamera().zoom).toBe(0.3);
+    expect(createPlazaCamera(-1).zoom).toBe(0);
+    expect(createPlazaCamera(9).zoom).toBe(1);
+  });
+});

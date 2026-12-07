@@ -22,7 +22,6 @@ import type { CharacterLook } from '@entities/character';
 import { PLAZA_MAP_ID, type PlazaNpc } from '../model/npc-registry';
 import { computePlazaCameraPose, type PlazaCameraState } from '../model/plaza-camera';
 import {
-  computeBillboardHeadWorldPoint,
   projectWorldPointToScreen,
   type ScreenPoint,
 } from '../model/plaza-labels';
@@ -130,8 +129,9 @@ export class PlazaScene {
       if (spritePath) {
         void loadSpriteAsset(spritePath).then((asset) => {
           if (this.disposed) return;
-          this.npcOrigins.set(npc.id, medianIdleOriginY(asset, npc.direction));
           const frame = spriteFrame(asset, 'idle', npc.direction, 0);
+          // 名牌錨點用實際繪製的影格 originY，確保名牌永遠貼在精靈頭頂上。
+          this.npcOrigins.set(npc.id, frame?.originY ?? medianIdleOriginY(asset, npc.direction));
           this.applyFrame(billboard, asset, frame);
         }).catch(() => undefined);
       }
@@ -253,12 +253,12 @@ export class PlazaScene {
     for (const [id, billboard] of this.npcBillboards) {
       const pos = billboard.object3d.position;
       const originY = this.npcOrigins.get(id) ?? DEFAULT_NPC_ORIGIN_Y;
+      // 原作 `spriteLift(e) = e * shared.camUp.value.y`，而 `setView` 設
+      // `camUp.value.set(0, 1/Math.max(.5, Math.cos(pitch)), 0)`（soul_linker @2278600）：
+      // 只沿世界 Y 抬升，並用 1/cos(pitch) 補償俯角造成的螢幕縮短。
       const liftWorld = (originY + NPC_LABEL_MARGIN_PX) * BILLBOARD_SCALE;
-      const head = computeBillboardHeadWorldPoint(
-        { x: pos.x, y: pos.y, z: pos.z },
-        this.cameraUpVec,
-        liftWorld,
-      );
+      const liftScale = 1 / Math.max(0.5, this.cameraUpVec.y);
+      const head = { x: pos.x, y: pos.y + liftWorld * liftScale, z: pos.z };
       const projected = projectWorldPointToScreen(head, elems, width, height);
       npcs.push({ id, ...projected });
     }

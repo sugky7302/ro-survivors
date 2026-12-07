@@ -452,6 +452,14 @@ async function captureOriginalBattle(origUrl, profile, savePath, screens) {
         await origStartFreshBattle(cdp, origUrl);
         await cdp.wait(800);
         await snap('26-battle-hud');
+        const px = await measureBattlePlayerPixelsSafe(
+          cdp,
+          async (hide) => cdp.evaluate((h) => {
+            const pl = globalThis.__qaLobby?.player;
+            if (pl?.view) pl.view.visible = !h;
+          }, hide),
+        );
+        console.log(`  [ORIG ${profile.id}] battle player pixels: ${JSON.stringify(px)}`);
       });
     }
 
@@ -670,6 +678,19 @@ async function captureAngularBattle(ngUrl, profile, savePath, screens) {
         await ngOpenFreshBattle(cdp, ngUrl);
         await cdp.wait(600);
         await snap('26-battle-hud');
+        const px = await measureBattlePlayerPixelsSafe(
+          cdp,
+          async (hide) => {
+            const ok = await cdp.evaluate((h) => {
+              const qa = globalThis.__qaBattle;
+              if (!qa) return false;
+              qa.setPlayerVisible(!h);
+              return true;
+            }, hide);
+            if (!ok) throw new Error('no-hook');
+          },
+        );
+        console.log(`  [NG   ${profile.id}] battle player pixels: ${JSON.stringify(px)}`);
       });
     }
 
@@ -748,6 +769,70 @@ async function captureAngularBattle(ngUrl, profile, savePath, screens) {
   } finally {
     await cdp.close();
   }
+}
+
+
+/** 包裝：沒有 QA hook（一般建置）時回傳 null。 */
+async function measureBattlePlayerPixelsSafe(cdp, hidePlayer, windowBox) {
+  try {
+    return await measureBattlePlayerPixels(cdp, hidePlayer, windowBox);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes('no-hook')) return null;
+    throw err;
+  }
+}
+
+/**
+ * 以「顯示／隱藏玩家精靈」兩張截圖差異量出玩家在戰鬥畫面上的實際外框（像素）。
+ * 原作隱藏 Pixi 玩家 view；新版呼叫 instrumented 建置提供的 __qaBattle.setPlayerVisible。
+ */
+async function measureBattlePlayerPixels(cdp, hidePlayer, windowBox) {
+  const win = windowBox ?? { x: 0, y: 0, w: 0, h: 0 };
+  const withSprite = await capturePng(cdp);
+  await hidePlayer(true);
+  await cdp.wait(200);
+  const withoutSprite = await capturePng(cdp);
+  await hidePlayer(false);
+  await cdp.wait(100);
+  return cdp.evaluate(async (aB64, bB64, w0) => {
+    const load = (b64) => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('decode failed'));
+      img.src = `data:image/png;base64,${b64}`;
+    });
+    const [a, b] = await Promise.all([load(aB64), load(bB64)]);
+    const w = a.width, h = a.height;
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(a, 0, 0);
+    const da = ctx.getImageData(0, 0, w, h).data;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(b, 0, 0);
+    const db = ctx.getImageData(0, 0, w, h).data;
+    const x0 = w0.w > 0 ? Math.max(0, Math.floor(w0.x)) : 0;
+    const x1 = w0.w > 0 ? Math.min(w, Math.ceil(w0.x + w0.w)) : w;
+    const y0 = w0.w > 0 ? Math.max(0, Math.floor(w0.y)) : 0;
+    const y1 = w0.w > 0 ? Math.min(h, Math.ceil(w0.y + w0.h)) : h;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, hit = 0;
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const i = (y * w + x) * 4;
+        const d = Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]);
+        if (d > 24) {
+          hit++;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (!hit) return { hit: 0 };
+    return { hit, x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+  }, withSprite.toString('base64'), withoutSprite.toString('base64'), win);
 }
 
 async function run() {

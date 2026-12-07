@@ -1,7 +1,13 @@
 import * as THREE from 'three';
 
-/** 精靈像素 → 世界單位的縮放（來源：my-ro-survivors 對照原作）。 */
-export const BILLBOARD_SCALE = 1.45;
+/**
+ * 精靈像素 → 世界單位的縮放。
+ * 原作 Pixi 精靈以 `pixelScale = world3d.scaleAt(x,y)`（像素/世界單位）繪製，
+ * 名目上是 1 精靈像素 = 1 世界單位；但 wave151 以「顯示／隱藏遠征隊長精靈」的截圖像素差異
+ * 實測，原作 117 px vs 新版 103 px（scale = 1），差值 117/103 ≈ 1.136，
+ * 因此這裡用實測比例補償（見 reports/wave151-t27.md）。
+ */
+export const BILLBOARD_SCALE = 1.136;
 
 /** 精靈影格矩形：[x, y, w, h, originX, originY]。 */
 export interface SpriteFrameRect {
