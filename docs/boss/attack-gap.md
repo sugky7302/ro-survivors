@@ -29,8 +29,8 @@
 | 落點追蹤、跳躍、閃現與撤銷 | 可走區校驗、位置及玩家衝刺；怪物可被擊退 | 大。加入頭目落點鎖定與實際移動、空中或隱身狀態、招式結束清理。 | Eclipse `Salto lunar`、Toad `Salto del sapo`、Osiris `Teletransporte`。 |
 | 召喚 | 共用怪物表、23 個同名召喚參數、環形生成 | 中。將現有資料掛到招式排程，補施放鎖和報招。一王多種召喚須分開冷卻。塔版改用塔自己的加怪與計分規則（大）。 | Toad `¡Ranas!`、Mastering `¡Me parto en Porings!`、Skeleton General 的雙召喚。 |
 | Boss 專用進場／招式音訊與震動 | 標準 BGM、戰鬥 `sfx` 與 `shake` 事件、`screenShake` 設定 | 小。既有音訊與震動系統可共用，確立招式觸發後只需補音效鍵與參數。通用精靈報招音效與 HUD 通告需接線（中）。 | Eclipse `Salto lunar` 的 `hammerfall` 與動態震幅。 |
-| 受擊、毒霧、熔岩、旋渦等持續戰況 | 第 117 批加入頭目持續區、停留週期傷害，以及在來源死亡或到期時清除。 | 其他招式的拉動與權重待接。 | Tarou `Peste de cloaca`。 |
-| 階段技及安全區 | 頭目 HP、同組狂暴、塔層階段 | 大。加入依順序的 HP 閘門、一次性狀態、神殿／鐘罩／決鬥安全區及其終止條件。 | Kraken 50% 召喚階段、Moonlight 鐘罩、Kobold Leader 來援。 |
+| 受擊、毒霧、熔岩、旋渦等持續戰況 | 第 117 批加入持續區及週期傷害，第 122 批加入距離加權拉動。來源死亡或到期時清除。 | 其他持續區可沿用。 | Tarou `Peste de cloaca`、Kraken `Vórtice del abismo`。 |
+| 階段技及安全區 | 第 122 批加入依序執行的 HP 閘門與快照進度。 | 神殿、鐘罩與決鬥安全區待接。 | Kraken 50% 召喚階段、Moonlight 鐘罩、Kobold Leader 來援。 |
 | 曲線墨跡、棋盤、交叉水浪、場外支援 | 地面物件與定時效果概念 | 大。各自需要曲線／格子／多段幾何，或場外攻擊控制器。 | Evil Snake Lord、Golden Thief Bug、Kraken、Goblin King 王座。 |
 | 塔的通用首領規則 | 六主題的頭目 ID、樓層門檻、樓層通關和掉落結算 | 大。缺塔首領招式繼承、變化和週期召喚。數值差異可另校正。 | 第 10 層 Mastering 與第 60 層 Moonlight。 |
 
@@ -205,9 +205,9 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Mordisco voraz` | `aa(210,.5,750,1.6,"water")`<br>`Ec` `main @388382` | 常規。CD 5 s，距離 ≤ 230 | cone r=210、half=.5、預警 750 ms | 頭目傷害 × 1.6 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Embestida abisal` | `es(3,.9,Qa(420,80,800,1.7,"water"))`<br>`Ec` `main @388435` | 常規。CD 9 s，距離 ≤ 480 | line len=420、w=80、預警 800 ms | 頭目傷害 × 1.7 | water_spray（有聲段）<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Remolino` | `ba(190,1400,2.2,"water")`<br>`Ec` `main @388499` | 常規。CD 11 s，距離 ≤ 220 | circle r=190、預警 1400 ms | 頭目傷害 × 2.2 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Mordisco voraz` | `aa(210,.5,750,1.6,"water")`<br>`Ec` `main @388382` | 常規。CD 5 s，距離 ≤ 230 | cone r=210、half=.5、預警 750 ms | 頭目傷害 × 1.6 | water_spray<br>震動 無 | 已移植 · 第 122 批 |
+| `Embestida abisal` | `es(3,.9,Qa(420,80,800,1.7,"water"))`<br>`Ec` `main @388435` | 常規。CD 9 s，距離 ≤ 480 | line len=420、w=80、預警 800 ms | 頭目傷害 × 1.7 | water_spray（有聲段）<br>震動 無 | 已移植 · 第 122 批 |
+| `Remolino` | `ba(190,1400,2.2,"water")`<br>`Ec` `main @388499` | 常規。CD 11 s，距離 ≤ 220 | circle r=190、預警 1400 ms | 頭目傷害 × 2.2 | water_spray<br>震動 無 | 已移植 · 第 122 批 |
 
 #### Strouf（`strouf`，Mini）
 
@@ -215,9 +215,9 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Coletazo` | `aa(240,.65,900,2,"water")`<br>`Ec` `main @388554` | 常規。CD 6 s，距離 ≤ 260 | cone r=240、half=.65、預警 900 ms | 頭目傷害 × 2 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Thunderstorm` | `Za(3,105,1100,.35,230,2,"thunder")`<br>`Ec` `main @388600` | 常規。CD 9 s，距離 ≤ 650 | circle r=105、預警 1100 ms | 頭目傷害 × 2 | ef_thunderstorm<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Marejada` | `D2(3,620,3,1500,2)`<br>`Ec` `main @388659` | 常規。CD 13 s，距離 ≤ 650 | cone r=620、half=(((Math.PI * 2) / 3) / 4)、預警 1500 ms | 頭目傷害 × 2 | waves<br>震動 .2, 3 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Coletazo` | `aa(240,.65,900,2,"water")`<br>`Ec` `main @388554` | 常規。CD 6 s，距離 ≤ 260 | cone r=240、half=.65、預警 900 ms | 頭目傷害 × 2 | water_spray<br>震動 無 | 已移植 · 第 122 批 |
+| `Thunderstorm` | `Za(3,105,1100,.35,230,2,"thunder")`<br>`Ec` `main @388600` | 常規。CD 9 s，距離 ≤ 650 | circle r=105、預警 1100 ms | 頭目傷害 × 2 | ef_thunderstorm<br>震動 無 | 已移植 · 第 122 批 |
+| `Marejada` | `D2(3,620,3,1500,2)`<br>`Ec` `main @388659` | 常規。CD 13 s，距離 ≤ 650 | cone r=620、half=(((Math.PI * 2) / 3) / 4)、預警 1500 ms | 頭目傷害 × 2 | waves<br>震動 .2, 3 | 已移植 · 第 122 批 |
 | `¡Banco de peces!` | `Vt("phen",4)`<br>`Ec` `main @388699` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 phen × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### King Dramoh（`king_dramoh`，Mini）
@@ -226,25 +226,25 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Pinzazo` | `aa(250,.6,950,2.2,"water")`<br>`Ec` `main @388756` | 常規。CD 6 s，距離 ≤ 260 | cone r=250、half=.6、預警 950 ms | 頭目傷害 × 2.2 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Carga del rey` | `Qa(500,100,1e3,2.2,"water")`<br>`Ec` `main @388802` | 常規。CD 9 s，距離 ≤ 520 | line len=500、w=100、預警 1e3 ms | 頭目傷害 × 2.2 | water_spray（有聲段）<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Burbujas` | `Za(6,64,1050,.3,160,1.7,"water")`<br>`Ec` `main @388855` | 常規。CD 10 s，距離 ≤ 650 | circle r=64、預警 1050 ms | 頭目傷害 × 1.7 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Pinzas de hierro` | `ba(215,1500,2.4,"water")`<br>`Ec` `main @388909` | 常規。CD 12 s，距離 ≤ 240 | circle r=215、預警 1500 ms | 頭目傷害 × 2.4 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Pinzazo` | `aa(250,.6,950,2.2,"water")`<br>`Ec` `main @388756` | 常規。CD 6 s，距離 ≤ 260 | cone r=250、half=.6、預警 950 ms | 頭目傷害 × 2.2 | water_spray<br>震動 無 | 已移植 · 第 122 批 |
+| `Carga del rey` | `Qa(500,100,1e3,2.2,"water")`<br>`Ec` `main @388802` | 常規。CD 9 s，距離 ≤ 520 | line len=500、w=100、預警 1e3 ms | 頭目傷害 × 2.2 | water_spray（有聲段）<br>震動 無 | 已移植 · 第 122 批 |
+| `Burbujas` | `Za(6,64,1050,.3,160,1.7,"water")`<br>`Ec` `main @388855` | 常規。CD 10 s，距離 ≤ 650 | circle r=64、預警 1050 ms | 頭目傷害 × 1.7 | water_spray<br>震動 無 | 已移植 · 第 122 批 |
+| `Pinzas de hierro` | `ba(215,1500,2.4,"water")`<br>`Ec` `main @388909` | 常規。CD 12 s，距離 ≤ 240 | circle r=215、預警 1500 ms | 頭目傷害 × 2.4 | water_spray<br>震動 無 | 已移植 · 第 122 批 |
 | `¡Mis súbditos!` | `Vt("vadon",4)`<br>`Ec` `main @388963` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 vadon × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### Kraken（`kraken`，MVP）
 
-出現位置。柏伊亞嵐島 720 s（`soul @2692591`）。MVP 競技場 60 s。塔第 31–40 層 MVP 第 40 層。怪物定義 `soul @2674071`。新版 新版怪物目錄缺少此 ID。
+出現位置。柏伊亞嵐島 720 s（`soul @2692591`）。MVP 競技場 60 s。塔第 31–40 層 MVP 第 40 層。怪物定義 `soul @2674071`。戰鬥側已依原作補上 Kraken 的 MVP 備援定義。共用怪物目錄優先。
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Hileras de tentáculos` | `pO(3,.4,6,95,52,.18,900,1.8)`<br>`Ec` `main @389015` | 常規。CD 8 s，距離 ≤ 700 | circle r=52、預警 900 ms | 頭目傷害 × 1.8 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
-| `Latigazo cruzado` | `mO(760,90,1100,.7,2.2)`<br>`Ec` `main @389078` | 常規。CD 7 s，距離 ≤ 650 | line len=760、w=90、預警 1100 ms | 頭目傷害 × 2.2 | waves<br>震動 .25, 4 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Nube de tinta` | `O2(4,80,1e3,.35,170,1.4,6,.3,!0)`<br>`Ec` `main @389129` | 常規。CD 12 s，距離 ≤ 650 | circle r=80、預警 1e3 ms | 頭目傷害 × 1.4、頭目傷害 × .3 | water_spray（有聲段）<br>震動 無 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
-| `Abrazo del Kraken` | `yO(95,230,1300,900,2)`<br>`Ec` `main @389188` | 常規。CD 13 s，距離 ≤ 650 | ring r=230、r0=95、預警 1300 ms、circle r=95、預警 900 ms | 頭目傷害 × 2、頭目傷害 × (2 * 1.25) | water_spray<br>震動 .3, 5 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Vórtice del abismo` | `WT(3.2,650,110,230,3)`<br>`Ec` `main @389240` | 常規。CD 17 s，距離 ≤ 600 | circle r=230、預警 (3.2 * 1e3) ms | 頭目傷害 × 3 | waves<br>震動 .35, 5 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
+| `Hileras de tentáculos` | `pO(3,.4,6,95,52,.18,900,1.8)`<br>`Ec` `main @389015` | 常規。CD 8 s，距離 ≤ 700 | 三列六排，間隔 180 ms，跳過不可行走的點。半徑 52，預警 900 ms | 每次施放最多命中一次，頭目傷害 ×1.8 | 第一列各次播放 water_spray<br>震動 無 | 已移植 · 第 122 批 |
+| `Latigazo cruzado` | `mO(760,90,1100,.7,2.2)`<br>`Ec` `main @389078` | 常規。CD 7 s，距離 ≤ 650 | line len=760、w=90、預警 1100 ms | 頭目傷害 × 2.2 | waves<br>震動 .25, 4 | 已移植 · 第 122 批 |
+| `Nube de tinta` | `O2(4,80,1e3,.35,170,1.4,6,.3,!0)`<br>`Ec` `main @389129` | 常規。CD 12 s，距離 ≤ 650 | circle r=80、預警 1e3 ms | 頭目傷害 × 1.4、頭目傷害 × .3 | water_spray（有聲段）<br>震動 無 | 已移植 · 第 122 批 |
+| `Abrazo del Kraken` | `yO(95,230,1300,900,2)`<br>`Ec` `main @389188` | 常規。CD 13 s，距離 ≤ 650 | 外環半徑 95–230，預警 1300 ms。外環結算後預警內圈 900 ms，半徑 95 | 外環頭目傷害 ×2、內圈 ×2.5 | 外環 water_spray<br>內圈震動 .3, 5 | 已移植 · 第 122 批 |
+| `Vórtice del abismo` | `WT(3.2,650,110,230,3)`<br>`Ec` `main @389240` | 常規。CD 17 s，距離 ≤ 600 | 半徑 650 的渦流拉動 3200 ms，中心 20 單位內停止拉動。半徑 230 的圓形同時預警 | 到期爆發，頭目傷害 ×3 | waves<br>震動 .35, 5 | 已移植 · 第 122 批 |
 | `¡Tentáculos del Kraken!` | `Vt("kraken_leg",3)`<br>`Ec` `main @389294` | 常規。CD 22 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 kraken_leg × 3 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
-| `Furia del abismo` | `Vt("kraken_leg",5)`<br>`QF` `main @397374` | 血量 HP ≤ 50%。依序一次，無獨立 CD。塔版沒有明示移除 QF 此項，召喚仍受全域限制 | 無傷害預警。出怪以煙霧提示 | 召喚 kraken_leg × 5 | 無<br>震動 無 | 未移植 · 中。已有常規召喚。缺 HP 50% 觸發與 5 隻分支 |
+| `Furia del abismo` | `Vt("kraken_leg",5)`<br>`QF` `main @397374` | HP ≤ 50% 時觸發一次。完成階段寫入頭目快照。塔內召喚仍受樓層上限限制 | 無傷害預警。出怪以煙霧提示 | 召喚 kraken_leg × 5 | 無<br>震動 無 | 已移植 · 第 122 批 |
 
 ### 斐揚森林
 

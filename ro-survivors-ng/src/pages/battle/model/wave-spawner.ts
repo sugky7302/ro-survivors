@@ -11,7 +11,7 @@ import { ELITE_MULTIPLIERS, getMonster } from '@entities/monster';
 import type { StageBossSpawn, StageTier, StageWaveDefinition } from '@entities/stage';
 import { getSpecialStageById, getStageById } from '@entities/stage';
 
-import { bossAttackDefinitions } from './boss-attacks/catalog';
+import { bossAttackDefinitions, bossPhaseDefinitions } from './boss-attacks/catalog';
 import { hasWalkableLine } from './nearest-walkable';
 import {
   DEFAULT_ELITE_INTERVAL_SEC,
@@ -66,6 +66,7 @@ export interface RuntimeMonster {
   readonly isT3Unit: boolean;
   /** 頭目 AI 施放冷卻倍率（原作 `BossBrain.haste`，節慶同組狂暴降為 `0.55`）。 */
   bossBrainHaste: number;
+  bossPhase?: number;
   enraged: boolean;
   x: number;
   y: number;
@@ -769,7 +770,8 @@ export function updateMonstersMovementAndAttacks(
       }
     }
 
-    const hasBossAttacks = m.tier !== 'normal' && bossAttackDefinitions(m.defId).length > 0;
+    const hasBossAttacks = m.tier !== 'normal' &&
+      (bossAttackDefinitions(m.defId).length > 0 || bossPhaseDefinitions(m.defId).length > 0);
     if (hasBossAttacks && host.updateBossAttack?.(m)) {
       m.vx = 0;
       m.vy = 0;

@@ -798,6 +798,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         allowSummons: !this.endless || monster.tier !== 'mvp',
         allowFieldOnlyAttacks: !this.endless,
         target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
+        pullPlayer: ({ x, y }) => this.resolvePlayerPosition(x, y),
         hurt: (damage) => this.hurtPlayer(damage, monster, false),
         emit: (event) => this.events.push(event),
         spawn: (defId, x, y) => this.spawnBossMinion(defId, x, y),
@@ -1425,6 +1426,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         y: m.y,
         hp: Math.round(m.hp),
         maxHp: Math.round(m.maxHp),
+        ...(m.bossPhase ? { bossPhase: m.bossPhase } : {}),
         ...(m.enraged ? { enraged: true } : {}),
       }));
 
@@ -1675,6 +1677,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (boss) {
         if (typeof b['maxHp'] === 'number') boss.maxHp = Math.max(1, b['maxHp']);
         if (typeof b['hp'] === 'number') boss.hp = Math.max(1, Math.min(boss.maxHp, b['hp']));
+        const bossPhase = b['bossPhase'];
+        if (typeof bossPhase === 'number' && Number.isSafeInteger(bossPhase) && bossPhase > 0) {
+          boss.bossPhase = bossPhase;
+        }
         if (b['enraged'] === true) boss.enraged = true;
         this.monsters.push(boss);
       }
@@ -1981,9 +1987,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.aimY = this.facingY;
     }
 
+    this.resolvePlayerPosition(this.playerX + this.playerVx * dtSec, this.playerY + this.playerVy * dtSec);
+  }
+
+  private resolvePlayerPosition(x: number, y: number): void {
     const pad = PLAYER_COLLISION_RADIUS;
-    const nextX = Math.max(pad, Math.min(this.mapBounds.width - pad, this.playerX + this.playerVx * dtSec));
-    const nextY = Math.max(pad, Math.min(this.mapBounds.height - pad, this.playerY + this.playerVy * dtSec));
+    const nextX = Math.max(pad, Math.min(this.mapBounds.width - pad, x));
+    const nextY = Math.max(pad, Math.min(this.mapBounds.height - pad, y));
 
     if (!this.mapBounds.isWalkable || this.mapBounds.isWalkable(nextX, nextY)) {
       this.playerX = nextX;

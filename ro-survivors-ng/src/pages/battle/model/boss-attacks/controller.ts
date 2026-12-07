@@ -3,7 +3,10 @@ import type { BattleBossArea, BattleBossZone, BattleEvent, BattleMapBounds, Batt
 import { createMulberry32 } from '../deterministic-rng';
 import { connectedWalkablePoints, nearestWalkablePoint } from '../nearest-walkable';
 import type { RuntimeMonster } from '../wave-spawner';
-import { BOSS_CAST_SOUNDS, bossAttackDefinitions, type BossAttack, type BossCast, type Impact, type Point } from './catalog';
+import {
+  BOSS_CAST_SOUNDS, bossAttackDefinitions, bossPhaseDefinitions, type BossAttack, type BossCast, type BossPhaseAttack,
+  type Impact, type PersistentArea, type Point,
+} from './catalog';
 import { isInsideBossArea } from './geometry';
 
 interface BossAttackHost {
@@ -14,6 +17,7 @@ interface BossAttackHost {
   readonly allowSummons: boolean;
   readonly allowFieldOnlyAttacks?: boolean;
   target(): Point | undefined;
+  pullPlayer?(point: Point): void;
   hurt(damage: number): void;
   emit(event: BattleEvent): void;
   spawn(defId: string, x: number, y: number): boolean;
@@ -27,7 +31,11 @@ type Warning = BattleBossArea & {
 };
 type BossView = Pick<BattleMonsterState, 'bossTelegraphs' | 'bossZones' | 'bossBurrowed' | 'bossOpacity'
   | 'bossGuardMs' | 'bossGuardHitMs' | 'bossElevation' | 'bossAttackAnimMs'>;
-type Zone = Omit<BattleBossZone, 'remainingMs'> & { readonly endsAt: number };
+type Zone = Omit<BattleBossZone, 'remainingMs'> & {
+  readonly endsAt: number;
+  readonly pull?: PersistentArea['pull'];
+  pulledAt: number;
+};
 type ScheduledAction = { readonly at: number; readonly run: () => void };
 type Motion = {
   readonly from: Point;
@@ -39,6 +47,7 @@ type Motion = {
 
 interface Brain {
   readonly attacks: readonly BossAttack[];
+  readonly phases: readonly BossPhaseAttack[];
   readonly readyAt: number[];
   readonly pending: ScheduledAction[];
   readonly warnings: Warning[];
@@ -129,7 +138,7 @@ export class BossAttackController {
         ...warning,
         remainingMs: Math.max(0, endsAt - now),
       })),
-      bossZones: brain.zones.map(({ endsAt, ...zone }) => ({ ...zone, remainingMs: Math.max(0, endsAt - now) })),
+      bossZones: brain.zones.map(({ endsAt, pull, pulledAt, ...zone }) => ({ ...zone, remainingMs: Math.max(0, endsAt - now) })),
       bossBurrowed: this.isBurrowed(monster, now),
       bossOpacity: opacity * (1 - sunk),
       bossElevation: brain.elevation - sunk * 34,
@@ -151,10 +160,12 @@ export class BossAttackController {
     if (!brain) {
       const attacks = bossAttackDefinitions(monster.defId).filter((attack) =>
         (host.allowSummons || !attack.summon) && (host.allowFieldOnlyAttacks !== false || !attack.fieldOnly));
-      if (!attacks.length) return false;
+      const phases = bossPhaseDefinitions(monster.defId);
+      if (!attacks.length && !phases.length) return false;
       const born = Math.min(now, monster.bornAtSec * 1000);
       brain = {
         attacks,
+        phases,
         readyAt: attacks.map(() => born + this.rng() * 3000),
         pending: [],
         warnings: [],
@@ -169,8 +180,16 @@ export class BossAttackController {
 
     this.advance(monster, brain, host);
     if (monster.dead) return false;
-    if (now < brain.lockedUntil) return true;
     const target = host.target();
+    const phaseIndex = monster.bossPhase ?? 0;
+    const phase = brain.phases[phaseIndex];
+    // 原作 $p 的血量階段先於一般冷卻、施放鎖與控制判定。
+    if (target && phase && monster.hp <= monster.maxHp * phase.atHpRatio && !this.isBurrowed(monster, now)) {
+      monster.bossPhase = phaseIndex + 1;
+      brain.globalReadyAt = now + 3000;
+      return this.startCast(monster, brain, host, phase, target);
+    }
+    if (now < brain.lockedUntil) return true;
     if (!target || controlled(monster) || monster.telegraph?.isArrow || now < brain.globalReadyAt) return false;
     const distance = Math.hypot(target.x - monster.x, target.y - monster.y);
     const ready = brain.attacks.flatMap((attack, i) => (
@@ -180,13 +199,20 @@ export class BossAttackController {
     const index = ready[Math.floor(this.rng() * ready.length)]!;
     const attack = brain.attacks[index]!;
     brain.readyAt[index] = now + attack.cooldownMs / host.cadence;
+    const phaseHaste = brain.phases.slice(0, phaseIndex).reduce((haste, entry) => entry.haste ?? haste, 1);
     brain.globalReadyAt = now + (monster.tier === 'mvp' ? 2200 : 3000)
-      * host.gcdMultiplier * monster.bossBrainHaste / host.cadence;
+      * host.gcdMultiplier * monster.bossBrainHaste * phaseHaste / host.cadence;
+    return this.startCast(monster, brain, host, attack, target);
+  }
+
+  private startCast(
+    monster: RuntimeMonster, brain: Brain, host: BossAttackHost, attack: BossPhaseAttack | BossAttack, target: Point,
+  ): boolean {
     host.emit({ type: 'boss_cast', monsterId: monster.id, nameKey: attack.nameKey });
     const sound = BOSS_CAST_SOUNDS.get(monster.defId);
     if (sound) host.emit({ type: 'sfx', sound, volume: 0.45, limit: 2 });
     const lockMs = this.cast(monster, brain, host, attack, target);
-    brain.lockedUntil = now + lockMs;
+    brain.lockedUntil = host.nowMs + lockMs;
     this.advance(monster, brain, host);
     return lockMs > 0;
   }
@@ -195,12 +221,37 @@ export class BossAttackController {
     while (!monster.dead && brain.pending[0] && brain.pending[0].at <= host.nowMs) {
       const action = brain.pending.shift()!;
       advanceMotion(monster, brain, host.bounds, action.at);
+      this.advanceZonePull(brain, host, action.at);
       action.run();
     }
-    if (!monster.dead) advanceMotion(monster, brain, host.bounds, host.nowMs);
+    if (!monster.dead) {
+      advanceMotion(monster, brain, host.bounds, host.nowMs);
+      this.advanceZonePull(brain, host, host.nowMs);
+    }
   }
 
-  private cast(monster: RuntimeMonster, brain: Brain, host: BossAttackHost, attack: BossAttack, target: Point): number {
+  private advanceZonePull(brain: Brain, host: BossAttackHost, now: number): void {
+    if (!host.pullPlayer) return;
+    for (const zone of brain.zones) {
+      if (!zone.pull) continue;
+      const end = Math.min(now, zone.endsAt);
+      const elapsed = end - zone.pulledAt;
+      if (elapsed <= 0) continue;
+      zone.pulledAt = end;
+      const player = host.target();
+      if (!player) continue;
+      const dx = zone.x - player.x;
+      const dy = zone.y - player.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance <= 0 || distance > zone.radius || distance < zone.pull.innerRadius) continue;
+      const travel = Math.min(distance, zone.pull.speed * (1.3 - 0.6 * distance / zone.radius) * elapsed / 1000);
+      host.pullPlayer({ x: player.x + dx / distance * travel, y: player.y + dy / distance * travel });
+    }
+  }
+
+  private cast(
+    monster: RuntimeMonster, brain: Brain, host: BossAttackHost, attack: BossPhaseAttack | BossAttack, target: Point,
+  ): number {
     const rng = createMulberry32(Math.floor(this.rng() * 0x80000000));
     let at = host.nowMs;
     // 延遲動作需要這一幀的玩家座標。位置、存活狀態與輸出由 host 查詢。
@@ -224,9 +275,11 @@ export class BossAttackController {
       });
       brain.pending.sort((first, second) => first.at - second.at);
     };
-    const hitArea = (area: BattleBossArea, multiplier: number) => {
+    const hitArea = (area: BattleBossArea, multiplier: number, shouldHit?: () => boolean) => {
       const player = host.target();
-      if (player && isInsideBossArea(area, player.x, player.y)) host.hurt(monster.damage * multiplier);
+      if (player && isInsideBossArea(area, player.x, player.y) && (!shouldHit || shouldHit())) {
+        host.hurt(monster.damage * multiplier);
+      }
     };
     const areaEffect: BossCast['areaEffect'] = (area, style) => host.emit({ type: 'boss_area_fx', area, style });
     const cast: BossCast = {
@@ -238,7 +291,7 @@ export class BossAttackController {
       },
       attack: () => { brain.animStart = at; },
       at: schedule,
-      warn: (area, windupMs, multiplier, impact, onImpact) => {
+      warn: (area, windupMs, multiplier, impact, onImpact, shouldHit) => {
         const id = this.nextWarning++;
         brain.warnings.push({ ...area, id, endsAt: at + windupMs, totalMs: windupMs, fx: impact?.fx ?? '' });
         schedule(windupMs, () => {
@@ -247,9 +300,10 @@ export class BossAttackController {
           if (onImpact) onImpact();
           if (impact?.areaFx) areaEffect(area, impact.areaFx);
           if (impact) effect(area, area.radius, impact);
-          hitArea(area, multiplier);
+          hitArea(area, multiplier, shouldHit);
         });
       },
+      isWalkable: (point) => host.bounds.isWalkable?.(point.x, point.y) ?? true,
       move: (from, to, delayMs, durationMs, kind) => {
         brain.motion = { from, to, start: at + delayMs, end: at + delayMs + durationMs, kind };
       },
@@ -286,11 +340,16 @@ export class BossAttackController {
       },
       effect,
       areaEffect,
-      persist: (area, durationMs, intervalMs, damage, style) => {
+      persist: (area, durationMs, spec) => {
         const id = this.nextWarning++;
-        brain.zones.push({ ...area, id, style, totalMs: durationMs, endsAt: at + durationMs });
-        for (let ms = intervalMs; ms <= durationMs; ms += intervalMs) {
-          schedule(ms, () => hitArea(area, damage));
+        brain.zones.push({
+          ...area, id, style: spec.style, pull: spec.pull, pulledAt: at, totalMs: durationMs, endsAt: at + durationMs,
+        });
+        if (spec.damage) {
+          const { intervalMs, multiplier } = spec.damage;
+          for (let ms = intervalMs; ms <= durationMs; ms += intervalMs) {
+            schedule(ms, () => hitArea(area, multiplier));
+          }
         }
         schedule(durationMs, () => {
           brain.zones.splice(brain.zones.findIndex((zone) => zone.id === id), 1);

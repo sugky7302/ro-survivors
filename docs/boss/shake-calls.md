@@ -14,12 +14,12 @@
 | 308104 | `Fe`，`a.shake(.2,Math.min(6,2+n/50))` | 頭目金幣落點，限有聲段。幅度依半徑 n 計算。 | 已接上 Golden Thief Bug 的 Excavación dorada、Caparazón de oro、Embestida dorada、Mandíbulas de oro（第 117 批），以及 Penomena 的 Raíces del fondo（第 120 批）。其他招式依 `attack-gap.md` 追蹤。 |
 | 308686 | `Fe`，`a.shake(.2,Math.min(6,2+n/50))` | 頭目薩滿煙霧落點，限有聲段。幅度依半徑 n 計算。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
 | 313591 | `Fy`，`n.shake(.25,4)` | Mastering、海王及 Drake 的分段環形波。 | 已接上 Mastering 的 Ondas de gelatina（第 116 批），以及 Penomena 的 Marea venenosa、Drake 的 Remolino（第 120 批）。每波觸發 250 ms、幅度 4。 |
-| 314059 | `D2 > g`，`o.shake(.2,3)` | Drake Oleaje 與海洞 Marejada 的扇形波。每組第一道觸發。 | 已接上 Drake 的 Oleaje（第 120 批）。每組第一道觸發 200 ms、幅度 3。海洞 Marejada 待接。 |
+| 314059 | `D2 > g`，`o.shake(.2,3)` | Drake Oleaje 與海洞 Marejada 的扇形波。每組第一道觸發。 | 已接上 Drake 的 Oleaje（第 120 批）與 Strouf 的 Marejada（第 122 批）。每組第一道觸發 200 ms、幅度 3。 |
 | 314817 | `aa`，`o.shake(.2,3)` | 頭目扇形斬的 blaze 火浪分支。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
-| 319273 | `mO`，`o.shake(.25,4)` | Kraken Latigazo cruzado 十字水浪。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
+| 319273 | `mO`，`o.shake(.25,4)` | Kraken Latigazo cruzado 十字水浪。 | 已接上（第 122 批）。兩條水浪各在結算時震動 250 ms、幅度 4。 |
 | 319576 | `WT`，`l.shake(.35,5)` | 渦流 venom 分支的附加震動。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
-| 319698 | `WT`，`l.shake(.35,5)` | Kraken／Bacsojin 等渦流完成時的共用震動。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
-| 321048 | `yO`，`o.shake(.3,5)` | Kraken Abrazo del Kraken 的內圈水浪。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
+| 319698 | `WT`，`l.shake(.35,5)` | Kraken／Bacsojin 等渦流完成時的共用震動。 | 已接上 Kraken 的 Vórtice del abismo（第 122 批）。蓄力結束時震動 350 ms、幅度 5。其他渦流依個別招式追蹤。 |
+| 321048 | `yO`，`o.shake(.3,5)` | Kraken Abrazo del Kraken 的內圈水浪。 | 已接上（第 122 批）。內圈水浪結算時震動 300 ms、幅度 5。 |
 | 321518 | `bO`，`n.shake(.35,7)` | Golden Thief Bug 金殼解除蓄力爆發。 | 已接上（第 117 批）。金殼解除時另觸發 350 ms、幅度 7 的爆發震動。 |
 | 321995 | `vO > m`，`r.shake(.15,3)` | Golden Thief Bug Codicia 金幣棋盤。每波第一條觸發。 | 已接上（第 117 批）。每波的第一格觸發 150 ms、幅度 3 的震動。 |
 | 322560 | `wO`，`r.shake(.2,4)` | Red de petardos 火線網。每波第一條火線觸發。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |

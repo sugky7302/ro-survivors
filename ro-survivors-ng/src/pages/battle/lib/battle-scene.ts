@@ -212,6 +212,8 @@ function bossAreaGeometry(area: BattleBossArea, circleOutline = false): THREE.Bu
 const BOSS_AREA_FX = {
   wave: { color: 0x91deff, durationMs: 800 },
   wave_cone: { color: 0x91deff, durationMs: 700 },
+  wave_cross: { color: 0x79d4ff, durationMs: 700 },
+  wave_inner: { color: 0xa4e9ff, durationMs: 600 },
   sound: { color: 0xfff1c8, durationMs: 420 },
   slash: { color: 0xffe6d0, durationMs: 320 },
   gold: { color: 0xffcc68, durationMs: 700 },
@@ -220,6 +222,12 @@ const BOSS_AREA_FX = {
   dark: { color: 0x82516e, durationMs: 420 },
   shadow_smoke: { color: 0x59334e, durationMs: 320 },
 } as const;
+
+const BOSS_ZONE_COLORS: Readonly<Record<BattleBossZone['style'], number>> = {
+  poison: 0x59e533,
+  ink: 0x512e8c,
+  vortex: 0x79d4ff,
+};
 
 type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'> & {
   readonly expiry?: ReturnType<typeof setTimeout>;
@@ -849,8 +857,11 @@ export class BattleScene {
     const area = { ...zone, kind: 'circle' } as const;
     let mesh = this.telegraphMeshes.get(key);
     if (!mesh) {
-      mesh = new THREE.Mesh(bossAreaGeometry(area), new THREE.MeshBasicMaterial({
-        color: 0x59e533, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+      const geometry = zone.style === 'vortex'
+        ? new THREE.RingGeometry(zone.radius * 0.89, zone.radius, 64, 1, 0, Math.PI * 1.78)
+        : bossAreaGeometry(area);
+      mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+        color: BOSS_ZONE_COLORS[zone.style], transparent: true, side: THREE.DoubleSide, depthWrite: false,
       }));
       this.telegraphMeshes.set(key, mesh);
       this.world.sceneRef.add(mesh);
@@ -858,6 +869,7 @@ export class BattleScene {
     const fadeIn = (zone.totalMs - zone.remainingMs) / 200;
     const fadeOut = zone.remainingMs / (zone.totalMs * 0.15);
     this.placeBossArea(mesh, area, 2);
+    if (zone.style === 'vortex') mesh.rotateZ((zone.totalMs - zone.remainingMs) * 0.003);
     mesh.material.opacity = 0.55 * Math.min(1, fadeIn, fadeOut) * this.fxOpacity;
   }
 

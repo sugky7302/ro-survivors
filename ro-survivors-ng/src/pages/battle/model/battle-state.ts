@@ -252,11 +252,13 @@ export type BattleBossArea = Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius'> &
 
 export type BattleBossAttackTelegraph = BattleBossArea & BattleAttackTelegraph & { readonly id: number };
 
-export type BattleBossAreaFx = 'wave' | 'wave_cone' | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash' | 'dark' | 'shadow_smoke';
+export type BattleBossAreaFx =
+  | 'wave' | 'wave_cone' | 'wave_cross' | 'wave_inner'
+  | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash' | 'dark' | 'shadow_smoke';
 
 export interface BattleBossZone extends Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius' | 'totalMs' | 'remainingMs'> {
   readonly id: number;
-  readonly style: 'poison';
+  readonly style: 'poison' | 'ink' | 'vortex';
 }
 
 /** 場上怪物實例狀態 */

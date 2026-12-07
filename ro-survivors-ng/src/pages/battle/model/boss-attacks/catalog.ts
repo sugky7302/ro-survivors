@@ -1,4 +1,6 @@
-import { MONSTER_SUMMON_SPECS, type MonsterSummonSpec } from '@entities/monster';
+import {
+  MONSTER_SUMMON_CAST_LOCK_SEC, MONSTER_SUMMON_RING_RADIUS, MONSTER_SUMMON_SPECS, type MonsterSummonSpec,
+} from '@entities/monster';
 import type { BattleBossArea, BattleBossAreaFx, BattleBossZone } from '../battle-state';
 
 export interface Point {
@@ -18,6 +20,12 @@ interface AreaImpact extends Impact {
   readonly areaFx?: BattleBossAreaFx;
 }
 
+export interface PersistentArea {
+  readonly style: BattleBossZone['style'];
+  readonly damage?: { readonly intervalMs: number; readonly multiplier: number };
+  readonly pull?: { readonly speed: number; readonly innerRadius: number };
+}
+
 export interface BossCast {
   readonly rng: () => number;
   origin(): Point;
@@ -25,7 +33,11 @@ export interface BossCast {
   face(point: Point): void;
   attack(): void;
   at(delayMs: number, action: () => void): void;
-  warn(area: BattleBossArea, windupMs: number, multiplier: number, impact?: AreaImpact, onImpact?: () => void): void;
+  warn(
+    area: BattleBossArea, windupMs: number, multiplier: number,
+    impact?: AreaImpact, onImpact?: () => void, shouldHit?: () => boolean,
+  ): void;
+  isWalkable(point: Point): boolean;
   move(from: Point, to: Point, delayMs: number, durationMs: number, kind: 'jump' | 'dash'): void;
   fade(from: number, to: number, durationMs: number): void;
   blinkNearTarget(minRadius: number, maxRadius: number, attempts: number): Point;
@@ -34,7 +46,7 @@ export interface BossCast {
   guard(durationMs: number, reduction: number): void;
   effect(point: Point, radius: number, impact: Impact): void;
   areaEffect(area: BattleBossArea, style: BattleBossAreaFx): void;
-  persist(area: CircleArea, durationMs: number, intervalMs: number, damage: number, style: BattleBossZone['style']): void;
+  persist(area: CircleArea, durationMs: number, spec: PersistentArea): void;
   bubble(from: Point, to: Point, radius: number, durationMs: number): void;
   summon(spec: MonsterSummonSpec): void;
 }
@@ -51,6 +63,11 @@ export interface BossAttack {
   readonly fieldOnly?: boolean;
 }
 
+export interface BossPhaseAttack extends Pick<BossAttack, 'nameKey' | 'run'> {
+  readonly atHpRatio: number;
+  readonly haste?: number;
+}
+
 const DUST = { fx: 'str_dust', sound: 'hammerfall', volume: 0.4, limit: 3 } satisfies Impact;
 const WATER = { fx: 'str_waterhit', sound: 'water_spray', volume: 0.4, limit: 3 } satisfies Impact;
 const HOLY = { fx: 'str_holyhit', sound: 'magnus', volume: 0.3, limit: 3 } satisfies Impact;
@@ -60,6 +77,9 @@ const WAVE = {
   areaFx: 'wave', sound: 'waves', volume: 0.45, limit: 2, shake: { durationMs: 250, magnitude: 4 },
 } satisfies AreaImpact;
 const DARK = { areaFx: 'dark', sound: 'ef_soulstrike', volume: 0.3, limit: 3 } satisfies AreaImpact;
+const WATER_RING = { areaFx: 'wave', sound: WATER.sound, volume: WATER.volume, limit: WATER.limit } satisfies AreaImpact;
+const WATER_CONE = { ...WATER_RING, areaFx: 'wave_cone' } satisfies AreaImpact;
+const THUNDER = { fx: 'str_lightning', sound: 'ef_thunderstorm', volume: 0.3, limit: 4 } satisfies Impact;
 
 function dustImpact(radius: number): Impact {
   return { ...DUST, shake: { durationMs: 200, magnitude: Math.min(7, 2 + radius / 40) } };
@@ -80,6 +100,7 @@ export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['eclipse', 'lunatic_attack'],
   ['mastering', 'poring_attack'],
   ['dragon_fly', 'chocho_attack'],
+  ['deviace', 'deviace_attack'],
   ['vocal', 'metaller_attack'],
   ['golden_thief_bug', 'hornet_damage'],
   ['penomena', 'hydra_attack'],
@@ -123,7 +144,9 @@ function jump(radius: number, windupMs: number, damage: number, impact: Impact):
   };
 }
 
-function lineCharge(length: number, width: number, windupMs: number, damage: number, material: 'dust' | 'gold' = 'dust'): Factory {
+function lineCharge(
+  length: number, width: number, windupMs: number, damage: number, material: 'dust' | 'gold' | 'water' = 'dust',
+): Factory {
   return (cast) => {
     const origin = cast.origin();
     const aim = cast.aim();
@@ -141,6 +164,10 @@ function lineCharge(length: number, width: number, windupMs: number, damage: num
         cast.at((i + 0.5) / count * travelMs, () => {
           if (material === 'gold') {
             goldBurst(cast, cast.origin(), width / 2, i === 0);
+          } else if (material === 'water') {
+            const point = cast.origin();
+            cast.areaEffect({ kind: 'circle', ...point, radius: width / 2 }, 'wave');
+            if (i === 0) cast.effect(point, width / 2, WATER_RING);
           } else {
             cast.effect(cast.origin(), width / 2, i === 0 ? dustImpact(width / 2) : { fx: DUST.fx });
           }
@@ -282,11 +309,89 @@ function coneWaves(count: number, waves: number, radius: number, windupMs: numbe
 
 const bite = cone(200, 0.5, 700, 1.5, { areaFx: 'slash' });
 
-const sewerPlague = fallingCircles(4, 75, 1000, 350, 160, 1.4, undefined, (cast, area, index) => {
-  cast.areaEffect(area, 'wave');
-  if (index === 0) cast.effect(area, area.radius, { sound: WATER.sound, volume: WATER.volume, limit: WATER.limit });
-  cast.persist(area, 6000, 500, 0.3, 'poison');
-});
+/** 原作 O2。落地後留下會週期結算的區域。 */
+function hazardCircles(radius: number, spread: number, style: 'poison' | 'ink'): Factory {
+  return fallingCircles(4, radius, 1000, 350, spread, 1.4, undefined, (cast, area, index) => {
+    cast.areaEffect(area, 'wave');
+    if (index === 0) cast.effect(area, area.radius, WATER_RING);
+    cast.persist(area, 6000, { style, damage: { intervalMs: 500, multiplier: 0.3 } });
+  });
+}
+
+/** 原作 pO。每列依序預警。整次施放只能命中一次。 */
+function tentacleRows(cast: BossCast): number {
+  const origin = cast.origin();
+  const target = cast.aim();
+  const heading = Math.atan2(target.y - origin.y, target.x - origin.x);
+  cast.face(target);
+  cast.attack();
+  let hit = false;
+  const hitOnce = () => {
+    if (hit) return false;
+    hit = true;
+    return true;
+  };
+  for (let column = 0; column < 3; column++) {
+    const angle = heading + (column - 1) * 0.4;
+    for (let row = 0; row < 6; row++) {
+      const distance = (row + 1) * 95;
+      const area = {
+        kind: 'circle', radius: 52,
+        x: origin.x + Math.cos(angle) * distance, y: origin.y + Math.sin(angle) * distance,
+      } as const;
+      cast.at(row * 180, () => {
+        if (!cast.isWalkable(area)) return;
+        const impact: AreaImpact = column === 0 ? { ...WATER_RING, volume: 0.3 } : { areaFx: 'wave_inner' };
+        cast.warn(area, 900, 1.8, impact, undefined, hitOnce);
+      });
+    }
+  }
+  return 2100;
+}
+
+/** 原作 mO。預警以施放時的玩家位置為中心，第二條旋轉 90 度。 */
+function crossWaves(cast: BossCast): number {
+  const center = cast.aim();
+  const angle = cast.rng() * Math.PI;
+  cast.face(center);
+  for (let wave = 0; wave < 2; wave++) {
+    const direction = angle + wave * Math.PI / 2;
+    const area = {
+      kind: 'line', angle: direction, radius: 760, width: 90,
+      x: center.x - Math.cos(direction) * 380, y: center.y - Math.sin(direction) * 380,
+    } as const;
+    cast.at(wave * 700, () => {
+      cast.warn(area, 1100, 2.2, { ...WAVE, areaFx: 'wave_cross', volume: 0.4 }, () => cast.attack());
+    });
+  }
+  return 2100;
+}
+
+/** 原作 yO。外環結算後才顯示內圈預警。 */
+function innerWave(cast: BossCast): number {
+  const center = cast.aim();
+  cast.face(center);
+  cast.warn({ kind: 'ring', ...center, radius: 230, innerRadius: 95 }, 1300, 2, { ...WATER_RING, volume: 0.45 }, () => {
+    cast.attack();
+    cast.warn({ kind: 'circle', ...center, radius: 95 }, 900, 2.5, {
+      areaFx: 'wave_inner', shake: { durationMs: 300, magnitude: 5 },
+    });
+  });
+  return 2500;
+}
+
+/** 原作 WT。渦流在蓄力期間拉動玩家，最後才結算中心傷害。 */
+function abyssVortex(cast: BossCast): number {
+  const center = cast.origin();
+  cast.attack();
+  cast.persist({ kind: 'circle', ...center, radius: 650 }, 3200, {
+    style: 'vortex', pull: { speed: 110, innerRadius: 20 },
+  });
+  cast.warn({ kind: 'circle', ...center, radius: 230 }, 3200, 3, {
+    ...WAVE, volume: 0.5, shake: { durationMs: 350, magnitude: 5 },
+  });
+  return 3500;
+}
 
 /** 原作 xp。每次從地下出現前重新鎖定玩家位置。 */
 function excavation(count: number, radius: number, windupMs: number, damage: number, gold: boolean): Factory {
@@ -406,7 +511,7 @@ const catalog = new Map<string, BossAttack[]>([
   ]],
   ['tarou_plague', [
     attack('Mordisco', 5, 220, bite),
-    attack('Peste de cloaca', 9, 650, sewerPlague),
+    attack('Peste de cloaca', 9, 650, hazardCircles(75, 160, 'poison')),
   ]],
   ['tarou_burrow', [
     attack('Mordisco', 5, 220, bite),
@@ -434,6 +539,29 @@ const catalog = new Map<string, BossAttack[]>([
     attack('Remolino', 16, 680, ringWaves([170, 340, 510, 680], 1600, 3300, 2.6)),
     attack('Oleaje', 13, 720, coneWaves(4, 3, 700, 1500, 2.2)),
   ]],
+  ['deviace', [
+    attack('Mordisco voraz', 5, 230, cone(210, 0.5, 750, 1.6, WATER_CONE)),
+    attack('Embestida abisal', 9, 480, repeat(3, 900, lineCharge(420, 80, 800, 1.7, 'water'))),
+    attack('Remolino', 11, 220, circle(190, 1400, 2.2, WATER_RING)),
+  ]],
+  ['strouf', [
+    attack('Coletazo', 6, 260, cone(240, 0.65, 900, 2, WATER_CONE)),
+    attack('Thunderstorm', 9, 650, fallingCircles(3, 105, 1100, 350, 230, 2, THUNDER)),
+    attack('Marejada', 13, 650, coneWaves(3, 3, 620, 1500, 2)),
+  ]],
+  ['king_dramoh', [
+    attack('Pinzazo', 6, 260, cone(250, 0.6, 950, 2.2, WATER_CONE)),
+    attack('Carga del rey', 9, 520, lineCharge(500, 100, 1000, 2.2, 'water')),
+    attack('Burbujas', 10, 650, fallingCircles(6, 64, 1050, 300, 160, 1.7, WATER_RING)),
+    attack('Pinzas de hierro', 12, 240, circle(215, 1500, 2.4, WATER_RING)),
+  ]],
+  ['kraken', [
+    attack('Hileras de tentáculos', 8, 700, tentacleRows),
+    attack('Latigazo cruzado', 7, 650, crossWaves),
+    attack('Nube de tinta', 12, 650, hazardCircles(80, 170, 'ink')),
+    attack('Abrazo del Kraken', 13, 650, innerWave),
+    attack('Vórtice del abismo', 17, 600, abyssVortex),
+  ]],
 ]);
 
 for (const spec of MONSTER_SUMMON_SPECS) {
@@ -451,4 +579,26 @@ for (const spec of MONSTER_SUMMON_SPECS) {
 
 export function bossAttackDefinitions(id: string): readonly BossAttack[] {
   return catalog.get(id) ?? [];
+}
+
+const phaseSummon: MonsterSummonSpec = {
+  bossId: 'kraken', skillNameKey: 'Furia del abismo', minionId: 'kraken_leg', count: 5,
+  cooldownSec: 0, range: 0, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC,
+};
+
+// 原作 QF。階段依登記順序結算。
+const phaseCatalog = new Map<string, readonly BossPhaseAttack[]>([
+  ['kraken', [{
+    atHpRatio: 0.5,
+    nameKey: phaseSummon.skillNameKey,
+    run: (cast) => {
+      cast.attack();
+      cast.summon(phaseSummon);
+      return phaseSummon.castLockSec * 1000;
+    },
+  }]],
+]);
+
+export function bossPhaseDefinitions(id: string): readonly BossPhaseAttack[] {
+  return phaseCatalog.get(id) ?? [];
 }
