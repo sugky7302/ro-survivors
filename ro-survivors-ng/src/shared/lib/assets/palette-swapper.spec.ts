@@ -1,4 +1,5 @@
-import { applyPaletteRow, clampPaletteRow } from './index';
+import { vi } from 'vitest';
+import { applyPaletteRow, clampPaletteRow, SpriteAssetLoader } from './index';
 
 describe('assets/palette-swapper', () => {
   it('將非透明索引像素置換為指定 256 色調色盤 RGB 並保持透明像素不變', () => {
@@ -27,5 +28,45 @@ describe('assets/palette-swapper', () => {
     expect(clampPaletteRow(20, 9)).toBe(8);
     expect(clampPaletteRow(Number.NaN, 9)).toBe(0);
     expect(clampPaletteRow(2, 0)).toBe(0);
+  });
+
+  it('相同部件與調色盤列重複請求命中快取，不重複抓取或解碼 PNG', async () => {
+    const loader = new SpriteAssetLoader(60_000);
+    const spriteJson = {
+      image: 'poring.png',
+      frames: [[0, 0, 16, 16, 8, 16]],
+      actions: { idle: { delay: 100, dirs: [[[0, 0, 0]]] } },
+    };
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => spriteJson,
+    } as Response);
+    let decodeCount = 0;
+    class FakeImage {
+      src = '';
+      width = 16;
+      height = 16;
+      decode() {
+        decodeCount++;
+        return Promise.resolve();
+      }
+    }
+    vi.stubGlobal('Image', FakeImage);
+    try {
+      const [first, second] = await Promise.all([
+        loader.load('sprites/poring.json', 0, 'assets/'),
+        loader.load('sprites/poring.json', 0, 'assets/'),
+      ]);
+      const third = await loader.load('sprites/poring.json', 0, 'assets/');
+      expect(first).toBe(second);
+      expect(third).toBe(first);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(decodeCount).toBe(1);
+    } finally {
+      loader.clear();
+      fetchSpy.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 });

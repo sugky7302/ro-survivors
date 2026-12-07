@@ -157,3 +157,38 @@ describe('ro-blacksmith-dialog 原作版面', () => {
       { k: '', x: '+3 STR', y: '+3 STR', same: true },
     ]);
   });
+
+  it('超過 +4 顯示爆裝風險警告與成功率（90%）；達 +10 時顯示滿級並停用精煉按鈕', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
+    });
+    const fixture = TestBed.createComponent(BlacksmithDialogComponent);
+    const character = makeChar();
+    const stash = normalizeAccountStash({
+      inventory: [
+        { uid: 'w-risk', itemId: 1104, refine: 4, cards: [4001], quality: 2 },
+        { uid: 'w-max', itemId: 1105, refine: 10, cards: [], quality: 2 },
+      ],
+      materials: {
+        [REFINE_ORE_IDS.emveretarcon]: 3,
+        [REFINE_ORE_IDS.oridecon]: 3,
+      },
+    });
+    fixture.componentRef.setInput('character', character);
+    fixture.componentRef.setInput('stash', stash);
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    // 選取 +4 裝備：顯示 90% 成功率與爆裝警告 .ref-warn，精煉按鈕啟用
+    fixture.componentInstance.selectGear('w-risk');
+    fixture.detectChanges();
+    expect(root.querySelector('.ref-warn')?.textContent).toContain('90%');
+    expect(root.querySelector<HTMLButtonElement>('[roWindowFooter] button.primary')?.disabled).toBe(false);
+
+    // 選取 +10 裝備：顯示滿級提示，精煉按鈕停用
+    fixture.componentInstance.selectGear('w-max');
+    fixture.detectChanges();
+    expect(root.querySelector('.ref-safe')?.textContent).toContain('+10');
+    expect(root.querySelector<HTMLButtonElement>('[roWindowFooter] button.primary')?.disabled).toBe(true);
+    fixture.destroy();
+  });

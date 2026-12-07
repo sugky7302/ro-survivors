@@ -3,8 +3,10 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it, vi } from 'vitest';
 
-import { TranslateService } from '@shared/lib/i18n';
+import { CHARACTER_STORAGE_KEY } from '@entities/character';
 import { getJobTalents } from '@entities/talent';
+import { TranslateService } from '@shared/lib/i18n';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { TalentCalculatorPageComponent } from '../index';
 
 vi.mock('three', () => { throw new Error('天賦模擬器不得載入 Three.js'); });
@@ -82,6 +84,81 @@ describe('TalentCalculatorPageComponent', () => {
     expect(rule?.textContent).toContain('轉職');
     expect(rule?.querySelector('b')?.textContent).toBe('只選一個');
     expect(rule?.textContent).not.toContain('{base}');
+  });
+
+  it('左鍵、減點模式、Shift+點擊與右鍵操作皆不改動角色存檔；切換語系即時更新並寫入設定鍵', async () => {
+    const storeMap = new Map<string, string>([
+      [CHARACTER_STORAGE_KEY, '[{"id":"c1","name":"Hero"}]'],
+    ]);
+    const write = vi.fn((key: string, value: string) => storeMap.set(key, value));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: LOCAL_STORAGE_PORT,
+          useValue: {
+            keys: () => [...storeMap.keys()],
+            read: (key: string) => storeMap.get(key) ?? null,
+            write,
+            remove: (key: string) => storeMap.delete(key),
+          },
+        },
+      ],
+    });
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('es');
+    const fixture = TestBed.createComponent(TalentCalculatorPageComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const comp = fixture.componentInstance;
+
+    const node = getJobTalents(comp.store.selectedJobId()).find((n) => n.row === 0 && !n.req)!;
+    const btn = () => el.querySelector<HTMLButtonElement>(`[data-talent-id="${node.id}"]`)!;
+
+    const rankOf = () => comp.store.allocationsByJob()[comp.store.selectedJobId()]?.[node.id];
+
+    // 左鍵加點
+    btn().click();
+    fixture.detectChanges();
+    expect(rankOf()).toBe(1);
+
+    // Shift+點擊退點
+    btn().dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
+    fixture.detectChanges();
+    expect(rankOf()).toBeUndefined();
+
+    // 左鍵加點後以右鍵退點
+    btn().click();
+    fixture.detectChanges();
+    expect(rankOf()).toBe(1);
+    btn().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(rankOf()).toBeUndefined();
+
+    // 切換減點模式後點擊可退點
+    btn().click();
+    fixture.detectChanges();
+    comp.store.mode.set('remove');
+    fixture.detectChanges();
+    btn().click();
+    fixture.detectChanges();
+    expect(rankOf()).toBeUndefined();
+
+    // 全程絕不寫入角色真實存檔
+    expect(write.mock.calls.some(([key]) => key === CHARACTER_STORAGE_KEY)).toBe(false);
+    expect(storeMap.get(CHARACTER_STORAGE_KEY)).toBe('[{"id":"c1","name":"Hero"}]');
+
+    // 切換語言時頁面標題、規則、節點名稱與懸停詳情卡更新並寫入 ro-survivors:settings
+    btn().dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    fixture.detectChanges();
+    const titleEs = el.querySelector('h1')?.textContent;
+    const tipEs = el.querySelector('[role="tooltip"]')?.textContent;
+
+    await i18n.setLocale('zh-TW');
+    fixture.detectChanges();
+    expect(el.querySelector('h1')?.textContent).not.toBe(titleEs);
+    expect(el.querySelector('[role="tooltip"]')?.textContent).not.toBe(tipEs);
+    expect(JSON.parse(storeMap.get('ro-survivors:settings') ?? '{}')).toMatchObject({ lang: 'zh-TW' });
   });
 
 });

@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   TOWER_THEME_GROUND_LIGHTS,
@@ -6,7 +7,7 @@ import {
   resolveTerrainTheme,
   roToWorld,
 } from './terrain';
-import { BILLBOARD_SCALE, spriteFrameRect, spriteWorldSize } from './sprite-billboard';
+import { BILLBOARD_SCALE, SpriteBillboard, spriteFrameRect, spriteWorldSize } from './sprite-billboard';
 
 describe('interpolateTerrainHeight', () => {
   it('四角高度做雙線性內插', () => {
@@ -76,5 +77,19 @@ describe('無盡之塔 6 主題切換純規則（E4）', () => {
     expect(target[0]).toBeCloseTo(0.1);
     expect(target[8]).toBeCloseTo(0.2);
     expect(target[15]).toBeCloseTo(0.9);
+  });
+
+  it('SpriteBillboard.setTexture 維持像素銳利（NearestFilter 且關閉 mipmap）', () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 32;
+    canvas.height = 32;
+    const billboard = new SpriteBillboard(canvas);
+    billboard.setTexture(canvas);
+    const mat = billboard.object3d.material as THREE.MeshBasicMaterial;
+    expect(mat.map).toBeTruthy();
+    expect(mat.map?.minFilter).toBe(THREE.NearestFilter);
+    expect(mat.map?.magFilter).toBe(THREE.NearestFilter);
+    expect(mat.map?.generateMipmaps).toBe(false);
+    billboard.dispose();
   });
 });

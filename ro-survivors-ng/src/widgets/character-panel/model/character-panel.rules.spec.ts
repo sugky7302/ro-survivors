@@ -131,6 +131,30 @@ describe('widgets/character-panel 純規則', () => {
     const afterUnequip = unequipGearSlot(eq.character, 'weapon');
     expect(afterUnequip.equipped['weapon']).toBeUndefined();
     expect(stripAllEquippedGear(eq.character).equipped).toEqual({});
+
+    // 持有雙手武器時裝備盾牌會卸除雙手武器（對齊原作 X5），不可同時共存
+    const wearShield = equipGearItem(eq.character, stash, 'sh1', 'shield');
+    expect(wearShield.ok).toBe(true);
+    expect(wearShield.character.equipped['shield']).toBe('sh1');
+    expect(wearShield.character.equipped['weapon']).toBeUndefined();
+
+    // 飾品雙格（acc1 / acc2）不可重複裝備同一 uid（移至目標格並清除原格）
+    const accDef = Object.values(EQUIPMENT_CATALOG).find(
+      (d) => d.slot === 'acc' && canJobEquipItem('swordsman', d.id),
+    )!;
+    const accStash = normalizeAccountStash({
+      inventory: [
+        { uid: 'acc-a', itemId: accDef.id, quality: 1, cards: [] },
+        { uid: 'acc-b', itemId: accDef.id, quality: 1, cards: [] },
+      ],
+    });
+    const r1 = equipGearItem(makeChar(), accStash, 'acc-a', 'acc1');
+    expect(r1.character.equipped).toEqual({ acc1: 'acc-a' });
+    const r2 = equipGearItem(r1.character, accStash, 'acc-a', 'acc2');
+    expect(r2.character.equipped).toEqual({ acc2: 'acc-a' });
+    expect(Object.values(r2.character.equipped).filter((u) => u === 'acc-a')).toHaveLength(1);
+    const r3 = equipGearItem(r2.character, accStash, 'acc-b', 'acc1');
+    expect(r3.character.equipped).toEqual({ acc1: 'acc-b', acc2: 'acc-a' });
   });
 
   it('販賣裝備安全退回卡片並增加卡普拉點數，且保護中道具不可賣', () => {

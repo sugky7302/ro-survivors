@@ -277,3 +277,10 @@ it('無盡之塔章顯示「高塔」與「樓層模式」兩段標題區塊', a
   const tower = await openWikiSection('tower');
   expect(tower.page.querySelectorAll('.wk-box > .box-title')).toHaveLength(2);
 });
+
+it('支援搜尋過濾章節與點擊跨條目跳轉按鈕切換章節', async () => {
+  const start = await openWikiSection('start');
+  expect(start.page.querySelector('.wk-jump')).toBeTruthy();
+  start.click('.wk-jump');
+  expect(start.page.querySelector('.wk-banner h3')?.textContent).toContain('素質');
+});

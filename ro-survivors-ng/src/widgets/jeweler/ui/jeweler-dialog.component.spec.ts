@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { TranslateService } from '@shared/lib/i18n';
+import { OverlayService } from '@shared/ui';
 import { JewelerDialogComponent } from './jeweler-dialog.component';
 
 const hero = createCharacter(
@@ -48,5 +49,46 @@ describe('JewelerDialogComponent', () => {
     );
     expect(tabs).toEqual(['鑲嵌', '製作', '粉碎']);
     expect(el.querySelector('#jw-wallet')?.textContent).toContain('12');
+  });
+
+  it('移除已鑲嵌寶石時跳出銷毀確認且不返還庫存／粉塵；粉碎分頁依品質 0..4 給 20/40/70/100/160 並對史詩／傳說顯示警示', async () => {
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    const overlay = TestBed.inject(OverlayService);
+    const fixture = TestBed.createComponent(JewelerDialogComponent);
+    const emitted: { stash: ReturnType<typeof normalizeAccountStash> }[] = [];
+    fixture.componentInstance.stashChanged.subscribe((ev) => emitted.push(ev));
+
+    const stash = normalizeAccountStash({
+      kafra: 1200,
+      dust: 0,
+      inventory: [{ uid: 't3-wep', itemId: 1104, tier: 3, quality: 3, cards: [], jewels: ['g.str.2'] }],
+      jewels: { 'g.str.0': 1, 'g.agi.1': 1, 'g.vit.2': 1, 'g.int.3': 1, 'g.dex.4': 1 },
+    });
+    fixture.componentRef.setInput('character', hero);
+    fixture.componentRef.setInput('stash', stash);
+    fixture.detectChanges();
+
+    // 1. 移除已鑲嵌寶石跳出銷毀確認，確認後原寶石不返還庫存且粉塵仍為 0
+    fixture.componentInstance.onRemoveFromHole('t3-wep', 'g.str.2');
+    expect(overlay.activeDialog()).toBeTruthy();
+    overlay.closeTopDialog('ok');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]!.stash.inventory[0]?.jewels).toEqual([null]);
+    expect(emitted[0]!.stash.jewels?.['g.str.2']).toBeUndefined();
+    expect(emitted[0]!.stash.dust).toBe(0);
+
+    // 2. 粉碎分頁：標記 Q0..Q4 各 1 顆 → 總粉塵 20+40+70+100+160 = 390，且顯示高稀有度警示 .break-warn
+    fixture.componentInstance.activeTab.set('break');
+    fixture.componentInstance.breakSelection.set({
+      'g.str.0': 1, 'g.agi.1': 1, 'g.vit.2': 1, 'g.int.3': 1, 'g.dex.4': 1,
+    });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(fixture.componentInstance.breakDustPreview()).toBe(20 + 40 + 70 + 100 + 160);
+    expect(el.querySelector('.break-warn')).toBeTruthy();
+    fixture.destroy();
   });
 });
