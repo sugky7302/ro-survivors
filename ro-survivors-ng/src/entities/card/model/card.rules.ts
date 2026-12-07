@@ -3,7 +3,9 @@
  * 不匯入其他 entity slice（如 item / job），保持 entities 層嚴格隔離。
  */
 
+import type { ExpandedCardDefinition } from './card-modifiers';
 import { CARD_ART_ALIASES, CARD_CATALOG } from './data/cards.data';
+import { EXPANDED_CARD_CATALOG } from './data/expanded-cards.data';
 import type {
   CardCompoundSlot,
   CardDefinition,
@@ -122,13 +124,41 @@ const JOB_SCALING_LOOKUP: Readonly<Record<string, CardJobScaling>> = {
   soul_linker: 'magic',
 };
 
-/** 依卡片 ID 查詢定義 */
+/** 依卡片 ID 查詢原作卡片定義 */
 export function getCardById(cardId: number): CardDefinition | undefined {
   return CARD_CATALOG[cardId];
 }
 
+/** 依卡片 ID 查詢擴充卡片定義（僅收錄 `expanded: true` 之卡片） */
+export function getExpandedCardById(cardId: number): ExpandedCardDefinition | undefined {
+  return EXPANDED_CARD_CATALOG[cardId];
+}
+
+/** 檢查指定卡片 ID 是否為擴充卡片 */
+export function isExpandedCard(cardId: number): boolean {
+  return EXPANDED_CARD_CATALOG[cardId]?.expanded === true;
+}
+
+/** 列出全部擴充卡片定義 */
+export function listExpandedCards(): ExpandedCardDefinition[] {
+  return Object.values(EXPANDED_CARD_CATALOG);
+}
+
 export function getCardArtworkId(cardId: number): number {
   return CARD_ART_ALIASES[cardId] ?? cardId;
+}
+
+/**
+ * 解析卡片立繪路徑：
+ * - 擴充卡片指向 `expansion/cards/<id>.png`（由 `public/` 提供）；
+ * - 原作卡片維持既有 `cards/<artworkId>.png` 路徑不變。
+ */
+export function getCardArtworkPath(cardId: number): string {
+  const expanded = EXPANDED_CARD_CATALOG[cardId];
+  if (expanded) {
+    return expanded.image ?? `expansion/cards/${cardId}.png`;
+  }
+  return `cards/${getCardArtworkId(cardId)}.png`;
 }
 
 /**

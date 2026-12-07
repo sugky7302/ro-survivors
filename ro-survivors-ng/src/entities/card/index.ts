@@ -13,12 +13,18 @@ export type {
 } from './model/types';
 
 export { CARD_CATALOG, CARD_FILTER_SLOTS } from './model/data/cards.data';
+export { EXPANDED_CARD_CATALOG, EXPANDED_CARD_DROPS } from './model/data/expanded-cards.data';
+export type { ExpandedCardDrop } from './model/data/expanded-cards.data';
 
 export {
   canCardFitGearSlot,
   getCardArtworkId,
+  getCardArtworkPath,
   getCardById,
+  getExpandedCardById,
+  isExpandedCard,
   listCardsByFilter,
+  listExpandedCards,
   normalizeCardSlot,
   scoreCard,
   scoreCardSlots,

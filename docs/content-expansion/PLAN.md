@@ -70,6 +70,21 @@
 
 roidv 的屬性表、異常狀態、寵物與料理頁面由 JavaScript 載入，靜態讀取時沒有內容。這些資料要在實作時另外核對。
 
+### E2 擴充卡片（種族／屬性／體型）
+
+- **卡圖來源**：自使用者先前專案 `my-ro-survivors/public/assets/cards/` 挑選不在原作 `CARD_CATALOG`（119 張）中、且在 RO 官方確實具備種族／屬性／體型攻防效果的 6 張卡片立繪，複製至 `ro-survivors-ng/public/expansion/cards/<id>.png`（由 `public/` 提供，不更動原作 `game-assets`）。
+- **核對來源**：RO 官方設定（`roidv.com` 台版名稱與數值、RateMyServer / Divine Pride 輔助複核；2026-12-07）。
+- **資料位置**：`ro-survivors-ng/src/entities/card/model/data/expanded-cards.data.ts`（獨立於原作 `cards.data.ts`，皆標記 `expanded: true`）。以下 6 張卡片對應之 RO 怪物皆不在本作既有 141 種怪物中，掉落來源待後續另行指定。
+
+| ID | 台版名稱 | 英文名稱 | 部位 | RO 效果（種族／屬性／體型與基礎加成） | 圖檔 |
+|---:|---|---|---|---|---|
+| `4071` | 獸人腐屍卡片 | Orc Zombie Card | 披肩（`garment`） | 不死屬性抗性 +30%、FLEE +5 | `expansion/cards/4071.png` |
+| `4116` | 蛇女伊絲卡片 | Isis Card | 披肩（`garment`） | 暗屬性抗性 +30%、FLEE +5 | `expansion/cards/4116.png` |
+| `4126` | 米洛斯卡片 | Minorous Card | 武器（`weapon`） | 對大型目標增傷 +15%、ATK +5 | `expansion/cards/4126.png` |
+| `4188` | 狂暴大腳熊卡片 | Leib Olmai Card | 頭飾（`headgear`） | 火屬性抗性 +10%（火靈礦石掉落略） | `expansion/cards/4188.png` |
+| `4340` | 玩偶熊卡片 | Teddy Bear Card | 盾牌（`shield`） | 不死種族減傷 +30% | `expansion/cards/4340.png` |
+| `4375` | 獸人嬰兒卡片 | Orc Baby Card | 披肩（`garment`） | 無屬性抗性 +10%、FLEE +10（+9 精煉加成待續） | `expansion/cards/4375.png` |
+
 ## 6. 驗收條件
 
 - [ ] `expandedContent` 關閉時，所有原作的測試與黃金值不變。

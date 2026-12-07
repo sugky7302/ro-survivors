@@ -54,15 +54,15 @@ export interface CardTargetProfile {
 
 /** 攻擊者身上單筆依目標種族／屬性／體型生效的增傷詞綴（`value` 為小數比例，如 `0.2` 代表 `+20%`）。 */
 export type CardAttackModifier =
-  | { readonly kind: 'race'; readonly target: CardTargetRace; readonly value: number; readonly expanded?: boolean }
-  | { readonly kind: 'element'; readonly target: CardTargetElement; readonly value: number; readonly expanded?: boolean }
-  | { readonly kind: 'size'; readonly target: CardTargetSize; readonly value: number; readonly expanded?: boolean };
+  | { readonly kind: 'race'; readonly target: CardTargetRace; readonly value: number; readonly expanded?: boolean; readonly text?: string }
+  | { readonly kind: 'element'; readonly target: CardTargetElement; readonly value: number; readonly expanded?: boolean; readonly text?: string }
+  | { readonly kind: 'size'; readonly target: CardTargetSize; readonly value: number; readonly expanded?: boolean; readonly text?: string };
 
 /** 防禦者身上單筆依來襲屬性／攻擊者種族／體型生效的減傷詞綴（`value` 為小數比例，正值為減傷如 `0.3` 代表 `-30%`，負值為增傷如 `-0.5` 代表 `+50%`）。 */
 export type CardDefenseModifier =
-  | { readonly kind: 'elementResist'; readonly target: CardTargetElement; readonly value: number; readonly expanded?: boolean }
-  | { readonly kind: 'raceResist'; readonly target: CardTargetRace; readonly value: number; readonly expanded?: boolean }
-  | { readonly kind: 'sizeResist'; readonly target: CardTargetSize; readonly value: number; readonly expanded?: boolean };
+  | { readonly kind: 'elementResist'; readonly target: CardTargetElement; readonly value: number; readonly expanded?: boolean; readonly text?: string }
+  | { readonly kind: 'raceResist'; readonly target: CardTargetRace; readonly value: number; readonly expanded?: boolean; readonly text?: string }
+  | { readonly kind: 'sizeResist'; readonly target: CardTargetSize; readonly value: number; readonly expanded?: boolean; readonly text?: string };
 
 /** 擴充卡片可攜帶的條件式戰鬥修正（皆屬擴充內容 E2）。 */
 export type CardTargetModifier = CardAttackModifier | CardDefenseModifier;
