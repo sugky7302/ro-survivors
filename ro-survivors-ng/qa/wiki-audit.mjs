@@ -335,20 +335,33 @@ async function measureSkillTargets(cdp, detail) {
     id: tab.dataset.sjob, name: tab.textContent.trim(), rank: tab.classList.contains('dev') ? 2 : 1,
   })), tabs);
   if (!jobs.length) throw new Error('技能章沒有職業分頁');
+  const skillList = detail + ' #wk-skill-list';
   for (const job of jobs) {
     const tab = tabs + '[data-sjob="' + job.id + '"]';
-    await cdp.click(tab);
-    await cdp.wait(tab + '.sel', { label: '技能章切換到 ' + job.id });
-    await cdp.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    job.skills = await cdp.evaluate((detail) => {
-      const list = document.querySelector(detail + ' #wk-skill-list');
+    const previous = await cdp.evaluate((selector, listSelector) => {
+      const button = document.querySelector(selector);
+      if (!button) throw new Error('找不到職業分頁 ' + selector);
+      const list = document.querySelector(listSelector);
+      if (!list) throw new Error('找不到技能卡清單');
+      const selected = button.classList.contains('sel');
+      const content = list.textContent;
+      if (!selected) button.click();
+      return { selected, content };
+    }, tab, skillList);
+    job.skills = await cdp.wait(() => cdp.evaluate((selector, listSelector, previous) => {
+      const list = document.querySelector(listSelector);
+      if (!list || !document.querySelector(selector + '.sel')) return null;
+      // 詩人與舞孃共用技能。清單包含各職業的繼承說明，可辨識這次重繪。
+      if (!previous.selected && list.textContent === previous.content) return null;
+      const cards = [...list.querySelectorAll('.wk-skill[data-sk]')];
+      if (!cards.length && !list.querySelector('.stg-empty')) return null;
       const normalize = (element) => element?.textContent.replace(/\s+/gu, ' ').trim() ?? '';
-      return [...list.querySelectorAll('.wk-skill[data-sk]')].map((card) => ({
+      return cards.map((card) => ({
         id: card.dataset.sk,
         name: normalize(card.querySelector('.wk-skill-head b')),
         target: normalize(card.querySelector('.wk-skill-tgt')),
       }));
-    }, detail);
+    }, tab, skillList, previous), { label: '技能章已選取並更新清單 ' + job.id });
   }
   return jobs;
 }
