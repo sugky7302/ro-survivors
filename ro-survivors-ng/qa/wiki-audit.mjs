@@ -59,7 +59,7 @@ async function activate(cdp, selectors, id) {
 }
 
 async function measure(cdp, selectors, id) {
-  return cdp.evaluate(({ detail, nav, window }, cardSelectors, includeGearText) => {
+  const metrics = await cdp.evaluate(({ detail, nav, window }, cardSelectors, chapter) => {
     const root = document.querySelector(detail);
     const visible = (element) =>
       element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
@@ -71,7 +71,7 @@ async function measure(cdp, selectors, id) {
       const style = getComputedStyle(element);
       return {
         w: Math.round(rect.width * 10) / 10, h: Math.round(rect.height * 10) / 10,
-        fontSize: style.fontSize, lineHeight: style.lineHeight, padding: style.padding,
+        fontSize: style.fontSize, fontWeight: style.fontWeight, lineHeight: style.lineHeight, padding: style.padding,
         gap: style.gap, borderRadius: style.borderRadius, minHeight: style.minHeight,
         gridTemplateColumns: style.gridTemplateColumns,
       };
@@ -92,7 +92,7 @@ async function measure(cdp, selectors, id) {
         rows: rows.length,
         width: geometry.w,
         height: geometry.h,
-        ...(includeGearText ? {
+        ...(chapter === 'gear' ? {
           cells: rows.map((row) => [...row.cells].map(text)),
           rowHeights: rows.map((row) => metric(row).h),
         } : {}),
@@ -103,6 +103,11 @@ async function measure(cdp, selectors, id) {
       .filter(([, count]) => count > 0));
     const navCard = document.querySelector(nav);
     const dialog = document.querySelector(window);
+    const bold = contents('b, strong');
+    const boldProse = bold.filter((element) => element.closest('p, .wk-tip'));
+    const boldLabels = bold.filter((element) => !element.closest('p, .wk-tip'));
+    const scrollbar = getComputedStyle(root, '::-webkit-scrollbar');
+    const thumb = getComputedStyle(root, '::-webkit-scrollbar-thumb');
     const data = {
       paragraphCount: paragraphs.length,
       styledParagraphCount: paragraphs.filter((element) => element.classList.contains('wk-p')).length,
@@ -112,6 +117,21 @@ async function measure(cdp, selectors, id) {
       cardCount: contents(cardSelector).length,
       shortcutCount: contents('.wk-jump').length,
       cards, tables,
+      emphasis: {
+        totalCount: bold.length,
+        proseCount: boldProse.length,
+        labelCount: boldLabels.length,
+        prose: boldProse.map(text),
+      },
+      scroll: {
+        overflowY: getComputedStyle(root).overflowY,
+        visible: root.scrollHeight > root.clientHeight,
+        viewportHeight: root.clientHeight,
+        contentHeight: root.scrollHeight,
+        occupiedWidth: root.offsetWidth - root.clientWidth,
+        width: scrollbar.width,
+        thumb: { color: thumb.backgroundColor, borderWidth: thumb.borderTopWidth, radius: thumb.borderTopLeftRadius },
+      },
       layout: {
         window: metric(dialog?.querySelector('.wiki-window, .ro-window') ?? dialog),
         navCard: metric(navCard),
@@ -123,8 +143,32 @@ async function measure(cdp, selectors, id) {
         table: metric(root.querySelector('table')),
       },
     };
-    if (includeGearText) {
+    if (chapter === 'stages') {
+      const viewport = root.getBoundingClientRect();
+      data.stageLabels = contents('.wk-stage').map((card) => ({
+        title: text(card.querySelector('.wk-stage-body > b, .wk-stage-body > h4')),
+        level: text(card.querySelector('.wk-stage-top > span')),
+        requirements: [...card.querySelectorAll('.wk-stage-row .stg-req')].map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { text: text(element), visibleInDetail: rect.top >= viewport.top && rect.bottom <= viewport.bottom };
+        }),
+      }));
+    }
+    if (chapter === 'gear') {
       data.paragraphs = paragraphs.map(text);
+      const tier = paragraphs.find((paragraph) => /ATK.*10%/u.test(text(paragraph)));
+      if (tier) {
+        data.emphasis.tier = {
+          text: text(tier),
+          fontWeight: getComputedStyle(tier).fontWeight,
+          fontFamily: getComputedStyle(tier).fontFamily,
+          bold: [...tier.querySelectorAll('b, strong')].map((element) => ({
+            text: text(element), fontWeight: getComputedStyle(element).fontWeight,
+          })),
+          nunito: [...document.fonts].filter(({ family }) => family.replaceAll(/["']/gu, '') === 'Nunito')
+            .map(({ status }) => status),
+        };
+      }
       data.order = contents('.box-title, p, table, .wk-tip, .wk-grid4')
         .filter((element) => !inBanner(element) && !inCard(element))
         .map((element) => {
@@ -133,8 +177,47 @@ async function measure(cdp, selectors, id) {
           return { kind: element.matches('.box-title') ? 'heading' : element.matches('p') ? 'paragraph' : 'tip', text: text(element) };
         });
     }
+    const probes = {
+      gear: [[paragraphs.find((paragraph) => /ATK.*10%/u.test(text(paragraph))), ['25–45 ATK', 'MATK', '10%', 'DEF', '×2']]],
+      stages: [[paragraphs[0], ['MVP', '50']], [root.querySelector('.wk-tip'), ['1']]],
+    }[chapter];
+    if (probes) {
+      data.fonts = {
+        loaded: [...document.fonts].filter(({ status }) => status === 'loaded')
+          .map(({ family, weight }) => ({ family, weight })),
+        samples: probes.map(([element, terms], index) => {
+          if (!element) return null;
+          element.dataset.wikiFontProbe = index;
+          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          const nodes = [];
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node);
+          return terms.flatMap((term) => {
+            const parent = nodes.find((node) => node.textContent.includes(term))?.parentElement;
+            if (!parent) return [];
+            const style = getComputedStyle(parent);
+            return [{ term, family: style.fontFamily, weight: style.fontWeight, marked: Boolean(parent.closest('b, strong')) }];
+          });
+        }),
+      };
+    }
     return data;
-  }, selectors, CARD_SELECTORS, id === 'gear');
+  }, selectors, CARD_SELECTORS, id);
+  if (metrics.fonts) {
+    try {
+      const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
+      metrics.fonts.platform = [];
+      for (let index = 0; index < metrics.fonts.samples.length; index++) {
+        const selector = selectors.detail + ' [data-wiki-font-probe="' + index + '"]';
+        const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+        metrics.fonts.platform.push(nodeId ? (await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts : []);
+      }
+    } finally {
+      await cdp.evaluate(() => {
+        document.querySelectorAll('[data-wiki-font-probe]').forEach((element) => delete element.dataset.wikiFontProbe);
+      });
+    }
+  }
+  return metrics;
 }
 
 async function auditSide(side, url, profile, out) {
@@ -157,6 +240,9 @@ async function auditSide(side, url, profile, out) {
       [...document.querySelectorAll(selector)].some((card) => /裝備與精煉/u.test(card.textContent)),
     selectors.nav), { label: '百科使用正體中文' });
 
+    await cdp.evaluate(() => document.fonts.ready.then(() => true));
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
     const ids = await cdp.evaluate(({ nav, sectionAttr }) => [...document.querySelectorAll(nav)]
       .map((link) => link.getAttribute(sectionAttr)), selectors);
     const directory = out && path.join(out, profile, side);
@@ -186,7 +272,10 @@ function differenceRows(orig, ng) {
     ].join(' · ');
     const before = format(original);
     const after = format(updated);
-    return '| ' + [id, before, after, before === after ? '一致' : id === 'online' ? '僅線上' : '有差異'].join(' | ') + ' |';
+    const bold = (data) => data ? data.emphasis.proseCount + ' / ' + data.emphasis.totalCount : '—';
+    const same = before === after && bold(original) === bold(updated);
+    return '| ' + [id, before, after, bold(original), bold(updated),
+      same ? '一致' : id === 'online' ? '僅線上' : '有差異'].join(' | ') + ' |';
   });
 }
 
@@ -208,8 +297,8 @@ async function main() {
     const ng = await auditSide('ng', ngUrl, profile, out);
     const table = [
       '## ' + profile, '',
-      '| 章節 | 原作（內文段落 · 卡片 · 各表資料列） | 新版（內文段落 · 卡片 · 各表資料列） | 結果 |',
-      '|---|---|---|---|', ...differenceRows(orig.sections, ng.sections),
+      '| 章節 | 原作（段落 · 卡片 · 各表資料列） | 新版（段落 · 卡片 · 各表資料列） | 原作粗體（段落與提示 / 全章） | 新版粗體（段落與提示 / 全章） | 結果（結構與粗體） |',
+      '|---|---|---|---:|---:|---|', ...differenceRows(orig.sections, ng.sections),
     ].join('\n');
     output[profile] = { orig, ng };
     console.log(table);

@@ -164,7 +164,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
           >
             <small class="wk-banner-tag">{{ banner.tagKey | translate }}</small>
             <div class="wk-banner-copy">
-              <h3>{{ banner.titleKey | translate }}</h3>
+              <h3><b>{{ banner.titleKey | translate }}</b></h3>
               <p>{{ banner.subtitleKey | translate }}</p>
             </div>
             @if (banner.sprite; as sprite) {
@@ -418,7 +418,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('stages') {
-              <section class="stg-sec wk-box">
+              <section class="stg-sec wk-box wk-stage-intro">
                 <h4 class="box-title">{{ 'Requisitos' | translate }}</h4>
                 <p class="wk-p" [innerHTML]="'Para entrar en un stage hace falta haber vencido al MVP del anterior <b>con ese personaje</b> y llegar a su gearscore mínimo con lo que llevas puesto. El Castillo de Prontera pide además Job Lv 50: es la historia del ascenso a 2nd job y se juega una sola vez.' | translate"></p>
                 <div class="wk-tip info">{{ 'Las partidas empiezan siempre a nivel 1 de partida, así que en los stages altos los monstruos salen rebajados al principio y alcanzan su fuerza completa en los primeros minutos. Los jefes salen siempre con toda su fuerza.' | translate }}</div>
@@ -426,9 +426,9 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
               </section>
               <div class="wk-stages">
                 @for (stage of wikiStages(); track stage.id; let index = $index) {
-                  <article class="wk-stage" [class.soon]="!stage.map" [style.background-image]="bannerArt(stage.id)">
+                  <article class="wk-stage" [attr.data-stage]="stage.id" [class.soon]="!stage.map" [style.background-image]="bannerArt(stage.id)">
                     <div class="wk-stage-top">
-                      <span>Lv {{ stage.levels }}</span>
+                      <span class="wk-stage-level">Lv {{ stage.levels }}</span>
                       <span>Tier {{ stage.tier }}</span>
                       @if (stage.story || stage.storyOnly) {
                         <span>{{ 'Historia' | translate }}</span>
@@ -440,9 +440,9 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                         <span>{{ 'Próximamente' | translate }}</span>
                       }
                     </div>
-                    <ro-wiki-sprite class="wk-stage-mvp" [sprite]="monsterSprite(stage.mvp.id)" [width]="116" [height]="105" />
+                    <ro-wiki-sprite class="wk-stage-mvp" [sprite]="monsterSprite(stage.mvp.id)" [width]="90" [height]="78" />
                     <div class="wk-stage-body">
-                      <h4>{{ stage.name | translate }}</h4>
+                      <h4><b>{{ stage.name | translate }}</b></h4>
                       <p>
                         {{ stage.place | translate }}
                         @if (stage.runLength && stage.map && !stage.storyOnly) {
@@ -452,21 +452,28 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                       <div class="wk-stage-row">
                         <span class="wk-stage-boss">👑 {{ monsterName(stage.mvp.id) | translate }}</span>
                         @for (mini of stage.minis; track mini.id) {
-                          <ro-wiki-sprite [sprite]="monsterSprite(mini.id)" [width]="30" [height]="29" [title]="monsterName(mini.id) | translate" />
+                          <span class="wk-stage-mini">
+                            <ro-wiki-sprite [sprite]="monsterSprite(mini.id)" [width]="28" [height]="28" [title]="monsterName(mini.id) | translate" />
+                          </span>
                         }
                       </div>
-                      <div class="wk-stage-row">
-                        @if (previousWikiStage(stage, index); as previous) {
-                          <span>{{ 'MVP de {0}' | translate: { '0': (previous.name | translate) } }}</span>
+                      <div class="wk-stage-row wk-stage-requirements">
+                        @let previous = previousWikiStage(stage, index);
+                        @if (previous) {
+                          @if (stage.expanded) {
+                            <span class="stg-req">{{ 'Vence a {mvp}' | translate: { mvp: (monsterName(previous.mvp.id) | translate) } }}</span>
+                          } @else {
+                            <span class="stg-req">{{ 'MVP de {0}' | translate: { '0': (previous.name | translate) } }}</span>
+                          }
                         }
                         @if (stage.gsMin) {
-                          <span>GS {{ stage.gsMin }}</span>
+                          <span class="stg-req">GS {{ stage.gsMin }}</span>
                         }
                         @if (stage.jobLvMin) {
-                          <span>{{ 'Job Lv' | translate }} {{ stage.jobLvMin }}</span>
+                          <span class="stg-req">{{ 'Job Lv' | translate }} {{ stage.jobLvMin }}</span>
                         }
-                        @if (index === 0) {
-                          <span>{{ 'Abierto desde el principio' | translate }}</span>
+                        @if (!previous && !stage.gsMin && !stage.jobLvMin) {
+                          <span class="stg-req ok">{{ 'Abierto desde el principio' | translate }}</span>
                         }
                       </div>
                     </div>

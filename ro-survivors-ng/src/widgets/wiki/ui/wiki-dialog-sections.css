@@ -117,38 +117,75 @@ ro-wiki-dialog {
   }
   .wk-step-card p { margin: 0; color: var(--ro-muted); font-size: var(--fs-xs); line-height: 1.45; }
 
-  .wk-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 10px; }
+  /* 原作 @245926 的關卡卡片，以及 @106529 的解鎖標籤。 */
+  .wk-box.wk-stage-intro { margin: 0; padding: 10px; }
+  .wk-box.wk-stage-intro > .box-title { margin: 0; }
+  .wk-stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
   .wk-stage {
     display: flex;
     position: relative;
     flex-direction: column;
-    justify-content: space-between;
-    min-height: 224px;
+    justify-content: flex-end;
+    min-height: 210px;
     overflow: hidden;
-    border: 1px solid var(--ro-line);
-    border-radius: 14px;
+    border: 1px solid var(--ro-border);
+    border-radius: 16px;
     background: #475f88 center / cover;
+    box-shadow: inset 0 0 0 2px #ffffff73, 0 2px 8px #24304f33;
     color: #fff;
     isolation: isolate;
   }
-  .wk-stage.soon { filter: saturate(.45); }
+  .wk-stage.soon { filter: saturate(.4); }
   .wk-stage-top, .wk-stage-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-  .wk-stage-top { padding: 8px 10px; }
-  .wk-stage-top span, .wk-stage-row span {
-    padding: 2px 8px;
+  .wk-stage-top { position: absolute; top: 8px; left: 10px; right: 10px; }
+  .wk-stage-top span {
+    padding: 2px 9px;
     border-radius: 10px;
-    background: #f6f9ffef;
-    color: var(--ro-blue-3);
+    background: #ffffffe6;
+    color: var(--ro-blue-2);
     font-size: var(--fs-xs);
+    font-weight: 900;
+  }
+  .wk-stage-top .wk-stage-level {
+    padding: 2px 10px;
+    background: var(--ro-title);
+    color: #fff;
+    font-size: var(--fs-md);
+    text-shadow: 1px 1px 0 #1d2d57;
+  }
+  .wk-stage-mvp {
+    position: absolute;
+    top: 34px;
+    right: 10px;
+    z-index: -1;
+    filter: drop-shadow(0 4px 6px #0006);
+  }
+  .wk-stage-body { padding: 10px 12px; text-shadow: 0 1px 2px #0009; }
+  .wk-stage-body h4, .wk-stage-body p { margin: 0; }
+  .wk-stage-body h4 { font-size: var(--fs-lg); }
+  .wk-stage-body p { font-size: var(--fs-xs); color: #e3ecff; font-weight: 700; }
+  .wk-stage-row { margin-top: 5px; }
+  .wk-stage-row .wk-stage-boss { font-size: var(--fs-sm); font-weight: 900; color: #ffd9a8; }
+  .wk-stage-mini {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #ffffffd9;
+  }
+  .wk-stage-row .stg-req {
+    padding: 1px 8px;
+    border: 1px solid var(--ro-line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ro-text);
+    text-shadow: none;
+    font-size: var(--fs-sm);
     font-weight: 800;
   }
-  .wk-stage-mvp { position: absolute; top: 34px; right: 8px; z-index: -1; }
-  .wk-stage-body { padding: 8px 12px 11px; text-shadow: 0 1px 3px #17223a; }
-  .wk-stage-body h4, .wk-stage-body p { margin: 0 0 3px; }
-  .wk-stage-body h4 { font-size: var(--fs-lg); }
-  .wk-stage-body p { font-size: var(--fs-xs); }
-  .wk-stage-row { margin-top: 4px; text-shadow: none; }
-  .wk-stage-row .wk-stage-boss { background: #172843dc; color: #fff; }
+  .wk-stage-row .stg-req.ok { border-color: #bccdf2; }
 
   @media (max-width: 760px) {
     .wk-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
