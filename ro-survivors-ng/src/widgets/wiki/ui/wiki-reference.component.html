@@ -91,6 +91,12 @@
                 }
               </b>
               <span class="wk-star">{{ card.bonusText }}</span>
+              @if (card.expandedExtraText) {
+                <span class="wk-star wk-exp-extra">
+                  <small class="wk-exp">{{ 'Ampliado' | translate }}</small>
+                  {{ card.expandedExtraText }}
+                </span>
+              }
               <ul>
                 @for (drop of card.stageDrops; track drop.stageId) {
                   <li><b>{{ drop.stageName }}</b> <em>T{{ drop.tier }}</em>: {{ drop.sources }}</li>

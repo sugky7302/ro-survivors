@@ -9,7 +9,7 @@
  * - 所有卡片皆標記 `expanded: true`，非擴充模式下完全排除。
  */
 
-import type { ExpandedCardDefinition } from '../card-modifiers';
+import type { CardStatusInflictModifier, ExpandedCardDefinition } from '../card-modifiers';
 import type { CardCompoundSlot } from '../types';
 
 /** 擴充卡片怪物掉落對應紀錄（不更動原作 `MONSTER_CARDS` 與 `MONSTER_CARD_DROPS`）。 */
@@ -177,3 +177,24 @@ export const EXPANDED_CARD_CATALOG: Readonly<Record<number, ExpandedCardDefiniti
  * 均不在本作既有 141 種怪物清單中，因此本表先保持空陣列，待後續決定掉落管道（例如頭目寶箱）再補入。
  */
 export const EXPANDED_CARD_DROPS: readonly ExpandedCardDrop[] = [];
+
+/**
+ * 原作既有卡片（CARD_CATALOG 119 張）於擴充內容開啟時附加的 RO 攻擊異常狀態詞綴（E3 方案 A）。
+ * 經逐一比對 119 張原作卡片之 RO 官方效果：
+ * - 睡眠（sleep）：#4024 Plankton Card（浮游生物卡片，武器）— RO 原作攻擊時 5% 機率令目標睡眠（ATK +5）。
+ * - 詛咒（curse）：原作 119 張中無對應攻擊詛咒卡（RO 為 #4062 Magnolia Card，未收錄）。
+ * - 沉默（silence）：原作 119 張中無對應攻擊沉默卡（RO 為 #4057 Metaller Card，未收錄）。
+ * 關閉擴充內容時完全不套用，維持原作行為與黃金值不變。
+ */
+export const ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS: Readonly<
+  Record<number, readonly CardStatusInflictModifier[]>
+> = {
+  4024: [
+    {
+      statusId: 'sleep',
+      chance: 0.05,
+      expanded: true,
+      text: '+5% de probabilidad de dormir al golpear',
+    },
+  ],
+};

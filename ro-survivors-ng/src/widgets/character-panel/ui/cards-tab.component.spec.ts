@@ -147,3 +147,39 @@ it('擴充內容開啟時卡片冊顯示 6 張擴充卡片（未擁有呈未擁�
   fixture.detectChanges();
   expect(root.querySelectorAll('.card-cell')).toHaveLength(0);
 });
+
+it('擴充內容開啟時，原作 #4024 浮游生物卡片於效果下方顯示帶「擴充」標籤的睡眠說明，關閉時隱藏', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
+      { provide: AssetManifestService, useValue: { manifest: () => null } },
+    ],
+  });
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('zh-TW');
+  const expanded = TestBed.inject(ExpandedContentSetting);
+  expanded.setEnabled(true);
+
+  const fixture = TestBed.createComponent(CardsTabComponent);
+  fixture.componentRef.setInput('character', normalizeCharacter({
+    id: 'cards-plankton', name: 'Plankton Test', slot: 0, job: 'swordsman', record: {},
+    look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
+  }));
+  fixture.componentRef.setInput('stash', normalizeAccountStash({ cards: { 4024: 1 } }));
+  fixture.detectChanges();
+
+  const root: HTMLElement = fixture.nativeElement;
+  const planktonCell = root.querySelector<HTMLButtonElement>('.card-cell[data-card-id="4024"]')!;
+  expect(planktonCell).toBeTruthy();
+  planktonCell.click();
+  fixture.detectChanges();
+
+  const extraLine = root.querySelector('.bonus-list .exp-extra-line');
+  expect(extraLine).toBeTruthy();
+  expect(extraLine?.textContent).toContain('擴充');
+  expect(extraLine?.textContent).toContain('攻擊時 +5% 機率令目標睡眠');
+
+  expanded.setEnabled(false);
+  fixture.detectChanges();
+  expect(root.querySelector('.bonus-list .exp-extra-line')).toBeNull();
+});

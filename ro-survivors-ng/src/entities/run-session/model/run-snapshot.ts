@@ -66,6 +66,8 @@ export interface RunSnapshotV1 {
   readonly playerStatuses?: readonly RunPlayerStatusSnapshot[];
   /** 擴充模式：硬控解除後的同狀態免疫倒數（ms，key 為狀態 ID）。 */
   readonly playerStatusImmunityMs?: Readonly<Record<string, number>>;
+  /** 擴充模式（E4）：天地樹果釀每局一次的保命回血是否已觸發（續玩不重置）。 */
+  readonly yggdrasilBrewUsed?: 1;
   readonly perks?: JsonRecord;
   readonly hand?: JsonRecord;
   readonly drops?: JsonRecord;
@@ -126,7 +128,8 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
     ['runEggs', 'runJewels', 'runBalls', 'mvpsKilled'].every((key) => value[key] === undefined || Array.isArray(value[key])) &&
     (value['playerStatuses'] === undefined ||
       (Array.isArray(value['playerStatuses']) && value['playerStatuses'].every(isRecord))) &&
-    (value['playerStatusImmunityMs'] === undefined || isRecord(value['playerStatusImmunityMs']));
+    (value['playerStatusImmunityMs'] === undefined || isRecord(value['playerStatusImmunityMs'])) &&
+    (value['yggdrasilBrewUsed'] === undefined || value['yggdrasilBrewUsed'] === 1);
 }
 
 export function decodeRunSnapshot(raw: string, isStage?: (id: string) => boolean): RunSnapshotV1 | null {

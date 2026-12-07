@@ -66,6 +66,7 @@ import {
   buildRunItemHudView,
   buildSummaryDps,
   buildSummaryLootItems,
+  buildSummaryRunItems,
   resolveBattleAreaName,
 } from '../model/battle-view-builders';
 import { buildChestSlots } from '../model/chest-slots.rules';
@@ -1519,6 +1520,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!s) return null;
     const translateFn = (key: string): string => this.translate.translate(key);
     const { items: lootItems, cards: lootCards } = buildSummaryLootItems(s, this.manifest, translateFn, this.translate.locale());
+    const runItems = buildSummaryRunItems(this.state?.player.runItemSlots, this.manifest, translateFn);
     const { dps, totalDamage } = buildSummaryDps(s.damageBySkill, s.elapsedMs);
 
     // 升級結果：以結算前後的角色差值計算（與 settleCharacterRun 同一份結算，避免兩份邏輯）。
@@ -1561,6 +1563,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       isPromoted: promoted,
       lootItems,
       lootCards,
+      ...(runItems.length > 0 ? { runItems } : {}),
       dps,
       totalDamage,
       ...(s.endless ? {

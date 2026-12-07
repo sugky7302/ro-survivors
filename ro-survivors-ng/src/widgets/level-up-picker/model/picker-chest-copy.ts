@@ -1,4 +1,4 @@
-import { chestItemsByGroup } from '@entities/run-item';
+import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS, chestItemsByGroup } from '@entities/run-item';
 import { resolveRunItemIconUrl } from '@shared/lib/assets';
 
 // 原作 main 的 uf 與 soul_linker 的 cm。普通卡採用中性色膠囊與白底。
@@ -14,16 +14,25 @@ const categories = {
 
 type Category = keyof typeof categories;
 
-const items = new Map(
-  (Object.keys(categories) as Category[]).flatMap((category) =>
+interface ChestCopyEntry {
+  readonly id: string;
+  readonly slot: Category;
+  readonly min: readonly string[];
+  readonly scales?: readonly (number | null)[];
+  readonly expanded?: boolean;
+}
+
+const items = new Map<string, ChestCopyEntry>([
+  ...(Object.keys(categories) as Category[]).flatMap((category) =>
     chestItemsByGroup(category).map((item) => [item.id, item] as const),
   ),
-);
+  ...EXPANDED_RUN_ITEM_LIST.map((item) => [item.id, item] as const),
+]);
 
-/** 原作 Li 優先使用 potion、elixir 和 blessing 的專用 runitems 素材。 */
+/** 原作 Li 優先使用 potion、elixir 和 blessing 的專用 runitems 素材（擴充 E4 道具一律走 items/<id>.png）。 */
 export function chestItemIcon(itemId: string | null | undefined, fallback = ''): string {
   const item = itemId ? items.get(itemId) : undefined;
-  if (item?.slot === 'potion' || item?.slot === 'elixir' || item?.slot === 'blessing') {
+  if (!item?.expanded && (item?.slot === 'potion' || item?.slot === 'elixir' || item?.slot === 'blessing')) {
     return resolveRunItemIconUrl(item.id);
   }
   return fallback;
@@ -59,14 +68,19 @@ export function chestCardCopy(
   const item = itemId ? items.get(itemId) : undefined;
   if (!item) return undefined;
   const value = typeof amount === 'number' && Number.isFinite(amount) ? amount : undefined;
-  const unitScale = item.slot === 'dish' || unitItems.has(item.id) ? 1 : 100;
-  const scales = artifactScales[item.id];
+  const isExpanded = Boolean(EXPANDED_RUN_ITEM_SPECS[item.id]);
+  const unitScale = !isExpanded && (item.slot === 'dish' || unitItems.has(item.id)) ? 1 : 100;
+  const scales = item.scales ?? artifactScales[item.id];
   const priorTotal = previous.reduce((sum, roll) => sum + roll, 0);
   return {
     typeKey: categories[item.slot],
     lines: item.min.map((template, index) => {
       if (value === undefined) return '';
-      const scale = scales?.[index] ?? unitScale;
+      const explicitScale = scales?.[index];
+      if (explicitScale === null) {
+        return translate(template);
+      }
+      const scale = explicitScale ?? unitScale;
       const format = (total: number) => translate(template.replace(number,
         String(Math.round(total * scale * 100) / 100).replace('.', ',')));
       const next = format(priorTotal + value);

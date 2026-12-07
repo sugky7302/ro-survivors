@@ -1,0 +1,51 @@
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { EXPANDED_RUN_ITEM_LIST } from '@entities/run-item';
+import { TranslateService } from '@shared/lib/i18n';
+import { chestCardCopy, chestItemIcon } from './picker-chest-copy';
+
+describe('picker-chest-copy E4 擴充料理圖示與四語系文案', () => {
+  it('全部 5 種 E4 道具圖示皆保留傳入的 items/<id>.png fallback（不誤指 runitems/）', () => {
+    for (const item of EXPANDED_RUN_ITEM_LIST) {
+      const fallback = `assets/items/${item.icon}.png`;
+      expect(chestItemIcon(item.id, fallback)).toBe(fallback);
+    }
+    // 對照：原作藥水仍走專用 runitems/ 路徑
+    expect(chestItemIcon('p_dmg', 'assets/items/657.png')).toBe('assets/runitems/p_dmg.png');
+  });
+
+  it('5 種 E4 道具於四種語系（zh-TW / en / es / ja）皆輸出完整翻譯與品質數值', async () => {
+    TestBed.resetTestingModule();
+    const i18n = TestBed.inject(TranslateService);
+    const locales = ['zh-TW', 'en', 'es', 'ja'] as const;
+    const translate = (key: string) => i18n.translate(key);
+
+    for (const locale of locales) {
+      await i18n.setLocale(locale);
+      for (const item of EXPANDED_RUN_ITEM_LIST) {
+        const midValue = (item.range[0] + item.range[1]) / 2;
+        const localizedName = i18n.translate(item.name);
+        if (locale !== 'es') {
+          expect(localizedName, `${locale} 應翻譯名稱 ${item.id}`).not.toBe(item.name);
+        }
+        const copy = chestCardCopy(item.id, midValue, [], translate);
+        expect(copy, `${locale} ${item.id} 應產生卡片文案`).toBeDefined();
+        expect(copy!.lines.length, `${locale} ${item.id} 應有效果行`).toBeGreaterThan(0);
+        for (const line of copy!.lines) {
+          expect(line).not.toContain('{0}');
+          if (locale === 'zh-TW') {
+            expect(line).not.toMatch(/de resistencia|velocidad|veneno|Agua, Fuego|limpia estados/);
+          }
+        }
+      }
+    }
+
+    // 確認天地樹果釀中位品質（0.35）在繁中正確代入 35% / 20% / 1
+    await i18n.setLocale('zh-TW');
+    const yggCopy = chestCardCopy('p_yggdrasil_brew', 0.35, [], translate);
+    expect(yggCopy).toBeDefined();
+    expect(yggCopy!.lines[0]).toContain('35%');
+    expect(yggCopy!.lines[0]).toContain('20%');
+    expect(yggCopy!.lines[0]).toContain('1');
+  });
+});

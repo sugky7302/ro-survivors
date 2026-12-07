@@ -43,6 +43,7 @@ import type {
   BattleSkillDamageEntry,
   BattleSummary,
 } from './battle-state';
+import { EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import { getActiveSkillSpec } from './skill-executor';
 
@@ -183,7 +184,7 @@ export function buildRunItemHudView(
   } else if (input.runItems) {
     // 舊格式相容：同類道具只保留最後一筆，維持一格一類不變量。
     for (const [itemId, entry] of Object.entries(input.runItems)) {
-      const spec = RUN_ITEM_SPECS[itemId];
+      const spec = RUN_ITEM_SPECS[itemId] ?? EXPANDED_RUN_ITEM_SPECS[itemId];
       if (!spec || entry.vals.length === 0) continue;
       slotMap.set(spec.slot, {
         item: itemId,
@@ -202,7 +203,7 @@ export function buildRunItemHudView(
   const slots: RunItemSlotView[] = RUN_ITEM_SLOTS.map(({ id: slotId, nameKey: slotNameKey }) => {
     const entry = slotMap.get(slotId);
     if (entry) {
-      const itemSpec = RUN_ITEM_SPECS[entry.item];
+      const itemSpec = RUN_ITEM_SPECS[entry.item] ?? EXPANDED_RUN_ITEM_SPECS[entry.item];
       const skillSpec = itemSpec ? undefined : getActiveSkillSpec(entry.item);
       const icon = manifest
         ? itemSpec
@@ -290,6 +291,31 @@ export function buildRunItemHudView(
     runItemSlots: filled.length,
     runItemMaxSlots: visibleCount,
   };
+}
+
+/** 組裝結算畫面顯示之本局持有局內道具列表（含擴充 E4 料理／消耗品）。 */
+export function buildSummaryRunItems(
+  runItemSlots: Readonly<Partial<Record<BattleRunItemSlotId, BattleRunItemSlotEntry>>> | undefined,
+  manifest: AssetManifest | null,
+  translate: TranslateFn = (key) => key,
+): readonly SummaryLootItemView[] {
+  if (!runItemSlots) return [];
+  const items: SummaryLootItemView[] = [];
+  for (const meta of RUN_ITEM_SLOTS) {
+    const entry = runItemSlots[meta.id];
+    if (!entry || entry.vals.length === 0) continue;
+    const itemSpec = RUN_ITEM_SPECS[entry.item] ?? EXPANDED_RUN_ITEM_SPECS[entry.item];
+    if (!itemSpec) continue;
+    const icon = manifest ? (resolveManifestItemIconUrl(manifest, itemSpec.icon) ?? '') : '';
+    const extraLevel = Math.max(0, entry.vals.length - 1);
+    const label = translate(itemSpec.name);
+    items.push({
+      icon,
+      title: extraLevel > 0 ? `${label} +${extraLevel}` : label,
+      quality: entry.quality,
+    });
+  }
+  return items;
 }
 
 /** 依 `state.wave.activeBossIds` 對應 `state.monsters` 組裝 HUD 頭目血條（僅 `mini` / `mvp`，以實例 `id` 追蹤）。 */

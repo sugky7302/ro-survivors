@@ -20,6 +20,7 @@ import type {
   BattleSkillModDelta,
   BattleSkillSlotState,
 } from './battle-state';
+import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
 import { rollQualityIndex } from './loot-system';
@@ -241,6 +242,8 @@ export interface ChestPickerRollContext {
   readonly focusedIds: ReadonlySet<string>;
   /** 原作 `kp.slots`：已佔槽位時該格只會骰出同一件道具以疊加精煉，不會出現同類第二件。 */
   readonly occupiedSlots?: ReadonlyMap<BattleRunItemSlotId, BattleRunItemSlotEntry>;
+  /** 啟用擴充內容（E4）：開啟時將 5 種擴充料理／消耗品加入寶箱池，關閉時維持原作池且不耗額外亂數。 */
+  readonly expandedContent?: boolean;
   readonly rng: () => number;
 }
 
@@ -255,12 +258,17 @@ const CHEST_ROLL_SLOTS: readonly Exclude<BattleRunItemSlotId, 'skill'>[] = [
 /** 產生 3 張寶箱局內道具卡牌（依 `soul_linker` `kp.roll` / `kp.rollSlot`：每格最多一件，已佔格僅骰該件精煉）。 */
 export function rollChestChoices(ctx: ChestPickerRollContext): BattlePickerChoice[] {
   const remainingSlots: Exclude<BattleRunItemSlotId, 'skill'>[] = [...CHEST_ROLL_SLOTS];
-  const allSpecs = Object.values(RUN_ITEM_SPECS);
+  const specById = (id: string) =>
+    RUN_ITEM_SPECS[id] ?? (ctx.expandedContent ? EXPANDED_RUN_ITEM_SPECS[id] : undefined);
+  const allSpecs = ctx.expandedContent
+    ? [...Object.values(RUN_ITEM_SPECS), ...EXPANDED_RUN_ITEM_LIST]
+    : Object.values(RUN_ITEM_SPECS);
 
   const candidatesForSlot = (slot: Exclude<BattleRunItemSlotId, 'skill'>) => {
     const existing = ctx.occupiedSlots?.get(slot);
-    if (existing && RUN_ITEM_SPECS[existing.item]) {
-      return ctx.banishedIds.has(existing.item) ? [] : [RUN_ITEM_SPECS[existing.item]!];
+    const existingSpec = existing ? specById(existing.item) : undefined;
+    if (existing && existingSpec) {
+      return ctx.banishedIds.has(existing.item) ? [] : [existingSpec];
     }
     return allSpecs.filter((s) => s.slot === slot && !ctx.banishedIds.has(s.id));
   };
@@ -392,7 +400,7 @@ export function autoChestChoice(
 ): BattlePickerChoice | null {
   const nonReplacing = choices.filter((c) => {
     if (c.kind !== 'run_item') return false;
-    const spec = RUN_ITEM_SPECS[c.targetId];
+    const spec = RUN_ITEM_SPECS[c.targetId] ?? EXPANDED_RUN_ITEM_SPECS[c.targetId];
     if (!spec) return false;
     const slot = runItemSlots[spec.slot];
     return !slot || slot.item === c.targetId;
@@ -409,7 +417,7 @@ export function hasAutoChestChoice(
 ): boolean {
   return choices.some((c) => {
     if (c.kind !== 'run_item') return false;
-    const spec = RUN_ITEM_SPECS[c.targetId];
+    const spec = RUN_ITEM_SPECS[c.targetId] ?? EXPANDED_RUN_ITEM_SPECS[c.targetId];
     if (!spec) return false;
     const slot = runItemSlots[spec.slot];
     return !slot || slot.item === c.targetId;

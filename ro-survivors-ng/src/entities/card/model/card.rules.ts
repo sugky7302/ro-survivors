@@ -3,9 +3,12 @@
  * 不匯入其他 entity slice（如 item / job），保持 entities 層嚴格隔離。
  */
 
-import type { ExpandedCardDefinition } from './card-modifiers';
+import type { CardStatusInflictModifier, ExpandedCardDefinition } from './card-modifiers';
 import { CARD_ART_ALIASES, CARD_CATALOG } from './data/cards.data';
-import { EXPANDED_CARD_CATALOG } from './data/expanded-cards.data';
+import {
+  EXPANDED_CARD_CATALOG,
+  ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
+} from './data/expanded-cards.data';
 import type {
   CardCompoundSlot,
   CardDefinition,
@@ -137,6 +140,15 @@ export function getExpandedCardById(cardId: number): ExpandedCardDefinition | un
 /** 檢查指定卡片 ID 是否為擴充卡片 */
 export function isExpandedCard(cardId: number): boolean {
   return EXPANDED_CARD_CATALOG[cardId]?.expanded === true;
+}
+
+/** 查詢原作卡片於擴充模式開啟時附加的 E3 異常狀態詞綴（關閉時恆回空陣列）。 */
+export function getOriginalCardExpandedStatusInflicts(
+  cardId: number,
+  expanded = true,
+): readonly CardStatusInflictModifier[] {
+  if (!expanded) return [];
+  return ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS[cardId] ?? [];
 }
 
 /** 列出全部擴充卡片定義 */

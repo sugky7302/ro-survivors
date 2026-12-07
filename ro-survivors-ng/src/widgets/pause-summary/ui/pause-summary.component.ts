@@ -65,6 +65,8 @@ export interface PauseSummaryView {
   readonly lootItems: readonly SummaryLootItemView[];
   /** go-cards：卡片。 */
   readonly lootCards: readonly SummaryLootItemView[];
+  /** 本局持有的局內道具（含擴充 E4 料理／消耗品）。 */
+  readonly runItems?: readonly SummaryLootItemView[];
   readonly dps: readonly SummaryDpsView[];
   readonly totalDamage: number;
   /** 無盡之塔結算資料（原作 dW）。樓層模式（floorsNext 非 null）時隱藏 Puntuación/Mejor combo。 */
@@ -173,6 +175,17 @@ export interface PauseSummaryView {
                   </section>
                 }
               </div>
+            }
+
+            @if (s.runItems?.length) {
+              <section class="go-box" data-testid="summary-run-items">
+                <div class="go-box-title"><span>{{ 'Objetos de partida' | translate }}</span></div>
+                <div class="go-items">
+                  @for (item of s.runItems; track $index) {
+                    <img [src]="item.icon" [title]="item.title" [class]="'q' + item.quality" alt="" />
+                  }
+                </div>
+              </section>
             }
 
             <section class="go-box">

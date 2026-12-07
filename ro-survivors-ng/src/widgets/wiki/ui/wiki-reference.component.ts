@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import {
   CARD_CATALOG,
   getCardArtworkPath,
+  getOriginalCardExpandedStatusInflicts,
   isExpandedCard,
   listExpandedCards,
   type CardCompoundSlot,
@@ -316,12 +317,20 @@ export class WikiReferenceComponent {
       });
       const displayName = this.i18n.itemName(card.englishName ?? card.name);
       const bonusText = card.bonuses.map((b) => this.i18n.translate(b.text)).join(' · ');
+      const expandedExtraText = getOriginalCardExpandedStatusInflicts(
+        cardId,
+        this.expandedContent.enabled(),
+      )
+        .map((m) => (m.text ? this.i18n.translate(m.text) : ''))
+        .filter(Boolean)
+        .join(' · ');
       return {
         id: cardId,
         displayName,
         englishName: card.englishName ?? card.name,
         isExpanded: false,
         bonusText,
+        expandedExtraText,
         stageDrops,
       };
     });
@@ -343,6 +352,7 @@ export class WikiReferenceComponent {
               englishName: card.englishName ?? card.name,
               isExpanded: true,
               bonusText: parts.join(' · '),
+              expandedExtraText: '',
               stageDrops: [],
             };
           })
@@ -352,7 +362,7 @@ export class WikiReferenceComponent {
     return [...baseItems, ...expandedItems].filter((card) => {
       if (!query) return true;
       const hay = normalizeWikiQuery(
-        `${card.displayName} ${card.englishName} ${card.bonusText} ${card.isExpanded ? expandedTag : ''} ${card.stageDrops.map((s) => s.sources).join(' ')}`,
+        `${card.displayName} ${card.englishName} ${card.bonusText} ${card.expandedExtraText} ${card.isExpanded || card.expandedExtraText ? expandedTag : ''} ${card.stageDrops.map((s) => s.sources).join(' ')}`,
       );
       return hay.includes(query);
     });

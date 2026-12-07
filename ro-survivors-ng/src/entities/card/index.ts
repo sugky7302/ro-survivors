@@ -13,7 +13,11 @@ export type {
 } from './model/types';
 
 export { CARD_CATALOG, CARD_FILTER_SLOTS } from './model/data/cards.data';
-export { EXPANDED_CARD_CATALOG, EXPANDED_CARD_DROPS } from './model/data/expanded-cards.data';
+export {
+  EXPANDED_CARD_CATALOG,
+  EXPANDED_CARD_DROPS,
+  ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
+} from './model/data/expanded-cards.data';
 export type { ExpandedCardDrop } from './model/data/expanded-cards.data';
 
 export {
@@ -22,6 +26,7 @@ export {
   getCardArtworkPath,
   getCardById,
   getExpandedCardById,
+  getOriginalCardExpandedStatusInflicts,
   isExpandedCard,
   listCardsByFilter,
   listExpandedCards,

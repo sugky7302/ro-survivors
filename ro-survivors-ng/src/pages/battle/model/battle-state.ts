@@ -222,6 +222,8 @@ export interface BattlePlayerState {
   readonly statuses?: readonly BattlePlayerStatusState[];
   /** 擴充模式：硬控解除後的同狀態免疫剩餘時間（ms，無免疫期時省略）。 */
   readonly statusImmunityMs?: Readonly<Partial<Record<ExpandedStatusId, number>>>;
+  /** 擴充模式（E4）：本局是否已觸發天地樹果釀（未觸發或非擴充模式省略，保持黃金結構相容）。 */
+  readonly yggdrasilBrewUsed?: boolean;
 }
 
 /** 怪物異常狀態 */

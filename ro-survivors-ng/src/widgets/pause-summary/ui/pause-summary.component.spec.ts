@@ -95,6 +95,30 @@ describe('PauseSummaryComponent', () => {
     expect(root.textContent).toContain('800');
   });
 
+  it('結算畫面顯示局內道具列（含 E4 擴充料理圖示與翻譯名稱），未傳入時省略區塊', async () => {
+    const emptyRoot = await render(summary(), 'zh-TW');
+    expect(emptyRoot.querySelector('[data-testid="summary-run-items"]')).toBeNull();
+
+    const root = await render(
+      summary({
+        runItems: [
+          { icon: 'assets/items/554.png', title: '艾草麻糬', quality: 2 },
+          { icon: 'assets/items/607.png', title: '天地樹果釀 ×2', quality: 3 },
+        ],
+      }),
+      'zh-TW',
+    );
+    const section = root.querySelector('[data-testid="summary-run-items"]');
+    expect(section).toBeTruthy();
+    expect(section!.textContent).toContain('局內道具');
+    const imgs = [...section!.querySelectorAll('img')];
+    expect(imgs).toHaveLength(2);
+    expect(imgs[0]!.getAttribute('src')).toBe('assets/items/554.png');
+    expect(imgs[0]!.getAttribute('title')).toBe('艾草麻糬');
+    expect(imgs[1]!.getAttribute('src')).toBe('assets/items/607.png');
+    expect(imgs[1]!.getAttribute('title')).toBe('天地樹果釀 ×2');
+  });
+
   it('DPS 列的技能名稱依語系翻譯，並依原作規則套用深藍／中藍條色與命中字尾', async () => {
     const root = await render(summary({
       dps: [

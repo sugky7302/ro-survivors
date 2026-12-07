@@ -125,7 +125,7 @@ export function collectExpandedCardModifiers(
 }
 
 /**
- * 依裝備插槽上的卡片編號列表收集擴充卡片的異常狀態施加詞綴（E3：睡眠／詛咒／沉默）。
+ * 依裝備插槽上的卡片編號列表收集擴充卡片與原作卡片擴充詞綴的異常狀態施加效果（E3：睡眠／詛咒／沉默）。
  * - `expanded === false` 時直接回傳空陣列。
  * - 同張卡片多插槽鑲嵌會依張數累加收集，各自獨立判定。
  */
@@ -133,16 +133,26 @@ export function collectExpandedCardStatusInflictors(
   cardIds: readonly (number | null | undefined)[],
   catalog: Readonly<Record<number, ExpandedCardDefinition>>,
   expanded = true,
+  originalOverrides?: Readonly<Record<number, readonly CardStatusInflictModifier[]>>,
 ): readonly CardStatusInflictModifier[] {
   if (!expanded || cardIds.length === 0) return [];
   const result: CardStatusInflictModifier[] = [];
   for (const id of cardIds) {
     if (id == null) continue;
     const card = catalog[id];
-    if (!card || !card.expanded || !card.statusInflicts?.length) continue;
-    for (const mod of card.statusInflicts) {
-      if (mod.chance > 0) {
-        result.push({ ...mod, expanded: true });
+    if (card?.expanded && card.statusInflicts?.length) {
+      for (const mod of card.statusInflicts) {
+        if (mod.chance > 0) {
+          result.push({ ...mod, expanded: true });
+        }
+      }
+    }
+    const extra = originalOverrides?.[id];
+    if (extra?.length) {
+      for (const mod of extra) {
+        if (mod.chance > 0) {
+          result.push({ ...mod, expanded: true });
+        }
       }
     }
   }

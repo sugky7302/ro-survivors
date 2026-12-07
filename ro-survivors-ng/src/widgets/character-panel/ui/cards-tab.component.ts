@@ -20,6 +20,7 @@ import {
   getCardArtworkPath,
   getCardById,
   getExpandedCardById,
+  getOriginalCardExpandedStatusInflicts,
   isExpandedCard,
   listCardsByFilter,
   listExpandedCards,
@@ -62,6 +63,7 @@ interface OwnedCardVm {
   readonly imageUrl: string | null;
   readonly expanded: boolean;
   readonly bonusTexts: readonly string[];
+  readonly expandedExtraTexts: readonly string[];
 }
 
 function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): readonly string[] {
@@ -154,6 +156,12 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
           <ul class="bonus-list">
             @for (text of entry.bonusTexts; track $index) {
               <li>{{ text | translate }}</li>
+            }
+            @for (text of entry.expandedExtraTexts; track $index) {
+              <li class="exp-extra-line">
+                <span class="exp-badge inline">{{ 'Ampliado' | translate }}</span>
+                {{ text | translate }}
+              </li>
             }
           </ul>
 
@@ -619,6 +627,7 @@ export class CardsTabComponent {
     const stock = this.stash().cards;
     const job = this.character().job;
     const filter = this.activeFilter();
+    const expandedOn = this.expandedContent.enabled();
     const baseEntries: OwnedCardVm[] = listCardsByFilter(filter)
       .filter((card) => (stock[card.id] ?? 0) > 0)
       .map((card) => ({
@@ -628,6 +637,9 @@ export class CardsTabComponent {
         imageUrl: this.cardImage(card.id),
         expanded: false,
         bonusTexts: collectCardBonusTexts(card),
+        expandedExtraTexts: getOriginalCardExpandedStatusInflicts(card.id, expandedOn)
+          .map((m) => m.text)
+          .filter((t): t is string => Boolean(t)),
       }));
     const expandedEntries: OwnedCardVm[] = this.expandedCardsForFilter(filter).map((card) => ({
       card,
@@ -636,6 +648,7 @@ export class CardsTabComponent {
       imageUrl: this.cardImage(card.id),
       expanded: true,
       bonusTexts: collectCardBonusTexts(card),
+      expandedExtraTexts: [],
     }));
     return [...baseEntries, ...expandedEntries].sort(
       (a, b) => Number(b.count > 0) - Number(a.count > 0) || b.score - a.score || a.card.id - b.card.id,
@@ -706,6 +719,12 @@ export class CardsTabComponent {
         imageUrl: this.cardImage(card.id),
         expanded: isExpandedCard(card.id),
         bonusTexts: collectCardBonusTexts(card),
+        expandedExtraTexts: getOriginalCardExpandedStatusInflicts(
+          card.id,
+          this.expandedContent.enabled(),
+        )
+          .map((m) => m.text)
+          .filter((t): t is string => Boolean(t)),
       }))
       .sort((a, b) => b.score - a.score);
   });

@@ -146,6 +146,80 @@ export const expansionTranslations: Readonly<Record<string, ExpansionLocaleEntry
     'pt-BR': 'Sangramento',
     ja: '出血',
   },
+  // E3 原作卡片擴充異常狀態說明（#4024 Plankton Card）
+  '+{0}% de probabilidad de dormir al golpear': {
+    en: '+{0}% chance to inflict Sleep on hit',
+    'zh-TW': '攻擊時 +{0}% 機率令目標睡眠',
+    'pt-BR': '+{0}% de chance de causar Sono ao atacar',
+    ja: '攻撃時 +{0}% の確率で睡眠付与',
+  },
+  // E4 擴充料理與消耗品（名稱與效果說明）
+  'Mochi de artemisa': {
+    en: 'Mugwort Mochi',
+    'zh-TW': '艾草麻糬',
+    'pt-BR': 'Mochi de artemísia',
+    ja: 'よもぎ餅',
+  },
+  'Pergamino de agilidad': {
+    en: 'Agility Blessing Scroll',
+    'zh-TW': '敏捷祝福卷軸',
+    'pt-BR': 'Pergaminho de agilidade',
+    ja: '速度増加の巻物',
+  },
+  'Caldo de panacea': {
+    en: 'Panacea Broth',
+    'zh-TW': '萬能藥膳',
+    'pt-BR': 'Caldo de panaceia',
+    ja: '万能薬膳',
+  },
+  'Estofado de aliento de dragón': {
+    en: 'Dragon Breath Stew',
+    'zh-TW': '龍息元素燉鍋',
+    'pt-BR': 'Ensopado de sopro do dragão',
+    ja: 'ドラゴンブレスシチュー',
+  },
+  'Brebaje de Yggdrasil': {
+    en: 'Yggdrasil Brew',
+    'zh-TW': '天地樹果釀',
+    'pt-BR': 'Elixir de Yggdrasil',
+    ja: 'イグドラシル酒',
+  },
+  '+{0}% de resistencia a estados alterados': {
+    en: '+{0}% status ailment resistance',
+    'zh-TW': '全異常狀態抗性 +{0}%',
+    'pt-BR': '+{0}% de resistência a estados alterados',
+    ja: '状態異常耐性 +{0}%',
+  },
+  'Reduce a la mitad la ralentización y la maldición': {
+    en: 'Halves Slow and Curse movement penalties',
+    'zh-TW': '緩速與詛咒的減速效果減半',
+    'pt-BR': 'Reduz pela metade a lentidão e a maldição',
+    ja: 'スロウ・呪いによる移動速度低下を半減',
+  },
+  '-{0}% de daño continuo de veneno, sangrado y petrificación': {
+    en: '-{0}% Poison, Bleeding, and Stone Curse DoT damage',
+    'zh-TW': '中毒、出血、石化持續傷害 -{0}%',
+    'pt-BR': '-{0}% de dano contínuo de veneno, sangramento e petrificação',
+    ja: '毒・出血・石化の継続ダメージ -{0}%',
+  },
+  '-{0}% de daño de Agua, Fuego, Viento y Tierra': {
+    en: '-{0}% damage from Water, Fire, Wind, and Earth',
+    'zh-TW': '受到水、火、風、地屬性傷害 -{0}%',
+    'pt-BR': '-{0}% de dano de Água, Fogo, Vento e Terra',
+    ja: '水・火・風・地属性からのダメージ -{0}%',
+  },
+  'Recupera un {0}% HP máximo y limpia estados al bajar del {1}% HP ({2} vez por partida)': {
+    en: 'Restores {0}% Max HP and clears ailments below {1}% HP ({2} per run)',
+    'zh-TW': 'HP 降至 {1}% 以下時回復 {0}% 最大生命並清除所有異常狀態（每局 {2} 次）',
+    'pt-BR': 'Recupera {0}% HP máximo e limpa estados abaixo de {1}% HP ({2} vez por partida)',
+    ja: 'HP{1}%以下で最大HP{0}%回復し状態異常を全解除（{2}回限り）',
+  },
+  'Objetos de partida': {
+    en: 'Run items',
+    'zh-TW': '局內道具',
+    'pt-BR': 'Itens da partida',
+    ja: '冒険アイテム',
+  },
 };
 
 export const expansionItemNames: Readonly<Record<string, ExpansionItemNameEntry>> = {

@@ -10,6 +10,7 @@ import type { AchievementProgress, PerkId } from '@entities/achievement';
 import { activeAchievementPerks } from '@entities/achievement';
 import {
   EXPANDED_CARD_CATALOG,
+  ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
   collectExpandedCardModifiers,
   collectExpandedCardStatusInflictors,
   getCardById,
@@ -77,6 +78,7 @@ import {
   resolveBasicSkillId,
 } from './battle-constants';
 import type { BattlePlayerStats, BattleSkillModDelta } from './battle-state';
+import { EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import { PASSIVE_SKILL_SPECS, type SkillHitFlags } from './data/skill-specs.data';
 import { TALENT_EFFECT_DETAILS } from './data/talent-effects.data';
@@ -866,20 +868,25 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   stats.reachBase = stats.reachMult - 1;
   stats.speedBase = stats.speedMult - 1;
 
-  // 7. 局內道具（runItems）
+  // 7. 局內道具（runItems；擴充模式一併支援 E4 5 種擴充料理／消耗品）
   const diminishEnabled = !input.easyMode;
   for (const [itemId, entry] of Object.entries(input.runItems)) {
-    const spec = RUN_ITEM_SPECS[itemId];
+    const spec =
+      RUN_ITEM_SPECS[itemId] ??
+      (input.expandedContent ? EXPANDED_RUN_ITEM_SPECS[itemId] : undefined);
     if (!spec || entry.vals.length === 0) continue;
     const totalVal = entry.vals.reduce((sum, v) => sum + v, 0);
     for (const eff of spec.effects) {
       const rawDelta = totalVal * eff.ratio;
-      const curveKey = spec.curve as keyof typeof DIMINISH_PASSIVE_STATS | undefined;
+      const curveKey = 'curve' in spec ? (spec.curve as keyof typeof DIMINISH_PASSIVE_STATS | undefined) : undefined;
       const delta =
         diminishEnabled && curveKey && DIMINISH_PASSIVE_STATS[curveKey]
           ? diminishCurve(rawDelta, DIMINISH_PASSIVE_STATS[curveKey])
           : rawDelta;
-      if (!eff.key.startsWith('ext.')) {
+      if (eff.key.startsWith('ext.')) {
+        const extKey = eff.key.slice(4);
+        ext[extKey] = (ext[extKey] ?? 0) + delta;
+      } else {
         applyStatDelta(stats, eff.key, delta);
       }
     }
@@ -1094,6 +1101,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     equippedCardIds,
     EXPANDED_CARD_CATALOG,
     Boolean(input.expandedContent),
+    ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
   );
 
   const loadout: BattleLoadoutSummary = {

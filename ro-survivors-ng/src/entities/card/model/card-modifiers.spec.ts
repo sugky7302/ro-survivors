@@ -9,6 +9,8 @@ import {
   type CardDefenseModifier,
   type ExpandedCardDefinition,
 } from './card-modifiers';
+import { getOriginalCardExpandedStatusInflicts } from './card.rules';
+import { EXPANDED_CARD_CATALOG, ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS } from './data/expanded-cards.data';
 
 describe('擴充卡片種族／屬性／體型傷害倍率（RO 同類相加、不同類相乘）', () => {
   it('沒有擴充卡片、沒有目標或條件不符時倍率皆為 1', () => {
@@ -227,5 +229,37 @@ describe('collectExpandedCardModifiers 擴充卡片收集與開關隔離', () =>
 
     const disabled = collectExpandedCardStatusInflictors([99010, 99011], statusCatalog, false);
     expect(disabled).toEqual([]);
+  });
+
+  it('擴充模式開啟時為原作 #4024 浮游生物卡片賦予 5% 睡眠詞綴，關閉時維持空陣列', () => {
+    expect(ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS[4024]).toEqual([
+      {
+        statusId: 'sleep',
+        chance: 0.05,
+        expanded: true,
+        text: '+5% de probabilidad de dormir al golpear',
+      },
+    ]);
+    expect(getOriginalCardExpandedStatusInflicts(4024, true)).toHaveLength(1);
+    expect(getOriginalCardExpandedStatusInflicts(4024, false)).toEqual([]);
+    expect(getOriginalCardExpandedStatusInflicts(4001, true)).toEqual([]);
+
+    const collected = collectExpandedCardStatusInflictors(
+      [4024, 4024, 4001, null],
+      EXPANDED_CARD_CATALOG,
+      true,
+      ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
+    );
+    expect(collected).toHaveLength(2);
+    expect(collected.every((entry) => entry.statusId === 'sleep' && entry.chance === 0.05)).toBe(true);
+
+    expect(
+      collectExpandedCardStatusInflictors(
+        [4024, 4024],
+        EXPANDED_CARD_CATALOG,
+        false,
+        ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
+      ),
+    ).toEqual([]);
   });
 });

@@ -21,6 +21,7 @@ import {
   shouldCountMonsterKill,
 } from '@entities/monster';
 import { PET_CATALOG } from '@entities/pet';
+import { EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
 import type { RunItemSnapshot, RunPlayerStatusSnapshot, RunSnapshotV1 } from '@entities/run-session';
 import { captureRunSnapshot, festivalBallsFromSnapshot, restoreRunSnapshot } from '@entities/run-session';
 import { getStageMaxLevel } from '@entities/stage';
@@ -405,6 +406,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }[] = [];
   /** 擴充模式：硬控結束或受擊解除後的同狀態免疫倒數（ms）。 */
   private playerStatusImmunityMs: Partial<Record<ExpandedStatusId, number>> = {};
+  /** 擴充模式（E4）：本局天地樹果釀是否已觸發（每局一次）。 */
+  private yggdrasilBrewUsed = false;
 
   // 選卡與成就 perk 剩餘次數
   private perksLeft: Record<PerkId, number> = {
@@ -527,6 +530,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.buffs = [];
     this.playerStatuses = [];
     this.playerStatusImmunityMs = {};
+    this.yggdrasilBrewUsed = false;
 
     this.banishedIds.clear();
     this.focusedIds.clear();
@@ -1044,6 +1048,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
             ) as Partial<Record<ExpandedStatusId, number>>,
           }
         : {}),
+      ...(this.expandedContent && this.yggdrasilBrewUsed ? { yggdrasilBrewUsed: true } : {}),
     };
 
     const loot: BattleLootLedger = {
@@ -1644,6 +1649,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
               ),
             }
           : {}),
+        ...(this.expandedContent && this.yggdrasilBrewUsed ? { yggdrasilBrewUsed: 1 as const } : {}),
         perks: {
           left: { ...this.perksLeft },
           banished: [...this.banishedIds],
@@ -1916,9 +1922,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.recomputeStats(false);
     this.hp = Math.max(1, Math.min(this.stats.maxHp, snap.hp ?? this.stats.maxHp));
 
-    // 擴充模式：還原玩家異常狀態與硬控免疫倒數
+    // 擴充模式：還原玩家異常狀態、硬控免疫倒數與天地樹果釀觸發狀態
     this.playerStatuses = [];
     this.playerStatusImmunityMs = {};
+    this.yggdrasilBrewUsed = this.expandedContent && snap.yggdrasilBrewUsed === 1;
     if (this.expandedContent) {
       const validIds = new Set<string>(EXPANDED_STATUS_IDS);
       if (Array.isArray(snap.playerStatuses)) {
@@ -2211,13 +2218,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
       my /= len;
     }
 
+    const slowResistHalf =
+      this.expandedContent && (this.derived.ext['slowResistHalf'] ?? 0) > 0;
+    const effectiveBuffSlow = slowResistHalf ? buffs.slow * 0.5 : buffs.slow;
+    const effectiveStatusMoveMult = statusMods
+      ? slowResistHalf
+        ? 1 - (1 - statusMods.moveSpeedMult) * 0.5
+        : statusMods.moveSpeedMult
+      : 1;
+
     const speed =
       this.playerBaseSpeed *
       MOVE_SPEED_SCALE *
       this.stats.speedMult *
       (1 + buffs.speed) *
-      Math.max(0.25, 1 - buffs.slow) *
-      (statusMods ? statusMods.moveSpeedMult : 1);
+      Math.max(0.25, 1 - effectiveBuffSlow) *
+      effectiveStatusMoveMult;
 
     this.playerVx = mx * speed;
     this.playerVy = my * speed;
@@ -3633,23 +3649,33 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     if (this.playerStatuses.length === 0) return;
+    const dotReduction = Math.min(0.75, Math.max(0, this.derived.ext['statusDotReduction'] ?? 0));
     const nextList: typeof this.playerStatuses = [];
     for (const active of this.playerStatuses) {
       const tick = tickActiveStatus(active, dtSec, this.hp, this.stats.maxHp);
       if (tick.damage > 0) {
-        this.hp = tick.nextHp;
+        const isReducedDot =
+          dotReduction > 0 &&
+          (active.id === 'poison' || active.id === 'bleed' || active.id === 'petrify');
+        const appliedDmg = isReducedDot
+          ? Math.min(tick.damage, Math.max(1, Math.round(tick.damage * (1 - dotReduction))))
+          : tick.damage;
+        this.hp = isReducedDot ? Math.max(tick.nextHp, this.hp - appliedDmg) : tick.nextHp;
         this.hitFlashMs = 150;
         this.events.push({
           type: 'damage',
           x: this.playerX,
           y: this.playerY,
-          amount: tick.damage,
+          amount: appliedDmg,
           crit: false,
           isPlayerTarget: true,
           skillId: `status_${active.id}`,
         });
         if (this.hp <= 0) {
           this.handlePlayerDeath(buffs);
+          return;
+        }
+        if (this.tryTriggerYggdrasilBrew()) {
           return;
         }
       }
@@ -3731,12 +3757,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const existingEntry = this.playerStatuses.find((s) => s.id === attack.statusId) ?? null;
     const currentMods = this.getPlayerStatusModifiers();
     const effectiveLuk = currentMods?.lukOverride ?? this.stats.luk;
+    const bonusResist = Math.min(0.8, Math.max(0, this.derived.ext['statusResist'] ?? 0));
+    const baseChance = attack.chance * (1 - bonusResist);
+    const baseDurationSec =
+      bonusResist > 0
+        ? getExpandedStatus(attack.statusId).baseDurationSec * (1 - bonusResist)
+        : undefined;
 
     const result = evaluateStatusApplication({
       statusId: attack.statusId,
       direction: 'monster_to_player',
       expandedContent: true,
-      baseChance: attack.chance,
+      baseChance,
+      baseDurationSec,
       targetStats: {
         vit: this.stats.vit,
         int: this.stats.int,
@@ -3763,6 +3796,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** E4 天地樹果釀：每局一次，HP 降至 <= 20% MaxHP 時回復指定比例 MaxHP 並清除所有擴充異常狀態。 */
+  private tryTriggerYggdrasilBrew(): boolean {
+    if (!this.expandedContent || this.dead || this.yggdrasilBrewUsed) return false;
+    if (this.hp <= 0 || this.hp > this.stats.maxHp * 0.2) return false;
+    const healRatio = Math.min(0.8, Math.max(0, this.derived.ext['yggdrasilBrewHeal'] ?? 0));
+    if (healRatio <= 0) return false;
+
+    this.yggdrasilBrewUsed = true;
+    this.playerStatuses = [];
+    this.healPlayer(Math.max(1, Math.round(this.stats.maxHp * healRatio)), true);
+    return true;
+  }
+
   private hurtPlayer(
     rawDamage: number,
     attacker: RuntimeMonster | undefined,
@@ -3781,8 +3827,30 @@ export class DefaultBattleSimulator implements BattleSimulator {
     );
     const attackerCurseMult =
       this.expandedContent && attacker && attacker.statuses.curseMs > 0 ? 0.75 : 1;
+    let elem4Mult = 1;
+    const attackerDefId = attacker?.defId ?? attackerDefIdOverride;
+    if (this.expandedContent && !trueDamage && attackerDefId) {
+      const elem4Red = Math.min(0.6, Math.max(0, this.derived.ext['elem4Reduction'] ?? 0));
+      if (elem4Red > 0) {
+        const attrs =
+          getMonsterAttributes(attackerDefId) ?? getOriginalMonsterAttributes(attackerDefId);
+        if (
+          attrs &&
+          (attrs.element === 'water' ||
+            attrs.element === 'fire' ||
+            attrs.element === 'wind' ||
+            attrs.element === 'earth')
+        ) {
+          elem4Mult = 1 - elem4Red;
+        }
+      }
+    }
     const effectiveRawDamage =
-      rawDamage * (this.isInsideYggdrasil() ? 0.85 : 1) * attackerCurseMult * (incomingCrit ? 1.5 : 1);
+      rawDamage *
+      (this.isInsideYggdrasil() ? 0.85 : 1) *
+      attackerCurseMult *
+      elem4Mult *
+      (incomingCrit ? 1.5 : 1);
     const effectiveStats = statusMods
       ? {
           ...this.stats,
@@ -3904,6 +3972,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (sourceDefId) {
         this.tryInflictPlayerStatus(sourceDefId);
       }
+    }
+
+    if (hpDamage > 0 && this.hp > 0) {
+      this.tryTriggerYggdrasilBrew();
     }
   }
 
@@ -4156,6 +4228,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       banishedIds: this.banishedIds,
       focusedIds: this.focusedIds,
       occupiedSlots: this.runItemSlots,
+      expandedContent: this.expandedContent,
       rng: this.rng,
     });
   }
@@ -4220,7 +4293,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       }
       case 'run_item': {
         const val = choice.amount ?? 0.1;
-        const spec = RUN_ITEM_SPECS[choice.targetId];
+        const spec =
+          RUN_ITEM_SPECS[choice.targetId] ??
+          (this.expandedContent ? EXPANDED_RUN_ITEM_SPECS[choice.targetId] : undefined);
         const slotId = this.resolveRunItemSlot(spec?.slot ?? choice.descriptionKey, choice.targetId);
         if (slotId) {
           this.chooseRunItem(slotId, choice.targetId, val, choice.rarity);
@@ -4305,7 +4380,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     ) {
       return slotOrKey;
     }
-    const spec = RUN_ITEM_SPECS[itemId];
+    const spec =
+      RUN_ITEM_SPECS[itemId] ?? (this.expandedContent ? EXPANDED_RUN_ITEM_SPECS[itemId] : undefined);
     return spec ? spec.slot : null;
   }
 
@@ -4313,7 +4389,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const skillSlot = this.runItemSlots.get('skill');
     if (skillSlot) return skillSlot;
     const deitySlot = this.runItemSlots.get('deity');
-    return deitySlot && !RUN_ITEM_SPECS[deitySlot.item] ? deitySlot : undefined;
+    return deitySlot && !RUN_ITEM_SPECS[deitySlot.item] && !EXPANDED_RUN_ITEM_SPECS[deitySlot.item]
+      ? deitySlot
+      : undefined;
   }
 
   private deityRankFor(skillId: string): number {
