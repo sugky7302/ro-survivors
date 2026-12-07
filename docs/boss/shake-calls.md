@@ -4,7 +4,7 @@
 
 分類 a 為招式與震動都有對應。分類 b 為招式已有對應，缺少震動。分類 c 為缺少觸發震動的分段，包含已有其他版本的技能及原作未使用的分支。
 
-共 58 處 a、0 處 b、11 處 c。分類 c 包含 1 個原作未使用的頭目分支、3 處劇情過場及 7 處玩家技能。已登記的頭目招式與交戰機制在這份清單內都有對應震動。表內 TypeScript 檔案路徑以 `ro-survivors-ng/src/pages/battle/model/` 為基準。頭目函式位於 `boss-attacks/`。
+第 160 批更新後，共 66 處 a、0 處 b、3 處 c。分類 c 包含 1 個原作未使用的頭目分支及 2 處精銳戰過場。清單中的玩家技能均已有對應震動。表內 TypeScript 檔案路徑以 `ro-survivors-ng/src/pages/battle/model/` 為基準。頭目函式位於 `boss-attacks/`。
 
 ### `main-B5fPZH1M.js`
 
@@ -53,34 +53,34 @@
 | 383916 | `XF`，`c.shake(.2,4)` | Goblin King Furia del rey。只在第一段觸發。 | a | `goblin-attacks.ts` 的 `kingFury`。 | 已接上 Furia del rey（第 134 批）。首道電圈生成時震動 200 ms、幅度 4。 |
 | 398844 | `Bg`，`a.shake(.15,3)` | 薩滿直線攻擊。只在帶聲旗標時觸發。 | a | `geffen-attacks.ts` 的 `t3KoboldCombo`。`goblin-attacks.ts` 的 `goblinCharge`、`royalGuard`。`shaman-attacks.ts` 的 `shamanGrid`。 | 已接上三種 Kobold 共用的 Asalto combinado（第 129 批）。只在第一邊的第一條斬線結算時觸發 150 ms、幅度 3。 第 134 批加入 Carga goblin 有聲路徑與 Guardia real 每組第一條路徑。 第 145 批接上薩滿 Rejilla chamánica 每組首條斬線的震動。 |
 | 515413 | `I8 > wedding`，`t.shake(.3,5)` | 婚禮過場的國王受擊。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.playWeddingOrcCue`。 | 第 145 批接上單次婚禮打擊。震動 300 ms、幅度 5。 |
-| 518854 | `I8 > highOrc`，`t.shake(.35,6)` | High Orc 對決過場的受擊。 | c | `story/story-controller.ts` 的 `StoryController.advance` 接到 `battle-simulator.ts` 的 `DefaultBattleSimulator.spawnStoryBoss`。 | 現有對話結束後開始 High Orc 戰鬥。過場的受擊段缺少演出。 |
-| 525147 | `I8 > eliteFight`，`n.shake(.25,4)` | 精銳戰過場的第一段衝擊。 | c | `story/story-controller.ts` 的 `StoryController.advance`（劇情入口）。 | 精銳戰過場的首段衝擊缺少演出。 |
-| 525902 | `I8 > eliteFight`，`n.shake(.5,8)` | 精銳戰過場的隕石和末段攻擊。 | c | `story/story-controller.ts` 的 `StoryController.advance`（劇情入口）。 | 精銳戰過場的隕石及末段攻擊缺少演出。 |
+| 518854 | `I8 > highOrc`，`t.shake(.35,6)` | High Orc 對決過場的受擊。 | a | `story/story-controller.ts` 的 `StoryController.tick` 接到 `battle-simulator.ts` 的 `DefaultBattleSimulator.playStoryHighOrcCue`。 | 第 160 批接上。於現有 High Orc 對話後播放攻擊姿勢，300 ms 後震動 350 ms、幅度 6。受擊演出 500 ms 後續接對話與實戰。 |
+| 525147 | `I8 > eliteFight`，`n.shake(.25,4)` | 精銳戰過場的第一段衝擊。 | c | `story/story-controller.ts` 的 `StoryController.advance`（劇情入口）。 | 現有劇情在精銳抵達對話後進入玩家實戰。缺少護衛演員與反擊分段。 |
+| 525902 | `I8 > eliteFight`，`n.shake(.5,8)` | 精銳戰過場的隕石和末段攻擊。 | c | `story/story-controller.ts` 的 `StoryController.advance`（劇情入口）。 | 原作於隕石、Magnus 及 Signum 合擊後演出 High Orc 倒地。現有劇情由玩家實戰決定敗亡，缺少精銳合擊分段。 |
 | 580688 | `Co > meteorRain`，`this.shake(.15,4)` | 逾時流星實際落地。命中檢查前觸發。 | a | `wave-spawner.ts` 的 `tickWaveSpawner`。`battle-simulator.ts` 的 `DefaultBattleSimulator.step` 提供 `onMeteorImpact`。 | 第 105 批補上。使用 `onMeteorImpact`。 |
 | 620705 | `Co > chainProvoked`，`this.shake(.12,2)` | 神祇 Provoke 開始拉近非頭目目標。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.chainProvoked`。 | 第 105 批補上。使用 `chainProvoked` 的非頭目拉近。 |
 | 625615 | `Co > updateBastion`，`this.shake(.2,5)` | Endure 的 Bastion 到期或吸收耗盡後爆發。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.burstBastion`。 | 第 105 批補上。使用 `burstBastion`。 |
-| 650315 | `Co > dragCarried`，`this.shake(.16,3+Math.min(r,6))` | 拖曳投射物結束，依被拖曳敵人數 r 計算幅度。 | c | `battle-simulator.ts` 的 `DefaultBattleSimulator.updateProjectiles`（投射物更新）。 | 缺少拖曳乘載及終段結算。 |
-| 651180 | `Co > vortexCarry`，`this.shake(.2,5)` | Arrow Repel 渦旋投射物結束時爆發。 | c | `battle-simulator.ts` 的 `DefaultBattleSimulator.updateProjectiles`（投射物更新）。 | 缺少 Arrow Repel 渦流乘載及終段爆發。 |
+| 650315 | `Co > dragCarried`，`this.shake(.16,3+Math.min(r,6))` | 拖曳投射物結束，依被拖曳敵人數 r 計算幅度。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.updateProjectileCarry`。 | 第 160 批接上 Shield Bash 的 Apisonadora。終段僅結算仍存活的乘載目標，震動 160 ms、幅度 3 + min(乘載數, 6)。 |
+| 651180 | `Co > vortexCarry`，`this.shake(.2,5)` | Arrow Repel 渦旋投射物結束時爆發。 | a | `skill-deity.ts` 的 `computeSkillDeityMod`，以及 `battle-simulator.ts` 的 `DefaultBattleSimulator.updateProjectileCarry`。 | 第 160 批接上神祇 Arrow Repel。渦流移動上限為 600，終段震動 200 ms、幅度 5。終段爆發最多命中 8 個目標。 |
 
 ### `soul_linker-JI7_ZzFw.js`
 
 | 位元組偏移 | 所在函式與呼叫 | 原作觸發點 | 分類 | 新版檔案與函式 | 稽核結果 |
 |---:|---|---|---|---|---|
 | 2589296 | `ZE`，`t.shake(.18,3)` | Demoralizing Shout 與神祇 Crazy Uproar 的喊聲震波。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitSkillCast`。 | 第 105 批補上。使用成功施放事件。 |
-| 2602471 | `QG > update`，`t.shake(.12,3)` | Vending 機器落地，開始引誘。 | c | `battle-simulator.ts` 的 `DefaultBattleSimulator.startDeityVending`、`updateDeityVending`。 | 神祇版已有落地與震動。基礎版的週期傷害區缺少機器落地與引誘分段。 |
+| 2602471 | `QG > update`，`t.shake(.12,3)` | Vending 機器落地，開始引誘。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.startVending`、`advanceVending`。 | 第 160 批接上基礎版及神祇版的共用落地。施放 260 ms 後開始引誘，震動 120 ms、幅度 3。 |
 | 2836217 | `g8`，`t.shake(.3,6)` | Magnum Break 命中波段。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitFx` 與 `SKILL_EFFECT_SHAKES.fx_magnum`。 | 第 105 批補上。使用 `fx_magnum`。 |
-| 2848754 | `V8`，`t.shake(.3,5)` | Bash 的 slam。原作 `mod.cone > 0` 分支呼叫。 | c | `skill-executor.ts` 的 `executeActiveSkill`（Bash 濺射）。 | 缺少以 mod.cone > 0 為條件的獨立 slam 落點。 |
+| 2848754 | `V8`，`t.shake(.3,5)` | Bash 的 slam。原作 `mod.cone > 0` 分支呼叫。 | a | `skill-executor.ts` 的 `executeActiveSkill`，由 `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 依 `fx_bash_slam` 送出。 | 第 160 批接上 Bash demoledor 天賦。以被擊中的敵人為中心執行重擊，震動 300 ms、幅度 5。 |
 | 2879468 | `vQ`，`t.shake(.15,3)` | 冰爆天賦的碎冰。原作依特效容量與 120 ms 間隔節流。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildTalentHookHost` 內的 `emitFx`。 | 第 105 批補上。使用 `fx_ice_burst` 並保留 120 ms 間隔。 |
 | 2879510 | `R7`，`t.shake(.3,5)` | 神祇 Thunderstorm 結束後的 Lord of Vermilion。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitFx` 與 `SKILL_EFFECT_SHAKES.fx_lord_of_vermilion`。 | 第 105 批補上。使用 `fx_lord_of_vermilion`。 |
-| 2910904 | `pT`，`e.shake(.08,2)` | 線型箭束生成。神祇 Double Strafe 與基礎及神祇 Retreat 呼叫。 | c | `skill-deity-effects.ts` 的 `fireDeityLine`；`battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitFx`。 | 神祇 Double Strafe 與神祇 Retreat 已有震動。基礎 Retreat 缺少後撤落地射擊。原作 @2811265 無條件執行 shotFx，神祇旗標只影響 onLand 的額外效果（@2982932）。 |
+| 2910904 | `pT`，`e.shake(.08,2)` | 線型箭束生成。神祇 Double Strafe 與基礎及神祇 Retreat 呼叫。 | a | `skill-deity-effects.ts` 的 `fireDeityLine`，由 `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 依射擊特效送出。 | 第 160 批接上基礎 Retreat。基礎版及神祇版都在後撤 200 ms 結束時射擊。該兩版與神祇 Double Strafe 共用 80 ms、幅度 2 的射擊震動。 |
 | 2949416 | `IW`，`t.shake(.15,4)` | Holy Smite 命中。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitFx` 與 `SKILL_EFFECT_SHAKES.fx_holy_smite`。 | 第 105 批補上。使用 `fx_holy_smite`。 |
 | 2972051 | `Ye("shield_bash") > model > launch`，`e.shake(.18,6)` | Shield Bash 第 0 發盾牌發射。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitSkillCast`。 | 第 105 批補上。每次成功施放只震動一次。 |
 | 2972135 | `Ye("shield_bash") > model > end`，`e.shake(.12,4)` | Shield Bash 第 0 發盾牌銷毀。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.updateProjectiles`，使用 `shakeOnShieldEnd`。 | 第 105 批補上。首發盾牌到期或因碰撞消耗時震動。 |
-| 2984659 | `p9`，`t.shake(.18,5)` | Arcane Shot 天賦 Convergencia elemental。原作只在拉動結束且存活目標燃燒時爆發。 | c | `battle-simulator.ts` 的 `DefaultBattleSimulator.arcanePull`。 | 缺少 Arcane Shot 拉動結束時，存活且燃燒的目標觸發 Convergencia elemental 的天賦爆發。 |
+| 2984659 | `p9`，`t.shake(.18,5)` | Arcane Shot 天賦 Convergencia elemental。原作只在拉動結束且存活目標燃燒時爆發。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.arcanePull`、`burstElementalConvergence`。 | 第 160 批接上。拉動 260 ms 結束時，如果天賦已啟用且有存活的燃燒目標，立即產生爆發。震動 180 ms、幅度 5。 |
 | 3011066 | `Ye("cart_revolution") > e > fx`，`a.shake(.14,4)` | Cart Revolution 首次落地。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitFx` 與 `SKILL_EFFECT_SHAKES.fx_cart_revolution`。 | 第 105 批補上。使用 `fx_cart_revolution`。 |
 | 3013134 | `Ye("enlarge_weight") > e`，`a.shake(.2,6)` | Enlarge Weight Limit 的低血量防守施放。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitSkillCast`。 | 第 105 批補上。使用成功施放事件。 |
 | 3016667 | `U9`，`t.shake(.16,5)` | 神祇 Cart Rush 的 Estampida 落地。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitFx` 與 `SKILL_EFFECT_SHAKES.fx_stampede`。 | 第 105 批補上。使用 `fx_stampede`。 |
-| 3019356 | `Ye("vending")`，`e.shake(.18,5)` | Vending 結束爆炸。 | c | `battle-simulator.ts` 的 `DefaultBattleSimulator.updateDeityVending`。 | 神祇版已有終段爆炸與震動。基礎版的週期傷害區缺少終段爆炸。 |
+| 3019356 | `Ye("vending")`，`e.shake(.18,5)` | Vending 結束爆炸。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.advanceVending`。 | 第 160 批接上基礎版及神祇版的共用終段。機器到期時爆炸，震動 180 ms、幅度 5。 |
 | 3197660 | `Ae("combo_finish") > fx`，`e.shake(.15,4)` | Combo Finish 命中。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitFx` 與 `SKILL_EFFECT_SHAKES.fx_combo_finish`。 | 第 105 批補上。使用 `fx_combo_finish`。 |
 | 3198530 | `Ae("asura_strike") > fx`，`e.shake(.3,8)` | Asura Strike 命中。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitFx` 與 `SKILL_EFFECT_SHAKES.fx_asura_strike`。 | 第 105 批補上。使用 `fx_asura_strike`。 |
 | 3227803 | `Ae("rush_quake") > fx`，`e.shake(.25,6)` | Rush Quake 命中。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.buildSkillHost` 內的 `emitFx` 與 `SKILL_EFFECT_SHAKES.fx_rush_quake`。 | 第 105 批補上。使用 `fx_rush_quake`。 |

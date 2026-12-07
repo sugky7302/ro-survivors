@@ -58,7 +58,7 @@ import {
 } from './skill-deity';
 
 import { bounceThrowStone, hitDeityArea } from './skill-deity-effects';
-import type { DeityDash, DeityVending, SkillPoint } from './skill-execution-host';
+import type { DeityDash, Vending, SkillPoint } from './skill-execution-host';
 import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
 import {
   FESTIVAL_RARE_BOSS, FESTIVAL_RITUAL_MS, festivalRareAtStart, restoreFestivalRare, startFestivalRitual,
@@ -221,6 +221,12 @@ interface RuntimeBuff {
   stacks: number;
 }
 
+interface ProjectileCarry {
+  readonly kind: 'drag' | 'vortex';
+  readonly multiplier: number;
+  readonly targets: Map<RuntimeMonster, { x: number; y: number }>;
+}
+
 interface RuntimeProjectile {
   readonly id: number;
   readonly skillId: string;
@@ -241,6 +247,7 @@ interface RuntimeProjectile {
   readonly hitFlags?: SkillHitFlags;
   readonly returning?: boolean;
   readonly hitIds: Set<number>;
+  readonly carry?: ProjectileCarry;
   shakeOnShieldEnd?: boolean;
 }
 
@@ -275,11 +282,15 @@ interface ActiveBastion {
   expiresMs: number;
 }
 
-interface ActiveDeityVending {
-  readonly skill: DeityVending;
+const VENDING_LANDING_MS = 260;
+
+interface ActiveVending {
+  readonly id: number;
+  readonly startedMs: number;
+  readonly skill: Vending;
   readonly activeMs: number;
   readonly expiresMs: number;
-  targets: Set<number>;
+  readonly targets: Set<number>;
   refreshTargetsMs: number;
   nextBossShotMs: number;
   nextMeleeShotMs: number;
@@ -303,6 +314,7 @@ interface ScheduledAction {
 /** 原作 soul_linker：在技能效果發生時觸發，包含延遲命中與神祇效果。 */
 const SKILL_EFFECT_SHAKES: Readonly<Record<string, readonly [durationMs: number, magnitude: number] | undefined>> = {
   fx_magnum: [300, 6],
+  fx_bash_slam: [300, 5],
   fx_lord_of_vermilion: [300, 5],
   fx_sharp_shooting: [80, 2],
   fx_retreat_shot: [80, 2],
@@ -436,7 +448,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private bastion: ActiveBastion | null = null;
   private yggdrasil: (SkillPoint & { readonly expiresMs: number }) | null = null;
   private deityDash: { readonly effect: DeityDash; ageMs: number } | null = null;
-  private deityVending: ActiveDeityVending | null = null;
+  private vending: ActiveVending | null = null;
+  private vendingMachines: ActiveVending[] = [];
 
   // 連擊、擊殺與戰利品
   private combo: MutableComboState = createComboState();
@@ -549,7 +562,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.bastion = null;
     this.yggdrasil = null;
     this.deityDash = null;
-    this.deityVending = null;
+    this.vending = null;
+    this.vendingMachines = [];
     this.ruwachHealUntil = 0;
     this.ruwachHealCount = 0;
 
@@ -889,8 +903,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       isBossObject: (monster) =>
         monster.defId === 'kobold_runner' || monster.defId === 'kobold_banner' || monster.defId === 'argiope_egg',
       getDecoy: (monster) => {
-        const vending = this.deityVending;
-        return vending?.targets.has(monster.id) ? { x: vending.skill.x, y: vending.skill.y, speed: 1.4 } : undefined;
+        const vending = this.vending;
+        return vending?.targets.has(monster.id) ? { x: vending.skill.x, y: vending.skill.y, speed: vending.skill.deity ? 1.4 : 1 } : undefined;
       },
       onDecoyHit: () => this.vendingMeleeHit(),
       onMonsterMeleeHit: (monster) => {
@@ -1071,6 +1085,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
       mapBounds: this.mapBounds,
       player,
       ...(this.storyActor && { storyActor: this.storyActor }),
+      ...(this.vendingMachines.length > 0 && {
+        vendingMachines: this.vendingMachines.map(({ id, startedMs, skill, expiresMs }) => ({
+          id, x: skill.x, y: skill.y, radius: skill.lureRadius, deity: skill.deity,
+          ageMs: this.elapsedMs - startedMs, remainingMs: Math.max(0, expiresMs - this.elapsedMs),
+          fallProgress: Math.min(1, (this.elapsedMs - startedMs) / VENDING_LANDING_MS),
+        })),
+      }),
       monsters: this.monsters.map((monster) => {
         const state = toPublicMonsterState(monster);
         const attack = this.bossAttacks.view(monster, this.elapsedMs);
@@ -1466,10 +1487,35 @@ export class DefaultBattleSimulator implements BattleSimulator {
       return this.getState();
     }
     if (boss && (boss.tier === 'mini' || boss.tier === 'mvp')) {
+      if (boss.defId === 'high_orc') this.storyActor = undefined;
       const health = STORY_BOSS_HP[id];
       if (health) boss.maxHp = boss.hp = health;
       this.monsters.push(boss);
       this.events.push({ type: 'boss_announce', defId: id, tier: boss.tier, x, y });
+    }
+    return this.getState();
+  }
+
+  /** main I8.highOrc @518854：過場打擊只播放演出，實戰從後續對話結束開始。 */
+  playStoryHighOrcCue(phase: 'windup' | 'impact', x: number, y: number): BattleState {
+    if (!this.config.isStory || this.waveState.script.stageId !== 'prt_castle' || this.summary) return this.getState();
+    if (phase === 'windup') {
+      const { script } = this.waveState;
+      const actor = createRuntimeMonster({
+        id: this.nextEntityId++, defId: 'high_orc', x, y, elapsedSec: this.elapsedMs / 1000,
+        difficulty: this.difficulty, stageTier: script.stageTier, gemExpMult: script.gemExpMult, elite: false,
+      });
+      if (actor) {
+        actor.facingX = Math.sign(this.playerX - x) || 1;
+        this.storyActor = { ...toPublicMonsterState(actor), bossAttackAnimMs: 0 };
+      }
+    } else if (this.storyActor?.defId === 'high_orc' && this.storyActor.bossAttackAnimMs !== undefined) {
+      this.storyActor = { ...this.storyActor, bossAttackAnimMs: undefined };
+      this.events.push(
+        { type: 'fx', x, y, radius: 38, fx: 'fx_high_orc_impact', strKey: 'fx_high_orc_impact' },
+        { type: 'sfx', sound: 'ef_magnumbreak', volume: 0.7 },
+      );
+      this.emitShake(350, 6);
     }
     return this.getState();
   }
@@ -2335,10 +2381,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.yggdrasil = { x: this.playerX, y: this.playerY, expiresMs: this.elapsedMs + durationMs };
         this.events.push({ type: 'fx', x: this.playerX, y: this.playerY, radius: 110, fx: 'fx_yggdrasil', durationMs });
       },
-      applyArcanePull: (target, radius, mark) => this.arcanePull(target, radius, mark),
-      startDeityVending: (effect) => this.startDeityVending(effect),
+      applyArcanePull: (target, radius, mark, power) => this.arcanePull(target, radius, mark, power),
+      startVending: (effect) => this.startVending(effect),
       // 原作 Vending 把機器運作時間寫入 cdExtra。
-      extraSkillCooldownMs: (id) => id === 'vending' ? this.deityVending?.skill.durationMs ?? 0 : 0,
+      extraSkillCooldownMs: (id) => id === 'vending' ? this.vendingMachines.at(-1)?.skill.durationMs ?? 0 : 0,
       readPlayerPosition: () => ({ x: this.playerX, y: this.playerY }),
       readBuff: (id) => this.buffs.find((buff) => buff.id === id)?.value ?? 0,
       spendBuff: (id) => this.spendBuff(id),
@@ -2378,6 +2424,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
       },
 
       spawnProjectile: (p) => {
+        const vortex = Number(p.hitFlags?.['vortex'] ?? 0);
+        const drag = Number(p.hitFlags?.['drag'] ?? 0);
+        // 原作 main Co.vortexGather。渦流最多移動 600 單位。
+        const ttlMs = vortex > 0 ? Math.min(p.ttlMs, 600_000 / Math.hypot(p.vx, p.vy)) : p.ttlMs;
+        const carry: ProjectileCarry | undefined = vortex > 0 || drag > 0
+          ? { kind: vortex > 0 ? 'vortex' : 'drag', multiplier: vortex || drag, targets: new Map() }
+          : undefined;
         const projectile: RuntimeProjectile = {
           id: this.nextEntityId++,
           skillId: p.skillId,
@@ -2389,8 +2442,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
           vy: p.vy,
           radius: p.radius,
           pierceLeft: p.pierce,
-          ttlMs: p.ttlMs,
-          maxTtlMs: p.ttlMs,
+          ttlMs,
+          maxTtlMs: ttlMs,
+          carry,
           rawDamage: p.rawDamage,
           element: p.element,
           fx: p.fx,
@@ -2463,12 +2517,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
       },
       emitFx: (x, y, radius, fx, durationMs) => {
         this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+        if (fx === 'fx_bash_slam') this.events.push({
+          type: 'boss_area_fx', area: { kind: 'circle', x, y, radius }, style: 'charge',
+        });
         const shake = SKILL_EFFECT_SHAKES[fx];
         if (shake) this.emitShake(...shake);
       },
       emitSfx: (sound, volume) => {
         this.events.push({ type: 'sfx', sound, volume });
       },
+      emitAreaFx: (area, style) => this.events.push({ type: 'boss_area_fx', area, style }),
       scheduleAction: (delayMs, fn) => {
         this.scheduled.push({ delayMs, fn });
       },
@@ -2531,7 +2589,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   private updateDeityObjects(): void {
     if (this.bastion && this.bastion.expiresMs <= this.elapsedMs) this.burstBastion();
-    this.updateDeityVending();
+    this.updateVending();
   }
 
   /** main @624905：反擊為已吸收傷害的兩倍，最低為最大生命 10%。 */
@@ -2559,7 +2617,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   /** @2983938：以平方緩動靠近落點。完成拉動時附加易傷四秒。 */
-  private arcanePull(origin: { x: number; y: number }, radius: number, mark: number): void {
+  private arcanePull(origin: SkillPoint, radius: number, mark: number, power: number): void {
     const targets = this.findEnemiesInRadius(origin.x, origin.y, radius).filter((target) => !target.isBoss);
     this.events.push({ type: 'fx', x: origin.x, y: origin.y, radius, fx: 'fx_arcane_pull', durationMs: 260 });
     for (let step = 1; step <= 8; step++) {
@@ -2567,6 +2625,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.scheduled.push({
         delayMs: step * 260 / 8,
         fn: () => {
+          let burning = false;
           for (const target of targets) {
             const monster = this.monsters.find((candidate) => candidate.id === target.id && !candidate.dead);
             if (!monster) continue;
@@ -2579,35 +2638,64 @@ export class DefaultBattleSimulator implements BattleSimulator {
             monster.kx = monster.ky = 0;
             if (step === 8) {
               monster.statuses.stunMs = Math.max(monster.statuses.stunMs, 500);
-              monster.statuses.vulnMult = Math.max(monster.statuses.vulnMult, mark);
-              monster.statuses.vulnMs = Math.max(monster.statuses.vulnMs, 4000);
-              monster.statuses.markedMs = Math.max(monster.statuses.markedMs, 4000);
+              burning ||= monster.statuses.burnMs > 0;
+              if (mark > 0) {
+                monster.statuses.vulnMult = Math.max(monster.statuses.vulnMult, mark);
+                monster.statuses.vulnMs = Math.max(monster.statuses.vulnMs, 4000);
+                monster.statuses.markedMs = Math.max(monster.statuses.markedMs, 4000);
+              }
             }
           }
+          if (burning && queryTalentExt(this.derived, 'elemConverge') > 0) this.burstElementalConvergence(origin, power);
         },
       });
     }
   }
 
-  private startDeityVending(skill: DeityVending): void {
-    const activeMs = this.elapsedMs + 260;
-    this.deityVending = {
+  /** soul @2984595：拉動完成時的火焰爆發。 */
+  private burstElementalConvergence(center: SkillPoint, power: number): void {
+    const radius = 180 * this.stats.areaMult;
+    this.events.push(
+      { type: 'boss_area_fx', area: { kind: 'circle', ...center, radius }, style: 'blaze' },
+      { type: 'sfx', sound: 'ef_firehit', volume: 0.45, limit: 3 },
+    );
+    this.emitShake(180, 5);
+    const host = this.buildSkillHost(this.getBuffSnapshot());
+    hitDeityArea(host, {
+      ...center, radius, rawDamage: 45 * power, skillId: 'arcane_shot',
+      element: ACTIVE_SKILL_SPECS['arcane_shot']!.element,
+      hitFlags: { burn: 1.5, burnTime: 10, knock: 120 },
+    }, 'Convergencia elemental');
+  }
+
+  private startVending(skill: Vending): void {
+    const activeMs = this.elapsedMs + VENDING_LANDING_MS;
+    this.vendingMachines.push({
+      id: this.nextEntityId++, startedMs: this.elapsedMs,
       skill, activeMs, expiresMs: this.elapsedMs + skill.durationMs,
       targets: new Set(), refreshTargetsMs: activeMs, nextBossShotMs: activeMs, nextMeleeShotMs: activeMs,
-    };
+    });
     this.events.push({ type: 'fx', x: skill.x, y: skill.y, radius: skill.lureRadius,
       fx: 'fx_vending_clientele', durationMs: skill.durationMs });
   }
 
   /** @3017728、QG @2601502：引誘範圍與爆炸範圍各自計算。 */
-  private updateDeityVending(): void {
-    const vending = this.deityVending;
-    if (!vending) return;
+  private updateVending(): void {
+    if (!this.vendingMachines.length) return;
+    this.vendingMachines = this.vendingMachines.filter((machine) => this.advanceVending(machine));
+  }
+
+  private advanceVending(vending: ActiveVending): boolean {
     const { skill } = vending;
     if (this.elapsedMs >= vending.expiresMs) {
-      this.deityVending = null;
+      if (this.vending === vending) this.vending = null;
       const host = this.buildSkillHost(this.getBuffSnapshot());
       host.emitFx(skill.x, skill.y, skill.blastRadius, 'fx_vending_blast', 450);
+      this.events.push(
+        { type: 'boss_area_fx', area: { kind: 'circle', x: skill.x, y: skill.y, radius: skill.blastRadius }, style: 'gold_dash' },
+        { type: 'sfx', sound: 'ef_magnumbreak', volume: 0.5, limit: 2 },
+        { type: 'sfx', sound: 'ef_coin2', volume: 0.6, limit: 2 },
+      );
       this.emitShake(180, 5);
       for (const enemy of host.findEnemiesInRadius(skill.x, skill.y, skill.blastRadius)) {
         const distance = Math.hypot(enemy.x - skill.x, enemy.y - skill.y) / skill.blastRadius;
@@ -2618,31 +2706,46 @@ export class DefaultBattleSimulator implements BattleSimulator {
           fromX: skill.x, fromY: skill.y,
         });
       }
-      return;
+      return false;
     }
-    if (this.elapsedMs < vending.activeMs) return;
+    if (this.elapsedMs < vending.activeMs) return true;
     if (this.elapsedMs >= vending.refreshTargetsMs) {
-      if (vending.refreshTargetsMs === vending.activeMs) this.emitShake(120, 3);
+      if (vending.refreshTargetsMs === vending.activeMs) {
+        this.vending = vending;
+        this.events.push({ type: 'fx', x: skill.x, y: skill.y, radius: 70, fx: 'fx_vending_land', strKey: 'fx_vending_land' });
+        this.emitShake(120, 3);
+      }
       vending.refreshTargetsMs = this.elapsedMs + 250;
-      vending.targets = new Set(this.findEnemiesInRadius(skill.x, skill.y, skill.lureRadius)
-        .filter((enemy) => !enemy.isBoss)
-        .sort((a, b) => Math.hypot(a.x - skill.x, a.y - skill.y) - Math.hypot(b.x - skill.x, b.y - skill.y))
-        .slice(0, skill.targetCount).map((enemy) => enemy.id));
+      this.refreshVendingTargets(vending);
     }
     if (this.elapsedMs >= vending.nextBossShotMs) {
       vending.nextBossShotMs = this.elapsedMs + 500;
       this.fireVendingCapsules(vending, true);
     }
+    return true;
+  }
+
+  private refreshVendingTargets({ skill, targets }: ActiveVending): void {
+    for (const id of targets) {
+      if (!this.monsters.some((monster) => monster.id === id && !monster.dead)) targets.delete(id);
+    }
+    const vacancies = skill.targetCount - targets.size;
+    if (vacancies <= 0) return;
+    const recruits = this.findEnemiesInRadius(skill.x, skill.y, skill.lureRadius)
+      .filter((enemy) => !enemy.isBoss && !targets.has(enemy.id))
+      .sort((a, b) => Math.hypot(a.x - skill.x, a.y - skill.y) - Math.hypot(b.x - skill.x, b.y - skill.y))
+      .slice(0, vacancies);
+    for (const enemy of recruits) targets.add(enemy.id);
   }
 
   private vendingMeleeHit(): void {
-    const vending = this.deityVending;
+    const vending = this.vending;
     if (!vending || this.elapsedMs < vending.nextMeleeShotMs) return;
     vending.nextMeleeShotMs = this.elapsedMs + 350;
     this.fireVendingCapsules(vending, false);
   }
 
-  private fireVendingCapsules(vending: ActiveDeityVending, isBoss: boolean): void {
+  private fireVendingCapsules(vending: ActiveVending, isBoss: boolean): void {
     const { skill } = vending;
     const fire = (): void => {
       const candidates = this.findEnemiesInRadius(skill.x, skill.y, isBoss ? skill.lureRadius : 220)
@@ -2654,11 +2757,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const reach = isBoss ? distance : Math.max(distance, 90 + 50 * this.rng());
       const x = skill.x + Math.cos(angle) * reach;
       const y = skill.y + Math.sin(angle) * reach;
-      this.events.push({ type: 'fx', x, y, radius: 55, fx: 'fx_vending_capsule', durationMs: 720 });
+      this.events.push(
+        { type: 'fx', x, y, radius: 55, fx: 'fx_vending_capsule', durationMs: 720 },
+        { type: 'sfx', sound: 'ef_coin', volume: 0.3, limit: 3 },
+      );
       this.scheduled.push({
         delayMs: 720,
         fn: () => {
           const host = this.buildSkillHost(this.getBuffSnapshot());
+          this.events.push(
+            { type: 'fx', x, y, radius: 55, fx: 'fx_vending_capsule_impact', strKey: 'fx_vending_capsule_impact' },
+            { type: 'sfx', sound: 'ef_hit2', volume: 0.3, limit: 3 },
+          );
           for (const enemy of host.findEnemiesInRadius(x, y, 55)) {
             if (skill.marked) host.applyVendMark?.(enemy.id, 10);
             host.dealDirectDamage({
@@ -3507,11 +3617,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private updateProjectiles(dtSec: number, dtMs: number): void {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i]!;
+      const oldX = p.x;
+      const oldY = p.y;
+      const travelSec = p.carry ? Math.max(0, Math.min(dtSec, p.ttlMs / 1000)) : dtSec;
       p.ttlMs -= dtMs;
-      p.x += p.vx * dtSec;
-      p.y += p.vy * dtSec;
+      p.x += p.vx * travelSec;
+      p.y += p.vy * travelSec;
 
-      if (p.ttlMs <= 0) {
+      if (p.ttlMs <= 0 && !p.carry) {
         if (p.shakeOnShieldEnd) this.emitShake(120, 4);
         this.projectiles.splice(i, 1);
         continue;
@@ -3534,36 +3647,110 @@ export class DefaultBattleSimulator implements BattleSimulator {
         continue;
       }
 
-      // 玩家投射物碰撞怪物
+      // 玩家投射物碰撞怪物。拖曳投射物沿本次移動的線段取樣。
       let consumed = false;
+      const moveX = p.x - oldX;
+      const moveY = p.y - oldY;
+      const moveSq = moveX ** 2 + moveY ** 2;
       for (const m of this.monsters) {
         if (!this.canTargetMonster(m) || p.hitIds.has(m.id)) continue;
         const reach = p.radius + m.radius;
-        const dx = m.x - p.x;
-        const dy = m.y - p.y;
-        if (dx * dx + dy * dy <= reach * reach) {
-          p.hitIds.add(m.id);
-          this.damageMonsterWithPipeline({
-            monster: m,
-            rawDamage: p.rawDamage,
-            skillId: p.skillId,
-            isBasic: p.isBasic,
-            element: p.element,
-            hitFlags: p.hitFlags,
-            fromX: p.x,
-            fromY: p.y,
-          });
-          if (p.pierceLeft <= 0) {
-            consumed = true;
-            break;
-          }
-          p.pierceLeft -= 1;
+        const relative = p.carry && moveSq > 0
+          ? Math.max(0, Math.min(1, ((m.x - oldX) * moveX + (m.y - oldY) * moveY) / moveSq))
+          : 1;
+        const dx = m.x - (p.carry ? oldX + moveX * relative : p.x);
+        const dy = m.y - (p.carry ? oldY + moveY * relative : p.y);
+        if (dx * dx + dy * dy > reach * reach) continue;
+
+        p.hitIds.add(m.id);
+        const carry = m.tier === 'normal' && !m.isT3Unit ? p.carry : undefined;
+        if (carry && !carry.targets.has(m)) carry.targets.set(m, { x: m.x - p.x, y: m.y - p.y });
+        this.damageMonsterWithPipeline({
+          monster: m,
+          rawDamage: p.rawDamage,
+          skillId: p.skillId,
+          isBasic: p.isBasic,
+          element: p.element,
+          hitFlags: carry ? { ...p.hitFlags, knock: 0 } : p.hitFlags,
+          fromX: p.x,
+          fromY: p.y,
+        });
+        if (p.pierceLeft <= 0) {
+          consumed = true;
+          break;
         }
+        p.pierceLeft -= 1;
       }
-      if (consumed) {
+      const expired = consumed || p.ttlMs <= 0;
+      if (p.carry) this.updateProjectileCarry(p, p.carry, expired);
+      if (expired) {
         if (p.shakeOnShieldEnd) this.emitShake(120, 4);
         this.projectiles.splice(i, 1);
       }
+    }
+  }
+
+  /** main Co.dragCarried、Co.vortexGather、Co.vortexCarry。 */
+  private updateProjectileCarry(projectile: RuntimeProjectile, carry: ProjectileCarry, expired: boolean): void {
+    const vortex = carry.kind === 'vortex';
+    const speed = Math.hypot(projectile.vx, projectile.vy) || 1;
+    const dirX = projectile.vx / speed;
+    const dirY = projectile.vy / speed;
+    const lead = vortex ? 0 : projectile.radius * 0.6;
+    const x = projectile.x + dirX * lead;
+    const y = projectile.y + dirY * lead;
+    const { targets } = carry;
+    if (vortex) {
+      const radius = 70 * this.stats.areaMult;
+      for (const monster of this.monsters) {
+        if (monster.tier !== 'normal' || monster.isT3Unit || !this.canTargetMonster(monster)
+          || targets.has(monster) || Math.hypot(monster.x - x, monster.y - y) > radius) continue;
+        targets.set(monster, { x: monster.x - x, y: monster.y - y });
+      }
+    }
+    for (const monster of targets.keys()) {
+      if (monster.dead) targets.delete(monster);
+    }
+
+    const count = targets.size;
+    let index = 0;
+    for (const [monster, offset] of targets) {
+      if (vortex) {
+        const angle = this.elapsedMs * 0.007 + index * 2 * Math.PI / count;
+        const orbit = 18 + Math.min(40, count * 4);
+        offset.x += (Math.cos(angle) * orbit - offset.x) * 0.18;
+        offset.y += (Math.sin(angle) * orbit * 0.7 - offset.y) * 0.18;
+      } else {
+        const side = (index - (count - 1) / 2) * 34;
+        const front = 10 - index % 2 * 22;
+        offset.x += (-dirY * side + dirX * front - offset.x) * 0.2;
+        offset.y += (dirX * side + dirY * front - offset.y) * 0.2;
+      }
+      monster.x = x + offset.x;
+      monster.y = y + offset.y;
+      monster.kx = monster.ky = 0;
+      monster.statuses.stunMs = Math.max(monster.statuses.stunMs, 150);
+      index += 1;
+    }
+    if (!expired || (!vortex && count === 0)) return;
+
+    const radius = vortex ? 150 * this.stats.areaMult : 60 + 8 * Math.min(count, 8);
+    const rawDamage = projectile.rawDamage * (vortex ? carry.multiplier : 0.4 + carry.multiplier * count);
+    this.events.push(
+      { type: 'boss_area_fx', area: { kind: 'circle', x, y, radius }, style: vortex ? 'wave' : 'charge' },
+      { type: 'sfx', sound: vortex ? 'ef_magnumbreak' : 'ef_shieldpress', volume: vortex ? 0.45 : 0.5, limit: 2 },
+    );
+    this.emitShake(vortex ? 200 : 160, vortex ? 5 : 3 + Math.min(count, 6));
+
+    const hitFlags = { ...projectile.hitFlags, knock: vortex ? 150 : 90, sound: undefined };
+    const host = this.buildSkillHost(this.getBuffSnapshot());
+    const victims = vortex ? host.findEnemiesInRadius(x, y, radius).slice(0, 8) : [...targets.keys()];
+    for (const victim of victims) {
+      host.dealDirectDamage({
+        targetId: victim.id, skillId: projectile.skillId, rawDamage, isBasic: false,
+        part: vortex ? 'Vórtice' : 'Aplastamiento (talento)', element: projectile.element, hitFlags,
+        fromX: x, fromY: y,
+      });
     }
   }
 

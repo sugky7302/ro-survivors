@@ -10,6 +10,7 @@ type Phase = 'explore' | 'prison' | 'ghost' | 'stairs' | 'barrier' | 'locks' | '
 export type StoryCommand =
   | { readonly type: 'warp'; readonly point: StoryPoint }
   | { readonly type: 'boss'; readonly id: string; readonly point: StoryPoint }
+  | { readonly type: 'high-orc-cue'; readonly phase: 'windup' | 'impact'; readonly point: StoryPoint }
   | { readonly type: 'complete' };
 export interface StoryMap {
   readonly width: number;
@@ -19,12 +20,15 @@ export interface StoryMap {
 }
 
 const CASTLE_DEFEND_MS = 90_000;
+const HIGH_ORC_WINDUP_MS = 300;
+const HIGH_ORC_RECOVERY_MS = 500;
 
 /** 推進對話、地圖機關與頭目目標。戰鬥頁執行指令。 */
 export class StoryController {
   private phase: Phase;
   private scene: Scene | null;
   private line = 0;
+  private highOrcCueMs?: number;
   private lastWarp = Number.NEGATIVE_INFINITY;
   private readonly lockPoints: readonly StoryPoint[];
   private readonly activated = new Set<number>();
@@ -50,7 +54,11 @@ export class StoryController {
   }
 
   get dialogue(): readonly [string, string] | undefined {
-    return this.scene ? SCENES[this.scene][this.line] : undefined;
+    return this.scene && !this.playingHighOrcCue ? SCENES[this.scene][this.line] : undefined;
+  }
+
+  get playingHighOrcCue(): boolean {
+    return this.highOrcCueMs !== undefined;
   }
 
   get finished(): boolean {
@@ -84,8 +92,15 @@ export class StoryController {
   }
 
   advance(player: StoryPoint): StoryCommand | undefined {
-    if (!this.scene) return;
+    if (!this.scene || this.playingHighOrcCue) return;
     if (++this.line < SCENES[this.scene].length) {
+      if (this.scene === 'castleBoss' && this.line === 1) {
+        this.highOrcCueMs = 0;
+        return {
+          type: 'high-orc-cue', phase: 'windup',
+          point: this.safePoint({ x: player.x - 1.2 * CELL_SIZE, y: player.y + 3.8 * CELL_SIZE }),
+        };
+      }
       // 婚禮揭露身分與打向國王都沿用既有的頭目演出指令。
       if (this.scene === 'castleIntro' && (this.line === 2 || this.line === 3)) return this.boss('orc_hero', player);
       return;
@@ -102,6 +117,15 @@ export class StoryController {
   }
 
   tick(player: StoryPoint, elapsedMs: number, dtMs: number): StoryCommand | undefined {
+    if (this.highOrcCueMs !== undefined) {
+      const previous = this.highOrcCueMs;
+      const now = previous + dtMs;
+      this.highOrcCueMs = now >= HIGH_ORC_WINDUP_MS + HIGH_ORC_RECOVERY_MS ? undefined : now;
+      if (previous < HIGH_ORC_WINDUP_MS && now >= HIGH_ORC_WINDUP_MS) {
+        return { type: 'high-orc-cue', phase: 'impact', point: { x: player.x, y: player.y - 30 } };
+      }
+      return;
+    }
     if (this.scene) return;
     switch (this.phase) {
       case 'explore':

@@ -756,6 +756,17 @@ export type BattleEvent =
   | { readonly type: 'battle_end'; readonly victory: boolean };
 
 /** 完整唯讀戰鬥狀態快照（每幀供 3D 渲染與節流後的 HUD signals 讀取） */
+export interface BattleVendingState {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly ageMs: number;
+  readonly fallProgress: number;
+  readonly remainingMs: number;
+  readonly deity: boolean;
+}
+
 export interface BattleState {
   readonly phase: BattlePhase;
   readonly difficulty: DifficultyConfig;
@@ -764,6 +775,7 @@ export interface BattleState {
   readonly monsters: readonly BattleMonsterState[];
   /** 過場演員供場景渲染，與可受傷的戰鬥怪物分開。 */
   readonly storyActor?: BattleMonsterState;
+  readonly vendingMachines?: readonly BattleVendingState[];
   readonly projectiles: readonly BattleProjectileState[];
   readonly zones: readonly BattleZoneState[];
   readonly pickups: readonly BattlePickupState[];
@@ -892,6 +904,7 @@ export interface BattleSimulator {
   abort(): BattleSummary;
   moveStoryPlayer(x: number, y: number): BattleState;
   spawnStoryBoss(id: string, x: number, y: number): BattleState;
+  playStoryHighOrcCue(phase: 'windup' | 'impact', x: number, y: number): BattleState;
   completeStory(): BattleState;
   /** 僅供整合測試於指定位置建立指定怪物與狀態（不影響正式遊戲）。 */
   spawnTestMonster(spec: BattleTestMonsterSpec): number | null;

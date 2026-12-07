@@ -780,6 +780,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       for (const [k, v] of Object.entries(node.statPerRank)) {
         if (k === 'boltConduit' || k === 'allColdBolt') {
           ext[k] = (ext[k] ?? 0) | v;
+        } else if (k === 'elemConverge') {
+          ext[k] = (ext[k] ?? 0) + v * rank;
         } else {
           applyStatDelta(stats, k, v * rank);
         }
@@ -797,7 +799,9 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
             ? { ...node.mod.per, ...detail.modOwn }
             : node.mod.per;
         for (const [aspect, delta] of Object.entries(perMap)) {
-          if (aspect in mod) {
+          if (aspect === 'cone' && skillKey === 'bash') {
+            mergeHitMod(skillKey, { slam: delta * rank });
+          } else if (aspect in mod) {
             (mod as unknown as Record<string, number>)[aspect] += delta * rank;
           }
         }

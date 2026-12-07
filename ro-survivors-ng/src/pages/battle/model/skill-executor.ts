@@ -446,6 +446,7 @@ function executeDedicatedSkill(
   rawDamage: number,
   hitFlags: SkillHitFlags,
   host: SkillExecutionHost,
+  rank: number,
 ): boolean | null {
   const ie = (key: string): number => queryTalentExt(host.derived, key);
   const durMs = (baseSec: number): number => Math.round(baseSec * 1000 * eff.durationFactor);
@@ -699,64 +700,39 @@ function executeDedicatedSkill(
     }
 
     case 'vending': {
-      if (deityRank > 0 && host.startDeityVending) {
-        const blastRadius = 241.5 * host.stats.areaMult * eff.areaFactor;
-        const lureRadius = blastRadius * 1.5;
-        if (host.findEnemiesInRadius(host.playerX, host.playerY, lureRadius).length === 0) return false;
-        const duration = durMs(getEffectVal(spec, 'secs', eff.effectRank, 3.5));
-        host.startDeityVending({
-          x: host.playerX, y: host.playerY, blastRadius, lureRadius, durationMs: duration,
-          targetCount: Math.round(getEffectVal(spec, 'lure', eff.effectRank, 40)),
-          damage: 115 * eff.dmgFactor * (1 + 0.04 * duration / 1000),
-          hitFlags, marked: ie('greatMerchant') > 0,
-          doubleChance: ie('vendDouble') > 0 ? host.stats.doubleChance : 0,
-        });
-        host.emitSfx('ef_coin2', 0.5);
-        return true;
-      }
-      const radius = 140 * host.stats.areaMult * eff.areaFactor;
-      if (host.findEnemiesInRadius(host.playerX, host.playerY, radius).length === 0) return false;
-      const secs = getEffectVal(spec, 'secs', eff.effectRank, 3.5);
-      const isGreat = ie('greatMerchant') > 0;
-      const dmgScale = isGreat ? 1.35 : 1;
-      const pulses = ie('vendDouble') > 0 && host.rng() < host.stats.doubleChance ? 2 : 1;
-      for (let p = 0; p < pulses; p++) {
-        host.spawnZone({
-          skillId: spec.id,
-          kind: 'ground',
-          x: host.playerX,
-          y: host.playerY,
-          radius,
-          ttlMs: durMs(secs),
-          tickMs: 500,
-          rawDamagePerTick: 16 * eff.dmgFactor * dmgScale,
-          element: 'neutral',
-          fx: 'fx_vending',
-          hitFlags,
-        });
-      }
-      if (isGreat && host.applyVendMark) {
-        for (const t of host.findEnemiesInRadius(host.playerX, host.playerY, radius)) {
-          host.applyVendMark(t.id, secs + 2);
-        }
-      }
+      if (!host.startVending) return false;
+      const blastRadius = 241.5 * (1 + 0.08 * (rank - 1)) * host.stats.areaMult * eff.areaFactor;
+      const deity = deityRank > 0;
+      const lureRadius = blastRadius * (deity ? 1.5 : 1);
+      if (host.findEnemiesInRadius(host.playerX, host.playerY, lureRadius).length === 0) return false;
+      const duration = durMs(getEffectVal(spec, 'secs', eff.effectRank, 3.5));
+      host.startVending({
+        x: host.playerX, y: host.playerY, deity, blastRadius, lureRadius, durationMs: duration,
+        targetCount: Math.round(getEffectVal(spec, 'lure', eff.effectRank, 40)),
+        damage: 115 * (1 + 0.2 * (rank - 1)) * eff.dmgFactor * (1 + 0.04 * duration / 1000),
+        hitFlags, marked: ie('greatMerchant') > 0,
+        doubleChance: ie('vendDouble') > 0 ? host.stats.doubleChance : 0,
+      });
       host.emitSfx('ef_coin2', 0.5);
       return true;
     }
 
     case 'retreat': {
-      if (deityRank <= 0 || !host.startDeityDash) return null;
-      const target = host.findNearestEnemy(260 * eff.reachFactor);
+      if (!host.startDeityDash) return null;
+      const target = host.findNearestEnemy(260);
       if (!target) return false;
       const angle = Math.atan2(target.y - host.playerY, target.x - host.playerX);
       const started = host.startDeityDash({
         dirX: -Math.cos(angle), dirY: -Math.sin(angle), distance: 156, durationMs: 200,
         onLand: (point) => {
           // @2982978：落地獲得五次保證雙重施法與四秒移速。
-          host.applyBuff('windWalk', 1, Number.MAX_SAFE_INTEGER, 5);
-          host.applyBuff('speed', 0.3 + 0.03 * (deityRank - 1), 4000);
-          host.emitFx(point.x, point.y, 42, 'fx_wind_walk', 4000);
-          const direction = Math.atan2(target.y - point.y, target.x - point.x);
+          if (deityRank > 0) {
+            host.applyBuff('windWalk', 1, Number.MAX_SAFE_INTEGER, 5);
+            host.applyBuff('speed', 0.3 + 0.03 * (deityRank - 1), 4000);
+            host.emitFx(point.x, point.y, 42, 'fx_wind_walk', 4000);
+          }
+          const aim = host.findEnemyById ? host.findEnemyById(target.id) : target;
+          const direction = Math.atan2((aim?.y ?? host.playerY) - point.y, (aim?.x ?? host.playerX) - point.x);
           fireDeityLine(host, { ...point, skillId: spec.id, rawDamage, element: spec.element, hitFlags },
             { x: Math.cos(direction), y: Math.sin(direction) }, 540, 'Retreat');
         },
@@ -1823,7 +1799,7 @@ export function executeActiveSkill(
   const hitFlags = mergeSkillHitFlags(spec.hit, host.derived.skillHitMods[spec.id]);
 
   // 1. 先執行專屬技能處理器（覆蓋所有 custom onFire 與含特殊 ie() 規則之技能）
-  const dedicated = executeDedicatedSkill(spec, eff, rawDamage, hitFlags, host);
+  const dedicated = executeDedicatedSkill(spec, eff, rawDamage, hitFlags, host, upgrades?.rank ?? slot.level);
   if (dedicated !== null) {
     if (dedicated) {
       host.emitSkillCast(spec.id, host.facingX, host.facingY, !slot.isBasic);
@@ -1897,7 +1873,9 @@ export function executeActiveSkill(
         : hitFlags.freeze;
       const singleFlags = mergeSkillHitFlags({ ...hitFlags, freeze }, undefined, { knock: hitFlags.knock ?? 40 });
 
-      const splash = baseValue('splash') ?? reg?.slamRadius ?? spec.splash ?? 0;
+      const bashSlam = spec.id === 'bash' ? Number(hitFlags['slam'] ?? 0) : 0;
+      const splash = bashSlam > 0 ? reg?.slamRadius ?? 0
+        : baseValue('splash') ?? reg?.slamRadius ?? spec.splash ?? 0;
       const splashRadius = splash * host.stats.areaMult * eff.areaFactor;
       const hitSet = new Set<number>(targets.map((t) => t.id));
       for (const target of targets) {
@@ -1912,9 +1890,10 @@ export function executeActiveSkill(
           fromY: host.playerY,
         });
         host.emitFx(hitCenter.x, hitCenter.y, 44, `fx_${spec.id}`, 320);
-        if (spec.id === 'arcane_shot' && deityRank > 0 && target.id === primary.id) {
-          host.scheduleAction(180, () => host.applyArcanePull?.(hitCenter,
-            140 * host.stats.areaMult * eff.areaFactor, 0.2 + 0.02 * (deityRank - 1)));
+        if (spec.id === 'arcane_shot' && target.id === primary.id) {
+          const mark = deityRank > 0 ? 0.2 + 0.02 * (deityRank - 1) : 0;
+          host.scheduleAction(180, () => host.applyArcanePull?.(
+            hitCenter, 140 * host.stats.areaMult * eff.areaFactor, mark, computeSkillPower(spec, host.derived)));
         }
         if (spec.id === 'frost_diver' && deityRank > 0 && target.id === primary.id) {
           host.castFrostDiverBolt?.(target.id);
@@ -1937,9 +1916,11 @@ export function executeActiveSkill(
           }
         }
         if (splashRadius > 0) {
-          const splashPct = spec.splashPct ?? 0.6;
+          const splashPct = bashSlam > 0 ? bashSlam : spec.splashPct ?? 0.6;
+          if (bashSlam > 0) host.emitFx(hitCenter.x, hitCenter.y, splashRadius, 'fx_bash_slam', 280);
           for (const extra of host.findEnemiesInRadius(hitCenter.x, hitCenter.y, splashRadius)) {
             if (hitSet.has(extra.id)) continue;
+            if (bashSlam > 0) hitSet.add(extra.id);
             host.dealDirectDamage({
               targetId: extra.id,
               rawDamage: rawDamage * splashPct,

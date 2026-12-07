@@ -1,4 +1,4 @@
-import type { BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry } from './battle-state';
+import type { BattleBossArea, BattleBossAreaFx, BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry } from './battle-state';
 import type { ActiveBuffSnapshot } from './damage-pipeline';
 import type { SkillHitFlags } from './data/skill-specs.data';
 import type { BattleDerivedPower } from './player-init';
@@ -113,6 +113,7 @@ export interface SkillExecutionHost {
   emitSkillCast(skillId: string, dirX: number, dirY: number, isCast: boolean): void;
   emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
   emitSfx(sound: string, volume?: number): void;
+  emitAreaFx?(area: BattleBossArea, style: BattleBossAreaFx): void;
   scheduleAction(delayMs: number, fn: () => void): void;
 
   // 選用進階回調（供 Steal Coin / Greed / Grand Cross / Signum Crucis / Detecting / Vending / ha.cast 接線）
@@ -135,8 +136,8 @@ export interface SkillExecutionHost {
   freeDeityCast?(skillId: string): void;
   raiseBastion?(amount: number, durationMs: number): void;
   plantYggdrasil?(durationMs: number): void;
-  applyArcanePull?(point: { readonly x: number; readonly y: number }, radius: number, mark: number): void;
-  startDeityVending?(vending: DeityVending): void;
+  applyArcanePull?(point: { readonly x: number; readonly y: number }, radius: number, mark: number, power: number): void;
+  startVending?(vending: Vending): void;
   extraSkillCooldownMs?(skillId: string): number;
 }
 
@@ -160,7 +161,8 @@ export interface DeityDash {
   onLand(position: SkillPoint): void;
 }
 
-export interface DeityVending extends SkillPoint {
+export interface Vending extends SkillPoint {
+  readonly deity: boolean;
   readonly blastRadius: number;
   readonly lureRadius: number;
   readonly targetCount: number;

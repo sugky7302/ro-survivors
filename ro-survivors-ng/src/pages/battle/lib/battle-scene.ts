@@ -362,6 +362,12 @@ export class BattleScene {
   private readonly moonBells = new Map<number, MoonBellVisual>();
   private readonly bossFlights = new Map<EffectMesh, { event: BossFlightEvent; ageMs: number }>();
   private readonly rangedSprites = new Map<SpriteBillboard, { asset: SpriteAsset; ageMs: number }>();
+  private readonly vendingViews = new Map<number, {
+    billboard: SpriteBillboard;
+    ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
+  }>();
+  private vendingAsset?: SpriteAsset;
+  private vendingAssetLoad?: Promise<void>;
   private damageSprites: THREE.Sprite[] = [];
   /** 寵物發言泡泡（原作 JH.say 的 chat-bubble）。 */
   private speechSprites: Array<{
@@ -387,6 +393,7 @@ export class BattleScene {
   private readonly projVec = new THREE.Vector3();
   private readonly camFwd = new THREE.Vector3();
   private lastTime = 0;
+  private storyHurtUntil = 0;
   private activeThemeId: string | null = null;
   private disposed = false;
   private inkVignette?: HTMLDivElement;
@@ -511,10 +518,14 @@ export class BattleScene {
       void this.setTerrainTheme(themeId).catch(() => undefined);
     }
 
+    if (events.some((event) => event.type === 'fx' && event.fx === 'fx_high_orc_impact')) {
+      this.storyHurtUntil = now + 300;
+    }
     this.renderPlayer(state, ground, now);
     this.renderMonsters(state, now);
     this.renderProjectiles(state);
     this.renderZones(state);
+    this.renderVending(state);
     this.renderPickups(state);
     this.renderTelegraphs(state);
     this.renderEvents(events, state);
@@ -731,6 +742,7 @@ export class BattleScene {
     for (const sprite of this.damageSprites) sprite.material.dispose();
     for (const billboard of this.rangedSprites.keys()) billboard.dispose();
     this.rangedSprites.clear();
+    for (const id of this.vendingViews.keys()) this.removeVending(id);
     this.terrain?.dispose();
     this.inkVignette?.remove();
     this.inkVignette = undefined;
@@ -743,7 +755,7 @@ export class BattleScene {
     const player = state.player;
     const { body, head, equipment, pet } = appearance;
     const direction = battlePlayerDirection(player);
-    const action = battlePlayerAction(player, equipment);
+    const action = now < this.storyHurtUntil ? 'hurt' : battlePlayerAction(player, equipment);
     const tick = action === 'idle' || action === 'dead' ? 0 : Math.floor(now / 150);
     const layers = composePaperdollLayers(body, head, equipment, action, direction, tick);
     const tint = hitFlashColor(player.hitFlashMs);
@@ -936,6 +948,63 @@ export class BattleScene {
         this.zoneMeshes.delete(id);
       }
     }
+  }
+
+  /** soul QG：機器下落後顯示引誘範圍。模擬時間暫停時，演出一併暫停。 */
+  private renderVending(state: BattleState): void {
+    const machines = state.vendingMachines ?? [];
+    for (const id of this.vendingViews.keys()) {
+      if (!machines.some((machine) => machine.id === id)) this.removeVending(id);
+    }
+    if (machines.length === 0) return;
+
+    this.vendingAssetLoad ??= this.ensureMonsterAsset('npc_vending').then((asset) => {
+      this.vendingAsset = asset;
+    }).catch(() => undefined);
+    for (const machine of machines) {
+      let view = this.vendingViews.get(machine.id);
+      if (!view) {
+        const billboard = new SpriteBillboard(document.createElement('canvas'));
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.94, 1, 48),
+          new THREE.MeshBasicMaterial({
+            color: machine.deity ? 0xff8ed8 : 0xffd26a, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+          }),
+        );
+        ring.rotation.x = -Math.PI / 2;
+        this.fxLayer.add(billboard.object3d, ring);
+        view = { billboard, ring };
+        this.vendingViews.set(machine.id, view);
+      }
+
+      const { x, y, radius, ageMs, fallProgress, remainingMs } = machine;
+      const ground = this.terrain?.heightAt(x, y) ?? 0;
+      const asset = this.vendingAsset;
+      const frame = asset && battleSpriteFrame(asset, 'idle', 0, 0);
+      view.ring.visible = fallProgress >= 1;
+      view.ring.position.set(x, ground + 2, y);
+      view.ring.scale.setScalar(radius);
+      view.ring.material.opacity = (0.35 + 0.15 * Math.sin(ageMs / 140)) * this.fxOpacity;
+      view.billboard.object3d.visible = Boolean(frame);
+      if (!asset || !frame) continue;
+      const warning = Math.max(0, 1 - remainingMs / 1000);
+      const wobble = Math.sin(ageMs / 18) * 3 * warning;
+      view.billboard.object3d.position.set(x + wobble, ground + 2 + 220 * (1 - fallProgress ** 2), y);
+      view.billboard.setTexture(asset.image);
+      view.billboard.setFrame(frame);
+      view.billboard.faceCamera(this.world.cameraRef);
+    }
+  }
+
+  private removeVending(id: number): void {
+    const view = this.vendingViews.get(id);
+    if (!view) return;
+    view.billboard.object3d.removeFromParent();
+    view.billboard.dispose();
+    view.ring.removeFromParent();
+    view.ring.geometry.dispose();
+    view.ring.material.dispose();
+    this.vendingViews.delete(id);
   }
 
   private renderPickups(state: BattleState): void {

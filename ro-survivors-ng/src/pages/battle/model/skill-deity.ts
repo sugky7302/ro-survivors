@@ -142,6 +142,11 @@ export function computeSkillDeityMod(skillId: string, rank: number): SkillDeityM
       mod.dmg += 0.15 * rank;
       mod.area += 0.12 + 0.03 * rank;
       break;
+    case 'arrow_repel':
+      mod.dmg += 0.15 * rank;
+      mod.area += 0.1 + 0.02 * rank;
+      hit['vortex'] = 1.5 + 0.1 * (rank - 1);
+      break;
     case 'double_strafe':
     case 'retreat':
     case 'arcane_shot':

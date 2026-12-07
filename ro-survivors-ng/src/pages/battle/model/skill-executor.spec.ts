@@ -65,7 +65,8 @@ function createMockHost(
   let selfHpConsumed = 0;
   let signumApplied = 0;
   let detectMarks = 0;
-  let vendMarks = 0;
+  let vendingMachines = 0;
+  let markedVending = false;
   const buffMap: Record<string, { value: number; durationMs: number; stacks: number }> = {};
   const scheduled: Array<() => void> = [];
 
@@ -126,8 +127,9 @@ function createMockHost(
     applyDetectMark: () => {
       detectMarks += 1;
     },
-    applyVendMark: () => {
-      vendMarks += 1;
+    startVending: (vending) => {
+      vendingMachines += 1;
+      markedVending = vending.marked;
     },
     emitSkillCast: () => {},
     emitFx: () => {},
@@ -156,7 +158,8 @@ function createMockHost(
       selfHpConsumed,
       signumApplied,
       detectMarks,
-      vendMarks,
+      vendingMachines,
+      markedVending,
       scheduled: scheduled.length,
     }),
   };
@@ -290,7 +293,7 @@ describe('skill-executor 全 199 技能完整性與執行', () => {
       }
       mock.flushScheduled();
       const c = mock.counts();
-      const totalEffect = c.directHits + c.projectiles + c.zones + c.buffs + c.heals + c.shields;
+      const totalEffect = c.directHits + c.projectiles + c.zones + c.buffs + c.heals + c.shields + c.vendingMachines;
       expect(totalEffect, `skill ${spec.id} should produce an effect`).toBeGreaterThan(0);
     }
   });
@@ -480,7 +483,7 @@ describe('skill-executor 全 199 技能完整性與執行', () => {
     expect(c.selfHpConsumed).toBeGreaterThan(0);
     expect(c.signumApplied).toBeGreaterThan(0);
     expect(c.detectMarks).toBeGreaterThan(0);
-    expect(c.vendMarks).toBeGreaterThan(0);
+    expect(c.markedVending).toBe(true);
     expect(c.zones).toBeGreaterThan(5);
   });
 });

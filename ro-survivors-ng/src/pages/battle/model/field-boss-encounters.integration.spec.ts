@@ -198,11 +198,12 @@ describe('城堡婚禮', () => {
     sim.init(config('prt_castle', {
       isStory: true, mapBounds: { width: story.width, height: story.height, spawnX: story.spawn.x, spawnY: story.spawn.y },
     }));
-    const next = () => {
-      const cue = story.advance(sim.getState().player);
+    const apply = (cue: ReturnType<StoryController['advance']>) => {
       if (cue?.type === 'warp') sim.moveStoryPlayer(cue.point.x, cue.point.y);
       if (cue?.type === 'boss') sim.spawnStoryBoss(cue.id, cue.point.x, cue.point.y);
+      if (cue?.type === 'high-orc-cue') sim.playStoryHighOrcCue(cue.phase, cue.point.x, cue.point.y);
     };
+    const next = () => apply(story.advance(sim.getState().player));
     next();
     expect(sim.getState().storyActor).toBeUndefined();
     next();
@@ -218,8 +219,22 @@ describe('城堡婚禮', () => {
     expect(bossAttackDefinitions('orc_hero').map((attack) => attack.nameKey)).toEqual([
       'Hachazo', 'Grito de guerra', 'Carga orca', 'Salto del héroe',
     ]);
-    story.tick(sim.getState().player, 90_000, 50);
+    const player = sim.getState().player;
+    story.tick(player, 90_000, 50);
+    next();
+    expect(sim.getState().storyActor).toMatchObject({ defId: 'high_orc', bossAttackAnimMs: 0 });
+    apply(story.tick(player, 90_000, 299));
+    expect(sim.drainEvents().filter((event) => event.type === 'shake')).toEqual([]);
+    apply(story.tick(player, 90_000, 1));
+    const impact = sim.drainEvents();
+    expect(impact.filter((event) => event.type === 'shake')).toEqual([{ type: 'shake', durationMs: 350, magnitude: 6 }]);
+    expect(impact).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_magnumbreak', volume: 0.7 }));
+    expect(sim.getState().player.hp).toBe(player.hp);
+    expect(sim.getState().monsters.some((monster) => monster.defId === 'high_orc')).toBe(false);
+    apply(story.tick(player, 90_000, 500));
+    expect(sim.drainEvents().filter((event) => event.type === 'shake')).toEqual([]);
     while (story.dialogue) next();
+    expect(sim.getState().storyActor).toBeUndefined();
     expect(sim.getState().monsters.some((monster) => monster.defId === 'high_orc')).toBe(true);
   });
 });

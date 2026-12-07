@@ -755,6 +755,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
     const intent = input.readIntent();
     if (this.reward() || this.hasActiveDropReveal()) return;
+    if (this.story?.playingHighOrcCue) {
+      this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
+      if (!this.story.playingHighOrcCue) this.refreshStory();
+      return;
+    }
     if (this.story?.dialogue) {
       if (intent.confirm) this.zone.run(() => this.advanceStory());
       return;
@@ -915,6 +920,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!command || !simulator) return;
     if (command.type === 'warp') this.state = simulator.moveStoryPlayer(command.point.x, command.point.y);
     if (command.type === 'boss') this.state = simulator.spawnStoryBoss(command.id, command.point.x, command.point.y);
+    if (command.type === 'high-orc-cue') {
+      this.state = simulator.playStoryHighOrcCue(command.phase, command.point.x, command.point.y);
+    }
     if (command.type === 'complete') {
       const stage = this.state?.wave.stageId;
       const character = this.character;

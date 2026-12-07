@@ -68,6 +68,14 @@ describe('StoryController', () => {
     story.tick(story.spawn, 89999, 33);
     expect(story.dialogue).toBeUndefined();
     story.tick(story.spawn, 90000, 33);
+    expect(story.advance(story.spawn)).toMatchObject({ type: 'high-orc-cue', phase: 'windup' });
+    expect(story.dialogue).toBeUndefined();
+    expect(story.tick(story.spawn, 90000, 299)).toBeUndefined();
+    expect(story.tick(story.spawn, 90000, 1)).toMatchObject({ type: 'high-orc-cue', phase: 'impact' });
+    expect(story.tick(story.spawn, 90000, 499)).toBeUndefined();
+    expect(story.dialogue).toBeUndefined();
+    expect(story.tick(story.spawn, 90000, 1)).toBeUndefined();
+    expect(story.dialogue).toBeDefined();
     expect(finishDialogue(story)).toMatchObject({ type: 'boss', id: 'high_orc' });
     story.defeated('high_orc');
     expect(finishDialogue(story)).toEqual({ type: 'complete' });

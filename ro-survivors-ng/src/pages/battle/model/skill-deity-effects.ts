@@ -143,6 +143,11 @@ export function fireDeityLine(
   const width = 34;
   host.emitFx(area.x + direction.x * length / 2, area.y + direction.y * length / 2,
     length / 2, part === 'Retreat' ? 'fx_retreat_shot' : 'fx_sharp_shooting', length / 2.6);
+  if (part === 'Retreat') {
+    host.emitAreaFx?.({
+      kind: 'line', x: area.x, y: area.y, angle: Math.atan2(direction.y, direction.x), radius: length, width,
+    }, 'arrows');
+  }
   for (const target of host.findEnemiesInRadius(
     area.x + direction.x * length / 2, area.y + direction.y * length / 2, length / 2 + width,
   )) {
@@ -151,12 +156,16 @@ export function fireDeityLine(
     const forward = dx * direction.x + dy * direction.y;
     const sideways = Math.abs(-dx * direction.y + dy * direction.x);
     if (forward < 0 || forward > length || sideways > width) continue;
-    const hitFlags = { ...area.hitFlags, knock: part === 'Retreat' ? area.hitFlags?.knock : 60 };
+    const hitFlags = { ...area.hitFlags, knock: part === 'Retreat' ? area.hitFlags?.knock ?? 80 : 60 };
     if (part === 'Sharp Shooting' && !target.isBoss) hitFlags.critBonus = (hitFlags.critBonus ?? 0) + 0.25;
-    host.scheduleAction(forward / 2.6, () => host.dealDirectDamage({
-      targetId: target.id, skillId: area.skillId, part, rawDamage: area.rawDamage,
-      isBasic: false, element: area.element, hitFlags, fromX: area.x, fromY: area.y,
-    }));
+    host.scheduleAction(forward / 2.6, () => {
+      if (host.findEnemyById && !host.findEnemyById(target.id)) return;
+      host.dealDirectDamage({
+        targetId: target.id, skillId: area.skillId, part, rawDamage: area.rawDamage,
+        isBasic: false, element: area.element, hitFlags, fromX: area.x, fromY: area.y,
+      });
+      if (part === 'Retreat') host.emitSfx('hit_arrow', 0.4);
+    });
   }
 }
 

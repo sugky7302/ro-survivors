@@ -26,6 +26,7 @@ export interface SkillHitFlags {
   readonly slow?: number;
   readonly slowTime?: number;
   readonly burn?: number;
+  readonly burnTime?: number;
   readonly bleed?: number;
   readonly bleedDps?: number;
   readonly poison?: number;
@@ -963,7 +964,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "cdBase": 8,
     "dmgBase": 48,
     "dmgScale": 1.5,
-    "castTime": 2,
+    "castTime": 0,
     "castKind": "single",
     "element": "neutral",
     "isBolt": false,

@@ -648,11 +648,17 @@ export function applyHitStatuses(params: {
 
   // 燃燒（對齊 main-B5fPZH1M.js `ignite`：受 dotDmg 與 firebolt burnRamp 加成）
   if (hitFlags?.burn && hitFlags.burn > 0 && hitDamage > 0) {
-    const burnSecs = 3;
+    const burnSecs = hitFlags.burnTime ?? 3;
     const burnMult = dotMult * (params.burnRampMult ?? 1);
-    const newDps = (hitDamage * hitFlags.burn * burnMult) / burnSecs;
-    statuses.burnDps = Math.max(statuses.burnMs > 0 ? statuses.burnDps : 0, newDps);
-    statuses.burnMs = Math.max(statuses.burnMs, burnSecs * 1000);
+    const amount = hitDamage * hitFlags.burn * burnMult;
+    if (hitFlags.burnTime !== undefined) {
+      const carried = statuses.burnDps * statuses.burnMs / 1000;
+      statuses.burnDps = (carried + amount) / burnSecs;
+      statuses.burnMs = burnSecs * 1000;
+    } else {
+      statuses.burnDps = Math.max(statuses.burnMs > 0 ? statuses.burnDps : 0, amount / burnSecs);
+      statuses.burnMs = Math.max(statuses.burnMs, burnSecs * 1000);
+    }
     statuses.burnSrc = skillId;
   }
 
