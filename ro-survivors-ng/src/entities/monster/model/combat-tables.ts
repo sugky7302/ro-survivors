@@ -121,6 +121,7 @@ export const ELEMENT_TABLE: Readonly<Record<MonsterElement, Readonly<Record<Mons
     holy: [0.9, 0.8, 0.7, 0.6],
     shadow: [0.9, 0.8, 0.7, 0.6],
     ghost: [1.25, 1.5, 1.75, 2],
+    // 新版與舊版表的念對不死都是每級 +25%，所以 Lv4 為 175%；部分轉載的 150% 是 Lv3 的值。
     undead: [1, 1.25, 1.5, 1.75],
   },
   undead: {
