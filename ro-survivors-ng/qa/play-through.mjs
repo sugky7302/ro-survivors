@@ -77,7 +77,7 @@ async function holdKeysUntil(cdp, keys, predicate, { timeoutMs = 10_000, interva
 
 /** 透過切換角色再進場，將玩家重設回普隆德拉廣場起點，避免路線受先前位置影響。 */
 async function resetPlazaSpawn(cdp) {
-  await cdp.click('plaza-hud .lobby-actions button:nth-of-type(2)');
+  await cdp.click('plaza-hud #lobby-switch');
   await cdp.wait('#charselect #slots button.slot:not(.empty)', {
     timeoutMs: 15_000,
     label: '返回角色列表以重設廣場位置',
@@ -101,7 +101,6 @@ async function resetPlazaSpawn(cdp) {
   await cdp.wait(150);
   await cdp.click('#btn-play');
   await cdp.wait('app-town canvas.town-canvas', { timeoutMs: 20_000 });
-  await cdp.wait('plaza-hud .minimap img', { timeoutMs: 20_000 });
   await cdp.wait('plaza-hud button[data-npc="captain"]', { timeoutMs: 10_000 });
   await cdp.wait(200);
 }
@@ -213,7 +212,6 @@ async function run() {
     // 4. 廣場
     currentStep = '04-plaza';
     await cdp.wait('app-town canvas.town-canvas', { timeoutMs: 20_000 });
-    await cdp.wait('plaza-hud .minimap img', { timeoutMs: 20_000, label: '廣場地形與小地圖載入' });
     await cdp.wait('plaza-hud button[data-npc="captain"]', {
       timeoutMs: 10_000,
       label: '出生點靠近遠征隊長',
@@ -413,7 +411,7 @@ async function run() {
     // 11. 回廣場確認存檔
     currentStep = '11-plaza-saved';
     await cdp.wait('app-town canvas.town-canvas', { timeoutMs: 20_000 });
-    await cdp.wait('plaza-hud .minimap img', { timeoutMs: 20_000 });
+    await cdp.wait('plaza-hud [data-player-label]', { timeoutMs: 20_000, label: '返回廣場後顯示玩家' });
     await cdp.wait(300);
 
     const savedState = await cdp.evaluate(
@@ -446,7 +444,7 @@ async function run() {
 
     // 12. 角色面板
     currentStep = '12-character-panel';
-    await cdp.click('plaza-hud .lobby-actions button:nth-of-type(1)');
+    await cdp.click('plaza-hud #lobby-char');
     await cdp.wait('dialog.town-dialog[open] ro-character-panel', { timeoutMs: 10_000 });
     await cdp.wait(250);
     await checkpoint(cdp, outDir, 12, 'character-panel');
@@ -490,9 +488,12 @@ async function run() {
       npcId: 'stylist',
       name: 'npc-cosmetics',
       resetSpawn: true,
-      walkSteps: [{ keys: ['ArrowLeft', 'ArrowDown'] }],
+      walkSteps: [
+        { keys: ['ArrowLeft'], untilNpc: 'petkeeper' },
+        { keys: ['ArrowLeft', 'ArrowDown'] },
+      ],
       dialogSel: 'ro-cosmetics dialog[open]',
-      closeSel: 'ro-cosmetics [roWindowFooter] button',
+      closeSel: 'ro-cosmetics #st-close',
     });
 
     currentStep = '17-npc-achievements';
@@ -502,7 +503,7 @@ async function run() {
       resetSpawn: true,
       walkSteps: [{ keys: ['ArrowLeft'] }],
       dialogSel: 'ro-achievements dialog[open]',
-      closeSel: 'ro-achievements [roWindowFooter] button',
+      closeSel: 'ro-achievements #chr-close',
     });
 
     currentStep = '18-npc-wiki';
@@ -512,12 +513,12 @@ async function run() {
       resetSpawn: true,
       walkSteps: [{ keys: ['ArrowLeft'], untilNpc: 'petkeeper' }, { keys: ['ArrowDown'] }],
       dialogSel: 'dialog.town-dialog[open] ro-wiki-dialog',
-      closeSel: 'ro-wiki-dialog .ro-window-close',
+      closeSel: 'ro-wiki-dialog [roWindowFooter] button',
     });
 
     // 14. 回到角色列表並匯出存檔，檢查下載內容
     currentStep = '19-export-save';
-    await cdp.click('plaza-hud .lobby-actions button:nth-of-type(2)');
+    await cdp.click('plaza-hud #lobby-switch');
     await cdp.wait(
       async () => cdp.evaluate(() => location.pathname === '/characters'),
       { timeoutMs: 15_000, label: '等待路由切換至 /characters' },
