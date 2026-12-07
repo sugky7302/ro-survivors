@@ -1,6 +1,5 @@
-/* 百科可由標題畫面或廣場開啟。套用原作 --ui 縮放與視窗尺寸。 */
+/* 百科可由標題畫面或廣場開啟。套用全域 --ui 縮放與視窗尺寸。 */
 dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) {
-  --ui: 1;
   width: min(1100px, calc((100vw - 16px) / var(--ui)));
   height: min(720px, calc((100dvh - 16px) / var(--ui)));
   max-width: none;
@@ -12,18 +11,6 @@ dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) {
   zoom: var(--ui);
 }
 
-@media (min-width: 1280px) and (min-height: 760px) {
-  html:not(.touch) dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) { --ui: 1.15; }
-}
-@media (min-width: 1600px) and (min-height: 880px) {
-  html:not(.touch) dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) { --ui: 1.35; }
-}
-@media (min-width: 2200px) and (min-height: 1200px) {
-  html:not(.touch) dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) { --ui: 1.55; }
-}
-@media (min-width: 2800px) and (min-height: 1500px) {
-  html:not(.touch) dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) { --ui: 1.85; }
-}
 @media (max-width: 720px) {
   dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) {
     width: calc(100vw - 16px);

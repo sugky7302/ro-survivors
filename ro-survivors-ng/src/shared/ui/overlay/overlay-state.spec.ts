@@ -18,7 +18,8 @@ describe('ui-kit/overlay-state', () => {
     expect(root.style.getPropertyValue('--ui')).toBe('1.25');
 
     expect(applyUiScale(5, root)).toBe(2);
-    expect(applyUiScale(0, root)).toBe(1);
+    expect(applyUiScale(0, root)).toBe(0);
+    expect(root.style.getPropertyValue('--ui')).toBe('');
 
     applyTouchMode(true, root);
     expect(root.classList.contains('touch')).toBe(true);

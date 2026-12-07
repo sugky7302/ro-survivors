@@ -6,11 +6,6 @@
   font-family: inherit;
 }
 
-@media (min-width: 1280px) and (min-height: 760px) { .hud { --ui: 1.15; } }
-@media (min-width: 1600px) and (min-height: 880px) { .hud { --ui: 1.35; } }
-@media (min-width: 2200px) and (min-height: 1200px) { .hud { --ui: 1.55; } }
-@media (min-width: 2800px) and (min-height: 1500px) { .hud { --ui: 1.85; } }
-
 .hud > *:not(.player-bar) {
   zoom: var(--ui);
 }

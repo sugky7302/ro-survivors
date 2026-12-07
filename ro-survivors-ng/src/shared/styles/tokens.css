@@ -13,7 +13,7 @@
   --fs-3xl: 32px;
   --fs-display: 40px;
 
-  /* 介面縮放比例（由設定套用至根元素） */
+  /* 介面縮放比例（由設定套用至根元素；桌面依螢幕尺寸自動放大） */
   --ui: 1;
 
   /* RO 經典淺藍主題色盤 */
@@ -56,4 +56,18 @@
   --radius-btn-sm: 8px;
   --dur-overlay-in: 180ms;
   --dur-window-in: 220ms;
+}
+
+/* 原作 main-hOcO6pzu.css @41866：桌面依螢幕尺寸自動放大介面。 */
+@media (min-width: 1280px) and (min-height: 760px) {
+  html:not(.touch) { --ui: 1.15; }
+}
+@media (min-width: 1600px) and (min-height: 880px) {
+  html:not(.touch) { --ui: 1.35; }
+}
+@media (min-width: 2200px) and (min-height: 1200px) {
+  html:not(.touch) { --ui: 1.55; }
+}
+@media (min-width: 2800px) and (min-height: 1500px) {
+  html:not(.touch) { --ui: 1.85; }
 }

@@ -226,6 +226,8 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
       .town-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #68794f; }
       .town-canvas { width: 100%; height: 100%; display: block; }
       .town-dialog { background: transparent; border: 0; color: inherit; padding: 0; max-width: min(96vw, 1080px); max-height: 94dvh; overflow: auto; }
+      /* 原作 .overlay>* 依 --ui 放大；百科自己處理 zoom，不要再疊一次。 */
+      .town-dialog:not(:has(> ro-wiki-dialog)) { zoom: var(--ui); max-width: calc((100vw - 16px) / var(--ui)); max-height: calc((100dvh - 16px) / var(--ui)); }
       .town-dialog::backdrop { background: rgb(0 0 0 / 36%); }
       .resume-actions { display: flex; gap: 8px; justify-content: end; }
       .town-notice { position: absolute; z-index: 10; bottom: 64px; right: 10px; max-width: 360px; padding: 12px; background: var(--ro-panel); color: var(--ro-text); border-radius: 7px; }

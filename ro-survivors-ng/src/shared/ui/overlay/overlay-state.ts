@@ -22,12 +22,13 @@ export const DEFAULT_TOAST_DURATION_MS = 2600;
 export const MIN_UI_SCALE = 0.75;
 export const MAX_UI_SCALE = 2;
 
-/** 將介面縮放比例夾限後寫入根元素 CSS 變數 --ui。 */
+/** 將介面縮放比例夾限後寫入根元素 CSS 變數 --ui；0（自動）移除行內值以套用螢幕尺寸斷點（原作 m0()）。 */
 export function applyUiScale(scale: number, root: HTMLElement | null = getDocumentRoot()): number {
-  const safeScale =
-    Number.isFinite(scale) && scale > 0
-      ? Math.max(MIN_UI_SCALE, Math.min(MAX_UI_SCALE, scale))
-      : 1;
+  if (!Number.isFinite(scale) || scale <= 0) {
+    root?.style.removeProperty('--ui');
+    return 0;
+  }
+  const safeScale = Math.max(MIN_UI_SCALE, Math.min(MAX_UI_SCALE, scale));
   root?.style.setProperty('--ui', String(safeScale));
   return safeScale;
 }
