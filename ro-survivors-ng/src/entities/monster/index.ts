@@ -1,4 +1,4 @@
-export { ELITE_MULTIPLIERS, eliteMonsterHp, getMonster, isBoss, isMini, isMvp, monstersByTier, scaledMonsterHp } from './model/monster-rules';
+export { ELITE_MULTIPLIERS, eliteMonsterHp, getMonster, getMonsterAttributes, isBoss, isMini, isMvp, monstersByTier, scaledMonsterHp } from './model/monster-rules';
 export {
   FUSE_HIT_MARGIN,
   FUSE_PIXELS_PER_METER,
@@ -28,3 +28,30 @@ export type {
 export type { MonsterDef, MonsterTier, RangedAttack } from './model/monster';
 export { MONSTER_DIE_SOUNDS } from './model/data/monsters.data';
 export type { MonsterCardDrop } from './model/data/monster-cards.data';
+export {
+  ELEMENT_LABEL_KEYS,
+  ELEMENT_LEVELS,
+  MONSTER_ELEMENTS,
+  MONSTER_RACES,
+  MONSTER_SIZES,
+  RACE_LABEL_KEYS,
+  SIZE_LABEL_KEYS,
+} from './model/monster-attributes';
+export type {
+  ElementLevel,
+  MonsterAttributes,
+  MonsterElement,
+  MonsterRace,
+  MonsterSize,
+} from './model/monster-attributes';
+export { MONSTER_ATTRIBUTES } from './model/data/monster-attributes.data';
+export {
+  ELEMENT_TABLE,
+  WEAPON_SIZE_CATEGORIES,
+  WEAPON_SIZE_TABLE,
+  WEAPON_WTYPE_TO_SIZE_CATEGORY,
+  elementMultiplier,
+  resolveWeaponSizeCategory,
+  sizeMultiplier,
+} from './model/combat-tables';
+export type { WeaponSizeCategory } from './model/combat-tables';

@@ -1,5 +1,7 @@
+import { MONSTER_ATTRIBUTES } from './data/monster-attributes.data';
 import { MONSTERS } from './data/monsters.data';
 import type { MonsterDef, MonsterTier } from './monster';
+import type { MonsterAttributes } from './monster-attributes';
 
 /**
  * 精英怪的倍率。
@@ -12,6 +14,11 @@ export const ELITE_MULTIPLIERS = { hp: 6, damage: 1.5 } as const;
 /** 依 id 查詢怪物。 */
 export function getMonster(id: string): MonsterDef | undefined {
   return MONSTERS.find((monster) => monster.id === id);
+}
+
+/** 依怪物 id 查詢其 RO 屬性、屬性等級（1–4）、種族與體型。 */
+export function getMonsterAttributes(monsterId: string): MonsterAttributes | undefined {
+  return MONSTER_ATTRIBUTES[monsterId];
 }
 
 /** 是否為 Boss（mini 或 MVP）。 */
