@@ -27,3 +27,21 @@ export {
   transferCards,
   unsocketCard,
 } from './model/card.rules';
+
+export type {
+  CardAttackModifier,
+  CardDefenseModifier,
+  CardTargetElement,
+  CardTargetModifier,
+  CardTargetProfile,
+  CardTargetRace,
+  CardTargetSize,
+  ExpandedCardDefinition,
+} from './model/card-modifiers';
+
+export {
+  collectExpandedCardModifiers,
+  computeCardAttackMultiplier,
+  computeCardDefenseMultiplier,
+  computeCardDefenseReduction,
+} from './model/card-modifiers';
