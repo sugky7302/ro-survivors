@@ -471,6 +471,7 @@ export interface BattleWaveState {
   readonly nextBossId: string | null;
   readonly nextBossAtMs: number | null;
   readonly activeBossIds: readonly number[];
+  readonly festivalRitual?: { readonly x: number; readonly y: number; readonly elapsedMs: number };
   readonly mvpEnrageAtMs: number | null;
   readonly mvpEnraged: boolean;
   /** 勝利後 15 秒撿寶倒數截止時間（與 elapsedMs 同軸；非撿寶階段為 null）。 */
@@ -663,7 +664,7 @@ export type BattleEvent =
       readonly style: 'peach' | 'mochi';
       readonly spin: number;
     })
-  | (BattleBossFlightFx & { readonly type: 'boss_ember'; readonly monsterId: number; readonly height: number })
+  | (BattleBossFlightFx & { readonly type: 'boss_ember'; readonly monsterId: number; readonly height: number; readonly style?: 'shaman' })
   | {
       readonly type: 'fx';
       readonly x: number;
@@ -759,6 +760,8 @@ export interface BattleState {
   readonly mapBounds: BattleMapBounds;
   readonly player: BattlePlayerState;
   readonly monsters: readonly BattleMonsterState[];
+  /** 過場演員供場景渲染，與可受傷的戰鬥怪物分開。 */
+  readonly storyActor?: BattleMonsterState;
   readonly projectiles: readonly BattleProjectileState[];
   readonly zones: readonly BattleZoneState[];
   readonly pickups: readonly BattlePickupState[];

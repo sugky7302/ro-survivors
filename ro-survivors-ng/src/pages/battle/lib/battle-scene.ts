@@ -26,6 +26,7 @@ import {
   type PaperdollEquipmentLook,
   type SpriteAsset,
 } from '@shared/lib/assets';
+import { festivalRitualAreas } from '../model/festival-rare';
 import { KoboldDuelVisual } from './kobold-duel-visual';
 import { MoonBellVisual } from './moon-bell-visual';
 import type { CharacterLook } from '@entities/character';
@@ -798,7 +799,8 @@ export class BattleScene {
 
   private renderMonsters(state: BattleState, now: number): void {
     const seen = new Set<number>();
-    for (const monster of state.monsters) {
+    const actors = state.storyActor ? [...state.monsters, state.storyActor] : state.monsters;
+    for (const monster of actors) {
       seen.add(monster.id);
       let billboard = this.monsterBillboards.get(monster.id);
       if (!billboard) {
@@ -1007,6 +1009,14 @@ export class BattleScene {
     const seen = new Set<number | string>();
     const activeBells = new Set<number>();
     const activeDuels = new Set<number>();
+    const ritual = state.wave?.festivalRitual;
+    if (ritual) {
+      for (const [index, area] of festivalRitualAreas(ritual.elapsedMs).entries()) {
+        const key = 'festival-ritual:' + index;
+        seen.add(key);
+        this.renderBossTrace(key, 'ink_stroke', { ...area, x: ritual.x + area.x, y: ritual.y + area.y });
+      }
+    }
     for (const monster of state.monsters) {
       const duel = monster.bossDuel;
       if (duel) {
@@ -1238,7 +1248,7 @@ export class BattleScene {
         const ember = event.type === 'boss_ember';
         const color = event.type === 'boss_festival_projectile'
           ? (event.style === 'peach' ? 0xf6ac92 : 0xfaf5e6)
-          : ember ? 0xff8a32 : 0x91deff;
+          : ember ? (event.style === 'shaman' ? 0xb675ee : 0xff8a32) : 0x91deff;
         const geometry = new THREE.SphereGeometry(event.radius, 8, 6);
         const material = new THREE.MeshBasicMaterial({
           color, opacity: 'monsterId' in event ? 0.85 : 0.45, transparent: true, depthWrite: false,

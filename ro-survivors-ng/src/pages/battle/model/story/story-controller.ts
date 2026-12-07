@@ -85,7 +85,11 @@ export class StoryController {
 
   advance(player: StoryPoint): StoryCommand | undefined {
     if (!this.scene) return;
-    if (++this.line < SCENES[this.scene].length) return;
+    if (++this.line < SCENES[this.scene].length) {
+      // 婚禮揭露身分與打向國王都沿用既有的頭目演出指令。
+      if (this.scene === 'castleIntro' && (this.line === 2 || this.line === 3)) return this.boss('orc_hero', player);
+      return;
+    }
     const scene = this.scene;
     this.scene = null;
     if (scene === 'shipIntro') return { type: 'warp', point: this.safePoint(storyPoint(SUNKEN_CELLS.entrance)) };

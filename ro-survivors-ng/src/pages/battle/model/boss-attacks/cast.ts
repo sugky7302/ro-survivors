@@ -89,7 +89,7 @@ export interface BossCast {
   festivalProjectile(
     from: Point, to: Point, radius: number, durationMs: number, height: number, style: 'peach' | 'mochi', spin: number,
   ): void;
-  ember(target: Point, offset: Point, height: number, radius: number): void;
+  ember(target: Point, offset: Point, height: number, radius: number, style?: 'shaman'): void;
   summon(spec: MonsterSummonSpec): void;
   summonAt(defId: string, point: Point): void;
   moonBell(durationMs: number, sealed: boolean): number;

@@ -1,0 +1,242 @@
+import { describe, expect, it } from 'vitest';
+
+import { normalizeAccountStash } from '@entities/account-stash';
+import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
+import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { evaluateStageUnlockById, getStageById } from '@entities/stage';
+
+import { createBattleSimulator } from './battle-simulator';
+import { bossAttackDefinitions } from './boss-attacks/catalog';
+import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
+import { StoryController } from './story/story-controller';
+
+const CENTER = 4096;
+const IDLE = { moveX: 0, moveY: 0 };
+
+function config(stageId: string, extra: Partial<BattleInitConfig> = {}): BattleInitConfig {
+  const character = createCharacter(
+    { name: 'Boss test', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+    { id: 'field-boss-test', createdAt: 1, characters: [] },
+  );
+  return {
+    character: { ...character, stats: { ...character.stats, vit: 2500 } },
+    stash: normalizeAccountStash({}), stageId, difficulty: DEFAULT_DIFFICULTY,
+    mapBounds: { width: 8192, height: 8192, spawnX: CENTER, spawnY: CENTER },
+    seed: 1, rng: () => 0.99, ...extra,
+  };
+}
+
+function advance(sim: BattleSimulator, ms: number): BattleEvent[] {
+  const events: BattleEvent[] = [];
+  for (let elapsed = 0; elapsed < ms; elapsed += 50) {
+    sim.step(Math.min(50, ms - elapsed), IDLE);
+    events.push(...sim.drainEvents());
+  }
+  return events;
+}
+
+function runBefore(init: BattleInitConfig, time: number, nextBoss = 0) {
+  const sim = createBattleSimulator();
+  sim.init(init);
+  sim.fromSnapshot({ ...sim.toSnapshot(0), time, nextBoss, expNext: 1e12 }, init);
+  sim.drainEvents();
+  return sim;
+}
+
+describe('Tier 3 薩滿', () => {
+  it('開啟薩滿選項時，第 120 秒從正式波次生成', () => {
+    const init = config('goblin_camp', { difficulty: { ...DEFAULT_DIFFICULTY, caster: 1 } });
+    const sim = runBefore(init, 119.9);
+    expect(advance(sim, 50).some((event) => event.type === 'monster_spawn' && event.defId === 't3_caster')).toBe(false);
+    expect(advance(sim, 50)).toContainEqual(expect.objectContaining({ type: 'monster_spawn', defId: 't3_caster' }));
+    const shaman = sim.getState().monsters.find((monster) => monster.defId === 't3_caster')!;
+    expect(shaman).toMatchObject({ tier: 'normal', elite: true, speed: 0, maxHp: 174286 });
+    expect(sim.getState().wave.activeBossIds).not.toContain(shaman.id);
+  });
+});
+
+
+describe('Tier 3 薩滿的施法與退場', () => {
+  it.each([
+    [2, 'Tormenta chamánica', 'circle', 115, 1400, 9, 'ef_soulstrike'],
+    [0, 'Racimo chamánico', 'circle', 95, 1250, 10, 'ef_soulstrike'],
+    [13, 'Rejilla chamánica', 'line', 2000, 1200, 22, 'ef_bash'],
+  ] as const)('正式登場的薩滿能施放 %s %s', (seed, name, kind, radius, totalMs, count, sound) => {
+    const init = config('goblin_camp', { seed, difficulty: { ...DEFAULT_DIFFICULTY, caster: 1 } });
+    const sim = runBefore(init, 119.95);
+    const start = advance(sim, 2550);
+    expect(start).toContainEqual(expect.objectContaining({ type: 'boss_cast', nameKey: name }));
+    expect(start).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'necromancer_attack' }));
+    const shaman = sim.getState().monsters.find((monster) => monster.defId === 't3_caster')!;
+    expect(shaman.bossTelegraphs?.[0]).toMatchObject({ kind, radius, totalMs, tint: 'tier3' });
+
+    const impacts = advance(sim, 3400);
+    const shamanFx = impacts.filter((event) => event.type === 'boss_area_fx'
+      && event.style === (kind === 'line' ? 'shaman_line' : 'shaman'));
+    expect(shamanFx).toHaveLength(count);
+    expect(impacts.some((event) => event.type === 'sfx' && event.sound === sound)).toBe(true);
+    if (name === 'Tormenta chamánica') {
+      expect(impacts.filter((event) => event.type === 'boss_ember')).toHaveLength(9);
+      const hits = impacts.filter((event) => event.type === 'damage' && event.isPlayerTarget && event.skillId === 'mob_t3_caster');
+      expect(hits).toHaveLength(1);
+      expect(hits[0]).toMatchObject({ amount: Math.round(sim.getState().player.stats.maxHp * 0.25) });
+    }
+    if (name === 'Racimo chamánico' || name === 'Rejilla chamánica') {
+      const hits = impacts.filter((event) => event.type === 'damage' && event.isPlayerTarget && event.skillId === 'mob_t3_caster');
+      expect(hits).toHaveLength(1);
+      const fraction = name === 'Racimo chamánico' ? 0.15 : 0.35;
+      expect(hits[0]).toMatchObject({ amount: Math.round(sim.getState().player.stats.maxHp * fraction) });
+    }
+  });
+
+  it('關閉薩滿或關卡低於 Tier 3 時，第 120 秒都不生成', () => {
+    const off = runBefore(config('goblin_camp'), 119.95);
+    const lowTier = runBefore(config('louyang', { difficulty: { ...DEFAULT_DIFFICULTY, caster: 1 } }), 119.95);
+    for (const sim of [off, lowTier]) {
+      expect(advance(sim, 50).some((event) => event.type === 'monster_spawn' && event.defId === 't3_caster')).toBe(false);
+    }
+  });
+
+  it('MVP 正式出場時收回薩滿並停止後續生成', () => {
+    const init = config('goblin_camp', { difficulty: { ...DEFAULT_DIFFICULTY, caster: 1 } });
+    const sim = runBefore(init, 359.95, 1);
+    expect(advance(sim, 50)).toContainEqual(expect.objectContaining({ type: 'monster_spawn', defId: 't3_caster' }));
+    const events: BattleEvent[] = [];
+    for (let elapsed = 0; elapsed < 30_000; elapsed += 50) {
+      sim.step(50, { moveX: -1, moveY: 0 });
+      events.push(...sim.drainEvents());
+    }
+    expect(events).toContainEqual(expect.objectContaining({ type: 'boss_announce', defId: 'goblin_king' }));
+    expect(events).toContainEqual(expect.objectContaining({ type: 'monster_die', defId: 't3_caster' }));
+    expect(sim.getState().monsters.some((monster) => monster.defId === 't3_caster')).toBe(false);
+    const later = runBefore(init, 479.95, 2);
+    expect(advance(later, 50).some((event) => event.type === 'monster_spawn' && event.defId === 't3_caster')).toBe(false);
+  }, 15_000);
+});
+
+function festivalConfig(seed: number, useIncense: boolean): BattleInitConfig {
+  return config('louyang', { seed, useIncense });
+}
+
+function defeatWhiteLady(init: BattleInitConfig) {
+  const sim = runBefore(init, 839.95, 6);
+  expect(advance(sim, 50)).toContainEqual(expect.objectContaining({ type: 'boss_announce', defId: 'bacsojin' }));
+  const snapshot = sim.toSnapshot(0);
+  const boss = sim.getState().monsters.find((monster) => monster.defId === 'bacsojin')!;
+  // 用正式出生的頭目建立殘血檢查點，再從一般戰鬥入口完成擊殺。
+  sim.fromSnapshot({
+    ...snapshot, player: { x: boss.x - 32, y: boss.y },
+    bosses: snapshot.bosses.map((entry) => entry['id'] === 'bacsojin' ? { ...entry, hp: 1 } : entry),
+  }, init);
+  sim.drainEvents();
+  const events: BattleEvent[] = [];
+  for (let elapsed = 0; elapsed < 5000; elapsed += 50) {
+    const { monsters, player } = sim.getState();
+    const boss = monsters.find((monster) => monster.defId === 'bacsojin');
+    if (!boss) break;
+    const dx = boss.x - player.x;
+    const dy = boss.y - player.y;
+    const length = Math.max(1, Math.hypot(dx, dy));
+    sim.step(50, { moveX: dx / length, moveY: dy / length });
+    events.push(...sim.drainEvents());
+  }
+  const death = events.find((event) => event.type === 'monster_die' && event.defId === 'bacsojin');
+  if (death?.type !== 'monster_die') throw new Error('White Lady 應由一般普攻擊倒');
+  return { sim, events, death };
+}
+
+describe('洛陽稀有頭目', () => {
+  it('點香後擊敗正式出場的 White Lady 才啟動六秒儀式', () => {
+    const init = festivalConfig(1, true);
+    const { sim, events, death } = defeatWhiteLady(init);
+    expect(events).toContainEqual({ type: 'announce', key: 'Algo despierta bajo el lago…' });
+    expect(sim.getState().wave).toMatchObject({
+      festivalRitual: { x: death.x, y: death.y, elapsedMs: 0 },
+      mvpEnrageAtMs: null, lootUntilMs: null, nextBossId: 'dark_snake_lord',
+    });
+
+    const early = advance(sim, 5950);
+    expect(early.some((event) => event.type === 'boss_announce' && event.defId === 'dark_snake_lord')).toBe(false);
+    expect(early.filter((event) => event.type === 'shake')).toEqual([
+      { type: 'shake', durationMs: 400, magnitude: 3.6 },
+      { type: 'shake', durationMs: 400, magnitude: 5 },
+      { type: 'shake', durationMs: 400, magnitude: 6.4 },
+      { type: 'shake', durationMs: 600, magnitude: 9 },
+    ]);
+    expect(early).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_thunderstorm' }));
+    const arrival = advance(sim, 50);
+    expect(arrival).toContainEqual({ type: 'boss_announce', defId: 'dark_snake_lord', tier: 'mvp', x: death.x, y: death.y });
+    expect(sim.getState().wave).toMatchObject({ mvpEnrageAtMs: null, nextBossId: null });
+    expect(sim.getState().wave.festivalRitual).toBeUndefined();
+    expect(sim.getState().monsters.find((monster) => monster.defId === 'dark_snake_lord')).toMatchObject({ maxHp: 2968750 });
+  });
+
+  it('無香火時只依戰鬥種子擲骰一次，能延續中途儀式快照', () => {
+    const hit = festivalConfig(2, false);
+    const { sim, death } = defeatWhiteLady(hit);
+    advance(sim, 2000);
+    const saved = sim.toSnapshot(0);
+    const restored = createBattleSimulator();
+    restored.fromSnapshot(saved, { ...hit, seed: 1 });
+    restored.drainEvents();
+    expect(restored.getState().wave.festivalRitual).toMatchObject({ x: death.x, y: death.y, elapsedMs: 2000 });
+    const events = advance(restored, 4000);
+    expect(events.filter((event) => event.type === 'shake')).toHaveLength(3);
+    expect(events).toContainEqual(expect.objectContaining({ type: 'boss_announce', defId: 'dark_snake_lord' }));
+
+    const miss = festivalConfig(1, false);
+    const afterMiss = defeatWhiteLady(miss);
+    expect(afterMiss.sim.getState().wave.festivalRitual).toBeUndefined();
+    expect(afterMiss.sim.getState().wave.lootUntilMs).not.toBeNull();
+  });
+});
+
+describe('城堡婚禮', () => {
+  it('Orc Hero 從正式對話入口揭露身分，High Orc 仍是 90 秒防守後的實戰對手', () => {
+    const story = new StoryController('prt_castle', { width: 300, height: 150, start: [245, 91] }, () => true);
+    const sim = createBattleSimulator();
+    sim.init(config('prt_castle', {
+      isStory: true, mapBounds: { width: story.width, height: story.height, spawnX: story.spawn.x, spawnY: story.spawn.y },
+    }));
+    const next = () => {
+      const cue = story.advance(sim.getState().player);
+      if (cue?.type === 'warp') sim.moveStoryPlayer(cue.point.x, cue.point.y);
+      if (cue?.type === 'boss') sim.spawnStoryBoss(cue.id, cue.point.x, cue.point.y);
+    };
+    next();
+    expect(sim.getState().storyActor).toBeUndefined();
+    next();
+    expect(sim.getState().storyActor).toMatchObject({ defId: 'orc_hero' });
+    expect(sim.getState().monsters).toHaveLength(0);
+    expect(sim.getState().wave.activeBossIds).toHaveLength(0);
+    expect(sim.drainEvents()).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_teleportation' }));
+    next();
+    expect(sim.getState().storyActor?.bossAttackAnimMs).toBeDefined();
+    expect(sim.drainEvents()).toContainEqual({ type: 'shake', durationMs: 300, magnitude: 5 });
+    while (story.dialogue) next();
+    expect(sim.getState().storyActor).toBeUndefined();
+    expect(bossAttackDefinitions('orc_hero').map((attack) => attack.nameKey)).toEqual([
+      'Hachazo', 'Grito de guerra', 'Carga orca', 'Salto del héroe',
+    ]);
+    story.tick(sim.getState().player, 90_000, 50);
+    while (story.dialogue) next();
+    expect(sim.getState().monsters.some((monster) => monster.defId === 'high_orc')).toBe(true);
+  });
+});
+
+
+describe('原作的金字塔關卡條目', () => {
+  it('記錄裝備分數 1200 和前置 MVP，缺少正式地圖及波次', () => {
+    const stage = getStageById('pyramid')!;
+    expect(stage).toMatchObject({ gsMin: 1200, mvp: { id: 'osiris' } });
+    expect(stage.map).toBeUndefined();
+    expect(stage.waves).toBeUndefined();
+    const requirements = { jobLevel: 50, mvpsDefeated: ['goblin_king_t'] };
+    expect(evaluateStageUnlockById({ ...requirements, gearScore: 1199 }, 'pyramid')).toMatchObject({
+      gsOk: false, mvpOk: true, unlocked: false,
+    });
+    expect(evaluateStageUnlockById({ ...requirements, gearScore: 1200 }, 'pyramid')).toMatchObject({
+      gsOk: true, needMvpStage: { mvp: { id: 'goblin_king_t' } }, unlocked: true,
+    });
+  });
+});

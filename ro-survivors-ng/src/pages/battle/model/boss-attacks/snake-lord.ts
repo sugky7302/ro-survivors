@@ -1,4 +1,5 @@
 import { bossPath, type BossCast, type Impact, type Point } from './cast';
+import { CALLIGRAPHY } from './ink-script';
 
 const TAU = Math.PI * 2;
 const INK = { sound: 'ef_poisonattack', volume: 0.35, limit: 3 } satisfies Impact;
@@ -78,18 +79,6 @@ export function venomStrokes(cast: BossCast): number {
   }
   return 1000;
 }
-
-const CALLIGRAPHY = [
-  [[-0.9, -0.5], [-0.9, 0.1]],
-  [[-0.9, -0.5], [-0.3, -0.5], [-0.3, 0.1]],
-  [[-0.9, 0.1], [-0.3, 0.1]],
-  [[-0.6, -0.85], [-0.6, 0.7]],
-  [[-0.95, 0.78], [-0.3, 0.55]],
-  [[0.5, -0.98], [0.56, -0.78]],
-  [[0.08, -0.4], [0.08, -0.62], [0.95, -0.62], [0.9, -0.42]],
-  [[0.22, -0.12], [0.78, -0.3]],
-  [[0.28, -0.36], [0.28, 0.72], [0.42, 0.86], [0.95, 0.86], [0.95, 0.62]],
-] as const;
 
 export function snakeCalligraphy(cast: BossCast): number {
   const aim = cast.aim();

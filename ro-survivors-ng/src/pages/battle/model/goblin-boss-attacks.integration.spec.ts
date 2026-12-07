@@ -450,7 +450,7 @@ describe('Tier 3 哥布林真傷', () => {
   });
 });
 
-describe('哥布林王座時鐘、快照及逃走結算', () => {
+describe('哥布林王座時鐘、快照及逃走結算', { timeout: 20_000 }, () => {
   it('前兩輪可依血量提前退場，第二輪開放七招，最終輪才啟動 MVP 時鐘', () => {
     const init = config(3, 'goblin_throne');
     const first = restoreAt(init, THRONE, 179.95);

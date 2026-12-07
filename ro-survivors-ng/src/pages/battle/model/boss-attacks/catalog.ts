@@ -27,6 +27,8 @@ import {
 } from './snake-lord';
 import { floodingLake, jadeFan, lakeReflection, lakeVortex, lotusFlower, paperCranes } from './white-lady';
 
+import { shamanCluster, shamanGrid, shamanStorm } from './shaman-attacks';
+
 export type { Point } from './cast';
 
 export interface BossAttack {
@@ -109,6 +111,7 @@ export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['goblin_king', 'goblin_king_attack'],
   ['goblin_king_t', 'goblin_king_attack'],
   ['osiris', 'osiris_attack1'],
+  ['t3_caster', 'necromancer_attack'],
 ]);
 
 function attack(nameKey: string, cooldownSec: number, range: number, run: Factory): BossAttack {
@@ -710,6 +713,17 @@ const catalog = new Map<string, BossAttack[]>([
     { ...attack('Pintura viviente', 16, 800, livingPainting), summon: true, fieldOnly: true },
     attack('Sellos de tinta', 22, 800, inkSeals),
     attack('Tinta en los ojos', 15, 700, inkInEyes),
+  ]],
+  ['t3_caster', [
+    attack('Tormenta chamánica', 9, 4000, shamanStorm),
+    attack('Racimo chamánico', 7, 4000, shamanCluster),
+    attack('Rejilla chamánica', 8, 4000, shamanGrid),
+  ]],
+  ['orc_hero', [
+    attack('Hachazo', 6, 270, cone(260, 0.6, 1000, 2.6, { areaFx: 'slash' })),
+    attack('Grito de guerra', 11, 260, circle(230, 1600, 2.4, SOUND)),
+    attack('Carga orca', 8, 520, lineCharge(520, 110, 1000, 2.4)),
+    attack('Salto del héroe', 9, 480, jump(110, 1300, 2.6, dustImpact(110))),
   ]],
   ['osiris', [
     attack('Maldición de la momia', 9, 650, fallingCircles(8, 66, 1100, 220, 200, 1.7, DARK_SMOKE)),

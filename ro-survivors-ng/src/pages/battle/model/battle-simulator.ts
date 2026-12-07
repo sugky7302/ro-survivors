@@ -59,6 +59,9 @@ import {
 import { bounceThrowStone, hitDeityArea } from './skill-deity-effects';
 import type { DeityDash, DeityVending, SkillPoint } from './skill-execution-host';
 import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
+import {
+  FESTIVAL_RARE_BOSS, FESTIVAL_RITUAL_MS, festivalRareAtStart, restoreFestivalRare, startFestivalRitual,
+} from './festival-rare';
 import { nearestWalkablePoint } from './nearest-walkable';
 import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
 import { BossAttackController } from './boss-attacks/controller';
@@ -106,6 +109,7 @@ import type {
   BattleBuffState,
   BattleEvent,
   BattleInitConfig,
+  BattleMonsterState,
   BattleInput,
   BattleLootLedger,
   BattleMapBounds,
@@ -197,6 +201,7 @@ import {
   type WaveSpawnerState,
   createRuntimeMonster,
   createWaveSpawnerState,
+  T3_CASTER_INTERVAL_SEC,
   enrageSiblingGroupBosses,
   findCurrentWave,
   pickSpawnPoint,
@@ -452,6 +457,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private summary: BattleSummary | null = null;
   private endless: MutableEndlessState | null = null;
   private expandedContent = false;
+  private storyActor?: BattleMonsterState;
 
   init(config: BattleInitConfig): BattleState {
     this.config = config;
@@ -466,6 +472,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     const script = resolveStageScript(config.stageId);
     this.waveState = createWaveSpawnerState(script, this.difficulty);
+    if (script.stageId === 'louyang' && !config.isStory) {
+      this.waveState.festivalRare = festivalRareAtStart(this.seed, config.useIncense === true);
+    }
     this.mapBounds = config.mapBounds ?? DEFAULT_MAP_BOUNDS;
 
     this.phase = 'running';
@@ -527,6 +536,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     this.nextEntityId = 1;
     this.monsters = [];
+    this.storyActor = undefined;
     this.projectiles = [];
     this.zones = [];
     this.pickups = [];
@@ -754,6 +764,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         onBossAnnounce: (defId, tier, x, y) => {
           this.events.push({ type: 'boss_announce', defId, tier, x, y });
         },
+        onDismissShaman: (monster) => this.killMonster(monster),
+        emitBattleEvent: (event) => this.events.push(event),
         onBossEnrage: (monster) => {
           this.events.push({ type: 'boss_enrage', monsterId: monster.id, defId: monster.defId });
         },
@@ -953,7 +965,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const activeBossIds = this.monsters
       .filter((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'))
       .map((m) => m.id);
-    const nextBoss = this.waveState.script.bosses[this.waveState.nextBossIndex];
+    const rare = this.waveState.festivalRare;
+    const awaitingRare = rare?.position && !rare.spawned ? rare : undefined;
+    const nextBoss = this.waveState.script.bosses[this.waveState.nextBossIndex]
+      ?? (awaitingRare ? { id: FESTIVAL_RARE_BOSS, t: awaitingRare.at } : undefined);
 
     const player: BattlePlayerState = {
       characterId: this.config.character.id,
@@ -1050,6 +1065,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       difficulty: this.difficulty,
       mapBounds: this.mapBounds,
       player,
+      ...(this.storyActor && { storyActor: this.storyActor }),
       monsters: this.monsters.map((monster) => {
         const state = toPublicMonsterState(monster);
         const attack = this.bossAttacks.view(monster, this.elapsedMs);
@@ -1105,6 +1121,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
         nextBossId: nextBoss?.id ?? null,
         nextBossAtMs: nextBoss ? nextBoss.t * 1000 : null,
         activeBossIds,
+        ...(awaitingRare?.position && {
+          festivalRitual: {
+            ...awaitingRare.position,
+            elapsedMs: Math.max(0, Math.round(this.elapsedMs - awaitingRare.at * 1000 + FESTIVAL_RITUAL_MS)),
+          },
+        }),
         mvpEnrageAtMs:
           this.waveState.mvpEnrageAtSec !== null
             ? Math.round(this.waveState.mvpEnrageAtSec * 1000)
@@ -1418,6 +1440,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   moveStoryPlayer(x: number, y: number): BattleState {
     if (this.config.isStory && !this.summary) {
+      this.storyActor = undefined;
       this.playerX = x;
       this.playerY = y;
       this.playerVx = 0;
@@ -1433,6 +1456,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       id: this.nextEntityId++, defId: id, x, y, elapsedSec: this.elapsedMs / 1000,
       difficulty: this.difficulty, stageTier: script.stageTier, gemExpMult: script.gemExpMult, elite: false,
     });
+    if (boss?.defId === 'orc_hero' && script.stageId === 'prt_castle' && this.elapsedMs === 0) {
+      this.playWeddingOrcCue(boss);
+      return this.getState();
+    }
     if (boss && (boss.tier === 'mini' || boss.tier === 'mvp')) {
       const health = STORY_BOSS_HP[id];
       if (health) boss.maxHp = boss.hp = health;
@@ -1440,6 +1467,27 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.events.push({ type: 'boss_announce', defId: id, tier: boss.tier, x, y });
     }
     return this.getState();
+  }
+
+  private playWeddingOrcCue(orc: RuntimeMonster): void {
+    const strike = this.storyActor?.defId === orc.defId;
+    this.storyActor = {
+      ...toPublicMonsterState(orc),
+      ...(strike ? { bossAttackAnimMs: 200 } : {}),
+    };
+    const { x, y } = orc;
+    if (strike) {
+      this.events.push(
+        { type: 'boss_area_fx', area: { kind: 'circle', x: x + 36, y, radius: 42 }, style: 'slash' },
+        { type: 'sfx', sound: 'ef_bash', volume: 0.8 },
+      );
+      this.emitShake(300, 5);
+    } else {
+      this.events.push(
+        { type: 'fx', x, y, radius: 45, fx: 'fx_smoke', strKey: 'fx_smoke' },
+        { type: 'sfx', sound: 'ef_teleportation', volume: 0.6 },
+      );
+    }
   }
 
   completeStory(): BattleState {
@@ -1556,7 +1604,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         bossKills: this.bossKills,
         chestsOpened: this.chestsOpened,
         revivesUsed: this.revivesUsed,
-        nextBoss: this.waveState.nextBossIndex,
+        nextBoss: this.waveState.nextBossIndex + (this.waveState.festivalRare?.spawned ? 1 : 0),
+        ...(this.waveState.festivalRare && { festivalRare: { ...this.waveState.festivalRare } }),
         mvpUntil: this.waveState.mvpEnrageAtSec ?? undefined,
         ...(this.lootUntilMs !== null ? { lootUntil: Number((this.lootUntilMs / 1000).toFixed(3)) } : {}),
         ...(this.combo.count > 0 || this.combo.best > 0
@@ -1670,10 +1719,20 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.chestsOpened = Math.max(0, snap.chestsOpened ?? 0);
     this.revivesUsed = Math.max(0, snap.revivesUsed ?? 0);
     this.waveState.nextBossIndex = Math.max(0, snap.nextBoss ?? 0);
+    this.waveState.t3CasterTimerSec = (Math.floor(snap.time / T3_CASTER_INTERVAL_SEC) + 1) * T3_CASTER_INTERVAL_SEC;
+    if (snap.stage === 'louyang') {
+      const scriptedBossCount = this.waveState.script.bosses.length;
+      const rareWasSpawned = this.waveState.nextBossIndex > scriptedBossCount
+        || snap.bosses.some((boss) => boss['id'] === FESTIVAL_RARE_BOSS)
+        || Boolean(snap.mvpsKilled?.includes(FESTIVAL_RARE_BOSS));
+      this.waveState.festivalRare = restoreFestivalRare(snap.festivalRare, rareWasSpawned);
+      this.waveState.nextBossIndex = Math.min(scriptedBossCount, this.waveState.nextBossIndex);
+    }
     this.waveState.waveIndex = findCurrentWave(this.waveState.script, snap.time).index;
     const savedMvpUntil = snap.mvpUntil ?? null;
     this.waveState.mvpEnrageAtSec = snap.stage === 'goblin_throne' && (savedMvpUntil ?? 0) < THRONE_FINAL_AT_MS / 1000
       ? null : savedMvpUntil;
+    if (this.waveState.festivalRare?.position) this.waveState.mvpEnrageAtSec = null;
     if (typeof snap.lootUntil === 'number' && Number.isFinite(snap.lootUntil)) {
       this.lootUntilMs = Math.round(snap.lootUntil * 1000);
       this.victoryGraceMs = Math.max(0, this.lootUntilMs - this.elapsedMs);
@@ -3330,6 +3389,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (monster.tier === 'mvp' && !this.mvpsDefeated.includes(monster.defId)) {
         this.mvpsDefeated.push(monster.defId);
       }
+      if (monster.defId === 'bacsojin' && this.waveState.festivalRare?.position === null) {
+        this.awakenFestivalRare(monster);
+      }
       // 同組頭目狂暴（對齊 `main-B5fPZH1M.js` `Co.killEnemy` `@636280` 與 `BossBrain.enrage` `@403887`）
       const enragedSiblings = enrageSiblingGroupBosses(monster, this.monsters);
       hasAliveGroupSibling = enragedSiblings.length > 0;
@@ -4176,7 +4238,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   private checkVictoryCondition(dtMs: number): void {
     if (this.config.isStory || this.endless) return;
-    const allBossesSpawned = this.waveState.nextBossIndex >= this.waveState.script.bosses.length;
+    const rare = this.waveState.festivalRare;
+    const allBossesSpawned = this.waveState.nextBossIndex >= this.waveState.script.bosses.length && (!rare || rare.spawned);
     const anyBossAlive = this.monsters.some((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'));
 
     if (this.victoryGraceMs === null && allBossesSpawned && this.waveState.script.bosses.length > 0 && !anyBossAlive) {
@@ -4408,6 +4471,17 @@ export class DefaultBattleSimulator implements BattleSimulator {
       };
     }
     return out;
+  }
+
+  private awakenFestivalRare(position: { readonly x: number; readonly y: number }): void {
+    const { isWalkable, width, height } = this.mapBounds;
+    const point = isWalkable ? nearestWalkablePoint(isWalkable, width, height, position.x, position.y) : position;
+    this.waveState.festivalRare = startFestivalRitual({ x: point.x, y: point.y }, this.elapsedMs / 1000);
+    this.waveState.mvpEnrageAtSec = null;
+    this.events.push(
+      { type: 'sfx', sound: 'ef_poisonattack', volume: 0.5, limit: 2 },
+      { type: 'announce', key: 'Algo despierta bajo el lago…' },
+    );
   }
 
   private finishBattle(victory: boolean, aborted: boolean): void {

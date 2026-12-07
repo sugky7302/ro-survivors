@@ -13,7 +13,8 @@ import { getSpecialStageById, getStageById } from '@entities/stage';
 
 import { bossAttackDefinitions, bossPhaseDefinitions } from './boss-attacks/catalog';
 import { THRONE_PERCH } from './boss-attacks/goblin-throne';
-import { hasWalkableLine } from './nearest-walkable';
+import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
+import { hasWalkableLine, nearestWalkablePoint } from './nearest-walkable';
 import {
   DEFAULT_ELITE_INTERVAL_SEC,
   DEFAULT_HORDE_INTERVAL_SEC,
@@ -33,6 +34,7 @@ import {
 } from './battle-constants';
 import type {
   BattleAttackTelegraph,
+  BattleEvent,
   BattleMapBounds,
   BattleMonsterState,
 } from './battle-state';
@@ -95,6 +97,12 @@ export interface RuntimeMonster {
   bornAtSec: number;
 }
 
+export function isShamanCaster(monster: RuntimeMonster): boolean {
+  return monster.isT3Unit && monster.defId === 't3_caster';
+}
+
+export const T3_CASTER_INTERVAL_SEC = 120;
+
 export interface MutableTelegraph {
   readonly kind: string;
   readonly x: number;
@@ -147,6 +155,7 @@ export interface WaveSpawnerState {
   t3TotemTimerSec: number;
   t3PulseTimerSec: number;
   t3CasterTimerSec: number;
+  festivalRare?: FestivalRare;
   meteorAcc: number;
 }
 
@@ -222,7 +231,7 @@ export function createWaveSpawnerState(
     pendingMeteors: [],
     t3TotemTimerSec: 60,
     t3PulseTimerSec: T3_TOTEM.every,
-    t3CasterTimerSec: 75,
+    t3CasterTimerSec: T3_CASTER_INTERVAL_SEC,
     meteorAcc: 0,
   };
 }
@@ -406,6 +415,8 @@ export interface SpawnTickHost {
   addMonster(monster: RuntimeMonster): void;
   onBossAnnounce(defId: string, tier: 'mini' | 'mvp', x: number, y: number): void;
   onBossEnrage(monster: RuntimeMonster): void;
+  onDismissShaman?(monster: RuntimeMonster): void;
+  emitBattleEvent?(event: BattleEvent): void;
   onAnnounce?(key: string, args?: Readonly<Record<string, string | number>>): void;
   onHordeAnnounce(durationMs: number): void;
   onMeteorHurtPlayer(rawDamage: number): void;
@@ -454,6 +465,11 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     }
   }
 
+  if (!host.isStory) {
+    tickFestivalRare(state, host);
+    if (script.stageTier >= 3 && difficulty.caster === 1) tickShamanCaster(state, host);
+  }
+
   // 3. 推進排程中的流星雨（0s 預警 → 0.5s 特效 → 1.15s 落地傷害與擊殺非頭目，對齊 `Co.meteorRain`）
   const dtMs = Math.round(dtSec * 1000);
   for (let i = state.pendingMeteors.length - 1; i >= 0; i--) {
@@ -476,7 +492,8 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   }
 
   // 3b. 限時到期觸發流星雨（對齊 `Co.timeUp`：`mvpUntil >= 0 ? mvpUntil : script.runLength`；發流星雨通告，不狂暴頭目）
-  const timeUpSec = state.mvpEnrageAtSec ?? (script.stageId === 'goblin_throne' ? Infinity : script.runLengthSec);
+  const noDeadline = script.stageId === 'goblin_throne' || Boolean(state.festivalRare?.position);
+  const timeUpSec = state.mvpEnrageAtSec ?? (noDeadline ? Infinity : script.runLengthSec);
   if (!host.isStory && !host.lootGraceActive && elapsedSec >= timeUpSec) {
     if (!state.meteorsOn) {
       state.meteorsOn = true;
@@ -504,7 +521,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   }
 
   // 若最終 MVP 已經出現，不再持續刷普通小怪
-  if (state.mvpEnrageAtSec !== null) return;
+  if (state.mvpEnrageAtSec !== null || state.festivalRare?.position) return;
 
   // 4. 更新目前波次
   const { index, wave } = findCurrentWave(script, elapsedSec);
@@ -584,7 +601,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     }
   }
 
-  // 7. Tier 3 修飾詞：圖騰（totem）脈衝增益與法師（caster）
+  // 7. Tier 3 圖騰脈衝
   if (script.stageTier >= 3 && difficulty.totem === 1) {
     state.t3PulseTimerSec -= dtSec;
     if (state.t3PulseTimerSec <= 0) {
@@ -597,6 +614,55 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       host.emitFx(host.playerX, host.playerY, 220, 'fx_t3_totem', 600);
     }
   }
+}
+
+function tickFestivalRare(state: WaveSpawnerState, host: SpawnTickHost): void {
+  const rare = state.festivalRare;
+  if (!rare?.position || rare.spawned || host.lootGraceActive) return;
+  for (const event of festivalRitualEvents(rare, host.elapsedSec - host.dtSec, host.elapsedSec)) host.emitBattleEvent?.(event);
+  if (host.elapsedSec < rare.at - 1e-8) return;
+  const boss = createRuntimeMonster({
+    id: host.nextMonsterId(), defId: FESTIVAL_RARE_BOSS, ...rare.position, elapsedSec: host.elapsedSec,
+    difficulty: host.difficulty, stageTier: state.script.stageTier, gemExpMult: state.script.gemExpMult, elite: false,
+  });
+  if (!boss) return;
+  // 原作洛陽關卡覆寫 bossHp 與 mobDmg（soul @2693881）。
+  boss.hp = boss.maxHp = Math.max(1, Math.round(boss.maxHp * 3_125_000 / boss.def.hp));
+  boss.damage = boss.baseDamage = Math.max(1, Math.round(boss.baseDamage * 0.75));
+  state.festivalRare = { ...rare, spawned: true };
+  host.addMonster(boss);
+  host.onBossAnnounce(boss.defId, 'mvp', boss.x, boss.y);
+}
+
+/** 原作 Sz.turns（main @406819）。逢偶數分鐘生成，普通關卡 MVP 出現後終止。 */
+function tickShamanCaster(state: WaveSpawnerState, host: SpawnTickHost): void {
+  const { script } = state;
+  const mvpArrived = script.stageId !== 'goblin_throne'
+    && script.bosses.slice(0, state.nextBossIndex).some(({ id }) => getMonster(id)?.tier === 'mvp');
+  if (mvpArrived) {
+    if (state.t3CasterTimerSec === Infinity) return;
+    state.t3CasterTimerSec = Infinity;
+    for (const monster of host.monsters) if (!monster.dead && isShamanCaster(monster)) host.onDismissShaman?.(monster);
+    return;
+  }
+  const scheduled = state.t3CasterTimerSec;
+  if (host.elapsedSec < scheduled || scheduled >= script.runLengthSec) return;
+  state.t3CasterTimerSec += T3_CASTER_INTERVAL_SEC;
+
+  const candidate = pickSpawnPoint(host.playerX, host.playerY, host.bounds, 1100, 1500, host.rng);
+  const { isWalkable, width, height } = host.bounds;
+  const point = isWalkable ? nearestWalkablePoint(isWalkable, width, height, candidate.x, candidate.y) : candidate;
+  if (isWalkable && !isWalkable(point.x, point.y)) return;
+  const caster = createRuntimeMonster({
+    id: host.nextMonsterId(), defId: 't3_caster', ...point, elapsedSec: host.elapsedSec,
+    difficulty: host.difficulty, stageTier: script.stageTier, gemExpMult: script.gemExpMult, elite: true, isT3Unit: true,
+  });
+  if (!caster) return;
+  const finalMinute = Math.max(2, Math.ceil(script.runLengthSec / 60) - 1);
+  const progress = Math.min(1, (scheduled / 60 - 1) / (finalMinute - 1));
+  caster.hp = caster.maxHp = Math.round(20_000 + (1_100_000 - 20_000) * progress);
+  host.addMonster(caster);
+  host.onAnnounce?.('¡{name} ha aparecido!', { name: caster.def.name });
 }
 
 /**
@@ -781,7 +847,8 @@ export function updateMonstersMovementAndAttacks(
       }
     }
 
-    const hasBossAttacks = m.tier !== 'normal' &&
+    const shamanCaster = isShamanCaster(m);
+    const hasBossAttacks = (m.tier !== 'normal' || shamanCaster) &&
       (bossAttackDefinitions(m.defId).length > 0 || bossPhaseDefinitions(m.defId).length > 0);
     if (hasBossAttacks && host.updateBossAttack?.(m)) {
       m.vx = 0;
@@ -790,7 +857,7 @@ export function updateMonstersMovementAndAttacks(
       m.ky *= knockDecay;
       continue;
     }
-    if (m.dead || host.isBossObject?.(m)) continue;
+    if (m.dead || shamanCaster || host.isBossObject?.(m)) continue;
 
     const stopped =
       m.statuses.stunMs > 0 ||
