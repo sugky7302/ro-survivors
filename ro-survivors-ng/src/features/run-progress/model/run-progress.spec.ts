@@ -3,10 +3,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { ACCOUNT_STASH_STORAGE_KEY, readAccountStash } from '@entities/account-stash';
 import { ACHIEVEMENT_STORAGE_KEY } from '@entities/achievement';
-import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, CharacterRepository, type CharacterV1 } from '@entities/character';
+import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, CharacterRepository, normalizeCharacter, type CharacterV1 } from '@entities/character';
 import { type RunSnapshotV1 } from '@entities/run-session';
 import { PET_STORAGE_KEY } from '@entities/pet';
 import { readProgressValue } from '@entities/save-game';
+import { allocateTalent, getJobTalents, getRemainingTalentPoints } from '@entities/talent';
 import { RunProgress } from './run-progress';
 
 const character: CharacterV1 = {
@@ -66,6 +67,30 @@ describe('RunProgress', () => {
     });
     expect(readAccountStash(storage, chars.read()).inventory).toMatchObject([{ itemId: 22847 }]);
     expect(run.read(character.id)).toMatchObject({ time: originalSnapshot.time });
+  });
+
+  it('完成城堡故事並二轉後，保留已配點的一轉天賦及獨立點數預算', () => {
+    const firstJobTalent = getJobTalents('swordsman').find((node) => node.row === 0 && !node.req)!;
+    const secondJobTalent = getJobTalents('knight').find((node) => node.branch === 0 && node.row === 0 && !node.req)!;
+    const { run, chars } = setup([{
+      ...character, jobLevel: 50, talents: { [firstJobTalent.id]: 2 },
+    }]);
+
+    run.settle(character.id, {
+      stage: 'prt_castle', completedStory: 'prt_castle', storyChoice: { promotion: 'knight' },
+      win: true, level: 20, time: 90, kills: 15, baseExp: 0, jobExp: 0,
+      mvps: ['high_orc'], gear: [], cards: [], eggs: [],
+    });
+
+    const saved = normalizeCharacter(chars.read()[0]);
+    expect(saved).toMatchObject({ job: 'swordsman', promotion: 'knight', talents: { [firstJobTalent.id]: 2 } });
+    const remainingFirstJobPoints = getRemainingTalentPoints('knight', saved.jobLevel, saved.talents, 'swordsman');
+    expect(remainingFirstJobPoints).toBe(48);
+    expect(allocateTalent(secondJobTalent.id, 'knight', saved.jobLevel, saved.talents)).toEqual({
+      changed: true,
+      spec: secondJobTalent.branch,
+      talents: { [firstJobTalent.id]: 2, [secondJobTalent.id]: 1 },
+    });
   });
 
   it('E1 跳過沉船只發放一次所選武器與故事解鎖，不增加經驗或場次', () => {
