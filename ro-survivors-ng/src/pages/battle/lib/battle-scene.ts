@@ -28,6 +28,8 @@ import {
   type SpriteAsset,
 } from '@shared/lib/assets';
 import { festivalRitualAreas } from '../model/festival-rare';
+import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite-fight';
+import { CastleEliteFightView } from './castle-elite-fight-view';
 import { KoboldDuelVisual } from './kobold-duel-visual';
 import { MoonBellVisual } from './moon-bell-visual';
 import type { CharacterLook } from '@entities/character';
@@ -67,9 +69,9 @@ export function monsterScale(monster: BattleMonsterState): number {
 }
 
 /** 受擊閃爍：hitFlashMs 大於 0 時疊白。 */
-/** 擴充模式（E3）：怪物睡眠／詛咒／沉默的場景辨識提示（頭頂標記與精靈著色）。 */
+/** 擴充模式（E3）：怪物冰凍／睡眠／詛咒／沉默的場景辨識提示（頭頂標記與精靈著色）。 */
 export interface MonsterStatusVisualSpec {
-  readonly id: 'sleep' | 'curse' | 'silence';
+  readonly id: 'freeze' | 'sleep' | 'curse' | 'silence';
   readonly glyph: string;
   readonly bgColor: string;
   readonly borderColor: string;
@@ -80,6 +82,9 @@ export function monsterStatusVisual(
   statuses?: BattleMonsterState['statuses'],
 ): MonsterStatusVisualSpec | null {
   if (!statuses) return null;
+  if ((statuses.freezeMs ?? 0) > 0) {
+    return { id: 'freeze', glyph: '❄', bgColor: '#1a4f7a', borderColor: '#8ce8ff', tint: 0x8cd8ff };
+  }
   if ((statuses.sleepMs ?? 0) > 0) {
     return { id: 'sleep', glyph: '☾', bgColor: '#3b2a6e', borderColor: '#b79dff', tint: 0xbdb3ff };
   }
@@ -394,6 +399,7 @@ export class BattleScene {
   private readonly camFwd = new THREE.Vector3();
   private lastTime = 0;
   private storyHurtUntil = 0;
+  private castleView?: CastleEliteFightView;
   private activeThemeId: string | null = null;
   private disposed = false;
   private inkVignette?: HTMLDivElement;
@@ -487,8 +493,17 @@ export class BattleScene {
     }
   }
 
+  prepareCastleEliteFight(): void {
+    this.castleView ??= new CastleEliteFightView(
+      this.world.sceneRef,
+      this.manifest,
+      (look, parts) => loadBattlePaperdollAppearance(this.manifest, look, parts),
+      (x, y) => this.terrain?.heightAt(x, y) ?? 0,
+    );
+  }
+
   /** 依狀態與事件渲染一幀。 */
-  render(state: BattleState, events: readonly BattleEvent[]): void {
+  render(state: BattleState, events: readonly BattleEvent[], castle?: CastleSceneFrame): void {
     if (this.disposed) return;
     const now = performance.now();
     const dtSec = this.lastTime ? Math.min(0.1, (now - this.lastTime) / 1000) : 0;
@@ -496,7 +511,10 @@ export class BattleScene {
     this.terrain?.update(dtSec);
 
     this.renderInkVignette(state.monsters.some((monster) => monster.bossInkVision));
-    const player = state.player;
+    const cinematicPlayer = castle?.player;
+    const player = cinematicPlayer ? {
+      ...state.player, ...cinematicPlayer, vx: 0, vy: 0, moving: false, attackAnimMs: 0, castAnimMs: 0,
+    } : state.player;
     const ground = this.terrain?.heightAt(player.x, player.y) ?? 0;
 
     // 鏡頭：依原作 world3d.setView（Vt.zoom = 0.2、PE/QH/TE/ZH 與直向螢幕補償 CG = 0.75）跟隨玩家並套用震動。
@@ -511,7 +529,8 @@ export class BattleScene {
       }
     }
     const shake = shakeOffset(now, this.shakeMagnitude);
-    this.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y, dtSec);
+    if (castle?.camera) this.applyCastleCamera(castle.camera, shake);
+    else this.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y, dtSec);
 
     const themeId = state.endless?.themeId;
     if (themeId && themeId !== this.activeThemeId) {
@@ -521,14 +540,19 @@ export class BattleScene {
     if (events.some((event) => event.type === 'fx' && event.fx === 'fx_high_orc_impact')) {
       this.storyHurtUntil = now + 300;
     }
-    this.renderPlayer(state, ground, now);
-    this.renderMonsters(state, now);
-    this.renderProjectiles(state);
-    this.renderZones(state);
-    this.renderVending(state);
-    this.renderPickups(state);
-    this.renderTelegraphs(state);
-    this.renderEvents(events, state);
+    const visibleState = cinematicPlayer ? {
+      ...state, player, storyActor: undefined, monsters: [], pickups: [], projectiles: [], zones: [], vendingMachines: [],
+    } : state;
+    this.renderPlayer(visibleState, ground, now);
+    this.renderMonsters(visibleState, now);
+    this.renderProjectiles(visibleState);
+    this.renderZones(visibleState);
+    this.renderVending(visibleState);
+    this.renderPickups(visibleState);
+    this.renderTelegraphs(visibleState);
+    if (castle) this.prepareCastleEliteFight();
+    this.renderEvents(events, visibleState);
+    this.castleView?.render(castle?.actors ?? [], this.world.cameraRef, this.fxOpacity, dtSec * 1000);
     this.updateBossFlights(dtSec * 1000, state);
     this.updateRangedSprites(dtSec * 1000);
 
@@ -701,9 +725,24 @@ export class BattleScene {
     cam.updateMatrixWorld();
   }
 
+  private applyCastleCamera(camera: CastleCamera, shake: { x: number; y: number }): void {
+    const cam = this.world.cameraRef;
+    const ground = this.terrain?.heightAt(camera.target.x, camera.target.y) ?? 0;
+    cam.aspect = this.viewportWidth / this.viewportHeight;
+    cam.fov = camera.fov;
+    cam.near = 4;
+    cam.far = 30000;
+    cam.updateProjectionMatrix();
+    cam.position.set(camera.eye.x + shake.x, ground + camera.height + shake.y, camera.eye.y);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(camera.target.x, ground + 32, camera.target.y);
+    cam.updateMatrixWorld();
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.castleView?.dispose();
     for (const marker of this.storyMarkers) {
       marker.removeFromParent();
       marker.geometry.dispose();
@@ -1304,6 +1343,10 @@ export class BattleScene {
         void this.spawnRangedSprite(event.sprite, event.x, event.y).catch(() => undefined);
       } else if (event.type === 'fx' && event.strKey) {
         this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
+      } else if (event.type === 'castle_str') {
+        if (!this.castleView?.addStr(event)) this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
+      } else if (event.type === 'castle_arrow') {
+        this.castleView?.addArrow(event);
       } else if (event.type === 'speech') {
         this.spawnSpeechBubble(event.x, event.y, event.textKey, event.durationMs ?? 1600, event.fadeMs ?? 300);
       } else if (event.type === 'boss_cast') {

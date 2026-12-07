@@ -680,6 +680,15 @@ export type BattleEvent =
       readonly targetX?: number;
       readonly targetY?: number;
     }
+  | { readonly type: 'castle_str'; readonly x: number; readonly y: number; readonly strKey: string; readonly radius: number }
+  | {
+      readonly type: 'castle_arrow';
+      readonly x: number;
+      readonly y: number;
+      readonly targetX: number;
+      readonly targetY: number;
+      readonly durationMs: number;
+    }
   | { readonly type: 'sfx'; readonly sound: string; readonly volume?: number; readonly limit?: number }
   | {
       readonly type: 'speech';

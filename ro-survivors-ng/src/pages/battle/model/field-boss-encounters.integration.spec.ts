@@ -195,9 +195,10 @@ describe('城堡婚禮', () => {
   it('Orc Hero 從正式對話入口揭露身分，High Orc 仍是 90 秒防守後的實戰對手', () => {
     const story = new StoryController('prt_castle', { width: 300, height: 150, start: [245, 91] }, () => true);
     const sim = createBattleSimulator();
-    sim.init(config('prt_castle', {
+    const init = config('prt_castle', {
       isStory: true, mapBounds: { width: story.width, height: story.height, spawnX: story.spawn.x, spawnY: story.spawn.y },
-    }));
+    });
+    sim.init(init);
     const apply = (cue: ReturnType<StoryController['advance']>) => {
       if (cue?.type === 'warp') sim.moveStoryPlayer(cue.point.x, cue.point.y);
       if (cue?.type === 'boss') sim.spawnStoryBoss(cue.id, cue.point.x, cue.point.y);
@@ -219,7 +220,10 @@ describe('城堡婚禮', () => {
     expect(bossAttackDefinitions('orc_hero').map((attack) => attack.nameKey)).toEqual([
       'Hachazo', 'Grito de guerra', 'Carga orca', 'Salto del héroe',
     ]);
+    sim.fromSnapshot({ ...sim.toSnapshot(0), time: 90, hp: 1000 }, init);
+    sim.drainEvents();
     const player = sim.getState().player;
+    expect(player.hp).toBeLessThan(player.maxHp);
     story.tick(player, 90_000, 50);
     next();
     expect(sim.getState().storyActor).toMatchObject({ defId: 'high_orc', bossAttackAnimMs: 0 });
@@ -234,8 +238,37 @@ describe('城堡婚禮', () => {
     apply(story.tick(player, 90_000, 500));
     expect(sim.drainEvents().filter((event) => event.type === 'shake')).toEqual([]);
     while (story.dialogue) next();
+    const before = sim.getState();
+    for (let at = 10; at < 9960; at += 10) {
+      expect(story.tick(player, 90_000, 10)).toBeUndefined();
+      if (story.dialogue) next();
+    }
+    expect(sim.getState()).toMatchObject({
+      player: { hp: before.player.hp, x: before.player.x, y: before.player.y },
+      wave: { elapsedMs: before.wave.elapsedMs, kills: 0, bossKills: 0, killsByMonster: {} },
+      monsters: [], summary: null,
+    });
+    expect(sim.drainEvents()).toEqual([]);
+    apply(story.tick(player, 90_000, 10));
     expect(sim.getState().storyActor).toBeUndefined();
-    expect(sim.getState().monsters.some((monster) => monster.defId === 'high_orc')).toBe(true);
+    const boss = sim.getState().monsters[0]!;
+    expect(boss).toMatchObject({ defId: 'high_orc', x: player.x + 96, y: player.y - 48 });
+    expect(boss.hp).toBe(boss.maxHp);
+    const snapshot = sim.toSnapshot(0);
+    sim.fromSnapshot({
+      ...snapshot, time: 90, expNext: 1e12, player: { x: boss.x - 24, y: boss.y },
+      bosses: snapshot.bosses.map((entry) => entry['id'] === 'high_orc' ? { ...entry, hp: 1 } : entry),
+    }, init);
+    sim.drainEvents();
+    const events = advance(sim, 1000);
+    const death = events.find((event) => event.type === 'monster_die' && event.defId === 'high_orc');
+    if (death?.type !== 'monster_die') throw new Error('High Orc 應由玩家的普攻擊倒');
+    expect(events.filter((event) => event.type === 'sfx' && event.sound === 'ork_warrior_die1'))
+      .toEqual([{ type: 'sfx', sound: 'ork_warrior_die1', volume: 0.8, limit: 3 }]);
+    story.defeated(death.defId, death);
+    expect(story.frame?.actors).toEqual([expect.objectContaining({ action: 'die', x: death.x, y: death.y })]);
+    expect(sim.getState().wave).toMatchObject({ kills: 1, bossKills: 1, killsByMonster: { high_orc: 1 } });
+    expect(sim.getState().summary).toBeNull();
   });
 });
 

@@ -512,6 +512,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const canvas = this.canvasRef.nativeElement;
       const size = map ? { width: map.width * CELL_SIZE, height: map.height * CELL_SIZE } : undefined;
       const scene = new BattleScene(canvas, manifest, mapId, size);
+      if (stageId === 'prt_castle') scene.prepareCastleEliteFight();
       bindBattleSceneTranslator(scene, this.translate);
       this.scene = scene;
       scene.applyDisplaySettings(this.preferences.preferences());
@@ -755,13 +756,16 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
     const intent = input.readIntent();
     if (this.reward() || this.hasActiveDropReveal()) return;
-    if (this.story?.playingHighOrcCue) {
-      this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
-      if (!this.story.playingHighOrcCue) this.refreshStory();
-      return;
-    }
     if (this.story?.dialogue) {
       if (intent.confirm) this.zone.run(() => this.advanceStory());
+      return;
+    }
+    if (this.story?.playingCutscene) {
+      this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
+      if (this.story.dialogue || !this.story.playingCutscene) {
+        this.refreshStory();
+        this.syncState();
+      }
       return;
     }
     if (intent.pause && !this.showOptions()) this.togglePause();
@@ -1027,10 +1031,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const simulator = this.simulator;
     const state = this.state;
     if (!scene || !simulator || !state) return;
-    const events = simulator.drainEvents();
+    const story = this.story;
+    const battleEvents = simulator.drainEvents();
+    const cinematicEvents = story?.drainCinematicEvents();
+    const events = cinematicEvents?.length ? [...battleEvents, ...cinematicEvents] : battleEvents;
     const pendingReveals: DropRevealItemView[] = [];
     for (const event of events) {
-      if (event.type === 'monster_die') this.story?.defeated(event.defId);
+      if (event.type === 'monster_die') story?.defeated(event.defId, event);
       if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
       if (event.type === 'sfx' && this.manifest) {
         const url = resolveManifestSoundUrl(this.manifest, event.sound);
@@ -1050,7 +1057,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (pendingReveals.length > 0) {
       this.enqueueDropReveals(pendingReveals);
     }
-    scene.render(state, events);
+    scene.render(state, events, story?.frame);
     this.throttleHud(state);
   }
 
@@ -1159,7 +1166,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 原作 `placePlayerBar()`：將角色腳下座標投影至螢幕以顯示綠色血條。 */
   private buildPlayerWorldBar(state: BattleState): BattleHudView['playerBar'] {
     const player = state.player;
-    if (player.dead || !this.scene) return null;
+    if (player.dead || !this.scene || this.story?.frame?.camera) return null;
     const projected = this.scene.projectPlayerFeet(player.x, player.y);
     if (!projected) return null;
     const hpRatio = player.maxHp > 0 ? Math.max(0, Math.min(1, player.hp / player.maxHp)) : 0;

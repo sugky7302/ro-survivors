@@ -76,8 +76,25 @@ describe('StoryController', () => {
     expect(story.dialogue).toBeUndefined();
     expect(story.tick(story.spawn, 90000, 1)).toBeUndefined();
     expect(story.dialogue).toBeDefined();
-    expect(finishDialogue(story)).toMatchObject({ type: 'boss', id: 'high_orc' });
-    story.defeated('high_orc');
+    expect(finishDialogue(story)).toBeUndefined();
+    const step = 1000 / 30;
+    let command: StoryCommand | undefined;
+    for (let frame = 0; frame < 310 && !command; frame++) {
+      command = story.tick(story.spawn, 90000, step);
+      if (story.dialogue) finishDialogue(story);
+    }
+    expect(command).toMatchObject({ type: 'boss', id: 'high_orc' });
+    expect(story.frame).toBeUndefined();
+    const point = { x: 300, y: 400 };
+    story.defeated('high_orc', point);
+    expect(story.frame?.actors).toEqual([
+      expect.objectContaining({ kind: 'high_orc', action: 'die', actionMs: 0, ...point }),
+    ]);
+    for (let frame = 0; frame < 129; frame++) story.tick(story.spawn, 90000, 10);
+    expect(story.dialogue).toBeUndefined();
+    expect(story.frame?.actors[0]?.actionMs).toBe(1290);
+    story.tick(story.spawn, 90000, 10);
+    expect(story.frame).toBeUndefined();
     expect(finishDialogue(story)).toEqual({ type: 'complete' });
   });
 });

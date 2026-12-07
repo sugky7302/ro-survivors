@@ -3481,7 +3481,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     // 原作 killEnemy：`const s = e.def.flee ? void 0 : this.dieSounds.get(e.def.id); s && H.play(s, .3, 3)`。
     const dieSound = monster.def.flee ? undefined : MONSTER_DIE_SOUNDS[monster.defId];
-    if (dieSound) this.events.push({ type: 'sfx', sound: dieSound, volume: 0.3, limit: 3 });
+    if (dieSound) {
+      const castleHighOrc = monster.defId === 'high_orc' && this.config.isStory && this.waveState.script.stageId === 'prt_castle';
+      this.events.push({ type: 'sfx', sound: dieSound, volume: castleHighOrc ? 0.8 : 0.3, limit: 3 });
+    }
 
     const provokedUntil = this.provokedUntil.get(monster.id) ?? 0;
     this.provokedUntil.delete(monster.id);

@@ -4,7 +4,7 @@
 
 分類 a 為招式與震動都有對應。分類 b 為招式已有對應，缺少震動。分類 c 為缺少觸發震動的分段，包含已有其他版本的技能及原作未使用的分支。
 
-第 160 批更新後，共 66 處 a、0 處 b、3 處 c。分類 c 包含 1 個原作未使用的頭目分支及 2 處精銳戰過場。清單中的玩家技能均已有對應震動。表內 TypeScript 檔案路徑以 `ro-survivors-ng/src/pages/battle/model/` 為基準。頭目函式位於 `boss-attacks/`。
+第 162 批接上精銳戰的兩段震動。共 68 處 a、0 處 b、1 處 c。分類 c 為原作未使用的頭目分支。表內 TypeScript 檔案路徑以 `ro-survivors-ng/src/pages/battle/model/` 為基準。頭目函式位於 `boss-attacks/`。
 
 ### `main-B5fPZH1M.js`
 
@@ -54,8 +54,8 @@
 | 398844 | `Bg`，`a.shake(.15,3)` | 薩滿直線攻擊。只在帶聲旗標時觸發。 | a | `geffen-attacks.ts` 的 `t3KoboldCombo`。`goblin-attacks.ts` 的 `goblinCharge`、`royalGuard`。`shaman-attacks.ts` 的 `shamanGrid`。 | 已接上三種 Kobold 共用的 Asalto combinado（第 129 批）。只在第一邊的第一條斬線結算時觸發 150 ms、幅度 3。 第 134 批加入 Carga goblin 有聲路徑與 Guardia real 每組第一條路徑。 第 145 批接上薩滿 Rejilla chamánica 每組首條斬線的震動。 |
 | 515413 | `I8 > wedding`，`t.shake(.3,5)` | 婚禮過場的國王受擊。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.playWeddingOrcCue`。 | 第 145 批接上單次婚禮打擊。震動 300 ms、幅度 5。 |
 | 518854 | `I8 > highOrc`，`t.shake(.35,6)` | High Orc 對決過場的受擊。 | a | `story/story-controller.ts` 的 `StoryController.tick` 接到 `battle-simulator.ts` 的 `DefaultBattleSimulator.playStoryHighOrcCue`。 | 第 160 批接上。於現有 High Orc 對話後播放攻擊姿勢，300 ms 後震動 350 ms、幅度 6。受擊演出 500 ms 後續接對話與實戰。 |
-| 525147 | `I8 > eliteFight`，`n.shake(.25,4)` | 精銳戰過場的第一段衝擊。 | c | `story/story-controller.ts` 的 `StoryController.advance`（劇情入口）。 | 現有劇情在精銳抵達對話後進入玩家實戰。缺少護衛演員與反擊分段。 |
-| 525902 | `I8 > eliteFight`，`n.shake(.5,8)` | 精銳戰過場的隕石和末段攻擊。 | c | `story/story-controller.ts` 的 `StoryController.advance`（劇情入口）。 | 原作於隕石、Magnus 及 Signum 合擊後演出 High Orc 倒地。現有劇情由玩家實戰決定敗亡，缺少精銳合擊分段。 |
+| 525147 | `I8 > eliteFight`，`n.shake(.25,4)` | 精銳戰過場的第一段衝擊。 | a | `story/castle-elite-fight.ts` 的 `CastleEliteFight.createBeats`。 | 交戰開始後 6960 ms，High Orc 反擊觸發 250 ms、幅度 4 的震動。 |
+| 525902 | `I8 > eliteFight`，`n.shake(.5,8)` | 精銳戰過場合擊的末段攻擊。 | a | `story/castle-elite-fight.ts` 的 `CastleEliteFight.createBeats`。 | 交戰開始後 9560 ms，Signum 觸發 500 ms、幅度 8 的震動。400 ms 後進入實戰。 |
 | 580688 | `Co > meteorRain`，`this.shake(.15,4)` | 逾時流星實際落地。命中檢查前觸發。 | a | `wave-spawner.ts` 的 `tickWaveSpawner`。`battle-simulator.ts` 的 `DefaultBattleSimulator.step` 提供 `onMeteorImpact`。 | 第 105 批補上。使用 `onMeteorImpact`。 |
 | 620705 | `Co > chainProvoked`，`this.shake(.12,2)` | 神祇 Provoke 開始拉近非頭目目標。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.chainProvoked`。 | 第 105 批補上。使用 `chainProvoked` 的非頭目拉近。 |
 | 625615 | `Co > updateBastion`，`this.shake(.2,5)` | Endure 的 Bastion 到期或吸收耗盡後爆發。 | a | `battle-simulator.ts` 的 `DefaultBattleSimulator.burstBastion`。 | 第 105 批補上。使用 `burstBastion`。 |

@@ -1,4 +1,6 @@
 import { CELL_SIZE } from '@shared/lib/world-renderer';
+import type { BattleEvent } from '../battle-state';
+import { CastleEliteFight, type CastleSceneFrame } from './castle-elite-fight';
 import { buildStoryObjective } from './story-quest.rules';
 import {
   CASTLE_OUTSIDE, distance, LOCK_CELLS, LOCK_CHARGE_MS, LOCK_RADIUS, SCENES, storyPoint, SUNKEN_CELLS,
@@ -22,6 +24,8 @@ export interface StoryMap {
 const CASTLE_DEFEND_MS = 90_000;
 const HIGH_ORC_WINDUP_MS = 300;
 const HIGH_ORC_RECOVERY_MS = 500;
+const HIGH_ORC_FALL_MS = 1300;
+const ELITE_ARENA = { x: 70.5 * CELL_SIZE / 2, y: 40.5 * CELL_SIZE / 2 };
 
 /** 推進對話、地圖機關與頭目目標。戰鬥頁執行指令。 */
 export class StoryController {
@@ -29,6 +33,9 @@ export class StoryController {
   private scene: Scene | null;
   private line = 0;
   private highOrcCueMs?: number;
+  private eliteFight?: CastleEliteFight;
+  private highOrcFall?: { readonly point: StoryPoint; elapsedMs: number };
+  private readonly cinematicEvents: BattleEvent[] = [];
   private lastWarp = Number.NEGATIVE_INFINITY;
   private readonly lockPoints: readonly StoryPoint[];
   private readonly activated = new Set<number>();
@@ -54,11 +61,27 @@ export class StoryController {
   }
 
   get dialogue(): readonly [string, string] | undefined {
-    return this.scene && !this.playingHighOrcCue ? SCENES[this.scene][this.line] : undefined;
+    if (this.eliteFight) return this.eliteFight.dialogue;
+    return this.scene && !this.playingCutscene ? SCENES[this.scene][this.line] : undefined;
   }
 
-  get playingHighOrcCue(): boolean {
-    return this.highOrcCueMs !== undefined;
+  get playingCutscene(): boolean {
+    return this.highOrcCueMs !== undefined || this.eliteFight !== undefined || this.highOrcFall !== undefined;
+  }
+
+  get frame(): CastleSceneFrame | undefined {
+    if (this.eliteFight) return this.eliteFight.frame;
+    if (this.highOrcFall) {
+      const { point, elapsedMs } = this.highOrcFall;
+      return { actors: [{
+        ...point, id: 'fallen-high-orc', kind: 'high_orc', action: 'die', actionMs: elapsedMs, facingX: 1, facingY: 0,
+      }] };
+    }
+    return undefined;
+  }
+
+  drainCinematicEvents(): readonly BattleEvent[] {
+    return this.cinematicEvents.splice(0);
   }
 
   get finished(): boolean {
@@ -87,12 +110,16 @@ export class StoryController {
   }
 
   warpTargets(): readonly StoryPoint[] {
-    if (this.scene) return [];
+    if (this.scene || this.playingCutscene) return [];
     return this.map.warps?.flatMap(({ from }, i) => this.warpOpen(i) ? [storyPoint(from)] : []) ?? [];
   }
 
   advance(player: StoryPoint): StoryCommand | undefined {
-    if (!this.scene || this.playingHighOrcCue) return;
+    if (this.eliteFight) {
+      this.eliteFight.advanceDialogue();
+      return;
+    }
+    if (!this.scene || this.playingCutscene) return;
     if (++this.line < SCENES[this.scene].length) {
       if (this.scene === 'castleBoss' && this.line === 1) {
         this.highOrcCueMs = 0;
@@ -111,12 +138,30 @@ export class StoryController {
     if (scene === 'castleIntro') return { type: 'warp', point: this.safePoint(storyPoint(this.map.start)) };
     if (scene === 'ghost') return this.boss('ghostring', player);
     if (scene === 'drake') return this.boss('drake', player);
-    if (scene === 'castleBoss') return this.boss('high_orc', player);
+    if (scene === 'castleBoss') {
+      this.eliteFight = new CastleEliteFight(
+        this.safePoint(ELITE_ARENA), (point) => this.safePoint(point), (event) => this.cinematicEvents.push(event),
+      );
+      return;
+    }
     if (this.finished) return { type: 'complete' };
     return undefined;
   }
 
   tick(player: StoryPoint, elapsedMs: number, dtMs: number): StoryCommand | undefined {
+    if (this.eliteFight) {
+      if (!this.eliteFight.tick(dtMs)) return;
+      this.eliteFight = undefined;
+      return this.boss('high_orc', player);
+    }
+    if (this.highOrcFall) {
+      this.highOrcFall.elapsedMs += dtMs;
+      if (this.highOrcFall.elapsedMs >= HIGH_ORC_FALL_MS) {
+        this.highOrcFall = undefined;
+        this.open('castleEnd', 'finished');
+      }
+      return;
+    }
     if (this.highOrcCueMs !== undefined) {
       const previous = this.highOrcCueMs;
       const now = previous + dtMs;
@@ -155,10 +200,12 @@ export class StoryController {
     return { type: 'warp', point: this.safePoint(storyPoint(warp.to)) };
   }
 
-  defeated(id: string): void {
+  defeated(id: string, point?: StoryPoint): void {
     if (id === 'ghostring' && this.phase === 'ghost') this.open('rescue', 'stairs');
     if (id === 'drake' && this.phase === 'drake') this.open('shipEnd', 'finished');
-    if (id === 'high_orc' && this.phase === 'orc') this.open('castleEnd', 'finished');
+    if (id === 'high_orc' && point && this.phase === 'orc' && !this.playingCutscene) {
+      this.highOrcFall = { point, elapsedMs: 0 };
+    }
   }
 
   private warpOpen(index: number): boolean {
