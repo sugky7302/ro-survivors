@@ -205,6 +205,13 @@ it('職業章切換到騎士後顯示來源職業、生命與坐騎', async () =
 it('裝備章顯示階級說明與各級精煉礦石、成功率與強度', async () => {
   const wiki = await openWikiSection('gear');
   expect(wiki.page.textContent).toContain('階級與基礎強度');
+  const chapter = wiki.page.querySelector('ro-wiki-loot')!;
+  const paragraphs = chapter.querySelectorAll('p.wk-p');
+  expect(paragraphs).toHaveLength(7);
+  expect(paragraphs[0].textContent).toContain('你所有的角色共用');
+  expect(paragraphs[0].textContent).toContain('關卡中，怪物掉落的東西會落在地上');
+  expect(paragraphs[0].textContent).not.toMatch(/每局最多掉落|\{[012]\}/u);
+  expect([...chapter.querySelectorAll('table')].map((table) => table.tBodies[0].rows.length)).toEqual([6, 10]);
   const last = wiki.page.querySelector<HTMLTableRowElement>('#wk-refine tbody tr:last-child')!;
   expect(last.cells[2].textContent?.trim()).toBe(getRefineSuccessRate(10) + '%');
   expect(last.cells[3].textContent?.trim()).toBe('×' + Number(getRefineMultiplier(10).toFixed(2)));

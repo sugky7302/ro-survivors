@@ -12,6 +12,9 @@ import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService, formatLocale } from '@shared/lib/i18n';
 import { gearAffixes, gearSlots, runRhythm } from './wiki-loot.data';
 
+const GEAR_DROP_OVERVIEW = 'El equipo cae de los monstruos (los drops de RO de cada uno) y es de la cuenta: lo comparten todos tus personajes. Al morir no se pierde nada de lo que ya llevabas. {0} Los monstruos normales y las élites sueltan como mucho {1} piezas por partida con la dificultad más baja y hasta {2} con todo al máximo; cada jefe, una como mucho, aparte.';
+const GEAR_PICKUP = 'Durante la partida, lo que suelta un monstruo cae al suelo: la pieza, con el haz de su calidad, o la carta. Se recoge sola al acercarte, desde bastante lejos y sin que la partida se pare, y te dice qué es. Aunque no la recojas, ya es tuya. Si la partida no se puede cobrar al terminar (se cierra el juego o se corta la conexión), lo suyo entra en tu cuenta cuando vuelves a entrar. En grupo, cada uno ve y recoge la suya, y al final se reparte todo.';
+
 const DIFFICULTY_NAMES: Record<DifficultySliderKey, string> = {
   count: 'Número de enemigos', damage: 'Daño de los enemigos', hp: 'Vida de los enemigos',
   speed: 'Velocidad de los enemigos', events: 'Número de eventos',
@@ -39,6 +42,11 @@ export class WikiLootComponent {
   protected readonly difficultyRangeKey = 'wiki-difficulty\u0004Rango';
   protected readonly gearSlots = gearSlots;
   protected readonly gearAffixes = gearAffixes;
+  protected readonly gearDropOverview = computed(() => {
+    // 第一個插值是撿取說明，後面的句子只適用線上掉落上限。
+    const [intro] = this.i18n.translate(GEAR_DROP_OVERVIEW).split('{0}', 1);
+    return intro + this.i18n.translate(GEAR_PICKUP);
+  });
   protected readonly runRhythm = runRhythm;
   protected readonly costs = [1, 2, 3, 5, 10, 15, 20].map((number) => ({
     number, cost: chestCost(number - 1),

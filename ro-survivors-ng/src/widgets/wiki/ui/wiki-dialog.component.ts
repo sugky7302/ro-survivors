@@ -497,90 +497,102 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('pets') {
-              <h4>{{ 'Cómo se consiguen' | translate }}</h4>
-              <p>{{ 'Su huevo cae de su monstruo, como las cartas: {0} en monstruos normales y {1} en los jefes y minijefes. Un pet que ya tienes no vuelve a soltar huevo. Los pets evolucionados no salen de huevo: se consiguen evolucionando el pet de antes.' | translate: petEggArgs() }}</p>
-              <table class="wk-table wk-compact">
-                <thead>
-                  <tr>
-                    <th scope="col">{{ 'Intimidad' | translate }}</th>
-                    <th scope="col">{{ 'Desde' | translate }}</th>
-                    <th scope="col">{{ 'Bonus' | translate }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (tier of petIntimacyTiers; track tier.name) {
-                    <tr>
-                      <th scope="row">{{ tier.name | translate }}</th>
-                      <td>{{ tier.min }}</td>
-                      <td>{{ percent(tier.multiplier, 0) }}</td>
-                    </tr>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Cómo se consiguen' | translate }}</h4>
+                <p class="wk-p">{{ 'Su huevo cae de su monstruo, como las cartas: {0} en monstruos normales y {1} en los jefes y minijefes. Un pet que ya tienes no vuelve a soltar huevo. Los pets evolucionados no salen de huevo: se consiguen evolucionando el pet de antes.' | translate: petEggArgs() }}</p>
+                <div class="wk-table-wrap">
+                  <table class="wk-table wk-compact">
+                    <thead>
+                      <tr>
+                        <th scope="col">{{ 'Intimidad' | translate }}</th>
+                        <th scope="col">{{ 'Desde' | translate }}</th>
+                        <th scope="col">{{ 'Bonus' | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (tier of petIntimacyTiers; track tier.name) {
+                        <tr>
+                          <th scope="row">{{ tier.name | translate }}</th>
+                          <td>{{ tier.min }}</td>
+                          <td>{{ percent(tier.multiplier, 0) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <p class="wk-p">{{ 'La intimidad sube jugando partidas con el pet (unas 3 partidas largas hasta Leal). En Cordial, la Cuidadora vende su accesorio por {0} Puntos Kafra: el bonus sube ×{1}. Para evolucionar hace falta el pet en Leal y haber vencido {2} veces a su jefe (con cualquier personaje de la cuenta).' | translate: petIntimacyArgs() }}</p>
+                <p class="wk-p">{{ 'Jugando solo, tu pet comenta la partida: te saluda al empezar, se preocupa con la vida baja, te anima en las rachas y lo siente si caes (como mucho una frase cada medio minuto). En grupo no dice nada.' | translate }}</p>
+              </section>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Todos los pets (bonus en Leal, sin accesorio)' | translate }}</h4>
+                <div class="wk-pets">
+                  @for (pet of wikiPets; track pet.id) {
+                    <div class="wk-pet" [class.evo]="pet.from">
+                      <ro-wiki-sprite class="wk-pet-face" [sprite]="pet.id + '_pet'" [width]="80" />
+                      <b>{{ monsterName(pet.id) | translate }}</b>
+                      <small class="wk-pet-how">
+                        @if (pet.from; as parent) {
+                          <span aria-hidden="true">✨</span>
+                          {{ 'Evoluciona de {0}' | translate: { '0': (monsterName(parent) | translate) } }}
+                        } @else {
+                          <img class="wk-egg" [src]="petEggIcon(pet.egg)" alt="" loading="lazy" />
+                          {{ 'Huevo' | translate }}
+                        }
+                      </small>
+                      <small>
+                        @for (bonus of pet.bonuses; track bonus.stat) {
+                          @if (!$first) { · }
+                          {{ petBonusText(bonus) }}
+                        }
+                      </small>
+                    </div>
                   }
-                </tbody>
-              </table>
-              <p>{{ 'La intimidad sube jugando partidas con el pet (unas 3 partidas largas hasta Leal). En Cordial, la Cuidadora vende su accesorio por {0} Puntos Kafra: el bonus sube ×{1}. Para evolucionar hace falta el pet en Leal y haber vencido {2} veces a su jefe (con cualquier personaje de la cuenta).' | translate: petIntimacyArgs() }}</p>
-              <p>{{ 'Jugando solo, tu pet comenta la partida: te saluda al empezar, se preocupa con la vida baja, te anima en las rachas y lo siente si caes (como mucho una frase cada medio minuto). En grupo no dice nada.' | translate }}</p>
-              <h4>{{ 'Todos los pets (bonus en Leal, sin accesorio)' | translate }}</h4>
-              <div class="wk-pets">
-                @for (pet of wikiPets; track pet.id) {
-                  <div class="wk-pet" [class.evo]="pet.from">
-                    <ro-wiki-sprite class="wk-pet-face" [sprite]="pet.id + '_pet'" [width]="80" />
-                    <b>{{ monsterName(pet.id) | translate }}</b>
-                    <small class="wk-pet-how">
-                      @if (pet.from; as parent) {
-                        <span aria-hidden="true">✨</span>
-                        {{ 'Evoluciona de {0}' | translate: { '0': (monsterName(parent) | translate) } }}
-                      } @else {
-                        <img class="wk-egg" [src]="petEggIcon(pet.egg)" alt="" loading="lazy" />
-                        {{ 'Huevo' | translate }}
-                      }
-                    </small>
-                    <small>
-                      @for (bonus of pet.bonuses; track bonus.stat) {
-                        @if (!$first) { · }
-                        {{ petBonusText(bonus) }}
-                      }
-                    </small>
-                  </div>
-                }
-              </div>
+                </div>
+              </section>
             }
 
             @case ('more') {
-              <h4>{{ 'Logros' | translate }}</h4>
-              <p>{{ 'Los logros son hitos de toda la cuenta: stages superados, 2nd jobs, MVPs vencidos, monstruos cazados… Cada uno da Puntos de hazaña la primera vez, y el Cronista los cambia por rangos de las mejoras del roll de cartas: cada rango es un uso más por partida.' | translate }}</p>
-              <p>{{ 'Matar 200 veces a cada jefe de los stages da además su cosmético, para todos tus personajes (pestaña Cosméticos).' | translate }}</p>
-              <table class="wk-table wk-compact">
-                <thead>
-                  <tr>
-                    <th scope="col">{{ 'Categoría' | translate }}</th>
-                    <th scope="col">{{ 'Logros' | translate }}</th>
-                    <th scope="col">{{ 'Puntos' | translate }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (category of achievementCategories; track category.id) {
-                    <tr>
-                      <th scope="row">{{ category.name | translate }}</th>
-                      <td>{{ category.count }}</td>
-                      <td>{{ category.points }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-              <h4>{{ 'Modo historia' | translate }}</h4>
-              <p>{{ 'Algunos stages tienen una versión con historia, con diálogos y cinemáticas. En ellas no hay dificultad ni botín: la recompensa se elige en cartas al terminar. La historia se juega antes que la versión normal del stage, que no se abre hasta vencer a su MVP en la historia.' | translate }}</p>
-              <div class="wk-grid3">
-                <div class="wk-mini">
-                  <span aria-hidden="true">⚓</span>
-                  <b>{{ 'Barco hundido' | translate }}</b>
-                  <small>{{ 'Tu primera misión oficial junto a los hermanos Lain y Haru, a las órdenes de Selene.' | translate }}</small>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Logros' | translate }}</h4>
+                <p class="wk-p">{{ 'Los logros son hitos de toda la cuenta: stages superados, 2nd jobs, MVPs vencidos, monstruos cazados… Cada uno da Puntos de hazaña la primera vez, y el Cronista los cambia por rangos de las mejoras del roll de cartas: cada rango es un uso más por partida.' | translate }}</p>
+                <p class="wk-p">{{ 'Matar 200 veces a cada jefe de los stages da además su cosmético, para todos tus personajes (pestaña Cosméticos).' | translate }}</p>
+                <div class="wk-table-wrap">
+                  <table class="wk-table wk-compact">
+                    <thead>
+                      <tr>
+                        <th scope="col">{{ 'Categoría' | translate }}</th>
+                        <th scope="col">{{ 'Logros' | translate }}</th>
+                        <th scope="col">{{ 'Puntos' | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (category of achievementCategories; track category.id) {
+                        <tr>
+                          <th scope="row">{{ category.name | translate }}</th>
+                          <td>{{ category.count }}</td>
+                          <td>{{ category.points }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
                 </div>
-                <div class="wk-mini">
-                  <span aria-hidden="true">🏰</span>
-                  <b>{{ 'Castillo de Prontera' | translate }}</b>
-                  <small>{{ 'La boda real, el asalto orco y tu ascenso a 2nd job.' | translate }}</small>
+              </section>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Modo historia' | translate }}</h4>
+                <p class="wk-p">{{ 'Algunos stages tienen una versión con historia, con diálogos y cinemáticas. En ellas no hay dificultad ni botín: la recompensa se elige en cartas al terminar. La historia se juega antes que la versión normal del stage, que no se abre hasta vencer a su MVP en la historia.' | translate }}</p>
+                <div class="wk-grid3">
+                  <div class="wk-mini">
+                    <span aria-hidden="true">⚓</span>
+                    <b>{{ 'Barco hundido' | translate }}</b>
+                    <small>{{ 'Tu primera misión oficial junto a los hermanos Lain y Haru, a las órdenes de Selene.' | translate }}</small>
+                  </div>
+                  <div class="wk-mini">
+                    <span aria-hidden="true">🏰</span>
+                    <b>{{ 'Castillo de Prontera' | translate }}</b>
+                    <small>{{ 'La boda real, el asalto orco y tu ascenso a 2nd job.' | translate }}</small>
+                  </div>
                 </div>
-              </div>
+              </section>
             }
 
             @case ('tower') {
