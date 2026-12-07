@@ -3,7 +3,7 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats, settleCharacterRun } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { RunSnapshotV1 } from '@entities/run-session';
-import { readTowerProgress, towerFloorSpec, towerKillScore } from '@entities/tower';
+import { createTowerProgress, readTowerProgress, towerFloorSpec, towerKillScore } from '@entities/tower';
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator, BattleSkillModDelta } from './battle-state';
 import { savePickerHand } from './run-picker-snapshot';
@@ -329,16 +329,52 @@ describe('E10 掉落與拾取', () => {
 });
 
 describe('E12 擊殺連擊與計分', () => {
-  function comboFight(stageId = 'prontera') {
-    return restore(config({ stageId, isStory: stageId === 'prontera' }), {
-      weapons: [{ id: 'magnum', history: [] }],
-      bosses: [monster('poring', 70, 1), monster('lunatic', -65, 1)],
+  function enterTower(floorsMode: boolean) {
+    const settings = config({ stageId: 'endless', seed: 20261202, rng: undefined });
+    const sim = createBattleSimulator();
+    sim.init({
+      ...settings,
+      character: {
+        ...settings.character,
+        promotion: 'knight',
+        stats: { str: 999, agi: 99, vit: 200, int: 10, dex: 99, luk: 20 },
+      },
+      towerProgress: {
+        ...createTowerProgress(),
+        ups: { damage: 99, speed: 12, hp: 10 },
+        skills: ['magnum'],
+      },
+      towerStartFloor: 1,
+      towerMaxFloor: 10,
+      towerFloorsMode: floorsMode,
     });
+
+    for (let picks = 0; sim.getState().phase === 'picker' && picks < 3; picks++) {
+      const picker = sim.getState().pendingPicker;
+      expect(['deity', 'tower']).toContain(picker?.source);
+      sim.choosePickerOption(0);
+    }
+    expect(sim.getState().phase).toBe('running');
+    sim.drainEvents();
+    return sim;
+  }
+
+  function waitForTowerCombo(sim: BattleSimulator, target: number) {
+    for (let elapsed = 0; elapsed < 25_000; elapsed += 50) {
+      const previous = sim.getState().endless!;
+      const current = sim.step(50, idle).endless!;
+      const kills = sim.drainEvents().filter((event) => event.type === 'monster_die');
+      if (current.combo >= target) return { previous, current, kills };
+    }
+    throw new Error('未從正式波次取得足夠連擊');
   }
 
   it('E12 連續擊殺使連擊遞增，3 秒到期後歸零並保留最高連擊', () => {
     // main tS=3、cA=20。
-    const sim = comboFight();
+    const sim = restore(config({ isStory: true }), {
+      weapons: [{ id: 'magnum', history: [] }],
+      bosses: [monster('poring', 70, 1), monster('lunatic', -65, 1)],
+    });
     expect(advance(sim, 400).filter((event) => event.type === 'monster_die')).toHaveLength(2);
     expect(sim.getState().combo).toMatchObject({ count: 2, best: 2, maxTimerMs: 3000 });
     advance(sim, 2999);
@@ -348,24 +384,43 @@ describe('E12 擊殺連擊與計分', () => {
     expect(sim.abort().bestCombo).toBe(2);
   });
 
-  it('E12 塔計分公式包含連擊加成，目前結算只保留最佳連擊', () => {
-    // main qz={mob:10,mini:400,mvp:2500}；Gg 輸出 score，QV 保存進度。
+  it('E12 塔內每 20 連擊提高計分倍率，結算保存分數與最佳連擊', () => {
+    // main @422813：擊殺先加連擊，再以當下倍率計分。
     expect(towerKillScore('mob', 1, 20)).toBe(11);
     expect(towerKillScore('mini', 1, 20)).toBe(440);
     expect(towerKillScore('mvp', 1, 20)).toBe(2750);
-    const sim = comboFight('endless');
-    advance(sim, 400);
-    const summary = sim.abort();
-    expect(summary.bestCombo).toBe(2);
-    expect(summary).not.toHaveProperty('score');
+
+    const sim = enterTower(false);
+    const { previous, current, kills } = waitForTowerCombo(sim, 20);
+    expect(current.combo).toBe(previous.combo + kills.length);
+    const expectedScores = Array.from({ length: kills.length }, (_, index) => {
+      const combo = previous.combo + index + 1;
+      return Math.min(30, 10 + Math.floor(combo / 20));
+    });
+    expect(current.score - previous.score).toBe(expectedScores.reduce((sum, score) => sum + score, 0));
+    expect(current.comboMult).toBeCloseTo(expectedScores.at(-1)! / 10);
+    expect(sim.abort().endless).toMatchObject({ score: current.score, bestCombo: current.bestCombo });
   });
 
-  it('E12 塔模式尚未接線連擊詛咒，進塔後仍套用 3 秒', () => {
-    // soul_linker 字串 El combo se rompe {v} antes，main 塔流程另設詛咒數值。
-    const sim = comboFight('endless');
-    advance(sim, 400);
-    expect(sim.getState().combo).toMatchObject({ count: 2, maxTimerMs: 3000 });
-    advance(sim, 2500);
-    expect(sim.getState().combo.count).toBe(2);
+  it.each([
+    { mode: '無盡波次', floorsMode: false, floorsNext: null },
+    { mode: '樓層選卡', floorsMode: true, floorsNext: 1 },
+  ])('E12 $mode 的塔連擊三秒後歸零', ({ floorsMode, floorsNext }) => {
+    // main @409542、@422813：兩種入塔模式都以 tS 重新填滿倒數。
+    const sim = enterTower(floorsMode);
+    const { current } = waitForTowerCombo(sim, 2);
+    expect(sim.getState().combo.maxTimerMs).toBe(3000);
+    expect(current.floorsNext).toBe(floorsNext);
+    // 此擊殺在技能階段發生，同一模擬步接著消耗 50 ms。
+    expect(current).toMatchObject({ state: 'fight', comboLeftMs: 2950 });
+
+    sim.setPaused(true);
+    advance(sim, 3000);
+    expect(sim.getState().endless?.comboLeftMs).toBe(2950);
+    sim.setPaused(false);
+
+    expect(advance(sim, 2949, { moveX: 0, moveY: -1 }).filter((event) => event.type === 'monster_die')).toHaveLength(0);
+    expect(sim.getState().endless).toMatchObject({ combo: current.combo, comboLeftMs: 1 });
+    expect(sim.step(1, idle).endless).toMatchObject({ combo: 0, comboLeftMs: 0, bestCombo: current.bestCombo });
   });
 });
