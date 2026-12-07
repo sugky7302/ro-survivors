@@ -10,6 +10,7 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import type { AccountStash } from '@entities/account-stash';
 import {
@@ -40,6 +41,7 @@ const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
 interface DerivedRowVm {
   readonly labelKey: string;
   readonly text: string;
+  readonly change?: 'up' | 'down';
 }
 
 @Component({
@@ -122,9 +124,9 @@ interface DerivedRowVm {
           <div class="box-title">{{ 'En partida' | translate }}</div>
           <dl class="stat-grid" id="cp-derived">
             @for (row of derivedList(); track row.labelKey) {
-              <div class="derived-item">
+              <div class="derived-item" [class.hit]="!!row.change" [class.up]="row.change === 'up'" [class.down]="row.change === 'down'">
                 <dt>{{ row.labelKey | translate }}</dt>
-                <dd>{{ row.text }}</dd>
+                <dd>@if (row.change === 'up') {▲ }@else if (row.change === 'down') {▼ }{{ row.text }}</dd>
               </div>
             }
           </dl>
@@ -331,6 +333,16 @@ interface DerivedRowVm {
       font-variant-numeric: tabular-nums;
     }
 
+    .derived-item.hit.up dt,
+    .derived-item.hit.up dd {
+      color: var(--ro-green, #1b8c62);
+    }
+
+    .derived-item.hit.down dt,
+    .derived-item.hit.down dd {
+      color: var(--ro-red, #c4232c);
+    }
+
     .stat-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -394,7 +406,10 @@ export class StatsTabComponent {
   private readonly totals = computed(() => computeCharacterStats(this.character(), this.stash()));
   readonly derived = computed(() => this.totals().derived);
 
-  readonly derivedList = computed<readonly DerivedRowVm[]>(() => {
+  private readonly lastDelta = signal<-1 | 0 | 1>(0);
+  private readonly prevDerived = signal<ReadonlyMap<string, string>>(new Map());
+
+  private readonly rawDerivedList = computed<readonly DerivedRowVm[]>(() => {
     const d = this.derived();
     const rawHaste = d.haste;
     const hasteText = Math.round(rawHaste * 1000) / 10;
@@ -415,6 +430,18 @@ export class StatsTabComponent {
       { labelKey: 'Casteo máx. (un objetivo)', text: fmtSec(singleCast) },
       { labelKey: 'Casteo máx. (zonal)', text: fmtSec(areaCast) },
     ];
+  });
+
+  /** 對齊原作 main-B5fPZH1M.js `zh(I)`：素質增減後於受影響的衍生屬性標示 `▲` / `▼`。 */
+  readonly derivedList = computed<readonly DerivedRowVm[]>(() => {
+    const rows = this.rawDerivedList();
+    const dir = this.lastDelta();
+    const prev = this.prevDerived();
+    if (dir === 0 || prev.size === 0) return rows;
+    const change: 'up' | 'down' = dir > 0 ? 'up' : 'down';
+    return rows.map((row) =>
+      prev.has(row.labelKey) && prev.get(row.labelKey) !== row.text ? { ...row, change } : row,
+    );
   });
 
   readonly summaryStrip = computed<readonly DerivedRowVm[]>(() => {
@@ -513,11 +540,17 @@ export class StatsTabComponent {
     if (delta > 0 ? !canRaiseStat(character.level, character.stats, stat) : character.stats[stat] <= STAT_MINIMUM) {
       return;
     }
+    this.prevDerived.set(new Map(this.rawDerivedList().map((row) => [row.labelKey, row.text])));
+    this.lastDelta.set(delta > 0 ? 1 : -1);
     this.adjustStat.emit({ stat, delta });
   }
 
   onReset(): void {
-    if (this.canReset()) this.resetStats.emit();
+    if (this.canReset()) {
+      this.prevDerived.set(new Map());
+      this.lastDelta.set(0);
+      this.resetStats.emit();
+    }
   }
 
   onPlusContextMenu(event: MouseEvent, stat: PrimaryStat): void {

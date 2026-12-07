@@ -75,6 +75,7 @@ interface OwnedCardVm {
               class="pill-btn"
               [class.active]="activeFilter() === flt.id"
               [class.dim]="activeFilter() !== flt.id && filterCounts()[flt.id] === 0"
+              [disabled]="flt.id !== 'all' && filterCounts()[flt.id] === 0"
               (click)="activeFilter.set(flt.id)"
             >
               {{ filterLabelKey(flt.id) | translate }} <small>{{ filterCounts()[flt.id] }}</small>

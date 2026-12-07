@@ -362,4 +362,52 @@ describe('CharacterPanelComponent', () => {
     expect(events.at(-1)?.character.equipped['armor']).toBeUndefined();
     expect(root.querySelector('.ps-note')?.textContent?.trim()).toBeTruthy();
   });
+
+  it('異動裝備與點數時頁首 Gearscore 與點數即時重算；素質加減停用邊界與衍生屬性 ▲/▼ 及天賦鎖定提示生效', () => {
+    const { fixture, character } = createFixture({ level: 1, jobLevel: 10 });
+    const root: HTMLElement = fixture.nativeElement;
+    bindChanges(fixture);
+
+    // 1. 頁首 Gearscore 隨穿戴裝備即時重算
+    const gsBefore = root.querySelector('.gs-total')?.textContent?.trim();
+    fixture.componentInstance.onEquipToSlot('w1', 'weapon');
+    fixture.detectChanges();
+    const gsAfter = root.querySelector('.gs-total')?.textContent?.trim();
+    expect(gsAfter).not.toBe(gsBefore);
+
+    // 2. 素質分頁：數值為 1 時 − 按鈕停用；+ STR 後剩餘點數減少且受影響的衍生屬性顯示 ▲，− STR 後顯示 ▼
+    selectTab(fixture, 5);
+    const statPillBefore = root.querySelectorAll<HTMLElement>('.cp-header .points-pill')[0].textContent;
+    const minusStr = () => root.querySelector<HTMLButtonElement>('#cp-prim button[aria-label="− STR"]')!;
+    const plusStr = () => root.querySelector<HTMLButtonElement>('#cp-prim button[aria-label="+ STR"]')!;
+    expect(minusStr().disabled).toBe(true);
+    expect(plusStr().disabled).toBe(false);
+
+    click(fixture, '#cp-prim button[aria-label="+ STR"]');
+    expect(root.querySelectorAll<HTMLElement>('.cp-header .points-pill')[0].textContent).not.toBe(statPillBefore);
+    expect(minusStr().disabled).toBe(false);
+    expect(root.querySelector('#cp-derived .derived-item.hit.up dd')?.textContent).toContain('▲');
+
+    click(fixture, '#cp-prim button[aria-label="− STR"]');
+    expect(root.querySelector('#cp-derived .derived-item.hit.down dd')?.textContent).toContain('▼');
+
+    // 數值達 99（或點數不足）時 + 按鈕停用
+    fixture.componentRef.setInput('character', { ...character, level: 99, stats: { ...character.stats, str: 99 } });
+    fixture.detectChanges();
+    expect(plusStr().disabled).toBe(true);
+
+    // 3. 天賦分頁：懸停未達前置條件的節點，Tooltip 顯示鎖定原因（.req）；投點後頁首天賦點數減少
+    selectTab(fixture, 6);
+    const talentPillBefore = root.querySelectorAll<HTMLElement>('.cp-header .points-pill')[1].textContent;
+    const lockedNode = getJobTalents('swordsman').find((n) => !!n.req)!;
+    const lockedBtn = root.querySelector<HTMLButtonElement>(`[data-talent-id="${lockedNode.id}"]`)!;
+    expect(lockedBtn.classList.contains('locked')).toBe(true);
+    lockedBtn.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    fixture.detectChanges();
+    expect(root.querySelector('[role="tooltip"] .req')?.textContent?.trim()).toBeTruthy();
+
+    const openNode = getJobTalents('swordsman').find((n) => n.row === 0 && !n.req)!;
+    click(fixture, `[data-talent-id="${openNode.id}"]`);
+    expect(root.querySelectorAll<HTMLElement>('.cp-header .points-pill')[1].textContent).not.toBe(talentPillBefore);
+  });
 });

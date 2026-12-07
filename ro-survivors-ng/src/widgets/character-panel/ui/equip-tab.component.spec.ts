@@ -115,4 +115,22 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(root.querySelector('.card-slot.filled')).toBeTruthy();
     expect(root.querySelectorAll('.card-slot').length).toBe(2);
   });
+
+  it('懸停或點選候選裝備時顯示 Gearscore 差值與 Ganas/Pierdes 屬性增減', () => {
+    const { fixture } = setup();
+    const component = fixture.componentInstance;
+    component.selectedSlot.set('weapon');
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const cand = root.querySelector<HTMLElement>('.cand-list .cand')!;
+    cand.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(component.comparedCandidate()?.gear.uid).toBe('w2');
+    expect(root.querySelector('.cmp-head .diff-pill')).toBeTruthy();
+    const delta = component.comparisonDelta()!;
+    expect(delta.gain.length + delta.lose.length).toBeGreaterThan(0);
+    expect(root.querySelector('.cmp-sec.up, .cmp-sec.down')).toBeTruthy();
+  });
 });

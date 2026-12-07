@@ -25,6 +25,7 @@ import {
   getCardSlotCount,
   getEffectiveItemTier,
   getEquipmentById,
+  getGearStatEffects,
   getRarityByIndex,
   type EquipmentSlotId,
   type GearAffix,
@@ -253,6 +254,32 @@ interface CardSlotVm {
             </span>
           </div>
           <div class="base-stats">{{ baseStatsSummary(cand.gear) }}</div>
+          @if (comparisonDelta(); as delta) {
+            @if (delta.gain.length === 0 && delta.lose.length === 0) {
+              <div class="muted">{{ 'No cambia ninguna estadística.' | translate }}</div>
+            } @else {
+              @if (delta.gain.length > 0) {
+                <div class="cmp-sec up">
+                  <b>{{ 'Ganas' | translate }}</b>
+                  <ul>
+                    @for (line of delta.gain; track $index) {
+                      <li><i>▲</i> {{ line }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+              @if (delta.lose.length > 0) {
+                <div class="cmp-sec down">
+                  <b>{{ 'Pierdes' | translate }}</b>
+                  <ul>
+                    @for (line of delta.lose; track $index) {
+                      <li><i>▼</i> {{ line }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+            }
+          }
         } @else {
           <div class="cmp-hint">
             {{ 'Pasa el ratón por un objeto de la lista (o tócalo) para ver qué ganas y qué pierdes.' | translate }}
@@ -812,6 +839,53 @@ export class EquipTabComponent {
       if (found) return found;
     }
     return null;
+  });
+
+  /** 對齊原作 `B7` / `T`：比對目前穿戴與候選裝備的基礎攻防及詞條差值，產出 Ganas（▲）／Pierdes（▼）。 */
+  readonly comparisonDelta = computed<{ readonly gain: readonly string[]; readonly lose: readonly string[] } | null>(() => {
+    const cand = this.comparedCandidate();
+    if (!cand) return null;
+    const cur = this.currentEquippedGear();
+    const toMap = (gear: GearInstance | null): Map<string, number> => {
+      const map = new Map<string, number>();
+      if (!gear) return map;
+      const base = computeRefinedBaseStats(gear);
+      if (base.atk) map.set('ATK', base.atk);
+      if (base.matk) map.set('MATK', base.matk);
+      if (base.def) map.set('DEF', base.def);
+      const effects = getGearStatEffects(gear);
+      for (const [k, v] of Object.entries(effects)) {
+        if (typeof v === 'number' && Number.isFinite(v) && v !== 0) {
+          map.set(k, (map.get(k) ?? 0) + v);
+        }
+      }
+      return map;
+    };
+    const formatDelta = (key: string, absVal: number): string => {
+      const pctKeys = new Set([
+        'crit', 'critDmg', 'area', 'dmg', 'damage', 'speed', 'flee', 'dr',
+        'pierce', 'double', 'exp', 'zeny', 'discovery', 'hpPct', 'haste', 'castHaste',
+      ]);
+      const label = key.toUpperCase() === key ? key : this.i18n.translate(key);
+      if (pctKeys.has(key)) {
+        const pct = Math.round(absVal * 1000) / 10;
+        return `+${pct}% ${label}`;
+      }
+      const rounded = Number.isInteger(absVal) ? absVal : Math.round(absVal * 10) / 10;
+      return `+${rounded} ${label}`;
+    };
+    const curMap = toMap(cur);
+    const nextMap = toMap(cand.gear);
+    const keys = new Set([...curMap.keys(), ...nextMap.keys()]);
+    const gain: string[] = [];
+    const lose: string[] = [];
+    for (const key of keys) {
+      const diff = (nextMap.get(key) ?? 0) - (curMap.get(key) ?? 0);
+      if (Math.abs(diff) < 1e-6) continue;
+      if (diff > 0) gain.push(formatDelta(key, diff));
+      else lose.push(formatDelta(key, -diff));
+    }
+    return { gain, lose };
   });
 
   selectSlot(slotId: EquipmentSlotId): void {

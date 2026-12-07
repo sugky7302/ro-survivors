@@ -38,3 +38,44 @@ it('C6 卡片冊載入原作 110 張立繪路徑，詳細資料使用 assets/car
     ...Array<string>(2).fill('assets/cards/4147.png'),
   ]);
 });
+
+it('卡片冊 8 種部位篩選顯示張數且停用空分類；插卡覆蓋層只列出相符且庫存大於 0 的卡片', () => {
+  TestBed.configureTestingModule({
+    providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
+  });
+  const fixture = TestBed.createComponent(CardsTabComponent);
+  const character = normalizeCharacter({
+    id: 'cards-filter', name: 'Cards Filter', slot: 0, job: 'swordsman', record: {},
+    look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
+    equipped: { armor: 'arm-1' },
+  });
+  // 4001 = Poring Card (armor), 4004 = Drops Card (weapon), 4002 = Fabre Card (weapon, 0 stock)
+  const stash = normalizeAccountStash({
+    inventory: [{ uid: 'arm-1', itemId: 2357, quality: 2, cards: [null] }],
+    cards: { 4001: 2, 4004: 1, 4002: 0 },
+  });
+  fixture.componentRef.setInput('character', character);
+  fixture.componentRef.setInput('stash', stash);
+  fixture.detectChanges();
+
+  const root: HTMLElement = fixture.nativeElement;
+  const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.inv-filters button'));
+  expect(filterBtns).toHaveLength(8);
+  // all (2 種)、weapon (1)、armor (1) 啟用；其餘為 0 之部位按鈕呈停用狀態（對齊原作 cp-card-filters）
+  expect(filterBtns[0]?.disabled).toBe(false);
+  expect(filterBtns[0]?.textContent).toContain('2');
+  const armorBtn = filterBtns.find((b) => b.textContent?.includes('Armadura'))!;
+  const shieldBtn = filterBtns.find((b) => b.textContent?.includes('Escudo'))!;
+  expect(armorBtn.disabled).toBe(false);
+  expect(armorBtn.textContent).toContain('1');
+  expect(shieldBtn.disabled).toBe(true);
+  expect(shieldBtn.textContent).toContain('0');
+
+  // 開啟護甲插卡覆蓋層：僅列出相符護甲且庫存 > 0 的 Poring Card (4001)，不含武器卡 4004
+  fixture.componentRef.setInput('socketTargetUid', 'arm-1');
+  fixture.detectChanges();
+  const candidates = Array.from(root.querySelectorAll('.sock-cand'));
+  expect(candidates).toHaveLength(1);
+  expect(candidates[0]?.textContent).toContain('Poring');
+  expect(candidates[0]?.textContent).toContain('×2');
+});
