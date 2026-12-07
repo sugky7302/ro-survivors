@@ -1,5 +1,6 @@
 import { planMonsterSplit } from '@entities/monster';
 import type { RunSnapshotV1 } from '@entities/run-session';
+import type { ExpandedStatusId } from '@entities/status-effect';
 import type { BattleBossArea, BattleBossAttackTelegraph, BattleBossBlade, BattleBossTrace, BattleBossZone, BattleEvent, BattleMapBounds, BattleMonsterState } from '../battle-state';
 import { createMulberry32 } from '../deterministic-rng';
 import { connectedWalkablePoints, NEAREST_WALKABLE_CELL, nearestWalkablePoint } from '../nearest-walkable';
@@ -27,6 +28,7 @@ interface BossAttackHost {
   target(): Point | undefined;
   pullPlayer?(point: Point): void;
   hurt(damage: number, trueDamage?: boolean, source?: RuntimeMonster): void;
+  inflictPlayerStatus?(statusId: ExpandedStatusId, chance: number): void;
   readonly geffen?: GeffenCombatHost;
   readonly startThroneClock?: () => void;
   spawnBellGuardian(point: Point): RuntimeMonster | undefined;
@@ -605,6 +607,7 @@ export class BossAttackController {
         if (player) host.pullPlayer?.(sweepDash(host.bounds, player, point));
       },
       slowPlayer: (factor, durationMs) => host.geffen?.slowPlayer(factor, durationMs),
+      inflictPlayerStatus: (statusId, chance) => host.inflictPlayerStatus?.(statusId, chance),
       pushPlayer: (angle, distance, duration) => {
         let traveled = 0;
         during(duration, (elapsed) => {

@@ -872,6 +872,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
         pullPlayer: ({ x, y }) => this.resolvePlayerPosition(x, y),
         hurt: (damage, trueDamage = false, source = monster) => this.hurtPlayer(damage, source, trueDamage),
+        inflictPlayerStatus: (statusId, chance) => this.applyPlayerExpandedStatus(statusId, chance),
         startThroneClock: this.waveState.script.stageId === 'goblin_throne' ? () => {
           this.waveState.mvpEnrageAtSec ??= this.elapsedMs / 1000 + MVP_TIMED_WINDOW_SEC;
         } : undefined,
@@ -3961,20 +3962,25 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (!this.expandedContent || this.dead) return;
     const attack = getMonsterStatusAttack(monsterDefId);
     if (!attack) return;
+    this.applyPlayerExpandedStatus(attack.statusId, attack.chance);
+  }
 
-    const immuneByCooldown = (this.playerStatusImmunityMs[attack.statusId] ?? 0) > 0;
-    const existingEntry = this.playerStatuses.find((s) => s.id === attack.statusId) ?? null;
+  private applyPlayerExpandedStatus(statusId: ExpandedStatusId, chance: number): void {
+    if (!this.expandedContent || this.dead || this.invulnMs > 0) return;
+
+    const immuneByCooldown = (this.playerStatusImmunityMs[statusId] ?? 0) > 0;
+    const existingEntry = this.playerStatuses.find((s) => s.id === statusId) ?? null;
     const currentMods = this.getPlayerStatusModifiers();
     const effectiveLuk = currentMods?.lukOverride ?? this.stats.luk;
     const bonusResist = Math.min(0.8, Math.max(0, this.derived.ext['statusResist'] ?? 0));
-    const baseChance = attack.chance * (1 - bonusResist);
+    const baseChance = chance * (1 - bonusResist);
     const baseDurationSec =
       bonusResist > 0
-        ? getExpandedStatus(attack.statusId).baseDurationSec * (1 - bonusResist)
+        ? getExpandedStatus(statusId).baseDurationSec * (1 - bonusResist)
         : undefined;
 
     const result = evaluateStatusApplication({
-      statusId: attack.statusId,
+      statusId,
       direction: 'monster_to_player',
       expandedContent: true,
       baseChance,
@@ -3985,7 +3991,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         agi: this.stats.agi,
         luk: effectiveLuk,
       },
-      targetProfile: immuneByCooldown ? { immuneStatuses: [attack.statusId] } : undefined,
+      targetProfile: immuneByCooldown ? { immuneStatuses: [statusId] } : undefined,
       existing: existingEntry,
       rng: this.rng,
     });

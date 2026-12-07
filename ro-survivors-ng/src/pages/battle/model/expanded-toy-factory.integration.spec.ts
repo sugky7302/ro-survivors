@@ -81,6 +81,7 @@ function createBossFight(defId: string, seed: number, distance: number) {
   const player = { x: boss.x - distance, y: boss.y };
   const hurts: number[] = [];
   const slows: Array<{ factor: number; durationMs?: number }> = [];
+  const inflicts: Array<{ statusId: string; chance: number }> = [];
   const pulls: Array<{ x: number; y: number }> = [];
 
   return {
@@ -88,6 +89,7 @@ function createBossFight(defId: string, seed: number, distance: number) {
     player,
     hurts,
     slows,
+    inflicts,
     pulls,
     setDistance(next: number) {
       player.x = boss.x - next;
@@ -104,6 +106,7 @@ function createBossFight(defId: string, seed: number, distance: number) {
           player.y = point.y;
         },
         hurt: (damage) => { hurts.push(damage); },
+        inflictPlayerStatus: (statusId, chance) => { inflicts.push({ statusId, chance }); },
         geffen: {
           tier3: false,
           enemies: [boss],
@@ -332,7 +335,7 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
 });
 
 describe('E6-4 冰暴騎士與卡崙 7 招固定種子驗證（預警、命中效果、冷卻）', () => {
-  it('Stormy Knight — Ventisca（暴風雪）：持續漩渦 + 冰霜預警、命中傷害與緩速、11 秒冷卻', () => {
+  it('Stormy Knight — Ventisca（暴風雪）：持續緩速漩渦 + 冰霜預警、命中 1/3 冰凍、11 秒冷卻', () => {
     // 距離 600 僅 Ventisca（射程 700）可施放
     const { fight, cast } = findCastAt('stormy_knight', 161, 600, 'Ventisca');
     expect(cast.zones).toHaveLength(1);
@@ -340,19 +343,20 @@ describe('E6-4 冰暴騎士與卡崙 7 招固定種子驗證（預警、命中�
     expect(cast.warnings).toHaveLength(1);
     expect(cast.warnings[0]).toMatchObject({ kind: 'circle', radius: 82 });
 
-    // t=4000 漩渦第一次持續傷害（0.55×）；t=4100 第一道冰霜命中（1.7×）並附帶緩速
+    // t=4000 漩渦第一次持續傷害（0.55×）與緩速（0.35）；t=4100 第一道冰霜命中（1.7×）並附帶 1/3 機率冰凍
     fight.tick(4000);
     expect(fight.hurts).toContain(fight.boss.damage * 0.55);
+    expect(fight.slows).toContainEqual({ factor: 0.35, durationMs: undefined });
     fight.tick(4100);
     expect(fight.hurts).toContain(fight.boss.damage * 1.7);
-    expect(fight.slows).toContainEqual({ factor: 0.45, durationMs: 2200 });
+    expect(fight.inflicts).toContainEqual({ statusId: 'freeze', chance: 1 / 3 });
 
     // 冷卻 11000 ms：13999 不可連放，14000 再度施放
     expect(fight.tick(13_999).casts).toEqual([]);
     expect(fight.tick(14_000).casts).toEqual(['Ventisca']);
   });
 
-  it('Stormy Knight — Nova gélida（冰凍新星）：內外兩段環形預警、命中傷害與緩速、9 秒冷卻', () => {
+  it('Stormy Knight — Nova gélida（冰凍新星）：內外兩段環形預警、命中傷害與 50% 冰凍、9 秒冷卻', () => {
     // 固定種子 161：先於 600 耗掉 Ventisca、450 耗掉 Carga de ventisca，再到 310（介於 300 與 320）鎖定 Nova gélida
     const fight = createBossFight('stormy_knight', 161, 600);
     expect(fight.tick(3000).casts).toEqual(['Ventisca']);
@@ -368,12 +372,12 @@ describe('E6-4 冰暴騎士與卡崙 7 招固定種子驗證（預警、命中�
     const outer = fight.tick(7850);
     expect(outer.warnings.some((w) => w.kind === 'ring' && w.innerRadius === 180 && w.radius === 340)).toBe(true);
 
-    // 玩家走進內環（距離 100）：+1050 ms 內環引爆（2.3× 傷害 + 50% 緩速）
+    // 玩家走進內環（距離 100）：+1050 ms 內環引爆（2.3× 傷害 + 50% 冰凍）
     fight.setDistance(100);
     const hurtsBefore = fight.hurts.length;
     fight.tick(8450);
     expect(fight.hurts.slice(hurtsBefore)).toContain(fight.boss.damage * 2.3);
-    expect(fight.slows).toContainEqual({ factor: 0.5, durationMs: 2500 });
+    expect(fight.inflicts).toContainEqual({ statusId: 'freeze', chance: 0.5 });
 
     // 驗證 9000 ms 獨立冷卻：先在 14000 / 16200 佔用前兩招，確認 16399 不可重放（GCD 18400 後確認可放）
     fight.setDistance(600);
@@ -444,10 +448,11 @@ describe('E6-4 冰暴騎士與卡崙 7 招固定種子驗證（預警、命中�
     expect(cast.warnings).toHaveLength(1);
     expect(cast.warnings[0]).toMatchObject({ kind: 'circle', radius: 68 });
 
-    // +950 ms 第一發命中目標（1.6× 傷害 + 35% 緩速）
+    // +950 ms 第一發命中目標（1.6× 傷害 + 35% 緩速；RO Cold Bolt 不冰凍）
     fight.tick(3950);
     expect(fight.hurts).toContain(fight.boss.damage * 1.6);
     expect(fight.slows).toContainEqual({ factor: 0.35, durationMs: 1800 });
+    expect(fight.inflicts).toEqual([]);
 
     // 冷卻 7000 ms：9999 不可連放，10000 再度施放
     expect(fight.tick(9999).casts).toEqual([]);
@@ -778,8 +783,195 @@ describe('E6-4 冰暴騎士卡片（4318）與卡崙卡片（4324）實戰掉落
     const offCards = runOffRngSteps({ weapon: [4318], armor: [4324] });
     expect(offCards).toEqual(offEmpty);
     expect(offCards.freezeMs).toBe(0);
+  });
+});
 
-    // 5. 四語系驗證兩條 RO 效果文字與卡名
+describe('E6-4 頭目招式施加玩家冰凍（E3 抗性、艾草麻糬、連續硬控免疫與 Lanza de hielo 不冰凍）', () => {
+  function initBossFreezeSim(options: {
+    readonly bossId: 'stormy_knight' | 'hatii';
+    readonly distance: number;
+    readonly int?: number;
+    readonly luk?: number;
+    readonly runItems?: readonly (readonly [string, { readonly item: string; readonly vals: readonly number[]; readonly quality: number }])[];
+    readonly rngValue: number;
+  }) {
+    const { character, storage } = setup();
+    storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
+    const customChar = {
+      ...character,
+      equipped: { armor: 'test-tank-armor' },
+      stats: {
+        str: 10,
+        agi: 0,
+        vit: 10,
+        int: options.int ?? 0,
+        dex: 0,
+        luk: options.luk ?? 0,
+      },
+    };
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([customChar]));
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({
+      inventory: [{
+        uid: 'test-tank-armor',
+        itemId: 2311,
+        quality: 0,
+        tier: 1,
+        refine: 0,
+        cards: [],
+        jewels: [],
+        affixes: [{ stat: 'maxHp', value: 20_000 }, { stat: 'armor', value: 100 }],
+      }],
+    }));
+    const cfg = battleConfig(storage, [customChar], customChar, 'prontera', DEFAULT_DIFFICULTY, false, false)!;
+    const sim = createBattleSimulator();
+    const initConfig: BattleInitConfig = {
+      ...cfg,
+      seed: 165,
+      rng: () => options.rngValue,
+      mapBounds: { width: 9600, height: 11520, spawnX: 4816, spawnY: 6256 },
+    };
+    sim.init(initConfig);
+    const baseSnap = sim.toSnapshot(0);
+    const snap = {
+      ...baseSnap,
+      expNext: 1e12,
+      runItems: options.runItems ?? baseSnap.runItems,
+    };
+    sim.fromSnapshot(snap, initConfig);
+    const p = sim.getState().player;
+    sim.spawnTestMonster({ defId: options.bossId, x: p.x + options.distance, y: p.y, hp: 5_000_000 });
+    return sim;
+  }
+
+  it('Ventisca 命中低抗性玩家觸發 E3 冰凍，未命中不凍，高抗性與艾草麻糬降低冰凍機率', () => {
+    // 1. 低抗性（INT 0 / LUK 0）玩家站原地吃 Ventisca（初始距離 780 → 2.5s 後進至 ~600 僅 Ventisca 可放；rng=0.2 < 1/3 → 觸發冰凍）
+    const hitSim = initBossFreezeSim({ bossId: 'stormy_knight', distance: 1000, int: 0, luk: 0, rngValue: 0.2 });
+    let hitSawVentisca = false;
+    let frozeHit = false;
+    let freezeDurationMs = 0;
+    for (let i = 0; i < 200; i++) {
+      hitSim.step(50, idle);
+      if (hitSim.drainEvents().some((e) => e.type === 'boss_cast' && e.nameKey === 'Ventisca')) hitSawVentisca = true;
+      const freeze = hitSim.getState().player.statuses?.find((s) => s.id === 'freeze');
+      if (freeze && freeze.remainingMs > 0) {
+        frozeHit = true;
+        freezeDurationMs = freeze.durationMs;
+        break;
+      }
+    }
+    expect(hitSawVentisca).toBe(true);
+    expect(frozeHit).toBe(true);
+    expect(freezeDurationMs).toBeGreaterThanOrEqual(1900);
+
+    // 2. 未命中不凍：玩家於 Ventisca 施放後立刻垂直移開（走出第一道半徑 82 落點），1100 ms 引爆後不被冰凍
+    const dodgeSim = initBossFreezeSim({ bossId: 'stormy_knight', distance: 1000, int: 0, luk: 0, rngValue: 0.05 });
+    let sawCast = false;
+    let stepsAfterCast = 0;
+    let frozeWhileDodging = false;
+    for (let i = 0; i < 200; i++) {
+      dodgeSim.step(50, sawCast ? { moveX: 0, moveY: 1 } : idle);
+      const evts = dodgeSim.drainEvents();
+      if (evts.some((e) => e.type === 'boss_cast' && e.nameKey === 'Ventisca')) sawCast = true;
+      if (dodgeSim.getState().player.statuses?.some((s) => s.id === 'freeze')) {
+        frozeWhileDodging = true;
+        break;
+      }
+      if (sawCast && ++stepsAfterCast >= 24) break;
+    }
+    expect(sawCast).toBe(true);
+    expect(frozeWhileDodging).toBe(false);
+
+    // 3. INT 抗性降低機率：INT=50 使抗性 50% → Ventisca 有效機率 = (1/3)*0.5 ≈ 0.167，故 rng=0.2 被抵抗不凍
+    const intResistSim = initBossFreezeSim({ bossId: 'stormy_knight', distance: 1000, int: 50, luk: 0, rngValue: 0.2 });
+    let intSawVentisca = false;
+    let frozeWithInt = false;
+    for (let i = 0; i < 200; i++) {
+      intResistSim.step(50, idle);
+      if (intResistSim.drainEvents().some((e) => e.type === 'boss_cast' && e.nameKey === 'Ventisca')) intSawVentisca = true;
+      if (intResistSim.getState().player.statuses?.some((s) => s.id === 'freeze')) {
+        frozeWithInt = true;
+        break;
+      }
+    }
+    expect(intSawVentisca).toBe(true);
+    expect(frozeWithInt).toBe(false);
+
+    // 4. 艾草麻糬（d_mugwort_mochi，statusResist 0.50）：有效機率 = (1/3)*0.5 ≈ 0.167，同樣在 rng=0.2 下抵抗冰凍
+    const mochiSim = initBossFreezeSim({
+      bossId: 'stormy_knight',
+      distance: 1000,
+      int: 0,
+      luk: 0,
+      runItems: [['dish', { item: 'd_mugwort_mochi', vals: [0.5], quality: 3 }]],
+      rngValue: 0.2,
+    });
+    let mochiSawVentisca = false;
+    let frozeWithMochi = false;
+    for (let i = 0; i < 200; i++) {
+      mochiSim.step(50, idle);
+      if (mochiSim.drainEvents().some((e) => e.type === 'boss_cast' && e.nameKey === 'Ventisca')) mochiSawVentisca = true;
+      if (mochiSim.getState().player.statuses?.some((s) => s.id === 'freeze')) {
+        frozeWithMochi = true;
+        break;
+      }
+    }
+    expect(mochiSawVentisca).toBe(true);
+    expect(frozeWithMochi).toBe(false);
+  });
+
+  it('冰凍打破或結束後進入 E3 連續硬控免疫期，期間內再中 Ventisca 落點不會立刻重複冰凍', () => {
+    const sim = initBossFreezeSim({ bossId: 'stormy_knight', distance: 1000, int: 0, luk: 0, rngValue: 0.05 });
+    let firstFroze = false;
+    let brokeIntoImmunity = false;
+    let refrozeDuringImmunity = false;
+
+    for (let i = 0; i < 220; i++) {
+      sim.step(50, idle);
+      const statuses = sim.getState().player.statuses ?? [];
+      const frozen = statuses.some((s) => s.id === 'freeze');
+      if (!firstFroze && frozen) {
+        firstFroze = true;
+      } else if (firstFroze && !brokeIntoImmunity && !frozen) {
+        // 首次冰凍因後續落點／漩渦傷害打破或到期解除，確認已寫入 freeze 硬控免疫倒數
+        const snap = sim.toSnapshot(0);
+        if ((snap.playerStatusImmunityMs?.['freeze'] ?? 0) > 0) {
+          brokeIntoImmunity = true;
+        }
+      } else if (brokeIntoImmunity) {
+        const snap = sim.toSnapshot(0);
+        if ((snap.playerStatusImmunityMs?.['freeze'] ?? 0) > 0 && frozen) {
+          refrozeDuringImmunity = true;
+          break;
+        }
+      }
+    }
+    expect(firstFroze).toBe(true);
+    expect(brokeIntoImmunity).toBe(true);
+    expect(refrozeDuringImmunity).toBe(false);
+  });
+
+  it('卡崙 Lanza de hielo（冰箭連發）命中低抗性玩家只造成傷害與緩速，不會觸發冰凍', () => {
+    // 初始距離 800 → 走近至 ~580 僅 Lanza de hielo（射程 620）可施放；rng=0.01 極低但仍不得冰凍
+    const sim = initBossFreezeSim({ bossId: 'hatii', distance: 800, int: 0, luk: 0, rngValue: 0.01 });
+    const startHp = sim.getState().player.hp;
+    let sawColdBolt = false;
+    let tookDamage = false;
+    let froze = false;
+    for (let i = 0; i < 140; i++) {
+      sim.step(50, idle);
+      const evts = sim.drainEvents();
+      if (evts.some((e) => e.type === 'boss_cast' && e.nameKey === 'Lanza de hielo')) sawColdBolt = true;
+      if (sim.getState().player.hp < startHp) tookDamage = true;
+      if (sim.getState().player.statuses?.some((s) => s.id === 'freeze')) froze = true;
+    }
+    expect(sawColdBolt).toBe(true);
+    expect(tookDamage).toBe(true);
+    expect(froze).toBe(false);
+  });
+});
+
+describe('E6-4 冰暴騎士與卡崙卡片四語系（補充確認）', () => {
+  it('四語系驗證兩條 RO 效果文字與卡名', async () => {
     TestBed.resetTestingModule();
     const i18n = TestBed.inject(TranslateService);
     for (const locale of ['zh-TW', 'en', 'pt-BR', 'ja', 'es'] as const) {

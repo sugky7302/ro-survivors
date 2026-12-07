@@ -40,7 +40,7 @@ const WIND_CUTTER_IMPACT: AreaImpact = {
   shake: { durationMs: 180, magnitude: 4 },
 };
 
-/** 冰暴騎士 1：暴風雪（Storm Gust）— 目標處建立持續暴風漩渦，並落下 9 道冰霜打擊。 */
+/** 冰暴騎士 1：暴風雪（Storm Gust）— 目標處建立持續緩速漩渦，並落下 9 道冰霜打擊（RO 暴風雪第 3 次命中冰凍 → 每次命中約 1/3 機率冰凍）。 */
 export const stormGust: Factory = (cast: BossCast) => {
   const center = cast.aim();
   cast.face(center);
@@ -62,14 +62,14 @@ export const stormGust: Factory = (cast: BossCast) => {
         radius: 82,
       };
       cast.warn(area, 1100, 1.7, FROST_IMPACT, undefined, undefined, () => {
-        cast.slowPlayer(0.45, 2200);
+        cast.inflictPlayerStatus('freeze', 1 / 3);
       });
     });
   }
   return 1200;
 };
 
-/** 冰暴騎士 2：冰凍新星（Frost Nova）— 以自身為中心依序綻放內圈與外環兩段寒冰衝擊波。 */
+/** 冰暴騎士 2：冰凍新星（Frost Nova）— 以自身為中心依序綻放內圈與外環兩段寒冰衝擊波（RO 冰凍新星命中機率冰凍，採 50% 基礎機率）。 */
 export const frostNova: Factory = (cast: BossCast) => {
   const origin = cast.origin();
   const rings: readonly [number, number][] = [
@@ -85,7 +85,7 @@ export const frostNova: Factory = (cast: BossCast) => {
         FROST_NOVA_IMPACT,
         () => cast.attack(),
         undefined,
-        () => cast.slowPlayer(0.5, 2500),
+        () => cast.inflictPlayerStatus('freeze', 0.5),
       );
     });
   });

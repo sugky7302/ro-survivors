@@ -1,4 +1,5 @@
 import type { MonsterSummonSpec } from '@entities/monster';
+import type { ExpandedStatusId } from '@entities/status-effect';
 
 import type { BattleBossArea, BattleBossAreaFx, BattleBossBlade, BattleBossTrace, BattleBossTraceArea, BattleBossZone, BossWarningTint } from '../battle-state';
 
@@ -65,6 +66,7 @@ export interface BossCast {
   trace(style: BattleBossTrace['style']): (areas: readonly BattleBossTraceArea[]) => void;
   movePlayer(point: Point): void;
   slowPlayer(factor: number, durationMs: number): void;
+  inflictPlayerStatus(statusId: ExpandedStatusId, chance: number): void;
   pushPlayer(angle: number, distance: number, durationMs: number): void;
   venom(multiplier: number, durationMs: number): void;
   spawnMinion(defId: string, point: Point): BossMinion | undefined;

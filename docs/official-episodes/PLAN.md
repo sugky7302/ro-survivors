@@ -165,12 +165,12 @@
 
 - **新頭目招式設計（`src/pages/battle/model/boss-attacks/toy-factory-attacks.ts`，沿用 `cast.ts` 原語）**：
   - **冰暴騎士（`stormy_knight`，4 招）**：
-    1. `Ventisca`（暴風雪）：CD 11 s、射程 700、持續 3.6 s 緩速漩渦（半徑 270、每 0.6 s 0.55×）＋9 道隨機落點冰霜打擊（半徑 82、預警 1.1 s、1.7×、命中緩速 45% 2.2 s）；對照 `baphomet` `Tormenta oscura`（CD 10 s、12×1.8）。
-    2. `Nova gélida`（冰凍新星）：CD 9 s、射程 320、自身內圈 `0→180` 與外環 `180→340` 兩段環形波（間隔 0.45 s、預警 1.05 s、2.3×、命中緩速 50% 2.5 s）；對照 `kraken`／`strouf` `ringWaves` 升級至 Tier 3。
+    1. `Ventisca`（暴風雪）：CD 11 s、射程 700、持續 3.6 s 緩速漩渦（半徑 270、緩速 35%、每 0.6 s 0.55×）＋9 道隨機落點冰霜打擊（半徑 82、預警 1.1 s、1.7×、命中 `1/3` 基礎機率施加 E3 冰凍，依據 RO 暴風雪第 3 次命中必凍換算每次命中約 1/3 機率）；對照 `baphomet` `Tormenta oscura`（CD 10 s、12×1.8）。
+    2. `Nova gélida`（冰凍新星）：CD 9 s、射程 320、自身內圈 `0→180` 與外環 `180→340` 兩段環形波（間隔 0.45 s、預警 1.05 s、2.3×、命中 `50%` 基礎機率施加 E3 冰凍，依據 RO 冰凍新星 Lv 1=38%–Lv 10=83% 採中段 50%）；對照 `kraken`／`strouf` `ringWaves` 升級至 Tier 3。
     3. `Corte vendaval`（烈風斬）：CD 7 s、射程 300、半徑 290／半角 0.7 扇形（預警 0.9 s、2.6×、命中擊退 140）；對照 `baphomet` `Guadaña`（CD 6 s、2.8×）與 `orc_hero` `Hachazo`（CD 6 s、2.6×）。
     4. `Carga de ventisca`（寒風突擊）：CD 9 s、射程 560、560×110 直線衝鋒（預警 0.95 s、2.5×、沿途 3 段霜爆與命中緩速 40%）；對照 `baphomet` `Embestida`（CD 8 s、2.6×）。
   - **卡崙（`hatii`，3 招）**：
-    1. `Lanza de hielo`（冰箭連發）：CD 7 s、射程 620、5 發追蹤圓形落點（半徑 68、間隔 0.24 s、預警 0.95 s、1.6×、命中緩速 35%）；對照 `osiris` `Maldición de la momia`（CD 9 s、8×1.7）。
+    1. `Lanza de hielo`（冰箭連發）：CD 7 s、射程 620、5 發追蹤圓形落點（半徑 68、間隔 0.24 s、預警 0.95 s、1.6×、命中緩速 35%；RO 冰箭術不會冰凍，故維持緩速）；對照 `osiris` `Maldición de la momia`（CD 9 s、8×1.7）。
     2. `Estallido glacial`（寒霜衝擊）：CD 10 s、射程 280、自身半徑 240 圓形冰爆（預警 1.3 s、2.3×）並留存 3.2 s 緩速漩渦（半徑 220、0.45×／0.6 s）；對照 `orc_hero` `Grito de guerra`（CD 11 s、2.4×）。
     3. `Salto glacial`（冰狼撲擊）：CD 9 s、射程 500、`jumpTo` 落點半徑 130（預警 1.2 s、2.4×、命中緩速 40%）；對照 `orc_hero` `Salto del héroe`（CD 9 s、2.6×）。
 - **`xmas` 地圖渲染檢核與修正**：
