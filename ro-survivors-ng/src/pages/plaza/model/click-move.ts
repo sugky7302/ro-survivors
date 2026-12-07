@@ -6,15 +6,18 @@
  * - 點 NPC（<60px）：走到離 NPC 0.6×交談距離處，再交談。
  * - 鍵盤／搖桿輸入會取消點擊移動（原作 `h>0||f>0 → movePath=null,talkTo=null`）。
  */
-import { nearestWalkableCell, pathTo, type WalkGrid } from '@shared/lib/walk-grid';
+import { nearestWalkableCell, pathTo, WAYPOINT_ARRIVE_RADIUS, type WalkGrid } from '@shared/lib/walk-grid';
 import { clampToPlaza, nearestNpc, type PlazaPoint } from './town-engine';
 
 /** 點 NPC 的判定半徑（原作 `Math.hypot(n.x-e,n.y-t)<60`）。 */
 export const CLICK_NPC_RADIUS = 60;
 /** 抵達路徑點的距離（原作 `Math.hypot(y.x-g.x,y.y-g.y)<6`）。 */
-export const CLICK_ARRIVE_RADIUS = 6;
+export const CLICK_ARRIVE_RADIUS = WAYPOINT_ARRIVE_RADIUS;
 /** 點 NPC 時停下在 0.6×交談距離處（原作 `Math.min(n,T0*.6)`）。 */
 export const CLICK_NPC_STOP_FACTOR = 0.6;
+
+export { advanceClickPath } from '@shared/lib/walk-grid';
+export { MOUSE_FOLLOW_INTERVAL, stepMouseFollow } from '@shared/lib/click-move';
 
 export interface ClickTarget {
   readonly target: PlazaPoint;
@@ -62,30 +65,4 @@ export function computeClickPath(
   if (!grid) return [{ ...target }];
   const path = pathTo(grid, player.x, player.y, target.x, target.y);
   return path ? [...path] : null;
-}
-
-/** 移除距離 < 6 的路徑點（原作 while 迴圈 shift）；回傳剩餘路徑與是否已抵達。 */
-export function advanceClickPath(
-  player: PlazaPoint,
-  path: readonly PlazaPoint[],
-): { waypoints: PlazaPoint[]; arrived: boolean } {
-  let remaining = [...path];
-  while (
-    remaining.length > 0 &&
-    Math.hypot(remaining[0].x - player.x, remaining[0].y - player.y) < CLICK_ARRIVE_RADIUS
-  ) {
-    remaining = remaining.slice(1);
-  }
-  return { waypoints: remaining, arrived: remaining.length === 0 };
-}
-
-/** 原作 `qT.update` 的按住跟隨倒數（`followIn-=e; followIn<=0 → followIn=mN, go()`）。 */
-export function stepMouseFollow(
-  accum: number,
-  dtSec: number,
-  interval: number,
-): { accum: number; refire: boolean } {
-  const next = accum - Math.max(0, dtSec);
-  if (next <= 0) return { accum: interval, refire: true };
-  return { accum: next, refire: false };
 }

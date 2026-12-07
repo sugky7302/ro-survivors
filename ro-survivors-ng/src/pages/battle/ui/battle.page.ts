@@ -14,7 +14,9 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
-import { orbitMoveByYaw, ORBIT_CAMERA } from '@shared/lib/orbit-camera';
+import { ORBIT_CAMERA } from '@shared/lib/orbit-camera';
+import { MOUSE_FOLLOW_INTERVAL, stepMouseFollow } from '@shared/lib/click-move';
+import type { WalkGrid } from '@shared/lib/walk-grid';
 import {
   composePaperdollLayers,
   fetchAssetManifest,
@@ -56,6 +58,7 @@ import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
 import { resolveBattleBgmTrack } from '../model/battle-audio';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
+import { canBattleClickMove, computeBattleClickPath, resolveBattleMoveInput, type BattleClickBounds } from '../model/click-move';
 import {
   buildDropRevealItemView,
   buildHudBosses,
@@ -139,6 +142,19 @@ export function bindBattleSceneTranslator(
   template: `
     <div class="battle-root">
       <canvas #battleCanvas class="battle-canvas"></canvas>
+      @if (touchDevice()) {
+        <button
+          type="button"
+          class="tc-btn tc-pause"
+          [attr.aria-label]="'Pausa' | translate"
+          (click)="touchPause()"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/>
+            <rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+      }
       <battle-hud class="battle-hud" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" (toggleDps)="toggleDps()" />
       @if (endlessView(); as tower) {
         <aside id="endless-hud" class="endless-hud">
@@ -264,6 +280,10 @@ export function bindBattleSceneTranslator(
       :host { display: block; width: 100%; height: 100%; }
       .battle-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #68794f; }
       .battle-canvas { width: 100%; height: 100%; display: block; }
+      .tc-btn { pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; width: 46px; height: 46px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--ro-blue-3, #9dc2ff); line-height: 0; background: var(--hud-panel, rgba(18, 22, 42, 0.86)); border: 1px solid var(--ro-border, rgba(154, 185, 255, 0.45)); box-shadow: var(--hud-shadow, 0 2px 8px rgba(0, 0, 0, 0.35)); opacity: 0.88; transition: transform 0.08s; cursor: pointer; }
+      .tc-btn.down { transform: scale(0.92); color: #fff; background: linear-gradient(#8fb0ee, #4d6fbf); }
+      .tc-btn svg { display: block; flex: none; }
+      .tc-pause { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 60; }
       .battle-hud { position: absolute; inset: 0; color: #fff; pointer-events: none; display: block; }
       .dps-meter { position: absolute; top: 8px; right: 8px; color: #fff; background: rgb(0 0 0 / 55%); padding: 8px; border-radius: 6px; min-width: 200px; }
       .battle-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); }
@@ -305,6 +325,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly canSuspend = signal(false);
   protected readonly reward = signal<{ character: Character; stage: string } | null>(null);
   protected readonly showOptions = signal(false);
+  protected readonly touchDevice = signal(
+    typeof window !== 'undefined' &&
+      (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window),
+  );
   protected readonly endlessView = signal<BattleEndlessState | null>(null);
   protected readonly towerSpeed = signal<TowerSpeed>(1);
   protected readonly activeReplay = signal<LocalTowerReplay | null>(null);
@@ -339,6 +363,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private towerSaveUsedFlag = false;
   private input: InputRouter | null = null;
   private loop: GameLoop | null = null;
+  private walkGrid: WalkGrid | null = null;
+  private clickBounds: BattleClickBounds | null = null;
+  private clickPath: Array<{ x: number; y: number }> | null = null;
+  private mouseX = 0;
+  private mouseY = 0;
+  private mouseHold = false;
+  private mouseFollowAccum = 0;
+  private readonly mouseCleanups: Array<() => void> = [];
   private lastHudAt = 0;
   private story?: StoryController;
   private character?: Character;
@@ -376,6 +408,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   async ngAfterViewInit(): Promise<void> {
+    this.bindMouseClick(this.canvasRef.nativeElement);
     void this.startBattle();
     this.querySub = this.route.queryParamMap.subscribe((params) => {
       if (!this.loadedOnce) {
@@ -480,6 +513,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
       if (map) await scene.ready;
       if (this.destroyed) return;
+      // 可行走格直接取 terrain 已載入的 collision（含 origin 偏移），不重複下載。
+      this.walkGrid = scene.walkGrid();
+      if (size) this.clickBounds = { x0: 0, y0: 0, x1: size.width, y1: size.height };
       if (map && isStoryId(stageId)) this.story = new StoryController(stageId, map, (x, y) => scene.isWalkable(x, y));
       const story = this.story;
       const fieldBounds = !story && size && stageId !== 'endless' ? {
@@ -547,6 +583,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     this.querySub?.unsubscribe();
+    for (const cleanup of this.mouseCleanups) cleanup();
+    this.mouseCleanups.length = 0;
     this.checkpoint();
     this.teardownBattle();
     // 音效播放器跨樓層共用；只在離開頁面時釋放（dispose 後無法再播放）。
@@ -643,6 +681,58 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** 原作戰鬥 `qT`：滑鼠左鍵點擊移動，按住時每 0.12s 重新取點，放開停止。 */
+  private bindMouseClick(canvas: HTMLCanvasElement): void {
+    const rect = () => canvas.getBoundingClientRect();
+    const onPointerDown = (event: PointerEvent): void => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      const r = rect();
+      this.mouseX = event.clientX - r.left;
+      this.mouseY = event.clientY - r.top;
+      this.mouseHold = true;
+      this.mouseFollowAccum = 0;
+      this.pickToMove();
+    };
+    const onPointerMove = (event: PointerEvent): void => {
+      if (event.pointerType !== 'mouse') return;
+      const r = rect();
+      this.mouseX = event.clientX - r.left;
+      this.mouseY = event.clientY - r.top;
+    };
+    const onPointerUp = (event: PointerEvent): void => {
+      if (event.button === 0) this.mouseHold = false;
+    };
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    this.mouseCleanups.push(() => {
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+    });
+  }
+
+  /** 依目前滑鼠位置拾取地面點並 moveTo。 */
+  private pickToMove(): void {
+    const ground = this.scene?.pickGround(this.mouseX, this.mouseY);
+    if (ground) this.moveTo(ground.x, ground.y);
+  }
+
+  /** 原作戰鬥 `moveTo`：state 不是 playing 或死亡時忽略；夾邊界 → nearestWalkable → pathTo。 */
+  private moveTo(x: number, y: number): void {
+    if (!this.state) return;
+    if (!canBattleClickMove(
+      this.state.phase,
+      this.state.player.dead,
+      this.reward() !== null,
+      this.hasActiveDropReveal(),
+      this.story?.dialogue !== undefined,
+    )) return;
+    const bounds = this.clickBounds;
+    if (!bounds) return;
+    this.clickPath = computeBattleClickPath(this.walkGrid, bounds, this.state.player, { x, y });
+  }
+
   private step(): void {
     const simulator = this.simulator;
     const input = this.input;
@@ -663,6 +753,19 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (intent.pause && !this.showOptions()) this.togglePause();
     if (this.state.summary) return;
 
+    // 觸控輕點 → 點擊移動（原作 KE.tap → moveTo）。
+    if (intent.tap) {
+      const rect = this.canvasRef.nativeElement.getBoundingClientRect();
+      const ground = this.scene?.pickGround(intent.tap.x - rect.left, intent.tap.y - rect.top);
+      if (ground) this.moveTo(ground.x, ground.y);
+    }
+    // 按住滑鼠左鍵每 0.12s 重新取點（原作 qT.update 的 followIn/mN）。
+    if (this.mouseHold) {
+      const follow = stepMouseFollow(this.mouseFollowAccum, STEP_MS / 1000, MOUSE_FOLLOW_INTERVAL);
+      this.mouseFollowAccum = follow.accum;
+      if (follow.refire) this.pickToMove();
+    }
+
     // 鏡頭縮放與旋轉（原作 zoomBy／targetYaw）。
     if (this.scene) {
       const zoomLog = intent.camera.zoomLog + intent.camera.zoomAxis * (STEP_MS / 1000) * ORBIT_CAMERA.zoomKeySpeed;
@@ -671,9 +774,16 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (intent.camera.rotateAxis !== 0) this.scene.rotateAxis(intent.camera.rotateAxis, STEP_MS / 1000);
     }
 
-    // 原作 eN：移動方向跟著鏡頭方位角旋轉。
-    const move = orbitMoveByYaw(intent.move.x, intent.move.y, this.scene?.yaw ?? 0);
-    const battleInput: BattleInput = { moveX: move.x, moveY: move.y };
+    // 移動：鍵盤／搖桿優先並取消點擊移動（原作 h>0||f>0 → movePath=null）；否則沿點擊路徑前進。
+    const resolved = resolveBattleMoveInput({
+      inputX: intent.move.x,
+      inputY: intent.move.y,
+      yaw: this.scene?.yaw ?? 0,
+      player: this.state.player,
+      clickPath: this.clickPath,
+    });
+    this.clickPath = resolved.clickPath;
+    const battleInput: BattleInput = { moveX: resolved.moveX, moveY: resolved.moveY };
     const steps = this.stageId === 'endless' && this.state.phase === 'running' ? this.towerSpeed() : 1;
     for (let i = 0; i < steps; i++) {
       if (this.state.phase !== 'running') break;
@@ -1268,6 +1378,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!this.simulator || !this.state || this.story?.dialogue || this.state.summary) return;
     this.state = this.simulator.setPaused(this.state.phase !== 'paused');
     this.phase.set(this.state.phase);
+  }
+
+  /** 觸控暫停鈕（原作 tc-pause → ro-pause → 暫停）。 */
+  protected touchPause(): void {
+    this.togglePause();
   }
 
   protected resume(): void {

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { decodeWallGeometry } from './wall-geometry';
+import type { WalkGrid } from '@shared/lib/walk-grid';
 
 /** 每格地面的大小（世界單位）。來源：build/soul_linker-JI7_ZzFw.js 的 `dt`。 */
 export const CELL_SIZE = 64;
@@ -248,6 +249,20 @@ export class TerrainRenderer {
     const cy = Math.floor((y - this.mapOffsetY) / cellH);
     if (cx < 0 || cy < 0 || cx >= this.collisionWidth || cy >= this.collisionHeight) return false;
     return this.collisionMask[cy * this.collisionWidth + cx] !== 0;
+  }
+
+  /** 已載入的可行走格（含 origin 偏移）；無 collision 時回傳 null。 */
+  walkGrid(): WalkGrid | null {
+    if (!this.collisionMask || !this.metadata) return null;
+    const map = this.metadata;
+    return {
+      width: this.collisionWidth,
+      height: this.collisionHeight,
+      cellSize: (map.width * CELL_SIZE) / this.collisionWidth,
+      mask: this.collisionMask,
+      originX: this.mapOffsetX,
+      originY: this.mapOffsetY,
+    };
   }
 
   /** 推進水面動畫。dtSec 為時間差。 */

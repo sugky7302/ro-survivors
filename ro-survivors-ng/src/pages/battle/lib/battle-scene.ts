@@ -9,6 +9,7 @@ import {
 } from '@shared/lib/world-renderer';
 import { applyOrbitWheelZoom, applyOrbitZoomFactor, orbitYawDrag, stepOrbitCamera, ORBIT_CAMERA } from '@shared/lib/orbit-camera';
 import { getRarityByIndex } from '@entities/item';
+import type { WalkGrid } from '@shared/lib/walk-grid';
 import { JEWEL_COLOR_META } from '@entities/jewel';
 import { DEFAULT_PREFERENCES, type PlayerPreferences } from '@entities/player-settings';
 import {
@@ -468,6 +469,25 @@ export class BattleScene {
     this.viewportWidth = Math.max(1, width);
     this.viewportHeight = Math.max(1, height);
     this.world.resize(this.viewportWidth, this.viewportHeight);
+  }
+
+  /** 螢幕像素 → 地面世界點（原作 world3d.pickGround：射線交 y=0 平面）。 */
+  pickGround(screenX: number, screenY: number): { x: number; y: number } | null {
+    if (this.disposed) return null;
+    const cam = this.world.cameraRef;
+    const ndcX = (screenX / Math.max(1, this.viewportWidth)) * 2 - 1;
+    const ndcY = -(screenY / Math.max(1, this.viewportHeight)) * 2 + 1;
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
+    const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const hit = new THREE.Vector3();
+    if (!raycaster.ray.intersectPlane(ground, hit)) return null;
+    return { x: hit.x, y: hit.z };
+  }
+
+  /** 已載入的可行走格（委派 terrain，含 origin 偏移）。 */
+  walkGrid(): WalkGrid | null {
+    return this.terrain?.walkGrid() ?? null;
   }
 
   /**

@@ -12,6 +12,32 @@ export interface WalkGrid {
   /** 每格世界單位（原作 `ta=dt/2`=32）。 */
   readonly cellSize: number;
   readonly mask: Uint8Array;
+  /** 世界座標原點偏移（預設 0；地圖置中時為 terrain 的 mapOffset）。 */
+  readonly originX?: number;
+  readonly originY?: number;
+}
+
+/** 路徑點抵達距離（原作 `<6` shift 下一點）。 */
+export const WAYPOINT_ARRIVE_RADIUS = 6;
+
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** 移除距離 < 6 的路徑點（原作 while 迴圈 shift）；回傳剩餘路徑與是否已抵達。 */
+export function advanceClickPath(
+  player: Point,
+  path: readonly Point[],
+): { waypoints: Point[]; arrived: boolean } {
+  let remaining = [...path];
+  while (
+    remaining.length > 0 &&
+    Math.hypot(remaining[0].x - player.x, remaining[0].y - player.y) < WAYPOINT_ARRIVE_RADIUS
+  ) {
+    remaining = remaining.slice(1);
+  }
+  return { waypoints: remaining, arrived: remaining.length === 0 };
 }
 
 /** 原作 `ci=65535`（Uint16Array 的「未走訪」）。 */
@@ -23,19 +49,23 @@ const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [
   [1, 1], [1, -1], [-1, 1], [-1, -1],
 ];
 
-/** 世界座標 → 格索引；出界回 -1（原作 `cellOf`）。 */
+/** 世界座標 → 格索引；出界回 -1（原作 `cellOf`，已扣 origin）。 */
 export function cellIndexOf(grid: WalkGrid, x: number, y: number): number {
-  const cx = Math.floor(x / grid.cellSize);
-  const cy = Math.floor(y / grid.cellSize);
+  const ox = grid.originX ?? 0;
+  const oy = grid.originY ?? 0;
+  const cx = Math.floor((x - ox) / grid.cellSize);
+  const cy = Math.floor((y - oy) / grid.cellSize);
   if (cx < 0 || cy < 0 || cx >= grid.width || cy >= grid.height) return -1;
   return cy * grid.width + cx;
 }
 
-/** 格索引 → 格中心世界座標（原作 `(l+.5)*ta`）。 */
+/** 格索引 → 格中心世界座標（原作 `(l+.5)*ta`，已加 origin）。 */
 export function cellCenter(grid: WalkGrid, cell: number): { x: number; y: number } {
+  const ox = grid.originX ?? 0;
+  const oy = grid.originY ?? 0;
   const cx = cell % grid.width;
   const cy = (cell - cx) / grid.width;
-  return { x: (cx + 0.5) * grid.cellSize, y: (cy + 0.5) * grid.cellSize };
+  return { x: ox + (cx + 0.5) * grid.cellSize, y: oy + (cy + 0.5) * grid.cellSize };
 }
 
 /** 查詢某世界座標所在格是否可行走。 */
@@ -50,8 +80,10 @@ export function isWalkableCell(grid: WalkGrid, x: number, y: number): boolean {
  */
 export function nearestWalkableCell(grid: WalkGrid, x: number, y: number): { x: number; y: number } {
   if (isWalkableCell(grid, x, y)) return { x, y };
-  const cx = Math.floor(x / grid.cellSize);
-  const cy = Math.floor(y / grid.cellSize);
+  const ox = grid.originX ?? 0;
+  const oy = grid.originY ?? 0;
+  const cx = Math.floor((x - ox) / grid.cellSize);
+  const cy = Math.floor((y - oy) / grid.cellSize);
   const maxRadius = Math.max(grid.width, grid.height);
   for (let radius = 1; radius < maxRadius; radius += 1) {
     for (let dy = -radius; dy <= radius; dy += 1) {
@@ -60,7 +92,7 @@ export function nearestWalkableCell(grid: WalkGrid, x: number, y: number): { x: 
         const nx = cx + dx;
         const ny = cy + dy;
         if (nx >= 0 && ny >= 0 && nx < grid.width && ny < grid.height && grid.mask[ny * grid.width + nx] !== 0) {
-          return { x: (nx + 0.5) * grid.cellSize, y: (ny + 0.5) * grid.cellSize };
+          return { x: ox + (nx + 0.5) * grid.cellSize, y: oy + (ny + 0.5) * grid.cellSize };
         }
       }
     }

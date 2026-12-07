@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isWalkableCell, nearestWalkableCell, pathTo, type WalkGrid } from './walk-grid';
+import { cellIndexOf, isWalkableCell, nearestWalkableCell, pathTo, type WalkGrid } from './walk-grid';
 
 function grid(width: number, height: number, cellSize: number, walkable: Array<[number, number]>): WalkGrid {
   const mask = new Uint8Array(width * height);
@@ -63,5 +63,23 @@ describe('walk-grid pathTo', () => {
   it('無路徑（起點與終點被牆隔開）回傳 null', () => {
     const g = grid(3, 3, 32, [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2]]);
     expect(pathTo(g, 16, 16, 80, 16)).toBeNull();
+  });
+});
+
+describe('walk-grid origin 偏移', () => {
+  it('有 origin 時 cellIndexOf/isWalkableCell/pathTo 都減掉 origin', () => {
+    // 3×3 全可走，origin = (100, 50)，cellSize 32。
+    const mask = new Uint8Array(9).fill(1);
+    const g = { width: 3, height: 3, cellSize: 32, mask, originX: 100, originY: 50 };
+    // 世界座標 (100,50) → 格 (0,0)
+    expect(cellIndexOf(g, 100, 50)).toBe(0);
+    expect(isWalkableCell(g, 100, 50)).toBe(true);
+    // 世界座標 (196,50) → 格 (3,0) 出界 → 不可走
+    expect(isWalkableCell(g, 196, 50)).toBe(false);
+    // pathTo 路徑點與 isWalkable 一致（格中心含 origin）
+    const path = pathTo(g, 116, 66, 164, 66)!; // (0,0)→(2,0) 中心
+    expect(path).not.toBeNull();
+    for (const p of path) expect(isWalkableCell(g, p.x, p.y)).toBe(true);
+    expect(path[path.length - 1]).toEqual({ x: 164, y: 66 });
   });
 });

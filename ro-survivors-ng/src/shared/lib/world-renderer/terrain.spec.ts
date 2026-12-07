@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   TOWER_THEME_GROUND_LIGHTS,
+  TerrainRenderer,
   applyThemeCellsToUvs,
   interpolateTerrainHeight,
   resolveTerrainTheme,
   roToWorld,
 } from './terrain';
+import { isWalkableCell } from '@shared/lib/walk-grid';
 import { BILLBOARD_SCALE, SpriteBillboard, spriteFrameRect, spriteWorldSize } from './sprite-billboard';
 
 describe('interpolateTerrainHeight', () => {
@@ -91,5 +93,48 @@ describe('無盡之塔 6 主題切換純規則（E4）', () => {
     expect(mat.map?.magFilter).toBe(THREE.NearestFilter);
     expect(mat.map?.generateMipmaps).toBe(false);
     billboard.dispose();
+  });
+});
+
+describe('TerrainRenderer.walkGrid 與 isWalkable 一致（含 origin 偏移）', () => {
+  it('同一個點 walkGrid 的 isWalkableCell 與 terrain.isWalkable 相同', () => {
+    const terrain = new TerrainRenderer(new THREE.Scene(), {
+      mapRoot: 'x',
+      worldWidth: 1000,
+      worldHeight: 800,
+    });
+    terrain.ready.catch(() => undefined); // load() 因 mapRoot 無效而失敗，不影響本測試
+    const t = terrain as unknown as {
+      metadata: { width: number; height: number } | null;
+      collisionMask: Uint8Array | null;
+      collisionWidth: number;
+      collisionHeight: number;
+      mapOffsetX: number;
+      mapOffsetY: number;
+    };
+    t.metadata = { width: 10, height: 8 };
+    t.collisionWidth = 20;
+    t.collisionHeight = 16;
+    t.mapOffsetX = 100;
+    t.mapOffsetY = 50;
+    const mask = new Uint8Array(20 * 16);
+    mask[0] = 1; // 格 (0,0) 可行走
+    mask[5 * 20 + 3] = 1; // 格 (3,5) 可行走
+    t.collisionMask = mask;
+
+    const grid = terrain.walkGrid()!;
+    expect(grid).not.toBeNull();
+    expect(grid.width).toBe(20);
+    expect(grid.height).toBe(16);
+    expect(grid.cellSize).toBeCloseTo((10 * 64) / 20);
+    expect(grid.originX).toBe(100);
+    expect(grid.originY).toBe(50);
+
+    const points = [
+      [0, 0], [100, 50], [120, 60], [196, 210], [300, 100], [1000, 800],
+    ];
+    for (const [x, y] of points) {
+      expect(isWalkableCell(grid, x, y)).toBe(terrain.isWalkable(x, y));
+    }
   });
 });

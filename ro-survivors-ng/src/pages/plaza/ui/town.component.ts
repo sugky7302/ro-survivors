@@ -51,7 +51,7 @@ import {
 } from '../model/plaza-camera';
 import { resolvePlazaShortcut } from '../model/plaza-shortcuts';
 import { canSkipStory } from '../model/story-skip.rules';
-import { advanceClickPath, computeClickPath, computeClickTarget, stepMouseFollow } from '../model/click-move';
+import { advanceClickPath, computeClickPath, computeClickTarget, MOUSE_FOLLOW_INTERVAL, stepMouseFollow } from '../model/click-move';
 import { plazaRoToWorld, PLAZA_MOVE_RADIUS, TownEngine, type PlazaPoint } from '../model/town-engine';
 import type { WalkGrid } from '@shared/lib/walk-grid';
 import { NPC_INTERACTION_DISTANCE } from '../model/npc-registry';
@@ -86,8 +86,6 @@ const NPC_WINDOWS = {
 type TownWindow = (typeof NPC_WINDOWS)[keyof typeof NPC_WINDOWS] | 'character' | 'options' | 'suspended' | 'skip-story';
 
 const PLAYER_SPEED = 320;
-/** 原作 `mN=.12`：按住滑鼠左鍵重新取點的間隔（秒）。 */
-const MOUSE_FOLLOW_INTERVAL = 0.12;
 
 /** 普隆德拉廣場頁面（路由 'town'）。 */
 /** 原作 `Gt.fail` 的載入失敗訊息 key。 */
