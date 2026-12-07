@@ -1,5 +1,5 @@
 /** 職業卡片、職業詳情與神祇技能清單。 */
-:host { display: block; }
+:host { display: contents; }
 
 .wk-jobs {
   display: grid;

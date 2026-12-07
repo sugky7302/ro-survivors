@@ -33,6 +33,18 @@ const ASPECT_LABEL_KEYS: Readonly<Record<SkillUpgradeAspect, string>> = {
 const FIRST_JOBS = getFirstJobs().filter(({ tier }) => tier !== 'extended');
 const SECOND_JOBS = FIRST_JOBS.flatMap((job) => getSecondJobs(job.id));
 
+/** 劍士技能的百科顯示資料取自原作 `PT` 與 `ET`。 */
+const SWORDSMAN_WIKI_META: Readonly<Partial<Record<string, Pick<SkillDef, 'type' | 'tags'>>>> = {
+  bash: { type: 'single', tags: ['melee', 'single', 'physical', 'neutral'] },
+  magnum: { type: 'aoe', tags: ['aura', 'area', 'melee', 'physical', 'fire'] },
+  sword_dance: { type: 'aoe', tags: ['aura', 'area', 'melee', 'physical', 'neutral'] },
+  shield_bash: { type: 'projectile', tags: ['melee', 'projectile', 'pierce', 'physical', 'neutral'] },
+  provoke: { type: 'control', tags: ['aura', 'area', 'neutral'] },
+  demoralizing_shout: { type: 'control', tags: ['aura', 'area', 'melee', 'physical', 'neutral'] },
+  endure: { type: 'buff', tags: ['buff'] },
+  hp_recovery: { type: 'buff', tags: ['buff'] },
+};
+
 interface SkillJobTab {
   readonly key: string;
   readonly job: JobDef;
@@ -104,12 +116,14 @@ export class WikiSkillsComponent {
     return ids.flatMap((id) => {
       const skill = getSkill(id);
       if (!skill) return [];
-      const typeLabel = skill.type
-        ? this.i18n.translate(SKILL_TYPE_WIKI_META.find((m) => m.type === skill.type)?.labelKey ?? skill.type)
+      const wikiMeta = SWORDSMAN_WIKI_META[id];
+      const type = skill.type ?? wikiMeta?.type;
+      const typeLabel = type
+        ? this.i18n.translate(SKILL_TYPE_WIKI_META.find((m) => m.type === type)?.labelKey ?? type)
         : '';
       const castLabel = this.formatCastLabel(skill, baseDex);
       const subtitle = castLabel ? (typeLabel ? `${typeLabel} · ${castLabel}` : castLabel) : typeLabel;
-      const tags = (skill.tags ?? []).map((tag) => this.i18n.translate(SKILL_TAG_LABEL_KEYS[tag] ?? tag));
+      const tags = (skill.tags ?? wikiMeta?.tags ?? []).map((tag) => this.i18n.translate(SKILL_TAG_LABEL_KEYS[tag] ?? tag));
       const descKey = SKILL_WIKI_DESC_KEYS[skill.id] ?? skill.desc ?? '';
       const targetHtml = this.formatTargetHtml(skill.id);
       return [{ id: skill.id, name: skill.name, icon: skill.icon, subtitle, tags, descKey, targetHtml }];

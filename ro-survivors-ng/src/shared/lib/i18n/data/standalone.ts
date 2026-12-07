@@ -21,6 +21,13 @@ export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> 
     'pt-BR': 'Faixa',
     ja: '範囲',
   },
+  // 原作操作表的方向鍵與技能說明中的箭使用不同語境。
+  'wiki-controls\u0004flechas': {
+    en: 'arrows',
+    'zh-TW': '方向鍵',
+    'pt-BR': 'setas',
+    ja: '矢印キー',
+  },
   'No se pudo cargar la partida.': {
     en: "Couldn't load the game.",
     'zh-TW': '無法載入遊戲。',

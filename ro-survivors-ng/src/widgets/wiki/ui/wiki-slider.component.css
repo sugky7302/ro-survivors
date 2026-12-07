@@ -21,6 +21,6 @@
   color: var(--ro-blue-3);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .wk-slider { grid-template-columns: 96px minmax(0, 1fr) 36px; }
 }

@@ -136,7 +136,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                     @case ('image') {
                       <img [src]="assetUrl(face.value)" alt="" width="30" height="30" />
                     }
-                    @case ('emoji') { {{ face.value }} }
+                    @case ('emoji') { <span class="wk-emoji">{{ face.value }}</span> }
                     @case ('quality') {
                       <span class="wk-qdots">
                         @for (rarity of data.rarities; track rarity.index) {
@@ -173,26 +173,26 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
           </header>
           @switch (activeSection()) {
             @case ('start') {
-              <section class="wk-panel">
-                <h4>{{ 'El ciclo del juego' | translate }}</h4>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'El ciclo del juego' | translate }}</h4>
                 <ol class="wk-steps">
                   @for (card of startCards; track card.title; let step = $index) {
                     <li class="wk-step-card">
                       <span class="wk-step-number" aria-hidden="true">{{ step + 1 }}</span>
                       <span class="wk-step-icon" aria-hidden="true">{{ card.icon }}</span>
                       <b>{{ card.title | translate }}</b>
-                  <p>{{ card.desc | translate: skillArgs }}</p>
+                      <small>{{ card.desc | translate: skillArgs }}</small>
                     </li>
                   }
                 </ol>
               </section>
-              <section class="wk-panel">
-                <h4>{{ 'En cada nivel de partida' | translate }}</h4>
-                <ul class="wk-run-levels">
-                  <li><span>{{ 'Daño' | translate }}</span><b>+{{ runLevelDamagePct }}</b></li>
-                  <li><span>{{ 'Vida máxima' | translate }}</span><b>+{{ runLevelHpPct }}</b></li>
-                  <li><span>{{ 'Curación al subir' | translate }}</span><b>{{ runLevelHealPct }}</b></li>
-                  <li><span>{{ 'Cartas a elegir' | translate }}</span><b>{{ runLevelCards }}</b></li>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'En cada nivel de partida' | translate }}</h4>
+                <ul class="wk-chips wk-run-levels">
+                  <li class="wk-chip"><small>{{ 'Daño' | translate }}</small><b>+{{ runLevelDamagePct }}</b></li>
+                  <li class="wk-chip"><small>{{ 'Vida máxima' | translate }}</small><b>+{{ runLevelHpPct }}</b></li>
+                  <li class="wk-chip"><small>{{ 'Curación al subir' | translate }}</small><b>{{ runLevelHealPct }}</b></li>
+                  <li class="wk-chip"><small>{{ 'Cartas a elegir' | translate }}</small><b>{{ runLevelCards }}</b></li>
                 </ul>
                 <p class="wk-p">{{ 'Estos bonus se multiplican sobre todo lo demás: a nivel 30 de partida pegas un 87% más que a nivel 1 con las mismas cartas.' | translate }}</p>
               </section>
@@ -207,7 +207,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                       <th scope="col">{{ 'Móvil / mando' | translate }}</th>
                     </tr></thead>
                     <tbody>
-                      <tr><td>{{ 'Moverse' | translate }}</td><td>{{ 'WASD' | translate }} · {{ 'flechas' | translate }} · {{ 'clic' | translate }}</td><td>{{ 'joystick táctil · stick izquierdo' | translate }}</td></tr>
+                      <tr><td>{{ 'Moverse' | translate }}</td><td>{{ 'WASD' | translate }} · {{ 'wiki-controls\u0004flechas' | translate }} · {{ 'clic' | translate }}</td><td>{{ 'joystick táctil · stick izquierdo' | translate }}</td></tr>
                       <tr><td>{{ 'Medidor de daño' | translate }}</td><td>K</td><td>{{ 'botón del minimapa' | translate }}</td></tr>
                       <tr><td>{{ 'Pausa / cerrar ventanas' | translate }}</td><td>Esc</td><td>{{ 'Start · B' | translate }}</td></tr>
                       <tr><td>{{ 'Elegir carta' | translate }}</td><td>{{ 'clic' | translate }}</td><td>{{ 'toque · A' | translate }}</td></tr>
@@ -508,7 +508,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                 <h4 class="box-title">{{ 'Cómo se consiguen' | translate }}</h4>
                 <p class="wk-p">{{ 'Su huevo cae de su monstruo, como las cartas: {0} en monstruos normales y {1} en los jefes y minijefes. Un pet que ya tienes no vuelve a soltar huevo. Los pets evolucionados no salen de huevo: se consiguen evolucionando el pet de antes.' | translate: petEggArgs() }}</p>
                 <div class="wk-table-wrap">
-                  <table class="wk-table wk-compact">
+                  <table class="wk-table">
                     <thead>
                       <tr>
                         <th scope="col">{{ 'Intimidad' | translate }}</th>

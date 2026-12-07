@@ -13,12 +13,16 @@ ro-wiki-dialog {
     background: linear-gradient(160deg, #fff, #e9f0fb);
   }
   .wk-npc-face {
+    display: grid;
+    place-items: end center;
+    width: 56px;
+    height: 64px;
     overflow: hidden;
     border-radius: 10px;
     background: radial-gradient(circle at 50% 70%, #fff, #d2dff6);
   }
-  .wk-npc b { display: block; }
-  .wk-npc small, .wk-pet small { color: var(--ro-muted); line-height: 1.4; }
+  .wk-npc b { display: block; color: var(--ro-blue-3); }
+  .wk-npc small { font-size: var(--fs-xs); color: var(--ro-muted); line-height: 1.4; }
   .wk-pets { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
   .wk-pet {
     display: flex;
@@ -35,6 +39,9 @@ ro-wiki-dialog {
     border-color: #cfe8d6;
   }
   .wk-pet.evo { background: linear-gradient(160deg, #fffdf6, #fbefd3); border-color: #f0d27a; }
+  .wk-pet-face { height: 56px; display: grid; place-items: end center; }
+  .wk-pet b { font-size: var(--fs-sm); color: var(--ro-blue-3); }
+  .wk-pet small { font-size: 10px; color: var(--ro-muted); line-height: 1.35; }
   .wk-pet .wk-pet-how { display: flex; align-items: center; gap: 3px; color: #257540; font-weight: bold; }
   .wk-pet.evo .wk-pet-how { color: #815800; }
   .wk-egg { width: 16px; height: 16px; image-rendering: pixelated; }
@@ -79,18 +86,9 @@ ro-wiki-dialog {
     font-size: var(--fs-xs);
   }
 
-  .wk-panel {
-    padding: 10px 11px;
-    border: 1px solid var(--ro-line);
-    border-radius: 14px;
-    background: #fff;
-  }
-  .wk-panel > h4 { margin: 0 0 8px; color: var(--ro-blue-2); }
-  .wk-panel > p { margin: 8px 0 0; line-height: 1.45; }
-
   .wk-steps {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 8px;
     margin: 0;
     padding: 0;
@@ -99,27 +97,27 @@ ro-wiki-dialog {
   .wk-step-card {
     position: relative;
     display: flex;
-    gap: 5px;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: 10px;
     border: 1px solid var(--ro-line);
     border-radius: 12px;
     background: linear-gradient(145deg, #f8fafd, #e5ecfa);
     color: var(--ro-blue-3);
   }
-  .wk-step-card { flex-direction: column; min-width: 0; padding: 11px; }
-  .wk-step-card .wk-step-icon { font-size: 23px; }
+  .wk-step-card .wk-step-icon { font-size: 24px; }
   .wk-step-number {
     position: absolute;
     top: 6px;
-    right: 10px;
-    font-size: 20px;
+    right: 8px;
+    font-size: var(--fs-xl);
     font-weight: 900;
     color: #7689af;
   }
-  .wk-step-card p { margin: 0; color: var(--ro-muted); font-size: var(--fs-xs); line-height: 1.45; }
+  .wk-step-card small { color: var(--ro-muted); font-size: var(--fs-xs); line-height: 1.4; }
 
   /* 原作 @245926 的關卡卡片，以及 @106529 的解鎖標籤。 */
-  .wk-box.wk-stage-intro { margin: 0; padding: 10px; }
-  .wk-box.wk-stage-intro > .box-title { margin: 0; }
   .wk-stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
   .wk-stage {
     display: flex;
@@ -187,31 +185,10 @@ ro-wiki-dialog {
   }
   .wk-stage-row .stg-req.ok { border-color: #bccdf2; }
 
-  @media (max-width: 760px) {
-    .wk-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
   .wk-run-levels {
     list-style: none;
-    margin: 8px 0;
+    margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .wk-run-levels li {
-    display: flex;
-    justify-content: space-between;
-    padding: 6px 10px;
-    border: 1px solid var(--ro-line);
-    border-radius: 8px;
-    background: var(--ro-panel);
-    font-size: var(--fs-xs);
-  }
-  .wk-run-levels li span {
-    color: var(--ro-muted);
-  }
-  .wk-run-levels li b {
-    color: var(--ro-blue-3);
   }
 
   /* Calidades 五張品質卡（原作 N9） */
@@ -287,8 +264,11 @@ ro-wiki-dialog {
     image-rendering: pixelated;
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 860px) {
     .wk-qrow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .wk-trio, .wk-two { grid-template-columns: minmax(0, 1fr); }
+    .wk-two { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .wk-trio { grid-template-columns: minmax(0, 1fr); }
   }
 }

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * 比對本機原作與 Angular 百科。各章以初次開啟時的子頁計量。
- * node qa/wiki-audit.mjs <原作網址> <新版網址> [--profile desktop-zh|mobile-zh] [--out <目錄>]
+ * node qa/wiki-audit.mjs <原作網址> <新版網址> [--profile desktop-zh|mobile-zh] [--out <目錄>] [--responsive]
  */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { launchChrome } from './cdp.mjs';
@@ -40,6 +40,15 @@ const CARD_SELECTORS = {
   npcs: '.wk-npc',
   pets: '.wk-pet',
 };
+const RESPONSIVE_CARDS = {
+  ...CARD_SELECTORS,
+  chips: '.wk-chip',
+  flow: '.wk-pipe-step',
+  damage: '.wk-hit-big',
+  progress: '.wk-trio-c',
+  tips: '.wk-tip',
+  formulas: '.wk-formula',
+};
 
 function localUrl(raw) {
   const url = new URL(raw);
@@ -58,8 +67,8 @@ async function activate(cdp, selectors, id) {
   await cdp.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
-async function measure(cdp, selectors, id) {
-  const metrics = await cdp.evaluate(({ detail, nav, window }, cardSelectors, chapter) => {
+async function measure(cdp, selectors, id, responsive) {
+  const metrics = await cdp.evaluate(({ detail, nav, window }, cardSelectors, chapter, responsiveCards) => {
     const root = document.querySelector(detail);
     const visible = (element) =>
       element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
@@ -73,7 +82,7 @@ async function measure(cdp, selectors, id) {
         w: Math.round(rect.width * 10) / 10, h: Math.round(rect.height * 10) / 10,
         fontSize: style.fontSize, fontWeight: style.fontWeight, lineHeight: style.lineHeight, padding: style.padding,
         gap: style.gap, borderRadius: style.borderRadius, minHeight: style.minHeight,
-        gridTemplateColumns: style.gridTemplateColumns,
+        gridTemplateColumns: style.gridTemplateColumns, zoom: style.zoom,
       };
     };
     const cardSelector = Object.values(cardSelectors).join(', ');
@@ -143,6 +152,54 @@ async function measure(cdp, selectors, id) {
         table: metric(root.querySelector('table')),
       },
     };
+    if (responsiveCards) {
+      const readEntries = (elements) => elements.map((element) => {
+        const content = text(element);
+        const heading = element.querySelector('b, strong, h3, h4');
+        const caption = element.querySelector('small, .wk-step-card p');
+        return {
+          label: (heading ? text(heading) : content).slice(0, 80),
+          textLength: content.length,
+          ...metric(element),
+          titleFont: heading ? getComputedStyle(heading).fontSize : null,
+          smallFont: caption ? getComputedStyle(caption).fontSize : null,
+        };
+      });
+      data.responsive = {
+        detail: metric(root),
+        bannerTitle: metric(root.querySelector('.wk-banner h3, .wk-banner .stg-banner-text > b')),
+        paragraphs: readEntries(paragraphs),
+        cards: Object.fromEntries(Object.entries(responsiveCards)
+          .map(([kind, selector]) => [kind, readEntries(contents(selector))])
+          .filter(([, entries]) => entries.length)),
+        tables: contents('table').map((element) => ({
+          label: element.tHead ? text(element.tHead).slice(0, 80) : '',
+          ...metric(element),
+          tableLayout: getComputedStyle(element).tableLayout,
+          wrapper: metric(element.closest('.wk-table-wrap') ?? element.parentElement),
+          rows: [...element.rows].filter(visible).map((row) => ({
+            label: row.cells.length ? text(row.cells[0]).slice(0, 48) : '',
+            ...metric(row),
+            cells: [...row.cells].map((cell) => ({
+              ...metric(cell), text: text(cell), fontFamily: getComputedStyle(cell).fontFamily,
+            })),
+          })),
+        })),
+      };
+      if (chapter === 'damage') {
+        data.responsive.damageSourceBorders = contents('.wk-trio-c').map((card) => {
+          const { borderTopWidth, borderTopColor } = getComputedStyle(card);
+          return { borderTopWidth, borderTopColor };
+        });
+      }
+      if (chapter === 'skills') {
+        data.responsive.skillDetails = contents('.wk-skill').map((card) => ({
+          id: card.dataset.sk,
+          type: text(card.querySelector('.wk-skill-head small')),
+          tags: [...card.querySelectorAll('.wk-tag')].map(text),
+        }));
+      }
+    }
     if (chapter === 'stages') {
       const viewport = root.getBoundingClientRect();
       data.stageLabels = contents('.wk-stage').map((card) => ({
@@ -201,7 +258,7 @@ async function measure(cdp, selectors, id) {
       };
     }
     return data;
-  }, selectors, CARD_SELECTORS, id);
+  }, selectors, CARD_SELECTORS, id, responsive ? RESPONSIVE_CARDS : null);
   if (metrics.fonts) {
     try {
       const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
@@ -220,7 +277,7 @@ async function measure(cdp, selectors, id) {
   return metrics;
 }
 
-async function auditSide(side, url, profile, out) {
+async function auditSide(side, url, profile, out, responsive) {
   const selectors = SIDES[side];
   const cdp = await launchChrome(PROFILES[profile]);
   try {
@@ -247,18 +304,130 @@ async function auditSide(side, url, profile, out) {
       .map((link) => link.getAttribute(sectionAttr)), selectors);
     const directory = out && path.join(out, profile, side);
     if (directory) await mkdir(directory, { recursive: true });
+    const comparisons = directory && side === 'ng' && responsive && path.join(out, profile, 'comparison');
+    if (comparisons) await mkdir(comparisons, { recursive: true });
     const sections = {};
     for (const id of ids) {
       await activate(cdp, selectors, id);
-      sections[id] = await measure(cdp, selectors, id);
-      if (directory && Object.hasOwn(SHOTS, id)) {
-        await cdp.screenshot(path.join(directory, SHOTS[id] + '.png'));
+      sections[id] = await measure(cdp, selectors, id, responsive);
+      if (directory && (responsive || Object.hasOwn(SHOTS, id))) {
+        await saveShot(cdp, (SHOTS[id] ?? 'wiki-' + id) + '.png', directory, comparisons, out, profile);
+      }
+      if (directory && responsive && id === 'skills') {
+        await cdp.evaluate((detail) => document.querySelector(detail + ' .wk-skill').scrollIntoView({
+          block: 'start', inline: 'nearest', behavior: 'instant',
+        }), selectors.detail);
+        await cdp.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await saveShot(cdp, 'wiki-skills-cards.png', directory, comparisons, out, profile);
       }
     }
     return { sections, blockedRequests: cdp.blockedRequests, consoleErrors: cdp.consoleErrors };
   } finally {
     await cdp.close();
   }
+}
+
+async function saveShot(cdp, name, directory, comparisons, out, profile) {
+  const screenshot = path.join(directory, name);
+  await cdp.screenshot(screenshot);
+  if (comparisons) {
+    const orig = path.join(out, profile, 'orig', name);
+    await saveComparison(cdp, orig, screenshot, path.join(comparisons, name));
+  }
+}
+
+/** 原作置左，新版置右。透過既有 Chrome 內建的 Canvas 保留原始像素。 */
+async function saveComparison(cdp, original, updated, output) {
+  const inputs = await Promise.all([original, updated].map((file) => readFile(file, 'base64')));
+  const png = await cdp.evaluate(async (inputs) => {
+    const [left, right] = await Promise.all(inputs.map(async (data) => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + data;
+      await image.decode();
+      return image;
+    }));
+    const canvas = document.createElement('canvas');
+    const header = 28;
+    const gap = 4;
+    canvas.width = left.width + gap + right.width;
+    canvas.height = Math.max(left.height, right.height) + header;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#18233f';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillStyle = '#fff';
+    ctx.fillText('原作', 12, 19);
+    ctx.fillText('新版', left.width + gap + 12, 19);
+    ctx.drawImage(left, 0, header);
+    ctx.drawImage(right, left.width + gap, header);
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, inputs);
+  await writeFile(output, Buffer.from(png, 'base64'));
+}
+
+function responsiveDifferences(orig, ng) {
+  const rows = [];
+  const compare = (chapter, part, before, after) => {
+    if (!before || !after) {
+      if (before || after) rows.push({
+        chapter, part, field: '元素', orig: before ? before.label || '有' : '—', ng: after ? after.label || '有' : '—',
+      });
+      return;
+    }
+    for (const field of ['w', 'h', 'fontSize', 'titleFont', 'smallFont']) {
+      const first = before[field];
+      const last = after[field];
+      const different = typeof first === 'number' && typeof last === 'number'
+        ? Math.abs(first - last) > 2.000001
+        : first != null && last != null && first !== last;
+      if (different) rows.push({ chapter, part, field, orig: first, ng: last });
+    }
+  };
+  const pairs = (before, after) => {
+    if (before.length === after.length) return before.map((entry, i) => [entry, after[i], i]);
+    const remaining = [...after];
+    const result = before.map((entry, i) => {
+      const index = remaining.findIndex(({ label }) => label === entry.label);
+      return [entry, index < 0 ? undefined : remaining.splice(index, 1)[0], i];
+    });
+    return [...result, ...remaining.map((entry, i) => [undefined, entry, before.length + i])];
+  };
+  for (const chapter of new Set([...Object.keys(orig), ...Object.keys(ng)])) {
+    const first = orig[chapter];
+    const last = ng[chapter];
+    if (!first || !last) {
+      rows.push({ chapter, part: '章節', field: '元素', orig: first ? chapter : '—', ng: last ? chapter : '—' });
+      continue;
+    }
+    for (const part of Object.keys(first.layout)) compare(chapter, part, first.layout[part], last.layout[part]);
+    for (const part of ['detail', 'bannerTitle']) {
+      compare(chapter, part, first.responsive[part], last.responsive[part]);
+    }
+    const groups = {
+      段落: [first.responsive.paragraphs, last.responsive.paragraphs],
+      ...Object.fromEntries([...new Set([...Object.keys(first.responsive.cards), ...Object.keys(last.responsive.cards)])]
+        .map((kind) => [kind, [first.responsive.cards[kind] ?? [], last.responsive.cards[kind] ?? []]])),
+    };
+    for (const [kind, [before, after]] of Object.entries(groups)) {
+      for (const [a, b, i] of pairs(before, after)) {
+        compare(chapter, kind + ' ' + (i + 1) + ' ' + (a?.label ?? b?.label ?? ''), a, b);
+      }
+    }
+    for (const [a, b, i] of pairs(first.responsive.tables, last.responsive.tables)) {
+      const part = '表格 ' + (i + 1);
+      compare(chapter, part, a, b);
+      if (!a || !b) continue;
+      compare(chapter, part + ' 容器', a.wrapper, b.wrapper);
+      for (const [firstRow, lastRow, ri] of pairs(a.rows, b.rows)) {
+        const row = part + ' 列 ' + (ri + 1);
+        compare(chapter, row, firstRow, lastRow);
+        if (!firstRow || !lastRow) continue;
+        const count = Math.max(firstRow.cells.length, lastRow.cells.length);
+        for (let ci = 0; ci < count; ci++) compare(chapter, row + ' 欄 ' + (ci + 1), firstRow.cells[ci], lastRow.cells[ci]);
+      }
+    }
+  }
+  return rows;
 }
 
 function differenceRows(orig, ng) {
@@ -282,10 +451,13 @@ function differenceRows(orig, ng) {
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { profile: { type: 'string', multiple: true }, out: { type: 'string' } },
+    options: {
+      profile: { type: 'string', multiple: true }, out: { type: 'string' },
+      responsive: { type: 'boolean' },
+    },
   });
   if (positionals.length !== 2) {
-    throw new Error('用法：node qa/wiki-audit.mjs <原作網址> <新版網址> [--profile desktop-zh|mobile-zh] [--out <目錄>]');
+    throw new Error('用法：node qa/wiki-audit.mjs <原作網址> <新版網址> [--profile desktop-zh|mobile-zh] [--out <目錄>] [--responsive]');
   }
   const [origUrl, ngUrl] = positionals.map(localUrl);
   const profiles = values.profile ?? ['desktop-zh'];
@@ -293,19 +465,27 @@ async function main() {
   const output = {};
   for (const profile of profiles) {
     if (!Object.hasOwn(PROFILES, profile)) throw new Error('未支援的 profile ' + profile);
-    const orig = await auditSide('orig', origUrl, profile, out);
-    const ng = await auditSide('ng', ngUrl, profile, out);
+    const orig = await auditSide('orig', origUrl, profile, out, values.responsive);
+    const ng = await auditSide('ng', ngUrl, profile, out, values.responsive);
     const table = [
       '## ' + profile, '',
       '| 章節 | 原作（段落 · 卡片 · 各表資料列） | 新版（段落 · 卡片 · 各表資料列） | 原作粗體（段落與提示 / 全章） | 新版粗體（段落與提示 / 全章） | 結果（結構與粗體） |',
       '|---|---|---|---:|---:|---|', ...differenceRows(orig.sections, ng.sections),
     ].join('\n');
-    output[profile] = { orig, ng };
+    const responsive = values.responsive ? responsiveDifferences(orig.sections, ng.sections) : undefined;
+    output[profile] = { orig, ng, responsive };
     console.log(table);
     if (out) await writeFile(path.join(out, profile, 'diff.md'), table + '\n');
+    if (responsive) {
+      console.log(profile + ' 量測差異 ' + responsive.length + ' 筆');
+      const heading = '| 章節 | 元素 | 欄位 | 原作 | 新版 |\n|---|---|---|---:|---:|\n';
+      const escapes = (value) => String(value).replaceAll('|', '&#124;');
+      const rows = responsive.map((row) => '| ' + Object.values(row).map(escapes).join(' | ') + ' |');
+      if (out) await writeFile(path.join(out, profile, 'responsive-diff.md'), heading + rows.join('\n') + '\n');
+    }
+    if (out) await writeFile(path.join(out, 'metrics.json'), JSON.stringify(output, null, 2) + '\n');
   }
-  if (out) await writeFile(path.join(out, 'metrics.json'), JSON.stringify(output, null, 2) + '\n');
-  else console.log(JSON.stringify(output, null, 2));
+  if (!out) console.log(JSON.stringify(output, null, 2));
 }
 
 main().catch((error) => {

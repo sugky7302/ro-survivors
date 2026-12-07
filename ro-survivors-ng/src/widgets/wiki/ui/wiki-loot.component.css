@@ -1,5 +1,5 @@
 /** 裝備欄位、道具條件與精煉成功率。 */
-:host { display: block; }
+:host { display: contents; }
 
 .wk-grid4 {
   display: grid;
@@ -37,6 +37,6 @@
 .wk-chance i { background: #df8426; }
 .wk-chance i.good { background: #33965f; }
 .wk-chance i.low { background: #ba4d56; }
-@media (max-width: 640px) {
+@media (max-width: 860px) {
   .wk-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

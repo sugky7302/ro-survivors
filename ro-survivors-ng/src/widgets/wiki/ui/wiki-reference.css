@@ -30,15 +30,19 @@ ro-wiki-dialog {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-block: 6px;
-    padding: 10px 12px;
+    margin: 0;
+    padding: 10px;
     border: 1px solid var(--ro-line);
     border-radius: 12px;
     background: #fff;
   }
   .wk-box > .box-title {
-    margin: 0 0 8px;
-    color: var(--ro-blue-3);
+    margin: 0;
+    color: var(--ro-blue-2);
+    font-size: var(--fs-sm);
+    font-weight: 900;
+    letter-spacing: .6px;
+    text-transform: uppercase;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -155,6 +159,9 @@ ro-wiki-dialog {
     text-shadow: none;
     border-top: 1px solid var(--ro-line);
     font-weight: 800;
+    line-height: 1.4;
+    vertical-align: top;
+    white-space: normal;
   }
 
   .wk-table tbody tr:nth-child(2n) td,
@@ -167,11 +174,14 @@ ro-wiki-dialog {
     padding: 3px 10px;
     font-variant-numeric: tabular-nums;
   }
-  .wk-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+  .wk-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   /* 原作 `.wk-grid4{grid-template-columns:repeat(4,minmax(0,1fr))}`。 */
   .wk-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  @media (max-width: 760px) {
+  @media (max-width: 860px) {
     .wk-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .wk-grid3 { grid-template-columns: minmax(0, 1fr); }
   }
   .wk-mini {
     display: flex;
@@ -182,7 +192,8 @@ ro-wiki-dialog {
     border-radius: 12px;
     background: linear-gradient(160deg, #fff, #eaf0fb);
   }
-  .wk-mini small { color: var(--ro-muted); line-height: 1.4; }
+  .wk-mini b { color: var(--ro-blue-3); font-size: var(--fs-md); }
+  .wk-mini small { color: var(--ro-muted); font-size: var(--fs-xs); line-height: 1.4; }
   .wk-mini > span { font-size: 22px; line-height: 1.1; }
   /* 原作 `.wk-mini.small{flex-direction:row;align-items:center;gap:8px}`、`.wk-mini.small>span{font-size:18px}`：
      裝備欄位方塊是「圖示＋名稱同一列」。 */

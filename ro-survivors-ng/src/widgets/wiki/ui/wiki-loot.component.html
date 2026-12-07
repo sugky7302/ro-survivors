@@ -3,7 +3,9 @@
     <h4 class="box-title">{{ 'El ritmo' | translate }}</h4>
     <div class="wk-grid3">
       @for (step of runRhythm; track step.title) {
-        <div class="wk-mini"><span aria-hidden="true">{{ step.icon }}</span><b>{{ step.title | translate }}</b><small>{{ step.desc | translate }}</small></div>
+        <div class="wk-mini">
+          <span aria-hidden="true">{{ step.icon }}</span><b>{{ step.title === 'Zeny' ? step.title : (step.title | translate) }}</b><small>{{ step.desc | translate }}</small>
+        </div>
       }
     </div>
   </section>

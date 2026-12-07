@@ -85,8 +85,8 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
   fixture.componentRef.setInput('initialSection', 'pets');
   fixture.detectChanges();
   expect(element.querySelectorAll('.wk-pet')).toHaveLength(PET_CATALOG.filter(({ secret }) => !secret).length);
-  expect(element.querySelectorAll('.wk-compact tbody tr')).toHaveLength(PET_INTIMACY_TIERS.length);
-  expect(element.querySelectorAll('.wk-compact tbody th')[1].textContent?.trim()).toBe('Cordial');
+  expect(element.querySelectorAll('.wk-table tbody tr')).toHaveLength(PET_INTIMACY_TIERS.length);
+  expect(element.querySelectorAll('.wk-table tbody th')[1].textContent?.trim()).toBe('Cordial');
   expect(element.querySelector('.wk-pet.evo .wk-pet-how')?.textContent).toContain('進化');
 
   fixture.componentRef.setInput('initialSection', 'more');
@@ -132,6 +132,7 @@ it('怎麼玩章顯示操作表、開局提示與升級數值', async () => {
   const wiki = await openWikiSection('start');
   expect(wiki.page.querySelectorAll('.wk-table tbody tr')).toHaveLength(4);
   expect(wiki.text('.wk-table tbody tr:first-child')).toContain('觸控搖桿');
+  expect(wiki.text('.wk-table tbody tr:first-child td:nth-child(2)')).toBe('WASD · 方向鍵 · 點擊');
   expect(wiki.text('.wk-tip.good')).toContain('30 秒');
   expect([...wiki.page.querySelectorAll('.wk-run-levels b')].map((cell) => cell.textContent)).toEqual(['+3%', '+0.5%', '30%', '3']);
   expect(wiki.page.textContent).not.toContain('並認識其他玩家');
@@ -149,6 +150,9 @@ it('素質章更新詠唱時間，並列出各段升級費用', async () => {
 it('傷害章顯示威力表，調整本局等級會提高打擊預估值', async () => {
   const wiki = await openWikiSection('damage');
   const hit = wiki.text('#wk-hit-out .wk-hit-big b');
+  expect([...wiki.page.querySelectorAll('.wk-trio-c')].map((card) => card.className)).toEqual([
+    'wk-trio-c melee', 'wk-trio-c ranged', 'wk-trio-c magic',
+  ]);
   expect(wiki.text('.wk-table tbody tr:first-child')).toBe('0×1×1.25×1');
   expect(wiki.text('#wk-hit-out')).toContain('一般打擊');
   wiki.set('#wk-hit-runlv', 30);
@@ -179,6 +183,7 @@ it('防禦章分別顯示受擊和迴避期望值', async () => {
 
 it('本局章列出寶箱價格、單機難度範圍和累積升級', async () => {
   const wiki = await openWikiSection('run');
+  expect(wiki.text('.wk-grid3 .wk-mini:nth-child(5) b')).toBe('Zeny');
   expect(wiki.text('.wk-chips .wk-chip:nth-child(2) b')).toBe(String(chestCost(1)) + ' z');
   const firstDifficulty = wiki.page.querySelector<HTMLTableRowElement>('.wk-table tbody tr')!;
   expect(wiki.text('.wk-table thead th:nth-child(2)')).toBe('範圍');
@@ -227,6 +232,9 @@ it('技能章顯示類型強化表、投射物貫穿提示框與可切換的全�
   const wiki = await openWikiSection('skills');
   expect(wiki.page.querySelectorAll('#wk-skill-types tbody tr')).toHaveLength(SKILL_TYPE_WIKI_META.length);
   expect(wiki.text('.wk-tip.info')).toContain('75%');
+  const cards = [...wiki.page.querySelectorAll('#wk-skill-list .wk-skill')];
+  expect(cards.map((card) => card.querySelectorAll('.wk-tag').length)).toEqual([4, 5, 5, 5, 3, 5, 1, 1]);
+  expect(cards.every((card) => card.querySelector('.wk-skill-head small')?.textContent?.trim())).toBe(true);
   expect(wiki.page.querySelector('[data-sk="bash"] .wk-skill-tgt')).toBeTruthy();
   expect(wiki.text('[data-sk="magnum"] .wk-skill-tgt')).toContain('無上限');
 

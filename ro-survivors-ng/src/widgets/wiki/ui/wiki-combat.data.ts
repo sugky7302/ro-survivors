@@ -22,9 +22,9 @@ export const damageChain = [
   ] as const;
 
 export const damageSources = [
-    { icon: '⚔️', label: 'Cuerpo a cuerpo', formula: 'ATK equipo + 3 × STR', desc: 'Bash, Mammonite, Envenom, golpes con arma…' },
-    { icon: '🏹', label: 'A distancia', formula: 'ATK equipo + STR + 3 × DEX', desc: 'Double Strafe, flechas, shurikens, balas…' },
-    { icon: '🔮', label: 'Mágico', formula: 'MATK equipo + 3 × INT', desc: 'Bolts, Soul Strike, Heal, Holy Light…' },
+    { kind: 'melee', icon: '⚔️', label: 'Cuerpo a cuerpo', formula: 'ATK equipo + 3 × STR', desc: 'Bash, Mammonite, Envenom, golpes con arma…' },
+    { kind: 'ranged', icon: '🏹', label: 'A distancia', formula: 'ATK equipo + STR + 3 × DEX', desc: 'Double Strafe, flechas, shurikens, balas…' },
+    { kind: 'magic', icon: '🔮', label: 'Mágico', formula: 'MATK equipo + 3 × INT', desc: 'Bolts, Soul Strike, Heal, Holy Light…' },
   ] as const;
 
   /** 原作 survival 章節（Defensa y estados）的九種異常狀態。 */

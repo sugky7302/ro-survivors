@@ -89,8 +89,8 @@
     <section class="stg-sec wk-box">
       <h4 class="box-title">{{ 'De dónde sale el ATK y el MATK' | translate }}</h4>
       <div class="wk-trio">
-        @for (source of damageSources; track source.label) {
-          <div class="wk-trio-c">
+        @for (source of damageSources; track source.kind) {
+          <div class="wk-trio-c" [class]="source.kind">
             <b>{{ source.icon }} {{ source.label | translate }}</b>
             <div class="wk-formula">{{ source.formula | translate }}</div>
             <small>{{ source.desc | translate }}</small>

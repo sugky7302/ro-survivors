@@ -1,36 +1,37 @@
 /** 素質、傷害與防禦試算。 */
-:host { display: block; }
+:host { display: contents; }
 
 .wk-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 8px;
   margin: 0;
 }
 .wk-stat {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 0 8px;
   min-width: 0;
   padding: 8px 10px;
+  background: #fff;
   border: 1px solid var(--ro-line);
   border-inline-start: 4px solid var(--wk-stat, var(--ro-blue-2));
   border-radius: 12px;
 }
-.wk-stat-e { font-size: 20px; }
+.wk-stat-e { font-size: 24px; align-self: center; }
 .wk-stat-str { --wk-stat: #c83c3c; }
 .wk-stat-agi { --wk-stat: #257d45; }
 .wk-stat-vit { --wk-stat: #b65726; }
 .wk-stat-int { --wk-stat: #8650c4; }
 .wk-stat-dex { --wk-stat: #286eae; }
 .wk-stat-luk { --wk-stat: #876415; }
-.wk-stat b { display: block; color: var(--wk-stat); font-size: var(--fs-md); }
-.wk-stat small { display: block; color: var(--ro-text, #24304f); font-size: 11px; line-height: 1.45; }
+.wk-stat b { display: block; color: var(--wk-stat); font-size: var(--fs-lg); }
+.wk-stat small { display: block; color: var(--ro-muted); font-size: var(--fs-xs); line-height: 1.4; }
 
 .wk-calc {
   display: grid;
   grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-  gap: 14px;
+  gap: 12px;
 }
 
 .wk-calc-in {
@@ -206,6 +207,9 @@
   border: 1px solid var(--ro-line);
   background: #fff;
 }
+.wk-trio-c.melee { border-top: 4px solid #d9534f; }
+.wk-trio-c.ranged { border-top: 4px solid #3a8fd9; }
+.wk-trio-c.magic { border-top: 4px solid #9b5fe0; }
 .wk-trio-c b {
   font-size: var(--fs-md);
 }
@@ -215,10 +219,9 @@
   color: var(--ro-muted);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .wk-calc { grid-template-columns: minmax(0, 1fr); }
-  .wk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .wk-trio { grid-template-columns: minmax(0, 1fr); }
 }

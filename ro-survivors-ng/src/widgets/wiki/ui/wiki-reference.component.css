@@ -1,9 +1,10 @@
+:host { display: contents; }
+
 .wk-ptabs {
   display: flex;
   flex-wrap: wrap;
   align-self: flex-start;
   gap: 4px;
-  margin-block: 6px;
 }
 
 .wk-ptabs .tab-btn {
@@ -53,7 +54,6 @@
 
 .wk-gear-body {
   min-width: 0;
-  flex: 1;
 }
 
 .wk-gear b {
@@ -87,7 +87,6 @@
   font-size: var(--fs-xs);
   font-weight: 700;
   color: #b0780e;
-  line-height: 1.35;
 }
 
 .wk-nostar {
@@ -97,18 +96,11 @@
 }
 
 .wk-gear ul {
-  margin: 3px 0 0;
-  padding: 0;
-  list-style: none;
+  margin: 4px 0 0;
+  padding-left: 16px;
   font-size: var(--fs-xs);
-  color: var(--ro-muted);
-  line-height: 1.4;
-}
-
-.wk-gear li b {
-  display: inline;
-  font-size: inherit;
   color: var(--ro-text);
+  line-height: 1.4;
 }
 
 .wk-gear li em,
