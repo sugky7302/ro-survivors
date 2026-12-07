@@ -32,7 +32,7 @@ import {
 } from '@entities/monster';
 import {
   listStages,
-  STAGE_ENCOUNTERS,
+  getStageEncounters,
   evaluateStageUnlock,
   type StageDefinition,
   type StageUnlockStatus,
@@ -63,8 +63,8 @@ interface StageRowVm {
   readonly isNew: boolean;
 }
 
-function stageLoot(id: string) {
-  const encounter = STAGE_ENCOUNTERS[id];
+function stageLoot(id: string, expandedContent: boolean) {
+  const encounter = getStageEncounters(expandedContent)[id];
   const equipment = (encounter?.gear ?? []).flatMap((itemId) => {
     const gear = getEquipmentById(itemId);
     return gear ? [{ key: gear.id, icon: gear.icon ?? `items/${gear.id}.png`, name: gear.englishName ?? gear.name, card: false }] : [];
@@ -180,7 +180,8 @@ export class StageSelectDialogComponent {
   });
 
   protected readonly bossLoot = computed(() => {
-    const drops = this.bosses().flatMap(({ id }) => stageLoot(id));
+    const expanded = this.expandedContent.enabled();
+    const drops = this.bosses().flatMap(({ id }) => stageLoot(id, expanded));
     return [...new Map(drops.map((drop) => [drop.key, drop])).values()];
   });
 
@@ -215,7 +216,7 @@ export class StageSelectDialogComponent {
         tags.push(t('No se mueve'));
       }
     }
-    return { id, definition, tags, loot: stageLoot(id) };
+    return { id, definition, tags, loot: stageLoot(id, this.expandedContent.enabled()) };
   });
 
   protected selectMonster(id: string): void {
@@ -229,7 +230,7 @@ export class StageSelectDialogComponent {
   }
 
   protected monsterSprite(id: string): string {
-    return this.monsterDefinition(id)?.sprite ?? STAGE_ENCOUNTERS[id]?.monsterAlias ?? id;
+    return this.monsterDefinition(id)?.sprite ?? getStageEncounters(this.expandedContent.enabled())[id]?.monsterAlias ?? id;
   }
 
   protected monsterName(id: string, expanded?: true): string {
@@ -238,7 +239,7 @@ export class StageSelectDialogComponent {
   }
 
   private monsterDefinition(id: string) {
-    const encounter = STAGE_ENCOUNTERS[id];
+    const encounter = getStageEncounters(this.expandedContent.enabled())[id];
     const definition = getMonster(encounter?.monsterAlias ?? id) ?? encounter?.monster;
     const stage = this.selectedRow()?.stage;
     const stats = stage?.mvp.id === id ? stage.mvp.stats : stage?.minis.find((mini) => mini.id === id)?.stats;

@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import {
+  EXPANDED_STAGE_ENCOUNTERS,
+  STAGE_ENCOUNTERS,
+  getStageEncounters,
+  listStages,
+} from '@entities/stage';
+import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from './data/battle-tables.data';
+
+describe('E6 擴充頭目掉寶顯示資料與實戰掉落表一致性', () => {
+  it('關閉擴充時 getStageEncounters(false) 與原作 STAGE_ENCOUNTERS 完全相同', () => {
+    expect(getStageEncounters(false)).toBe(STAGE_ENCOUNTERS);
+    expect(getStageEncounters()).toBe(STAGE_ENCOUNTERS);
+    expect(getStageEncounters(false)['baphomet']).toBeUndefined();
+    expect(getStageEncounters(false)['orc_hero']).toBeUndefined();
+  });
+
+  it('開啟擴充時補齊巴風特（4147）與獸人英雄（4143）卡片顯示，並保留原作全部條目', () => {
+    const encounters = getStageEncounters(true);
+    expect(encounters['baphomet']).toEqual({ gear: [], card: 4147 });
+    expect(encounters['orc_hero']).toEqual({ gear: [], card: 4143 });
+    expect(encounters['osiris']).toEqual(STAGE_ENCOUNTERS['osiris']);
+    expect(encounters['vagabond_wolf']).toEqual(STAGE_ENCOUNTERS['vagabond_wolf']);
+    expect(encounters['dragon_fly']).toEqual(STAGE_ENCOUNTERS['dragon_fly']);
+    expect(encounters['high_orc']).toEqual(STAGE_ENCOUNTERS['high_orc']);
+  });
+
+  it('EXPANDED_STAGE_ENCOUNTERS 的每張卡片與裝備皆存在於 battle-tables 實戰掉落表', () => {
+    const entries = Object.entries(EXPANDED_STAGE_ENCOUNTERS);
+    expect(entries.length).toBeGreaterThan(0);
+
+    for (const [monsterId, details] of entries) {
+      expect(details).toBeDefined();
+      if (details!.card !== undefined) {
+        expect(
+          MONSTER_CARD_DROPS[monsterId],
+          `怪物 ${monsterId} 顯示卡片 ${details!.card} 必須與 battle-tables 實際掉落一致`,
+        ).toBe(details!.card);
+      }
+      const actualGearIds = new Set((MONSTER_GEAR_DROPS[monsterId] ?? []).map((entry) => entry.id));
+      for (const gearId of details!.gear) {
+        expect(
+          actualGearIds.has(gearId),
+          `怪物 ${monsterId} 顯示裝備 ${gearId} 必須存在於 battle-tables 實際掉落`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('所有擴充關卡頭目的顯示掉寶與 battle-tables 實戰掉落完全一致（無遺漏亦無虛構）', () => {
+    const encounters = getStageEncounters(true);
+    const expandedStages = listStages(true).filter((stage) => stage.expanded);
+    const bossIds = [
+      ...new Set(
+        expandedStages.flatMap((stage) => [...stage.minis.map((m) => m.id), stage.mvp.id]),
+      ),
+    ];
+
+    expect(bossIds).toEqual(
+      expect.arrayContaining([
+        'ancient_mummy', 'osiris', 'vagabond_wolf', 'dragon_fly', 'baphomet', 'high_orc', 'orc_hero',
+      ]),
+    );
+
+    for (const bossId of bossIds) {
+      const shown = encounters[bossId];
+      const actualCard = MONSTER_CARD_DROPS[bossId];
+      const actualGearIds = [...new Set((MONSTER_GEAR_DROPS[bossId] ?? []).map((g) => g.id))].sort((a, b) => a - b);
+      const shownGearIds = [...(shown?.gear ?? [])].sort((a, b) => a - b);
+
+      expect(shown?.card, `頭目 ${bossId} 卡片顯示須與實戰掉落一致`).toBe(actualCard);
+      expect(shownGearIds, `頭目 ${bossId} 裝備顯示須與實戰掉落一致`).toEqual(actualGearIds);
+    }
+  });
+});

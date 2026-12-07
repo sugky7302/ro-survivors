@@ -23,6 +23,7 @@ export {
   getSpecialStageById,
   getStageById,
   getStageDisplayName,
+  getStageEncounters,
   getStageIndexById,
   getStageMaxLevel,
   getStageTier,
@@ -31,8 +32,10 @@ export {
   listStages,
   normalizeSeenStages,
 } from './model/stage.rules';
+export { EXPANDED_STAGE_ENCOUNTERS } from './model/data/expanded-encounters.data';
 export {
   FESTIVAL_BALL_CARD_SOURCES,
   STAGE_ENCOUNTERS,
   type FestivalBallCardSource,
+  type StageEncounterDetails,
 } from './model/data/stage-encounters.data';

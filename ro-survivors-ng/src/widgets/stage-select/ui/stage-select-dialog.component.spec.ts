@@ -118,6 +118,9 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   click('[data-stage="maze"]');
   expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/../expansion/stages/maze.jpg');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('巴風特');
+  expect(
+    [...root.querySelectorAll<HTMLImageElement>('.stg-loots img')].map((img) => img.getAttribute('src')),
+  ).toContain('assets/cards/4147.png');
   expect(root.querySelectorAll('.stg-mob')).toHaveLength(6);
   expect(depart.disabled).toBe(true);
 
@@ -127,6 +130,10 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/../expansion/stages/orcs.jpg');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('獸人戰士長');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('獸人英雄');
+  expect(
+    [...root.querySelectorAll<HTMLImageElement>('.stg-loots img')].map((img) => img.getAttribute('src')),
+  ).toContain('assets/cards/4143.png');
+  expect(root.querySelector('.stg-loots')?.textContent).not.toContain('尚未發現');
   expect(root.querySelectorAll('.stg-mob')).toHaveLength(6);
   expect(depart.disabled).toBe(true);
 

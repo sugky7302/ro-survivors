@@ -1,5 +1,5 @@
 /** 選關預覽資料。來源為原作 qi／dg，保留裝備／卡片掉落與別名（種族／屬性／體型統一由 @entities/monster 提供）。 */
-interface StageEncounterDetails {
+export interface StageEncounterDetails {
   readonly gear: readonly number[];
   readonly card?: number;
   readonly monsterAlias?: string;

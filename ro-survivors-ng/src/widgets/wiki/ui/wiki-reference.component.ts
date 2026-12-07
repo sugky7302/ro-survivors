@@ -15,7 +15,7 @@ import {
   type GearSlotKind,
 } from '@entities/item';
 import { getMonster } from '@entities/monster';
-import { FESTIVAL_BALL_CARD_SOURCES, STAGE_ENCOUNTERS, STAGES } from '@entities/stage';
+import { FESTIVAL_BALL_CARD_SOURCES, getStageEncounters, listStages } from '@entities/stage';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -53,9 +53,10 @@ const CARD_SLOT_TABS: readonly { readonly slot: CardCompoundSlot; readonly label
 
 const WEAPON_TYPE_ORDER = Object.keys(WEAPON_TYPE_LABELS);
 
-/** 建立裝備掉落索引（對齊原作 `eK()`）。 */
-function buildEquipmentDropIndex(): ReadonlyMap<number, readonly DropEntry[]> {
+/** 建立裝備掉落索引（對齊原作 `eK()`；擴充開啟時納入擴充關卡與頭目掉寶）。 */
+function buildEquipmentDropIndex(expanded: boolean): ReadonlyMap<number, readonly DropEntry[]> {
   const index = new Map<number, DropEntry[]>();
+  const encounters = getStageEncounters(expanded);
   const add = (itemId: number, entry: DropEntry) => {
     const def = EQUIPMENT_CATALOG[itemId];
     if (!def || def.starter || isRelicItem(itemId)) return;
@@ -69,15 +70,15 @@ function buildEquipmentDropIndex(): ReadonlyMap<number, readonly DropEntry[]> {
     }
   };
 
-  STAGES.forEach((stage, stageIndex) => {
+  listStages(expanded).forEach((stage, stageIndex) => {
     if (!stage.map) return;
     for (const mobId of stage.monsters) {
-      for (const itemId of STAGE_ENCOUNTERS[mobId]?.gear ?? []) {
+      for (const itemId of encounters[mobId]?.gear ?? []) {
         add(itemId, { stageIndex, mob: mobId, boss: false });
       }
     }
     for (const bossId of [...stage.minis.map((m) => m.id), stage.mvp.id]) {
-      for (const itemId of STAGE_ENCOUNTERS[bossId]?.gear ?? []) {
+      for (const itemId of encounters[bossId]?.gear ?? []) {
         add(itemId, { stageIndex, mob: bossId, boss: true });
       }
     }
@@ -89,9 +90,10 @@ function buildEquipmentDropIndex(): ReadonlyMap<number, readonly DropEntry[]> {
   return index;
 }
 
-/** 建立卡片掉落索引（對齊原作 `sK()`）。 */
-function buildCardDropIndex(): ReadonlyMap<number, readonly DropEntry[]> {
+/** 建立卡片掉落索引（對齊原作 `sK()`；擴充開啟時納入擴充關卡與頭目掉寶）。 */
+function buildCardDropIndex(expanded: boolean): ReadonlyMap<number, readonly DropEntry[]> {
   const index = new Map<number, DropEntry[]>();
+  const encounters = getStageEncounters(expanded);
   const add = (cardId: number, entry: DropEntry) => {
     if (!CARD_CATALOG[cardId]) return;
     let list = index.get(cardId);
@@ -104,11 +106,11 @@ function buildCardDropIndex(): ReadonlyMap<number, readonly DropEntry[]> {
     }
   };
 
-  STAGES.forEach((stage, stageIndex) => {
+  listStages(expanded).forEach((stage, stageIndex) => {
     if (!stage.map) return;
     if (stage.season) {
       for (const mobId of stage.monsters) {
-        const cardId = STAGE_ENCOUNTERS[mobId]?.card;
+        const cardId = encounters[mobId]?.card;
         if (cardId) add(cardId, { stageIndex, mob: mobId, boss: false });
       }
       for (const ball of FESTIVAL_BALL_CARD_SOURCES) {
@@ -119,11 +121,11 @@ function buildCardDropIndex(): ReadonlyMap<number, readonly DropEntry[]> {
       return;
     }
     for (const mobId of stage.monsters) {
-      const cardId = STAGE_ENCOUNTERS[mobId]?.card;
+      const cardId = encounters[mobId]?.card;
       if (cardId) add(cardId, { stageIndex, mob: mobId, boss: false });
     }
     for (const bossId of [...stage.minis.map((m) => m.id), stage.mvp.id]) {
-      const cardId = STAGE_ENCOUNTERS[bossId]?.card;
+      const cardId = encounters[bossId]?.card;
       if (cardId) add(cardId, { stageIndex, mob: bossId, boss: true });
     }
   });
@@ -131,8 +133,10 @@ function buildCardDropIndex(): ReadonlyMap<number, readonly DropEntry[]> {
   return index;
 }
 
-const EQUIP_DROP_INDEX = buildEquipmentDropIndex();
-const CARD_DROP_INDEX = buildCardDropIndex();
+const EQUIP_DROP_INDEX_BASE = buildEquipmentDropIndex(false);
+const EQUIP_DROP_INDEX_EXPANDED = buildEquipmentDropIndex(true);
+const CARD_DROP_INDEX_BASE = buildCardDropIndex(false);
+const CARD_DROP_INDEX_EXPANDED = buildCardDropIndex(true);
 
 function slotNameKey(slot: GearSlotKind): string {
   return EQUIPMENT_SLOTS.find((entry) => entry.gear === slot)?.name ?? slot;
@@ -193,7 +197,10 @@ export class WikiReferenceComponent {
   }
 
   private buildEquipSlotGroups(slot: GearSlotKind, query: string) {
-    const ids = [...EQUIP_DROP_INDEX.keys()]
+    const expanded = this.expandedContent.enabled();
+    const stages = listStages(expanded);
+    const equipDrops = expanded ? EQUIP_DROP_INDEX_EXPANDED : EQUIP_DROP_INDEX_BASE;
+    const ids = [...equipDrops.keys()]
       .filter((id) => EQUIPMENT_CATALOG[id]?.slot === slot)
       .sort((a, b) => a - b);
 
@@ -201,8 +208,8 @@ export class WikiReferenceComponent {
     const byKey = new Map<string, number[]>();
     for (const id of ids) {
       const def = EQUIPMENT_CATALOG[id];
-      const drops = EQUIP_DROP_INDEX.get(id) ?? [];
-      const isSeason = drops.length > 0 && drops.every((d) => Boolean(STAGES[d.stageIndex]?.season));
+      const drops = equipDrops.get(id) ?? [];
+      const isSeason = drops.length > 0 && drops.every((d) => Boolean(stages[d.stageIndex]?.season));
       const key = isSeason ? `${def.name}\0season` : def.name;
       const bucket = byKey.get(key);
       if (bucket) bucket.push(id);
@@ -210,7 +217,7 @@ export class WikiReferenceComponent {
     }
 
     const cards = [...byKey.values()]
-      .map((groupIds) => this.buildEquipCard(groupIds))
+      .map((groupIds) => this.buildEquipCard(groupIds, expanded))
       .filter((card) => {
         if (!query) return true;
         const hay = normalizeWikiQuery(`${card.displayName} ${card.englishName} ${slot} ${card.sourcesText}`);
@@ -239,12 +246,14 @@ export class WikiReferenceComponent {
     };
   }
 
-  private buildEquipCard(groupIds: readonly number[]) {
+  private buildEquipCard(groupIds: readonly number[], expanded: boolean) {
+    const stages = listStages(expanded);
+    const equipDrops = expanded ? EQUIP_DROP_INDEX_EXPANDED : EQUIP_DROP_INDEX_BASE;
     const firstId = groupIds[0];
     const def = EQUIPMENT_CATALOG[firstId];
-    const allDrops = groupIds.flatMap((id) => EQUIP_DROP_INDEX.get(id) ?? []);
-    const isSeason = allDrops.length > 0 && allDrops.every((d) => Boolean(STAGES[d.stageIndex]?.season));
-    const tiers = [...new Set(allDrops.map((d) => STAGES[d.stageIndex].tier))].sort((a, b) => a - b);
+    const allDrops = groupIds.flatMap((id) => equipDrops.get(id) ?? []);
+    const isSeason = allDrops.length > 0 && allDrops.every((d) => Boolean(stages[d.stageIndex]?.season));
+    const tiers = [...new Set(allDrops.map((d) => stages[d.stageIndex].tier))].sort((a, b) => a - b);
     const t = (key: string) => this.i18n.translate(key);
 
     const starLines = tiers
@@ -264,7 +273,7 @@ export class WikiReferenceComponent {
 
     const stageIndices = [...new Set(allDrops.map((d) => d.stageIndex))].sort((a, b) => a - b);
     const stageDrops = stageIndices.map((stageIndex) => {
-      const stage = STAGES[stageIndex];
+      const stage = stages[stageIndex];
       const names = [
         ...new Set(
           allDrops
@@ -294,19 +303,22 @@ export class WikiReferenceComponent {
   }
 
   private buildCardSlotItems(slot: CardCompoundSlot, query: string) {
+    const expanded = this.expandedContent.enabled();
+    const stages = listStages(expanded);
+    const cardDrops = expanded ? CARD_DROP_INDEX_EXPANDED : CARD_DROP_INDEX_BASE;
     const earliestStage = (cardId: number) =>
-      Math.min(...(CARD_DROP_INDEX.get(cardId) ?? []).map((d) => d.stageIndex));
+      Math.min(...(cardDrops.get(cardId) ?? []).map((d) => d.stageIndex));
 
-    const ids = [...CARD_DROP_INDEX.keys()]
+    const ids = [...cardDrops.keys()]
       .filter((id) => CARD_CATALOG[id]?.compound === slot)
       .sort((a, b) => earliestStage(a) - earliestStage(b) || CARD_CATALOG[a].name.localeCompare(CARD_CATALOG[b].name));
 
     const baseItems = ids.map((cardId) => {
       const card = CARD_CATALOG[cardId];
-      const drops = CARD_DROP_INDEX.get(cardId) ?? [];
+      const drops = cardDrops.get(cardId) ?? [];
       const stageIndices = [...new Set(drops.map((d) => d.stageIndex))].sort((a, b) => a - b);
       const stageDrops = stageIndices.map((stageIndex) => {
-        const stage = STAGES[stageIndex];
+        const stage = stages[stageIndex];
         const entries = drops.filter((d) => d.stageIndex === stageIndex);
         return {
           stageId: stage.id,
@@ -374,7 +386,7 @@ export class WikiReferenceComponent {
       return ball ? this.i18n.translate(ball.nameKey) : '';
     }
     if (drop.mob) {
-      const encounter = STAGE_ENCOUNTERS[drop.mob];
+      const encounter = getStageEncounters(this.expandedContent.enabled())[drop.mob];
       const mobName =
         getMonster(drop.mob)?.name ??
         (encounter?.monsterAlias ? getMonster(encounter.monsterAlias)?.name : undefined) ??

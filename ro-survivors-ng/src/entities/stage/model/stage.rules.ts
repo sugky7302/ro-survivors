@@ -11,6 +11,8 @@ import {
   STAGES_SEEN_KEY_PREFIX,
 } from './data/stages.data';
 import { EXPANDED_STAGES } from './data/expanded-stages.data';
+import { EXPANDED_STAGE_ENCOUNTERS } from './data/expanded-encounters.data';
+import { STAGE_ENCOUNTERS, type StageEncounterDetails } from './data/stage-encounters.data';
 import type {
   SpecialStageDefinition,
   StageDefinition,
@@ -24,6 +26,17 @@ const stagesWithExpansion = [
   ...STAGES.filter(({ id }) => !expandedStageIds.has(id)),
   ...EXPANDED_STAGES,
 ];
+const encountersWithExpansion: Readonly<Partial<Record<string, StageEncounterDetails>>> = {
+  ...STAGE_ENCOUNTERS,
+  ...EXPANDED_STAGE_ENCOUNTERS,
+};
+
+/** 依擴充內容設定取得關卡遭遇／頭目掉寶顯示資料。關閉時與原作 STAGE_ENCOUNTERS 完全相同。 */
+export function getStageEncounters(
+  expandedContent = false,
+): Readonly<Partial<Record<string, StageEncounterDetails>>> {
+  return expandedContent ? encountersWithExpansion : STAGE_ENCOUNTERS;
+}
 
 /** 依擴充內容設定取得可列出的關卡。擴充版會取代相同 ID 的原作預告。 */
 export function listStages(expandedContent = false): readonly StageDefinition[] {
