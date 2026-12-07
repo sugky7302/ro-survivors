@@ -222,9 +222,10 @@
   text-shadow: var(--outline);
 }
 
+/* 原作 placePlayerBar：50 世界單位寬，再以 pixelScale 縮放（main @584176）。 */
 .player-bar {
   position: absolute;
-  width: 52px;
+  width: 50px;
   height: 7px;
   padding: 1px;
   box-sizing: border-box;

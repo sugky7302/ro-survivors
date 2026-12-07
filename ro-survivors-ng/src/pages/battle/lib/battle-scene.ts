@@ -377,8 +377,10 @@ export class BattleScene {
   private readonly storyMarkers: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
   private cameraYaw = 0;
   private targetYaw = 0;
-  private cameraZoom = 0.2;
-  private targetZoom = 0.2;
+  // 原作 `Vt.zoom` 由廣場沿用：大廳建構子 `ut.targetZoom=Math.max(ut.targetZoom,.3)`
+  // （main @847491），戰鬥不會重置，所以正常流程進入戰鬥時 zoom = 0.3、距離 ZH(0.3) ≈ 1603。
+  private cameraZoom = 0.3;
+  private targetZoom = 0.3;
   private viewportWidth = 1280;
   private viewportHeight = 800;
   private readonly projVec = new THREE.Vector3();

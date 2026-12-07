@@ -452,6 +452,20 @@ async function captureOriginalBattle(origUrl, profile, savePath, screens) {
         await origStartFreshBattle(cdp, origUrl);
         await cdp.wait(800);
         await snap('26-battle-hud');
+        // 不需要 QA hook：用玩家血條的實際寬度推算 pixelScale（原作 50 世界單位寬，main @584176）。
+        let barInfo = null;
+        for (let i = 0; i < 30; i++) {
+          barInfo = await cdp.evaluate(() => {
+            const bar = document.querySelector('.player-bar') ?? document.querySelector('[data-testid="hud-player-bar"]');
+            if (!bar) return { found: false };
+            const r = bar.getBoundingClientRect();
+            const cs = getComputedStyle(bar);
+            return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, transform: cs.transform };
+          });
+          if (barInfo && barInfo.found !== false) break;
+          await cdp.wait(300);
+        }
+        console.log(`  [NG   ${profile.id}] player bar: ${JSON.stringify(barInfo)} -> pixelScale=${barInfo ? (barInfo.w / 50).toFixed(3) : 'n/a'}`);
         const px = await measureBattlePlayerPixelsSafe(
           cdp,
           async (hide) => cdp.evaluate((h) => {

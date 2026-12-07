@@ -7,4 +7,3 @@
 | 頭目專屬招式分段：原作 69 處 `shake()` 中有 46 處沒有對應的觸發點，因為新版缺少這些頭目招式分段（例如 Kraken 渦流與十字水浪、Golden Thief Bug 金殼爆發與金幣棋盤、Wooden Golem 地震與倒木、Bacsojin 湖面攻擊、Goblin Leader 鉤爪與捕網、Moonlight 鐘罩、Evil Snake Lord 召喚儀式）。完整清單、所在函式與參數見 `docs/boss/shake-calls.md`。逐一比對頭目 PLAN 後，照原作補上招式與震動。 | `wave105-t28` 報告 | battle、boss |
 | 屬性相剋表的待確認格：念對不死 Lv4 採 175%（部分轉載為 150%），需以 roidv.com 的實表核對。 | `wave119-t26` 報告 | entities/monster |
 | 百科內容版面：同樣 1280×800 時，新版百科左側清單與內文卡片比原作大、內文段落也較短（外框大小相同，非 zoom 疊加）。需逐章比對字級、間距與文字。 | `wave140` t24 截圖 | wiki |
-| 戰鬥精靈大小：`BILLBOARD_SCALE` 改為 1.136 後，廣場遠征隊長高度與原作一致（117 px）。t24 在 1280×800 戰鬥 HUD 截圖以相同比例裁切量測：玩家約 106 px、原作約 113 px（約 0.94）；玩家血條約 52 px 寬、原作約 60 px。需查明戰鬥鏡頭或血條尺寸的差異。 | `wave151-t27` 報告、t24 截圖 | battle |
