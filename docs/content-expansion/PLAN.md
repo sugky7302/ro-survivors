@@ -36,7 +36,7 @@
 |---|---|---|
 | E1 屬性等級與相剋表 | 已完成資料、純規則、`jr` 合一並於 `expandedContent` 開啟時接入戰鬥傷害管線（72a8825、c680c26、wave138）；關閉時維持原作 `wS`（×1.5／×0.75）。（武器體型修正待後續階段接入，選關屬性等級顯示待續。） | 無 |
 | E2 卡片與裝備 | 已完成 6 張種族／屬性／體型擴充卡片資料、RO 同類相加不同類相乘純規則、設定開關、卡片冊與百科顯示、以及戰鬥傷害／防禦減傷與 Mini／MVP 頭目額外掉落接線（66f3002、02ac813、eeeaa33、wave138）。待續：屬性武器。 | E1 |
-| E3 異常狀態 | 依 RO 補齊異常狀態（暈眩、冰凍、石化、睡眠、中毒、詛咒、沉默、黑暗、出血）在怪物與玩家身上的效果、時間與抗性。 | E1 |
+| E3 異常狀態 | 第一步完成：原作兩包 bundle 雙向異常狀態盤點、擴充範圍界定與 `entities/status-effect` 純規則與單元測試（wave141）。待續：於下一批協調接入戰鬥與語系。 | E1 |
 | E4 料理與消耗品 | 加入料理增益（素質加成、持續時間），使用現有道具圖示。 | 無 |
 | E5 新頭目 | 使用現有、未使用的 sprite 加入新頭目。Baphomet 已在原作 `Q()` 中（MVP），要先確認原作是否在某個關卡使用它。招式沿用頭目排程器。 | 頭目招式移植 |
 
@@ -85,6 +85,75 @@ roidv 的屬性表、異常狀態、寵物與料理頁面由 JavaScript 載入�
 | `4188` | 狂暴大腳熊卡片 | Leib Olmai Card | 頭飾（`headgear`） | 火屬性抗性 +10%（火靈礦石掉落略） | `expansion/cards/4188.png` |
 | `4340` | 玩偶熊卡片 | Teddy Bear Card | 盾牌（`shield`） | 不死種族減傷 +30% | `expansion/cards/4340.png` |
 | `4375` | 獸人嬰兒卡片 | Orc Baby Card | 披肩（`garment`） | 無屬性抗性 +10%、FLEE +10（+9 精煉加成待續） | `expansion/cards/4375.png` |
+
+### E3 異常狀態（盤點與擴充規則）
+
+#### 1. 原作 bundle 盤點（2026-12-07）
+
+檢查範圍：`ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js`（下稱 `main`）與 `soul_linker-JI7_ZzFw.js`（下稱 `sl`），偏移皆以 Python `bytes.find` 驗證。
+
+##### (A) 玩家對怪物（`player_to_monster`）
+
+| 名稱 | bundle 偏移（`bytes.find`） | 效果 | 持續時間 | 新版對應程式位置 |
+|---|---|---|---|---|
+| 暈眩（`stunUntil`） | `main` `@609752`、`@618351`、`@619064`、`@628651`；`sl` `@2759422`（`stopped` `@2762295`） | 無法移動與攻擊；Boss 免疫（`!e.def.boss`）。註：`Sandman`（`sl` `@3160761`）與 `Lullaby`（`sl` `@3175893`）敘述寫睡眠但實際借用 `stunUntil`（Boss 減半）。 | 被動 `stunChance` 固定 1 s；技能／天賦依欄位（`Sandman`／`Lullaby` 基礎 2.5 s；拉聚附帶 0.1 s） | `src/pages/battle/model/damage-pipeline.ts`（`stunMs` L144、L579–586、L622–626、L690）、`boss-attacks/controller.ts`（L123–124） |
+| 冰凍（`freezeUntil`） | `main` `@609738`、`@615670`、`@617880`、`@628571`（常數 `KS=1.5` `@532315`）；`sl` `@2759375` | 無法移動與攻擊、清除 `petrified`、觸發 `frozenBonus` 增傷；Boss 免疫。 | 預設 `KS = 1.5` s（或技能指定秒數） | `src/pages/battle/model/damage-pipeline.ts`（`freezeMs` L145、L588–591、L692）、`boss-attacks/controller.ts`（L123–124） |
+| 石化（`petrified` + `freezeUntil`） | `main` `@603819`、`@619111`、`@619166`、`@623682`（`petrifiedMult`）；`sl` `@2759396`、`@2979966`（`stone_curse`） | 借用 `freezeUntil` 定身並設 `petrified = true`，所有傷害與 DoT 乘以 `1 + petrifyVuln`；Boss 免疫。無 RO 轉地屬性／持續扣血。 | 固定 2 s（`main` `@619166`；新版目前 2.5 s） | `src/pages/battle/model/damage-pipeline.ts`（`petrifyMs` L146、L593–595、L693）、`boss-attacks/controller.ts`（L123–124） |
+| 寒意（`chillUntil`） | `main` `@615695`、`@627616`；`sl` `@2758969` | 水屬性技能施加緩速時同步標記，作為 `frozenBonus` 增傷條件（不額外降速）。 | 同該次 `slow` 秒數（Boss 減半） | 尚未獨立欄位（冰凍增傷目前查 `freezeMs`） |
+| 緩速（`slowUntil`／`zoneSlowUntil`） | `main` `@605986`、`@606011`、`@624375`、`@627500`（`i7=.75` `@533483`）；`sl` `@2758854`、`@2758876`、`@2826800` | `slowUntil` 移速 ×0.5；`zoneSlowUntil` 地面緩速區移速 ×0.75；對 Boss 時間減半。 | 依技能（地面區每 tick 刷新 `tick + 0.1` s） | `src/pages/battle/model/damage-pipeline.ts`（`slowMs`／`slowFactor` L140–141、L599–603、L694–695）、`battle-simulator.ts`（L2662） |
+| 黑暗／致盲（`blindUntil`／`blindDir`） | `main` `@605861`、`@607047`、`@609776`、`@611077`、`@611396`、`@628759`；`sl` `@2759444`、`@3001129`（`sand_attack`）、`@3138091`、`@3176015`（`lokis_veil`） | 怪物無法攻擊並隨機方向 `blindDir` 漫遊（移速 ×0.45）；Boss 免疫。 | 依技能（如 `Sand Attack`／`Thunderstorm` 2 s） | `src/pages/battle/model/damage-pipeline.ts`（`blindMs`／`blindAngle` L142–143、L691）、`battle-simulator.ts`（L2466）、`skill-executor.ts`（L580） |
+| 中毒（`poisonUntil`／`addPoison`） | `main` `@603628`、`@606044`、`@615158`、`@628058`、`@632079`（`XS=3` `@532386`）；`sl` `@2758992`、`@3033508`（`JE=.65`） | 每 0.5 s 結算毒傷（非簡易 Boss ×0.65），同源最多疊 3 層；天賦可附 `poisonVuln`、`poisonSlow`、`spreadPoison`。 | 基礎 `3 + poisonTime` s（受 `poisonFast` 縮短） | `src/pages/battle/model/damage-pipeline.ts`（`poisonMs`／`poisonBySource` L131、L214–233、L649–660、L719–734） |
+| 燃燒（`burnUntil`／`ignite`） | `main` `@547500`、`@547649`、`@604596`、`@633158`（`H8=10` `@532380`）；`sl` `@2759247` | 每 0.5 s 結算火傷 DoT，可觸發 `burnCrit` 與火球 `burnRamp` 疊傷、`fire_arrow` 擊殺傳染。 | 預設 `H8 = 10` s（`Magnum Break` 依天賦） | `src/pages/battle/model/damage-pipeline.ts`（`burnMs`／`burnDps` L132–135、L639–646）、`battle-simulator.ts`（L2648） |
+| 出血（`bleedUntil`／`bleedDps`／`wound`） | `main` `@604133`、`@617177`、`@617455`、`@633062`；`sl` `@2759108` | 每 0.5 s 結算流血 DoT（含永久傷口 `wound`），支援 `bleedLifesteal` 吸血。 | 固定 3 s（`main` `@617455`） | `src/pages/battle/model/damage-pipeline.ts`（`bleedMs`／`bleedDps` L136–139、L629–636） |
+| 弱化（`weakUntil`／`weak`） | `main` `@628235`、`@661722`；`sl` `@2759756` | 怪物對玩家傷害乘以 `1 - weak`（上限 0.75）。 | 預設 6 s（`weakenTime ?? 6`） | `src/pages/battle/model/damage-pipeline.ts`（`weakMs`／`weakFactor` L152–153、L614–619、L701–702）、`battle-simulator.ts`（L3381） |
+| 易傷標記（`markUntil`／`zenyMarkUntil`／`preyUntil`／`vendMarkUntil`） | `main` `@615071`、`@615223`、`@628340`、`@628416`；`sl` `@2759488`、`@2759582`、`@2759608`、`@2759634` | 目標承受傷害乘以 `1 + markSum`（含 Provoke 等多來源標記；`zenyMark` 另增傷 +50%／Boss +30%）。 | 預設 4 s（`markTime ?? 4`） | `src/pages/battle/model/damage-pipeline.ts`（`vulnMs`／`markedMs`／`signumMs`／`preyMs`／`zenyMarkMs` L147–164、L606–611、L696–714） |
+| 擊退／拉聚（`kx`/`ky`、`vortexPull`、`chainedUntil`） | `main` `@607119`、`@620459`、`@624306`、`@628875`（`YS=.3` `@532391`）；`sl` `@2759731`、`@2759907` | 非 Boss 且未定身怪物受推力位移；旋渦拉聚附緩速與 0.1 s 暈眩；鎖鏈拉向玩家並死後回血。 | 擊退每幀阻尼衰減；拉聚 `YS = 0.3` s | `src/pages/battle/model/damage-pipeline.ts`（`knockForce` L662）、`battle-simulator.ts`（L2470–2475、L2976–2981） |
+
+##### (B) 怪物對玩家（`monster_to_player`）
+
+| 名稱 | bundle 偏移（`bytes.find`） | 效果 | 持續時間 | 新版對應程式位置 |
+|---|---|---|---|---|
+| 緩速（`addBuff("slow", ...)`） | 套用移速 `main` `@575035`；頭目來源：`RO` 麻糬黏地 `@331324`（-45%）、`rF` 狗頭人繩索 `@347907`（-45%）、`yF` 哥布靈捕網 `@358168`（-85%）、`SF` 毒蜘蛛蛛網 `@363756`（-35%） | 玩家移速乘以 `1 - buffValue("slow")`。 | 0.4 s（區域每 250 ms 刷新）、0.8 s（繩索）、1.3 s（捕網） | `src/pages/battle/model/battle-simulator.ts`（`slowPlayer` L814）、`boss-attacks/goblin-attacks.ts`（L148）、`geffen-attacks.ts`（L107）、`controller.ts`（L427–431、L577） |
+| 墨水遮蔽＋洗滌 DoT（`JO`／`F2`） | `main` `@339514`（`F2` `ink-vignette`）、`@340001`／`@340152`／`@340574`（`JO`）、黑蛇王招式 `@392932` | 畫面暗角遮蔽並每 0.5 s 受 0.12× 傷害，走入水窪即解除（頭目專屬機制，非通用黑暗異常）。 | 最長 10 s（踩水提前解除） | 尚未實作於 `boss-attacks`（語系僅留提示字串） |
+| 吸引／鉤爪拉拽（`WT`／`gF`） | `main` `@319316`／`@320028`（白素貞旋渦 `WT`）、`@355818`（哥布靈首領鉤爪 `gF`） | 強制將玩家拉向旋渦中心或頭目身前，純位移不封鎖技能。 | 旋渦 3.2 s；鉤爪 0.45 s | `src/pages/battle/model/boss-attacks/controller.ts`（`pullPlayer` L28、L433–445、L575–583）、`catalog.ts`（L418） |
+| 擊退（`nF`／`iF`） | `main` `@345656`（`nF`）、`@346897`（`iF`）、`@393614`（`Aleteo` 拍翅） | 沿扇形方向將玩家緩出推離 300 px。 | 0.32 s（320 ms） | 尚未獨立實作 `nF` |
+| 地面毒沼／火徑區域（`VT`／`xF`／`trailFire`） | `main` `@317777`、`@362880`、`@393010` | 僅為地面定時傷害區，離開即停，不在玩家身上留下中毒或燃燒狀態。 | 依招式（2–5 s） | `src/pages/battle/model/boss-attacks/geffen-attacks.ts`（L91）、`catalog.ts`（L318、L591、L638） |
+
+#### 2. E3 擴充範圍決議
+
+依「**只有原作完全沒有的狀態才算擴充內容**」原則，比對 9 種 RO 異常狀態與上述兩張盤點表：
+
+- **雙向全新（`player_to_monster` + `monster_to_player` 原作皆完全沒有）**：**3 種**
+  - **`sleep`（睡眠）** — 原作 `Sandman`／`Lullaby` 僅借用 `stunUntil`，無獨立睡眠狀態、受擊驚醒或暴擊易傷。
+  - **`curse`（詛咒）** — 原作完全沒有（`curse` 僅出現於高塔詞綴文字與 `Stone Curse` 技能名）。
+  - **`silence`（沉默）** — 兩包 bundle 皆 0 hits，完全不存在。
+- **僅「怪物對玩家」方向屬於擴充（`monster_to_player` 原作完全沒有；`player_to_monster` 原作已有，不重複列為新內容）**：**6 種**
+  - **`stun`（暈眩）**、**`freeze`（冰凍）**、**`petrify`（石化）**、**`poison`（中毒）**、**`blind`（黑暗）**、**`bleed`（出血）**。
+
+純規則實作位於 `ro-survivors-ng/src/entities/status-effect/`（`EXPANDED_STATUS_CATALOG` 每筆皆附 `expanded: true` 與 `expandedDirections`，後續接線可自動依方向把關，不覆蓋原作既有對怪規則）。
+
+#### 3. RO 規則換算與簡化說明
+
+核對來源：RO 官方規則（`roidv.com` 台版異常狀態名稱與基本特徵、iRO Wiki / rAthena `status.cpp` 抗性與免疫機制；2026-12-07）。
+
+**對本遊戲的共通簡化規則與理由**：
+1. **持續時間依彈幕生存節奏壓縮**：RO MMORPG 原時長達 5–120 s，在本遊戲（單場 5–10 分鐘、頭目冷卻 5–15 s、玩家無敵幀 1.5 s）中過長會造成單次失誤即死，故保留各狀態相對長短順序，將硬控壓縮至 `1.5–4.0 s`、軟控／削弱壓縮至 `4.0–6.0 s`、持續傷害壓縮至 `6.0–8.0 s`（DoT 結算間隔沿用原作 `0.5 s`）。
+2. **無獨立 MDEF 欄位，以 INT 代理**：本遊戲角色僅有 `str / agi / vit / int / dex / luk / def`，沒有 `mdef`。冰凍與石化的 RO MDEF 抗性改採 `effectiveMdef = stats.mdef ?? stats.int`（預設以 `INT` 1:1 代理，未來若擴充 `mdef` 欄位可無縫優先使用），並保留 `LUK / 3` 輔助抗性。
+3. **抗性歸一化公式**：以 `100` 點等效抗性達 `100%` 免疫（`clamp(0, 1, score / 100)`），同時套用於觸發機率衰減 `baseChance * (1 - chanceResist)` 與持續時間衰減 `baseDuration * (1 - durationResist)`；省略 RO 的施放者與目標等級差項，避免固定波次怪物跨等產生負抗性溢位。
+4. **沉默採 INT 抗性**：依 RO Renewal 規則與本遊戲技能定位，沉默由 `INT + LUK/3` 抗性（100 滿抗）。
+5. **怪物無六維素質時由等級推導**：對一般怪物施加擴充狀態時，提供 `deriveMonsterStatusStats(level)` 依 `floor(level * 0.4)` 推導等效素質（Lv100 小怪約 40% 抗性，避免滿等小怪完全免疫）；`mini` 與 `mvp` 階級依 RO `MD_STATUSIMMUNE` 頭目協議免疫全 9 種異常狀態。
+
+| ID | 台版名稱 | 擴充方向 | RO 原時長／效果 | 本遊戲時長／每 tick 與數值效果 | 抗性公式（100 滿抗） | 免疫條件 | 可否疊加 |
+|---|---|---|---|---|---|---|---|
+| `sleep` | 睡眠 | 雙向 | 30 s；無法行動、FLEE=0、受擊醒且暴擊 ×2 | **4.0 s**；無法行動、`fleeMult=0`、受擊即醒、`incomingCritBonus=+0.5` | `INT + LUK/3` | Boss／MVP、不死屬性、不死種族 | 否（刷新取較長） |
+| `curse` | 詛咒 | 雙向 | 30 s；LUK=0、ATK -25%、移速劇降 | **6.0 s**；`lukOverride=0`、`atkMult=0.75`、`moveSpeedMult=0.6` | 機率 `LUK`；時長 `VIT` | Boss／MVP、不死屬性、不死種族 | 否（刷新取較長） |
+| `silence` | 沉默 | 雙向 | 30 s；禁止施放主動技能（可移動與普攻） | **4.0 s**；`cannotCastSkills=true` | `INT + LUK/3` | Boss／MVP | 否（刷新取較長） |
+| `stun` | 暈眩 | 怪→玩家 | 5 s；無法行動、FLEE=0 | **1.5 s**；無法行動、`fleeMult=0` | `VIT + LUK/3` | Boss／MVP | 否（刷新取較長） |
+| `freeze` | 冰凍 | 怪→玩家 | 12 s；無法行動、FLEE=0、水 1、DEF -50%、受擊解 | **2.0 s**；無法行動、`fleeMult=0`、`defMult=0.5`、`elementOverride='water'`、受擊即解 | `(mdef ?? INT) + LUK/3` | Boss／MVP、不死屬性、不死種族 | 否（刷新取較長） |
+| `petrify` | 石化 | 怪→玩家 | 20 s；無法行動、地 1、DEF -50%、每 5 s 扣 1% HP（下限 25%）、受擊解 | **2.5 s**；無法行動、`defMult=0.5`、`elementOverride='earth'`、受擊即解、每 0.5 s 扣 `0.5% MaxHP`（保留 ≥25% HP，不致死） | `(mdef ?? INT) + LUK/3` | Boss／MVP、不死屬性、不死種族 | 否（刷新取較長） |
+| `poison` | 中毒 | 怪→玩家 | 60 s；DEF -25%、禁自然回血、每秒 3% MaxHP（≤25% 停扣） | **6.0 s**；`defMult=0.75`、`blockNaturalRegen=true`、每 0.5 s 扣 `1.5% MaxHP`（保留 ≥25% HP，不致死） | `VIT + LUK/3` | Boss／MVP、不死屬性、不死種族、毒屬性 | 否（刷新取較長） |
+| `blind` | 黑暗 | 怪→玩家 | 30 s；HIT -25%、FLEE -25%、視野縮減 | **5.0 s**；`hitMult=0.75`、`fleeMult=0.75`、`visionScale=0.6` | `(VIT + INT)/2 + LUK/3` | Boss／MVP | 否（刷新取較長） |
+| `bleed` | 出血 | 怪→玩家 | 120 s；禁自然回血、持續扣血（可致死） | **8.0 s**；`blockNaturalRegen=true`、每 0.5 s 扣 `1.0% MaxHP`（最低 1 點、可致死 `lethal=true`） | `(VIT + AGI)/2 + LUK/3` | Boss／MVP、不死屬性、不死種族 | 否（刷新取較長） |
 
 ## 6. 驗收條件
 
