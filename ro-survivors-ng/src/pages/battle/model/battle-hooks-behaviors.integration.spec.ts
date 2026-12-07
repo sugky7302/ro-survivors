@@ -201,7 +201,7 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
 
   it('Mastering 分裂（¡Me parto en Porings!）：召喚出 8 隻 Poring', () => {
     const sim = createBattleSimulator();
-    sim.init(makeConfig({ seed: 505 }));
+    sim.init({ ...makeConfig({ seed: 505 }), seed: 505 });
     sim.spawnTestMonster({
       defId: 'mastering',
       tier: 'mvp',
@@ -210,6 +210,8 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
       hp: 500_000,
     });
 
+    for (let i = 0; i < 49; i++) sim.step(50, { moveX: 0, moveY: 0 });
+    expect(sim.getState().monsters.filter((m) => m.defId === 'poring')).toHaveLength(0);
     sim.step(50, { moveX: 0, moveY: 0 });
     const porings = sim.getState().monsters.filter((m) => m.defId === 'poring');
     expect(porings.length).toBe(8);

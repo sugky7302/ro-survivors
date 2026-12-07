@@ -11,6 +11,7 @@ import { ELITE_MULTIPLIERS, getMonster } from '@entities/monster';
 import type { StageBossSpawn, StageTier, StageWaveDefinition } from '@entities/stage';
 import { getSpecialStageById, getStageById } from '@entities/stage';
 
+import { bossAttackDefinitions } from './boss-attacks/catalog';
 import {
   DEFAULT_ELITE_INTERVAL_SEC,
   DEFAULT_HORDE_INTERVAL_SEC,
@@ -662,6 +663,7 @@ export interface MonsterUpdateHost {
   readonly difficulty: DifficultyConfig;
   readonly poisonSlow: number;
   readonly rng: () => number;
+  updateBossAttack?(monster: RuntimeMonster): boolean;
   getDecoy?(monster: RuntimeMonster): { readonly x: number; readonly y: number; readonly speed: number } | undefined;
   onDecoyHit?(monster: RuntimeMonster): void;
   onMonsterMeleeHit(monster: RuntimeMonster): void;
@@ -712,6 +714,16 @@ export function updateMonstersMovementAndAttacks(
   for (const m of alive) {
     m.hitFlashMs = Math.max(0, m.hitFlashMs - dtMs);
     m.attackCooldownMs = Math.max(0, m.attackCooldownMs - dtMs);
+
+    const hasBossAttacks = m.tier !== 'normal' && bossAttackDefinitions(m.defId).length > 0;
+    if (hasBossAttacks && host.updateBossAttack?.(m)) {
+      m.vx = 0;
+      m.vy = 0;
+      m.kx *= knockDecay;
+      m.ky *= knockDecay;
+      continue;
+    }
+    if (m.dead) continue;
 
     // 處理進行中的遠程／頭目蓄力預警
     if (m.telegraph) {
@@ -781,7 +793,7 @@ export function updateMonstersMovementAndAttacks(
     if (playerDead || stopped || blinded) continue;
 
     // 近戰接觸攻擊（對齊 `M < p.def.radius + 16 && p.attackCd <= 0`）
-    if (m.damage > 0 && dist < m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0) {
+    if (!hasBossAttacks && m.damage > 0 && dist < m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0) {
       m.attackCooldownMs = MONSTER_MELEE_COOLDOWN_SEC * 1000;
       if (decoy) host.onDecoyHit?.(m);
       else host.onMonsterMeleeHit(m);

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Vector3 } from 'three';
 import type { Mesh, MeshBasicMaterial, WebGLRenderer } from 'three';
 import type { AssetManifest } from '@shared/lib/assets';
 import type { BattleEvent, BattleMonsterState, BattleState } from '../model/battle-state';
@@ -152,6 +153,37 @@ describe('BattleScene 畫面設定', () => {
       vi.advanceTimersByTime(400);
       expect(fx.children).toHaveLength(3);
       expect(dispose).toHaveBeenCalledOnce();
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('同一頭目的直線與扇形預警獨立繪製，並沿施放方向落在地面', async () => {
+    const scene = await createScene();
+    const area = { x: 100, y: 100, radius: 420, remainingMs: 100, totalMs: 300, fx: '' };
+    const boss = {
+      id: 3, x: 100, y: 100, sprite: 'test', tier: 'mini', hitFlashMs: 0,
+      bossTelegraphs: [
+        { ...area, id: 1, kind: 'line', angle: Math.PI / 2, width: 80 },
+        { ...area, id: 2, kind: 'cone', angle: -Math.PI / 2, halfAngle: 0.32 },
+      ],
+    } as unknown as BattleMonsterState;
+    try {
+      scene.render({ ...emptyState, monsters: [boss] }, []);
+      const line = scene['telegraphMeshes'].get('boss:1')!;
+      const cone = scene['telegraphMeshes'].get('boss:2')!;
+      line.updateMatrixWorld(true);
+      cone.updateMatrixWorld(true);
+      const lineEnd = line.localToWorld(new Vector3(210, 0, 0));
+      const coneEnd = cone.localToWorld(new Vector3(420, 0, 0));
+      expect(lineEnd.x).toBeCloseTo(100);
+      expect(lineEnd.z).toBeCloseTo(520);
+      expect(coneEnd.x).toBeCloseTo(100);
+      expect(coneEnd.z).toBeCloseTo(-320);
+
+      scene.render({ ...emptyState, monsters: [{ ...boss, bossTelegraphs: boss.bossTelegraphs?.slice(1) }] }, []);
+      expect(scene['telegraphMeshes'].has('boss:1')).toBe(false);
+      expect(scene['telegraphMeshes'].get('boss:2')).toBe(cone);
     } finally {
       scene.dispose();
     }

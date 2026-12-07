@@ -15,8 +15,6 @@ import {
   evaluateMonsterFlee,
   evaluateMonsterFuse,
   evaluateMonsterHatch,
-  getMonsterSummonSpecs,
-  planMonsterSplit,
   shouldCountMonsterKill,
 } from '@entities/monster';
 import { PET_CATALOG } from '@entities/pet';
@@ -45,6 +43,7 @@ import type { DeityDash, DeityVending, SkillPoint } from './skill-execution-host
 import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
 import { nearestWalkablePoint } from './nearest-walkable';
 import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
+import { BossAttackController } from './boss-attacks/controller';
 import {
   PET_SPEECH,
   PET_SPEECH_SOUNDS,
@@ -71,6 +70,7 @@ import {
   REVIVE_KNOCKBACK_FORCE,
   REVIVE_KNOCKBACK_RADIUS,
   STILL_THRESHOLD_SEC,
+  T3_BOSS_UP,
   VICTORY_LOOT_GRACE_SEC,
   chestCostFormula,
   comboDamageMultiplier,
@@ -289,7 +289,7 @@ const RUN_PICKUP_KINDS = new Set(['gem', 'meat', 'zeny', 'chest', 'gear', 'card'
 
 export class DefaultBattleSimulator implements BattleSimulator {
   private config!: BattleInitConfig;
-  private rng: () => number = Math.random;
+  private rng = createMulberry32(0);
   private seed = 0;
   private petRng: () => number = Math.random;
   private petSpeech: PetSpeechState = createPetSpeechState();
@@ -351,7 +351,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private loadout!: BattleLoadoutSummary;
   private playerBaseSpeed = 140;
   private hookState: TalentHookRuntimeState = createTalentHookRuntimeState();
-  private bossSummonCdMs = new Map<number, number>();
+  private readonly bossAttacks = new BossAttackController();
   /** 本局不重複掉落寵物蛋之寵物 ID 集合（對齊 `main-B5fPZH1M.js` `@539257` `this.noEgg = new Set(U_())`）。 */
   private noEgg = new Set<string>();
 
@@ -420,8 +420,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   init(config: BattleInitConfig): BattleState {
     this.config = config;
-    this.rng = config.rng ?? Math.random;
     this.seed = config.seed ?? 0;
+    this.rng = config.rng ?? createMulberry32(this.seed);
+    this.bossAttacks.reset(this.seed);
     // 寵物發言用獨立 RNG（原作 JH.say 用 oa()，不消耗戰鬥 RNG）。
     this.petRng = createMulberry32((this.seed ^ 0x6d2b79f5) >>> 0);
     this.petSpeech = createPetSpeechState();
@@ -787,6 +788,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
       difficulty: this.difficulty,
       poisonSlow: this.stats.poisonSlow,
       rng: this.rng,
+      updateBossAttack: (monster) => this.bossAttacks.update(monster, {
+        nowMs: this.elapsedMs,
+        bounds: this.mapBounds,
+        gcdMultiplier: this.endless && monster.tier === 'mvp' ? 0.7 : 1,
+        cadence: !this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1
+          ? T3_BOSS_UP.cadence : 1,
+        allowSummons: !this.endless || monster.tier !== 'mvp',
+        target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
+        hurt: (damage) => this.hurtPlayer(damage, monster, false),
+        emit: (event) => this.events.push(event),
+        spawn: (defId, x, y) => this.spawnBossMinion(defId, x, y),
+      }),
       getDecoy: (monster) => {
         const vending = this.deityVending;
         return vending?.targets.has(monster.id) ? { x: vending.skill.x, y: vending.skill.y, speed: 1.4 } : undefined;
@@ -829,8 +842,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       },
     });
 
-    // 10b. 頭目召喚／分裂、卵孵化、自爆引信
-    this.updateMonsterBehaviors(clampedDtMs, clampedDtSec);
+    // 10b. 卵孵化、自爆引信
+    this.updateMonsterBehaviors();
 
     // 11. 推進投射物與碰撞判定
     this.updateProjectiles(clampedDtSec, clampedDtMs);
@@ -942,7 +955,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
       difficulty: this.difficulty,
       mapBounds: this.mapBounds,
       player,
-      monsters: this.monsters.map(toPublicMonsterState),
+      monsters: this.monsters.map((monster) => {
+        const state = toPublicMonsterState(monster);
+        const attack = this.bossAttacks.view(monster, this.elapsedMs);
+        return attack ? { ...state, ...attack } : state;
+      }),
       projectiles: this.projectiles.map(
         (p): BattleProjectileState => ({
           id: p.id,
@@ -2725,11 +2742,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
     });
   }
 
-  /** 頭目召喚／分裂、卵孵化與自爆引信（對齊 main `Ec`/`Co.summon`/`Co.hatch`/`Co.blowUp`）。 */
-  private updateMonsterBehaviors(dtMs: number, dtSec: number): void {
-    const elapsedSec = this.elapsedMs / 1000;
-    const waveTimeSec = elapsedSec;
+  private spawnBossMinion(defId: string, x: number, y: number): boolean {
+    const tower = this.endless;
+    if (!tower) {
+      this.spawnMonsterMinion(defId, x, y, 1);
+      return true;
+    }
+    if (tower.state !== 'fight') return false;
+    const alive = this.monsters.filter((monster) => !monster.dead).length;
+    if (alive >= tower.spec.maximumAlive) return false;
+    this.spawnEndlessMonster(tower, defId, 'mob', tower.spec.targetMonsterHp, tower.spec.targetMonsterDamage, 1, x, y);
+    return true;
+  }
 
+  /** 卵孵化與自爆引信（對齊 main `Co.hatch`/`Co.blowUp`）。 */
+  private updateMonsterBehaviors(): void {
+    const elapsedSec = this.elapsedMs / 1000;
     for (const m of [...this.monsters]) {
       if (m.dead) continue;
       const ageSec = elapsedSec - m.bornAtSec;
@@ -2738,7 +2766,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const hatch = evaluateMonsterHatch({
         defId: m.defId,
         ageSec,
-        waveTimeSec,
+        waveTimeSec: elapsedSec,
         mobHpMult: 1,
       });
       if (hatch.shouldHatch && hatch.spawnId) {
@@ -2764,33 +2792,6 @@ export class DefaultBattleSimulator implements BattleSimulator {
         m.dead = true;
         m.hp = 0;
         continue;
-      }
-
-      // 頭目召喚／分裂
-      const specs = getMonsterSummonSpecs(m.defId);
-      if (specs.length > 0 && m.tier !== 'normal') {
-        const prevCd = this.bossSummonCdMs.get(m.id) ?? 0;
-        const cd = Math.max(0, prevCd - dtMs);
-        if (cd <= 0) {
-          for (const spec of specs) {
-            if (Math.hypot(this.playerX - m.x, this.playerY - m.y) > spec.range) continue;
-            const spawns = planMonsterSplit({
-              spec,
-              originX: m.x,
-              originY: m.y,
-              waveTimeSec,
-              mobHpMult: 1,
-              clampWalkable: (x, y) => (this.mapBounds.isWalkable?.(x, y) ? [x, y] : [m.x, m.y]),
-              rng: this.rng,
-            });
-            for (const spawn of spawns) {
-              this.spawnMonsterMinion(spawn.defId, spawn.x, spawn.y, spawn.hpMult);
-            }
-          }
-          this.bossSummonCdMs.set(m.id, specs[0]!.cooldownSec * 1000 * m.bossBrainHaste);
-        } else {
-          this.bossSummonCdMs.set(m.id, cd);
-        }
       }
     }
   }
@@ -3025,6 +3026,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (monster.dead) return;
     monster.dead = true;
     monster.hp = 0;
+    this.bossAttacks.cancel(monster);
 
     // 原作 killEnemy：`const s = e.def.flee ? void 0 : this.dieSounds.get(e.def.id); s && H.play(s, .3, 3)`。
     const dieSound = monster.def.flee ? undefined : MONSTER_DIE_SOUNDS[monster.defId];
@@ -3068,10 +3070,6 @@ export class DefaultBattleSimulator implements BattleSimulator {
       hasAliveGroupSibling = enragedSiblings.length > 0;
       for (const { monster: sibling, brainEnraged } of enragedSiblings) {
         if (brainEnraged) {
-          const prevCd = this.bossSummonCdMs.get(sibling.id);
-          if (prevCd !== undefined) {
-            this.bossSummonCdMs.set(sibling.id, prevCd * sibling.bossBrainHaste);
-          }
           this.events.push({ type: 'announce', key: '¡Furia!' });
         }
         this.events.push({ type: 'boss_enrage', monsterId: sibling.id, defId: sibling.defId });
@@ -4066,7 +4064,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       defId,
       x,
       y,
-      elapsedSec: 0,
+      elapsedSec: this.elapsedMs / 1000,
       difficulty: this.difficulty,
       stageTier: 1,
       gemExpMult: 0,

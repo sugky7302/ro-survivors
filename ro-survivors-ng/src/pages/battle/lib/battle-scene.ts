@@ -27,6 +27,8 @@ import {
 import type { CharacterLook } from '@entities/character';
 import { spanishTranslator, type Translator } from '@shared/lib/i18n';
 import type {
+  BattleAttackTelegraph,
+  BattleBossAttackTelegraph,
   BattleEvent,
   BattleMonsterState,
   BattlePickupState,
@@ -80,25 +82,27 @@ export function shakeOffset(
   };
 }
 
-/** 怪物精靈影格：依移動與朝向選 idle/walk。 */
+/** 怪物精靈影格：依施放、移動與朝向選擇動作。 */
 export function monsterFrame(
   asset: SpriteAsset,
   monster: BattleMonsterState,
   elapsedMs: number,
 ): SpriteFrameRect | undefined {
   const data = asset.data;
-  const action = monster.vx !== 0 || monster.vy !== 0 ? 'walk' : 'idle';
+  const moving = monster.vx !== 0 || monster.vy !== 0;
+  const attacking = monster.bossAttackAnimMs !== undefined && !!data.actions['attack'];
+  const action = attacking ? 'attack' : moving ? 'walk' : 'idle';
   const animation = data.actions[action] ?? data.actions['idle'] ?? Object.values(data.actions)[0];
   if (!animation) return undefined;
   const dirs = animation.dirs;
   // 由移動向量求八方向（原作 pU 表）；靜止時依 facingX 決定左右。
-  const moving = monster.vx !== 0 || monster.vy !== 0;
   const angle = moving ? Math.atan2(monster.vy, monster.vx) : (monster.facingX >= 0 ? 0 : Math.PI);
   const dir = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
   const sequence = dirs[dir] ?? dirs[0];
   if (!sequence?.length) return undefined;
-  const tick = action === 'idle' ? 0 : Math.floor(elapsedMs / Math.max(60, animation.delay ?? 100));
-  const entry = sequence[tick % sequence.length];
+  const time = attacking ? monster.bossAttackAnimMs! : elapsedMs;
+  const tick = action === 'idle' ? 0 : Math.floor(time / Math.max(60, animation.delay ?? 100));
+  const entry = sequence[attacking ? Math.min(tick, sequence.length - 1) : tick % sequence.length];
   const frameIndex = Array.isArray(entry) ? (entry[0] ?? 0) : (entry ?? 0);
   const frame = data.frames[frameIndex];
   return frame ? spriteFrameRect(frame) : undefined;
@@ -213,7 +217,8 @@ export class BattleScene {
   private fxOpacity = DEFAULT_PREFERENCES.fxOpacity;
   private pickupBillboards = new Map<number, SpriteBillboard>();
   private pickupBeams = new Map<number, THREE.Mesh>();
-  private telegraphMeshes = new Map<number, THREE.Mesh>();
+  private telegraphMeshes = new Map<number | string, EffectMesh>();
+  private readonly bossBubbles = new Map<EffectMesh, { event: Extract<BattleEvent, { type: 'boss_bubble' }>; ageMs: number }>();
   private damageSprites: THREE.Sprite[] = [];
   /** 寵物發言泡泡（原作 JH.say 的 chat-bubble）。 */
   private speechSprites: Array<{
@@ -223,6 +228,7 @@ export class BattleScene {
     durationMs: number;
     fadeMs: number;
     lift: number;
+    monsterId?: number;
   }> = [];
   /** 泡泡文字翻譯器（頁面可覆寫為目前語系）。 */
   translator: Translator = spanishTranslator;
@@ -362,6 +368,7 @@ export class BattleScene {
     this.renderPickups(state);
     this.renderTelegraphs(state);
     this.renderEvents(events, state);
+    this.updateBossBubbles(dtSec * 1000);
 
     for (const sprite of this.damageSprites) {
       sprite.position.z += 40 * dtSec;
@@ -373,10 +380,24 @@ export class BattleScene {
 
     for (const speech of this.speechSprites) {
       speech.ageMs += dtSec * 1000;
-      speech.sprite.position.z += 40 * dtSec;
+      if (speech.monsterId !== undefined) {
+        const boss = state.monsters.find((monster) => monster.id === speech.monsterId);
+        if (boss) {
+          const ground = this.terrain?.heightAt(boss.x, boss.y) ?? 0;
+          speech.sprite.position.set(boss.x, ground + speech.lift + (boss.bossElevation ?? 0), boss.y);
+        } else {
+          speech.ageMs = speech.durationMs + speech.fadeMs;
+        }
+      } else {
+        speech.sprite.position.z += 40 * dtSec;
+      }
       const remaining = speech.durationMs + speech.fadeMs - speech.ageMs;
       speech.material.opacity = Math.max(0, Math.min(1, remaining / speech.fadeMs));
-      if (remaining <= 0) this.world.sceneRef.remove(speech.sprite);
+      if (remaining <= 0) {
+        this.world.sceneRef.remove(speech.sprite);
+        speech.material.map?.dispose();
+        speech.material.dispose();
+      }
     }
     this.speechSprites = this.speechSprites.filter((speech) => speech.durationMs + speech.fadeMs > speech.ageMs);
 
@@ -480,7 +501,14 @@ export class BattleScene {
     this.pickupBeams.clear();
     for (const mesh of this.effects.keys()) this.removeEffect(mesh);
     this.fxLayer.removeFromParent();
-    for (const mesh of this.telegraphMeshes.values()) mesh.geometry.dispose();
+    for (const mesh of this.telegraphMeshes.values()) {
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    }
+    for (const speech of this.speechSprites) {
+      speech.material.map?.dispose();
+      speech.material.dispose();
+    }
     for (const sprite of this.damageSprites) sprite.material.dispose();
     this.terrain?.dispose();
     this.world.dispose();
@@ -568,7 +596,7 @@ export class BattleScene {
         billboard!.object3d.visible = true;
       });
       const ground = this.terrain?.heightAt(monster.x, monster.y) ?? 0;
-      billboard.object3d.position.set(monster.x, ground + 2, monster.y);
+      billboard.object3d.position.set(monster.x, ground + 2 + (monster.bossElevation ?? 0), monster.y);
       const scale = monsterScale(monster);
       billboard.object3d.scale.setScalar(scale);
       billboard.faceCamera(this.world.cameraRef);
@@ -706,36 +734,49 @@ export class BattleScene {
   }
 
   private renderTelegraphs(state: BattleState): void {
-    const seen = new Set<number>();
+    const seen = new Set<number | string>();
     for (const monster of state.monsters) {
-      const telegraph = monster.telegraph;
-      if (!telegraph) continue;
-      seen.add(monster.id);
-      let mesh = this.telegraphMeshes.get(monster.id);
-      if (!mesh) {
-        const geometry = new THREE.RingGeometry(telegraph.radius * 0.9, telegraph.radius, 48);
-        const material = new THREE.MeshBasicMaterial({
-          color: 0xff2222,
-          transparent: true,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-        });
-        mesh = new THREE.Mesh(geometry, material);
-        mesh.rotation.x = -Math.PI / 2;
-        this.telegraphMeshes.set(monster.id, mesh);
-        this.world.sceneRef.add(mesh);
+      if (monster.telegraph) {
+        seen.add(monster.id);
+        this.renderTelegraph(monster.id, monster.telegraph);
       }
-      const ground = this.terrain?.heightAt(telegraph.x, telegraph.y) ?? 0;
-      mesh.position.set(telegraph.x, ground + 1, telegraph.y);
-      (mesh.material as THREE.MeshBasicMaterial).opacity = telegraphOpacity(telegraph.remainingMs, telegraph.totalMs);
+      for (const warning of monster.bossTelegraphs ?? []) {
+        const key = `boss:${warning.id}`;
+        seen.add(key);
+        this.renderTelegraph(key, warning, warning);
+      }
     }
     for (const [id, mesh] of this.telegraphMeshes) {
       if (!seen.has(id)) {
         this.world.sceneRef.remove(mesh);
         mesh.geometry.dispose();
+        mesh.material.dispose();
         this.telegraphMeshes.delete(id);
       }
     }
+  }
+
+  private renderTelegraph(id: number | string, warning: BattleAttackTelegraph, boss?: BattleBossAttackTelegraph): void {
+    const { radius } = warning;
+    let mesh = this.telegraphMeshes.get(id);
+    if (!mesh) {
+      const geometry = boss?.kind === 'line' ? new THREE.PlaneGeometry(radius, boss.width)
+        : boss?.kind === 'cone' ? new THREE.CircleGeometry(radius, 48, -boss.halfAngle, 2 * boss.halfAngle)
+        : new THREE.RingGeometry(radius * 0.9, radius, 48);
+      mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+        color: 0xff2222,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }));
+      mesh.rotation.set(-Math.PI / 2, 0, boss && 'angle' in boss ? -boss.angle : 0);
+      this.telegraphMeshes.set(id, mesh);
+      this.world.sceneRef.add(mesh);
+    }
+    const x = warning.x + (boss?.kind === 'line' ? Math.cos(boss.angle) * radius / 2 : 0);
+    const y = warning.y + (boss?.kind === 'line' ? Math.sin(boss.angle) * radius / 2 : 0);
+    mesh.position.set(x, (this.terrain?.heightAt(x, y) ?? 0) + 1, y);
+    mesh.material.opacity = telegraphOpacity(warning.remainingMs, warning.totalMs);
   }
 
   private renderEvents(events: readonly BattleEvent[], state: BattleState): void {
@@ -746,19 +787,46 @@ export class BattleScene {
         this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
       } else if (event.type === 'speech') {
         this.spawnSpeechBubble(event.x, event.y, event.textKey, event.durationMs ?? 1600, event.fadeMs ?? 300);
+      } else if (event.type === 'boss_cast') {
+        const boss = state.monsters.find((monster) => monster.id === event.monsterId);
+        if (boss) this.spawnSpeechBubble(boss.x, boss.y, event.nameKey, 1400, 300, boss);
+      } else if (event.type === 'boss_bubble') {
+        const geometry = new THREE.SphereGeometry(event.radius, 8, 6);
+        const material = new THREE.MeshBasicMaterial({ color: 0x91deff, opacity: 0.45, transparent: true, depthWrite: false });
+        const mesh = new THREE.Mesh(geometry, material);
+        this.addEffect(mesh);
+        this.bossBubbles.set(mesh, { event, ageMs: 0 });
       }
     }
-    void state;
   }
 
-  private spawnSpeechBubble(x: number, y: number, textKey: string, durationMs: number, fadeMs: number): void {
-    const text = this.translator(textKey);
+  private updateBossBubbles(dtMs: number): void {
+    for (const [mesh, bubble] of this.bossBubbles) {
+      const { event } = bubble;
+      bubble.ageMs += dtMs;
+      const progress = bubble.ageMs / event.durationMs;
+      if (progress >= 1) {
+        this.removeEffect(mesh);
+        this.bossBubbles.delete(mesh);
+      } else {
+        const x = event.x + (event.targetX - event.x) * progress;
+        const y = event.y + (event.targetY - event.y) * progress;
+        const lift = event.radius + 14 + Math.sin(Math.PI * progress) * event.radius;
+        mesh.position.set(x, (this.terrain?.heightAt(x, y) ?? 0) + lift, y);
+      }
+    }
+  }
+
+  private spawnSpeechBubble(
+    x: number, y: number, textKey: string, durationMs: number, fadeMs: number, boss?: BattleMonsterState,
+  ): void {
+    const text = boss ? `${this.translator(boss.name)}: ${this.translator(textKey)}!!` : this.translator(textKey);
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     if (!context) return;
     const font = '700 13px Nunito, Segoe UI, sans-serif';
     context.font = font;
-    const width = Math.min(190, Math.max(40, Math.ceil(context.measureText(text).width) + 18));
+    const width = Math.min(boss ? 300 : 190, Math.max(40, Math.ceil(context.measureText(text).width) + 18));
     const height = 26;
     canvas.width = width * 2;
     canvas.height = height * 2;
@@ -770,35 +838,43 @@ export class BattleScene {
     ctx2.fillStyle = 'rgba(255,255,246,0.95)';
     ctx2.strokeStyle = '#c9b896';
     ctx2.lineWidth = 1.5;
-    ctx2.beginPath();
     const r = 8;
     const cx = width / 2;
     const bubbleTop = 1;
     const bubbleBottom = height - 5;
-    ctx2.moveTo(cx - r, bubbleTop);
-    ctx2.arcTo(cx + r, bubbleTop, cx + r, bubbleBottom, r);
-    ctx2.arcTo(cx + r, bubbleBottom, cx - r, bubbleBottom, r);
-    ctx2.arcTo(cx - r, bubbleBottom, cx - r, bubbleTop, r);
-    ctx2.arcTo(cx - r, bubbleTop, cx + r, bubbleTop, r);
-    ctx2.fill();
-    ctx2.stroke();
-    ctx2.beginPath();
-    ctx2.moveTo(cx - 5, bubbleBottom);
-    ctx2.lineTo(cx + 5, bubbleBottom);
-    ctx2.lineTo(cx, height);
-    ctx2.closePath();
-    ctx2.fill();
-    ctx2.fillStyle = '#4a4a4a';
-    ctx2.fillText(text, cx, (bubbleTop + bubbleBottom) / 2);
+    const cy = (bubbleTop + bubbleBottom) / 2;
+    if (boss) {
+      ctx2.lineWidth = 3;
+      ctx2.strokeStyle = '#4a3c62';
+      ctx2.strokeText(text, cx, cy, width - 6);
+      ctx2.fillStyle = '#ffffff';
+    } else {
+      ctx2.beginPath();
+      ctx2.moveTo(cx - r, bubbleTop);
+      ctx2.arcTo(cx + r, bubbleTop, cx + r, bubbleBottom, r);
+      ctx2.arcTo(cx + r, bubbleBottom, cx - r, bubbleBottom, r);
+      ctx2.arcTo(cx - r, bubbleBottom, cx - r, bubbleTop, r);
+      ctx2.arcTo(cx - r, bubbleTop, cx + r, bubbleTop, r);
+      ctx2.fill();
+      ctx2.stroke();
+      ctx2.beginPath();
+      ctx2.moveTo(cx - 5, bubbleBottom);
+      ctx2.lineTo(cx + 5, bubbleBottom);
+      ctx2.lineTo(cx, height);
+      ctx2.closePath();
+      ctx2.fill();
+      ctx2.fillStyle = '#4a4a4a';
+    }
+    ctx2.fillText(text, cx, cy, width - 6);
     const texture = new THREE.CanvasTexture(canvas);
     const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
     const sprite = new THREE.Sprite(material);
     const ground = this.terrain?.heightAt(x, y) ?? 0;
-    const lift = 62;
-    sprite.position.set(x, ground + lift + height / 2, y);
+    const lift = boss ? 100 : 62 + height / 2;
+    sprite.position.set(x, ground + lift, y);
     sprite.scale.set(width * 0.6, height * 0.6, 1);
     this.world.sceneRef.add(sprite);
-    this.speechSprites.push({ sprite, material, ageMs: 0, durationMs, fadeMs, lift });
+    this.speechSprites.push({ sprite, material, ageMs: 0, durationMs, fadeMs, lift, monsterId: boss?.id });
   }
 
   private spawnDamageNumber(x: number, y: number, amount: number, color: string): void {

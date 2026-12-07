@@ -18,6 +18,8 @@
 
 ## 可共用的機制
 
+第 112 批已接上單招排程、全域冷卻、施放鎖與死亡撤銷。Eclipse 與 Toad 共用圓形、扇形、直線及跳躍機制。23 種既有召喚資料各自使用獨立冷卻。以下保留移植前的盤點，逐項狀態以各招式列為準。
+
 | 機制 | 新版已有 | 缺口與工量 | 首批對照 |
 |---|---|---|---|
 | 單招登記與全域調度 | `castLockSec` 召喚資料、通用攻擊冷卻、`bossBrainHaste` 欄位與確定性模擬 | 大。補每招冷卻、全域冷卻、目標距離與視線、施放／位移鎖、死亡取消、塔模式過濾與種子。 | `$p`、`nA`。先接 Eclipse、Toad。 |
@@ -38,8 +40,8 @@
 |---|---|---|
 | 沉船與城堡劇情 | 沉船用 Ghostring、Drake。城堡可戰鬥頭目是 High Orc。Orc Hero 有劇情過場，仍有 `Ec` 登記供盤點。 （`soul @2691970`、`soul @2694905`、`main I8.wedding @514714`） | 劇情生成已有。Ghostring 和 Drake 共享專屬招式缺口。High Orc 使用通用接觸攻擊。劇情動畫的震動見 [shake-calls.md](shake-calls.md)。 |
 | 無盡之塔編成 | `Ps/pA/ju` 以六主題為區段。每十層的第 3 層出 1 隻 Mini，第 5、7 層出 2 隻，第 8 層最多 3 隻，第 10 層出主題 MVP。變更區段時沿用該區的原作 Mini 名單。 （`main @409887`、`main @410041`、`main @410198`） | 已移植。現有 `towerFloorSpec()` 使用同樣頭目目錄，`tickEndless()` 生成並處理通關。 |
-| 塔版 MVP 招式繼承 | `Co.endlessBoss()` 把區段所有 Mini 的 `Ec` 加在 MVP 自身招式之後，全域冷卻倍率 0.7，排除 `ph` 通用召喚和 `UT` 長離場招式。Mini 的頭目腦仍走塔模式的過濾路徑，Moonlight 以 `ZF` 的 50% 鐘罩取代地圖版階段。 （`main @550807`、`main @643143`、`main @397926`） | 未移植 · 大。現有塔戰鬥只生成怪物，仍走通用攻擊和現有召喚路徑。沒有區段招式繼承，也沒有塔專屬階段表執行。 |
-| 塔版 MVP 週期召喚 | 樓層開打後第 8 秒起，每 15 秒召喚 30 隻。用 MVP 常規召喚的首個怪種，找不到時從樓層怪物池選。半徑 170，音效 `mc_loud`，未見此流程呼叫震動。 （`main @409470`、`main @420461`、`main @422369`） | 未移植 · 大。塔的 `tickEndless()` 無此排程。通用召喚雖可運作，沒有此數量、計分歸屬與種子一致性。 |
+| 塔版 MVP 招式繼承 | `Co.endlessBoss()` 把區段所有 Mini 的 `Ec` 加在 MVP 自身招式之後，全域冷卻倍率 0.7，排除 `ph` 通用召喚和 `UT` 長離場招式。Mini 的頭目腦仍走塔模式的過濾路徑，Moonlight 以 `ZF` 的 50% 鐘罩取代地圖版階段。 （`main @550807`、`main @643143`、`main @397926`） | 部分移植 · 大。塔版 MVP 已套用 0.7 全域冷卻倍率及召喚過濾。塔內 Mini 可用已登記的招式。區段招式繼承及塔專屬階段表仍待接線。 |
+| 塔版 MVP 週期召喚 | 樓層開打後第 8 秒起，每 15 秒召喚 30 隻。用 MVP 常規召喚的首個怪種，找不到時從樓層怪物池選。半徑 170，音效 `mc_loud`，未見此流程呼叫震動。 （`main @409470`、`main @420461`、`main @422369`） | 未移植 · 大。塔的 `tickEndless()` 無此排程。Mini 的常規召喚已使用樓層怪物數值、上限與計分。MVP 週期召喚仍待接線。 |
 | MVP 競技場 | `Ub` 由 `u1` 的頭目與稀有頭目組成，排除王座專用 King。40 個 ID 統一排在 60 秒。HP 由原始 HP 的對數在 `MO` 範圍換算後再除以 0.95。 （`soul @2695808`、`soul CO`） | 部分移植 · 中。目錄的 40 個 ID 與原作相同。現有 `tickWaveSpawner()` 每步只消耗一筆頭目排程，40 個頭目仍會在同一批短時間內依序出現。未見套用競技場專用對數 HP 覆寫。專屬招式缺口與一般模式相同。 |
 | 洛陽稀有頭目儀式 | Evil Snake Lord 稀有資料的初始時間 846 秒與機率 0.2。原作 `Co.summonRare()` 啟動 6 秒儀式並推遲期限。墨圈與符文逐段出現。於 15%、50%、85% 時各震 0.4 秒，幅度 (3+4c)，分別為 3.6、5、6.4。結尾震 0.6 秒、幅度 9，音效 `ef_poisonattack`、`ef_thunderstorm`。 （`soul @2693609`、`main @599564`、`main @342534`） | 未移植 · 大。新版有 Evil Snake Lord 資料與競技場條目。原作洛陽主戰的稀有登場、限時計時器與儀式尚未接到波次模型。 |
 | 王座升降階段與外圈箭雨 | `YF()` 先關閉可用招式。期程 `Tl` 在 180、360、540 秒開放前 6、7、9 招。前兩次於 60 秒或 HP 降到 75%、50% 時退出。首次外圈火力約在 6 秒，之後每 7 秒輪替直線陣與圓形落點。常見頭目傷害 ×1.4，線預警 1700 ms、圓形落點 1500 ms。壓場跳躍的 `k1` 播放 `hammerfall` 並震 0.22 秒、幅度 5。 （`main @375372`、`main @378022`、`main @378878`、`main @384023`） | 未移植 · 大。何時現身、離場、封鎖招式槽、場外射手與區域戰鬥需獨立控制器。一般 Goblin King 和王座專用版本已分開定義。 |
@@ -53,7 +55,7 @@
 |---|---|
 | MVP 登場顯示通告與限時倒數 | **部分達成 · 中。** `tickWaveSpawner()` 送出 `boss_announce`，最終 MVP 開啟 120 秒倒數。HUD 有 `Tiempo para vencer al MVP`。戰鬥頁目前沒有把一般關卡的 `boss_announce` 轉為可見的登場通告。塔內有自己的通告。 （`wave-spawner.ts`、`battle.page.ts`、`battle-hud.component.ts`） |
 | Boss 血條依段顯示，受擊正確扣減 | **依原作 HUD 達成。** `buildHudBosses()` 傳出每隻頭目的剩餘比例，HUD 依頭目顯示一個 `boss-segs` 填色條。原作同一 HUD 也是每隻一個填色條，另有隱藏頭目計數。若「依段」指一隻頭目依血量階段在血條上畫刻度，現有 PLAN 與原作畫面沒有定義這個行為。 （`main @163971`、`battle-view-builders.ts`、`battle-hud.component.ts`） |
-| 時間到未擊敗則狂暴 | **計畫字面未達，現行 bundle 行為已對齊。** 原作及新版均在此期限觸發流星雨。原作與新版同樣在同組頭目死亡時套用移速 ×1.2、傷害 ×1.25。節慶組原作另把頭目腦 haste 降至不高於 0.55。新版有倍率與欄位，但缺頭目招式全域冷卻，無法驗證實際施放頻率。若補原作差距，應驗收同組狂暴與節慶施放加速。 （`main Co.timeUp`、`main @637190`、`main $p.enrage`、`wave-spawner.ts`） |
+| 時間到未擊敗則狂暴 | **計畫字面未達，現行 bundle 行為已對齊。** 原作及新版均在此期限觸發流星雨。原作與新版同樣在同組頭目死亡時套用移速 ×1.2、傷害 ×1.25。節慶組原作另把頭目腦 haste 降至不高於 0.55。已接排程的頭目會把 `bossBrainHaste` 套用到下一次全域冷卻。仍需驗證節慶頭目的專屬招式與實際施放頻率。 （`main Co.timeUp`、`main @637190`、`main $p.enrage`、`wave-spawner.ts`） |
 | 擊敗後寫入 MVP 統計並掉落專屬卡片 | **一般戰鬥已達成。** `killMonster()` 收集 MVP ID，`battleRewards()` 與 `RunProgress.settle()` 寫回角色。卡片用對應 ID 擲落。原作是機率掉落，故事、競技場與同組尚存活時排除。稀有 Evil Snake Lord 未有正常登場流程，不能在洛陽走完該頭目的登場至結算驗收。 （`battle-simulator.ts`、`battle-entry.ts`、`loot-system.ts`、`run-progress.ts`） |
 
 ## 頭目與招式逐項對照
@@ -68,9 +70,9 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Salto lunar` | `Na(95,1300,2.2)`<br>`Ec` `main @385732` | 常規。CD 7 s，距離 ≤ 460 | circle r=95、預警 1300 ms | 頭目傷害 × 2.2 | hammerfall<br>震動 .2, Math.min(7, (2 + (95 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Embestida` | `Qa(420,80,1100,2)`<br>`Ec` `main @385771` | 常規。CD 8 s，距離 ≤ 420 | line len=420、w=80、預警 1100 ms | 頭目傷害 × 2 | hammerfall（有聲段）<br>震動 .2, Math.min(7, (2 + ((80 * .5) / 40)))（有聲段） | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Luna llena` | `Za(5,62,1050,.35,140,1.6,"holy")`<br>`Ec` `main @385810` | 常規。CD 11 s，距離 ≤ 650 | circle r=62、預警 1050 ms | 頭目傷害 × 1.6 | magnus<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Salto lunar` | `Na(95,1300,2.2)`<br>`Ec` `main @385732` | 常規。CD 7 s，距離 ≤ 460 | circle r=95、預警 1300 ms | 頭目傷害 × 2.2 | hammerfall<br>震動 .2, Math.min(7, (2 + (95 / 40))) | 已移植 · 第 112 批 |
+| `Embestida` | `Qa(420,80,1100,2)`<br>`Ec` `main @385771` | 常規。CD 8 s，距離 ≤ 420 | line len=420、w=80、預警 1100 ms | 頭目傷害 × 2 | hammerfall（有聲段）<br>震動 .2, Math.min(7, (2 + ((80 * .5) / 40)))（有聲段） | 已移植 · 第 112 批 |
+| `Luna llena` | `Za(5,62,1050,.35,140,1.6,"holy")`<br>`Ec` `main @385810` | 常規。CD 11 s，距離 ≤ 650 | circle r=62、預警 1050 ms | 頭目傷害 × 1.6 | magnus<br>震動 無 | 已移植 · 第 112 批 |
 
 #### Toad（`toad`，Mini）
 
@@ -78,10 +80,10 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Chorro de burbujas` | `es(2,1.35,uO(420,.32,900,1.6))`<br>`Ec` `main @386038` | 常規。CD 8 s，距離 ≤ 420 | cone r=420、half=.32、預警 900 ms | 頭目傷害 × 1.6 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Salto del sapo` | `es(2,1.15,Na(90,950,1.9,"water"))`<br>`Ec` `main @386099` | 常規。CD 10 s，距離 ≤ 480 | circle r=90、預警 950 ms | 頭目傷害 × 1.9 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Croar` | `ba(185,1400,2.2,"sound")`<br>`Ec` `main @386160` | 常規。CD 11 s，距離 ≤ 210 | circle r=185、預警 1400 ms | 頭目傷害 × 2.2 | mc_loud<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `¡Ranas!` | `Vt("roda_frog",4)`<br>`Ec` `main @386203` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 roda_frog × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L66） |
+| `Chorro de burbujas` | `es(2,1.35,uO(420,.32,900,1.6))`<br>`Ec` `main @386038` | 常規。CD 8 s，距離 ≤ 420 | cone r=420、half=.32、預警 900 ms | 頭目傷害 × 1.6 | water_spray<br>震動 無 | 已移植 · 第 112 批 |
+| `Salto del sapo` | `es(2,1.15,Na(90,950,1.9,"water"))`<br>`Ec` `main @386099` | 常規。CD 10 s，距離 ≤ 480 | circle r=90、預警 950 ms | 頭目傷害 × 1.9 | water_spray<br>震動 無 | 已移植 · 第 112 批 |
+| `Croar` | `ba(185,1400,2.2,"sound")`<br>`Ec` `main @386160` | 常規。CD 11 s，距離 ≤ 210 | circle r=185、預警 1400 ms | 頭目傷害 × 2.2 | mc_loud<br>震動 無 | 已移植 · 第 112 批 |
+| `¡Ranas!` | `Vt("roda_frog",4)`<br>`Ec` `main @386203` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 roda_frog × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### Dragon Fly（`dragon_fly`，Mini）
 
@@ -92,7 +94,7 @@
 | `Picado` | `es(3,.85,Qa(400,70,750,1.6))`<br>`Ec` `main @386255` | 常規。CD 9 s，距離 ≤ 480 | line len=400、w=70、預警 750 ms | 頭目傷害 × 1.6 | hammerfall（有聲段）<br>震動 .2, Math.min(7, (2 + ((70 * .5) / 40)))（有聲段） | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Zumbido` | `ba(175,1300,2.1,"sound")`<br>`Ec` `main @386302` | 常規。CD 10 s，距離 ≤ 200 | circle r=175、預警 1300 ms | 頭目傷害 × 2.1 | mc_loud<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Aguijonazo` | `aa(260,.45,850,1.9)`<br>`Ec` `main @386347` | 常規。CD 7 s，距離 ≤ 280 | cone r=260、half=.45、預警 850 ms | 頭目傷害 × 1.9 | 無<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Enjambre` | `Vt("chonchon",6)`<br>`Ec` `main @386389` | 常規。CD 16 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 chonchon × 6 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L67） |
+| `Enjambre` | `Vt("chonchon",6)`<br>`Ec` `main @386389` | 常規。CD 16 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 chonchon × 6 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### Vocal（`vocal`，Mini）
 
@@ -115,7 +117,7 @@
 | `Aplastamiento` | `ba(160,1400,2.4)`<br>`Ec` `main @386556` | 常規。CD 7 s，距離 ≤ 200 | circle r=160、預警 1400 ms | 頭目傷害 × 2.4 | hammerfall<br>震動 .2, Math.min(7, (2 + (160 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Gran salto` | `Na(140,1500,2.8)`<br>`Ec` `main @386598` | 常規。CD 11 s，距離 ≤ 650 | circle r=140、預警 1500 ms | 頭目傷害 × 2.8 | hammerfall<br>震動 .2, Math.min(7, (2 + (140 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Ondas de gelatina` | `Fy([160,320,480],1.3,2400,2.2)`<br>`Ec` `main @386638` | 常規。CD 14 s，距離 ≤ 600 | ring r=l、r0=0 或 a[c-1]、預警 2400 ms | 頭目傷害 × 2.2 | waves<br>震動 .25, 4 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `¡Me parto en Porings!` | `Vt("poring",8)`<br>`Ec` `main @386699` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 poring × 8 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L65） |
+| `¡Me parto en Porings!` | `Vt("poring",8)`<br>`Ec` `main @386699` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 poring × 8 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 ### 普隆德拉下水道
 
@@ -145,7 +147,7 @@
 |---|---|---|---|---|---|---|
 | `Mordisco` | `aa(200,.5,700,1.5,"slash")`<br>`Ec` `main @386998` | 常規。CD 5 s，距離 ≤ 220 | cone r=200、half=.5、預警 700 ms | 頭目傷害 × 1.5 | 無<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Madriguera` | `hr(xp(2,85,950,1.8,!1))`<br>`Ec` `main @387045` | 常規。CD 11 s，距離 ≤ 650 | circle r=85、預警 950 ms | 頭目傷害 × 1.8 | hammerfall<br>震動 .2, Math.min(7, (2 + ((85 * .8) / 40))) | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
-| `¡Ratas!` | `Vt("tarou",3)`<br>`Ec` `main @387092` | 常規。CD 16 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 tarou × 3 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L68） |
+| `¡Ratas!` | `Vt("tarou",3)`<br>`Ec` `main @387092` | 常規。CD 16 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 tarou × 3 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### Golden Thief Bug（`golden_thief_bug`，MVP）
 
@@ -158,7 +160,7 @@
 | `Codicia` | `vO(5,95,1e3,1.05,1.6)`<br>`Ec` `main @387249` | 常規。CD 13 s，距離 ≤ 650 | line len=95、w=95、預警 1e3 ms | 頭目傷害 × 1.6 | ef_coin<br>震動 .15, 3 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 | `Embestida dorada` | `es(3,1.25,Qa(480,100,900,2,"gold",{streak:!0}))`<br>`Ec` `main @387291` | 常規。CD 10 s，距離 ≤ 520 | line len=480、w=100、預警 900 ms | 頭目傷害 × 2 | ef_coin（有聲段）<br>震動 .2, Math.min(6, (2 + ((100 * .5) / 50)))（有聲段） | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Mandíbulas de oro` | `aa(235,.65,900,2.4,"gold")`<br>`Ec` `main @387368` | 常規。CD 6 s，距離 ≤ 250 | cone r=235、half=.65、預警 900 ms | 頭目傷害 × 2.4 | ef_coin<br>震動 .2, Math.min(6, (2 + (Math.max((235 * .2), Math.min((a * .4), (m * Q(e)))) / 50))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Enjambre` | `Vt("thief_bug",4)`<br>`Ec` `main @387425` | 常規。CD 22 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 thief_bug × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L69） |
+| `Enjambre` | `Vt("thief_bug",4)`<br>`Ec` `main @387425` | 常規。CD 22 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 thief_bug × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 ### 沉船
 
@@ -181,7 +183,7 @@
 | `Tentáculos` | `Za(5,70,1e3,.3,160,1.7,"water")`<br>`Ec` `main @387971` | 常規。CD 7 s，距離 ≤ 650 | circle r=70、預警 1e3 ms | 頭目傷害 × 1.7 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Raíces del fondo` | `hr(xp(3,95,1e3,2))`<br>`Ec` `main @388026` | 常規。CD 11 s，距離 ≤ 650 | circle r=95、預警 1e3 ms | 頭目傷害 × 2 | hammerfall、ef_coin<br>震動 .2, Math.min(6, (2 + (95 / 50))) | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
 | `Marea venenosa` | `Fy([180,360,540],1.4,2600,2)`<br>`Ec` `main @388075` | 常規。CD 10 s，距離 ≤ 600 | ring r=l、r0=0 或 a[c-1]、預警 2600 ms | 頭目傷害 × 2 | waves<br>震動 .25, 4 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Brotes de Hydra` | `Vt("hydra",4)`<br>`Ec` `main @388131` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 hydra × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L70） |
+| `Brotes de Hydra` | `Vt("hydra",4)`<br>`Ec` `main @388131` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 hydra × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 | 無名稱鍵（通用遠程攻擊） | `{range:360,cd:2.4,warn:1.3,windup:.12,radius:54,fx:"fx_hydra_atk"}`<br>`soul @2672458`、`main @607950` | CD 2.4 s × 0.85–1.15，距離 < 360，需通視 | 圓形 r=54，預警 1300 ms，特效後另有 120 ms windup | 頭目基礎傷害 | 精靈 attack 的第一個聲音。無震動 | 部分移植 · 中。ranged 參數相符。缺通視、額外 windup 與攻擊音效 |
 
 #### Drake（`drake`，MVP）
@@ -193,7 +195,7 @@
 | `Sablazo` | `aa(480,.5,750,2.4)`<br>`Ec` `main @388181` | 常規。CD 6 s，距離 ≤ 500 | cone r=480、half=.5、預警 750 ms | 頭目傷害 × 2.4 | 無<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Remolino` | `Fy([170,340,510,680],1.6,3300,2.6)`<br>`Ec` `main @388219` | 常規。CD 16 s，距離 ≤ 680 | ring r=l、r0=0 或 a[c-1]、預警 3300 ms | 頭目傷害 × 2.6 | waves<br>震動 .25, 4 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Oleaje` | `D2(4,700,3,1500,2.2)`<br>`Ec` `main @388275` | 常規。CD 13 s，距離 ≤ 720 | cone r=700、half=(((Math.PI * 2) / 4) / 4)、預警 1500 ms | 頭目傷害 × 2.2 | waves<br>震動 .2, 3 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `¡A mí la tripulación!` | `Vt("pirate_skel",4)`<br>`Ec` `main @388315` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 pirate_skel × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L71） |
+| `¡A mí la tripulación!` | `Vt("pirate_skel",4)`<br>`Ec` `main @388315` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 pirate_skel × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 ### 柏伊亞嵐島
 
@@ -216,7 +218,7 @@
 | `Coletazo` | `aa(240,.65,900,2,"water")`<br>`Ec` `main @388554` | 常規。CD 6 s，距離 ≤ 260 | cone r=240、half=.65、預警 900 ms | 頭目傷害 × 2 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Thunderstorm` | `Za(3,105,1100,.35,230,2,"thunder")`<br>`Ec` `main @388600` | 常規。CD 9 s，距離 ≤ 650 | circle r=105、預警 1100 ms | 頭目傷害 × 2 | ef_thunderstorm<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Marejada` | `D2(3,620,3,1500,2)`<br>`Ec` `main @388659` | 常規。CD 13 s，距離 ≤ 650 | cone r=620、half=(((Math.PI * 2) / 3) / 4)、預警 1500 ms | 頭目傷害 × 2 | waves<br>震動 .2, 3 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `¡Banco de peces!` | `Vt("phen",4)`<br>`Ec` `main @388699` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 phen × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L72） |
+| `¡Banco de peces!` | `Vt("phen",4)`<br>`Ec` `main @388699` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 phen × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### King Dramoh（`king_dramoh`，Mini）
 
@@ -228,7 +230,7 @@
 | `Carga del rey` | `Qa(500,100,1e3,2.2,"water")`<br>`Ec` `main @388802` | 常規。CD 9 s，距離 ≤ 520 | line len=500、w=100、預警 1e3 ms | 頭目傷害 × 2.2 | water_spray（有聲段）<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Burbujas` | `Za(6,64,1050,.3,160,1.7,"water")`<br>`Ec` `main @388855` | 常規。CD 10 s，距離 ≤ 650 | circle r=64、預警 1050 ms | 頭目傷害 × 1.7 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Pinzas de hierro` | `ba(215,1500,2.4,"water")`<br>`Ec` `main @388909` | 常規。CD 12 s，距離 ≤ 240 | circle r=215、預警 1500 ms | 頭目傷害 × 2.4 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `¡Mis súbditos!` | `Vt("vadon",4)`<br>`Ec` `main @388963` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 vadon × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L73） |
+| `¡Mis súbditos!` | `Vt("vadon",4)`<br>`Ec` `main @388963` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 vadon × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### Kraken（`kraken`，MVP）
 
@@ -241,7 +243,7 @@
 | `Nube de tinta` | `O2(4,80,1e3,.35,170,1.4,6,.3,!0)`<br>`Ec` `main @389129` | 常規。CD 12 s，距離 ≤ 650 | circle r=80、預警 1e3 ms | 頭目傷害 × 1.4、頭目傷害 × .3 | water_spray（有聲段）<br>震動 無 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 | `Abrazo del Kraken` | `yO(95,230,1300,900,2)`<br>`Ec` `main @389188` | 常規。CD 13 s，距離 ≤ 650 | ring r=230、r0=95、預警 1300 ms、circle r=95、預警 900 ms | 頭目傷害 × 2、頭目傷害 × (2 * 1.25) | water_spray<br>震動 .3, 5 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Vórtice del abismo` | `WT(3.2,650,110,230,3)`<br>`Ec` `main @389240` | 常規。CD 17 s，距離 ≤ 600 | circle r=230、預警 (3.2 * 1e3) ms | 頭目傷害 × 3 | waves<br>震動 .35, 5 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
-| `¡Tentáculos del Kraken!` | `Vt("kraken_leg",3)`<br>`Ec` `main @389294` | 常規。CD 22 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 kraken_leg × 3 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L74） |
+| `¡Tentáculos del Kraken!` | `Vt("kraken_leg",3)`<br>`Ec` `main @389294` | 常規。CD 22 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 kraken_leg × 3 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 | `Furia del abismo` | `Vt("kraken_leg",5)`<br>`QF` `main @397374` | 血量 HP ≤ 50%。依序一次，無獨立 CD。塔版沒有明示移除 QF 此項，召喚仍受全域限制 | 無傷害預警。出怪以煙霧提示 | 召喚 kraken_leg × 5 | 無<br>震動 無 | 未移植 · 中。已有常規召喚。缺 HP 50% 觸發與 5 隻分支 |
 
 ### 斐揚森林
@@ -276,7 +278,7 @@
 | `Salto del lobo` | `es(2,1.1,Na(90,1e3,2.2))`<br>`Ec` `main @389418` | 常規。CD 9 s，距離 ≤ 480 | circle r=90、預警 1e3 ms | 頭目傷害 × 2.2 | hammerfall<br>震動 .2, Math.min(7, (2 + (90 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Carrera salvaje` | `Qa(520,90,900,2.2)`<br>`Ec` `main @389469` | 常規。CD 9 s，距離 ≤ 520 | line len=520、w=90、預警 900 ms | 頭目傷害 × 2.2 | hammerfall（有聲段）<br>震動 .2, Math.min(7, (2 + ((90 * .5) / 40)))（有聲段） | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Golpe de tierra` | `ba(210,1400,2.4)`<br>`Ec` `main @389515` | 常規。CD 11 s，距離 ≤ 230 | circle r=210、預警 1400 ms | 頭目傷害 × 2.4 | hammerfall<br>震動 .2, Math.min(7, (2 + (210 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Aullido de la manada` | `Vt("wolf",4)`<br>`Ec` `main @389560` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 wolf × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L75） |
+| `Aullido de la manada` | `Vt("wolf",4)`<br>`Ec` `main @389560` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 wolf × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### Eddga（`eddga`，MVP）
 
@@ -289,7 +291,7 @@
 | `Salto del tigre` | `Na(115,1200,2.6,"blaze")`<br>`Ec` `main @393128` | 常規。CD 9 s，距離 ≤ 480 | circle r=115、預警 1200 ms | 頭目傷害 × 2.6 | ef_firehit<br>震動 .25, Math.min(6, (2 + (115 / 50))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Rugido infernal` | `ba(245,1600,2.6,"blaze")`<br>`Ec` `main @393180` | 常規。CD 12 s，距離 ≤ 250 | circle r=245、預警 1600 ms | 頭目傷害 × 2.6 | ef_firehit<br>震動 .25, Math.min(6, (2 + (245 / 50))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Lluvia de brasas` | `kp(8,72,1300,.22,220,1.8,3)`<br>`Ec` `main @393233` | 常規。CD 13 s，距離 ≤ 700 | circle r=72、預警 1300 ms | 頭目傷害 × 1.8、頭目傷害 × (1.8 * .2) | ef_firehit（有聲段）<br>震動 .25, Math.min(6, (2 + (72 / 50)))（有聲段） | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
-| `¡A mí, Bigfoot!` | `Vt("bigfoot",3)`<br>`Ec` `main @393290` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 bigfoot × 3 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L83） |
+| `¡A mí, Bigfoot!` | `Vt("bigfoot",3)`<br>`Ec` `main @393290` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 bigfoot × 3 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 ### 斐揚洞穴
 
@@ -302,8 +304,8 @@
 | `Tajo del general` | `aa(240,.6,900,2.2)`<br>`Ec` `main @389625` | 常規。CD 6 s，距離 ≤ 250 | cone r=240、half=.6、預警 900 ms | 頭目傷害 × 2.2 | 無<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `¡A la carga!` | `Qa(500,90,1e3,2.2)`<br>`Ec` `main @389672` | 常規。CD 9 s，距離 ≤ 500 | line len=500、w=90、預警 1e3 ms | 頭目傷害 × 2.2 | hammerfall（有聲段）<br>震動 .2, Math.min(7, (2 + ((90 * .5) / 40)))（有聲段） | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `¡Arqueros, disparad!` | `Za(7,60,1100,.2,170,1.5,"dust")`<br>`Ec` `main @389716` | 常規。CD 11 s，距離 ≤ 650 | circle r=60、預警 1100 ms | 頭目傷害 × 1.5 | hammerfall<br>震動 .2, Math.min(7, (2 + (60 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `¡A formar!` | `Vt("skel_soldier",3)`<br>`Ec` `main @389782` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 skel_soldier × 3 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L76）。同頭目多個召喚共用第一招冷卻 |
-| `¡Arqueros, a mí!` | `Vt("skel_archer",2)`<br>`Ec` `main @389827` | 常規。CD 22 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 skel_archer × 2 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L77）。同頭目多個召喚共用第一招冷卻 |
+| `¡A formar!` | `Vt("skel_soldier",3)`<br>`Ec` `main @389782` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 skel_soldier × 3 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
+| `¡Arqueros, a mí!` | `Vt("skel_archer",2)`<br>`Ec` `main @389827` | 常規。CD 22 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 skel_archer × 2 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### Cat O' Nine Tails（`cat_o_nine_tail`，Mini）
 
@@ -315,7 +317,7 @@
 | `Fuego de zorro` | `kp(6,60,1050,.25,170,1.5,2,520)`<br>`Ec` `main @389954` | 常規。CD 10 s，距離 ≤ 650 | circle r=60、預警 1050 ms | 頭目傷害 × 1.5、頭目傷害 × (1.5 * .2) | ef_firehit（有聲段）<br>震動 .25, Math.min(6, (2 + (60 / 50)))（有聲段） | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
 | `Paso de zorro` | `wp(150,1e3,2.2,"blaze")`<br>`Ec` `main @390013` | 常規。CD 9 s，距離 ≤ 650 | circle r=150、預警 1e3 ms | 頭目傷害 × 2.2 | ef_firehit<br>震動 .25, Math.min(6, (2 + (150 / 50))) | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
 | `Nueve colas` | `ba(220,1400,2.4,"blaze")`<br>`Ec` `main @390062` | 常規。CD 12 s，距離 ≤ 240 | circle r=220、預警 1400 ms | 頭目傷害 × 2.4 | ef_firehit<br>震動 .25, Math.min(6, (2 + (220 / 50))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `¡Hermanas!` | `Vt("nine_tail",3)`<br>`Ec` `main @390111` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 nine_tail × 3 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L78） |
+| `¡Hermanas!` | `Vt("nine_tail",3)`<br>`Ec` `main @390111` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 nine_tail × 3 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### Hyegun（`hyegun`，Mini）
 
@@ -327,7 +329,7 @@
 | `Talismanes` | `Za(5,66,1e3,.35,150,1.6,"dark")`<br>`Ec` `main @390223` | 常規。CD 10 s，距離 ≤ 650 | circle r=66、預警 1e3 ms | 頭目傷害 × 1.6 | ef_soulstrike<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Abrazo de la muerte` | `ba(190,1300,2.4,"dark")`<br>`Ec` `main @390278` | 常規。CD 10 s，距離 ≤ 220 | circle r=190、預警 1300 ms | 頭目傷害 × 2.4 | ef_soulstrike<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Gran salto` | `Na(110,1200,2.4,"dark")`<br>`Ec` `main @390334` | 常規。CD 8 s，距離 ≤ 480 | circle r=110、預警 1200 ms | 頭目傷害 × 2.4 | ef_soulstrike<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `¡Despertad!` | `Vt("bon_gun",4)`<br>`Ec` `main @390380` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 bon_gun × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L79） |
+| `¡Despertad!` | `Vt("bon_gun",4)`<br>`Ec` `main @390380` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 bon_gun × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### Moonlight Flower（`moonlight`，MVP）
 
@@ -340,7 +342,7 @@
 | `Danza lunar` | `es(3,1.1,wp(130,900,1.8,"blaze"))`<br>`Ec` `main @390543` | 常規。CD 13 s，距離 ≤ 650 | circle r=130、預警 900 ms | 頭目傷害 × 1.8 | ef_firehit<br>震動 .25, Math.min(6, (2 + (130 / 50))) | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
 | `Abanico de llamas` | `aa(280,.6,1e3,2.4,"blaze")`<br>`Ec` `main @390601` | 常規。CD 7 s，距離 ≤ 280 | cone r=280、half=.6、預警 1e3 ms | 頭目傷害 × 2.4 | ef_firehit<br>震動 .2, 3 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Luna de fuego` | `ba(250,1600,2.7,"blaze")`<br>`Ec` `main @390657` | 常規。CD 12 s，距離 ≤ 260 | circle r=250、預警 1600 ms | 頭目傷害 × 2.7 | ef_firehit<br>震動 .25, Math.min(6, (2 + (250 / 50))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Las nueve colas` | `Vt("nine_tail",3)`<br>`Ec` `main @390708` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 nine_tail × 3 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L80） |
+| `Las nueve colas` | `Vt("nine_tail",3)`<br>`Ec` `main @390708` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 nine_tail × 3 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 | `Campana de la luna` | `hv(9)`<br>`QF` `main @397774` | 血量 HP ≤ 66%。依序一次，無獨立 CD。塔版以 ZF 取代 | 半徑 150 的鐘罩安全圈及倒數 | 999 真傷、普通鐘外 999 真傷。封印鐘須先殺 Cat o’ Nine Tail（20 秒、175000 HP），封印超時時鐘內也不安全 | bell_ding、bell_toll<br>震動 .7, 10 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 | `Campana sellada` | `_g(hv(23,{id:"cat_o_nine_tail",secs:20,hp:175e3}),"cat_o_nine_tail")`<br>`QF` `main @397819` | 血量 HP ≤ 33%。依序一次，無獨立 CD。塔版以 ZF 取代 | 半徑 150 的鐘罩安全圈及倒數 | 999 真傷、普通鐘外 999 真傷。封印鐘須先殺 Cat o’ Nine Tail（20 秒、175000 HP），封印超時時鐘內也不安全 | bell_ding、bell_toll<br>震動 .7, 10 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 | `Campana de la luna` | `hv(10)`<br>`ZF` `main @397941` | 塔版 HP ≤ 50%。依序一次，無獨立 CD | 半徑 150 的鐘罩安全圈及倒數 | 999 真傷、普通鐘外 999 真傷。封印鐘須先殺 Cat o’ Nine Tail（20 秒、175000 HP），封印超時時鐘內也不安全 | bell_ding、bell_toll<br>震動 .7, 10 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
@@ -398,7 +400,7 @@
 |---|---|---|---|---|---|---|
 | `Mazazo` | `aa(230,.55,750,1.8)`<br>`Ec` `main @394136` | 常規。CD 5 s，距離 ≤ 240 | cone r=230、half=.55、預警 750 ms | 頭目傷害 × 1.8 | 無<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Guardia` | `TF(3,200,650,2.6)`<br>`Ec` `main @394174` | 常規。CD 11 s，距離 ≤ 300 | ring 地面區域、circle r=200、預警 650 ms | 頭目傷害 × 2.6 | hammerfall<br>震動 .2, Math.min(7, (2 + (200 / 40))) | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
-| `¡Arqueros!` | `Vt("kobold_archer",3)`<br>`Ec` `main @394212` | 常規。CD 16 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 kobold_archer × 3 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L84） |
+| `¡Arqueros!` | `Vt("kobold_archer",3)`<br>`Ec` `main @394212` | 常規。CD 16 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 kobold_archer × 3 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 | `Asalto combinado` | `iz(170,64,150,1500,900,Ql)`<br>`S1` `main @398362` → `main @398145` | Tier 3 頭目，還需同組技閘門 sA 就緒。CD 16 s，距離 ≤ 650 | line len=(M - k)、w=64、預警 1500 ms、circle r=170、預警 (1500 + 900) ms | 玩家最大 HP × 0.30（真傷） | ef_bash、ef_soulstrike<br>震動 .15, 3、.2, Math.min(6, (2 + (170 / 50))) | 未移植 · 中。缺 Tier 3 專屬招與真傷結算 |
 
 #### Kobold Leader（`kobold_leader`，MVP）
@@ -412,7 +414,7 @@
 | `Triple corte` | `qF(3,520,60,.38,850,2.2)`<br>`Ec` `main @394377` | 常規。CD 9 s，距離 ≤ 520 | line len=520、w=60、預警 850 ms | 頭目傷害 × 2.2 | hammerfall<br>震動 無 | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
 | `Espada giratoria` | `cF(520,56,900,480,650,8,300,700,450,2)`<br>`Ec` `main @394426` | 常規。CD 11 s，距離 ≤ 620 | line len=520、w=56、line len=ye(x-f.x,k-f.y)、w=(56 + 20)、預警 650 ms | 頭目傷害 × 2 | hammerfall<br>震動 無 | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
 | `Estandarte de la tribu` | `uF(.03,650,.3,.004)`<br>`Ec` `main @394494` | 常規。CD 25 s，距離 ≤ 900 | circle 地面區域 | `spawnMinion("kobold_banner", (i.x + (ee(c) * 150)), (i.y + (Q(c) * 150)))`、`damage=Math.max(1, Math.round((v.damage / (1+t))))`、`damage=Math.round((k.damage * (1+t)))` | 無<br>震動 無 | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
-| `¡A mí, kobolds!` | `Vt("kobold",4)`<br>`Ec` `main @394549` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 kobold × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L85） |
+| `¡A mí, kobolds!` | `Vt("kobold",4)`<br>`Ec` `main @394549` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 kobold × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 | `Llamada a las armas` | `hF(4,3,720,165,.4,.05,6)`<br>`QF` `main @396920` | 血量 HP ≤ 60%。依序一次，無獨立 CD | 四向來援，沒有地面傷害圈 | 四方向各 3 隻跑者，跑者 40% HP。每隻到達給頭目 5% 常駐防禦，最多 6 層。12 秒結束、`guard=(Math.min(6, ((z2.get(c)??0) + 1)) * .05)`、`guardUntil=1e9` | 無<br>震動 .4, 5 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 | `Duelo del líder` | `pF(20,340,1)`<br>`QF` `main @396984` | 血量 HP ≤ 30%，後續全域冷卻 ×0.6。依序一次，無獨立 CD | ring 地面區域、決鬥柵欄與區域邊界 | 頭目傷害 × 1、封鎖玩家直到頭目死亡 | 無<br>震動 無 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 | `Tajo del caudillo` | `rz(720,26,1500,Ql)`<br>`S1` `main @398381` | Tier 3 頭目。CD 14 s，距離 ≤ 700 | cone r=720、half=((g-f) / 2)、預警 1500 ms | 玩家最大 HP × 0.30（真傷） | ef_soulstrike（有聲段）<br>震動 .2, Math.min(6, (2 + ((720 * .22) / 50)))（有聲段） | 未移植 · 中。缺 Tier 3 專屬招與真傷結算 |
@@ -442,7 +444,7 @@
 | `Garfio` | `gF(520,46,750,450,150,750,.8,2.6)`<br>`Ec` `main @395101` | 常規。CD 9 s，距離 ≤ 520 | line len=520、w=46、預警 750 ms、circle r=150、預警 750 ms | 頭目傷害 × .8、頭目傷害 × 2.6 | hammerfall<br>震動 .15, 3、.22, 5 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 | `Red de captura` | `yF(95,950,1.3,115,.6,2.6)`<br>`Ec` `main @395153` | 常規。CD 12 s，距離 ≤ 600 | circle 地面區域、circle r=95、預警 950 ms、circle r=115、預警 ((1.3 * 1e3) + 250) ms | 頭目傷害 × .6、頭目傷害 × 2.6、`addBuff("slow", .85, 1.3)` | hammerfall<br>震動 .1, 2、.22, 5 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 | `Lanzas arrojadizas` | `BF(3,75,750,.45,2)`<br>`Ec` `main @395206` | 常規。CD 10 s，距離 ≤ 650 | circle r=75、預警 750 ms、circle 地面區域 | 頭目傷害 × 2 | hammerfall<br>震動 .12, 3 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
-| `¡A mí, goblins!` | `Vt("goblin_1",4)`<br>`Ec` `main @395256` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 goblin_1 × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L86） |
+| `¡A mí, goblins!` | `Vt("goblin_1",4)`<br>`Ec` `main @395256` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 goblin_1 × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 | `Carga goblin` | `lz(5,120,1500,1300,.12,1100,Ql)`<br>`S1` `main @398446` | Tier 3 頭目。CD 15 s，距離 ≤ 700 | line len=1500、w=120、預警 (1300 + ((y * .12) * 1e3)) ms | 玩家最大 HP × 0.30（真傷） | ef_bash<br>震動 .15, 3 | 未移植 · 中。缺 Tier 3 專屬招與真傷結算 |
 
 #### Goblin King（`goblin_king`，MVP）
@@ -455,7 +457,7 @@
 | `Tridente giratorio` | `G2(3,330,48,1e3,3.2,1.15,.5,1.6)`<br>`Ec` `main @395388` | 常規。CD 13 s，距離 ≤ 650 | rect 地面區域、circle 地面區域、line len=330、w=48 | 頭目傷害 × 1.6 | hammerfall、ef_thunderstorm<br>震動 .2, 5 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 | `Tesoro del rey` | `U2(16,1.75,30,260,62,1e3,.13,2.2)`<br>`Ec` `main @395452` | 常規。CD 12 s，距離 ≤ 700 | circle r=62、預警 (1e3 + ((g * .13) * 1e3)) ms | 頭目傷害 × 2.2 | ef_coin、ef_coin（有聲段）<br>震動 .2, Math.min(6, (2 + (62 / 50)))（有聲段） | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
 | `Cerco real` | `W2(260,44,130,900,2500,2.4)`<br>`Ec` `main @395513` | 常規。CD 14 s，距離 ≤ 700 | rect 地面區域 | 頭目傷害 × 2.4 | mc_loud、hammerfall<br>震動 .2, 4、.15, 3 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
-| `¡A mí, arqueros!` | `Vt("goblin_archer",4)`<br>`Ec` `main @395564` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 goblin_archer × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L87） |
+| `¡A mí, arqueros!` | `Vt("goblin_archer",4)`<br>`Ec` `main @395564` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 goblin_archer × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 | `Barrido del tridente` | `J2(250,.6,750,1.5)`<br>`Ec` `main @395617` | 常規。CD 3.5 s，距離 ≤ 270 | cone r=250、half=.6、預警 750 ms | 頭目傷害 × 1.5 | ef_thunderstorm<br>震動 無 | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
 | `Rayos en cadena` | `dz(4,260,95,54,1200,.35,Ql)`<br>`S1` `main @398517` | Tier 3 頭目。CD 13 s，距離 ≤ 700 | circle r=95、預警 1200 ms、line len=260、w=54、預警 1200 ms | 玩家最大 HP × 0.30（真傷） | ef_soulstrike（有聲段）<br>震動 .2, Math.min(6, (2 + (95 / 50)))（有聲段） | 未移植 · 中。缺 Tier 3 專屬招與真傷結算 |
 
@@ -512,7 +514,7 @@
 | `Espiral de melocotones` | `kO(2,12,58,900,.16,38,.5,1.6)`<br>`Ec` `main @391205` | 常規。CD 11 s，距離 ≤ 650 | circle r=58、預警 900 ms | 頭目傷害 × 1.6 | water_spray（有聲段）<br>震動 無 | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
 | `Sombra del melocotonero` | `MO(4,85,560,2600,2.35)`<br>`Ec` `main @391270` | 常規。CD 16 s，距離 ≤ 600 | circle r=560、預警 2600 ms、circle r=85 | 頭目傷害 × 2.35 | hammerfall<br>震動 .3, 5 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 | `Bombardeo de melocotones` | `SO(6,8,100,50,2e3,1.9)`<br>`Ec` `main @391329` | 常規。CD 12 s，距離 ≤ 700 | circle r=100、預警 2e3 ms | 頭目傷害 × 1.9 | water_spray（有聲段）<br>震動 無 | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
-| `¡Brotad!` | `Vt("leaf_cat",4)`<br>`Ec` `main @391389` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 leaf_cat × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L81） |
+| `¡Brotad!` | `Vt("leaf_cat",4)`<br>`Ec` `main @391389` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 leaf_cat × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 | `Floración` | `YT(4,600,80,800,Array.from({length:8},(a,e)=>({rot:e*.32,at:e*.45})),0,1.8)`<br>`QF` `main @397250` | 血量 HP ≤ 50%，後續全域冷卻 ×0.6。依序一次，無獨立 CD | line len=600、w=80、預警 800 ms | 頭目傷害 × 1.8 | ef_poisonattack<br>震動 無 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 
 #### Wanderer（`wanderer`，Mini）
@@ -571,7 +573,7 @@
 | `Grullas de papel` | `zO([0,Math.PI/4,Math.PI/2],230,85,900,1e3,1.25,2)`<br>`Ec` `main @392385` | 常規。CD 12 s，距離 ≤ 800 | line len=(900 * 2)、w=85、預警 1e3 ms | 頭目傷害 × 2 | magnus（有聲段）<br>震動 無 | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
 | `Reflejo del lago` | `HO(430,900,.65,2.4)`<br>`Ec` `main @392464` | 常規。CD 10 s，距離 ≤ 420 | cone r=430、half=(Math.PI / 2)、預警 (900 + ((h * (t-.3)) * 1e3)) ms | 頭目傷害 × 2.4 | magnus<br>震動 .2, 4 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
 | `Flor de loto` | `GO(3,55,900,.5,2)`<br>`Ec` `main @392513` | 常規。CD 13 s，距離 ≤ 650 | circle r=55、預警 900 ms | 頭目傷害 × 2 | magnus（有聲段）、water_spray<br>震動 無 | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
-| `¡Guardias!` | `Vt("chung_e",4)`<br>`Ec` `main @392556` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 chung_e × 4 | 無<br>震動 無 | 部分移植 · 中。召喚資料同值。施放競爭、報招與鎖定未接（monster-behaviors L82） |
+| `¡Guardias!` | `Vt("chung_e",4)`<br>`Ec` `main @392556` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 chung_e × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 | `Remolino del lago` | `WT(3.2,620,100,220,2.6,"rose")`<br>`QF` `main @397440` | 血量 HP ≤ 66%。依序一次，無獨立 CD | circle r=220、預警 (3.2 * 1e3) ms | 頭目傷害 × 2.6 | magnus<br>震動 .35, 5 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 | `Crecida del lago` | `UO([760,600,450,300],1e3,.7,2.6)`<br>`QF` `main @397509` | 血量 HP ≤ 33%，後續全域冷卻 ×0.6。依序一次，無獨立 CD | ring r=c、r0=u、預警 1e3 ms | 頭目傷害 × 2.6 | waves、magnus<br>震動 .25, 4 | 未移植 · 大。缺專屬階段、複合區域或持續物件 |
 

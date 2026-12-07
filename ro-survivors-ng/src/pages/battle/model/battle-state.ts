@@ -242,6 +242,15 @@ export interface BattleAttackTelegraph {
   readonly fx: string;
 }
 
+/** 頭目預警區使用地面座標。直線的 radius 是長度。 */
+export type BattleBossArea = Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius'> & (
+  | { readonly kind: 'circle' }
+  | { readonly kind: 'line'; readonly angle: number; readonly width: number }
+  | { readonly kind: 'cone'; readonly angle: number; readonly halfAngle: number }
+);
+
+export type BattleBossAttackTelegraph = BattleBossArea & BattleAttackTelegraph & { readonly id: number };
+
 /** 場上怪物實例狀態 */
 export interface BattleMonsterState {
   readonly id: number;
@@ -266,6 +275,9 @@ export interface BattleMonsterState {
   readonly hitFlashMs: number;
   readonly attackCooldownMs: number;
   readonly telegraph?: BattleAttackTelegraph;
+  readonly bossTelegraphs?: readonly BattleBossAttackTelegraph[];
+  readonly bossElevation?: number;
+  readonly bossAttackAnimMs?: number;
   readonly statuses: BattleMonsterStatuses;
 }
 
@@ -540,6 +552,16 @@ export type BattleEvent =
     }
   | { readonly type: 'heal'; readonly x: number; readonly y: number; readonly amount: number }
   | { readonly type: 'shake'; readonly durationMs: number; readonly magnitude: number }
+  | { readonly type: 'boss_cast'; readonly monsterId: number; readonly nameKey: string }
+  | {
+      readonly type: 'boss_bubble';
+      readonly x: number;
+      readonly y: number;
+      readonly targetX: number;
+      readonly targetY: number;
+      readonly radius: number;
+      readonly durationMs: number;
+    }
   | {
       readonly type: 'fx';
       readonly x: number;
