@@ -1,5 +1,5 @@
 import type { MoveIntent } from '@shared/lib/input';
-import { nearestWalkableCell, type WalkGrid } from './walk-grid';
+import { nearestWalkableCell, type WalkGrid } from '@shared/lib/walk-grid';
 import { NPC_INTERACTION_DISTANCE, type PlazaNpc } from './npc-registry';
 
 /** 廣場可移動範圍半徑（世界單位）。來源：`y$=1024`。 */

@@ -51,7 +51,10 @@ import {
 } from '../model/plaza-camera';
 import { resolvePlazaShortcut } from '../model/plaza-shortcuts';
 import { canSkipStory } from '../model/story-skip.rules';
-import { plazaRoToWorld, TownEngine } from '../model/town-engine';
+import { advanceClickPath, computeClickPath, computeClickTarget, stepMouseFollow } from '../model/click-move';
+import { plazaRoToWorld, PLAZA_MOVE_RADIUS, TownEngine, type PlazaPoint } from '../model/town-engine';
+import type { WalkGrid } from '@shared/lib/walk-grid';
+import { NPC_INTERACTION_DISTANCE } from '../model/npc-registry';
 import { PlazaScene, directionFromMove } from '../lib/plaza-scene';
 import { PlazaHudComponent } from './plaza-hud.component';
 import { ArmoryDialogComponent } from './armory-dialog.component';
@@ -83,6 +86,8 @@ const NPC_WINDOWS = {
 type TownWindow = (typeof NPC_WINDOWS)[keyof typeof NPC_WINDOWS] | 'character' | 'options' | 'suspended' | 'skip-story';
 
 const PLAYER_SPEED = 320;
+/** 原作 `mN=.12`：按住滑鼠左鍵重新取點的間隔（秒）。 */
+const MOUSE_FOLLOW_INTERVAL = 0.12;
 
 /** 普隆德拉廣場頁面（路由 'town'）。 */
 /** 原作 `Gt.fail` 的載入失敗訊息 key。 */
@@ -348,6 +353,13 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private lastTime = 0;
   private moving = false;
   private facing = 4;
+  private walkGrid: WalkGrid | null = null;
+  private clickPath: PlazaPoint[] | null = null;
+  private clickTalkToId: string | null = null;
+  private mouseX = 0;
+  private mouseY = 0;
+  private mouseHold = false;
+  private mouseFollowAccum = 0;
 
   async ngAfterViewInit(): Promise<void> {
     const character = this.activeCharacter();
@@ -381,6 +393,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.input = new InputRouter(canvas, { gamepadEnabled: true });
     this.input.attach();
     this.bindResize(canvas);
+    this.bindMouseClick(canvas);
 
     void this.scene.ready
       .then(() => this.snapWalkGrid())
@@ -642,6 +655,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   private openWindow(window: TownWindow): void {
     this.activeWindow.set(window);
+    this.mouseHold = false;
     this.input?.detach();
     const dialog = this.dialogRef?.nativeElement;
     if (!dialog || dialog.open) return;
@@ -664,6 +678,60 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  /** 原作 `qT`：滑鼠左鍵點擊移動；按住時每 0.12s（`mN=.12`）重新取點，放開停止。 */
+  private bindMouseClick(canvas: HTMLCanvasElement): void {
+    const rect = () => canvas.getBoundingClientRect();
+    const onPointerDown = (event: PointerEvent): void => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      if (this.isDialogOpen()) return;
+      const r = rect();
+      this.mouseX = event.clientX - r.left;
+      this.mouseY = event.clientY - r.top;
+      this.mouseHold = true;
+      this.mouseFollowAccum = 0;
+      this.pickToMove();
+    };
+    const onPointerMove = (event: PointerEvent): void => {
+      if (event.pointerType !== 'mouse') return;
+      const r = rect();
+      this.mouseX = event.clientX - r.left;
+      this.mouseY = event.clientY - r.top;
+    };
+    const onPointerUp = (event: PointerEvent): void => {
+      if (event.button === 0) this.mouseHold = false;
+    };
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    this.cameraCleanups.push(() => {
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+    });
+  }
+
+  /** 依目前滑鼠位置拾取地面點並 moveTo。 */
+  private pickToMove(): void {
+    const ground = this.scene?.pickGround(this.mouseX, this.mouseY);
+    if (ground) this.moveTo(ground.x, ground.y);
+  }
+
+  /** 原作廣場 `moveTo`：點地面走過去、點 NPC（<60px）走過去交談。 */
+  private moveTo(x: number, y: number): void {
+    if (this.isDialogOpen() || !this.engine) return;
+    const { target, talkToId } = computeClickTarget({
+      click: { x, y },
+      player: this.player,
+      npcs: this.engine.npcWorlds,
+      center: this.engine.centerPoint,
+      radius: PLAZA_MOVE_RADIUS,
+      npcTalkDistance: NPC_INTERACTION_DISTANCE,
+      grid: this.walkGrid,
+    });
+    this.clickPath = computeClickPath(this.walkGrid, this.player, target);
+    this.clickTalkToId = this.clickPath ? talkToId : null;
+  }
+
   private async snapWalkGrid(): Promise<void> {
     if (!this.engine) return;
     const response = await fetch('assets/maps/prontera_plaza/walk.bin', { signal: this.walkGridLoad.signal });
@@ -671,6 +739,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     const mask = new Uint8Array(await response.arrayBuffer());
     if (!this.engine) return;
     const grid = { width: 128, height: 128, cellSize: 32, mask };
+    this.walkGrid = grid;
     this.engine.snapToWalkable(grid);
     this.scene?.syncNpcPositions(this.engine.npcWorlds);
     const snapped = this.engine.snapPoint(grid, this.player.x, this.player.y);
@@ -695,10 +764,46 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       this.camera = stepPlazaCamera(this.camera, dtSec);
       return;
     }
+    if (this.mouseHold) {
+      const follow = stepMouseFollow(this.mouseFollowAccum, dtSec, MOUSE_FOLLOW_INTERVAL);
+      this.mouseFollowAccum = follow.accum;
+      if (follow.refire) this.pickToMove();
+    }
     const worldMove = rotateMoveByYaw(intent.move.x, intent.move.y, this.camera.yaw);
-    this.moving = worldMove.x !== 0 || worldMove.y !== 0;
-    if (this.moving) this.facing = directionFromMove(worldMove.x, worldMove.y);
-    this.player = engine.step(this.player, worldMove, PLAYER_SPEED, dtSec);
+    if (worldMove.x !== 0 || worldMove.y !== 0) {
+      // 鍵盤／搖桿取消點擊移動（原作 h>0||f>0 → movePath=null, talkTo=null）。
+      this.clickPath = null;
+      this.clickTalkToId = null;
+      this.moving = true;
+      this.facing = directionFromMove(worldMove.x, worldMove.y);
+      this.player = engine.step(this.player, worldMove, PLAYER_SPEED, dtSec);
+    } else if (this.clickPath) {
+      const advanced = advanceClickPath(this.player, this.clickPath);
+      this.clickPath = advanced.waypoints;
+      if (advanced.arrived) {
+        const talkTo = this.clickTalkToId;
+        this.clickPath = null;
+        this.clickTalkToId = null;
+        this.moving = false;
+        if (talkTo) {
+          this.zone.run(() => {
+            this.audio.playUi();
+            this.interactNpc(talkTo);
+          });
+        }
+      } else {
+        const waypoint = this.clickPath[0];
+        const dx = waypoint.x - this.player.x;
+        const dy = waypoint.y - this.player.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const move = { x: dx / dist, y: dy / dist };
+        this.moving = true;
+        this.facing = directionFromMove(move.x, move.y);
+        this.player = engine.step(this.player, move, PLAYER_SPEED, dtSec);
+      }
+    } else {
+      this.moving = false;
+    }
     const axisYaw = intent.camera.rotateAxis * dtSec * PLAZA_CAMERA.yawKeySpeed;
     const deltaYaw = intent.camera.rotateDelta;
     if (axisYaw !== 0 || deltaYaw !== 0) {

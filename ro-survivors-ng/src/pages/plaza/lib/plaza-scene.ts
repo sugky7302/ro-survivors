@@ -184,6 +184,20 @@ export class PlazaScene {
     return this.terrain?.isWalkable(x, y) ?? true;
   }
 
+  /** 螢幕像素 → 地面世界點（原作 world3d.pickGround：射線交 y=0 平面）。 */
+  pickGround(screenX: number, screenY: number): { x: number; y: number } | null {
+    if (this.disposed) return null;
+    const cam = this.world.cameraRef;
+    const ndcX = (screenX / Math.max(1, this.viewportWidth)) * 2 - 1;
+    const ndcY = -(screenY / Math.max(1, this.viewportHeight)) * 2 + 1;
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
+    const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const hit = new THREE.Vector3();
+    if (!raycaster.ray.intersectPlane(ground, hit)) return null;
+    return { x: hit.x, y: hit.z };
+  }
+
   /** 依玩家位置、原作廣場鏡頭與動作渲染一幀。 */
   render(
     player: PlazaPoint,
