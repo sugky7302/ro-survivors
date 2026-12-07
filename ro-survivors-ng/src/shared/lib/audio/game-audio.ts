@@ -154,6 +154,37 @@ export class GameAudio {
     source.start();
   }
 
+  /**
+   * Short UI click tick, synthesized like the original `tick()`:
+   * a sine that falls from 820 Hz to 520 Hz in 40 ms, gain peak 0.12, on the ui group.
+   */
+  tick(): void {
+    if (this.disposed || this.muted || groupVolume(this.config, 'ui') <= 0) return;
+    if (globalThis.navigator?.userActivation?.hasBeenActive === false) return;
+    this.unlock();
+    const ctx = this.ctx;
+    const output = this.gains.get('ui');
+    if (!ctx || !output) return;
+    const play = () => {
+      if (this.disposed || this.muted || ctx.state !== 'running') return;
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(820, t);
+      osc.frequency.exponentialRampToValueAtTime(520, t + 0.04);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(1e-4, t);
+      gain.gain.exponentialRampToValueAtTime(0.12, t + 0.002);
+      gain.gain.exponentialRampToValueAtTime(1e-4, t + 0.045);
+      osc.connect(gain);
+      gain.connect(output);
+      osc.start(t);
+      osc.stop(t + 0.06);
+    };
+    if (this.resumePending) void this.resumePending.then(play);
+    else play();
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;

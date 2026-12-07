@@ -3,6 +3,8 @@ import { PlayerPreferencesRepository } from '@entities/player-settings';
 import { GameAudio, type BgmId } from '@shared/lib/audio';
 
 const UI_SOUND = 'assets/sounds/ef_coin.wav';
+const CLICK_TICK_TARGETS = 'button, .ro-btn, [role="tab"], input[type="checkbox"], input[type="radio"], select';
+const CLICK_TICK_EXCLUDED = '#touch-ui, #skillbar, [data-nosound]';
 
 @Injectable({ providedIn: 'root' })
 export class MenuAudio {
@@ -30,8 +32,14 @@ export class MenuAudio {
       }
     };
     document.addEventListener('pointerdown', unlock, options);
-    // The original plays UI sounds only on specific actions, never on every button click.
-    document.addEventListener('click', unlock, { ...options, capture: true });
+    // The original plays a synthesized tick on every enabled button click (soul_linker `pD`/`fD`).
+    document.addEventListener('click', (event) => {
+      unlock();
+      const target = event.target;
+      const control = target instanceof Element ? target.closest(CLICK_TICK_TARGETS) : null;
+      if (!control || control.closest(CLICK_TICK_EXCLUDED) || (control as HTMLButtonElement).disabled) return;
+      this.audio.tick();
+    }, { ...options, capture: true });
     document.addEventListener('keydown', (event) => {
       unlock();
       const target = event.target;
