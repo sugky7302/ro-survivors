@@ -1,5 +1,5 @@
 import { planMonsterSplit } from '@entities/monster';
-import type { BattleBossArea, BattleEvent, BattleMapBounds, BattleMonsterState } from '../battle-state';
+import type { BattleBossArea, BattleBossZone, BattleEvent, BattleMapBounds, BattleMonsterState } from '../battle-state';
 import { createMulberry32 } from '../deterministic-rng';
 import { nearestWalkablePoint } from '../nearest-walkable';
 import type { RuntimeMonster } from '../wave-spawner';
@@ -12,6 +12,7 @@ interface BossAttackHost {
   readonly gcdMultiplier: number;
   readonly cadence: number;
   readonly allowSummons: boolean;
+  readonly allowFieldOnlyAttacks?: boolean;
   target(): Point | undefined;
   hurt(damage: number): void;
   emit(event: BattleEvent): void;
@@ -24,7 +25,9 @@ type Warning = BattleBossArea & {
   readonly totalMs: number;
   readonly fx: string;
 };
-type BossView = Pick<BattleMonsterState, 'bossTelegraphs' | 'bossElevation' | 'bossAttackAnimMs'>;
+type BossView = Pick<BattleMonsterState, 'bossTelegraphs' | 'bossZones' | 'bossBurrowed' | 'bossOpacity'
+  | 'bossGuardMs' | 'bossGuardHitMs' | 'bossElevation' | 'bossAttackAnimMs'>;
+type Zone = Omit<BattleBossZone, 'remainingMs'> & { readonly endsAt: number };
 type ScheduledAction = { readonly at: number; readonly run: () => void };
 type Motion = {
   readonly from: Point;
@@ -39,10 +42,13 @@ interface Brain {
   readonly readyAt: number[];
   readonly pending: ScheduledAction[];
   readonly warnings: Warning[];
+  readonly zones: Zone[];
   globalReadyAt: number;
   lockedUntil: number;
   animStart: number;
   motion?: Motion;
+  burrow?: { readonly until: number; readonly start: number; readonly sinkMs: number };
+  guard?: { readonly until: number; readonly reduction: number; lastHit: number };
   elevation: number;
 }
 
@@ -94,16 +100,38 @@ export class BossAttackController {
     this.brains.delete(monster);
   }
 
+  isBurrowed(monster: RuntimeMonster, now: number): boolean {
+    return (this.brains.get(monster)?.burrow?.until ?? 0) > now;
+  }
+
+  guardReduction(monster: RuntimeMonster, now: number): number {
+    const guard = this.brains.get(monster)?.guard;
+    return guard && guard.until > now ? guard.reduction : 0;
+  }
+
+  markGuardHit(monster: RuntimeMonster, now: number): void {
+    const guard = this.brains.get(monster)?.guard;
+    if (guard && guard.until > now) guard.lastHit = now;
+  }
+
   view(monster: RuntimeMonster, now: number): BossView | undefined {
     const brain = this.brains.get(monster);
     if (monster.dead || !brain) return undefined;
     const animMs = now - brain.animStart;
+    const burrow = brain.burrow;
+    const sunk = burrow ? Math.min(1, (now - burrow.start) / burrow.sinkMs) : 0;
+    const guardMs = Math.max(0, (brain.guard?.until ?? 0) - now);
     return {
       bossTelegraphs: brain.warnings.map(({ endsAt, ...warning }) => ({
         ...warning,
         remainingMs: Math.max(0, endsAt - now),
       })),
-      bossElevation: brain.elevation,
+      bossZones: brain.zones.map(({ endsAt, ...zone }) => ({ ...zone, remainingMs: Math.max(0, endsAt - now) })),
+      bossBurrowed: this.isBurrowed(monster, now),
+      bossOpacity: 1 - sunk,
+      bossElevation: brain.elevation - sunk * 34,
+      bossGuardMs: guardMs,
+      bossGuardHitMs: guardMs > 0 && brain.guard ? Math.max(0, 220 - (now - brain.guard.lastHit)) : 0,
       bossAttackAnimMs: animMs < 500 ? animMs : undefined,
     };
   }
@@ -118,7 +146,8 @@ export class BossAttackController {
     const now = host.nowMs;
     let brain = this.brains.get(monster);
     if (!brain) {
-      const attacks = bossAttackDefinitions(monster.defId).filter((attack) => host.allowSummons || !attack.summon);
+      const attacks = bossAttackDefinitions(monster.defId).filter((attack) =>
+        (host.allowSummons || !attack.summon) && (host.allowFieldOnlyAttacks !== false || !attack.fieldOnly));
       if (!attacks.length) return false;
       const born = Math.min(now, monster.bornAtSec * 1000);
       brain = {
@@ -126,6 +155,7 @@ export class BossAttackController {
         readyAt: attacks.map(() => born + this.rng() * 3000),
         pending: [],
         warnings: [],
+        zones: [],
         globalReadyAt: born + 2500,
         lockedUntil: 0,
         animStart: -Infinity,
@@ -191,6 +221,11 @@ export class BossAttackController {
       });
       brain.pending.sort((first, second) => first.at - second.at);
     };
+    const hitArea = (area: BattleBossArea, multiplier: number) => {
+      const player = host.target();
+      if (player && isInsideBossArea(area, player.x, player.y)) host.hurt(monster.damage * multiplier);
+    };
+    const areaEffect: BossCast['areaEffect'] = (area, style) => host.emit({ type: 'boss_area_fx', area, style });
     const cast: BossCast = {
       rng,
       origin: () => ({ x: monster.x, y: monster.y }),
@@ -207,16 +242,38 @@ export class BossAttackController {
           const index = brain.warnings.findIndex((warning) => warning.id === id);
           brain.warnings.splice(index, 1);
           if (onImpact) onImpact();
-          const player = host.target();
-          if (impact?.areaFx) host.emit({ type: 'boss_area_fx', area, style: impact.areaFx });
+          if (impact?.areaFx) areaEffect(area, impact.areaFx);
           if (impact) effect(area, area.radius, impact);
-          if (player && isInsideBossArea(area, player.x, player.y)) host.hurt(monster.damage * multiplier);
+          hitArea(area, multiplier);
         });
       },
       move: (from, to, delayMs, durationMs, kind) => {
         brain.motion = { from, to, start: at + delayMs, end: at + delayMs + durationMs, kind };
       },
+      burrow: (durationMs, sinkMs) => { brain.burrow = { until: at + durationMs, start: at, sinkMs }; },
+      surface: (target, sinkMs) => {
+        const point = clampToMap(host.bounds, target);
+        monster.x = point.x;
+        monster.y = point.y;
+        brain.burrow = sinkMs !== undefined && brain.burrow
+          ? { ...brain.burrow, start: at, sinkMs }
+          : undefined;
+      },
+      guard: (durationMs, reduction) => {
+        brain.guard = durationMs > 0 ? { until: at + durationMs, reduction, lastHit: -Infinity } : undefined;
+      },
       effect,
+      areaEffect,
+      persist: (area, durationMs, intervalMs, damage, style) => {
+        const id = this.nextWarning++;
+        brain.zones.push({ ...area, id, style, totalMs: durationMs, endsAt: at + durationMs });
+        for (let ms = intervalMs; ms <= durationMs; ms += intervalMs) {
+          schedule(ms, () => hitArea(area, damage));
+        }
+        schedule(durationMs, () => {
+          brain.zones.splice(brain.zones.findIndex((zone) => zone.id === id), 1);
+        });
+      },
       bubble: (from, to, radius, durationMs) => {
         host.emit({ type: 'boss_bubble', ...from, targetX: to.x, targetY: to.y, radius, durationMs });
       },

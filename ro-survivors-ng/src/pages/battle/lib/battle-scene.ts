@@ -30,6 +30,7 @@ import type {
   BattleAttackTelegraph,
   BattleBossArea,
   BattleBossAttackTelegraph,
+  BattleBossZone,
   BattleEvent,
   BattleMonsterState,
   BattlePickupState,
@@ -210,6 +211,9 @@ const BOSS_AREA_FX = {
   wave: { color: 0x91deff, durationMs: 800 },
   sound: { color: 0xfff1c8, durationMs: 420 },
   slash: { color: 0xffe6d0, durationMs: 320 },
+  gold: { color: 0xffcc68, durationMs: 700 },
+  gold_drop: { color: 0xffe5a3, durationMs: 520 },
+  gold_dash: { color: 0xe6b83e, durationMs: 900 },
 } as const;
 
 type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'> & {
@@ -623,7 +627,9 @@ export class BattleScene {
       const scale = monsterScale(monster);
       billboard.object3d.scale.setScalar(scale);
       billboard.faceCamera(this.world.cameraRef);
-      (billboard.object3d.material as THREE.MeshBasicMaterial).color.setHex(hitFlashColor(monster.hitFlashMs));
+      const material = billboard.object3d.material as THREE.MeshBasicMaterial;
+      material.color.setHex(hitFlashColor(monster.hitFlashMs));
+      material.opacity = monster.bossOpacity ?? 1;
     }
     for (const [id, billboard] of this.monsterBillboards) {
       if (!seen.has(id)) {
@@ -768,6 +774,16 @@ export class BattleScene {
         seen.add(key);
         this.renderTelegraph(key, warning, warning);
       }
+      for (const zone of monster.bossZones ?? []) {
+        const key = `boss-zone:${zone.id}`;
+        seen.add(key);
+        this.renderBossZone(key, zone);
+      }
+      if ((monster.bossGuardMs ?? 0) > 0) {
+        const key = `boss-guard:${monster.id}`;
+        seen.add(key);
+        this.renderBossGuard(key, monster);
+      }
     }
     for (const [id, mesh] of this.telegraphMeshes) {
       if (!seen.has(id)) {
@@ -777,6 +793,38 @@ export class BattleScene {
         this.telegraphMeshes.delete(id);
       }
     }
+  }
+
+  private renderBossZone(key: string, zone: BattleBossZone): void {
+    const area = { ...zone, kind: 'circle' } as const;
+    let mesh = this.telegraphMeshes.get(key);
+    if (!mesh) {
+      mesh = new THREE.Mesh(bossAreaGeometry(area), new THREE.MeshBasicMaterial({
+        color: 0x59e533, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+      }));
+      this.telegraphMeshes.set(key, mesh);
+      this.world.sceneRef.add(mesh);
+    }
+    const fadeIn = (zone.totalMs - zone.remainingMs) / 200;
+    const fadeOut = zone.remainingMs / (zone.totalMs * 0.15);
+    this.placeBossArea(mesh, area, 2);
+    mesh.material.opacity = 0.55 * Math.min(1, fadeIn, fadeOut) * this.fxOpacity;
+  }
+
+  private renderBossGuard(key: string, monster: BattleMonsterState): void {
+    const radius = monster.radius * 1.9;
+    let mesh = this.telegraphMeshes.get(key);
+    if (!mesh) {
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 12), new THREE.MeshBasicMaterial({
+        color: 0xffca45, transparent: true, depthWrite: false,
+      }));
+      this.telegraphMeshes.set(key, mesh);
+      this.world.sceneRef.add(mesh);
+    }
+    const ground = this.terrain?.heightAt(monster.x, monster.y) ?? 0;
+    mesh.position.set(monster.x, ground + radius * 0.55, monster.y);
+    const hit = (monster.bossGuardHitMs ?? 0) / 220;
+    mesh.material.opacity = (0.2 + 0.35 * hit) * this.fxOpacity;
   }
 
   private renderTelegraph(id: number | string, warning: BattleAttackTelegraph, boss?: BattleBossAttackTelegraph): void {

@@ -252,7 +252,12 @@ export type BattleBossArea = Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius'> &
 
 export type BattleBossAttackTelegraph = BattleBossArea & BattleAttackTelegraph & { readonly id: number };
 
-export type BattleBossAreaFx = 'wave' | 'sound' | 'slash';
+export type BattleBossAreaFx = 'wave' | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash';
+
+export interface BattleBossZone extends Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius' | 'totalMs' | 'remainingMs'> {
+  readonly id: number;
+  readonly style: 'poison';
+}
 
 /** 場上怪物實例狀態 */
 export interface BattleMonsterState {
@@ -279,6 +284,11 @@ export interface BattleMonsterState {
   readonly attackCooldownMs: number;
   readonly telegraph?: BattleAttackTelegraph;
   readonly bossTelegraphs?: readonly BattleBossAttackTelegraph[];
+  readonly bossZones?: readonly BattleBossZone[];
+  readonly bossBurrowed?: boolean;
+  readonly bossOpacity?: number;
+  readonly bossGuardMs?: number;
+  readonly bossGuardHitMs?: number;
   readonly bossElevation?: number;
   readonly bossAttackAnimMs?: number;
   readonly statuses: BattleMonsterStatuses;

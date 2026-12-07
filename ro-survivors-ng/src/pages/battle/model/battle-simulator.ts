@@ -750,6 +750,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         buffs: buffSnap,
         monsterIsBoss: m.tier !== 'normal',
         easyMode,
+        holdDots: this.bossAttacks.isBurrowed(m, this.elapsedMs),
         rng: this.rng,
       });
       for (const tick of dotTicks) {
@@ -795,6 +796,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         cadence: !this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1
           ? T3_BOSS_UP.cadence : 1,
         allowSummons: !this.endless || monster.tier !== 'mvp',
+        allowFieldOnlyAttacks: !this.endless,
         target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
         hurt: (damage) => this.hurtPlayer(damage, monster, false),
         emit: (event) => this.events.push(event),
@@ -2056,7 +2058,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       readBuff: (id) => this.buffs.find((buff) => buff.id === id)?.value ?? 0,
       spendBuff: (id) => this.spendBuff(id),
       findEnemyById: (id) => {
-        const monster = this.monsters.find((entry) => entry.id === id && !entry.dead);
+        const monster = this.monsters.find((entry) => entry.id === id && this.canTargetMonster(entry));
         return monster ? this.toSkillTargetRef(monster) : null;
       },
       findNearestEnemy: (maxRange) => this.findNearestEnemies(1, maxRange)[0] ?? null,
@@ -2065,7 +2067,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       findRandomEnemies: (count, maxRange) => this.findRandomEnemies(count, maxRange),
 
       dealDirectDamage: (params) => {
-        const target = this.monsters.find((m) => m.id === params.targetId && !m.dead);
+        const target = this.monsters.find((m) => m.id === params.targetId && this.canTargetMonster(m));
         if (!target) return;
         if (params.finalDamage) {
           if (params.hitFlags) this.applyDeityStatus(target.id, params.skillId, params.hitFlags, params.fromX, params.fromY);
@@ -2517,7 +2519,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       rng: this.rng,
       findEnemiesInRadius: (x, y, radius) =>
         this.monsters
-          .filter((m) => !m.dead && Math.hypot(m.x - x, m.y - y) <= radius + m.radius)
+          .filter((m) => this.canTargetMonster(m) && Math.hypot(m.x - x, m.y - y) <= radius + m.radius)
           .map((m) => this.toHitHookTarget(m)),
       dealFlatDamage: (p) => {
         const target = this.monsters.find((m) => m.id === p.targetId && !m.dead);
@@ -2675,7 +2677,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const rSq = maxRange * maxRange;
     const candidates: Array<{ readonly m: RuntimeMonster; readonly dSq: number }> = [];
     for (const m of this.monsters) {
-      if (m.dead) continue;
+      if (!this.canTargetMonster(m)) continue;
       const dx = m.x - this.playerX;
       const dy = m.y - this.playerY;
       const dSq = dx * dx + dy * dy;
@@ -2688,7 +2690,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private findEnemiesInRadius(x: number, y: number, radius: number): SkillTargetRef[] {
     const out: SkillTargetRef[] = [];
     for (const m of this.monsters) {
-      if (m.dead) continue;
+      if (!this.canTargetMonster(m)) continue;
       const reach = radius + m.radius;
       const dx = m.x - x;
       const dy = m.y - y;
@@ -2702,7 +2704,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private findRandomEnemies(count: number, maxRange: number): SkillTargetRef[] {
     const rSq = maxRange * maxRange;
     const pool = this.monsters.filter((m) => {
-      if (m.dead) return false;
+      if (!this.canTargetMonster(m)) return false;
       const dx = m.x - this.playerX;
       const dy = m.y - this.playerY;
       return dx * dx + dy * dy <= rSq;
@@ -2713,6 +2715,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       out.push(this.toSkillTargetRef(pool[idx]!));
     }
     return out;
+  }
+
+  private canTargetMonster(monster: RuntimeMonster): boolean {
+    return !monster.dead && !this.bossAttacks.isBurrowed(monster, this.elapsedMs);
   }
 
   private spawnMonsterMinion(defId: string, x: number, y: number, hpMult: number): void {
@@ -2808,7 +2814,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     readonly fromY: number;
   }): void {
     const { monster } = params;
-    if (monster.dead) return;
+    if (!this.canTargetMonster(monster)) return;
+    const guardReduction = this.bossAttacks.guardReduction(monster, this.elapsedMs);
 
     const buffs = this.getBuffSnapshot();
     const lowHp = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk);
@@ -2842,7 +2849,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stats: this.stats,
       derived: this.derived,
       buffs,
-      talentDamageMult: talentDamageMult * (1 + zenyBonus),
+      talentDamageMult: talentDamageMult * (1 + zenyBonus) * (1 - guardReduction),
       playerJobId: this.config.character.job,
       lowHp,
       playerStill: this.stillTimeSec > STILL_THRESHOLD_SEC,
@@ -2856,6 +2863,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     });
 
     if (result.amount <= 0) return;
+    if (guardReduction > 0) this.bossAttacks.markGuardHit(monster, this.elapsedMs);
 
     const zenyMark = params.hitFlags?.['zenyMark'];
     if (typeof zenyMark === 'number' && zenyMark > 0 && this.deityRankFor('zeny_rain') > 0) {
@@ -2935,7 +2943,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       undefined, 'Rayo (Deity)');
     for (let jump = 1; jump <= 4; jump++) {
       const next = this.monsters
-        .filter((monster) => !monster.dead && !visited.has(monster.id) &&
+        .filter((monster) => this.canTargetMonster(monster) && !visited.has(monster.id) &&
           Math.hypot(monster.x - center.x, monster.y - center.y) < 180)
         .sort((a, b) => Math.hypot(a.x - center.x, a.y - center.y) - Math.hypot(b.x - center.x, b.y - center.y))[0];
       if (!next) break;
@@ -2956,7 +2964,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     status?: 'poison' | 'burn' | 'bleed',
     part?: string,
   ): void {
-    if (monster.dead || amount <= 0) return;
+    if (!this.canTargetMonster(monster) || amount <= 0) return;
     const clampedDamage = Math.min(monster.hp, amount);
     monster.hp -= amount;
     monster.hitFlashMs = 120;
@@ -3187,7 +3195,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       // 玩家投射物碰撞怪物
       let consumed = false;
       for (const m of this.monsters) {
-        if (m.dead || p.hitIds.has(m.id)) continue;
+        if (!this.canTargetMonster(m) || p.hitIds.has(m.id)) continue;
         const reach = p.radius + m.radius;
         const dx = m.x - p.x;
         const dy = m.y - p.y;

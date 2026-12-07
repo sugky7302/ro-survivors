@@ -635,6 +635,7 @@ export function tickMonsterStatuses(params: {
   readonly buffs: ActiveBuffSnapshot;
   readonly monsterIsBoss: boolean;
   readonly easyMode: boolean;
+  readonly holdDots?: boolean;
   readonly rng: () => number;
 }): DotTickDamage[] {
   const { statuses, dtMs, stats, derived, buffs, monsterIsBoss, easyMode, rng } = params;
@@ -667,6 +668,8 @@ export function tickMonsterStatuses(params: {
   if (statuses.detectMarkMs <= 0) statuses.detectMarkValue = 0;
   statuses.vendMarkMs = Math.max(0, statuses.vendMarkMs - dtMs);
   statuses.zenyMarkMs = Math.max(0, statuses.zenyMarkMs - dtMs);
+
+  if (params.holdDots) return ticks;
 
   // 1. 中毒 DoT
   if (statuses.poisonMs > 0) {

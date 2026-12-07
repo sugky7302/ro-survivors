@@ -1,5 +1,5 @@
 import { MONSTER_SUMMON_SPECS, type MonsterSummonSpec } from '@entities/monster';
-import type { BattleBossArea, BattleBossAreaFx } from '../battle-state';
+import type { BattleBossArea, BattleBossAreaFx, BattleBossZone } from '../battle-state';
 
 export interface Point {
   readonly x: number;
@@ -27,12 +27,18 @@ export interface BossCast {
   at(delayMs: number, action: () => void): void;
   warn(area: BattleBossArea, windupMs: number, multiplier: number, impact?: AreaImpact, onImpact?: () => void): void;
   move(from: Point, to: Point, delayMs: number, durationMs: number, kind: 'jump' | 'dash'): void;
+  burrow(durationMs: number, sinkMs: number): void;
+  surface(point: Point, sinkMs?: number): void;
+  guard(durationMs: number, reduction: number): void;
   effect(point: Point, radius: number, impact: Impact): void;
+  areaEffect(area: BattleBossArea, style: BattleBossAreaFx): void;
+  persist(area: CircleArea, durationMs: number, intervalMs: number, damage: number, style: BattleBossZone['style']): void;
   bubble(from: Point, to: Point, radius: number, durationMs: number): void;
   summon(spec: MonsterSummonSpec): void;
 }
 
 type Factory = (cast: BossCast) => number;
+type CircleArea = Extract<BattleBossArea, { kind: 'circle' }>;
 
 export interface BossAttack {
   readonly nameKey: string;
@@ -40,6 +46,7 @@ export interface BossAttack {
   readonly range: number;
   readonly run: Factory;
   readonly summon?: boolean;
+  readonly fieldOnly?: boolean;
 }
 
 const DUST = { fx: 'str_dust', sound: 'hammerfall', volume: 0.4, limit: 3 } satisfies Impact;
@@ -53,6 +60,16 @@ const WAVE = {
 
 function dustImpact(radius: number): Impact {
   return { ...DUST, shake: { durationMs: 200, magnitude: Math.min(7, 2 + radius / 40) } };
+}
+
+function goldBurst(cast: BossCast, point: Point, radius: number, audible = true): void {
+  cast.areaEffect({ kind: 'circle', ...point, radius }, 'gold');
+  if (audible) {
+    cast.effect(point, radius, {
+      sound: 'ef_coin', volume: 0.4, limit: 4,
+      shake: { durationMs: 200, magnitude: Math.min(6, 2 + radius / 50) },
+    });
+  }
 }
 
 // 原作 qf 取每個 sprite 的 attack 動作中第一個音效。
@@ -103,7 +120,7 @@ function jump(radius: number, windupMs: number, damage: number, impact: Impact):
   };
 }
 
-function lineCharge(length: number, width: number, windupMs: number, damage: number): Factory {
+function lineCharge(length: number, width: number, windupMs: number, damage: number, material: 'dust' | 'gold' = 'dust'): Factory {
   return (cast) => {
     const origin = cast.origin();
     const aim = cast.aim();
@@ -111,13 +128,20 @@ function lineCharge(length: number, width: number, windupMs: number, damage: num
     const travelMs = 280;
     const destination = { x: origin.x + Math.cos(angle) * length, y: origin.y + Math.sin(angle) * length };
     cast.face(aim);
-    cast.warn({ kind: 'line', ...origin, angle, radius: length, width }, windupMs, damage, undefined, () => {
+    const area = { kind: 'line', ...origin, angle, radius: length, width } as const;
+    cast.warn(area, windupMs, damage, undefined, () => {
       cast.attack();
       cast.move(origin, destination, 0, travelMs, 'dash');
+      if (material === 'gold') cast.areaEffect(area, 'gold_dash');
       const count = Math.max(2, Math.round(length / (width * 1.6)));
       for (let i = 0; i < count; i++) {
-        const dust = i === 0 ? dustImpact(width / 2) : { fx: DUST.fx };
-        cast.at((i + 0.5) / count * travelMs, () => cast.effect(cast.origin(), width / 2, dust));
+        cast.at((i + 0.5) / count * travelMs, () => {
+          if (material === 'gold') {
+            goldBurst(cast, cast.origin(), width / 2, i === 0);
+          } else {
+            cast.effect(cast.origin(), width / 2, i === 0 ? dustImpact(width / 2) : { fx: DUST.fx });
+          }
+        });
       }
     });
     return windupMs + travelMs + 200;
@@ -126,7 +150,8 @@ function lineCharge(length: number, width: number, windupMs: number, damage: num
 
 function fallingCircles(
   count: number, radius: number, windupMs: number, intervalMs: number,
-  spread: number, damage: number, impact: Impact,
+  spread: number, damage: number, impact?: Impact,
+  onImpact?: (cast: BossCast, area: CircleArea, index: number) => void,
 ): Factory {
   return (cast) => {
     cast.attack();
@@ -135,12 +160,13 @@ function fallingCircles(
         const aim = cast.aim();
         const angle = cast.rng() * Math.PI * 2;
         const offset = i === 0 ? 0 : cast.rng() * spread;
-        cast.warn({
+        const area: CircleArea = {
           kind: 'circle',
           x: aim.x + Math.cos(angle) * offset,
           y: aim.y + Math.sin(angle) * offset,
           radius,
-        }, windupMs, damage, impact);
+        };
+        cast.warn(area, windupMs, damage, impact, onImpact && (() => onImpact(cast, area, i)));
       });
     }
     return 900;
@@ -208,6 +234,97 @@ function ringWaves(radii: readonly number[], intervalMs: number, windupMs: numbe
   };
 }
 
+const bite = cone(200, 0.5, 700, 1.5, { areaFx: 'slash' });
+
+const sewerPlague = fallingCircles(4, 75, 1000, 350, 160, 1.4, undefined, (cast, area, index) => {
+  cast.areaEffect(area, 'wave');
+  if (index === 0) cast.effect(area, area.radius, { sound: WATER.sound, volume: WATER.volume, limit: WATER.limit });
+  cast.persist(area, 6000, 500, 0.3, 'poison');
+});
+
+/** 原作 xp。每次從地下出現前重新鎖定玩家位置。 */
+function excavation(count: number, radius: number, windupMs: number, damage: number, gold: boolean): Factory {
+  return (cast) => {
+    const sinkMs = 450;
+    const resinkMs = 250;
+    const durationMs = sinkMs + count * (windupMs + resinkMs);
+    cast.burrow(durationMs, sinkMs);
+    cast.effect(cast.origin(), 70, { fx: DUST.fx, sound: 'hammerfall', volume: 0.35, limit: 2 });
+    for (let index = 0; index < count; index++) {
+      cast.at(sinkMs + index * (windupMs + resinkMs), () => {
+        const area: CircleArea = { kind: 'circle', ...cast.aim(), radius };
+        if (gold) cast.at(Math.max(0, windupMs - 520), () => cast.areaEffect(area, 'gold_drop'));
+        cast.warn(area, windupMs, damage, undefined, () => {
+          cast.surface(area, index + 1 < count ? resinkMs : undefined);
+          cast.attack();
+          if (gold) goldBurst(cast, area, radius);
+          cast.effect(area, radius * 0.8, gold ? { fx: DUST.fx } : dustImpact(radius * 0.8));
+        });
+      });
+    }
+    return durationMs + 300;
+  };
+}
+
+/** 原作 bO。蓄力期間減傷 75%，解除後由原地爆發。 */
+function goldShell(cast: BossCast): number {
+  const area = { kind: 'circle', ...cast.origin(), radius: 230 } as const;
+  cast.guard(4500, 0.75);
+  cast.effect(area, area.radius, { sound: 'ef_coin2', volume: 0.5, limit: 2 });
+  cast.warn(area, 4500, 2.6, undefined, () => {
+    cast.guard(0, 0);
+    cast.attack();
+    goldBurst(cast, area, area.radius);
+    cast.effect(area, area.radius, { shake: { durationMs: 350, magnitude: 7 } });
+  });
+  return 4800;
+}
+
+/** 原作 vO。每波交替使用棋盤的奇偶格。 */
+function greed(cast: BossCast): number {
+  const center = cast.aim();
+  const size = 95;
+  const windupMs = 1000;
+  cast.attack();
+  for (let wave = 0; wave < 3; wave++) {
+    cast.at(wave * 1050, () => {
+      let firstTile = true;
+      for (let column = -2; column <= 2; column++) {
+        for (let row = -2; row <= 2; row++) {
+          if ((column + row + 4) % 2 !== wave % 2) continue;
+          const point = { x: center.x + column * size, y: center.y + row * size };
+          const area = { kind: 'line', x: point.x - size / 2, y: point.y, radius: size, width: size, angle: 0 } as const;
+          const audible = firstTile;
+          firstTile = false;
+          cast.at(windupMs - 520, () => cast.areaEffect(area, 'gold_drop'));
+          cast.warn(area, windupMs, 1.6, { areaFx: 'gold' }, () => {
+            if (audible) cast.effect(point, size / 2, {
+              sound: 'ef_coin', volume: 0.5, limit: 3, shake: { durationMs: 150, magnitude: 3 },
+            });
+          });
+        }
+      }
+    });
+  }
+  return 1200;
+}
+
+function goldMandibles(cast: BossCast): number {
+  const origin = cast.origin();
+  const aim = cast.aim();
+  const angle = Math.atan2(aim.y - origin.y, aim.x - origin.x);
+  const radius = 235;
+  const halfAngle = 0.65;
+  const reach = radius * 0.6;
+  cast.face(aim);
+  cast.warn({ kind: 'cone', ...origin, angle, radius, halfAngle }, 900, 2.4, { areaFx: 'gold' }, () => {
+    cast.attack();
+    const point = { x: origin.x + Math.cos(angle) * reach, y: origin.y + Math.sin(angle) * reach };
+    goldBurst(cast, point, Math.max(radius * 0.2, Math.min(radius * 0.4, reach * Math.sin(halfAngle))));
+  });
+  return 1100;
+}
+
 // 原作 Ec。每隻頭目依原作順序登記招式。
 const catalog = new Map<string, BossAttack[]>([
   ['eclipse', [
@@ -236,6 +353,25 @@ const catalog = new Map<string, BossAttack[]>([
     attack('Aplastamiento', 7, 200, circle(160, 1400, 2.4, dustImpact(160))),
     attack('Gran salto', 11, 650, jump(140, 1500, 2.8, dustImpact(140))),
     attack('Ondas de gelatina', 14, 600, ringWaves([160, 320, 480], 1300, 2400, 2.2)),
+  ]],
+  ['tarou_bite', [
+    attack('Mordisco', 5, 220, bite),
+    attack('Carrera rabiosa', 9, 480, repeat(3, 900, lineCharge(420, 80, 800, 1.7))),
+  ]],
+  ['tarou_plague', [
+    attack('Mordisco', 5, 220, bite),
+    attack('Peste de cloaca', 9, 650, sewerPlague),
+  ]],
+  ['tarou_burrow', [
+    attack('Mordisco', 5, 220, bite),
+    { ...attack('Madriguera', 11, 650, excavation(2, 85, 950, 1.8, false)), fieldOnly: true },
+  ]],
+  ['golden_thief_bug', [
+    { ...attack('Excavación dorada', 14, 650, excavation(3, 95, 1100, 2.2, true)), fieldOnly: true },
+    { ...attack('Caparazón de oro', 18, 700, goldShell), fieldOnly: true },
+    attack('Codicia', 13, 650, greed),
+    attack('Embestida dorada', 10, 520, repeat(3, 1250, lineCharge(480, 100, 900, 2, 'gold'))),
+    attack('Mandíbulas de oro', 6, 250, goldMandibles),
   ]],
 ]);
 
