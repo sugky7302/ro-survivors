@@ -72,6 +72,8 @@ import {
   chestCostFormula,
   createBattleSimulator,
   getActiveSkillSpec,
+  towerContinueQueryParams,
+  towerHudScoreText,
   type BattleEndlessState,
   type BattleInitConfig,
   type BattleInput,
@@ -133,7 +135,7 @@ export function bindBattleSceneTranslator(
           <div class="eh-row">
             <strong>{{ 'Piso {n}' | translate: { n: tower.floor } }}</strong>
             <span class="eh-time">{{ formatClock(tower.timeLeftMs) }}</span>
-            <span class="eh-score">{{ 'Puntuación' | translate }} {{ tower.score }}</span>
+            <span class="eh-score">{{ towerScoreText(tower) }}</span>
             @if (!activeReplay()) {
               <button
                 type="button"
@@ -227,6 +229,7 @@ export function bindBattleSceneTranslator(
         (openOptions)="openOptions()"
         (abort)="abortRun()"
         (confirm)="confirmSummary()"
+        (continueFloor)="continueTowerFloor($event)"
       />
       @if (showOptions()) { <app-options (closed)="closeOptions()" /> }
       @if (error(); as message) {
@@ -279,7 +282,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly picker = signal<BattlePickerState | null>(null);
   protected readonly summary = signal<PauseSummaryView | null>(null);
   protected readonly dropRevealView = signal<DropRevealView>({});
-  protected readonly phase = signal<BattlePhase>('running');
+  private static readonly INITIAL_PHASE: BattlePhase = 'running';
+  protected readonly phase = signal<BattlePhase>(BattlePage.INITIAL_PHASE);
   protected readonly error = signal<string | undefined>(undefined);
   protected readonly dialogue = signal<StoryController['dialogue']>(undefined);
   protected readonly quest = signal<(ReturnType<StoryController['objective']> & { arrow?: string }) | undefined>(undefined);
@@ -330,6 +334,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private settlementAttempted = false;
   private readonly runSettleId = globalThis.crypto?.randomUUID?.() ?? `run_${Date.now()}`;
   private destroyed = false;
+  private loadedOnce = false;
+  private querySub: { unsubscribe(): void } | null = null;
   private lastCheckpoint = 0;
   private lastDpsAt = 0;
   private baseInitConfig: BattleInitConfig | null = null;
@@ -353,6 +359,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   async ngAfterViewInit(): Promise<void> {
+    void this.startBattle();
+    this.querySub = this.route.queryParamMap.subscribe((params) => {
+      if (!this.loadedOnce) {
+        this.loadedOnce = true;
+        return;
+      }
+      void this.reloadBattle();
+    });
+  }
+
+  private async startBattle(): Promise<void> {
     try {
       this.showDps.set(this.storage.read(DPS_OPEN_KEY) === '1');
     } catch {
@@ -508,13 +525,69 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.querySub?.unsubscribe();
     this.checkpoint();
+    this.teardownBattle();
+    // 音效播放器跨樓層共用；只在離開頁面時釋放（dispose 後無法再播放）。
+    this.battleSfx.dispose();
+  }
+
+  private teardownBattle(): void {
     this.loop?.stop();
+    this.loop = null;
     this.input?.detach();
+    this.input = null;
     this.scene?.dispose();
+    this.scene = null;
+    this.simulator = null;
+    this.state = null;
+    this.baseInitConfig = null;
+    this.story = undefined;
     this.currentBgm = null;
     this.audio.stop();
-    this.battleSfx.dispose();
+
+    // 每局狀態重置（第二層以後才不會因 settled=true 跳過結算）
+    this.settled = false;
+    this.settlementAttempted = false;
+    this.lastCheckpoint = 0;
+    this.lastDpsAt = 0;
+    this.lastHudAt = 0;
+    this.towerFloorMode = false;
+    this.towerSaveUsedFlag = false;
+    this.replayAcc = 0;
+    this.replayPickCursor = 0;
+    this.recordSeed = 0;
+    this.recordStartedAt = 0;
+    this.recordTick = 0;
+    this.recordRuns = [];
+    this.recordPicks = [];
+    this.replaySaved = false;
+    this.character = undefined;
+
+    this.picker.set(null);
+    this.summary.set(null);
+    this.dropRevealView.set({});
+    this.phase.set(BattlePage.INITIAL_PHASE);
+    this.error.set(undefined);
+    this.dialogue.set(undefined);
+    this.quest.set(undefined);
+    this.failedSettlement.set(false);
+    this.canSuspend.set(false);
+    this.reward.set(null);
+    this.showOptions.set(false);
+    this.endlessView.set(null);
+    this.towerSpeed.set(1);
+    this.activeReplay.set(null);
+    this.replayTick.set(0);
+    this.replayPlaying.set(true);
+    this.replaySpeed.set(1);
+    this.hudView.set({ hp: 0, maxHp: 1, exp: 0, expNext: 1, level: 1, elapsedMs: 0, kills: 0, combo: 0, playerName: '', jobLabel: '', skills: [], banking: false, bankCount: 0, minimap: null });
+    this.dpsView.set({ entries: [], totalDamage: 0 });
+  }
+
+  private async reloadBattle(): Promise<void> {
+    this.teardownBattle();
+    void this.startBattle();
   }
 
   @HostListener('window:pagehide')
@@ -631,6 +704,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected formatClock(ms: number): string {
     const sec = Math.max(0, Math.ceil(ms / 1000));
     return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  }
+
+  /** 原作 HUD 計分板：樓層模式顯示「Por pisos」，否則顯示分數。 */
+  protected towerScoreText(tower: BattleEndlessState): string {
+    const text = towerHudScoreText(tower.floorsNext, tower.score);
+    return text === 'Por pisos' ? this.translate.translate('Por pisos') : `${this.translate.translate('Puntuación')} ${text}`;
   }
 
   protected quotaPct(tower: BattleEndlessState): number {
@@ -1186,6 +1265,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     else if (this.commitResults()) this.backToTown();
   }
 
+  /** 原作 go-floor-next：結算存檔後以同角色、floor=n 重新進入樓層模式。 */
+  protected continueTowerFloor(floor: number): void {
+    if (!this.settled && !this.commitResults()) return;
+    if (!this.characterId) return;
+    void this.router.navigate(['/battle'], {
+      queryParams: towerContinueQueryParams(this.characterId, floor),
+    });
+  }
+
   protected rerollPicker(): void {
     if (!this.simulator) return;
     this.state = this.simulator.rerollPicker();
@@ -1266,6 +1354,19 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       lootCards,
       dps,
       totalDamage,
+      ...(s.endless ? {
+        endless: {
+          floorsNext: s.endless.floorsNext,
+          score: s.endless.score,
+          bestCombo: s.endless.bestCombo,
+          startFloor: s.endless.startFloor,
+          clearedFloors: s.endless.clearedFloors,
+          pointsEarned: s.endless.pointsEarned,
+          freePoints: (this.baseInitConfig?.towerProgress
+            ? this.baseInitConfig.towerProgress.earned - this.baseInitConfig.towerProgress.spent
+            : 0) + s.endless.pointsEarned,
+        },
+      } : {}),
     };
   }
 

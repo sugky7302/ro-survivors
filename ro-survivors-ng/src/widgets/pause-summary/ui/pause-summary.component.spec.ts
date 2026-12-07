@@ -186,3 +186,31 @@ describe('PauseSummaryComponent', () => {
     expect(f.clicks.abort).toBe(1);
   });
 });
+
+describe('結算樓層模式（原作 dW）', () => {
+  it('Seguir en el piso 按鈕送出正確樓層（startFloor + clearedFloors）', async () => {
+    const view = summary({
+      endless: {
+        floorsNext: 3,
+        score: 999,
+        bestCombo: 45,
+        startFloor: 1,
+        clearedFloors: 2,
+        pointsEarned: 300,
+        freePoints: 500,
+      },
+    });
+    const fixture = TestBed.createComponent(PauseSummaryComponent);
+    fixture.componentRef.setInput('summary', view);
+    fixture.componentRef.setInput('phase', 'summary');
+    fixture.componentRef.setInput('endless', true);
+    const emitted: number[] = [];
+    fixture.componentInstance.continueFloor.subscribe((n) => emitted.push(n));
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('button');
+    expect(button).toBeTruthy();
+    button.click();
+    fixture.detectChanges();
+    expect(emitted).toEqual([3]); // 1 + 2
+  });
+});

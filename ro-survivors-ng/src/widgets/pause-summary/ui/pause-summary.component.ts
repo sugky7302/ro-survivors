@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { RoWindowComponent } from '@shared/ui';
+import { pauseQuitAction, pauseQuitLabel } from '../model/pause-quit.rules';
 import {
   computeSummaryDpsBarStyle,
   formatSummaryDpsLabel,
@@ -66,6 +67,17 @@ export interface PauseSummaryView {
   readonly lootCards: readonly SummaryLootItemView[];
   readonly dps: readonly SummaryDpsView[];
   readonly totalDamage: number;
+  /** 無盡之塔結算資料（原作 dW）。樓層模式（floorsNext 非 null）時隱藏 Puntuación/Mejor combo。 */
+  readonly endless?: {
+    readonly floorsNext: number | null;
+    readonly score: number;
+    readonly bestCombo: number;
+    readonly startFloor: number;
+    readonly clearedFloors: number;
+    readonly pointsEarned: number;
+    /** 原作 dW 的「Puntos libres」（M = earned - spent）。 */
+    readonly freePoints: number;
+  };
 }
 
 /** 暫停選單與結算畫面。 */
@@ -100,6 +112,19 @@ export interface PauseSummaryView {
                 <div class="go-chip"><span>{{ 'Nv en partida' | translate }}</span><b>{{ s.levelReached }}</b></div>
                 <div class="go-chip"><span>{{ 'Monstruos' | translate }}</span><b>{{ s.kills }}</b></div>
                 <div class="go-chip"><span>{{ 'Jefes' | translate }}</span><b>{{ s.bossKills }}</b></div>
+                @if (s.endless; as tower) {
+                  @if (showTowerScore(s.endless)) {
+                    <div class="go-chip"><span>{{ 'Puntuación' | translate }}</span><b>{{ tower.score }}</b></div>
+                    <div class="go-chip"><span>{{ 'Mejor combo' | translate }}</span><b>{{ tower.bestCombo }}</b></div>
+                  }
+                  <div class="go-chip"><span>{{ 'Piso' | translate }}</span><b>{{ tower.startFloor + tower.clearedFloors - (tower.clearedFloors > 0 ? 1 : 0) }}</b></div>
+                  <div class="go-chip"><span>{{ 'Pisos superados' | translate }}</span><b>{{ tower.clearedFloors }}</b></div>
+                  <div class="go-chip"><span>{{ 'Puntos de la torre' | translate }}</span><b>+{{ tower.pointsEarned }}</b></div>
+                  <div class="go-chip"><span>{{ 'Puntos libres' | translate }}</span><b>{{ tower.freePoints }}</b></div>
+                  @if (tower.floorsNext !== null) {
+                    <button roButton type="button" (click)="continueFloor.emit(tower.startFloor + tower.clearedFloors)">{{ 'Seguir en el piso {n}' | translate: { n: tower.startFloor + tower.clearedFloors } }}</button>
+                  }
+                }
               </div>
             </section>
 
@@ -251,23 +276,23 @@ export class PauseSummaryComponent {
   @Output() abort = new EventEmitter<void>();
   @Output() confirm = new EventEmitter<void>();
   @Output() suspend = new EventEmitter<void>();
+  @Output() continueFloor = new EventEmitter<number>();
 
   /** 原作 btn-quit：一般關卡可暫存時 suspend，否則 abort；無盡之塔依樓層模式／已用暫存決定。 */
   protected quit(): void {
-    if (this.endless() && (this.floorMode() || this.saveUsed())) {
-      this.abort.emit();
-    } else if (this.canSuspend()) {
-      this.suspend.emit();
-    } else {
-      this.abort.emit();
-    }
+    const action = pauseQuitAction(this.endless(), this.floorMode(), this.saveUsed(), this.canSuspend());
+    if (action === 'suspend') this.suspend.emit();
+    else this.abort.emit();
   }
 
   /** 原作 btn-quit 文字。 */
   protected quitLabel(): string {
-    if (!this.endless()) return 'Salir al menú';
-    if (this.floorMode()) return 'Salir (sigues en este piso)';
-    return this.saveUsed() ? 'Terminar y salir' : 'Guardar y salir (solo una vez)';
+    return pauseQuitLabel(this.endless(), this.floorMode(), this.saveUsed());
+  }
+
+  /** 原作結算 dW：樓層模式隱藏 Puntuación/Mejor combo。 */
+  protected showTowerScore(tower: { readonly floorsNext: number | null }): boolean {
+    return tower.floorsNext === null;
   }
 
   protected clock(ms: number): string {    const total = Math.floor(ms / 1000);
