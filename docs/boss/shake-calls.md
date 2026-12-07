@@ -8,11 +8,11 @@
 
 | 位元組偏移 | 所在函式與呼叫 | 原作觸發點 | 處理 |
 |---:|---|---|---|
-| 307106 | `Fe`，`a.shake(.2,Math.min(7,2+n/40))` | 頭目塵土落點，限有聲段。幅度依半徑 n 計算。 | 已接上 Eclipse 的 Salto lunar、Embestida（第 112 批），Dragon Fly 的 Picado、Vocal 的 Saltos de grillo、Mastering 的 Rebote gelatinoso、Aplastamiento、Gran salto（第 116 批），以及 Biting Tarou 的 Carrera rabiosa、Burrowing Tarou 的 Madriguera（第 117 批）。第 124 批加入 Vagabond Wolf 的 Salto del lobo、Carrera salvaje、Golpe de tierra。第 126 批加入 Skeleton General 的 ¡A la carga!、¡Arqueros, disparad!。其他招式依 `attack-gap.md` 追蹤。 |
+| 307106 | `Fe`，`a.shake(.2,Math.min(7,2+n/40))` | 頭目塵土落點，限有聲段。幅度依半徑 n 計算。 | 已接上 Eclipse 的 Salto lunar、Embestida（第 112 批），Dragon Fly 的 Picado、Vocal 的 Saltos de grillo、Mastering 的 Rebote gelatinoso、Aplastamiento、Gran salto（第 116 批），以及 Biting Tarou 的 Carrera rabiosa、Burrowing Tarou 的 Madriguera（第 117 批）。第 124 批加入 Vagabond Wolf 的 Salto del lobo、Carrera salvaje、Golpe de tierra。第 126 批加入 Skeleton General 的 ¡A la carga!、¡Arqueros, disparad!。第 129 批加入吉芬 Dragon Fly 的 Picado、Vuelo rasante、Sombra en picado，及 Kobold 的 Grieta、Ondas sísmicas、Guardia。其他招式依 `attack-gap.md` 追蹤。 |
 | 307219 | `Fe`，`a.shake(.2,Math.min(6,2+n/45))` | 頭目木屑落點，限有聲段。幅度依半徑 n 計算。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
 | 307968 | `Fe`，`a.shake(.25,Math.min(6,2+n/50))` | 頭目環形火浪，限有聲段。幅度依半徑 n 計算。 | 已接上 Eddga 的 Salto del tigre、Rugido infernal、Lluvia de brasas（第 124 批）。Lluvia de brasas 只在首個落點觸發。 第 126 批加入 Cat O’ Nine Tails 的 Fuego de zorro、Paso de zorro、Nueve colas，以及 Moonlight Flower 的 Fuego fatuo、Paso de la luna、Danza lunar、Luna de fuego。兩招狐火只在首個落點觸發。 |
 | 308104 | `Fe`，`a.shake(.2,Math.min(6,2+n/50))` | 頭目金幣落點，限有聲段。幅度依半徑 n 計算。 | 已接上 Golden Thief Bug 的 Excavación dorada、Caparazón de oro、Embestida dorada、Mandíbulas de oro（第 117 批），以及 Penomena 的 Raíces del fondo（第 120 批）。其他招式依 `attack-gap.md` 追蹤。 |
-| 308686 | `Fe`，`a.shake(.2,Math.min(6,2+n/50))` | 頭目薩滿煙霧落點，限有聲段。幅度依半徑 n 計算。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
+| 308686 | `Fe`，`a.shake(.2,Math.min(6,2+n/50))` | 頭目薩滿煙霧落點，限有聲段。幅度依半徑 n 計算。 | 已接上第 129 批的 Lluvia de arañitas 首落點、Asalto combinado 中央落點與 Tajo del caudillo 各扇形的首段。 |
 | 313591 | `Fy`，`n.shake(.25,4)` | Mastering、海王及 Drake 的分段環形波。 | 已接上 Mastering 的 Ondas de gelatina（第 116 批），以及 Penomena 的 Marea venenosa、Drake 的 Remolino（第 120 批）。每波觸發 250 ms、幅度 4。 |
 | 314059 | `D2 > g`，`o.shake(.2,3)` | Drake Oleaje 與海洞 Marejada 的扇形波。每組第一道觸發。 | 已接上 Drake 的 Oleaje（第 120 批）與 Strouf 的 Marejada（第 122 批）。每組第一道觸發 200 ms、幅度 3。 |
 | 314817 | `aa`，`o.shake(.2,3)` | 頭目扇形斬的 blaze 火浪分支。 | 已接上 Eddga 的 Zarpazo ígneo（第 124 批）。結算時震動 200 ms、幅度 3。 第 126 批加入 Cat O’ Nine Tails 的 Zarpazos 和 Moonlight Flower 的 Abanico de llamas。 |
@@ -34,8 +34,8 @@
 | 343025 | `tF`，`a.shake(.4,3+c*4)` | Evil Snake Lord 召喚儀式的三段計時。c 為 0.15、0.5、0.85。 | 新版沒有對應觸發點。缺少稀有頭目召喚儀式的分段排程。 |
 | 343102 | `tF`，`a.shake(.6,9)` | Evil Snake Lord 召喚儀式結束。 | 新版沒有對應觸發點。缺少稀有頭目召喚儀式的終段爆發。 |
 | 345313 | `hv > update`，`t.shake(.7,10)` | Moonlight 的鐘響時震動。解除封印有獨立提示音。 | 已接上場地版月之鐘、封印之鐘與塔版月之鐘（第 126 批）。各在倒數結束時震動 700 ms、幅度 10。 |
-| 346785 | `oF > update`，`n.shake(.3,5)` | Sombra en picado 隱身俯衝落地。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
-| 351903 | `hF`，`l.shake(.4,5)` | Kobold Leader 階段技 Llamada a las armas。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
+| 346785 | `oF > update`，`n.shake(.3,5)` | Sombra en picado 隱身俯衝落地。 | 已接上吉芬 Dragon Fly 的 Sombra en picado（第 129 批）。落地觸發 300 ms、幅度 5，另有塵土震動。 |
+| 351903 | `hF`，`l.shake(.4,5)` | Kobold Leader 階段技 Llamada a las armas。 | 已接上 Kobold Leader 的 Llamada a las armas（第 129 批）。施放時震動 400 ms、幅度 5。 |
 | 356226 | `gF`，`c.shake(.15,3)` | Goblin Leader Garfio 首次落點。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
 | 356852 | `gF > update`，`c.shake(.22,5)` | Goblin Leader Garfio 拉回效果結尾。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
 | 358260 | `yF`，`u.shake(.1,2)` | Goblin Leader Red de captura 捕網落地。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
@@ -49,7 +49,7 @@
 | 381807 | `UF`，`o.shake(.15,3)` | Goblin King Foso electrificado 交錯電擊。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
 | 383544 | `WF > update`，`a.shake(.15,3)` | Goblin King 擴散電圈命中玩家。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
 | 383916 | `XF`，`c.shake(.2,4)` | Goblin King Furia del rey。只在第一段觸發。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
-| 398844 | `Bg`，`a.shake(.15,3)` | 薩滿直線攻擊。只在帶聲旗標時觸發。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
+| 398844 | `Bg`，`a.shake(.15,3)` | 薩滿直線攻擊。只在帶聲旗標時觸發。 | 已接上三種 Kobold 共用的 Asalto combinado（第 129 批）。只在第一邊的第一條斬線結算時觸發 150 ms、幅度 3。 |
 | 515413 | `I8 > wedding`，`t.shake(.3,5)` | 婚禮過場的國王受擊。 | 劇情過場（不在範圍）。 |
 | 518854 | `I8 > highOrc`，`t.shake(.35,6)` | High Orc 對決過場的受擊。 | 劇情過場（不在範圍）。 |
 | 525147 | `I8 > eliteFight`，`n.shake(.25,4)` | 精銳戰過場的第一段衝擊。 | 劇情過場（不在範圍）。 |

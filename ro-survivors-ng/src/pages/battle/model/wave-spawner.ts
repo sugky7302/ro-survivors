@@ -669,6 +669,7 @@ export interface MonsterUpdateHost {
   readonly poisonSlow: number;
   readonly rng: () => number;
   updateBossAttack?(monster: RuntimeMonster): boolean;
+  isBossObject?(monster: RuntimeMonster): boolean;
   getDecoy?(monster: RuntimeMonster): { readonly x: number; readonly y: number; readonly speed: number } | undefined;
   onDecoyHit?(monster: RuntimeMonster): void;
   onMonsterMeleeHit(monster: RuntimeMonster): void;
@@ -779,7 +780,7 @@ export function updateMonstersMovementAndAttacks(
       m.ky *= knockDecay;
       continue;
     }
-    if (m.dead) continue;
+    if (m.dead || host.isBossObject?.(m)) continue;
 
     const stopped =
       m.statuses.stunMs > 0 ||

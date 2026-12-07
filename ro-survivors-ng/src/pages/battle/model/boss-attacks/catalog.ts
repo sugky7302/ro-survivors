@@ -1,61 +1,17 @@
 import {
   MONSTER_SUMMON_CAST_LOCK_SEC, MONSTER_SUMMON_RING_RADIUS, MONSTER_SUMMON_SPECS, type MonsterSummonSpec,
 } from '@entities/monster';
-import type { BattleBossArea, BattleBossAreaFx, BattleBossZone } from '../battle-state';
+import type { BattleBossArea, BattleBossAreaFx } from '../battle-state';
 
-export interface Point {
-  readonly x: number;
-  readonly y: number;
-}
+import {
+  argiopeEggs, argiopeSpit, argiopeWeb, arcingBites, axeFormation, axeTrail, dragonFlyDive, dragonFlyGust,
+  hammerWaves, leaderBanner, leaderDuel, leaderRally, leaderSlash, leaderSpin, leaderSword, leaderTripleCut,
+  maceGuard, t3ArgiopeRain, t3KoboldCombo, t3LeaderSlash,
+} from './geffen-attacks';
 
-export interface Impact {
-  readonly fx?: string;
-  readonly sound?: string;
-  readonly volume?: number;
-  readonly limit?: number;
-  readonly shake?: { readonly durationMs: number; readonly magnitude: number };
-}
+import type { AreaImpact, BossCast, CircleArea, Factory, Impact, Point } from './cast';
 
-interface AreaImpact extends Impact {
-  readonly areaFx?: BattleBossAreaFx;
-}
-
-export interface PersistentArea {
-  readonly style: BattleBossZone['style'];
-  readonly damage?: { readonly intervalMs: number; readonly multiplier: number; readonly delayMs?: number };
-  readonly pull?: { readonly speed: number; readonly innerRadius: number };
-}
-
-export interface BossCast {
-  readonly rng: () => number;
-  origin(): Point;
-  aim(): Point;
-  face(point: Point): void;
-  attack(): void;
-  at(delayMs: number, action: () => void): void;
-  warn(
-    area: BattleBossArea, windupMs: number, multiplier: number,
-    impact?: AreaImpact, onImpact?: () => void, shouldHit?: () => boolean,
-  ): void;
-  isWalkable(point: Point): boolean;
-  jumpLanding(target: Point): Point;
-  move(from: Point, to: Point, delayMs: number, durationMs: number, kind: 'jump' | 'dash'): void;
-  fade(from: number, to: number, durationMs: number): void;
-  blinkNearTarget(minRadius: number, maxRadius: number, attempts: number): Point;
-  burrow(durationMs: number, sinkMs: number): void;
-  surface(point: Point, sinkMs?: number): void;
-  guard(durationMs: number, reduction: number): void;
-  effect(point: Point, radius: number, impact: Impact): void;
-  areaEffect(area: BattleBossArea, style: BattleBossAreaFx): void;
-  persist(area: CircleArea, durationMs: number, spec: PersistentArea): void;
-  bubble(from: Point, to: Point, radius: number, durationMs: number): void;
-  ember(target: Point, offset: Point, height: number, radius: number): void;
-  summon(spec: MonsterSummonSpec): void;
-  moonBell(durationMs: number, sealed: boolean): number;
-}
-
-type Factory = (cast: BossCast) => number;
-type CircleArea = Extract<BattleBossArea, { kind: 'circle' }>;
+export type { Point } from './cast';
 
 export interface BossAttack {
   readonly nameKey: string;
@@ -63,6 +19,7 @@ export interface BossAttack {
   readonly range: number;
   readonly run: Factory;
   readonly summon?: boolean;
+  readonly sharedCooldown?: { readonly id: string; readonly durationMs: number };
   readonly fieldOnly?: boolean;
 }
 
@@ -116,6 +73,8 @@ export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['angeling', 'poring_attack'],
   ['mastering', 'poring_attack'],
   ['dragon_fly', 'chocho_attack'],
+  ['gef_dragon_fly', 'chocho_attack'],
+  ['gef_argiope', 'argiope_attack'],
   ['deviace', 'deviace_attack'],
   ['vocal', 'metaller_attack'],
   ['golden_thief_bug', 'hornet_damage'],
@@ -131,6 +90,8 @@ export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['live_peach_tree', 'live_peach_tree_stand'],
   ['eddga', 'eddga_attack'],
   ['kobold_mace', 'kobold_attack'],
+  ['kobold_axe', 'kobold_attack'],
+  ['kobold_hammer', 'kobold_attack'],
   ['kobold_leader', 'kobold_attack'],
   ['goblin_king', 'goblin_king_attack'],
 ]);
@@ -200,7 +161,7 @@ function firePatch(cast: BossCast, point: Point, radius: number, spec: FirePatch
 
 function lineCharge(
   length: number, width: number, windupMs: number, damage: number,
-  material: ChargeMaterial = 'dust', trail?: FirePatch,
+  material: ChargeMaterial = 'dust', trail?: FirePatch, streak = false,
 ): Factory {
   return (cast) => {
     const origin = cast.origin();
@@ -214,6 +175,7 @@ function lineCharge(
       cast.attack();
       cast.move(origin, destination, 0, travelMs, 'dash');
       if (material === 'gold') cast.areaEffect(area, 'gold_dash');
+      if (streak) cast.areaEffect(area, 'charge');
       const count = Math.max(2, Math.round(length / (width * 1.6)));
       for (let i = 0; i < count; i++) {
         cast.at((i + 0.5) / count * travelMs, () => {
@@ -556,6 +518,17 @@ function goldMandibles(cast: BossCast): number {
   return 1100;
 }
 
+function dragonFlyAttacks(geffen: boolean): BossAttack[] {
+  const dive = geffen ? lineCharge(420, 75, 700, 1.7) : lineCharge(400, 70, 750, 1.6);
+  return [
+    attack('Picado', geffen ? 8 : 9, 480, repeat(3, geffen ? 800 : 850, dive)),
+    attack('Zumbido', geffen ? 9 : 10, geffen ? 210 : 200,
+      circle(geffen ? 185 : 175, geffen ? 1250 : 1300, geffen ? 2.2 : 2.1, SOUND)),
+    attack('Aguijonazo', geffen ? 6 : 7, 280,
+      cone(geffen ? 270 : 260, 0.45, geffen ? 800 : 850, geffen ? 2 : 1.9, { areaFx: 'slash' })),
+  ];
+}
+
 // 原作 Ec。每隻頭目依原作順序登記招式。
 const catalog = new Map<string, BossAttack[]>([
   ['eclipse', [
@@ -568,10 +541,38 @@ const catalog = new Map<string, BossAttack[]>([
     attack('Salto del sapo', 10, 480, repeat(2, 1150, jump(90, 950, 1.9, WATER))),
     attack('Croar', 11, 210, circle(185, 1400, 2.2, SOUND)),
   ]],
-  ['dragon_fly', [
-    attack('Picado', 9, 480, repeat(3, 850, lineCharge(400, 70, 750, 1.6))),
-    attack('Zumbido', 10, 200, circle(175, 1300, 2.1, SOUND)),
-    attack('Aguijonazo', 7, 280, cone(260, 0.45, 850, 1.9, { areaFx: 'slash' })),
+  ['dragon_fly', dragonFlyAttacks(false)],
+  ['gef_dragon_fly', [
+    ...dragonFlyAttacks(true),
+    attack('Vuelo rasante', 12, 620, lineCharge(620, 90, 950, 2.2, 'dust', undefined, true)),
+    attack('Sombra en picado', 11, 650, dragonFlyDive),
+    attack('Aleteo', 9, 320, dragonFlyGust),
+  ]],
+  ['gef_argiope', [
+    attack('Mordisco tóxico', 6, 280, arcingBites),
+    attack('Escupitajo venenoso', 9, 600, argiopeSpit),
+    attack('Telaraña', 11, 600, argiopeWeb),
+    { ...attack('Saco de huevos', 18, 700, argiopeEggs), fieldOnly: true },
+  ]],
+  ['kobold_axe', [
+    attack('Hachazo', 5, 240, cone(230, 0.55, 750, 1.8, { areaFx: 'slash' })),
+    attack('Grieta', 9, 600, axeTrail),
+    attack('Carga en formación', 14, 600, axeFormation),
+  ]],
+  ['kobold_hammer', [
+    attack('Martillazo', 6, 230, cone(220, 0.5, 850, 2, { areaFx: 'slash' })),
+    attack('Ondas sísmicas', 10, 400, hammerWaves),
+  ]],
+  ['kobold_mace', [
+    attack('Mazazo', 5, 240, cone(230, 0.55, 750, 1.8, { areaFx: 'slash' })),
+    attack('Guardia', 11, 300, maceGuard),
+  ]],
+  ['kobold_leader', [
+    attack('Gran tajo', 7, 480, leaderSlash),
+    attack('Torbellino de acero', 12, 420, leaderSpin),
+    attack('Triple corte', 9, 520, leaderTripleCut),
+    attack('Espada giratoria', 11, 620, leaderSword),
+    { ...attack('Estandarte de la tribu', 25, 900, leaderBanner), fieldOnly: true },
   ]],
   ['vocal', [
     attack('Canto ensordecedor', 9, 210, circle(175, 1500, 2.2, SOUND)),
@@ -704,8 +705,20 @@ for (const spec of MONSTER_SUMMON_SPECS) {
   catalog.set(spec.bossId, attacks);
 }
 
-export function bossAttackDefinitions(id: string): readonly BossAttack[] {
-  return catalog.get(id) ?? [];
+const koboldCombo = {
+  ...attack('Asalto combinado', 16, 650, t3KoboldCombo),
+  sharedCooldown: { id: 'kobold-combo', durationMs: 16_000 },
+};
+const tier3Attacks = new Map<string, BossAttack>([
+  ['gef_argiope', attack('Lluvia de arañitas', 15, 650, t3ArgiopeRain)],
+  ['kobold_axe', koboldCombo], ['kobold_mace', koboldCombo], ['kobold_hammer', koboldCombo],
+  ['kobold_leader', attack('Tajo del caudillo', 14, 700, t3LeaderSlash)],
+]);
+
+export function bossAttackDefinitions(id: string, tier3 = false): readonly BossAttack[] {
+  const attacks = catalog.get(id) ?? [];
+  const extra = tier3 && tier3Attacks.get(id);
+  return extra ? [...attacks, extra] : attacks;
 }
 
 const phaseSummon: MonsterSummonSpec = {
@@ -715,6 +728,10 @@ const phaseSummon: MonsterSummonSpec = {
 
 // 原作 QF。階段依登記順序結算。
 const phaseCatalog = new Map<string, readonly BossPhaseAttack[]>([
+  ['kobold_leader', [
+    { atHpRatio: 0.6, nameKey: 'Llamada a las armas', run: leaderRally },
+    { atHpRatio: 0.3, nameKey: 'Duelo del líder', run: leaderDuel, haste: 0.6 },
+  ]],
   ['kraken', [{
     atHpRatio: 0.5,
     nameKey: phaseSummon.skillNameKey,

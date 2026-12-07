@@ -250,16 +250,35 @@ export type BattleBossArea = Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius'> &
   | { readonly kind: 'cone'; readonly angle: number; readonly halfAngle: number }
 );
 
-export type BattleBossAttackTelegraph = BattleBossArea & BattleAttackTelegraph & { readonly id: number };
+export type BossWarningTint = 'poison' | 'safe' | 'shadow' | 'tier3';
+export type BattleBossAttackTelegraph = BattleBossArea & BattleAttackTelegraph & {
+  readonly id: number;
+  readonly tint?: BossWarningTint;
+};
 
 export type BattleBossAreaFx =
   | 'wave' | 'wave_cone' | 'wave_cross' | 'wave_inner'
   | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash' | 'dark' | 'shadow_smoke'
-  | 'blaze' | 'blaze_cone';
+  | 'blaze' | 'blaze_cone' | 'charge' | 'venom' | 'shaman' | 'shaman_line' | 'seismic';
 
 export interface BattleBossZone extends Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius' | 'totalMs' | 'remainingMs'> {
   readonly id: number;
-  readonly style: 'poison' | 'ink' | 'vortex' | 'fire';
+  readonly style: 'poison' | 'ink' | 'vortex' | 'fire' | 'web';
+}
+
+export interface BattleBossBlade {
+  readonly x: number;
+  readonly y: number;
+  readonly angle: number;
+  readonly radius: number;
+}
+
+export interface BattleBossDuel {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly grow: number;
+  readonly opacity: number;
 }
 
 export interface BattleMoonBell {
@@ -310,6 +329,9 @@ export interface BattleMonsterState {
   readonly bossTelegraphs?: readonly BattleBossAttackTelegraph[];
   readonly bossZones?: readonly BattleBossZone[];
   readonly moonBell?: BattleMoonBell;
+  readonly bossDuel?: BattleBossDuel;
+  readonly bossBanner?: { readonly x: number; readonly y: number; readonly radius: number };
+  readonly bossBlades?: readonly BattleBossBlade[];
   readonly bossBurrowed?: boolean;
   readonly bossOpacity?: number;
   readonly bossGuardMs?: number;

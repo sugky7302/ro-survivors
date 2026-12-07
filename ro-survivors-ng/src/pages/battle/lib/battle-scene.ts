@@ -26,6 +26,7 @@ import {
   type PaperdollEquipmentLook,
   type SpriteAsset,
 } from '@shared/lib/assets';
+import { KoboldDuelVisual } from './kobold-duel-visual';
 import { MoonBellVisual } from './moon-bell-visual';
 import type { CharacterLook } from '@entities/character';
 import { spanishTranslator, type Translator } from '@shared/lib/i18n';
@@ -225,6 +226,11 @@ const BOSS_AREA_FX = {
   shadow_smoke: { color: 0x59334e, durationMs: 320 },
   blaze: { color: 0xff7045, durationMs: 1380 },
   blaze_cone: { color: 0xff7026, durationMs: 1220 },
+  charge: { color: 0xece4bc, durationMs: 980 },
+  venom: { color: 0x84ce44, durationMs: 420 },
+  shaman: { color: 0xc47aff, durationMs: 520 },
+  shaman_line: { color: 0xb675ee, durationMs: 660 },
+  seismic: { color: 0xd8af80, durationMs: 420 },
 } as const;
 
 const BOSS_ZONE_COLORS: Readonly<Record<BattleBossZone['style'], number>> = {
@@ -232,6 +238,7 @@ const BOSS_ZONE_COLORS: Readonly<Record<BattleBossZone['style'], number>> = {
   ink: 0x512e8c,
   vortex: 0x79d4ff,
   fire: 0xff7328,
+  web: 0xd8d6c5,
 };
 
 /** 原作 Beta 0.6.8。頭目火區透明度只由火區本身的時間控制。 */
@@ -241,6 +248,8 @@ export function bossZoneOpacity(zone: BattleBossZone, fxOpacity: number): number
   const fadeOut = zone.remainingMs / (zone.totalMs * 0.15);
   return 0.55 * Math.min(1, fadeIn, fadeOut) * (fire ? 1 : fxOpacity);
 }
+
+const WARNING_TINT = { poison: 0x73d24d, safe: 0x77ef86, shadow: 0x703b8c, tier3: 0xad60ef } as const;
 
 type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'> & {
   readonly expiry?: ReturnType<typeof setTimeout>;
@@ -273,6 +282,7 @@ export class BattleScene {
   private pickupBillboards = new Map<number, SpriteBillboard>();
   private pickupBeams = new Map<number, THREE.Mesh>();
   private telegraphMeshes = new Map<number | string, EffectMesh>();
+  private readonly koboldDuels = new Map<number, KoboldDuelVisual>();
   private readonly moonBells = new Map<number, MoonBellVisual>();
   private readonly bossFlights = new Map<EffectMesh, { event: BossFlightEvent; ageMs: number }>();
   private readonly rangedSprites = new Map<SpriteBillboard, { asset: SpriteAsset; ageMs: number }>();
@@ -621,6 +631,8 @@ export class BattleScene {
     this.fxLayer.removeFromParent();
     for (const bell of this.moonBells.values()) bell.dispose();
     this.moonBells.clear();
+    for (const duel of this.koboldDuels.values()) duel.dispose();
+    this.koboldDuels.clear();
     for (const mesh of this.telegraphMeshes.values()) {
       mesh.geometry.dispose();
       mesh.material.dispose();
@@ -860,7 +872,36 @@ export class BattleScene {
   private renderTelegraphs(state: BattleState): void {
     const seen = new Set<number | string>();
     const activeBells = new Set<number>();
+    const activeDuels = new Set<number>();
     for (const monster of state.monsters) {
+      const duel = monster.bossDuel;
+      if (duel) {
+        activeDuels.add(monster.id);
+        let visual = this.koboldDuels.get(monster.id);
+        if (!visual) {
+          visual = new KoboldDuelVisual();
+          this.koboldDuels.set(monster.id, visual);
+          this.world.sceneRef.add(visual.root);
+        }
+        visual.update(duel, (x, y) => this.terrain?.heightAt(x, y) ?? 0);
+      }
+      if (monster.bossBanner) {
+        const key = 'boss-banner:' + monster.id;
+        seen.add(key);
+        const banner = monster.bossBanner;
+        const mesh = this.persistentBossMesh(key, () => new THREE.RingGeometry(banner.radius * 0.96, banner.radius, 64), 0xf7be49);
+        this.placeBossArea(mesh, { kind: 'circle', ...banner }, 2);
+        mesh.material.opacity = 0.55;
+      }
+      for (const [index, blade] of (monster.bossBlades ?? []).entries()) {
+        const key = 'boss-blade:' + monster.id + ':' + index;
+        seen.add(key);
+        const mesh = this.persistentBossMesh(key, () => new THREE.PlaneGeometry(88, 14), 0xeceef2);
+        mesh.position.set(blade.x, (this.terrain?.heightAt(blade.x, blade.y) ?? 0) + 60, blade.y);
+        mesh.scale.setScalar(blade.radius / 28);
+        mesh.rotation.set(-Math.PI / 2, 0, blade.angle);
+        mesh.material.opacity = 0.85;
+      }
       if (monster.moonBell) {
         activeBells.add(monster.id);
         let visual = this.moonBells.get(monster.id);
@@ -892,6 +933,12 @@ export class BattleScene {
         this.renderBossGuard(key, monster);
       }
     }
+    for (const [id, duel] of this.koboldDuels) {
+      if (!activeDuels.has(id)) {
+        duel.dispose();
+        this.koboldDuels.delete(id);
+      }
+    }
     for (const [id, bell] of this.moonBells) {
       if (!activeBells.has(id)) {
         bell.dispose();
@@ -906,6 +953,18 @@ export class BattleScene {
         this.telegraphMeshes.delete(id);
       }
     }
+  }
+
+  private persistentBossMesh(key: string, geometry: () => THREE.BufferGeometry, color: number): EffectMesh {
+    let mesh = this.telegraphMeshes.get(key);
+    if (!mesh) {
+      mesh = new THREE.Mesh(geometry(), new THREE.MeshBasicMaterial({
+        color, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+      }));
+      this.world.sceneRef.add(mesh);
+      this.telegraphMeshes.set(key, mesh);
+    }
+    return mesh;
   }
 
   private renderBossZone(key: string, zone: BattleBossZone): void {
@@ -947,7 +1006,7 @@ export class BattleScene {
     let mesh = this.telegraphMeshes.get(id);
     if (!mesh) {
       mesh = new THREE.Mesh(bossAreaGeometry(area, true), new THREE.MeshBasicMaterial({
-        color: 0xff2222,
+        color: boss?.tint ? WARNING_TINT[boss.tint] : 0xff2222,
         transparent: true,
         side: THREE.DoubleSide,
         depthWrite: false,
