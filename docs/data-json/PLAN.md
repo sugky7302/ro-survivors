@@ -12,7 +12,7 @@
 2. JSON 用 `import` 靜態匯入，載入方式維持同步。不用 fetch 讀取。
 3. 需要翻譯的文字一律存成翻譯 key，不存文字本身。
 4. 語系文字依語言分開，放在 `public/i18n/<locale>.json`，啟動時只載入目前的語言。
-5. 每一類資料都有 JSON Schema，在測試時驗證格式。
+5. 每一類資料都有 zod schema（2026-12-08 使用者同意）。zod schema 是唯一來源：TypeScript 型別用 `z.infer` 產生，JSON Schema 檔用 `z.toJSONSchema` 產生。測試時用 zod 驗證所有 JSON。
 6. 原作來源註解改放在 `"$source"` 欄位。
 
 ## 3. 規格
@@ -22,7 +22,8 @@
 | 位置 | 內容 |
 |---|---|
 | `src/<layer>/<slice>/data/*.json` | 靜態資料。`entities` 以外的 slice（例如 `pages/battle`）也用相同規則 |
-| `src/<layer>/<slice>/data/*.schema.json` | 該資料的 JSON Schema |
+| `src/<layer>/<slice>/model/*.schema.ts` | 該資料的 zod schema，同時匯出 `z.infer` 型別 |
+| `src/<layer>/<slice>/data/*.schema.json` | 由 zod schema 產生的 JSON Schema，讓 JSON 檔用 `$schema` 指向它，編輯時有自動完成與錯誤提示。不可手動修改 |
 | `src/<layer>/<slice>/model/` | 型別、讀取資料的函式與邏輯。資料檔中的邏輯要移到這裡 |
 | `public/i18n/<locale>.json` | 語系文字，格式為 `{ "<key>": "<文字>" }` |
 
@@ -37,6 +38,10 @@
 
 ### 3.3 驗證
 
+- 靜態資料只在測試與建置時驗證，執行時不驗證，以免拖慢啟動。
+- 產生 JSON Schema 的腳本要有檢查模式：產生的結果和 repo 中的檔案不同時，測試失敗。
+- 存檔驗證（`isCharacterRosterV1` 等）維持現狀，不換成 zod。存檔格式改版時再一起更換。
+
 - 每一類資料的 schema 測試：讀取 JSON，用 schema 驗證，錯誤時列出檔案與欄位。
 - 翻譯 key 測試：資料中每個 key 都必須存在於 `es.json`。
 - 渲染回歸測試：遷移前先記錄每筆資料在 5 種語言下的顯示文字。遷移後顯示文字必須完全相同。
@@ -45,7 +50,7 @@
 
 | 階段 | 內容 |
 |---|---|
-| D0 | 基礎建設：JSON 匯入設定、schema 驗證工具、`data` segment 的邊界規則、渲染回歸測試的基準 |
+| D0 | 基礎建設：由 t24 執行 `pnpm add zod`、JSON 匯入設定、zod 驗證與 JSON Schema 產生腳本、`data` segment 的邊界規則、渲染回歸測試的基準 |
 | D1 | 翻譯 key 系統：`public/i18n/<locale>.json` 按需載入、key 查詢與後備語言 |
 | D2 | 怪物（`monsters`、`monster-attributes`、`monster-cards` 等） |
 | D3 | 技能（`skills`、`skill-levels`、`skill-pools`、`skill-wiki-meta`） |
