@@ -361,3 +361,19 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(root.querySelector('[data-status="curse"] .status-name')?.textContent).toBe('呪い');
   });
 });
+
+describe('BattleHudComponent 冷卻圈逐幀更新', () => {
+  it('paintCooldowns 直接更新冷卻圈比例，不必等 HUD 重新整理', async () => {
+    await TestBed.configureTestingModule({ imports: [BattleHudComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(BattleHudComponent);
+    fixture.componentRef.setInput('view', view());
+    fixture.detectChanges();
+    const sweep = (): string =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.cd[data-cd="bash"]')!.style.getPropertyValue('--p');
+
+    fixture.componentInstance.paintCooldowns([{ id: 'bash', cooldownMs: 500, maxCooldownMs: 1000 }]);
+    expect(sweep()).toBe('0.5000');
+    fixture.componentInstance.paintCooldowns([{ id: 'bash', cooldownMs: 483, maxCooldownMs: 1000 }]);
+    expect(sweep()).toBe('0.4830');
+  });
+});

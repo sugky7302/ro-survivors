@@ -4,9 +4,11 @@ import {
   computed,
   input,
   output,
+  viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@shared/lib/i18n';
 import type { BattleHudView } from '../model/battle-hud.view';
+import type { CooldownSample } from '../model/cooldown-progress';
 import { BattleHudBottomBarComponent } from './battle-hud-bottom-bar.component';
 import { BattleHudMinimapComponent } from './battle-hud-minimap.component';
 
@@ -144,6 +146,13 @@ export class BattleHudComponent {
   readonly pickDeity = output<void>();
   /** 點擊小地圖左下 DPS 切換鈕（原作 `#dps-toggle`）。 */
   readonly toggleDps = output<void>();
+
+  private readonly bottomBar = viewChild(BattleHudBottomBarComponent);
+
+  /** Repaints the skill cooldown sweeps every frame (see BattleHudBottomBarComponent.paintCooldowns). */
+  paintCooldowns(skills: readonly CooldownSample[]): void {
+    this.bottomBar()?.paintCooldowns(skills);
+  }
   /** 點擊局內道具列右側統計鈕（原作 `#run-stats-btn`）。 */
   readonly runStats = output<void>();
 

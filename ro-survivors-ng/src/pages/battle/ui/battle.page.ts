@@ -157,7 +157,7 @@ export function bindBattleSceneTranslator(
           </svg>
         </button>
       }
-      <battle-hud class="battle-hud" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" (toggleDps)="toggleDps()" />
+      <battle-hud #hud class="battle-hud" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" (toggleDps)="toggleDps()" />
       @if (endlessView(); as tower) {
         <aside id="endless-hud" class="endless-hud">
           <div class="eh-row">
@@ -348,6 +348,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly translate = inject(TranslateService);
   private readonly audio = inject(MenuAudio);
+  @ViewChild('hud') private hudRef?: BattleHudComponent;
   private readonly battleSfx = new GameAudio();
 
   private currentBgm: BgmId | null = null;
@@ -1058,6 +1059,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.enqueueDropReveals(pendingReveals);
     }
     scene.render(state, events, story?.frame);
+    // Cooldown sweeps repaint every frame for smooth 60 fps rotation; the rest of the HUD stays at HUD_INTERVAL_MS.
+    this.hudRef?.paintCooldowns(state.player.skills);
     this.throttleHud(state);
   }
 

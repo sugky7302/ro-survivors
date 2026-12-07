@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@shared/lib/i18n';
 import type {
   RunItemHudView,
   RunItemSlotHudView,
   SkillCooldownView,
 } from '../model/battle-hud.view';
+import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model/cooldown-progress';
 
 /** 戰鬥底部技能列與局內道具列子元件（對齊原作 `#skillbar` 與 `#runitems`）。 */
 @Component({
@@ -23,7 +24,7 @@ import type {
             <b class="skill-name">{{ skill.nameKey | translate }}</b>
           }
           @if (!skill.isPassive) {
-            <i class="cd" [style.--p]="cdProgress(skill)"></i>
+            <i class="cd" [attr.data-cd]="skill.id"></i>
             @if (skill.cooldownMs >= 950) {
               <span class="cdt">{{ cdSeconds(skill) }}</span>
             }
@@ -117,14 +118,24 @@ export class BattleHudBottomBarComponent {
     return Array.from({ length: Math.max(0, this.runItemMaxSlots() - filled) }, (_, i) => i);
   }
 
-  /** 原作 `cdFraction() === 0`：基本攻擊於無目標 150ms 重試期視為就緒，避免圖示出現半片冷卻陰影。 */
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   protected isSkillReady(skill: { isBasic?: boolean; cooldownMs: number }): boolean {
-    return skill.cooldownMs <= 0 || (Boolean(skill.isBasic) && skill.cooldownMs <= 150);
+    return isCooldownReady(skill);
   }
 
-  protected cdProgress(skill: { isBasic?: boolean; cooldownMs: number; maxCooldownMs: number }): number {
-    if (this.isSkillReady(skill)) return 0;
-    return skill.maxCooldownMs > 0 ? Math.max(0, Math.min(1, skill.cooldownMs / skill.maxCooldownMs)) : 0;
+  /**
+   * Draws the cooldown sweeps straight to the DOM. The battle page calls this every frame,
+   * so the sweep turns smoothly at the display rate while the rest of the HUD refreshes every 100 ms.
+   */
+  paintCooldowns(skills: readonly CooldownSample[]): void {
+    const root = this.host.nativeElement;
+    for (const skill of skills) {
+      const el = root.querySelector<HTMLElement>(`.cd[data-cd="${CSS.escape(skill.id)}"]`);
+      if (!el) continue;
+      const value = cooldownProgress(skill).toFixed(4);
+      if (el.style.getPropertyValue('--p') !== value) el.style.setProperty('--p', value);
+    }
   }
 
   protected cdSeconds(skill: { cooldownMs: number }): string {
