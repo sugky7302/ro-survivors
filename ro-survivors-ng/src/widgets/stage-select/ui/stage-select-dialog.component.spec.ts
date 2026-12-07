@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { normalizeCharacter, type CharacterV1 } from '@entities/character';
+import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, CharacterRepository, normalizeCharacter, type CharacterV1 } from '@entities/character';
 import { DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY } from '@entities/difficulty';
 import { DifficultyRepository } from '@features/difficulty';
+import { RunProgress } from '@features/run-progress';
 import { TranslateService, type Locale } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT, createBrowserStorage } from '@shared/lib/storage';
 import { expect, it, vi } from 'vitest';
@@ -160,6 +161,77 @@ it('E1 只有同帳號其他角色完成故事時才提供跳過故事，發出�
   fixture.detectChanges();
   click('[data-action="skip-story"]');
   expect(skip).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ storyId: 'sunken_story' }));
+});
+
+it('沉船故事結算後才可出發挑戰一般沉船關卡', () => {
+  const { fixture, root, click, storage } = setup({ mvpsDefeated: ['golden_thief_bug'] });
+  const character = fixture.componentInstance.character();
+  storage.set(CHARACTER_STORAGE_KEY, JSON.stringify([character]));
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+
+  click('[data-stage="sunken"]');
+  const depart = () => root.querySelector<HTMLButtonElement>('[data-action="depart"]')!;
+  expect(depart().disabled).toBe(true);
+  click('[data-action="depart"]');
+  expect(launch).not.toHaveBeenCalled();
+
+  fixture.componentInstance.onLaunch(true);
+  expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stageId: 'sunken_story', isStory: true }));
+  launch.mockClear();
+
+  TestBed.inject(RunProgress).settle(character.id, {
+    stage: 'sunken_story', completedStory: 'sunken_story', win: true,
+    level: 12, time: 180, kills: 20, baseExp: 0, jobExp: 0, gear: [], cards: [], eggs: [],
+  });
+  const [cleared] = TestBed.inject(CharacterRepository).read();
+  fixture.componentRef.setInput('character', cleared);
+  fixture.detectChanges();
+
+  expect(depart().disabled).toBe(false);
+  click('[data-action="depart"]');
+  expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stageId: 'sunken', isStory: false }));
+});
+
+it('普隆德拉城堡故事失敗後仍鎖定吉芬，通關並結算後可出發', () => {
+  const { fixture, root, click, storage } = setup({
+    jobLevel: 50, levelRules: CURRENT_LEVEL_RULES, mvpsDefeated: ['moonlight'],
+  });
+  fixture.componentRef.setInput('gearScore', 280);
+  const character = fixture.componentInstance.character();
+  storage.set(CHARACTER_STORAGE_KEY, JSON.stringify([character]));
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+  const runs = TestBed.inject(RunProgress);
+  const characters = TestBed.inject(CharacterRepository);
+  const castleRun = {
+    stage: 'prt_castle', level: 20, time: 90, kills: 15, baseExp: 0, jobExp: 0,
+    gear: [], cards: [], eggs: [],
+  };
+
+  click('[data-stage="prt_castle"]');
+  fixture.componentInstance.onLaunch(true);
+  expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stageId: 'prt_castle', isStory: true }));
+  launch.mockClear();
+
+  runs.settle(character.id, { ...castleRun, win: false });
+  fixture.componentRef.setInput('character', characters.read()[0]);
+  click('[data-stage="geffen"]');
+  const depart = () => root.querySelector<HTMLButtonElement>('[data-action="depart"]')!;
+  expect(depart().disabled).toBe(true);
+  click('[data-action="depart"]');
+  expect(launch).not.toHaveBeenCalled();
+
+  runs.settle(character.id, {
+    ...castleRun, win: true, completedStory: 'prt_castle', mvps: ['high_orc'],
+    storyChoice: { promotion: 'knight' },
+  });
+  fixture.componentRef.setInput('character', characters.read()[0]);
+  fixture.detectChanges();
+
+  expect(depart().disabled).toBe(false);
+  click('[data-action="depart"]');
+  expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stageId: 'geffen', isStory: false }));
 });
 
 it('E2 出發保存 bank 與 easy，並清除低階關卡隱藏的 Tier 3 詞綴', () => {
