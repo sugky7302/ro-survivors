@@ -10,4 +10,3 @@
 | 轉職後保留一轉天賦：缺跨轉職天賦保留測試（>2h，涉及 character-panel 天賦邏輯）。 | `wave111-t27` 報告 | battle、character-panel |
 | 任務框顯示目標：任務框在 battle.page 範本（非 battle-hud widget）；需頁面元件測試或抽純函式（>2h）。 | `wave111-t27` 報告 | battle |
 | 冷卻、範圍、投射物數在戰鬥生效：缺各自模擬器斷言測試（>2h，逐項補）。 | `wave111-t27` 報告 | battle |
-| 選卡倒數結束自動處理：原作 pickDeadline 在倒數結束時自動處理選卡，新版沒有 picker 倒數機制；需先查原作倒數規則並移植（>2h）。 | `wave111-t27` 報告 | battle |

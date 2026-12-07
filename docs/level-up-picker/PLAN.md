@@ -69,7 +69,7 @@ interface PickPolicy {
 | 已完成 | 三選一生成與套用、`reroll`/`reroll-card`/`banish`/`focus` 四種操作、寶箱選卡、升級佇列（Esc 延後、U 開啟） |
 | 與原作的差異 | 原作有 WebGL 靈氣背景（`#pk-aura`）與卡片翻轉動畫；my-ro-survivors 以 Angular 覆蓋層呈現，動畫層級不同 |
 | 後端依賴 | 多人選卡經 `server` 結算——單機版只用本機 |
-| 可參考的部分 | 可移植 `upgrade-system.ts`（`generateCombatChoices`、`applyCombatChoice`）、`upgrade-definitions.data.ts`、`chest-system.ts` 與 `game.component.ts` 的 `changeChoice`（reroll/reroll-card/banish/focus）與升級佇列；移植時補倒數計時與卡片翻轉動畫 |
+| 可參考的部分 | 可移植 `upgrade-system.ts`（`generateCombatChoices`、`applyCombatChoice`）、`upgrade-definitions.data.ts`、`chest-system.ts` 與 `game.component.ts` 的 `changeChoice`（reroll/reroll-card/banish/focus）與升級佇列；移植時補卡片翻轉動畫（倒數計時只用於組隊，不移植） |
 
 ## 6. 相依
 
@@ -82,7 +82,7 @@ interface PickPolicy {
 2. 建立 `src/pages/expedition/model/combat/` 目錄。
 3. 參考 `my-ro-survivors` 的 `upgrade-system.ts` 與 `chest-system.ts`，移植選卡生成／套用與寶箱選卡。
 4. 在 `game.component` 移植四種 changeChoice 操作。
-5. 補倒數計時與超時處理。
+5. 不實作倒數計時。原作只在組隊模式設定選卡期限，單人版不適用（見第 8 節）。
 6. 接 `battle` 與 `endless-tower` 的選卡入口。
 
 ## 8. 驗收條件
@@ -90,7 +90,7 @@ interface PickPolicy {
 - [ ] 升級時彈出三選一，選中後正確套用技能／卡片／裝備。
 - [ ] Reroll deck／card、Banish、Focus 依規則生效。
 - [ ] 累積升級可暫存並稍後逐個選。
-- [ ] 倒數結束自動處理。
+- [x] 倒數結束自動處理：不適用。原作的 `RC()` 只在 `a.coop` 為真時設定 `pickDeadline`，單人模式回傳 `undefined`，選卡畫面沒有倒數（`main-B5fPZH1M.js` @185030）。
 
 ## 9. 未解問題
 
