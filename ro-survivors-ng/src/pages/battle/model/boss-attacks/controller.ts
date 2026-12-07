@@ -1,4 +1,5 @@
 import { planMonsterSplit } from '@entities/monster';
+import type { RunSnapshotV1 } from '@entities/run-session';
 import type { BattleBossArea, BattleBossZone, BattleEvent, BattleMapBounds, BattleMonsterState } from '../battle-state';
 import { createMulberry32 } from '../deterministic-rng';
 import { connectedWalkablePoints, NEAREST_WALKABLE_CELL, nearestWalkablePoint } from '../nearest-walkable';
@@ -8,6 +9,9 @@ import {
   type Impact, type PersistentArea, type Point,
 } from './catalog';
 import { isInsideBossArea } from './geometry';
+import {
+  advanceMoonBell, captureMoonBell, MOON_BELL_RECOVERY_MS, moonBellView, restoreMoonBell, startMoonBell, type MoonBell,
+} from './moon-bell';
 
 interface BossAttackHost {
   readonly nowMs: number;
@@ -15,10 +19,12 @@ interface BossAttackHost {
   readonly gcdMultiplier: number;
   readonly cadence: number;
   readonly allowSummons: boolean;
+  readonly endless: boolean;
   readonly allowFieldOnlyAttacks?: boolean;
   target(): Point | undefined;
   pullPlayer?(point: Point): void;
-  hurt(damage: number): void;
+  hurt(damage: number, trueDamage?: boolean): void;
+  spawnBellGuardian(point: Point): RuntimeMonster | undefined;
   emit(event: BattleEvent): void;
   spawn(defId: string, x: number, y: number): boolean;
 }
@@ -30,7 +36,7 @@ type Warning = BattleBossArea & {
   readonly fx: string;
 };
 type BossView = Pick<BattleMonsterState, 'bossTelegraphs' | 'bossZones' | 'bossBurrowed' | 'bossOpacity'
-  | 'bossGuardMs' | 'bossGuardHitMs' | 'bossElevation' | 'bossAttackAnimMs'>;
+  | 'bossGuardMs' | 'bossGuardHitMs' | 'bossElevation' | 'bossAttackAnimMs' | 'moonBell'>;
 type Zone = Omit<BattleBossZone, 'remainingMs'> & {
   readonly endsAt: number;
   readonly pull?: PersistentArea['pull'];
@@ -60,6 +66,7 @@ interface Brain {
   fade?: { readonly start: number; readonly durationMs: number; readonly from: number; readonly to: number };
   guard?: { readonly until: number; readonly reduction: number; lastHit: number };
   elevation: number;
+  bell?: MoonBell;
 }
 
 function clampToMap(bounds: BattleMapBounds, point: Point): Point {
@@ -130,8 +137,27 @@ export class BossAttackController {
     this.brains.delete(monster);
   }
 
-  isBurrowed(monster: RuntimeMonster, now: number): boolean {
-    return (this.brains.get(monster)?.burrow?.until ?? 0) > now;
+  isHidden(monster: RuntimeMonster, now: number): boolean {
+    const brain = this.brains.get(monster);
+    return (brain?.burrow?.until ?? 0) > now || Boolean(brain?.bell && !brain.bell.tolled);
+  }
+
+  snapshotBell(monster: RuntimeMonster, indexOf: (monster: RuntimeMonster) => number) {
+    const bell = this.brains.get(monster)?.bell;
+    return bell && captureMoonBell(bell, indexOf);
+  }
+
+  resumeBell(
+    monster: RuntimeMonster, raw: RunSnapshotV1['bosses'][number]['moonBell'], now: number,
+    bosses: readonly (RuntimeMonster | undefined)[], endless: boolean,
+  ): void {
+    if (monster.defId !== 'moonlight') return;
+    const bell = restoreMoonBell(raw, now, bosses);
+    if (!bell) return;
+    const brain = this.createBrain(monster, now, !endless, endless, !endless);
+    brain.bell = bell;
+    brain.lockedUntil = bell.endsAt + MOON_BELL_RECOVERY_MS;
+    this.brains.set(monster, brain);
   }
 
   guardReduction(monster: RuntimeMonster, now: number): number {
@@ -153,14 +179,19 @@ export class BossAttackController {
     const fade = brain.fade;
     const opacity = fade ? fade.from + (fade.to - fade.from) * Math.min(1, (now - fade.start) / fade.durationMs) : 1;
     const guardMs = Math.max(0, (brain.guard?.until ?? 0) - now);
+    const bell = brain.bell;
+    const bellOpacity = !bell ? 1 : bell.tolled
+      ? Math.min(1, (now - bell.endsAt) / 300)
+      : Math.max(0, 1 - (now - bell.startsAt) / 300);
     return {
+      moonBell: bell && moonBellView(bell, now),
       bossTelegraphs: brain.warnings.map(({ endsAt, ...warning }) => ({
         ...warning,
         remainingMs: Math.max(0, endsAt - now),
       })),
       bossZones: brain.zones.map(({ endsAt, pull, pulledAt, ...zone }) => ({ ...zone, remainingMs: Math.max(0, endsAt - now) })),
-      bossBurrowed: this.isBurrowed(monster, now),
-      bossOpacity: opacity * (1 - sunk),
+      bossBurrowed: Boolean(burrow && burrow.until > now),
+      bossOpacity: Math.min(opacity * (1 - sunk), bellOpacity),
       bossElevation: brain.elevation - sunk * 34,
       bossGuardMs: guardMs,
       bossGuardHitMs: guardMs > 0 && brain.guard ? Math.max(0, 220 - (now - brain.guard.lastHit)) : 0,
@@ -178,33 +209,20 @@ export class BossAttackController {
     const now = host.nowMs;
     let brain = this.brains.get(monster);
     if (!brain) {
-      const attacks = bossAttackDefinitions(monster.defId).filter((attack) =>
-        (host.allowSummons || !attack.summon) && (host.allowFieldOnlyAttacks !== false || !attack.fieldOnly));
-      const phases = bossPhaseDefinitions(monster.defId);
-      if (!attacks.length && !phases.length) return false;
-      const born = Math.min(now, monster.bornAtSec * 1000);
-      brain = {
-        attacks,
-        phases,
-        readyAt: attacks.map(() => born + this.rng() * 3000),
-        pending: [],
-        warnings: [],
-        zones: [],
-        globalReadyAt: born + 2500,
-        lockedUntil: 0,
-        animStart: -Infinity,
-        elevation: 0,
-      };
+      brain = this.createBrain(monster, now, host.allowSummons, host.endless, host.allowFieldOnlyAttacks !== false);
+      if (!brain.attacks.length && !brain.phases.length) return false;
       this.brains.set(monster, brain);
     }
 
     this.advance(monster, brain, host);
     if (monster.dead) return false;
+    if (brain.bell && !advanceMoonBell(brain.bell, monster, host)) brain.bell = undefined;
+    if (monster.dead) return false;
     const target = host.target();
     const phaseIndex = monster.bossPhase ?? 0;
     const phase = brain.phases[phaseIndex];
     // 原作 $p 的血量階段先於一般冷卻、施放鎖與控制判定。
-    if (target && phase && monster.hp <= monster.maxHp * phase.atHpRatio && !this.isBurrowed(monster, now)) {
+    if (target && phase && monster.hp <= monster.maxHp * phase.atHpRatio && !this.isHidden(monster, now)) {
       monster.bossPhase = phaseIndex + 1;
       brain.globalReadyAt = now + 3000;
       return this.startCast(monster, brain, host, phase, target);
@@ -223,6 +241,21 @@ export class BossAttackController {
     brain.globalReadyAt = now + (monster.tier === 'mvp' ? 2200 : 3000)
       * host.gcdMultiplier * monster.bossBrainHaste * phaseHaste / host.cadence;
     return this.startCast(monster, brain, host, attack, target);
+  }
+
+  private createBrain(
+    monster: RuntimeMonster, now: number, allowSummons: boolean, endless: boolean, allowFieldOnlyAttacks: boolean,
+  ): Brain {
+    const attacks = bossAttackDefinitions(monster.defId).filter((attack) =>
+      (allowSummons || !attack.summon) && (allowFieldOnlyAttacks || !attack.fieldOnly));
+    const born = Math.min(now, monster.bornAtSec * 1000);
+    return {
+      attacks,
+      phases: bossPhaseDefinitions(monster.defId, endless),
+      readyAt: attacks.map(() => born + this.rng() * 3000),
+      pending: [], warnings: [], zones: [],
+      globalReadyAt: born + 2500, lockedUntil: 0, animStart: -Infinity, elevation: 0,
+    };
   }
 
   private startCast(
@@ -389,6 +422,11 @@ export class BossAttackController {
         type: 'boss_ember', monsterId: monster.id, x: target.x + offset.x, y: target.y + offset.y,
         targetX: target.x, targetY: target.y, height, radius, durationMs: 520,
       }),
+      moonBell: (durationMs, sealed) => {
+        brain.bell = startMoonBell(cast.aim(), rng, durationMs, sealed, host);
+        effect(cast.origin(), 45, { fx: 'fx_smoke' });
+        return durationMs + MOON_BELL_RECOVERY_MS;
+      },
       summon: (spec) => {
         const spawns = planMonsterSplit({
           spec,

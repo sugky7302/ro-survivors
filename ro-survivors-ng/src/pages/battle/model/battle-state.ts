@@ -262,6 +262,17 @@ export interface BattleBossZone extends Pick<BattleAttackTelegraph, 'x' | 'y' | 
   readonly style: 'poison' | 'ink' | 'vortex' | 'fire';
 }
 
+export interface BattleMoonBell {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly sealed: boolean;
+  readonly tolled: boolean;
+  readonly opacity: number;
+  readonly remainingMs: number;
+  readonly totalMs: number;
+}
+
 interface BattleBossFlightFx {
   readonly x: number;
   readonly y: number;
@@ -298,6 +309,7 @@ export interface BattleMonsterState {
   readonly telegraph?: BattleAttackTelegraph;
   readonly bossTelegraphs?: readonly BattleBossAttackTelegraph[];
   readonly bossZones?: readonly BattleBossZone[];
+  readonly moonBell?: BattleMoonBell;
   readonly bossBurrowed?: boolean;
   readonly bossOpacity?: number;
   readonly bossGuardMs?: number;

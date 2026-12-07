@@ -25,6 +25,7 @@ import {
   type PaperdollEquipmentLook,
   type SpriteAsset,
 } from '@shared/lib/assets';
+import { MoonBellVisual } from './moon-bell-visual';
 import type { CharacterLook } from '@entities/character';
 import { spanishTranslator, type Translator } from '@shared/lib/i18n';
 import type {
@@ -232,8 +233,17 @@ const BOSS_ZONE_COLORS: Readonly<Record<BattleBossZone['style'], number>> = {
   fire: 0xff7328,
 };
 
+/** 原作 Beta 0.6.8。頭目火區透明度只由火區本身的時間控制。 */
+export function bossZoneOpacity(zone: BattleBossZone, fxOpacity: number): number {
+  const fire = zone.style === 'fire';
+  const fadeIn = (zone.totalMs - zone.remainingMs) / (fire ? 150 : 200);
+  const fadeOut = zone.remainingMs / (zone.totalMs * 0.15);
+  return 0.55 * Math.min(1, fadeIn, fadeOut) * (fire ? 1 : fxOpacity);
+}
+
 type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'> & {
   readonly expiry?: ReturnType<typeof setTimeout>;
+  readonly fixedOpacity: boolean;
 };
 type BossFlightEvent = Extract<BattleEvent, { type: 'boss_bubble' | 'boss_ember' }>;
 
@@ -262,6 +272,7 @@ export class BattleScene {
   private pickupBillboards = new Map<number, SpriteBillboard>();
   private pickupBeams = new Map<number, THREE.Mesh>();
   private telegraphMeshes = new Map<number | string, EffectMesh>();
+  private readonly moonBells = new Map<number, MoonBellVisual>();
   private readonly bossFlights = new Map<EffectMesh, { event: BossFlightEvent; ageMs: number }>();
   private readonly rangedSprites = new Map<SpriteBillboard, { asset: SpriteAsset; ageMs: number }>();
   private damageSprites: THREE.Sprite[] = [];
@@ -588,6 +599,8 @@ export class BattleScene {
     this.pickupBeams.clear();
     for (const mesh of this.effects.keys()) this.removeEffect(mesh);
     this.fxLayer.removeFromParent();
+    for (const bell of this.moonBells.values()) bell.dispose();
+    this.moonBells.clear();
     for (const mesh of this.telegraphMeshes.values()) {
       mesh.geometry.dispose();
       mesh.material.dispose();
@@ -826,7 +839,19 @@ export class BattleScene {
 
   private renderTelegraphs(state: BattleState): void {
     const seen = new Set<number | string>();
+    const activeBells = new Set<number>();
     for (const monster of state.monsters) {
+      if (monster.moonBell) {
+        activeBells.add(monster.id);
+        let visual = this.moonBells.get(monster.id);
+        if (!visual) {
+          visual = new MoonBellVisual();
+          this.world.sceneRef.add(visual.root);
+          this.moonBells.set(monster.id, visual);
+        }
+        const bell = monster.moonBell;
+        visual.update(bell, this.terrain?.heightAt(bell.x, bell.y) ?? 0);
+      }
       if (monster.telegraph) {
         seen.add(monster.id);
         this.renderTelegraph(monster.id, monster.telegraph);
@@ -845,6 +870,12 @@ export class BattleScene {
         const key = `boss-guard:${monster.id}`;
         seen.add(key);
         this.renderBossGuard(key, monster);
+      }
+    }
+    for (const [id, bell] of this.moonBells) {
+      if (!activeBells.has(id)) {
+        bell.dispose();
+        this.moonBells.delete(id);
       }
     }
     for (const [id, mesh] of this.telegraphMeshes) {
@@ -870,11 +901,9 @@ export class BattleScene {
       this.telegraphMeshes.set(key, mesh);
       this.world.sceneRef.add(mesh);
     }
-    const fadeIn = (zone.totalMs - zone.remainingMs) / (zone.style === 'fire' ? 150 : 200);
-    const fadeOut = zone.remainingMs / (zone.totalMs * 0.15);
     this.placeBossArea(mesh, area, 2);
     if (zone.style === 'vortex') mesh.rotateZ((zone.totalMs - zone.remainingMs) * 0.003);
-    mesh.material.opacity = 0.55 * Math.min(1, fadeIn, fadeOut) * this.fxOpacity;
+    mesh.material.opacity = bossZoneOpacity(zone, this.fxOpacity);
   }
 
   private renderBossGuard(key: string, monster: BattleMonsterState): void {
@@ -936,7 +965,7 @@ export class BattleScene {
           color, opacity: 0.35, transparent: true, side: THREE.DoubleSide, depthWrite: false,
         }));
         this.placeBossArea(mesh, event.area, 2);
-        this.addEffect(mesh, durationMs);
+        this.addEffect(mesh, durationMs, event.style === 'blaze' || event.style === 'blaze_cone');
       } else if (event.type === 'boss_bubble' || event.type === 'boss_ember') {
         const ember = event.type === 'boss_ember';
         const geometry = new THREE.SphereGeometry(event.radius, 8, 6);
@@ -944,7 +973,7 @@ export class BattleScene {
           color: ember ? 0xff8a32 : 0x91deff, opacity: ember ? 0.85 : 0.45, transparent: true, depthWrite: false,
         });
         const mesh = new THREE.Mesh(geometry, material);
-        this.addEffect(mesh);
+        this.addEffect(mesh, undefined, ember);
         this.bossFlights.set(mesh, { event, ageMs: 0 });
       }
     }
@@ -1100,10 +1129,10 @@ export class BattleScene {
     this.addEffect(mesh, 400);
   }
 
-  private addEffect(mesh: EffectMesh, lifetimeMs?: number): void {
+  private addEffect(mesh: EffectMesh, lifetimeMs?: number, fixedOpacity = false): void {
     const { opacity, transparent, depthWrite } = mesh.material;
     const expiry = lifetimeMs === undefined ? undefined : setTimeout(() => this.removeEffect(mesh), lifetimeMs);
-    const style = { opacity, transparent, depthWrite, expiry };
+    const style = { opacity, transparent, depthWrite, expiry, fixedOpacity };
     this.effects.set(mesh, style);
     this.applyEffectOpacity(mesh, style);
     this.fxLayer.add(mesh);
@@ -1111,9 +1140,10 @@ export class BattleScene {
 
   private applyEffectOpacity(mesh: EffectMesh, style: EffectStyle): void {
     const material = mesh.material;
-    material.opacity = style.opacity * this.fxOpacity;
-    material.depthWrite = style.depthWrite && this.fxOpacity === 1;
-    const transparent = style.transparent || this.fxOpacity < 1;
+    const opacity = style.fixedOpacity ? 1 : this.fxOpacity;
+    material.opacity = style.opacity * opacity;
+    material.depthWrite = style.depthWrite && opacity === 1;
+    const transparent = style.transparent || opacity < 1;
     if (material.transparent !== transparent) {
       material.transparent = transparent;
       material.needsUpdate = true;

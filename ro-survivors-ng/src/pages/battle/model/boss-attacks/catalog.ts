@@ -51,6 +51,7 @@ export interface BossCast {
   bubble(from: Point, to: Point, radius: number, durationMs: number): void;
   ember(target: Point, offset: Point, height: number, radius: number): void;
   summon(spec: MonsterSummonSpec): void;
+  moonBell(durationMs: number, sealed: boolean): number;
 }
 
 type Factory = (cast: BossCast) => number;
@@ -91,6 +92,12 @@ function dustImpact(radius: number): Impact {
 
 function blazeImpact(radius: number): AreaImpact {
   return { ...FIRE_SOUND, areaFx: 'blaze', shake: { durationMs: 250, magnitude: Math.min(6, 2 + radius / 50) } };
+}
+
+function blazeCone(radius: number, halfAngle: number, windupMs: number, damage: number): Factory {
+  return cone(radius, halfAngle, windupMs, damage, {
+    ...FIRE_SOUND, areaFx: 'blaze_cone', shake: { durationMs: 200, magnitude: 3 },
+  });
 }
 
 function goldBurst(cast: BossCast, point: Point, radius: number, audible = true): void {
@@ -313,7 +320,7 @@ function ringWaves(radii: readonly number[], intervalMs: number, windupMs: numbe
 }
 
 /** 原作 wp。淡出後傳送到玩家附近，從新位置顯示落點。 */
-function shadowBlink(radius: number, windupMs: number, damage: number): Factory {
+function shadowBlink(radius: number, windupMs: number, damage: number, impact: AreaImpact = DARK): Factory {
   return (cast) => {
     const fadeMs = 320;
     cast.areaEffect({ kind: 'circle', ...cast.origin(), radius: 45 }, 'shadow_smoke');
@@ -323,7 +330,7 @@ function shadowBlink(radius: number, windupMs: number, damage: number): Factory 
       cast.face(cast.aim());
       cast.fade(0, 1, 150);
       cast.areaEffect({ kind: 'circle', ...point, radius: 45 }, 'shadow_smoke');
-      cast.warn({ kind: 'circle', ...point, radius }, windupMs, damage, DARK, () => cast.attack());
+      cast.warn({ kind: 'circle', ...point, radius }, windupMs, damage, impact, () => cast.attack());
     });
     return fadeMs + windupMs + 200;
   };
@@ -369,23 +376,26 @@ function hazardCircles(radius: number, spread: number, style: 'poison' | 'ink'):
 }
 
 /** 原作 kp。每次取玩家所在處加上偏移，火球在命中前 520 ms 出現。 */
-function emberRain(cast: BossCast): number {
-  const windupMs = 1300;
-  const damage = 1.8;
-  cast.rng(); // 原作先取一個起始角度，Eddga 使用隨後各自抽取的落點角度。
-  return fallingCircles(8, 72, windupMs, 220, 220, damage, undefined, {
-    onWarning: (cast, area) => {
-      const sign = cast.rng() < 0.5 ? -1 : 1;
-      const offset = { x: sign * (90 + cast.rng() * 60), y: -30 - cast.rng() * 40 };
-      const height = 280 + cast.rng() * 80;
-      cast.at(windupMs - 520, () => cast.ember(area, offset, height, area.radius * 0.28));
-    },
-    onImpact: (cast, area, index) => {
-      cast.areaEffect(area, 'blaze');
-      if (index === 0) cast.effect(area, area.radius, blazeImpact(area.radius));
-      firePatch(cast, area, area.radius * 0.8, { durationMs: 3000, multiplier: damage * 0.2 });
-    },
-  })(cast);
+function emberRain(
+  count: number, radius: number, windupMs: number, intervalMs: number, spread: number,
+  damage: number, fireMs: number, ballSize = 800,
+): Factory {
+  return (cast) => {
+    cast.rng(); // 原作先取一個起始角度，這個分支再為各落點抽角度。
+    return fallingCircles(count, radius, windupMs, intervalMs, spread, damage, undefined, {
+      onWarning: (cast, area) => {
+        const sign = cast.rng() < 0.5 ? -1 : 1;
+        const offset = { x: sign * (90 + cast.rng() * 60), y: -30 - cast.rng() * 40 };
+        const height = 280 + cast.rng() * 80;
+        cast.at(windupMs - 520, () => cast.ember(area, offset, height, area.radius * 0.28 * ballSize / 800));
+      },
+      onImpact: (cast, area, index) => {
+        cast.areaEffect(area, 'blaze');
+        if (index === 0) cast.effect(area, area.radius, blazeImpact(area.radius));
+        firePatch(cast, area, area.radius * 0.8, { durationMs: fireMs, multiplier: damage * 0.2 });
+      },
+    })(cast);
+  };
 }
 
 /** 原作 pO。每列依序預警。整次施放只能命中一次。 */
@@ -648,14 +658,36 @@ const catalog = new Map<string, BossAttack[]>([
     attack('Carrera salvaje', 9, 520, lineCharge(520, 90, 900, 2.2)),
     attack('Golpe de tierra', 11, 230, circle(210, 1400, 2.4, dustImpact(210))),
   ]],
+  ['skeleton_general', [
+    attack('Tajo del general', 6, 250, cone(240, 0.6, 900, 2.2, { areaFx: 'slash' })),
+    attack('¡A la carga!', 9, 500, lineCharge(500, 90, 1000, 2.2)),
+    attack('¡Arqueros, disparad!', 11, 650, fallingCircles(7, 60, 1100, 200, 170, 1.5, dustImpact(60))),
+  ]],
+  ['cat_o_nine_tail', [
+    attack('Zarpazos', 6, 240, repeat(2, 550, blazeCone(220, 0.55, 700, 1.5))),
+    attack('Fuego de zorro', 10, 650, emberRain(6, 60, 1050, 250, 170, 1.5, 2000, 520)),
+    attack('Paso de zorro', 9, 650, shadowBlink(150, 1000, 2.2, blazeImpact(150))),
+    attack('Nueve colas', 12, 240, circle(220, 1400, 2.4, blazeImpact(220))),
+  ]],
+  ['hyegun', [
+    attack('Saltos del vampiro', 9, 520, repeat(4, 900, jump(80, 850, 1.7, DARK_SMOKE))),
+    attack('Talismanes', 10, 650, fallingCircles(5, 66, 1000, 350, 150, 1.6, DARK_SMOKE)),
+    attack('Abrazo de la muerte', 10, 220, circle(190, 1300, 2.4, DARK_SMOKE)),
+    attack('Gran salto', 8, 480, jump(110, 1200, 2.4, DARK_SMOKE)),
+  ]],
+  ['moonlight', [
+    attack('Fuego fatuo', 10, 650, emberRain(7, 66, 1100, 240, 190, 1.7, 2500, 600)),
+    attack('Paso de la luna', 9, 650, shadowBlink(160, 1050, 2.4, blazeImpact(160))),
+    attack('Danza lunar', 13, 650, repeat(3, 1100, shadowBlink(130, 900, 1.8, blazeImpact(130)))),
+    attack('Abanico de llamas', 7, 280, blazeCone(280, 0.6, 1000, 2.4)),
+    attack('Luna de fuego', 12, 260, circle(250, 1600, 2.7, blazeImpact(250))),
+  ]],
   ['eddga', [
-    attack('Zarpazo ígneo', 6, 260, cone(240, 0.7, 900, 2.4, {
-      ...FIRE_SOUND, areaFx: 'blaze_cone', shake: { durationMs: 200, magnitude: 3 },
-    })),
+    attack('Zarpazo ígneo', 6, 260, blazeCone(240, 0.7, 900, 2.4)),
     attack('Embestida ardiente', 9, 560, lineCharge(560, 100, 1000, 2.4, 'fire', { durationMs: 3500, multiplier: 0.35 })),
     attack('Salto del tigre', 9, 480, jump(115, 1200, 2.6, blazeImpact(115))),
     attack('Rugido infernal', 12, 250, circle(245, 1600, 2.6, blazeImpact(245))),
-    attack('Lluvia de brasas', 13, 700, emberRain),
+    attack('Lluvia de brasas', 13, 700, emberRain(8, 72, 1300, 220, 220, 1.8, 3000)),
   ]],
 ]);
 
@@ -694,6 +726,15 @@ const phaseCatalog = new Map<string, readonly BossPhaseAttack[]>([
   }]],
 ]);
 
-export function bossPhaseDefinitions(id: string): readonly BossPhaseAttack[] {
+const moonlightFieldPhases: readonly BossPhaseAttack[] = [
+  { atHpRatio: 0.66, nameKey: 'Campana de la luna', run: (cast) => cast.moonBell(9000, false) },
+  { atHpRatio: 0.33, nameKey: 'Campana sellada', run: (cast) => cast.moonBell(23000, true) },
+];
+const moonlightTowerPhases: readonly BossPhaseAttack[] = [
+  { atHpRatio: 0.5, nameKey: 'Campana de la luna', run: (cast) => cast.moonBell(10000, false) },
+];
+
+export function bossPhaseDefinitions(id: string, endless = false): readonly BossPhaseAttack[] {
+  if (id === 'moonlight') return endless ? moonlightTowerPhases : moonlightFieldPhases;
   return phaseCatalog.get(id) ?? [];
 }

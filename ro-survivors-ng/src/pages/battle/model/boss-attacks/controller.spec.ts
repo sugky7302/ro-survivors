@@ -25,11 +25,12 @@ function setup(defId: string, seed: number, tier?: MonsterTier, gcdMultiplier = 
     tick(nowMs: number) {
       const events: BattleEvent[] = [];
       const locked = controller.update(boss, {
-        nowMs, bounds, gcdMultiplier, cadence: 1, allowSummons: true,
+        nowMs, bounds, gcdMultiplier, cadence: 1, allowSummons: true, endless: false,
         target: () => hasTarget ? { x: boss.x - distance, y: boss.y } : undefined,
         hurt: () => undefined,
         emit: (event) => events.push(event),
         spawn: () => true,
+        spawnBellGuardian: () => undefined,
       });
       return {
         casts: events.flatMap((event) => event.type === 'boss_cast' ? [event.nameKey] : []),
@@ -102,6 +103,8 @@ describe('頭目招式排程', () => {
 
   it('Skeleton General 的兩種召喚各自計算冷卻', () => {
     const fight = setup('skeleton_general', 0);
+    // 在一般招式的範圍之外，驗證兩種召喚仍各自計算冷卻。
+    fight.setDistance(675);
     const first = fight.tick(2500).casts;
     const second = fight.tick(5500).casts;
     expect([...first, ...second].sort()).toEqual(['¡A formar!', '¡Arqueros, a mí!'].sort());

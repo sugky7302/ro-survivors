@@ -750,7 +750,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         buffs: buffSnap,
         monsterIsBoss: m.tier !== 'normal',
         easyMode,
-        holdDots: this.bossAttacks.isBurrowed(m, this.elapsedMs),
+        holdDots: this.bossAttacks.isHidden(m, this.elapsedMs),
         rng: this.rng,
       });
       for (const tick of dotTicks) {
@@ -796,10 +796,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
         cadence: !this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1
           ? T3_BOSS_UP.cadence : 1,
         allowSummons: !this.endless || monster.tier !== 'mvp',
+        endless: Boolean(this.endless),
         allowFieldOnlyAttacks: !this.endless,
         target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
         pullPlayer: ({ x, y }) => this.resolvePlayerPosition(x, y),
-        hurt: (damage) => this.hurtPlayer(damage, monster, false),
+        hurt: (damage, trueDamage = false) => this.hurtPlayer(damage, monster, trueDamage),
+        spawnBellGuardian: (point) => {
+          const guardian = this.spawnMonsterMinion('cat_o_nine_tail', point.x, point.y, 1);
+          if (guardian) {
+            guardian.hp = guardian.maxHp = Math.round(guardian.maxHp * 175_000 / guardian.def.hp);
+            this.events.push({ type: 'boss_announce', defId: guardian.defId, tier: 'mini', ...point });
+          }
+          return guardian;
+        },
         emit: (event) => this.events.push(event),
         spawn: (defId, x, y) => this.spawnBossMinion(defId, x, y),
       }),
@@ -1418,9 +1427,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       dmgMax.set(skillId, entry.maxHit);
     }
 
-    const bosses = this.monsters
-      .filter((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'))
-      .map((m) => ({
+    const activeBosses = this.monsters.filter((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'));
+    const bosses = activeBosses.map((m) => {
+      const moonBell = this.bossAttacks.snapshotBell(m, (guardian) => activeBosses.indexOf(guardian));
+      return {
         id: m.defId,
         x: m.x,
         y: m.y,
@@ -1428,7 +1438,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
         maxHp: Math.round(m.maxHp),
         ...(m.bossPhase ? { bossPhase: m.bossPhase } : {}),
         ...(m.enraged ? { enraged: true } : {}),
-      }));
+        ...(moonBell ? { moonBell } : {}),
+      };
+    });
 
     const pickups = this.pickups
       .filter((p) => !p.dead)
@@ -1660,7 +1672,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     // 還原場上 Boss 與拾取物
-    for (const b of snap.bosses) {
+    const restoredBosses: (RuntimeMonster | undefined)[] = [];
+    for (const [index, b] of snap.bosses.entries()) {
       const defId = typeof b['id'] === 'string' ? b['id'] : null;
       if (!defId) continue;
       const boss = createRuntimeMonster({
@@ -1682,9 +1695,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
           boss.bossPhase = bossPhase;
         }
         if (b['enraged'] === true) boss.enraged = true;
+        restoredBosses[index] = boss;
         this.monsters.push(boss);
       }
     }
+    restoredBosses.forEach((boss, index) => {
+      if (boss) this.bossAttacks.resumeBell(boss, snap.bosses[index]?.['moonBell'], this.elapsedMs, restoredBosses,
+        Boolean(this.endless));
+    });
 
     for (const p of snap.pickups) {
       const rawKind = p['kind'];
@@ -2729,10 +2747,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   private canTargetMonster(monster: RuntimeMonster): boolean {
-    return !monster.dead && !this.bossAttacks.isBurrowed(monster, this.elapsedMs);
+    return !monster.dead && !this.bossAttacks.isHidden(monster, this.elapsedMs);
   }
 
-  private spawnMonsterMinion(defId: string, x: number, y: number, hpMult: number): void {
+  private spawnMonsterMinion(defId: string, x: number, y: number, hpMult: number): RuntimeMonster | undefined {
     const monster = createRuntimeMonster({
       id: this.nextEntityId++,
       defId,
@@ -2757,6 +2775,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       x: monster.x,
       y: monster.y,
     });
+    return monster;
   }
 
   private spawnBossMinion(defId: string, x: number, y: number): boolean {

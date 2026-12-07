@@ -8,6 +8,7 @@ import type { AssetManifest, PaperdollEquipmentAssets, SpriteAsset } from '@shar
 import {
   battlePlayerAction,
   battlePlayerDirection,
+  bossZoneOpacity,
   damageNumberColor,
   hitFlashColor,
   loadBattlePaperdollAppearance,
@@ -62,6 +63,13 @@ describe('battle-scene 純規則', () => {
     expect(telegraphOpacity(1000, 1000)).toBeCloseTo(0.25);
     expect(telegraphOpacity(0, 1000)).toBeCloseTo(0.75);
     expect(telegraphOpacity(500, 0)).toBe(0);
+  });
+
+  it('頭目預警及火區在特效透明度為 0 時仍維持原強度', () => {
+    const zone = { id: 1, x: 200, y: 300, radius: 48, style: 'fire', totalMs: 2000, remainingMs: 1000 } as const;
+    expect(bossZoneOpacity(zone, 0)).toBeCloseTo(0.55);
+    expect(bossZoneOpacity(zone, 1)).toBeCloseTo(0.55);
+    expect(bossZoneOpacity({ ...zone, style: 'poison' }, 0)).toBe(0);
   });
 
   it('shakeOffset：無震幅時為零', () => {
