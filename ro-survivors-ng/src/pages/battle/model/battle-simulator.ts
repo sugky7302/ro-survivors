@@ -44,6 +44,7 @@ import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snap
 import { nearestWalkablePoint } from './nearest-walkable';
 import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
 import { BossAttackController } from './boss-attacks/controller';
+import { THRONE_FINAL_AT_MS } from './boss-attacks/goblin-throne';
 import {
   PET_SPEECH,
   PET_SPEECH_SOUNDS,
@@ -64,6 +65,7 @@ import {
   JOB_EXP_RATIO,
   MAX_STEP_SEC,
   MOVE_SPEED_SCALE,
+  MVP_TIMED_WINDOW_SEC,
   PICKER_SHIELD_SEC,
   PLAYER_COLLISION_RADIUS,
   REGEN5_INTERVAL_SEC,
@@ -683,6 +685,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         difficulty: this.difficulty,
         isStory: Boolean(this.config.isStory),
         lootGraceActive: this.victoryGraceMs !== null,
+        holdThroneSpawns: this.waveState.script.stageId === 'goblin_throne'
+          && this.monsters.some((monster) => this.bossAttacks.throneHoldsSpawns(monster)),
         monsters: this.monsters,
         rng: this.rng,
         nextMonsterId: () => this.nextEntityId++,
@@ -767,16 +771,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     for (const monster of this.monsters) {
       if (monster.dead) continue;
       const flee = evaluateMonsterFlee({ def: monster.def, hp: monster.hp, maxHp: monster.maxHp });
-      if (flee.shouldFlee) {
-        // 原作 `${d(name)}: «${d(line)}»`：名稱與台詞各自翻譯，公告含書名號格式。
-        this.events.push({
-          type: 'announce',
-          key: '{name}: «{line}»',
-          args: { name: monster.def.name, line: flee.line! },
-        });
-        this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 34, fx: 'fx_smoke', durationMs: 500 });
-        this.killMonster(monster);
-      }
+      if (flee.shouldFlee) this.killMonster(monster);
     }
 
     updateMonstersMovementAndAttacks(this.monsters, {
@@ -801,6 +796,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
         target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
         pullPlayer: ({ x, y }) => this.resolvePlayerPosition(x, y),
         hurt: (damage, trueDamage = false, source = monster) => this.hurtPlayer(damage, source, trueDamage),
+        startThroneClock: this.waveState.script.stageId === 'goblin_throne' ? () => {
+          this.waveState.mvpEnrageAtSec ??= this.elapsedMs / 1000 + MVP_TIMED_WINDOW_SEC;
+        } : undefined,
         geffen: {
           tier3: !this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1,
           enemies: this.monsters,
@@ -811,8 +809,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
             this.playerX = Math.max(PLAYER_COLLISION_RADIUS, Math.min(this.mapBounds.width - PLAYER_COLLISION_RADIUS, point.x));
             this.playerY = Math.max(PLAYER_COLLISION_RADIUS, Math.min(this.mapBounds.height - PLAYER_COLLISION_RADIUS, point.y));
           },
-          slowPlayer: (factor) => {
-            if (this.getBuffSnapshot().slow <= factor) this.addOrRefreshBuff('slow', factor, 400);
+          slowPlayer: (factor, durationMs = 400) => {
+            if (this.getBuffSnapshot().slow <= factor) this.addOrRefreshBuff('slow', factor, durationMs);
           },
         },
         spawnBellGuardian: (point) => {
@@ -1447,6 +1445,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const bosses = activeBosses.map((m) => {
       const moonBell = this.bossAttacks.snapshotBell(m, (guardian) => activeBosses.indexOf(guardian));
       const geffenEncounter = this.bossAttacks.snapshotGeffen(m);
+      const goblinThrone = this.bossAttacks.snapshotThrone(m);
       return {
         id: m.defId,
         x: m.x,
@@ -1457,6 +1456,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(m.enraged ? { enraged: true } : {}),
         ...(moonBell ? { moonBell } : {}),
         ...(geffenEncounter ? { geffenEncounter } : {}),
+        ...(goblinThrone ? { goblinThrone } : {}),
       };
     });
 
@@ -1575,7 +1575,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.revivesUsed = Math.max(0, snap.revivesUsed ?? 0);
     this.waveState.nextBossIndex = Math.max(0, snap.nextBoss ?? 0);
     this.waveState.waveIndex = findCurrentWave(this.waveState.script, snap.time).index;
-    this.waveState.mvpEnrageAtSec = snap.mvpUntil ?? null;
+    const savedMvpUntil = snap.mvpUntil ?? null;
+    this.waveState.mvpEnrageAtSec = snap.stage === 'goblin_throne' && (savedMvpUntil ?? 0) < THRONE_FINAL_AT_MS / 1000
+      ? null : savedMvpUntil;
     if (typeof snap.lootUntil === 'number' && Number.isFinite(snap.lootUntil)) {
       this.lootUntilMs = Math.round(snap.lootUntil * 1000);
       this.victoryGraceMs = Math.max(0, this.lootUntilMs - this.elapsedMs);
@@ -1721,6 +1723,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (!boss) return;
       this.bossAttacks.resumeBell(boss, snap.bosses[index]?.['moonBell'], this.elapsedMs, restoredBosses,
         Boolean(this.endless));
+      if (snap.stage === 'goblin_throne') this.bossAttacks.resumeThrone(boss, snap.bosses[index]?.['goblinThrone']);
       this.bossAttacks.resumeGeffen(boss, snap.bosses[index]?.['geffenEncounter'], this.elapsedMs,
         (id, point, quiet) => this.spawnEncounterMinion(id, point, quiet));
     });
@@ -3093,6 +3096,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
     monster.dead = true;
     monster.hp = 0;
     this.bossAttacks.cancel(monster);
+
+    // 原作 killEnemy 的逃走台詞也用於未經低血檢查的一擊擊殺。
+    if (monster.def.flee) {
+      this.events.push({ type: 'announce', key: '{name}: «{line}»', args: {
+        name: monster.def.name, line: monster.def.flee.line,
+      } });
+      this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 34, fx: 'fx_smoke', durationMs: 500 });
+    }
 
     // 原作 killEnemy：`const s = e.def.flee ? void 0 : this.dieSounds.get(e.def.id); s && H.play(s, .3, 3)`。
     const dieSound = monster.def.flee ? undefined : MONSTER_DIE_SOUNDS[monster.defId];

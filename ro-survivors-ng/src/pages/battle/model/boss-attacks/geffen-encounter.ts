@@ -16,7 +16,7 @@ export interface GeffenCombatHost {
   spawnMinion(defId: string, point: Point, quiet?: boolean): RuntimeMonster | undefined;
   despawnMinion(monster: BossMinion): void;
   forcePlayer(point: Point): void;
-  slowPlayer(factor: number): void;
+  slowPlayer(factor: number, durationMs?: number): void;
 }
 
 interface EncounterHost {

@@ -1,6 +1,6 @@
 import type { MonsterSummonSpec } from '@entities/monster';
 
-import type { BattleBossArea, BattleBossAreaFx, BattleBossBlade, BattleBossZone, BossWarningTint } from '../battle-state';
+import type { BattleBossArea, BattleBossAreaFx, BattleBossBlade, BattleBossTrace, BattleBossTraceArea, BattleBossZone, BossWarningTint } from '../battle-state';
 
 export interface Point {
   readonly x: number;
@@ -40,6 +40,7 @@ export interface BossCast {
   readonly rng: () => number;
   origin(): Point;
   aim(): Point;
+  liveAim(): Point | undefined;
   healthRatio(): number;
   maxHp(): number;
   face(point: Point): void;
@@ -56,6 +57,9 @@ export interface BossCast {
   travel(target: Point): void;
   flight(remainingMs: number, elevation: number, opacity: number): void;
   blades(slots: readonly BattleBossBlade[]): void;
+  trace(style: BattleBossTrace['style']): (areas: readonly BattleBossTraceArea[]) => void;
+  movePlayer(point: Point): void;
+  slowPlayer(factor: number, durationMs: number): void;
   pushPlayer(angle: number, distance: number, durationMs: number): void;
   venom(multiplier: number, durationMs: number): void;
   spawnMinion(defId: string, point: Point): BossMinion | undefined;
@@ -84,3 +88,35 @@ export interface BossCast {
 
 export type Factory = (cast: BossCast) => number;
 export type CircleArea = Extract<BattleBossArea, { kind: 'circle' }>;
+
+/** 原作 g1。火區每 500 ms 結算，第一跳在 650 ms。 */
+export function firePatch(
+  cast: BossCast, point: Point, radius: number, spec: { readonly durationMs: number; readonly multiplier: number },
+): void {
+  cast.persist({ kind: 'circle', ...point, radius }, spec.durationMs, {
+    style: 'fire', damage: { intervalMs: 500, delayMs: 150, multiplier: spec.multiplier },
+  });
+}
+
+export function goldBurst(cast: BossCast, point: Point, radius: number, audible = true): void {
+  cast.areaEffect({ kind: 'circle', ...point, radius }, 'gold');
+  if (audible) {
+    cast.effect(point, radius, {
+      sound: 'ef_coin', volume: 0.4, limit: 4, shake: { durationMs: 200, magnitude: Math.min(6, 2 + radius / 50) },
+    });
+  }
+}
+
+export function jumpTo(
+  cast: BossCast, target: Point, radius: number, windupMs: number, damage: number,
+  impact?: AreaImpact, onImpact?: () => void,
+): void {
+  const landing = cast.jumpLanding(target);
+  const flightMs = Math.min(420, windupMs * 0.45);
+  cast.face(landing);
+  cast.move(cast.origin(), landing, windupMs - flightMs, flightMs, 'jump');
+  cast.warn({ kind: 'circle', ...landing, radius }, windupMs, damage, impact, () => {
+    cast.attack();
+    onImpact?.();
+  });
+}

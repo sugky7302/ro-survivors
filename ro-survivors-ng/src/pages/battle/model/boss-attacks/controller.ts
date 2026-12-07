@@ -1,12 +1,16 @@
 import { planMonsterSplit } from '@entities/monster';
 import type { RunSnapshotV1 } from '@entities/run-session';
-import type { BattleBossArea, BattleBossAttackTelegraph, BattleBossBlade, BattleBossZone, BattleEvent, BattleMapBounds, BattleMonsterState } from '../battle-state';
+import type { BattleBossArea, BattleBossAttackTelegraph, BattleBossBlade, BattleBossTrace, BattleBossZone, BattleEvent, BattleMapBounds, BattleMonsterState } from '../battle-state';
 import { createMulberry32 } from '../deterministic-rng';
 import { connectedWalkablePoints, NEAREST_WALKABLE_CELL, nearestWalkablePoint } from '../nearest-walkable';
 import type { RuntimeMonster } from '../wave-spawner';
 import { BOSS_CAST_SOUNDS, bossAttackDefinitions, bossPhaseDefinitions, type BossAttack, type BossPhaseAttack } from './catalog';
-import type { BossCast, BossDamage, Impact, PersistentArea, Point } from './cast';
+import type { BossCast, BossDamage, Factory, Impact, PersistentArea, Point } from './cast';
 import { isInsideBossArea } from './geometry';
+import {
+  advanceGoblinThrone, createGoblinThrone, goblinThroneView, restoreGoblinThrone, throneElevation, throneLandingArea,
+  type GoblinThrone,
+} from './goblin-throne';
 import { GeffenEncounter, type GeffenCombatHost } from './geffen-encounter';
 import {
   advanceMoonBell, captureMoonBell, MOON_BELL_RECOVERY_MS, moonBellView, restoreMoonBell, startMoonBell, type MoonBell,
@@ -24,6 +28,7 @@ interface BossAttackHost {
   pullPlayer?(point: Point): void;
   hurt(damage: number, trueDamage?: boolean, source?: RuntimeMonster): void;
   readonly geffen?: GeffenCombatHost;
+  readonly startThroneClock?: () => void;
   spawnBellGuardian(point: Point): RuntimeMonster | undefined;
   emit(event: BattleEvent): void;
   spawn(defId: string, x: number, y: number): boolean;
@@ -32,7 +37,7 @@ interface BossAttackHost {
 type Warning = Omit<BattleBossAttackTelegraph, 'remainingMs'> & BattleBossArea & { readonly endsAt: number };
 type BossView = Pick<BattleMonsterState, 'bossTelegraphs' | 'bossZones' | 'bossBurrowed' | 'bossOpacity'
   | 'bossGuardMs' | 'bossGuardHitMs' | 'bossElevation' | 'bossAttackAnimMs' | 'moonBell'
-  | 'bossDuel' | 'bossBanner' | 'bossBlades'>;
+  | 'bossDuel' | 'bossBanner' | 'bossBlades' | 'bossTraces' | 'goblinThrone'>;
 type Zone = Omit<BattleBossZone, 'remainingMs'> & {
   readonly endsAt: number;
   readonly pull?: PersistentArea['pull'];
@@ -65,6 +70,9 @@ interface Brain {
   guard?: { readonly until: number; readonly reduction: number };
   elevation: number;
   bell?: MoonBell;
+  throne?: GoblinThrone;
+  throneBusyUntil?: number;
+  traces?: Map<number, BattleBossTrace>;
   flight?: { readonly until: number; readonly elevation: number; readonly opacity: number };
   blades?: readonly BattleBossBlade[];
   riposte?: { readonly until: number; readonly healTo: number; readyAt: number; readonly counter: (now: number) => void };
@@ -77,6 +85,14 @@ function clampToMap(bounds: BattleMapBounds, point: Point): Point {
     x: Math.max(24, Math.min(bounds.width - 24, point.x)),
     y: Math.max(24, Math.min(bounds.height - 24, point.y)),
   };
+}
+
+function walkableLanding(bounds: BattleMapBounds, origin: Point, target: Point): Point {
+  const point = clampToMap(bounds, target);
+  const { isWalkable, width, height } = bounds;
+  if (!isWalkable || isWalkable(point.x, point.y)) return point;
+  const nearest = clampToMap(bounds, nearestWalkablePoint(isWalkable, width, height, point.x, point.y));
+  return isWalkable(nearest.x, nearest.y) ? nearest : { x: origin.x, y: origin.y };
 }
 
 /** 衝鋒依行走格尺寸細分，逐段解析碰撞與沿牆滑動。 */
@@ -133,6 +149,8 @@ export class BossAttackController {
   private brains = new WeakMap<RuntimeMonster, Brain>();
   private rng = createMulberry32(0);
   private nextWarning = 1;
+  private seed = 0;
+  private resumedThrones = new WeakMap<RuntimeMonster, GoblinThrone>();
   private geffen = new GeffenEncounter(sweepDash);
   private readonly groupReadyAt = new Map<string, number>();
   private trueDamageReadyAt = new WeakMap<RuntimeMonster, number>();
@@ -140,6 +158,8 @@ export class BossAttackController {
 
   reset(seed: number): void {
     this.brains = new WeakMap();
+    this.resumedThrones = new WeakMap();
+    this.seed = seed;
     this.rng = createMulberry32(seed ^ 0xb055a77a);
     this.nextWarning = 1;
     this.geffen = new GeffenEncounter(sweepDash);
@@ -150,14 +170,16 @@ export class BossAttackController {
 
   cancel(monster: RuntimeMonster): void {
     this.brains.delete(monster);
+    this.resumedThrones.delete(monster);
     this.geffen.cancel(monster);
     if (this.venom?.source === monster) this.venom = undefined;
   }
 
   isHidden(monster: RuntimeMonster, now: number): boolean {
     const brain = this.brains.get(monster);
+    const throne = brain?.throne ?? this.resumedThrones.get(monster);
     return (brain?.burrow?.until ?? 0) > now || (brain?.flight?.until ?? 0) > now
-      || Boolean(brain?.bell && !brain.bell.tolled);
+      || Boolean(brain?.bell && !brain.bell.tolled) || Boolean(throne && throne.mode !== 'fight');
   }
 
   snapshotBell(monster: RuntimeMonster, indexOf: (monster: RuntimeMonster) => number) {
@@ -176,6 +198,22 @@ export class BossAttackController {
     brain.bell = bell;
     brain.lockedUntil = bell.endsAt + MOON_BELL_RECOVERY_MS;
     this.brains.set(monster, brain);
+  }
+
+  throneHoldsSpawns(monster: RuntimeMonster): boolean {
+    const throne = this.brains.get(monster)?.throne ?? this.resumedThrones.get(monster);
+    return Boolean(throne && throne.mode !== 'perch');
+  }
+
+  snapshotThrone(monster: RuntimeMonster): GoblinThrone | undefined {
+    const throne = this.brains.get(monster)?.throne ?? this.resumedThrones.get(monster);
+    return throne && { ...throne };
+  }
+
+  resumeThrone(monster: RuntimeMonster, saved: unknown): void {
+    if (monster.defId !== 'goblin_king_t') return;
+    const throne = restoreGoblinThrone(saved);
+    if (throne) this.resumedThrones.set(monster, throne);
   }
 
   snapshotGeffen(monster: RuntimeMonster) {
@@ -215,7 +253,14 @@ export class BossAttackController {
     const bossBanner = isLeader ? this.geffen.bannerView(monster) : undefined;
     const permanentGuardMs = isLeader && this.geffen.guard(monster) > 0 ? 1e9 : 0;
     const brain = this.brains.get(monster);
-    if (!brain) return bossDuel || permanentGuardMs ? { bossDuel, bossGuardMs: permanentGuardMs } : undefined;
+    const throne = brain?.throne ?? this.resumedThrones.get(monster);
+    const goblinThrone = throne && goblinThroneView(throne);
+    const landing = throne && throneLandingArea(throne, now);
+    const landingWarning = landing && { ...landing.area, id: -monster.id, totalMs: 1300, remainingMs: landing.remainingMs, fx: '' };
+    if (!brain) return bossDuel || permanentGuardMs || throne ? {
+      bossDuel, bossGuardMs: permanentGuardMs, goblinThrone, bossElevation: throne ? throneElevation(throne, now) : undefined,
+      bossTelegraphs: landingWarning ? [landingWarning] : [],
+    } : undefined;
     const animMs = now - brain.animStart;
     const burrow = brain.burrow;
     const sunk = burrow ? Math.min(1, (now - burrow.start) / burrow.sinkMs) : 0;
@@ -232,14 +277,16 @@ export class BossAttackController {
       bossDuel,
       bossBanner,
       bossBlades: brain.blades,
-      bossTelegraphs: brain.warnings.map(({ endsAt, ...warning }) => ({
-        ...warning,
-        remainingMs: Math.max(0, endsAt - now),
-      })),
+      bossTraces: brain.traces?.size ? [...brain.traces.values()] : undefined,
+      goblinThrone,
+      bossTelegraphs: [
+        ...brain.warnings.map(({ endsAt, ...warning }) => ({ ...warning, remainingMs: Math.max(0, endsAt - now) })),
+        ...(landingWarning ? [landingWarning] : []),
+      ],
       bossZones: brain.zones.map(({ endsAt, pull, pulledAt, ...zone }) => ({ ...zone, remainingMs: Math.max(0, endsAt - now) })),
       bossBurrowed: Boolean(burrow && burrow.until > now),
       bossOpacity: Math.min(opacity * (1 - sunk), bellOpacity, brain.flight?.opacity ?? 1),
-      bossElevation: (brain.flight?.elevation ?? brain.elevation) - sunk * 34,
+      bossElevation: (throne?.transition ? throneElevation(throne, now) : (brain.flight?.elevation ?? brain.elevation)) - sunk * 34,
       bossGuardMs: guardMs,
       bossGuardHitMs: guardMs > 0 ? Math.max(0, 220 - (now - (brain.guardHitAt ?? -Infinity))) : 0,
       bossAttackAnimMs: animMs < 500 ? animMs : undefined,
@@ -258,6 +305,10 @@ export class BossAttackController {
     if (!brain) {
       brain = this.createBrain(monster, now, host.allowSummons, host.endless, host.allowFieldOnlyAttacks !== false, host.geffen?.tier3 ?? false);
       if (!brain.attacks.length && !brain.phases.length) return false;
+      if (monster.defId === 'goblin_king_t' && host.startThroneClock) {
+        brain.throne = this.resumedThrones.get(monster) ?? createGoblinThrone(monster, now);
+        this.resumedThrones.delete(monster);
+      }
       this.brains.set(monster, brain);
     }
 
@@ -265,6 +316,8 @@ export class BossAttackController {
     if (monster.dead) return false;
     if (monster.defId === 'kobold_leader') this.geffen.advance(monster, host);
     if (brain.bell && !advanceMoonBell(brain.bell, monster, host)) brain.bell = undefined;
+    if (monster.dead) return false;
+    if (brain.throne && host.startThroneClock && this.updateThrone(monster, brain, brain.throne, host)) return true;
     if (monster.dead) return false;
     const target = host.target();
     const phaseIndex = monster.bossPhase ?? 0;
@@ -278,8 +331,9 @@ export class BossAttackController {
     if (now < brain.lockedUntil || (brain.formation && !brain.formation.source.dead && now < brain.formation.until)) return true;
     if (!target || controlled(monster) || monster.telegraph?.isArrow || now < brain.globalReadyAt) return false;
     const distance = Math.hypot(target.x - monster.x, target.y - monster.y);
+    const slots = brain.throne ? goblinThroneView(brain.throne).skillSlots : brain.attacks.length;
     const ready = brain.attacks.flatMap((attack, i) => (
-      now >= brain.readyAt[i]! && distance <= attack.range
+      (i < slots || (slots > 0 && attack.tier3)) && now >= brain.readyAt[i]! && distance <= attack.range
         && (!attack.sharedCooldown || now >= (this.groupReadyAt.get(attack.sharedCooldown.id) ?? 0)) ? [i] : []
     ));
     if (!ready.length) return false;
@@ -291,6 +345,32 @@ export class BossAttackController {
     brain.globalReadyAt = now + (monster.tier === 'mvp' ? 2200 : 3000)
       * host.gcdMultiplier * monster.bossBrainHaste * phaseHaste / host.cadence;
     return this.startCast(monster, brain, host, attack, target);
+  }
+
+  private updateThrone(monster: RuntimeMonster, brain: Brain, throne: GoblinThrone, host: BossAttackHost): boolean {
+    return advanceGoblinThrone(throne, monster, {
+      nowMs: host.nowMs,
+      busyUntil: brain.throneBusyUntil ?? 0,
+      seed: this.seed,
+      aim: () => host.target(),
+      startMvpClock: () => host.startThroneClock?.(),
+      announce: (nameKey) => this.announceCast(monster, host, nameKey),
+      safe: (target) => walkableLanding(host.bounds, monster, target),
+      volley: (run) => {
+        this.cast(monster, brain, host, (cast) => { run(cast); return 0; }, host.target() ?? monster);
+        this.advance(monster, brain, host);
+      },
+      impact: (center, damage) => {
+        host.emit({ type: 'boss_area_fx', area: { kind: 'circle', ...center, radius: 140 }, style: 'guards' });
+        host.emit({ type: 'fx', ...center, radius: 140, fx: 'fx_smoke', strKey: 'fx_smoke' });
+        host.emit({ type: 'sfx', sound: 'hammerfall', volume: 0.4, limit: 3 });
+        host.emit({ type: 'shake', durationMs: 220, magnitude: 5 });
+        const player = host.target();
+        if (damage > 0 && player && isInsideBossArea({ kind: 'circle', ...center, radius: 140 }, player.x, player.y)) {
+          host.hurt(monster.damage * damage);
+        }
+      },
+    });
   }
 
   private createBrain(
@@ -311,13 +391,21 @@ export class BossAttackController {
   private startCast(
     monster: RuntimeMonster, brain: Brain, host: BossAttackHost, attack: BossPhaseAttack | BossAttack, target: Point,
   ): boolean {
-    host.emit({ type: 'boss_cast', monsterId: monster.id, nameKey: attack.nameKey });
-    const sound = BOSS_CAST_SOUNDS.get(monster.defId);
-    if (sound) host.emit({ type: 'sfx', sound, volume: 0.45, limit: 2 });
-    const lockMs = this.cast(monster, brain, host, attack, target);
+    this.announceCast(monster, host, attack.nameKey);
+    const lockMs = this.cast(monster, brain, host, attack.run, target);
     brain.lockedUntil = host.nowMs + lockMs;
+    if (brain.throne) {
+      const busyMs = 'throneBusyMs' in attack ? attack.throneBusyMs ?? lockMs : lockMs;
+      brain.throneBusyUntil = host.nowMs + busyMs;
+    }
     this.advance(monster, brain, host);
     return lockMs > 0;
+  }
+
+  private announceCast(monster: RuntimeMonster, host: BossAttackHost, nameKey: string): void {
+    host.emit({ type: 'boss_cast', monsterId: monster.id, nameKey });
+    const sound = BOSS_CAST_SOUNDS.get(monster.defId);
+    if (sound) host.emit({ type: 'sfx', sound, volume: 0.45, limit: 2 });
   }
 
   private advance(monster: RuntimeMonster, brain: Brain, host: BossAttackHost): void {
@@ -359,7 +447,7 @@ export class BossAttackController {
   }
 
   private cast(
-    monster: RuntimeMonster, brain: Brain, host: BossAttackHost, attack: BossPhaseAttack | BossAttack, target: Point,
+    monster: RuntimeMonster, brain: Brain, host: BossAttackHost, run: Factory, target: Point,
   ): number {
     const rng = createMulberry32(Math.floor(this.rng() * 0x80000000));
     let at = host.nowMs;
@@ -397,13 +485,7 @@ export class BossAttackController {
       }
       onHit?.();
     };
-    const safePoint = (target: Point) => {
-      const point = clampToMap(host.bounds, target);
-      const { isWalkable, width, height } = host.bounds;
-      if (!isWalkable || isWalkable(point.x, point.y)) return point;
-      const nearest = clampToMap(host.bounds, nearestWalkablePoint(isWalkable, width, height, point.x, point.y));
-      return isWalkable(nearest.x, nearest.y) ? nearest : { x: monster.x, y: monster.y };
-    };
+    const safePoint = (target: Point) => walkableLanding(host.bounds, monster, target);
     const during: BossCast['during'] = (duration, action) => {
       let elapsed = 0;
       const next = () => {
@@ -422,6 +504,7 @@ export class BossAttackController {
       rng,
       origin: () => ({ x: monster.x, y: monster.y }),
       aim: () => host.target() ?? target,
+      liveAim: () => host.target(),
       healthRatio: () => monster.hp / monster.maxHp,
       maxHp: () => monster.maxHp,
       face: (point) => {
@@ -477,6 +560,21 @@ export class BossAttackController {
         brain.flight = remaining > 0 ? { until: at + remaining, elevation, opacity } : undefined;
       },
       blades: (slots) => { brain.blades = slots.length ? slots : undefined; },
+      trace: (style) => {
+        const id = this.nextWarning++;
+        return (areas) => {
+          if (areas.length === 0) brain.traces?.delete(id);
+          else {
+            brain.traces ??= new Map();
+            brain.traces.set(id, { id, style, areas });
+          }
+        };
+      },
+      movePlayer: (point) => {
+        const player = host.target();
+        if (player) host.pullPlayer?.(sweepDash(host.bounds, player, point));
+      },
+      slowPlayer: (factor, durationMs) => host.geffen?.slowPlayer(factor, durationMs),
       pushPlayer: (angle, distance, duration) => {
         let traveled = 0;
         during(duration, (elapsed) => {
@@ -639,6 +737,6 @@ export class BossAttackController {
         }
       },
     };
-    return attack.run(cast);
+    return run(cast);
   }
 }

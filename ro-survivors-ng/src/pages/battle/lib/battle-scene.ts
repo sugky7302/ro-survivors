@@ -33,6 +33,8 @@ import { spanishTranslator, type Translator } from '@shared/lib/i18n';
 import type {
   BattleAttackTelegraph,
   BattleBossArea,
+  BattleBossTrace,
+  BattleBossTraceArea,
   BattleBossAttackTelegraph,
   BattleBossZone,
   BattleEvent,
@@ -231,6 +233,9 @@ const BOSS_AREA_FX = {
   shaman: { color: 0xc47aff, durationMs: 520 },
   shaman_line: { color: 0xb675ee, durationMs: 660 },
   seismic: { color: 0xd8af80, durationMs: 420 },
+  thunder: { color: 0x91d9ff, durationMs: 520 },
+  arrows: { color: 0xd7b5a7, durationMs: 360 },
+  guards: { color: 0xe2c290, durationMs: 420 },
 } as const;
 
 const BOSS_ZONE_COLORS: Readonly<Record<BattleBossZone['style'], number>> = {
@@ -248,6 +253,10 @@ export function bossZoneOpacity(zone: BattleBossZone, fxOpacity: number): number
   const fadeOut = zone.remainingMs / (zone.totalMs * 0.15);
   return 0.55 * Math.min(1, fadeIn, fadeOut) * (fire ? 1 : fxOpacity);
 }
+
+const BOSS_TRACE_COLORS: Readonly<Record<BattleBossTrace['style'], number>> = {
+  thunder: 0x79c7ff, spear: 0xeceef2, guards: 0xdebd90, net: 0xe8bc88,
+};
 
 const WARNING_TINT = { poison: 0x73d24d, safe: 0x77ef86, shadow: 0x703b8c, tier3: 0xad60ef } as const;
 
@@ -893,11 +902,18 @@ export class BattleScene {
         this.placeBossArea(mesh, { kind: 'circle', ...banner }, 2);
         mesh.material.opacity = 0.55;
       }
+      for (const trace of monster.bossTraces ?? []) {
+        for (const [index, area] of trace.areas.entries()) {
+          const key = 'boss-trace:' + trace.id + ':' + index;
+          seen.add(key);
+          this.renderBossTrace(key, trace.style, area);
+        }
+      }
       for (const [index, blade] of (monster.bossBlades ?? []).entries()) {
         const key = 'boss-blade:' + monster.id + ':' + index;
         seen.add(key);
         const mesh = this.persistentBossMesh(key, () => new THREE.PlaneGeometry(88, 14), 0xeceef2);
-        mesh.position.set(blade.x, (this.terrain?.heightAt(blade.x, blade.y) ?? 0) + 60, blade.y);
+        mesh.position.set(blade.x, (this.terrain?.heightAt(blade.x, blade.y) ?? 0) + (blade.elevation ?? 60), blade.y);
         mesh.scale.setScalar(blade.radius / 28);
         mesh.rotation.set(-Math.PI / 2, 0, blade.angle);
         mesh.material.opacity = 0.85;
@@ -953,6 +969,24 @@ export class BattleScene {
         this.telegraphMeshes.delete(id);
       }
     }
+  }
+
+  private renderBossTrace(key: string, style: BattleBossTrace['style'], area: BattleBossTraceArea): void {
+    const mesh = this.persistentBossMesh(key, () => {
+      if (area.kind === 'line') return new THREE.PlaneGeometry(1, 1);
+      if (area.kind === 'ring') {
+        const gap = area.gapWidth ?? 0;
+        return new THREE.RingGeometry(0.9, 1, 64, 1, gap / 2, 2 * Math.PI - gap);
+      }
+      return bossAreaGeometry(area);
+    }, BOSS_TRACE_COLORS[style]);
+    this.placeBossArea(mesh, area, 2);
+    if (area.kind === 'line') mesh.scale.set(area.radius, area.width, 1);
+    if (area.kind === 'ring') {
+      mesh.scale.set(area.radius, area.radius, 1);
+      mesh.rotation.z = -(area.gapAngle ?? 0);
+    }
+    mesh.material.opacity = style === 'thunder' ? 0.52 : 0.4;
   }
 
   private persistentBossMesh(key: string, geometry: () => THREE.BufferGeometry, color: number): EffectMesh {

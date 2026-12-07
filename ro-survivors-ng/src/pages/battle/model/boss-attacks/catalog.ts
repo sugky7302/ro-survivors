@@ -9,7 +9,12 @@ import {
   maceGuard, t3ArgiopeRain, t3KoboldCombo, t3LeaderSlash,
 } from './geffen-attacks';
 
-import type { AreaImpact, BossCast, CircleArea, Factory, Impact, Point } from './cast';
+import { firePatch, goldBurst, jumpTo, type AreaImpact, type BossCast, type CircleArea, type Factory, type Impact, type Point } from './cast';
+import {
+  captureNet, electricMoat, goblinCharge, goblinHook, kingFury, kingLunges, kingSweep, kingTreasure,
+  lightningChain, lightningTrident, royalGuard, royalSiege, royalStorm, spearThrow, spinningSpear,
+  spinningTrident, steamBoard, steamDrift,
+} from './goblin-attacks';
 
 export type { Point } from './cast';
 
@@ -21,6 +26,9 @@ export interface BossAttack {
   readonly summon?: boolean;
   readonly sharedCooldown?: { readonly id: string; readonly durationMs: number };
   readonly fieldOnly?: boolean;
+  readonly tier3?: boolean;
+  /** 王座退場依原作 busyUntil 判定，部分招式另有較長的 castLockUntil。 */
+  readonly throneBusyMs?: number;
 }
 
 export interface BossPhaseAttack extends Pick<BossAttack, 'nameKey' | 'run'> {
@@ -57,16 +65,6 @@ function blazeCone(radius: number, halfAngle: number, windupMs: number, damage: 
   });
 }
 
-function goldBurst(cast: BossCast, point: Point, radius: number, audible = true): void {
-  cast.areaEffect({ kind: 'circle', ...point, radius }, 'gold');
-  if (audible) {
-    cast.effect(point, radius, {
-      sound: 'ef_coin', volume: 0.4, limit: 4,
-      shake: { durationMs: 200, magnitude: Math.min(6, 2 + radius / 50) },
-    });
-  }
-}
-
 // 原作 qf 取每個 sprite 的 attack 動作中第一個音效。
 export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['eclipse', 'lunatic_attack'],
@@ -94,6 +92,7 @@ export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['kobold_hammer', 'kobold_attack'],
   ['kobold_leader', 'kobold_attack'],
   ['goblin_king', 'goblin_king_attack'],
+  ['goblin_king_t', 'goblin_king_attack'],
 ]);
 
 function attack(nameKey: string, cooldownSec: number, range: number, run: Factory): BossAttack {
@@ -112,11 +111,7 @@ function repeat(count: number, intervalMs: number, run: Factory): Factory {
 
 function jump(radius: number, windupMs: number, damage: number, impact: AreaImpact): Factory {
   return (cast) => {
-    const landing = cast.jumpLanding(cast.aim());
-    const flightMs = Math.min(420, windupMs * 0.45);
-    cast.face(landing);
-    cast.move(cast.origin(), landing, windupMs - flightMs, flightMs, 'jump');
-    cast.warn({ kind: 'circle', ...landing, radius }, windupMs, damage, impact, () => cast.attack());
+    jumpTo(cast, cast.aim(), radius, windupMs, damage, impact);
     return windupMs + 300;
   };
 }
@@ -150,13 +145,6 @@ function chargeImpact(cast: BossCast, point: Point, radius: number, material: Ch
 interface FirePatch {
   readonly durationMs: number;
   readonly multiplier: number;
-}
-
-/** 原作 g1。火區每 500 ms 結算，第一跳在 650 ms。 */
-function firePatch(cast: BossCast, point: Point, radius: number, spec: FirePatch): void {
-  cast.persist({ kind: 'circle', ...point, radius }, spec.durationMs, {
-    style: 'fire', damage: { intervalMs: 500, delayMs: 150, multiplier: spec.multiplier },
-  });
 }
 
 function lineCharge(
@@ -529,6 +517,14 @@ function dragonFlyAttacks(geffen: boolean): BossAttack[] {
   ];
 }
 
+const goblinKingAttacks = {
+  lightning: { ...attack('Tridente relámpago', 8, 560, lightningTrident), throneBusyMs: 1150 },
+  spinning: { ...attack('Tridente giratorio', 13, 650, spinningTrident), throneBusyMs: 820 },
+  treasure: attack('Tesoro del rey', 12, 700, kingTreasure),
+  siege: { ...attack('Cerco real', 14, 700, royalSiege), throneBusyMs: 800 },
+  sweep: attack('Barrido del tridente', 3.5, 270, kingSweep),
+};
+
 // 原作 Ec。每隻頭目依原作順序登記招式。
 const catalog = new Map<string, BossAttack[]>([
   ['eclipse', [
@@ -670,6 +666,30 @@ const catalog = new Map<string, BossAttack[]>([
     attack('Paso de zorro', 9, 650, shadowBlink(150, 1000, 2.2, blazeImpact(150))),
     attack('Nueve colas', 12, 240, circle(220, 1400, 2.4, blazeImpact(220))),
   ]],
+  ['goblin_leader', [
+    attack('Lanza giratoria', 8, 260, spinningSpear),
+    attack('Garfio', 9, 520, goblinHook),
+    attack('Red de captura', 12, 600, captureNet),
+    attack('Lanzas arrojadizas', 10, 650, spearThrow),
+  ]],
+  ['goblin_king', [
+    goblinKingAttacks.lightning, goblinKingAttacks.spinning, goblinKingAttacks.treasure,
+    goblinKingAttacks.siege, goblinKingAttacks.sweep,
+  ]],
+  ['goblin_king_t', [
+    goblinKingAttacks.sweep, goblinKingAttacks.lightning, goblinKingAttacks.spinning,
+    goblinKingAttacks.treasure, goblinKingAttacks.siege,
+    attack('Estocadas del rey', 9, 520, kingLunges),
+    { ...attack('Foso electrificado', 16, 2000, electricMoat), throneBusyMs: 2350 },
+    attack('Tormenta real', 15, 2000, royalStorm),
+    attack('Furia del rey', 18, 2000, kingFury),
+  ]],
+  ['goblin_steamrider', [
+    attack('Embestida de vapor', 7, 560, repeat(2, 1000, lineCharge(560, 100, 900, 2.3, 'fire',
+      { durationMs: 3000, multiplier: 0.3 }))),
+    attack('Derrape', 12, 650, steamDrift),
+    attack('Tablero de vapor', 11, 650, steamBoard),
+  ]],
   ['hyegun', [
     attack('Saltos del vampiro', 9, 520, repeat(4, 900, jump(80, 850, 1.7, DARK_SMOKE))),
     attack('Talismanes', 10, 650, fallingCircles(5, 66, 1000, 350, 150, 1.6, DARK_SMOKE)),
@@ -702,6 +722,11 @@ for (const spec of MONSTER_SUMMON_SPECS) {
     }),
     summon: true,
   });
+  // 原作營地版把召喚排在三叉戟橫掃之前。
+  if (spec.bossId === 'goblin_king') {
+    const summon = attacks.pop()!;
+    attacks.splice(4, 0, summon);
+  }
   catalog.set(spec.bossId, attacks);
 }
 
@@ -713,12 +738,15 @@ const tier3Attacks = new Map<string, BossAttack>([
   ['gef_argiope', attack('Lluvia de arañitas', 15, 650, t3ArgiopeRain)],
   ['kobold_axe', koboldCombo], ['kobold_mace', koboldCombo], ['kobold_hammer', koboldCombo],
   ['kobold_leader', attack('Tajo del caudillo', 14, 700, t3LeaderSlash)],
+  ['goblin_leader', attack('Carga goblin', 15, 700, goblinCharge)],
+  ['goblin_king', attack('Rayos en cadena', 13, 700, lightningChain)],
+  ['goblin_king_t', attack('Guardia real', 16, 2000, royalGuard)],
 ]);
 
 export function bossAttackDefinitions(id: string, tier3 = false): readonly BossAttack[] {
   const attacks = catalog.get(id) ?? [];
   const extra = tier3 && tier3Attacks.get(id);
-  return extra ? [...attacks, extra] : attacks;
+  return extra ? [...attacks, { ...extra, tier3: true }] : attacks;
 }
 
 const phaseSummon: MonsterSummonSpec = {

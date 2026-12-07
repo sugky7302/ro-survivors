@@ -259,14 +259,32 @@ export type BattleBossAttackTelegraph = BattleBossArea & BattleAttackTelegraph &
 export type BattleBossAreaFx =
   | 'wave' | 'wave_cone' | 'wave_cross' | 'wave_inner'
   | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash' | 'dark' | 'shadow_smoke'
-  | 'blaze' | 'blaze_cone' | 'charge' | 'venom' | 'shaman' | 'shaman_line' | 'seismic';
+  | 'blaze' | 'blaze_cone' | 'charge' | 'venom' | 'shaman' | 'shaman_line' | 'seismic' | 'thunder' | 'arrows' | 'guards';
 
 export interface BattleBossZone extends Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius' | 'totalMs' | 'remainingMs'> {
   readonly id: number;
   readonly style: 'poison' | 'ink' | 'vortex' | 'fire' | 'web';
 }
 
+export type BattleBossTraceArea = BattleBossArea & {
+  readonly gapAngle?: number;
+  readonly gapWidth?: number;
+};
+
+export interface BattleBossTrace {
+  readonly id: number;
+  readonly style: 'thunder' | 'spear' | 'guards' | 'net';
+  readonly areas: readonly BattleBossTraceArea[];
+}
+
+export interface BattleGoblinThrone {
+  readonly mode: 'perch' | 'landing' | 'fight' | 'retreat';
+  readonly round: number;
+  readonly skillSlots: number;
+}
+
 export interface BattleBossBlade {
+  readonly elevation?: number;
   readonly x: number;
   readonly y: number;
   readonly angle: number;
@@ -332,6 +350,8 @@ export interface BattleMonsterState {
   readonly bossDuel?: BattleBossDuel;
   readonly bossBanner?: { readonly x: number; readonly y: number; readonly radius: number };
   readonly bossBlades?: readonly BattleBossBlade[];
+  readonly bossTraces?: readonly BattleBossTrace[];
+  readonly goblinThrone?: BattleGoblinThrone;
   readonly bossBurrowed?: boolean;
   readonly bossOpacity?: number;
   readonly bossGuardMs?: number;

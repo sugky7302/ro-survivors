@@ -12,6 +12,7 @@ import type { StageBossSpawn, StageTier, StageWaveDefinition } from '@entities/s
 import { getSpecialStageById, getStageById } from '@entities/stage';
 
 import { bossAttackDefinitions, bossPhaseDefinitions } from './boss-attacks/catalog';
+import { THRONE_PERCH } from './boss-attacks/goblin-throne';
 import { hasWalkableLine } from './nearest-walkable';
 import {
   DEFAULT_ELITE_INTERVAL_SEC,
@@ -398,6 +399,7 @@ export interface SpawnTickHost {
   readonly isStory: boolean;
   /** 是否正處於勝利後 15 秒撿寶寬限期（寬限期內不觸發流星雨，對齊 `this.closeAt >= 0`）。 */
   readonly lootGraceActive?: boolean;
+  readonly holdThroneSpawns?: boolean;
   readonly monsters: readonly RuntimeMonster[];
   readonly rng: () => number;
   nextMonsterId(): number;
@@ -426,7 +428,8 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   // 2. 頭目（Mini / MVP）排程登場
   const nextBoss = host.isStory ? undefined : script.bosses[state.nextBossIndex];
   if (nextBoss && elapsedSec >= nextBoss.t) {
-    const pt = pickSpawnPoint(host.playerX, host.playerY, host.bounds, 380, 520, rng);
+    const throneKing = script.stageId === 'goblin_throne' && nextBoss.id === 'goblin_king_t';
+    const pt = throneKing ? THRONE_PERCH : pickSpawnPoint(host.playerX, host.playerY, host.bounds, 380, 520, rng);
     const boss = createRuntimeMonster({
       id: host.nextMonsterId(),
       defId: nextBoss.id,
@@ -445,7 +448,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       host.onBossAnnounce(boss.defId, announceTier, boss.x, boss.y);
 
       // 最終 MVP 登場：啟動 120 秒狂暴限時計時
-      if (state.nextBossIndex >= script.bosses.length && boss.tier === 'mvp') {
+      if (state.nextBossIndex >= script.bosses.length && boss.tier === 'mvp' && !throneKing) {
         state.mvpEnrageAtSec = elapsedSec + MVP_TIMED_WINDOW_SEC;
       }
     }
@@ -473,7 +476,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   }
 
   // 3b. 限時到期觸發流星雨（對齊 `Co.timeUp`：`mvpUntil >= 0 ? mvpUntil : script.runLength`；發流星雨通告，不狂暴頭目）
-  const timeUpSec = state.mvpEnrageAtSec !== null ? state.mvpEnrageAtSec : script.runLengthSec;
+  const timeUpSec = state.mvpEnrageAtSec ?? (script.stageId === 'goblin_throne' ? Infinity : script.runLengthSec);
   if (!host.isStory && !host.lootGraceActive && elapsedSec >= timeUpSec) {
     if (!state.meteorsOn) {
       state.meteorsOn = true;
@@ -512,6 +515,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   const eventsMult = Math.max(0.25, difficulty.events);
   if (!host.isStory && elapsedSec >= state.nextHordeAtSec && elapsedSec < script.runLengthSec) {
     state.nextHordeAtSec += DEFAULT_HORDE_INTERVAL_SEC / eventsMult;
+    if (host.holdThroneSpawns) return;
     const hordeCount = Math.round(Math.min(120, 36 + elapsedSec / 8) * difficulty.count);
     const ringRadius = 560;
     let spawned = 0;
@@ -544,6 +548,8 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       host.onHordeAnnounce(HORDE_ANNOUNCE_MS);
     }
   }
+
+  if (host.holdThroneSpawns) return;
 
   // 6. 一般波次持續刷怪（前 30 秒暖機 20%→100%，並排程精英怪）
   const aliveCount = host.monsters.reduce((acc, m) => acc + (m.dead ? 0 : 1), 0);
