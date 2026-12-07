@@ -1,4 +1,5 @@
 import { CELL_SIZE } from '@shared/lib/world-renderer';
+import { buildStoryObjective } from './story-quest.rules';
 import {
   CASTLE_OUTSIDE, distance, LOCK_CELLS, LOCK_CHARGE_MS, LOCK_RADIUS, SCENES, storyPoint, SUNKEN_CELLS,
   type Cell, type StoryId, type StoryPoint,
@@ -18,19 +19,6 @@ export interface StoryMap {
 }
 
 const CASTLE_DEFEND_MS = 90_000;
-const QUESTS: Record<Phase, string> = {
-  explore: 'Explora el barco con Lain',
-  prison: 'Rescata a Lain: Ghostring se la ha llevado a la sala del este',
-  ghost: 'Derrota a Ghostring',
-  stairs: 'Baja a la bodega por la escalera',
-  barrier: 'Busca a Haru en la bodega',
-  locks: 'Activa los mecanismos de la barrera ({n}/3)',
-  cabin: 'Entra en la sala de Drake',
-  drake: 'Derrota a Drake',
-  defend: 'Aguanta el asalto orco junto al rey: {time}',
-  orc: 'Vence a {mvp}',
-  finished: 'Historia superada',
-};
 
 /** 推進對話、地圖機關與頭目目標。戰鬥頁執行指令。 */
 export class StoryController {
@@ -73,8 +61,7 @@ export class StoryController {
     const targets = this.targets();
     const nearest = [...targets].sort((a, b) => distance(player, a) - distance(player, b))[0];
     return {
-      key: QUESTS[this.phase], n: this.activated.size, mvp: 'High Orc',
-      time: Math.ceil(this.remainingMs / 1000) + 's', charge: this.chargeMs / LOCK_CHARGE_MS,
+      ...buildStoryObjective(this.phase, this.activated.size, this.remainingMs, this.chargeMs, LOCK_CHARGE_MS),
       target: nearest,
     };
   }

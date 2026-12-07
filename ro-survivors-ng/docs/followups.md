@@ -8,5 +8,3 @@
 | 小地圖座標／縮放、鏡頭旋轉縮放：缺 battle-hud 小地圖縮放與 battle-scene 鏡頭縮放測試（>2h）。 | `wave111-t27` 報告 | battle-hud、battle |
 | 故事關卡依序解鎖：解鎖邏輯在 plaza，非本批範圍；需 plaza 批次補測試（>2h）。 | `wave111-t27` 報告 | plaza |
 | 轉職後保留一轉天賦：缺跨轉職天賦保留測試（>2h，涉及 character-panel 天賦邏輯）。 | `wave111-t27` 報告 | battle、character-panel |
-| 任務框顯示目標：任務框在 battle.page 範本（非 battle-hud widget）；需頁面元件測試或抽純函式（>2h）。 | `wave111-t27` 報告 | battle |
-| 冷卻、範圍、投射物數在戰鬥生效：缺各自模擬器斷言測試（>2h，逐項補）。 | `wave111-t27` 報告 | battle |
