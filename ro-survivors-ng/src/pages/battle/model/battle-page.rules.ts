@@ -21,3 +21,13 @@ export function shouldAutoPause(
 ): boolean {
   return autoPause && phase === 'running' && !hasDialogue && !hasSummary;
 }
+
+/** DPS 面板切換後的新值（K 鍵或按鈕共用）。 */
+export function dpsToggleNext(current: boolean): boolean {
+  return !current;
+}
+
+/** DPS 面板記憶值（ro-survivors.dps-open）。 */
+export function dpsMemoryValue(open: boolean): string {
+  return open ? '1' : '0';
+}

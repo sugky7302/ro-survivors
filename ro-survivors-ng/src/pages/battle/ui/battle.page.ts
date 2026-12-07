@@ -72,6 +72,8 @@ import {
   PASSIVE_SKILL_SPECS,
   chestCostFormula,
   createBattleSimulator,
+  dpsMemoryValue,
+  dpsToggleNext,
   getActiveSkillSpec,
   hasAutoChestChoice,
   pickerChoiceFlags,
@@ -1130,14 +1132,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** K 鍵切換 DPS 面板，並記住狀態（原作 `toggle`）。 */
   protected toggleDps(): void {
-    const next = !this.showDps();
+    const next = dpsToggleNext(this.showDps());
     this.showDps.set(next);
     if (next && this.state) {
       this.lastDpsAt = performance.now();
       this.dpsView.set(this.buildDpsView(this.state.damageLog, this.state.wave.elapsedMs / 1000));
     }
     try {
-      this.storage.write(DPS_OPEN_KEY, next ? '1' : '0');
+      this.storage.write(DPS_OPEN_KEY, dpsMemoryValue(next));
     } catch {
       // 記憶失敗不影響本局切換。
     }
