@@ -539,6 +539,7 @@ export type BattleEvent =
       readonly part?: string;
     }
   | { readonly type: 'heal'; readonly x: number; readonly y: number; readonly amount: number }
+  | { readonly type: 'shake'; readonly durationMs: number; readonly magnitude: number }
   | {
       readonly type: 'fx';
       readonly x: number;

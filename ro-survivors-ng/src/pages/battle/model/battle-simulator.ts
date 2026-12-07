@@ -210,6 +210,7 @@ interface RuntimeProjectile {
   readonly hitFlags?: SkillHitFlags;
   readonly returning?: boolean;
   readonly hitIds: Set<number>;
+  shakeOnShieldEnd?: boolean;
 }
 
 interface RuntimeZone {
@@ -267,6 +268,20 @@ interface ScheduledAction {
   delayMs: number;
   readonly fn: () => void;
 }
+
+/** 原作 soul_linker：在技能效果發生時觸發，包含延遲命中與神祇效果。 */
+const SKILL_EFFECT_SHAKES: Readonly<Record<string, readonly [durationMs: number, magnitude: number] | undefined>> = {
+  fx_magnum: [300, 6],
+  fx_lord_of_vermilion: [300, 5],
+  fx_sharp_shooting: [80, 2],
+  fx_retreat_shot: [80, 2],
+  fx_holy_smite: [150, 4],
+  fx_cart_revolution: [140, 4],
+  fx_stampede: [160, 5],
+  fx_combo_finish: [150, 4],
+  fx_asura_strike: [300, 8],
+  fx_rush_quake: [250, 6],
+};
 
 /** 預設純 TypeScript 戰鬥模擬器實作 */
 const RUN_PICKUP_KINDS = new Set(['gem', 'meat', 'zeny', 'chest', 'gear', 'card', 'egg', 'jewel', 'ball', 'shrine']);
@@ -397,6 +412,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private mvpsDefeated: string[] = [];
 
   private events: BattleEvent[] = [];
+  private lastIceBurstShakeMs = -Infinity;
   private summary: BattleSummary | null = null;
   private endless: MutableEndlessState | null = null;
 
@@ -415,6 +431,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     this.phase = 'running';
     this.elapsedMs = 0;
+    this.lastIceBurstShakeMs = -Infinity;
     this.deathTimerMs = 0;
     this.victoryGraceMs = null;
     this.lootUntilMs = null;
@@ -697,6 +714,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true);
         },
         onMeteorImpact: (mx, my, radius, hpFraction) => {
+          this.emitShake(150, 4);
           if (Math.hypot(this.playerX - mx, this.playerY - my) < radius) {
             this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true);
           }
@@ -995,6 +1013,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const out = this.events;
     this.events = [];
     return out;
+  }
+
+  private emitShake(durationMs: number, magnitude: number): void {
+    this.events.push({ type: 'shake', durationMs, magnitude });
   }
 
   choosePickerOption(index: number): BattleState {
@@ -1948,6 +1970,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   private buildSkillHost(buffs: ActiveBuffSnapshot): SkillExecutionHost {
+    let firstShield: RuntimeProjectile | undefined;
     return {
       playerX: this.playerX,
       playerY: this.playerY,
@@ -2027,7 +2050,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       },
 
       spawnProjectile: (p) => {
-        this.projectiles.push({
+        const projectile: RuntimeProjectile = {
           id: this.nextEntityId++,
           skillId: p.skillId,
           isBasic: p.isBasic,
@@ -2046,7 +2069,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
           hitFlags: p.hitFlags,
           returning: p.returning,
           hitIds: new Set<number>(),
-        });
+        };
+        this.projectiles.push(projectile);
+        if (p.skillId === 'shield_bash') firstShield ??= projectile;
       },
 
       spawnZone: (z) => {
@@ -2082,6 +2107,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.shield = Math.max(this.shield, amount);
       },
       emitSkillCast: (skillId, dirX, dirY, isCast) => {
+        // Shield Bash 的原作模型只讓第 0 發在發射和消失時震動。
+        if (skillId === 'shield_bash' && firstShield) {
+          firstShield.shakeOnShieldEnd = true;
+          firstShield = undefined;
+          this.emitShake(180, 6);
+        }
+        if (skillId === 'enlarge_weight') this.emitShake(200, 6);
+        if (skillId === 'demoralizing_shout' || (skillId === 'crazy_uproar' && this.deityRankFor(skillId) > 0)) {
+          this.emitShake(180, 3);
+        }
         if (isCast) {
           this.castAnimMs = 260;
           this.castElement = ACTIVE_SKILL_SPECS[skillId]?.element;
@@ -2100,6 +2135,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       },
       emitFx: (x, y, radius, fx, durationMs) => {
         this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+        const shake = SKILL_EFFECT_SHAKES[fx];
+        if (shake) this.emitShake(...shake);
       },
       emitSfx: (sound, volume) => {
         this.events.push({ type: 'sfx', sound, volume });
@@ -2178,6 +2215,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const radius = 90 * this.stats.areaMult;
     const host = this.buildSkillHost(this.getBuffSnapshot());
     host.emitFx(this.playerX, this.playerY, radius, 'fx_bastion_burst', 420);
+    this.emitShake(200, 5);
     hitDeityArea(host, {
       x: this.playerX, y: this.playerY, radius, skillId: 'endure',
       rawDamage: Math.max(bastion.absorbed * 2, this.stats.maxHp * 0.1),
@@ -2242,6 +2280,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.deityVending = null;
       const host = this.buildSkillHost(this.getBuffSnapshot());
       host.emitFx(skill.x, skill.y, skill.blastRadius, 'fx_vending_blast', 450);
+      this.emitShake(180, 5);
       for (const enemy of host.findEnemiesInRadius(skill.x, skill.y, skill.blastRadius)) {
         const distance = Math.hypot(enemy.x - skill.x, enemy.y - skill.y) / skill.blastRadius;
         const falloff = Math.max(0, Math.min(1, (distance - 0.33) / 0.67));
@@ -2255,6 +2294,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
     if (this.elapsedMs < vending.activeMs) return;
     if (this.elapsedMs >= vending.refreshTargetsMs) {
+      if (vending.refreshTargetsMs === vending.activeMs) this.emitShake(120, 3);
       vending.refreshTargetsMs = this.elapsedMs + 250;
       vending.targets = new Set(this.findEnemiesInRadius(skill.x, skill.y, skill.lureRadius)
         .filter((enemy) => !enemy.isBoss)
@@ -2350,7 +2390,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private chainProvoked(radius: number, durationMs: number): void {
     const x = this.playerX;
     const y = this.playerY;
-    for (const target of this.findEnemiesInRadius(x, y, radius)) {
+    const targets = this.findEnemiesInRadius(x, y, radius);
+    for (const target of targets) {
       this.provokedUntil.set(target.id, this.elapsedMs + durationMs);
       if (target.isBoss) continue;
       const angle = Math.atan2(target.y - y, target.x - x);
@@ -2372,6 +2413,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         });
       }
     }
+    if (targets.some((target) => !target.isBoss)) this.emitShake(120, 2);
   }
 
   /** main @623177：對 Frost Diver 已凍結的首個目標施放 Cold Bolt。 */
@@ -2474,6 +2516,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
       },
       emitFx: (x, y, radius, fx, durationMs) => {
         this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+        // 原作 vQ 的碎冰震動間隔為 120 毫秒。
+        if (fx === 'fx_ice_burst' && this.elapsedMs - this.lastIceBurstShakeMs >= 120) {
+          this.lastIceBurstShakeMs = this.elapsedMs;
+          this.emitShake(150, 3);
+        }
       },
     };
   }
@@ -3098,6 +3145,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       p.y += p.vy * dtSec;
 
       if (p.ttlMs <= 0) {
+        if (p.shakeOnShieldEnd) this.emitShake(120, 4);
         this.projectiles.splice(i, 1);
         continue;
       }
@@ -3141,6 +3189,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
       }
       if (consumed) {
+        if (p.shakeOnShieldEnd) this.emitShake(120, 4);
         this.projectiles.splice(i, 1);
       }
     }

@@ -141,8 +141,10 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     let sawIceBurstFx = false;
     for (let i = 0; i < 60; i++) {
       sim.step(50, { moveX: 0, moveY: 0 });
-      if (sim.drainEvents().some((e) => e.type === 'fx' && e.fx === 'fx_ice_burst')) {
+      const events = sim.drainEvents();
+      if (events.some((e) => e.type === 'fx' && e.fx === 'fx_ice_burst')) {
         sawIceBurstFx = true;
+        expect(events).toContainEqual({ type: 'shake', durationMs: 150, magnitude: 3 });
       }
     }
     const state = sim.getState();
@@ -246,6 +248,7 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     const state = sim.getState();
     expect(state.monsters.some((m) => m.id === sphereId)).toBe(false);
     expect(state.player.hp).toBeLessThan(beforeHp);
+    expect(sim.drainEvents().some((event) => event.type === 'shake')).toBe(false);
   });
 
   it('曼陀羅草破土上限（mandragora cap = 6）：場上已有 6 隻時波次不再生成第 7 隻', () => {

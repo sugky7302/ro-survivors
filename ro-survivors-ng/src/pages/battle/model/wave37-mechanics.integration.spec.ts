@@ -223,6 +223,7 @@ describe('Wave 37 模擬器整合驗證（runItems 一格一類、lootUntilMs、
     const warnEvents = advance(sim, 700);
     expect(warnEvents).toContainEqual({ type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' });
     expect(warnEvents).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'tex_magic_target' }));
+    expect(warnEvents.some((event) => event.type === 'shake')).toBe(false);
     expect(warnEvents.some((e) => e.type === 'fx' && e.fx === 'str_meteor')).toBe(false);
     expect(warnEvents.some((e) => e.type === 'damage' && e.isPlayerTarget && e.skillId === 'hazard')).toBe(false);
     expect(sim.getState().monsters.find((m) => m.id === poringId)).toBeDefined();
@@ -231,10 +232,14 @@ describe('Wave 37 模擬器整合驗證（runItems 一格一類、lootUntilMs、
     const fxEvents = advance(sim, 500);
     expect(fxEvents).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'str_meteor' }));
     expect(fxEvents).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'meteor' }));
+    expect(fxEvents.some((event) => event.type === 'shake')).toBe(false);
     expect(fxEvents.some((e) => e.type === 'damage' && e.isPlayerTarget && e.skillId === 'hazard')).toBe(false);
 
     // 再推進 700ms（跨過 1.15s 落地）：玩家受傷、非頭目 poring 被擊殺、頭目 mastering 存活且未狂暴
     const impactEvents = advance(sim, 700);
+    expect(impactEvents.filter((event) => event.type === 'shake')).toEqual([
+      { type: 'shake', durationMs: 150, magnitude: 4 },
+    ]);
     expect(impactEvents).toContainEqual(
       expect.objectContaining({ type: 'damage', isPlayerTarget: true, skillId: 'hazard' }),
     );
@@ -261,6 +266,7 @@ describe('Wave 37 模擬器整合驗證（runItems 一格一類、lootUntilMs、
     const events = advance(sim, 600);
     expect(events).toContainEqual(expect.objectContaining({ type: 'monster_die', monsterId: biteId }));
     expect(events).toContainEqual({ type: 'boss_enrage', monsterId: plagueId, defId: 'tarou_plague' });
+    expect(events.some((event) => event.type === 'shake')).toBe(false);
     expect(events).toContainEqual({
       type: 'announce',
       key: '¡{name} se enfurece!',

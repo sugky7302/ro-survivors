@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Mesh, MeshBasicMaterial, WebGLRenderer } from 'three';
 import type { AssetManifest } from '@shared/lib/assets';
 import type { BattleEvent, BattleMonsterState, BattleState } from '../model/battle-state';
-import { BattleScene } from './battle-scene';
+import { BattleScene, shakeOffset } from './battle-scene';
 
 const manifest = { maps: {}, sprites: {}, icons: {}, items: {} } as AssetManifest;
 const emptyState = {
@@ -38,7 +38,7 @@ describe('BattleScene 畫面設定', () => {
   it('關閉震動後同一事件不偏移鏡頭，重新開啟後恢復', async () => {
     const scene = await createScene();
     vi.spyOn(performance, 'now').mockReturnValue(100);
-    const shake: BattleEvent = { type: 'fx', x: 100, y: 100, fx: 'shake', radius: 14 };
+    const shake: BattleEvent = { type: 'shake', durationMs: 200, magnitude: 14 };
     const camera = scene['world'].cameraRef;
     try {
       scene.render(emptyState, []);
@@ -50,8 +50,40 @@ describe('BattleScene 畫面設定', () => {
       scene.render(emptyState, [shake]);
       expect(camera.position.equals(stable)).toBe(true);
       scene.applyDisplaySettings({ screenShake: true, fxOpacity: 1 });
+      scene.render(emptyState, []);
+      expect(camera.position.equals(stable)).toBe(true);
       scene.render(emptyState, [shake]);
       expect(camera.position.equals(shaking)).toBe(true);
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('重疊震動分別取最長時間與最大幅度，到期後恢復穩定位置', async () => {
+    const scene = await createScene();
+    const now = vi.spyOn(performance, 'now').mockReturnValue(100);
+    const camera = scene['world'].cameraRef;
+    try {
+      scene.render(emptyState, []);
+      const stable = camera.position.clone();
+      scene.render(emptyState, [
+        { type: 'shake', durationMs: 180, magnitude: 3 },
+        { type: 'shake', durationMs: 80, magnitude: 8 },
+      ]);
+      now.mockReturnValue(200);
+      scene.render(emptyState, []);
+      expect(camera.position.x - stable.x).toBeCloseTo(shakeOffset(200, 8).x);
+
+      now.mockReturnValue(250);
+      scene.render(emptyState, [{ type: 'shake', durationMs: 120, magnitude: 2 }]);
+      for (const time of [310, 365]) {
+        now.mockReturnValue(time);
+        scene.render(emptyState, []);
+        expect(camera.position.x - stable.x).toBeCloseTo(shakeOffset(time, 8).x);
+      }
+      now.mockReturnValue(375);
+      scene.render(emptyState, []);
+      expect(camera.position.equals(stable)).toBe(true);
     } finally {
       scene.dispose();
     }

@@ -66,7 +66,7 @@ export function telegraphOpacity(remainingMs: number, totalMs: number): number {
   return 0.25 + 0.5 * (1 - ratio);
 }
 
-/** 相機震動偏移（衰減正弦）。 */
+/** 相機震動偏移。使用時間取樣，避免消耗亂數。 */
 export function shakeOffset(
   elapsedMs: number,
   magnitude: number,
@@ -208,6 +208,8 @@ export class BattleScene {
   private readonly fxLayer = new THREE.Group();
   private readonly effects = new Map<EffectMesh, EffectStyle>();
   private screenShake = DEFAULT_PREFERENCES.screenShake;
+  private shakeRemainingMs = 0;
+  private shakeMagnitude = 0;
   private fxOpacity = DEFAULT_PREFERENCES.fxOpacity;
   private pickupBillboards = new Map<number, SpriteBillboard>();
   private pickupBeams = new Map<number, THREE.Mesh>();
@@ -257,6 +259,10 @@ export class BattleScene {
   /** 依原作 screenShake、fxLayer.alpha 即時套用畫面設定。 */
   applyDisplaySettings(preferences: Pick<PlayerPreferences, 'screenShake' | 'fxOpacity'>): void {
     this.screenShake = preferences.screenShake;
+    if (!this.screenShake) {
+      this.shakeRemainingMs = 0;
+      this.shakeMagnitude = 0;
+    }
     if (this.fxOpacity === preferences.fxOpacity) return;
     this.fxOpacity = preferences.fxOpacity;
     for (const [mesh, style] of this.effects) this.applyEffectOpacity(mesh, style);
@@ -331,13 +337,17 @@ export class BattleScene {
     const ground = this.terrain?.heightAt(player.x, player.y) ?? 0;
 
     // 鏡頭：依原作 world3d.setView（Vt.zoom = 0.2、PE/QH/TE/ZH 與直向螢幕補償 CG = 0.75）跟隨玩家並套用震動。
-    let shakeMag = 0;
+    this.shakeRemainingMs = Math.max(0, this.shakeRemainingMs - dtSec * 1000);
+    if (this.shakeRemainingMs === 0) this.shakeMagnitude = 0;
     if (this.screenShake) {
       for (const event of events) {
-        if (event.type === 'fx' && event.fx === 'shake') shakeMag = Math.max(shakeMag, event.radius);
+        if (event.type === 'shake') {
+          this.shakeRemainingMs = Math.max(this.shakeRemainingMs, event.durationMs);
+          this.shakeMagnitude = Math.max(this.shakeMagnitude, event.magnitude);
+        }
       }
     }
-    const shake = shakeOffset(now, Math.min(24, shakeMag));
+    const shake = shakeOffset(now, this.shakeMagnitude);
     this.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y);
 
     const themeId = state.endless?.themeId;

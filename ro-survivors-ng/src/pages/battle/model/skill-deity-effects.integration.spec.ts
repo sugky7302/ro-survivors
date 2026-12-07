@@ -57,6 +57,16 @@ function partDamage(sim: BattleSimulator, skill: string, part: string): number {
 }
 
 describe('戰鬥神祇技能效果', () => {
+  it.each([
+    ['combo_finish', 150, 4],
+    ['asura_strike', 300, 8],
+    ['rush_quake', 250, 6],
+  ])('%s 的命中特效送出原作震動參數', (skill, durationMs, magnitude) => {
+    const sim = battle(skill, 0, 60);
+    const events = advance(sim, 3000);
+    expect(events).toContainEqual({ type: 'shake', durationMs, magnitude });
+  });
+
   it('Arrow Shower 的每次齊射在 120 ms 後產生 Galerna', () => {
     const sim = battle('arrow_shower');
     const firstVolley = advance(sim, 400).find((event) => event.type === 'fx' && event.fx === 'fx_arrow_shower');
@@ -83,6 +93,7 @@ describe('戰鬥神祇技能效果', () => {
     const sim = battle('thunderstorm');
     const events = advance(sim, 3000);
     expect(events.filter((event) => event.type === 'fx' && event.fx === 'fx_lord_of_vermilion')).toHaveLength(1);
+    expect(events.filter((event) => event.type === 'shake')).toEqual([{ type: 'shake', durationMs: 300, magnitude: 5 }]);
     expect(partDamage(sim, 'thunderstorm', 'Lord of Vermilion')).toBeGreaterThan(0);
   });
 
@@ -160,7 +171,7 @@ describe('戰鬥神祇技能效果', () => {
 
   it('Magnum 在五秒內使後續命中點燃目標', () => {
     const sim = battle('magnum', 1, 1);
-    advance(sim, 400);
+    expect(advance(sim, 400)).toContainEqual({ type: 'shake', durationMs: 300, magnitude: 6 });
     expect(sim.getState().player.buffs.find((buff) => buff.id === 'igniteWeapon')?.durationMs).toBe(5000);
     advance(sim, 650);
     expect(sim.getState().monsters[0]?.statuses.burnMs).toBeGreaterThan(0);
@@ -179,7 +190,7 @@ describe('戰鬥神祇技能效果', () => {
     const sim = battle('provoke', 1, 140);
     const bossId = sim.spawnTestMonster({ defId: 'poring', tier: 'mini', x: CENTER - 140, y: CENTER,
       hp: 100_000, statuses: { stunMs: 20_000 } });
-    advance(sim, 720);
+    expect(advance(sim, 720)).toContainEqual({ type: 'shake', durationMs: 120, magnitude: 2 });
     const monsters = sim.getState().monsters;
     expect(monsters[0]?.x).toBeCloseTo(CENTER + 47);
     expect(monsters.find((item) => item.id === bossId)?.x).toBe(CENTER - 140);
@@ -275,11 +286,14 @@ describe('戰鬥神祇技能效果', () => {
 
   it('Shield Bash 的盾牌同時射向環形上的各個方向', () => {
     const sim = battle('shield_bash');
-    advance(sim, 400);
+    const launch = advance(sim, 400);
     const shields = sim.getState().projectiles.filter((projectile) => projectile.skillId === 'shield_bash');
     expect(shields.length).toBeGreaterThan(1);
     expect(shields.reduce((sum, projectile) => sum + projectile.vx, 0)).toBeCloseTo(0);
     expect(shields.reduce((sum, projectile) => sum + projectile.vy, 0)).toBeCloseTo(0);
+    expect(launch.filter((event) => event.type === 'shake')).toEqual([{ type: 'shake', durationMs: 180, magnitude: 6 }]);
+    const end = advance(sim, 600);
+    expect(end.filter((event) => event.type === 'shake')).toEqual([{ type: 'shake', durationMs: 120, magnitude: 4 }]);
   });
 
   it('Endure 的 Bastion 吸收受擊傷害，到期後反擊並免費施放兩種技能', () => {
@@ -291,7 +305,9 @@ describe('戰鬥神祇技能效果', () => {
     advance(sim, 620);
     expect(sim.getState().player.shield).toBeLessThan(player.shield);
     expect(sim.getState().player.hp).toBe(player.hp);
-    const casts = advance(sim, 7500).filter((event) => event.type === 'skill_cast').map((event) => event.skillId);
+    const events = advance(sim, 7500);
+    expect(events).toContainEqual({ type: 'shake', durationMs: 200, magnitude: 5 });
+    const casts = events.filter((event) => event.type === 'skill_cast').map((event) => event.skillId);
     expect(casts).toEqual(expect.arrayContaining(['demoralizing_shout', 'provoke']));
     expect(partDamage(sim, 'endure', 'Bastión (Deity)')).toBeGreaterThan(0);
   });
@@ -323,13 +339,14 @@ describe('戰鬥神祇技能效果', () => {
     enemy(sim, 410);
     enemy(sim, 310, { y: CENTER + 80 });
     const events = advance(sim, 900);
+    expect(events).toContainEqual({ type: 'shake', durationMs: 80, magnitude: 2 });
     expect(events.filter((event) => event.type === 'damage' && event.part === 'Sharp Shooting')).toHaveLength(2);
     expect(events.filter((event) => event.type === 'damage' && event.skillId === 'double_strafe' && !event.part)).toHaveLength(1);
   });
 
   it('Retreat 後退 156 單位，落地後提供五次保證雙重施放', () => {
     const sim = battle('retreat', 1, 100, undefined, ['firebolt']);
-    advance(sim, 620);
+    expect(advance(sim, 620)).toContainEqual({ type: 'shake', durationMs: 80, magnitude: 2 });
     const player = sim.getState().player;
     expect(player.x).toBeCloseTo(CENTER - 156);
     expect(player.buffs.find((buff) => buff.id === 'windWalk')?.stacks).toBe(5);
@@ -371,6 +388,7 @@ describe('戰鬥神祇技能效果', () => {
     enemy(sim, 300);
     enemy(sim, 470);
     const events = advance(sim, 1520);
+    expect(events.filter((event) => event.type === 'shake')).toEqual([{ type: 'shake', durationMs: 140, magnitude: 4 }]);
     const bounces = events.flatMap((event) => event.type === 'fx' && event.fx === 'fx_cart_bounce' ? [event.x] : []);
     expect(bounces).toEqual([CENTER + 300, CENTER + 470]);
     expect(partDamage(sim, 'cart_revolution', 'Rebote')).toBeGreaterThan(0);
@@ -378,7 +396,7 @@ describe('戰鬥神祇技能效果', () => {
 
   it('Crazy Uproar 具有四次目標充能，下一次適用技能多打一個目標', () => {
     const ready = battle('crazy_uproar', 1, 55);
-    advance(ready, 400);
+    expect(advance(ready, 400)).toContainEqual({ type: 'shake', durationMs: 180, magnitude: 3 });
     expect(ready.getState().player.buffs.find((buff) => buff.id === 'marketCry')?.stacks).toBe(4);
 
     const used = battle('crazy_uproar', 1, 55, undefined, ['bash']);
@@ -390,7 +408,7 @@ describe('戰鬥神祇技能效果', () => {
 
   it('Enlarge Weight 額外自療並在架勢中擊退攻擊者', () => {
     const sim = battle('enlarge_weight', 2, 90, 5);
-    advance(sim, 400);
+    expect(advance(sim, 400)).toContainEqual({ type: 'shake', durationMs: 200, magnitude: 6 });
     const player = sim.getState().player;
     expect(player.hp - 5).toBeCloseTo(Math.round(player.maxHp * 0.37), 0);
     enemy(sim, 18, { statuses: {} });
@@ -414,6 +432,7 @@ describe('戰鬥神祇技能效果', () => {
     const sim = battle('cart_rush', 1, 165);
     enemy(sim, 415);
     const events = advance(sim, 680);
+    expect(events).toContainEqual({ type: 'shake', durationMs: 160, magnitude: 5 });
     expect(sim.getState().player.x).toBeCloseTo(CENTER + 336);
     expect(events.some((event) => event.type === 'fx' && event.fx === 'fx_stampede' && event.radius === 110)).toBe(true);
     const dust = events.filter((event) => event.type === 'fx' && event.fx === 'fx_cart_dust');
@@ -429,10 +448,12 @@ describe('戰鬥神祇技能效果', () => {
     const spawn = advance(sim, 420).find((event) => event.type === 'fx' && event.fx === 'fx_vending_clientele');
     const startX = sim.getState().monsters.find((monster) => monster.id === lured)!.x;
     sim.moveStoryPlayer(CENTER + 550, CENTER);
-    advance(sim, 1500);
+    expect(advance(sim, 1500).filter((event) => event.type === 'shake')).toEqual([{ type: 'shake', durationMs: 120, magnitude: 3 }]);
     expect(sim.getState().monsters.find((monster) => monster.id === lured)?.x).toBeLessThan(startX);
     expect(partDamage(sim, 'vending', 'Cápsula')).toBeGreaterThan(0);
-    const blast = advance(sim, 3000).find((event) => event.type === 'fx' && event.fx === 'fx_vending_blast');
+    const events = advance(sim, 3000);
+    expect(events).toContainEqual({ type: 'shake', durationMs: 180, magnitude: 5 });
+    const blast = events.find((event) => event.type === 'fx' && event.fx === 'fx_vending_blast');
     expect(blast?.type).toBe('fx');
     expect(spawn?.type === 'fx' ? spawn.radius : 0).toBeCloseTo((blast?.type === 'fx' ? blast.radius : 1) * 1.5);
   });
