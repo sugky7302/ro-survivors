@@ -43,6 +43,8 @@ export interface StageDefinition {
   readonly map?: string;
   readonly reward?: number;
   readonly runLength?: number;
+  /** 該關卡職業經驗完整成長上限（對應 bundle `pt[id].jobCap`，超過後職業經驗大幅遞減） */
+  readonly jobCap?: number;
   readonly charExp?: number;
   readonly gemExp?: number;
   readonly monsters: readonly string[];
@@ -57,6 +59,8 @@ export interface SpecialStageDefinition {
   readonly name: string;
   readonly map?: string;
   readonly runLength?: number;
+  /** 該關卡職業經驗完整成長上限（對應 bundle `pt[id].jobCap`，超過後職業經驗大幅遞減） */
+  readonly jobCap?: number;
   readonly charExp?: number;
   readonly gemExp?: number;
   readonly reward?: number;

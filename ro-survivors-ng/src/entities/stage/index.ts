@@ -30,4 +30,8 @@ export {
   hasDefeatedMvp,
   normalizeSeenStages,
 } from './model/stage.rules';
-export { STAGE_ENCOUNTERS } from './model/data/stage-encounters.data';
+export {
+  FESTIVAL_BALL_CARD_SOURCES,
+  STAGE_ENCOUNTERS,
+  type FestivalBallCardSource,
+} from './model/data/stage-encounters.data';

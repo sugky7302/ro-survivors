@@ -1,13 +1,34 @@
-/* 百科可由標題畫面或廣場開啟。只調整目前承載百科的對話框。 */
+/* 百科可由標題畫面或廣場開啟。套用原作 --ui 縮放與視窗尺寸。 */
 dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) {
-  width: calc(100vw - 16px);
-  height: calc(100dvh - 16px);
+  --ui: 1;
+  width: min(1100px, calc((100vw - 16px) / var(--ui)));
+  height: min(720px, calc((100dvh - 16px) / var(--ui)));
   max-width: none;
   max-height: none;
   padding: 0;
   border: 0;
   background: transparent;
   overflow: hidden;
+  zoom: var(--ui);
+}
+
+@media (min-width: 1280px) and (min-height: 760px) {
+  html:not(.touch) dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) { --ui: 1.15; }
+}
+@media (min-width: 1600px) and (min-height: 880px) {
+  html:not(.touch) dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) { --ui: 1.35; }
+}
+@media (min-width: 2200px) and (min-height: 1200px) {
+  html:not(.touch) dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) { --ui: 1.55; }
+}
+@media (min-width: 2800px) and (min-height: 1500px) {
+  html:not(.touch) dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) { --ui: 1.85; }
+}
+@media (max-width: 720px) {
+  dialog[open]:is(.wiki-window, .town-dialog):has(> ro-wiki-dialog) {
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 16px);
+  }
 }
 
 ro-wiki-dialog {
@@ -29,7 +50,7 @@ ro-wiki-dialog {
 
   .wiki-body {
     display: grid;
-    grid-template-columns: clamp(230px, 25vw, 312px) minmax(0, 1fr);
+    grid-template-columns: 270px minmax(0, 1fr);
     gap: 14px;
     flex: 1;
     min-width: 0;
@@ -47,10 +68,19 @@ ro-wiki-dialog {
   .wk-search {
     width: 100%;
     flex: none;
+    box-sizing: border-box;
+    padding: 9px 12px 9px 34px;
+    font: inherit;
+    color: var(--ro-text);
     border: 1px solid var(--ro-line);
     border-radius: 12px;
-    padding: 9px 12px;
-    font: inherit;
+    outline: none;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236f8fd8' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") 11px 50% no-repeat;
+    box-shadow: inset 0 1px 3px #24304f1a;
+  }
+  .wk-search:focus {
+    border-color: var(--ro-blue-1);
+    box-shadow: 0 0 0 2px #6f8fd833, inset 0 1px 3px #24304f1a;
   }
 
   .wk-nav {

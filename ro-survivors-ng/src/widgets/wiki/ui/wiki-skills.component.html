@@ -1,0 +1,86 @@
+<section class="stg-sec wk-box">
+  <h4 class="box-title">{{ 'Cómo funcionan' | translate }}</h4>
+  <p class="wk-p" [innerHTML]="'Cada partida empiezas solo con el ataque básico de tu arma. Al subir de nivel salen skills de tu job hasta llenar <b>{0} huecos</b> ({1} en 2nd job); a partir de ahí, las cartas mejoran las que tienes. Las skills no tienen nivel máximo: cada carta de mejora que coges sube un aspecto de la skill (daño, enfriamiento, área…) según la calidad de la carta, y como el daño no tiene tope, siempre hay algo que mejorar. La skill emblemática de tu job sale en la primera elección.' | translate: skillSlotArgs"></p>
+  <p class="wk-p">{{ 'Las skills se lanzan solas cuando se enfrían y tienen un objetivo. Las que tienen casteo marcan a su objetivo (o un círculo en el suelo si son zonales) mientras cargan. Las élites y los jefes tienen prioridad: las skills van a por ellos primero si están a su alcance.' | translate }}</p>
+</section>
+
+<section class="stg-sec wk-box">
+  <h4 class="box-title">{{ 'Mejoras según el tipo de skill' | translate }}</h4>
+  <div class="wk-table-wrap">
+    <table class="wk-table" id="wk-skill-types">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'Tipo' | translate }}</th>
+          <th scope="col">{{ 'Qué puede mejorar' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of typeRows(); track row.type) {
+          <tr>
+            <td><b>{{ row.labelKey | translate }}</b></td>
+            <td>{{ row.aspectsText }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="wk-p">{{ 'Además, muchas skills mejoran sus efectos propios: la congelación de Frost Diver, el daño del veneno de Envenom, la fuerza de un buff…' | translate }}</p>
+  <div class="wk-tip info" [innerHTML]="'<b>Proyectiles:</b> el ataque básico a distancia (arco, vara, instrumento…) y Arrow Repel tienen como mucho <b>+{0} proyectiles por cartas</b>, que salen de uno en uno y siempre en carta blanca. El ataque infusionado del Mage no tiene cartas de +proyectil. Los +objetivos de las cartas también tienen tope: <b>+{1}</b>. Los Deity, los talentos y el equipo van aparte y siempre suman por encima.<br><b>Perforación:</b> es una probabilidad. Cada carta da del 2% (común) al 10% (legendaria) y el Archer con arco tiene un 20% de base. Cada enemigo atravesado es otra tirada, así que un disparo puede atravesar a varios seguidos. Sumándolo todo, la probabilidad tiene un tope del 75%. Las skills que ya atraviesan a todos no cambian.' | translate: projectileTipArgs"></div>
+</section>
+
+<section class="stg-sec wk-box">
+  <h4 class="box-title">{{ 'Todas las skills' | translate }}</h4>
+  <div class="wk-jobpick">
+    @for (tab of jobTabs; track tab.key) {
+      <button
+        type="button"
+        class="wk-jobbtn"
+        [class.sel]="selectedJob().key === tab.key"
+        [class.dev]="tab.job.rank === 2"
+        [attr.data-sjob]="tab.key"
+        [title]="tab.name | translate"
+        (click)="selectedJobKey.set(tab.key)"
+      >
+        <img [src]="iconUrl(tab.icon)" alt="" width="24" height="24" />
+        <small>{{ tab.name | translate }}</small>
+      </button>
+    }
+  </div>
+
+  <div id="wk-skill-list" class="wk-skill-list">
+    @if (inheritedBannerArgs(); as args) {
+      <div class="wk-tip info">
+        <span class="wk-dev">🛠️ {{ 'En desarrollo' | translate }}</span>
+        {{ '{0} conserva todas las skills de {1} y aprende estas en sus árboles de talentos. Los 2nd jobs aún están en desarrollo: sus skills pueden cambiar.' | translate: args }}
+      </div>
+    }
+    @if (skillCards().length === 0) {
+      <div class="stg-empty">{{ 'Este job aún no tiene skills propias.' | translate }}</div>
+    } @else {
+      @for (card of skillCards(); track card.id) {
+        <article class="wk-skill" [attr.data-sk]="card.id">
+          <div class="wk-skill-head">
+            <img [src]="iconUrl(card.icon)" alt="" width="28" height="28" />
+            <div>
+              <b>{{ card.name | translate }}</b>
+              <small>{{ card.subtitle }}</small>
+            </div>
+          </div>
+          @if (card.tags.length) {
+            <div class="wk-tags">
+              @for (tag of card.tags; track tag) {
+                <span class="wk-tag">{{ tag }}</span>
+              }
+            </div>
+          }
+          @if (card.descKey) {
+            <div class="wk-skill-desc">{{ card.descKey | translate }}</div>
+          }
+          @if (card.targetHtml; as targetHtml) {
+            <div class="wk-skill-tgt">🎯 {{ 'Objetivos' | translate }}: <span [innerHTML]="targetHtml"></span></div>
+          }
+        </article>
+      }
+    }
+  </div>
+</section>

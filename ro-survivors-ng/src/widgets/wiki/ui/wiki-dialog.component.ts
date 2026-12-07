@@ -16,12 +16,29 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES } from '@entities/achievement';
-import { JOB_LEVEL_CAP, BASE_LEVEL_UP_HEAL_PCT, RUN_LEVEL_CARD_CHOICES, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS } from '@entities/character';
-import { JEWEL_EASY_MODE_DROP_CHANCE, JEWEL_TWO_HANDED_MULTIPLIER } from '@entities/jewel';
+import {
+  baseExperienceToNext,
+  BASE_LEVEL_UP_HEAL_PCT,
+  JOB_LEVEL_CAP,
+  RUN_LEVEL_CARD_CHOICES,
+  RUN_LEVEL_DAMAGE_PER_LEVEL,
+  RUN_LEVEL_HP_PER_LEVEL,
+  RUN_SKILL_SLOTS,
+} from '@entities/character';
+import { rarityProbabilities } from '@entities/item';
+import {
+  JEWEL_BREAK_DUST,
+  JEWEL_CRAFT_DUST_COST,
+  JEWEL_CRAFT_KAFRA_COST,
+  JEWEL_CRAFT_QUALITY_ODDS,
+  JEWEL_EASY_MODE_DROP_CHANCE,
+  JEWEL_TWO_HANDED_MULTIPLIER,
+  type JewelColor,
+} from '@entities/jewel';
 import { getMonster } from '@entities/monster';
 import { TALENT_POINTS_PER_ROW } from '@entities/talent';
-import { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_TARGET_CAP } from '@entities/skill';
 import { PET_ACCESSORY_MULTIPLIER, PET_ACCESSORY_PRICE, PET_EGG_DROP_CHANCE, PET_EVOLUTION_KILLS, PET_INTIMACY_TIERS, type PetBonus } from '@entities/pet';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
 import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -30,16 +47,17 @@ import {
   WIKI_DATA_SNAPSHOT,
   WIKI_SECTIONS,
   filterWikiSections,
-  normalizeWikiQuery,
   type WikiCalcInput,
   type WikiSectionId,
 } from '../model/wiki.catalog';
 import { WIKI_PRESENTATION } from '../model/wiki-presentation';
+import { WikiChartComponent, type WikiChart } from './wiki-chart.component';
 import { WikiSpriteComponent } from './wiki-sprite.component';
 import { WikiCombatComponent } from './wiki-combat.component';
 import { WikiJobsComponent } from './wiki-jobs.component';
 import { WikiLootComponent } from './wiki-loot.component';
-import { WEAPON_TYPE_LABELS } from '../model/wiki-equipment-labels';
+import { WikiReferenceComponent } from './wiki-reference.component';
+import { WikiSkillsComponent } from './wiki-skills.component';
 
 /** 寵物加成沿用原作的數字翻譯範本。 */
 const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
@@ -68,14 +86,23 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
   selector: 'ro-wiki-dialog',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoButtonDirective, TranslatePipe, WikiSpriteComponent, WikiCombatComponent, WikiJobsComponent, WikiLootComponent],
+  imports: [
+    RoWindowComponent,
+    RoButtonDirective,
+    RouterLink,
+    TranslatePipe,
+    WikiChartComponent,
+    WikiSpriteComponent,
+    WikiCombatComponent,
+    WikiJobsComponent,
+    WikiLootComponent,
+    WikiSkillsComponent,
+    WikiReferenceComponent,
+  ],
   template: `
     <ro-window
       class="wk-window"
       [windowTitle]="'Bibliotecario de Prontera' | translate"
-      [closable]="true"
-      [closeLabel]="'Cerrar' | translate"
-      (closed)="closed.emit()"
     >
       <div class="wiki-body">
         <aside class="wk-side">
@@ -218,43 +245,52 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('quality') {
-              <table class="wk-table">
-                <thead>
-                  <tr>
-                    <th>{{ 'Calidades' | translate }}</th>
-                    <th>Mult</th>
-                    <th>Base</th>
-                    <th>Weight</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (r of data.rarities; track r.index) {
-                    <tr>
-                      <td><b [class]="r.cls">{{ r.name | translate }}</b></td>
-                      <td>×{{ r.mult }}</td>
-                      <td>×{{ r.baseMult }}</td>
-                      <td>{{ r.weight }}</td>
-                    </tr>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Las cinco calidades' | translate }}</h4>
+                <div class="wk-qrow" id="wk-quality-cards">
+                  @for (card of qualityCards(); track card.index) {
+                    <div class="wk-qcard {{ card.cls }}">
+                      <b>{{ card.name | translate }}</b>
+                      <span class="wk-qbar"><i [style.width.%]="card.barPct"></i></span>
+                      <small>{{ 'Probabilidad' | translate }} <b>{{ percent(card.prob, 1) }}</b></small>
+                      <small>{{ 'Mejora de skill' | translate }} <b>×{{ decimal(card.mult, 2) }}</b></small>
+                      <small>{{ 'ATK/MATK del arma' | translate }} <b>×{{ decimal(card.baseMult, 2) }}</b></small>
+                    </div>
                   }
-                </tbody>
-              </table>
-              <h4>{{ 'Dónde se usan' | translate }}</h4>
-              <p>{{ 'Mejoras de skill' | translate }} — {{ 'Multiplica lo que sube la mejora. Las legendarias son dos mejoras a la vez (una épica y otra rara). En lo que va por unidades (objetivos, proyectiles): +1, +2 en épica y +3 en legendaria, salvo los +proyectiles con tope, que siempre salen de uno en uno en carta blanca. La probabilidad de perforar va del 2% en común al 10% en legendaria.' | translate }}</p>
-              <p>{{ 'Objetos de cofre' | translate }} — {{ 'Dentro del rango de cada objeto, común da el mínimo y legendario el máximo.' | translate }}</p>
-              <p>{{ 'Equipo' | translate }} — {{ 'Más affixes (ver Equipo) y algo más de ATK/MATK en las armas.' | translate }}</p>
-              <p>{{ 'Los jefes nunca sueltan piezas comunes.' | translate }}</p>
+                </div>
+              </section>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Dónde se usan' | translate }}</h4>
+                <div class="wk-table-wrap">
+                  <table class="wk-table" id="wk-quality-uses">
+                    <thead>
+                      <tr>
+                        <th scope="col">{{ 'Qué' | translate }}</th>
+                        <th scope="col">{{ 'Qué cambia la calidad' | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>{{ 'Mejoras de skill' | translate }}</td>
+                        <td>{{ 'Multiplica lo que sube la mejora. Las legendarias son dos mejoras a la vez (una épica y otra rara). En lo que va por unidades (objetivos, proyectiles): +1, +2 en épica y +3 en legendaria, salvo los +proyectiles con tope, que siempre salen de uno en uno en carta blanca. La probabilidad de perforar va del 2% en común al 10% en legendaria.' | translate }}</td>
+                      </tr>
+                      <tr>
+                        <td>{{ 'Objetos de cofre' | translate }}</td>
+                        <td>{{ 'Dentro del rango de cada objeto, común da el mínimo y legendario el máximo.' | translate }}</td>
+                      </tr>
+                      <tr>
+                        <td>{{ 'Equipo' | translate }}</td>
+                        <td>{{ 'Más affixes (ver Equipo) y algo más de ATK/MATK en las armas.' | translate }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="wk-tip info">{{ 'Los jefes nunca sueltan piezas comunes.' | translate }}</div>
+              </section>
             }
 
             @case ('skills') {
-              <p [innerHTML]="'Cada partida empiezas solo con el ataque básico de tu arma. Al subir de nivel salen skills de tu job hasta llenar <b>{0} huecos</b> ({1} en 2nd job); a partir de ahí, las cartas mejoran las que tienes. Las skills no tienen nivel máximo: cada carta de mejora que coges sube un aspecto de la skill (daño, enfriamiento, área…) según la calidad de la carta, y como el daño no tiene tope, siempre hay algo que mejorar. La skill emblemática de tu job sale en la primera elección.' | translate: skillArgs"></p>
-              <p>{{ 'Las skills se lanzan solas cuando se enfrían y tienen un objetivo. Las que tienen casteo marcan a su objetivo (o un círculo en el suelo si son zonales) mientras cargan. Las élites y los jefes tienen prioridad: las skills van a por ellos primero si están a su alcance.' | translate }}</p>
-              <h4>{{ 'Mejoras según el tipo de skill' | translate }}</h4>
-              <div class="wk-aspects">
-                @for (a of skillAspects; track a) {
-                  <span class="wk-aspect">{{ a | translate }}</span>
-                }
-              </div>
-              <p>{{ 'Además, muchas skills mejoran sus efectos propios: la congelación de Frost Diver, el daño del veneno de Envenom, la fuerza de un buff…' | translate }}</p>
+              <ro-wiki-skills />
             }
 
             @case ('run') {
@@ -270,17 +306,77 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('progress') {
-              <h4>{{ 'Dos niveles distintos' | translate }}</h4>
-              <p>{{ 'Hasta 99. Da puntos de estado para STR, AGI, VIT, INT, DEX y LUK. Su EXP crece de forma exponencial, como en RO.' | translate }}</p>
-              <p [innerHTML]="'Hasta {0}. Cada nivel da un punto de talento. Sube a más del doble de ritmo que la base.' | translate: progressJobCapArgs"></p>
-              <h4>{{ 'Nivel de partida' | translate }}</h4>
-              <p>{{ 'Empieza en 1 cada partida y se pierde al acabar. Da las cartas de skills y mejoras.' | translate }}</p>
-              <h4>{{ 'EXP de Base Lv' | translate }}</h4>
-              <p>{{ 'Los monstruos que estén por debajo de tu Base Lv dan cada vez menos EXP (la mitad por cada nivel de diferencia): para subir hay que ir a stages más altos.' | translate }}</p>
-              <h4>{{ 'Árboles de talentos' | translate }}</h4>
-              <p [innerHTML]="'Cada job tiene tres árboles de talentos permanentes. Cada fila pide <b>{0} puntos</b> gastados en ese árbol por cada fila anterior, y algunos talentos piden otro al máximo (la flecha del árbol). Los talentos mejoran skills concretas (más daño, más objetivos, conos, efectos nuevos) o tus estadísticas, y los de las últimas filas transforman cómo juega una skill.' | translate: progressRowArgs"></p>
-              <p>{{ 'En 2nd job, de sus tres ramas solo se ponen puntos en una: tu especialización. Los puntos del 1st job se quedan con lo que gastaste al ascender. Se elige con el botón «Especializarse en…» de su rama y se puede reiniciar en el mismo panel por 200 Puntos Kafra.' | translate }}</p>
-              <p>{{ 'Puedes reiniciar los talentos desde el panel del personaje.' | translate }}</p>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Dos niveles distintos' | translate }}</h4>
+                <div class="wk-trio">
+                  <div class="wk-trio-c melee">
+                    <b>🧍 {{ 'Base Lv' | translate }}</b>
+                    <small>{{ 'Hasta 99. Da puntos de estado para STR, AGI, VIT, INT, DEX y LUK. Su EXP crece de forma exponencial, como en RO.' | translate }}</small>
+                  </div>
+                  <div class="wk-trio-c ranged">
+                    <b>🎓 {{ 'Job Lv' | translate }}</b>
+                    <small [innerHTML]="'Hasta {0}. Cada nivel da un punto de talento. Sube a más del doble de ritmo que la base.' | translate: progressJobCapArgs"></small>
+                  </div>
+                  <div class="wk-trio-c magic">
+                    <b>⚡ {{ 'Nivel de partida' | translate }}</b>
+                    <small>{{ 'Empieza en 1 cada partida y se pierde al acabar. Da las cartas de skills y mejoras.' | translate }}</small>
+                  </div>
+                </div>
+              </section>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'EXP de Base Lv' | translate }}</h4>
+                <div class="wk-two">
+                  <ro-wiki-chart [plot]="baseExpChart()" />
+                  <div class="wk-table-wrap">
+                    <table class="wk-table wk-compact" id="wk-base-exp-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Lv</th>
+                          <th scope="col">EXP</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of baseExpRows(); track row.lv) {
+                          <tr>
+                            <td>{{ row.lv }}</td>
+                            <td>{{ row.exp }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="wk-tip info">{{ 'Los monstruos que estén por debajo de tu Base Lv dan cada vez menos EXP (la mitad por cada nivel de diferencia): para subir hay que ir a stages más altos.' | translate }}</div>
+              </section>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Hasta dónde sube el Job Lv en cada stage' | translate }}</h4>
+                <div class="wk-table-wrap">
+                  <table class="wk-table wk-compact" id="wk-job-cap-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Stage</th>
+                        <th scope="col">{{ 'Sube bien hasta' | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (stage of stageJobCaps; track stage.id) {
+                        <tr>
+                          <td>{{ stage.name | translate }}</td>
+                          <td>{{ 'Job Lv' | translate }} {{ stage.jobCap }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <p class="wk-p">{{ 'Pasado ese Job Lv, el stage apenas da EXP de job: hay que pasar al siguiente. El último tramo hasta 50 pide repetir la Cueva de Payon.' | translate }}</p>
+              </section>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Árboles de talentos' | translate }}</h4>
+                <p class="wk-p" [innerHTML]="'Cada job tiene tres árboles de talentos permanentes. Cada fila pide <b>{0} puntos</b> gastados en ese árbol por cada fila anterior, y algunos talentos piden otro al máximo (la flecha del árbol). Los talentos mejoran skills concretas (más daño, más objetivos, conos, efectos nuevos) o tus estadísticas, y los de las últimas filas transforman cómo juega una skill.' | translate: progressRowArgs"></p>
+                <p class="wk-p">{{ 'En 2nd job, de sus tres ramas solo se ponen puntos en una: tu especialización. Los puntos del 1st job se quedan con lo que gastaste al ascender. Se elige con el botón «Especializarse en…» de su rama y se puede reiniciar en el mismo panel por 200 Puntos Kafra.' | translate }}</p>
+                <a class="ro-btn wk-link" routerLink="/talents" (click)="closed.emit()">🌳 {{ 'Ver todos los árboles de talentos' | translate }}</a>
+                <div class="wk-tip info">{{ 'Puedes reiniciar los talentos desde el panel del personaje.' | translate }}</div>
+              </section>
             }
 
             @case ('gear') {
@@ -288,66 +384,43 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('equip') {
-              <p [innerHTML]="'Muchas piezas traen algo propio, sacado de lo que dan en RO: la <b>★</b> de la ficha. Sale en todas las calidades, aparte de los affixes, y su valor se multiplica por el tier del stage donde cae (tier 2 = ×2) y por el refine. 👑 = minijefe o MVP: sueltan su equipo mucho más a menudo que los monstruos normales.' | translate"></p>
-              <label class="wk-select">
-                <span>{{ 'Arma' | translate }}</span>
-                <select #weaponType [value]="equipmentWeaponType()" (change)="equipmentWeaponType.set(weaponType.value)">
-                  <option value="">{{ 'Todas' | translate }}</option>
-                  @for (type of weaponTypes; track type[0]) {
-                    <option [value]="type[0]">{{ type[1] | translate }}</option>
-                  }
-                </select>
-              </label>
-              <div class="wk-scroll">
-                @for (item of filteredEquipment().slice(0, 60); track item.id) {
-                  <div class="wk-item-row">
-                    <b>{{ item.name | translate }}</b>
-                    <span class="muted">{{ item.slot }}{{ item.relic ? ' · Relic' : '' }}</span>
-                  </div>
-                }
-              </div>
+              <ro-wiki-reference section="equip" [searchQuery]="searchQuery()" />
             }
 
             @case ('cards') {
-              <p>{{ 'Cada carta solo se encaja en un tipo de pieza (las de casco valen para las tres partes de la cabeza). Cada monstruo suelta la suya, muy de vez en cuando; los jefes (👑) bastante más. Su bonus crece con el tier de la carta (el del stage más bajo donde cae su monstruo) y con la clase del monstruo: las de minijefe dan un 25% más y las de MVP un 50% más; si una carta da dos cosas, cada una se queda en el 60%. El refine de la pieza no lo cambia.' | translate }}</p>
-              <div class="wk-scroll">
-                @for (card of filteredCards().slice(0, 60); track card.id) {
-                  <div class="wk-item-row">
-                    <b>{{ card.name | translate }}</b>
-                    <span class="muted">{{ card.compound }} · {{ card.bonuses[0] ? (card.bonuses[0].text | translate) : 'Special' }}</span>
-                  </div>
-                }
-              </div>
+              <ro-wiki-reference section="cards" [searchQuery]="searchQuery()" />
             }
 
             @case ('jewels') {
-              <p [innerHTML]="'Las piezas de los stages de tier 3 tienen un hueco de gema, aparte de los de cartas; las Relic, dos. El equipo de tier 1 y 2 no tiene. En un arma a dos manos las gemas rinden ×{0}, porque no deja llevar escudo. Las gemas también suben el GS.' | translate: jewelArgs"></p>
-              <table class="wk-table">
-                <thead>
-                  <tr>
-                    <th>Color</th>
-                    <th>Slots</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <section class="stg-sec wk-box" id="wk-jewels-sockets">
+                <h4 class="box-title">{{ 'Los huecos' | translate }}</h4>
+                <p class="wk-p" [innerHTML]="'Las piezas de los stages de tier 3 tienen un hueco de gema, aparte de los de cartas; las Relic, dos. El equipo de tier 1 y 2 no tiene. En un arma a dos manos las gemas rinden ×{0}, porque no deja llevar escudo. Las gemas también suben el GS.' | translate: jewelArgs"></p>
+                <ul class="wk-jewel-list">
                   @for (c of data.jewelColors; track c) {
-                    <tr>
-                      <td><b [style.color]="data.jewelMeta[c].css">{{ data.jewelMeta[c].name }}</b></td>
-                      <td>{{ data.jewelMeta[c].description }}</td>
-                    </tr>
+                    <li>
+                      <img [src]="assetUrl('icons/' + data.jewelMeta[c].icon + '.png')" alt="" width="20" height="20" />
+                      <b [style.color]="data.jewelMeta[c].css">{{ jewelNameKeys[c] | translate }}</b>: {{ jewelDescKeys[c] | translate }}
+                    </li>
                   }
-                </tbody>
-              </table>
-              <p class="muted">分解粉塵（Q0~Q4）：{{ data.jewelBreakDust.join(' / ') }}</p>
-              <p>{{ 'Cada jefe y minijefe de un stage de tier 3 suelta una esmeralda (verde) al morir, con su haz en el suelo; en modo fácil, el {0} de las veces. En grupo cae una para cada jugador, fuera del Need/Greed; si no estabas al repartir, te llega por el Cartero. Su calidad sale como la del equipo, con el descubrimiento y la dificultad. Las demás gemas se craftean en el Joyero.' | translate: jewelEasyArgs }}</p>
-              <p>{{ 'Las gemas son de la cuenta, en su propio saco, y no se comercian. Una pieza con gema queda ligada para siempre, aunque se la quites. Quitar una gema la rompe sin dar gem dust. Si el refine rompe la pieza, sus gemas se pierden con ella. La misma skill en dos piezas suma.' | translate }}</p>
+                </ul>
+              </section>
+              <section class="stg-sec wk-box" id="wk-jewels-drops">
+                <h4 class="box-title">{{ 'De dónde salen' | translate }}</h4>
+                <p class="wk-p">{{ 'Cada jefe y minijefe de un stage de tier 3 suelta una esmeralda (verde) al morir, con su haz en el suelo; en modo fácil, el {0} de las veces. En grupo cae una para cada jugador, fuera del Need/Greed; si no estabas al repartir, te llega por el Cartero. Su calidad sale como la del equipo, con el descubrimiento y la dificultad. Las demás gemas se craftean en el Joyero.' | translate: jewelEasyArgs }}</p>
+              </section>
+              <section class="stg-sec wk-box" id="wk-jewels-npc">
+                <h4 class="box-title">{{ 'Joyero' | translate }}</h4>
+                <p class="wk-p">{{ 'En la plaza de Prontera. Tiene tres pestañas. Romper: cada gema da gem dust según su calidad ({0}). Craftear: {1} de gem dust y {2} Puntos Kafra por una gema del color que elijas, con su stat o una skill de tu job; la calidad es fija ({3}). Engarzar: pones la gema en una pieza de tier 3.' | translate: jewelNpcArgs() }}</p>
+                <p class="wk-p">{{ 'Las gemas son de la cuenta, en su propio saco, y no se comercian. Una pieza con gema queda ligada para siempre, aunque se la quites. Quitar una gema la rompe sin dar gem dust. Si el refine rompe la pieza, sus gemas se pierden con ella. La misma skill en dos piezas suma.' | translate }}</p>
+              </section>
             }
 
             @case ('stages') {
-              <section class="wk-panel">
-                <h4>{{ 'Requisitos' | translate }}</h4>
-                <p [innerHTML]="'Para entrar en un stage hace falta haber vencido al MVP del anterior <b>con ese personaje</b> y llegar a su gearscore mínimo con lo que llevas puesto. El Castillo de Prontera pide además Job Lv 50: es la historia del ascenso a 2nd job y se juega una sola vez.' | translate"></p>
-                <p>{{ 'Las partidas empiezan siempre a nivel 1 de partida, así que en los stages altos los monstruos salen rebajados al principio y alcanzan su fuerza completa en los primeros minutos. Los jefes salen siempre con toda su fuerza.' | translate }}</p>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Requisitos' | translate }}</h4>
+                <p class="wk-p" [innerHTML]="'Para entrar en un stage hace falta haber vencido al MVP del anterior <b>con ese personaje</b> y llegar a su gearscore mínimo con lo que llevas puesto. El Castillo de Prontera pide además Job Lv 50: es la historia del ascenso a 2nd job y se juega una sola vez.' | translate"></p>
+                <div class="wk-tip info">{{ 'Las partidas empiezan siempre a nivel 1 de partida, así que en los stages altos los monstruos salen rebajados al principio y alcanzan su fuerza completa en los primeros minutos. Los jefes salen siempre con toda su fuerza.' | translate }}</div>
+                <div class="wk-tip info">{{ 'En los stages normales salen todos sus monstruos desde el primer minuto, mezclados, con la vida, el daño y la EXP que tocan a esa altura de la partida: no hace falta esperar al final para cazar a los últimos (ni sus cartas). Las historias y la Endless Tower van por oleadas.' | translate }}</div>
               </section>
               <div class="wk-stages">
                 @for (stage of wikiStages; track stage.id; let index = $index) {
@@ -398,20 +471,24 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('plaza') {
-              <h4>{{ 'NPCs' | translate }}</h4>
-              <div class="wk-npcs">
-                @for (npc of plazaNpcs; track npc.sprite) {
-                  <div class="wk-npc">
-                    <ro-wiki-sprite class="wk-npc-face" [sprite]="npc.sprite" [height]="64" />
-                    <div>
-                      <b>{{ npc.name | translate }}</b>
-                      <small>{{ npc.desc | translate }}</small>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'NPCs' | translate }}</h4>
+                <div class="wk-npcs">
+                  @for (npc of plazaNpcs; track npc.sprite) {
+                    <div class="wk-npc">
+                      <ro-wiki-sprite class="wk-npc-face" [sprite]="npc.sprite" [height]="64" />
+                      <div>
+                        <b>{{ npc.name | translate }}</b>
+                        <small>{{ npc.desc | translate }}</small>
+                      </div>
                     </div>
-                  </div>
-                }
-              </div>
-              <h4>{{ 'Tu personaje' | translate }}</h4>
-              <p>{{ 'El botón de tu personaje abre su panel: equipo, cartas, stats, talentos, pet y récords. Desde ahí también se reinician stats y talentos. El inventario, las cartas sueltas, los minerales y los Puntos Kafra son de la cuenta: los comparten todos tus personajes.' | translate }}</p>
+                  }
+                </div>
+              </section>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Tu personaje' | translate }}</h4>
+                <p class="wk-p">{{ 'El botón de tu personaje abre su panel: equipo, cartas, stats, talentos, pet y récords. Desde ahí también se reinician stats y talentos. El inventario, las cartas sueltas, los minerales y los Puntos Kafra son de la cuenta: los comparten todos tus personajes.' | translate }}</p>
+              </section>
             }
 
             @case ('pets') {
@@ -436,6 +513,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                 </tbody>
               </table>
               <p>{{ 'La intimidad sube jugando partidas con el pet (unas 3 partidas largas hasta Leal). En Cordial, la Cuidadora vende su accesorio por {0} Puntos Kafra: el bonus sube ×{1}. Para evolucionar hace falta el pet en Leal y haber vencido {2} veces a su jefe (con cualquier personaje de la cuenta).' | translate: petIntimacyArgs() }}</p>
+              <p>{{ 'Jugando solo, tu pet comenta la partida: te saluda al empezar, se preocupa con la vida baja, te anima en las rachas y lo siente si caes (como mucho una frase cada medio minuto). En grupo no dice nada.' | translate }}</p>
               <h4>{{ 'Todos los pets (bonus en Leal, sin accesorio)' | translate }}</h4>
               <div class="wk-pets">
                 @for (pet of wikiPets; track pet.id) {
@@ -501,11 +579,16 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
             }
 
             @case ('tower') {
-              <p [innerHTML]="'Solo para personajes con 2nd job. Pisos de un minuto, cada vez más duros, con monstruos que no paran de salir: para superar cada uno hay que llegar a sus puntos mínimos y, si tiene jefes, matarlos antes de que acabe el tiempo; si no, se acaba la partida. Los pisos 10, 20, 30... duran dos minutos y solo sale el MVP del bloque, que llama a 30 monstruos cada 15 segundos: hay que matarlo a tiempo. Al empezar eliges la Deity de una de tus skills (sube un rango cada 10 pisos) y antes de cada piso eliges una de las cartas de mejora común que salen, una para el ataque básico y otra por cada skill que llevas (+3% de daño y +0,5% de vida, como al subir de nivel); tras los pisos 5 y 10 de cada bloque, las cartas son épicas. Superar el piso 50 desbloquea el tinte Blood Savage para todos tus personajes (se pone en el Estilista). Una partida se puede guardar y retomar una sola vez, desde el principio del piso en el que ibas. Las mejoras y skills de la torre se compran con sus propios puntos en el Guardián.' | translate"></p>
-              <p>{{ 'Los pisos 55, 60 y 65 dan el yelmo, el parche y la bufanda Blood Savage (cosméticos, en la pestaña Cosméticos del personaje).' | translate }}</p>
-              <p>{{ 'En los pisos que ese personaje ya tiene superados puedes acelerar la partida a x2 o x4 con el botón de velocidad del marcador (o la tecla V); mientras va acelerada, los gráficos bajan al mínimo. Al llegar a un piso que aún no has superado vuelve sola a la velocidad normal y a tus gráficos. Cuenta igual que a velocidad normal.' | translate }}</p>
-              <h4>{{ 'Modo por pisos' | translate }}</h4>
-              <p>{{ 'Para subir con calma: empiezas en el piso en el que te quedaste, con tu Deity y las cartas que ya llevabas (las de skills que ya no llevas no cuentan), y sigues piso a piso como en la otra partida. Antes de entrar puedes volver a elegirlo todo: la Deity y una carta por piso hasta ese, con su calidad. Si caes, no cumples un piso o sales, la próxima vez vuelves al piso en el que estabas, con las cartas hasta el último que superaste. No da puntuación, pero cada piso superado da sus puntos de la torre y cuenta para tu mejor piso: la velocidad x2/x4 de la partida por puntuación, los tintes y los cosméticos de la torre. «Empezar de nuevo» te devuelve al piso 1 sin cartas; el mejor piso, los puntos y lo desbloqueado se quedan.' | translate }}</p>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'La torre' | translate }}</h4>
+                <p class="wk-p" [innerHTML]="'Solo para personajes con 2nd job. Pisos de un minuto, cada vez más duros, con monstruos que no paran de salir: para superar cada uno hay que llegar a sus puntos mínimos y, si tiene jefes, matarlos antes de que acabe el tiempo; si no, se acaba la partida. Los pisos 10, 20, 30... duran dos minutos y solo sale el MVP del bloque, que llama a 30 monstruos cada 15 segundos: hay que matarlo a tiempo. Al empezar eliges la Deity de una de tus skills (sube un rango cada 10 pisos) y antes de cada piso eliges una de las cartas de mejora común que salen, una para el ataque básico y otra por cada skill que llevas (+3% de daño y +0,5% de vida, como al subir de nivel); tras los pisos 5 y 10 de cada bloque, las cartas son épicas. Superar el piso 50 desbloquea el tinte Blood Savage para todos tus personajes (se pone en el Estilista). Una partida se puede guardar y retomar una sola vez, desde el principio del piso en el que ibas. Las mejoras y skills de la torre se compran con sus propios puntos en el Guardián.' | translate"></p>
+                <p class="wk-p">{{ 'Los pisos 55, 60 y 65 dan el yelmo, el parche y la bufanda Blood Savage (cosméticos, en la pestaña Cosméticos del personaje).' | translate }}</p>
+                <p class="wk-p">{{ 'En los pisos que ese personaje ya tiene superados puedes acelerar la partida a x2 o x4 con el botón de velocidad del marcador (o la tecla V); mientras va acelerada, los gráficos bajan al mínimo. Al llegar a un piso que aún no has superado vuelve sola a la velocidad normal y a tus gráficos. Cuenta igual que a velocidad normal.' | translate }}</p>
+              </section>
+              <section class="stg-sec wk-box">
+                <h4 class="box-title">{{ 'Modo por pisos' | translate }}</h4>
+                <p class="wk-p">{{ 'Para subir con calma: empiezas en el piso en el que te quedaste, con tu Deity y las cartas que ya llevabas (las de skills que ya no llevas no cuentan), y sigues piso a piso como en la otra partida. Antes de entrar puedes volver a elegirlo todo: la Deity y una carta por piso hasta ese, con su calidad. Si caes, no cumples un piso o sales, la próxima vez vuelves al piso en el que estabas, con las cartas hasta el último que superaste. No da puntuación, pero cada piso superado da sus puntos de la torre y cuenta para tu mejor piso: la velocidad x2/x4 de la partida por puntuación, los tintes y los cosméticos de la torre. «Empezar de nuevo» te devuelve al piso 1 sin cartas; el mejor piso, los puntos y lo desbloqueado se quedan.' | translate }}</p>
+              </section>
             }
 
             @default {
@@ -648,8 +731,83 @@ export class WikiDialogComponent {
     return `linear-gradient(180deg, #16234110 10%, #162341cb 100%), url("${art}")`;
   }
 
-  /** skills 章節的十種強化方向（原作 `a` 對照表）。 */
-  readonly skillAspects = ['daño', 'enfriamiento', 'área', 'alcance', 'cantidad', 'objetivos', 'probabilidad de perforar', 'velocidad', 'duración', 'efecto'] as const;
+  /** 原作 `z9` 階段性 Base Lv 經驗值對照表級距。 */
+  private readonly baseExpLevels = [1, 5, 10, 15, 20, 30, 40, 50, 70, 98] as const;
+
+  /** 原作 `z9` 各關卡職業等級上限表（直接讀自 `@entities/stage` `STAGES`，排除 `storyOnly`）。 */
+  protected readonly stageJobCaps = this.data.stages.filter((stage) => Boolean(stage.jobCap) && !stage.storyOnly);
+
+  /** 原作 `N9` 五種主要品質卡片（機率由 `rarityProbabilities(0)` 計算）。 */
+  protected readonly qualityCards = computed(() => {
+    const probs = rarityProbabilities(0);
+    const topWeight = this.data.rarities[0]?.weight || 1;
+    return this.data.rarities.slice(0, 5).map((rarity, index) => ({
+      ...rarity,
+      prob: probs[index] ?? 0,
+      barPct: (rarity.weight / topWeight) * 100,
+    }));
+  });
+
+  /** 原作 `z9` Base EXP 對數曲線圖（直接呼叫 `@entities/character` `baseExperienceToNext`）。 */
+  protected readonly baseExpChart = computed<WikiChart>(() => ({
+    xMax: 100,
+    yMax: 9,
+    yTicks: 3,
+    showMarker: false,
+    xLabel: this.i18n.translate('Base Lv'),
+    yFormat: (tick) => {
+      if (tick >= 6) return `${this.decimal(10 ** tick / 1e6, 0)}M`;
+      if (tick >= 3) return `${this.decimal(10 ** tick / 1e3, 0)}k`;
+      return this.decimal(10 ** tick, 0);
+    },
+    series: [
+      {
+        label: 'EXP para el siguiente nivel (escala log)',
+        color: '#2e6de0',
+        value: (x) => Math.log10(baseExperienceToNext(Math.min(98, Math.max(1, Math.round(x))))),
+      },
+    ],
+  }));
+
+  /** 原作 `z9` 10 列 Base Lv 經驗表。 */
+  protected readonly baseExpRows = computed(() => {
+    const locale = formatLocale(this.i18n.locale(), 'interface');
+    return this.baseExpLevels.map((lv) => ({
+      lv,
+      exp: baseExperienceToNext(lv).toLocaleString(locale),
+    }));
+  });
+
+  /** 原作 `oK` 五色寶石西文名稱鍵與槽位說明鍵。 */
+  protected readonly jewelNameKeys: Readonly<Record<JewelColor, string>> = {
+    g: 'Esmeralda',
+    r: 'Rubí',
+    y: 'Citrino',
+    o: 'Topacio',
+    b: 'Aguamarina',
+  };
+
+  protected readonly jewelDescKeys: Readonly<Record<JewelColor, string>> = {
+    g: 'Cualquier pieza: STR, AGI, VIT, INT, DEX o LUK.',
+    r: 'Arma y escudo: daño de una skill de tu job o del ataque básico (este vale para cualquier job).',
+    y: 'Accesorio: una utilidad de una skill de tu job, a elegir entre las que le sirven (celeridad, área, alcance o perforación).',
+    o: 'Casco (las tres partes): crítico, celeridad, área o daño crítico.',
+    b: 'Armadura, capa y zapatos: HP máximo, regeneración o reducción de daño.',
+  };
+
+  /** 原作 `oK` Joyero 動態參數（粉塵分解、打造費用與品質機率皆取自 `@entities/jewel`）。 */
+  protected readonly jewelNpcArgs = computed(() => {
+    const locale = formatLocale(this.i18n.locale(), 'interface');
+    const rarityName = (index: number) => this.i18n.translate(this.data.rarities[index]?.name ?? '');
+    const breakDust = JEWEL_BREAK_DUST.map((dust, index) => `${rarityName(index)} ${dust}`).join(' · ');
+    const craftOdds = JEWEL_CRAFT_QUALITY_ODDS.map((pct, index) => `${rarityName(index)} ${this.decimal(pct, 1)}%`).join(' · ');
+    return {
+      0: breakDust,
+      1: String(JEWEL_CRAFT_DUST_COST),
+      2: JEWEL_CRAFT_KAFRA_COST.toLocaleString(locale),
+      3: craftOdds,
+    };
+  });
 
   /** 原作 plaza 章節（La plaza de Prontera）的 NPC 列表（對齊 src/pages/plaza/model/npc-registry.ts）。 */
   readonly plazaNpcs = [
@@ -690,28 +848,7 @@ export class WikiDialogComponent {
     return this.i18n.translate(sec.titleKey);
   }
 
-
-  protected readonly weaponTypes = Object.entries(WEAPON_TYPE_LABELS);
-  protected readonly equipmentWeaponType = signal('');
-  readonly filteredEquipment = computed(() => {
-    const q = normalizeWikiQuery(this.searchQuery());
-    const type = this.equipmentWeaponType();
-    return this.data.equipmentList.filter((item) =>
-      (!type || item.wtype === type) && (!q ||
-        normalizeWikiQuery(`${this.i18n.translate(item.name)} ${item.englishName ?? ''} ${item.slot}`).includes(q)),
-    );
-  });
-
-  readonly filteredCards = computed(() => {
-    const q = normalizeWikiQuery(this.searchQuery());
-    if (!q) return this.data.cardList;
-    return this.data.cardList.filter((c) =>
-      normalizeWikiQuery(`${this.i18n.translate(c.name)} ${c.englishName ?? ''} ${c.compound}`).includes(q),
-    );
-  });
-
   onSearchInput(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement | null)?.value ?? '');
   }
-
 }

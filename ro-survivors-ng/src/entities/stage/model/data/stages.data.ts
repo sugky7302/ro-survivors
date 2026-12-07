@@ -63,6 +63,7 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "prt_fild08",
     "runLength": 900,
+    "jobCap": 12,
     "waves": [
       {
         "from": 0,
@@ -191,6 +192,7 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "prt_sewer",
     "runLength": 660,
+    "jobCap": 20,
     "waves": [
       {
         "from": 0,
@@ -285,6 +287,7 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "sunken_deck",
     "runLength": 780,
+    "jobCap": 25,
     "waves": [
       {
         "from": 0,
@@ -381,6 +384,7 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "byalan_field",
     "runLength": 900,
+    "jobCap": 31,
     "gemExp": 0.4,
     "waves": [
       {
@@ -497,6 +501,7 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "pay_fild08",
     "runLength": 1020,
+    "jobCap": 38,
     "gemExp": 0.4,
     "waves": [
       {
@@ -629,6 +634,7 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "payon_cave",
     "runLength": 1020,
+    "jobCap": 49,
     "gemExp": 0.42,
     "waves": [
       {
@@ -725,6 +731,7 @@ export const STAGES: readonly StageDefinition[] = [
     "map": "prt_throne",
     "reward": 22847,
     "runLength": 90,
+    "jobCap": 49,
     "storyOnly": true,
     "waves": [
       {
@@ -800,6 +807,7 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "gef_fild08",
     "runLength": 540,
+    "jobCap": 20,
     "gemExp": 0.42,
     "waves": [
       {
@@ -903,6 +911,7 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "gef_fild09_sur",
     "runLength": 540,
+    "jobCap": 20,
     "gemExp": 0.68,
     "waves": [
       {
@@ -1012,6 +1021,7 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "goblin_pit",
     "runLength": 540,
+    "jobCap": 20,
     "gemExp": 1,
     "waves": [
       {
@@ -1142,6 +1152,7 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "festival",
     "runLength": 1020,
+    "jobCap": 49,
     "charExp": 0.02,
     "gemExp": 0.42,
     "season": true,

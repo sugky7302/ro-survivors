@@ -1,11 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES } from '@entities/achievement';
+import { baseExperienceToNext } from '@entities/character';
 import { COSMETIC_KILL_GOAL } from '@entities/cosmetics';
-import { getRefineMultiplier, getRefineSuccessRate } from '@entities/item';
+import { getRefineMultiplier, getRefineSuccessRate, rarityProbabilities } from '@entities/item';
+import { JEWEL_BREAK_DUST, JEWEL_CRAFT_DUST_COST, JEWEL_CRAFT_KAFRA_COST } from '@entities/jewel';
 import { getJob } from '@entities/job';
 import { PET_CATALOG, PET_INTIMACY_TIERS } from '@entities/pet';
 import { chestCost } from '@entities/run-item';
+import { SKILL_TYPE_WIKI_META } from '@entities/skill';
 import { STAGES } from '@entities/stage';
 import { AssetManifestService } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
@@ -39,6 +42,7 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
   await TestBed.inject(TranslateService).setLocale('zh-TW');
 
   fixture.detectChanges();
+  expect(element.querySelector('.ro-window-close')).toBeNull();
   expect(element.querySelectorAll('.wk-nav-card')).toHaveLength(20);
   expect(element.querySelectorAll('.wk-step-card')).toHaveLength(7);
   expect(element.querySelector('.wk-banner h3')?.textContent).toContain('歡迎來到圖書館');
@@ -190,4 +194,86 @@ it('裝備章顯示階級說明與各級精煉礦石、成功率與強度', asyn
   expect(last.cells[2].textContent?.trim()).toBe(getRefineSuccessRate(10) + '%');
   expect(last.cells[3].textContent?.trim()).toBe('×' + Number(getRefineMultiplier(10).toFixed(2)));
   expect(wiki.page.textContent).not.toContain('伺服器');
+});
+
+it('技能章顯示類型強化表、投射物貫穿提示框與可切換的全職業技能卡', async () => {
+  const wiki = await openWikiSection('skills');
+  expect(wiki.page.querySelectorAll('#wk-skill-types tbody tr')).toHaveLength(SKILL_TYPE_WIKI_META.length);
+  expect(wiki.text('.wk-tip.info')).toContain('75%');
+  expect(wiki.page.querySelector('[data-sk="bash"] .wk-skill-tgt')).toBeTruthy();
+  expect(wiki.text('[data-sk="magnum"] .wk-skill-tgt')).toContain('無上限');
+
+  // 切換至騎士二轉顯示繼承提示框與二轉貫穿技能目標
+  wiki.click('[data-sjob="knight"]');
+  expect(wiki.text('#wk-skill-list .wk-tip.info')).toContain('劍士');
+  expect(wiki.text('[data-sk="bowling_bash"] .wk-skill-tgt')).toContain('貫穿');
+});
+
+it('品質章顯示五張品質卡（含計算機率）與用途表、頭目不掉普通裝備提示', async () => {
+  const wiki = await openWikiSection('quality');
+  const cards = wiki.page.querySelectorAll('#wk-quality-cards .wk-qcard');
+  expect(cards).toHaveLength(5);
+  const probs = rarityProbabilities(0);
+  expect(cards[0].textContent).toContain(`${(probs[0] * 100).toFixed(1)}%`);
+  expect(wiki.page.querySelectorAll('#wk-quality-uses tbody tr')).toHaveLength(3);
+  expect(wiki.text('.wk-tip.info')).toContain('普通');
+});
+
+it('進度章顯示 Base EXP 對數曲線與經驗表、各關卡 Job Lv 上限表與天賦連結', async () => {
+  const wiki = await openWikiSection('progress');
+  expect(wiki.page.querySelectorAll('.wk-trio .wk-trio-c')).toHaveLength(3);
+  expect(wiki.page.querySelector('.wk-chart polyline')).toBeTruthy();
+  const expRows = wiki.page.querySelectorAll<HTMLTableRowElement>('#wk-base-exp-table tbody tr');
+  expect(expRows).toHaveLength(10);
+  expect(expRows[0].cells[0].textContent?.trim()).toBe('1');
+  expect(expRows[0].cells[1].textContent?.trim()).toBe(baseExperienceToNext(1).toLocaleString('zh-Hant-TW'));
+
+  const expectedJobCaps = STAGES.filter((s) => Boolean(s.jobCap) && !s.storyOnly);
+  const capRows = wiki.page.querySelectorAll<HTMLTableRowElement>('#wk-job-cap-table tbody tr');
+  expect(capRows).toHaveLength(expectedJobCaps.length);
+  expect(capRows[0].cells[1].textContent?.trim()).toBe(`Job Lv ${expectedJobCaps[0].jobCap}`);
+});
+
+it('各部位裝備章支援部位分頁、★ 詞條與關卡掉落來源', async () => {
+  const equip = await openWikiSection('equip');
+  expect(equip.page.textContent).toContain('🏮');
+  expect(equip.page.querySelectorAll('[data-equip-slot]').length).toBeGreaterThanOrEqual(8);
+  expect(equip.page.querySelectorAll('.wk-gear').length).toBeGreaterThan(0);
+  equip.click('[data-equip-slot="shield"]');
+  expect(equip.page.querySelector('[data-equip-slot="shield"]')?.classList.contains('active')).toBe(true);
+});
+
+it('各部位卡片章支援七部位分頁與燈籠節轉蛋球說明', async () => {
+  const cards = await openWikiSection('cards');
+  expect(cards.page.textContent).toContain('燈籠節');
+  expect(cards.page.textContent).not.toContain('goblin_archer_t');
+  expect(cards.page.querySelectorAll('[data-card-slot]')).toHaveLength(7);
+  cards.click('[data-card-slot="headgear"]');
+  expect(cards.page.querySelector('[data-card-slot="headgear"]')?.classList.contains('active')).toBe(true);
+  expect(cards.page.querySelectorAll('.wk-card').length).toBeGreaterThan(0);
+});
+
+it('寶石章顯示三段區塊、五色槽位清單與珠寶匠分解／打造數值', async () => {
+  const wiki = await openWikiSection('jewels');
+  expect(wiki.page.querySelectorAll('#wk-jewels-sockets .wk-jewel-list li')).toHaveLength(5);
+  expect(wiki.page.querySelector('#wk-jewels-drops')).toBeTruthy();
+  const npcText = wiki.text('#wk-jewels-npc') ?? '';
+  expect(npcText).toContain(String(JEWEL_BREAK_DUST[0]));
+  expect(npcText).toContain(String(JEWEL_CRAFT_DUST_COST));
+  expect(npcText).toContain(JEWEL_CRAFT_KAFRA_COST.toLocaleString('zh-Hant-TW'));
+});
+
+it('關卡章補齊雙重進場提示框', async () => {
+  const stages = await openWikiSection('stages');
+  expect(stages.page.querySelectorAll('.wk-tip.info')).toHaveLength(2);
+});
+
+it('寵物章顯示單人局內互動台詞說明', async () => {
+  const pets = await openWikiSection('pets');
+  expect(pets.page.textContent).toContain('半分鐘');
+});
+
+it('無盡之塔章顯示「高塔」與「樓層模式」兩段標題區塊', async () => {
+  const tower = await openWikiSection('tower');
+  expect(tower.page.querySelectorAll('.wk-box > .box-title')).toHaveLength(2);
 });

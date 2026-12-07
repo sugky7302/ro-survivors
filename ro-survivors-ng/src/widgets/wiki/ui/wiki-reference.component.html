@@ -1,0 +1,100 @@
+@if (section() === 'equip') {
+  <section class="stg-sec wk-box">
+    <h4 class="box-title">{{ 'La ★ de cada pieza' | translate }}</h4>
+    <p class="wk-p" [innerHTML]="'Muchas piezas traen algo propio, sacado de lo que dan en RO: la <b>★</b> de la ficha. Sale en todas las calidades, aparte de los affixes, y su valor se multiplica por el tier del stage donde cae (tier 2 = ×2) y por el refine. 👑 = minijefe o MVP: sueltan su equipo mucho más a menudo que los monstruos normales.' | translate"></p>
+    <p class="wk-p">{{ '🏮 = equipo del Festival de los Faroles: lo sueltan sus monstruos. Muchas son homónimas de piezas normales con otro ★.' | translate }}</p>
+  </section>
+
+  <div class="tabs wk-ptabs">
+    @for (tab of equipTabs(); track tab.slot) {
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeEquipTab()?.slot === tab.slot"
+        [attr.data-equip-slot]="tab.slot"
+        (click)="selectedEquipSlot.set(tab.slot)"
+      >
+        {{ tab.labelKey | translate }} <small>{{ tab.count }}</small>
+      </button>
+    }
+  </div>
+
+  @if (activeEquipTab(); as tab) {
+    @for (group of tab.groups; track group.key) {
+      <section class="stg-sec wk-box">
+        <h4 class="box-title">{{ group.headingKey | translate }} <span class="wk-count">{{ group.count }}</span></h4>
+        <div class="wk-gears">
+          @for (item of group.items; track item.id) {
+            <article class="wk-gear">
+              <img [src]="itemIconUrl(item.id)" alt="" width="28" height="28" loading="lazy" />
+              <div class="wk-gear-body">
+                <b>
+                  {{ item.displayName }}
+                  @if (item.isSeason) {
+                    <small class="wk-fest">🏮 {{ 'Festival' | translate }}</small>
+                  }
+                </b>
+                @if (item.starLines.length) {
+                  @for (star of item.starLines; track star.tier) {
+                    <span class="wk-star">
+                      @if (star.showTier) { <em>T{{ star.tier }}</em> }★ {{ star.text }}
+                    </span>
+                  }
+                } @else {
+                  <small class="wk-nostar">{{ 'Sin ★: solo su tier y sus affixes' | translate }}</small>
+                }
+                <ul>
+                  @for (drop of item.stageDrops; track drop.stageId) {
+                    <li><b>{{ drop.stageName }}</b> <em>T{{ drop.tier }}</em>: {{ drop.sources }}</li>
+                  }
+                </ul>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  }
+} @else {
+  <section class="stg-sec wk-box">
+    <h4 class="box-title">{{ 'Cómo funcionan' | translate }}</h4>
+    <p class="wk-p">{{ 'Cada carta solo se encaja en un tipo de pieza (las de casco valen para las tres partes de la cabeza). Cada monstruo suelta la suya, muy de vez en cuando; los jefes (👑) bastante más. Su bonus crece con el tier de la carta (el del stage más bajo donde cae su monstruo) y con la clase del monstruo: las de minijefe dan un 25% más y las de MVP un 50% más; si una carta da dos cosas, cada una se queda en el 60%. El refine de la pieza no lo cambia.' | translate }}</p>
+    <p class="wk-p">{{ 'En el Festival de los Faroles, las de los monstruos normales caen de ellos; las de los jefes no: salen, muy pocas veces, de sus bolas en la máquina de la plaza.' | translate }}</p>
+  </section>
+
+  <div class="tabs wk-ptabs">
+    @for (tab of cardTabs(); track tab.slot) {
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeCardTab()?.slot === tab.slot"
+        [attr.data-card-slot]="tab.slot"
+        (click)="selectedCardSlot.set(tab.slot)"
+      >
+        {{ tab.labelKey | translate }} <small>{{ tab.count }}</small>
+      </button>
+    }
+  </div>
+
+  @if (activeCardTab(); as tab) {
+    <section class="stg-sec wk-box">
+      <h4 class="box-title">{{ tab.labelKey | translate }} <span class="wk-count">{{ tab.count }}</span></h4>
+      <div class="wk-gears">
+        @for (card of tab.cards; track card.id) {
+          <article class="wk-gear wk-card">
+            <img [src]="cardArtUrl(card.id)" alt="" width="36" height="48" loading="lazy" />
+            <div class="wk-gear-body">
+              <b>{{ card.displayName }}</b>
+              <span class="wk-star">{{ card.bonusText }}</span>
+              <ul>
+                @for (drop of card.stageDrops; track drop.stageId) {
+                  <li><b>{{ drop.stageName }}</b> <em>T{{ drop.tier }}</em>: {{ drop.sources }}</li>
+                }
+              </ul>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+}

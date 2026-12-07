@@ -3,5 +3,14 @@ export { effectValue, getJobSkillPool, getSkill, hasTag, skillLevelValue, skills
 export { skillDamagePreview } from './model/skill-damage-preview';
 export { BOSS_SKILL_MULTIPLIERS, BOSS_SPECIAL_MULTIPLIERS } from './model/boss-skill-multipliers';
 export { DEITY_WIKI_MAX_RANK, deityEffectTexts } from './model/deity-effect-texts';
+export {
+  SKILL_TAG_LABEL_KEYS,
+  SKILL_TYPE_WIKI_META,
+  SKILL_WIKI_DESC_KEYS,
+  SKILL_WIKI_TARGET_INFO,
+  type SkillTypeWikiMeta,
+  type SkillUpgradeAspect,
+  type SkillWikiTargetInfo,
+} from './model/data/skill-wiki-meta.data';
 export type { SkillCast, SkillCastMode, SkillDef, SkillEffect, SkillKind, SkillTag, SkillType } from './model/skill';
 export type { JobSkillPool } from './model/data/skill-pools.data';

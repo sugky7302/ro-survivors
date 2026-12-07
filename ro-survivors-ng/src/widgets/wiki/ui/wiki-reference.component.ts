@@ -1,0 +1,344 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { CARD_CATALOG, getCardArtworkId, type CardCompoundSlot } from '@entities/card';
+import {
+  buildGearAffixLines,
+  EQUIPMENT_CATALOG,
+  EQUIPMENT_SLOTS,
+  isRelicItem,
+  type GearSlotKind,
+} from '@entities/item';
+import { getMonster } from '@entities/monster';
+import { FESTIVAL_BALL_CARD_SOURCES, STAGE_ENCOUNTERS, STAGES } from '@entities/stage';
+import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { WEAPON_TYPE_LABELS } from '../model/wiki-equipment-labels';
+import { normalizeWikiQuery } from '../model/wiki.catalog';
+
+interface DropEntry {
+  readonly stageIndex: number;
+  readonly mob: string | null;
+  readonly boss: boolean;
+  readonly ballIndex?: 0 | 1 | 2;
+}
+
+const EQUIP_SLOT_ORDER: readonly GearSlotKind[] = [
+  'weapon',
+  'shield',
+  'head_top',
+  'head_mid',
+  'head_low',
+  'armor',
+  'garment',
+  'shoes',
+  'acc',
+];
+
+const CARD_SLOT_TABS: readonly { readonly slot: CardCompoundSlot; readonly labelKey: string }[] = [
+  { slot: 'weapon', labelKey: 'Arma' },
+  { slot: 'shield', labelKey: 'Escudo' },
+  { slot: 'headgear', labelKey: 'Casco' },
+  { slot: 'armor', labelKey: 'Armadura' },
+  { slot: 'garment', labelKey: 'Capa' },
+  { slot: 'shoes', labelKey: 'Calzado' },
+  { slot: 'accessory', labelKey: 'Accesorio' },
+];
+
+const WEAPON_TYPE_ORDER = Object.keys(WEAPON_TYPE_LABELS);
+
+/** 建立裝備掉落索引（對齊原作 `eK()`）。 */
+function buildEquipmentDropIndex(): ReadonlyMap<number, readonly DropEntry[]> {
+  const index = new Map<number, DropEntry[]>();
+  const add = (itemId: number, entry: DropEntry) => {
+    const def = EQUIPMENT_CATALOG[itemId];
+    if (!def || def.starter || isRelicItem(itemId)) return;
+    let list = index.get(itemId);
+    if (!list) {
+      list = [];
+      index.set(itemId, list);
+    }
+    if (!list.some((x) => x.stageIndex === entry.stageIndex && x.mob === entry.mob && x.ballIndex === entry.ballIndex)) {
+      list.push(entry);
+    }
+  };
+
+  STAGES.forEach((stage, stageIndex) => {
+    if (!stage.map) return;
+    for (const mobId of stage.monsters) {
+      for (const itemId of STAGE_ENCOUNTERS[mobId]?.gear ?? []) {
+        add(itemId, { stageIndex, mob: mobId, boss: false });
+      }
+    }
+    for (const bossId of [...stage.minis.map((m) => m.id), stage.mvp.id]) {
+      for (const itemId of STAGE_ENCOUNTERS[bossId]?.gear ?? []) {
+        add(itemId, { stageIndex, mob: bossId, boss: true });
+      }
+    }
+    if (stage.reward) {
+      add(stage.reward, { stageIndex, mob: null, boss: false });
+    }
+  });
+
+  return index;
+}
+
+/** 建立卡片掉落索引（對齊原作 `sK()`）。 */
+function buildCardDropIndex(): ReadonlyMap<number, readonly DropEntry[]> {
+  const index = new Map<number, DropEntry[]>();
+  const add = (cardId: number, entry: DropEntry) => {
+    if (!CARD_CATALOG[cardId]) return;
+    let list = index.get(cardId);
+    if (!list) {
+      list = [];
+      index.set(cardId, list);
+    }
+    if (!list.some((x) => x.stageIndex === entry.stageIndex && x.mob === entry.mob && x.ballIndex === entry.ballIndex)) {
+      list.push(entry);
+    }
+  };
+
+  STAGES.forEach((stage, stageIndex) => {
+    if (!stage.map) return;
+    if (stage.season) {
+      for (const mobId of stage.monsters) {
+        const cardId = STAGE_ENCOUNTERS[mobId]?.card;
+        if (cardId) add(cardId, { stageIndex, mob: mobId, boss: false });
+      }
+      for (const ball of FESTIVAL_BALL_CARD_SOURCES) {
+        for (const cardId of ball.cardIds) {
+          add(cardId, { stageIndex, mob: null, boss: false, ballIndex: ball.ballIndex });
+        }
+      }
+      return;
+    }
+    for (const mobId of stage.monsters) {
+      const cardId = STAGE_ENCOUNTERS[mobId]?.card;
+      if (cardId) add(cardId, { stageIndex, mob: mobId, boss: false });
+    }
+    for (const bossId of [...stage.minis.map((m) => m.id), stage.mvp.id]) {
+      const cardId = STAGE_ENCOUNTERS[bossId]?.card;
+      if (cardId) add(cardId, { stageIndex, mob: bossId, boss: true });
+    }
+  });
+
+  return index;
+}
+
+const EQUIP_DROP_INDEX = buildEquipmentDropIndex();
+const CARD_DROP_INDEX = buildCardDropIndex();
+
+function slotNameKey(slot: GearSlotKind): string {
+  return EQUIPMENT_SLOTS.find((entry) => entry.gear === slot)?.name ?? slot;
+}
+
+/** 百科「各部位裝備（tK）」與「各部位卡片（nK）」參考目錄。 */
+@Component({
+  selector: 'ro-wiki-reference',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe],
+  templateUrl: './wiki-reference.component.html',
+  styleUrl: './wiki-reference.component.css',
+})
+export class WikiReferenceComponent {
+  private readonly assets = inject(AssetManifestService);
+  private readonly i18n = inject(TranslateService);
+
+  readonly section = input.required<'equip' | 'cards'>();
+  readonly searchQuery = input<string>('');
+
+  protected readonly selectedEquipSlot = signal<GearSlotKind>('weapon');
+  protected readonly selectedCardSlot = signal<CardCompoundSlot>('weapon');
+
+  protected readonly equipTabs = computed(() => {
+    const query = normalizeWikiQuery(this.searchQuery());
+    return EQUIP_SLOT_ORDER.map((slot) => {
+      const groups = this.buildEquipSlotGroups(slot, query);
+      return { slot, labelKey: slotNameKey(slot), count: groups.totalItems, groups: groups.sections };
+    }).filter((tab) => tab.count > 0 || !query);
+  });
+
+  protected readonly activeEquipTab = computed(() => {
+    const tabs = this.equipTabs();
+    return tabs.find((tab) => tab.slot === this.selectedEquipSlot()) ?? tabs[0] ?? null;
+  });
+
+  protected readonly cardTabs = computed(() => {
+    const query = normalizeWikiQuery(this.searchQuery());
+    return CARD_SLOT_TABS.map(({ slot, labelKey }) => {
+      const cards = this.buildCardSlotItems(slot, query);
+      return { slot, labelKey, count: cards.length, cards };
+    }).filter((tab) => tab.count > 0 || !query);
+  });
+
+  protected readonly activeCardTab = computed(() => {
+    const tabs = this.cardTabs();
+    return tabs.find((tab) => tab.slot === this.selectedCardSlot()) ?? tabs[0] ?? null;
+  });
+
+  protected itemIconUrl(itemId: number): string {
+    return resolveAssetUrl(`items/${itemId}.png`, this.assets.base());
+  }
+
+  protected cardArtUrl(cardId: number): string {
+    return resolveAssetUrl(`cards/${getCardArtworkId(cardId)}.png`, this.assets.base());
+  }
+
+  private buildEquipSlotGroups(slot: GearSlotKind, query: string) {
+    const ids = [...EQUIP_DROP_INDEX.keys()]
+      .filter((id) => EQUIPMENT_CATALOG[id]?.slot === slot)
+      .sort((a, b) => a - b);
+
+    // 依名稱與是否屬節慶分組（對齊原作 tK 同名合併，節慶版獨立顯示）。
+    const byKey = new Map<string, number[]>();
+    for (const id of ids) {
+      const def = EQUIPMENT_CATALOG[id];
+      const drops = EQUIP_DROP_INDEX.get(id) ?? [];
+      const isSeason = drops.length > 0 && drops.every((d) => Boolean(STAGES[d.stageIndex]?.season));
+      const key = isSeason ? `${def.name}\0season` : def.name;
+      const bucket = byKey.get(key);
+      if (bucket) bucket.push(id);
+      else byKey.set(key, [id]);
+    }
+
+    const cards = [...byKey.values()]
+      .map((groupIds) => this.buildEquipCard(groupIds))
+      .filter((card) => {
+        if (!query) return true;
+        const hay = normalizeWikiQuery(`${card.displayName} ${card.englishName} ${slot} ${card.sourcesText}`);
+        return hay.includes(query);
+      });
+
+    if (slot === 'weapon') {
+      const wtypes = [...new Set(cards.map((c) => c.wtype))].sort((a, b) => {
+        const ia = WEAPON_TYPE_ORDER.indexOf(a);
+        const ib = WEAPON_TYPE_ORDER.indexOf(b);
+        return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+      });
+      return {
+        totalItems: cards.length,
+        sections: wtypes.map((wtype) => {
+          const items = cards.filter((c) => c.wtype === wtype);
+          const headingKey = (WEAPON_TYPE_LABELS as Readonly<Record<string, string>>)[wtype] ?? 'Otras';
+          return { key: wtype || 'other', headingKey, count: items.length, items };
+        }),
+      };
+    }
+
+    return {
+      totalItems: cards.length,
+      sections: [{ key: slot, headingKey: slotNameKey(slot), count: cards.length, items: cards }],
+    };
+  }
+
+  private buildEquipCard(groupIds: readonly number[]) {
+    const firstId = groupIds[0];
+    const def = EQUIPMENT_CATALOG[firstId];
+    const allDrops = groupIds.flatMap((id) => EQUIP_DROP_INDEX.get(id) ?? []);
+    const isSeason = allDrops.length > 0 && allDrops.every((d) => Boolean(STAGES[d.stageIndex]?.season));
+    const tiers = [...new Set(allDrops.map((d) => STAGES[d.stageIndex].tier))].sort((a, b) => a - b);
+    const t = (key: string) => this.i18n.translate(key);
+
+    const starLines = tiers
+      .map((tier) => {
+        const texts = [
+          ...new Set(
+            groupIds.flatMap((id) =>
+              buildGearAffixLines({ itemId: id, tier, refine: 0 }, t)
+                .filter((line) => line.starred)
+                .map((line) => line.text.replace(/^★\s*/, '')),
+            ),
+          ),
+        ];
+        return texts.length ? { tier, showTier: tiers.length > 1, text: texts.join(' · ') } : null;
+      })
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+    const stageIndices = [...new Set(allDrops.map((d) => d.stageIndex))].sort((a, b) => a - b);
+    const stageDrops = stageIndices.map((stageIndex) => {
+      const stage = STAGES[stageIndex];
+      const names = [
+        ...new Set(
+          allDrops
+            .filter((d) => d.stageIndex === stageIndex)
+            .map((d) => this.formatDropSource(d)),
+        ),
+      ];
+      return {
+        stageId: stage.id,
+        stageName: this.i18n.translate(stage.name),
+        tier: stage.tier,
+        sources: names.join(', '),
+      };
+    });
+
+    const displayName = this.i18n.itemName(def.englishName ?? def.name);
+    return {
+      id: firstId,
+      wtype: def.wtype ?? '',
+      displayName,
+      englishName: def.englishName ?? def.name,
+      isSeason,
+      starLines,
+      stageDrops,
+      sourcesText: stageDrops.map((s) => `${s.stageName} ${s.sources}`).join(' '),
+    };
+  }
+
+  private buildCardSlotItems(slot: CardCompoundSlot, query: string) {
+    const earliestStage = (cardId: number) =>
+      Math.min(...(CARD_DROP_INDEX.get(cardId) ?? []).map((d) => d.stageIndex));
+
+    const ids = [...CARD_DROP_INDEX.keys()]
+      .filter((id) => CARD_CATALOG[id]?.compound === slot)
+      .sort((a, b) => earliestStage(a) - earliestStage(b) || CARD_CATALOG[a].name.localeCompare(CARD_CATALOG[b].name));
+
+    return ids
+      .map((cardId) => {
+        const card = CARD_CATALOG[cardId];
+        const drops = CARD_DROP_INDEX.get(cardId) ?? [];
+        const stageIndices = [...new Set(drops.map((d) => d.stageIndex))].sort((a, b) => a - b);
+        const stageDrops = stageIndices.map((stageIndex) => {
+          const stage = STAGES[stageIndex];
+          const entries = drops.filter((d) => d.stageIndex === stageIndex);
+          return {
+            stageId: stage.id,
+            stageName: this.i18n.translate(stage.name),
+            tier: stage.tier,
+            sources: entries.map((d) => this.formatDropSource(d)).join(', '),
+          };
+        });
+        const displayName = this.i18n.itemName(card.englishName ?? card.name);
+        const bonusText = card.bonuses.map((b) => this.i18n.translate(b.text)).join(' · ');
+        return {
+          id: cardId,
+          displayName,
+          englishName: card.englishName ?? card.name,
+          bonusText,
+          stageDrops,
+        };
+      })
+      .filter((card) => {
+        if (!query) return true;
+        const hay = normalizeWikiQuery(
+          `${card.displayName} ${card.englishName} ${card.bonusText} ${card.stageDrops.map((s) => s.sources).join(' ')}`,
+        );
+        return hay.includes(query);
+      });
+  }
+
+  private formatDropSource(drop: DropEntry): string {
+    if (drop.ballIndex !== undefined) {
+      const ball = FESTIVAL_BALL_CARD_SOURCES[drop.ballIndex];
+      return ball ? this.i18n.translate(ball.nameKey) : '';
+    }
+    if (drop.mob) {
+      const encounter = STAGE_ENCOUNTERS[drop.mob];
+      const mobName =
+        getMonster(drop.mob)?.name ??
+        (encounter?.monsterAlias ? getMonster(encounter.monsterAlias)?.name : undefined) ??
+        encounter?.monster?.name ??
+        drop.mob;
+      return `${drop.boss ? '👑 ' : ''}${this.i18n.translate(mobName)}`;
+    }
+    return `🎁 ${this.i18n.translate('Recompensa del stage')}`;
+  }
+}

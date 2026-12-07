@@ -148,3 +148,17 @@ export const STAGE_ENCOUNTERS: Readonly<Partial<Record<string, StageEncounterDet
   "worm_tail": {"race":"plant","element":"earth","size":"medium","gear":[1408],"card":4034},
   "zombie": {"race":"undead","element":"undead","size":"medium","gear":[2212,2608],"card":4038},
 };
+
+/** 季節活動（花燈節）轉蛋球卡片掉落表（來源：main-B5fPZH1M.js `Xl` / `Xs` / `Fc` / `oR`）。 */
+export interface FestivalBallCardSource {
+  readonly ballIndex: 0 | 1 | 2;
+  readonly itemId: number;
+  readonly nameKey: string;
+  readonly cardIds: readonly number[];
+}
+
+export const FESTIVAL_BALL_CARD_SOURCES: readonly FestivalBallCardSource[] = [
+  { ballIndex: 0, itemId: 25761, nameKey: 'Bola del Festival', cardIds: [4210, 4259, 4227, 4217] },
+  { ballIndex: 1, itemId: 25764, nameKey: 'Bola de White Lady', cardIds: [4372] },
+  { ballIndex: 2, itemId: 25759, nameKey: 'Bola de Evil Snake Lord', cardIds: [4330] },
+] as const;

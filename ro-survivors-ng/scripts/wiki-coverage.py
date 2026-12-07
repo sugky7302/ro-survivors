@@ -26,7 +26,13 @@ CALL = re.compile(r'\b(?:d|S)\("((?:[^"\\]|\\.)*)"')
 
 def main():
     bundle, wiki_dir = sys.argv[1], Path(sys.argv[2])
-    approved = json.load(open(sys.argv[3])) if len(sys.argv) > 3 and sys.argv[3].endswith('.json') else {}
+    default_approved = Path(__file__).with_name('wiki-approved.json')
+    if len(sys.argv) > 3 and sys.argv[3].endswith('.json'):
+        approved = json.load(open(sys.argv[3], encoding='utf-8'))
+    elif default_approved.exists():
+        approved = json.load(open(default_approved, encoding='utf-8'))
+    else:
+        approved = {}
     rest = [a for a in sys.argv[3:] if not a.endswith('.json')]
     verbose = '-v' in rest
     only = next((a for a in rest if a != '-v'), None)

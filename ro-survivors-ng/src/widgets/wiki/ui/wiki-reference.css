@@ -30,11 +30,11 @@ ro-wiki-dialog {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-block: 10px;
+    margin-block: 6px;
     padding: 10px 12px;
     border: 1px solid var(--ro-line);
     border-radius: 12px;
-    background: #f8faff;
+    background: #fff;
   }
   .wk-box > .box-title {
     margin: 0 0 8px;
@@ -126,24 +126,47 @@ ro-wiki-dialog {
   .wk-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     background: #fff;
   }
 
-  .wk-table th,
+  .wk-table th {
+    text-align: left;
+    padding: 6px 10px;
+    color: #fff;
+    background: var(--ro-title);
+    text-shadow: 1px 1px 0 #1d2d57;
+    white-space: nowrap;
+  }
+
   .wk-table td {
-    padding: 5px 8px;
-    border: 1px solid var(--ro-line);
+    padding: 6px 10px;
+    border-top: 1px solid var(--ro-line);
+    line-height: 1.4;
+    vertical-align: top;
     text-align: left;
   }
 
-  .wk-table th {
-    background: var(--ro-panel-2);
-    color: var(--ro-blue-3);
+  .wk-table tbody th {
+    text-align: left;
+    padding: 6px 10px;
+    color: var(--ro-text);
+    background: transparent;
+    text-shadow: none;
+    border-top: 1px solid var(--ro-line);
+    font-weight: 800;
   }
 
-  .wk-table.wk-compact td, .wk-table.wk-compact th { padding: 3px 10px; font-variant-numeric: tabular-nums; }
-  .wk-table.wk-compact tbody th { background: transparent; }
+  .wk-table tbody tr:nth-child(2n) td,
+  .wk-table tbody tr:nth-child(2n) th {
+    background: #f5f8fe;
+  }
+
+  .wk-table.wk-compact td,
+  .wk-table.wk-compact tbody th {
+    padding: 3px 10px;
+    font-variant-numeric: tabular-nums;
+  }
   .wk-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
   .wk-mini {
     display: flex;

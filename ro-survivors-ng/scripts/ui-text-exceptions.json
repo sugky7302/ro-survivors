@@ -54,11 +54,5 @@
       "text:· Job Lv": 1,
       "text:·  DPS": 2
     }
-  },
-  "src/widgets/wiki/ui/wiki-dialog.component.ts": {
-    "reason": "Wiki 內容移植未完成（待 wave31 補章節後移除）",
-    "values": {
-      "text:分解粉塵（Q0~Q4）：": 1
-    }
   }
 }
