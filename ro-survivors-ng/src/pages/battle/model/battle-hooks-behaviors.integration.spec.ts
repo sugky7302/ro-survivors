@@ -205,7 +205,8 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     sim.spawnTestMonster({
       defId: 'mastering',
       tier: 'mvp',
-      x: 1380,
+      // 2500 ms 時仍在召喚的 700 距離內，並在其他招式的 650 距離外。
+      x: 2140,
       y: 1200,
       hp: 500_000,
     });
@@ -213,6 +214,9 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     for (let i = 0; i < 49; i++) sim.step(50, { moveX: 0, moveY: 0 });
     expect(sim.getState().monsters.filter((m) => m.defId === 'poring')).toHaveLength(0);
     sim.step(50, { moveX: 0, moveY: 0 });
+    expect(sim.drainEvents()).toContainEqual(expect.objectContaining({
+      type: 'boss_cast', nameKey: '¡Me parto en Porings!',
+    }));
     const porings = sim.getState().monsters.filter((m) => m.defId === 'poring');
     expect(porings.length).toBe(8);
   });

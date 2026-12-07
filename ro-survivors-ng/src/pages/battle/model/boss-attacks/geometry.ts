@@ -7,6 +7,9 @@ export function isInsideBossArea(area: BattleBossArea, x: number, y: number): bo
   const dy = y - area.y;
   const distance = Math.hypot(dx, dy);
   if (area.kind === 'circle') return distance < area.radius + PLAYER_PADDING;
+  if (area.kind === 'ring') {
+    return distance < area.radius + PLAYER_PADDING && distance > area.innerRadius - PLAYER_PADDING;
+  }
 
   const cos = Math.cos(area.angle);
   const sin = Math.sin(area.angle);

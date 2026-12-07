@@ -178,7 +178,7 @@ export class BossAttackController {
       if (impact.sound) {
         host.emit({ type: 'sfx', sound: impact.sound, volume: impact.volume, limit: impact.limit });
       }
-      if (impact.shake) host.emit({ type: 'shake', durationMs: 200, magnitude: impact.shake });
+      if (impact.shake) host.emit({ type: 'shake', ...impact.shake });
     };
     const schedule = (delayMs: number, run: () => void) => {
       const time = at + delayMs;
@@ -208,6 +208,7 @@ export class BossAttackController {
           brain.warnings.splice(index, 1);
           if (onImpact) onImpact();
           const player = host.target();
+          if (impact?.areaFx) host.emit({ type: 'boss_area_fx', area, style: impact.areaFx });
           if (impact) effect(area, area.radius, impact);
           if (player && isInsideBossArea(area, player.x, player.y)) host.hurt(monster.damage * multiplier);
         });

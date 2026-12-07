@@ -25,7 +25,7 @@
 | 單招登記與全域調度 | `castLockSec` 召喚資料、通用攻擊冷卻、`bossBrainHaste` 欄位與確定性模擬 | 大。補每招冷卻、全域冷卻、目標距離與視線、施放／位移鎖、死亡取消、塔模式過濾與種子。 | `$p`、`nA`。先接 Eclipse、Toad。 |
 | 圓形落點 | `BattleAttackTelegraph`、通用遠程圓圈、`renderTelegraphs()`、逾時流星的獨立落地流程 | 中。可先沿用圓圈與位置判定。圓圈尺寸、預警、傷害與有聲段可資料化。 | Eclipse `Salto lunar`、Toad `Croar`。 |
 | 扇形及直線／矩形 | 頭目側只有圓形與箭矢模型，玩家攻擊有方向及射線相關數學 | 大。加入半角、朝向、寬度與線段命中，接到預警、位移與音效。留出矩形和多線並行。 | Dragon Fly `Aguijonazo`、Eclipse `Embestida`。 |
-| 內外環、分段環形波 | 圓形半徑與畫圈、排程概念 | 大。加入內半徑安全區、分波時序、每波命中和特效。 | Mastering `Ondas de gelatina`，再用 Drake `Remolino` 核對。 |
+| 內外環、分段環形波 | 第 116 批加入 `ringWaves`，共用環形預警、內半徑安全區及各波命中反應。 | Drake 與海王可沿用。 | Mastering `Ondas de gelatina`。 |
 | 落點追蹤、跳躍、閃現與撤銷 | 可走區校驗、位置及玩家衝刺；怪物可被擊退 | 大。加入頭目落點鎖定與實際移動、空中或隱身狀態、招式結束清理。 | Eclipse `Salto lunar`、Toad `Salto del sapo`、Osiris `Teletransporte`。 |
 | 召喚 | 共用怪物表、23 個同名召喚參數、環形生成 | 中。將現有資料掛到招式排程，補施放鎖和報招。一王多種召喚須分開冷卻。塔版改用塔自己的加怪與計分規則（大）。 | Toad `¡Ranas!`、Mastering `¡Me parto en Porings!`、Skeleton General 的雙召喚。 |
 | Boss 專用進場／招式音訊與震動 | 標準 BGM、戰鬥 `sfx` 與 `shake` 事件、`screenShake` 設定 | 小。既有音訊與震動系統可共用，確立招式觸發後只需補音效鍵與參數。通用精靈報招音效與 HUD 通告需接線（中）。 | Eclipse `Salto lunar` 的 `hammerfall` 與動態震幅。 |
@@ -91,9 +91,9 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Picado` | `es(3,.85,Qa(400,70,750,1.6))`<br>`Ec` `main @386255` | 常規。CD 9 s，距離 ≤ 480 | line len=400、w=70、預警 750 ms | 頭目傷害 × 1.6 | hammerfall（有聲段）<br>震動 .2, Math.min(7, (2 + ((70 * .5) / 40)))（有聲段） | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Zumbido` | `ba(175,1300,2.1,"sound")`<br>`Ec` `main @386302` | 常規。CD 10 s，距離 ≤ 200 | circle r=175、預警 1300 ms | 頭目傷害 × 2.1 | mc_loud<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Aguijonazo` | `aa(260,.45,850,1.9)`<br>`Ec` `main @386347` | 常規。CD 7 s，距離 ≤ 280 | cone r=260、half=.45、預警 850 ms | 頭目傷害 × 1.9 | 無<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Picado` | `es(3,.85,Qa(400,70,750,1.6))`<br>`Ec` `main @386255` | 常規。CD 9 s，距離 ≤ 480 | line len=400、w=70、預警 750 ms | 頭目傷害 × 1.6 | hammerfall（有聲段）<br>震動 .2, Math.min(7, (2 + ((70 * .5) / 40)))（有聲段） | 已移植 · 第 116 批 |
+| `Zumbido` | `ba(175,1300,2.1,"sound")`<br>`Ec` `main @386302` | 常規。CD 10 s，距離 ≤ 200 | circle r=175、預警 1300 ms | 頭目傷害 × 2.1 | mc_loud<br>震動 無 | 已移植 · 第 116 批 |
+| `Aguijonazo` | `aa(260,.45,850,1.9)`<br>`Ec` `main @386347` | 常規。CD 7 s，距離 ≤ 280 | cone r=260、half=.45、預警 850 ms | 頭目傷害 × 1.9 | 無<br>震動 無 | 已移植 · 第 116 批 |
 | `Enjambre` | `Vt("chonchon",6)`<br>`Ec` `main @386389` | 常規。CD 16 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 chonchon × 6 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### Vocal（`vocal`，Mini）
@@ -102,9 +102,9 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Canto ensordecedor` | `ba(175,1500,2.2,"sound")`<br>`Ec` `main @385874` | 常規。CD 9 s，距離 ≤ 210 | circle r=175、預警 1500 ms | 頭目傷害 × 2.2 | mc_loud<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Saltos de grillo` | `es(3,1.05,Na(78,900,1.6))`<br>`Ec` `main @385929` | 常規。CD 10 s，距離 ≤ 460 | circle r=78、預警 900 ms | 頭目傷害 × 1.6 | hammerfall<br>震動 .2, Math.min(7, (2 + (78 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Chirrido` | `aa(320,.42,1100,2,"sound")`<br>`Ec` `main @385984` | 常規。CD 7 s，距離 ≤ 330 | cone r=320、half=.42、預警 1100 ms | 頭目傷害 × 2 | mc_loud<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Canto ensordecedor` | `ba(175,1500,2.2,"sound")`<br>`Ec` `main @385874` | 常規。CD 9 s，距離 ≤ 210 | circle r=175、預警 1500 ms | 頭目傷害 × 2.2 | mc_loud<br>震動 無 | 已移植 · 第 116 批 |
+| `Saltos de grillo` | `es(3,1.05,Na(78,900,1.6))`<br>`Ec` `main @385929` | 常規。CD 10 s，距離 ≤ 460 | circle r=78、預警 900 ms | 頭目傷害 × 1.6 | hammerfall<br>震動 .2, Math.min(7, (2 + (78 / 40))) | 已移植 · 第 116 批 |
+| `Chirrido` | `aa(320,.42,1100,2,"sound")`<br>`Ec` `main @385984` | 常規。CD 7 s，距離 ≤ 330 | cone r=320、half=.42、預警 1100 ms | 頭目傷害 × 2 | mc_loud<br>震動 無 | 已移植 · 第 116 批 |
 
 #### Mastering（`mastering`，MVP）
 
@@ -112,11 +112,11 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Rebote gelatinoso` | `es(3,1.1,Na(92,1e3,1.9))`<br>`Ec` `main @386439` | 常規。CD 8 s，距離 ≤ 480 | circle r=92、預警 1e3 ms | 頭目傷害 × 1.9 | hammerfall<br>震動 .2, Math.min(7, (2 + (92 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Lluvia de Porings` | `Za(8,60,1100,.2,180,1.6,"jelly")`<br>`Ec` `main @386493` | 常規。CD 10 s，距離 ≤ 650 | circle r=60、預警 1100 ms | 頭目傷害 × 1.6 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Aplastamiento` | `ba(160,1400,2.4)`<br>`Ec` `main @386556` | 常規。CD 7 s，距離 ≤ 200 | circle r=160、預警 1400 ms | 頭目傷害 × 2.4 | hammerfall<br>震動 .2, Math.min(7, (2 + (160 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Gran salto` | `Na(140,1500,2.8)`<br>`Ec` `main @386598` | 常規。CD 11 s，距離 ≤ 650 | circle r=140、預警 1500 ms | 頭目傷害 × 2.8 | hammerfall<br>震動 .2, Math.min(7, (2 + (140 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Ondas de gelatina` | `Fy([160,320,480],1.3,2400,2.2)`<br>`Ec` `main @386638` | 常規。CD 14 s，距離 ≤ 600 | ring r=l、r0=0 或 a[c-1]、預警 2400 ms | 頭目傷害 × 2.2 | waves<br>震動 .25, 4 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Rebote gelatinoso` | `es(3,1.1,Na(92,1e3,1.9))`<br>`Ec` `main @386439` | 常規。CD 8 s，距離 ≤ 480 | circle r=92、預警 1e3 ms | 頭目傷害 × 1.9 | hammerfall<br>震動 .2, Math.min(7, (2 + (92 / 40))) | 已移植 · 第 116 批 |
+| `Lluvia de Porings` | `Za(8,60,1100,.2,180,1.6,"jelly")`<br>`Ec` `main @386493` | 常規。CD 10 s，距離 ≤ 650 | circle r=60、預警 1100 ms | 頭目傷害 × 1.6 | water_spray<br>震動 無 | 已移植 · 第 116 批 |
+| `Aplastamiento` | `ba(160,1400,2.4)`<br>`Ec` `main @386556` | 常規。CD 7 s，距離 ≤ 200 | circle r=160、預警 1400 ms | 頭目傷害 × 2.4 | hammerfall<br>震動 .2, Math.min(7, (2 + (160 / 40))) | 已移植 · 第 116 批 |
+| `Gran salto` | `Na(140,1500,2.8)`<br>`Ec` `main @386598` | 常規。CD 11 s，距離 ≤ 650 | circle r=140、預警 1500 ms | 頭目傷害 × 2.8 | hammerfall<br>震動 .2, Math.min(7, (2 + (140 / 40))) | 已移植 · 第 116 批 |
+| `Ondas de gelatina` | `Fy([160,320,480],1.3,2400,2.2)`<br>`Ec` `main @386638` | 常規。CD 14 s，距離 ≤ 600 | 三波間隔 1300 ms。每波預警 2400 ms。內外半徑依序為 0–160、160–320、320–480 | 每波頭目傷害 × 2.2 | 每波 waves<br>震動 .25, 4 | 已移植 · 第 116 批 |
 | `¡Me parto en Porings!` | `Vt("poring",8)`<br>`Ec` `main @386699` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 poring × 8 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 ### 普隆德拉下水道

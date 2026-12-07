@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Vector3 } from 'three';
+import { Raycaster, Vector3 } from 'three';
 import type { Mesh, MeshBasicMaterial, WebGLRenderer } from 'three';
 import type { AssetManifest } from '@shared/lib/assets';
 import type { BattleEvent, BattleMonsterState, BattleState } from '../model/battle-state';
@@ -184,6 +184,39 @@ describe('BattleScene 畫面設定', () => {
       scene.render({ ...emptyState, monsters: [{ ...boss, bossTelegraphs: boss.bossTelegraphs?.slice(1) }] }, []);
       expect(scene['telegraphMeshes'].has('boss:1')).toBe(false);
       expect(scene['telegraphMeshes'].get('boss:2')).toBe(cone);
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('環形預警和命中特效都保留內環安全區', async () => {
+    vi.useFakeTimers();
+    const scene = await createScene();
+    const area = { kind: 'ring', x: 100, y: 100, radius: 320, innerRadius: 160 } as const;
+    const boss = {
+      id: 3, x: 100, y: 100, sprite: 'test', tier: 'mvp', hitFlashMs: 0,
+      bossTelegraphs: [{ ...area, id: 1, fx: '', remainingMs: 50, totalMs: 2400 }],
+    } as unknown as BattleMonsterState;
+    const ray = new Raycaster();
+    function projectsOnto(mesh: Mesh, x: number): boolean {
+      mesh.updateMatrixWorld(true);
+      ray.set(new Vector3(x, 50, area.y), new Vector3(0, -1, 0));
+      return ray.intersectObject(mesh, false).length > 0;
+    }
+
+    try {
+      scene.render({ ...emptyState, monsters: [boss] }, []);
+      const warning = scene['telegraphMeshes'].get('boss:1')!;
+      expect(projectsOnto(warning, 180)).toBe(false);
+      expect(projectsOnto(warning, 340)).toBe(true);
+
+      scene.render(emptyState, [{ type: 'boss_area_fx', style: 'wave', area }]);
+      expect(scene['telegraphMeshes'].has('boss:1')).toBe(false);
+      const [impact] = scene['fxLayer'].children as Mesh[];
+      expect(projectsOnto(impact!, 180)).toBe(false);
+      expect(projectsOnto(impact!, 340)).toBe(true);
+      vi.advanceTimersByTime(800);
+      expect(scene['fxLayer'].children).toHaveLength(0);
     } finally {
       scene.dispose();
     }

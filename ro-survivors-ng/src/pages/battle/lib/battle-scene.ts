@@ -28,6 +28,7 @@ import type { CharacterLook } from '@entities/character';
 import { spanishTranslator, type Translator } from '@shared/lib/i18n';
 import type {
   BattleAttackTelegraph,
+  BattleBossArea,
   BattleBossAttackTelegraph,
   BattleEvent,
   BattleMonsterState,
@@ -189,6 +190,28 @@ export async function loadBattlePaperdollAppearance(
 }
 
 type EffectMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+
+function bossAreaGeometry(area: BattleBossArea, circleOutline = false): THREE.BufferGeometry {
+  switch (area.kind) {
+    case 'ring':
+      return new THREE.RingGeometry(area.innerRadius, area.radius, 48);
+    case 'line':
+      return new THREE.PlaneGeometry(area.radius, area.width);
+    case 'cone':
+      return new THREE.CircleGeometry(area.radius, 48, -area.halfAngle, 2 * area.halfAngle);
+    case 'circle':
+      return circleOutline
+        ? new THREE.RingGeometry(area.radius * 0.9, area.radius, 48)
+        : new THREE.CircleGeometry(area.radius, 48);
+  }
+}
+
+const BOSS_AREA_FX = {
+  wave: { color: 0x91deff, durationMs: 800 },
+  sound: { color: 0xfff1c8, durationMs: 420 },
+  slash: { color: 0xffe6d0, durationMs: 320 },
+} as const;
+
 type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'> & {
   readonly expiry?: ReturnType<typeof setTimeout>;
 };
@@ -757,26 +780,27 @@ export class BattleScene {
   }
 
   private renderTelegraph(id: number | string, warning: BattleAttackTelegraph, boss?: BattleBossAttackTelegraph): void {
-    const { radius } = warning;
+    const area = boss ?? { kind: 'circle', x: warning.x, y: warning.y, radius: warning.radius };
     let mesh = this.telegraphMeshes.get(id);
     if (!mesh) {
-      const geometry = boss?.kind === 'line' ? new THREE.PlaneGeometry(radius, boss.width)
-        : boss?.kind === 'cone' ? new THREE.CircleGeometry(radius, 48, -boss.halfAngle, 2 * boss.halfAngle)
-        : new THREE.RingGeometry(radius * 0.9, radius, 48);
-      mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+      mesh = new THREE.Mesh(bossAreaGeometry(area, true), new THREE.MeshBasicMaterial({
         color: 0xff2222,
         transparent: true,
         side: THREE.DoubleSide,
         depthWrite: false,
       }));
-      mesh.rotation.set(-Math.PI / 2, 0, boss && 'angle' in boss ? -boss.angle : 0);
       this.telegraphMeshes.set(id, mesh);
       this.world.sceneRef.add(mesh);
     }
-    const x = warning.x + (boss?.kind === 'line' ? Math.cos(boss.angle) * radius / 2 : 0);
-    const y = warning.y + (boss?.kind === 'line' ? Math.sin(boss.angle) * radius / 2 : 0);
-    mesh.position.set(x, (this.terrain?.heightAt(x, y) ?? 0) + 1, y);
+    this.placeBossArea(mesh, area, 1);
     mesh.material.opacity = telegraphOpacity(warning.remainingMs, warning.totalMs);
+  }
+
+  private placeBossArea(mesh: EffectMesh, area: BattleBossArea, lift: number): void {
+    const x = area.x + (area.kind === 'line' ? Math.cos(area.angle) * area.radius / 2 : 0);
+    const y = area.y + (area.kind === 'line' ? Math.sin(area.angle) * area.radius / 2 : 0);
+    mesh.rotation.set(-Math.PI / 2, 0, 'angle' in area ? -area.angle : 0);
+    mesh.position.set(x, (this.terrain?.heightAt(x, y) ?? 0) + lift, y);
   }
 
   private renderEvents(events: readonly BattleEvent[], state: BattleState): void {
@@ -790,6 +814,13 @@ export class BattleScene {
       } else if (event.type === 'boss_cast') {
         const boss = state.monsters.find((monster) => monster.id === event.monsterId);
         if (boss) this.spawnSpeechBubble(boss.x, boss.y, event.nameKey, 1400, 300, boss);
+      } else if (event.type === 'boss_area_fx') {
+        const { color, durationMs } = BOSS_AREA_FX[event.style];
+        const mesh = new THREE.Mesh(bossAreaGeometry(event.area), new THREE.MeshBasicMaterial({
+          color, opacity: 0.35, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+        }));
+        this.placeBossArea(mesh, event.area, 2);
+        this.addEffect(mesh, durationMs);
       } else if (event.type === 'boss_bubble') {
         const geometry = new THREE.SphereGeometry(event.radius, 8, 6);
         const material = new THREE.MeshBasicMaterial({ color: 0x91deff, opacity: 0.45, transparent: true, depthWrite: false });
