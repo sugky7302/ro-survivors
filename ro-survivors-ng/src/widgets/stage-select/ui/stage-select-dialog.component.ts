@@ -158,7 +158,7 @@ export class StageSelectDialogComponent {
   readonly canStartNormal = computed(() => {
     const row = this.selectedRow();
     if (!row) return false;
-    return row.unlock.unlocked && row.unlock.storyOk && !row.unlock.closed && !row.stage.storyOnly;
+    return !!row.stage.map && row.unlock.unlocked && row.unlock.storyOk && !row.unlock.closed && !row.stage.storyOnly;
   });
 
   selectStage(index: number): void {
@@ -282,7 +282,7 @@ export class StageSelectDialogComponent {
   onLaunch(isStory: boolean): void {
     const row = this.selectedRow();
     if (!row || !row.unlock.unlocked || row.unlock.closed) return;
-    if (isStory ? !(row.stage.story || row.stage.storyOnly) : !row.stage.map || !this.canStartNormal()) return;
+    if (isStory ? !(row.stage.story || row.stage.storyOnly) : !this.canStartNormal()) return;
     const preferences = this.difficulty();
     const pending = row.stage.tier >= TIER3_MODIFIER_MIN_STAGE_TIER ? preferences : clearTier3Modifiers(preferences);
     const savedDiff = this.diffRepo.save(pending, true);

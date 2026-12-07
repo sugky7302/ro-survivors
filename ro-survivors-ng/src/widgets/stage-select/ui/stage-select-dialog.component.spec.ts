@@ -175,6 +175,9 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   expect(root.querySelector('[data-stage="toy_factory"]')).toBeNull();
   expect(root.querySelectorAll('[data-stage]')[10].getAttribute('data-stage')).toBe('pyramid');
   expect(depart.textContent?.trim()).toBe('即將推出');
+  expect(depart.disabled).toBe(true);
+  click('[data-action="depart"]');
+  expect(launched).toHaveLength(1);
 });
 
 it('E1 點閱新解鎖關卡後清除 NEW 並立即儲存該角色的已讀鍵', () => {
