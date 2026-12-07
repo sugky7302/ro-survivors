@@ -82,7 +82,8 @@ function collectPicks(
   return picks;
 }
 
-describe('樓層模式固定種子抽卡（原作 offerCard sw）', () => {
+// 每項測試都模擬完整的開局直到選卡，單獨執行時三項約 5 秒，平行執行時會超過預設的 5 秒。
+describe('樓層模式固定種子抽卡（原作 offerCard sw）', { timeout: 20_000 }, () => {
   it('同一樓層、同一條件下兩次開局，前三次選卡內容相同', () => {
     const a = collectPicks({ baseSeed: 42, startFloor: 1, floorsMode: true, normalRngSeed: 2026 }, 3);
     const b = collectPicks({ baseSeed: 42, startFloor: 1, floorsMode: true, normalRngSeed: 2026 }, 3);
