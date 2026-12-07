@@ -2,10 +2,8 @@ import { gamepadCamera, gamepadMove } from './gamepad';
 import { gamepadMenuNav } from './grid-navigation';
 import { keyAction } from './keyboard';
 import { keyboardMove } from './math';
-import { touchJoystickIntent, touchPinchIntent, type TouchPoint } from './touch';
+import { TOUCH, touchJoystickIntent, touchPinchIntent, type TouchPoint } from './touch';
 import type { InputIntent, InputSourceOptions } from './types';
-
-const JOYSTICK_RADIUS = 60;
 
 /**
  * 聚合鍵盤、滑鼠滾輪、觸控與手把的輸入路由器。
@@ -21,6 +19,13 @@ export class InputRouter {
   private zoomAccum = 0;
   private rotateAccum = 0;
   private dragX: number | null = null;
+  private tapQueued: { x: number; y: number } | null = null;
+  private joyStartX = 0;
+  private joyStartY = 0;
+  private joyStartTime = 0;
+  private joyDragged = false;
+  private joystickShown = false;
+  private showTimer: ReturnType<typeof setTimeout> | null = null;
   private pauseQueued = false;
   private muteQueued = false;
   private confirmQueued = false;
@@ -76,6 +81,8 @@ export class InputRouter {
           this.dragX = event.clientX;
           return;
         }
+        // 原作只綁 touchstart：滑鼠／筆的左鍵不啟動搖桿。
+        if (event.pointerType !== 'touch') return;
         this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         this.recomputeTouchState();
       };
@@ -94,9 +101,12 @@ export class InputRouter {
           this.dragX = null;
           return;
         }
+        if (!this.pointers.has(event.pointerId)) return;
+        const wasJoystick = event.pointerId === this.joyId;
         this.pointers.delete(event.pointerId);
-        if (event.pointerId === this.joyId) this.joyId = null;
-        this.pinchPrev = null;
+        if (wasJoystick && !this.joyDragged && performance.now() - this.joyStartTime < TOUCH.tapMaxMs) {
+          this.tapQueued = { x: this.joyStartX, y: this.joyStartY };
+        }
         this.recomputeTouchState();
       };
       const contextmenu = (event: MouseEvent): void => event.preventDefault();
@@ -121,8 +131,10 @@ export class InputRouter {
     this.attached = false;
     this.pressed.clear();
     this.pointers.clear();
-    this.joyId = null;
+    this.releaseJoystick();
     this.pinchPrev = null;
+    this.dragX = null;
+    this.tapQueued = null;
   }
 
   /** 讀取並清除一次性意圖與每幀增量。預期每幀呼叫一次。 */
@@ -152,6 +164,7 @@ export class InputRouter {
     const intent: InputIntent = {
       move,
       camera: { rotateAxis, rotateDelta, zoomLog, zoomAxis },
+      tap: this.tapQueued,
       pause: this.pauseQueued,
       mute: this.muteQueued,
       confirm: this.confirmQueued,
@@ -160,6 +173,7 @@ export class InputRouter {
 
     this.zoomAccum = 0;
     this.rotateAccum = 0;
+    this.tapQueued = null;
     this.pauseQueued = false;
     this.muteQueued = false;
     this.confirmQueued = false;
@@ -190,23 +204,36 @@ export class InputRouter {
   }
 
   private recomputeTouchState(): void {
-    const pts = [...this.pointers.values()];
-    if (pts.length === 0) {
-      this.joyId = null;
+    const entries = [...this.pointers.entries()];
+    if (entries.length === 0) {
+      this.releaseJoystick();
       this.pinchPrev = null;
       return;
     }
-    if (pts.length === 1) {
-      const point = pts[0];
+    if (entries.length === 1) {
+      const [id, point] = entries[0];
       if (this.joyId === null) {
-        this.joyId = [...this.pointers.keys()][0];
+        this.joyId = id;
         this.joyOrigin = point;
+        this.joyPoint = point;
+        this.joyStartX = point.x;
+        this.joyStartY = point.y;
+        this.joyStartTime = performance.now();
+        this.joyDragged = false;
+        this.scheduleShow();
+      } else if (id === this.joyId) {
+        this.joyPoint = point;
+        const dist = Math.hypot(point.x - this.joyOrigin.x, point.y - this.joyOrigin.y);
+        if (!this.joyDragged && dist > TOUCH.dragThresholdPx) {
+          this.joyDragged = true;
+          this.showJoystick();
+        }
       }
-      this.joyPoint = point;
       this.pinchPrev = null;
       return;
     }
-    const [a, b] = pts;
+    this.releaseJoystick();
+    const [a, b] = entries.map(([, p]) => p);
     if (this.pinchPrev) {
       const intent = touchPinchIntent(this.pinchPrev[0], this.pinchPrev[1], a, b);
       this.zoomAccum += intent.zoomLog;
@@ -217,6 +244,37 @@ export class InputRouter {
 
   private joystickIntent() {
     if (this.joyId === null) return { x: 0, y: 0 };
-    return touchJoystickIntent(this.joyOrigin, this.joyPoint, JOYSTICK_RADIUS);
+    return touchJoystickIntent(this.joyOrigin, this.joyPoint, TOUCH.joystickRadius);
+  }
+
+  /** 搖桿是否可見（原作：拖曳 > 12px 立即顯示，或按住 0.25s）。供測試與 UI 使用。 */
+  get joystickVisible(): boolean {
+    return this.joystickShown;
+  }
+
+  private scheduleShow(): void {
+    this.clearShowTimer();
+    this.showTimer = setTimeout(() => {
+      this.joystickShown = true;
+    }, TOUCH.tapMaxMs);
+  }
+
+  private showJoystick(): void {
+    this.clearShowTimer();
+    this.joystickShown = true;
+  }
+
+  private clearShowTimer(): void {
+    if (this.showTimer !== null) {
+      clearTimeout(this.showTimer);
+      this.showTimer = null;
+    }
+  }
+
+  private releaseJoystick(): void {
+    this.joyId = null;
+    this.joyDragged = false;
+    this.clearShowTimer();
+    this.joystickShown = false;
   }
 }

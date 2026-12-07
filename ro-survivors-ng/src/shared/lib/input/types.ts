@@ -22,6 +22,8 @@ export interface CameraIntent {
 export interface InputIntent {
   move: MoveIntent;
   camera: CameraIntent;
+  /** 單指輕點（不拖曳且 < 250ms）→ 點擊移動。一次性，讀取後清除。 */
+  tap: { x: number; y: number } | null;
   pause: boolean;
   mute: boolean;
   confirm: boolean;
@@ -32,6 +34,7 @@ export interface InputIntent {
 export const EMPTY_INPUT: InputIntent = {
   move: { x: 0, y: 0 },
   camera: { rotateAxis: 0, rotateDelta: 0, zoomLog: 0, zoomAxis: 0 },
+  tap: null,
   pause: false,
   mute: false,
   confirm: false,

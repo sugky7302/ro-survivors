@@ -6,7 +6,7 @@ export { KEY_BINDINGS, keyAction } from './keyboard';
 export type { KeyAction } from './keyboard';
 export { deadzone, joystickVector, keyboardMove, normalizeMove, pinchIntent } from './math';
 export type { PinchIntent } from './math';
-export { touchJoystickIntent, touchPinchIntent } from './touch';
+export { TOUCH, touchJoystickIntent, touchPinchIntent } from './touch';
 export type { TouchPoint } from './touch';
 export { EMPTY_INPUT } from './types';
 export type { CameraIntent, InputIntent, InputSourceOptions, MoveIntent } from './types';

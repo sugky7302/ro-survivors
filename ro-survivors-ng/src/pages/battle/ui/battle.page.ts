@@ -376,7 +376,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   async ngAfterViewInit(): Promise<void> {
-    this.bindCameraControls();
     void this.startBattle();
     this.querySub = this.route.queryParamMap.subscribe((params) => {
       if (!this.loadedOnce) {
@@ -531,7 +530,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (!this.destroyed) this.error.set('No se pudo cargar el juego. Pulsa para reintentar.');
       return;
     }
-    this.input = new InputRouter(window, { gamepadEnabled: true });
+    this.input = new InputRouter(this.canvasRef.nativeElement, { gamepadEnabled: true });
     this.input.attach();
 
     this.zone.runOutsideAngular(() => {
@@ -545,47 +544,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     });
   }
 
-  private cameraCleanups: (() => void)[] = [];
-
-  /** 原作的滾輪縮放與右鍵拖曳旋轉（與廣場相同，綁在畫布上）。 */
-  private bindCameraControls(): void {
-    const canvas = this.canvasRef.nativeElement;
-    let dragX: number | null = null;
-    const onWheel = (event: WheelEvent): void => {
-      event.preventDefault();
-      this.scene?.wheelZoom(event.deltaY);
-    };
-    const onPointerDown = (event: PointerEvent): void => {
-      if (event.button === 2) dragX = event.clientX;
-    };
-    const onPointerMove = (event: PointerEvent): void => {
-      if (dragX === null) return;
-      this.scene?.rotateDrag(event.clientX - dragX);
-      dragX = event.clientX;
-    };
-    const onPointerUp = (event: PointerEvent): void => {
-      if (event.button === 2) dragX = null;
-    };
-    const onContextMenu = (event: MouseEvent): void => event.preventDefault();
-    canvas.addEventListener('wheel', onWheel, { passive: false });
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('contextmenu', onContextMenu);
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    this.cameraCleanups.push(() => {
-      canvas.removeEventListener('wheel', onWheel);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('contextmenu', onContextMenu);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-    });
-  }
-
   ngOnDestroy(): void {
     this.destroyed = true;
     this.querySub?.unsubscribe();
-    for (const cleanup of this.cameraCleanups) cleanup();
-    this.cameraCleanups = [];
     this.checkpoint();
     this.teardownBattle();
     // 音效播放器跨樓層共用；只在離開頁面時釋放（dispose 後無法再播放）。

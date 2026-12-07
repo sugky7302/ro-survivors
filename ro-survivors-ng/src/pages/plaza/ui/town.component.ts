@@ -43,7 +43,6 @@ import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics, type Cos
 import { PLAZA_NPCS, PLAZA_START, plazaNpc } from '../model/npc-registry';
 import {
   PLAZA_CAMERA,
-  applyPlazaWheelZoom,
   applyPlazaZoomFactor,
   createPlazaCamera,
   rotateMoveByYaw,
@@ -379,9 +378,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.engine = new TownEngine(worldWidth, worldHeight, this.plazaNpcs, (x, y) =>
       this.scene?.terrainWalkable(x, y) ?? true,
     );
-    this.input = new InputRouter(window, { gamepadEnabled: true });
+    this.input = new InputRouter(canvas, { gamepadEnabled: true });
     this.input.attach();
-    this.bindCameraControls(canvas);
+    this.bindResize(canvas);
 
     void this.scene.ready
       .then(() => this.snapWalkGrid())
@@ -655,46 +654,12 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     return Boolean(document.querySelector('dialog[open], .overlay:not(.hidden)'));
   }
 
-  private bindCameraControls(canvas: HTMLCanvasElement): void {
-    let dragX: number | null = null;
-    const onWheel = (event: WheelEvent): void => {
-      if (this.isDialogOpen()) return;
-      event.preventDefault();
-      this.camera = {
-        ...this.camera,
-        targetZoom: applyPlazaWheelZoom(this.camera.targetZoom, event.deltaY),
-      };
-    };
-    const onPointerDown = (event: PointerEvent): void => {
-      if (event.button === 2 && !this.isDialogOpen()) dragX = event.clientX;
-    };
-    const onPointerMove = (event: PointerEvent): void => {
-      if (dragX === null) return;
-      this.camera = {
-        ...this.camera,
-        targetYaw: this.camera.targetYaw - (event.clientX - dragX) * PLAZA_CAMERA.yawDragSpeed,
-      };
-      dragX = event.clientX;
-    };
-    const onPointerUp = (event: PointerEvent): void => {
-      if (event.button === 2) dragX = null;
-    };
-    const onContextMenu = (event: MouseEvent): void => event.preventDefault();
+  private bindResize(canvas: HTMLCanvasElement): void {
     const onResize = (): void => {
       this.scene?.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);
     };
-    canvas.addEventListener('wheel', onWheel, { passive: false });
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('contextmenu', onContextMenu);
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('resize', onResize);
     this.cameraCleanups.push(() => {
-      canvas.removeEventListener('wheel', onWheel);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('contextmenu', onContextMenu);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('resize', onResize);
     });
   }

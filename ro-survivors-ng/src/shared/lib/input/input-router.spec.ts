@@ -79,3 +79,99 @@ describe('InputRouter Q/E 旋轉軸', () => {
     router.detach();
   });
 });
+
+describe('InputRouter 觸控', () => {
+  const touch = (type: string, id: number, x: number, y: number) =>
+    new PointerEvent(type, { pointerType: 'touch', pointerId: id, clientX: x, clientY: y, bubbles: true });
+
+  it('單指拖曳產生移動（半徑 56）', () => {
+    const el = document.createElement('canvas');
+    const router = new InputRouter(el);
+    router.attach();
+    el.dispatchEvent(touch('pointerdown', 1, 100, 100));
+    el.dispatchEvent(touch('pointermove', 1, 156, 100));
+    const intent = router.readIntent();
+    expect(intent.move.x).toBeCloseTo(1);
+    expect(intent.move.y).toBeCloseTo(0);
+    router.detach();
+  });
+
+  it('滑鼠左鍵不啟動搖桿', () => {
+    const el = document.createElement('canvas');
+    const router = new InputRouter(el);
+    router.attach();
+    el.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', button: 0, pointerId: 1, clientX: 100, clientY: 100, bubbles: true }));
+    el.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', button: 0, pointerId: 1, clientX: 200, clientY: 100, bubbles: true }));
+    const intent = router.readIntent();
+    expect(intent.move.x).toBe(0);
+    expect(router.joystickVisible).toBe(false);
+    router.detach();
+  });
+
+  it('輕點（不拖曳且 < 250ms）產生 tap 意圖', () => {
+    const el = document.createElement('canvas');
+    const router = new InputRouter(el);
+    router.attach();
+    el.dispatchEvent(touch('pointerdown', 1, 120, 80));
+    el.dispatchEvent(touch('pointerup', 1, 120, 80));
+    expect(router.readIntent().tap).toEqual({ x: 120, y: 80 });
+    expect(router.readIntent().tap).toBeNull();
+    router.detach();
+  });
+
+  it('拖曳超過 12px 不視為輕點，且立即顯示搖桿', () => {
+    const el = document.createElement('canvas');
+    const router = new InputRouter(el);
+    router.attach();
+    el.dispatchEvent(touch('pointerdown', 1, 100, 100));
+    el.dispatchEvent(touch('pointermove', 1, 130, 100));
+    expect(router.joystickVisible).toBe(true);
+    el.dispatchEvent(touch('pointerup', 1, 130, 100));
+    expect(router.readIntent().tap).toBeNull();
+    router.detach();
+  });
+
+  it('按住不動 0.25s 顯示搖桿', () => {
+    vi.useFakeTimers();
+    try {
+      const el = document.createElement('canvas');
+      const router = new InputRouter(el);
+      router.attach();
+      el.dispatchEvent(touch('pointerdown', 1, 100, 100));
+      expect(router.joystickVisible).toBe(false);
+      vi.advanceTimersByTime(250);
+      expect(router.joystickVisible).toBe(true);
+      router.detach();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('雙指縮放與旋轉', () => {
+    const el = document.createElement('canvas');
+    const router = new InputRouter(el);
+    router.attach();
+    el.dispatchEvent(touch('pointerdown', 1, 0, 0));
+    el.dispatchEvent(touch('pointerdown', 2, 100, 0));
+    el.dispatchEvent(touch('pointermove', 1, 0, 0));
+    el.dispatchEvent(touch('pointermove', 2, 200, 0));
+    const intent = router.readIntent();
+    expect(intent.camera.zoomLog).toBeCloseTo(Math.log(2));
+    expect(intent.camera.rotateDelta).toBeCloseTo(0);
+    router.detach();
+  });
+
+  it('滾輪與右鍵拖曳只觸發一次', () => {
+    const el = document.createElement('canvas');
+    const router = new InputRouter(el);
+    router.attach();
+    el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }));
+    expect(router.readIntent().camera.zoomLog).toBeCloseTo(0.1);
+    expect(router.readIntent().camera.zoomLog).toBe(0);
+    el.dispatchEvent(new PointerEvent('pointerdown', { button: 2, clientX: 100, bubbles: true }));
+    el.dispatchEvent(new PointerEvent('pointermove', { button: 2, clientX: 120, bubbles: true }));
+    expect(router.readIntent().camera.rotateDelta).toBeCloseTo(-0.1);
+    expect(router.readIntent().camera.rotateDelta).toBe(0);
+    router.detach();
+  });
+});

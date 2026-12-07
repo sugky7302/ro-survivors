@@ -5,4 +5,4 @@
 | 項目 | 來源 | 負責 |
 |---|---|---|
 | 頭目專屬招式分段：原作 69 處 `shake()` 中有 46 處沒有對應的觸發點，因為新版缺少這些頭目招式分段（例如 Kraken 渦流與十字水浪、Golden Thief Bug 金殼爆發與金幣棋盤、Wooden Golem 地震與倒木、Bacsojin 湖面攻擊、Goblin Leader 鉤爪與捕網、Moonlight 鐘罩、Evil Snake Lord 召喚儀式）。完整清單、所在函式與參數見 `docs/boss/shake-calls.md`。逐一比對頭目 PLAN 後，照原作補上招式與震動。 | `wave105-t28` 報告 | battle、boss |
-| 觸控操作：戰鬥與廣場都用 `new InputRouter(window)`，但 router 只在目標是 `HTMLElement` 時才綁定指標事件，所以觸控搖桿、雙指縮放與兩指旋轉都沒有作用。請改綁到畫布並確認滑鼠左鍵不會啟動觸控搖桿，再加瀏覽器或元件測試。 | `wave118` 審查 | input、battle、plaza |
+| 點擊移動：InputRouter 已輸出 `tap`（觸控輕點），但戰鬥與廣場都還沒使用。原作戰鬥的輕點與滑鼠左鍵都用 `pickGround` 取地面點，再以 `walk.nearestWalkable` 與 `walk.pathTo` 走過去（main @545512、@545766、@580366）。廣場的滑鼠左鍵點擊移動並可點 NPC（@847412），觸控沒有輕點移動。 | `wave123` 審查 | input、battle、plaza |
