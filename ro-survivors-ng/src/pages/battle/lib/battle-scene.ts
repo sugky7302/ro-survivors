@@ -5,9 +5,11 @@ import {
   WorldRenderer,
   spriteFrameRect,
   type SpriteFrameRect,
+  type WorldRendererOptions,
 } from '@shared/lib/world-renderer';
 import { getRarityByIndex } from '@entities/item';
 import { JEWEL_COLOR_META } from '@entities/jewel';
+import { DEFAULT_PREFERENCES, type PlayerPreferences } from '@entities/player-settings';
 import {
   composePaperdollLayers,
   getSpriteFrameEntry,
@@ -182,6 +184,11 @@ export async function loadBattlePaperdollAppearance(
   return { body: bodyAsset, head: headAsset, equipment, pet: petAsset };
 }
 
+type EffectMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'> & {
+  readonly expiry?: ReturnType<typeof setTimeout>;
+};
+
 /**
  * 戰鬥 3D 場景：地圖、玩家紙娃娃、怪物、投射物、區域、掉落、紅圈預警、
  * 傷害浮字與鏡頭跟隨／震動。只讀取 BattleState 與 drainEvents 的事件，不改變模擬狀態。
@@ -196,8 +203,12 @@ export class BattleScene {
   private lookRevision = 0;
   private monsterBillboards = new Map<number, SpriteBillboard>();
   private monsterAssets = new Map<string, SpriteAsset>();
-  private projectileMeshes = new Map<number, THREE.Mesh>();
-  private zoneMeshes = new Map<number, THREE.Mesh>();
+  private projectileMeshes = new Map<number, EffectMesh>();
+  private zoneMeshes = new Map<number, EffectMesh>();
+  private readonly fxLayer = new THREE.Group();
+  private readonly effects = new Map<EffectMesh, EffectStyle>();
+  private screenShake = DEFAULT_PREFERENCES.screenShake;
+  private fxOpacity = DEFAULT_PREFERENCES.fxOpacity;
   private pickupBillboards = new Map<number, SpriteBillboard>();
   private pickupBeams = new Map<number, THREE.Mesh>();
   private telegraphMeshes = new Map<number, THREE.Mesh>();
@@ -228,17 +239,27 @@ export class BattleScene {
     private readonly manifest: AssetManifest,
     private readonly mapId: string,
     size = { width: 4096, height: 4096 },
+    rendererOptions?: WorldRendererOptions,
   ) {
-    this.world = new WorldRenderer(canvas);
+    this.world = new WorldRenderer(canvas, rendererOptions);
     this.world.sceneRef.add(new THREE.AmbientLight(0xffffff, 0.85));
     const sun = new THREE.DirectionalLight(0xffffff, 0.6);
     sun.position.set(400, 800, 300);
     this.world.sceneRef.add(sun);
+    this.world.sceneRef.add(this.fxLayer);
     const mapUrl = resolveManifestMapUrl(manifest, mapId) ?? `maps/${mapId}/map.json`;
     const mapRoot = mapUrl.slice(0, mapUrl.lastIndexOf('/') + 1);
     this.terrain = new TerrainRenderer(this.world.sceneRef, { mapRoot, worldWidth: size.width, worldHeight: size.height });
     this.petBillboard.object3d.visible = false;
     this.world.sceneRef.add(this.petBillboard.object3d);
+  }
+
+  /** 依原作 screenShake、fxLayer.alpha 即時套用畫面設定。 */
+  applyDisplaySettings(preferences: Pick<PlayerPreferences, 'screenShake' | 'fxOpacity'>): void {
+    this.screenShake = preferences.screenShake;
+    if (this.fxOpacity === preferences.fxOpacity) return;
+    this.fxOpacity = preferences.fxOpacity;
+    for (const [mesh, style] of this.effects) this.applyEffectOpacity(mesh, style);
   }
 
   get ready(): Promise<void> {
@@ -311,8 +332,10 @@ export class BattleScene {
 
     // 鏡頭：依原作 world3d.setView（Vt.zoom = 0.2、PE/QH/TE/ZH 與直向螢幕補償 CG = 0.75）跟隨玩家並套用震動。
     let shakeMag = 0;
-    for (const event of events) {
-      if (event.type === 'fx' && event.fx === 'shake') shakeMag = Math.max(shakeMag, event.radius);
+    if (this.screenShake) {
+      for (const event of events) {
+        if (event.type === 'fx' && event.fx === 'shake') shakeMag = Math.max(shakeMag, event.radius);
+      }
     }
     const shake = shakeOffset(now, Math.min(24, shakeMag));
     this.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y);
@@ -445,8 +468,8 @@ export class BattleScene {
       (beam.material as THREE.Material).dispose();
     }
     this.pickupBeams.clear();
-    for (const mesh of this.projectileMeshes.values()) mesh.geometry.dispose();
-    for (const mesh of this.zoneMeshes.values()) mesh.geometry.dispose();
+    for (const mesh of this.effects.keys()) this.removeEffect(mesh);
+    this.fxLayer.removeFromParent();
     for (const mesh of this.telegraphMeshes.values()) mesh.geometry.dispose();
     for (const sprite of this.damageSprites) sprite.material.dispose();
     this.terrain?.dispose();
@@ -560,14 +583,13 @@ export class BattleScene {
         const material = new THREE.MeshBasicMaterial({ color: 0xffdd88 });
         mesh = new THREE.Mesh(geometry, material);
         this.projectileMeshes.set(projectile.id, mesh);
-        this.world.sceneRef.add(mesh);
+        this.addEffect(mesh);
       }
       mesh.position.set(projectile.x, 0, projectile.y);
     }
     for (const [id, mesh] of this.projectileMeshes) {
       if (!seen.has(id)) {
-        this.world.sceneRef.remove(mesh);
-        mesh.geometry.dispose();
+        this.removeEffect(mesh);
         this.projectileMeshes.delete(id);
       }
     }
@@ -590,15 +612,14 @@ export class BattleScene {
         mesh = new THREE.Mesh(geometry, material);
         mesh.rotation.x = -Math.PI / 2;
         this.zoneMeshes.set(zone.id, mesh);
-        this.world.sceneRef.add(mesh);
+        this.addEffect(mesh);
       }
       const ground = this.terrain?.heightAt(zone.x, zone.y) ?? 0;
       mesh.position.set(zone.x, ground + 0.5, zone.y);
     }
     for (const [id, mesh] of this.zoneMeshes) {
       if (!seen.has(id)) {
-        this.world.sceneRef.remove(mesh);
-        mesh.geometry.dispose();
+        this.removeEffect(mesh);
         this.zoneMeshes.delete(id);
       }
     }
@@ -802,12 +823,37 @@ export class BattleScene {
     mesh.rotation.x = -Math.PI / 2;
     const ground = this.terrain?.heightAt(x, y) ?? 0;
     mesh.position.set(x, ground + 2, y);
-    this.world.sceneRef.add(mesh);
-    setTimeout(() => {
-      this.world.sceneRef.remove(mesh);
-      mesh.geometry.dispose();
-      material.dispose();
-    }, 400);
+    this.addEffect(mesh, 400);
+  }
+
+  private addEffect(mesh: EffectMesh, lifetimeMs?: number): void {
+    const { opacity, transparent, depthWrite } = mesh.material;
+    const expiry = lifetimeMs === undefined ? undefined : setTimeout(() => this.removeEffect(mesh), lifetimeMs);
+    const style = { opacity, transparent, depthWrite, expiry };
+    this.effects.set(mesh, style);
+    this.applyEffectOpacity(mesh, style);
+    this.fxLayer.add(mesh);
+  }
+
+  private applyEffectOpacity(mesh: EffectMesh, style: EffectStyle): void {
+    const material = mesh.material;
+    material.opacity = style.opacity * this.fxOpacity;
+    material.depthWrite = style.depthWrite && this.fxOpacity === 1;
+    const transparent = style.transparent || this.fxOpacity < 1;
+    if (material.transparent !== transparent) {
+      material.transparent = transparent;
+      material.needsUpdate = true;
+    }
+  }
+
+  private removeEffect(mesh: EffectMesh): void {
+    const style = this.effects.get(mesh);
+    if (!style) return;
+    clearTimeout(style.expiry);
+    this.effects.delete(mesh);
+    mesh.removeFromParent();
+    mesh.geometry.dispose();
+    mesh.material.dispose();
   }
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PREFERENCES, normalizePreferences, resetSettingsTab } from './preferences';
+import { DEFAULT_PREFERENCES, FRAME_RATES, normalizePreferences, resetSettingsTab, resolveFpsLimit } from './preferences';
 
 describe('本機遊戲偏好', () => {
   it('合併舊欄位並保留合法值，將危險範圍外的值限制在有效區間', () => {
@@ -33,5 +33,13 @@ describe('本機遊戲偏好', () => {
       gamepad: false,
       muted: false,
     });
+  });
+
+  it('依原作開關換算 FPS 上限，停用時回傳不限速', () => {
+    expect(resolveFpsLimit(DEFAULT_PREFERENCES)).toBe(0);
+    for (const fpsLimit of FRAME_RATES) {
+      expect(resolveFpsLimit({ fpsCap: false, fpsLimit })).toBe(0);
+      expect(resolveFpsLimit({ fpsCap: true, fpsLimit })).toBe(fpsLimit);
+    }
   });
 });

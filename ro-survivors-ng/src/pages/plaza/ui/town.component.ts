@@ -24,6 +24,7 @@ import { patchProgressValues, progressRevision, readProgressValue, type Progress
 import { PET_STORAGE_KEY, parsePetCollection, petSpriteId } from '@entities/pet';
 import { getStageDisplayName, STAGES } from '@entities/stage';
 import { getJob } from '@entities/job';
+import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
 import {
   bestTowerRecordForCharacter,
   createTowerProgress,
@@ -249,6 +250,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly runs = inject(RunProgress);
   private readonly audio = inject(MenuAudio);
+  private readonly preferences = inject(PlayerPreferencesRepository);
+  private readonly fpsLimit = computed(() => resolveFpsLimit(this.preferences.preferences()));
   private readonly characterId = this.route.snapshot.queryParamMap.get('characterId') ?? this.characters.activeId();
   private readonly roster = computed(() => {
     progressRevision();
@@ -323,6 +326,10 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   constructor() {
     effect(() => {
+      const fpsLimit = this.fpsLimit();
+      this.loop?.setFpsLimit(fpsLimit);
+    });
+    effect(() => {
       const manifest = this.manifest();
       const character = this.activeCharacter();
       if (!this.scene || !manifest || !character) return;
@@ -365,7 +372,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     const start = plazaRoToWorld(PLAZA_START.roX, PLAZA_START.roZ);
     this.player = { x: start.x, y: start.y };
 
-    this.scene = new PlazaScene(canvas, manifest, this.plazaNpcs);
+    this.scene = this.createScene(canvas, manifest);
     this.manifest.set(manifest);
     warmAssets(manifest, ['prontera_plaza', 'sunken', ...STAGES.flatMap(({ map }) => map ? [map] : [])]);
     this.scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
@@ -388,8 +395,13 @@ export class TownComponent implements AfterViewInit, OnDestroy {
         onUpdate: () => this.step(),
         onRender: () => this.render(),
       });
+      this.loop.setFpsLimit(this.fpsLimit());
       this.loop.start();
     });
+  }
+
+  private createScene(canvas: HTMLCanvasElement, manifest: AssetManifest): PlazaScene {
+    return new PlazaScene(canvas, manifest, this.plazaNpcs);
   }
 
   /** 原作 `Gt.fail` 的「按此重試」：重新載入頁面。 */

@@ -1,0 +1,127 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Mesh, MeshBasicMaterial, WebGLRenderer } from 'three';
+import type { AssetManifest } from '@shared/lib/assets';
+import type { BattleEvent, BattleMonsterState, BattleState } from '../model/battle-state';
+import { BattleScene } from './battle-scene';
+
+const manifest = { maps: {}, sprites: {}, icons: {}, items: {} } as AssetManifest;
+const emptyState = {
+  player: { x: 100, y: 100 },
+  projectiles: [],
+  zones: [],
+  monsters: [],
+  pickups: [],
+} as unknown as BattleState;
+
+async function createScene(): Promise<BattleScene> {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })));
+  const renderer = {
+    setPixelRatio: vi.fn(),
+    setClearColor: vi.fn(),
+    render: vi.fn(),
+    dispose: vi.fn(),
+  } as unknown as WebGLRenderer;
+  const scene = new BattleScene(document.createElement('canvas'), manifest, 'prt_fild08', undefined, {
+    createRenderer: () => renderer,
+  });
+  await scene.ready.catch(() => undefined);
+  return scene;
+}
+
+describe('BattleScene 畫面設定', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('關閉震動後同一事件不偏移鏡頭，重新開啟後恢復', async () => {
+    const scene = await createScene();
+    vi.spyOn(performance, 'now').mockReturnValue(100);
+    const shake: BattleEvent = { type: 'fx', x: 100, y: 100, fx: 'shake', radius: 14 };
+    const camera = scene['world'].cameraRef;
+    try {
+      scene.render(emptyState, []);
+      const stable = camera.position.clone();
+      scene.render(emptyState, [shake]);
+      const shaking = camera.position.clone();
+      expect(shaking.equals(stable)).toBe(false);
+      scene.applyDisplaySettings({ screenShake: false, fxOpacity: 1 });
+      scene.render(emptyState, [shake]);
+      expect(camera.position.equals(stable)).toBe(true);
+      scene.applyDisplaySettings({ screenShake: true, fxOpacity: 1 });
+      scene.render(emptyState, [shake]);
+      expect(camera.position.equals(shaking)).toBe(true);
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('即時調整已存在與新產生的特效，保留頭目預警和戰利品樣式', async () => {
+    vi.useFakeTimers();
+    const scene = await createScene();
+    const projectile = {
+      id: 1, skillId: 'test', owner: 'player', x: 110, y: 100, vx: 1, vy: 0, radius: 6,
+      angle: 0, pierceLeft: 0, ttlMs: 1000, maxTtlMs: 1000, fx: 'test',
+    } as const;
+    const boss = {
+      id: 3, x: 135, y: 100, sprite: 'test', tier: 'mvp', elite: false, hitFlashMs: 0,
+      telegraph: { x: 135, y: 100, radius: 40, remainingMs: 100, totalMs: 300 },
+    } as BattleMonsterState;
+    const state: BattleState = {
+      ...emptyState,
+      projectiles: [projectile],
+      zones: [{
+        id: 2, skillId: 'test', owner: 'player', x: 120, y: 100, radius: 16,
+        ttlMs: 1000, maxTtlMs: 1000, kind: 'aoe', fx: 'test',
+      }],
+      monsters: [boss],
+      pickups: [{ id: 4, kind: 'jewel', x: 140, y: 100, value: 1, magnetizing: false }],
+    };
+    const cast: BattleEvent = { type: 'fx', x: 120, y: 100, fx: 'test', radius: 16, strKey: 'test' };
+    try {
+      scene.render(state, [cast]);
+      const fx = scene['fxLayer'];
+      const [projectileMesh, zoneMesh, castMesh] = fx.children as Mesh[];
+      const material = projectileMesh.material as MeshBasicMaterial;
+      const zone = zoneMesh.material as MeshBasicMaterial;
+      const skill = castMesh.material as MeshBasicMaterial;
+      const warning = scene['telegraphMeshes'].get(3)!.material as MeshBasicMaterial;
+      const loot = scene['pickupBeams'].get(4)!.material as MeshBasicMaterial;
+      const warningOpacity = warning.opacity;
+      expect(fx.children).toHaveLength(3);
+      expect(material.opacity).toBe(1);
+      expect(material.depthWrite).toBe(true);
+      expect(material.transparent).toBe(false);
+
+      scene.applyDisplaySettings({ screenShake: true, fxOpacity: 0.5 });
+      expect(material.opacity).toBe(0.5);
+      expect(material.depthWrite).toBe(false);
+      expect(material.transparent).toBe(true);
+      expect(zone.opacity).toBeCloseTo(0.175);
+      expect(skill.opacity).toBeCloseTo(0.25);
+      expect(warning.opacity).toBe(warningOpacity);
+      expect(loot.opacity).toBeCloseTo(0.42);
+
+      scene.applyDisplaySettings({ screenShake: true, fxOpacity: 0.2 });
+      scene.render({ ...state, projectiles: [projectile, { ...projectile, id: 5 }] }, []);
+      const newMaterial = scene['projectileMeshes'].get(5)!.material;
+      expect(newMaterial.opacity).toBe(0.2);
+      expect(zone.opacity).toBeCloseTo(0.07);
+      expect(skill.opacity).toBeCloseTo(0.1);
+      scene.applyDisplaySettings({ screenShake: true, fxOpacity: 1 });
+      expect(newMaterial.opacity).toBe(1);
+      expect(material.depthWrite).toBe(true);
+      expect(material.transparent).toBe(false);
+      expect(zone.opacity).toBeCloseTo(0.35);
+      expect(skill.opacity).toBeCloseTo(0.5);
+
+      const dispose = vi.spyOn(skill, 'dispose');
+      vi.advanceTimersByTime(400);
+      expect(fx.children).toHaveLength(3);
+      expect(dispose).toHaveBeenCalledOnce();
+    } finally {
+      scene.dispose();
+    }
+  });
+});

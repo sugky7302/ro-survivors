@@ -39,6 +39,11 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   gamepad: true,
 };
 
+/** 原作廣場與戰鬥共用上限。0 代表使用瀏覽器的渲染頻率。 */
+export function resolveFpsLimit(preferences: Pick<PlayerPreferences, 'fpsCap' | 'fpsLimit'>): number {
+  return preferences.fpsCap ? preferences.fpsLimit : 0;
+}
+
 const RESET_FIELDS = {
   sound: ['master', 'music', 'sfx', 'ambient', 'ui', 'muted', 'muteHidden'],
   graphics: ['fxOpacity', 'fxQuality', 'resolution', 'fpsCap', 'fpsLimit', 'weatherFx'],
