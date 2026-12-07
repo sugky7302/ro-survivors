@@ -259,11 +259,12 @@ export type BattleBossAttackTelegraph = BattleBossArea & BattleAttackTelegraph &
 export type BattleBossAreaFx =
   | 'wave' | 'wave_cone' | 'wave_cross' | 'wave_inner'
   | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash' | 'dark' | 'shadow_smoke'
-  | 'blaze' | 'blaze_cone' | 'charge' | 'venom' | 'shaman' | 'shaman_line' | 'seismic' | 'thunder' | 'arrows' | 'guards';
+  | 'blaze' | 'blaze_cone' | 'blaze_line' | 'wood' | 'wood_line' | 'peach' | 'peach_line' | 'flour'
+  | 'charge' | 'venom' | 'shaman' | 'shaman_line' | 'seismic' | 'thunder' | 'arrows' | 'guards';
 
 export interface BattleBossZone extends Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius' | 'totalMs' | 'remainingMs'> {
   readonly id: number;
-  readonly style: 'poison' | 'ink' | 'vortex' | 'fire' | 'web';
+  readonly style: 'poison' | 'ink' | 'vortex' | 'fire' | 'web' | 'mochi';
 }
 
 export type BattleBossTraceArea = BattleBossArea & {
@@ -635,6 +636,13 @@ export type BattleEvent =
   | { readonly type: 'boss_cast'; readonly monsterId: number; readonly nameKey: string }
   | { readonly type: 'boss_area_fx'; readonly area: BattleBossArea; readonly style: BattleBossAreaFx }
   | (BattleBossFlightFx & { readonly type: 'boss_bubble' })
+  | (BattleBossFlightFx & {
+      readonly type: 'boss_festival_projectile';
+      readonly monsterId: number;
+      readonly height: number;
+      readonly style: 'peach' | 'mochi';
+      readonly spin: number;
+    })
   | (BattleBossFlightFx & { readonly type: 'boss_ember'; readonly monsterId: number; readonly height: number })
   | {
       readonly type: 'fx';

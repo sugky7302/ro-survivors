@@ -43,6 +43,8 @@ export interface BossCast {
   liveAim(): Point | undefined;
   healthRatio(): number;
   maxHp(): number;
+  baseRadius(): number;
+  groupPeer(): (() => Point) | undefined;
   face(point: Point): void;
   attack(): void;
   poseGroup(ids: ReadonlySet<string>): void;
@@ -71,7 +73,7 @@ export interface BossCast {
   duel(): void;
   banner(): number;
   jumpLanding(target: Point): Point;
-  move(from: Point, to: Point, delayMs: number, durationMs: number, kind: 'jump' | 'dash'): void;
+  move(from: Point, to: Point, delayMs: number, durationMs: number, kind: 'jump' | 'dash', jumpHeight?: number): void;
   fade(from: number, to: number, durationMs: number): void;
   blinkNearTarget(minRadius: number, maxRadius: number, attempts: number): Point;
   burrow(durationMs: number, sinkMs: number): void;
@@ -81,6 +83,9 @@ export interface BossCast {
   areaEffect(area: BattleBossArea, style: BattleBossAreaFx): void;
   persist(area: CircleArea, durationMs: number, spec: PersistentArea): void;
   bubble(from: Point, to: Point, radius: number, durationMs: number): void;
+  festivalProjectile(
+    from: Point, to: Point, radius: number, durationMs: number, height: number, style: 'peach' | 'mochi', spin: number,
+  ): void;
   ember(target: Point, offset: Point, height: number, radius: number): void;
   summon(spec: MonsterSummonSpec): void;
   moonBell(durationMs: number, sealed: boolean): number;

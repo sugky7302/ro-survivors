@@ -16,6 +16,12 @@ import {
   spinningTrident, steamBoard, steamDrift,
 } from './goblin-attacks';
 
+import {
+  cakeImpact, dragonDance, drawSword, fallenForest, firecrackerGrid, firecrackerImpact, logLeap, mochiPass,
+  mochiPounding, peachBloom, peachBombardment, peachShade, peachSpiral, quadrantQuake, rollingLog, spinningCross,
+  springHops, starRoots, stickyMochi, thornBark, thousandCuts, trackingRoots, wanderingShadows, wanderingSpirit,
+} from './louyang-attacks';
+
 export type { Point } from './cast';
 
 export interface BossAttack {
@@ -85,7 +91,11 @@ export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['skeleton_general', 'skel_soldier_attack'],
   ['cat_o_nine_tail', 'moonlight_attack'],
   ['moonlight', 'moonlight_attack'],
+  ['dancing_dragon', 'dancing_dragon_attack'],
   ['live_peach_tree', 'live_peach_tree_stand'],
+  ['wanderer', 'wander_man_attack'],
+  ['wooden_golem', 'wooden_golem_attack'],
+  ['rice_cake_boy', 'rice_cake_boy_attack'],
   ['eddga', 'eddga_attack'],
   ['kobold_mace', 'kobold_attack'],
   ['kobold_axe', 'kobold_attack'],
@@ -690,6 +700,48 @@ const catalog = new Map<string, BossAttack[]>([
     attack('Derrape', 12, 650, steamDrift),
     attack('Tablero de vapor', 11, 650, steamBoard),
   ]],
+  ['dancing_dragon', [
+    attack('Danza del dragón', 9, 520, dragonDance),
+    attack('Petardos', 10, 650, fallingCircles(8, 60, 1000, 180, 210, 1.5, undefined, {
+      onImpact: (cast, area, i) => firecrackerImpact(cast, area, area.radius, i),
+    })),
+    attack('Aliento de fuego', 6, 270, blazeCone(260, 0.5, 900, 2)),
+    attack('Coletazo', 11, 260, circle(240, 1200, 2, blazeImpact(240))),
+    attack('Red de petardos', 15, 750, firecrackerGrid),
+  ]],
+  ['live_peach_tree', [
+    attack('Raíces en estrella', 9, 650, starRoots),
+    attack('Espiral de melocotones', 11, 650, peachSpiral),
+    attack('Sombra del melocotonero', 16, 600, peachShade),
+    attack('Bombardeo de melocotones', 12, 700, peachBombardment),
+  ]],
+  ['wanderer', [
+    attack('Mil cortes', 9, 650, thousandCuts),
+    { ...attack('Sombras errantes', 11, 650, wanderingShadows), fieldOnly: true },
+    attack('Desenvaine', 13, 300, drawSword),
+    attack('Cruz giratoria', 8, 650, spinningCross),
+  ]],
+  ['wooden_golem', [
+    attack('Salto del tronco', 8, 900, logLeap),
+    attack('Raíces que te siguen', 10, 900, trackingRoots),
+    attack('Terremoto por cuadrantes', 13, 500, quadrantQuake),
+    attack('Tronco rodante', 9, 850, rollingLog),
+    { ...attack('Corteza espinosa', 18, 600, thornBark), fieldOnly: true },
+  ]],
+  ['rice_cake_boy', [
+    attack('Mochitsuki', 10, 320, mochiPounding),
+    attack('Mochi pegajoso', 11, 700, stickyMochi),
+    attack('Lluvia de pasteles', 9, 650, fallingCircles(7, 62, 1000, 200, 200, 1.6,
+      { sound: 'hammerfall', volume: 0.25, limit: 3 }, {
+        onImpact: (cast, area) => cakeImpact(cast, area, area.radius),
+      })),
+    attack('Pase de mochi', 12, 900, mochiPass),
+  ]],
+  ['spring_rabbit', [
+    attack('Saltos de primavera', 9, 650, springHops),
+    { ...attack('Madriguera', 12, 700, excavation(3, 90, 900, 1.9, false)), fieldOnly: true },
+    attack('Patada giratoria', 7, 260, circle(220, 900, 1.8, dustImpact(220))),
+  ]],
   ['hyegun', [
     attack('Saltos del vampiro', 9, 520, repeat(4, 900, jump(80, 850, 1.7, DARK_SMOKE))),
     attack('Talismanes', 10, 650, fallingCircles(5, 66, 1000, 350, 150, 1.6, DARK_SMOKE)),
@@ -760,6 +812,9 @@ const phaseCatalog = new Map<string, readonly BossPhaseAttack[]>([
     { atHpRatio: 0.6, nameKey: 'Llamada a las armas', run: leaderRally },
     { atHpRatio: 0.3, nameKey: 'Duelo del líder', run: leaderDuel, haste: 0.6 },
   ]],
+  ['live_peach_tree', [{ atHpRatio: 0.5, nameKey: 'Floración', run: peachBloom, haste: 0.6 }]],
+  ['wanderer', [{ atHpRatio: 0.5, nameKey: 'Espíritu errante', run: wanderingSpirit, haste: 0.6 }]],
+  ['wooden_golem', [{ atHpRatio: 0.5, nameKey: 'Bosque caído', run: fallenForest, haste: 0.6 }]],
   ['kraken', [{
     atHpRatio: 0.5,
     nameKey: phaseSummon.skillNameKey,

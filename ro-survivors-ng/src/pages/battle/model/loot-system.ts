@@ -268,37 +268,44 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     }
   }
 
+  // 原作 main @636136 先完成所有裝備輪，再逐輪擲綠寶石。
+  const lootRolls = isBoss ? Math.max(1, monster.def.lootRolls ?? 1) : 1;
+
   // 3. 裝備掉落（QX + qi）
   if (!suppressSpecialLoot) {
     const gearTable = MONSTER_GEAR_DROPS[monster.defId] ?? [];
     const minQuality = isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0;
-    for (const entry of gearTable) {
-      const def = getEquipmentById(entry.id);
-      const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
-      const chance = gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * dropMult;
-      if (rng() < chance) {
-        const quality = rollQualityIndex(minQuality, input.discovery, easyMode, rng);
-        pushPickup('gear', (rng() - 0.5) * 70, 10 + rng() * 20, 0, {
-          itemId: entry.id,
-          quality,
-        });
-        if (isBoss) break;
+    for (let roll = 0; roll < lootRolls; roll++) {
+      for (const entry of gearTable) {
+        const def = getEquipmentById(entry.id);
+        const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
+        const chance = gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * dropMult;
+        if (rng() < chance) {
+          const quality = rollQualityIndex(minQuality, input.discovery, easyMode, rng);
+          pushPickup('gear', (rng() - 0.5) * 70, 10 + rng() * 20, 0, {
+            itemId: entry.id,
+            quality,
+          });
+          if (isBoss) break;
+        }
       }
     }
   }
 
   // 4. Tier 3 綠寶石掉落（每個頭目與小頭目，對齊 `main-B5fPZH1M.js` `dropJewel` `@639434`：`m_ = 1`、`Kl = 0.33`、`L5 = 3`、`fw.g`）
   if (!suppressSpecialLoot && isBoss && stageTier >= JEWEL_MIN_ITEM_TIER) {
-    const jewelChance = easyMode ? JEWEL_EASY_MODE_DROP_CHANCE : 1;
-    if (rng() < jewelChance) {
-      const statRoll = rng();
-      const minQuality = isMvp ? QUALITY_RARE : QUALITY_UNCOMMON;
-      const quality = Math.min(QUALITY_LEGENDARY, rollQualityIndex(minQuality, input.discovery, easyMode, rng)) as JewelQuality;
-      const greenStats = JEWEL_FIXED_STATS.g;
-      const stat = greenStats[Math.min(greenStats.length - 1, Math.floor(statRoll * greenStats.length))] ?? 'str';
-      const jewelKey = formatJewelKey({ color: 'g', what: stat, quality });
-      const offsetX = (((statRoll * 7) % 1) - 0.5) * 60;
-      pushPickup('jewel', offsetX, -10, 2, { jewelKey, quality });
+    for (let roll = 0; roll < lootRolls; roll++) {
+      const jewelChance = easyMode ? JEWEL_EASY_MODE_DROP_CHANCE : 1;
+      if (rng() < jewelChance) {
+        const statRoll = rng();
+        const minQuality = isMvp ? QUALITY_RARE : QUALITY_UNCOMMON;
+        const quality = Math.min(QUALITY_LEGENDARY, rollQualityIndex(minQuality, input.discovery, easyMode, rng)) as JewelQuality;
+        const greenStats = JEWEL_FIXED_STATS.g;
+        const stat = greenStats[Math.min(greenStats.length - 1, Math.floor(statRoll * greenStats.length))] ?? 'str';
+        const jewelKey = formatJewelKey({ color: 'g', what: stat, quality });
+        const offsetX = (((statRoll * 7) % 1) - 0.5) * 60;
+        pushPickup('jewel', offsetX, -10, 2, { jewelKey, quality });
+      }
     }
   }
 

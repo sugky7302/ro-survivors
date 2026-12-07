@@ -149,8 +149,8 @@ export const MONSTERS: readonly MonsterDef[] = [
   { id: "goblin_steamrider", name: "Goblin Steamrider", level: 35, hp: 370000.0, speed: 140, damage: 66, exp: 800, radius: 30, tier: "mini", scale: 1.4, sprite: "steam_goblin" },
   { id: "goblin_leader", name: "Goblin Leader", level: 36, hp: 1360000.0, speed: 115, damage: 70, exp: 900, radius: 28, tier: "mini", scale: 1.6 },
   { id: "goblin_king", name: "Goblin King", level: 37, hp: 2475000.0, speed: 110, damage: 94, exp: 1800, radius: 44, tier: "mvp", scale: 1.5, flee: { at: 0.1, line: "¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!" } },
-  // 原作 @2683596（無盡之塔版本）。原作另有 lootRolls: 3，目錄尚無此欄位。
-  { id: "goblin_king_t", name: "Goblin King", level: 40, hp: 10000000.0, speed: 110, damage: 100, exp: 2000, radius: 44, tier: "mvp", scale: 1.5, sprite: "goblin_king" },
+  // 原作 @2683596（無盡之塔版本）。
+  { id: "goblin_king_t", name: "Goblin King", level: 40, hp: 10000000.0, speed: 110, damage: 100, exp: 2000, radius: 44, tier: "mvp", scale: 1.5, sprite: "goblin_king", lootRolls: 3 },
 ];
 
 /** 怪物死亡音效（原作 dieSounds：sprite sheet `actions.die.sounds` 的第一個值）。 */

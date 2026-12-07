@@ -228,6 +228,12 @@ const BOSS_AREA_FX = {
   shadow_smoke: { color: 0x59334e, durationMs: 320 },
   blaze: { color: 0xff7045, durationMs: 1380 },
   blaze_cone: { color: 0xff7026, durationMs: 1220 },
+  blaze_line: { color: 0xff6f2f, durationMs: 870 },
+  wood: { color: 0xa97a4f, durationMs: 420 },
+  wood_line: { color: 0xa97a4f, durationMs: 960 },
+  peach: { color: 0xf6ac92, durationMs: 420 },
+  peach_line: { color: 0xf6ac92, durationMs: 800 },
+  flour: { color: 0xf6edd3, durationMs: 420 },
   charge: { color: 0xece4bc, durationMs: 980 },
   venom: { color: 0x84ce44, durationMs: 420 },
   shaman: { color: 0xc47aff, durationMs: 520 },
@@ -244,6 +250,7 @@ const BOSS_ZONE_COLORS: Readonly<Record<BattleBossZone['style'], number>> = {
   vortex: 0x79d4ff,
   fire: 0xff7328,
   web: 0xd8d6c5,
+  mochi: 0xfaf5e6,
 };
 
 /** 原作 Beta 0.6.8。頭目火區透明度只由火區本身的時間控制。 */
@@ -264,7 +271,7 @@ type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'
   readonly expiry?: ReturnType<typeof setTimeout>;
   readonly fixedOpacity: boolean;
 };
-type BossFlightEvent = Extract<BattleEvent, { type: 'boss_bubble' | 'boss_ember' }>;
+type BossFlightEvent = Extract<BattleEvent, { type: 'boss_bubble' | 'boss_ember' | 'boss_festival_projectile' }>;
 
 /**
  * 戰鬥 3D 場景：地圖、玩家紙娃娃、怪物、投射物、區域、掉落、紅圈預警、
@@ -1079,11 +1086,14 @@ export class BattleScene {
         }));
         this.placeBossArea(mesh, event.area, 2);
         this.addEffect(mesh, durationMs, event.style === 'blaze' || event.style === 'blaze_cone');
-      } else if (event.type === 'boss_bubble' || event.type === 'boss_ember') {
+      } else if (event.type === 'boss_bubble' || event.type === 'boss_ember' || event.type === 'boss_festival_projectile') {
         const ember = event.type === 'boss_ember';
+        const color = event.type === 'boss_festival_projectile'
+          ? (event.style === 'peach' ? 0xf6ac92 : 0xfaf5e6)
+          : ember ? 0xff8a32 : 0x91deff;
         const geometry = new THREE.SphereGeometry(event.radius, 8, 6);
         const material = new THREE.MeshBasicMaterial({
-          color: ember ? 0xff8a32 : 0x91deff, opacity: ember ? 0.85 : 0.45, transparent: true, depthWrite: false,
+          color, opacity: 'monsterId' in event ? 0.85 : 0.45, transparent: true, depthWrite: false,
         });
         const mesh = new THREE.Mesh(geometry, material);
         this.addEffect(mesh, undefined, ember);
@@ -1132,7 +1142,7 @@ export class BattleScene {
       const { event } = flight;
       flight.ageMs += dtMs;
       const progress = flight.ageMs / event.durationMs;
-      const sourceGone = event.type === 'boss_ember' && !state.monsters.some((monster) => monster.id === event.monsterId);
+      const sourceGone = 'monsterId' in event && !state.monsters.some((monster) => monster.id === event.monsterId);
       if (progress >= 1 || sourceGone) {
         this.removeEffect(mesh);
         this.bossFlights.delete(mesh);
@@ -1141,8 +1151,9 @@ export class BattleScene {
         const y = event.y + (event.targetY - event.y) * progress;
         const lift = event.type === 'boss_ember'
           ? event.height * (1 - progress)
-          : event.radius + 14 + Math.sin(Math.PI * progress) * event.radius;
+          : event.radius + 14 + Math.sin(Math.PI * progress) * ('height' in event ? event.height : event.radius);
         mesh.position.set(x, (this.terrain?.heightAt(x, y) ?? 0) + lift, y);
+        if (event.type === 'boss_festival_projectile') mesh.rotation.z = flight.ageMs * event.spin;
       }
     }
   }

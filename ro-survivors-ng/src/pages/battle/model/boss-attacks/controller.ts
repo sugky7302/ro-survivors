@@ -51,6 +51,7 @@ type Motion = {
   readonly start: number;
   readonly end: number;
   readonly kind: 'jump' | 'dash';
+  readonly jumpHeight?: number;
   readonly source?: RuntimeMonster;
 };
 
@@ -140,7 +141,7 @@ function advanceMotion(monster: RuntimeMonster, brain: Brain, bounds: BattleMapB
   const point = motion.kind === 'jump' ? next : sweepDash(bounds, monster, next);
   monster.x = point.x;
   monster.y = point.y;
-  brain.elevation = motion.kind === 'jump' && progress < 1 ? Math.sin(Math.PI * progress) * 110 : 0;
+  brain.elevation = motion.kind === 'jump' && progress < 1 ? Math.sin(Math.PI * progress) * (motion.jumpHeight ?? 110) : 0;
   if (progress === 1) brain.motion = undefined;
 }
 
@@ -507,6 +508,14 @@ export class BossAttackController {
       liveAim: () => host.target(),
       healthRatio: () => monster.hp / monster.maxHp,
       maxHp: () => monster.maxHp,
+      baseRadius: () => monster.def.radius,
+      groupPeer: () => {
+        const group = monster.def.group;
+        if (!group) return undefined;
+        const peer = host.geffen?.enemies.find((ally) =>
+          ally !== monster && !ally.dead && ally.tier !== 'normal' && ally.def.group === group);
+        return peer && (() => ({ x: peer.x, y: peer.y }));
+      },
       face: (point) => {
         if (point.x !== monster.x) monster.facingX = point.x > monster.x ? 1 : -1;
       },
@@ -651,8 +660,8 @@ export class BossAttackController {
           });
         });
       },
-      move: (from, to, delayMs, durationMs, kind) => {
-        brain.motion = { from, to, start: at + delayMs, end: at + delayMs + durationMs, kind };
+      move: (from, to, delayMs, durationMs, kind, jumpHeight) => {
+        brain.motion = { from, to, start: at + delayMs, end: at + delayMs + durationMs, kind, jumpHeight };
       },
       fade: (from, to, durationMs) => { brain.fade = { start: at, durationMs, from, to }; },
       blinkNearTarget: (minRadius, maxRadius, attempts) => {
@@ -705,6 +714,10 @@ export class BossAttackController {
       bubble: (from, to, radius, durationMs) => {
         host.emit({ type: 'boss_bubble', ...from, targetX: to.x, targetY: to.y, radius, durationMs });
       },
+      festivalProjectile: (from, to, radius, durationMs, height, style, spin) => host.emit({
+        type: 'boss_festival_projectile', monsterId: monster.id,
+        ...from, targetX: to.x, targetY: to.y, radius, durationMs, height, style, spin,
+      }),
       ember: (target, offset, height, radius) => host.emit({
         type: 'boss_ember', monsterId: monster.id, x: target.x + offset.x, y: target.y + offset.y,
         targetX: target.x, targetY: target.y, height, radius, durationMs: 520,

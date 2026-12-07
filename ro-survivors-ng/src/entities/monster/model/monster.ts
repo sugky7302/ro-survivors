@@ -23,6 +23,8 @@ export interface MonsterDef {
   readonly exp: number;
   readonly radius: number;
   readonly tier: MonsterTier;
+  /** 頭目裝備與寶石的獨立擲骰輪數。預設 1。 */
+  readonly lootRolls?: number;
   /** 顯示縮放。 */
   readonly scale?: number;
   /** 使用的精靈圖（缺省為自身 id）。 */

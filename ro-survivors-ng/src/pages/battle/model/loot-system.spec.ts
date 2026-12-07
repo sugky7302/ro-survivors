@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import type { MonsterTier } from '@entities/monster';
+import { getMonster, type MonsterTier } from '@entities/monster';
 
 import { CARD_DROP_RATE_BOSS, CARD_DROP_RATE_MOB } from './battle-constants';
+import { createMulberry32 } from './deterministic-rng';
 import { MONSTER_CARD_DROPS } from './data/battle-tables.data';
 import { rollMonsterDeathDrops, updatePickups, type PickupUpdateHost, type RuntimePickup } from './loot-system';
 import type { RuntimeMonster } from './wave-spawner';
@@ -84,6 +85,40 @@ describe('rollMonsterDeathDrops 卡片掉落（原作 Co.killEnemy）', () => {
       rng: () => 0,
     });
     expect(res.pickups.filter((p) => p.kind === 'card')).toHaveLength(0);
+  });
+});
+
+describe('頭目裝備與寶石擲骰輪數', () => {
+  it('王座 Goblin King 有三次裝備判定，每輪最多一件，三輪均掉綠寶石', () => {
+    const def = getMonster('goblin_king_t')!;
+    const boss = { ...monster(def.id, def.tier), def };
+    const { pickups } = rolls({ monster: boss, stageTier: 3, rng: createMulberry32(28) });
+    expect(pickups.filter((pickup) => pickup.kind === 'gear').map((pickup) => pickup.itemId))
+      .toEqual([2265, 2265, 2235]);
+    expect(pickups.filter((pickup) => pickup.kind === 'jewel')).toHaveLength(3);
+    expect(pickups.filter((pickup) => pickup.kind === 'gem')).toHaveLength(12);
+  });
+
+  it('三輪頭目在 Tier 2 仍擲三輪裝備，競技場則抑制指定掉落', () => {
+    const def = getMonster('goblin_king_t')!;
+    const boss = { ...monster(def.id, def.tier), def };
+    const local = rolls({ monster: boss, stageTier: 2, rng: createMulberry32(28) });
+    expect(local.pickups.filter((pickup) => pickup.kind === 'gear')).toHaveLength(3);
+    expect(local.pickups.filter((pickup) => pickup.kind === 'jewel')).toHaveLength(0);
+
+    const arena = rolls({ monster: boss, isArena: true, stageTier: 3, rng: createMulberry32(28) });
+    expect(arena.pickups.map((pickup) => pickup.kind)).toEqual([...Array(12).fill('gem'), 'meat', 'zeny']);
+  });
+
+  it('未設定 lootRolls 的頭目保留單輪掉落與 RNG 順序', () => {
+    const def = getMonster('goblin_king')!;
+    const boss = { ...monster(def.id, def.tier), def };
+    const { pickups } = rolls({ monster: boss, stageTier: 3, rng: createMulberry32(28) });
+    expect(pickups.filter((pickup) => ['gear', 'jewel'].includes(pickup.kind))
+      .map(({ kind, itemId, jewelKey, quality }) => ({ kind, itemId, jewelKey, quality })))
+      .toEqual([
+        { kind: 'jewel', itemId: undefined, jewelKey: 'g.agi.2', quality: 2 },
+      ]);
   });
 });
 
