@@ -9,8 +9,10 @@ import {
   MONSTER_SIZES,
   RACE_LABEL_KEYS,
   SIZE_LABEL_KEYS,
+  getOriginalElementResistance,
+  getOriginalElementWeaknesses,
 } from './monster-attributes';
-import { getMonsterAttributes } from './monster-rules';
+import { getMonsterAttributes, getOriginalMonsterAttributes } from './monster-rules';
 
 describe('怪物屬性、種族與體型資料完整性（擴充內容 E1）', () => {
   it('monsters.data.ts 的全部怪物皆具備合法的屬性、等級（1–4）、種族、體型與來源說明', () => {
@@ -86,5 +88,48 @@ describe('怪物屬性、種族與體型資料完整性（擴充內容 E1）', (
     expect(ELEMENT_LABEL_KEYS.ghost).toBe('Fantasma');
     expect(RACE_LABEL_KEYS.demihuman).toBe('Semihumano');
     expect(SIZE_LABEL_KEYS.large).toBe('Grande');
+  });
+
+  it('非擴充模式 getOriginalMonsterAttributes 忽略原作 jr 未收錄的 ink_snake／ink_serpent 並支援 _t 後綴繼承', () => {
+    expect(getMonsterAttributes('ink_snake')).toMatchObject({ element: 'ghost', inOriginalJr: false });
+    expect(getMonsterAttributes('ink_serpent')).toMatchObject({ element: 'ghost', inOriginalJr: false });
+    expect(getOriginalMonsterAttributes('ink_snake')).toBeUndefined();
+    expect(getOriginalMonsterAttributes('ink_serpent')).toBeUndefined();
+    expect(getOriginalMonsterAttributes('ink_snake_t')).toBeUndefined();
+
+    // wooden_golem 原作 jr 為 neutral
+    expect(getOriginalMonsterAttributes('wooden_golem')).toMatchObject({
+      element: 'neutral', race: 'plant', size: 'large',
+    });
+
+    // 原作 _t 後綴繼承規則（例如 goblin_1_t -> goblin_1）
+    expect(getOriginalMonsterAttributes('goblin_1_t')).toEqual(getOriginalMonsterAttributes('goblin_1'));
+    expect(getOriginalMonsterAttributes('goblin_archer_t')).toEqual(getOriginalMonsterAttributes('goblin_archer'));
+    expect(getOriginalMonsterAttributes('poring_t')).toEqual(getOriginalMonsterAttributes('poring'));
+    expect(getOriginalMonsterAttributes('unknown_monster_t')).toBeUndefined();
+  });
+
+  it('原作簡化弱點（n8）與同屬性抗性（o8）查詢符合原作規則', () => {
+    expect(getOriginalElementWeaknesses('fire')).toEqual(['water']);
+    expect(getOriginalElementWeaknesses('earth')).toEqual(['fire']);
+    expect(getOriginalElementWeaknesses('wind')).toEqual(['earth']);
+    expect(getOriginalElementWeaknesses('water')).toEqual(['wind']);
+    expect(getOriginalElementWeaknesses('shadow')).toEqual(['holy']);
+    expect(getOriginalElementWeaknesses('undead')).toEqual(['holy']);
+    expect(getOriginalElementWeaknesses('ghost')).toEqual(['ghost']);
+    expect(getOriginalElementWeaknesses('neutral')).toEqual([]);
+    expect(getOriginalElementWeaknesses('poison')).toEqual([]);
+    expect(getOriginalElementWeaknesses('holy')).toEqual([]);
+
+    expect(getOriginalElementResistance('water')).toBe('water');
+    expect(getOriginalElementResistance('fire')).toBe('fire');
+    expect(getOriginalElementResistance('earth')).toBe('earth');
+    expect(getOriginalElementResistance('wind')).toBe('wind');
+    expect(getOriginalElementResistance('holy')).toBe('holy');
+    expect(getOriginalElementResistance('neutral')).toBeNull();
+    expect(getOriginalElementResistance('poison')).toBeNull();
+    expect(getOriginalElementResistance('shadow')).toBeNull();
+    expect(getOriginalElementResistance('ghost')).toBeNull();
+    expect(getOriginalElementResistance('undead')).toBeNull();
   });
 });

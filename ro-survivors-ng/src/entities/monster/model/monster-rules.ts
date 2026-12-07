@@ -16,9 +16,28 @@ export function getMonster(id: string): MonsterDef | undefined {
   return MONSTERS.find((monster) => monster.id === id);
 }
 
-/** 依怪物 id 查詢其 RO 屬性、屬性等級（1–4）、種族與體型。 */
+/** 依怪物 id 查詢其 RO 屬性、屬性等級（1–4）、種族與體型（含擴充內容收錄之全部怪物）。 */
 export function getMonsterAttributes(monsterId: string): MonsterAttributes | undefined {
   return MONSTER_ATTRIBUTES[monsterId];
+}
+
+/**
+ * 依怪物 id 查詢原作 `jr` 表的屬性、種族與體型（非擴充模式用）。
+ * - 原作 `jr` 未收錄者（`ink_snake`、`ink_serpent`）回傳 `undefined`。
+ * - 支援原作 `_t` 後綴繼承（`main-B5fPZH1M.js` `@468210`：`jr[`${a}_t`] ??= jr[a]`）。
+ */
+export function getOriginalMonsterAttributes(monsterId: string): MonsterAttributes | undefined {
+  const direct = MONSTER_ATTRIBUTES[monsterId];
+  if (direct) {
+    return direct.inOriginalJr === false ? undefined : direct;
+  }
+  if (monsterId.endsWith('_t')) {
+    const base = MONSTER_ATTRIBUTES[monsterId.slice(0, -2)];
+    if (base && base.inOriginalJr !== false) {
+      return base;
+    }
+  }
+  return undefined;
 }
 
 /** 是否為 Boss（mini 或 MVP）。 */

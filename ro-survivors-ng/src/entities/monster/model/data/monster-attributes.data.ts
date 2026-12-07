@@ -33,8 +33,11 @@ function custom(
   race: MonsterRace,
   size: MonsterSize,
   source: string,
+  inOriginalJr = true,
 ): MonsterAttributes {
-  return { element, elementLevel, race, size, source, custom: true };
+  return inOriginalJr
+    ? { element, elementLevel, race, size, source, custom: true }
+    : { element, elementLevel, race, size, source, custom: true, inOriginalJr: false };
 }
 
 export const MONSTER_ATTRIBUTES: Readonly<Record<string, MonsterAttributes>> = {
@@ -156,8 +159,23 @@ export const MONSTER_ATTRIBUTES: Readonly<Record<string, MonsterAttributes>> = {
   rice_cake_boy: ro('neutral', 1, 'formless', 'small'),
   spring_rabbit: ro('earth', 2, 'brute', 'medium'),
   bacsojin: ro('water', 2, 'demihuman', 'large', 'RO Classic + original jr (Water Lv2; Renewal changed to Wind Lv3)'),
-  ink_snake: custom('ghost', 1, 'brute', 'small', 'RO Survivors custom summon (Dark Snake Lord / Bacsojin ink serpent; inherits dark_snake_lord ghost/brute, small fuse unit)'),
-  ink_serpent: custom('ghost', 2, 'brute', 'large', 'RO Survivors custom summon (Dark Snake Lord larger ink serpent; inherits dark_snake_lord ghost/brute, scale 2.6 large)'),
+  // 原作 jr 未收錄 ink_snake、ink_serpent：非擴充模式不套用屬性相剋也不在選關顯示屬性。
+  ink_snake: custom(
+    'ghost',
+    1,
+    'brute',
+    'small',
+    'RO Survivors custom summon (Dark Snake Lord / Bacsojin ink serpent; inherits dark_snake_lord ghost/brute, small fuse unit)',
+    false,
+  ),
+  ink_serpent: custom(
+    'ghost',
+    2,
+    'brute',
+    'large',
+    'RO Survivors custom summon (Dark Snake Lord larger ink serpent; inherits dark_snake_lord ghost/brute, scale 2.6 large)',
+    false,
+  ),
   dark_snake_lord: ro('ghost', 3, 'brute', 'large'),
 
   // ===== 普隆德拉城堡劇情 (Prontera Castle Story) =====

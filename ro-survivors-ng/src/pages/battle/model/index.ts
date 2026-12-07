@@ -92,12 +92,10 @@ export type {
 } from './data/skill-specs.data';
 export {
   MONSTER_CARD_DROPS,
-  MONSTER_ELEMENTS,
   MONSTER_GEAR_DROPS,
   RUN_ITEM_SPECS,
 } from './data/battle-tables.data';
 export type {
-  MonsterElementInfo,
   MonsterGearDropEntry,
   RunItemSpec,
   RunItemStatRatio,

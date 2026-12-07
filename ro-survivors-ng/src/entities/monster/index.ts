@@ -1,4 +1,15 @@
-export { ELITE_MULTIPLIERS, eliteMonsterHp, getMonster, getMonsterAttributes, isBoss, isMini, isMvp, monstersByTier, scaledMonsterHp } from './model/monster-rules';
+export {
+  ELITE_MULTIPLIERS,
+  eliteMonsterHp,
+  getMonster,
+  getMonsterAttributes,
+  getOriginalMonsterAttributes,
+  isBoss,
+  isMini,
+  isMvp,
+  monstersByTier,
+  scaledMonsterHp,
+} from './model/monster-rules';
 export {
   FUSE_HIT_MARGIN,
   FUSE_PIXELS_PER_METER,
@@ -34,8 +45,12 @@ export {
   MONSTER_ELEMENTS,
   MONSTER_RACES,
   MONSTER_SIZES,
+  ORIGINAL_ELEMENT_SELF_RESIST,
+  ORIGINAL_ELEMENT_STRENGTHS,
   RACE_LABEL_KEYS,
   SIZE_LABEL_KEYS,
+  getOriginalElementResistance,
+  getOriginalElementWeaknesses,
 } from './model/monster-attributes';
 export type {
   ElementLevel,

@@ -250,3 +250,90 @@ it('E2 出發保存 bank 與 easy，並清除低階關卡隱藏的 Tier 3 詞綴
     stageId: 'prontera', difficulty: expect.objectContaining({ bank: 1, easy: 1, bossUp: 0, count: 2.5 }),
   }));
 });
+
+it('選關怪物說明顯示弱點、抗性、HP、遠程、不會移動，並依原作規則處理無弱點／無抗性／_t 與非 jr 怪物', async () => {
+  const { fixture, root, click } = setup();
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('zh-TW');
+  fixture.detectChanges();
+
+  const tagTexts = () =>
+    Array.from(root.querySelectorAll('.stg-monster-detail .stg-tags span'), (el) => el.textContent?.trim() ?? '');
+
+  // Mandragora：地屬性、遠程且不會移動
+  click('.stg-mobs button[aria-label="Mandragora"]');
+  expect(tagTexts()).toEqual([
+    '種族: 植物',
+    '屬性: 地',
+    '大小: 中型',
+    '弱點: 火',
+    '抗性: 地',
+    'HP 160',
+    '遠程',
+    '不會移動',
+  ]);
+
+  // 切換至西文與英文驗證語系鍵
+  await i18n.setLocale('es');
+  fixture.detectChanges();
+  expect(tagTexts()).toContain('Débil a: Fuego');
+  expect(tagTexts()).toContain('Resiste: Tierra');
+  expect(tagTexts()).toContain('A distancia');
+  expect(tagTexts()).toContain('No se mueve');
+
+  await i18n.setLocale('en');
+  fixture.detectChanges();
+  expect(tagTexts()).toContain('Weak to: Fire');
+  expect(tagTexts()).toContain('Resists: Earth');
+  expect(tagTexts()).toContain('Ranged');
+  expect(tagTexts()).toContain('Does not move');
+
+  await i18n.setLocale('zh-TW');
+  fixture.detectChanges();
+
+  // Lunatic：無屬性（無弱點與抗性）、可移動近戰
+  click('.stg-mobs button[aria-label="Lunatic"]');
+  expect(tagTexts()).toContain('屬性: 無屬性');
+  expect(tagTexts().some((t) => t.startsWith('弱點:'))).toBe(false);
+  expect(tagTexts().some((t) => t.startsWith('抗性:'))).toBe(false);
+  expect(tagTexts()).not.toContain('遠程');
+  expect(tagTexts()).not.toContain('不會移動');
+
+  // Sewer — Thief Bug Egg：不會移動但非遠程，且暗屬性弱點為神聖、無同屬性抗性
+  click('[data-stage="sewer"]');
+  click('.stg-mobs button[aria-label="Thief Bug Egg"]');
+  expect(tagTexts()).toContain('弱點: 神聖');
+  expect(tagTexts().some((t) => t.startsWith('抗性:'))).toBe(false);
+  expect(tagTexts()).toContain('不會移動');
+  expect(tagTexts()).not.toContain('遠程');
+
+  // Payon Cave — Archer Skeleton：不死屬性（弱點神聖、無同屬性抗性）且為遠程
+  click('[data-stage="payon_cave"]');
+  click('.stg-mobs button[aria-label="Archer Skeleton"]');
+  expect(tagTexts()).toContain('弱點: 神聖');
+  expect(tagTexts().some((t) => t.startsWith('抗性:'))).toBe(false);
+  expect(tagTexts()).toContain('遠程');
+  expect(tagTexts()).not.toContain('不會移動');
+
+  // Payon — Angeling：聖屬性（無弱點、抗性神聖）
+  click('[data-stage="payon"]');
+  const angelingBtn = Array.from(root.querySelectorAll<HTMLButtonElement>('.stg-bosses .stg-boss')).find((b) =>
+    b.textContent?.includes('Angeling'),
+  )!;
+  angelingBtn.click();
+  fixture.detectChanges();
+  expect(tagTexts().some((t) => t.startsWith('弱點:'))).toBe(false);
+  expect(tagTexts()).toContain('抗性: 神聖');
+
+  // Goblin Throne — goblin_1_t：透過 @entities/monster _t 繼承取得風屬性（弱點地、抗性風）
+  click('[data-stage="goblin_throne"]');
+  click('.stg-mobs button[aria-label="Goblin"]');
+  expect(tagTexts()).toContain('屬性: 風');
+  expect(tagTexts()).toContain('弱點: 地');
+  expect(tagTexts()).toContain('抗性: 風');
+
+  // 非擴充模式下原作 jr 未收錄的 ink_snake 不顯示種族／屬性／體型／弱點／抗性，只顯示 HP
+  (fixture.componentInstance as unknown as { selectMonster(id: string): void }).selectMonster('ink_snake');
+  fixture.detectChanges();
+  expect(tagTexts()).toEqual([expect.stringMatching(/^HP /)]);
+});

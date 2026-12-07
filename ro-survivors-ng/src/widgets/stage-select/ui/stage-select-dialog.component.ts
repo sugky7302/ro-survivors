@@ -20,7 +20,15 @@ import type { Character } from '@entities/character';
 import { clearTier3Modifiers, DEFAULT_DIFFICULTY, TIER3_MODIFIER_MIN_STAGE_TIER, type DifficultyConfig } from '@entities/difficulty';
 import { getCardArtworkId, getCardById } from '@entities/card';
 import { getEquipmentById } from '@entities/item';
-import { getMonster } from '@entities/monster';
+import {
+  ELEMENT_LABEL_KEYS,
+  RACE_LABEL_KEYS,
+  SIZE_LABEL_KEYS,
+  getMonster,
+  getOriginalElementResistance,
+  getOriginalElementWeaknesses,
+  getOriginalMonsterAttributes,
+} from '@entities/monster';
 import {
   STAGES,
   STAGE_ENCOUNTERS,
@@ -52,16 +60,6 @@ interface StageRowVm {
   readonly unlock: StageUnlockStatus;
   readonly isNew: boolean;
 }
-
-const RACES: Readonly<Record<string, string>> = {
-  formless: 'Amorfo', undead: 'No muerto', brute: 'Bestia', plant: 'Planta', insect: 'Insecto',
-  fish: 'Pez', demon: 'Demonio', demihuman: 'Semihumano', angel: 'Ángel', dragon: 'Dragón',
-};
-const ELEMENTS: Readonly<Record<string, string>> = {
-  neutral: 'Neutro', water: 'Agua', earth: 'Tierra', fire: 'Fuego', wind: 'Viento', poison: 'Veneno',
-  holy: 'Sagrado', shadow: 'Sombra', ghost: 'Fantasma', undead: 'No muerto',
-};
-const SIZES: Readonly<Record<string, string>> = { small: 'Pequeño', medium: 'Mediano', large: 'Grande' };
 
 function stageLoot(id: string) {
   const encounter = STAGE_ENCOUNTERS[id];
@@ -183,13 +181,33 @@ export class StageSelectDialogComponent {
   protected readonly selectedMonster = computed(() => {
     const id = this.selectedMonsterId();
     if (!id) return null;
-    const encounter = STAGE_ENCOUNTERS[id];
-    const attributes = [
-      { label: 'Raza', value: RACES[encounter?.race ?? ''] },
-      { label: 'Elemento', value: ELEMENTS[encounter?.element ?? ''] },
-      { label: 'Tamaño', value: SIZES[encounter?.size ?? ''] },
-    ].filter(({ value }) => value !== undefined);
-    return { id, definition: this.monsterDefinition(id), attributes, loot: stageLoot(id) };
+    const definition = this.monsterDefinition(id);
+    const attrs = getOriginalMonsterAttributes(id);
+    const weaknesses = attrs ? getOriginalElementWeaknesses(attrs.element) : [];
+    const resistance = attrs ? getOriginalElementResistance(attrs.element) : null;
+    const t = (key: string) => this.i18n.translate(key);
+    const tags: string[] = [];
+    if (attrs) {
+      tags.push(`${t('Raza')}: ${t(RACE_LABEL_KEYS[attrs.race])}`);
+      tags.push(`${t('Elemento')}: ${t(ELEMENT_LABEL_KEYS[attrs.element])}`);
+      tags.push(`${t('Tamaño')}: ${t(SIZE_LABEL_KEYS[attrs.size])}`);
+      if (weaknesses.length > 0) {
+        tags.push(`${t('Débil a')}: ${weaknesses.map((el) => t(ELEMENT_LABEL_KEYS[el])).join(', ')}`);
+      }
+      if (resistance) {
+        tags.push(`${t('Resiste')}: ${t(ELEMENT_LABEL_KEYS[resistance])}`);
+      }
+    }
+    if (definition) {
+      tags.push(`HP ${definition.hp.toLocaleString(t('es-ES'))}`);
+      if ('ranged' in definition && definition.ranged) {
+        tags.push(t('A distancia'));
+      }
+      if ('speed' in definition && !definition.speed) {
+        tags.push(t('No se mueve'));
+      }
+    }
+    return { id, definition, tags, loot: stageLoot(id) };
   });
 
   protected selectMonster(id: string): void {

@@ -38,7 +38,7 @@ export type MonsterRace = (typeof MONSTER_RACES)[number];
 export const MONSTER_SIZES = ['small', 'medium', 'large'] as const;
 export type MonsterSize = (typeof MONSTER_SIZES)[number];
 
-/** 怪物的擴充屬性、種族、體型與來源紀錄（獨立於原作 `MonsterDef`）。 */
+/** 怪物的屬性、種族、體型與來源紀錄（獨立於原作 `MonsterDef`，作為全專案唯一資料來源）。 */
 export interface MonsterAttributes {
   readonly element: MonsterElement;
   readonly elementLevel: ElementLevel;
@@ -48,6 +48,61 @@ export interface MonsterAttributes {
   readonly source: string;
   /** 是否為原作 RO Survivors 自創變體（官方 RO 資料庫無對應原怪）。 */
   readonly custom?: boolean;
+  /**
+   * 是否存在於原作 `main-B5fPZH1M.js` `jr` 表（預設 `true`）。
+   * 原作 `jr` 未收錄者（`ink_snake`、`ink_serpent`）標記為 `false`：
+   * 非擴充模式下戰鬥屬性倍率維持 `1`、選關介面不顯示種族／屬性／體型。
+   */
+  readonly inOriginalJr?: boolean;
+}
+
+/**
+ * 原作簡化屬性克制對照表（`main-B5fPZH1M.js` `@468282` `vv`）。
+ * 攻擊屬性對列表中的防禦屬性造成 `1.5×` 傷害。
+ */
+export const ORIGINAL_ELEMENT_STRENGTHS: Readonly<Partial<Record<MonsterElement, readonly MonsterElement[]>>> = {
+  water: ['fire'],
+  fire: ['earth'],
+  earth: ['wind'],
+  wind: ['water'],
+  holy: ['shadow', 'undead'],
+  ghost: ['ghost'],
+};
+
+/**
+ * 原作簡化同屬性抗性清單（`main-B5fPZH1M.js` `@468388` `yA`）。
+ * 此五種屬性攻擊同屬性目標時傷害為 `0.75×`。
+ */
+export const ORIGINAL_ELEMENT_SELF_RESIST: readonly MonsterElement[] = [
+  'water',
+  'fire',
+  'earth',
+  'wind',
+  'holy',
+];
+
+/**
+ * 查詢原作簡化規則下克制指定防禦屬性的攻擊屬性清單（`main-B5fPZH1M.js` `@468680` `n8`）。
+ */
+export function getOriginalElementWeaknesses(defenseElement: MonsterElement): readonly MonsterElement[] {
+  const result: MonsterElement[] = [];
+  for (const [attackElement, targets] of Object.entries(ORIGINAL_ELEMENT_STRENGTHS) as [
+    MonsterElement,
+    readonly MonsterElement[],
+  ][]) {
+    if (targets.includes(defenseElement)) {
+      result.push(attackElement);
+    }
+  }
+  return result;
+}
+
+/**
+ * 查詢原作簡化規則下指定防禦屬性所抵抗的同屬性（`main-B5fPZH1M.js` `@468747` `o8`）。
+ * 僅水、火、地、風、聖回傳自身屬性；其餘屬性回傳 `null`。
+ */
+export function getOriginalElementResistance(defenseElement: MonsterElement): MonsterElement | null {
+  return ORIGINAL_ELEMENT_SELF_RESIST.includes(defenseElement) ? defenseElement : null;
 }
 
 /**

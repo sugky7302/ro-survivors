@@ -50,6 +50,7 @@
   overflow: auto;
   padding: 2px;
 }
+.stg-tags { flex-wrap: wrap; }
 .stg-boss, .stg-mob, .stg-loot {
   display: flex;
   align-items: center;

@@ -7,6 +7,7 @@
  * - `Co.updateEnemies()` 異常狀態與 0.5 秒 DoT 結算（中毒、燃燒、流血、暈眩、冰凍、石化、緩速、標記）
  */
 
+import { getOriginalMonsterAttributes } from '@entities/monster';
 import {
   BLEED_DURATION_SEC,
   BOSS_BASIC_SCALED_JOBS,
@@ -23,7 +24,6 @@ import {
   elementalMultiplier,
 } from './battle-constants';
 import type { BattleMonsterStatuses, BattlePlayerStats } from './battle-state';
-import { MONSTER_ELEMENTS } from './data/battle-tables.data';
 import type { ActiveSkillSpec, SkillHitFlags } from './data/skill-specs.data';
 import type { BattleDerivedPower } from './player-init';
 
@@ -375,7 +375,7 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   }
 
   // 對不死／Boss 加成
-  const monsterInfo = MONSTER_ELEMENTS[params.monsterDefId];
+  const monsterInfo = getOriginalMonsterAttributes(params.monsterDefId);
   const isUndead = monsterInfo?.race === 'undead' || monsterInfo?.element === 'undead';
   if (isUndead || params.monsterIsBoss) {
     mult *= stats.bossUndeadMult;

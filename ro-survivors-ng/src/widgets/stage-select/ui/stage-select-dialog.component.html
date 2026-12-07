@@ -82,9 +82,9 @@
               }
             </div>
           </div>
-          @if (mob.attributes.length) {
+          @if (mob.tags.length) {
             <div class="stg-tags">
-              @for (attr of mob.attributes; track attr.label) { <span>{{ attr.label | translate }} · {{ attr.value | translate }}</span> }
+              @for (tag of mob.tags; track $index) { <span>{{ tag }}</span> }
             </div>
           }
           <h4>{{ 'Puede soltar' | translate }}</h4>
