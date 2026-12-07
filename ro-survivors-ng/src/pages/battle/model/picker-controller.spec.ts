@@ -6,7 +6,7 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { PerkId } from '@entities/achievement';
 
 import { createBattleSimulator } from './battle-simulator';
-import { canBanishUpgrade, canRerollCard } from './picker-system';
+import { canBanishUpgrade, canRerollCard, pickerChoiceFlags } from './picker-system';
 
 function initSim(perks: readonly PerkId[] = ['reroll', 'banish', 'focus', 'reroll_card', 'banish_up']) {
   const sim = createBattleSimulator();
@@ -120,5 +120,23 @@ describe('續戰舊快照相容與自動技能範圍', () => {
     (sim as unknown as { phase: string }).phase = 'picker';
     sim.setAutoSelectSkills(true);
     expect(sim.getState().phase).toBe('picker');
+  });
+});
+
+describe('pickerChoiceFlags／noBanUpgrade（原作 canRerollCard/canBanishUpgrade/rollTower）', () => {
+  it('新卡不可重抽／放逐，noBanUp 為 false', () => {
+    const flags = pickerChoiceFlags({ id: 'x', kind: 'new_skill', targetId: 'bash', rarity: 0, titleKey: 'x', descriptionKey: 'x', icon: '' });
+    expect(flags).toEqual({ canReroll: false, canBanishUpgrade: false, noBanUp: false });
+  });
+
+  it('可重抽／放逐的強化卡（有 aspect 且非傳奇）', () => {
+    const flags = pickerChoiceFlags({ id: 'x', kind: 'upgrade_skill', targetId: 'bash', rarity: 1, aspect: 'dmg', titleKey: 'x', descriptionKey: 'x', icon: '' }, { id: 'bash', mods: { dmg: 0, cd: 0 } as never });
+    expect(flags.canReroll).toBe(true);
+    expect(flags.canBanishUpgrade).toBe(true);
+  });
+
+  it('傳奇（rarity>=4）不可放逐強化', () => {
+    const flags = pickerChoiceFlags({ id: 'x', kind: 'upgrade_skill', targetId: 'bash', rarity: 4, aspect: 'dmg', titleKey: 'x', descriptionKey: 'x', icon: '' }, { id: 'bash', mods: { dmg: 0 } as never });
+    expect(flags.canBanishUpgrade).toBe(false);
   });
 });

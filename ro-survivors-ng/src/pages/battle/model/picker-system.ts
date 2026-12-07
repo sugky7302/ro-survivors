@@ -17,11 +17,13 @@ import type {
   BattlePickerState,
   BattleRunItemSlotEntry,
   BattleRunItemSlotId,
+  BattleSkillModDelta,
+  BattleSkillSlotState,
 } from './battle-state';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
 import { rollQualityIndex } from './loot-system';
-import { type RuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
+import { getSkillAspectRemaining, type RuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
 
 export interface LevelPickerRollContext {
   readonly jobId: string;
@@ -355,4 +357,28 @@ export function canRerollCard(choice: BattlePickerChoice): boolean {
 /** 原作 canBanishUpgrade：非新卡、有強化且稀有度低於傳奇。 */
 export function canBanishUpgrade(choice: BattlePickerChoice): boolean {
   return choice.kind !== 'new_skill' && choice.kind !== 'heal' && choice.aspect !== undefined && choice.rarity < 4;
+}
+
+/** 原作 noBanUp：該技能只剩唯一可用強化（rollTower 無其他同稀有度強化）。 */
+export function noBanUpgrade(slotId: string, mods: BattleSkillModDelta): boolean {
+  const spec = ACTIVE_SKILL_SPECS[slotId];
+  if (!spec) return false;
+  const candidates: readonly (keyof BattleSkillModDelta)[] = (spec.aspects.length > 0 ? spec.aspects : ['dmg', 'cd']) as readonly (keyof BattleSkillModDelta)[];
+  let available = 0;
+  for (const aspect of candidates) {
+    if (getSkillAspectRemaining({ id: slotId, mods }, spec, aspect) > 1e-9) available += 1;
+  }
+  return available <= 1;
+}
+
+/** 每張卡的單卡重抽／放逐旗標（供頁面 pickerView 使用）。 */
+export function pickerChoiceFlags(
+  choice: BattlePickerChoice,
+  slot?: Pick<BattleSkillSlotState, 'id' | 'mods'>,
+): { readonly canReroll: boolean; readonly canBanishUpgrade: boolean; readonly noBanUp: boolean } {
+  return {
+    canReroll: canRerollCard(choice),
+    canBanishUpgrade: canBanishUpgrade(choice),
+    noBanUp: choice.kind === 'upgrade_skill' && slot ? noBanUpgrade(slot.id, slot.mods) : false,
+  };
 }

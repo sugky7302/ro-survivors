@@ -124,8 +124,12 @@ export {
 } from './loot-system';
 export type { RuntimePickup } from './loot-system';
 export {
+  canBanishUpgrade,
+  canRerollCard,
   createFallbackHealChoice,
   createPickerState,
+  noBanUpgrade,
+  pickerChoiceFlags,
   rollChestChoices,
   rollLevelUpChoices,
 } from './picker-system';

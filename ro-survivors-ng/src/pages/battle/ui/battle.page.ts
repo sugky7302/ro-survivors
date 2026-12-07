@@ -72,6 +72,7 @@ import {
   chestCostFormula,
   createBattleSimulator,
   getActiveSkillSpec,
+  pickerChoiceFlags,
   towerContinueQueryParams,
   towerHudScoreText,
   type BattleEndlessState,
@@ -207,7 +208,9 @@ export function bindBattleSceneTranslator(
             [picker]="p"
             (choose)="choosePicker($event)"
             (reroll)="rerollPicker()"
+            (rerollCard)="rerollCardPicker($event)"
             (banish)="banishPicker($event)"
+            (banishUpgrade)="banishUpgradePicker($event)"
             (focus)="focusPicker($event)"
             (autoSelectSkills)="autoSelectSkills()"
           />
@@ -1133,21 +1136,26 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const player = this.state?.player;
     const manifest = this.manifest;
     const translateFn = (text: string): string => this.translate.translate(text);
-    const choices = p.choices.map((choice) => ({
-      id: choice.id,
-      titleKey: choice.titleKey,
-      descriptionKey: choice.descriptionKey,
-      descriptionArgs: choice.descriptionArgs,
-      icon: choice.targetId.startsWith('atk_') && player?.weaponItemId && manifest
-        ? (resolveManifestItemIconUrl(manifest, player.weaponItemId) ?? choice.icon)
-        : this.pickerIcon(choice.icon),
-      badgeKey: choice.badgeKey,
-      freshKey: choice.freshKey,
-      subKey: choice.subKey,
-      lines: choice.lines?.map((line) => FU(line.part, () => [line.current, line.base], 'projSpeed', '', translateFn)),
-      rarity: choice.rarity,
-      focused: choice.focused,
-    }));
+    const choices = p.choices.map((choice) => {
+      const skill = choice.kind === 'upgrade_skill' ? player?.skills.find((s) => s.id === choice.targetId) : undefined;
+      const flags = pickerChoiceFlags(choice, skill);
+      return {
+        id: choice.id,
+        titleKey: choice.titleKey,
+        descriptionKey: choice.descriptionKey,
+        descriptionArgs: choice.descriptionArgs,
+        icon: choice.targetId.startsWith('atk_') && player?.weaponItemId && manifest
+          ? (resolveManifestItemIconUrl(manifest, player.weaponItemId) ?? choice.icon)
+          : this.pickerIcon(choice.icon),
+        badgeKey: choice.badgeKey,
+        freshKey: choice.freshKey,
+        subKey: choice.subKey,
+        lines: choice.lines?.map((line) => FU(line.part, () => [line.current, line.base], 'projSpeed', '', translateFn)),
+        rarity: choice.rarity,
+        focused: choice.focused,
+        ...flags,
+      };
+    });
 
     // 欄位狀態（原作 pickerView：普攻放 basic，其餘已學技能依本局欄位順序放 learned）
     let skillSlots: PickerView['skillSlots'];
@@ -1283,6 +1291,18 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected banishPicker(index: number): void {
     if (!this.simulator) return;
     this.state = this.simulator.banishPickerOption(index);
+    this.picker.set(this.state.pendingPicker);
+  }
+
+  protected rerollCardPicker(index: number): void {
+    if (!this.simulator) return;
+    this.state = this.simulator.rerollCard(index);
+    this.picker.set(this.state.pendingPicker);
+  }
+
+  protected banishUpgradePicker(index: number): void {
+    if (!this.simulator) return;
+    this.state = this.simulator.banishUpgrade(index);
     this.picker.set(this.state.pendingPicker);
   }
 

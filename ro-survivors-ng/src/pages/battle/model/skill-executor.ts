@@ -370,8 +370,8 @@ function skillPulseRoom(skillId: string): number {
 }
 
 /** 計算技能單一升級維度之剩餘可升量（對齊 `countLeft()` 與 `targetCardCap()`）。 */
-function getSkillAspectRemaining(
-  slot: RuntimeSkillSlot,
+export function getSkillAspectRemaining(
+  slot: Pick<RuntimeSkillSlot, 'id' | 'mods'>,
   spec: ActiveSkillSpec,
   aspect: keyof BattleSkillModDelta,
 ): number {
