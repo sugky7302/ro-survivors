@@ -11,7 +11,7 @@
 }
 
 .pk-inner {
-  --pk-scale: calc(var(--pk-viewport-scale, 1) * var(--ui, 1));
+  --pk-scale: var(--ui, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -257,10 +257,10 @@
 
 .pk-act:disabled small { background: #9aa6c4; }
 
-@media (min-width: 1280px) and (min-height: 760px) and (pointer: fine) { .pk-inner { --pk-viewport-scale: 1.15; } }
-@media (min-width: 1600px) and (min-height: 880px) and (pointer: fine) { .pk-inner { --pk-viewport-scale: 1.35; } }
-@media (min-width: 2200px) and (min-height: 1200px) and (pointer: fine) { .pk-inner { --pk-viewport-scale: 1.55; } }
-@media (min-width: 2800px) and (min-height: 1500px) and (pointer: fine) { .pk-inner { --pk-viewport-scale: 1.85; } }
+/* 原作只有一層縮放：`#picker .pk-inner{zoom:var(--ui)}`（main-hOcO6pzu.css @81243），
+   `--ui` 由 tokens.css 的 `html:not(.touch)` 斷點提供（@41866）。
+   這裡原本又加了 `--pk-viewport-scale` 的 1.15/1.35/1.55/1.85 斷點，兩者相乘（1280×800 時 1.15×1.15=1.32），
+   卡片被放大約 15%，矮視窗就超出畫面下緣；因此移除這四條重複斷點。 */
 
 @media (max-width: 720px) and (orientation: portrait) {
   #pk-title { font-size: 24px; }
@@ -285,14 +285,26 @@
   .pk-card:has(.pk-art) { grid-template-columns: 46px minmax(0, 1fr); }
   .pk-art { width: 46px; height: 46px; }
   .pk-art img { width: 32px; height: 32px; }
+  /* 原作 @93321 同一段：`#picker #lu-sockets small{display:none}`、`.pk-name{fs-md}`、`.pk-lines{margin-top:2px;padding-top:4px;gap:2px}`、`.pk-badge{fs-xs;top:-9px;padding:1px 10px}`。 */
+  #lu-sockets small { display: none; }
+  .pk-name { font-size: var(--fs-md); }
+  .pk-lines { margin-top: 2px; padding-top: 4px; gap: 2px; }
+  .pk-badge { font-size: var(--fs-xs); top: -9px; padding: 1px 10px; }
 }
 
+/* 原作 main-hOcO6pzu.css @93811 `@media(max-height:500px)and (orientation:landscape)`。 */
 @media (max-height: 500px) and (orientation: landscape) {
-  .pk-inner { gap: 6px; padding-block: 8px; }
+  .pk-inner { gap: 6px; padding: 8px 0; }
   #pk-title { font-size: 20px; }
-  #pk-cards { gap: 16px; padding: 16px 12px; }
+  #lu-sockets { display: none; }
+  #pk-cards { gap: 16px; padding: 16px 12px; flex-wrap: nowrap; }
   .pk-slot { width: min(190px, calc((100vw - 60px) / var(--pk-scale) / var(--n) - 16px)); }
-  .pk-card { min-height: 0; padding: 18px 10px 10px; }
+  .pk-card { min-height: 0; padding: 18px 10px 10px; gap: 2px; }
   .pk-art { width: 56px; height: 56px; }
   .pk-art img { width: 36px; height: 36px; }
+  .pk-name { font-size: var(--fs-lg); }
+  .pk-lines { margin-top: 4px; padding-top: 6px; gap: 3px; }
+  .pk-lines li { font-size: var(--fs-sm); }
+  #pk-hint { display: none; }
+  #pk-bar { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
 }

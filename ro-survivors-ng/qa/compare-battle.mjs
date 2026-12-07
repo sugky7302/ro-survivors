@@ -48,6 +48,7 @@ function parseArgs(argv) {
   let ngUrl = process.env.QA_NG_URL ?? '';
   let selectedProfiles = new Set(['desktop-zh', 'mobile-zh']);
   let selectedScreens = new Set(ALL_SCREENS);
+  let sizeOverride = null;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -60,9 +61,13 @@ function parseArgs(argv) {
       selectedProfiles = new Set(argv[++i].split(',').map((s) => s.trim()).filter(Boolean));
     } else if (arg === '--screens' && argv[i + 1]) {
       selectedScreens = new Set(argv[++i].split(',').map((s) => s.trim()).filter(Boolean));
+    } else if (arg === '--size' && argv[i + 1]) {
+      const m = /^(\d+)x(\d+)$/.exec(argv[++i]);
+      if (!m) throw new Error('--size 格式：<寬>x<高>，例如 1216x650');
+      sizeOverride = { width: Number(m[1]), height: Number(m[2]) };
     } else if (arg === '--help' || arg === '-h') {
       console.log(
-        '用法：node qa/compare-battle.mjs [--dist <建置目錄>] [--out <輸出目錄>] [--profiles desktop-zh,mobile-zh] [--screens 30-battle-summary]',
+        '用法：node qa/compare-battle.mjs [--dist <建置目錄>] [--out <輸出目錄>] [--profiles desktop-zh,mobile-zh] [--screens 30-battle-summary] [--size 1216x650]',
       );
       process.exit(0);
     }
@@ -75,6 +80,9 @@ function parseArgs(argv) {
   const screens = new Set(ALL_SCREENS.filter((s) => selectedScreens.has(s)));
   if (screens.size === 0) {
     throw new Error(`找不到指定的 screen，可用值：${ALL_SCREENS.join(', ')}`);
+  }
+  if (sizeOverride) {
+    for (const p of profiles) { p.width = sizeOverride.width; p.height = sizeOverride.height; }
   }
   return { outDir, distDir, savePath, origUrl, ngUrl, profiles, screens };
 }
@@ -502,6 +510,7 @@ async function captureOriginalBattle(origUrl, profile, savePath, screens) {
         await cdp.wait('#picker:not(.hidden) .pk-card', { timeoutMs: 15_000, label: '[原作] 升級選卡 #picker' });
         await cdp.wait(300);
         await snap('28-battle-levelup');
+        console.log(`  [ORIG ${profile.id}] picker: ${JSON.stringify(await measurePicker(cdp))}`);
       });
     }
 
@@ -738,6 +747,7 @@ async function captureAngularBattle(ngUrl, profile, savePath, screens) {
         await cdp.wait('level-up-picker .pk-card', { timeoutMs: 15_000, label: '[新版] 升級選卡' });
         await cdp.wait(300);
         await snap('28-battle-levelup');
+        console.log(`  [NG   ${profile.id}] picker: ${JSON.stringify(await measurePicker(cdp))}`);
       });
     }
 
@@ -847,6 +857,41 @@ async function measureBattlePlayerPixels(cdp, hidePlayer, windowBox) {
     if (!hit) return { hit: 0 };
     return { hit, x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
   }, withSprite.toString('base64'), withoutSprite.toString('base64'), win);
+}
+
+
+/** 量測升級選單幾何（原作 `#picker` / 新版 `level-up-picker`）。 */
+async function measurePicker(cdp) {
+  if (process.env.QA_PK_EXTRA_LINES) {
+    await cdp.evaluate((n) => {
+      for (const list of document.querySelectorAll('.pk-lines')) {
+        for (let i = 0; i < n; i++) {
+          const li = document.createElement('li');
+          li.textContent = 'Nv ' + (i + 2) + ': +2% daño de la skill (línea extra de prueba)';
+          list.appendChild(li);
+        }
+      }
+    }, Number(process.env.QA_PK_EXTRA_LINES));
+    await cdp.wait(200);
+  }
+  return cdp.evaluate(() => {
+    const q = (s) => document.querySelector(s);
+    const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), bottom: Math.round(b.bottom) }; };
+    const cs = (el, p) => (el ? getComputedStyle(el)[p] : null);
+    const inner = q('.pk-inner');
+    return {
+      viewport: { w: window.innerWidth, h: window.innerHeight },
+      ui: getComputedStyle(document.documentElement).getPropertyValue('--ui').trim(),
+      inner: r(inner), innerZoom: cs(inner, 'zoom'), innerMaxH: cs(inner, 'maxHeight'), innerOverflowY: cs(inner, 'overflowY'),
+      scrollH: inner ? inner.scrollHeight : null, clientH: inner ? inner.clientHeight : null,
+      cards: r(q('#pk-cards')), cardsGap: cs(q('#pk-cards'), 'gap'), cardsPad: cs(q('#pk-cards'), 'padding'),
+      slot: r(q('.pk-slot')), slotW: cs(q('.pk-slot'), 'width'),
+      card: r(q('.pk-card')), cardMinH: cs(q('.pk-card'), 'minHeight'),
+      title: r(q('#pk-title')), titleFs: cs(q('#pk-title'), 'fontSize'),
+      hint: r(q('#pk-hint')),
+      count: document.querySelectorAll('.pk-card').length,
+    };
+  });
 }
 
 async function run() {
