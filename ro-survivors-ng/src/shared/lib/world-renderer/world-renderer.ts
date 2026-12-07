@@ -1,11 +1,16 @@
 import * as THREE from 'three';
 import { CAMERA_LIMITS, clampPitch, clampZoom, wrapAngle, type CameraState } from './camera';
 
+const CONTEXT_RELOAD_DELAY_MS = 3000;
+const CONTEXT_RELOAD_KEY = 'ro-survivors.gl-reload';
+
 export interface WorldRendererOptions {
-  /** context 遺失後的重建冷卻，毫秒。預設 30000，避免重建迴圈。 */
+  /** 自動重載頁面的冷卻，毫秒。預設 30000。 */
   recoverCooldownMs?: number;
   onContextLost?: () => void;
   onContextRestored?: () => void;
+  /** 可注入重載操作，測試時不必重新載入瀏覽器。 */
+  reloadPage?: () => void;
   /** 建立 WebGLRenderer。測試可注入假的渲染器，不需要真正的 WebGL context。 */
   createRenderer?: (canvas: HTMLCanvasElement) => THREE.WebGLRenderer;
 }
@@ -19,16 +24,16 @@ function createWebGLRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
  * 負責場景、相機、畫面尺寸與 WebGL context 遺失復原。
  */
 export class WorldRenderer {
-  private renderer: THREE.WebGLRenderer;
+  private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera: THREE.PerspectiveCamera;
   private readonly recoverCooldownMs: number;
   private readonly onContextLost?: () => void;
   private readonly onContextRestored?: () => void;
-  private readonly createRenderer: (canvas: HTMLCanvasElement) => THREE.WebGLRenderer;
+  private readonly reloadPage: () => void;
 
   private contextLost = false;
-  private lastRecoverAt = 0;
+  private reloadTimer: ReturnType<typeof setTimeout> | undefined;
   private width = 1;
   private height = 1;
   private disposed = false;
@@ -40,13 +45,14 @@ export class WorldRenderer {
     this.recoverCooldownMs = options.recoverCooldownMs ?? 30000;
     this.onContextLost = options.onContextLost;
     this.onContextRestored = options.onContextRestored;
-    this.createRenderer = options.createRenderer ?? createWebGLRenderer;
-    this.renderer = this.createRenderer(canvas);
+    this.reloadPage = options.reloadPage ?? (() => this.canvas.ownerDocument.defaultView?.location.reload());
+    this.renderer = (options.createRenderer ?? createWebGLRenderer)(canvas);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setClearColor(0x68794f);
     this.camera = new THREE.PerspectiveCamera(45, 1, 4, 30000);
     canvas.addEventListener('webglcontextlost', this.handleContextLost, false);
     canvas.addEventListener('webglcontextrestored', this.handleContextRestored, false);
+    canvas.ownerDocument.addEventListener('visibilitychange', this.scheduleReload);
   }
 
   get sceneRef(): THREE.Scene {
@@ -94,6 +100,8 @@ export class WorldRenderer {
     this.disposed = true;
     this.canvas.removeEventListener('webglcontextlost', this.handleContextLost, false);
     this.canvas.removeEventListener('webglcontextrestored', this.handleContextRestored, false);
+    this.canvas.ownerDocument.removeEventListener('visibilitychange', this.scheduleReload);
+    clearTimeout(this.reloadTimer);
     this.renderer.dispose();
   }
 
@@ -105,24 +113,41 @@ export class WorldRenderer {
 
   private handleContextLost = (event: Event): void => {
     event.preventDefault();
+    if (this.contextLost) return;
     this.contextLost = true;
     this.onContextLost?.();
+    this.scheduleReload();
   };
 
   private handleContextRestored = (): void => {
-    const now = performance.now();
-    if (now - this.lastRecoverAt < this.recoverCooldownMs) return;
-    this.lastRecoverAt = now;
-    this.rebuildRenderer();
+    if (!this.contextLost) return;
+    clearTimeout(this.reloadTimer);
+    // Three.js 在自己的 restored 監聽器重建 GL 資源。這裡保留原場景及 renderer。
     this.contextLost = false;
+    this.applySize();
     this.onContextRestored?.();
   };
 
-  private rebuildRenderer(): void {
-    this.renderer.dispose();
-    this.renderer = this.createRenderer(this.canvas);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    this.renderer.setClearColor(0x68794f);
-    this.applySize();
-  }
+  /** 原作 DV：頁面可見且 3 秒未復原時，才使用重載作為備援。 */
+  private scheduleReload = (): void => {
+    clearTimeout(this.reloadTimer);
+    const document = this.canvas.ownerDocument;
+    if (this.disposed || !this.contextLost || document.hidden) return;
+    this.reloadTimer = setTimeout(() => {
+      if (!this.canvas.isConnected || document.hidden || !this.contextLost) return;
+      const view = document.defaultView;
+      if (!view) return;
+      try {
+        const storage = view.sessionStorage;
+        const previous = Number(storage.getItem(CONTEXT_RELOAD_KEY));
+        const now = Date.now();
+        storage.setItem(CONTEXT_RELOAD_KEY, String(now));
+        if (previous > 0 && now - previous < this.recoverCooldownMs) return;
+      } catch {
+        // 無法保存冷卻時繼續等待瀏覽器復原，避免每次重載都重新觸發。
+        return;
+      }
+      this.reloadPage();
+    }, CONTEXT_RELOAD_DELAY_MS);
+  };
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GameLoop } from './game-loop';
 import type { GameLoopOptions } from './types';
 
@@ -69,6 +69,80 @@ describe('GameLoop', () => {
     loop.advance(1000);
     expect(updates.length).toBe(3);
     loop.stop();
+  });
+
+  it('即時套用 FPS 上限，固定步進與未限速時相同', () => {
+    const capped = makeLoop();
+    const uncapped = makeLoop();
+    capped.loop.start();
+    uncapped.loop.start();
+    capped.loop.setFpsLimit(30);
+    for (let i = 0; i <= 120; i++) {
+      const timestamp = i * 1000 / 120;
+      capped.loop.advance(timestamp);
+      uncapped.loop.advance(timestamp);
+    }
+    expect(capped.renders).toHaveLength(31);
+    expect(uncapped.renders).toHaveLength(121);
+    expect(capped.updates).toHaveLength(uncapped.updates.length);
+
+    capped.loop.setFpsLimit(60);
+    for (let i = 121; i <= 132; i++) capped.loop.advance(i * 1000 / 120);
+    expect(capped.renders).toHaveLength(37);
+    capped.loop.setFpsLimit(0);
+    capped.loop.advance(1110);
+    capped.loop.advance(1120);
+    expect(capped.renders).toHaveLength(39);
+    capped.loop.stop();
+    uncapped.loop.stop();
+  });
+
+  it('分頁隱藏時取消待執行的 rAF，回前景只排一幀且不補跑背景時間', () => {
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextId = 0;
+    const updates = vi.fn();
+    const loop = new GameLoop({
+      fixedStepMs: 16,
+      requestFrame: (frame) => {
+        frames.set(++nextId, frame);
+        return nextId;
+      },
+      cancelFrame: (id) => { frames.delete(id); },
+      onUpdate: updates,
+    });
+    const frameAt = (time: number) => {
+      const [id, frame] = [...frames.entries()][0];
+      frames.delete(id);
+      frame(time);
+    };
+
+    try {
+      loop.start();
+      frameAt(0);
+      frameAt(16);
+      expect(updates).toHaveBeenCalledTimes(1);
+      expect(frames.size).toBe(1);
+
+      hidden.mockReturnValue(true);
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(frames.size).toBe(0);
+      hidden.mockReturnValue(false);
+      document.dispatchEvent(new Event('visibilitychange'));
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(frames.size).toBe(1);
+      frameAt(2000);
+      expect(updates).toHaveBeenCalledTimes(1);
+      frameAt(2016);
+      expect(updates).toHaveBeenCalledTimes(2);
+
+      loop.stop();
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(frames.size).toBe(0);
+    } finally {
+      loop.stop();
+      hidden.mockRestore();
+    }
   });
 
   it('遊戲迴圈不觸發 Angular change detection，僅以 requestFrame 驅動', () => {

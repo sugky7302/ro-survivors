@@ -18,6 +18,8 @@ export class GameLoop {
 
   private accumulatorMs = 0;
   private lastTime: number | null = null;
+  private lastRenderTime: number | null = null;
+  private renderIntervalMs = 0;
   private elapsedMs = 0;
   private frameId: number | null = null;
   private _running = false;
@@ -48,18 +50,19 @@ export class GameLoop {
     this._running = true;
     this._paused = false;
     this.lastTime = null;
-    this.frameId = this.requestFrame(this.frame);
+    this.lastRenderTime = null;
+    globalThis.document?.addEventListener('visibilitychange', this.handleVisibility);
+    this.scheduleFrame();
   }
 
   stop(): void {
     if (!this._running && this.frameId === null) return;
     this._running = false;
     this._paused = false;
-    if (this.frameId !== null) {
-      this.cancelFrame(this.frameId);
-      this.frameId = null;
-    }
+    globalThis.document?.removeEventListener('visibilitychange', this.handleVisibility);
+    this.cancelScheduledFrame();
     this.lastTime = null;
+    this.lastRenderTime = null;
     this.accumulatorMs = 0;
   }
 
@@ -70,6 +73,15 @@ export class GameLoop {
   resume(): void {
     this._paused = false;
     this.lastTime = null;
+    this.lastRenderTime = null;
+  }
+
+  /** 立即更新渲染上限。0 代表不限速。固定步進不受渲染頻率影響。 */
+  setFpsLimit(fps: number): void {
+    const intervalMs = Number.isFinite(fps) && fps > 0 ? 1000 / fps : 0;
+    if (this.renderIntervalMs === intervalMs) return;
+    this.renderIntervalMs = intervalMs;
+    this.lastRenderTime = null;
   }
 
   /** 以指定時間戳推進一幀；供測試或自訂驅動使用。 */
@@ -92,14 +104,40 @@ export class GameLoop {
     for (let i = 0; i < acc.fixedSteps; i += 1) {
       this.options.onUpdate?.(state());
     }
-    this.options.onRender?.(state());
+    const sinceRender = timestampMs - (this.lastRenderTime ?? timestampMs);
+    if (!this.renderIntervalMs || this.lastRenderTime === null || sinceRender + 1e-6 >= this.renderIntervalMs) {
+      if (!this.renderIntervalMs || this.lastRenderTime === null) {
+        this.lastRenderTime = timestampMs;
+      } else {
+        // 原作 Ticker 保留幀間餘數，避免時間戳的小數誤差累積成降速。
+        this.lastRenderTime += Math.floor((sinceRender + 1e-6) / this.renderIntervalMs) * this.renderIntervalMs;
+      }
+      this.options.onRender?.(state());
+    }
   }
 
+  private scheduleFrame(): void {
+    if (!this._running || this.frameId !== null || globalThis.document?.hidden) return;
+    this.frameId = this.requestFrame(this.frame);
+  }
+
+  private cancelScheduledFrame(): void {
+    if (this.frameId === null) return;
+    this.cancelFrame(this.frameId);
+    this.frameId = null;
+  }
+
+  private handleVisibility = (): void => {
+    this.lastTime = null;
+    this.lastRenderTime = null;
+    if (globalThis.document?.hidden) this.cancelScheduledFrame();
+    else this.scheduleFrame();
+  };
+
   private frame: FrameRequestCallback = (time) => {
-    if (!this._running) return;
+    this.frameId = null;
+    if (!this._running || globalThis.document?.hidden) return;
     this.advance(time);
-    if (this._running) {
-      this.frameId = this.requestFrame(this.frame);
-    }
+    this.scheduleFrame();
   };
 }
