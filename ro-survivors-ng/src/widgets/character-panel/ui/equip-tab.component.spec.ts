@@ -134,3 +134,27 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(root.querySelector('.cmp-sec.up, .cmp-sec.down')).toBeTruthy();
   });
 });
+
+describe('ro-equip-tab 插槽與 GS', () => {
+  it('武器欄顯示插槽 ◇◇／◆◇ 與 GS 分數', () => {
+    const { fixture } = setup();
+    const root: HTMLElement = fixture.nativeElement;
+    const slots = [...root.querySelectorAll('.equip-slot')] as HTMLElement[];
+    const weapon = slots.find((el) => el.dataset['slot'] === 'weapon');
+    expect(weapon).toBeTruthy();
+    expect(weapon!.querySelector('.cards')?.textContent).toBe('◆◇'); // 1 插卡、1 空
+    expect(weapon!.querySelector('.slot-gs')?.textContent?.trim()).toMatch(/^\d+$/);
+    expect(weapon!.querySelector('.slot-side')).toBeTruthy();
+  });
+
+  it('空欄位不顯示 GS 與插槽', () => {
+    const { fixture } = setup();
+    const root: HTMLElement = fixture.nativeElement;
+    const slots = [...root.querySelectorAll('.equip-slot')] as HTMLElement[];
+    const empty = slots.find((el) => el.dataset['slot'] === 'armor');
+    expect(empty).toBeTruthy();
+    expect(empty!.querySelector('.slot-side')).toBeNull();
+    expect(empty!.querySelector('.slot-gs')).toBeNull();
+    expect(empty!.querySelector('.cards')).toBeNull();
+  });
+});

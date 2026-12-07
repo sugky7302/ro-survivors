@@ -805,7 +805,7 @@ async function captureAngular(ngUrl, profile, savePath) {
         await cdp.wait(300);
         await snap(shotName);
       }
-      await cdp.click('ro-character-panel .ro-window-close');
+      await cdp.click('ro-character-panel .cp-foot button');
       await cdp.wait('dialog.town-dialog[open]', { hidden: true, timeoutMs: 8000 });
     });
 

@@ -411,3 +411,14 @@ describe('CharacterPanelComponent', () => {
     expect(root.querySelectorAll<HTMLElement>('.cp-header .points-pill')[1].textContent).not.toBe(talentPillBefore);
   });
 });
+
+describe('CharacterPanel 版面（原作全畫面、無 ×、返回鈕置中）', () => {
+  it('無右上角關閉鈕，返回鈕在頁尾', () => {
+    const { fixture } = createFixture();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.ro-window-close')).toBeNull();
+    const foot = root.querySelector('.cp-foot');
+    expect(foot).toBeTruthy();
+    expect(foot!.textContent).toContain('Volver a Prontera');
+  });
+});

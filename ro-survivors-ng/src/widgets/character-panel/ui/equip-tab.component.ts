@@ -86,6 +86,7 @@ interface SlotCardVm {
   readonly score: number;
   readonly filledCards: number;
   readonly maxCards: number;
+  readonly socketText: string;
 }
 
 interface CandidateGearVm {
@@ -134,7 +135,12 @@ interface CardSlotVm {
               }
             </span>
             @if (slot.gear) {
-              <span class="slot-gs">{{ slot.score }}</span>
+              <span class="slot-side">
+                @if (slot.socketText) {
+                  <span class="cards">{{ slot.socketText }}</span>
+                }
+                <span class="slot-gs">{{ slot.score }}</span>
+              </span>
             }
           </button>
         }
@@ -177,7 +183,12 @@ interface CardSlotVm {
               }
             </span>
             @if (slot.gear) {
-              <span class="slot-gs">{{ slot.score }}</span>
+              <span class="slot-side">
+                @if (slot.socketText) {
+                  <span class="cards">{{ slot.socketText }}</span>
+                }
+                <span class="slot-gs">{{ slot.score }}</span>
+              </span>
             }
           </button>
         }
@@ -419,6 +430,21 @@ interface CardSlotVm {
       color: var(--ro-muted);
     }
 
+    .slot-side {
+      margin-left: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+      flex: none;
+    }
+
+    .equip-slot .cards {
+      color: #b04ab0;
+      font-size: var(--fs-sm);
+      white-space: nowrap;
+    }
+
     .slot-gs {
       font-size: var(--fs-xs);
       font-weight: 900;
@@ -426,6 +452,12 @@ interface CardSlotVm {
       padding: 1px 6px;
       border-radius: 8px;
       background: var(--ro-panel-2);
+    }
+
+    .slot-gs::before {
+      content: 'GS ';
+      font-weight: 700;
+      color: var(--ro-muted);
     }
 
     .equip-center {
@@ -775,8 +807,11 @@ export class EquipTabComponent {
         score: 0,
         filledCards: 0,
         maxCards: 0,
+        socketText: '',
       };
     }
+    const filledCards = gear.cards.filter((c) => c !== null).length;
+    const maxCards = getCardSlotCount(gear.itemId, gear.quality ?? 0);
     return {
       id: slotId,
       labelKey: SLOT_LABELS_ES[slotId],
@@ -785,8 +820,9 @@ export class EquipTabComponent {
       iconUrl: manifest ? resolveManifestItemIconUrl(manifest, gear.itemId) : null,
       rarityCls: getRarityByIndex(gear.quality ?? 0).cls,
       score: computeGearInstanceScore(gear, char.job),
-      filledCards: gear.cards.filter((c) => c !== null).length,
-      maxCards: getCardSlotCount(gear.itemId, gear.quality ?? 0),
+      filledCards,
+      maxCards,
+      socketText: maxCards > 0 ? '◆'.repeat(filledCards) + '◇'.repeat(maxCards - filledCards) : '',
     };
   }
 

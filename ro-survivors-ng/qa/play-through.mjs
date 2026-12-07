@@ -448,7 +448,7 @@ async function run() {
     await cdp.wait('dialog.town-dialog[open] ro-character-panel', { timeoutMs: 10_000 });
     await cdp.wait(250);
     await checkpoint(cdp, outDir, 12, 'character-panel');
-    await cdp.click('ro-character-panel .ro-window-close');
+    await cdp.click('ro-character-panel .cp-foot button');
     await cdp.wait('dialog.town-dialog[open]', { hidden: true, timeoutMs: 10_000 });
     await cdp.wait(150);
 

@@ -116,7 +116,7 @@ import { TalentsTabComponent } from './talents-tab.component';
       class="panel-window"
       [class.cp-fixed-actions]="activeTab() === 'stats' || activeTab() === 'talents'"
       [windowTitle]="panelTitle()"
-      [closable]="true"
+      [closable]="false"
       [closeLabel]="'Cerrar' | translate"
       (closed)="closed.emit()"
     >
