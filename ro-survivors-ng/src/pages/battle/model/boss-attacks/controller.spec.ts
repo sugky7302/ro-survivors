@@ -17,13 +17,14 @@ function setup(defId: string, seed: number, tier?: MonsterTier, gcdMultiplier = 
   controller.reset(seed);
   let distance = 0;
   let hasTarget = true;
+  let events: BattleEvent[] = [];
 
   return {
     boss,
     setDistance: (next: number) => { distance = next; },
     setTarget: (next: boolean) => { hasTarget = next; },
     tick(nowMs: number) {
-      const events: BattleEvent[] = [];
+      events = [];
       const locked = controller.update(boss, {
         nowMs, bounds, gcdMultiplier, cadence: 1, allowSummons: true, endless: false,
         target: () => hasTarget ? { x: boss.x - distance, y: boss.y } : undefined,
@@ -34,7 +35,7 @@ function setup(defId: string, seed: number, tier?: MonsterTier, gcdMultiplier = 
       });
       return {
         casts: events.flatMap((event) => event.type === 'boss_cast' ? [event.nameKey] : []),
-        events,
+        shakes: events.filter((event) => event.type === 'shake'),
         locked,
         warnings: controller.view(boss, nowMs)?.bossTelegraphs ?? [],
       };
@@ -109,6 +110,36 @@ describe('頭目招式排程', () => {
     const second = fight.tick(5500).casts;
     expect([...first, ...second].sort()).toEqual(['¡A formar!', '¡Arqueros, a mí!'].sort());
     expect(fight.tick(6000).casts).toEqual([]);
+  });
+
+  it('Baphomet 的 Embestida 只有第一個塵土落點震動', () => {
+    const fight = setup('baphomet', 4);
+    fight.setDistance(500);
+
+    const cast = fight.tick(3000);
+    expect(cast.casts).toEqual(['Embestida']);
+    expect(cast.shakes).toEqual([]);
+    expect(fight.tick(4000).shakes).toEqual([]);
+    // 預警結束後，衝刺跨過第一個塵土落點（280 ms 的 1/6）才震動。
+    expect(fight.tick(4046).shakes).toEqual([]);
+    expect(fight.tick(4047).shakes).toEqual([
+      { type: 'shake', durationMs: 200, magnitude: 3.375 },
+    ]);
+    expect(fight.tick(4280).shakes).toEqual([]);
+  });
+
+  it('Baphomet 的 Terremoto 在 1700 ms 預警結束時震動', () => {
+    const fight = setup('baphomet', 0);
+    fight.setDistance(120);
+
+    const cast = fight.tick(3000);
+    expect(cast.casts).toEqual(['Terremoto']);
+    expect(cast.shakes).toEqual([]);
+    expect(fight.tick(4699).shakes).toEqual([]);
+    expect(fight.tick(4700).shakes).toEqual([
+      { type: 'shake', durationMs: 200, magnitude: 7 },
+    ]);
+    expect(fight.tick(5000).shakes).toEqual([]);
   });
 
   it('相同種子產生相同的選招與落點', () => {

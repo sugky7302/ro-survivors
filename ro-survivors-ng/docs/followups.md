@@ -4,7 +4,8 @@
 
 | 項目 | 來源 | 負責 |
 |---|---|---|
-| 頭目專屬招式分段：原作 69 處 `shake()` 中有 46 處沒有對應的觸發點，因為新版缺少這些頭目招式分段（例如 Kraken 渦流與十字水浪、Golden Thief Bug 金殼爆發與金幣棋盤、Wooden Golem 地震與倒木、Bacsojin 湖面攻擊、Goblin Leader 鉤爪與捕網、Moonlight 鐘罩、Evil Snake Lord 召喚儀式）。完整清單、所在函式與參數見 `docs/boss/shake-calls.md`。逐一比對頭目 PLAN 後，照原作補上招式與震動。 | `wave105-t28` 報告 | battle、boss |
+| 劇情過場的震動分段。High Orc 對決的受擊演出（`main @518854`），以及精銳戰的首段衝擊、隕石和末段攻擊（`main @525147`、`@525902`）。 | `docs/boss/shake-calls.md` 第 157 批稽核 | battle、story |
+| 玩家技能的震動分段。拖曳投射物與 Arrow Repel 渦流的終段結算、基礎 Vending 落地與爆炸、Bash 的 slam、基礎 Retreat 的落地射擊、Arcane Shot 的 Convergencia elemental 爆發。 | `docs/boss/shake-calls.md` 第 157 批稽核 | battle、skill |
 | 屬性相剋表的待確認格：念對不死 Lv4 採 175%（部分轉載為 150%），需以 roidv.com 的實表核對。 | `wave119-t26` 報告 | entities/monster |
 | 百科內容版面（續）：第 155 批補回「裝備與精煉」開頭的掉落與帳號共用說明，略去單機版不用的掉落上限句。兩邊各有 7 段，詞綴表與精煉表各有 6 列及 10 列。兩張表的文字一致。仍有響應式尺寸差異，見第 155 批桌面與手機的量測。「廣場」少 1 張卡片，因單機版未提供原作的信差。「怎麼玩」保留 4 個章節捷徑。原作的純線上章節維持省略。 | 第 155 批逐章量測與截圖 | wiki |
 | 百科細部樣式：wave155 截圖中，原作內文的數字與關鍵詞加粗（例如「25–45 ATK」「10%」「×2」），新版沒有加粗；原作內文區右側有捲軸，新版沒有。 | `wave155` t24 截圖 | wiki |
