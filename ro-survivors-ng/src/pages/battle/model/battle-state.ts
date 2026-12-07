@@ -252,7 +252,7 @@ export type BattleBossArea = Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius'> &
 
 export type BattleBossAttackTelegraph = BattleBossArea & BattleAttackTelegraph & { readonly id: number };
 
-export type BattleBossAreaFx = 'wave' | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash';
+export type BattleBossAreaFx = 'wave' | 'wave_cone' | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash' | 'dark' | 'shadow_smoke';
 
 export interface BattleBossZone extends Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius' | 'totalMs' | 'remainingMs'> {
   readonly id: number;
@@ -282,6 +282,7 @@ export interface BattleMonsterState {
   readonly exp: number;
   readonly hitFlashMs: number;
   readonly attackCooldownMs: number;
+  readonly rangedAttackAnimMs?: number;
   readonly telegraph?: BattleAttackTelegraph;
   readonly bossTelegraphs?: readonly BattleBossAttackTelegraph[];
   readonly bossZones?: readonly BattleBossZone[];
@@ -583,6 +584,7 @@ export type BattleEvent =
       readonly radius: number;
       readonly fx: string;
       readonly strKey?: string;
+      readonly sprite?: string;
       readonly angle?: number;
       readonly durationMs?: number;
       readonly targetX?: number;

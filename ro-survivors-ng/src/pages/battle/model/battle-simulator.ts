@@ -815,6 +815,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           this.hurtPlayer(damage, monster, false);
         }
       },
+      emitRangedSound: (sound) => this.events.push({ type: 'sfx', sound, volume: 0.3, limit: 3 }),
       onMonsterShootArrow: (monster, tx, ty, speed, range, fx) => {
         const dx = tx - monster.x;
         const dy = ty - monster.y;
@@ -840,7 +841,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         });
       },
       emitFx: (x, y, radius, fx, durationMs) => {
-        this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+        this.events.push({ type: 'fx', x, y, radius, fx, durationMs, sprite: fx });
       },
     });
 

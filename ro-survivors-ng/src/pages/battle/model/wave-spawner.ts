@@ -12,6 +12,7 @@ import type { StageBossSpawn, StageTier, StageWaveDefinition } from '@entities/s
 import { getSpecialStageById, getStageById } from '@entities/stage';
 
 import { bossAttackDefinitions } from './boss-attacks/catalog';
+import { hasWalkableLine } from './nearest-walkable';
 import {
   DEFAULT_ELITE_INTERVAL_SEC,
   DEFAULT_HORDE_INTERVAL_SEC,
@@ -84,7 +85,9 @@ export interface RuntimeMonster {
   readonly gemMult: number;
   hitFlashMs: number;
   attackCooldownMs: number;
+  rangedAnimLeftMs?: number;
   telegraph: MutableTelegraph | null;
+  rangedImpact?: { readonly x: number; readonly y: number; readonly radius: number; remainingMs: number };
   readonly statuses: MutableMonsterStatuses;
   dead: boolean;
   bornAtSec: number;
@@ -98,9 +101,9 @@ export interface MutableTelegraph {
   remainingMs: number;
   readonly totalMs: number;
   readonly fx: string;
-  readonly damage: number;
   readonly isArrow: boolean;
   readonly arrowSpeed: number;
+  readonly windupMs: number;
 }
 
 /** 進行中的排程流星（對齊 `Co.meteorRain`：0s 預警、0.5s 特效、1.15s 落地傷害）。 */
@@ -258,6 +261,7 @@ export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
     exp: m.exp,
     hitFlashMs: Math.max(0, Math.round(m.hitFlashMs)),
     attackCooldownMs: Math.max(0, Math.round(m.attackCooldownMs)),
+    ...(m.rangedAnimLeftMs ? { rangedAttackAnimMs: RANGED_ANIMATION_MS - m.rangedAnimLeftMs } : {}),
     telegraph,
     statuses: toPublicMonsterStatuses(m.statuses),
   };
@@ -668,6 +672,7 @@ export interface MonsterUpdateHost {
   onDecoyHit?(monster: RuntimeMonster): void;
   onMonsterMeleeHit(monster: RuntimeMonster): void;
   onMonsterRangedHit(monster: RuntimeMonster, x: number, y: number, radius: number, damage: number): void;
+  emitRangedSound?(sound: string): void;
   onMonsterShootArrow(
     monster: RuntimeMonster,
     targetX: number,
@@ -678,6 +683,22 @@ export interface MonsterUpdateHost {
   ): void;
   emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
 }
+
+const RANGED_ANIMATION_MS = 450;
+
+// 原作精靈 attack 動作的第一個音效。
+const RANGED_ATTACK_SOUNDS: Readonly<Record<string, string>> = {
+  mandragora: 'mandragora_attack',
+  hydra: 'hydra_attack',
+  penomena: 'hydra_attack',
+  kraken_leg: 'kraken_leg_attack',
+  greatest_general: 'greatest_general_attack',
+  skel_archer: 'skel_archer_attack',
+  stone_shooter: 'stone_shooter_attack',
+  flora: 'flora_damage',
+  kobold_archer: 'attack_bow2',
+  goblin_archer: 'attack_bow1',
+};
 
 /** 推進怪物移動、分離碰撞、近戰攻擊與遠程預警（對齊 `Co.updateEnemies`） */
 export function updateMonstersMovementAndAttacks(
@@ -712,8 +733,41 @@ export function updateMonstersMovementAndAttacks(
 
   // 2. 個別怪物移動、冷卻、攻擊與遠程預警
   for (const m of alive) {
+    if (m.dead) continue;
     m.hitFlashMs = Math.max(0, m.hitFlashMs - dtMs);
     m.attackCooldownMs = Math.max(0, m.attackCooldownMs - dtMs);
+    if (m.rangedAnimLeftMs) m.rangedAnimLeftMs = Math.max(0, m.rangedAnimLeftMs - dtMs);
+
+    const rangedImpact = m.rangedImpact;
+    if (rangedImpact) {
+      rangedImpact.remainingMs -= dtMs;
+      if (rangedImpact.remainingMs <= 0.001) {
+        m.rangedImpact = undefined;
+        if (!playerDead) host.onMonsterRangedHit(m, rangedImpact.x, rangedImpact.y, rangedImpact.radius, m.damage);
+      }
+    }
+
+    // 地面預警結束時先顯示特效，攻擊命中另等 windup。
+    if (m.telegraph) {
+      m.telegraph.remainingMs -= dtMs;
+      if (m.telegraph.remainingMs <= 0.001) {
+        const tg = m.telegraph;
+        m.telegraph = null;
+        if (!playerDead) {
+          if (tg.isArrow) {
+            host.onMonsterShootArrow(m, tg.x, tg.y, tg.arrowSpeed, (m.def.ranged?.range ?? 0) * 1.3, tg.fx);
+          } else {
+            host.emitFx(tg.x, tg.y, tg.radius, tg.fx, 400);
+            const remainingMs = tg.windupMs + tg.remainingMs;
+            if (remainingMs > 0.001) {
+              m.rangedImpact = { x: tg.x, y: tg.y, radius: tg.radius, remainingMs };
+            } else {
+              host.onMonsterRangedHit(m, tg.x, tg.y, tg.radius, m.damage);
+            }
+          }
+        }
+      }
+    }
 
     const hasBossAttacks = m.tier !== 'normal' && bossAttackDefinitions(m.defId).length > 0;
     if (hasBossAttacks && host.updateBossAttack?.(m)) {
@@ -725,28 +779,11 @@ export function updateMonstersMovementAndAttacks(
     }
     if (m.dead) continue;
 
-    // 處理進行中的遠程／頭目蓄力預警
-    if (m.telegraph) {
-      m.telegraph.remainingMs -= dtMs;
-      if (m.telegraph.remainingMs <= 0) {
-        const tg = m.telegraph;
-        m.telegraph = null;
-        if (!playerDead) {
-          if (tg.isArrow) {
-            host.onMonsterShootArrow(m, tg.x, tg.y, tg.arrowSpeed, Math.max(300, tg.radius * 4), tg.fx);
-          } else {
-            host.emitFx(tg.x, tg.y, tg.radius, tg.fx, 400);
-            host.onMonsterRangedHit(m, tg.x, tg.y, tg.radius, tg.damage);
-          }
-        }
-      }
-    }
-
     const stopped =
       m.statuses.stunMs > 0 ||
       m.statuses.freezeMs > 0 ||
       m.statuses.petrifyMs > 0 ||
-      m.telegraph !== null;
+      m.telegraph?.isArrow === true;
 
     const decoy = host.getDecoy?.(m);
     const dx = (decoy?.x ?? playerX) - m.x;
@@ -769,7 +806,8 @@ export function updateMonstersMovementAndAttacks(
         (m.statuses.revengeMs > 0 ? 1 + T3_REVENGE.buff : 1);
 
     const ranged = m.def.ranged;
-    const inRangedHold = Boolean(ranged && !decoy && !blinded && !playerDead && dist < ranged.range * 0.85);
+    const inRangedHold = ranged && !decoy && !blinded && !playerDead && dist < ranged.range * 0.85
+      && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY);
     if (inRangedHold) speed = 0;
 
     const vx = dirX * speed + m.kx;
@@ -802,8 +840,12 @@ export function updateMonstersMovementAndAttacks(
     if (decoy) continue;
 
     // 遠程攻擊預警（對齊 `p.def.ranged`）
-    if (ranged && dist < ranged.range && dist >= m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0) {
+    if (ranged && dist < ranged.range && dist >= m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0
+      && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY)) {
       m.attackCooldownMs = Math.round(ranged.cd * (0.85 + rng() * 0.3) * 1000);
+      m.rangedAnimLeftMs = RANGED_ANIMATION_MS;
+      const sound = RANGED_ATTACK_SOUNDS[m.defId];
+      if (sound) host.emitRangedSound?.(sound);
       const totalMs = Math.max(200, Math.round((ranged.arrow ? ranged.windup : ranged.warn) * 1000));
       m.telegraph = {
         kind: ranged.arrow ? 'arrow' : 'aoe',
@@ -813,9 +855,9 @@ export function updateMonstersMovementAndAttacks(
         remainingMs: totalMs,
         totalMs,
         fx: ranged.fx,
-        damage: m.damage,
         isArrow: Boolean(ranged.arrow),
         arrowSpeed: ranged.arrow ?? 360,
+        windupMs: ranged.windup * 1000,
       };
     }
   }

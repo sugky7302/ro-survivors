@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nearestWalkablePoint } from './nearest-walkable';
+import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint } from './nearest-walkable';
 
 describe('nearestWalkablePoint', () => {
   const isWalkable = (x: number, y: number): boolean => x >= 100 && x <= 200 && y >= 100 && y <= 200;
@@ -16,5 +16,18 @@ describe('nearestWalkablePoint', () => {
   it('完全沒有可行走點時回傳原座標', () => {
     const blocked = (): boolean => false;
     expect(nearestWalkablePoint(blocked, 300, 300, 50, 150)).toEqual({ x: 50, y: 150 });
+  });
+});
+
+describe('遠程通視與傳送落點', () => {
+  it('牆壁隔開時阻擋遠程，但傳送可選同一個相連區域內的落點', () => {
+    const walkable = (x: number, y: number) => x < 64 || x >= 96 || y >= 64;
+    expect(hasWalkableLine(walkable, 48, 48, 112, 48)).toBe(false);
+    expect(connectedWalkablePoints(walkable, 160, 160, 48, 48)(112, 48)).toBe(true);
+  });
+
+  it('傳送排除不相連的可行走落點', () => {
+    const walkable = (x: number) => x < 64 || x >= 96;
+    expect(connectedWalkablePoints(walkable, 160, 160, 48, 48)(112, 48)).toBe(false);
   });
 });

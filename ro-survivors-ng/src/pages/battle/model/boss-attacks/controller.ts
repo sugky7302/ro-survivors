@@ -1,7 +1,7 @@
 import { planMonsterSplit } from '@entities/monster';
 import type { BattleBossArea, BattleBossZone, BattleEvent, BattleMapBounds, BattleMonsterState } from '../battle-state';
 import { createMulberry32 } from '../deterministic-rng';
-import { nearestWalkablePoint } from '../nearest-walkable';
+import { connectedWalkablePoints, nearestWalkablePoint } from '../nearest-walkable';
 import type { RuntimeMonster } from '../wave-spawner';
 import { BOSS_CAST_SOUNDS, bossAttackDefinitions, type BossAttack, type BossCast, type Impact, type Point } from './catalog';
 import { isInsideBossArea } from './geometry';
@@ -48,6 +48,7 @@ interface Brain {
   animStart: number;
   motion?: Motion;
   burrow?: { readonly until: number; readonly start: number; readonly sinkMs: number };
+  fade?: { readonly start: number; readonly durationMs: number; readonly from: number; readonly to: number };
   guard?: { readonly until: number; readonly reduction: number; lastHit: number };
   elevation: number;
 }
@@ -120,6 +121,8 @@ export class BossAttackController {
     const animMs = now - brain.animStart;
     const burrow = brain.burrow;
     const sunk = burrow ? Math.min(1, (now - burrow.start) / burrow.sinkMs) : 0;
+    const fade = brain.fade;
+    const opacity = fade ? fade.from + (fade.to - fade.from) * Math.min(1, (now - fade.start) / fade.durationMs) : 1;
     const guardMs = Math.max(0, (brain.guard?.until ?? 0) - now);
     return {
       bossTelegraphs: brain.warnings.map(({ endsAt, ...warning }) => ({
@@ -128,7 +131,7 @@ export class BossAttackController {
       })),
       bossZones: brain.zones.map(({ endsAt, ...zone }) => ({ ...zone, remainingMs: Math.max(0, endsAt - now) })),
       bossBurrowed: this.isBurrowed(monster, now),
-      bossOpacity: 1 - sunk,
+      bossOpacity: opacity * (1 - sunk),
       bossElevation: brain.elevation - sunk * 34,
       bossGuardMs: guardMs,
       bossGuardHitMs: guardMs > 0 && brain.guard ? Math.max(0, 220 - (now - brain.guard.lastHit)) : 0,
@@ -168,7 +171,7 @@ export class BossAttackController {
     if (monster.dead) return false;
     if (now < brain.lockedUntil) return true;
     const target = host.target();
-    if (!target || controlled(monster) || monster.telegraph || now < brain.globalReadyAt) return false;
+    if (!target || controlled(monster) || monster.telegraph?.isArrow || now < brain.globalReadyAt) return false;
     const distance = Math.hypot(target.x - monster.x, target.y - monster.y);
     const ready = brain.attacks.flatMap((attack, i) => (
       now >= brain.readyAt[i]! && distance <= attack.range ? [i] : []
@@ -249,6 +252,25 @@ export class BossAttackController {
       },
       move: (from, to, delayMs, durationMs, kind) => {
         brain.motion = { from, to, start: at + delayMs, end: at + delayMs + durationMs, kind };
+      },
+      fade: (from, to, durationMs) => { brain.fade = { start: at, durationMs, from, to }; },
+      blinkNearTarget: (minRadius, maxRadius, attempts) => {
+        const aim = host.target() ?? target;
+        const { isWalkable, width, height } = host.bounds;
+        const reachable = isWalkable && connectedWalkablePoints(isWalkable, width, height, aim.x, aim.y);
+        let point = aim;
+        for (let i = 0; i < attempts; i++) {
+          const angle = rng() * Math.PI * 2;
+          const radius = minRadius + rng() * (maxRadius - minRadius);
+          const x = aim.x + Math.cos(angle) * radius;
+          const y = aim.y + Math.sin(angle) * radius;
+          if (x < 24 || x > width - 24 || y < 24 || y > height - 24 || (reachable && !reachable(x, y))) continue;
+          point = { x, y };
+          break;
+        }
+        monster.x = point.x;
+        monster.y = point.y;
+        return point;
       },
       burrow: (durationMs, sinkMs) => { brain.burrow = { until: at + durationMs, start: at, sinkMs }; },
       surface: (target, sinkMs) => {

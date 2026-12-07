@@ -25,7 +25,7 @@
 | 單招登記與全域調度 | `castLockSec` 召喚資料、通用攻擊冷卻、`bossBrainHaste` 欄位與確定性模擬 | 大。補每招冷卻、全域冷卻、目標距離與視線、施放／位移鎖、死亡取消、塔模式過濾與種子。 | `$p`、`nA`。先接 Eclipse、Toad。 |
 | 圓形落點 | `BattleAttackTelegraph`、通用遠程圓圈、`renderTelegraphs()`、逾時流星的獨立落地流程 | 中。可先沿用圓圈與位置判定。圓圈尺寸、預警、傷害與有聲段可資料化。 | Eclipse `Salto lunar`、Toad `Croar`。 |
 | 扇形及直線／矩形 | 頭目側只有圓形與箭矢模型，玩家攻擊有方向及射線相關數學 | 大。加入半角、朝向、寬度與線段命中，接到預警、位移與音效。留出矩形和多線並行。 | Dragon Fly `Aguijonazo`、Eclipse `Embestida`。 |
-| 內外環、分段環形波 | 第 116 批加入 `ringWaves`，共用環形預警、內半徑安全區及各波命中反應。 | Drake 與海王可沿用。 | Mastering `Ondas de gelatina`。 |
+| 內外環、分段環形波 | 第 116 批加入 `ringWaves`，共用環形預警、內半徑安全區及各波命中反應。 | Penomena 與 Drake 已於第 120 批接上。 | Mastering `Ondas de gelatina`。 |
 | 落點追蹤、跳躍、閃現與撤銷 | 可走區校驗、位置及玩家衝刺；怪物可被擊退 | 大。加入頭目落點鎖定與實際移動、空中或隱身狀態、招式結束清理。 | Eclipse `Salto lunar`、Toad `Salto del sapo`、Osiris `Teletransporte`。 |
 | 召喚 | 共用怪物表、23 個同名召喚參數、環形生成 | 中。將現有資料掛到招式排程，補施放鎖和報招。一王多種召喚須分開冷卻。塔版改用塔自己的加怪與計分規則（大）。 | Toad `¡Ranas!`、Mastering `¡Me parto en Porings!`、Skeleton General 的雙召喚。 |
 | Boss 專用進場／招式音訊與震動 | 標準 BGM、戰鬥 `sfx` 與 `shake` 事件、`screenShake` 設定 | 小。既有音訊與震動系統可共用，確立招式觸發後只需補音效鍵與參數。通用精靈報招音效與 HUD 通告需接線（中）。 | Eclipse `Salto lunar` 的 `hammerfall` 與動態震幅。 |
@@ -38,7 +38,7 @@
 
 | 項目 | 原作行為及證據 | 新版對照 |
 |---|---|---|
-| 沉船與城堡劇情 | 沉船用 Ghostring、Drake。城堡可戰鬥頭目是 High Orc。Orc Hero 有劇情過場，仍有 `Ec` 登記供盤點。 （`soul @2691970`、`soul @2694905`、`main I8.wedding @514714`） | 劇情生成已有。Ghostring 和 Drake 共享專屬招式缺口。High Orc 使用通用接觸攻擊。劇情動畫的震動見 [shake-calls.md](shake-calls.md)。 |
+| 沉船與城堡劇情 | 沉船用 Ghostring、Drake。城堡可戰鬥頭目是 High Orc。Orc Hero 有劇情過場，仍有 `Ec` 登記供盤點。 （`soul @2691970`、`soul @2694905`、`main I8.wedding @514714`） | Ghostring 與 Drake 的專屬招式已接上。劇情登場對話結束才生成，對話期間暫停戰鬥時間。High Orc 使用通用接觸攻擊。劇情動畫的震動見 [shake-calls.md](shake-calls.md)。 |
 | 無盡之塔編成 | `Ps/pA/ju` 以六主題為區段。每十層的第 3 層出 1 隻 Mini，第 5、7 層出 2 隻，第 8 層最多 3 隻，第 10 層出主題 MVP。變更區段時沿用該區的原作 Mini 名單。 （`main @409887`、`main @410041`、`main @410198`） | 已移植。現有 `towerFloorSpec()` 使用同樣頭目目錄，`tickEndless()` 生成並處理通關。 |
 | 塔版 MVP 招式繼承 | `Co.endlessBoss()` 把區段所有 Mini 的 `Ec` 加在 MVP 自身招式之後，全域冷卻倍率 0.7，排除 `ph` 通用召喚和 `UT` 長離場招式。Mini 的頭目腦仍走塔模式的過濾路徑，Moonlight 以 `ZF` 的 50% 鐘罩取代地圖版階段。 （`main @550807`、`main @643143`、`main @397926`） | 部分移植 · 大。塔版 MVP 已套用 0.7 全域冷卻倍率及召喚過濾。塔內 Mini 可用已登記的招式。區段招式繼承及塔專屬階段表仍待接線。 |
 | 塔版 MVP 週期召喚 | 樓層開打後第 8 秒起，每 15 秒召喚 30 隻。用 MVP 常規召喚的首個怪種，找不到時從樓層怪物池選。半徑 170，音效 `mc_loud`，未見此流程呼叫震動。 （`main @409470`、`main @420461`、`main @422369`） | 未移植 · 大。塔的 `tickEndless()` 無此排程。Mini 的常規召喚已使用樓層怪物數值、上限與計分。MVP 週期召喚仍待接線。 |
@@ -170,9 +170,9 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Lamento` | `ba(185,1500,2.3,"dark")`<br>`Ec` `main @387812` | 常規。CD 9 s，距離 ≤ 220 | circle r=185、預警 1500 ms | 頭目傷害 × 2.3 | ef_soulstrike<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Toque fantasma` | `Za(5,66,1e3,.3,150,1.7,"dark")`<br>`Ec` `main @387855` | 常規。CD 9 s，距離 ≤ 650 | circle r=66、預警 1e3 ms | 頭目傷害 × 1.7 | ef_soulstrike<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Desvanecerse` | `wp(150,1100,2.2,"dark")`<br>`Ec` `main @387912` | 常規。CD 8 s，距離 ≤ 650 | circle r=150、預警 1100 ms | 頭目傷害 × 2.2 | ef_soulstrike<br>震動 無 | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
+| `Lamento` | `ba(185,1500,2.3,"dark")`<br>`Ec` `main @387812` | 常規。CD 9 s，距離 ≤ 220 | circle r=185、預警 1500 ms | 頭目傷害 × 2.3 | ef_soulstrike<br>震動 無 | 已移植 · 第 120 批 |
+| `Toque fantasma` | `Za(5,66,1e3,.3,150,1.7,"dark")`<br>`Ec` `main @387855` | 常規。CD 9 s，距離 ≤ 650 | circle r=66、預警 1e3 ms | 頭目傷害 × 1.7 | ef_soulstrike<br>震動 無 | 已移植 · 第 120 批 |
+| `Desvanecerse` | `wp(150,1100,2.2,"dark")`<br>`Ec` `main @387912` | 常規。CD 8 s，距離 ≤ 650 | circle r=150、預警 1100 ms | 頭目傷害 × 2.2 | ef_soulstrike<br>震動 無 | 已移植 · 第 120 批 |
 
 #### Penomena（`penomena`，Mini）
 
@@ -180,11 +180,11 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Tentáculos` | `Za(5,70,1e3,.3,160,1.7,"water")`<br>`Ec` `main @387971` | 常規。CD 7 s，距離 ≤ 650 | circle r=70、預警 1e3 ms | 頭目傷害 × 1.7 | water_spray<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Raíces del fondo` | `hr(xp(3,95,1e3,2))`<br>`Ec` `main @388026` | 常規。CD 11 s，距離 ≤ 650 | circle r=95、預警 1e3 ms | 頭目傷害 × 2 | hammerfall、ef_coin<br>震動 .2, Math.min(6, (2 + (95 / 50))) | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
-| `Marea venenosa` | `Fy([180,360,540],1.4,2600,2)`<br>`Ec` `main @388075` | 常規。CD 10 s，距離 ≤ 600 | ring r=l、r0=0 或 a[c-1]、預警 2600 ms | 頭目傷害 × 2 | waves<br>震動 .25, 4 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Tentáculos` | `Za(5,70,1e3,.3,160,1.7,"water")`<br>`Ec` `main @387971` | 常規。CD 7 s，距離 ≤ 650 | circle r=70、預警 1e3 ms | 頭目傷害 × 1.7 | water_spray<br>震動 無 | 已移植 · 第 120 批 |
+| `Raíces del fondo` | `hr(xp(3,95,1e3,2))`<br>`Ec` `main @388026` | 常規。CD 11 s，距離 ≤ 650 | circle r=95、預警 1e3 ms | 頭目傷害 × 2 | hammerfall、ef_coin<br>震動 .2, Math.min(6, (2 + (95 / 50))) | 已移植 · 第 120 批 |
+| `Marea venenosa` | `Fy([180,360,540],1.4,2600,2)`<br>`Ec` `main @388075` | 常規。CD 10 s，距離 ≤ 600 | ring r=l、r0=0 或 a[c-1]、預警 2600 ms | 頭目傷害 × 2 | waves<br>震動 .25, 4 | 已移植 · 第 120 批 |
 | `Brotes de Hydra` | `Vt("hydra",4)`<br>`Ec` `main @388131` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 hydra × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
-| 無名稱鍵（通用遠程攻擊） | `{range:360,cd:2.4,warn:1.3,windup:.12,radius:54,fx:"fx_hydra_atk"}`<br>`soul @2672458`、`main @607950` | CD 2.4 s × 0.85–1.15，距離 < 360，需通視 | 圓形 r=54，預警 1300 ms，特效後另有 120 ms windup | 頭目基礎傷害 | 精靈 attack 的第一個聲音。無震動 | 部分移植 · 中。ranged 參數相符。缺通視、額外 windup 與攻擊音效 |
+| 無名稱鍵（通用遠程攻擊） | `{range:360,cd:2.4,warn:1.3,windup:.12,radius:54,fx:"fx_hydra_atk"}`<br>`soul @2672458`、`main @607950` | CD 2.4 s × 0.85–1.15，距離 < 360，需通視 | 圓形 r=54，預警 1300 ms，特效後另有 120 ms windup | 頭目基礎傷害 | 精靈 attack 的第一個聲音。無震動 | 已移植 · 第 120 批。通視、落點特效、120 ms windup 與 `hydra_attack` 已接上 |
 
 #### Drake（`drake`，MVP）
 
@@ -192,9 +192,9 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Sablazo` | `aa(480,.5,750,2.4)`<br>`Ec` `main @388181` | 常規。CD 6 s，距離 ≤ 500 | cone r=480、half=.5、預警 750 ms | 頭目傷害 × 2.4 | 無<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Remolino` | `Fy([170,340,510,680],1.6,3300,2.6)`<br>`Ec` `main @388219` | 常規。CD 16 s，距離 ≤ 680 | ring r=l、r0=0 或 a[c-1]、預警 3300 ms | 頭目傷害 × 2.6 | waves<br>震動 .25, 4 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Oleaje` | `D2(4,700,3,1500,2.2)`<br>`Ec` `main @388275` | 常規。CD 13 s，距離 ≤ 720 | cone r=700、half=(((Math.PI * 2) / 4) / 4)、預警 1500 ms | 頭目傷害 × 2.2 | waves<br>震動 .2, 3 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Sablazo` | `aa(480,.5,750,2.4)`<br>`Ec` `main @388181` | 常規。CD 6 s，距離 ≤ 500 | cone r=480、half=.5、預警 750 ms | 頭目傷害 × 2.4 | 無<br>震動 無 | 已移植 · 第 120 批 |
+| `Remolino` | `Fy([170,340,510,680],1.6,3300,2.6)`<br>`Ec` `main @388219` | 常規。CD 16 s，距離 ≤ 680 | ring r=l、r0=0 或 a[c-1]、預警 3300 ms | 頭目傷害 × 2.6 | waves<br>震動 .25, 4 | 已移植 · 第 120 批 |
+| `Oleaje` | `D2(4,700,3,1500,2.2)`<br>`Ec` `main @388275` | 常規。CD 13 s，距離 ≤ 720 | cone r=700、half=(((Math.PI * 2) / 4) / 4)、預警 1500 ms | 頭目傷害 × 2.2 | waves<br>震動 .2, 3 | 已移植 · 第 120 批 |
 | `¡A mí la tripulación!` | `Vt("pirate_skel",4)`<br>`Ec` `main @388315` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 pirate_skel × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 ### 柏伊亞嵐島

@@ -93,7 +93,8 @@ export function monsterFrame(
 ): SpriteFrameRect | undefined {
   const data = asset.data;
   const moving = monster.vx !== 0 || monster.vy !== 0;
-  const attacking = monster.bossAttackAnimMs !== undefined && !!data.actions['attack'];
+  const attackMs = monster.bossAttackAnimMs ?? monster.rangedAttackAnimMs;
+  const attacking = attackMs !== undefined && !!data.actions['attack'];
   const action = attacking ? 'attack' : moving ? 'walk' : 'idle';
   const animation = data.actions[action] ?? data.actions['idle'] ?? Object.values(data.actions)[0];
   if (!animation) return undefined;
@@ -103,7 +104,7 @@ export function monsterFrame(
   const dir = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
   const sequence = dirs[dir] ?? dirs[0];
   if (!sequence?.length) return undefined;
-  const time = attacking ? monster.bossAttackAnimMs! : elapsedMs;
+  const time = attacking ? attackMs : elapsedMs;
   const tick = action === 'idle' ? 0 : Math.floor(time / Math.max(60, animation.delay ?? 100));
   const entry = sequence[attacking ? Math.min(tick, sequence.length - 1) : tick % sequence.length];
   const frameIndex = Array.isArray(entry) ? (entry[0] ?? 0) : (entry ?? 0);
@@ -210,11 +211,14 @@ function bossAreaGeometry(area: BattleBossArea, circleOutline = false): THREE.Bu
 
 const BOSS_AREA_FX = {
   wave: { color: 0x91deff, durationMs: 800 },
+  wave_cone: { color: 0x91deff, durationMs: 700 },
   sound: { color: 0xfff1c8, durationMs: 420 },
   slash: { color: 0xffe6d0, durationMs: 320 },
   gold: { color: 0xffcc68, durationMs: 700 },
   gold_drop: { color: 0xffe5a3, durationMs: 520 },
   gold_dash: { color: 0xe6b83e, durationMs: 900 },
+  dark: { color: 0x82516e, durationMs: 420 },
+  shadow_smoke: { color: 0x59334e, durationMs: 320 },
 } as const;
 
 type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'> & {
@@ -247,6 +251,7 @@ export class BattleScene {
   private pickupBeams = new Map<number, THREE.Mesh>();
   private telegraphMeshes = new Map<number | string, EffectMesh>();
   private readonly bossBubbles = new Map<EffectMesh, { event: Extract<BattleEvent, { type: 'boss_bubble' }>; ageMs: number }>();
+  private readonly rangedSprites = new Map<SpriteBillboard, { asset: SpriteAsset; ageMs: number }>();
   private damageSprites: THREE.Sprite[] = [];
   /** 寵物發言泡泡（原作 JH.say 的 chat-bubble）。 */
   private speechSprites: Array<{
@@ -400,6 +405,7 @@ export class BattleScene {
     this.renderTelegraphs(state);
     this.renderEvents(events, state);
     this.updateBossBubbles(dtSec * 1000);
+    this.updateRangedSprites(dtSec * 1000);
 
     for (const sprite of this.damageSprites) {
       sprite.position.z += 40 * dtSec;
@@ -579,6 +585,8 @@ export class BattleScene {
       speech.material.dispose();
     }
     for (const sprite of this.damageSprites) sprite.material.dispose();
+    for (const billboard of this.rangedSprites.keys()) billboard.dispose();
+    this.rangedSprites.clear();
     this.terrain?.dispose();
     this.world.dispose();
   }
@@ -897,6 +905,8 @@ export class BattleScene {
     for (const event of events) {
       if (event.type === 'damage' || event.type === 'heal') {
         this.spawnDamageNumber(event.x, event.y, event.amount, damageNumberColor(event));
+      } else if (event.type === 'fx' && event.sprite) {
+        void this.spawnRangedSprite(event.sprite, event.x, event.y).catch(() => undefined);
       } else if (event.type === 'fx' && event.strKey) {
         this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
       } else if (event.type === 'speech') {
@@ -918,6 +928,41 @@ export class BattleScene {
         this.addEffect(mesh);
         this.bossBubbles.set(mesh, { event, ageMs: 0 });
       }
+    }
+  }
+
+  private async spawnRangedSprite(spriteId: string, x: number, y: number): Promise<void> {
+    const asset = await this.ensureMonsterAsset(spriteId);
+    if (!asset || this.disposed) return;
+    const billboard = new SpriteBillboard(document.createElement('canvas'));
+    const floor = this.terrain?.heightAt(x, y) ?? 0;
+    billboard.object3d.position.set(x, floor + 2, y + 2);
+    billboard.object3d.scale.setScalar(1.15);
+    billboard.object3d.visible = false;
+    billboard.setTexture(asset.image);
+    this.fxLayer.add(billboard.object3d);
+    this.rangedSprites.set(billboard, { asset, ageMs: 0 });
+  }
+
+  private updateRangedSprites(dtMs: number): void {
+    for (const [billboard, effect] of this.rangedSprites) {
+      const { asset, ageMs } = effect;
+      const action = asset.data.actions['a0'];
+      const frames = action?.dirs[0];
+      const tick = Math.floor(ageMs * 2.2 / Math.max(1, action?.delay ?? 100));
+      const entry = frames?.[tick];
+      const frame = entry === undefined ? undefined : asset.data.frames[Array.isArray(entry) ? entry[0]! : entry];
+      if (!frame) {
+        billboard.object3d.removeFromParent();
+        billboard.dispose();
+        this.rangedSprites.delete(billboard);
+        continue;
+      }
+      effect.ageMs += dtMs;
+      billboard.setFrame(spriteFrameRect(frame));
+      billboard.faceCamera(this.world.cameraRef);
+      billboard.object3d.visible = true;
+      (billboard.object3d.material as THREE.MeshBasicMaterial).opacity = this.fxOpacity;
     }
   }
 

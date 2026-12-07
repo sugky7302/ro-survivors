@@ -27,6 +27,8 @@ export interface BossCast {
   at(delayMs: number, action: () => void): void;
   warn(area: BattleBossArea, windupMs: number, multiplier: number, impact?: AreaImpact, onImpact?: () => void): void;
   move(from: Point, to: Point, delayMs: number, durationMs: number, kind: 'jump' | 'dash'): void;
+  fade(from: number, to: number, durationMs: number): void;
+  blinkNearTarget(minRadius: number, maxRadius: number, attempts: number): Point;
   burrow(durationMs: number, sinkMs: number): void;
   surface(point: Point, sinkMs?: number): void;
   guard(durationMs: number, reduction: number): void;
@@ -57,6 +59,7 @@ const SOUND = { areaFx: 'sound', sound: 'mc_loud', volume: 0.4, limit: 2 } satis
 const WAVE = {
   areaFx: 'wave', sound: 'waves', volume: 0.45, limit: 2, shake: { durationMs: 250, magnitude: 4 },
 } satisfies AreaImpact;
+const DARK = { areaFx: 'dark', sound: 'ef_soulstrike', volume: 0.3, limit: 3 } satisfies AreaImpact;
 
 function dustImpact(radius: number): Impact {
   return { ...DUST, shake: { durationMs: 200, magnitude: Math.min(7, 2 + radius / 40) } };
@@ -150,7 +153,7 @@ function lineCharge(length: number, width: number, windupMs: number, damage: num
 
 function fallingCircles(
   count: number, radius: number, windupMs: number, intervalMs: number,
-  spread: number, damage: number, impact?: Impact,
+  spread: number, damage: number, impact?: AreaImpact,
   onImpact?: (cast: BossCast, area: CircleArea, index: number) => void,
 ): Factory {
   return (cast) => {
@@ -231,6 +234,49 @@ function ringWaves(radii: readonly number[], intervalMs: number, windupMs: numbe
       });
     });
     return (radii.length - 1) * intervalMs + windupMs + 300;
+  };
+}
+
+/** 原作 wp。淡出後傳送到玩家附近，從新位置顯示落點。 */
+function shadowBlink(radius: number, windupMs: number, damage: number): Factory {
+  return (cast) => {
+    const fadeMs = 320;
+    cast.areaEffect({ kind: 'circle', ...cast.origin(), radius: 45 }, 'shadow_smoke');
+    cast.fade(1, 0, fadeMs);
+    cast.at(fadeMs, () => {
+      const point = cast.blinkNearTarget(55, 85, 12);
+      cast.face(cast.aim());
+      cast.fade(0, 1, 150);
+      cast.areaEffect({ kind: 'circle', ...point, radius: 45 }, 'shadow_smoke');
+      cast.warn({ kind: 'circle', ...point, radius }, windupMs, damage, DARK, () => cast.attack());
+    });
+    return fadeMs + windupMs + 200;
+  };
+}
+
+/** 原作 D2。每波扇形共用中心。下一波旋轉半格。 */
+function coneWaves(count: number, waves: number, radius: number, windupMs: number, damage: number): Factory {
+  return (cast) => {
+    const origin = cast.origin();
+    const target = cast.aim();
+    const aim = Math.atan2(target.y - origin.y, target.x - origin.x);
+    const spacing = 2 * Math.PI / count;
+    cast.face(target);
+    for (let wave = 0; wave < waves; wave++) {
+      cast.at(wave * windupMs, () => {
+        const direction = aim + (wave % 2) * spacing / 2;
+        for (let index = 0; index < count; index++) {
+          const effect: AreaImpact = index === 0
+            ? { ...WAVE, areaFx: 'wave_cone', shake: { durationMs: 200, magnitude: 3 } }
+            : { areaFx: 'wave_cone' };
+          cast.warn(
+            { kind: 'cone', ...origin, angle: direction + index * spacing, halfAngle: spacing / 4, radius },
+            windupMs, damage, effect, index === 0 ? () => cast.attack() : undefined,
+          );
+        }
+      });
+    }
+    return waves * windupMs + 300;
   };
 }
 
@@ -372,6 +418,21 @@ const catalog = new Map<string, BossAttack[]>([
     attack('Codicia', 13, 650, greed),
     attack('Embestida dorada', 10, 520, repeat(3, 1250, lineCharge(480, 100, 900, 2, 'gold'))),
     attack('Mandíbulas de oro', 6, 250, goldMandibles),
+  ]],
+  ['ghostring', [
+    attack('Lamento', 9, 220, circle(185, 1500, 2.3, DARK)),
+    attack('Toque fantasma', 9, 650, fallingCircles(5, 66, 1000, 300, 150, 1.7, DARK)),
+    attack('Desvanecerse', 8, 650, shadowBlink(150, 1100, 2.2)),
+  ]],
+  ['penomena', [
+    attack('Tentáculos', 7, 650, fallingCircles(5, 70, 1000, 300, 160, 1.7, { ...WATER, areaFx: 'wave' })),
+    { ...attack('Raíces del fondo', 11, 650, excavation(3, 95, 1000, 2, true)), fieldOnly: true },
+    attack('Marea venenosa', 10, 600, ringWaves([180, 360, 540], 1400, 2600, 2)),
+  ]],
+  ['drake', [
+    attack('Sablazo', 6, 500, cone(480, 0.5, 750, 2.4, { areaFx: 'slash' })),
+    attack('Remolino', 16, 680, ringWaves([170, 340, 510, 680], 1600, 3300, 2.6)),
+    attack('Oleaje', 13, 720, coneWaves(4, 3, 700, 1500, 2.2)),
   ]],
 ]);
 

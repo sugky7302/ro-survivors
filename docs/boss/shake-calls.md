@@ -11,10 +11,10 @@
 | 307106 | `Fe`，`a.shake(.2,Math.min(7,2+n/40))` | 頭目塵土落點，限有聲段。幅度依半徑 n 計算。 | 已接上 Eclipse 的 Salto lunar、Embestida（第 112 批），Dragon Fly 的 Picado、Vocal 的 Saltos de grillo、Mastering 的 Rebote gelatinoso、Aplastamiento、Gran salto（第 116 批），以及 Biting Tarou 的 Carrera rabiosa、Burrowing Tarou 的 Madriguera（第 117 批）。其他招式依 `attack-gap.md` 追蹤。 |
 | 307219 | `Fe`，`a.shake(.2,Math.min(6,2+n/45))` | 頭目木屑落點，限有聲段。幅度依半徑 n 計算。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
 | 307968 | `Fe`，`a.shake(.25,Math.min(6,2+n/50))` | 頭目環形火浪，限有聲段。幅度依半徑 n 計算。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
-| 308104 | `Fe`，`a.shake(.2,Math.min(6,2+n/50))` | 頭目金幣落點，限有聲段。幅度依半徑 n 計算。 | 已接上 Golden Thief Bug 的 Excavación dorada、Caparazón de oro、Embestida dorada、Mandíbulas de oro（第 117 批）。其他招式依 `attack-gap.md` 追蹤。 |
+| 308104 | `Fe`，`a.shake(.2,Math.min(6,2+n/50))` | 頭目金幣落點，限有聲段。幅度依半徑 n 計算。 | 已接上 Golden Thief Bug 的 Excavación dorada、Caparazón de oro、Embestida dorada、Mandíbulas de oro（第 117 批），以及 Penomena 的 Raíces del fondo（第 120 批）。其他招式依 `attack-gap.md` 追蹤。 |
 | 308686 | `Fe`，`a.shake(.2,Math.min(6,2+n/50))` | 頭目薩滿煙霧落點，限有聲段。幅度依半徑 n 計算。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
-| 313591 | `Fy`，`n.shake(.25,4)` | Mastering、海王及 Drake 的分段環形波。 | 已接上 Mastering 的 Ondas de gelatina（第 116 批）。每波觸發 250 ms、幅度 4。海王及 Drake 的招式待接入共用環形波。 |
-| 314059 | `D2 > g`，`o.shake(.2,3)` | Drake Oleaje 與海洞 Marejada 的扇形波。每組第一道觸發。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
+| 313591 | `Fy`，`n.shake(.25,4)` | Mastering、海王及 Drake 的分段環形波。 | 已接上 Mastering 的 Ondas de gelatina（第 116 批），以及 Penomena 的 Marea venenosa、Drake 的 Remolino（第 120 批）。每波觸發 250 ms、幅度 4。 |
+| 314059 | `D2 > g`，`o.shake(.2,3)` | Drake Oleaje 與海洞 Marejada 的扇形波。每組第一道觸發。 | 已接上 Drake 的 Oleaje（第 120 批）。每組第一道觸發 200 ms、幅度 3。海洞 Marejada 待接。 |
 | 314817 | `aa`，`o.shake(.2,3)` | 頭目扇形斬的 blaze 火浪分支。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
 | 319273 | `mO`，`o.shake(.25,4)` | Kraken Latigazo cruzado 十字水浪。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
 | 319576 | `WT`，`l.shake(.35,5)` | 渦流 venom 分支的附加震動。 | 新版沒有對應觸發點。現有頭目流程缺少這個招式分段。 |
