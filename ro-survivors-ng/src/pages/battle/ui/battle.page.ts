@@ -68,6 +68,7 @@ import { StoryController, type StoryCommand, type StoryMap } from '../model/stor
 import { STORY_MAPS } from '../model/story/story-data';
 import { resolveStageScript } from '../model/wave-spawner';
 import { buildPickerSkillSlots, pickerProgressLevel } from '../model/picker-view.rules';
+import { minimapGridCoord, minimapFindArea, minimapAreaCoord, SUNKEN_STORY_AREAS } from '../model/minimap.rules';
 import {
   PASSIVE_SKILL_SPECS,
   chestCostFormula,
@@ -1100,7 +1101,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const chests = state.pickups
       .filter((pickup) => pickup.kind === 'chest')
       .map((pickup) => ({ x: pickup.x, y: pickup.y }));
-    const grid = CELL_SIZE / 2;
+    const { l, c } = minimapGridCoord(state.player.x, state.player.y, CELL_SIZE);
+    // 原作 mapAreas：sunken_story 依所在區域給相對座標與區域名稱；其餘用整張地圖。
+    const area = this.stageId === 'sunken_story' ? minimapFindArea(l, c, SUNKEN_STORY_AREAS) : undefined;
+    const coord = minimapAreaCoord(l, c, area ?? { x0: 0, y1: (bounds.height * 2) / CELL_SIZE });
     return {
       width: bounds.width,
       height: bounds.height,
@@ -1109,9 +1113,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       facingX: state.player.facingX,
       facingY: state.player.facingY,
       imageUrl: this.minimapUrl,
-      areaName: resolveBattleAreaName(this.stageId, this.mapId, (key) => this.translate.translate(key)),
-      coordX: Math.floor(state.player.x / grid),
-      coordY: Math.floor(bounds.height / grid - state.player.y / grid),
+      areaName: area
+        ? this.translate.translate(area.name)
+        : resolveBattleAreaName(this.stageId, this.mapId, (key) => this.translate.translate(key)),
+      coordX: coord.x,
+      coordY: coord.y,
       dots,
       chests,
     };
