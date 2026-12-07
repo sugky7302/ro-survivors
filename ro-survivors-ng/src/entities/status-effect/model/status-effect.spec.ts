@@ -443,6 +443,7 @@ describe('一般怪物附帶異常狀態對應表與硬控免疫常數', () => {
     }
     expect(getMonsterStatusAttack('poring')).toBeUndefined();
     expect(getMonsterStatusAttack('mastering')).toBeUndefined();
+    expect(getMonsterStatusAttack('ink_serpent')).toBeUndefined();
   });
 
   it('硬控分類僅涵蓋暈眩／冰凍／石化／睡眠，且硬控解除後免疫期為 2 秒', () => {

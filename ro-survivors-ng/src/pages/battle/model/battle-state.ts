@@ -6,6 +6,7 @@
 
 import type { AccountStash, GearInstance } from '@entities/account-stash';
 import type { AchievementProgress, PerkId } from '@entities/achievement';
+import type { CardStatusInflictModifier } from '@entities/card';
 import type { Character, CharacterLook } from '@entities/character';
 import type { WornCosmetics } from '@entities/cosmetics';
 import type { DifficultyConfig } from '@entities/difficulty';
@@ -236,6 +237,10 @@ export interface BattleMonsterStatuses {
   readonly slowFactor: number;
   readonly blindMs?: number;
   readonly zenyMarkMs?: number;
+  /** 擴充模式（E3）：怪物睡眠／詛咒／沉默剩餘毫秒（為 0 時省略，保持黃金結構相容）。 */
+  readonly sleepMs?: number;
+  readonly curseMs?: number;
+  readonly silenceMs?: number;
   readonly stunMs: number;
   readonly freezeMs: number;
   readonly petrifyMs: number;
@@ -794,6 +799,9 @@ export interface BattleTestMonsterSpec {
     readonly stunMs: number;
     readonly freezeMs: number;
     readonly petrifyMs: number;
+    readonly sleepMs: number;
+    readonly curseMs: number;
+    readonly silenceMs: number;
     readonly vulnMs: number;
     readonly vulnMult: number;
     readonly markedMs: number;
@@ -835,6 +843,8 @@ export interface BattleInitConfig {
   readonly expandedContent?: boolean;
   /** 僅供整合測試指定角色開場主動技能（未設定時不影響正式遊戲） */
   readonly testInitialSkills?: readonly BattleTestInitialSkill[];
+  /** 僅供整合測試注入擴充狀態施加詞綴（未設定時僅依裝備擴充卡片彙整）。 */
+  readonly testStatusInflictors?: readonly CardStatusInflictModifier[];
   /** 可注入決定性亂數 [0, 1)，測試可重現 */
   readonly rng?: () => number;
 }

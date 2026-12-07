@@ -67,6 +67,17 @@ export type CardDefenseModifier =
 /** 擴充卡片可攜帶的條件式戰鬥修正（皆屬擴充內容 E2）。 */
 export type CardTargetModifier = CardAttackModifier | CardDefenseModifier;
 
+/** 擴充卡片對一般怪物可施加的 E3 玩家對怪物專屬異常狀態（與 `@entities/status-effect` 結構相容）。 */
+export type CardStatusInflictId = 'sleep' | 'curse' | 'silence';
+
+/** 擴充卡片命中怪物時附帶異常狀態的觸發詞綴（`chance` 為 0..1 基礎機率）。 */
+export interface CardStatusInflictModifier {
+  readonly statusId: CardStatusInflictId;
+  readonly chance: number;
+  readonly expanded?: boolean;
+  readonly text?: string;
+}
+
 /** 擴充卡片靜態定義（獨立於原作 `CARD_CATALOG`，一律帶 `expanded: true` 與 RO 來源紀錄）。 */
 export interface ExpandedCardDefinition extends CardDefinition {
   readonly expanded: true;
@@ -74,6 +85,7 @@ export interface ExpandedCardDefinition extends CardDefinition {
   readonly source: string;
   readonly attackModifiers?: readonly CardAttackModifier[];
   readonly defenseModifiers?: readonly CardDefenseModifier[];
+  readonly statusInflicts?: readonly CardStatusInflictModifier[];
 }
 
 /**
@@ -110,6 +122,31 @@ export function collectExpandedCardModifiers(
     }
   }
   return { attackModifiers, defenseModifiers };
+}
+
+/**
+ * 依裝備插槽上的卡片編號列表收集擴充卡片的異常狀態施加詞綴（E3：睡眠／詛咒／沉默）。
+ * - `expanded === false` 時直接回傳空陣列。
+ * - 同張卡片多插槽鑲嵌會依張數累加收集，各自獨立判定。
+ */
+export function collectExpandedCardStatusInflictors(
+  cardIds: readonly (number | null | undefined)[],
+  catalog: Readonly<Record<number, ExpandedCardDefinition>>,
+  expanded = true,
+): readonly CardStatusInflictModifier[] {
+  if (!expanded || cardIds.length === 0) return [];
+  const result: CardStatusInflictModifier[] = [];
+  for (const id of cardIds) {
+    if (id == null) continue;
+    const card = catalog[id];
+    if (!card || !card.expanded || !card.statusInflicts?.length) continue;
+    for (const mod of card.statusInflicts) {
+      if (mod.chance > 0) {
+        result.push({ ...mod, expanded: true });
+      }
+    }
+  }
+  return result;
 }
 
 /**

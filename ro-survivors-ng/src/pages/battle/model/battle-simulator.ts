@@ -16,6 +16,8 @@ import {
   evaluateMonsterFuse,
   evaluateMonsterHatch,
   getMonster,
+  getMonsterAttributes,
+  getOriginalMonsterAttributes,
   shouldCountMonsterKill,
 } from '@entities/monster';
 import { PET_CATALOG } from '@entities/pet';
@@ -27,6 +29,7 @@ import {
   HARD_CC_IMMUNITY_SEC,
   applyDamageToActiveStatuses,
   computeStatusStatModifiers,
+  deriveMonsterStatusStats,
   evaluateStatusApplication,
   getExpandedStatus,
   getMonsterStatusAttack,
@@ -3100,6 +3103,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (result.amount <= 0) return;
     if (guardReduction > 0) this.bossAttacks.markGuardHit(monster, this.elapsedMs);
 
+    // 擴充模式（E3）：睡眠怪物受到直接傷害立即驚醒（本擊已於 computeSkillDamage 套用 +50% 暴擊率）
+    if (this.expandedContent && monster.statuses.sleepMs > 0) {
+      monster.statuses.sleepMs = 0;
+    }
+
     const zenyMark = params.hitFlags?.['zenyMark'];
     if (typeof zenyMark === 'number' && zenyMark > 0 && this.deityRankFor('zeny_rain') > 0) {
       monster.statuses.zenyMarkMs = Math.max(monster.statuses.zenyMarkMs, zenyMark * 1000);
@@ -3138,6 +3146,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
         burnRampMult: getBurnRampMultiplier(this.hookState, this.elapsedMs / 1000),
         rng: this.rng,
       });
+
+      if (this.expandedContent) {
+        this.tryInflictMonsterExpandedStatuses(monster);
+      }
 
       if (knockForce > 0 && monster.tier === 'normal') {
         const dx = monster.x - params.fromX;
@@ -3595,6 +3607,58 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.playerStatuses = nextList;
   }
 
+  private tryInflictMonsterExpandedStatuses(monster: RuntimeMonster): void {
+    if (!this.expandedContent || monster.dead) return;
+    const cardInflictors = this.loadout.expandedStatusInflictors;
+    const testInflictors = this.config.testStatusInflictors;
+    if (cardInflictors.length === 0 && (!testInflictors || testInflictors.length === 0)) return;
+
+    const attrs =
+      getMonsterAttributes(monster.defId) ?? getOriginalMonsterAttributes(monster.defId);
+    const targetStats = deriveMonsterStatusStats(monster.def.level);
+    const targetProfile = {
+      tier: monster.tier,
+      element: attrs?.element,
+      race: attrs?.race,
+    };
+
+    const allInflictors = testInflictors?.length
+      ? [...cardInflictors, ...testInflictors]
+      : cardInflictors;
+
+    for (const inflictor of allInflictors) {
+      const existingMs =
+        inflictor.statusId === 'sleep'
+          ? monster.statuses.sleepMs
+          : inflictor.statusId === 'curse'
+            ? monster.statuses.curseMs
+            : monster.statuses.silenceMs;
+      const existing: ActiveStatusInstance | null =
+        existingMs > 0
+          ? { id: inflictor.statusId, remainingSec: existingMs / 1000, tickAccSec: 0, stacks: 1 }
+          : null;
+      const res = evaluateStatusApplication({
+        statusId: inflictor.statusId,
+        direction: 'player_to_monster',
+        expandedContent: true,
+        baseChance: inflictor.chance,
+        targetStats,
+        targetProfile,
+        existing,
+        rng: this.rng,
+      });
+      if (!res.applied || !res.nextState) continue;
+      const nextMs = Math.round(res.nextState.remainingSec * 1000);
+      if (inflictor.statusId === 'sleep') {
+        monster.statuses.sleepMs = Math.max(monster.statuses.sleepMs, nextMs);
+      } else if (inflictor.statusId === 'curse') {
+        monster.statuses.curseMs = Math.max(monster.statuses.curseMs, nextMs);
+      } else if (inflictor.statusId === 'silence') {
+        monster.statuses.silenceMs = Math.max(monster.statuses.silenceMs, nextMs);
+      }
+    }
+  }
+
   private tryInflictPlayerStatus(monsterDefId: string): void {
     if (!this.expandedContent || this.dead) return;
     const attack = getMonsterStatusAttack(monsterDefId);
@@ -3652,8 +3716,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
         statusMods.incomingCritBonus > 0 &&
         this.rng() < statusMods.incomingCritBonus,
     );
+    const attackerCurseMult =
+      this.expandedContent && attacker && attacker.statuses.curseMs > 0 ? 0.75 : 1;
     const effectiveRawDamage =
-      rawDamage * (this.isInsideYggdrasil() ? 0.85 : 1) * (incomingCrit ? 1.5 : 1);
+      rawDamage * (this.isInsideYggdrasil() ? 0.85 : 1) * attackerCurseMult * (incomingCrit ? 1.5 : 1);
     const effectiveStats = statusMods
       ? {
           ...this.stats,

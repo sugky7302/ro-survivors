@@ -144,6 +144,9 @@ export interface MutableMonsterStatuses {
   stunMs: number;
   freezeMs: number;
   petrifyMs: number;
+  sleepMs: number;
+  curseMs: number;
+  silenceMs: number;
   vulnMs: number;
   vulnMult: number;
   markedMs: number;
@@ -187,6 +190,9 @@ export function createEmptyMonsterStatuses(): MutableMonsterStatuses {
     stunMs: 0,
     freezeMs: 0,
     petrifyMs: 0,
+    sleepMs: 0,
+    curseMs: 0,
+    silenceMs: 0,
     vulnMs: 0,
     vulnMult: 0,
     markedMs: 0,
@@ -245,6 +251,9 @@ export function toPublicMonsterStatuses(s: MutableMonsterStatuses): BattleMonste
     slowFactor: s.slowFactor,
     ...(s.blindMs > 0 ? { blindMs: Math.round(s.blindMs) } : {}),
     ...(s.zenyMarkMs > 0 ? { zenyMarkMs: Math.round(s.zenyMarkMs) } : {}),
+    ...(s.sleepMs > 0 ? { sleepMs: Math.round(s.sleepMs) } : {}),
+    ...(s.curseMs > 0 ? { curseMs: Math.round(s.curseMs) } : {}),
+    ...(s.silenceMs > 0 ? { silenceMs: Math.round(s.silenceMs) } : {}),
     stunMs: Math.max(0, Math.round(s.stunMs)),
     freezeMs: Math.max(0, Math.round(s.freezeMs)),
     petrifyMs: Math.max(0, Math.round(s.petrifyMs)),
@@ -425,10 +434,12 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
     mult *= 1 + derived.stillDmg;
   }
 
-  // 暴擊判定（含 blessCrit：有 Blessing 時普攻獲得額外暴擊率）
+  // 暴擊判定（含 blessCrit：有 Blessing 時普攻獲得額外暴擊率；擴充模式睡眠目標 +50% 被暴擊率）
   const blessCritBonus =
     params.isBasic && buffs.blessing > 0 ? (derived.ext['blessCrit'] ?? 0) : 0;
-  const critChance = stats.critChance + buffs.crit + (hitFlags?.critBonus ?? 0) + blessCritBonus;
+  const sleepCritBonus = params.expandedContent && monsterStatuses.sleepMs > 0 ? 0.5 : 0;
+  const critChance =
+    stats.critChance + buffs.crit + (hitFlags?.critBonus ?? 0) + blessCritBonus + sleepCritBonus;
   const crit = params.rng() < critChance;
   if (crit) {
     mult *= stats.critMult + buffs.trueSight + (hitFlags?.critDmg ?? 0);
@@ -691,6 +702,9 @@ export function tickMonsterStatuses(params: {
   statuses.blindMs = Math.max(0, statuses.blindMs - dtMs);
   statuses.freezeMs = Math.max(0, statuses.freezeMs - dtMs);
   statuses.petrifyMs = Math.max(0, statuses.petrifyMs - dtMs);
+  statuses.sleepMs = Math.max(0, statuses.sleepMs - dtMs);
+  statuses.curseMs = Math.max(0, statuses.curseMs - dtMs);
+  statuses.silenceMs = Math.max(0, statuses.silenceMs - dtMs);
   statuses.slowMs = Math.max(0, statuses.slowMs - dtMs);
   if (statuses.slowMs <= 0) statuses.slowFactor = 0;
   statuses.vulnMs = Math.max(0, statuses.vulnMs - dtMs);

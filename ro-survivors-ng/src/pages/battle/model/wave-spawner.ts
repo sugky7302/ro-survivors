@@ -755,22 +755,26 @@ export function updateMonstersMovementAndAttacks(
       }
     }
 
-    // 地面預警結束時先顯示特效，攻擊命中另等 windup。
+    // 地面預警結束時先顯示特效，攻擊命中另等 windup（睡眠或沉默期間中止遠程／技能詠唱）。
     if (m.telegraph) {
-      m.telegraph.remainingMs -= dtMs;
-      if (m.telegraph.remainingMs <= 0.001) {
-        const tg = m.telegraph;
+      if (m.statuses.sleepMs > 0 || m.statuses.silenceMs > 0) {
         m.telegraph = null;
-        if (!playerDead) {
-          if (tg.isArrow) {
-            host.onMonsterShootArrow(m, tg.x, tg.y, tg.arrowSpeed, (m.def.ranged?.range ?? 0) * 1.3, tg.fx);
-          } else {
-            host.emitFx(tg.x, tg.y, tg.radius, tg.fx, 400);
-            const remainingMs = tg.windupMs + tg.remainingMs;
-            if (remainingMs > 0.001) {
-              m.rangedImpact = { x: tg.x, y: tg.y, radius: tg.radius, remainingMs };
+      } else {
+        m.telegraph.remainingMs -= dtMs;
+        if (m.telegraph.remainingMs <= 0.001) {
+          const tg = m.telegraph;
+          m.telegraph = null;
+          if (!playerDead) {
+            if (tg.isArrow) {
+              host.onMonsterShootArrow(m, tg.x, tg.y, tg.arrowSpeed, (m.def.ranged?.range ?? 0) * 1.3, tg.fx);
             } else {
-              host.onMonsterRangedHit(m, tg.x, tg.y, tg.radius, m.damage);
+              host.emitFx(tg.x, tg.y, tg.radius, tg.fx, 400);
+              const remainingMs = tg.windupMs + tg.remainingMs;
+              if (remainingMs > 0.001) {
+                m.rangedImpact = { x: tg.x, y: tg.y, radius: tg.radius, remainingMs };
+              } else {
+                host.onMonsterRangedHit(m, tg.x, tg.y, tg.radius, m.damage);
+              }
             }
           }
         }
@@ -792,7 +796,9 @@ export function updateMonstersMovementAndAttacks(
       m.statuses.stunMs > 0 ||
       m.statuses.freezeMs > 0 ||
       m.statuses.petrifyMs > 0 ||
+      m.statuses.sleepMs > 0 ||
       m.telegraph?.isArrow === true;
+    const silenced = m.statuses.silenceMs > 0;
 
     const decoy = host.getDecoy?.(m);
     const dx = (decoy?.x ?? playerX) - m.x;
@@ -811,11 +817,12 @@ export function updateMonstersMovementAndAttacks(
         difficulty.speed *
         (decoy?.speed ?? 1) *
         (m.statuses.slowMs > 0 ? 1 - m.statuses.slowFactor : 1) *
+        (m.statuses.curseMs > 0 ? 0.6 : 1) *
         (m.statuses.poisonMs > 0 ? Math.max(0.25, 1 - host.poisonSlow) : 1) *
         (m.statuses.revengeMs > 0 ? 1 + T3_REVENGE.buff : 1);
 
     const ranged = m.def.ranged;
-    const inRangedHold = ranged && !decoy && !blinded && !playerDead && dist < ranged.range * 0.85
+    const inRangedHold = !silenced && ranged && !decoy && !blinded && !playerDead && dist < ranged.range * 0.85
       && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY);
     if (inRangedHold) speed = 0;
 
@@ -848,8 +855,8 @@ export function updateMonstersMovementAndAttacks(
     }
     if (decoy) continue;
 
-    // 遠程攻擊預警（對齊 `p.def.ranged`）
-    if (ranged && dist < ranged.range && dist >= m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0
+    // 遠程攻擊預警（對齊 `p.def.ranged`；沉默期間禁止發動遠程／投射物技能）
+    if (!silenced && ranged && dist < ranged.range && dist >= m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0
       && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY)) {
       m.attackCooldownMs = Math.round(ranged.cd * (0.85 + rng() * 0.3) * 1000);
       m.rangedAnimLeftMs = RANGED_ANIMATION_MS;

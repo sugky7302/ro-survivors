@@ -18,6 +18,7 @@ import {
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleInitConfig, BattleInput } from './battle-state';
 import { createMulberry32 } from './deterministic-rng';
+import { monsterStatusVisual } from '../lib/battle-scene';
 
 const IDLE_INPUT: BattleInput = { moveX: 0, moveY: 0 };
 const RIGHT_INPUT: BattleInput = { moveX: 1, moveY: 0 };
@@ -433,5 +434,213 @@ describe('E3 一般怪物對玩家異常狀態（資料與戰鬥整合）', () =
     const hpBefore = resumedPlayer.hp;
     for (let i = 0; i < 4; i++) resumed.step(50, IDLE_INPUT);
     expect(resumed.getState().player.hp).toBeLessThan(hpBefore);
+  });
+});
+
+describe('E3 玩家對怪物異常狀態（睡眠／詛咒／沉默、頭目／不死免疫與場景視覺）', () => {
+  it('expandedContent 關閉時不施加任何睡眠／詛咒／沉默，也不消耗額外 RNG（黃金一致）', () => {
+    const { character, stash } = makeCharacter();
+    const rngA = createMulberry32(14601);
+    const rngB = createMulberry32(14601);
+
+    const simPlain = createBattleSimulator();
+    const simWithInflictors = createBattleSimulator();
+    simPlain.init(makeConfig(character, stash, { expandedContent: false, rng: rngA }));
+    simWithInflictors.init(
+      makeConfig(character, stash, {
+        expandedContent: false,
+        rng: rngB,
+        testStatusInflictors: [
+          { statusId: 'sleep', chance: 1 },
+          { statusId: 'curse', chance: 1 },
+          { statusId: 'silence', chance: 1 },
+        ],
+      }),
+    );
+
+    const p = simPlain.getState().player;
+    simPlain.spawnTestMonster({ defId: 'poring', x: p.x + 28, y: p.y, hp: 50000 });
+    simWithInflictors.spawnTestMonster({ defId: 'poring', x: p.x + 28, y: p.y, hp: 50000 });
+
+    for (let i = 0; i < 40; i++) {
+      simPlain.step(50, IDLE_INPUT);
+      simWithInflictors.step(50, IDLE_INPUT);
+    }
+
+    const mobA = simPlain.getState().monsters[0]!;
+    const mobB = simWithInflictors.getState().monsters[0]!;
+    expect(mobB.statuses.sleepMs).toBeUndefined();
+    expect(mobB.statuses.curseMs).toBeUndefined();
+    expect(mobB.statuses.silenceMs).toBeUndefined();
+    expect(mobB.hp).toBe(mobA.hp);
+    expect(rngA()).toBe(rngB());
+  });
+
+  it('一般怪物中睡眠後無法移動與攻擊，受下一次直接傷害時立刻驚醒，頭目與不死怪免疫睡眠', () => {
+    const { character, stash } = makeCharacter();
+    const sim = createBattleSimulator();
+    // 1. 驗證施加睡眠、頭目免疫、不死免疫
+    sim.init(
+      makeConfig(character, stash, {
+        expandedContent: true,
+        rng: () => 0.01,
+        testStatusInflictors: [{ statusId: 'sleep', chance: 1 }],
+      }),
+    );
+    const p = sim.getState().player;
+    const poringId = sim.spawnTestMonster({ defId: 'poring', x: p.x + 28, y: p.y, hp: 50000 })!;
+    const bossId = sim.spawnTestMonster({ defId: 'poring', tier: 'mvp', x: p.x + 30, y: p.y, hp: 50000 })!;
+    const zombieId = sim.spawnTestMonster({ defId: 'zombie', x: p.x + 30, y: p.y, hp: 50000 })!;
+
+    // 推進到基本攻擊命中
+    for (let i = 0; i < 30; i++) {
+      sim.step(50, IDLE_INPUT);
+      const mob = sim.getState().monsters.find((m) => m.id === poringId);
+      if ((mob?.statuses.sleepMs ?? 0) > 0) break;
+    }
+
+    const afterHit = sim.getState().monsters;
+    const poring = afterHit.find((m) => m.id === poringId)!;
+    const boss = afterHit.find((m) => m.id === bossId)!;
+    const zombie = afterHit.find((m) => m.id === zombieId)!;
+    expect(poring.statuses.sleepMs).toBeGreaterThan(0);
+    expect(monsterStatusVisual(poring.statuses)?.id).toBe('sleep');
+    expect(boss.statuses.sleepMs).toBeUndefined();
+    expect(zombie.statuses.sleepMs).toBeUndefined();
+
+    // 2. 睡眠期間怪物停止移動與近戰攻擊；下一次受擊立刻驚醒（不攜帶再次催眠詞綴）
+    const wakeSim = createBattleSimulator();
+    wakeSim.init(makeConfig(character, stash, { expandedContent: true, rng: () => 0.4, testInitialSkills: [] }));
+    const wp = wakeSim.getState().player;
+    const sleeperId = wakeSim.spawnTestMonster({
+      defId: 'poring',
+      x: wp.x + 180,
+      y: wp.y,
+      hp: 50000,
+      statuses: { sleepMs: 4000 },
+    })!;
+    const startMobX = wakeSim.getState().monsters.find((m) => m.id === sleeperId)!.x;
+    for (let i = 0; i < 6; i++) wakeSim.step(50, IDLE_INPUT);
+    expect(wakeSim.getState().monsters.find((m) => m.id === sleeperId)!.x).toBe(startMobX);
+
+    // 貼近讓普攻命中 → 睡眠立刻解除（sleepMs 歸 0 並自公開快照省略）
+    const wakeHitSim = createBattleSimulator();
+    wakeHitSim.init(makeConfig(character, stash, { expandedContent: true, rng: () => 0.4 }));
+    const hp0 = wakeHitSim.getState().player;
+    const wakeTargetId = wakeHitSim.spawnTestMonster({
+      defId: 'poring',
+      x: hp0.x + 25,
+      y: hp0.y,
+      hp: 50000,
+      statuses: { sleepMs: 4000 },
+    })!;
+    let woke = false;
+    for (let i = 0; i < 40; i++) {
+      wakeHitSim.step(50, IDLE_INPUT);
+      const hit = wakeHitSim.drainEvents().some((e) => e.type === 'damage' && !e.isPlayerTarget);
+      if (hit) {
+        woke = wakeHitSim.getState().monsters.find((m) => m.id === wakeTargetId)?.statuses.sleepMs === undefined;
+        break;
+      }
+    }
+    expect(woke).toBe(true);
+  });
+
+  it('詛咒降低怪物移速（0.6x）與對玩家攻擊力（0.75x），沉默阻止遠程怪發射投射物，且場景視覺可辨識', () => {
+    const { character, stash } = makeCharacter({ vit: 1, agi: 1, luk: 1 });
+
+    // 1. 詛咒移速比對（普通波利 vs 詛咒波利）
+    const normalSim = createBattleSimulator();
+    const cursedSim = createBattleSimulator();
+    normalSim.init(makeConfig(character, stash, { expandedContent: true, rng: () => 0.99, testInitialSkills: [] }));
+    cursedSim.init(makeConfig(character, stash, { expandedContent: true, rng: () => 0.99, testInitialSkills: [] }));
+    const p = normalSim.getState().player;
+    const nId = normalSim.spawnTestMonster({ defId: 'poring', x: p.x + 200, y: p.y, hp: 50000 })!;
+    const cId = cursedSim.spawnTestMonster({
+      defId: 'poring',
+      x: p.x + 200,
+      y: p.y,
+      hp: 50000,
+      statuses: { curseMs: 6000 },
+    })!;
+    expect(monsterStatusVisual(cursedSim.getState().monsters.find((m) => m.id === cId)!.statuses)?.id).toBe('curse');
+
+    for (let i = 0; i < 10; i++) {
+      normalSim.step(50, IDLE_INPUT);
+      cursedSim.step(50, IDLE_INPUT);
+    }
+    const normalTravel = p.x + 200 - normalSim.getState().monsters.find((m) => m.id === nId)!.x;
+    const cursedTravel = p.x + 200 - cursedSim.getState().monsters.find((m) => m.id === cId)!.x;
+    expect(normalTravel).toBeGreaterThan(0);
+    expect(cursedTravel / normalTravel).toBeCloseTo(0.6, 2);
+
+    // 2. 詛咒降低怪物接觸傷害（高傷怪確保扣血差異明顯）
+    const dmgNormal = createBattleSimulator();
+    const dmgCurse = createBattleSimulator();
+    dmgNormal.init(makeConfig(character, stash, { expandedContent: true, rng: () => 0.99, testInitialSkills: [] }));
+    dmgCurse.init(makeConfig(character, stash, { expandedContent: true, rng: () => 0.99, testInitialSkills: [] }));
+    const dp = dmgNormal.getState().player;
+    dmgNormal.spawnTestMonster({ defId: 'bigfoot', x: dp.x + 10, y: dp.y, hp: 50000 });
+    dmgCurse.spawnTestMonster({ defId: 'bigfoot', x: dp.x + 10, y: dp.y, hp: 50000, statuses: { curseMs: 6000 } });
+    const hpStart = dmgNormal.getState().player.hp;
+    stepUntilMonsterHits(dmgNormal, 30);
+    stepUntilMonsterHits(dmgCurse, 30);
+    const takenNormal = hpStart - dmgNormal.getState().player.hp;
+    const takenCurse = hpStart - dmgCurse.getState().player.hp;
+    expect(takenNormal).toBeGreaterThan(0);
+    expect(takenCurse).toBeLessThan(takenNormal);
+
+    // 3. 沉默封鎖遠程一般怪（skel_archer）發射箭矢
+    const silenceSim = createBattleSimulator();
+    silenceSim.init(makeConfig(character, stash, { expandedContent: true, rng: () => 0.5, testInitialSkills: [] }));
+    const sp = silenceSim.getState().player;
+    const archerId = silenceSim.spawnTestMonster({
+      defId: 'skel_archer',
+      x: sp.x + 200,
+      y: sp.y,
+      hp: 50000,
+      statuses: { silenceMs: 5000 },
+    })!;
+    expect(monsterStatusVisual(silenceSim.getState().monsters.find((m) => m.id === archerId)!.statuses)?.id).toBe(
+      'silence',
+    );
+    let monsterArrows = 0;
+    for (let i = 0; i < 60; i++) {
+      silenceSim.step(50, IDLE_INPUT);
+      monsterArrows += silenceSim.getState().projectiles.filter((proj) => proj.owner === 'monster').length;
+    }
+    expect(monsterArrows).toBe(0);
+  });
+
+  it('續玩快照保留擴充模式設定，續玩後對怪物異常狀態施加維持生效', () => {
+    const { character, stash } = makeCharacter();
+    const sim = createBattleSimulator();
+    sim.init(
+      makeConfig(character, stash, {
+        expandedContent: true,
+        rng: () => 0.01,
+        testStatusInflictors: [{ statusId: 'curse', chance: 1 }],
+      }),
+    );
+    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1500)))!;
+    expect(saved.expandedContent).toBe(true);
+
+    const resumed = createBattleSimulator();
+    // 即使呼叫端設定改為 false，快照鎖定的 expandedContent: true 仍維持生效
+    resumed.fromSnapshot(
+      saved,
+      makeConfig(character, stash, {
+        expandedContent: false,
+        rng: () => 0.01,
+        testStatusInflictors: [{ statusId: 'curse', chance: 1 }],
+      }),
+    );
+    const rp = resumed.getState().player;
+    const mobId = resumed.spawnTestMonster({ defId: 'poring', x: rp.x + 26, y: rp.y, hp: 50000 })!;
+    for (let i = 0; i < 30; i++) {
+      resumed.step(50, IDLE_INPUT);
+      if ((resumed.getState().monsters.find((m) => m.id === mobId)?.statuses.curseMs ?? 0) > 0) break;
+    }
+    expect(resumed.getState().monsters.find((m) => m.id === mobId)?.statuses.curseMs).toBeGreaterThan(0);
   });
 });

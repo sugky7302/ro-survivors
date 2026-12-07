@@ -65,6 +65,55 @@ export function monsterScale(monster: BattleMonsterState): number {
 }
 
 /** 受擊閃爍：hitFlashMs 大於 0 時疊白。 */
+/** 擴充模式（E3）：怪物睡眠／詛咒／沉默的場景辨識提示（頭頂標記與精靈著色）。 */
+export interface MonsterStatusVisualSpec {
+  readonly id: 'sleep' | 'curse' | 'silence';
+  readonly glyph: string;
+  readonly bgColor: string;
+  readonly borderColor: string;
+  readonly tint: number;
+}
+
+export function monsterStatusVisual(
+  statuses?: BattleMonsterState['statuses'],
+): MonsterStatusVisualSpec | null {
+  if (!statuses) return null;
+  if ((statuses.sleepMs ?? 0) > 0) {
+    return { id: 'sleep', glyph: '☾', bgColor: '#3b2a6e', borderColor: '#b79dff', tint: 0xbdb3ff };
+  }
+  if ((statuses.curseMs ?? 0) > 0) {
+    return { id: 'curse', glyph: '✦', bgColor: '#5c1428', borderColor: '#ff6e8a', tint: 0xff9eb0 };
+  }
+  if ((statuses.silenceMs ?? 0) > 0) {
+    return { id: 'silence', glyph: '⊘', bgColor: '#2b3648', borderColor: '#d2dbe8', tint: 0xc8d8ec };
+  }
+  return null;
+}
+
+function createMonsterStatusTexture(spec: MonsterStatusVisualSpec): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 48;
+  canvas.height = 48;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.beginPath();
+  ctx.arc(24, 24, 20, 0, Math.PI * 2);
+  ctx.fillStyle = spec.bgColor;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = spec.borderColor;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(spec.glyph, 24, 25);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export function hitFlashColor(hitFlashMs: number): number {
   return hitFlashMs > 0 ? 0xffffff : 0xffffff;
 }
@@ -293,6 +342,8 @@ export class BattleScene {
   private lookKey = '';
   private lookRevision = 0;
   private monsterBillboards = new Map<number, SpriteBillboard>();
+  private readonly monsterStatusSprites = new Map<number, { id: string; sprite: THREE.Sprite }>();
+  private readonly monsterStatusTextures = new Map<string, THREE.CanvasTexture>();
   private monsterAssets = new Map<string, SpriteAsset>();
   private projectileMeshes = new Map<number, EffectMesh>();
   private zoneMeshes = new Map<number, EffectMesh>();
@@ -646,6 +697,13 @@ export class BattleScene {
     for (const billboard of this.playerLayers) billboard.dispose();
     this.petBillboard.dispose();
     for (const billboard of this.monsterBillboards.values()) billboard.dispose();
+    for (const entry of this.monsterStatusSprites.values()) {
+      this.world.sceneRef.remove(entry.sprite);
+      entry.sprite.material.dispose();
+    }
+    this.monsterStatusSprites.clear();
+    for (const texture of this.monsterStatusTextures.values()) texture.dispose();
+    this.monsterStatusTextures.clear();
     for (const billboard of this.pickupBillboards.values()) billboard.dispose();
     for (const beam of this.pickupBeams.values()) {
       beam.geometry.dispose();
@@ -762,14 +820,63 @@ export class BattleScene {
       billboard.object3d.scale.setScalar(scale);
       billboard.faceCamera(this.world.cameraRef);
       const material = billboard.object3d.material as THREE.MeshBasicMaterial;
-      material.color.setHex(hitFlashColor(monster.hitFlashMs));
+      const statusVisual = monsterStatusVisual(monster.statuses);
+      material.color.setHex(
+        monster.hitFlashMs > 0 ? hitFlashColor(monster.hitFlashMs) : (statusVisual?.tint ?? 0xffffff),
+      );
       material.opacity = monster.bossOpacity ?? 1;
+
+      if (statusVisual) {
+        let badge = this.monsterStatusSprites.get(monster.id);
+        if (!badge || badge.id !== statusVisual.id) {
+          if (badge) {
+            this.world.sceneRef.remove(badge.sprite);
+            badge.sprite.material.dispose();
+          }
+          let tex = this.monsterStatusTextures.get(statusVisual.id);
+          if (!tex) {
+            const created = createMonsterStatusTexture(statusVisual);
+            if (created) {
+              this.monsterStatusTextures.set(statusVisual.id, created);
+              tex = created;
+            }
+          }
+          if (tex) {
+            const sprite = new THREE.Sprite(
+              new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }),
+            );
+            sprite.scale.set(22, 22, 1);
+            sprite.renderOrder = 8;
+            this.world.sceneRef.add(sprite);
+            badge = { id: statusVisual.id, sprite };
+            this.monsterStatusSprites.set(monster.id, badge);
+          }
+        }
+        if (badge) {
+          const headOffset = Math.max(38, monster.radius * 2.2) * scale;
+          badge.sprite.position.set(monster.x, ground + headOffset + (monster.bossElevation ?? 0), monster.y);
+        }
+      } else {
+        const existing = this.monsterStatusSprites.get(monster.id);
+        if (existing) {
+          this.world.sceneRef.remove(existing.sprite);
+          existing.sprite.material.dispose();
+          this.monsterStatusSprites.delete(monster.id);
+        }
+      }
     }
     for (const [id, billboard] of this.monsterBillboards) {
       if (!seen.has(id)) {
         this.world.sceneRef.remove(billboard.object3d);
         billboard.dispose();
         this.monsterBillboards.delete(id);
+      }
+    }
+    for (const [id, badge] of this.monsterStatusSprites) {
+      if (!seen.has(id)) {
+        this.world.sceneRef.remove(badge.sprite);
+        badge.sprite.material.dispose();
+        this.monsterStatusSprites.delete(id);
       }
     }
   }

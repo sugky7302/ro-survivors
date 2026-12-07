@@ -37,6 +37,8 @@ export {
 export type {
   CardAttackModifier,
   CardDefenseModifier,
+  CardStatusInflictId,
+  CardStatusInflictModifier,
   CardTargetElement,
   CardTargetModifier,
   CardTargetProfile,
@@ -47,6 +49,7 @@ export type {
 
 export {
   collectExpandedCardModifiers,
+  collectExpandedCardStatusInflictors,
   computeCardAttackMultiplier,
   computeCardDefenseMultiplier,
   computeCardDefenseReduction,

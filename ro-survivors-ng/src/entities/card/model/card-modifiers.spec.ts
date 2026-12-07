@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   collectExpandedCardModifiers,
+  collectExpandedCardStatusInflictors,
   computeCardAttackMultiplier,
   computeCardDefenseMultiplier,
   computeCardDefenseReduction,
@@ -193,5 +194,38 @@ describe('collectExpandedCardModifiers 擴充卡片收集與開關隔離', () =>
     const disabled = collectExpandedCardModifiers([99001, 99002], sampleCatalog, false);
     expect(disabled.attackModifiers).toEqual([]);
     expect(disabled.defenseModifiers).toEqual([]);
+  });
+
+  it('收集擴充卡片對怪異常狀態施加詞綴（支援多槽累加，非擴充模式回傳空陣列）', () => {
+    const statusCatalog: Record<number, ExpandedCardDefinition> = {
+      99010: {
+        id: 99010,
+        name: 'Sample Sleep Card',
+        monster: 'sample_sleep',
+        compound: 'weapon',
+        tier: 2,
+        bonuses: [],
+        expanded: true,
+        source: 'unit test fixture',
+        statusInflicts: [{ statusId: 'sleep', chance: 0.05 }],
+      },
+      99011: {
+        id: 99011,
+        name: 'Sample Silence Card',
+        monster: 'sample_silence',
+        compound: 'weapon',
+        tier: 2,
+        bonuses: [],
+        expanded: true,
+        source: 'unit test fixture',
+        statusInflicts: [{ statusId: 'silence', chance: 0.08 }],
+      },
+    };
+    const enabled = collectExpandedCardStatusInflictors([99010, 99010, 99011, null, 4001], statusCatalog, true);
+    expect(enabled).toHaveLength(3);
+    expect(enabled.map((e) => e.statusId)).toEqual(['sleep', 'sleep', 'silence']);
+
+    const disabled = collectExpandedCardStatusInflictors([99010, 99011], statusCatalog, false);
+    expect(disabled).toEqual([]);
   });
 });

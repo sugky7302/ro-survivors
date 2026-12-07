@@ -57,11 +57,10 @@ export const MONSTER_STATUS_ATTACK_LIST: readonly MonsterStatusAttack[] = [
   { monsterId: 'phen', statusId: 'silence', chance: 0.07, source: 'RO mob_skill_db: NPC_SILENCEATTACK' },
   { monsterId: 'dokebi', statusId: 'silence', chance: 0.07, source: 'RO mob_skill_db: NPC_SILENCEATTACK' },
 
-  // 黑暗（Blind）
+  // 黑暗（Blind；不列入黑蛇王召喚的 ink_serpent，避免與頭目墨水暗角重疊）
   { monsterId: 'familiar', statusId: 'blind', chance: 0.08, source: 'RO mob_skill_db: NPC_BLINDATTACK' },
   { monsterId: 'drainliar', statusId: 'blind', chance: 0.08, source: 'RO mob_skill_db: NPC_BLINDATTACK' },
   { monsterId: 'horong', statusId: 'blind', chance: 0.07, source: 'RO mob_skill_db: NPC_BLINDATTACK' },
-  { monsterId: 'ink_serpent', statusId: 'blind', chance: 0.08, source: 'RO ink-blind serpent attack trait' },
 
   // 出血（Bleeding）
   { monsterId: 'wolf', statusId: 'bleed', chance: 0.07, source: 'RO Wolf laceration / NPC_BLEEDING' },
