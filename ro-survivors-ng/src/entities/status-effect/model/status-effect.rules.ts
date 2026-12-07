@@ -8,11 +8,16 @@ import {
   STATUS_RESISTANCE_CAP_STAT,
 } from './data/expanded-statuses.data';
 import {
+  MONSTER_STATUS_ATTACKS,
+  MONSTER_STATUS_ATTACK_LIST,
+} from './data/monster-status-attacks.data';
+import {
   EXPANDED_STATUS_IDS,
   type ActiveStatusInstance,
   type AggregatedStatusModifiers,
   type ExpandedStatusDefinition,
   type ExpandedStatusId,
+  type MonsterStatusAttack,
   type StatusApplicationParams,
   type StatusApplicationResult,
   type StatusDirection,
@@ -70,6 +75,23 @@ export function isExpandedStatusDirection(
   direction: StatusDirection,
 ): boolean {
   return EXPANDED_STATUS_CATALOG[statusId].expandedDirections.includes(direction);
+}
+
+/** 判斷該狀態是否屬於硬控（暈眩／冰凍／石化／睡眠），結束後須進入短暫免疫期。 */
+export function isHardCcStatus(statusId: ExpandedStatusId): boolean {
+  return EXPANDED_STATUS_CATALOG[statusId].category === 'hard_cc';
+}
+
+/** 查詢一般怪物攻擊附帶的擴充異常狀態（頭目不列入；未列入的怪物回傳 undefined）。 */
+export function getMonsterStatusAttack(monsterId: string): MonsterStatusAttack | undefined {
+  return Object.hasOwn(MONSTER_STATUS_ATTACKS, monsterId)
+    ? MONSTER_STATUS_ATTACKS[monsterId]
+    : undefined;
+}
+
+/** 列出全部一般怪物附帶異常狀態對應表。 */
+export function listMonsterStatusAttacks(): readonly MonsterStatusAttack[] {
+  return MONSTER_STATUS_ATTACK_LIST;
 }
 
 /**

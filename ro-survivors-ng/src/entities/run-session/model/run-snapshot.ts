@@ -25,6 +25,13 @@ export interface RunWeaponSnapshot extends JsonRecord {
 export interface RunItemSnapshot extends JsonRecord {
   readonly vals: readonly unknown[];
 }
+export interface RunPlayerStatusSnapshot {
+  readonly id: string;
+  readonly remainingMs: number;
+  readonly durationMs: number;
+  readonly tickAccMs: number;
+  readonly stacks: number;
+}
 
 export interface RunSnapshotV1 {
   readonly v: 1;
@@ -55,6 +62,10 @@ export interface RunSnapshotV1 {
   readonly difficulty?: JsonRecord;
   /** 開局時鎖定的擴充內容旗標（續玩時保持開局設定，不隨設定頁即時切換）。 */
   readonly expandedContent?: boolean;
+  /** 擴充模式：玩家進行中的異常狀態（續玩還原）。 */
+  readonly playerStatuses?: readonly RunPlayerStatusSnapshot[];
+  /** 擴充模式：硬控解除後的同狀態免疫倒數（ms，key 為狀態 ID）。 */
+  readonly playerStatusImmunityMs?: Readonly<Record<string, number>>;
   readonly perks?: JsonRecord;
   readonly hand?: JsonRecord;
   readonly drops?: JsonRecord;
@@ -112,7 +123,10 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
       const list = value[key];
       return list === undefined || (Array.isArray(list) && list.every(Array.isArray));
     }) &&
-    ['runEggs', 'runJewels', 'runBalls', 'mvpsKilled'].every((key) => value[key] === undefined || Array.isArray(value[key]));
+    ['runEggs', 'runJewels', 'runBalls', 'mvpsKilled'].every((key) => value[key] === undefined || Array.isArray(value[key])) &&
+    (value['playerStatuses'] === undefined ||
+      (Array.isArray(value['playerStatuses']) && value['playerStatuses'].every(isRecord))) &&
+    (value['playerStatusImmunityMs'] === undefined || isRecord(value['playerStatusImmunityMs']));
 }
 
 export function decodeRunSnapshot(raw: string, isStage?: (id: string) => boolean): RunSnapshotV1 | null {

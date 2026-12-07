@@ -15,12 +15,27 @@ import {
   evaluateMonsterFlee,
   evaluateMonsterFuse,
   evaluateMonsterHatch,
+  getMonster,
   shouldCountMonsterKill,
 } from '@entities/monster';
 import { PET_CATALOG } from '@entities/pet';
-import type { RunItemSnapshot, RunSnapshotV1 } from '@entities/run-session';
+import type { RunItemSnapshot, RunPlayerStatusSnapshot, RunSnapshotV1 } from '@entities/run-session';
 import { captureRunSnapshot, festivalBallsFromSnapshot, restoreRunSnapshot } from '@entities/run-session';
 import { getStageMaxLevel } from '@entities/stage';
+import {
+  EXPANDED_STATUS_IDS,
+  HARD_CC_IMMUNITY_SEC,
+  applyDamageToActiveStatuses,
+  computeStatusStatModifiers,
+  evaluateStatusApplication,
+  getExpandedStatus,
+  getMonsterStatusAttack,
+  isHardCcStatus,
+  tickActiveStatus,
+  type ActiveStatusInstance,
+  type AggregatedStatusModifiers,
+  type ExpandedStatusId,
+} from '@entities/status-effect';
 import { TOWER_RULES, readTowerProgress, type TowerKillKind } from '@entities/tower';
 import {
   applyTowerUpgradesToStats,
@@ -63,6 +78,9 @@ import {
   DEFAULT_MAP_BOUNDS,
   JOB_CAP_DECAY_BASE,
   JOB_EXP_RATIO,
+  LUK_CRIT_PER_POINT,
+  LUK_DOUBLE_PER_POINT,
+  LUK_FLEE_PER_POINT,
   MAX_STEP_SEC,
   MOVE_SPEED_SCALE,
   MVP_TIMED_WINDOW_SEC,
@@ -92,6 +110,7 @@ import type {
   BattlePickerChoice,
   BattlePickerState,
   BattlePlayerState,
+  BattlePlayerStatusState,
   BattleProjectileState,
   BattleRunItemSlotEntry,
   BattleRunItemSlotId,
@@ -368,6 +387,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
     { item: string; vals: number[]; quality: number }
   >();
   private buffs: RuntimeBuff[] = [];
+  /** 擴充模式：玩家進行中的異常狀態（非擴充模式始終為空）。 */
+  private playerStatuses: {
+    id: ExpandedStatusId;
+    remainingSec: number;
+    durationSec: number;
+    tickAccSec: number;
+    stacks: number;
+  }[] = [];
+  /** 擴充模式：硬控結束或受擊解除後的同狀態免疫倒數（ms）。 */
+  private playerStatusImmunityMs: Partial<Record<ExpandedStatusId, number>> = {};
 
   // 選卡與成就 perk 剩餘次數
   private perksLeft: Record<PerkId, number> = {
@@ -484,6 +513,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.passiveRanks = {};
     this.runItemSlots.clear();
     this.buffs = [];
+    this.playerStatuses = [];
+    this.playerStatusImmunityMs = {};
 
     this.banishedIds.clear();
     this.focusedIds.clear();
@@ -658,20 +689,30 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.recomputeStats(false);
     }
 
+    // 3b. 擴充模式：推進玩家身上的異常狀態與硬控免疫倒數
+    if (this.expandedContent) {
+      this.tickPlayerStatuses(clampedDtMs, clampedDtSec, buffSnap);
+      if (this.dead) return this.getState();
+    }
+    const playerStatusMods = this.getPlayerStatusModifiers();
+
     // 4. 玩家移動與邊界／可行走夾限
-    this.updatePlayerMovement(clampedDtSec, input, buffSnap);
+    this.updatePlayerMovement(clampedDtSec, input, buffSnap, playerStatusMods);
 
     // 5. 再生（持續再生、靜止／移動再生、每 5 秒 regen5）
-    this.updatePlayerRegen(clampedDtSec, buffSnap);
+    this.updatePlayerRegen(clampedDtSec, buffSnap, playerStatusMods);
 
     // 6. 連擊倒數
     tickCombo(this.combo, clampedDtMs);
 
-    // 7. 推進全技能冷卻／詠唱／釋放
+    // 7. 推進全技能冷卻／詠唱／釋放（硬控中完全無法施放與普攻；沉默僅保留基本攻擊）
     runTickHooks(this.buildTalentHookHost(buffSnap), clampedDtSec);
-    const skillHost = this.buildSkillHost(buffSnap);
-    for (const slot of this.skills) {
-      tickSkillSlot(slot, clampedDtMs, skillHost);
+    if (!playerStatusMods?.incapacitated) {
+      const skillHost = this.buildSkillHost(buffSnap);
+      for (const slot of this.skills) {
+        if (playerStatusMods?.cannotCastSkills && !slot.isBasic) continue;
+        tickSkillSlot(slot, clampedDtMs, skillHost);
+      }
     }
 
     // 8. 推進波次、頭目、精英、獸潮、MVP 狂暴與 Tier 3（無盡之塔由樓層系統接管）
@@ -963,6 +1004,28 @@ export class DefaultBattleSimulator implements BattleSimulator {
           stacks: b.stacks,
         }),
       ),
+      ...(this.playerStatuses.length > 0
+        ? {
+            statuses: this.playerStatuses.map(
+              (s): BattlePlayerStatusState => ({
+                id: s.id,
+                remainingMs: Math.max(0, Math.round(s.remainingSec * 1000)),
+                durationMs: Math.max(0, Math.round(s.durationSec * 1000)),
+                stacks: s.stacks,
+              }),
+            ),
+          }
+        : {}),
+      ...(Object.keys(this.playerStatusImmunityMs).length > 0
+        ? {
+            statusImmunityMs: Object.fromEntries(
+              Object.entries(this.playerStatusImmunityMs).map(([id, ms]) => [
+                id,
+                Math.max(0, Math.round(ms ?? 0)),
+              ]),
+            ) as Partial<Record<ExpandedStatusId, number>>,
+          }
+        : {}),
     };
 
     const loot: BattleLootLedger = {
@@ -1506,6 +1569,29 @@ export class DefaultBattleSimulator implements BattleSimulator {
         nextEliteAt: this.waveState.nextEliteAtSec,
         difficulty: { ...this.difficulty },
         expandedContent: this.expandedContent,
+        ...(this.expandedContent && this.playerStatuses.length > 0
+          ? {
+              playerStatuses: this.playerStatuses.map(
+                (s): RunPlayerStatusSnapshot => ({
+                  id: s.id,
+                  remainingMs: Math.max(0, Math.round(s.remainingSec * 1000)),
+                  durationMs: Math.max(0, Math.round(s.durationSec * 1000)),
+                  tickAccMs: Math.max(0, Math.round(s.tickAccSec * 1000)),
+                  stacks: s.stacks,
+                }),
+              ),
+            }
+          : {}),
+        ...(this.expandedContent && Object.keys(this.playerStatusImmunityMs).length > 0
+          ? {
+              playerStatusImmunityMs: Object.fromEntries(
+                Object.entries(this.playerStatusImmunityMs).map(([id, ms]) => [
+                  id,
+                  Math.max(0, Math.round(ms ?? 0)),
+                ]),
+              ),
+            }
+          : {}),
         perks: {
           left: { ...this.perksLeft },
           banished: [...this.banishedIds],
@@ -1767,6 +1853,47 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.recomputeStats(false);
     this.hp = Math.max(1, Math.min(this.stats.maxHp, snap.hp ?? this.stats.maxHp));
 
+    // 擴充模式：還原玩家異常狀態與硬控免疫倒數
+    this.playerStatuses = [];
+    this.playerStatusImmunityMs = {};
+    if (this.expandedContent) {
+      const validIds = new Set<string>(EXPANDED_STATUS_IDS);
+      if (Array.isArray(snap.playerStatuses)) {
+        for (const entry of snap.playerStatuses) {
+          if (
+            typeof entry.id === 'string' &&
+            validIds.has(entry.id) &&
+            typeof entry.remainingMs === 'number' &&
+            Number.isFinite(entry.remainingMs) &&
+            entry.remainingMs > 0
+          ) {
+            const id = entry.id as ExpandedStatusId;
+            const remainingSec = entry.remainingMs / 1000;
+            const durationSec =
+              typeof entry.durationMs === 'number' && Number.isFinite(entry.durationMs) && entry.durationMs > 0
+                ? entry.durationMs / 1000
+                : Math.max(remainingSec, getExpandedStatus(id).baseDurationSec);
+            const tickAccSec =
+              typeof entry.tickAccMs === 'number' && Number.isFinite(entry.tickAccMs) && entry.tickAccMs >= 0
+                ? entry.tickAccMs / 1000
+                : 0;
+            const stacks =
+              typeof entry.stacks === 'number' && Number.isFinite(entry.stacks) && entry.stacks >= 1
+                ? Math.trunc(entry.stacks)
+                : 1;
+            this.playerStatuses.push({ id, remainingSec, durationSec, tickAccSec, stacks });
+          }
+        }
+      }
+      if (snap.playerStatusImmunityMs && typeof snap.playerStatusImmunityMs === 'object') {
+        for (const [id, ms] of Object.entries(snap.playerStatusImmunityMs)) {
+          if (validIds.has(id) && typeof ms === 'number' && Number.isFinite(ms) && ms > 0) {
+            this.playerStatusImmunityMs[id as ExpandedStatusId] = ms;
+          }
+        }
+      }
+    }
+
     const hand = loadPickerHand(snap.hand);
     if (hand) {
       this.pendingPicker = createPickerState({
@@ -1996,9 +2123,21 @@ export class DefaultBattleSimulator implements BattleSimulator {
     for (const fn of due) fn();
   }
 
-  private updatePlayerMovement(dtSec: number, input: BattleInput, buffs: ActiveBuffSnapshot): void {
+  private updatePlayerMovement(
+    dtSec: number,
+    input: BattleInput,
+    buffs: ActiveBuffSnapshot,
+    statusMods?: AggregatedStatusModifiers,
+  ): void {
     if (this.deityDash) {
       this.advanceDeityDash(dtSec);
+      return;
+    }
+    if (statusMods?.incapacitated) {
+      this.playerVx = 0;
+      this.playerVy = 0;
+      this.moving = false;
+      this.stillTimeSec += dtSec;
       return;
     }
     let mx = Number.isFinite(input.moveX) ? input.moveX : 0;
@@ -2014,7 +2153,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       MOVE_SPEED_SCALE *
       this.stats.speedMult *
       (1 + buffs.speed) *
-      Math.max(0.25, 1 - buffs.slow);
+      Math.max(0.25, 1 - buffs.slow) *
+      (statusMods ? statusMods.moveSpeedMult : 1);
 
     this.playerVx = mx * speed;
     this.playerVy = my * speed;
@@ -2055,7 +2195,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
-  private updatePlayerRegen(dtSec: number, buffs: ActiveBuffSnapshot): void {
+  private updatePlayerRegen(
+    dtSec: number,
+    buffs: ActiveBuffSnapshot,
+    statusMods?: AggregatedStatusModifiers,
+  ): void {
+    if (statusMods?.blockNaturalRegen) return;
     const perSec =
       this.stats.regen +
       buffs.regen +
@@ -2907,13 +3052,34 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const skillZenyBonus = params.hitFlags?.['zenyBonus'];
     const zenyBonus = zenyRank > 0 && (params.skillId === 'mammonite' || params.hitFlags?.['zenyVuln'])
       ? 0.65 + 0.01 * (zenyRank - 1) + (typeof skillZenyBonus === 'number' ? skillZenyBonus : 0) : 0;
+    const statusMods = this.getPlayerStatusModifiers();
+    if (statusMods && statusMods.hitMult < 1 && this.rng() >= statusMods.hitMult) {
+      return;
+    }
+    const effectiveRawDamage = statusMods ? params.rawDamage * statusMods.atkMult : params.rawDamage;
+    const effectiveStats =
+      statusMods && statusMods.lukOverride !== null
+        ? {
+            ...this.stats,
+            luk: statusMods.lukOverride,
+            critChance: Math.max(
+              0,
+              this.stats.critChance - LUK_CRIT_PER_POINT * Math.max(0, this.stats.luk - statusMods.lukOverride),
+            ),
+            doubleChance: Math.max(
+              0,
+              this.stats.doubleChance - LUK_DOUBLE_PER_POINT * Math.max(0, this.stats.luk - statusMods.lukOverride),
+            ),
+          }
+        : this.stats;
+
     const result = computeSkillDamage({
-      rawDamage: params.rawDamage,
+      rawDamage: effectiveRawDamage,
       skillId: params.skillId,
       isBasic: params.isBasic,
       element: params.element,
       hitFlags: params.hitFlags,
-      stats: this.stats,
+      stats: effectiveStats,
       derived: this.derived,
       buffs,
       talentDamageMult: talentDamageMult * (1 + zenyBonus) * (1 - guardReduction),
@@ -3265,7 +3431,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
           const dist = Math.hypot(this.playerX - p.x, this.playerY - p.y);
           if (dist <= p.radius + PLAYER_COLLISION_RADIUS) {
             const attacker = this.monsters.find((monster) => monster.id === p.attackerId && !monster.dead);
-            this.hurtPlayer(p.rawDamage, attacker, false);
+            const fallbackDefId = attacker
+              ? undefined
+              : p.skillId.startsWith('mob_')
+                ? p.skillId.slice(4)
+                : undefined;
+            this.hurtPlayer(p.rawDamage, attacker, false, fallbackDefId);
             this.projectiles.splice(i, 1);
           }
         }
@@ -3371,19 +3542,146 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
-  private hurtPlayer(rawDamage: number, attacker: RuntimeMonster | undefined, trueDamage: boolean): void {
+  private getPlayerStatusModifiers(): AggregatedStatusModifiers | undefined {
+    if (!this.expandedContent || this.playerStatuses.length === 0) return undefined;
+    return computeStatusStatModifiers(this.playerStatuses);
+  }
+
+  private tickPlayerStatuses(dtMs: number, dtSec: number, buffs: ActiveBuffSnapshot): void {
+    for (const key of Object.keys(this.playerStatusImmunityMs) as ExpandedStatusId[]) {
+      const nextMs = (this.playerStatusImmunityMs[key] ?? 0) - dtMs;
+      if (nextMs <= 0) {
+        delete this.playerStatusImmunityMs[key];
+      } else {
+        this.playerStatusImmunityMs[key] = nextMs;
+      }
+    }
+
+    if (this.playerStatuses.length === 0) return;
+    const nextList: typeof this.playerStatuses = [];
+    for (const active of this.playerStatuses) {
+      const tick = tickActiveStatus(active, dtSec, this.hp, this.stats.maxHp);
+      if (tick.damage > 0) {
+        this.hp = tick.nextHp;
+        this.hitFlashMs = 150;
+        this.events.push({
+          type: 'damage',
+          x: this.playerX,
+          y: this.playerY,
+          amount: tick.damage,
+          crit: false,
+          isPlayerTarget: true,
+          skillId: `status_${active.id}`,
+        });
+        if (this.hp <= 0) {
+          this.handlePlayerDeath(buffs);
+          return;
+        }
+      }
+      if (tick.expired || !tick.nextState) {
+        if (isHardCcStatus(active.id)) {
+          this.playerStatusImmunityMs[active.id] = HARD_CC_IMMUNITY_SEC * 1000;
+        }
+      } else {
+        nextList.push({
+          id: tick.nextState.id,
+          remainingSec: tick.nextState.remainingSec,
+          durationSec: active.durationSec,
+          tickAccSec: tick.nextState.tickAccSec,
+          stacks: tick.nextState.stacks,
+        });
+      }
+    }
+    this.playerStatuses = nextList;
+  }
+
+  private tryInflictPlayerStatus(monsterDefId: string): void {
+    if (!this.expandedContent || this.dead) return;
+    const attack = getMonsterStatusAttack(monsterDefId);
+    if (!attack) return;
+
+    const immuneByCooldown = (this.playerStatusImmunityMs[attack.statusId] ?? 0) > 0;
+    const existingEntry = this.playerStatuses.find((s) => s.id === attack.statusId) ?? null;
+    const currentMods = this.getPlayerStatusModifiers();
+    const effectiveLuk = currentMods?.lukOverride ?? this.stats.luk;
+
+    const result = evaluateStatusApplication({
+      statusId: attack.statusId,
+      direction: 'monster_to_player',
+      expandedContent: true,
+      baseChance: attack.chance,
+      targetStats: {
+        vit: this.stats.vit,
+        int: this.stats.int,
+        agi: this.stats.agi,
+        luk: effectiveLuk,
+      },
+      targetProfile: immuneByCooldown ? { immuneStatuses: [attack.statusId] } : undefined,
+      existing: existingEntry,
+      rng: this.rng,
+    });
+
+    if (!result.applied || !result.nextState) return;
+    const nextEntry = {
+      id: result.nextState.id,
+      remainingSec: result.nextState.remainingSec,
+      durationSec: Math.max(existingEntry?.durationSec ?? 0, result.durationSec),
+      tickAccSec: result.nextState.tickAccSec,
+      stacks: result.nextState.stacks,
+    };
+    if (existingEntry) {
+      this.playerStatuses = this.playerStatuses.map((s) => (s.id === nextEntry.id ? nextEntry : s));
+    } else {
+      this.playerStatuses.push(nextEntry);
+    }
+  }
+
+  private hurtPlayer(
+    rawDamage: number,
+    attacker: RuntimeMonster | undefined,
+    trueDamage: boolean,
+    attackerDefIdOverride?: string,
+  ): void {
     if (this.dead || this.invulnMs > 0) return;
 
     const buffs = this.getBuffSnapshot();
+    const statusMods = this.getPlayerStatusModifiers();
+    const incomingCrit = Boolean(
+      !trueDamage &&
+        statusMods &&
+        statusMods.incomingCritBonus > 0 &&
+        this.rng() < statusMods.incomingCritBonus,
+    );
+    const effectiveRawDamage =
+      rawDamage * (this.isInsideYggdrasil() ? 0.85 : 1) * (incomingCrit ? 1.5 : 1);
+    const effectiveStats = statusMods
+      ? {
+          ...this.stats,
+          flee:
+            Math.max(
+              0,
+              this.stats.flee -
+                (statusMods.lukOverride !== null
+                  ? LUK_FLEE_PER_POINT * Math.max(0, this.stats.luk - statusMods.lukOverride)
+                  : 0),
+            ) * statusMods.fleeMult,
+          def: Math.round(this.stats.def * statusMods.defMult),
+        }
+      : this.stats;
+    const effectiveBuffs =
+      statusMods && statusMods.fleeMult < 1
+        ? { ...buffs, flee: buffs.flee * statusMods.fleeMult }
+        : buffs;
+
     const res = computeMonsterDamageToPlayer({
-      rawDamage: rawDamage * (this.isInsideYggdrasil() ? 0.85 : 1),
+      rawDamage: effectiveRawDamage,
       trueDamage,
       attackerWeakFactor: attacker && attacker.statuses.weakMs > 0 ? attacker.statuses.weakFactor : 0,
-      stats: this.stats,
-      buffs,
+      stats: effectiveStats,
+      buffs: effectiveBuffs,
       shield: this.shield,
       expandedContent: this.expandedContent,
-      attackerDefId: attacker?.defId,
+      attackerDefId: attacker?.defId ?? attackerDefIdOverride,
       expandedCardDefenseModifiers: this.loadout.expandedDefenseModifiers,
       rng: this.rng,
     });
@@ -3420,6 +3718,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (hpDamage > 0) {
       this.hp -= hpDamage;
       this.hitFlashMs = 150;
+      if (this.expandedContent && this.playerStatuses.length > 0) {
+        const wake = applyDamageToActiveStatuses(this.playerStatuses, hpDamage);
+        if (wake.broken.length > 0) {
+          const remainingSet = new Set<ActiveStatusInstance>(wake.remaining);
+          this.playerStatuses = this.playerStatuses.filter((s) => remainingSet.has(s));
+          for (const brokenId of wake.broken) {
+            if (isHardCcStatus(brokenId)) {
+              this.playerStatusImmunityMs[brokenId] = HARD_CC_IMMUNITY_SEC * 1000;
+            }
+          }
+        }
+      }
       if (this.config.character.pet) {
         const speech = petSpeechHurt(this.petSpeech, this.hp + hpDamage, this.hp, this.stats.maxHp, this.elapsedMs, this.petRng);
         if (speech) this.emitPetSpeech(speech);
@@ -3429,9 +3739,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
         x: this.playerX,
         y: this.playerY,
         amount: hpDamage,
-        crit: false,
+        crit: incomingCrit,
         isPlayerTarget: true,
-        skillId: attacker ? `mob_${attacker.defId}` : 'hazard',
+        skillId: attacker ? `mob_${attacker.defId}` : attackerDefIdOverride ? `mob_${attackerDefIdOverride}` : 'hazard',
       });
 
       const counter = attacker && this.skills.find((slot) => slot.id === 'counter_kick');
@@ -3448,41 +3758,63 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     // 死亡判定與復活（revives 或 Kaizel 增益）
     if (this.hp <= 0) {
-      if (buffs.kaizel || this.revivesUsed < this.stats.revives) {
-        if (buffs.kaizel) {
-          this.buffs = this.buffs.filter((b) => b.id !== 'kaizel');
-        } else {
-          this.revivesUsed += 1;
-        }
-        this.hp = this.stats.maxHp;
-        this.invulnMs = 1500;
-        for (const m of this.monsters) {
-          if (m.dead || m.tier !== 'normal') continue;
-          const dx = m.x - this.playerX;
-          const dy = m.y - this.playerY;
-          const dist = Math.hypot(dx, dy);
-          if (dist < REVIVE_KNOCKBACK_RADIUS && dist > 0.01) {
-            m.kx += (dx / dist) * REVIVE_KNOCKBACK_FORCE;
-            m.ky += (dy / dist) * REVIVE_KNOCKBACK_FORCE;
-          }
-        }
-        this.events.push({
-          type: 'revive',
-          x: this.playerX,
-          y: this.playerY,
-          revivesLeft: Math.max(0, this.stats.revives - this.revivesUsed),
-        });
-        return;
-      }
+      this.handlePlayerDeath(buffs);
+      return;
+    }
 
-      this.hp = 0;
-      this.dead = true;
-      this.deathTimerMs = DEATH_TRANSITION_SEC * 1000;
-      // 原作 hurtPlayer 死亡：H.play("player_clothes", .6)
-      this.events.push({ type: 'sfx', sound: 'player_clothes', volume: 0.6 });
-      if (this.config.character.pet) {
-        this.emitPetSpeech(petSpeechDeath(this.petSpeech, this.elapsedMs, this.petRng));
+    // 擴充模式：一般怪物接觸或一般投射物命中後判定附帶異常狀態（頭目不施加）
+    if (this.expandedContent && !trueDamage && hpDamage > 0) {
+      const sourceDefId =
+        attacker
+          ? attacker.tier === 'normal'
+            ? attacker.defId
+            : undefined
+          : attackerDefIdOverride && getMonster(attackerDefIdOverride)?.tier === 'normal'
+            ? attackerDefIdOverride
+            : undefined;
+      if (sourceDefId) {
+        this.tryInflictPlayerStatus(sourceDefId);
       }
+    }
+  }
+
+  private handlePlayerDeath(buffs: ActiveBuffSnapshot): void {
+    if (buffs.kaizel || this.revivesUsed < this.stats.revives) {
+      if (buffs.kaizel) {
+        this.buffs = this.buffs.filter((b) => b.id !== 'kaizel');
+      } else {
+        this.revivesUsed += 1;
+      }
+      this.hp = this.stats.maxHp;
+      this.invulnMs = 1500;
+      this.playerStatuses = [];
+      this.playerStatusImmunityMs = {};
+      for (const m of this.monsters) {
+        if (m.dead || m.tier !== 'normal') continue;
+        const dx = m.x - this.playerX;
+        const dy = m.y - this.playerY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < REVIVE_KNOCKBACK_RADIUS && dist > 0.01) {
+          m.kx += (dx / dist) * REVIVE_KNOCKBACK_FORCE;
+          m.ky += (dy / dist) * REVIVE_KNOCKBACK_FORCE;
+        }
+      }
+      this.events.push({
+        type: 'revive',
+        x: this.playerX,
+        y: this.playerY,
+        revivesLeft: Math.max(0, this.stats.revives - this.revivesUsed),
+      });
+      return;
+    }
+
+    this.hp = 0;
+    this.dead = true;
+    this.deathTimerMs = DEATH_TRANSITION_SEC * 1000;
+    // 原作 hurtPlayer 死亡：H.play("player_clothes", .6)
+    this.events.push({ type: 'sfx', sound: 'player_clothes', volume: 0.6 });
+    if (this.config.character.pet) {
+      this.emitPetSpeech(petSpeechDeath(this.petSpeech, this.elapsedMs, this.petRng));
     }
   }
 

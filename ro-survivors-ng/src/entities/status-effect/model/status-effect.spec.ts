@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   EXPANDED_STATUS_CATALOG,
   EXPANDED_STATUS_IDS,
+  HARD_CC_IMMUNITY_SEC,
+  MONSTER_STATUS_ATTACK_LIST,
   STATUS_DOT_INTERVAL_SEC,
+  STATUS_LABEL_KEYS,
   applyDamageToActiveStatuses,
   checkStatusImmunity,
   computeStatusChanceResistance,
@@ -12,9 +15,12 @@ import {
   deriveMonsterStatusStats,
   evaluateStatusApplication,
   getExpandedStatus,
+  getMonsterStatusAttack,
   isExpandedStatusDirection,
+  isHardCcStatus,
   isImmuneToStatus,
   listExpandedStatuses,
+  listMonsterStatusAttacks,
   tickActiveStatus,
   type ActiveStatusInstance,
   type ExpandedStatusId,
@@ -410,5 +416,45 @@ describe('狀態能力修正彙總（黑暗命中、詛咒 LUK/移速、沉默�
     expect(combined.fleeMult).toBe(0.75);
     expect(combined.blockNaturalRegen).toBe(true);
     expect(combined.cannotCastSkills).toBe(false);
+  });
+});
+
+describe('一般怪物附帶異常狀態對應表與硬控免疫常數', () => {
+  it('每種怪物最多對應一種狀態、機率位於 5%–10% 且涵蓋全部 9 種異常狀態', () => {
+    const list = listMonsterStatusAttacks();
+    expect(list).toBe(MONSTER_STATUS_ATTACK_LIST);
+    expect(list.length).toBeGreaterThanOrEqual(9);
+
+    const seenMonsters = new Set<string>();
+    const coveredStatuses = new Set<ExpandedStatusId>();
+    for (const entry of list) {
+      expect(seenMonsters.has(entry.monsterId)).toBe(false);
+      seenMonsters.add(entry.monsterId);
+      expect(entry.chance).toBeGreaterThanOrEqual(0.05);
+      expect(entry.chance).toBeLessThanOrEqual(0.1);
+      expect(entry.source.length).toBeGreaterThan(0);
+      expect(getMonsterStatusAttack(entry.monsterId)).toBe(entry);
+      coveredStatuses.add(entry.statusId);
+    }
+
+    for (const id of EXPANDED_STATUS_IDS) {
+      expect(coveredStatuses.has(id)).toBe(true);
+      expect(STATUS_LABEL_KEYS[id].length).toBeGreaterThan(0);
+    }
+    expect(getMonsterStatusAttack('poring')).toBeUndefined();
+    expect(getMonsterStatusAttack('mastering')).toBeUndefined();
+  });
+
+  it('硬控分類僅涵蓋暈眩／冰凍／石化／睡眠，且硬控解除後免疫期為 2 秒', () => {
+    expect(HARD_CC_IMMUNITY_SEC).toBe(2.0);
+    expect(isHardCcStatus('stun')).toBe(true);
+    expect(isHardCcStatus('freeze')).toBe(true);
+    expect(isHardCcStatus('petrify')).toBe(true);
+    expect(isHardCcStatus('sleep')).toBe(true);
+    expect(isHardCcStatus('poison')).toBe(false);
+    expect(isHardCcStatus('curse')).toBe(false);
+    expect(isHardCcStatus('silence')).toBe(false);
+    expect(isHardCcStatus('blind')).toBe(false);
+    expect(isHardCcStatus('bleed')).toBe(false);
   });
 });

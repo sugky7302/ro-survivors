@@ -48,6 +48,18 @@ const MAX_BOSS_ROWS = 6;
         </div>
       </div>
 
+      @if (view().playerStatuses?.length) {
+        <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
+          @for (status of view().playerStatuses; track status.id) {
+            <span class="status-badge" [attr.data-status]="status.id" [class]="'status-badge status-' + status.id">
+              <span class="status-icon" aria-hidden="true">{{ statusIcon(status.id) }}</span>
+              <span class="status-name">{{ status.labelKey | translate }}</span>
+              <span class="status-time">{{ formatStatusSec(status.remainingSec) }}</span>
+            </span>
+          }
+        </div>
+      }
+
       <div id="timer-box" class="timer-box" data-testid="hud-timer">
         @let time = clock();
         <div id="timer" class="timer" [class.mvp]="time.mvp" [class.loot]="time.urgent"
@@ -195,5 +207,24 @@ export class BattleHudComponent {
   protected expText(): string {
     const v = this.view();
     return v.expNext > 0 ? `${((v.exp / v.expNext) * 100).toFixed(1)}%` : '0.0%';
+  }
+
+  protected statusIcon(id: string): string {
+    switch (id) {
+      case 'stun': return '⚡';
+      case 'freeze': return '❄';
+      case 'petrify': return '◆';
+      case 'sleep': return '☾';
+      case 'poison': return '☠';
+      case 'curse': return '✦';
+      case 'silence': return '⊘';
+      case 'blind': return '◉';
+      case 'bleed': return '💧';
+      default: return '●';
+    }
+  }
+
+  protected formatStatusSec(sec: number): string {
+    return `${Math.max(0.1, sec).toFixed(1)}s`;
   }
 }

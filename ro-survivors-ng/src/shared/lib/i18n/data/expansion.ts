@@ -78,6 +78,61 @@ export const expansionTranslations: Readonly<Record<string, ExpansionLocaleEntry
     'pt-BR': '-{0}% de dano da raça Morto-Vivo',
     ja: '不死形モンスターからのダメージ -{0}%',
   },
+  // E3 擴充異常狀態名稱（台版名稱核對 roidv.com）
+  'Aturdido': {
+    en: 'Stun',
+    'zh-TW': '暈眩',
+    'pt-BR': 'Atordoamento',
+    ja: 'スタン',
+  },
+  'Congelado': {
+    en: 'Freeze',
+    'zh-TW': '冰凍',
+    'pt-BR': 'Congelamento',
+    ja: '凍結',
+  },
+  'Petrificado': {
+    en: 'Stone Curse',
+    'zh-TW': '石化',
+    'pt-BR': 'Petrificação',
+    ja: '石化',
+  },
+  'Dormido': {
+    en: 'Sleep',
+    'zh-TW': '睡眠',
+    'pt-BR': 'Sono',
+    ja: '睡眠',
+  },
+  'Envenenado': {
+    en: 'Poison',
+    'zh-TW': '中毒',
+    'pt-BR': 'Envenenamento',
+    ja: '毒',
+  },
+  'Maldito': {
+    en: 'Curse',
+    'zh-TW': '詛咒',
+    'pt-BR': 'Maldição',
+    ja: '呪い',
+  },
+  'Silenciado': {
+    en: 'Silence',
+    'zh-TW': '沉默',
+    'pt-BR': 'Silêncio',
+    ja: '沈黙',
+  },
+  'Cegado': {
+    en: 'Blind',
+    'zh-TW': '黑暗',
+    'pt-BR': 'Cegueira',
+    ja: '暗黒',
+  },
+  'Sangrando': {
+    en: 'Bleeding',
+    'zh-TW': '出血',
+    'pt-BR': 'Sangramento',
+    ja: '出血',
+  },
 };
 
 export const expansionItemNames: Readonly<Record<string, ExpansionItemNameEntry>> = {

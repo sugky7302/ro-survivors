@@ -319,4 +319,45 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(bash.classList.contains('ready')).toBe(false);
     expect(bash.querySelector('.cdt')?.textContent).toBe('1');
   });
+
+  it('玩家無擴充異常狀態時不顯示狀態列；有狀態時顯示名稱、圖示與剩餘秒數，並支援四語系', async () => {
+    const empty = await render({ playerStatuses: [] });
+    expect(empty.nativeElement.querySelector('[data-testid="hud-player-statuses"]')).toBeNull();
+    TestBed.resetTestingModule();
+
+    const fixture = await render({
+      playerStatuses: [
+        { id: 'poison', labelKey: 'Envenenado', remainingSec: 4.25 },
+        { id: 'curse', labelKey: 'Maldito', remainingSec: 3.1 },
+      ],
+    });
+    const translate = TestBed.inject(TranslateService);
+    const root: HTMLElement = fixture.nativeElement;
+
+    const statusBar = root.querySelector('[data-testid="hud-player-statuses"]');
+    expect(statusBar).toBeTruthy();
+    expect(root.querySelector('[data-status="poison"] .status-time')?.textContent).toBe('4.3s');
+    expect(root.querySelector('[data-status="curse"] .status-time')?.textContent).toBe('3.1s');
+
+    // 驗證四語系（zh-TW / en / es / ja）皆正確翻譯
+    await translate.setLocale('zh-TW');
+    fixture.detectChanges();
+    expect(root.querySelector('[data-status="poison"] .status-name')?.textContent).toBe('中毒');
+    expect(root.querySelector('[data-status="curse"] .status-name')?.textContent).toBe('詛咒');
+
+    await translate.setLocale('en');
+    fixture.detectChanges();
+    expect(root.querySelector('[data-status="poison"] .status-name')?.textContent).toBe('Poison');
+    expect(root.querySelector('[data-status="curse"] .status-name')?.textContent).toBe('Curse');
+
+    await translate.setLocale('es');
+    fixture.detectChanges();
+    expect(root.querySelector('[data-status="poison"] .status-name')?.textContent).toBe('Envenenado');
+    expect(root.querySelector('[data-status="curse"] .status-name')?.textContent).toBe('Maldito');
+
+    await translate.setLocale('ja');
+    fixture.detectChanges();
+    expect(root.querySelector('[data-status="poison"] .status-name')?.textContent).toBe('毒');
+    expect(root.querySelector('[data-status="curse"] .status-name')?.textContent).toBe('呪い');
+  });
 });

@@ -71,6 +71,14 @@ export interface BossHudView {
   readonly maxHp: number;
 }
 
+/** 擴充模式：玩家身上異常狀態的 HUD 徽章資料。 */
+export interface PlayerStatusHudView {
+  readonly id: string;
+  /** 語系鍵（西班牙文鍵，經 TranslatePipe 轉譯）。 */
+  readonly labelKey: string;
+  readonly remainingSec: number;
+}
+
 /** 小地圖 view：世界座標範圍 + 玩家位置／朝向 + 標記 + 底圖。 */
 export interface MinimapView {
   readonly width: number;
@@ -103,6 +111,8 @@ export interface BattleHudView {
   readonly lootUntilMs?: number | null;
   /** 場上頭目。無資料時不顯示血條。 */
   readonly bosses?: readonly BossHudView[];
+  /** 擴充模式：玩家進行中的異常狀態（無狀態時省略）。 */
+  readonly playerStatuses?: readonly PlayerStatusHudView[];
   readonly kills: number;
   readonly combo: number;
   /** 本局持有 Zeny（原作 #zeny-text）。 */

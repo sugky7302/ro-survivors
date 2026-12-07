@@ -18,6 +18,19 @@ export const STATUS_RESISTANCE_CAP_STAT = 100;
 /** 持續傷害結算間隔（秒），對齊原作 DoT 0.5 秒結算週期。 */
 export const STATUS_DOT_INTERVAL_SEC = 0.5;
 
+/** 各擴充異常狀態對應的語系鍵（西班牙文鍵，由 `shared/lib/i18n/data/expansion.ts` 提供多語翻譯）。 */
+export const STATUS_LABEL_KEYS: Readonly<Record<ExpandedStatusId, string>> = {
+  stun: 'Aturdido',
+  freeze: 'Congelado',
+  petrify: 'Petrificado',
+  sleep: 'Dormido',
+  poison: 'Envenenado',
+  curse: 'Maldito',
+  silence: 'Silenciado',
+  blind: 'Cegado',
+  bleed: 'Sangrando',
+};
+
 const RO_STATUS_SOURCE = 'RO status rules (roidv.com / iRO Wiki / rAthena status.cpp, 2026-12-07)';
 
 const BOSS_TIERS = ['mini', 'mvp'] as const;

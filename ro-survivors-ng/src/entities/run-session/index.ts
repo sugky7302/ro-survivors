@@ -3,7 +3,7 @@ export {
   festivalBallsFromSnapshot, isRunSnapshotV1, isRunStage, restoreRunSnapshot, runSnapshotKey,
 } from './model/run-snapshot';
 export type {
-  RestoredRunSnapshot, RunCaptureConditions, RunCaptureHand, RunItemSnapshot, RunSnapshotCapture, RunSnapshotV1,
+  RestoredRunSnapshot, RunCaptureConditions, RunCaptureHand, RunItemSnapshot, RunPlayerStatusSnapshot, RunSnapshotCapture, RunSnapshotV1,
   RunStageId, RunWeaponSnapshot,
 } from './model/run-snapshot';
 export { RUN_SNAPSHOT_STAGES } from './model/data/snapshot-stages.data';

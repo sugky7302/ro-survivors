@@ -366,8 +366,51 @@
   text-align: center;
 }
 
+.hud-statuses {
+  position: absolute;
+  left: 12px;
+  top: 96px;
+  max-width: 310px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: #fff;
+  background: rgb(26 24 44 / 88%);
+  border: 1px solid rgb(255 255 255 / 32%);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 45%);
+  text-shadow: 1px 1px 0 rgb(0 0 0 / 70%);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.status-badge .status-time {
+  opacity: 0.9;
+  font-weight: 700;
+}
+
+.status-stun { border-color: #ffd34d; background: rgb(88 64 12 / 90%); }
+.status-freeze { border-color: #7ee0ff; background: rgb(16 58 88 / 90%); }
+.status-petrify { border-color: #b5b0a6; background: rgb(58 55 50 / 90%); }
+.status-sleep { border-color: #b79dff; background: rgb(48 34 86 / 90%); }
+.status-poison { border-color: #9e6dff; background: rgb(58 22 86 / 90%); }
+.status-curse { border-color: #ff6e8a; background: rgb(74 16 32 / 90%); }
+.status-silence { border-color: #d2dbe8; background: rgb(42 50 64 / 90%); }
+.status-blind { border-color: #8b8f9c; background: rgb(22 24 30 / 92%); }
+.status-bleed { border-color: #ff5b5b; background: rgb(86 16 16 / 90%); }
+
 @media (max-width: 720px), (max-height: 500px) {
   .basic-info { width: 222px; left: 8px; top: 8px; }
+  .hud-statuses { left: 8px; top: 76px; max-width: 222px; gap: 4px; }
   .hud-portrait { width: 58px; height: 58px; }
   .hud-lv { padding: 0 6px; bottom: -6px; }
   .hud-lv b { font-size: var(--fs-xs); }

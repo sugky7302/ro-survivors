@@ -12,6 +12,7 @@ import type { DifficultyConfig } from '@entities/difficulty';
 import type { MonsterTier } from '@entities/monster';
 import type { PetCollection } from '@entities/pet';
 import type { RunSnapshotV1 } from '@entities/run-session';
+import type { ExpandedStatusId } from '@entities/status-effect';
 import type { TowerProgress } from '@entities/tower';
 
 /** 戰鬥模擬生命週期狀態 */
@@ -145,6 +146,14 @@ export interface BattleBuffState {
   readonly stacks: number;
 }
 
+/** 擴充模式：玩家身上的異常狀態快照（供 HUD、快照續玩與測試讀取）。 */
+export interface BattlePlayerStatusState {
+  readonly id: ExpandedStatusId;
+  readonly remainingMs: number;
+  readonly durationMs: number;
+  readonly stacks: number;
+}
+
 /** 原作局內道具 6 個固定槽位 ID（`soul_linker` `uk` / `main` `Hi`）。 */
 export type BattleRunItemSlotId = 'potion' | 'elixir' | 'blessing' | 'dish' | 'deity' | 'skill';
 
@@ -208,6 +217,10 @@ export interface BattlePlayerState {
   /** 目前技能 Deity 階級（Lv 20 起為 1，之後每 +10 級升 1 階，未選擇為 0）。 */
   readonly skillDeityRank: number;
   readonly buffs: readonly BattleBuffState[];
+  /** 擴充模式：玩家進行中的異常狀態（非擴充模式或無狀態時省略，保持黃金結構相容）。 */
+  readonly statuses?: readonly BattlePlayerStatusState[];
+  /** 擴充模式：硬控解除後的同狀態免疫剩餘時間（ms，無免疫期時省略）。 */
+  readonly statusImmunityMs?: Readonly<Partial<Record<ExpandedStatusId, number>>>;
 }
 
 /** 怪物異常狀態 */

@@ -32,6 +32,7 @@ import { activeAchievementPerks } from '@entities/achievement';
 import { getJob, getStartSkill, type JobId } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
+import { STATUS_LABEL_KEYS } from '@entities/status-effect';
 import {
   appendReplayInput,
   findLocalTowerReplay,
@@ -1079,6 +1080,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       mvpEnrageAtMs: state.wave.mvpEnrageAtMs,
       lootUntilMs: state.wave.lootUntilMs,
       bosses: buildHudBosses(state.wave.activeBossIds, state.monsters),
+      ...(player.statuses?.length
+        ? {
+            playerStatuses: player.statuses.map((s) => ({
+              id: s.id,
+              labelKey: STATUS_LABEL_KEYS[s.id],
+              remainingSec: s.remainingMs / 1000,
+            })),
+          }
+        : {}),
       kills: state.wave.kills,
       zeny: state.loot.zeny,
       chestCost: chestCostFormula(state.loot.chestsOpened, player.stats.chestDiscount),

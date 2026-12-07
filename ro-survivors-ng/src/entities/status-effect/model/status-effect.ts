@@ -223,6 +223,16 @@ export interface StatusTickResult {
   readonly lethal: boolean;
 }
 
+/** 一般怪物攻擊附帶擴充異常狀態的靜態對應（每個怪物最多一種、頭目不列入）。 */
+export interface MonsterStatusAttack {
+  readonly monsterId: string;
+  readonly statusId: ExpandedStatusId;
+  /** 基礎觸發機率（0.05..0.10，先經目標免疫與抗性折減後判定）。 */
+  readonly chance: number;
+  /** RO 技能／出處來源（ASCII）。 */
+  readonly source: string;
+}
+
 /** 彙總多個啟動中異常狀態後的最終修正值。 */
 export interface AggregatedStatusModifiers {
   readonly incapacitated: boolean;
