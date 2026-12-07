@@ -57,6 +57,7 @@ import { TranslatePipe, TranslateService, type Translator } from '@shared/lib/i1
 import { RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
+import { hasPlayerImpact } from '../lib/player-hit-feedback';
 import { resolveBattleBgmTrack } from '../model/battle-audio';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
 import { canBattleClickMove, computeBattleClickPath, resolveBattleMoveInput, type BattleClickBounds } from '../model/click-move';
@@ -1036,6 +1037,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const battleEvents = simulator.drainEvents();
     const cinematicEvents = story?.drainCinematicEvents();
     const events = cinematicEvents?.length ? [...battleEvents, ...cinematicEvents] : battleEvents;
+    if (!state.player.dead && hasPlayerImpact(battleEvents)) {
+      void this.battleSfx.playSfx('battle/player-impact.wav', { volume: 0.45, limit: 1 }).catch(() => undefined);
+    }
     const pendingReveals: DropRevealItemView[] = [];
     for (const event of events) {
       if (event.type === 'monster_die') story?.defeated(event.defId, event);

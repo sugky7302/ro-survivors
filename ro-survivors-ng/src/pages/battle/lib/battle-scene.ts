@@ -39,6 +39,7 @@ import { CastleEliteFightView } from './castle-elite-fight-view';
 import { KoboldDuelVisual } from './kobold-duel-visual';
 import { MageSkillVisuals } from './mage-skill-visuals';
 import { MoonBellVisual } from './moon-bell-visual';
+import { hasPlayerImpact, playerImpactPose } from './player-hit-feedback';
 import type { CharacterLook } from '@entities/character';
 import { spanishTranslator, type Translator } from '@shared/lib/i18n';
 import type {
@@ -414,6 +415,8 @@ export class BattleScene {
   private disposed = false;
   private inkVignette?: HTMLDivElement;
 
+  private playerImpactAtMs = Number.NEGATIVE_INFINITY;
+  private readonly reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly manifest: AssetManifest,
@@ -556,6 +559,7 @@ export class BattleScene {
     const visibleState = cinematicPlayer ? {
       ...state, player, storyActor: undefined, monsters: [], pickups: [], projectiles: [], zones: [], vendingMachines: [],
     } : state;
+    if (hasPlayerImpact(events)) this.playerImpactAtMs = now;
     this.renderPlayer(visibleState, ground, now);
     this.renderMonsters(visibleState, now);
     this.renderProjectiles(visibleState);
@@ -829,7 +833,10 @@ export class BattleScene {
     const duration = oneShot ? PAPERDOLL_CAST_CYCLE_MS : action === 'walk' ? PAPERDOLL_WALK_CYCLE_MS : undefined;
     const tick = paperdollAnimationFrame(body.data, action, direction, elapsed, duration, !oneShot && !player.dead);
     const layers = composePaperdollLayers(body, head, equipment, action, direction, tick);
-    const tint = hitFlashColor(player.hitFlashMs);
+    const pose = playerImpactPose(
+      now - this.playerImpactAtMs,
+      player.dead || (this.reducedMotion?.matches ?? false),
+    );
 
     for (let i = 0; i < layers.length; i++) {
       const { asset, entry, dx, dy } = layers[i]!;
@@ -850,8 +857,11 @@ export class BattleScene {
         originY: frame.originY - dy,
       });
       placePaperdollBillboard(billboard.object3d, this.world.cameraRef, player.x, ground, player.y, i);
+      billboard.object3d.scale.x *= pose.scaleX;
+      billboard.object3d.scale.y *= pose.scaleY;
+      billboard.object3d.rotateZ(pose.roll);
       billboard.object3d.visible = true;
-      (billboard.object3d.material as THREE.MeshBasicMaterial).color.setHex(tint);
+      (billboard.object3d.material as THREE.MeshBasicMaterial).color.setHex(pose.tint);
     }
     for (const billboard of this.playerLayers.slice(layers.length)) {
       billboard.object3d.visible = false;
