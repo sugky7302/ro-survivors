@@ -287,3 +287,19 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
     expect(guarded.getState().player.hp).toBeGreaterThanOrEqual(plain.getState().player.hp);
   });
 });
+
+describe('快照還原保留傷害彙整', () => {
+  it('fromSnapshot 後 damageLog 保留原有傷害且結算重現同一組彙整', () => {
+    const sim = createBattleSimulator();
+    sim.init(createTestConfig({ rng: createSeededRng(42) }));
+    sim.spawnTestMonster({ defId: 'poring', x: 1250, y: 1200 });
+    for (let i = 0; i < 60; i++) sim.step(50, { moveX: 0, moveY: 0 });
+    const before = sim.getState().damageLog;
+    const snap = sim.toSnapshot(0);
+    const sim2 = createBattleSimulator();
+    sim2.init(createTestConfig({ rng: createSeededRng(42) }));
+    sim2.fromSnapshot(snap, createTestConfig({ rng: createSeededRng(42) }));
+    const after = sim2.getState().damageLog;
+    expect(after.map((e) => e.totalDamage)).toEqual(before.map((e) => e.totalDamage));
+  });
+});

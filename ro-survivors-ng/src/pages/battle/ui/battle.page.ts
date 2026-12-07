@@ -76,6 +76,8 @@ import {
   hasAutoChestChoice,
   pickerChoiceFlags,
   newRunSettleId,
+  shouldAutoPause,
+  shouldUpdateDps,
   towerContinueQueryParams,
   towerHudScoreText,
   type BattleEndlessState,
@@ -95,7 +97,7 @@ import {
   type DropRevealItemView,
   type DropRevealView,
 } from '@widgets/drop-reveal';
-import { DpsMeterComponent, type DpsView } from '@widgets/dps-meter';
+import { DpsMeterComponent, buildDpsViewFromEntries, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
 import { FU } from '../model/upgrade-text';
@@ -615,7 +617,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (document.hidden) {
       this.checkpoint();
       // autoPause：切換分頁時自動暫停（依玩家偏好）。
-      if (this.preferences.preferences().autoPause && this.state?.phase === 'running' && !this.story?.dialogue && !this.state.summary) {
+      if (shouldAutoPause(this.preferences.preferences().autoPause, this.state?.phase ?? '', Boolean(this.story?.dialogue), Boolean(this.state?.summary))) {
         this.togglePause();
       }
     }
@@ -918,9 +920,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.refreshStory();
     this.hudView.set(this.buildHudView(state));
     // 原作 DPS 面板關閉時不更新。
-    if (this.showDps() && now - this.lastDpsAt >= DPS_INTERVAL_MS) {
+    if (shouldUpdateDps(this.showDps(), now, this.lastDpsAt)) {
       this.lastDpsAt = now;
-      this.dpsView.set(this.buildDpsView(state.damageLog));
+      this.dpsView.set(this.buildDpsView(state.damageLog, state.wave.elapsedMs / 1000));
     }
   }
 
@@ -1113,17 +1115,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     };
   }
 
-  /** 由 getState() 的 damageLog 建立 dps-meter view。 */
-  private buildDpsView(entries: readonly BattleSkillDamageEntry[]): DpsView {
-    const total = entries.reduce((sum, entry) => sum + entry.totalDamage, 0);
-    return {
-      totalDamage: total,
-      entries: entries.map((entry) => ({
+  /** 由 getState() 的 damageLog 建立 dps-meter view（原作 buildDpsViewFromEntries，含 elapsedSec、maxHit、sinceSec）。 */
+  private buildDpsView(entries: readonly BattleSkillDamageEntry[], elapsedSec: number): DpsView {
+    return buildDpsViewFromEntries(
+      entries.map((entry) => ({
         skillKey: getActiveSkillSpec(entry.skillId)?.name ?? entry.skillId,
         damage: entry.totalDamage,
-        ratio: total > 0 ? entry.totalDamage / total : 0,
+        sinceSec: entry.sinceSec,
+        maxHit: entry.maxHit,
       })),
-    };
+      elapsedSec,
+    );
   }
 
   /** K 鍵切換 DPS 面板，並記住狀態（原作 `toggle`）。 */
@@ -1132,7 +1134,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.showDps.set(next);
     if (next && this.state) {
       this.lastDpsAt = performance.now();
-      this.dpsView.set(this.buildDpsView(this.state.damageLog));
+      this.dpsView.set(this.buildDpsView(this.state.damageLog, this.state.wave.elapsedMs / 1000));
     }
     try {
       this.storage.write(DPS_OPEN_KEY, next ? '1' : '0');

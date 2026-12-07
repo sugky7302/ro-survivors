@@ -150,3 +150,4 @@ export {
 export type { KillLedgerSnapshot } from './monster-settlement';
 export { towerHudScoreText, towerSettleShowsScore, towerContinueQueryParams, newRunSettleId } from './tower-display.rules';
 export { buildChestSlots } from './chest-slots.rules';
+export { DPS_UPDATE_INTERVAL_MS, shouldAutoPause, shouldUpdateDps } from './battle-page.rules';
