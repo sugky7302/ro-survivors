@@ -1,7 +1,7 @@
 import { planMonsterSplit } from '@entities/monster';
 import type { BattleBossArea, BattleBossZone, BattleEvent, BattleMapBounds, BattleMonsterState } from '../battle-state';
 import { createMulberry32 } from '../deterministic-rng';
-import { connectedWalkablePoints, nearestWalkablePoint } from '../nearest-walkable';
+import { connectedWalkablePoints, NEAREST_WALKABLE_CELL, nearestWalkablePoint } from '../nearest-walkable';
 import type { RuntimeMonster } from '../wave-spawner';
 import {
   BOSS_CAST_SOUNDS, bossAttackDefinitions, bossPhaseDefinitions, type BossAttack, type BossCast, type BossPhaseAttack,
@@ -69,6 +69,30 @@ function clampToMap(bounds: BattleMapBounds, point: Point): Point {
   };
 }
 
+/** 衝鋒依行走格尺寸細分，逐段解析碰撞與沿牆滑動。 */
+function sweepDash(bounds: BattleMapBounds, from: Point, to: Point): Point {
+  if (!bounds.isWalkable) return to;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (NEAREST_WALKABLE_CELL / 4)));
+  let { x, y } = from;
+  for (let i = 0; i < steps; i++) {
+    const nextX = x + dx / steps;
+    const nextY = y + dy / steps;
+    if (bounds.isWalkable(nextX, nextY)) {
+      x = nextX;
+      y = nextY;
+    } else if (dx !== 0 && bounds.isWalkable(nextX, y)) {
+      x = nextX;
+    } else if (dy !== 0 && bounds.isWalkable(x, nextY)) {
+      y = nextY;
+    } else {
+      break;
+    }
+  }
+  return { x, y };
+}
+
 function controlled(monster: RuntimeMonster): boolean {
   const { stunMs, freezeMs, petrifyMs } = monster.statuses;
   return stunMs > 0 || freezeMs > 0 || petrifyMs > 0;
@@ -82,14 +106,10 @@ function advanceMotion(monster: RuntimeMonster, brain: Brain, bounds: BattleMapB
     x: motion.from.x + (motion.to.x - motion.from.x) * progress,
     y: motion.from.y + (motion.to.y - motion.from.y) * progress,
   });
-  if (motion.kind === 'jump' || !bounds.isWalkable || bounds.isWalkable(next.x, next.y)) {
-    monster.x = next.x;
-    monster.y = next.y;
-  } else if (bounds.isWalkable(next.x, monster.y)) {
-    monster.x = next.x;
-  } else if (bounds.isWalkable(monster.x, next.y)) {
-    monster.y = next.y;
-  }
+  // 原作跳躍可越過地形，施放時先鎖定可落地位置。
+  const point = motion.kind === 'jump' ? next : sweepDash(bounds, monster, next);
+  monster.x = point.x;
+  monster.y = point.y;
   brain.elevation = motion.kind === 'jump' && progress < 1 ? Math.sin(Math.PI * progress) * 110 : 0;
   if (progress === 1) brain.motion = undefined;
 }
@@ -304,6 +324,13 @@ export class BossAttackController {
         });
       },
       isWalkable: (point) => host.bounds.isWalkable?.(point.x, point.y) ?? true,
+      jumpLanding: (target) => {
+        const point = clampToMap(host.bounds, target);
+        const { isWalkable, width, height } = host.bounds;
+        if (!isWalkable || isWalkable(point.x, point.y)) return point;
+        const nearest = clampToMap(host.bounds, nearestWalkablePoint(isWalkable, width, height, point.x, point.y));
+        return isWalkable(nearest.x, nearest.y) ? nearest : { x: monster.x, y: monster.y };
+      },
       move: (from, to, delayMs, durationMs, kind) => {
         brain.motion = { from, to, start: at + delayMs, end: at + delayMs + durationMs, kind };
       },
@@ -346,9 +373,9 @@ export class BossAttackController {
           ...area, id, style: spec.style, pull: spec.pull, pulledAt: at, totalMs: durationMs, endsAt: at + durationMs,
         });
         if (spec.damage) {
-          const { intervalMs, multiplier } = spec.damage;
+          const { intervalMs, multiplier, delayMs = 0 } = spec.damage;
           for (let ms = intervalMs; ms <= durationMs; ms += intervalMs) {
-            schedule(ms, () => hitArea(area, multiplier));
+            schedule(ms + delayMs, () => hitArea(area, multiplier));
           }
         }
         schedule(durationMs, () => {
@@ -358,6 +385,10 @@ export class BossAttackController {
       bubble: (from, to, radius, durationMs) => {
         host.emit({ type: 'boss_bubble', ...from, targetX: to.x, targetY: to.y, radius, durationMs });
       },
+      ember: (target, offset, height, radius) => host.emit({
+        type: 'boss_ember', monsterId: monster.id, x: target.x + offset.x, y: target.y + offset.y,
+        targetX: target.x, targetY: target.y, height, radius, durationMs: 520,
+      }),
       summon: (spec) => {
         const spawns = planMonsterSplit({
           spec,

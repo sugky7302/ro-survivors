@@ -22,7 +22,7 @@ interface AreaImpact extends Impact {
 
 export interface PersistentArea {
   readonly style: BattleBossZone['style'];
-  readonly damage?: { readonly intervalMs: number; readonly multiplier: number };
+  readonly damage?: { readonly intervalMs: number; readonly multiplier: number; readonly delayMs?: number };
   readonly pull?: { readonly speed: number; readonly innerRadius: number };
 }
 
@@ -38,6 +38,7 @@ export interface BossCast {
     impact?: AreaImpact, onImpact?: () => void, shouldHit?: () => boolean,
   ): void;
   isWalkable(point: Point): boolean;
+  jumpLanding(target: Point): Point;
   move(from: Point, to: Point, delayMs: number, durationMs: number, kind: 'jump' | 'dash'): void;
   fade(from: number, to: number, durationMs: number): void;
   blinkNearTarget(minRadius: number, maxRadius: number, attempts: number): Point;
@@ -48,6 +49,7 @@ export interface BossCast {
   areaEffect(area: BattleBossArea, style: BattleBossAreaFx): void;
   persist(area: CircleArea, durationMs: number, spec: PersistentArea): void;
   bubble(from: Point, to: Point, radius: number, durationMs: number): void;
+  ember(target: Point, offset: Point, height: number, radius: number): void;
   summon(spec: MonsterSummonSpec): void;
 }
 
@@ -77,12 +79,18 @@ const WAVE = {
   areaFx: 'wave', sound: 'waves', volume: 0.45, limit: 2, shake: { durationMs: 250, magnitude: 4 },
 } satisfies AreaImpact;
 const DARK = { areaFx: 'dark', sound: 'ef_soulstrike', volume: 0.3, limit: 3 } satisfies AreaImpact;
+const DARK_SMOKE = { ...DARK, volume: 0.35 } satisfies AreaImpact;
 const WATER_RING = { areaFx: 'wave', sound: WATER.sound, volume: WATER.volume, limit: WATER.limit } satisfies AreaImpact;
 const WATER_CONE = { ...WATER_RING, areaFx: 'wave_cone' } satisfies AreaImpact;
 const THUNDER = { fx: 'str_lightning', sound: 'ef_thunderstorm', volume: 0.3, limit: 4 } satisfies Impact;
+const FIRE_SOUND = { sound: 'ef_firehit', volume: 0.45, limit: 4 } satisfies Impact;
 
 function dustImpact(radius: number): Impact {
   return { ...DUST, shake: { durationMs: 200, magnitude: Math.min(7, 2 + radius / 40) } };
+}
+
+function blazeImpact(radius: number): AreaImpact {
+  return { ...FIRE_SOUND, areaFx: 'blaze', shake: { durationMs: 250, magnitude: Math.min(6, 2 + radius / 50) } };
 }
 
 function goldBurst(cast: BossCast, point: Point, radius: number, audible = true): void {
@@ -98,6 +106,7 @@ function goldBurst(cast: BossCast, point: Point, radius: number, audible = true)
 // 原作 qf 取每個 sprite 的 attack 動作中第一個音效。
 export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['eclipse', 'lunatic_attack'],
+  ['angeling', 'poring_attack'],
   ['mastering', 'poring_attack'],
   ['dragon_fly', 'chocho_attack'],
   ['deviace', 'deviace_attack'],
@@ -133,9 +142,9 @@ function repeat(count: number, intervalMs: number, run: Factory): Factory {
   };
 }
 
-function jump(radius: number, windupMs: number, damage: number, impact: Impact): Factory {
+function jump(radius: number, windupMs: number, damage: number, impact: AreaImpact): Factory {
   return (cast) => {
-    const landing = cast.aim();
+    const landing = cast.jumpLanding(cast.aim());
     const flightMs = Math.min(420, windupMs * 0.45);
     cast.face(landing);
     cast.move(cast.origin(), landing, windupMs - flightMs, flightMs, 'jump');
@@ -144,8 +153,47 @@ function jump(radius: number, windupMs: number, damage: number, impact: Impact):
   };
 }
 
+type ChargeMaterial = 'dust' | 'gold' | 'water' | 'dark' | 'fire';
+
+function chargeImpact(cast: BossCast, point: Point, radius: number, material: ChargeMaterial, audible: boolean): void {
+  switch (material) {
+    case 'gold':
+      goldBurst(cast, point, radius, audible);
+      break;
+    case 'water':
+      cast.areaEffect({ kind: 'circle', ...point, radius }, 'wave');
+      if (audible) cast.effect(point, radius, WATER_RING);
+      break;
+    case 'dark':
+      cast.areaEffect({ kind: 'circle', ...point, radius }, 'dark');
+      if (audible) cast.effect(point, radius, DARK_SMOKE);
+      break;
+    case 'fire': {
+      const fx = `str_firehit${1 + Math.floor(cast.rng() * 3)}`;
+      cast.effect(point, radius, audible ? { ...FIRE_SOUND, volume: 0.35, fx } : { fx });
+      break;
+    }
+    case 'dust':
+      cast.effect(point, radius, audible ? dustImpact(radius) : { fx: DUST.fx });
+      break;
+  }
+}
+
+interface FirePatch {
+  readonly durationMs: number;
+  readonly multiplier: number;
+}
+
+/** 原作 g1。火區每 500 ms 結算，第一跳在 650 ms。 */
+function firePatch(cast: BossCast, point: Point, radius: number, spec: FirePatch): void {
+  cast.persist({ kind: 'circle', ...point, radius }, spec.durationMs, {
+    style: 'fire', damage: { intervalMs: 500, delayMs: 150, multiplier: spec.multiplier },
+  });
+}
+
 function lineCharge(
-  length: number, width: number, windupMs: number, damage: number, material: 'dust' | 'gold' | 'water' = 'dust',
+  length: number, width: number, windupMs: number, damage: number,
+  material: ChargeMaterial = 'dust', trail?: FirePatch,
 ): Factory {
   return (cast) => {
     const origin = cast.origin();
@@ -162,15 +210,9 @@ function lineCharge(
       const count = Math.max(2, Math.round(length / (width * 1.6)));
       for (let i = 0; i < count; i++) {
         cast.at((i + 0.5) / count * travelMs, () => {
-          if (material === 'gold') {
-            goldBurst(cast, cast.origin(), width / 2, i === 0);
-          } else if (material === 'water') {
-            const point = cast.origin();
-            cast.areaEffect({ kind: 'circle', ...point, radius: width / 2 }, 'wave');
-            if (i === 0) cast.effect(point, width / 2, WATER_RING);
-          } else {
-            cast.effect(cast.origin(), width / 2, i === 0 ? dustImpact(width / 2) : { fx: DUST.fx });
-          }
+          const point = cast.origin();
+          chargeImpact(cast, point, width / 2, material, i === 0);
+          if (trail) firePatch(cast, point, width * 0.55, trail);
         });
       }
     });
@@ -178,10 +220,15 @@ function lineCharge(
   };
 }
 
+interface FallingCircleEffects {
+  onWarning?(cast: BossCast, area: CircleArea): void;
+  onImpact?(cast: BossCast, area: CircleArea, index: number): void;
+}
+
 function fallingCircles(
   count: number, radius: number, windupMs: number, intervalMs: number,
   spread: number, damage: number, impact?: AreaImpact,
-  onImpact?: (cast: BossCast, area: CircleArea, index: number) => void,
+  effects?: FallingCircleEffects,
 ): Factory {
   return (cast) => {
     cast.attack();
@@ -196,7 +243,8 @@ function fallingCircles(
           y: aim.y + Math.sin(angle) * offset,
           radius,
         };
-        cast.warn(area, windupMs, damage, impact, onImpact && (() => onImpact(cast, area, i)));
+        effects?.onWarning?.(cast, area);
+        cast.warn(area, windupMs, damage, impact, effects?.onImpact && (() => effects.onImpact?.(cast, area, i)));
       });
     }
     return 900;
@@ -311,11 +359,33 @@ const bite = cone(200, 0.5, 700, 1.5, { areaFx: 'slash' });
 
 /** 原作 O2。落地後留下會週期結算的區域。 */
 function hazardCircles(radius: number, spread: number, style: 'poison' | 'ink'): Factory {
-  return fallingCircles(4, radius, 1000, 350, spread, 1.4, undefined, (cast, area, index) => {
-    cast.areaEffect(area, 'wave');
-    if (index === 0) cast.effect(area, area.radius, WATER_RING);
-    cast.persist(area, 6000, { style, damage: { intervalMs: 500, multiplier: 0.3 } });
+  return fallingCircles(4, radius, 1000, 350, spread, 1.4, undefined, {
+    onImpact: (cast, area, index) => {
+      cast.areaEffect(area, 'wave');
+      if (index === 0) cast.effect(area, area.radius, WATER_RING);
+      cast.persist(area, 6000, { style, damage: { intervalMs: 500, multiplier: 0.3 } });
+    },
   });
+}
+
+/** 原作 kp。每次取玩家所在處加上偏移，火球在命中前 520 ms 出現。 */
+function emberRain(cast: BossCast): number {
+  const windupMs = 1300;
+  const damage = 1.8;
+  cast.rng(); // 原作先取一個起始角度，Eddga 使用隨後各自抽取的落點角度。
+  return fallingCircles(8, 72, windupMs, 220, 220, damage, undefined, {
+    onWarning: (cast, area) => {
+      const sign = cast.rng() < 0.5 ? -1 : 1;
+      const offset = { x: sign * (90 + cast.rng() * 60), y: -30 - cast.rng() * 40 };
+      const height = 280 + cast.rng() * 80;
+      cast.at(windupMs - 520, () => cast.ember(area, offset, height, area.radius * 0.28));
+    },
+    onImpact: (cast, area, index) => {
+      cast.areaEffect(area, 'blaze');
+      if (index === 0) cast.effect(area, area.radius, blazeImpact(area.radius));
+      firePatch(cast, area, area.radius * 0.8, { durationMs: 3000, multiplier: damage * 0.2 });
+    },
+  })(cast);
 }
 
 /** 原作 pO。每列依序預警。整次施放只能命中一次。 */
@@ -561,6 +631,31 @@ const catalog = new Map<string, BossAttack[]>([
     attack('Nube de tinta', 12, 650, hazardCircles(80, 170, 'ink')),
     attack('Abrazo del Kraken', 13, 650, innerWave),
     attack('Vórtice del abismo', 17, 600, abyssVortex),
+  ]],
+  ['angeling', [
+    attack('Luz sagrada', 8, 650, fallingCircles(4, 72, 1000, 600, 0, 1.8, HOLY)),
+    attack('Salto angelical', 8, 460, jump(95, 1200, 2.2, HOLY)),
+    attack('Juicio del cielo', 11, 210, circle(170, 1500, 2.4, HOLY)),
+  ]],
+  ['deviling', [
+    attack('Bola oscura', 8, 650, fallingCircles(6, 64, 1050, 250, 160, 1.7, DARK_SMOKE)),
+    attack('Salto diabólico', 8, 460, jump(95, 1150, 2.2, DARK_SMOKE)),
+    attack('Carga infernal', 9, 460, lineCharge(460, 90, 1000, 2.2, 'dark')),
+  ]],
+  ['vagabond_wolf', [
+    attack('Dentelladas', 6, 230, repeat(3, 500, cone(210, 0.5, 650, 1.3, { areaFx: 'slash' }))),
+    attack('Salto del lobo', 9, 480, repeat(2, 1100, jump(90, 1000, 2.2, dustImpact(90)))),
+    attack('Carrera salvaje', 9, 520, lineCharge(520, 90, 900, 2.2)),
+    attack('Golpe de tierra', 11, 230, circle(210, 1400, 2.4, dustImpact(210))),
+  ]],
+  ['eddga', [
+    attack('Zarpazo ígneo', 6, 260, cone(240, 0.7, 900, 2.4, {
+      ...FIRE_SOUND, areaFx: 'blaze_cone', shake: { durationMs: 200, magnitude: 3 },
+    })),
+    attack('Embestida ardiente', 9, 560, lineCharge(560, 100, 1000, 2.4, 'fire', { durationMs: 3500, multiplier: 0.35 })),
+    attack('Salto del tigre', 9, 480, jump(115, 1200, 2.6, blazeImpact(115))),
+    attack('Rugido infernal', 12, 250, circle(245, 1600, 2.6, blazeImpact(245))),
+    attack('Lluvia de brasas', 13, 700, emberRain),
   ]],
 ]);
 

@@ -26,10 +26,10 @@
 | 圓形落點 | `BattleAttackTelegraph`、通用遠程圓圈、`renderTelegraphs()`、逾時流星的獨立落地流程 | 中。可先沿用圓圈與位置判定。圓圈尺寸、預警、傷害與有聲段可資料化。 | Eclipse `Salto lunar`、Toad `Croar`。 |
 | 扇形及直線／矩形 | 頭目側只有圓形與箭矢模型，玩家攻擊有方向及射線相關數學 | 大。加入半角、朝向、寬度與線段命中，接到預警、位移與音效。留出矩形和多線並行。 | Dragon Fly `Aguijonazo`、Eclipse `Embestida`。 |
 | 內外環、分段環形波 | 第 116 批加入 `ringWaves`，共用環形預警、內半徑安全區及各波命中反應。 | Penomena 與 Drake 已於第 120 批接上。 | Mastering `Ondas de gelatina`。 |
-| 落點追蹤、跳躍、閃現與撤銷 | 可走區校驗、位置及玩家衝刺；怪物可被擊退 | 大。加入頭目落點鎖定與實際移動、空中或隱身狀態、招式結束清理。 | Eclipse `Salto lunar`、Toad `Salto del sapo`、Osiris `Teletransporte`。 |
+| 落點追蹤、跳躍、閃現與撤銷 | 可走區校驗、位置及玩家衝刺；怪物可被擊退 | 大。加入頭目落點鎖定與實際移動、空中或隱身狀態、招式結束清理。 | 第 124 批將共用跳躍的落點限制在可走區，並細分衝鋒路徑以碰撞地形。Eclipse `Salto lunar`、Toad `Salto del sapo`、Osiris `Teletransporte`。 |
 | 召喚 | 共用怪物表、23 個同名召喚參數、環形生成 | 中。將現有資料掛到招式排程，補施放鎖和報招。一王多種召喚須分開冷卻。塔版改用塔自己的加怪與計分規則（大）。 | Toad `¡Ranas!`、Mastering `¡Me parto en Porings!`、Skeleton General 的雙召喚。 |
 | Boss 專用進場／招式音訊與震動 | 標準 BGM、戰鬥 `sfx` 與 `shake` 事件、`screenShake` 設定 | 小。既有音訊與震動系統可共用，確立招式觸發後只需補音效鍵與參數。通用精靈報招音效與 HUD 通告需接線（中）。 | Eclipse `Salto lunar` 的 `hammerfall` 與動態震幅。 |
-| 受擊、毒霧、熔岩、旋渦等持續戰況 | 第 117 批加入持續區及週期傷害，第 122 批加入距離加權拉動。來源死亡或到期時清除。 | 其他持續區可沿用。 | Tarou `Peste de cloaca`、Kraken `Vórtice del abismo`。 |
+| 受擊、毒霧、熔岩、旋渦等持續戰況 | 第 117 批加入持續區及週期傷害，第 122 批加入距離加權拉動，第 124 批加入 Eddga 火區。來源死亡或到期時清除。 | 其他持續區可沿用。 | Tarou `Peste de cloaca`、Kraken `Vórtice del abismo`。 |
 | 階段技及安全區 | 第 122 批加入依序執行的 HP 閘門與快照進度。 | 神殿、鐘罩與決鬥安全區待接。 | Kraken 50% 召喚階段、Moonlight 鐘罩、Kobold Leader 來援。 |
 | 曲線墨跡、棋盤、交叉水浪、場外支援 | 地面物件與定時效果概念 | 大。各自需要曲線／格子／多段幾何，或場外攻擊控制器。 | Evil Snake Lord、Golden Thief Bug、Kraken、Goblin King 王座。 |
 | 塔的通用首領規則 | 六主題的頭目 ID、樓層門檻、樓層通關和掉落結算 | 大。缺塔首領招式繼承、變化和週期召喚。數值差異可另校正。 | 第 10 層 Mastering 與第 60 層 Moonlight。 |
@@ -254,9 +254,9 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Luz sagrada` | `Za(4,72,1e3,.6,0,1.8,"holy")`<br>`Ec` `main @387475` | 常規。CD 8 s，距離 ≤ 650 | circle r=72、預警 1e3 ms | 頭目傷害 × 1.8 | magnus<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Salto angelical` | `Na(95,1200,2.2,"holy")`<br>`Ec` `main @387527` | 常規。CD 8 s，距離 ≤ 460 | circle r=95、預警 1200 ms | 頭目傷害 × 2.2 | magnus<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Juicio del cielo` | `ba(170,1500,2.4,"holy")`<br>`Ec` `main @387577` | 常規。CD 11 s，距離 ≤ 210 | circle r=170、預警 1500 ms | 頭目傷害 × 2.4 | magnus<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Luz sagrada` | `Za(4,72,1e3,.6,0,1.8,"holy")`<br>`Ec` `main @387475` | 常規。CD 8 s，距離 ≤ 650 | circle r=72、預警 1e3 ms | 頭目傷害 × 1.8 | magnus<br>震動 無 | 已移植 · 第 124 批。每 600 ms 重新鎖定玩家位置，共四次 |
+| `Salto angelical` | `Na(95,1200,2.2,"holy")`<br>`Ec` `main @387527` | 常規。CD 8 s，距離 ≤ 460 | circle r=95、預警 1200 ms | 頭目傷害 × 2.2 | magnus<br>震動 無 | 已移植 · 第 124 批。共用跳躍預警、可走落點與死亡取消 |
+| `Juicio del cielo` | `ba(170,1500,2.4,"holy")`<br>`Ec` `main @387577` | 常規。CD 11 s，距離 ≤ 210 | circle r=170、預警 1500 ms | 頭目傷害 × 2.4 | magnus<br>震動 無 | 已移植 · 第 124 批。以頭目位置為圓心，預警結束時命中 |
 
 #### Deviling（`deviling`，Mini）
 
@@ -264,9 +264,9 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Bola oscura` | `Za(6,64,1050,.25,160,1.7,"dark")`<br>`Ec` `main @387641` | 常規。CD 8 s，距離 ≤ 650 | circle r=64、預警 1050 ms | 頭目傷害 × 1.7 | ef_soulstrike<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Salto diabólico` | `Na(95,1150,2.2,"dark")`<br>`Ec` `main @387697` | 常規。CD 8 s，距離 ≤ 460 | circle r=95、預警 1150 ms | 頭目傷害 × 2.2 | ef_soulstrike<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Carga infernal` | `Qa(460,90,1e3,2.2,"dark")`<br>`Ec` `main @387748` | 常規。CD 9 s，距離 ≤ 460 | line len=460、w=90、預警 1e3 ms | 頭目傷害 × 2.2 | ef_soulstrike（有聲段）<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Bola oscura` | `Za(6,64,1050,.25,160,1.7,"dark")`<br>`Ec` `main @387641` | 常規。CD 8 s，距離 ≤ 650 | circle r=64、預警 1050 ms | 頭目傷害 × 1.7 | ef_soulstrike<br>震動 無 | 已移植 · 第 124 批。每 250 ms 建立一個預警，共六個，首個落點無偏移 |
+| `Salto diabólico` | `Na(95,1150,2.2,"dark")`<br>`Ec` `main @387697` | 常規。CD 8 s，距離 ≤ 460 | circle r=95、預警 1150 ms | 頭目傷害 × 2.2 | ef_soulstrike<br>震動 無 | 已移植 · 第 124 批。共用跳躍，落地播放黑煙音效 |
+| `Carga infernal` | `Qa(460,90,1e3,2.2,"dark")`<br>`Ec` `main @387748` | 常規。CD 9 s，距離 ≤ 460 | line len=460、w=90、預警 1e3 ms | 頭目傷害 × 2.2 | ef_soulstrike（有聲段）<br>震動 無 | 已移植 · 第 124 批。共用衝鋒與碰撞，首段黑煙有聲 |
 
 #### Vagabond Wolf（`vagabond_wolf`，Mini）
 
@@ -274,10 +274,10 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Dentelladas` | `es(3,.5,aa(210,.5,650,1.3))`<br>`Ec` `main @389367` | 常規。CD 6 s，距離 ≤ 230 | cone r=210、half=.5、預警 650 ms | 頭目傷害 × 1.3 | 無<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Salto del lobo` | `es(2,1.1,Na(90,1e3,2.2))`<br>`Ec` `main @389418` | 常規。CD 9 s，距離 ≤ 480 | circle r=90、預警 1e3 ms | 頭目傷害 × 2.2 | hammerfall<br>震動 .2, Math.min(7, (2 + (90 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Carrera salvaje` | `Qa(520,90,900,2.2)`<br>`Ec` `main @389469` | 常規。CD 9 s，距離 ≤ 520 | line len=520、w=90、預警 900 ms | 頭目傷害 × 2.2 | hammerfall（有聲段）<br>震動 .2, Math.min(7, (2 + ((90 * .5) / 40)))（有聲段） | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Golpe de tierra` | `ba(210,1400,2.4)`<br>`Ec` `main @389515` | 常規。CD 11 s，距離 ≤ 230 | circle r=210、預警 1400 ms | 頭目傷害 × 2.4 | hammerfall<br>震動 .2, Math.min(7, (2 + (210 / 40))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
+| `Dentelladas` | `es(3,.5,aa(210,.5,650,1.3))`<br>`Ec` `main @389367` | 常規。CD 6 s，距離 ≤ 230 | cone r=210、half=.5、預警 650 ms | 頭目傷害 × 1.3 | 無<br>震動 無 | 已移植 · 第 124 批。每 500 ms 重新瞄準，共三個扇形 |
+| `Salto del lobo` | `es(2,1.1,Na(90,1e3,2.2))`<br>`Ec` `main @389418` | 常規。CD 9 s，距離 ≤ 480 | circle r=90、預警 1e3 ms | 頭目傷害 × 2.2 | hammerfall<br>震動 .2, Math.min(7, (2 + (90 / 40))) | 已移植 · 第 124 批。兩次跳躍間隔 1100 ms，每次重新鎖定落點 |
+| `Carrera salvaje` | `Qa(520,90,900,2.2)`<br>`Ec` `main @389469` | 常規。CD 9 s，距離 ≤ 520 | line len=520、w=90、預警 900 ms | 頭目傷害 × 2.2 | hammerfall（有聲段）<br>震動 .2, Math.min(7, (2 + ((90 * .5) / 40)))（有聲段） | 已移植 · 第 124 批。共用衝鋒與碰撞，只在首段觸發塵土音效與震動 |
+| `Golpe de tierra` | `ba(210,1400,2.4)`<br>`Ec` `main @389515` | 常規。CD 11 s，距離 ≤ 230 | circle r=210、預警 1400 ms | 頭目傷害 × 2.4 | hammerfall<br>震動 .2, Math.min(7, (2 + (210 / 40))) | 已移植 · 第 124 批。圓形塵土落點，震幅上限為 7 |
 | `Aullido de la manada` | `Vt("wolf",4)`<br>`Ec` `main @389560` | 常規。CD 18 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 wolf × 4 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 #### Eddga（`eddga`，MVP）
@@ -286,11 +286,11 @@
 
 | 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |
 |---|---|---|---|---|---|---|
-| `Zarpazo ígneo` | `aa(240,.7,900,2.4,"blaze")`<br>`Ec` `main @392986` | 常規。CD 6 s，距離 ≤ 260 | cone r=240、half=.7、預警 900 ms | 頭目傷害 × 2.4 | ef_firehit<br>震動 .2, 3 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Embestida ardiente` | `Qa(560,100,1e3,2.4,"fire",{trailFire:{secs:3.5,mult:.35}})`<br>`Ec` `main @393039` | 常規。CD 9 s，距離 ≤ 560 | line len=560、w=100、預警 1e3 ms | 頭目傷害 × 2.4、頭目傷害 × .35 | ef_firehit（有聲段）<br>震動 無 | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Salto del tigre` | `Na(115,1200,2.6,"blaze")`<br>`Ec` `main @393128` | 常規。CD 9 s，距離 ≤ 480 | circle r=115、預警 1200 ms | 頭目傷害 × 2.6 | ef_firehit<br>震動 .25, Math.min(6, (2 + (115 / 50))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Rugido infernal` | `ba(245,1600,2.6,"blaze")`<br>`Ec` `main @393180` | 常規。CD 12 s，距離 ≤ 250 | circle r=245、預警 1600 ms | 頭目傷害 × 2.6 | ef_firehit<br>震動 .25, Math.min(6, (2 + (245 / 50))) | 未移植 · 中。缺這個招式。可共用下列幾何與排程 |
-| `Lluvia de brasas` | `kp(8,72,1300,.22,220,1.8,3)`<br>`Ec` `main @393233` | 常規。CD 13 s，距離 ≤ 700 | circle r=72、預警 1300 ms | 頭目傷害 × 1.8、頭目傷害 × (1.8 * .2) | ef_firehit（有聲段）<br>震動 .25, Math.min(6, (2 + (72 / 50)))（有聲段） | 未移植 · 中。缺這個招式及其損益、預警或音效接線 |
+| `Zarpazo ígneo` | `aa(240,.7,900,2.4,"blaze")`<br>`Ec` `main @392986` | 常規。CD 6 s，距離 ≤ 260 | cone r=240、half=.7、預警 900 ms | 頭目傷害 × 2.4 | ef_firehit<br>震動 .2, 3 | 已移植 · 第 124 批。扇形火浪，結算時觸發音效與震動 |
+| `Embestida ardiente` | `Qa(560,100,1e3,2.4,"fire",{trailFire:{secs:3.5,mult:.35}})`<br>`Ec` `main @393039` | 常規。CD 9 s，距離 ≤ 560 | line len=560、w=100、預警 1e3 ms | 頭目傷害 × 2.4、頭目傷害 × .35 | ef_firehit（有聲段）<br>震動 無 | 已移植 · 第 124 批。衝鋒途中依序留下四塊半徑 55 的火區，各維持 3500 ms |
+| `Salto del tigre` | `Na(115,1200,2.6,"blaze")`<br>`Ec` `main @393128` | 常規。CD 9 s，距離 ≤ 480 | circle r=115、預警 1200 ms | 頭目傷害 × 2.6 | ef_firehit<br>震動 .25, Math.min(6, (2 + (115 / 50))) | 已移植 · 第 124 批。共用跳躍，落地觸發環形火浪 |
+| `Rugido infernal` | `ba(245,1600,2.6,"blaze")`<br>`Ec` `main @393180` | 常規。CD 12 s，距離 ≤ 250 | circle r=245、預警 1600 ms | 頭目傷害 × 2.6 | ef_firehit<br>震動 .25, Math.min(6, (2 + (245 / 50))) | 已移植 · 第 124 批。以頭目為圓心結算環形火浪 |
+| `Lluvia de brasas` | `kp(8,72,1300,.22,220,1.8,3)`<br>`Ec` `main @393233` | 常規。CD 13 s，距離 ≤ 700 | circle r=72、預警 1300 ms | 頭目傷害 × 1.8、頭目傷害 × (1.8 * .2) | ef_firehit（有聲段）<br>震動 .25, Math.min(6, (2 + (72 / 50)))（有聲段） | 已移植 · 第 124 批。每 220 ms 建立一個圓形預警，共八個。火球提前 520 ms 出現，落地留下半徑 57.6、維持 3000 ms 的火區。只在首個落點觸發音效與震動 |
 | `¡A mí, Bigfoot!` | `Vt("bigfoot",3)`<br>`Ec` `main @393290` | 常規。CD 20 s，距離 ≤ 700 | 無傷害預警。出怪以煙霧提示 | 召喚 bigfoot × 3 | 無<br>震動 無 | 已移植 · 第 112 批。召喚使用獨立冷卻與 800 ms 施放鎖 |
 
 ### 斐揚洞穴

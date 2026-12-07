@@ -254,11 +254,21 @@ export type BattleBossAttackTelegraph = BattleBossArea & BattleAttackTelegraph &
 
 export type BattleBossAreaFx =
   | 'wave' | 'wave_cone' | 'wave_cross' | 'wave_inner'
-  | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash' | 'dark' | 'shadow_smoke';
+  | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash' | 'dark' | 'shadow_smoke'
+  | 'blaze' | 'blaze_cone';
 
 export interface BattleBossZone extends Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius' | 'totalMs' | 'remainingMs'> {
   readonly id: number;
-  readonly style: 'poison' | 'ink' | 'vortex';
+  readonly style: 'poison' | 'ink' | 'vortex' | 'fire';
+}
+
+interface BattleBossFlightFx {
+  readonly x: number;
+  readonly y: number;
+  readonly targetX: number;
+  readonly targetY: number;
+  readonly radius: number;
+  readonly durationMs: number;
 }
 
 /** 場上怪物實例狀態 */
@@ -570,15 +580,8 @@ export type BattleEvent =
   | { readonly type: 'shake'; readonly durationMs: number; readonly magnitude: number }
   | { readonly type: 'boss_cast'; readonly monsterId: number; readonly nameKey: string }
   | { readonly type: 'boss_area_fx'; readonly area: BattleBossArea; readonly style: BattleBossAreaFx }
-  | {
-      readonly type: 'boss_bubble';
-      readonly x: number;
-      readonly y: number;
-      readonly targetX: number;
-      readonly targetY: number;
-      readonly radius: number;
-      readonly durationMs: number;
-    }
+  | (BattleBossFlightFx & { readonly type: 'boss_bubble' })
+  | (BattleBossFlightFx & { readonly type: 'boss_ember'; readonly monsterId: number; readonly height: number })
   | {
       readonly type: 'fx';
       readonly x: number;

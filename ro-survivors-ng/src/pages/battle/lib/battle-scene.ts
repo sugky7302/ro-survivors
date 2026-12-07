@@ -221,17 +221,21 @@ const BOSS_AREA_FX = {
   gold_dash: { color: 0xe6b83e, durationMs: 900 },
   dark: { color: 0x82516e, durationMs: 420 },
   shadow_smoke: { color: 0x59334e, durationMs: 320 },
+  blaze: { color: 0xff7045, durationMs: 1380 },
+  blaze_cone: { color: 0xff7026, durationMs: 1220 },
 } as const;
 
 const BOSS_ZONE_COLORS: Readonly<Record<BattleBossZone['style'], number>> = {
   poison: 0x59e533,
   ink: 0x512e8c,
   vortex: 0x79d4ff,
+  fire: 0xff7328,
 };
 
 type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'> & {
   readonly expiry?: ReturnType<typeof setTimeout>;
 };
+type BossFlightEvent = Extract<BattleEvent, { type: 'boss_bubble' | 'boss_ember' }>;
 
 /**
  * 戰鬥 3D 場景：地圖、玩家紙娃娃、怪物、投射物、區域、掉落、紅圈預警、
@@ -258,7 +262,7 @@ export class BattleScene {
   private pickupBillboards = new Map<number, SpriteBillboard>();
   private pickupBeams = new Map<number, THREE.Mesh>();
   private telegraphMeshes = new Map<number | string, EffectMesh>();
-  private readonly bossBubbles = new Map<EffectMesh, { event: Extract<BattleEvent, { type: 'boss_bubble' }>; ageMs: number }>();
+  private readonly bossFlights = new Map<EffectMesh, { event: BossFlightEvent; ageMs: number }>();
   private readonly rangedSprites = new Map<SpriteBillboard, { asset: SpriteAsset; ageMs: number }>();
   private damageSprites: THREE.Sprite[] = [];
   /** 寵物發言泡泡（原作 JH.say 的 chat-bubble）。 */
@@ -412,7 +416,7 @@ export class BattleScene {
     this.renderPickups(state);
     this.renderTelegraphs(state);
     this.renderEvents(events, state);
-    this.updateBossBubbles(dtSec * 1000);
+    this.updateBossFlights(dtSec * 1000, state);
     this.updateRangedSprites(dtSec * 1000);
 
     for (const sprite of this.damageSprites) {
@@ -866,7 +870,7 @@ export class BattleScene {
       this.telegraphMeshes.set(key, mesh);
       this.world.sceneRef.add(mesh);
     }
-    const fadeIn = (zone.totalMs - zone.remainingMs) / 200;
+    const fadeIn = (zone.totalMs - zone.remainingMs) / (zone.style === 'fire' ? 150 : 200);
     const fadeOut = zone.remainingMs / (zone.totalMs * 0.15);
     this.placeBossArea(mesh, area, 2);
     if (zone.style === 'vortex') mesh.rotateZ((zone.totalMs - zone.remainingMs) * 0.003);
@@ -933,12 +937,15 @@ export class BattleScene {
         }));
         this.placeBossArea(mesh, event.area, 2);
         this.addEffect(mesh, durationMs);
-      } else if (event.type === 'boss_bubble') {
+      } else if (event.type === 'boss_bubble' || event.type === 'boss_ember') {
+        const ember = event.type === 'boss_ember';
         const geometry = new THREE.SphereGeometry(event.radius, 8, 6);
-        const material = new THREE.MeshBasicMaterial({ color: 0x91deff, opacity: 0.45, transparent: true, depthWrite: false });
+        const material = new THREE.MeshBasicMaterial({
+          color: ember ? 0xff8a32 : 0x91deff, opacity: ember ? 0.85 : 0.45, transparent: true, depthWrite: false,
+        });
         const mesh = new THREE.Mesh(geometry, material);
         this.addEffect(mesh);
-        this.bossBubbles.set(mesh, { event, ageMs: 0 });
+        this.bossFlights.set(mesh, { event, ageMs: 0 });
       }
     }
   }
@@ -978,18 +985,21 @@ export class BattleScene {
     }
   }
 
-  private updateBossBubbles(dtMs: number): void {
-    for (const [mesh, bubble] of this.bossBubbles) {
-      const { event } = bubble;
-      bubble.ageMs += dtMs;
-      const progress = bubble.ageMs / event.durationMs;
-      if (progress >= 1) {
+  private updateBossFlights(dtMs: number, state: BattleState): void {
+    for (const [mesh, flight] of this.bossFlights) {
+      const { event } = flight;
+      flight.ageMs += dtMs;
+      const progress = flight.ageMs / event.durationMs;
+      const sourceGone = event.type === 'boss_ember' && !state.monsters.some((monster) => monster.id === event.monsterId);
+      if (progress >= 1 || sourceGone) {
         this.removeEffect(mesh);
-        this.bossBubbles.delete(mesh);
+        this.bossFlights.delete(mesh);
       } else {
         const x = event.x + (event.targetX - event.x) * progress;
         const y = event.y + (event.targetY - event.y) * progress;
-        const lift = event.radius + 14 + Math.sin(Math.PI * progress) * event.radius;
+        const lift = event.type === 'boss_ember'
+          ? event.height * (1 - progress)
+          : event.radius + 14 + Math.sin(Math.PI * progress) * event.radius;
         mesh.position.set(x, (this.terrain?.heightAt(x, y) ?? 0) + lift, y);
       }
     }
