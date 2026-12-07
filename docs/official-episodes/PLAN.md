@@ -21,7 +21,7 @@
 | 順序 | 關卡 | 官網版本介紹 | 地圖 | 一般怪物（sprite 來源） | 頭目 |
 |---|---|---|---|---|---|
 | 1 | 普隆德拉迷宮 | 幻影系列七「迷宮幻影」（2020-09-22） | `prt_maze02`（參考專案） | Baphomet Jr.、Hunter Fly、Side Winder、Killer Mantis（參考專案），加上原作已有的迷宮系怪物（Argos、Argiope） | Mini：Vagabond Wolf（4:00）、Dragon Fly（7:00）；MVP：Baphomet（原作 sprite，原作已有 4 招：`main @396550`） |
-| 2 | 獸人村 | 「獸人的記憶」（2020-11-02） | `gef_fild10`（參考專案） | Orc Baby、Orc Archer、Orc Zombie（參考專案），Orc Warrior、Orc Skeleton、High Orc（原作） | Mini：High Orc；MVP：Orc Hero（原作 sprite，原作已有 4 招：`main @396186`） |
+| 2 | 獸人村 | 「獸人的記憶」（2020-11-02） | `gef_fild10`（參考專案） | Orc Baby、Orc Archer（遠程）、Orc Zombie（參考專案），Orc Warrior、Orc Skeleton、Orc Lady（原作） | Mini：High Orc（5:00）；MVP：Orc Hero（原作 sprite，沿用原作既有 4 招：`main @396186`） |
 | 3 | 玩具工廠 | 「恐怖玩具工廠」（2020-12-04，入口在 `xmas` 薑餅城） | `xmas`（參考專案） | Cookie、Christmas Cookie、Christmas Goblin、Myst Case、Antonio、Cruiser；冰雪系 Freezer、Siroma、Snowier、Gazeti、Ice Titan（參考專案） | Mini：Garm Baby（`baby_hatii`）；MVP：Stormy Knight（`stormy_knight`），Garm（`hatii`）擇一或兩者輪替 |
 | 4 | 莫洛克金字塔 | 原作的「即將推出」關卡（不在官網清單，但原作已有入口與 Osiris） | `moc_pryd04`（參考專案） | Isis、Mummy、Ancient Mummy、Matyr、Verit、Minorous、Side Winder（參考專案） | MVP：Osiris（第 143 批已移植招式）。解鎖條件照原作：裝備分數 1,200，前置 MVP 為王座 Goblin King（`main @73527`、`@74229`） |
 
@@ -52,8 +52,8 @@
 | 步驟 | 狀態 |
 |---|---|
 | E6-1 共用基礎與金字塔 | 已完成（commit `8f661f8`、`9455e74`） |
-| E6-2 普隆德拉迷宮 | 已實作，等待瀏覽器截圖驗收 |
-| E6-3 獸人村 | 待開始 |
+| E6-2 普隆德拉迷宮 | 已完成（commit `dc4e028`、`3e110f2`） |
+| E6-3 獸人村 | 已實作，等待瀏覽器截圖驗收 |
 | E6-4 玩具工廠 | 待開始 |
 
 ### E6-1 莫洛克金字塔
@@ -105,3 +105,27 @@
   - 全部 16 張 3D 模型貼圖（`models/t0.png`–`t15.png`）經逐像素檢查皆具正常明度（無全黑貼圖），保留原始模型幾何與 UV。
   - `map.json` 啟用 `"texturedWalls": true` 與 `"clipWaterToTerrain": true`，使 `walls.bin` 高低差牆面改用地面圖集與光照圖（避免灰色方塊），並將 `water` 裁切至實際低於水位的有效河道地格（避免鋪滿無效空地）。
   - 來源 `minimap.png` 的起點 `[85, 127]` 落在透明區域且可行走區為深灰；已依 `walk.bin`、`cells.bin` 與 `heights.bin` 重建 400×400 小地圖，清楚呈現南北林地空地、中央河道與橋樑，並與 HUD 座標像素對齊。
+
+### E6-3 獸人村
+
+獸人村（`orc_village`）列在普隆德拉迷宮（`maze`）之後，僅於擴充內容開啟時出現；關閉時關卡清單與原作完全一致。開啟後，角色須先擊敗迷宮 MVP 巴風特（`baphomet`）且裝備分數達 **1,600**（接在金字塔 `1,200` → 迷宮 `1,400` 之後）方可出發，建議等級接在迷宮 `51–60` 之後為 **`61–70`**。
+
+戰鬥使用 `gef_fild10`（200×200 地格、400×400 碰撞格，起點取自 `map.json` 的 `start: [200, 216]`，對應世界座標 `(6416, 6928)`）與既有 `geffen` 音樂，橫幅使用 `public/expansion/stages/orcs.jpg`。前四段波次由原作已有獸人系怪物（`orc_skeleton`、`orc_warrior`、`orc_lady`，皆沿用原作精靈）與三種新增擴充怪物（`orc_baby`、`orc_zombie`、`orc_archer`）組成；第 5 分鐘生成獸人戰士長（`high_orc`，沿用原作精靈），第 10 分鐘生成 MVP 獸人英雄（`orc_hero`，沿用原作精靈、`#4143` 卡片掉落與已移植的原作四招）並啟用 120 秒 MVP 限時。
+
+| 怪物 | 等級 | HP | 攻擊 | RO 屬性／種族／體型 | 數值依據 |
+|---|---:|---:|---:|---|---|
+| 邪骸獸人（`orc_skeleton`） | 1 | 300 | 18 | 不死 1／不死／中 | 直接沿用原作 `monsters.data.ts` 與原作精靈（前段暖身波次） |
+| 獸人戰士（`orc_warrior`） | 31 | 3,900 | 36 | 地 1／人形／中 | 直接沿用原作 `monsters.data.ts` 與原作精靈（前兩段波次） |
+| 獸人女戰士（`orc_lady`） | 32 | 3,500 | 34 | 地 2／人形／中 | 直接沿用原作 `monsters.data.ts` 與原作精靈（前兩段波次） |
+| 獸人嬰兒（`orc_baby`） | 61 | 17,600 | 82 | 地 1／人形／小 | 接在迷宮 `baphomet_jr`（Lv 58，HP 16,200，攻 78，EXP 41）之後延伸，定位為中高速小型近戰 |
+| 獸人腐屍（`orc_zombie`） | 64 | 19,800 | 86 | 不死 1／不死／中 | 接在 `orc_baby` 之後提高血量、降低移速（88），對應不死系慢速耐打定位 |
+| 獸人弓箭手（`orc_archer`，遠程） | 67 | 18,600 | 90 | 地 1／人形／中 | 遠程血量略低於同段近戰，直接沿用原作 `skel_archer`／`kobold_archer`／`goblin_archer` 箭矢機制（`range: 380, cd: 3.2, windup: 0.3, fx: 'fx_arrow', arrow: 560`） |
+| 獸人戰士長（`high_orc`，Mini） | 68 | 720,000 | 102 | 火 2／人形／大 | 沿用原作 `high_orc` 精靈與 RO 屬性；接在迷宮 `dragon_fly`（Lv 58，HP 620,000，攻 92，EXP 1,250）之後上調，僅套用於獸人村 |
+| 獸人英雄（`orc_hero`，MVP） | 70 | 4,750,000 | 138 | 地 2／人形／大 | 沿用原作 `orc_hero` 精靈、四招與卡片掉落；接在迷宮 `baphomet`（Lv 60，HP 3,850,000，攻 122，EXP 2,600）等比延伸（×1.23 HP、+16 攻、EXP 3,100），僅套用於獸人村 |
+
+- **獸人英雄原作四招核對（`main-B5fPZH1M.js` `@396186`，以 Python `bytes.find` 驗證）**：
+  - `Hachazo`（`aa(260, .6, 1e3, 2.6)`）、`Grito de guerra`（`ba(230, 1600, 2.4, "sound")`）、`Carga orca`（`Qa(520, 110, 1e3, 2.4)`）、`Salto del héroe`（`Na(110, 1300, 2.6)`），與 `src/pages/battle/model/boss-attacks/catalog.ts` 既有的 `orc_hero` 定義完全一致，直接沿用不重複撰寫。
+- **`gef_fild10` 地圖渲染檢核與修正**：
+  - 全數 60 張模型貼圖（`models/t0.png`–`t59.png`）逐像素檢核：59 張具正常明度；唯一全黑貼圖 `models/t31.png`（32×32）經核對 `models.json` 與 `models.bin` 僅用於 4 座水井（`외부소품\우물.rsm`）底部 `y = 0.0` 處之 18 頂點井底黑洞（非柱頂或建築外觀），屬正常設計故保留不動。
+  - `map.json` 啟用 `"texturedWalls": true`（749 面非平坦高差牆使用地面圖集與光照圖）與 `"clipWaterToTerrain": true`（水面裁切至 2,646 個低於水位 `level: 25` 的有效河道地格）。
+  - 來源 `minimap.png`（512×512）經核對與 `walk.bin` 方向完全一致（可行走格 71.9% 亮草地、非可行走僅 2.2%），起點 `[200, 216]` 對應 `(256, 277)` 為明亮草綠色 `RGBA(171, 194, 90, 255)`，品質良好直接沿用。

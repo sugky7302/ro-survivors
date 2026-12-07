@@ -107,9 +107,12 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   click('[data-action="depart"]');
   expect(launched).toEqual([expect.objectContaining({ stageId: 'pyramid', isStory: false })]);
 
-  // E6-2 普隆德拉迷宮排在金字塔之後；未擊敗俄塞里斯時鎖定，橫幅指向擴充素材
+  // E6-2 普隆德拉迷宮排在金字塔之後；E6-3 獸人村排在迷宮之後；未擊敗前置 MVP 時鎖定
   const cards = [...root.querySelectorAll('[data-stage]')].map((el) => el.getAttribute('data-stage'));
-  expect(cards.slice(-2)).toEqual(['pyramid', 'maze']);
+  const pyramidIdx = cards.indexOf('pyramid');
+  expect(pyramidIdx).toBeGreaterThan(-1);
+  expect(cards[pyramidIdx + 1]).toBe('maze');
+  expect(cards[pyramidIdx + 2]).toBe('orc_village');
   const mazeCard = root.querySelector('[data-stage="maze"]')!;
   expect(mazeCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
   click('[data-stage="maze"]');
@@ -118,11 +121,21 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   expect(root.querySelectorAll('.stg-mob')).toHaveLength(6);
   expect(depart.disabled).toBe(true);
 
+  const orcCard = root.querySelector('[data-stage="orc_village"]')!;
+  expect(orcCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
+  click('[data-stage="orc_village"]');
+  expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/../expansion/stages/orcs.jpg');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('獸人戰士長');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('獸人英雄');
+  expect(root.querySelectorAll('.stg-mob')).toHaveLength(6);
+  expect(depart.disabled).toBe(true);
+
   click('[data-stage="pyramid"]');
   expanded.setEnabled(false);
   fixture.detectChanges();
   expect(root.querySelector('.stg-expanded')).toBeNull();
   expect(root.querySelector('[data-stage="maze"]')).toBeNull();
+  expect(root.querySelector('[data-stage="orc_village"]')).toBeNull();
   expect(root.querySelectorAll('[data-stage]')[10].getAttribute('data-stage')).toBe('pyramid');
   expect(depart.textContent?.trim()).toBe('即將推出');
 });

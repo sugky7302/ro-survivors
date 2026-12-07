@@ -257,6 +257,37 @@ export const expansionTranslations: Readonly<Record<string, ExpansionLocaleEntry
     'pt-BR': 'Louva-a-Deus Assassino',
     ja: 'キラーマンティス',
   },
+  // E6-3 獸人村（地點、說明與新增怪物名稱；Aldea orca／High Orc／Orc Hero 等已由原作收錄）
+  'Este de Geffen': {
+    en: 'East of Geffen',
+    'zh-TW': '吉芬東方',
+    'pt-BR': 'Leste de Geffen',
+    ja: 'ゲフェン東部',
+  },
+  'Recorre la aldea orca y derrota a Orc Hero.': {
+    en: 'March through the Orc Village and defeat Orc Hero.',
+    'zh-TW': '深入獸人村落，擊敗獸人英雄。',
+    'pt-BR': 'Atravesse a Vila dos Orcos e derrote Orc Herói.',
+    ja: 'オーク村を突き進み、オークヒーローを倒そう。',
+  },
+  'Orc Baby': {
+    en: 'Orc Baby',
+    'zh-TW': '獸人嬰兒',
+    'pt-BR': 'Bebê Orc',
+    ja: 'オークベイビー',
+  },
+  'Orc Archer': {
+    en: 'Orc Archer',
+    'zh-TW': '獸人弓箭手',
+    'pt-BR': 'Arqueiro Orc',
+    ja: 'オークアーチャー',
+  },
+  'Orc Zombie': {
+    en: 'Orc Zombie',
+    'zh-TW': '獸人腐屍',
+    'pt-BR': 'Orc Zumbi',
+    ja: 'オークゾンビ',
+  },
 };
 
 export const expansionItemNames: Readonly<Record<string, ExpansionItemNameEntry>> = {

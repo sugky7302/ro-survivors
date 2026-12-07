@@ -10,13 +10,16 @@ export const DEFAULT_ASSET_BASE = 'assets/';
 const expansionMapPaths: ReadonlyMap<string, string> = new Map([
   ['moc_pryd04', '../expansion/maps/moc_pryd04/map.json'],
   ['prt_maze02', '../expansion/maps/prt_maze02/map.json'],
+  ['gef_fild10', '../expansion/maps/gef_fild10/map.json'],
 ]);
 const expansionStageBannerPaths: ReadonlyMap<string, string> = new Map([
   ['maze', '../expansion/stages/maze.jpg'],
+  ['orc_village', '../expansion/stages/orcs.jpg'],
 ]);
 const expansionSpriteIds = new Set([
   'isis', 'mummy', 'ancient_mummy', 'matyr', 'verit', 'minorous', 'side_winder',
   'baphomet_jr', 'hunter_fly', 'killer_mantis',
+  'orc_baby', 'orc_archer', 'orc_zombie',
 ]);
 
 /** 取得精靈描述檔路徑，讓載入器以相同目錄解析 PNG。 */

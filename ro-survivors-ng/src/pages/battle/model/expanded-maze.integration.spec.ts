@@ -79,7 +79,8 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
     storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
 
     const stages = listStages(true).map(({ id }) => id);
-    expect(stages.slice(-2)).toEqual(['pyramid', 'maze']);
+    expect(stages.indexOf('pyramid')).toBeGreaterThan(-1);
+    expect(stages.indexOf('maze')).toBe(stages.indexOf('pyramid') + 1);
 
     expect(configure(stageId)).toMatchObject({ stageId, expandedContent: true });
     // 未擊敗俄塞里斯不可進入（即使已擊敗王座哥布林王）

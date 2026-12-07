@@ -1,0 +1,224 @@
+import { TestBed } from '@angular/core/testing';
+import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
+import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
+import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { getMonster, getMonsterAttributes, getOriginalMonsterAttributes } from '@entities/monster';
+import { SETTINGS_KEY } from '@entities/player-settings';
+import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
+import { evaluateStageUnlockById, getStageById, listStages, STAGES } from '@entities/stage';
+import { RunProgress } from '@features/run-progress';
+import { resolveManifestMapUrl, resolveManifestSpritePath, resolveStageBannerUrl } from '@shared/lib/assets';
+import { TranslateService } from '@shared/lib/i18n';
+import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
+import { describe, expect, it } from 'vitest';
+import { stageBgmId } from './battle-audio';
+import { battleConfig, battleRewards } from './battle-entry';
+import { createBattleSimulator } from './battle-simulator';
+import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
+
+const stageId = 'orc_village';
+const idle = { moveX: 0, moveY: 0 };
+
+function setup() {
+  const hero = createCharacter(
+    { name: 'Orc Village test', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+    { id: 'orc-village-test', createdAt: 1, characters: [] },
+  );
+  const equipment = {
+    head_top: 2256, head_mid: 2296, head_low: 2265, armor: 2311, weapon: 1104,
+    shield: 2115, garment: 2507, shoes: 2418, acc1: 22847, acc2: 22847,
+  };
+  const inventory = Object.entries(equipment).map(([slot, itemId]) => ({
+    uid: 'test-' + slot, itemId, quality: 5, tier: 3, refine: 20, cards: [],
+    jewels: ['g.str.4', 'g.str.4', 'g.str.4'],
+    affixes: [{ stat: 'armor', value: 30 }],
+  }));
+  const character = {
+    ...hero,
+    equipped: Object.fromEntries(Object.keys(equipment).map((slot) => [slot, 'test-' + slot])),
+    mvpsDefeated: ['goblin_king_t', 'osiris', 'baphomet'],
+    stats: { ...hero.stats, vit: 2500 },
+  };
+  const entries = new Map([
+    [CHARACTER_STORAGE_KEY, JSON.stringify([character])],
+    [ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ inventory })],
+  ]);
+  const storage: StoragePort = {
+    keys: () => [...entries.keys()],
+    read: (key) => entries.get(key) ?? null,
+    write: (key, value) => { entries.set(key, value); },
+    remove: (key) => { entries.delete(key); },
+  };
+  const configure = (id: string, saved = character, resume = false) =>
+    battleConfig(storage, [saved], saved, id, DEFAULT_DIFFICULTY, false, resume);
+  return { character, configure, storage };
+}
+
+function advance(sim: BattleSimulator, ms: number): BattleEvent[] {
+  const events: BattleEvent[] = [];
+  for (let elapsed = 0; elapsed < ms; elapsed += 50) {
+    sim.step(Math.min(ms - elapsed, 50), idle);
+    events.push(...sim.drainEvents());
+  }
+  return events;
+}
+
+describe('E6-3 獸人村與獸人英雄遠征', () => {
+  it('關閉擴充內容時保留原作關卡清單（不含獸人村），正式入口拒絕獸人村', () => {
+    const { character, configure, storage } = setup();
+    storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: false }));
+    expect(listStages(false)).toBe(STAGES);
+    expect(getStageById(stageId, false)).toBeUndefined();
+    expect(configure(stageId)).toBeNull();
+    expect(configure(stageId, character, true)).toBeNull();
+    expect(configure('prontera')?.expandedContent).toBe(false);
+  });
+
+  it('排在迷宮之後，要求擊敗巴風特與 GS 1600，擴充怪物屬性／遠程機制、素材與四語系齊全', async () => {
+    const { character, configure, storage } = setup();
+    storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
+
+    const stages = listStages(true).map(({ id }) => id);
+    expect(stages.indexOf('maze')).toBeGreaterThan(-1);
+    expect(stages.indexOf('orc_village')).toBe(stages.indexOf('maze') + 1);
+
+    expect(configure(stageId)).toMatchObject({ stageId, expandedContent: true });
+    // 未擊敗巴風特不可進入（即使已擊敗俄塞里斯）
+    expect(configure(stageId, { ...character, mvpsDefeated: ['goblin_king_t', 'osiris'] })).toBeNull();
+    expect(configure(stageId, { ...character, equipped: {} })).toBeNull();
+    expect(evaluateStageUnlockById({ ...character, gearScore: 1599 }, stageId, true)?.unlocked).toBe(false);
+    expect(evaluateStageUnlockById({ ...character, gearScore: 1600 }, stageId, true)?.unlocked).toBe(true);
+
+    const stage = getStageById(stageId, true)!;
+    expect(stage.levels).toBe('61–70');
+    expect(stage.map).toBe('gef_fild10');
+    expect(stage.spawnCell).toEqual([200, 216]);
+    expect(stageBgmId(stageId)).toBe('geffen');
+
+    for (const id of ['orc_baby', 'orc_zombie', 'orc_archer'] as const) {
+      expect(getMonster(id)?.level).toBeGreaterThan(60);
+      expect(getMonsterAttributes(id)).toMatchObject({ source: 'RO Renewal' });
+      expect(getOriginalMonsterAttributes(id)).toBeUndefined();
+      expect(resolveManifestSpritePath({ sprites: {} } as never, id)).toBe(`../expansion/sprites/${id}.json`);
+    }
+    expect(getMonster('orc_archer')?.ranged).toMatchObject({
+      range: 380, fx: 'fx_arrow', arrow: 560,
+    });
+    expect(resolveManifestMapUrl({ maps: {} } as never, 'gef_fild10')).toBe('assets/../expansion/maps/gef_fild10/map.json');
+    expect(resolveStageBannerUrl('orc_village')).toBe('assets/../expansion/stages/orcs.jpg');
+
+    // 四種語系（zh-TW / en / es / ja）皆完整顯示關卡、地點、說明與新增怪物名稱
+    TestBed.resetTestingModule();
+    const i18n = TestBed.inject(TranslateService);
+    for (const locale of ['zh-TW', 'en', 'es', 'ja'] as const) {
+      await i18n.setLocale(locale);
+      const name = i18n.translate('Aldea orca');
+      const place = i18n.translate('Este de Geffen');
+      const desc = i18n.translate('Recorre la aldea orca y derrota a Orc Hero.');
+      if (locale !== 'es') {
+        expect(name).not.toBe('Aldea orca');
+        expect(place).not.toBe('Este de Geffen');
+        expect(desc).not.toBe('Recorre la aldea orca y derrota a Orc Hero.');
+      }
+      if (locale === 'zh-TW') {
+        expect(name).toBe('獸人村');
+        expect(place).toBe('吉芬東方');
+        expect(i18n.translate('Orc Baby')).toBe('獸人嬰兒');
+        expect(i18n.translate('Orc Archer')).toBe('獸人弓箭手');
+        expect(i18n.translate('Orc Zombie')).toBe('獸人腐屍');
+      }
+    }
+  });
+
+  it('經正式入口生成波次、精英、遠程弓箭手射箭、Mini 獸人戰士長與 MVP 獸人英雄，施放原作四招、續玩並結算勝利', () => {
+    const { character, configure, storage } = setup();
+    storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
+    const config = {
+      ...configure(stageId)!,
+      seed: 158,
+      mapBounds: { width: 12800, height: 12800, spawnX: 6416, spawnY: 6928 },
+    } satisfies BattleInitConfig;
+    const sim = createBattleSimulator();
+    expect(sim.init(config).wave).toMatchObject({ stageId, mapId: 'gef_fild10', runLengthMs: 600_000 });
+    const start = { ...sim.toSnapshot(0), expNext: 1e12 };
+
+    // 第一波怪物與精英生成
+    sim.fromSnapshot({ ...start, time: 44.95 }, config);
+    advance(sim, 3500);
+    const early = sim.getState().monsters;
+    expect(early.length).toBeGreaterThan(0);
+    expect(early.every(({ defId }) => defId === 'orc_skeleton' || defId === 'orc_warrior' || defId === 'orc_lady')).toBe(true);
+    expect(early.some(({ elite }) => elite)).toBe(true);
+
+    // 驗證新增遠程怪物 orc_archer 沿用原作箭矢投射物機制
+    const archerSim = createBattleSimulator();
+    archerSim.init(config);
+    const p = archerSim.getState().player;
+    archerSim.spawnTestMonster({ defId: 'orc_archer', x: p.x + 260, y: p.y, hp: 50_000 });
+    let firedArrow = false;
+    for (let i = 0; i < 80; i++) {
+      archerSim.step(50, idle);
+      if (archerSim.getState().projectiles.some((proj) => proj.owner === 'monster' && proj.fx === 'fx_arrow')) {
+        firedArrow = true;
+        break;
+      }
+    }
+    expect(firedArrow).toBe(true);
+
+    // 5:00 獸人戰士長 Mini、10:00 獸人英雄 MVP
+    sim.fromSnapshot({ ...start, time: 299.95 }, config);
+    expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
+      type: 'boss_announce', defId: 'high_orc', tier: 'mini',
+    }));
+    const highOrc = sim.getState().monsters.find(({ defId }) => defId === 'high_orc')!;
+    expect(highOrc.maxHp).toBe(684_000);
+
+    sim.fromSnapshot({ ...start, time: 599.95, nextBoss: 1 }, config);
+    expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
+      type: 'boss_announce', defId: 'orc_hero', tier: 'mvp',
+    }));
+    expect(sim.getState().wave.mvpEnrageAtMs).toBe(720_000);
+
+    // 驗證獸人英雄 HP（4,750,000 × 0.95 = 4,512,500）與沿用既有原作四招（main @396186）
+    const boss = sim.getState().monsters.find(({ defId }) => defId === 'orc_hero')!;
+    expect(boss.maxHp).toBe(4_512_500);
+    const nearBossSnap = decodeRunSnapshot(encodeRunSnapshot({
+      ...sim.toSnapshot(0),
+      player: { x: boss.x - 120, y: boss.y },
+    }))!;
+    sim.fromSnapshot(nearBossSnap, config);
+    const castEvents = advance(sim, 6000).filter((e) => e.type === 'boss_cast');
+    expect(castEvents.length).toBeGreaterThan(0);
+    expect(castEvents).toContainEqual(expect.objectContaining({
+      type: 'boss_cast',
+      nameKey: expect.stringMatching(/Hachazo|Grito de guerra|Carga orca|Salto del héroe/u),
+    }));
+
+    // 快照序列化 → 續玩還原獸人英雄殘血並擊殺結算
+    const snapshot = sim.toSnapshot(0);
+    const saved = decodeRunSnapshot(encodeRunSnapshot({
+      ...snapshot,
+      player: { x: boss.x - 32, y: boss.y },
+      bosses: snapshot.bosses.map((entry) => ({ ...entry, hp: 1 })),
+    }))!;
+    const resumed = createBattleSimulator();
+    expect(resumed.fromSnapshot(saved, config).monsters).toContainEqual(expect.objectContaining({
+      defId: 'orc_hero', hp: 1, maxHp: 4_512_500, damage: 138,
+    }));
+    expect(advance(resumed, 20_000)).toContainEqual({ type: 'battle_end', victory: true });
+    const summary = resumed.getState().summary!;
+    expect(summary).toMatchObject({ stageId, victory: true, mvpsDefeated: ['orc_hero'] });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }] });
+    const runs = TestBed.inject(RunProgress);
+    runs.suspend(character.id, saved);
+    expect(runs.read(character.id)?.stage).toBe(stageId);
+    runs.settle(character.id, battleRewards(summary));
+    expect(JSON.parse(storage.read(CHARACTER_STORAGE_KEY) ?? '[]')[0]).toMatchObject({
+      mvpsDefeated: ['goblin_king_t', 'osiris', 'baphomet', 'orc_hero'],
+      stagesCleared: [stageId],
+    });
+    expect(runs.read(character.id)).toBeNull();
+  });
+});
