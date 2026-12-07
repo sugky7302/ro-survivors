@@ -141,7 +141,7 @@ export class RunProgress {
     if (rewards.eggs.length || updatedCharacter.pet) {
       const pets = parsePetCollection(readProgressValue(this.storage, PET_STORAGE_KEY));
       entries.set(PET_STORAGE_KEY, JSON.stringify(settlePetRun(pets, {
-        carried: updatedCharacter.pet, eggs: rewards.eggs, seconds: rewards.time, now: Date.now(),
+        carried: updatedCharacter.pet, eggs: rewards.eggs, seconds: rewards.time, now: Date.now(), skipped: rewards.skipped,
       })));
     }
     if (characterId !== 'dev') {

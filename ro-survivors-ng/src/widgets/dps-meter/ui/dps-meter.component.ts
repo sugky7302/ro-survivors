@@ -1,34 +1,169 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { TranslatePipe } from '@shared/lib/i18n';
-import type { DpsView } from '../model/dps-meter.view';
+import {
+  computeDpsBarStyle,
+  formatCompactDamage,
+  formatDamageSince,
+  formatDpsPercent,
+  type DpsBarStyle,
+} from '../model/dps-meter.rules';
+import type { DpsEntryView, DpsView } from '../model/dps-meter.view';
 
-/** 即時 DPS 面板：列出每個技能的傷害與比例。 */
+interface DpsRowModel {
+  readonly id: string;
+  readonly rank: number;
+  readonly entry: DpsEntryView;
+  readonly fillPct: number;
+  readonly bar: DpsBarStyle;
+  readonly percentText: string;
+  readonly detailPercentText: string;
+  readonly compactDamage: string;
+  readonly compactDps: string | null;
+  readonly sinceText: string | null;
+}
+
+/** 即時 DPS 面板：對齊原作 `gR` / `fC` / `SR`，顯示各來源傷害、DPS、相對百分比與懸停最高單擊詳情。 */
 @Component({
   selector: 'dps-meter',
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="dps" data-testid="dps-meter">
-      <h3>{{ 'Daño de la partida' | translate }}</h3>
-      @for (entry of view().entries; track entry.skillKey) {
-        <div class="dps-row">
-          <span>{{ entry.skillKey | translate }}</span>
-          <i [style.width.%]="entry.ratio * 100"></i>
-          <b>{{ entry.damage }}</b>
+      <div class="dps-title">{{ 'Daño de la partida' | translate }}</div>
+      @if (rows().length === 0) {
+        <div class="dps-empty" data-testid="dps-empty">{{ 'Aún no has hecho daño.' | translate }}</div>
+      } @else {
+        <div class="dps-list" (mouseleave)="hoveredKey.set(null)">
+          @for (row of rows(); track row.id) {
+            <div
+              class="dps-row"
+              [class.dark]="row.bar.dark"
+              [class.full]="row.bar.full"
+              [attr.data-key]="row.id"
+              tabindex="0"
+              (mouseenter)="hoveredKey.set(row.id)"
+              (focus)="hoveredKey.set(row.id)"
+              (blur)="clearHover(row.id)"
+            >
+              <div
+                class="dps-fill"
+                [style.width.%]="row.fillPct"
+                [style.background]="row.bar.background"
+              ></div>
+              <span class="dps-name">
+                {{ row.rank }}. {{ row.entry.skillKey | translate }}@if (row.entry.part) { · {{ row.entry.part | translate }}}
+              </span>
+              <span class="dps-val">
+                @if (row.compactDps !== null) {
+                  {{ row.compactDamage }} ({{ row.compactDps }}, {{ row.percentText }})
+                } @else {
+                  {{ row.entry.damage }} ({{ row.percentText }})
+                }
+              </span>
+            </div>
+          }
         </div>
+        <div class="dps-total" data-testid="dps-total">
+          <span>{{ 'Total' | translate }}</span>
+          @if (totalDpsText(); as totalDps) {
+            <b>{{ compactTotal() }} · {{ totalDps }} {{ 'DPS' | translate }}</b>
+          } @else {
+            <b>{{ view().totalDamage }}</b>
+          }
+        </div>
+        @if (activeDetail(); as detail) {
+          <div class="dps-detail" data-testid="dps-detail" role="tooltip">
+            <div class="dps-detail-head">
+              <b>
+                {{ detail.entry.skillKey | translate }}@if (detail.entry.part) { · {{ detail.entry.part | translate }}}
+              </b>
+            </div>
+            <div class="dps-detail-rows">
+              <span>{{ 'Daño total' | translate }}</span>
+              <b>{{ formatWhole(detail.entry.damage) }}</b>
+              @if (detail.entry.dps !== undefined) {
+                <span>{{ 'DPS' | translate }}</span>
+                <b>{{ formatWhole(detail.entry.dps) }}</b>
+              }
+              @if (detail.entry.maxHit && detail.entry.maxHit > 0) {
+                <span>{{ 'Golpe más alto' | translate }}</span>
+                <b data-testid="dps-max-hit">{{ formatWhole(detail.entry.maxHit) }}</b>
+              }
+              <span>{{ '% del daño' | translate }}</span>
+              <b>{{ detail.detailPercentText }}</b>
+              @if (detail.sinceText !== null) {
+                <span>{{ 'Hace daño desde' | translate }}</span>
+                <b>{{ 'min' | translate }} {{ detail.sinceText }}</b>
+              }
+            </div>
+          </div>
+        }
       }
-      <div class="dps-total">{{ 'Daño total' | translate }}: {{ view().totalDamage }}</div>
     </div>
   `,
   styles: [
     `
-      .dps { display: flex; flex-direction: column; gap: 4px; }
-      .dps-row { display: flex; align-items: center; gap: 6px; }
-      .dps-row i { height: 6px; background: #4c8aff; border-radius: 3px; }
-      .dps-total { font-weight: 700; }
+      .dps { position: relative; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+      .dps-title { font-weight: 700; margin-bottom: 2px; }
+      .dps-empty { opacity: 0.75; font-size: 11px; }
+      .dps-list { display: flex; flex-direction: column; gap: 3px; }
+      .dps-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 6px; border-radius: 3px; overflow: hidden; background: rgb(255 255 255 / 12%); color: #17213a; cursor: default; }
+      .dps-row.dark .dps-name { color: #fff; text-shadow: 0 1px 1px rgb(0 0 0 / 55%); }
+      .dps-row.full .dps-val { color: #fff; text-shadow: 0 1px 1px rgb(0 0 0 / 55%); }
+      .dps-fill { position: absolute; inset: 0 auto 0 0; pointer-events: none; }
+      .dps-name, .dps-val { position: relative; z-index: 1; white-space: nowrap; }
+      .dps-name { overflow: hidden; text-overflow: ellipsis; }
+      .dps-val { font-variant-numeric: tabular-nums; font-weight: 600; }
+      .dps-total { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-top: 2px; border-top: 1px solid rgb(255 255 255 / 20%); padding-top: 3px; }
+      .dps-detail { margin-top: 4px; padding: 6px 8px; border-radius: 4px; background: rgb(14 22 44 / 94%); color: #f1f5ff; border: 1px solid rgb(160 185 235 / 45%); }
+      .dps-detail-head { margin-bottom: 4px; }
+      .dps-detail-rows { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-variant-numeric: tabular-nums; }
     `,
   ],
 })
 export class DpsMeterComponent {
   readonly view = input.required<DpsView>();
+  protected readonly hoveredKey = signal<string | null>(null);
+
+  protected readonly rows = computed<readonly DpsRowModel[]>(() => {
+    const entries = this.view().entries;
+    const topDamage = entries.reduce((max, entry) => Math.max(max, entry.damage), 0);
+    return entries.map((entry, index) => {
+      const id = entry.key ?? `${entry.skillKey}#${index}`;
+      const fillPct = topDamage > 0 ? (entry.damage / topDamage) * 100 : 0;
+      return {
+        id,
+        rank: index + 1,
+        entry,
+        fillPct,
+        bar: computeDpsBarStyle(entry.ratio, fillPct),
+        percentText: formatDpsPercent(entry.ratio, false),
+        detailPercentText: formatDpsPercent(entry.ratio, true),
+        compactDamage: formatCompactDamage(entry.damage),
+        compactDps: entry.dps !== undefined ? formatCompactDamage(entry.dps) : null,
+        sinceText: entry.sinceSec !== undefined ? formatDamageSince(entry.sinceSec) : null,
+      };
+    });
+  });
+
+  protected readonly compactTotal = computed(() => formatCompactDamage(this.view().totalDamage));
+
+  protected readonly totalDpsText = computed(() => {
+    const totalDps = this.view().totalDps;
+    return totalDps !== undefined ? formatCompactDamage(totalDps) : null;
+  });
+
+  protected readonly activeDetail = computed(() => {
+    const key = this.hoveredKey();
+    if (!key) return null;
+    return this.rows().find((row) => row.id === key) ?? null;
+  });
+
+  protected clearHover(id: string): void {
+    if (this.hoveredKey() === id) this.hoveredKey.set(null);
+  }
+
+  protected formatWhole(value: number): string {
+    return String(Math.round(Number.isFinite(value) ? value : 0));
+  }
 }

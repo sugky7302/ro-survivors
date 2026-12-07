@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { DpsMeterComponent } from './dps-meter.component';
+import { buildDpsViewFromEntries } from '../model/dps-meter.rules';
 import type { DpsView } from '../model/dps-meter.view';
+import { DpsMeterComponent } from './dps-meter.component';
 
 function view(): DpsView {
   return {
@@ -22,5 +23,46 @@ describe('DpsMeterComponent', () => {
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelectorAll('.dps-row')).toHaveLength(2);
     expect(root.querySelector('.dps-total')?.textContent).toContain('1500');
+  });
+
+  it('顯示各來源 DPS、相對百分比、pC 深淺樣式，懸停時呈現最高單擊與開始時間', async () => {
+    await TestBed.configureTestingModule({ imports: [DpsMeterComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(DpsMeterComponent);
+    const computedView = buildDpsViewFromEntries(
+      [
+        { key: 'bash', skillKey: 'Bash', damage: 1800, maxHit: 420, sinceSec: 10 },
+        { key: 'magnum', skillKey: 'Magnum Break', damage: 200, maxHit: 95, sinceSec: 20 },
+      ],
+      30,
+    );
+    fixture.componentRef.setInput('view', computedView);
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const rows = root.querySelectorAll<HTMLElement>('.dps-row');
+    expect(rows).toHaveLength(2);
+    expect(rows[0].classList.contains('dark')).toBe(true);
+    expect(rows[0].classList.contains('full')).toBe(true);
+    expect(rows[0].textContent).toContain('1.8k');
+    expect(rows[0].textContent).toContain('90');
+    expect(rows[0].textContent).toContain('90%');
+    expect(rows[1].textContent).toContain('200');
+    expect(rows[1].textContent).toContain('20');
+    expect(rows[1].textContent).toContain('10%');
+    expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('2.0k');
+    expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('67');
+
+    // 懸停第一列應顯示最高單擊（420）與開始時間（0:10）
+    rows[0].dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    fixture.detectChanges();
+    const detail = root.querySelector('[data-testid="dps-detail"]');
+    expect(detail?.querySelector('[data-testid="dps-max-hit"]')?.textContent?.trim()).toBe('420');
+    expect(detail?.textContent).toContain('90.0%');
+    expect(detail?.textContent).toContain('0:10');
+
+    // 無傷害時顯示空狀態
+    fixture.componentRef.setInput('view', buildDpsViewFromEntries([], 10));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid="dps-empty"]')).toBeTruthy();
   });
 });

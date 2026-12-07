@@ -80,4 +80,45 @@ describe('RunProgress', () => {
     expect(stash.unlocks).toContain('gunslinger');
     expect(stash.inventory).toMatchObject([{ itemId: 1110, quality: 2 }]);
   });
+
+  it('不同角色的未完成快照各自隔離，且重複 settleId 不重複增加寵物親密度與成就計數', () => {
+    const heroA: CharacterV1 = { ...character, id: 'iso-a', slot: 0, pet: 'poring' };
+    const heroB: CharacterV1 = { ...character, id: 'iso-b', slot: 1, name: 'Second' };
+    const { storage, run } = setup([heroA, heroB]);
+    storage.write(PET_STORAGE_KEY, JSON.stringify({ pets: { poring: { intimacy: 250, at: 1 } } }));
+
+    // 暫存兩名角色各自的快照：捨棄角色 A 不得影響角色 B 的快照
+    run.suspend(heroA.id, { ...originalSnapshot, stage: 'prontera', time: 50 });
+    run.suspend(heroB.id, { ...originalSnapshot, stage: 'geffen', time: 120 });
+    expect(run.discard(heroA.id)?.stage).toBe('prontera');
+    expect(run.read(heroA.id)).toBeNull();
+    expect(run.read(heroB.id)).toMatchObject({ stage: 'geffen', time: 120 });
+
+    // 同場次重送相同 settleId：寵物親密度與成就場次／擊殺只增加一次
+    const reward = {
+      settleId: 'same-run-99',
+      stage: 'prontera',
+      win: true,
+      level: 8,
+      time: 50,
+      kills: 20,
+      killsBy: { poring: 20 },
+      baseExp: 100,
+      jobExp: 50,
+      mvps: [],
+      gear: [],
+      cards: [],
+      eggs: [],
+    };
+    const petsBefore = readProgressValue(storage, PET_STORAGE_KEY) as { pets: { poring: { intimacy: number } } };
+    const achBefore = readProgressValue(storage, ACHIEVEMENT_STORAGE_KEY) as { runs: number; totalKills: number };
+    run.settle(heroA.id, reward, false);
+    run.settle(heroA.id, reward, false);
+
+    const petsAfter = readProgressValue(storage, PET_STORAGE_KEY) as { pets: { poring: { intimacy: number } } };
+    const achAfter = readProgressValue(storage, ACHIEVEMENT_STORAGE_KEY) as { runs: number; totalKills: number };
+    expect(petsAfter.pets.poring.intimacy).toBe(petsBefore.pets.poring.intimacy + 10);
+    expect(achAfter.runs).toBe(achBefore.runs + 1);
+    expect(achAfter.totalKills).toBe(achBefore.totalKills + 20);
+  });
 });
