@@ -96,20 +96,76 @@ export const spanishTranslator = createTranslator(
 
 const loaders = {
   en: async () => {
-    const [catalog, { recoveredTranslations }, { recoveredInline }, { standaloneTranslations }] = await Promise.all([import('./data/en'), import('./data/recovered-en'), import('./data/recovered-inline'), import('./data/standalone')]);
-    return { ...catalog, recovered: recoveredTranslations, translations: { ...toLocaleInline(recoveredInline, 'en'), ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'en') } };
+    const [catalog, { recoveredTranslations }, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }] = await Promise.all([
+      import('./data/en'),
+      import('./data/recovered-en'),
+      import('./data/recovered-inline'),
+      import('./data/standalone'),
+      import('./data/expansion'),
+    ]);
+    return {
+      ...catalog,
+      recovered: recoveredTranslations,
+      translations: {
+        ...toLocaleInline(recoveredInline, 'en'),
+        ...catalog.translations,
+        ...toLocaleStandalone(standaloneTranslations, 'en'),
+        ...toLocaleStandalone(expansionTranslations, 'en'),
+      },
+    };
   },
   'zh-TW': async () => {
-    const [catalog, { recoveredTranslations }, { recoveredInline }, { standaloneTranslations }] = await Promise.all([import('./data/zh-tw'), import('./data/recovered-zh-tw'), import('./data/recovered-inline'), import('./data/standalone')]);
-    return { ...catalog, recovered: recoveredTranslations, translations: { ...toLocaleInline(recoveredInline, 'zh'), ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'zh-TW') } };
+    const [catalog, { recoveredTranslations }, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }] = await Promise.all([
+      import('./data/zh-tw'),
+      import('./data/recovered-zh-tw'),
+      import('./data/recovered-inline'),
+      import('./data/standalone'),
+      import('./data/expansion'),
+    ]);
+    return {
+      ...catalog,
+      recovered: recoveredTranslations,
+      translations: {
+        ...toLocaleInline(recoveredInline, 'zh'),
+        ...catalog.translations,
+        ...toLocaleStandalone(standaloneTranslations, 'zh-TW'),
+        ...toLocaleStandalone(expansionTranslations, 'zh-TW'),
+      },
+    };
   },
   'pt-BR': async () => {
-    const [catalog, { recoveredInline }, { standaloneTranslations }] = await Promise.all([import('./data/pt-br'), import('./data/recovered-inline'), import('./data/standalone')]);
-    return { ...catalog, translations: { ...toLocaleInline(recoveredInline, 'pt'), ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'pt-BR') } };
+    const [catalog, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }] = await Promise.all([
+      import('./data/pt-br'),
+      import('./data/recovered-inline'),
+      import('./data/standalone'),
+      import('./data/expansion'),
+    ]);
+    return {
+      ...catalog,
+      translations: {
+        ...toLocaleInline(recoveredInline, 'pt'),
+        ...catalog.translations,
+        ...toLocaleStandalone(standaloneTranslations, 'pt-BR'),
+        ...toLocaleStandalone(expansionTranslations, 'pt-BR'),
+      },
+    };
   },
   ja: async () => {
-    const [catalog, { recoveredInline }, { standaloneTranslations }] = await Promise.all([import('./data/ja'), import('./data/recovered-inline'), import('./data/standalone')]);
-    return { ...catalog, translations: { ...toLocaleInline(recoveredInline, 'ja'), ...catalog.translations, ...toLocaleStandalone(standaloneTranslations, 'ja') } };
+    const [catalog, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }] = await Promise.all([
+      import('./data/ja'),
+      import('./data/recovered-inline'),
+      import('./data/standalone'),
+      import('./data/expansion'),
+    ]);
+    return {
+      ...catalog,
+      translations: {
+        ...toLocaleInline(recoveredInline, 'ja'),
+        ...catalog.translations,
+        ...toLocaleStandalone(standaloneTranslations, 'ja'),
+        ...toLocaleStandalone(expansionTranslations, 'ja'),
+      },
+    };
   },
 } satisfies Record<Exclude<Locale, 'es'>, () => Promise<CatalogData>>;
 

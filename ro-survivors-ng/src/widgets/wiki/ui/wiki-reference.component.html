@@ -81,10 +81,15 @@
       <h4 class="box-title">{{ tab.labelKey | translate }} <span class="wk-count">{{ tab.count }}</span></h4>
       <div class="wk-gears">
         @for (card of tab.cards; track card.id) {
-          <article class="wk-gear wk-card">
+          <article class="wk-gear wk-card" [attr.data-card-id]="card.id">
             <img [src]="cardArtUrl(card.id)" alt="" width="36" height="48" loading="lazy" />
             <div class="wk-gear-body">
-              <b>{{ card.displayName }}</b>
+              <b>
+                {{ card.displayName }}
+                @if (card.isExpanded) {
+                  <small class="wk-exp">{{ 'Ampliado' | translate }}</small>
+                }
+              </b>
               <span class="wk-star">{{ card.bonusText }}</span>
               <ul>
                 @for (drop of card.stageDrops; track drop.stageId) {

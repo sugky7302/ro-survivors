@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { CARD_CATALOG, getCardArtworkId, type CardCompoundSlot } from '@entities/card';
+import {
+  CARD_CATALOG,
+  getCardArtworkPath,
+  isExpandedCard,
+  listExpandedCards,
+  type CardCompoundSlot,
+} from '@entities/card';
 import {
   buildGearAffixLines,
   EQUIPMENT_CATALOG,
@@ -9,6 +15,7 @@ import {
 } from '@entities/item';
 import { getMonster } from '@entities/monster';
 import { FESTIVAL_BALL_CARD_SOURCES, STAGE_ENCOUNTERS, STAGES } from '@entities/stage';
+import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { WEAPON_TYPE_LABELS } from '../model/wiki-equipment-labels';
@@ -141,6 +148,7 @@ function slotNameKey(slot: GearSlotKind): string {
 export class WikiReferenceComponent {
   private readonly assets = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);
+  private readonly expandedContent = inject(ExpandedContentSetting);
 
   readonly section = input.required<'equip' | 'cards'>();
   readonly searchQuery = input<string>('');
@@ -179,7 +187,8 @@ export class WikiReferenceComponent {
   }
 
   protected cardArtUrl(cardId: number): string {
-    return resolveAssetUrl(`cards/${getCardArtworkId(cardId)}.png`, this.assets.base());
+    const path = getCardArtworkPath(cardId);
+    return isExpandedCard(cardId) ? path : resolveAssetUrl(path, this.assets.base());
   }
 
   private buildEquipSlotGroups(slot: GearSlotKind, query: string) {
@@ -291,38 +300,62 @@ export class WikiReferenceComponent {
       .filter((id) => CARD_CATALOG[id]?.compound === slot)
       .sort((a, b) => earliestStage(a) - earliestStage(b) || CARD_CATALOG[a].name.localeCompare(CARD_CATALOG[b].name));
 
-    return ids
-      .map((cardId) => {
-        const card = CARD_CATALOG[cardId];
-        const drops = CARD_DROP_INDEX.get(cardId) ?? [];
-        const stageIndices = [...new Set(drops.map((d) => d.stageIndex))].sort((a, b) => a - b);
-        const stageDrops = stageIndices.map((stageIndex) => {
-          const stage = STAGES[stageIndex];
-          const entries = drops.filter((d) => d.stageIndex === stageIndex);
-          return {
-            stageId: stage.id,
-            stageName: this.i18n.translate(stage.name),
-            tier: stage.tier,
-            sources: entries.map((d) => this.formatDropSource(d)).join(', '),
-          };
-        });
-        const displayName = this.i18n.itemName(card.englishName ?? card.name);
-        const bonusText = card.bonuses.map((b) => this.i18n.translate(b.text)).join(' · ');
+    const baseItems = ids.map((cardId) => {
+      const card = CARD_CATALOG[cardId];
+      const drops = CARD_DROP_INDEX.get(cardId) ?? [];
+      const stageIndices = [...new Set(drops.map((d) => d.stageIndex))].sort((a, b) => a - b);
+      const stageDrops = stageIndices.map((stageIndex) => {
+        const stage = STAGES[stageIndex];
+        const entries = drops.filter((d) => d.stageIndex === stageIndex);
         return {
-          id: cardId,
-          displayName,
-          englishName: card.englishName ?? card.name,
-          bonusText,
-          stageDrops,
+          stageId: stage.id,
+          stageName: this.i18n.translate(stage.name),
+          tier: stage.tier,
+          sources: entries.map((d) => this.formatDropSource(d)).join(', '),
         };
-      })
-      .filter((card) => {
-        if (!query) return true;
-        const hay = normalizeWikiQuery(
-          `${card.displayName} ${card.englishName} ${card.bonusText} ${card.stageDrops.map((s) => s.sources).join(' ')}`,
-        );
-        return hay.includes(query);
       });
+      const displayName = this.i18n.itemName(card.englishName ?? card.name);
+      const bonusText = card.bonuses.map((b) => this.i18n.translate(b.text)).join(' · ');
+      return {
+        id: cardId,
+        displayName,
+        englishName: card.englishName ?? card.name,
+        isExpanded: false,
+        bonusText,
+        stageDrops,
+      };
+    });
+
+    const expandedItems = this.expandedContent.enabled()
+      ? listExpandedCards()
+          .filter((card) => card.compound === slot)
+          .sort((a, b) => a.id - b.id)
+          .map((card) => {
+            const displayName = this.i18n.itemName(card.englishName ?? card.name);
+            const parts = [
+              ...card.bonuses.map((b) => this.i18n.translate(b.text)),
+              ...(card.attackModifiers ?? []).map((m) => (m.text ? this.i18n.translate(m.text) : '')),
+              ...(card.defenseModifiers ?? []).map((m) => (m.text ? this.i18n.translate(m.text) : '')),
+            ].filter(Boolean);
+            return {
+              id: card.id,
+              displayName,
+              englishName: card.englishName ?? card.name,
+              isExpanded: true,
+              bonusText: parts.join(' · '),
+              stageDrops: [],
+            };
+          })
+      : [];
+
+    const expandedTag = this.i18n.translate('Ampliado');
+    return [...baseItems, ...expandedItems].filter((card) => {
+      if (!query) return true;
+      const hay = normalizeWikiQuery(
+        `${card.displayName} ${card.englishName} ${card.bonusText} ${card.isExpanded ? expandedTag : ''} ${card.stageDrops.map((s) => s.sources).join(' ')}`,
+      );
+      return hay.includes(query);
+    });
   }
 
   private formatDropSource(drop: DropEntry): string {

@@ -1,0 +1,114 @@
+/**
+ * 擴充內容（E2+）專屬語系字典與卡片名稱（獨立於原作語系檔）。
+ * - 介面與卡片效果文字由 `catalog.ts` 併入 `en`／`zh-TW`／`pt-BR`／`ja`（`es` 直接使用西文鍵本身）。
+ * - 擴充卡片名稱由 `item-names.ts` 查表（`zh-TW` 採台版 RO 官方名稱；`es`/`en` 保持英文原名）。
+ */
+
+export interface ExpansionLocaleEntry {
+  readonly en: string;
+  readonly 'zh-TW': string;
+  readonly 'pt-BR': string;
+  readonly ja: string;
+}
+
+export interface ExpansionItemNameEntry {
+  readonly zh: string;
+  readonly pt: string;
+  readonly ja: string;
+}
+
+export const expansionTranslations: Readonly<Record<string, ExpansionLocaleEntry>> = {
+  'Contenido ampliado': {
+    en: 'Expanded content',
+    'zh-TW': '擴充內容',
+    'pt-BR': 'Conteúdo ampliado',
+    ja: '拡張コンテンツ',
+  },
+  'Añade contenido de RO que no estaba en el original (elementos, cartas, etc.)': {
+    en: 'Adds RO content not in the original (elements, cards, etc.)',
+    'zh-TW': '加入原作沒有的 RO 內容（屬性、卡片等）',
+    'pt-BR': 'Adiciona conteúdo de RO que não estava no original (elementos, cartas, etc.)',
+    ja: '原作になかったROの要素（属性、カードなど）を追加します',
+  },
+  'Ampliado': {
+    en: 'Expanded',
+    'zh-TW': '擴充',
+    'pt-BR': 'Ampliado',
+    ja: '拡張',
+  },
+  '+{0} ATK': {
+    en: '+{0} ATK',
+    'zh-TW': '+{0} ATK',
+    'pt-BR': '+{0} ATQ',
+    ja: '+{0} ATK',
+  },
+  '+{0}% de daño a Grande': {
+    en: '+{0}% damage to Large targets',
+    'zh-TW': '對大型目標傷害 +{0}%',
+    'pt-BR': '+{0}% de dano contra Grandes',
+    ja: '大型モンスターへのダメージ +{0}%',
+  },
+  '-{0}% de daño de elemento No muerto': {
+    en: '-{0}% damage from Undead element',
+    'zh-TW': '受到不死屬性傷害 -{0}%',
+    'pt-BR': '-{0}% de dano da propriedade Maldito',
+    ja: '不死属性攻撃のダメージ -{0}%',
+  },
+  '-{0}% de daño de elemento Sombra': {
+    en: '-{0}% damage from Shadow element',
+    'zh-TW': '受到暗屬性傷害 -{0}%',
+    'pt-BR': '-{0}% de dano da propriedade Sombrio',
+    ja: '闇属性攻撃のダメージ -{0}%',
+  },
+  '-{0}% de daño de elemento Fuego': {
+    en: '-{0}% damage from Fire element',
+    'zh-TW': '受到火屬性傷害 -{0}%',
+    'pt-BR': '-{0}% de dano da propriedade Fogo',
+    ja: '火属性攻撃のダメージ -{0}%',
+  },
+  '-{0}% de daño de elemento Neutro': {
+    en: '-{0}% damage from Neutral element',
+    'zh-TW': '受到無屬性傷害 -{0}%',
+    'pt-BR': '-{0}% de dano da propriedade Neutro',
+    ja: '無属性攻撃のダメージ -{0}%',
+  },
+  '-{0}% de daño de raza No muerto': {
+    en: '-{0}% damage from Undead race',
+    'zh-TW': '受到不死種族傷害 -{0}%',
+    'pt-BR': '-{0}% de dano da raça Morto-Vivo',
+    ja: '不死形モンスターからのダメージ -{0}%',
+  },
+};
+
+export const expansionItemNames: Readonly<Record<string, ExpansionItemNameEntry>> = {
+  'Orc Zombie Card': {
+    zh: '獸人腐屍卡片',
+    pt: 'Carta Orc Zumbi',
+    ja: 'オークゾンビカード',
+  },
+  'Isis Card': {
+    zh: '蛇女伊絲卡片',
+    pt: 'Carta Ísis',
+    ja: 'イシスカード',
+  },
+  'Minorous Card': {
+    zh: '米洛斯卡片',
+    pt: 'Carta Minorous',
+    ja: 'ミノタウロスカード',
+  },
+  'Leib Olmai Card': {
+    zh: '狂暴大腳熊卡片',
+    pt: 'Carta Leib Olmai',
+    ja: 'レイブオルマイカード',
+  },
+  'Teddy Bear Card': {
+    zh: '玩偶熊卡片',
+    pt: 'Carta Ursinho',
+    ja: 'ベアドールカード',
+  },
+  'Orc Baby Card': {
+    zh: '獸人嬰兒卡片',
+    pt: 'Carta Orc Bebê',
+    ja: 'オークベイビーカード',
+  },
+};

@@ -70,6 +70,18 @@
   margin-left: 4px;
 }
 
+.wk-gear b .wk-exp {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  background: #6c46a8;
+  padding: 0 5px;
+  border-radius: 5px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
 .wk-star {
   display: block;
   font-size: var(--fs-xs);

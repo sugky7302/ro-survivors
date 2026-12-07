@@ -42,4 +42,12 @@ describe('本機遊戲偏好', () => {
       expect(resolveFpsLimit({ fpsCap: true, fpsLimit })).toBe(fpsLimit);
     }
   });
+
+  it('expandedContent 預設開啟、舊存檔缺少該欄位時視為開啟，並可由遊戲分頁重設還原', () => {
+    expect(DEFAULT_PREFERENCES.expandedContent).toBe(true);
+    expect(normalizePreferences({ damageNumbers: false }).expandedContent).toBe(true);
+    expect(normalizePreferences({ expandedContent: false }).expandedContent).toBe(false);
+    expect(normalizePreferences({ expandedContent: 'no' }).expandedContent).toBe(true);
+    expect(resetSettingsTab('game').expandedContent).toBe(true);
+  });
 });

@@ -126,6 +126,14 @@
           }
         </select>
       </label>
+      <ng-container
+        [ngTemplateOutlet]="toggleRow"
+        [ngTemplateOutletContext]="{
+          key: 'expandedContent',
+          label: 'Contenido ampliado',
+          hint: 'Añade contenido de RO que no estaba en el original (elementos, cartas, etc.)',
+        }"
+      />
     }
     @case ('lang') {
       <label class="opt-row">

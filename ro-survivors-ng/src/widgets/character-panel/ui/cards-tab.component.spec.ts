@@ -1,18 +1,33 @@
 import { TestBed } from '@angular/core/testing';
 import { normalizeAccountStash } from '@entities/account-stash';
-import { CARD_CATALOG } from '@entities/card';
+import { CARD_CATALOG, listExpandedCards } from '@entities/card';
 import { normalizeCharacter } from '@entities/character';
+import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService } from '@shared/lib/assets';
+import { TranslateService } from '@shared/lib/i18n';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { expect, it } from 'vitest';
 import { CardsTabComponent } from './cards-tab.component';
+
+function memoryStorage() {
+  const map = new Map<string, string>();
+  return {
+    keys: () => [...map.keys()],
+    read: (key: string) => map.get(key) ?? null,
+    write: (key: string, value: string) => { map.set(key, value); },
+    remove: (key: string) => { map.delete(key); },
+  };
+}
 
 it('C6 卡片冊載入原作 110 張立繪路徑，詳細資料使用 assets/cards/<id>.png', () => {
   const cardsWithArt = Object.values(CARD_CATALOG).filter(({ image }) => !!image);
   expect(cardsWithArt).toHaveLength(110);
   const cards = Object.fromEntries(cardsWithArt.map(({ id, name, image }) => [id, { name, image, description: [] }]));
-  TestBed.configureTestingModule({ providers: [{
-    provide: AssetManifestService, useValue: { manifest: () => ({ cards }) },
-  }] });
+  TestBed.configureTestingModule({ providers: [
+    { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
+    { provide: AssetManifestService, useValue: { manifest: () => ({ cards }) } },
+  ] });
+  TestBed.inject(ExpandedContentSetting).setEnabled(false);
   const fixture = TestBed.createComponent(CardsTabComponent);
   fixture.componentRef.setInput('character', normalizeCharacter({
     id: 'cards-test', name: 'Cards Test', slot: 0, job: 'swordsman', record: {},
@@ -41,8 +56,12 @@ it('C6 卡片冊載入原作 110 張立繪路徑，詳細資料使用 assets/car
 
 it('卡片冊 8 種部位篩選顯示張數且停用空分類；插卡覆蓋層只列出相符且庫存大於 0 的卡片', () => {
   TestBed.configureTestingModule({
-    providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
+    providers: [
+      { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
+      { provide: AssetManifestService, useValue: { manifest: () => null } },
+    ],
   });
+  TestBed.inject(ExpandedContentSetting).setEnabled(false);
   const fixture = TestBed.createComponent(CardsTabComponent);
   const character = normalizeCharacter({
     id: 'cards-filter', name: 'Cards Filter', slot: 0, job: 'swordsman', record: {},
@@ -78,4 +97,53 @@ it('卡片冊 8 種部位篩選顯示張數且停用空分類；插卡覆蓋層�
   expect(candidates).toHaveLength(1);
   expect(candidates[0]?.textContent).toContain('Poring');
   expect(candidates[0]?.textContent).toContain('×2');
+});
+
+it('擴充內容開啟時卡片冊顯示 6 張擴充卡片（未擁有呈未擁有樣式）與標籤，關閉時完全隱藏', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
+      { provide: AssetManifestService, useValue: { manifest: () => null } },
+    ],
+  });
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('zh-TW');
+  const expanded = TestBed.inject(ExpandedContentSetting);
+  expect(expanded.enabled()).toBe(true);
+
+  const fixture = TestBed.createComponent(CardsTabComponent);
+  fixture.componentRef.setInput('character', normalizeCharacter({
+    id: 'cards-exp', name: 'Cards Exp', slot: 0, job: 'swordsman', record: {},
+    look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
+  }));
+  fixture.componentRef.setInput('stash', normalizeAccountStash({ cards: { 4126: 1 } }));
+  fixture.detectChanges();
+
+  const root: HTMLElement = fixture.nativeElement;
+  const cells = Array.from(root.querySelectorAll<HTMLButtonElement>('.card-cell'));
+  expect(cells).toHaveLength(listExpandedCards().length);
+
+  // 已擁有的米洛斯卡片（4126）非未擁有樣式，使用 expansion/cards/4126.png
+  const minorousCell = root.querySelector<HTMLButtonElement>('.card-cell[data-card-id="4126"]')!;
+  expect(minorousCell.classList.contains('unowned')).toBe(false);
+  expect(minorousCell.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4126.png');
+  expect(minorousCell.querySelector('.exp-badge')?.textContent?.trim()).toBe('擴充');
+  expect(minorousCell.querySelector('.qty-badge')?.textContent?.trim()).toBe('×1');
+
+  // 未擁有的獸人腐屍卡片（4071）呈 .unowned 樣式並顯示 ×0 與中文效果說明
+  const orcZombieCell = root.querySelector<HTMLButtonElement>('.card-cell[data-card-id="4071"]')!;
+  expect(orcZombieCell.classList.contains('unowned')).toBe(true);
+  expect(orcZombieCell.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4071.png');
+  expect(orcZombieCell.querySelector('.qty-badge')?.textContent?.trim()).toBe('×0');
+
+  orcZombieCell.click();
+  fixture.detectChanges();
+  expect(root.querySelector('.card-title')?.textContent).toContain('獸人腐屍卡片');
+  expect(root.querySelector('.card-title')?.textContent).toContain('擴充');
+  expect(root.querySelector('.bonus-list')?.textContent).toContain('受到不死屬性傷害 -30%');
+
+  // 關閉擴充內容後，6 張擴充卡片完全隱藏
+  expanded.setEnabled(false);
+  fixture.detectChanges();
+  expect(root.querySelectorAll('.card-cell')).toHaveLength(0);
 });

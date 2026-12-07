@@ -20,6 +20,8 @@ export interface PlayerPreferences extends AudioConfig {
   readonly fpsLimit: (typeof FRAME_RATES)[number];
   readonly weatherFx: boolean;
   readonly gamepad: boolean;
+  /** 擴充內容開關（遊戲設定預設開啟，舊存檔缺欄位時視為開啟；模擬器仍預設關閉）。 */
+  readonly expandedContent: boolean;
 }
 
 // 來源：build/soul_linker-JI7_ZzFw.js 的 Vv，以及 build/main-B5fPZH1M.js 的 LA。
@@ -37,6 +39,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   fpsLimit: 60,
   weatherFx: true,
   gamepad: true,
+  expandedContent: true,
 };
 
 /** 原作廣場與戰鬥共用上限。0 代表使用瀏覽器的渲染頻率。 */
@@ -47,7 +50,7 @@ export function resolveFpsLimit(preferences: Pick<PlayerPreferences, 'fpsCap' | 
 const RESET_FIELDS = {
   sound: ['master', 'music', 'sfx', 'ambient', 'ui', 'muted', 'muteHidden'],
   graphics: ['fxOpacity', 'fxQuality', 'resolution', 'fpsCap', 'fpsLimit', 'weatherFx'],
-  game: ['damageNumbers', 'straightNumbers', 'screenShake', 'autoPause', 'uiScale'],
+  game: ['damageNumbers', 'straightNumbers', 'screenShake', 'autoPause', 'uiScale', 'expandedContent'],
   controls: ['gamepad'],
   lang: [],
 } as const satisfies Record<string, readonly (keyof PlayerPreferences)[]>;
@@ -91,5 +94,6 @@ export function normalizePreferences(
     fpsLimit: select('fpsLimit', FRAME_RATES, 60),
     weatherFx: bool('weatherFx'),
     gamepad: bool('gamepad'),
+    expandedContent: bool('expandedContent'),
   };
 }

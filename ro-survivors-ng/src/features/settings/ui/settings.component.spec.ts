@@ -1,0 +1,98 @@
+import { TestBed } from '@angular/core/testing';
+import { SETTINGS_KEY } from '@entities/player-settings';
+import { TranslateService } from '@shared/lib/i18n';
+import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
+import { describe, expect, it } from 'vitest';
+import { ExpandedContentSetting, readExpandedContentSetting } from '../model/expanded-content';
+import { SettingsComponent } from './settings.component';
+
+function memoryStorage(initial: Record<string, string> = {}): StoragePort {
+  const map = new Map<string, string>(Object.entries(initial));
+  return {
+    keys: () => [...map.keys()],
+    read: (key) => map.get(key) ?? null,
+    write: (key, value) => { map.set(key, value); },
+    remove: (key) => { map.delete(key); },
+  };
+}
+
+describe('SettingsComponent 與 ExpandedContentSetting（擴充內容設定）', () => {
+  it('舊存檔缺少 expandedContent 欄位時預設視為開啟，並將開關放在遊戲分頁原作設定之後', async () => {
+    const storage = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ lang: 'zh-TW', damageNumbers: false }) });
+    expect(readExpandedContentSetting(storage)).toBe(true);
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }],
+    });
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    const expanded = TestBed.inject(ExpandedContentSetting);
+    expect(expanded.isEnabled()).toBe(true);
+
+    const fixture = TestBed.createComponent(SettingsComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+
+    // 切換至「遊戲」分頁
+    const gameTab = Array.from(root.querySelectorAll<HTMLButtonElement>('#opt-tabs button')).find((btn) =>
+      btn.textContent?.includes('遊戲'),
+    )!;
+    gameTab.click();
+    fixture.detectChanges();
+
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('#opt-body .opt-row'));
+    const lastRow = rows[rows.length - 1]!;
+    expect(lastRow.textContent).toContain('擴充內容');
+    expect(lastRow.textContent).toContain('加入原作沒有的 RO 內容（屬性、卡片等）');
+    // 原作「介面大小」仍在「擴充內容」之前
+    expect(rows[rows.length - 2]?.textContent).toContain('介面大小');
+
+    const toggle = lastRow.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    expect(toggle.checked).toBe(true);
+
+    // 關閉開關後即時更新公開服務與 ro-survivors:settings 儲存值
+    toggle.checked = false;
+    toggle.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(expanded.enabled()).toBe(false);
+    expect(expanded.isEnabled()).toBe(false);
+    expect(readExpandedContentSetting(storage)).toBe(false);
+    expect(JSON.parse(storage.read(SETTINGS_KEY)!)).toMatchObject({
+      lang: 'zh-TW',
+      damageNumbers: false,
+      expandedContent: false,
+    });
+  });
+
+  it('擴充語系與 6 張擴充卡片名稱於四種語言與西文皆正確翻譯', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() }],
+    });
+    const i18n = TestBed.inject(TranslateService);
+
+    await i18n.setLocale('zh-TW');
+    expect(i18n.translate('Contenido ampliado')).toBe('擴充內容');
+    expect(i18n.translate('Ampliado')).toBe('擴充');
+    expect(i18n.translate('+15% de daño a Grande')).toBe('對大型目標傷害 +15%');
+    expect(i18n.translate('-30% de daño de elemento No muerto')).toBe('受到不死屬性傷害 -30%');
+    expect(i18n.itemName('Orc Zombie Card')).toBe('獸人腐屍卡片');
+    expect(i18n.itemName('Minorous Card')).toBe('米洛斯卡片');
+    expect(i18n.itemName('Teddy Bear Card')).toBe('玩偶熊卡片');
+
+    await i18n.setLocale('en');
+    expect(i18n.translate('Contenido ampliado')).toBe('Expanded content');
+    expect(i18n.translate('+15% de daño a Grande')).toBe('+15% damage to Large targets');
+    expect(i18n.itemName('Minorous Card')).toBe('Minorous Card');
+
+    await i18n.setLocale('pt-BR');
+    expect(i18n.translate('Contenido ampliado')).toBe('Conteúdo ampliado');
+    expect(i18n.translate('+5 ATK')).toBe('+5 ATQ');
+    expect(i18n.itemName('Orc Zombie Card')).toBe('Carta Orc Zumbi');
+
+    await i18n.setLocale('ja');
+    expect(i18n.translate('Contenido ampliado')).toBe('拡張コンテンツ');
+    expect(i18n.translate('-30% de daño de raza No muerto')).toBe('不死形モンスターからのダメージ -30%');
+    expect(i18n.itemName('Teddy Bear Card')).toBe('ベアドールカード');
+  });
+});

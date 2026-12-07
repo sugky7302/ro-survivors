@@ -10,6 +10,7 @@ import { PET_CATALOG, PET_INTIMACY_TIERS } from '@entities/pet';
 import { chestCost } from '@entities/run-item';
 import { SKILL_TYPE_WIKI_META } from '@entities/skill';
 import { STAGES } from '@entities/stage';
+import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
 import { expect, it } from 'vitest';
@@ -283,4 +284,44 @@ it('支援搜尋過濾章節與點擊跨條目跳轉按鈕切換章節', async (
   expect(start.page.querySelector('.wk-jump')).toBeTruthy();
   start.click('.wk-jump');
   expect(start.page.querySelector('.wk-banner h3')?.textContent).toContain('素質');
+});
+
+it('各部位卡片章依擴充內容開關顯示或隱藏 6 張擴充卡片與立繪路徑', async () => {
+  const wiki = await openWikiSection('cards');
+  const expanded = TestBed.inject(ExpandedContentSetting);
+  expect(expanded.enabled()).toBe(true);
+
+  // 武器分頁：米洛斯卡片（4126）
+  const minorous = wiki.page.querySelector<HTMLElement>('.wk-card[data-card-id="4126"]')!;
+  expect(minorous).toBeTruthy();
+  expect(minorous.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4126.png');
+  expect(minorous.textContent).toContain('米洛斯卡片');
+  expect(minorous.textContent).toContain('擴充');
+  expect(minorous.textContent).toContain('對大型目標傷害 +15%');
+
+  // 盾牌分頁：玩偶熊卡片（4340）
+  wiki.click('[data-card-slot="shield"]');
+  const teddy = wiki.page.querySelector<HTMLElement>('.wk-card[data-card-id="4340"]')!;
+  expect(teddy).toBeTruthy();
+  expect(teddy.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4340.png');
+  expect(teddy.textContent).toContain('玩偶熊卡片');
+  expect(teddy.textContent).toContain('受到不死種族傷害 -30%');
+
+  // 披肩分頁：獸人腐屍（4071）、蛇女伊絲（4116）、獸人嬰兒（4375）
+  wiki.click('[data-card-slot="garment"]');
+  for (const id of [4071, 4116, 4375]) {
+    expect(wiki.page.querySelector(`.wk-card[data-card-id="${id}"]`)).toBeTruthy();
+  }
+
+  // 頭飾分頁：狂暴大腳熊（4188）
+  wiki.click('[data-card-slot="headgear"]');
+  expect(wiki.page.querySelector('.wk-card[data-card-id="4188"]')).toBeTruthy();
+
+  // 關閉擴充內容後，百科完全不顯示擴充卡片
+  expanded.setEnabled(false);
+  wiki.click('[data-card-slot="weapon"]');
+  expect(wiki.page.querySelector('.wk-card[data-card-id="4126"]')).toBeNull();
+  wiki.click('[data-card-slot="garment"]');
+  expect(wiki.page.querySelector('.wk-card[data-card-id="4071"]')).toBeNull();
+  expect(wiki.page.querySelector('.wk-exp')).toBeNull();
 });

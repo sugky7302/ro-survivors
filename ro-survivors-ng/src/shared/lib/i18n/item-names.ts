@@ -3,6 +3,7 @@
  * 與一般 S()/translate() 字典分開，避免蓋掉同鍵的其他文字（例如天賦分支 Asura/Katar）。
  * es 與 en 直接回傳英文原名；其他語系原作缺值時也回傳原文（`JL[t]??t` 語意）。
  */
+import { expansionItemNames } from './data/expansion';
 import { recoveredNames } from './data/recovered-names';
 import type { Locale } from './locale';
 
@@ -19,5 +20,5 @@ function columnOf(locale: Locale): NameColumn | null {
 export function lookupItemName(englishName: string, locale: Locale): string {
   const column = columnOf(locale);
   if (!column) return englishName;
-  return recoveredNames[englishName]?.[column] ?? englishName;
+  return recoveredNames[englishName]?.[column] ?? expansionItemNames[englishName]?.[column] ?? englishName;
 }

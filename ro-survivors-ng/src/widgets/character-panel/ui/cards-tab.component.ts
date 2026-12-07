@@ -17,11 +17,16 @@ import {
   CARD_FILTER_SLOTS,
   canCardFitGearSlot,
   getCardArtworkId,
+  getCardArtworkPath,
   getCardById,
+  getExpandedCardById,
+  isExpandedCard,
   listCardsByFilter,
+  listExpandedCards,
   scoreCard,
   type CardDefinition,
   type CardFilterSlot,
+  type ExpandedCardDefinition,
 } from '@entities/card';
 import type { Character } from '@entities/character';
 import {
@@ -30,9 +35,10 @@ import {
   getEquipmentById,
   type GearAffix,
 } from '@entities/item';
+import { ExpandedContentSetting } from '@features/settings';
 import {
   AssetManifestService,
-  resolveManifestCardImageUrl,
+  resolveAssetUrl,
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
 import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -54,6 +60,23 @@ interface OwnedCardVm {
   readonly count: number;
   readonly score: number;
   readonly imageUrl: string | null;
+  readonly expanded: boolean;
+  readonly bonusTexts: readonly string[];
+}
+
+function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): readonly string[] {
+  const texts = card.bonuses.map((b) => b.text);
+  if ('attackModifiers' in card && card.attackModifiers) {
+    for (const mod of card.attackModifiers) {
+      if (mod.text) texts.push(mod.text);
+    }
+  }
+  if ('defenseModifiers' in card && card.defenseModifiers) {
+    for (const mod of card.defenseModifiers) {
+      if (mod.text) texts.push(mod.text);
+    }
+  }
+  return texts;
 }
 
 @Component({
@@ -89,12 +112,17 @@ interface OwnedCardVm {
               type="button"
               class="card-cell"
               [class.sel]="selectedCard()?.card?.id === entry.card.id"
+              [class.unowned]="entry.count === 0"
+              [attr.data-card-id]="entry.card.id"
               (click)="selectedCardId.set(entry.card.id)"
             >
               @if (entry.imageUrl) {
                 <img [src]="entry.imageUrl" alt="" />
               } @else {
                 <span class="card-fallback">{{ entry.card.name | itemName }}</span>
+              }
+              @if (entry.expanded) {
+                <span class="exp-badge">{{ 'Ampliado' | translate }}</span>
               }
               <span class="qty-badge">×{{ entry.count }}</span>
             </button>
@@ -108,10 +136,15 @@ interface OwnedCardVm {
         @if (selectedCard(); as entry) {
           <div class="card-detail-head">
             @if (entry.imageUrl) {
-              <img class="card-art" [src]="entry.imageUrl" alt="" />
+              <img class="card-art" [class.unowned]="entry.count === 0" [src]="entry.imageUrl" alt="" />
             }
             <div>
-              <b class="card-title">{{ entry.card.name | itemName }}</b>
+              <b class="card-title">
+                {{ entry.card.name | itemName }}
+                @if (entry.expanded) {
+                  <span class="exp-badge inline">{{ 'Ampliado' | translate }}</span>
+                }
+              </b>
               <div class="muted-small">
                 {{ filterLabelKey(entry.card.compound) | translate }} · GS +{{ entry.score }} · ×{{ entry.count }}
               </div>
@@ -119,8 +152,8 @@ interface OwnedCardVm {
           </div>
 
           <ul class="bonus-list">
-            @for (b of entry.card.bonuses; track $index) {
-              <li>{{ b.text | translate }}</li>
+            @for (text of entry.bonusTexts; track $index) {
+              <li>{{ text | translate }}</li>
             }
           </ul>
 
@@ -336,6 +369,36 @@ interface OwnedCardVm {
       box-shadow: 0 0 0 2px rgba(58, 91, 180, 0.3);
     }
 
+    .card-cell.unowned img,
+    .card-art.unowned {
+      opacity: 0.45;
+      filter: grayscale(0.75);
+    }
+
+    .card-cell.unowned .qty-badge {
+      background: rgba(90, 96, 114, 0.72);
+    }
+
+    .exp-badge {
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #fff;
+      background: #6c46a8;
+      padding: 1px 4px;
+      border-radius: 5px;
+    }
+
+    .exp-badge.inline {
+      position: static;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
     .card-fallback {
       font-size: 10px;
       text-align: center;
@@ -528,6 +591,7 @@ interface OwnedCardVm {
 export class CardsTabComponent {
   private readonly manifestService = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);
+  private readonly expandedContent = inject(ExpandedContentSetting);
 
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
@@ -554,23 +618,36 @@ export class CardsTabComponent {
   readonly ownedCards = computed<readonly OwnedCardVm[]>(() => {
     const stock = this.stash().cards;
     const job = this.character().job;
-    const manifest = this.manifestService.manifest();
-    return listCardsByFilter(this.activeFilter())
+    const filter = this.activeFilter();
+    const baseEntries: OwnedCardVm[] = listCardsByFilter(filter)
       .filter((card) => (stock[card.id] ?? 0) > 0)
       .map((card) => ({
         card,
         count: stock[card.id] ?? 0,
         score: scoreCard(card, job),
-        imageUrl: manifest ? resolveManifestCardImageUrl(manifest, getCardArtworkId(card.id)) : null,
-      }))
-      .sort((a, b) => b.score - a.score || a.card.id - b.card.id);
+        imageUrl: this.cardImage(card.id),
+        expanded: false,
+        bonusTexts: collectCardBonusTexts(card),
+      }));
+    const expandedEntries: OwnedCardVm[] = this.expandedCardsForFilter(filter).map((card) => ({
+      card,
+      count: stock[card.id] ?? 0,
+      score: scoreCard(card, job),
+      imageUrl: this.cardImage(card.id),
+      expanded: true,
+      bonusTexts: collectCardBonusTexts(card),
+    }));
+    return [...baseEntries, ...expandedEntries].sort(
+      (a, b) => Number(b.count > 0) - Number(a.count > 0) || b.score - a.score || a.card.id - b.card.id,
+    );
   });
 
   readonly filterCounts = computed(() => {
     const stock = this.stash().cards;
     return Object.fromEntries(CARD_FILTER_SLOTS.map((slot) => [
       slot.id,
-      listCardsByFilter(slot.id).filter((card) => (stock[card.id] ?? 0) > 0).length,
+      listCardsByFilter(slot.id).filter((card) => (stock[card.id] ?? 0) > 0).length +
+        this.expandedCardsForFilter(slot.id).length,
     ])) as Record<CardFilterSlot, number>;
   });
 
@@ -586,7 +663,7 @@ export class CardsTabComponent {
 
   readonly compatibleEquippedGear = computed<readonly GearInstance[]>(() => {
     const entry = this.selectedCard();
-    if (!entry) return [];
+    if (!entry || entry.count <= 0) return [];
     const equippedUids = new Set(Object.values(this.character().equipped));
     return this.stash().inventory.filter((gear) => {
       if (!equippedUids.has(gear.uid)) return false;
@@ -616,14 +693,19 @@ export class CardsTabComponent {
     if (!def) return [];
     const stock = this.stash().cards;
     const job = this.character().job;
-    const manifest = this.manifestService.manifest();
-    return listCardsByFilter('all')
+    const candidates: readonly (CardDefinition | ExpandedCardDefinition)[] = [
+      ...listCardsByFilter('all'),
+      ...this.expandedCardsForFilter('all'),
+    ];
+    return candidates
       .filter((card) => (stock[card.id] ?? 0) > 0 && canCardFitGearSlot(card, def.slot))
       .map((card) => ({
         card,
         count: stock[card.id] ?? 0,
         score: scoreCard(card, job),
-        imageUrl: manifest ? resolveManifestCardImageUrl(manifest, getCardArtworkId(card.id)) : null,
+        imageUrl: this.cardImage(card.id),
+        expanded: isExpandedCard(card.id),
+        bonusTexts: collectCardBonusTexts(card),
       }))
       .sort((a, b) => b.score - a.score);
   });
@@ -646,12 +728,24 @@ export class CardsTabComponent {
   }
 
   cardImage(cardId: number): string | null {
+    if (isExpandedCard(cardId)) {
+      return getCardArtworkPath(cardId);
+    }
     const manifest = this.manifestService.manifest();
-    return manifest ? resolveManifestCardImageUrl(manifest, getCardArtworkId(cardId)) : null;
+    if (!manifest) return null;
+    const meta = manifest.cards[String(getCardArtworkId(cardId))];
+    return meta ? resolveAssetUrl(getCardArtworkPath(cardId)) : null;
   }
 
   cardName(cardId: number): string {
-    return this.i18n.itemName(getCardById(cardId)?.name ?? `#${cardId}`);
+    const def = getCardById(cardId) ?? getExpandedCardById(cardId);
+    return this.i18n.itemName(def?.name ?? `#${cardId}`);
+  }
+
+  private expandedCardsForFilter(filter: CardFilterSlot): readonly ExpandedCardDefinition[] {
+    if (!this.expandedContent.enabled()) return [];
+    const all = listExpandedCards();
+    return filter === 'all' ? all : all.filter((card) => card.compound === filter);
   }
 
   socketSlotsOf(gear: GearInstance): readonly (number | null)[] {
