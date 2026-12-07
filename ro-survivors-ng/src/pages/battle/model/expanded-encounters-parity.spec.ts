@@ -58,7 +58,8 @@ describe('E6 擴充頭目掉寶顯示資料與實戰掉落表一致性', () => {
 
     expect(bossIds).toEqual(
       expect.arrayContaining([
-        'ancient_mummy', 'osiris', 'vagabond_wolf', 'dragon_fly', 'baphomet', 'high_orc', 'orc_hero',
+        'ancient_mummy', 'osiris', 'vagabond_wolf', 'dragon_fly', 'baphomet',
+        'high_orc', 'orc_hero', 'baby_hatii', 'hatii', 'stormy_knight',
       ]),
     );
 

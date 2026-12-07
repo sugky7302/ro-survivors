@@ -1,0 +1,514 @@
+import { TestBed } from '@angular/core/testing';
+import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
+import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
+import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { getMonster, getMonsterAttributes, getOriginalMonsterAttributes } from '@entities/monster';
+import { SETTINGS_KEY } from '@entities/player-settings';
+import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
+import { evaluateStageUnlockById, getStageById, listStages, STAGES } from '@entities/stage';
+import { RunProgress } from '@features/run-progress';
+import { resolveManifestMapUrl, resolveManifestSpritePath, resolveStageBannerUrl } from '@shared/lib/assets';
+import { TranslateService } from '@shared/lib/i18n';
+import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
+import { describe, expect, it } from 'vitest';
+import { stageBgmId } from './battle-audio';
+import { battleConfig, battleRewards } from './battle-entry';
+import { createBattleSimulator } from './battle-simulator';
+import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
+import { BossAttackController } from './boss-attacks/controller';
+import { createRuntimeMonster } from './wave-spawner';
+
+const stageId = 'toy_factory';
+const idle = { moveX: 0, moveY: 0 };
+
+function setup() {
+  const hero = createCharacter(
+    { name: 'Toy Factory test', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+    { id: 'toy-factory-test', createdAt: 1, characters: [] },
+  );
+  const equipment = {
+    head_top: 2256, head_mid: 2296, head_low: 2265, armor: 2311, weapon: 1104,
+    shield: 2115, garment: 2507, shoes: 2418, acc1: 22847, acc2: 22847,
+  };
+  const inventory = Object.entries(equipment).map(([slot, itemId]) => ({
+    uid: 'test-' + slot, itemId, quality: 5, tier: 3, refine: 20, cards: [4001],
+    jewels: ['g.str.4', 'g.str.4', 'g.str.4'],
+    affixes: [{ stat: 'armor', value: 30 }],
+  }));
+  const character = {
+    ...hero,
+    equipped: Object.fromEntries(Object.keys(equipment).map((slot) => [slot, 'test-' + slot])),
+    mvpsDefeated: ['goblin_king_t', 'osiris', 'baphomet', 'orc_hero'],
+    stats: { ...hero.stats, vit: 3000 },
+  };
+  const entries = new Map([
+    [CHARACTER_STORAGE_KEY, JSON.stringify([character])],
+    [ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ inventory })],
+  ]);
+  const storage: StoragePort = {
+    keys: () => [...entries.keys()],
+    read: (key) => entries.get(key) ?? null,
+    write: (key, value) => { entries.set(key, value); },
+    remove: (key) => { entries.delete(key); },
+  };
+  const configure = (id: string, saved = character, resume = false) =>
+    battleConfig(storage, [saved], saved, id, DEFAULT_DIFFICULTY, false, resume);
+  return { character, configure, storage };
+}
+
+function advance(sim: BattleSimulator, ms: number): BattleEvent[] {
+  const events: BattleEvent[] = [];
+  for (let elapsed = 0; elapsed < ms; elapsed += 50) {
+    sim.step(Math.min(ms - elapsed, 50), idle);
+    events.push(...sim.drainEvents());
+  }
+  return events;
+}
+
+function createBossFight(defId: string, seed: number, distance: number) {
+  const bounds = { width: 4000, height: 4000, spawnX: 2000, spawnY: 2000 };
+  const boss = createRuntimeMonster({
+    defId, id: 1, x: 2000, y: 2000, elapsedSec: 0, difficulty: DEFAULT_DIFFICULTY,
+    stageTier: 3, gemExpMult: 1, elite: false,
+  })!;
+  const controller = new BossAttackController();
+  controller.reset(seed);
+  const player = { x: boss.x - distance, y: boss.y };
+  const hurts: number[] = [];
+  const slows: Array<{ factor: number; durationMs?: number }> = [];
+  const pulls: Array<{ x: number; y: number }> = [];
+
+  return {
+    boss,
+    player,
+    hurts,
+    slows,
+    pulls,
+    setDistance(next: number) {
+      player.x = boss.x - next;
+      player.y = boss.y;
+    },
+    tick(nowMs: number) {
+      const events: BattleEvent[] = [];
+      const locked = controller.update(boss, {
+        nowMs, bounds, gcdMultiplier: 1, cadence: 1, allowSummons: true, endless: false,
+        target: () => ({ ...player }),
+        pullPlayer: (point) => {
+          pulls.push(point);
+          player.x = point.x;
+          player.y = point.y;
+        },
+        hurt: (damage) => { hurts.push(damage); },
+        geffen: {
+          tier3: false,
+          enemies: [boss],
+          maxPlayerHp: 1000,
+          spawnMinion: () => undefined,
+          despawnMinion: () => undefined,
+          forcePlayer: () => undefined,
+          slowPlayer: (factor, durationMs) => { slows.push({ factor, durationMs }); },
+        },
+        emit: (event) => { events.push(event); },
+        spawn: () => true,
+        spawnBellGuardian: () => undefined,
+      });
+      const view = controller.view(boss, nowMs);
+      return {
+        casts: events.flatMap((event) => event.type === 'boss_cast' ? [event.nameKey] : []),
+        warnings: view?.bossTelegraphs ?? [],
+        zones: view?.bossZones ?? [],
+        elevation: view?.bossElevation ?? 0,
+        locked,
+      };
+    },
+  };
+}
+
+/** 固定種子測試輔助：在安全距離外找出第一個能讓頭目施放目標招式的決定性種子，或驗證已指定種子。 */
+function findCastAt(defId: string, seed: number, distance: number, nameKey: string, startMs = 3000) {
+  const fight = createBossFight(defId, seed, distance);
+  const cast = fight.tick(startMs);
+  expect(cast.casts).toEqual([nameKey]);
+  return { fight, cast };
+}
+
+describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
+  it('關閉擴充內容時保留原作關卡清單（不含玩具工廠），正式入口拒絕玩具工廠', () => {
+    const { character, configure, storage } = setup();
+    storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: false }));
+    expect(listStages(false)).toBe(STAGES);
+    expect(getStageById(stageId, false)).toBeUndefined();
+    expect(configure(stageId)).toBeNull();
+    expect(configure(stageId, character, true)).toBeNull();
+    expect(configure('prontera')?.expandedContent).toBe(false);
+  });
+
+  it('排在獸人村之後，要求擊敗獸人英雄與 GS 1800，10 隻新增怪物屬性／遠程機制、素材與四語系齊全', async () => {
+    const { character, configure, storage } = setup();
+    storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
+
+    const stages = listStages(true).map(({ id }) => id);
+    expect(stages.indexOf('orc_village')).toBeGreaterThan(-1);
+    expect(stages.indexOf('toy_factory')).toBe(stages.indexOf('orc_village') + 1);
+
+    expect(configure(stageId)).toMatchObject({ stageId, expandedContent: true });
+    // 未擊敗獸人英雄不可進入（即使已擊敗巴風特）
+    expect(configure(stageId, { ...character, mvpsDefeated: ['goblin_king_t', 'osiris', 'baphomet'] })).toBeNull();
+    expect(configure(stageId, { ...character, equipped: {} })).toBeNull();
+    expect(evaluateStageUnlockById({ ...character, gearScore: 1799 }, stageId, true)?.unlocked).toBe(false);
+    expect(evaluateStageUnlockById({ ...character, gearScore: 1800 }, stageId, true)?.unlocked).toBe(true);
+
+    const stage = getStageById(stageId, true)!;
+    expect(stage.levels).toBe('71–80');
+    expect(stage.map).toBe('xmas');
+    expect(stage.spawnCell).toEqual([150, 195]);
+    expect(stageBgmId(stageId)).toBe('byalan');
+
+    const newIds = [
+      'cookie', 'christmas_goblin', 'myst_case', 'cruiser', 'siroma', 'gazeti', 'ice_titan',
+      'baby_hatii', 'hatii', 'stormy_knight',
+    ] as const;
+    for (const id of newIds) {
+      expect(getMonster(id)?.level).toBeGreaterThan(70);
+      expect(getMonsterAttributes(id)).toMatchObject({ source: 'RO Renewal' });
+      expect(getOriginalMonsterAttributes(id)).toBeUndefined();
+      expect(resolveManifestSpritePath({ sprites: {} } as never, id)).toBe(`../expansion/sprites/${id}.json`);
+    }
+    expect(getMonster('cruiser')?.ranged).toMatchObject({ range: 400, fx: 'fx_arrow', arrow: 600 });
+    expect(getMonster('gazeti')?.ranged).toMatchObject({ range: 380, fx: 'fx_hydra_atk' });
+    expect(resolveManifestMapUrl({ maps: {} } as never, 'xmas')).toBe('assets/../expansion/maps/xmas/map.json');
+    expect(resolveStageBannerUrl('toy_factory')).toBe('assets/../expansion/stages/xmas.jpg');
+
+    // 四種語系（zh-TW / en / es / ja）皆完整顯示關卡、怪物與 7 招頭目招式名稱
+    TestBed.resetTestingModule();
+    const i18n = TestBed.inject(TranslateService);
+    const keys = [
+      'Fábrica de juguetes',
+      'Lutie',
+      'Cruza la ciudad nevada de Lutie y derrota a Stormy Knight.',
+      'Cookie', 'Christmas Goblin', 'Myst Case', 'Cruiser', 'Siroma', 'Gazeti', 'Ice Titan',
+      'Garm Baby', 'Garm', 'Stormy Knight',
+      'Ventisca', 'Nova gélida', 'Corte vendaval', 'Carga de ventisca',
+      'Lanza de hielo', 'Estallido glacial', 'Salto glacial',
+    ] as const;
+    for (const locale of ['zh-TW', 'en', 'es', 'ja'] as const) {
+      await i18n.setLocale(locale);
+      if (locale === 'zh-TW') {
+        expect(i18n.translate('Fábrica de juguetes')).toBe('玩具工廠');
+        expect(i18n.translate('Lutie')).toBe('薑餅城');
+        expect(i18n.translate('Stormy Knight')).toBe('冰暴騎士');
+        expect(i18n.translate('Garm')).toBe('卡崙');
+        expect(i18n.translate('Garm Baby')).toBe('卡崙寶寶');
+        expect(i18n.translate('Ventisca')).toBe('暴風雪');
+        expect(i18n.translate('Nova gélida')).toBe('冰凍新星');
+        expect(i18n.translate('Corte vendaval')).toBe('烈風斬');
+        expect(i18n.translate('Carga de ventisca')).toBe('寒風突擊');
+        expect(i18n.translate('Lanza de hielo')).toBe('冰箭連發');
+        expect(i18n.translate('Estallido glacial')).toBe('寒霜衝擊');
+        expect(i18n.translate('Salto glacial')).toBe('冰狼撲擊');
+      } else if (locale !== 'es') {
+        for (const key of keys) {
+          expect(i18n.translate(key).length).toBeGreaterThan(0);
+        }
+        expect(i18n.translate('Fábrica de juguetes')).not.toBe('Fábrica de juguetes');
+        expect(i18n.translate('Nova gélida')).not.toBe('Nova gélida');
+        expect(i18n.translate('Salto glacial')).not.toBe('Salto glacial');
+      }
+    }
+  });
+
+  it('經正式入口生成波次、遠程怪、雙 Mini（卡崙寶寶／卡崙）與 MVP 冰暴騎士，施放招式、續玩並結算勝利', () => {
+    const { character, configure, storage } = setup();
+    storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
+    const config = {
+      ...configure(stageId)!,
+      seed: 161,
+      mapBounds: { width: 9600, height: 11520, spawnX: 4816, spawnY: 6256 },
+    } satisfies BattleInitConfig;
+    const sim = createBattleSimulator();
+    expect(sim.init(config).wave).toMatchObject({ stageId, mapId: 'xmas', runLengthMs: 600_000 });
+    const start = { ...sim.toSnapshot(0), expNext: 1e12 };
+
+    // 第一波怪物與精英生成
+    sim.fromSnapshot({ ...start, time: 44.95 }, config);
+    advance(sim, 3500);
+    const early = sim.getState().monsters;
+    expect(early.length).toBeGreaterThan(0);
+    expect(early.every(({ defId }) => defId === 'cookie' || defId === 'christmas_goblin' || defId === 'myst_case')).toBe(true);
+    expect(early.some(({ elite }) => elite)).toBe(true);
+
+    // 驗證遠程怪物 cruiser（箭矢投射物）與 gazeti（地面預警法陣）沿用原作遠程機制
+    const rangedSim = createBattleSimulator();
+    rangedSim.init(config);
+    const p = rangedSim.getState().player;
+    rangedSim.spawnTestMonster({ defId: 'cruiser', x: p.x + 260, y: p.y, hp: 60_000 });
+    rangedSim.spawnTestMonster({ defId: 'gazeti', x: p.x - 240, y: p.y, hp: 60_000 });
+    let firedArrow = false;
+    let sawGazetiTelegraph = false;
+    for (let i = 0; i < 80; i++) {
+      rangedSim.step(50, idle);
+      const state = rangedSim.getState();
+      if (state.projectiles.some((proj) => proj.owner === 'monster' && proj.fx === 'fx_arrow')) firedArrow = true;
+      if (state.monsters.some((m) => m.defId === 'gazeti' && Boolean(m.telegraph))) sawGazetiTelegraph = true;
+      if (firedArrow && sawGazetiTelegraph) break;
+    }
+    expect(firedArrow).toBe(true);
+    expect(sawGazetiTelegraph).toBe(true);
+
+    // 3:30 卡崙寶寶 Mini
+    sim.fromSnapshot({ ...start, time: 209.95 }, config);
+    expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
+      type: 'boss_announce', defId: 'baby_hatii', tier: 'mini',
+    }));
+    expect(sim.getState().monsters.find(({ defId }) => defId === 'baby_hatii')!.maxHp).toBe(779_000);
+
+    // 6:30 卡崙高階 Mini 與施放新招
+    sim.fromSnapshot({ ...start, time: 389.95, nextBoss: 1 }, config);
+    expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
+      type: 'boss_announce', defId: 'hatii', tier: 'mini',
+    }));
+    const hatii = sim.getState().monsters.find(({ defId }) => defId === 'hatii')!;
+    expect(hatii.maxHp).toBe(1_377_500);
+    sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot({
+      ...sim.toSnapshot(0),
+      player: { x: hatii.x - 160, y: hatii.y },
+    }))!, config);
+    const hatiiCasts = advance(sim, 6000).filter((e) => e.type === 'boss_cast');
+    expect(hatiiCasts).toContainEqual(expect.objectContaining({
+      type: 'boss_cast',
+      nameKey: expect.stringMatching(/Lanza de hielo|Estallido glacial|Salto glacial/u),
+    }));
+
+    // 10:00 冰暴騎士 MVP（5,800,000 × 0.95 = 5,510,000）與施放新招
+    sim.fromSnapshot({ ...start, time: 599.95, nextBoss: 2 }, config);
+    expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
+      type: 'boss_announce', defId: 'stormy_knight', tier: 'mvp',
+    }));
+    expect(sim.getState().wave.mvpEnrageAtMs).toBe(720_000);
+    const boss = sim.getState().monsters.find(({ defId }) => defId === 'stormy_knight')!;
+    expect(boss.maxHp).toBe(5_510_000);
+    sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot({
+      ...sim.toSnapshot(0),
+      player: { x: boss.x - 150, y: boss.y },
+    }))!, config);
+    const knightCasts = advance(sim, 6000).filter((e) => e.type === 'boss_cast');
+    expect(knightCasts).toContainEqual(expect.objectContaining({
+      type: 'boss_cast',
+      nameKey: expect.stringMatching(/Ventisca|Nova gélida|Corte vendaval|Carga de ventisca/u),
+    }));
+
+    // 快照序列化 → 續玩還原冰暴騎士殘血並擊殺結算
+    const snapshot = sim.toSnapshot(0);
+    const saved = decodeRunSnapshot(encodeRunSnapshot({
+      ...snapshot,
+      player: { x: boss.x - 32, y: boss.y },
+      bosses: snapshot.bosses.map((entry) => ({ ...entry, hp: 1 })),
+    }))!;
+    const resumed = createBattleSimulator();
+    expect(resumed.fromSnapshot(saved, config).monsters).toContainEqual(expect.objectContaining({
+      defId: 'stormy_knight', hp: 1, maxHp: 5_510_000, damage: 154,
+    }));
+    expect(advance(resumed, 20_000)).toContainEqual({ type: 'battle_end', victory: true });
+    const summary = resumed.getState().summary!;
+    expect(summary).toMatchObject({ stageId, victory: true, mvpsDefeated: ['stormy_knight'] });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }] });
+    const runs = TestBed.inject(RunProgress);
+    runs.suspend(character.id, saved);
+    expect(runs.read(character.id)?.stage).toBe(stageId);
+    runs.settle(character.id, battleRewards(summary));
+    expect(JSON.parse(storage.read(CHARACTER_STORAGE_KEY) ?? '[]')[0]).toMatchObject({
+      mvpsDefeated: ['goblin_king_t', 'osiris', 'baphomet', 'orc_hero', 'stormy_knight'],
+      stagesCleared: [stageId],
+    });
+    expect(runs.read(character.id)).toBeNull();
+  });
+});
+
+describe('E6-4 冰暴騎士與卡崙 7 招固定種子驗證（預警、命中效果、冷卻）', () => {
+  it('Stormy Knight — Ventisca（暴風雪）：持續漩渦 + 冰霜預警、命中傷害與緩速、11 秒冷卻', () => {
+    // 距離 600 僅 Ventisca（射程 700）可施放
+    const { fight, cast } = findCastAt('stormy_knight', 161, 600, 'Ventisca');
+    expect(cast.zones).toHaveLength(1);
+    expect(cast.zones[0]).toMatchObject({ style: 'vortex', radius: 270 });
+    expect(cast.warnings).toHaveLength(1);
+    expect(cast.warnings[0]).toMatchObject({ kind: 'circle', radius: 82 });
+
+    // t=4000 漩渦第一次持續傷害（0.55×）；t=4100 第一道冰霜命中（1.7×）並附帶緩速
+    fight.tick(4000);
+    expect(fight.hurts).toContain(fight.boss.damage * 0.55);
+    fight.tick(4100);
+    expect(fight.hurts).toContain(fight.boss.damage * 1.7);
+    expect(fight.slows).toContainEqual({ factor: 0.45, durationMs: 2200 });
+
+    // 冷卻 11000 ms：13999 不可連放，14000 再度施放
+    expect(fight.tick(13_999).casts).toEqual([]);
+    expect(fight.tick(14_000).casts).toEqual(['Ventisca']);
+  });
+
+  it('Stormy Knight — Nova gélida（冰凍新星）：內外兩段環形預警、命中傷害與緩速、9 秒冷卻', () => {
+    // 固定種子 161：先於 600 耗掉 Ventisca、450 耗掉 Carga de ventisca，再到 310（介於 300 與 320）鎖定 Nova gélida
+    const fight = createBossFight('stormy_knight', 161, 600);
+    expect(fight.tick(3000).casts).toEqual(['Ventisca']);
+    fight.setDistance(450);
+    expect(fight.tick(5200).casts).toEqual(['Carga de ventisca']);
+    // Carga de ventisca castLock 1430 ms → 6630 解除，GCD 7400 就緒
+    fight.setDistance(310);
+    const nova = fight.tick(7400);
+    expect(nova.casts).toEqual(['Nova gélida']);
+    expect(nova.warnings.some((w) => w.kind === 'ring' && w.innerRadius === 0 && w.radius === 180)).toBe(true);
+
+    // +450 ms 出現外環預警（180–340）
+    const outer = fight.tick(7850);
+    expect(outer.warnings.some((w) => w.kind === 'ring' && w.innerRadius === 180 && w.radius === 340)).toBe(true);
+
+    // 玩家走進內環（距離 100）：+1050 ms 內環引爆（2.3× 傷害 + 50% 緩速）
+    fight.setDistance(100);
+    const hurtsBefore = fight.hurts.length;
+    fight.tick(8450);
+    expect(fight.hurts.slice(hurtsBefore)).toContain(fight.boss.damage * 2.3);
+    expect(fight.slows).toContainEqual({ factor: 0.5, durationMs: 2500 });
+
+    // 驗證 9000 ms 獨立冷卻：先在 14000 / 16200 佔用前兩招，確認 16399 不可重放（GCD 18400 後確認可放）
+    fight.setDistance(600);
+    expect(fight.tick(14_000).casts).toEqual(['Ventisca']);
+    fight.setDistance(450);
+    expect(fight.tick(16_200).casts).toEqual(['Carga de ventisca']);
+    fight.setDistance(310);
+    expect(fight.tick(16_399).casts).toEqual([]);
+    expect(fight.tick(18_400).casts).toEqual(['Nova gélida']);
+  });
+
+  it('Stormy Knight — Corte vendaval（烈風斬）：扇形預警、2.6× 傷害與擊退、7 秒冷卻', () => {
+    const fight = createBossFight('stormy_knight', 7, 120);
+    const first = fight.tick(3000);
+    expect(first.casts).toEqual(['Corte vendaval']);
+    expect(first.warnings).toHaveLength(1);
+    expect(first.warnings[0]).toMatchObject({ kind: 'cone', radius: 290, halfAngle: 0.7 });
+
+    // +900 ms 扇形結算（2.6× 傷害），之後 200 ms 內持續擊退玩家
+    fight.tick(3900);
+    expect(fight.hurts).toEqual([fight.boss.damage * 2.6]);
+    const xBeforePush = fight.player.x;
+    fight.tick(4100);
+    expect(fight.pulls.length).toBeGreaterThan(0);
+    expect(fight.player.x).toBeLessThan(xBeforePush - 100);
+
+    // 佔用其餘三招後，確認 Corte vendaval 7000 ms 冷卻（9999 前不可連放，冷卻與施放鎖解除後可再放）
+    fight.setDistance(600);
+    expect(fight.tick(5200).casts).toEqual(['Ventisca']);
+    fight.setDistance(450);
+    expect(fight.tick(7400).casts).toEqual(['Carga de ventisca']);
+    fight.setDistance(310);
+    expect(fight.tick(9600).casts).toEqual(['Nova gélida']);
+    expect(fight.tick(9999).casts).toEqual([]);
+    fight.setDistance(120);
+    expect(fight.tick(11_800).casts).toEqual(['Corte vendaval']);
+  });
+
+  it('Stormy Knight — Carga de ventisca（寒風突擊）：直線預警、衝鋒位移、2.5× 傷害與緩速、9 秒冷卻', () => {
+    // 先於 600 放掉 Ventisca（CD 11s），再到 450 僅剩 Carga de ventisca（射程 560）可放
+    const fight = createBossFight('stormy_knight', 161, 600);
+    expect(fight.tick(3000).casts).toEqual(['Ventisca']);
+    fight.setDistance(450);
+    const charge = fight.tick(5200);
+    expect(charge.casts).toEqual(['Carga de ventisca']);
+    expect(charge.warnings.some((w) => w.kind === 'line' && w.radius === 560 && w.width === 110)).toBe(true);
+
+    const startX = fight.boss.x;
+    const hurtsBefore = fight.hurts.length;
+    fight.tick(6150);
+    expect(fight.hurts.slice(hurtsBefore)).toContain(fight.boss.damage * 2.5);
+    expect(fight.slows).toContainEqual({ factor: 0.4, durationMs: 2000 });
+    // 280 ms 衝刺完成，冰暴騎士位移朝向目標
+    fight.tick(6430);
+    expect(fight.boss.x).toBeLessThan(startX - 400);
+
+    // 9000 ms 冷卻：先讓 Ventisca 在 14000 再次進入冷卻，確認 14199 不可放 Carga de ventisca，14200 可放（受 GCD 限至 16200）
+    fight.setDistance(600);
+    expect(fight.tick(14_000).casts).toEqual(['Ventisca']);
+    fight.setDistance(450);
+    expect(fight.tick(14_199).casts).toEqual([]);
+    expect(fight.tick(16_200).casts).toEqual(['Carga de ventisca']);
+  });
+
+  it('Garm — Lanza de hielo（冰箭連發）：圓形預警連發、1.6× 傷害與緩速、7 秒冷卻', () => {
+    // 距離 550 僅 Lanza de hielo（射程 620）可施放
+    const { fight, cast } = findCastAt('hatii', 161, 550, 'Lanza de hielo');
+    expect(cast.warnings).toHaveLength(1);
+    expect(cast.warnings[0]).toMatchObject({ kind: 'circle', radius: 68 });
+
+    // +950 ms 第一發命中目標（1.6× 傷害 + 35% 緩速）
+    fight.tick(3950);
+    expect(fight.hurts).toContain(fight.boss.damage * 1.6);
+    expect(fight.slows).toContainEqual({ factor: 0.35, durationMs: 1800 });
+
+    // 冷卻 7000 ms：9999 不可連放，10000 再度施放
+    expect(fight.tick(9999).casts).toEqual([]);
+    expect(fight.tick(10_000).casts).toEqual(['Lanza de hielo']);
+  });
+
+  it('Garm — Estallido glacial（寒霜衝擊）：周身圓形預警、2.3× 傷害、緩速與殘留寒域、10 秒冷卻', () => {
+    // 固定種子 161：先於 550 消耗 Lanza de hielo、400 消耗 Salto glacial，再到 120 僅剩 Estallido glacial
+    const fight = createBossFight('hatii', 161, 550);
+    expect(fight.tick(3000).casts).toEqual(['Lanza de hielo']);
+    fight.setDistance(400);
+    expect(fight.tick(6000).casts).toEqual(['Salto glacial']);
+    // 等 Salto glacial 落地（7200）與鎖定解除（7500），於 9000（GCD 3000 ms）在 120 距離施放 Estallido glacial
+    fight.tick(7500);
+    fight.setDistance(120);
+    const burst = fight.tick(9000);
+    expect(burst.casts).toEqual(['Estallido glacial']);
+    expect(burst.warnings.some((w) => w.kind === 'circle' && w.radius === 240)).toBe(true);
+
+    // +1300 ms 引爆：2.3× 傷害 + 50% 緩速 + 留下 3.2 秒寒霜漩渦
+    const hurtsBefore = fight.hurts.length;
+    const impact = fight.tick(10_300);
+    expect(fight.hurts.slice(hurtsBefore)).toContain(fight.boss.damage * 2.3);
+    expect(fight.slows).toContainEqual({ factor: 0.5, durationMs: 2400 });
+    expect(impact.zones).toHaveLength(1);
+    expect(impact.zones[0]).toMatchObject({ style: 'vortex', radius: 220 });
+
+    // 殘留漩渦持續傷害（600 + 300 = 900 ms 後觸發 0.45×）
+    fight.tick(11_200);
+    expect(fight.hurts).toContain(fight.boss.damage * 0.45);
+
+    // 驗證 10000 ms 冷卻：先佔用 Lanza de hielo（12500，CD 至 19500）與 Salto glacial（15500，CD 至 24500），18999 不可放，19000 僅 Estallido glacial 就緒
+    fight.setDistance(550);
+    expect(fight.tick(12_500).casts).toEqual(['Lanza de hielo']);
+    fight.setDistance(400);
+    expect(fight.tick(15_500).casts).toEqual(['Salto glacial']);
+    fight.tick(17_000);
+    fight.setDistance(120);
+    expect(fight.tick(18_999).casts).toEqual([]);
+    expect(fight.tick(19_000).casts).toEqual(['Estallido glacial']);
+  });
+
+  it('Garm — Salto glacial（冰狼撲擊）：落點圓形預警、騰空跳躍落地、2.4× 傷害與緩速、9 秒冷卻', () => {
+    // 先在 550 消耗 Lanza de hielo（CD 7s），再到 400 僅剩 Salto glacial（射程 500）
+    const fight = createBossFight('hatii', 161, 550);
+    expect(fight.tick(3000).casts).toEqual(['Lanza de hielo']);
+    fight.setDistance(400);
+    const leap = fight.tick(6000);
+    expect(leap.casts).toEqual(['Salto glacial']);
+    expect(leap.warnings.some((w) => w.kind === 'circle' && w.radius === 130)).toBe(true);
+
+    // 跳躍飛行段（6780–7200 ms）具高度，+1200 ms 落地造成 2.4× 傷害並緩速，頭目落至目標位置
+    const targetX = fight.player.x;
+    const midAir = fight.tick(6990);
+    expect(midAir.elevation).toBeGreaterThan(0);
+    const hurtsBefore = fight.hurts.length;
+    fight.tick(7200);
+    expect(fight.hurts.slice(hurtsBefore)).toContain(fight.boss.damage * 2.4);
+    expect(fight.slows).toContainEqual({ factor: 0.4, durationMs: 2000 });
+    expect(Math.abs(fight.boss.x - targetX)).toBeLessThan(1);
+
+    // 9000 ms 冷卻：先在 10000 再次耗掉 Lanza de hielo，確認 14999 不可放 Salto glacial，15000 可放
+    fight.setDistance(550);
+    expect(fight.tick(10_000).casts).toEqual(['Lanza de hielo']);
+    fight.setDistance(400);
+    expect(fight.tick(14_999).casts).toEqual([]);
+    expect(fight.tick(15_000).casts).toEqual(['Salto glacial']);
+  });
+});

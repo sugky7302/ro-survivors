@@ -18,10 +18,11 @@ const conditions = { characterId: 'char-1', stage: 'prontera', state: 'playing',
 
 describe('局內快照規則', () => {
   it('核對關卡 ID、快照鍵與可儲存狀態', () => {
-    expect(RUN_SNAPSHOT_STAGES).toHaveLength(16);
+    expect(RUN_SNAPSHOT_STAGES).toHaveLength(17);
     expect(isRunStage('pyramid')).toBe(true);
     expect(isRunStage('maze')).toBe(true);
     expect(isRunStage('orc_village')).toBe(true);
+    expect(isRunStage('toy_factory')).toBe(true);
     expect(isRunStage('mvp_arena')).toBe(true);
     expect(isRunStage('endless')).toBe(false);
     expect(runSnapshotKey('char-1')).toBe('ro-survivors.run.v1.char-1');

@@ -22,7 +22,7 @@
 |---|---|---|---|---|---|
 | 1 | 普隆德拉迷宮 | 幻影系列七「迷宮幻影」（2020-09-22） | `prt_maze02`（參考專案） | Baphomet Jr.、Hunter Fly、Side Winder、Killer Mantis（參考專案），加上原作已有的迷宮系怪物（Argos、Argiope） | Mini：Vagabond Wolf（4:00）、Dragon Fly（7:00）；MVP：Baphomet（原作 sprite，原作已有 4 招：`main @396550`） |
 | 2 | 獸人村 | 「獸人的記憶」（2020-11-02） | `gef_fild10`（參考專案） | Orc Baby、Orc Archer（遠程）、Orc Zombie（參考專案），Orc Warrior、Orc Skeleton、Orc Lady（原作） | Mini：High Orc（5:00）；MVP：Orc Hero（原作 sprite，沿用原作既有 4 招：`main @396186`） |
-| 3 | 玩具工廠 | 「恐怖玩具工廠」（2020-12-04，入口在 `xmas` 薑餅城） | `xmas`（參考專案） | Cookie、Christmas Cookie、Christmas Goblin、Myst Case、Antonio、Cruiser；冰雪系 Freezer、Siroma、Snowier、Gazeti、Ice Titan（參考專案） | Mini：Garm Baby（`baby_hatii`）；MVP：Stormy Knight（`stormy_knight`），Garm（`hatii`）擇一或兩者輪替 |
+| 3 | 玩具工廠 | 「恐怖玩具工廠」（2020-12-04，入口在 `xmas` 薑餅城） | `xmas`（參考專案） | Cookie、Christmas Goblin、Myst Case、Cruiser（遠程）、Siroma、Gazeti（遠程）、Ice Titan（參考專案） | Mini：Garm Baby（3:30）、Garm（6:30，新設計 3 招）；MVP：Stormy Knight（10:00，新設計 4 招） |
 | 4 | 莫洛克金字塔 | 原作的「即將推出」關卡（不在官網清單，但原作已有入口與 Osiris） | `moc_pryd04`（參考專案） | Isis、Mummy、Ancient Mummy、Matyr、Verit、Minorous、Side Winder（參考專案） | MVP：Osiris（第 143 批已移植招式）。解鎖條件照原作：裝備分數 1,200，前置 MVP 為王座 Goblin King（`main @73527`、`@74229`） |
 
 沒有選的主題（缺地圖或 sprite）：波利村、霸肋門德生物圈、伊斯加爾特（EP19）、不死者（EP20）、英雄的時代（EP21）、鐘塔地下室、沉沒之塔、飛空艇失事地等。若之後取得素材，再依同一流程加入。
@@ -53,8 +53,8 @@
 |---|---|
 | E6-1 共用基礎與金字塔 | 已完成（commit `8f661f8`、`9455e74`） |
 | E6-2 普隆德拉迷宮 | 已完成（commit `dc4e028`、`3e110f2`） |
-| E6-3 獸人村 | 已實作，等待瀏覽器截圖驗收 |
-| E6-4 玩具工廠 | 待開始 |
+| E6-3 獸人村 | 已完成（commit `39633db`） |
+| E6-4 玩具工廠 | 已實作，等待瀏覽器截圖驗收 |
 
 ### E6-1 莫洛克金字塔
 
@@ -129,3 +129,41 @@
   - 全數 60 張模型貼圖（`models/t0.png`–`t59.png`）逐像素檢核：59 張具正常明度；唯一全黑貼圖 `models/t31.png`（32×32）經核對 `models.json` 與 `models.bin` 僅用於 4 座水井（`외부소품\우물.rsm`）底部 `y = 0.0` 處之 18 頂點井底黑洞（非柱頂或建築外觀），屬正常設計故保留不動。
   - `map.json` 啟用 `"texturedWalls": true`（749 面非平坦高差牆使用地面圖集與光照圖）與 `"clipWaterToTerrain": true`（水面裁切至 2,646 個低於水位 `level: 25` 的有效河道地格）。
   - 來源 `minimap.png`（512×512）經核對與 `walk.bin` 方向完全一致（可行走格 71.9% 亮草地、非可行走僅 2.2%），起點 `[200, 216]` 對應 `(256, 277)` 為明亮草綠色 `RGBA(171, 194, 90, 255)`，品質良好直接沿用。
+
+### E6-4 玩具工廠
+
+玩具工廠（`toy_factory`）列在獸人村（`orc_village`）之後，為 E6 官網版本系列最終關卡，僅於擴充內容開啟時出現；關閉時關卡清單與原作完全一致。開啟後，角色須先擊敗獸人村 MVP 獸人英雄（`orc_hero`）且裝備分數達 **1,800**（接在金字塔 `1,200` → 迷宮 `1,400` → 獸人村 `1,600` 之後）方可出發，建議等級接在獸人村 `61–70` 之後為 **`71–80`**。
+
+戰鬥使用薑餅城 `xmas`（150×180 地格、300×360 碰撞格，起點取自 `map.json` 的 `start: [150, 195]`，對應世界座標 `(4816, 6256)`）與既有 `byalan` 音樂，橫幅使用 `public/expansion/stages/xmas.jpg`。全部 10 種怪物／頭目精靈於原作皆不存在，均自 `my-ro-survivors/public/assets/sprites/` 複製至 `public/expansion/sprites/`。
+
+- **頭目配置與 10 分鐘節奏理由**：
+  - 原作關卡結算與 `StageDefinition.mvp` 為單一 MVP 結構（10:00 登場並觸發 120 秒 MVP 限時）。因此安排 **3:30 卡崙寶寶（`baby_hatii`）**作為前中段暖身 Mini、**6:30 卡崙（`hatii`）**作為高血量後段冰雪 Mini（配專屬 3 招）、**10:00 冰暴騎士（`stormy_knight`）**壓軸 MVP（配專屬 4 招），既契合 10 分鐘三段高潮節奏，亦不更動 `battle-simulator.ts` 結算核心。
+- **掉寶核對**：經查 `battle-tables.data.ts`（`MONSTER_CARD_DROPS`、`MONSTER_GEAR_DROPS`）與 `cards.data.ts`，`stormy_knight`、`hatii`、`baby_hatii` 與玩具工廠怪物在實戰掉寶表中皆無專屬卡片／裝備掉落，依原則不虛構掉寶顯示資料。
+
+| 怪物 | 等級 | HP | 攻擊 | RO 屬性／種族／體型 | 數值依據 |
+|---|---:|---:|---:|---|---|
+| 邪惡薑餅人（`cookie`） | 71 | 21,200 | 94 | 聖 1／人形／小 | 接在獸人村 `orc_zombie`（Lv 64，HP 19,800，攻 86）與 `orc_archer`（Lv 67，攻 90）之後 |
+| 聖誕哥布靈（`christmas_goblin`） | 72 | 22,400 | 96 | 風 1／人形／中 | 接在 `cookie` 之後，中高速（118）前段波次主力 |
+| 邪惡禮盒（`myst_case`） | 73 | 24,200 | 99 | 無 1／無形／中 | 偏慢高血量厚箱定位（速 92） |
+| 玩具士兵（`cruiser`，遠程） | 75 | 23,000 | 102 | 無 2／無形／中 | 遠程火槍步兵，沿用原作箭矢投射物（`range: 400, cd: 3.0, fx: 'fx_arrow', arrow: 600`） |
+| 雪獸（`siroma`） | 76 | 25,600 | 104 | 水 3／無形／小 | 進入後段冰雪波次，中高速水 3 屬性 |
+| 蓋俄斯提（`gazeti`，遠程） | 77 | 24,800 | 106 | 水 2／惡魔／中 | 遠程寒霜法師，沿用原作地面預警施法（`range: 380, cd: 3.2, warn: 1.1, radius: 42, fx: 'fx_hydra_atk'`） |
+| 寒冰巨人（`ice_titan`） | 79 | 30,500 | 112 | 水 3／無形／大 | 末段大型重裝冰雪怪（HP 約為同波 `siroma` ×1.19） |
+| 卡崙寶寶（`baby_hatii`，Mini 3:30） | 76 | 820,000 | 112 | 水 2／動物／中 | 接在獸人村 `high_orc`（Lv 68，HP 720,000，攻 102）之後上調 |
+| 卡崙（`hatii`，高階 Mini 6:30） | 78 | 1,450,000 | 128 | 水 4／動物／大 | 高階中後段冰雪頭目，承上啟下銜接 10:00 MVP |
+| 冰暴騎士（`stormy_knight`，MVP 10:00） | 80 | 5,800,000 | 154 | 風 4／無形／大 | 接在獸人村 `orc_hero`（Lv 70，HP 4,750,000，攻 138，EXP 3,100）等比延伸（×1.22 HP、+16 攻、EXP 3,700） |
+
+- **新頭目招式設計（`src/pages/battle/model/boss-attacks/toy-factory-attacks.ts`，沿用 `cast.ts` 原語）**：
+  - **冰暴騎士（`stormy_knight`，4 招）**：
+    1. `Ventisca`（暴風雪）：CD 11 s、射程 700、持續 3.6 s 緩速漩渦（半徑 270、每 0.6 s 0.55×）＋9 道隨機落點冰霜打擊（半徑 82、預警 1.1 s、1.7×、命中緩速 45% 2.2 s）；對照 `baphomet` `Tormenta oscura`（CD 10 s、12×1.8）。
+    2. `Nova gélida`（冰凍新星）：CD 9 s、射程 320、自身內圈 `0→180` 與外環 `180→340` 兩段環形波（間隔 0.45 s、預警 1.05 s、2.3×、命中緩速 50% 2.5 s）；對照 `kraken`／`strouf` `ringWaves` 升級至 Tier 3。
+    3. `Corte vendaval`（烈風斬）：CD 7 s、射程 300、半徑 290／半角 0.7 扇形（預警 0.9 s、2.6×、命中擊退 140）；對照 `baphomet` `Guadaña`（CD 6 s、2.8×）與 `orc_hero` `Hachazo`（CD 6 s、2.6×）。
+    4. `Carga de ventisca`（寒風突擊）：CD 9 s、射程 560、560×110 直線衝鋒（預警 0.95 s、2.5×、沿途 3 段霜爆與命中緩速 40%）；對照 `baphomet` `Embestida`（CD 8 s、2.6×）。
+  - **卡崙（`hatii`，3 招）**：
+    1. `Lanza de hielo`（冰箭連發）：CD 7 s、射程 620、5 發追蹤圓形落點（半徑 68、間隔 0.24 s、預警 0.95 s、1.6×、命中緩速 35%）；對照 `osiris` `Maldición de la momia`（CD 9 s、8×1.7）。
+    2. `Estallido glacial`（寒霜衝擊）：CD 10 s、射程 280、自身半徑 240 圓形冰爆（預警 1.3 s、2.3×）並留存 3.2 s 緩速漩渦（半徑 220、0.45×／0.6 s）；對照 `orc_hero` `Grito de guerra`（CD 11 s、2.4×）。
+    3. `Salto glacial`（冰狼撲擊）：CD 9 s、射程 500、`jumpTo` 落點半徑 130（預警 1.2 s、2.4×、命中緩速 40%）；對照 `orc_hero` `Salto del héroe`（CD 9 s、2.6×）。
+- **`xmas` 地圖渲染檢核與修正**：
+  - 全部 134 張 3D 模型貼圖（`models/t0.png`–`t133.png`）逐像素檢核皆無全黑貼圖（0 張）。
+  - `map.json` 啟用 `"texturedWalls": true`（224 面非平坦牆使用地面圖集與光照圖）與 `"clipWaterToTerrain": true`（水面裁切至 865 個有效低窪水域格）。
+  - 來源 `minimap.png`（512×512）與 `walk.bin` 方向一致（可行走格 87.1% 亮雪地，起點 `[150, 195]` 為不透明亮灰紫 `RGBA(135, 124, 130, 255)`），直接沿用。

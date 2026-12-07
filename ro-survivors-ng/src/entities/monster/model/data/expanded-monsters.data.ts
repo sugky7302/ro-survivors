@@ -26,6 +26,23 @@ export const EXPANDED_MONSTERS: readonly MonsterDef[] = [
     id: 'orc_archer', name: 'Orc Archer', level: 67, hp: 18600, speed: 65, damage: 90, exp: 50, radius: 16, tier: 'normal',
     ranged: { range: 380, cd: 3.2, warn: 0, windup: 0.3, radius: 0, fx: 'fx_arrow', arrow: 560 },
   },
+  // E6-4 玩具工廠與冰雪系（Lv 71–80，接在獸人村 Lv 61–70 曲線之後）
+  { id: 'cookie', name: 'Cookie', level: 71, hp: 21200, speed: 100, damage: 94, exp: 53, radius: 16, tier: 'normal' },
+  { id: 'christmas_goblin', name: 'Christmas Goblin', level: 72, hp: 22400, speed: 118, damage: 96, exp: 55, radius: 16, tier: 'normal' },
+  { id: 'myst_case', name: 'Myst Case', level: 73, hp: 24200, speed: 92, damage: 99, exp: 57, radius: 18, tier: 'normal' },
+  {
+    id: 'cruiser', name: 'Cruiser', level: 75, hp: 23000, speed: 72, damage: 102, exp: 59, radius: 17, tier: 'normal',
+    ranged: { range: 400, cd: 3.0, warn: 0, windup: 0.3, radius: 0, fx: 'fx_arrow', arrow: 600 },
+  },
+  { id: 'siroma', name: 'Siroma', level: 76, hp: 25600, speed: 112, damage: 104, exp: 61, radius: 16, tier: 'normal' },
+  {
+    id: 'gazeti', name: 'Gazeti', level: 77, hp: 24800, speed: 80, damage: 106, exp: 63, radius: 18, tier: 'normal',
+    ranged: { range: 380, cd: 3.2, warn: 1.1, windup: 0.15, radius: 42, fx: 'fx_hydra_atk' },
+  },
+  { id: 'ice_titan', name: 'Ice Titan', level: 79, hp: 30500, speed: 78, damage: 112, exp: 67, radius: 22, tier: 'normal' },
+  { id: 'baby_hatii', name: 'Garm Baby', level: 76, hp: 820000, speed: 125, damage: 112, exp: 1650, radius: 22, tier: 'mini', scale: 1.45 },
+  { id: 'hatii', name: 'Garm', level: 78, hp: 1450000, speed: 105, damage: 128, exp: 2400, radius: 32, tier: 'mini', scale: 1.45 },
+  { id: 'stormy_knight', name: 'Stormy Knight', level: 80, hp: 5800000, speed: 102, damage: 154, exp: 3700, radius: 36, tier: 'mvp', scale: 1.45 },
 ];
 
 function ro(
@@ -49,4 +66,14 @@ export const EXPANDED_MONSTER_ATTRIBUTES: Readonly<Record<string, MonsterAttribu
   orc_baby: ro('earth', 1, 'demihuman', 'small'),
   orc_zombie: ro('undead', 1, 'undead', 'medium'),
   orc_archer: ro('earth', 1, 'demihuman', 'medium'),
+  cookie: ro('holy', 1, 'demihuman', 'small'),
+  christmas_goblin: ro('wind', 1, 'demihuman', 'medium'),
+  myst_case: ro('neutral', 1, 'formless', 'medium'),
+  cruiser: ro('neutral', 2, 'formless', 'medium'),
+  siroma: ro('water', 3, 'formless', 'small'),
+  gazeti: ro('water', 2, 'demon', 'medium'),
+  ice_titan: ro('water', 3, 'formless', 'large'),
+  baby_hatii: ro('water', 2, 'brute', 'medium'),
+  hatii: ro('water', 4, 'brute', 'large'),
+  stormy_knight: ro('wind', 4, 'formless', 'large'),
 };

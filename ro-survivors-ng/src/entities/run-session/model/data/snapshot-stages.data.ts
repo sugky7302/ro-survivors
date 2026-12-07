@@ -17,4 +17,5 @@ export const RUN_SNAPSHOT_STAGES = [
   { id: 'pyramid' },
   { id: 'maze' },
   { id: 'orc_village' },
+  { id: 'toy_factory' },
 ] as const;

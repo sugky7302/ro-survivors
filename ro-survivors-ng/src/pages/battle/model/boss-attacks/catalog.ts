@@ -28,6 +28,9 @@ import {
 import { floodingLake, jadeFan, lakeReflection, lakeVortex, lotusFlower, paperCranes } from './white-lady';
 
 import { shamanCluster, shamanGrid, shamanStorm } from './shaman-attacks';
+import {
+  coldBoltBarrage, frostDiverBurst, frostNova, galeCharge, glacialLeap, stormGust, windCutter,
+} from './toy-factory-attacks';
 
 export type { Point } from './cast';
 
@@ -112,6 +115,8 @@ export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['goblin_king_t', 'goblin_king_attack'],
   ['osiris', 'osiris_attack1'],
   ['baphomet', 'baphomet_attack'],
+  ['hatii', 'ef_frostdiver'],
+  ['stormy_knight', 'wx_wind2'],
   ['t3_caster', 'necromancer_attack'],
 ]);
 
@@ -737,6 +742,18 @@ const catalog = new Map<string, BossAttack[]>([
     attack('Guadaña', 6, 290, cone(280, 0.75, 950, 2.8, { areaFx: 'slash' })),
     attack('Embestida', 8, 560, lineCharge(560, 110, 1000, 2.6)),
     attack('Terremoto', 12, 290, circle(260, 1700, 2.8, dustImpact(260))),
+  ]],
+  // E6-4 玩具工廠擴充頭目（原作無招式，採用 RO 冰雪／暴風主題並沿用 cast.ts 原語）
+  ['hatii', [
+    attack('Lanza de hielo', 7, 620, coldBoltBarrage),
+    attack('Estallido glacial', 10, 280, frostDiverBurst),
+    attack('Salto glacial', 9, 500, glacialLeap),
+  ]],
+  ['stormy_knight', [
+    attack('Ventisca', 11, 700, stormGust),
+    attack('Nova gélida', 9, 320, frostNova),
+    attack('Corte vendaval', 7, 300, windCutter),
+    attack('Carga de ventisca', 9, 560, galeCharge),
   ]],
   ['dancing_dragon', [
     attack('Danza del dragón', 9, 520, dragonDance),

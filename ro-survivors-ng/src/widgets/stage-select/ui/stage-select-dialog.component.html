@@ -123,7 +123,7 @@
           <div class="req-strip">
             @if (row.unlock.needMvpStage; as prev) {
               <span class="req-chip" [class.ok]="row.unlock.mvpOk" [class.bad]="!row.unlock.mvpOk">
-                {{ row.unlock.mvpOk ? '✓' : '✗' }} {{ 'Vence a {mvp}' | translate: { mvp: monsterName(prev.mvp.id) } }}
+                {{ row.unlock.mvpOk ? '✓' : '✗' }} {{ 'Vence a {mvp}' | translate: { mvp: monsterName(prev.mvp.id, row.stage.expanded) } }}
               </span>
             }
             @if (row.stage.gsMin) {

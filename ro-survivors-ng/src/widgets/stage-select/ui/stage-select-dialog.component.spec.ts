@@ -107,16 +107,24 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   click('[data-action="depart"]');
   expect(launched).toEqual([expect.objectContaining({ stageId: 'pyramid', isStory: false })]);
 
-  // E6-2 普隆德拉迷宮排在金字塔之後；E6-3 獸人村排在迷宮之後；未擊敗前置 MVP 時鎖定
+  // E6-2 普隆德拉迷宮、E6-3 獸人村、E6-4 玩具工廠依序排在金字塔之後；前置 MVP 條件皆顯示本地化名稱
   const cards = [...root.querySelectorAll('[data-stage]')].map((el) => el.getAttribute('data-stage'));
   const pyramidIdx = cards.indexOf('pyramid');
   expect(pyramidIdx).toBeGreaterThan(-1);
   expect(cards[pyramidIdx + 1]).toBe('maze');
   expect(cards[pyramidIdx + 2]).toBe('orc_village');
+  expect(cards[pyramidIdx + 3]).toBe('toy_factory');
+
+  click('[data-stage="pyramid"]');
+  expect(root.querySelector('.req-strip')?.textContent).toContain('哥布靈王');
+  expect(root.querySelector('.req-strip')?.textContent).not.toContain('Goblin King');
+
   const mazeCard = root.querySelector('[data-stage="maze"]')!;
   expect(mazeCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
   click('[data-stage="maze"]');
   expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/../expansion/stages/maze.jpg');
+  expect(root.querySelector('.req-strip')?.textContent).toContain('俄塞里斯');
+  expect(root.querySelector('.req-strip')?.textContent).not.toContain('Osiris');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('巴風特');
   expect(
     [...root.querySelectorAll<HTMLImageElement>('.stg-loots img')].map((img) => img.getAttribute('src')),
@@ -128,6 +136,8 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   expect(orcCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
   click('[data-stage="orc_village"]');
   expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/../expansion/stages/orcs.jpg');
+  expect(root.querySelector('.req-strip')?.textContent).toContain('巴風特');
+  expect(root.querySelector('.req-strip')?.textContent).not.toContain('Baphomet');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('獸人戰士長');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('獸人英雄');
   expect(
@@ -137,12 +147,25 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   expect(root.querySelectorAll('.stg-mob')).toHaveLength(6);
   expect(depart.disabled).toBe(true);
 
+  const toyCard = root.querySelector('[data-stage="toy_factory"]')!;
+  expect(toyCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
+  click('[data-stage="toy_factory"]');
+  expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/../expansion/stages/xmas.jpg');
+  expect(root.querySelector('.req-strip')?.textContent).toContain('獸人英雄');
+  expect(root.querySelector('.req-strip')?.textContent).not.toContain('Orc Hero');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('卡崙寶寶');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('卡崙');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('冰暴騎士');
+  expect(root.querySelectorAll('.stg-mob')).toHaveLength(7);
+  expect(depart.disabled).toBe(true);
+
   click('[data-stage="pyramid"]');
   expanded.setEnabled(false);
   fixture.detectChanges();
   expect(root.querySelector('.stg-expanded')).toBeNull();
   expect(root.querySelector('[data-stage="maze"]')).toBeNull();
   expect(root.querySelector('[data-stage="orc_village"]')).toBeNull();
+  expect(root.querySelector('[data-stage="toy_factory"]')).toBeNull();
   expect(root.querySelectorAll('[data-stage]')[10].getAttribute('data-stage')).toBe('pyramid');
   expect(depart.textContent?.trim()).toBe('即將推出');
 });

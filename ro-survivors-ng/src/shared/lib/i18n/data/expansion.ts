@@ -288,6 +288,121 @@ export const expansionTranslations: Readonly<Record<string, ExpansionLocaleEntry
     'pt-BR': 'Orc Zumbi',
     ja: 'オークゾンビ',
   },
+  // E6-4 玩具工廠（關卡、怪物、頭目與新招式名稱；Ventisca 原作已收錄）
+  'Fábrica de juguetes': {
+    en: 'Toy Factory',
+    'zh-TW': '玩具工廠',
+    'pt-BR': 'Fábrica de Brinquedos',
+    ja: 'おもちゃ工場',
+  },
+  'Lutie': {
+    en: 'Lutie',
+    'zh-TW': '薑餅城',
+    'pt-BR': 'Lutie',
+    ja: 'ルティエ',
+  },
+  'Cruza Lutie y derrota a Garm y Stormy Knight.': {
+    en: 'Cross Lutie and defeat Garm and Stormy Knight.',
+    'zh-TW': '穿越薑餅城與冰雪防線，擊敗卡崙與冰暴騎士。',
+    'pt-BR': 'Atravesse Lutie e derrote Hatii e Cavaleiro da Tempestade.',
+    ja: 'ルティエを抜け、ハティーとストームナイトを倒そう。',
+  },
+  'Cookie': {
+    en: 'Cookie',
+    'zh-TW': '邪惡薑餅人',
+    'pt-BR': 'Cookie',
+    ja: 'クッキー',
+  },
+  'Christmas Goblin': {
+    en: 'Christmas Goblin',
+    'zh-TW': '聖誕哥布靈',
+    'pt-BR': 'Goblin Natalino',
+    ja: 'クリスマスゴブリン',
+  },
+  'Myst Case': {
+    en: 'Myst Case',
+    'zh-TW': '邪惡禮盒',
+    'pt-BR': 'Presente',
+    ja: 'ミストケース',
+  },
+  'Cruiser': {
+    en: 'Cruiser',
+    'zh-TW': '玩具士兵',
+    'pt-BR': 'Soldadinho de Chumbo',
+    ja: 'クルーザー',
+  },
+  'Siroma': {
+    en: 'Siroma',
+    'zh-TW': '雪獸',
+    'pt-BR': 'Siroma',
+    ja: 'シロマ',
+  },
+  'Gazeti': {
+    en: 'Gazeti',
+    'zh-TW': '蓋俄斯提',
+    'pt-BR': 'Gazeti',
+    ja: 'ゲイズティ',
+  },
+  'Ice Titan': {
+    en: 'Ice Titan',
+    'zh-TW': '寒冰巨人',
+    'pt-BR': 'Titã de Gelo',
+    ja: 'アイスタイタン',
+  },
+  'Garm Baby': {
+    en: 'Garm Baby',
+    'zh-TW': '卡崙寶寶',
+    'pt-BR': 'Filhote de Hatii',
+    ja: 'ハティーベベ',
+  },
+  'Garm': {
+    en: 'Garm',
+    'zh-TW': '卡崙',
+    'pt-BR': 'Hatii',
+    ja: 'ハティー',
+  },
+  'Stormy Knight': {
+    en: 'Stormy Knight',
+    'zh-TW': '冰暴騎士',
+    'pt-BR': 'Cavaleiro da Tempestade',
+    ja: 'ストームナイト',
+  },
+  'Nova gélida': {
+    en: 'Frost Nova',
+    'zh-TW': '冰凍新星',
+    'pt-BR': 'Nova Gélida',
+    ja: 'フロストノヴァ',
+  },
+  'Corte vendaval': {
+    en: 'Wind Cutter',
+    'zh-TW': '烈風斬',
+    'pt-BR': 'Corte Vendaval',
+    ja: 'ウィンドカッター',
+  },
+  'Carga de ventisca': {
+    en: 'Gale Charge',
+    'zh-TW': '寒風突擊',
+    'pt-BR': 'Investida Glacial',
+    ja: 'ブリザード突撃',
+  },
+  'Lanza de hielo': {
+    en: 'Cold Bolt',
+    'zh-TW': '冰箭連發',
+    'pt-BR': 'Lança de Gelo',
+    ja: 'コールドボルト',
+  },
+  'Estallido glacial': {
+    en: 'Frost Diver',
+    'zh-TW': '寒霜衝擊',
+    'pt-BR': 'Rajada Congelante',
+    ja: 'フロストダイバー',
+  },
+  'Salto glacial': {
+    en: 'Glacial Leap',
+    'zh-TW': '冰狼撲擊',
+    'pt-BR': 'Salto Glacial',
+    ja: 'グレイシャルリープ',
+  },
 };
 
 export const expansionItemNames: Readonly<Record<string, ExpansionItemNameEntry>> = {

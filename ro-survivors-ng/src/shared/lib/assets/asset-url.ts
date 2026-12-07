@@ -11,15 +11,19 @@ const expansionMapPaths: ReadonlyMap<string, string> = new Map([
   ['moc_pryd04', '../expansion/maps/moc_pryd04/map.json'],
   ['prt_maze02', '../expansion/maps/prt_maze02/map.json'],
   ['gef_fild10', '../expansion/maps/gef_fild10/map.json'],
+  ['xmas', '../expansion/maps/xmas/map.json'],
 ]);
 const expansionStageBannerPaths: ReadonlyMap<string, string> = new Map([
   ['maze', '../expansion/stages/maze.jpg'],
   ['orc_village', '../expansion/stages/orcs.jpg'],
+  ['toy_factory', '../expansion/stages/xmas.jpg'],
 ]);
 const expansionSpriteIds = new Set([
   'isis', 'mummy', 'ancient_mummy', 'matyr', 'verit', 'minorous', 'side_winder',
   'baphomet_jr', 'hunter_fly', 'killer_mantis',
   'orc_baby', 'orc_archer', 'orc_zombie',
+  'cookie', 'christmas_goblin', 'myst_case', 'cruiser', 'siroma', 'gazeti', 'ice_titan',
+  'baby_hatii', 'hatii', 'stormy_knight',
 ]);
 
 /** 取得精靈描述檔路徑，讓載入器以相同目錄解析 PNG。 */
