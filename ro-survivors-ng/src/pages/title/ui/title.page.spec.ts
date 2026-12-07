@@ -88,4 +88,78 @@ describe('標題入口', () => {
       context.mockRestore();
     }
   });
+
+  it('資源載入期間顯示進度並停用開始操作，且入口可開啟法律摘要與前往製作名單', async () => {
+    let resolveLoad!: (value: { sprites: Record<string, string> }) => void;
+    const load = vi.fn(
+      () =>
+        new Promise<{ sprites: Record<string, string> }>((resolve) => {
+          resolveLoad = resolve;
+        }),
+    );
+    const storage = { keys: () => [], read: () => null, write: vi.fn(), remove: vi.fn() };
+    const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const proto = HTMLDialogElement.prototype;
+    const nativeShow = Object.getOwnPropertyDescriptor(proto, 'showModal');
+    const nativeClose = Object.getOwnPropertyDescriptor(proto, 'close');
+    Object.defineProperty(proto, 'showModal', {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = true;
+      },
+    });
+    Object.defineProperty(proto, 'close', {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = false;
+      },
+    });
+    try {
+      await TestBed.configureTestingModule({
+        imports: [TitlePageComponent],
+        providers: [
+          provideRouter([]),
+          { provide: AssetManifestService, useValue: { load, base: () => 'assets/' } },
+          { provide: LOCAL_STORAGE_PORT, useValue: storage },
+          { provide: MenuAudio, useValue: { start: vi.fn(), stop: vi.fn() } },
+        ],
+      }).compileComponents();
+      await TestBed.inject(TranslateService).setLocale('zh-TW');
+      const fixture = TestBed.createComponent(TitlePageComponent);
+      const host = fixture.nativeElement as HTMLElement;
+      fixture.detectChanges();
+
+      // 載入期間顯示進度百分比且停用開始鈕
+      const loadingBtn = host.querySelector<HTMLButtonElement>('#sp-play')!;
+      expect(loadingBtn.disabled).toBe(true);
+      expect(loadingBtn.textContent).toContain('0%');
+      expect(loadingBtn.querySelector('.sp-fill')).toBeTruthy();
+
+      // 法律摘要視窗與獨立頁／製作名單連結可從入口存取
+      const legalBtn = host.querySelector<HTMLButtonElement>('#sp-legal-link')!;
+      legalBtn.click();
+      fixture.detectChanges();
+      const legalDialog = host.querySelector<HTMLDialogElement>('dialog.legal-window')!;
+      expect(legalDialog.open).toBe(true);
+      expect(legalDialog.querySelector('a[href="/legal"]')).toBeTruthy();
+      expect(host.querySelector('.sp-meta a[href="/credits"]')).toBeTruthy();
+
+      // 載入完成後啟用開始鈕
+      resolveLoad({ sprites: {} });
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(host.querySelector<HTMLButtonElement>('#sp-play')?.disabled).toBe(false);
+      });
+      fixture.destroy();
+    } finally {
+      for (const [key, desc] of [
+        ['showModal', nativeShow],
+        ['close', nativeClose],
+      ] as const) {
+        if (desc) Object.defineProperty(proto, key, desc);
+        else Reflect.deleteProperty(proto, key);
+      }
+      context.mockRestore();
+    }
+  });
 });

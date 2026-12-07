@@ -49,6 +49,13 @@ describe('成就規則', () => {
     expect(buyAchievementPerk(bought, 'reroll')).toBe(bought);
     expect(activeAchievementPerks(bought).reroll).toBe(1);
     expect(activeAchievementPerks({ ...bought, perksOff: ['reroll'] }).reroll).toBe(0);
+
+    // 滿階能力不可再購買，不應變更點數或狀態（banish_up 上限 2 階：[4, 7]）
+    const maxed = normalizeAchievements({
+      stages: ['prontera', 'sewer', 'geffen', 'payon', 'anthell', 'byalan', 'mjolnir', 'glast_heim', 'amatsu'],
+      perks: { banish_up: 2 },
+    });
+    expect(buyAchievementPerk(maxed, 'banish_up')).toBe(maxed);
   });
 
   it('保留已解鎖的染色且避免重複發放', () => {

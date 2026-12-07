@@ -47,9 +47,16 @@ describe('外觀收藏規則', () => {
 
   it('保留隱藏值 0 並依圖檔是否存在套用外觀', () => {
     const owned = grantCosmetics(empty, [5367]);
+    // 未持有 ID 不可套用
+    expect(wearCosmetic(empty, 'char-1', 'head_top', 5367)).toBe(empty);
+    // 武器與盾牌皆不得使用隱藏值 0
     expect(wearCosmetic(owned, 'char-1', 'weapon', 0)).toBe(owned);
+    expect(wearCosmetic(owned, 'char-1', 'shield', 0)).toBe(owned);
+    // 頭飾可隱藏（0）並可回復為預設（null）
     const hidden = wearCosmetic(owned, 'char-1', 'head_mid', 0);
     expect(wornCosmetics(hidden, 'char-1')).toEqual({ head_mid: 0 });
+    const restored = wearCosmetic(hidden, 'char-1', 'head_mid', null);
+    expect(wornCosmetics(restored, 'char-1')).toEqual({});
     const equipment = { headTop: 10, headMid: 20, headLow: 30 };
     expect(applyCosmeticAppearance(equipment, { head_top: 5367 }, () => true)).toEqual({ headTop: 5367 });
     expect(applyCosmeticAppearance(equipment, { head_top: 5367, head_mid: 0 }, () => false))

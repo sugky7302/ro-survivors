@@ -403,4 +403,148 @@ describe('本機角色選擇頁', () => {
       contextSpy.mockRestore();
     }
   });
+
+  it('移至已用欄位交換角色且保留原裝備、排序追蹤所選角色、取消刪除不寫入', async () => {
+    const heroA = {
+      id: 'swap-a',
+      name: 'Alpha',
+      slot: 2,
+      job: 'swordsman',
+      level: 5,
+      jobLevel: 5,
+      look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
+      equipped: { weapon: 'w-a' },
+      record: {},
+    };
+    const heroB = {
+      id: 'swap-b',
+      name: 'Beta',
+      slot: 8,
+      job: 'mage',
+      level: 25,
+      jobLevel: 20,
+      look: { gender: 'f', hair: 2, hairColor: 1, cloth: 0 },
+      equipped: { weapon: 'w-b' },
+      record: {},
+    };
+    const values = new Map<string, string>([
+      [CHARACTER_STORAGE_KEY, JSON.stringify([heroA, heroB])],
+      [
+        'ro-survivors.account.v1',
+        JSON.stringify({
+          kafra: 100,
+          inventory: [
+            { uid: 'w-a', itemId: 1104, cards: [] },
+            { uid: 'w-b', itemId: 1601, cards: [] },
+          ],
+        }),
+      ],
+    ]);
+    const write = vi.fn((key: string, value: string) => values.set(key, value));
+    const remove = vi.fn((key: string) => values.delete(key));
+    const port = {
+      keys: () => [...values.keys()],
+      read: (key: string) => values.get(key) ?? null,
+      write,
+      remove,
+    };
+    const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const proto = HTMLDialogElement.prototype;
+    const originalShow = Object.getOwnPropertyDescriptor(proto, 'showModal');
+    const originalClose = Object.getOwnPropertyDescriptor(proto, 'close');
+    Object.defineProperty(proto, 'showModal', {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = true;
+      },
+    });
+    Object.defineProperty(proto, 'close', {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = false;
+      },
+    });
+
+    try {
+      await TestBed.configureTestingModule({
+        imports: [CharactersComponent],
+        providers: [
+          provideRouter([]),
+          { provide: LOCAL_STORAGE_PORT, useValue: port },
+          { provide: MenuAudio, useValue: { stop: vi.fn() } },
+          {
+            provide: AssetManifestService,
+            useValue: {
+              manifest: signal(manifest),
+              loading: signal(false),
+              load: async () => manifest,
+              base: () => 'assets/',
+            },
+          },
+        ],
+      }).compileComponents();
+      const fixture = TestBed.createComponent(CharactersComponent);
+      const host = fixture.nativeElement as HTMLElement;
+      const repo = TestBed.inject(CharacterRepository);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const slots = () => host.querySelectorAll<HTMLButtonElement>('#slots .slot');
+      const actions = () => host.querySelectorAll<HTMLButtonElement>('.roster-actions button');
+
+      // 預設選中欄位 2（Alpha）；點擊移動再點擊已佔用的欄位 8（Beta）→ 兩者交換且各自裝備歸原角色
+      expect(slots()[2].classList.contains('selected')).toBe(true);
+      actions()[2].click();
+      fixture.detectChanges();
+      slots()[8].click();
+      fixture.detectChanges();
+
+      const afterSwap = repo.read();
+      const swappedA = afterSwap.find((c) => c.id === 'swap-a')!;
+      const swappedB = afterSwap.find((c) => c.id === 'swap-b')!;
+      expect(swappedA.slot).toBe(8);
+      expect(swappedB.slot).toBe(2);
+      expect(swappedA.equipped).toEqual({ weapon: 'w-a' });
+      expect(swappedB.equipped).toEqual({ weapon: 'w-b' });
+      expect(slots()[8].classList.contains('selected')).toBe(true);
+
+      // 目前選中 Alpha（劍士，位在 slot 8）；按下「排序」後依職業與等級重編為 slot 0（劍士 Alpha）、slot 1（法師 Beta），且選中焦點持續追蹤 Alpha
+      actions()[3].click();
+      fixture.detectChanges();
+      const afterSort = repo.read();
+      const sortedA = afterSort.find((c) => c.id === 'swap-a')!;
+      const sortedB = afterSort.find((c) => c.id === 'swap-b')!;
+      expect([sortedA.slot, sortedB.slot]).toEqual([0, 1]);
+      expect(slots()[sortedA.slot].classList.contains('selected')).toBe(true);
+      expect(host.querySelector('#slot-info')?.textContent).toContain('Alpha');
+
+      // 開啟刪除對話框後按「取消」不得寫入或刪除任何鍵
+      write.mockClear();
+      remove.mockClear();
+      actions()[0].click();
+      fixture.detectChanges();
+      const openDialog = [...host.querySelectorAll<HTMLDialogElement>('dialog')].find((d) => d.open);
+      const cancelBtn = [...(openDialog?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find(
+        (btn) => !btn.classList.contains('danger'),
+      );
+      expect(cancelBtn).toBeTruthy();
+      cancelBtn!.click();
+      fixture.detectChanges();
+      expect(write).not.toHaveBeenCalled();
+      expect(remove).not.toHaveBeenCalled();
+      expect(repo.read()).toHaveLength(2);
+
+      fixture.destroy();
+    } finally {
+      context.mockRestore();
+      for (const [key, previous] of [
+        ['showModal', originalShow],
+        ['close', originalClose],
+      ] as const) {
+        if (previous) Object.defineProperty(proto, key, previous);
+        else Reflect.deleteProperty(proto, key);
+      }
+    }
+  });
 });

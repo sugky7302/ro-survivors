@@ -163,3 +163,59 @@ it('撥桿具 role="switch" 與可切換語意，恢復預設值位於頁尾左�
     document.documentElement.style.removeProperty('--ui');
   }
 });
+
+it('舊設定含聊天欄位時正常載入其他偏好，且所有分頁均不顯示聊天選項', () => {
+  let saved = JSON.stringify({
+    lang: 'zh-TW',
+    chatEnabled: true,
+    chatVisible: true,
+    master: 0.7,
+    autoPause: false,
+  });
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: LOCAL_STORAGE_PORT,
+        useValue: {
+          keys: () => [settingsKey],
+          read: () => saved,
+          write: (_key: string, value: string) => {
+            saved = value;
+          },
+        },
+      },
+    ],
+  });
+  const descriptor = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value() {
+      this.open = true;
+    },
+  });
+  try {
+    const fixture = TestBed.createComponent(OptionsComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect(TestBed.inject(PlayerPreferencesRepository).preferences()).toMatchObject({
+      master: 0.7,
+      autoPause: false,
+    });
+
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    expect(tabs.length).toBeGreaterThanOrEqual(4);
+    for (const tab of tabs) {
+      tab.click();
+      fixture.detectChanges();
+      const bodyText = root.querySelector('.opt-body')?.textContent?.toLowerCase() ?? '';
+      expect(bodyText).not.toMatch(/chat|聊天/);
+      expect(root.querySelector('[name*="chat"], [id*="chat"]')).toBeNull();
+    }
+    fixture.destroy();
+  } finally {
+    if (descriptor) Object.defineProperty(HTMLDialogElement.prototype, 'showModal', descriptor);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    document.documentElement.style.removeProperty('--ui');
+  }
+});

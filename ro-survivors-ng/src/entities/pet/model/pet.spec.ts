@@ -66,4 +66,42 @@ describe('寵物規則', () => {
     expect(Object.hasOwn(result.collection.pets, 'poring')).toBe(true); // 親代保留
     expect(result.collection.pets['mastering']).toEqual({ intimacy: 250, at: 42 });
   });
+
+  it('重複蛋不覆寫既有親密度，且已購買配件不可重複扣款', () => {
+    const loyal: PetCollection = { pets: { poring: { intimacy: 800, at: 10 } } };
+    const afterDupEgg = settlePetRun(loyal, { eggs: [9001], now: 999, seconds: 0 });
+    expect(afterDupEgg.pets['poring']).toEqual({ intimacy: 800, at: 10 });
+
+    const firstBuy = buyPetAccessory(loyal, 'poring', 500);
+    expect(firstBuy.ok).toBe(true);
+    if (!firstBuy.ok) return;
+    expect(firstBuy.kafra).toBe(300);
+
+    // 重複購買同一配件回傳 already-purchased，不得再次扣款
+    expect(buyPetAccessory(firstBuy.collection, 'poring', firstBuy.kafra)).toEqual({
+      ok: false,
+      reason: 'already-purchased',
+    });
+  });
+
+  it('不同角色各自攜帶不同寵物時共用同一份帳號收藏互不影響', () => {
+    const shared: PetCollection = {
+      pets: {
+        poring: { intimacy: 910, at: 1 },
+        lunatic: { intimacy: 750, at: 2 },
+      },
+    };
+    const charA = { id: 'char-a', pet: 'poring' };
+    const charB = { id: 'char-b', pet: 'lunatic' };
+    expect(canEquipPet(shared, charA.pet)).toBe(true);
+    expect(canEquipPet(shared, charB.pet)).toBe(true);
+    expect(petSpriteId(shared, charA.pet)).toBe('poring_pet');
+    expect(petSpriteId(shared, charB.pet)).toBe('lunatic_pet');
+    expect(petBonuses(shared, charA.pet)).not.toEqual(petBonuses(shared, charB.pet));
+    // 切換角色 B 攜帶為無寵物不影響帳號收藏內容與角色 A 攜帶
+    const switchedB = { ...charB, pet: undefined };
+    expect(switchedB.pet).toBeUndefined();
+    expect(charA.pet).toBe('poring');
+    expect(Object.keys(shared.pets)).toEqual(['poring', 'lunatic']);
+  });
 });

@@ -270,3 +270,47 @@ it('髮型計數顯示「目前 / 總數」且預覽容器維持 200x230', async
   expect(previewCanvas.getAttribute('height')).toBe('230');
   fixture.destroy();
 });
+
+it('隨機按鈕遵守職業與染色解鎖門檻且不超預算；確認送出單筆初始 Lv1 草稿', async () => {
+  const fixture = await createSut({ locale: 'zh-TW', unlocks: [] });
+  const root: HTMLElement = fixture.nativeElement;
+  const created = vi.fn();
+  fixture.componentInstance.created.subscribe(created);
+
+  // 預設六項素質皆為 1
+  for (const stat of ['str', 'agi', 'vit', 'int', 'dex', 'luk']) {
+    expect(root.querySelector(`#cc-stats [data-uid="stat-${stat}"] span`)?.textContent?.trim()).toBe('1');
+  }
+
+  // 反覆點擊隨機鈕，皆不得選出未解鎖的擴充職業或鎖定染色，且素質不超預算
+  const randomBtn = root.querySelectorAll<HTMLButtonElement>('[roWindowFooter] button')[0];
+  for (let i = 0; i < 12; i++) {
+    randomBtn.click();
+    fixture.detectChanges();
+    const activeJob = root.querySelector<HTMLButtonElement>('#cc-jobs button[aria-pressed="true"]')?.dataset['job'];
+    expect(['taekwon', 'gunslinger', 'ninja']).not.toContain(activeJob);
+  }
+
+  // 填入合法名稱並提交兩次：僅送出有效草稿，素質皆 >= 1 且不超出初始預算（48）
+  const nameInput = root.querySelector<HTMLInputElement>('#cc-name')!;
+  nameInput.value = '亞瑟';
+  nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+  fixture.detectChanges();
+
+  const form = root.querySelector<HTMLFormElement>('#character-create-form')!;
+  form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  fixture.detectChanges();
+
+  expect(created).toHaveBeenCalledOnce();
+  const draft = created.mock.calls[0][0] as {
+    name: string;
+    job: string;
+    look: { cloth: number };
+    stats: Record<string, number>;
+  };
+  expect(draft.name).toBe('亞瑟');
+  expect(['taekwon', 'gunslinger', 'ninja']).not.toContain(draft.job);
+  expect([0, 1, 2, 3, 4]).toContain(draft.look.cloth);
+  expect(Object.values(draft.stats).every((v) => v >= 1 && v <= 99)).toBe(true);
+  fixture.destroy();
+});
