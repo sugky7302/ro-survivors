@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * 比對本機原作與 Angular 百科。各章以初次開啟時的子頁計量。
- * node qa/wiki-audit.mjs <原作網址> <新版網址> [--profile desktop-zh|mobile-zh] [--out <目錄>] [--responsive]
+ * node qa/wiki-audit.mjs <原作網址> <新版網址> [--profile desktop-zh|mobile-zh] [--out <目錄>] [--responsive] [--skill-targets]
+ * --skill-targets 從桌面技能章逐一讀取各職業卡片。手機仍依一般模式量測。
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -277,7 +278,7 @@ async function measure(cdp, selectors, id, responsive) {
   return metrics;
 }
 
-async function auditSide(side, url, profile, out, responsive) {
+async function auditSide(side, url, profile, out, responsive, skillTargets) {
   const selectors = SIDES[side];
   const cdp = await launchChrome(PROFILES[profile]);
   try {
@@ -307,7 +308,7 @@ async function auditSide(side, url, profile, out, responsive) {
     const comparisons = directory && side === 'ng' && responsive && path.join(out, profile, 'comparison');
     if (comparisons) await mkdir(comparisons, { recursive: true });
     const sections = {};
-    for (const id of ids) {
+    for (const id of skillTargets ? ['skills'] : ids) {
       await activate(cdp, selectors, id);
       sections[id] = await measure(cdp, selectors, id, responsive);
       if (directory && (responsive || Object.hasOwn(SHOTS, id))) {
@@ -321,10 +322,69 @@ async function auditSide(side, url, profile, out, responsive) {
         await saveShot(cdp, 'wiki-skills-cards.png', directory, comparisons, out, profile);
       }
     }
-    return { sections, blockedRequests: cdp.blockedRequests, consoleErrors: cdp.consoleErrors };
+    const skillJobs = skillTargets ? await measureSkillTargets(cdp, selectors.detail) : undefined;
+    return { sections, skillJobs, blockedRequests: cdp.blockedRequests, consoleErrors: cdp.consoleErrors };
   } finally {
     await cdp.close();
   }
+}
+
+async function measureSkillTargets(cdp, detail) {
+  const tabs = detail + ' .wk-jobbtn[data-sjob]';
+  const jobs = await cdp.evaluate((selector) => [...document.querySelectorAll(selector)].map((tab) => ({
+    id: tab.dataset.sjob, name: tab.textContent.trim(), rank: tab.classList.contains('dev') ? 2 : 1,
+  })), tabs);
+  if (!jobs.length) throw new Error('技能章沒有職業分頁');
+  for (const job of jobs) {
+    const tab = tabs + '[data-sjob="' + job.id + '"]';
+    await cdp.click(tab);
+    await cdp.wait(tab + '.sel', { label: '技能章切換到 ' + job.id });
+    await cdp.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    job.skills = await cdp.evaluate((detail) => {
+      const list = document.querySelector(detail + ' #wk-skill-list');
+      const normalize = (element) => element?.textContent.replace(/\s+/gu, ' ').trim() ?? '';
+      return [...list.querySelectorAll('.wk-skill[data-sk]')].map((card) => ({
+        id: card.dataset.sk,
+        name: normalize(card.querySelector('.wk-skill-head b')),
+        target: normalize(card.querySelector('.wk-skill-tgt')),
+      }));
+    }, detail);
+  }
+  return jobs;
+}
+
+function skillTargetRows(origJobs, ngJobs) {
+  const indexJobs = (jobs) => new Map(jobs.map((job) => [job.id, job]));
+  const orig = indexJobs(origJobs);
+  const ng = indexJobs(ngJobs);
+  const readCap = (target) => {
+    const match = /卡片最多\s*\+\s*(\d+)/u.exec(target);
+    if (match) return Number(match[1]);
+    return /卡片不會/u.test(target) ? 0 : null;
+  };
+  return [...new Set([...orig.keys(), ...ng.keys()])].flatMap((id) => {
+    const before = orig.get(id);
+    const after = ng.get(id);
+    const job = before ?? after;
+    const first = new Map(before?.skills.map((skill) => [skill.id, skill]));
+    const last = new Map(after?.skills.map((skill) => [skill.id, skill]));
+    const ids = [...new Set([...first.keys(), ...last.keys()])];
+    return (ids.length ? ids : ['']).map((skillId) => {
+      const original = first.get(skillId);
+      const updated = last.get(skillId);
+      const origCap = readCap(original?.target ?? '');
+      const ngCap = readCap(updated?.target ?? '');
+      const result = !before || !after ? '缺少分頁'
+        : !skillId ? '無技能'
+        : !original || !updated ? '缺少卡片'
+        : origCap !== ngCap ? '卡片上限差異'
+        : original.target !== updated.target ? '說明差異' : '一致';
+      return {
+        job: job.name, jobId: id, rank: job.rank, skill: original?.name ?? updated?.name ?? '', skillId,
+        orig: original?.target ?? '', ng: updated?.target ?? '', origCap, ngCap, result,
+      };
+    });
+  });
 }
 
 async function saveShot(cdp, name, directory, comparisons, out, profile) {
@@ -453,11 +513,11 @@ async function main() {
     allowPositionals: true,
     options: {
       profile: { type: 'string', multiple: true }, out: { type: 'string' },
-      responsive: { type: 'boolean' },
+      responsive: { type: 'boolean' }, 'skill-targets': { type: 'boolean' },
     },
   });
   if (positionals.length !== 2) {
-    throw new Error('用法：node qa/wiki-audit.mjs <原作網址> <新版網址> [--profile desktop-zh|mobile-zh] [--out <目錄>] [--responsive]');
+    throw new Error('用法：node qa/wiki-audit.mjs <原作網址> <新版網址> [--profile desktop-zh|mobile-zh] [--out <目錄>] [--responsive] [--skill-targets]');
   }
   const [origUrl, ngUrl] = positionals.map(localUrl);
   const profiles = values.profile ?? ['desktop-zh'];
@@ -465,15 +525,17 @@ async function main() {
   const output = {};
   for (const profile of profiles) {
     if (!Object.hasOwn(PROFILES, profile)) throw new Error('未支援的 profile ' + profile);
-    const orig = await auditSide('orig', origUrl, profile, out, values.responsive);
-    const ng = await auditSide('ng', ngUrl, profile, out, values.responsive);
+    const skillTargets = values['skill-targets'] && !PROFILES[profile].mobile;
+    const orig = await auditSide('orig', origUrl, profile, out, values.responsive, skillTargets);
+    const ng = await auditSide('ng', ngUrl, profile, out, values.responsive, skillTargets);
     const table = [
       '## ' + profile, '',
       '| 章節 | 原作（段落 · 卡片 · 各表資料列） | 新版（段落 · 卡片 · 各表資料列） | 原作粗體（段落與提示 / 全章） | 新版粗體（段落與提示 / 全章） | 結果（結構與粗體） |',
       '|---|---|---|---:|---:|---|', ...differenceRows(orig.sections, ng.sections),
     ].join('\n');
     const responsive = values.responsive ? responsiveDifferences(orig.sections, ng.sections) : undefined;
-    output[profile] = { orig, ng, responsive };
+    const targets = skillTargets ? skillTargetRows(orig.skillJobs, ng.skillJobs) : undefined;
+    output[profile] = { orig, ng, responsive, targets };
     console.log(table);
     if (out) await writeFile(path.join(out, profile, 'diff.md'), table + '\n');
     if (responsive) {
@@ -482,6 +544,13 @@ async function main() {
       const escapes = (value) => String(value).replaceAll('|', '&#124;');
       const rows = responsive.map((row) => '| ' + Object.values(row).map(escapes).join(' | ') + ' |');
       if (out) await writeFile(path.join(out, profile, 'responsive-diff.md'), heading + rows.join('\n') + '\n');
+    }
+    if (targets) {
+      const escape = (value) => String(value ?? '—').replaceAll('|', '&#124;') || '—';
+      const heading = '| 職業 | 職業 ID | 轉職 | 技能 | 技能 ID | 原作 | 新版 | 原作上限 | 新版上限 | 結果 |\n|---|---|---:|---|---|---|---|---:|---:|---|\n';
+      const rows = targets.map((row) => '| ' + Object.values(row).map(escape).join(' | ') + ' |');
+      if (out) await writeFile(path.join(out, profile, 'skill-targets.md'), heading + rows.join('\n') + '\n');
+      console.log(profile + ' 職業分頁 ' + orig.skillJobs.length + '/' + ng.skillJobs.length + '，技能卡對照 ' + targets.length + ' 筆');
     }
     if (out) await writeFile(path.join(out, 'metrics.json'), JSON.stringify(output, null, 2) + '\n');
   }
