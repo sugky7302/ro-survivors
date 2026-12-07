@@ -5,7 +5,7 @@ import type { MonsterTier } from '@entities/monster';
 
 import { CARD_DROP_RATE_BOSS, CARD_DROP_RATE_MOB } from './battle-constants';
 import { MONSTER_CARD_DROPS } from './data/battle-tables.data';
-import { rollMonsterDeathDrops } from './loot-system';
+import { rollMonsterDeathDrops, updatePickups, type PickupUpdateHost, type RuntimePickup } from './loot-system';
 import type { RuntimeMonster } from './wave-spawner';
 
 function monster(defId: string, tier: MonsterTier): RuntimeMonster {
@@ -84,5 +84,53 @@ describe('rollMonsterDeathDrops 卡片掉落（原作 Co.killEnemy）', () => {
       rng: () => 0,
     });
     expect(res.pickups.filter((p) => p.kind === 'card')).toHaveLength(0);
+  });
+});
+
+describe('updatePickups 拾取範圍與寶石吸附加成（原作 updateDrop @640376）', () => {
+  const PLAYER = 1200;
+  const RADIUS = 50;
+
+  function pickup(kind: RuntimePickup['kind'], offsetX: number): RuntimePickup {
+    return { id: 1, kind, x: PLAYER + offsetX, y: PLAYER, value: 10, magnetizing: false, vacuum: false, dead: false };
+  }
+
+  function run(p: RuntimePickup): RuntimePickup[] {
+    const collected: RuntimePickup[] = [];
+    const host: PickupUpdateHost = {
+      dtSec: 1 / 30,
+      playerX: PLAYER,
+      playerY: PLAYER,
+      pickupRadius: RADIUS,
+      canAffordChest: true,
+      canOpenChestNow: true,
+      onCollectPickup: (c) => collected.push(c),
+      onTryOpenChest: () => false,
+    };
+    updatePickups([p], host);
+    return collected;
+  }
+
+  it('拾取範圍內的 zeny 開始吸附並在靠近時收集', () => {
+    const p = pickup('zeny', 30);
+    expect(run(p)).toEqual([p]);
+    expect(p.dead).toBe(true);
+  });
+
+  it('拾取範圍外的 zeny 不吸附也不收集', () => {
+    const p = pickup('zeny', 100);
+    expect(run(p)).toEqual([]);
+    expect(p.magnetizing).toBe(false);
+    expect(p.x).toBe(PLAYER + 100);
+  });
+
+  it('寶石的吸附距離是拾取範圍的 3.5 倍', () => {
+    const inside = pickup('jewel', RADIUS * 3.5 - 5);
+    run(inside);
+    expect(inside.magnetizing).toBe(true);
+
+    const outside = pickup('jewel', RADIUS * 3.5 + 5);
+    run(outside);
+    expect(outside.magnetizing).toBe(false);
   });
 });
