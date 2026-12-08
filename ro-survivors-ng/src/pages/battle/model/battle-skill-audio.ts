@@ -106,6 +106,9 @@ export const FIRE_BOLT_CAST_SOUNDS = ['ef_firearrow', 'ef_firearrow2', 'ef_firea
 /** 原作 Ye("coldbolt") 的冰箭出手聲。各發彈道各選一個變體。 */
 export const COLD_BOLT_CAST_SOUNDS = ['ef_icearrow1', 'ef_icearrow2', 'ef_icearrow3'] as const;
 
+/** 冰箭術的冰聲比原作拳擊聲低 2.7～3.9 dBFS。 */
+export const COLD_BOLT_ICE_HIT_SFX = { sound: 'ef_frostdiver2', volume: 0.3, limit: 6 } as const;
+
 /** 冰箭術出手聲的相對音量；實際音量由 `skillCastVolume()` 依素材 RMS 換算。 */
 export const COLD_BOLT_CAST_VOLUME = 0.6;
 
@@ -114,6 +117,9 @@ export const SOUL_STRIKE_FLIGHT_MS = 250;
 
 /** 原作 kt 的元素箭飛行時間。命中聲在箭矢落地時播放。 */
 export const ELEMENT_BOLT_FLIGHT_MS = 450;
+
+/** 雷擊 STR 在 60 fps 的第 53 格首次觸地。略過空白，讓落雷維持 450 ms。 */
+export const LIGHTNING_STR_START_MS = 53 * 1000 / 60 - ELEMENT_BOLT_FLIGHT_MS;
 
 /** 使用原作 kt 落下時間的三種元素箭。 */
 export const ELEMENT_BOLT_SKILLS: ReadonlySet<string> = new Set(['firebolt', 'coldbolt', 'lightning']);

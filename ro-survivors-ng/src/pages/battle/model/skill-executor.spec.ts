@@ -508,6 +508,52 @@ it('雷爆術只在中心發出一次特效，保留七段傷害判定', () => {
   expect(castSounds).toEqual([['magician_thunderstorm', skillCastVolume('magician_thunderstorm', 0.45), 2]]);
 });
 
+it.each(['firebolt', 'coldbolt', 'lightning'])('%s 各目標依序落下且不讀取戰鬥亂數', (id) => {
+  /** 隔離目標選擇，讓測試直接觀察排程、傷害與亂數呼叫。 */
+  function cast(casts: number, targetCount = 4) {
+    const { host } = createMockHost();
+    const baseTarget = host.findNearestEnemy(100)!;
+    const targets = Array.from({ length: targetCount }, (_, i) => ({ ...baseTarget, id: i + 1 }));
+    const slot = { ...createRuntimeSkillSlot(id, false), level: 3, casts };
+    const todo: { at: number; fn: () => void }[] = [];
+    const impacts: { at: number; targetId: number; rawDamage: number }[] = [];
+    const rng = vi.fn(host.rng);
+    let now = 0;
+    expect(executeActiveSkill(slot, {
+      ...host,
+      rng,
+      findRandomEnemies: () => targets,
+      scheduleAction: (delay, fn) => todo.push({ at: now + delay, fn }),
+      dealDirectDamage: ({ targetId, rawDamage }) => impacts.push({ at: now, targetId, rawDamage }),
+    })).toBe(true);
+    while (todo.length > 0) {
+      todo.sort((a, b) => a.at - b.at);
+      const task = todo.shift()!;
+      now = task.at;
+      task.fn();
+    }
+    expect(rng).not.toHaveBeenCalled();
+    return impacts;
+  }
+
+  const single = cast(1, 1);
+  const impacts = cast(1);
+  expect(impacts).toEqual(cast(1));
+  expect(impacts).not.toEqual(cast(2));
+  expect(impacts).toHaveLength(12);
+  expect(Math.max(...impacts.map(({ at }) => at))).toBeLessThanOrEqual(850);
+  let previousFirstImpact = 0;
+  for (let targetId = 1; targetId <= 4; targetId++) {
+    const hits = impacts.filter((event) => event.targetId === targetId);
+    const first = hits[0]!.at;
+    expect(first - previousFirstImpact).toBeGreaterThanOrEqual(1000 / 60);
+    previousFirstImpact = first;
+    expect(hits.map(({ at }) => Math.round(at - first))).toEqual([0, 100, 200]);
+    expect(hits.map(({ rawDamage }) => rawDamage)).toEqual(single.map(({ rawDamage }) => rawDamage));
+  }
+  expect(Math.max(...cast(1, 8).map(({ at }) => at))).toBeCloseTo(850);
+});
+
 describe('上游 0a645e6 技能傷害平衡', () => {
   /** 記錄一般施放及回擊交給傷害系統的數值，也實際執行已排程的命中。 */
   function recordRawDamage(id: string, physicalPower = 1, magicPower = 1): number[] {

@@ -4,7 +4,7 @@ import {
   strAnimationDuration, type AssetManifest, type SpriteAsset, type StrAnimationAsset,
 } from '@shared/lib/assets';
 import { createSpriteAtlasTexture, SpriteBillboard, spriteFrameRect } from '@shared/lib/world-renderer';
-import { ELEMENT_BOLT_FLIGHT_MS, SOUL_STRIKE_FLIGHT_MS } from '../model/battle-skill-audio';
+import { ELEMENT_BOLT_FLIGHT_MS, LIGHTNING_STR_START_MS, SOUL_STRIKE_FLIGHT_MS } from '../model/battle-skill-audio';
 import type { BattleEvent, BattleZoneState } from '../model/battle-state';
 
 type Point = { readonly x: number; readonly y: number };
@@ -24,6 +24,8 @@ const LENS_SKILLS = new Set([
   'napalm', 'holy_light', 'atk_bow', 'double_strafe', 'arrow_repel', 'throw_stone', 'shuriken', 'kunai', 'huuma',
   'atk_shuriken', 'spear_boomerang', 'beast_strafing', 'phantasmic_arrow', 'arrow_vulcan', 'finger_offensive', 'axe_boomerang',
 ]);
+/** 提前解碼兩種雷術及命中貼圖，讓第一次施放也能從指定影格開始。 */
+const TIMED_STR_IDS = ['str_lightning', 'str_thunderstorm', 'str_windhit1', 'str_windhit2', 'str_windhit3'];
 const FIRE_BOLT_FRAMES = Array.from({ length: 6 }, (_, i) => `tex_firebolt${i + 1}`);
 
 /** soul_linker Hu。落下弧線用二次時間，貼圖每 30 ms 換格。 */
@@ -66,6 +68,8 @@ export class MageSkillVisuals {
   private readonly wallPositions = new Map<number, Point>();
   private readonly textures = new Map<string | HTMLImageElement | HTMLCanvasElement, THREE.Texture>();
   private readonly str = new Map<string, Promise<StrAnimationAsset>>();
+  /** 播放已解碼的 STR 時立即建立圖層。 */
+  private readonly readyStr = new Map<string, StrAnimationAsset>();
   private readonly loader = new THREE.TextureLoader();
   private readonly cameraBack = new THREE.Vector3();
   private readonly boltRight = new THREE.Vector3();
@@ -86,14 +90,20 @@ export class MageSkillVisuals {
     private readonly manifest: AssetManifest,
     private readonly ground: (x: number, y: number) => number,
     private readonly camera: THREE.Camera,
-  ) {}
+  ) {
+    for (const id of TIMED_STR_IDS) {
+      if (this.manifest.str?.[id]) void this.loadStr(id).catch(() => undefined);
+    }
+  }
 
   add(event: VisualEvent, player: Point): void {
     switch (event.fx) {
       case 'fx_firebolt': this.addBolt(event, FIRE_BOLT_FRAMES); break;
       case 'fx_coldbolt': this.addBolt(event, ['tex_icearrow']); break;
+      case 'fx_lightning_cloud':
+        this.addStr('str_lightning', event, 0.75, LIGHTNING_STR_START_MS);
+        break;
       case 'fx_lightning':
-        this.addStr('str_lightning', event, 0.75);
         this.addStr(`str_windhit${this.windIndex++ % 3 + 1}`, event, 0.55);
         break;
       case 'fx_napalm': this.addNapalm(event); break;
@@ -360,6 +370,7 @@ export class MageSkillVisuals {
     this.walls.clear();
     this.textures.clear();
     this.str.clear();
+    this.readyStr.clear();
     this.wallPositions.clear();
     this.pendingWalls.clear();
   }
@@ -427,25 +438,34 @@ export class MageSkillVisuals {
     if (!pending) {
       pending = sharedStrLoader.loadAnimation(this.manifest, id);
       this.str.set(id, pending);
+      void pending.then((asset) => {
+        if (!this.disposed) this.readyStr.set(id, asset);
+      }, () => this.str.delete(id));
     }
     return pending;
   }
 
-  private addStr(id: string, point: Point, scale: number): void {
+  /** 將特效放在世界座標，並支援從指定時間開始播放。 */
+  private addStr(id: string, point: Point, scale: number, startMs = 0): void {
     if (!this.manifest.str?.[id]) return;
+    const ready = this.readyStr.get(id);
+    if (ready) {
+      this.effects.push(this.makeStr(ready, () => point, scale, startMs));
+      return;
+    }
     void this.loadStr(id).then((asset) => {
-      if (!this.disposed) this.effects.push(this.makeStr(asset, () => point, scale));
+      if (!this.disposed) this.effects.push(this.makeStr(asset, () => point, scale, startMs));
     }).catch(() => undefined);
   }
 
-  private makeStr(asset: StrAnimationAsset, anchor: () => Point, scale: number): Visual {
+  private makeStr(asset: StrAnimationAsset, anchor: () => Point, scale: number, startMs = 0): Visual {
     const sprites = asset.data.layers.map(() => {
       const sprite = this.sprite(THREE.NormalBlending);
       sprite.name = asset.id;
       return sprite;
     });
     return {
-      age: 0,
+      age: startMs,
       duration: Math.max(1, strAnimationDuration(asset.data) * 1000),
       frame: (age, opacity) => {
         const point = anchor();

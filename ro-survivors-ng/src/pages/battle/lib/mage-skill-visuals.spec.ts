@@ -40,6 +40,7 @@ it('雷擊術與雷爆術載入不同 STR；火焰之壁隨格位移動與移除
   const loader = vi.spyOn(sharedStrLoader, 'loadAnimation').mockResolvedValue(asset);
   const effects = new MageSkillVisuals(group, manifest, () => 0, new THREE.PerspectiveCamera());
   const center = { x: 5, y: 5 };
+  effects.add({ type: 'fx', fx: 'fx_lightning_cloud', radius: 20, ...center }, center);
   effects.add({ type: 'fx', fx: 'fx_lightning', radius: 20, ...center }, center);
   effects.add({ type: 'fx', fx: 'fx_thunderstorm', radius: 20, ...center }, center);
   const zone: BattleZoneState = {
@@ -49,7 +50,7 @@ it('雷擊術與雷爆術載入不同 STR；火焰之壁隨格位移動與移除
   effects.syncWalls([zone], 1, 1);
   await Promise.resolve();
   await Promise.resolve();
-  expect(loader.mock.calls.map(([, key]) => key)).toEqual(['str_lightning', 'str_windhit1', 'str_thunderstorm', 'str_firewall1']);
+  expect(loader.mock.calls.map(([, key]) => key)).toEqual(['str_lightning', 'str_thunderstorm', 'str_windhit1', 'str_firewall1']);
   expect(effects.hasWall(zone.id)).toBe(true);
   expect(group.children).toHaveLength(4);
   effects.syncWalls([], 16, 1);

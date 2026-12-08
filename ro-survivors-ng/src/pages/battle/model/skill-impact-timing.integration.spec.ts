@@ -3,18 +3,19 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { JobId } from '@entities/job';
-import { createBattleSimulator } from './battle-simulator';
+import { DefaultBattleSimulator } from './battle-simulator';
 import type { BattleEvent } from './battle-state';
+import { createRuntimeSkillSlot, executeActiveSkill } from './skill-executor';
 
 /** 與戰鬥頁面相同的 60 Hz 固定步長。 */
 const STEP_MS = 1000 / 60;
 
 /** 限制在單一技能及固定目標，記錄每筆事件的模擬步數。 */
-function skillTimeline(skillId: string, distance = 60) {
+function skillTimeline(skillId: string, distance = 60, simultaneousColdBolts = false) {
   const character = createCharacter({
     name: 'Timing', job: JobId.Archer, slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
   }, { id: 'skill-impact-timing', createdAt: 1, characters: [] });
-  const sim = createBattleSimulator();
+  const sim = new DefaultBattleSimulator();
   sim.init({
     character: { ...character, equipped: { weapon: 'timing-bow' } },
     stash: normalizeAccountStash({ inventory: [{ uid: 'timing-bow', itemId: 1701, cards: [] }] }),
@@ -22,10 +23,18 @@ function skillTimeline(skillId: string, distance = 60) {
     difficulty: DEFAULT_DIFFICULTY,
     isStory: true,
     mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200, isWalkable: () => true },
-    testInitialSkills: [skillId],
+    testInitialSkills: simultaneousColdBolts ? [] : [skillId],
     rng: () => 0,
   });
   sim.spawnTestMonster({ defId: 'poring', x: 1200 + distance, y: 1200, hp: 100_000, statuses: { stunMs: 20_000 } });
+  if (simultaneousColdBolts) {
+    const host = sim['buildSkillHost'](sim['getBuffSnapshot']());
+    const singleTargetHost = { ...host, findRandomEnemies: (_count: number, reach: number) => host.findRandomEnemies(1, reach) };
+    const slot = createRuntimeSkillSlot(skillId, false);
+    expect(executeActiveSkill(slot, singleTargetHost)).toBe(true);
+    expect(executeActiveSkill(slot, singleTargetHost)).toBe(true);
+    host.scheduleAction(100, () => executeActiveSkill(slot, singleTargetHost));
+  }
   const timeline: { step: number; event: BattleEvent }[] = [];
   let resolutionStep: number | undefined;
   for (let step = 1; step <= 450; step++) {
@@ -44,7 +53,7 @@ describe('技能出手與命中時序', () => {
     { id: 'coldbolt', cast: /^ef_icearrow/, hit: /^hit_fist[34]$/, fx: 'fx_coldbolt', hitSteps: 27, damageSteps: 27 },
     { id: 'lightning', cast: /^ef_lightbolt$/, hit: /^hit_fist[123]$/, fx: 'fx_lightning', hitSteps: 27, damageSteps: 27 },
     { id: 'soul_strike', cast: /^ef_soulstrike$/, hit: /^ef_hit2$/, fx: 'fx_soul_strike', hitSteps: 15, damageSteps: 15 },
-    { id: 'thunderstorm', cast: /^magician_thunderstorm$/, hit: /^hit_fist[123]$/, fx: 'fx_thunderstorm', hitSteps: 1, damageSteps: 1 },
+    { id: 'thunderstorm', cast: /^magician_thunderstorm$/, hit: /^hit_fist[123]$/, fx: 'fx_thunderstorm', hitSteps: 12, damageSteps: 12 },
     { id: 'meteor_storm', cast: /^meteor$/, hit: /^ef_firehit$/, fx: 'fx_meteor_storm', hitSteps: 18, damageSteps: 18 },
     { id: 'bash', cast: /^ef_bash$/, hit: /^ef_hit2$/, fx: 'fx_bash', hitSteps: 6, damageSteps: 0 },
   ])('$id 先出手，再於指定模擬步數命中', ({ id, cast, hit, fx, hitSteps, damageSteps }) => {
@@ -69,6 +78,32 @@ describe('技能出手與命中時序', () => {
       damageResolution: damageSteps,
       effect: ['lightning', 'meteor_storm', 'bash'].includes(id) ? hitSteps : 0,
     });
+  });
+
+  it.each([
+    ['lightning', 'fx_lightning_cloud', 'fx_lightning', 27],
+    ['soul_strike', 'fx_soul_strike', 'fx_soul_strike_hit', 15],
+  ] as const)('%s 的出手特效早於命中，命中與扣血同一步', (id, startFx, hitFx, flightSteps) => {
+    const { timeline } = skillTimeline(id);
+    const start = timeline.find(({ event }) => event.type === 'fx' && event.fx === startFx);
+    const impact = timeline.find(({ event }) => event.type === 'fx' && event.fx === hitFx);
+    const damage = timeline.find(({ event }) => event.type === 'damage' && event.skillId === id);
+    expect(start).toBeDefined();
+    expect(impact?.step).toBe(start!.step + flightSteps);
+    expect(damage?.step).toBe(impact!.step);
+  });
+
+  it('冰箭術同一步每次命中保留拳擊聲，冰聲只播一次', () => {
+    const { timeline, resolutionStep } = skillTimeline('coldbolt', 60, true);
+    const sounds = timeline.flatMap(({ step, event }) =>
+      step === resolutionStep && event.type === 'sfx' ? [event] : [],
+    );
+    const punch = sounds.filter(({ sound }) => /^hit_fist[34]$/.test(sound));
+    expect(punch).toHaveLength(2);
+    const ice = timeline.filter(({ event }) => event.type === 'sfx' && event.sound === 'ef_frostdiver2');
+    expect(ice).toEqual([resolutionStep!, resolutionStep! + 6].map((step) => ({
+      step, event: { type: 'sfx', sound: 'ef_frostdiver2', volume: 0.3, limit: 6 },
+    })));
   });
 
   it('雙重箭即使在近距離也於發射後碰撞，距離增加時命中較晚', () => {

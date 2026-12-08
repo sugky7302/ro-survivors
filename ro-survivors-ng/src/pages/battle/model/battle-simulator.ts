@@ -181,7 +181,7 @@ import {
 } from './talent-hooks';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import {
-  BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound,
+  BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, COLD_BOLT_ICE_HIT_SFX,
   HINDSIGHT_BOLT_AUDIO, SIGHT_PULSE_SFX, skillCastVolume, skillHitVolume,
 } from './battle-skill-audio';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
@@ -498,6 +498,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private mvpsDefeated: string[] = [];
 
   private events: BattleEvent[] = [];
+  /** 同一個模擬步中的冰箭術命中共用一層冰聲。 */
+  private coldBoltIceHitEmitted = false;
   private lastIceBurstShakeMs = -Infinity;
   private summary: BattleSummary | null = null;
   private endless: MutableEndlessState | null = null;
@@ -738,6 +740,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     // 2. 推進場內計時與排程動作
+    this.coldBoltIceHitEmitted = false;
     this.elapsedMs += clampedDtMs;
     const elapsedSec = this.elapsedMs / 1000;
     this.invulnMs = Math.max(0, this.invulnMs - clampedDtMs);
@@ -3603,7 +3606,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 30, fx: 'fx_soul_strike_hit' });
     }
     if (hitSound) {
-      this.emitHitFeedback(() => this.events.push({ type: 'sfx', ...hitSound }), params.feedbackDelayMs);
+      this.emitHitFeedback(() => {
+        this.events.push({ type: 'sfx', ...hitSound });
+        if (params.skillId === 'coldbolt' && !this.coldBoltIceHitEmitted) {
+          this.coldBoltIceHitEmitted = true;
+          this.events.push({ type: 'sfx', ...COLD_BOLT_ICE_HIT_SFX });
+        }
+      }, params.feedbackDelayMs);
     }
     if (guardReduction > 0) this.bossAttacks.markGuardHit(monster, this.elapsedMs);
 
