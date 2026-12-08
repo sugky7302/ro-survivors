@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   BASE_LEVEL_CAP, CHARACTER_JOB_REFERENCES, DEFAULT_CHARACTER_LOOK, baseExperienceToNext, characterJob, characterNameError,
+  PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM, canRaiseStat,
   createCharacter, grantExperience, initialStats, isCharacterRosterV1, jobExperienceToNext,
   moveCharacter, normalizeCharacter, remainingStatPoints, removeCharacter, renameCharacter, rollStartingStats, settleCharacterRun,
   sortCharacters, statBudget, statUpgradeCost,
@@ -58,6 +59,33 @@ describe('角色規則', () => {
     expect(baseExperienceToNext(98)).toBe(218365296);
     expect(grantExperience({ level: 98, exp: 0 }, 218365297, BASE_LEVEL_CAP, baseExperienceToNext))
       .toEqual({ level: 99, exp: 0 });
+  });
+
+  it('屬性上限 99：不到 99 都能加，只有 99 才封頂（使用者 2026-12-08 回報「22 就最大」）', () => {
+    const high = { ...initialStats(), str: 90 };
+    // 90 → 需要的下一點費用是 floor(89/10)+2 = 10；等級 99 的點數遠超過 10。
+    expect(statUpgradeCost(90)).toBe(10);
+    expect(canRaiseStat(99, high, 'str')).toBe(true);
+    expect(canRaiseStat(99, { ...initialStats(), str: 98 }, 'str')).toBe(true);
+    // 99 才是上限。
+    expect(canRaiseStat(99, { ...initialStats(), str: 99 }, 'str')).toBe(false);
+    expect(STAT_MAXIMUM).toBe(99);
+    expect(STAT_MINIMUM).toBe(1);
+  });
+
+  it('點數不足只是「不能加」，不是上限；下次花費仍可算出來', () => {
+    // 使用者截圖：INT 22、DEX 2、其餘 1，剩 1 點。
+    const stats = { str: 1, agi: 1, vit: 1, int: 22, dex: 2, luk: 1 };
+    expect(statBudget(4)).toBe(57);
+    expect(remainingStatPoints(4, stats)).toBe(1);
+    // 每種屬性的下一點花費都大於剩下的 1 點，所以 + 都停用，但都不是上限。
+    for (const stat of PRIMARY_STATS) {
+      expect(statUpgradeCost(stats[stat])).toBeGreaterThan(1);
+      expect(canRaiseStat(4, stats, stat)).toBe(false);
+      expect(stats[stat]).toBeLessThan(STAT_MAXIMUM);
+    }
+    expect(statUpgradeCost(22)).toBe(4);
+    expect(statUpgradeCost(1)).toBe(2);
   });
 
   it('保留舊存檔的有效進度，並還原舊染色與初心者', () => {

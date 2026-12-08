@@ -107,7 +107,11 @@ interface DerivedRowVm {
                     >
                       +
                     </button>
-                    <span class="prim-cost">{{ row.canIncrease ? (('coste' | translate) + ' ' + row.cost) : ('máx.' | translate) }}</span>
+                    <!-- 原作：只要還沒到 STAT_MAXIMUM（99）就顯示下一點的花費；
+                         「máx.」只在數值到 99 時出現（剩餘點數不足不是上限）。 -->
+                    <span class="prim-cost">{{
+                      row.value < statMax ? (('coste' | translate) + ' ' + row.cost) : ('máx.' | translate)
+                    }}</span>
                   </div>
                 }
               </div>
@@ -392,6 +396,9 @@ interface DerivedRowVm {
 })
 export class StatsTabComponent {
   private readonly i18n = inject(TranslateService);
+
+  /** 屬性上限（原作 `ul` = 99）：只有達到它才顯示「máx.」。 */
+  protected readonly statMax = STAT_MAXIMUM;
 
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
