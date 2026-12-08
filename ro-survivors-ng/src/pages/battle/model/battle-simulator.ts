@@ -174,7 +174,7 @@ import {
   BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, ELEMENT_BOLT_FLIGHT_MS, ELEMENT_BOLT_SKILLS,
   HINDSIGHT_BOLT_AUDIO, SIGHT_PULSE_SFX, SOUL_STRIKE_FLIGHT_MS,
 } from './battle-skill-audio';
-import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
 import {
   type RuntimePickup,
   rollDroppedGearInstance,

@@ -573,5 +573,27 @@
   },
   "zenyRain": {
     "name": "ゼニーレイン"
+  },
+  "tooltip": {
+    "targets": "対象数",
+    "projectiles": "弾数",
+    "pulses": "パルス回数",
+    "volleys": "斉射回数",
+    "cells": "セル数",
+    "orbs": "オーブ数",
+    "charges": "チャージ数",
+    "hitsPerTarget": "対象ごとの発数",
+    "pierce": "貫通数",
+    "pierceAll": "無制限",
+    "pierceChance": "貫通率",
+    "area": "範囲",
+    "reach": "射程",
+    "projectileSpeed": "弾速",
+    "orbitSpeed": "回転速度",
+    "duration": "持続時間",
+    "splash": "範囲追加ダメージ",
+    "cone": "扇形ダメージ",
+    "totalWithBonus": "{total}（{bonus}）",
+    "cappedValue": "{value}（上限）"
   }
 }

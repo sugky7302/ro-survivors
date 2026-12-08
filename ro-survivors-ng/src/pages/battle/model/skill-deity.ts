@@ -4,7 +4,7 @@
  */
 
 import type { BattleSkillModDelta } from './battle-state';
-import { ACTIVE_SKILL_SPECS, type SkillHitFlags } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
 
 /** 原作 `D0 = { level: 20, every: 10 }`（`soul_linker-JI7_ZzFw.js` `@2566656`）。 */
 export const SKILL_DEITY_RULE = {

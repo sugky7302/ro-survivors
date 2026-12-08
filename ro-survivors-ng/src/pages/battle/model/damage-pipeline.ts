@@ -31,7 +31,7 @@ import {
   elementalMultiplier,
 } from './battle-constants';
 import type { BattleMonsterStatuses, BattlePlayerStats } from './battle-state';
-import type { ActiveSkillSpec, SkillHitFlags } from './data/skill-specs.data';
+import type { ActiveSkillSpec, SkillHitFlags } from '@entities/skill';
 import type { BattleDerivedPower } from './player-init';
 
 /** 玩家場上臨時增益查詢（由模擬器彙總同 ID buff 的數值） */

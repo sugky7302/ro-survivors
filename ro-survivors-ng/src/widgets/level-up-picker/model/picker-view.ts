@@ -1,3 +1,5 @@
+import type { SkillTooltipRow } from '@entities/skill';
+
 /** 三選一卡片的顯示資料。戰鬥頁的 BattlePickerState 在結構上符合此型別。 */
 export interface PickerChoiceView {
   readonly id: string;
@@ -32,6 +34,7 @@ export interface PickerSkillSlotView {
   readonly icon: string;
   readonly level: number;
   readonly isPassive?: boolean;
+  readonly rows?: readonly SkillTooltipRow[];
 }
 
 export interface PickerSkillSlotsView {

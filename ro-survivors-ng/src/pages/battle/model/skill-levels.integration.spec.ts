@@ -14,7 +14,7 @@ import {
   computeSkillPower,
   createEmptyMonsterStatuses,
 } from './damage-pipeline';
-import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS } from '@entities/skill';
 import { computeBattleStats } from './player-init';
 import { createRuntimeSkillSlot, executeActiveSkill, getSkillCountCardsRemaining } from './skill-executor';
 

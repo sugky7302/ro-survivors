@@ -12,7 +12,7 @@ import {
   createEmptyMonsterStatuses,
   tickMonsterStatuses,
 } from './damage-pipeline';
-import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS } from '@entities/skill';
 import { computeBattleStats } from './player-init';
 
 function buildFixture(job: 'swordsman' | 'mage' = 'swordsman', promotion?: 'knight') {

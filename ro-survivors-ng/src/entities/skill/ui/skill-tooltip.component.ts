@@ -4,7 +4,7 @@ import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { placeRoTooltip } from '@shared/ui';
 import { SKILL_TAG_LABEL_KEYS, SKILL_TYPE_WIKI_META } from '../model/data/skill-wiki-meta.data';
 import { getSkill } from '../model/skill-rules';
-import { skillTooltipDescription, type SkillTooltipData } from '../model/skill-tooltip';
+import { baseSkillTooltipRows, skillTooltipDescription, type SkillTooltipData } from '../model/skill-tooltip';
 
 /** 原作主檔 o4 / e4 與天賦計算器 ms / A 的技能提示。 */
 @Component({
@@ -32,9 +32,9 @@ import { skillTooltipDescription, type SkillTooltipData } from '../model/skill-t
     @if (description(); as desc) {
       <div class="st-desc">{{ desc | translate: data().descriptionArgs }}</div>
     }
-    @if (data().rows?.length) {
+    @if (rows().length) {
       <dl class="st-rows">
-        @for (row of data().rows; track $index) {
+        @for (row of rows(); track $index) {
           <dt>{{ row.label | translate }}</dt>
           <dd>{{ row.value }}</dd>
         }
@@ -103,6 +103,11 @@ export class SkillTooltipComponent {
     const icon = this.skill()?.icon;
     return this.data().icon || (manifest && icon ? resolveManifestIconUrl(manifest, icon) : null);
   });
+  /** 靜態入口從技能規格取數值，戰鬥入口優先使用局內數值。 */
+  protected readonly rows = computed(() => this.data().rows ?? baseSkillTooltipRows(
+    this.data().id, this.i18n.locale(), (key, args) => this.i18n.translate(key, args), this.data().level,
+  ));
+
   protected readonly description = computed(() => this.data().descriptionKey || skillTooltipDescription(this.data().id));
   protected readonly tags = computed(() => {
     const tags = (this.data().tags ?? this.skill()?.tags ?? []).map((tag) => SKILL_TAG_LABEL_KEYS[tag]);

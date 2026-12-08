@@ -14,5 +14,22 @@ export {
 } from './model/data/skill-wiki-meta.data';
 export type { SkillCast, SkillCastMode, SkillDef, SkillEffect, SkillKind, SkillTag, SkillType } from './model/skill';
 export type { JobSkillPool } from './model/data/skill-pools.data';
-export { skillTooltipDescription, type SkillTooltipData, type SkillTooltipRow } from './model/skill-tooltip';
+export {
+  baseSkillTooltipRows, formatSkillTooltipStats, skillTooltipDescription,
+  type SkillTooltipData, type SkillTooltipRow,
+} from './model/skill-tooltip';
 export { SkillTooltipDirective } from './ui/skill-tooltip.directive';
+export {
+  ACTIVE_SKILL_SPECS,
+  PASSIVE_SKILL_SPECS,
+  type ActiveSkillArchetype,
+  type ActiveSkillSpec,
+  type PassiveSkillSpec,
+  type SkillEffectParam,
+  type SkillHitFlags,
+} from './model/data/skill-specs.data';
+export {
+  getSkillCountUnit, isMeleeBasicSkill, PROJECTILE_CAP_SKILLS, ZERO_COUNT_SKILLS, type SkillCountUnit,
+} from './model/skill-count-unit';
+export { skillBurstCount, skillPrimaryCount, skillTooltipStatsRows, type SkillTooltipStat } from './model/skill-tooltip-stats';
+export { SKILL_REGISTRY, type SkillRegKind, type SkillRegistryEntry } from './model/data/skill-registry.data';

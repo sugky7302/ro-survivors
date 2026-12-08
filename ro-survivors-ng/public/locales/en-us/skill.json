@@ -573,5 +573,27 @@
   },
   "zenyRain": {
     "name": "Zeny Rain"
+  },
+  "tooltip": {
+    "targets": "Targets",
+    "projectiles": "Projectiles",
+    "pulses": "Pulses",
+    "volleys": "Volleys",
+    "cells": "Cells",
+    "orbs": "Orbs",
+    "charges": "Charges",
+    "hitsPerTarget": "Shots per target",
+    "pierce": "Pierces",
+    "pierceAll": "All",
+    "pierceChance": "Pierce chance",
+    "area": "Area",
+    "reach": "Reach",
+    "projectileSpeed": "Projectile speed",
+    "orbitSpeed": "Orbit speed",
+    "duration": "Duration",
+    "splash": "Splash damage",
+    "cone": "Cone damage",
+    "totalWithBonus": "{total} ({bonus})",
+    "cappedValue": "{value} (cap)"
   }
 }

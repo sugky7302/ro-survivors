@@ -17,6 +17,8 @@
  * 產出的都是西班牙文原文；widget 以 `translate` 管線（原作 `ga`）做數字範本查詢替換。
  */
 
+import type { SkillCountUnit } from '@entities/skill';
+
 const SHURIKEN = new Set(['shuriken']);
 const DIMINISHING_RANGES: Readonly<Record<string, readonly [number, number]>> = {
   dmg: [2, 4],
@@ -93,11 +95,12 @@ export function zd(
   noun = 'projSpeed',
   note = '',
   translate: UpgradeTextTranslator = (text) => text,
+  countUnit: SkillCountUnit = 'proyectil',
 ): string {
-  if (part.parts) return part.parts.map((p) => zd(p, noun, note, translate)).join(' + ');
+  if (part.parts) return part.parts.map((p) => zd(p, noun, note, translate, countUnit)).join(' + ');
   if (part.aspect === 'effect') return translate(part.text ?? 'Efecto más fuerte');
   if (part.aspect === 'duration' && note) return translate(`${pP('duration', part.amount)} ${note}`);
-  return translate(pP(part.aspect === 'speed' ? noun : part.aspect, part.amount));
+  return translate(pP(part.aspect === 'speed' ? noun : part.aspect, part.amount, countUnit));
 }
 
 /** 依當前值與遞減產生「舊值 → 新值」說明行（原作 `FU`；先翻譯單句再換數字）。 */
@@ -107,14 +110,15 @@ export function FU(
   noun = 'projSpeed',
   note = '',
   translate: UpgradeTextTranslator = (text) => text,
+  countUnit: SkillCountUnit = 'proyectil',
 ): string {
-  if (part.parts) return part.parts.map((p) => FU(p, amountResolver, noun, note, translate)).join(' + ');
-  if (part.aspect === 'effect') return zd(part, noun, note, translate);
+  if (part.parts) return part.parts.map((p) => FU(p, amountResolver, noun, note, translate, countUnit)).join(' + ');
+  if (part.aspect === 'effect') return zd(part, noun, note, translate, countUnit);
   const [current, base] = amountResolver(part.aspect);
   const oldValue = base + Xb(part.aspect, current);
   const newValue = base + Xb(part.aspect, current + part.amount);
-  const newText = zd({ ...part, amount: newValue }, noun, note, translate);
-  const oldText = zd({ ...part, amount: oldValue }, noun, note, translate);
+  const newText = zd({ ...part, amount: newValue }, noun, note, translate, countUnit);
+  const oldText = zd({ ...part, amount: oldValue }, noun, note, translate, countUnit);
   const oldNumber = oldText.match(NUMBER_PATTERN)?.[0];
   return oldNumber ? newText.replace(NUMBER_PATTERN, (u) => `${oldNumber} → ${u}`) : newText;
 }

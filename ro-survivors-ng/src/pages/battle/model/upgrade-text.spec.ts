@@ -42,3 +42,9 @@ describe('upgrade-text 西班牙文說明行（移植 soul_linker FU/zd/pP）', 
     expect(translate('+1 proyectil')).not.toMatch(/proyectil/);
   });
 });
+
+it('計數強化沿用該技能的計數單位', () => {
+  expect(zd({ aspect: 'count', amount: 2 }, 'projSpeed', '', undefined, 'objetivo')).toBe('+2 objetivos');
+  expect(FU({ aspect: 'count', amount: 1 }, () => [2, 0], 'projSpeed', '', undefined, 'objetivo'))
+    .toBe('+2 → +3 objetivos');
+});

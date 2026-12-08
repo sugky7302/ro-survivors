@@ -13,6 +13,7 @@ import type { DifficultyConfig, DifficultyPace } from '@entities/difficulty';
 import type { MonsterTier } from '@entities/monster';
 import type { PetCollection } from '@entities/pet';
 import type { RunSnapshotV1 } from '@entities/run-session';
+import type { SkillTooltipStat } from '@entities/skill';
 import type { ExpandedStatusId } from '@entities/status-effect';
 import type { TowerProgress } from '@entities/tower';
 import type { WalkCellGeometry } from '@shared/lib/walk-grid';
@@ -139,13 +140,7 @@ export interface BattleSkillTooltipStats {
   readonly cooldownMs: number;
   readonly baseCooldownMs: number;
   readonly castSeconds: number;
-  readonly areaBonus: number;
-  readonly reachBonus: number;
-  readonly countBonus: number;
-  readonly targetsBonus: number;
-  readonly pierceChance: number;
-  readonly speedBonus: number;
-  readonly durationBonus: number;
+  readonly detail: readonly SkillTooltipStat[];
   readonly effects: readonly { key: string; value: number }[];
 }
 

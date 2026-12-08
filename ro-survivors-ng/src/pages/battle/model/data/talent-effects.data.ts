@@ -4,7 +4,7 @@
  * 來源：build/soul_linker-JI7_ZzFw.js（Build 7e733d390），識別名稱：`mod.d`、`le.*`、`_5`。
  */
 
-import type { SkillHitFlags } from './skill-specs.data';
+import type { SkillHitFlags } from '@entities/skill';
 
 export interface TalentGearStatDetail {
   readonly weapons: readonly string[];

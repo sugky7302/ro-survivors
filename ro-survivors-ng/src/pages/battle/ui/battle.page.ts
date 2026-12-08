@@ -36,7 +36,7 @@ import { getMonster } from '@entities/monster';
 import { getJob, getStartSkill, type JobId } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
-import { getSkill, SKILL_TAG_LABEL_KEYS, type SkillTag, type SkillTooltipRow } from '@entities/skill';
+import { formatSkillTooltipStats, getSkill, getSkillCountUnit, SKILL_TAG_LABEL_KEYS, type SkillTag, type SkillTooltipRow } from '@entities/skill';
 import { STATUS_LABEL_KEYS } from '@entities/status-effect';
 import {
   appendReplayInput,
@@ -1401,7 +1401,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
             tags: spec?.tags.filter((tag): tag is SkillTag => Object.hasOwn(SKILL_TAG_LABEL_KEYS, tag)),
             rows: this.buildSkillTooltipRows(slot.id, player.stats.critChance, player.stats.doubleChance),
             upgrades: slot.history.map((upgrade) => zd(
-              { ...upgrade, text: upgrade.effect }, 'projSpeed', '', (key) => this.translate.translate(key),
+              { ...upgrade, text: upgrade.effect }, spec?.type === 'orbit' ? 'orbitSpeed' : 'projSpeed',
+              '', (key) => this.translate.translate(key), getSkillCountUnit(slot.id),
             )),
           },
         };
@@ -1436,14 +1437,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       value: seconds(info.cooldownMs / 1000) + (cdReduction < -0.005 ? ' (' + signedPct(cdReduction) + ')' : ''),
     });
     if (info.castSeconds > 0) rows.push({ label: 'Casteo', value: seconds(info.castSeconds) });
-    if (info.countBonus > 0) rows.push({ label: 'Cantidad', value: '+' + format(info.countBonus, 0) });
-    if (info.targetsBonus > 0) rows.push({ label: 'Objetivos', value: this.translate.translate('{n} a la vez', { n: info.targetsBonus + 1 }) });
-    for (const [label, value] of [
-      ['Área', info.areaBonus], ['Alcance', info.reachBonus], ['Velocidad', info.speedBonus], ['Duración', info.durationBonus],
-    ] as const) {
-      if (Math.abs(value) > 0.005) rows.push({ label, value: signedPct(value) });
-    }
-    if (info.pierceChance > 0) rows.push({ label: 'Perforación', value: percent(info.pierceChance) });
+    rows.push(...formatSkillTooltipStats(info.detail, this.translate.locale(),
+      (key, args) => this.translate.translate(key, args)));
     const metadata = getSkill(id);
     for (const effect of metadata?.effects ?? []) {
       const current = info.effects.find(({ key }) => key === effect.key)?.value ?? effect.base;
@@ -1643,7 +1638,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         // 使用者 2026-12-08：說明改為「+增加量」＋灰色「（目前 +N）」。先用原作 FU 產生
         // 「舊 → 新」字串（含遞減與單位），再拆成兩行。
         lines: choice.lines?.flatMap((line) => {
-          const text = FU(line.part, () => [line.current, line.base], 'projSpeed', '', translateFn);
+          const speedUnit = getActiveSkillSpec(choice.targetId)?.type === 'orbit' ? 'orbitSpeed' : 'projSpeed';
+          const text = FU(line.part, () => [line.current, line.base], speedUnit, '', translateFn,
+            getSkillCountUnit(choice.targetId));
           // 升級卡一定要顯示「（目前 …）」，即使該屬性目前是 0（使用者 2026-12-08）。
           const formatted = formatUpgradeLines(
             text,
@@ -1679,6 +1676,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
             ? this.basicAttackIcon(player)
             : (iconId && manifest ? (resolveManifestIconUrl(manifest, iconId) ?? '') : ''),
           ...(passive ? { isPassive: true } : {}),
+          ...(active ? { rows: this.buildSkillTooltipRows(slot.id, player.stats.critChance, player.stats.doubleChance) } : {}),
         };
       });
       level = pickerProgressLevel(player.level, player.pendingLevelUps);

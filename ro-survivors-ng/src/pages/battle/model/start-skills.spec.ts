@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getFirstJobs, getStartSkill } from '@entities/job';
 
-import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS } from '@entities/skill';
 
 describe('一轉職業的起始技能', () => {
   it('9 個一轉職業都有起始技能，且戰鬥中有對應的主動技能規格', () => {

@@ -573,5 +573,27 @@
   },
   "zenyRain": {
     "name": "Lluvia de zeny"
+  },
+  "tooltip": {
+    "targets": "Objetivos",
+    "projectiles": "Proyectiles",
+    "pulses": "Pulsos",
+    "volleys": "Andanadas",
+    "cells": "Celdas",
+    "orbs": "Orbes",
+    "charges": "Cargas",
+    "hitsPerTarget": "Impactos por objetivo",
+    "pierce": "Perforaciones",
+    "pierceAll": "Todas",
+    "pierceChance": "Probabilidad de perforación",
+    "area": "Área",
+    "reach": "Alcance",
+    "projectileSpeed": "Velocidad de proyectil",
+    "orbitSpeed": "Velocidad orbital",
+    "duration": "Duración",
+    "splash": "Daño de salpicadura",
+    "cone": "Daño en cono",
+    "totalWithBonus": "{total} ({bonus})",
+    "cappedValue": "{value} (tope)"
   }
 }

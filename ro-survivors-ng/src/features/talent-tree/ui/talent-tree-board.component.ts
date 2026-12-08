@@ -16,7 +16,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { skillTooltipDescription } from '@entities/skill';
+import { baseSkillTooltipRows, skillTooltipDescription } from '@entities/skill';
 import {
   TALENT_POINTS_PER_ROW,
   talentRowRequirement,
@@ -251,6 +251,16 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
               <div class="tip-desc">{{ description | translate }}</div>
             }
           }
+          @if (skillRows(skillId); as rows) {
+            @if (rows.length) {
+              <dl class="tip-skill-rows">
+                @for (row of rows; track row.label) {
+                  <dt>{{ row.label | translate }}</dt>
+                  <dd>{{ row.value }}</dd>
+                }
+              </dl>
+            }
+          }
         }
 
         @if (!tip.node.learn && tip.node.maxRank > 1 && currentRank(tip.node.id) < tip.node.maxRank) {
@@ -270,6 +280,9 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
     }
   `,
   styles: `
+    .tip-skill-rows { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; margin: 6px 0 0; }
+    .tip-skill-rows dt { color: var(--ro-muted); }
+    .tip-skill-rows dd { margin: 0; text-align: end; font-weight: 700; }
     .trees {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -778,6 +791,11 @@ export class TalentTreeBoardComponent {
   }
 
   protected readonly skillDescription = skillTooltipDescription;
+
+  /** 在天賦樹提示中顯示解鎖技能的基礎數值。 */
+  protected skillRows(id: string) {
+    return baseSkillTooltipRows(id, this.i18n.locale(), (key, args) => this.i18n.translate(key, args));
+  }
 
   /** 有技能提示時先關閉提示，避免 Escape 一併關閉角色視窗。 */
   protected dismissTooltip(event: Event): void {

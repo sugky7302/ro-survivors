@@ -5,8 +5,8 @@ import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities
 import { skillLevelValue } from '@entities/skill';
 
 import { EMPTY_BUFF_SNAPSHOT } from './damage-pipeline';
-import { SKILL_REGISTRY } from './data/skill-registry.data';
-import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type ActiveSkillSpec } from './data/skill-specs.data';
+import { SKILL_REGISTRY } from '@entities/skill';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type ActiveSkillSpec } from '@entities/skill';
 import { computeBattleStats } from './player-init';
 import {
   type SkillExecutionHost,
@@ -18,9 +18,11 @@ import {
   executeActiveSkill,
   rollSkillUpgrade,
   sharedSkillUpgrades,
+  skillTooltipStats,
   tickSkillSlot,
 } from './skill-executor';
 
+/** 建立可觀察技能施放和戰鬥數值的測試宿主。 */
 function createMockHost(
   lowHp = false,
   doubleChanceOverride?: number,
@@ -577,4 +579,66 @@ describe('上游 0a645e6 技能傷害平衡', () => {
   it.each(['sanctuary', 'deluge'])('%s 的治療區維持原倍率', (id) => {
     expect(ACTIVE_SKILL_SPECS[id]?.dmgScale).toBe(1);
   });
+});
+
+describe('技能說明視窗的目前數值', () => {
+  it.each([
+    ['firebolt', 1],
+    ['coldbolt', 2],
+    ['lightning', 1],
+  ] as const)('%s 首級與升級後顯示施放使用的目標數及發數', (id, base) => {
+    const { host } = createMockHost();
+    const slot = createRuntimeSkillSlot(id, false);
+    const findTargets = vi.spyOn(host, 'findRandomEnemies');
+    const expectCast = (total: number, bonus: number, shots: number): void => {
+      const info = skillTooltipStats(slot, [slot], host.stats, host.derived, host.buffs, host.easyMode);
+      expect(info?.detail).toEqual(expect.arrayContaining([
+        { labelKey: 'skill.tooltip.targets', value: total, bonus },
+        { labelKey: 'skill.tooltip.hitsPerTarget', value: shots, bonus: shots - 1 },
+      ]));
+      expect(executeActiveSkill(slot, host)).toBe(true);
+      expect(findTargets).toHaveBeenLastCalledWith(total, expect.any(Number));
+    };
+
+    expectCast(base, 0, 1);
+    applySkillUpgrade(slot, { aspect: 'count', rarity: 0, amount: 1 });
+    applySkillUpgrade(slot, { aspect: 'count', rarity: 0, amount: 1 });
+    expectCast(base + 2, 2, 1);
+    applySkillUpgrade(slot, { aspect: 'cd', rarity: 0, amount: 0.06 });
+    applySkillUpgrade(slot, { aspect: 'cd', rarity: 0, amount: 0.06 });
+    expectCast(base + 2, 2, 2);
+  });
+
+  it('投射物說明包含累積發數、貫穿機率與速度', () => {
+    const { host } = createMockHost();
+    const slot = createRuntimeSkillSlot('atk_bow', true);
+    const stats = { ...host.stats, extraProjectiles: 0, pierceChance: 0, projSpeedMult: 1 };
+    const detail = () => skillTooltipStats(slot, [slot], stats, host.derived, host.buffs, host.easyMode)?.detail;
+    expect(detail()).toContainEqual({ labelKey: 'skill.tooltip.projectiles', value: 1, bonus: 0 });
+    applySkillUpgrade(slot, { aspect: 'count', rarity: 0, amount: 2 });
+    applySkillUpgrade(slot, { aspect: 'pierce', rarity: 0, amount: 0.15 });
+    applySkillUpgrade(slot, { aspect: 'speed', rarity: 0, amount: 0.25 });
+    expect(detail()).toEqual(expect.arrayContaining([
+      { labelKey: 'skill.tooltip.projectiles', value: 3, bonus: 2 },
+      { labelKey: 'skill.tooltip.pierceChance', value: 0.15, format: 'percent' },
+      { labelKey: 'skill.tooltip.projectileSpeed', value: 0.25, format: 'modifier' },
+    ]));
+  });
+
+  it('範圍和時間強化更新場地技能的數值', () => {
+    const { host } = createMockHost();
+    const slot = createRuntimeSkillSlot('fire_wall', false);
+    const detail = () => skillTooltipStats(slot, [slot], host.stats, host.derived, host.buffs, host.easyMode)?.detail;
+    const base = detail()?.find((row) => row.labelKey === 'skill.tooltip.duration');
+    expect(base).toMatchObject({ format: 'seconds', bonus: 0 });
+    applySkillUpgrade(slot, { aspect: 'area', rarity: 0, amount: 0.12 });
+    applySkillUpgrade(slot, { aspect: 'duration', rarity: 0, amount: 0.25 });
+    expect(detail()?.find((row) => row.labelKey === 'skill.tooltip.area')).toMatchObject({
+      value: expect.closeTo(0.12), format: 'modifier',
+    });
+    expect(detail()?.find((row) => row.labelKey === 'skill.tooltip.duration')).toMatchObject({
+      value: expect.closeTo((base as { value: number }).value * 1.25), bonus: 0.25, format: 'seconds',
+    });
+  });
+
 });

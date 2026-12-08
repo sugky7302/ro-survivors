@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DMG_UPGRADE_BY_RARITY } from './battle-constants';
-import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS } from '@entities/skill';
 import { createRuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
 
 describe('技能傷害升級級距（使用者指定 +10／+20／+30／+45／+60%）', () => {

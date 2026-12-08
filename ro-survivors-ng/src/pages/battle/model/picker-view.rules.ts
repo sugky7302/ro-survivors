@@ -1,17 +1,21 @@
 /** 升級選卡 view 的純資料規則（供 battle.page.pickerView 使用）。 */
 
+import type { SkillTooltipRow } from '@entities/skill';
+
 export interface PickerSkillSlotSource {
   readonly id: string;
   readonly isBasic: boolean;
   readonly level: number;
 }
 
+/** 升級選單中的已學技能及其目前數值。 */
 export interface PickerSkillSlotBuilt {
   readonly id: string;
   readonly nameKey: string;
   readonly icon: string;
   readonly level: number;
   readonly isPassive?: boolean;
+  readonly rows?: readonly SkillTooltipRow[];
 }
 
 export interface PickerSkillSlotsBuilt {
@@ -29,7 +33,7 @@ export function pickerProgressLevel(level: number, pendingLevelUps: number): num
 export function buildPickerSkillSlots(
   skills: readonly PickerSkillSlotSource[],
   jobRank: number,
-  resolve: (slot: PickerSkillSlotSource) => { readonly nameKey: string; readonly icon: string; readonly isPassive?: boolean },
+  resolve: (slot: PickerSkillSlotSource) => Omit<PickerSkillSlotBuilt, 'id' | 'level'>,
 ): PickerSkillSlotsBuilt {
   const basic = skills.find((slot) => slot.isBasic);
   const learned = skills.filter((slot) => !slot.isBasic);

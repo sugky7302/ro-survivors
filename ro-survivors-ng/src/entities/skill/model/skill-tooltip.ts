@@ -1,7 +1,9 @@
-import type { TranslationArgs } from '@shared/lib/i18n';
+import { formatLocale, type Locale, type TranslationArgs, type Translator } from '@shared/lib/i18n';
+import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
 import { SKILL_WIKI_DESC_KEYS } from './data/skill-wiki-meta.data';
 import { getSkill } from './skill-rules';
 import type { SkillTag, SkillType } from './skill';
+import { skillTooltipStatsRows, type SkillTooltipStat } from './skill-tooltip-stats';
 
 /** 技能提示中的一列數值。呼叫端可先套用語系及數值格式。 */
 export interface SkillTooltipRow {
@@ -9,7 +11,6 @@ export interface SkillTooltipRow {
   readonly value: string;
 }
 
-/** 靜態或戰鬥中的技能提示。未指定的內容從技能目錄取得。 */
 /** 技能提示內容。局內道具可另外提供品質階供標題著色。 */
 export interface SkillTooltipData {
   readonly id: string;
@@ -51,4 +52,56 @@ const BASIC_DESCRIPTIONS: Readonly<Record<string, string>> = {
 /** 取得原作首級技能說明的語系鍵。 */
 export function skillTooltipDescription(skillId: string): string {
   return BASIC_DESCRIPTIONS[skillId] ?? SKILL_WIKI_DESC_KEYS[skillId] ?? getSkill(skillId)?.desc ?? '';
+}
+
+/** 技能提示在 HUD 更新時會重用各語系的數字格式。 */
+const statFormatters = new Map<Locale, {
+  readonly number: Intl.NumberFormat;
+  readonly percent: Intl.NumberFormat;
+  readonly signedPercent: Intl.NumberFormat;
+}>();
+
+/** 依介面語系格式化技能數值與加成。 */
+export function formatSkillTooltipStats(
+  stats: readonly SkillTooltipStat[], locale: Locale, translate: Translator,
+): SkillTooltipRow[] {
+  if (!stats.length) return [];
+  let formatters = statFormatters.get(locale);
+  if (!formatters) {
+    const languageTag = formatLocale(locale, 'interface');
+    formatters = {
+      number: new Intl.NumberFormat(languageTag, { maximumFractionDigits: 2 }),
+      percent: new Intl.NumberFormat(languageTag, { style: 'percent', maximumFractionDigits: 1 }),
+      signedPercent: new Intl.NumberFormat(languageTag, {
+        style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero',
+      }),
+    };
+    statFormatters.set(locale, formatters);
+  }
+  const { number, percent, signedPercent } = formatters;
+  return stats.map(({ labelKey: label, ...stat }) => {
+    if ('textKey' in stat) return { label, value: translate(stat.textKey) };
+
+    const value = stat.format === 'seconds' ? number.format(stat.value) + ' s'
+      : stat.format === 'percent' ? percent.format(stat.value)
+      : stat.format === 'modifier' ? signedPercent.format(stat.value)
+      : number.format(stat.value);
+    const bonus = stat.bonus ?? 0;
+    if (stat.capped) return { label, value: translate('skill.tooltip.cappedValue', { value }) };
+    if (stat.radiusMeters !== undefined) {
+      return { label, value: value + ' · ' + number.format(stat.radiusMeters) + ' m' };
+    }
+    if (Math.abs(bonus) < 0.005) return { label, value };
+    const signed = stat.format === 'seconds' ? signedPercent.format(bonus)
+      : (bonus > 0 ? '+' : '') + number.format(bonus);
+    return { label, value: translate('skill.tooltip.totalWithBonus', { total: value, bonus: signed }) };
+  });
+}
+
+/** 讀取靜態技能說明使用的基礎數值。 */
+export function baseSkillTooltipRows(
+  id: string, locale: Locale, translate: Translator, rank = 1,
+): SkillTooltipRow[] {
+  const spec = ACTIVE_SKILL_SPECS[id];
+  return spec ? formatSkillTooltipStats(skillTooltipStatsRows(spec, { rank }), locale, translate) : [];
 }

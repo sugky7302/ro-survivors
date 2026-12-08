@@ -1,6 +1,6 @@
 import type { BattleBossArea, BattleBossAreaFx, BattleCastVisual, BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry } from './battle-state';
 import type { ActiveBuffSnapshot } from './damage-pipeline';
-import type { SkillHitFlags } from './data/skill-specs.data';
+import type { SkillHitFlags } from '@entities/skill';
 import type { BattleDerivedPower } from './player-init';
 
 /** 保存地面技能的詠唱起點及命中中心，釋放與回音共用。 */

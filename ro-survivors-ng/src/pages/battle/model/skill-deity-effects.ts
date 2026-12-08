@@ -1,6 +1,6 @@
 /** 技能神祇的施放效果。來源：soul_linker-JI7_ZzFw.js。 */
+import type { SkillHitFlags } from '@entities/skill';
 import { thunderstormImpactSound } from './battle-skill-audio';
-import type { SkillHitFlags } from './data/skill-specs.data';
 import type { SkillExecutionHost, SkillPoint, SkillTargetRef } from './skill-execution-host';
 
 /** 原作 U9 逐幀套用緩速（30 fps）。原作以 FX 每幀回呼，非固定 150 ms 脈衝。 */

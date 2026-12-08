@@ -11,7 +11,20 @@ import {
   CARD_PROJECTILE_CAP,
   CARD_PULSE_CAP,
   CARD_TARGET_CAP,
+  ACTIVE_SKILL_SPECS,
+  PASSIVE_SKILL_SPECS,
+  SKILL_REGISTRY,
+  getSkillCountUnit,
+  isMeleeBasicSkill,
+  PROJECTILE_CAP_SKILLS,
+  skillBurstCount,
   skillLevelValue,
+  skillPrimaryCount,
+  skillTooltipStatsRows,
+  ZERO_COUNT_SKILLS,
+  type ActiveSkillSpec,
+  type SkillCountUnit,
+  type SkillHitFlags,
 } from '@entities/skill';
 
 import {
@@ -48,13 +61,6 @@ import {
   type ActiveBuffSnapshot,
   computeSkillPower,
 } from './damage-pipeline';
-import { SKILL_REGISTRY } from './data/skill-registry.data';
-import {
-  ACTIVE_SKILL_SPECS,
-  PASSIVE_SKILL_SPECS,
-  type ActiveSkillSpec,
-  type SkillHitFlags,
-} from './data/skill-specs.data';
 import { type BattleDerivedPower, addSkillMod, queryTalentExt } from './player-init';
 import {
   applyDeityStatusInRadius,
@@ -72,6 +78,8 @@ import { findClusterSpot } from './cluster-targeting';
 import type { RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
 
 export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
+
+export { getSkillCountUnit } from '@entities/skill';
 
 /** 查詢主動技能規格 */
 export function getActiveSkillSpec(skillId: string): ActiveSkillSpec | undefined {
@@ -234,7 +242,7 @@ export function skillTooltipStats(
 ): BattleSkillTooltipStats | undefined {
   const spec = getActiveSkillSpec(slot.id);
   if (!spec) return undefined;
-  const { up } = sharedSkillUpgrades(slot, skills, derived);
+  const { rank, up } = sharedSkillUpgrades(slot, skills, derived);
   const mods = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
   const totalDamageFactor = stats.damageMult * mods.dmgFactor;
   const reach = mods.reachFactor * stats.reachMult;
@@ -245,17 +253,20 @@ export function skillTooltipStats(
     cooldownMs: computeSkillCooldownMs(slot, spec, stats, derived, buffs, easyMode, up),
     baseCooldownMs: spec.cdBase * 1000,
     castSeconds,
-    areaBonus: spec.aspects.includes('area') ? mods.areaFactor * stats.areaMult - 1 : 0,
-    reachBonus: spec.aspects.includes('reach')
-      ? spec.range ? (spec.range * reach + 30) / (spec.range + 30) - 1 : reach - 1
-      : 0,
-    countBonus: mods.countBonus + (spec.type === 'projectile' ? stats.extraProjectiles : 0),
-    targetsBonus: mods.targetsBonus,
-    pierceChance: mods.pierceBonus,
-    speedBonus: spec.aspects.includes('speed')
-      ? (1 + mods.speedBonus) * (spec.type === 'projectile' ? stats.projSpeedMult : 1) - 1
-      : 0,
-    durationBonus: mods.durationFactor - 1,
+    detail: skillTooltipStatsRows(spec, {
+      rank,
+      count: mods.countBonus + (spec.type === 'projectile' ? stats.extraProjectiles : 0),
+      targets: mods.targetsBonus,
+      area: spec.aspects.includes('area') ? mods.areaFactor * stats.areaMult - 1 : 0,
+      areaCapped: slot.mods.area >= UPGRADE_ASPECT_SPECS.area.max - 1e-9,
+      splashAreaFactor: mods.areaFactor * stats.areaMult,
+      reach: spec.aspects.includes('reach')
+        ? spec.range ? (spec.range * reach + 30) / (spec.range + 30) - 1 : reach - 1
+        : 0,
+      pierce: spec.type === 'projectile' ? Math.min(1, Math.max(0, stats.pierceChance + mods.pierceBonus)) : 0,
+      speed: (1 + mods.speedBonus) * (spec.type === 'projectile' ? stats.projSpeedMult : 1) - 1,
+      duration: mods.durationFactor - 1,
+    }),
     effects: (spec.effects ?? []).map((effect) => ({
       key: effect.key,
       value: getEffectVal(spec, effect.key, mods.effectRank, effect.base),
@@ -292,30 +303,6 @@ function mergeSkillHitFlags(
   return out;
 }
 
-/** 原作技能計數單位（`soul_linker-JI7_ZzFw.js` `Mn.countUnit()` 及各子類）。 */
-export type SkillCountUnit =
-  | 'proyectil'
-  | 'objetivo'
-  | 'pulso'
-  | 'andanada'
-  | 'celda'
-  | 'orbe'
-  | 'flecha'
-  | 'carga';
-
-/** `Tw`：受 `CARD_PROJECTILE_CAP`（`NU = 3`）封頂的投射物類技能（`soul_linker` `@2497855`）。 */
-const PROJECTILE_CAP_SKILLS: ReadonlySet<string> = new Set([
-  'atk_bow',
-  'atk_gun',
-  'atk_shuriken',
-  'atk_rod',
-  'atk_instrument',
-  'arrow_repel',
-]);
-
-/** `UU`：不可獲得 `count` 升級卡的技能（`soul_linker` `@2497995`）。 */
-const ZERO_COUNT_SKILLS: ReadonlySet<string> = new Set(['atk_infused']);
-
 /** `zw`：無特例 `countCards` 時封頂為 0 的單位（`soul_linker` `@2497936`）。 */
 const ZERO_COUNT_UNITS: ReadonlySet<SkillCountUnit> = new Set(['celda', 'orbe']);
 
@@ -343,49 +330,6 @@ const EXPLICIT_TARGET_CARD_CAPS: Readonly<Record<string, number>> = {
 const EXPLICIT_MAX_PULSES: Readonly<Record<string, { readonly baseTicks: number; readonly maxTicks: number }>> = {
   sword_dance: { baseTicks: 3, maxTicks: 4 },
 };
-
-const TARGET_UNIT_SKILLS: ReadonlySet<string> = new Set([
-  'bash', 'firebolt', 'coldbolt', 'lightning', 'soul_strike', 'napalm', 'frost_diver',
-  'double_strafe', 'arcane_shot', 'fire_arrow', 'holy_light', 'holy_smite', 'envenom',
-  'sand_attack', 'poison_bomb', 'mammonite', 'cart_revolution', 'heel_drop', 'tracking',
-  'brandish_spear', 'pierce', 'holy_cross', 'earth_spike', 'chain_combo', 'combo_finish',
-  'asura_strike', 'sonic_blow', 'grimtooth', 'intimidate', 'steal_coin', 'solar_burst',
-  'falling_star', 'esma', 'estin', 'estun', 'heal',
-]);
-
-const PULSE_UNIT_SKILLS: ReadonlySet<string> = new Set([
-  'magnum', 'sword_dance', 'provoke', 'demoralizing_shout', 'thunderstorm', 'arrow_rain',
-  'decrease_agi', 'fan_of_knives', 'zeny_rain', 'tornado_kick', 'roundhouse', 'flaming_petals',
-  'lightning_strike', 'spread_attack', 'desperado', 'ground_drift', 'grand_cross',
-  'meteor_storm', 'fire_pillar', 'frost_nova', 'storm_gust', 'lord_of_vermilion',
-  'heavens_drive', 'dissonance', 'benedictio', 'magnus_exorcismus', 'raid', 'axe_tornado',
-  'rush_quake', 'greed', 'ore_discovery', 'full_moon_kick',
-]);
-
-const VOLLEY_UNIT_SKILLS: ReadonlySet<string> = new Set(['arrow_shower']);
-const CELL_UNIT_SKILLS: ReadonlySet<string> = new Set(['fire_wall', 'signum_crucis', 'aqua_benedicta', 'caltrops']);
-const ORB_UNIT_SKILLS: ReadonlySet<string> = new Set(['sight', 'ruwach', 'call_spirits']);
-
-function isMeleeBasicSkill(skillId: string): boolean {
-  return (
-    skillId.startsWith('atk_') &&
-    !PROJECTILE_CAP_SKILLS.has(skillId) &&
-    !ZERO_COUNT_SKILLS.has(skillId)
-  );
-}
-
-/** 取得技能在原作 `Mn.countUnit()` 對應的計數單位。 */
-export function getSkillCountUnit(skillId: string): SkillCountUnit {
-  if (isMeleeBasicSkill(skillId) || TARGET_UNIT_SKILLS.has(skillId)) return 'objetivo';
-  if (VOLLEY_UNIT_SKILLS.has(skillId)) return 'andanada';
-  if (PULSE_UNIT_SKILLS.has(skillId)) return 'pulso';
-  if (CELL_UNIT_SKILLS.has(skillId)) return 'celda';
-  if (ORB_UNIT_SKILLS.has(skillId)) return 'orbe';
-  const spec = ACTIVE_SKILL_SPECS[skillId];
-  if (spec?.type === 'orbit') return 'orbe';
-  if (spec?.type === 'zone') return 'celda';
-  return 'proyectil';
-}
 
 /**
  * 計算技能剩餘可取得之 `count` 升級卡數（對齊 `soul_linker-JI7_ZzFw.js` `countLeft()` `@2502110`）。
@@ -1868,10 +1812,8 @@ function planSkillZone(
   const target = center ?? host.findNearestEnemy(range * eff.reachFactor);
   if (!target) return null;
   const baseRadius = skillLevelValue(spec.id, 'radius', 1) ?? spec.radius ?? 95;
-  const count = skillLevelValue(spec.id, 'count', 1) ?? spec.count ?? 1;
-  const cells = skillLevelValue(spec.id, 'cells', 1);
   const radius = scaledSkillArea(baseRadius, host, eff.areaFactor);
-  const zoneCount = Math.max(1, cells === undefined ? Math.min(4, count + eff.countBonus) : cells + eff.countBonus);
+  const zoneCount = skillPrimaryCount(spec, eff.countBonus);
   return { target, radius, zoneCount };
 }
 
@@ -1953,24 +1895,6 @@ function readCastingArea(
     radius: area.waveBaseRadius * (1 + Math.max(0, spec.grow ?? 0) * (area.hits - 1)) + (area.scatterRadius ?? 0) };
 }
 
-/** 原作 kt.fire 以局內 rank 計算連擊。一般技能規格固定取第 1 級。 */
-function skillBurstCount(spec: ActiveSkillSpec, rank: number): number {
-  switch (spec.id) {
-    // 原作 O1：從第 1 階起，每 4 階多一發。
-    case 'firebolt':
-    case 'coldbolt':
-    case 'lightning':
-      return 1 + Math.floor((rank - 1) / 4);
-    case 'soul_strike':
-      return rank + 2;
-    case 'earth_spike':
-    case 'esma':
-      return rank;
-    default:
-      return spec.burst ?? 1;
-  }
-}
-
 /** 執行單一技能（涵蓋全部 168 主動／普攻技能，先檢查專屬行為再走 8 種原型標準管線） */
 export function executeActiveSkill(
   slot: RuntimeSkillSlot,
@@ -2013,7 +1937,6 @@ export function executeActiveSkill(
   const referenceRange = baseValue('range');
   const range = referenceRange ?? spec.range;
   const radius = baseValue('radius') ?? spec.radius;
-  const count = baseValue('count') ?? spec.count;
   const duration = baseValue('duration') ?? spec.duration;
 
   // 2. 標準 8 種原型管線（支援 cone、slam、stagger、zoneSlow、danceReach、fervorCharges 等完整細節）
@@ -2035,7 +1958,7 @@ export function executeActiveSkill(
     case 'single': {
       const baseRange = range ?? (spec.tags.includes('melee') ? 130 : 320);
       const reach = baseRange * host.stats.reachMult * eff.reachFactor;
-      const targetCount = Math.max(1, (count ?? 1) + eff.targetsBonus + eff.countBonus);
+      const targetCount = skillPrimaryCount(spec, eff.targetsBonus + eff.countBonus);
       // 原作 arcane_shot 為 target:"cluster"：依敵群選落點，而非基本施放的最近敵人。
       let targets: SkillTargetRef[];
       let clusterSpot: ClusterSpot | null = null;
@@ -2334,7 +2257,7 @@ export function executeActiveSkill(
       const dirY = aimOverride ? aimOverride.y : target ? target.y - host.playerY : host.aimY;
       const baseAngle = Math.atan2(dirY, dirX);
 
-      const totalCount = Math.max(1, (count ?? 1) + eff.countBonus + host.stats.extraProjectiles);
+      const totalCount = skillPrimaryCount(spec, eff.countBonus + host.stats.extraProjectiles);
       const spread = spec.spread ?? (totalCount > 1 ? 0.16 : 0);
       const speed = (spec.speed ?? 480) * host.stats.projSpeedMult * (1 + eff.speedBonus);
       const lifeSec = (spec.life ?? Math.max(0.45, reach / Math.max(120, speed))) * eff.durationFactor;
@@ -2376,7 +2299,7 @@ export function executeActiveSkill(
 
     case 'multi': {
       const reach = (range ?? 420) * eff.reachFactor;
-      const totalTargets = Math.max(1, (count ?? 3) + eff.countBonus * spec.countStep);
+      const totalTargets = skillPrimaryCount(spec, eff.countBonus);
       const burst = skillBurstCount(spec, upgrades?.rank ?? slot.level);
       const pool = targetOverride ? [targetOverride] : spec.target === 'random'
         ? host.findRandomEnemies(totalTargets, reach)
@@ -2475,7 +2398,7 @@ export function executeActiveSkill(
 
     case 'orbit': {
       const isSight = spec.id === 'sight';
-      const orbCount = Math.max(1, (count ?? 2) + eff.countBonus);
+      const orbCount = skillPrimaryCount(spec, eff.countBonus);
       const orbitRadius = (radius ?? 90) * host.stats.areaMult * eff.areaFactor;
       const durationMs = Math.round((duration ?? 8) * 1000 * eff.durationFactor);
       const tickMs = Math.max(200, Math.round((spec.tick ?? 0.45) * 1000));

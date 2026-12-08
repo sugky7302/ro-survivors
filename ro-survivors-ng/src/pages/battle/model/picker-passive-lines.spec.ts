@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRuntimeSkillSlot } from './skill-executor';
 import { rollLevelUpChoices, type LevelPickerRollContext } from './picker-system';
-import { PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { PASSIVE_SKILL_SPECS } from '@entities/skill';
 
 /** 建立只含被動技能升級候選的抽取環境（技能欄位已滿，不會抽到新技能）。 */
 function passiveContext(passiveValues: Record<string, number>): LevelPickerRollContext {

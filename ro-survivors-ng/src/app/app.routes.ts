@@ -12,14 +12,14 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', resolve: { translations: preloadTranslations('title') }, loadComponent: () => import('@pages/title').then((m) => m.TitlePageComponent) },
   {
     path: 'characters',
-    resolve: { translations: preloadTranslations('character', 'settings') },
+    resolve: { translations: preloadTranslations('character', 'settings', 'skill') },
     loadComponent: () => import('@pages/character-select').then((m) => m.CharactersComponent),
   },
   { path: 'battle', resolve: { translations: preloadTranslations('battle', 'hud', 'skill', 'monster') }, loadComponent: () => import('@pages/battle').then((m) => m.BattlePage) },
-  { path: 'town', resolve: { translations: preloadTranslations('plaza', 'npc', 'pet') }, loadComponent: () => import('@pages/plaza').then((m) => m.TownComponent) },
+  { path: 'town', resolve: { translations: preloadTranslations('plaza', 'npc', 'pet', 'skill') }, loadComponent: () => import('@pages/plaza').then((m) => m.TownComponent) },
   {
     path: 'talents',
-    resolve: { translations: preloadTranslations('talent', 'job') },
+    resolve: { translations: preloadTranslations('talent', 'job', 'skill') },
     loadComponent: () =>
       import('@pages/talent-calculator').then((m) => m.TalentCalculatorPageComponent),
   },

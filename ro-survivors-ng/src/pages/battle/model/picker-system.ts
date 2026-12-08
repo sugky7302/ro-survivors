@@ -22,7 +22,7 @@ import type {
 } from './battle-state';
 import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
-import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from '@entities/skill';
 import { rollQualityIndex } from './loot-system';
 import { getSkillAspectRemaining, type RuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
 

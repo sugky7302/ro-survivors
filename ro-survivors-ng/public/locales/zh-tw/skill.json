@@ -573,5 +573,27 @@
   },
   "zenyRain": {
     "name": "金幣雨"
+  },
+  "tooltip": {
+    "targets": "目標數",
+    "projectiles": "投射物數",
+    "pulses": "脈衝次數",
+    "volleys": "齊射次數",
+    "cells": "格數",
+    "orbs": "光球數",
+    "charges": "充能次數",
+    "hitsPerTarget": "每個目標的發數",
+    "pierce": "貫穿數",
+    "pierceAll": "全部",
+    "pierceChance": "貫穿機率",
+    "area": "範圍",
+    "reach": "射程",
+    "projectileSpeed": "投射物速度",
+    "orbitSpeed": "環繞速度",
+    "duration": "持續時間",
+    "splash": "濺射傷害",
+    "cone": "扇形傷害",
+    "totalWithBonus": "{total}（{bonus}）",
+    "cappedValue": "{value}（上限）"
   }
 }

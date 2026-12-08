@@ -40,6 +40,7 @@ describe('技能提示入口', () => {
     expect(document.querySelectorAll('[role="tooltip"]')).toHaveLength(1);
     expect(bash.hasAttribute('aria-describedby')).toBe(false);
     expect(fire.getAttribute('aria-describedby')).toBe(tooltip()?.id);
+    expect([...tooltip()!.querySelectorAll('dd')].map((row) => row.textContent?.trim())).toEqual(['1', '1']);
 
     fire.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     expect(tooltip()).toBeNull();

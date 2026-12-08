@@ -13,7 +13,7 @@
 
 import type { BattlePlayerStats } from './battle-state';
 import type { ActiveBuffSnapshot, MutableMonsterStatuses } from './damage-pipeline';
-import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS } from '@entities/skill';
 import {
   ALL_BUNDLE_TALENT_EXT_KEYS,
   FIN_AUTO_HOOKS,

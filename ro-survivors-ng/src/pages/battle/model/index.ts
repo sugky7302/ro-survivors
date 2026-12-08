@@ -46,8 +46,8 @@ export type {
   TalentEffectDetail,
   TalentGearStatDetail,
 } from './data/talent-effects.data';
-export { SKILL_REGISTRY } from './data/skill-registry.data';
-export type { SkillRegKind, SkillRegistryEntry } from './data/skill-registry.data';
+export { SKILL_REGISTRY } from '@entities/skill';
+export type { SkillRegKind, SkillRegistryEntry } from '@entities/skill';
 export {
   EMPTY_BUFF_SNAPSHOT,
   applyHitStatuses,
@@ -82,14 +82,14 @@ export {
   toPublicSkillSlot,
 } from './skill-executor';
 export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-executor';
-export { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
+export { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from '@entities/skill';
 export type {
   ActiveSkillArchetype,
   ActiveSkillSpec,
   PassiveSkillSpec,
   SkillEffectParam,
   SkillHitFlags,
-} from './data/skill-specs.data';
+} from '@entities/skill';
 export {
   MONSTER_CARD_DROPS,
   MONSTER_GEAR_DROPS,
