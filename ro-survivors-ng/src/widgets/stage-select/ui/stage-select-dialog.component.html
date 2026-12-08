@@ -145,10 +145,6 @@
         </section>
       }
 
-      <section class="stg-sec stg-difficulty">
-        <h4>{{ 'Dificultad' | translate }}</h4>
-        <ro-difficulty-panel [(config)]="difficulty" [stageTier]="row.stage.tier" [solo]="true" />
-      </section>
     }
   </div>
 
@@ -166,3 +162,20 @@
       (click)="onLaunch(false)">{{ (selectedRow()?.stage?.map ? 'Partir' : 'Próximamente') | translate }}</button>
   </ng-container>
 </ro-expedition-window>
+
+  @if (difficultyOpen()) {
+    <dialog #difficultyDialog class="stg-difficulty-dialog" aria-labelledby="stg-difficulty-title"
+      (cancel)="cancelDifficulty($event)" (keydown.enter)="confirmDifficulty($event)">
+      <h2 id="stg-difficulty-title" class="visually-hidden">{{ 'Dificultad' | translate }}</h2>
+      <ro-difficulty-dialog
+        [(config)]="difficulty"
+        [stageTier]="selectedRow()?.stage?.tier ?? 3"
+        [solo]="true"
+        confirmLabel="Partir"
+        cancelLabel="Cancelar"
+        (confirmed)="confirmDifficulty()"
+        (closed)="cancelDifficulty()"
+      />
+    </dialog>
+  }
+

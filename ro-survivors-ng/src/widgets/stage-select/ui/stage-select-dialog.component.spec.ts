@@ -9,6 +9,15 @@ import { LOCAL_STORAGE_PORT, createBrowserStorage } from '@shared/lib/storage';
 import { expect, it, vi } from 'vitest';
 import { StageSelectDialogComponent } from './stage-select-dialog.component';
 
+
+/** 使用者 2026-12-08：按「出發」會先開難度選單，需再按選單的「出發」確認。 */
+function departAndConfirm(root: HTMLElement, fixture: { detectChanges(): void }): void {
+  root.querySelector<HTMLButtonElement>('[data-action="depart"]')!.click();
+  fixture.detectChanges();
+  root.querySelector<HTMLButtonElement>('ro-difficulty-dialog [data-action="confirm"]')!.click();
+  fixture.detectChanges();
+}
+
 it('切換語系時更新關卡名稱和地點', async () => {
   TestBed.configureTestingModule({
     providers: [{ provide: LOCAL_STORAGE_PORT, useValue: createBrowserStorage(() => sessionStorage) }],
@@ -53,7 +62,12 @@ function setup(progress: Partial<CharacterV1> = {}) {
     root.querySelector<HTMLButtonElement>(selector)!.click();
     fixture.detectChanges();
   };
-  return { fixture, root, click, storage };
+  /** 使用者 2026-12-08：按「出發」會先開難度選單，測試要再按「出發」確認。 */
+  const depart = () => {
+    click('[data-action="depart"]');
+    click('ro-difficulty-dialog [data-action="confirm"]');
+  };
+  return { fixture, root, click, depart, storage };
 }
 
 it('E1 顯示十二張關卡橫幅，鎖定關卡不能出發且不受上一張橫幅失敗影響', () => {
@@ -105,7 +119,7 @@ it('原生金字塔保留解鎖門檻，三個後續關卡使用擴充標籤', a
   expect(depart.disabled).toBe(false);
   const launched: unknown[] = [];
   fixture.componentInstance.launched.subscribe((event) => launched.push(event));
-  click('[data-action="depart"]');
+  departAndConfirm(root, fixture);
   expect(launched).toEqual([expect.objectContaining({ stageId: 'pyramid', isStory: false })]);
 
   // E6-2 普隆德拉迷宮、E6-3 獸人村、E6-4 玩具工廠依序排在金字塔之後；前置 MVP 條件皆顯示本地化名稱
@@ -174,7 +188,7 @@ it('原生金字塔保留解鎖門檻，三個後續關卡使用擴充標籤', a
   expect(root.querySelectorAll('[data-stage]')[10].getAttribute('data-stage')).toBe('pyramid');
   expect(depart.textContent?.trim()).toBe('出發');
   expect(depart.disabled).toBe(false);
-  click('[data-action="depart"]');
+  departAndConfirm(root, fixture);
   expect(launched).toHaveLength(2);
 });
 
@@ -231,15 +245,17 @@ it('E2 難度控制留在掉寶下方，滑桿、節奏及選卡時間可更新'
   const { fixture, root, click } = setup();
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   fixture.detectChanges();
-  const loot = root.querySelector('.stg-loots')!;
-  const difficulty = root.querySelector('.stg-difficulty')!;
-  expect(loot.compareDocumentPosition(difficulty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  // 使用者 2026-12-08：難度面板改到「出發」後跳出的難度選單裡，選關畫面不再顯示。
+  expect(root.querySelector('.stg-difficulty')).toBeNull();
+  click('[data-action="depart"]');
+  const difficulty = root.querySelector<HTMLElement>('ro-difficulty-dialog .difficulty, ro-difficulty-dialog')!;
+  expect(difficulty).toBeTruthy();
   expect(difficulty.querySelectorAll('input[type="range"]')).toHaveLength(5);
   const first = difficulty.querySelector<HTMLInputElement>('input[type="range"]')!;
   const before = difficulty.querySelector('.slider-val')?.textContent;
-  click('.stg-difficulty [data-pace="3"]');
+  click('ro-difficulty-dialog [data-pace="3"]');
   expect(difficulty.querySelector('[data-pace="3"]')?.getAttribute('aria-pressed')).toBe('true');
-  click('.stg-difficulty [data-pick="2"]');
+  click('ro-difficulty-dialog [data-pick="2"]');
   expect(difficulty.querySelector('[data-pick="2"]')?.getAttribute('aria-pressed')).toBe('true');
   first.stepUp();
   first.dispatchEvent(new Event('input', { bubbles: true }));
@@ -292,7 +308,7 @@ it('沉船故事結算後才可出發挑戰一般沉船關卡', () => {
   fixture.detectChanges();
 
   expect(depart().disabled).toBe(false);
-  click('[data-action="depart"]');
+  departAndConfirm(root, fixture);
   expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stageId: 'sunken', isStory: false }));
 });
 
@@ -333,21 +349,24 @@ it('普隆德拉城堡故事失敗後仍鎖定吉芬，通關並結算後可出�
   fixture.detectChanges();
 
   expect(depart().disabled).toBe(false);
-  click('[data-action="depart"]');
+  departAndConfirm(root, fixture);
   expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stageId: 'geffen', isStory: false }));
 });
 
 it('E2 出發保存 bank 與 easy，並清除低階關卡隱藏的 Tier 3 詞綴', () => {
-  const { fixture, click, storage } = setup();
+  const { fixture, click, root, storage } = setup();
   const launch = vi.fn();
   fixture.componentInstance.launched.subscribe(launch);
   fixture.componentInstance.difficulty.set({ ...DEFAULT_DIFFICULTY, bossUp: 1, totem: 1 });
   fixture.detectChanges();
-  click('[data-flag="bank"]');
+  // 難度選單在「出發」後才出現，因此在選單裡切換旗標再確認。
   click('[data-action="depart"]');
+  click('ro-difficulty-dialog [data-flag="bank"]');
+  click('ro-difficulty-dialog [data-action="confirm"]');
   expect(JSON.parse(storage.get(DIFFICULTY_STORAGE_KEY)!)).toMatchObject({ bank: 1, bossUp: 0, totem: 0 });
-  click('[data-flag="easy"]');
   click('[data-action="depart"]');
+  click('ro-difficulty-dialog [data-flag="easy"]');
+  click('ro-difficulty-dialog [data-action="confirm"]');
   expect(TestBed.inject(DifficultyRepository).load()).toMatchObject({ bank: 1, easy: 1, count: 2.5, events: 2 });
   expect(launch).toHaveBeenLastCalledWith(expect.objectContaining({
     stageId: 'prontera', difficulty: expect.objectContaining({ bank: 1, easy: 1, bossUp: 0, count: 2.5 }),
@@ -439,4 +458,45 @@ it('選關怪物說明顯示弱點、抗性、HP、遠程、不會移動，並�
   (fixture.componentInstance as unknown as { selectMonster(id: string): void }).selectMonster('ink_snake');
   fixture.detectChanges();
   expect(tagTexts()).toEqual([expect.stringMatching(/^HP /)]);
+});
+
+it('使用者 2026-12-08：按「出發」先開難度選單，取消留在選關、確認才進入戰鬥', () => {
+  const { fixture, root, click } = setup();
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+
+  click('[data-action="depart"]');
+  expect(root.querySelector('ro-difficulty-dialog')).toBeTruthy();
+  expect(launch).not.toHaveBeenCalled();
+
+  // 取消：回到選關畫面，不進入戰鬥。
+  click('ro-difficulty-dialog [data-action="cancel"]');
+  expect(root.querySelector('ro-difficulty-dialog')).toBeNull();
+  expect(launch).not.toHaveBeenCalled();
+
+  // 再次出發並確認：使用目前的難度設定進入戰鬥。
+  click('[data-action="depart"]');
+  click('ro-difficulty-dialog [data-action="confirm"]');
+  expect(root.querySelector('ro-difficulty-dialog')).toBeNull();
+  expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stageId: 'prontera', isStory: false }));
+});
+
+it('使用者 2026-12-08：難度選單沿用上次的難度設定', () => {
+  // 先存一次設定，再建立元件（元件初始化時會載入存檔的難度）。
+  TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: createBrowserStorage(() => sessionStorage) }] });
+  sessionStorage.clear();
+  TestBed.inject(DifficultyRepository).save({ ...DEFAULT_DIFFICULTY, bank: 1, pace: 3 }, true);
+  const fixture = TestBed.createComponent(StageSelectDialogComponent);
+  fixture.componentRef.setInput('character', normalizeCharacter({
+    id: 'hero', name: 'Hero', slot: 0, job: 'swordsman', record: {},
+    look: { gender: 'm', cloth: 0, hair: 1, hairColor: 0 },
+  }));
+  fixture.componentRef.setInput('gearScore', 175);
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  root.querySelector<HTMLButtonElement>('[data-action="depart"]')!.click();
+  fixture.detectChanges();
+  expect(root.querySelector('ro-difficulty-dialog')).toBeTruthy();
+  expect(fixture.componentInstance.difficulty().bank).toBe(1);
+  expect(fixture.componentInstance.difficulty().pace).toBe(3);
 });

@@ -7,7 +7,8 @@
   justify-content: center;
   overflow: hidden;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  background: radial-gradient(circle at 50% 45%, #101834f0, #000000fa 72%);
+  /* 使用者回報（2026-12-08）：選卡時背景不要全黑，要看得到後面的戰鬥（約 0.45 不透明度）。 */
+  background: radial-gradient(circle at 50% 45%, rgb(16 24 52 / 0.35), rgb(0 0 0 / 0.45) 72%);
 }
 
 .pk-inner {
@@ -215,6 +216,8 @@
 .pk-name { color: var(--ro-blue-3); font-size: var(--fs-xl); font-weight: 900; line-height: 1.2; }
 .pk-sub { color: var(--ro-muted); font-size: var(--fs-md); font-weight: 800; }
 .pk-lines { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--ro-line); font-size: var(--fs-md); font-weight: 700; line-height: 1.4; }
+/* 使用者 2026-12-08：第二行（目前值）用灰色小字。 */
+.pk-lines > span + span { color: var(--ro-muted); font-size: var(--fs-sm); font-weight: 700; }
 
 #pk-bar, .pk-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .pk-acts { margin-top: 12px; gap: 10px 5px; }

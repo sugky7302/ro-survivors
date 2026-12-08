@@ -74,6 +74,7 @@ import {
   resolveBattleAreaName,
 } from '../model/battle-view-builders';
 import { buildChestSlots } from '../model/chest-slots.rules';
+import { formatUpgradeLines } from '@widgets/level-up-picker';
 import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
 import { STORY_MAPS } from '../model/story/story-data';
 import { resolveStageScript } from '../model/wave-spawner';
@@ -1408,7 +1409,18 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         badgeKey: choice.badgeKey,
         freshKey: choice.freshKey,
         subKey: choice.subKey,
-        lines: choice.lines?.map((line) => FU(line.part, () => [line.current, line.base], 'projSpeed', '', translateFn)),
+        // 使用者 2026-12-08：說明改為「+增加量」＋灰色「（目前 +N）」。先用原作 FU 產生
+        // 「舊 → 新」字串（含遞減與單位），再拆成兩行。
+        lines: choice.lines?.flatMap((line) => {
+          const text = FU(line.part, () => [line.current, line.base], 'projSpeed', '', translateFn);
+          const formatted = formatUpgradeLines(
+            text,
+            line.base + line.current,
+            (key, args) => this.translate.translate(key, args),
+            this.decimalSeparator(),
+          );
+          return formatted.currentText ? [formatted.delta, formatted.currentText] : [formatted.delta];
+        }),
         rarity: choice.rarity,
         focused: choice.focused,
         ...flags,
@@ -1480,8 +1492,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return resolveManifestIconUrl(manifest, icon) ?? icon;
   }
 
+  /** 非西語／葡語語系用「.」當小數點（原作字串是以逗號產生）。 */
+  private decimalSeparator(): string {
+    const locale = this.translate.locale();
+    return locale === 'es' || locale === 'pt-BR' ? ',' : '.';
+  }
+
   protected choosePicker(index: number): void {
     if (!this.simulator) return;
+    // 使用者 2026-12-08：點卡片要有和按鈕相同的 UI tick 音效。
+    // 原作 3015a6d 的規則只排除 #skillbar、#touch-ui、[data-nosound]；升級選單是 #picker 的 .pk-card，不在其中。
+    this.battleSfx.tick();
     if (this.stageId === 'endless' && !this.activeReplay()) {
       this.recordPicks.push({ tick: this.recordTick, choiceIndex: index });
     }

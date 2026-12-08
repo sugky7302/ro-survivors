@@ -233,6 +233,11 @@ async function run() {
     await cdp.wait(150);
     await checkpoint(cdp, outDir, 5, 'stage-select');
     await cdp.click('ro-stage-select-dialog button[data-action="depart"]');
+      // 使用者 2026-12-08：按「出發」後會先開難度選單，需再確認一次。
+      await cdp
+        .wait('ro-difficulty-dialog [data-action="confirm"]', { timeoutMs: 5_000 })
+        .then(() => cdp.click('ro-difficulty-dialog [data-action="confirm"]'))
+        .catch(() => {});
 
     // 6. 進入戰鬥
     currentStep = '06-battle-enter';
@@ -293,6 +298,11 @@ async function run() {
     await cdp.click('plaza-hud button[data-npc="captain"]');
     await cdp.wait('ro-stage-select-dialog button[data-action="depart"]', { timeoutMs: 10_000 });
     await cdp.click('ro-stage-select-dialog button[data-action="depart"]');
+      // 使用者 2026-12-08：按「出發」後會先開難度選單，需再確認一次。
+      await cdp
+        .wait('ro-difficulty-dialog [data-action="confirm"]', { timeoutMs: 5_000 })
+        .then(() => cdp.click('ro-difficulty-dialog [data-action="confirm"]'))
+        .catch(() => {});
     await cdp.wait('dialog.town-dialog[open] .resume-actions button:first-of-type', {
       timeoutMs: 10_000,
       label: '續戰確認視窗',
@@ -384,6 +394,11 @@ async function run() {
     await cdp.click('plaza-hud button[data-npc="captain"]');
     await cdp.wait('ro-stage-select-dialog button[data-action="depart"]', { timeoutMs: 10_000 });
     await cdp.click('ro-stage-select-dialog button[data-action="depart"]');
+      // 使用者 2026-12-08：按「出發」後會先開難度選單，需再確認一次。
+      await cdp
+        .wait('ro-difficulty-dialog [data-action="confirm"]', { timeoutMs: 5_000 })
+        .then(() => cdp.click('ro-difficulty-dialog [data-action="confirm"]'))
+        .catch(() => {});
     await cdp.wait('dialog.town-dialog[open] .resume-actions button:first-of-type', {
       timeoutMs: 10_000,
       label: '續戰確認視窗（觸發死亡結算）',

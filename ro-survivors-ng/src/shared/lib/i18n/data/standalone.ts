@@ -14,6 +14,13 @@ export interface StandaloneLocale {
 }
 
 export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> = {
+  // 升級卡片說明的第二行（使用者 2026-12-08：「（目前 +5 xxxx）」）。
+  'Ahora {v}': {
+    en: 'Now {v}',
+    'zh-TW': '目前 {v}',
+    'pt-BR': 'Agora {v}',
+    ja: '現在 {v}',
+  },
   // 標題畫面品牌列（原作 .sp-tags 的第二格，各語系相同）。
   'ro-survivors.com': { en: 'ro-survivors.com', 'zh-TW': 'ro-survivors.com', 'pt-BR': 'ro-survivors.com', ja: 'ro-survivors.com' },
   // --- 標題畫面「今日更新」預覽（原作 standalone-news.js 的 #sp-today） ---

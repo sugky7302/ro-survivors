@@ -96,12 +96,13 @@ export const spanishTranslator = createTranslator(
 
 const loaders = {
   en: async () => {
-    const [catalog, { recoveredTranslations }, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }] = await Promise.all([
+    const [catalog, { recoveredTranslations }, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }, { monsterNames }] = await Promise.all([
       import('./data/en'),
       import('./data/recovered-en'),
       import('./data/recovered-inline'),
       import('./data/standalone'),
       import('./data/expansion'),
+      import('./data/monster-names'),
     ]);
     return {
       ...catalog,
@@ -109,18 +110,20 @@ const loaders = {
       translations: {
         ...toLocaleInline(recoveredInline, 'en'),
         ...catalog.translations,
+        ...monsterNames['en'],
         ...toLocaleStandalone(standaloneTranslations, 'en'),
         ...toLocaleStandalone(expansionTranslations, 'en'),
       },
     };
   },
   'zh-TW': async () => {
-    const [catalog, { recoveredTranslations }, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }] = await Promise.all([
+    const [catalog, { recoveredTranslations }, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }, { monsterNames }] = await Promise.all([
       import('./data/zh-tw'),
       import('./data/recovered-zh-tw'),
       import('./data/recovered-inline'),
       import('./data/standalone'),
       import('./data/expansion'),
+      import('./data/monster-names'),
     ]);
     return {
       ...catalog,
@@ -128,40 +131,45 @@ const loaders = {
       translations: {
         ...toLocaleInline(recoveredInline, 'zh'),
         ...catalog.translations,
+        ...monsterNames['zh-TW'],
         ...toLocaleStandalone(standaloneTranslations, 'zh-TW'),
         ...toLocaleStandalone(expansionTranslations, 'zh-TW'),
       },
     };
   },
   'pt-BR': async () => {
-    const [catalog, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }] = await Promise.all([
+    const [catalog, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }, { monsterNames }] = await Promise.all([
       import('./data/pt-br'),
       import('./data/recovered-inline'),
       import('./data/standalone'),
       import('./data/expansion'),
+      import('./data/monster-names'),
     ]);
     return {
       ...catalog,
       translations: {
         ...toLocaleInline(recoveredInline, 'pt'),
         ...catalog.translations,
+        ...monsterNames['pt-BR'],
         ...toLocaleStandalone(standaloneTranslations, 'pt-BR'),
         ...toLocaleStandalone(expansionTranslations, 'pt-BR'),
       },
     };
   },
   ja: async () => {
-    const [catalog, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }] = await Promise.all([
+    const [catalog, { recoveredInline }, { standaloneTranslations }, { expansionTranslations }, { monsterNames }] = await Promise.all([
       import('./data/ja'),
       import('./data/recovered-inline'),
       import('./data/standalone'),
       import('./data/expansion'),
+      import('./data/monster-names'),
     ]);
     return {
       ...catalog,
       translations: {
         ...toLocaleInline(recoveredInline, 'ja'),
         ...catalog.translations,
+        ...monsterNames['ja'],
         ...toLocaleStandalone(standaloneTranslations, 'ja'),
         ...toLocaleStandalone(expansionTranslations, 'ja'),
       },

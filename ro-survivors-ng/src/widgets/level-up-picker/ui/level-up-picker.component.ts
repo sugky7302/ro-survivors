@@ -125,13 +125,18 @@ export class LevelUpPickerComponent {
     if (this.showAutoChests()) this.autoSelectChests.emit();
   }
 
+  /** 點卡片或按數字鍵時送出選擇（音效由戰鬥頁播放，見 battle.page 的 choosePicker）。 */
+  protected pick(index: number): void {
+    this.choose.emit(index);
+  }
+
   protected onKeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (!/^\d$/.test(event.key)) return;
     const index = Number(event.key) - 1;
     if (index < 0 || index >= RUN_LEVEL_CARD_CHOICES || !this.picker().choices[index]) return;
     event.preventDefault();
-    this.choose.emit(index);
+    this.pick(index);
   }
 
   protected iconUrl(icon: string): string {

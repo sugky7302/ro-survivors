@@ -510,6 +510,14 @@ async function captureOriginalBattle(origUrl, profile, savePath, screens) {
         await cdp.wait('#picker:not(.hidden) .pk-card', { timeoutMs: 15_000, label: '[原作] 升級選卡 #picker' });
         await cdp.wait(300);
         await snap('28-battle-levelup');
+        if (process.env.QA_PK_DUMP) {
+          console.log(`  [NG   ${profile.id}] pk cards: ` + JSON.stringify(await cdp.evaluate(() =>
+            [...document.querySelectorAll('.pk-card')].map((card) => ({
+              name: card.querySelector('.pk-name')?.textContent?.trim(),
+              sub: card.querySelector('.pk-sub')?.textContent?.trim(),
+              lines: [...card.querySelectorAll('.pk-lines > span')].map((l) => l.textContent?.trim()),
+            })))));
+        }
         console.log(`  [ORIG ${profile.id}] picker: ${JSON.stringify(await measurePicker(cdp))}`);
       });
     }

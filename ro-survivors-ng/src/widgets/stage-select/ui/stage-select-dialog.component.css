@@ -105,3 +105,24 @@
 .stg-monster-heading h4, .stg-monster-detail p { margin: 0; }
 .stg-drops { display: flex; flex-wrap: wrap; gap: 6px 10px; list-style: none; padding: 0; margin: 0; }
 .stg-drops li { display: inline-flex; gap: 5px; align-items: center; }
+
+/* 難度選單：<dialog> 只當容器，外觀交給 ro-difficulty-dialog（移除 UA 白底與黑框） */
+.stg-difficulty-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  max-width: none;
+}
+.stg-difficulty-dialog::backdrop {
+  background: rgb(10 18 40 / 45%);
+}
+.stg-difficulty-dialog .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

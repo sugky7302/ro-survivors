@@ -37,7 +37,7 @@ import {
   type StageDefinition,
   type StageUnlockStatus,
 } from '@entities/stage';
-import { DifficultyPanelComponent, DifficultyRepository } from '@features/difficulty';
+import { DifficultyDialogComponent, DifficultyRepository } from '@features/difficulty';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -90,7 +90,7 @@ function stageLoot(id: string, expandedContent: boolean) {
 @Component({
   selector: 'ro-stage-select-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyPanelComponent, TranslatePipe],
+  imports: [RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyDialogComponent, TranslatePipe],
   templateUrl: './stage-select-dialog.component.html',
   styleUrl: './stage-select-dialog.component.css',
 })
@@ -117,6 +117,14 @@ export class StageSelectDialogComponent {
 
   constructor() {
     this.difficulty.set(this.diffRepo.load(true));
+    // 選關畫面本身在 top layer 的 <dialog> 裡，難度選單必須用 showModal() 才會疊在上面。
+    effect(() => {
+      const dialog = this.difficultyDialog()?.nativeElement;
+      if (!dialog) return;
+      // 測試環境（jsdom）沒有 showModal；沒有時仍以一般 <dialog> 渲染內容。
+      if (this.difficultyOpen() && !dialog.open && typeof dialog.showModal === 'function') dialog.showModal();
+      if (!this.difficultyOpen() && dialog.open) dialog.close();
+    });
     effect(() => {
       const charId = this.character().id;
       this.seenStages.set(this.seenRepo.readSeen(charId));
@@ -279,10 +287,38 @@ export class StageSelectDialogComponent {
     this.storySkipped.emit({ storyId, character: updated });
   }
 
+  /** 使用者 2026-12-08：按「出發」先開難度選單；確認才進入戰鬥，取消留在選關畫面。 */
+  protected readonly difficultyOpen = signal(false);
+  private readonly difficultyDialog = viewChild<ElementRef<HTMLDialogElement>>('difficultyDialog');
+
   onLaunch(isStory: boolean): void {
     const row = this.selectedRow();
     if (!row || !row.unlock.unlocked || row.unlock.closed) return;
     if (isStory ? !(row.stage.story || row.stage.storyOnly) : !this.canStartNormal()) return;
+    if (!isStory) {
+      this.difficultyOpen.set(true);
+      return;
+    }
+    this.startStage(true);
+  }
+
+  /** 難度選單確認（「出發」）：儲存難度後進入戰鬥。 */
+  protected confirmDifficulty(event?: Event): void {
+    event?.preventDefault();
+    if (!this.difficultyOpen()) return;
+    this.difficultyOpen.set(false);
+    this.startStage(false);
+  }
+
+  /** 難度選單取消（「取消」或 Esc）：留在選關畫面。 */
+  protected cancelDifficulty(event?: Event): void {
+    event?.preventDefault();
+    this.difficultyOpen.set(false);
+  }
+
+  private startStage(isStory: boolean): void {
+    const row = this.selectedRow();
+    if (!row) return;
     const preferences = this.difficulty();
     const pending = row.stage.tier >= TIER3_MODIFIER_MIN_STAGE_TIER ? preferences : clearTier3Modifiers(preferences);
     const savedDiff = this.diffRepo.save(pending, true);

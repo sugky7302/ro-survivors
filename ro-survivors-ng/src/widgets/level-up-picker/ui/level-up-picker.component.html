@@ -67,7 +67,7 @@
         @let showRerollCard = card.canReroll && perks.showReroll;
         @let showBanishUpgrade = card.canBanishUpgrade && perks.showBanish;
         <div class="pk-slot" [style.--q]="card.color">
-          <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index" (click)="choose.emit(index)">
+          <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index" (click)="pick(index)">
             <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
             @if (card.badgeKey; as badge) {
               <span class="pk-badge">{{ badge | translate }}</span>
