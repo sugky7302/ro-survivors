@@ -5,6 +5,7 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
+import { resolveStageScript } from './wave-spawner';
 
 const CENTER = 2560;
 const LEADER = 'goblin_leader';
@@ -36,11 +37,13 @@ function advance(sim: BattleSimulator, ms: number): BattleEvent[] {
   return events;
 }
 
+/** 從指定頭目與時間還原快照。營地 MVP 已登場時保留倒數。 */
 function restoreAt(init: BattleInitConfig, id: string, time: number, hp = 100_000) {
   const sim = createBattleSimulator();
   sim.init(init);
   sim.fromSnapshot({
     ...sim.toSnapshot(0), time, nextBoss: init.stageId === 'goblin_throne' ? 1 : 2, expNext: 1_000_000_000,
+    ...(!init.isStory && id === KING && { mvpUntil: time + resolveStageScript(init.stageId).mvpTimeSec }),
     bosses: [{ id, x: CENTER + 470, y: CENTER, hp, maxHp: 100_000 }],
   }, init);
   sim.drainEvents();
@@ -549,7 +552,10 @@ describe('哥布林王座時鐘、快照及逃走結算', { timeout: 20_000 }, (
     expect(sounds(events, 'goblin_king_die')).toHaveLength(0);
     expect(monster(sim, KING)).toBeUndefined();
     expect(sim.getState().pickups.some((pickup) => pickup.kind === 'gear')).toBe(true);
-    expect(advance(sim, 45_000)).toContainEqual({ type: 'battle_end', victory: true });
+    const { elapsedMs, lootUntilMs } = sim.getState().wave;
+    expect(lootUntilMs).toBe(elapsedMs + 15_000);
+    expect(advance(sim, 14_950)).not.toContainEqual({ type: 'battle_end', victory: true });
+    expect(advance(sim, 50)).toContainEqual({ type: 'battle_end', victory: true });
     expect(sim.getState().summary).toMatchObject({ victory: true, bossKills: 1, mvpsDefeated: [KING] });
   });
 });

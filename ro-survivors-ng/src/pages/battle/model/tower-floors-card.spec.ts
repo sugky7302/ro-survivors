@@ -3,10 +3,23 @@ import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import { createTowerProgress } from '@entities/tower';
+import { createTowerProgress, TOWER_RULES } from '@entities/tower';
 
 import { createBattleSimulator } from './battle-simulator';
+import type { BattleSimulator } from './battle-state';
+import type { MutableEndlessState } from './endless-tower';
 
+const STEP_MS = 50;
+
+/** 將已開始的樓層快轉至達標的最後一步，讓正式步進結算與發卡。 */
+function reachFloorDeadline(sim: BattleSimulator): void {
+  const { endless } = sim as BattleSimulator & { endless: MutableEndlessState };
+  endless.floorScore = endless.quota;
+  endless.bossesSpawned = endless.spec.bosses.length;
+  endless.leftMs = STEP_MS;
+}
+
+/** 使一般模式的戰鬥亂數可重現，以和樓層種子結果比較。 */
 function createSeededRng(seed: number): () => number {
   let s = seed >>> 0;
   return () => {
@@ -15,6 +28,7 @@ function createSeededRng(seed: number): () => number {
   };
 }
 
+/** 建立騎士選卡情境使用的初始角色。 */
 function createKnight() {
   return createCharacter(
     { name: 'TowerKnight', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
@@ -33,6 +47,7 @@ const TOWER_BLADE = {
   cards: [],
 };
 
+/** 逐層結算並選第一張卡，讓下一層沿用前次選擇。 */
 function collectPicks(
   opts: { baseSeed: number; startFloor: number; floorsMode: boolean; normalRngSeed: number },
   pickCount: number,
@@ -46,7 +61,7 @@ function collectPicks(
     equipped: { weapon: 'tower-blade' },
   };
   const sim = createBattleSimulator();
-  sim.init({
+  let state = sim.init({
     character: knight,
     stash: normalizeAccountStash({ inventory: [TOWER_BLADE] }),
     stageId: 'endless',
@@ -65,43 +80,47 @@ function collectPicks(
   });
 
   const picks: string[][] = [];
-  for (let i = 0; i < 8000 && picks.length < pickCount; i++) {
-    const cur = sim.getState();
-    const target = cur.monsters[0];
-    const st = sim.step(50, {
-      moveX: target ? Math.sign(target.x - cur.player.x) : 0,
-      moveY: target ? Math.sign(target.y - cur.player.y) : 0,
-    });
-    sim.drainEvents();
-    if (st.phase === 'picker') {
-      picks.push(st.pendingPicker!.choices.map((choice) => choice.id));
-      sim.choosePickerOption(0);
+  const clearedFloors: number[] = [];
+  const waitMs = (TOWER_RULES.introSeconds + (pickCount - 1) * TOWER_RULES.restSeconds) * 1000;
+  const limitMs = waitMs + (pickCount + 1) * STEP_MS;
+  for (let elapsedMs = 0; elapsedMs < limitMs && picks.length < pickCount; elapsedMs += STEP_MS) {
+    if (state.endless?.state === 'fight') reachFloorDeadline(sim);
+    state = sim.step(STEP_MS, { moveX: 0, moveY: 0 });
+    for (const event of sim.drainEvents()) {
+      if (event.type === 'tower_floor_clear') clearedFloors.push(event.floor);
     }
-    if (st.phase === 'victory' || st.phase === 'defeat') break;
+    if (state.phase === 'picker') {
+      picks.push(state.pendingPicker!.choices.map((choice) => choice.id));
+      state = sim.choosePickerOption(0);
+    }
+    if (state.phase === 'victory' || state.phase === 'defeat') break;
   }
+  expect(picks).toHaveLength(pickCount);
+  expect(clearedFloors).toEqual(Array.from({ length: pickCount }, (_, index) => opts.startFloor + index));
   return picks;
 }
 
-// 每項測試都模擬完整的開局直到選卡，單獨執行時三項約 5 秒，平行執行時會超過預設的 5 秒。
 describe('樓層模式固定種子抽卡（原作 offerCard sw）', { timeout: 20_000 }, () => {
-  it('同一樓層、同一條件下兩次開局，前三次選卡內容相同', () => {
+  it('同一樓層種子下，即使一般 RNG 改變，前三次選卡仍相同', () => {
     const a = collectPicks({ baseSeed: 42, startFloor: 1, floorsMode: true, normalRngSeed: 2026 }, 3);
-    const b = collectPicks({ baseSeed: 42, startFloor: 1, floorsMode: true, normalRngSeed: 2026 }, 3);
-    expect(a.length).toBe(3);
+    const b = collectPicks({ baseSeed: 42, startFloor: 1, floorsMode: true, normalRngSeed: 999 }, 3);
+    expect(a).toEqual([
+      ['new:hp_recovery', 'new:sword_dance', 'up:atk_sword:reach:1'],
+      ['new:endure', 'up:hp_recovery:cd:1', 'up:atk_sword:cd:0'],
+      ['new:demoralizing_shout', 'new:provoke', 'up:bash:reach:0'],
+    ]);
     expect(a).toEqual(b);
   });
 
   it('不同樓層內容不同', () => {
     const floor1 = collectPicks({ baseSeed: 42, startFloor: 1, floorsMode: true, normalRngSeed: 2026 }, 1);
     const floor2 = collectPicks({ baseSeed: 42, startFloor: 2, floorsMode: true, normalRngSeed: 2026 }, 1);
-    expect(floor1.length).toBe(1);
     expect(floor1).not.toEqual(floor2);
   });
 
   it('一般模式不受固定種子影響（不同一般 RNG 種子給不同卡）', () => {
     const a = collectPicks({ baseSeed: 42, startFloor: 1, floorsMode: false, normalRngSeed: 100 }, 1);
     const b = collectPicks({ baseSeed: 42, startFloor: 1, floorsMode: false, normalRngSeed: 999 }, 1);
-    expect(a.length).toBe(1);
     expect(a).not.toEqual(b);
   });
 });

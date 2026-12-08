@@ -61,11 +61,14 @@ function setup() {
   return { character, configure, storage };
 }
 
-function advance(sim: BattleSimulator, ms: number): BattleEvent[] {
+/** 推進固定步進。設定停止事件時，處理完該步便回傳已收集的事件。 */
+function advance(sim: BattleSimulator, ms: number, stopOn?: BattleEvent['type']): BattleEvent[] {
   const events: BattleEvent[] = [];
   for (let elapsed = 0; elapsed < ms; elapsed += 50) {
     sim.step(Math.min(ms - elapsed, 50), idle);
-    events.push(...sim.drainEvents());
+    const stepEvents = sim.drainEvents();
+    events.push(...stepEvents);
+    if (stopOn && stepEvents.some(({ type }) => type === stopOn)) break;
   }
   return events;
 }
@@ -151,7 +154,7 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     expect(configure('prontera')?.expandedContent).toBe(false);
   });
 
-  it('排在獸人村之後，要求擊敗獸人英雄與 GS 1800，10 隻新增怪物屬性／遠程機制、素材與四語系齊全', async () => {
+  it('排在獸人村之後，驗證解鎖門檻、怪物屬性、遠程機制及素材', () => {
     const { character, configure, storage } = setup();
     storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
 
@@ -186,8 +189,9 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     expect(getMonster('gazeti')?.ranged).toMatchObject({ range: 380, fx: 'fx_hydra_atk' });
     expect(resolveManifestMapUrl({ maps: {} } as never, 'xmas')).toBe('assets/../expansion/maps/xmas/map.json');
     expect(resolveStageBannerUrl('toy_factory')).toBe('assets/../expansion/stages/xmas.jpg');
+  });
 
-    // 四種語系（zh-TW / en / es / ja）皆完整顯示關卡、怪物與 7 招頭目招式名稱
+  it.each(['zh-TW', 'en', 'es', 'ja'] as const)('在 %s 顯示關卡、怪物與頭目招式', async (locale) => {
     TestBed.resetTestingModule();
     const i18n = TestBed.inject(TranslateService);
     const keys = [
@@ -199,29 +203,29 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
       'Ventisca', 'Nova gélida', 'Corte vendaval', 'Carga de ventisca',
       'Lanza de hielo', 'Estallido glacial', 'Salto glacial',
     ] as const;
-    for (const locale of ['zh-TW', 'en', 'es', 'ja'] as const) {
-      await i18n.setLocale(locale);
-      if (locale === 'zh-TW') {
-        expect(i18n.translate('Fábrica de juguetes')).toBe('玩具工廠');
-        expect(i18n.translate('Lutie')).toBe('薑餅城');
-        expect(i18n.translate('Stormy Knight')).toBe('冰暴騎士');
-        expect(i18n.translate('Garm')).toBe('卡崙');
-        expect(i18n.translate('Garm Baby')).toBe('卡崙寶寶');
-        expect(i18n.translate('Ventisca')).toBe('暴風雪');
-        expect(i18n.translate('Nova gélida')).toBe('冰凍新星');
-        expect(i18n.translate('Corte vendaval')).toBe('烈風斬');
-        expect(i18n.translate('Carga de ventisca')).toBe('寒風突擊');
-        expect(i18n.translate('Lanza de hielo')).toBe('冰箭連發');
-        expect(i18n.translate('Estallido glacial')).toBe('寒霜衝擊');
-        expect(i18n.translate('Salto glacial')).toBe('冰狼撲擊');
-      } else if (locale !== 'es') {
-        for (const key of keys) {
-          expect(i18n.translate(key).length).toBeGreaterThan(0);
-        }
-        expect(i18n.translate('Fábrica de juguetes')).not.toBe('Fábrica de juguetes');
-        expect(i18n.translate('Nova gélida')).not.toBe('Nova gélida');
-        expect(i18n.translate('Salto glacial')).not.toBe('Salto glacial');
+    await i18n.setLocale(locale);
+    if (locale === 'zh-TW') {
+      expect(i18n.translate('Fábrica de juguetes')).toBe('玩具工廠');
+      expect(i18n.translate('Lutie')).toBe('薑餅城');
+      expect(i18n.translate('Stormy Knight')).toBe('冰暴騎士');
+      expect(i18n.translate('Garm')).toBe('卡崙');
+      expect(i18n.translate('Garm Baby')).toBe('卡崙寶寶');
+      expect(i18n.translate('Ventisca')).toBe('暴風雪');
+      expect(i18n.translate('Nova gélida')).toBe('冰凍新星');
+      expect(i18n.translate('Corte vendaval')).toBe('烈風斬');
+      expect(i18n.translate('Carga de ventisca')).toBe('寒風突擊');
+      expect(i18n.translate('Lanza de hielo')).toBe('冰箭連發');
+      expect(i18n.translate('Estallido glacial')).toBe('寒霜衝擊');
+      expect(i18n.translate('Salto glacial')).toBe('冰狼撲擊');
+    } else if (locale === 'es') {
+      expect(i18n.translate('Fábrica de juguetes')).toBe('Fábrica de juguetes');
+    } else {
+      for (const key of keys) {
+        expect(i18n.translate(key).length).toBeGreaterThan(0);
       }
+      expect(i18n.translate('Fábrica de juguetes')).not.toBe('Fábrica de juguetes');
+      expect(i18n.translate('Nova gélida')).not.toBe('Nova gélida');
+      expect(i18n.translate('Salto glacial')).not.toBe('Salto glacial');
     }
   });
 
@@ -281,7 +285,7 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
       ...sim.toSnapshot(0),
       player: { x: hatii.x - 160, y: hatii.y },
     }))!, config);
-    const hatiiCasts = advance(sim, 6000).filter((e) => e.type === 'boss_cast');
+    const hatiiCasts = advance(sim, 6000, 'boss_cast').filter((e) => e.type === 'boss_cast');
     expect(hatiiCasts).toContainEqual(expect.objectContaining({
       type: 'boss_cast',
       nameKey: expect.stringMatching(/Lanza de hielo|Estallido glacial|Salto glacial/u),
@@ -299,7 +303,7 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
       ...sim.toSnapshot(0),
       player: { x: boss.x - 150, y: boss.y },
     }))!, config);
-    const knightCasts = advance(sim, 6000).filter((e) => e.type === 'boss_cast');
+    const knightCasts = advance(sim, 6000, 'boss_cast').filter((e) => e.type === 'boss_cast');
     expect(knightCasts).toContainEqual(expect.objectContaining({
       type: 'boss_cast',
       nameKey: expect.stringMatching(/Ventisca|Nova gélida|Corte vendaval|Carga de ventisca/u),
@@ -316,7 +320,7 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     expect(resumed.fromSnapshot(saved, config).monsters).toContainEqual(expect.objectContaining({
       defId: 'stormy_knight', hp: 1, maxHp: 5_510_000, damage: 154,
     }));
-    expect(advance(resumed, 20_000)).toContainEqual({ type: 'battle_end', victory: true });
+    expect(advance(resumed, 20_000, 'battle_end')).toContainEqual({ type: 'battle_end', victory: true });
     const summary = resumed.getState().summary!;
     expect(summary).toMatchObject({ stageId, victory: true, mvpsDefeated: ['stormy_knight'] });
 
