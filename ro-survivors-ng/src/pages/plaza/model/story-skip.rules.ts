@@ -10,9 +10,9 @@ import {
   normalizeCharacter,
   settleCharacterRun,
   type Character,
-  type CharacterJobId,
   type CharacterV1,
 } from '@entities/character';
+import type { JobId } from '@entities/job';
 import { getSpecialStageById, getStageById } from '@entities/stage';
 
 export type SkippableStoryId = 'sunken_story' | 'prt_castle';
@@ -82,7 +82,7 @@ export function canSkipStory(
 export function settleStorySkip(
   character: Character,
   storyId: SkippableStoryId,
-  promotion?: CharacterJobId,
+  promotion?: JobId,
 ): StorySkipSettlement {
   const normalized = normalizeCharacter(character);
   const stageDef = getStageById(storyId) ?? getSpecialStageById(storyId);

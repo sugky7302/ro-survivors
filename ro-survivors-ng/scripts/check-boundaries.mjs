@@ -27,6 +27,13 @@ function boundaryFor(file) {
     return { file: normalized, layer, rank: LAYERS.indexOf(layer), slice, publicApi: slice ? `src/${layer}/${slice}/index.ts` : null };
 }
 
+/** 允許指定實體只從相對應的公開介面引用共用職業識別碼。 */
+function isJobIdCrossReference(from, to) {
+    return from.layer === 'entities' &&
+        ['achievement', 'character', 'item', 'jewel', 'skill', 'stage', 'talent'].includes(from.slice) &&
+        to.file === `src/entities/job/@x/${from.slice}.ts`;
+}
+
 /** 驗證資料中的依賴圖。此函式不讀取檔案系統。 */
 export function validateGraph(graph) {
     const files = [...new Set((graph.files ?? []).map(normalizeFile))].sort();
@@ -60,11 +67,12 @@ export function validateGraph(graph) {
         if (from.rank < to.rank) {
             add({ code: 'UPWARD_IMPORT', ...location, message: `${from.layer} 層不可引用較高的 ${to.layer} 層。` });
         }
-        if (from.layer === to.layer && SLICED_LAYERS.has(from.layer) && from.slice !== to.slice) {
+        const jobIdCrossReference = isJobIdCrossReference(from, to);
+        if (!jobIdCrossReference && from.layer === to.layer && SLICED_LAYERS.has(from.layer) && from.slice !== to.slice) {
             add({ code: 'CROSS_SLICE_IMPORT', ...location, message: `同層 Slice 不可互相引用：${from.slice} → ${to.slice}。請由較高層組合。` });
         }
         const sameSlice = from.layer === to.layer && from.slice === to.slice;
-        if (to.publicApi && !sameSlice && edge.to !== to.publicApi) {
+        if (to.publicApi && !sameSlice && !jobIdCrossReference && edge.to !== to.publicApi) {
             add({ code: 'PRIVATE_IMPORT', ...location, message: `跨 Slice 引用必須通過公開介面 ${to.publicApi}。` });
         }
     }

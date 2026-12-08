@@ -13,11 +13,11 @@ export {
   expiredDailyBackups,
   shouldWriteBackup,
 } from './model/backup.rules';
-export type {
-  AutoBackupState,
+export {
+  type AutoBackupState,
   AutoBackupStatus,
-  BackupDirectoryHandlePort,
-  BackupFileHandlePort,
-  BackupHandleStorePort,
-  DirectoryPickerPort,
+  type BackupDirectoryHandlePort,
+  type BackupFileHandlePort,
+  type BackupHandleStorePort,
+  type DirectoryPickerPort,
 } from './model/backup.types';

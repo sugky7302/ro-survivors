@@ -1,9 +1,10 @@
+import { SkillKind } from '../model/skill';
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input } from '@angular/core';
 import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { placeRoTooltip } from '@shared/ui';
 import { SKILL_TAG_LABEL_KEYS, SKILL_TYPE_WIKI_META } from '../model/data/skill-wiki-meta.data';
-import { getSkill } from '../model/skill-rules';
+import { getSkill, getSkillTags } from '../model/skill-rules';
 import { baseSkillTooltipRows, skillTooltipDescription, type SkillTooltipData } from '../model/skill-tooltip';
 
 /** 原作主檔 o4 / e4 與天賦計算器 ms / A 的技能提示。 */
@@ -110,14 +111,14 @@ export class SkillTooltipComponent {
 
   protected readonly description = computed(() => this.data().descriptionKey || skillTooltipDescription(this.data().id));
   protected readonly tags = computed(() => {
-    const tags = (this.data().tags ?? this.skill()?.tags ?? []).map((tag) => SKILL_TAG_LABEL_KEYS[tag]);
+    const tags = (this.data().tags ?? getSkillTags(this.data().id)).map((tag) => SKILL_TAG_LABEL_KEYS[tag]);
     return this.data().id.startsWith('atk_') ? [...tags, 'Ataque básico'] : tags;
   });
   protected readonly subtitle = computed(() => {
     const data = this.data();
     const skill = this.skill();
     const type = SKILL_TYPE_WIKI_META.find((row) => row.type === (data.type ?? skill?.type))?.labelKey;
-    const category = data.id.startsWith('atk_') ? 'Ataque básico' : skill?.kind === 'passive' ? 'Pasiva' : type ?? 'Activa';
+    const category = data.id.startsWith('atk_') ? 'Ataque básico' : skill?.kind === SkillKind.Passive ? 'Pasiva' : type ?? 'Activa';
     return [this.i18n.translate(category),
       data.id.startsWith('atk_') && type ? this.i18n.translate(type) : '',
       this.i18n.translate('Nv {n}', { n: data.level ?? 1 })].filter(Boolean).join(' · ');

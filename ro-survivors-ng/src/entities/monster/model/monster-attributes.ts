@@ -1,42 +1,58 @@
 /** RO 十大屬性識別碼（與原作 main-B5fPZH1M.js `_u` 一致）。 */
-export const MONSTER_ELEMENTS = [
-  'neutral',
-  'water',
-  'earth',
-  'fire',
-  'wind',
-  'poison',
-  'holy',
-  'shadow',
-  'ghost',
-  'undead',
-] as const;
+export const MonsterElement = {
+  Neutral: 'neutral',
+  Water: 'water',
+  Earth: 'earth',
+  Fire: 'fire',
+  Wind: 'wind',
+  Poison: 'poison',
+  Holy: 'holy',
+  Shadow: 'shadow',
+  Ghost: 'ghost',
+  Undead: 'undead',
+} as const;
 
-export type MonsterElement = (typeof MONSTER_ELEMENTS)[number];
+/** 依原作順序列出所有識別碼。 */
+export const MONSTER_ELEMENTS = Object.values(MonsterElement);
+
+/** 由 MonsterElement 常數取得可用值。 */
+export type MonsterElement = (typeof MonsterElement)[keyof typeof MonsterElement];
 
 /** RO 防禦屬性等級（1–4）。 */
 export const ELEMENT_LEVELS = [1, 2, 3, 4] as const;
 export type ElementLevel = (typeof ELEMENT_LEVELS)[number];
 
 /** RO 十大種族識別碼（與原作 main-B5fPZH1M.js `e8` 一致）。 */
-export const MONSTER_RACES = [
-  'formless',
-  'undead',
-  'brute',
-  'plant',
-  'insect',
-  'fish',
-  'demon',
-  'demihuman',
-  'angel',
-  'dragon',
-] as const;
+export const MonsterRace = {
+  Formless: 'formless',
+  Undead: 'undead',
+  Brute: 'brute',
+  Plant: 'plant',
+  Insect: 'insect',
+  Fish: 'fish',
+  Demon: 'demon',
+  Demihuman: 'demihuman',
+  Angel: 'angel',
+  Dragon: 'dragon',
+} as const;
 
-export type MonsterRace = (typeof MONSTER_RACES)[number];
+/** 依原作順序列出所有識別碼。 */
+export const MONSTER_RACES = Object.values(MonsterRace);
+
+/** 由 MonsterRace 常數取得可用值。 */
+export type MonsterRace = (typeof MonsterRace)[keyof typeof MonsterRace];
 
 /** RO 三種體型識別碼（與原作 main-B5fPZH1M.js `t8` 一致）。 */
-export const MONSTER_SIZES = ['small', 'medium', 'large'] as const;
-export type MonsterSize = (typeof MONSTER_SIZES)[number];
+export const MonsterSize = {
+  Small: 'small',
+  Medium: 'medium',
+  Large: 'large',
+} as const;
+
+/** 依原作順序列出所有識別碼。 */
+export const MONSTER_SIZES = Object.values(MonsterSize);
+/** 由 MonsterSize 常數取得可用值。 */
+export type MonsterSize = (typeof MonsterSize)[keyof typeof MonsterSize];
 
 /** 怪物的屬性、種族、體型與來源紀錄（獨立於原作 `MonsterDef`，作為全專案唯一資料來源）。 */
 export interface MonsterAttributes {

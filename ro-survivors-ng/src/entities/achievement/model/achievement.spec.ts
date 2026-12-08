@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_PERKS, achievementPoints, activeAchievementPerks,
   buyAchievementPerk, completedAchievements, markAchievementsSeen, measureAchievement, normalizeAchievements,
-  settleAchievementRun, unlockAchievementDye, unseenAchievements,
+  settleAchievementRun, unlockAchievementDye, unseenAchievements, type AchievementCharacter, type AchievementRun,
 } from '../index';
 
 describe('成就規則', () => {
@@ -18,7 +18,7 @@ describe('成就規則', () => {
   });
 
   it('從舊角色補齊進度，保留既有總數並排除 dev', () => {
-    const character = {
+    const character: AchievementCharacter = {
       id: 'char-1', job: 'swordsman', level: 12, jobLevel: 9, promotion: 'knight',
       record: { totalKills: 20, runs: 1, wins: 1 }, stagesCleared: ['prontera'], mvpsDefeated: ['mastering'],
     };
@@ -29,7 +29,7 @@ describe('成就規則', () => {
 
   it('只計算一般結算，且首領擊殺採用既有計數', () => {
     const progress = normalizeAchievements();
-    const run = { characterId: 'char-1', job: 'mage', kills: 12, win: true, killsBy: { eclipse: 2 }, mvps: ['eclipse', 'toad'] };
+    const run: AchievementRun = { characterId: 'char-1', job: 'mage', kills: 12, win: true, killsBy: { eclipse: 2 }, mvps: ['eclipse', 'toad'] };
     expect(settleAchievementRun(progress, { ...run, skipped: true })).toBe(progress);
     expect(settleAchievementRun(progress, { ...run, characterId: 'dev' })).toBe(progress);
     const settled = settleAchievementRun(progress, run);

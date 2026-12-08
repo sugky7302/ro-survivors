@@ -39,7 +39,14 @@ export interface TowerFloorSpec {
   pointReward: number;
 }
 
-export type TowerKillKind = 'mob' | 'mini' | 'mvp';
+/** 塔內計算擊殺分數的敵人種類。 */
+export const TowerKillKind = {
+  Mob: 'mob',
+  Mini: 'mini',
+  Mvp: 'mvp',
+} as const;
+/** 由 TowerKillKind 常數取得可用值。 */
+export type TowerKillKind = (typeof TowerKillKind)[keyof typeof TowerKillKind];
 
 export interface TowerUpgrade {
   id: string;

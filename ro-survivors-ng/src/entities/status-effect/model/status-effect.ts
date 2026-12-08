@@ -18,39 +18,63 @@ export const EXPANDED_STATUS_IDS = [
 export type ExpandedStatusId = (typeof EXPANDED_STATUS_IDS)[number];
 
 /** 異常狀態作用方向：區分「玩家對怪物」與「怪物對玩家」。 */
-export type StatusDirection = 'player_to_monster' | 'monster_to_player';
+export const StatusDirection = {
+  PlayerToMonster: 'player_to_monster',
+  MonsterToPlayer: 'monster_to_player',
+} as const;
+/** 由 StatusDirection 常數取得可用值。 */
+export type StatusDirection = (typeof StatusDirection)[keyof typeof StatusDirection];
 
 /** 異常狀態效果大類。 */
-export type StatusEffectCategory = 'hard_cc' | 'control' | 'debuff' | 'dot';
+export const StatusEffectCategory = {
+  HardCc: 'hard_cc',
+  Control: 'control',
+  Debuff: 'debuff',
+  Dot: 'dot',
+} as const;
+/** 由 StatusEffectCategory 常數取得可用值。 */
+export type StatusEffectCategory = (typeof StatusEffectCategory)[keyof typeof StatusEffectCategory];
 
 /** 與 `@entities/monster` `MonsterElement` 結構相容的十大屬性。 */
-export type StatusTargetElement =
-  | 'neutral'
-  | 'water'
-  | 'earth'
-  | 'fire'
-  | 'wind'
-  | 'poison'
-  | 'holy'
-  | 'shadow'
-  | 'ghost'
-  | 'undead';
+export const StatusTargetElement = {
+  Neutral: 'neutral',
+  Water: 'water',
+  Earth: 'earth',
+  Fire: 'fire',
+  Wind: 'wind',
+  Poison: 'poison',
+  Holy: 'holy',
+  Shadow: 'shadow',
+  Ghost: 'ghost',
+  Undead: 'undead',
+} as const;
+/** 由 StatusTargetElement 常數取得可用值。 */
+export type StatusTargetElement = (typeof StatusTargetElement)[keyof typeof StatusTargetElement];
 
 /** 與 `@entities/monster` `MonsterRace` 結構相容的十大種族。 */
-export type StatusTargetRace =
-  | 'formless'
-  | 'undead'
-  | 'brute'
-  | 'plant'
-  | 'insect'
-  | 'fish'
-  | 'demon'
-  | 'demihuman'
-  | 'angel'
-  | 'dragon';
+export const StatusTargetRace = {
+  Formless: 'formless',
+  Undead: 'undead',
+  Brute: 'brute',
+  Plant: 'plant',
+  Insect: 'insect',
+  Fish: 'fish',
+  Demon: 'demon',
+  Demihuman: 'demihuman',
+  Angel: 'angel',
+  Dragon: 'dragon',
+} as const;
+/** 由 StatusTargetRace 常數取得可用值。 */
+export type StatusTargetRace = (typeof StatusTargetRace)[keyof typeof StatusTargetRace];
 
 /** 與 `@entities/monster` `MonsterTier` 結構相容的怪物階級。 */
-export type StatusTargetTier = 'normal' | 'mini' | 'mvp';
+export const StatusTargetTier = {
+  Normal: 'normal',
+  Mini: 'mini',
+  Mvp: 'mvp',
+} as const;
+/** 由 StatusTargetTier 常數取得可用值。 */
+export type StatusTargetTier = (typeof StatusTargetTier)[keyof typeof StatusTargetTier];
 
 /**
  * 抗性計算權重：每一點素質對應的抗性分（滿 100 分即 100% 抗性）。
@@ -168,12 +192,16 @@ export interface ActiveStatusInstance {
   readonly stacks: number;
 }
 
-export type StatusImmunityReason =
-  | 'status_immune'
-  | 'explicit'
-  | 'boss_tier'
-  | 'element'
-  | 'race';
+/** 狀態免疫的判定來源。 */
+export const StatusImmunityReason = {
+  StatusImmune: 'status_immune',
+  Explicit: 'explicit',
+  BossTier: 'boss_tier',
+  Element: 'element',
+  Race: 'race',
+} as const;
+/** 由 StatusImmunityReason 常數取得可用值。 */
+export type StatusImmunityReason = (typeof StatusImmunityReason)[keyof typeof StatusImmunityReason];
 
 export interface StatusImmunityResult {
   readonly immune: boolean;
@@ -196,12 +224,16 @@ export interface StatusApplicationParams {
   readonly rng?: () => number;
 }
 
-export type StatusRejectionReason =
-  | 'disabled'
-  | 'direction_not_expanded'
-  | 'immune'
-  | 'resisted'
-  | 'zero_duration';
+/** 戰鬥拒絕套用狀態的原因。 */
+export const StatusRejectionReason = {
+  Disabled: 'disabled',
+  DirectionNotExpanded: 'direction_not_expanded',
+  Immune: 'immune',
+  Resisted: 'resisted',
+  ZeroDuration: 'zero_duration',
+} as const;
+/** 由 StatusRejectionReason 常數取得可用值。 */
+export type StatusRejectionReason = (typeof StatusRejectionReason)[keyof typeof StatusRejectionReason];
 
 export interface StatusApplicationResult {
   readonly applied: boolean;

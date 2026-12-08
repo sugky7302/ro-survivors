@@ -12,4 +12,4 @@ export {
   changePetTraining, EMPTY_PET_TRAINING, petFetchStats, petFollowPosition, petSignature,
   petTrainingOffer, petTrainingRefund, readPetTraining, type PetTrainingOffer,
 } from './model/pet-training';
-export type { PetTraining, PetTrainingChoice, PetTrainingId } from './model/pet-training-config';
+export { PetSignatureKind, type PetTraining, type PetTrainingChoice, type PetTrainingId } from './model/pet-training-config';

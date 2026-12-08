@@ -25,14 +25,15 @@ import {
   isRelicItem,
   isTwoHandedWeapon,
 } from './equipment.rules';
-import type {
-  ComputedItemBaseStats,
-  EquipmentDefinition,
-  GearInstance,
-  ItemTier,
-  RefineAttemptResult,
-  RefineKind,
-  RefineOreId,
+import {
+  GearSlotKind,
+  type ComputedItemBaseStats,
+  type EquipmentDefinition,
+  type GearInstance,
+  type ItemTier,
+  type RefineAttemptResult,
+  type RefineKind,
+  type RefineOreId,
 } from './types';
 
 /**
@@ -43,13 +44,13 @@ export function getRefineKind(def: EquipmentDefinition | undefined): RefineKind 
   if (
     !def ||
     def.starter ||
-    def.slot === 'acc' ||
-    def.slot === 'head_mid' ||
-    def.slot === 'head_low'
+    def.slot === GearSlotKind.Acc ||
+    def.slot === GearSlotKind.HeadMid ||
+    def.slot === GearSlotKind.HeadLow
   ) {
     return null;
   }
-  return def.slot === 'weapon' ? 'weapon' : 'armor';
+  return def.slot === GearSlotKind.Weapon ? 'weapon' : 'armor';
 }
 
 /** 檢查裝備實例目前是否仍可繼續精煉 */
@@ -134,7 +135,7 @@ export function computeRawBaseStats(
   );
   const tierDef = getTierDefinition(effectiveTier);
 
-  if (def.slot !== 'weapon') {
+  if (def.slot !== GearSlotKind.Weapon) {
     const slotDef = SLOT_BASE_DEF[def.slot] ?? 0;
     return { atk: 0, matk: 0, def: slotDef * tierDef.mult };
   }

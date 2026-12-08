@@ -3,7 +3,7 @@ import {
   type PetId,
 } from '@entities/pet';
 
-import type { BattleMapBounds, BattlePetState } from './battle-state';
+import { BattlePickupKind, type BattleMapBounds, type BattlePetState } from './battle-state';
 import type { RuntimePickup } from './loot-system';
 import { hasWalkableLine, sweepGroundMotion } from './nearest-walkable';
 
@@ -102,7 +102,7 @@ function findPickup(pet: RuntimeBattlePet, host: BattlePetHost): RuntimePickup |
   let bestDistance = Infinity;
   for (const candidate of host.pickups) {
     if (candidate.dead || candidate.magnetizing || candidate.vacuum || !['gem', 'zeny'].includes(candidate.kind)) continue;
-    const range = preference === 'gem' && candidate.kind === 'gem' ? searchRadius * 2 : searchRadius;
+    const range = preference === 'gem' && candidate.kind === BattlePickupKind.Gem ? searchRadius * 2 : searchRadius;
     const distance = Math.hypot(candidate.x - host.x, candidate.y - (host.y - 20));
     if (distance <= host.pickupRadius || distance > range) continue;
     const transportDistance = Math.hypot(candidate.x - pet.x, candidate.y - pet.y);
@@ -133,7 +133,7 @@ export function updateBattlePet(pet: RuntimeBattlePet, host: BattlePetHost): voi
     if (homeReached && closeToPlayer) {
       pet.cargo = undefined;
       cargo.dead = true;
-      if (cargo.kind === 'zeny' && pet.options.preference === 'zeny') cargo.value *= 1.1;
+      if (cargo.kind === BattlePickupKind.Zeny && pet.options.preference === 'zeny') cargo.value *= 1.1;
       host.collect(cargo);
       pet.nextSearchMs = host.now + pet.options.restMs;
     }

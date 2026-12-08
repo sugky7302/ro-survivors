@@ -15,7 +15,7 @@ import {
 import type { AccountStash } from '@entities/account-stash';
 import type { Character } from '@entities/character';
 import { getEquipmentById } from '@entities/item';
-import { getJob, type JobId } from '@entities/job';
+import { getJob, JobId } from '@entities/job';
 import {
   SPEC_RESET_KAFRA_COST,
   TALENT_JOB_META,
@@ -157,12 +157,12 @@ export class TalentsTabComponent {
 
   readonly allocateTalent = output<string>();
   readonly deallocateTalent = output<string>();
-  readonly resetTalents = output<string>();
+  readonly resetTalents = output<JobId>();
   readonly resetSpec = output<void>();
   readonly chooseSpec = output<number>();
 
   readonly specResetCost = SPEC_RESET_KAFRA_COST;
-  readonly activeJobId = signal<string>('swordsman');
+  readonly activeJobId = signal<JobId>(JobId.Swordsman);
 
   readonly currentJob = computed(() => this.character().promotion ?? this.character().job);
   readonly lineageJobs = computed(() => getJobLineage(this.currentJob()));
@@ -199,22 +199,22 @@ export class TalentsTabComponent {
 
   readonly hasShield = computed<boolean>(() => Boolean(this.character().equipped['shield']));
 
-  remainingFor(jobId: string): number {
+  remainingFor(jobId: JobId): number {
     const char = this.character();
     return getRemainingTalentPoints(this.currentJob(), char.jobLevel, char.talents, jobId);
   }
 
-  budgetFor(jobId: string): number {
+  budgetFor(jobId: JobId): number {
     const char = this.character();
     return getTalentPointsBudget(this.currentJob(), char.jobLevel, jobId);
   }
 
-  spentFor(jobId: string): number {
+  spentFor(jobId: JobId): number {
     return getTotalSpentPoints(this.character().talents, jobId);
   }
 
-  jobLabel(jobId: string): string {
-    const job = getJob(jobId as JobId);
+  jobLabel(jobId: JobId): string {
+    const job = getJob(jobId);
     return (this.character().look.gender === 'f' ? job?.nameF : undefined) ?? job?.name ?? jobId;
   }
 }

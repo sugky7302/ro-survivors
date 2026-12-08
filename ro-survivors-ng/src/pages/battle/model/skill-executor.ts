@@ -22,8 +22,10 @@ import {
   skillPrimaryCount,
   skillTooltipStatsRows,
   ZERO_COUNT_SKILLS,
+  SkillCountUnit,
+  SkillTag,
+  SkillType,
   type ActiveSkillSpec,
-  type SkillCountUnit,
   type SkillHitFlags,
 } from '@entities/skill';
 
@@ -73,8 +75,7 @@ import {
   scheduleJudex,
   startStampede,
 } from './skill-deity-effects';
-import type { ClusterSpot } from './cluster-targeting';
-import { findClusterSpot } from './cluster-targeting';
+import { findClusterSpot, type ClusterSpot } from './cluster-targeting';
 import type { RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
 
 export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
@@ -255,7 +256,7 @@ export function skillTooltipStats(
     castSeconds,
     detail: skillTooltipStatsRows(spec, {
       rank,
-      count: mods.countBonus + (spec.type === 'projectile' ? stats.extraProjectiles : 0),
+      count: mods.countBonus + (spec.type === SkillType.Projectile ? stats.extraProjectiles : 0),
       targets: mods.targetsBonus,
       area: spec.aspects.includes('area') ? mods.areaFactor * stats.areaMult - 1 : 0,
       areaCapped: slot.mods.area >= UPGRADE_ASPECT_SPECS.area.max - 1e-9,
@@ -263,8 +264,8 @@ export function skillTooltipStats(
       reach: spec.aspects.includes('reach')
         ? spec.range ? (spec.range * reach + 30) / (spec.range + 30) - 1 : reach - 1
         : 0,
-      pierce: spec.type === 'projectile' ? Math.min(1, Math.max(0, stats.pierceChance + mods.pierceBonus)) : 0,
-      speed: (1 + mods.speedBonus) * (spec.type === 'projectile' ? stats.projSpeedMult : 1) - 1,
+      pierce: spec.type === SkillType.Projectile ? Math.min(1, Math.max(0, stats.pierceChance + mods.pierceBonus)) : 0,
+      speed: (1 + mods.speedBonus) * (spec.type === SkillType.Projectile ? stats.projSpeedMult : 1) - 1,
       duration: mods.durationFactor - 1,
     }),
     effects: (spec.effects ?? []).map((effect) => ({
@@ -351,7 +352,7 @@ export function getSkillCountCardsRemaining(slot: Pick<RuntimeSkillSlot, 'id' | 
 
   const unit = getSkillCountUnit(slot.id);
   if (ZERO_COUNT_UNITS.has(unit)) return 0;
-  if (unit === 'objetivo') {
+  if (unit === SkillCountUnit.Target) {
     return Math.max(0, CARD_TARGET_CAP - usedCards);
   }
   if (PULSE_CAP_UNITS.has(unit)) {
@@ -1836,12 +1837,12 @@ function planSkillArea(
   const waveBaseRadius = referenceRange === undefined
     ? baseRadius * areaFactor * (greaterFan ? 1.35 : 1)
     : baseRadius * host.stats.reachMult * eff.reachFactor;
-  const ranged = splash !== undefined || spec.tags.includes('ranged_strike') || spec.tags.includes('ground');
+  const ranged = splash !== undefined || spec.tags.includes(SkillTag.RangedStrike) || spec.tags.includes(SkillTag.Ground);
   let x = center?.x ?? host.playerX;
   let y = center?.y ?? host.playerY;
   if (ranged) {
     const reach = (range ?? 360) * eff.reachFactor;
-    const target = center ?? host.findNearestEnemy(reach * (spec.tags.includes('melee') ? host.stats.reachMult : 1));
+    const target = center ?? host.findNearestEnemy(reach * (spec.tags.includes(SkillTag.Melee) ? host.stats.reachMult : 1));
     if (!target) return null;
     x = target.x;
     y = target.y;
@@ -1859,7 +1860,7 @@ function planSkillArea(
 function readCastingArea(
   slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost,
 ): BattleCastVisual['area'] | null {
-  if (spec.type !== 'aoe' && spec.type !== 'zone' && spec.type !== 'control') return undefined;
+  if (spec.type !== SkillType.Aoe && spec.type !== SkillType.Zone && spec.type !== SkillType.Control) return undefined;
   const effective = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, host.sharedSkillUpgrades?.(slot)?.up);
   const eff = usesMarketCry(slot, spec) && (host.readBuff?.('marketCry') ?? 0) > 0
     ? { ...effective, countBonus: effective.countBonus + 1 } : effective;
@@ -1874,7 +1875,7 @@ function readCastingArea(
       return target ? { x: target.x, y: target.y, radius: scaledSkillArea(spec.radius ?? 110, host, eff.areaFactor) } : null;
     }
   }
-  if (spec.type === 'zone') {
+  if (spec.type === SkillType.Zone) {
     const zone = planSkillZone(spec, host, eff);
     if (!zone) return null;
     const { target, radius, zoneCount } = zone;
@@ -1885,7 +1886,7 @@ function readCastingArea(
     }
     return { x: target.x, y: target.y, radius: coverage };
   }
-  if (spec.type === 'control') {
+  if (spec.type === SkillType.Control) {
     const radius = skillLevelValue(spec.id, 'radius', 1) ?? spec.radius ?? 200;
     return { ...self, radius: scaledSkillArea(radius, host, eff.areaFactor) };
   }
@@ -1941,7 +1942,7 @@ export function executeActiveSkill(
 
   // 2. 標準 8 種原型管線（支援 cone、slam、stagger、zoneSlow、danceReach、fervorCharges 等完整細節）
   switch (spec.type) {
-    case 'buff': {
+    case SkillType.Buff: {
       const firstEff = spec.effects?.[0];
       const dur = Math.round(10000 * eff.durationFactor);
       if (firstEff) {
@@ -1955,8 +1956,8 @@ export function executeActiveSkill(
       return true;
     }
 
-    case 'single': {
-      const baseRange = range ?? (spec.tags.includes('melee') ? 130 : 320);
+    case SkillType.Single: {
+      const baseRange = range ?? (spec.tags.includes(SkillTag.Melee) ? 130 : 320);
       const reach = baseRange * host.stats.reachMult * eff.reachFactor;
       const targetCount = skillPrimaryCount(spec, eff.targetsBonus + eff.countBonus);
       // 原作 arcane_shot 為 target:"cluster"：依敵群選落點，而非基本施放的最近敵人。
@@ -2066,7 +2067,7 @@ export function executeActiveSkill(
       return true;
     }
 
-    case 'aoe': {
+    case SkillType.Aoe: {
       const volleys = baseValue('volleys');
       if (volleys !== undefined) {
         const pulses = Math.max(1, volleys + eff.countBonus);
@@ -2188,7 +2189,7 @@ export function executeActiveSkill(
       return true;
     }
 
-    case 'control': {
+    case SkillType.Control: {
       const { x, y } = groundCast?.area ?? { x: host.playerX, y: host.playerY };
       const controlRadius = scaledSkillArea(radius ?? 200, host, eff.areaFactor);
       const targets = host.findEnemiesInRadius(x, y, controlRadius);
@@ -2237,7 +2238,7 @@ export function executeActiveSkill(
       return true;
     }
 
-    case 'projectile': {
+    case SkillType.Projectile: {
       const reach = (range ?? 420) * eff.reachFactor;
       if (spec.id === 'double_strafe' && deityRank > 0) {
         const targets = host.findNearestEnemies(Math.max(1, 1 + eff.targetsBonus), reach);
@@ -2297,7 +2298,7 @@ export function executeActiveSkill(
       return true;
     }
 
-    case 'multi': {
+    case SkillType.Multi: {
       const reach = (range ?? 420) * eff.reachFactor;
       const totalTargets = skillPrimaryCount(spec, eff.countBonus);
       const burst = skillBurstCount(spec, upgrades?.rank ?? slot.level);
@@ -2363,7 +2364,7 @@ export function executeActiveSkill(
       return true;
     }
 
-    case 'zone': {
+    case SkillType.Zone: {
       const zone = planSkillZone(spec, host, eff, groundCast?.area);
       if (!zone) return false;
       const { target, radius: zoneRadius, zoneCount } = zone;
@@ -2396,7 +2397,7 @@ export function executeActiveSkill(
       return true;
     }
 
-    case 'orbit': {
+    case SkillType.Orbit: {
       const isSight = spec.id === 'sight';
       const orbCount = skillPrimaryCount(spec, eff.countBonus);
       const orbitRadius = (radius ?? 90) * host.stats.areaMult * eff.areaFactor;
@@ -2514,7 +2515,7 @@ export function tickSkillSlot(
   const castSec = castTimeSeconds(castTime, spec.castKind, host.stats.dex, host.stats.castHaste);
   if (castSec > 0.02) {
     const range = initialCastReach(spec) * 1.2;
-    if (spec.type !== 'buff' && !host.findNearestEnemy(range)) {
+    if (spec.type !== SkillType.Buff && !host.findNearestEnemy(range)) {
       slot.cooldownMs = 150;
       return;
     }
@@ -2538,8 +2539,8 @@ export function tickSkillSlot(
 function initialCastReach(spec: ActiveSkillSpec): number {
   const range = skillLevelValue(spec.id, 'range', 1) ?? spec.range;
   if (range !== undefined) return range;
-  if (spec.type === 'zone' && spec.id !== 'signum_crucis') return 340;
-  if (spec.type === 'aoe' && (spec.tags.includes('ground') || spec.tags.includes('ranged_strike'))) return 360;
+  if (spec.type === SkillType.Zone && spec.id !== 'signum_crucis') return 340;
+  if (spec.type === SkillType.Aoe && (spec.tags.includes(SkillTag.Ground) || spec.tags.includes(SkillTag.RangedStrike))) return 360;
   return skillLevelValue(spec.id, 'radius', 1) ?? spec.radius ?? 400;
 }
 
@@ -2575,7 +2576,7 @@ function releaseSkill(
 
   if (usesMarketCry(slot, spec)) host.spendBuff?.('marketCry');
 
-  const canRepeat = spec.type !== 'buff' && spec.type !== 'orbit' && !spec.noRepeat;
+  const canRepeat = spec.type !== SkillType.Buff && spec.type !== SkillType.Orbit && !spec.noRepeat;
   const windWalk = canRepeat && !slot.isBasic && host.spendBuff?.('windWalk');
   if (canRepeat && (windWalk || host.rng() < host.stats.doubleChance)) {
     slot.echoDelayMs = Math.round(DOUBLE_CAST_ECHO_DELAY_SEC * 1000);
@@ -2586,7 +2587,7 @@ function releaseSkill(
 }
 
 function usesMarketCry(slot: RuntimeSkillSlot, spec: ActiveSkillSpec): boolean {
-  return !slot.isBasic && spec.type !== 'buff' && spec.type !== 'orbit' && spec.id !== 'zeny_rain';
+  return !slot.isBasic && spec.type !== SkillType.Buff && spec.type !== SkillType.Orbit && spec.id !== 'zeny_rain';
 }
 
 function startSkillCooldown(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost): void {

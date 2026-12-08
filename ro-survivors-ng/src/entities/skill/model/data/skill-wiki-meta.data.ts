@@ -5,7 +5,21 @@
 
 import type { SkillTag, SkillType } from '../skill';
 
-export type SkillUpgradeAspect = 'dmg' | 'cd' | 'area' | 'reach' | 'count' | 'targets' | 'pierce' | 'speed' | 'duration' | 'effect';
+/** 技能升級卡可強化的數值。 */
+export const SkillUpgradeAspect = {
+  Dmg: 'dmg',
+  Cd: 'cd',
+  Area: 'area',
+  Reach: 'reach',
+  Count: 'count',
+  Targets: 'targets',
+  Pierce: 'pierce',
+  Speed: 'speed',
+  Duration: 'duration',
+  Effect: 'effect',
+} as const;
+/** 由 SkillUpgradeAspect 常數取得可用值。 */
+export type SkillUpgradeAspect = (typeof SkillUpgradeAspect)[keyof typeof SkillUpgradeAspect];
 
 export interface SkillTypeWikiMeta {
   readonly type: SkillType;
@@ -25,31 +39,31 @@ export const SKILL_TYPE_WIKI_META: readonly SkillTypeWikiMeta[] = [
   { type: 'buff', labelKey: 'Buff', aspects: ['cd', 'duration'] },
 ] as const;
 
-/** 原作 `jJ`（主檔匯入為 `NE`）：技能標籤西文翻譯鍵。 */
+/** 原作 `jJ`（主檔匯入為 `NE`）：技能標籤的 skill 領域翻譯鍵。 */
 export const SKILL_TAG_LABEL_KEYS: Readonly<Record<SkillTag, string>> = {
-  melee: 'Cuerpo a cuerpo',
-  projectile: 'Proyectil',
-  ranged_strike: 'Golpe a distancia',
-  aura: 'Aura',
-  ground: 'Zona en el suelo',
-  orbit: 'Orbital',
-  buff: 'Buff',
-  single: 'Un objetivo',
-  multi: 'Varios objetivos',
-  area: 'Área',
-  pierce: 'Penetrante',
-  return: 'Retorno',
-  burst: 'Ráfaga',
-  persistent: 'Persistente',
-  physical: 'Física',
-  magic: 'Mágica',
-  neutral: 'Neutro',
-  fire: 'Fuego',
-  water: 'Agua',
-  wind: 'Viento',
-  earth: 'Tierra',
-  holy: 'Sagrado',
-  ghost: 'Fantasma',
+  melee: 'skill.tag.melee',
+  projectile: 'skill.tag.projectile',
+  ranged_strike: 'skill.tag.rangedStrike',
+  aura: 'skill.tag.aura',
+  ground: 'skill.tag.ground',
+  orbit: 'skill.tag.orbit',
+  buff: 'skill.tag.buff',
+  single: 'skill.tag.single',
+  multi: 'skill.tag.multi',
+  area: 'skill.tag.area',
+  pierce: 'skill.tag.pierce',
+  return: 'skill.tag.return',
+  burst: 'skill.tag.burst',
+  persistent: 'skill.tag.persistent',
+  physical: 'skill.tag.physical',
+  magic: 'skill.tag.magic',
+  neutral: 'skill.tag.neutral',
+  fire: 'skill.tag.fire',
+  water: 'skill.tag.water',
+  wind: 'skill.tag.wind',
+  earth: 'skill.tag.earth',
+  holy: 'skill.tag.holy',
+  ghost: 'skill.tag.ghost',
 };
 
 export type SkillWikiTargetInfo =

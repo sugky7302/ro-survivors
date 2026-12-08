@@ -3,8 +3,11 @@
  * 來源：build/soul_linker-JI7_ZzFw.js（Build 7e733d390）。
  * 識別名稱：`XT={<job>:["<skillId>",...]}`。
  */
+import type { JobId } from '@entities/job/@x/skill';
+
+/** 一轉職業所屬的技能池。 */
 export interface JobSkillPool {
-  readonly jobId: string;
+  readonly jobId: JobId;
   readonly skills: readonly string[];
 }
 

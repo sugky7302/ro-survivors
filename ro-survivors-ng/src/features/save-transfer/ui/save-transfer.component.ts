@@ -10,16 +10,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { getJob, jobTranslationKey } from '@entities/job';
+import { getJob, jobTranslationKey, JobId } from '@entities/job';
 import { EQUIPMENT_SLOTS, getEquipmentById } from '@entities/item';
 import type { CharacterV1 } from '@entities/character';
-import {
-  MAX_SAVE_BYTES,
-  SAVE_CHARACTERS_KEY,
-  saveV1Filename,
-  serializeSaveV1,
-} from '@entities/save-game';
-import type { SaveV1 } from '@entities/save-game';
+import { MAX_SAVE_BYTES, SAVE_CHARACTERS_KEY, saveV1Filename, serializeSaveV1, type SaveV1 } from '@entities/save-game';
 import { runSnapshotKey } from '@entities/run-session';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
@@ -129,7 +123,7 @@ export class SaveTransferComponent {
 
   /** 顯示匯出及匯入預覽的職業名稱。 */
   protected job(character: CharacterV1): string {
-    const job = getJob(character.promotion ?? (character.job === 'novice' ? 'swordsman' : character.job));
+    const job = getJob(character.promotion ?? (character.job === 'novice' ? JobId.Swordsman : character.job));
     return job ? this.i18n.t(jobTranslationKey(job)) : character.job;
   }
 

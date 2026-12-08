@@ -2,11 +2,11 @@ export { getRunItem, isBlessing, isElixir, isPotion, runItemsBySlot } from './mo
 export { chestCost } from './model/chest-cost';
 export { chestItemsByGroup } from './model/chest-item-descriptions';
 export { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from './model/data/expanded-run-items.data';
-export type {
-  ExpandedRunItemEffect,
+export {
+  type ExpandedRunItemEffect,
   ExpandedRunItemSlot,
-  ExpandedRunItemSpec,
+  type ExpandedRunItemSpec,
 } from './model/data/expanded-run-items.data';
-export type { RunItemDef, RunItemSlot } from './model/run-item';
+export { type RunItemDef, RunItemSlot } from './model/run-item';
 export { chestCardCopy, chestItemIcon } from './model/chest-item-copy';
 export { runItemTooltip, type RunItemTooltipSlot } from './model/run-item-tooltip';

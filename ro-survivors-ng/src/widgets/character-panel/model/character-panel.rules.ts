@@ -28,7 +28,8 @@ import {
   getRefineKind,
   getRefineSellRefund,
   isTwoHandedWeapon,
-  type EquipmentSlotId,
+  EquipmentSlotId,
+  GearSlotKind,
   type GearAffix,
   type ItemTier,
 } from '@entities/item';
@@ -38,6 +39,7 @@ import {
   getJewelValue,
   parseJewelKey,
   scoreJewelSlots,
+  JewelColor,
   type FixedJewelStatKey,
 } from '@entities/jewel';
 import { getJob, type JobId } from '@entities/job';
@@ -45,7 +47,7 @@ import { getJobLineage, getTalentById } from '@entities/talent';
 import type { DerivedCombatStats } from './character-panel.types';
 
 /** 檢查指定職業（含一轉血統）是否可穿戴該裝備 */
-export function canJobEquipItem(jobId: string, itemId: number): boolean {
+export function canJobEquipItem(jobId: JobId, itemId: number): boolean {
   const def = getEquipmentById(itemId);
   if (!def) return false;
   if (!def.jobs || def.jobs.length === 0) return true;
@@ -82,7 +84,7 @@ function powerCurve(atk: number, rank = 1): number {
 }
 
 /** 計算單件裝備含卡片與寶石的總裝備分數（對應 bundle Xo） */
-export function computeGearInstanceScore(gear: GearInstance, jobId: string): number {
+export function computeGearInstanceScore(gear: GearInstance, jobId: JobId): number {
   const def = getEquipmentById(gear.itemId);
   if (!def) return 0;
   const cardSum = scoreCardSlots(gear.cards, jobId);
@@ -204,7 +206,7 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
     for (const jewelKey of asJewelKeys(gear.jewels) ?? []) {
       if (!jewelKey) continue;
       const parsed = parseJewelKey(jewelKey);
-      if (!parsed || parsed.color === 'r' || parsed.color === 'y') continue;
+      if (!parsed || parsed.color === JewelColor.Ruby || parsed.color === JewelColor.Citrine) continue;
       const playerStat = JEWEL_FIXED_STAT_TO_PLAYER_STAT[parsed.what as FixedJewelStatKey];
       if (playerStat) {
         addEffect(playerStat, getJewelValue(parsed, jewelMult));
@@ -337,7 +339,7 @@ export function equipGearItem(
 
   let resolvedSlot: EquipmentSlotId | null = targetSlotId ?? null;
   if (!resolvedSlot) {
-    if (def.slot === 'acc') {
+    if (def.slot === GearSlotKind.Acc) {
       resolvedSlot = !character.equipped['acc1']
         ? 'acc1'
         : !character.equipped['acc2']
@@ -357,9 +359,9 @@ export function equipGearItem(
     if (v === uid) delete nextEquipped[k];
   }
 
-  if (resolvedSlot === 'weapon' && isTwoHandedWeapon(def)) {
+  if (resolvedSlot === EquipmentSlotId.Weapon && isTwoHandedWeapon(def)) {
     delete nextEquipped['shield'];
-  } else if (resolvedSlot === 'shield' && nextEquipped['weapon']) {
+  } else if (resolvedSlot === EquipmentSlotId.Shield && nextEquipped['weapon']) {
     const wep = stash.inventory.find((item) => item.uid === nextEquipped['weapon']);
     if (wep && isTwoHandedWeapon(getEquipmentById(wep.itemId))) {
       delete nextEquipped['weapon'];

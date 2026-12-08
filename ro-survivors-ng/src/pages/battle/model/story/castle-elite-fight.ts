@@ -3,7 +3,15 @@ import type { BattleBossAreaFx, BattleEvent } from '../battle-state';
 import { createMulberry32 } from '../deterministic-rng';
 import type { StoryPoint } from './story-data';
 
-export type EliteRole = 'paladin' | 'professor' | 'high_priest' | 'sniper';
+/** 城堡劇情中協助玩家的精銳角色。 */
+export const EliteRole = {
+  Paladin: 'paladin',
+  Professor: 'professor',
+  HighPriest: 'high_priest',
+  Sniper: 'sniper',
+} as const;
+/** 由 EliteRole 常數取得劇情角色識別碼。 */
+export type EliteRole = (typeof EliteRole)[keyof typeof EliteRole];
 type OrcKind = 'high_orc' | 'orc_warrior' | 'orc_lady';
 type ActorKind = EliteRole | OrcKind;
 type ActorAction = 'idle' | 'attack' | 'cast' | 'hurt' | 'die';
@@ -80,10 +88,10 @@ export class CastleEliteFight {
     private readonly emit: (event: BattleEvent) => void,
   ) {
     const highOrc = this.createActor('high_orc', 'high_orc', place(this.offset(-1.2, 3.8)));
-    const paladin = this.createActor('paladin', 'paladin', place(this.offset(-3.6, 5.6)));
-    const professor = this.createActor('professor', 'professor', place(this.offset(-5.5, 6.5)));
-    const priest = this.createActor('high_priest', 'high_priest', place(this.offset(2.5, 1.5)));
-    const sniper = this.createActor('sniper', 'sniper', place(this.offset(6, 7)));
+    const paladin = this.createActor('paladin', EliteRole.Paladin, place(this.offset(-3.6, 5.6)));
+    const professor = this.createActor('professor', EliteRole.Professor, place(this.offset(-5.5, 6.5)));
+    const priest = this.createActor('high_priest', EliteRole.HighPriest, place(this.offset(2.5, 1.5)));
+    const sniper = this.createActor('sniper', EliteRole.Sniper, place(this.offset(6, 7)));
     const guards = Array.from({ length: 6 }, (_, index) => {
       const angle = Math.PI * (1.15 + 0.7 * index / 5);
       const kind = index % 2 === 0 ? 'orc_warrior' : 'orc_lady';

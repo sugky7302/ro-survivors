@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { castTimeSeconds, initialStats, RUN_SKILL_SLOTS } from '@entities/character';
-import { getFirstJobs, getJob, getSecondJobs, type JobDef } from '@entities/job';
+import { getFirstJobs, getJob, getSecondJobs, JobId, type JobDef } from '@entities/job';
 import {
   CARD_PROJECTILE_CAP,
   CARD_TARGET_CAP,
   getJobSkillPool,
   getSkill,
   SKILL_TAG_LABEL_KEYS,
+  SkillCastMode,
+  SkillType,
   SKILL_TYPE_WIKI_META,
   SKILL_WIKI_DESC_KEYS,
   SKILL_WIKI_TARGET_INFO,
@@ -33,20 +35,20 @@ const ASPECT_LABEL_KEYS: Readonly<Record<SkillUpgradeAspect, string>> = {
 const FIRST_JOBS = getFirstJobs().filter(({ tier }) => tier !== 'extended');
 const SECOND_JOBS = FIRST_JOBS.flatMap((job) => getSecondJobs(job.id));
 
-/** 劍士技能的百科顯示資料取自原作 `PT` 與 `ET`。 */
-const SWORDSMAN_WIKI_META: Readonly<Partial<Record<string, Pick<SkillDef, 'type' | 'tags'>>>> = {
-  bash: { type: 'single', tags: ['melee', 'single', 'physical', 'neutral'] },
-  magnum: { type: 'aoe', tags: ['aura', 'area', 'melee', 'physical', 'fire'] },
-  sword_dance: { type: 'aoe', tags: ['aura', 'area', 'melee', 'physical', 'neutral'] },
-  shield_bash: { type: 'projectile', tags: ['melee', 'projectile', 'pierce', 'physical', 'neutral'] },
-  provoke: { type: 'control', tags: ['aura', 'area', 'neutral'] },
-  demoralizing_shout: { type: 'control', tags: ['aura', 'area', 'melee', 'physical', 'neutral'] },
-  endure: { type: 'buff', tags: ['buff'] },
-  hp_recovery: { type: 'buff', tags: ['buff'] },
+/** 劍士起始技能在原作百科中顯示的類型。 */
+const SWORDSMAN_WIKI_TYPES: Readonly<Partial<Record<string, SkillType>>> = {
+  bash: SkillType.Single,
+  magnum: SkillType.Aoe,
+  sword_dance: SkillType.Aoe,
+  shield_bash: SkillType.Projectile,
+  provoke: SkillType.Control,
+  demoralizing_shout: SkillType.Control,
+  endure: SkillType.Buff,
+  hp_recovery: SkillType.Buff,
 };
 
 interface SkillJobTab {
-  readonly key: string;
+  readonly key: JobId | 'dancer';
   readonly job: JobDef;
   readonly name: string;
   readonly icon: string;
@@ -82,7 +84,14 @@ export class WikiSkillsComponent {
   private readonly assets = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);
 
-  protected readonly selectedJobKey = signal<string>('swordsman');
+  private readonly tagsReady = signal(false);
+
+  /** 百科也能從標題畫面開啟，因此在技能頁載入對應的語系領域。 */
+  constructor() {
+    void this.i18n.preloadDomains(['skill']).then(() => this.tagsReady.set(true));
+  }
+
+  protected readonly selectedJobKey = signal<JobId | 'dancer'>(JobId.Swordsman);
   protected readonly jobTabs = buildJobTabs();
   protected readonly skillSlotArgs = { 0: RUN_SKILL_SLOTS[1], 1: RUN_SKILL_SLOTS[2] };
   protected readonly projectileTipArgs = { 0: CARD_PROJECTILE_CAP, 1: CARD_TARGET_CAP };
@@ -116,14 +125,15 @@ export class WikiSkillsComponent {
     return ids.flatMap((id) => {
       const skill = getSkill(id);
       if (!skill) return [];
-      const wikiMeta = SWORDSMAN_WIKI_META[id];
-      const type = skill.type ?? wikiMeta?.type;
+      const type = skill.type ?? SWORDSMAN_WIKI_TYPES[id];
       const typeLabel = type
         ? this.i18n.translate(SKILL_TYPE_WIKI_META.find((m) => m.type === type)?.labelKey ?? type)
         : '';
       const castLabel = this.formatCastLabel(skill, baseDex);
       const subtitle = castLabel ? (typeLabel ? `${typeLabel} · ${castLabel}` : castLabel) : typeLabel;
-      const tags = (skill.tags ?? wikiMeta?.tags ?? []).map((tag) => this.i18n.translate(SKILL_TAG_LABEL_KEYS[tag] ?? tag));
+      const tags = this.tagsReady()
+        ? skill.tags.map((tag) => this.i18n.translate(SKILL_TAG_LABEL_KEYS[tag]))
+        : [];
       const descKey = SKILL_WIKI_DESC_KEYS[skill.id] ?? skill.desc ?? '';
       const targetHtml = this.formatTargetHtml(skill.id);
       return [{ id: skill.id, name: skill.name, icon: skill.icon, subtitle, tags, descKey, targetHtml }];
@@ -136,7 +146,7 @@ export class WikiSkillsComponent {
 
   private formatCastLabel(skill: SkillDef, dex: number): string {
     if (!skill.cast) return '';
-    const baseCast = skill.cast.mode === 'area' ? 5 : 2;
+    const baseCast = skill.cast.mode === SkillCastMode.Area ? 5 : 2;
     const seconds = castTimeSeconds(baseCast, skill.cast.mode, dex, 0);
     if (seconds <= 0) return this.i18n.translate('Casteo instantáneo');
     const formatted = (Math.round(seconds * 10) / 10).toLocaleString(formatLocale(this.i18n.locale(), 'interface'));

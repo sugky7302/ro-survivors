@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { JOB_LEVEL_CAP } from '@entities/character';
-import { getFirstJobs, getJob, getSecondJobs, type JobDef } from '@entities/job';
+import { getFirstJobs, getJob, getSecondJobs, JobId, type JobDef } from '@entities/job';
 import { chestItemsByGroup } from '@entities/run-item';
 import { DEITY_WIKI_MAX_RANK, deityEffectTexts, getJobSkillPool, getSkill } from '@entities/skill';
 import { getJobTalents } from '@entities/talent';
@@ -22,9 +22,12 @@ function ownSkillIds(job: JobDef): readonly string[] {
   return [...new Set(getJobTalents(job.id).flatMap(({ learn }) => learn ? [learn] : []))];
 }
 
+/** 百科用女性詩人別名區分頁籤，沿用原職業 ID。 */
+type WikiJobKey = JobId | 'dancer';
+
 function jobCard(job: JobDef, gender: 'm' | 'f' = 'm') {
   const name = gender === 'f' ? job.nameF ?? job.name : job.name;
-  const key = gender === 'f' ? 'dancer' : job.id;
+  const key: WikiJobKey = gender === 'f' ? 'dancer' : job.id;
   const icon = job.rank === 2 ? 'job_' + key : getSkill(job.start)?.icon;
   const desc = gender === 'f'
     ? 'Con personaje chica. Danzas con látigo que te refuerzan y desconciertan a la horda. Comparte skills y árboles con el Bard.'
@@ -47,8 +50,8 @@ export class WikiJobsComponent {
 
   readonly section = input.required<'jobs' | 'deity'>();
   readonly leave = output<void>();
-  protected readonly selectedJob = signal<string>('swordsman');
-  protected readonly selectedDeityJob = signal<string>('swordsman');
+  protected readonly selectedJob = signal<WikiJobKey>(JobId.Swordsman);
+  protected readonly selectedDeityJob = signal<WikiJobKey>(JobId.Swordsman);
   protected readonly rank = signal(1);
   protected readonly rankSlider = { id: 'wk-deity-rank', labelKey: 'Rango', min: 1, max: DEITY_WIKI_MAX_RANK };
   protected readonly promotionArgs = { 0: JOB_LEVEL_CAP[1], 1: JOB_LEVEL_CAP[2] };

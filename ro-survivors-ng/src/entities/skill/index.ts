@@ -1,5 +1,5 @@
 export { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_TARGET_CAP } from './model/card-caps';
-export { effectValue, getJobSkillPool, getSkill, hasTag, skillLevelValue, skillsByKind } from './model/skill-rules';
+export { effectValue, getJobSkillPool, getSkill, getSkillTags, hasTag, skillLevelValue, skillsByKind } from './model/skill-rules';
 export { skillDamagePreview } from './model/skill-damage-preview';
 export { BOSS_SKILL_MULTIPLIERS, BOSS_SPECIAL_MULTIPLIERS } from './model/boss-skill-multipliers';
 export { DEITY_WIKI_MAX_RANK, deityEffectTexts } from './model/deity-effect-texts';
@@ -9,10 +9,10 @@ export {
   SKILL_WIKI_DESC_KEYS,
   SKILL_WIKI_TARGET_INFO,
   type SkillTypeWikiMeta,
-  type SkillUpgradeAspect,
+  SkillUpgradeAspect,
   type SkillWikiTargetInfo,
 } from './model/data/skill-wiki-meta.data';
-export type { SkillCast, SkillCastMode, SkillDef, SkillEffect, SkillKind, SkillTag, SkillType } from './model/skill';
+export { type SkillCast, SkillCastMode, type SkillDef, type SkillEffect, SkillKind, SkillTag, SkillType } from './model/skill';
 export type { JobSkillPool } from './model/data/skill-pools.data';
 export {
   baseSkillTooltipRows, formatSkillTooltipStats, skillTooltipDescription,
@@ -29,7 +29,7 @@ export {
   type SkillHitFlags,
 } from './model/data/skill-specs.data';
 export {
-  getSkillCountUnit, isMeleeBasicSkill, PROJECTILE_CAP_SKILLS, ZERO_COUNT_SKILLS, type SkillCountUnit,
+  getSkillCountUnit, isMeleeBasicSkill, PROJECTILE_CAP_SKILLS, ZERO_COUNT_SKILLS, SkillCountUnit,
 } from './model/skill-count-unit';
 export { skillBurstCount, skillPrimaryCount, skillTooltipStatsRows, type SkillTooltipStat } from './model/skill-tooltip-stats';
-export { SKILL_REGISTRY, type SkillRegKind, type SkillRegistryEntry } from './model/data/skill-registry.data';
+export { SKILL_REGISTRY, SkillRegKind, type SkillRegistryEntry } from './model/data/skill-registry.data';

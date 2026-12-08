@@ -4,6 +4,7 @@
  */
 
 import { computed, signal } from '@angular/core';
+import { isJobId, JobId } from '@entities/job';
 import {
   TALENT_JOB_META,
   allocateTalent,
@@ -17,8 +18,9 @@ import type { TalentBoardMode } from '@features/talent-tree';
 
 export const CALCULATOR_MAX_JOB_LEVEL = 50;
 
-export function createTalentCalculatorStore(initialJobId: string = 'swordsman') {
-  const selectedJobId = signal<string>(initialJobId);
+/** 建立天賦計算器的記憶體配點狀態。 */
+export function createTalentCalculatorStore(initialJobId: JobId = JobId.Swordsman) {
+  const selectedJobId = signal<JobId>(initialJobId);
   const mode = signal<TalentBoardMode>('add');
   const allocationsByJob = signal<Readonly<Record<string, Readonly<Record<string, number>>>>>({});
 
@@ -40,7 +42,7 @@ export function createTalentCalculatorStore(initialJobId: string = 'swordsman') 
   );
 
   function selectJob(jobId: string): void {
-    if (!(jobId in TALENT_JOB_META)) return;
+    if (!isJobId(jobId) || !(jobId in TALENT_JOB_META)) return;
     selectedJobId.set(jobId);
   }
 

@@ -1,5 +1,5 @@
-export type {
-  Character, CharacterDraft, CharacterJobId, CharacterLook, CharacterRecord, CharacterStats, CharacterV1, PrimaryStat,
+export {
+  type Character, type CharacterDraft, type CharacterJobId, type CharacterLook, type CharacterRecord, type CharacterStats, type CharacterV1, PrimaryStat,
 } from './model/character.types';
 export {
   CHARACTER_JOB_REFERENCES, CHARACTER_STORAGE_KEY, DEFAULT_CHARACTER_LOOK, MAX_CHARACTERS, characterJob, createCharacter,

@@ -1,36 +1,65 @@
 /** 技能資料型別。 */
 
 /** 技能類別：active（主動）、basic（基本武器攻擊）、passive（被動／精通）、companion（坐騎／夥伴）。 */
-export type SkillKind = 'active' | 'basic' | 'passive' | 'companion';
+export const SkillKind = {
+  Active: 'active',
+  Basic: 'basic',
+  Passive: 'passive',
+  Companion: 'companion',
+} as const;
+/** 由 SkillKind 常數取得可用值。 */
+export type SkillKind = (typeof SkillKind)[keyof typeof SkillKind];
 
-export type SkillType = 'single' | 'aoe' | 'projectile' | 'zone' | 'multi' | 'buff' | 'control' | 'orbit';
+/** 技能執行的原型。 */
+export const SkillType = {
+  Single: 'single',
+  Aoe: 'aoe',
+  Projectile: 'projectile',
+  Zone: 'zone',
+  Multi: 'multi',
+  Buff: 'buff',
+  Control: 'control',
+  Orbit: 'orbit',
+} as const;
+/** 由 SkillType 常數取得可用值。 */
+export type SkillType = (typeof SkillType)[keyof typeof SkillType];
 
-export type SkillTag =
-  | 'single'
-  | 'area'
-  | 'melee'
-  | 'ranged_strike'
-  | 'physical'
-  | 'magic'
-  | 'neutral'
-  | 'fire'
-  | 'water'
-  | 'wind'
-  | 'earth'
-  | 'holy'
-  | 'ghost'
-  | 'projectile'
-  | 'ground'
-  | 'aura'
-  | 'persistent'
-  | 'multi'
-  | 'burst'
-  | 'buff'
-  | 'pierce'
-  | 'return'
-  | 'orbit';
+/** 技能的元素、攻擊方式與效果標籤。 */
+export const SkillTag = {
+  Single: 'single',
+  Area: 'area',
+  Melee: 'melee',
+  RangedStrike: 'ranged_strike',
+  Physical: 'physical',
+  Magic: 'magic',
+  Neutral: 'neutral',
+  Fire: 'fire',
+  Water: 'water',
+  Wind: 'wind',
+  Earth: 'earth',
+  Holy: 'holy',
+  Ghost: 'ghost',
+  Projectile: 'projectile',
+  Ground: 'ground',
+  Aura: 'aura',
+  Persistent: 'persistent',
+  Multi: 'multi',
+  Burst: 'burst',
+  Buff: 'buff',
+  Pierce: 'pierce',
+  Return: 'return',
+  Orbit: 'orbit',
+} as const;
+/** 由 SkillTag 常數取得可用值。 */
+export type SkillTag = (typeof SkillTag)[keyof typeof SkillTag];
 
-export type SkillCastMode = 'single' | 'area';
+/** 技能施法時的目標範圍。 */
+export const SkillCastMode = {
+  Single: 'single',
+  Area: 'area',
+} as const;
+/** 由 SkillCastMode 常數取得可用值。 */
+export type SkillCastMode = (typeof SkillCastMode)[keyof typeof SkillCastMode];
 
 export interface SkillCast {
   readonly mode: SkillCastMode;
@@ -61,7 +90,8 @@ export interface SkillDef {
   /** 冷卻，秒。 */
   readonly cd?: number;
   readonly type?: SkillType;
-  readonly tags?: readonly SkillTag[];
+  /** 技能的公開分類標籤。 */
+  readonly tags: readonly SkillTag[];
   readonly cast?: SkillCast;
   readonly effects?: readonly SkillEffect[];
 

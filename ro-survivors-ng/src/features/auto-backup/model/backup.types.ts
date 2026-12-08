@@ -37,12 +37,16 @@ export interface BackupHandleStorePort {
   clear(): Promise<void>;
 }
 
-export type AutoBackupStatus =
-  | 'unsupported'
-  | 'unconfigured'
-  | 'enabled'
-  | 'needs-permission'
-  | 'failed';
+/** 自動備份的執行結果及目前進度。 */
+export const AutoBackupStatus = {
+  Unsupported: 'unsupported',
+  Unconfigured: 'unconfigured',
+  Enabled: 'enabled',
+  NeedsPermission: 'needs-permission',
+  Failed: 'failed',
+} as const;
+/** 由 AutoBackupStatus 常數取得可用值。 */
+export type AutoBackupStatus = (typeof AutoBackupStatus)[keyof typeof AutoBackupStatus];
 
 export interface AutoBackupState {
   readonly status: AutoBackupStatus;

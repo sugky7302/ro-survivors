@@ -11,7 +11,7 @@ useLocaleFixtures();
 
 function buildTestManifest(options?: { withHeads?: boolean }) {
   const icons: Record<string, string> = {};
-  for (const jobId of ['swordsman', 'mage', 'archer', 'acolyte', 'thief', 'merchant', 'taekwon', 'ninja', 'gunslinger']) {
+  for (const jobId of ['swordsman', 'mage', 'archer', 'acolyte', 'thief', 'merchant', 'taekwon', 'ninja', 'gunslinger'] as const) {
     for (const skillId of getJobSkillPool(jobId)) {
       const skill = getSkill(skillId);
       if (skill) icons[skill.icon] = `icons/${skill.icon}.png`;
@@ -192,7 +192,7 @@ it('單機創角直接開放跆拳、忍者與神槍手', async () => {
   expect(swordsmanBtn.querySelector('.job-lock')).toBeNull();
 
   expect(taekwonBtn.querySelector('img')?.getAttribute('src')).toBe('assets/icons/tk_stormkick.png');
-  for (const job of ['taekwon', 'ninja', 'gunslinger']) {
+  for (const job of ['taekwon', 'ninja', 'gunslinger'] as const) {
     const button = root.querySelector<HTMLButtonElement>(`#cc-jobs button[data-job="${job}"]`)!;
     expect(button.getAttribute('aria-disabled')).toBeNull();
     button.click();

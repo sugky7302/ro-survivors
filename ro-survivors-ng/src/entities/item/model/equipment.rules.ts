@@ -22,22 +22,22 @@ import {
   TWO_HANDED_WEAPON_TYPES,
   WEAPON_CARD_SLOTS_BY_RARITY,
 } from './data/rarity.data';
-import type {
-  EquipmentDefinition,
-  EquipmentSlotDefinition,
-  EquipmentSlotId,
-  GearAffix,
-  GearInstance,
+import {
+  type EquipmentDefinition,
+  type EquipmentSlotDefinition,
+  type EquipmentSlotId,
+  type GearAffix,
+  type GearInstance,
   GearSlotKind,
-  ItemStatEffect,
-  ItemTier,
-  ItemTierDefinition,
-  LegacyAffixStat,
-  PrimaryAffixStat,
-  RarityDefinition,
-  RarityIndex,
-  SecondaryAffixStat,
-  SkillDamageAffix,
+  type ItemStatEffect,
+  type ItemTier,
+  type ItemTierDefinition,
+  type LegacyAffixStat,
+  type PrimaryAffixStat,
+  type RarityDefinition,
+  type RarityIndex,
+  type SecondaryAffixStat,
+  type SkillDamageAffix,
 } from './types';
 
 /** 依裝備 ID 查詢靜態定義 */
@@ -59,7 +59,7 @@ export function canEquipInSlot(def: EquipmentDefinition | undefined, slotId: Equ
 
 /** 判定是否為雙手武器（對應 bundle AP） */
 export function isTwoHandedWeapon(def: EquipmentDefinition | undefined): boolean {
-  return !!def && def.slot === 'weapon' && TWO_HANDED_WEAPON_TYPES.has(def.wtype ?? '');
+  return !!def && def.slot === GearSlotKind.Weapon && TWO_HANDED_WEAPON_TYPES.has(def.wtype ?? '');
 }
 
 /** 判定是否為 6 件聖物（Relic）之一（對應 bundle Du / dm.has） */
@@ -99,7 +99,7 @@ export function getCardSlotCount(itemId: number, quality: number = 0): number {
   const def = EQUIPMENT_CATALOG[itemId];
   if (!def) return 0;
   if (def.starter) return def.cardSlots;
-  const table = def.slot === 'weapon' ? WEAPON_CARD_SLOTS_BY_RARITY : ARMOR_CARD_SLOTS_BY_RARITY;
+  const table = def.slot === GearSlotKind.Weapon ? WEAPON_CARD_SLOTS_BY_RARITY : ARMOR_CARD_SLOTS_BY_RARITY;
   return table[quality] ?? 0;
 }
 
@@ -137,7 +137,7 @@ export function getOffensiveAffixPool(itemId: number): readonly SecondaryAffixSt
   const def = EQUIPMENT_CATALOG[itemId];
   if (
     def &&
-    (def.slot === 'armor' || (def.slot === 'weapon' && PIERCE_ELIGIBLE_WEAPON_TYPES.has(def.wtype ?? '')))
+    (def.slot === GearSlotKind.Armor || (def.slot === GearSlotKind.Weapon && PIERCE_ELIGIBLE_WEAPON_TYPES.has(def.wtype ?? '')))
   ) {
     return [...OFFENSIVE_AFFIX_POOL, 'pierce'];
   }

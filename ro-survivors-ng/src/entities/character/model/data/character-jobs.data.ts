@@ -1,4 +1,7 @@
 // 來源：build/soul_linker-JI7_ZzFw.js 的 tm、sc、KX。
+import type { JobId } from '@entities/job/@x/character';
+
+/** 驗證角色資料的職業與一轉來源。 */
 export const CHARACTER_JOB_DATA = [
   {"id":"swordsman","tier":"first","rank":1,"scaling":"melee","starterItemIds":[1101,2101,2301]},
   {"id":"mage","tier":"first","rank":1,"scaling":"magic","starterItemIds":[1601,2301]},
@@ -23,4 +26,4 @@ export const CHARACTER_JOB_DATA = [
   {"id":"alchemist","base":"merchant","tier":"first","rank":2,"scaling":"melee","starterItemIds":[1301,2301]},
   {"id":"star_gladiator","base":"taekwon","tier":"extended","rank":2,"scaling":"melee","starterItemIds":[2301]},
   {"id":"soul_linker","base":"taekwon","tier":"extended","rank":2,"scaling":"magic","starterItemIds":[2301]},
-] as const;
+] as const satisfies readonly { readonly id: JobId; readonly base?: JobId; readonly tier: string; readonly rank: number; readonly scaling: string; readonly starterItemIds: readonly number[] }[];

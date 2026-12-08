@@ -1,4 +1,4 @@
 export { GameAudio } from './game-audio';
 export { BGM_IDS, bgmUrl } from './bgm-tracks';
 export { AUDIO_GROUPS, DEFAULT_AUDIO_CONFIG, clampVolume, effectiveMuted, groupVolume } from './volume';
-export type { AudioConfig, AudioGroup, BgmId } from './types';
+export { type AudioConfig, AudioGroup, BgmId } from './types';

@@ -1,15 +1,15 @@
-export type {
-  CardBonusDefinition,
+export {
+  type CardBonusDefinition,
   CardCompoundSlot,
-  CardDefinition,
-  CardFilterOption,
-  CardFilterSlot,
+  type CardDefinition,
+  type CardFilterOption,
+  type CardFilterSlot,
   CardJobScaling,
-  CardSocketMutationResult,
-  CardStatEffect,
-  CardStockMap,
-  CardStripResult,
-  CardTransferResult,
+  type CardSocketMutationResult,
+  type CardStatEffect,
+  type CardStockMap,
+  type CardStripResult,
+  type CardTransferResult,
 } from './model/types';
 
 export { CARD_CATALOG, CARD_FILTER_SLOTS } from './model/data/cards.data';
@@ -41,18 +41,18 @@ export {
   unsocketCard,
 } from './model/card.rules';
 
-export type {
-  CardAttackModifier,
-  CardDefenseModifier,
+export {
+  type CardAttackModifier,
+  type CardDefenseModifier,
   CardStatusInflictId,
-  CardStatusInflictModifier,
-  CardStatusOnHitTakenModifier,
+  type CardStatusInflictModifier,
+  type CardStatusOnHitTakenModifier,
   CardTargetElement,
-  CardTargetModifier,
-  CardTargetProfile,
+  type CardTargetModifier,
+  type CardTargetProfile,
   CardTargetRace,
   CardTargetSize,
-  ExpandedCardDefinition,
+  type ExpandedCardDefinition,
 } from './model/card-modifiers';
 
 export {

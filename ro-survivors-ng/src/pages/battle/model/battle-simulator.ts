@@ -7,8 +7,7 @@
 import type { GearInstance } from '@entities/account-stash';
 import type { PerkId } from '@entities/achievement';
 import { JOB_LEVEL_CAP, grantExperience, jobExperienceToNext, type LevelProgress } from '@entities/character';
-import type { DifficultyConfig, DifficultyPace } from '@entities/difficulty';
-import { normalizeDifficulty } from '@entities/difficulty';
+import { normalizeDifficulty, type DifficultyConfig, type DifficultyPace } from '@entities/difficulty';
 import { getJob } from '@entities/job';
 import {
   MONSTER_DIE_SOUNDS,
@@ -20,11 +19,19 @@ import {
   getMonsterAttributes,
   getOriginalMonsterAttributes,
   shouldCountMonsterKill,
+  MonsterElement,
+  MonsterTier,
 } from '@entities/monster';
-import { PET_CATALOG } from '@entities/pet';
+import { PET_CATALOG, PetSignatureKind } from '@entities/pet';
 import { EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
-import type { RunItemSnapshot, RunPlayerStatusSnapshot, RunSnapshotV1 } from '@entities/run-session';
-import { captureRunSnapshot, festivalBallsFromSnapshot, restoreRunSnapshot } from '@entities/run-session';
+import {
+  captureRunSnapshot,
+  festivalBallsFromSnapshot,
+  restoreRunSnapshot,
+  type RunItemSnapshot,
+  type RunPlayerStatusSnapshot,
+  type RunSnapshotV1,
+} from '@entities/run-session';
 import { getStageMaxLevel } from '@entities/stage';
 import {
   EXPANDED_STATUS_IDS,
@@ -41,7 +48,7 @@ import {
   type AggregatedStatusModifiers,
   type ExpandedStatusId,
 } from '@entities/status-effect';
-import { TOWER_RULES, readTowerProgress, type TowerKillKind } from '@entities/tower';
+import { TOWER_RULES, readTowerProgress, TowerKillKind } from '@entities/tower';
 import {
   applyTowerUpgradesToStats,
   clearEndlessFloor,
@@ -112,29 +119,31 @@ import {
   levelDiffExpPenalty,
   maxSkillSlotsForRank,
 } from './battle-constants';
-import type {
-  BattleBuffState,
-  BattleEvent,
-  BattleInitConfig,
-  BattleMonsterState,
-  BattleInput,
-  BattleLootLedger,
-  BattleMapBounds,
+import {
   BattlePhase,
-  BattlePickerChoice,
-  BattlePickerState,
-  BattlePlayerState,
-  BattlePlayerStatusState,
-  BattleProjectileState,
-  BattleRunItemSlotEntry,
-  BattleRunItemSlotId,
-  BattleSimulator,
-  BattleSkillDamageEntry,
-  BattleSkillUpgradeEntry,
-  BattleState,
-  BattleSummary,
-  BattleTestMonsterSpec,
-  BattleZoneState,
+  BattlePickerChoiceKind,
+  BattlePickupKind,
+  type BattleBuffState,
+  type BattleEvent,
+  type BattleInitConfig,
+  type BattleMonsterState,
+  type BattleInput,
+  type BattleLootLedger,
+  type BattleMapBounds,
+  type BattlePickerChoice,
+  type BattlePickerState,
+  type BattlePlayerState,
+  type BattlePlayerStatusState,
+  type BattleProjectileState,
+  type BattleRunItemSlotEntry,
+  type BattleRunItemSlotId,
+  type BattleSimulator,
+  type BattleSkillDamageEntry,
+  type BattleSkillUpgradeEntry,
+  type BattleState,
+  type BattleSummary,
+  type BattleTestMonsterSpec,
+  type BattleZoneState,
 } from './battle-state';
 import {
   type MutableComboState,
@@ -703,7 +712,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 推進一個固定模擬步，並在回傳前結算可自動選取的選單。 */
   step(dtMs: number, input: BattleInput): BattleState {
-    if (this.phase === 'victory' || this.phase === 'defeat' || this.phase === 'paused' || this.phase === 'picker') {
+    if (this.phase === BattlePhase.Victory || this.phase === BattlePhase.Defeat || this.phase === BattlePhase.Paused || this.phase === BattlePhase.Picker) {
       return this.getState();
     }
 
@@ -828,7 +837,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           }
           // 原作 `Co.meteorRain`：落地時擊殺半徑內非頭目怪物（`h.def.boss || this.killEnemy(h)`）
           for (const target of [...this.monsters]) {
-            if (target.dead || target.tier !== 'normal') continue;
+            if (target.dead || target.tier !== MonsterTier.Normal) continue;
             if (Math.hypot(target.x - mx, target.y - my) <= radius) {
               this.killMonster(target);
             }
@@ -853,7 +862,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         stats: this.stats,
         derived: this.derived,
         buffs: buffSnap,
-        monsterIsBoss: m.tier !== 'normal',
+        monsterIsBoss: m.tier !== MonsterTier.Normal,
         easyMode,
         holdDots: this.bossAttacks.isHidden(m, this.elapsedMs),
         rng: this.rng,
@@ -888,10 +897,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       updateBossAttack: (monster) => this.bossAttacks.update(monster, {
         nowMs: this.elapsedMs,
         bounds: this.mapBounds,
-        gcdMultiplier: this.endless && monster.tier === 'mvp' ? 0.7 : 1,
+        gcdMultiplier: this.endless && monster.tier === MonsterTier.Mvp ? 0.7 : 1,
         cadence: !this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1
           ? T3_BOSS_UP.cadence : 1,
-        allowSummons: !this.endless || monster.tier !== 'mvp',
+        allowSummons: !this.endless || monster.tier !== MonsterTier.Mvp,
         endless: Boolean(this.endless),
         allowFieldOnlyAttacks: !this.endless,
         fieldStageId: this.config.isStory || this.endless ? undefined : this.waveState.script.stageId,
@@ -996,11 +1005,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
         playerY: this.playerY,
         pickupRadius: this.stats.pickupRadius + buffSnap.pickup,
         canAffordChest: this.zeny >= chestCost,
-        canOpenChestNow: this.phase === 'running',
+        canOpenChestNow: this.phase === BattlePhase.Running,
         onCollectPickup: (p) => this.collectPickup(p),
         onTryOpenChest: () => this.tryOpenChest(),
       });
-      if (this.battlePet && this.phase === 'running') {
+      if (this.battlePet && this.phase === BattlePhase.Running) {
         updateBattlePet(this.battlePet, {
           x: this.playerX, y: this.playerY, facingX: this.facingX, facingY: this.facingY,
           dtSec: clampedDtSec, now: this.elapsedMs, bounds: this.mapBounds, pickups: this.pickups,
@@ -1033,7 +1042,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   /** 提供頁面目前戰鬥及各局快捷設定的唯讀狀態。 */
   getState(): BattleState {
     const activeBossIds = this.monsters
-      .filter((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'))
+      .filter((m) => !m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp))
       .map((m) => m.id);
     const rare = this.waveState.festivalRare;
     const awaitingRare = rare?.position && !rare.spawned ? rare : undefined;
@@ -1247,7 +1256,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 套用目前選項並開啟下一個選單，保留自動選取的迴圈控制。 */
   private applyPickerSelection(index: number): void {
-    if (this.phase !== 'picker' || !this.pendingPicker) return;
+    if (this.phase !== BattlePhase.Picker || !this.pendingPicker) return;
     const choice = this.pendingPicker.choices[index];
     if (!choice) return;
 
@@ -1309,7 +1318,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   rerollPicker(): BattleState {
-    if (this.phase !== 'picker' || !this.pendingPicker || this.perksLeft.reroll <= 0) {
+    if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.perksLeft.reroll <= 0) {
       return this.getState();
     }
     this.perksLeft.reroll -= 1;
@@ -1333,11 +1342,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   banishPickerOption(index: number): BattleState {
-    if (this.phase !== 'picker' || !this.pendingPicker || this.perksLeft.banish <= 0) {
+    if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.perksLeft.banish <= 0) {
       return this.getState();
     }
     const target = this.pendingPicker.choices[index];
-    if (!target || target.kind === 'heal') return this.getState();
+    if (!target || target.kind === BattlePickerChoiceKind.Heal) return this.getState();
 
     this.perksLeft.banish -= 1;
     this.banishedIds.add(target.targetId);
@@ -1363,11 +1372,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   focusPickerOption(index: number): BattleState {
-    if (this.phase !== 'picker' || !this.pendingPicker || this.perksLeft.focus <= 0) {
+    if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.perksLeft.focus <= 0) {
       return this.getState();
     }
     const target = this.pendingPicker.choices[index];
-    if (!target || target.kind === 'heal' || this.focusedIds.has(target.targetId)) {
+    if (!target || target.kind === BattlePickerChoiceKind.Heal || this.focusedIds.has(target.targetId)) {
       return this.getState();
     }
     this.perksLeft.focus -= 1;
@@ -1394,7 +1403,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 開啟已累積的獎勵，先領取已付費的寶箱，再處理一般升級。 */
   openBankedPicker(): BattleState {
-    if (this.phase !== 'running' || this.dead || !this.isBankMode()
+    if (this.phase !== BattlePhase.Running || this.dead || !this.isBankMode()
       || (this.bankedLevels === 0 && this.bankedChestCosts.length === 0)) {
       return this.getState();
     }
@@ -1448,7 +1457,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 依原作 dE／uE 使用手上的選項。銀行與神祇等選單交由玩家。 */
   private resolveAutomaticPicker(): void {
-    while (!this.dead && this.phase === 'picker' && this.pendingPicker) {
+    while (!this.dead && this.phase === BattlePhase.Picker && this.pendingPicker) {
       const { source, choices } = this.pendingPicker;
       if (choices.length === 0) return;
       if (source === 'level' && this.autoSelectSkills && this.pendingLevelUps > 0) {
@@ -1466,7 +1475,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 原作 rerollCard：單卡重抽（同技能換一個強化）。 */
   rerollCard(index: number): BattleState {
-    if (this.phase !== 'picker' || !this.pendingPicker || this.perksLeft.reroll_card <= 0) {
+    if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.perksLeft.reroll_card <= 0) {
       return this.getState();
     }
     const target = this.pendingPicker.choices[index];
@@ -1493,7 +1502,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 原作 banishUpgrade：單項強化放逐（該強化不再出現）。 */
   banishUpgrade(index: number): BattleState {
-    if (this.phase !== 'picker' || !this.pendingPicker || this.perksLeft.banish_up <= 0) {
+    if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.perksLeft.banish_up <= 0) {
       return this.getState();
     }
     const target = this.pendingPicker.choices[index];
@@ -1522,7 +1531,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 手動開啟 Lv 20 技能 Deity 進化選單（對齊 `main-B5fPZH1M.js` `Co.openSkillDeity()` `@569037`）。 */
   openSkillDeityPicker(): BattleState {
-    if (this.phase === 'running' && !this.dead && this.needsSkillDeity()) {
+    if (this.phase === BattlePhase.Running && !this.dead && this.needsSkillDeity()) {
       this.askSkillDeity();
     }
     return this.getState();
@@ -1534,7 +1543,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       return this.getState();
     }
     this.setSkillDeity(skillId);
-    if (this.phase === 'picker' && this.pendingPicker?.source === 'deity') this.finishSkillDeityPicker();
+    if (this.phase === BattlePhase.Picker && this.pendingPicker?.source === 'deity') this.finishSkillDeityPicker();
     return this.getState();
   }
 
@@ -1551,9 +1560,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   setPaused(paused: boolean): BattleState {
-    if (paused && this.phase === 'running') {
+    if (paused && this.phase === BattlePhase.Running) {
       this.phase = 'paused';
-    } else if (!paused && this.phase === 'paused') {
+    } else if (!paused && this.phase === BattlePhase.Paused) {
       this.phase = 'running';
     }
     return this.getState();
@@ -1587,7 +1596,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.playWeddingOrcCue(boss);
       return this.getState();
     }
-    if (boss && (boss.tier === 'mini' || boss.tier === 'mvp')) {
+    if (boss && (boss.tier === MonsterTier.Mini || boss.tier === MonsterTier.Mvp)) {
       if (boss.defId === 'high_orc') this.storyActor = undefined;
       const health = STORY_BOSS_HP[id];
       if (health) boss.maxHp = boss.hp = health;
@@ -1645,7 +1654,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   completeStory(): BattleState {
     if (this.config.isStory && !this.summary) {
       for (const pickup of this.pickups) {
-        if (!pickup.dead && pickup.kind !== 'chest') this.collectPickup(pickup, true);
+        if (!pickup.dead && pickup.kind !== BattlePickupKind.Chest) this.collectPickup(pickup, true);
       }
       this.finishBattle(true, false);
     }
@@ -1711,7 +1720,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     const pyramid = this.waveState.script.stageId === 'pyramid';
-    const activeBosses = this.monsters.filter((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'));
+    const activeBosses = this.monsters.filter((m) => !m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp));
     const bosses = activeBosses.map((m) => {
       const moonBell = this.bossAttacks.snapshotBell(m, (guardian) => activeBosses.indexOf(guardian));
       const geffenEncounter = this.bossAttacks.snapshotGeffen(m);
@@ -1734,13 +1743,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const pickups = this.pickups
       .filter((p) => !p.dead)
       .map((p) => ({
-        kind: p.kind === 'gem' ? p.gemIcon ?? gemIconForValue(p.value)
-          : p.kind === 'gear' ? 'loot' : p.kind === 'jewel' ? 'drop' : p.kind,
+        kind: p.kind === BattlePickupKind.Gem ? p.gemIcon ?? gemIconForValue(p.value)
+          : p.kind === BattlePickupKind.Gear ? 'loot' : p.kind === BattlePickupKind.Jewel ? 'drop' : p.kind,
         x: p.x,
         y: p.y,
         value: p.value,
         ...(pyramid ? { magnet: p.magnetizing, vacuum: p.vacuum } : {}),
-        ...(p.itemId !== undefined || p.kind === 'ball' ? { ref: p.itemId ?? 0 } : {}),
+        ...(p.itemId !== undefined || p.kind === BattlePickupKind.Ball ? { ref: p.itemId ?? 0 } : {}),
         ...(p.quality !== undefined ? { quality: p.quality } : {}),
         ...(p.jewelKey !== undefined ? { jewel: p.jewelKey } : {}),
         ...(p.ballIndex !== undefined ? { ball: p.ballIndex } : {}),
@@ -1854,7 +1863,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       savedAt,
       {
         hand: savePickerHand(this.pendingPicker),
-        levelUp: this.phase === 'picker',
+        levelUp: this.phase === BattlePhase.Picker,
         openingChest: this.pendingPicker?.source === 'chest',
         bankOpen: this.pendingPicker?.source === 'bank',
         openingCost: this.pendingChestCost,
@@ -2228,7 +2237,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return {
       v: 1,
       minute: Math.floor(seconds / 60),
-      mvp: this.waveState.script.bosses.slice(0, this.waveState.nextBossIndex).some(({ id }) => getMonster(id)?.tier === 'mvp'),
+      mvp: this.waveState.script.bosses.slice(0, this.waveState.nextBossIndex).some(({ id }) => getMonster(id)?.tier === MonsterTier.Mvp),
       nextTotemAt: Number.isFinite(this.waveState.t3TotemTimerSec) ? this.waveState.t3TotemTimerSec : null,
       nextCasterAt: Number.isFinite(this.waveState.t3CasterTimerSec) ? this.waveState.t3CasterTimerSec : null,
       totems: active.filter((monster) => monster.defId === 't3_totem').map((monster) => ({
@@ -2248,7 +2257,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.waveState.t3TotemTimerSec = valid ? nonNegativeNumber(saved['nextTotemAt'], nextOddMinute) : nextOddMinute;
     if (valid) this.waveState.t3CasterTimerSec = nonNegativeNumber(saved['nextCasterAt'], this.waveState.t3CasterTimerSec);
     if (saved?.['mvp'] === true
-      || this.waveState.script.bosses.slice(0, this.waveState.nextBossIndex).some(({ id }) => getMonster(id)?.tier === 'mvp')) {
+      || this.waveState.script.bosses.slice(0, this.waveState.nextBossIndex).some(({ id }) => getMonster(id)?.tier === MonsterTier.Mvp)) {
       this.waveState.t3TotemTimerSec = this.waveState.t3CasterTimerSec = Infinity;
       return;
     }
@@ -3039,7 +3048,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private applyDeityStatus(targetId: number, skillId: string, flags: SkillHitFlags, x: number, y: number): void {
     const target = this.monsters.find((monster) => monster.id === targetId && !monster.dead);
     if (!target) return;
-    const boss = target.tier !== 'normal';
+    const boss = target.tier !== MonsterTier.Normal;
     if (flags.slow && flags.slowTime) {
       this.applyMonsterSlow(targetId, flags.slow, flags.slowTime * (boss ? 0.5 : 1));
     }
@@ -3132,7 +3141,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       radius: m.radius,
       hp: m.hp,
       maxHp: m.maxHp,
-      isBoss: m.tier !== 'normal',
+      isBoss: m.tier !== MonsterTier.Normal,
       isElite: m.elite,
       dead: m.dead,
     };
@@ -3145,7 +3154,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       y: m.y,
       hp: m.hp,
       maxHp: m.maxHp,
-      isBoss: m.tier !== 'normal',
+      isBoss: m.tier !== MonsterTier.Normal,
       dead: m.dead,
       statuses: m.statuses,
     };
@@ -3492,7 +3501,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       monsterId: monster.id,
       monsterHp: monster.hp,
       monsterMaxHp: monster.maxHp,
-      monsterIsBoss: monster.tier !== 'normal',
+      monsterIsBoss: monster.tier !== MonsterTier.Normal,
       monsterIsElite: monster.elite,
       monsterStatuses: monster.statuses,
       consumeFervor: () => this.spendBuff('fervor'),
@@ -3539,7 +3548,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       easyMode: this.difficulty.easy === 1,
       monsterDefId: monster.defId,
       monsterUndead: monster.def.undead,
-      monsterIsBoss: monster.tier !== 'normal',
+      monsterIsBoss: monster.tier !== MonsterTier.Normal,
       monsterIsElite: monster.elite,
       monsterStatuses: monster.statuses,
       expandedContent: this.expandedContent,
@@ -3610,7 +3619,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         stats: this.stats,
         derived: this.derived,
         lowHp,
-        monsterIsBoss: monster.tier !== 'normal',
+        monsterIsBoss: monster.tier !== MonsterTier.Normal,
         burnRampMult: getBurnRampMultiplier(this.hookState, this.elapsedMs / 1000),
         rng: this.rng,
       });
@@ -3619,7 +3628,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.tryInflictMonsterExpandedStatuses(monster);
       }
 
-      if (knockForce > 0 && monster.tier === 'normal') {
+      if (knockForce > 0 && monster.tier === MonsterTier.Normal) {
         const dx = monster.x - params.fromX;
         const dy = monster.y - params.fromY;
         const len = Math.hypot(dx, dy) || 1;
@@ -3800,9 +3809,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     let hasAliveGroupSibling = false;
-    if (monster.tier !== 'normal') {
+    if (monster.tier !== MonsterTier.Normal) {
       this.bossKills += 1;
-      if (monster.tier === 'mvp' && !this.mvpsDefeated.includes(monster.defId)) {
+      if (monster.tier === MonsterTier.Mvp && !this.mvpsDefeated.includes(monster.defId)) {
         this.mvpsDefeated.push(monster.defId);
       }
       if (monster.defId === 'bacsojin' && this.waveState.festivalRare?.position === null) {
@@ -3900,7 +3909,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (dropRes.droppedMeat) this.lastMeatAtSec = elapsedSec;
     // 地上的球是獎勵提示。擊殺時即入本局獎勵，續玩或拾取時不重複發放。
     for (const pickup of dropRes.pickups) {
-      if (pickup.kind === 'ball' && pickup.ballIndex !== undefined) this.lootBalls.push(pickup.ballIndex);
+      if (pickup.kind === BattlePickupKind.Ball && pickup.ballIndex !== undefined) this.lootBalls.push(pickup.ballIndex);
     }
 
     this.events.push({
@@ -3967,7 +3976,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         if (dx * dx + dy * dy > reach * reach) continue;
 
         p.hitIds.add(m.id);
-        const carry = m.tier === 'normal' && !m.isT3Unit ? p.carry : undefined;
+        const carry = m.tier === MonsterTier.Normal && !m.isT3Unit ? p.carry : undefined;
         if (carry && !carry.targets.has(m)) carry.targets.set(m, { x: m.x - p.x, y: m.y - p.y });
         this.damageMonsterWithPipeline({
           monster: m,
@@ -4007,7 +4016,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (vortex) {
       const radius = 70 * this.stats.areaMult;
       for (const monster of this.monsters) {
-        if (monster.tier !== 'normal' || monster.isT3Unit || !this.canTargetMonster(monster)
+        if (monster.tier !== MonsterTier.Normal || monster.isT3Unit || !this.canTargetMonster(monster)
           || targets.has(monster) || Math.hypot(monster.x - x, monster.y - y) > radius) continue;
         targets.set(monster, { x: monster.x - x, y: monster.y - y });
       }
@@ -4395,10 +4404,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
           getMonsterAttributes(attackerDefId) ?? getOriginalMonsterAttributes(attackerDefId);
         if (
           attrs &&
-          (attrs.element === 'water' ||
-            attrs.element === 'fire' ||
-            attrs.element === 'wind' ||
-            attrs.element === 'earth')
+          (attrs.element === MonsterElement.Water ||
+            attrs.element === MonsterElement.Fire ||
+            attrs.element === MonsterElement.Wind ||
+            attrs.element === MonsterElement.Earth)
         ) {
           elem4Mult = 1 - elem4Red;
         }
@@ -4524,10 +4533,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (this.expandedContent && !trueDamage && hpDamage > 0) {
       const sourceDefId =
         attacker
-          ? attacker.tier === 'normal'
+          ? attacker.tier === MonsterTier.Normal
             ? attacker.defId
             : undefined
-          : attackerDefIdOverride && getMonster(attackerDefIdOverride)?.tier === 'normal'
+          : attackerDefIdOverride && getMonster(attackerDefIdOverride)?.tier === MonsterTier.Normal
             ? attackerDefIdOverride
             : undefined;
       if (sourceDefId) {
@@ -4559,7 +4568,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.playerStatuses = [];
       this.playerStatusImmunityMs = {};
       for (const m of this.monsters) {
-        if (m.dead || m.tier !== 'normal') continue;
+        if (m.dead || m.tier !== MonsterTier.Normal) continue;
         const dx = m.x - this.playerX;
         const dy = m.y - this.playerY;
         const dist = Math.hypot(dx, dy);
@@ -4631,7 +4640,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.healPlayer(this.stats.maxHp * this.stats.levelUpHeal * levelsGained);
       if (this.isBankMode()) {
         this.bankedLevels += levelsGained;
-      } else if (this.phase === 'running') {
+      } else if (this.phase === BattlePhase.Running) {
         this.openLevelPicker('level');
       }
     }
@@ -4644,7 +4653,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 接觸寶箱時重新確認資格。只有開啟或存入成功才移除地面寶箱。 */
   private tryOpenChest(): boolean {
-    if (this.phase !== 'running') return false;
+    if (this.phase !== BattlePhase.Running) return false;
     const cost = this.getChestCost();
     if (this.zeny < cost) {
       if (this.elapsedMs >= this.nextChestMessageAtMs) {
@@ -4704,21 +4713,21 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const host = this.buildSkillHost(this.getBuffSnapshot());
     let x = this.playerX;
     let y = this.playerY;
-    if (kind === 'heal') {
+    if (kind === PetSignatureKind.Heal) {
       if (this.hp >= this.stats.maxHp) return false;
       this.healPlayer(Math.max(1, Math.round(this.stats.maxHp * value)));
-    } else if (kind === 'shield') {
+    } else if (kind === PetSignatureKind.Shield) {
       const shield = Math.max(1, Math.round(this.stats.maxHp * value));
       if (this.shield >= shield) return false;
       host.grantShield(shield);
-    } else if (kind === 'speed') {
+    } else if (kind === PetSignatureKind.Speed) {
       this.addOrRefreshBuff('speed', value, (duration ?? 3) * 1000);
     } else {
       const target = host.findNearestEnemy(240);
       if (!target) return false;
       x = target.x;
       y = target.y;
-      if (kind === 'slow') {
+      if (kind === PetSignatureKind.Slow) {
         this.applyMonsterSlow(target.id, value, duration ?? 3);
       } else {
         host.dealDirectDamage({
@@ -4727,7 +4736,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         });
       }
     }
-    const fx = kind === 'damage' ? 'str_firehit1' : kind === 'slow' ? 'str_freeze' : 'str_holyhit';
+    const fx = kind === PetSignatureKind.Damage ? 'str_firehit1' : kind === PetSignatureKind.Slow ? 'str_freeze' : 'str_holyhit';
     this.events.push({ type: 'fx', x, y, radius: 24, fx, strKey: fx, durationMs: 400 });
     return true;
   }
@@ -4744,27 +4753,27 @@ export class DefaultBattleSimulator implements BattleSimulator {
     });
 
     switch (p.kind) {
-      case 'gem':
+      case BattlePickupKind.Gem:
         this.gainRunExp(p.value);
         if (!silent) this.events.push({ type: 'sfx', ...GEM_PICKUP_SFX });
         break;
-      case 'magnet':
+      case BattlePickupKind.Magnet:
         for (const pickup of this.pickups) {
-          if (pickup.dead || pickup.kind === 'magnet' || pickup.kind === 'meat') continue;
+          if (pickup.dead || pickup.kind === BattlePickupKind.Magnet || pickup.kind === BattlePickupKind.Meat) continue;
           pickup.magnetizing = pickup.vacuum = true;
         }
         this.events.push({ type: 'sfx', sound: 'ef_blessing', volume: 0.5 });
         break;
-      case 'meat':
+      case BattlePickupKind.Meat:
         this.healPlayer(p.value * this.stats.potionMult);
         // 原作 collect meat：H.play("heal", .4)
         this.events.push({ type: 'sfx', sound: 'heal', volume: 0.4 });
         break;
-      case 'zeny':
+      case BattlePickupKind.Zeny:
         this.zeny += p.value;
         this.events.push({ type: 'sfx', sound: 'ef_coin', volume: 0.25, limit: 2 });
         break;
-      case 'gear':
+      case BattlePickupKind.Gear:
         this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: 0.35, limit: 2 });
         if (p.itemId !== undefined) {
           const gear = rollDroppedGearInstance({
@@ -4789,7 +4798,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           }
         }
         break;
-      case 'card':
+      case BattlePickupKind.Card:
         this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: 0.35, limit: 2 });
         if (p.itemId !== undefined) {
           this.lootCards.push(p.itemId);
@@ -4804,7 +4813,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           }
         }
         break;
-      case 'egg':
+      case BattlePickupKind.Egg:
         this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: 0.35, limit: 2 });
         if (p.itemId !== undefined) {
           this.lootEggs.push(p.itemId);
@@ -4819,7 +4828,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           }
         }
         break;
-      case 'jewel':
+      case BattlePickupKind.Jewel:
         if (p.jewelKey) {
           this.lootJewels.push(p.jewelKey);
           if (!silent) {
@@ -4827,7 +4836,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           }
         }
         break;
-      case 'ball':
+      case BattlePickupKind.Ball:
         if (!silent) this.events.push({ type: 'sfx', sound: 'bs_refinesuccess', volume: 0.5 });
         break;
       default:
@@ -4886,13 +4895,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   private applyPickerChoice(choice: BattlePickerChoice): void {
     switch (choice.kind) {
-      case 'heal':
+      case BattlePickerChoiceKind.Heal:
         this.healPlayer(choice.amount ?? 50);
         break;
-      case 'zeny':
+      case BattlePickerChoiceKind.Zeny:
         this.zeny += choice.amount ?? 50;
         break;
-      case 'new_skill':
+      case BattlePickerChoiceKind.NewSkill:
         if (ACTIVE_SKILL_SPECS[choice.targetId]) {
           if (!this.skills.some((s) => s.id === choice.targetId)) {
             this.skills.push(createRuntimeSkillSlot(choice.targetId, false));
@@ -4902,7 +4911,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           }
         }
         break;
-      case 'upgrade_skill': {
+      case BattlePickerChoiceKind.UpgradeSkill: {
         const slot = this.skills.find((s) => s.id === choice.targetId);
         if (slot && choice.aspect && choice.amount !== undefined) {
           applySkillUpgrade(slot, {
@@ -4913,7 +4922,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
         break;
       }
-      case 'passive': {
+      case BattlePickerChoiceKind.Passive: {
         if (isPassiveSkill(choice.targetId) && PASSIVE_SKILL_SPECS[choice.targetId]) {
           const power = choice.amount ?? 1;
           this.passives[choice.targetId] = (this.passives[choice.targetId] ?? 0) + power;
@@ -4925,7 +4934,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
         break;
       }
-      case 'run_item': {
+      case BattlePickerChoiceKind.RunItem: {
         const val = choice.amount ?? 0.1;
         const spec =
           RUN_ITEM_SPECS[choice.targetId] ??
@@ -4937,7 +4946,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
         break;
       }
-      case 'deity': {
+      case BattlePickerChoiceKind.Deity: {
         this.setSkillDeity(choice.targetId);
         break;
       }
@@ -4950,7 +4959,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (this.config.isStory || this.endless) return;
     const rare = this.waveState.festivalRare;
     const allBossesSpawned = this.waveState.nextBossIndex >= this.waveState.script.bosses.length && (!rare || rare.spawned);
-    const anyBossAlive = this.monsters.some((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'));
+    const anyBossAlive = this.monsters.some((m) => !m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp));
 
     if (this.victoryGraceMs === null && allBossesSpawned && this.waveState.script.bosses.length > 0 && !anyBossAlive) {
       this.victoryGraceMs = VICTORY_LOOT_GRACE_SEC * 1000;
@@ -4958,7 +4967,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (this.waveState.script.stageId === 'pyramid') {
         // 原作 clearMobs 直接清場，不計擊殺或掉落。
         for (const monster of this.monsters) {
-          if (monster.dead || monster.tier !== 'normal') continue;
+          if (monster.dead || monster.tier !== MonsterTier.Normal) continue;
           monster.dead = true;
           monster.hp = 0;
           this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 22, fx: 'fx_smoke' });
@@ -4967,7 +4976,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       }
       // 勝利後全圖吸取地上所有經驗與戰利品
       for (const p of this.pickups) {
-        if (!p.dead && p.kind !== 'chest') {
+        if (!p.dead && p.kind !== BattlePickupKind.Chest) {
           p.magnetizing = true;
           p.vacuum = true;
         }
@@ -4990,7 +4999,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (this.lootUntilMs !== null) return true;
     const last = script.bosses.at(-1);
     return !!last && nextBossIndex >= script.bosses.length && this.mvpsDefeated.includes(last.id)
-      && !this.monsters.some((monster) => !monster.dead && monster.tier !== 'normal');
+      && !this.monsters.some((monster) => !monster.dead && monster.tier !== MonsterTier.Normal);
   }
 
   private buildDamageLogSnapshot(): readonly BattleSkillDamageEntry[] {
@@ -5376,7 +5385,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     monster.damage = dmg;
     this.monsters.push(monster);
     endless.counted.set(monster.id, kind);
-    if (kind !== 'mob') {
+    if (kind !== TowerKillKind.Mob) {
       endless.bossIds.push(monster.id);
       this.events.push({ type: 'boss_announce', defId: monster.defId, tier: kind, x, y });
     }

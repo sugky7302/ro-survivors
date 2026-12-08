@@ -4,6 +4,7 @@
  * 不直接存取 localStorage，僅提供儲存鍵值產生與純陣列正規化。
  */
 
+import type { JobId } from '@entities/job/@x/stage';
 import {
   MVP_SUBSTITUTES,
   SPECIAL_STAGES,
@@ -145,7 +146,7 @@ export function getStageTier(stageId: string): StageTier {
 }
 
 /** 取得該關卡若設有隱藏職業解鎖時對應的關卡定義（對應 bundle ox 的純查詢部分） */
-export function findSecretJobStage(jobId: string): StageDefinition | null {
+export function findSecretJobStage(jobId: JobId): StageDefinition | null {
   return STAGES.find((stage) => stage.secret?.job === jobId) ?? null;
 }
 

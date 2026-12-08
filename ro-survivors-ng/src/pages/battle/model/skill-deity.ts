@@ -4,7 +4,7 @@
  */
 
 import type { BattleSkillModDelta } from './battle-state';
-import { ACTIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
+import { ACTIVE_SKILL_SPECS, SkillType, type SkillHitFlags } from '@entities/skill';
 
 /** 原作 `D0 = { level: 20, every: 10 }`（`soul_linker-JI7_ZzFw.js` `@2566656`）。 */
 export const SKILL_DEITY_RULE = {
@@ -230,39 +230,39 @@ export function computeSkillDeityMod(skillId: string, rank: number): SkillDeityM
     default: {
       // 原作 `dM` 依技能原型分派預設 Deity 進化效果
       switch (spec.type) {
-        case 'single':
+        case SkillType.Single:
           mod.dmg += 0.2 * rank;
           if (spec.element === 'neutral') hit['bleed'] = Number(hit['bleed'] ?? 0) + 0.2 + 0.02 * rank;
           else applyElementHit(spec.element, rank, hit);
           break;
-        case 'multi':
+        case SkillType.Multi:
           mod.dmg += 0.15 * rank;
           mod.count += addHalfCeil(rank);
           applyElementHit(spec.element, rank, hit);
           break;
-        case 'projectile':
+        case SkillType.Projectile:
           mod.dmg += 0.15 * rank;
           mod.count += addHalfCeil(rank);
           mod.pierce += 0.1;
           break;
-        case 'aoe':
+        case SkillType.Aoe:
           mod.dmg += 0.15 * rank;
           mod.area += 0.15 + 0.03 * rank;
           applyElementHit(spec.element, rank, hit);
           break;
-        case 'zone':
+        case SkillType.Zone:
           mod.dmg += 0.15 * rank;
           mod.duration += 0.2 + 0.05 * rank;
           mod.area += 0.1 + 0.02 * rank;
           applyElementHit(spec.element, rank, hit);
           break;
-        case 'orbit':
+        case SkillType.Orbit:
           mod.dmg += 0.15 * rank;
           mod.count += addHalfCeil(rank);
           mod.speed += 0.1 * rank;
           applyElementHit(spec.element, rank, hit);
           break;
-        case 'control':
+        case SkillType.Control:
           mod.cd += 0.1 * rank;
           mod.area += 0.2 + 0.05 * rank;
           applyElementHit('ghost', rank, hit);

@@ -595,5 +595,30 @@
     "cone": "Cone damage",
     "totalWithBonus": "{total} ({bonus})",
     "cappedValue": "{value} (cap)"
+  },
+  "tag": {
+    "melee": "Melee",
+    "projectile": "Projectile",
+    "rangedStrike": "Ranged strike",
+    "aura": "Aura",
+    "ground": "Ground zone",
+    "orbit": "Orbital",
+    "buff": "Buff",
+    "single": "Single target",
+    "multi": "Multi target",
+    "area": "Area",
+    "pierce": "Piercing",
+    "return": "Returning",
+    "burst": "Flurry",
+    "persistent": "Persistent",
+    "physical": "Physical",
+    "magic": "Magic",
+    "neutral": "Neutral",
+    "fire": "Fire",
+    "water": "Water",
+    "wind": "Wind",
+    "earth": "Earth",
+    "holy": "Holy",
+    "ghost": "Ghost"
   }
 }

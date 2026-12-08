@@ -1,10 +1,10 @@
-export type {
-  BinaryFlag,
-  DifficultyConfig,
+export {
+  type BinaryFlag,
+  type DifficultyConfig,
   DifficultyPace,
-  DifficultySliderDefinition,
+  type DifficultySliderDefinition,
   DifficultySliderKey,
-  Tier3ModifierDefinition,
+  type Tier3ModifierDefinition,
   Tier3ModifierKey,
 } from './model/types';
 

@@ -14,7 +14,7 @@ import {
   parseCosmeticCollection, TOWER_DYE_REWARDS, unlockKillCosmetics, unlockLootCosmetics,
 } from '@entities/cosmetics';
 import { getCardSlotCount } from '@entities/item';
-import { parseJewelKey } from '@entities/jewel';
+import { parseJewelKey, JewelColor } from '@entities/jewel';
 import { parsePetCollection, settlePetRun, PET_STORAGE_KEY } from '@entities/pet';
 import { decodeRunSnapshot, discardedRunResult, encodeRunSnapshot, runSnapshotKey, type RunSnapshotV1 } from '@entities/run-session';
 import { patchProgressValues, readProgressEntries, readProgressValue, replaceProgressEntries } from '@entities/save-game';
@@ -156,7 +156,7 @@ export class RunProgress {
     }
     const jewels = { ...stash.jewels };
     for (const key of rewards.jewels ?? []) {
-      if (typeof key === 'string' && parseJewelKey(key)?.color === 'g') {
+      if (typeof key === 'string' && parseJewelKey(key)?.color === JewelColor.Emerald) {
         jewels[key] = (jewels[key] ?? 0) + 1;
       }
     }

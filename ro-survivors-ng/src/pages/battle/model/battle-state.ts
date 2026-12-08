@@ -4,6 +4,7 @@
  * 所有介面與欄位維持向後相容。
  */
 
+import type { JobId } from '@entities/job';
 import type { AccountStash, GearInstance } from '@entities/account-stash';
 import type { AchievementProgress, PerkId } from '@entities/achievement';
 import type { CardStatusInflictModifier } from '@entities/card';
@@ -19,7 +20,15 @@ import type { TowerProgress } from '@entities/tower';
 import type { WalkCellGeometry } from '@shared/lib/walk-grid';
 
 /** 戰鬥模擬生命週期狀態 */
-export type BattlePhase = 'running' | 'paused' | 'picker' | 'victory' | 'defeat';
+export const BattlePhase = {
+  Running: 'running',
+  Paused: 'paused',
+  Picker: 'picker',
+  Victory: 'victory',
+  Defeat: 'defeat',
+} as const;
+/** 由 BattlePhase 常數取得可用值。 */
+export type BattlePhase = (typeof BattlePhase)[keyof typeof BattlePhase];
 
 /** 單步更新輸入（由鍵盤／搖桿／觸控轉換，數值範圍 [-1, 1]） */
 export interface BattleInput {
@@ -184,7 +193,16 @@ export interface BattlePlayerStatusState {
 }
 
 /** 原作局內道具 6 個固定槽位 ID（`soul_linker` `uk` / `main` `Hi`）。 */
-export type BattleRunItemSlotId = 'potion' | 'elixir' | 'blessing' | 'dish' | 'deity' | 'skill';
+export const BattleRunItemSlotId = {
+  Potion: 'potion',
+  Elixir: 'elixir',
+  Blessing: 'blessing',
+  Dish: 'dish',
+  Deity: 'deity',
+  Skill: 'skill',
+} as const;
+/** 由 BattleRunItemSlotId 常數取得可用值。 */
+export type BattleRunItemSlotId = (typeof BattleRunItemSlotId)[keyof typeof BattleRunItemSlotId];
 
 /** 單一局內道具槽位狀態（對齊 `kp.slots` Map 項目 `{ item, vals, quality }`）。 */
 export interface BattleRunItemSlotEntry {
@@ -197,8 +215,8 @@ export interface BattleRunItemSlotEntry {
 export interface BattlePlayerState {
   readonly characterId: string;
   readonly name: string;
-  readonly jobId: string;
-  readonly promotionId?: string;
+  readonly jobId: JobId;
+  readonly promotionId?: JobId;
   readonly look: CharacterLook;
   readonly wornCosmetics: WornCosmetics;
   readonly petId?: string;
@@ -451,18 +469,21 @@ export interface BattleZoneState {
 }
 
 /** 地面可拾取物種類 */
-export type BattlePickupKind =
-  | 'gem'
-  | 'meat'
-  | 'magnet'
-  | 'zeny'
-  | 'chest'
-  | 'gear'
-  | 'card'
-  | 'egg'
-  | 'jewel'
-  | 'ball'
-  | 'shrine';
+export const BattlePickupKind = {
+  Gem: 'gem',
+  Meat: 'meat',
+  Magnet: 'magnet',
+  Zeny: 'zeny',
+  Chest: 'chest',
+  Gear: 'gear',
+  Card: 'card',
+  Egg: 'egg',
+  Jewel: 'jewel',
+  Ball: 'ball',
+  Shrine: 'shrine',
+} as const;
+/** 由 BattlePickupKind 常數取得可用值。 */
+export type BattlePickupKind = (typeof BattlePickupKind)[keyof typeof BattlePickupKind];
 
 export type BattleGemIcon = 'gem_blue' | 'gem_yellow' | 'gem_red';
 
@@ -530,14 +551,17 @@ export interface BattleSkillDamageEntry {
 }
 
 /** 升級／寶箱／祭壇三選一選項種類 */
-export type BattlePickerChoiceKind =
-  | 'new_skill'
-  | 'upgrade_skill'
-  | 'passive'
-  | 'run_item'
-  | 'deity'
-  | 'heal'
-  | 'zeny';
+export const BattlePickerChoiceKind = {
+  NewSkill: 'new_skill',
+  UpgradeSkill: 'upgrade_skill',
+  Passive: 'passive',
+  RunItem: 'run_item',
+  Deity: 'deity',
+  Heal: 'heal',
+  Zeny: 'zeny',
+} as const;
+/** 由 BattlePickerChoiceKind 常數取得可用值。 */
+export type BattlePickerChoiceKind = (typeof BattlePickerChoiceKind)[keyof typeof BattlePickerChoiceKind];
 
 /** 升級說明行的結構資料（由頁面層以目前語系翻譯後交給 widget）。 */
 export interface BattlePickerUpgradeLine {

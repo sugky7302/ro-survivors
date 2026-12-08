@@ -13,7 +13,7 @@
 
 import type { BattlePlayerStats } from './battle-state';
 import type { ActiveBuffSnapshot, MutableMonsterStatuses } from './damage-pipeline';
-import { ACTIVE_SKILL_SPECS } from '@entities/skill';
+import { ACTIVE_SKILL_SPECS, SkillTag } from '@entities/skill';
 import {
   ALL_BUNDLE_TALENT_EXT_KEYS,
   FIN_AUTO_HOOKS,
@@ -213,7 +213,7 @@ export function evaluateDamageMultHooks(input: DamageMultHookInput): number {
 
   // [#9] areaSkillDmg
   const areaSkillDmg = queryTalentExt(derived, 'areaSkillDmg');
-  if (areaSkillDmg > 0 && ACTIVE_SKILL_SPECS[skillId]?.tags.includes('area')) {
+  if (areaSkillDmg > 0 && ACTIVE_SKILL_SPECS[skillId]?.tags.includes(SkillTag.Area)) {
     mult *= 1 + areaSkillDmg;
   }
 
@@ -642,7 +642,7 @@ export function runHitHooks(
   }
 
   // [#47] enchant_poison（物理技能命中施加中毒）
-  if (buffs.enchantPoison && !part && !target.dead && ACTIVE_SKILL_SPECS[skillId]?.tags.includes('physical')) {
+  if (buffs.enchantPoison && !part && !target.dead && ACTIVE_SKILL_SPECS[skillId]?.tags.includes(SkillTag.Physical)) {
     const dps = HOOK_ENCHANT_POISON_DPS * (1 + queryTalentExt(derived, 'epPoison')) * derived.powerMelee;
     host.applyPoison(target.id, dps, 3, 'enchant_poison');
   }

@@ -36,7 +36,7 @@ export type {
   MonsterSummonSpec,
   PlannedMonsterSpawn,
 } from './model/monster-behaviors';
-export type { MonsterDef, MonsterTier, RangedAttack } from './model/monster';
+export { type MonsterDef, MonsterTier, type RangedAttack } from './model/monster';
 export { MONSTER_DIE_SOUNDS } from './model/data/monsters.data';
 export type { MonsterCardDrop } from './model/data/monster-cards.data';
 export {
@@ -52,9 +52,9 @@ export {
   getOriginalElementResistance,
   getOriginalElementWeaknesses,
 } from './model/monster-attributes';
-export type {
-  ElementLevel,
-  MonsterAttributes,
+export {
+  type ElementLevel,
+  type MonsterAttributes,
   MonsterElement,
   MonsterRace,
   MonsterSize,

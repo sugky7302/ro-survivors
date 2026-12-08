@@ -1,6 +1,12 @@
 /** 局內道具型別。 */
 
-export type RunItemSlot = 'potion' | 'elixir' | 'blessing';
+export const RunItemSlot = {
+  Potion: 'potion',
+  Elixir: 'elixir',
+  Blessing: 'blessing',
+} as const;
+/** 由 RunItemSlot 常數取得可用值。 */
+export type RunItemSlot = (typeof RunItemSlot)[keyof typeof RunItemSlot];
 
 export interface RunItemDef {
   readonly id: string;

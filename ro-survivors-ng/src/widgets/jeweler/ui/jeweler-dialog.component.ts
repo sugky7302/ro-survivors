@@ -38,9 +38,10 @@ import {
   getJewelValue,
   makeBasicJewelWhat,
   parseJewelKey,
+  JewelColor,
+  JewelQuality,
   type FixedJewelStatKey,
   type JewelBaseJobId,
-  type JewelColor,
   type JewelUtilityKind,
   type ParsedJewel,
 } from '@entities/jewel';
@@ -776,7 +777,7 @@ export class JewelerDialogComponent {
 
   readonly craftTargetOptions = computed<readonly { readonly what: string; readonly label: string }[]>(() => {
     const color = this.craftColor();
-    if (color === 'g' || color === 'o' || color === 'b') {
+    if (color === JewelColor.Emerald || color === JewelColor.Topaz || color === JewelColor.Aquamarine) {
       return JEWEL_FIXED_STATS[color].map((stat) => ({
         what: stat,
         label: JEWEL_FIXED_STAT_LABELS[stat],
@@ -786,7 +787,7 @@ export class JewelerDialogComponent {
     const skillMap = JEWEL_SKILL_TABLE[job];
     const opts: { what: string; label: string }[] = [];
     for (const [skill, spec] of Object.entries(skillMap)) {
-      if (color === 'r' && !spec.dmg) continue;
+      if (color === JewelColor.Ruby && !spec.dmg) continue;
       const what = skill === 'basic' ? makeBasicJewelWhat(job) : skill;
       opts.push({ what, label: skill === 'basic' ? 'Basic Attack' : skill });
     }
@@ -794,7 +795,7 @@ export class JewelerDialogComponent {
   });
 
   readonly craftUtilOptions = computed<readonly JewelUtilityKind[]>(() => {
-    if (this.craftColor() !== 'y') return [];
+    if (this.craftColor() !== JewelColor.Citrine) return [];
     const job = this.craftJob();
     const what = this.craftWhat();
     const skill = what.startsWith('basic-') ? 'basic' : what;
@@ -822,7 +823,7 @@ export class JewelerDialogComponent {
     Object.entries(this.breakSelection()).some(([key, qty]) => {
       if (qty <= 0) return false;
       const parsed = parseJewelKey(key);
-      return !!parsed && parsed.quality >= 3;
+      return !!parsed && parsed.quality >= JewelQuality.Epic;
     }),
   );
 
@@ -909,7 +910,7 @@ export class JewelerDialogComponent {
     if (!parsed) return key;
     const stone = this.i18n.translate(COLOR_NAME_ES[parsed.color]);
     const whatLabel =
-      parsed.color === 'r' || parsed.color === 'y'
+      parsed.color === JewelColor.Ruby || parsed.color === JewelColor.Citrine
         ? parsed.what
         : (JEWEL_FIXED_STAT_LABELS[parsed.what as FixedJewelStatKey] ?? parsed.what);
     return parsed.util ? `${stone} · ${whatLabel} (${JEWEL_UTILITY_LABELS[parsed.util]})` : `${stone} · ${whatLabel}`;
@@ -919,7 +920,7 @@ export class JewelerDialogComponent {
     const parsed = parseJewelKey(key);
     if (!parsed) return '';
     const v = getJewelValue(parsed, 1);
-    if (parsed.color === 'g' || parsed.what === 'hp' || parsed.what === 'regen') {
+    if (parsed.color === JewelColor.Emerald || parsed.what === 'hp' || parsed.what === 'regen') {
       return `+${v}`;
     }
     return `+${Math.round(v * 1000) / 10}%`;
@@ -977,7 +978,7 @@ export class JewelerDialogComponent {
       this.stash(),
       this.craftColor(),
       this.craftWhat(),
-      this.craftColor() === 'y' ? this.craftUtil() : undefined,
+      this.craftColor() === JewelColor.Citrine ? this.craftUtil() : undefined,
     );
     if (!res.ok || !res.jewelKey) return;
     this.lastCraftedKey.set(res.jewelKey);

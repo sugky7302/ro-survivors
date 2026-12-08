@@ -3,15 +3,13 @@
  * 來源：build/soul_linker-JI7_ZzFw.js（Build 7e733d390），識別名稱：`mod.g`（`we`）。
  */
 
-export type ActiveSkillArchetype =
-  | 'single'
-  | 'aoe'
-  | 'control'
-  | 'projectile'
-  | 'buff'
-  | 'multi'
-  | 'zone'
-  | 'orbit';
+import type { SkillCastMode, SkillTag, SkillType } from '../skill';
+
+/** 戰鬥規格使用的技能原型相容名稱。 */
+export type ActiveSkillArchetype = SkillType;
+
+/** 原作執行器使用額外旗標辨識詠唱、混合攻擊與普通攻擊。 */
+type RuntimeSkillTag = SkillTag | 'cast' | 'hybrid' | 'basic';
 
 export interface SkillEffectParam {
   readonly key: string;
@@ -51,12 +49,12 @@ export interface ActiveSkillSpec {
   readonly name: string;
   readonly icon: string;
   readonly type: ActiveSkillArchetype;
-  readonly tags: readonly string[];
+  readonly tags: readonly RuntimeSkillTag[];
   readonly cdBase: number;
   readonly dmgBase: number;
   readonly dmgScale: number;
   readonly castTime: number;
-  readonly castKind: 'single' | 'area';
+  readonly castKind: SkillCastMode;
   readonly element: string;
   readonly isBolt: boolean;
   readonly countStep: number;

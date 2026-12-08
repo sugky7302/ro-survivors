@@ -1,16 +1,16 @@
-export type {
-  LocalTowerReplay,
-  TowerBestRecord,
-  TowerDeity,
-  TowerEligibility,
-  TowerFloorSpec,
+export {
+  type LocalTowerReplay,
+  type TowerBestRecord,
+  type TowerDeity,
+  type TowerEligibility,
+  type TowerFloorSpec,
   TowerKillKind,
-  TowerProgress,
-  TowerReplayBuildSnapshot,
-  TowerReplayInputRun,
-  TowerReplayPick,
-  TowerSpeed,
-  TowerUpgrade,
+  type TowerProgress,
+  type TowerReplayBuildSnapshot,
+  type TowerReplayInputRun,
+  type TowerReplayPick,
+  type TowerSpeed,
+  type TowerUpgrade,
 } from './model/types';
 export { canPreselectTowerSkill, isTowerActiveSkill } from './model/tower-skill.rules';
 export {

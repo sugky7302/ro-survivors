@@ -1,4 +1,4 @@
-import type { AudioConfig, AudioGroup } from './types';
+import { type AudioConfig, AudioGroup } from './types';
 
 export const AUDIO_GROUPS: readonly AudioGroup[] = ['master', 'music', 'sfx', 'ambient', 'ui'];
 
@@ -27,5 +27,5 @@ export function effectiveMuted(config: AudioConfig, hidden: boolean): boolean {
 export function groupVolume(config: AudioConfig, group: AudioGroup): number {
   if (effectiveMuted(config, false)) return 0;
   const master = clampVolume(config.master);
-  return group === 'master' ? master : master * clampVolume(config[group]);
+  return group === AudioGroup.Master ? master : master * clampVolume(config[group]);
 }

@@ -6,8 +6,7 @@
  */
 
 import type { AccountStash, GearInstance } from '@entities/account-stash';
-import type { AchievementProgress, PerkId } from '@entities/achievement';
-import { activeAchievementPerks } from '@entities/achievement';
+import { activeAchievementPerks, type AchievementProgress, type PerkId } from '@entities/achievement';
 import {
   EXPANDED_CARD_CATALOG,
   ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
@@ -23,6 +22,7 @@ import {
 } from '@entities/card';
 import type { Character } from '@entities/character';
 import {
+  GearSlotKind,
   BASIC_ATTACK_SKILL_ID,
   EQUIPMENT_SLOTS,
   computeRefinedBaseStats,
@@ -31,21 +31,20 @@ import {
   getRefineMultiplier,
   getSkillDamageAffixes,
   isTwoHandedWeapon,
+  type GearAffix,
 } from '@entities/item';
-import type { GearAffix } from '@entities/item';
 import {
   JEWEL_BASIC_SKILL_PREFIX,
   JEWEL_FIXED_STAT_TO_PLAYER_STAT,
   JEWEL_TWO_HANDED_MULTIPLIER,
   getJewelValue,
   parseJewelKey,
+  JewelColor,
+  JewelUtilityKind,
 } from '@entities/jewel';
-import type { JobDef } from '@entities/job';
-import { getJob } from '@entities/job';
-import type { PetCollection } from '@entities/pet';
-import { petBonuses } from '@entities/pet';
-import { TALENT_CATALOG, getJobLineage } from '@entities/talent';
-import type { TalentStartSkill } from '@entities/talent';
+import { getJob, type JobDef } from '@entities/job';
+import { petBonuses, type PetCollection } from '@entities/pet';
+import { TALENT_CATALOG, getJobLineage, type TalentStartSkill } from '@entities/talent';
 
 import {
   AGI_FLEE_PER_POINT,
@@ -680,7 +679,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const weaponDef = weaponEntry ? getEquipmentById(weaponEntry.instance.itemId) : undefined;
   const shieldDef = shieldEntry ? getEquipmentById(shieldEntry.instance.itemId) : undefined;
   const weaponType = weaponDef?.wtype;
-  const hasShield = Boolean(shieldDef && shieldDef.slot === 'shield');
+  const hasShield = Boolean(shieldDef && shieldDef.slot === GearSlotKind.Shield);
   const basicSkillId = resolveBasicSkillId(weaponType);
 
   // 3. 裝備基礎值、精煉、靜態詞條、稀有隱性、詞綴、卡片、寶石
@@ -732,27 +731,27 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
         const parsed = parseJewelKey(jewelKey);
         if (!parsed) continue;
         const val = getJewelValue(parsed, twoHandedMult);
-        if (parsed.color === 'b' || parsed.color === 'o' || parsed.color === 'g') {
+        if (parsed.color === JewelColor.Aquamarine || parsed.color === JewelColor.Topaz || parsed.color === JewelColor.Emerald) {
           const statKey =
             JEWEL_FIXED_STAT_TO_PLAYER_STAT[
               parsed.what as keyof typeof JEWEL_FIXED_STAT_TO_PLAYER_STAT
             ];
           if (statKey) applyStatDelta(stats, statKey, val);
-        } else if (parsed.color === 'r') {
+        } else if (parsed.color === JewelColor.Ruby) {
           if (parsed.what.startsWith(JEWEL_BASIC_SKILL_PREFIX)) {
             getOrCreateSkillMod(skillMods, basicSkillId).dmg += val;
           } else {
             getOrCreateSkillMod(skillMods, parsed.what).dmg += val;
           }
-        } else if (parsed.color === 'y' && parsed.util) {
+        } else if (parsed.color === JewelColor.Citrine && parsed.util) {
           const targetSkill = parsed.what.startsWith(JEWEL_BASIC_SKILL_PREFIX)
             ? basicSkillId
             : parsed.what;
           const mod = getOrCreateSkillMod(skillMods, targetSkill);
-          if (parsed.util === 'haste') mod.cd += val;
-          else if (parsed.util === 'area') mod.area += val;
-          else if (parsed.util === 'reach') mod.reach += val;
-          else if (parsed.util === 'pierce') mod.pierce += val;
+          if (parsed.util === JewelUtilityKind.Haste) mod.cd += val;
+          else if (parsed.util === JewelUtilityKind.Area) mod.area += val;
+          else if (parsed.util === JewelUtilityKind.Reach) mod.reach += val;
+          else if (parsed.util === JewelUtilityKind.Pierce) mod.pierce += val;
         }
       }
     }

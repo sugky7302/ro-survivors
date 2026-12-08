@@ -1,10 +1,11 @@
+import { JobId } from '@entities/job/@x/character';
 import {
   BASE_LEVEL_CAP, CURRENT_LEVEL_RULES, JOB_LEVEL_CAP, PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM,
   baseExperienceToNext, grantExperience, jobExperienceToNext,
   migrateCharacterGrowth, remainingStatPoints,
 } from './character-growth';
 import { CHARACTER_NAME_PATTERN, characterNameError } from './character-name';
-import type { Character, CharacterDraft, CharacterJobId, CharacterLook, CharacterRecord, CharacterStats, CharacterV1 } from './character.types';
+import type { Character, CharacterDraft, CharacterLook, CharacterRecord, CharacterStats, CharacterV1 } from './character.types';
 import { CHARACTER_JOB_DATA } from './data/character-jobs.data';
 
 export const CHARACTER_STORAGE_KEY = 'ro-survivors.characters.v1';
@@ -13,8 +14,8 @@ export const DEFAULT_CHARACTER_LOOK: CharacterLook = { gender: 'm', hair: 1, hai
 const ID_PATTERN = /^[\w-]{1,40}$/;
 
 export interface CharacterJobReference {
-  readonly id: CharacterJobId;
-  readonly base?: CharacterJobId;
+  readonly id: JobId;
+  readonly base?: JobId;
   readonly tier: 'first' | 'extended';
   readonly rank: 1 | 2;
   readonly scaling: 'melee' | 'ranged' | 'magic';
@@ -122,7 +123,7 @@ export function createCharacter(draft: CharacterDraft, context: CharacterCreatio
 }
 
 /** 依目前經驗表換算存檔的基本等級與當前職業等級。 */
-function normalizedGrowth(saved: CharacterV1, job: CharacterJobId) {
+function normalizedGrowth(saved: CharacterV1, job: JobId) {
   const jobCap = JOB_LEVEL_CAP[characterJob(job)?.rank ?? 1];
   const experience = (value: number | undefined) => typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
   return migrateCharacterGrowth({
@@ -137,7 +138,7 @@ export function migrateStandalonePromotion(saved: Character): Character;
 export function migrateStandalonePromotion(saved: CharacterV1): CharacterV1;
 /** 保存一轉進度，並為已有二轉配點的舊角色保留所需的最低職業等級。 */
 export function migrateStandalonePromotion(saved: CharacterV1): CharacterV1 {
-  const baseJob = saved.job === 'novice' ? 'swordsman' : saved.job;
+  const baseJob = saved.job === 'novice' ? JobId.Swordsman : saved.job;
   const promotion = saved.promotion ? characterJob(saved.promotion) : undefined;
   if (saved.id === 'dev' || saved['dev'] || promotion?.rank !== 2 || promotion.base !== baseJob) return saved;
 
@@ -163,7 +164,7 @@ export function migrateStandalonePromotion(saved: CharacterV1): CharacterV1 {
 /** 為遊戲流程補齊角色欄位，並正規化原作與舊單機存檔。 */
 export function normalizeCharacter(input: CharacterV1): Character {
   const saved = migrateStandalonePromotion(input);
-  const job = saved.job === 'novice' ? 'swordsman' : saved.job;
+  const job = saved.job === 'novice' ? JobId.Swordsman : saved.job;
   const progress = normalizedGrowth(saved, job);
   const stats = Object.fromEntries(PRIMARY_STATS.map((stat) => {
     const value = Number(saved.stats?.[stat]);

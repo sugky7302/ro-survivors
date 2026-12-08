@@ -1,4 +1,4 @@
-import { planMonsterSplit } from '@entities/monster';
+import { planMonsterSplit, MonsterTier } from '@entities/monster';
 import type { RunSnapshotV1 } from '@entities/run-session';
 import type { ExpandedStatusId } from '@entities/status-effect';
 import type { BattleBossArea, BattleBossAttackTelegraph, BattleBossBlade, BattleBossTrace, BattleBossZone, BattleEvent, BattleMapBounds, BattleMonsterState } from '../battle-state';
@@ -189,7 +189,7 @@ export class BossAttackController {
   /** 以現行招式名稱比對冷卻，並保留原本的施放鎖。 */
   resumePyramidBrain(monster: RuntimeMonster, raw: unknown, now: number, tier3: boolean): void {
     const saved = snapshotRecord(raw);
-    if (saved?.['v'] !== 1 || (monster.tier === 'normal' && !isShamanCaster(monster))) return;
+    if (saved?.['v'] !== 1 || (monster.tier === MonsterTier.Normal && !isShamanCaster(monster))) return;
     const grace = Math.min(3, nonNegativeNumber(saved['hitGrace']));
     if (grace > 0) this.trueDamageReadyAt.set(monster, now + grace * 1000);
     if (!Array.isArray(saved['cooldowns']) && typeof saved['gcd'] !== 'number' && typeof saved['busy'] !== 'number') return;
@@ -247,7 +247,7 @@ export class BossAttackController {
   }
 
   reactToDamage(monster: RuntimeMonster, now: number): void {
-    if (monster.tier === 'normal') return;
+    if (monster.tier === MonsterTier.Normal) return;
     const riposte = this.brains.get(monster)?.riposte;
     if (!riposte || now >= riposte.until || monster.hp <= 0 || monster.hp >= riposte.healTo) return;
     monster.hp = riposte.healTo;
@@ -269,7 +269,7 @@ export class BossAttackController {
   }
 
   view(monster: RuntimeMonster, now: number): BossView | undefined {
-    if (monster.dead || (monster.tier === 'normal' && !isShamanCaster(monster))) return undefined;
+    if (monster.dead || (monster.tier === MonsterTier.Normal && !isShamanCaster(monster))) return undefined;
     const isLeader = monster.defId === 'kobold_leader';
     const bossDuel = isLeader ? this.geffen.duelView(monster, now) : undefined;
     const bossBanner = isLeader ? this.geffen.bannerView(monster) : undefined;
@@ -322,7 +322,7 @@ export class BossAttackController {
       this.cancel(monster);
       return false;
     }
-    if (monster.tier === 'normal' && !isShamanCaster(monster)) return false;
+    if (monster.tier === MonsterTier.Normal && !isShamanCaster(monster)) return false;
     const now = host.nowMs;
     let brain = this.brains.get(monster);
     if (!brain) {
@@ -366,7 +366,7 @@ export class BossAttackController {
     brain.readyAt[index] = now + attack.cooldownMs / host.cadence;
     if (attack.sharedCooldown) this.groupReadyAt.set(attack.sharedCooldown.id, now + attack.sharedCooldown.durationMs);
     const phaseHaste = brain.phases.slice(0, phaseIndex).reduce((haste, entry) => entry.haste ?? haste, 1);
-    const globalCooldownMs = isShamanCaster(monster) ? 4000 : monster.tier === 'mvp' ? 2200 : 3000;
+    const globalCooldownMs = isShamanCaster(monster) ? 4000 : monster.tier === MonsterTier.Mvp ? 2200 : 3000;
     brain.globalReadyAt = now + globalCooldownMs
       * host.gcdMultiplier * monster.bossBrainHaste * phaseHaste / host.cadence;
     return this.startCast(monster, brain, host, attack, target);
@@ -561,7 +561,7 @@ export class BossAttackController {
         const group = monster.def.group;
         if (!group) return undefined;
         const peer = host.geffen?.enemies.find((ally) =>
-          ally !== monster && !ally.dead && ally.tier !== 'normal' && ally.def.group === group);
+          ally !== monster && !ally.dead && ally.tier !== MonsterTier.Normal && ally.def.group === group);
         return peer && (() => ({ x: peer.x, y: peer.y }));
       },
       face: (point) => {
@@ -678,7 +678,7 @@ export class BossAttackController {
       formation: (angle, length, width, gap, windupMs, damage) => {
         const origin = cast.origin();
         const allies = host.geffen?.enemies.filter((m) =>
-          m !== monster && !m.dead && m.tier !== 'normal' && m.def.group === monster.def.group) ?? [];
+          m !== monster && !m.dead && m.tier !== MonsterTier.Normal && m.def.group === monster.def.group) ?? [];
         const start = at;
         [monster, ...allies].forEach((member, index) => {
           let allyBrain = this.brains.get(member);

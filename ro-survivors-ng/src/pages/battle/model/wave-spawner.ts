@@ -4,12 +4,16 @@
  * 純 TypeScript，零 Angular / Three.js / DOM 依賴。
  */
 
-import type { DifficultyConfig } from '@entities/difficulty';
-import { countTier3Modifiers, scaleByTier3Modifiers } from '@entities/difficulty';
-import type { MonsterDef, MonsterTier } from '@entities/monster';
-import { ELITE_MULTIPLIERS, getMonster } from '@entities/monster';
-import type { StageBossSpawn, StageDefinition, StageTier, StageWaveDefinition } from '@entities/stage';
-import { getSpecialStageById, getStageById } from '@entities/stage';
+import { countTier3Modifiers, scaleByTier3Modifiers, type DifficultyConfig } from '@entities/difficulty';
+import { ELITE_MULTIPLIERS, getMonster, MonsterTier, type MonsterDef } from '@entities/monster';
+import {
+  getSpecialStageById,
+  getStageById,
+  type StageBossSpawn,
+  type StageDefinition,
+  type StageTier,
+  type StageWaveDefinition,
+} from '@entities/stage';
 
 import { bossAttackDefinitions, bossPhaseDefinitions } from './boss-attacks/catalog';
 import { THRONE_CENTER, THRONE_PERCH, THRONE_RADIUS } from './boss-attacks/goblin-throne';
@@ -331,11 +335,11 @@ export function createRuntimeMonster(params: {
 }): RuntimeMonster | null {
   const base = getMonster(params.defId) ?? getMonster('poring');
   if (!base) return null;
-  const mobLevel = base.tier === 'normal' ? params.script?.mobLevel : undefined;
+  const mobLevel = base.tier === MonsterTier.Normal ? params.script?.mobLevel : undefined;
   const def = params.stats ? { ...base, ...params.stats }
     : mobLevel === undefined ? base : { ...base, level: mobLevel };
 
-  const isBoss = def.tier === 'mini' || def.tier === 'mvp';
+  const isBoss = def.tier === MonsterTier.Mini || def.tier === MonsterTier.Mvp;
   const t3Count = params.stageTier >= 3 ? countTier3Modifiers(params.difficulty) : 0;
   const t3BossUp = params.stageTier >= 3 && params.difficulty.bossUp === 1;
 
@@ -423,7 +427,7 @@ function pyramidMobStats(
   };
   const average = (waves: readonly StageWaveDefinition[], time: number) => {
     const wave = waves.find((row) => time >= row.from && time < row.to) ?? waves.at(-1)!;
-    const pool = wave.pool.map(getMonster).filter((def): def is MonsterDef => def?.tier === 'normal');
+    const pool = wave.pool.map(getMonster).filter((def): def is MonsterDef => def?.tier === MonsterTier.Normal);
     const size = Math.max(1, pool.length);
     return { hp: pool.reduce((sum, def) => sum + def.hp, 0) / size,
       damage: pool.reduce((sum, def) => sum + def.damage, 0) / size };
@@ -561,11 +565,11 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     if (boss) {
       host.addMonster(boss);
       state.nextBossIndex += 1;
-      const announceTier: 'mini' | 'mvp' = boss.tier === 'mvp' ? 'mvp' : 'mini';
+      const announceTier: 'mini' | 'mvp' = boss.tier === MonsterTier.Mvp ? 'mvp' : 'mini';
       host.onBossAnnounce(boss.defId, announceTier, boss.x, boss.y);
 
       // 最終 MVP 登場時採用該關卡的限時。
-      if (state.nextBossIndex >= script.bosses.length && boss.tier === 'mvp' && !throneKing) {
+      if (state.nextBossIndex >= script.bosses.length && boss.tier === MonsterTier.Mvp && !throneKing) {
         state.mvpEnrageAtSec = elapsedSec + script.mvpTimeSec;
       }
     }
@@ -760,7 +764,7 @@ function tickFestivalRare(state: WaveSpawnerState, host: SpawnTickHost): void {
 function tickShamanCaster(state: WaveSpawnerState, host: SpawnTickHost): void {
   const { script } = state;
   const mvpArrived = script.stageId !== 'goblin_throne'
-    && script.bosses.slice(0, state.nextBossIndex).some(({ id }) => getMonster(id)?.tier === 'mvp');
+    && script.bosses.slice(0, state.nextBossIndex).some(({ id }) => getMonster(id)?.tier === MonsterTier.Mvp);
   if (mvpArrived) {
     if (state.t3CasterTimerSec === Infinity) return;
     state.t3CasterTimerSec = Infinity;
@@ -778,7 +782,7 @@ function tickShamanCaster(state: WaveSpawnerState, host: SpawnTickHost): void {
 function tickPyramidTotems(state: WaveSpawnerState, host: SpawnTickHost): void {
   const { script } = state;
   const totems = host.monsters.filter((monster) => monster.defId === 't3_totem' && !monster.dead);
-  if (script.bosses.slice(0, state.nextBossIndex).some(({ id }) => getMonster(id)?.tier === 'mvp')) {
+  if (script.bosses.slice(0, state.nextBossIndex).some(({ id }) => getMonster(id)?.tier === MonsterTier.Mvp)) {
     state.t3TotemTimerSec = Infinity;
     for (const totem of totems) host.onDismissShaman?.(totem);
     return;
@@ -836,7 +840,7 @@ export function enrageSiblingGroupBosses(
   const results: { readonly monster: RuntimeMonster; readonly brainEnraged: boolean }[] = [];
   for (const sibling of allMonsters) {
     if (sibling === deadBoss || sibling.dead) continue;
-    if (sibling.tier !== 'mini' && sibling.tier !== 'mvp') continue;
+    if (sibling.tier !== MonsterTier.Mini && sibling.tier !== MonsterTier.Mvp) continue;
     if (sibling.def.group !== group) continue;
     sibling.speedMult *= GROUP_BOSS_ENRAGE_SPEED_MULT;
     sibling.baseDamage = Math.max(1, Math.round(sibling.baseDamage * GROUP_BOSS_ENRAGE_DAMAGE_MULT));
@@ -868,7 +872,7 @@ export function triggerTier3Revenge(
   rng: () => number,
 ): number {
   if (stageTier < 3 || difficulty.revenge !== 1) return 0;
-  if (deadMonster.tier !== 'normal' || deadMonster.isT3Unit) return 0;
+  if (deadMonster.tier !== MonsterTier.Normal || deadMonster.isT3Unit) return 0;
   if (rng() >= T3_REVENGE.chance) return 0;
 
   const rSq = T3_REVENGE.radius * T3_REVENGE.radius;
@@ -1005,7 +1009,7 @@ export function updateMonstersMovementAndAttacks(
     }
 
     const shamanCaster = isShamanCaster(m);
-    const hasBossAttacks = (m.tier !== 'normal' || shamanCaster) &&
+    const hasBossAttacks = (m.tier !== MonsterTier.Normal || shamanCaster) &&
       (bossAttackDefinitions(m.defId).length > 0 || bossPhaseDefinitions(m.defId).length > 0);
     if (hasBossAttacks && host.updateBossAttack?.(m)) {
       m.vx = 0;

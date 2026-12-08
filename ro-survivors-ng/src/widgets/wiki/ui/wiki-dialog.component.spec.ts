@@ -13,9 +13,12 @@ import { listStages, STAGES } from '@entities/stage';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { expect, it } from 'vitest';
 import type { WikiSectionId } from '../model/wiki.catalog';
 import { WikiDialogComponent } from './wiki-dialog.component';
+
+useLocaleFixtures();
 
 it('E 寵物章依原作 it() 與 Re() 格式化掉落率與加成倍率', async () => {
   const fixture = TestBed.createComponent(WikiDialogComponent);
@@ -108,9 +111,15 @@ async function openWikiSection(section: WikiSectionId) {
     ],
   });
   const fixture = TestBed.createComponent(WikiDialogComponent);
-  await TestBed.inject(TranslateService).setLocale('zh-TW');
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('zh-TW');
   fixture.componentRef.setInput('initialSection', section);
   fixture.detectChanges();
+  if (section === 'skills') {
+    await i18n.preloadDomains(['skill']);
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
   const page: HTMLElement = fixture.nativeElement.querySelector('.wk-detail');
   return {
     page,
@@ -233,7 +242,8 @@ it('技能章顯示類型強化表、投射物貫穿提示框與可切換的全�
   expect(wiki.page.querySelectorAll('#wk-skill-types tbody tr')).toHaveLength(SKILL_TYPE_WIKI_META.length);
   expect(wiki.text('.wk-tip.info')).toContain('75%');
   const cards = [...wiki.page.querySelectorAll('#wk-skill-list .wk-skill')];
-  expect(cards.map((card) => card.querySelectorAll('.wk-tag').length)).toEqual([4, 5, 5, 5, 3, 5, 1, 1]);
+  expect(cards.map((card) => card.querySelectorAll('.wk-tag').length)).toEqual([4, 5, 5, 5, 3, 5, 2, 2]);
+  expect(wiki.text('[data-sk="bash"] .wk-tag')).toBe('近戰');
   expect(cards.every((card) => card.querySelector('.wk-skill-head small')?.textContent?.trim())).toBe(true);
   expect(wiki.page.querySelector('[data-sk="bash"] .wk-skill-tgt')).toBeTruthy();
   expect(wiki.text('[data-sk="magnum"] .wk-skill-tgt')).toContain('無上限');

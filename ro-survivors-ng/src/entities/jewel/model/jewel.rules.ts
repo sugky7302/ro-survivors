@@ -1,8 +1,9 @@
 /**
  * 寶石純規則函式：鍵值解析、開孔數量、欄位相容性、數值與分數計算、分解、打造與插拔。
- * 不匯入其他 entity slice（如 item / job）。
+ * 職業參數使用共用識別碼，裝備欄位由呼叫端提供。
  */
 
+import type { JobId } from '@entities/job/@x/jewel';
 import {
   JEWEL_BASIC_SKILL_PREFIX,
   JEWEL_BREAK_DUST,
@@ -17,18 +18,18 @@ import {
   JEWEL_SKILL_TABLE,
   JEWEL_VALUE_CURVES,
 } from './data/jewels.data';
-import type {
-  FixedJewelStatKey,
-  JewelBaseJobId,
-  JewelBreakResult,
+import {
+  type FixedJewelStatKey,
+  type JewelBaseJobId,
+  type JewelBreakResult,
   JewelColor,
-  JewelCraftResult,
-  JewelQuality,
-  JewelSkillOwner,
-  JewelSocketMutationResult,
-  JewelStockMap,
-  JewelUtilityKind,
-  ParsedJewel,
+  type JewelCraftResult,
+  type JewelQuality,
+  type JewelSkillOwner,
+  type JewelSocketMutationResult,
+  type JewelStockMap,
+  type JewelUtilityKind,
+  type ParsedJewel,
 } from './types';
 
 const JEWEL_GS_SKILL_DMG_WEIGHT = 60;
@@ -133,7 +134,7 @@ export function resolveJewelSkillOwner(what: string): JewelSkillOwner | null {
 
 /** 判定是否為普攻紅寶石（全職業通用的基礎攻擊傷害，對應 bundle gw） */
 export function isBasicRedJewel(parsed: ParsedJewel): boolean {
-  return parsed.color === 'r' && parsed.what.startsWith(`${JEWEL_BASIC_SKILL_PREFIX}-`);
+  return parsed.color === JewelColor.Ruby && parsed.what.startsWith(`${JEWEL_BASIC_SKILL_PREFIX}-`);
 }
 
 /**
@@ -151,13 +152,13 @@ export function parseJewelKey(key: string): ParsedJewel | null {
   if (!Number.isInteger(quality) || quality < 0 || quality > 4) return null;
   const q = quality as JewelQuality;
 
-  if (color === 'g' || color === 'o' || color === 'b') {
+  if (color === JewelColor.Emerald || color === JewelColor.Topaz || color === JewelColor.Aquamarine) {
     const stat = parts[1] as FixedJewelStatKey;
     if (parts.length !== 3 || !JEWEL_FIXED_STATS[color].includes(stat)) return null;
     return { color, what: stat, quality: q };
   }
 
-  if (color === 'r') {
+  if (color === JewelColor.Ruby) {
     if (parts.length !== 3) return null;
     const what = parts[1] ?? '';
     const owner = resolveJewelSkillOwner(what);
@@ -165,7 +166,7 @@ export function parseJewelKey(key: string): ParsedJewel | null {
     return { color: 'r', what, quality: q };
   }
 
-  if (color === 'y') {
+  if (color === JewelColor.Citrine) {
     if (parts.length !== 4) return null;
     const what = parts[1] ?? '';
     const util = parts[2] as JewelUtilityKind;
@@ -191,7 +192,7 @@ export function formatJewelKey(parsed: ParsedJewel): string {
 /** 計算寶石數值（雙手武器時 multiplier 傳入 2，對應 bundle pg） */
 export function getJewelValue(parsed: ParsedJewel, multiplier: number = 1): number {
   const curveKey =
-    parsed.color === 'r' ? 'dmg' : parsed.color === 'y' ? `u:${parsed.util ?? ''}` : parsed.what;
+    parsed.color === JewelColor.Ruby ? 'dmg' : parsed.color === JewelColor.Citrine ? `u:${parsed.util ?? ''}` : parsed.what;
   const curve = JEWEL_VALUE_CURVES[curveKey];
   return (curve?.[parsed.quality] ?? 0) * multiplier;
 }
@@ -215,7 +216,7 @@ export function getJewelSocketCount(tier: number = 1, quality: number = 0): numb
 
 /** 取得技能寶石綁定的基礎職業 ID（普攻紅寶石與固定屬性寶石回傳 null，對應 bundle v_） */
 export function getJewelRequiredJob(parsed: ParsedJewel): JewelBaseJobId | null {
-  if ((parsed.color === 'r' || parsed.color === 'y') && !isBasicRedJewel(parsed)) {
+  if ((parsed.color === JewelColor.Ruby || parsed.color === JewelColor.Citrine) && !isBasicRedJewel(parsed)) {
     return resolveJewelSkillOwner(parsed.what)?.job ?? null;
   }
   return null;
@@ -227,12 +228,12 @@ export function getJewelRequiredJob(parsed: ParsedJewel): JewelBaseJobId | null 
  * @param jobId 角色職業 ID（支援一轉與二轉職業）
  * @param multiplier 武器倍率（雙手武器為 2，其餘為 1）
  */
-export function scoreJewel(key: string, jobId: string, multiplier: number = 1): number {
+export function scoreJewel(key: string, jobId: JobId, multiplier: number = 1): number {
   const parsed = parseJewelKey(key);
   if (!parsed) return 0;
   const value = getJewelValue(parsed, multiplier);
 
-  if (parsed.color !== 'r' && parsed.color !== 'y') {
+  if (parsed.color !== JewelColor.Ruby && parsed.color !== JewelColor.Citrine) {
     const playerStat = JEWEL_FIXED_STAT_TO_PLAYER_STAT[parsed.what as FixedJewelStatKey];
     if (!playerStat) return 0;
     const scaling = JOB_SCALING_MAP[jobId] ?? 'melee';
@@ -246,14 +247,14 @@ export function scoreJewel(key: string, jobId: string, multiplier: number = 1): 
   if (!owner || (!lineage.includes(owner.job) && !isBasicRedJewel(parsed))) {
     return 0;
   }
-  const weight = parsed.color === 'r' ? JEWEL_GS_SKILL_DMG_WEIGHT : JEWEL_GS_SKILL_UTIL_WEIGHT;
+  const weight = parsed.color === JewelColor.Ruby ? JEWEL_GS_SKILL_DMG_WEIGHT : JEWEL_GS_SKILL_UTIL_WEIGHT;
   return Math.max(0, Math.round(value * weight));
 }
 
 /** 計算一組寶石孔位的總裝備分數 */
 export function scoreJewelSlots(
   slots: readonly (string | null)[] | undefined,
-  jobId: string,
+  jobId: JobId,
   multiplier: number = 1,
 ): number {
   if (!slots || slots.length === 0) return 0;
@@ -305,7 +306,7 @@ export function listCraftableJewelTemplates(
   color: JewelColor,
   jobFilter?: JewelBaseJobId,
 ): readonly { readonly what: string; readonly util?: JewelUtilityKind }[] {
-  if (color === 'g' || color === 'o' || color === 'b') {
+  if (color === JewelColor.Emerald || color === JewelColor.Topaz || color === JewelColor.Aquamarine) {
     return JEWEL_FIXED_STATS[color].map((stat) => ({ what: stat }));
   }
   const jobs: JewelBaseJobId[] = jobFilter
@@ -317,7 +318,7 @@ export function listCraftableJewelTemplates(
     const skillMap = JEWEL_SKILL_TABLE[job];
     for (const [skill, spec] of Object.entries(skillMap)) {
       const what = skill === JEWEL_BASIC_SKILL_PREFIX ? makeBasicJewelWhat(job) : skill;
-      if (color === 'r') {
+      if (color === JewelColor.Ruby) {
         if (spec.dmg) templates.push({ what });
       } else {
         for (const util of spec.utils) {

@@ -1,32 +1,40 @@
 /**
  * 裝備實體型別定義。
- * 僅含純資料結構與規則型別，不匯入其他 entity slice。
+ * 裝備職業限制沿用公開的職業識別碼。
  */
+import type { JobId } from '@entities/job/@x/item';
+
 
 /** 角色身上的 10 個裝備欄位 ID（含雙飾品欄 acc1 / acc2） */
-export type EquipmentSlotId =
-  | 'head_top'
-  | 'head_mid'
-  | 'head_low'
-  | 'armor'
-  | 'weapon'
-  | 'shield'
-  | 'garment'
-  | 'shoes'
-  | 'acc1'
-  | 'acc2';
+export const EquipmentSlotId = {
+  HeadTop: 'head_top',
+  HeadMid: 'head_mid',
+  HeadLow: 'head_low',
+  Armor: 'armor',
+  Weapon: 'weapon',
+  Shield: 'shield',
+  Garment: 'garment',
+  Shoes: 'shoes',
+  Acc1: 'acc1',
+  Acc2: 'acc2',
+} as const;
+/** 由 EquipmentSlotId 常數取得可用值。 */
+export type EquipmentSlotId = (typeof EquipmentSlotId)[keyof typeof EquipmentSlotId];
 
 /** 裝備定義上的歸屬欄位種類（acc1 / acc2 共用 'acc'） */
-export type GearSlotKind =
-  | 'head_top'
-  | 'head_mid'
-  | 'head_low'
-  | 'armor'
-  | 'weapon'
-  | 'shield'
-  | 'garment'
-  | 'shoes'
-  | 'acc';
+export const GearSlotKind = {
+  HeadTop: 'head_top',
+  HeadMid: 'head_mid',
+  HeadLow: 'head_low',
+  Armor: 'armor',
+  Weapon: 'weapon',
+  Shield: 'shield',
+  Garment: 'garment',
+  Shoes: 'shoes',
+  Acc: 'acc',
+} as const;
+/** 由 GearSlotKind 常數取得可用值。 */
+export type GearSlotKind = (typeof GearSlotKind)[keyof typeof GearSlotKind];
 
 /** 裝備欄位中繼資料 */
 export interface EquipmentSlotDefinition {
@@ -36,7 +44,16 @@ export interface EquipmentSlotDefinition {
 }
 
 /** 裝備稀有度／品質索引（0=普通 .. 4=傳說, 5=聖物） */
-export type RarityIndex = 0 | 1 | 2 | 3 | 4 | 5;
+export const RarityIndex = {
+  Common: 0,
+  Uncommon: 1,
+  Rare: 2,
+  Epic: 3,
+  Legendary: 4,
+  Relic: 5,
+} as const;
+/** 由 RarityIndex 常數取得可用值。 */
+export type RarityIndex = (typeof RarityIndex)[keyof typeof RarityIndex];
 
 /** 稀有度定義 */
 export interface RarityDefinition {
@@ -62,7 +79,13 @@ export interface ItemTierDefinition {
 }
 
 /** 職業成長主軸（用於裝備分數權重，避免跨 entity 匯入 job） */
-export type JobScalingKind = 'melee' | 'ranged' | 'magic';
+export const JobScalingKind = {
+  Melee: 'melee',
+  Ranged: 'ranged',
+  Magic: 'magic',
+} as const;
+/** 由 JobScalingKind 常數取得可用值。 */
+export type JobScalingKind = (typeof JobScalingKind)[keyof typeof JobScalingKind];
 
 /** 單一數值加成（對角色屬性表的線性增量） */
 export interface ItemStatEffect {
@@ -98,28 +121,50 @@ export interface EquipmentDefinition {
   readonly starter?: boolean;
   readonly rare?: boolean;
   readonly relic?: boolean;
-  readonly jobs?: readonly string[];
+  readonly jobs?: readonly JobId[];
   readonly wtype?: string;
   readonly covers?: readonly GearSlotKind[];
 }
 
 /** 主屬性詞綴鍵值 */
-export type PrimaryAffixStat = 'str' | 'agi' | 'vit' | 'int' | 'dex' | 'luk';
+export const PrimaryAffixStat = {
+  Str: 'str',
+  Agi: 'agi',
+  Vit: 'vit',
+  Int: 'int',
+  Dex: 'dex',
+  Luk: 'luk',
+} as const;
+/** 由 PrimaryAffixStat 常數取得可用值。 */
+export type PrimaryAffixStat = (typeof PrimaryAffixStat)[keyof typeof PrimaryAffixStat];
 
 /** 副屬性詞綴鍵值 */
-export type SecondaryAffixStat =
-  | 'crit'
-  | 'pierce'
-  | 'cd'
-  | 'area'
-  | 'hp'
-  | 'armor'
-  | 'spd'
-  | 'flee'
-  | 'discovery';
+export const SecondaryAffixStat = {
+  Crit: 'crit',
+  Pierce: 'pierce',
+  Cd: 'cd',
+  Area: 'area',
+  Hp: 'hp',
+  Armor: 'armor',
+  Spd: 'spd',
+  Flee: 'flee',
+  Discovery: 'discovery',
+} as const;
+/** 由 SecondaryAffixStat 常數取得可用值。 */
+export type SecondaryAffixStat = (typeof SecondaryAffixStat)[keyof typeof SecondaryAffixStat];
 
 /** 舊版相容詞綴鍵值 */
-export type LegacyAffixStat = 'dmg' | 'cast' | 'regen' | 'pickup' | 'exp' | 'zeny' | 'dodge';
+export const LegacyAffixStat = {
+  Dmg: 'dmg',
+  Cast: 'cast',
+  Regen: 'regen',
+  Pickup: 'pickup',
+  Exp: 'exp',
+  Zeny: 'zeny',
+  Dodge: 'dodge',
+} as const;
+/** 由 LegacyAffixStat 常數取得可用值。 */
+export type LegacyAffixStat = (typeof LegacyAffixStat)[keyof typeof LegacyAffixStat];
 
 /** 裝備隨機詞綴的 stat 欄位允許值 */
 export type AffixStatKey =

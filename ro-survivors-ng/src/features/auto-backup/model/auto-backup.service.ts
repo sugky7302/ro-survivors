@@ -6,7 +6,7 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { createSaveV1, progressRevision, readProgressEntries, serializeSaveV1 } from '@entities/save-game';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { AutoBackupController } from './auto-backup-controller';
-import type { AutoBackupState } from './backup.types';
+import { AutoBackupStatus, type AutoBackupState } from './backup.types';
 import { browserDirectoryPicker } from './directory-picker';
 import { IdbBackupHandleStore } from './idb-handle-store';
 
@@ -37,8 +37,8 @@ export class AutoBackupService {
   private listening = false;
 
   readonly view = computed(() => this.state());
-  readonly supported = computed(() => this.state().status !== 'unsupported');
-  readonly needsPermission = computed(() => this.state().status === 'needs-permission');
+  readonly supported = computed(() => this.state().status !== AutoBackupStatus.Unsupported);
+  readonly needsPermission = computed(() => this.state().status === AutoBackupStatus.NeedsPermission);
 
   constructor() {
     // 進度被替換（任何 storage.write 之後）→ 2 秒後合併成一次備份。

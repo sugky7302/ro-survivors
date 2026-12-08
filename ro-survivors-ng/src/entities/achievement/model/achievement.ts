@@ -1,3 +1,4 @@
+import type { JobId } from '@entities/job/@x/achievement';
 import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_DEFINITIONS, ACHIEVEMENT_PERKS } from './data/achievement-catalog.data';
 
 export const ACHIEVEMENT_STORAGE_KEY = 'ro-survivors.achievements.v1';
@@ -26,8 +27,8 @@ export interface AchievementProgress {
 export interface AchievementCharacter {
   readonly id: string;
   readonly dev?: unknown;
-  readonly job: string;
-  readonly promotion?: string;
+  readonly job: JobId | 'novice';
+  readonly promotion?: JobId;
   readonly level: number;
   readonly jobLevel: number;
   readonly standalonePromotion?: { readonly baseJobLevel: number };
@@ -120,7 +121,7 @@ export function normalizeAchievements(
 
 export interface AchievementRun {
   readonly characterId: string;
-  readonly job: string;
+  readonly job: JobId;
   readonly kills: number;
   readonly win: boolean;
   readonly skipped?: boolean;

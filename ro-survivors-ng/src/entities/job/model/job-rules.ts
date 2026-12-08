@@ -1,6 +1,14 @@
 import { localeKeySegment } from '@shared/lib/i18n';
 import { JOBS } from './data/jobs.data';
-import type { JobDef, JobId } from './job';
+import { JobId, type JobDef } from './job';
+
+/** 已登錄的職業識別碼。 */
+const knownJobIds: ReadonlySet<string> = new Set(Object.values(JobId));
+
+/** 驗證路由或儲存資料提供的職業名稱。 */
+export function isJobId(value: string): value is JobId {
+  return knownJobIds.has(value);
+}
 
 /** 依 id 查詢職業。 */
 export function getJob(id: JobId): JobDef | undefined {

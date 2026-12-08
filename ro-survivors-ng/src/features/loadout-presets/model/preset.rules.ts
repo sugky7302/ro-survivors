@@ -3,6 +3,7 @@
  * 純函式不可變設計，完整支援跨未穿戴裝備借卡搬移與缺件容錯提醒。
  */
 
+import type { JobId } from '@entities/job';
 import type { AccountStash, GearInstance } from '@entities/account-stash';
 import { getCardById, socketCard, unsocketCard } from '@entities/card';
 import {
@@ -21,6 +22,7 @@ import {
   formatItemDisplayName,
   getEquipmentById,
   isTwoHandedWeapon,
+  EquipmentSlotId,
   type GearAffix,
 } from '@entities/item';
 import { petDefinition } from '@entities/pet';
@@ -97,7 +99,7 @@ export function isPresetWithinByteLimit(data: LoadoutPresetData): boolean {
   return JSON.stringify(data).length <= PRESET_MAX_BYTES;
 }
 
-function canJobWearItem(jobId: string, itemId: number): boolean {
+function canJobWearItem(jobId: JobId, itemId: number): boolean {
   const def = getEquipmentById(itemId);
   if (!def) return false;
   if (!def.jobs || def.jobs.length === 0) return true;
@@ -234,10 +236,10 @@ export function applyLoadoutPreset(
       continue;
     }
     // 雙手武器卸盾；盾牌與雙手武器互斥
-    if (slot.id === 'weapon' && isTwoHandedWeapon(def)) {
+    if (slot.id === EquipmentSlotId.Weapon && isTwoHandedWeapon(def)) {
       delete nextEquipped['shield'];
     }
-    if (slot.id === 'shield' && nextEquipped['weapon']) {
+    if (slot.id === EquipmentSlotId.Shield && nextEquipped['weapon']) {
       const equippedWep = stash.inventory.find((item) => item.uid === nextEquipped['weapon']);
       if (equippedWep && isTwoHandedWeapon(getEquipmentById(equippedWep.itemId))) {
         warnings.push({

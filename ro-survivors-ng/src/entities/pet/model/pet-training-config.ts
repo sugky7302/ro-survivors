@@ -20,7 +20,15 @@ export interface PetTraining {
 export type PetTrainingChoice = { readonly shared: PetTrainingId } | { readonly pet: PetId };
 
 /** 戰鬥專屬技能分派所用的有限效果種類。 */
-export type PetSignatureKind = 'heal' | 'damage' | 'slow' | 'shield' | 'speed';
+export const PetSignatureKind = {
+  Heal: 'heal',
+  Damage: 'damage',
+  Slow: 'slow',
+  Shield: 'shield',
+  Speed: 'speed',
+} as const;
+/** 由 PetSignatureKind 常數取得可用值。 */
+export type PetSignatureKind = (typeof PetSignatureKind)[keyof typeof PetSignatureKind];
 
 /** 固定基礎數值及每階增量。冷卻以秒表示。 */
 export interface PetSignatureDefinition {

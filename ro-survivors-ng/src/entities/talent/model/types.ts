@@ -1,13 +1,15 @@
 /**
  * 天賦樹實體型別定義。
- * 涵蓋全部 23 職業的天賦分支、1,494 個天賦節點與純配點規則，不匯入其他 entity slice。
+ * 涵蓋全部 23 職業的天賦分支、1,494 個天賦節點與純配點規則。
  */
 
-/** 職業天賦點數規則所需的最小職業中繼資料（避免跨 slice 匯入 job） */
+import type { JobId } from '@entities/job/@x/talent';
+
+/** 職業天賦點數規則所需的職業識別碼與階級。 */
 export interface TalentJobMeta {
-  readonly id: string;
+  readonly id: JobId;
   readonly rank: 1 | 2;
-  readonly base?: string;
+  readonly base?: JobId;
 }
 
 /** 天賦分支定義（每個職業 3 條分支 0..2，對應 bundle dK / k） */
@@ -35,7 +37,7 @@ export interface TalentStartSkill {
 /** 單一天賦節點靜態定義（對應 bundle Js / d） */
 export interface TalentNodeDefinition {
   readonly id: string;
-  readonly job: string;
+  readonly job: JobId;
   readonly branch: 0 | 1 | 2;
   readonly row: number;
   readonly col: number;

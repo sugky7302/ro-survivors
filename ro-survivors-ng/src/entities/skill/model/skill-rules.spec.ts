@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { effectValue, getJobSkillPool, getSkill, hasTag, skillsByKind } from './skill-rules';
+import { effectValue, getJobSkillPool, getSkill, getSkillTags, hasTag, skillsByKind } from './skill-rules';
+
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { SKILLS } from './data/skills.data';
+import { SkillTag } from './skill';
 
 describe('skill-rules', () => {
   it('收錄 179 種技能（active 84 / basic 64 / passive 29 / companion 2）', () => {
@@ -41,5 +45,31 @@ describe('skill-rules', () => {
     expect(effectValue(effect, 3)).toBeCloseTo(1.1);
     const haste = { key: 'haste', label: 'Celeridad', base: 25, step: 4, max: 60, fmt: 'n' as const };
     expect(effectValue(haste, 20)).toBe(60);
+  });
+});
+
+describe('技能標籤完整性', () => {
+  it('技能目錄和武器普通攻擊都有元素及攻擊型態標籤', () => {
+    const known = new Set(Object.values(SkillTag));
+    const elements = new Set<SkillTag>([
+      SkillTag.Neutral, SkillTag.Fire, SkillTag.Water, SkillTag.Wind,
+      SkillTag.Earth, SkillTag.Holy, SkillTag.Ghost,
+    ]);
+    const modes = new Set<SkillTag>([
+      SkillTag.Single, SkillTag.Area, SkillTag.Melee, SkillTag.RangedStrike,
+      SkillTag.Projectile, SkillTag.Ground, SkillTag.Aura, SkillTag.Persistent,
+      SkillTag.Multi, SkillTag.Burst, SkillTag.Buff, SkillTag.Orbit,
+    ]);
+    const ids = new Set([
+      ...SKILLS.map(({ id }) => id),
+      ...Object.keys(ACTIVE_SKILL_SPECS),
+      ...Object.keys(PASSIVE_SKILL_SPECS),
+    ]);
+    for (const id of ids) {
+      const tags = getSkillTags(id);
+      expect(tags.every((tag) => known.has(tag)), id).toBe(true);
+      expect(tags.some((tag) => elements.has(tag)), id).toBe(true);
+      expect(tags.some((tag) => modes.has(tag)), id).toBe(true);
+    }
   });
 });

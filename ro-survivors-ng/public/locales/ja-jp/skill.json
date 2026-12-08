@@ -595,5 +595,30 @@
     "cone": "扇形ダメージ",
     "totalWithBonus": "{total}（{bonus}）",
     "cappedValue": "{value}（上限）"
+  },
+  "tag": {
+    "melee": "近接",
+    "projectile": "弾",
+    "rangedStrike": "遠距離攻撃",
+    "aura": "オーラ",
+    "ground": "設置範囲",
+    "orbit": "周回",
+    "buff": "バフ",
+    "single": "単体",
+    "multi": "複数",
+    "area": "範囲",
+    "pierce": "貫通",
+    "return": "帰還",
+    "burst": "連撃",
+    "persistent": "持続",
+    "physical": "物理",
+    "magic": "魔法",
+    "neutral": "無",
+    "fire": "火",
+    "water": "水",
+    "wind": "風",
+    "earth": "地",
+    "holy": "聖",
+    "ghost": "念"
   }
 }

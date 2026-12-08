@@ -1,15 +1,18 @@
 /** 鍵盤按鍵與遊戲動作的對應。 */
 
-export type KeyAction =
-  | 'moveUp'
-  | 'moveDown'
-  | 'moveLeft'
-  | 'moveRight'
-  | 'rotateLeft'
-  | 'rotateRight'
-  | 'pause'
-  | 'mute'
-  | 'confirm';
+export const KeyAction = {
+  MoveUp: 'moveUp',
+  MoveDown: 'moveDown',
+  MoveLeft: 'moveLeft',
+  MoveRight: 'moveRight',
+  RotateLeft: 'rotateLeft',
+  RotateRight: 'rotateRight',
+  Pause: 'pause',
+  Mute: 'mute',
+  Confirm: 'confirm',
+} as const;
+/** 由 KeyAction 常數取得可用值。 */
+export type KeyAction = (typeof KeyAction)[keyof typeof KeyAction];
 
 /** 依原作控制提示：WASD／方向鍵移動，Q/E 轉鏡頭，Esc 暫停，M 靜音，Enter 確認。 */
 export const KEY_BINDINGS: Readonly<Record<string, KeyAction>> = {

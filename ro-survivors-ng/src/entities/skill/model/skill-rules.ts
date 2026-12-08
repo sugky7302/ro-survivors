@@ -1,7 +1,9 @@
+import type { JobId } from '@entities/job/@x/skill';
+import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
 import { SKILL_LEVEL_TABLE } from './data/skill-levels.data';
 import { JOB_SKILL_POOLS } from './data/skill-pools.data';
 import { SKILLS } from './data/skills.data';
-import type { SkillDef, SkillEffect, SkillKind, SkillTag } from './skill';
+import { SkillTag, type SkillDef, type SkillEffect, type SkillKind } from './skill';
 
 /** 依內部技能 id 查詢。 */
 export function getSkill(id: string): SkillDef | undefined {
@@ -15,12 +17,24 @@ export function skillsByKind(kind: SkillKind): readonly SkillDef[] {
 
 /** 技能是否帶有指定標籤。 */
 export function hasTag(skill: SkillDef, tag: SkillTag): boolean {
-  return skill.tags?.includes(tag) ?? false;
+  return skill.tags.includes(tag);
 }
 
 /** 依職業 id 查詢技能池（一轉職業）。 */
-export function getJobSkillPool(jobId: string): readonly string[] {
+export function getJobSkillPool(jobId: JobId): readonly string[] {
   return JOB_SKILL_POOLS.find((pool) => pool.jobId === jobId)?.skills ?? [];
+}
+
+/** 公開技能標籤的允許值。 */
+const skillTags: ReadonlySet<string> = new Set(Object.values(SkillTag));
+
+/** 取得技能的公開標籤。普通攻擊可從戰鬥規格查詢。 */
+export function getSkillTags(id: string): readonly SkillTag[] {
+  const skill = getSkill(id);
+  if (skill) return skill.tags;
+  const spec = ACTIVE_SKILL_SPECS[id];
+  if (!spec) return [];
+  return spec.tags.filter((tag): tag is SkillTag => skillTags.has(tag));
 }
 
 /**

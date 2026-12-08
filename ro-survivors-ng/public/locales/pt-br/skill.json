@@ -595,5 +595,30 @@
     "cone": "Dano em cone",
     "totalWithBonus": "{total} ({bonus})",
     "cappedValue": "{value} (limite)"
+  },
+  "tag": {
+    "melee": "Corpo a corpo",
+    "projectile": "Projétil",
+    "rangedStrike": "Golpe à distância",
+    "aura": "Aura",
+    "ground": "Zona no chão",
+    "orbit": "Orbital",
+    "buff": "Buff",
+    "single": "Alvo único",
+    "multi": "Vários alvos",
+    "area": "Área",
+    "pierce": "Perfurante",
+    "return": "Retorno",
+    "burst": "Rajada",
+    "persistent": "Persistente",
+    "physical": "Física",
+    "magic": "Mágica",
+    "neutral": "Neutro",
+    "fire": "Fogo",
+    "water": "Água",
+    "wind": "Vento",
+    "earth": "Terra",
+    "holy": "Sagrado",
+    "ghost": "Fantasma"
   }
 }

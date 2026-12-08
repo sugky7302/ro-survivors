@@ -23,16 +23,13 @@ import {
   STAT_MAXIMUM,
   STAT_MINIMUM,
   statUpgradeCost,
+  type CharacterDraft,
+  type CharacterLook,
+  type CharacterV1,
+  type PrimaryStat,
 } from '@entities/character';
-import type {
-  CharacterDraft,
-  CharacterJobId,
-  CharacterLook,
-  CharacterV1,
-  PrimaryStat,
-} from '@entities/character';
-import { getJob, jobTranslationKey, type JobDef, type JobScaling } from '@entities/job';
-import { getJobSkillPool, getSkill, SkillTooltipDirective, type SkillDef } from '@entities/skill';
+import { getJob, jobTranslationKey, JobId, type JobDef, type JobScaling } from '@entities/job';
+import { getJobSkillPool, getSkill, SkillTooltipDirective, SkillKind, type SkillDef } from '@entities/skill';
 import { AssetManifestService, getDyeDefinitions, resolveManifestIconUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
@@ -43,8 +40,7 @@ import {
   hairColors,
   normalizeDraftLook,
 } from '../model/draft-appearance';
-import { CharacterPreviewComponent } from './character-preview.component';
-import type { PreviewAction } from './character-preview.component';
+import { CharacterPreviewComponent, type PreviewAction } from './character-preview.component';
 import { PaletteSwatchComponent } from './palette-swatch.component';
 
 const actions: readonly { id: PreviewAction; label: string }[] = [
@@ -70,7 +66,7 @@ const SCALING_MAIN_STAT: Readonly<Record<JobScaling, PrimaryStat>> = {
 
 /** 依原作 Dd：服事依二轉路線同時標記 INT 與 STR。 */
 const SPECIAL_MAIN_STATS: Readonly<
-  Partial<Record<CharacterJobId, { readonly stats: readonly PrimaryStat[]; readonly noteKey: string }>>
+  Partial<Record<JobId, { readonly stats: readonly PrimaryStat[]; readonly noteKey: string }>>
 > = {
   acolyte: {
     stats: ['int', 'str'],
@@ -107,7 +103,7 @@ export class CharacterCreateComponent {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly jobs = CHARACTER_JOB_REFERENCES.filter((entry) => entry.rank === 1);
-  protected readonly job = signal<CharacterJobId>('swordsman');
+  protected readonly job = signal<JobId>(JobId.Swordsman);
   protected readonly look = signal<CharacterLook>(DEFAULT_CHARACTER_LOOK);
   protected readonly stats = signal(initialStats());
   protected readonly name = signal('');
@@ -128,7 +124,7 @@ export class CharacterCreateComponent {
   protected readonly jobSkills = computed<readonly SkillDef[]>(() =>
     getJobSkillPool(this.job())
       .map((id) => getSkill(id))
-      .filter((skill): skill is SkillDef => skill !== undefined && (skill.kind === 'basic' || skill.kind === 'active')),
+      .filter((skill): skill is SkillDef => skill !== undefined && (skill.kind === SkillKind.Basic || skill.kind === SkillKind.Active)),
   );
   protected readonly mainStats = computed<readonly PrimaryStat[]>(() => {
     const special = SPECIAL_MAIN_STATS[this.job()];
@@ -188,7 +184,7 @@ export class CharacterCreateComponent {
   }
 
   /** 顯示職業在創角畫面的通用名稱。 */
-  protected label(id: CharacterJobId): string {
+  protected label(id: JobId): string {
     const job = getJob(id);
     return job ? this.i18n.t(jobTranslationKey(job)) : id;
   }
@@ -213,20 +209,20 @@ export class CharacterCreateComponent {
     return resolveManifestIconUrl(manifest, iconId, this.assets.base());
   }
 
-  protected jobIconUrl(jobId: CharacterJobId): string | null {
+  protected jobIconUrl(jobId: JobId): string | null {
     const startId = getJob(jobId)?.start;
     const iconId = startId ? getSkill(startId)?.icon : undefined;
     return this.iconUrl(iconId);
   }
 
   /** 取得職業按鈕的本地化說明。 */
-  protected jobTitle(jobId: CharacterJobId): string {
+  protected jobTitle(jobId: JobId): string {
     const job = getJob(jobId);
     return job?.desc ? this.i18n.t(jobTranslationKey(job, 'description')) : '';
   }
 
   /** 選擇一轉職業，並以該職業的可用外觀更新預覽。 */
-  protected chooseJob(job: CharacterJobId): void {
+  protected chooseJob(job: JobId): void {
     this.error.set('');
     this.job.set(job);
     this.updateLook(this.look());

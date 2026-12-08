@@ -1,15 +1,19 @@
+import { SkillType } from './skill';
 import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
 
 /** 原作技能計數單位（`soul_linker-JI7_ZzFw.js` `Mn.countUnit()` 及各子類）。 */
-export type SkillCountUnit =
-  | 'proyectil'
-  | 'objetivo'
-  | 'pulso'
-  | 'andanada'
-  | 'celda'
-  | 'orbe'
-  | 'flecha'
-  | 'carga';
+export const SkillCountUnit = {
+  Projectile: 'proyectil',
+  Target: 'objetivo',
+  Pulse: 'pulso',
+  Volley: 'andanada',
+  Cell: 'celda',
+  Orb: 'orbe',
+  Arrow: 'flecha',
+  Charge: 'carga',
+} as const;
+/** 由 SkillCountUnit 常數取得可用值。 */
+export type SkillCountUnit = (typeof SkillCountUnit)[keyof typeof SkillCountUnit];
 
 /** `Tw`：受 `CARD_PROJECTILE_CAP`（`NU = 3`）封頂的投射物類技能（`soul_linker` `@2497855`）。 */
 export const PROJECTILE_CAP_SKILLS: ReadonlySet<string> = new Set([
@@ -63,7 +67,7 @@ export function getSkillCountUnit(skillId: string): SkillCountUnit {
   if (CELL_UNIT_SKILLS.has(skillId)) return 'celda';
   if (ORB_UNIT_SKILLS.has(skillId)) return 'orbe';
   const spec = ACTIVE_SKILL_SPECS[skillId];
-  if (spec?.type === 'orbit') return 'orbe';
-  if (spec?.type === 'zone') return 'celda';
+  if (spec?.type === SkillType.Orbit) return 'orbe';
+  if (spec?.type === SkillType.Zone) return 'celda';
   return 'proyectil';
 }

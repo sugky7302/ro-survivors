@@ -20,14 +20,15 @@ import {
   normalizeCharacter,
   renameCharacter,
   sortCharacters,
+  type CharacterDraft,
+  type CharacterV1,
 } from '@entities/character';
-import type { CharacterDraft, CharacterJobId, CharacterV1 } from '@entities/character';
 import {
   wornCosmetics,
   type CosmeticCollection,
   type WornCosmetics,
 } from '@entities/cosmetics';
-import { getJob, jobTranslationKey } from '@entities/job';
+import { getJob, jobTranslationKey, JobId } from '@entities/job';
 import { CharacterCreateComponent } from '@features/character-create';
 import { LocalPresetRepository } from '@features/loadout-presets';
 import { SaveTransferComponent } from '@features/save-transfer';
@@ -149,8 +150,8 @@ export class CharactersComponent {
     }
   }
 
-  protected bodyKey(character: CharacterV1): CharacterJobId {
-    return character.promotion ?? (character.job === 'novice' ? 'swordsman' : character.job);
+  protected bodyKey(character: CharacterV1): JobId {
+    return character.promotion ?? (character.job === 'novice' ? JobId.Swordsman : character.job);
   }
 
   /** 保留角色選擇對女性職業名稱的偏好。 */

@@ -1,3 +1,4 @@
+import { BattlePickerChoiceKind, BattlePickupKind } from '../model/battle-state';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -32,11 +33,18 @@ import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP
 import { activeAchievementPerks } from '@entities/achievement';
 import type { DifficultyPace } from '@entities/difficulty';
 import { getRarityByIndex } from '@entities/item';
-import { getMonster } from '@entities/monster';
-import { getJob, getStartSkill, type JobId } from '@entities/job';
+import { getMonster, MonsterTier } from '@entities/monster';
+import { getJob, getStartSkill } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
-import { formatSkillTooltipStats, getSkill, getSkillCountUnit, SKILL_TAG_LABEL_KEYS, type SkillTag, type SkillTooltipRow } from '@entities/skill';
+import {
+  formatSkillTooltipStats,
+  getSkill,
+  getSkillCountUnit,
+  getSkillTags,
+  SkillType,
+  type SkillTooltipRow,
+} from '@entities/skill';
 import {
   appendReplayInput,
   findLocalTowerReplay,
@@ -79,13 +87,28 @@ import {
 import { buildPlayerStatusHud } from '../model/player-status-hud';
 import { battleChestCost } from '../model/battle-constants';
 import { buildChestSlots } from '../model/chest-slots.rules';
-import { formatUpgradeLines } from '@widgets/level-up-picker';
 import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
 import { STORY_MAPS } from '../model/story/story-data';
 import { resolveStageScript } from '../model/wave-spawner';
 import { buildPickerSkillSlots, pickerProgressLevel } from '../model/picker-view.rules';
 import { minimapGridCoord, minimapFindArea, minimapAreaCoord, SUNKEN_STORY_AREAS } from '../model/minimap.rules';
+import { BattleScene, loadBattlePaperdollAppearance } from '../lib/battle-scene';
+import { nextBattleSpeed, readCompactDrops, runBattleSteps, writeCompactDrops, type BattleShortcutToggle } from '../model/battle-shortcuts';
+import { BattleShortcutsComponent } from './battle-shortcuts.component';
+import { DemoBarComponent } from './demo-bar.component';
+import { LevelUpPickerComponent, formatUpgradeLines, type PickerView } from '@widgets/level-up-picker';
+import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
 import {
+  DropRevealComponent,
+  type DropRevealItemView,
+  type DropRevealView,
+} from '@widgets/drop-reveal';
+import { DpsMeterComponent, buildDpsViewFromEntries, type DpsView } from '@widgets/dps-meter';
+import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
+import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
+import { FU, zd } from '../model/upgrade-text';
+import {
+  BattlePhase,
   PASSIVE_SKILL_SPECS,
   createBattleSimulator,
   dpsMemoryValue,
@@ -98,6 +121,7 @@ import {
   shouldUpdateDps,
   towerContinueQueryParams,
   towerHudScoreText,
+  type BattlePickerState,
   type BattleEndlessState,
   type BattleInitConfig,
   type BattleInput,
@@ -106,22 +130,6 @@ import {
   type BattleState,
   type BattleSummary,
 } from '../model/index';
-import { BattleScene, loadBattlePaperdollAppearance } from '../lib/battle-scene';
-import { nextBattleSpeed, readCompactDrops, runBattleSteps, writeCompactDrops, type BattleShortcutToggle } from '../model/battle-shortcuts';
-import { BattleShortcutsComponent } from './battle-shortcuts.component';
-import { DemoBarComponent } from './demo-bar.component';
-import { LevelUpPickerComponent, type PickerView } from '@widgets/level-up-picker';
-import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
-import {
-  DropRevealComponent,
-  type DropRevealItemView,
-  type DropRevealView,
-} from '@widgets/drop-reveal';
-import { DpsMeterComponent, buildDpsViewFromEntries, type DpsView } from '@widgets/dps-meter';
-import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
-import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
-import { FU, zd } from '../model/upgrade-text';
-import type { BattlePhase, BattlePickerState } from '../model/index';
 
 const SIMULATION_HZ = 60;
 const STEP_MS = 1000 / SIMULATION_HZ;
@@ -419,7 +427,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly phase = signal<BattlePhase>(BattlePage.INITIAL_PHASE);
   /** 以暫停時的戰利品帳本顯示本局已取得的道具。 */
   protected readonly pausedLoot = computed(() => {
-    const loot = this.phase() === 'paused' ? this.state?.loot : undefined;
+    const loot = this.phase() === BattlePhase.Paused ? this.state?.loot : undefined;
     if (!loot) return null;
     return buildSummaryLootItems({
       lootGear: loot.gear, lootCards: loot.cards, lootEggs: loot.eggs, lootJewels: loot.jewels, runBalls: loot.balls,
@@ -964,7 +972,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       : regularBattle ? this.state.difficulty.pace ?? 1 : 1;
     runBattleSteps(steps, () => {
       const before = this.state!;
-      if (before.phase !== 'running') return false;
+      if (before.phase !== BattlePhase.Running) return false;
 
       // 每個固定步使用該步的玩家座標，以相同規則判定點擊路徑。
       const resolved = resolveBattleMoveInput({
@@ -990,7 +998,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (this.state.wave.elapsedMs !== before.wave.elapsedMs) this.previousBattleState = before;
       return !fullDropDisplay || !simulator.hasPendingDropReveal();
     });
-    if (this.story && this.state.phase === 'running') {
+    if (this.story && this.state.phase === BattlePhase.Running) {
       this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
     }
     this.syncState();
@@ -1022,13 +1030,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   private advanceOneReplayTick(demo: LocalTowerReplay, simulator: BattleSimulator): void {
     const tick = this.replayTick();
-    while (this.state?.phase === 'picker' && this.replayPickCursor < demo.picks.length) {
+    while (this.state?.phase === BattlePhase.Picker && this.replayPickCursor < demo.picks.length) {
       const nextPick = demo.picks[this.replayPickCursor]!;
       if (nextPick.tick > tick) break;
       this.replayPickCursor += 1;
       this.state = simulator.choosePickerOption(nextPick.choiceIndex);
     }
-    if (this.state?.phase === 'picker') {
+    if (this.state?.phase === BattlePhase.Picker) {
       this.state = simulator.choosePickerOption(0);
     }
     const sample = sampleReplayInputAtTick(demo.runs, tick);
@@ -1184,8 +1192,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 依目前戰況切換戰鬥 BGM（關卡原音樂 ↔ MVP/Arena 頭目戰 boss.mp3，尊重設定音量與靜音）。 */
   private syncBattleBgm(state: BattleState): void {
-    const hasAliveMvp = state.monsters.some((m) => m.tier === 'mvp' && m.hp > 0);
-    const hasAnyAliveBoss = state.monsters.some((m) => (m.tier === 'mini' || m.tier === 'mvp') && m.hp > 0);
+    const hasAliveMvp = state.monsters.some((m) => m.tier === MonsterTier.Mvp && m.hp > 0);
+    const hasAnyAliveBoss = state.monsters.some((m) => (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp) && m.hp > 0);
     const track = resolveBattleBgmTrack({
       stageId: this.stageId || state.wave.stageId,
       hasAliveMvp,
@@ -1201,14 +1209,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 累積升級：進行中可領取已累積的升級或已付費的寶箱。 */
   protected pressBank(): void {
     const state = this.state;
-    if (!this.simulator || !state || !state.player.bankMode || state.phase !== 'running' || (state.player.bankedLevels + (state.player.bankedChests ?? 0)) === 0) return;
+    if (!this.simulator || !state || !state.player.bankMode || state.phase !== BattlePhase.Running || (state.player.bankedLevels + (state.player.bankedChests ?? 0)) === 0) return;
     this.state = this.simulator.openBankedPicker();
     this.syncState();
   }
 
   /** 原作 `df()` 的待選 Deity 格：點擊後開啟技能 Deity 選單（`Co.openSkillDeity()`）。 */
   protected pickDeity(): void {
-    if (!this.simulator || this.state?.phase !== 'running') return;
+    if (!this.simulator || this.state?.phase !== BattlePhase.Running) return;
     this.state = this.simulator.openSkillDeityPicker();
     this.syncState();
   }
@@ -1292,7 +1300,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
     const demo = this.activeReplay();
     const replayFinished = demo && this.replayTick() >= demo.totalTicks;
-    const paused = state.phase !== 'running' || this.reward() !== null || this.hasActiveDropReveal()
+    const paused = state.phase !== BattlePhase.Running || this.reward() !== null || this.hasActiveDropReveal()
       || Boolean(story?.dialogue) || (demo !== null && !this.replayPlaying());
     const replayRate = demo ? this.replayTicksPerStep(demo) : 1;
     if (state.summary || state.player.dead || replayFinished) this.renderAlpha = 1;
@@ -1374,7 +1382,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       playerBar: this.buildPlayerWorldBar(state),
       combo: state.combo.count,
       playerName: player.name,
-      jobLabel: getJob((player.promotionId ?? player.jobId) as JobId)?.name ?? player.jobId,
+      jobLabel: getJob(player.promotionId ?? player.jobId)?.name ?? player.jobId,
       banking: player.bankMode,
       bankCount: player.bankedLevels + (player.bankedChests ?? 0),
       skills: player.skills.map<BattleHudView['skills'][number]>((slot) => {
@@ -1392,10 +1400,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           level: slot.level,
           tooltip: {
             id: slot.id, nameKey: spec?.name ?? slot.id, icon, level: slot.level, type: spec?.type,
-            tags: spec?.tags.filter((tag): tag is SkillTag => Object.hasOwn(SKILL_TAG_LABEL_KEYS, tag)),
+            tags: getSkillTags(slot.id),
             rows: this.buildSkillTooltipRows(slot.id, player.stats.critChance, player.stats.doubleChance),
             upgrades: slot.history.map((upgrade) => zd(
-              { ...upgrade, text: upgrade.effect }, spec?.type === 'orbit' ? 'orbitSpeed' : 'projSpeed',
+              { ...upgrade, text: upgrade.effect }, spec?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
               '', (key) => this.translate.translate(key), getSkillCountUnit(slot.id),
             )),
           },
@@ -1440,7 +1448,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       rows.push({ label: effect.label, value });
     }
     if (crit > 0) rows.push({ label: 'Crítico', value: percent(crit) });
-    if (doubleCast > 0 && metadata?.type !== 'buff' && metadata?.type !== 'orbit') {
+    if (doubleCast > 0 && metadata?.type !== SkillType.Buff && metadata?.type !== SkillType.Orbit) {
       rows.push({ label: 'Doble casteo', value: percent(doubleCast) });
     }
     return rows;
@@ -1543,7 +1551,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (player.weaponItemId) {
       return resolveManifestItemIconUrl(manifest, player.weaponItemId) ?? '';
     }
-    const startSkillId = getStartSkill(player.jobId as JobId);
+    const startSkillId = getStartSkill(player.jobId);
     const startSpec = startSkillId ? getActiveSkillSpec(startSkillId) : undefined;
     return startSpec ? (resolveManifestIconUrl(manifest, startSpec.icon) ?? '') : '';
   }
@@ -1553,10 +1561,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const bounds = state.mapBounds;
     if (!bounds.width || !bounds.height) return null;
     const dots = state.monsters
-      .filter((monster) => monster.tier !== 'normal')
+      .filter((monster) => monster.tier !== MonsterTier.Normal)
       .map((monster) => ({ x: monster.x, y: monster.y, kind: monster.tier as 'mvp' | 'mini' }));
     const chests = state.pickups
-      .filter((pickup) => pickup.kind === 'chest')
+      .filter((pickup) => pickup.kind === BattlePickupKind.Chest)
       .map((pickup) => ({ x: pickup.x, y: pickup.y }));
     const { l, c } = minimapGridCoord(state.player.x, state.player.y, CELL_SIZE);
     // 原作 mapAreas：sunken_story 依所在區域給相對座標與區域名稱；其餘用整張地圖。
@@ -1616,7 +1624,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const manifest = this.manifest;
     const translateFn = (text: string): string => this.translate.translate(text);
     const choices = p.choices.map((choice) => {
-      const skill = choice.kind === 'upgrade_skill' ? player?.skills.find((s) => s.id === choice.targetId) : undefined;
+      const skill = choice.kind === BattlePickerChoiceKind.UpgradeSkill ? player?.skills.find((s) => s.id === choice.targetId) : undefined;
       const flags = pickerChoiceFlags(choice, skill);
       return {
         id: choice.id,
@@ -1632,7 +1640,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         // 使用者 2026-12-08：說明改為「+增加量」＋灰色「（目前 +N）」。先用原作 FU 產生
         // 「舊 → 新」字串（含遞減與單位），再拆成兩行。
         lines: choice.lines?.flatMap((line) => {
-          const speedUnit = getActiveSkillSpec(choice.targetId)?.type === 'orbit' ? 'orbitSpeed' : 'projSpeed';
+          const speedUnit = getActiveSkillSpec(choice.targetId)?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed';
           const text = FU(line.part, () => [line.current, line.base], speedUnit, '', translateFn,
             getSkillCountUnit(choice.targetId));
           // 升級卡一定要顯示「（目前 …）」，即使該屬性目前是 0（使用者 2026-12-08）。
@@ -1655,7 +1663,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     let skillSlots: PickerView['skillSlots'];
     let level = p.level;
     if (player) {
-      const jobRank = getJob((player.promotionId ?? player.jobId) as JobId)?.rank ?? 1;
+      const jobRank = getJob(player.promotionId ?? player.jobId)?.rank ?? 1;
       const sources = [
         ...player.skills.map((slot) => ({ id: slot.id, isBasic: slot.isBasic, level: slot.level })),
         ...Object.entries(player.passives).map(([id, passiveLevel]) => ({ id, isBasic: false, level: passiveLevel })),
@@ -1738,7 +1746,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   protected togglePause(): void {
     if (!this.simulator || !this.state || this.story?.dialogue || this.state.summary) return;
-    this.state = this.simulator.setPaused(this.state.phase !== 'paused');
+    this.state = this.simulator.setPaused(this.state.phase !== BattlePhase.Paused);
     this.phase.set(this.state.phase);
   }
 

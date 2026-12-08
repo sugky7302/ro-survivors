@@ -1,3 +1,4 @@
+import { MonsterTier } from '@entities/monster';
 import type { BattleEvent, BattleMonsterState, BattleState } from '../model/battle-state';
 
 export type MonsterHit = Extract<BattleEvent, { type: 'damage' }>;
@@ -154,7 +155,7 @@ export class BattleHitFeedback {
       if (event.type !== 'monster_die') continue;
       const key = cellKey(event.x, event.y);
       defeatedPositions.add(key);
-      const boss = event.tier !== 'normal';
+      const boss = event.tier !== MonsterTier.Normal;
       const hit = strongestHits.get(key);
       if (!boss && hit && !previousById) previousById = new Map(previous.map((monster) => [monster.id, monster]));
       const maxHp = previousById?.get(event.monsterId)?.maxHp ?? 0;

@@ -7,6 +7,7 @@
  * - 稀有掉落揭曉：`main-B5fPZH1M.js` `nextReveal()`
  */
 
+import { MonsterTier } from '@entities/monster';
 import type { GearInstance } from '@entities/account-stash';
 import {
   CARD_FILTER_SLOTS,
@@ -27,7 +28,6 @@ import {
   getRefineMultiplier,
   type GearAffix,
 } from '@entities/item';
-import { chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
 import { deityEffectTexts } from '@entities/skill';
 import type { QualityTooltipContent } from '@shared/ui';
 import { lookupItemName } from '@shared/lib/i18n/item-names';
@@ -37,6 +37,7 @@ import {
   JEWEL_UTILITY_LABELS,
   getJewelValue,
   parseJewelKey,
+  JewelColor,
 } from '@entities/jewel';
 import { PET_CATALOG } from '@entities/pet';
 import { FESTIVAL_BALL_CARD_SOURCES, getSpecialStageById, getStageById } from '@entities/stage';
@@ -52,15 +53,15 @@ import type { DropRevealItemView } from '@widgets/drop-reveal';
 import type { SummaryDpsView, SummaryLootItemView } from '@widgets/pause-summary';
 import { QUALITY_EPIC } from './battle-constants';
 
-import type {
-  BattleEvent,
-  BattleMonsterState,
-  BattleRunItemSlotEntry,
+import {
+  type BattleEvent,
+  type BattleMonsterState,
+  type BattleRunItemSlotEntry,
   BattleRunItemSlotId,
-  BattleSkillDamageEntry,
-  BattleSummary,
+  type BattleSkillDamageEntry,
+  type BattleSummary,
 } from './battle-state';
-import { EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
+import { EXPANDED_RUN_ITEM_SPECS, chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import { getActiveSkillSpec } from './skill-executor';
 
@@ -212,7 +213,7 @@ export function buildRunItemHudView(
   const level = input.level ?? 1;
   const isEndless = Boolean(input.isEndless);
   const deitySlot = slotMap.get('deity');
-  const hasSkillDeity = Boolean(slotMap.has('skill') || (deitySlot && !RUN_ITEM_SPECS[deitySlot.item]));
+  const hasSkillDeity = Boolean(slotMap.has(BattleRunItemSlotId.Skill) || (deitySlot && !RUN_ITEM_SPECS[deitySlot.item]));
   const needsSkillDeity = Boolean(input.needsSkillDeity);
 
   const slots: RunItemSlotView[] = RUN_ITEM_SLOTS.map(({ id: slotId, nameKey: slotNameKey }) => {
@@ -231,7 +232,7 @@ export function buildRunItemHudView(
       const nameKey = itemSpec?.name ?? skillSpec?.name ?? entry.item;
       const level = Math.max(0, entry.vals.length - 1);
       const t = input.translate;
-      const isSkillDeity = Boolean(skillSpec) || slotId === 'skill';
+      const isSkillDeity = Boolean(skillSpec) || slotId === BattleRunItemSlotId.Skill;
       const cooldown = isSkillDeity ? input.skillCooldowns?.find(({ id }) => id === entry.item) : undefined;
       const tooltip = t && runItemTooltip({
         slot: isSkillDeity ? 'skill' : slotId,
@@ -257,7 +258,7 @@ export function buildRunItemHudView(
       };
     }
 
-    if (slotId === 'skill') {
+    if (slotId === BattleRunItemSlotId.Skill) {
       if (isEndless || hasSkillDeity) {
         return {
           slot: slotId,
@@ -339,7 +340,7 @@ export function buildHudBosses(
   const bosses: BossHudView[] = [];
   for (const id of activeBossIds) {
     const monster = byId.get(id);
-    if (!monster || (monster.tier !== 'mini' && monster.tier !== 'mvp')) continue;
+    if (!monster || (monster.tier !== MonsterTier.Mini && monster.tier !== MonsterTier.Mvp)) continue;
     bosses.push({
       id: monster.id,
       nameKey: monsterNameKey(monster.name),
@@ -572,7 +573,7 @@ export function buildSummaryLootItems(
     const label = translate(effect);
     const utility = parsed.util ? translate(JEWEL_UTILITY_LABELS[parsed.util]) : '';
     const value = getJewelValue(parsed);
-    const flat = parsed.color === 'g' || parsed.what === 'hp' || parsed.what === 'regen';
+    const flat = parsed.color === JewelColor.Emerald || parsed.what === 'hp' || parsed.what === 'regen';
     const number = new Intl.NumberFormat(formatLocale(locale, 'interface'), {
       style: flat ? 'decimal' : 'percent', maximumFractionDigits: 1, signDisplay: 'always',
     });

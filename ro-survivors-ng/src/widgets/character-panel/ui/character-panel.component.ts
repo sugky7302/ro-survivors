@@ -31,16 +31,19 @@ import {
   type Character,
   type PrimaryStat,
 } from '@entities/character';
-import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics as getWornCosmetics } from '@entities/cosmetics';
-import type { CosmeticCollection, WornCosmetics } from '@entities/cosmetics';
-import { ACHIEVEMENT_STORAGE_KEY, progressionDyes } from '@entities/achievement';
+import {
+  COSMETICS_STORAGE_KEY,
+  parseCosmeticCollection,
+  wornCosmetics as getWornCosmetics,
+  type CosmeticCollection,
+  type WornCosmetics,
+} from '@entities/cosmetics';
 import { bestClearedTowerFloor } from '@entities/tower';
-import type { AchievementProgress } from '@entities/achievement';
-import { canEquipPet, parsePetCollection, PET_STORAGE_KEY } from '@entities/pet';
-import type { PetCollection } from '@entities/pet';
+import { ACHIEVEMENT_STORAGE_KEY, progressionDyes, type AchievementProgress } from '@entities/achievement';
+import { canEquipPet, parsePetCollection, PET_STORAGE_KEY, type PetCollection } from '@entities/pet';
 import { progressRevision, readProgressValue } from '@entities/save-game';
 import { getEquipmentById, type EquipmentSlotId } from '@entities/item';
-import { getJob } from '@entities/job';
+import { getJob, type JobId } from '@entities/job';
 import {
   SPEC_RESET_KAFRA_COST,
   TALENT_JOB_META,
@@ -608,7 +611,7 @@ export class CharacterPanelComponent {
     this.stateChanged.emit({ character: { ...character, spec: branchIndex }, stash: this.stash() });
   }
 
-  async onResetTalents(jobId: string): Promise<void> {
+  async onResetTalents(jobId: JobId): Promise<void> {
     const before = this.character();
     const job = this.talentJob();
     if (!getJobLineage(job).includes(jobId)) return;

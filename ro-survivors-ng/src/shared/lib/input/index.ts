@@ -3,7 +3,7 @@ export { gamepadCamera, gamepadMove } from './gamepad';
 export { GAMEPAD_BUTTON, gamepadMenuNav, gridNextIndex } from './grid-navigation';
 export type { MenuNav } from './grid-navigation';
 export { KEY_BINDINGS, keyAction } from './keyboard';
-export type { KeyAction } from './keyboard';
+export { KeyAction } from './keyboard';
 export { deadzone, joystickVector, keyboardMove, normalizeMove, pinchIntent } from './math';
 export type { PinchIntent } from './math';
 export { TOUCH, touchJoystickIntent, touchPinchIntent } from './touch';

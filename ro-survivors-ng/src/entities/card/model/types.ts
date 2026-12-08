@@ -4,14 +4,17 @@
  */
 
 /** 卡片正規化鑲嵌部位（對應 bundle UX 輸出） */
-export type CardCompoundSlot =
-  | 'weapon'
-  | 'headgear'
-  | 'armor'
-  | 'shield'
-  | 'garment'
-  | 'shoes'
-  | 'accessory';
+export const CardCompoundSlot = {
+  Weapon: 'weapon',
+  Headgear: 'headgear',
+  Armor: 'armor',
+  Shield: 'shield',
+  Garment: 'garment',
+  Shoes: 'shoes',
+  Accessory: 'accessory',
+} as const;
+/** 由 CardCompoundSlot 常數取得可用值。 */
+export type CardCompoundSlot = (typeof CardCompoundSlot)[keyof typeof CardCompoundSlot];
 
 /** 卡片庫篩選頁籤（對應 bundle x0） */
 export type CardFilterSlot = 'all' | CardCompoundSlot;
@@ -50,7 +53,13 @@ export interface CardDefinition {
 export type CardStockMap = Readonly<Record<number, number>>;
 
 /** 卡片職業主軸類型（避免跨 entity 匯入 job） */
-export type CardJobScaling = 'melee' | 'ranged' | 'magic';
+export const CardJobScaling = {
+  Melee: 'melee',
+  Ranged: 'ranged',
+  Magic: 'magic',
+} as const;
+/** 由 CardJobScaling 常數取得可用值。 */
+export type CardJobScaling = (typeof CardJobScaling)[keyof typeof CardJobScaling];
 
 /** 卡片插拔純函式回傳結果 */
 export interface CardSocketMutationResult {

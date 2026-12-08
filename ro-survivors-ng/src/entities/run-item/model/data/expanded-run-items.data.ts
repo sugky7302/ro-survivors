@@ -6,7 +6,14 @@
  * - 依 scripts/check-data-localization.mjs 規範，本資料檔內字串字面值不得包含 CJK 字元。
  */
 
-export type ExpandedRunItemSlot = 'potion' | 'elixir' | 'blessing' | 'dish';
+export const ExpandedRunItemSlot = {
+  Potion: 'potion',
+  Elixir: 'elixir',
+  Blessing: 'blessing',
+  Dish: 'dish',
+} as const;
+/** 由 ExpandedRunItemSlot 常數取得可用值。 */
+export type ExpandedRunItemSlot = (typeof ExpandedRunItemSlot)[keyof typeof ExpandedRunItemSlot];
 
 export interface ExpandedRunItemEffect {
   readonly key: string;

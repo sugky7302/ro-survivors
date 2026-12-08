@@ -1,7 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import {
-  EMPTY_PET_TRAINING, petSignature, petTrainingOffer, petTrainingRefund, visiblePetDefinitions,
-  type PetCollection, type PetTrainingChoice, type PetTrainingId, type PetTrainingOffer,
+  EMPTY_PET_TRAINING,
+  petSignature,
+  petTrainingOffer,
+  petTrainingRefund,
+  visiblePetDefinitions,
+  PetSignatureKind,
+  type PetCollection,
+  type PetTrainingChoice,
+  type PetTrainingId,
+  type PetTrainingOffer,
 } from '@entities/pet';
 import { petName } from '@features/manage-pets';
 import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets';
@@ -75,7 +83,7 @@ export class PetTrainingPanelComponent {
           const offer = petTrainingOffer(this.ranks(), choice);
           const skill = petSignature(id, this.ranks());
           const args = {
-            value: this.amount(skill.kind === 'damage' ? skill.value : skill.value * 100),
+            value: this.amount(skill.kind === PetSignatureKind.Damage ? skill.value : skill.value * 100),
             duration: skill.duration ?? 0,
             cooldown: skill.cooldown,
           };

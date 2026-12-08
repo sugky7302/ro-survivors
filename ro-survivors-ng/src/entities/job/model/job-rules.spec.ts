@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { getBaseJob, getFirstJobs, getJob, getSecondJobs, getStartSkill, isSecondJob } from './job-rules';
+import { getBaseJob, getFirstJobs, getJob, getSecondJobs, getStartSkill, isJobId, isSecondJob } from './job-rules';
+
+import { JOBS } from './data/jobs.data';
+import { JobId } from './job';
 
 describe('job-rules', () => {
+  it('職業 ID 完整對應現有資料，novice 仍屬於舊存檔識別碼', () => {
+    expect(Object.values(JobId).slice().sort()).toEqual(JOBS.map(({ id }) => id).sort());
+    expect(isJobId('novice')).toBe(false);
+  });
+
   it('收錄 9 個一轉與 14 個二轉', () => {
     expect(getFirstJobs()).toHaveLength(9);
     expect(getFirstJobs().filter((j) => j.rank === 2)).toHaveLength(0);

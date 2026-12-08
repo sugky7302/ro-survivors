@@ -3,6 +3,7 @@
  * 視覺結構與 SVG 折線箭頭對齊原作 talents.html / talents-C3qgea03.js。
  */
 
+import type { JobId } from '@entities/job';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -556,9 +557,9 @@ export class TalentTreeBoardComponent {
   private readonly i18n = inject(TranslateService);
 
   /** 正在顯示的職業頁籤 ID（如 'swordsman' 或 'knight'） */
-  readonly treeJobId = input.required<string>();
+  readonly treeJobId = input.required<JobId>();
   /** 角色當前最高職業 ID（用於血統預算計算；預設與 treeJobId 相同） */
-  readonly currentJobId = input<string | null>(null);
+  readonly currentJobId = input<JobId | null>(null);
   /** 角色當前職業等級（預設 50） */
   readonly jobLevel = input<number>(50);
   /** 完整天賦配點映射表 */

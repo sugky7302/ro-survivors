@@ -22,7 +22,6 @@ import {
   getStartSkill,
   isSecondJob,
   type JobDef,
-  type JobId,
 } from '@entities/job';
 import { getSkill, SkillTooltipDirective, type SkillDef } from '@entities/skill';
 import {
@@ -614,7 +613,7 @@ export class TalentCalculatorPageComponent implements OnInit {
   readonly currentLocale = computed(() => this.i18n.locale());
 
   readonly selectedJob = computed<JobDef | undefined>(() =>
-    getJob(this.store.selectedJobId() as JobId),
+    getJob(this.store.selectedJobId()),
   );
 
   readonly isSecond = computed<boolean>(() => {

@@ -33,7 +33,7 @@ describe('entities/talent 靜態資料完整性', () => {
     expect(Object.keys(TALENT_JOB_META)).toHaveLength(23);
     expect(Object.keys(TALENT_BRANCHES_BY_JOB)).toHaveLength(23);
     expect(Object.keys(TALENT_CATALOG)).toHaveLength(1494);
-    for (const jobId of Object.keys(TALENT_JOB_META)) {
+    for (const { id: jobId } of Object.values(TALENT_JOB_META)) {
       expect(getJobBranches(jobId)).toHaveLength(3);
       expect(getJobTalents(jobId).length).toBeGreaterThan(0);
       expect(getTalentTreeColumns(jobId)).toBeGreaterThanOrEqual(4);
@@ -177,7 +177,7 @@ describe('騎乘職業的天賦列需求（上游 6641016，U8）', () => {
       'novice', 'swordsman', 'knight', 'crusader', 'wizard', 'sage', 'hunter', 'bard',
       'priest', 'monk', 'assassin', 'rogue', 'blacksmith', 'alchemist', 'taekwon',
       'ninja', 'gunslinger', 'star_gladiator', 'soul_linker',
-    ];
+    ] as const;
     for (const job of jobs) {
       for (let branch = 0; branch < 3; branch++) {
         const actual = Array.from({ length: 10 }, (_, row) => talentRowRequirement(job, branch, row));
@@ -188,7 +188,7 @@ describe('騎乘職業的天賦列需求（上游 6641016，U8）', () => {
   });
 
   it('第 2 列在 2 點時解鎖、只有 1 點時仍鎖住', () => {
-    for (const job of ['knight', 'crusader']) {
+    for (const job of ['knight', 'crusader'] as const) {
       const rowOne = getJobTalents(job).find((n) => n.branch === 0 && n.row === 1)!;
       const two = { [`${job}.0.s1`]: 1, [`${job}.0.p0`]: 1 };
       expect(meetsRowRequirement(rowOne, two), `${job} 2 點`).toBe(true);
@@ -200,7 +200,7 @@ describe('騎乘職業的天賦列需求（上游 6641016，U8）', () => {
   });
 
   it('第 5 列在 19 點時解鎖，18 點時仍鎖住（任一互斥路線都相同）', () => {
-    for (const job of ['knight', 'crusader']) {
+    for (const job of ['knight', 'crusader'] as const) {
       const rowFour = getJobTalents(job).find((n) => n.branch === 0 && n.row === 4)!;
       // 第 0~3 列的前置投資：s1(1) + p0(1) + p1(5) + p2(5) + 路線 s1a1(3)+s1a2(3) = 18，
       // 再加 s2(1) 為 19。

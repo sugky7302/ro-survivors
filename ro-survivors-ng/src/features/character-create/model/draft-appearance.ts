@@ -1,4 +1,5 @@
-import type { CharacterJobId, CharacterLook } from '@entities/character';
+import type { CharacterLook } from '@entities/character';
+import type { JobId } from '@entities/job';
 import { getCreationClothRows, getDyeDefinitions, getHairStyleIds } from '@shared/lib/assets';
 import type { AssetManifest } from '@shared/lib/assets';
 
@@ -18,7 +19,7 @@ export function hairColors(manifest: AssetManifest | null, look: CharacterLook):
 /** 依原作染色名稱或舊版編號取得創角用的服裝調色盤。 */
 export function clothChoices(
   manifest: AssetManifest | null,
-  job: CharacterJobId,
+  job: JobId,
   gender: CharacterLook['gender'],
   unlocked: readonly (number | string)[],
 ): readonly number[] {
@@ -33,7 +34,7 @@ export function clothChoices(
 export function normalizeDraftLook(
   look: CharacterLook,
   manifest: AssetManifest | null,
-  job: CharacterJobId,
+  job: JobId,
   dyes: readonly (number | string)[],
 ): CharacterLook {
   const styles = hairChoices(manifest, look.gender);

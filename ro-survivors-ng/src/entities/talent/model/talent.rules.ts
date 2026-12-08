@@ -4,6 +4,7 @@
  * 及 main-B5fPZH1M.js (Sb = 200)。
  */
 
+import { JobId } from '@entities/job/@x/talent';
 import {
   SPEC_RESET_KAFRA_COST,
   TALENT_BRANCHES_BY_JOB,
@@ -20,10 +21,10 @@ import type {
   TalentSpecResetResult,
 } from './types';
 
-const JOB_TALENTS_CACHE = new Map<string, readonly TalentNodeDefinition[]>();
+const JOB_TALENTS_CACHE = new Map<JobId, readonly TalentNodeDefinition[]>();
 
 /** 取得職業所屬血統陣列（由基礎職業至當前職業，對應 bundle Wd） */
-export function getJobLineage(jobId: string): readonly string[] {
+export function getJobLineage(jobId: JobId): readonly JobId[] {
   const meta = TALENT_JOB_META[jobId];
   if (!meta) return [jobId];
   return meta.base ? [...getJobLineage(meta.base), meta.id] : [meta.id];
@@ -35,12 +36,12 @@ export function getTalentById(talentId: string): TalentNodeDefinition | undefine
 }
 
 /** 取得指定職業的 3 條天賦分支定義 */
-export function getJobBranches(jobId: string): readonly TalentBranchDefinition[] {
+export function getJobBranches(jobId: JobId): readonly TalentBranchDefinition[] {
   return TALENT_BRANCHES_BY_JOB[jobId] ?? [];
 }
 
 /** 取得指定職業的全部天賦節點清單（對應 bundle gm） */
-export function getJobTalents(jobId: string): readonly TalentNodeDefinition[] {
+export function getJobTalents(jobId: JobId): readonly TalentNodeDefinition[] {
   const cached = JOB_TALENTS_CACHE.get(jobId);
   if (cached) return cached;
   const list = Object.values(TALENT_CATALOG).filter((node) => node.job === jobId);
@@ -57,7 +58,7 @@ export function getTalentDescription(node: TalentNodeDefinition, rank: number = 
 
 /** 計算指定職業與分支的已投資總點數（對應 bundle e5） */
 export function getBranchSpentPoints(
-  jobId: string,
+  jobId: JobId,
   branch: number,
   allocations: TalentAllocationMap,
 ): number {
@@ -104,9 +105,9 @@ export function getTotalSpentPoints(
  * 當前職業的預算等於 jobLevel；前置職業（如二轉回頭點一轉樹）享有該階級滿額上限（50）。
  */
 export function getTalentPointsBudget(
-  currentJobId: string,
+  currentJobId: JobId,
   jobLevel: number,
-  targetJobId: string = currentJobId,
+  targetJobId: JobId = currentJobId,
 ): number {
   if (targetJobId === currentJobId) {
     return Math.max(0, Math.trunc(jobLevel));
@@ -120,10 +121,10 @@ export function getTalentPointsBudget(
 
 /** 計算指定職業頁籤剩餘可配點數（對應 bundle OK） */
 export function getRemainingTalentPoints(
-  currentJobId: string,
+  currentJobId: JobId,
   jobLevel: number,
   allocations: TalentAllocationMap,
-  targetJobId: string = currentJobId,
+  targetJobId: JobId = currentJobId,
 ): number {
   const budget = getTalentPointsBudget(currentJobId, jobLevel, targetJobId);
   const spent = getTotalSpentPoints(allocations, targetJobId);
@@ -132,7 +133,7 @@ export function getRemainingTalentPoints(
 
 /** 檢查配點表是否存在非所屬血統職業節點或超出點數預算（對應 bundle FQ） */
 export function hasInvalidJobOrOverBudget(
-  currentJobId: string,
+  currentJobId: JobId,
   jobLevel: number,
   allocations: TalentAllocationMap,
 ): boolean {
@@ -154,11 +155,11 @@ export function hasInvalidJobOrOverBudget(
  * 因此第 2 列只要 2 點、第 5 列只要 19 點就解鎖。
  */
 export function talentRowRequirement(
-  job: string,
+  job: JobId | 'novice',
   branch: number,
   row: number,
 ): number {
-  if (branch === 0 && (job === 'knight' || job === 'crusader')) {
+  if (branch === 0 && (job === JobId.Knight || job === JobId.Crusader)) {
     if (row === 1) return 2;
     if (row === 4) return 19;
   }
@@ -206,7 +207,7 @@ export function meetsSpecConstraint(
 }
 
 /** 計算指定職業天賦樹的顯示欄數（至少 4 欄，對應 bundle BQ） */
-export function getTalentTreeColumns(jobId: string): number {
+export function getTalentTreeColumns(jobId: JobId): number {
   let maxCol = TALENT_MIN_COLUMNS;
   for (const node of getJobTalents(jobId)) {
     const needed = Math.ceil(node.col) + 1;
@@ -255,7 +256,7 @@ export function hasNoPathConflict(
 /** 判斷目前是否可對指定天賦節點加 1 點（對應 bundle KK） */
 export function canAllocateTalent(
   node: TalentNodeDefinition,
-  currentJobId: string,
+  currentJobId: JobId,
   jobLevel: number,
   allocations: TalentAllocationMap,
   lockedSpec?: number,
@@ -293,7 +294,7 @@ export function canDeallocateTalent(
 /** 純函式執行加 1 點，若為二轉首次配點同時回傳鎖定的專精分支索引 */
 export function allocateTalent(
   talentId: string,
-  currentJobId: string,
+  currentJobId: JobId,
   jobLevel: number,
   allocations: TalentAllocationMap,
   lockedSpec?: number,
@@ -335,7 +336,7 @@ export function deallocateTalent(
  */
 export function sanitizeTalentAllocations(
   entries: readonly (readonly [string, number])[],
-  currentJobId: string,
+  currentJobId: JobId,
   jobLevel: number,
   lockedSpec?: number,
 ): Record<string, number> {
@@ -387,7 +388,7 @@ export function isAllocationTreeValid(allocations: TalentAllocationMap): boolean
 /** 重置指定職業頁籤的所有天賦配點（保留其他職業血統的配點） */
 export function resetJobTalents(
   allocations: TalentAllocationMap,
-  jobId: string,
+  jobId: JobId,
 ): Record<string, number> {
   const next: Record<string, number> = {};
   for (const [id, pts] of Object.entries(allocations)) {
@@ -403,7 +404,7 @@ export function resetJobTalents(
  */
 export function resetSpecialization(
   allocations: TalentAllocationMap,
-  promotionJobId: string,
+  promotionJobId: JobId,
   kafra: number,
   lockedSpec: number | undefined,
 ): TalentSpecResetResult {

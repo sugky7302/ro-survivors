@@ -1,3 +1,4 @@
+import { MonsterTier } from '@entities/monster';
 import * as THREE from 'three';
 import {
   SpriteBillboard,
@@ -54,20 +55,22 @@ import { MoonBellVisual } from './moon-bell-visual';
 import { hasPlayerImpact, playerImpactPose } from './player-hit-feedback';
 import type { CharacterLook } from '@entities/character';
 import { monsterNameKey, spanishTranslator, type Translator } from '@shared/lib/i18n';
-import type {
-  BattleAttackTelegraph,
-  BattleBossArea,
-  BattleBossTrace,
-  BattleBossTraceArea,
-  BattleBossAttackTelegraph,
-  BattleBossZone,
-  BattleEvent,
-  BattleMonsterState,
-  BattlePickupState,
-  BattlePlayerState,
-  BattleProjectileState,
-  BattleState,
-  BattleZoneState,
+import {
+  BattlePhase,
+  BattlePickupKind,
+  type BattleAttackTelegraph,
+  type BattleBossArea,
+  type BattleBossTrace,
+  type BattleBossTraceArea,
+  type BattleBossAttackTelegraph,
+  type BattleBossZone,
+  type BattleEvent,
+  type BattleMonsterState,
+  type BattlePickupState,
+  type BattlePlayerState,
+  type BattleProjectileState,
+  type BattleState,
+  type BattleZoneState,
 } from '../model/battle-state';
 
 /** 傷害浮字顏色。 */
@@ -84,7 +87,7 @@ export function damageNumberColor(event: Extract<BattleEvent, { type: 'damage' |
 export function monsterScale(monster: BattleMonsterState): number {
   const base = monster.scale ?? 1;
   const elite = monster.elite ? 1.25 : 1;
-  const boss = monster.tier !== 'normal' ? 1.5 : 1;
+  const boss = monster.tier !== MonsterTier.Normal ? 1.5 : 1;
   return base * elite * boss;
 }
 
@@ -645,7 +648,7 @@ export class BattleScene {
     const reducedMotion = this.reducedMotion?.matches ?? false;
     const hideCosmetics = reducedMotion || Boolean(cinematicPlayer);
     const hidden = Boolean(globalThis.document?.hidden);
-    const physicsPaused = state.phase !== 'running' || hidden;
+    const physicsPaused = state.phase !== BattlePhase.Running || hidden;
     if (!hideCosmetics && !physicsPaused) this.loadCosmeticPhysics();
     const elapsedMs = state.wave?.elapsedMs ?? 0;
     const rewound = (this.lastWorldElapsedMs ?? 0) > elapsedMs;
@@ -669,7 +672,7 @@ export class BattleScene {
       this.world.cameraRef, player.x, ground, player.y, deltaMs);
     this.renderMonsters(visibleState, now, timestamp, reducedMotion);
     this.renderProjectiles(visibleState);
-    const skillVisualDt = visibleState.phase === 'running' ? dtSec * 1000 : 0;
+    const skillVisualDt = visibleState.phase === BattlePhase.Running ? dtSec * 1000 : 0;
     if (cinematicPlayer || player.dead) this.castVisuals.clear();
     else this.castVisuals.render(player.skills ?? [], player.x, player.y, skillVisualDt, this.fxOpacity);
     this.mapTorches?.render(this.terrain?.firePoints ?? [], player, this.world.cameraRef, skillVisualDt, this.fxOpacity);
@@ -1056,7 +1059,7 @@ export class BattleScene {
   private beginMonsterDeathFade(death: MonsterDeath): void {
     const view = this.monsterBillboards.get(death.monsterId);
     if (!view || !view.billboard.object3d.visible || view.deathFade) return;
-    view.deathFade = { startMs: this.deathFadeTimeMs, durationMs: death.tier === 'normal' ? 620 : 760 };
+    view.deathFade = { startMs: this.deathFadeTimeMs, durationMs: death.tier === MonsterTier.Normal ? 620 : 760 };
     view.groundAnchor.x = death.x;
     view.groundAnchor.z = death.y;
   }
@@ -1212,7 +1215,7 @@ export class BattleScene {
       view.frame = frame;
     }
     billboard.object3d.visible = true;
-    if (nativePyramid && state.phase === 'running') this.playNativeWalkFrame(asset, monster, now);
+    if (nativePyramid && state.phase === BattlePhase.Running) this.playNativeWalkFrame(asset, monster, now);
   }
 
   /** 為同一圖集配置一次 GPU 貼圖與一般材質，供同場景的怪物共用。 */
@@ -1454,18 +1457,18 @@ export class BattleScene {
     const billboard = new SpriteBillboard(document.createElement('canvas'));
     billboard.object3d.visible = false;
     this.world.sceneRef.add(billboard.object3d);
-    if (pickup.kind !== 'gem' && pickup.kind !== 'chest') {
+    if (pickup.kind !== BattlePickupKind.Gem && pickup.kind !== BattlePickupKind.Chest) {
       void this.applyPickupIcon(billboard, pickup).catch(() => undefined);
       return { billboard };
     }
 
-    const key = pickup.kind === 'gem' ? pickupIconKey(pickup) : 'chest_wood';
+    const key = pickup.kind === BattlePickupKind.Gem ? pickupIconKey(pickup) : 'chest_wood';
     const shadow = new THREE.Mesh(this.pickupDisc, this.pickupShadow);
     shadow.rotation.x = -Math.PI / 2;
     shadow.scale.set(9, 3.5, 1);
     this.world.sceneRef.add(shadow);
     let glow: PickupVisual['glow'];
-    if (pickup.kind === 'chest') {
+    if (pickup.kind === BattlePickupKind.Chest) {
       glow = new THREE.Mesh(this.pickupDisc, new THREE.MeshBasicMaterial({
         color: 0xffc83c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       }));
@@ -1479,7 +1482,7 @@ export class BattleScene {
       const { image, frame } = texture;
       billboard.setTexture(image);
       billboard.setFrame({ ...frame, originX: frame.w / 2, originY: frame.h * 0.8 });
-      billboard.object3d.scale.setScalar(pickup.kind === 'chest' ? 1.6 : 1);
+      billboard.object3d.scale.setScalar(pickup.kind === BattlePickupKind.Chest ? 1.6 : 1);
       billboard.object3d.visible = true;
     };
     if (this.pickupTextures.has(key)) loadFrame();
@@ -1521,9 +1524,9 @@ export class BattleScene {
 
   private async applyPickupIcon(billboard: SpriteBillboard, pickup: BattlePickupState): Promise<void> {
     let url: string | undefined;
-    if (pickup.kind === 'jewel') {
+    if (pickup.kind === BattlePickupKind.Jewel) {
       url = resolveManifestIconUrl(this.manifest, JEWEL_COLOR_META.g.icon) ?? undefined;
-    } else if ((pickup.kind === 'gear' || pickup.kind === 'egg') && pickup.itemId !== undefined) {
+    } else if ((pickup.kind === BattlePickupKind.Gear || pickup.kind === BattlePickupKind.Egg) && pickup.itemId !== undefined) {
       url = resolveManifestItemIconUrl(this.manifest, pickup.itemId) ?? undefined;
     } else {
       const iconId = pickupIconKey(pickup);
@@ -1996,17 +1999,17 @@ export class BattleScene {
 
 /** 原作 dropGem 依經驗值選擇寶石外觀。 */
 export function pickupIconKey(pickup: Pick<BattlePickupState, 'kind' | 'value' | 'gemIcon'>): string {
-  return pickup.kind === 'gem' ? pickup.gemIcon ?? gemIconForValue(pickup.value) : pickup.kind;
+  return pickup.kind === BattlePickupKind.Gem ? pickup.gemIcon ?? gemIconForValue(pickup.value) : pickup.kind;
 }
 
 /** 依原作 `dropPickup`（`@653115`）計算高價值掉落（寶石／裝備／卡片／寵物蛋／扭蛋球）之地面光柱色碼。 */
 export function pickupBeamColor(pickup: Pick<BattlePickupState, 'kind' | 'quality'>): number | null {
   if (
-    pickup.kind === 'jewel' ||
-    pickup.kind === 'gear' ||
-    pickup.kind === 'card' ||
-    pickup.kind === 'egg' ||
-    pickup.kind === 'ball'
+    pickup.kind === BattlePickupKind.Jewel ||
+    pickup.kind === BattlePickupKind.Gear ||
+    pickup.kind === BattlePickupKind.Card ||
+    pickup.kind === BattlePickupKind.Egg ||
+    pickup.kind === BattlePickupKind.Ball
   ) {
     return getRarityByIndex(Math.max(0, pickup.quality ?? 0)).color;
   }

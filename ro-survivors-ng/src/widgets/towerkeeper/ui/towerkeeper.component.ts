@@ -1,3 +1,4 @@
+import { isJobId } from '@entities/job';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, output, signal, viewChild,
@@ -92,7 +93,8 @@ export class TowerkeeperComponent {
 
   private readonly lineage = computed(() => {
     const character = this.activeCharacter();
-    return character ? getJobLineage(character.promotion ?? character.job) : [];
+    const job = character?.promotion ?? character?.job;
+    return job && isJobId(job) ? getJobLineage(job) : [];
   });
 
   private readonly talents = computed(() => {

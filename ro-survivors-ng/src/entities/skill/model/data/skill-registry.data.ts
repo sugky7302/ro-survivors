@@ -3,7 +3,16 @@
  * 來源：build/soul_linker-JI7_ZzFw.js（Build 7e733d390）。
  */
 
-export type SkillRegKind = 'Ae' | 'Ye' | 'Ct' | 'YT' | 'basic';
+/** 原作註冊時識別技能來源的代碼。 */
+export const SkillRegKind = {
+  Ae: 'Ae',
+  Ye: 'Ye',
+  Ct: 'Ct',
+  Yt: 'YT',
+  Basic: 'basic',
+} as const;
+/** 由 SkillRegKind 常數取得原作註冊代碼。 */
+export type SkillRegKind = (typeof SkillRegKind)[keyof typeof SkillRegKind];
 
 export interface SkillRegistryEntry {
   readonly id: string;

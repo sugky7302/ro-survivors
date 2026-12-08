@@ -17,33 +17,45 @@
 import type { CardDefinition } from './types';
 
 /** 與 `@entities/monster` `MonsterElement` 結構相容之 RO 十大屬性識別碼。 */
-export type CardTargetElement =
-  | 'neutral'
-  | 'water'
-  | 'earth'
-  | 'fire'
-  | 'wind'
-  | 'poison'
-  | 'holy'
-  | 'shadow'
-  | 'ghost'
-  | 'undead';
+export const CardTargetElement = {
+  Neutral: 'neutral',
+  Water: 'water',
+  Earth: 'earth',
+  Fire: 'fire',
+  Wind: 'wind',
+  Poison: 'poison',
+  Holy: 'holy',
+  Shadow: 'shadow',
+  Ghost: 'ghost',
+  Undead: 'undead',
+} as const;
+/** 由 CardTargetElement 常數取得可用值。 */
+export type CardTargetElement = (typeof CardTargetElement)[keyof typeof CardTargetElement];
 
 /** 與 `@entities/monster` `MonsterRace` 結構相容之 RO 十大種族識別碼。 */
-export type CardTargetRace =
-  | 'formless'
-  | 'undead'
-  | 'brute'
-  | 'plant'
-  | 'insect'
-  | 'fish'
-  | 'demon'
-  | 'demihuman'
-  | 'angel'
-  | 'dragon';
+export const CardTargetRace = {
+  Formless: 'formless',
+  Undead: 'undead',
+  Brute: 'brute',
+  Plant: 'plant',
+  Insect: 'insect',
+  Fish: 'fish',
+  Demon: 'demon',
+  Demihuman: 'demihuman',
+  Angel: 'angel',
+  Dragon: 'dragon',
+} as const;
+/** 由 CardTargetRace 常數取得可用值。 */
+export type CardTargetRace = (typeof CardTargetRace)[keyof typeof CardTargetRace];
 
 /** 與 `@entities/monster` `MonsterSize` 結構相容之 RO 三種體型識別碼。 */
-export type CardTargetSize = 'small' | 'medium' | 'large';
+export const CardTargetSize = {
+  Small: 'small',
+  Medium: 'medium',
+  Large: 'large',
+} as const;
+/** 由 CardTargetSize 常數取得可用值。 */
+export type CardTargetSize = (typeof CardTargetSize)[keyof typeof CardTargetSize];
 
 /** 受擊目標之種族、屬性、體型資訊（與 `MonsterAttributes` 結構相容）。 */
 export interface CardTargetProfile {
@@ -68,7 +80,14 @@ export type CardDefenseModifier =
 export type CardTargetModifier = CardAttackModifier | CardDefenseModifier;
 
 /** 擴充卡片對一般怪物可施加的 E3 玩家對怪物異常狀態（與 `@entities/status-effect` 結構相容）。 */
-export type CardStatusInflictId = 'sleep' | 'curse' | 'silence' | 'freeze';
+export const CardStatusInflictId = {
+  Sleep: 'sleep',
+  Curse: 'curse',
+  Silence: 'silence',
+  Freeze: 'freeze',
+} as const;
+/** 由 CardStatusInflictId 常數取得可用值。 */
+export type CardStatusInflictId = (typeof CardStatusInflictId)[keyof typeof CardStatusInflictId];
 
 /** 擴充卡片命中怪物時附帶異常狀態的觸發詞綴（`chance` 為 0..1 基礎機率）。 */
 export interface CardStatusInflictModifier {

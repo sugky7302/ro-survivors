@@ -6,7 +6,7 @@
 
 import type { AccountStash, GearInstance } from '@entities/account-stash';
 import type { Character } from '@entities/character';
-import { getEquipmentById, type EquipmentDefinition } from '@entities/item';
+import { getEquipmentById, GearSlotKind, type EquipmentDefinition } from '@entities/item';
 import { getJobLineage } from '@entities/talent';
 
 /** 原作 `k_`（@56559）：武器商販售的 7 把新手武器 ID 清單。 */
@@ -32,7 +32,7 @@ export function canCharacterEquipStarterWeapon(
   character: Pick<Character, 'job' | 'promotion' | 'look'>,
   def: EquipmentDefinition | undefined,
 ): boolean {
-  if (!def || def.slot !== 'weapon') return false;
+  if (!def || def.slot !== GearSlotKind.Weapon) return false;
   const requiredGender = (def as { readonly gender?: 'm' | 'f' }).gender;
   if (requiredGender && requiredGender !== character.look.gender) return false;
   if (!def.jobs || def.jobs.length === 0) return true;

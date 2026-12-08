@@ -2,6 +2,7 @@
  * 設定畫面的「自動備份」區塊（原作沒有的新功能）。
  * 顯示目前狀態、選擇資料夾、重新啟用與停用；不支援 File System Access API 時說明改用匯出存檔。
  */
+import { AutoBackupStatus } from '../model/backup.types';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { TranslatePipe } from '@shared/lib/i18n';
@@ -92,11 +93,11 @@ export class AutoBackupSettingsComponent {
 
   protected readonly statusKey = computed(() => {
     switch (this.state().status) {
-      case 'enabled':
+      case AutoBackupStatus.Enabled:
         return 'settings.backup.active';
-      case 'needs-permission':
+      case AutoBackupStatus.NeedsPermission:
         return 'settings.backup.needsPermission';
-      case 'failed':
+      case AutoBackupStatus.Failed:
         return 'settings.backup.writeFailed';
       default:
         return 'settings.backup.unconfigured';

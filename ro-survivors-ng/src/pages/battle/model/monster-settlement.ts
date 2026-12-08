@@ -6,10 +6,9 @@
  * 不修改 `battle-simulator.ts`（純函式獨立提供給結算流程與模擬器後續接線）。
  */
 
-import type { AchievementProgress, AchievementRun } from '@entities/achievement';
-import { settleAchievementRun } from '@entities/achievement';
-import { shouldCountMonsterKill } from '@entities/monster';
-import type { MonsterTier } from '@entities/monster';
+import type { JobId } from '@entities/job';
+import { settleAchievementRun, type AchievementProgress, type AchievementRun } from '@entities/achievement';
+import { MonsterTier, shouldCountMonsterKill } from '@entities/monster';
 
 import type { BattleSummary } from './battle-state';
 
@@ -26,7 +25,7 @@ export function recordMonsterKillToLedger(
   killed: { readonly defId: string; readonly tier: MonsterTier; readonly isT3Unit?: boolean },
 ): KillLedgerSnapshot {
   const kills = ledger.kills + 1;
-  const bossKills = ledger.bossKills + (killed.tier !== 'normal' ? 1 : 0);
+  const bossKills = ledger.bossKills + (killed.tier !== MonsterTier.Normal ? 1 : 0);
 
   let killsByMonster = ledger.killsByMonster;
   if (shouldCountMonsterKill(killed.defId, killed.isT3Unit)) {
@@ -37,7 +36,7 @@ export function recordMonsterKillToLedger(
   }
 
   let mvpsDefeated = ledger.mvpsDefeated;
-  if (killed.tier === 'mvp' && !ledger.mvpsDefeated.includes(killed.defId)) {
+  if (killed.tier === MonsterTier.Mvp && !ledger.mvpsDefeated.includes(killed.defId)) {
     mvpsDefeated = [...ledger.mvpsDefeated, killed.defId];
   }
 
@@ -47,7 +46,7 @@ export function recordMonsterKillToLedger(
 /** 將戰鬥結算摘要（BattleSummary）轉為 `@entities/achievement` 之 `AchievementRun`（對齊 `Rw` → `SI`） */
 export function buildAchievementRunFromBattle(params: {
   readonly characterId: string;
-  readonly jobId: string;
+  readonly jobId: JobId;
   readonly summary: Pick<BattleSummary, 'kills' | 'victory' | 'killsByMonster' | 'mvpsDefeated'>;
   readonly skipped?: boolean;
 }): AchievementRun {
@@ -73,7 +72,7 @@ export function applyBattleKillsToAchievements(
   progress: AchievementProgress,
   params: {
     readonly characterId: string;
-    readonly jobId: string;
+    readonly jobId: JobId;
     readonly summary: Pick<BattleSummary, 'kills' | 'victory' | 'killsByMonster' | 'mvpsDefeated'>;
     readonly skipped?: boolean;
   },

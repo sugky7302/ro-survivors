@@ -2,7 +2,7 @@ import { EXPANDED_MONSTERS, EXPANDED_MONSTER_ATTRIBUTES } from './data/expanded-
 import { MONSTER_ATTRIBUTES } from './data/monster-attributes.data';
 import { MONSTERS } from './data/monsters.data';
 import { PYRAMID_MONSTERS } from './data/pyramid-monsters.data';
-import type { MonsterDef, MonsterTier } from './monster';
+import { type MonsterDef, MonsterTier } from './monster';
 import type { MonsterAttributes } from './monster-attributes';
 
 const nativeMonsters = [...MONSTERS, ...PYRAMID_MONSTERS];
@@ -47,15 +47,15 @@ export function getOriginalMonsterAttributes(monsterId: string): MonsterAttribut
 
 /** 是否為 Boss（mini 或 MVP）。 */
 export function isBoss(monster: MonsterDef): boolean {
-  return monster.tier !== 'normal';
+  return monster.tier !== MonsterTier.Normal;
 }
 
 export function isMvp(monster: MonsterDef): boolean {
-  return monster.tier === 'mvp';
+  return monster.tier === MonsterTier.Mvp;
 }
 
 export function isMini(monster: MonsterDef): boolean {
-  return monster.tier === 'mini';
+  return monster.tier === MonsterTier.Mini;
 }
 
 /** 依階級篩選怪物。 */

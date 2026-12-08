@@ -1,40 +1,34 @@
+import { JobId } from '@entities/job';
 import {
   ACCOUNT_STASH_STORAGE_KEY,
   isAccountStashV1,
   migrateLegacyStash,
   normalizeAccountStash,
   removeCharacterGear,
+  type AccountStash,
+  type GearInstance,
 } from '@entities/account-stash';
-import type { AccountStash, GearInstance } from '@entities/account-stash';
 import {
   ACHIEVEMENT_STORAGE_KEY,
   completedAchievements,
   normalizeAchievements,
+  type AchievementProgress,
 } from '@entities/achievement';
-import type { AchievementProgress } from '@entities/achievement';
 import {
   CHARACTER_STORAGE_KEY,
   characterJob,
   normalizeCharacter,
   removeCharacter,
+  type Character,
+  type CharacterV1,
 } from '@entities/character';
-import type { Character, CharacterV1 } from '@entities/character';
-import { COSMETICS_STORAGE_KEY, parseCosmeticCollection } from '@entities/cosmetics';
-import type { CosmeticCollection } from '@entities/cosmetics';
-import {
-  calculateItemGearScore,
-  getCardSlotCount,
-  getEquipmentById,
-  isTwoHandedWeapon,
-} from '@entities/item';
-import type { GearAffix } from '@entities/item';
+import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, type CosmeticCollection } from '@entities/cosmetics';
+import { calculateItemGearScore, getCardSlotCount, getEquipmentById, isTwoHandedWeapon, type GearAffix } from '@entities/item';
 import { scoreCard } from '@entities/card';
 import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
-import { PET_CATALOG, PET_STORAGE_KEY } from '@entities/pet';
-import type { PetCollection } from '@entities/pet';
+import { PET_CATALOG, PET_STORAGE_KEY, type PetCollection } from '@entities/pet';
 import { runSnapshotKey } from '@entities/run-session';
-import { isProgressKey, readProgressEntries, replaceProgressEntries } from '@entities/save-game';
-import type { ProgressKey } from '@entities/save-game';
+import { isProgressKey, readProgressEntries, replaceProgressEntries, type ProgressKey } from '@entities/save-game';
 import type { StoragePort } from '@shared/lib/storage';
 
 function readParsed(storage: StoragePort, key: string): unknown {
@@ -140,7 +134,7 @@ export function deleteRosterCharacter(
 }
 
 export function gearScore(character: CharacterV1, stash: AccountStash): number {
-  const job = character.job === 'novice' ? 'swordsman' : character.job;
+  const job = character.job === 'novice' ? JobId.Swordsman : character.job;
   return [...new Set(Object.values(character.equipped ?? {}))].reduce((sum, uid) => {
     const gear = stash.inventory.find((item) => item.uid === uid);
     if (!gear) return sum;

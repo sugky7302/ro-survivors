@@ -14,7 +14,7 @@ import {
   getJewelSocketCount,
   parseJewelKey,
   rollJewelQuality,
-  type JewelColor,
+  JewelColor,
   type JewelUtilityKind,
   type ParsedJewel,
 } from '@entities/jewel';
@@ -128,7 +128,7 @@ export function craftTargetedJewelInStash(
 
   const quality = rollJewelQuality(rng);
   const candidateKey = formatJewelKey(
-    color === 'y' && util ? { color, what, util, quality } : { color, what, quality },
+    color === JewelColor.Citrine && util ? { color, what, util, quality } : { color, what, quality },
   );
   const parsed = parseJewelKey(candidateKey);
   if (!parsed) {

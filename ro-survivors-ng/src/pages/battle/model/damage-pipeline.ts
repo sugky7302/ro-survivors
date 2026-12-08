@@ -13,7 +13,7 @@ import {
   type CardAttackModifier,
   type CardDefenseModifier,
 } from '@entities/card';
-import { getMonsterAttributes, getOriginalMonsterAttributes } from '@entities/monster';
+import { getMonsterAttributes, getOriginalMonsterAttributes, MonsterElement, MonsterRace } from '@entities/monster';
 import {
   BLEED_DURATION_SEC,
   BOSS_BASIC_SCALED_JOBS,
@@ -31,7 +31,7 @@ import {
   elementalMultiplier,
 } from './battle-constants';
 import type { BattleMonsterStatuses, BattlePlayerStats } from './battle-state';
-import type { ActiveSkillSpec, SkillHitFlags } from '@entities/skill';
+import { SkillTag, type ActiveSkillSpec, type SkillHitFlags } from '@entities/skill';
 import type { BattleDerivedPower } from './player-init';
 
 /** 玩家場上臨時增益查詢（由模擬器彙總同 ID buff 的數值） */
@@ -269,13 +269,13 @@ export function computeSkillPower(
   spec: Pick<ActiveSkillSpec, 'id' | 'tags' | 'basicExp'>,
   derived: BattleDerivedPower,
 ): number {
-  const has = (tag: string): boolean => spec.tags.includes(tag);
+  const has = (tag: (typeof spec.tags)[number]): boolean => spec.tags.includes(tag);
   const raw = has('hybrid')
     ? derived.powerHybrid * (1 + derived.hybridDmg)
-    : has('magic')
+    : has(SkillTag.Magic)
       ? derived.powerMagic
-      : has('physical')
-        ? has('melee')
+      : has(SkillTag.Physical)
+        ? has(SkillTag.Melee)
           ? derived.powerMelee
           : derived.powerRanged
         : 1;
@@ -283,10 +283,10 @@ export function computeSkillPower(
   if (has('basic')) {
     const jump = has('hybrid')
       ? derived.jumpHybrid
-      : has('magic')
+      : has(SkillTag.Magic)
         ? derived.jumpMagic
-        : has('physical')
-          ? has('melee')
+        : has(SkillTag.Physical)
+          ? has(SkillTag.Melee)
             ? derived.jumpMelee
             : derived.jumpRanged
           : 1;
@@ -298,10 +298,10 @@ export function computeSkillPower(
     ? 1
     : has('hybrid')
       ? derived.skillHybrid
-      : has('magic')
+      : has(SkillTag.Magic)
         ? derived.skillMagic
-        : has('physical')
-          ? has('melee')
+        : has(SkillTag.Physical)
+          ? has(SkillTag.Melee)
             ? derived.skillMelee
             : derived.skillRanged
           : 1;
@@ -399,7 +399,7 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   const monsterInfo = params.expandedContent
     ? (getMonsterAttributes(params.monsterDefId) ?? getOriginalMonsterAttributes(params.monsterDefId))
     : getOriginalMonsterAttributes(params.monsterDefId);
-  const isUndead = params.monsterUndead || monsterInfo?.race === 'undead' || monsterInfo?.element === 'undead';
+  const isUndead = params.monsterUndead || monsterInfo?.race === MonsterRace.Undead || monsterInfo?.element === MonsterElement.Undead;
   if (isUndead || params.monsterIsBoss) {
     mult *= stats.bossUndeadMult;
   }

@@ -1,3 +1,4 @@
+import { MonsterTier } from '@entities/monster';
 import type { BattleEvent, BattleMapBounds } from '../battle-state';
 import type { RuntimeMonster } from '../wave-spawner';
 import type { BossMinion, Point } from './cast';
@@ -279,7 +280,7 @@ export class GeffenEncounter {
     banner.lastTick = host.nowMs;
     leader.hp = Math.min(leader.maxHp, leader.hp + leader.maxHp * 0.004 * elapsed / 1000);
     for (const enemy of host.geffen?.enemies ?? []) {
-      if (enemy.dead || enemy.tier !== 'normal' || !KOBOLD_MINIONS.has(enemy.defId)) continue;
+      if (enemy.dead || enemy.tier !== MonsterTier.Normal || !KOBOLD_MINIONS.has(enemy.defId)) continue;
       const inside = Math.hypot(enemy.x - banner.object.x, enemy.y - banner.object.y) < BANNER_RADIUS;
       const buffed = banner.buffed.has(enemy);
       if (inside && !buffed) {

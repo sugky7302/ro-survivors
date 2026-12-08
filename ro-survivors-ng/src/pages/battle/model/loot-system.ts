@@ -4,10 +4,10 @@
  * 純 TypeScript，零 Angular / Three.js / DOM 依賴。
  */
 
+import { MonsterTier } from '@entities/monster';
 import type { GearInstance } from '@entities/account-stash';
 import { getExpandedMonsterCardDrop, listExpandedGenericDropCards } from '@entities/card';
-import type { DifficultyConfig } from '@entities/difficulty';
-import { calculateFinalDropMult } from '@entities/difficulty';
+import { calculateFinalDropMult, type DifficultyConfig } from '@entities/difficulty';
 import {
   AFFIX_SLOTS_BY_RARITY,
   BASIC_ATTACK_SKILL_ID,
@@ -20,8 +20,11 @@ import {
   getEquipmentById,
   getOffensiveAffixPool,
   getTierDefinition,
+  type GearAffix,
+  type ItemTier,
+  type PrimaryAffixStat,
+  type RarityIndex,
 } from '@entities/item';
-import type { GearAffix, ItemTier, PrimaryAffixStat, RarityIndex } from '@entities/item';
 import {
   JEWEL_EASY_MODE_DROP_CHANCE,
   JEWEL_FIXED_STATS,
@@ -54,7 +57,7 @@ import {
   computeRarityWeights,
   gearDropRate,
 } from './battle-constants';
-import type { BattleGemIcon, BattleMapBounds, BattlePickupKind, BattlePickupState } from './battle-state';
+import { type BattleGemIcon, type BattleMapBounds, BattlePickupKind, type BattlePickupState } from './battle-state';
 import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from './data/battle-tables.data';
 import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint } from './nearest-walkable';
 import type { RuntimeMonster } from './wave-spawner';
@@ -117,7 +120,7 @@ function addGemToGround(
     let nearestSq = 60 ** 2;
     let farthestSq = -1;
     for (const other of pickups) {
-      if (other.dead || other.kind !== 'gem') continue;
+      if (other.dead || other.kind !== BattlePickupKind.Gem) continue;
       const toDropSq = (other.x - gem.x) ** 2 + (other.y - gem.y) ** 2;
       const toPlayerSq = (other.x - playerX) ** 2 + (other.y - playerY) ** 2;
       if (toDropSq < nearestSq) {
@@ -261,8 +264,8 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   const pickups: RuntimePickup[] = [];
   let droppedMeat = false;
 
-  const isBoss = monster.tier === 'mini' || monster.tier === 'mvp';
-  const isMvp = monster.tier === 'mvp';
+  const isBoss = monster.tier === MonsterTier.Mini || monster.tier === MonsterTier.Mvp;
+  const isMvp = monster.tier === MonsterTier.Mvp;
   const easyMode = difficulty.easy === 1;
   const dropMult = calculateFinalDropMult(difficulty);
   const ground = input.ground;
@@ -290,11 +293,11 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
       vacuum: false,
       dead: false,
     };
-    if (kind === 'gem') {
+    if (kind === BattlePickupKind.Gem) {
       if (ground && !addGemToGround(ground.pickups, pickup, ground.playerX, ground.playerY)) return;
       pickup.gemIcon ??= gemIconForValue(value);
     }
-    if (ground && isWalkable && (kind === 'gem' || kind === 'chest')
+    if (ground && isWalkable && (kind === BattlePickupKind.Gem || kind === BattlePickupKind.Chest)
       && !hasWalkableLine(isWalkable, ground.playerX, ground.playerY, pickup.x, pickup.y)) {
       reachable ??= connectedWalkablePoints(
         isWalkable, ground.bounds.width, ground.bounds.height, ground.playerX, ground.playerY,
@@ -443,7 +446,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
 
   // 原作 spreadAroundChest：精英寶箱留在原位，其他掉落物沿圓周排開。
   if (monster.elite) {
-    const chest = pickups.find(({ kind }) => kind === 'chest');
+    const chest = pickups.find(({ kind }) => kind === BattlePickupKind.Chest);
     if (chest) {
       const nearby = pickups.filter((pickup) => !pickup.dead && pickup !== chest);
       const startAngle = rng() * Math.PI * 2;
@@ -485,7 +488,7 @@ export function updatePickups(pickups: RuntimePickup[], host: PickupUpdateHost):
     const dy = targetY - p.y;
     const distSq = dx * dx + dy * dy;
 
-    if (p.kind === 'chest') {
+    if (p.kind === BattlePickupKind.Chest) {
       if (!p.vacuum && host.canOpenChestNow && host.canAffordChest && distSq < radiusSq) p.vacuum = true;
       if (p.vacuum) {
         if (distSq < 30 ** 2) {
@@ -507,14 +510,14 @@ export function updatePickups(pickups: RuntimePickup[], host: PickupUpdateHost):
     }
 
     // 原作 `updateDrop`（`@640376`）：寶石吸附距離為 `pickupRadius * kM`（`kM = 3.5`），吸附速度 600（全圖吸取 1100）
-    const effectiveRadiusSq = p.kind === 'jewel' ? radiusSq * 3.5 * 3.5 : radiusSq;
+    const effectiveRadiusSq = p.kind === BattlePickupKind.Jewel ? radiusSq * 3.5 * 3.5 : radiusSq;
     if (!p.magnetizing && distSq < effectiveRadiusSq) {
       p.magnetizing = true;
     }
 
     if (p.magnetizing) {
       const dist = Math.sqrt(distSq) || 1;
-      const baseSpeed = p.kind === 'jewel' ? 600 : PICKUP_MAGNET_SPEED;
+      const baseSpeed = p.kind === BattlePickupKind.Jewel ? 600 : PICKUP_MAGNET_SPEED;
       const speed = p.vacuum ? PICKUP_VACUUM_SPEED : baseSpeed;
       const step = Math.min(dist, speed * host.dtSec);
       p.x += (dx / dist) * step;

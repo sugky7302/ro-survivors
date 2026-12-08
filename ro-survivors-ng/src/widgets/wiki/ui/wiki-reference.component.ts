@@ -13,7 +13,7 @@ import {
   EQUIPMENT_CATALOG,
   EQUIPMENT_SLOTS,
   isRelicItem,
-  type GearSlotKind,
+  GearSlotKind,
 } from '@entities/item';
 import { getMonster } from '@entities/monster';
 import { FESTIVAL_BALL_CARD_SOURCES, getStageEncounters, listStages } from '@entities/stage';
@@ -225,7 +225,7 @@ export class WikiReferenceComponent {
         return hay.includes(query);
       });
 
-    if (slot === 'weapon') {
+    if (slot === GearSlotKind.Weapon) {
       const wtypes = [...new Set(cards.map((c) => c.wtype))].sort((a, b) => {
         const ia = WEAPON_TYPE_ORDER.indexOf(a);
         const ib = WEAPON_TYPE_ORDER.indexOf(b);

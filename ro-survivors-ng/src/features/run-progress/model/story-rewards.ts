@@ -1,10 +1,11 @@
-import { characterJob, type Character, type CharacterJobId } from '@entities/character';
+import { characterJob, type Character } from '@entities/character';
+import type { JobId } from '@entities/job';
 import { getEquipmentById } from '@entities/item';
 import { getSecondJobs } from '@entities/job';
 import { getStageMaxLevel, getStageTier } from '@entities/stage';
 
 // 來源：build/soul_linker-JI7_ZzFw.js 的 KO、TU 與 u1.prt_castle.reward。
-const STORY_WEAPONS: Partial<Record<CharacterJobId, readonly number[]>> = {
+const STORY_WEAPONS: Partial<Record<JobId, readonly number[]>> = {
   swordsman: [1110, 1152, 1407, 2104], merchant: [1309, 1355, 2104],
   thief: [1210, 1110], mage: [1607], acolyte: [1607, 1511], archer: [1711],
   ninja: [13007], gunslinger: [13150], taekwon: [1806],
@@ -14,7 +15,7 @@ const STORY_QUALITY = 2;
 
 export interface StoryRewardChoice {
   readonly weapon?: number;
-  readonly promotion?: CharacterJobId;
+  readonly promotion?: JobId;
 }
 
 /** 依一轉職系提供沉船故事的武器選項，並略過已領取武器的角色。 */

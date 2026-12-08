@@ -7,28 +7,27 @@
 import { FOCUS_WEIGHT_MULTIPLIER } from '@entities/achievement';
 import { RUN_LEVEL_CARD_CHOICES } from '@entities/character';
 import { RARITIES } from '@entities/item';
-import type { JobId } from '@entities/job';
-import { getStartSkill } from '@entities/job';
-import { getJobSkillPool } from '@entities/skill';
+import { getStartSkill, type JobId } from '@entities/job';
 
 import { RARITY_UPGRADE_MULTS } from './battle-constants';
-import type {
-  BattlePickerChoice,
-  BattlePickerState,
-  BattleRunItemSlotEntry,
-  BattleRunItemSlotId,
-  BattleSkillModDelta,
-  BattleSkillSlotState,
+import {
+  BattlePickerChoiceKind,
+  type BattlePickerChoice,
+  type BattlePickerState,
+  type BattleRunItemSlotEntry,
+  type BattleRunItemSlotId,
+  type BattleSkillModDelta,
+  type BattleSkillSlotState,
 } from './battle-state';
 import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
-import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from '@entities/skill';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, getJobSkillPool } from '@entities/skill';
 import { rollQualityIndex } from './loot-system';
 import { getSkillAspectRemaining, type RuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
 
 export interface LevelPickerRollContext {
-  readonly jobId: string;
-  readonly promotionId?: string;
+  readonly jobId: JobId;
+  readonly promotionId?: JobId;
   readonly maxSkills: number;
   readonly learnedTalentSkills: readonly string[];
   readonly weaponType?: string;
@@ -182,7 +181,7 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
 
     // 基本攻擊（原作 nl()）：空手使用職業起始技能圖示；武器圖示需 manifest，於頁面層套用。
     const icon = slot.isBasic
-      ? (ACTIVE_SKILL_SPECS[getStartSkill(ctx.jobId as JobId) ?? '']?.icon ?? spec.icon)
+      ? (ACTIVE_SKILL_SPECS[getStartSkill(ctx.jobId) ?? '']?.icon ?? spec.icon)
       : spec.icon;
 
     choices.push({
@@ -252,7 +251,7 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
   const picked: BattlePickerChoice[] = [];
 
   // 第一格優先確保起始職業技能（若尚未選擇任何技能槽）
-  const startSkill = getStartSkill(ctx.jobId as JobId);
+  const startSkill = getStartSkill(ctx.jobId);
   const startIdx = startSkill ? fresh.findIndex((c) => c.targetId === startSkill) : -1;
   if (startIdx >= 0 && ctx.slots.length === 0) {
     picked.push(fresh.splice(startIdx, 1)[0]!);
@@ -270,7 +269,7 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
   }
 
   // 新技能優先排在前面
-  return picked.sort((a, b) => Number(b.kind === 'new_skill') - Number(a.kind === 'new_skill'));
+  return picked.sort((a, b) => Number(b.kind === BattlePickerChoiceKind.NewSkill) - Number(a.kind === BattlePickerChoiceKind.NewSkill));
 }
 
 export interface ChestPickerRollContext {
@@ -397,12 +396,12 @@ export function createPickerState(params: {
 
 /** 原作 canRerollCard：非新卡且非藥水。 */
 export function canRerollCard(choice: BattlePickerChoice): boolean {
-  return choice.kind !== 'new_skill' && choice.kind !== 'heal';
+  return choice.kind !== BattlePickerChoiceKind.NewSkill && choice.kind !== BattlePickerChoiceKind.Heal;
 }
 
 /** 原作 canBanishUpgrade：非新卡、有強化且稀有度低於傳奇。 */
 export function canBanishUpgrade(choice: BattlePickerChoice): boolean {
-  return choice.kind !== 'new_skill' && choice.kind !== 'heal' && choice.aspect !== undefined && choice.rarity < 4;
+  return choice.kind !== BattlePickerChoiceKind.NewSkill && choice.kind !== BattlePickerChoiceKind.Heal && choice.aspect !== undefined && choice.rarity < 4;
 }
 
 /** 原作 noBanUp：該技能只剩唯一可用強化（rollTower 無其他同稀有度強化）。 */
@@ -425,7 +424,7 @@ export function pickerChoiceFlags(
   return {
     canReroll: canRerollCard(choice),
     canBanishUpgrade: canBanishUpgrade(choice),
-    noBanUp: choice.kind === 'upgrade_skill' && slot ? noBanUpgrade(slot.id, slot.mods) : false,
+    noBanUp: choice.kind === BattlePickerChoiceKind.UpgradeSkill && slot ? noBanUpgrade(slot.id, slot.mods) : false,
   };
 }
 
@@ -437,7 +436,7 @@ export function autoChestChoice(
   rng: () => number,
 ): BattlePickerChoice | null {
   const nonReplacing = choices.filter((c) => {
-    if (c.kind !== 'run_item') return false;
+    if (c.kind !== BattlePickerChoiceKind.RunItem) return false;
     const spec = RUN_ITEM_SPECS[c.targetId] ?? EXPANDED_RUN_ITEM_SPECS[c.targetId];
     if (!spec) return false;
     const slot = runItemSlots[spec.slot];
@@ -454,7 +453,7 @@ export function hasAutoChestChoice(
   runItemSlots: Readonly<Record<string, { readonly item: string }>>,
 ): boolean {
   return choices.some((c) => {
-    if (c.kind !== 'run_item') return false;
+    if (c.kind !== BattlePickerChoiceKind.RunItem) return false;
     const spec = RUN_ITEM_SPECS[c.targetId] ?? EXPANDED_RUN_ITEM_SPECS[c.targetId];
     if (!spec) return false;
     const slot = runItemSlots[spec.slot];

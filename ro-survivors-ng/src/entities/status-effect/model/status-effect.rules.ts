@@ -13,6 +13,7 @@ import {
 } from './data/monster-status-attacks.data';
 import {
   EXPANDED_STATUS_IDS,
+  StatusEffectCategory,
   type ActiveStatusInstance,
   type AggregatedStatusModifiers,
   type ExpandedStatusDefinition,
@@ -79,7 +80,7 @@ export function isExpandedStatusDirection(
 
 /** 判斷該狀態是否屬於硬控（暈眩／冰凍／石化／睡眠），結束後須進入短暫免疫期。 */
 export function isHardCcStatus(statusId: ExpandedStatusId): boolean {
-  return EXPANDED_STATUS_CATALOG[statusId].category === 'hard_cc';
+  return EXPANDED_STATUS_CATALOG[statusId].category === StatusEffectCategory.HardCc;
 }
 
 /** 查詢一般怪物攻擊附帶的擴充異常狀態（頭目不列入；未列入的怪物回傳 undefined）。 */

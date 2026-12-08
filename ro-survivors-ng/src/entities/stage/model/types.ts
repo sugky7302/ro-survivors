@@ -4,6 +4,7 @@
  * 不匯入其他 entity slice；怪物／裝備／職業皆以 ID 字串或數字參考。
  */
 
+import type { JobId } from '@entities/job/@x/stage';
 import type { BgmId } from '@shared/lib/audio';
 
 /** 關卡階級（1..3） */
@@ -35,7 +36,7 @@ export interface StageBossSpawn {
 
 /** 關卡隱藏職業解鎖條件（若有） */
 export interface StageSecretUnlock {
-  readonly job: string;
+  readonly job: JobId;
 }
 
 /** 關卡選擇頁靜態定義（對應 bundle We 與 sn() 展開欄位） */

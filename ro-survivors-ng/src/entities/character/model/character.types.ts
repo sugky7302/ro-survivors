@@ -1,7 +1,18 @@
-import type { CHARACTER_JOB_DATA } from './data/character-jobs.data';
+import type { JobId } from '@entities/job/@x/character';
 
-export type CharacterJobId = (typeof CHARACTER_JOB_DATA)[number]['id'];
-export type PrimaryStat = 'str' | 'agi' | 'vit' | 'int' | 'dex' | 'luk';
+/** 角色公開介面沿用的職業識別碼型別。 */
+export type CharacterJobId = JobId;
+/** 角色可配置的六種基礎素質。 */
+export const PrimaryStat = {
+  Str: 'str',
+  Agi: 'agi',
+  Vit: 'vit',
+  Int: 'int',
+  Dex: 'dex',
+  Luk: 'luk',
+} as const;
+/** 由 PrimaryStat 常數取得可用值。 */
+export type PrimaryStat = (typeof PrimaryStat)[keyof typeof PrimaryStat];
 export type CharacterStats = Readonly<Record<PrimaryStat, number>>;
 
 export interface CharacterLook {
@@ -24,7 +35,7 @@ export interface CharacterRecord {
 export interface CharacterDraft {
   readonly name: string;
   readonly slot: number;
-  readonly job: CharacterJobId;
+  readonly job: JobId;
   readonly look: CharacterLook;
   readonly stats: CharacterStats;
 }
@@ -41,7 +52,7 @@ interface LegacyEquipmentV1 {
 /** 原作單機版保存的一轉職業進度。二轉職業的經驗使用角色主欄位。 */
 export interface StandalonePromotion {
   readonly version: 1;
-  readonly baseJob: CharacterJobId;
+  readonly baseJob: JobId;
   readonly baseJobLevel: number;
   readonly baseJobExp: number;
 }
@@ -50,7 +61,7 @@ export interface StandalonePromotion {
 export interface CharacterV1 {
   readonly id: string;
   readonly name: string;
-  readonly job: CharacterJobId | 'novice';
+  readonly job: JobId | 'novice';
   readonly slot: number;
   readonly look: CharacterLook;
   readonly record: Partial<CharacterRecord>;
@@ -64,7 +75,7 @@ export interface CharacterV1 {
   readonly talents?: Readonly<Record<string, number>>;
   readonly equipped?: Readonly<Record<string, string>>;
   readonly starterGiven?: boolean;
-  readonly promotion?: CharacterJobId;
+  readonly promotion?: JobId;
   readonly standalonePromotion?: StandalonePromotion;
   readonly pet?: string;
   readonly spec?: number;
@@ -76,7 +87,7 @@ export interface CharacterV1 {
 }
 
 export interface Character extends CharacterV1 {
-  readonly job: CharacterJobId;
+  readonly job: JobId;
   readonly level: number;
   readonly exp: number;
   readonly jobLevel: number;

@@ -1,17 +1,17 @@
+import { JobId } from '@entities/job';
 import type { GearInstance } from '@entities/account-stash';
 import type { CharacterV1 } from '@entities/character';
-import { applyCosmeticAppearance } from '@entities/cosmetics';
-import type { CosmeticSlot, WornCosmetics } from '@entities/cosmetics';
-import { getEquipmentById } from '@entities/item';
-import { resolveEquipmentPartPath } from '@shared/lib/assets';
-import type {
-  AssetManifest,
-  PaperdollEquipmentAssets,
-  PaperdollEquipmentLook,
+import { applyCosmeticAppearance, type CosmeticSlot, type WornCosmetics } from '@entities/cosmetics';
+import { getEquipmentById, GearSlotKind } from '@entities/item';
+import {
+  resolveEquipmentPartPath,
+  type AssetManifest,
+  type PaperdollEquipmentAssets,
+  type PaperdollEquipmentLook,
 } from '@shared/lib/assets';
 
 export function characterBodyKey(character: CharacterV1): string {
-  return character.promotion ?? (character.job === 'novice' ? 'swordsman' : character.job);
+  return character.promotion ?? (character.job === 'novice' ? JobId.Swordsman : character.job);
 }
 
 export function buildPaperdollLook(
@@ -29,7 +29,7 @@ export function buildPaperdollLook(
   const secondary = gearId('shield');
   const offhand =
     gearId('offhand') ??
-    (secondary && getEquipmentById(secondary)?.slot === 'weapon' ? secondary : undefined);
+    (secondary && getEquipmentById(secondary)?.slot === GearSlotKind.Weapon ? secondary : undefined);
   const shield = secondary === offhand ? undefined : secondary;
   const type = weapon ? getEquipmentById(weapon)?.wtype : undefined;
   const hasSprite = (slot: CosmeticSlot, id: number) =>
