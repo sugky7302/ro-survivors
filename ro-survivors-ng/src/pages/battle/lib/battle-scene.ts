@@ -500,10 +500,10 @@ export class BattleScene {
   private lastWorldElapsedMs?: number;
   private deathFadeTimeMs = 0;
   private readonly mageVisuals: MageSkillVisuals;
+  private readonly mapTorches?: MapTorchVisuals;
   private readonly castBars: BattleCastBars;
   private readonly castVisuals: BattleCastVisuals;
   private rodTexture?: THREE.DataTexture;
-  private readonly mapTorches?: MapTorchVisuals;
   private readonly effects = new Map<EffectMesh, EffectStyle>();
   private screenShake = DEFAULT_PREFERENCES.screenShake;
   private shakeRemainingMs = 0;
@@ -991,10 +991,10 @@ export class BattleScene {
     this.disposed = true;
     this.castleView?.dispose();
     this.mageVisuals.dispose();
+    this.mapTorches?.dispose();
     this.castBars.dispose();
     this.castVisuals.dispose();
     this.rodTexture?.dispose();
-    this.mapTorches?.dispose();
     this.hitFeedback.clear();
     this.hitSparks.dispose();
     this.cosmeticPhysics?.clear();
