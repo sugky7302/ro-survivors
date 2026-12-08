@@ -1,0 +1,144 @@
+import { PET_CATALOG, type PetId } from './pet';
+import { PET_SIGNATURES } from './data/pet-training.data';
+import {
+  PET_SIGNATURE_COST, PET_TRAINING_COST, type PetSignatureDefinition, type PetTraining, type PetTrainingChoice,
+  type PetTrainingId,
+} from './pet-training-config';
+
+/** 供管理員顯示操作成本及先決條件。 */
+export interface PetTrainingOffer {
+  readonly level: number;
+  readonly max: number;
+  readonly price?: number;
+  readonly refund?: number;
+  readonly blocked: boolean;
+  readonly dependent: boolean;
+}
+
+export const EMPTY_PET_TRAINING: PetTraining = Object.freeze({
+  shared: Object.freeze({}), signatures: Object.freeze({}),
+});
+
+/** 取得寵物的固定技能資料及等級。沒有解鎖時等級為零。 */
+export function petSignature(id: PetId, training = EMPTY_PET_TRAINING) {
+  const definition: PetSignatureDefinition = PET_SIGNATURES[id];
+  const bonus = training.signatures[id] ?? 0;
+  return {
+    ...definition,
+    rank: training.shared.instinct ? 1 + bonus : 0,
+    value: definition.value + definition.growth * bonus,
+    cooldown: definition.cooldown - 2 * bonus,
+  };
+}
+
+/** 從存檔取安全且受上限限制的等級。 */
+function readRank(value: unknown, max: number): number {
+  return typeof value === 'number' && Number.isInteger(value) ? Math.max(0, Math.min(value, max)) : 0;
+}
+
+/** 取得非陣列的存檔物件，避開原型上的欄位。 */
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+/** 正規化舊存檔及匯入資料。互斥等級同時存在時保留結晶本能。 */
+export function readPetTraining(raw: unknown): PetTraining {
+  const data = record(raw);
+  const savedShared = record(data['shared']);
+  const savedSignatures = record(data['signatures']);
+  const shared: Partial<Record<PetTrainingId, number>> = {};
+  for (const id of Object.keys(PET_TRAINING_COST) as PetTrainingId[]) {
+    const rank = readRank(savedShared[id], PET_TRAINING_COST[id].length);
+    if (rank) shared[id] = rank;
+  }
+  if (!shared.gather) {
+    delete shared.leash;
+    delete shared.paws;
+    delete shared.crystal;
+    delete shared.gold;
+  }
+  if (shared.crystal) delete shared.gold;
+  const signatures: Partial<Record<PetId, number>> = {};
+  if (shared.instinct) {
+    for (const { id } of PET_CATALOG) {
+      const rank = readRank(savedSignatures[id], PET_SIGNATURE_COST.length);
+      if (rank) signatures[id] = rank;
+    }
+  }
+  return { shared, signatures };
+}
+
+/** 把帳號等級換成戰鬥用的距離、移速與休息時間。 */
+export function petFetchStats(training: PetTraining) {
+  return {
+    enabled: Boolean(training.shared.gather),
+    searchRadius: 250 * (1 + (training.shared.leash ?? 0) * 0.2),
+    speed: 260 * (1 + (training.shared.paws ?? 0) * 0.2),
+    restMs: 2000 - (training.shared.paws ?? 0) * 200,
+    preference: training.shared.crystal ? 'gem' : training.shared.gold ? 'zeny' : undefined,
+  } as const;
+}
+
+/** 查詢指定卡片目前可升級或退級的條件。 */
+export function petTrainingOffer(training: PetTraining, choice: PetTrainingChoice): PetTrainingOffer {
+  if ('pet' in choice) {
+    const extra = training.signatures[choice.pet] ?? 0;
+    const active = Boolean(training.shared.instinct);
+    return {
+      level: active ? extra + 1 : 0, max: 3, price: PET_SIGNATURE_COST[extra],
+      refund: PET_SIGNATURE_COST[extra - 1], blocked: !active, dependent: false,
+    };
+  }
+  const { shared, signatures } = training;
+  const id = choice.shared;
+  const costs = PET_TRAINING_COST[id];
+  const level = shared[id] ?? 0;
+  const requiresFetch = id === 'leash' || id === 'paws' || id === 'crystal' || id === 'gold';
+  const blocked = (requiresFetch && !shared.gather)
+    || (id === 'crystal' && Boolean(shared.gold)) || (id === 'gold' && Boolean(shared.crystal));
+  const dependent = (id === 'gather' && Boolean(shared.leash || shared.paws || shared.crystal || shared.gold))
+    || (id === 'instinct' && Object.values(signatures).some((rank) => rank > 0));
+  return { level, max: costs.length, price: costs[level], refund: costs[level - 1], blocked, dependent };
+}
+
+/** 計算一次升降級的帳號結果。先決條件不符時不產生帳務動作。 */
+export function changePetTraining(training: PetTraining, zeny: number, choice: PetTrainingChoice, delta: 1 | -1) {
+  const offer = petTrainingOffer(training, choice);
+  const amount = delta === 1 ? offer.price : offer.refund;
+  if (amount === undefined || (delta === 1 && (offer.blocked || zeny < amount))
+      || (delta === -1 && offer.dependent)) return undefined;
+  const balance = zeny - delta * amount;
+  if (!Number.isSafeInteger(balance)) return undefined;
+  const shared = { ...training.shared };
+  const signatures = { ...training.signatures };
+  if ('shared' in choice) {
+    const next = offer.level + delta;
+    if (next) shared[choice.shared] = next;
+    else delete shared[choice.shared];
+  } else {
+    const next = (signatures[choice.pet] ?? 0) + delta;
+    if (next) signatures[choice.pet] = next;
+    else delete signatures[choice.pet];
+  }
+  return { training: { shared, signatures }, zeny: balance };
+}
+
+/** 取得從零級升到目前等級的累計 Zeny。 */
+export function petTrainingRefund(training: PetTraining): number {
+  let refund = 0;
+  for (const id of Object.keys(PET_TRAINING_COST) as PetTrainingId[]) {
+    refund += PET_TRAINING_COST[id].slice(0, training.shared[id] ?? 0).reduce((sum: number, cost) => sum + cost, 0);
+  }
+  for (const rank of Object.values(training.signatures)) {
+    refund += PET_SIGNATURE_COST.slice(0, rank).reduce((sum: number, cost) => sum + cost, 0);
+  }
+  return refund;
+}
+
+/** 以角色面向計算側後方 80 世界單位的停靠點。 */
+export function petFollowPosition(x: number, y: number, facingX: number, facingY: number, side = 1) {
+  const length = Math.hypot(facingX, facingY);
+  const dx = length ? facingX / length : 0;
+  const dy = length ? facingY / length : 1;
+  return { x: x - dx * 48 - dy * 64 * side, y: y - dy * 48 + dx * 64 * side };
+}

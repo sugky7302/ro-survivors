@@ -19,12 +19,14 @@ export interface GearInstance {
   readonly [key: string]: unknown;
 }
 
+/** v1 帳號倉庫。Zeny 省略時視為零。 */
 export interface AccountStashV1 {
   readonly inventory?: readonly GearInstance[];
   readonly cards?: Readonly<Record<number, number>>;
   readonly materials?: Readonly<Record<number, number>>;
   readonly jewels?: Readonly<Record<string, number>>;
   readonly kafra?: number;
+  readonly zeny?: number;
   readonly dust?: number;
   readonly unlocks?: readonly string[];
   readonly prizeEnd?: number;
@@ -53,11 +55,12 @@ export function isGearInstance(value: unknown): value is GearInstance {
     (value['jewels'] === undefined || Array.isArray(value['jewels']));
 }
 
+/** 驗證共用倉庫與選用貨幣欄位的存檔形狀。 */
 export function isAccountStashV1(value: unknown): value is AccountStashV1 {
   return isRecord(value) && ['cards', 'materials', 'jewels'].every((key) => {
     const map = value[key];
     return map === undefined || (isRecord(map) && Object.values(map).every(isCount));
-  }) && ['kafra', 'dust'].every((key) => value[key] === undefined || isCount(value[key])) &&
+  }) && ['kafra', 'dust', 'zeny'].every((key) => value[key] === undefined || isCount(value[key])) &&
     (value['inventory'] === undefined || (Array.isArray(value['inventory']) && value['inventory'].every(isGearInstance))) &&
     (value['unlocks'] === undefined || Array.isArray(value['unlocks']));
 }

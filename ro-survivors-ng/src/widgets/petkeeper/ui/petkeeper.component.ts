@@ -23,6 +23,12 @@ import {
 import { CharacterRepository, normalizeCharacter } from '@entities/character';
 import {
   buyPetAccessory,
+  changePetTraining,
+  EMPTY_PET_TRAINING,
+  petTrainingRefund,
+  type PetCollection,
+  type PetTraining,
+  type PetTrainingChoice,
   evolvePet,
   parsePetCollection,
   PET_ACCESSORY_MULTIPLIER,
@@ -44,6 +50,7 @@ import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/as
 import { ItemNamePipe, monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
+import { PetTrainingPanelComponent } from './pet-training-panel.component';
 
 @Component({
   selector: 'ro-petkeeper',
@@ -54,6 +61,7 @@ import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/u
     ItemNamePipe,
     TranslatePipe,
     PetPreviewComponent,
+    PetTrainingPanelComponent,
   ],
   providers: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,7 +69,7 @@ import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/u
   styleUrl: './petkeeper.component.css',
 })
 export class PetKeeperComponent {
-  readonly initialTab = input<'acc' | 'evo'>('acc');
+  readonly initialTab = input<'acc' | 'evo' | 'skills'>('acc');
   readonly closed = output<void>();
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly characters = inject(CharacterRepository);
@@ -77,6 +85,7 @@ export class PetKeeperComponent {
   protected readonly tabs = computed(() => [
     { id: 'acc', label: this.translate.transform('Accesorios') },
     { id: 'evo', label: this.translate.transform('Evoluciones') },
+    { id: 'skills', label: this.translate.transform('pet.training.title') },
   ]);
   protected readonly state = computed(() => {
     progressRevision();
@@ -138,6 +147,11 @@ export class PetKeeperComponent {
     return this.translate.transform('{n} Puntos Kafra', {
       n: n.toLocaleString(this.i18n.locale()),
     });
+  }
+
+  /** 依目前語系顯示帳號共用的 Zeny 餘額。 */
+  protected formatZeny(n: number): string {
+    return this.translate.transform('pet.training.zeny', { n: n.toLocaleString(this.i18n.locale()) });
   }
 
   /** 顯示目前寵物的配件購買條件或加成。 */
@@ -226,6 +240,41 @@ export class PetKeeperComponent {
     }
   }
 
+  /** 修改等級前重讀帳號餘額。 */
+  protected train(request: { choice: PetTrainingChoice; delta: 1 | -1 }): void {
+    try {
+      const { collection, stash } = this.load();
+      const { choice, delta } = request;
+      if ('pet' in choice && !Object.hasOwn(collection.pets, choice.pet)) return;
+      const result = changePetTraining(collection.training ?? EMPTY_PET_TRAINING, stash.zeny ?? 0, choice, delta);
+      if (result) this.saveTraining(collection, stash, result.training, result.zeny);
+    } catch {
+      this.message.set(this.i18n.translate('No se pudieron guardar los cambios.'));
+    }
+  }
+
+  /** 重置所有寵物技能並退回本功能花費的 Zeny。 */
+  protected resetTraining(): void {
+    try {
+      const { collection, stash } = this.load();
+      const refund = petTrainingRefund(collection.training ?? EMPTY_PET_TRAINING);
+      const zeny = (stash.zeny ?? 0) + refund;
+      if (refund > 0 && Number.isSafeInteger(zeny)) this.saveTraining(collection, stash, EMPTY_PET_TRAINING, zeny);
+    } catch {
+      this.message.set(this.i18n.translate('No se pudieron guardar los cambios.'));
+    }
+  }
+
+  /** 同一筆交易保存訓練等級及共用錢包。 */
+  private saveTraining(collection: PetCollection, stash: ReturnType<typeof readAccountStash>, training: PetTraining, zeny: number): void {
+    patchProgressValues(this.storage, new Map<ProgressKey, unknown>([
+      [PET_STORAGE_KEY, { ...collection, training }],
+      [ACCOUNT_STASH_STORAGE_KEY, { ...stash, zeny }],
+    ]));
+    this.message.set(this.i18n.translate('pet.training.saved'));
+  }
+
+  /** 關閉寵物管理員對話框。 */
   protected close(event?: Event): void {
     event?.preventDefault();
     this.dialog().nativeElement.close();

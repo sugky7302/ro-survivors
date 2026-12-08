@@ -6,6 +6,12 @@ dialog {
   zoom: var(--ui);
   width: min(640px, calc((100vw - 24px) / var(--ui)));
 }
+dialog.training-open {
+  width: min(820px, calc((100vw - 24px) / var(--ui)));
+}
+#pk-note:empty {
+  display: none;
+}
 dialog::backdrop {
   background: rgb(15 20 40 / 0.56);
 }

@@ -860,7 +860,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.hudRef?.updateLabelPositions(labels.npcs, labels.player);
   }
 
-  private playerPose(): { moving: boolean; direction: number } {
-    return { moving: this.moving, direction: directionFromMove(this.facing.x, this.facing.y, this.camera.yaw) };
+  /** 提供廣場畫面的角色動作與世界方向。 */
+  private playerPose() {
+    return {
+      moving: this.moving, direction: directionFromMove(this.facing.x, this.facing.y, this.camera.yaw),
+      facing: this.facing,
+    };
   }
 }

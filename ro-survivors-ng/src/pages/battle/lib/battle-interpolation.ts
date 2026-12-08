@@ -54,6 +54,7 @@ export class BattleInterpolation {
   private pickups = new Map<number, Point>();
   private zones = new Map<number, Point>();
 
+  /** 對齊前一步位置，讓角色與搬運中的寵物共用同一個插值比例。 */
   sample(previous: BattleState | undefined, current: BattleState, alpha: number): BattleState {
     if (previous !== this.previous) {
       this.previous = previous;
@@ -67,6 +68,9 @@ export class BattleInterpolation {
     return {
       ...current,
       player: position(previous.player, current.player, alpha),
+      ...(current.pet && { pet: position(
+        previous.pet?.id === current.pet.id ? previous.pet : undefined, current.pet, alpha,
+      ) }),
       storyActor: current.storyActor && monsterPose(
         previous.storyActor?.id === current.storyActor.id ? previous.storyActor : undefined, current.storyActor, alpha,
       ),

@@ -1,4 +1,5 @@
-import { PET_DEFINITIONS } from './data/pet-catalog.data';
+import type { PetTraining } from './pet-training-config';
+import { PET_DEFINITIONS, type PetId } from './data/pet-catalog.data';
 
 export const PET_STORAGE_KEY = 'ro-survivors.pets.v1';
 // 來源：build/main-B5fPZH1M.js 的 fb、D5、O_、tl、gn、Wn 與 Si。
@@ -16,7 +17,7 @@ export const PET_INTIMACY_TIERS = [
   { name: 'Leal', quality: 2, min: 910, multiplier: 1 },
 ] as const;
 
-export type PetId = (typeof PET_DEFINITIONS)[number]['id'];
+export type { PetId } from './data/pet-catalog.data';
 type PetStat = (typeof PET_DEFINITIONS)[number]['bonuses'][number]['stat'];
 
 export interface PetBonus { readonly stat: PetStat; readonly value: number }
@@ -33,7 +34,11 @@ export interface PetDefinition {
 }
 
 export interface PetEntry { readonly intimacy: number; readonly at?: number; readonly acc?: boolean }
-export interface PetCollection { readonly pets: Readonly<Record<string, PetEntry>> }
+/** 帳號共用的寵物收藏與訓練紀錄。 */
+export interface PetCollection {
+  readonly pets: Readonly<Record<string, PetEntry>>;
+  readonly training?: PetTraining;
+}
 
 export const PET_CATALOG: readonly PetDefinition[] = PET_DEFINITIONS;
 export const FESTIVAL_SNAKE_PET_ID = 'dark_snake_lord';
@@ -77,9 +82,10 @@ export function petSpriteId(collection: PetCollection, id: string): string | und
   return collection.pets[id].acc && definition.accessorySprite ? `${id}_acc` : `${id}_pet`;
 }
 
+/** 只新增尚未持有的寵物，並保留帳號訓練。 */
 export function grantPet(collection: PetCollection, id: string, now: number): PetCollection {
   if (!pets.has(id) || Object.hasOwn(collection.pets, id)) return collection;
-  return { pets: { ...collection.pets, [id]: { intimacy: PET_INITIAL_INTIMACY, at: now } } };
+  return { ...collection, pets: { ...collection.pets, [id]: { intimacy: PET_INITIAL_INTIMACY, at: now } } };
 }
 
 export interface PetRunResult {
@@ -90,6 +96,7 @@ export interface PetRunResult {
   readonly skipped?: boolean;
 }
 
+/** 依場次結果更新親密度與收藏。 */
 export function settlePetRun(collection: PetCollection, result: PetRunResult): PetCollection {
   if (result.skipped) return collection;
   const updated = { ...collection.pets };
@@ -102,13 +109,14 @@ export function settlePetRun(collection: PetCollection, result: PetRunResult): P
     const gain = Number.isFinite(result.seconds) ? Math.max(0, Math.floor(result.seconds / PET_INTIMACY_SECONDS)) : 0;
     updated[result.carried] = { ...state, intimacy: Math.min(PET_MAX_INTIMACY, state.intimacy + gain) };
   }
-  return { pets: updated };
+  return { ...collection, pets: updated };
 }
 
 export type PetPurchaseResult =
   | { readonly ok: true; readonly collection: PetCollection; readonly kafra: number }
   | { readonly ok: false; readonly reason: 'no-accessory' | 'not-owned' | 'already-purchased' | 'not-cordial' | 'insufficient-kafra' };
 
+/** 驗證親密度及錢包後購買配件。 */
 export function buyPetAccessory(collection: PetCollection, id: string, kafra: number): PetPurchaseResult {
   if (!petDefinition(id)?.acc) return { ok: false, reason: 'no-accessory' };
   if (!Object.hasOwn(collection.pets, id)) return { ok: false, reason: 'not-owned' };
@@ -118,7 +126,7 @@ export function buyPetAccessory(collection: PetCollection, id: string, kafra: nu
   if (!Number.isSafeInteger(kafra) || kafra < PET_ACCESSORY_PRICE) return { ok: false, reason: 'insufficient-kafra' };
   return {
     ok: true, kafra: kafra - PET_ACCESSORY_PRICE,
-    collection: { pets: { ...collection.pets, [id]: { ...current, acc: true } } },
+    collection: { ...collection, pets: { ...collection.pets, [id]: { ...current, acc: true } } },
   };
 }
 

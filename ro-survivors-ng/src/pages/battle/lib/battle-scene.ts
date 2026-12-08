@@ -943,6 +943,7 @@ export class BattleScene {
     this.world.dispose();
   }
 
+  /** 繪製角色與依模擬位置活動的寵物。 */
   private renderPlayer(state: BattleState, ground: number, now: number): void {
     const appearance = this.appearance;
     if (!appearance) return;
@@ -1001,14 +1002,15 @@ export class BattleScene {
     }
 
     this.petBillboard.object3d.visible = false;
-    if (pet && !player.dead) {
-      const petX = player.x + 32;
-      const petY = player.y + 24;
-      const petAction = player.moving ? 'walk' : 'idle';
-      const petTick = paperdollAnimationFrame(pet.data, petAction, direction, elapsed);
-      const petFrame = battleSpriteFrame(pet, petAction, direction, petTick);
+    const petPose = state.pet;
+    if (pet && petPose && !player.dead) {
+      const petAction = petPose.moving ? 'walk' : 'idle';
+      const petDirection = paperdollDirection(petPose.facingX, petPose.facingY, this.cameraYaw);
+      const petTick = paperdollAnimationFrame(pet.data, petAction, petDirection, now);
+      const petFrame = battleSpriteFrame(pet, petAction, petDirection, petTick);
       if (petFrame) {
-        this.petBillboard.object3d.position.set(petX, (this.terrain?.heightAt(petX, petY) ?? ground) + 2, petY);
+        const { x, y } = petPose;
+        this.petBillboard.object3d.position.set(x, (this.terrain?.heightAt(x, y) ?? ground) + 2, y);
         this.petBillboard.faceCamera(this.world.cameraRef);
         this.petBillboard.setTexture(pet.image);
         this.petBillboard.setFrame(petFrame);
@@ -1397,7 +1399,7 @@ export class BattleScene {
       if (!view) {
         view = this.createPickupView(pickup);
         this.pickupViews.set(pickup.id, view);
-        const source = pickup.magnetizing ? undefined : nearbyDropSource(pickup, deaths);
+        const source = pickup.magnetizing || pickup.petCarried ? undefined : nearbyDropSource(pickup, deaths);
         if (source) this.cosmeticPhysics?.bouncePickup(pickup, source);
       }
       const { billboard, shadow, glow } = view;
@@ -1405,8 +1407,10 @@ export class BattleScene {
       const bob = now * 0.004 + pickup.id * 2.4;
       const lift = shadow ? 6 - (reducedMotion ? 0 : Math.sin(bob) * 3) : 8;
       const position = billboard.object3d.position;
-      if (pickup.magnetizing) this.cosmeticPhysics?.forgetPickup(pickup.id);
-      if (this.cosmeticPhysics) {
+      if (pickup.magnetizing || pickup.petCarried) this.cosmeticPhysics?.forgetPickup(pickup.id);
+      if (pickup.petCarried) {
+        position.set(pickup.x, ground + 38, pickup.y);
+      } else if (this.cosmeticPhysics) {
         this.cosmeticPhysics.placePickup(pickup, ground, position);
         position.y += lift - 8;
       } else {
@@ -1414,6 +1418,8 @@ export class BattleScene {
       }
       billboard.faceCamera(this.world.cameraRef);
       if (shadow) {
+        shadow.visible = !pickup.petCarried;
+        if (glow) glow.visible = !pickup.petCarried;
         const surface = this.terrain?.heightAt(position.x, position.z) ?? ground;
         shadow.position.set(position.x, surface + 0.5, position.z);
         if (glow) {

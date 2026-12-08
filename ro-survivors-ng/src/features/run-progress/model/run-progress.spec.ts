@@ -163,7 +163,7 @@ describe('RunProgress', () => {
   it('不同角色的未完成快照各自隔離，且重複 settleId 不重複增加寵物親密度與成就計數', () => {
     const heroA: CharacterV1 = { ...character, id: 'iso-a', slot: 0, pet: 'poring' };
     const heroB: CharacterV1 = { ...character, id: 'iso-b', slot: 1, name: 'Second' };
-    const { storage, run } = setup([heroA, heroB]);
+    const { storage, run, chars } = setup([heroA, heroB]);
     storage.write(PET_STORAGE_KEY, JSON.stringify({ pets: { poring: { intimacy: 250, at: 1 } } }));
 
     // 暫存兩名角色各自的快照：捨棄角色 A 不得影響角色 B 的快照
@@ -176,6 +176,7 @@ describe('RunProgress', () => {
     // 同場次重送相同 settleId：寵物親密度與成就場次／擊殺只增加一次
     const reward = {
       settleId: 'same-run-99',
+      zeny: 120,
       stage: 'prontera',
       win: true,
       level: 8,
@@ -199,5 +200,6 @@ describe('RunProgress', () => {
     expect(petsAfter.pets.poring.intimacy).toBe(petsBefore.pets.poring.intimacy + 10);
     expect(achAfter.runs).toBe(achBefore.runs + 1);
     expect(achAfter.totalKills).toBe(achBefore.totalKills + 20);
+    expect(readAccountStash(storage, chars.read()).zeny).toBe(120);
   });
 });

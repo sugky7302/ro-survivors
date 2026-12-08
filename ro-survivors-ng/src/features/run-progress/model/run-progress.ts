@@ -23,6 +23,7 @@ import { bestClearedTowerFloor, createTowerProgress, readTowerProgress, recordTo
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { storyPayout, type StoryRewardChoice } from './story-rewards';
 
+/** 本場結算資料。剩餘場內 Zeny 以整數匯入共用錢包。 */
 export interface RunRewards extends CharacterRunResult {
   /** 選用：本局結算唯一識別碼，避免重試或重複呼叫 `settle()` 時重複發獎。 */
   readonly settleId?: string;
@@ -32,6 +33,7 @@ export interface RunRewards extends CharacterRunResult {
   readonly jewels?: readonly unknown[];
   readonly balls?: readonly number[];
   readonly kafra?: number;
+  readonly zeny?: number;
   readonly killsBy?: Readonly<Record<string, number>>;
   readonly completedStory?: string;
   readonly storyChoice?: StoryRewardChoice;
@@ -165,10 +167,14 @@ export class RunProgress {
       const id = ballItemIds[ball];
       if (id !== undefined) materials[id] = (materials[id] ?? 0) + 1;
     }
+    const paidZeny = !rewards.skipped && Number.isFinite(rewards.zeny)
+      ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(rewards.zeny!))) : 0;
+    const zeny = Math.min(Number.MAX_SAFE_INTEGER, (stash.zeny ?? 0) + paidZeny);
     const entries = new Map(readProgressEntries(this.storage));
     entries.set(CHARACTER_STORAGE_KEY, JSON.stringify(roster.map((entry) => entry.id === characterId ? updatedCharacter : entry)));
     entries.set(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({
       ...stash, inventory: [...stash.inventory, ...gear], cards, jewels, materials, kafra: stash.kafra + (rewards.kafra ?? 0),
+      ...(zeny > 0 && { zeny }),
       unlocks: [...new Set(story === 'sunken_story' ? [...stash.unlocks, 'gunslinger'] : stash.unlocks)],
     }));
     if (rewards.eggs.length || updatedCharacter.pet) {

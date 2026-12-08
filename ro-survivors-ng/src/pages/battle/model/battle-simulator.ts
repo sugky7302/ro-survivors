@@ -70,6 +70,7 @@ import {
 } from './festival-rare';
 import { connectedWalkablePoints, nearestWalkablePoint, sweepGroundMotion } from './nearest-walkable';
 import { GEM_PICKUP_SFX } from './battle-audio';
+import { battlePetView, createBattlePet, updateBattlePet, type RuntimeBattlePet } from './battle-pet';
 import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
 import { BossAttackController } from './boss-attacks/controller';
 import { THRONE_FINAL_AT_MS } from './boss-attacks/goblin-throne';
@@ -467,6 +468,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private damageLogMap = new Map<string, MutableDamageEntry>();
 
   private zeny = 0;
+  private battlePet?: RuntimeBattlePet;
   private kafra = 0;
   private chestsOpened = 0;
   private nextChestMessageAtMs = 0;
@@ -517,6 +519,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     this.playerX = this.mapBounds.spawnX;
     this.playerY = this.mapBounds.spawnY;
+    this.battlePet = createBattlePet(config.character.pet, config.pets, this.playerX, this.playerY, this.mapBounds);
     this.playerVx = 0;
     this.playerVy = 0;
     this.facingX = 1;
@@ -991,6 +994,15 @@ export class DefaultBattleSimulator implements BattleSimulator {
         onCollectPickup: (p) => this.collectPickup(p),
         onTryOpenChest: () => this.tryOpenChest(),
       });
+      if (this.battlePet && this.phase === 'running') {
+        updateBattlePet(this.battlePet, {
+          x: this.playerX, y: this.playerY, facingX: this.facingX, facingY: this.facingY,
+          dtSec: clampedDtSec, now: this.elapsedMs, bounds: this.mapBounds, pickups: this.pickups,
+          pickupRadius: this.stats.pickupRadius + buffSnap.pickup,
+          collect: (pickup) => this.collectPickup(pickup),
+          cast: (pet) => this.castPetSignature(pet),
+        });
+      }
     }
 
     // 14. 清除已死亡的怪物與已收集的拾取物
@@ -1121,6 +1133,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       autoChest: this.autoSelectChests,
       mapBounds: this.mapBounds,
       player,
+      ...(this.battlePet && { pet: battlePetView(this.battlePet) }),
       ...(this.storyActor && { storyActor: this.storyActor }),
       ...(this.vendingMachines.length > 0 && {
         vendingMachines: this.vendingMachines.map(({ id, startedMs, skill, expiresMs }) => ({
@@ -1924,6 +1937,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ? nearestWalkablePoint(isWalkable, width, height, snap.player.x, snap.player.y) : snap.player;
     this.playerX = point.x;
     this.playerY = point.y;
+    this.battlePet = createBattlePet(config.character.pet, config.pets, this.playerX, this.playerY, this.mapBounds, this.elapsedMs);
     this.charBaseExpGained = snap.charExp.base ?? 0;
     this.charJobExpGained = snap.charExp.job ?? 0;
     this.charTrackBaseLevel = snap.charExp.level ?? config.character.level;
@@ -4629,6 +4643,40 @@ export class DefaultBattleSimulator implements BattleSimulator {
       banishedIds: this.banishedIds,
     });
     this.phase = 'picker';
+  }
+
+  /** 以小幅定期效果支援角色。無有效目標時保留專屬技能冷卻。 */
+  private castPetSignature(pet: RuntimeBattlePet): boolean {
+    const { kind, value, duration, element } = pet.signature;
+    const host = this.buildSkillHost(this.getBuffSnapshot());
+    let x = this.playerX;
+    let y = this.playerY;
+    if (kind === 'heal') {
+      if (this.hp >= this.stats.maxHp) return false;
+      this.healPlayer(Math.max(1, Math.round(this.stats.maxHp * value)));
+    } else if (kind === 'shield') {
+      const shield = Math.max(1, Math.round(this.stats.maxHp * value));
+      if (this.shield >= shield) return false;
+      host.grantShield(shield);
+    } else if (kind === 'speed') {
+      this.addOrRefreshBuff('speed', value, (duration ?? 3) * 1000);
+    } else {
+      const target = host.findNearestEnemy(240);
+      if (!target) return false;
+      x = target.x;
+      y = target.y;
+      if (kind === 'slow') {
+        this.applyMonsterSlow(target.id, value, duration ?? 3);
+      } else {
+        host.dealDirectDamage({
+          targetId: target.id, skillId: 'pet.training.damage', rawDamage: value,
+          isBasic: false, element: element ?? 'neutral', fromX: pet.x, fromY: pet.y,
+        });
+      }
+    }
+    const fx = kind === 'damage' ? 'str_firehit1' : kind === 'slow' ? 'str_freeze' : 'str_holyhit';
+    this.events.push({ type: 'fx', x, y, radius: 24, fx, strKey: fx, durationMs: 400 });
+    return true;
   }
 
   /** 發放尚未結算的地面獎勵。節慶球在擊殺時已列入本局獎勵。 */

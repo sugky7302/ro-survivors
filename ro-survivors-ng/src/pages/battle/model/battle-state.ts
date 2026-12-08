@@ -484,6 +484,7 @@ export interface BattlePickupState {
   readonly ballIndex?: number;
   readonly cost?: number;
   readonly magnetizing: boolean;
+  readonly petCarried?: boolean;
 }
 
 /** 連擊狀態（對應 bundle combo） */
@@ -826,6 +827,17 @@ export interface BattleVendingState {
   readonly deity: boolean;
 }
 
+/** 隨行寵物的畫面位置及目前的搬運階段。 */
+export interface BattlePetState {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly facingX: number;
+  readonly facingY: number;
+  readonly moving: boolean;
+  readonly action: 'follow' | 'seek' | 'return';
+}
+
 /** 提供渲染、操作與結算所需的當前戰況唯讀狀態。 */
 export interface BattleState {
   readonly phase: BattlePhase;
@@ -834,6 +846,7 @@ export interface BattleState {
   readonly autoChest?: boolean;
   readonly mapBounds: BattleMapBounds;
   readonly player: BattlePlayerState;
+  readonly pet?: BattlePetState;
   readonly monsters: readonly BattleMonsterState[];
   /** 過場演員供場景渲染，與可受傷的戰鬥怪物分開。 */
   readonly storyActor?: BattleMonsterState;

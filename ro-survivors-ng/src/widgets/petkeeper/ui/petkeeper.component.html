@@ -1,10 +1,14 @@
-<dialog #dialog [attr.aria-label]="'Cuidadora de pets' | translate" (cancel)="close($event)">
+<dialog #dialog [class.training-open]="tab() === 'skills'" [attr.aria-label]="'Cuidadora de pets' | translate" (cancel)="close($event)">
   <ro-window class="chronicle-window" [windowTitle]="'Cuidadora de pets' | translate">
     <div class="shop-top">
       <ro-tabs [tabs]="tabs()" [(activeId)]="tab" [ariaLabel]="'Cuidadora de pets' | translate" />
-      <span id="pk-kafra" class="kafra">{{ formatKafra(state().stash.kafra) }}</span>
+      @if (tab() === 'skills') {
+        <span class="kafra">{{ formatZeny(state().stash.zeny ?? 0) }}</span>
+      } @else {
+        <span id="pk-kafra" class="kafra">{{ formatKafra(state().stash.kafra) }}</span>
+      }
     </div>
-    <div id="pk-list" class="chr-list pk-list">
+    <div id="pk-list" class="chr-list pk-list" role="tabpanel" [attr.aria-label]="tab() === 'skills' ? ('pet.training.title' | translate) : ('Cuidadora de pets' | translate)">
       @if (tab() === 'acc') {
         @for (pet of accessories(); track pet.id) {
           @let bought = !!state().collection.pets[pet.id]?.acc;
@@ -35,7 +39,7 @@
             }
           </div>
         }
-      } @else {
+      } @else if (tab() === 'evo') {
         @for (pet of evolutions(); track pet.id) {
           @let hasPet = owned(pet.id);
           <div class="chr-ach" [class.done]="hasPet">
@@ -60,12 +64,15 @@
             }
           </div>
         }
+      } @else {
+        <ro-pet-training-panel [collection]="state().collection" [zeny]="state().stash.zeny ?? 0"
+          (changeRank)="train($event)" (resetRanks)="resetTraining()" />
       }
     </div>
     <div id="pk-note" class="info-panel" role="status">
       @if (state().error || message()) {
         <span>{{ state().error ? (state().error | translate) : message() }}</span>
-      } @else {
+      } @else if (tab() !== 'skills') {
         <span class="muted">
           {{
             (tab() === 'acc'

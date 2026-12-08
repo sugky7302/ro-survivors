@@ -1,0 +1,53 @@
+<div class="training">
+  <nav [attr.aria-label]="'pet.training.categories' | translate">
+    @for (item of categories; track item) {
+      <button roButton type="button" [attr.aria-pressed]="category() === item"
+        [variant]="category() === item ? 'primary' : 'default'" (click)="category.set(item)">
+        {{ ('pet.training.section.' + item) | translate }}
+      </button>
+    }
+    <button roButton type="button" class="reset" [disabled]="refund() === 0" (click)="resetRanks.emit()">
+      {{ 'pet.training.reset' | translate }}
+      @if (refund() > 0) { <small>{{ 'pet.training.refund' | translate: { n: amount(refund()) } }}</small> }
+    </button>
+  </nav>
+  <ul class="training-cards">
+    @for (card of cards(); track card.title) {
+      <li class="training-card">
+        <img [src]="iconUrl(card.icon)" alt="" width="34" height="34" />
+        <div class="training-copy">
+          <div class="training-title">
+            <b>{{ card.title | translate }}</b>
+            <span class="dots" [attr.aria-label]="'pet.training.rank' | translate: { n: card.offer.level, max: card.offer.max }">
+              @for (dot of dots(card.offer.max); track dot) {
+                <span aria-hidden="true" [class.filled]="dot <= card.offer.level">{{ dot <= card.offer.level ? '●' : '○' }}</span>
+              }
+            </span>
+          </div>
+          @if (card.label) { <small>{{ card.label | translate }}</small> }
+          <p>{{ card.description }}</p>
+          @if (!card.owned) {
+            <small>{{ 'pet.training.needPet' | translate }}</small>
+          } @else if (card.offer.blocked) {
+            <small>{{ 'pet.training.locked' | translate }}</small>
+          } @else if (card.offer.dependent) {
+            <small>{{ 'pet.training.dependent' | translate }}</small>
+          }
+        </div>
+        <div class="training-actions">
+          <span>{{ card.offer.price === undefined ? ('pet.training.max' | translate) : ('pet.training.zeny' | translate: { n: amount(card.offer.price) }) }}</span>
+          <div>
+            <button roButton type="button" size="small"
+              [attr.aria-label]="'pet.training.minus' | translate: { name: (card.title | translate) }"
+              [disabled]="card.offer.refund === undefined || card.offer.dependent"
+              (click)="changeRank.emit({ choice: card.choice, delta: -1 })">−</button>
+            <button roButton type="button" size="small" variant="primary"
+              [attr.aria-label]="'pet.training.plus' | translate: { name: (card.title | translate) }"
+              [disabled]="!card.owned || card.offer.blocked || card.offer.price === undefined || (card.offer.price ?? 0) > zeny()"
+              (click)="changeRank.emit({ choice: card.choice, delta: 1 })">+</button>
+          </div>
+        </div>
+      </li>
+    }
+  </ul>
+</div>

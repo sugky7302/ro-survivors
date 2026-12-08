@@ -69,6 +69,7 @@ export function isStoryId(id: string): id is StoryId {
   return Object.hasOwn(STORY_MAPS, id);
 }
 
+/** 將完成的戰鬥轉為一次交付的帳號獎勵。 */
 export function battleRewards(summary: BattleSummary, completedStory?: string): RunRewards {
   const mvps = completedStory === 'prt_castle'
     ? [...new Set([...summary.mvpsDefeated, 'high_orc'])]
@@ -77,7 +78,7 @@ export function battleRewards(summary: BattleSummary, completedStory?: string): 
     win: summary.victory, time: summary.elapsedMs / 1000, level: summary.levelReached, kills: summary.kills,
     stage: summary.stageId, mvps, baseExp: summary.baseExpGained, jobExp: summary.jobExpGained,
     gear: summary.lootGear, cards: summary.lootCards, eggs: summary.lootEggs, jewels: summary.lootJewels,
-    balls: summary.runBalls, kafra: summary.kafraEarned, killsBy: summary.killsByMonster, completedStory,
+    balls: summary.runBalls, kafra: summary.kafraEarned, zeny: summary.zenyEarned, killsBy: summary.killsByMonster, completedStory,
     ...(summary.endless ? {
       endless: {
         highestClearedFloor: summary.endless.highestClearedFloor,

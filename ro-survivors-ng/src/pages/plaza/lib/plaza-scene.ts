@@ -1,3 +1,4 @@
+import { petFollowPosition } from '@entities/pet';
 import * as THREE from 'three';
 import {
   BILLBOARD_SCALE,
@@ -74,6 +75,13 @@ export function spriteFrame(
 /** 由移動向量求八方向索引（原作 pU 方向表：0=南、2=西、4=北、6=東）。 */
 export function directionFromMove(moveX: number, moveY: number, yaw = 0): number {
   return paperdollDirection(moveX, moveY, yaw);
+}
+
+/** 廣場角色目前的動畫及世界面向。 */
+interface PlazaPlayerPose {
+  readonly moving: boolean;
+  readonly direction: number;
+  readonly facing?: Readonly<{ x: number; y: number }>;
 }
 
 /**
@@ -207,7 +215,7 @@ export class PlazaScene {
   render(
     player: PlazaPoint,
     camera: PlazaCameraState,
-    pose: { moving: boolean; direction: number },
+    pose: PlazaPlayerPose,
   ): void {
     if (this.disposed) return;
     const now = performance.now();
@@ -278,7 +286,8 @@ export class PlazaScene {
     return { npcs, player: playerPoint };
   }
 
-  private renderPlayer(player: PlazaPoint, ground: number, pose: { moving: boolean; direction: number }, now: number): void {
+  /** 以角色面向決定寵物的側後方位置與動畫。 */
+  private renderPlayer(player: PlazaPoint, ground: number, pose: PlazaPlayerPose, now: number): void {
     const appearance = this.appearance;
     if (!appearance) return;
     const { body, head, equipment, pet } = appearance;
@@ -303,8 +312,7 @@ export class PlazaScene {
     for (const billboard of this.playerLayers.slice(layers.length)) billboard.object3d.visible = false;
     this.petBillboard.object3d.visible = false;
     if (pet) {
-      const x = player.x + 32;
-      const y = player.y + 24;
+      const { x, y } = petFollowPosition(player.x, player.y, pose.facing?.x ?? 1, pose.facing?.y ?? 0);
       this.petBillboard.object3d.position.set(x, this.terrain?.heightAt(x, y) ?? ground, y);
       this.petBillboard.faceCamera(this.world.cameraRef);
       const petAction = pose.moving ? 'walk' : 'idle';

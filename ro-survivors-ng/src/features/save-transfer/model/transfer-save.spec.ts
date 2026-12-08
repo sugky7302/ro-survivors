@@ -199,4 +199,22 @@ describe('v1 存檔傳輸', () => {
     expect(() => transferBackup(storage, old, now, () => undefined)).toThrow();
     expect(values).toEqual(previous);
   });
+  it('帳號 Zeny 和寵物技能可匯出、匯入與備份，並可重新匯入舊版存檔', () => {
+    const account: ProgressKey = 'ro-survivors.account.v1';
+    const pets: ProgressKey = 'ro-survivors.pets.v1';
+    const values = {
+      [account]: { zeny: 740, kafra: 35 },
+      [pets]: { pets: { poring: { intimacy: 250 } }, training: {
+        shared: { gather: 1, paws: 2, instinct: 1 }, signatures: { poring: 1 },
+      } },
+    };
+    const source = memory(new Map(Object.entries(values).map(([key, value]) => [key, JSON.stringify(value)])));
+    const archive = readTransferSave(serializeSaveV1(createTransferSave(source, now)));
+    expect(archive.data).toMatchObject(values);
+    const imported = memory(new Map());
+    transferBackup(imported, archive, now, () => undefined);
+    expect(createTransferSave(imported, now)).toEqual(archive);
+    transferBackup(imported, old, now, (backup) => expect(backup).toEqual(archive));
+    expect(createTransferSave(imported, now)).toEqual(old);
+  });
 });

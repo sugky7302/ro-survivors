@@ -8,3 +8,8 @@ export type {
   PetBonus, PetCollection, PetDefinition, PetEntry, PetEvolutionResult, PetId, PetPurchaseResult, PetRunResult,
 } from './model/pet';
 export { parsePetCollection } from './model/read-pet-collection';
+export {
+  changePetTraining, EMPTY_PET_TRAINING, petFetchStats, petFollowPosition, petSignature,
+  petTrainingOffer, petTrainingRefund, readPetTraining,
+} from './model/pet-training';
+export type { PetTraining, PetTrainingChoice, PetTrainingId } from './model/pet-training-config';

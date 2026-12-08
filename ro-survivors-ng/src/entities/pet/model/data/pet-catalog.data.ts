@@ -28,3 +28,6 @@ export const PET_DEFINITIONS = [
   {"id":"goblin_leader","egg":9046,"acc":10028,"bonuses":[{"stat":"damageMult","value":0.05}]},
   {"id":"dark_snake_lord","egg":9148,"bonuses":[{"stat":"damageMult","value":0.04},{"stat":"critChance","value":0.03},{"stat":"speedMult","value":0.03}],"secret":true,"scale":0.55},
 ] as const;
+
+/** 寵物目錄支援的寵物 ID。 */
+export type PetId = (typeof PET_DEFINITIONS)[number]['id'];

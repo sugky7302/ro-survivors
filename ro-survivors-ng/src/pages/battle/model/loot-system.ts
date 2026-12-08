@@ -73,10 +73,12 @@ export interface RuntimePickup {
   readonly ballIndex?: number;
   readonly cost?: number;
   magnetizing: boolean;
+  petCarried?: boolean;
   vacuum: boolean;
   dead: boolean;
 }
 
+/** 輸出拾取物位置與搬運旗標，供畫面判斷飄浮高度。 */
 export function toPublicPickupState(p: RuntimePickup): BattlePickupState {
   return {
     id: p.id,
@@ -91,6 +93,7 @@ export function toPublicPickupState(p: RuntimePickup): BattlePickupState {
     ballIndex: p.ballIndex,
     cost: p.cost,
     magnetizing: p.magnetizing,
+    ...(p.petCarried && { petCarried: true }),
   };
 }
 
@@ -477,7 +480,7 @@ export function updatePickups(pickups: RuntimePickup[], host: PickupUpdateHost):
   const targetY = host.playerY - 20;
 
   for (const p of pickups) {
-    if (p.dead) continue;
+    if (p.dead || p.petCarried) continue;
     const dx = host.playerX - p.x;
     const dy = targetY - p.y;
     const distSq = dx * dx + dy * dy;
