@@ -276,6 +276,7 @@ export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
     sprite: m.def.sprite ?? m.defId,
     tier: m.tier,
     elite: m.elite,
+    ...(m.isT3Unit ? { isT3Unit: true } : {}),
     enraged: m.enraged,
     x: m.x,
     y: m.y,

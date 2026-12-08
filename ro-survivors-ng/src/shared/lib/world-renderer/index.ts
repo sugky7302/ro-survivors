@@ -25,4 +25,4 @@ export { decodeWallGeometry } from './wall-geometry';
 export type { DecodedWallGeometry } from './wall-geometry';
 export { BILLBOARD_SCALE, SpriteBillboard, createSpriteAtlasTexture, spriteFrameRect, spriteWorldSize } from './sprite-billboard';
 export type { SpriteFrameRect } from './sprite-billboard';
-export { placePaperdollBillboard } from './paperdoll-billboard';
+export { paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';

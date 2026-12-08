@@ -6,6 +6,7 @@ import {
   TerrainRenderer,
   WorldRenderer,
   createSpriteAtlasTexture,
+  paperdollFrameRect,
   placePaperdollBillboard,
   spriteFrameRect,
   type SpriteFrameRect,
@@ -54,6 +55,7 @@ import { PYRAMID_BOSS_IMPACT_SPRITE } from '../model/boss-attacks/pyramid-attack
 import { MageSkillVisuals } from './mage-skill-visuals';
 import { MapTorchVisuals } from './map-torch-visuals';
 import { MoonBellVisual } from './moon-bell-visual';
+import { MonsterHpOverlay, monsterHpStyle, type MonsterHpAnchor, type MonsterHpSample } from './monster-hp-overlay';
 import { hasPlayerImpact, playerImpactPose } from './player-hit-feedback';
 import type { CharacterLook } from '@entities/character';
 import { monsterNameKey, spanishTranslator, type Translator } from '@shared/lib/i18n';
@@ -522,6 +524,7 @@ export class BattleScene {
   private activeThemeId: string | null = null;
   private disposed = false;
   private inkVignette?: HTMLDivElement;
+  private readonly monsterHpOverlay?: MonsterHpOverlay;
 
   /** 建立戰鬥的世界與繪製資源。地圖可透過 ready 等待。 */
   constructor(
@@ -530,8 +533,10 @@ export class BattleScene {
     private readonly mapId: string,
     size = { width: 4096, height: 4096 },
     rendererOptions?: WorldRendererOptions,
+    monsterHpCanvas?: HTMLCanvasElement,
   ) {
     this.world = new WorldRenderer(canvas, rendererOptions);
+    this.monsterHpOverlay = monsterHpCanvas && new MonsterHpOverlay(monsterHpCanvas);
     this.world.sceneRef.add(new THREE.AmbientLight(0xffffff, 0.85));
     const sun = new THREE.DirectionalLight(0xffffff, 0.6);
     sun.position.set(400, 800, 300);
@@ -708,6 +713,7 @@ export class BattleScene {
     this.castBars.render(cinematicPlayer || player.dead ? [] : (player.skills ?? []),
       this.world.cameraRef, player.x, ground, player.y, deltaMs);
     this.renderMonsters(visibleState, now, timestamp, reducedMotion);
+    this.renderMonsterHp(visibleState);
     this.renderProjectiles(visibleState);
     const skillVisualDt = visibleState.phase === BattlePhase.Running ? dtSec * 1000 : 0;
     if (cinematicPlayer || player.dead) this.castVisuals.clear();
@@ -798,24 +804,35 @@ export class BattleScene {
    * 供 HUD 顯示角色腳下綠色 HP 條（對齊 `scaleAt` / `project`）。
    */
   projectPlayerFeet(playerX: number, playerY: number): { x: number; y: number; scale: number } | null {
-    const cam = this.world.cameraRef;
     const ground = this.terrain?.heightAt(playerX, playerY) ?? 0;
+    const projected = this.projectHudAnchor(playerX, ground, playerY);
+    if (!projected) return null;
+    return {
+      x: Math.round(projected.x),
+      y: Math.round(projected.y + 8 * projected.scale),
+      scale: Math.max(0.8, Math.min(2.2, projected.scale)),
+    };
+  }
+
+  /** 將世界座標投影到 HUD。保留未限制的比例以計算血條偏移。 */
+  private projectHudAnchor(x: number, ground: number, z: number): MonsterHpAnchor | null {
+    const cam = this.world.cameraRef;
     cam.getWorldDirection(this.camFwd);
     const depth = this.projVec
-      .set(playerX, ground, playerY)
+      .set(x, ground, z)
       .sub(cam.position)
       .dot(this.camFwd);
     if (depth <= 1) return null;
     const pixelScale = this.viewportHeight / 2 / (Math.tan((cam.fov * Math.PI) / 360) * depth);
     if (pixelScale <= 0) return null;
-    const ndc = this.projVec.set(playerX, ground, playerY).project(cam);
+    const ndc = this.projVec.set(x, ground, z).project(cam);
     if (ndc.z < -1 || ndc.z > 1) return null;
     const screenX = ((ndc.x + 1) / 2) * this.viewportWidth;
     const screenY = ((1 - ndc.y) / 2) * this.viewportHeight;
     return {
-      x: Math.round(screenX),
-      y: Math.round(screenY + 8 * pixelScale),
-      scale: Math.max(0.8, Math.min(2.2, pixelScale)),
+      x: screenX,
+      y: screenY,
+      scale: pixelScale,
     };
   }
 
@@ -1016,20 +1033,15 @@ export class BattleScene {
       const { asset, entry, dx, dy } = layers[i]!;
       const frameData = asset.data.frames[entry[0]];
       if (!frameData) continue;
-      const frame = spriteFrameRect(frameData);
       let billboard = this.playerLayers[i];
       if (!billboard) {
-        billboard = new SpriteBillboard(document.createElement('canvas'));
+        billboard = new SpriteBillboard(document.createElement('canvas'), 1);
         this.world.sceneRef.add(billboard.object3d);
         this.playerLayers[i] = billboard;
       }
       billboard.object3d.renderOrder = 3 + i;
       billboard.setTexture(asset.image);
-      billboard.setFrame({
-        ...frame,
-        originX: frame.originX - dx,
-        originY: frame.originY - dy,
-      });
+      billboard.setFrame(paperdollFrameRect(frameData, dx, dy));
       placePaperdollBillboard(billboard.object3d, this.world.cameraRef, player.x, ground, player.y, i);
       billboard.object3d.scale.x *= pose.scaleX;
       billboard.object3d.scale.y *= pose.scaleY;
@@ -1292,6 +1304,24 @@ export class BattleScene {
       this.monsterAtlases.set(image, atlas);
     }
     return atlas;
+  }
+
+  /** 依活躍怪物目前的精靈與相機狀態繪製頭頂血條。 */
+  private renderMonsterHp(state: BattleState): void {
+    if (!this.monsterHpOverlay) return;
+    const samples: MonsterHpSample[] = [];
+    for (const monster of state.monsters) {
+      const style = monsterHpStyle(monster);
+      if (!style) continue;
+      const view = this.monsterBillboards.get(monster.id);
+      if (!view?.frame || !view.billboard.object3d.visible || view.deathFade) continue;
+      const { x, z } = view.groundAnchor;
+      const anchor = this.projectHudAnchor(x, this.terrain?.heightAt(x, z) ?? 0, z);
+      samples.push({ monster, anchor, style, height: view.frame.h * view.frame.sourceScale * view.scale });
+    }
+    this.monsterHpOverlay.render(
+      this.viewportWidth, this.viewportHeight, this.canvas.width, this.canvas.height, samples,
+    );
   }
 
   /** 將畫面像素換算成沿受擊方向移動的世界距離。 */

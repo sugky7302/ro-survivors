@@ -178,6 +178,8 @@ export function bindBattleSceneTranslator(
   template: `
     <div class="battle-root">
       <canvas #battleCanvas class="battle-canvas" [style.visibility]="sceneVisible() ? null : 'hidden'"></canvas>
+      <canvas #monsterHpCanvas class="monster-hp-overlay" aria-hidden="true"
+        [style.visibility]="sceneVisible() ? null : 'hidden'"></canvas>
       @if (!sceneVisible() && !error()) {
         <div class="battle-loading" role="status">{{ 'Cargando…' | translate }}</div>
       }
@@ -342,6 +344,7 @@ export function bindBattleSceneTranslator(
       .battle-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(180deg, #b9cdf2, #8fa8de 55%, #6b86c6); }
       .battle-loading { position: absolute; inset: 0; z-index: 54; display: grid; place-items: center; color: #fff; font-size: var(--fs-lg, 18px); }
       .battle-canvas { width: 100%; height: 100%; display: block; }
+      .monster-hp-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
       .tc-btn { pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; width: 46px; height: 46px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--ro-blue-3, #9dc2ff); line-height: 0; background: var(--hud-panel, rgba(18, 22, 42, 0.86)); border: 1px solid var(--ro-border, rgba(154, 185, 255, 0.45)); box-shadow: var(--hud-shadow, 0 2px 8px rgba(0, 0, 0, 0.35)); opacity: 0.88; transition: transform 0.08s; cursor: pointer; }
       .tc-btn.down { transform: scale(0.92); color: #fff; background: linear-gradient(#8fb0ee, #4d6fbf); }
       .tc-btn svg { display: block; flex: none; }
@@ -434,6 +437,7 @@ export function bindBattleSceneTranslator(
 })
 export class BattlePage implements AfterViewInit, OnDestroy {
   @ViewChild('battleCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('monsterHpCanvas', { static: true }) private monsterHpCanvasRef!: ElementRef<HTMLCanvasElement>;
 
   protected readonly hudView = signal<BattleHudView>({ hp: 0, maxHp: 1, exp: 0, expNext: 1, level: 1, elapsedMs: 0, kills: 0, combo: 0, playerName: '', jobLabel: '', skills: [], banking: false, bankCount: 0, minimap: null });
   protected readonly dpsView = signal<DpsView>({ entries: [], totalDamage: 0 });
@@ -668,7 +672,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (!map && script.spawnCell) throw new Error('無法載入遠征地形');
       const canvas = this.canvasRef.nativeElement;
       const size = map ? { width: map.width * CELL_SIZE, height: map.height * CELL_SIZE } : undefined;
-      const scene = new BattleScene(canvas, manifest, mapId, size);
+      const scene = new BattleScene(canvas, manifest, mapId, size, undefined, this.monsterHpCanvasRef.nativeElement);
       scene.playNativeMonsterSound = (sound) => {
         const url = resolveManifestSoundUrl(manifest, sound);
         if (url) void this.battleSfx.playSfx(url, { volume: 0.3, limit: 3 }).catch(() => undefined);

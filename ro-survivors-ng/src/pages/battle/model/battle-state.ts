@@ -435,6 +435,7 @@ export interface BattleMonsterState {
   readonly goblinThrone?: BattleGoblinThrone;
   readonly bossBurrowed?: boolean;
   readonly bossOpacity?: number;
+  readonly isT3Unit?: boolean;
   readonly bossGuardMs?: number;
   readonly bossGuardHitMs?: number;
   readonly bossElevation?: number;

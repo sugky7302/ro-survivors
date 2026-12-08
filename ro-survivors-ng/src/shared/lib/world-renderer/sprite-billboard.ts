@@ -18,6 +18,7 @@ export interface SpriteFrameRect {
   originX: number;
   originY: number;
   mirrorX?: true;
+  atlasScale?: number;
 }
 
 /** 把 sprite JSON 的影格陣列轉成矩形。 */
@@ -52,8 +53,8 @@ export function createSpriteAtlasTexture(image: HTMLImageElement | HTMLCanvasEle
 
 /**
  * 面向鏡頭的精靈平面（billboard）。以一張平面承載 sprite 影格貼圖，
- * 每幀依相機四元數轉向。平面尺寸依影格像素 × BILLBOARD_SCALE，
- * 並以影格的 origin 作為錨點（腳底）對齊世界位置。
+ * 平面尺寸依影格像素與呼叫端指定的倍率換算。
+ * 以影格的 origin 作為錨點（腳底）對齊世界位置。
  */
 export class SpriteBillboard {
   private readonly mesh: THREE.Mesh;
@@ -63,7 +64,11 @@ export class SpriteBillboard {
   private ownsTexture = false;
   private image: HTMLImageElement | HTMLCanvasElement;
 
-  constructor(image: HTMLImageElement | HTMLCanvasElement) {
+  /** 建立精靈平面。角色紙娃娃使用原作的每像素一世界單位。 */
+  constructor(
+    image: HTMLImageElement | HTMLCanvasElement,
+    private readonly unitsPerPixel = BILLBOARD_SCALE,
+  ) {
     this.image = image;
     this.geometry = new THREE.BufferGeometry();
     const positions = new Float32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
@@ -102,10 +107,11 @@ export class SpriteBillboard {
     const image = this.image;
     const imageWidth = image.width || 1;
     const imageHeight = image.height || 1;
-    const left = -frame.originX * BILLBOARD_SCALE;
-    const right = left + frame.w * BILLBOARD_SCALE;
-    const top = frame.originY * BILLBOARD_SCALE;
-    const bottom = top - frame.h * BILLBOARD_SCALE;
+    const scale = this.unitsPerPixel * (frame.atlasScale ?? 1);
+    const left = -frame.originX * scale;
+    const right = left + frame.w * scale;
+    const top = frame.originY * scale;
+    const bottom = top - frame.h * scale;
     const positions = this.geometry.getAttribute('position') as THREE.BufferAttribute;
     positions.setXYZ(0, left, top, 0);
     positions.setXYZ(1, right, top, 0);

@@ -73,6 +73,7 @@
 | 2026-12-08 | 一般怪物和頭目死亡時原地漸亮化光，接著淡出。 | [monsters](../monsters/PLAN.md#10-使用者決定與偏離原作)、[boss](../boss/PLAN.md#10-使用者決定與偏離原作) | [30eeeae](https://github.com/sugky7302/ro-survivors/commit/30eeeaeaefcbdd1aaf8f146b3be8bc7b41c01b8e) | 已完成 | 第 196 批簡報及報告 |
 | 2026-12-08 | 核對怪物與角色顯示比例，消除重複精英和頭目倍率。 | [monsters](../monsters/PLAN.md#10-使用者決定與偏離原作) | 第 232 批補丁 | 已交件，待合併 | 第 232 批簡報及報告 |
 | 2026-12-08 | 修正羅達蛙方向與動作節奏，抽查五種常見怪物。 | [monsters](../monsters/PLAN.md#10-使用者決定與偏離原作) | 第 232 批補丁 | 已交件，待合併 | 第 232 批簡報及報告 |
+| 2026-12-08 | 補上菁英怪與首領血條，校正廣場及戰鬥的角色精靈比例。 | [monsters](../monsters/PLAN.md#10-使用者決定與偏離原作) | 第 236 批補丁 | 已交件，待合併 | t24 比對發現 |
 | 2026-12-08 | 掉落光柱加亮、加高，放在寶箱和掉落精靈上方。 | [loot](../loot/PLAN.md#10-使用者決定與偏離原作) | [30eeeae](https://github.com/sugky7302/ro-survivors/commit/30eeeaeaefcbdd1aaf8f146b3be8bc7b41c01b8e) | 已完成 | 第 196 批補充 |
 | 2026-12-08 | 暫停和結算視窗移除局內道具區塊。 | [pause-summary](../pause-summary/PLAN.md#10-使用者決定與偏離原作)、[run-items](../run-items/PLAN.md#10-使用者決定與偏離原作) | [c3d99e0](https://github.com/sugky7302/ro-survivors/commit/c3d99e0c4905eea5fcea51357ca092396fff0ae3) | 已完成 | 第 197 批簡報 |
 | 2026-12-08 | 暫停和結算可查看已取得的戰利品。圖示用懸浮視窗顯示裝備、卡片、蛋與寶石詳情。 | [pause-summary](../pause-summary/PLAN.md#10-使用者決定與偏離原作)、[loot](../loot/PLAN.md#10-使用者決定與偏離原作)、[ui-kit](../ui-kit/PLAN.md#10-使用者決定與偏離原作) | [c3d99e0](https://github.com/sugky7302/ro-survivors/commit/c3d99e0c4905eea5fcea51357ca092396fff0ae3) | 已完成 | 第 197 批重整報告 |

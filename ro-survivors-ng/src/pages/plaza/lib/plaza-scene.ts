@@ -5,6 +5,7 @@ import {
   SpriteBillboard,
   TerrainRenderer,
   WorldRenderer,
+  paperdollFrameRect,
   placePaperdollBillboard,
   spriteFrameRect,
   type SpriteFrameRect,
@@ -286,7 +287,7 @@ export class PlazaScene {
     return { npcs, player: playerPoint };
   }
 
-  /** 以角色面向決定寵物的側後方位置與動畫。 */
+  /** 依角色動作合成紙娃娃，並在具備寵物時更新其側後方位置。 */
   private renderPlayer(player: PlazaPoint, ground: number, pose: PlazaPlayerPose, now: number): void {
     const appearance = this.appearance;
     if (!appearance) return;
@@ -298,15 +299,15 @@ export class PlazaScene {
     const layers = composePaperdollLayers(body, head, equipment, action, pose.direction, tick);
     for (let i = 0; i < layers.length; i++) {
       const { asset, entry, dx, dy } = layers[i];
-      const frame = spriteFrameRect(asset.data.frames[entry[0]]);
+      const frame = paperdollFrameRect(asset.data.frames[entry[0]], dx, dy);
       let billboard = this.playerLayers[i];
       if (!billboard) {
-        billboard = new SpriteBillboard(document.createElement('canvas'));
+        billboard = new SpriteBillboard(document.createElement('canvas'), 1);
         this.world.sceneRef.add(billboard.object3d);
         this.playerLayers[i] = billboard;
       }
       billboard.object3d.renderOrder = 3 + i;
-      this.applyFrame(billboard, asset, { ...frame, originX: frame.originX - dx, originY: frame.originY - dy });
+      this.applyFrame(billboard, asset, frame);
       placePaperdollBillboard(billboard.object3d, this.world.cameraRef, player.x, ground, player.y, i);
     }
     for (const billboard of this.playerLayers.slice(layers.length)) billboard.object3d.visible = false;
