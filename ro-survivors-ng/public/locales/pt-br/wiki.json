@@ -2822,5 +2822,13 @@
     "speed": "velocidade",
     "duration": "duração",
     "effect": "efeito"
+  },
+  "gearAffixes": {
+    "0": "Nada",
+    "1": "Um atributo principal",
+    "2": "Um atributo principal + crítico, Aceleração ou área (ou perfuração em armaduras e armas à distância)",
+    "3": "Dois atributos principais + crítico/Aceleração/área + HP/armadura/velocidade/Esquiva",
+    "4": "Tudo da qualidade épica e +10–20% de dano para uma habilidade: até a categoria 3, de uma primeira classe que pode usar a peça; a partir da categoria 4, de uma segunda classe que pode usá-la. No lugar, pode trazer +5% de dano dos ataques básicos por categoria (+5% na categoria 1, +10% na 2...): o ataque básico conta como mais uma habilidade entre as que a peça pode trazer, todas igualmente prováveis.",
+    "5": "Tudo da lendária, mas o bônus vai para uma das habilidades ativas que você tinha na partida ou para os ataques básicos, todas com a mesma chance (só as habilidades que uma lendária poderia trazer nessa peça)."
   }
 }

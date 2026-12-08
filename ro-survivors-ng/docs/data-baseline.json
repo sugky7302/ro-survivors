@@ -566,5 +566,157 @@
     "mode": "values",
     "count": 36,
     "sha256": "65ea5df8c240d0b1b5efabb4107327d51e26cf046c3470b72cb26ed10732da1a"
+  },
+  {
+    "id": "d8-name-filter-BLOCKED_NAME_PATTERNS",
+    "source": "src/entities/character/data/name-filter.data.json",
+    "field": "BLOCKED_NAME_PATTERNS",
+    "mode": "values",
+    "count": 46,
+    "sha256": "340e6d63536df85096800f7d6f0f30b80ae56f814a5fe5205cbfa1bf7cbf0b45"
+  },
+  {
+    "id": "d8-name-filter-NAME_CHARACTER_SUBSTITUTIONS",
+    "source": "src/entities/character/data/name-filter.data.json",
+    "field": "NAME_CHARACTER_SUBSTITUTIONS",
+    "mode": "values",
+    "count": 11,
+    "sha256": "fba84f9221fd4ca477b9274af03c99e8b2fe0d1ba8235d5f89f873727e83ad0d"
+  },
+  {
+    "id": "d8-festival-snapshot-FESTIVAL_BOSS_BALLS",
+    "source": "src/entities/run-session/data/festival-snapshot.data.json",
+    "field": "FESTIVAL_BOSS_BALLS",
+    "mode": "values",
+    "count": 8,
+    "sha256": "c69d7d1b7c6a7a2f590dab46a37d9944c912d184d45ad3d08b45ffeba6651e90"
+  },
+  {
+    "id": "d8-wiki-combat-statCards",
+    "source": "src/widgets/wiki/data/wiki-combat.data.json",
+    "field": "statCards",
+    "mode": "values",
+    "count": 6,
+    "sha256": "0dbb46bafa52cf1de878631e172ee1d32aa18da69c17a8968b509ad1802d7053"
+  },
+  {
+    "id": "d8-wiki-combat-damageChain",
+    "source": "src/widgets/wiki/data/wiki-combat.data.json",
+    "field": "damageChain",
+    "mode": "values",
+    "count": 8,
+    "sha256": "32ef4893e695dfc924d50d998a1544d3946d56e5d52cea6c1e2a630b452b4ae1"
+  },
+  {
+    "id": "d8-wiki-combat-damageSources",
+    "source": "src/widgets/wiki/data/wiki-combat.data.json",
+    "field": "damageSources",
+    "mode": "values",
+    "count": 3,
+    "sha256": "e61fe2090af2323ef08bccc55d883dfc405e95f9603d72086ad344c17663ef6f"
+  },
+  {
+    "id": "d8-wiki-combat-survivalStates",
+    "source": "src/widgets/wiki/data/wiki-combat.data.json",
+    "field": "survivalStates",
+    "mode": "values",
+    "count": 9,
+    "sha256": "1455c866e8ded4629640eebf5b70a8aaa0905c0abf94abcd838c3cbd59186570"
+  },
+  {
+    "id": "d8-wiki-loot-runRhythm",
+    "source": "src/widgets/wiki/data/wiki-loot.data.json",
+    "field": "runRhythm",
+    "mode": "values",
+    "count": 6,
+    "sha256": "77b4c630b75d948b6e92ada6b8274001b1ee49c9ea17cf34997c2f21cd31220f"
+  },
+  {
+    "id": "d8-wiki-loot-gearSlots",
+    "source": "src/widgets/wiki/data/wiki-loot.data.json",
+    "field": "gearSlots",
+    "mode": "values",
+    "count": 7,
+    "sha256": "6e576e214fb9f3c60bc434ad519619f084f748173c4038ee6722203c44bc1678"
+  },
+  {
+    "id": "d8-forge-FORGE_QUALITIES",
+    "source": "src/entities/item/model/forge.data.ts",
+    "field": "FORGE_QUALITIES",
+    "mode": "values",
+    "count": 8,
+    "sha256": "0bc5284eaf460bd7e1217c4e073d6a8510ddcea7d4f7608059ed30615a85db6c"
+  },
+  {
+    "id": "d8-forge-FORGE_MILESTONES",
+    "source": "src/entities/item/data/forge-tables.data.json",
+    "field": "FORGE_MILESTONES",
+    "mode": "values",
+    "count": 6,
+    "sha256": "aa86979bea5f020d61c8da295fe8a097a253232f4cc862a6b240e9c240f30a22"
+  },
+  {
+    "id": "d8-forge-FORGE_STEPS",
+    "source": "src/entities/item/data/forge-tables.data.json",
+    "field": "FORGE_STEPS",
+    "mode": "values",
+    "count": 15,
+    "sha256": "343fb20c9f0b49215318c34780bfe03c3239f3df6feab9798af1e99c0c83d646"
+  },
+  {
+    "id": "d8-forge-FORGE_PILOT",
+    "source": "src/entities/item/data/forge-tables.data.json",
+    "field": "FORGE_PILOT",
+    "mode": "values",
+    "count": 2,
+    "sha256": "7e0acf588fb1cb6c6aea8ff67c469f353d48650bf3c8aefbf55643baba61d781"
+  },
+  {
+    "id": "d8-forge-FORGE_FIXED_STATS",
+    "source": "src/entities/item/data/forge-tables.data.json",
+    "field": "FORGE_FIXED_STATS",
+    "mode": "values",
+    "count": 3,
+    "sha256": "16b6b6ade9ee9f349cd25fd9f40061c67e099eec8e8140f46c53da5cc4d52212"
+  },
+  {
+    "id": "d8-forge-FORGE_RANDOM_STATS",
+    "source": "src/entities/item/data/forge-tables.data.json",
+    "field": "FORGE_RANDOM_STATS",
+    "mode": "values",
+    "count": 5,
+    "sha256": "37c480a153011aa55ae15dda47ac33953302d023e3d863927141fdf0d3f4473b"
+  },
+  {
+    "id": "d8-forge-FORGE_SHIELD_SKILLS",
+    "source": "src/entities/item/data/forge-tables.data.json",
+    "field": "FORGE_SHIELD_SKILLS",
+    "mode": "values",
+    "count": 5,
+    "sha256": "7b1ed2cfb35963cbc96b89f153fc31879e9f630587d47c5b4963fbf807cf0319"
+  },
+  {
+    "id": "d8-forge-FORGE_SKILL_ELEMENTS",
+    "source": "src/entities/item/data/forge-tables.data.json",
+    "field": "FORGE_SKILL_ELEMENTS",
+    "mode": "values",
+    "count": 5,
+    "sha256": "d778ae9a015b35056d0bcd4da94c7c84e770051d8cdbb90dafcf07fc9d54e491"
+  },
+  {
+    "id": "d8-forge-FORGE_SHIELD_EFFECTS",
+    "source": "src/entities/item/model/forge.data.ts",
+    "field": "FORGE_SHIELD_EFFECTS",
+    "mode": "values",
+    "count": 12,
+    "sha256": "7a9cf77e41487b4144b70b1d1e27b2f8bc35706acff72cce2208db6f8e71c8e9"
+  },
+  {
+    "id": "d8-forge-FORGE_AFFIX_BANDS",
+    "source": "src/entities/item/data/forge-tables.data.json",
+    "field": "FORGE_AFFIX_BANDS",
+    "mode": "values",
+    "count": 6,
+    "sha256": "495085afc218c95860df9ac847364cc1d763169fc9eee74ddc428cc608c62282"
   }
 ]

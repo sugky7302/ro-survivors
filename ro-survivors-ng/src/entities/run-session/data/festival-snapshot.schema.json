@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./festival-snapshot.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "FESTIVAL_BOSS_BALLS": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "ball": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "group": {
+            "type": "string",
+            "const": "festival"
+          }
+        },
+        "required": [
+          "id",
+          "ball"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "FESTIVAL_BOSS_BALLS"
+  ],
+  "additionalProperties": false
+}

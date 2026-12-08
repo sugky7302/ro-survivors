@@ -95,5 +95,9 @@
   ],
   "tower": [
     "tower.json"
+  ],
+  "changelog": [
+    "changelog/archive.json",
+    "changelog/standalone.json"
   ]
 }

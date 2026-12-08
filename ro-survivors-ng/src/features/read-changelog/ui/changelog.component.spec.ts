@@ -1,8 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@shared/lib/i18n';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { expect, it, vi } from 'vitest';
 import { ChangelogComponent } from './changelog.component';
+
+useLocaleFixtures();
 
 it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版說明與切換語系並保留已讀', async () => {
   const values = new Map<string, string>();

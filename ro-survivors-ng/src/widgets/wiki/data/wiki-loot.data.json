@@ -1,0 +1,74 @@
+{
+  "$schema": "./wiki-loot.schema.json",
+  "$source": "build/main-B5fPZH1M.js：O9、H9，百科的局內節奏、裝備欄位與品質詞綴表格。",
+  "runRhythm": [
+    {
+      "icon": "⭐",
+      "title": "wiki.guide.elitesEvery45S",
+      "desc": "wiki.guide.biggerTougherMonstersTheyAlwaysDropAChestAndM"
+    },
+    {
+      "icon": "🌀",
+      "title": "wiki.guide.hordesEvery2Min",
+      "desc": "wiki.guide.aRingOfMonstersSurroundsYouAndClosesInSlowlyB"
+    },
+    {
+      "icon": "👑",
+      "title": "wiki.guide.bosses",
+      "desc": "wiki.guide.miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop"
+    },
+    {
+      "icon": "🧲",
+      "title": "wiki.guide.magnet",
+      "desc": "wiki.guide.pullsEveryGemAndChestOnTheMapVeryRareFromNorm"
+    },
+    {
+      "icon": "💰",
+      "title": "Zeny",
+      "desc": "wiki.guide.droppedByMonstersAndOnlyUsedInsideTheRunToOpe"
+    },
+    {
+      "icon": "📈",
+      "title": "wiki.guide.moreHpOverTime",
+      "desc": "wiki.guide.normalMonstersDoubleTheirHpEveryFewMinutesYou"
+    }
+  ],
+  "gearSlots": [
+    {
+      "icon": "🪖",
+      "name": "wiki.guide.headUpperMiddleLower"
+    },
+    {
+      "icon": "👕",
+      "name": "wiki.guide.armor"
+    },
+    {
+      "icon": "🗡️",
+      "name": "wiki.guide.weapon"
+    },
+    {
+      "icon": "🛡️",
+      "name": "wiki.guide.shield"
+    },
+    {
+      "icon": "🧣",
+      "name": "wiki.guide.garment"
+    },
+    {
+      "icon": "👢",
+      "name": "wiki.guide.footgear"
+    },
+    {
+      "icon": "💍",
+      "name": "wiki.guide.accessories"
+    }
+  ],
+  "gearAffixes": [
+    "wiki.gearAffixes.0",
+    "wiki.gearAffixes.1",
+    "wiki.gearAffixes.2",
+    "wiki.gearAffixes.3",
+    "wiki.gearAffixes.4",
+    "wiki.gearAffixes.5"
+  ]
+}

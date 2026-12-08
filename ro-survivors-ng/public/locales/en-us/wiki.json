@@ -2822,5 +2822,13 @@
     "speed": "speed",
     "duration": "duration",
     "effect": "effect"
+  },
+  "gearAffixes": {
+    "0": "Nothing",
+    "1": "One primary stat",
+    "2": "One primary stat + crit, Haste or area (or pierce on armor and ranged weapons)",
+    "3": "Two primary stats + crit/Haste/area + HP/armor/speed/Flee",
+    "4": "Everything from epic and +10–20% damage to a skill: up to tier 3, a skill of a 1st job that can use the item; from tier 4, a skill of a 2nd job that can use it. Instead it can bring +5% basic attack damage per tier (+5% at tier 1, +10% at tier 2...): basic attacks count as one more skill among those the item can roll, all equally likely.",
+    "5": "Everything from legendary, but the bonus goes to one of the active skills you had in that run or to basic attacks, all equally likely (only skills a legendary could roll on that item)."
   }
 }

@@ -131,7 +131,7 @@
 | 2026-12-08 | 保留玩家的 `127.0.0.1:4300` 試玩服務。驗收另用連接埠，結束只停止本批啟動的程序。 | [跨功能](FEATURES.md#跨功能的使用者決定) | 無獨立提交 | 已確認（持續適用） | 使用者的試玩伺服器提醒 |
 | 2026-12-08 | 以靜態 JSON 遷移怪物、技能、天賦、職業、關卡、波次、難度及無盡之塔。 | [data-json](../data-json/PLAN.md#6-使用者決定與偏離原作) | 待實作 | D2～D5 已交件 | 靜態資料計畫 |
 | 2026-12-08 | 以靜態 JSON 遷移道具、卡片、珠寶、裝備、寵物、外觀、成就及戰鬥表格。 | [data-json](../data-json/PLAN.md#6-使用者決定與偏離原作) | 待實作 | D6、D7 已交件；符文另案 | 靜態資料計畫 |
-| 2026-12-08 | 把更新紀錄及其餘語系文字移入 public/locales/。 | [data-json](../data-json/PLAN.md#6-使用者決定與偏離原作) | 待實作 | 待辦（D8、K7、K8） | 靜態資料計畫 |
+| 2026-12-08 | 把更新紀錄及其餘語系文字移入 public/locales/。 | [data-json](../data-json/PLAN.md#6-使用者決定與偏離原作) | 待提交 | D8 已交件。K8 待辦 | 靜態資料計畫 |
 | 2026-12-08 | 先為每個語系使用一份 `translate.json` 並採多層 key。 | [i18n-keys](../i18n-keys/PLAN.md#使用者決定與偏離原作) | [37379a2](https://github.com/sugky7302/ro-survivors/commit/37379a2cfedb47dc50302b15f6250b86cac01723)、[eec7c10](https://github.com/sugky7302/ro-survivors/commit/eec7c10620138a87bc0ac30e8e272af1fb673778) | 已被領域分檔取代 | 翻譯 key 初版計畫及第 207 批補充 |
 | 2026-12-08 | 技能先播放出手動畫與音效。投射物抵達或落點成立後，再播放命中特效和音效。 | [audio](../audio/PLAN.md#10-使用者決定與偏離原作) | [f0427f9](https://github.com/sugky7302/ro-survivors/commit/f0427f93bb7bf8d7e71c9eaa9e1f2894ce530581) | 已完成 | 第 225 批簡報及使用者回報 |
 | 2026-12-08 | 雷擊術先顯示雷雲，落雷觸地才播放命中回饋並扣血。檢查雷暴術與聖靈召喚的順序。 | [audio](../audio/PLAN.md#10-使用者決定與偏離原作) | [f8b0cf8](https://github.com/sugky7302/ro-survivors/commit/f8b0cf8642a070d8b76235e4f5f9eca3f69c7198) | 已完成 | 第 228 批簡報 |
@@ -158,3 +158,4 @@
 | 2026-12-09 | 關卡、波次、難度、地圖及塔樓資料改用 JSON，顯示文字改用語言 key。 | [資料 JSON](../data-json/PLAN.md#6-使用者決定與偏離原作)、[語系 key](../i18n-keys/PLAN.md#使用者決定與偏離原作)、[選關](../stage-select/PLAN.md)、[波次](../waves/PLAN.md)、[難度](../difficulty/PLAN.md)、[無盡之塔](../endless-tower/PLAN.md) | 待提交 | 已交件（第 255 批） | 第 255 批簡報 |
 | 2026-12-09 | 道具、卡片、珠寶、裝備、寵物、外觀及成就改用 JSON 與語言 key。符文與符文之語另案處理。 | [資料 JSON](../data-json/PLAN.md#6-使用者決定與偏離原作)、[語系 key](../i18n-keys/PLAN.md#使用者決定與偏離原作)、[裝備](../equipment/PLAN.md)、[卡片](../cards/PLAN.md)、[珠寶](../jeweler/PLAN.md)、[寵物](../pets/PLAN.md)、[外觀](../cosmetics/PLAN.md)、[成就](../achievements/PLAN.md) | 待提交 | 已交件（第 256 批） | 第 256 批簡報 |
 | 2026-12-09 | 戰鬥表格、戰鬥技能規格與擴充異常狀態改用 JSON。 | [資料 JSON](../data-json/PLAN.md#6-使用者決定與偏離原作)、[語系 key](../i18n-keys/PLAN.md#使用者決定與偏離原作)、[戰鬥](../battle/PLAN.md)、[技能](../skills/PLAN.md) | 待提交 | 已交件（第 257 批） | 第 257 批簡報 |
+| 2026-12-09 | 將更新紀錄、角色名稱過濾、節慶頭目及百科等剩餘靜態資料改用 JSON。保留英文公告後備。 | [資料 JSON](../data-json/PLAN.md#6-使用者決定與偏離原作)、[語系 key](../i18n-keys/PLAN.md#使用者決定與偏離原作)、[更新紀錄](../news-legal-credits/PLAN.md#10-使用者決定與偏離原作)、[百科](../wiki/PLAN.md#10-使用者決定與偏離原作) | 待提交 | 已交件（第 258 批） | 第 258 批簡報 |

@@ -10,7 +10,7 @@ export const localeFolders = { es: 'es-es', en: 'en-us', 'zh-TW': 'zh-tw', 'pt-B
 export const domains = [
   'global', 'app', 'title', 'settings', 'plaza', 'npc', 'character', 'attribute', 'equipment',
   'card', 'skill', 'talent', 'job', 'pet', 'monster', 'battle', 'hud', 'stage', 'map', 'wiki',
-  'achievement', 'festival', 'tower', 'chat',
+  'achievement', 'festival', 'tower', 'chat', 'changelog',
 ];
 const splitThreshold = 200_000;
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -359,7 +359,8 @@ function writeDomains(trees) {
   const previous = fs.existsSync(index) ? JSON.parse(fs.readFileSync(index, 'utf8')) : {};
   for (const domain of domains) {
     const byLocale = [...trees].map(([folder, tree]) => [folder, tree[domain] ?? {}]);
-    const split = byLocale.some(([, branch]) => Buffer.byteLength(json(branch)) > splitThreshold);
+    // 標題只匯入公告預覽，因此更新紀錄固定保留兩個獨立片段。
+    const split = domain === 'changelog' || byLocale.some(([, branch]) => Buffer.byteLength(json(branch)) > splitThreshold);
     const sections = split ? Object.keys(byLocale[0][1]).sort() : [];
     layout[domain] = sections.length ? sections.map((section) => `${domain}/${section}.json`) : [`${domain}.json`];
     for (const [folder, branch] of byLocale) {

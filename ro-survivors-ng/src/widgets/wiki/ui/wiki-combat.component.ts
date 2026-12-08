@@ -17,7 +17,7 @@ import {
 import { TranslatePipe, TranslateService, formatLocale, localeKeySegment } from '@shared/lib/i18n';
 import { evaluateWikiCalculator, type WikiCalcInput } from '../model/wiki.catalog';
 import { WikiChartComponent, type WikiChart } from './wiki-chart.component';
-import { damageChain, damageSources, statCards, survivalStates } from './wiki-combat.data';
+import { damageChain, damageSources, statCards, survivalStates } from '../model/wiki-combat';
 import { WikiSliderComponent, type WikiSlider } from './wiki-slider.component';
 
 /** 百科可切換檢視的數值曲線。 */

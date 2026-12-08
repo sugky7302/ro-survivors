@@ -1,0 +1,28 @@
+{
+  "heading": "Novedades de la versión",
+  "releases": {
+    "v1p2p0": {
+      "version": "1.2.0",
+      "date": "7 de diciembre de 2026",
+      "changes": {
+        "1": "[Nuevo] Pirámide de Morroc: nuevo mapa y monstruos, con Osiris como MVP y ataques especiales para los jefes reforzados.",
+        "2": "[Nuevo] Accesos rápidos de combate: cambia al momento el botín reducido, el auto de cartas, el auto de cofres y la velocidad ×1/×2/×3.",
+        "3": "[Mejora] Combate y continuación en la pirámide: mejor persecución rodeando muros, colisiones y avisos de ataque; al continuar se conservan el personaje, el estado de los jefes y el tiempo de recogida que quedaba.",
+        "4": "[Cambio] Experiencia de job: sube el tope de experiencia de job en las etapas finales, como la pirámide, y mejora la subida tras el 2nd job.",
+        "5": "[Cambio] Equilibrio de skills: se refuerzan las patadas del Taekwon y el daño de algunas skills de 2nd job.",
+        "6": "[Arreglo] Botín con velocidad: ×2/×3 ya no reduce el botín de equipo, cartas y huevos de pet.",
+        "7": "[Mejora] Carga de recursos: la pirámide pesa menos y mantiene el mismo aspecto y sonido."
+      }
+    },
+    "v1p1p0": {
+      "version": "1.1.0",
+      "date": "6 de diciembre de 2026",
+      "changes": {
+        "1": "[Nuevo] Jobs ampliados y Endless Tower: Taekwon, Ninja y Gunslinger, con sus skills de 2nd job, talentos y la torre de hasta 60 pisos.",
+        "2": "[Nuevo] Equipo y colección: tienda de colección, creación y rotura de gemas, tintes y la mascota Serpent Lord por desafíos.",
+        "3": "[Nuevo] Copia del save: se puede previsualizar el personaje y el equipo antes de exportar o importar, y el progreso de la torre se guarda con él.",
+        "4": "[Arreglo] Talentos de job: se corrigen los requisitos de desbloqueo de Knight y Crusader."
+      }
+    }
+  }
+}

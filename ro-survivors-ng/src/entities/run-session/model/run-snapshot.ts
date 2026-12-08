@@ -1,6 +1,9 @@
-import { FESTIVAL_BOSS_BALLS } from './data/festival-snapshot.data';
+import festivalSnapshot from '../data/festival-snapshot.data.json';
 import snapshotStages from '../data/snapshot-stages.data.json';
+import type { FestivalSnapshotBoss } from './festival-snapshot.schema';
 import type { RunSnapshotStage, RunStageId } from './snapshot-stages.schema';
+
+const FESTIVAL_BOSS_BALLS = festivalSnapshot.FESTIVAL_BOSS_BALLS as readonly FestivalSnapshotBoss[];
 
 export const RUN_SNAPSHOT_PREFIX = 'ro-survivors.run.v1.';
 /** v1 存檔允許的關卡及只供匯入的劇情旗標。 */
@@ -305,13 +308,11 @@ export function festivalBallsFromSnapshot(snapshot: RunSnapshotV1): readonly num
     return [...snapshot.runBalls, ...legacyGroundBalls].filter((ball) => ball === 0 || ball === 1 || ball === 2);
   }
   const kills = numericPairs(snapshot.killsBy);
-  type FestivalBoss = { readonly id: string; readonly ball: number; readonly group?: string };
-  const rewards: readonly FestivalBoss[] = FESTIVAL_BOSS_BALLS;
   const seenGroups = new Set<string>();
-  return rewards.flatMap(({ id, ball, group }) => {
+  return FESTIVAL_BOSS_BALLS.flatMap(({ id, ball, group }) => {
     if ((kills.get(id) ?? 0) <= 0) return [];
     if (group) {
-      if (seenGroups.has(group) || rewards.some((other) => other.group === group && (kills.get(other.id) ?? 0) <= 0)) return [];
+      if (seenGroups.has(group) || FESTIVAL_BOSS_BALLS.some((other) => other.group === group && (kills.get(other.id) ?? 0) <= 0)) return [];
       seenGroups.add(group);
     }
     return [ball];

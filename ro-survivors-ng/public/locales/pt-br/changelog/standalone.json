@@ -1,0 +1,28 @@
+{
+  "heading": "Novedades de la versión",
+  "releases": {
+    "v1p2p0": {
+      "version": "1.2.0",
+      "date": "December 7, 2026",
+      "changes": {
+        "1": "[New] Morroc Pyramid: a new map and monsters, with Osiris as the MVP and special attacks for the reinforced bosses.",
+        "2": "[New] Combat shortcuts: switch reduced loot, card auto, chest auto and ×1/×2/×3 speed on the fly.",
+        "3": "[Improvement] Pyramid combat and resume: better wall-chasing, collisions and attack warnings; continuing keeps the character, boss state and leftover pickup time.",
+        "4": "[Change] Job experience: a higher job EXP cap in late stages such as the pyramid, and a faster climb after the 2nd job.",
+        "5": "[Change] Skill balance: Taekwon kicks are stronger and so is some 2nd job skill damage.",
+        "6": "[Fix] Speed loot: ×2/×3 no longer lowers gear, card and pet egg drops.",
+        "7": "[Improvement] Asset loading: the pyramid is smaller and keeps the same look and sound."
+      }
+    },
+    "v1p1p0": {
+      "version": "1.1.0",
+      "date": "December 6, 2026",
+      "changes": {
+        "1": "[New] Expanded jobs and Endless Tower: Taekwon, Ninja and Gunslinger, with their 2nd job skills, talents and the tower up to floor 60.",
+        "2": "[New] Gear and collecting: collection shop, gem crafting and breaking, dyes and the Serpent Lord pet from challenges.",
+        "3": "[New] Save backup: preview the character and gear before exporting or importing, and the tower progress is saved with it.",
+        "4": "[Fix] Job talents: Knight and Crusader unlock requirements fixed."
+      }
+    }
+  }
+}

@@ -1,27 +1,49 @@
-import type { Locale } from '@shared/lib/i18n';
+import enStandalone from '../../../../public/locales/en-us/changelog/standalone.json';
+import esStandalone from '../../../../public/locales/es-es/changelog/standalone.json';
+import zhStandalone from '../../../../public/locales/zh-tw/changelog/standalone.json';
+import { loadLocaleDomain, type Locale, type LocaleCatalog } from '@shared/lib/i18n';
 import type { StoragePort } from '@shared/lib/storage';
-import { NEWS_REVISION } from './data/revision';
-import { standaloneReleases, type StandaloneRelease } from './data/standalone.data';
+import catalogIndex from '../data/changelog-index.data.json';
+import type { ChangelogIndex } from './changelog-index.schema';
 
+/** 可在公告視窗分頁顯示的發布紀錄。HTML 交給 Angular 清理。 */
 export interface ReleaseNote {
   readonly title: string;
   readonly tab: string;
   readonly html: string;
 }
 
-const NEWS_SEEN_KEY = 'ro-survivors.news-seen';
+/** 有獨立發布原稿的公告語系。 */
+type PublicationLocale = 'es' | 'en' | 'zh-TW';
 
+/** 單機版公告包含排序後的變更，並保留各變更的顯示標籤。 */
+interface StandaloneRelease {
+  readonly version: string;
+  readonly date: string;
+  readonly changes: readonly string[];
+}
+
+const releaseIndex: ChangelogIndex = catalogIndex;
+const NEWS_SEEN_KEY = 'ro-survivors.news-seen';
+const previewCatalogs: Readonly<Record<PublicationLocale, LocaleCatalog>> = {
+  es: esStandalone,
+  en: enStandalone,
+  'zh-TW': zhStandalone,
+};
+
+/** 以跨語系的版本識別碼檢查公告是否未讀。儲存空間不可用時隱藏提示。 */
 export function hasUnreadNews(storage: StoragePort): boolean {
   try {
-    return storage.read(NEWS_SEEN_KEY) !== NEWS_REVISION;
+    return storage.read(NEWS_SEEN_KEY) !== releaseIndex.revision;
   } catch {
     return false;
   }
 }
 
+/** 開啟公告時記錄已讀版本。儲存失敗時仍可閱讀。 */
 export function markNewsRead(storage: StoragePort): void {
   try {
-    storage.write(NEWS_SEEN_KEY, NEWS_REVISION);
+    storage.write(NEWS_SEEN_KEY, releaseIndex.revision);
   } catch {
     // 無法儲存時仍可閱讀新聞。
   }
@@ -35,6 +57,7 @@ const TAG_CLASS: Readonly<Record<string, string>> = {
   Arreglo: 'fix', '修正': 'fix', Fix: 'fix',
 };
 
+/** 將純文字插入元素內容時保留字面值。 */
 function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -48,18 +71,47 @@ export function renderStandaloneChange(change: string): string {
   return `<li><span class="news-tag tag-${cls}">${escapeHtml(tag)}</span> ${escapeHtml(change.slice(match[0].length))}</li>`;
 }
 
-/** 單機版公告 → 既有 `ReleaseNote` 形狀（標題為 `版本 — 日期`）。 */
-export function standaloneReleaseNotes(locale: 'es' | 'en' | 'zh-TW'): readonly ReleaseNote[] {
-  return (standaloneReleases[locale] ?? []).map((release) => ({
-    title: release.date ? `${release.version} — ${release.date}` : release.version,
-    tab: release.version,
-    html: `<h3>${escapeHtml('Novedades de la versión')}</h3><ul>${release.changes
-      .map(renderStandaloneChange)
-      .join('')}</ul>`,
-  }));
+/** 讀取公告目錄的子分組。目錄不完整時讓公告視窗顯示空白狀態。 */
+function readGroup(catalog: LocaleCatalog, key: string): LocaleCatalog {
+  const group = catalog[key];
+  if (typeof group !== 'object' || group === null || Array.isArray(group)) {
+    throw new Error(`更新紀錄缺少目錄 ${key}。`);
+  }
+  return group;
 }
 
-/** 標題畫面「今日更新」用的最新一版公告。 */
+/** 讀取公告文字，保留發布時的空格和 HTML。空字串可用於無日期版本。 */
+function readText(catalog: LocaleCatalog, key: string): string {
+  const text = catalog[key];
+  if (typeof text !== 'string') throw new Error(`更新紀錄缺少文字 ${key}。`);
+  return text;
+}
+
+/** 讀取指定版本。每項變更以一開始的數字 key 維持顯示順序。 */
+function readStandaloneRelease(catalog: LocaleCatalog, id: string): StandaloneRelease {
+  const release = readGroup(readGroup(catalog, 'releases'), id);
+  const changes = readGroup(release, 'changes');
+  return {
+    version: readText(release, 'version'),
+    date: readText(release, 'date'),
+    changes: Object.keys(changes).map((key) => readText(changes, key)),
+  };
+}
+
+/** 依版本索引渲染最新的單機版公告，供完整更新紀錄使用。 */
+function standaloneReleaseNotes(catalog: LocaleCatalog): readonly ReleaseNote[] {
+  const heading = escapeHtml(readText(catalog, 'heading'));
+  return releaseIndex.standalone.map((id) => {
+    const release = readStandaloneRelease(catalog, id);
+    return {
+      title: release.date ? `${release.version} — ${release.date}` : release.version,
+      tab: release.version,
+      html: `<h3>${heading}</h3><ul>${release.changes.map(renderStandaloneChange).join('')}</ul>`,
+    };
+  });
+}
+
+/** 同步取用標題畫面的最新單機版公告。版本索引指定最新的一則。 */
 export function latestStandaloneRelease(
   locale: Locale,
 ): {
@@ -67,15 +119,15 @@ export function latestStandaloneRelease(
   readonly date: string;
   readonly changes: readonly { readonly topic: string; readonly text: string }[];
 } | null {
-  const release = (standaloneReleases[publicationLocale(locale)] ?? [])[0] as StandaloneRelease | undefined;
-  if (!release) return null;
+  const [latest] = releaseIndex.standalone;
+  if (!latest) return null;
+  const release = readStandaloneRelease(previewCatalogs[publicationLocale(locale)], latest);
   return {
     version: release.version,
     date: release.date,
     changes: release.changes.map((change) => {
       const stripped = change.replace(/^\[([^\]]+)\]\s*/, '');
-      // 原作 `renderSplashRelease()`：把 `主題：內容` 的主題放在 <strong> 裡（原作只認全形「：」，
-      // 這裡也接受半形「:」，讓西班牙文／英文公告同樣有粗體主題）。
+      // 西文與英文公告可用半形冒號分開主題和正文。
       const colon = stripped.search(/[：:]/);
       return colon > 0
         ? { topic: stripped.slice(0, colon + 1), text: stripped.slice(colon + 1) }
@@ -84,19 +136,20 @@ export function latestStandaloneRelease(
   };
 }
 
-export function publicationLocale(locale: Locale): 'es' | 'en' | 'zh-TW' {
+/** 取得公告原稿的語系。日文及巴葡依公告發布規則顯示英文。 */
+export function publicationLocale(locale: Locale): PublicationLocale {
   return locale === 'es' || locale === 'zh-TW' ? locale : 'en';
 }
 
+/** 依公告發布語系延遲載入完整紀錄。版本順序由同一份索引決定。 */
 export async function loadNews(locale: Locale): Promise<readonly ReleaseNote[]> {
-  const publication = publicationLocale(locale);
-  const standalone = standaloneReleaseNotes(publication);
-  switch (publication) {
-    case 'es':
-      return [...standalone, ...(await import('./data/es.data')).releases];
-    case 'zh-TW':
-      return [...standalone, ...(await import('./data/zh-tw.data')).releases];
-    case 'en':
-      return [...standalone, ...(await import('./data/en.data')).releases];
-  }
+  const catalog = await loadLocaleDomain(publicationLocale(locale), 'changelog');
+  const archive = readGroup(catalog, 'archive');
+  return [
+    ...standaloneReleaseNotes(readGroup(catalog, 'standalone')),
+    ...releaseIndex.archive.map((id) => {
+      const release = readGroup(archive, id);
+      return { title: readText(release, 'title'), tab: readText(release, 'tab'), html: readText(release, 'html') };
+    }),
+  ];
 }

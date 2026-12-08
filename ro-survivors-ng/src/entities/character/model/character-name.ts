@@ -1,4 +1,7 @@
-import { BLOCKED_NAME_PATTERNS, NAME_CHARACTER_SUBSTITUTIONS } from './data/name-filter.data';
+import catalog from '../data/name-filter.data.json';
+import type { NameFilterData } from './name-filter.schema';
+
+const { BLOCKED_NAME_PATTERNS, NAME_CHARACTER_SUBSTITUTIONS }: NameFilterData = catalog;
 
 export const CHARACTER_NAME_PATTERN = /^[\p{L}\p{N} _-]{2,16}$/u;
 

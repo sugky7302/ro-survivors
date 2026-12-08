@@ -1,3 +1,0 @@
-// 來源：build/main-B5fPZH1M.js 的 ix 與 bI（只用於角色名稱的 light 規則）。
-export const BLOCKED_NAME_PATTERNS = ["nigger*","nigga*","niggas","negrata*","sudaca*","chink*","spic","spics","kike","kikes","wetback*","gook*","paki","pakis","raghead*","beaner*","coon","coons","faggot*","fag","fags","maricon*","maricones","bollera*","tranny*","trannies","travelo*","kys","kill yourself","go die","suicidate","suicidaos","matate","ojala te mueras","ojala mueras","heil hitler","sieg heil","hitler did nothing wrong","gas the jews","gora eta","gora eta militarra","viva eta","rape","rapist*","violador*","te voy a violar"] as const;
-export const NAME_CHARACTER_SUBSTITUTIONS: Readonly<Record<string, string>> = {"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b","@":"a","$":"s","!":"i","|":"i"};

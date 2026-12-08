@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./wiki-loot.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runRhythm": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+              },
+              {
+                "type": "string",
+                "const": "Zeny"
+              }
+            ]
+          },
+          "desc": {
+            "type": "string",
+            "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+          }
+        },
+        "required": [
+          "icon",
+          "title",
+          "desc"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "gearSlots": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+          }
+        },
+        "required": [
+          "icon",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "gearAffixes": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "runRhythm",
+    "gearSlots",
+    "gearAffixes"
+  ],
+  "additionalProperties": false
+}

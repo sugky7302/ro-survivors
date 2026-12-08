@@ -81,6 +81,7 @@ import jaPlaza from '../../../../../public/locales/ja-jp/plaza.json';
 import jaNpc from '../../../../../public/locales/ja-jp/npc.json';
 import esAchievement from '../../../../../public/locales/es-es/achievement.json';
 import esChat from '../../../../../public/locales/es-es/chat.json';
+import esChangelogStandalone from '../../../../../public/locales/es-es/changelog/standalone.json';
 import esFestival from '../../../../../public/locales/es-es/festival.json';
 import esMap from '../../../../../public/locales/es-es/map.json';
 import esStage from '../../../../../public/locales/es-es/stage.json';
@@ -88,6 +89,7 @@ import esTower from '../../../../../public/locales/es-es/tower.json';
 import esWiki from '../../../../../public/locales/es-es/wiki.json';
 import enAchievement from '../../../../../public/locales/en-us/achievement.json';
 import enChat from '../../../../../public/locales/en-us/chat.json';
+import enChangelogStandalone from '../../../../../public/locales/en-us/changelog/standalone.json';
 import enFestival from '../../../../../public/locales/en-us/festival.json';
 import enMap from '../../../../../public/locales/en-us/map.json';
 import enStage from '../../../../../public/locales/en-us/stage.json';
@@ -95,6 +97,7 @@ import enTower from '../../../../../public/locales/en-us/tower.json';
 import enWiki from '../../../../../public/locales/en-us/wiki.json';
 import zhAchievement from '../../../../../public/locales/zh-tw/achievement.json';
 import zhChat from '../../../../../public/locales/zh-tw/chat.json';
+import zhChangelogStandalone from '../../../../../public/locales/zh-tw/changelog/standalone.json';
 import zhFestival from '../../../../../public/locales/zh-tw/festival.json';
 import zhMap from '../../../../../public/locales/zh-tw/map.json';
 import zhStage from '../../../../../public/locales/zh-tw/stage.json';
@@ -102,6 +105,7 @@ import zhTower from '../../../../../public/locales/zh-tw/tower.json';
 import zhWiki from '../../../../../public/locales/zh-tw/wiki.json';
 import ptAchievement from '../../../../../public/locales/pt-br/achievement.json';
 import ptChat from '../../../../../public/locales/pt-br/chat.json';
+import ptChangelogStandalone from '../../../../../public/locales/pt-br/changelog/standalone.json';
 import ptFestival from '../../../../../public/locales/pt-br/festival.json';
 import ptMap from '../../../../../public/locales/pt-br/map.json';
 import ptStage from '../../../../../public/locales/pt-br/stage.json';
@@ -109,6 +113,7 @@ import ptTower from '../../../../../public/locales/pt-br/tower.json';
 import ptWiki from '../../../../../public/locales/pt-br/wiki.json';
 import jaAchievement from '../../../../../public/locales/ja-jp/achievement.json';
 import jaChat from '../../../../../public/locales/ja-jp/chat.json';
+import jaChangelogStandalone from '../../../../../public/locales/ja-jp/changelog/standalone.json';
 import jaFestival from '../../../../../public/locales/ja-jp/festival.json';
 import jaMap from '../../../../../public/locales/ja-jp/map.json';
 import jaStage from '../../../../../public/locales/ja-jp/stage.json';
@@ -135,6 +140,8 @@ const catalogues = new Map<string, unknown>([
   ['locales/es-es/npc.json', esNpc],
   ['locales/es-es/achievement.json', esAchievement],
   ['locales/es-es/chat.json', esChat],
+  ['locales/es-es/changelog/archive.json', () => import('../../../../../public/locales/es-es/changelog/archive.json').then((entry) => entry.default)],
+  ['locales/es-es/changelog/standalone.json', esChangelogStandalone],
   ['locales/es-es/festival.json', esFestival],
   ['locales/es-es/map.json', esMap],
   ['locales/es-es/stage.json', esStage],
@@ -159,6 +166,8 @@ const catalogues = new Map<string, unknown>([
   ['locales/en-us/npc.json', enNpc],
   ['locales/en-us/achievement.json', enAchievement],
   ['locales/en-us/chat.json', enChat],
+  ['locales/en-us/changelog/archive.json', () => import('../../../../../public/locales/en-us/changelog/archive.json').then((entry) => entry.default)],
+  ['locales/en-us/changelog/standalone.json', enChangelogStandalone],
   ['locales/en-us/festival.json', enFestival],
   ['locales/en-us/map.json', enMap],
   ['locales/en-us/stage.json', enStage],
@@ -183,6 +192,8 @@ const catalogues = new Map<string, unknown>([
   ['locales/zh-tw/npc.json', zhNpc],
   ['locales/zh-tw/achievement.json', zhAchievement],
   ['locales/zh-tw/chat.json', zhChat],
+  ['locales/zh-tw/changelog/archive.json', () => import('../../../../../public/locales/zh-tw/changelog/archive.json').then((entry) => entry.default)],
+  ['locales/zh-tw/changelog/standalone.json', zhChangelogStandalone],
   ['locales/zh-tw/festival.json', zhFestival],
   ['locales/zh-tw/map.json', zhMap],
   ['locales/zh-tw/stage.json', zhStage],
@@ -207,6 +218,8 @@ const catalogues = new Map<string, unknown>([
   ['locales/pt-br/npc.json', ptNpc],
   ['locales/pt-br/achievement.json', ptAchievement],
   ['locales/pt-br/chat.json', ptChat],
+  ['locales/pt-br/changelog/archive.json', () => import('../../../../../public/locales/pt-br/changelog/archive.json').then((entry) => entry.default)],
+  ['locales/pt-br/changelog/standalone.json', ptChangelogStandalone],
   ['locales/pt-br/festival.json', ptFestival],
   ['locales/pt-br/map.json', ptMap],
   ['locales/pt-br/stage.json', ptStage],
@@ -231,6 +244,8 @@ const catalogues = new Map<string, unknown>([
   ['locales/ja-jp/npc.json', jaNpc],
   ['locales/ja-jp/achievement.json', jaAchievement],
   ['locales/ja-jp/chat.json', jaChat],
+  ['locales/ja-jp/changelog/archive.json', () => import('../../../../../public/locales/ja-jp/changelog/archive.json').then((entry) => entry.default)],
+  ['locales/ja-jp/changelog/standalone.json', jaChangelogStandalone],
   ['locales/ja-jp/festival.json', jaFestival],
   ['locales/ja-jp/map.json', jaMap],
   ['locales/ja-jp/stage.json', jaStage],
@@ -242,7 +257,8 @@ const catalogues = new Map<string, unknown>([
 export function useLocaleFixtures(): void {
   beforeEach(() => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-      const catalog = catalogues.get(url);
+      const fixture = catalogues.get(url);
+      const catalog = typeof fixture === 'function' ? await fixture() : fixture;
       return catalog ? Response.json(catalog) : new Response(null, { status: 404 });
     }));
   });

@@ -1,5 +1,8 @@
+import catalog from '../data/forge-tables.data.json';
 import { ForgeSkillEffectKind } from './forge-skill-effect';
-import { PrimaryAffixStat, SecondaryAffixStat, type RefineOreId } from './types';
+import type { ForgeTables } from './forge-tables.schema';
+
+export type { ForgeStep } from './forge-tables.schema';
 
 /** 新制品質沿用色票與存檔的數值位置。 */
 export const ForgeQuality = {
@@ -50,55 +53,11 @@ export const FORGE_QUALITIES: Readonly<Record<ForgeQuality, ForgeQualityRule>> =
   [ForgeQuality.Heirloom]: { key: 'heirloom', fixed: 3, random: 5, tiers: [3, 4], cardSockets: [4, 2], jewelSockets: 2, runeSockets: 4, kinds: all, specialLimit: 2, baseMultiplier: 1.24, score: 9 },
 };
 
-/** 提升品質的精煉等級，滿品質後仍可繼續強化基礎攻防。 */
-export const FORGE_MILESTONES = [4, 7, 10, 12, 14, 15] as const;
-export const FORGE_MAX_REFINE = 15;
-export const FORGE_PITY_POINTS = 10;
-
-/** 一次精煉所需資源和達成後的基礎攻防倍率。 */
-export interface ForgeStep {
-  readonly chance: number;
-  readonly ores: readonly [RefineOreId, RefineOreId];
-  readonly count: number;
-  readonly zeny: number;
-  readonly multiplier: number;
-}
-
-/** 方案 C 第 3 節的等級 1–15。 */
-export const FORGE_STEPS: readonly ForgeStep[] = [
-  { chance: 100, ores: [1010, 1010], count: 1, zeny: 25, multiplier: 1.04 },
-  { chance: 100, ores: [1010, 1010], count: 1, zeny: 40, multiplier: 1.08 },
-  { chance: 100, ores: [1010, 1010], count: 1, zeny: 55, multiplier: 1.12 },
-  { chance: 100, ores: [1010, 1010], count: 2, zeny: 75, multiplier: 1.16 },
-  { chance: 90, ores: [1011, 1011], count: 1, zeny: 110, multiplier: 1.22 },
-  { chance: 80, ores: [1011, 1011], count: 1, zeny: 150, multiplier: 1.28 },
-  { chance: 70, ores: [1011, 1011], count: 2, zeny: 220, multiplier: 1.34 },
-  { chance: 65, ores: [984, 985], count: 1, zeny: 300, multiplier: 1.46 },
-  { chance: 60, ores: [984, 985], count: 1, zeny: 420, multiplier: 1.58 },
-  { chance: 55, ores: [984, 985], count: 2, zeny: 600, multiplier: 1.70 },
-  { chance: 50, ores: [7620, 7619], count: 1, zeny: 1200, multiplier: 1.74 },
-  { chance: 45, ores: [7620, 7619], count: 2, zeny: 1600, multiplier: 1.79 },
-  { chance: 40, ores: [7620, 7619], count: 2, zeny: 2200, multiplier: 1.84 },
-  { chance: 35, ores: [7620, 7619], count: 3, zeny: 3000, multiplier: 1.90 },
-  { chance: 30, ores: [7620, 7619], count: 4, zeny: 4000, multiplier: 1.96 },
-];
-
-/** 資料開關只影響指定基底的新掉落；同 ID 的舊實例仍依舊規則。 */
-export const FORGE_PILOT = { enabled: true, itemId: 2104 } as const;
-
-/** 測試圓盾的固定詞條依品質依序開放。 */
-export const FORGE_FIXED_STATS = [PrimaryAffixStat.Vit, SecondaryAffixStat.Armor, SecondaryAffixStat.Hp] as const;
-
-/** 測試圓盾的基本候選。固定詞條另外保留。 */
-export const FORGE_RANDOM_STATS = [
-  PrimaryAffixStat.Str, PrimaryAffixStat.Agi, PrimaryAffixStat.Int, PrimaryAffixStat.Dex, PrimaryAffixStat.Luk,
-] as const;
-
-/** 首批指定技能只包含可用盾牌施放的傷害技能。 */
-export const FORGE_SHIELD_SKILLS = ['shield_bash', 'shield_charge', 'holy_cross', 'grand_cross', 'shield_boomerang'] as const;
-
-/** 裝備已登錄的元素目標。 */
-export const FORGE_SKILL_ELEMENTS = ['fire', 'water', 'wind', 'earth', 'holy'] as const;
+/** 提供獨立於品質孔位的精煉、試行圓盾與詞綴區間資料。 */
+export const {
+  FORGE_MILESTONES, FORGE_MAX_REFINE, FORGE_PITY_POINTS, FORGE_STEPS, FORGE_PILOT,
+  FORGE_FIXED_STATS, FORGE_RANDOM_STATS, FORGE_SHIELD_SKILLS, FORGE_SKILL_ELEMENTS, FORGE_AFFIX_BANDS,
+} = catalog as unknown as ForgeTables;
 
 /** 測試盾牌可抽到的條件詞條，依品質分流。 */
 export const FORGE_SHIELD_EFFECTS = [
@@ -107,13 +66,3 @@ export const FORGE_SHIELD_EFFECTS = [
   { stat: ForgeSkillEffectKind.Summon, kind: ForgeAffixKind.Summon },
   { stat: ForgeSkillEffectKind.Healing, kind: ForgeAffixKind.Healing },
 ] as const;
-
-/** 方案 C 的屬性、護甲、HP 和指定技能數值區間。 */
-export const FORGE_AFFIX_BANDS = {
-  primary: [[1, 2], [3, 4], [5, 6], [7, 8]],
-  hp: [[6, 10], [11, 18], [19, 28], [29, 40]],
-  armorTenths: [[4, 8], [9, 14], [15, 20], [21, 28]],
-  skillPercent: [[5, 7], [8, 10], [11, 13], [14, 16]],
-  elementDamage: [[6, 7], [8, 10], [11, 13], [14, 16]],
-  healing: [[3, 4], [5, 6], [7, 8], [9, 10]],
-} as const;

@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./wiki-combat.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statCards": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "str",
+              "agi",
+              "vit",
+              "int",
+              "dex",
+              "luk"
+            ]
+          },
+          "icon": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "enum": [
+              "STR",
+              "AGI",
+              "VIT",
+              "INT",
+              "DEX",
+              "LUK"
+            ]
+          },
+          "desc": {
+            "type": "string",
+            "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+          }
+        },
+        "required": [
+          "id",
+          "icon",
+          "name",
+          "desc"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "damageChain": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+          },
+          "desc": {
+            "type": "string",
+            "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+          }
+        },
+        "required": [
+          "icon",
+          "label",
+          "desc"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "damageSources": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+          },
+          "desc": {
+            "type": "string",
+            "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "melee",
+              "ranged",
+              "magic"
+            ]
+          },
+          "formula": {
+            "type": "string",
+            "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+          }
+        },
+        "required": [
+          "icon",
+          "label",
+          "desc",
+          "kind",
+          "formula"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "survivalStates": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+          },
+          "desc": {
+            "type": "string",
+            "pattern": "^wiki\\.[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*$"
+          }
+        },
+        "required": [
+          "icon",
+          "name",
+          "desc"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "statCards",
+    "damageChain",
+    "damageSources",
+    "survivalStates"
+  ],
+  "additionalProperties": false
+}

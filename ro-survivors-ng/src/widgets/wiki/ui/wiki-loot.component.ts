@@ -10,7 +10,7 @@ import {
 import { chestCost, chestItemsByGroup, chestItemEffectRange } from '@entities/run-item';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService, formatLocale, localeKeySegment } from '@shared/lib/i18n';
-import { gearAffixes, gearSlots, runRhythm } from './wiki-loot.data';
+import { gearAffixes, gearSlots, runRhythm } from '../model/wiki-loot';
 
 const GEAR_DROP_OVERVIEW = 'wiki.guide.gearDropsFromMonstersEachOneSRoDropsAndBelong';
 const GEAR_PICKUP = 'wiki.guide.duringTheRunWhatAMonsterDropsFallsOnTheGround';

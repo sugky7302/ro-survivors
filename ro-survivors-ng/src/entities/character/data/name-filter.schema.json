@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./name-filter.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "BLOCKED_NAME_PATTERNS": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "NAME_CHARACTER_SUBSTITUTIONS": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-z]$"
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "BLOCKED_NAME_PATTERNS",
+    "NAME_CHARACTER_SUBSTITUTIONS"
+  ],
+  "additionalProperties": false
+}

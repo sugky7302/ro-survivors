@@ -1,5 +1,8 @@
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { describe, expect, it } from 'vitest';
 import { hasUnreadNews, loadNews, markNewsRead } from './changelog';
+
+useLocaleFixtures();
 
 describe('新聞日誌', () => {
   it('B6 三語發布說明反映單機儲存與第三方素材，日文和葡文回退英文', async () => {
