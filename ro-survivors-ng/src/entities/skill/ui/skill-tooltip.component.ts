@@ -17,7 +17,7 @@ import { skillTooltipDescription, type SkillTooltipData } from '../model/skill-t
       <header class="st-head">
         @if (icon(); as url) { <img [src]="url" alt="" /> }
         <div>
-          <b>{{ name() }} @if (originalName(); as original) { <span>({{ original }})</span> }</b>
+          <b [class.quality-badge]="data().quality != null" [attr.data-quality]="data().quality">{{ name() }} @if (originalName(); as original) { <span>({{ original }})</span> }</b>
           <small>{{ subtitle() }}</small>
         </div>
       </header>
@@ -68,6 +68,7 @@ import { skillTooltipDescription, type SkillTooltipData } from '../model/skill-t
       text-align: start;
       zoom: var(--ui, 1);
     }
+    .st-head .quality-badge { padding: 1px 5px; border-radius: 4px; text-shadow: none; }
     .st-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--ro-title); color: white; text-shadow: 1px 1px #1d2d57; }
     .st-head img { width: 24px; height: 24px; box-sizing: content-box; padding: 3px; image-rendering: pixelated; background: var(--ro-panel); border: 1px solid var(--ro-border); border-radius: 7px; }
     .st-head b, .st-head small { display: block; }

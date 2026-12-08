@@ -90,7 +90,7 @@ ro-window {
   margin-right: 5px;
   border-radius: 50%;
   vertical-align: 1px;
-  background: var(--q);
+  background: var(--quality-accent);
   box-shadow: 0 0 0 1px rgba(40, 60, 110, 0.35);
 }
 .shop-grid {
@@ -131,14 +131,12 @@ ro-window {
   border-color: var(--ro-blue-1);
   transform: translateY(-1px);
 }
-.item-cell.q1,
-.item-cell.q2,
-.item-cell.q3,
-.item-cell.q4,
-.item-cell.q5 {
-  border: 2px solid var(--qc);
+.item-cell[data-quality] {
+  border: 2px solid var(--quality-accent);
+  outline: 1px solid var(--quality-light-ink);
+  outline-offset: -2px;
   background:
-    linear-gradient(225deg, var(--qc) 9px, transparent 9px),
+    linear-gradient(225deg, var(--quality-accent) 9px, transparent 9px),
     linear-gradient(#fff, #eef2fa);
 }
 .shop-cell.worn,

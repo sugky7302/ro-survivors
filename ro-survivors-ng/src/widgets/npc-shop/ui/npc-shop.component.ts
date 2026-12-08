@@ -22,7 +22,6 @@ import type { CharacterV1 } from '@entities/character';
 import {
   computeItemSellPrice,
   getEquipmentById,
-  getRarityHexColor,
   getRefineOrePrice,
   RARITIES,
 } from '@entities/item';
@@ -189,7 +188,6 @@ export class NpcShopComponent {
       return {
         index,
         name: rarity.name,
-        color: getRarityHexColor(index),
         count: matching.length,
         picked: pickedCount,
         allPicked: matching.length > 0 && pickedCount === matching.length,
@@ -232,9 +230,6 @@ export class NpcShopComponent {
       (manifest && resolveManifestIconUrl(manifest, 'card', this.assets.base())) ??
       this.assets.resolveUrl('icons/card.png')
     );
-  }
-  protected rarity(quality: number): string {
-    return getRarityHexColor(quality);
   }
   protected readonly itemPrice = computeItemSellPrice;
   protected readonly cardPrice = shopCardPrice;

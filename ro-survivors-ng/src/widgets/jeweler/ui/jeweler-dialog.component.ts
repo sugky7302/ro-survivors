@@ -163,7 +163,7 @@ interface OwnedJewelRow {
                     >
                       @if (key) {
                         <span class="dot" [style.background]="colorCssOf(key)"></span>
-                        <span>{{ formatJewelLabel(key) }}</span>
+                        <span class="quality-name" [attr.data-quality]="jewelQuality(key)">{{ formatJewelLabel(key) }}</span>
                       } @else {
                         <span class="muted">#{{ $index + 1 }}</span>
                       }
@@ -284,7 +284,7 @@ interface OwnedJewelRow {
             @if (lastCraftedKey(); as crafted) {
               <div class="craft-reveal">
                 <span class="dot" [style.background]="colorCssOf(crafted)"></span>
-                <b>{{ formatJewelLabel(crafted) }}</b>
+                <b class="quality-name" [attr.data-quality]="jewelQuality(crafted)">{{ formatJewelLabel(crafted) }}</b>
                 <span>({{ formatJewelValue(crafted) }})</span>
               </div>
             }
@@ -657,12 +657,7 @@ interface OwnedJewelRow {
       color: var(--ro-muted);
     }
 
-    .r0 { color: #39445e; }
-    .r1 { color: #1b8c62; }
-    .r2 { color: #2464a3; }
-    .r3 { color: #7c2fb3; }
-    .r4 { color: #c96c0e; }
-    .r5 { color: #c4232c; }
+    :is(.r0, .r1, .r2, .r3, .r4, .r5) { color: var(--quality-light-ink); }
 
     @media (max-width: 680px) {
       .jw-split {
@@ -897,6 +892,11 @@ export class JewelerDialogComponent {
   holesOf(gear: GearInstance): readonly (string | null)[] {
     const count = getJewelSocketCount(gear.tier ?? 1, gear.quality ?? 0);
     return Array.from({ length: count }, (_, idx) => (gear.jewels?.[idx] as string | null) ?? null);
+  }
+
+  /** 取得寶石品質階供名稱著色。無效的鑲嵌鍵回傳空值。 */
+  protected jewelQuality(key: string): number | null {
+    return parseJewelKey(key)?.quality ?? null;
   }
 
   colorCssOf(key: string): string {

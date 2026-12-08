@@ -58,9 +58,10 @@ import { PetPreviewComponent } from './pet-preview.component';
           <h3>{{ name(pet.id) | translate }}</h3>
           @if (collection().pets[pet.id]; as state) {
             <label for="ro-pet-intimacy"
-              >{{ 'Intimidad' | translate }} · {{ tier(state.intimacy).name | translate }}</label
+              >{{ 'Intimidad' | translate }} ·
+              <b class="quality-name" [attr.data-quality]="tier(state.intimacy).quality">{{ tier(state.intimacy).name | translate }}</b></label
             >
-            <progress id="ro-pet-intimacy" [value]="state.intimacy" [max]="maximum"></progress>
+            <progress id="ro-pet-intimacy" [attr.data-quality]="tier(state.intimacy).quality" [value]="state.intimacy" [max]="maximum"></progress>
             <span>{{ state.intimacy }}/{{ maximum }}</span>
             <ul>
               @for (bonus of bonuses(); track $index) {
@@ -139,7 +140,7 @@ import { PetPreviewComponent } from './pet-preview.component';
     }
     progress {
       width: min(170px, 100%);
-      accent-color: var(--exp);
+      accent-color: var(--quality-accent);
     }
     @media (max-width: 520px) {
       .pet-layout {

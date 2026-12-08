@@ -43,7 +43,7 @@ import {
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
 import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
+import { RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent } from '@shared/ui';
 
 const CARD_FILTER_KEYS_ES: Readonly<Record<CardFilterSlot, string>> = {
   all: 'Todas',
@@ -94,7 +94,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
 @Component({
   selector: 'ro-cards-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, RoWindowComponent, ItemNamePipe, TranslatePipe],
+  imports: [RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent, ItemNamePipe, TranslatePipe],
   template: `
     <div class="browse-layout">
       <div class="inv-box">
@@ -126,6 +126,9 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
               [class.sel]="selectedCard()?.card?.id === entry.card.id"
               [class.unowned]="entry.count === 0"
               [attr.data-card-id]="entry.card.id"
+              [attr.data-quality]="entry.card.tier - 1"
+              [attr.aria-label]="(entry.card.name | itemName) + ' · T' + entry.card.tier"
+              [roQualityTooltip]="{ title: (entry.card.name | itemName), quality: entry.card.tier - 1 }"
               (click)="selectedCardId.set(entry.card.id)"
             >
               @if (entry.imageUrl) {
@@ -151,7 +154,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
               <img class="card-art" [class.unowned]="entry.count === 0" [src]="entry.imageUrl" alt="" />
             }
             <div>
-              <b class="card-title">
+              <b class="card-title quality-name" [attr.data-quality]="entry.card.tier - 1">
                 {{ entry.card.name | itemName }}
                 @if (entry.expanded) {
                   <span class="exp-badge inline">{{ 'Ampliado' | translate }}</span>
@@ -263,7 +266,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
                   })
                 "
               >
-                <span>{{ entry.card.name | itemName }}</span>
+                <span class="quality-name" [attr.data-quality]="entry.card.tier - 1">{{ entry.card.name | itemName }}</span>
                 <span class="muted-small">GS +{{ entry.score }} · ×{{ entry.count }}</span>
               </button>
             } @empty {
@@ -352,6 +355,12 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
       font-size: var(--fs-xs);
       font-weight: 700;
       opacity: 0.75;
+    }
+
+    .card-cell[data-quality] {
+      border-color: var(--quality-accent);
+      outline: 1px solid var(--quality-light-ink);
+      outline-offset: -1px;
     }
 
     .card-grid {
@@ -449,7 +458,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
     }
 
     .card-title {
-      color: var(--ro-blue-3);
+      color: var(--quality-light-ink);
       font-size: var(--fs-md);
     }
 

@@ -72,11 +72,11 @@
       @for (card of cards(); track card.id; let index = $index) {
         @let showRerollCard = card.canReroll && perks.showReroll;
         @let showBanishUpgrade = card.canBanishUpgrade && perks.showBanish;
-        <div class="pk-slot" [style.--q]="card.color">
+        <div class="pk-slot" [attr.data-quality]="card.quality">
           <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index" (click)="pick(index)">
             <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
             @if (card.badgeKey; as badge) {
-              <span class="pk-badge">{{ badge | translate }}</span>
+              <span class="pk-badge quality-badge">{{ badge | translate }}</span>
             }
             @if (card.freshKey; as fresh) {
               <span class="pk-ribbon"><span>{{ fresh | translate }}</span></span>

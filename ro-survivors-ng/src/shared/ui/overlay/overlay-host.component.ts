@@ -74,12 +74,13 @@ import { OverlayService, clampTooltipPosition } from './overlay-state';
     @if (overlay.tooltip(); as tip) {
       <div
         class="tooltip"
+        [class.quality-tooltip]="tip.quality != null"
         role="tooltip"
         [style.left.px]="tooltipPosition().left"
         [style.top.px]="tooltipPosition().top"
       >
         @if (tip.title) {
-          <div class="tooltip-title">{{ tip.title }}</div>
+          <div class="tooltip-title" [class.quality-name]="tip.quality != null" [attr.data-quality]="tip.quality">{{ tip.title }}</div>
         }
         @if (tip.text) {
           <div>{{ tip.text }}</div>
@@ -120,6 +121,8 @@ import { OverlayService, clampTooltipPosition } from './overlay-state';
       color: var(--ro-blue-3);
       margin-bottom: 3px;
     }
+
+    .tooltip-title.quality-name { color: var(--quality-light-ink); }
 
     .loading-progress {
       width: min(240px, 70vw);

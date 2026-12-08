@@ -519,7 +519,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                     <tbody>
                       @for (tier of petIntimacyTiers; track tier.name) {
                         <tr>
-                          <th scope="row">{{ tier.name | translate }}</th>
+                          <th scope="row" class="quality-name" [attr.data-quality]="tier.quality">{{ tier.name | translate }}</th>
                           <td>{{ tier.min }}</td>
                           <td>{{ percent(tier.multiplier, 0) }}</td>
                         </tr>

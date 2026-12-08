@@ -128,7 +128,7 @@ interface GainRow {
                   }
                 </span>
                 <span class="cand-info">
-                  <b [style.color]="rarityHex(gear)">{{ displayName(gear) }}</b>
+                  <b class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ displayName(gear) }}</b>
                   <small>{{ statusText(gear) | translate }}</small>
                 </span>
                 <span class="cand-side">
@@ -151,7 +151,7 @@ interface GainRow {
                 <img class="big" [src]="itemIcon(gear.itemId) ?? ''" alt="" />
                 <div class="eq-info">
                   <div class="eq-name">
-                    <b [style.color]="rarityHex(gear)">{{ displayName(gear) }}</b>
+                    <b class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ displayName(gear) }}</b>
                     @if (gear.cards.length) {
                       <span class="card-gems" [class.has]="filledCards(gear) > 0">{{ cardGems(gear) }}</span>
                     }
@@ -347,11 +347,7 @@ interface GainRow {
       background: #f1f5ff;
     }
 
-    .cand.q1 { border-left-color: #3cc25c; }
-    .cand.q2 { border-left-color: #4a82e6; }
-    .cand.q3 { border-left-color: #a050e0; }
-    .cand.q4 { border-left-color: #f08a20; }
-    .cand.q5 { border-left-color: #e0394f; }
+    .cand:is(.q0, .q1, .q2, .q3, .q4, .q5) { border-left-color: var(--quality-accent); }
 
     .cand .ico {
       position: relative;
@@ -617,12 +613,7 @@ interface GainRow {
       color: #a62626;
     }
 
-    .r0 { color: #39445e; }
-    .r1 { color: #1b8c62; }
-    .r2 { color: #2464a3; }
-    .r3 { color: #7c2fb3; }
-    .r4 { color: #c96c0e; }
-    .r5 { color: #c4232c; }
+    :is(.r0, .r1, .r2, .r3, .r4, .r5) { color: var(--quality-light-ink); }
 
     @media (max-width: 700px) {
       .smith-body {
@@ -739,9 +730,6 @@ export class BlacksmithDialogComponent {
     }, (key) => this.i18n.translate(key), this.i18n.locale());
   }
 
-  rarityHex(gear: GearInstance): string {
-    return getRarityByIndex(gear.quality ?? 0).hex;
-  }
 
   statusText(gear: GearInstance): string {
     if (this.isEquipped(gear.uid)) return 'Equipado';

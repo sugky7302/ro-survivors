@@ -202,12 +202,12 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
       MOCK_MANIFEST,
       tr,
     );
-    expect(items.map((l) => l.quality)).toEqual([3, 3, 3, 0]);
-    expect(items[0]).toEqual({ icon: 'assets/items/1104.png', title: 'Falchion', quality: 3 });
+    expect(items.map((l) => l.quality)).toEqual([2, 2, 0, 3]);
+    expect(items[0]).toEqual({ icon: 'assets/items/1104.png', title: 'Falchion', quality: 2 });
     expect(items[1]?.icon).toBe('assets/icons/jewel_g.png');
-    expect(items[2]).toEqual({ icon: 'assets/items/25761.png', title: '[Bola del Festival]', quality: 3 });
-    expect(items[3]).toEqual({ icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 0 });
-    expect(cards).toEqual([{ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 0 }]);
+    expect(items[2]).toEqual({ icon: 'assets/items/25761.png', title: '[Bola del Festival]', quality: 0 });
+    expect(items[3]).toEqual({ icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 3 });
+    expect(cards).toEqual([{ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 3 }]);
 
     const { dps, totalDamage } = buildSummaryDps([
       { skillId: 'bash', totalDamage: 600, hits: 10, kills: 3, maxHit: 90, sinceSec: 1, byPart: {} },

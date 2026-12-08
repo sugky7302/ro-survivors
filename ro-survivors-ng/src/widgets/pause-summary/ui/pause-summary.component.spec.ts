@@ -86,7 +86,7 @@ describe('PauseSummaryComponent', () => {
     expect(loot).toBeTruthy();
     expect(loot!.querySelectorAll('.go-items img').length).toBe(2);
     expect(loot!.querySelectorAll('.go-cards img').length).toBe(1);
-    expect(loot!.querySelector('.go-items img')?.getAttribute('title')).toBe('Falchion');
+    expect(loot!.querySelector('.go-items img')?.getAttribute('aria-label')).toBe('Falchion');
 
     const dps = root.querySelector('[data-testid="summary-dps"]');
     expect(dps).toBeTruthy();
@@ -113,9 +113,9 @@ describe('PauseSummaryComponent', () => {
     const imgs = [...section!.querySelectorAll('img')];
     expect(imgs).toHaveLength(2);
     expect(imgs[0]!.getAttribute('src')).toBe('assets/items/554.png');
-    expect(imgs[0]!.getAttribute('title')).toBe('艾草麻糬');
+    expect(imgs[0]!.getAttribute('aria-label')).toBe('艾草麻糬');
     expect(imgs[1]!.getAttribute('src')).toBe('assets/items/607.png');
-    expect(imgs[1]!.getAttribute('title')).toBe('天地樹果釀 ×2');
+    expect(imgs[1]!.getAttribute('aria-label')).toBe('天地樹果釀 ×2');
   });
 
   it('DPS 列的技能名稱依語系翻譯，並依原作規則套用深藍／中藍條色與命中字尾', async () => {

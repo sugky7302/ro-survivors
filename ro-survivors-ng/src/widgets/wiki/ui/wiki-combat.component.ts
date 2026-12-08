@@ -45,8 +45,8 @@ const CURVE_CHARTS: Readonly<Record<Curve, WikiChart>> = {
   def: { xMax: 200, yMax: 80, xLabel: 'DEF del equipo', ySuffix: '%',
     series: [{ label: 'Daño que quita', color: COLORS.green, value: (n) => defToDamageReduction(n) * 100 }] },
   disc: { xMax: 300, yMax: 40, xLabel: 'descubrimiento', ySuffix: '%',
-    series: RARITIES.slice(2, 5).map(({ name }, index) => ({
-      label: name, color: ['#2f7bff', '#a040ff', '#ff9a2e'][index],
+    series: RARITIES.slice(2, 5).map(({ name, hex }, index) => ({
+      label: name, color: hex,
       value: (n) => rarityProbabilities(n / 100)[index + 2] * 100,
     })) },
   exp: { xMax: 8, yMax: 100, xLabel: 'niveles de más', ySuffix: '%',

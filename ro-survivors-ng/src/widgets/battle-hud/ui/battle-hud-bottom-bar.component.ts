@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output } from '@angular/core';
 import { getSkill, SkillTooltipDirective } from '@entities/skill';
 import { TranslatePipe } from '@shared/lib/i18n';
+import { RoQualityTooltipDirective } from '@shared/ui';
 import type {
   RunItemHudView,
   RunItemSlotHudView,
@@ -11,7 +12,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
 /** 戰鬥底部技能列與局內道具列子元件（對齊原作 `#skillbar` 與 `#runitems`）。 */
 @Component({
   selector: 'battle-hud-bottom-bar',
-  imports: [TranslatePipe, SkillTooltipDirective],
+  imports: [TranslatePipe, SkillTooltipDirective, RoQualityTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud-bottom-bar.component.css',
   template: `
@@ -54,9 +55,9 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
             @switch (slot.state) {
               @case ('filled') {
                 <div class="run-slot" [class]="slot.qualityCls" [attr.data-item]="slot.slot"
-                  [attr.data-slot]="slot.slot" [title]="skillForItem(slot.itemId) ? null : label"
-                  [attr.tabindex]="skillForItem(slot.itemId) ? 0 : null"
-                  [roSkillTooltip]="skillForItem(slot.itemId) ? { id: slot.itemId!, icon: slot.icon, level: slot.level } : null"
+                  [attr.data-slot]="slot.slot" [attr.aria-label]="label" tabindex="0"
+                  [roQualityTooltip]="skillForItem(slot.itemId) ? null : { title: label, quality: slot.quality ?? 0 }"
+                  [roSkillTooltip]="skillForItem(slot.itemId) ? { id: slot.itemId!, icon: slot.icon, level: slot.level, quality: slot.quality ?? 0 } : null"
                   tooltipPlacement="above">
                   @if (slot.icon) { <img [src]="slot.icon" alt="" /> }
                   <span class="lvl">+{{ slot.level }}</span>

@@ -105,7 +105,7 @@
 }
 
 #pk-cards { display: flex; justify-content: center; flex-wrap: wrap; gap: 26px; padding: 26px 30px; }
-.pk-slot { display: flex; flex-direction: column; width: min(210px, calc((100vw - 84px) / var(--pk-scale) / var(--n) - 26px)); }
+.pk-slot { --q: var(--quality-accent); display: flex; flex-direction: column; width: min(210px, calc((100vw - 84px) / var(--pk-scale) / var(--n) - 26px)); }
 
 .pk-card {
   position: relative;
@@ -120,7 +120,7 @@
   border: 0;
   border-radius: 14px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--q) 22%, #fff), #fff 38%, #eef3fc);
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--q), 0 0 22px color-mix(in srgb, var(--q) 55%, transparent), 0 16px 32px #0009;
+  box-shadow: 0 0 0 1px var(--quality-light-ink), 0 0 0 4px var(--q), 0 0 0 5px var(--quality-light-ink), 0 0 22px color-mix(in srgb, var(--q) 55%, transparent), 0 16px 32px #0009;
   color: var(--ro-text);
   font: inherit;
   text-align: center;
@@ -160,13 +160,10 @@
   transform: translateX(-50%);
   padding: 2px 12px;
   border-radius: 10px;
-  background: var(--q);
-  box-shadow: 0 0 0 2px #fff, 0 2px 6px #0006;
-  color: #fff;
+  box-shadow: 0 0 0 1px var(--quality-light-ink), 0 2px 6px #0006;
   font-size: var(--fs-sm);
   letter-spacing: .6px;
   text-transform: uppercase;
-  text-shadow: 0 1px 1px #0007;
   white-space: nowrap;
 }
 

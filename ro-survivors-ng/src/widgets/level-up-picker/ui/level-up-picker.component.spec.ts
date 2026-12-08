@@ -349,7 +349,7 @@ describe('LevelUpPickerComponent', () => {
     const { root, textOf } = await openPicker(chestPicker());
     const cards = [...root.querySelectorAll<HTMLElement>('.pk-slot')];
     expect(cards).toHaveLength(3);
-    expect(cards.map((card) => card.style.getPropertyValue('--q'))).toEqual(['#9aa6c4', '#a040ff', '#9aa6c4']);
+    expect(cards.map((card) => card.dataset['quality'])).toEqual(['0', '3', '0']);
     expect(cards.map((card) => card.querySelector('.pk-badge')?.textContent)).toEqual(['普通', '史詩', '普通']);
     expect(cards.map((card) => card.querySelector('.pk-sub')?.textContent)).toEqual(['藥水', '祝福', '料理']);
     expect(cards.map((card) => card.querySelector('.pk-art img')?.getAttribute('src')))

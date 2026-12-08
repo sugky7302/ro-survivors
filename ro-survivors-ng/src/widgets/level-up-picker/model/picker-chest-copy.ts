@@ -2,7 +2,6 @@ import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS, chestItemsByGroup } fr
 import { resolveRunItemIconUrl } from '@shared/lib/assets';
 
 // 原作 main 的 uf 與 soul_linker 的 cm。普通卡採用中性色膠囊與白底。
-export const CHEST_PICKER_COLORS = ['#9aa6c4', '#3ddc5a', '#2f7bff', '#a040ff', '#ff9a2e', '#e0394f'] as const;
 
 const categories = {
   potion: 'Poción',

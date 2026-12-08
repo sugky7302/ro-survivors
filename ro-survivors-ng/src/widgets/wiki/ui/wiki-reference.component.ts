@@ -339,6 +339,7 @@ export class WikiReferenceComponent {
         .join(' · ');
       return {
         id: cardId,
+        tier: card.tier,
         displayName,
         englishName: card.englishName ?? card.name,
         isExpanded: false,
@@ -375,6 +376,7 @@ export class WikiReferenceComponent {
             });
             return {
               id: card.id,
+              tier: card.tier,
               displayName,
               englishName: card.englishName ?? card.name,
               isExpanded: true,

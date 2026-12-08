@@ -4,6 +4,8 @@
  * 識別名稱：IO (bU), HO, jO, cm (bs), NO, GO, Wb (bq), CX (dn), dm, Nu, S8, k1, jw, M8, C8, ey, z0, A8, Gu
  */
 
+import { qualityColors } from '@shared/lib/quality-colors';
+
 import type {
   EquipmentSlotDefinition,
   ItemTierDefinition,
@@ -58,8 +60,7 @@ export const RARITIES: readonly RarityDefinition[] = [
     name: "Común",
     nameF: "Común",
     cls: 'r0',
-    color: 0xf2f2f2,
-    hex: '#f2f2f2',
+    ...qualityColors(0),
     mult: 1,
     baseMult: 1,
     weight: 55,
@@ -69,8 +70,7 @@ export const RARITIES: readonly RarityDefinition[] = [
     name: "Poco común",
     nameF: "Poco común",
     cls: 'r1',
-    color: 0x3ddc9a,
-    hex: '#3ddc9a',
+    ...qualityColors(1),
     mult: 1.25,
     baseMult: 1.05,
     weight: 25,
@@ -80,8 +80,7 @@ export const RARITIES: readonly RarityDefinition[] = [
     name: "Raro",
     nameF: "Rara",
     cls: 'r2',
-    color: 0x2f7bbf,
-    hex: '#2f7bbf',
+    ...qualityColors(2),
     mult: 1.5,
     baseMult: 1.1,
     weight: 13,
@@ -91,8 +90,7 @@ export const RARITIES: readonly RarityDefinition[] = [
     name: "Épico",
     nameF: "Épica",
     cls: 'r3',
-    color: 0xa041df,
-    hex: '#a041df',
+    ...qualityColors(3),
     mult: 2,
     baseMult: 1.15,
     weight: 6.6,
@@ -102,8 +100,7 @@ export const RARITIES: readonly RarityDefinition[] = [
     name: "Legendario",
     nameF: "Legendaria",
     cls: 'r4',
-    color: 0xff9b2e,
-    hex: '#ff9b2e',
+    ...qualityColors(4),
     mult: 3,
     baseMult: 1.2,
     weight: 1.5,
@@ -113,8 +110,7 @@ export const RARITIES: readonly RarityDefinition[] = [
     name: "Relic",
     nameF: "Relic",
     cls: 'r5',
-    color: 0xe0363f,
-    hex: '#e0363f',
+    ...qualityColors(5),
     mult: 3,
     baseMult: 1.2,
     weight: 0,

@@ -132,7 +132,7 @@ ro-wiki-dialog {
   }
   .wk-nav-label b { font-size: var(--fs-md); }
   .wk-qdots { display: grid; grid-template-columns: repeat(3, 9px); gap: 3px; }
-  .wk-qdots i { width: 9px; height: 9px; border-radius: 50%; }
+  .wk-qdots i { width: 9px; height: 9px; border-radius: 50%; outline: 1px solid #24304f; }
   .wk-nav-label { min-width: 0; }
   .wk-nav-label b, .wk-nav-label small { display: block; }
   .wk-nav-label small {

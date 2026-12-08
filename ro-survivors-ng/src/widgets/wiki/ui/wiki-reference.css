@@ -7,24 +7,9 @@ ro-wiki-dialog {
     border-radius: 50%;
     display: block;
   }
-  .wk-q.r0::before {
-    background: #d6d9e2;
-    box-shadow: inset 0 0 0 1px #aab0c0;
-  }
-  .wk-q.r1::before {
-    background: #3ddc5a;
-  }
-  .wk-q.r2::before {
-    background: #2f7bff;
-  }
-  .wk-q.r3::before {
-    background: #a040ff;
-  }
-  .wk-q.r4::before {
-    background: #ff9a2e;
-  }
-  .wk-q.r5::before {
-    background: #e0394f;
+  .wk-q::before {
+    background: var(--quality-accent);
+    outline: 1px solid var(--quality-light-ink);
   }
   .wk-box {
     display: flex;
@@ -236,12 +221,7 @@ ro-wiki-dialog {
     font-size: var(--fs-xs);
   }
 
-  .r0 { color: #39445e; }
-  .r1 { color: #1b8c62; }
-  .r2 { color: #2464a3; }
-  .r3 { color: #7c2fb3; }
-  .r4 { color: #c96c0e; }
-  .r5 { color: #c4232c; }
+  :is(.r0, .r1, .r2, .r3, .r4, .r5) { color: var(--quality-light-ink); }
   .wk-formula {
     padding: 8px 12px;
     border-radius: 10px;

@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input
 import {
   RUN_LEVEL_CARD_CHOICES, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS,
 } from '@entities/character';
-import { getRarityByIndex, getRarityHexColor } from '@entities/item';
+import { getRarityByIndex } from '@entities/item';
 import { getSkill, SkillTooltipDirective } from '@entities/skill';
 import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { CHEST_PICKER_COLORS, chestCardCopy, chestItemIcon } from '../model/picker-chest-copy';
+import { chestCardCopy, chestItemIcon } from '../model/picker-chest-copy';
 import { PICKER_SKILL_COPY } from '../model/picker-skill-copy';
 import type { PickerChoiceView, PickerView } from '../model/picker-view';
 
@@ -144,6 +144,7 @@ export class LevelUpPickerComponent {
     return 'assets/icons/' + icon + '.png';
   }
 
+  /** 將寶箱項目的既有品質套用到卡片外框及品質標籤。 */
   private buildChestCard(choice: PickerChoiceView) {
     const itemId = choice.targetId ?? choice.id.split(':')[1];
     const item = this.chestBar()?.slots.find((slot) => slot.state === 'filled' && slot.itemId === itemId);
@@ -161,11 +162,12 @@ export class LevelUpPickerComponent {
       title: item ? name + ' +' + ((item.level ?? 0) + 1) : name,
       subtitle: typeKey ? this.i18n.translate(typeKey) : '',
       lines: choice.lines?.length ? choice.lines : copy?.lines ?? [],
-      color: CHEST_PICKER_COLORS[quality.index] ?? CHEST_PICKER_COLORS[0],
+      quality: quality.index,
       actionable: true,
     };
   }
 
+  /** 將一般選卡的品質與內容組合成顯示資料。 */
   private buildCard(choice: PickerChoiceView) {
     const [kind, id] = choice.id.split(':');
     const skillId = choice.targetId ?? id;
@@ -189,7 +191,7 @@ export class LevelUpPickerComponent {
       badgeKey: choice.badgeKey ?? (isNewSkill ? 'Habilidad' : undefined),
       freshKey: choice.freshKey ?? (isNewSkill ? '¡NUEVA!' : undefined),
       title, subtitle, lines,
-      color: isNewSkill ? '#7fb2ff' : (choice.rarity ?? 0) <= 0 ? '#9aa6c4' : getRarityHexColor(choice.rarity),
+      quality: getRarityByIndex(choice.rarity).index,
       actionable: kind !== 'heal' && choice.titleKey !== 'Carne',
     };
   }

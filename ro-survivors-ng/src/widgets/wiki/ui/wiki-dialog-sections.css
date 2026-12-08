@@ -204,6 +204,7 @@ ro-wiki-dialog {
     padding: 8px 10px;
     border-radius: 12px;
     border: 1px solid var(--qc);
+    outline: 1px solid var(--qt);
     background: linear-gradient(160deg, #ffffff, var(--qb));
   }
   .wk-qcard > b { color: var(--qt); }
@@ -211,12 +212,11 @@ ro-wiki-dialog {
   .wk-qcard small b { color: var(--ro-text); }
   .wk-qbar { height: 6px; border-radius: 3px; background: #0000000f; overflow: hidden; }
   .wk-qbar i { display: block; height: 100%; border-radius: 3px; background: var(--qc); }
-  .wk-qcard.r0 { --qc: #aab0c0; --qb: #eef0f5; --qt: #5d6680; }
-  .wk-qcard.r1 { --qc: #3cc25c; --qb: #ddf5e3; --qt: #22893d; }
-  .wk-qcard.r2 { --qc: #4a82e6; --qb: #dde8fb; --qt: #2a5fc4; }
-  .wk-qcard.r3 { --qc: #a050e0; --qb: #efe1fb; --qt: #7d33bd; }
-  .wk-qcard.r4 { --qc: #f08a20; --qb: #fde9d2; --qt: #c76a10; }
-  .wk-qcard.r5 { --qc: #e0394f; --qb: #fde0e4; --qt: #b8283c; }
+  .wk-qcard {
+    --qc: var(--quality-accent);
+    --qb: var(--quality-tint);
+    --qt: var(--quality-light-ink);
+  }
 
   /* Niveles y talentos 三欄卡與雙欄圖表（原作 z9） */
   .wk-trio {

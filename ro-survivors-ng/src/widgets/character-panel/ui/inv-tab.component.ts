@@ -33,7 +33,7 @@ import {
 } from '@entities/item';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective } from '@shared/ui';
+import { RoButtonDirective, RoQualityTooltipDirective } from '@shared/ui';
 import {
   canJobEquipItem,
   computeGearInstanceScore,
@@ -46,7 +46,7 @@ import { getSkill } from '@entities/skill';
 @Component({
   selector: 'ro-inv-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, TranslatePipe],
+  imports: [RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
   template: `
     <div class="browse-layout">
       <div class="inv-box inv-main">
@@ -112,7 +112,7 @@ import { getSkill } from '@entities/skill';
                   [class.active]="tierFilter() === t"
                   (click)="tierFilter.set(t)"
                 >
-                  T{{ t }}
+                  <span class="quality-name" [attr.data-quality]="t - 1">T{{ t }}</span>
                 </button>
               }
             </div>
@@ -145,6 +145,9 @@ import { getSkill } from '@entities/skill';
                   [class.sel]="selectedUid() === gear.uid"
                   [class.equipped]="isEquippedByCurrent(gear.uid)"
                   [attr.data-uid]="gear.uid"
+                  [attr.data-quality]="gear.quality ?? 0"
+                  [attr.aria-label]="displayName(gear)"
+                  [roQualityTooltip]="{ title: displayName(gear), quality: gear.quality ?? 0 }"
                   (click)="selectedUid.set(gear.uid); readGear.emit(gear.uid)"
                 >
                   @if (itemIcon(gear.itemId); as url) {
@@ -180,7 +183,7 @@ import { getSkill } from '@entities/skill';
             <span class="gs-pill">GS {{ scoreOf(gear) }}</span>
           </div>
           <div class="detail-meta">
-            Tier {{ tierOf(gear) }} · {{ baseStatsText(gear) }}
+            <span class="quality-name" [attr.data-quality]="tierOf(gear) - 1">Tier {{ tierOf(gear) }}</span> · {{ baseStatsText(gear) }}
           </div>
           @if (affixLines(gear); as lines) {
             <ul class="bonus-list">
@@ -339,6 +342,12 @@ import { getSkill } from '@entities/skill';
       font-size: 10px;
     }
 
+    .grid-cell[data-quality] {
+      border-color: var(--quality-accent);
+      box-shadow: inset 0 0 0 1px var(--quality-light-ink);
+      background: var(--quality-tint);
+    }
+
     .grid-cell img {
       width: 28px;
       height: 28px;
@@ -454,12 +463,7 @@ import { getSkill } from '@entities/skill';
       font-size: var(--fs-sm);
     }
 
-    .r0 { color: #39445e; }
-    .r1 { color: #1b8c62; }
-    .r2 { color: #2464a3; }
-    .r3 { color: #7c2fb3; }
-    .r4 { color: #c96c0e; }
-    .r5 { color: #c4232c; }
+    :is(.r0, .r1, .r2, .r3, .r4, .r5) { color: var(--quality-light-ink); }
 
     @media (max-width: 720px) {
       .browse-layout {

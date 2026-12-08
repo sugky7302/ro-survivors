@@ -37,9 +37,11 @@ export interface ToastItem {
   readonly tone: ToastTone;
 }
 
+/** 顯示名稱與提示內容。提供品質階時以共用品質色呈現名稱。 */
 export interface TooltipRequest {
   readonly text?: string;
   readonly title?: string;
+  readonly quality?: number;
   readonly template?: TemplateRef<unknown>;
   readonly templateContext?: Record<string, unknown>;
   readonly x: number;

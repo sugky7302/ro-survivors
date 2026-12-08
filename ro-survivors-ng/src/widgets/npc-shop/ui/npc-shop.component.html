@@ -64,7 +64,8 @@
             @for (tier of tierChips(); track tier.tier) {
               <button
                 type="button"
-                class="inv-chip"
+                class="inv-chip q-chip"
+                [attr.data-quality]="tier.tier - 1"
                 [class.active]="selectedTiers().has(tier.tier)"
                 [attr.aria-pressed]="selectedTiers().has(tier.tier)"
                 (click)="changeTier(tier.tier)"
@@ -81,7 +82,7 @@
               type="button"
               class="inv-chip q-chip"
               [class.active]="quality.allPicked"
-              [style.--q]="quality.color"
+              [attr.data-quality]="quality.index"
               [disabled]="quality.count === 0"
               (click)="toggleQuality(quality.index)"
             >
@@ -109,15 +110,10 @@
             <button
               type="button"
               class="item-cell shop-cell"
-              [class.q1]="row.quality === 1"
-              [class.q2]="row.quality === 2"
-              [class.q3]="row.quality === 3"
-              [class.q4]="row.quality === 4"
-              [class.q5]="row.quality === 5"
+              [attr.data-quality]="row.quality"
               [class.picked]="selectedGear().has(row.gear.uid)"
               [class.worn]="!!row.wornBy"
               [class.safe]="row.safe"
-              [style.--qc]="rarity(row.quality)"
               [attr.aria-pressed]="selectedGear().has(row.gear.uid)"
               [attr.title]="(row.item.name | itemName) + ' · ' + points(itemPrice(row.gear))"
               [attr.aria-label]="(row.item.name | itemName) + ' · ' + points(itemPrice(row.gear))"
@@ -137,6 +133,7 @@
               class="item-cell shop-cell"
               [class.picked]="pickedQty > 0"
               [attr.data-card]="row.id"
+              [attr.data-quality]="row.tier - 1"
               [attr.aria-label]="(row.name | itemName) + ' · ' + points(cardPrice(row.id))"
               [attr.title]="(row.name | itemName) + ' · ' + points(cardPrice(row.id))"
               (click)="cycleCard(row.id, row.count, row.name)"

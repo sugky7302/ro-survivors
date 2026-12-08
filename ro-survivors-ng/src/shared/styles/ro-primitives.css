@@ -328,24 +328,9 @@
   color: var(--danger);
 }
 
-.toast.tone-r1 {
-  color: var(--rarity-1);
-}
-
-.toast.tone-r2 {
-  color: var(--rarity-2);
-}
-
-.toast.tone-r3 {
-  color: var(--rarity-3);
-}
-
-.toast.tone-r4 {
-  color: var(--rarity-4);
-}
-
-.toast.tone-r5 {
-  color: var(--rarity-5);
+.toast:is(.tone-r0, .tone-r1, .tone-r2, .tone-r3, .tone-r4, .tone-r5) {
+  color: var(--quality-light-ink);
+  border-image-source: linear-gradient(90deg, transparent, var(--quality-accent), transparent);
 }
 
 /* 浮動提示 Tooltip */
@@ -362,6 +347,10 @@
   line-height: 1.45;
   color: var(--ro-text);
   pointer-events: none;
+}
+
+.tooltip.quality-tooltip {
+  z-index: 70;
 }
 
 .info-panel {

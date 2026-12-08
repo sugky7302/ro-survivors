@@ -43,12 +43,6 @@
   --outline: 0 1px 1px #000, 0 0 2px #000, 0 0 3px rgba(0, 0, 0, 0.8);
 
   /* 裝備品質色（r0 ~ r5，來源：soul_linker-JI7_ZzFw.js cm 陣列） */
-  --rarity-0: #6c7896;
-  --rarity-1: #2ba87c;
-  --rarity-2: #2f7abf;
-  --rarity-3: #a041df;
-  --rarity-4: #e07b1a;
-  --rarity-5: #e0363f;
 
   /* 圓角與動畫時長 */
   --radius-window: 12px;

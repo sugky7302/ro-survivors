@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective } from '@shared/ui';
+import { RoButtonDirective, RoQualityTooltipDirective } from '@shared/ui';
 import { RoWindowComponent } from '@shared/ui';
 import { pauseQuitAction, pauseQuitLabel } from '../model/pause-quit.rules';
 import {
@@ -16,7 +16,7 @@ export interface SummaryLootItemView {
   readonly icon: string;
   /** tooltip（已由頁面解析為顯示名稱）。 */
   readonly title: string;
-  /** 品質階（1..5，對應原作 `q1..q5` 邊框；卡片為 0，不加品質框）。 */
+  /** 0 為普通。沿用掉落物使用的品質，供外框與名稱提示共用。 */
   readonly quality: number;
 }
 
@@ -85,7 +85,7 @@ export interface PauseSummaryView {
 /** 暫停選單與結算畫面。 */
 @Component({
   selector: 'pause-summary',
-  imports: [TranslatePipe, RoWindowComponent, RoButtonDirective],
+  imports: [TranslatePipe, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (phase() === 'paused') {
@@ -155,7 +155,7 @@ export interface PauseSummaryView {
                     <div class="go-box-title"><span>{{ 'Botín obtenido' | translate }}</span></div>
                     <div class="go-items">
                       @for (item of s.lootItems; track $index) {
-                        <img [src]="item.icon" [title]="item.title" [class]="'q' + item.quality" alt="" />
+                        <img [src]="item.icon" [attr.aria-label]="item.title" [attr.data-quality]="item.quality" [roQualityTooltip]="item" tabindex="0" alt="" />
                       }
                     </div>
                   </section>
@@ -165,7 +165,7 @@ export interface PauseSummaryView {
                     <div class="go-box-title"><span>{{ 'Cartas obtenidas' | translate }}</span></div>
                     <div class="go-cards">
                       @for (card of s.lootCards; track $index) {
-                        <img class="cardimg" [src]="card.icon" [title]="card.title" alt="" />
+                        <img class="cardimg" [src]="card.icon" [attr.aria-label]="card.title" [attr.data-quality]="card.quality" [roQualityTooltip]="card" tabindex="0" alt="" />
                       }
                     </div>
                   </section>
@@ -178,7 +178,7 @@ export interface PauseSummaryView {
                 <div class="go-box-title"><span>{{ 'Objetos de partida' | translate }}</span></div>
                 <div class="go-items">
                   @for (item of s.runItems; track $index) {
-                    <img [src]="item.icon" [title]="item.title" [class]="'q' + item.quality" alt="" />
+                    <img [src]="item.icon" [attr.aria-label]="item.title" [attr.data-quality]="item.quality" [roQualityTooltip]="item" tabindex="0" alt="" />
                   }
                 </div>
               </section>
@@ -244,14 +244,13 @@ export interface PauseSummaryView {
       .go-items, .go-cards { overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
       .go-items { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 30px); grid-auto-columns: 30px; gap: 4px; }
       .go-items img { width: 30px; height: 30px; box-sizing: border-box; image-rendering: pixelated; border: 1px solid var(--ro-blue-1, #5b7fd4); border-radius: 7px; padding: 2px; background: linear-gradient(#f3f7ff, #d3e0f8); }
-      .go-items img.q1 { border-color: #3cc25c; background: linear-gradient(#f2fcf4, #d2f1da); }
-      .go-items img.q2 { border-color: #4a82e6; }
-      .go-items img.q3 { border-color: #a050e0; background: linear-gradient(#f9f2ff, #e6d5f8); }
-      .go-items img.q4 { border-color: #f08a20; background: linear-gradient(#fff7ec, #fde0bd); }
-      .go-items img.q5 { border-color: #e0394f; background: linear-gradient(#fff2f4, #fbd2d8); }
       .go-cards { display: flex; gap: 5px; }
-      .cardimg { width: 36px; height: 48px; padding: 0; border-color: #c95cc9; }
-      .go-cards img { flex: none; height: 64px; width: auto; aspect-ratio: 3 / 4; border-radius: 6px; border: 1px solid #c95cc9; box-sizing: border-box; }
+      .go-cards img { flex: none; height: 64px; width: auto; aspect-ratio: 3 / 4; border-radius: 6px; border: 1px solid; box-sizing: border-box; }
+      .go-items img[data-quality], .go-cards img[data-quality] {
+        border-color: var(--quality-accent);
+        box-shadow: inset 0 0 0 1px var(--quality-light-ink);
+        background: var(--quality-tint);
+      }
       .dps-list { padding: 0; display: flex; flex-direction: column; gap: 3px; }
       .dps-empty { color: var(--ro-muted, #6c7896); padding: 4px 2px; }
       .dps-row { position: relative; height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; border-radius: 6px; background: var(--ro-panel-2, #eaeff9); overflow: hidden; font-size: var(--fs-md); }

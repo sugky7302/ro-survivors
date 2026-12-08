@@ -1,0 +1,45 @@
+/* 品質原色。數值與 shared/lib/quality-colors 共用契約。 */
+:root {
+  --quality-poor: #9D9D9D;
+  --quality-common: #FFFFFF;
+  --quality-uncommon: #1EFF00;
+  --quality-rare: #0070DD;
+  --quality-epic: #A335EE;
+  --quality-legendary: #FF8000;
+  --quality-artifact: #E6CC80;
+  --quality-heirloom: #00CCFF;
+  --quality-accent: var(--quality-common);
+  --quality-light-surface: #f0f3fa;
+  --quality-dark-surface: #151c2d;
+}
+
+:where([data-quality='-1']) { --quality-accent: var(--quality-poor); }
+:where([data-quality='0'], .r0, .q0, .tone-r0) { --quality-accent: var(--quality-common); }
+:where([data-quality='1'], .r1, .q1, .tone-r1) { --quality-accent: var(--quality-uncommon); }
+:where([data-quality='2'], .r2, .q2, .tone-r2) { --quality-accent: var(--quality-rare); }
+:where([data-quality='3'], .r3, .q3, .tone-r3) { --quality-accent: var(--quality-epic); }
+:where([data-quality='4'], .r4, .q4, .tone-r4) { --quality-accent: var(--quality-legendary); }
+:where([data-quality='5'], .r5, .q5, .tone-r5) { --quality-accent: var(--quality-artifact); }
+:where([data-quality='6']) { --quality-accent: var(--quality-heirloom); }
+
+/* 保留品質原色供光暈、標籤底色及邊框使用。文字則依背景調整。 */
+:where([data-quality], .r0, .r1, .r2, .r3, .r4, .r5,
+  .q0, .q1, .q2, .q3, .q4, .q5, .tone-r0, .tone-r1, .tone-r2, .tone-r3, .tone-r4, .tone-r5) {
+  --quality-light-ink: color-mix(in srgb, var(--quality-accent) 34%, #101522);
+  --quality-dark-ink: color-mix(in srgb, var(--quality-accent) 54%, white);
+  --quality-tint: color-mix(in srgb, var(--quality-accent) 16%, var(--quality-light-surface));
+  --quality-on-accent: #000;
+}
+
+:where([data-quality='2'], [data-quality='3'], .r2, .r3, .q2, .q3, .tone-r2, .tone-r3) {
+  --quality-on-accent: #fff;
+}
+
+.quality-name { color: var(--quality-light-ink, var(--ro-text)); }
+.quality-dark-name { color: var(--quality-dark-ink, #fff); }
+
+.quality-badge {
+  background-color: var(--quality-accent);
+  color: var(--quality-on-accent, #000);
+  color: contrast-color(var(--quality-accent));
+}

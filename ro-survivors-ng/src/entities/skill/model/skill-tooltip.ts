@@ -10,9 +10,11 @@ export interface SkillTooltipRow {
 }
 
 /** 靜態或戰鬥中的技能提示。未指定的內容從技能目錄取得。 */
+/** 技能提示內容。局內道具可另外提供品質階供標題著色。 */
 export interface SkillTooltipData {
   readonly id: string;
   readonly nameKey?: string;
+  readonly quality?: number;
   readonly icon?: string;
   readonly level?: number;
   readonly type?: SkillType;

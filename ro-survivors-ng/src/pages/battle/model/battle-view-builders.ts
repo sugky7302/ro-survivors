@@ -34,6 +34,7 @@ import { monsterNameKey, type TranslationArgs } from '@shared/lib/i18n';
 import type { BossHudView, RunItemHudView } from '@widgets/battle-hud';
 import type { DropRevealItemView } from '@widgets/drop-reveal';
 import type { SummaryDpsView, SummaryLootItemView } from '@widgets/pause-summary';
+import { QUALITY_EPIC } from './battle-constants';
 
 import type {
   BattleEvent,
@@ -487,7 +488,7 @@ export function buildSummaryLootItems(
     items.push({
       icon: manifest ? (resolveManifestItemIconUrl(manifest, gear.itemId) ?? '') : '',
       title,
-      quality: Math.max(1, Math.min(5, (gear.quality ?? 0) + 1)),
+      quality: getRarityByIndex(gear.quality).index,
     });
   }
 
@@ -504,7 +505,7 @@ export function buildSummaryLootItems(
     cards.push({
       icon,
       title: lookupItemName(rawName, locale),
-      quality: 0,
+      quality: QUALITY_EPIC,
     });
   }
 
@@ -520,7 +521,7 @@ export function buildSummaryLootItems(
     items.push({
       icon: manifest ? (resolveManifestIconUrl(manifest, meta.icon) ?? '') : '',
       title: `${translate(meta.name)} (${translate(detail)})`,
-      quality: Math.max(1, Math.min(5, (parsed.quality ?? 0) + 1)),
+      quality: parsed.quality,
     });
   }
 
@@ -531,7 +532,7 @@ export function buildSummaryLootItems(
     items.push({
       icon: manifest ? (resolveManifestItemIconUrl(manifest, itemId) ?? '') : '',
       title: translate(nameKey),
-      quality: 3,
+      quality: 0,
     });
   }
 
@@ -541,7 +542,7 @@ export function buildSummaryLootItems(
     items.push({
       icon: manifest ? (resolveManifestItemIconUrl(manifest, eggId) ?? '') : '',
       title: lookupItemName(rawName, locale),
-      quality: 0,
+      quality: QUALITY_EPIC,
     });
   }
 

@@ -1,5 +1,6 @@
 /* 對照原作 #drop-reveal、.dr-stage、.dr-card 與 dr-in / dr-shine / dr-burst。 */
 .drop-reveal {
+  --q: var(--quality-accent);
   position: fixed;
   inset: 0;
   width: 100%;
@@ -11,7 +12,7 @@
   box-sizing: border-box;
   border: none;
   color: #fff;
-  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--q, #f2f2f2) 22%, #0e163499), #000000e0 70%);
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--q) 22%, #0e163499), #000000e0 70%);
   overflow-x: hidden;
   overflow-y: auto;
   cursor: pointer;
@@ -100,7 +101,7 @@
   margin: 4px 0 0;
   font-size: var(--fs-xl, 24px);
   font-weight: 900;
-  text-shadow: 0 2px 0 #0b1226, 0 0 12px var(--q);
+  text-shadow: 0 2px 0 #0b1226;
   animation: dr-pop .4s .6s both;
 }
 
@@ -110,7 +111,9 @@
   font-weight: 900;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--q);
+  background: var(--quality-dark-surface);
+  padding: 2px 8px;
+  border-radius: 8px;
   animation: dr-pop .4s .7s both;
 }
 
