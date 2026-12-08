@@ -7,8 +7,53 @@
   justify-content: center;
   overflow: hidden;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  /* 使用者回報（2026-12-08）：選卡時背景不要全黑，要看得到後面的戰鬥（約 0.45 不透明度）。 */
+}
+
+/* 背景遮罩：使用者回報（2026-12-08）選卡時不要全黑，要看得到後面的戰鬥（約 0.45 不透明度）；
+   選單跳出時由 0 淡入（約 180 ms）。 */
+#picker::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: radial-gradient(circle at 50% 45%, rgb(16 24 52 / 0.35), rgb(0 0 0 / 0.45) 72%);
+  animation: pk-fade-in var(--pk-fade-ms, 180ms) ease-out both;
+}
+
+/* 使用者 2026-12-08：選單出現動畫。標題區由 0.85 倍放大淡入，卡片再依序放大轉正，
+   全部只動 transform 與 opacity，維持 60 fps。 */
+@keyframes pk-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 標題區與卡片共用同一組 keyframes，起始縮放與旋轉用變數區分（標題 0.85、卡片 0.6）。 */
+@keyframes pk-in {
+  from { opacity: 0; transform: scale(var(--pk-from, .6)) rotate(var(--pk-rot, 0deg)); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+.pk-head,
+#lu-sockets {
+  --pk-from: .85;
+  animation: pk-in var(--pk-head-ms, 220ms) ease-out both;
+}
+
+.pk-slot {
+  animation: pk-in var(--pk-card-ms, 320ms) cubic-bezier(.34, 1.56, .64, 1) both;
+  animation-delay: calc(var(--pk-i, 0) * var(--pk-stagger-ms, 70ms));
+}
+
+/* 動畫期間卡片不接受點擊（誤觸防護），點擊與快捷鍵在 TS 另有一道檢查。 */
+#picker.pk-revealing .pk-card { pointer-events: none; }
+
+/* 減少動態效果：只保留 150 ms 淡入，不縮放也不旋轉。 */
+#picker.motion-reduced::before,
+#picker.motion-reduced .pk-head,
+#picker.motion-reduced #lu-sockets,
+#picker.motion-reduced .pk-slot {
+  animation: pk-fade-in var(--pk-fade-ms, 150ms) ease-out both;
+  animation-delay: 0s;
 }
 
 .pk-inner {
@@ -257,10 +302,8 @@
 
 .pk-act:disabled small { background: #9aa6c4; }
 
-/* 原作只有一層縮放：`#picker .pk-inner{zoom:var(--ui)}`（main-hOcO6pzu.css @81243），
-   `--ui` 由 tokens.css 的 `html:not(.touch)` 斷點提供（@41866）。
-   這裡原本又加了 `--pk-viewport-scale` 的 1.15/1.35/1.55/1.85 斷點，兩者相乘（1280×800 時 1.15×1.15=1.32），
-   卡片被放大約 15%，矮視窗就超出畫面下緣；因此移除這四條重複斷點。 */
+/* 縮放只留原作一層 `zoom: var(--ui)`（main-hOcO6pzu.css @81243）；原本再加的
+   `--pk-viewport-scale` 會與它相乘（1280×800 時 1.32），卡片過大而超出畫面下緣。 */
 
 @media (max-width: 720px) and (orientation: portrait) {
   #pk-title { font-size: 24px; }

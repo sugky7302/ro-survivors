@@ -800,6 +800,22 @@ async function captureAngularBattle(ngUrl, profile, savePath, screens) {
         await cdp.wait('level-up-picker .pk-card', { timeoutMs: 15_000, label: '[新版] 升級選卡' });
         await cdp.wait(300);
         await snap('28-battle-levelup');
+        // QA：用 Web Animations API 把出現動畫停在指定時間點，逐格截圖。
+        if (process.env.QA_PICKER_FRAMES) {
+          for (const ms of [0, 80, 160, 240, 400]) {
+            await cdp.evaluate((time) => {
+              for (const animation of document.getAnimations()) {
+                animation.pause();
+                animation.currentTime = time;
+              }
+            }, ms);
+            await cdp.wait(80);
+            await snap(`28-frame-${ms}`);
+          }
+          await cdp.evaluate(() => {
+            for (const animation of document.getAnimations()) animation.play();
+          });
+        }
         console.log(`  [NG   ${profile.id}] picker: ${JSON.stringify(await measurePicker(cdp))}`);
       });
     }

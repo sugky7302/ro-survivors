@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, OnDestroy, OnInit, output, signal,
+} from '@angular/core';
 import {
   RUN_LEVEL_CARD_CHOICES, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS,
 } from '@entities/character';
@@ -10,6 +12,16 @@ import { RoQualityTooltipDirective } from '@shared/ui';
 import { PICKER_SKILL_COPY } from '../model/picker-skill-copy';
 import type { PickerChoiceView, PickerView } from '../model/picker-view';
 
+/**
+ * 選單出現動畫（使用者 2026-12-08 的要求）。
+ * 卡片由 0.6 倍放大、依序轉正並淡入；動畫期間不接受點卡與 1–3 快捷鍵，避免誤觸。
+ */
+const CARD_ENTER_MS = 320;
+/** 卡片之間的出現間隔（毫秒）。 */
+const CARD_STAGGER_MS = 70;
+/** 開啟「減少動態效果」時只保留的淡入時間（毫秒）。 */
+const REDUCED_MOTION_MS = 150;
+
 /** 原作 ml、Gw 與 _b 的選卡呈現。所有選卡操作都交給戰鬥控制器。 */
 @Component({
   selector: 'level-up-picker',
@@ -19,9 +31,10 @@ import type { PickerChoiceView, PickerView } from '../model/picker-view';
   templateUrl: './level-up-picker.component.html',
   styleUrls: ['./level-up-picker.component.css', './level-up-picker-chest.css'],
 })
-export class LevelUpPickerComponent {
+export class LevelUpPickerComponent implements OnInit, OnDestroy {
   private readonly i18n = inject(TranslateService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private revealTimer?: ReturnType<typeof setTimeout>;
 
   readonly picker = input.required<PickerView>();
   readonly choose = output<number>();
@@ -33,6 +46,39 @@ export class LevelUpPickerComponent {
   readonly autoSelectSkills = output<void>();
   readonly autoSelectChests = output<void>();
   readonly deitySlot = output<void>();
+
+  /** 使用者開啟「減少動態效果」時，只做淡入、不縮放也不旋轉。 */
+  protected readonly reducedMotion =
+    this.host.nativeElement.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    === true;
+
+  /** 出現動畫還沒播完；期間點卡片與 1–3 快捷鍵都不會有反應。 */
+  protected readonly revealing = signal(true);
+
+  /** 卡片動畫時長與間隔，同時提供給 CSS 變數（`--pk-card-ms`、`--pk-stagger-ms`）。 */
+  protected readonly cardEnterMs = `${CARD_ENTER_MS}ms`;
+  protected readonly cardStaggerMs = `${CARD_STAGGER_MS}ms`;
+
+  /** 等最後一張卡播完才開放操作；減少動態效果時只需要等淡入。 */
+  ngOnInit(): void {
+    const cards = Math.max(1, this.picker().choices.length);
+    const totalMs = this.reducedMotion
+      ? REDUCED_MOTION_MS
+      : CARD_ENTER_MS + (cards - 1) * CARD_STAGGER_MS;
+    this.revealTimer = setTimeout(() => this.revealing.set(false), totalMs);
+  }
+
+  /** 選單被關掉時取消尚未到期的計時器。 */
+  ngOnDestroy(): void {
+    if (this.revealTimer !== undefined) clearTimeout(this.revealTimer);
+  }
+
+  /** 卡片出現前的起始旋轉：左邊 −8°、右邊 +8°，中間 −4°（只有一張時 −4°）。 */
+  protected cardRotate(index: number): string {
+    const last = this.cards().length - 1;
+    if (last <= 0 || (index !== 0 && index !== last)) return '-4deg';
+    return index === 0 ? '-8deg' : '8deg';
+  }
 
   protected readonly isLevelPicker = computed(() => {
     const source = this.picker().source;
@@ -123,14 +169,16 @@ export class LevelUpPickerComponent {
     if (this.showAutoChests()) this.autoSelectChests.emit();
   }
 
-  /** 點卡片或按數字鍵時送出選擇。 */
+  /** 點卡片或按數字鍵時送出選擇；出現動畫期間忽略，避免還沒看到卡片就誤選。 */
   protected pick(index: number): void {
+    if (this.revealing()) return;
     this.choose.emit(index);
   }
 
   /** 讓數字鍵啟動畫面上的選卡按鈕，沿用點擊音效和選取行為。 */
   protected onKeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (this.revealing()) return;
     if (!/^\d$/.test(event.key)) return;
     const index = Number(event.key) - 1;
     if (index < 0 || index >= RUN_LEVEL_CARD_CHOICES || !this.picker().choices[index]) return;

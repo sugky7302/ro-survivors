@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS } from '@entities/character';
 import { TranslateService } from '@shared/lib/i18n';
 import type { PickerView } from '../model/picker-view';
@@ -49,25 +49,44 @@ function chestPicker(): PickerView {
   };
 }
 
-async function openPicker(view: PickerView = picker()) {
+/**
+ * 建立選卡元件。
+ * @param view 選卡資料
+ * @param settle 是否先跑完出現動畫（false 時停在動畫期間，用來驗證誤觸防護）
+ */
+async function openPicker(view: PickerView = picker(), settle = true) {
   await TestBed.configureTestingModule({ imports: [LevelUpPickerComponent] }).compileComponents();
   await TestBed.inject(TranslateService).setLocale('zh-TW');
+  // 出現動畫以 setTimeout 計時，用假計時器讓測試能精確停在動畫期間或直接跳過。
+  vi.useFakeTimers();
   const fixture = TestBed.createComponent(LevelUpPickerComponent);
   fixture.componentRef.setInput('picker', view);
   fixture.detectChanges();
   const root: HTMLElement = fixture.nativeElement;
   const textOf = (selector: string) => root.querySelector(selector)?.textContent?.trim();
+  if (settle) finishReveal(fixture);
   return { fixture, root, textOf };
 }
 
+/** 讓出現動畫立刻播完，開放操作。 */
+function finishReveal(fixture: { detectChanges: () => void }): void {
+  vi.runAllTimers();
+  fixture.detectChanges();
+}
+
 describe('LevelUpPickerComponent', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
   it('以全畫面深色對話框呈現升級標題、當前等級與每級成長', async () => {
     const { root, textOf } = await openPicker();
     const dialog = root.querySelector<HTMLElement>('#picker[role="dialog"][aria-modal="true"]')!;
     expect(dialog.getAttribute('aria-labelledby')).toBe('pk-title');
     expect(getComputedStyle(dialog).position).toBe('fixed');
     expect(getComputedStyle(dialog).inset).toBe('0px');
-    expect(getComputedStyle(dialog).backgroundImage).toContain('radial-gradient');
+    expect(getComputedStyle(dialog, '::before').backgroundImage).toContain('radial-gradient');
     expect(textOf('#pk-title')).toBe('升級！');
     const damage = RUN_LEVEL_DAMAGE_PER_LEVEL * 100;
     const hp = RUN_LEVEL_HP_PER_LEVEL * 100;
@@ -294,10 +313,11 @@ describe('LevelUpPickerComponent', () => {
   it('寶箱共用全畫面遮罩，顯示實際費用並支援免費寶箱', async () => {
     const view = chestPicker();
     const { fixture, root, textOf } = await openPicker(view);
-    const overlay = getComputedStyle(root.querySelector<HTMLElement>('#picker')!);
+    const dialog = root.querySelector<HTMLElement>('#picker')!;
+    const overlay = getComputedStyle(dialog);
     expect(overlay.position).toBe('fixed');
     expect(overlay.inset).toBe('0px');
-    expect(overlay.backgroundImage).toContain('radial-gradient');
+    expect(getComputedStyle(dialog, '::before').backgroundImage).toContain('radial-gradient');
     expect(textOf('#pk-title')).toBe('寶箱');
     expect(textOf('#pk-sub')).toBe('選擇一件裝備 · −30 金幣');
     expect(root.querySelector('#pk-gain, #lu-sockets .skill-slot')).toBeNull();
@@ -420,5 +440,79 @@ describe('deitySlot 輸出（待選神祇格）', () => {
     locked.click();
     fixture.detectChanges();
     expect(emitted).toHaveLength(0);
+  });
+});
+
+describe('選單出現動畫（使用者 2026-12-08）', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('出現動畫：卡片依序由小放大並轉正，動畫期間擋下點卡與 1–3', async () => {
+    const view = picker();
+    const { fixture, root } = await openPicker(view, false);
+    const choose = vi.fn();
+    fixture.componentInstance.choose.subscribe(choose);
+    const dialog = root.querySelector<HTMLElement>('#picker')!;
+    expect(dialog.getAttribute('aria-busy')).toBe('true');
+    expect(dialog.classList.contains('pk-revealing')).toBe(true);
+
+    // 三張卡：左 −8°、中 −4°、右 +8°，依序 0/70/140 ms 出現，動畫 320 ms。
+    const slots = Array.from(root.querySelectorAll<HTMLElement>('.pk-slot'));
+    expect(slots.map((slot) => slot.style.getPropertyValue('--pk-rot'))).toEqual(['-8deg', '-4deg', '8deg']);
+    expect(slots.map((slot) => slot.style.getPropertyValue('--pk-i'))).toEqual(['0', '1', '2']);
+    const first = getComputedStyle(slots[0]);
+    expect(first.animationName).toContain('pk-in');
+    expect(first.animationDuration).toBe('0.32s');
+    expect(first.animationDelay).toBe('0s');
+    expect(getComputedStyle(slots[2]).animationDelay).toBe('0.14s');
+    expect(first.animationTimingFunction).toContain('cubic-bezier');
+
+    // 動畫期間：點卡片與按 1–3 都不會被選走。
+    root.querySelector<HTMLButtonElement>('.pk-card[data-index="0"]')!.click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '2' }));
+    expect(choose).not.toHaveBeenCalled();
+
+    // 最後一張播完（320 + 2×70 = 460 ms）就開放。
+    vi.advanceTimersByTime(459);
+    fixture.detectChanges();
+    expect(root.querySelector<HTMLElement>('#picker')!.classList.contains('pk-revealing')).toBe(true);
+    vi.advanceTimersByTime(1);
+    fixture.detectChanges();
+    expect(root.querySelector<HTMLElement>('#picker')!.getAttribute('aria-busy')).toBe('false');
+    root.querySelector<HTMLButtonElement>('.pk-card[data-index="0"]')!.click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '2' }));
+    expect(choose.mock.calls).toEqual([[0], [1]]);
+  });
+
+  it('減少動態效果時只做 150 ms 淡入，不縮放也不旋轉', async () => {
+    // 測試環境預設沒有 matchMedia，這裡模擬系統開啟「減少動態效果」。
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    }));
+
+    const { fixture, root } = await openPicker(picker(), false);
+    const dialog = root.querySelector<HTMLElement>('#picker')!;
+    expect(dialog.classList.contains('motion-reduced')).toBe(true);
+    const slot = root.querySelector<HTMLElement>('.pk-slot')!;
+    const style = getComputedStyle(slot);
+    expect(style.animationName).toContain('pk-fade-in');
+    expect(style.animationDuration).toBe('0.15s');
+    expect(style.animationDelay).toBe('0s');
+    // 只剩淡入：沒有 scale/rotate 的 transform（動畫不帶 transform，計算值維持 none 或單位矩陣）。
+    expect(['none', '', 'matrix(1, 0, 0, 1, 0, 0)'].includes(style.transform)).toBe(true);
+
+    vi.advanceTimersByTime(150);
+    fixture.detectChanges();
+    expect(dialog.classList.contains('pk-revealing')).toBe(false);
   });
 });

@@ -1,4 +1,15 @@
-<div id="picker" role="dialog" aria-modal="true" aria-labelledby="pk-title" [attr.aria-describedby]="subtitleKey() ? 'pk-sub' : null">
+<div
+  id="picker"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pk-title"
+  [attr.aria-describedby]="subtitleKey() ? 'pk-sub' : null"
+  [attr.aria-busy]="revealing()"
+  [class.motion-reduced]="reducedMotion"
+  [class.pk-revealing]="revealing()"
+  [style.--pk-card-ms]="cardEnterMs"
+  [style.--pk-stagger-ms]="cardStaggerMs"
+>
   <div class="pk-inner">
     <header class="pk-head">
       <h2 id="pk-title">{{ titleKey() | translate }}</h2>
@@ -75,7 +86,12 @@
       @for (card of cards(); track card.id; let index = $index) {
         @let showRerollCard = card.canReroll && perks.showReroll;
         @let showBanishUpgrade = card.canBanishUpgrade && perks.showBanish;
-        <div class="pk-slot" [attr.data-quality]="card.quality">
+        <div
+          class="pk-slot"
+          [attr.data-quality]="card.quality"
+          [style.--pk-i]="index"
+          [style.--pk-rot]="cardRotate(index)"
+        >
           <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index"
             [roQualityTooltip]="card.tooltip" [qualityTooltipTouchSelect]="true" (click)="pick(index)">
             <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
