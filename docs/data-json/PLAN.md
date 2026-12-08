@@ -1,5 +1,7 @@
 # 靜態資料改用 JSON 計畫
 
+> 2026-12-08 更新：語系檔的位置、key 格式與後備語系改依 `docs/i18n-keys/PLAN.md`：`public/locales/<語系>/translate.json`、多層結構、預設與後備語系為繁體中文。本文件中與此衝突的描述以 `docs/i18n-keys/PLAN.md` 為準。
+
 ## 1. 目標
 
 - 把 `ro-survivors-ng/src/**/model/data/*.ts` 的靜態資料改存成 JSON，讓資料和邏輯分開。
