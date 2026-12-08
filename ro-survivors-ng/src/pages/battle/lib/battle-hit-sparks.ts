@@ -1,0 +1,135 @@
+import * as THREE from 'three';
+
+import type { HitSpark } from './battle-hit-feedback';
+
+const MAX_ACTIVE_GROUPS = 144;
+const MAX_PARTICLES = MAX_ACTIVE_GROUPS * 10;
+
+interface SparkParticle {
+  readonly dx: number;
+  readonly dy: number;
+  readonly dz: number;
+}
+
+interface SparkGroup {
+  readonly hit: HitSpark;
+  readonly startedAtMs: number;
+  readonly lift: number;
+  readonly color: THREE.Color;
+  readonly particles: readonly SparkParticle[];
+}
+
+/** 使用單一加色粒子批次。達到上限時回收最舊的一組。 */
+export class BattleHitSparks {
+  private readonly groups: SparkGroup[] = [];
+  private readonly geometry = new THREE.BufferGeometry();
+  private readonly positions = this.attribute('position', 3);
+  private readonly colors = this.attribute('sparkColor', 3);
+  private readonly fades = this.attribute('sparkFade', 1);
+  private readonly material = new THREE.ShaderMaterial({
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    transparent: true,
+    vertexShader: `
+      attribute vec3 sparkColor;
+      attribute float sparkFade;
+      varying vec3 vColor;
+      varying float vFade;
+      void main() {
+        vColor = sparkColor;
+        vFade = sparkFade;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = 3.0 + 4.0 * sparkFade;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      varying float vFade;
+      void main() {
+        float edge = max(0.0, 1.0 - length(gl_PointCoord - vec2(0.5)) * 2.0);
+        gl_FragColor = vec4(vColor, edge * edge * vFade);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  private readonly points = new THREE.Points(this.geometry, this.material);
+  private nextGroup = 0;
+
+  constructor(layer: THREE.Object3D) {
+    this.points.name = 'battle-hit-sparks';
+    this.points.frustumCulled = false;
+    this.points.visible = false;
+    this.points.renderOrder = 10;
+    layer.add(this.points);
+  }
+
+  add(hit: HitSpark, ground: number, now: number): void {
+    if (this.groups.length === MAX_ACTIVE_GROUPS) this.groups.shift();
+    const rotation = this.nextGroup++ * 2.399963;
+    const particles = Array.from({ length: hit.count }, (_, index) => {
+      const angle = rotation + index * Math.PI * 2 / hit.count;
+      const distance = 16 + (index % 4) * 6;
+      return { dx: Math.cos(angle) * distance, dy: 10 + (index % 5) * 7, dz: Math.sin(angle) * distance };
+    });
+    this.groups.push({ hit, startedAtMs: now, lift: ground + 26, color: new THREE.Color(hit.color), particles });
+  }
+
+  update(now: number, opacity: number): void {
+    let count = 0;
+    let remainingGroups = 0;
+    for (const group of this.groups) {
+      const age = (now - group.startedAtMs) / group.hit.durationMs;
+      if (age >= 1) continue;
+      this.groups[remainingGroups++] = group;
+      if (opacity <= 0) continue;
+      const travel = 1 - (1 - age) ** 2;
+      const fade = (1 - age) ** 2 * opacity;
+      for (const particle of group.particles) {
+        this.positions.setXYZ(
+          count,
+          group.hit.x + particle.dx * travel,
+          group.lift + particle.dy * travel - 8 * age ** 2,
+          group.hit.y + particle.dz * travel,
+        );
+        this.colors.setXYZ(count, group.color.r, group.color.g, group.color.b);
+        this.fades.setX(count++, fade);
+      }
+    }
+    this.groups.length = remainingGroups;
+    this.geometry.setDrawRange(0, count);
+    this.points.visible = count > 0;
+    if (count === 0) return;
+    for (const attribute of [this.positions, this.colors, this.fades]) {
+      attribute.clearUpdateRanges();
+      attribute.addUpdateRange(0, count * attribute.itemSize);
+      attribute.needsUpdate = true;
+    }
+  }
+
+  dispose(): void {
+    this.groups.length = 0;
+    this.points.removeFromParent();
+    this.geometry.dispose();
+    this.material.dispose();
+  }
+
+  private attribute(name: string, size: number): THREE.BufferAttribute {
+    const attribute = new THREE.BufferAttribute(new Float32Array(MAX_PARTICLES * size), size);
+    attribute.setUsage(THREE.DynamicDrawUsage);
+    this.geometry.setAttribute(name, attribute);
+    return attribute;
+  }
+}
+
+/** 提亮貼圖的顏色，沿用原有的透明度及剪裁。 */
+export function monsterFlashUniform(material: THREE.MeshBasicMaterial): { value: number } {
+  const flash = { value: 0 };
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms['monsterHitFlash'] = flash;
+    shader.fragmentShader = 'uniform float monsterHitFlash;\n' + shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), monsterHitFlash);',
+    );
+  };
+  return flash;
+}

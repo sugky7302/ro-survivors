@@ -57,6 +57,7 @@ import { TranslatePipe, TranslateService, type Translator } from '@shared/lib/i1
 import { RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
+import { isDirectMonsterHit } from '../lib/battle-hit-feedback';
 import { hasPlayerImpact } from '../lib/player-hit-feedback';
 import { BattleInterpolation, interpolateCastle } from '../lib/battle-interpolation';
 import type { CastleSceneFrame } from '../model/story/castle-elite-fight';
@@ -1074,7 +1075,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       void this.battleSfx.playSfx('battle/player-impact.wav', { volume: 0.45, limit: 1 }).catch(() => undefined);
     }
     const pendingReveals: DropRevealItemView[] = [];
+    let criticalSounds = 0;
     for (const event of events) {
+      if (criticalSounds < 2 && isDirectMonsterHit(event) && event.crit) {
+        criticalSounds++;
+        void this.battleSfx.playSfx('battle/critical-impact.wav', { volume: 0.25, limit: 2 }).catch(() => undefined);
+      }
       if (event.type === 'monster_die') story?.defeated(event.defId, event);
       if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
       if (event.type === 'sfx' && this.manifest) {

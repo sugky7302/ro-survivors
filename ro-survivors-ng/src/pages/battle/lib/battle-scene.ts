@@ -35,6 +35,8 @@ import {
 } from '@shared/lib/assets';
 import { festivalRitualAreas } from '../model/festival-rare';
 import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite-fight';
+import { BattleHitFeedback, criticalNumberScale, type MonsterImpactPose } from './battle-hit-feedback';
+import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
 import { CastleEliteFightView } from './castle-elite-fight-view';
 import { KoboldDuelVisual } from './kobold-duel-visual';
 import { MageSkillVisuals } from './mage-skill-visuals';
@@ -179,6 +181,12 @@ export function monsterFrame(
   const frameIndex = Array.isArray(entry) ? (entry[0] ?? 0) : (entry ?? 0);
   const frame = data.frames[frameIndex];
   return frame ? spriteFrameRect(frame) : undefined;
+}
+
+function sameSpriteFrame(previous: SpriteFrameRect | undefined, current: SpriteFrameRect): boolean {
+  return previous?.x === current.x && previous.y === current.y
+    && previous.w === current.w && previous.h === current.h
+    && previous.originX === current.originX && previous.originY === current.originY;
 }
 
 /** 由戰鬥玩家速度或面向向量求八方向索引（原作 pU 方向表：0=南、2=西、4=北、6=東）。 */
@@ -341,6 +349,12 @@ type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'
   readonly fixedOpacity: boolean;
 };
 type BossFlightEvent = Extract<BattleEvent, { type: 'boss_bubble' | 'boss_ember' | 'boss_festival_projectile' }>;
+type MonsterBillboardView = {
+  readonly billboard: SpriteBillboard;
+  readonly flash: { value: number };
+  asset?: SpriteAsset;
+  frame?: SpriteFrameRect;
+};
 
 /**
  * 戰鬥 3D 場景：地圖、玩家紙娃娃、怪物、投射物、區域、掉落、紅圈預警、
@@ -358,13 +372,16 @@ export class BattleScene {
   private appearance: BattlePlayerAppearance | null = null;
   private lookKey = '';
   private lookRevision = 0;
-  private monsterBillboards = new Map<number, SpriteBillboard>();
+  private monsterBillboards = new Map<number, MonsterBillboardView>();
   private readonly monsterStatusSprites = new Map<number, { id: string; sprite: THREE.Sprite }>();
   private readonly monsterStatusTextures = new Map<string, THREE.CanvasTexture>();
   private monsterAssets = new Map<string, SpriteAsset>();
+  private readonly pendingMonsterAssets = new Map<string, Promise<SpriteAsset>>();
   private projectileMeshes = new Map<number, EffectMesh>();
   private zoneMeshes = new Map<number, EffectMesh>();
   private readonly fxLayer = new THREE.Group();
+  private readonly hitFeedback = new BattleHitFeedback();
+  private readonly hitSparks: BattleHitSparks;
   private readonly mageVisuals: MageSkillVisuals;
   private readonly effects = new Map<EffectMesh, EffectStyle>();
   private screenShake = DEFAULT_PREFERENCES.screenShake;
@@ -384,7 +401,7 @@ export class BattleScene {
   }>();
   private vendingAsset?: SpriteAsset;
   private vendingAssetLoad?: Promise<void>;
-  private damageSprites: THREE.Sprite[] = [];
+  private damageSprites: Array<{ sprite: THREE.Sprite; criticalAtMs?: number }> = [];
   /** 寵物發言泡泡（原作 JH.say 的 chat-bubble）。 */
   private speechSprites: Array<{
     sprite: THREE.Sprite;
@@ -411,13 +428,13 @@ export class BattleScene {
   private lastTime: number | null = null;
   private visualTimeMs?: number;
   private storyHurtUntil = 0;
+  private playerImpactAtMs = Number.NEGATIVE_INFINITY;
+  private readonly reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   private castleView?: CastleEliteFightView;
   private activeThemeId: string | null = null;
   private disposed = false;
   private inkVignette?: HTMLDivElement;
 
-  private playerImpactAtMs = Number.NEGATIVE_INFINITY;
-  private readonly reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly manifest: AssetManifest,
@@ -431,6 +448,7 @@ export class BattleScene {
     sun.position.set(400, 800, 300);
     this.world.sceneRef.add(sun);
     this.world.sceneRef.add(this.fxLayer);
+    this.hitSparks = new BattleHitSparks(this.world.sceneRef);
     this.mageVisuals = new MageSkillVisuals(
       this.fxLayer, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0, this.world.cameraRef,
     );
@@ -565,12 +583,19 @@ export class BattleScene {
     if (events.some((event) => event.type === 'fx' && event.fx === 'fx_high_orc_impact')) {
       this.storyHurtUntil = now + 300;
     }
+    if (hasPlayerImpact(events)) this.playerImpactAtMs = now;
     const visibleState = cinematicPlayer ? {
       ...state, player, storyActor: undefined, monsters: [], pickups: [], projectiles: [], zones: [], vendingMachines: [],
     } : state;
-    if (hasPlayerImpact(events)) this.playerImpactAtMs = now;
+    const reducedMotion = this.reducedMotion?.matches ?? false;
+    if (cinematicPlayer) this.hitFeedback.clear();
+    const sparks = this.hitFeedback.consume(visibleState, cinematicPlayer ? [] : events, timestamp, reducedMotion);
+    for (const spark of sparks) {
+      this.hitSparks.add(spark, this.terrain?.heightAt(spark.x, spark.y) ?? 0, timestamp);
+    }
+    this.hitSparks.update(timestamp, this.fxOpacity);
     this.renderPlayer(visibleState, ground, now);
-    this.renderMonsters(visibleState, now);
+    this.renderMonsters(visibleState, now, timestamp, reducedMotion);
     this.renderProjectiles(visibleState);
     const skillVisualDt = visibleState.phase === 'running' ? dtSec * 1000 : 0;
     this.mageVisuals.syncWalls(visibleState.zones, skillVisualDt, this.fxOpacity);
@@ -579,19 +604,27 @@ export class BattleScene {
     this.renderPickups(visibleState);
     this.renderTelegraphs(visibleState);
     if (castle) this.prepareCastleEliteFight();
-    this.renderEvents(events, visibleState);
+    this.renderEvents(events, visibleState, timestamp);
     this.castleView?.render(castle?.actors ?? [], this.world.cameraRef, this.fxOpacity, dtSec * 1000);
     this.updateBossFlights(deltaMs, state);
     this.updateRangedSprites(dtSec * 1000);
     this.mageVisuals.update(skillVisualDt, this.fxOpacity);
 
-    for (const sprite of this.damageSprites) {
+    for (const { sprite, criticalAtMs } of this.damageSprites) {
       sprite.position.z += 40 * dtSec;
-      const material = sprite.material as THREE.SpriteMaterial;
+      const material = sprite.material;
       material.opacity -= dtSec * 0.8;
-      if (material.opacity <= 0) this.world.sceneRef.remove(sprite);
+      if (criticalAtMs !== undefined) {
+        const scale = criticalNumberScale(timestamp - criticalAtMs, reducedMotion);
+        sprite.scale.set(48 * scale, 24 * scale, 1);
+      }
+      if (material.opacity <= 0) {
+        sprite.removeFromParent();
+        material.map?.dispose();
+        material.dispose();
+      }
     }
-    this.damageSprites = this.damageSprites.filter((s) => (s.material as THREE.SpriteMaterial).opacity > 0);
+    this.damageSprites = this.damageSprites.filter(({ sprite }) => sprite.material.opacity > 0);
 
     for (const speech of this.speechSprites) {
       speech.ageMs += dtSec * 1000;
@@ -773,6 +806,8 @@ export class BattleScene {
     this.disposed = true;
     this.castleView?.dispose();
     this.mageVisuals.dispose();
+    this.hitFeedback.clear();
+    this.hitSparks.dispose();
     for (const marker of this.storyMarkers) {
       marker.removeFromParent();
       marker.geometry.dispose();
@@ -780,7 +815,7 @@ export class BattleScene {
     }
     for (const billboard of this.playerLayers) billboard.dispose();
     this.petBillboard.dispose();
-    for (const billboard of this.monsterBillboards.values()) billboard.dispose();
+    for (const { billboard } of this.monsterBillboards.values()) billboard.dispose();
     for (const entry of this.monsterStatusSprites.values()) {
       this.world.sceneRef.remove(entry.sprite);
       entry.sprite.material.dispose();
@@ -808,7 +843,10 @@ export class BattleScene {
       speech.material.map?.dispose();
       speech.material.dispose();
     }
-    for (const sprite of this.damageSprites) sprite.material.dispose();
+    for (const { sprite } of this.damageSprites) {
+      sprite.material.map?.dispose();
+      sprite.material.dispose();
+    }
     for (const billboard of this.rangedSprites.keys()) billboard.dispose();
     this.rangedSprites.clear();
     for (const id of this.vendingViews.keys()) this.removeVending(id);
@@ -893,36 +931,37 @@ export class BattleScene {
   }
 
   private async ensureMonsterAsset(spriteId: string): Promise<SpriteAsset | undefined> {
-    const existing = this.monsterAssets.get(spriteId);
-    if (existing) return existing;
+    const cached = this.monsterAssets.get(spriteId);
+    if (cached) return cached;
+    const pending = this.pendingMonsterAssets.get(spriteId);
+    if (pending) return pending;
     const path = resolveManifestSpritePath(this.manifest, spriteId);
     if (!path) return undefined;
-    const asset = await loadSpriteAsset(path);
-    this.monsterAssets.set(spriteId, asset);
-    return asset;
+    const load = loadSpriteAsset(path).then((asset) => {
+      if (!this.disposed) this.monsterAssets.set(spriteId, asset);
+      return asset;
+    }).finally(() => this.pendingMonsterAssets.delete(spriteId));
+    this.pendingMonsterAssets.set(spriteId, load);
+    return load;
   }
 
-  private renderMonsters(state: BattleState, now: number): void {
+  private renderMonsters(state: BattleState, now: number, timestamp: number, reducedMotion: boolean): void {
     const seen = new Set<number>();
     const actors = state.storyActor ? [...state.monsters, state.storyActor] : state.monsters;
     for (const monster of actors) {
       seen.add(monster.id);
-      let billboard = this.monsterBillboards.get(monster.id);
-      if (!billboard) {
-        billboard = new SpriteBillboard(document.createElement('canvas'));
-        this.monsterBillboards.set(monster.id, billboard);
+      let view = this.monsterBillboards.get(monster.id);
+      if (!view) {
+        const billboard = new SpriteBillboard(document.createElement('canvas'));
+        billboard.object3d.visible = false;
+        view = { billboard, flash: monsterFlashUniform(billboard.object3d.material as THREE.MeshBasicMaterial) };
+        this.monsterBillboards.set(monster.id, view);
         this.world.sceneRef.add(billboard.object3d);
       }
-      void this.ensureMonsterAsset(monster.sprite).then((asset) => {
-        if (!asset || this.disposed) return;
-        const frame = monsterFrame(asset, monster, now);
-        if (!frame) return;
-        billboard!.setTexture(asset.image);
-        billboard!.setFrame(frame);
-        billboard!.object3d.visible = true;
-      });
-      const ground = this.terrain?.heightAt(monster.x, monster.y) ?? 0;
-      billboard.object3d.position.set(monster.x, ground + 2 + (monster.bossElevation ?? 0), monster.y);
+      const { billboard, flash } = view;
+      const impact = this.hitFeedback.pose(monster.id, timestamp, reducedMotion);
+      if (!impact?.stopped || !view.frame) this.updateMonsterBillboard(view, monster, state, now, impact);
+      flash.value = impact?.flash ? 1 : 0;
       const scale = monsterScale(monster);
       billboard.object3d.scale.setScalar(scale);
       billboard.faceCamera(this.world.cameraRef);
@@ -961,7 +1000,8 @@ export class BattleScene {
         }
         if (badge) {
           const headOffset = Math.max(38, monster.radius * 2.2) * scale;
-          badge.sprite.position.set(monster.x, ground + headOffset + (monster.bossElevation ?? 0), monster.y);
+          badge.sprite.position.copy(billboard.object3d.position);
+          badge.sprite.position.y += headOffset - 2;
         }
       } else {
         const existing = this.monsterStatusSprites.get(monster.id);
@@ -972,8 +1012,13 @@ export class BattleScene {
         }
       }
     }
-    for (const [id, billboard] of this.monsterBillboards) {
+    for (const [id, { billboard, flash }] of this.monsterBillboards) {
       if (!seen.has(id)) {
+        if (this.hitFeedback.retainsDefeated(id, timestamp, reducedMotion)) {
+          flash.value = 1;
+          billboard.faceCamera(this.world.cameraRef);
+          continue;
+        }
         this.world.sceneRef.remove(billboard.object3d);
         billboard.dispose();
         this.monsterBillboards.delete(id);
@@ -987,6 +1032,55 @@ export class BattleScene {
       }
     }
   }
+
+  private updateMonsterBillboard(
+    view: MonsterBillboardView,
+    monster: BattleMonsterState,
+    state: BattleState,
+    now: number,
+    impact?: MonsterImpactPose,
+  ): void {
+    const { billboard } = view;
+    const ground = this.terrain?.heightAt(monster.x, monster.y) ?? 0;
+    const lift = ground + 2 + (monster.bossElevation ?? 0);
+    const offset = impact?.recoilPixels ? this.monsterRecoilDistance(monster.x, lift, monster.y, impact) : 0;
+    billboard.object3d.position.set(
+      monster.x + offset * (impact?.directionX ?? 0),
+      lift,
+      monster.y + offset * (impact?.directionY ?? 0),
+    );
+    const asset = this.monsterAssets.get(monster.sprite);
+    if (!asset) {
+      if (!this.pendingMonsterAssets.has(monster.sprite)) {
+        void this.ensureMonsterAsset(monster.sprite).catch(() => undefined);
+      }
+      return;
+    }
+    const frame = monsterFrame(asset, monster, now);
+    if (!frame) return;
+    if (view.asset !== asset || !sameSpriteFrame(view.frame, frame)) {
+      billboard.setTexture(asset.image);
+      billboard.setFrame(frame);
+      view.frame = frame;
+      view.asset = asset;
+    }
+    billboard.object3d.visible = true;
+  }
+
+  /** 將畫面像素換算成沿受擊方向移動的世界距離。 */
+  private monsterRecoilDistance(x: number, y: number, z: number, impact: MonsterImpactPose): number {
+    const camera = this.world.cameraRef;
+    const start = this.projVec.set(x, y, z).project(camera);
+    const sx = start.x;
+    const sy = start.y;
+    const end = this.projVec.set(x + impact.directionX, y, z + impact.directionY).project(camera);
+    const pixelsPerUnit = Math.hypot(
+      (end.x - sx) * this.viewportWidth / 2,
+      (end.y - sy) * this.viewportHeight / 2,
+    );
+    return pixelsPerUnit > 0.001 ? impact.recoilPixels / pixelsPerUnit : 0;
+  }
+
 
   private renderProjectiles(state: BattleState): void {
     const seen = new Set<number>();
@@ -1387,10 +1481,11 @@ export class BattleScene {
     mesh.position.set(x, (this.terrain?.heightAt(x, y) ?? 0) + lift, y);
   }
 
-  private renderEvents(events: readonly BattleEvent[], state: BattleState): void {
+  private renderEvents(events: readonly BattleEvent[], state: BattleState, timestamp: number): void {
     for (const event of events) {
       if (event.type === 'damage' || event.type === 'heal') {
-        this.spawnDamageNumber(event.x, event.y, event.amount, damageNumberColor(event));
+        this.spawnDamageNumber(event.x, event.y, event.amount, damageNumberColor(event),
+          event.type === 'damage' && event.crit ? timestamp : undefined);
       } else if (event.type === 'fx') {
         this.mageVisuals.add(event, state.player);
         if (event.sprite) {
@@ -1546,7 +1641,7 @@ export class BattleScene {
     this.speechSprites.push({ sprite, material, ageMs: 0, durationMs, fadeMs, lift, monsterId: boss?.id });
   }
 
-  private spawnDamageNumber(x: number, y: number, amount: number, color: string): void {
+  private spawnDamageNumber(x: number, y: number, amount: number, color: string, criticalAtMs?: number): void {
     const canvas = document.createElement('canvas');
     canvas.width = 128;
     canvas.height = 64;
@@ -1567,7 +1662,7 @@ export class BattleScene {
     sprite.position.set(x, ground + 60, y);
     sprite.scale.set(48, 24, 1);
     this.world.sceneRef.add(sprite);
-    this.damageSprites.push(sprite);
+    this.damageSprites.push({ sprite, criticalAtMs });
   }
 
   private spawnStrEffect(x: number, y: number, strKey: string, radius: number): void {
