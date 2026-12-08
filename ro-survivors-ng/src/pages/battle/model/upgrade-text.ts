@@ -123,3 +123,25 @@ export function FU(
   const oldNumber = oldText.match(NUMBER_PATTERN)?.[0];
   return oldNumber ? newText.replace(NUMBER_PATTERN, (u) => `${oldNumber} → ${u}`) : newText;
 }
+
+/** 強化歷程中可合併的一筆記錄。 */
+export interface MergeableUpgrade {
+  readonly aspect: string;
+  readonly amount: number;
+  readonly effect?: string;
+}
+
+/**
+ * 將強化歷程中同一種加成的數值加總成一筆，依第一次出現的順序排列。
+ * 例如 +1 目標與 +2 目標合併為 +3 目標；`effect` 類強化依文字去除重複。
+ */
+export function mergeUpgradeHistory<T extends MergeableUpgrade>(history: readonly T[]): T[] {
+  const merged = new Map<string, T>();
+  for (const entry of history) {
+    const key = entry.aspect === 'effect' ? `effect:${entry.effect ?? ''}` : entry.aspect;
+    const previous = merged.get(key);
+    if (!previous) merged.set(key, entry);
+    else if (entry.aspect !== 'effect') merged.set(key, { ...previous, amount: previous.amount + entry.amount });
+  }
+  return [...merged.values()];
+}

@@ -114,7 +114,7 @@ import {
 import { DpsMeterComponent, buildDpsViewFromEntries, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
-import { zd } from '../model/upgrade-text';
+import { mergeUpgradeHistory, zd } from '../model/upgrade-text';
 import { pickerSkillEffects } from '../model/picker-effect-rows';
 import {
   BattlePhase,
@@ -1502,7 +1502,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
             id: slot.id, nameKey: spec?.name ?? slot.id, icon, level: slot.level, type: spec?.type,
             tags: getSkillTags(slot.id),
             rows: this.buildSkillTooltipRows(slot.id, player.stats.critChance, player.stats.doubleChance),
-            upgrades: slot.history.map((upgrade) => zd(
+            upgrades: mergeUpgradeHistory(slot.history).map((upgrade) => zd(
               { ...upgrade, text: upgrade.effect }, spec?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
               '', (key) => this.translate.translate(key), getSkillCountUnit(slot.id),
             )),
