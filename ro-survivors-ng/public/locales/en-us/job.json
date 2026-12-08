@@ -1,0 +1,94 @@
+{
+  "acolyte": {
+    "description": "Heals itself and punishes the undead.",
+    "name": "Acolyte"
+  },
+  "alchemist": {
+    "description": "Acids, fire bottles, plants and a homunculus.",
+    "name": "Alchemist"
+  },
+  "archer": {
+    "description": "Fast, shoots piercing arrows.",
+    "name": "Archer"
+  },
+  "assassin": {
+    "description": "Katars, poisons and strikes from the shadows.",
+    "name": "Assassin"
+  },
+  "bard": {
+    "description": "Songs and dances that empower you and bewilder the horde.",
+    "name": "Bard"
+  },
+  "blacksmith": {
+    "description": "A smith: stunning hammer blows and forged brute force.",
+    "name": "Blacksmith"
+  },
+  "crusader": {
+    "description": "A holy warrior on his Peco: shield, faith and blows of light.",
+    "name": "Crusader"
+  },
+  "gunslinger": {
+    "description": "Fan-shaped bullet bursts.",
+    "name": "Gunslinger"
+  },
+  "hunter": {
+    "description": "A hunter with a falcon and traps.",
+    "name": "Hunter"
+  },
+  "knight": {
+    "description": "A knight mounted on a Peco Peco: spears and two-handed swords with long reach.",
+    "name": "Knight"
+  },
+  "mage": {
+    "description": "Fragile but deadly at range.",
+    "name": "Mage"
+  },
+  "merchant": {
+    "description": "Devastating but slow zeny strikes.",
+    "name": "Merchant"
+  },
+  "monk": {
+    "description": "Fists, spirit spheres and combos all the way to Asura Strike.",
+    "name": "Monk"
+  },
+  "ninja": {
+    "description": "A rain of shurikens.",
+    "name": "Ninja"
+  },
+  "priest": {
+    "description": "Healing, blessings and exorcism.",
+    "name": "Priest"
+  },
+  "rogue": {
+    "description": "A rogue: stabs in the back, plunder and dirty tricks.",
+    "name": "Rogue"
+  },
+  "sage": {
+    "description": "Scholar of the elements: magic fields, earth and automatic spells.",
+    "name": "Sage"
+  },
+  "soulLinker": {
+    "description": "Spirit spells and Ka protections.",
+    "name": "Soul Linker"
+  },
+  "starGladiator": {
+    "description": "The power of the sun, the moon and the stars in every kick.",
+    "name": "Star Gladiator"
+  },
+  "swordsman": {
+    "description": "Lots of HP and armor. Powerful melee blows.",
+    "name": "Swordsman"
+  },
+  "taekwon": {
+    "description": "Spinning kicks that sweep the horde.",
+    "name": "Taekwon"
+  },
+  "thief": {
+    "description": "Very fast. Poisonous stabs.",
+    "name": "Thief"
+  },
+  "wizard": {
+    "description": "Magic of mass destruction: meteors, blizzards and storms.",
+    "name": "Wizard"
+  }
+}

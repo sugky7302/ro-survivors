@@ -13,6 +13,7 @@ const onlineModules = /^(?:@angular\/common\/http|axios|socket\.io-client|ws|ky|
 // 已逐一核對的動態素材載入點。新增動態請求時須核對 URL 的來源。
 const localFetches = new Map([
   // 與目前文件同源的 PWA 應用程式殼。
+  ['src/shared/lib/i18n/locale-catalog-loader.ts', ['fetch(url)']],
   ['src/shared/lib/pwa/worker-channel.ts', ['view.fetch(newURL("index.html",base))', 'view.fetch(url)']],
   // 素材索引、特效與音效載入器。
   ['src/shared/lib/assets/manifest-loader.ts', ['fetch(input)']],
@@ -31,6 +32,7 @@ const localFetches = new Map([
 ]);
 
 const localInitializers = new Map([
+  ['src/shared/lib/i18n/locale-catalog-loader.ts', ['url', '`locales/${localeFolders[locale]}/${file}`']],
   ['src/pages/battle/ui/battle.page.ts', ['mapUrl', 'resolveManifestMapUrl(manifest, mapId)']],
   ['src/shared/lib/assets/palette-swapper.ts', ['jsonUrl', 'resolveAssetUrl(normalizedPath, base)']],
   ['src/shared/lib/pwa/worker-channel.ts', ['url', 'newURL("sw.js",base)']],
@@ -108,7 +110,7 @@ export function inspectOfflineSource(sourceText, from) {
           const validOrigin = !url || !ts.isIdentifier(url) || url.text !== localName ||
             expressionKey(findInitializer(url), source) === expectedInitializer;
           if (index >= 0 && validOrigin) allowed.splice(index, 1);
-          else report(node, `fetch 必須載入 assets/ 或經核對的本機資源：${key}。`);
+          else report(node, `fetch 必須載入素材、語系檔或經核對的本機資源：${key}。`);
         }
       } else {
         report(node, 'fetch 必須直接呼叫，才能檢查目的地。');

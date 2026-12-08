@@ -1,0 +1,96 @@
+{
+  "global": [
+    "global.json"
+  ],
+  "app": [
+    "app/legacyA.json",
+    "app/legacyB.json",
+    "app/legacyC.json",
+    "app/legacyD.json",
+    "app/legacyE.json",
+    "app/legacyF.json",
+    "app/legacyG.json",
+    "app/legacyH.json",
+    "app/legacyI.json",
+    "app/legacyJ.json",
+    "app/legacyK.json",
+    "app/legacyL.json",
+    "app/legacyM.json",
+    "app/legacyN.json",
+    "app/legacyNumber.json",
+    "app/legacyO.json",
+    "app/legacyP.json",
+    "app/legacyQ.json",
+    "app/legacyR.json",
+    "app/legacyS.json",
+    "app/legacyT.json",
+    "app/legacyU.json",
+    "app/legacyV.json",
+    "app/legacyW.json",
+    "app/legacyY.json",
+    "app/legacyZ.json"
+  ],
+  "title": [
+    "title.json"
+  ],
+  "settings": [
+    "settings.json"
+  ],
+  "plaza": [
+    "plaza.json"
+  ],
+  "npc": [
+    "npc.json"
+  ],
+  "character": [
+    "character.json"
+  ],
+  "attribute": [
+    "attribute.json"
+  ],
+  "equipment": [
+    "equipment.json"
+  ],
+  "card": [
+    "card.json"
+  ],
+  "skill": [
+    "skill.json"
+  ],
+  "talent": [
+    "talent.json"
+  ],
+  "job": [
+    "job.json"
+  ],
+  "pet": [
+    "pet.json"
+  ],
+  "monster": [
+    "monster.json"
+  ],
+  "battle": [
+    "battle.json"
+  ],
+  "hud": [
+    "hud.json"
+  ],
+  "stage": [
+    "stage.json"
+  ],
+  "map": [
+    "map.json"
+  ],
+  "wiki": [
+    "wiki.json"
+  ],
+  "achievement": [
+    "achievement.json"
+  ],
+  "festival": [
+    "festival.json"
+  ],
+  "tower": [
+    "tower.json"
+  ]
+}

@@ -54,13 +54,14 @@ it('C6 卡片冊載入原作 110 張立繪路徑，詳細資料使用 assets/car
   ]);
 });
 
-it('卡片冊 8 種部位篩選顯示張數且停用空分類；插卡覆蓋層只列出相符且庫存大於 0 的卡片', () => {
+it('卡片冊 8 種部位篩選顯示張數且停用空分類；插卡覆蓋層只列出相符且庫存大於 0 的卡片', async () => {
   TestBed.configureTestingModule({
     providers: [
       { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
       { provide: AssetManifestService, useValue: { manifest: () => null } },
     ],
   });
+  await TestBed.inject(TranslateService).setLocale('es');
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
   const fixture = TestBed.createComponent(CardsTabComponent);
   const character = normalizeCharacter({

@@ -1,0 +1,121 @@
+{
+  "legacyA": {
+    "accesorios": "Acessórios",
+    "alSalirDelHuevoNeutral": "Ao sair do ovo (Neutro)"
+  },
+  "legacyB": {
+    "bloqueado": "Bloqueado",
+    "bonusDelPetM": "Bônus do mascote ×{m}"
+  },
+  "legacyC": {
+    "cuidadoraDePets": "Cuidadora de Mascotes"
+  },
+  "legacyE": {
+    "evolucionar": "Evoluir",
+    "evoluciones": "Evoluções"
+  },
+  "legacyH": {
+    "haNacidoPetLlevaloDesdeLaPestanaPetsDelPersona": "{pet} nasceu! Leve-o pela aba Mascotes do personagem."
+  },
+  "legacyI": {
+    "intimidad": "Intimidade"
+  },
+  "legacyL": {
+    "listoParaEvolucionar": "Pronto para evoluir!"
+  },
+  "legacyN": {
+    "necesitasAPet": "Você precisa de {pet}."
+  },
+  "legacyP": {
+    "petTieneQueEstarEnCordialNMin": "{pet} precisa estar em Cordial ({n}/{min}).",
+    "petTieneQueEstarEnLeal": "{pet} precisa estar em Leal.",
+    "petYaLlevaSuAcc": "{pet} já está usando o {acc}!",
+    "puestoBonusM": "Equipado: bônus ×{m}"
+  },
+  "legacyY": {
+    "yaLoTienes": "Você já tem."
+  },
+  "training": {
+    "categories": "Categorias de habilidades de mascote",
+    "crystal": {
+      "desc": "Prioriza os cristais de EXP e dobra o alcance de busca desses cristais.",
+      "name": "Guardião de cristais"
+    },
+    "damage": "Habilidade de mascote",
+    "dependent": "Reduza {skills} ao nível {rank} para reembolsar {name}.",
+    "effect": {
+      "damage": "Causa {value} de dano base a um inimigo próximo a cada {cooldown} segundos.",
+      "heal": "Recupera {value}% do seu HP máximo a cada {cooldown} segundos.",
+      "shield": "Concede a você um escudo equivalente a {value}% do seu HP máximo a cada {cooldown} segundos.",
+      "slow": "A cada {cooldown} segundos, reduz a velocidade de um inimigo próximo em {value}% por {duration} segundos.",
+      "speed": "A cada {cooldown} segundos, aumenta sua velocidade de movimento em {value}% por {duration} segundos."
+    },
+    "exclusive": "Reembolse todos os níveis de {name} para desbloquear esta habilidade.",
+    "gather": {
+      "desc": "Seu mascote traz cristais de EXP e Zeny próximos que estão fora do seu alcance de coleta. O alcance de coleta dele é um quarto do seu. Ele descansa 2 segundos após cada viagem.",
+      "name": "Coleta de cristais"
+    },
+    "gold": {
+      "desc": "Prioriza as moedas e traz 10% mais Zeny.",
+      "name": "Caçador de ouro"
+    },
+    "instinct": {
+      "desc": "Desbloqueia o nível 1 da habilidade exclusiva de cada mascote. Cada nível melhora o efeito e reduz a recarga em 2 segundos.",
+      "name": "Instinto do mascote"
+    },
+    "leash": {
+      "desc": "Cada nível aumenta o alcance de busca em 20%.",
+      "name": "Coleira longa"
+    },
+    "max": "Nível máximo",
+    "minus": "Reembolsar um nível de {name}",
+    "needPet": "Obtenha este mascote para melhorar a habilidade dele.",
+    "needZeny": "Faltam {n} Zeny para melhorar a habilidade.",
+    "paws": {
+      "desc": "Cada nível aumenta a velocidade de movimento em 20% e reduz o descanso em 0,2 segundo.",
+      "name": "Patas velozes"
+    },
+    "plus": "Melhorar {name}",
+    "prerequisite": "Desbloqueie {name} para melhorar esta habilidade.",
+    "rank": "Nível {n}/{max}",
+    "refund": "Reembolsa {n} Zeny",
+    "reset": "Redefinir habilidades",
+    "saved": "Treinamento do mascote salvo.",
+    "section": {
+      "gather": "Coleta",
+      "preference": "Instintos de coleta",
+      "signature": "Habilidades exclusivas"
+    },
+    "signature": {
+      "angeling": "Toque Angelical",
+      "babyDesertWolf": "Corrida do Lobinho",
+      "bonGun": "Selo da Tumba",
+      "catONineTail": "Garra Espectral",
+      "darkSnakeLord": "Olhar do Rei Serpente",
+      "dokebi": "Martelada de Brasas",
+      "drops": "Salto Ardente",
+      "familiar": "Eco do Crepúsculo",
+      "goblinLeader": "Sinal do Capitão",
+      "hyegun": "Proteção da Vigília",
+      "lunatic": "Salto do Coelho Lunar",
+      "mastering": "Favor do Rei Poring",
+      "moonlight": "Passos de Luar",
+      "munak": "Proteção do Talismã",
+      "nineTail": "Fogo da Raposa de Nove Caudas",
+      "petite": "Sopro do Filhote",
+      "picky": "Bicada do Pintinho",
+      "poisonSpore": "Esporos Venenosos",
+      "poporing": "Jato Ácido",
+      "poring": "Alívio Suave",
+      "rocker": "Serenata dos Campos",
+      "savageBabe": "Guarda do Javali",
+      "smokie": "Corrida Ligeira",
+      "sohee": "Armadilha da Água Lunar",
+      "spore": "Armadilha de Esporos",
+      "whisper": "Véu Fantasma",
+      "willow": "Ramos Enredantes"
+    },
+    "title": "Habilidades de mascote",
+    "zeny": "{n} Zeny"
+  }
+}

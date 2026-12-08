@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { checkI18nKeys } from './check-i18n-keys.mjs';
+import { domains, localeFolders } from './i18n-locales.mjs';
+
+/** 建立最小資料集，以實際檔案驗證架構檢查。 */
+function makeFixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ro-i18n-check-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  /** 將測試的樣板或語系檔放入對應目錄。 */
+  function write(relative, content) {
+    const filename = path.join(root, relative);
+    fs.mkdirSync(path.dirname(filename), { recursive: true });
+    fs.writeFileSync(filename, typeof content === 'string' ? content : JSON.stringify(content));
+  }
+  fs.mkdirSync(path.join(root, 'src'));
+  const layout = Object.fromEntries(domains.map((domain) => [domain, [domain + '.json']]));
+  layout.pet = ['pet/training.json'];
+  write('public/locales/index.json', layout);
+  for (const folder of Object.values(localeFolders)) {
+    for (const file of Object.values(layout).flat()) {
+      const keys = file === 'global.json' ? { newVersion: '新版' } : file === 'pet/training.json' ? { title: '寵物技' } : {};
+      write(`public/locales/${folder}/${file}`, keys);
+    }
+  }
+  return { root, write };
+}
+
+test('收集 Angular 與 TS 用到的多層 key，容許 K8 前的原文相容層', (t) => {
+  const { root, write } = makeFixture(t);
+  write('src/app/app.html', "{{ ('global.newVersion' | translate) }} {{ 'Versión nueva' | translate }}");
+  write('src/app/app.ts', "i18n.t('pet.training.title');");
+  assert.deepEqual(checkI18nKeys(root), { count: 2, warnings: [], errors: [] });
+  write('src/app/app.html', "{{ 'global.missingInHtml' | translate }}");
+  write('src/app/app.ts', "i18n.translate('pet.training.missingInTs');");
+  const { errors } = checkI18nKeys(root);
+  assert.deepEqual(errors.map(({ message }) => message).sort(), [
+    '繁中缺少 key global.missingInHtml。', '繁中缺少 key pet.training.missingInTs。',
+  ]);
+});
+
+test('繁中空值為錯誤，其他語系缺少子檔中的文字則列清單', (t) => {
+  const { root, write } = makeFixture(t);
+  write('public/locales/en-us/pet/training.json', {});
+  write('public/locales/zh-tw/global.json', { newVersion: '' });
+  const { errors, warnings } = checkI18nKeys(root);
+  assert.ok(errors.some(({ message }) => message.includes('翻譯為空 global.newVersion')));
+  assert.ok(warnings.some(({ file, message }) => file.endsWith('/en-us') && message.includes('pet.training.title')));
+});

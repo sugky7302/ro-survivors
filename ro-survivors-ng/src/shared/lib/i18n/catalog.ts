@@ -65,6 +65,15 @@ function lookupNumberTemplate(
   return undefined;
 }
 
+/** 代入有定義的參數並保留尚未提供的佔位符。 */
+export function formatTranslation(text: string, args?: TranslationArgs): string {
+  return args
+    ? text.replace(/\{([\p{L}\p{N}_]+)\}/gu, (placeholder, name: string) =>
+        Object.hasOwn(args, name) ? String(args[name]) : placeholder,
+      )
+    : text;
+}
+
 /** 建立即時查詢語系字典、詞彙及插值參數的翻譯函式。 */
 export function createTranslator(
   data: CatalogData,
@@ -83,11 +92,7 @@ export function createTranslator(
           lookupNumberTemplate([englishFallback], source, decimalComma) ??
           source,
       );
-    return args
-      ? text.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
-          Object.hasOwn(args, name) ? String(args[name]) : placeholder,
-        )
-      : text;
+    return formatTranslation(text, args);
   };
 }
 

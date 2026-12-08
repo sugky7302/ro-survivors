@@ -1,0 +1,500 @@
+{
+  "ancientMummy": {
+    "name": "エンシェントマミー"
+  },
+  "angeling": {
+    "name": "エンジェリング"
+  },
+  "argiope": {
+    "name": "アルギオペ"
+  },
+  "argiopeEgg": {
+    "name": "アルジオーペの卵嚢"
+  },
+  "argiopeSpawn": {
+    "name": "アルギオペ"
+  },
+  "argos": {
+    "name": "アルゴス"
+  },
+  "babyDesertWolf": {
+    "name": "子デザートウルフ"
+  },
+  "babyHatii": {
+    "name": "ハティーベベ"
+  },
+  "bacsojin": {
+    "name": "ホワイトレディ"
+  },
+  "baphomet": {
+    "name": "バフォメット"
+  },
+  "baphometJr": {
+    "name": "バフォメット.Jr"
+  },
+  "bigfoot": {
+    "name": "ビッグフット"
+  },
+  "bonGun": {
+    "name": "ボンゴン"
+  },
+  "catO": {
+    "name": "キャットオー"
+  },
+  "catONineTail": {
+    "name": "キャットナインテール"
+  },
+  "chonchon": {
+    "name": "チョンチョン"
+  },
+  "christmasGoblin": {
+    "name": "クリスマスゴブリン"
+  },
+  "chungE": {
+    "name": "チュンイー"
+  },
+  "coco": {
+    "name": "ココ"
+  },
+  "condor": {
+    "name": "コンドル"
+  },
+  "cookie": {
+    "name": "クッキー"
+  },
+  "cornutus": {
+    "name": "コルヌトゥス"
+  },
+  "cramp": {
+    "name": "クランプ"
+  },
+  "creamy": {
+    "name": "クリーミー"
+  },
+  "cruiser": {
+    "name": "クルーザー"
+  },
+  "dancingDragon": {
+    "name": "ダンシングドラゴン"
+  },
+  "darkSnakeLord": {
+    "name": "エビルスネークロード"
+  },
+  "deviace": {
+    "name": "デビアス"
+  },
+  "deviling": {
+    "name": "デビリング"
+  },
+  "dokebi": {
+    "name": "ドケビ"
+  },
+  "dragonFly": {
+    "name": "ドラゴンフライ"
+  },
+  "dragonTail": {
+    "name": "ドラゴンテール"
+  },
+  "drainliar": {
+    "name": "ドレインラー"
+  },
+  "drake": {
+    "name": "ドレイク"
+  },
+  "drops": {
+    "name": "ドロップス"
+  },
+  "eclipse": {
+    "name": "エクリプス"
+  },
+  "eddga": {
+    "name": "エドガ"
+  },
+  "elderWillow": {
+    "name": "エルダーウィロー"
+  },
+  "fabre": {
+    "name": "ファブル"
+  },
+  "familiar": {
+    "name": "ファミリアー"
+  },
+  "flora": {
+    "name": "フローラ"
+  },
+  "gazeti": {
+    "name": "ゲイズティ"
+  },
+  "gefArgiope": {
+    "name": "アルギオペ"
+  },
+  "gefDragonFly": {
+    "name": "ドラゴンフライ"
+  },
+  "ghostring": {
+    "name": "ゴーストリング"
+  },
+  "goblin": {
+    "name": "ゴブリン"
+  },
+  "goblin1": {
+    "name": "ゴブリン"
+  },
+  "goblin2": {
+    "name": "ゴブリン"
+  },
+  "goblin3": {
+    "name": "ゴブリン"
+  },
+  "goblin4": {
+    "name": "ゴブリン"
+  },
+  "goblin5": {
+    "name": "ゴブリン"
+  },
+  "goblinArcher": {
+    "name": "ゴブリンアーチャー"
+  },
+  "goblinKing": {
+    "name": "ゴブリンキング"
+  },
+  "goblinKingT": {
+    "name": "ゴブリンキング"
+  },
+  "goblinLeader": {
+    "name": "ゴブリンリーダー"
+  },
+  "goblinSteam": {
+    "name": "スチームゴブリン"
+  },
+  "goblinSteamrider": {
+    "name": "スチームゴブリン"
+  },
+  "goldenThiefBug": {
+    "name": "黄金蟲"
+  },
+  "greatestGeneral": {
+    "name": "大将軍"
+  },
+  "hatii": {
+    "name": "ハティー"
+  },
+  "highOrc": {
+    "name": "ハイオーク"
+  },
+  "hornet": {
+    "name": "ホーネット"
+  },
+  "horong": {
+    "name": "ホロン"
+  },
+  "hunterFly": {
+    "name": "ハンターフライ"
+  },
+  "hydra": {
+    "name": "ヒドラ"
+  },
+  "hyegun": {
+    "name": "ヒョンガン"
+  },
+  "iceTitan": {
+    "name": "アイスタイタン"
+  },
+  "inkSerpent": {
+    "name": "インクサーペント"
+  },
+  "inkSnake": {
+    "name": "インクサーペント"
+  },
+  "ironFist": {
+    "name": "アイアンフィスト"
+  },
+  "isis": {
+    "name": "イシス"
+  },
+  "kapha": {
+    "name": "カファ"
+  },
+  "killerMantis": {
+    "name": "キラーマンティス"
+  },
+  "kingDramoh": {
+    "name": "キングドラモ"
+  },
+  "kobold": {
+    "name": "コボルド"
+  },
+  "kobold2": {
+    "name": "コボルド"
+  },
+  "kobold3": {
+    "name": "コボルド"
+  },
+  "koboldArcher": {
+    "name": "コボルドアーチャー"
+  },
+  "koboldAxe": {
+    "name": "アックスコボルド"
+  },
+  "koboldBanner": {
+    "name": "コボルドの軍旗"
+  },
+  "koboldHammer": {
+    "name": "ハンマーコボルド"
+  },
+  "koboldLeader": {
+    "name": "コボルドリーダー"
+  },
+  "koboldMace": {
+    "name": "メイスコボルド"
+  },
+  "koboldRunner": {
+    "name": "コボルド"
+  },
+  "kraken": {
+    "name": "クラーケン"
+  },
+  "krakenLeg": {
+    "name": "クラーケンの足"
+  },
+  "kukre": {
+    "name": "ククレ"
+  },
+  "leafCat": {
+    "name": "リーフキャット"
+  },
+  "livePeachTree": {
+    "name": "ライブピーチツリー"
+  },
+  "lunatic": {
+    "name": "ルナティック"
+  },
+  "mandragora": {
+    "name": "マンドラゴラ"
+  },
+  "marina": {
+    "name": "マリナ"
+  },
+  "marineSphere": {
+    "name": "マリンスフィアー"
+  },
+  "marse": {
+    "name": "マルセ"
+  },
+  "mastering": {
+    "name": "マスタリング"
+  },
+  "matyr": {
+    "name": "マーター"
+  },
+  "merman": {
+    "name": "マーマン"
+  },
+  "mimic": {
+    "name": "ミミック"
+  },
+  "minorous": {
+    "name": "ミノタウロス"
+  },
+  "moonlight": {
+    "name": "月夜花"
+  },
+  "mummy": {
+    "name": "マミー"
+  },
+  "munak": {
+    "name": "ムナック"
+  },
+  "mystCase": {
+    "name": "ミストケース"
+  },
+  "nineTail": {
+    "name": "九尾狐"
+  },
+  "obeaune": {
+    "name": "オベアン"
+  },
+  "orcArcher": {
+    "name": "オークアーチャー"
+  },
+  "orcBaby": {
+    "name": "オークベイビー"
+  },
+  "orcHero": {
+    "name": "オークヒーロー"
+  },
+  "orcLady": {
+    "name": "オークレディ"
+  },
+  "orcSkeleton": {
+    "name": "オークスケルトン"
+  },
+  "orcWarrior": {
+    "name": "オークウォリアー"
+  },
+  "orcZombie": {
+    "name": "オークゾンビ"
+  },
+  "osiris": {
+    "name": "オシリス"
+  },
+  "pecoEgg": {
+    "name": "ペコペコの卵"
+  },
+  "penomena": {
+    "name": "ペノメナ"
+  },
+  "petite": {
+    "name": "プティット"
+  },
+  "petiteSky": {
+    "name": "プティット"
+  },
+  "phen": {
+    "name": "フェン"
+  },
+  "picky": {
+    "name": "ピッキ"
+  },
+  "pirateSkel": {
+    "name": "パイレーツスケル"
+  },
+  "plankton": {
+    "name": "プランクトン"
+  },
+  "poisonSpore": {
+    "name": "ポイズンスポア"
+  },
+  "poporing": {
+    "name": "ポポリン"
+  },
+  "poring": {
+    "name": "ポリン"
+  },
+  "pupa": {
+    "name": "さなぎ"
+  },
+  "riceCakeBoy": {
+    "name": "ライスケーキボーイ"
+  },
+  "rocker": {
+    "name": "ロッカー"
+  },
+  "rodaFrog": {
+    "name": "ロッダフロッグ"
+  },
+  "savageBabe": {
+    "name": "サベージベベ"
+  },
+  "sideWinder": {
+    "name": "サイドワインダー"
+  },
+  "siroma": {
+    "name": "シロマ"
+  },
+  "skelArcher": {
+    "name": "アーチャースケルトン"
+  },
+  "skelSoldier": {
+    "name": "ソルジャースケルトン"
+  },
+  "skeleton": {
+    "name": "スケルトン"
+  },
+  "skeletonGeneral": {
+    "name": "スケルトンジェネラル"
+  },
+  "smokie": {
+    "name": "スモーキー"
+  },
+  "snake": {
+    "name": "ボア"
+  },
+  "sohee": {
+    "name": "ソヒー"
+  },
+  "spore": {
+    "name": "スポア"
+  },
+  "springRabbit": {
+    "name": "スプリングラビット"
+  },
+  "stoneShooter": {
+    "name": "ストーンシューター"
+  },
+  "stormyKnight": {
+    "name": "ストームナイト"
+  },
+  "strouf": {
+    "name": "ストラフ"
+  },
+  "swordFish": {
+    "name": "ソードフィッシュ"
+  },
+  "t3Caster": {
+    "name": "シャーマニック・キャスター"
+  },
+  "t3Totem": {
+    "name": "シャーマニック・トーテム"
+  },
+  "tarou": {
+    "name": "タロウ"
+  },
+  "tarouBite": {
+    "name": "バイティングタロウ"
+  },
+  "tarouBurrow": {
+    "name": "バロウイングタロウ"
+  },
+  "tarouPlague": {
+    "name": "プレイグタロウ"
+  },
+  "thePaper": {
+    "name": "ザ・ペーパー"
+  },
+  "thiefBug": {
+    "name": "盗蟲"
+  },
+  "thiefBugEgg": {
+    "name": "盗蟲の卵"
+  },
+  "thiefBugFemale": {
+    "name": "雌盗蟲"
+  },
+  "toad": {
+    "name": "トード"
+  },
+  "vadon": {
+    "name": "バドン"
+  },
+  "vagabondWolf": {
+    "name": "ヴァガボンドウルフ"
+  },
+  "verit": {
+    "name": "ベリット"
+  },
+  "vocal": {
+    "name": "ボーカル"
+  },
+  "wanderer": {
+    "name": "ワンダラー"
+  },
+  "whisper": {
+    "name": "ウィスパー"
+  },
+  "willow": {
+    "name": "ウィロー"
+  },
+  "wolf": {
+    "name": "ウルフ"
+  },
+  "woodenGolem": {
+    "name": "ウドゥンゴーレム"
+  },
+  "wormTail": {
+    "name": "ワームテール"
+  },
+  "zombie": {
+    "name": "ゾンビ"
+  }
+}

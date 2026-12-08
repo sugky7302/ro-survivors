@@ -1,0 +1,1582 @@
+{
+  "984": {
+    "description": "精煉武器從 +8 至 +10",
+    "name": "神之金屬"
+  },
+  "985": {
+    "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
+    "name": "鋁"
+  },
+  "1010": {
+    "description": "精煉任何裝備從 +1 至 +4",
+    "name": "強化武器金屬-級數一"
+  },
+  "1011": {
+    "description": "精煉任何裝備從 +5 至 +7",
+    "name": "強化武器金屬-級數二"
+  },
+  "1101": {
+    "name": "Sword"
+  },
+  "1104": {
+    "name": "Falchion"
+  },
+  "1105": {
+    "name": "Falchion"
+  },
+  "1107": {
+    "name": "Blade"
+  },
+  "1108": {
+    "name": "Blade"
+  },
+  "1110": {
+    "name": "Rapier"
+  },
+  "1117": {
+    "name": "Katana"
+  },
+  "1118": {
+    "name": "Katana"
+  },
+  "1124": {
+    "name": "Orcish Sword"
+  },
+  "1125": {
+    "name": "Ring Pommel Saber"
+  },
+  "1126": {
+    "name": "Saber"
+  },
+  "1127": {
+    "name": "Saber"
+  },
+  "1128": {
+    "name": "Haedong Gum"
+  },
+  "1131": {
+    "name": "Ice Falchion"
+  },
+  "1133": {
+    "name": "Fire Brand"
+  },
+  "1135": {
+    "name": "Cutlus"
+  },
+  "1138": {
+    "name": "Mysteltainn"
+  },
+  "1152": {
+    "name": "Slayer"
+  },
+  "1158": {
+    "name": "Two-Handed Sword"
+  },
+  "1163": {
+    "name": "Claymore"
+  },
+  "1166": {
+    "name": "Dragon Slayer"
+  },
+  "1189": {
+    "name": "Krasnaya"
+  },
+  "1201": {
+    "name": "Knife"
+  },
+  "1202": {
+    "name": "Knife"
+  },
+  "1207": {
+    "name": "Main Gauche"
+  },
+  "1208": {
+    "name": "Main Gauche"
+  },
+  "1209": {
+    "name": "Main Gauche"
+  },
+  "1210": {
+    "name": "Dirk"
+  },
+  "1213": {
+    "name": "Dagger"
+  },
+  "1214": {
+    "name": "Dagger"
+  },
+  "1216": {
+    "name": "Stiletto"
+  },
+  "1217": {
+    "name": "Stiletto"
+  },
+  "1218": {
+    "name": "Stiletto"
+  },
+  "1219": {
+    "name": "Gladius"
+  },
+  "1220": {
+    "name": "Gladius"
+  },
+  "1221": {
+    "name": "Gladius"
+  },
+  "1222": {
+    "name": "Damascus"
+  },
+  "1228": {
+    "name": "Combat Knife"
+  },
+  "1234": {
+    "name": "Moonlight Sword"
+  },
+  "1250": {
+    "name": "Jur"
+  },
+  "1252": {
+    "name": "EQUIPMENT_CATALOG.1252.name\u0004Katar"
+  },
+  "1253": {
+    "name": "EQUIPMENT_CATALOG.1253.name\u0004Katar"
+  },
+  "1254": {
+    "name": "Jamadhar"
+  },
+  "1256": {
+    "name": "Katar of Cold Icicle"
+  },
+  "1258": {
+    "name": "Katar of Raging Blaze"
+  },
+  "1261": {
+    "name": "Infiltrator"
+  },
+  "1262": {
+    "name": "Loki's Nail"
+  },
+  "1265": {
+    "name": "Bloody Roar"
+  },
+  "1277": {
+    "name": "Katar of Raging Blaze"
+  },
+  "1301": {
+    "name": "Axe"
+  },
+  "1302": {
+    "name": "Axe"
+  },
+  "1304": {
+    "name": "Orcish Axe"
+  },
+  "1309": {
+    "name": "Orcish Axe"
+  },
+  "1351": {
+    "name": "Battle Axe"
+  },
+  "1352": {
+    "name": "Battle Axe"
+  },
+  "1355": {
+    "name": "Hammer"
+  },
+  "1370": {
+    "name": "Doom Slayer"
+  },
+  "1377": {
+    "name": "Hurricane Fury"
+  },
+  "1402": {
+    "name": "Javelin"
+  },
+  "1405": {
+    "name": "Spear"
+  },
+  "1407": {
+    "name": "Pike"
+  },
+  "1408": {
+    "name": "Pike"
+  },
+  "1409": {
+    "name": "Pike"
+  },
+  "1413": {
+    "name": "Gungnir"
+  },
+  "1416": {
+    "name": "Tjungkuletti"
+  },
+  "1452": {
+    "name": "Guisarme"
+  },
+  "1460": {
+    "name": "Trident"
+  },
+  "1461": {
+    "name": "Trident"
+  },
+  "1466": {
+    "name": "Crescent Scythe"
+  },
+  "1477": {
+    "name": "Spectral Spear"
+  },
+  "1479": {
+    "name": "Spectral Spear"
+  },
+  "1501": {
+    "name": "Club"
+  },
+  "1502": {
+    "name": "Club"
+  },
+  "1504": {
+    "name": "Mace"
+  },
+  "1505": {
+    "name": "Mace"
+  },
+  "1506": {
+    "name": "Mace"
+  },
+  "1508": {
+    "name": "Smasher"
+  },
+  "1511": {
+    "name": "Flail"
+  },
+  "1513": {
+    "name": "Morning Star"
+  },
+  "1517": {
+    "name": "Sword Mace"
+  },
+  "1518": {
+    "name": "Sword Mace"
+  },
+  "1519": {
+    "name": "Chain"
+  },
+  "1524": {
+    "name": "Golden Mace"
+  },
+  "1525": {
+    "name": "Long Mace"
+  },
+  "1528": {
+    "name": "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross"
+  },
+  "1530": {
+    "name": "Mjolnir"
+  },
+  "1550": {
+    "name": "Book"
+  },
+  "1553": {
+    "name": "Book of Billows"
+  },
+  "1555": {
+    "name": "Book of Blazing Sun"
+  },
+  "1557": {
+    "name": "Book of Apocalypse"
+  },
+  "1558": {
+    "name": "Girl's Diary"
+  },
+  "1601": {
+    "name": "Rod"
+  },
+  "1602": {
+    "name": "Rod"
+  },
+  "1604": {
+    "name": "Wand"
+  },
+  "1607": {
+    "name": "Staff"
+  },
+  "1610": {
+    "name": "Arc Wand"
+  },
+  "1612": {
+    "name": "Arc Wand"
+  },
+  "1613": {
+    "name": "Mighty Staff"
+  },
+  "1648": {
+    "name": "Staff of Bordeaux"
+  },
+  "1663": {
+    "name": "Staff of Bordeaux"
+  },
+  "1701": {
+    "name": "Bow"
+  },
+  "1702": {
+    "name": "Bow"
+  },
+  "1704": {
+    "name": "Composite Bow"
+  },
+  "1707": {
+    "name": "Great Bow"
+  },
+  "1708": {
+    "name": "Great Bow"
+  },
+  "1710": {
+    "name": "Cross Bow"
+  },
+  "1711": {
+    "name": "Cross Bow"
+  },
+  "1718": {
+    "name": "Hunter Bow"
+  },
+  "1722": {
+    "name": "Ballista"
+  },
+  "1724": {
+    "name": "Dragon Wing"
+  },
+  "1734": {
+    "name": "Orc Archer Bow"
+  },
+  "1801": {
+    "name": "Waghnak"
+  },
+  "1803": {
+    "name": "Knuckle Dusters"
+  },
+  "1805": {
+    "name": "Studded Knuckles"
+  },
+  "1806": {
+    "name": "Studded Knuckles"
+  },
+  "1809": {
+    "name": "Claw"
+  },
+  "1812": {
+    "name": "Finger"
+  },
+  "1813": {
+    "name": "Kaiser Knuckle"
+  },
+  "1901": {
+    "name": "Violin"
+  },
+  "1905": {
+    "name": "Lute"
+  },
+  "1909": {
+    "name": "Harp"
+  },
+  "1913": {
+    "name": "Electric Guitar"
+  },
+  "1950": {
+    "name": "Rope"
+  },
+  "1954": {
+    "name": "Wire Whip"
+  },
+  "1958": {
+    "name": "Tail Whip"
+  },
+  "1964": {
+    "name": "Chemeti Whip"
+  },
+  "2101": {
+    "name": "Guard"
+  },
+  "2102": {
+    "name": "Guard"
+  },
+  "2103": {
+    "name": "Buckler"
+  },
+  "2104": {
+    "name": "Buckler"
+  },
+  "2107": {
+    "name": "Mirror Shield"
+  },
+  "2108": {
+    "name": "Mirror Shield"
+  },
+  "2110": {
+    "name": "Holy Guard"
+  },
+  "2114": {
+    "name": "Stone Buckler"
+  },
+  "2115": {
+    "name": "Valkyrie Shield"
+  },
+  "2116": {
+    "name": "Angelic Guard"
+  },
+  "2124": {
+    "name": "Thorny Buckler"
+  },
+  "2201": {
+    "name": "Sunglasses"
+  },
+  "2205": {
+    "name": "Diver Goggles"
+  },
+  "2207": {
+    "name": "Fancy Flower"
+  },
+  "2209": {
+    "name": "Ribbon"
+  },
+  "2211": {
+    "name": "Bandana"
+  },
+  "2212": {
+    "name": "Eye Patch"
+  },
+  "2213": {
+    "name": "Kitty Band"
+  },
+  "2214": {
+    "name": "Bunny Band"
+  },
+  "2220": {
+    "name": "Hat"
+  },
+  "2221": {
+    "name": "Hat"
+  },
+  "2226": {
+    "name": "Cap"
+  },
+  "2227": {
+    "name": "Cap"
+  },
+  "2234": {
+    "name": "Tiara"
+  },
+  "2235": {
+    "name": "Crown"
+  },
+  "2244": {
+    "name": "Big Ribbon"
+  },
+  "2245": {
+    "name": "Sweet Gent"
+  },
+  "2246": {
+    "name": "Golden Gear"
+  },
+  "2247": {
+    "name": "Romantic Gent"
+  },
+  "2248": {
+    "name": "Western Grace"
+  },
+  "2250": {
+    "name": "Cute Ribbon"
+  },
+  "2251": {
+    "name": "Monk Hat"
+  },
+  "2252": {
+    "name": "Wizard Hat"
+  },
+  "2253": {
+    "name": "Sunflower"
+  },
+  "2254": {
+    "name": "Angel Wings"
+  },
+  "2255": {
+    "name": "Evil Wings"
+  },
+  "2256": {
+    "name": "Majestic Goat"
+  },
+  "2257": {
+    "name": "Unicorn Horn"
+  },
+  "2260": {
+    "name": "Mini Glasses"
+  },
+  "2262": {
+    "name": "Clown Nose"
+  },
+  "2263": {
+    "name": "Zorro Mask"
+  },
+  "2264": {
+    "name": "Munak Hat"
+  },
+  "2265": {
+    "name": "Gangster Mask"
+  },
+  "2268": {
+    "name": "Pipe"
+  },
+  "2272": {
+    "name": "Stop Post"
+  },
+  "2274": {
+    "name": "Ghost Bandana"
+  },
+  "2275": {
+    "name": "Red Bandana"
+  },
+  "2276": {
+    "name": "Eagle Eyes"
+  },
+  "2277": {
+    "name": "Nurse Cap"
+  },
+  "2280": {
+    "name": "Sakkat"
+  },
+  "2282": {
+    "name": "Halo"
+  },
+  "2285": {
+    "name": "Apple of Archer"
+  },
+  "2286": {
+    "name": "Elven Ears"
+  },
+  "2287": {
+    "name": "Pirate Bandana"
+  },
+  "2288": {
+    "name": "Mr. Scream"
+  },
+  "2289": {
+    "name": "Poo Poo Hat"
+  },
+  "2291": {
+    "name": "Butterfly Mask"
+  },
+  "2292": {
+    "name": "Welding Mask"
+  },
+  "2296": {
+    "name": "Binoculars"
+  },
+  "2297": {
+    "name": "Goblin Mask"
+  },
+  "2298": {
+    "name": "Green Feeler"
+  },
+  "2299": {
+    "name": "Orc Helm"
+  },
+  "2301": {
+    "name": "Cotton Shirt"
+  },
+  "2302": {
+    "name": "Cotton Shirt"
+  },
+  "2303": {
+    "name": "Jacket"
+  },
+  "2304": {
+    "name": "Jacket"
+  },
+  "2305": {
+    "name": "Adventurer's Suit"
+  },
+  "2306": {
+    "name": "Adventurer's Suit"
+  },
+  "2307": {
+    "name": "Mantle"
+  },
+  "2308": {
+    "name": "Mantle"
+  },
+  "2311": {
+    "name": "Mink Coat"
+  },
+  "2314": {
+    "name": "Chain Mail"
+  },
+  "2316": {
+    "name": "Full Plate"
+  },
+  "2320": {
+    "name": "Formal Suit"
+  },
+  "2321": {
+    "name": "Silk Robe"
+  },
+  "2322": {
+    "name": "Silk Robe"
+  },
+  "2323": {
+    "name": "Scapulare"
+  },
+  "2324": {
+    "name": "Scapulare"
+  },
+  "2328": {
+    "name": "Wooden Mail"
+  },
+  "2329": {
+    "name": "Wooden Mail"
+  },
+  "2330": {
+    "name": "Tights"
+  },
+  "2333": {
+    "name": "Silver Robe"
+  },
+  "2335": {
+    "name": "Thief Clothes"
+  },
+  "2336": {
+    "name": "Thief Clothes"
+  },
+  "2337": {
+    "name": "Ninja Suit"
+  },
+  "2353": {
+    "name": "Odin's Blessing"
+  },
+  "2355": {
+    "name": "Angelic Protection"
+  },
+  "2357": {
+    "name": "Valkyrie Armor"
+  },
+  "2359": {
+    "name": "Ninja Suit"
+  },
+  "2367": {
+    "name": "Sniping Suit"
+  },
+  "2399": {
+    "name": "Dragon Vest"
+  },
+  "2402": {
+    "name": "Sandals"
+  },
+  "2403": {
+    "name": "Shoes"
+  },
+  "2404": {
+    "name": "Shoes"
+  },
+  "2405": {
+    "name": "Boots"
+  },
+  "2406": {
+    "name": "Boots"
+  },
+  "2410": {
+    "name": "Sleipnir"
+  },
+  "2411": {
+    "name": "Greaves"
+  },
+  "2418": {
+    "name": "Vidar's Boots"
+  },
+  "2419": {
+    "name": "Goibne's Greaves"
+  },
+  "2420": {
+    "name": "Angel's Reincarnation"
+  },
+  "2424": {
+    "name": "Tidal Shoes"
+  },
+  "2502": {
+    "name": "Hood"
+  },
+  "2503": {
+    "name": "Muffler"
+  },
+  "2504": {
+    "name": "Muffler"
+  },
+  "2505": {
+    "name": "Manteau"
+  },
+  "2506": {
+    "name": "Manteau"
+  },
+  "2507": {
+    "name": "Cape of Ancient Lord"
+  },
+  "2509": {
+    "name": "Manteau of Survival"
+  },
+  "2511": {
+    "name": "Skeleton Manteau"
+  },
+  "2515": {
+    "name": "Eagle Wing"
+  },
+  "2526": {
+    "name": "Coat of Dragon Scale"
+  },
+  "2527": {
+    "name": "Dragon Breath"
+  },
+  "2553": {
+    "name": "Dragon Manteau"
+  },
+  "2603": {
+    "name": "Necklace"
+  },
+  "2604": {
+    "name": "Glove"
+  },
+  "2605": {
+    "name": "Brooch"
+  },
+  "2607": {
+    "name": "Clip"
+  },
+  "2608": {
+    "name": "Rosary"
+  },
+  "2609": {
+    "name": "Skull Ring"
+  },
+  "2610": {
+    "name": "Gold Ring"
+  },
+  "2614": {
+    "name": "Eye of Dullahan"
+  },
+  "2615": {
+    "name": "Safety Ring"
+  },
+  "2616": {
+    "name": "Critical Ring"
+  },
+  "2617": {
+    "name": "Celebrant's Mitten"
+  },
+  "2619": {
+    "name": "Bow Thimble"
+  },
+  "2620": {
+    "name": "Rogue's Treasure"
+  },
+  "2623": {
+    "name": "Necklace"
+  },
+  "2625": {
+    "name": "Brooch"
+  },
+  "2626": {
+    "name": "Rosary"
+  },
+  "2627": {
+    "name": "Belt"
+  },
+  "2629": {
+    "name": "Megingjord"
+  },
+  "2630": {
+    "name": "Brisingamen"
+  },
+  "2666": {
+    "name": "Lantern of Hope"
+  },
+  "2678": {
+    "name": "Ring of Flame Lord"
+  },
+  "2679": {
+    "name": "Ring of Resonance"
+  },
+  "2700": {
+    "name": "Red Silk Seal"
+  },
+  "2708": {
+    "name": "Chinese Handicraft"
+  },
+  "2715": {
+    "name": "Skull Ring"
+  },
+  "2986": {
+    "name": "Snake Ring"
+  },
+  "5008": {
+    "name": "Puppy Love"
+  },
+  "5010": {
+    "name": "Indian Fillet"
+  },
+  "5012": {
+    "name": "Ph.D Hat"
+  },
+  "5013": {
+    "name": "Lord Kaho's Horn"
+  },
+  "5017": {
+    "name": "Bone Helm"
+  },
+  "5019": {
+    "name": "Corsair"
+  },
+  "5035": {
+    "name": "Poring Hat"
+  },
+  "5038": {
+    "name": "Deviruchi Hat"
+  },
+  "5046": {
+    "name": "Bongun Hat"
+  },
+  "5087": {
+    "name": "Poker Face"
+  },
+  "5088": {
+    "name": "Surprised Mask"
+  },
+  "5089": {
+    "name": "Annoyed Mask"
+  },
+  "5090": {
+    "name": "Goblin Leader Mask"
+  },
+  "5113": {
+    "name": "Angry Snarl"
+  },
+  "5167": {
+    "name": "Munak Hat"
+  },
+  "7619": {
+    "description": "鐵匠已不再使用此礦石",
+    "name": "濃縮鋁"
+  },
+  "7620": {
+    "description": "鐵匠已不再使用此礦石",
+    "name": "濃縮神之金屬"
+  },
+  "13001": {
+    "name": "Dragon Killer"
+  },
+  "13006": {
+    "name": "Khukri"
+  },
+  "13007": {
+    "name": "Jitte"
+  },
+  "13011": {
+    "name": "EQUIPMENT_CATALOG.13011.name\u0004Asura"
+  },
+  "13030": {
+    "name": "Dragon Killer"
+  },
+  "13046": {
+    "name": "Krieg"
+  },
+  "13101": {
+    "name": "Six Shooter"
+  },
+  "13104": {
+    "name": "Garrison"
+  },
+  "13150": {
+    "name": "Branch"
+  },
+  "13151": {
+    "name": "Cyclone"
+  },
+  "13152": {
+    "name": "Cyclone"
+  },
+  "13156": {
+    "name": "Gate Keeper"
+  },
+  "13160": {
+    "name": "Destroyer"
+  },
+  "13301": {
+    "name": "Huuma Giant Wheel Shuriken"
+  },
+  "13303": {
+    "name": "Huuma Blaze Shuriken"
+  },
+  "13420": {
+    "name": "Red Lotus Sword"
+  },
+  "13435": {
+    "name": "Fire Brand"
+  },
+  "18677": {
+    "name": "Cherry Twig in Mouth"
+  },
+  "18713": {
+    "name": "Monkey Fur Hat"
+  },
+  "18725": {
+    "name": "Rabbit Knit Hat"
+  },
+  "18753": {
+    "name": "Rice Dumpling Hat"
+  },
+  "18893": {
+    "name": "Dragon Claw Helm"
+  },
+  "20813": {
+    "name": "Manteau of Survival"
+  },
+  "22847": {
+    "name": "Prontera Patrol Badge"
+  },
+  "28560": {
+    "name": "Yin Yang Talisman"
+  },
+  "acc1": {
+    "name": "Accesorio"
+  },
+  "acc2": {
+    "name": "Accesorio"
+  },
+  "ancientKingSCrown": {
+    "name": "Ancient King's Crown"
+  },
+  "angelringEgg": {
+    "name": "Angelring Egg"
+  },
+  "angelringHat": {
+    "name": "Angelring Hat"
+  },
+  "armor": {
+    "name": "Armadura"
+  },
+  "ascensionBlackDragon": {
+    "name": "Ascension Black Dragon"
+  },
+  "asura": {
+    "name": "Asura"
+  },
+  "awakeningPotion": {
+    "name": "Awakening Potion"
+  },
+  "ayothayaKingSHat": {
+    "name": "Ayothaya King's Hat"
+  },
+  "babyDesertWolfEgg": {
+    "name": "Baby Desert Wolf Egg"
+  },
+  "babyDragonHat": {
+    "name": "Baby Dragon Hat"
+  },
+  "backpack": {
+    "name": "Backpack"
+  },
+  "bacsojinDollHat": {
+    "name": "Bacsojin Doll Hat"
+  },
+  "bambooLeafHat": {
+    "name": "Bamboo Leaf Hat"
+  },
+  "barkShorts": {
+    "name": "Bark Shorts"
+  },
+  "beautifulBadges": {
+    "name": "Beautiful Badges"
+  },
+  "berserkPotion": {
+    "name": "Berserk Potion"
+  },
+  "blackBunnyBand": {
+    "name": "Black Bunny Band"
+  },
+  "blankScroll": {
+    "name": "Blank Scroll"
+  },
+  "blessingOfWater": {
+    "name": "Blessing of Water"
+  },
+  "bloodSavageEyepatch": {
+    "name": "Blood Savage Eyepatch"
+  },
+  "bloodSavageHelm": {
+    "name": "Blood Savage Helm"
+  },
+  "bloodSavageScarf": {
+    "name": "Blood Savage Scarf"
+  },
+  "blueGemstone": {
+    "name": "Blue Gemstone"
+  },
+  "bluePotion": {
+    "name": "Blue Potion"
+  },
+  "bongunEgg": {
+    "name": "Bongun Egg"
+  },
+  "bunnyEggShell": {
+    "name": "Bunny Egg Shell"
+  },
+  "catONineTailsEgg": {
+    "name": "Cat O Nine Tails Egg"
+  },
+  "coat": {
+    "name": "Coat"
+  },
+  "coif": {
+    "name": "Coif"
+  },
+  "concentrationPotion": {
+    "name": "Concentration Potion"
+  },
+  "cookedNineTailSTails": {
+    "name": "Cooked Nine Tail's Tails"
+  },
+  "copperDragonHelm": {
+    "name": "Copper Dragon Helm"
+  },
+  "costumeBabyPanda": {
+    "name": "Costume Baby Panda"
+  },
+  "costumeChicPeony": {
+    "name": "Costume Chic Peony"
+  },
+  "costumeCoiledupSnakeHat": {
+    "name": "Costume Coiledup Snake Hat"
+  },
+  "costumeDragonTurtleHat": {
+    "name": "Costume Dragon Turtle Hat"
+  },
+  "costumeDragonWarriorHat": {
+    "name": "Costume Dragon Warrior Hat"
+  },
+  "costumeFullBlossomSakuraHairpinBlue": {
+    "name": "Costume Full Blossom Sakura Hairpin (Blue)"
+  },
+  "costumeGramPeony": {
+    "name": "Costume Gram Peony"
+  },
+  "costumeHolyVeil": {
+    "name": "Costume Holy Veil"
+  },
+  "costumeImperialFeather": {
+    "name": "Costume Imperial Feather"
+  },
+  "costumeLittleAbyssDragon": {
+    "name": "Costume Little Abyss Dragon"
+  },
+  "costumeMetalDragonHelm": {
+    "name": "Costume Metal Dragon Helm"
+  },
+  "costumeMonkCrown": {
+    "name": "Costume Monk Crown"
+  },
+  "costumePeonyHairOrnament": {
+    "name": "Costume Peony Hair Ornament"
+  },
+  "costumePetalHood": {
+    "name": "Costume Petal Hood"
+  },
+  "costumePrettyWhiteBearEars": {
+    "name": "Costume Pretty White Bear Ears"
+  },
+  "costumeSignonPrincessWavePurple": {
+    "name": "Costume Signon Princess Wave (Purple)"
+  },
+  "costumeSnakeGodSCrystal": {
+    "name": "Costume Snake God's Crystal"
+  },
+  "crabNipperHat": {
+    "name": "Crab Nipper Hat"
+  },
+  "crownOfGoodAndEvilDragonKnight": {
+    "name": "Crown of Good and Evil(Dragon Knight)"
+  },
+  "devilringHat": {
+    "name": "Devilring Hat"
+  },
+  "dokkaebiEgg": {
+    "name": "Dokkaebi Egg"
+  },
+  "dragonBreathCocktail": {
+    "name": "Dragon Breath Cocktail"
+  },
+  "dragonFlyCard": {
+    "name": "Dragon Fly Card"
+  },
+  "dragonGeneralHelm": {
+    "name": "Dragon General Helm"
+  },
+  "dragonflyMonocle": {
+    "name": "Dragonfly Monocle"
+  },
+  "droopingNinetail": {
+    "name": "Drooping Ninetail"
+  },
+  "dropsEgg": {
+    "name": "Drops Egg"
+  },
+  "earring": {
+    "name": "Earring"
+  },
+  "elunium": {
+    "name": "Elunium"
+  },
+  "emveretarcon": {
+    "name": "Emveretarcon"
+  },
+  "enrichedElunium": {
+    "name": "Enriched Elunium"
+  },
+  "enrichedOridecon": {
+    "name": "Enriched Oridecon"
+  },
+  "evilSnakeLordHat": {
+    "name": "Evil Snake Lord Hat"
+  },
+  "familiarEgg": {
+    "name": "Familiar Egg"
+  },
+  "fireElementalConverter": {
+    "name": "Fire Elemental Converter"
+  },
+  "fishHeadHat": {
+    "name": "Fish Head Hat"
+  },
+  "flowerRing": {
+    "name": "Flower Ring"
+  },
+  "frogPrinceHat": {
+    "name": "Frog Prince Hat"
+  },
+  "garment": {
+    "name": "Capa"
+  },
+  "ghostShipCaptainSHat": {
+    "name": "Ghost Ship Captain's Hat"
+  },
+  "ghostringTallHat": {
+    "name": "Ghostring Tall Hat"
+  },
+  "glasses": {
+    "name": "Glasses"
+  },
+  "gleipnir": {
+    "name": "Gleipnir"
+  },
+  "goblinLeaderEgg": {
+    "name": "Goblin Leader Egg"
+  },
+  "goddessOfBlessing": {
+    "name": "Goddess of Blessing"
+  },
+  "goldDragonHelm": {
+    "name": "Gold Dragon Helm"
+  },
+  "goldenBell": {
+    "name": "Golden Bell"
+  },
+  "grandCross": {
+    "name": "Grand Cross"
+  },
+  "graveKeeperSSword": {
+    "name": "Grave Keeper's Sword"
+  },
+  "greenDragonOrb": {
+    "name": "Green Dragon Orb"
+  },
+  "greenJewelBag": {
+    "name": "Green Jewel Bag"
+  },
+  "greenLace": {
+    "name": "Green Lace"
+  },
+  "greenPetiteEgg": {
+    "name": "Green Petite Egg"
+  },
+  "greenPotion": {
+    "name": "Green Potion"
+  },
+  "hairband": {
+    "name": "Hairband"
+  },
+  "headLow": {
+    "name": "Cabeza (abajo)"
+  },
+  "headMid": {
+    "name": "Cabeza (medio)"
+  },
+  "headTop": {
+    "name": "Cabeza (arriba)"
+  },
+  "horseshoe": {
+    "name": "Horseshoe"
+  },
+  "hwergelmirSTonic": {
+    "name": "Hwergelmir's Tonic"
+  },
+  "hyegunEgg": {
+    "name": "Hyegun Egg"
+  },
+  "katar": {
+    "name": "Katar"
+  },
+  "kingSHat": {
+    "name": "King's Hat"
+  },
+  "legacyA": {
+    "alSubirAN": "Al subir a +{n}"
+  },
+  "legacyE": {
+    "elRefineHaFalladoWhatSeHaRoto": "El refine ha fallado: {what} se ha roto.",
+    "eligeLaPiezaQueQuieresRefinar": "Elige la pieza que quieres refinar."
+  },
+  "legacyH": {
+    "herreroHollgrehenn": "Herrero Hollgrehenn"
+  },
+  "legacyN": {
+    "nRefineConExito": "+{n}: ¡refine con éxito!",
+    "noTienesNadaQueSePuedaRefinar": "No tienes nada que se pueda refinar."
+  },
+  "legacyP": {
+    "pDeExitoSiFallaLaPiezaSeRompeYSePierdeJuntoCon": "{p}% de éxito. Si falla, la pieza se rompe y se pierde junto con sus cartas.",
+    "pDeExitoSiFallaWhatSeRompeYSePierdeConSusCarta": "{p}% de éxito. Si falla, {what} se rompe y se pierde con sus cartas. ¿Seguro?"
+  },
+  "legacyR": {
+    "refinar": "Refinar",
+    "refinarAN": "Refinar a +{n}"
+  },
+  "legacyS": {
+    "seguroHastaN": "Seguro hasta +{n}",
+    "seguroHastaNNoPuedeFallar": "Seguro hasta +{n}: no puede fallar."
+  },
+  "legacyT": {
+    "tambienSePierdenSusGemas": "También se pierden sus gemas."
+  },
+  "legacyY": {
+    "yaEstaAlMaximoN": "Ya está al máximo (+{n})."
+  },
+  "level10BlessingScroll": {
+    "name": "Level 10 Blessing Scroll"
+  },
+  "level10IncreaseAgilityScroll": {
+    "name": "Level 10 Increase Agility Scroll"
+  },
+  "level10WindWalkScroll": {
+    "name": "Level 10 Wind Walk Scroll"
+  },
+  "level3EarthSpikeScroll": {
+    "name": "Level 3 Earth Spike Scroll"
+  },
+  "level5AdrenalineRushScroll": {
+    "name": "Level 5 Adrenaline Rush Scroll"
+  },
+  "lokiSWhispers": {
+    "name": "Loki's Whispers"
+  },
+  "lunaticEgg": {
+    "name": "Lunatic Egg"
+  },
+  "lunaticHat": {
+    "name": "Lunatic Hat"
+  },
+  "maneaterFlowerHat": {
+    "name": "Maneater Flower Hat"
+  },
+  "mastelaFruit": {
+    "name": "Mastela Fruit"
+  },
+  "masteringEgg": {
+    "name": "Mastering Egg"
+  },
+  "megaResistPotion": {
+    "name": "Mega Resist Potion"
+  },
+  "miracleTonic": {
+    "name": "Miracle Tonic"
+  },
+  "mochi": {
+    "name": "Mochi"
+  },
+  "moonlightFlowerEgg": {
+    "name": "Moonlight Flower Egg"
+  },
+  "moonlightFlowerHat": {
+    "name": "Moonlight Flower Hat"
+  },
+  "morpheusSBandana": {
+    "name": "Morpheus's Bandana"
+  },
+  "mouseHat": {
+    "name": "Mouse Hat"
+  },
+  "munakEgg": {
+    "name": "Munak Egg"
+  },
+  "musicalNoteHeadband": {
+    "name": "Musical Note Headband"
+  },
+  "mythicalLionMask": {
+    "name": "Mythical Lion Mask"
+  },
+  "nineTailsEgg": {
+    "name": "Nine Tails Egg"
+  },
+  "octopusHat": {
+    "name": "Octopus Hat"
+  },
+  "octopusLegInMouth": {
+    "name": "Octopus Leg In Mouth"
+  },
+  "ofAgility": {
+    "name": "of Agility"
+  },
+  "ofDexterity": {
+    "name": "of Dexterity"
+  },
+  "ofIntelligence": {
+    "name": "of Intelligence"
+  },
+  "ofLuck": {
+    "name": "of Luck"
+  },
+  "ofStrength": {
+    "name": "of Strength"
+  },
+  "ofVitality": {
+    "name": "of Vitality"
+  },
+  "orangePotion": {
+    "name": "Orange Potion"
+  },
+  "orchidHairband": {
+    "name": "Orchid Hairband"
+  },
+  "oridecon": {
+    "name": "Oridecon"
+  },
+  "panacea": {
+    "name": "Panacea"
+  },
+  "petSoulRing": {
+    "name": "Pet Soul Ring"
+  },
+  "phracon": {
+    "name": "Phracon"
+  },
+  "pickyEgg": {
+    "name": "Picky Egg"
+  },
+  "pieceOfGreenCrystal": {
+    "name": "Piece of Green Crystal"
+  },
+  "poisonSporeEgg": {
+    "name": "Poison Spore Egg"
+  },
+  "poporingEgg": {
+    "name": "Poporing Egg"
+  },
+  "poringEgg": {
+    "name": "Poring Egg"
+  },
+  "punisher": {
+    "name": "Punisher"
+  },
+  "queenScarabaCrown": {
+    "name": "Queen Scaraba Crown"
+  },
+  "redCollarBell": {
+    "name": "Red Collar Bell"
+  },
+  "redCrystalFragment": {
+    "name": "Red Crystal Fragment"
+  },
+  "redDragonOrb": {
+    "name": "Red Dragon Orb"
+  },
+  "redPotion": {
+    "name": "Red Potion"
+  },
+  "redScarf": {
+    "name": "Red Scarf"
+  },
+  "redSlimPotion": {
+    "name": "Red Slim Potion"
+  },
+  "ring": {
+    "name": "Ring"
+  },
+  "ringOfDeath": {
+    "name": "Ring of Death"
+  },
+  "ro5thWeddingAnniversary": {
+    "name": "RO 5th Wedding Anniversary"
+  },
+  "rockerEgg": {
+    "name": "Rocker Egg"
+  },
+  "rockerGlasses": {
+    "name": "Rocker Glasses"
+  },
+  "romanticLeaf": {
+    "name": "Romantic Leaf"
+  },
+  "roseHairband": {
+    "name": "Rose Hairband"
+  },
+  "royalJelly": {
+    "name": "Royal Jelly"
+  },
+  "sacredRockShard": {
+    "name": "Sacred Rock Shard"
+  },
+  "savageBebeEgg": {
+    "name": "Savage Bebe Egg"
+  },
+  "sharkHat": {
+    "name": "Shark Hat"
+  },
+  "shield": {
+    "name": "Escudo"
+  },
+  "shoes": {
+    "name": "Calzado"
+  },
+  "silkRibbon": {
+    "name": "Silk Ribbon"
+  },
+  "silverDragonHelm": {
+    "name": "Silver Dragon Helm"
+  },
+  "silverDragonOrb": {
+    "name": "Silver Dragon Orb"
+  },
+  "silverRing": {
+    "name": "Silver Ring"
+  },
+  "silverTiara": {
+    "name": "Silver Tiara"
+  },
+  "sleepingCat": {
+    "name": "Sleeping Cat"
+  },
+  "smokieEgg": {
+    "name": "Smokie Egg"
+  },
+  "smokieLeaf": {
+    "name": "Smokie Leaf"
+  },
+  "soheeEgg": {
+    "name": "Sohee Egg"
+  },
+  "solidPeach": {
+    "name": "Solid Peach"
+  },
+  "speedPotion": {
+    "name": "Speed Potion"
+  },
+  "spiritOfHugin": {
+    "name": "Spirit of Hugin"
+  },
+  "spiritOfMunin": {
+    "name": "Spirit of Munin"
+  },
+  "sporeEgg": {
+    "name": "Spore Egg"
+  },
+  "steamedDesertScorpions": {
+    "name": "Steamed Desert Scorpions"
+  },
+  "steamedTongue": {
+    "name": "Steamed Tongue"
+  },
+  "stellarHairpin": {
+    "name": "Stellar Hairpin"
+  },
+  "stemInMouth": {
+    "name": "Stem in Mouth"
+  },
+  "stewOfImmortality": {
+    "name": "Stew of Immortality"
+  },
+  "strawHat": {
+    "name": "Straw Hat"
+  },
+  "tigerMask": {
+    "name": "Tiger Mask"
+  },
+  "tinyEggShell": {
+    "name": "Tiny Egg Shell"
+  },
+  "transparentHeadProtector": {
+    "name": "Transparent Head Protector"
+  },
+  "triplePoringHat": {
+    "name": "Triple Poring Hat"
+  },
+  "undeadElementalScroll": {
+    "name": "Undead Elemental Scroll"
+  },
+  "vaneHairpin": {
+    "name": "Vane Hairpin"
+  },
+  "wanderingWolfKingHelmet": {
+    "name": "Wandering Wolf King Helmet"
+  },
+  "weapon": {
+    "name": "Arma"
+  },
+  "weddingVeil": {
+    "name": "Wedding Veil"
+  },
+  "whisperEgg": {
+    "name": "Whisper Egg"
+  },
+  "whitePotion": {
+    "name": "White Potion"
+  },
+  "whiteSlimPotion": {
+    "name": "White Slim Potion"
+  },
+  "whiteSnakeHat": {
+    "name": "White Snake Hat"
+  },
+  "wickebineSBlackCatEars": {
+    "name": "Wickebine's Black Cat Ears"
+  },
+  "wig": {
+    "name": "Wig"
+  },
+  "willowEgg": {
+    "name": "Willow Egg"
+  },
+  "witchSTonic": {
+    "name": "Witch's Tonic"
+  },
+  "yaoJunHat": {
+    "name": "Yao Jun Hat"
+  },
+  "yellowCherryBlossomHat": {
+    "name": "Yellow Cherry Blossom Hat"
+  },
+  "yellowGemstone": {
+    "name": "Yellow Gemstone"
+  },
+  "yellowPotion": {
+    "name": "Yellow Potion"
+  },
+  "yellowSlimPotion": {
+    "name": "Yellow Slim Potion"
+  },
+  "yggdrasilBerry": {
+    "name": "Yggdrasil Berry"
+  }
+}

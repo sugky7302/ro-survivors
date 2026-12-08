@@ -1,0 +1,500 @@
+{
+  "ancientMummy": {
+    "name": "Múmia Anciã"
+  },
+  "angeling": {
+    "name": "Angeling"
+  },
+  "argiope": {
+    "name": "Argiope"
+  },
+  "argiopeEgg": {
+    "name": "Saco de ovos de Argiope"
+  },
+  "argiopeSpawn": {
+    "name": "Argiope"
+  },
+  "argos": {
+    "name": "Argos"
+  },
+  "babyDesertWolf": {
+    "name": "Filhote de Lobo do Deserto"
+  },
+  "babyHatii": {
+    "name": "Filhote de Hatii"
+  },
+  "bacsojin": {
+    "name": "White Lady"
+  },
+  "baphomet": {
+    "name": "Bafomé"
+  },
+  "baphometJr": {
+    "name": "Bafomé Jr."
+  },
+  "bigfoot": {
+    "name": "Pé-Grande"
+  },
+  "bonGun": {
+    "name": "Bongun"
+  },
+  "catO": {
+    "name": "Cat O"
+  },
+  "catONineTail": {
+    "name": "Gato de Nove Caudas"
+  },
+  "chonchon": {
+    "name": "Chonchon"
+  },
+  "christmasGoblin": {
+    "name": "Goblin Natalino"
+  },
+  "chungE": {
+    "name": "Chung E"
+  },
+  "coco": {
+    "name": "Coco"
+  },
+  "condor": {
+    "name": "Condor"
+  },
+  "cookie": {
+    "name": "Cookie"
+  },
+  "cornutus": {
+    "name": "Cornutus"
+  },
+  "cramp": {
+    "name": "Cãibra"
+  },
+  "creamy": {
+    "name": "Creamy"
+  },
+  "cruiser": {
+    "name": "Soldadinho de Chumbo"
+  },
+  "dancingDragon": {
+    "name": "Dragão Dançante"
+  },
+  "darkSnakeLord": {
+    "name": "Senhor Serpente Maligno"
+  },
+  "deviace": {
+    "name": "Deviace"
+  },
+  "deviling": {
+    "name": "Deviling"
+  },
+  "dokebi": {
+    "name": "Dokebi"
+  },
+  "dragonFly": {
+    "name": "Libélula"
+  },
+  "dragonTail": {
+    "name": "Lavadeira"
+  },
+  "drainliar": {
+    "name": "Drainliar"
+  },
+  "drake": {
+    "name": "Drake"
+  },
+  "drops": {
+    "name": "Drops"
+  },
+  "eclipse": {
+    "name": "Eclipse"
+  },
+  "eddga": {
+    "name": "Eddga"
+  },
+  "elderWillow": {
+    "name": "Salgueiro Ancião"
+  },
+  "fabre": {
+    "name": "Fabre"
+  },
+  "familiar": {
+    "name": "Familiar"
+  },
+  "flora": {
+    "name": "Flora"
+  },
+  "gazeti": {
+    "name": "Gazeti"
+  },
+  "gefArgiope": {
+    "name": "Argiope"
+  },
+  "gefDragonFly": {
+    "name": "Libélula"
+  },
+  "ghostring": {
+    "name": "Ghostring"
+  },
+  "goblin": {
+    "name": "Goblin"
+  },
+  "goblin1": {
+    "name": "Goblin"
+  },
+  "goblin2": {
+    "name": "Goblin"
+  },
+  "goblin3": {
+    "name": "Goblin"
+  },
+  "goblin4": {
+    "name": "Goblin"
+  },
+  "goblin5": {
+    "name": "Goblin"
+  },
+  "goblinArcher": {
+    "name": "Goblin Arqueiro"
+  },
+  "goblinKing": {
+    "name": "Rei Goblin"
+  },
+  "goblinKingT": {
+    "name": "Rei Goblin"
+  },
+  "goblinLeader": {
+    "name": "Líder Goblin"
+  },
+  "goblinSteam": {
+    "name": "Goblin Steamrider"
+  },
+  "goblinSteamrider": {
+    "name": "Goblin Steamrider"
+  },
+  "goldenThiefBug": {
+    "name": "Besouro-Ladrão Dourado"
+  },
+  "greatestGeneral": {
+    "name": "Guardião da Floresta"
+  },
+  "hatii": {
+    "name": "Hatii"
+  },
+  "highOrc": {
+    "name": "Grand Orc"
+  },
+  "hornet": {
+    "name": "Zangão"
+  },
+  "horong": {
+    "name": "Horong"
+  },
+  "hunterFly": {
+    "name": "Mosca Caçadora"
+  },
+  "hydra": {
+    "name": "Hidra"
+  },
+  "hyegun": {
+    "name": "Yao Jun"
+  },
+  "iceTitan": {
+    "name": "Titã de Gelo"
+  },
+  "inkSerpent": {
+    "name": "Serpente de Tinta"
+  },
+  "inkSnake": {
+    "name": "Serpente de Tinta"
+  },
+  "ironFist": {
+    "name": "Punho de Ferro"
+  },
+  "isis": {
+    "name": "Isis"
+  },
+  "kapha": {
+    "name": "Kapha"
+  },
+  "killerMantis": {
+    "name": "Louva-a-Deus Assassino"
+  },
+  "kingDramoh": {
+    "name": "Dramoh Rei"
+  },
+  "kobold": {
+    "name": "Kobold"
+  },
+  "kobold2": {
+    "name": "Kobold"
+  },
+  "kobold3": {
+    "name": "Kobold"
+  },
+  "koboldArcher": {
+    "name": "Kobold Arqueiro"
+  },
+  "koboldAxe": {
+    "name": "Kobold do Machado"
+  },
+  "koboldBanner": {
+    "name": "Estandarte Kobold"
+  },
+  "koboldHammer": {
+    "name": "Kobold do Martelo"
+  },
+  "koboldLeader": {
+    "name": "Líder Kobold"
+  },
+  "koboldMace": {
+    "name": "Kobold da Maça"
+  },
+  "koboldRunner": {
+    "name": "Kobold"
+  },
+  "kraken": {
+    "name": "Kraken"
+  },
+  "krakenLeg": {
+    "name": "Tentáculo do Kraken"
+  },
+  "kukre": {
+    "name": "Kukre"
+  },
+  "leafCat": {
+    "name": "Gato-Folha"
+  },
+  "livePeachTree": {
+    "name": "Pessegueiro Vivo"
+  },
+  "lunatic": {
+    "name": "Lunático"
+  },
+  "mandragora": {
+    "name": "Mandrágora"
+  },
+  "marina": {
+    "name": "Marina"
+  },
+  "marineSphere": {
+    "name": "Esfera Marinha"
+  },
+  "marse": {
+    "name": "Marse"
+  },
+  "mastering": {
+    "name": "Mastering"
+  },
+  "matyr": {
+    "name": "Matyr"
+  },
+  "merman": {
+    "name": "Tritão"
+  },
+  "mimic": {
+    "name": "Mimic"
+  },
+  "minorous": {
+    "name": "Minorous"
+  },
+  "moonlight": {
+    "name": "Flor do Luar"
+  },
+  "mummy": {
+    "name": "Múmia"
+  },
+  "munak": {
+    "name": "Munak"
+  },
+  "mystCase": {
+    "name": "Presente"
+  },
+  "nineTail": {
+    "name": "Nove Caudas"
+  },
+  "obeaune": {
+    "name": "Obeaune"
+  },
+  "orcArcher": {
+    "name": "Arqueiro Orc"
+  },
+  "orcBaby": {
+    "name": "Bebê Orc"
+  },
+  "orcHero": {
+    "name": "Orc Herói"
+  },
+  "orcLady": {
+    "name": "Senhora Orc"
+  },
+  "orcSkeleton": {
+    "name": "Orc Esqueleto"
+  },
+  "orcWarrior": {
+    "name": "Guerreiro Orc"
+  },
+  "orcZombie": {
+    "name": "Orc Zumbi"
+  },
+  "osiris": {
+    "name": "Osíris"
+  },
+  "pecoEgg": {
+    "name": "Ovo de PecoPeco"
+  },
+  "penomena": {
+    "name": "Penomena"
+  },
+  "petite": {
+    "name": "Petite"
+  },
+  "petiteSky": {
+    "name": "Petite"
+  },
+  "phen": {
+    "name": "Fen"
+  },
+  "picky": {
+    "name": "Picky"
+  },
+  "pirateSkel": {
+    "name": "Esqueleto Pirata"
+  },
+  "plankton": {
+    "name": "Plankton"
+  },
+  "poisonSpore": {
+    "name": "Esporo Venenoso"
+  },
+  "poporing": {
+    "name": "Poporing"
+  },
+  "poring": {
+    "name": "Poring"
+  },
+  "pupa": {
+    "name": "Pupa"
+  },
+  "riceCakeBoy": {
+    "name": "Menino Bolinho de Arroz"
+  },
+  "rocker": {
+    "name": "Rocker"
+  },
+  "rodaFrog": {
+    "name": "Sapo de Rodda"
+  },
+  "savageBabe": {
+    "name": "Bebê Selvagem"
+  },
+  "sideWinder": {
+    "name": "Jibóia"
+  },
+  "siroma": {
+    "name": "Siroma"
+  },
+  "skelArcher": {
+    "name": "Esqueleto Arqueiro"
+  },
+  "skelSoldier": {
+    "name": "Esqueleto Soldado"
+  },
+  "skeleton": {
+    "name": "Esqueleto"
+  },
+  "skeletonGeneral": {
+    "name": "Esqueleto General"
+  },
+  "smokie": {
+    "name": "Fumacento"
+  },
+  "snake": {
+    "name": "Jiboia"
+  },
+  "sohee": {
+    "name": "Sohee"
+  },
+  "spore": {
+    "name": "Esporo"
+  },
+  "springRabbit": {
+    "name": "Coelho da Primavera"
+  },
+  "stoneShooter": {
+    "name": "Atirador de Pedras"
+  },
+  "stormyKnight": {
+    "name": "Cavaleiro da Tempestade"
+  },
+  "strouf": {
+    "name": "Strouf"
+  },
+  "swordFish": {
+    "name": "Peixe-Espada"
+  },
+  "t3Caster": {
+    "name": "Conjurador Xamânico"
+  },
+  "t3Totem": {
+    "name": "Totem Xamânico"
+  },
+  "tarou": {
+    "name": "Tarou"
+  },
+  "tarouBite": {
+    "name": "Tarou Mordedor"
+  },
+  "tarouBurrow": {
+    "name": "Tarou Escavador"
+  },
+  "tarouPlague": {
+    "name": "Tarou Pestilento"
+  },
+  "thePaper": {
+    "name": "O Papel"
+  },
+  "thiefBug": {
+    "name": "Besouro-Ladrão"
+  },
+  "thiefBugEgg": {
+    "name": "Ovo de Besouro-Ladrão"
+  },
+  "thiefBugFemale": {
+    "name": "Besouro-Ladrão Fêmea"
+  },
+  "toad": {
+    "name": "Sapo-Cururu"
+  },
+  "vadon": {
+    "name": "Vadon"
+  },
+  "vagabondWolf": {
+    "name": "Lobo Errante"
+  },
+  "verit": {
+    "name": "Verit"
+  },
+  "vocal": {
+    "name": "Vocal"
+  },
+  "wanderer": {
+    "name": "Andarilho"
+  },
+  "whisper": {
+    "name": "Sussurro"
+  },
+  "willow": {
+    "name": "Salgueiro"
+  },
+  "wolf": {
+    "name": "Lobo"
+  },
+  "woodenGolem": {
+    "name": "Golem de Madeira"
+  },
+  "wormTail": {
+    "name": "Rabo-de-Verme"
+  },
+  "zombie": {
+    "name": "Zumbi"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "legacyA": {
+    "armaDeInicio": "初期武器",
+    "armero": "武器商人"
+  },
+  "legacyC": {
+    "cambiarPersonaje": "キャラクター変更",
+    "cobrasLoQueLlevabasBExpBExpBaseYBJobBExpDe": "獲得していたものを受け取ります：ベースEXP <b>+{exp}</b>、ジョブEXP <b>+{job}</b>、そして手に入れた戦利品。"
+  },
+  "legacyD": {
+    "dejasteUnaPartidaEnBStageBEnElMinutoBTBNvLv": "<b>{stage}</b>の<b>{t}</b>分目（Lv {lv}）でランを中断しています。そこから続けますか？",
+    "descartar": "破棄"
+  },
+  "legacyE": {
+    "entrandoEnProntera": "プロンテラに入っています…",
+    "espacio": "スペース"
+  },
+  "legacyH": {
+    "hasCompradoWhatPorPriceLoTienesEnElInventarioD": "{what}を{price}で購入しました。{who}のインベントリに入っています。",
+    "hasVendidoElArmaConLaQueEmpezasteTeHagoOtraIgu": "最初の武器を売ってしまいましたか？ {price}で{who}に同じものを作ってあげますよ。"
+  },
+  "legacyN": {
+    "noTengoNingunArmaQuePuedaLlevarWho": "{who}が使える武器はありません。"
+  },
+  "legacyP": {
+    "partidaAMedias": "中断したラン",
+    "plazaDeLaFuente": "噴水広場",
+    "prontera": "Prontera",
+    "puntosKafra": "カプラポイント"
+  },
+  "legacyT": {
+    "tienesN": "所持{n}"
+  }
+}

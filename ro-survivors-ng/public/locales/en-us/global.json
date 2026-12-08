@@ -1,0 +1,9 @@
+{
+  "later": "Later",
+  "legacyR": {
+    "roSurvivorsCom": "ro-survivors.com"
+  },
+  "newVersion": "New version",
+  "reload": "Reload",
+  "updateDescription": "There is a new version of the game. Reload the page to get it: it downloads on the title screen and you jump back in."
+}

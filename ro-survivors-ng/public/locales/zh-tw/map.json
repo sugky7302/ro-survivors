@@ -1,0 +1,59 @@
+{
+  "byalanField": {
+    "name": "byalan_field"
+  },
+  "endless": {
+    "name": "endless"
+  },
+  "festival": {
+    "name": "festival"
+  },
+  "gefFild08": {
+    "name": "gef_fild08"
+  },
+  "gefFild09Sur": {
+    "name": "gef_fild09_sur"
+  },
+  "geffenField": {
+    "name": "geffen_field"
+  },
+  "goblinCamp": {
+    "name": "goblin_camp"
+  },
+  "goblinPit": {
+    "name": "goblin_pit"
+  },
+  "payFild08": {
+    "name": "pay_fild08"
+  },
+  "payonCave": {
+    "name": "payon_cave"
+  },
+  "payonField": {
+    "name": "payon_field"
+  },
+  "prontera": {
+    "name": "prontera"
+  },
+  "pronteraField": {
+    "name": "prontera_field"
+  },
+  "pronteraPlaza": {
+    "name": "prontera_plaza"
+  },
+  "prtFild08": {
+    "name": "prt_fild08"
+  },
+  "prtSewer": {
+    "name": "prt_sewer"
+  },
+  "prtThrone": {
+    "name": "prt_throne"
+  },
+  "sunken": {
+    "name": "sunken"
+  },
+  "sunkenDeck": {
+    "name": "sunken_deck"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "byalan": {
+    "name": "バイラン島",
+    "place": "イズルードダンジョン"
+  },
+  "endless": {
+    "name": "エンドレスタワー"
+  },
+  "geffen": {
+    "name": "ゲフェンフィールド",
+    "place": "ゲフェン近郊"
+  },
+  "goblinCamp": {
+    "name": "ゴブリンの野営地",
+    "place": "ゲフェンの森"
+  },
+  "goblinThrone": {
+    "name": "ゴブリンの玉座",
+    "place": "ゲフェンの山"
+  },
+  "legacyA": {
+    "aDistancia": "遠距離",
+    "aunPorDescubrir": "未発見"
+  },
+  "legacyB": {
+    "botinDeLosJefes": "ボスの戦利品"
+  },
+  "legacyD": {
+    "dano": "ダメージ",
+    "debilA": "弱点"
+  },
+  "legacyE": {
+    "exp": "EXP",
+    "expediciones": "遠征"
+  },
+  "legacyG": {
+    "gearscoreMinTienesGs": "ギアスコア{min}（現在{gs}）"
+  },
+  "legacyH": {
+    "historia": "ストーリー",
+    "hp": "HP"
+  },
+  "legacyJ": {
+    "jobLvNTienesLv": "ジョブLv {n}（現在{lv}）"
+  },
+  "legacyN": {
+    "nadaDeEquipoNiCarta": "装備・カードなし。",
+    "noSeMueve": "移動しない",
+    "nuevo": "NEW!"
+  },
+  "legacyR": {
+    "requisitos": "条件",
+    "resiste": "耐性"
+  },
+  "legacyS": {
+    "saltarHistoria": "ストーリーをスキップ",
+    "superaLaHistoria": "ストーリーをクリア"
+  },
+  "legacyV": {
+    "venceAMvp": "{mvp}を倒す"
+  },
+  "louyang": {
+    "name": "灯籠祭り",
+    "place": "龍之城"
+  },
+  "maze": {
+    "description": "迷宮の森の奥へ進み、バフォメットを倒そう。",
+    "name": "迷宮の森",
+    "place": "プロンテラ北部"
+  },
+  "mvpArena": {
+    "name": "Ms008の挑戦"
+  },
+  "orcVillage": {
+    "description": "オーク村を突き進み、オークヒーローを倒そう。",
+    "name": "オーク村",
+    "place": "ゲフェン東部"
+  },
+  "payon": {
+    "name": "フェイヨンの森",
+    "place": "フェイヨン近郊"
+  },
+  "payonCave": {
+    "name": "フェイヨン洞窟",
+    "place": "フェイヨンの山の下"
+  },
+  "prontera": {
+    "name": "プロンテラフィールド",
+    "place": "プロンテラの南"
+  },
+  "prtCastle": {
+    "name": "プロンテラ城",
+    "place": "玉座の間"
+  },
+  "pyramid": {
+    "name": "モロクのピラミッド",
+    "place": "モロク砂漠"
+  },
+  "sewer": {
+    "name": "プロンテラ地下水路",
+    "place": "プロンテラの街の下"
+  },
+  "sunken": {
+    "name": "沈没船",
+    "place": "アルベルタの海岸"
+  },
+  "sunkenStory": {
+    "name": "Barco hundido (historia)"
+  },
+  "toyFactory": {
+    "description": "ルティエを抜け、ハティーとストームナイトを倒そう。",
+    "name": "おもちゃ工場",
+    "place": "ルティエ"
+  }
+}

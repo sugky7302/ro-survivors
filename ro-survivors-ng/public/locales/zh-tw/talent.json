@@ -1,0 +1,4523 @@
+{
+  "acolyte0Angelus": {
+    "name": "天使之護"
+  },
+  "acolyte0AquaArea": {
+    "name": "寬廣水窪"
+  },
+  "acolyte0AquaDmg": {
+    "name": "聖水"
+  },
+  "acolyte0AquaHeal": {
+    "name": "生命之水"
+  },
+  "acolyte0AquaSlow": {
+    "name": "神聖水窪"
+  },
+  "acolyte0Assumptio": {
+    "name": "聖母之祈福"
+  },
+  "acolyte0Basilica": {
+    "name": "聖域"
+  },
+  "acolyte0BlessDur": {
+    "name": "持久賜福"
+  },
+  "acolyte0BlessHaste": {
+    "name": "共享賜福"
+  },
+  "acolyte0DivineProtection": {
+    "name": "天使之護"
+  },
+  "acolyte0Fountain": {
+    "name": "生命之泉"
+  },
+  "acolyte0GraceDmg": {
+    "name": "滿溢恩典"
+  },
+  "acolyte0HealArea": {
+    "name": "寬廣脈衝"
+  },
+  "acolyte0HealCd": {
+    "name": "快速治癒"
+  },
+  "acolyte0HealDmg": {
+    "name": "神聖治療"
+  },
+  "acolyte0ManaRecharge": {
+    "name": "魔力回充"
+  },
+  "acolyte0Meditatio": {
+    "name": "冥想術"
+  },
+  "acolyte1Condemn": {
+    "name": "定罪"
+  },
+  "acolyte1CrucisArea": {
+    "name": "寬廣十字"
+  },
+  "acolyte1CrucisDmg": {
+    "name": "燃燒十字"
+  },
+  "acolyte1CrucisDur": {
+    "name": "聖化之地"
+  },
+  "acolyte1DecagiArea": {
+    "name": "神聖遲緩"
+  },
+  "acolyte1DemonBane": {
+    "name": "天使之擊"
+  },
+  "acolyte1DivineJudgement": {
+    "name": "神聖審判"
+  },
+  "acolyte1Faith": {
+    "name": "信仰"
+  },
+  "acolyte1HolyCd": {
+    "name": "快速祈禱"
+  },
+  "acolyte1HolyCount": {
+    "name": "雙重之光"
+  },
+  "acolyte1HolyDmg": {
+    "name": "致盲之光"
+  },
+  "acolyte1Judgement": {
+    "name": "審判"
+  },
+  "acolyte1LexAeterna": {
+    "name": "永恆之語"
+  },
+  "acolyte1LexDivina": {
+    "name": "神聖沉默"
+  },
+  "acolyte1Purify": {
+    "name": "淨化"
+  },
+  "acolyte1Sin": {
+    "name": "罪孽之重"
+  },
+  "acolyte1Suffragium": {
+    "name": "讚美詩"
+  },
+  "acolyte1Zeal": {
+    "name": "熱忱"
+  },
+  "acolyte2BlessProc": {
+    "name": "瞬間賜福"
+  },
+  "acolyte2BlessedHand": {
+    "name": "受祝福之手"
+  },
+  "acolyte2FaithPower": {
+    "name": "信仰之力"
+  },
+  "acolyte2Fervor": {
+    "name": "熱忱"
+  },
+  "acolyte2HolyRhythm": {
+    "name": "神聖節奏"
+  },
+  "acolyte2HolySweep": {
+    "name": "神聖橫掃"
+  },
+  "acolyte2IncreaseAgi": {
+    "name": "加速術"
+  },
+  "acolyte2Investigate": {
+    "name": "浸透勁"
+  },
+  "acolyte2IronHand": {
+    "name": "鐵沙掌"
+  },
+  "acolyte2LightStrike": {
+    "name": "哨兵光球"
+  },
+  "acolyte2MaceMastery": {
+    "name": "權杖使用熟練度"
+  },
+  "acolyte2RuwachCd": {
+    "name": "迅捷光球"
+  },
+  "acolyte2RuwachCount": {
+    "name": "更多光球"
+  },
+  "acolyte2RuwachDmg": {
+    "name": "燃燒光球"
+  },
+  "acolyte2SmiteCd": {
+    "name": "必然懲戒"
+  },
+  "acolyte2SmiteDmg": {
+    "name": "錘擊"
+  },
+  "acolyte2TripleAttack": {
+    "name": "六合拳"
+  },
+  "alchemist0P0": {
+    "name": "實驗室"
+  },
+  "alchemist0P1": {
+    "name": "橡膠手套"
+  },
+  "alchemist0P2": {
+    "name": "配方"
+  },
+  "alchemist0P3": {
+    "name": "融合試驗"
+  },
+  "alchemist0P4": {
+    "name": "炸藥"
+  },
+  "alchemist0P5": {
+    "name": "揮發混合物"
+  },
+  "alchemist0P6": {
+    "name": "實驗袍"
+  },
+  "alchemist0S1": {
+    "name": "強酸攻擊"
+  },
+  "alchemist0S1a1": {
+    "name": "雙瓶"
+  },
+  "alchemist0S1a2": {
+    "name": "強酸飛濺"
+  },
+  "alchemist0S1a3": {
+    "name": "快速藥瓶"
+  },
+  "alchemist0S1af": {
+    "name": "連鎖反應"
+  },
+  "alchemist0S1b1": {
+    "name": "濃縮強酸"
+  },
+  "alchemist0S1b2": {
+    "name": "腐蝕"
+  },
+  "alchemist0S1b3": {
+    "name": "化學灼傷"
+  },
+  "alchemist0S1bf": {
+    "name": "強酸炸彈"
+  },
+  "alchemist0S2": {
+    "name": "火煙瓶投擲"
+  },
+  "alchemist0S2a1": {
+    "name": "燃燒水窪"
+  },
+  "alchemist0S2a2": {
+    "name": "慢燃"
+  },
+  "alchemist0S2a3": {
+    "name": "焦油"
+  },
+  "alchemist0S2af": {
+    "name": "永恆之火"
+  },
+  "alchemist0S2b1": {
+    "name": "化學之火"
+  },
+  "alchemist0S2b2": {
+    "name": "快速火焰瓶"
+  },
+  "alchemist0S2b3": {
+    "name": "化學閃焰"
+  },
+  "alchemist0S2bf": {
+    "name": "反射火焰瓶"
+  },
+  "alchemist1P0": {
+    "name": "生命工學研究"
+  },
+  "alchemist1P1": {
+    "name": "創造"
+  },
+  "alchemist1P2": {
+    "name": "羈絆"
+  },
+  "alchemist1P3": {
+    "name": "培養"
+  },
+  "alchemist1P4": {
+    "name": "研究"
+  },
+  "alchemist1P5": {
+    "name": "穩固之根"
+  },
+  "alchemist1P6": {
+    "name": "遺傳學"
+  },
+  "alchemist1S1": {
+    "name": "生命體召喚"
+  },
+  "alchemist1S1a1": {
+    "name": "持久羈絆"
+  },
+  "alchemist1S1a2": {
+    "name": "訓練"
+  },
+  "alchemist1S1a3": {
+    "name": "第二隻生命體"
+  },
+  "alchemist1S1af": {
+    "name": "永恆羈絆"
+  },
+  "alchemist1S1b1": {
+    "name": "兇猛生命體"
+  },
+  "alchemist1S1b2": {
+    "name": "生命體之爪"
+  },
+  "alchemist1S1b3": {
+    "name": "生命體衝撞"
+  },
+  "alchemist1S1bf": {
+    "name": "生命體 S"
+  },
+  "alchemist1S2": {
+    "name": "生物調撥"
+  },
+  "alchemist1S2a1": {
+    "name": "花園"
+  },
+  "alchemist1S2a2": {
+    "name": "藤蔓"
+  },
+  "alchemist1S2a3": {
+    "name": "長根"
+  },
+  "alchemist1S2af": {
+    "name": "食人花園"
+  },
+  "alchemist1S2b1": {
+    "name": "貪食之根"
+  },
+  "alchemist1S2b2": {
+    "name": "花粉"
+  },
+  "alchemist1S2b3": {
+    "name": "酸性樹液"
+  },
+  "alchemist1S2bf": {
+    "name": "生命之根"
+  },
+  "alchemist2P0": {
+    "name": "配藥"
+  },
+  "alchemist2P1": {
+    "name": "耐受"
+  },
+  "alchemist2P2": {
+    "name": "秘藥"
+  },
+  "alchemist2P3": {
+    "name": "蒸餾物"
+  },
+  "alchemist2P4": {
+    "name": "韌性"
+  },
+  "alchemist2P5": {
+    "name": "暮光鍊金"
+  },
+  "alchemist2P6": {
+    "name": "萬能解毒劑"
+  },
+  "alchemist2S1": {
+    "name": "藥水投擲"
+  },
+  "alchemist2S1a1": {
+    "name": "濃縮藥水"
+  },
+  "alchemist2S1a2": {
+    "name": "穩定之手"
+  },
+  "alchemist2S1a3": {
+    "name": "持久效果"
+  },
+  "alchemist2S1af": {
+    "name": "急救箱"
+  },
+  "alchemist2S1b1": {
+    "name": "爆裂藥瓶"
+  },
+  "alchemist2S1b2": {
+    "name": "狂怒藥水"
+  },
+  "alchemist2S1b3": {
+    "name": "敏捷藥水"
+  },
+  "alchemist2S1bf": {
+    "name": "狂暴藥水"
+  },
+  "alchemist2S2": {
+    "name": "化學保護"
+  },
+  "alchemist2S2a1": {
+    "name": "厚塗層"
+  },
+  "alchemist2S2a2": {
+    "name": "強化塗層"
+  },
+  "alchemist2S2a3": {
+    "name": "快速塗層"
+  },
+  "alchemist2S2af": {
+    "name": "所有化學武器保護"
+  },
+  "alchemist2S2b1": {
+    "name": "荊棘塗層"
+  },
+  "alchemist2S2b2": {
+    "name": "攻擊塗層"
+  },
+  "alchemist2S2b3": {
+    "name": "輕塗層"
+  },
+  "alchemist2S2bf": {
+    "name": "恆常保護"
+  },
+  "archer0BowMastery": {
+    "name": "弓術精通"
+  },
+  "archer0CoveringFire": {
+    "name": "掩護射擊"
+  },
+  "archer0DsCd": {
+    "name": "快速拔箭"
+  },
+  "archer0DsCount": {
+    "name": "延伸齊射"
+  },
+  "archer0DsDmg": {
+    "name": "銳利箭矢"
+  },
+  "archer0DsRamp": {
+    "name": "標記獵物"
+  },
+  "archer0Hunter": {
+    "name": "獵人本能"
+  },
+  "archer0Kiting": {
+    "name": "弓手步伐"
+  },
+  "archer0OwlsEye": {
+    "name": "梟之眼"
+  },
+  "archer0Piercing": {
+    "name": "貫穿之箭"
+  },
+  "archer0RetreatCd": {
+    "name": "快速撤退"
+  },
+  "archer0Serrated": {
+    "name": "鋸齒箭頭"
+  },
+  "archer0StrafeStorm": {
+    "name": "齊射風暴"
+  },
+  "archer0TwinArrows": {
+    "name": "雙生之箭"
+  },
+  "archer0VulturesEye": {
+    "name": "鷹眼"
+  },
+  "archer0WeakPoint": {
+    "name": "弱點"
+  },
+  "archer1ArcaneDmg": {
+    "name": "奧術射擊精通"
+  },
+  "archer1ArcaneSurge": {
+    "name": "奧術連發"
+  },
+  "archer1ArcaneTwin": {
+    "name": "雙重射擊"
+  },
+  "archer1Convergence": {
+    "name": "元素匯聚"
+  },
+  "archer1ElementalFocus": {
+    "name": "元素專注"
+  },
+  "archer1Embers": {
+    "name": "餘燼"
+  },
+  "archer1FireArea": {
+    "name": "蔓延之火"
+  },
+  "archer1FireTargets": {
+    "name": "火焰箭"
+  },
+  "archer1Flow": {
+    "name": "奧術之流"
+  },
+  "archer1Gravity": {
+    "name": "重力"
+  },
+  "archer1Haste": {
+    "name": "敏捷心智"
+  },
+  "archer1Insight": {
+    "name": "洞察"
+  },
+  "archer1LiveFlame": {
+    "name": "生命之焰"
+  },
+  "archer1PulseArea": {
+    "name": "寬廣脈衝"
+  },
+  "archer1Reach": {
+    "name": "奧術射程"
+  },
+  "archer2ArrowCrafting": {
+    "name": "製作箭"
+  },
+  "archer2Camouflage": {
+    "name": "偽裝"
+  },
+  "archer2Field": {
+    "name": "射擊場"
+  },
+  "archer2ImproveConcentration": {
+    "name": "持久專注"
+  },
+  "archer2MarkPrey": {
+    "name": "標記獵物"
+  },
+  "archer2MoreArrows": {
+    "name": "更多箭矢"
+  },
+  "archer2RainDmg": {
+    "name": "致命之雨"
+  },
+  "archer2RepelCd": {
+    "name": "快速裝填"
+  },
+  "archer2RepelDmg": {
+    "name": "蓄力之箭"
+  },
+  "archer2RepelWide": {
+    "name": "暈眩之箭"
+  },
+  "archer2ShowerDmg": {
+    "name": "致命扇射"
+  },
+  "archer2ShowerVolley": {
+    "name": "額外齊射"
+  },
+  "archer2SiegeRain": {
+    "name": "全面圍攻"
+  },
+  "archer2SiegeStance": {
+    "name": "圍攻架勢"
+  },
+  "archer2Weighted": {
+    "name": "加重箭矢"
+  },
+  "assassin0P0": {
+    "name": "拳刃修練"
+  },
+  "assassin0P1": {
+    "name": "左手"
+  },
+  "assassin0P2": {
+    "name": "雙刃"
+  },
+  "assassin0P3": {
+    "name": "貓之敏捷"
+  },
+  "assassin0P4": {
+    "name": "致命打擊"
+  },
+  "assassin0P5": {
+    "name": "殺手"
+  },
+  "assassin0P6": {
+    "name": "刺客的冷血"
+  },
+  "assassin0S1": {
+    "name": "音速投擲"
+  },
+  "assassin0S1a1": {
+    "name": "雙重音速投擲"
+  },
+  "assassin0S1a2": {
+    "name": "超音速投擲"
+  },
+  "assassin0S1a3": {
+    "name": "刺擊"
+  },
+  "assassin0S1af": {
+    "name": "反射音速"
+  },
+  "assassin0S1b1": {
+    "name": "音速之刃"
+  },
+  "assassin0S1b2": {
+    "name": "音速暈眩"
+  },
+  "assassin0S1b3": {
+    "name": "弱點"
+  },
+  "assassin0S1bf": {
+    "name": "致命一擊"
+  },
+  "assassin0S2": {
+    "name": "無影之牙"
+  },
+  "assassin0S2a1": {
+    "name": "長距離"
+  },
+  "assassin0S2a2": {
+    "name": "撕裂"
+  },
+  "assassin0S2a3": {
+    "name": "快速之牙"
+  },
+  "assassin0S2af": {
+    "name": "連鎖之牙"
+  },
+  "assassin0S2b1": {
+    "name": "暗影之牙"
+  },
+  "assassin0S2b2": {
+    "name": "暗影印記"
+  },
+  "assassin0S2b3": {
+    "name": "削弱之傷"
+  },
+  "assassin0S2bf": {
+    "name": "黑暗瞬間"
+  },
+  "assassin1P0": {
+    "name": "毒素"
+  },
+  "assassin1P1": {
+    "name": "毒性反彈"
+  },
+  "assassin1P2": {
+    "name": "解毒劑"
+  },
+  "assassin1P3": {
+    "name": "麻痺"
+  },
+  "assassin1P4": {
+    "name": "持久之毒"
+  },
+  "assassin1P5": {
+    "name": "免疫"
+  },
+  "assassin1P6": {
+    "name": "劇毒打擊"
+  },
+  "assassin1S1": {
+    "name": "塗毒"
+  },
+  "assassin1S1a1": {
+    "name": "塗層之刃"
+  },
+  "assassin1S1a2": {
+    "name": "蒸餾毒素"
+  },
+  "assassin1S1a3": {
+    "name": "快速塗毒"
+  },
+  "assassin1S1af": {
+    "name": "永恆之毒"
+  },
+  "assassin1S1b1": {
+    "name": "毒性步伐"
+  },
+  "assassin1S1b2": {
+    "name": "淬毒之刃"
+  },
+  "assassin1S1b3": {
+    "name": "毒素"
+  },
+  "assassin1S1bf": {
+    "name": "恆常塗毒"
+  },
+  "assassin1S2": {
+    "name": "病毒散撥"
+  },
+  "assassin1S2a1": {
+    "name": "寬廣毒雲"
+  },
+  "assassin1S2a2": {
+    "name": "殘留毒雲"
+  },
+  "assassin1S2a3": {
+    "name": "沉重毒雲"
+  },
+  "assassin1S2af": {
+    "name": "永恆毒霧"
+  },
+  "assassin1S2b1": {
+    "name": "致命毒粉"
+  },
+  "assassin1S2b2": {
+    "name": "削弱毒粉"
+  },
+  "assassin1S2b3": {
+    "name": "快速毒粉"
+  },
+  "assassin1S2bf": {
+    "name": "致命毒雲"
+  },
+  "assassin2P0": {
+    "name": "影步"
+  },
+  "assassin2P1": {
+    "name": "恢復之影"
+  },
+  "assassin2P2": {
+    "name": "暗影之眼"
+  },
+  "assassin2P3": {
+    "name": "沉默"
+  },
+  "assassin2P4": {
+    "name": "精細刀刃"
+  },
+  "assassin2P5": {
+    "name": "掠食者"
+  },
+  "assassin2P6": {
+    "name": "潛伏"
+  },
+  "assassin2S1": {
+    "name": "偽裝"
+  },
+  "assassin2S1a1": {
+    "name": "長影"
+  },
+  "assassin2S1a2": {
+    "name": "融入"
+  },
+  "assassin2S1a3": {
+    "name": "致命伏擊"
+  },
+  "assassin2S1af": {
+    "name": "永恆暗影"
+  },
+  "assassin2S1b1": {
+    "name": "隱形打擊"
+  },
+  "assassin2S1b2": {
+    "name": "暗影中的步伐"
+  },
+  "assassin2S1b3": {
+    "name": "隱藏之眼"
+  },
+  "assassin2S1bf": {
+    "name": "暗影突擊"
+  },
+  "assassin2S2": {
+    "name": "毒刃"
+  },
+  "assassin2S2a1": {
+    "name": "飛刀之雨"
+  },
+  "assassin2S2a2": {
+    "name": "快速飛刀"
+  },
+  "assassin2S2a3": {
+    "name": "刃之毒"
+  },
+  "assassin2S2af": {
+    "name": "反射飛刀"
+  },
+  "assassin2S2b1": {
+    "name": "利刃"
+  },
+  "assassin2S2b2": {
+    "name": "精準切割"
+  },
+  "assassin2S2b3": {
+    "name": "獵人印記"
+  },
+  "assassin2S2bf": {
+    "name": "心靈震波"
+  },
+  "bard0P0": {
+    "name": "操控樂器"
+  },
+  "bard0P1": {
+    "name": "節奏"
+  },
+  "bard0P2": {
+    "name": "高音"
+  },
+  "bard0P3": {
+    "name": "排練"
+  },
+  "bard0P4": {
+    "name": "忠實聽眾"
+  },
+  "bard0P5": {
+    "name": "安可"
+  },
+  "bard0P6": {
+    "name": "穩定舞台"
+  },
+  "bard0S1": {
+    "name": "奧義箭亂舞"
+  },
+  "bard0S1a1": {
+    "name": "副歌"
+  },
+  "bard0S1a2": {
+    "name": "穿透音符"
+  },
+  "bard0S1a3": {
+    "name": "快速節拍"
+  },
+  "bard0S1af": {
+    "name": "琶音"
+  },
+  "bard0S1b1": {
+    "name": "歌唱之箭"
+  },
+  "bard0S1b2": {
+    "name": "高音"
+  },
+  "bard0S1b3": {
+    "name": "標記音符"
+  },
+  "bard0S1bf": {
+    "name": "盛大終章"
+  },
+  "bard0S2": {
+    "name": "不諧和音"
+  },
+  "bard0S2a1": {
+    "name": "迴響"
+  },
+  "bard0S2a2": {
+    "name": "走音"
+  },
+  "bard0S2a3": {
+    "name": "持續噪音"
+  },
+  "bard0S2af": {
+    "name": "大舞台"
+  },
+  "bard0S2b1": {
+    "name": "雷鳴巨響"
+  },
+  "bard0S2b2": {
+    "name": "鈸聲"
+  },
+  "bard0S2b3": {
+    "name": "高潮"
+  },
+  "bard0S2bf": {
+    "name": "交響曲"
+  },
+  "bard1P0": {
+    "name": "練習舞蹈"
+  },
+  "bard1P1": {
+    "name": "眨眼之誘"
+  },
+  "bard1P2": {
+    "name": "幸運之吻"
+  },
+  "bard1P3": {
+    "name": "為您服務"
+  },
+  "bard1P4": {
+    "name": "永遠的混沌"
+  },
+  "bard1P5": {
+    "name": "舞台恩典"
+  },
+  "bard1P6": {
+    "name": "掌聲"
+  },
+  "bard1S1": {
+    "name": "搖籃曲"
+  },
+  "bard1S1a1": {
+    "name": "長搖籃曲"
+  },
+  "bard1S1a2": {
+    "name": "遠達之聲"
+  },
+  "bard1S1a3": {
+    "name": "海妖之歌"
+  },
+  "bard1S1af": {
+    "name": "諸神黃昏"
+  },
+  "bard1S1b1": {
+    "name": "深度睡眠"
+  },
+  "bard1S1b2": {
+    "name": "請別忘了我"
+  },
+  "bard1S1b3": {
+    "name": "好夢"
+  },
+  "bard1S1bf": {
+    "name": "無盡搖籃曲"
+  },
+  "bard1S2": {
+    "name": "洛奇的悲鳴"
+  },
+  "bard1S2a1": {
+    "name": "洛奇的任性"
+  },
+  "bard1S2a2": {
+    "name": "寬廣帷幕"
+  },
+  "bard1S2a3": {
+    "name": "快速帷幕"
+  },
+  "bard1S2af": {
+    "name": "永恆帷幕"
+  },
+  "bard1S2b1": {
+    "name": "切割帷幕"
+  },
+  "bard1S2b2": {
+    "name": "欺瞞"
+  },
+  "bard1S2b3": {
+    "name": "舞步"
+  },
+  "bard1S2bf": {
+    "name": "洛奇之舞"
+  },
+  "bard2P0": {
+    "name": "布萊奇之詩"
+  },
+  "bard2P1": {
+    "name": "伊登的蘋果"
+  },
+  "bard2P2": {
+    "name": "刺客的黃昏"
+  },
+  "bard2P3": {
+    "name": "吹口哨"
+  },
+  "bard2P4": {
+    "name": "經驗值倍增"
+  },
+  "bard2P5": {
+    "name": "冷笑話"
+  },
+  "bard2P6": {
+    "name": "合唱團"
+  },
+  "bard2S1": {
+    "name": "戰鼓震天"
+  },
+  "bard2S1a1": {
+    "name": "長征"
+  },
+  "bard2S1a2": {
+    "name": "普隆德拉進行曲"
+  },
+  "bard2S1a3": {
+    "name": "戰鼓"
+  },
+  "bard2S1af": {
+    "name": "永恆進行曲"
+  },
+  "bard2S1b1": {
+    "name": "鼓聲"
+  },
+  "bard2S1b2": {
+    "name": "銳利鼓聲"
+  },
+  "bard2S1b3": {
+    "name": "武步"
+  },
+  "bard2S1bf": {
+    "name": "戰爭號召"
+  },
+  "bard2S2": {
+    "name": "不死神齊格弗里德"
+  },
+  "bard2S2a1": {
+    "name": "長詠唱"
+  },
+  "bard2S2a2": {
+    "name": "齊格菲之鎧"
+  },
+  "bard2S2a3": {
+    "name": "快速之歌"
+  },
+  "bard2S2af": {
+    "name": "不死之身"
+  },
+  "bard2S2b1": {
+    "name": "魔力之歌"
+  },
+  "bard2S2b2": {
+    "name": "戰鬥聖歌"
+  },
+  "bard2S2b3": {
+    "name": "輕快聖歌"
+  },
+  "bard2S2bf": {
+    "name": "安可"
+  },
+  "blacksmith0P0": {
+    "name": "重斧"
+  },
+  "blacksmith0P1": {
+    "name": "強化火屬性"
+  },
+  "blacksmith0P2": {
+    "name": "強壯手臂"
+  },
+  "blacksmith0P3": {
+    "name": "強壯的鐵匠"
+  },
+  "blacksmith0P4": {
+    "name": "動能"
+  },
+  "blacksmith0P5": {
+    "name": "粉碎打擊"
+  },
+  "blacksmith0P6": {
+    "name": "肌肉"
+  },
+  "blacksmith0S1": {
+    "name": "旋風斧"
+  },
+  "blacksmith0S1a1": {
+    "name": "寬廣迴旋"
+  },
+  "blacksmith0S1a2": {
+    "name": "再轉一圈"
+  },
+  "blacksmith0S1a3": {
+    "name": "慣性"
+  },
+  "blacksmith0S1af": {
+    "name": "反射龍捲"
+  },
+  "blacksmith0S1b1": {
+    "name": "鋼鐵旋風"
+  },
+  "blacksmith0S1b2": {
+    "name": "鋸齒斧"
+  },
+  "blacksmith0S1b3": {
+    "name": "迴旋打擊"
+  },
+  "blacksmith0S1bf": {
+    "name": "鋼鐵龍捲"
+  },
+  "blacksmith0S2": {
+    "name": "回力斧"
+  },
+  "blacksmith0S2a1": {
+    "name": "雙斧"
+  },
+  "blacksmith0S2a2": {
+    "name": "輕投"
+  },
+  "blacksmith0S2a3": {
+    "name": "飛斧"
+  },
+  "blacksmith0S2af": {
+    "name": "彈跳之斧"
+  },
+  "blacksmith0S2b1": {
+    "name": "投擲斧"
+  },
+  "blacksmith0S2b2": {
+    "name": "鋸齒之刃"
+  },
+  "blacksmith0S2b3": {
+    "name": "斧之真實打擊"
+  },
+  "blacksmith0S2bf": {
+    "name": "巨人之斧"
+  },
+  "blacksmith1P0": {
+    "name": "鍛造大師"
+  },
+  "blacksmith1P1": {
+    "name": "鐵砧"
+  },
+  "blacksmith1P2": {
+    "name": "武器修理"
+  },
+  "blacksmith1P3": {
+    "name": "精煉"
+  },
+  "blacksmith1P4": {
+    "name": "重錘之重"
+  },
+  "blacksmith1P5": {
+    "name": "鍛造之火"
+  },
+  "blacksmith1P6": {
+    "name": "圍裙"
+  },
+  "blacksmith1S1": {
+    "name": "無視體型攻擊"
+  },
+  "blacksmith1S1a1": {
+    "name": "持久鍛鍊"
+  },
+  "blacksmith1S1a2": {
+    "name": "快速磨刀"
+  },
+  "blacksmith1S1a3": {
+    "name": "鍛鍊"
+  },
+  "blacksmith1S1af": {
+    "name": "永恆之刃"
+  },
+  "blacksmith1S1b1": {
+    "name": "屠巨之刃"
+  },
+  "blacksmith1S1b2": {
+    "name": "磨利之鋼"
+  },
+  "blacksmith1S1b3": {
+    "name": "輕盈"
+  },
+  "blacksmith1S1bf": {
+    "name": "戰爭鍛造"
+  },
+  "blacksmith1S2": {
+    "name": "衝擊震地"
+  },
+  "blacksmith1S2a1": {
+    "name": "地震波"
+  },
+  "blacksmith1S2a2": {
+    "name": "破碎之地"
+  },
+  "blacksmith1S2a3": {
+    "name": "震顫"
+  },
+  "blacksmith1S2af": {
+    "name": "裂谷"
+  },
+  "blacksmith1S2b1": {
+    "name": "地震之擊"
+  },
+  "blacksmith1S2b2": {
+    "name": "快速之錘"
+  },
+  "blacksmith1S2b3": {
+    "name": "鐵砧之擊"
+  },
+  "blacksmith1S2bf": {
+    "name": "神聖之錘"
+  },
+  "blacksmith2P0": {
+    "name": "貪婪"
+  },
+  "blacksmith2P1": {
+    "name": "礦工"
+  },
+  "blacksmith2P2": {
+    "name": "繭"
+  },
+  "blacksmith2P3": {
+    "name": "礦脈"
+  },
+  "blacksmith2P4": {
+    "name": "利鎬"
+  },
+  "blacksmith2P5": {
+    "name": "純金"
+  },
+  "blacksmith2P6": {
+    "name": "礦工之背"
+  },
+  "blacksmith2S1": {
+    "name": "貪婪"
+  },
+  "blacksmith2S1a1": {
+    "name": "長臂"
+  },
+  "blacksmith2S1a2": {
+    "name": "永遠更多"
+  },
+  "blacksmith2S1a3": {
+    "name": "抓取"
+  },
+  "blacksmith2S1af": {
+    "name": "反射貪婪"
+  },
+  "blacksmith2S1b1": {
+    "name": "磨利的貪婪"
+  },
+  "blacksmith2S1b2": {
+    "name": "滿袋"
+  },
+  "blacksmith2S1b3": {
+    "name": "守財奴之擊"
+  },
+  "blacksmith2S1bf": {
+    "name": "生命貪婪"
+  },
+  "blacksmith2S2": {
+    "name": "尋找礦石"
+  },
+  "blacksmith2S2a1": {
+    "name": "崩塌"
+  },
+  "blacksmith2S2a2": {
+    "name": "寬廣之雨"
+  },
+  "blacksmith2S2a3": {
+    "name": "快速礦脈"
+  },
+  "blacksmith2S2af": {
+    "name": "奧里哈鋼之雨"
+  },
+  "blacksmith2S2b1": {
+    "name": "沉重礦石"
+  },
+  "blacksmith2S2b2": {
+    "name": "投石"
+  },
+  "blacksmith2S2b3": {
+    "name": "標記礦石"
+  },
+  "blacksmith2S2bf": {
+    "name": "隕石"
+  },
+  "crusader0P0": {
+    "name": "神聖大嘴鳥"
+  },
+  "crusader0P1": {
+    "name": "神聖之蹄"
+  },
+  "crusader0P2": {
+    "name": "神聖踐踏"
+  },
+  "crusader0P3": {
+    "name": "神聖奔馳"
+  },
+  "crusader0P4": {
+    "name": "受祝福之矛"
+  },
+  "crusader0P5": {
+    "name": "神聖馬鎧"
+  },
+  "crusader0P6": {
+    "name": "十字軍氣勢"
+  },
+  "crusader0S1": {
+    "name": "長矛加速術"
+  },
+  "crusader0S1a1": {
+    "name": "戰鬥節奏"
+  },
+  "crusader0S1a2": {
+    "name": "不倦信仰"
+  },
+  "crusader0S1a3": {
+    "name": "迅捷之刃"
+  },
+  "crusader0S1af": {
+    "name": "永恆加速"
+  },
+  "crusader0S1b1": {
+    "name": "神聖之怒"
+  },
+  "crusader0S1b2": {
+    "name": "十字軍步伐"
+  },
+  "crusader0S1b3": {
+    "name": "十字軍之眼"
+  },
+  "crusader0S1bf": {
+    "name": "十字軍"
+  },
+  "crusader0S2": {
+    "name": "盾擊"
+  },
+  "crusader0S2a1": {
+    "name": "兇猛衝鋒"
+  },
+  "crusader0S2a2": {
+    "name": "輾壓衝鋒"
+  },
+  "crusader0S2a3": {
+    "name": "暈眩之盾"
+  },
+  "crusader0S2af": {
+    "name": "壁壘衝鋒"
+  },
+  "crusader0S2b1": {
+    "name": "快速之盾"
+  },
+  "crusader0S2b2": {
+    "name": "威嚇之盾"
+  },
+  "crusader0S2b3": {
+    "name": "神聖印記"
+  },
+  "crusader0S2bf": {
+    "name": "不懈衝鋒"
+  },
+  "crusader1P0": {
+    "name": "信任"
+  },
+  "crusader1P1": {
+    "name": "誓言"
+  },
+  "crusader1P2": {
+    "name": "恩典"
+  },
+  "crusader1P3": {
+    "name": "信仰之臂"
+  },
+  "crusader1P4": {
+    "name": "熱忱"
+  },
+  "crusader1P5": {
+    "name": "熱忱"
+  },
+  "crusader1P6": {
+    "name": "信仰之鎧"
+  },
+  "crusader1S1": {
+    "name": "聖十字攻擊"
+  },
+  "crusader1S1a1": {
+    "name": "雙重十字"
+  },
+  "crusader1S1a2": {
+    "name": "快速十字"
+  },
+  "crusader1S1a3": {
+    "name": "聖痕"
+  },
+  "crusader1S1af": {
+    "name": "反射十字"
+  },
+  "crusader1S1b1": {
+    "name": "光之十字"
+  },
+  "crusader1S1b2": {
+    "name": "審判"
+  },
+  "crusader1S1b3": {
+    "name": "暈眩十字"
+  },
+  "crusader1S1bf": {
+    "name": "審判十字"
+  },
+  "crusader1S2": {
+    "name": "聖錘 十字星"
+  },
+  "crusader1S2a1": {
+    "name": "寬廣十字"
+  },
+  "crusader1S2a2": {
+    "name": "致盲之光"
+  },
+  "crusader1S2a3": {
+    "name": "犧牲"
+  },
+  "crusader1S2af": {
+    "name": "聖化之地"
+  },
+  "crusader1S2b1": {
+    "name": "大十字"
+  },
+  "crusader1S2b2": {
+    "name": "快速祈禱"
+  },
+  "crusader1S2b3": {
+    "name": "神聖熱忱"
+  },
+  "crusader1S2bf": {
+    "name": "聖音"
+  },
+  "crusader2P0": {
+    "name": "淬鍊之盾"
+  },
+  "crusader2P1": {
+    "name": "光之盾"
+  },
+  "crusader2P2": {
+    "name": "反射盾"
+  },
+  "crusader2P3": {
+    "name": "神祐之光"
+  },
+  "crusader2P4": {
+    "name": "壁壘"
+  },
+  "crusader2P5": {
+    "name": "犧牲"
+  },
+  "crusader2P6": {
+    "name": "信仰之牆"
+  },
+  "crusader2S1": {
+    "name": "迴旋盾擊"
+  },
+  "crusader2S1a1": {
+    "name": "雙盾"
+  },
+  "crusader2S1a2": {
+    "name": "迅捷之盾"
+  },
+  "crusader2S1a3": {
+    "name": "擲盾"
+  },
+  "crusader2S1af": {
+    "name": "彈跳之盾"
+  },
+  "crusader2S1b1": {
+    "name": "重盾"
+  },
+  "crusader2S1b2": {
+    "name": "邊緣打擊"
+  },
+  "crusader2S1b3": {
+    "name": "羞辱之盾"
+  },
+  "crusader2S1bf": {
+    "name": "壁壘之盾"
+  },
+  "crusader2S2": {
+    "name": "自動防禦"
+  },
+  "crusader2S2a1": {
+    "name": "穩定防禦"
+  },
+  "crusader2S2a2": {
+    "name": "盾之光"
+  },
+  "crusader2S2a3": {
+    "name": "不破之盾"
+  },
+  "crusader2S2af": {
+    "name": "永恆防禦"
+  },
+  "crusader2S2b1": {
+    "name": "受祝福之盾"
+  },
+  "crusader2S2b2": {
+    "name": "快速防禦"
+  },
+  "crusader2S2b3": {
+    "name": "神聖還擊"
+  },
+  "crusader2S2bf": {
+    "name": "恆常防禦"
+  },
+  "gunslinger0Adjustment": {
+    "name": "終極閃躲"
+  },
+  "gunslinger0BasicCount": {
+    "name": "雙重射擊"
+  },
+  "gunslinger0ChainAction": {
+    "name": "連鎖衝擊"
+  },
+  "gunslinger0FireDance": {
+    "name": "火之舞"
+  },
+  "gunslinger0Fling": {
+    "name": "投擲硬幣"
+  },
+  "gunslinger0FullBuster": {
+    "name": "全面破壞"
+  },
+  "gunslinger0Gatling": {
+    "name": "格林狂熱"
+  },
+  "gunslinger0GunMastery": {
+    "name": "快速扳機"
+  },
+  "gunslinger0HeatBarrel": {
+    "name": "熱槍管"
+  },
+  "gunslinger0RapidCd": {
+    "name": "持續射擊"
+  },
+  "gunslinger0RapidCount": {
+    "name": "長連射"
+  },
+  "gunslinger0RapidDmg": {
+    "name": "扳機狂"
+  },
+  "gunslinger0TripleCd": {
+    "name": "快速裝填"
+  },
+  "gunslinger0TripleCount": {
+    "name": "擴充彈匣"
+  },
+  "gunslinger0TripleDmg": {
+    "name": "空尖彈"
+  },
+  "gunslinger1Banishing": {
+    "name": "驅逐爆破"
+  },
+  "gunslinger1DesperadoCd": {
+    "name": "快速拔槍"
+  },
+  "gunslinger1DesperadoCount": {
+    "name": "更多連射"
+  },
+  "gunslinger1DesperadoDmg": {
+    "name": "致命亡命之徒"
+  },
+  "gunslinger1Dust": {
+    "name": "彈片四射"
+  },
+  "gunslinger1Knockback": {
+    "name": "獨頭彈"
+  },
+  "gunslinger1LastStand": {
+    "name": "無盡亡命之徒"
+  },
+  "gunslinger1Madness": {
+    "name": "瘋狂凱斯樂"
+  },
+  "gunslinger1MassSpiral": {
+    "name": "螺旋射擊"
+  },
+  "gunslinger1PAlter": {
+    "name": "白金祭壇"
+  },
+  "gunslinger1Slug": {
+    "name": "獨頭彈射擊"
+  },
+  "gunslinger1SpreadArea": {
+    "name": "寬錐"
+  },
+  "gunslinger1SpreadCd": {
+    "name": "快速上膛"
+  },
+  "gunslinger1SpreadDmg": {
+    "name": "鹿彈"
+  },
+  "gunslinger1Tough": {
+    "name": "強韌"
+  },
+  "gunslinger1Vest": {
+    "name": "防彈背心"
+  },
+  "gunslinger2Bullseye": {
+    "name": "正中紅心"
+  },
+  "gunslinger2Calm": {
+    "name": "冷靜"
+  },
+  "gunslinger2DriftArea": {
+    "name": "破片"
+  },
+  "gunslinger2DriftCd": {
+    "name": "榴彈齊射"
+  },
+  "gunslinger2DriftDmg": {
+    "name": "強力榴彈"
+  },
+  "gunslinger2DriftStun": {
+    "name": "衝擊波"
+  },
+  "gunslinger2FallenAngel": {
+    "name": "墮天使"
+  },
+  "gunslinger2HammerOfGod": {
+    "name": "神之鎚"
+  },
+  "gunslinger2Headshot": {
+    "name": "爆頭"
+  },
+  "gunslinger2MagicalBullet": {
+    "name": "魔術彈"
+  },
+  "gunslinger2Sight": {
+    "name": "瞄準鏡"
+  },
+  "gunslinger2SingleAction": {
+    "name": "單槍射擊"
+  },
+  "gunslinger2SnakeEye": {
+    "name": "瞄準之眼"
+  },
+  "gunslinger2TrackingCd": {
+    "name": "栓動式"
+  },
+  "gunslinger2TrackingCount": {
+    "name": "雙重目標"
+  },
+  "gunslinger2TrackingDmg": {
+    "name": "穿甲彈"
+  },
+  "hunter0AutoBlitz": {
+    "name": "自由之鷹"
+  },
+  "hunter0Blitz": {
+    "name": "閃電衝擊"
+  },
+  "hunter0BlitzArea": {
+    "name": "廣域俯衝"
+  },
+  "hunter0BlitzCd": {
+    "name": "迅捷飛行"
+  },
+  "hunter0BlitzCount": {
+    "name": "鳥群"
+  },
+  "hunter0BlitzDmg": {
+    "name": "強力俯衝"
+  },
+  "hunter0DeadlyDive": {
+    "name": "致命俯衝"
+  },
+  "hunter0DetectCd": {
+    "name": "瞭望"
+  },
+  "hunter0DetectCount": {
+    "name": "鷹眼"
+  },
+  "hunter0DetectMark": {
+    "name": "標記獵物"
+  },
+  "hunter0Detecting": {
+    "name": "獵鷹尋敵"
+  },
+  "hunter0Dive": {
+    "name": "俯衝"
+  },
+  "hunter0HawkEye": {
+    "name": "鷹之眼"
+  },
+  "hunter0HuntCrit": {
+    "name": "狩獵本能"
+  },
+  "hunter0HuntFocus": {
+    "name": "狩獵專注"
+  },
+  "hunter0HuntSpeed": {
+    "name": "狩獵步伐"
+  },
+  "hunter0KeenEye": {
+    "name": "銳利視野"
+  },
+  "hunter0KillOrder": {
+    "name": "狩獵號令"
+  },
+  "hunter0Patient": {
+    "name": "耐心的獵人"
+  },
+  "hunter0Plumage": {
+    "name": "羽毛"
+  },
+  "hunter0PreyChain": {
+    "name": "連鎖狩獵"
+  },
+  "hunter0Raptor": {
+    "name": "猛禽本能"
+  },
+  "hunter0SteelCrow": {
+    "name": "鋼鐵利爪"
+  },
+  "hunter0WindSign": {
+    "name": "風之徵兆"
+  },
+  "hunter0Wingbeat": {
+    "name": "振翅"
+  },
+  "hunter1Ambush": {
+    "name": "守株待兔"
+  },
+  "hunter1Ambusher": {
+    "name": "伏擊"
+  },
+  "hunter1BigCharge": {
+    "name": "定時爆炸陷阱"
+  },
+  "hunter1Camouflage": {
+    "name": "模仿"
+  },
+  "hunter1Claymore": {
+    "name": "爆散陷阱"
+  },
+  "hunter1FireTrap": {
+    "name": "火焰陷阱"
+  },
+  "hunter1Nightmare": {
+    "name": "夢魘"
+  },
+  "hunter1Rearm": {
+    "name": "重新佈置"
+  },
+  "hunter1SandArea": {
+    "name": "沙塵暴"
+  },
+  "hunter1SandCd": {
+    "name": "快速之沙"
+  },
+  "hunter1SandField": {
+    "name": "地上的沙"
+  },
+  "hunter1SandSlow": {
+    "name": "沉重之沙"
+  },
+  "hunter1SandWeaken": {
+    "name": "沙入眼"
+  },
+  "hunter1Sandman": {
+    "name": "睡魔陷阱"
+  },
+  "hunter1SilentStep": {
+    "name": "無聲之步"
+  },
+  "hunter1SleepExtra": {
+    "name": "沉睡"
+  },
+  "hunter1SleepSpread": {
+    "name": "傳染睡眠"
+  },
+  "hunter1SteadyHand": {
+    "name": "穩定之手"
+  },
+  "hunter1Survival": {
+    "name": "生存本能"
+  },
+  "hunter1TrapArea": {
+    "name": "爆炸衝鋒"
+  },
+  "hunter1TrapCd": {
+    "name": "引爆器"
+  },
+  "hunter1TrapCount": {
+    "name": "更多陷阱"
+  },
+  "hunter1TrapDur": {
+    "name": "持久陷阱"
+  },
+  "hunter1TrapResearch": {
+    "name": "陷阱研究"
+  },
+  "hunter1Trapper": {
+    "name": "陷阱大師"
+  },
+  "hunter2BeastBane": {
+    "name": "動物殺手"
+  },
+  "hunter2BeastHunter": {
+    "name": "野獸獵人"
+  },
+  "hunter2BeastStrafing": {
+    "name": "動物猛擊"
+  },
+  "hunter2Bite": {
+    "name": "咬擊"
+  },
+  "hunter2BloodTrail": {
+    "name": "血跡"
+  },
+  "hunter2CoupDeGrace": {
+    "name": "致命射擊"
+  },
+  "hunter2DoubleVolley": {
+    "name": "雙重齊射"
+  },
+  "hunter2Execute": {
+    "name": "終結者"
+  },
+  "hunter2GhostTrail": {
+    "name": "幽靈軌跡"
+  },
+  "hunter2HeavyShot": {
+    "name": "巨獸之箭"
+  },
+  "hunter2Instinct": {
+    "name": "本能"
+  },
+  "hunter2Longbow": {
+    "name": "長弓"
+  },
+  "hunter2MortalAim": {
+    "name": "致命瞄準"
+  },
+  "hunter2PhantasmCd": {
+    "name": "幻影裝填"
+  },
+  "hunter2PhantasmDmg": {
+    "name": "幽靈之箭"
+  },
+  "hunter2PhantasmSize": {
+    "name": "巨箭"
+  },
+  "hunter2PhantasmStun": {
+    "name": "幻影衝擊"
+  },
+  "hunter2Phantasmic": {
+    "name": "幻影箭"
+  },
+  "hunter2SteelTip": {
+    "name": "鋼製箭頭"
+  },
+  "hunter2StrafeCd": {
+    "name": "獵人裝填"
+  },
+  "hunter2StrafeCount": {
+    "name": "第三支箭"
+  },
+  "hunter2StrafeDmg": {
+    "name": "狩獵之箭"
+  },
+  "hunter2StrafePierce": {
+    "name": "貫穿箭頭"
+  },
+  "hunter2Tailwind": {
+    "name": "順風"
+  },
+  "hunter2Tension": {
+    "name": "張力"
+  },
+  "knight0P0": {
+    "name": "騎乘術"
+  },
+  "knight0P1": {
+    "name": "踐踏"
+  },
+  "knight0P2": {
+    "name": "奔馳"
+  },
+  "knight0P3": {
+    "name": "騎兵修練"
+  },
+  "knight0P4": {
+    "name": "戰鞍"
+  },
+  "knight0P5": {
+    "name": "裝甲大嘴鳥"
+  },
+  "knight0P6": {
+    "name": "氣勢"
+  },
+  "knight0S1": {
+    "name": "騎乘攻擊"
+  },
+  "knight0S1a1": {
+    "name": "寬廣橫掃"
+  },
+  "knight0S1a2": {
+    "name": "粉碎橫掃"
+  },
+  "knight0S1a3": {
+    "name": "長矛推擊"
+  },
+  "knight0S1af": {
+    "name": "粉碎橫掃"
+  },
+  "knight0S1b1": {
+    "name": "強化騎乘攻擊"
+  },
+  "knight0S1b2": {
+    "name": "快速橫掃"
+  },
+  "knight0S1b3": {
+    "name": "深切"
+  },
+  "knight0S1bf": {
+    "name": "戰爭旋風"
+  },
+  "knight0S2": {
+    "name": "衝鋒攻擊"
+  },
+  "knight0S2a1": {
+    "name": "馬刺"
+  },
+  "knight0S2a2": {
+    "name": "全速奔馳"
+  },
+  "knight0S2a3": {
+    "name": "暈眩衝鋒"
+  },
+  "knight0S2af": {
+    "name": "碾壓"
+  },
+  "knight0S2b1": {
+    "name": "長矛衝撞"
+  },
+  "knight0S2b2": {
+    "name": "威嚇衝鋒"
+  },
+  "knight0S2b3": {
+    "name": "標記之矛"
+  },
+  "knight0S2bf": {
+    "name": "不倦衝鋒"
+  },
+  "knight1P0": {
+    "name": "長矛使用熟練度"
+  },
+  "knight1P1": {
+    "name": "淬鍊箭頭"
+  },
+  "knight1P2": {
+    "name": "長矛攻擊範圍"
+  },
+  "knight1P3": {
+    "name": "動能"
+  },
+  "knight1P4": {
+    "name": "真實打擊"
+  },
+  "knight1P5": {
+    "name": "重矛"
+  },
+  "knight1P6": {
+    "name": "槍騎兵"
+  },
+  "knight1S1": {
+    "name": "連刺攻擊"
+  },
+  "knight1S1a1": {
+    "name": "雙重突刺"
+  },
+  "knight1S1a2": {
+    "name": "迅捷突刺"
+  },
+  "knight1S1a3": {
+    "name": "開放傷口"
+  },
+  "knight1S1af": {
+    "name": "連鎖突刺"
+  },
+  "knight1S1b1": {
+    "name": "強化連刺攻擊"
+  },
+  "knight1S1b2": {
+    "name": "破甲"
+  },
+  "knight1S1b3": {
+    "name": "必中點"
+  },
+  "knight1S1bf": {
+    "name": "最終突刺"
+  },
+  "knight1S2": {
+    "name": "投擲長矛攻擊"
+  },
+  "knight1S2a1": {
+    "name": "雙矛"
+  },
+  "knight1S2a2": {
+    "name": "低空飛行"
+  },
+  "knight1S2a3": {
+    "name": "快速投擲"
+  },
+  "knight1S2af": {
+    "name": "反射之矛"
+  },
+  "knight1S2b1": {
+    "name": "投擲長矛"
+  },
+  "knight1S2b2": {
+    "name": "暈眩之矛"
+  },
+  "knight1S2b3": {
+    "name": "流血之矛"
+  },
+  "knight1S2bf": {
+    "name": "龍之矛"
+  },
+  "knight2P0": {
+    "name": "巨劍之刃"
+  },
+  "knight2P1": {
+    "name": "高架防禦"
+  },
+  "knight2P2": {
+    "name": "冷血"
+  },
+  "knight2P3": {
+    "name": "刀鋒邊緣"
+  },
+  "knight2P4": {
+    "name": "決鬥架勢"
+  },
+  "knight2P5": {
+    "name": "決鬥者"
+  },
+  "knight2P6": {
+    "name": "節制"
+  },
+  "knight2S1": {
+    "name": "反擊"
+  },
+  "knight2S1a1": {
+    "name": "決鬥者反射"
+  },
+  "knight2S1a2": {
+    "name": "廣域反擊"
+  },
+  "knight2S1a3": {
+    "name": "繳械"
+  },
+  "knight2S1af": {
+    "name": "以血還血"
+  },
+  "knight2S1b1": {
+    "name": "強化反擊"
+  },
+  "knight2S1b2": {
+    "name": "還擊"
+  },
+  "knight2S1b3": {
+    "name": "暈眩反擊"
+  },
+  "knight2S1bf": {
+    "name": "毀滅反擊"
+  },
+  "knight2S2": {
+    "name": "怪物互擊"
+  },
+  "knight2S2a1": {
+    "name": "擊飛"
+  },
+  "knight2S2a2": {
+    "name": "暈眩打擊"
+  },
+  "knight2S2a3": {
+    "name": "快速怪物互擊"
+  },
+  "knight2S2af": {
+    "name": "打擊"
+  },
+  "knight2S2b1": {
+    "name": "強化怪物互擊"
+  },
+  "knight2S2b2": {
+    "name": "流血打擊"
+  },
+  "knight2S2b3": {
+    "name": "碎骨者"
+  },
+  "knight2S2bf": {
+    "name": "巨劍終結"
+  },
+  "legacyA": {
+    "aprendeUnaSkill": "學會技能",
+    "arbolesDeTalentos": "天賦樹"
+  },
+  "legacyC": {
+    "cadaClaseTiene3RamasLasFilasSeAbrenCadaNPuntos": "每個職業有 3 個分支；在分支中每投入 {n} 點就開啟下一排。",
+    "clicEnUnTalentoParaPonerUnPuntoClicDerechoOElM": "點擊天賦加一點；按右鍵（或切換到「減點」）可收回。"
+  },
+  "legacyE": {
+    "elNumeroRangosDelTalento": "數字：天賦等級",
+    "enDesarrollo": "開發中"
+  },
+  "legacyL": {
+    "losTalentosDeTodasLasClasesTalComoEstanAhoraEn": "各職業的天賦，與遊戲當前版本完全相同。將滑鼠移到（或點擊）天賦或技能上查看效果。"
+  },
+  "legacyNumber": {
+    "50PuntosDeTalentoUnoPorCadaJobLvRepartidosComo": "50 天賦點數（每職業等級一點），可自由分配到三個分支。"
+  },
+  "legacyP": {
+    "ponerPuntos": "加點",
+    "puntosNMax": "點數：{n}/{max}"
+  },
+  "legacyQ": {
+    "quitarPuntos": "減點"
+  },
+  "legacyR": {
+    "reiniciarTalentos": "重置天賦"
+  },
+  "legacyS": {
+    "sin2ndJobPorAhora": "尚無二轉",
+    "soloConCiertasArmas": "僅限特定武器"
+  },
+  "legacyT": {
+    "talentoFinal": "最終天賦"
+  },
+  "legacyV": {
+    "vieneDeBaseCuyoArbolConserva50PuntosAlSubirEli": "由{base}轉職而來並保留其天賦樹（50 點）。轉職時從這三個分支中<b>只選一個</b>作為專精，並在那裡投入 50 點：會加入它的 2 個技能。所有二轉職業仍在開發中，可能會變動。",
+    "volverAlJuego": "返回遊戲"
+  },
+  "mage0Combustion": {
+    "name": "燃燒"
+  },
+  "mage0EternalFire": {
+    "name": "永恆之火"
+  },
+  "mage0FireConduit": {
+    "name": "火焰導管"
+  },
+  "mage0FireInfusion": {
+    "name": "火焰附加"
+  },
+  "mage0FireboltBolts": {
+    "name": "火焰彈幕"
+  },
+  "mage0FireboltCount": {
+    "name": "多重火焰"
+  },
+  "mage0FireboltDmg": {
+    "name": "生命之焰"
+  },
+  "mage0Firestorm": {
+    "name": "火焰風暴"
+  },
+  "mage0FirewallCd": {
+    "name": "快速火牆"
+  },
+  "mage0FirewallDmg": {
+    "name": "灼熱之牆"
+  },
+  "mage0HeatWave": {
+    "name": "熱浪"
+  },
+  "mage0InnerHeat": {
+    "name": "內在熱能"
+  },
+  "mage0Meteor": {
+    "name": "雙生之火"
+  },
+  "mage0OrbitFlames": {
+    "name": "環繞火焰"
+  },
+  "mage0Pyro": {
+    "name": "煙火術"
+  },
+  "mage0Pyromaniac": {
+    "name": "縱火狂"
+  },
+  "mage0SightCount": {
+    "name": "更多火焰"
+  },
+  "mage0Warmth": {
+    "name": "舒適的溫暖"
+  },
+  "mage1ColdboltBolts": {
+    "name": "冰霜彈幕"
+  },
+  "mage1ColdboltDmg": {
+    "name": "刺骨寒冷"
+  },
+  "mage1EnergyCoat": {
+    "name": "能量外套"
+  },
+  "mage1EternalWinter": {
+    "name": "冰凍爆發"
+  },
+  "mage1Freeze": {
+    "name": "冰凍"
+  },
+  "mage1FrostArea": {
+    "name": "暴風雪"
+  },
+  "mage1FrostArmor": {
+    "name": "冰霜護甲"
+  },
+  "mage1FrostChain": {
+    "name": "連鎖冰霜"
+  },
+  "mage1FrostDmg": {
+    "name": "禪心"
+  },
+  "mage1Glaciation": {
+    "name": "冰河化"
+  },
+  "mage1IceRain": {
+    "name": "深度冰凍"
+  },
+  "mage1Shatter": {
+    "name": "粉碎"
+  },
+  "mage1Slow": {
+    "name": "殘留冰霜"
+  },
+  "mage1WaterConduit": {
+    "name": "冰霜導管"
+  },
+  "mage1WaterInfusion": {
+    "name": "冰霜附加"
+  },
+  "mage1WinterSkin": {
+    "name": "冬之膚"
+  },
+  "mage2ArcanePower": {
+    "name": "奧術之力"
+  },
+  "mage2Clearcast": {
+    "name": "清晰施法"
+  },
+  "mage2DoubleCast": {
+    "name": "雙重施法"
+  },
+  "mage2LightningBolts": {
+    "name": "電壓彈幕"
+  },
+  "mage2LightningDmg": {
+    "name": "高壓電"
+  },
+  "mage2LordOfStorms": {
+    "name": "電力混沌"
+  },
+  "mage2NapalmArea": {
+    "name": "強化心靈爆破"
+  },
+  "mage2QuickCast": {
+    "name": "迅速詠唱"
+  },
+  "mage2SoulCount": {
+    "name": "靈魂軍團"
+  },
+  "mage2SoulDmg": {
+    "name": "強大靈魂"
+  },
+  "mage2SoulSplit": {
+    "name": "分裂靈魂"
+  },
+  "mage2SoulWard": {
+    "name": "靈魂之盾"
+  },
+  "mage2StoneCurse": {
+    "name": "石化術"
+  },
+  "mage2StormArea": {
+    "name": "風暴前線"
+  },
+  "mage2StormCd": {
+    "name": "快速風暴"
+  },
+  "mage2StormDmg": {
+    "name": "狂暴風暴"
+  },
+  "mage2WindConduit": {
+    "name": "電壓導管"
+  },
+  "mage2WindInfusion": {
+    "name": "雷電附加"
+  },
+  "merchant0Discount": {
+    "name": "低價買進"
+  },
+  "merchant0GoodEye": {
+    "name": "銳眼"
+  },
+  "merchant0Haggle": {
+    "name": "討價還價"
+  },
+  "merchant0Investment": {
+    "name": "投資"
+  },
+  "merchant0Overcharge": {
+    "name": "高價賣出"
+  },
+  "merchant0VendCd": {
+    "name": "補貨"
+  },
+  "merchant0VendDouble": {
+    "name": "雙倍獎品"
+  },
+  "merchant0VendDur": {
+    "name": "清倉大拍賣"
+  },
+  "merchant0VendEfficient": {
+    "name": "高效負重"
+  },
+  "merchant0VendLure": {
+    "name": "誘餌"
+  },
+  "merchant0Vending": {
+    "name": "大商人"
+  },
+  "merchant0ZenyCd": {
+    "name": "深錢包"
+  },
+  "merchant0ZenyCount": {
+    "name": "密集之雨"
+  },
+  "merchant0ZenyMark": {
+    "name": "持久標記"
+  },
+  "merchant0ZenyPierce": {
+    "name": "撿便宜"
+  },
+  "merchant0ZenySelf": {
+    "name": "腳下之雨"
+  },
+  "merchant0ZenySlow": {
+    "name": "零錢"
+  },
+  "merchant1AxeMastery": {
+    "name": "斧術精通"
+  },
+  "merchant1Brute": {
+    "name": "蠻力"
+  },
+  "merchant1CartArea": {
+    "name": "長程手推車"
+  },
+  "merchant1CartCd": {
+    "name": "潤滑車輪"
+  },
+  "merchant1CartCount": {
+    "name": "雙重迴旋"
+  },
+  "merchant1CartDmg": {
+    "name": "重型手推車"
+  },
+  "merchant1CartTermination": {
+    "name": "手推車終結技"
+  },
+  "merchant1EnlargeCd": {
+    "name": "減輕負重"
+  },
+  "merchant1EnlargeDur": {
+    "name": "滿載"
+  },
+  "merchant1Momentum": {
+    "name": "動能"
+  },
+  "merchant1Pushcart": {
+    "name": "手推車使用"
+  },
+  "merchant1Reinforced": {
+    "name": "強化手推車"
+  },
+  "merchant1RushCd": {
+    "name": "新輪子"
+  },
+  "merchant1RushDmg": {
+    "name": "衝鋒"
+  },
+  "merchant1RushKnock": {
+    "name": "真實打擊"
+  },
+  "merchant1RushStun": {
+    "name": "碾壓"
+  },
+  "merchant2Adrenaline": {
+    "name": "速度激發"
+  },
+  "merchant2Aim": {
+    "name": "瞄準"
+  },
+  "merchant2ArmorBreak": {
+    "name": "破甲者"
+  },
+  "merchant2CritHit": {
+    "name": "爆擊打擊"
+  },
+  "merchant2Hammerfall": {
+    "name": "大地之擊"
+  },
+  "merchant2Hilt": {
+    "name": "武器保有"
+  },
+  "merchant2MammoArea": {
+    "name": "衝擊"
+  },
+  "merchant2MammoCd": {
+    "name": "快速打擊"
+  },
+  "merchant2MammoDmg": {
+    "name": "沉重金幣"
+  },
+  "merchant2Maximize": {
+    "name": "武器值最大化"
+  },
+  "merchant2Melt": {
+    "name": "野蠻凶砍"
+  },
+  "merchant2Overthrust": {
+    "name": "凶砍"
+  },
+  "merchant2Strength": {
+    "name": "力量"
+  },
+  "merchant2UproarCd": {
+    "name": "頻繁吶喊"
+  },
+  "merchant2UproarDur": {
+    "name": "強力吶喊"
+  },
+  "merchant2WeaponResearch": {
+    "name": "武器研究"
+  },
+  "monk0P0": {
+    "name": "鐵拳"
+  },
+  "monk0P1": {
+    "name": "寧靜心智"
+  },
+  "monk0P2": {
+    "name": "氣"
+  },
+  "monk0P3": {
+    "name": "移花接木"
+  },
+  "monk0P4": {
+    "name": "氣之專注"
+  },
+  "monk0P5": {
+    "name": "吸收"
+  },
+  "monk0P6": {
+    "name": "輕盈步伐"
+  },
+  "monk0S1": {
+    "name": "蓄氣"
+  },
+  "monk0S1a1": {
+    "name": "更多氣彈"
+  },
+  "monk0S1a2": {
+    "name": "迅捷環繞"
+  },
+  "monk0S1a3": {
+    "name": "持續之氣"
+  },
+  "monk0S1af": {
+    "name": "永恆氣彈"
+  },
+  "monk0S1b1": {
+    "name": "密集氣彈"
+  },
+  "monk0S1b2": {
+    "name": "暈眩氣彈"
+  },
+  "monk0S1b3": {
+    "name": "沉重氣彈"
+  },
+  "monk0S1bf": {
+    "name": "生命之氣"
+  },
+  "monk0S2": {
+    "name": "彈指神通"
+  },
+  "monk0S2a1": {
+    "name": "氣彈彈幕"
+  },
+  "monk0S2a2": {
+    "name": "貫穿氣彈"
+  },
+  "monk0S2a3": {
+    "name": "快速指彈"
+  },
+  "monk0S2af": {
+    "name": "反射指彈"
+  },
+  "monk0S2b1": {
+    "name": "氣指"
+  },
+  "monk0S2b2": {
+    "name": "要害"
+  },
+  "monk0S2b3": {
+    "name": "氣之印記"
+  },
+  "monk0S2bf": {
+    "name": "死亡之指"
+  },
+  "monk1P0": {
+    "name": "三重打擊"
+  },
+  "monk1P1": {
+    "name": "金剛不壞"
+  },
+  "monk1P2": {
+    "name": "弓身彈影"
+  },
+  "monk1P3": {
+    "name": "真劍百破道"
+  },
+  "monk1P4": {
+    "name": "無情之拳"
+  },
+  "monk1P5": {
+    "name": "振氣注入"
+  },
+  "monk1P6": {
+    "name": "武僧防禦"
+  },
+  "monk1S1": {
+    "name": "連環全身掌"
+  },
+  "monk1S1a1": {
+    "name": "雙重連擊"
+  },
+  "monk1S1a2": {
+    "name": "肘擊"
+  },
+  "monk1S1a3": {
+    "name": "快速連擊"
+  },
+  "monk1S1af": {
+    "name": "連續打擊"
+  },
+  "monk1S1b1": {
+    "name": "連鎖打擊"
+  },
+  "monk1S1b2": {
+    "name": "連結"
+  },
+  "monk1S1b3": {
+    "name": "內勁"
+  },
+  "monk1S1bf": {
+    "name": "無限連擊"
+  },
+  "monk1S2": {
+    "name": "猛龍誇強"
+  },
+  "monk1S2a1": {
+    "name": "衝擊波"
+  },
+  "monk1S2a2": {
+    "name": "碎骨者"
+  },
+  "monk1S2a3": {
+    "name": "沉重波動"
+  },
+  "monk1S2af": {
+    "name": "地獄之門"
+  },
+  "monk1S2b1": {
+    "name": "終結者"
+  },
+  "monk1S2b2": {
+    "name": "快速終結"
+  },
+  "monk1S2b3": {
+    "name": "武僧的真實打擊"
+  },
+  "monk1S2bf": {
+    "name": "最後一擊"
+  },
+  "monk2P0": {
+    "name": "壓抑之怒"
+  },
+  "monk2P1": {
+    "name": "鋼鐵之軀"
+  },
+  "monk2P2": {
+    "name": "隱藏一擊"
+  },
+  "monk2P3": {
+    "name": "呼吸"
+  },
+  "monk2P4": {
+    "name": "殺手本能"
+  },
+  "monk2P5": {
+    "name": "門檻"
+  },
+  "monk2P6": {
+    "name": "冷靜"
+  },
+  "monk2S1": {
+    "name": "爆氣"
+  },
+  "monk2S1a1": {
+    "name": "持久爆氣"
+  },
+  "monk2S1a2": {
+    "name": "覺醒"
+  },
+  "monk2S1a3": {
+    "name": "迅捷之氣"
+  },
+  "monk2S1af": {
+    "name": "永恆爆氣"
+  },
+  "monk2S1b1": {
+    "name": "解放之魂"
+  },
+  "monk2S1b2": {
+    "name": "狂怒"
+  },
+  "monk2S1b3": {
+    "name": "阿修羅之足"
+  },
+  "monk2S1bf": {
+    "name": "恆常爆氣"
+  },
+  "monk2S2": {
+    "name": "阿修羅霸凰拳"
+  },
+  "monk2S2a1": {
+    "name": "阿修羅波動"
+  },
+  "monk2S2a2": {
+    "name": "阿修羅暈眩之擊"
+  },
+  "monk2S2a3": {
+    "name": "氣之恢復"
+  },
+  "monk2S2af": {
+    "name": "阿修羅隕坑"
+  },
+  "monk2S2b1": {
+    "name": "阿修羅之擊"
+  },
+  "monk2S2b2": {
+    "name": "穴位"
+  },
+  "monk2S2b3": {
+    "name": "毀滅之氣"
+  },
+  "monk2S2bf": {
+    "name": "終極阿修羅"
+  },
+  "ninja0Barrage": {
+    "name": "彈幕"
+  },
+  "ninja0BlazeShuriken": {
+    "name": "烈焰手裡劍"
+  },
+  "ninja0DaggerThrowing": {
+    "name": "飛刀修練"
+  },
+  "ninja0GiantWheel": {
+    "name": "巨輪"
+  },
+  "ninja0HuumaBasic": {
+    "name": "風魔打擊"
+  },
+  "ninja0HuumaCd": {
+    "name": "快速風魔"
+  },
+  "ninja0HuumaDmg": {
+    "name": "銳利風魔"
+  },
+  "ninja0HuumaPierce": {
+    "name": "貫穿風魔"
+  },
+  "ninja0KunaiRain": {
+    "name": "苦無之雨"
+  },
+  "ninja0Pierce": {
+    "name": "貫穿手裡劍"
+  },
+  "ninja0ShurikenCd": {
+    "name": "快速投擲"
+  },
+  "ninja0ShurikenCount": {
+    "name": "更多手裡劍"
+  },
+  "ninja0ShurikenDmg": {
+    "name": "手裡劍之刃"
+  },
+  "ninja0Wrist": {
+    "name": "穩定手腕"
+  },
+  "ninja0ZenyThrow": {
+    "name": "擲錢術"
+  },
+  "ninja1Casting": {
+    "name": "結印"
+  },
+  "ninja1Chakra": {
+    "name": "查克拉"
+  },
+  "ninja1Elements": {
+    "name": "元素精通"
+  },
+  "ninja1Exorcism": {
+    "name": "忍者驅魔"
+  },
+  "ninja1Expansion": {
+    "name": "擴張"
+  },
+  "ninja1FireDragon": {
+    "name": "火龍"
+  },
+  "ninja1Ice": {
+    "name": "冰閃槍"
+  },
+  "ninja1Izayoi": {
+    "name": "十六夜"
+  },
+  "ninja1NinjaSoul": {
+    "name": "靈魂"
+  },
+  "ninja1PetalsCd": {
+    "name": "快速結印"
+  },
+  "ninja1PetalsCount": {
+    "name": "更多花瓣"
+  },
+  "ninja1PetalsDmg": {
+    "name": "燃燒花瓣"
+  },
+  "ninja1Raigeki": {
+    "name": "雷擊"
+  },
+  "ninja1StrikeArea": {
+    "name": "電場"
+  },
+  "ninja1StrikeCd": {
+    "name": "迅捷雷霆"
+  },
+  "ninja1StrikeDmg": {
+    "name": "放電"
+  },
+  "ninja2Cicada": {
+    "name": "金蟬脫殼"
+  },
+  "ninja2Illusion": {
+    "name": "幻影"
+  },
+  "ninja2Issen": {
+    "name": "一閃擊"
+  },
+  "ninja2KunaiCd": {
+    "name": "快手"
+  },
+  "ninja2KunaiCount": {
+    "name": "更多苦無"
+  },
+  "ninja2KunaiDmg": {
+    "name": "毒苦無"
+  },
+  "ninja2KunaiPoison": {
+    "name": "忍者之毒"
+  },
+  "ninja2KunaiStorm": {
+    "name": "苦無風暴"
+  },
+  "ninja2Lethal": {
+    "name": "致命一擊"
+  },
+  "ninja2Mist": {
+    "name": "霞斬"
+  },
+  "ninja2Shadow": {
+    "name": "暗影"
+  },
+  "ninja2Tatami": {
+    "name": "翻疊"
+  },
+  "ninja2VitalPoint": {
+    "name": "要害"
+  },
+  "ninja2WindFeet": {
+    "name": "疾風之足"
+  },
+  "ninja2Yamikumo": {
+    "name": "闇雲"
+  },
+  "priest0P0": {
+    "name": "神聖恩典"
+  },
+  "priest0P1": {
+    "name": "祈禱之語"
+  },
+  "priest0P2": {
+    "name": "聖餐"
+  },
+  "priest0P3": {
+    "name": "詠唱"
+  },
+  "priest0P4": {
+    "name": "慈悲"
+  },
+  "priest0P5": {
+    "name": "靜默"
+  },
+  "priest0P6": {
+    "name": "奉獻"
+  },
+  "priest0S1": {
+    "name": "光耀之堂"
+  },
+  "priest0S1a1": {
+    "name": "寬廣聖域"
+  },
+  "priest0S1a2": {
+    "name": "聖化"
+  },
+  "priest0S1a3": {
+    "name": "受祝福之地"
+  },
+  "priest0S1af": {
+    "name": "聖地"
+  },
+  "priest0S1b1": {
+    "name": "燃燒之地"
+  },
+  "priest0S1b2": {
+    "name": "沉重之地"
+  },
+  "priest0S1b3": {
+    "name": "大地審判"
+  },
+  "priest0S1bf": {
+    "name": "不息聖域"
+  },
+  "priest0S2": {
+    "name": "暗之障壁"
+  },
+  "priest0S2a1": {
+    "name": "強化之牆"
+  },
+  "priest0S2a2": {
+    "name": "快速屏障"
+  },
+  "priest0S2a3": {
+    "name": "避難所"
+  },
+  "priest0S2af": {
+    "name": "永恆之牆"
+  },
+  "priest0S2b1": {
+    "name": "治癒之牆"
+  },
+  "priest0S2b2": {
+    "name": "神聖還擊"
+  },
+  "priest0S2b3": {
+    "name": "銳利信仰"
+  },
+  "priest0S2bf": {
+    "name": "恆常之牆"
+  },
+  "priest1P0": {
+    "name": "淨化者"
+  },
+  "priest1P1": {
+    "name": "神聖封印"
+  },
+  "priest1P2": {
+    "name": "受祝福之錘"
+  },
+  "priest1P3": {
+    "name": "迅捷祈禱"
+  },
+  "priest1P4": {
+    "name": "宣判"
+  },
+  "priest1P5": {
+    "name": "神聖熱忱"
+  },
+  "priest1P6": {
+    "name": "神聖之鎧"
+  },
+  "priest1S1": {
+    "name": "聖母之祈福"
+  },
+  "priest1S1a1": {
+    "name": "廣域祝福"
+  },
+  "priest1S1a2": {
+    "name": "咒逐"
+  },
+  "priest1S1a3": {
+    "name": "快速禮拜"
+  },
+  "priest1S1af": {
+    "name": "反射祝福"
+  },
+  "priest1S1b1": {
+    "name": "燃燒祝福"
+  },
+  "priest1S1b2": {
+    "name": "聖火"
+  },
+  "priest1S1b3": {
+    "name": "神聖打擊"
+  },
+  "priest1S1bf": {
+    "name": "燃燒審判"
+  },
+  "priest1S2": {
+    "name": "十字驅魔攻擊"
+  },
+  "priest1S2a1": {
+    "name": "更多十字"
+  },
+  "priest1S2a2": {
+    "name": "巨大十字"
+  },
+  "priest1S2a3": {
+    "name": "淨化之光"
+  },
+  "priest1S2af": {
+    "name": "審判"
+  },
+  "priest1S2b1": {
+    "name": "大驅魔"
+  },
+  "priest1S2b2": {
+    "name": "快速驅魔"
+  },
+  "priest1S2b3": {
+    "name": "贖罪"
+  },
+  "priest1S2bf": {
+    "name": "淨化之地"
+  },
+  "priest2P0": {
+    "name": "榮光"
+  },
+  "priest2P1": {
+    "name": "加速術+"
+  },
+  "priest2P2": {
+    "name": "懇求"
+  },
+  "priest2P3": {
+    "name": "聖水祝福"
+  },
+  "priest2P4": {
+    "name": "神聖沉默"
+  },
+  "priest2P5": {
+    "name": "信仰之盾"
+  },
+  "priest2P6": {
+    "name": "堅定信仰"
+  },
+  "priest2S1": {
+    "name": "神威祈福"
+  },
+  "priest2S1a1": {
+    "name": "神聖之手"
+  },
+  "priest2S1a2": {
+    "name": "持久祈福"
+  },
+  "priest2S1a3": {
+    "name": "恆常祝福"
+  },
+  "priest2S1af": {
+    "name": "永恆祈福"
+  },
+  "priest2S1b1": {
+    "name": "銳利榮光"
+  },
+  "priest2S1b2": {
+    "name": "受祝福的步伐"
+  },
+  "priest2S1b3": {
+    "name": "榮光之恩"
+  },
+  "priest2S1bf": {
+    "name": "快速祈福"
+  },
+  "priest2S2": {
+    "name": "聖母之頌歌"
+  },
+  "priest2S2a1": {
+    "name": "壯麗"
+  },
+  "priest2S2a2": {
+    "name": "永恆詠唱"
+  },
+  "priest2S2a3": {
+    "name": "快速頌歌"
+  },
+  "priest2S2af": {
+    "name": "永恆頌歌"
+  },
+  "priest2S2b1": {
+    "name": "恩典再臨"
+  },
+  "priest2S2b2": {
+    "name": "神聖聖歌"
+  },
+  "priest2S2b3": {
+    "name": "霸邪之陣"
+  },
+  "priest2S2bf": {
+    "name": "完美禮拜"
+  },
+  "rogue0P0": {
+    "name": "流氓之刃"
+  },
+  "rogue0P1": {
+    "name": "輕盈雙足"
+  },
+  "rogue0P2": {
+    "name": "奸詐"
+  },
+  "rogue0P3": {
+    "name": "惡棍"
+  },
+  "rogue0P4": {
+    "name": "強奪"
+  },
+  "rogue0P5": {
+    "name": "掠奪者"
+  },
+  "rogue0P6": {
+    "name": "街頭鼠輩"
+  },
+  "rogue0S1": {
+    "name": "背刺"
+  },
+  "rogue0S1a1": {
+    "name": "永遠在背後"
+  },
+  "rogue0S1a2": {
+    "name": "奸詐之傷"
+  },
+  "rogue0S1a3": {
+    "name": "頸部一擊"
+  },
+  "rogue0S1af": {
+    "name": "無盡刺擊"
+  },
+  "rogue0S1b1": {
+    "name": "精準刺擊"
+  },
+  "rogue0S1b2": {
+    "name": "背叛"
+  },
+  "rogue0S1b3": {
+    "name": "盲點"
+  },
+  "rogue0S1bf": {
+    "name": "致命一刺"
+  },
+  "rogue0S2": {
+    "name": "潛擊"
+  },
+  "rogue0S2a1": {
+    "name": "廣域潛擊"
+  },
+  "rogue0S2a2": {
+    "name": "沙入眼"
+  },
+  "rogue0S2a3": {
+    "name": "快速潛擊"
+  },
+  "rogue0S2af": {
+    "name": "最終潛擊"
+  },
+  "rogue0S2b1": {
+    "name": "掠奪"
+  },
+  "rogue0S2b2": {
+    "name": "恐嚇"
+  },
+  "rogue0S2b3": {
+    "name": "血腥潛擊"
+  },
+  "rogue0S2bf": {
+    "name": "血之戰利品"
+  },
+  "rogue1P0": {
+    "name": "黏手指"
+  },
+  "rogue1P1": {
+    "name": "偷來的鎧甲"
+  },
+  "rogue1P2": {
+    "name": "抄襲"
+  },
+  "rogue1P3": {
+    "name": "威脅"
+  },
+  "rogue1P4": {
+    "name": "硬骨頭"
+  },
+  "rogue1P5": {
+    "name": "靈巧盜賊"
+  },
+  "rogue1P6": {
+    "name": "盜賊視野"
+  },
+  "rogue1S1": {
+    "name": "卸除武器"
+  },
+  "rogue1S1a1": {
+    "name": "長手指"
+  },
+  "rogue1S1a2": {
+    "name": "藏得很好"
+  },
+  "rogue1S1a3": {
+    "name": "職業盜賊"
+  },
+  "rogue1S1af": {
+    "name": "所有卸除"
+  },
+  "rogue1S1b1": {
+    "name": "全面掠奪"
+  },
+  "rogue1S1b2": {
+    "name": "毫無防備"
+  },
+  "rogue1S1b3": {
+    "name": "戰利品"
+  },
+  "rogue1S1bf": {
+    "name": "反射卸除"
+  },
+  "rogue1S2": {
+    "name": "脅持"
+  },
+  "rogue1S2a1": {
+    "name": "一次兩個"
+  },
+  "rogue1S2a2": {
+    "name": "快速威脅"
+  },
+  "rogue1S2a3": {
+    "name": "下流一擊"
+  },
+  "rogue1S2af": {
+    "name": "連鎖投擲"
+  },
+  "rogue1S2b1": {
+    "name": "兇猛投擲"
+  },
+  "rogue1S2b2": {
+    "name": "羞辱"
+  },
+  "rogue1S2b3": {
+    "name": "嘲諷"
+  },
+  "rogue1S2bf": {
+    "name": "終結倒地者"
+  },
+  "rogue2P0": {
+    "name": "深口袋"
+  },
+  "rogue2P1": {
+    "name": "流氓之運"
+  },
+  "rogue2P2": {
+    "name": "討價還價"
+  },
+  "rogue2P3": {
+    "name": "潛遁"
+  },
+  "rogue2P4": {
+    "name": "塗了就跑"
+  },
+  "rogue2P5": {
+    "name": "惡棍"
+  },
+  "rogue2P6": {
+    "name": "骯髒手段"
+  },
+  "rogue2S1": {
+    "name": "偷錢"
+  },
+  "rogue2S1a1": {
+    "name": "扒手"
+  },
+  "rogue2S1a2": {
+    "name": "靈巧手指"
+  },
+  "rogue2S1a3": {
+    "name": "黃金之手"
+  },
+  "rogue2S1af": {
+    "name": "反射偷竊"
+  },
+  "rogue2S1b1": {
+    "name": "貪婪打擊"
+  },
+  "rogue2S1b2": {
+    "name": "骯髒一擊"
+  },
+  "rogue2S1b3": {
+    "name": "金幣砸臉"
+  },
+  "rogue2S1bf": {
+    "name": "重擊"
+  },
+  "rogue2S2": {
+    "name": "塗鴉"
+  },
+  "rogue2S2a1": {
+    "name": "壁畫"
+  },
+  "rogue2S2a2": {
+    "name": "持久塗料"
+  },
+  "rogue2S2a3": {
+    "name": "黏稠塗料"
+  },
+  "rogue2S2af": {
+    "name": "傑作"
+  },
+  "rogue2S2b1": {
+    "name": "腐蝕塗料"
+  },
+  "rogue2S2b2": {
+    "name": "簽名"
+  },
+  "rogue2S2b3": {
+    "name": "毒性塗料"
+  },
+  "rogue2S2bf": {
+    "name": "塗了又塗"
+  },
+  "sage0P0": {
+    "name": "進化之書"
+  },
+  "sage0P1": {
+    "name": "堅實大地"
+  },
+  "sage0P2": {
+    "name": "智慧"
+  },
+  "sage0P3": {
+    "name": "學者"
+  },
+  "sage0P4": {
+    "name": "龍知識"
+  },
+  "sage0P5": {
+    "name": "元素師"
+  },
+  "sage0P6": {
+    "name": "圖書館員"
+  },
+  "sage0S1": {
+    "name": "火元素領域"
+  },
+  "sage0S1a1": {
+    "name": "寬廣領域"
+  },
+  "sage0S1a2": {
+    "name": "持久噴發"
+  },
+  "sage0S1a3": {
+    "name": "火山之心"
+  },
+  "sage0S1af": {
+    "name": "永恆火山"
+  },
+  "sage0S1b1": {
+    "name": "熔岩"
+  },
+  "sage0S1b2": {
+    "name": "熔岩高溫"
+  },
+  "sage0S1b3": {
+    "name": "快速噴發"
+  },
+  "sage0S1bf": {
+    "name": "領域融合"
+  },
+  "sage0S2": {
+    "name": "水元素領域"
+  },
+  "sage0S2a1": {
+    "name": "治癒之水"
+  },
+  "sage0S2a2": {
+    "name": "潮汐"
+  },
+  "sage0S2a3": {
+    "name": "穩定降雨"
+  },
+  "sage0S2af": {
+    "name": "永恆洪水"
+  },
+  "sage0S2b1": {
+    "name": "泥沼"
+  },
+  "sage0S2b2": {
+    "name": "重水"
+  },
+  "sage0S2b3": {
+    "name": "水流"
+  },
+  "sage0S2bf": {
+    "name": "流沙"
+  },
+  "sage1P0": {
+    "name": "大地之母"
+  },
+  "sage1P1": {
+    "name": "石膚"
+  },
+  "sage1P2": {
+    "name": "地殼之力"
+  },
+  "sage1P3": {
+    "name": "活岩"
+  },
+  "sage1P4": {
+    "name": "地質學"
+  },
+  "sage1P5": {
+    "name": "岩石般的耐心"
+  },
+  "sage1P6": {
+    "name": "樹皮"
+  },
+  "sage1S1": {
+    "name": "地震術"
+  },
+  "sage1S1a1": {
+    "name": "尖刺領域"
+  },
+  "sage1S1a2": {
+    "name": "快速尖刺"
+  },
+  "sage1S1a3": {
+    "name": "裂痕"
+  },
+  "sage1S1af": {
+    "name": "反射尖刺"
+  },
+  "sage1S1b1": {
+    "name": "銳利尖刺"
+  },
+  "sage1S1b2": {
+    "name": "震顫"
+  },
+  "sage1S1b3": {
+    "name": "利石"
+  },
+  "sage1S1bf": {
+    "name": "山峰"
+  },
+  "sage1S2": {
+    "name": "崩裂術"
+  },
+  "sage1S2a1": {
+    "name": "斷層線"
+  },
+  "sage1S2a2": {
+    "name": "重力"
+  },
+  "sage1S2a3": {
+    "name": "餘震"
+  },
+  "sage1S2af": {
+    "name": "破碎之地"
+  },
+  "sage1S2b1": {
+    "name": "狂怒大地"
+  },
+  "sage1S2b2": {
+    "name": "快速震顫"
+  },
+  "sage1S2b3": {
+    "name": "崩塌"
+  },
+  "sage1S2bf": {
+    "name": "地震"
+  },
+  "sage2P0": {
+    "name": "學者之步"
+  },
+  "sage2P1": {
+    "name": "念咒拆除"
+  },
+  "sage2P2": {
+    "name": "靈魂燃燒"
+  },
+  "sage2P3": {
+    "name": "開闊心智"
+  },
+  "sage2P4": {
+    "name": "奧術專注"
+  },
+  "sage2P5": {
+    "name": "博學"
+  },
+  "sage2P6": {
+    "name": "賢者"
+  },
+  "sage2S1": {
+    "name": "自動念咒"
+  },
+  "sage2S1a1": {
+    "name": "法術記憶"
+  },
+  "sage2S1a2": {
+    "name": "細讀"
+  },
+  "sage2S1a3": {
+    "name": "雙重咒語"
+  },
+  "sage2S1af": {
+    "name": "大魔導書"
+  },
+  "sage2S1b1": {
+    "name": "強化箭術"
+  },
+  "sage2S1b2": {
+    "name": "重讀"
+  },
+  "sage2S1b3": {
+    "name": "聰慧心智"
+  },
+  "sage2S1bf": {
+    "name": "不停咒語"
+  },
+  "sage2S2": {
+    "name": "隨機技能"
+  },
+  "sage2S2a1": {
+    "name": "學來的把戲"
+  },
+  "sage2S2a2": {
+    "name": "好運"
+  },
+  "sage2S2a3": {
+    "name": "幸運一擊"
+  },
+  "sage2S2af": {
+    "name": "雙重戲法"
+  },
+  "sage2S2b1": {
+    "name": "善變魔法"
+  },
+  "sage2S2b2": {
+    "name": "迅捷戲法"
+  },
+  "sage2S2b3": {
+    "name": "解放奧秘"
+  },
+  "sage2S2bf": {
+    "name": "反射魔法"
+  },
+  "soulLinker0P0": {
+    "name": "專注之魂"
+  },
+  "soulLinker0P1": {
+    "name": "清澈心智"
+  },
+  "soulLinker0P2": {
+    "name": "共鳴"
+  },
+  "soulLinker0P3": {
+    "name": "羈絆"
+  },
+  "soulLinker0P4": {
+    "name": "導引"
+  },
+  "soulLinker0P5": {
+    "name": "靈魂迴響"
+  },
+  "soulLinker0P6": {
+    "name": "寧靜之魂"
+  },
+  "soulLinker0S1": {
+    "name": "艾斯麻"
+  },
+  "soulLinker0S1a1": {
+    "name": "雙重艾斯麻"
+  },
+  "soulLinker0S1a2": {
+    "name": "流暢詠唱"
+  },
+  "soulLinker0S1a3": {
+    "name": "標記之魂"
+  },
+  "soulLinker0S1af": {
+    "name": "反射艾斯麻"
+  },
+  "soulLinker0S1b1": {
+    "name": "強化艾斯麻"
+  },
+  "soulLinker0S1b2": {
+    "name": "銳利之魂"
+  },
+  "soulLinker0S1b3": {
+    "name": "靈魂打擊"
+  },
+  "soulLinker0S1bf": {
+    "name": "終極艾斯麻"
+  },
+  "soulLinker0S2": {
+    "name": "艾斯提"
+  },
+  "soulLinker0S2a1": {
+    "name": "風之螺旋"
+  },
+  "soulLinker0S2a2": {
+    "name": "重風"
+  },
+  "soulLinker0S2a3": {
+    "name": "快速之風"
+  },
+  "soulLinker0S2af": {
+    "name": "靈魂旋風"
+  },
+  "soulLinker0S2b1": {
+    "name": "切割之風"
+  },
+  "soulLinker0S2b2": {
+    "name": "風之切割"
+  },
+  "soulLinker0S2b3": {
+    "name": "冰凍之風"
+  },
+  "soulLinker0S2bf": {
+    "name": "連鎖之風"
+  },
+  "soulLinker1P0": {
+    "name": "騎士的靈魂"
+  },
+  "soulLinker1P1": {
+    "name": "巫師的靈魂"
+  },
+  "soulLinker1P2": {
+    "name": "獵人的靈魂"
+  },
+  "soulLinker1P3": {
+    "name": "武道家的靈魂"
+  },
+  "soulLinker1P4": {
+    "name": "十字軍的靈魂"
+  },
+  "soulLinker1P5": {
+    "name": "刺客的靈魂"
+  },
+  "soulLinker1P6": {
+    "name": "鐵匠的靈魂"
+  },
+  "soulLinker1S1": {
+    "name": "艾斯敦"
+  },
+  "soulLinker1S1a1": {
+    "name": "持久艾斯敦"
+  },
+  "soulLinker1S1a2": {
+    "name": "拳聖的靈魂"
+  },
+  "soulLinker1S1a3": {
+    "name": "快速艾斯敦"
+  },
+  "soulLinker1S1af": {
+    "name": "靈魂麻痺"
+  },
+  "soulLinker1S1b1": {
+    "name": "祭司的靈魂"
+  },
+  "soulLinker1S1b2": {
+    "name": "脆弱之魂"
+  },
+  "soulLinker1S1b3": {
+    "name": "靈魂重擊"
+  },
+  "soulLinker1S1bf": {
+    "name": "眾靈之擊"
+  },
+  "soulLinker1S2": {
+    "name": "凱易哲"
+  },
+  "soulLinker1S2a1": {
+    "name": "賢者的靈魂"
+  },
+  "soulLinker1S2a2": {
+    "name": "鍊金術師的靈魂"
+  },
+  "soulLinker1S2a3": {
+    "name": "守護之靈"
+  },
+  "soulLinker1S2af": {
+    "name": "恆常凱易哲"
+  },
+  "soulLinker1S2b1": {
+    "name": "戰士之魂"
+  },
+  "soulLinker1S2b2": {
+    "name": "獵人之魂"
+  },
+  "soulLinker1S2b3": {
+    "name": "迅捷之魂"
+  },
+  "soulLinker1S2bf": {
+    "name": "悟靈士的靈魂"
+  },
+  "soulLinker2P0": {
+    "name": "凱伊那"
+  },
+  "soulLinker2P1": {
+    "name": "凱易特"
+  },
+  "soulLinker2P2": {
+    "name": "凱之軀"
+  },
+  "soulLinker2P3": {
+    "name": "靈魂之步"
+  },
+  "soulLinker2P4": {
+    "name": "堅定之魂"
+  },
+  "soulLinker2P5": {
+    "name": "凱之鎧"
+  },
+  "soulLinker2P6": {
+    "name": "警覺之魂"
+  },
+  "soulLinker2S1": {
+    "name": "凱阿希"
+  },
+  "soulLinker2S1a1": {
+    "name": "深度凱阿希"
+  },
+  "soulLinker2S1a2": {
+    "name": "持久凱阿希"
+  },
+  "soulLinker2S1a3": {
+    "name": "警覺之魂"
+  },
+  "soulLinker2S1af": {
+    "name": "永恆凱阿希"
+  },
+  "soulLinker2S1b1": {
+    "name": "靈魂之棘"
+  },
+  "soulLinker2S1b2": {
+    "name": "傷人之魂"
+  },
+  "soulLinker2S1b3": {
+    "name": "輕盈之魂"
+  },
+  "soulLinker2S1bf": {
+    "name": "完全 Ka"
+  },
+  "soulLinker2S2": {
+    "name": "凱誣僕"
+  },
+  "soulLinker2S2a1": {
+    "name": "三重凱誣僕"
+  },
+  "soulLinker2S2a2": {
+    "name": "敏捷之魂"
+  },
+  "soulLinker2S2a3": {
+    "name": "迅捷閃避"
+  },
+  "soulLinker2S2af": {
+    "name": "恆常凱誣僕"
+  },
+  "soulLinker2S2b1": {
+    "name": "靈魂反擊"
+  },
+  "soulLinker2S2b2": {
+    "name": "真實之魂"
+  },
+  "soulLinker2S2b3": {
+    "name": "復仇之魂"
+  },
+  "soulLinker2S2bf": {
+    "name": "靈魂之舞"
+  },
+  "starGladiator0P0": {
+    "name": "太陽的祝福"
+  },
+  "starGladiator0P1": {
+    "name": "太陽之膚"
+  },
+  "starGladiator0P2": {
+    "name": "熱度"
+  },
+  "starGladiator0P3": {
+    "name": "太陽架勢"
+  },
+  "starGladiator0P4": {
+    "name": "閃焰"
+  },
+  "starGladiator0P5": {
+    "name": "天頂"
+  },
+  "starGladiator0P6": {
+    "name": "內在之火"
+  },
+  "starGladiator0S1": {
+    "name": "太陽的溫暖"
+  },
+  "starGladiator0S1a1": {
+    "name": "太陽光環"
+  },
+  "starGladiator0S1a2": {
+    "name": "漫長白晝"
+  },
+  "starGladiator0S1a3": {
+    "name": "黎明"
+  },
+  "starGladiator0S1af": {
+    "name": "永恆太陽"
+  },
+  "starGladiator0S1b1": {
+    "name": "燃燒太陽"
+  },
+  "starGladiator0S1b2": {
+    "name": "燃燒"
+  },
+  "starGladiator0S1b3": {
+    "name": "閃光"
+  },
+  "starGladiator0S1bf": {
+    "name": "太陽之冠"
+  },
+  "starGladiator0S2": {
+    "name": "太陽爆發"
+  },
+  "starGladiator0S2a1": {
+    "name": "太陽之扇"
+  },
+  "starGladiator0S2a2": {
+    "name": "太陽陣風"
+  },
+  "starGladiator0S2a3": {
+    "name": "炫目"
+  },
+  "starGladiator0S2af": {
+    "name": "反射太陽"
+  },
+  "starGladiator0S2b1": {
+    "name": "正午之陽"
+  },
+  "starGladiator0S2b2": {
+    "name": "正午"
+  },
+  "starGladiator0S2b3": {
+    "name": "太陽印記"
+  },
+  "starGladiator0S2bf": {
+    "name": "灼熱太陽"
+  },
+  "starGladiator1P0": {
+    "name": "月亮的祝福"
+  },
+  "starGladiator1P1": {
+    "name": "月之步"
+  },
+  "starGladiator1P2": {
+    "name": "月之踢"
+  },
+  "starGladiator1P3": {
+    "name": "潮汐"
+  },
+  "starGladiator1P4": {
+    "name": "夜深人靜"
+  },
+  "starGladiator1P5": {
+    "name": "月之防禦"
+  },
+  "starGladiator1P6": {
+    "name": "夜之光"
+  },
+  "starGladiator1S1": {
+    "name": "滿月踢"
+  },
+  "starGladiator1S1a1": {
+    "name": "月之軌道"
+  },
+  "starGladiator1S1a2": {
+    "name": "快速月相"
+  },
+  "starGladiator1S1a3": {
+    "name": "日蝕"
+  },
+  "starGladiator1S1af": {
+    "name": "連鎖之月"
+  },
+  "starGladiator1S1b1": {
+    "name": "滿月"
+  },
+  "starGladiator1S1b2": {
+    "name": "月之打擊"
+  },
+  "starGladiator1S1b3": {
+    "name": "月光"
+  },
+  "starGladiator1S1bf": {
+    "name": "新月"
+  },
+  "starGladiator1S2": {
+    "name": "新月踢"
+  },
+  "starGladiator1S2a1": {
+    "name": "盈月"
+  },
+  "starGladiator1S2a2": {
+    "name": "月之衝擊"
+  },
+  "starGladiator1S2a3": {
+    "name": "月之引力"
+  },
+  "starGladiator1S2af": {
+    "name": "無盡墜落"
+  },
+  "starGladiator1S2b1": {
+    "name": "月落"
+  },
+  "starGladiator1S2b2": {
+    "name": "月之隕坑"
+  },
+  "starGladiator1S2b3": {
+    "name": "月之波動"
+  },
+  "starGladiator1S2bf": {
+    "name": "黑月"
+  },
+  "starGladiator2P0": {
+    "name": "星星的祝福"
+  },
+  "starGladiator2P1": {
+    "name": "星塵"
+  },
+  "starGladiator2P2": {
+    "name": "星座"
+  },
+  "starGladiator2P3": {
+    "name": "太陽和月亮和星星的知識"
+  },
+  "starGladiator2P4": {
+    "name": "天體"
+  },
+  "starGladiator2P5": {
+    "name": "彗星"
+  },
+  "starGladiator2P6": {
+    "name": "星之引力"
+  },
+  "starGladiator2S1": {
+    "name": "流星墜落"
+  },
+  "starGladiator2S1a1": {
+    "name": "更多星星"
+  },
+  "starGladiator2S1a2": {
+    "name": "星之隕坑"
+  },
+  "starGladiator2S1a3": {
+    "name": "流星"
+  },
+  "starGladiator2S1af": {
+    "name": "天塌"
+  },
+  "starGladiator2S1b1": {
+    "name": "沉重之星"
+  },
+  "starGladiator2S1b2": {
+    "name": "星之衝擊"
+  },
+  "starGladiator2S1b3": {
+    "name": "閃耀"
+  },
+  "starGladiator2S1bf": {
+    "name": "超新星"
+  },
+  "starGladiator2S2": {
+    "name": "太陽和月亮和星星的融合"
+  },
+  "starGladiator2S2a1": {
+    "name": "持久融合"
+  },
+  "starGladiator2S2a2": {
+    "name": "連線"
+  },
+  "starGladiator2S2a3": {
+    "name": "三顆星"
+  },
+  "starGladiator2S2af": {
+    "name": "永恆融合"
+  },
+  "starGladiator2S2b1": {
+    "name": "合相"
+  },
+  "starGladiator2S2b2": {
+    "name": "天體之步"
+  },
+  "starGladiator2S2b3": {
+    "name": "星界之力"
+  },
+  "starGladiator2S2bf": {
+    "name": "恆常融合"
+  },
+  "swordsman0BashDmg": {
+    "name": "強化狂擊"
+  },
+  "swordsman0BowlingBash": {
+    "name": "粉碎狂擊"
+  },
+  "swordsman0Coup": {
+    "name": "致命一擊"
+  },
+  "swordsman0DeepCut": {
+    "name": "深切"
+  },
+  "swordsman0FatalBlow": {
+    "name": "攻擊弱點"
+  },
+  "swordsman0GiantSlayer": {
+    "name": "巨人剋星"
+  },
+  "swordsman0Lethal": {
+    "name": "致命精準"
+  },
+  "swordsman0MagnumCd": {
+    "name": "迅捷怒爆"
+  },
+  "swordsman0MagnumDmg": {
+    "name": "強化怒爆"
+  },
+  "swordsman0MagnumInferno": {
+    "name": "地獄怒爆"
+  },
+  "swordsman0MagnumMark": {
+    "name": "怒爆之焰"
+  },
+  "swordsman0ShoutDread": {
+    "name": "恐懼"
+  },
+  "swordsman0ShoutWeaken": {
+    "name": "號令之聲"
+  },
+  "swordsman0SwordMastery": {
+    "name": "單手劍使用熟練度"
+  },
+  "swordsman0Tempered": {
+    "name": "淬鍊之刃"
+  },
+  "swordsman0TwoHand": {
+    "name": "雙手劍使用熟練度"
+  },
+  "swordsman0WarriorReach": {
+    "name": "戰士之距"
+  },
+  "swordsman0WeaponMastery": {
+    "name": "武器精通"
+  },
+  "swordsman1Adrenaline": {
+    "name": "腎上腺素"
+  },
+  "swordsman1AutoBerserk": {
+    "name": "狂暴狀態"
+  },
+  "swordsman1Berserk": {
+    "name": "狂暴"
+  },
+  "swordsman1Bloodthirst": {
+    "name": "嗜血"
+  },
+  "swordsman1Brutality": {
+    "name": "殘暴"
+  },
+  "swordsman1Charge": {
+    "name": "衝鋒"
+  },
+  "swordsman1Cleave": {
+    "name": "連鎖斬擊"
+  },
+  "swordsman1DanceArea": {
+    "name": "旋風"
+  },
+  "swordsman1DanceCd": {
+    "name": "迅捷之舞"
+  },
+  "swordsman1DanceDmg": {
+    "name": "舞步"
+  },
+  "swordsman1DanceFinale": {
+    "name": "死亡之舞"
+  },
+  "swordsman1DoubleSlash": {
+    "name": "雙重斬擊"
+  },
+  "swordsman1Frenzy": {
+    "name": "狂亂"
+  },
+  "swordsman1Quicken": {
+    "name": "雙手劍攻擊速度增加"
+  },
+  "swordsman1Relentless": {
+    "name": "無情之刃"
+  },
+  "swordsman1Roar": {
+    "name": "咆哮"
+  },
+  "swordsman1SteelFury": {
+    "name": "鋼鐵之怒"
+  },
+  "swordsman2Bulldozer": {
+    "name": "壓路機"
+  },
+  "swordsman2EndureCd": {
+    "name": "韌性"
+  },
+  "swordsman2EndureHeal": {
+    "name": "毅力"
+  },
+  "swordsman2Faith": {
+    "name": "信念"
+  },
+  "swordsman2GuardUp": {
+    "name": "舉盾防禦"
+  },
+  "swordsman2HardSkin": {
+    "name": "堅韌皮膚"
+  },
+  "swordsman2Immovable": {
+    "name": "不動如山"
+  },
+  "swordsman2LastBreath": {
+    "name": "最後一息"
+  },
+  "swordsman2MovingRecovery": {
+    "name": "移動時恢復HP"
+  },
+  "swordsman2Parry": {
+    "name": "盾牌精通"
+  },
+  "swordsman2Presence": {
+    "name": "威壓"
+  },
+  "swordsman2ProvokeArea": {
+    "name": "戰吼"
+  },
+  "swordsman2Recovery": {
+    "name": "恢復"
+  },
+  "swordsman2ShieldBashDmg": {
+    "name": "盾擊"
+  },
+  "swordsman2ShieldBashReach": {
+    "name": "先鋒"
+  },
+  "swordsman2ShieldMastery": {
+    "name": "盾牌精通"
+  },
+  "swordsman2Stance": {
+    "name": "穩固架勢"
+  },
+  "swordsman2Taunt": {
+    "name": "兇猛挑釁"
+  },
+  "swordsman2Wall": {
+    "name": "壁壘"
+  },
+  "taekwon0Cyclone": {
+    "name": "氣旋"
+  },
+  "taekwon0Dizzy": {
+    "name": "暈眩"
+  },
+  "taekwon0Gale": {
+    "name": "強風"
+  },
+  "taekwon0Lightness": {
+    "name": "輕盈"
+  },
+  "taekwon0MildWind": {
+    "name": "溫和之風"
+  },
+  "taekwon0RoundArea": {
+    "name": "大橫掃"
+  },
+  "taekwon0RoundCd": {
+    "name": "迴旋節奏"
+  },
+  "taekwon0RoundDmg": {
+    "name": "迴旋踢"
+  },
+  "taekwon0StormEye": {
+    "name": "颶風之眼"
+  },
+  "taekwon0TornadoCd": {
+    "name": "快速迴旋"
+  },
+  "taekwon0TornadoDmg": {
+    "name": "颶風踢"
+  },
+  "taekwon0Typhoon": {
+    "name": "颱風"
+  },
+  "taekwon0Warm": {
+    "name": "溫暖的風"
+  },
+  "taekwon0Whirl": {
+    "name": "旋風"
+  },
+  "taekwon0Wind": {
+    "name": "風"
+  },
+  "taekwon1Celestial": {
+    "name": "天之斧"
+  },
+  "taekwon1Combo": {
+    "name": "連擊"
+  },
+  "taekwon1Concussion": {
+    "name": "腦震盪"
+  },
+  "taekwon1CounterArea": {
+    "name": "廣域反擊"
+  },
+  "taekwon1CounterCd": {
+    "name": "反射神經"
+  },
+  "taekwon1CounterDmg": {
+    "name": "反擊"
+  },
+  "taekwon1Devil": {
+    "name": "太陽和月亮和星星的惡魔"
+  },
+  "taekwon1Feeling": {
+    "name": "感覺"
+  },
+  "taekwon1Fist": {
+    "name": "鋼鐵之拳"
+  },
+  "taekwon1Flying": {
+    "name": "飛踢"
+  },
+  "taekwon1HeelArea": {
+    "name": "腳跟斧"
+  },
+  "taekwon1HeelCd": {
+    "name": "節奏"
+  },
+  "taekwon1HeelDmg": {
+    "name": "腳跟踢"
+  },
+  "taekwon1Kihop": {
+    "name": "氣合"
+  },
+  "taekwon1Precision": {
+    "name": "精準"
+  },
+  "taekwon1Vital": {
+    "name": "要害打擊"
+  },
+  "taekwon2Breathing": {
+    "name": "呼吸"
+  },
+  "taekwon2Comfort": {
+    "name": "平安感"
+  },
+  "taekwon2Dodge": {
+    "name": "迴避"
+  },
+  "taekwon2Guard": {
+    "name": "防禦"
+  },
+  "taekwon2IronBody": {
+    "name": "鋼鐵之軀"
+  },
+  "taekwon2Knowledge": {
+    "name": "知識"
+  },
+  "taekwon2Meditation": {
+    "name": "冥想"
+  },
+  "taekwon2Mission": {
+    "name": "太拳任務"
+  },
+  "taekwon2PeacefulBreak": {
+    "name": "平安的休息"
+  },
+  "taekwon2SoulLink": {
+    "name": "靈魂連結"
+  },
+  "taekwon2SprintCd": {
+    "name": "助跑"
+  },
+  "taekwon2SprintDur": {
+    "name": "耐力"
+  },
+  "taekwon2Stride": {
+    "name": "大步"
+  },
+  "taekwon2Temper": {
+    "name": "鍛鍊"
+  },
+  "taekwon2Tempered": {
+    "name": "淬鍊之軀"
+  },
+  "thief0BombArea": {
+    "name": "毒液飛濺"
+  },
+  "thief0BombCd": {
+    "name": "藥瓶在手"
+  },
+  "thief0BombCount": {
+    "name": "藥瓶彈幕"
+  },
+  "thief0Edp": {
+    "name": "致命塗毒"
+  },
+  "thief0EnvenomCd": {
+    "name": "快速刺擊"
+  },
+  "thief0EnvenomDmg": {
+    "name": "劇毒之刃"
+  },
+  "thief0Fan": {
+    "name": "短劍散射"
+  },
+  "thief0Fumes": {
+    "name": "毒性煙霧"
+  },
+  "thief0Poison": {
+    "name": "濃縮毒素"
+  },
+  "thief0PoisonReact": {
+    "name": "毒性反應"
+  },
+  "thief0Potent": {
+    "name": "強效毒素"
+  },
+  "thief0Toxicology": {
+    "name": "毒物學"
+  },
+  "thief0Toxin": {
+    "name": "緩效毒素"
+  },
+  "thief0VenomMix": {
+    "name": "混合劇毒"
+  },
+  "thief0VenomSplasher": {
+    "name": "毒性感染"
+  },
+  "thief1Blind": {
+    "name": "致盲"
+  },
+  "thief1CritBlow": {
+    "name": "真實之刃"
+  },
+  "thief1Dagger": {
+    "name": "刀刃精通"
+  },
+  "thief1DoubleAttack": {
+    "name": "二刀連擊"
+  },
+  "thief1FanArea": {
+    "name": "寬廣扇射"
+  },
+  "thief1FanDmg": {
+    "name": "磨利之刃"
+  },
+  "thief1Gangster": {
+    "name": "流氓天國"
+  },
+  "thief1QuickHands": {
+    "name": "快手"
+  },
+  "thief1Raid": {
+    "name": "奸詐橫掃"
+  },
+  "thief1Reflexes": {
+    "name": "反射神經"
+  },
+  "thief1SandArea": {
+    "name": "遠距撒沙"
+  },
+  "thief1SandCd": {
+    "name": "沙子在手"
+  },
+  "thief1SonicBlow": {
+    "name": "速度激發"
+  },
+  "thief1StoneCount": {
+    "name": "石雨"
+  },
+  "thief1StoneDmg": {
+    "name": "投石"
+  },
+  "thief1StoneStun": {
+    "name": "精準投石"
+  },
+  "thief1Strip": {
+    "name": "卸除鎧甲"
+  },
+  "thief1ThiefEye": {
+    "name": "盜賊之眼"
+  },
+  "thief2Ambush": {
+    "name": "伏擊"
+  },
+  "thief2Backslide": {
+    "name": "後跳"
+  },
+  "thief2Breath": {
+    "name": "喘息"
+  },
+  "thief2CaltropCount": {
+    "name": "更多撒菱"
+  },
+  "thief2CaltropDur": {
+    "name": "生鏽撒菱"
+  },
+  "thief2Cloaking": {
+    "name": "遊蕩暗影"
+  },
+  "thief2DimensionDoor": {
+    "name": "次元之門"
+  },
+  "thief2HidingCd": {
+    "name": "快速隱匿"
+  },
+  "thief2HidingDur": {
+    "name": "持久隱匿"
+  },
+  "thief2ImproveDodge": {
+    "name": "殘影"
+  },
+  "thief2Instinct": {
+    "name": "本能"
+  },
+  "thief2Opportunist": {
+    "name": "機會主義者"
+  },
+  "thief2Preserve": {
+    "name": "自由保護"
+  },
+  "thief2Reject": {
+    "name": "劍刃反彈"
+  },
+  "thief2ShadowFan": {
+    "name": "自暗影而出"
+  },
+  "thief2Stealth": {
+    "name": "潛行"
+  },
+  "thief2StepCd": {
+    "name": "瞬步"
+  },
+  "thief2StepDur": {
+    "name": "殘影"
+  },
+  "thief2Tough": {
+    "name": "鞣製皮革"
+  },
+  "wizard0P0": {
+    "name": "地獄之火"
+  },
+  "wizard0P1": {
+    "name": "熾熱皮膚"
+  },
+  "wizard0P2": {
+    "name": "火山之怒"
+  },
+  "wizard0P3": {
+    "name": "過熱"
+  },
+  "wizard0P4": {
+    "name": "火焰術士"
+  },
+  "wizard0P5": {
+    "name": "內在火焰"
+  },
+  "wizard0P6": {
+    "name": "餘燼"
+  },
+  "wizard0S1": {
+    "name": "隕石術"
+  },
+  "wizard0S1a1": {
+    "name": "流星雨"
+  },
+  "wizard0S1a2": {
+    "name": "隕石坑"
+  },
+  "wizard0S1a3": {
+    "name": "燃燒天空"
+  },
+  "wizard0S1af": {
+    "name": "火雨"
+  },
+  "wizard0S1b1": {
+    "name": "燃燒隕石"
+  },
+  "wizard0S1b2": {
+    "name": "衝擊"
+  },
+  "wizard0S1b3": {
+    "name": "餘燼"
+  },
+  "wizard0S1bf": {
+    "name": "天降岩石"
+  },
+  "wizard0S2": {
+    "name": "火柱攻擊"
+  },
+  "wizard0S2a1": {
+    "name": "更多火柱"
+  },
+  "wizard0S2a2": {
+    "name": "快速之火"
+  },
+  "wizard0S2a3": {
+    "name": "火焰印記"
+  },
+  "wizard0S2af": {
+    "name": "燃燒大地"
+  },
+  "wizard0S2b1": {
+    "name": "灼熱火柱"
+  },
+  "wizard0S2b2": {
+    "name": "貪婪之焰"
+  },
+  "wizard0S2b3": {
+    "name": "窒息高溫"
+  },
+  "wizard0S2bf": {
+    "name": "反射火柱"
+  },
+  "wizard1P0": {
+    "name": "冰之心"
+  },
+  "wizard1P1": {
+    "name": "守護冰霜"
+  },
+  "wizard1P2": {
+    "name": "冰河心智"
+  },
+  "wizard1P3": {
+    "name": "水晶"
+  },
+  "wizard1P4": {
+    "name": "冰霜護盾"
+  },
+  "wizard1P5": {
+    "name": "寒冬"
+  },
+  "wizard1P6": {
+    "name": "內在寒冷"
+  },
+  "wizard1S1": {
+    "name": "霜凍之術"
+  },
+  "wizard1S1a1": {
+    "name": "冰霜波"
+  },
+  "wizard1S1a2": {
+    "name": "持續寒冷"
+  },
+  "wizard1S1a3": {
+    "name": "冰霜"
+  },
+  "wizard1S1af": {
+    "name": "反射新星"
+  },
+  "wizard1S1b1": {
+    "name": "冰霜新星"
+  },
+  "wizard1S1b2": {
+    "name": "永凍之冰"
+  },
+  "wizard1S1b3": {
+    "name": "易碎之冰"
+  },
+  "wizard1S1bf": {
+    "name": "毀滅新星"
+  },
+  "wizard1S2": {
+    "name": "暴風雪"
+  },
+  "wizard1S2a1": {
+    "name": "長暴風雪"
+  },
+  "wizard1S2a2": {
+    "name": "寒風"
+  },
+  "wizard1S2a3": {
+    "name": "寬廣暴風雪"
+  },
+  "wizard1S2af": {
+    "name": "絕對零度"
+  },
+  "wizard1S2b1": {
+    "name": "猛烈暴風雪"
+  },
+  "wizard1S2b2": {
+    "name": "快速暴風雪"
+  },
+  "wizard1S2b3": {
+    "name": "碎片"
+  },
+  "wizard1S2bf": {
+    "name": "雙重暴風雪"
+  },
+  "wizard2P0": {
+    "name": "靜電"
+  },
+  "wizard2P1": {
+    "name": "避雷針"
+  },
+  "wizard2P2": {
+    "name": "快速咒文"
+  },
+  "wizard2P3": {
+    "name": "過載"
+  },
+  "wizard2P4": {
+    "name": "永恆風暴"
+  },
+  "wizard2P5": {
+    "name": "電壓"
+  },
+  "wizard2P6": {
+    "name": "絕緣體"
+  },
+  "wizard2S1": {
+    "name": "雷鳴術"
+  },
+  "wizard2S1a1": {
+    "name": "雙生氣彈"
+  },
+  "wizard2S1a2": {
+    "name": "貫穿之矢"
+  },
+  "wizard2S1a3": {
+    "name": "快速雷鳴"
+  },
+  "wizard2S1af": {
+    "name": "連鎖閃電"
+  },
+  "wizard2S1b1": {
+    "name": "強力雷鳴"
+  },
+  "wizard2S1b2": {
+    "name": "放電"
+  },
+  "wizard2S1b3": {
+    "name": "電離"
+  },
+  "wizard2S1bf": {
+    "name": "朱比特之怒"
+  },
+  "wizard2S2": {
+    "name": "怒雷強擊"
+  },
+  "wizard2S2a1": {
+    "name": "開闊天空"
+  },
+  "wizard2S2a2": {
+    "name": "閃光"
+  },
+  "wizard2S2a3": {
+    "name": "迅捷閃電"
+  },
+  "wizard2S2af": {
+    "name": "天空之怒"
+  },
+  "wizard2S2b1": {
+    "name": "雷霆之王"
+  },
+  "wizard2S2b2": {
+    "name": "電力過載"
+  },
+  "wizard2S2b3": {
+    "name": "電擊"
+  },
+  "wizard2S2bf": {
+    "name": "電場"
+  }
+}

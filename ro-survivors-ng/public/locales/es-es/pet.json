@@ -1,0 +1,121 @@
+{
+  "legacyA": {
+    "accesorios": "Accesorios",
+    "alSalirDelHuevoNeutral": "Al salir del huevo (Neutral)"
+  },
+  "legacyB": {
+    "bloqueado": "Bloqueado",
+    "bonusDelPetM": "Bonus del pet ×{m}"
+  },
+  "legacyC": {
+    "cuidadoraDePets": "Cuidadora de pets"
+  },
+  "legacyE": {
+    "evolucionar": "Evolucionar",
+    "evoluciones": "Evoluciones"
+  },
+  "legacyH": {
+    "haNacidoPetLlevaloDesdeLaPestanaPetsDelPersona": "¡Ha nacido {pet}! Llévalo desde la pestaña Pets del personaje."
+  },
+  "legacyI": {
+    "intimidad": "Intimidad"
+  },
+  "legacyL": {
+    "listoParaEvolucionar": "¡Listo para evolucionar!"
+  },
+  "legacyN": {
+    "necesitasAPet": "Necesitas a {pet}."
+  },
+  "legacyP": {
+    "petTieneQueEstarEnCordialNMin": "{pet} tiene que estar en Cordial ({n}/{min}).",
+    "petTieneQueEstarEnLeal": "{pet} tiene que estar en Leal.",
+    "petYaLlevaSuAcc": "¡{pet} ya lleva su {acc}!",
+    "puestoBonusM": "Puesto: bonus ×{m}"
+  },
+  "legacyY": {
+    "yaLoTienes": "Ya lo tienes."
+  },
+  "training": {
+    "categories": "Categorías de habilidades de mascota",
+    "crystal": {
+      "desc": "Prioriza los cristales de EXP y duplica el alcance de búsqueda de esos cristales.",
+      "name": "Guardián de cristales"
+    },
+    "damage": "Habilidad de mascota",
+    "dependent": "Baja {skills} al nivel {rank} para poder reembolsar {name}.",
+    "effect": {
+      "damage": "Inflige {value} de daño base a un enemigo cercano cada {cooldown} segundos.",
+      "heal": "Recupera un {value}% de tus PS máximos cada {cooldown} segundos.",
+      "shield": "Te otorga un escudo equivalente al {value}% de tus PS máximos cada {cooldown} segundos.",
+      "slow": "Cada {cooldown} segundos, ralentiza un {value}% a un enemigo cercano durante {duration} segundos.",
+      "speed": "Cada {cooldown} segundos, aumenta tu velocidad de movimiento un {value}% durante {duration} segundos."
+    },
+    "exclusive": "Reembolsa todos los niveles de {name} para desbloquear esta habilidad.",
+    "gather": {
+      "desc": "Tu mascota trae los cristales de EXP y el zeny cercanos que quedan fuera de tu alcance de recogida. Su alcance de recogida es un cuarto del tuyo. Descansa 2 segundos al volver.",
+      "name": "Recoger cristales"
+    },
+    "gold": {
+      "desc": "Prioriza las monedas y trae un 10% más de zeny.",
+      "name": "Buscador de oro"
+    },
+    "instinct": {
+      "desc": "Desbloquea el nivel 1 de la habilidad propia de cada mascota. Cada mejora refuerza el efecto y reduce la recarga en 2 segundos.",
+      "name": "Instinto de mascota"
+    },
+    "leash": {
+      "desc": "Cada nivel aumenta el alcance de búsqueda un 20%.",
+      "name": "Correa larga"
+    },
+    "max": "Nivel máximo",
+    "minus": "Reembolsar un nivel de {name}",
+    "needPet": "Consigue esta mascota para mejorar su habilidad.",
+    "needZeny": "Te faltan {n} zeny para mejorar.",
+    "paws": {
+      "desc": "Cada nivel aumenta la velocidad de movimiento un 20% y acorta el descanso 0,2 segundos.",
+      "name": "Patas rápidas"
+    },
+    "plus": "Mejorar {name}",
+    "prerequisite": "Desbloquea {name} para mejorar esta habilidad.",
+    "rank": "Nivel {n}/{max}",
+    "refund": "Devuelve {n} zeny",
+    "reset": "Reiniciar habilidades",
+    "saved": "Entrenamiento guardado.",
+    "section": {
+      "gather": "Recolección",
+      "preference": "Instintos de recolección",
+      "signature": "Habilidades propias"
+    },
+    "signature": {
+      "angeling": "Toque angelical",
+      "babyDesertWolf": "Carrera del lobezno",
+      "bonGun": "Sello de la tumba",
+      "catONineTail": "Garra espectral",
+      "darkSnakeLord": "Mirada del Rey Serpiente",
+      "dokebi": "Martillazo de brasas",
+      "drops": "Salto abrasador",
+      "familiar": "Eco del crepúsculo",
+      "goblinLeader": "Señal del capitán",
+      "hyegun": "Amparo de la vigilia",
+      "lunatic": "Salto del conejo lunar",
+      "mastering": "Favor del Rey Poring",
+      "moonlight": "Pasos a la luz de la luna",
+      "munak": "Protección del talismán",
+      "nineTail": "Fuego del zorro de nueve colas",
+      "petite": "Aliento de cría",
+      "picky": "Picotazo de polluelo",
+      "poisonSpore": "Esporas venenosas",
+      "poporing": "Salpicadura ácida",
+      "poring": "Alivio suave",
+      "rocker": "Serenata campestre",
+      "savageBabe": "Guardia del jabalí",
+      "smokie": "Escabullida veloz",
+      "sohee": "Trampa de agua lunar",
+      "spore": "Trampa de esporas",
+      "whisper": "Velo fantasmal",
+      "willow": "Ramas enredadoras"
+    },
+    "title": "Habilidades de mascota",
+    "zeny": "{n} zeny"
+  }
+}

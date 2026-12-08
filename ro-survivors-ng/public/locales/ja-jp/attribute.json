@@ -1,0 +1,34 @@
+{
+  "element": {
+    "earth": "地",
+    "fire": "火",
+    "ghost": "念",
+    "holy": "聖",
+    "label": "属性",
+    "neutral": "無",
+    "poison": "毒",
+    "shadow": "影",
+    "undead": "不死",
+    "water": "水",
+    "wind": "風"
+  },
+  "race": {
+    "angel": "天使",
+    "brute": "動物",
+    "demihuman": "人間",
+    "demon": "悪魔",
+    "dragon": "竜",
+    "fish": "魚貝",
+    "formless": "無形",
+    "insect": "昆虫",
+    "label": "種族",
+    "plant": "植物",
+    "undead": "不死"
+  },
+  "size": {
+    "label": "サイズ",
+    "large": "大型",
+    "medium": "中型",
+    "small": "小型"
+  }
+}

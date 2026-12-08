@@ -1,0 +1,20 @@
+{
+  "legacyC": {
+    "cofreNZ": "cofre {n} z"
+  },
+  "legacyD": {
+    "danoDeLaPartida": "Daño de la partida"
+  },
+  "legacyE": {
+    "estadisticasDeLaPartida": "Estadísticas de la partida"
+  },
+  "legacyH": {
+    "huecoLibre": "Hueco libre"
+  },
+  "legacyN": {
+    "nJefesMas": "+{n} jefes más"
+  },
+  "legacyS": {
+    "subidas": "Subidas"
+  }
+}

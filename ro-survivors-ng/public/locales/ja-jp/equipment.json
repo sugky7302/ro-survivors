@@ -1,0 +1,1582 @@
+{
+  "984": {
+    "description": "精煉武器從 +8 至 +10",
+    "name": "神之金屬"
+  },
+  "985": {
+    "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
+    "name": "鋁"
+  },
+  "1010": {
+    "description": "精煉任何裝備從 +1 至 +4",
+    "name": "強化武器金屬-級數一"
+  },
+  "1011": {
+    "description": "精煉任何裝備從 +5 至 +7",
+    "name": "強化武器金屬-級數二"
+  },
+  "1101": {
+    "name": "ソード"
+  },
+  "1104": {
+    "name": "ファルシオン"
+  },
+  "1105": {
+    "name": "ファルシオン"
+  },
+  "1107": {
+    "name": "ブレイド"
+  },
+  "1108": {
+    "name": "ブレイド"
+  },
+  "1110": {
+    "name": "レイピア"
+  },
+  "1117": {
+    "name": "カタナ"
+  },
+  "1118": {
+    "name": "カタナ"
+  },
+  "1124": {
+    "name": "オーキッシュソード"
+  },
+  "1125": {
+    "name": "リングポメルサーベル"
+  },
+  "1126": {
+    "name": "サーベル"
+  },
+  "1127": {
+    "name": "サーベル"
+  },
+  "1128": {
+    "name": "海東剣"
+  },
+  "1131": {
+    "name": "アイスファルシオン"
+  },
+  "1133": {
+    "name": "ファイアーブランド"
+  },
+  "1135": {
+    "name": "カトラス"
+  },
+  "1138": {
+    "name": "ミステルテイン"
+  },
+  "1152": {
+    "name": "スレイヤー"
+  },
+  "1158": {
+    "name": "Two-Handed Sword"
+  },
+  "1163": {
+    "name": "Claymore"
+  },
+  "1166": {
+    "name": "ドラゴンスレイヤー"
+  },
+  "1189": {
+    "name": "Krasnaya"
+  },
+  "1201": {
+    "name": "ナイフ"
+  },
+  "1202": {
+    "name": "ナイフ"
+  },
+  "1207": {
+    "name": "Main Gauche"
+  },
+  "1208": {
+    "name": "Main Gauche"
+  },
+  "1209": {
+    "name": "Main Gauche"
+  },
+  "1210": {
+    "name": "カッター"
+  },
+  "1213": {
+    "name": "ダガー"
+  },
+  "1214": {
+    "name": "ダガー"
+  },
+  "1216": {
+    "name": "Stiletto"
+  },
+  "1217": {
+    "name": "Stiletto"
+  },
+  "1218": {
+    "name": "Stiletto"
+  },
+  "1219": {
+    "name": "Gladius"
+  },
+  "1220": {
+    "name": "Gladius"
+  },
+  "1221": {
+    "name": "Gladius"
+  },
+  "1222": {
+    "name": "Damascus"
+  },
+  "1228": {
+    "name": "コンバットナイフ"
+  },
+  "1234": {
+    "name": "月光剣"
+  },
+  "1250": {
+    "name": "Jur"
+  },
+  "1252": {
+    "name": "EQUIPMENT_CATALOG.1252.name\u0004Katar"
+  },
+  "1253": {
+    "name": "EQUIPMENT_CATALOG.1253.name\u0004Katar"
+  },
+  "1254": {
+    "name": "Jamadhar"
+  },
+  "1256": {
+    "name": "氷のカタール"
+  },
+  "1258": {
+    "name": "炎のカタール"
+  },
+  "1261": {
+    "name": "インフィルトレイター"
+  },
+  "1262": {
+    "name": "ロキの爪"
+  },
+  "1265": {
+    "name": "ブラッディロア"
+  },
+  "1277": {
+    "name": "炎のカタール"
+  },
+  "1301": {
+    "name": "アックス"
+  },
+  "1302": {
+    "name": "アックス"
+  },
+  "1304": {
+    "name": "オーキッシュアックス"
+  },
+  "1309": {
+    "name": "オーキッシュアックス"
+  },
+  "1351": {
+    "name": "バトルアックス"
+  },
+  "1352": {
+    "name": "バトルアックス"
+  },
+  "1355": {
+    "name": "ハンマー"
+  },
+  "1370": {
+    "name": "ドゥームスレイヤー"
+  },
+  "1377": {
+    "name": "ハリケーンフューリー"
+  },
+  "1402": {
+    "name": "ジャベリン"
+  },
+  "1405": {
+    "name": "スピア"
+  },
+  "1407": {
+    "name": "パイク"
+  },
+  "1408": {
+    "name": "パイク"
+  },
+  "1409": {
+    "name": "パイク"
+  },
+  "1413": {
+    "name": "Gungnir"
+  },
+  "1416": {
+    "name": "Tjungkuletti"
+  },
+  "1452": {
+    "name": "Guisarme"
+  },
+  "1460": {
+    "name": "トライデント"
+  },
+  "1461": {
+    "name": "トライデント"
+  },
+  "1466": {
+    "name": "クレセントサイダー"
+  },
+  "1477": {
+    "name": "スペクトラルスピア"
+  },
+  "1479": {
+    "name": "スペクトラルスピア"
+  },
+  "1501": {
+    "name": "クラブ"
+  },
+  "1502": {
+    "name": "クラブ"
+  },
+  "1504": {
+    "name": "メイス"
+  },
+  "1505": {
+    "name": "メイス"
+  },
+  "1506": {
+    "name": "メイス"
+  },
+  "1508": {
+    "name": "スマッシャー"
+  },
+  "1511": {
+    "name": "フレイル"
+  },
+  "1513": {
+    "name": "モーニングスター"
+  },
+  "1517": {
+    "name": "ソードメイス"
+  },
+  "1518": {
+    "name": "ソードメイス"
+  },
+  "1519": {
+    "name": "チェイン"
+  },
+  "1524": {
+    "name": "ゴールデンメイス"
+  },
+  "1525": {
+    "name": "ロングメイス"
+  },
+  "1528": {
+    "name": "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross"
+  },
+  "1530": {
+    "name": "Mjolnir"
+  },
+  "1550": {
+    "name": "ブック"
+  },
+  "1553": {
+    "name": "波濤の書"
+  },
+  "1555": {
+    "name": "炎天の書"
+  },
+  "1557": {
+    "name": "黙示録"
+  },
+  "1558": {
+    "name": "少女の日記"
+  },
+  "1601": {
+    "name": "ロッド"
+  },
+  "1602": {
+    "name": "ロッド"
+  },
+  "1604": {
+    "name": "ワンド"
+  },
+  "1607": {
+    "name": "スタッフ"
+  },
+  "1610": {
+    "name": "アークワンド"
+  },
+  "1612": {
+    "name": "アークワンド"
+  },
+  "1613": {
+    "name": "マイティスタッフ"
+  },
+  "1648": {
+    "name": "ボルドーのスタッフ"
+  },
+  "1663": {
+    "name": "ボルドーのスタッフ"
+  },
+  "1701": {
+    "name": "ボウ"
+  },
+  "1702": {
+    "name": "ボウ"
+  },
+  "1704": {
+    "name": "コンポジットボウ"
+  },
+  "1707": {
+    "name": "グレイトボウ"
+  },
+  "1708": {
+    "name": "グレイトボウ"
+  },
+  "1710": {
+    "name": "クロスボウ"
+  },
+  "1711": {
+    "name": "クロスボウ"
+  },
+  "1718": {
+    "name": "ハンターボウ"
+  },
+  "1722": {
+    "name": "バリスタ"
+  },
+  "1724": {
+    "name": "ドラゴンウィング"
+  },
+  "1734": {
+    "name": "オークアーチャーの弓"
+  },
+  "1801": {
+    "name": "Waghnak"
+  },
+  "1803": {
+    "name": "ナックルダスター"
+  },
+  "1805": {
+    "name": "スタデッドナックル"
+  },
+  "1806": {
+    "name": "スタデッドナックル"
+  },
+  "1809": {
+    "name": "クロー"
+  },
+  "1812": {
+    "name": "フィンガー"
+  },
+  "1813": {
+    "name": "カイザーナックル"
+  },
+  "1901": {
+    "name": "バイオリン"
+  },
+  "1905": {
+    "name": "リュート"
+  },
+  "1909": {
+    "name": "ハープ"
+  },
+  "1913": {
+    "name": "エレキギター"
+  },
+  "1950": {
+    "name": "ロープ"
+  },
+  "1954": {
+    "name": "ワイヤーウィップ"
+  },
+  "1958": {
+    "name": "テイルウィップ"
+  },
+  "1964": {
+    "name": "ケメティウィップ"
+  },
+  "2101": {
+    "name": "ガード"
+  },
+  "2102": {
+    "name": "ガード"
+  },
+  "2103": {
+    "name": "バックラー"
+  },
+  "2104": {
+    "name": "バックラー"
+  },
+  "2107": {
+    "name": "ミラーシールド"
+  },
+  "2108": {
+    "name": "ミラーシールド"
+  },
+  "2110": {
+    "name": "ホーリーガード"
+  },
+  "2114": {
+    "name": "ストーンバックラー"
+  },
+  "2115": {
+    "name": "ヴァルキリーシールド"
+  },
+  "2116": {
+    "name": "エンジェリックガード"
+  },
+  "2124": {
+    "name": "ソーニーバックラー"
+  },
+  "2201": {
+    "name": "サングラス"
+  },
+  "2205": {
+    "name": "ダイバーゴーグル"
+  },
+  "2207": {
+    "name": "花"
+  },
+  "2209": {
+    "name": "リボン"
+  },
+  "2211": {
+    "name": "Bandana"
+  },
+  "2212": {
+    "name": "眼帯"
+  },
+  "2213": {
+    "name": "ネコミミヘアバンド"
+  },
+  "2214": {
+    "name": "ウサギのヘアバンド"
+  },
+  "2220": {
+    "name": "ハット"
+  },
+  "2221": {
+    "name": "ハット"
+  },
+  "2226": {
+    "name": "キャップ"
+  },
+  "2227": {
+    "name": "キャップ"
+  },
+  "2234": {
+    "name": "ティアラ"
+  },
+  "2235": {
+    "name": "王冠"
+  },
+  "2244": {
+    "name": "大きいリボン"
+  },
+  "2245": {
+    "name": "スイートジェント"
+  },
+  "2246": {
+    "name": "ゴールデンギア"
+  },
+  "2247": {
+    "name": "ロマンティックジェント"
+  },
+  "2248": {
+    "name": "ウエスタングレイス"
+  },
+  "2250": {
+    "name": "かわいいリボン"
+  },
+  "2251": {
+    "name": "モンクハット"
+  },
+  "2252": {
+    "name": "ウィザードハット"
+  },
+  "2253": {
+    "name": "ひまわり"
+  },
+  "2254": {
+    "name": "エンジェルウィング"
+  },
+  "2255": {
+    "name": "イービルウィング"
+  },
+  "2256": {
+    "name": "雄山羊の兜"
+  },
+  "2257": {
+    "name": "ユニコーンの角"
+  },
+  "2260": {
+    "name": "ミニグラス"
+  },
+  "2262": {
+    "name": "ピエロの鼻"
+  },
+  "2263": {
+    "name": "ゾロマスク"
+  },
+  "2264": {
+    "name": "ムナック帽子"
+  },
+  "2265": {
+    "name": "Gangster Mask"
+  },
+  "2268": {
+    "name": "パイプ"
+  },
+  "2272": {
+    "name": "止まれの標識"
+  },
+  "2274": {
+    "name": "幽霊のバンダナ"
+  },
+  "2275": {
+    "name": "レッドバンダナ"
+  },
+  "2276": {
+    "name": "Eagle Eyes"
+  },
+  "2277": {
+    "name": "ナースキャップ"
+  },
+  "2280": {
+    "name": "サッカット"
+  },
+  "2282": {
+    "name": "天使の輪"
+  },
+  "2285": {
+    "name": "アーチャーの林檎"
+  },
+  "2286": {
+    "name": "エルフの耳"
+  },
+  "2287": {
+    "name": "海賊のバンダナ"
+  },
+  "2288": {
+    "name": "叫び"
+  },
+  "2289": {
+    "name": "うんち帽子"
+  },
+  "2291": {
+    "name": "蝶の仮面"
+  },
+  "2292": {
+    "name": "溶接マスク"
+  },
+  "2296": {
+    "name": "双眼鏡"
+  },
+  "2297": {
+    "name": "ゴブリンの仮面"
+  },
+  "2298": {
+    "name": "緑の触角"
+  },
+  "2299": {
+    "name": "オークヘルム"
+  },
+  "2301": {
+    "name": "コットンシャツ"
+  },
+  "2302": {
+    "name": "コットンシャツ"
+  },
+  "2303": {
+    "name": "ジャケット"
+  },
+  "2304": {
+    "name": "ジャケット"
+  },
+  "2305": {
+    "name": "冒険家スーツ"
+  },
+  "2306": {
+    "name": "冒険家スーツ"
+  },
+  "2307": {
+    "name": "マント"
+  },
+  "2308": {
+    "name": "マント"
+  },
+  "2311": {
+    "name": "ミンクコート"
+  },
+  "2314": {
+    "name": "チェインメイル"
+  },
+  "2316": {
+    "name": "フルプレート"
+  },
+  "2320": {
+    "name": "正装"
+  },
+  "2321": {
+    "name": "シルクローブ"
+  },
+  "2322": {
+    "name": "シルクローブ"
+  },
+  "2323": {
+    "name": "スカプラリオ"
+  },
+  "2324": {
+    "name": "スカプラリオ"
+  },
+  "2328": {
+    "name": "ウドゥンメイル"
+  },
+  "2329": {
+    "name": "ウドゥンメイル"
+  },
+  "2330": {
+    "name": "タイツ"
+  },
+  "2333": {
+    "name": "シルバーローブ"
+  },
+  "2335": {
+    "name": "シーフクロース"
+  },
+  "2336": {
+    "name": "シーフクロース"
+  },
+  "2337": {
+    "name": "忍者スーツ"
+  },
+  "2353": {
+    "name": "オーディンの祝福"
+  },
+  "2355": {
+    "name": "エンジェリックプロテクション"
+  },
+  "2357": {
+    "name": "ヴァルキリーアーマー"
+  },
+  "2359": {
+    "name": "忍者スーツ"
+  },
+  "2367": {
+    "name": "スナイピングスーツ"
+  },
+  "2399": {
+    "name": "ドラゴンベスト"
+  },
+  "2402": {
+    "name": "サンダル"
+  },
+  "2403": {
+    "name": "シューズ"
+  },
+  "2404": {
+    "name": "シューズ"
+  },
+  "2405": {
+    "name": "ブーツ"
+  },
+  "2406": {
+    "name": "ブーツ"
+  },
+  "2410": {
+    "name": "Sleipnir"
+  },
+  "2411": {
+    "name": "グリーヴ"
+  },
+  "2418": {
+    "name": "ヴィーダルのブーツ"
+  },
+  "2419": {
+    "name": "ゴイブニュのすね当て"
+  },
+  "2420": {
+    "name": "天使の転生"
+  },
+  "2424": {
+    "name": "タイダルシューズ"
+  },
+  "2502": {
+    "name": "フード"
+  },
+  "2503": {
+    "name": "マフラー"
+  },
+  "2504": {
+    "name": "マフラー"
+  },
+  "2505": {
+    "name": "Manteau"
+  },
+  "2506": {
+    "name": "Manteau"
+  },
+  "2507": {
+    "name": "古の王のマント"
+  },
+  "2509": {
+    "name": "生存のマント"
+  },
+  "2511": {
+    "name": "スケルトンマント"
+  },
+  "2515": {
+    "name": "イーグルウィング"
+  },
+  "2526": {
+    "name": "竜鱗のコート"
+  },
+  "2527": {
+    "name": "ドラゴンブレス"
+  },
+  "2553": {
+    "name": "ドラゴンマント"
+  },
+  "2603": {
+    "name": "ネックレス"
+  },
+  "2604": {
+    "name": "グローブ"
+  },
+  "2605": {
+    "name": "ブローチ"
+  },
+  "2607": {
+    "name": "クリップ"
+  },
+  "2608": {
+    "name": "ロザリー"
+  },
+  "2609": {
+    "name": "骸骨の指輪"
+  },
+  "2610": {
+    "name": "金の指輪"
+  },
+  "2614": {
+    "name": "デュラハンの目"
+  },
+  "2615": {
+    "name": "セイフティリング"
+  },
+  "2616": {
+    "name": "クリティカルリング"
+  },
+  "2617": {
+    "name": "司祭のミトン"
+  },
+  "2619": {
+    "name": "弓の指ぬき"
+  },
+  "2620": {
+    "name": "ローグの宝物"
+  },
+  "2623": {
+    "name": "ネックレス"
+  },
+  "2625": {
+    "name": "ブローチ"
+  },
+  "2626": {
+    "name": "ロザリー"
+  },
+  "2627": {
+    "name": "ベルト"
+  },
+  "2629": {
+    "name": "メギンギョルド"
+  },
+  "2630": {
+    "name": "Brisingamen"
+  },
+  "2666": {
+    "name": "希望の灯籠"
+  },
+  "2678": {
+    "name": "炎の王の指輪"
+  },
+  "2679": {
+    "name": "共鳴の指輪"
+  },
+  "2700": {
+    "name": "赤い絹の封印"
+  },
+  "2708": {
+    "name": "中華工芸品"
+  },
+  "2715": {
+    "name": "骸骨の指輪"
+  },
+  "2986": {
+    "name": "蛇の指輪"
+  },
+  "5008": {
+    "name": "子犬の恋"
+  },
+  "5010": {
+    "name": "インディアンのヘアバンド"
+  },
+  "5012": {
+    "name": "博士帽"
+  },
+  "5013": {
+    "name": "カホの角"
+  },
+  "5017": {
+    "name": "ボーンヘルム"
+  },
+  "5019": {
+    "name": "コルセア"
+  },
+  "5035": {
+    "name": "ポリン帽子"
+  },
+  "5038": {
+    "name": "デビルチ帽子"
+  },
+  "5046": {
+    "name": "ボンゴン帽子"
+  },
+  "5087": {
+    "name": "ポーカーフェイス"
+  },
+  "5088": {
+    "name": "驚いた仮面"
+  },
+  "5089": {
+    "name": "怒った仮面"
+  },
+  "5090": {
+    "name": "ゴブリンリーダーの仮面"
+  },
+  "5113": {
+    "name": "怒りの口"
+  },
+  "5167": {
+    "name": "ムナック帽子"
+  },
+  "7619": {
+    "description": "鐵匠已不再使用此礦石",
+    "name": "濃縮鋁"
+  },
+  "7620": {
+    "description": "鐵匠已不再使用此礦石",
+    "name": "濃縮神之金屬"
+  },
+  "13001": {
+    "name": "ドラゴンキラー"
+  },
+  "13006": {
+    "name": "ククリ"
+  },
+  "13007": {
+    "name": "Jitte"
+  },
+  "13011": {
+    "name": "EQUIPMENT_CATALOG.13011.name\u0004Asura"
+  },
+  "13030": {
+    "name": "ドラゴンキラー"
+  },
+  "13046": {
+    "name": "Krieg"
+  },
+  "13101": {
+    "name": "シックスシューター"
+  },
+  "13104": {
+    "name": "Garrison"
+  },
+  "13150": {
+    "name": "ブランチ"
+  },
+  "13151": {
+    "name": "サイクロン"
+  },
+  "13152": {
+    "name": "サイクロン"
+  },
+  "13156": {
+    "name": "ゲートキーパー"
+  },
+  "13160": {
+    "name": "デストロイヤー"
+  },
+  "13301": {
+    "name": "風魔手裏剣・大車輪"
+  },
+  "13303": {
+    "name": "風魔手裏剣・爆炎"
+  },
+  "13420": {
+    "name": "紅蓮剣"
+  },
+  "13435": {
+    "name": "ファイアーブランド"
+  },
+  "18677": {
+    "name": "桜の小枝くわえ"
+  },
+  "18713": {
+    "name": "猿毛の帽子"
+  },
+  "18725": {
+    "name": "ウサギのニット帽"
+  },
+  "18753": {
+    "name": "ちまき帽子"
+  },
+  "18893": {
+    "name": "龍爪の兜"
+  },
+  "20813": {
+    "name": "生存のマント"
+  },
+  "22847": {
+    "name": "プロンテラ巡回兵のバッジ"
+  },
+  "28560": {
+    "name": "陰陽の護符"
+  },
+  "acc1": {
+    "name": "Accesorio"
+  },
+  "acc2": {
+    "name": "Accesorio"
+  },
+  "ancientKingSCrown": {
+    "name": "Ancient King's Crown"
+  },
+  "angelringEgg": {
+    "name": "エンジェリングの卵"
+  },
+  "angelringHat": {
+    "name": "エンジェリング帽子"
+  },
+  "armor": {
+    "name": "Armadura"
+  },
+  "ascensionBlackDragon": {
+    "name": "Ascension Black Dragon"
+  },
+  "asura": {
+    "name": "Asura"
+  },
+  "awakeningPotion": {
+    "name": "覚醒のポーション"
+  },
+  "ayothayaKingSHat": {
+    "name": "Ayothaya King's Hat"
+  },
+  "babyDesertWolfEgg": {
+    "name": "子デザートウルフの卵"
+  },
+  "babyDragonHat": {
+    "name": "Baby Dragon Hat"
+  },
+  "backpack": {
+    "name": "リュックサック"
+  },
+  "bacsojinDollHat": {
+    "name": "Bacsojin Doll Hat"
+  },
+  "bambooLeafHat": {
+    "name": "Bamboo Leaf Hat"
+  },
+  "barkShorts": {
+    "name": "樹皮の半ズボン"
+  },
+  "beautifulBadges": {
+    "name": "素敵なバッジ"
+  },
+  "berserkPotion": {
+    "name": "狂気のポーション"
+  },
+  "blackBunnyBand": {
+    "name": "Black Bunny Band"
+  },
+  "blankScroll": {
+    "name": "白紙のスクロール"
+  },
+  "blessingOfWater": {
+    "name": "水の祝福"
+  },
+  "bloodSavageEyepatch": {
+    "name": "ブラッドサベージの眼帯"
+  },
+  "bloodSavageHelm": {
+    "name": "ブラッドサベージの兜"
+  },
+  "bloodSavageScarf": {
+    "name": "ブラッドサベージのスカーフ"
+  },
+  "blueGemstone": {
+    "name": "ブルージェムストーン"
+  },
+  "bluePotion": {
+    "name": "青ポーション"
+  },
+  "bongunEgg": {
+    "name": "ボンゴンの卵"
+  },
+  "bunnyEggShell": {
+    "name": "Bunny Egg Shell"
+  },
+  "catONineTailsEgg": {
+    "name": "キャットナインテールの卵"
+  },
+  "coat": {
+    "name": "コート"
+  },
+  "coif": {
+    "name": "Coif"
+  },
+  "concentrationPotion": {
+    "name": "集中のポーション"
+  },
+  "cookedNineTailSTails": {
+    "name": "九尾狐の尻尾料理"
+  },
+  "copperDragonHelm": {
+    "name": "Copper Dragon Helm"
+  },
+  "costumeBabyPanda": {
+    "name": "Costume Baby Panda"
+  },
+  "costumeChicPeony": {
+    "name": "Costume Chic Peony"
+  },
+  "costumeCoiledupSnakeHat": {
+    "name": "Costume Coiledup Snake Hat"
+  },
+  "costumeDragonTurtleHat": {
+    "name": "Costume Dragon Turtle Hat"
+  },
+  "costumeDragonWarriorHat": {
+    "name": "Costume Dragon Warrior Hat"
+  },
+  "costumeFullBlossomSakuraHairpinBlue": {
+    "name": "Costume Full Blossom Sakura Hairpin (Blue)"
+  },
+  "costumeGramPeony": {
+    "name": "Costume Gram Peony"
+  },
+  "costumeHolyVeil": {
+    "name": "Costume Holy Veil"
+  },
+  "costumeImperialFeather": {
+    "name": "Costume Imperial Feather"
+  },
+  "costumeLittleAbyssDragon": {
+    "name": "Costume Little Abyss Dragon"
+  },
+  "costumeMetalDragonHelm": {
+    "name": "Costume Metal Dragon Helm"
+  },
+  "costumeMonkCrown": {
+    "name": "Costume Monk Crown"
+  },
+  "costumePeonyHairOrnament": {
+    "name": "Costume Peony Hair Ornament"
+  },
+  "costumePetalHood": {
+    "name": "Costume Petal Hood"
+  },
+  "costumePrettyWhiteBearEars": {
+    "name": "Costume Pretty White Bear Ears"
+  },
+  "costumeSignonPrincessWavePurple": {
+    "name": "Costume Signon Princess Wave (Purple)"
+  },
+  "costumeSnakeGodSCrystal": {
+    "name": "Costume Snake God's Crystal"
+  },
+  "crabNipperHat": {
+    "name": "カニのハサミ帽子"
+  },
+  "crownOfGoodAndEvilDragonKnight": {
+    "name": "Crown of Good and Evil(Dragon Knight)"
+  },
+  "devilringHat": {
+    "name": "デビリング帽子"
+  },
+  "dokkaebiEgg": {
+    "name": "トッケビの卵"
+  },
+  "dragonBreathCocktail": {
+    "name": "ドラゴンブレスカクテル"
+  },
+  "dragonFlyCard": {
+    "name": "ドラゴンフライカード"
+  },
+  "dragonGeneralHelm": {
+    "name": "龍将軍の兜"
+  },
+  "dragonflyMonocle": {
+    "name": "ドラゴンフライの片眼鏡"
+  },
+  "droopingNinetail": {
+    "name": "垂れ九尾狐"
+  },
+  "dropsEgg": {
+    "name": "ドロップスの卵"
+  },
+  "earring": {
+    "name": "イヤリング"
+  },
+  "elunium": {
+    "name": "Elunium"
+  },
+  "emveretarcon": {
+    "name": "Emveretarcon"
+  },
+  "enrichedElunium": {
+    "name": "濃縮エルニウム"
+  },
+  "enrichedOridecon": {
+    "name": "濃縮オリデオコン"
+  },
+  "evilSnakeLordHat": {
+    "name": "Evil Snake Lord Hat"
+  },
+  "familiarEgg": {
+    "name": "ファミリアーの卵"
+  },
+  "fireElementalConverter": {
+    "name": "火属性コンバーター"
+  },
+  "fishHeadHat": {
+    "name": "魚頭帽子"
+  },
+  "flowerRing": {
+    "name": "花の指輪"
+  },
+  "frogPrinceHat": {
+    "name": "カエルの王子帽子"
+  },
+  "garment": {
+    "name": "Capa"
+  },
+  "ghostShipCaptainSHat": {
+    "name": "幽霊船長の帽子"
+  },
+  "ghostringTallHat": {
+    "name": "ゴーストリングのシルクハット"
+  },
+  "glasses": {
+    "name": "メガネ"
+  },
+  "gleipnir": {
+    "name": "Gleipnir"
+  },
+  "goblinLeaderEgg": {
+    "name": "ゴブリンリーダーの卵"
+  },
+  "goddessOfBlessing": {
+    "name": "祝福の女神"
+  },
+  "goldDragonHelm": {
+    "name": "Gold Dragon Helm"
+  },
+  "goldenBell": {
+    "name": "金の鈴"
+  },
+  "grandCross": {
+    "name": "グランドクロス"
+  },
+  "graveKeeperSSword": {
+    "name": "墓守の剣"
+  },
+  "greenDragonOrb": {
+    "name": "Green Dragon Orb"
+  },
+  "greenJewelBag": {
+    "name": "緑の宝石袋"
+  },
+  "greenLace": {
+    "name": "緑のレース"
+  },
+  "greenPetiteEgg": {
+    "name": "グリーンプティットの卵"
+  },
+  "greenPotion": {
+    "name": "緑ポーション"
+  },
+  "hairband": {
+    "name": "ヘアバンド"
+  },
+  "headLow": {
+    "name": "Cabeza (abajo)"
+  },
+  "headMid": {
+    "name": "Cabeza (medio)"
+  },
+  "headTop": {
+    "name": "Cabeza (arriba)"
+  },
+  "horseshoe": {
+    "name": "蹄鉄"
+  },
+  "hwergelmirSTonic": {
+    "name": "フヴェルゲルミルの酒"
+  },
+  "hyegunEgg": {
+    "name": "ヒョンガンの卵"
+  },
+  "katar": {
+    "name": "Katar"
+  },
+  "kingSHat": {
+    "name": "King's Hat"
+  },
+  "legacyA": {
+    "alSubirAN": "+{n}精錬時"
+  },
+  "legacyE": {
+    "elRefineHaFalladoWhatSeHaRoto": "精錬失敗：{what}が壊れました。",
+    "eligeLaPiezaQueQuieresRefinar": "精錬する装備を選んでください。"
+  },
+  "legacyH": {
+    "herreroHollgrehenn": "鍛冶屋ホルグレン"
+  },
+  "legacyN": {
+    "nRefineConExito": "+{n}：精錬成功！",
+    "noTienesNadaQueSePuedaRefinar": "精錬できるものがありません。"
+  },
+  "legacyP": {
+    "pDeExitoSiFallaLaPiezaSeRompeYSePierdeJuntoCon": "成功率{p}%。失敗すると装備は壊れ、カードと一緒に失われます。",
+    "pDeExitoSiFallaWhatSeRompeYSePierdeConSusCarta": "成功率{p}%。失敗すると{what}は壊れ、カードと一緒に失われます。よろしいですか？"
+  },
+  "legacyR": {
+    "refinar": "精錬",
+    "refinarAN": "+{n}に精錬"
+  },
+  "legacyS": {
+    "seguroHastaN": "+{n}まで安全",
+    "seguroHastaNNoPuedeFallar": "+{n}まで安全：失敗しません。"
+  },
+  "legacyT": {
+    "tambienSePierdenSusGemas": "宝石も失われます。"
+  },
+  "legacyY": {
+    "yaEstaAlMaximoN": "すでに最大です（+{n}）。"
+  },
+  "level10BlessingScroll": {
+    "name": "ブレッシングスクロール Lv10"
+  },
+  "level10IncreaseAgilityScroll": {
+    "name": "速度増加スクロール Lv10"
+  },
+  "level10WindWalkScroll": {
+    "name": "ウィンドウォークスクロール Lv10"
+  },
+  "level3EarthSpikeScroll": {
+    "name": "アーススパイクスクロール Lv3"
+  },
+  "level5AdrenalineRushScroll": {
+    "name": "アドレナリンラッシュスクロール Lv5"
+  },
+  "lokiSWhispers": {
+    "name": "ロキのささやき"
+  },
+  "lunaticEgg": {
+    "name": "ルナティックの卵"
+  },
+  "lunaticHat": {
+    "name": "ルナティック帽子"
+  },
+  "maneaterFlowerHat": {
+    "name": "Maneater Flower Hat"
+  },
+  "mastelaFruit": {
+    "name": "マステラの実"
+  },
+  "masteringEgg": {
+    "name": "マスターリングの卵"
+  },
+  "megaResistPotion": {
+    "name": "メガレジストポーション"
+  },
+  "miracleTonic": {
+    "name": "奇跡の秘薬"
+  },
+  "mochi": {
+    "name": "Mochi"
+  },
+  "moonlightFlowerEgg": {
+    "name": "月夜花の卵"
+  },
+  "moonlightFlowerHat": {
+    "name": "月夜花の帽子"
+  },
+  "morpheusSBandana": {
+    "name": "Morpheus's Bandana"
+  },
+  "mouseHat": {
+    "name": "ネズミ帽子"
+  },
+  "munakEgg": {
+    "name": "ムナックの卵"
+  },
+  "musicalNoteHeadband": {
+    "name": "音符のヘアバンド"
+  },
+  "mythicalLionMask": {
+    "name": "Mythical Lion Mask"
+  },
+  "nineTailsEgg": {
+    "name": "九尾狐の卵"
+  },
+  "octopusHat": {
+    "name": "タコ帽子"
+  },
+  "octopusLegInMouth": {
+    "name": "タコの足くわえ"
+  },
+  "ofAgility": {
+    "name": "(素早さ)"
+  },
+  "ofDexterity": {
+    "name": "(器用さ)"
+  },
+  "ofIntelligence": {
+    "name": "(知力)"
+  },
+  "ofLuck": {
+    "name": "(運)"
+  },
+  "ofStrength": {
+    "name": "(力)"
+  },
+  "ofVitality": {
+    "name": "(体力)"
+  },
+  "orangePotion": {
+    "name": "オレンジポーション"
+  },
+  "orchidHairband": {
+    "name": "Orchid Hairband"
+  },
+  "oridecon": {
+    "name": "Oridecon"
+  },
+  "panacea": {
+    "name": "万能薬"
+  },
+  "petSoulRing": {
+    "name": "ペットの魂の指輪"
+  },
+  "phracon": {
+    "name": "プラコン"
+  },
+  "pickyEgg": {
+    "name": "ピッキの卵"
+  },
+  "pieceOfGreenCrystal": {
+    "name": "Piece of Green Crystal"
+  },
+  "poisonSporeEgg": {
+    "name": "ポイズンスポアの卵"
+  },
+  "poporingEgg": {
+    "name": "ポポリンの卵"
+  },
+  "poringEgg": {
+    "name": "ポリンの卵"
+  },
+  "punisher": {
+    "name": "パニッシャー"
+  },
+  "queenScarabaCrown": {
+    "name": "クイーンスカラバの王冠"
+  },
+  "redCollarBell": {
+    "name": "赤い首輪の鈴"
+  },
+  "redCrystalFragment": {
+    "name": "Red Crystal Fragment"
+  },
+  "redDragonOrb": {
+    "name": "Red Dragon Orb"
+  },
+  "redPotion": {
+    "name": "赤ポーション"
+  },
+  "redScarf": {
+    "name": "赤いスカーフ"
+  },
+  "redSlimPotion": {
+    "name": "赤いスリムポーション"
+  },
+  "ring": {
+    "name": "リング"
+  },
+  "ringOfDeath": {
+    "name": "死の指輪"
+  },
+  "ro5thWeddingAnniversary": {
+    "name": "RO 5th Wedding Anniversary"
+  },
+  "rockerEgg": {
+    "name": "ロッカーの卵"
+  },
+  "rockerGlasses": {
+    "name": "ロッカーのメガネ"
+  },
+  "romanticLeaf": {
+    "name": "Romantic Leaf"
+  },
+  "roseHairband": {
+    "name": "Rose Hairband"
+  },
+  "royalJelly": {
+    "name": "ローヤルゼリー"
+  },
+  "sacredRockShard": {
+    "name": "Sacred Rock Shard"
+  },
+  "savageBebeEgg": {
+    "name": "サベージベベの卵"
+  },
+  "sharkHat": {
+    "name": "サメ帽子"
+  },
+  "shield": {
+    "name": "Escudo"
+  },
+  "shoes": {
+    "name": "Calzado"
+  },
+  "silkRibbon": {
+    "name": "シルクリボン"
+  },
+  "silverDragonHelm": {
+    "name": "Silver Dragon Helm"
+  },
+  "silverDragonOrb": {
+    "name": "Silver Dragon Orb"
+  },
+  "silverRing": {
+    "name": "銀の指輪"
+  },
+  "silverTiara": {
+    "name": "Silver Tiara"
+  },
+  "sleepingCat": {
+    "name": "Sleeping Cat"
+  },
+  "smokieEgg": {
+    "name": "スモーキーの卵"
+  },
+  "smokieLeaf": {
+    "name": "Smokie Leaf"
+  },
+  "soheeEgg": {
+    "name": "ソヒーの卵"
+  },
+  "solidPeach": {
+    "name": "Solid Peach"
+  },
+  "speedPotion": {
+    "name": "速度増加ポーション"
+  },
+  "spiritOfHugin": {
+    "name": "フギンの魂"
+  },
+  "spiritOfMunin": {
+    "name": "ムニンの魂"
+  },
+  "sporeEgg": {
+    "name": "スポアの卵"
+  },
+  "steamedDesertScorpions": {
+    "name": "砂漠サソリの蒸し焼き"
+  },
+  "steamedTongue": {
+    "name": "蒸したタン"
+  },
+  "stellarHairpin": {
+    "name": "星のヘアピン"
+  },
+  "stemInMouth": {
+    "name": "Stem in Mouth"
+  },
+  "stewOfImmortality": {
+    "name": "不老不死の鍋"
+  },
+  "strawHat": {
+    "name": "Straw Hat"
+  },
+  "tigerMask": {
+    "name": "虎の仮面"
+  },
+  "tinyEggShell": {
+    "name": "小さな卵の殻"
+  },
+  "transparentHeadProtector": {
+    "name": "透明な頭巾"
+  },
+  "triplePoringHat": {
+    "name": "三段ポリン帽子"
+  },
+  "undeadElementalScroll": {
+    "name": "不死属性スクロール"
+  },
+  "vaneHairpin": {
+    "name": "Vane Hairpin"
+  },
+  "wanderingWolfKingHelmet": {
+    "name": "ヴァガボンドウルフ王の兜"
+  },
+  "weapon": {
+    "name": "Arma"
+  },
+  "weddingVeil": {
+    "name": "Wedding Veil"
+  },
+  "whisperEgg": {
+    "name": "ウィスパーの卵"
+  },
+  "whitePotion": {
+    "name": "白ポーション"
+  },
+  "whiteSlimPotion": {
+    "name": "白いスリムポーション"
+  },
+  "whiteSnakeHat": {
+    "name": "White Snake Hat"
+  },
+  "wickebineSBlackCatEars": {
+    "name": "Wickebine's Black Cat Ears"
+  },
+  "wig": {
+    "name": "かつら"
+  },
+  "willowEgg": {
+    "name": "ウィローの卵"
+  },
+  "witchSTonic": {
+    "name": "魔女の秘薬"
+  },
+  "yaoJunHat": {
+    "name": "ヤオジュン帽子"
+  },
+  "yellowCherryBlossomHat": {
+    "name": "Yellow Cherry Blossom Hat"
+  },
+  "yellowGemstone": {
+    "name": "イエロージェムストーン"
+  },
+  "yellowPotion": {
+    "name": "黄ポーション"
+  },
+  "yellowSlimPotion": {
+    "name": "黄色いスリムポーション"
+  },
+  "yggdrasilBerry": {
+    "name": "イグドラシルの実"
+  }
+}

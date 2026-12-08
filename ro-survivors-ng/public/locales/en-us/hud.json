@@ -1,0 +1,20 @@
+{
+  "legacyC": {
+    "cofreNZ": "chest {n} z"
+  },
+  "legacyD": {
+    "danoDeLaPartida": "Run damage"
+  },
+  "legacyE": {
+    "estadisticasDeLaPartida": "Run stats"
+  },
+  "legacyH": {
+    "huecoLibre": "Free slot"
+  },
+  "legacyN": {
+    "nJefesMas": "+{n} more bosses"
+  },
+  "legacyS": {
+    "subidas": "Level-ups"
+  }
+}

@@ -7,6 +7,9 @@ const shellEntry = new URL('index.html', scope).href;
 const assetRoot = new URL('assets/', scope).href;
 const fontRoot = new URL('fonts/', scope).href;
 const fontStylesheet = new URL('fonts.css', fontRoot).href;
+const localeRoot = new URL('locales/', scope).href;
+const localeIndex = new URL('index.json', localeRoot).href;
+const localeFolders = ['zh-tw', 'en-us', 'es-es', 'pt-br', 'ja-jp'];
 const shellFiles = new Set([shellEntry]);
 const appRoute = /^(?:characters|town|battle|talents|credits|legal)?\/?$/;
 let warming;
@@ -20,9 +23,10 @@ async function report(progress) {
   }
 }
 
+/** 預先下載應用程式殼、五個語系與延遲載入的程式檔。 */
 async function precache() {
   const cache = await caches.open(shellName);
-  const pending = [shellEntry, ...[
+  const pending = [shellEntry, localeIndex, ...[
     'app-manifest.json', 'favicon.ico', 'app-icons/app-ro-192.png', 'app-icons/app-ro-512.png',
     'app-icons/app-ro-maskable-512.png', 'app-icons/app-ro-apple-180.png',
   ].map((path) => new URL(path, scope).href)];
@@ -35,11 +39,22 @@ async function precache() {
     const response = await fetch(url, { cache: 'reload' });
     if (!response.ok) throw new Error('Invalid shell response: ' + url);
     const mime = response.headers.get('content-type') ?? '';
-    if ((url.endsWith('.js') && !/javascript/.test(mime)) || (url.endsWith('.css') && !/text\/css/.test(mime))) {
+    if ((url.startsWith(localeRoot) && !/\bapplication\/json\b/.test(mime))
+      || (url.endsWith('.js') && !/javascript/.test(mime)) || (url.endsWith('.css') && !/text\/css/.test(mime))) {
       throw new Error('Invalid shell resource type: ' + url);
     }
     const blob = await response.clone().blob();
     bytes += blob.size;
+    if (url === localeIndex) {
+      const index = JSON.parse(await blob.text());
+      const files = Object.values(index).flat();
+      for (const file of files) {
+        if (typeof file !== 'string' || !/^[a-z][A-Za-z0-9]*(?:\/[A-Za-z0-9]+)?\.json$/.test(file)) {
+          throw new Error('Invalid locale path in ' + url);
+        }
+        for (const locale of localeFolders) pending.push(new URL(locale + '/' + file, localeRoot).href);
+      }
+    }
     if (url === shellEntry || url === fontStylesheet || url.endsWith('.js')) {
       const source = await blob.text();
       const paths = url === shellEntry

@@ -1,0 +1,121 @@
+{
+  "legacyA": {
+    "accesorios": "Accessories",
+    "alSalirDelHuevoNeutral": "When hatched (Neutral)"
+  },
+  "legacyB": {
+    "bloqueado": "Locked",
+    "bonusDelPetM": "Pet bonus ×{m}"
+  },
+  "legacyC": {
+    "cuidadoraDePets": "Pet Keeper"
+  },
+  "legacyE": {
+    "evolucionar": "Evolve",
+    "evoluciones": "Evolutions"
+  },
+  "legacyH": {
+    "haNacidoPetLlevaloDesdeLaPestanaPetsDelPersona": "{pet} is born! Take it along from the character’s Pets tab."
+  },
+  "legacyI": {
+    "intimidad": "Intimacy"
+  },
+  "legacyL": {
+    "listoParaEvolucionar": "Ready to evolve!"
+  },
+  "legacyN": {
+    "necesitasAPet": "You need {pet}."
+  },
+  "legacyP": {
+    "petTieneQueEstarEnCordialNMin": "{pet} must be Cordial ({n}/{min}).",
+    "petTieneQueEstarEnLeal": "{pet} must be Loyal.",
+    "petYaLlevaSuAcc": "{pet} is now wearing its {acc}!",
+    "puestoBonusM": "Worn: bonus ×{m}"
+  },
+  "legacyY": {
+    "yaLoTienes": "You already have it."
+  },
+  "training": {
+    "categories": "Pet skill categories",
+    "crystal": {
+      "desc": "Prioritizes EXP crystals and doubles their search range.",
+      "name": "Crystal Tender"
+    },
+    "damage": "Pet Skill",
+    "dependent": "Reduce {skills} to rank {rank} to refund {name}.",
+    "effect": {
+      "damage": "Deals {value} base damage to a nearby enemy every {cooldown} seconds.",
+      "heal": "Restores {value}% of your max HP every {cooldown} seconds.",
+      "shield": "Grants you a shield for {value}% of your max HP every {cooldown} seconds.",
+      "slow": "Every {cooldown} seconds, slows a nearby enemy by {value}% for {duration} seconds.",
+      "speed": "Every {cooldown} seconds, increases your movement speed by {value}% for {duration} seconds."
+    },
+    "exclusive": "Refund all ranks of {name} to unlock this skill.",
+    "gather": {
+      "desc": "Your pet brings back nearby EXP crystals and Zeny from beyond your pickup range. Its pickup range is a quarter of yours. It rests for 2 seconds after each trip.",
+      "name": "Crystal Fetch"
+    },
+    "gold": {
+      "desc": "Prioritizes coins and brings back 10% more Zeny.",
+      "name": "Gold Seeker"
+    },
+    "instinct": {
+      "desc": "Unlocks rank 1 of each pet’s signature skill. Each upgrade improves the effect and reduces cooldown by 2 seconds.",
+      "name": "Pet Instinct"
+    },
+    "leash": {
+      "desc": "Each rank increases search range by 20%.",
+      "name": "Long Leash"
+    },
+    "max": "Max rank",
+    "minus": "Refund one rank of {name}",
+    "needPet": "Obtain this pet to upgrade its skill.",
+    "needZeny": "You need {n} more Zeny to upgrade.",
+    "paws": {
+      "desc": "Each rank increases movement speed by 20% and cuts rest time by 0.2 seconds.",
+      "name": "Quick Paws"
+    },
+    "plus": "Upgrade {name}",
+    "prerequisite": "Unlock {name} to upgrade this skill.",
+    "rank": "Rank {n}/{max}",
+    "refund": "Refund {n} Zeny",
+    "reset": "Reset skills",
+    "saved": "Pet training saved.",
+    "section": {
+      "gather": "Gathering",
+      "preference": "Gathering instincts",
+      "signature": "Signature skills"
+    },
+    "signature": {
+      "angeling": "Angelic Touch",
+      "babyDesertWolf": "Wolf Pup Sprint",
+      "bonGun": "Graveward Seal",
+      "catONineTail": "Spectral Claw",
+      "darkSnakeLord": "Serpent King’s Gaze",
+      "dokebi": "Ember Mallet",
+      "drops": "Searing Hop",
+      "familiar": "Dusk Echolocation",
+      "goblinLeader": "Captain’s Signal",
+      "hyegun": "Nightwatch Ward",
+      "lunatic": "Moon Rabbit Dash",
+      "mastering": "Poring King’s Favor",
+      "moonlight": "Moonshade Steps",
+      "munak": "Talisman Guard",
+      "nineTail": "Ninefold Foxfire",
+      "petite": "Hatchling Breath",
+      "picky": "Chick Peck",
+      "poisonSpore": "Venom Spore",
+      "poporing": "Acid Splash",
+      "poring": "Soft Mending",
+      "rocker": "Field Serenade",
+      "savageBabe": "Boar Guard",
+      "smokie": "Quick Scurry",
+      "sohee": "Moonwater Snare",
+      "spore": "Spore Snare",
+      "whisper": "Ghost Veil",
+      "willow": "Willow Tangle"
+    },
+    "title": "Pet Skills",
+    "zeny": "{n} Zeny"
+  }
+}

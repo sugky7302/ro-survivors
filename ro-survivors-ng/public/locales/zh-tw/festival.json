@@ -1,0 +1,38 @@
+{
+  "legacyA": {
+    "abrir": "打開"
+  },
+  "legacyC": {
+    "cadaBolaDaUnCosmeticoDeSuColeccionYMuyPocasVec": "每顆扭蛋會給一件收藏中的造型，極少數情況下會給燈籠節頭目的卡片。重複的造型會給該扭蛋的一個碎片，可以用來製作香。",
+    "carta": "卡片！",
+    "coleccion": "收藏",
+    "coleccionNMax": "收藏 {n}/{max}",
+    "conseguido": "已取得",
+    "cosmeticoNuevo": "新造型！",
+    "craftear": "製作"
+  },
+  "legacyE": {
+    "encenderIncienso": "點香",
+    "enciendeElInciensoConElCheckDeEncimaDeJugarSeG": "勾選「開始遊戲」上方的選項即可點香：進場時消耗一支，蛇王出現的機率變為 {p}（不點香為 {q}）。組隊時只要一人點香就夠了。"
+  },
+  "legacyF": {
+    "fragmentosConEllosSeCrafteaIncienso": "碎片：可以用來製作香"
+  },
+  "legacyG": {
+    "gacha": "扭蛋"
+  },
+  "legacyI": {
+    "incienso": "香"
+  },
+  "legacyN": {
+    "nFragmentos": "{n} 個碎片",
+    "nIncienso": "+{n} 支香"
+  },
+  "legacyR": {
+    "repetido1Fragmento": "重複：碎片 +1"
+  },
+  "legacyT": {
+    "tienesN": "擁有 {n}",
+    "tocaParaCerrar": "點一下關閉"
+  }
+}

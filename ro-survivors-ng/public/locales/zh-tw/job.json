@@ -1,0 +1,94 @@
+{
+  "acolyte": {
+    "description": "能自我治療，並懲戒不死族。",
+    "name": "服事"
+  },
+  "alchemist": {
+    "description": "強酸、火焰瓶、植物與生命體。",
+    "name": "鍊金術師"
+  },
+  "archer": {
+    "description": "速度快，射出貫穿箭矢。",
+    "name": "弓箭手"
+  },
+  "assassin": {
+    "description": "拳刃、毒與來自暗影的打擊。",
+    "name": "刺客"
+  },
+  "bard": {
+    "description": "強化你並迷惑怪物群的歌曲與舞蹈。",
+    "name": "吟遊詩人"
+  },
+  "blacksmith": {
+    "description": "鐵匠：致暈的錘擊與鍛造出的蠻力。",
+    "name": "鐵匠"
+  },
+  "crusader": {
+    "description": "騎著大嘴鳥的神聖戰士：盾牌、信仰與光之打擊。",
+    "name": "十字軍"
+  },
+  "gunslinger": {
+    "description": "扇形子彈連射。",
+    "name": "神槍手"
+  },
+  "hunter": {
+    "description": "帶著獵鷹與陷阱的獵人。",
+    "name": "獵人"
+  },
+  "knight": {
+    "description": "騎乘大嘴鳥的騎士：長距離的長矛與雙手劍。",
+    "name": "騎士"
+  },
+  "mage": {
+    "description": "脆弱，但遠距離致命。",
+    "name": "魔法師"
+  },
+  "merchant": {
+    "description": "毀滅性但緩慢的金幣打擊。",
+    "name": "商人"
+  },
+  "monk": {
+    "description": "拳頭、氣彈與一路連到阿修羅霸凰拳的連擊。",
+    "name": "武僧"
+  },
+  "ninja": {
+    "description": "手裡劍之雨。",
+    "name": "忍者"
+  },
+  "priest": {
+    "description": "治療、祝福與驅魔。",
+    "name": "祭司"
+  },
+  "rogue": {
+    "description": "流氓：背刺、掠奪與骯髒手段。",
+    "name": "流氓"
+  },
+  "sage": {
+    "description": "元素學者：魔法領域、大地與自動法術。",
+    "name": "賢者"
+  },
+  "soulLinker": {
+    "description": "靈魂咒術與凱系防護。",
+    "name": "悟靈士"
+  },
+  "starGladiator": {
+    "description": "每一踢都蘊含太陽、月亮與星星之力。",
+    "name": "拳聖"
+  },
+  "swordsman": {
+    "description": "血量與護甲都很高，近戰攻擊強勁。",
+    "name": "劍士"
+  },
+  "taekwon": {
+    "description": "迴旋踢掃蕩成群的敵人。",
+    "name": "跆拳少年"
+  },
+  "thief": {
+    "description": "非常快，刺擊帶毒。",
+    "name": "盜賊"
+  },
+  "wizard": {
+    "description": "大規模毀滅魔法：隕石、暴風雪與風暴。",
+    "name": "巫師"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "legacyA": {
+    "abrirEnUnaPaginaAparte": "Open as a separate page ↗",
+    "actualizandoP": "Updating… {p}%"
+  },
+  "legacyC": {
+    "cargandoP": "Loading… {p}%"
+  },
+  "legacyE": {
+    "eligeJobEmpunaTuArmaYAguantaLaHordaSinDescarga": "Pick a job, ready your weapon and hold off the horde. Nothing to download."
+  },
+  "legacyG": {
+    "geffenTeEspera": "Geffen awaits"
+  },
+  "legacyJ": {
+    "jugar": "Play!"
+  },
+  "legacyN": {
+    "noSePudoCargarElJuegoPulsaParaReintentar": "The game could not load. Press to try again."
+  },
+  "legacyR": {
+    "roSurvivorsEsUnFanGameNoOficialYGratuitoSinAnu": "RO Survivors is an unofficial, free fan game with no ads or purchases. It is not affiliated with, sponsored or endorsed by Gravity Co., Ltd. or Lee Myoung-Jin (studio DTDS). Ragnarok Online and its characters, graphics and music belong to their respective owners. © Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS)."
+  }
+}

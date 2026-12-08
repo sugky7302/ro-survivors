@@ -1,0 +1,109 @@
+{
+  "legacyA": {
+    "ampliado": "Ampliado",
+    "anadirCartas": "Adicionar cartas"
+  },
+  "legacyB": {
+    "borrar": "Excluir",
+    "borrarAWhoSePerderanSusRecordsYSuEquipoInicial": "Excluir {who}? Os recordes e o equipamento inicial serão perdidos.",
+    "borrarPersonaje": "Excluir personagem"
+  },
+  "legacyC": {
+    "cambiarEquipo": "Trocar equipamento",
+    "clicAnadirPuntoClicDerechoQuitar": "Clique: adicionar ponto · clique direito: remover",
+    "clicParaGirar": "Clique para girar",
+    "comparacion": "Comparação"
+  },
+  "legacyD": {
+    "deDano": "de dano",
+    "deEnfriamiento": "de recarga",
+    "dejarlas": "Deixá-las"
+  },
+  "legacyE": {
+    "eligeElHuecoNuevoDeWhoSiEstaOcupadoLosDosPerso": "Escolha o novo espaço de {who}. Se estiver ocupado, os dois personagens trocam de lugar.",
+    "enPartida": "Em uma partida",
+    "encajarCartas": "Inserir cartas",
+    "equipado": "Equipado",
+    "equipar": "Equipar",
+    "equipo": "Equipamento",
+    "escala": "escala",
+    "estado": "Status"
+  },
+  "legacyG": {
+    "ganas": "Você ganha",
+    "gearscore": "Gearscore"
+  },
+  "legacyH": {
+    "hHMMin": "{h} h {m} min",
+    "hecho": "Feito"
+  },
+  "legacyI": {
+    "instantaneo": "instantâneo",
+    "inventario": "Inventário"
+  },
+  "legacyJ": {
+    "jugar": "Jogar"
+  },
+  "legacyL": {
+    "loLlevaWho": "equipado por {who}"
+  },
+  "legacyM": {
+    "mMin": "{m} min",
+    "monstruos": "Monstros"
+  },
+  "legacyN": {
+    "nVictorias": "{n} vitórias",
+    "nadaEquipadoEnEstaRanura": "Nada equipado neste espaço.",
+    "noCambiaNingunaEstadistica": "Nenhum atributo muda.",
+    "noTienesNadaParaEstaRanura": "Você não tem nada para este espaço.",
+    "noTienesPuntosKafraSuficientes": "Você não tem Pontos Kafra suficientes.",
+    "nvRecordEnPartida": "Maior nível em uma partida"
+  },
+  "legacyNumber": {
+    "2ndJob": "Segunda classe"
+  },
+  "legacyO": {
+    "ordenar": "Ordenar",
+    "ordenarPorClaseYNivel": "Ordenar por classe e nível"
+  },
+  "legacyP": {
+    "paraEstaRanura": "Para este espaço",
+    "partidas": "Partidas",
+    "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "Passe o mouse sobre um item da lista (ou toque nele) para ver o que você ganha e o que perde.",
+    "pasarCartas": "Mover cartas",
+    "pierdes": "Você perde",
+    "proteger": "Proteger"
+  },
+  "legacyQ": {
+    "quitar": "Desequipar",
+    "quitarCartas": "Remover cartas",
+    "quitarTodasLasCartas": "Remover todas as cartas"
+  },
+  "legacyR": {
+    "reiniciarEspecializacion": "Redefinir especialização",
+    "reiniciarEstadisticas": "Redefinir atributos",
+    "renombrar": "Renomear"
+  },
+  "legacyS": {
+    "seleccionDePersonaje": "Seleção de personagem",
+    "seleccionaUnObjetoParaVerSusEstadisticas": "Selecione um item para ver os atributos.",
+    "siCambiasPor": "Se trocar por",
+    "slotVacioPulsaBCrearBParaHacerUnPersonajeNuevo": "Espaço vazio. Pressione <b>Criar</b> para fazer um personagem novo.",
+    "soloLoNuevo": "Apenas novos",
+    "soloMiJob": "Apenas minha classe",
+    "subirClicDerechoEnSubir10Bajar": "+: aumentar · clique direito em +: aumentar 10 · −: diminuir"
+  },
+  "legacyT": {
+    "tiempoJugado": "Tempo de jogo",
+    "todo": "Tudo"
+  },
+  "legacyU": {
+    "unSurvivorsInspiradoEnRagnarokOnline": "Um survivors inspirado em Ragnarok Online"
+  },
+  "legacyV": {
+    "vender": "Vender"
+  },
+  "legacyW": {
+    "wiki": "Wiki"
+  }
+}

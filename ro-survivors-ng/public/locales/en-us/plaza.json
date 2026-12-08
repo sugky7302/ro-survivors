@@ -1,0 +1,34 @@
+{
+  "legacyA": {
+    "armaDeInicio": "Starting weapon",
+    "armero": "Weapon Dealer"
+  },
+  "legacyC": {
+    "cambiarPersonaje": "Switch character",
+    "cobrasLoQueLlevabasBExpBExpBaseYBJobBExpDe": "You collect what you had: <b>+{exp}</b> base EXP, <b>+{job}</b> job EXP and the loot you had found."
+  },
+  "legacyD": {
+    "dejasteUnaPartidaEnBStageBEnElMinutoBTBNvLv": "You left a run in <b>{stage}</b> at minute <b>{t}</b> (Lv {lv}). Do you want to continue from there?",
+    "descartar": "Discard"
+  },
+  "legacyE": {
+    "entrandoEnProntera": "Entering Prontera…",
+    "espacio": "Space"
+  },
+  "legacyH": {
+    "hasCompradoWhatPorPriceLoTienesEnElInventarioD": "You bought {what} for {price}. It's in {who}'s inventory.",
+    "hasVendidoElArmaConLaQueEmpezasteTeHagoOtraIgu": "Sold the weapon you started with? I'll make {who} another one just like it for {price}."
+  },
+  "legacyN": {
+    "noTengoNingunArmaQuePuedaLlevarWho": "I don't have any weapon {who} can use."
+  },
+  "legacyP": {
+    "partidaAMedias": "Unfinished run",
+    "plazaDeLaFuente": "Fountain Square",
+    "prontera": "Prontera",
+    "puntosKafra": "Kafra Points"
+  },
+  "legacyT": {
+    "tienesN": "you have {n}"
+  }
+}

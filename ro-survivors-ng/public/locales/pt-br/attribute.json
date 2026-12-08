@@ -1,0 +1,34 @@
+{
+  "element": {
+    "earth": "Terra",
+    "fire": "Fogo",
+    "ghost": "Fantasma",
+    "holy": "Sagrado",
+    "label": "Elemento",
+    "neutral": "Neutro",
+    "poison": "Veneno",
+    "shadow": "Sombra",
+    "undead": "Morto-vivo",
+    "water": "Água",
+    "wind": "Vento"
+  },
+  "race": {
+    "angel": "Anjo",
+    "brute": "Bruto",
+    "demihuman": "Humanoide",
+    "demon": "Demônio",
+    "dragon": "Dragão",
+    "fish": "Peixe",
+    "formless": "Amorfo",
+    "insect": "Inseto",
+    "label": "Raça",
+    "plant": "Planta",
+    "undead": "Morto-vivo"
+  },
+  "size": {
+    "label": "Tamanho",
+    "large": "Grande",
+    "medium": "Médio",
+    "small": "Pequeno"
+  }
+}

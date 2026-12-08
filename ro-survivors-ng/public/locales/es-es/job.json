@@ -1,0 +1,94 @@
+{
+  "acolyte": {
+    "description": "Se cura y castiga a los no-muertos.",
+    "name": "Acolyte"
+  },
+  "alchemist": {
+    "description": "Ácidos, botellas de fuego, plantas y su homúnculo.",
+    "name": "Alchemist"
+  },
+  "archer": {
+    "description": "Rápido, dispara flechas que perforan.",
+    "name": "Archer"
+  },
+  "assassin": {
+    "description": "Katares, venenos y golpes desde las sombras.",
+    "name": "Assassin"
+  },
+  "bard": {
+    "description": "Canciones y danzas que te refuerzan y desconciertan a la horda.",
+    "name": "Bard"
+  },
+  "blacksmith": {
+    "description": "Herrero: martillazos que aturden y fuerza bruta forjada.",
+    "name": "Blacksmith"
+  },
+  "crusader": {
+    "description": "Guerrero sagrado sobre su Peco: escudo, fe y golpes de luz.",
+    "name": "Crusader"
+  },
+  "gunslinger": {
+    "description": "Ráfagas de balas en abanico.",
+    "name": "Gunslinger"
+  },
+  "hunter": {
+    "description": "Cazador con halcón y trampas.",
+    "name": "Hunter"
+  },
+  "knight": {
+    "description": "Caballero montado en Peco Peco: lanzas y espadones con mucho alcance.",
+    "name": "Knight"
+  },
+  "mage": {
+    "description": "Frágil pero letal a distancia.",
+    "name": "Mage"
+  },
+  "merchant": {
+    "description": "Golpes de zeny devastadores, pero lentos.",
+    "name": "Merchant"
+  },
+  "monk": {
+    "description": "Puños, esferas espirituales y combos hasta el Golpe Asura.",
+    "name": "Monk"
+  },
+  "ninja": {
+    "description": "Lluvia de shurikens.",
+    "name": "Ninja"
+  },
+  "priest": {
+    "description": "Sanación, bendiciones y exorcismo.",
+    "name": "Priest"
+  },
+  "rogue": {
+    "description": "Pícaro: puñaladas por la espalda, despojos y trucos sucios.",
+    "name": "Rogue"
+  },
+  "sage": {
+    "description": "Erudito de los elementos: campos mágicos, tierra y conjuros automáticos.",
+    "name": "Sage"
+  },
+  "soulLinker": {
+    "description": "Conjuros de espíritu y protecciones Ka.",
+    "name": "Soul Linker"
+  },
+  "starGladiator": {
+    "description": "El poder del sol, la luna y las estrellas en cada patada.",
+    "name": "Star Gladiator"
+  },
+  "swordsman": {
+    "description": "Mucha vida y armadura. Golpes potentes cuerpo a cuerpo.",
+    "name": "Swordsman"
+  },
+  "taekwon": {
+    "description": "Patadas giratorias que barren a la horda.",
+    "name": "Taekwon"
+  },
+  "thief": {
+    "description": "Muy rápido. Puñaladas que envenenan.",
+    "name": "Thief"
+  },
+  "wizard": {
+    "description": "Magia de destrucción masiva: meteoros, ventiscas y tormentas.",
+    "name": "Wizard"
+  }
+}

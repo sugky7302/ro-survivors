@@ -3,7 +3,7 @@
     @for (item of categories; track item) {
       <button roButton type="button" [attr.aria-pressed]="category() === item"
         [variant]="category() === item ? 'primary' : 'default'" (click)="category.set(item)">
-        {{ ('pet.training.section.' + item) | translate }}
+        {{ sectionKeys[item] | translate }}
       </button>
     }
     <button roButton type="button" class="reset" [disabled]="refund() === 0" (click)="resetRanks.emit()">

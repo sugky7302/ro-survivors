@@ -1,0 +1,94 @@
+{
+  "acolyte": {
+    "description": "Cura a si mesmo e combate mortos-vivos.",
+    "name": "Noviço"
+  },
+  "alchemist": {
+    "description": "Ácidos, garrafas de fogo, plantas e seu homúnculo.",
+    "name": "Alquimista"
+  },
+  "archer": {
+    "description": "Rápido, dispara flechas perfurantes.",
+    "name": "Arqueiro"
+  },
+  "assassin": {
+    "description": "Katares, venenos e golpes das sombras.",
+    "name": "Mercenário"
+  },
+  "bard": {
+    "description": "Canções e danças que fortalecem você e desnorteiam a horda.",
+    "name": "Bardo"
+  },
+  "blacksmith": {
+    "description": "Ferreiro: marretadas que atordoam e força bruta forjada.",
+    "name": "Ferreiro"
+  },
+  "crusader": {
+    "description": "Guerreiro sagrado no seu Peco: escudo, fé e golpes de luz.",
+    "name": "Templário"
+  },
+  "gunslinger": {
+    "description": "Rajadas de balas em leque.",
+    "name": "Justiceiro"
+  },
+  "hunter": {
+    "description": "Caçador com falcão e armadilhas.",
+    "name": "Caçador"
+  },
+  "knight": {
+    "description": "Cavaleiro montado no Peco Peco: lanças e espadas de duas mãos com muito alcance.",
+    "name": "Cavaleiro"
+  },
+  "mage": {
+    "description": "Frágil, mas letal à distância.",
+    "name": "Mago"
+  },
+  "merchant": {
+    "description": "Golpes de zeny devastadores, porém lentos.",
+    "name": "Mercador"
+  },
+  "monk": {
+    "description": "Punhos, esferas espirituais e combos até o Punho Supremo de Asura.",
+    "name": "Monge"
+  },
+  "ninja": {
+    "description": "Uma chuva de shurikens.",
+    "name": "Ninja"
+  },
+  "priest": {
+    "description": "Cura, bênçãos e exorcismo.",
+    "name": "Sacerdote"
+  },
+  "rogue": {
+    "description": "Arruaceiro: apunhaladas pelas costas, espólio e truques sujos.",
+    "name": "Arruaceiro"
+  },
+  "sage": {
+    "description": "Erudito dos elementos: campos mágicos, terra e feitiços automáticos.",
+    "name": "Sábio"
+  },
+  "soulLinker": {
+    "description": "Feitiços espirituais e proteções Ka.",
+    "name": "Espiritualista"
+  },
+  "starGladiator": {
+    "description": "O poder do sol, da lua e das estrelas em cada chute.",
+    "name": "Mestre Taekwon"
+  },
+  "swordsman": {
+    "description": "Muito HP e armadura. Golpes corpo a corpo poderosos.",
+    "name": "Espadachim"
+  },
+  "taekwon": {
+    "description": "Chutes giratórios que varrem a horda.",
+    "name": "Taekwon"
+  },
+  "thief": {
+    "description": "Muito rápido. Golpes que envenenam.",
+    "name": "Gatuno"
+  },
+  "wizard": {
+    "description": "Magia de destruição em massa: meteoros, nevascas e tempestades.",
+    "name": "Bruxo"
+  }
+}

@@ -1,0 +1,500 @@
+{
+  "ancientMummy": {
+    "name": "邪惡木乃伊"
+  },
+  "angeling": {
+    "name": "天使波利"
+  },
+  "argiope": {
+    "name": "巨蜈蚣"
+  },
+  "argiopeEgg": {
+    "name": "阿爾吉歐普蛋囊"
+  },
+  "argiopeSpawn": {
+    "name": "巨蜈蚣"
+  },
+  "argos": {
+    "name": "毒蜘蛛"
+  },
+  "babyDesertWolf": {
+    "name": "沙漠幼狼"
+  },
+  "babyHatii": {
+    "name": "卡崙寶寶"
+  },
+  "bacsojin": {
+    "name": "白素貞"
+  },
+  "baphomet": {
+    "name": "巴風特"
+  },
+  "baphometJr": {
+    "name": "小巴風特"
+  },
+  "bigfoot": {
+    "name": "大腳熊"
+  },
+  "bonGun": {
+    "name": "妖道"
+  },
+  "catO": {
+    "name": "貓咪歐"
+  },
+  "catONineTail": {
+    "name": "狂暴月夜貓"
+  },
+  "chonchon": {
+    "name": "蒼蠅"
+  },
+  "christmasGoblin": {
+    "name": "聖誕哥布靈"
+  },
+  "chungE": {
+    "name": "小青"
+  },
+  "coco": {
+    "name": "可可"
+  },
+  "condor": {
+    "name": "禿鷹"
+  },
+  "cookie": {
+    "name": "邪惡薑餅人"
+  },
+  "cornutus": {
+    "name": "卡那多斯"
+  },
+  "cramp": {
+    "name": "藍鼠"
+  },
+  "creamy": {
+    "name": "克瑞米"
+  },
+  "cruiser": {
+    "name": "玩具士兵"
+  },
+  "dancingDragon": {
+    "name": "舞獅"
+  },
+  "darkSnakeLord": {
+    "name": "蛇王"
+  },
+  "deviace": {
+    "name": "狄奧斯"
+  },
+  "deviling": {
+    "name": "惡魔波利"
+  },
+  "dokebi": {
+    "name": "土人"
+  },
+  "dragonFly": {
+    "name": "龍蠅"
+  },
+  "dragonTail": {
+    "name": "刺尾蜻蜓"
+  },
+  "drainliar": {
+    "name": "紅蝙蝠"
+  },
+  "drake": {
+    "name": "海盜之王"
+  },
+  "drops": {
+    "name": "土波利"
+  },
+  "eclipse": {
+    "name": "藍瘋兔"
+  },
+  "eddga": {
+    "name": "虎王"
+  },
+  "elderWillow": {
+    "name": "長老樹精"
+  },
+  "fabre": {
+    "name": "綠棉蟲"
+  },
+  "familiar": {
+    "name": "吸血蝙蝠"
+  },
+  "flora": {
+    "name": "食人花"
+  },
+  "gazeti": {
+    "name": "蓋俄斯提"
+  },
+  "gefArgiope": {
+    "name": "巨蜈蚣"
+  },
+  "gefDragonFly": {
+    "name": "龍蠅"
+  },
+  "ghostring": {
+    "name": "幽靈波利"
+  },
+  "goblin": {
+    "name": "刺刀哥布靈"
+  },
+  "goblin1": {
+    "name": "刺刀哥布靈"
+  },
+  "goblin2": {
+    "name": "刺刀哥布靈"
+  },
+  "goblin3": {
+    "name": "刺刀哥布靈"
+  },
+  "goblin4": {
+    "name": "刺刀哥布靈"
+  },
+  "goblin5": {
+    "name": "刺刀哥布靈"
+  },
+  "goblinArcher": {
+    "name": "哥布靈弓箭手"
+  },
+  "goblinKing": {
+    "name": "哥布靈王"
+  },
+  "goblinKingT": {
+    "name": "哥布靈王"
+  },
+  "goblinLeader": {
+    "name": "哥布靈首領"
+  },
+  "goblinSteam": {
+    "name": "蒸汽哥布靈"
+  },
+  "goblinSteamrider": {
+    "name": "蒸汽哥布靈"
+  },
+  "goldenThiefBug": {
+    "name": "黃金蟲"
+  },
+  "greatestGeneral": {
+    "name": "將軍魔碑"
+  },
+  "hatii": {
+    "name": "卡崙"
+  },
+  "highOrc": {
+    "name": "獸人戰士長"
+  },
+  "hornet": {
+    "name": "蜂兵"
+  },
+  "horong": {
+    "name": "鬼火"
+  },
+  "hunterFly": {
+    "name": "獵蠅"
+  },
+  "hydra": {
+    "name": "海葵"
+  },
+  "hyegun": {
+    "name": "妖君"
+  },
+  "iceTitan": {
+    "name": "寒冰巨人"
+  },
+  "inkSerpent": {
+    "name": "墨蛇"
+  },
+  "inkSnake": {
+    "name": "墨蛇"
+  },
+  "ironFist": {
+    "name": "鐵蠍"
+  },
+  "isis": {
+    "name": "蛇女"
+  },
+  "kapha": {
+    "name": "釣魚河童"
+  },
+  "killerMantis": {
+    "name": "殺手螳螂"
+  },
+  "kingDramoh": {
+    "name": "大腳龍蝦"
+  },
+  "kobold": {
+    "name": "大斧犬妖"
+  },
+  "kobold2": {
+    "name": "大斧犬妖"
+  },
+  "kobold3": {
+    "name": "大斧犬妖"
+  },
+  "koboldArcher": {
+    "name": "弓箭犬妖"
+  },
+  "koboldAxe": {
+    "name": "大斧犬妖頭目"
+  },
+  "koboldBanner": {
+    "name": "犬妖戰旗"
+  },
+  "koboldHammer": {
+    "name": "鐵鎚犬妖頭目"
+  },
+  "koboldLeader": {
+    "name": "犬妖首領"
+  },
+  "koboldMace": {
+    "name": "狼牙棒犬妖頭目"
+  },
+  "koboldRunner": {
+    "name": "大斧犬妖"
+  },
+  "kraken": {
+    "name": "魔鬼大烏賊"
+  },
+  "krakenLeg": {
+    "name": "魔鬼大烏賊腳"
+  },
+  "kukre": {
+    "name": "庫克雷"
+  },
+  "leafCat": {
+    "name": "群葉貓"
+  },
+  "livePeachTree": {
+    "name": "猴桃木"
+  },
+  "lunatic": {
+    "name": "瘋兔"
+  },
+  "mandragora": {
+    "name": "曼陀蘿魔花"
+  },
+  "marina": {
+    "name": "水母"
+  },
+  "marineSphere": {
+    "name": "氣泡蟲"
+  },
+  "marse": {
+    "name": "烏賊"
+  },
+  "mastering": {
+    "name": "波利之王"
+  },
+  "matyr": {
+    "name": "黑狐"
+  },
+  "merman": {
+    "name": "人魚士兵"
+  },
+  "mimic": {
+    "name": "寶箱怪"
+  },
+  "minorous": {
+    "name": "牛頭人"
+  },
+  "moonlight": {
+    "name": "月夜貓"
+  },
+  "mummy": {
+    "name": "木乃伊"
+  },
+  "munak": {
+    "name": "殭屍"
+  },
+  "mystCase": {
+    "name": "邪惡禮盒"
+  },
+  "nineTail": {
+    "name": "九尾狐"
+  },
+  "obeaune": {
+    "name": "人魚"
+  },
+  "orcArcher": {
+    "name": "獸人弓箭手"
+  },
+  "orcBaby": {
+    "name": "獸人嬰兒"
+  },
+  "orcHero": {
+    "name": "獸人英雄"
+  },
+  "orcLady": {
+    "name": "獸人女戰士"
+  },
+  "orcSkeleton": {
+    "name": "邪骸獸人"
+  },
+  "orcWarrior": {
+    "name": "獸人戰士"
+  },
+  "orcZombie": {
+    "name": "獸人腐屍"
+  },
+  "osiris": {
+    "name": "俄塞里斯"
+  },
+  "pecoEgg": {
+    "name": "大嘴鳥蛋"
+  },
+  "penomena": {
+    "name": "梅納海葵"
+  },
+  "petite": {
+    "name": "小龍"
+  },
+  "petiteSky": {
+    "name": "小龍"
+  },
+  "phen": {
+    "name": "劍魚"
+  },
+  "picky": {
+    "name": "小雞"
+  },
+  "pirateSkel": {
+    "name": "邪骸海盜"
+  },
+  "plankton": {
+    "name": "漂浮蟲"
+  },
+  "poisonSpore": {
+    "name": "毒魔菇"
+  },
+  "poporing": {
+    "name": "波波利"
+  },
+  "poring": {
+    "name": "波利"
+  },
+  "pupa": {
+    "name": "蟲蛹"
+  },
+  "riceCakeBoy": {
+    "name": "元宵童子"
+  },
+  "rocker": {
+    "name": "搖滾蝗蟲"
+  },
+  "rodaFrog": {
+    "name": "羅達蛙"
+  },
+  "savageBabe": {
+    "name": "小野豬"
+  },
+  "sideWinder": {
+    "name": "黑蛇"
+  },
+  "siroma": {
+    "name": "雪獸"
+  },
+  "skelArcher": {
+    "name": "邪骸弓箭手"
+  },
+  "skelSoldier": {
+    "name": "邪骸士兵"
+  },
+  "skeleton": {
+    "name": "邪骸戰士"
+  },
+  "skeletonGeneral": {
+    "name": "邪骸戰士長"
+  },
+  "smokie": {
+    "name": "狸貓"
+  },
+  "snake": {
+    "name": "青蛇"
+  },
+  "sohee": {
+    "name": "鬼女"
+  },
+  "spore": {
+    "name": "魔菇"
+  },
+  "springRabbit": {
+    "name": "彈簧兔"
+  },
+  "stoneShooter": {
+    "name": "石砲火樹"
+  },
+  "stormyKnight": {
+    "name": "冰暴騎士"
+  },
+  "strouf": {
+    "name": "海神"
+  },
+  "swordFish": {
+    "name": "異變魚"
+  },
+  "t3Caster": {
+    "name": "薩滿施法者"
+  },
+  "t3Totem": {
+    "name": "薩滿圖騰"
+  },
+  "tarou": {
+    "name": "白鼠"
+  },
+  "tarouBite": {
+    "name": "啃咬白鼠"
+  },
+  "tarouBurrow": {
+    "name": "鑽地白鼠"
+  },
+  "tarouPlague": {
+    "name": "瘟疫白鼠"
+  },
+  "thePaper": {
+    "name": "紙妖"
+  },
+  "thiefBug": {
+    "name": "盜蟲"
+  },
+  "thiefBugEgg": {
+    "name": "盜蟲卵"
+  },
+  "thiefBugFemale": {
+    "name": "母盜蟲"
+  },
+  "toad": {
+    "name": "蛙王"
+  },
+  "vadon": {
+    "name": "螃蟹"
+  },
+  "vagabondWolf": {
+    "name": "流浪之狼"
+  },
+  "verit": {
+    "name": "木乃伊犬"
+  },
+  "vocal": {
+    "name": "蝗蟲之王"
+  },
+  "wanderer": {
+    "name": "邪骸浪人"
+  },
+  "whisper": {
+    "name": "白幽靈"
+  },
+  "willow": {
+    "name": "樹精"
+  },
+  "wolf": {
+    "name": "狼"
+  },
+  "woodenGolem": {
+    "name": "機木人"
+  },
+  "wormTail": {
+    "name": "森靈"
+  },
+  "zombie": {
+    "name": "腐屍"
+  }
+}

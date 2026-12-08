@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, initialStats } from '@entities/character';
 import { REFINE_ORE_IDS } from '@entities/item';
+import { TranslateService } from '@shared/lib/i18n';
 import { AssetManifestService } from '@shared/lib/assets';
 import { describe, expect, it } from 'vitest';
 import { BlacksmithDialogComponent } from './blacksmith-dialog.component';
@@ -70,8 +71,10 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     expect(refineBtn?.disabled).toBe(true);
   });
 
-  it('物品列顯示名稱、已裝備狀態、卡槽 ◆◇ 與 GS；未裝備顯示部位名', () => {
+  it('物品列顯示名稱、已裝備狀態、卡槽 ◆◇ 與 GS；未裝備顯示部位名', async () => {
     const { fixture } = setup();
+    await TestBed.inject(TranslateService).setLocale('es');
+    fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     const rows = Array.from(root.querySelectorAll<HTMLElement>('.cand'));
     expect(rows).toHaveLength(3);

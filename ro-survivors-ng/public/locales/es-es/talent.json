@@ -1,0 +1,4523 @@
+{
+  "acolyte0Angelus": {
+    "name": "Angelus"
+  },
+  "acolyte0AquaArea": {
+    "name": "Charco extenso"
+  },
+  "acolyte0AquaDmg": {
+    "name": "Agua bendita"
+  },
+  "acolyte0AquaHeal": {
+    "name": "Agua viva"
+  },
+  "acolyte0AquaSlow": {
+    "name": "Charco sagrado"
+  },
+  "acolyte0Assumptio": {
+    "name": "Assumptio"
+  },
+  "acolyte0Basilica": {
+    "name": "Basilica"
+  },
+  "acolyte0BlessDur": {
+    "name": "Bendición duradera"
+  },
+  "acolyte0BlessHaste": {
+    "name": "Bendición compartida"
+  },
+  "acolyte0DivineProtection": {
+    "name": "Protección divina"
+  },
+  "acolyte0Fountain": {
+    "name": "Fuente de vida"
+  },
+  "acolyte0GraceDmg": {
+    "name": "Gracia desbordante"
+  },
+  "acolyte0HealArea": {
+    "name": "Pulso amplio"
+  },
+  "acolyte0HealCd": {
+    "name": "Curación rápido"
+  },
+  "acolyte0HealDmg": {
+    "name": "Sanación divina"
+  },
+  "acolyte0ManaRecharge": {
+    "name": "Recarga de maná"
+  },
+  "acolyte0Meditatio": {
+    "name": "Meditatio"
+  },
+  "acolyte1Condemn": {
+    "name": "Condena"
+  },
+  "acolyte1CrucisArea": {
+    "name": "Cruz extendida"
+  },
+  "acolyte1CrucisDmg": {
+    "name": "Cruz ardiente"
+  },
+  "acolyte1CrucisDur": {
+    "name": "Suelo consagrado"
+  },
+  "acolyte1DecagiArea": {
+    "name": "Lentitud divina"
+  },
+  "acolyte1DemonBane": {
+    "name": "Azote de demonios"
+  },
+  "acolyte1DivineJudgement": {
+    "name": "Juicio divino"
+  },
+  "acolyte1Faith": {
+    "name": "Fe"
+  },
+  "acolyte1HolyCd": {
+    "name": "Plegaria rápida"
+  },
+  "acolyte1HolyCount": {
+    "name": "Doble luz"
+  },
+  "acolyte1HolyDmg": {
+    "name": "Luz cegadora"
+  },
+  "acolyte1Judgement": {
+    "name": "Juicio"
+  },
+  "acolyte1LexAeterna": {
+    "name": "Lex Aeterna"
+  },
+  "acolyte1LexDivina": {
+    "name": "Lex Divina"
+  },
+  "acolyte1Purify": {
+    "name": "Purificación"
+  },
+  "acolyte1Sin": {
+    "name": "Peso del pecado"
+  },
+  "acolyte1Suffragium": {
+    "name": "Suffragium"
+  },
+  "acolyte1Zeal": {
+    "name": "Celo"
+  },
+  "acolyte2BlessProc": {
+    "name": "Bendición fugaz"
+  },
+  "acolyte2BlessedHand": {
+    "name": "Mano bendita"
+  },
+  "acolyte2FaithPower": {
+    "name": "Fuerza de la fe"
+  },
+  "acolyte2Fervor": {
+    "name": "Fervor"
+  },
+  "acolyte2HolyRhythm": {
+    "name": "Ritmo sagrado"
+  },
+  "acolyte2HolySweep": {
+    "name": "Barrido sagrado"
+  },
+  "acolyte2IncreaseAgi": {
+    "name": "Aumentar AGI"
+  },
+  "acolyte2Investigate": {
+    "name": "Investigar"
+  },
+  "acolyte2IronHand": {
+    "name": "Mano de hierro"
+  },
+  "acolyte2LightStrike": {
+    "name": "Orbes centinela"
+  },
+  "acolyte2MaceMastery": {
+    "name": "Maestría con maza"
+  },
+  "acolyte2RuwachCd": {
+    "name": "Orbes veloces"
+  },
+  "acolyte2RuwachCount": {
+    "name": "Más orbes"
+  },
+  "acolyte2RuwachDmg": {
+    "name": "Orbes ardientes"
+  },
+  "acolyte2SmiteCd": {
+    "name": "Castigo certero"
+  },
+  "acolyte2SmiteDmg": {
+    "name": "Mazazo"
+  },
+  "acolyte2TripleAttack": {
+    "name": "Ataque triple"
+  },
+  "alchemist0P0": {
+    "name": "Laboratorio"
+  },
+  "alchemist0P1": {
+    "name": "Guantes de goma"
+  },
+  "alchemist0P2": {
+    "name": "Fórmula"
+  },
+  "alchemist0P3": {
+    "name": "Alquimia"
+  },
+  "alchemist0P4": {
+    "name": "Explosivos"
+  },
+  "alchemist0P5": {
+    "name": "Mezcla volátil"
+  },
+  "alchemist0P6": {
+    "name": "Bata"
+  },
+  "alchemist0S1": {
+    "name": "Terror ácido"
+  },
+  "alchemist0S1a1": {
+    "name": "Dos frascos"
+  },
+  "alchemist0S1a2": {
+    "name": "Salpicadura ácida"
+  },
+  "alchemist0S1a3": {
+    "name": "Frasco rápido"
+  },
+  "alchemist0S1af": {
+    "name": "Reacción en cadena"
+  },
+  "alchemist0S1b1": {
+    "name": "Ácido concentrado"
+  },
+  "alchemist0S1b2": {
+    "name": "Corrosión"
+  },
+  "alchemist0S1b3": {
+    "name": "Quemadura química"
+  },
+  "alchemist0S1bf": {
+    "name": "Bomba ácida"
+  },
+  "alchemist0S2": {
+    "name": "Demostración"
+  },
+  "alchemist0S2a1": {
+    "name": "Charco ardiente"
+  },
+  "alchemist0S2a2": {
+    "name": "Combustión lenta"
+  },
+  "alchemist0S2a3": {
+    "name": "Brea"
+  },
+  "alchemist0S2af": {
+    "name": "Fuego eterno"
+  },
+  "alchemist0S2b1": {
+    "name": "Fuego químico"
+  },
+  "alchemist0S2b2": {
+    "name": "Botella rápida"
+  },
+  "alchemist0S2b3": {
+    "name": "Llamarada química"
+  },
+  "alchemist0S2bf": {
+    "name": "Botella refleja"
+  },
+  "alchemist1P0": {
+    "name": "Biotecnología"
+  },
+  "alchemist1P1": {
+    "name": "Creación"
+  },
+  "alchemist1P2": {
+    "name": "Vínculo"
+  },
+  "alchemist1P3": {
+    "name": "Cultivo"
+  },
+  "alchemist1P4": {
+    "name": "Investigación"
+  },
+  "alchemist1P5": {
+    "name": "Raíces firmes"
+  },
+  "alchemist1P6": {
+    "name": "Genética"
+  },
+  "alchemist1S1": {
+    "name": "Llamar homúnculo"
+  },
+  "alchemist1S1a1": {
+    "name": "Lazo duradero"
+  },
+  "alchemist1S1a2": {
+    "name": "Instrucción"
+  },
+  "alchemist1S1a3": {
+    "name": "Segundo homúnculo"
+  },
+  "alchemist1S1af": {
+    "name": "Lazo eterno"
+  },
+  "alchemist1S1b1": {
+    "name": "Homúnculo feroz"
+  },
+  "alchemist1S1b2": {
+    "name": "Garras del homúnculo"
+  },
+  "alchemist1S1b3": {
+    "name": "Embestida del homúnculo"
+  },
+  "alchemist1S1bf": {
+    "name": "Homúnculo S"
+  },
+  "alchemist1S2": {
+    "name": "Invocar flora"
+  },
+  "alchemist1S2a1": {
+    "name": "Huerto"
+  },
+  "alchemist1S2a2": {
+    "name": "Enredaderas"
+  },
+  "alchemist1S2a3": {
+    "name": "Raíces largas"
+  },
+  "alchemist1S2af": {
+    "name": "Jardín carnívoro"
+  },
+  "alchemist1S2b1": {
+    "name": "Raíces voraces"
+  },
+  "alchemist1S2b2": {
+    "name": "Polen"
+  },
+  "alchemist1S2b3": {
+    "name": "Savia ácida"
+  },
+  "alchemist1S2bf": {
+    "name": "Raíces vitales"
+  },
+  "alchemist2P0": {
+    "name": "Farmacia"
+  },
+  "alchemist2P1": {
+    "name": "Tolerancia"
+  },
+  "alchemist2P2": {
+    "name": "Elixir"
+  },
+  "alchemist2P3": {
+    "name": "Destilado"
+  },
+  "alchemist2P4": {
+    "name": "Resistencia"
+  },
+  "alchemist2P5": {
+    "name": "Alquimia del ocaso"
+  },
+  "alchemist2P6": {
+    "name": "Antídoto universal"
+  },
+  "alchemist2S1": {
+    "name": "Lanzar poción"
+  },
+  "alchemist2S1a1": {
+    "name": "Poción concentrada"
+  },
+  "alchemist2S1a2": {
+    "name": "Pulso firme"
+  },
+  "alchemist2S1a3": {
+    "name": "Efecto prolongado"
+  },
+  "alchemist2S1af": {
+    "name": "Botiquín"
+  },
+  "alchemist2S1b1": {
+    "name": "Frasco que estalla"
+  },
+  "alchemist2S1b2": {
+    "name": "Poción de furia"
+  },
+  "alchemist2S1b3": {
+    "name": "Poción de agilidad"
+  },
+  "alchemist2S1bf": {
+    "name": "Poción de berserk"
+  },
+  "alchemist2S2": {
+    "name": "Protección química"
+  },
+  "alchemist2S2a1": {
+    "name": "Capa gruesa"
+  },
+  "alchemist2S2a2": {
+    "name": "Capa reforzada"
+  },
+  "alchemist2S2a3": {
+    "name": "Capa rápida"
+  },
+  "alchemist2S2af": {
+    "name": "Protección química total"
+  },
+  "alchemist2S2b1": {
+    "name": "Capa espinosa"
+  },
+  "alchemist2S2b2": {
+    "name": "Capa ofensiva"
+  },
+  "alchemist2S2b3": {
+    "name": "Capa ligera"
+  },
+  "alchemist2S2bf": {
+    "name": "Protección constante"
+  },
+  "archer0BowMastery": {
+    "name": "Maestría con el arco"
+  },
+  "archer0CoveringFire": {
+    "name": "Disparo de cobertura"
+  },
+  "archer0DsCd": {
+    "name": "Tensado rápido"
+  },
+  "archer0DsCount": {
+    "name": "Salva prolongada"
+  },
+  "archer0DsDmg": {
+    "name": "Flechas afiladas"
+  },
+  "archer0DsRamp": {
+    "name": "Presa marcada"
+  },
+  "archer0Hunter": {
+    "name": "Instinto de cazador"
+  },
+  "archer0Kiting": {
+    "name": "Paso de arquero"
+  },
+  "archer0OwlsEye": {
+    "name": "Ojo de búho"
+  },
+  "archer0Piercing": {
+    "name": "Flecha penetrante"
+  },
+  "archer0RetreatCd": {
+    "name": "Retirada rápida"
+  },
+  "archer0Serrated": {
+    "name": "Puntas dentadas"
+  },
+  "archer0StrafeStorm": {
+    "name": "Tormenta de salvas"
+  },
+  "archer0TwinArrows": {
+    "name": "Flechas gemelas"
+  },
+  "archer0VulturesEye": {
+    "name": "Ojo de buitre"
+  },
+  "archer0WeakPoint": {
+    "name": "Punto débil"
+  },
+  "archer1ArcaneDmg": {
+    "name": "Disparo arcano"
+  },
+  "archer1ArcaneSurge": {
+    "name": "Ráfaga arcana"
+  },
+  "archer1ArcaneTwin": {
+    "name": "Disparo doble"
+  },
+  "archer1Convergence": {
+    "name": "Convergencia elemental"
+  },
+  "archer1ElementalFocus": {
+    "name": "Foco elemental"
+  },
+  "archer1Embers": {
+    "name": "Ascuas"
+  },
+  "archer1FireArea": {
+    "name": "Fuego extendido"
+  },
+  "archer1FireTargets": {
+    "name": "Flechas ígneas"
+  },
+  "archer1Flow": {
+    "name": "Flujo arcano"
+  },
+  "archer1Gravity": {
+    "name": "Gravedad"
+  },
+  "archer1Haste": {
+    "name": "Mente ágil"
+  },
+  "archer1Insight": {
+    "name": "Intuición"
+  },
+  "archer1LiveFlame": {
+    "name": "Llama viva"
+  },
+  "archer1PulseArea": {
+    "name": "Pulso amplio"
+  },
+  "archer1Reach": {
+    "name": "Alcance arcano"
+  },
+  "archer2ArrowCrafting": {
+    "name": "Fabricar flechas"
+  },
+  "archer2Camouflage": {
+    "name": "Camuflaje"
+  },
+  "archer2Field": {
+    "name": "Campo de tiro"
+  },
+  "archer2ImproveConcentration": {
+    "name": "Concentración prolongada"
+  },
+  "archer2MarkPrey": {
+    "name": "Marcar presa"
+  },
+  "archer2MoreArrows": {
+    "name": "Más flechas"
+  },
+  "archer2RainDmg": {
+    "name": "Lluvia letal"
+  },
+  "archer2RepelCd": {
+    "name": "Recarga rápida"
+  },
+  "archer2RepelDmg": {
+    "name": "Flecha cargada"
+  },
+  "archer2RepelWide": {
+    "name": "Saeta aturdidora"
+  },
+  "archer2ShowerDmg": {
+    "name": "Abanico letal"
+  },
+  "archer2ShowerVolley": {
+    "name": "Andanada extra"
+  },
+  "archer2SiegeRain": {
+    "name": "Asedio total"
+  },
+  "archer2SiegeStance": {
+    "name": "Posición de asedio"
+  },
+  "archer2Weighted": {
+    "name": "Flechas lastradas"
+  },
+  "assassin0P0": {
+    "name": "Maestría con katar"
+  },
+  "assassin0P1": {
+    "name": "Mano izquierda"
+  },
+  "assassin0P2": {
+    "name": "Doble filo"
+  },
+  "assassin0P3": {
+    "name": "Agilidad felina"
+  },
+  "assassin0P4": {
+    "name": "Golpe mortal"
+  },
+  "assassin0P5": {
+    "name": "Asesino"
+  },
+  "assassin0P6": {
+    "name": "Sangre fría del asesino"
+  },
+  "assassin0S1": {
+    "name": "Golpe sónico"
+  },
+  "assassin0S1a1": {
+    "name": "Doble Golpe sónico"
+  },
+  "assassin0S1a2": {
+    "name": "Aceleración sónica"
+  },
+  "assassin0S1a3": {
+    "name": "Cuchillada"
+  },
+  "assassin0S1af": {
+    "name": "Sonic reflejo"
+  },
+  "assassin0S1b1": {
+    "name": "Filo sónico"
+  },
+  "assassin0S1b2": {
+    "name": "Aturdimiento sónico"
+  },
+  "assassin0S1b3": {
+    "name": "Punto débil"
+  },
+  "assassin0S1bf": {
+    "name": "Golpe letal"
+  },
+  "assassin0S2": {
+    "name": "Diente sombrío"
+  },
+  "assassin0S2a1": {
+    "name": "Fila larga"
+  },
+  "assassin0S2a2": {
+    "name": "Desgarro"
+  },
+  "assassin0S2a3": {
+    "name": "Colmillo rápido"
+  },
+  "assassin0S2af": {
+    "name": "Colmillos en cadena"
+  },
+  "assassin0S2b1": {
+    "name": "Colmillos de sombra"
+  },
+  "assassin0S2b2": {
+    "name": "Marca de sombra"
+  },
+  "assassin0S2b3": {
+    "name": "Herida debilitante"
+  },
+  "assassin0S2bf": {
+    "name": "Asalto meteoro"
+  },
+  "assassin1P0": {
+    "name": "Toxinas"
+  },
+  "assassin1P1": {
+    "name": "Reacción venenosa"
+  },
+  "assassin1P2": {
+    "name": "Antídoto"
+  },
+  "assassin1P3": {
+    "name": "Parálisis"
+  },
+  "assassin1P4": {
+    "name": "Veneno duradero"
+  },
+  "assassin1P5": {
+    "name": "Inmunidad"
+  },
+  "assassin1P6": {
+    "name": "Golpe tóxico"
+  },
+  "assassin1S1": {
+    "name": "Encantar veneno"
+  },
+  "assassin1S1a1": {
+    "name": "Hoja impregnada"
+  },
+  "assassin1S1a2": {
+    "name": "Veneno destilado"
+  },
+  "assassin1S1a3": {
+    "name": "Impregnar rápido"
+  },
+  "assassin1S1af": {
+    "name": "Veneno eterno"
+  },
+  "assassin1S1b1": {
+    "name": "Paso tóxico"
+  },
+  "assassin1S1b2": {
+    "name": "Filo envenenado"
+  },
+  "assassin1S1b3": {
+    "name": "Toxina"
+  },
+  "assassin1S1bf": {
+    "name": "Impregnación constante"
+  },
+  "assassin1S2": {
+    "name": "Polvo venenoso"
+  },
+  "assassin1S2a1": {
+    "name": "Nube extensa"
+  },
+  "assassin1S2a2": {
+    "name": "Nube persistente"
+  },
+  "assassin1S2a3": {
+    "name": "Nube pesada"
+  },
+  "assassin1S2af": {
+    "name": "Niebla eterna"
+  },
+  "assassin1S2b1": {
+    "name": "Polvo letal"
+  },
+  "assassin1S2b2": {
+    "name": "Polvo debilitante"
+  },
+  "assassin1S2b3": {
+    "name": "Polvo rápido"
+  },
+  "assassin1S2bf": {
+    "name": "Nube letal"
+  },
+  "assassin2P0": {
+    "name": "Paso de sombra"
+  },
+  "assassin2P1": {
+    "name": "Sombra reparadora"
+  },
+  "assassin2P2": {
+    "name": "Ojo en la sombra"
+  },
+  "assassin2P3": {
+    "name": "Silencio"
+  },
+  "assassin2P4": {
+    "name": "Cuchillas finas"
+  },
+  "assassin2P5": {
+    "name": "Depredador"
+  },
+  "assassin2P6": {
+    "name": "Acecho"
+  },
+  "assassin2S1": {
+    "name": "Encubrimiento"
+  },
+  "assassin2S1a1": {
+    "name": "Sombra larga"
+  },
+  "assassin2S1a2": {
+    "name": "Fundirse"
+  },
+  "assassin2S1a3": {
+    "name": "Emboscada letal"
+  },
+  "assassin2S1af": {
+    "name": "Sombra eterna"
+  },
+  "assassin2S1b1": {
+    "name": "Golpe invisible"
+  },
+  "assassin2S1b2": {
+    "name": "Paso en la sombra"
+  },
+  "assassin2S1b3": {
+    "name": "Ojo oculto"
+  },
+  "assassin2S1bf": {
+    "name": "Asalto desde la sombra"
+  },
+  "assassin2S2": {
+    "name": "Cuchillo venenoso"
+  },
+  "assassin2S2a1": {
+    "name": "Lluvia de cuchillos"
+  },
+  "assassin2S2a2": {
+    "name": "Cuchillo rápido"
+  },
+  "assassin2S2a3": {
+    "name": "Veneno de la hoja"
+  },
+  "assassin2S2af": {
+    "name": "Cuchillo reflejo"
+  },
+  "assassin2S2b1": {
+    "name": "Cuchillo afilado"
+  },
+  "assassin2S2b2": {
+    "name": "Corte preciso"
+  },
+  "assassin2S2b3": {
+    "name": "Marca del cazador"
+  },
+  "assassin2S2bf": {
+    "name": "Destructor de almas"
+  },
+  "bard0P0": {
+    "name": "Lección de música"
+  },
+  "bard0P1": {
+    "name": "Ritmo"
+  },
+  "bard0P2": {
+    "name": "Nota aguda"
+  },
+  "bard0P3": {
+    "name": "Ensayo"
+  },
+  "bard0P4": {
+    "name": "Público entregado"
+  },
+  "bard0P5": {
+    "name": "Bis"
+  },
+  "bard0P6": {
+    "name": "Escenario firme"
+  },
+  "bard0S1": {
+    "name": "Vulcano de flechas"
+  },
+  "bard0S1a1": {
+    "name": "Estribillo"
+  },
+  "bard0S1a2": {
+    "name": "Notas que atraviesan"
+  },
+  "bard0S1a3": {
+    "name": "Compás rápido"
+  },
+  "bard0S1af": {
+    "name": "Arpegio"
+  },
+  "bard0S1b1": {
+    "name": "Flechas cantoras"
+  },
+  "bard0S1b2": {
+    "name": "Nota alta"
+  },
+  "bard0S1b3": {
+    "name": "Nota marcada"
+  },
+  "bard0S1bf": {
+    "name": "Gran final"
+  },
+  "bard0S2": {
+    "name": "Disonancia"
+  },
+  "bard0S2a1": {
+    "name": "Eco"
+  },
+  "bard0S2a2": {
+    "name": "Desafinar"
+  },
+  "bard0S2a3": {
+    "name": "Ruido constante"
+  },
+  "bard0S2af": {
+    "name": "Gran escenario"
+  },
+  "bard0S2b1": {
+    "name": "Ruido atronador"
+  },
+  "bard0S2b2": {
+    "name": "Golpe de platillo"
+  },
+  "bard0S2b3": {
+    "name": "Clímax"
+  },
+  "bard0S2bf": {
+    "name": "Sinfonía"
+  },
+  "bard1P0": {
+    "name": "Lección de baile"
+  },
+  "bard1P1": {
+    "name": "Guiño encantador"
+  },
+  "bard1P2": {
+    "name": "Beso de la fortuna"
+  },
+  "bard1P3": {
+    "name": "A tu servicio"
+  },
+  "bard1P4": {
+    "name": "Caos eterno"
+  },
+  "bard1P5": {
+    "name": "Gracia escénica"
+  },
+  "bard1P6": {
+    "name": "Aplauso"
+  },
+  "bard1S1": {
+    "name": "Nana"
+  },
+  "bard1S1a1": {
+    "name": "Nana larga"
+  },
+  "bard1S1a2": {
+    "name": "Voz que llega lejos"
+  },
+  "bard1S1a3": {
+    "name": "Canto de sirena"
+  },
+  "bard1S1af": {
+    "name": "Ragnarok"
+  },
+  "bard1S1b1": {
+    "name": "Sueño profundo"
+  },
+  "bard1S1b2": {
+    "name": "No te olvides de mí"
+  },
+  "bard1S1b3": {
+    "name": "Dulces sueños"
+  },
+  "bard1S1bf": {
+    "name": "Nana incesante"
+  },
+  "bard1S2": {
+    "name": "Velo de Loki"
+  },
+  "bard1S2a1": {
+    "name": "Capricho de Loki"
+  },
+  "bard1S2a2": {
+    "name": "Velo amplio"
+  },
+  "bard1S2a3": {
+    "name": "Velo rápido"
+  },
+  "bard1S2af": {
+    "name": "Velo eterno"
+  },
+  "bard1S2b1": {
+    "name": "Velo cortante"
+  },
+  "bard1S2b2": {
+    "name": "Engaño"
+  },
+  "bard1S2b3": {
+    "name": "Paso de baile"
+  },
+  "bard1S2bf": {
+    "name": "Danza de Loki"
+  },
+  "bard2P0": {
+    "name": "Poema de Bragi"
+  },
+  "bard2P1": {
+    "name": "Manzana de Idun"
+  },
+  "bard2P2": {
+    "name": "Cruz asesina del ocaso"
+  },
+  "bard2P3": {
+    "name": "Un silbido"
+  },
+  "bard2P4": {
+    "name": "Kim el rico"
+  },
+  "bard2P5": {
+    "name": "Chiste helado"
+  },
+  "bard2P6": {
+    "name": "Coro"
+  },
+  "bard2S1": {
+    "name": "Tambor en el campo de batalla"
+  },
+  "bard2S1a1": {
+    "name": "Marcha larga"
+  },
+  "bard2S1a2": {
+    "name": "Marcha de Prontera"
+  },
+  "bard2S1a3": {
+    "name": "Tambor de guerra"
+  },
+  "bard2S1af": {
+    "name": "Marcha eterna"
+  },
+  "bard2S1b1": {
+    "name": "Redoble"
+  },
+  "bard2S1b2": {
+    "name": "Tambor afilado"
+  },
+  "bard2S1b3": {
+    "name": "Paso marcial"
+  },
+  "bard2S1bf": {
+    "name": "Toque de guerra"
+  },
+  "bard2S2": {
+    "name": "Siegfried invulnerable"
+  },
+  "bard2S2a1": {
+    "name": "Canto largo"
+  },
+  "bard2S2a2": {
+    "name": "Coraza de Siegfried"
+  },
+  "bard2S2a3": {
+    "name": "Canto rápido"
+  },
+  "bard2S2af": {
+    "name": "Invulnerable"
+  },
+  "bard2S2b1": {
+    "name": "Canción de maná"
+  },
+  "bard2S2b2": {
+    "name": "Himno de batalla"
+  },
+  "bard2S2b3": {
+    "name": "Himno ligero"
+  },
+  "bard2S2bf": {
+    "name": "Otra más"
+  },
+  "blacksmith0P0": {
+    "name": "Hachas pesadas"
+  },
+  "blacksmith0P1": {
+    "name": "Piel templada"
+  },
+  "blacksmith0P2": {
+    "name": "Brazo fuerte"
+  },
+  "blacksmith0P3": {
+    "name": "Herrero robusto"
+  },
+  "blacksmith0P4": {
+    "name": "Impulso"
+  },
+  "blacksmith0P5": {
+    "name": "Golpe demoledor"
+  },
+  "blacksmith0P6": {
+    "name": "Músculo"
+  },
+  "blacksmith0S1": {
+    "name": "Tornado de hacha"
+  },
+  "blacksmith0S1a1": {
+    "name": "Giro amplio"
+  },
+  "blacksmith0S1a2": {
+    "name": "Otra vuelta"
+  },
+  "blacksmith0S1a3": {
+    "name": "Inercia"
+  },
+  "blacksmith0S1af": {
+    "name": "Tornado reflejo"
+  },
+  "blacksmith0S1b1": {
+    "name": "Torbellino de acero"
+  },
+  "blacksmith0S1b2": {
+    "name": "Hacha dentada"
+  },
+  "blacksmith0S1b3": {
+    "name": "Golpe giratorio"
+  },
+  "blacksmith0S1bf": {
+    "name": "Tornado de acero"
+  },
+  "blacksmith0S2": {
+    "name": "Hacha bumerán"
+  },
+  "blacksmith0S2a1": {
+    "name": "Dos hachas"
+  },
+  "blacksmith0S2a2": {
+    "name": "Lanzamiento ligero"
+  },
+  "blacksmith0S2a3": {
+    "name": "Vuelo de hacha"
+  },
+  "blacksmith0S2af": {
+    "name": "Hacha rebotadora"
+  },
+  "blacksmith0S2b1": {
+    "name": "Hacha arrojadiza"
+  },
+  "blacksmith0S2b2": {
+    "name": "Filo dentado"
+  },
+  "blacksmith0S2b3": {
+    "name": "Golpe certero de hacha"
+  },
+  "blacksmith0S2bf": {
+    "name": "Hacha del gigante"
+  },
+  "blacksmith1P0": {
+    "name": "Forja maestra"
+  },
+  "blacksmith1P1": {
+    "name": "Yunque"
+  },
+  "blacksmith1P2": {
+    "name": "Reparar armas"
+  },
+  "blacksmith1P3": {
+    "name": "Refinado"
+  },
+  "blacksmith1P4": {
+    "name": "Peso del martillo"
+  },
+  "blacksmith1P5": {
+    "name": "Fuego de fragua"
+  },
+  "blacksmith1P6": {
+    "name": "Mandil"
+  },
+  "blacksmith1S1": {
+    "name": "Arma perfecta"
+  },
+  "blacksmith1S1a1": {
+    "name": "Temple duradero"
+  },
+  "blacksmith1S1a2": {
+    "name": "Afilado rápido"
+  },
+  "blacksmith1S1a3": {
+    "name": "Temple"
+  },
+  "blacksmith1S1af": {
+    "name": "Filo eterno"
+  },
+  "blacksmith1S1b1": {
+    "name": "Filo para gigantes"
+  },
+  "blacksmith1S1b2": {
+    "name": "Acero afilado"
+  },
+  "blacksmith1S1b3": {
+    "name": "Ligereza"
+  },
+  "blacksmith1S1bf": {
+    "name": "Forja de guerra"
+  },
+  "blacksmith1S2": {
+    "name": "Terremoto"
+  },
+  "blacksmith1S2a1": {
+    "name": "Onda sísmica"
+  },
+  "blacksmith1S2a2": {
+    "name": "Suelo roto"
+  },
+  "blacksmith1S2a3": {
+    "name": "Temblor"
+  },
+  "blacksmith1S2af": {
+    "name": "Grieta"
+  },
+  "blacksmith1S2b1": {
+    "name": "Golpe sísmico"
+  },
+  "blacksmith1S2b2": {
+    "name": "Martillazo rápido"
+  },
+  "blacksmith1S2b3": {
+    "name": "Golpe de yunque"
+  },
+  "blacksmith1S2bf": {
+    "name": "Martillo divino"
+  },
+  "blacksmith2P0": {
+    "name": "Avaricia"
+  },
+  "blacksmith2P1": {
+    "name": "Minero"
+  },
+  "blacksmith2P2": {
+    "name": "Callos"
+  },
+  "blacksmith2P3": {
+    "name": "Vetas"
+  },
+  "blacksmith2P4": {
+    "name": "Pico afilado"
+  },
+  "blacksmith2P5": {
+    "name": "Oro puro"
+  },
+  "blacksmith2P6": {
+    "name": "Espalda de minero"
+  },
+  "blacksmith2S1": {
+    "name": "Avidez"
+  },
+  "blacksmith2S1a1": {
+    "name": "Brazos largos"
+  },
+  "blacksmith2S1a2": {
+    "name": "Siempre más"
+  },
+  "blacksmith2S1a3": {
+    "name": "Agarrón"
+  },
+  "blacksmith2S1af": {
+    "name": "Codicia refleja"
+  },
+  "blacksmith2S1b1": {
+    "name": "Codicia afilada"
+  },
+  "blacksmith2S1b2": {
+    "name": "Bolsa llena"
+  },
+  "blacksmith2S1b3": {
+    "name": "Golpe de avaro"
+  },
+  "blacksmith2S1bf": {
+    "name": "Avaricia vital"
+  },
+  "blacksmith2S2": {
+    "name": "Hallar mineral"
+  },
+  "blacksmith2S2a1": {
+    "name": "Derrumbe"
+  },
+  "blacksmith2S2a2": {
+    "name": "Lluvia amplia"
+  },
+  "blacksmith2S2a3": {
+    "name": "Vetas rápidas"
+  },
+  "blacksmith2S2af": {
+    "name": "Lluvia de oricalco"
+  },
+  "blacksmith2S2b1": {
+    "name": "Mineral pesado"
+  },
+  "blacksmith2S2b2": {
+    "name": "Pedrada"
+  },
+  "blacksmith2S2b3": {
+    "name": "Mineral marcado"
+  },
+  "blacksmith2S2bf": {
+    "name": "Meteorito"
+  },
+  "crusader0P0": {
+    "name": "Gran Peco"
+  },
+  "crusader0P1": {
+    "name": "Pezuñas sagradas"
+  },
+  "crusader0P2": {
+    "name": "Pisotón sagrado"
+  },
+  "crusader0P3": {
+    "name": "Galope santo"
+  },
+  "crusader0P4": {
+    "name": "Lanza bendita"
+  },
+  "crusader0P5": {
+    "name": "Barda sagrada"
+  },
+  "crusader0P6": {
+    "name": "Brío del cruzado"
+  },
+  "crusader0S1": {
+    "name": "Celeridad de lanza"
+  },
+  "crusader0S1a1": {
+    "name": "Ritmo de batalla"
+  },
+  "crusader0S1a2": {
+    "name": "Fe incansable"
+  },
+  "crusader0S1a3": {
+    "name": "Filo veloz"
+  },
+  "crusader0S1af": {
+    "name": "Quicken eterno"
+  },
+  "crusader0S1b1": {
+    "name": "Furia santa"
+  },
+  "crusader0S1b2": {
+    "name": "Paso del cruzado"
+  },
+  "crusader0S1b3": {
+    "name": "Ojo del cruzado"
+  },
+  "crusader0S1bf": {
+    "name": "Cruzada"
+  },
+  "crusader0S2": {
+    "name": "Carga de escudo"
+  },
+  "crusader0S2a1": {
+    "name": "Embestida feroz"
+  },
+  "crusader0S2a2": {
+    "name": "Carga arrolladora"
+  },
+  "crusader0S2a3": {
+    "name": "Escudo aturdidor"
+  },
+  "crusader0S2af": {
+    "name": "Carga del bastión"
+  },
+  "crusader0S2b1": {
+    "name": "Escudo rápido"
+  },
+  "crusader0S2b2": {
+    "name": "Escudo intimidante"
+  },
+  "crusader0S2b3": {
+    "name": "Marca sagrada"
+  },
+  "crusader0S2bf": {
+    "name": "Carga sin tregua"
+  },
+  "crusader1P0": {
+    "name": "Fe del cruzado"
+  },
+  "crusader1P1": {
+    "name": "Juramento"
+  },
+  "crusader1P2": {
+    "name": "Gracia"
+  },
+  "crusader1P3": {
+    "name": "Brazo de la fe"
+  },
+  "crusader1P4": {
+    "name": "Celo"
+  },
+  "crusader1P5": {
+    "name": "Fervor"
+  },
+  "crusader1P6": {
+    "name": "Coraza de fe"
+  },
+  "crusader1S1": {
+    "name": "Cruz sagrada"
+  },
+  "crusader1S1a1": {
+    "name": "Doble cruz"
+  },
+  "crusader1S1a2": {
+    "name": "Cruz rápida"
+  },
+  "crusader1S1a3": {
+    "name": "Estigma"
+  },
+  "crusader1S1af": {
+    "name": "Cruz refleja"
+  },
+  "crusader1S1b1": {
+    "name": "Cruz de luz"
+  },
+  "crusader1S1b2": {
+    "name": "Juicio"
+  },
+  "crusader1S1b3": {
+    "name": "Cruz aturdidora"
+  },
+  "crusader1S1bf": {
+    "name": "Cruz del juicio"
+  },
+  "crusader1S2": {
+    "name": "Gran cruz"
+  },
+  "crusader1S2a1": {
+    "name": "Cruz extendida"
+  },
+  "crusader1S2a2": {
+    "name": "Luz cegadora"
+  },
+  "crusader1S2a3": {
+    "name": "Sacrificio"
+  },
+  "crusader1S2af": {
+    "name": "Suelo consagrado"
+  },
+  "crusader1S2b1": {
+    "name": "Cruz mayor"
+  },
+  "crusader1S2b2": {
+    "name": "Plegaria rápida"
+  },
+  "crusader1S2b3": {
+    "name": "Fervor sagrado"
+  },
+  "crusader1S2bf": {
+    "name": "Evangelio"
+  },
+  "crusader2P0": {
+    "name": "Escudo templado"
+  },
+  "crusader2P1": {
+    "name": "Defensor"
+  },
+  "crusader2P2": {
+    "name": "Escudo reflectante"
+  },
+  "crusader2P3": {
+    "name": "Providencia"
+  },
+  "crusader2P4": {
+    "name": "Baluarte"
+  },
+  "crusader2P5": {
+    "name": "Devoción"
+  },
+  "crusader2P6": {
+    "name": "Muro de fe"
+  },
+  "crusader2S1": {
+    "name": "Escudo bumerán"
+  },
+  "crusader2S1a1": {
+    "name": "Dos escudos"
+  },
+  "crusader2S1a2": {
+    "name": "Escudo veloz"
+  },
+  "crusader2S1a3": {
+    "name": "Lanzamiento de escudo"
+  },
+  "crusader2S1af": {
+    "name": "Escudo rebotador"
+  },
+  "crusader2S1b1": {
+    "name": "Escudo pesado"
+  },
+  "crusader2S1b2": {
+    "name": "Golpe de canto"
+  },
+  "crusader2S1b3": {
+    "name": "Escudo humillante"
+  },
+  "crusader2S1bf": {
+    "name": "Escudo del bastión"
+  },
+  "crusader2S2": {
+    "name": "Guardia automática"
+  },
+  "crusader2S2a1": {
+    "name": "Guardia firme"
+  },
+  "crusader2S2a2": {
+    "name": "Luz del escudo"
+  },
+  "crusader2S2a3": {
+    "name": "Escudo inquebrantable"
+  },
+  "crusader2S2af": {
+    "name": "Guardia eterna"
+  },
+  "crusader2S2b1": {
+    "name": "Escudo bendito"
+  },
+  "crusader2S2b2": {
+    "name": "Guardia rápida"
+  },
+  "crusader2S2b3": {
+    "name": "Contraataque sagrado"
+  },
+  "crusader2S2bf": {
+    "name": "Guardia constante"
+  },
+  "gunslinger0Adjustment": {
+    "name": "Ajuste"
+  },
+  "gunslinger0BasicCount": {
+    "name": "Disparo doble"
+  },
+  "gunslinger0ChainAction": {
+    "name": "Acción en cadena"
+  },
+  "gunslinger0FireDance": {
+    "name": "Danza de fuego"
+  },
+  "gunslinger0Fling": {
+    "name": "Lanzar moneda"
+  },
+  "gunslinger0FullBuster": {
+    "name": "Descarga total"
+  },
+  "gunslinger0Gatling": {
+    "name": "Fiebre Gatling"
+  },
+  "gunslinger0GunMastery": {
+    "name": "Gatillo rápido"
+  },
+  "gunslinger0HeatBarrel": {
+    "name": "Cañón ardiente"
+  },
+  "gunslinger0RapidCd": {
+    "name": "Fuego continuo"
+  },
+  "gunslinger0RapidCount": {
+    "name": "Ráfaga larga"
+  },
+  "gunslinger0RapidDmg": {
+    "name": "Gatillo fácil"
+  },
+  "gunslinger0TripleCd": {
+    "name": "Recarga rápida"
+  },
+  "gunslinger0TripleCount": {
+    "name": "Cargador ampliado"
+  },
+  "gunslinger0TripleDmg": {
+    "name": "Balas de punta hueca"
+  },
+  "gunslinger1Banishing": {
+    "name": "Disparo desterrador"
+  },
+  "gunslinger1DesperadoCd": {
+    "name": "Desenfunde"
+  },
+  "gunslinger1DesperadoCount": {
+    "name": "Más ráfagas"
+  },
+  "gunslinger1DesperadoDmg": {
+    "name": "Desperado letal"
+  },
+  "gunslinger1Dust": {
+    "name": "Polvo"
+  },
+  "gunslinger1Knockback": {
+    "name": "Postas"
+  },
+  "gunslinger1LastStand": {
+    "name": "Desperado infinito"
+  },
+  "gunslinger1Madness": {
+    "name": "Anulador de locura"
+  },
+  "gunslinger1MassSpiral": {
+    "name": "Espiral masiva"
+  },
+  "gunslinger1PAlter": {
+    "name": "Altar de platino"
+  },
+  "gunslinger1Slug": {
+    "name": "Disparo de posta"
+  },
+  "gunslinger1SpreadArea": {
+    "name": "Cono amplio"
+  },
+  "gunslinger1SpreadCd": {
+    "name": "Bombeo rápido"
+  },
+  "gunslinger1SpreadDmg": {
+    "name": "Perdigones"
+  },
+  "gunslinger1Tough": {
+    "name": "Duro"
+  },
+  "gunslinger1Vest": {
+    "name": "Chaleco"
+  },
+  "gunslinger2Bullseye": {
+    "name": "Diana"
+  },
+  "gunslinger2Calm": {
+    "name": "Calma"
+  },
+  "gunslinger2DriftArea": {
+    "name": "Metralla"
+  },
+  "gunslinger2DriftCd": {
+    "name": "Granadas en serie"
+  },
+  "gunslinger2DriftDmg": {
+    "name": "Granada potente"
+  },
+  "gunslinger2DriftStun": {
+    "name": "Onda expansiva"
+  },
+  "gunslinger2FallenAngel": {
+    "name": "Ángel caído"
+  },
+  "gunslinger2HammerOfGod": {
+    "name": "Martillo de Dios"
+  },
+  "gunslinger2Headshot": {
+    "name": "Disparo en la cabeza"
+  },
+  "gunslinger2MagicalBullet": {
+    "name": "Bala mágica"
+  },
+  "gunslinger2Sight": {
+    "name": "Mira"
+  },
+  "gunslinger2SingleAction": {
+    "name": "Acción simple"
+  },
+  "gunslinger2SnakeEye": {
+    "name": "Ojo de serpiente"
+  },
+  "gunslinger2TrackingCd": {
+    "name": "Cerrojo"
+  },
+  "gunslinger2TrackingCount": {
+    "name": "Doble objetivo"
+  },
+  "gunslinger2TrackingDmg": {
+    "name": "Bala perforante"
+  },
+  "hunter0AutoBlitz": {
+    "name": "Halcón libre"
+  },
+  "hunter0Blitz": {
+    "name": "Ataque relámpago"
+  },
+  "hunter0BlitzArea": {
+    "name": "Picado amplio"
+  },
+  "hunter0BlitzCd": {
+    "name": "Vuelo rápido"
+  },
+  "hunter0BlitzCount": {
+    "name": "Bandada"
+  },
+  "hunter0BlitzDmg": {
+    "name": "Picado potente"
+  },
+  "hunter0DeadlyDive": {
+    "name": "Picado mortal"
+  },
+  "hunter0DetectCd": {
+    "name": "Vigía"
+  },
+  "hunter0DetectCount": {
+    "name": "Ojo de águila"
+  },
+  "hunter0DetectMark": {
+    "name": "Presa señalada"
+  },
+  "hunter0Detecting": {
+    "name": "Detectar"
+  },
+  "hunter0Dive": {
+    "name": "Picado"
+  },
+  "hunter0HawkEye": {
+    "name": "Ojo de halcón"
+  },
+  "hunter0HuntCrit": {
+    "name": "Instinto de caza"
+  },
+  "hunter0HuntFocus": {
+    "name": "Concentración de caza"
+  },
+  "hunter0HuntSpeed": {
+    "name": "Paso de caza"
+  },
+  "hunter0KeenEye": {
+    "name": "Vista aguda"
+  },
+  "hunter0KillOrder": {
+    "name": "Orden de caza"
+  },
+  "hunter0Patient": {
+    "name": "Cazador paciente"
+  },
+  "hunter0Plumage": {
+    "name": "Plumaje"
+  },
+  "hunter0PreyChain": {
+    "name": "Cacería en cadena"
+  },
+  "hunter0Raptor": {
+    "name": "Instinto rapaz"
+  },
+  "hunter0SteelCrow": {
+    "name": "Garras de acero"
+  },
+  "hunter0WindSign": {
+    "name": "Señal del viento"
+  },
+  "hunter0Wingbeat": {
+    "name": "Aleteo"
+  },
+  "hunter1Ambush": {
+    "name": "Al acecho"
+  },
+  "hunter1Ambusher": {
+    "name": "Emboscada"
+  },
+  "hunter1BigCharge": {
+    "name": "Mina explosiva"
+  },
+  "hunter1Camouflage": {
+    "name": "Mimetismo"
+  },
+  "hunter1Claymore": {
+    "name": "Trampa Claymore"
+  },
+  "hunter1FireTrap": {
+    "name": "Trampa de fuego"
+  },
+  "hunter1Nightmare": {
+    "name": "Pesadilla"
+  },
+  "hunter1Rearm": {
+    "name": "Rearme"
+  },
+  "hunter1SandArea": {
+    "name": "Tormenta de arena"
+  },
+  "hunter1SandCd": {
+    "name": "Arena rápida"
+  },
+  "hunter1SandField": {
+    "name": "Arena en el suelo"
+  },
+  "hunter1SandSlow": {
+    "name": "Arena pesada"
+  },
+  "hunter1SandWeaken": {
+    "name": "Arena en los ojos"
+  },
+  "hunter1Sandman": {
+    "name": "Hombre de arena"
+  },
+  "hunter1SilentStep": {
+    "name": "Paso silencioso"
+  },
+  "hunter1SleepExtra": {
+    "name": "Sueño pesado"
+  },
+  "hunter1SleepSpread": {
+    "name": "Sueño contagioso"
+  },
+  "hunter1SteadyHand": {
+    "name": "Mano firme"
+  },
+  "hunter1Survival": {
+    "name": "Instinto de supervivencia"
+  },
+  "hunter1TrapArea": {
+    "name": "Carga explosiva"
+  },
+  "hunter1TrapCd": {
+    "name": "Detonador"
+  },
+  "hunter1TrapCount": {
+    "name": "Más trampas"
+  },
+  "hunter1TrapDur": {
+    "name": "Trampas duraderas"
+  },
+  "hunter1TrapResearch": {
+    "name": "Investigar trampas"
+  },
+  "hunter1Trapper": {
+    "name": "Maestro trampero"
+  },
+  "hunter2BeastBane": {
+    "name": "Azote de bestias"
+  },
+  "hunter2BeastHunter": {
+    "name": "Cazador de bestias"
+  },
+  "hunter2BeastStrafing": {
+    "name": "Ráfaga bestial"
+  },
+  "hunter2Bite": {
+    "name": "Mordisco"
+  },
+  "hunter2BloodTrail": {
+    "name": "Rastro de sangre"
+  },
+  "hunter2CoupDeGrace": {
+    "name": "Disparo de gracia"
+  },
+  "hunter2DoubleVolley": {
+    "name": "Dos andanadas"
+  },
+  "hunter2Execute": {
+    "name": "Remate"
+  },
+  "hunter2GhostTrail": {
+    "name": "Estela fantasma"
+  },
+  "hunter2HeavyShot": {
+    "name": "Flecha de caza mayor"
+  },
+  "hunter2Instinct": {
+    "name": "Instinto"
+  },
+  "hunter2Longbow": {
+    "name": "Arco largo"
+  },
+  "hunter2MortalAim": {
+    "name": "Puntería mortal"
+  },
+  "hunter2PhantasmCd": {
+    "name": "Recarga espectral"
+  },
+  "hunter2PhantasmDmg": {
+    "name": "Flecha espectral"
+  },
+  "hunter2PhantasmSize": {
+    "name": "Flecha gigante"
+  },
+  "hunter2PhantasmStun": {
+    "name": "Impacto fantasma"
+  },
+  "hunter2Phantasmic": {
+    "name": "Flecha fantasmal"
+  },
+  "hunter2SteelTip": {
+    "name": "Punta de acero"
+  },
+  "hunter2StrafeCd": {
+    "name": "Recarga de cazador"
+  },
+  "hunter2StrafeCount": {
+    "name": "Tercera flecha"
+  },
+  "hunter2StrafeDmg": {
+    "name": "Flechas de caza"
+  },
+  "hunter2StrafePierce": {
+    "name": "Puntas perforantes"
+  },
+  "hunter2Tailwind": {
+    "name": "Viento a favor"
+  },
+  "hunter2Tension": {
+    "name": "Tensión"
+  },
+  "knight0P0": {
+    "name": "Montar"
+  },
+  "knight0P1": {
+    "name": "Pisotón"
+  },
+  "knight0P2": {
+    "name": "Galope"
+  },
+  "knight0P3": {
+    "name": "Maestría de caballería"
+  },
+  "knight0P4": {
+    "name": "Silla de guerra"
+  },
+  "knight0P5": {
+    "name": "Peco acorazado"
+  },
+  "knight0P6": {
+    "name": "Brío"
+  },
+  "knight0S1": {
+    "name": "Barrido de lanza"
+  },
+  "knight0S1a1": {
+    "name": "Barrido amplio"
+  },
+  "knight0S1a2": {
+    "name": "Barrido aplastante"
+  },
+  "knight0S1a3": {
+    "name": "Empuje de lanza"
+  },
+  "knight0S1af": {
+    "name": "Barrido demoledor"
+  },
+  "knight0S1b1": {
+    "name": "Barrido de lanza mejorado"
+  },
+  "knight0S1b2": {
+    "name": "Barrido rápido"
+  },
+  "knight0S1b3": {
+    "name": "Corte profundo"
+  },
+  "knight0S1bf": {
+    "name": "Brandish de guerra"
+  },
+  "knight0S2": {
+    "name": "Ataque a la carga"
+  },
+  "knight0S2a1": {
+    "name": "Espuelas"
+  },
+  "knight0S2a2": {
+    "name": "Galope tendido"
+  },
+  "knight0S2a3": {
+    "name": "Carga aturdidora"
+  },
+  "knight0S2af": {
+    "name": "Arrollar"
+  },
+  "knight0S2b1": {
+    "name": "Embestida de lanza"
+  },
+  "knight0S2b2": {
+    "name": "Carga intimidante"
+  },
+  "knight0S2b3": {
+    "name": "Lanza marcada"
+  },
+  "knight0S2bf": {
+    "name": "Carga incansable"
+  },
+  "knight1P0": {
+    "name": "Maestría con lanza"
+  },
+  "knight1P1": {
+    "name": "Punta templada"
+  },
+  "knight1P2": {
+    "name": "Alcance de lanza"
+  },
+  "knight1P3": {
+    "name": "Ímpetu"
+  },
+  "knight1P4": {
+    "name": "Golpe certero"
+  },
+  "knight1P5": {
+    "name": "Lanza pesada"
+  },
+  "knight1P6": {
+    "name": "Lancero"
+  },
+  "knight1S1": {
+    "name": "Perforar"
+  },
+  "knight1S1a1": {
+    "name": "Estocada doble"
+  },
+  "knight1S1a2": {
+    "name": "Estocadas veloces"
+  },
+  "knight1S1a3": {
+    "name": "Herida abierta"
+  },
+  "knight1S1af": {
+    "name": "Estocada en cadena"
+  },
+  "knight1S1b1": {
+    "name": "Perforar mejorado"
+  },
+  "knight1S1b2": {
+    "name": "Romper armadura"
+  },
+  "knight1S1b3": {
+    "name": "Punta certera"
+  },
+  "knight1S1bf": {
+    "name": "Estocada final"
+  },
+  "knight1S2": {
+    "name": "Lanza bumerán"
+  },
+  "knight1S2a1": {
+    "name": "Dos lanzas"
+  },
+  "knight1S2a2": {
+    "name": "Vuelo raso"
+  },
+  "knight1S2a3": {
+    "name": "Lanzamiento rápido"
+  },
+  "knight1S2af": {
+    "name": "Lanza refleja"
+  },
+  "knight1S2b1": {
+    "name": "Lanza arrojadiza"
+  },
+  "knight1S2b2": {
+    "name": "Lanza aturdidora"
+  },
+  "knight1S2b3": {
+    "name": "Lanza sangrante"
+  },
+  "knight1S2bf": {
+    "name": "Lanza dracónica"
+  },
+  "knight2P0": {
+    "name": "Filo de espadón"
+  },
+  "knight2P1": {
+    "name": "Guardia alta"
+  },
+  "knight2P2": {
+    "name": "Sangre fría"
+  },
+  "knight2P3": {
+    "name": "Al límite"
+  },
+  "knight2P4": {
+    "name": "Postura de duelo"
+  },
+  "knight2P5": {
+    "name": "Duelista"
+  },
+  "knight2P6": {
+    "name": "Templanza"
+  },
+  "knight2S1": {
+    "name": "Contraataque"
+  },
+  "knight2S1a1": {
+    "name": "Reflejos de duelista"
+  },
+  "knight2S1a2": {
+    "name": "Contraataque amplio"
+  },
+  "knight2S1a3": {
+    "name": "Desarme"
+  },
+  "knight2S1af": {
+    "name": "Sangre por sangre"
+  },
+  "knight2S1b1": {
+    "name": "Contraataque mejorado"
+  },
+  "knight2S1b2": {
+    "name": "Riposta"
+  },
+  "knight2S1b3": {
+    "name": "Contra aturdidor"
+  },
+  "knight2S1bf": {
+    "name": "Contraataque devastador"
+  },
+  "knight2S2": {
+    "name": "Derribo en cadena"
+  },
+  "knight2S2a1": {
+    "name": "Lanzamiento"
+  },
+  "knight2S2a2": {
+    "name": "Golpe aturdidor"
+  },
+  "knight2S2a3": {
+    "name": "Derribo en cadena rápido"
+  },
+  "knight2S2af": {
+    "name": "Pleno"
+  },
+  "knight2S2b1": {
+    "name": "Derribo en cadena mejorado"
+  },
+  "knight2S2b2": {
+    "name": "Golpe sangrante"
+  },
+  "knight2S2b3": {
+    "name": "Rompehuesos"
+  },
+  "knight2S2bf": {
+    "name": "Remate de espadón"
+  },
+  "legacyA": {
+    "aprendeUnaSkill": "Aprende una skill",
+    "arbolesDeTalentos": "Árboles de talentos"
+  },
+  "legacyC": {
+    "cadaClaseTiene3RamasLasFilasSeAbrenCadaNPuntos": "Cada clase tiene 3 ramas; las filas se abren cada {n} puntos puestos en la rama.",
+    "clicEnUnTalentoParaPonerUnPuntoClicDerechoOElM": "Clic en un talento para poner un punto; clic derecho (o el modo Quitar puntos) para quitarlo."
+  },
+  "legacyE": {
+    "elNumeroRangosDelTalento": "El número: rangos del talento",
+    "enDesarrollo": "En desarrollo"
+  },
+  "legacyL": {
+    "losTalentosDeTodasLasClasesTalComoEstanAhoraEn": "Los talentos de todas las clases, tal como están ahora en el juego. Pasa el ratón (o toca) por un talento o una skill para ver lo que hace."
+  },
+  "legacyNumber": {
+    "50PuntosDeTalentoUnoPorCadaJobLvRepartidosComo": "50 puntos de talento (uno por cada Job Lv), repartidos como quieras entre sus tres ramas."
+  },
+  "legacyP": {
+    "ponerPuntos": "Poner puntos",
+    "puntosNMax": "Puntos: {n}/{max}"
+  },
+  "legacyQ": {
+    "quitarPuntos": "Quitar puntos"
+  },
+  "legacyR": {
+    "reiniciarTalentos": "Reiniciar talentos"
+  },
+  "legacyS": {
+    "sin2ndJobPorAhora": "Sin 2nd job por ahora",
+    "soloConCiertasArmas": "Solo con ciertas armas"
+  },
+  "legacyT": {
+    "talentoFinal": "Talento final"
+  },
+  "legacyV": {
+    "vieneDeBaseCuyoArbolConserva50PuntosAlSubirEli": "Viene de {base}, cuyo árbol conserva (50 puntos). Al subir eliges <b>una sola</b> de estas tres ramas como especialización y pones en ella sus 50 puntos: suma sus 2 skills. Cada clase de 2nd job está aún en desarrollo y puede cambiar.",
+    "volverAlJuego": "Volver al juego"
+  },
+  "mage0Combustion": {
+    "name": "Combustión"
+  },
+  "mage0EternalFire": {
+    "name": "Fuego eterno"
+  },
+  "mage0FireConduit": {
+    "name": "Conducto ígneo"
+  },
+  "mage0FireInfusion": {
+    "name": "Infusión de fuego"
+  },
+  "mage0FireboltBolts": {
+    "name": "Ráfaga ígnea"
+  },
+  "mage0FireboltCount": {
+    "name": "Fuego múltiple"
+  },
+  "mage0FireboltDmg": {
+    "name": "Llama viva"
+  },
+  "mage0Firestorm": {
+    "name": "Tormenta de fuego"
+  },
+  "mage0FirewallCd": {
+    "name": "Muro rápido"
+  },
+  "mage0FirewallDmg": {
+    "name": "Muro abrasador"
+  },
+  "mage0HeatWave": {
+    "name": "Ola de calor"
+  },
+  "mage0InnerHeat": {
+    "name": "Calor interior"
+  },
+  "mage0Meteor": {
+    "name": "Fuego gemelo"
+  },
+  "mage0OrbitFlames": {
+    "name": "Llamas orbitales"
+  },
+  "mage0Pyro": {
+    "name": "Pirotecnia"
+  },
+  "mage0Pyromaniac": {
+    "name": "Pirómano"
+  },
+  "mage0SightCount": {
+    "name": "Más llamas"
+  },
+  "mage0Warmth": {
+    "name": "Calor reconfortante"
+  },
+  "mage1ColdboltBolts": {
+    "name": "Ráfaga gélida"
+  },
+  "mage1ColdboltDmg": {
+    "name": "Frío penetrante"
+  },
+  "mage1EnergyCoat": {
+    "name": "Capa de energía"
+  },
+  "mage1EternalWinter": {
+    "name": "Estallido helado"
+  },
+  "mage1Freeze": {
+    "name": "Congelación"
+  },
+  "mage1FrostArea": {
+    "name": "Ventisca"
+  },
+  "mage1FrostArmor": {
+    "name": "Armadura de escarcha"
+  },
+  "mage1FrostChain": {
+    "name": "Escarcha en cadena"
+  },
+  "mage1FrostDmg": {
+    "name": "Recuperación de SP"
+  },
+  "mage1Glaciation": {
+    "name": "Glaciación"
+  },
+  "mage1IceRain": {
+    "name": "Congelación profunda"
+  },
+  "mage1Shatter": {
+    "name": "Fragmentación"
+  },
+  "mage1Slow": {
+    "name": "Escarcha persistente"
+  },
+  "mage1WaterConduit": {
+    "name": "Conducto gélido"
+  },
+  "mage1WaterInfusion": {
+    "name": "Infusión de hielo"
+  },
+  "mage1WinterSkin": {
+    "name": "Piel de invierno"
+  },
+  "mage2ArcanePower": {
+    "name": "Poder arcano"
+  },
+  "mage2Clearcast": {
+    "name": "Conjuro libre"
+  },
+  "mage2DoubleCast": {
+    "name": "Lanzamiento doble"
+  },
+  "mage2LightningBolts": {
+    "name": "Ráfaga voltaica"
+  },
+  "mage2LightningDmg": {
+    "name": "Alto voltaje"
+  },
+  "mage2LordOfStorms": {
+    "name": "Caos eléctrico"
+  },
+  "mage2NapalmArea": {
+    "name": "Napalm potenciado"
+  },
+  "mage2QuickCast": {
+    "name": "Conjuro veloz"
+  },
+  "mage2SoulCount": {
+    "name": "Legión de almas"
+  },
+  "mage2SoulDmg": {
+    "name": "Alma poderosa"
+  },
+  "mage2SoulSplit": {
+    "name": "Alma dividida"
+  },
+  "mage2SoulWard": {
+    "name": "Escudo de almas"
+  },
+  "mage2StoneCurse": {
+    "name": "Maldición de piedra"
+  },
+  "mage2StormArea": {
+    "name": "Frente tormentoso"
+  },
+  "mage2StormCd": {
+    "name": "Tormenta rápida"
+  },
+  "mage2StormDmg": {
+    "name": "Tormenta furiosa"
+  },
+  "mage2WindConduit": {
+    "name": "Conducto voltaico"
+  },
+  "mage2WindInfusion": {
+    "name": "Infusión de rayo"
+  },
+  "merchant0Discount": {
+    "name": "Descuento"
+  },
+  "merchant0GoodEye": {
+    "name": "Buen ojo"
+  },
+  "merchant0Haggle": {
+    "name": "Regateo"
+  },
+  "merchant0Investment": {
+    "name": "Inversión"
+  },
+  "merchant0Overcharge": {
+    "name": "Sobreprecio"
+  },
+  "merchant0VendCd": {
+    "name": "Reposición"
+  },
+  "merchant0VendDouble": {
+    "name": "Premio doble"
+  },
+  "merchant0VendDur": {
+    "name": "Liquidación"
+  },
+  "merchant0VendEfficient": {
+    "name": "Carga eficiente"
+  },
+  "merchant0VendLure": {
+    "name": "Reclamo"
+  },
+  "merchant0Vending": {
+    "name": "Gran comerciante"
+  },
+  "merchant0ZenyCd": {
+    "name": "Bolsa amplia"
+  },
+  "merchant0ZenyCount": {
+    "name": "Lluvia densa"
+  },
+  "merchant0ZenyMark": {
+    "name": "Marca duradera"
+  },
+  "merchant0ZenyPierce": {
+    "name": "Saldo"
+  },
+  "merchant0ZenySelf": {
+    "name": "Lluvia a tus pies"
+  },
+  "merchant0ZenySlow": {
+    "name": "Calderilla"
+  },
+  "merchant1AxeMastery": {
+    "name": "Maestría con hacha"
+  },
+  "merchant1Brute": {
+    "name": "Fuerza bruta"
+  },
+  "merchant1CartArea": {
+    "name": "Carro de largo alcance"
+  },
+  "merchant1CartCd": {
+    "name": "Ruedas engrasadas"
+  },
+  "merchant1CartCount": {
+    "name": "Doble vuelta"
+  },
+  "merchant1CartDmg": {
+    "name": "Carro pesado"
+  },
+  "merchant1CartTermination": {
+    "name": "Carro demoledor"
+  },
+  "merchant1EnlargeCd": {
+    "name": "Carga aligerada"
+  },
+  "merchant1EnlargeDur": {
+    "name": "Carga máxima"
+  },
+  "merchant1Momentum": {
+    "name": "Momento"
+  },
+  "merchant1Pushcart": {
+    "name": "Carro"
+  },
+  "merchant1Reinforced": {
+    "name": "Carro reforzado"
+  },
+  "merchant1RushCd": {
+    "name": "Ruedas nuevas"
+  },
+  "merchant1RushDmg": {
+    "name": "Embestida"
+  },
+  "merchant1RushKnock": {
+    "name": "Golpe certero"
+  },
+  "merchant1RushStun": {
+    "name": "Arrollar"
+  },
+  "merchant2Adrenaline": {
+    "name": "Subidón de adrenalina"
+  },
+  "merchant2Aim": {
+    "name": "Puntería"
+  },
+  "merchant2ArmorBreak": {
+    "name": "Rompecorazas"
+  },
+  "merchant2CritHit": {
+    "name": "Golpe crítico"
+  },
+  "merchant2Hammerfall": {
+    "name": "Martillazo"
+  },
+  "merchant2Hilt": {
+    "name": "Empuñadura firme"
+  },
+  "merchant2MammoArea": {
+    "name": "Impacto"
+  },
+  "merchant2MammoCd": {
+    "name": "Golpe rápido"
+  },
+  "merchant2MammoDmg": {
+    "name": "Zeny pesado"
+  },
+  "merchant2Maximize": {
+    "name": "Poder máximo"
+  },
+  "merchant2Melt": {
+    "name": "Fundición"
+  },
+  "merchant2Overthrust": {
+    "name": "Sobreimpulso"
+  },
+  "merchant2Strength": {
+    "name": "Fuerza"
+  },
+  "merchant2UproarCd": {
+    "name": "Grito frecuente"
+  },
+  "merchant2UproarDur": {
+    "name": "Grito potente"
+  },
+  "merchant2WeaponResearch": {
+    "name": "Investigar armas"
+  },
+  "monk0P0": {
+    "name": "Puño de hierro"
+  },
+  "monk0P1": {
+    "name": "Mente serena"
+  },
+  "monk0P2": {
+    "name": "Ki"
+  },
+  "monk0P3": {
+    "name": "Esquiva"
+  },
+  "monk0P4": {
+    "name": "Concentración del ki"
+  },
+  "monk0P5": {
+    "name": "Absorción"
+  },
+  "monk0P6": {
+    "name": "Paso ligero"
+  },
+  "monk0S1": {
+    "name": "Invocar esferas"
+  },
+  "monk0S1a1": {
+    "name": "Más esferas"
+  },
+  "monk0S1a2": {
+    "name": "Órbita veloz"
+  },
+  "monk0S1a3": {
+    "name": "Ki sostenido"
+  },
+  "monk0S1af": {
+    "name": "Esferas eternas"
+  },
+  "monk0S1b1": {
+    "name": "Esferas densas"
+  },
+  "monk0S1b2": {
+    "name": "Esfera aturdidora"
+  },
+  "monk0S1b3": {
+    "name": "Esfera pesada"
+  },
+  "monk0S1bf": {
+    "name": "Ki vital"
+  },
+  "monk0S2": {
+    "name": "Lanzar esferas"
+  },
+  "monk0S2a1": {
+    "name": "Ráfaga de esferas"
+  },
+  "monk0S2a2": {
+    "name": "Esferas perforantes"
+  },
+  "monk0S2a3": {
+    "name": "Dedo rápido"
+  },
+  "monk0S2af": {
+    "name": "Dedo reflejo"
+  },
+  "monk0S2b1": {
+    "name": "Dedo del ki"
+  },
+  "monk0S2b2": {
+    "name": "Punto vital"
+  },
+  "monk0S2b3": {
+    "name": "Marca del ki"
+  },
+  "monk0S2bf": {
+    "name": "Dedo de la muerte"
+  },
+  "monk1P0": {
+    "name": "Golpe triple"
+  },
+  "monk1P1": {
+    "name": "Cuerpo de acero"
+  },
+  "monk1P2": {
+    "name": "Reubicación"
+  },
+  "monk1P3": {
+    "name": "Atrapar filos"
+  },
+  "monk1P4": {
+    "name": "Puño implacable"
+  },
+  "monk1P5": {
+    "name": "Transmisión de ki"
+  },
+  "monk1P6": {
+    "name": "Guardia del monje"
+  },
+  "monk1S1": {
+    "name": "Combo en cadena"
+  },
+  "monk1S1a1": {
+    "name": "Combo doble"
+  },
+  "monk1S1a2": {
+    "name": "Codazo"
+  },
+  "monk1S1a3": {
+    "name": "Combo rápido"
+  },
+  "monk1S1af": {
+    "name": "Cadena de golpes"
+  },
+  "monk1S1b1": {
+    "name": "Golpes encadenados"
+  },
+  "monk1S1b2": {
+    "name": "Enlace"
+  },
+  "monk1S1b3": {
+    "name": "Golpe interno"
+  },
+  "monk1S1bf": {
+    "name": "Combo infinito"
+  },
+  "monk1S2": {
+    "name": "Remate del combo"
+  },
+  "monk1S2a1": {
+    "name": "Onda de choque"
+  },
+  "monk1S2a2": {
+    "name": "Rompehuesos"
+  },
+  "monk1S2a3": {
+    "name": "Onda pesada"
+  },
+  "monk1S2af": {
+    "name": "Puerta del infierno"
+  },
+  "monk1S2b1": {
+    "name": "Remate"
+  },
+  "monk1S2b2": {
+    "name": "Remate rápido"
+  },
+  "monk1S2b3": {
+    "name": "Golpe certero del monje"
+  },
+  "monk1S2bf": {
+    "name": "Último golpe"
+  },
+  "monk2P0": {
+    "name": "Furia contenida"
+  },
+  "monk2P1": {
+    "name": "Cuerpo de hierro"
+  },
+  "monk2P2": {
+    "name": "Golpe oculto"
+  },
+  "monk2P3": {
+    "name": "Respiración"
+  },
+  "monk2P4": {
+    "name": "Instinto asesino"
+  },
+  "monk2P5": {
+    "name": "Umbral"
+  },
+  "monk2P6": {
+    "name": "Calma"
+  },
+  "monk2S1": {
+    "name": "Ira"
+  },
+  "monk2S1a1": {
+    "name": "Furia larga"
+  },
+  "monk2S1a2": {
+    "name": "Despertar"
+  },
+  "monk2S1a3": {
+    "name": "Ki veloz"
+  },
+  "monk2S1af": {
+    "name": "Furia eterna"
+  },
+  "monk2S1b1": {
+    "name": "Espíritu desatado"
+  },
+  "monk2S1b2": {
+    "name": "Rabia"
+  },
+  "monk2S1b3": {
+    "name": "Pies del asura"
+  },
+  "monk2S1bf": {
+    "name": "Furia constante"
+  },
+  "monk2S2": {
+    "name": "Golpe Asura"
+  },
+  "monk2S2a1": {
+    "name": "Onda del asura"
+  },
+  "monk2S2a2": {
+    "name": "Golpe aturdidor del asura"
+  },
+  "monk2S2a3": {
+    "name": "Ki recuperado"
+  },
+  "monk2S2af": {
+    "name": "Cráter del asura"
+  },
+  "monk2S2b1": {
+    "name": "Golpe del asura"
+  },
+  "monk2S2b2": {
+    "name": "Punto de presión"
+  },
+  "monk2S2b3": {
+    "name": "Ki destructor"
+  },
+  "monk2S2bf": {
+    "name": "Asura definitivo"
+  },
+  "ninja0Barrage": {
+    "name": "Andanada"
+  },
+  "ninja0BlazeShuriken": {
+    "name": "Shuriken llameante"
+  },
+  "ninja0DaggerThrowing": {
+    "name": "Práctica de lanzamiento"
+  },
+  "ninja0GiantWheel": {
+    "name": "Rueda gigante"
+  },
+  "ninja0HuumaBasic": {
+    "name": "Huuma al cuerpo"
+  },
+  "ninja0HuumaCd": {
+    "name": "Huuma rápido"
+  },
+  "ninja0HuumaDmg": {
+    "name": "Huuma afilado"
+  },
+  "ninja0HuumaPierce": {
+    "name": "Huuma perforante"
+  },
+  "ninja0KunaiRain": {
+    "name": "Lluvia de kunais"
+  },
+  "ninja0Pierce": {
+    "name": "Shuriken perforante"
+  },
+  "ninja0ShurikenCd": {
+    "name": "Lanzamiento rápido"
+  },
+  "ninja0ShurikenCount": {
+    "name": "Más shurikens"
+  },
+  "ninja0ShurikenDmg": {
+    "name": "Filo de shuriken"
+  },
+  "ninja0Wrist": {
+    "name": "Muñeca firme"
+  },
+  "ninja0ZenyThrow": {
+    "name": "Zeny Nage"
+  },
+  "ninja1Casting": {
+    "name": "Sellos de mano"
+  },
+  "ninja1Chakra": {
+    "name": "Chakra"
+  },
+  "ninja1Elements": {
+    "name": "Dominio elemental"
+  },
+  "ninja1Exorcism": {
+    "name": "Exorcismo ninja"
+  },
+  "ninja1Expansion": {
+    "name": "Expansión"
+  },
+  "ninja1FireDragon": {
+    "name": "Dragón de fuego"
+  },
+  "ninja1Ice": {
+    "name": "Hyousensou"
+  },
+  "ninja1Izayoi": {
+    "name": "Izayoi"
+  },
+  "ninja1NinjaSoul": {
+    "name": "Alma"
+  },
+  "ninja1PetalsCd": {
+    "name": "Sellos rápidos"
+  },
+  "ninja1PetalsCount": {
+    "name": "Más pétalos"
+  },
+  "ninja1PetalsDmg": {
+    "name": "Pétalos ardientes"
+  },
+  "ninja1Raigeki": {
+    "name": "Raigeki"
+  },
+  "ninja1StrikeArea": {
+    "name": "Campo eléctrico"
+  },
+  "ninja1StrikeCd": {
+    "name": "Trueno veloz"
+  },
+  "ninja1StrikeDmg": {
+    "name": "Descarga"
+  },
+  "ninja2Cicada": {
+    "name": "Muda de cigarra"
+  },
+  "ninja2Illusion": {
+    "name": "Ilusión"
+  },
+  "ninja2Issen": {
+    "name": "Golpe final"
+  },
+  "ninja2KunaiCd": {
+    "name": "Mano rápida"
+  },
+  "ninja2KunaiCount": {
+    "name": "Más kunais"
+  },
+  "ninja2KunaiDmg": {
+    "name": "Kunai envenenado"
+  },
+  "ninja2KunaiPoison": {
+    "name": "Veneno ninja"
+  },
+  "ninja2KunaiStorm": {
+    "name": "Tormenta de kunais"
+  },
+  "ninja2Lethal": {
+    "name": "Golpe letal"
+  },
+  "ninja2Mist": {
+    "name": "Kasumikiri"
+  },
+  "ninja2Shadow": {
+    "name": "Sombra"
+  },
+  "ninja2Tatami": {
+    "name": "Tatami Gaeshi"
+  },
+  "ninja2VitalPoint": {
+    "name": "Punto vital"
+  },
+  "ninja2WindFeet": {
+    "name": "Pies de viento"
+  },
+  "ninja2Yamikumo": {
+    "name": "Yamikumo"
+  },
+  "priest0P0": {
+    "name": "Gracia divina"
+  },
+  "priest0P1": {
+    "name": "Oratio"
+  },
+  "priest0P2": {
+    "name": "Eucharistica"
+  },
+  "priest0P3": {
+    "name": "Canto"
+  },
+  "priest0P4": {
+    "name": "Clementia"
+  },
+  "priest0P5": {
+    "name": "Silentium"
+  },
+  "priest0P6": {
+    "name": "Devoción"
+  },
+  "priest0S1": {
+    "name": "Santuario"
+  },
+  "priest0S1a1": {
+    "name": "Santuario amplio"
+  },
+  "priest0S1a2": {
+    "name": "Consagración"
+  },
+  "priest0S1a3": {
+    "name": "Suelo bendito"
+  },
+  "priest0S1af": {
+    "name": "Tierra santa"
+  },
+  "priest0S1b1": {
+    "name": "Suelo ardiente"
+  },
+  "priest0S1b2": {
+    "name": "Suelo pesado"
+  },
+  "priest0S1b3": {
+    "name": "Juicio del suelo"
+  },
+  "priest0S1bf": {
+    "name": "Santuario incesante"
+  },
+  "priest0S2": {
+    "name": "Muro de seguridad"
+  },
+  "priest0S2a1": {
+    "name": "Muro reforzado"
+  },
+  "priest0S2a2": {
+    "name": "Barrera rápida"
+  },
+  "priest0S2a3": {
+    "name": "Refugio"
+  },
+  "priest0S2af": {
+    "name": "Muro eterno"
+  },
+  "priest0S2b1": {
+    "name": "Muro sanador"
+  },
+  "priest0S2b2": {
+    "name": "Contraataque divino"
+  },
+  "priest0S2b3": {
+    "name": "Fe cortante"
+  },
+  "priest0S2bf": {
+    "name": "Muro constante"
+  },
+  "priest1P0": {
+    "name": "Purgador"
+  },
+  "priest1P1": {
+    "name": "Sello sagrado"
+  },
+  "priest1P2": {
+    "name": "Maza bendita"
+  },
+  "priest1P3": {
+    "name": "Plegaria veloz"
+  },
+  "priest1P4": {
+    "name": "Sentencia"
+  },
+  "priest1P5": {
+    "name": "Fervor sagrado"
+  },
+  "priest1P6": {
+    "name": "Coraza santa"
+  },
+  "priest1S1": {
+    "name": "Benedictio"
+  },
+  "priest1S1a1": {
+    "name": "Bendición amplia"
+  },
+  "priest1S1a2": {
+    "name": "Anatema"
+  },
+  "priest1S1a3": {
+    "name": "Liturgia rápida"
+  },
+  "priest1S1af": {
+    "name": "Bendición refleja"
+  },
+  "priest1S1b1": {
+    "name": "Bendición ardiente"
+  },
+  "priest1S1b2": {
+    "name": "Fuego sagrado"
+  },
+  "priest1S1b3": {
+    "name": "Golpe divino"
+  },
+  "priest1S1bf": {
+    "name": "Juicio ardiente"
+  },
+  "priest1S2": {
+    "name": "Magnus Exorcismus"
+  },
+  "priest1S2a1": {
+    "name": "Más cruces"
+  },
+  "priest1S2a2": {
+    "name": "Cruz inmensa"
+  },
+  "priest1S2a3": {
+    "name": "Luz purgadora"
+  },
+  "priest1S2af": {
+    "name": "Judex"
+  },
+  "priest1S2b1": {
+    "name": "Exorcismo mayor"
+  },
+  "priest1S2b2": {
+    "name": "Exorcismo rápido"
+  },
+  "priest1S2b3": {
+    "name": "Expiación"
+  },
+  "priest1S2bf": {
+    "name": "Tierra purificada"
+  },
+  "priest2P0": {
+    "name": "Gloria"
+  },
+  "priest2P1": {
+    "name": "Aumentar AGI+"
+  },
+  "priest2P2": {
+    "name": "Súplica"
+  },
+  "priest2P3": {
+    "name": "Aspersio"
+  },
+  "priest2P4": {
+    "name": "Silencio sagrado"
+  },
+  "priest2P5": {
+    "name": "Escudo de fe"
+  },
+  "priest2P6": {
+    "name": "Fe firme"
+  },
+  "priest2S1": {
+    "name": "Impositio Manus"
+  },
+  "priest2S1a1": {
+    "name": "Manos sagradas"
+  },
+  "priest2S1a2": {
+    "name": "Imposición larga"
+  },
+  "priest2S1a3": {
+    "name": "Bendición constante"
+  },
+  "priest2S1af": {
+    "name": "Imposición eterna"
+  },
+  "priest2S1b1": {
+    "name": "Gloria afilada"
+  },
+  "priest2S1b2": {
+    "name": "Paso bendito"
+  },
+  "priest2S1b3": {
+    "name": "Favor de Gloria"
+  },
+  "priest2S1bf": {
+    "name": "Imposición rápida"
+  },
+  "priest2S2": {
+    "name": "Magnificat"
+  },
+  "priest2S2a1": {
+    "name": "Magnificencia"
+  },
+  "priest2S2a2": {
+    "name": "Canto eterno"
+  },
+  "priest2S2a3": {
+    "name": "Magnificat rápido"
+  },
+  "priest2S2af": {
+    "name": "Magnificat eterno"
+  },
+  "priest2S2b1": {
+    "name": "Gracia renovada"
+  },
+  "priest2S2b2": {
+    "name": "Himno sagrado"
+  },
+  "priest2S2b3": {
+    "name": "Kyrie"
+  },
+  "priest2S2bf": {
+    "name": "Liturgia perfecta"
+  },
+  "rogue0P0": {
+    "name": "Filo de pícaro"
+  },
+  "rogue0P1": {
+    "name": "Pies ligeros"
+  },
+  "rogue0P2": {
+    "name": "Traicionero"
+  },
+  "rogue0P3": {
+    "name": "Gánster"
+  },
+  "rogue0P4": {
+    "name": "Arrebatador"
+  },
+  "rogue0P5": {
+    "name": "Saqueador"
+  },
+  "rogue0P6": {
+    "name": "Callejero"
+  },
+  "rogue0S1": {
+    "name": "Puñalada trasera"
+  },
+  "rogue0S1a1": {
+    "name": "Siempre detrás"
+  },
+  "rogue0S1a2": {
+    "name": "Herida traicionera"
+  },
+  "rogue0S1a3": {
+    "name": "Golpe en la nuca"
+  },
+  "rogue0S1af": {
+    "name": "Puñalada sin fin"
+  },
+  "rogue0S1b1": {
+    "name": "Puñalada certera"
+  },
+  "rogue0S1b2": {
+    "name": "Traición"
+  },
+  "rogue0S1b3": {
+    "name": "Punto ciego"
+  },
+  "rogue0S1bf": {
+    "name": "Puñalada mortal"
+  },
+  "rogue0S2": {
+    "name": "Incursión"
+  },
+  "rogue0S2a1": {
+    "name": "Asalto amplio"
+  },
+  "rogue0S2a2": {
+    "name": "Arena en los ojos"
+  },
+  "rogue0S2a3": {
+    "name": "Asalto rápido"
+  },
+  "rogue0S2af": {
+    "name": "Asalto final"
+  },
+  "rogue0S2b1": {
+    "name": "Saqueo"
+  },
+  "rogue0S2b2": {
+    "name": "Amedrentar"
+  },
+  "rogue0S2b3": {
+    "name": "Asalto sangriento"
+  },
+  "rogue0S2bf": {
+    "name": "Botín de sangre"
+  },
+  "rogue1P0": {
+    "name": "Uñas largas"
+  },
+  "rogue1P1": {
+    "name": "Armadura robada"
+  },
+  "rogue1P2": {
+    "name": "Plagio"
+  },
+  "rogue1P3": {
+    "name": "Amenaza"
+  },
+  "rogue1P4": {
+    "name": "Duro de pelar"
+  },
+  "rogue1P5": {
+    "name": "Ladrón ágil"
+  },
+  "rogue1P6": {
+    "name": "Vista de ladrón"
+  },
+  "rogue1S1": {
+    "name": "Despojar arma"
+  },
+  "rogue1S1a1": {
+    "name": "Manos largas"
+  },
+  "rogue1S1a2": {
+    "name": "Bien escondido"
+  },
+  "rogue1S1a3": {
+    "name": "Ladrón profesional"
+  },
+  "rogue1S1af": {
+    "name": "Despojo completo"
+  },
+  "rogue1S1b1": {
+    "name": "Despojo total"
+  },
+  "rogue1S1b2": {
+    "name": "Indefensos"
+  },
+  "rogue1S1b3": {
+    "name": "Botín"
+  },
+  "rogue1S1bf": {
+    "name": "Despojo reflejo"
+  },
+  "rogue1S2": {
+    "name": "Intimidar"
+  },
+  "rogue1S2a1": {
+    "name": "Dos a la vez"
+  },
+  "rogue1S2a2": {
+    "name": "Amenaza rápida"
+  },
+  "rogue1S2a3": {
+    "name": "Golpe bajo"
+  },
+  "rogue1S2af": {
+    "name": "Lanzamiento en cadena"
+  },
+  "rogue1S2b1": {
+    "name": "Lanzamiento brutal"
+  },
+  "rogue1S2b2": {
+    "name": "Humillación"
+  },
+  "rogue1S2b3": {
+    "name": "Burla"
+  },
+  "rogue1S2bf": {
+    "name": "Rematar al caído"
+  },
+  "rogue2P0": {
+    "name": "Bolsillos hondos"
+  },
+  "rogue2P1": {
+    "name": "Suerte del pícaro"
+  },
+  "rogue2P2": {
+    "name": "Regateo"
+  },
+  "rogue2P3": {
+    "name": "Túnel"
+  },
+  "rogue2P4": {
+    "name": "Pinta y corre"
+  },
+  "rogue2P5": {
+    "name": "Rufián"
+  },
+  "rogue2P6": {
+    "name": "Truco sucio"
+  },
+  "rogue2S1": {
+    "name": "Robar monedas"
+  },
+  "rogue2S1a1": {
+    "name": "Carterista"
+  },
+  "rogue2S1a2": {
+    "name": "Dedos ágiles"
+  },
+  "rogue2S1a3": {
+    "name": "Mano de oro"
+  },
+  "rogue2S1af": {
+    "name": "Robo reflejo"
+  },
+  "rogue2S1b1": {
+    "name": "Golpe interesado"
+  },
+  "rogue2S1b2": {
+    "name": "Golpe sucio"
+  },
+  "rogue2S1b3": {
+    "name": "Moneda en la cara"
+  },
+  "rogue2S1bf": {
+    "name": "Gran golpe"
+  },
+  "rogue2S2": {
+    "name": "Grafiti"
+  },
+  "rogue2S2a1": {
+    "name": "Mural"
+  },
+  "rogue2S2a2": {
+    "name": "Pintura duradera"
+  },
+  "rogue2S2a3": {
+    "name": "Pintura pegajosa"
+  },
+  "rogue2S2af": {
+    "name": "Obra maestra"
+  },
+  "rogue2S2b1": {
+    "name": "Pintura corrosiva"
+  },
+  "rogue2S2b2": {
+    "name": "Firma"
+  },
+  "rogue2S2b3": {
+    "name": "Pintura tóxica"
+  },
+  "rogue2S2bf": {
+    "name": "Pinta y repinta"
+  },
+  "sage0P0": {
+    "name": "Libro avanzado"
+  },
+  "sage0P1": {
+    "name": "Tierra firme"
+  },
+  "sage0P2": {
+    "name": "Sabiduría"
+  },
+  "sage0P3": {
+    "name": "Estudioso"
+  },
+  "sage0P4": {
+    "name": "Dragonología"
+  },
+  "sage0P5": {
+    "name": "Elementalista"
+  },
+  "sage0P6": {
+    "name": "Bibliotecario"
+  },
+  "sage0S1": {
+    "name": "Volcán"
+  },
+  "sage0S1a1": {
+    "name": "Campo amplio"
+  },
+  "sage0S1a2": {
+    "name": "Erupción larga"
+  },
+  "sage0S1a3": {
+    "name": "Corazón del volcán"
+  },
+  "sage0S1af": {
+    "name": "Volcán eterno"
+  },
+  "sage0S1b1": {
+    "name": "Lava"
+  },
+  "sage0S1b2": {
+    "name": "Calor de la lava"
+  },
+  "sage0S1b3": {
+    "name": "Erupción rápida"
+  },
+  "sage0S1bf": {
+    "name": "Fusión de campos"
+  },
+  "sage0S2": {
+    "name": "Diluvio"
+  },
+  "sage0S2a1": {
+    "name": "Aguas sanadoras"
+  },
+  "sage0S2a2": {
+    "name": "Marea"
+  },
+  "sage0S2a3": {
+    "name": "Lluvia constante"
+  },
+  "sage0S2af": {
+    "name": "Diluvio eterno"
+  },
+  "sage0S2b1": {
+    "name": "Lodazal"
+  },
+  "sage0S2b2": {
+    "name": "Agua pesada"
+  },
+  "sage0S2b3": {
+    "name": "Corriente"
+  },
+  "sage0S2bf": {
+    "name": "Arenas movedizas"
+  },
+  "sage1P0": {
+    "name": "Tierra madre"
+  },
+  "sage1P1": {
+    "name": "Piel de piedra"
+  },
+  "sage1P2": {
+    "name": "Fuerza tectónica"
+  },
+  "sage1P3": {
+    "name": "Roca viva"
+  },
+  "sage1P4": {
+    "name": "Geología"
+  },
+  "sage1P5": {
+    "name": "Paciencia de piedra"
+  },
+  "sage1P6": {
+    "name": "Corteza"
+  },
+  "sage1S1": {
+    "name": "Pico de tierra"
+  },
+  "sage1S1a1": {
+    "name": "Campo de púas"
+  },
+  "sage1S1a2": {
+    "name": "Púas rápidas"
+  },
+  "sage1S1a3": {
+    "name": "Grietas"
+  },
+  "sage1S1af": {
+    "name": "Púas reflejas"
+  },
+  "sage1S1b1": {
+    "name": "Púas afiladas"
+  },
+  "sage1S1b2": {
+    "name": "Sacudida"
+  },
+  "sage1S1b3": {
+    "name": "Roca afilada"
+  },
+  "sage1S1bf": {
+    "name": "Pico de la montaña"
+  },
+  "sage1S2": {
+    "name": "Impulso celestial"
+  },
+  "sage1S2a1": {
+    "name": "Falla"
+  },
+  "sage1S2a2": {
+    "name": "Gravedad"
+  },
+  "sage1S2a3": {
+    "name": "Réplicas"
+  },
+  "sage1S2af": {
+    "name": "Suelo roto"
+  },
+  "sage1S2b1": {
+    "name": "Tierra furiosa"
+  },
+  "sage1S2b2": {
+    "name": "Temblor rápido"
+  },
+  "sage1S2b3": {
+    "name": "Derrumbe"
+  },
+  "sage1S2bf": {
+    "name": "Terremoto"
+  },
+  "sage2P0": {
+    "name": "Paso del erudito"
+  },
+  "sage2P1": {
+    "name": "Rompehechizos"
+  },
+  "sage2P2": {
+    "name": "Quemar alma"
+  },
+  "sage2P3": {
+    "name": "Mente abierta"
+  },
+  "sage2P4": {
+    "name": "Concentración arcana"
+  },
+  "sage2P5": {
+    "name": "Erudición"
+  },
+  "sage2P6": {
+    "name": "Sabio"
+  },
+  "sage2S1": {
+    "name": "Retrospección"
+  },
+  "sage2S1a1": {
+    "name": "Memoria de conjuros"
+  },
+  "sage2S1a2": {
+    "name": "Lectura atenta"
+  },
+  "sage2S1a3": {
+    "name": "Doble conjuro"
+  },
+  "sage2S1af": {
+    "name": "Gran grimorio"
+  },
+  "sage2S1b1": {
+    "name": "Bolts potenciados"
+  },
+  "sage2S1b2": {
+    "name": "Releer"
+  },
+  "sage2S1b3": {
+    "name": "Mente brillante"
+  },
+  "sage2S1bf": {
+    "name": "Conjuro incesante"
+  },
+  "sage2S2": {
+    "name": "Abracadabra"
+  },
+  "sage2S2a1": {
+    "name": "Truco aprendido"
+  },
+  "sage2S2a2": {
+    "name": "Buena suerte"
+  },
+  "sage2S2a3": {
+    "name": "Golpe de suerte"
+  },
+  "sage2S2af": {
+    "name": "Doble truco"
+  },
+  "sage2S2b1": {
+    "name": "Magia caprichosa"
+  },
+  "sage2S2b2": {
+    "name": "Truco veloz"
+  },
+  "sage2S2b3": {
+    "name": "Arcano desatado"
+  },
+  "sage2S2bf": {
+    "name": "Magia refleja"
+  },
+  "soulLinker0P0": {
+    "name": "Alma enfocada"
+  },
+  "soulLinker0P1": {
+    "name": "Mente clara"
+  },
+  "soulLinker0P2": {
+    "name": "Resonancia"
+  },
+  "soulLinker0P3": {
+    "name": "Vínculo"
+  },
+  "soulLinker0P4": {
+    "name": "Canalizar"
+  },
+  "soulLinker0P5": {
+    "name": "Eco del alma"
+  },
+  "soulLinker0P6": {
+    "name": "Alma serena"
+  },
+  "soulLinker0S1": {
+    "name": "Esma"
+  },
+  "soulLinker0S1a1": {
+    "name": "Esma doble"
+  },
+  "soulLinker0S1a2": {
+    "name": "Conjuro fluido"
+  },
+  "soulLinker0S1a3": {
+    "name": "Alma marcada"
+  },
+  "soulLinker0S1af": {
+    "name": "Esma refleja"
+  },
+  "soulLinker0S1b1": {
+    "name": "Esma potenciada"
+  },
+  "soulLinker0S1b2": {
+    "name": "Alma afilada"
+  },
+  "soulLinker0S1b3": {
+    "name": "Golpe espiritual"
+  },
+  "soulLinker0S1bf": {
+    "name": "Esma definitiva"
+  },
+  "soulLinker0S2": {
+    "name": "Estin"
+  },
+  "soulLinker0S2a1": {
+    "name": "Espiral de viento"
+  },
+  "soulLinker0S2a2": {
+    "name": "Viento pesado"
+  },
+  "soulLinker0S2a3": {
+    "name": "Viento rápido"
+  },
+  "soulLinker0S2af": {
+    "name": "Remolino del alma"
+  },
+  "soulLinker0S2b1": {
+    "name": "Viento cortante"
+  },
+  "soulLinker0S2b2": {
+    "name": "Corte del viento"
+  },
+  "soulLinker0S2b3": {
+    "name": "Viento helador"
+  },
+  "soulLinker0S2bf": {
+    "name": "Viento en cadena"
+  },
+  "soulLinker1P0": {
+    "name": "Espíritu del caballero"
+  },
+  "soulLinker1P1": {
+    "name": "Espíritu del hechicero"
+  },
+  "soulLinker1P2": {
+    "name": "Espíritu del cazador"
+  },
+  "soulLinker1P3": {
+    "name": "Espíritu del monje"
+  },
+  "soulLinker1P4": {
+    "name": "Espíritu del cruzado"
+  },
+  "soulLinker1P5": {
+    "name": "Espíritu del asesino"
+  },
+  "soulLinker1P6": {
+    "name": "Espíritu del herrero"
+  },
+  "soulLinker1S1": {
+    "name": "Estun"
+  },
+  "soulLinker1S1a1": {
+    "name": "Estun prolongado"
+  },
+  "soulLinker1S1a2": {
+    "name": "Espíritu de la estrella"
+  },
+  "soulLinker1S1a3": {
+    "name": "Estun rápido"
+  },
+  "soulLinker1S1af": {
+    "name": "Parálisis del alma"
+  },
+  "soulLinker1S1b1": {
+    "name": "Espíritu del sacerdote"
+  },
+  "soulLinker1S1b2": {
+    "name": "Alma vulnerable"
+  },
+  "soulLinker1S1b3": {
+    "name": "Golpe del alma"
+  },
+  "soulLinker1S1bf": {
+    "name": "Golpe de los espíritus"
+  },
+  "soulLinker1S2": {
+    "name": "Kaizel"
+  },
+  "soulLinker1S2a1": {
+    "name": "Espíritu del sabio"
+  },
+  "soulLinker1S2a2": {
+    "name": "Espíritu del alquimista"
+  },
+  "soulLinker1S2a3": {
+    "name": "Espíritu protector"
+  },
+  "soulLinker1S2af": {
+    "name": "Kaizel constante"
+  },
+  "soulLinker1S2b1": {
+    "name": "Espíritu guerrero"
+  },
+  "soulLinker1S2b2": {
+    "name": "Espíritu cazador"
+  },
+  "soulLinker1S2b3": {
+    "name": "Espíritu veloz"
+  },
+  "soulLinker1S2bf": {
+    "name": "Espíritu del vinculador de almas"
+  },
+  "soulLinker2P0": {
+    "name": "Kaina"
+  },
+  "soulLinker2P1": {
+    "name": "Kaite"
+  },
+  "soulLinker2P2": {
+    "name": "Cuerpo Ka"
+  },
+  "soulLinker2P3": {
+    "name": "Paso espiritual"
+  },
+  "soulLinker2P4": {
+    "name": "Espíritu firme"
+  },
+  "soulLinker2P5": {
+    "name": "Armadura Ka"
+  },
+  "soulLinker2P6": {
+    "name": "Alma vigilante"
+  },
+  "soulLinker2S1": {
+    "name": "Kaahi"
+  },
+  "soulLinker2S1a1": {
+    "name": "Kaahi profundo"
+  },
+  "soulLinker2S1a2": {
+    "name": "Kaahi largo"
+  },
+  "soulLinker2S1a3": {
+    "name": "Espíritu atento"
+  },
+  "soulLinker2S1af": {
+    "name": "Kaahi eterno"
+  },
+  "soulLinker2S1b1": {
+    "name": "Espinas del alma"
+  },
+  "soulLinker2S1b2": {
+    "name": "Alma hiriente"
+  },
+  "soulLinker2S1b3": {
+    "name": "Alma ligera"
+  },
+  "soulLinker2S1bf": {
+    "name": "Ka completo"
+  },
+  "soulLinker2S2": {
+    "name": "Kaupe"
+  },
+  "soulLinker2S2a1": {
+    "name": "Kaupe triple"
+  },
+  "soulLinker2S2a2": {
+    "name": "Espíritu ágil"
+  },
+  "soulLinker2S2a3": {
+    "name": "Esquiva veloz"
+  },
+  "soulLinker2S2af": {
+    "name": "Kaupe constante"
+  },
+  "soulLinker2S2b1": {
+    "name": "Contraataque del alma"
+  },
+  "soulLinker2S2b2": {
+    "name": "Alma certera"
+  },
+  "soulLinker2S2b3": {
+    "name": "Alma vengativa"
+  },
+  "soulLinker2S2bf": {
+    "name": "Danza del alma"
+  },
+  "starGladiator0P0": {
+    "name": "Bendición del sol"
+  },
+  "starGladiator0P1": {
+    "name": "Piel solar"
+  },
+  "starGladiator0P2": {
+    "name": "Calor"
+  },
+  "starGladiator0P3": {
+    "name": "Postura solar"
+  },
+  "starGladiator0P4": {
+    "name": "Llamarada"
+  },
+  "starGladiator0P5": {
+    "name": "Cénit"
+  },
+  "starGladiator0P6": {
+    "name": "Fuego interior"
+  },
+  "starGladiator0S1": {
+    "name": "Calor del sol"
+  },
+  "starGladiator0S1a1": {
+    "name": "Halo solar"
+  },
+  "starGladiator0S1a2": {
+    "name": "Día largo"
+  },
+  "starGladiator0S1a3": {
+    "name": "Amanecer"
+  },
+  "starGladiator0S1af": {
+    "name": "Sol eterno"
+  },
+  "starGladiator0S1b1": {
+    "name": "Sol ardiente"
+  },
+  "starGladiator0S1b2": {
+    "name": "Quemadura"
+  },
+  "starGladiator0S1b3": {
+    "name": "Destello"
+  },
+  "starGladiator0S1bf": {
+    "name": "Corona solar"
+  },
+  "starGladiator0S2": {
+    "name": "Estallido solar"
+  },
+  "starGladiator0S2a1": {
+    "name": "Abanico solar"
+  },
+  "starGladiator0S2a2": {
+    "name": "Ráfaga solar"
+  },
+  "starGladiator0S2a3": {
+    "name": "Deslumbrar"
+  },
+  "starGladiator0S2af": {
+    "name": "Sol reflejo"
+  },
+  "starGladiator0S2b1": {
+    "name": "Sol del mediodía"
+  },
+  "starGladiator0S2b2": {
+    "name": "Mediodía"
+  },
+  "starGladiator0S2b3": {
+    "name": "Marca del sol"
+  },
+  "starGladiator0S2bf": {
+    "name": "Sol abrasador"
+  },
+  "starGladiator1P0": {
+    "name": "Bendición de la luna"
+  },
+  "starGladiator1P1": {
+    "name": "Paso lunar"
+  },
+  "starGladiator1P2": {
+    "name": "Patada de luna"
+  },
+  "starGladiator1P3": {
+    "name": "Marea"
+  },
+  "starGladiator1P4": {
+    "name": "Noche cerrada"
+  },
+  "starGladiator1P5": {
+    "name": "Guardia lunar"
+  },
+  "starGladiator1P6": {
+    "name": "Luz nocturna"
+  },
+  "starGladiator1S1": {
+    "name": "Patada de luna llena"
+  },
+  "starGladiator1S1a1": {
+    "name": "Órbita lunar"
+  },
+  "starGladiator1S1a2": {
+    "name": "Fases rápidas"
+  },
+  "starGladiator1S1a3": {
+    "name": "Eclipse"
+  },
+  "starGladiator1S1af": {
+    "name": "Luna en cadena"
+  },
+  "starGladiator1S1b1": {
+    "name": "Luna llena"
+  },
+  "starGladiator1S1b2": {
+    "name": "Golpe de luna"
+  },
+  "starGladiator1S1b3": {
+    "name": "Luz de luna"
+  },
+  "starGladiator1S1bf": {
+    "name": "Luna nueva"
+  },
+  "starGladiator1S2": {
+    "name": "Patada de luna nueva"
+  },
+  "starGladiator1S2a1": {
+    "name": "Luna creciente"
+  },
+  "starGladiator1S2a2": {
+    "name": "Impacto lunar"
+  },
+  "starGladiator1S2a3": {
+    "name": "Gravedad lunar"
+  },
+  "starGladiator1S2af": {
+    "name": "Caída sin fin"
+  },
+  "starGladiator1S2b1": {
+    "name": "Caída lunar"
+  },
+  "starGladiator1S2b2": {
+    "name": "Cráter lunar"
+  },
+  "starGladiator1S2b3": {
+    "name": "Onda lunar"
+  },
+  "starGladiator1S2bf": {
+    "name": "Luna negra"
+  },
+  "starGladiator2P0": {
+    "name": "Bendición de las estrellas"
+  },
+  "starGladiator2P1": {
+    "name": "Polvo de estrellas"
+  },
+  "starGladiator2P2": {
+    "name": "Constelación"
+  },
+  "starGladiator2P3": {
+    "name": "Saber de las estrellas"
+  },
+  "starGladiator2P4": {
+    "name": "Cuerpo celeste"
+  },
+  "starGladiator2P5": {
+    "name": "Cometa"
+  },
+  "starGladiator2P6": {
+    "name": "Gravedad estelar"
+  },
+  "starGladiator2S1": {
+    "name": "Lluvia de estrellas"
+  },
+  "starGladiator2S1a1": {
+    "name": "Más estrellas"
+  },
+  "starGladiator2S1a2": {
+    "name": "Cráter estelar"
+  },
+  "starGladiator2S1a3": {
+    "name": "Estrella fugaz"
+  },
+  "starGladiator2S1af": {
+    "name": "Cielo que cae"
+  },
+  "starGladiator2S1b1": {
+    "name": "Estrellas pesadas"
+  },
+  "starGladiator2S1b2": {
+    "name": "Impacto estelar"
+  },
+  "starGladiator2S1b3": {
+    "name": "Brillo"
+  },
+  "starGladiator2S1bf": {
+    "name": "Supernova"
+  },
+  "starGladiator2S2": {
+    "name": "Unión del sol, la luna y las estrellas"
+  },
+  "starGladiator2S2a1": {
+    "name": "Unión larga"
+  },
+  "starGladiator2S2a2": {
+    "name": "Alineación"
+  },
+  "starGladiator2S2a3": {
+    "name": "Tres astros"
+  },
+  "starGladiator2S2af": {
+    "name": "Unión eterna"
+  },
+  "starGladiator2S2b1": {
+    "name": "Conjunción"
+  },
+  "starGladiator2S2b2": {
+    "name": "Paso celeste"
+  },
+  "starGladiator2S2b3": {
+    "name": "Fuerza astral"
+  },
+  "starGladiator2S2bf": {
+    "name": "Unión constante"
+  },
+  "swordsman0BashDmg": {
+    "name": "Golpe fuerte mejorado"
+  },
+  "swordsman0BowlingBash": {
+    "name": "Golpe fuerte demoledor"
+  },
+  "swordsman0Coup": {
+    "name": "Golpe de gracia"
+  },
+  "swordsman0DeepCut": {
+    "name": "Tajo profundo"
+  },
+  "swordsman0FatalBlow": {
+    "name": "Golpe fatal"
+  },
+  "swordsman0GiantSlayer": {
+    "name": "Matagigantes"
+  },
+  "swordsman0Lethal": {
+    "name": "Precisión letal"
+  },
+  "swordsman0MagnumCd": {
+    "name": "Magnum rápido"
+  },
+  "swordsman0MagnumDmg": {
+    "name": "Magnum potenciado"
+  },
+  "swordsman0MagnumInferno": {
+    "name": "Magnum infernal"
+  },
+  "swordsman0MagnumMark": {
+    "name": "Llamas de Magnum"
+  },
+  "swordsman0ShoutDread": {
+    "name": "Pavor"
+  },
+  "swordsman0ShoutWeaken": {
+    "name": "Voz de mando"
+  },
+  "swordsman0SwordMastery": {
+    "name": "Maestría con espada"
+  },
+  "swordsman0Tempered": {
+    "name": "Filo templado"
+  },
+  "swordsman0TwoHand": {
+    "name": "Maestría a dos manos"
+  },
+  "swordsman0WarriorReach": {
+    "name": "Alcance del guerrero"
+  },
+  "swordsman0WeaponMastery": {
+    "name": "Maestría del arma"
+  },
+  "swordsman1Adrenaline": {
+    "name": "Adrenalina"
+  },
+  "swordsman1AutoBerserk": {
+    "name": "Furia automática"
+  },
+  "swordsman1Berserk": {
+    "name": "Furia berserker"
+  },
+  "swordsman1Bloodthirst": {
+    "name": "Sed de sangre"
+  },
+  "swordsman1Brutality": {
+    "name": "Brutalidad"
+  },
+  "swordsman1Charge": {
+    "name": "Carga"
+  },
+  "swordsman1Cleave": {
+    "name": "Tajos encadenados"
+  },
+  "swordsman1DanceArea": {
+    "name": "Torbellino"
+  },
+  "swordsman1DanceCd": {
+    "name": "Danza veloz"
+  },
+  "swordsman1DanceDmg": {
+    "name": "Paso de baile"
+  },
+  "swordsman1DanceFinale": {
+    "name": "Danza de la muerte"
+  },
+  "swordsman1DoubleSlash": {
+    "name": "Doble tajo"
+  },
+  "swordsman1Frenzy": {
+    "name": "Frenesí"
+  },
+  "swordsman1Quicken": {
+    "name": "Celeridad a dos manos"
+  },
+  "swordsman1Relentless": {
+    "name": "Filo implacable"
+  },
+  "swordsman1Roar": {
+    "name": "Rugido"
+  },
+  "swordsman1SteelFury": {
+    "name": "Furia de acero"
+  },
+  "swordsman2Bulldozer": {
+    "name": "Apisonadora"
+  },
+  "swordsman2EndureCd": {
+    "name": "Resistencia"
+  },
+  "swordsman2EndureHeal": {
+    "name": "Tesón"
+  },
+  "swordsman2Faith": {
+    "name": "Convicción"
+  },
+  "swordsman2GuardUp": {
+    "name": "Guardia alzada"
+  },
+  "swordsman2HardSkin": {
+    "name": "Piel dura"
+  },
+  "swordsman2Immovable": {
+    "name": "Inamovible"
+  },
+  "swordsman2LastBreath": {
+    "name": "Último aliento"
+  },
+  "swordsman2MovingRecovery": {
+    "name": "Recuperación en movimiento"
+  },
+  "swordsman2Parry": {
+    "name": "Dominio del escudo"
+  },
+  "swordsman2Presence": {
+    "name": "Presencia"
+  },
+  "swordsman2ProvokeArea": {
+    "name": "Grito de guerra"
+  },
+  "swordsman2Recovery": {
+    "name": "Recuperación"
+  },
+  "swordsman2ShieldBashDmg": {
+    "name": "Golpe de escudo"
+  },
+  "swordsman2ShieldBashReach": {
+    "name": "Vanguardia"
+  },
+  "swordsman2ShieldMastery": {
+    "name": "Maestría con escudo"
+  },
+  "swordsman2Stance": {
+    "name": "Postura firme"
+  },
+  "swordsman2Taunt": {
+    "name": "Provocación brutal"
+  },
+  "swordsman2Wall": {
+    "name": "Muro"
+  },
+  "taekwon0Cyclone": {
+    "name": "Ciclón"
+  },
+  "taekwon0Dizzy": {
+    "name": "Mareo"
+  },
+  "taekwon0Gale": {
+    "name": "Vendaval"
+  },
+  "taekwon0Lightness": {
+    "name": "Ligereza"
+  },
+  "taekwon0MildWind": {
+    "name": "Brisa"
+  },
+  "taekwon0RoundArea": {
+    "name": "Gran barrido"
+  },
+  "taekwon0RoundCd": {
+    "name": "Ritmo circular"
+  },
+  "taekwon0RoundDmg": {
+    "name": "Patada circular"
+  },
+  "taekwon0StormEye": {
+    "name": "Ojo del huracán"
+  },
+  "taekwon0TornadoCd": {
+    "name": "Giro rápido"
+  },
+  "taekwon0TornadoDmg": {
+    "name": "Patada huracanada"
+  },
+  "taekwon0Typhoon": {
+    "name": "Tifón"
+  },
+  "taekwon0Warm": {
+    "name": "Viento cálido"
+  },
+  "taekwon0Whirl": {
+    "name": "Remolino"
+  },
+  "taekwon0Wind": {
+    "name": "Viento"
+  },
+  "taekwon1Celestial": {
+    "name": "Hacha celeste"
+  },
+  "taekwon1Combo": {
+    "name": "Combo"
+  },
+  "taekwon1Concussion": {
+    "name": "Conmoción"
+  },
+  "taekwon1CounterArea": {
+    "name": "Contraataque amplio"
+  },
+  "taekwon1CounterCd": {
+    "name": "Reflejos"
+  },
+  "taekwon1CounterDmg": {
+    "name": "Contragolpe"
+  },
+  "taekwon1Devil": {
+    "name": "Diablo"
+  },
+  "taekwon1Feeling": {
+    "name": "Sentir"
+  },
+  "taekwon1Fist": {
+    "name": "Puños de acero"
+  },
+  "taekwon1Flying": {
+    "name": "Patada voladora"
+  },
+  "taekwon1HeelArea": {
+    "name": "Hacha de talón"
+  },
+  "taekwon1HeelCd": {
+    "name": "Ritmo"
+  },
+  "taekwon1HeelDmg": {
+    "name": "Talonazo"
+  },
+  "taekwon1Kihop": {
+    "name": "Kihop"
+  },
+  "taekwon1Precision": {
+    "name": "Precisión"
+  },
+  "taekwon1Vital": {
+    "name": "Golpe vital"
+  },
+  "taekwon2Breathing": {
+    "name": "Respiración"
+  },
+  "taekwon2Comfort": {
+    "name": "Consuelo"
+  },
+  "taekwon2Dodge": {
+    "name": "Flee"
+  },
+  "taekwon2Guard": {
+    "name": "Guardia"
+  },
+  "taekwon2IronBody": {
+    "name": "Cuerpo de hierro"
+  },
+  "taekwon2Knowledge": {
+    "name": "Conocimiento"
+  },
+  "taekwon2Meditation": {
+    "name": "Meditación"
+  },
+  "taekwon2Mission": {
+    "name": "Misión Taekwon"
+  },
+  "taekwon2PeacefulBreak": {
+    "name": "Pausa serena"
+  },
+  "taekwon2SoulLink": {
+    "name": "Vínculo de alma"
+  },
+  "taekwon2SprintCd": {
+    "name": "Carrerilla"
+  },
+  "taekwon2SprintDur": {
+    "name": "Fondo"
+  },
+  "taekwon2Stride": {
+    "name": "Zancada"
+  },
+  "taekwon2Temper": {
+    "name": "Temple"
+  },
+  "taekwon2Tempered": {
+    "name": "Cuerpo templado"
+  },
+  "thief0BombArea": {
+    "name": "Salpicadura tóxica"
+  },
+  "thief0BombCd": {
+    "name": "Frascos a mano"
+  },
+  "thief0BombCount": {
+    "name": "Lluvia de frascos"
+  },
+  "thief0Edp": {
+    "name": "Veneno mortal"
+  },
+  "thief0EnvenomCd": {
+    "name": "Puñaladas rápidas"
+  },
+  "thief0EnvenomDmg": {
+    "name": "Hoja tóxica"
+  },
+  "thief0Fan": {
+    "name": "Puñales en abanico"
+  },
+  "thief0Fumes": {
+    "name": "Vapores tóxicos"
+  },
+  "thief0Poison": {
+    "name": "Veneno concentrado"
+  },
+  "thief0PoisonReact": {
+    "name": "Reacción tóxica"
+  },
+  "thief0Potent": {
+    "name": "Venenos potentes"
+  },
+  "thief0Toxicology": {
+    "name": "Toxicología"
+  },
+  "thief0Toxin": {
+    "name": "Toxina lenta"
+  },
+  "thief0VenomMix": {
+    "name": "Venenos combinados"
+  },
+  "thief0VenomSplasher": {
+    "name": "Salpicadura de veneno"
+  },
+  "thief1Blind": {
+    "name": "Ceguera"
+  },
+  "thief1CritBlow": {
+    "name": "Filo certero"
+  },
+  "thief1Dagger": {
+    "name": "Maestría con la hoja"
+  },
+  "thief1DoubleAttack": {
+    "name": "Ataque doble"
+  },
+  "thief1FanArea": {
+    "name": "Abanico abierto"
+  },
+  "thief1FanDmg": {
+    "name": "Cuchillas afiladas"
+  },
+  "thief1Gangster": {
+    "name": "Paraíso del gánster"
+  },
+  "thief1QuickHands": {
+    "name": "Manos rápidas"
+  },
+  "thief1Raid": {
+    "name": "Barrido traicionero"
+  },
+  "thief1Reflexes": {
+    "name": "Reflejos"
+  },
+  "thief1SandArea": {
+    "name": "Arena a distancia"
+  },
+  "thief1SandCd": {
+    "name": "Arena a mano"
+  },
+  "thief1SonicBlow": {
+    "name": "Subidón de adrenalina"
+  },
+  "thief1StoneCount": {
+    "name": "Lluvia de piedras"
+  },
+  "thief1StoneDmg": {
+    "name": "Pedrada"
+  },
+  "thief1StoneStun": {
+    "name": "Piedra certera"
+  },
+  "thief1Strip": {
+    "name": "Despojar armadura"
+  },
+  "thief1ThiefEye": {
+    "name": "Ojo de ladrón"
+  },
+  "thief2Ambush": {
+    "name": "Emboscada"
+  },
+  "thief2Backslide": {
+    "name": "Paso atrás"
+  },
+  "thief2Breath": {
+    "name": "Respiro"
+  },
+  "thief2CaltropCount": {
+    "name": "Más abrojos"
+  },
+  "thief2CaltropDur": {
+    "name": "Abrojos oxidados"
+  },
+  "thief2Cloaking": {
+    "name": "Sombra errante"
+  },
+  "thief2DimensionDoor": {
+    "name": "Puerta dimensional"
+  },
+  "thief2HidingCd": {
+    "name": "Ocultación rápida"
+  },
+  "thief2HidingDur": {
+    "name": "Ocultación larga"
+  },
+  "thief2ImproveDodge": {
+    "name": "Mejorar esquiva"
+  },
+  "thief2Instinct": {
+    "name": "Instinto"
+  },
+  "thief2Opportunist": {
+    "name": "Oportunista"
+  },
+  "thief2Preserve": {
+    "name": "Preservar"
+  },
+  "thief2Reject": {
+    "name": "Rechazar espada"
+  },
+  "thief2ShadowFan": {
+    "name": "Salida de las sombras"
+  },
+  "thief2Stealth": {
+    "name": "Sigilo"
+  },
+  "thief2StepCd": {
+    "name": "Paso fugaz"
+  },
+  "thief2StepDur": {
+    "name": "Sombra persistente"
+  },
+  "thief2Tough": {
+    "name": "Piel curtida"
+  },
+  "wizard0P0": {
+    "name": "Fuego del averno"
+  },
+  "wizard0P1": {
+    "name": "Piel ígnea"
+  },
+  "wizard0P2": {
+    "name": "Furia volcánica"
+  },
+  "wizard0P3": {
+    "name": "Sobrecalentamiento"
+  },
+  "wizard0P4": {
+    "name": "Piromante"
+  },
+  "wizard0P5": {
+    "name": "Llama interior"
+  },
+  "wizard0P6": {
+    "name": "Ascuas"
+  },
+  "wizard0S1": {
+    "name": "Tormenta de meteoros"
+  },
+  "wizard0S1a1": {
+    "name": "Lluvia de meteoros"
+  },
+  "wizard0S1a2": {
+    "name": "Cráter"
+  },
+  "wizard0S1a3": {
+    "name": "Cielo ardiente"
+  },
+  "wizard0S1af": {
+    "name": "Lluvia de fuego"
+  },
+  "wizard0S1b1": {
+    "name": "Meteoros ardientes"
+  },
+  "wizard0S1b2": {
+    "name": "Impacto"
+  },
+  "wizard0S1b3": {
+    "name": "Brasas"
+  },
+  "wizard0S1bf": {
+    "name": "Roca del cielo"
+  },
+  "wizard0S2": {
+    "name": "Pilar de fuego"
+  },
+  "wizard0S2a1": {
+    "name": "Más llamaradas"
+  },
+  "wizard0S2a2": {
+    "name": "Fuego rápido"
+  },
+  "wizard0S2a3": {
+    "name": "Marca de fuego"
+  },
+  "wizard0S2af": {
+    "name": "Suelo en llamas"
+  },
+  "wizard0S2b1": {
+    "name": "Columna abrasadora"
+  },
+  "wizard0S2b2": {
+    "name": "Llama voraz"
+  },
+  "wizard0S2b3": {
+    "name": "Calor sofocante"
+  },
+  "wizard0S2bf": {
+    "name": "Pilar reflejo"
+  },
+  "wizard1P0": {
+    "name": "Corazón de hielo"
+  },
+  "wizard1P1": {
+    "name": "Escarcha protectora"
+  },
+  "wizard1P2": {
+    "name": "Mente glacial"
+  },
+  "wizard1P3": {
+    "name": "Cristales"
+  },
+  "wizard1P4": {
+    "name": "Escudo de escarcha"
+  },
+  "wizard1P5": {
+    "name": "Invierno"
+  },
+  "wizard1P6": {
+    "name": "Frío interior"
+  },
+  "wizard1S1": {
+    "name": "Nova de escarcha"
+  },
+  "wizard1S1a1": {
+    "name": "Onda gélida"
+  },
+  "wizard1S1a2": {
+    "name": "Frío constante"
+  },
+  "wizard1S1a3": {
+    "name": "Escarcha"
+  },
+  "wizard1S1af": {
+    "name": "Nova refleja"
+  },
+  "wizard1S1b1": {
+    "name": "Nova helada"
+  },
+  "wizard1S1b2": {
+    "name": "Hielo perpetuo"
+  },
+  "wizard1S1b3": {
+    "name": "Hielo quebradizo"
+  },
+  "wizard1S1bf": {
+    "name": "Nova devastadora"
+  },
+  "wizard1S2": {
+    "name": "Ráfaga de tormenta"
+  },
+  "wizard1S2a1": {
+    "name": "Ventisca larga"
+  },
+  "wizard1S2a2": {
+    "name": "Viento helado"
+  },
+  "wizard1S2a3": {
+    "name": "Ventisca amplia"
+  },
+  "wizard1S2af": {
+    "name": "Cero absoluto"
+  },
+  "wizard1S2b1": {
+    "name": "Ventisca feroz"
+  },
+  "wizard1S2b2": {
+    "name": "Ventisca rápida"
+  },
+  "wizard1S2b3": {
+    "name": "Esquirlas"
+  },
+  "wizard1S2bf": {
+    "name": "Doble ventisca"
+  },
+  "wizard2P0": {
+    "name": "Carga estática"
+  },
+  "wizard2P1": {
+    "name": "Pararrayos"
+  },
+  "wizard2P2": {
+    "name": "Palabras rápidas"
+  },
+  "wizard2P3": {
+    "name": "Sobrecarga"
+  },
+  "wizard2P4": {
+    "name": "Tormenta perpetua"
+  },
+  "wizard2P5": {
+    "name": "Voltaje"
+  },
+  "wizard2P6": {
+    "name": "Aislante"
+  },
+  "wizard2S1": {
+    "name": "Trueno de Júpiter"
+  },
+  "wizard2S1a1": {
+    "name": "Esferas gemelas"
+  },
+  "wizard2S1a2": {
+    "name": "Rayo penetrante"
+  },
+  "wizard2S1a3": {
+    "name": "Trueno rápido"
+  },
+  "wizard2S1af": {
+    "name": "Rayo en cadena"
+  },
+  "wizard2S1b1": {
+    "name": "Trueno potente"
+  },
+  "wizard2S1b2": {
+    "name": "Descarga"
+  },
+  "wizard2S1b3": {
+    "name": "Ionización"
+  },
+  "wizard2S1bf": {
+    "name": "Ira de Júpiter"
+  },
+  "wizard2S2": {
+    "name": "Señor del Bermellón"
+  },
+  "wizard2S2a1": {
+    "name": "Cielo abierto"
+  },
+  "wizard2S2a2": {
+    "name": "Fogonazo"
+  },
+  "wizard2S2a3": {
+    "name": "Relámpago veloz"
+  },
+  "wizard2S2af": {
+    "name": "Ira del cielo"
+  },
+  "wizard2S2b1": {
+    "name": "Señor del trueno"
+  },
+  "wizard2S2b2": {
+    "name": "Sobrecarga eléctrica"
+  },
+  "wizard2S2b3": {
+    "name": "Electrocución"
+  },
+  "wizard2S2bf": {
+    "name": "Campo eléctrico"
+  }
+}

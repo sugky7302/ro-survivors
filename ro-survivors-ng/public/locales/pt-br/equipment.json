@@ -1,0 +1,1582 @@
+{
+  "984": {
+    "description": "精煉武器從 +8 至 +10",
+    "name": "神之金屬"
+  },
+  "985": {
+    "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
+    "name": "鋁"
+  },
+  "1010": {
+    "description": "精煉任何裝備從 +1 至 +4",
+    "name": "強化武器金屬-級數一"
+  },
+  "1011": {
+    "description": "精煉任何裝備從 +5 至 +7",
+    "name": "強化武器金屬-級數二"
+  },
+  "1101": {
+    "name": "Espada"
+  },
+  "1104": {
+    "name": "Alfanje"
+  },
+  "1105": {
+    "name": "Alfanje"
+  },
+  "1107": {
+    "name": "Lâmina"
+  },
+  "1108": {
+    "name": "Lâmina"
+  },
+  "1110": {
+    "name": "Florete"
+  },
+  "1117": {
+    "name": "Kataná"
+  },
+  "1118": {
+    "name": "Kataná"
+  },
+  "1124": {
+    "name": "Espada Orc"
+  },
+  "1125": {
+    "name": "Sabre de Impacto"
+  },
+  "1126": {
+    "name": "Sabre"
+  },
+  "1127": {
+    "name": "Sabre"
+  },
+  "1128": {
+    "name": "Haedonggum"
+  },
+  "1131": {
+    "name": "Alfanje de Gelo"
+  },
+  "1133": {
+    "name": "Língua de Fogo"
+  },
+  "1135": {
+    "name": "Cutelo"
+  },
+  "1138": {
+    "name": "Mysteltain"
+  },
+  "1152": {
+    "name": "Espada Matadora"
+  },
+  "1158": {
+    "name": "Two-Handed Sword"
+  },
+  "1163": {
+    "name": "Claymore"
+  },
+  "1166": {
+    "name": "Mata-Dragão"
+  },
+  "1189": {
+    "name": "Krasnaya"
+  },
+  "1201": {
+    "name": "Faca"
+  },
+  "1202": {
+    "name": "Faca"
+  },
+  "1207": {
+    "name": "Main Gauche"
+  },
+  "1208": {
+    "name": "Main Gauche"
+  },
+  "1209": {
+    "name": "Main Gauche"
+  },
+  "1210": {
+    "name": "Faca Escocesa"
+  },
+  "1213": {
+    "name": "Adaga"
+  },
+  "1214": {
+    "name": "Adaga"
+  },
+  "1216": {
+    "name": "Stiletto"
+  },
+  "1217": {
+    "name": "Stiletto"
+  },
+  "1218": {
+    "name": "Stiletto"
+  },
+  "1219": {
+    "name": "Gladius"
+  },
+  "1220": {
+    "name": "Gladius"
+  },
+  "1221": {
+    "name": "Gladius"
+  },
+  "1222": {
+    "name": "Damascus"
+  },
+  "1228": {
+    "name": "Faca de Combate"
+  },
+  "1234": {
+    "name": "Walgwanggum"
+  },
+  "1250": {
+    "name": "Jur"
+  },
+  "1252": {
+    "name": "EQUIPMENT_CATALOG.1252.name\u0004Katar"
+  },
+  "1253": {
+    "name": "EQUIPMENT_CATALOG.1253.name\u0004Katar"
+  },
+  "1254": {
+    "name": "Jamadhar"
+  },
+  "1256": {
+    "name": "Katar Gélida"
+  },
+  "1258": {
+    "name": "Katar da Chama Impetuosa"
+  },
+  "1261": {
+    "name": "Infiltrador"
+  },
+  "1262": {
+    "name": "Unha de Loki"
+  },
+  "1265": {
+    "name": "Rugido Sangrento"
+  },
+  "1277": {
+    "name": "Katar da Chama Impetuosa"
+  },
+  "1301": {
+    "name": "Machado"
+  },
+  "1302": {
+    "name": "Machado"
+  },
+  "1304": {
+    "name": "Machado dos Orcs"
+  },
+  "1309": {
+    "name": "Machado dos Orcs"
+  },
+  "1351": {
+    "name": "Machado de Batalha"
+  },
+  "1352": {
+    "name": "Machado de Batalha"
+  },
+  "1355": {
+    "name": "Marreta"
+  },
+  "1370": {
+    "name": "Machado do Apocalipse"
+  },
+  "1377": {
+    "name": "Fúria do Furacão"
+  },
+  "1402": {
+    "name": "Azagaia"
+  },
+  "1405": {
+    "name": "Ranseur"
+  },
+  "1407": {
+    "name": "Pique"
+  },
+  "1408": {
+    "name": "Pique"
+  },
+  "1409": {
+    "name": "Pique"
+  },
+  "1413": {
+    "name": "Gungnir"
+  },
+  "1416": {
+    "name": "Tjungkuletti"
+  },
+  "1452": {
+    "name": "Guisarme"
+  },
+  "1460": {
+    "name": "Tridente"
+  },
+  "1461": {
+    "name": "Tridente"
+  },
+  "1466": {
+    "name": "Foice"
+  },
+  "1477": {
+    "name": "Lança Espectral"
+  },
+  "1479": {
+    "name": "Lança Espectral"
+  },
+  "1501": {
+    "name": "Clava"
+  },
+  "1502": {
+    "name": "Clava"
+  },
+  "1504": {
+    "name": "Maça"
+  },
+  "1505": {
+    "name": "Maça"
+  },
+  "1506": {
+    "name": "Maça"
+  },
+  "1508": {
+    "name": "Esmagador"
+  },
+  "1511": {
+    "name": "Mangual"
+  },
+  "1513": {
+    "name": "Maça de Guerra"
+  },
+  "1517": {
+    "name": "Maça Espada"
+  },
+  "1518": {
+    "name": "Maça Espada"
+  },
+  "1519": {
+    "name": "Mangual Pesado"
+  },
+  "1524": {
+    "name": "Maça de Ouro"
+  },
+  "1525": {
+    "name": "Maça Longa"
+  },
+  "1528": {
+    "name": "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross"
+  },
+  "1530": {
+    "name": "Mjolnir"
+  },
+  "1550": {
+    "name": "Livro"
+  },
+  "1553": {
+    "name": "Livro das Ondas"
+  },
+  "1555": {
+    "name": "Livro do Sol Ardente"
+  },
+  "1557": {
+    "name": "Livro do Apocalipse"
+  },
+  "1558": {
+    "name": "Diário de Menina"
+  },
+  "1601": {
+    "name": "Bastão"
+  },
+  "1602": {
+    "name": "Bastão"
+  },
+  "1604": {
+    "name": "Vareta"
+  },
+  "1607": {
+    "name": "Cajado"
+  },
+  "1610": {
+    "name": "Cetro"
+  },
+  "1612": {
+    "name": "Cetro"
+  },
+  "1613": {
+    "name": "Cajado do Poder"
+  },
+  "1648": {
+    "name": "Cajado do Maestro"
+  },
+  "1663": {
+    "name": "Cajado do Maestro"
+  },
+  "1701": {
+    "name": "Arco"
+  },
+  "1702": {
+    "name": "Arco"
+  },
+  "1704": {
+    "name": "Arco Composto"
+  },
+  "1707": {
+    "name": "Arco Grande"
+  },
+  "1708": {
+    "name": "Arco Grande"
+  },
+  "1710": {
+    "name": "Besta"
+  },
+  "1711": {
+    "name": "Besta"
+  },
+  "1718": {
+    "name": "Arco de Caça"
+  },
+  "1722": {
+    "name": "Balista"
+  },
+  "1724": {
+    "name": "Asa de Dragão"
+  },
+  "1734": {
+    "name": "Arco de Orc"
+  },
+  "1801": {
+    "name": "Waghnak"
+  },
+  "1803": {
+    "name": "Soqueira"
+  },
+  "1805": {
+    "name": "Soco Inglês"
+  },
+  "1806": {
+    "name": "Soco Inglês"
+  },
+  "1809": {
+    "name": "Garra"
+  },
+  "1812": {
+    "name": "Dedos Afiados"
+  },
+  "1813": {
+    "name": "Punho do Kaiser"
+  },
+  "1901": {
+    "name": "Violino"
+  },
+  "1905": {
+    "name": "Alaúde"
+  },
+  "1909": {
+    "name": "Harpa"
+  },
+  "1913": {
+    "name": "Guitarra Elétrica"
+  },
+  "1950": {
+    "name": "Cordel"
+  },
+  "1954": {
+    "name": "Açoite"
+  },
+  "1958": {
+    "name": "Chibata"
+  },
+  "1964": {
+    "name": "Chemeti"
+  },
+  "2101": {
+    "name": "Vembrassa"
+  },
+  "2102": {
+    "name": "Vembrassa"
+  },
+  "2103": {
+    "name": "Broquel"
+  },
+  "2104": {
+    "name": "Broquel"
+  },
+  "2107": {
+    "name": "Escudo Espelhado"
+  },
+  "2108": {
+    "name": "Escudo Espelhado"
+  },
+  "2110": {
+    "name": "Arauto Divino"
+  },
+  "2114": {
+    "name": "Broquel de Pedra"
+  },
+  "2115": {
+    "name": "Escudo da Valquíria"
+  },
+  "2116": {
+    "name": "Guardião Angelical"
+  },
+  "2124": {
+    "name": "Escudo Farpado"
+  },
+  "2201": {
+    "name": "Óculos Escuros"
+  },
+  "2205": {
+    "name": "Óculos de Mergulho"
+  },
+  "2207": {
+    "name": "Florzinha"
+  },
+  "2209": {
+    "name": "Laço"
+  },
+  "2211": {
+    "name": "Bandana"
+  },
+  "2212": {
+    "name": "Tapa-Olho"
+  },
+  "2213": {
+    "name": "Orelha de Gato"
+  },
+  "2214": {
+    "name": "Orelha de Coelho"
+  },
+  "2220": {
+    "name": "Chapéu"
+  },
+  "2221": {
+    "name": "Chapéu"
+  },
+  "2226": {
+    "name": "Barrete"
+  },
+  "2227": {
+    "name": "Barrete"
+  },
+  "2234": {
+    "name": "Diadema"
+  },
+  "2235": {
+    "name": "Coroa"
+  },
+  "2244": {
+    "name": "Laço Grande"
+  },
+  "2245": {
+    "name": "Chapéu Charmoso"
+  },
+  "2246": {
+    "name": "Peça Dourada"
+  },
+  "2247": {
+    "name": "Chapéu Romântico"
+  },
+  "2248": {
+    "name": "Chapéu do Velho Oeste"
+  },
+  "2250": {
+    "name": "Laço Meigo"
+  },
+  "2251": {
+    "name": "Chapéu de Monge"
+  },
+  "2252": {
+    "name": "Chapéu de Bathory"
+  },
+  "2253": {
+    "name": "Girassol"
+  },
+  "2254": {
+    "name": "Asas de Anjo"
+  },
+  "2255": {
+    "name": "Asas de Demônio"
+  },
+  "2256": {
+    "name": "Chifres Majestosos"
+  },
+  "2257": {
+    "name": "Chifre de Unicórnio"
+  },
+  "2260": {
+    "name": "Pince-Nez"
+  },
+  "2262": {
+    "name": "Nariz de Palhaço"
+  },
+  "2263": {
+    "name": "Máscara do Zorro"
+  },
+  "2264": {
+    "name": "Chapéu de Munak"
+  },
+  "2265": {
+    "name": "Gangster Mask"
+  },
+  "2268": {
+    "name": "Cachimbo"
+  },
+  "2272": {
+    "name": "Placa de PARE"
+  },
+  "2274": {
+    "name": "Faixa de Fantasma"
+  },
+  "2275": {
+    "name": "Bandana Vermelha"
+  },
+  "2276": {
+    "name": "Eagle Eyes"
+  },
+  "2277": {
+    "name": "Chapéu de Enfermeira"
+  },
+  "2280": {
+    "name": "Chapéu Chinês"
+  },
+  "2282": {
+    "name": "Auréola"
+  },
+  "2285": {
+    "name": "Maçã de Guilherme Tell"
+  },
+  "2286": {
+    "name": "Orelhas de Elfo"
+  },
+  "2287": {
+    "name": "Bandana Pirata"
+  },
+  "2288": {
+    "name": "Máscara Assustadora"
+  },
+  "2289": {
+    "name": "Chapéu Fedorento"
+  },
+  "2291": {
+    "name": "Disfarce"
+  },
+  "2292": {
+    "name": "Máscara de Solda"
+  },
+  "2296": {
+    "name": "Binóculos"
+  },
+  "2297": {
+    "name": "Máscara de Goblin"
+  },
+  "2298": {
+    "name": "Antenas Verdes"
+  },
+  "2299": {
+    "name": "Capacete de Orc"
+  },
+  "2301": {
+    "name": "Camisa de Algodão"
+  },
+  "2302": {
+    "name": "Camisa de Algodão"
+  },
+  "2303": {
+    "name": "Gibão"
+  },
+  "2304": {
+    "name": "Gibão"
+  },
+  "2305": {
+    "name": "Túnica"
+  },
+  "2306": {
+    "name": "Túnica"
+  },
+  "2307": {
+    "name": "Capote"
+  },
+  "2308": {
+    "name": "Capote"
+  },
+  "2311": {
+    "name": "Casaco de Pele"
+  },
+  "2314": {
+    "name": "Cota de Malha"
+  },
+  "2316": {
+    "name": "Armadura Metálica"
+  },
+  "2320": {
+    "name": "Paletó"
+  },
+  "2321": {
+    "name": "Manto de Seda"
+  },
+  "2322": {
+    "name": "Manto de Seda"
+  },
+  "2323": {
+    "name": "Escapulário"
+  },
+  "2324": {
+    "name": "Escapulário"
+  },
+  "2328": {
+    "name": "Armadura de Madeira"
+  },
+  "2329": {
+    "name": "Armadura de Madeira"
+  },
+  "2330": {
+    "name": "Malha"
+  },
+  "2333": {
+    "name": "Manto Prateado"
+  },
+  "2335": {
+    "name": "Traje de Gatuno"
+  },
+  "2336": {
+    "name": "Traje de Gatuno"
+  },
+  "2337": {
+    "name": "Indumentária Ninja"
+  },
+  "2353": {
+    "name": "Bênção de Odin"
+  },
+  "2355": {
+    "name": "Proteção Angelical"
+  },
+  "2357": {
+    "name": "Armadura das Valquírias"
+  },
+  "2359": {
+    "name": "Indumentária Ninja"
+  },
+  "2367": {
+    "name": "Traje de Atirador"
+  },
+  "2399": {
+    "name": "Colete de Dragão"
+  },
+  "2402": {
+    "name": "Sandálias"
+  },
+  "2403": {
+    "name": "Sapatos"
+  },
+  "2404": {
+    "name": "Sapatos"
+  },
+  "2405": {
+    "name": "Botas"
+  },
+  "2406": {
+    "name": "Botas"
+  },
+  "2410": {
+    "name": "Sleipnir"
+  },
+  "2411": {
+    "name": "Grevas"
+  },
+  "2418": {
+    "name": "Botas de Vidar"
+  },
+  "2419": {
+    "name": "Grevas de Goibne"
+  },
+  "2420": {
+    "name": "Reencarnação do Anjo"
+  },
+  "2424": {
+    "name": "Sapatos da Maré"
+  },
+  "2502": {
+    "name": "Capuz"
+  },
+  "2503": {
+    "name": "Sobrepeliz"
+  },
+  "2504": {
+    "name": "Sobrepeliz"
+  },
+  "2505": {
+    "name": "Manteau"
+  },
+  "2506": {
+    "name": "Manteau"
+  },
+  "2507": {
+    "name": "Capa do Marquês"
+  },
+  "2509": {
+    "name": "Capa do Sobrevivente"
+  },
+  "2511": {
+    "name": "Capa dos Mortos"
+  },
+  "2515": {
+    "name": "Asa de Águia"
+  },
+  "2526": {
+    "name": "Casaco de Escamas de Dragão"
+  },
+  "2527": {
+    "name": "Sopro do Dragão"
+  },
+  "2553": {
+    "name": "Capa de Dragão"
+  },
+  "2603": {
+    "name": "Colar"
+  },
+  "2604": {
+    "name": "Luvas"
+  },
+  "2605": {
+    "name": "Broche"
+  },
+  "2607": {
+    "name": "Presilha"
+  },
+  "2608": {
+    "name": "Rosário"
+  },
+  "2609": {
+    "name": "Anel de Caveira"
+  },
+  "2610": {
+    "name": "Anel de Ouro"
+  },
+  "2614": {
+    "name": "Olho de Dullahan"
+  },
+  "2615": {
+    "name": "Anel de Defesa"
+  },
+  "2616": {
+    "name": "Anel Certeiro"
+  },
+  "2617": {
+    "name": "Luva Sacra"
+  },
+  "2619": {
+    "name": "Luva de Puxada"
+  },
+  "2620": {
+    "name": "Anel dos Gatunos"
+  },
+  "2623": {
+    "name": "Colar"
+  },
+  "2625": {
+    "name": "Broche"
+  },
+  "2626": {
+    "name": "Rosário"
+  },
+  "2627": {
+    "name": "Cinto"
+  },
+  "2629": {
+    "name": "Megingjard"
+  },
+  "2630": {
+    "name": "Brisingamen"
+  },
+  "2666": {
+    "name": "Lanterna da Esperança"
+  },
+  "2678": {
+    "name": "Anel do Senhor das Chamas"
+  },
+  "2679": {
+    "name": "Anel da Ressonância"
+  },
+  "2700": {
+    "name": "Selo de Seda Vermelha"
+  },
+  "2708": {
+    "name": "Artesanato Chinês"
+  },
+  "2715": {
+    "name": "Anel de Caveira"
+  },
+  "2986": {
+    "name": "Anel da Serpente"
+  },
+  "5008": {
+    "name": "Grinalda"
+  },
+  "5010": {
+    "name": "Tiara Indígena"
+  },
+  "5012": {
+    "name": "Capelo"
+  },
+  "5013": {
+    "name": "Chifre de Lord Kaho"
+  },
+  "5017": {
+    "name": "Elmo de Osso"
+  },
+  "5019": {
+    "name": "Chapéu de Corsário"
+  },
+  "5035": {
+    "name": "Chapéu de Poring"
+  },
+  "5038": {
+    "name": "Chapéu de Deviruchi"
+  },
+  "5046": {
+    "name": "Chapéu de Bongun"
+  },
+  "5087": {
+    "name": "Máscara Impassível"
+  },
+  "5088": {
+    "name": "Máscara Surpresa"
+  },
+  "5089": {
+    "name": "Máscara Irritada"
+  },
+  "5090": {
+    "name": "Máscara do Líder Goblin"
+  },
+  "5113": {
+    "name": "Rosnado Furioso"
+  },
+  "5167": {
+    "name": "Chapéu de Munak"
+  },
+  "7619": {
+    "description": "鐵匠已不再使用此礦石",
+    "name": "濃縮鋁"
+  },
+  "7620": {
+    "description": "鐵匠已不再使用此礦石",
+    "name": "濃縮神之金屬"
+  },
+  "13001": {
+    "name": "Matadora de Dragão"
+  },
+  "13006": {
+    "name": "Khukri"
+  },
+  "13007": {
+    "name": "Jitte"
+  },
+  "13011": {
+    "name": "EQUIPMENT_CATALOG.13011.name\u0004Asura"
+  },
+  "13030": {
+    "name": "Matadora de Dragão"
+  },
+  "13046": {
+    "name": "Krieg"
+  },
+  "13101": {
+    "name": "Pistola de Seis Tiros"
+  },
+  "13104": {
+    "name": "Garrison"
+  },
+  "13150": {
+    "name": "Rifle"
+  },
+  "13151": {
+    "name": "Ciclone"
+  },
+  "13152": {
+    "name": "Ciclone"
+  },
+  "13156": {
+    "name": "Guardião da Passagem"
+  },
+  "13160": {
+    "name": "Destruidora"
+  },
+  "13301": {
+    "name": "Shuriken Roda-Gigante Huuma"
+  },
+  "13303": {
+    "name": "Shuriken de Fogo Huuma"
+  },
+  "13420": {
+    "name": "Espada Lótus Vermelha"
+  },
+  "13435": {
+    "name": "Língua de Fogo"
+  },
+  "18677": {
+    "name": "Galho de Cerejeira na Boca"
+  },
+  "18713": {
+    "name": "Chapéu de Pele de Macaco"
+  },
+  "18725": {
+    "name": "Gorro de Coelho"
+  },
+  "18753": {
+    "name": "Chapéu de Bolinho de Arroz"
+  },
+  "18893": {
+    "name": "Elmo de Garra de Dragão"
+  },
+  "20813": {
+    "name": "Capa do Sobrevivente"
+  },
+  "22847": {
+    "name": "Passaporte para Prontera"
+  },
+  "28560": {
+    "name": "Talismã Yin Yang"
+  },
+  "acc1": {
+    "name": "Accesorio"
+  },
+  "acc2": {
+    "name": "Accesorio"
+  },
+  "ancientKingSCrown": {
+    "name": "Ancient King's Crown"
+  },
+  "angelringEgg": {
+    "name": "Ovo de Angeling"
+  },
+  "angelringHat": {
+    "name": "Chapéu de Angeling"
+  },
+  "armor": {
+    "name": "Armadura"
+  },
+  "ascensionBlackDragon": {
+    "name": "Ascension Black Dragon"
+  },
+  "asura": {
+    "name": "Asura"
+  },
+  "awakeningPotion": {
+    "name": "Poção do Despertar"
+  },
+  "ayothayaKingSHat": {
+    "name": "Ayothaya King's Hat"
+  },
+  "babyDesertWolfEgg": {
+    "name": "Ovo de Filhote de Lobo"
+  },
+  "babyDragonHat": {
+    "name": "Baby Dragon Hat"
+  },
+  "backpack": {
+    "name": "Mochila"
+  },
+  "bacsojinDollHat": {
+    "name": "Bacsojin Doll Hat"
+  },
+  "bambooLeafHat": {
+    "name": "Bamboo Leaf Hat"
+  },
+  "barkShorts": {
+    "name": "Saia Havaiana"
+  },
+  "beautifulBadges": {
+    "name": "Distintivo Bonito"
+  },
+  "berserkPotion": {
+    "name": "Poção da Fúria Selvagem"
+  },
+  "blackBunnyBand": {
+    "name": "Black Bunny Band"
+  },
+  "blankScroll": {
+    "name": "Pergaminho em Branco"
+  },
+  "blessingOfWater": {
+    "name": "Bênção da Água"
+  },
+  "bloodSavageEyepatch": {
+    "name": "Tapa-olho Selvagem Sangrento"
+  },
+  "bloodSavageHelm": {
+    "name": "Elmo Selvagem Sangrento"
+  },
+  "bloodSavageScarf": {
+    "name": "Cachecol Selvagem Sangrento"
+  },
+  "blueGemstone": {
+    "name": "Gema Azul"
+  },
+  "bluePotion": {
+    "name": "Poção Azul"
+  },
+  "bongunEgg": {
+    "name": "Ovo de Bongun"
+  },
+  "bunnyEggShell": {
+    "name": "Bunny Egg Shell"
+  },
+  "catONineTailsEgg": {
+    "name": "Ovo de Gato de Nove Caudas"
+  },
+  "coat": {
+    "name": "Casaco"
+  },
+  "coif": {
+    "name": "Coif"
+  },
+  "concentrationPotion": {
+    "name": "Poção da Concentração"
+  },
+  "cookedNineTailSTails": {
+    "name": "[Evento] Nove Caudas Cozidas"
+  },
+  "copperDragonHelm": {
+    "name": "Copper Dragon Helm"
+  },
+  "costumeBabyPanda": {
+    "name": "Costume Baby Panda"
+  },
+  "costumeChicPeony": {
+    "name": "Costume Chic Peony"
+  },
+  "costumeCoiledupSnakeHat": {
+    "name": "Costume Coiledup Snake Hat"
+  },
+  "costumeDragonTurtleHat": {
+    "name": "Costume Dragon Turtle Hat"
+  },
+  "costumeDragonWarriorHat": {
+    "name": "Costume Dragon Warrior Hat"
+  },
+  "costumeFullBlossomSakuraHairpinBlue": {
+    "name": "Costume Full Blossom Sakura Hairpin (Blue)"
+  },
+  "costumeGramPeony": {
+    "name": "Costume Gram Peony"
+  },
+  "costumeHolyVeil": {
+    "name": "Costume Holy Veil"
+  },
+  "costumeImperialFeather": {
+    "name": "Costume Imperial Feather"
+  },
+  "costumeLittleAbyssDragon": {
+    "name": "Costume Little Abyss Dragon"
+  },
+  "costumeMetalDragonHelm": {
+    "name": "Costume Metal Dragon Helm"
+  },
+  "costumeMonkCrown": {
+    "name": "Costume Monk Crown"
+  },
+  "costumePeonyHairOrnament": {
+    "name": "Costume Peony Hair Ornament"
+  },
+  "costumePetalHood": {
+    "name": "Costume Petal Hood"
+  },
+  "costumePrettyWhiteBearEars": {
+    "name": "Costume Pretty White Bear Ears"
+  },
+  "costumeSignonPrincessWavePurple": {
+    "name": "Costume Signon Princess Wave (Purple)"
+  },
+  "costumeSnakeGodSCrystal": {
+    "name": "Costume Snake God's Crystal"
+  },
+  "crabNipperHat": {
+    "name": "Chapéu de Pinças de Caranguejo"
+  },
+  "crownOfGoodAndEvilDragonKnight": {
+    "name": "Crown of Good and Evil(Dragon Knight)"
+  },
+  "devilringHat": {
+    "name": "Chapéu de Deviling"
+  },
+  "dokkaebiEgg": {
+    "name": "Ovo de Dokebi"
+  },
+  "dragonBreathCocktail": {
+    "name": "[Evento] Coquetel Sopro do Dragão"
+  },
+  "dragonFlyCard": {
+    "name": "Carta Libélula"
+  },
+  "dragonGeneralHelm": {
+    "name": "Elmo do General Dragão"
+  },
+  "dragonflyMonocle": {
+    "name": "Monóculo de Libélula"
+  },
+  "droopingNinetail": {
+    "name": "Ninetail Caído"
+  },
+  "dropsEgg": {
+    "name": "Ovo de Drops"
+  },
+  "earring": {
+    "name": "Brinco"
+  },
+  "elunium": {
+    "name": "Elunium"
+  },
+  "emveretarcon": {
+    "name": "Emveretarcon"
+  },
+  "enrichedElunium": {
+    "name": "Elunium Enriquecido"
+  },
+  "enrichedOridecon": {
+    "name": "Oridecon Enriquecido"
+  },
+  "evilSnakeLordHat": {
+    "name": "Evil Snake Lord Hat"
+  },
+  "familiarEgg": {
+    "name": "Ovo de Familiar"
+  },
+  "fireElementalConverter": {
+    "name": "Conversor de Fogo"
+  },
+  "fishHeadHat": {
+    "name": "Chapéu de Cabeça de Peixe"
+  },
+  "flowerRing": {
+    "name": "Anel de Flor"
+  },
+  "frogPrinceHat": {
+    "name": "Chapéu de Príncipe Sapo"
+  },
+  "garment": {
+    "name": "Capa"
+  },
+  "ghostShipCaptainSHat": {
+    "name": "Chapéu de Capitão do Navio Fantasma"
+  },
+  "ghostringTallHat": {
+    "name": "Cartola de Ghostring"
+  },
+  "glasses": {
+    "name": "Óculos"
+  },
+  "gleipnir": {
+    "name": "Gleipnir"
+  },
+  "goblinLeaderEgg": {
+    "name": "Ovo de Líder Goblin"
+  },
+  "goddessOfBlessing": {
+    "name": "Bênção da Deusa"
+  },
+  "goldDragonHelm": {
+    "name": "Gold Dragon Helm"
+  },
+  "goldenBell": {
+    "name": "Sino de Ouro"
+  },
+  "grandCross": {
+    "name": "Grande Cruz"
+  },
+  "graveKeeperSSword": {
+    "name": "Espada chinesa"
+  },
+  "greenDragonOrb": {
+    "name": "Green Dragon Orb"
+  },
+  "greenJewelBag": {
+    "name": "Bolsa Verde de joias"
+  },
+  "greenLace": {
+    "name": "Laço Verde"
+  },
+  "greenPetiteEgg": {
+    "name": "Ovo de Petite Verde"
+  },
+  "greenPotion": {
+    "name": "Poção Verde"
+  },
+  "hairband": {
+    "name": "Faixa de Cabelo"
+  },
+  "headLow": {
+    "name": "Cabeza (abajo)"
+  },
+  "headMid": {
+    "name": "Cabeza (medio)"
+  },
+  "headTop": {
+    "name": "Cabeza (arriba)"
+  },
+  "horseshoe": {
+    "name": "Ferradura"
+  },
+  "hwergelmirSTonic": {
+    "name": "[Evento] Tônico de Hwergelmir"
+  },
+  "hyegunEgg": {
+    "name": "Ovo de Yao Jun"
+  },
+  "katar": {
+    "name": "Katar"
+  },
+  "kingSHat": {
+    "name": "King's Hat"
+  },
+  "legacyA": {
+    "alSubirAN": "Ao subir para +{n}"
+  },
+  "legacyE": {
+    "elRefineHaFalladoWhatSeHaRoto": "O refino falhou: {what} quebrou.",
+    "eligeLaPiezaQueQuieresRefinar": "Escolha a peça que você quer refinar."
+  },
+  "legacyH": {
+    "herreroHollgrehenn": "Ferreiro Hollgrehenn"
+  },
+  "legacyN": {
+    "nRefineConExito": "+{n}: refino bem-sucedido!",
+    "noTienesNadaQueSePuedaRefinar": "Você não tem nada que possa ser refinado."
+  },
+  "legacyP": {
+    "pDeExitoSiFallaLaPiezaSeRompeYSePierdeJuntoCon": "{p}% de sucesso. Se falhar, a peça quebra e se perde junto com as cartas.",
+    "pDeExitoSiFallaWhatSeRompeYSePierdeConSusCarta": "{p}% de sucesso. Se falhar, {what} quebra e se perde com as cartas. Tem certeza?"
+  },
+  "legacyR": {
+    "refinar": "Refinar",
+    "refinarAN": "Refinar para +{n}"
+  },
+  "legacyS": {
+    "seguroHastaN": "Seguro até +{n}",
+    "seguroHastaNNoPuedeFallar": "Seguro até +{n}: não pode falhar."
+  },
+  "legacyT": {
+    "tambienSePierdenSusGemas": "As gemas dela também se perdem."
+  },
+  "legacyY": {
+    "yaEstaAlMaximoN": "Já está no máximo (+{n})."
+  },
+  "level10BlessingScroll": {
+    "name": "Pergaminho da Bênção"
+  },
+  "level10IncreaseAgilityScroll": {
+    "name": "Pergaminho para Aumentar Agilidade"
+  },
+  "level10WindWalkScroll": {
+    "name": "Pergaminho do Vento"
+  },
+  "level3EarthSpikeScroll": {
+    "name": "Coluna de Pedra Nível 3"
+  },
+  "level5AdrenalineRushScroll": {
+    "name": "Pergaminho de Adrenalina"
+  },
+  "lokiSWhispers": {
+    "name": "Sussurros de Loki"
+  },
+  "lunaticEgg": {
+    "name": "Ovo de Lunático"
+  },
+  "lunaticHat": {
+    "name": "Chapéu de Lunático"
+  },
+  "maneaterFlowerHat": {
+    "name": "Maneater Flower Hat"
+  },
+  "mastelaFruit": {
+    "name": "Mastela"
+  },
+  "masteringEgg": {
+    "name": "Ovo de Mastering"
+  },
+  "megaResistPotion": {
+    "name": "Poção de Mega Resistência"
+  },
+  "miracleTonic": {
+    "name": "Medicina Milagrosa"
+  },
+  "mochi": {
+    "name": "Mochi"
+  },
+  "moonlightFlowerEgg": {
+    "name": "Ovo de Flor do Luar"
+  },
+  "moonlightFlowerHat": {
+    "name": "Chapéu de Moonlight Flower"
+  },
+  "morpheusSBandana": {
+    "name": "Morpheus's Bandana"
+  },
+  "mouseHat": {
+    "name": "Chapéu de Rato"
+  },
+  "munakEgg": {
+    "name": "Ovo de Munak"
+  },
+  "musicalNoteHeadband": {
+    "name": "Tiara de Nota Musical"
+  },
+  "mythicalLionMask": {
+    "name": "Mythical Lion Mask"
+  },
+  "nineTailsEgg": {
+    "name": "Ovo de Nove Caudas"
+  },
+  "octopusHat": {
+    "name": "Chapéu de Polvo"
+  },
+  "octopusLegInMouth": {
+    "name": "Tentáculo na Boca"
+  },
+  "ofAgility": {
+    "name": "da Agilidade"
+  },
+  "ofDexterity": {
+    "name": "da Destreza"
+  },
+  "ofIntelligence": {
+    "name": "da Inteligência"
+  },
+  "ofLuck": {
+    "name": "da Sorte"
+  },
+  "ofStrength": {
+    "name": "da Força"
+  },
+  "ofVitality": {
+    "name": "da Vitalidade"
+  },
+  "orangePotion": {
+    "name": "Poção Laranja"
+  },
+  "orchidHairband": {
+    "name": "Orchid Hairband"
+  },
+  "oridecon": {
+    "name": "Oridecon"
+  },
+  "panacea": {
+    "name": "Panaceia"
+  },
+  "petSoulRing": {
+    "name": "Auréola Brilhante"
+  },
+  "phracon": {
+    "name": "Fracon"
+  },
+  "pickyEgg": {
+    "name": "Ovo de Picky"
+  },
+  "pieceOfGreenCrystal": {
+    "name": "Piece of Green Crystal"
+  },
+  "poisonSporeEgg": {
+    "name": "Ovo de Esporo Venenoso"
+  },
+  "poporingEgg": {
+    "name": "Ovo de Poporing"
+  },
+  "poringEgg": {
+    "name": "Ovo de Poring"
+  },
+  "punisher": {
+    "name": "Pavana"
+  },
+  "queenScarabaCrown": {
+    "name": "Coroa da Rainha Scaraba"
+  },
+  "redCollarBell": {
+    "name": "Coleira Vermelha"
+  },
+  "redCrystalFragment": {
+    "name": "Red Crystal Fragment"
+  },
+  "redDragonOrb": {
+    "name": "Red Dragon Orb"
+  },
+  "redPotion": {
+    "name": "Poção Vermelha"
+  },
+  "redScarf": {
+    "name": "Pano Vermelho"
+  },
+  "redSlimPotion": {
+    "name": "Poção Vermelha Compacta"
+  },
+  "ring": {
+    "name": "Anel"
+  },
+  "ringOfDeath": {
+    "name": "Anel dos Perecidos"
+  },
+  "ro5thWeddingAnniversary": {
+    "name": "RO 5th Wedding Anniversary"
+  },
+  "rockerEgg": {
+    "name": "Ovo de Rocker"
+  },
+  "rockerGlasses": {
+    "name": "Óculos de Rocker"
+  },
+  "romanticLeaf": {
+    "name": "Romantic Leaf"
+  },
+  "roseHairband": {
+    "name": "Rose Hairband"
+  },
+  "royalJelly": {
+    "name": "Geleia Real"
+  },
+  "sacredRockShard": {
+    "name": "Sacred Rock Shard"
+  },
+  "savageBebeEgg": {
+    "name": "Ovo de Bebê Selvagem"
+  },
+  "sharkHat": {
+    "name": "Chapéu de Tubarão"
+  },
+  "shield": {
+    "name": "Escudo"
+  },
+  "shoes": {
+    "name": "Calzado"
+  },
+  "silkRibbon": {
+    "name": "Laço de Seda"
+  },
+  "silverDragonHelm": {
+    "name": "Silver Dragon Helm"
+  },
+  "silverDragonOrb": {
+    "name": "Silver Dragon Orb"
+  },
+  "silverRing": {
+    "name": "Anel de Prata"
+  },
+  "silverTiara": {
+    "name": "Silver Tiara"
+  },
+  "sleepingCat": {
+    "name": "Sleeping Cat"
+  },
+  "smokieEgg": {
+    "name": "Ovo de Fumacento"
+  },
+  "smokieLeaf": {
+    "name": "Smokie Leaf"
+  },
+  "soheeEgg": {
+    "name": "Ovo de Sohee"
+  },
+  "solidPeach": {
+    "name": "Solid Peach"
+  },
+  "speedPotion": {
+    "name": "Poção do Vento"
+  },
+  "spiritOfHugin": {
+    "name": "Espírito de Hugin"
+  },
+  "spiritOfMunin": {
+    "name": "Espírito de Munin"
+  },
+  "sporeEgg": {
+    "name": "Ovo de Esporo"
+  },
+  "steamedDesertScorpions": {
+    "name": "[Evento] Escorpião no Vapor"
+  },
+  "steamedTongue": {
+    "name": "[Evento] Língua no Vapor"
+  },
+  "stellarHairpin": {
+    "name": "Grampo Estelar"
+  },
+  "stemInMouth": {
+    "name": "Stem in Mouth"
+  },
+  "stewOfImmortality": {
+    "name": "[Evento] Sopa da Imortalidade"
+  },
+  "strawHat": {
+    "name": "Straw Hat"
+  },
+  "tigerMask": {
+    "name": "Máscara de Tigre"
+  },
+  "tinyEggShell": {
+    "name": "Casca de Ovo Minúscula"
+  },
+  "transparentHeadProtector": {
+    "name": "Capacete Espacial"
+  },
+  "triplePoringHat": {
+    "name": "Chapéu de Três Porings"
+  },
+  "undeadElementalScroll": {
+    "name": "Escritos Elementais"
+  },
+  "vaneHairpin": {
+    "name": "Vane Hairpin"
+  },
+  "wanderingWolfKingHelmet": {
+    "name": "Elmo do Rei Lobo Errante"
+  },
+  "weapon": {
+    "name": "Arma"
+  },
+  "weddingVeil": {
+    "name": "Wedding Veil"
+  },
+  "whisperEgg": {
+    "name": "Ovo de Sussurro"
+  },
+  "whitePotion": {
+    "name": "Poção Branca"
+  },
+  "whiteSlimPotion": {
+    "name": "Poção Branca Compacta"
+  },
+  "whiteSnakeHat": {
+    "name": "White Snake Hat"
+  },
+  "wickebineSBlackCatEars": {
+    "name": "Wickebine's Black Cat Ears"
+  },
+  "wig": {
+    "name": "Peruca"
+  },
+  "willowEgg": {
+    "name": "Ovo de Salgueiro"
+  },
+  "witchSTonic": {
+    "name": "Tônico da Bruxa"
+  },
+  "yaoJunHat": {
+    "name": "Chapéu de Yao Jun"
+  },
+  "yellowCherryBlossomHat": {
+    "name": "Yellow Cherry Blossom Hat"
+  },
+  "yellowGemstone": {
+    "name": "Gema Amarela"
+  },
+  "yellowPotion": {
+    "name": "Poção Amarela"
+  },
+  "yellowSlimPotion": {
+    "name": "Poção Amarela Compacta"
+  },
+  "yggdrasilBerry": {
+    "name": "Fruto de Yggdrasil"
+  }
+}

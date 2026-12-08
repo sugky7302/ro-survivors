@@ -1,0 +1,20 @@
+{
+  "legacyC": {
+    "cofreNZ": "宝箱 {n} z"
+  },
+  "legacyD": {
+    "danoDeLaPartida": "ランのダメージ"
+  },
+  "legacyE": {
+    "estadisticasDeLaPartida": "ランのステータス"
+  },
+  "legacyH": {
+    "huecoLibre": "空きスロット"
+  },
+  "legacyN": {
+    "nJefesMas": "ほか{n}体のボス"
+  },
+  "legacyS": {
+    "subidas": "レベルアップ"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "legacyA": {
+    "ampliado": "擴充",
+    "anadirCartas": "插卡"
+  },
+  "legacyB": {
+    "borrar": "刪除",
+    "borrarAWhoSePerderanSusRecordsYSuEquipoInicial": "要刪除 {who} 嗎？其紀錄與初始裝備將會遺失。",
+    "borrarPersonaje": "刪除角色"
+  },
+  "legacyC": {
+    "cambiarEquipo": "更換裝備",
+    "clicAnadirPuntoClicDerechoQuitar": "點擊：加點 · 右鍵：移除",
+    "clicParaGirar": "點擊以旋轉",
+    "comparacion": "比較"
+  },
+  "legacyD": {
+    "deDano": "傷害",
+    "deEnfriamiento": "冷卻",
+    "dejarlas": "保留"
+  },
+  "legacyE": {
+    "eligeElHuecoNuevoDeWhoSiEstaOcupadoLosDosPerso": "選擇 {who} 的新位置。若已有角色，兩個角色會交換位置。",
+    "enPartida": "本局中",
+    "encajarCartas": "插入卡片",
+    "equipado": "已裝備",
+    "equipar": "裝備",
+    "equipo": "裝備",
+    "escala": "比例",
+    "estado": "狀態"
+  },
+  "legacyG": {
+    "ganas": "獲得",
+    "gearscore": "裝備分數"
+  },
+  "legacyH": {
+    "hHMMin": "{h} 小時 {m} 分",
+    "hecho": "完成"
+  },
+  "legacyI": {
+    "instantaneo": "瞬發",
+    "inventario": "背包"
+  },
+  "legacyJ": {
+    "jugar": "開始遊戲"
+  },
+  "legacyL": {
+    "loLlevaWho": "{who} 裝備中"
+  },
+  "legacyM": {
+    "mMin": "{m} 分",
+    "monstruos": "怪物"
+  },
+  "legacyN": {
+    "nVictorias": "{n} 勝",
+    "nadaEquipadoEnEstaRanura": "此欄位未裝備任何物品。",
+    "noCambiaNingunaEstadistica": "素質沒有變化。",
+    "noTienesNadaParaEstaRanura": "你沒有適合此欄位的物品。",
+    "noTienesPuntosKafraSuficientes": "你的卡普拉點數不足。",
+    "nvRecordEnPartida": "最佳本局等級"
+  },
+  "legacyNumber": {
+    "2ndJob": "二轉"
+  },
+  "legacyO": {
+    "ordenar": "排序",
+    "ordenarPorClaseYNivel": "依職業與等級排序"
+  },
+  "legacyP": {
+    "paraEstaRanura": "此欄位",
+    "partidas": "遊玩次數",
+    "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "將滑鼠移到（或點擊）清單中的物品，查看增減的數值。",
+    "pasarCartas": "移動卡片",
+    "pierdes": "失去",
+    "proteger": "保護"
+  },
+  "legacyQ": {
+    "quitar": "卸下",
+    "quitarCartas": "移除所有卡片",
+    "quitarTodasLasCartas": "移除全身卡片"
+  },
+  "legacyR": {
+    "reiniciarEspecializacion": "重置專精",
+    "reiniciarEstadisticas": "重置素質",
+    "renombrar": "改名"
+  },
+  "legacyS": {
+    "seleccionDePersonaje": "角色選擇",
+    "seleccionaUnObjetoParaVerSusEstadisticas": "選擇物品以查看素質。",
+    "siCambiasPor": "若換成",
+    "slotVacioPulsaBCrearBParaHacerUnPersonajeNuevo": "空欄位。按<b>建立</b>來創建新角色。",
+    "soloLoNuevo": "僅限新物品",
+    "soloMiJob": "僅限我的職業",
+    "subirClicDerechoEnSubir10Bajar": "+：提升 · 在 + 上按右鍵：提升 10 · −：降低"
+  },
+  "legacyT": {
+    "tiempoJugado": "遊玩時間",
+    "todo": "全部"
+  },
+  "legacyU": {
+    "unSurvivorsInspiradoEnRagnarokOnline": "仙境傳說風格的生存遊戲"
+  },
+  "legacyV": {
+    "vender": "販賣"
+  },
+  "legacyW": {
+    "wiki": "Wiki"
+  }
+}

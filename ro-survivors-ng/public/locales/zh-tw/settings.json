@@ -1,0 +1,63 @@
+{
+  "legacyA": {
+    "aceptar": "接受",
+    "auto": "自動"
+  },
+  "legacyC": {
+    "calidadDeLosEfectos": "特效品質",
+    "carpetaName": "資料夾：{name}",
+    "copiaDeSeguridadAutomatica": "自動備份"
+  },
+  "legacyD": {
+    "desactivarLaCopiaAutomatica": "停用自動備份"
+  },
+  "legacyE": {
+    "enSafariTocaBCompartirBYLuegoBAnadirAPantallaD": "在 Safari 中點擊<b>分享</b>，再點<b>加入主畫面</b>。遊戲會像 App 一樣全螢幕開啟。",
+    "entendido": "知道了"
+  },
+  "legacyG": {
+    "guardaTuPartidaEnUnaCarpetaDeTuOrdenador": "把存檔備份到電腦上的資料夾"
+  },
+  "legacyI": {
+    "idioma": "語言",
+    "instalar": "安裝"
+  },
+  "legacyM": {
+    "mando": "手把",
+    "mover": "移動"
+  },
+  "legacyN": {
+    "noSePudieronGuardarLosCambios": "無法儲存變更。"
+  },
+  "legacyO": {
+    "opacidadDeLosEfectos": "特效透明度",
+    "opciones": "選項"
+  },
+  "legacyP": {
+    "pausa": "暫停"
+  },
+  "legacyR": {
+    "reactivarLaCopiaAutomatica": "重新啟用自動備份",
+    "resolucion": "解析度"
+  },
+  "legacyS": {
+    "siPierdesLaPartidaUsaImportarPartidaEnLaSelecc": "如果存檔遺失，請用角色選擇畫面的「匯入存檔」選擇備份資料夾中的檔案。",
+    "silenciarTodo": "全部靜音",
+    "skillsYGolpesLosAvisosDeLosJefesYElBotinSiempr": "技能與打擊；頭目警告與掉寶永遠完整顯示",
+    "stickIzquierdo": "左搖桿"
+  },
+  "legacyT": {
+    "tamanoDeLaInterfaz": "介面大小",
+    "teclado": "Teclado",
+    "textosDelJuegoYDeLasVentanas": "遊戲與視窗文字",
+    "topeDeFps": "FPS 上限"
+  },
+  "legacyU": {
+    "ultimaCopiaTime": "最後備份：{time}"
+  },
+  "legacyV": {
+    "valoresPorDefecto": "恢復預設值",
+    "ventanasHudYTextos": "視窗、HUD 與文字",
+    "versionV": "版本 {v}"
+  }
+}

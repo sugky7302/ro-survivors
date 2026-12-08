@@ -1,0 +1,63 @@
+{
+  "legacyA": {
+    "aceptar": "Accept",
+    "auto": "Auto"
+  },
+  "legacyC": {
+    "calidadDeLosEfectos": "Effect quality",
+    "carpetaName": "Folder: {name}",
+    "copiaDeSeguridadAutomatica": "Automatic backup"
+  },
+  "legacyD": {
+    "desactivarLaCopiaAutomatica": "Turn off automatic backup"
+  },
+  "legacyE": {
+    "enSafariTocaBCompartirBYLuegoBAnadirAPantallaD": "In Safari, tap <b>Share</b> and then <b>Add to Home Screen</b>. The game will open full screen, like an app.",
+    "entendido": "Got it"
+  },
+  "legacyG": {
+    "guardaTuPartidaEnUnaCarpetaDeTuOrdenador": "Save your run into a folder on your computer"
+  },
+  "legacyI": {
+    "idioma": "Language",
+    "instalar": "Install"
+  },
+  "legacyM": {
+    "mando": "Controller",
+    "mover": "Move"
+  },
+  "legacyN": {
+    "noSePudieronGuardarLosCambios": "Couldn't save the changes."
+  },
+  "legacyO": {
+    "opacidadDeLosEfectos": "Effect opacity",
+    "opciones": "Options"
+  },
+  "legacyP": {
+    "pausa": "Pause"
+  },
+  "legacyR": {
+    "reactivarLaCopiaAutomatica": "Re-enable automatic backup",
+    "resolucion": "Resolution"
+  },
+  "legacyS": {
+    "siPierdesLaPartidaUsaImportarPartidaEnLaSelecc": "If you lose your save, use “Import save” on the character select screen and pick the file from the backup folder.",
+    "silenciarTodo": "Mute all",
+    "skillsYGolpesLosAvisosDeLosJefesYElBotinSiempr": "Skills and hits; boss warnings and loot always stay fully visible",
+    "stickIzquierdo": "Left stick"
+  },
+  "legacyT": {
+    "tamanoDeLaInterfaz": "Interface size",
+    "teclado": "Teclado",
+    "textosDelJuegoYDeLasVentanas": "Game and window texts",
+    "topeDeFps": "FPS cap"
+  },
+  "legacyU": {
+    "ultimaCopiaTime": "Last backup: {time}"
+  },
+  "legacyV": {
+    "valoresPorDefecto": "Restore defaults",
+    "ventanasHudYTextos": "Windows, HUD and text",
+    "versionV": "Version {v}"
+  }
+}

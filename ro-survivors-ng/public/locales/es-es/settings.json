@@ -1,0 +1,63 @@
+{
+  "legacyA": {
+    "aceptar": "Aceptar",
+    "auto": "Auto"
+  },
+  "legacyC": {
+    "calidadDeLosEfectos": "Calidad de los efectos",
+    "carpetaName": "Carpeta: {name}",
+    "copiaDeSeguridadAutomatica": "Copia de seguridad automática"
+  },
+  "legacyD": {
+    "desactivarLaCopiaAutomatica": "Desactivar la copia automática"
+  },
+  "legacyE": {
+    "enSafariTocaBCompartirBYLuegoBAnadirAPantallaD": "En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.",
+    "entendido": "Entendido"
+  },
+  "legacyG": {
+    "guardaTuPartidaEnUnaCarpetaDeTuOrdenador": "Guarda tu partida en una carpeta de tu ordenador"
+  },
+  "legacyI": {
+    "idioma": "Idioma",
+    "instalar": "Instalar"
+  },
+  "legacyM": {
+    "mando": "Mando",
+    "mover": "Mover"
+  },
+  "legacyN": {
+    "noSePudieronGuardarLosCambios": "No se pudieron guardar los cambios."
+  },
+  "legacyO": {
+    "opacidadDeLosEfectos": "Opacidad de los efectos",
+    "opciones": "Opciones"
+  },
+  "legacyP": {
+    "pausa": "Pausa"
+  },
+  "legacyR": {
+    "reactivarLaCopiaAutomatica": "Reactivar la copia automática",
+    "resolucion": "Resolución"
+  },
+  "legacyS": {
+    "siPierdesLaPartidaUsaImportarPartidaEnLaSelecc": "Si pierdes la partida, usa «Importar partida» en la selección de personaje y elige el archivo de la carpeta de copia.",
+    "silenciarTodo": "Silenciar todo",
+    "skillsYGolpesLosAvisosDeLosJefesYElBotinSiempr": "Skills y golpes; los avisos de los jefes y el botín siempre se ven enteros",
+    "stickIzquierdo": "Stick izquierdo"
+  },
+  "legacyT": {
+    "tamanoDeLaInterfaz": "Tamaño de la interfaz",
+    "teclado": "Teclado",
+    "textosDelJuegoYDeLasVentanas": "Textos del juego y de las ventanas",
+    "topeDeFps": "Tope de FPS"
+  },
+  "legacyU": {
+    "ultimaCopiaTime": "Última copia: {time}"
+  },
+  "legacyV": {
+    "valoresPorDefecto": "Valores por defecto",
+    "ventanasHudYTextos": "Ventanas, HUD y textos",
+    "versionV": "Versión {v}"
+  }
+}

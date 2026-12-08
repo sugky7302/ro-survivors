@@ -1,0 +1,383 @@
+{
+  "4001": {
+    "name": "Carta Poring"
+  },
+  "4002": {
+    "name": "Carta Fabre"
+  },
+  "4003": {
+    "name": "Carta Pupa"
+  },
+  "4004": {
+    "name": "Carta Drops"
+  },
+  "4006": {
+    "name": "Carta Lunático"
+  },
+  "4007": {
+    "name": "Carta Ovo de PecoPeco"
+  },
+  "4008": {
+    "name": "Carta Picky"
+  },
+  "4009": {
+    "name": "Carta Chonchon"
+  },
+  "4010": {
+    "name": "Carta Salgueiro"
+  },
+  "4012": {
+    "name": "Carta Ovo de Besouro-Ladrão"
+  },
+  "4014": {
+    "name": "Carta Sapo de Rodda"
+  },
+  "4015": {
+    "name": "Carta Condor"
+  },
+  "4016": {
+    "name": "Carta Besouro-Ladrão"
+  },
+  "4017": {
+    "name": "Carta Bebê Selvagem"
+  },
+  "4019": {
+    "name": "Carta Zangão"
+  },
+  "4020": {
+    "name": "Carta Familiar"
+  },
+  "4021": {
+    "name": "Carta Rocker"
+  },
+  "4022": {
+    "name": "Carta Esporo"
+  },
+  "4023": {
+    "name": "Carta Filhote de Lobo do Deserto"
+  },
+  "4024": {
+    "name": "Carta Plankton"
+  },
+  "4025": {
+    "name": "Carta Esqueleto"
+  },
+  "4026": {
+    "name": "Carta Besouro-Ladrão Fêmea"
+  },
+  "4027": {
+    "name": "Carta Kukre"
+  },
+  "4028": {
+    "name": "Carta Tarou"
+  },
+  "4029": {
+    "name": "Carta Lobo"
+  },
+  "4030": {
+    "name": "Carta Mandrágora"
+  },
+  "4033": {
+    "name": "Carta Poporing"
+  },
+  "4034": {
+    "name": "Carta Rabo-de-Verme"
+  },
+  "4035": {
+    "name": "Carta Hidra"
+  },
+  "4037": {
+    "name": "Carta Jiboia"
+  },
+  "4038": {
+    "name": "Carta Zumbi"
+  },
+  "4040": {
+    "name": "Carta Creamy"
+  },
+  "4041": {
+    "name": "Carta Coco"
+  },
+  "4044": {
+    "name": "Carta Fumacento"
+  },
+  "4047": {
+    "name": "Carta Ghostring"
+  },
+  "4048": {
+    "name": "Carta Esporo Venenoso"
+  },
+  "4049": {
+    "name": "Carta Vadon"
+  },
+  "4052": {
+    "name": "Carta Salgueiro Ancião"
+  },
+  "4054": {
+    "name": "Carta Angeling"
+  },
+  "4055": {
+    "name": "Carta Marina"
+  },
+  "4060": {
+    "name": "Carta Goblin"
+  },
+  "4061": {
+    "name": "Carta Cornutus"
+  },
+  "4066": {
+    "name": "Carta Guerreiro Orc"
+  },
+  "4069": {
+    "name": "Carta Drainliar"
+  },
+  "4071": {
+    "name": "Carta Orc Zumbi"
+  },
+  "4073": {
+    "name": "Carta Esqueleto Pirata"
+  },
+  "4074": {
+    "name": "Carta Pé-Grande"
+  },
+  "4075": {
+    "name": "Carta Argos"
+  },
+  "4077": {
+    "name": "Carta Fen"
+  },
+  "4080": {
+    "name": "Carta Flora"
+  },
+  "4084": {
+    "name": "Carta Esfera Marinha"
+  },
+  "4085": {
+    "name": "Carta Orc Esqueleto"
+  },
+  "4086": {
+    "name": "Carta Esqueleto Soldado"
+  },
+  "4089": {
+    "name": "Carta Peixe-Espada"
+  },
+  "4090": {
+    "name": "Carta Munak"
+  },
+  "4091": {
+    "name": "Carta Kobold"
+  },
+  "4093": {
+    "name": "Carta Obeaune"
+  },
+  "4094": {
+    "name": "Carta Esqueleto Arqueiro"
+  },
+  "4095": {
+    "name": "Carta Marse"
+  },
+  "4098": {
+    "name": "Carta Dokebi"
+  },
+  "4100": {
+    "name": "Carta Sohee"
+  },
+  "4102": {
+    "name": "Carta Sussurro"
+  },
+  "4103": {
+    "name": "Carta Horong"
+  },
+  "4111": {
+    "name": "Carta Strouf"
+  },
+  "4114": {
+    "name": "Carta Argiope"
+  },
+  "4116": {
+    "name": "Carta Ísis"
+  },
+  "4118": {
+    "name": "Carta Petite Terrestre"
+  },
+  "4120": {
+    "name": "Carta Petite Celeste"
+  },
+  "4123": {
+    "name": "Carta Eddga"
+  },
+  "4125": {
+    "name": "Carta Deviace"
+  },
+  "4126": {
+    "name": "Carta Minorous"
+  },
+  "4128": {
+    "name": "Carta Besouro-Ladrão Dourado"
+  },
+  "4131": {
+    "name": "Carta Flor do Luar"
+  },
+  "4137": {
+    "name": "Carta Drake"
+  },
+  "4143": {
+    "name": "Carta Orc Herói"
+  },
+  "4144": {
+    "name": "Carta Osíris"
+  },
+  "4147": {
+    "name": "Carta Bafomé"
+  },
+  "4155": {
+    "name": "Carta Líder Goblin"
+  },
+  "4156": {
+    "name": "Carta Goblin Steamrider"
+  },
+  "4157": {
+    "name": "Carta Goblin Arqueiro"
+  },
+  "4159": {
+    "name": "Carta Nove Caudas"
+  },
+  "4172": {
+    "name": "The Paper Card"
+  },
+  "4174": {
+    "name": "Carta Deviling"
+  },
+  "4178": {
+    "name": "Carta Lavadeira"
+  },
+  "4179": {
+    "name": "Carta Libélula"
+  },
+  "4183": {
+    "name": "Carta Lobo Errante"
+  },
+  "4188": {
+    "name": "Carta Leib Olmai"
+  },
+  "4195": {
+    "name": "Leaf Cat Card"
+  },
+  "4197": {
+    "name": "Carta Mastering"
+  },
+  "4199": {
+    "name": "Carta Tritão"
+  },
+  "4210": {
+    "name": "Wanderer Card"
+  },
+  "4211": {
+    "name": "Carta Vocal"
+  },
+  "4212": {
+    "name": "Carta Bongun"
+  },
+  "4217": {
+    "name": "Enchanted Peach Tree Card"
+  },
+  "4221": {
+    "name": "Carta Esqueleto General"
+  },
+  "4225": {
+    "name": "Stone Shooter Card"
+  },
+  "4227": {
+    "name": "Spring Rabbit Card"
+  },
+  "4239": {
+    "name": "Iron Fist Card"
+  },
+  "4259": {
+    "name": "Wooden Golem Card"
+  },
+  "4266": {
+    "name": "Carta Eclipse"
+  },
+  "4283": {
+    "name": "Carta Guardião da Floresta"
+  },
+  "4287": {
+    "name": "Kapha Card"
+  },
+  "4290": {
+    "name": "Carta Gato de Nove Caudas"
+  },
+  "4291": {
+    "name": "Carta Líder Kobold"
+  },
+  "4292": {
+    "name": "Carta Kobold Arqueiro"
+  },
+  "4296": {
+    "name": "Carta Cãibra"
+  },
+  "4306": {
+    "name": "Carta Sapo-Cururu"
+  },
+  "4314": {
+    "name": "Carta Penomena"
+  },
+  "4318": {
+    "name": "Carta Cavaleiro da Tempestade"
+  },
+  "4324": {
+    "name": "Carta Hatii"
+  },
+  "4328": {
+    "name": "Carta Yao Jun"
+  },
+  "4330": {
+    "name": "Dark Snake Lord Card"
+  },
+  "4340": {
+    "name": "Carta Ursinho"
+  },
+  "4372": {
+    "name": "White Lady Card"
+  },
+  "4375": {
+    "name": "Carta Orc Bebê"
+  },
+  "4524": {
+    "name": "Carta Dramoh Rei"
+  },
+  "4525": {
+    "name": "Carta Kraken"
+  },
+  "94147": {
+    "name": "Baphomet Card [Prize]"
+  },
+  "94148": {
+    "name": "Baphomet Card [Prize · Expired]"
+  },
+  "95061": {
+    "name": "Goblin Card I"
+  },
+  "95062": {
+    "name": "Goblin Card II"
+  },
+  "95063": {
+    "name": "Goblin Card III"
+  },
+  "95064": {
+    "name": "Goblin Card IV"
+  },
+  "95065": {
+    "name": "Goblin Card V"
+  },
+  "95092": {
+    "name": "Kobold Card II"
+  },
+  "95093": {
+    "name": "Kobold Card III"
+  },
+  "300297": {
+    "name": "Carta Rei Goblin"
+  }
+}

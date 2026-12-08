@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, type CharacterV1 } from '@entities/character';
 import { PET_CATALOG, PET_STORAGE_KEY, petSignature } from '@entities/pet';
@@ -8,6 +8,17 @@ import { AssetManifestService, type AssetManifest } from '@shared/lib/assets';
 import { supportedLocales, TranslateService } from '@shared/lib/i18n';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { PetKeeperComponent } from './petkeeper.component';
+import englishPet from '../../../../public/locales/en-us/pet.json';
+import japanesePet from '../../../../public/locales/ja-jp/pet.json';
+import portuguesePet from '../../../../public/locales/pt-br/pet.json';
+import spanishPet from '../../../../public/locales/es-es/pet.json';
+import chinesePet from '../../../../public/locales/zh-tw/pet.json';
+
+const petFiles = new Map<string, unknown>([
+  ['locales/en-us/pet.json', englishPet], ['locales/es-es/pet.json', spanishPet],
+  ['locales/ja-jp/pet.json', japanesePet], ['locales/pt-br/pet.json', portuguesePet],
+  ['locales/zh-tw/pet.json', chinesePet],
+]);
 
 const hero: CharacterV1 = {
   id: 'pk-hero',
@@ -33,6 +44,7 @@ const fakeManifest = {
 
 /** 開啟使用繁體中文與獨立存檔的寵物管理員。 */
 async function showPetKeeper(storage: ReturnType<typeof createBrowserStorage>) {
+  vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve(Response.json(petFiles.get(url) ?? {}))));
   TestBed.configureTestingModule({
     providers: [
       { provide: LOCAL_STORAGE_PORT, useValue: storage },
@@ -48,14 +60,17 @@ async function showPetKeeper(storage: ReturnType<typeof createBrowserStorage>) {
     ],
   });
   const i18n = TestBed.inject(TranslateService);
-  await i18n.setLocale('zh-TW');
+  await i18n.preloadDomains(['pet']);
   const fixture = TestBed.createComponent(PetKeeperComponent);
   fixture.detectChanges();
   return fixture;
 
 }
 
-afterEach(() => sessionStorage.clear());
+afterEach(() => {
+  sessionStorage.clear();
+  vi.unstubAllGlobals();
+});
 
 describe('PetKeeperComponent', () => {
   it('zh-TW 下以名稱字典翻譯寵物配件，未擁有寵物顯示「未解鎖」而非購買按鈕', async () => {
@@ -102,7 +117,7 @@ describe('PetKeeperComponent', () => {
       ...[
         'title', 'categories', 'section.gather', 'section.preference', 'section.signature', 'damage',
         'zeny', 'rank', 'max', 'plus', 'minus', 'reset', 'refund', 'needPet', 'prerequisite', 'exclusive',
-        'dependent', 'needZeny', 'saved', ...effects, ...shared.flatMap((id) => [id, `${id}.desc`]),
+        'dependent', 'needZeny', 'saved', ...effects, ...shared.flatMap((id) => [`${id}.name`, `${id}.desc`]),
       ].map((key) => `pet.training.${key}`),
       ...signatures,
     ];

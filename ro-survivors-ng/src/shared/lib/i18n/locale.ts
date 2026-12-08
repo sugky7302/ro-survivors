@@ -10,10 +10,28 @@ export const localeOptions = [
 export type Locale = (typeof localeOptions)[number]['id'];
 export const supportedLocales: readonly Locale[] = localeOptions.map(({ id }) => id);
 
+/** 傳回設定與介面目前支援的語系 ID。 */
 export function isLocale(value: unknown): value is Locale {
   return localeOptions.some(({ id }) => id === value);
 }
 
+export const DEFAULT_LOCALE: Locale = 'zh-TW';
+
+/** 依既有 ID 或語系目錄名稱換回介面與存檔使用的 ID。 */
+export function resolveLocale(value: unknown): Locale | undefined {
+  if (isLocale(value)) return value;
+  if (typeof value !== 'string') return undefined;
+  switch (value.toLowerCase()) {
+    case 'es-es': return 'es';
+    case 'en-us': return 'en';
+    case 'zh-tw': return 'zh-TW';
+    case 'pt-br': return 'pt-BR';
+    case 'ja-jp': return 'ja';
+    default: return undefined;
+  }
+}
+
+/** 將瀏覽器語言轉成支援的語系 ID。 */
 export function detectLocale(language = ''): Locale {
   const code = language.toLowerCase();
   if (code.startsWith('es')) return 'es';

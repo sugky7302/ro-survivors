@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { checkDataLocalization } from './check-data-localization.mjs';
 import { checkOfflineApi } from './check-offline-api.mjs';
+import { checkI18nKeys } from './check-i18n-keys.mjs';
 import { checkUiText } from './check-ui-text.mjs';
 
 const LAYERS = ['shared', 'entities', 'features', 'widgets', 'pages', 'app'];
@@ -215,6 +216,11 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
         }
         if (uiText.diagnostics.length) process.exitCode = 1;
         else console.log(`介面文字檢查通過：${uiText.inspected} 個來源檔案。`);
+        const keyCheck = checkI18nKeys(projectRoot);
+        for (const { file, message } of keyCheck.warnings) console.warn(`${file}：${message}`);
+        for (const { file, message } of keyCheck.errors) console.error(`${file}：${message}`);
+        if (keyCheck.errors.length) process.exitCode = 1;
+        else console.log(`翻譯 key 檢查通過：${keyCheck.count} 個 key。`);
     } catch (error) {
         console.error(`架構邊界檢查無法完成：${error.message}`);
         process.exitCode = 1;

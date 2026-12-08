@@ -1,0 +1,86 @@
+{
+  "legacyB": {
+    "build": "Build"
+  },
+  "legacyC": {
+    "cambiar1231": "Cambiar 1× → 2× → 3× → 1×",
+    "cargando": "Cargando…",
+    "carta": "Carta",
+    "continuar": "Continuar"
+  },
+  "legacyD": {
+    "demo": "Demo",
+    "despejado": "Despejado"
+  },
+  "legacyE": {
+    "equipoInicial": "equipo inicial",
+    "equipoStatsTalentosYSkillsConLosQueEntro": "Equipo, stats, talentos y skills con los que entró",
+    "expBase": "EXP base",
+    "expDeJob": "EXP de job",
+    "experiencia": "Experiencia"
+  },
+  "legacyH": {
+    "huevoDePet": "Huevo de pet"
+  },
+  "legacyI": {
+    "irAEsteMomento": "Ir a este momento"
+  },
+  "legacyJ": {
+    "jefes": "Jefes",
+    "jobN": "Job {n}"
+  },
+  "legacyM": {
+    "mejorCombo": "Mejor combo",
+    "mejorasDeLaTorre": "Mejoras de la torre"
+  },
+  "legacyN": {
+    "nALaVez": "{n} a la vez",
+    "nHuecosParaCartasLibres": "{n} huecos para cartas libres",
+    "nPuntosDeEstado": "+{n} puntos de estado",
+    "naceAlAcabarLaPartidaLlevaloDesdeLaPestanaPets": "Nace al acabar la partida. Llévalo desde la pestaña Pets del personaje.",
+    "nvEnPartida": "Nv en partida"
+  },
+  "legacyO": {
+    "opcionesDeCombate": "Opciones de combate"
+  },
+  "legacyP": {
+    "partida": "Partida",
+    "piso": "Piso",
+    "pisoN": "Piso {n}",
+    "pisosSuperados": "Pisos superados",
+    "porPisos": "Por pisos",
+    "puedeSoltar": "Puede soltar",
+    "puntosDeLaTorre": "Puntos de la torre",
+    "puntosLibres": "Puntos libres",
+    "puntuacion": "Puntuación"
+  },
+  "legacyR": {
+    "raro": "raro",
+    "refinadoNM": "Refinado +{n}: ×{m}",
+    "reproducirOPausarEspacio": "Reproducir o pausar (Espacio)"
+  },
+  "legacyS": {
+    "seEncajaEn": "Se encaja en",
+    "seguirEnElPisoN": "Seguir en el piso {n}",
+    "skillsDeLaTorre": "Skills de la torre",
+    "stats": "Stats",
+    "subesABaseLvLv": "¡Subes a Base Lv {lv}!",
+    "subesAJobLvLv": "¡Subes a Job Lv {lv}!"
+  },
+  "legacyT": {
+    "talentos": "Talentos",
+    "terminarLaPartida": "Terminar la partida",
+    "tiempo": "Tiempo",
+    "tinteDesbloqueadoName": "Tinte desbloqueado: {name}",
+    "tinteShadowDesbloqueado": "Tinte Shadow desbloqueado."
+  },
+  "legacyU": {
+    "unaHordaTeRodea": "¡Una horda te rodea!"
+  },
+  "legacyV": {
+    "velocidadN": "Velocidad {n}×",
+    "venenos": "Venenos",
+    "volverAProntera": "Volver a Prontera",
+    "volverAlPersonaje": "Volver al personaje"
+  }
+}

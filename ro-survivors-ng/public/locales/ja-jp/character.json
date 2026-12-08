@@ -1,0 +1,109 @@
+{
+  "legacyA": {
+    "ampliado": "拡張",
+    "anadirCartas": "カードを挿す"
+  },
+  "legacyB": {
+    "borrar": "削除",
+    "borrarAWhoSePerderanSusRecordsYSuEquipoInicial": "{who}を削除しますか？ 記録と初期装備が失われます。",
+    "borrarPersonaje": "キャラクター削除"
+  },
+  "legacyC": {
+    "cambiarEquipo": "装備変更",
+    "clicAnadirPuntoClicDerechoQuitar": "クリック：ポイント追加 · 右クリック：削除",
+    "clicParaGirar": "クリックで回転",
+    "comparacion": "比較"
+  },
+  "legacyD": {
+    "deDano": "ダメージ",
+    "deEnfriamiento": "クールタイム",
+    "dejarlas": "そのままにする"
+  },
+  "legacyE": {
+    "eligeElHuecoNuevoDeWhoSiEstaOcupadoLosDosPerso": "{who} の新しい枠を選んでください。使用中の枠なら、2人の位置が入れ替わります。",
+    "enPartida": "ラン中",
+    "encajarCartas": "カードを挿す",
+    "equipado": "装備中",
+    "equipar": "装備",
+    "equipo": "装備",
+    "escala": "倍率",
+    "estado": "ステータス"
+  },
+  "legacyG": {
+    "ganas": "得るもの",
+    "gearscore": "ギアスコア"
+  },
+  "legacyH": {
+    "hHMMin": "{h}時間{m}分",
+    "hecho": "完了"
+  },
+  "legacyI": {
+    "instantaneo": "無詠唱",
+    "inventario": "インベントリ"
+  },
+  "legacyJ": {
+    "jugar": "プレイ"
+  },
+  "legacyL": {
+    "loLlevaWho": "{who}が装備中"
+  },
+  "legacyM": {
+    "mMin": "{m}分",
+    "monstruos": "モンスター"
+  },
+  "legacyN": {
+    "nVictorias": "{n}勝",
+    "nadaEquipadoEnEstaRanura": "このスロットには何も装備していません。",
+    "noCambiaNingunaEstadistica": "ステータスの変化はありません。",
+    "noTienesNadaParaEstaRanura": "このスロットに装備できるものがありません。",
+    "noTienesPuntosKafraSuficientes": "カプラポイントが足りません。",
+    "nvRecordEnPartida": "ラン最高Lv"
+  },
+  "legacyNumber": {
+    "2ndJob": "2次職"
+  },
+  "legacyO": {
+    "ordenar": "並び替え",
+    "ordenarPorClaseYNivel": "職業とレベルで並べ替え"
+  },
+  "legacyP": {
+    "paraEstaRanura": "このスロット用",
+    "partidas": "ラン数",
+    "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "リストのアイテムにカーソルを合わせる（またはタップする）と、増減が確認できます。",
+    "pasarCartas": "カードを移す",
+    "pierdes": "失うもの",
+    "proteger": "保護"
+  },
+  "legacyQ": {
+    "quitar": "外す",
+    "quitarCartas": "カードを全部外す",
+    "quitarTodasLasCartas": "全装備のカードを外す"
+  },
+  "legacyR": {
+    "reiniciarEspecializacion": "専門化リセット",
+    "reiniciarEstadisticas": "ステータスリセット",
+    "renombrar": "名前変更"
+  },
+  "legacyS": {
+    "seleccionDePersonaje": "キャラクター選択",
+    "seleccionaUnObjetoParaVerSusEstadisticas": "アイテムを選択するとステータスが表示されます。",
+    "siCambiasPor": "交換すると",
+    "slotVacioPulsaBCrearBParaHacerUnPersonajeNuevo": "空きスロット。<b>作成</b>を押して新しいキャラクターを作りましょう。",
+    "soloLoNuevo": "新着のみ",
+    "soloMiJob": "自分の職業のみ",
+    "subirClicDerechoEnSubir10Bajar": "+：上げる · +を右クリック：10上げる · −：下げる"
+  },
+  "legacyT": {
+    "tiempoJugado": "プレイ時間",
+    "todo": "すべて"
+  },
+  "legacyU": {
+    "unSurvivorsInspiradoEnRagnarokOnline": "ラグナロクオンラインに着想を得たサバイバーズゲーム"
+  },
+  "legacyV": {
+    "vender": "売る"
+  },
+  "legacyW": {
+    "wiki": "ウィキ"
+  }
+}

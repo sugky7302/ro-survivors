@@ -1,0 +1,4523 @@
+{
+  "acolyte0Angelus": {
+    "name": "Angelus"
+  },
+  "acolyte0AquaArea": {
+    "name": "Wide Puddle"
+  },
+  "acolyte0AquaDmg": {
+    "name": "Holy Water"
+  },
+  "acolyte0AquaHeal": {
+    "name": "Living Water"
+  },
+  "acolyte0AquaSlow": {
+    "name": "Holy Puddle"
+  },
+  "acolyte0Assumptio": {
+    "name": "Assumptio"
+  },
+  "acolyte0Basilica": {
+    "name": "Basilica"
+  },
+  "acolyte0BlessDur": {
+    "name": "Lasting Blessing"
+  },
+  "acolyte0BlessHaste": {
+    "name": "Shared Blessing"
+  },
+  "acolyte0DivineProtection": {
+    "name": "Divine Protection"
+  },
+  "acolyte0Fountain": {
+    "name": "Fountain of Life"
+  },
+  "acolyte0GraceDmg": {
+    "name": "Overflowing Grace"
+  },
+  "acolyte0HealArea": {
+    "name": "Wide Pulse"
+  },
+  "acolyte0HealCd": {
+    "name": "Quick Heal"
+  },
+  "acolyte0HealDmg": {
+    "name": "Divine Healing"
+  },
+  "acolyte0ManaRecharge": {
+    "name": "Mana Recharge"
+  },
+  "acolyte0Meditatio": {
+    "name": "Meditatio"
+  },
+  "acolyte1Condemn": {
+    "name": "Condemnation"
+  },
+  "acolyte1CrucisArea": {
+    "name": "Wide Cross"
+  },
+  "acolyte1CrucisDmg": {
+    "name": "Burning Cross"
+  },
+  "acolyte1CrucisDur": {
+    "name": "Consecrated Ground"
+  },
+  "acolyte1DecagiArea": {
+    "name": "Divine Slowness"
+  },
+  "acolyte1DemonBane": {
+    "name": "Demon Bane"
+  },
+  "acolyte1DivineJudgement": {
+    "name": "Divine Judgment"
+  },
+  "acolyte1Faith": {
+    "name": "Faith"
+  },
+  "acolyte1HolyCd": {
+    "name": "Quick Prayer"
+  },
+  "acolyte1HolyCount": {
+    "name": "Double Light"
+  },
+  "acolyte1HolyDmg": {
+    "name": "Blinding Light"
+  },
+  "acolyte1Judgement": {
+    "name": "Judgment"
+  },
+  "acolyte1LexAeterna": {
+    "name": "Lex Aeterna"
+  },
+  "acolyte1LexDivina": {
+    "name": "Lex Divina"
+  },
+  "acolyte1Purify": {
+    "name": "Purification"
+  },
+  "acolyte1Sin": {
+    "name": "Weight of Sin"
+  },
+  "acolyte1Suffragium": {
+    "name": "Suffragium"
+  },
+  "acolyte1Zeal": {
+    "name": "Zeal"
+  },
+  "acolyte2BlessProc": {
+    "name": "Fleeting Blessing"
+  },
+  "acolyte2BlessedHand": {
+    "name": "Blessed Hand"
+  },
+  "acolyte2FaithPower": {
+    "name": "Strength of Faith"
+  },
+  "acolyte2Fervor": {
+    "name": "Fervor"
+  },
+  "acolyte2HolyRhythm": {
+    "name": "Holy Rhythm"
+  },
+  "acolyte2HolySweep": {
+    "name": "Holy Sweep"
+  },
+  "acolyte2IncreaseAgi": {
+    "name": "Increase AGI"
+  },
+  "acolyte2Investigate": {
+    "name": "Investigate"
+  },
+  "acolyte2IronHand": {
+    "name": "Iron Hand"
+  },
+  "acolyte2LightStrike": {
+    "name": "Sentinel Orbs"
+  },
+  "acolyte2MaceMastery": {
+    "name": "Mace Mastery"
+  },
+  "acolyte2RuwachCd": {
+    "name": "Swift Orbs"
+  },
+  "acolyte2RuwachCount": {
+    "name": "More Orbs"
+  },
+  "acolyte2RuwachDmg": {
+    "name": "Burning Orbs"
+  },
+  "acolyte2SmiteCd": {
+    "name": "Sure Punishment"
+  },
+  "acolyte2SmiteDmg": {
+    "name": "Mace Blow"
+  },
+  "acolyte2TripleAttack": {
+    "name": "Triple Attack"
+  },
+  "alchemist0P0": {
+    "name": "Laboratory"
+  },
+  "alchemist0P1": {
+    "name": "Rubber Gloves"
+  },
+  "alchemist0P2": {
+    "name": "Formula"
+  },
+  "alchemist0P3": {
+    "name": "Alchemy"
+  },
+  "alchemist0P4": {
+    "name": "Explosives"
+  },
+  "alchemist0P5": {
+    "name": "Volatile Mix"
+  },
+  "alchemist0P6": {
+    "name": "Lab Coat"
+  },
+  "alchemist0S1": {
+    "name": "Acid Terror"
+  },
+  "alchemist0S1a1": {
+    "name": "Two Flasks"
+  },
+  "alchemist0S1a2": {
+    "name": "Acid Splash"
+  },
+  "alchemist0S1a3": {
+    "name": "Quick Flask"
+  },
+  "alchemist0S1af": {
+    "name": "Chain Reaction"
+  },
+  "alchemist0S1b1": {
+    "name": "Concentrated Acid"
+  },
+  "alchemist0S1b2": {
+    "name": "Corrosion"
+  },
+  "alchemist0S1b3": {
+    "name": "Chemical Burn"
+  },
+  "alchemist0S1bf": {
+    "name": "Acid Bomb"
+  },
+  "alchemist0S2": {
+    "name": "Demonstration"
+  },
+  "alchemist0S2a1": {
+    "name": "Burning Puddle"
+  },
+  "alchemist0S2a2": {
+    "name": "Slow Burn"
+  },
+  "alchemist0S2a3": {
+    "name": "Tar"
+  },
+  "alchemist0S2af": {
+    "name": "Eternal Fire"
+  },
+  "alchemist0S2b1": {
+    "name": "Chemical Fire"
+  },
+  "alchemist0S2b2": {
+    "name": "Quick Bottle"
+  },
+  "alchemist0S2b3": {
+    "name": "Chemical Flare"
+  },
+  "alchemist0S2bf": {
+    "name": "Reflex Bottle"
+  },
+  "alchemist1P0": {
+    "name": "Biotechnology"
+  },
+  "alchemist1P1": {
+    "name": "Creation"
+  },
+  "alchemist1P2": {
+    "name": "Bond"
+  },
+  "alchemist1P3": {
+    "name": "Cultivation"
+  },
+  "alchemist1P4": {
+    "name": "Research"
+  },
+  "alchemist1P5": {
+    "name": "Firm Roots"
+  },
+  "alchemist1P6": {
+    "name": "Genetics"
+  },
+  "alchemist1S1": {
+    "name": "Call Homunculus"
+  },
+  "alchemist1S1a1": {
+    "name": "Lasting Bond"
+  },
+  "alchemist1S1a2": {
+    "name": "Training"
+  },
+  "alchemist1S1a3": {
+    "name": "Second Homunculus"
+  },
+  "alchemist1S1af": {
+    "name": "Eternal Bond"
+  },
+  "alchemist1S1b1": {
+    "name": "Fierce Homunculus"
+  },
+  "alchemist1S1b2": {
+    "name": "Homunculus Claws"
+  },
+  "alchemist1S1b3": {
+    "name": "Homunculus Ram"
+  },
+  "alchemist1S1bf": {
+    "name": "Homunculus S"
+  },
+  "alchemist1S2": {
+    "name": "Summon Flora"
+  },
+  "alchemist1S2a1": {
+    "name": "Garden"
+  },
+  "alchemist1S2a2": {
+    "name": "Vines"
+  },
+  "alchemist1S2a3": {
+    "name": "Long Roots"
+  },
+  "alchemist1S2af": {
+    "name": "Carnivorous Garden"
+  },
+  "alchemist1S2b1": {
+    "name": "Voracious Roots"
+  },
+  "alchemist1S2b2": {
+    "name": "Pollen"
+  },
+  "alchemist1S2b3": {
+    "name": "Acid Sap"
+  },
+  "alchemist1S2bf": {
+    "name": "Vital Roots"
+  },
+  "alchemist2P0": {
+    "name": "Pharmacy"
+  },
+  "alchemist2P1": {
+    "name": "Tolerance"
+  },
+  "alchemist2P2": {
+    "name": "Elixir"
+  },
+  "alchemist2P3": {
+    "name": "Distillate"
+  },
+  "alchemist2P4": {
+    "name": "Resilience"
+  },
+  "alchemist2P5": {
+    "name": "Twilight Alchemy"
+  },
+  "alchemist2P6": {
+    "name": "Universal Antidote"
+  },
+  "alchemist2S1": {
+    "name": "Potion Pitcher"
+  },
+  "alchemist2S1a1": {
+    "name": "Concentrated Potion"
+  },
+  "alchemist2S1a2": {
+    "name": "Steady Hand"
+  },
+  "alchemist2S1a3": {
+    "name": "Lasting Effect"
+  },
+  "alchemist2S1af": {
+    "name": "First Aid Kit"
+  },
+  "alchemist2S1b1": {
+    "name": "Bursting Flask"
+  },
+  "alchemist2S1b2": {
+    "name": "Fury Potion"
+  },
+  "alchemist2S1b3": {
+    "name": "Agility Potion"
+  },
+  "alchemist2S1bf": {
+    "name": "Berserk Potion"
+  },
+  "alchemist2S2": {
+    "name": "Chemical Protection"
+  },
+  "alchemist2S2a1": {
+    "name": "Thick Coating"
+  },
+  "alchemist2S2a2": {
+    "name": "Reinforced Coating"
+  },
+  "alchemist2S2a3": {
+    "name": "Quick Coat"
+  },
+  "alchemist2S2af": {
+    "name": "Full Chemical Protection"
+  },
+  "alchemist2S2b1": {
+    "name": "Thorny Coating"
+  },
+  "alchemist2S2b2": {
+    "name": "Offensive Coat"
+  },
+  "alchemist2S2b3": {
+    "name": "Light Coat"
+  },
+  "alchemist2S2bf": {
+    "name": "Constant Protection"
+  },
+  "archer0BowMastery": {
+    "name": "Bow Mastery"
+  },
+  "archer0CoveringFire": {
+    "name": "Covering Fire"
+  },
+  "archer0DsCd": {
+    "name": "Quick Draw"
+  },
+  "archer0DsCount": {
+    "name": "Extended Salvo"
+  },
+  "archer0DsDmg": {
+    "name": "Sharpened Arrows"
+  },
+  "archer0DsRamp": {
+    "name": "Marked Prey"
+  },
+  "archer0Hunter": {
+    "name": "Hunter's Instinct"
+  },
+  "archer0Kiting": {
+    "name": "Archer's Stride"
+  },
+  "archer0OwlsEye": {
+    "name": "Owl's Eye"
+  },
+  "archer0Piercing": {
+    "name": "Piercing Arrow"
+  },
+  "archer0RetreatCd": {
+    "name": "Quick Retreat"
+  },
+  "archer0Serrated": {
+    "name": "Serrated Tips"
+  },
+  "archer0StrafeStorm": {
+    "name": "Salvo Storm"
+  },
+  "archer0TwinArrows": {
+    "name": "Twin Arrows"
+  },
+  "archer0VulturesEye": {
+    "name": "Vulture's Eye"
+  },
+  "archer0WeakPoint": {
+    "name": "Weak Spot"
+  },
+  "archer1ArcaneDmg": {
+    "name": "Arcane Shot Mastery"
+  },
+  "archer1ArcaneSurge": {
+    "name": "Arcane Flurry"
+  },
+  "archer1ArcaneTwin": {
+    "name": "Double Shot"
+  },
+  "archer1Convergence": {
+    "name": "Elemental Convergence"
+  },
+  "archer1ElementalFocus": {
+    "name": "Elemental Focus"
+  },
+  "archer1Embers": {
+    "name": "Embers"
+  },
+  "archer1FireArea": {
+    "name": "Spreading Fire"
+  },
+  "archer1FireTargets": {
+    "name": "Fire Arrows"
+  },
+  "archer1Flow": {
+    "name": "Arcane Flow"
+  },
+  "archer1Gravity": {
+    "name": "Gravity"
+  },
+  "archer1Haste": {
+    "name": "Agile Mind"
+  },
+  "archer1Insight": {
+    "name": "Insight"
+  },
+  "archer1LiveFlame": {
+    "name": "Living Flame"
+  },
+  "archer1PulseArea": {
+    "name": "Wide Pulse"
+  },
+  "archer1Reach": {
+    "name": "Arcane Reach"
+  },
+  "archer2ArrowCrafting": {
+    "name": "Arrow Crafting"
+  },
+  "archer2Camouflage": {
+    "name": "Camouflage"
+  },
+  "archer2Field": {
+    "name": "Firing Range"
+  },
+  "archer2ImproveConcentration": {
+    "name": "Lasting Concentration"
+  },
+  "archer2MarkPrey": {
+    "name": "Mark Prey"
+  },
+  "archer2MoreArrows": {
+    "name": "More Arrows"
+  },
+  "archer2RainDmg": {
+    "name": "Deadly Rain"
+  },
+  "archer2RepelCd": {
+    "name": "Quick Reload"
+  },
+  "archer2RepelDmg": {
+    "name": "Charged Arrow"
+  },
+  "archer2RepelWide": {
+    "name": "Stunning Bolt"
+  },
+  "archer2ShowerDmg": {
+    "name": "Lethal Fan"
+  },
+  "archer2ShowerVolley": {
+    "name": "Extra Volley"
+  },
+  "archer2SiegeRain": {
+    "name": "Total Siege"
+  },
+  "archer2SiegeStance": {
+    "name": "Siege Stance"
+  },
+  "archer2Weighted": {
+    "name": "Weighted Arrows"
+  },
+  "assassin0P0": {
+    "name": "Katar Mastery"
+  },
+  "assassin0P1": {
+    "name": "Left Hand"
+  },
+  "assassin0P2": {
+    "name": "Double Edge"
+  },
+  "assassin0P3": {
+    "name": "Feline Agility"
+  },
+  "assassin0P4": {
+    "name": "Deadly Blow"
+  },
+  "assassin0P5": {
+    "name": "Killer"
+  },
+  "assassin0P6": {
+    "name": "Assassin's Cold Blood"
+  },
+  "assassin0S1": {
+    "name": "Sonic Blow"
+  },
+  "assassin0S1a1": {
+    "name": "Double Sonic Blow"
+  },
+  "assassin0S1a2": {
+    "name": "Sonic Acceleration"
+  },
+  "assassin0S1a3": {
+    "name": "Stab"
+  },
+  "assassin0S1af": {
+    "name": "Reflex Sonic"
+  },
+  "assassin0S1b1": {
+    "name": "Sonic Edge"
+  },
+  "assassin0S1b2": {
+    "name": "Sonic Stun"
+  },
+  "assassin0S1b3": {
+    "name": "Weak Spot"
+  },
+  "assassin0S1bf": {
+    "name": "Lethal Blow"
+  },
+  "assassin0S2": {
+    "name": "Grimtooth"
+  },
+  "assassin0S2a1": {
+    "name": "Long Reach"
+  },
+  "assassin0S2a2": {
+    "name": "Rend"
+  },
+  "assassin0S2a3": {
+    "name": "Quick Fang"
+  },
+  "assassin0S2af": {
+    "name": "Chained Fangs"
+  },
+  "assassin0S2b1": {
+    "name": "Shadow Fangs"
+  },
+  "assassin0S2b2": {
+    "name": "Shadow Mark"
+  },
+  "assassin0S2b3": {
+    "name": "Weakening Wound"
+  },
+  "assassin0S2bf": {
+    "name": "Meteor Assault"
+  },
+  "assassin1P0": {
+    "name": "Toxins"
+  },
+  "assassin1P1": {
+    "name": "Poison React"
+  },
+  "assassin1P2": {
+    "name": "Antidote"
+  },
+  "assassin1P3": {
+    "name": "Paralysis"
+  },
+  "assassin1P4": {
+    "name": "Lasting Poison"
+  },
+  "assassin1P5": {
+    "name": "Immunity"
+  },
+  "assassin1P6": {
+    "name": "Toxic Strike"
+  },
+  "assassin1S1": {
+    "name": "Enchant Poison"
+  },
+  "assassin1S1a1": {
+    "name": "Coated Blade"
+  },
+  "assassin1S1a2": {
+    "name": "Distilled Poison"
+  },
+  "assassin1S1a3": {
+    "name": "Quick Coating"
+  },
+  "assassin1S1af": {
+    "name": "Eternal Poison"
+  },
+  "assassin1S1b1": {
+    "name": "Toxic Step"
+  },
+  "assassin1S1b2": {
+    "name": "Poisoned Edge"
+  },
+  "assassin1S1b3": {
+    "name": "Toxin"
+  },
+  "assassin1S1bf": {
+    "name": "Constant Coating"
+  },
+  "assassin1S2": {
+    "name": "Venom Dust"
+  },
+  "assassin1S2a1": {
+    "name": "Wide Cloud"
+  },
+  "assassin1S2a2": {
+    "name": "Lingering Cloud"
+  },
+  "assassin1S2a3": {
+    "name": "Heavy Cloud"
+  },
+  "assassin1S2af": {
+    "name": "Eternal Mist"
+  },
+  "assassin1S2b1": {
+    "name": "Deadly Dust"
+  },
+  "assassin1S2b2": {
+    "name": "Weakening Dust"
+  },
+  "assassin1S2b3": {
+    "name": "Quick Dust"
+  },
+  "assassin1S2bf": {
+    "name": "Deadly Cloud"
+  },
+  "assassin2P0": {
+    "name": "Shadow Step"
+  },
+  "assassin2P1": {
+    "name": "Restoring Shadow"
+  },
+  "assassin2P2": {
+    "name": "Eye in the Shadow"
+  },
+  "assassin2P3": {
+    "name": "Silence"
+  },
+  "assassin2P4": {
+    "name": "Fine Blades"
+  },
+  "assassin2P5": {
+    "name": "Predator"
+  },
+  "assassin2P6": {
+    "name": "Stalking"
+  },
+  "assassin2S1": {
+    "name": "Cloaking"
+  },
+  "assassin2S1a1": {
+    "name": "Long Shadow"
+  },
+  "assassin2S1a2": {
+    "name": "Blend In"
+  },
+  "assassin2S1a3": {
+    "name": "Deadly Ambush"
+  },
+  "assassin2S1af": {
+    "name": "Eternal Shadow"
+  },
+  "assassin2S1b1": {
+    "name": "Invisible Strike"
+  },
+  "assassin2S1b2": {
+    "name": "Step in the Shadow"
+  },
+  "assassin2S1b3": {
+    "name": "Hidden Eye"
+  },
+  "assassin2S1bf": {
+    "name": "Assault from the Shadow"
+  },
+  "assassin2S2": {
+    "name": "Venom Knife"
+  },
+  "assassin2S2a1": {
+    "name": "Knife Rain"
+  },
+  "assassin2S2a2": {
+    "name": "Quick Knife"
+  },
+  "assassin2S2a3": {
+    "name": "Blade Venom"
+  },
+  "assassin2S2af": {
+    "name": "Reflex Knife"
+  },
+  "assassin2S2b1": {
+    "name": "Sharp Knife"
+  },
+  "assassin2S2b2": {
+    "name": "Precise Cut"
+  },
+  "assassin2S2b3": {
+    "name": "Hunter's Mark"
+  },
+  "assassin2S2bf": {
+    "name": "Soul Destroyer"
+  },
+  "bard0P0": {
+    "name": "Musical Lesson"
+  },
+  "bard0P1": {
+    "name": "Rhythm"
+  },
+  "bard0P2": {
+    "name": "High Note"
+  },
+  "bard0P3": {
+    "name": "Rehearsal"
+  },
+  "bard0P4": {
+    "name": "Devoted Audience"
+  },
+  "bard0P5": {
+    "name": "Encore Call"
+  },
+  "bard0P6": {
+    "name": "Steady Stage"
+  },
+  "bard0S1": {
+    "name": "Arrow Vulcan"
+  },
+  "bard0S1a1": {
+    "name": "Refrain"
+  },
+  "bard0S1a2": {
+    "name": "Piercing Notes"
+  },
+  "bard0S1a3": {
+    "name": "Quick Tempo"
+  },
+  "bard0S1af": {
+    "name": "Arpeggio"
+  },
+  "bard0S1b1": {
+    "name": "Singing Arrows"
+  },
+  "bard0S1b2": {
+    "name": "High Note"
+  },
+  "bard0S1b3": {
+    "name": "Marked Note"
+  },
+  "bard0S1bf": {
+    "name": "Grand Finale"
+  },
+  "bard0S2": {
+    "name": "Dissonance"
+  },
+  "bard0S2a1": {
+    "name": "Echo"
+  },
+  "bard0S2a2": {
+    "name": "Off-Key"
+  },
+  "bard0S2a3": {
+    "name": "Constant Noise"
+  },
+  "bard0S2af": {
+    "name": "Great Stage"
+  },
+  "bard0S2b1": {
+    "name": "Thunderous Noise"
+  },
+  "bard0S2b2": {
+    "name": "Cymbal Crash"
+  },
+  "bard0S2b3": {
+    "name": "Climax"
+  },
+  "bard0S2bf": {
+    "name": "Symphony"
+  },
+  "bard1P0": {
+    "name": "Dancing Lesson"
+  },
+  "bard1P1": {
+    "name": "Wink of Charm"
+  },
+  "bard1P2": {
+    "name": "Fortune's Kiss"
+  },
+  "bard1P3": {
+    "name": "Service for You"
+  },
+  "bard1P4": {
+    "name": "Eternal Chaos"
+  },
+  "bard1P5": {
+    "name": "Stage Grace"
+  },
+  "bard1P6": {
+    "name": "Applause"
+  },
+  "bard1S1": {
+    "name": "Lullaby"
+  },
+  "bard1S1a1": {
+    "name": "Long Lullaby"
+  },
+  "bard1S1a2": {
+    "name": "Far-Reaching Voice"
+  },
+  "bard1S1a3": {
+    "name": "Siren Song"
+  },
+  "bard1S1af": {
+    "name": "Ragnarok"
+  },
+  "bard1S1b1": {
+    "name": "Deep Sleep"
+  },
+  "bard1S1b2": {
+    "name": "Please Don't Forget Me"
+  },
+  "bard1S1b3": {
+    "name": "Sweet Dreams"
+  },
+  "bard1S1bf": {
+    "name": "Endless Lullaby"
+  },
+  "bard1S2": {
+    "name": "Loki's Veil"
+  },
+  "bard1S2a1": {
+    "name": "Loki's Whim"
+  },
+  "bard1S2a2": {
+    "name": "Wide Veil"
+  },
+  "bard1S2a3": {
+    "name": "Quick Veil"
+  },
+  "bard1S2af": {
+    "name": "Eternal Veil"
+  },
+  "bard1S2b1": {
+    "name": "Cutting Veil"
+  },
+  "bard1S2b2": {
+    "name": "Deceit"
+  },
+  "bard1S2b3": {
+    "name": "Dance Step"
+  },
+  "bard1S2bf": {
+    "name": "Loki's Dance"
+  },
+  "bard2P0": {
+    "name": "A Poem of Bragi"
+  },
+  "bard2P1": {
+    "name": "Apple of Idun"
+  },
+  "bard2P2": {
+    "name": "Assassin Cross of Sunset"
+  },
+  "bard2P3": {
+    "name": "A Whistle"
+  },
+  "bard2P4": {
+    "name": "Mr. Kim A Rich Man"
+  },
+  "bard2P5": {
+    "name": "Frost Joke"
+  },
+  "bard2P6": {
+    "name": "Choir"
+  },
+  "bard2S1": {
+    "name": "A Drum on the Battlefield"
+  },
+  "bard2S1a1": {
+    "name": "Long March"
+  },
+  "bard2S1a2": {
+    "name": "Prontera March"
+  },
+  "bard2S1a3": {
+    "name": "War Drum"
+  },
+  "bard2S1af": {
+    "name": "Eternal March"
+  },
+  "bard2S1b1": {
+    "name": "Drumroll"
+  },
+  "bard2S1b2": {
+    "name": "Sharp Drum"
+  },
+  "bard2S1b3": {
+    "name": "Martial Step"
+  },
+  "bard2S1bf": {
+    "name": "War Call"
+  },
+  "bard2S2": {
+    "name": "Invulnerable Siegfried"
+  },
+  "bard2S2a1": {
+    "name": "Long Chant"
+  },
+  "bard2S2a2": {
+    "name": "Siegfried's Armor"
+  },
+  "bard2S2a3": {
+    "name": "Quick Song"
+  },
+  "bard2S2af": {
+    "name": "Invulnerable"
+  },
+  "bard2S2b1": {
+    "name": "Mana Song"
+  },
+  "bard2S2b2": {
+    "name": "Battle Hymn"
+  },
+  "bard2S2b3": {
+    "name": "Light Hymn"
+  },
+  "bard2S2bf": {
+    "name": "Encore"
+  },
+  "blacksmith0P0": {
+    "name": "Heavy Axes"
+  },
+  "blacksmith0P1": {
+    "name": "Skin Tempering"
+  },
+  "blacksmith0P2": {
+    "name": "Strong Arm"
+  },
+  "blacksmith0P3": {
+    "name": "Sturdy Smith"
+  },
+  "blacksmith0P4": {
+    "name": "Momentum"
+  },
+  "blacksmith0P5": {
+    "name": "Crushing Blow"
+  },
+  "blacksmith0P6": {
+    "name": "Muscle"
+  },
+  "blacksmith0S1": {
+    "name": "Axe Tornado"
+  },
+  "blacksmith0S1a1": {
+    "name": "Wide Spin"
+  },
+  "blacksmith0S1a2": {
+    "name": "One More Spin"
+  },
+  "blacksmith0S1a3": {
+    "name": "Inertia"
+  },
+  "blacksmith0S1af": {
+    "name": "Reflex Tornado"
+  },
+  "blacksmith0S1b1": {
+    "name": "Steel Whirlwind"
+  },
+  "blacksmith0S1b2": {
+    "name": "Serrated Axe"
+  },
+  "blacksmith0S1b3": {
+    "name": "Spinning Blow"
+  },
+  "blacksmith0S1bf": {
+    "name": "Steel Tornado"
+  },
+  "blacksmith0S2": {
+    "name": "Axe Boomerang"
+  },
+  "blacksmith0S2a1": {
+    "name": "Two Axes"
+  },
+  "blacksmith0S2a2": {
+    "name": "Light Throw"
+  },
+  "blacksmith0S2a3": {
+    "name": "Axe Flight"
+  },
+  "blacksmith0S2af": {
+    "name": "Bouncing Axe"
+  },
+  "blacksmith0S2b1": {
+    "name": "Throwing Axe"
+  },
+  "blacksmith0S2b2": {
+    "name": "Serrated Edge"
+  },
+  "blacksmith0S2b3": {
+    "name": "True Axe Strike"
+  },
+  "blacksmith0S2bf": {
+    "name": "Giant's Axe"
+  },
+  "blacksmith1P0": {
+    "name": "Master Forge"
+  },
+  "blacksmith1P1": {
+    "name": "Anvil"
+  },
+  "blacksmith1P2": {
+    "name": "Weapon Repair"
+  },
+  "blacksmith1P3": {
+    "name": "Refined"
+  },
+  "blacksmith1P4": {
+    "name": "Hammer's Weight"
+  },
+  "blacksmith1P5": {
+    "name": "Forge Fire"
+  },
+  "blacksmith1P6": {
+    "name": "Apron"
+  },
+  "blacksmith1S1": {
+    "name": "Weapon Perfection"
+  },
+  "blacksmith1S1a1": {
+    "name": "Lasting Temper"
+  },
+  "blacksmith1S1a2": {
+    "name": "Quick Sharpening"
+  },
+  "blacksmith1S1a3": {
+    "name": "Temper"
+  },
+  "blacksmith1S1af": {
+    "name": "Eternal Edge"
+  },
+  "blacksmith1S1b1": {
+    "name": "Giant-Slaying Edge"
+  },
+  "blacksmith1S1b2": {
+    "name": "Sharpened Steel"
+  },
+  "blacksmith1S1b3": {
+    "name": "Lightness"
+  },
+  "blacksmith1S1bf": {
+    "name": "War Forge"
+  },
+  "blacksmith1S2": {
+    "name": "Rush Quake"
+  },
+  "blacksmith1S2a1": {
+    "name": "Seismic Wave"
+  },
+  "blacksmith1S2a2": {
+    "name": "Broken Ground"
+  },
+  "blacksmith1S2a3": {
+    "name": "Tremor"
+  },
+  "blacksmith1S2af": {
+    "name": "Rift"
+  },
+  "blacksmith1S2b1": {
+    "name": "Seismic Blow"
+  },
+  "blacksmith1S2b2": {
+    "name": "Quick Hammer"
+  },
+  "blacksmith1S2b3": {
+    "name": "Anvil Blow"
+  },
+  "blacksmith1S2bf": {
+    "name": "Divine Hammer"
+  },
+  "blacksmith2P0": {
+    "name": "Avarice"
+  },
+  "blacksmith2P1": {
+    "name": "Miner"
+  },
+  "blacksmith2P2": {
+    "name": "Calluses"
+  },
+  "blacksmith2P3": {
+    "name": "Veins"
+  },
+  "blacksmith2P4": {
+    "name": "Sharp Pick"
+  },
+  "blacksmith2P5": {
+    "name": "Pure Gold"
+  },
+  "blacksmith2P6": {
+    "name": "Miner's Back"
+  },
+  "blacksmith2S1": {
+    "name": "Greed"
+  },
+  "blacksmith2S1a1": {
+    "name": "Long Arms"
+  },
+  "blacksmith2S1a2": {
+    "name": "Always More"
+  },
+  "blacksmith2S1a3": {
+    "name": "Grab"
+  },
+  "blacksmith2S1af": {
+    "name": "Reflex Greed"
+  },
+  "blacksmith2S1b1": {
+    "name": "Sharpened Greed"
+  },
+  "blacksmith2S1b2": {
+    "name": "Full Pouch"
+  },
+  "blacksmith2S1b3": {
+    "name": "Miser's Blow"
+  },
+  "blacksmith2S1bf": {
+    "name": "Vital Avarice"
+  },
+  "blacksmith2S2": {
+    "name": "Ore Discovery"
+  },
+  "blacksmith2S2a1": {
+    "name": "Cave-in"
+  },
+  "blacksmith2S2a2": {
+    "name": "Wide Rain"
+  },
+  "blacksmith2S2a3": {
+    "name": "Quick Veins"
+  },
+  "blacksmith2S2af": {
+    "name": "Orichalcum Rain"
+  },
+  "blacksmith2S2b1": {
+    "name": "Heavy Ore"
+  },
+  "blacksmith2S2b2": {
+    "name": "Stone Throw"
+  },
+  "blacksmith2S2b3": {
+    "name": "Marked Ore"
+  },
+  "blacksmith2S2bf": {
+    "name": "Meteorite"
+  },
+  "crusader0P0": {
+    "name": "Grand Peco"
+  },
+  "crusader0P1": {
+    "name": "Holy Hooves"
+  },
+  "crusader0P2": {
+    "name": "Holy Trample"
+  },
+  "crusader0P3": {
+    "name": "Holy Gallop"
+  },
+  "crusader0P4": {
+    "name": "Blessed Spear"
+  },
+  "crusader0P5": {
+    "name": "Holy Barding"
+  },
+  "crusader0P6": {
+    "name": "Crusader's Verve"
+  },
+  "crusader0S1": {
+    "name": "Spear Quicken"
+  },
+  "crusader0S1a1": {
+    "name": "Battle Rhythm"
+  },
+  "crusader0S1a2": {
+    "name": "Tireless Faith"
+  },
+  "crusader0S1a3": {
+    "name": "Swift Edge"
+  },
+  "crusader0S1af": {
+    "name": "Eternal Quicken"
+  },
+  "crusader0S1b1": {
+    "name": "Holy Fury"
+  },
+  "crusader0S1b2": {
+    "name": "Crusader's Stride"
+  },
+  "crusader0S1b3": {
+    "name": "Crusader's Eye"
+  },
+  "crusader0S1bf": {
+    "name": "Crusade"
+  },
+  "crusader0S2": {
+    "name": "Shield Charge"
+  },
+  "crusader0S2a1": {
+    "name": "Fierce Charge"
+  },
+  "crusader0S2a2": {
+    "name": "Overrunning Charge"
+  },
+  "crusader0S2a3": {
+    "name": "Stunning Shield"
+  },
+  "crusader0S2af": {
+    "name": "Bastion Charge"
+  },
+  "crusader0S2b1": {
+    "name": "Quick Shield"
+  },
+  "crusader0S2b2": {
+    "name": "Intimidating Shield"
+  },
+  "crusader0S2b3": {
+    "name": "Holy Mark"
+  },
+  "crusader0S2bf": {
+    "name": "Unrelenting Charge"
+  },
+  "crusader1P0": {
+    "name": "Faith"
+  },
+  "crusader1P1": {
+    "name": "Oath"
+  },
+  "crusader1P2": {
+    "name": "Grace"
+  },
+  "crusader1P3": {
+    "name": "Arm of Faith"
+  },
+  "crusader1P4": {
+    "name": "Zeal"
+  },
+  "crusader1P5": {
+    "name": "Fervor"
+  },
+  "crusader1P6": {
+    "name": "Armor of Faith"
+  },
+  "crusader1S1": {
+    "name": "Holy Cross"
+  },
+  "crusader1S1a1": {
+    "name": "Double Cross"
+  },
+  "crusader1S1a2": {
+    "name": "Quick Cross"
+  },
+  "crusader1S1a3": {
+    "name": "Stigma"
+  },
+  "crusader1S1af": {
+    "name": "Reflex Cross"
+  },
+  "crusader1S1b1": {
+    "name": "Cross of Light"
+  },
+  "crusader1S1b2": {
+    "name": "Judgment"
+  },
+  "crusader1S1b3": {
+    "name": "Stunning Cross"
+  },
+  "crusader1S1bf": {
+    "name": "Judgment Cross"
+  },
+  "crusader1S2": {
+    "name": "Grand Cross"
+  },
+  "crusader1S2a1": {
+    "name": "Wide Cross"
+  },
+  "crusader1S2a2": {
+    "name": "Blinding Light"
+  },
+  "crusader1S2a3": {
+    "name": "Sacrifice"
+  },
+  "crusader1S2af": {
+    "name": "Consecrated Ground"
+  },
+  "crusader1S2b1": {
+    "name": "Greater Cross"
+  },
+  "crusader1S2b2": {
+    "name": "Quick Prayer"
+  },
+  "crusader1S2b3": {
+    "name": "Holy Fervor"
+  },
+  "crusader1S2bf": {
+    "name": "Gospel"
+  },
+  "crusader2P0": {
+    "name": "Tempered Shield"
+  },
+  "crusader2P1": {
+    "name": "Defender"
+  },
+  "crusader2P2": {
+    "name": "Reflect Shield"
+  },
+  "crusader2P3": {
+    "name": "Providence"
+  },
+  "crusader2P4": {
+    "name": "Bulwark"
+  },
+  "crusader2P5": {
+    "name": "Devotion"
+  },
+  "crusader2P6": {
+    "name": "Wall of Faith"
+  },
+  "crusader2S1": {
+    "name": "Shield Boomerang"
+  },
+  "crusader2S1a1": {
+    "name": "Two Shields"
+  },
+  "crusader2S1a2": {
+    "name": "Swift Shield"
+  },
+  "crusader2S1a3": {
+    "name": "Shield Throw"
+  },
+  "crusader2S1af": {
+    "name": "Bouncing Shield"
+  },
+  "crusader2S1b1": {
+    "name": "Heavy Shield"
+  },
+  "crusader2S1b2": {
+    "name": "Edge Strike"
+  },
+  "crusader2S1b3": {
+    "name": "Humiliating Shield"
+  },
+  "crusader2S1bf": {
+    "name": "Bastion Shield"
+  },
+  "crusader2S2": {
+    "name": "Auto Guard"
+  },
+  "crusader2S2a1": {
+    "name": "Steady Guard"
+  },
+  "crusader2S2a2": {
+    "name": "Shield Light"
+  },
+  "crusader2S2a3": {
+    "name": "Unbreakable Shield"
+  },
+  "crusader2S2af": {
+    "name": "Eternal Guard"
+  },
+  "crusader2S2b1": {
+    "name": "Blessed Shield"
+  },
+  "crusader2S2b2": {
+    "name": "Quick Guard"
+  },
+  "crusader2S2b3": {
+    "name": "Holy Riposte"
+  },
+  "crusader2S2bf": {
+    "name": "Constant Guard"
+  },
+  "gunslinger0Adjustment": {
+    "name": "Adjustment"
+  },
+  "gunslinger0BasicCount": {
+    "name": "Double Shot"
+  },
+  "gunslinger0ChainAction": {
+    "name": "Chain Action"
+  },
+  "gunslinger0FireDance": {
+    "name": "Fire Dance"
+  },
+  "gunslinger0Fling": {
+    "name": "Fling"
+  },
+  "gunslinger0FullBuster": {
+    "name": "Full Buster"
+  },
+  "gunslinger0Gatling": {
+    "name": "Gatling Fever"
+  },
+  "gunslinger0GunMastery": {
+    "name": "Quick Trigger"
+  },
+  "gunslinger0HeatBarrel": {
+    "name": "Heat Barrel"
+  },
+  "gunslinger0RapidCd": {
+    "name": "Sustained Fire"
+  },
+  "gunslinger0RapidCount": {
+    "name": "Long Burst"
+  },
+  "gunslinger0RapidDmg": {
+    "name": "Trigger Happy"
+  },
+  "gunslinger0TripleCd": {
+    "name": "Quick Reload"
+  },
+  "gunslinger0TripleCount": {
+    "name": "Extended Magazine"
+  },
+  "gunslinger0TripleDmg": {
+    "name": "Hollow-Point Rounds"
+  },
+  "gunslinger1Banishing": {
+    "name": "Banishing Buster"
+  },
+  "gunslinger1DesperadoCd": {
+    "name": "Quick Draw"
+  },
+  "gunslinger1DesperadoCount": {
+    "name": "More Bursts"
+  },
+  "gunslinger1DesperadoDmg": {
+    "name": "Deadly Desperado"
+  },
+  "gunslinger1Dust": {
+    "name": "Dust"
+  },
+  "gunslinger1Knockback": {
+    "name": "Slugs"
+  },
+  "gunslinger1LastStand": {
+    "name": "Endless Desperado"
+  },
+  "gunslinger1Madness": {
+    "name": "Madness Canceller"
+  },
+  "gunslinger1MassSpiral": {
+    "name": "Mass Spiral"
+  },
+  "gunslinger1PAlter": {
+    "name": "Platinum Alter"
+  },
+  "gunslinger1Slug": {
+    "name": "Slug Shot"
+  },
+  "gunslinger1SpreadArea": {
+    "name": "Wide Cone"
+  },
+  "gunslinger1SpreadCd": {
+    "name": "Quick Pump"
+  },
+  "gunslinger1SpreadDmg": {
+    "name": "Buckshot"
+  },
+  "gunslinger1Tough": {
+    "name": "Tough"
+  },
+  "gunslinger1Vest": {
+    "name": "Vest"
+  },
+  "gunslinger2Bullseye": {
+    "name": "Bull's Eye"
+  },
+  "gunslinger2Calm": {
+    "name": "Calm"
+  },
+  "gunslinger2DriftArea": {
+    "name": "Shrapnel"
+  },
+  "gunslinger2DriftCd": {
+    "name": "Grenade Volley"
+  },
+  "gunslinger2DriftDmg": {
+    "name": "Mighty Grenade"
+  },
+  "gunslinger2DriftStun": {
+    "name": "Shockwave"
+  },
+  "gunslinger2FallenAngel": {
+    "name": "Fallen Angel"
+  },
+  "gunslinger2HammerOfGod": {
+    "name": "Hammer of God"
+  },
+  "gunslinger2Headshot": {
+    "name": "Headshot"
+  },
+  "gunslinger2MagicalBullet": {
+    "name": "Magical Bullet"
+  },
+  "gunslinger2Sight": {
+    "name": "Scope"
+  },
+  "gunslinger2SingleAction": {
+    "name": "Single Action"
+  },
+  "gunslinger2SnakeEye": {
+    "name": "Snake Eye"
+  },
+  "gunslinger2TrackingCd": {
+    "name": "Bolt Action"
+  },
+  "gunslinger2TrackingCount": {
+    "name": "Double Target"
+  },
+  "gunslinger2TrackingDmg": {
+    "name": "Piercing Round"
+  },
+  "hunter0AutoBlitz": {
+    "name": "Free Falcon"
+  },
+  "hunter0Blitz": {
+    "name": "Blitz Beat"
+  },
+  "hunter0BlitzArea": {
+    "name": "Wide Dive"
+  },
+  "hunter0BlitzCd": {
+    "name": "Swift Flight"
+  },
+  "hunter0BlitzCount": {
+    "name": "Flock"
+  },
+  "hunter0BlitzDmg": {
+    "name": "Mighty Dive"
+  },
+  "hunter0DeadlyDive": {
+    "name": "Deadly Dive"
+  },
+  "hunter0DetectCd": {
+    "name": "Lookout"
+  },
+  "hunter0DetectCount": {
+    "name": "Eagle Eye"
+  },
+  "hunter0DetectMark": {
+    "name": "Marked Prey"
+  },
+  "hunter0Detecting": {
+    "name": "Detecting"
+  },
+  "hunter0Dive": {
+    "name": "Dive"
+  },
+  "hunter0HawkEye": {
+    "name": "Hawk Eye"
+  },
+  "hunter0HuntCrit": {
+    "name": "Hunting Instinct"
+  },
+  "hunter0HuntFocus": {
+    "name": "Hunting Focus"
+  },
+  "hunter0HuntSpeed": {
+    "name": "Hunting Stride"
+  },
+  "hunter0KeenEye": {
+    "name": "Keen Sight"
+  },
+  "hunter0KillOrder": {
+    "name": "Hunting Order"
+  },
+  "hunter0Patient": {
+    "name": "Patient Hunter"
+  },
+  "hunter0Plumage": {
+    "name": "Plumage"
+  },
+  "hunter0PreyChain": {
+    "name": "Chain Hunt"
+  },
+  "hunter0Raptor": {
+    "name": "Raptor Instinct"
+  },
+  "hunter0SteelCrow": {
+    "name": "Steel Talons"
+  },
+  "hunter0WindSign": {
+    "name": "Wind Sign"
+  },
+  "hunter0Wingbeat": {
+    "name": "Wingbeat"
+  },
+  "hunter1Ambush": {
+    "name": "Lying in Wait"
+  },
+  "hunter1Ambusher": {
+    "name": "Ambush"
+  },
+  "hunter1BigCharge": {
+    "name": "Blast Mine"
+  },
+  "hunter1Camouflage": {
+    "name": "Mimicry"
+  },
+  "hunter1Claymore": {
+    "name": "Claymore Trap"
+  },
+  "hunter1FireTrap": {
+    "name": "Fire Trap"
+  },
+  "hunter1Nightmare": {
+    "name": "Nightmare"
+  },
+  "hunter1Rearm": {
+    "name": "Rearm"
+  },
+  "hunter1SandArea": {
+    "name": "Sandstorm"
+  },
+  "hunter1SandCd": {
+    "name": "Quick Sand"
+  },
+  "hunter1SandField": {
+    "name": "Sand on the Ground"
+  },
+  "hunter1SandSlow": {
+    "name": "Heavy Sand"
+  },
+  "hunter1SandWeaken": {
+    "name": "Sand in the Eyes"
+  },
+  "hunter1Sandman": {
+    "name": "Sandman"
+  },
+  "hunter1SilentStep": {
+    "name": "Silent Step"
+  },
+  "hunter1SleepExtra": {
+    "name": "Heavy Sleep"
+  },
+  "hunter1SleepSpread": {
+    "name": "Contagious Sleep"
+  },
+  "hunter1SteadyHand": {
+    "name": "Steady Hand"
+  },
+  "hunter1Survival": {
+    "name": "Survival Instinct"
+  },
+  "hunter1TrapArea": {
+    "name": "Explosive Charge"
+  },
+  "hunter1TrapCd": {
+    "name": "Detonator"
+  },
+  "hunter1TrapCount": {
+    "name": "More Traps"
+  },
+  "hunter1TrapDur": {
+    "name": "Lasting Traps"
+  },
+  "hunter1TrapResearch": {
+    "name": "Trap Research"
+  },
+  "hunter1Trapper": {
+    "name": "Master Trapper"
+  },
+  "hunter2BeastBane": {
+    "name": "Beast Bane"
+  },
+  "hunter2BeastHunter": {
+    "name": "Beast Hunter"
+  },
+  "hunter2BeastStrafing": {
+    "name": "Beast Strafing"
+  },
+  "hunter2Bite": {
+    "name": "Bite"
+  },
+  "hunter2BloodTrail": {
+    "name": "Blood Trail"
+  },
+  "hunter2CoupDeGrace": {
+    "name": "Coup de Grâce Shot"
+  },
+  "hunter2DoubleVolley": {
+    "name": "Two Volleys"
+  },
+  "hunter2Execute": {
+    "name": "Finisher"
+  },
+  "hunter2GhostTrail": {
+    "name": "Ghost Trail"
+  },
+  "hunter2HeavyShot": {
+    "name": "Big Game Arrow"
+  },
+  "hunter2Instinct": {
+    "name": "Instinct"
+  },
+  "hunter2Longbow": {
+    "name": "Longbow"
+  },
+  "hunter2MortalAim": {
+    "name": "Deadly Aim"
+  },
+  "hunter2PhantasmCd": {
+    "name": "Spectral Reload"
+  },
+  "hunter2PhantasmDmg": {
+    "name": "Spectral Arrow"
+  },
+  "hunter2PhantasmSize": {
+    "name": "Giant Arrow"
+  },
+  "hunter2PhantasmStun": {
+    "name": "Phantom Impact"
+  },
+  "hunter2Phantasmic": {
+    "name": "Phantasmic Arrow"
+  },
+  "hunter2SteelTip": {
+    "name": "Steel Tip"
+  },
+  "hunter2StrafeCd": {
+    "name": "Hunter's Reload"
+  },
+  "hunter2StrafeCount": {
+    "name": "Third Arrow"
+  },
+  "hunter2StrafeDmg": {
+    "name": "Hunting Arrows"
+  },
+  "hunter2StrafePierce": {
+    "name": "Piercing Tips"
+  },
+  "hunter2Tailwind": {
+    "name": "Tailwind"
+  },
+  "hunter2Tension": {
+    "name": "Tension"
+  },
+  "knight0P0": {
+    "name": "Riding"
+  },
+  "knight0P1": {
+    "name": "Trample"
+  },
+  "knight0P2": {
+    "name": "Gallop"
+  },
+  "knight0P3": {
+    "name": "Cavalier Mastery"
+  },
+  "knight0P4": {
+    "name": "War Saddle"
+  },
+  "knight0P5": {
+    "name": "Armored Peco"
+  },
+  "knight0P6": {
+    "name": "Verve"
+  },
+  "knight0S1": {
+    "name": "Brandish Spear"
+  },
+  "knight0S1a1": {
+    "name": "Wide Sweep"
+  },
+  "knight0S1a2": {
+    "name": "Crushing Sweep"
+  },
+  "knight0S1a3": {
+    "name": "Spear Push"
+  },
+  "knight0S1af": {
+    "name": "Crushing Sweep"
+  },
+  "knight0S1b1": {
+    "name": "Improved Brandish Spear"
+  },
+  "knight0S1b2": {
+    "name": "Quick Sweep"
+  },
+  "knight0S1b3": {
+    "name": "Deep Cut"
+  },
+  "knight0S1bf": {
+    "name": "War Brandish"
+  },
+  "knight0S2": {
+    "name": "Charge Attack"
+  },
+  "knight0S2a1": {
+    "name": "Spurs"
+  },
+  "knight0S2a2": {
+    "name": "Full Gallop"
+  },
+  "knight0S2a3": {
+    "name": "Stunning Charge"
+  },
+  "knight0S2af": {
+    "name": "Run Down"
+  },
+  "knight0S2b1": {
+    "name": "Spear Ram"
+  },
+  "knight0S2b2": {
+    "name": "Intimidating Charge"
+  },
+  "knight0S2b3": {
+    "name": "Marked Spear"
+  },
+  "knight0S2bf": {
+    "name": "Tireless Charge"
+  },
+  "knight1P0": {
+    "name": "Spear Mastery"
+  },
+  "knight1P1": {
+    "name": "Tempered Tip"
+  },
+  "knight1P2": {
+    "name": "Spear Reach"
+  },
+  "knight1P3": {
+    "name": "Momentum"
+  },
+  "knight1P4": {
+    "name": "True Strike"
+  },
+  "knight1P5": {
+    "name": "Heavy Spear"
+  },
+  "knight1P6": {
+    "name": "Lancer"
+  },
+  "knight1S1": {
+    "name": "Pierce"
+  },
+  "knight1S1a1": {
+    "name": "Double Thrust"
+  },
+  "knight1S1a2": {
+    "name": "Swift Thrusts"
+  },
+  "knight1S1a3": {
+    "name": "Open Wound"
+  },
+  "knight1S1af": {
+    "name": "Chain Thrust"
+  },
+  "knight1S1b1": {
+    "name": "Improved Pierce"
+  },
+  "knight1S1b2": {
+    "name": "Break Armor"
+  },
+  "knight1S1b3": {
+    "name": "Sure Point"
+  },
+  "knight1S1bf": {
+    "name": "Final Thrust"
+  },
+  "knight1S2": {
+    "name": "Spear Boomerang"
+  },
+  "knight1S2a1": {
+    "name": "Two Spears"
+  },
+  "knight1S2a2": {
+    "name": "Low Flight"
+  },
+  "knight1S2a3": {
+    "name": "Quick Throw"
+  },
+  "knight1S2af": {
+    "name": "Reflex Spear"
+  },
+  "knight1S2b1": {
+    "name": "Throwing Spear"
+  },
+  "knight1S2b2": {
+    "name": "Stunning Spear"
+  },
+  "knight1S2b3": {
+    "name": "Bleeding Spear"
+  },
+  "knight1S2bf": {
+    "name": "Draconic Spear"
+  },
+  "knight2P0": {
+    "name": "Greatsword Edge"
+  },
+  "knight2P1": {
+    "name": "High Guard"
+  },
+  "knight2P2": {
+    "name": "Cold Blood"
+  },
+  "knight2P3": {
+    "name": "On the Edge"
+  },
+  "knight2P4": {
+    "name": "Dueling Stance"
+  },
+  "knight2P5": {
+    "name": "Duelist"
+  },
+  "knight2P6": {
+    "name": "Temperance"
+  },
+  "knight2S1": {
+    "name": "Counter Attack"
+  },
+  "knight2S1a1": {
+    "name": "Duelist's Reflexes"
+  },
+  "knight2S1a2": {
+    "name": "Wide Counter"
+  },
+  "knight2S1a3": {
+    "name": "Disarm"
+  },
+  "knight2S1af": {
+    "name": "Blood for Blood"
+  },
+  "knight2S1b1": {
+    "name": "Improved Counter"
+  },
+  "knight2S1b2": {
+    "name": "Riposte"
+  },
+  "knight2S1b3": {
+    "name": "Stunning Counter"
+  },
+  "knight2S1bf": {
+    "name": "Devastating Counter"
+  },
+  "knight2S2": {
+    "name": "Bowling Bash"
+  },
+  "knight2S2a1": {
+    "name": "Launch"
+  },
+  "knight2S2a2": {
+    "name": "Stunning Blow"
+  },
+  "knight2S2a3": {
+    "name": "Quick Bowling Bash"
+  },
+  "knight2S2af": {
+    "name": "Strike"
+  },
+  "knight2S2b1": {
+    "name": "Improved Bowling Bash"
+  },
+  "knight2S2b2": {
+    "name": "Bleeding Blow"
+  },
+  "knight2S2b3": {
+    "name": "Bonebreaker"
+  },
+  "knight2S2bf": {
+    "name": "Greatsword Finisher"
+  },
+  "legacyA": {
+    "aprendeUnaSkill": "Learns a skill",
+    "arbolesDeTalentos": "Talent trees"
+  },
+  "legacyC": {
+    "cadaClaseTiene3RamasLasFilasSeAbrenCadaNPuntos": "Each class has 3 branches; rows open every {n} points spent in the branch.",
+    "clicEnUnTalentoParaPonerUnPuntoClicDerechoOElM": "Click a talent to add a point; right-click (or Remove points mode) to take it back."
+  },
+  "legacyE": {
+    "elNumeroRangosDelTalento": "The number: the talent ranks",
+    "enDesarrollo": "In development"
+  },
+  "legacyL": {
+    "losTalentosDeTodasLasClasesTalComoEstanAhoraEn": "The talents of every class, exactly as they are in the game right now. Hover (or tap) a talent or a skill to see what it does."
+  },
+  "legacyNumber": {
+    "50PuntosDeTalentoUnoPorCadaJobLvRepartidosComo": "50 talent points (one per Job Lv), spread however you like across its three branches."
+  },
+  "legacyP": {
+    "ponerPuntos": "Add points",
+    "puntosNMax": "Points: {n}/{max}"
+  },
+  "legacyQ": {
+    "quitarPuntos": "Remove points"
+  },
+  "legacyR": {
+    "reiniciarTalentos": "Reset talents"
+  },
+  "legacyS": {
+    "sin2ndJobPorAhora": "No 2nd job yet",
+    "soloConCiertasArmas": "Only with certain weapons"
+  },
+  "legacyT": {
+    "talentoFinal": "Final talent"
+  },
+  "legacyV": {
+    "vieneDeBaseCuyoArbolConserva50PuntosAlSubirEli": "It comes from {base} and keeps its tree (50 points). On promotion you choose <b>only one</b> of these three branches as your specialization and spend its 50 points there: it adds its 2 skills. Every 2nd job class is still in development and may change.",
+    "volverAlJuego": "Back to the game"
+  },
+  "mage0Combustion": {
+    "name": "Combustion"
+  },
+  "mage0EternalFire": {
+    "name": "Eternal Fire"
+  },
+  "mage0FireConduit": {
+    "name": "Fire Conduit"
+  },
+  "mage0FireInfusion": {
+    "name": "Fire Infusion"
+  },
+  "mage0FireboltBolts": {
+    "name": "Fiery Barrage"
+  },
+  "mage0FireboltCount": {
+    "name": "Multiple Fire"
+  },
+  "mage0FireboltDmg": {
+    "name": "Living Flame"
+  },
+  "mage0Firestorm": {
+    "name": "Firestorm"
+  },
+  "mage0FirewallCd": {
+    "name": "Quick Wall"
+  },
+  "mage0FirewallDmg": {
+    "name": "Scorching Wall"
+  },
+  "mage0HeatWave": {
+    "name": "Heat Wave"
+  },
+  "mage0InnerHeat": {
+    "name": "Inner Heat"
+  },
+  "mage0Meteor": {
+    "name": "Twin Fire"
+  },
+  "mage0OrbitFlames": {
+    "name": "Orbiting Flames"
+  },
+  "mage0Pyro": {
+    "name": "Pyrotechnics"
+  },
+  "mage0Pyromaniac": {
+    "name": "Pyromaniac"
+  },
+  "mage0SightCount": {
+    "name": "More Flames"
+  },
+  "mage0Warmth": {
+    "name": "Comforting Warmth"
+  },
+  "mage1ColdboltBolts": {
+    "name": "Frozen Barrage"
+  },
+  "mage1ColdboltDmg": {
+    "name": "Piercing Cold"
+  },
+  "mage1EnergyCoat": {
+    "name": "Energy Coat"
+  },
+  "mage1EternalWinter": {
+    "name": "Frozen Burst"
+  },
+  "mage1Freeze": {
+    "name": "Freeze"
+  },
+  "mage1FrostArea": {
+    "name": "Blizzard"
+  },
+  "mage1FrostArmor": {
+    "name": "Frost Armor"
+  },
+  "mage1FrostChain": {
+    "name": "Chain Frost"
+  },
+  "mage1FrostDmg": {
+    "name": "Increase SP Recovery"
+  },
+  "mage1Glaciation": {
+    "name": "Glaciation"
+  },
+  "mage1IceRain": {
+    "name": "Deep Freeze"
+  },
+  "mage1Shatter": {
+    "name": "Shatter"
+  },
+  "mage1Slow": {
+    "name": "Lingering Frost"
+  },
+  "mage1WaterConduit": {
+    "name": "Ice Conduit"
+  },
+  "mage1WaterInfusion": {
+    "name": "Ice Infusion"
+  },
+  "mage1WinterSkin": {
+    "name": "Winter Skin"
+  },
+  "mage2ArcanePower": {
+    "name": "Arcane Power"
+  },
+  "mage2Clearcast": {
+    "name": "Clearcast"
+  },
+  "mage2DoubleCast": {
+    "name": "Double Casting"
+  },
+  "mage2LightningBolts": {
+    "name": "Voltaic Barrage"
+  },
+  "mage2LightningDmg": {
+    "name": "High Voltage"
+  },
+  "mage2LordOfStorms": {
+    "name": "Electrical Mayhem"
+  },
+  "mage2NapalmArea": {
+    "name": "Empowered Napalm"
+  },
+  "mage2QuickCast": {
+    "name": "Swift Casting"
+  },
+  "mage2SoulCount": {
+    "name": "Soul Legion"
+  },
+  "mage2SoulDmg": {
+    "name": "Mighty Soul"
+  },
+  "mage2SoulSplit": {
+    "name": "Split Soul"
+  },
+  "mage2SoulWard": {
+    "name": "Soul Shield"
+  },
+  "mage2StoneCurse": {
+    "name": "Stone Curse"
+  },
+  "mage2StormArea": {
+    "name": "Storm Front"
+  },
+  "mage2StormCd": {
+    "name": "Quick Storm"
+  },
+  "mage2StormDmg": {
+    "name": "Raging Storm"
+  },
+  "mage2WindConduit": {
+    "name": "Voltaic Conduit"
+  },
+  "mage2WindInfusion": {
+    "name": "Lightning Infusion"
+  },
+  "merchant0Discount": {
+    "name": "Discount"
+  },
+  "merchant0GoodEye": {
+    "name": "Keen Eye"
+  },
+  "merchant0Haggle": {
+    "name": "Haggling"
+  },
+  "merchant0Investment": {
+    "name": "Investment"
+  },
+  "merchant0Overcharge": {
+    "name": "Overcharge"
+  },
+  "merchant0VendCd": {
+    "name": "Restock"
+  },
+  "merchant0VendDouble": {
+    "name": "Double Prize"
+  },
+  "merchant0VendDur": {
+    "name": "Clearance Sale"
+  },
+  "merchant0VendEfficient": {
+    "name": "Efficient Load"
+  },
+  "merchant0VendLure": {
+    "name": "Lure"
+  },
+  "merchant0Vending": {
+    "name": "Master Merchant"
+  },
+  "merchant0ZenyCd": {
+    "name": "Deep Purse"
+  },
+  "merchant0ZenyCount": {
+    "name": "Dense Rain"
+  },
+  "merchant0ZenyMark": {
+    "name": "Lasting Mark"
+  },
+  "merchant0ZenyPierce": {
+    "name": "Bargain"
+  },
+  "merchant0ZenySelf": {
+    "name": "Rain at Your Feet"
+  },
+  "merchant0ZenySlow": {
+    "name": "Small Change"
+  },
+  "merchant1AxeMastery": {
+    "name": "Axe Mastery"
+  },
+  "merchant1Brute": {
+    "name": "Brute Force"
+  },
+  "merchant1CartArea": {
+    "name": "Long-Reach Cart"
+  },
+  "merchant1CartCd": {
+    "name": "Greased Wheels"
+  },
+  "merchant1CartCount": {
+    "name": "Double Spin"
+  },
+  "merchant1CartDmg": {
+    "name": "Heavy Cart"
+  },
+  "merchant1CartTermination": {
+    "name": "Cart Termination"
+  },
+  "merchant1EnlargeCd": {
+    "name": "Lightened Load"
+  },
+  "merchant1EnlargeDur": {
+    "name": "Full Load"
+  },
+  "merchant1Momentum": {
+    "name": "Momentum"
+  },
+  "merchant1Pushcart": {
+    "name": "Pushcart"
+  },
+  "merchant1Reinforced": {
+    "name": "Reinforced Cart"
+  },
+  "merchant1RushCd": {
+    "name": "New Wheels"
+  },
+  "merchant1RushDmg": {
+    "name": "Charge"
+  },
+  "merchant1RushKnock": {
+    "name": "True Strike"
+  },
+  "merchant1RushStun": {
+    "name": "Run Down"
+  },
+  "merchant2Adrenaline": {
+    "name": "Adrenaline Rush"
+  },
+  "merchant2Aim": {
+    "name": "Aim"
+  },
+  "merchant2ArmorBreak": {
+    "name": "Armor Breaker"
+  },
+  "merchant2CritHit": {
+    "name": "Critical Strike"
+  },
+  "merchant2Hammerfall": {
+    "name": "Hammer Fall"
+  },
+  "merchant2Hilt": {
+    "name": "Hilt Binding"
+  },
+  "merchant2MammoArea": {
+    "name": "Impact"
+  },
+  "merchant2MammoCd": {
+    "name": "Quick Strike"
+  },
+  "merchant2MammoDmg": {
+    "name": "Heavy Zeny"
+  },
+  "merchant2Maximize": {
+    "name": "Maximize Power"
+  },
+  "merchant2Melt": {
+    "name": "Meltdown"
+  },
+  "merchant2Overthrust": {
+    "name": "Over Thrust"
+  },
+  "merchant2Strength": {
+    "name": "Strength"
+  },
+  "merchant2UproarCd": {
+    "name": "Frequent Shout"
+  },
+  "merchant2UproarDur": {
+    "name": "Mighty Shout"
+  },
+  "merchant2WeaponResearch": {
+    "name": "Weapon Research"
+  },
+  "monk0P0": {
+    "name": "Iron Fist"
+  },
+  "monk0P1": {
+    "name": "Serene Mind"
+  },
+  "monk0P2": {
+    "name": "Ki"
+  },
+  "monk0P3": {
+    "name": "Dodge"
+  },
+  "monk0P4": {
+    "name": "Ki Focus"
+  },
+  "monk0P5": {
+    "name": "Absorption"
+  },
+  "monk0P6": {
+    "name": "Light Step"
+  },
+  "monk0S1": {
+    "name": "Call Spirits"
+  },
+  "monk0S1a1": {
+    "name": "More Spheres"
+  },
+  "monk0S1a2": {
+    "name": "Swift Orbit"
+  },
+  "monk0S1a3": {
+    "name": "Sustained Ki"
+  },
+  "monk0S1af": {
+    "name": "Eternal Spheres"
+  },
+  "monk0S1b1": {
+    "name": "Dense Spheres"
+  },
+  "monk0S1b2": {
+    "name": "Stunning Orb"
+  },
+  "monk0S1b3": {
+    "name": "Heavy Orb"
+  },
+  "monk0S1bf": {
+    "name": "Vital Ki"
+  },
+  "monk0S2": {
+    "name": "Finger Offensive"
+  },
+  "monk0S2a1": {
+    "name": "Sphere Barrage"
+  },
+  "monk0S2a2": {
+    "name": "Piercing Spheres"
+  },
+  "monk0S2a3": {
+    "name": "Quick Finger"
+  },
+  "monk0S2af": {
+    "name": "Reflex Finger"
+  },
+  "monk0S2b1": {
+    "name": "Ki Finger"
+  },
+  "monk0S2b2": {
+    "name": "Vital Point"
+  },
+  "monk0S2b3": {
+    "name": "Ki Mark"
+  },
+  "monk0S2bf": {
+    "name": "Finger of Death"
+  },
+  "monk1P0": {
+    "name": "Triple Strike"
+  },
+  "monk1P1": {
+    "name": "Steel Body"
+  },
+  "monk1P2": {
+    "name": "Body Relocation"
+  },
+  "monk1P3": {
+    "name": "Blade Stop"
+  },
+  "monk1P4": {
+    "name": "Relentless Fist"
+  },
+  "monk1P5": {
+    "name": "Ki Translation"
+  },
+  "monk1P6": {
+    "name": "Monk's Guard"
+  },
+  "monk1S1": {
+    "name": "Chain Combo"
+  },
+  "monk1S1a1": {
+    "name": "Double Combo"
+  },
+  "monk1S1a2": {
+    "name": "Elbow Strike"
+  },
+  "monk1S1a3": {
+    "name": "Quick Combo"
+  },
+  "monk1S1af": {
+    "name": "Chain of Blows"
+  },
+  "monk1S1b1": {
+    "name": "Chained Blows"
+  },
+  "monk1S1b2": {
+    "name": "Link"
+  },
+  "monk1S1b3": {
+    "name": "Inner Blow"
+  },
+  "monk1S1bf": {
+    "name": "Infinite Combo"
+  },
+  "monk1S2": {
+    "name": "Combo Finish"
+  },
+  "monk1S2a1": {
+    "name": "Shock Wave"
+  },
+  "monk1S2a2": {
+    "name": "Bonebreaker"
+  },
+  "monk1S2a3": {
+    "name": "Heavy Wave"
+  },
+  "monk1S2af": {
+    "name": "Gate of Hell"
+  },
+  "monk1S2b1": {
+    "name": "Finisher"
+  },
+  "monk1S2b2": {
+    "name": "Quick Finisher"
+  },
+  "monk1S2b3": {
+    "name": "Monk's True Strike"
+  },
+  "monk1S2bf": {
+    "name": "Last Blow"
+  },
+  "monk2P0": {
+    "name": "Pent-up Fury"
+  },
+  "monk2P1": {
+    "name": "Iron Body"
+  },
+  "monk2P2": {
+    "name": "Hidden Strike"
+  },
+  "monk2P3": {
+    "name": "Breathing"
+  },
+  "monk2P4": {
+    "name": "Killer Instinct"
+  },
+  "monk2P5": {
+    "name": "Threshold"
+  },
+  "monk2P6": {
+    "name": "Calm"
+  },
+  "monk2S1": {
+    "name": "Fury"
+  },
+  "monk2S1a1": {
+    "name": "Long Fury"
+  },
+  "monk2S1a2": {
+    "name": "Awakening"
+  },
+  "monk2S1a3": {
+    "name": "Swift Ki"
+  },
+  "monk2S1af": {
+    "name": "Eternal Fury"
+  },
+  "monk2S1b1": {
+    "name": "Unleashed Spirit"
+  },
+  "monk2S1b2": {
+    "name": "Rage"
+  },
+  "monk2S1b3": {
+    "name": "Asura's Feet"
+  },
+  "monk2S1bf": {
+    "name": "Constant Fury"
+  },
+  "monk2S2": {
+    "name": "Asura Strike"
+  },
+  "monk2S2a1": {
+    "name": "Asura Wave"
+  },
+  "monk2S2a2": {
+    "name": "Asura's Stunning Blow"
+  },
+  "monk2S2a3": {
+    "name": "Recovered Ki"
+  },
+  "monk2S2af": {
+    "name": "Asura's Crater"
+  },
+  "monk2S2b1": {
+    "name": "Asura's Blow"
+  },
+  "monk2S2b2": {
+    "name": "Pressure Point"
+  },
+  "monk2S2b3": {
+    "name": "Destroying Ki"
+  },
+  "monk2S2bf": {
+    "name": "Ultimate Asura"
+  },
+  "ninja0Barrage": {
+    "name": "Barrage"
+  },
+  "ninja0BlazeShuriken": {
+    "name": "Blaze Shuriken"
+  },
+  "ninja0DaggerThrowing": {
+    "name": "Dagger Throwing Practice"
+  },
+  "ninja0GiantWheel": {
+    "name": "Giant Wheel"
+  },
+  "ninja0HuumaBasic": {
+    "name": "Huuma Strike"
+  },
+  "ninja0HuumaCd": {
+    "name": "Quick Huuma"
+  },
+  "ninja0HuumaDmg": {
+    "name": "Sharp Huuma"
+  },
+  "ninja0HuumaPierce": {
+    "name": "Piercing Huuma"
+  },
+  "ninja0KunaiRain": {
+    "name": "Kunai Rain"
+  },
+  "ninja0Pierce": {
+    "name": "Piercing Shuriken"
+  },
+  "ninja0ShurikenCd": {
+    "name": "Quick Throw"
+  },
+  "ninja0ShurikenCount": {
+    "name": "More Shurikens"
+  },
+  "ninja0ShurikenDmg": {
+    "name": "Shuriken Edge"
+  },
+  "ninja0Wrist": {
+    "name": "Steady Wrist"
+  },
+  "ninja0ZenyThrow": {
+    "name": "Zeny Nage"
+  },
+  "ninja1Casting": {
+    "name": "Hand Seals"
+  },
+  "ninja1Chakra": {
+    "name": "Chakra"
+  },
+  "ninja1Elements": {
+    "name": "Elemental Mastery"
+  },
+  "ninja1Exorcism": {
+    "name": "Ninja Exorcism"
+  },
+  "ninja1Expansion": {
+    "name": "Expansion"
+  },
+  "ninja1FireDragon": {
+    "name": "Fire Dragon"
+  },
+  "ninja1Ice": {
+    "name": "Hyousensou"
+  },
+  "ninja1Izayoi": {
+    "name": "Izayoi"
+  },
+  "ninja1NinjaSoul": {
+    "name": "Soul"
+  },
+  "ninja1PetalsCd": {
+    "name": "Quick Seals"
+  },
+  "ninja1PetalsCount": {
+    "name": "More Petals"
+  },
+  "ninja1PetalsDmg": {
+    "name": "Burning Petals"
+  },
+  "ninja1Raigeki": {
+    "name": "Raigeki"
+  },
+  "ninja1StrikeArea": {
+    "name": "Electric Field"
+  },
+  "ninja1StrikeCd": {
+    "name": "Swift Thunder"
+  },
+  "ninja1StrikeDmg": {
+    "name": "Discharge"
+  },
+  "ninja2Cicada": {
+    "name": "Cicada Skin Shed"
+  },
+  "ninja2Illusion": {
+    "name": "Illusion"
+  },
+  "ninja2Issen": {
+    "name": "Final Strike"
+  },
+  "ninja2KunaiCd": {
+    "name": "Quick Hand"
+  },
+  "ninja2KunaiCount": {
+    "name": "More Kunai"
+  },
+  "ninja2KunaiDmg": {
+    "name": "Poisoned Kunai"
+  },
+  "ninja2KunaiPoison": {
+    "name": "Ninja Poison"
+  },
+  "ninja2KunaiStorm": {
+    "name": "Kunai Storm"
+  },
+  "ninja2Lethal": {
+    "name": "Lethal Blow"
+  },
+  "ninja2Mist": {
+    "name": "Kasumikiri"
+  },
+  "ninja2Shadow": {
+    "name": "Shadow"
+  },
+  "ninja2Tatami": {
+    "name": "Tatami Gaeshi"
+  },
+  "ninja2VitalPoint": {
+    "name": "Vital Point"
+  },
+  "ninja2WindFeet": {
+    "name": "Wind Feet"
+  },
+  "ninja2Yamikumo": {
+    "name": "Yamikumo"
+  },
+  "priest0P0": {
+    "name": "Divine Grace"
+  },
+  "priest0P1": {
+    "name": "Oratio"
+  },
+  "priest0P2": {
+    "name": "Eucharistica"
+  },
+  "priest0P3": {
+    "name": "Chant"
+  },
+  "priest0P4": {
+    "name": "Clementia"
+  },
+  "priest0P5": {
+    "name": "Silentium"
+  },
+  "priest0P6": {
+    "name": "Devotion"
+  },
+  "priest0S1": {
+    "name": "Sanctuary"
+  },
+  "priest0S1a1": {
+    "name": "Wide Sanctuary"
+  },
+  "priest0S1a2": {
+    "name": "Consecration"
+  },
+  "priest0S1a3": {
+    "name": "Blessed Ground"
+  },
+  "priest0S1af": {
+    "name": "Holy Ground"
+  },
+  "priest0S1b1": {
+    "name": "Burning Ground"
+  },
+  "priest0S1b2": {
+    "name": "Heavy Ground"
+  },
+  "priest0S1b3": {
+    "name": "Ground Judgment"
+  },
+  "priest0S1bf": {
+    "name": "Ceaseless Sanctuary"
+  },
+  "priest0S2": {
+    "name": "Safety Wall"
+  },
+  "priest0S2a1": {
+    "name": "Reinforced Wall"
+  },
+  "priest0S2a2": {
+    "name": "Quick Barrier"
+  },
+  "priest0S2a3": {
+    "name": "Refuge"
+  },
+  "priest0S2af": {
+    "name": "Eternal Wall"
+  },
+  "priest0S2b1": {
+    "name": "Healing Wall"
+  },
+  "priest0S2b2": {
+    "name": "Divine Riposte"
+  },
+  "priest0S2b3": {
+    "name": "Cutting Faith"
+  },
+  "priest0S2bf": {
+    "name": "Constant Wall"
+  },
+  "priest1P0": {
+    "name": "Purger"
+  },
+  "priest1P1": {
+    "name": "Holy Seal"
+  },
+  "priest1P2": {
+    "name": "Blessed Mace"
+  },
+  "priest1P3": {
+    "name": "Swift Prayer"
+  },
+  "priest1P4": {
+    "name": "Sentence"
+  },
+  "priest1P5": {
+    "name": "Holy Fervor"
+  },
+  "priest1P6": {
+    "name": "Holy Armor"
+  },
+  "priest1S1": {
+    "name": "Benedictio"
+  },
+  "priest1S1a1": {
+    "name": "Wide Blessing"
+  },
+  "priest1S1a2": {
+    "name": "Anathema"
+  },
+  "priest1S1a3": {
+    "name": "Quick Liturgy"
+  },
+  "priest1S1af": {
+    "name": "Reflex Blessing"
+  },
+  "priest1S1b1": {
+    "name": "Burning Blessing"
+  },
+  "priest1S1b2": {
+    "name": "Holy Fire"
+  },
+  "priest1S1b3": {
+    "name": "Divine Strike"
+  },
+  "priest1S1bf": {
+    "name": "Burning Judgment"
+  },
+  "priest1S2": {
+    "name": "Magnus Exorcismus"
+  },
+  "priest1S2a1": {
+    "name": "More Crosses"
+  },
+  "priest1S2a2": {
+    "name": "Immense Cross"
+  },
+  "priest1S2a3": {
+    "name": "Purging Light"
+  },
+  "priest1S2af": {
+    "name": "Judex"
+  },
+  "priest1S2b1": {
+    "name": "Greater Exorcism"
+  },
+  "priest1S2b2": {
+    "name": "Quick Exorcism"
+  },
+  "priest1S2b3": {
+    "name": "Atonement"
+  },
+  "priest1S2bf": {
+    "name": "Purified Ground"
+  },
+  "priest2P0": {
+    "name": "Gloria"
+  },
+  "priest2P1": {
+    "name": "Increase AGI+"
+  },
+  "priest2P2": {
+    "name": "Plea"
+  },
+  "priest2P3": {
+    "name": "Aspersio"
+  },
+  "priest2P4": {
+    "name": "Holy Silence"
+  },
+  "priest2P5": {
+    "name": "Shield of Faith"
+  },
+  "priest2P6": {
+    "name": "Steadfast Faith"
+  },
+  "priest2S1": {
+    "name": "Impositio Manus"
+  },
+  "priest2S1a1": {
+    "name": "Holy Hands"
+  },
+  "priest2S1a2": {
+    "name": "Long Imposition"
+  },
+  "priest2S1a3": {
+    "name": "Constant Blessing"
+  },
+  "priest2S1af": {
+    "name": "Eternal Imposition"
+  },
+  "priest2S1b1": {
+    "name": "Sharp Gloria"
+  },
+  "priest2S1b2": {
+    "name": "Blessed Step"
+  },
+  "priest2S1b3": {
+    "name": "Gloria's Favor"
+  },
+  "priest2S1bf": {
+    "name": "Quick Imposition"
+  },
+  "priest2S2": {
+    "name": "Magnificat"
+  },
+  "priest2S2a1": {
+    "name": "Magnificence"
+  },
+  "priest2S2a2": {
+    "name": "Eternal Chant"
+  },
+  "priest2S2a3": {
+    "name": "Quick Magnificat"
+  },
+  "priest2S2af": {
+    "name": "Eternal Magnificat"
+  },
+  "priest2S2b1": {
+    "name": "Renewed Grace"
+  },
+  "priest2S2b2": {
+    "name": "Holy Hymn"
+  },
+  "priest2S2b3": {
+    "name": "Kyrie"
+  },
+  "priest2S2bf": {
+    "name": "Perfect Liturgy"
+  },
+  "rogue0P0": {
+    "name": "Rogue's Edge"
+  },
+  "rogue0P1": {
+    "name": "Light Feet"
+  },
+  "rogue0P2": {
+    "name": "Treacherous"
+  },
+  "rogue0P3": {
+    "name": "Gangster"
+  },
+  "rogue0P4": {
+    "name": "Snatcher"
+  },
+  "rogue0P5": {
+    "name": "Plunderer"
+  },
+  "rogue0P6": {
+    "name": "Street Rat"
+  },
+  "rogue0S1": {
+    "name": "Back Stab"
+  },
+  "rogue0S1a1": {
+    "name": "Always Behind"
+  },
+  "rogue0S1a2": {
+    "name": "Treacherous Wound"
+  },
+  "rogue0S1a3": {
+    "name": "Blow to the Neck"
+  },
+  "rogue0S1af": {
+    "name": "Endless Stab"
+  },
+  "rogue0S1b1": {
+    "name": "Precise Stab"
+  },
+  "rogue0S1b2": {
+    "name": "Betrayal"
+  },
+  "rogue0S1b3": {
+    "name": "Blind Spot"
+  },
+  "rogue0S1bf": {
+    "name": "Deadly Stab"
+  },
+  "rogue0S2": {
+    "name": "Raid"
+  },
+  "rogue0S2a1": {
+    "name": "Wide Raid"
+  },
+  "rogue0S2a2": {
+    "name": "Sand in the Eyes"
+  },
+  "rogue0S2a3": {
+    "name": "Quick Raid"
+  },
+  "rogue0S2af": {
+    "name": "Final Raid"
+  },
+  "rogue0S2b1": {
+    "name": "Plunder"
+  },
+  "rogue0S2b2": {
+    "name": "Frighten"
+  },
+  "rogue0S2b3": {
+    "name": "Bloody Raid"
+  },
+  "rogue0S2bf": {
+    "name": "Blood Loot"
+  },
+  "rogue1P0": {
+    "name": "Sticky Fingers"
+  },
+  "rogue1P1": {
+    "name": "Stolen Armor"
+  },
+  "rogue1P2": {
+    "name": "Plagiarism"
+  },
+  "rogue1P3": {
+    "name": "Menace"
+  },
+  "rogue1P4": {
+    "name": "Tough Nut"
+  },
+  "rogue1P5": {
+    "name": "Nimble Thief"
+  },
+  "rogue1P6": {
+    "name": "Thief's Sight"
+  },
+  "rogue1S1": {
+    "name": "Divest Weapon"
+  },
+  "rogue1S1a1": {
+    "name": "Long Fingers"
+  },
+  "rogue1S1a2": {
+    "name": "Well Hidden"
+  },
+  "rogue1S1a3": {
+    "name": "Professional Thief"
+  },
+  "rogue1S1af": {
+    "name": "Full Strip"
+  },
+  "rogue1S1b1": {
+    "name": "Total Plunder"
+  },
+  "rogue1S1b2": {
+    "name": "Defenseless"
+  },
+  "rogue1S1b3": {
+    "name": "Loot"
+  },
+  "rogue1S1bf": {
+    "name": "Reflex Divest"
+  },
+  "rogue1S2": {
+    "name": "Intimidate"
+  },
+  "rogue1S2a1": {
+    "name": "Two at Once"
+  },
+  "rogue1S2a2": {
+    "name": "Quick Threat"
+  },
+  "rogue1S2a3": {
+    "name": "Low Blow"
+  },
+  "rogue1S2af": {
+    "name": "Chain Throw"
+  },
+  "rogue1S2b1": {
+    "name": "Brutal Throw"
+  },
+  "rogue1S2b2": {
+    "name": "Humiliation"
+  },
+  "rogue1S2b3": {
+    "name": "Taunt"
+  },
+  "rogue1S2bf": {
+    "name": "Finish the Fallen"
+  },
+  "rogue2P0": {
+    "name": "Deep Pockets"
+  },
+  "rogue2P1": {
+    "name": "Rogue's Luck"
+  },
+  "rogue2P2": {
+    "name": "Haggling"
+  },
+  "rogue2P3": {
+    "name": "Tunnel Drive"
+  },
+  "rogue2P4": {
+    "name": "Paint and Run"
+  },
+  "rogue2P5": {
+    "name": "Ruffian"
+  },
+  "rogue2P6": {
+    "name": "Dirty Trick"
+  },
+  "rogue2S1": {
+    "name": "Steal Coin"
+  },
+  "rogue2S1a1": {
+    "name": "Pickpocket"
+  },
+  "rogue2S1a2": {
+    "name": "Nimble Fingers"
+  },
+  "rogue2S1a3": {
+    "name": "Golden Hand"
+  },
+  "rogue2S1af": {
+    "name": "Reflex Theft"
+  },
+  "rogue2S1b1": {
+    "name": "Greedy Strike"
+  },
+  "rogue2S1b2": {
+    "name": "Dirty Blow"
+  },
+  "rogue2S1b3": {
+    "name": "Coin in the Face"
+  },
+  "rogue2S1bf": {
+    "name": "Big Blow"
+  },
+  "rogue2S2": {
+    "name": "Graffiti"
+  },
+  "rogue2S2a1": {
+    "name": "Mural"
+  },
+  "rogue2S2a2": {
+    "name": "Lasting Paint"
+  },
+  "rogue2S2a3": {
+    "name": "Sticky Paint"
+  },
+  "rogue2S2af": {
+    "name": "Masterpiece"
+  },
+  "rogue2S2b1": {
+    "name": "Corrosive Paint"
+  },
+  "rogue2S2b2": {
+    "name": "Signature"
+  },
+  "rogue2S2b3": {
+    "name": "Toxic Paint"
+  },
+  "rogue2S2bf": {
+    "name": "Paint and Repaint"
+  },
+  "sage0P0": {
+    "name": "Advanced Book"
+  },
+  "sage0P1": {
+    "name": "Solid Ground"
+  },
+  "sage0P2": {
+    "name": "Wisdom"
+  },
+  "sage0P3": {
+    "name": "Scholar"
+  },
+  "sage0P4": {
+    "name": "Dragonology"
+  },
+  "sage0P5": {
+    "name": "Elementalist"
+  },
+  "sage0P6": {
+    "name": "Librarian"
+  },
+  "sage0S1": {
+    "name": "Volcano"
+  },
+  "sage0S1a1": {
+    "name": "Wide Field"
+  },
+  "sage0S1a2": {
+    "name": "Long Eruption"
+  },
+  "sage0S1a3": {
+    "name": "Heart of the Volcano"
+  },
+  "sage0S1af": {
+    "name": "Eternal Volcano"
+  },
+  "sage0S1b1": {
+    "name": "Lava"
+  },
+  "sage0S1b2": {
+    "name": "Lava Heat"
+  },
+  "sage0S1b3": {
+    "name": "Quick Eruption"
+  },
+  "sage0S1bf": {
+    "name": "Field Fusion"
+  },
+  "sage0S2": {
+    "name": "Deluge"
+  },
+  "sage0S2a1": {
+    "name": "Healing Waters"
+  },
+  "sage0S2a2": {
+    "name": "Tide"
+  },
+  "sage0S2a3": {
+    "name": "Steady Rain"
+  },
+  "sage0S2af": {
+    "name": "Eternal Deluge"
+  },
+  "sage0S2b1": {
+    "name": "Quagmire"
+  },
+  "sage0S2b2": {
+    "name": "Heavy Water"
+  },
+  "sage0S2b3": {
+    "name": "Current"
+  },
+  "sage0S2bf": {
+    "name": "Quicksand"
+  },
+  "sage1P0": {
+    "name": "Mother Earth"
+  },
+  "sage1P1": {
+    "name": "Stone Skin"
+  },
+  "sage1P2": {
+    "name": "Tectonic Force"
+  },
+  "sage1P3": {
+    "name": "Living Rock"
+  },
+  "sage1P4": {
+    "name": "Geology"
+  },
+  "sage1P5": {
+    "name": "Stone Patience"
+  },
+  "sage1P6": {
+    "name": "Bark"
+  },
+  "sage1S1": {
+    "name": "Earth Spike"
+  },
+  "sage1S1a1": {
+    "name": "Spike Field"
+  },
+  "sage1S1a2": {
+    "name": "Quick Spikes"
+  },
+  "sage1S1a3": {
+    "name": "Cracks"
+  },
+  "sage1S1af": {
+    "name": "Reflex Spikes"
+  },
+  "sage1S1b1": {
+    "name": "Sharp Spikes"
+  },
+  "sage1S1b2": {
+    "name": "Tremor"
+  },
+  "sage1S1b3": {
+    "name": "Sharp Rock"
+  },
+  "sage1S1bf": {
+    "name": "Mountain Peak"
+  },
+  "sage1S2": {
+    "name": "Heaven's Drive"
+  },
+  "sage1S2a1": {
+    "name": "Fault Line"
+  },
+  "sage1S2a2": {
+    "name": "Gravity"
+  },
+  "sage1S2a3": {
+    "name": "Aftershocks"
+  },
+  "sage1S2af": {
+    "name": "Broken Ground"
+  },
+  "sage1S2b1": {
+    "name": "Raging Earth"
+  },
+  "sage1S2b2": {
+    "name": "Quick Tremor"
+  },
+  "sage1S2b3": {
+    "name": "Cave-in"
+  },
+  "sage1S2bf": {
+    "name": "Earthquake"
+  },
+  "sage2P0": {
+    "name": "Scholar's Step"
+  },
+  "sage2P1": {
+    "name": "Spell Breaker"
+  },
+  "sage2P2": {
+    "name": "Soul Burn"
+  },
+  "sage2P3": {
+    "name": "Open Mind"
+  },
+  "sage2P4": {
+    "name": "Arcane Focus"
+  },
+  "sage2P5": {
+    "name": "Erudition"
+  },
+  "sage2P6": {
+    "name": "Sage"
+  },
+  "sage2S1": {
+    "name": "Hindsight"
+  },
+  "sage2S1a1": {
+    "name": "Spell Memory"
+  },
+  "sage2S1a2": {
+    "name": "Close Reading"
+  },
+  "sage2S1a3": {
+    "name": "Double Spell"
+  },
+  "sage2S1af": {
+    "name": "Great Grimoire"
+  },
+  "sage2S1b1": {
+    "name": "Empowered Bolts"
+  },
+  "sage2S1b2": {
+    "name": "Reread"
+  },
+  "sage2S1b3": {
+    "name": "Brilliant Mind"
+  },
+  "sage2S1bf": {
+    "name": "Ceaseless Spell"
+  },
+  "sage2S2": {
+    "name": "Abracadabra"
+  },
+  "sage2S2a1": {
+    "name": "Learned Trick"
+  },
+  "sage2S2a2": {
+    "name": "Good Luck"
+  },
+  "sage2S2a3": {
+    "name": "Lucky Strike"
+  },
+  "sage2S2af": {
+    "name": "Double Trick"
+  },
+  "sage2S2b1": {
+    "name": "Fickle Magic"
+  },
+  "sage2S2b2": {
+    "name": "Swift Trick"
+  },
+  "sage2S2b3": {
+    "name": "Unleashed Arcana"
+  },
+  "sage2S2bf": {
+    "name": "Reflex Magic"
+  },
+  "soulLinker0P0": {
+    "name": "Focused Soul"
+  },
+  "soulLinker0P1": {
+    "name": "Clear Mind"
+  },
+  "soulLinker0P2": {
+    "name": "Resonance"
+  },
+  "soulLinker0P3": {
+    "name": "Bond"
+  },
+  "soulLinker0P4": {
+    "name": "Channel"
+  },
+  "soulLinker0P5": {
+    "name": "Soul Echo"
+  },
+  "soulLinker0P6": {
+    "name": "Serene Soul"
+  },
+  "soulLinker0S1": {
+    "name": "Esma"
+  },
+  "soulLinker0S1a1": {
+    "name": "Double Esma"
+  },
+  "soulLinker0S1a2": {
+    "name": "Fluid Casting"
+  },
+  "soulLinker0S1a3": {
+    "name": "Marked Soul"
+  },
+  "soulLinker0S1af": {
+    "name": "Reflex Esma"
+  },
+  "soulLinker0S1b1": {
+    "name": "Empowered Esma"
+  },
+  "soulLinker0S1b2": {
+    "name": "Sharp Soul"
+  },
+  "soulLinker0S1b3": {
+    "name": "Spirit Blow"
+  },
+  "soulLinker0S1bf": {
+    "name": "Ultimate Esma"
+  },
+  "soulLinker0S2": {
+    "name": "Estin"
+  },
+  "soulLinker0S2a1": {
+    "name": "Wind Spiral"
+  },
+  "soulLinker0S2a2": {
+    "name": "Heavy Wind"
+  },
+  "soulLinker0S2a3": {
+    "name": "Quick Wind"
+  },
+  "soulLinker0S2af": {
+    "name": "Soul Whirlwind"
+  },
+  "soulLinker0S2b1": {
+    "name": "Cutting Wind"
+  },
+  "soulLinker0S2b2": {
+    "name": "Wind Cut"
+  },
+  "soulLinker0S2b3": {
+    "name": "Freezing Wind"
+  },
+  "soulLinker0S2bf": {
+    "name": "Chained Wind"
+  },
+  "soulLinker1P0": {
+    "name": "Spirit of the Knight"
+  },
+  "soulLinker1P1": {
+    "name": "Spirit of the Wizard"
+  },
+  "soulLinker1P2": {
+    "name": "Spirit of the Hunter"
+  },
+  "soulLinker1P3": {
+    "name": "Spirit of the Monk"
+  },
+  "soulLinker1P4": {
+    "name": "Spirit of the Crusader"
+  },
+  "soulLinker1P5": {
+    "name": "Spirit of the Assassin"
+  },
+  "soulLinker1P6": {
+    "name": "Spirit of the Blacksmith"
+  },
+  "soulLinker1S1": {
+    "name": "Estun"
+  },
+  "soulLinker1S1a1": {
+    "name": "Lasting Estun"
+  },
+  "soulLinker1S1a2": {
+    "name": "Spirit of the Star"
+  },
+  "soulLinker1S1a3": {
+    "name": "Quick Estun"
+  },
+  "soulLinker1S1af": {
+    "name": "Soul Paralysis"
+  },
+  "soulLinker1S1b1": {
+    "name": "Spirit of the Priest"
+  },
+  "soulLinker1S1b2": {
+    "name": "Vulnerable Soul"
+  },
+  "soulLinker1S1b3": {
+    "name": "Soul Blow"
+  },
+  "soulLinker1S1bf": {
+    "name": "Blow of the Spirits"
+  },
+  "soulLinker1S2": {
+    "name": "Kaizel"
+  },
+  "soulLinker1S2a1": {
+    "name": "Spirit of the Sage"
+  },
+  "soulLinker1S2a2": {
+    "name": "Spirit of the Alchemist"
+  },
+  "soulLinker1S2a3": {
+    "name": "Guardian Spirit"
+  },
+  "soulLinker1S2af": {
+    "name": "Constant Kaizel"
+  },
+  "soulLinker1S2b1": {
+    "name": "Warrior Spirit"
+  },
+  "soulLinker1S2b2": {
+    "name": "Hunter Spirit"
+  },
+  "soulLinker1S2b3": {
+    "name": "Swift Spirit"
+  },
+  "soulLinker1S2bf": {
+    "name": "Spirit of the Soul Linker"
+  },
+  "soulLinker2P0": {
+    "name": "Kaina"
+  },
+  "soulLinker2P1": {
+    "name": "Kaite"
+  },
+  "soulLinker2P2": {
+    "name": "Ka Body"
+  },
+  "soulLinker2P3": {
+    "name": "Spirit Step"
+  },
+  "soulLinker2P4": {
+    "name": "Steadfast Spirit"
+  },
+  "soulLinker2P5": {
+    "name": "Ka Armor"
+  },
+  "soulLinker2P6": {
+    "name": "Watchful Soul"
+  },
+  "soulLinker2S1": {
+    "name": "Kaahi"
+  },
+  "soulLinker2S1a1": {
+    "name": "Deep Kaahi"
+  },
+  "soulLinker2S1a2": {
+    "name": "Long Kaahi"
+  },
+  "soulLinker2S1a3": {
+    "name": "Watchful Spirit"
+  },
+  "soulLinker2S1af": {
+    "name": "Eternal Kaahi"
+  },
+  "soulLinker2S1b1": {
+    "name": "Soul Thorns"
+  },
+  "soulLinker2S1b2": {
+    "name": "Wounding Soul"
+  },
+  "soulLinker2S1b3": {
+    "name": "Light Soul"
+  },
+  "soulLinker2S1bf": {
+    "name": "Full Ka"
+  },
+  "soulLinker2S2": {
+    "name": "Kaupe"
+  },
+  "soulLinker2S2a1": {
+    "name": "Triple Kaupe"
+  },
+  "soulLinker2S2a2": {
+    "name": "Agile Spirit"
+  },
+  "soulLinker2S2a3": {
+    "name": "Swift Dodge"
+  },
+  "soulLinker2S2af": {
+    "name": "Constant Kaupe"
+  },
+  "soulLinker2S2b1": {
+    "name": "Soul Counter"
+  },
+  "soulLinker2S2b2": {
+    "name": "True Soul"
+  },
+  "soulLinker2S2b3": {
+    "name": "Vengeful Soul"
+  },
+  "soulLinker2S2bf": {
+    "name": "Soul Dance"
+  },
+  "starGladiator0P0": {
+    "name": "Blessing of the Sun"
+  },
+  "starGladiator0P1": {
+    "name": "Solar Skin"
+  },
+  "starGladiator0P2": {
+    "name": "Heat"
+  },
+  "starGladiator0P3": {
+    "name": "Solar Stance"
+  },
+  "starGladiator0P4": {
+    "name": "Flare"
+  },
+  "starGladiator0P5": {
+    "name": "Zenith"
+  },
+  "starGladiator0P6": {
+    "name": "Inner Fire"
+  },
+  "starGladiator0S1": {
+    "name": "Warmth of the Sun"
+  },
+  "starGladiator0S1a1": {
+    "name": "Solar Halo"
+  },
+  "starGladiator0S1a2": {
+    "name": "Long Day"
+  },
+  "starGladiator0S1a3": {
+    "name": "Dawn"
+  },
+  "starGladiator0S1af": {
+    "name": "Eternal Sun"
+  },
+  "starGladiator0S1b1": {
+    "name": "Burning Sun"
+  },
+  "starGladiator0S1b2": {
+    "name": "Burn"
+  },
+  "starGladiator0S1b3": {
+    "name": "Flash"
+  },
+  "starGladiator0S1bf": {
+    "name": "Solar Crown"
+  },
+  "starGladiator0S2": {
+    "name": "Solar Burst"
+  },
+  "starGladiator0S2a1": {
+    "name": "Solar Fan"
+  },
+  "starGladiator0S2a2": {
+    "name": "Solar Gust"
+  },
+  "starGladiator0S2a3": {
+    "name": "Dazzle"
+  },
+  "starGladiator0S2af": {
+    "name": "Reflex Sun"
+  },
+  "starGladiator0S2b1": {
+    "name": "Midday Sun"
+  },
+  "starGladiator0S2b2": {
+    "name": "Midday"
+  },
+  "starGladiator0S2b3": {
+    "name": "Sun Mark"
+  },
+  "starGladiator0S2bf": {
+    "name": "Scorching Sun"
+  },
+  "starGladiator1P0": {
+    "name": "Blessing of the Moon"
+  },
+  "starGladiator1P1": {
+    "name": "Moon Step"
+  },
+  "starGladiator1P2": {
+    "name": "Moon Kick"
+  },
+  "starGladiator1P3": {
+    "name": "Tide"
+  },
+  "starGladiator1P4": {
+    "name": "Dead of Night"
+  },
+  "starGladiator1P5": {
+    "name": "Lunar Guard"
+  },
+  "starGladiator1P6": {
+    "name": "Night Light"
+  },
+  "starGladiator1S1": {
+    "name": "Full Moon Kick"
+  },
+  "starGladiator1S1a1": {
+    "name": "Lunar Orbit"
+  },
+  "starGladiator1S1a2": {
+    "name": "Quick Phases"
+  },
+  "starGladiator1S1a3": {
+    "name": "Eclipse"
+  },
+  "starGladiator1S1af": {
+    "name": "Chained Moon"
+  },
+  "starGladiator1S1b1": {
+    "name": "Full Moon"
+  },
+  "starGladiator1S1b2": {
+    "name": "Moon Strike"
+  },
+  "starGladiator1S1b3": {
+    "name": "Moonlight"
+  },
+  "starGladiator1S1bf": {
+    "name": "New Moon"
+  },
+  "starGladiator1S2": {
+    "name": "New Moon Kick"
+  },
+  "starGladiator1S2a1": {
+    "name": "Waxing Moon"
+  },
+  "starGladiator1S2a2": {
+    "name": "Lunar Impact"
+  },
+  "starGladiator1S2a3": {
+    "name": "Lunar Gravity"
+  },
+  "starGladiator1S2af": {
+    "name": "Endless Fall"
+  },
+  "starGladiator1S2b1": {
+    "name": "Moonfall"
+  },
+  "starGladiator1S2b2": {
+    "name": "Lunar Crater"
+  },
+  "starGladiator1S2b3": {
+    "name": "Lunar Wave"
+  },
+  "starGladiator1S2bf": {
+    "name": "Black Moon"
+  },
+  "starGladiator2P0": {
+    "name": "Blessing of the Stars"
+  },
+  "starGladiator2P1": {
+    "name": "Stardust"
+  },
+  "starGladiator2P2": {
+    "name": "Constellation"
+  },
+  "starGladiator2P3": {
+    "name": "Knowledge of the Stars"
+  },
+  "starGladiator2P4": {
+    "name": "Celestial Body"
+  },
+  "starGladiator2P5": {
+    "name": "Comet"
+  },
+  "starGladiator2P6": {
+    "name": "Stellar Gravity"
+  },
+  "starGladiator2S1": {
+    "name": "Falling Star"
+  },
+  "starGladiator2S1a1": {
+    "name": "More Stars"
+  },
+  "starGladiator2S1a2": {
+    "name": "Star Crater"
+  },
+  "starGladiator2S1a3": {
+    "name": "Shooting Star"
+  },
+  "starGladiator2S1af": {
+    "name": "Falling Sky"
+  },
+  "starGladiator2S1b1": {
+    "name": "Heavy Stars"
+  },
+  "starGladiator2S1b2": {
+    "name": "Stellar Impact"
+  },
+  "starGladiator2S1b3": {
+    "name": "Shine"
+  },
+  "starGladiator2S1bf": {
+    "name": "Supernova"
+  },
+  "starGladiator2S2": {
+    "name": "Union of the Sun, Moon and Stars"
+  },
+  "starGladiator2S2a1": {
+    "name": "Long Union"
+  },
+  "starGladiator2S2a2": {
+    "name": "Alignment"
+  },
+  "starGladiator2S2a3": {
+    "name": "Three Stars"
+  },
+  "starGladiator2S2af": {
+    "name": "Eternal Union"
+  },
+  "starGladiator2S2b1": {
+    "name": "Conjunction"
+  },
+  "starGladiator2S2b2": {
+    "name": "Celestial Step"
+  },
+  "starGladiator2S2b3": {
+    "name": "Astral Strength"
+  },
+  "starGladiator2S2bf": {
+    "name": "Constant Union"
+  },
+  "swordsman0BashDmg": {
+    "name": "Improved Bash"
+  },
+  "swordsman0BowlingBash": {
+    "name": "Crushing Bash"
+  },
+  "swordsman0Coup": {
+    "name": "Coup de Grâce"
+  },
+  "swordsman0DeepCut": {
+    "name": "Deep Cut"
+  },
+  "swordsman0FatalBlow": {
+    "name": "Fatal Blow"
+  },
+  "swordsman0GiantSlayer": {
+    "name": "Giant Killer"
+  },
+  "swordsman0Lethal": {
+    "name": "Lethal Precision"
+  },
+  "swordsman0MagnumCd": {
+    "name": "Quick Magnum"
+  },
+  "swordsman0MagnumDmg": {
+    "name": "Empowered Magnum"
+  },
+  "swordsman0MagnumInferno": {
+    "name": "Infernal Magnum"
+  },
+  "swordsman0MagnumMark": {
+    "name": "Magnum Flames"
+  },
+  "swordsman0ShoutDread": {
+    "name": "Dread"
+  },
+  "swordsman0ShoutWeaken": {
+    "name": "Commanding Voice"
+  },
+  "swordsman0SwordMastery": {
+    "name": "Sword Mastery"
+  },
+  "swordsman0Tempered": {
+    "name": "Tempered Edge"
+  },
+  "swordsman0TwoHand": {
+    "name": "Two-Hand Mastery"
+  },
+  "swordsman0WarriorReach": {
+    "name": "Warrior's Reach"
+  },
+  "swordsman0WeaponMastery": {
+    "name": "Weapon Mastery"
+  },
+  "swordsman1Adrenaline": {
+    "name": "Adrenaline"
+  },
+  "swordsman1AutoBerserk": {
+    "name": "Auto Berserk"
+  },
+  "swordsman1Berserk": {
+    "name": "Berserk"
+  },
+  "swordsman1Bloodthirst": {
+    "name": "Bloodlust"
+  },
+  "swordsman1Brutality": {
+    "name": "Brutality"
+  },
+  "swordsman1Charge": {
+    "name": "Charge"
+  },
+  "swordsman1Cleave": {
+    "name": "Chained Slashes"
+  },
+  "swordsman1DanceArea": {
+    "name": "Whirlwind"
+  },
+  "swordsman1DanceCd": {
+    "name": "Swift Dance"
+  },
+  "swordsman1DanceDmg": {
+    "name": "Dance Step"
+  },
+  "swordsman1DanceFinale": {
+    "name": "Dance of Death"
+  },
+  "swordsman1DoubleSlash": {
+    "name": "Double Slash"
+  },
+  "swordsman1Frenzy": {
+    "name": "Frenzy"
+  },
+  "swordsman1Quicken": {
+    "name": "Two-Hand Quicken"
+  },
+  "swordsman1Relentless": {
+    "name": "Relentless Edge"
+  },
+  "swordsman1Roar": {
+    "name": "Roar"
+  },
+  "swordsman1SteelFury": {
+    "name": "Steel Fury"
+  },
+  "swordsman2Bulldozer": {
+    "name": "Steamroller"
+  },
+  "swordsman2EndureCd": {
+    "name": "Resilience"
+  },
+  "swordsman2EndureHeal": {
+    "name": "Grit"
+  },
+  "swordsman2Faith": {
+    "name": "Conviction"
+  },
+  "swordsman2GuardUp": {
+    "name": "Raised Guard"
+  },
+  "swordsman2HardSkin": {
+    "name": "Tough Skin"
+  },
+  "swordsman2Immovable": {
+    "name": "Immovable"
+  },
+  "swordsman2LastBreath": {
+    "name": "Last Breath"
+  },
+  "swordsman2MovingRecovery": {
+    "name": "Moving HP Recovery"
+  },
+  "swordsman2Parry": {
+    "name": "Shield Mastery"
+  },
+  "swordsman2Presence": {
+    "name": "Presence"
+  },
+  "swordsman2ProvokeArea": {
+    "name": "War Cry"
+  },
+  "swordsman2Recovery": {
+    "name": "Recovery"
+  },
+  "swordsman2ShieldBashDmg": {
+    "name": "Shield Strike"
+  },
+  "swordsman2ShieldBashReach": {
+    "name": "Vanguard"
+  },
+  "swordsman2ShieldMastery": {
+    "name": "Shield Mastery"
+  },
+  "swordsman2Stance": {
+    "name": "Firm Stance"
+  },
+  "swordsman2Taunt": {
+    "name": "Brutal Provocation"
+  },
+  "swordsman2Wall": {
+    "name": "Wall"
+  },
+  "taekwon0Cyclone": {
+    "name": "Cyclone"
+  },
+  "taekwon0Dizzy": {
+    "name": "Dizziness"
+  },
+  "taekwon0Gale": {
+    "name": "Gale"
+  },
+  "taekwon0Lightness": {
+    "name": "Lightness"
+  },
+  "taekwon0MildWind": {
+    "name": "Mild Wind"
+  },
+  "taekwon0RoundArea": {
+    "name": "Great Sweep"
+  },
+  "taekwon0RoundCd": {
+    "name": "Circular Rhythm"
+  },
+  "taekwon0RoundDmg": {
+    "name": "Circular Kick"
+  },
+  "taekwon0StormEye": {
+    "name": "Eye of the Hurricane"
+  },
+  "taekwon0TornadoCd": {
+    "name": "Quick Spin"
+  },
+  "taekwon0TornadoDmg": {
+    "name": "Hurricane Kick"
+  },
+  "taekwon0Typhoon": {
+    "name": "Typhoon"
+  },
+  "taekwon0Warm": {
+    "name": "Warm Wind"
+  },
+  "taekwon0Whirl": {
+    "name": "Whirlwind"
+  },
+  "taekwon0Wind": {
+    "name": "Wind"
+  },
+  "taekwon1Celestial": {
+    "name": "Celestial Axe"
+  },
+  "taekwon1Combo": {
+    "name": "Combo"
+  },
+  "taekwon1Concussion": {
+    "name": "Concussion"
+  },
+  "taekwon1CounterArea": {
+    "name": "Wide Counter"
+  },
+  "taekwon1CounterCd": {
+    "name": "Reflexes"
+  },
+  "taekwon1CounterDmg": {
+    "name": "Counterblow"
+  },
+  "taekwon1Devil": {
+    "name": "Devil"
+  },
+  "taekwon1Feeling": {
+    "name": "Feeling"
+  },
+  "taekwon1Fist": {
+    "name": "Steel Fists"
+  },
+  "taekwon1Flying": {
+    "name": "Flying Kick"
+  },
+  "taekwon1HeelArea": {
+    "name": "Heel Axe"
+  },
+  "taekwon1HeelCd": {
+    "name": "Rhythm"
+  },
+  "taekwon1HeelDmg": {
+    "name": "Heel Strike"
+  },
+  "taekwon1Kihop": {
+    "name": "Kihop"
+  },
+  "taekwon1Precision": {
+    "name": "Precision"
+  },
+  "taekwon1Vital": {
+    "name": "Vital Strike"
+  },
+  "taekwon2Breathing": {
+    "name": "Breathing"
+  },
+  "taekwon2Comfort": {
+    "name": "Comfort"
+  },
+  "taekwon2Dodge": {
+    "name": "Flee"
+  },
+  "taekwon2Guard": {
+    "name": "Guard"
+  },
+  "taekwon2IronBody": {
+    "name": "Iron Body"
+  },
+  "taekwon2Knowledge": {
+    "name": "Knowledge"
+  },
+  "taekwon2Meditation": {
+    "name": "Meditation"
+  },
+  "taekwon2Mission": {
+    "name": "Taekwon Mission"
+  },
+  "taekwon2PeacefulBreak": {
+    "name": "Peaceful Break"
+  },
+  "taekwon2SoulLink": {
+    "name": "Soul Link"
+  },
+  "taekwon2SprintCd": {
+    "name": "Run-up"
+  },
+  "taekwon2SprintDur": {
+    "name": "Stamina"
+  },
+  "taekwon2Stride": {
+    "name": "Stride"
+  },
+  "taekwon2Temper": {
+    "name": "Temper"
+  },
+  "taekwon2Tempered": {
+    "name": "Tempered Body"
+  },
+  "thief0BombArea": {
+    "name": "Toxic Splash"
+  },
+  "thief0BombCd": {
+    "name": "Flasks at Hand"
+  },
+  "thief0BombCount": {
+    "name": "Flask Barrage"
+  },
+  "thief0Edp": {
+    "name": "Enchant Deadly Poison"
+  },
+  "thief0EnvenomCd": {
+    "name": "Quick Stabs"
+  },
+  "thief0EnvenomDmg": {
+    "name": "Toxic Blade"
+  },
+  "thief0Fan": {
+    "name": "Spread of Daggers"
+  },
+  "thief0Fumes": {
+    "name": "Toxic Fumes"
+  },
+  "thief0Poison": {
+    "name": "Concentrated Poison"
+  },
+  "thief0PoisonReact": {
+    "name": "Toxic Reaction"
+  },
+  "thief0Potent": {
+    "name": "Potent Poisons"
+  },
+  "thief0Toxicology": {
+    "name": "Toxicology"
+  },
+  "thief0Toxin": {
+    "name": "Slow Toxin"
+  },
+  "thief0VenomMix": {
+    "name": "Combined Venoms"
+  },
+  "thief0VenomSplasher": {
+    "name": "Venom Splasher"
+  },
+  "thief1Blind": {
+    "name": "Blindness"
+  },
+  "thief1CritBlow": {
+    "name": "True Edge"
+  },
+  "thief1Dagger": {
+    "name": "Blade Mastery"
+  },
+  "thief1DoubleAttack": {
+    "name": "Double Attack"
+  },
+  "thief1FanArea": {
+    "name": "Wide Fan"
+  },
+  "thief1FanDmg": {
+    "name": "Honed Blades"
+  },
+  "thief1Gangster": {
+    "name": "Gangster Paradise"
+  },
+  "thief1QuickHands": {
+    "name": "Quick Hands"
+  },
+  "thief1Raid": {
+    "name": "Treacherous Sweep"
+  },
+  "thief1Reflexes": {
+    "name": "Reflexes"
+  },
+  "thief1SandArea": {
+    "name": "Long-Range Sand"
+  },
+  "thief1SandCd": {
+    "name": "Sand at Hand"
+  },
+  "thief1SonicBlow": {
+    "name": "Adrenaline Rush"
+  },
+  "thief1StoneCount": {
+    "name": "Hail of Stones"
+  },
+  "thief1StoneDmg": {
+    "name": "Stone Throw"
+  },
+  "thief1StoneStun": {
+    "name": "Accurate Stone"
+  },
+  "thief1Strip": {
+    "name": "Strip Armor"
+  },
+  "thief1ThiefEye": {
+    "name": "Thief's Eye"
+  },
+  "thief2Ambush": {
+    "name": "Ambush"
+  },
+  "thief2Backslide": {
+    "name": "Back Step"
+  },
+  "thief2Breath": {
+    "name": "Breather"
+  },
+  "thief2CaltropCount": {
+    "name": "More Caltrops"
+  },
+  "thief2CaltropDur": {
+    "name": "Rusty Caltrops"
+  },
+  "thief2Cloaking": {
+    "name": "Wandering Shadow"
+  },
+  "thief2DimensionDoor": {
+    "name": "Dimension Door"
+  },
+  "thief2HidingCd": {
+    "name": "Quick Hiding"
+  },
+  "thief2HidingDur": {
+    "name": "Long Hiding"
+  },
+  "thief2ImproveDodge": {
+    "name": "Improve Dodge"
+  },
+  "thief2Instinct": {
+    "name": "Instinct"
+  },
+  "thief2Opportunist": {
+    "name": "Opportunist"
+  },
+  "thief2Preserve": {
+    "name": "Preserve"
+  },
+  "thief2Reject": {
+    "name": "Reject Sword"
+  },
+  "thief2ShadowFan": {
+    "name": "Out of the Shadows"
+  },
+  "thief2Stealth": {
+    "name": "Stealth"
+  },
+  "thief2StepCd": {
+    "name": "Fleeting Step"
+  },
+  "thief2StepDur": {
+    "name": "Lingering Shadow"
+  },
+  "thief2Tough": {
+    "name": "Tanned Hide"
+  },
+  "wizard0P0": {
+    "name": "Hellfire"
+  },
+  "wizard0P1": {
+    "name": "Fiery Skin"
+  },
+  "wizard0P2": {
+    "name": "Volcanic Fury"
+  },
+  "wizard0P3": {
+    "name": "Overheat"
+  },
+  "wizard0P4": {
+    "name": "Pyromancer"
+  },
+  "wizard0P5": {
+    "name": "Inner Flame"
+  },
+  "wizard0P6": {
+    "name": "Embers"
+  },
+  "wizard0S1": {
+    "name": "Meteor Storm"
+  },
+  "wizard0S1a1": {
+    "name": "Meteor Shower"
+  },
+  "wizard0S1a2": {
+    "name": "Crater"
+  },
+  "wizard0S1a3": {
+    "name": "Burning Sky"
+  },
+  "wizard0S1af": {
+    "name": "Rain of Fire"
+  },
+  "wizard0S1b1": {
+    "name": "Burning Meteors"
+  },
+  "wizard0S1b2": {
+    "name": "Impact"
+  },
+  "wizard0S1b3": {
+    "name": "Embers"
+  },
+  "wizard0S1bf": {
+    "name": "Sky Rock"
+  },
+  "wizard0S2": {
+    "name": "Fire Pillar"
+  },
+  "wizard0S2a1": {
+    "name": "More Flares"
+  },
+  "wizard0S2a2": {
+    "name": "Quick Fire"
+  },
+  "wizard0S2a3": {
+    "name": "Fire Mark"
+  },
+  "wizard0S2af": {
+    "name": "Ground Ablaze"
+  },
+  "wizard0S2b1": {
+    "name": "Scorching Pillar"
+  },
+  "wizard0S2b2": {
+    "name": "Ravenous Flame"
+  },
+  "wizard0S2b3": {
+    "name": "Smothering Heat"
+  },
+  "wizard0S2bf": {
+    "name": "Reflex Pillar"
+  },
+  "wizard1P0": {
+    "name": "Heart of Ice"
+  },
+  "wizard1P1": {
+    "name": "Protective Frost"
+  },
+  "wizard1P2": {
+    "name": "Glacial Mind"
+  },
+  "wizard1P3": {
+    "name": "Crystals"
+  },
+  "wizard1P4": {
+    "name": "Frost Shield"
+  },
+  "wizard1P5": {
+    "name": "Winter"
+  },
+  "wizard1P6": {
+    "name": "Inner Cold"
+  },
+  "wizard1S1": {
+    "name": "Frost Nova"
+  },
+  "wizard1S1a1": {
+    "name": "Frost Wave"
+  },
+  "wizard1S1a2": {
+    "name": "Constant Cold"
+  },
+  "wizard1S1a3": {
+    "name": "Frost"
+  },
+  "wizard1S1af": {
+    "name": "Reflex Nova"
+  },
+  "wizard1S1b1": {
+    "name": "Icy Nova"
+  },
+  "wizard1S1b2": {
+    "name": "Perpetual Ice"
+  },
+  "wizard1S1b3": {
+    "name": "Brittle Ice"
+  },
+  "wizard1S1bf": {
+    "name": "Devastating Nova"
+  },
+  "wizard1S2": {
+    "name": "Storm Gust"
+  },
+  "wizard1S2a1": {
+    "name": "Long Blizzard"
+  },
+  "wizard1S2a2": {
+    "name": "Icy Wind"
+  },
+  "wizard1S2a3": {
+    "name": "Wide Blizzard"
+  },
+  "wizard1S2af": {
+    "name": "Absolute Zero"
+  },
+  "wizard1S2b1": {
+    "name": "Fierce Blizzard"
+  },
+  "wizard1S2b2": {
+    "name": "Quick Blizzard"
+  },
+  "wizard1S2b3": {
+    "name": "Shards"
+  },
+  "wizard1S2bf": {
+    "name": "Double Blizzard"
+  },
+  "wizard2P0": {
+    "name": "Static Charge"
+  },
+  "wizard2P1": {
+    "name": "Lightning Rod"
+  },
+  "wizard2P2": {
+    "name": "Quick Words"
+  },
+  "wizard2P3": {
+    "name": "Overload"
+  },
+  "wizard2P4": {
+    "name": "Perpetual Storm"
+  },
+  "wizard2P5": {
+    "name": "Voltage"
+  },
+  "wizard2P6": {
+    "name": "Insulator"
+  },
+  "wizard2S1": {
+    "name": "Jupitel Thunder"
+  },
+  "wizard2S1a1": {
+    "name": "Twin Spheres"
+  },
+  "wizard2S1a2": {
+    "name": "Piercing Bolt"
+  },
+  "wizard2S1a3": {
+    "name": "Quick Thunder"
+  },
+  "wizard2S1af": {
+    "name": "Chain Lightning"
+  },
+  "wizard2S1b1": {
+    "name": "Mighty Thunder"
+  },
+  "wizard2S1b2": {
+    "name": "Discharge"
+  },
+  "wizard2S1b3": {
+    "name": "Ionization"
+  },
+  "wizard2S1bf": {
+    "name": "Wrath of Jupiter"
+  },
+  "wizard2S2": {
+    "name": "Lord of Vermilion"
+  },
+  "wizard2S2a1": {
+    "name": "Open Sky"
+  },
+  "wizard2S2a2": {
+    "name": "Flash"
+  },
+  "wizard2S2a3": {
+    "name": "Swift Lightning"
+  },
+  "wizard2S2af": {
+    "name": "Wrath of the Sky"
+  },
+  "wizard2S2b1": {
+    "name": "Lord of Thunder"
+  },
+  "wizard2S2b2": {
+    "name": "Electric Overload"
+  },
+  "wizard2S2b3": {
+    "name": "Electrocution"
+  },
+  "wizard2S2bf": {
+    "name": "Electric Field"
+  }
+}

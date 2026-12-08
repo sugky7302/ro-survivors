@@ -16,6 +16,28 @@ const COMMON_ICONS: Record<PetTrainingId, string> = {
   crystal: 'mg_sight', gold: 'mc_mammonite', instinct: 'mo_callspirits',
 };
 
+/** 保留可靜態檢查的技能名稱與說明 key。 */
+const COMMON_KEYS = {
+  gather: ['pet.training.gather.name', 'pet.training.gather.desc'],
+  leash: ['pet.training.leash.name', 'pet.training.leash.desc'],
+  paws: ['pet.training.paws.name', 'pet.training.paws.desc'],
+  crystal: ['pet.training.crystal.name', 'pet.training.crystal.desc'],
+  gold: ['pet.training.gold.name', 'pet.training.gold.desc'],
+  instinct: ['pet.training.instinct.name', 'pet.training.instinct.desc'],
+} satisfies Record<PetTrainingId, readonly [string, string]>;
+
+const SECTION_KEYS = {
+  gather: 'pet.training.section.gather', preference: 'pet.training.section.preference',
+  signature: 'pet.training.section.signature',
+} as const;
+const EFFECT_KEYS = {
+  heal: 'pet.training.effect.heal', damage: 'pet.training.effect.damage', slow: 'pet.training.effect.slow',
+  shield: 'pet.training.effect.shield', speed: 'pet.training.effect.speed',
+} as const;
+const BLOCK_KEYS = {
+  prerequisite: 'pet.training.prerequisite', exclusive: 'pet.training.exclusive',
+} as const;
+
 /** 依阻擋的動作，將提示關聯到對應按鈕。 */
 interface PetTrainingHint {
   readonly action: 'upgrade' | 'refund';
@@ -38,6 +60,7 @@ export class PetTrainingPanelComponent {
   private readonly i18n = inject(TranslateService);
   private readonly assets = inject(AssetManifestService);
   protected readonly categories = CATEGORIES;
+  protected readonly sectionKeys = SECTION_KEYS;
   protected readonly category = signal<(typeof CATEGORIES)[number]>('gather');
   protected readonly ranks = computed(() => this.collection().training ?? EMPTY_PET_TRAINING);
   protected readonly refund = computed(() => petTrainingRefund(this.ranks()));
@@ -59,7 +82,7 @@ export class PetTrainingPanelComponent {
           const owned = Object.hasOwn(this.collection().pets, id);
           return {
             choice, offer, title: skill.name, label: monsterNameKey(petName(id)), icon: skill.icon,
-            description: this.i18n.translate(`pet.training.effect.${skill.kind}`, args),
+            description: this.i18n.t(EFFECT_KEYS[skill.kind], args),
             owned, hint: this.cardHint(offer, skill.name, owned),
           };
         }),
@@ -88,27 +111,27 @@ export class PetTrainingPanelComponent {
   private sharedCard(id: PetTrainingId) {
     const choice = { shared: id };
     const offer = petTrainingOffer(this.ranks(), choice);
-    const title = `pet.training.${id}`;
+    const [title, description] = COMMON_KEYS[id];
     return {
       choice, offer, title, label: '', icon: COMMON_ICONS[id],
-      description: this.i18n.translate(`pet.training.${id}.desc`), owned: true,
+      description: this.i18n.t(description), owned: true,
       hint: this.cardHint(offer, title, true),
     };
   }
 
   /** 說明下一步。退階提示只列出目前仍依賴這項技能的項目。 */
   private cardHint(offer: PetTrainingOffer, title: string, owned: boolean): PetTrainingHint | null {
-    const translate = this.i18n.translate.bind(this.i18n);
+    const translate = this.i18n.t.bind(this.i18n);
     if (!owned) return { action: 'upgrade', text: translate('pet.training.needPet') };
     if (offer.blockedBy) {
-      const name = translate(`pet.training.${offer.blockedBy.id}`);
-      return { action: 'upgrade', text: translate(`pet.training.${offer.blockedBy.reason}`, { name }) };
+      const name = translate(COMMON_KEYS[offer.blockedBy.id][0]);
+      return { action: 'upgrade', text: translate(BLOCK_KEYS[offer.blockedBy.reason], { name }) };
     }
     if (offer.dependent) {
       const names = offer.dependents.map((choice) =>
-        translate('shared' in choice ? `pet.training.${choice.shared}` : petSignature(choice.pet).name));
+        translate('shared' in choice ? COMMON_KEYS[choice.shared][0] : petSignature(choice.pet).name));
       const skills = new Intl.ListFormat(formatLocale(this.i18n.locale())).format(names);
-      const rank = title === 'pet.training.instinct' ? 1 : 0;
+      const rank = title === COMMON_KEYS.instinct[0] ? 1 : 0;
       return {
         action: 'refund',
         text: translate('pet.training.dependent', { skills, rank, name: translate(title) }),

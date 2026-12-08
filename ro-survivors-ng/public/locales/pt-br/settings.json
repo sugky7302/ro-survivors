@@ -1,0 +1,63 @@
+{
+  "legacyA": {
+    "aceptar": "Aceitar",
+    "auto": "Automático"
+  },
+  "legacyC": {
+    "calidadDeLosEfectos": "Qualidade dos efeitos",
+    "carpetaName": "Pasta: {name}",
+    "copiaDeSeguridadAutomatica": "Cópia de segurança automática"
+  },
+  "legacyD": {
+    "desactivarLaCopiaAutomatica": "Desativar a cópia automática"
+  },
+  "legacyE": {
+    "enSafariTocaBCompartirBYLuegoBAnadirAPantallaD": "No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. O jogo vai abrir em tela cheia, como um app.",
+    "entendido": "Entendi"
+  },
+  "legacyG": {
+    "guardaTuPartidaEnUnaCarpetaDeTuOrdenador": "Guarde a sua partida numa pasta do seu computador"
+  },
+  "legacyI": {
+    "idioma": "Idioma",
+    "instalar": "Instalar"
+  },
+  "legacyM": {
+    "mando": "Controle",
+    "mover": "Mover"
+  },
+  "legacyN": {
+    "noSePudieronGuardarLosCambios": "Não foi possível salvar as alterações."
+  },
+  "legacyO": {
+    "opacidadDeLosEfectos": "Opacidade dos efeitos",
+    "opciones": "Opções"
+  },
+  "legacyP": {
+    "pausa": "Pausar"
+  },
+  "legacyR": {
+    "reactivarLaCopiaAutomatica": "Reativar a cópia automática",
+    "resolucion": "Resolução"
+  },
+  "legacyS": {
+    "siPierdesLaPartidaUsaImportarPartidaEnLaSelecc": "Se perder a partida, use «Importar partida» na seleção de personagem e escolha o ficheiro da pasta da cópia.",
+    "silenciarTodo": "Silenciar tudo",
+    "skillsYGolpesLosAvisosDeLosJefesYElBotinSiempr": "Habilidades e golpes; os avisos dos chefes e o saque sempre aparecem por inteiro",
+    "stickIzquierdo": "Analógico esquerdo"
+  },
+  "legacyT": {
+    "tamanoDeLaInterfaz": "Tamanho da interface",
+    "teclado": "Teclado",
+    "textosDelJuegoYDeLasVentanas": "Textos do jogo e das janelas",
+    "topeDeFps": "Limite de FPS"
+  },
+  "legacyU": {
+    "ultimaCopiaTime": "Última cópia: {time}"
+  },
+  "legacyV": {
+    "valoresPorDefecto": "Restaurar padrões",
+    "ventanasHudYTextos": "Janelas, HUD e textos",
+    "versionV": "Versão {v}"
+  }
+}

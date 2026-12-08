@@ -1,0 +1,63 @@
+{
+  "legacyA": {
+    "aceptar": "承諾",
+    "auto": "自動"
+  },
+  "legacyC": {
+    "calidadDeLosEfectos": "エフェクトの品質",
+    "carpetaName": "フォルダー: {name}",
+    "copiaDeSeguridadAutomatica": "自動バックアップ"
+  },
+  "legacyD": {
+    "desactivarLaCopiaAutomatica": "自動バックアップを停止"
+  },
+  "legacyE": {
+    "enSafariTocaBCompartirBYLuegoBAnadirAPantallaD": "Safariで<b>共有</b>をタップし、<b>ホーム画面に追加</b>を選んでください。ゲームがアプリのように全画面で開きます。",
+    "entendido": "了解"
+  },
+  "legacyG": {
+    "guardaTuPartidaEnUnaCarpetaDeTuOrdenador": "セーブをパソコンのフォルダーに保存します"
+  },
+  "legacyI": {
+    "idioma": "言語",
+    "instalar": "インストール"
+  },
+  "legacyM": {
+    "mando": "コントローラー",
+    "mover": "移動"
+  },
+  "legacyN": {
+    "noSePudieronGuardarLosCambios": "変更を保存できませんでした。"
+  },
+  "legacyO": {
+    "opacidadDeLosEfectos": "エフェクトの不透明度",
+    "opciones": "設定"
+  },
+  "legacyP": {
+    "pausa": "ポーズ"
+  },
+  "legacyR": {
+    "reactivarLaCopiaAutomatica": "自動バックアップを再有効化",
+    "resolucion": "解像度"
+  },
+  "legacyS": {
+    "siPierdesLaPartidaUsaImportarPartidaEnLaSelecc": "セーブを失ったときは、キャラクター選択画面の「セーブを読み込む」でバックアップ先フォルダーのファイルを選んでください。",
+    "silenciarTodo": "すべてミュート",
+    "skillsYGolpesLosAvisosDeLosJefesYElBotinSiempr": "スキルと攻撃。ボスの警告と戦利品は常にはっきり表示されます",
+    "stickIzquierdo": "左スティック"
+  },
+  "legacyT": {
+    "tamanoDeLaInterfaz": "インターフェースのサイズ",
+    "teclado": "Teclado",
+    "textosDelJuegoYDeLasVentanas": "ゲームとウィンドウのテキスト",
+    "topeDeFps": "FPS上限"
+  },
+  "legacyU": {
+    "ultimaCopiaTime": "最終バックアップ: {time}"
+  },
+  "legacyV": {
+    "valoresPorDefecto": "初期設定に戻す",
+    "ventanasHudYTextos": "ウィンドウ、HUD、テキスト",
+    "versionV": "バージョン{v}"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "byalan": {
+    "name": "Byalan Island",
+    "place": "The Izlude dungeon"
+  },
+  "endless": {
+    "name": "Endless Tower"
+  },
+  "geffen": {
+    "name": "Geffen Fields",
+    "place": "Outskirts of Geffen"
+  },
+  "goblinCamp": {
+    "name": "Goblin Camp",
+    "place": "Geffen Woods"
+  },
+  "goblinThrone": {
+    "name": "Goblin Throne",
+    "place": "Geffen Hills"
+  },
+  "legacyA": {
+    "aDistancia": "Ranged",
+    "aunPorDescubrir": "Yet to be discovered"
+  },
+  "legacyB": {
+    "botinDeLosJefes": "Boss loot"
+  },
+  "legacyD": {
+    "dano": "Damage",
+    "debilA": "Weak to"
+  },
+  "legacyE": {
+    "exp": "EXP",
+    "expediciones": "Expeditions"
+  },
+  "legacyG": {
+    "gearscoreMinTienesGs": "Gearscore {min} (you have {gs})"
+  },
+  "legacyH": {
+    "historia": "Story",
+    "hp": "HP"
+  },
+  "legacyJ": {
+    "jobLvNTienesLv": "Job Lv {n} (you have {lv})"
+  },
+  "legacyN": {
+    "nadaDeEquipoNiCarta": "No equipment or card.",
+    "noSeMueve": "Does not move",
+    "nuevo": "New!"
+  },
+  "legacyR": {
+    "requisitos": "Requirements",
+    "resiste": "Resists"
+  },
+  "legacyS": {
+    "saltarHistoria": "Skip story",
+    "superaLaHistoria": "Clear the story"
+  },
+  "legacyV": {
+    "venceAMvp": "Defeat {mvp}"
+  },
+  "louyang": {
+    "name": "Lantern Festival",
+    "place": "Louyang"
+  },
+  "maze": {
+    "description": "Venture into the Labyrinth Forest and defeat Baphomet.",
+    "name": "Labyrinth Forest",
+    "place": "North of Prontera"
+  },
+  "mvpArena": {
+    "name": "Ms008's Challenge"
+  },
+  "orcVillage": {
+    "description": "March through the Orc Village and defeat Orc Hero.",
+    "name": "Orc Village",
+    "place": "East of Geffen"
+  },
+  "payon": {
+    "name": "Payon Forest",
+    "place": "Outskirts of Payon"
+  },
+  "payonCave": {
+    "name": "Payon Cave",
+    "place": "Beneath the Payon mountains"
+  },
+  "prontera": {
+    "name": "Prontera Fields",
+    "place": "South of Prontera"
+  },
+  "prtCastle": {
+    "name": "Prontera Castle",
+    "place": "Throne room"
+  },
+  "pyramid": {
+    "name": "Morroc Pyramids",
+    "place": "Morroc Desert"
+  },
+  "sewer": {
+    "name": "Prontera Culverts",
+    "place": "Beneath the streets of Prontera"
+  },
+  "sunken": {
+    "name": "Sunken Ship",
+    "place": "Alberta Coast"
+  },
+  "sunkenStory": {
+    "name": "Sunken Ship (story)"
+  },
+  "toyFactory": {
+    "description": "Cross Lutie and defeat Garm and Stormy Knight.",
+    "name": "Toy Factory",
+    "place": "Lutie"
+  }
+}

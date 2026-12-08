@@ -1,0 +1,24 @@
+{
+  "legacyA": {
+    "abrirEnUnaPaginaAparte": "在獨立頁面開啟 ↗",
+    "actualizandoP": "更新中… {p}%"
+  },
+  "legacyC": {
+    "cargandoP": "載入中… {p}%"
+  },
+  "legacyE": {
+    "eligeJobEmpunaTuArmaYAguantaLaHordaSinDescarga": "選擇職業、準備武器、擋住怪物群。無需下載。"
+  },
+  "legacyG": {
+    "geffenTeEspera": "吉芬在等著你"
+  },
+  "legacyJ": {
+    "jugar": "開始遊戲！"
+  },
+  "legacyN": {
+    "noSePudoCargarElJuegoPulsaParaReintentar": "遊戲無法載入。按此重試。"
+  },
+  "legacyR": {
+    "roSurvivorsEsUnFanGameNoOficialYGratuitoSinAnu": "RO Survivors 是非官方的免費同人遊戲，無廣告也無內購。與 Gravity Co., Ltd. 或李命進（studio DTDS）無任何關聯，亦未受其贊助或認可。仙境傳說及其角色、圖像與音樂屬於各自的權利人。© Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS)."
+  }
+}

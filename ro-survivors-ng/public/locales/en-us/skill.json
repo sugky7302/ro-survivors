@@ -1,0 +1,577 @@
+{
+  "abracadabra": {
+    "name": "Abracadabra"
+  },
+  "acidTerror": {
+    "name": "Acid Terror"
+  },
+  "angelus": {
+    "name": "Angelus"
+  },
+  "aquaBenedicta": {
+    "name": "Aqua Benedicta"
+  },
+  "arcaneShot": {
+    "name": "Arcane Shot"
+  },
+  "arrowRain": {
+    "name": "Arrow Rain"
+  },
+  "arrowRepel": {
+    "name": "Arrow Repel"
+  },
+  "arrowShower": {
+    "name": "Arrow Shower"
+  },
+  "arrowVulcan": {
+    "name": "Arrow Vulcan"
+  },
+  "asuraStrike": {
+    "name": "Asura Strike"
+  },
+  "autoBerserk": {
+    "name": "Auto Berserk"
+  },
+  "autoCounter": {
+    "name": "Counter Attack"
+  },
+  "autoGuard": {
+    "name": "Auto Guard"
+  },
+  "axeBoomerang": {
+    "name": "Axe Boomerang"
+  },
+  "axeTornado": {
+    "name": "Axe Tornado"
+  },
+  "backStab": {
+    "name": "Back Stab"
+  },
+  "bash": {
+    "name": "Bash"
+  },
+  "beastStrafing": {
+    "name": "Beast Strafing"
+  },
+  "benedictio": {
+    "name": "Benedictio"
+  },
+  "blessing": {
+    "name": "Blessing"
+  },
+  "blitzBeat": {
+    "name": "Blitz Beat"
+  },
+  "bowlingBash": {
+    "name": "Bowling Bash"
+  },
+  "brandishSpear": {
+    "name": "Brandish Spear"
+  },
+  "callHomunculus": {
+    "name": "Call Homunculus"
+  },
+  "callSpirits": {
+    "name": "Call Spirits"
+  },
+  "caltrops": {
+    "name": "Caltrops"
+  },
+  "cartRevolution": {
+    "name": "Cart Revolution"
+  },
+  "cartRush": {
+    "name": "Cart Rush"
+  },
+  "chainAction": {
+    "name": "Chain Action"
+  },
+  "chainCombo": {
+    "name": "Chain Combo"
+  },
+  "chargeAttack": {
+    "name": "Charge Attack"
+  },
+  "chemicalProtection": {
+    "name": "Chemical Protection"
+  },
+  "cicada": {
+    "name": "Cicada Skin Shed"
+  },
+  "claymoreTrap": {
+    "name": "Claymore Trap"
+  },
+  "cloaking": {
+    "name": "Cloaking"
+  },
+  "coldbolt": {
+    "name": "Cold Bolt"
+  },
+  "comboFinish": {
+    "name": "Combo Finish"
+  },
+  "concentration": {
+    "name": "Improve Concentration"
+  },
+  "counterKick": {
+    "name": "Counter Kick"
+  },
+  "crazyUproar": {
+    "name": "Crazy Uproar"
+  },
+  "daggerThrowing": {
+    "name": "Dagger Throwing Practice"
+  },
+  "decreaseAgi": {
+    "name": "Decrease AGI"
+  },
+  "deluge": {
+    "name": "Deluge"
+  },
+  "demonBane": {
+    "name": "Demon Bane"
+  },
+  "demonstration": {
+    "name": "Demonstration"
+  },
+  "demoralizingShout": {
+    "name": "Demoralizing Shout"
+  },
+  "desperado": {
+    "name": "Desperado"
+  },
+  "detecting": {
+    "name": "Detecting"
+  },
+  "discount": {
+    "name": "Discount"
+  },
+  "dissonance": {
+    "name": "Dissonance"
+  },
+  "divestWeapon": {
+    "name": "Divest Weapon"
+  },
+  "divineProtection": {
+    "name": "Divine Protection"
+  },
+  "doubleAttack": {
+    "name": "Double Attack"
+  },
+  "doubleStrafe": {
+    "name": "Double Strafe"
+  },
+  "drumBattlefield": {
+    "name": "A Drum on the Battlefield"
+  },
+  "earthSpike": {
+    "name": "Earth Spike"
+  },
+  "enchantPoison": {
+    "name": "Enchant Poison"
+  },
+  "endure": {
+    "name": "Endure"
+  },
+  "energyCoat": {
+    "name": "Energy Coat"
+  },
+  "enlargeWeight": {
+    "name": "Enlarge Weight Limit"
+  },
+  "envenom": {
+    "name": "Envenom"
+  },
+  "esma": {
+    "name": "Esma"
+  },
+  "estin": {
+    "name": "Estin"
+  },
+  "estun": {
+    "name": "Estun"
+  },
+  "fallingStar": {
+    "name": "Falling Star"
+  },
+  "fanOfKnives": {
+    "name": "Fan of Knives"
+  },
+  "fingerOffensive": {
+    "name": "Finger Offensive"
+  },
+  "fireArrow": {
+    "name": "Fire Arrow"
+  },
+  "firePillar": {
+    "name": "Fire Pillar"
+  },
+  "fireWall": {
+    "name": "Fire Wall"
+  },
+  "firebolt": {
+    "name": "Fire Bolt"
+  },
+  "flamingPetals": {
+    "name": "Flaming Petals"
+  },
+  "frostDiver": {
+    "name": "Frost Diver"
+  },
+  "frostNova": {
+    "name": "Frost Nova"
+  },
+  "fullMoonKick": {
+    "name": "Full Moon Kick"
+  },
+  "fury": {
+    "name": "Fury"
+  },
+  "graffiti": {
+    "name": "Graffiti"
+  },
+  "grandCross": {
+    "name": "Grand Cross"
+  },
+  "greed": {
+    "name": "Greed"
+  },
+  "grimtooth": {
+    "name": "Grimtooth"
+  },
+  "groundDrift": {
+    "name": "Ground Drift"
+  },
+  "heal": {
+    "name": "Heal"
+  },
+  "heavensDrive": {
+    "name": "Heaven's Drive"
+  },
+  "heelDrop": {
+    "name": "Heel Drop"
+  },
+  "hiding": {
+    "name": "Hiding"
+  },
+  "hindsight": {
+    "name": "Hindsight"
+  },
+  "holyCross": {
+    "name": "Holy Cross"
+  },
+  "holyLight": {
+    "name": "Holy Light"
+  },
+  "holySmite": {
+    "name": "Holy Smite"
+  },
+  "homunculus": {
+    "name": "Vanilmirth"
+  },
+  "hpRecovery": {
+    "name": "Increase HP Recovery"
+  },
+  "huuma": {
+    "name": "Throw Huuma Shuriken"
+  },
+  "impositio": {
+    "name": "Impositio Manus"
+  },
+  "improveDodge": {
+    "name": "Improve Dodge"
+  },
+  "increaseAgi": {
+    "name": "Increase AGI"
+  },
+  "intimidate": {
+    "name": "Intimidate"
+  },
+  "jupitelThunder": {
+    "name": "Jupitel Thunder"
+  },
+  "kaahi": {
+    "name": "Kaahi"
+  },
+  "kaizel": {
+    "name": "Kaizel"
+  },
+  "kaupe": {
+    "name": "Kaupe"
+  },
+  "kihop": {
+    "name": "Kihop"
+  },
+  "kunai": {
+    "name": "Throw Kunai"
+  },
+  "legacyA": {
+    "ahoraV": "(Now {v})",
+    "autoCofres": "Auto chests",
+    "autoSkills": "Auto skills"
+  },
+  "legacyB": {
+    "banish": "Banish",
+    "banishX3d64636d14": "Banish +"
+  },
+  "legacyC": {
+    "cambiaTodasLasCartasPorOtrasNuevas": "Swaps all the cards for new ones."
+  },
+  "legacyE": {
+    "eligeEstaYTodasLasSiguientesCartasDeHabilidadA": "Picks this and every next skill card at random, without pausing the run. Chests stay manual.",
+    "eligeEsteYTodosLosSiguientesCofresAlAzarSinPar": "Picks this and every next chest at random, without pausing the run. Skills stay manual.",
+    "eligeUnaCarta1N": "Pick a card (1–{n})"
+  },
+  "legacyF": {
+    "focus": "Focus"
+  },
+  "legacyH": {
+    "huecosLlenosYaSoloPuedesMejorarEstas": "Slots full: you can only upgrade these now."
+  },
+  "legacyM": {
+    "mejoras": "Upgrades"
+  },
+  "legacyN": {
+    "nvN": "Lv {n}",
+    "nvNDDeDanoHDeVida": "Lv {n}: +{d}% damage · +{h}% HP"
+  },
+  "legacyO": {
+    "objetos": "Items"
+  },
+  "legacyR": {
+    "reroll": "Reroll",
+    "rerollDeck": "Reroll deck"
+  },
+  "lightning": {
+    "name": "Lightning Bolt"
+  },
+  "lightningStrike": {
+    "name": "Lightning Strike"
+  },
+  "lokisVeil": {
+    "name": "Loki's Veil"
+  },
+  "lordOfVermilion": {
+    "name": "Lord of Vermilion"
+  },
+  "lullaby": {
+    "name": "Lullaby"
+  },
+  "madnessCanceller": {
+    "name": "Madness Canceller"
+  },
+  "magnificat": {
+    "name": "Magnificat"
+  },
+  "magnum": {
+    "name": "Magnum Break"
+  },
+  "magnusExorcismus": {
+    "name": "Magnus Exorcismus"
+  },
+  "makingArrow": {
+    "name": "Arrow Crafting"
+  },
+  "mammonite": {
+    "name": "Mammonite"
+  },
+  "meteorStorm": {
+    "name": "Meteor Storm"
+  },
+  "mildWind": {
+    "name": "Mild Wind"
+  },
+  "napalm": {
+    "name": "Napalm Beat"
+  },
+  "newMoonKick": {
+    "name": "New Moon Kick"
+  },
+  "ninjaSoul": {
+    "name": "Soul"
+  },
+  "oreDiscovery": {
+    "name": "Ore Discovery"
+  },
+  "overcharge": {
+    "name": "Overcharge"
+  },
+  "owlsEye": {
+    "name": "Owl's Eye"
+  },
+  "peacefulBreak": {
+    "name": "Peaceful Break"
+  },
+  "peco": {
+    "description": "Your mount: tramples enemies as you ride through them.",
+    "name": "Peco Peco"
+  },
+  "phantasmicArrow": {
+    "name": "Phantasmic Arrow"
+  },
+  "pierce": {
+    "name": "Pierce"
+  },
+  "poisonBomb": {
+    "name": "Poison Bomb"
+  },
+  "potionPitcher": {
+    "name": "Potion Pitcher"
+  },
+  "provoke": {
+    "name": "Provoke"
+  },
+  "pushcart": {
+    "name": "Pushcart"
+  },
+  "raid": {
+    "name": "Raid"
+  },
+  "rapidShower": {
+    "name": "Rapid Shower"
+  },
+  "retreat": {
+    "name": "Retreat"
+  },
+  "roundhouse": {
+    "name": "Roundhouse"
+  },
+  "rushQuake": {
+    "name": "Rush Quake"
+  },
+  "ruwach": {
+    "name": "Ruwach"
+  },
+  "safetyWall": {
+    "name": "Safety Wall"
+  },
+  "sanctuary": {
+    "name": "Sanctuary"
+  },
+  "sandAttack": {
+    "name": "Sand Attack"
+  },
+  "sandman": {
+    "name": "Sandman"
+  },
+  "shadowstep": {
+    "name": "Shadowstep"
+  },
+  "shieldBash": {
+    "name": "Shield Bash"
+  },
+  "shieldBoomerang": {
+    "name": "Shield Boomerang"
+  },
+  "shieldCharge": {
+    "name": "Shield Charge"
+  },
+  "shuriken": {
+    "name": "Throw Shuriken"
+  },
+  "siegfried": {
+    "name": "Invulnerable Siegfried"
+  },
+  "sight": {
+    "name": "Sight"
+  },
+  "signumCrucis": {
+    "name": "Signum Crucis"
+  },
+  "singleAction": {
+    "name": "Single Action"
+  },
+  "snakeEye": {
+    "name": "Snake Eye"
+  },
+  "solarBurst": {
+    "name": "Solar Burst"
+  },
+  "sonicBlow": {
+    "name": "Sonic Blow"
+  },
+  "soulStrike": {
+    "name": "Soul Strike"
+  },
+  "spRecovery": {
+    "name": "Increase SP Recovery"
+  },
+  "spearBoomerang": {
+    "name": "Spear Boomerang"
+  },
+  "spearQuicken": {
+    "name": "Spear Quicken"
+  },
+  "spreadAttack": {
+    "name": "Spread Attack"
+  },
+  "sprint": {
+    "name": "Sprint"
+  },
+  "steal": {
+    "name": "Steal"
+  },
+  "stealCoin": {
+    "name": "Steal Coin"
+  },
+  "stoneCurse": {
+    "name": "Stone Curse"
+  },
+  "stormGust": {
+    "name": "Storm Gust"
+  },
+  "summonFlora": {
+    "name": "Summon Flora"
+  },
+  "swordDance": {
+    "name": "Sword Dance"
+  },
+  "swordMastery": {
+    "name": "Sword Mastery"
+  },
+  "throwStone": {
+    "name": "Throw Stone"
+  },
+  "thunderstorm": {
+    "name": "Thunderstorm"
+  },
+  "tornadoKick": {
+    "name": "Tornado Kick"
+  },
+  "tracking": {
+    "name": "Tracking"
+  },
+  "tripleAction": {
+    "name": "Triple Action"
+  },
+  "twoHand": {
+    "name": "Two-Hand Mastery"
+  },
+  "union": {
+    "name": "Union of the Sun, Moon and Stars"
+  },
+  "vending": {
+    "name": "Vending"
+  },
+  "venomDust": {
+    "name": "Venom Dust"
+  },
+  "venomKnife": {
+    "name": "Venom Knife"
+  },
+  "volcano": {
+    "name": "Volcano"
+  },
+  "vulturesEye": {
+    "name": "Vulture's Eye"
+  },
+  "warmthSun": {
+    "name": "Warmth of the Sun"
+  },
+  "weaponPerfection": {
+    "name": "Weapon Perfection"
+  },
+  "zenyRain": {
+    "name": "Zeny Rain"
+  }
+}

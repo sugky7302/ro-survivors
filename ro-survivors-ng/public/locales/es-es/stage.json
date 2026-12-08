@@ -1,0 +1,115 @@
+{
+  "byalan": {
+    "name": "Isla de Byalan",
+    "place": "Mazmorra de Izlude"
+  },
+  "endless": {
+    "name": "Endless Tower"
+  },
+  "geffen": {
+    "name": "Campos de Geffen",
+    "place": "Alrededores de Geffen"
+  },
+  "goblinCamp": {
+    "name": "Campamento goblin",
+    "place": "Bosque de Geffen"
+  },
+  "goblinThrone": {
+    "name": "Trono goblin",
+    "place": "Montes de Geffen"
+  },
+  "legacyA": {
+    "aDistancia": "A distancia",
+    "aunPorDescubrir": "Aún por descubrir"
+  },
+  "legacyB": {
+    "botinDeLosJefes": "Botín de los jefes"
+  },
+  "legacyD": {
+    "dano": "Daño",
+    "debilA": "Débil a"
+  },
+  "legacyE": {
+    "exp": "EXP",
+    "expediciones": "Expediciones"
+  },
+  "legacyG": {
+    "gearscoreMinTienesGs": "Gearscore {min} (tienes {gs})"
+  },
+  "legacyH": {
+    "historia": "Historia",
+    "hp": "HP"
+  },
+  "legacyJ": {
+    "jobLvNTienesLv": "Job Lv {n} (tienes {lv})"
+  },
+  "legacyN": {
+    "nadaDeEquipoNiCarta": "Nada de equipo ni carta.",
+    "noSeMueve": "No se mueve",
+    "nuevo": "¡Nuevo!"
+  },
+  "legacyR": {
+    "requisitos": "Requisitos",
+    "resiste": "Resiste"
+  },
+  "legacyS": {
+    "saltarHistoria": "Saltar historia",
+    "superaLaHistoria": "Supera la historia"
+  },
+  "legacyV": {
+    "venceAMvp": "Vence a {mvp}"
+  },
+  "louyang": {
+    "name": "Festival de los Faroles",
+    "place": "Louyang"
+  },
+  "maze": {
+    "description": "Adéntrate en el bosque laberinto y derrota a Baphomet.",
+    "name": "Bosque Laberinto",
+    "place": "Norte de Prontera"
+  },
+  "mvpArena": {
+    "name": "Desafío de Ms008"
+  },
+  "orcVillage": {
+    "description": "Recorre la aldea orca y derrota a Orc Hero.",
+    "name": "Aldea orca",
+    "place": "Este de Geffen"
+  },
+  "payon": {
+    "name": "Bosque de Payon",
+    "place": "Alrededores de Payon"
+  },
+  "payonCave": {
+    "name": "Cueva de Payon",
+    "place": "Bajo las montañas de Payon"
+  },
+  "prontera": {
+    "name": "Campos de Prontera",
+    "place": "Al sur de Prontera"
+  },
+  "prtCastle": {
+    "name": "Castillo de Prontera",
+    "place": "Sala del trono"
+  },
+  "pyramid": {
+    "name": "Pirámides de Morroc",
+    "place": "Desierto de Morroc"
+  },
+  "sewer": {
+    "name": "Alcantarillas de Prontera",
+    "place": "Bajo las calles de Prontera"
+  },
+  "sunken": {
+    "name": "Barco hundido",
+    "place": "Costa de Alberta"
+  },
+  "sunkenStory": {
+    "name": "Barco hundido (historia)"
+  },
+  "toyFactory": {
+    "description": "Cruza Lutie y derrota a Garm y Stormy Knight.",
+    "name": "Fábrica de juguetes",
+    "place": "Lutie"
+  }
+}

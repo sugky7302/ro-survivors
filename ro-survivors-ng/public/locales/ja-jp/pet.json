@@ -1,0 +1,121 @@
+{
+  "legacyA": {
+    "accesorios": "アクセサリー",
+    "alSalirDelHuevoNeutral": "孵化時（普通）"
+  },
+  "legacyB": {
+    "bloqueado": "ロック中",
+    "bonusDelPetM": "ペットボーナス ×{m}"
+  },
+  "legacyC": {
+    "cuidadoraDePets": "ペット飼育係"
+  },
+  "legacyE": {
+    "evolucionar": "進化",
+    "evoluciones": "進化"
+  },
+  "legacyH": {
+    "haNacidoPetLlevaloDesdeLaPestanaPetsDelPersona": "{pet}が生まれました！キャラクターの「ペット」タブから連れて行けます。"
+  },
+  "legacyI": {
+    "intimidad": "親密度"
+  },
+  "legacyL": {
+    "listoParaEvolucionar": "進化できます！"
+  },
+  "legacyN": {
+    "necesitasAPet": "{pet}が必要です。"
+  },
+  "legacyP": {
+    "petTieneQueEstarEnCordialNMin": "{pet}が仲良しである必要があります（{n}/{min}）。",
+    "petTieneQueEstarEnLeal": "{pet}が忠誠である必要があります。",
+    "petYaLlevaSuAcc": "{pet}が{acc}を身につけました！",
+    "puestoBonusM": "装着中：ボーナス ×{m}"
+  },
+  "legacyY": {
+    "yaLoTienes": "すでに持っています。"
+  },
+  "training": {
+    "categories": "ペットスキルの分類",
+    "crystal": {
+      "desc": "経験値結晶を優先して拾います。結晶の探索範囲が2倍になります。",
+      "name": "結晶の番人"
+    },
+    "damage": "ペットスキル",
+    "dependent": "「{name}」を払い戻すには、先に{skills}をランク{rank}に戻してください。",
+    "effect": {
+      "damage": "{cooldown}秒ごとに、近くの敵1体に{value}の基本ダメージを与えます。",
+      "heal": "{cooldown}秒ごとに、あなたの最大HPの{value}%を回復します。",
+      "shield": "{cooldown}秒ごとに、あなたに最大HPの{value}%分のシールドを付与します。",
+      "slow": "{cooldown}秒ごとに、近くの敵1体の移動速度を{duration}秒間{value}%下げます。",
+      "speed": "{cooldown}秒ごとに、あなたの移動速度が{duration}秒間{value}%上がります。"
+    },
+    "exclusive": "このスキルを解放するには、先に「{name}」をランク0に戻してください。",
+    "gather": {
+      "desc": "ペットがあなたの拾得範囲の外にある近くの経験値結晶とZenyを拾ってきます。ペットの拾得範囲はあなたの4分の1です。戻るたびに2秒休みます。",
+      "name": "結晶拾い"
+    },
+    "gold": {
+      "desc": "硬貨を優先して拾います。拾ってくるZenyが10%増えます。",
+      "name": "金貨探し"
+    },
+    "instinct": {
+      "desc": "各ペットの固有スキルをランク1で解放します。ランクが上がると効果が強くなり、クールダウンが2秒短くなります。",
+      "name": "ペットの本能"
+    },
+    "leash": {
+      "desc": "ランクが1つ上がるごとに探索範囲が20%広がります。",
+      "name": "長いリード"
+    },
+    "max": "最大ランク",
+    "minus": "「{name}」のランクを1つ下げる",
+    "needPet": "このペットを入手するとスキルを強化できます。",
+    "needZeny": "強化するには、あと{n} Zeny必要です。",
+    "paws": {
+      "desc": "ランクが1つ上がるごとに移動速度が20%上がり、休憩時間が0.2秒短くなります。",
+      "name": "すばやい足"
+    },
+    "plus": "「{name}」のランクを上げる",
+    "prerequisite": "このスキルを強化するには、先に「{name}」を解放してください。",
+    "rank": "ランク {n}/{max}",
+    "refund": "{n} Zenyが戻る",
+    "reset": "スキルリセット",
+    "saved": "ペットの訓練を保存しました。",
+    "section": {
+      "gather": "拾い集め",
+      "preference": "収集の本能",
+      "signature": "固有スキル"
+    },
+    "signature": {
+      "angeling": "天使の手当て",
+      "babyDesertWolf": "子狼の疾走",
+      "bonGun": "墓守の封印",
+      "catONineTail": "九尾の霊爪",
+      "darkSnakeLord": "蛇王のまなざし",
+      "dokebi": "鬼火の一撃",
+      "drops": "熱砂の跳撃",
+      "familiar": "黄昏の超音波",
+      "goblinLeader": "隊長の号令",
+      "hyegun": "夜回りの加護",
+      "lunatic": "月うさぎの跳躍",
+      "mastering": "ポリン王の恵み",
+      "moonlight": "月影の足取り",
+      "munak": "護符の守り",
+      "nineTail": "九尾の狐火",
+      "petite": "子竜の息吹",
+      "picky": "ひなのつつき",
+      "poisonSpore": "毒胞子の飛散",
+      "poporing": "酸液のしぶき",
+      "poring": "やさしい癒やし",
+      "rocker": "草原のセレナーデ",
+      "savageBabe": "イノシシの守り",
+      "smokie": "すばやい駆け足",
+      "sohee": "水月の足止め",
+      "spore": "胞子の足止め",
+      "whisper": "幽霊のヴェール",
+      "willow": "柳の枝絡め"
+    },
+    "title": "ペットスキル",
+    "zeny": "{n} Zeny"
+  }
+}

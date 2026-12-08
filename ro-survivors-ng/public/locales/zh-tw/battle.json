@@ -1,0 +1,86 @@
+{
+  "legacyB": {
+    "build": "配置"
+  },
+  "legacyC": {
+    "cambiar1231": "點擊切換 1× → 2× → 3× → 1×",
+    "cargando": "載入中…",
+    "carta": "卡片",
+    "continuar": "繼續"
+  },
+  "legacyD": {
+    "demo": "重播",
+    "despejado": "晴朗"
+  },
+  "legacyE": {
+    "equipoInicial": "初始裝備",
+    "equipoStatsTalentosYSkillsConLosQueEntro": "進塔時的裝備、素質、天賦與技能",
+    "expBase": "基本經驗",
+    "expDeJob": "職業經驗",
+    "experiencia": "經驗"
+  },
+  "legacyH": {
+    "huevoDePet": "寵物蛋"
+  },
+  "legacyI": {
+    "irAEsteMomento": "跳到此時刻"
+  },
+  "legacyJ": {
+    "jefes": "頭目",
+    "jobN": "職業 {n}"
+  },
+  "legacyM": {
+    "mejorCombo": "最佳連擊",
+    "mejorasDeLaTorre": "塔強化"
+  },
+  "legacyN": {
+    "nALaVez": "一次 {n} 個",
+    "nHuecosParaCartasLibres": "{n} 個空卡片插槽",
+    "nPuntosDeEstado": "+{n} 素質點數",
+    "naceAlAcabarLaPartidaLlevaloDesdeLaPestanaPets": "本局結束時孵化。可在角色的「寵物」分頁中攜帶。",
+    "nvEnPartida": "本局等級"
+  },
+  "legacyO": {
+    "opcionesDeCombate": "戰鬥快捷設定"
+  },
+  "legacyP": {
+    "partida": "本局",
+    "piso": "樓層",
+    "pisoN": "第 {n} 層",
+    "pisosSuperados": "已通過樓層",
+    "porPisos": "逐層模式",
+    "puedeSoltar": "可能掉落",
+    "puntosDeLaTorre": "塔點數",
+    "puntosLibres": "可用點數",
+    "puntuacion": "分數"
+  },
+  "legacyR": {
+    "raro": "稀有",
+    "refinadoNM": "精煉 +{n}：×{m}",
+    "reproducirOPausarEspacio": "播放或暫停（空白鍵）"
+  },
+  "legacyS": {
+    "seEncajaEn": "插入",
+    "seguirEnElPisoN": "從第 {n} 層繼續",
+    "skillsDeLaTorre": "塔用技能",
+    "stats": "素質",
+    "subesABaseLvLv": "你達到了基本等級 {lv}！",
+    "subesAJobLvLv": "你達到了職業等級 {lv}！"
+  },
+  "legacyT": {
+    "talentos": "天賦",
+    "terminarLaPartida": "結束本局",
+    "tiempo": "時間",
+    "tinteDesbloqueadoName": "已解鎖 {name} 染色。",
+    "tinteShadowDesbloqueado": "已解鎖 Shadow 染色。"
+  },
+  "legacyU": {
+    "unaHordaTeRodea": "一大群怪物包圍了你！"
+  },
+  "legacyV": {
+    "velocidadN": "速度 {n}×",
+    "venenos": "毒",
+    "volverAProntera": "返回普隆德拉",
+    "volverAlPersonaje": "返回角色"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "legacyB": {
+    "build": "Construir"
+  },
+  "legacyC": {
+    "cambiar1231": "Alternar 1× → 2× → 3× → 1×",
+    "cargando": "Carregando…",
+    "carta": "Carta",
+    "continuar": "Continuar"
+  },
+  "legacyD": {
+    "demo": "Demo",
+    "despejado": "Céu limpo"
+  },
+  "legacyE": {
+    "equipoInicial": "equipamento inicial",
+    "equipoStatsTalentosYSkillsConLosQueEntro": "Equipamento, atributos, talentos e habilidades com que entrou",
+    "expBase": "EXP de base",
+    "expDeJob": "EXP de classe",
+    "experiencia": "Experiência"
+  },
+  "legacyH": {
+    "huevoDePet": "Ovo de mascote"
+  },
+  "legacyI": {
+    "irAEsteMomento": "Ir para este momento"
+  },
+  "legacyJ": {
+    "jefes": "Chefes",
+    "jobN": "Classe {n}"
+  },
+  "legacyM": {
+    "mejorCombo": "Melhor combo",
+    "mejorasDeLaTorre": "Melhorias da torre"
+  },
+  "legacyN": {
+    "nALaVez": "{n} ao mesmo tempo",
+    "nHuecosParaCartasLibres": "{n} espaços livres para cartas",
+    "nPuntosDeEstado": "+{n} pontos de atributo",
+    "naceAlAcabarLaPartidaLlevaloDesdeLaPestanaPets": "Choca ao terminar a partida. Leve-o pela aba Mascotes do personagem.",
+    "nvEnPartida": "Nível na partida"
+  },
+  "legacyO": {
+    "opcionesDeCombate": "Opções de combate"
+  },
+  "legacyP": {
+    "partida": "Partida",
+    "piso": "Andar",
+    "pisoN": "Andar {n}",
+    "pisosSuperados": "Andares concluídos",
+    "porPisos": "Por andares",
+    "puedeSoltar": "Pode deixar cair",
+    "puntosDeLaTorre": "Pontos da torre",
+    "puntosLibres": "Pontos livres",
+    "puntuacion": "Pontuação"
+  },
+  "legacyR": {
+    "raro": "raro",
+    "refinadoNM": "Refino +{n}: ×{m}",
+    "reproducirOPausarEspacio": "Reproduzir ou pausar (Espaço)"
+  },
+  "legacyS": {
+    "seEncajaEn": "Compatível com",
+    "seguirEnElPisoN": "Continuar no andar {n}",
+    "skillsDeLaTorre": "Habilidades de torre",
+    "stats": "Atributos",
+    "subesABaseLvLv": "Você alcançou o nível de base {lv}!",
+    "subesAJobLvLv": "Você alcançou o nível de classe {lv}!"
+  },
+  "legacyT": {
+    "talentos": "Talentos",
+    "terminarLaPartida": "Encerrar a partida",
+    "tiempo": "Tempo",
+    "tinteDesbloqueadoName": "Tintura desbloqueada: {name}",
+    "tinteShadowDesbloqueado": "Tintura Shadow desbloqueada."
+  },
+  "legacyU": {
+    "unaHordaTeRodea": "Uma horda cerca você!"
+  },
+  "legacyV": {
+    "velocidadN": "{n}×",
+    "venenos": "Venenos",
+    "volverAProntera": "Voltar para Prontera",
+    "volverAlPersonaje": "Voltar ao personagem"
+  }
+}

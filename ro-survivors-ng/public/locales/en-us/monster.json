@@ -1,0 +1,500 @@
+{
+  "ancientMummy": {
+    "name": "Ancient Mummy"
+  },
+  "angeling": {
+    "name": "Angeling"
+  },
+  "argiope": {
+    "name": "Argiope"
+  },
+  "argiopeEgg": {
+    "name": "Argiope Egg Sac"
+  },
+  "argiopeSpawn": {
+    "name": "Argiope"
+  },
+  "argos": {
+    "name": "Argos"
+  },
+  "babyDesertWolf": {
+    "name": "Baby Desert Wolf"
+  },
+  "babyHatii": {
+    "name": "Garm Baby"
+  },
+  "bacsojin": {
+    "name": "White Lady"
+  },
+  "baphomet": {
+    "name": "Baphomet"
+  },
+  "baphometJr": {
+    "name": "Baphomet Jr."
+  },
+  "bigfoot": {
+    "name": "Bigfoot"
+  },
+  "bonGun": {
+    "name": "Bongun"
+  },
+  "catO": {
+    "name": "Cat O"
+  },
+  "catONineTail": {
+    "name": "Cat O' Nine Tails"
+  },
+  "chonchon": {
+    "name": "Chonchon"
+  },
+  "christmasGoblin": {
+    "name": "Christmas Goblin"
+  },
+  "chungE": {
+    "name": "Chung E"
+  },
+  "coco": {
+    "name": "Coco"
+  },
+  "condor": {
+    "name": "Condor"
+  },
+  "cookie": {
+    "name": "Cookie"
+  },
+  "cornutus": {
+    "name": "Cornutus"
+  },
+  "cramp": {
+    "name": "Cramp"
+  },
+  "creamy": {
+    "name": "Creamy"
+  },
+  "cruiser": {
+    "name": "Cruiser"
+  },
+  "dancingDragon": {
+    "name": "Dancing Dragon"
+  },
+  "darkSnakeLord": {
+    "name": "Evil Snake Lord"
+  },
+  "deviace": {
+    "name": "Deviace"
+  },
+  "deviling": {
+    "name": "Deviling"
+  },
+  "dokebi": {
+    "name": "Dokebi"
+  },
+  "dragonFly": {
+    "name": "Dragon Fly"
+  },
+  "dragonTail": {
+    "name": "Dragon Tail"
+  },
+  "drainliar": {
+    "name": "Drainliar"
+  },
+  "drake": {
+    "name": "Drake"
+  },
+  "drops": {
+    "name": "Drops"
+  },
+  "eclipse": {
+    "name": "Eclipse"
+  },
+  "eddga": {
+    "name": "Eddga"
+  },
+  "elderWillow": {
+    "name": "Elder Willow"
+  },
+  "fabre": {
+    "name": "Fabre"
+  },
+  "familiar": {
+    "name": "Familiar"
+  },
+  "flora": {
+    "name": "Flora"
+  },
+  "gazeti": {
+    "name": "Gazeti"
+  },
+  "gefArgiope": {
+    "name": "Argiope"
+  },
+  "gefDragonFly": {
+    "name": "Dragon Fly"
+  },
+  "ghostring": {
+    "name": "Ghostring"
+  },
+  "goblin": {
+    "name": "Goblin"
+  },
+  "goblin1": {
+    "name": "Goblin"
+  },
+  "goblin2": {
+    "name": "Goblin"
+  },
+  "goblin3": {
+    "name": "Goblin"
+  },
+  "goblin4": {
+    "name": "Goblin"
+  },
+  "goblin5": {
+    "name": "Goblin"
+  },
+  "goblinArcher": {
+    "name": "Goblin Archer"
+  },
+  "goblinKing": {
+    "name": "Goblin King"
+  },
+  "goblinKingT": {
+    "name": "Goblin King"
+  },
+  "goblinLeader": {
+    "name": "Goblin Leader"
+  },
+  "goblinSteam": {
+    "name": "Goblin Steamrider"
+  },
+  "goblinSteamrider": {
+    "name": "Goblin Steamrider"
+  },
+  "goldenThiefBug": {
+    "name": "Golden Thief Bug"
+  },
+  "greatestGeneral": {
+    "name": "Greatest General"
+  },
+  "hatii": {
+    "name": "Garm"
+  },
+  "highOrc": {
+    "name": "High Orc"
+  },
+  "hornet": {
+    "name": "Hornet"
+  },
+  "horong": {
+    "name": "Horong"
+  },
+  "hunterFly": {
+    "name": "Hunter Fly"
+  },
+  "hydra": {
+    "name": "Hydra"
+  },
+  "hyegun": {
+    "name": "Hyegun"
+  },
+  "iceTitan": {
+    "name": "Ice Titan"
+  },
+  "inkSerpent": {
+    "name": "Ink Serpent"
+  },
+  "inkSnake": {
+    "name": "Ink Serpent"
+  },
+  "ironFist": {
+    "name": "Iron Fist"
+  },
+  "isis": {
+    "name": "Isis"
+  },
+  "kapha": {
+    "name": "Kapha"
+  },
+  "killerMantis": {
+    "name": "Killer Mantis"
+  },
+  "kingDramoh": {
+    "name": "King Dramoh"
+  },
+  "kobold": {
+    "name": "Kobold"
+  },
+  "kobold2": {
+    "name": "Kobold"
+  },
+  "kobold3": {
+    "name": "Kobold"
+  },
+  "koboldArcher": {
+    "name": "Kobold Archer"
+  },
+  "koboldAxe": {
+    "name": "Axe Kobold"
+  },
+  "koboldBanner": {
+    "name": "Kobold Banner"
+  },
+  "koboldHammer": {
+    "name": "Hammer Kobold"
+  },
+  "koboldLeader": {
+    "name": "Kobold Leader"
+  },
+  "koboldMace": {
+    "name": "Mace Kobold"
+  },
+  "koboldRunner": {
+    "name": "Kobold"
+  },
+  "kraken": {
+    "name": "Kraken"
+  },
+  "krakenLeg": {
+    "name": "Kraken Leg"
+  },
+  "kukre": {
+    "name": "Kukre"
+  },
+  "leafCat": {
+    "name": "Leaf Cat"
+  },
+  "livePeachTree": {
+    "name": "Live Peach Tree"
+  },
+  "lunatic": {
+    "name": "Lunatic"
+  },
+  "mandragora": {
+    "name": "Mandragora"
+  },
+  "marina": {
+    "name": "Marina"
+  },
+  "marineSphere": {
+    "name": "Marine Sphere"
+  },
+  "marse": {
+    "name": "Marse"
+  },
+  "mastering": {
+    "name": "Mastering"
+  },
+  "matyr": {
+    "name": "Matyr"
+  },
+  "merman": {
+    "name": "Merman"
+  },
+  "mimic": {
+    "name": "Mimic"
+  },
+  "minorous": {
+    "name": "Minorous"
+  },
+  "moonlight": {
+    "name": "Moonlight Flower"
+  },
+  "mummy": {
+    "name": "Mummy"
+  },
+  "munak": {
+    "name": "Munak"
+  },
+  "mystCase": {
+    "name": "Myst Case"
+  },
+  "nineTail": {
+    "name": "Nine Tail"
+  },
+  "obeaune": {
+    "name": "Obeaune"
+  },
+  "orcArcher": {
+    "name": "Orc Archer"
+  },
+  "orcBaby": {
+    "name": "Orc Baby"
+  },
+  "orcHero": {
+    "name": "Orc Hero"
+  },
+  "orcLady": {
+    "name": "Orc Lady"
+  },
+  "orcSkeleton": {
+    "name": "Orc Skeleton"
+  },
+  "orcWarrior": {
+    "name": "Orc Warrior"
+  },
+  "orcZombie": {
+    "name": "Orc Zombie"
+  },
+  "osiris": {
+    "name": "Osiris"
+  },
+  "pecoEgg": {
+    "name": "Peco Peco Egg"
+  },
+  "penomena": {
+    "name": "Penomena"
+  },
+  "petite": {
+    "name": "Petite"
+  },
+  "petiteSky": {
+    "name": "Petite"
+  },
+  "phen": {
+    "name": "Phen"
+  },
+  "picky": {
+    "name": "Picky"
+  },
+  "pirateSkel": {
+    "name": "Pirate Skeleton"
+  },
+  "plankton": {
+    "name": "Plankton"
+  },
+  "poisonSpore": {
+    "name": "Poison Spore"
+  },
+  "poporing": {
+    "name": "Poporing"
+  },
+  "poring": {
+    "name": "Poring"
+  },
+  "pupa": {
+    "name": "Pupa"
+  },
+  "riceCakeBoy": {
+    "name": "Rice Cake Boy"
+  },
+  "rocker": {
+    "name": "Rocker"
+  },
+  "rodaFrog": {
+    "name": "Roda Frog"
+  },
+  "savageBabe": {
+    "name": "Savage Babe"
+  },
+  "sideWinder": {
+    "name": "Sidewinder"
+  },
+  "siroma": {
+    "name": "Siroma"
+  },
+  "skelArcher": {
+    "name": "Archer Skeleton"
+  },
+  "skelSoldier": {
+    "name": "Soldier Skeleton"
+  },
+  "skeleton": {
+    "name": "Skeleton"
+  },
+  "skeletonGeneral": {
+    "name": "Skeleton General"
+  },
+  "smokie": {
+    "name": "Smokie"
+  },
+  "snake": {
+    "name": "Boa"
+  },
+  "sohee": {
+    "name": "Sohee"
+  },
+  "spore": {
+    "name": "Spore"
+  },
+  "springRabbit": {
+    "name": "Spring Rabbit"
+  },
+  "stoneShooter": {
+    "name": "Stone Shooter"
+  },
+  "stormyKnight": {
+    "name": "Stormy Knight"
+  },
+  "strouf": {
+    "name": "Strouf"
+  },
+  "swordFish": {
+    "name": "Sword Fish"
+  },
+  "t3Caster": {
+    "name": "Shamanistic Caster"
+  },
+  "t3Totem": {
+    "name": "Shamanistic Totem"
+  },
+  "tarou": {
+    "name": "Tarou"
+  },
+  "tarouBite": {
+    "name": "Biting Tarou"
+  },
+  "tarouBurrow": {
+    "name": "Burrowing Tarou"
+  },
+  "tarouPlague": {
+    "name": "Plague Tarou"
+  },
+  "thePaper": {
+    "name": "The Paper"
+  },
+  "thiefBug": {
+    "name": "Thief Bug"
+  },
+  "thiefBugEgg": {
+    "name": "Thief Bug Egg"
+  },
+  "thiefBugFemale": {
+    "name": "Thief Bug Female"
+  },
+  "toad": {
+    "name": "Toad"
+  },
+  "vadon": {
+    "name": "Vadon"
+  },
+  "vagabondWolf": {
+    "name": "Vagabond Wolf"
+  },
+  "verit": {
+    "name": "Verit"
+  },
+  "vocal": {
+    "name": "Vocal"
+  },
+  "wanderer": {
+    "name": "Wanderer"
+  },
+  "whisper": {
+    "name": "Whisper"
+  },
+  "willow": {
+    "name": "Willow"
+  },
+  "wolf": {
+    "name": "Wolf"
+  },
+  "woodenGolem": {
+    "name": "Wooden Golem"
+  },
+  "wormTail": {
+    "name": "Wormtail"
+  },
+  "zombie": {
+    "name": "Zombie"
+  }
+}

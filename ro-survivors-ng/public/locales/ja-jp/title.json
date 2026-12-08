@@ -1,0 +1,24 @@
+{
+  "legacyA": {
+    "abrirEnUnaPaginaAparte": "別ページで開く ↗",
+    "actualizandoP": "更新中… {p}%"
+  },
+  "legacyC": {
+    "cargandoP": "読み込み中… {p}%"
+  },
+  "legacyE": {
+    "eligeJobEmpunaTuArmaYAguantaLaHordaSinDescarga": "職業を選び、武器を構えて、大群を食い止めよう。ダウンロード不要。"
+  },
+  "legacyG": {
+    "geffenTeEspera": "ゲフェンが待っている"
+  },
+  "legacyJ": {
+    "jugar": "プレイ!"
+  },
+  "legacyN": {
+    "noSePudoCargarElJuegoPulsaParaReintentar": "ゲームを読み込めませんでした。押して再試行してください。"
+  },
+  "legacyR": {
+    "roSurvivorsEsUnFanGameNoOficialYGratuitoSinAnu": "RO Survivors は非公式の無料ファンゲームで、広告も課金もありません。Gravity Co., Ltd. およびイ・ミョンジン（studio DTDS）とは一切関係がなく、後援・承認も受けていません。ラグナロクオンラインおよびそのキャラクター、グラフィック、音楽はそれぞれの権利者に帰属します。© Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS)."
+  }
+}

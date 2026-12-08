@@ -1,0 +1,577 @@
+{
+  "abracadabra": {
+    "name": "Abracadabra"
+  },
+  "acidTerror": {
+    "name": "Terror Ácido"
+  },
+  "angelus": {
+    "name": "Angelus"
+  },
+  "aquaBenedicta": {
+    "name": "Aqua Benedicta"
+  },
+  "arcaneShot": {
+    "name": "Disparo Arcano"
+  },
+  "arrowRain": {
+    "name": "Chuva de Setas"
+  },
+  "arrowRepel": {
+    "name": "Disparo Violento"
+  },
+  "arrowShower": {
+    "name": "Chuva de Flechas"
+  },
+  "arrowVulcan": {
+    "name": "Vulcão de Flechas"
+  },
+  "asuraStrike": {
+    "name": "Punho Supremo de Asura"
+  },
+  "autoBerserk": {
+    "name": "Instinto de Sobrevivência"
+  },
+  "autoCounter": {
+    "name": "Contra-Ataque"
+  },
+  "autoGuard": {
+    "name": "Bloqueio"
+  },
+  "axeBoomerang": {
+    "name": "Arremesso de Machado"
+  },
+  "axeTornado": {
+    "name": "Fúria do Furacão"
+  },
+  "backStab": {
+    "name": "Apunhalar"
+  },
+  "bash": {
+    "name": "Golpe Fulminante"
+  },
+  "beastStrafing": {
+    "name": "Ataque da Fera"
+  },
+  "benedictio": {
+    "name": "Benedictio Sanctissimi Sacramenti"
+  },
+  "blessing": {
+    "name": "Bênção"
+  },
+  "blitzBeat": {
+    "name": "Ataque Aéreo"
+  },
+  "bowlingBash": {
+    "name": "Impacto de Tyr"
+  },
+  "brandishSpear": {
+    "name": "Brandir Lança"
+  },
+  "callHomunculus": {
+    "name": "Criar Homunculus"
+  },
+  "callSpirits": {
+    "name": "Invocar Esfera Espiritual"
+  },
+  "caltrops": {
+    "name": "Estrepes"
+  },
+  "cartRevolution": {
+    "name": "Cavalo-de-Pau"
+  },
+  "cartRush": {
+    "name": "Investida do Carrinho"
+  },
+  "chainAction": {
+    "name": "Reação em Cadeia"
+  },
+  "chainCombo": {
+    "name": "Combo Quádruplo"
+  },
+  "chargeAttack": {
+    "name": "Avanço Ofensivo"
+  },
+  "chemicalProtection": {
+    "name": "Proteção Química"
+  },
+  "cicada": {
+    "name": "Troca de Pele"
+  },
+  "claymoreTrap": {
+    "name": "Armadilha Explosiva"
+  },
+  "cloaking": {
+    "name": "Furtividade"
+  },
+  "coldbolt": {
+    "name": "Lanças de Gelo"
+  },
+  "comboFinish": {
+    "name": "O Último Dragão"
+  },
+  "concentration": {
+    "name": "Concentrar"
+  },
+  "counterKick": {
+    "name": "Contrachute"
+  },
+  "crazyUproar": {
+    "name": "Grito de Guerra"
+  },
+  "daggerThrowing": {
+    "name": "Perícia com Shuriken"
+  },
+  "decreaseAgi": {
+    "name": "Diminuir Agilidade"
+  },
+  "deluge": {
+    "name": "Dilúvio"
+  },
+  "demonBane": {
+    "name": "Flagelo do Mal"
+  },
+  "demonstration": {
+    "name": "Fogo Grego"
+  },
+  "demoralizingShout": {
+    "name": "Grito Desmoralizante"
+  },
+  "desperado": {
+    "name": "Desperado"
+  },
+  "detecting": {
+    "name": "Alerta"
+  },
+  "discount": {
+    "name": "Desconto"
+  },
+  "dissonance": {
+    "name": "Dissonância"
+  },
+  "divestWeapon": {
+    "name": "Remover Arma"
+  },
+  "divineProtection": {
+    "name": "Proteção Divina"
+  },
+  "doubleAttack": {
+    "name": "Ataque Duplo"
+  },
+  "doubleStrafe": {
+    "name": "Rajada de Flechas"
+  },
+  "drumBattlefield": {
+    "name": "Rufar dos Tambores"
+  },
+  "earthSpike": {
+    "name": "Coluna de Pedra"
+  },
+  "enchantPoison": {
+    "name": "Envenenar Arma"
+  },
+  "endure": {
+    "name": "Vigor"
+  },
+  "energyCoat": {
+    "name": "Proteção Arcana"
+  },
+  "enlargeWeight": {
+    "name": "Aumentar Capacidade de Carga"
+  },
+  "envenom": {
+    "name": "Envenenar"
+  },
+  "esma": {
+    "name": "Esma"
+  },
+  "estin": {
+    "name": "Estin"
+  },
+  "estun": {
+    "name": "Estun"
+  },
+  "fallingStar": {
+    "name": "Chuva Estelar"
+  },
+  "fanOfKnives": {
+    "name": "Leque de Facas"
+  },
+  "fingerOffensive": {
+    "name": "Disparo de Esferas Espirituais"
+  },
+  "fireArrow": {
+    "name": "Flecha de Fogo"
+  },
+  "firePillar": {
+    "name": "Coluna de Fogo"
+  },
+  "fireWall": {
+    "name": "Barreira de Fogo"
+  },
+  "firebolt": {
+    "name": "Lanças de Fogo"
+  },
+  "flamingPetals": {
+    "name": "Pétalas Flamejantes"
+  },
+  "frostDiver": {
+    "name": "Rajada Congelante"
+  },
+  "frostNova": {
+    "name": "Congelar"
+  },
+  "fullMoonKick": {
+    "name": "Chute Lunar"
+  },
+  "fury": {
+    "name": "Fúria Interior"
+  },
+  "graffiti": {
+    "name": "Graffiti"
+  },
+  "grandCross": {
+    "name": "Crux Magnum"
+  },
+  "greed": {
+    "name": "Ganância"
+  },
+  "grimtooth": {
+    "name": "Tocaia"
+  },
+  "groundDrift": {
+    "name": "Mina do Justiceiro"
+  },
+  "heal": {
+    "name": "Curar"
+  },
+  "heavensDrive": {
+    "name": "Fúria da Terra"
+  },
+  "heelDrop": {
+    "name": "Patada Voadora"
+  },
+  "hiding": {
+    "name": "Esconderijo"
+  },
+  "hindsight": {
+    "name": "Desejo Arcano"
+  },
+  "holyCross": {
+    "name": "Crux Divinum"
+  },
+  "holyLight": {
+    "name": "Luz Divina"
+  },
+  "holySmite": {
+    "name": "Golpe Sagrado"
+  },
+  "homunculus": {
+    "name": "Vanilmirth"
+  },
+  "hpRecovery": {
+    "name": "Aumentar Recuperação de HP"
+  },
+  "huuma": {
+    "name": "Arremessar Huuma"
+  },
+  "impositio": {
+    "name": "Impositio Manus"
+  },
+  "improveDodge": {
+    "name": "Perícia em Esquiva"
+  },
+  "increaseAgi": {
+    "name": "Aumentar Agilidade"
+  },
+  "intimidate": {
+    "name": "Rapto"
+  },
+  "jupitelThunder": {
+    "name": "Trovão de Júpiter"
+  },
+  "kaahi": {
+    "name": "Kaahi"
+  },
+  "kaizel": {
+    "name": "Kaizel"
+  },
+  "kaupe": {
+    "name": "Kaupe"
+  },
+  "kihop": {
+    "name": "Kihop"
+  },
+  "kunai": {
+    "name": "Arremessar Kunai"
+  },
+  "legacyA": {
+    "ahoraV": "(Agora {v})",
+    "autoCofres": "Auto baús",
+    "autoSkills": "Auto skills"
+  },
+  "legacyB": {
+    "banish": "Banish",
+    "banishX3d64636d14": "Banish +"
+  },
+  "legacyC": {
+    "cambiaTodasLasCartasPorOtrasNuevas": "Troca todas as cartas por outras novas."
+  },
+  "legacyE": {
+    "eligeEstaYTodasLasSiguientesCartasDeHabilidadA": "Escolhe esta e todas as próximas cartas de habilidade ao acaso, sem pausar a partida. Os baús continuam manuais.",
+    "eligeEsteYTodosLosSiguientesCofresAlAzarSinPar": "Escolhe este e todos os próximos baús ao acaso, sem pausar a partida. As habilidades continuam manuais.",
+    "eligeUnaCarta1N": "Escolha uma carta (1–{n})"
+  },
+  "legacyF": {
+    "focus": "Focus"
+  },
+  "legacyH": {
+    "huecosLlenosYaSoloPuedesMejorarEstas": "Espaços cheios: agora você só pode melhorar estas habilidades."
+  },
+  "legacyM": {
+    "mejoras": "Melhorias"
+  },
+  "legacyN": {
+    "nvN": "Nv. {n}",
+    "nvNDDeDanoHDeVida": "Nv. {n}: +{d}% de dano · +{h}% de HP"
+  },
+  "legacyO": {
+    "objetos": "Itens"
+  },
+  "legacyR": {
+    "reroll": "Reroll",
+    "rerollDeck": "Reroll deck"
+  },
+  "lightning": {
+    "name": "Relâmpago"
+  },
+  "lightningStrike": {
+    "name": "Descarga Elétrica"
+  },
+  "lokisVeil": {
+    "name": "Lamento de Loki"
+  },
+  "lordOfVermilion": {
+    "name": "Ira de Thor"
+  },
+  "lullaby": {
+    "name": "Cantiga de Ninar"
+  },
+  "madnessCanceller": {
+    "name": "Resistência Final"
+  },
+  "magnificat": {
+    "name": "Magnificat"
+  },
+  "magnum": {
+    "name": "Impacto Explosivo"
+  },
+  "magnusExorcismus": {
+    "name": "Magnus Exorcismus"
+  },
+  "makingArrow": {
+    "name": "Fabricar Flechas"
+  },
+  "mammonite": {
+    "name": "Mammonita"
+  },
+  "meteorStorm": {
+    "name": "Chuva de Meteoros"
+  },
+  "mildWind": {
+    "name": "Brisa Leve"
+  },
+  "napalm": {
+    "name": "Ataque Espiritual"
+  },
+  "newMoonKick": {
+    "name": "Eclipse Lunar"
+  },
+  "ninjaSoul": {
+    "name": "Aura Ninja"
+  },
+  "oreDiscovery": {
+    "name": "Encontrar Minério"
+  },
+  "overcharge": {
+    "name": "Superfaturar"
+  },
+  "owlsEye": {
+    "name": "Olhos de Coruja"
+  },
+  "peacefulBreak": {
+    "name": "Trégua Rápida"
+  },
+  "peco": {
+    "description": "Sua montaria: pisoteia os inimigos ao cavalgar entre eles.",
+    "name": "Peco Peco"
+  },
+  "phantasmicArrow": {
+    "name": "Flecha Fantasma"
+  },
+  "pierce": {
+    "name": "Perfurar"
+  },
+  "poisonBomb": {
+    "name": "Bomba de Veneno"
+  },
+  "potionPitcher": {
+    "name": "Arremessar Poção"
+  },
+  "provoke": {
+    "name": "Provocar"
+  },
+  "pushcart": {
+    "name": "Usar Carrinho"
+  },
+  "raid": {
+    "name": "Ataque Surpresa"
+  },
+  "rapidShower": {
+    "name": "Rajada Certeira"
+  },
+  "retreat": {
+    "name": "Recuo"
+  },
+  "roundhouse": {
+    "name": "Rasteira"
+  },
+  "rushQuake": {
+    "name": "Avanço Sísmico"
+  },
+  "ruwach": {
+    "name": "Revelação"
+  },
+  "safetyWall": {
+    "name": "Escudo Mágico"
+  },
+  "sanctuary": {
+    "name": "Santuário"
+  },
+  "sandAttack": {
+    "name": "Chutar Areia"
+  },
+  "sandman": {
+    "name": "Armadilha Sonífera"
+  },
+  "shadowstep": {
+    "name": "Passo das Sombras"
+  },
+  "shieldBash": {
+    "name": "Golpe de Escudo"
+  },
+  "shieldBoomerang": {
+    "name": "Escudo Bumerangue"
+  },
+  "shieldCharge": {
+    "name": "Punição Divina"
+  },
+  "shuriken": {
+    "name": "Arremessar Shuriken"
+  },
+  "siegfried": {
+    "name": "Ode a Siegfried"
+  },
+  "sight": {
+    "name": "Chama Reveladora"
+  },
+  "signumCrucis": {
+    "name": "Signum Crucis"
+  },
+  "singleAction": {
+    "name": "Ataque Concentrado"
+  },
+  "snakeEye": {
+    "name": "Olhos de Serpente"
+  },
+  "solarBurst": {
+    "name": "Explosão Solar"
+  },
+  "sonicBlow": {
+    "name": "Lâminas Destruidoras"
+  },
+  "soulStrike": {
+    "name": "Espíritos Anciões"
+  },
+  "spRecovery": {
+    "name": "Aumentar Recuperação de SP"
+  },
+  "spearBoomerang": {
+    "name": "Lança Bumerangue"
+  },
+  "spearQuicken": {
+    "name": "Rapidez com Lança"
+  },
+  "spreadAttack": {
+    "name": "Disparo Espalhado"
+  },
+  "sprint": {
+    "name": "Corrida"
+  },
+  "steal": {
+    "name": "Furto"
+  },
+  "stealCoin": {
+    "name": "Afanar"
+  },
+  "stoneCurse": {
+    "name": "Petrificar"
+  },
+  "stormGust": {
+    "name": "Nevasca"
+  },
+  "summonFlora": {
+    "name": "Criar Monstro Planta"
+  },
+  "swordDance": {
+    "name": "Dança de Espadas"
+  },
+  "swordMastery": {
+    "name": "Perícia com Espada"
+  },
+  "throwStone": {
+    "name": "Arremessar Pedra"
+  },
+  "thunderstorm": {
+    "name": "Tempestade de Raios"
+  },
+  "tornadoKick": {
+    "name": "Chute do Tornado"
+  },
+  "tracking": {
+    "name": "Rastrear o Alvo"
+  },
+  "tripleAction": {
+    "name": "Ataque Triplo"
+  },
+  "twoHand": {
+    "name": "Perícia com Espada de Duas Mãos"
+  },
+  "union": {
+    "name": "União Solar, Lunar e Estelar"
+  },
+  "vending": {
+    "name": "Comércio"
+  },
+  "venomDust": {
+    "name": "Névoa Tóxica"
+  },
+  "venomKnife": {
+    "name": "Faca Envenenada"
+  },
+  "volcano": {
+    "name": "Vulcão"
+  },
+  "vulturesEye": {
+    "name": "Olhos de Águia"
+  },
+  "warmthSun": {
+    "name": "Calor Solar"
+  },
+  "weaponPerfection": {
+    "name": "Manejo Perfeito"
+  },
+  "zenyRain": {
+    "name": "Chuva de Zeny"
+  }
+}

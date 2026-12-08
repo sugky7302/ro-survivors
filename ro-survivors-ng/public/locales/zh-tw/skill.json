@@ -1,0 +1,577 @@
+{
+  "abracadabra": {
+    "name": "隨機技能"
+  },
+  "acidTerror": {
+    "name": "強酸攻擊"
+  },
+  "angelus": {
+    "name": "天使之護"
+  },
+  "aquaBenedicta": {
+    "name": "天使之淚"
+  },
+  "arcaneShot": {
+    "name": "奧術射擊"
+  },
+  "arrowRain": {
+    "name": "箭矢暴雨"
+  },
+  "arrowRepel": {
+    "name": "衝鋒箭"
+  },
+  "arrowShower": {
+    "name": "箭雨"
+  },
+  "arrowVulcan": {
+    "name": "奧義箭亂舞"
+  },
+  "asuraStrike": {
+    "name": "阿修羅霸凰拳"
+  },
+  "autoBerserk": {
+    "name": "狂暴狀態"
+  },
+  "autoCounter": {
+    "name": "反擊"
+  },
+  "autoGuard": {
+    "name": "自動防禦"
+  },
+  "axeBoomerang": {
+    "name": "回力斧"
+  },
+  "axeTornado": {
+    "name": "旋風斧"
+  },
+  "backStab": {
+    "name": "背刺"
+  },
+  "bash": {
+    "name": "狂擊"
+  },
+  "beastStrafing": {
+    "name": "動物猛擊"
+  },
+  "benedictio": {
+    "name": "聖母之祈福"
+  },
+  "blessing": {
+    "name": "天使之賜福"
+  },
+  "blitzBeat": {
+    "name": "閃電衝擊"
+  },
+  "bowlingBash": {
+    "name": "怪物互擊"
+  },
+  "brandishSpear": {
+    "name": "騎乘攻擊"
+  },
+  "callHomunculus": {
+    "name": "生命體召喚"
+  },
+  "callSpirits": {
+    "name": "蓄氣"
+  },
+  "caltrops": {
+    "name": "撒菱"
+  },
+  "cartRevolution": {
+    "name": "手推車攻擊"
+  },
+  "cartRush": {
+    "name": "手推車衝撞"
+  },
+  "chainAction": {
+    "name": "連鎖衝擊"
+  },
+  "chainCombo": {
+    "name": "連環全身掌"
+  },
+  "chargeAttack": {
+    "name": "衝鋒攻擊"
+  },
+  "chemicalProtection": {
+    "name": "化學保護"
+  },
+  "cicada": {
+    "name": "金蟬脫殼"
+  },
+  "claymoreTrap": {
+    "name": "爆散陷阱"
+  },
+  "cloaking": {
+    "name": "偽裝"
+  },
+  "coldbolt": {
+    "name": "冰箭術"
+  },
+  "comboFinish": {
+    "name": "猛龍誇強"
+  },
+  "concentration": {
+    "name": "心神凝聚"
+  },
+  "counterKick": {
+    "name": "還擊踢"
+  },
+  "crazyUproar": {
+    "name": "大聲吶喊"
+  },
+  "daggerThrowing": {
+    "name": "飛刀修練"
+  },
+  "decreaseAgi": {
+    "name": "緩速術"
+  },
+  "deluge": {
+    "name": "水元素領域"
+  },
+  "demonBane": {
+    "name": "天使之擊"
+  },
+  "demonstration": {
+    "name": "火煙瓶投擲"
+  },
+  "demoralizingShout": {
+    "name": "降低士氣的吶喊"
+  },
+  "desperado": {
+    "name": "亡命之徒"
+  },
+  "detecting": {
+    "name": "獵鷹尋敵"
+  },
+  "discount": {
+    "name": "低價買進"
+  },
+  "dissonance": {
+    "name": "不諧和音"
+  },
+  "divestWeapon": {
+    "name": "卸除武器"
+  },
+  "divineProtection": {
+    "name": "天使之護"
+  },
+  "doubleAttack": {
+    "name": "二刀連擊"
+  },
+  "doubleStrafe": {
+    "name": "二連矢"
+  },
+  "drumBattlefield": {
+    "name": "戰鼓震天"
+  },
+  "earthSpike": {
+    "name": "地震術"
+  },
+  "enchantPoison": {
+    "name": "塗毒"
+  },
+  "endure": {
+    "name": "霸體"
+  },
+  "energyCoat": {
+    "name": "能量外套"
+  },
+  "enlargeWeight": {
+    "name": "負重量上升"
+  },
+  "envenom": {
+    "name": "施毒"
+  },
+  "esma": {
+    "name": "艾斯麻"
+  },
+  "estin": {
+    "name": "艾斯提"
+  },
+  "estun": {
+    "name": "艾斯敦"
+  },
+  "fallingStar": {
+    "name": "流星墜落"
+  },
+  "fanOfKnives": {
+    "name": "飛刀扇"
+  },
+  "fingerOffensive": {
+    "name": "彈指神通"
+  },
+  "fireArrow": {
+    "name": "火焰箭"
+  },
+  "firePillar": {
+    "name": "火柱攻擊"
+  },
+  "fireWall": {
+    "name": "火焰之壁"
+  },
+  "firebolt": {
+    "name": "火箭術"
+  },
+  "flamingPetals": {
+    "name": "火炎花"
+  },
+  "frostDiver": {
+    "name": "冰凍術"
+  },
+  "frostNova": {
+    "name": "霜凍之術"
+  },
+  "fullMoonKick": {
+    "name": "滿月踢"
+  },
+  "fury": {
+    "name": "爆氣"
+  },
+  "graffiti": {
+    "name": "塗鴉"
+  },
+  "grandCross": {
+    "name": "聖錘 十字星"
+  },
+  "greed": {
+    "name": "貪婪"
+  },
+  "grimtooth": {
+    "name": "無影之牙"
+  },
+  "groundDrift": {
+    "name": "四面埋伏"
+  },
+  "heal": {
+    "name": "治癒術"
+  },
+  "heavensDrive": {
+    "name": "崩裂術"
+  },
+  "heelDrop": {
+    "name": "砸踢"
+  },
+  "hiding": {
+    "name": "隱匿"
+  },
+  "hindsight": {
+    "name": "自動念咒"
+  },
+  "holyCross": {
+    "name": "聖十字攻擊"
+  },
+  "holyLight": {
+    "name": "神聖之光"
+  },
+  "holySmite": {
+    "name": "神聖重擊"
+  },
+  "homunculus": {
+    "name": "凡尼米斯"
+  },
+  "hpRecovery": {
+    "name": "快速恢復"
+  },
+  "huuma": {
+    "name": "投擲風魔飛鏢"
+  },
+  "impositio": {
+    "name": "神威祈福"
+  },
+  "improveDodge": {
+    "name": "殘影"
+  },
+  "increaseAgi": {
+    "name": "加速術"
+  },
+  "intimidate": {
+    "name": "脅持"
+  },
+  "jupitelThunder": {
+    "name": "雷鳴術"
+  },
+  "kaahi": {
+    "name": "凱阿希"
+  },
+  "kaizel": {
+    "name": "凱易哲"
+  },
+  "kaupe": {
+    "name": "凱誣僕"
+  },
+  "kihop": {
+    "name": "氣合"
+  },
+  "kunai": {
+    "name": "投擲飛刀"
+  },
+  "legacyA": {
+    "ahoraV": "（目前 {v}）",
+    "autoCofres": "自動寶箱",
+    "autoSkills": "自動技能"
+  },
+  "legacyB": {
+    "banish": "放逐",
+    "banishX3d64636d14": "放逐強化"
+  },
+  "legacyC": {
+    "cambiaTodasLasCartasPorOtrasNuevas": "將所有卡片換成新的。"
+  },
+  "legacyE": {
+    "eligeEstaYTodasLasSiguientesCartasDeHabilidadA": "這次與之後的技能卡都隨機選擇，遊戲不會暫停。寶箱仍需手動選。",
+    "eligeEsteYTodosLosSiguientesCofresAlAzarSinPar": "這次與之後的寶箱都隨機選擇，遊戲不會暫停。技能仍需手動選。",
+    "eligeUnaCarta1N": "選一張卡片（1–{n}）"
+  },
+  "legacyF": {
+    "focus": "專注"
+  },
+  "legacyH": {
+    "huecosLlenosYaSoloPuedesMejorarEstas": "欄位已滿：現在只能強化這些技能。"
+  },
+  "legacyM": {
+    "mejoras": "強化"
+  },
+  "legacyN": {
+    "nvN": "Lv {n}",
+    "nvNDDeDanoHDeVida": "Lv {n}：+{d}% 傷害 · +{h}% HP"
+  },
+  "legacyO": {
+    "objetos": "道具"
+  },
+  "legacyR": {
+    "reroll": "重抽",
+    "rerollDeck": "重抽全部"
+  },
+  "lightning": {
+    "name": "雷擊術"
+  },
+  "lightningStrike": {
+    "name": "雷擊碎"
+  },
+  "lokisVeil": {
+    "name": "洛奇的悲鳴"
+  },
+  "lordOfVermilion": {
+    "name": "怒雷強擊"
+  },
+  "lullaby": {
+    "name": "搖籃曲"
+  },
+  "madnessCanceller": {
+    "name": "瘋狂凱斯樂"
+  },
+  "magnificat": {
+    "name": "聖母之頌歌"
+  },
+  "magnum": {
+    "name": "怒爆"
+  },
+  "magnusExorcismus": {
+    "name": "十字驅魔攻擊"
+  },
+  "makingArrow": {
+    "name": "製作箭"
+  },
+  "mammonite": {
+    "name": "金錢攻擊"
+  },
+  "meteorStorm": {
+    "name": "隕石術"
+  },
+  "mildWind": {
+    "name": "溫和之風"
+  },
+  "napalm": {
+    "name": "心靈爆破"
+  },
+  "newMoonKick": {
+    "name": "新月踢"
+  },
+  "ninjaSoul": {
+    "name": "靈魂"
+  },
+  "oreDiscovery": {
+    "name": "尋找礦石"
+  },
+  "overcharge": {
+    "name": "高價賣出"
+  },
+  "owlsEye": {
+    "name": "梟之眼"
+  },
+  "peacefulBreak": {
+    "name": "平安的休息"
+  },
+  "peco": {
+    "description": "你的坐騎：騎過敵人時將其踐踏。",
+    "name": "大嘴鳥"
+  },
+  "phantasmicArrow": {
+    "name": "幻影箭"
+  },
+  "pierce": {
+    "name": "連刺攻擊"
+  },
+  "poisonBomb": {
+    "name": "毒藥瓶"
+  },
+  "potionPitcher": {
+    "name": "藥水投擲"
+  },
+  "provoke": {
+    "name": "挑釁"
+  },
+  "pushcart": {
+    "name": "手推車使用"
+  },
+  "raid": {
+    "name": "潛擊"
+  },
+  "rapidShower": {
+    "name": "五連擊"
+  },
+  "retreat": {
+    "name": "撤退"
+  },
+  "roundhouse": {
+    "name": "轉身踢"
+  },
+  "rushQuake": {
+    "name": "衝擊震地"
+  },
+  "ruwach": {
+    "name": "光獵"
+  },
+  "safetyWall": {
+    "name": "暗之障壁"
+  },
+  "sanctuary": {
+    "name": "光耀之堂"
+  },
+  "sandAttack": {
+    "name": "噴砂"
+  },
+  "sandman": {
+    "name": "睡魔陷阱"
+  },
+  "shadowstep": {
+    "name": "影步"
+  },
+  "shieldBash": {
+    "name": "盾牌衝擊"
+  },
+  "shieldBoomerang": {
+    "name": "迴旋盾擊"
+  },
+  "shieldCharge": {
+    "name": "盾擊"
+  },
+  "shuriken": {
+    "name": "投擲飛鏢"
+  },
+  "siegfried": {
+    "name": "不死神齊格弗里德"
+  },
+  "sight": {
+    "name": "火狩"
+  },
+  "signumCrucis": {
+    "name": "天使之光"
+  },
+  "singleAction": {
+    "name": "單槍射擊"
+  },
+  "snakeEye": {
+    "name": "瞄準之眼"
+  },
+  "solarBurst": {
+    "name": "太陽爆發"
+  },
+  "sonicBlow": {
+    "name": "音速投擲"
+  },
+  "soulStrike": {
+    "name": "聖靈召喚"
+  },
+  "spRecovery": {
+    "name": "禪心"
+  },
+  "spearBoomerang": {
+    "name": "投擲長矛攻擊"
+  },
+  "spearQuicken": {
+    "name": "長矛加速術"
+  },
+  "spreadAttack": {
+    "name": "火力全開"
+  },
+  "sprint": {
+    "name": "跑步"
+  },
+  "steal": {
+    "name": "偷竊"
+  },
+  "stealCoin": {
+    "name": "偷錢"
+  },
+  "stoneCurse": {
+    "name": "石化術"
+  },
+  "stormGust": {
+    "name": "暴風雪"
+  },
+  "summonFlora": {
+    "name": "生物調撥"
+  },
+  "swordDance": {
+    "name": "劍舞"
+  },
+  "swordMastery": {
+    "name": "單手劍使用熟練度"
+  },
+  "throwStone": {
+    "name": "投擲石頭"
+  },
+  "thunderstorm": {
+    "name": "雷爆術"
+  },
+  "tornadoKick": {
+    "name": "迴旋踢"
+  },
+  "tracking": {
+    "name": "百步穿楊"
+  },
+  "tripleAction": {
+    "name": "三連攻擊"
+  },
+  "twoHand": {
+    "name": "雙手劍使用熟練度"
+  },
+  "union": {
+    "name": "太陽和月亮和星星的融合"
+  },
+  "vending": {
+    "name": "露天商店"
+  },
+  "venomDust": {
+    "name": "病毒散撥"
+  },
+  "venomKnife": {
+    "name": "毒刃"
+  },
+  "volcano": {
+    "name": "火元素領域"
+  },
+  "vulturesEye": {
+    "name": "鷹眼"
+  },
+  "warmthSun": {
+    "name": "太陽的溫暖"
+  },
+  "weaponPerfection": {
+    "name": "無視體型攻擊"
+  },
+  "zenyRain": {
+    "name": "金幣雨"
+  }
+}

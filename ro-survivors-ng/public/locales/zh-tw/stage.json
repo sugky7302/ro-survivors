@@ -1,0 +1,115 @@
+{
+  "byalan": {
+    "name": "柏伊亞嵐島",
+    "place": "依斯魯得島海盜地洞"
+  },
+  "endless": {
+    "name": "魔物終結塔"
+  },
+  "geffen": {
+    "name": "吉芬原野",
+    "place": "吉芬近郊"
+  },
+  "goblinCamp": {
+    "name": "哥布靈營地",
+    "place": "吉芬森林"
+  },
+  "goblinThrone": {
+    "name": "哥布靈王座",
+    "place": "吉芬山區"
+  },
+  "legacyA": {
+    "aDistancia": "遠程",
+    "aunPorDescubrir": "尚未發現"
+  },
+  "legacyB": {
+    "botinDeLosJefes": "頭目掉寶"
+  },
+  "legacyD": {
+    "dano": "傷害",
+    "debilA": "弱點"
+  },
+  "legacyE": {
+    "exp": "EXP",
+    "expediciones": "遠征"
+  },
+  "legacyG": {
+    "gearscoreMinTienesGs": "裝備分數 {min}（你有 {gs}）"
+  },
+  "legacyH": {
+    "historia": "劇情",
+    "hp": "HP"
+  },
+  "legacyJ": {
+    "jobLvNTienesLv": "職業等級 {n}（你有 {lv}）"
+  },
+  "legacyN": {
+    "nadaDeEquipoNiCarta": "沒有裝備或卡片。",
+    "noSeMueve": "不會移動",
+    "nuevo": "新！"
+  },
+  "legacyR": {
+    "requisitos": "條件",
+    "resiste": "抗性"
+  },
+  "legacyS": {
+    "saltarHistoria": "跳過劇情",
+    "superaLaHistoria": "通關劇情"
+  },
+  "legacyV": {
+    "venceAMvp": "擊敗 {mvp}"
+  },
+  "louyang": {
+    "name": "燈籠節",
+    "place": "洛陽"
+  },
+  "maze": {
+    "description": "深入普隆德拉迷宮森林，擊敗巴風特。",
+    "name": "普隆德拉迷宮",
+    "place": "普隆德拉北方"
+  },
+  "mvpArena": {
+    "name": "Ms008的挑戰"
+  },
+  "orcVillage": {
+    "description": "深入獸人村落，擊敗獸人英雄。",
+    "name": "獸人村",
+    "place": "吉芬東方"
+  },
+  "payon": {
+    "name": "斐揚森林",
+    "place": "斐揚近郊"
+  },
+  "payonCave": {
+    "name": "斐揚洞穴",
+    "place": "斐揚山脈地底"
+  },
+  "prontera": {
+    "name": "普隆德拉原野",
+    "place": "普隆德拉南方"
+  },
+  "prtCastle": {
+    "name": "普隆德拉城",
+    "place": "王座廳"
+  },
+  "pyramid": {
+    "name": "夢羅克金字塔",
+    "place": "蘇克拉特沙漠"
+  },
+  "sewer": {
+    "name": "普隆德拉地下水道",
+    "place": "普隆德拉街道地底"
+  },
+  "sunken": {
+    "name": "失事輪",
+    "place": "艾爾貝塔海岸"
+  },
+  "sunkenStory": {
+    "name": "失事輪（劇情）"
+  },
+  "toyFactory": {
+    "description": "穿越薑餅城與冰雪防線，擊敗卡崙與冰暴騎士。",
+    "name": "玩具工廠",
+    "place": "薑餅城"
+  }
+}

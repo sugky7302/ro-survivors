@@ -1,0 +1,78 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { AST, BindingPipe, Conditional, LiteralPrimitive, parseTemplate } from '@angular/compiler';
+import ts from 'typescript';
+
+export const translationKeyPattern = /^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/;
+const migratedPrefix = /^(?:global\.|pet\.training\.)/;
+
+/** 在 TS 與 Angular 樣板中收集可靜態判定的翻譯字串及其使用位置。 */
+export function collectKeyUses(root) {
+  const entries = fs.readdirSync(path.join(root, 'src'), { recursive: true, withFileTypes: true });
+  const uses = [];
+  for (const entry of entries) {
+    if (!entry.isFile() || !/\.(?:ts|html)$/.test(entry.name) || /\.spec\.ts$/.test(entry.name)) continue;
+    const absolute = path.join(entry.parentPath, entry.name);
+    const file = path.relative(root, absolute).replaceAll('\\', '/');
+    if (file.startsWith('src/shared/lib/i18n/')) continue;
+    const content = fs.readFileSync(absolute, 'utf8');
+    const add = (text, line) => uses.push({ text, file, line });
+    if (file.endsWith('.html')) scanTemplate(content, file, 1, add);
+    else scanTypeScript(content, file, add);
+  }
+  return uses;
+}
+
+/** 收集方法的字串實參、已遷移的 key 定義與內嵌樣板。 */
+function scanTypeScript(content, file, add) {
+  const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true);
+  const lineAt = (node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+
+  /** 走訪 TS 節點，保留各項使用位置。 */
+  function visit(node) {
+    if (ts.isCallExpression(node)) {
+      const method = ts.isPropertyAccessExpression(node.expression) ? node.expression.name.text : node.expression.getText(source);
+      if (['translate', 't', 'transform'].includes(method)) {
+        const value = node.arguments[0];
+        if (value && ts.isStringLiteralLike(value) && !migratedPrefix.test(value.text)) add(value.text, lineAt(value));
+      }
+    }
+    if (ts.isStringLiteralLike(node) && migratedPrefix.test(node.text)) add(node.text, lineAt(node));
+    if (ts.isPropertyAssignment(node) && node.name.getText(source).replace(/['"]/g, '') === 'template'
+      && ts.isStringLiteralLike(node.initializer)) {
+      scanTemplate(node.initializer.text, file, lineAt(node.initializer), add);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+}
+
+/** 由 Angular 語法樹讀取翻譯管道的文字常數，包括三元運算的分支。 */
+function scanTemplate(content, file, firstLine, add) {
+  if (!content.includes('| translate')) return;
+  const { nodes } = parseTemplate(content, file);
+  const seen = new WeakSet();
+
+  /** 遞迴收集靜態的管道輸入。 */
+  function addInput(node) {
+    if (node instanceof LiteralPrimitive && typeof node.value === 'string') {
+      const offset = node.sourceSpan.start;
+      add(node.value, firstLine + content.slice(0, offset).split('\n').length - 1);
+    } else if (node instanceof Conditional) {
+      addInput(node.trueExp);
+      addInput(node.falseExp);
+    }
+  }
+
+  /** 避免 Angular 語法樹在來源位置物件形成重複走訪。 */
+  function visit(node) {
+    if (!node || typeof node !== 'object' || seen.has(node)) return;
+    seen.add(node);
+    if (node instanceof BindingPipe && node.name === 'translate') addInput(node.exp);
+    for (const [field, child] of Object.entries(node)) {
+      if (field.endsWith('Span') || field === 'location' || field === 'source') continue;
+      if (child instanceof AST || Array.isArray(child) || child && typeof child === 'object') visit(child);
+    }
+  }
+  visit(nodes);
+}

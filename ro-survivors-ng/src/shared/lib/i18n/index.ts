@@ -7,3 +7,4 @@ export { lookupItemName } from './item-names';
 export { ItemNamePipe } from './item-name.pipe';
 export { TranslatePipe } from './translate.pipe';
 export { TranslateService } from './translate.service';
+export type { TranslationDomain } from './locale-catalog-loader';

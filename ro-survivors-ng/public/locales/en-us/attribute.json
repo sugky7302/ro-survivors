@@ -1,0 +1,34 @@
+{
+  "element": {
+    "earth": "Earth",
+    "fire": "Fire",
+    "ghost": "Ghost",
+    "holy": "Holy",
+    "label": "Element",
+    "neutral": "Neutral",
+    "poison": "Poison",
+    "shadow": "Shadow",
+    "undead": "Undead",
+    "water": "Water",
+    "wind": "Wind"
+  },
+  "race": {
+    "angel": "Angel",
+    "brute": "Brute",
+    "demihuman": "Demi-Human",
+    "demon": "Demon",
+    "dragon": "Dragon",
+    "fish": "Fish",
+    "formless": "Formless",
+    "insect": "Insect",
+    "label": "Race",
+    "plant": "Plant",
+    "undead": "Undead"
+  },
+  "size": {
+    "label": "Size",
+    "large": "Large",
+    "medium": "Medium",
+    "small": "Small"
+  }
+}

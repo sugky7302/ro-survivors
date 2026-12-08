@@ -1,0 +1,577 @@
+{
+  "abracadabra": {
+    "name": "アブラカダブラ"
+  },
+  "acidTerror": {
+    "name": "アシッドテラー"
+  },
+  "angelus": {
+    "name": "エンジェラス"
+  },
+  "aquaBenedicta": {
+    "name": "アクアベネディクタ"
+  },
+  "arcaneShot": {
+    "name": "アルカナショット"
+  },
+  "arrowRain": {
+    "name": "アローレイン"
+  },
+  "arrowRepel": {
+    "name": "アローリペル"
+  },
+  "arrowShower": {
+    "name": "アローシャワー"
+  },
+  "arrowVulcan": {
+    "name": "アローバルカン"
+  },
+  "asuraStrike": {
+    "name": "阿修羅覇凰拳"
+  },
+  "autoBerserk": {
+    "name": "オートバーサーク"
+  },
+  "autoCounter": {
+    "name": "カウンターアタック"
+  },
+  "autoGuard": {
+    "name": "オートガード"
+  },
+  "axeBoomerang": {
+    "name": "アックスブーメラン"
+  },
+  "axeTornado": {
+    "name": "アックストルネード"
+  },
+  "backStab": {
+    "name": "バックスタブ"
+  },
+  "bash": {
+    "name": "バッシュ"
+  },
+  "beastStrafing": {
+    "name": "ビーストストレイフィング"
+  },
+  "benedictio": {
+    "name": "聖体降福"
+  },
+  "blessing": {
+    "name": "ブレッシング"
+  },
+  "blitzBeat": {
+    "name": "ブリッツビート"
+  },
+  "bowlingBash": {
+    "name": "ボウリングバッシュ"
+  },
+  "brandishSpear": {
+    "name": "ブランディッシュスピア"
+  },
+  "callHomunculus": {
+    "name": "コールホムンクルス"
+  },
+  "callSpirits": {
+    "name": "気功"
+  },
+  "caltrops": {
+    "name": "マキビシ"
+  },
+  "cartRevolution": {
+    "name": "カートレボリューション"
+  },
+  "cartRush": {
+    "name": "カートラッシュ"
+  },
+  "chainAction": {
+    "name": "チェーンアクション"
+  },
+  "chainCombo": {
+    "name": "連打掌"
+  },
+  "chargeAttack": {
+    "name": "チャージアタック"
+  },
+  "chemicalProtection": {
+    "name": "ケミカルプロテクション"
+  },
+  "cicada": {
+    "name": "空蝉"
+  },
+  "claymoreTrap": {
+    "name": "クレイモアートラップ"
+  },
+  "cloaking": {
+    "name": "クローキング"
+  },
+  "coldbolt": {
+    "name": "コールドボルト"
+  },
+  "comboFinish": {
+    "name": "猛龍拳"
+  },
+  "concentration": {
+    "name": "集中力向上"
+  },
+  "counterKick": {
+    "name": "カウンター蹴り"
+  },
+  "crazyUproar": {
+    "name": "大声歌唱"
+  },
+  "daggerThrowing": {
+    "name": "手裏剣修練"
+  },
+  "decreaseAgi": {
+    "name": "速度減少"
+  },
+  "deluge": {
+    "name": "デリュージ"
+  },
+  "demonBane": {
+    "name": "デーモンベイン"
+  },
+  "demonstration": {
+    "name": "デモンストレーション"
+  },
+  "demoralizingShout": {
+    "name": "デモラライズシャウト"
+  },
+  "desperado": {
+    "name": "デスペラード"
+  },
+  "detecting": {
+    "name": "ディテクティング"
+  },
+  "discount": {
+    "name": "安く買う"
+  },
+  "dissonance": {
+    "name": "不協和音"
+  },
+  "divestWeapon": {
+    "name": "ストリップウェポン"
+  },
+  "divineProtection": {
+    "name": "ディバインプロテクション"
+  },
+  "doubleAttack": {
+    "name": "ダブルアタック"
+  },
+  "doubleStrafe": {
+    "name": "ダブルストレイフィング"
+  },
+  "drumBattlefield": {
+    "name": "戦太鼓の響き"
+  },
+  "earthSpike": {
+    "name": "アーススパイク"
+  },
+  "enchantPoison": {
+    "name": "エンチャントポイズン"
+  },
+  "endure": {
+    "name": "インデュア"
+  },
+  "energyCoat": {
+    "name": "エナジーコート"
+  },
+  "enlargeWeight": {
+    "name": "所持限界量増加"
+  },
+  "envenom": {
+    "name": "インベナム"
+  },
+  "esma": {
+    "name": "エスマ"
+  },
+  "estin": {
+    "name": "エスティン"
+  },
+  "estun": {
+    "name": "エスタン"
+  },
+  "fallingStar": {
+    "name": "流星落下"
+  },
+  "fanOfKnives": {
+    "name": "ファンオブナイブズ"
+  },
+  "fingerOffensive": {
+    "name": "指弾"
+  },
+  "fireArrow": {
+    "name": "ファイアーアロー"
+  },
+  "firePillar": {
+    "name": "ファイアーピラー"
+  },
+  "fireWall": {
+    "name": "ファイアーウォール"
+  },
+  "firebolt": {
+    "name": "ファイアーボルト"
+  },
+  "flamingPetals": {
+    "name": "紅炎華"
+  },
+  "frostDiver": {
+    "name": "フロストダイバー"
+  },
+  "frostNova": {
+    "name": "フロストノヴァ"
+  },
+  "fullMoonKick": {
+    "name": "満月脚"
+  },
+  "fury": {
+    "name": "爆裂波動"
+  },
+  "graffiti": {
+    "name": "グラフィティ"
+  },
+  "grandCross": {
+    "name": "グランドクロス"
+  },
+  "greed": {
+    "name": "グリード"
+  },
+  "grimtooth": {
+    "name": "グリムトゥース"
+  },
+  "groundDrift": {
+    "name": "グラウンドドリフト"
+  },
+  "heal": {
+    "name": "ヒール"
+  },
+  "heavensDrive": {
+    "name": "ヘヴンズドライブ"
+  },
+  "heelDrop": {
+    "name": "下段蹴り"
+  },
+  "hiding": {
+    "name": "ハイディング"
+  },
+  "hindsight": {
+    "name": "オートスペル"
+  },
+  "holyCross": {
+    "name": "ホーリークロス"
+  },
+  "holyLight": {
+    "name": "ホーリーライト"
+  },
+  "holySmite": {
+    "name": "ホーリースマイト"
+  },
+  "homunculus": {
+    "name": "バニルミルト"
+  },
+  "hpRecovery": {
+    "name": "HP回復力向上"
+  },
+  "huuma": {
+    "name": "風魔手裏剣投げ"
+  },
+  "impositio": {
+    "name": "イムポシティオマヌス"
+  },
+  "improveDodge": {
+    "name": "回避率増加"
+  },
+  "increaseAgi": {
+    "name": "速度増加"
+  },
+  "intimidate": {
+    "name": "インティミデイト"
+  },
+  "jupitelThunder": {
+    "name": "ユピテルサンダー"
+  },
+  "kaahi": {
+    "name": "カアヒ"
+  },
+  "kaizel": {
+    "name": "カイゼル"
+  },
+  "kaupe": {
+    "name": "カウプ"
+  },
+  "kihop": {
+    "name": "キホップ"
+  },
+  "kunai": {
+    "name": "苦無投げ"
+  },
+  "legacyA": {
+    "ahoraV": "（現在 {v}）",
+    "autoCofres": "自動宝箱",
+    "autoSkills": "自動スキル"
+  },
+  "legacyB": {
+    "banish": "除外",
+    "banishX3d64636d14": "強化除外"
+  },
+  "legacyC": {
+    "cambiaTodasLasCartasPorOtrasNuevas": "すべてのカードを新しいものに入れ替えます。"
+  },
+  "legacyE": {
+    "eligeEstaYTodasLasSiguientesCartasDeHabilidadA": "今回と以降のスキルカードをランダムに選び、ゲームを止めません。宝箱は手動のままです。",
+    "eligeEsteYTodosLosSiguientesCofresAlAzarSinPar": "今回と以降の宝箱をランダムに選び、ゲームを止めません。スキルは手動のままです。",
+    "eligeUnaCarta1N": "カードを選択（1–{n}）"
+  },
+  "legacyF": {
+    "focus": "フォーカス"
+  },
+  "legacyH": {
+    "huecosLlenosYaSoloPuedesMejorarEstas": "スロットがいっぱいです。これらのスキルの強化のみ選べます。"
+  },
+  "legacyM": {
+    "mejoras": "強化"
+  },
+  "legacyN": {
+    "nvN": "Lv {n}",
+    "nvNDDeDanoHDeVida": "Lv {n}：ダメージ+{d}% · HP+{h}%"
+  },
+  "legacyO": {
+    "objetos": "アイテム"
+  },
+  "legacyR": {
+    "reroll": "リロール",
+    "rerollDeck": "リロール(全体)"
+  },
+  "lightning": {
+    "name": "ライトニングボルト"
+  },
+  "lightningStrike": {
+    "name": "雷撃砕"
+  },
+  "lokisVeil": {
+    "name": "ロキの叫び"
+  },
+  "lordOfVermilion": {
+    "name": "ロードオブヴァーミリオン"
+  },
+  "lullaby": {
+    "name": "子守歌"
+  },
+  "madnessCanceller": {
+    "name": "マッドネスキャンセラー"
+  },
+  "magnificat": {
+    "name": "マニピカット"
+  },
+  "magnum": {
+    "name": "マグナムブレイク"
+  },
+  "magnusExorcismus": {
+    "name": "マグヌスエクソシズム"
+  },
+  "makingArrow": {
+    "name": "矢作成"
+  },
+  "mammonite": {
+    "name": "メマーナイト"
+  },
+  "meteorStorm": {
+    "name": "メテオストーム"
+  },
+  "mildWind": {
+    "name": "柔らかな風"
+  },
+  "napalm": {
+    "name": "ナパームビート"
+  },
+  "newMoonKick": {
+    "name": "朔月脚"
+  },
+  "ninjaSoul": {
+    "name": "念"
+  },
+  "oreDiscovery": {
+    "name": "鉱石発見"
+  },
+  "overcharge": {
+    "name": "高く売る"
+  },
+  "owlsEye": {
+    "name": "フクロウの目"
+  },
+  "peacefulBreak": {
+    "name": "安らかな休息"
+  },
+  "peco": {
+    "description": "騎乗中：敵の間を駆け抜けると踏みつける。",
+    "name": "ペコペコ"
+  },
+  "phantasmicArrow": {
+    "name": "ファンタズミックアロー"
+  },
+  "pierce": {
+    "name": "ピアース"
+  },
+  "poisonBomb": {
+    "name": "ポイズンボム"
+  },
+  "potionPitcher": {
+    "name": "ポーションピッチャー"
+  },
+  "provoke": {
+    "name": "プロボック"
+  },
+  "pushcart": {
+    "name": "プッシュカート"
+  },
+  "raid": {
+    "name": "サプライズアタック"
+  },
+  "rapidShower": {
+    "name": "ラピッドシャワー"
+  },
+  "retreat": {
+    "name": "リトリート"
+  },
+  "roundhouse": {
+    "name": "回し蹴り"
+  },
+  "rushQuake": {
+    "name": "ラッシュクエイク"
+  },
+  "ruwach": {
+    "name": "ルアフ"
+  },
+  "safetyWall": {
+    "name": "セイフティウォール"
+  },
+  "sanctuary": {
+    "name": "サンクチュアリ"
+  },
+  "sandAttack": {
+    "name": "砂まき"
+  },
+  "sandman": {
+    "name": "サンドマン"
+  },
+  "shadowstep": {
+    "name": "シャドウステップ"
+  },
+  "shieldBash": {
+    "name": "シールドバッシュ"
+  },
+  "shieldBoomerang": {
+    "name": "シールドブーメラン"
+  },
+  "shieldCharge": {
+    "name": "シールドチャージ"
+  },
+  "shuriken": {
+    "name": "手裏剣投げ"
+  },
+  "siegfried": {
+    "name": "不死身のジークフリード"
+  },
+  "sight": {
+    "name": "サイト"
+  },
+  "signumCrucis": {
+    "name": "シグナムクルシス"
+  },
+  "singleAction": {
+    "name": "シングルアクション"
+  },
+  "snakeEye": {
+    "name": "スネークアイ"
+  },
+  "solarBurst": {
+    "name": "太陽爆発"
+  },
+  "sonicBlow": {
+    "name": "ソニックブロー"
+  },
+  "soulStrike": {
+    "name": "ソウルストライク"
+  },
+  "spRecovery": {
+    "name": "SP回復力向上"
+  },
+  "spearBoomerang": {
+    "name": "スピアブーメラン"
+  },
+  "spearQuicken": {
+    "name": "スピアクイッケン"
+  },
+  "spreadAttack": {
+    "name": "スプレッドアタック"
+  },
+  "sprint": {
+    "name": "タイリギ"
+  },
+  "steal": {
+    "name": "スティール"
+  },
+  "stealCoin": {
+    "name": "スティールコイン"
+  },
+  "stoneCurse": {
+    "name": "ストーンカース"
+  },
+  "stormGust": {
+    "name": "ストームガスト"
+  },
+  "summonFlora": {
+    "name": "バイオプラント"
+  },
+  "swordDance": {
+    "name": "ソードダンス"
+  },
+  "swordMastery": {
+    "name": "片手剣修練"
+  },
+  "throwStone": {
+    "name": "石投げ"
+  },
+  "thunderstorm": {
+    "name": "サンダーストーム"
+  },
+  "tornadoKick": {
+    "name": "旋風蹴り"
+  },
+  "tracking": {
+    "name": "トラッキング"
+  },
+  "tripleAction": {
+    "name": "トリプルアクション"
+  },
+  "twoHand": {
+    "name": "両手剣修練"
+  },
+  "union": {
+    "name": "太陽と月と星の融合"
+  },
+  "vending": {
+    "name": "露店開設"
+  },
+  "venomDust": {
+    "name": "ベナムダスト"
+  },
+  "venomKnife": {
+    "name": "ベナムナイフ"
+  },
+  "volcano": {
+    "name": "ボルケーノ"
+  },
+  "vulturesEye": {
+    "name": "ワシの目"
+  },
+  "warmthSun": {
+    "name": "太陽の温もり"
+  },
+  "weaponPerfection": {
+    "name": "ウェポンパーフェクション"
+  },
+  "zenyRain": {
+    "name": "ゼニーレイン"
+  }
+}

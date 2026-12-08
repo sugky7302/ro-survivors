@@ -29,7 +29,7 @@ export const appConfig: ApplicationConfig = {
         audio.useTrack(page === '/town' ? 'prontera' : page === '/' || page === '/characters' ? 'title' : null);
       });
     }),
-    // 啟動前先載入玩家設定的語系，避免畫面先以預設語系閃現。
+    // 啟動前只預載全域語系檔，並保留尚未遷移的舊翻譯。
     provideAppInitializer(() => inject(TranslateService).initialize()),
     // 原作沒有的新功能：要求永久儲存（不清除 localStorage）並啟動自動備份排程。
     provideAppInitializer(() => {

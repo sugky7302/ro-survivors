@@ -1,0 +1,86 @@
+{
+  "legacyB": {
+    "build": "Build"
+  },
+  "legacyC": {
+    "cambiar1231": "Cycle 1× → 2× → 3× → 1×",
+    "cargando": "Loading…",
+    "carta": "Card",
+    "continuar": "Resume"
+  },
+  "legacyD": {
+    "demo": "Demo",
+    "despejado": "Clear"
+  },
+  "legacyE": {
+    "equipoInicial": "starter gear",
+    "equipoStatsTalentosYSkillsConLosQueEntro": "Gear, stats, talents and skills it entered with",
+    "expBase": "Base EXP",
+    "expDeJob": "Job EXP",
+    "experiencia": "Experience"
+  },
+  "legacyH": {
+    "huevoDePet": "Pet egg"
+  },
+  "legacyI": {
+    "irAEsteMomento": "Go to this moment"
+  },
+  "legacyJ": {
+    "jefes": "Bosses",
+    "jobN": "Job {n}"
+  },
+  "legacyM": {
+    "mejorCombo": "Best combo",
+    "mejorasDeLaTorre": "Tower upgrades"
+  },
+  "legacyN": {
+    "nALaVez": "{n} at once",
+    "nHuecosParaCartasLibres": "{n} free card sockets",
+    "nPuntosDeEstado": "+{n} stat points",
+    "naceAlAcabarLaPartidaLlevaloDesdeLaPestanaPets": "It hatches when the run ends. Take it along from the character’s Pets tab.",
+    "nvEnPartida": "Run level"
+  },
+  "legacyO": {
+    "opcionesDeCombate": "Battle controls"
+  },
+  "legacyP": {
+    "partida": "Run",
+    "piso": "Floor",
+    "pisoN": "Floor {n}",
+    "pisosSuperados": "Floors cleared",
+    "porPisos": "Floor by floor",
+    "puedeSoltar": "Can drop",
+    "puntosDeLaTorre": "Tower points",
+    "puntosLibres": "Free points",
+    "puntuacion": "Score"
+  },
+  "legacyR": {
+    "raro": "rare",
+    "refinadoNM": "Refine +{n}: ×{m}",
+    "reproducirOPausarEspacio": "Play or pause (Space)"
+  },
+  "legacyS": {
+    "seEncajaEn": "Slots into",
+    "seguirEnElPisoN": "Continue on floor {n}",
+    "skillsDeLaTorre": "Tower skills",
+    "stats": "Stats",
+    "subesABaseLvLv": "You reached Base Lv {lv}!",
+    "subesAJobLvLv": "You reached Job Lv {lv}!"
+  },
+  "legacyT": {
+    "talentos": "Talents",
+    "terminarLaPartida": "End the run",
+    "tiempo": "Time",
+    "tinteDesbloqueadoName": "Dye unlocked: {name}",
+    "tinteShadowDesbloqueado": "Shadow dye unlocked."
+  },
+  "legacyU": {
+    "unaHordaTeRodea": "A horde surrounds you!"
+  },
+  "legacyV": {
+    "velocidadN": "{n}×",
+    "venenos": "Poisons",
+    "volverAProntera": "Back to Prontera",
+    "volverAlPersonaje": "Back to character"
+  }
+}

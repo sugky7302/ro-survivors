@@ -1,0 +1,4523 @@
+{
+  "acolyte0Angelus": {
+    "name": "エンジェラス"
+  },
+  "acolyte0AquaArea": {
+    "name": "広がる水たまり"
+  },
+  "acolyte0AquaDmg": {
+    "name": "聖水"
+  },
+  "acolyte0AquaHeal": {
+    "name": "生命の水"
+  },
+  "acolyte0AquaSlow": {
+    "name": "聖なる水たまり"
+  },
+  "acolyte0Assumptio": {
+    "name": "アスムプティオ"
+  },
+  "acolyte0Basilica": {
+    "name": "バジリカ"
+  },
+  "acolyte0BlessDur": {
+    "name": "長き祝福"
+  },
+  "acolyte0BlessHaste": {
+    "name": "分かち合う祝福"
+  },
+  "acolyte0DivineProtection": {
+    "name": "ディバインプロテクション"
+  },
+  "acolyte0Fountain": {
+    "name": "生命の泉"
+  },
+  "acolyte0GraceDmg": {
+    "name": "あふれる恩寵"
+  },
+  "acolyte0HealArea": {
+    "name": "広域パルス"
+  },
+  "acolyte0HealCd": {
+    "name": "速攻ヒール"
+  },
+  "acolyte0HealDmg": {
+    "name": "神聖な癒し"
+  },
+  "acolyte0ManaRecharge": {
+    "name": "マナリチャージ"
+  },
+  "acolyte0Meditatio": {
+    "name": "メディタティオ"
+  },
+  "acolyte1Condemn": {
+    "name": "断罪"
+  },
+  "acolyte1CrucisArea": {
+    "name": "広がる十字架"
+  },
+  "acolyte1CrucisDmg": {
+    "name": "燃える十字架"
+  },
+  "acolyte1CrucisDur": {
+    "name": "聖別された大地"
+  },
+  "acolyte1DecagiArea": {
+    "name": "神聖な鈍足"
+  },
+  "acolyte1DemonBane": {
+    "name": "デーモンベイン"
+  },
+  "acolyte1DivineJudgement": {
+    "name": "神の裁き"
+  },
+  "acolyte1Faith": {
+    "name": "信仰"
+  },
+  "acolyte1HolyCd": {
+    "name": "速攻の祈り"
+  },
+  "acolyte1HolyCount": {
+    "name": "二重の光"
+  },
+  "acolyte1HolyDmg": {
+    "name": "目くらましの光"
+  },
+  "acolyte1Judgement": {
+    "name": "審判"
+  },
+  "acolyte1LexAeterna": {
+    "name": "レックスエーテルナ"
+  },
+  "acolyte1LexDivina": {
+    "name": "レックスディビーナ"
+  },
+  "acolyte1Purify": {
+    "name": "浄化"
+  },
+  "acolyte1Sin": {
+    "name": "罪の重さ"
+  },
+  "acolyte1Suffragium": {
+    "name": "サフラギウム"
+  },
+  "acolyte1Zeal": {
+    "name": "熱意"
+  },
+  "acolyte2BlessProc": {
+    "name": "刹那の祝福"
+  },
+  "acolyte2BlessedHand": {
+    "name": "祝福の手"
+  },
+  "acolyte2FaithPower": {
+    "name": "信仰の力"
+  },
+  "acolyte2Fervor": {
+    "name": "熱情"
+  },
+  "acolyte2HolyRhythm": {
+    "name": "聖なるリズム"
+  },
+  "acolyte2HolySweep": {
+    "name": "聖なる薙ぎ払い"
+  },
+  "acolyte2IncreaseAgi": {
+    "name": "速度増加"
+  },
+  "acolyte2Investigate": {
+    "name": "発勁"
+  },
+  "acolyte2IronHand": {
+    "name": "鉄拳"
+  },
+  "acolyte2LightStrike": {
+    "name": "センチネルオーブ"
+  },
+  "acolyte2MaceMastery": {
+    "name": "メイスマスタリー"
+  },
+  "acolyte2RuwachCd": {
+    "name": "迅速のオーブ"
+  },
+  "acolyte2RuwachCount": {
+    "name": "宝珠の追加"
+  },
+  "acolyte2RuwachDmg": {
+    "name": "燃える宝珠"
+  },
+  "acolyte2SmiteCd": {
+    "name": "確かな懲罰"
+  },
+  "acolyte2SmiteDmg": {
+    "name": "メイスの一撃"
+  },
+  "acolyte2TripleAttack": {
+    "name": "三段掌"
+  },
+  "alchemist0P0": {
+    "name": "研究室"
+  },
+  "alchemist0P1": {
+    "name": "ゴム手袋"
+  },
+  "alchemist0P2": {
+    "name": "調合式"
+  },
+  "alchemist0P3": {
+    "name": "錬金術"
+  },
+  "alchemist0P4": {
+    "name": "爆薬"
+  },
+  "alchemist0P5": {
+    "name": "揮発性の調合"
+  },
+  "alchemist0P6": {
+    "name": "白衣"
+  },
+  "alchemist0S1": {
+    "name": "アシッドテラー"
+  },
+  "alchemist0S1a1": {
+    "name": "二本のフラスコ"
+  },
+  "alchemist0S1a2": {
+    "name": "酸の飛沫"
+  },
+  "alchemist0S1a3": {
+    "name": "素早い瓶"
+  },
+  "alchemist0S1af": {
+    "name": "連鎖反応"
+  },
+  "alchemist0S1b1": {
+    "name": "濃縮酸"
+  },
+  "alchemist0S1b2": {
+    "name": "腐食"
+  },
+  "alchemist0S1b3": {
+    "name": "化学やけど"
+  },
+  "alchemist0S1bf": {
+    "name": "酸の爆弾"
+  },
+  "alchemist0S2": {
+    "name": "デモンストレーション"
+  },
+  "alchemist0S2a1": {
+    "name": "燃える水たまり"
+  },
+  "alchemist0S2a2": {
+    "name": "じわじわ燃焼"
+  },
+  "alchemist0S2a3": {
+    "name": "タール"
+  },
+  "alchemist0S2af": {
+    "name": "永遠の炎"
+  },
+  "alchemist0S2b1": {
+    "name": "化学の炎"
+  },
+  "alchemist0S2b2": {
+    "name": "素早いボトル"
+  },
+  "alchemist0S2b3": {
+    "name": "化学の炎"
+  },
+  "alchemist0S2bf": {
+    "name": "反射のボトル"
+  },
+  "alchemist1P0": {
+    "name": "バイオテクノロジー"
+  },
+  "alchemist1P1": {
+    "name": "創造"
+  },
+  "alchemist1P2": {
+    "name": "絆"
+  },
+  "alchemist1P3": {
+    "name": "栽培"
+  },
+  "alchemist1P4": {
+    "name": "研究"
+  },
+  "alchemist1P5": {
+    "name": "根を張る"
+  },
+  "alchemist1P6": {
+    "name": "遺伝学"
+  },
+  "alchemist1S1": {
+    "name": "コールホムンクルス"
+  },
+  "alchemist1S1a1": {
+    "name": "長く続く絆"
+  },
+  "alchemist1S1a2": {
+    "name": "調教"
+  },
+  "alchemist1S1a3": {
+    "name": "2体目のホムンクルス"
+  },
+  "alchemist1S1af": {
+    "name": "永劫の絆"
+  },
+  "alchemist1S1b1": {
+    "name": "獰猛なホムンクルス"
+  },
+  "alchemist1S1b2": {
+    "name": "ホムンクルスの爪"
+  },
+  "alchemist1S1b3": {
+    "name": "ホムンクルスの突進"
+  },
+  "alchemist1S1bf": {
+    "name": "ホムンクルスS"
+  },
+  "alchemist1S2": {
+    "name": "バイオプラント"
+  },
+  "alchemist1S2a1": {
+    "name": "庭園"
+  },
+  "alchemist1S2a2": {
+    "name": "つる"
+  },
+  "alchemist1S2a3": {
+    "name": "長い根"
+  },
+  "alchemist1S2af": {
+    "name": "食虫植物の庭"
+  },
+  "alchemist1S2b1": {
+    "name": "貪欲な根"
+  },
+  "alchemist1S2b2": {
+    "name": "花粉"
+  },
+  "alchemist1S2b3": {
+    "name": "酸の樹液"
+  },
+  "alchemist1S2bf": {
+    "name": "命の根"
+  },
+  "alchemist2P0": {
+    "name": "ファーマシー"
+  },
+  "alchemist2P1": {
+    "name": "耐性"
+  },
+  "alchemist2P2": {
+    "name": "エリクサー"
+  },
+  "alchemist2P3": {
+    "name": "蒸留物"
+  },
+  "alchemist2P4": {
+    "name": "耐久力"
+  },
+  "alchemist2P5": {
+    "name": "トワイライトファーマシー"
+  },
+  "alchemist2P6": {
+    "name": "万能解毒剤"
+  },
+  "alchemist2S1": {
+    "name": "ポーションピッチャー"
+  },
+  "alchemist2S1a1": {
+    "name": "濃縮ポーション"
+  },
+  "alchemist2S1a2": {
+    "name": "安定した手"
+  },
+  "alchemist2S1a3": {
+    "name": "持続効果"
+  },
+  "alchemist2S1af": {
+    "name": "救急箱"
+  },
+  "alchemist2S1b1": {
+    "name": "破裂する瓶"
+  },
+  "alchemist2S1b2": {
+    "name": "怒りのポーション"
+  },
+  "alchemist2S1b3": {
+    "name": "速度のポーション"
+  },
+  "alchemist2S1bf": {
+    "name": "バーサークポーション"
+  },
+  "alchemist2S2": {
+    "name": "ケミカルプロテクション"
+  },
+  "alchemist2S2a1": {
+    "name": "厚い塗装"
+  },
+  "alchemist2S2a2": {
+    "name": "強化塗装"
+  },
+  "alchemist2S2a3": {
+    "name": "素早いコート"
+  },
+  "alchemist2S2af": {
+    "name": "フルケミカルプロテクション"
+  },
+  "alchemist2S2b1": {
+    "name": "棘の塗装"
+  },
+  "alchemist2S2b2": {
+    "name": "攻めのコート"
+  },
+  "alchemist2S2b3": {
+    "name": "軽いコート"
+  },
+  "alchemist2S2bf": {
+    "name": "不断の保護"
+  },
+  "archer0BowMastery": {
+    "name": "弓マスタリー"
+  },
+  "archer0CoveringFire": {
+    "name": "援護射撃"
+  },
+  "archer0DsCd": {
+    "name": "速射"
+  },
+  "archer0DsCount": {
+    "name": "連射延長"
+  },
+  "archer0DsDmg": {
+    "name": "研ぎ澄まされた矢"
+  },
+  "archer0DsRamp": {
+    "name": "印の獲物"
+  },
+  "archer0Hunter": {
+    "name": "狩人の本能"
+  },
+  "archer0Kiting": {
+    "name": "射手の歩み"
+  },
+  "archer0OwlsEye": {
+    "name": "フクロウの目"
+  },
+  "archer0Piercing": {
+    "name": "貫通の矢"
+  },
+  "archer0RetreatCd": {
+    "name": "素早い退避"
+  },
+  "archer0Serrated": {
+    "name": "鋸歯の矢じり"
+  },
+  "archer0StrafeStorm": {
+    "name": "連射の嵐"
+  },
+  "archer0TwinArrows": {
+    "name": "双子の矢"
+  },
+  "archer0VulturesEye": {
+    "name": "ワシの目"
+  },
+  "archer0WeakPoint": {
+    "name": "弱点"
+  },
+  "archer1ArcaneDmg": {
+    "name": "アルカナショット熟練"
+  },
+  "archer1ArcaneSurge": {
+    "name": "秘術の連撃"
+  },
+  "archer1ArcaneTwin": {
+    "name": "二連射"
+  },
+  "archer1Convergence": {
+    "name": "属性収束"
+  },
+  "archer1ElementalFocus": {
+    "name": "属性集中"
+  },
+  "archer1Embers": {
+    "name": "残り火"
+  },
+  "archer1FireArea": {
+    "name": "延焼"
+  },
+  "archer1FireTargets": {
+    "name": "炎の矢"
+  },
+  "archer1Flow": {
+    "name": "秘術の流れ"
+  },
+  "archer1Gravity": {
+    "name": "重力"
+  },
+  "archer1Haste": {
+    "name": "俊敏な心"
+  },
+  "archer1Insight": {
+    "name": "洞察"
+  },
+  "archer1LiveFlame": {
+    "name": "生ける炎"
+  },
+  "archer1PulseArea": {
+    "name": "広域パルス"
+  },
+  "archer1Reach": {
+    "name": "秘術の射程"
+  },
+  "archer2ArrowCrafting": {
+    "name": "矢作成"
+  },
+  "archer2Camouflage": {
+    "name": "カモフラージュ"
+  },
+  "archer2Field": {
+    "name": "射撃場"
+  },
+  "archer2ImproveConcentration": {
+    "name": "持続する集中"
+  },
+  "archer2MarkPrey": {
+    "name": "獲物の印"
+  },
+  "archer2MoreArrows": {
+    "name": "矢の追加"
+  },
+  "archer2RainDmg": {
+    "name": "死の雨"
+  },
+  "archer2RepelCd": {
+    "name": "速攻リロード"
+  },
+  "archer2RepelDmg": {
+    "name": "チャージアロー"
+  },
+  "archer2RepelWide": {
+    "name": "気絶の矢"
+  },
+  "archer2ShowerDmg": {
+    "name": "必殺の扇"
+  },
+  "archer2ShowerVolley": {
+    "name": "追加斉射"
+  },
+  "archer2SiegeRain": {
+    "name": "総包囲"
+  },
+  "archer2SiegeStance": {
+    "name": "包囲の構え"
+  },
+  "archer2Weighted": {
+    "name": "重りの矢"
+  },
+  "assassin0P0": {
+    "name": "カタール修練"
+  },
+  "assassin0P1": {
+    "name": "左手"
+  },
+  "assassin0P2": {
+    "name": "諸刃"
+  },
+  "assassin0P3": {
+    "name": "猫の敏捷"
+  },
+  "assassin0P4": {
+    "name": "致命の一撃"
+  },
+  "assassin0P5": {
+    "name": "キラー"
+  },
+  "assassin0P6": {
+    "name": "アサシンの冷血"
+  },
+  "assassin0S1": {
+    "name": "ソニックブロー"
+  },
+  "assassin0S1a1": {
+    "name": "ダブルソニックブロー"
+  },
+  "assassin0S1a2": {
+    "name": "ソニックアクセラレーション"
+  },
+  "assassin0S1a3": {
+    "name": "刺突"
+  },
+  "assassin0S1af": {
+    "name": "反射のソニック"
+  },
+  "assassin0S1b1": {
+    "name": "音速の刃"
+  },
+  "assassin0S1b2": {
+    "name": "音速のスタン"
+  },
+  "assassin0S1b3": {
+    "name": "弱点"
+  },
+  "assassin0S1bf": {
+    "name": "致命の一撃"
+  },
+  "assassin0S2": {
+    "name": "グリムトゥース"
+  },
+  "assassin0S2a1": {
+    "name": "長いリーチ"
+  },
+  "assassin0S2a2": {
+    "name": "引き裂き"
+  },
+  "assassin0S2a3": {
+    "name": "素早い牙"
+  },
+  "assassin0S2af": {
+    "name": "連鎖の牙"
+  },
+  "assassin0S2b1": {
+    "name": "影の牙"
+  },
+  "assassin0S2b2": {
+    "name": "影の刻印"
+  },
+  "assassin0S2b3": {
+    "name": "弱体化の傷"
+  },
+  "assassin0S2bf": {
+    "name": "メテオアサルト"
+  },
+  "assassin1P0": {
+    "name": "毒素"
+  },
+  "assassin1P1": {
+    "name": "ポイズンリアクト"
+  },
+  "assassin1P2": {
+    "name": "解毒剤"
+  },
+  "assassin1P3": {
+    "name": "麻痺"
+  },
+  "assassin1P4": {
+    "name": "持続する毒"
+  },
+  "assassin1P5": {
+    "name": "免疫"
+  },
+  "assassin1P6": {
+    "name": "猛毒の一撃"
+  },
+  "assassin1S1": {
+    "name": "エンチャントポイズン"
+  },
+  "assassin1S1a1": {
+    "name": "塗られた刃"
+  },
+  "assassin1S1a2": {
+    "name": "蒸留毒"
+  },
+  "assassin1S1a3": {
+    "name": "素早い塗布"
+  },
+  "assassin1S1af": {
+    "name": "永劫の毒"
+  },
+  "assassin1S1b1": {
+    "name": "毒の足取り"
+  },
+  "assassin1S1b2": {
+    "name": "毒刃"
+  },
+  "assassin1S1b3": {
+    "name": "毒素"
+  },
+  "assassin1S1bf": {
+    "name": "不断の塗布"
+  },
+  "assassin1S2": {
+    "name": "ベナムダスト"
+  },
+  "assassin1S2a1": {
+    "name": "広い雲"
+  },
+  "assassin1S2a2": {
+    "name": "残る雲"
+  },
+  "assassin1S2a3": {
+    "name": "重い霧"
+  },
+  "assassin1S2af": {
+    "name": "永劫の霧"
+  },
+  "assassin1S2b1": {
+    "name": "死の粉塵"
+  },
+  "assassin1S2b2": {
+    "name": "弱体化の粉"
+  },
+  "assassin1S2b3": {
+    "name": "素早い粉"
+  },
+  "assassin1S2bf": {
+    "name": "死の雲"
+  },
+  "assassin2P0": {
+    "name": "影の歩み"
+  },
+  "assassin2P1": {
+    "name": "癒やしの影"
+  },
+  "assassin2P2": {
+    "name": "影の目"
+  },
+  "assassin2P3": {
+    "name": "沈黙"
+  },
+  "assassin2P4": {
+    "name": "繊細な刃"
+  },
+  "assassin2P5": {
+    "name": "捕食者"
+  },
+  "assassin2P6": {
+    "name": "忍び寄り"
+  },
+  "assassin2S1": {
+    "name": "クローキング"
+  },
+  "assassin2S1a1": {
+    "name": "長い影"
+  },
+  "assassin2S1a2": {
+    "name": "溶け込む"
+  },
+  "assassin2S1a3": {
+    "name": "必殺の待ち伏せ"
+  },
+  "assassin2S1af": {
+    "name": "永劫の影"
+  },
+  "assassin2S1b1": {
+    "name": "見えざる一撃"
+  },
+  "assassin2S1b2": {
+    "name": "影の一歩"
+  },
+  "assassin2S1b3": {
+    "name": "隠れた眼"
+  },
+  "assassin2S1bf": {
+    "name": "影からの強襲"
+  },
+  "assassin2S2": {
+    "name": "ベナムナイフ"
+  },
+  "assassin2S2a1": {
+    "name": "ナイフの雨"
+  },
+  "assassin2S2a2": {
+    "name": "素早いナイフ"
+  },
+  "assassin2S2a3": {
+    "name": "刃の毒"
+  },
+  "assassin2S2af": {
+    "name": "反射のナイフ"
+  },
+  "assassin2S2b1": {
+    "name": "鋭いナイフ"
+  },
+  "assassin2S2b2": {
+    "name": "精密な斬撃"
+  },
+  "assassin2S2b3": {
+    "name": "狩人の刻印"
+  },
+  "assassin2S2bf": {
+    "name": "ソウルブレイカー"
+  },
+  "bard0P0": {
+    "name": "楽器の練習"
+  },
+  "bard0P1": {
+    "name": "リズム"
+  },
+  "bard0P2": {
+    "name": "高音"
+  },
+  "bard0P3": {
+    "name": "リハーサル"
+  },
+  "bard0P4": {
+    "name": "熱狂する観客"
+  },
+  "bard0P5": {
+    "name": "アンコール"
+  },
+  "bard0P6": {
+    "name": "揺るがぬステージ"
+  },
+  "bard0S1": {
+    "name": "アローバルカン"
+  },
+  "bard0S1a1": {
+    "name": "リフレイン"
+  },
+  "bard0S1a2": {
+    "name": "貫く旋律"
+  },
+  "bard0S1a3": {
+    "name": "速いテンポ"
+  },
+  "bard0S1af": {
+    "name": "アルペジオ"
+  },
+  "bard0S1b1": {
+    "name": "歌う矢"
+  },
+  "bard0S1b2": {
+    "name": "ハイノート"
+  },
+  "bard0S1b3": {
+    "name": "印の音符"
+  },
+  "bard0S1bf": {
+    "name": "グランドフィナーレ"
+  },
+  "bard0S2": {
+    "name": "不協和音"
+  },
+  "bard0S2a1": {
+    "name": "エコー"
+  },
+  "bard0S2a2": {
+    "name": "調子外れ"
+  },
+  "bard0S2a3": {
+    "name": "鳴りやまぬ騒音"
+  },
+  "bard0S2af": {
+    "name": "大舞台"
+  },
+  "bard0S2b1": {
+    "name": "轟音"
+  },
+  "bard0S2b2": {
+    "name": "シンバルの一撃"
+  },
+  "bard0S2b3": {
+    "name": "クライマックス"
+  },
+  "bard0S2bf": {
+    "name": "交響曲"
+  },
+  "bard1P0": {
+    "name": "ダンスの練習"
+  },
+  "bard1P1": {
+    "name": "魅惑のウィンク"
+  },
+  "bard1P2": {
+    "name": "幸運のキス"
+  },
+  "bard1P3": {
+    "name": "サービスフォーユー"
+  },
+  "bard1P4": {
+    "name": "永遠の混沌"
+  },
+  "bard1P5": {
+    "name": "舞台の華"
+  },
+  "bard1P6": {
+    "name": "喝采"
+  },
+  "bard1S1": {
+    "name": "子守歌"
+  },
+  "bard1S1a1": {
+    "name": "長い子守歌"
+  },
+  "bard1S1a2": {
+    "name": "遠くまで届く声"
+  },
+  "bard1S1a3": {
+    "name": "セイレーンの歌"
+  },
+  "bard1S1af": {
+    "name": "ラグナロク"
+  },
+  "bard1S1b1": {
+    "name": "深い眠り"
+  },
+  "bard1S1b2": {
+    "name": "私を忘れないで…"
+  },
+  "bard1S1b3": {
+    "name": "甘い夢"
+  },
+  "bard1S1bf": {
+    "name": "終わらない子守歌"
+  },
+  "bard1S2": {
+    "name": "ロキの叫び"
+  },
+  "bard1S2a1": {
+    "name": "ロキの気まぐれ"
+  },
+  "bard1S2a2": {
+    "name": "広いヴェール"
+  },
+  "bard1S2a3": {
+    "name": "速いヴェール"
+  },
+  "bard1S2af": {
+    "name": "永遠のヴェール"
+  },
+  "bard1S2b1": {
+    "name": "切り裂くヴェール"
+  },
+  "bard1S2b2": {
+    "name": "欺き"
+  },
+  "bard1S2b3": {
+    "name": "ダンスステップ"
+  },
+  "bard1S2bf": {
+    "name": "ロキの舞"
+  },
+  "bard2P0": {
+    "name": "ブラギの詩"
+  },
+  "bard2P1": {
+    "name": "イドゥンの林檎"
+  },
+  "bard2P2": {
+    "name": "夕陽のアサシンクロス"
+  },
+  "bard2P3": {
+    "name": "口笛"
+  },
+  "bard2P4": {
+    "name": "金持ちキムさん"
+  },
+  "bard2P5": {
+    "name": "寒いジョーク"
+  },
+  "bard2P6": {
+    "name": "合唱"
+  },
+  "bard2S1": {
+    "name": "戦太鼓の響き"
+  },
+  "bard2S1a1": {
+    "name": "長い行軍"
+  },
+  "bard2S1a2": {
+    "name": "プロンテラ行進曲"
+  },
+  "bard2S1a3": {
+    "name": "軍太鼓"
+  },
+  "bard2S1af": {
+    "name": "永遠の行進"
+  },
+  "bard2S1b1": {
+    "name": "ドラムロール"
+  },
+  "bard2S1b2": {
+    "name": "鋭い太鼓"
+  },
+  "bard2S1b3": {
+    "name": "行軍の歩み"
+  },
+  "bard2S1bf": {
+    "name": "開戦の合図"
+  },
+  "bard2S2": {
+    "name": "不死身のジークフリード"
+  },
+  "bard2S2a1": {
+    "name": "長い詠唱"
+  },
+  "bard2S2a2": {
+    "name": "ジークフリードの鎧"
+  },
+  "bard2S2a3": {
+    "name": "速い歌"
+  },
+  "bard2S2af": {
+    "name": "無敵"
+  },
+  "bard2S2b1": {
+    "name": "マナの歌"
+  },
+  "bard2S2b2": {
+    "name": "戦いの賛歌"
+  },
+  "bard2S2b3": {
+    "name": "軽やかな賛歌"
+  },
+  "bard2S2bf": {
+    "name": "アンコール"
+  },
+  "blacksmith0P0": {
+    "name": "重い斧"
+  },
+  "blacksmith0P1": {
+    "name": "スキンテンパリング"
+  },
+  "blacksmith0P2": {
+    "name": "剛腕"
+  },
+  "blacksmith0P3": {
+    "name": "頑丈な鍛冶師"
+  },
+  "blacksmith0P4": {
+    "name": "勢い"
+  },
+  "blacksmith0P5": {
+    "name": "粉砕の一撃"
+  },
+  "blacksmith0P6": {
+    "name": "筋肉"
+  },
+  "blacksmith0S1": {
+    "name": "アックストルネード"
+  },
+  "blacksmith0S1a1": {
+    "name": "広い回転"
+  },
+  "blacksmith0S1a2": {
+    "name": "もう一回転"
+  },
+  "blacksmith0S1a3": {
+    "name": "慣性"
+  },
+  "blacksmith0S1af": {
+    "name": "反射のトルネード"
+  },
+  "blacksmith0S1b1": {
+    "name": "鋼の旋風"
+  },
+  "blacksmith0S1b2": {
+    "name": "鋸刃の斧"
+  },
+  "blacksmith0S1b3": {
+    "name": "回転撃"
+  },
+  "blacksmith0S1bf": {
+    "name": "鋼の竜巻"
+  },
+  "blacksmith0S2": {
+    "name": "アックスブーメラン"
+  },
+  "blacksmith0S2a1": {
+    "name": "二本の斧"
+  },
+  "blacksmith0S2a2": {
+    "name": "軽い投擲"
+  },
+  "blacksmith0S2a3": {
+    "name": "斧の飛翔"
+  },
+  "blacksmith0S2af": {
+    "name": "跳ね返る斧"
+  },
+  "blacksmith0S2b1": {
+    "name": "投げ斧"
+  },
+  "blacksmith0S2b2": {
+    "name": "ギザギザの刃"
+  },
+  "blacksmith0S2b3": {
+    "name": "斧の会心撃"
+  },
+  "blacksmith0S2bf": {
+    "name": "巨人の斧"
+  },
+  "blacksmith1P0": {
+    "name": "マスターフォージ"
+  },
+  "blacksmith1P1": {
+    "name": "金床"
+  },
+  "blacksmith1P2": {
+    "name": "武器修理"
+  },
+  "blacksmith1P3": {
+    "name": "精錬済み"
+  },
+  "blacksmith1P4": {
+    "name": "ハンマーの重み"
+  },
+  "blacksmith1P5": {
+    "name": "鍛冶の炎"
+  },
+  "blacksmith1P6": {
+    "name": "前掛け"
+  },
+  "blacksmith1S1": {
+    "name": "ウェポンパーフェクション"
+  },
+  "blacksmith1S1a1": {
+    "name": "長く続く焼き入れ"
+  },
+  "blacksmith1S1a2": {
+    "name": "高速研磨"
+  },
+  "blacksmith1S1a3": {
+    "name": "鍛錬"
+  },
+  "blacksmith1S1af": {
+    "name": "永劫の刃"
+  },
+  "blacksmith1S1b1": {
+    "name": "巨人殺しの刃"
+  },
+  "blacksmith1S1b2": {
+    "name": "研がれた鋼"
+  },
+  "blacksmith1S1b3": {
+    "name": "軽さ"
+  },
+  "blacksmith1S1bf": {
+    "name": "戦の鍛冶場"
+  },
+  "blacksmith1S2": {
+    "name": "ラッシュクエイク"
+  },
+  "blacksmith1S2a1": {
+    "name": "地震波"
+  },
+  "blacksmith1S2a2": {
+    "name": "砕けた大地"
+  },
+  "blacksmith1S2a3": {
+    "name": "震動"
+  },
+  "blacksmith1S2af": {
+    "name": "地割れ"
+  },
+  "blacksmith1S2b1": {
+    "name": "地震撃"
+  },
+  "blacksmith1S2b2": {
+    "name": "素早い槌"
+  },
+  "blacksmith1S2b3": {
+    "name": "金床の一撃"
+  },
+  "blacksmith1S2bf": {
+    "name": "神の鉄槌"
+  },
+  "blacksmith2P0": {
+    "name": "強欲"
+  },
+  "blacksmith2P1": {
+    "name": "鉱夫"
+  },
+  "blacksmith2P2": {
+    "name": "たこ"
+  },
+  "blacksmith2P3": {
+    "name": "鉱脈"
+  },
+  "blacksmith2P4": {
+    "name": "鋭いつるはし"
+  },
+  "blacksmith2P5": {
+    "name": "純金"
+  },
+  "blacksmith2P6": {
+    "name": "鉱夫の背中"
+  },
+  "blacksmith2S1": {
+    "name": "グリード"
+  },
+  "blacksmith2S1a1": {
+    "name": "長い腕"
+  },
+  "blacksmith2S1a2": {
+    "name": "もっと、もっと"
+  },
+  "blacksmith2S1a3": {
+    "name": "掴み"
+  },
+  "blacksmith2S1af": {
+    "name": "反射の強欲"
+  },
+  "blacksmith2S1b1": {
+    "name": "研ぎ澄まされた強欲"
+  },
+  "blacksmith2S1b2": {
+    "name": "満杯の小袋"
+  },
+  "blacksmith2S1b3": {
+    "name": "守銭奴の一撃"
+  },
+  "blacksmith2S1bf": {
+    "name": "命の強欲"
+  },
+  "blacksmith2S2": {
+    "name": "鉱石発見"
+  },
+  "blacksmith2S2a1": {
+    "name": "崩落"
+  },
+  "blacksmith2S2a2": {
+    "name": "広がる雨"
+  },
+  "blacksmith2S2a3": {
+    "name": "素早い鉱脈"
+  },
+  "blacksmith2S2af": {
+    "name": "オリハルコンの雨"
+  },
+  "blacksmith2S2b1": {
+    "name": "重い鉱石"
+  },
+  "blacksmith2S2b2": {
+    "name": "投石"
+  },
+  "blacksmith2S2b3": {
+    "name": "刻印の鉱石"
+  },
+  "blacksmith2S2bf": {
+    "name": "隕石"
+  },
+  "crusader0P0": {
+    "name": "グランドペコ"
+  },
+  "crusader0P1": {
+    "name": "聖なる蹄"
+  },
+  "crusader0P2": {
+    "name": "聖なる踏みつけ"
+  },
+  "crusader0P3": {
+    "name": "聖なる疾駆"
+  },
+  "crusader0P4": {
+    "name": "祝福の槍"
+  },
+  "crusader0P5": {
+    "name": "聖なる馬鎧"
+  },
+  "crusader0P6": {
+    "name": "クルセイダーの気迫"
+  },
+  "crusader0S1": {
+    "name": "スピアクイッケン"
+  },
+  "crusader0S1a1": {
+    "name": "戦いのリズム"
+  },
+  "crusader0S1a2": {
+    "name": "不屈の信仰"
+  },
+  "crusader0S1a3": {
+    "name": "素早い刃"
+  },
+  "crusader0S1af": {
+    "name": "永遠のクイッケン"
+  },
+  "crusader0S1b1": {
+    "name": "聖なる怒り"
+  },
+  "crusader0S1b2": {
+    "name": "クルセイダーの歩み"
+  },
+  "crusader0S1b3": {
+    "name": "クルセイダーの眼"
+  },
+  "crusader0S1bf": {
+    "name": "十字軍"
+  },
+  "crusader0S2": {
+    "name": "シールドチャージ"
+  },
+  "crusader0S2a1": {
+    "name": "猛烈な突撃"
+  },
+  "crusader0S2a2": {
+    "name": "蹂躙の突撃"
+  },
+  "crusader0S2a3": {
+    "name": "スタンの盾"
+  },
+  "crusader0S2af": {
+    "name": "砦の突撃"
+  },
+  "crusader0S2b1": {
+    "name": "速い盾"
+  },
+  "crusader0S2b2": {
+    "name": "威圧の盾"
+  },
+  "crusader0S2b3": {
+    "name": "聖なる印"
+  },
+  "crusader0S2bf": {
+    "name": "容赦なき突撃"
+  },
+  "crusader1P0": {
+    "name": "フェイス"
+  },
+  "crusader1P1": {
+    "name": "誓い"
+  },
+  "crusader1P2": {
+    "name": "恩寵"
+  },
+  "crusader1P3": {
+    "name": "信仰の腕"
+  },
+  "crusader1P4": {
+    "name": "熱意"
+  },
+  "crusader1P5": {
+    "name": "熱情"
+  },
+  "crusader1P6": {
+    "name": "信仰の鎧"
+  },
+  "crusader1S1": {
+    "name": "ホーリークロス"
+  },
+  "crusader1S1a1": {
+    "name": "ダブルクロス"
+  },
+  "crusader1S1a2": {
+    "name": "速い十字"
+  },
+  "crusader1S1a3": {
+    "name": "聖痕"
+  },
+  "crusader1S1af": {
+    "name": "反射の十字"
+  },
+  "crusader1S1b1": {
+    "name": "光の十字"
+  },
+  "crusader1S1b2": {
+    "name": "審判"
+  },
+  "crusader1S1b3": {
+    "name": "スタンクロス"
+  },
+  "crusader1S1bf": {
+    "name": "審判の十字"
+  },
+  "crusader1S2": {
+    "name": "グランドクロス"
+  },
+  "crusader1S2a1": {
+    "name": "広がる十字架"
+  },
+  "crusader1S2a2": {
+    "name": "目くらましの光"
+  },
+  "crusader1S2a3": {
+    "name": "犠牲"
+  },
+  "crusader1S2af": {
+    "name": "聖別された大地"
+  },
+  "crusader1S2b1": {
+    "name": "大いなる十字"
+  },
+  "crusader1S2b2": {
+    "name": "速攻の祈り"
+  },
+  "crusader1S2b3": {
+    "name": "聖なる熱意"
+  },
+  "crusader1S2bf": {
+    "name": "ゴスペル"
+  },
+  "crusader2P0": {
+    "name": "鍛えた盾"
+  },
+  "crusader2P1": {
+    "name": "ディフェンダー"
+  },
+  "crusader2P2": {
+    "name": "シールドリフレクト"
+  },
+  "crusader2P3": {
+    "name": "プロヴィデンス"
+  },
+  "crusader2P4": {
+    "name": "防壁"
+  },
+  "crusader2P5": {
+    "name": "ディボーション"
+  },
+  "crusader2P6": {
+    "name": "信仰の壁"
+  },
+  "crusader2S1": {
+    "name": "シールドブーメラン"
+  },
+  "crusader2S1a1": {
+    "name": "二枚の盾"
+  },
+  "crusader2S1a2": {
+    "name": "素早い盾"
+  },
+  "crusader2S1a3": {
+    "name": "盾投げ"
+  },
+  "crusader2S1af": {
+    "name": "跳ね返る盾"
+  },
+  "crusader2S1b1": {
+    "name": "重い盾"
+  },
+  "crusader2S1b2": {
+    "name": "縁打ち"
+  },
+  "crusader2S1b3": {
+    "name": "屈辱の盾"
+  },
+  "crusader2S1bf": {
+    "name": "砦の盾"
+  },
+  "crusader2S2": {
+    "name": "オートガード"
+  },
+  "crusader2S2a1": {
+    "name": "堅実な守り"
+  },
+  "crusader2S2a2": {
+    "name": "シールドライト"
+  },
+  "crusader2S2a3": {
+    "name": "不壊の盾"
+  },
+  "crusader2S2af": {
+    "name": "永遠の守り"
+  },
+  "crusader2S2b1": {
+    "name": "祝福の盾"
+  },
+  "crusader2S2b2": {
+    "name": "速い守り"
+  },
+  "crusader2S2b3": {
+    "name": "聖なる反撃"
+  },
+  "crusader2S2bf": {
+    "name": "不断の守り"
+  },
+  "gunslinger0Adjustment": {
+    "name": "アジャストメント"
+  },
+  "gunslinger0BasicCount": {
+    "name": "二連射"
+  },
+  "gunslinger0ChainAction": {
+    "name": "チェーンアクション"
+  },
+  "gunslinger0FireDance": {
+    "name": "ファイアーダンス"
+  },
+  "gunslinger0Fling": {
+    "name": "フライング"
+  },
+  "gunslinger0FullBuster": {
+    "name": "フルバスター"
+  },
+  "gunslinger0Gatling": {
+    "name": "ガトリングフィーバー"
+  },
+  "gunslinger0GunMastery": {
+    "name": "早撃ちの引き金"
+  },
+  "gunslinger0HeatBarrel": {
+    "name": "ヒートバレル"
+  },
+  "gunslinger0RapidCd": {
+    "name": "継続射撃"
+  },
+  "gunslinger0RapidCount": {
+    "name": "長い連射"
+  },
+  "gunslinger0RapidDmg": {
+    "name": "トリガーハッピー"
+  },
+  "gunslinger0TripleCd": {
+    "name": "速攻リロード"
+  },
+  "gunslinger0TripleCount": {
+    "name": "拡張マガジン"
+  },
+  "gunslinger0TripleDmg": {
+    "name": "ホローポイント弾"
+  },
+  "gunslinger1Banishing": {
+    "name": "バニシングバスター"
+  },
+  "gunslinger1DesperadoCd": {
+    "name": "早撃ち"
+  },
+  "gunslinger1DesperadoCount": {
+    "name": "連射の追加"
+  },
+  "gunslinger1DesperadoDmg": {
+    "name": "必殺デスペラード"
+  },
+  "gunslinger1Dust": {
+    "name": "ダスト"
+  },
+  "gunslinger1Knockback": {
+    "name": "スラッグ弾"
+  },
+  "gunslinger1LastStand": {
+    "name": "無限デスペラード"
+  },
+  "gunslinger1Madness": {
+    "name": "マッドネスキャンセラー"
+  },
+  "gunslinger1MassSpiral": {
+    "name": "マススパイラル"
+  },
+  "gunslinger1PAlter": {
+    "name": "プラチナムアルター"
+  },
+  "gunslinger1Slug": {
+    "name": "スラッグショット"
+  },
+  "gunslinger1SpreadArea": {
+    "name": "広い円錐"
+  },
+  "gunslinger1SpreadCd": {
+    "name": "速攻ポンプ"
+  },
+  "gunslinger1SpreadDmg": {
+    "name": "散弾"
+  },
+  "gunslinger1Tough": {
+    "name": "タフ"
+  },
+  "gunslinger1Vest": {
+    "name": "ベスト"
+  },
+  "gunslinger2Bullseye": {
+    "name": "ブルズアイ"
+  },
+  "gunslinger2Calm": {
+    "name": "平静"
+  },
+  "gunslinger2DriftArea": {
+    "name": "破片"
+  },
+  "gunslinger2DriftCd": {
+    "name": "連続グレネード"
+  },
+  "gunslinger2DriftDmg": {
+    "name": "強力グレネード"
+  },
+  "gunslinger2DriftStun": {
+    "name": "衝撃波"
+  },
+  "gunslinger2FallenAngel": {
+    "name": "フォーリンエンジェル"
+  },
+  "gunslinger2HammerOfGod": {
+    "name": "ハンマーオブゴッド"
+  },
+  "gunslinger2Headshot": {
+    "name": "ヘッドショット"
+  },
+  "gunslinger2MagicalBullet": {
+    "name": "マジカルバレット"
+  },
+  "gunslinger2Sight": {
+    "name": "スコープ"
+  },
+  "gunslinger2SingleAction": {
+    "name": "シングルアクション"
+  },
+  "gunslinger2SnakeEye": {
+    "name": "スネークアイ"
+  },
+  "gunslinger2TrackingCd": {
+    "name": "ボルトアクション"
+  },
+  "gunslinger2TrackingCount": {
+    "name": "ダブルターゲット"
+  },
+  "gunslinger2TrackingDmg": {
+    "name": "貫通弾"
+  },
+  "hunter0AutoBlitz": {
+    "name": "自由な鷹"
+  },
+  "hunter0Blitz": {
+    "name": "ブリッツビート"
+  },
+  "hunter0BlitzArea": {
+    "name": "ワイドダイブ"
+  },
+  "hunter0BlitzCd": {
+    "name": "疾風の飛翔"
+  },
+  "hunter0BlitzCount": {
+    "name": "群れ"
+  },
+  "hunter0BlitzDmg": {
+    "name": "強力な急降下"
+  },
+  "hunter0DeadlyDive": {
+    "name": "必殺の急降下"
+  },
+  "hunter0DetectCd": {
+    "name": "見張り"
+  },
+  "hunter0DetectCount": {
+    "name": "鷹の目"
+  },
+  "hunter0DetectMark": {
+    "name": "印の獲物"
+  },
+  "hunter0Detecting": {
+    "name": "ディテクティング"
+  },
+  "hunter0Dive": {
+    "name": "急降下"
+  },
+  "hunter0HawkEye": {
+    "name": "鷹の目"
+  },
+  "hunter0HuntCrit": {
+    "name": "狩りの本能"
+  },
+  "hunter0HuntFocus": {
+    "name": "狩りの集中"
+  },
+  "hunter0HuntSpeed": {
+    "name": "狩りの歩み"
+  },
+  "hunter0KeenEye": {
+    "name": "鋭い眼"
+  },
+  "hunter0KillOrder": {
+    "name": "狩りの号令"
+  },
+  "hunter0Patient": {
+    "name": "忍耐強い狩人"
+  },
+  "hunter0Plumage": {
+    "name": "羽毛"
+  },
+  "hunter0PreyChain": {
+    "name": "連鎖する狩り"
+  },
+  "hunter0Raptor": {
+    "name": "猛禽の本能"
+  },
+  "hunter0SteelCrow": {
+    "name": "鋼の鉤爪"
+  },
+  "hunter0WindSign": {
+    "name": "風の合図"
+  },
+  "hunter0Wingbeat": {
+    "name": "羽ばたき"
+  },
+  "hunter1Ambush": {
+    "name": "待ち伏せ"
+  },
+  "hunter1Ambusher": {
+    "name": "待ち伏せ"
+  },
+  "hunter1BigCharge": {
+    "name": "ブラストマイン"
+  },
+  "hunter1Camouflage": {
+    "name": "擬態"
+  },
+  "hunter1Claymore": {
+    "name": "クレイモアートラップ"
+  },
+  "hunter1FireTrap": {
+    "name": "炎の罠"
+  },
+  "hunter1Nightmare": {
+    "name": "悪夢"
+  },
+  "hunter1Rearm": {
+    "name": "再設置"
+  },
+  "hunter1SandArea": {
+    "name": "砂嵐"
+  },
+  "hunter1SandCd": {
+    "name": "速い砂"
+  },
+  "hunter1SandField": {
+    "name": "地面の砂"
+  },
+  "hunter1SandSlow": {
+    "name": "重い砂"
+  },
+  "hunter1SandWeaken": {
+    "name": "目潰しの砂"
+  },
+  "hunter1Sandman": {
+    "name": "サンドマン"
+  },
+  "hunter1SilentStep": {
+    "name": "静かな歩み"
+  },
+  "hunter1SleepExtra": {
+    "name": "深い眠り"
+  },
+  "hunter1SleepSpread": {
+    "name": "伝染する眠り"
+  },
+  "hunter1SteadyHand": {
+    "name": "確かな手"
+  },
+  "hunter1Survival": {
+    "name": "生存本能"
+  },
+  "hunter1TrapArea": {
+    "name": "爆発の突撃"
+  },
+  "hunter1TrapCd": {
+    "name": "起爆装置"
+  },
+  "hunter1TrapCount": {
+    "name": "トラップ追加"
+  },
+  "hunter1TrapDur": {
+    "name": "持続するトラップ"
+  },
+  "hunter1TrapResearch": {
+    "name": "トラップ研究"
+  },
+  "hunter1Trapper": {
+    "name": "罠の達人"
+  },
+  "hunter2BeastBane": {
+    "name": "ビーストベイン"
+  },
+  "hunter2BeastHunter": {
+    "name": "獣狩り"
+  },
+  "hunter2BeastStrafing": {
+    "name": "ビーストストレイフィング"
+  },
+  "hunter2Bite": {
+    "name": "噛みつき"
+  },
+  "hunter2BloodTrail": {
+    "name": "血の痕跡"
+  },
+  "hunter2CoupDeGrace": {
+    "name": "とどめの一射"
+  },
+  "hunter2DoubleVolley": {
+    "name": "二連斉射"
+  },
+  "hunter2Execute": {
+    "name": "とどめ"
+  },
+  "hunter2GhostTrail": {
+    "name": "幻影の軌跡"
+  },
+  "hunter2HeavyShot": {
+    "name": "大物狩りの矢"
+  },
+  "hunter2Instinct": {
+    "name": "本能"
+  },
+  "hunter2Longbow": {
+    "name": "ロングボウ"
+  },
+  "hunter2MortalAim": {
+    "name": "必殺の狙い"
+  },
+  "hunter2PhantasmCd": {
+    "name": "霊気の装填"
+  },
+  "hunter2PhantasmDmg": {
+    "name": "幻影の矢"
+  },
+  "hunter2PhantasmSize": {
+    "name": "巨大な矢"
+  },
+  "hunter2PhantasmStun": {
+    "name": "幻影の衝撃"
+  },
+  "hunter2Phantasmic": {
+    "name": "ファンタズミックアロー"
+  },
+  "hunter2SteelTip": {
+    "name": "鋼の矢じり"
+  },
+  "hunter2StrafeCd": {
+    "name": "狩人の装填"
+  },
+  "hunter2StrafeCount": {
+    "name": "三本目の矢"
+  },
+  "hunter2StrafeDmg": {
+    "name": "狩猟の矢"
+  },
+  "hunter2StrafePierce": {
+    "name": "貫く穂先"
+  },
+  "hunter2Tailwind": {
+    "name": "追い風"
+  },
+  "hunter2Tension": {
+    "name": "緊張"
+  },
+  "knight0P0": {
+    "name": "ライディング"
+  },
+  "knight0P1": {
+    "name": "踏みつけ"
+  },
+  "knight0P2": {
+    "name": "疾駆"
+  },
+  "knight0P3": {
+    "name": "騎兵修練"
+  },
+  "knight0P4": {
+    "name": "軍用の鞍"
+  },
+  "knight0P5": {
+    "name": "装甲ペコ"
+  },
+  "knight0P6": {
+    "name": "気迫"
+  },
+  "knight0S1": {
+    "name": "ブランディッシュスピア"
+  },
+  "knight0S1a1": {
+    "name": "広い掃討"
+  },
+  "knight0S1a2": {
+    "name": "粉砕の薙ぎ払い"
+  },
+  "knight0S1a3": {
+    "name": "槍の押し出し"
+  },
+  "knight0S1af": {
+    "name": "粉砕の薙ぎ払い"
+  },
+  "knight0S1b1": {
+    "name": "ブランディッシュスピア強化"
+  },
+  "knight0S1b2": {
+    "name": "速い薙ぎ払い"
+  },
+  "knight0S1b3": {
+    "name": "深い傷"
+  },
+  "knight0S1bf": {
+    "name": "戦のブランディッシュ"
+  },
+  "knight0S2": {
+    "name": "チャージアタック"
+  },
+  "knight0S2a1": {
+    "name": "拍車"
+  },
+  "knight0S2a2": {
+    "name": "全力疾駆"
+  },
+  "knight0S2a3": {
+    "name": "スタンチャージ"
+  },
+  "knight0S2af": {
+    "name": "轢き倒し"
+  },
+  "knight0S2b1": {
+    "name": "槍の突進"
+  },
+  "knight0S2b2": {
+    "name": "威圧の突撃"
+  },
+  "knight0S2b3": {
+    "name": "印の槍"
+  },
+  "knight0S2bf": {
+    "name": "不屈の突撃"
+  },
+  "knight1P0": {
+    "name": "槍修練"
+  },
+  "knight1P1": {
+    "name": "鍛えた穂先"
+  },
+  "knight1P2": {
+    "name": "槍の間合い"
+  },
+  "knight1P3": {
+    "name": "勢い"
+  },
+  "knight1P4": {
+    "name": "必中の一撃"
+  },
+  "knight1P5": {
+    "name": "重い槍"
+  },
+  "knight1P6": {
+    "name": "ランサー"
+  },
+  "knight1S1": {
+    "name": "ピアース"
+  },
+  "knight1S1a1": {
+    "name": "ダブルスラスト"
+  },
+  "knight1S1a2": {
+    "name": "疾風の突き"
+  },
+  "knight1S1a3": {
+    "name": "開いた傷"
+  },
+  "knight1S1af": {
+    "name": "連鎖の突き"
+  },
+  "knight1S1b1": {
+    "name": "ピアース強化"
+  },
+  "knight1S1b2": {
+    "name": "アーマーブレイク"
+  },
+  "knight1S1b3": {
+    "name": "必中の穂先"
+  },
+  "knight1S1bf": {
+    "name": "最後の突き"
+  },
+  "knight1S2": {
+    "name": "スピアブーメラン"
+  },
+  "knight1S2a1": {
+    "name": "二本の槍"
+  },
+  "knight1S2a2": {
+    "name": "低空飛行"
+  },
+  "knight1S2a3": {
+    "name": "速攻投擲"
+  },
+  "knight1S2af": {
+    "name": "反射の槍"
+  },
+  "knight1S2b1": {
+    "name": "投げ槍"
+  },
+  "knight1S2b2": {
+    "name": "スタンスピア"
+  },
+  "knight1S2b3": {
+    "name": "出血の槍"
+  },
+  "knight1S2bf": {
+    "name": "竜槍"
+  },
+  "knight2P0": {
+    "name": "両手剣の刃"
+  },
+  "knight2P1": {
+    "name": "高い守り"
+  },
+  "knight2P2": {
+    "name": "冷血"
+  },
+  "knight2P3": {
+    "name": "崖っぷち"
+  },
+  "knight2P4": {
+    "name": "決闘の構え"
+  },
+  "knight2P5": {
+    "name": "決闘者"
+  },
+  "knight2P6": {
+    "name": "節制"
+  },
+  "knight2S1": {
+    "name": "カウンターアタック"
+  },
+  "knight2S1a1": {
+    "name": "決闘者の反射神経"
+  },
+  "knight2S1a2": {
+    "name": "広い反撃"
+  },
+  "knight2S1a3": {
+    "name": "武装解除"
+  },
+  "knight2S1af": {
+    "name": "血には血を"
+  },
+  "knight2S1b1": {
+    "name": "カウンター強化"
+  },
+  "knight2S1b2": {
+    "name": "受け流し"
+  },
+  "knight2S1b3": {
+    "name": "スタンカウンター"
+  },
+  "knight2S1bf": {
+    "name": "壊滅の反撃"
+  },
+  "knight2S2": {
+    "name": "ボウリングバッシュ"
+  },
+  "knight2S2a1": {
+    "name": "打ち上げ"
+  },
+  "knight2S2a2": {
+    "name": "気絶の一撃"
+  },
+  "knight2S2a3": {
+    "name": "速いボウリングバッシュ"
+  },
+  "knight2S2af": {
+    "name": "ストライク"
+  },
+  "knight2S2b1": {
+    "name": "強化ボウリングバッシュ"
+  },
+  "knight2S2b2": {
+    "name": "出血の一撃"
+  },
+  "knight2S2b3": {
+    "name": "骨砕き"
+  },
+  "knight2S2bf": {
+    "name": "豪剣のとどめ"
+  },
+  "legacyA": {
+    "aprendeUnaSkill": "スキルを習得",
+    "arbolesDeTalentos": "タレントツリー"
+  },
+  "legacyC": {
+    "cadaClaseTiene3RamasLasFilasSeAbrenCadaNPuntos": "各職業にはツリーが3つあり、ツリーに{n}ポイント振るごとに次の列が開きます。",
+    "clicEnUnTalentoParaPonerUnPuntoClicDerechoOElM": "タレントをクリックで1ポイント振る。右クリック（または「戻す」モード）で戻す。"
+  },
+  "legacyE": {
+    "elNumeroRangosDelTalento": "数字：タレントのランク",
+    "enDesarrollo": "開発中"
+  },
+  "legacyL": {
+    "losTalentosDeTodasLasClasesTalComoEstanAhoraEn": "現在のゲームでのすべての職業のタレントです。タレントやスキルにカーソルを合わせる（またはタップする）と効果が表示されます。"
+  },
+  "legacyNumber": {
+    "50PuntosDeTalentoUnoPorCadaJobLvRepartidosComo": "タレントポイント50（ジョブLv 1ごとに1）、3つのツリーに自由に振り分けられます。"
+  },
+  "legacyP": {
+    "ponerPuntos": "振る",
+    "puntosNMax": "ポイント：{n}/{max}"
+  },
+  "legacyQ": {
+    "quitarPuntos": "戻す"
+  },
+  "legacyR": {
+    "reiniciarTalentos": "タレントリセット"
+  },
+  "legacyS": {
+    "sin2ndJobPorAhora": "2次職はまだありません",
+    "soloConCiertasArmas": "特定の武器のみ"
+  },
+  "legacyT": {
+    "talentoFinal": "最終タレント"
+  },
+  "legacyV": {
+    "vieneDeBaseCuyoArbolConserva50PuntosAlSubirEli": "{base}から転職し、そのツリー（50ポイント）を引き継ぎます。転職時にこの3つのツリーから<b>1つだけ</b>を専門として選び、そこに50ポイントを振ります。ツリーの2つのスキルが追加されます。2次職はどれもまだ開発中で、変更される可能性があります。",
+    "volverAlJuego": "ゲームに戻る"
+  },
+  "mage0Combustion": {
+    "name": "燃焼"
+  },
+  "mage0EternalFire": {
+    "name": "永遠の炎"
+  },
+  "mage0FireConduit": {
+    "name": "炎の導管"
+  },
+  "mage0FireInfusion": {
+    "name": "火の付与"
+  },
+  "mage0FireboltBolts": {
+    "name": "炎の連弾"
+  },
+  "mage0FireboltCount": {
+    "name": "多重の炎"
+  },
+  "mage0FireboltDmg": {
+    "name": "生ける炎"
+  },
+  "mage0Firestorm": {
+    "name": "ファイアーストーム"
+  },
+  "mage0FirewallCd": {
+    "name": "高速の壁"
+  },
+  "mage0FirewallDmg": {
+    "name": "灼熱の壁"
+  },
+  "mage0HeatWave": {
+    "name": "熱波"
+  },
+  "mage0InnerHeat": {
+    "name": "内なる熱"
+  },
+  "mage0Meteor": {
+    "name": "双子の炎"
+  },
+  "mage0OrbitFlames": {
+    "name": "周回する炎"
+  },
+  "mage0Pyro": {
+    "name": "花火師"
+  },
+  "mage0Pyromaniac": {
+    "name": "放火魔"
+  },
+  "mage0SightCount": {
+    "name": "さらなる炎"
+  },
+  "mage0Warmth": {
+    "name": "安らぎの温もり"
+  },
+  "mage1ColdboltBolts": {
+    "name": "氷の連弾"
+  },
+  "mage1ColdboltDmg": {
+    "name": "刺すような冷気"
+  },
+  "mage1EnergyCoat": {
+    "name": "エナジーコート"
+  },
+  "mage1EternalWinter": {
+    "name": "氷の炸裂"
+  },
+  "mage1Freeze": {
+    "name": "凍結"
+  },
+  "mage1FrostArea": {
+    "name": "吹雪"
+  },
+  "mage1FrostArmor": {
+    "name": "霜の鎧"
+  },
+  "mage1FrostChain": {
+    "name": "連鎖する冷気"
+  },
+  "mage1FrostDmg": {
+    "name": "SP回復力向上"
+  },
+  "mage1Glaciation": {
+    "name": "氷河化"
+  },
+  "mage1IceRain": {
+    "name": "ディープフリーズ"
+  },
+  "mage1Shatter": {
+    "name": "粉砕"
+  },
+  "mage1Slow": {
+    "name": "残る霜"
+  },
+  "mage1WaterConduit": {
+    "name": "氷の導管"
+  },
+  "mage1WaterInfusion": {
+    "name": "氷の付与"
+  },
+  "mage1WinterSkin": {
+    "name": "冬の肌"
+  },
+  "mage2ArcanePower": {
+    "name": "秘術の力"
+  },
+  "mage2Clearcast": {
+    "name": "クリアキャスト"
+  },
+  "mage2DoubleCast": {
+    "name": "ダブルキャスティング"
+  },
+  "mage2LightningBolts": {
+    "name": "雷の連弾"
+  },
+  "mage2LightningDmg": {
+    "name": "高電圧"
+  },
+  "mage2LordOfStorms": {
+    "name": "エレクトリカルメイヘム"
+  },
+  "mage2NapalmArea": {
+    "name": "強化ナパーム"
+  },
+  "mage2QuickCast": {
+    "name": "高速詠唱"
+  },
+  "mage2SoulCount": {
+    "name": "魂の軍勢"
+  },
+  "mage2SoulDmg": {
+    "name": "強き魂"
+  },
+  "mage2SoulSplit": {
+    "name": "分かたれた魂"
+  },
+  "mage2SoulWard": {
+    "name": "魂の盾"
+  },
+  "mage2StoneCurse": {
+    "name": "ストーンカース"
+  },
+  "mage2StormArea": {
+    "name": "嵐の前線"
+  },
+  "mage2StormCd": {
+    "name": "速攻ストーム"
+  },
+  "mage2StormDmg": {
+    "name": "荒れ狂う嵐"
+  },
+  "mage2WindConduit": {
+    "name": "雷の導管"
+  },
+  "mage2WindInfusion": {
+    "name": "雷の付与"
+  },
+  "merchant0Discount": {
+    "name": "安く買う"
+  },
+  "merchant0GoodEye": {
+    "name": "目利き"
+  },
+  "merchant0Haggle": {
+    "name": "値切り"
+  },
+  "merchant0Investment": {
+    "name": "投資"
+  },
+  "merchant0Overcharge": {
+    "name": "高く売る"
+  },
+  "merchant0VendCd": {
+    "name": "補充"
+  },
+  "merchant0VendDouble": {
+    "name": "ダブル当たり"
+  },
+  "merchant0VendDur": {
+    "name": "在庫一掃"
+  },
+  "merchant0VendEfficient": {
+    "name": "効率的な積載"
+  },
+  "merchant0VendLure": {
+    "name": "呼び込み"
+  },
+  "merchant0Vending": {
+    "name": "大商人"
+  },
+  "merchant0ZenyCd": {
+    "name": "大きな財布"
+  },
+  "merchant0ZenyCount": {
+    "name": "濃い雨"
+  },
+  "merchant0ZenyMark": {
+    "name": "消えない刻印"
+  },
+  "merchant0ZenyPierce": {
+    "name": "お買い得"
+  },
+  "merchant0ZenySelf": {
+    "name": "足元の雨"
+  },
+  "merchant0ZenySlow": {
+    "name": "小銭"
+  },
+  "merchant1AxeMastery": {
+    "name": "斧修練"
+  },
+  "merchant1Brute": {
+    "name": "怪力"
+  },
+  "merchant1CartArea": {
+    "name": "長射程カート"
+  },
+  "merchant1CartCd": {
+    "name": "油を差した車輪"
+  },
+  "merchant1CartCount": {
+    "name": "二回転"
+  },
+  "merchant1CartDmg": {
+    "name": "重いカート"
+  },
+  "merchant1CartTermination": {
+    "name": "カートターミネーション"
+  },
+  "merchant1EnlargeCd": {
+    "name": "軽量化"
+  },
+  "merchant1EnlargeDur": {
+    "name": "最大積載"
+  },
+  "merchant1Momentum": {
+    "name": "勢い"
+  },
+  "merchant1Pushcart": {
+    "name": "プッシュカート"
+  },
+  "merchant1Reinforced": {
+    "name": "強化カート"
+  },
+  "merchant1RushCd": {
+    "name": "新品の車輪"
+  },
+  "merchant1RushDmg": {
+    "name": "突進"
+  },
+  "merchant1RushKnock": {
+    "name": "必中の一撃"
+  },
+  "merchant1RushStun": {
+    "name": "轢き倒し"
+  },
+  "merchant2Adrenaline": {
+    "name": "アドレナリンラッシュ"
+  },
+  "merchant2Aim": {
+    "name": "狙い"
+  },
+  "merchant2ArmorBreak": {
+    "name": "鎧砕き"
+  },
+  "merchant2CritHit": {
+    "name": "会心の一撃"
+  },
+  "merchant2Hammerfall": {
+    "name": "ハンマーフォール"
+  },
+  "merchant2Hilt": {
+    "name": "ヒルトバインディング"
+  },
+  "merchant2MammoArea": {
+    "name": "衝撃"
+  },
+  "merchant2MammoCd": {
+    "name": "速攻の一撃"
+  },
+  "merchant2MammoDmg": {
+    "name": "重いZeny"
+  },
+  "merchant2Maximize": {
+    "name": "マキシマイズパワー"
+  },
+  "merchant2Melt": {
+    "name": "メルトダウン"
+  },
+  "merchant2Overthrust": {
+    "name": "オーバートラスト"
+  },
+  "merchant2Strength": {
+    "name": "力"
+  },
+  "merchant2UproarCd": {
+    "name": "頻繁な叫び"
+  },
+  "merchant2UproarDur": {
+    "name": "力強い叫び"
+  },
+  "merchant2WeaponResearch": {
+    "name": "武器研究"
+  },
+  "monk0P0": {
+    "name": "鉄の拳"
+  },
+  "monk0P1": {
+    "name": "静かな心"
+  },
+  "monk0P2": {
+    "name": "気"
+  },
+  "monk0P3": {
+    "name": "見切り"
+  },
+  "monk0P4": {
+    "name": "気の集中"
+  },
+  "monk0P5": {
+    "name": "吸収"
+  },
+  "monk0P6": {
+    "name": "軽やかな足取り"
+  },
+  "monk0S1": {
+    "name": "気功"
+  },
+  "monk0S1a1": {
+    "name": "気弾追加"
+  },
+  "monk0S1a2": {
+    "name": "高速旋回"
+  },
+  "monk0S1a3": {
+    "name": "持続する気"
+  },
+  "monk0S1af": {
+    "name": "永遠の気弾"
+  },
+  "monk0S1b1": {
+    "name": "濃密な気弾"
+  },
+  "monk0S1b2": {
+    "name": "スタンの球"
+  },
+  "monk0S1b3": {
+    "name": "重い球"
+  },
+  "monk0S1bf": {
+    "name": "生命の気"
+  },
+  "monk0S2": {
+    "name": "指弾"
+  },
+  "monk0S2a1": {
+    "name": "気弾の連射"
+  },
+  "monk0S2a2": {
+    "name": "貫く気弾"
+  },
+  "monk0S2a3": {
+    "name": "速い指"
+  },
+  "monk0S2af": {
+    "name": "反射の指"
+  },
+  "monk0S2b1": {
+    "name": "気の指"
+  },
+  "monk0S2b2": {
+    "name": "急所"
+  },
+  "monk0S2b3": {
+    "name": "気の印"
+  },
+  "monk0S2bf": {
+    "name": "死の指"
+  },
+  "monk1P0": {
+    "name": "三段撃"
+  },
+  "monk1P1": {
+    "name": "金剛"
+  },
+  "monk1P2": {
+    "name": "残影"
+  },
+  "monk1P3": {
+    "name": "白刃取り"
+  },
+  "monk1P4": {
+    "name": "容赦なき拳"
+  },
+  "monk1P5": {
+    "name": "気功転移"
+  },
+  "monk1P6": {
+    "name": "モンクの守り"
+  },
+  "monk1S1": {
+    "name": "連打掌"
+  },
+  "monk1S1a1": {
+    "name": "ダブルコンボ"
+  },
+  "monk1S1a2": {
+    "name": "肘打ち"
+  },
+  "monk1S1a3": {
+    "name": "速いコンボ"
+  },
+  "monk1S1af": {
+    "name": "連撃"
+  },
+  "monk1S1b1": {
+    "name": "連撃"
+  },
+  "monk1S1b2": {
+    "name": "リンク"
+  },
+  "monk1S1b3": {
+    "name": "内なる一撃"
+  },
+  "monk1S1bf": {
+    "name": "無限コンボ"
+  },
+  "monk1S2": {
+    "name": "猛龍拳"
+  },
+  "monk1S2a1": {
+    "name": "震撃"
+  },
+  "monk1S2a2": {
+    "name": "骨砕き"
+  },
+  "monk1S2a3": {
+    "name": "重い波動"
+  },
+  "monk1S2af": {
+    "name": "羅刹破凰撃"
+  },
+  "monk1S2b1": {
+    "name": "とどめ"
+  },
+  "monk1S2b2": {
+    "name": "速いとどめ"
+  },
+  "monk1S2b3": {
+    "name": "モンクの必中撃"
+  },
+  "monk1S2bf": {
+    "name": "最後の一撃"
+  },
+  "monk2P0": {
+    "name": "鬱積した怒り"
+  },
+  "monk2P1": {
+    "name": "鉄の体"
+  },
+  "monk2P2": {
+    "name": "隠された一撃"
+  },
+  "monk2P3": {
+    "name": "呼吸"
+  },
+  "monk2P4": {
+    "name": "殺しの本能"
+  },
+  "monk2P5": {
+    "name": "しきい値"
+  },
+  "monk2P6": {
+    "name": "平静"
+  },
+  "monk2S1": {
+    "name": "爆裂波動"
+  },
+  "monk2S1a1": {
+    "name": "長い怒り"
+  },
+  "monk2S1a2": {
+    "name": "覚醒"
+  },
+  "monk2S1a3": {
+    "name": "素早い気"
+  },
+  "monk2S1af": {
+    "name": "永劫の爆裂波動"
+  },
+  "monk2S1b1": {
+    "name": "解き放たれた気"
+  },
+  "monk2S1b2": {
+    "name": "激昂"
+  },
+  "monk2S1b3": {
+    "name": "阿修羅の足"
+  },
+  "monk2S1bf": {
+    "name": "不断の爆裂波動"
+  },
+  "monk2S2": {
+    "name": "阿修羅覇凰拳"
+  },
+  "monk2S2a1": {
+    "name": "阿修羅の波動"
+  },
+  "monk2S2a2": {
+    "name": "阿修羅の気絶撃"
+  },
+  "monk2S2a3": {
+    "name": "回復する気"
+  },
+  "monk2S2af": {
+    "name": "阿修羅のクレーター"
+  },
+  "monk2S2b1": {
+    "name": "阿修羅の一撃"
+  },
+  "monk2S2b2": {
+    "name": "急所突き"
+  },
+  "monk2S2b3": {
+    "name": "破壊の気"
+  },
+  "monk2S2bf": {
+    "name": "究極阿修羅"
+  },
+  "ninja0Barrage": {
+    "name": "弾幕"
+  },
+  "ninja0BlazeShuriken": {
+    "name": "爆炎手裏剣"
+  },
+  "ninja0DaggerThrowing": {
+    "name": "手裏剣修練"
+  },
+  "ninja0GiantWheel": {
+    "name": "巨大な輪"
+  },
+  "ninja0HuumaBasic": {
+    "name": "風魔の一撃"
+  },
+  "ninja0HuumaCd": {
+    "name": "速攻風魔"
+  },
+  "ninja0HuumaDmg": {
+    "name": "鋭い風魔"
+  },
+  "ninja0HuumaPierce": {
+    "name": "貫通風魔"
+  },
+  "ninja0KunaiRain": {
+    "name": "苦無の雨"
+  },
+  "ninja0Pierce": {
+    "name": "貫通手裏剣"
+  },
+  "ninja0ShurikenCd": {
+    "name": "速攻投擲"
+  },
+  "ninja0ShurikenCount": {
+    "name": "手裏剣の追加"
+  },
+  "ninja0ShurikenDmg": {
+    "name": "手裏剣の刃"
+  },
+  "ninja0Wrist": {
+    "name": "安定した手首"
+  },
+  "ninja0ZenyThrow": {
+    "name": "銭投げ"
+  },
+  "ninja1Casting": {
+    "name": "手印"
+  },
+  "ninja1Chakra": {
+    "name": "チャクラ"
+  },
+  "ninja1Elements": {
+    "name": "属性の極意"
+  },
+  "ninja1Exorcism": {
+    "name": "忍の祓い"
+  },
+  "ninja1Expansion": {
+    "name": "拡張"
+  },
+  "ninja1FireDragon": {
+    "name": "火龍"
+  },
+  "ninja1Ice": {
+    "name": "氷閃槍"
+  },
+  "ninja1Izayoi": {
+    "name": "十六夜"
+  },
+  "ninja1NinjaSoul": {
+    "name": "念"
+  },
+  "ninja1PetalsCd": {
+    "name": "速攻の印"
+  },
+  "ninja1PetalsCount": {
+    "name": "花びらの追加"
+  },
+  "ninja1PetalsDmg": {
+    "name": "燃える花びら"
+  },
+  "ninja1Raigeki": {
+    "name": "雷撃"
+  },
+  "ninja1StrikeArea": {
+    "name": "電場"
+  },
+  "ninja1StrikeCd": {
+    "name": "迅雷"
+  },
+  "ninja1StrikeDmg": {
+    "name": "放電"
+  },
+  "ninja2Cicada": {
+    "name": "空蝉"
+  },
+  "ninja2Illusion": {
+    "name": "幻影"
+  },
+  "ninja2Issen": {
+    "name": "一閃"
+  },
+  "ninja2KunaiCd": {
+    "name": "早業"
+  },
+  "ninja2KunaiCount": {
+    "name": "苦無の追加"
+  },
+  "ninja2KunaiDmg": {
+    "name": "毒の苦無"
+  },
+  "ninja2KunaiPoison": {
+    "name": "忍びの毒"
+  },
+  "ninja2KunaiStorm": {
+    "name": "苦無の嵐"
+  },
+  "ninja2Lethal": {
+    "name": "致命の一撃"
+  },
+  "ninja2Mist": {
+    "name": "霞斬り"
+  },
+  "ninja2Shadow": {
+    "name": "影"
+  },
+  "ninja2Tatami": {
+    "name": "畳返し"
+  },
+  "ninja2VitalPoint": {
+    "name": "急所"
+  },
+  "ninja2WindFeet": {
+    "name": "風の足"
+  },
+  "ninja2Yamikumo": {
+    "name": "闇雲"
+  },
+  "priest0P0": {
+    "name": "神の恩寵"
+  },
+  "priest0P1": {
+    "name": "オラティオ"
+  },
+  "priest0P2": {
+    "name": "エウカリスティカ"
+  },
+  "priest0P3": {
+    "name": "詠唱"
+  },
+  "priest0P4": {
+    "name": "クレメンティア"
+  },
+  "priest0P5": {
+    "name": "シレンティウム"
+  },
+  "priest0P6": {
+    "name": "献身"
+  },
+  "priest0S1": {
+    "name": "サンクチュアリ"
+  },
+  "priest0S1a1": {
+    "name": "広いサンクチュアリ"
+  },
+  "priest0S1a2": {
+    "name": "聖別"
+  },
+  "priest0S1a3": {
+    "name": "祝福の大地"
+  },
+  "priest0S1af": {
+    "name": "聖なる大地"
+  },
+  "priest0S1b1": {
+    "name": "燃える大地"
+  },
+  "priest0S1b2": {
+    "name": "重い大地"
+  },
+  "priest0S1b3": {
+    "name": "大地の裁き"
+  },
+  "priest0S1bf": {
+    "name": "絶え間ない聖域"
+  },
+  "priest0S2": {
+    "name": "セイフティウォール"
+  },
+  "priest0S2a1": {
+    "name": "強化された壁"
+  },
+  "priest0S2a2": {
+    "name": "高速障壁"
+  },
+  "priest0S2a3": {
+    "name": "避難所"
+  },
+  "priest0S2af": {
+    "name": "永遠の壁"
+  },
+  "priest0S2b1": {
+    "name": "癒やしの壁"
+  },
+  "priest0S2b2": {
+    "name": "神聖な反撃"
+  },
+  "priest0S2b3": {
+    "name": "鋭い信仰"
+  },
+  "priest0S2bf": {
+    "name": "不断の壁"
+  },
+  "priest1P0": {
+    "name": "浄化者"
+  },
+  "priest1P1": {
+    "name": "聖なる封印"
+  },
+  "priest1P2": {
+    "name": "祝福のメイス"
+  },
+  "priest1P3": {
+    "name": "素早い祈り"
+  },
+  "priest1P4": {
+    "name": "宣告"
+  },
+  "priest1P5": {
+    "name": "聖なる熱意"
+  },
+  "priest1P6": {
+    "name": "聖なる鎧"
+  },
+  "priest1S1": {
+    "name": "聖体降福"
+  },
+  "priest1S1a1": {
+    "name": "広がる祝福"
+  },
+  "priest1S1a2": {
+    "name": "アナテマ"
+  },
+  "priest1S1a3": {
+    "name": "高速典礼"
+  },
+  "priest1S1af": {
+    "name": "反射の祝福"
+  },
+  "priest1S1b1": {
+    "name": "燃える祝福"
+  },
+  "priest1S1b2": {
+    "name": "聖なる炎"
+  },
+  "priest1S1b3": {
+    "name": "神の一撃"
+  },
+  "priest1S1bf": {
+    "name": "燃える裁き"
+  },
+  "priest1S2": {
+    "name": "マグヌスエクソシズム"
+  },
+  "priest1S2a1": {
+    "name": "十字架追加"
+  },
+  "priest1S2a2": {
+    "name": "巨大な十字"
+  },
+  "priest1S2a3": {
+    "name": "浄化の光"
+  },
+  "priest1S2af": {
+    "name": "ジュデックス"
+  },
+  "priest1S2b1": {
+    "name": "大いなる退魔"
+  },
+  "priest1S2b2": {
+    "name": "速い退魔"
+  },
+  "priest1S2b3": {
+    "name": "贖罪"
+  },
+  "priest1S2bf": {
+    "name": "浄化された大地"
+  },
+  "priest2P0": {
+    "name": "グロリア"
+  },
+  "priest2P1": {
+    "name": "速度増加+"
+  },
+  "priest2P2": {
+    "name": "嘆願"
+  },
+  "priest2P3": {
+    "name": "アスペルシオ"
+  },
+  "priest2P4": {
+    "name": "聖なる沈黙"
+  },
+  "priest2P5": {
+    "name": "信仰の盾"
+  },
+  "priest2P6": {
+    "name": "揺るがぬ信仰"
+  },
+  "priest2S1": {
+    "name": "イムポシティオマヌス"
+  },
+  "priest2S1a1": {
+    "name": "聖なる手"
+  },
+  "priest2S1a2": {
+    "name": "長き按手"
+  },
+  "priest2S1a3": {
+    "name": "絶えぬ祝福"
+  },
+  "priest2S1af": {
+    "name": "永遠の按手"
+  },
+  "priest2S1b1": {
+    "name": "鋭いグロリア"
+  },
+  "priest2S1b2": {
+    "name": "祝福の歩み"
+  },
+  "priest2S1b3": {
+    "name": "グロリアの加護"
+  },
+  "priest2S1bf": {
+    "name": "速い按手"
+  },
+  "priest2S2": {
+    "name": "マニピカット"
+  },
+  "priest2S2a1": {
+    "name": "壮麗"
+  },
+  "priest2S2a2": {
+    "name": "永遠の詠唱"
+  },
+  "priest2S2a3": {
+    "name": "速いマニピカット"
+  },
+  "priest2S2af": {
+    "name": "永遠のマニピカット"
+  },
+  "priest2S2b1": {
+    "name": "新たな恩寵"
+  },
+  "priest2S2b2": {
+    "name": "聖なる賛歌"
+  },
+  "priest2S2b3": {
+    "name": "キリエエレイソン"
+  },
+  "priest2S2bf": {
+    "name": "完璧な典礼"
+  },
+  "rogue0P0": {
+    "name": "ローグの刃"
+  },
+  "rogue0P1": {
+    "name": "軽い足"
+  },
+  "rogue0P2": {
+    "name": "裏切り者"
+  },
+  "rogue0P3": {
+    "name": "ギャングスター"
+  },
+  "rogue0P4": {
+    "name": "スナッチャー"
+  },
+  "rogue0P5": {
+    "name": "略奪者"
+  },
+  "rogue0P6": {
+    "name": "路地裏育ち"
+  },
+  "rogue0S1": {
+    "name": "バックスタブ"
+  },
+  "rogue0S1a1": {
+    "name": "常に背後"
+  },
+  "rogue0S1a2": {
+    "name": "卑劣な傷"
+  },
+  "rogue0S1a3": {
+    "name": "首筋への一撃"
+  },
+  "rogue0S1af": {
+    "name": "終わりなき刺突"
+  },
+  "rogue0S1b1": {
+    "name": "正確な刺突"
+  },
+  "rogue0S1b2": {
+    "name": "裏切り"
+  },
+  "rogue0S1b3": {
+    "name": "死角"
+  },
+  "rogue0S1bf": {
+    "name": "必殺の一刺し"
+  },
+  "rogue0S2": {
+    "name": "サプライズアタック"
+  },
+  "rogue0S2a1": {
+    "name": "広域奇襲"
+  },
+  "rogue0S2a2": {
+    "name": "目潰しの砂"
+  },
+  "rogue0S2a3": {
+    "name": "素早い強襲"
+  },
+  "rogue0S2af": {
+    "name": "最後の奇襲"
+  },
+  "rogue0S2b1": {
+    "name": "略奪"
+  },
+  "rogue0S2b2": {
+    "name": "威圧"
+  },
+  "rogue0S2b3": {
+    "name": "血の強襲"
+  },
+  "rogue0S2bf": {
+    "name": "血の戦利品"
+  },
+  "rogue1P0": {
+    "name": "手癖の悪さ"
+  },
+  "rogue1P1": {
+    "name": "盗んだ鎧"
+  },
+  "rogue1P2": {
+    "name": "プレイジャリズム"
+  },
+  "rogue1P3": {
+    "name": "威圧"
+  },
+  "rogue1P4": {
+    "name": "しぶとい奴"
+  },
+  "rogue1P5": {
+    "name": "俊敏な盗賊"
+  },
+  "rogue1P6": {
+    "name": "盗賊の眼"
+  },
+  "rogue1S1": {
+    "name": "ストリップウェポン"
+  },
+  "rogue1S1a1": {
+    "name": "長い指"
+  },
+  "rogue1S1a2": {
+    "name": "完璧な潜伏"
+  },
+  "rogue1S1a3": {
+    "name": "プロの盗賊"
+  },
+  "rogue1S1af": {
+    "name": "フルストリップ"
+  },
+  "rogue1S1b1": {
+    "name": "根こそぎ略奪"
+  },
+  "rogue1S1b2": {
+    "name": "無防備"
+  },
+  "rogue1S1b3": {
+    "name": "戦利品"
+  },
+  "rogue1S1bf": {
+    "name": "反射のストリップ"
+  },
+  "rogue1S2": {
+    "name": "インティミデイト"
+  },
+  "rogue1S2a1": {
+    "name": "一挙両得"
+  },
+  "rogue1S2a2": {
+    "name": "素早い威嚇"
+  },
+  "rogue1S2a3": {
+    "name": "ローブロー"
+  },
+  "rogue1S2af": {
+    "name": "連鎖投げ"
+  },
+  "rogue1S2b1": {
+    "name": "荒々しい投擲"
+  },
+  "rogue1S2b2": {
+    "name": "屈辱"
+  },
+  "rogue1S2b3": {
+    "name": "挑発"
+  },
+  "rogue1S2bf": {
+    "name": "倒れた敵にとどめ"
+  },
+  "rogue2P0": {
+    "name": "深いポケット"
+  },
+  "rogue2P1": {
+    "name": "ローグの幸運"
+  },
+  "rogue2P2": {
+    "name": "値切り"
+  },
+  "rogue2P3": {
+    "name": "トンネルドライブ"
+  },
+  "rogue2P4": {
+    "name": "描いて逃げろ"
+  },
+  "rogue2P5": {
+    "name": "ならず者"
+  },
+  "rogue2P6": {
+    "name": "汚い手"
+  },
+  "rogue2S1": {
+    "name": "スティールコイン"
+  },
+  "rogue2S1a1": {
+    "name": "スリ"
+  },
+  "rogue2S1a2": {
+    "name": "器用な指"
+  },
+  "rogue2S1a3": {
+    "name": "黄金の手"
+  },
+  "rogue2S1af": {
+    "name": "反射の盗み"
+  },
+  "rogue2S1b1": {
+    "name": "欲張りな一撃"
+  },
+  "rogue2S1b2": {
+    "name": "汚い一撃"
+  },
+  "rogue2S1b3": {
+    "name": "顔面コイン"
+  },
+  "rogue2S1bf": {
+    "name": "大一撃"
+  },
+  "rogue2S2": {
+    "name": "グラフィティ"
+  },
+  "rogue2S2a1": {
+    "name": "壁画"
+  },
+  "rogue2S2a2": {
+    "name": "長持ちの塗料"
+  },
+  "rogue2S2a3": {
+    "name": "粘着塗料"
+  },
+  "rogue2S2af": {
+    "name": "傑作"
+  },
+  "rogue2S2b1": {
+    "name": "腐食の塗料"
+  },
+  "rogue2S2b2": {
+    "name": "サイン"
+  },
+  "rogue2S2b3": {
+    "name": "毒の塗料"
+  },
+  "rogue2S2bf": {
+    "name": "塗り重ね"
+  },
+  "sage0P0": {
+    "name": "アドバンスドブック"
+  },
+  "sage0P1": {
+    "name": "固い大地"
+  },
+  "sage0P2": {
+    "name": "叡智"
+  },
+  "sage0P3": {
+    "name": "学者"
+  },
+  "sage0P4": {
+    "name": "ドラゴノロジー"
+  },
+  "sage0P5": {
+    "name": "エレメンタリスト"
+  },
+  "sage0P6": {
+    "name": "司書"
+  },
+  "sage0S1": {
+    "name": "ボルケーノ"
+  },
+  "sage0S1a1": {
+    "name": "広い戦場"
+  },
+  "sage0S1a2": {
+    "name": "長き噴火"
+  },
+  "sage0S1a3": {
+    "name": "火山の心臓"
+  },
+  "sage0S1af": {
+    "name": "永遠の火山"
+  },
+  "sage0S1b1": {
+    "name": "溶岩"
+  },
+  "sage0S1b2": {
+    "name": "溶岩の熱"
+  },
+  "sage0S1b3": {
+    "name": "速い噴火"
+  },
+  "sage0S1bf": {
+    "name": "フィールド融合"
+  },
+  "sage0S2": {
+    "name": "デリュージ"
+  },
+  "sage0S2a1": {
+    "name": "癒やしの水"
+  },
+  "sage0S2a2": {
+    "name": "潮"
+  },
+  "sage0S2a3": {
+    "name": "降り続く雨"
+  },
+  "sage0S2af": {
+    "name": "永遠の洪水"
+  },
+  "sage0S2b1": {
+    "name": "泥沼"
+  },
+  "sage0S2b2": {
+    "name": "重い水"
+  },
+  "sage0S2b3": {
+    "name": "流れ"
+  },
+  "sage0S2bf": {
+    "name": "流砂"
+  },
+  "sage1P0": {
+    "name": "母なる大地"
+  },
+  "sage1P1": {
+    "name": "石の肌"
+  },
+  "sage1P2": {
+    "name": "地殻の力"
+  },
+  "sage1P3": {
+    "name": "生きた岩"
+  },
+  "sage1P4": {
+    "name": "地質学"
+  },
+  "sage1P5": {
+    "name": "岩の忍耐"
+  },
+  "sage1P6": {
+    "name": "樹皮"
+  },
+  "sage1S1": {
+    "name": "アーススパイク"
+  },
+  "sage1S1a1": {
+    "name": "棘の原"
+  },
+  "sage1S1a2": {
+    "name": "高速の棘"
+  },
+  "sage1S1a3": {
+    "name": "亀裂"
+  },
+  "sage1S1af": {
+    "name": "反射のスパイク"
+  },
+  "sage1S1b1": {
+    "name": "鋭い棘"
+  },
+  "sage1S1b2": {
+    "name": "振動"
+  },
+  "sage1S1b3": {
+    "name": "鋭い岩"
+  },
+  "sage1S1bf": {
+    "name": "山の頂"
+  },
+  "sage1S2": {
+    "name": "ヘヴンズドライブ"
+  },
+  "sage1S2a1": {
+    "name": "断層"
+  },
+  "sage1S2a2": {
+    "name": "重力"
+  },
+  "sage1S2a3": {
+    "name": "余震"
+  },
+  "sage1S2af": {
+    "name": "砕けた大地"
+  },
+  "sage1S2b1": {
+    "name": "怒れる大地"
+  },
+  "sage1S2b2": {
+    "name": "速い震動"
+  },
+  "sage1S2b3": {
+    "name": "崩落"
+  },
+  "sage1S2bf": {
+    "name": "地震"
+  },
+  "sage2P0": {
+    "name": "学者の歩み"
+  },
+  "sage2P1": {
+    "name": "スペルブレイカー"
+  },
+  "sage2P2": {
+    "name": "ソウルバーン"
+  },
+  "sage2P3": {
+    "name": "開かれた心"
+  },
+  "sage2P4": {
+    "name": "秘術集中"
+  },
+  "sage2P5": {
+    "name": "博識"
+  },
+  "sage2P6": {
+    "name": "賢者"
+  },
+  "sage2S1": {
+    "name": "オートスペル"
+  },
+  "sage2S1a1": {
+    "name": "呪文の記憶"
+  },
+  "sage2S1a2": {
+    "name": "精読"
+  },
+  "sage2S1a3": {
+    "name": "ダブルスペル"
+  },
+  "sage2S1af": {
+    "name": "大魔導書"
+  },
+  "sage2S1b1": {
+    "name": "強化ボルト"
+  },
+  "sage2S1b2": {
+    "name": "読み返し"
+  },
+  "sage2S1b3": {
+    "name": "冴えた頭脳"
+  },
+  "sage2S1bf": {
+    "name": "絶え間ない詠唱"
+  },
+  "sage2S2": {
+    "name": "アブラカダブラ"
+  },
+  "sage2S2a1": {
+    "name": "覚えた技"
+  },
+  "sage2S2a2": {
+    "name": "幸運"
+  },
+  "sage2S2a3": {
+    "name": "幸運の一撃"
+  },
+  "sage2S2af": {
+    "name": "ダブルトリック"
+  },
+  "sage2S2b1": {
+    "name": "気まぐれな魔法"
+  },
+  "sage2S2b2": {
+    "name": "素早いトリック"
+  },
+  "sage2S2b3": {
+    "name": "解き放たれた秘術"
+  },
+  "sage2S2bf": {
+    "name": "反射の魔法"
+  },
+  "soulLinker0P0": {
+    "name": "集中した魂"
+  },
+  "soulLinker0P1": {
+    "name": "澄んだ心"
+  },
+  "soulLinker0P2": {
+    "name": "共鳴"
+  },
+  "soulLinker0P3": {
+    "name": "絆"
+  },
+  "soulLinker0P4": {
+    "name": "チャネリング"
+  },
+  "soulLinker0P5": {
+    "name": "魂の残響"
+  },
+  "soulLinker0P6": {
+    "name": "静かな魂"
+  },
+  "soulLinker0S1": {
+    "name": "エスマ"
+  },
+  "soulLinker0S1a1": {
+    "name": "ダブルエスマ"
+  },
+  "soulLinker0S1a2": {
+    "name": "流れる詠唱"
+  },
+  "soulLinker0S1a3": {
+    "name": "刻まれた魂"
+  },
+  "soulLinker0S1af": {
+    "name": "反射のエスマ"
+  },
+  "soulLinker0S1b1": {
+    "name": "強化エスマ"
+  },
+  "soulLinker0S1b2": {
+    "name": "研ぎ澄まされた魂"
+  },
+  "soulLinker0S1b3": {
+    "name": "精神の一撃"
+  },
+  "soulLinker0S1bf": {
+    "name": "究極エスマ"
+  },
+  "soulLinker0S2": {
+    "name": "エスティン"
+  },
+  "soulLinker0S2a1": {
+    "name": "風の螺旋"
+  },
+  "soulLinker0S2a2": {
+    "name": "重い風"
+  },
+  "soulLinker0S2a3": {
+    "name": "素早い風"
+  },
+  "soulLinker0S2af": {
+    "name": "魂の旋風"
+  },
+  "soulLinker0S2b1": {
+    "name": "切り裂く風"
+  },
+  "soulLinker0S2b2": {
+    "name": "風の刃"
+  },
+  "soulLinker0S2b3": {
+    "name": "凍てつく風"
+  },
+  "soulLinker0S2bf": {
+    "name": "連鎖の風"
+  },
+  "soulLinker1P0": {
+    "name": "ナイトの魂"
+  },
+  "soulLinker1P1": {
+    "name": "ウィザードの魂"
+  },
+  "soulLinker1P2": {
+    "name": "ハンターの魂"
+  },
+  "soulLinker1P3": {
+    "name": "モンクの魂"
+  },
+  "soulLinker1P4": {
+    "name": "クルセイダーの魂"
+  },
+  "soulLinker1P5": {
+    "name": "アサシンの魂"
+  },
+  "soulLinker1P6": {
+    "name": "ブラックスミスの魂"
+  },
+  "soulLinker1S1": {
+    "name": "エスタン"
+  },
+  "soulLinker1S1a1": {
+    "name": "持続エスタン"
+  },
+  "soulLinker1S1a2": {
+    "name": "拳聖の魂"
+  },
+  "soulLinker1S1a3": {
+    "name": "素早いエスタン"
+  },
+  "soulLinker1S1af": {
+    "name": "魂の麻痺"
+  },
+  "soulLinker1S1b1": {
+    "name": "プリーストの魂"
+  },
+  "soulLinker1S1b2": {
+    "name": "脆弱な魂"
+  },
+  "soulLinker1S1b3": {
+    "name": "魂の一撃"
+  },
+  "soulLinker1S1bf": {
+    "name": "精霊の一撃"
+  },
+  "soulLinker1S2": {
+    "name": "カイゼル"
+  },
+  "soulLinker1S2a1": {
+    "name": "セージの魂"
+  },
+  "soulLinker1S2a2": {
+    "name": "アルケミストの魂"
+  },
+  "soulLinker1S2a3": {
+    "name": "守護の精霊"
+  },
+  "soulLinker1S2af": {
+    "name": "不断のカイゼル"
+  },
+  "soulLinker1S2b1": {
+    "name": "戦士の精霊"
+  },
+  "soulLinker1S2b2": {
+    "name": "狩人の精霊"
+  },
+  "soulLinker1S2b3": {
+    "name": "俊足の精霊"
+  },
+  "soulLinker1S2bf": {
+    "name": "ソウルリンカーの魂"
+  },
+  "soulLinker2P0": {
+    "name": "カイナ"
+  },
+  "soulLinker2P1": {
+    "name": "カイト"
+  },
+  "soulLinker2P2": {
+    "name": "カの体"
+  },
+  "soulLinker2P3": {
+    "name": "霊の歩み"
+  },
+  "soulLinker2P4": {
+    "name": "揺るがぬ魂"
+  },
+  "soulLinker2P5": {
+    "name": "カの鎧"
+  },
+  "soulLinker2P6": {
+    "name": "見張る魂"
+  },
+  "soulLinker2S1": {
+    "name": "カアヒ"
+  },
+  "soulLinker2S1a1": {
+    "name": "深いカアヒ"
+  },
+  "soulLinker2S1a2": {
+    "name": "長いカアヒ"
+  },
+  "soulLinker2S1a3": {
+    "name": "見守る魂"
+  },
+  "soulLinker2S1af": {
+    "name": "永劫のカアヒ"
+  },
+  "soulLinker2S1b1": {
+    "name": "魂の棘"
+  },
+  "soulLinker2S1b2": {
+    "name": "傷つける魂"
+  },
+  "soulLinker2S1b3": {
+    "name": "軽やかな魂"
+  },
+  "soulLinker2S1bf": {
+    "name": "完全なカ"
+  },
+  "soulLinker2S2": {
+    "name": "カウプ"
+  },
+  "soulLinker2S2a1": {
+    "name": "トリプルカウプ"
+  },
+  "soulLinker2S2a2": {
+    "name": "身軽な魂"
+  },
+  "soulLinker2S2a3": {
+    "name": "俊足の回避"
+  },
+  "soulLinker2S2af": {
+    "name": "不断のカウプ"
+  },
+  "soulLinker2S2b1": {
+    "name": "魂の反撃"
+  },
+  "soulLinker2S2b2": {
+    "name": "会心の魂"
+  },
+  "soulLinker2S2b3": {
+    "name": "復讐の魂"
+  },
+  "soulLinker2S2bf": {
+    "name": "魂の舞"
+  },
+  "starGladiator0P0": {
+    "name": "太陽の祝福"
+  },
+  "starGladiator0P1": {
+    "name": "太陽の肌"
+  },
+  "starGladiator0P2": {
+    "name": "熱"
+  },
+  "starGladiator0P3": {
+    "name": "太陽の構え"
+  },
+  "starGladiator0P4": {
+    "name": "フレア"
+  },
+  "starGladiator0P5": {
+    "name": "天頂"
+  },
+  "starGladiator0P6": {
+    "name": "内なる炎"
+  },
+  "starGladiator0S1": {
+    "name": "太陽の温もり"
+  },
+  "starGladiator0S1a1": {
+    "name": "太陽の光輪"
+  },
+  "starGladiator0S1a2": {
+    "name": "長い一日"
+  },
+  "starGladiator0S1a3": {
+    "name": "夜明け"
+  },
+  "starGladiator0S1af": {
+    "name": "永劫の太陽"
+  },
+  "starGladiator0S1b1": {
+    "name": "燃える太陽"
+  },
+  "starGladiator0S1b2": {
+    "name": "火傷"
+  },
+  "starGladiator0S1b3": {
+    "name": "閃光"
+  },
+  "starGladiator0S1bf": {
+    "name": "太陽の冠"
+  },
+  "starGladiator0S2": {
+    "name": "太陽爆発"
+  },
+  "starGladiator0S2a1": {
+    "name": "太陽の扇"
+  },
+  "starGladiator0S2a2": {
+    "name": "太陽の疾風"
+  },
+  "starGladiator0S2a3": {
+    "name": "目くらまし"
+  },
+  "starGladiator0S2af": {
+    "name": "反射の太陽"
+  },
+  "starGladiator0S2b1": {
+    "name": "真昼の太陽"
+  },
+  "starGladiator0S2b2": {
+    "name": "昼"
+  },
+  "starGladiator0S2b3": {
+    "name": "太陽の刻印"
+  },
+  "starGladiator0S2bf": {
+    "name": "灼熱の太陽"
+  },
+  "starGladiator1P0": {
+    "name": "月の祝福"
+  },
+  "starGladiator1P1": {
+    "name": "月の歩み"
+  },
+  "starGladiator1P2": {
+    "name": "月の蹴り"
+  },
+  "starGladiator1P3": {
+    "name": "潮"
+  },
+  "starGladiator1P4": {
+    "name": "真夜中"
+  },
+  "starGladiator1P5": {
+    "name": "月の守り"
+  },
+  "starGladiator1P6": {
+    "name": "夜の光"
+  },
+  "starGladiator1S1": {
+    "name": "満月脚"
+  },
+  "starGladiator1S1a1": {
+    "name": "月の軌道"
+  },
+  "starGladiator1S1a2": {
+    "name": "高速の月相"
+  },
+  "starGladiator1S1a3": {
+    "name": "エクリプス"
+  },
+  "starGladiator1S1af": {
+    "name": "連鎖の月"
+  },
+  "starGladiator1S1b1": {
+    "name": "満月"
+  },
+  "starGladiator1S1b2": {
+    "name": "月の一撃"
+  },
+  "starGladiator1S1b3": {
+    "name": "月光"
+  },
+  "starGladiator1S1bf": {
+    "name": "新月"
+  },
+  "starGladiator1S2": {
+    "name": "朔月脚"
+  },
+  "starGladiator1S2a1": {
+    "name": "満ちる月"
+  },
+  "starGladiator1S2a2": {
+    "name": "月の衝撃"
+  },
+  "starGladiator1S2a3": {
+    "name": "月の重力"
+  },
+  "starGladiator1S2af": {
+    "name": "終わりなき落下"
+  },
+  "starGladiator1S2b1": {
+    "name": "月の落下"
+  },
+  "starGladiator1S2b2": {
+    "name": "月のクレーター"
+  },
+  "starGladiator1S2b3": {
+    "name": "月の波動"
+  },
+  "starGladiator1S2bf": {
+    "name": "黒い月"
+  },
+  "starGladiator2P0": {
+    "name": "星の祝福"
+  },
+  "starGladiator2P1": {
+    "name": "星屑"
+  },
+  "starGladiator2P2": {
+    "name": "星座"
+  },
+  "starGladiator2P3": {
+    "name": "太陽と月と星の知識"
+  },
+  "starGladiator2P4": {
+    "name": "天体"
+  },
+  "starGladiator2P5": {
+    "name": "彗星"
+  },
+  "starGladiator2P6": {
+    "name": "星の重力"
+  },
+  "starGladiator2S1": {
+    "name": "流星落下"
+  },
+  "starGladiator2S1a1": {
+    "name": "星を増やす"
+  },
+  "starGladiator2S1a2": {
+    "name": "星のクレーター"
+  },
+  "starGladiator2S1a3": {
+    "name": "流れ星"
+  },
+  "starGladiator2S1af": {
+    "name": "落ちる空"
+  },
+  "starGladiator2S1b1": {
+    "name": "重い星"
+  },
+  "starGladiator2S1b2": {
+    "name": "星の衝撃"
+  },
+  "starGladiator2S1b3": {
+    "name": "輝き"
+  },
+  "starGladiator2S1bf": {
+    "name": "スーパーノヴァ"
+  },
+  "starGladiator2S2": {
+    "name": "太陽と月と星の融合"
+  },
+  "starGladiator2S2a1": {
+    "name": "長き融合"
+  },
+  "starGladiator2S2a2": {
+    "name": "天体の配列"
+  },
+  "starGladiator2S2a3": {
+    "name": "三つの星"
+  },
+  "starGladiator2S2af": {
+    "name": "永劫の融合"
+  },
+  "starGladiator2S2b1": {
+    "name": "合"
+  },
+  "starGladiator2S2b2": {
+    "name": "天の歩み"
+  },
+  "starGladiator2S2b3": {
+    "name": "星の力"
+  },
+  "starGladiator2S2bf": {
+    "name": "不断の融合"
+  },
+  "swordsman0BashDmg": {
+    "name": "強化バッシュ"
+  },
+  "swordsman0BowlingBash": {
+    "name": "粉砕バッシュ"
+  },
+  "swordsman0Coup": {
+    "name": "とどめの一撃"
+  },
+  "swordsman0DeepCut": {
+    "name": "深い傷"
+  },
+  "swordsman0FatalBlow": {
+    "name": "急所攻撃"
+  },
+  "swordsman0GiantSlayer": {
+    "name": "巨人殺し"
+  },
+  "swordsman0Lethal": {
+    "name": "必殺の精度"
+  },
+  "swordsman0MagnumCd": {
+    "name": "高速マグナム"
+  },
+  "swordsman0MagnumDmg": {
+    "name": "強化マグナム"
+  },
+  "swordsman0MagnumInferno": {
+    "name": "地獄のマグナム"
+  },
+  "swordsman0MagnumMark": {
+    "name": "マグナムの炎"
+  },
+  "swordsman0ShoutDread": {
+    "name": "恐怖"
+  },
+  "swordsman0ShoutWeaken": {
+    "name": "号令"
+  },
+  "swordsman0SwordMastery": {
+    "name": "片手剣修練"
+  },
+  "swordsman0Tempered": {
+    "name": "焼き入れの刃"
+  },
+  "swordsman0TwoHand": {
+    "name": "両手剣修練"
+  },
+  "swordsman0WarriorReach": {
+    "name": "戦士の間合い"
+  },
+  "swordsman0WeaponMastery": {
+    "name": "武器マスタリー"
+  },
+  "swordsman1Adrenaline": {
+    "name": "アドレナリン"
+  },
+  "swordsman1AutoBerserk": {
+    "name": "オートバーサーク"
+  },
+  "swordsman1Berserk": {
+    "name": "バーサーク"
+  },
+  "swordsman1Bloodthirst": {
+    "name": "血の渇望"
+  },
+  "swordsman1Brutality": {
+    "name": "残虐"
+  },
+  "swordsman1Charge": {
+    "name": "突撃"
+  },
+  "swordsman1Cleave": {
+    "name": "連続斬り"
+  },
+  "swordsman1DanceArea": {
+    "name": "旋風"
+  },
+  "swordsman1DanceCd": {
+    "name": "速き舞"
+  },
+  "swordsman1DanceDmg": {
+    "name": "ダンスステップ"
+  },
+  "swordsman1DanceFinale": {
+    "name": "死の舞"
+  },
+  "swordsman1DoubleSlash": {
+    "name": "二連斬"
+  },
+  "swordsman1Frenzy": {
+    "name": "狂乱"
+  },
+  "swordsman1Quicken": {
+    "name": "ツーハンドクイッケン"
+  },
+  "swordsman1Relentless": {
+    "name": "容赦なき刃"
+  },
+  "swordsman1Roar": {
+    "name": "咆哮"
+  },
+  "swordsman1SteelFury": {
+    "name": "鋼の怒り"
+  },
+  "swordsman2Bulldozer": {
+    "name": "ロードローラー"
+  },
+  "swordsman2EndureCd": {
+    "name": "耐久力"
+  },
+  "swordsman2EndureHeal": {
+    "name": "根性"
+  },
+  "swordsman2Faith": {
+    "name": "信念"
+  },
+  "swordsman2GuardUp": {
+    "name": "掲げた守り"
+  },
+  "swordsman2HardSkin": {
+    "name": "頑強な肌"
+  },
+  "swordsman2Immovable": {
+    "name": "不動"
+  },
+  "swordsman2LastBreath": {
+    "name": "最後の息"
+  },
+  "swordsman2MovingRecovery": {
+    "name": "移動時HP回復"
+  },
+  "swordsman2Parry": {
+    "name": "シールドマスタリー"
+  },
+  "swordsman2Presence": {
+    "name": "威圧"
+  },
+  "swordsman2ProvokeArea": {
+    "name": "雄叫び"
+  },
+  "swordsman2Recovery": {
+    "name": "回復"
+  },
+  "swordsman2ShieldBashDmg": {
+    "name": "シールドストライク"
+  },
+  "swordsman2ShieldBashReach": {
+    "name": "前衛"
+  },
+  "swordsman2ShieldMastery": {
+    "name": "盾マスタリー"
+  },
+  "swordsman2Stance": {
+    "name": "堅い構え"
+  },
+  "swordsman2Taunt": {
+    "name": "苛烈な挑発"
+  },
+  "swordsman2Wall": {
+    "name": "壁"
+  },
+  "taekwon0Cyclone": {
+    "name": "サイクロン"
+  },
+  "taekwon0Dizzy": {
+    "name": "めまい"
+  },
+  "taekwon0Gale": {
+    "name": "疾風"
+  },
+  "taekwon0Lightness": {
+    "name": "軽さ"
+  },
+  "taekwon0MildWind": {
+    "name": "柔らかな風"
+  },
+  "taekwon0RoundArea": {
+    "name": "大払い"
+  },
+  "taekwon0RoundCd": {
+    "name": "円のリズム"
+  },
+  "taekwon0RoundDmg": {
+    "name": "回し蹴り"
+  },
+  "taekwon0StormEye": {
+    "name": "台風の目"
+  },
+  "taekwon0TornadoCd": {
+    "name": "速攻スピン"
+  },
+  "taekwon0TornadoDmg": {
+    "name": "ハリケーンキック"
+  },
+  "taekwon0Typhoon": {
+    "name": "台風"
+  },
+  "taekwon0Warm": {
+    "name": "暖かい風"
+  },
+  "taekwon0Whirl": {
+    "name": "つむじ風"
+  },
+  "taekwon0Wind": {
+    "name": "風"
+  },
+  "taekwon1Celestial": {
+    "name": "天空の斧"
+  },
+  "taekwon1Combo": {
+    "name": "コンボ"
+  },
+  "taekwon1Concussion": {
+    "name": "脳震盪"
+  },
+  "taekwon1CounterArea": {
+    "name": "広い反撃"
+  },
+  "taekwon1CounterCd": {
+    "name": "反射神経"
+  },
+  "taekwon1CounterDmg": {
+    "name": "反撃の一打"
+  },
+  "taekwon1Devil": {
+    "name": "悪魔"
+  },
+  "taekwon1Feeling": {
+    "name": "感知"
+  },
+  "taekwon1Fist": {
+    "name": "鋼の拳"
+  },
+  "taekwon1Flying": {
+    "name": "飛び蹴り"
+  },
+  "taekwon1HeelArea": {
+    "name": "かかと斧"
+  },
+  "taekwon1HeelCd": {
+    "name": "リズム"
+  },
+  "taekwon1HeelDmg": {
+    "name": "かかと落とし"
+  },
+  "taekwon1Kihop": {
+    "name": "キホップ"
+  },
+  "taekwon1Precision": {
+    "name": "精密"
+  },
+  "taekwon1Vital": {
+    "name": "急所打ち"
+  },
+  "taekwon2Breathing": {
+    "name": "呼吸"
+  },
+  "taekwon2Comfort": {
+    "name": "安楽"
+  },
+  "taekwon2Dodge": {
+    "name": "Flee"
+  },
+  "taekwon2Guard": {
+    "name": "守り"
+  },
+  "taekwon2IronBody": {
+    "name": "鉄の体"
+  },
+  "taekwon2Knowledge": {
+    "name": "知識"
+  },
+  "taekwon2Meditation": {
+    "name": "瞑想"
+  },
+  "taekwon2Mission": {
+    "name": "テコンミッション"
+  },
+  "taekwon2PeacefulBreak": {
+    "name": "安らかな休息"
+  },
+  "taekwon2SoulLink": {
+    "name": "ソウルリンク"
+  },
+  "taekwon2SprintCd": {
+    "name": "助走"
+  },
+  "taekwon2SprintDur": {
+    "name": "スタミナ"
+  },
+  "taekwon2Stride": {
+    "name": "大股"
+  },
+  "taekwon2Temper": {
+    "name": "鍛錬"
+  },
+  "taekwon2Tempered": {
+    "name": "鍛えた体"
+  },
+  "thief0BombArea": {
+    "name": "毒の飛沫"
+  },
+  "thief0BombCd": {
+    "name": "手元の薬瓶"
+  },
+  "thief0BombCount": {
+    "name": "薬瓶の雨"
+  },
+  "thief0Edp": {
+    "name": "エンチャントデッドリーポイズン"
+  },
+  "thief0EnvenomCd": {
+    "name": "速攻の刺突"
+  },
+  "thief0EnvenomDmg": {
+    "name": "毒の刃"
+  },
+  "thief0Fan": {
+    "name": "扇状の短剣"
+  },
+  "thief0Fumes": {
+    "name": "毒の蒸気"
+  },
+  "thief0Poison": {
+    "name": "濃縮毒"
+  },
+  "thief0PoisonReact": {
+    "name": "毒の反応"
+  },
+  "thief0Potent": {
+    "name": "強力な毒"
+  },
+  "thief0Toxicology": {
+    "name": "毒物学"
+  },
+  "thief0Toxin": {
+    "name": "遅効性の毒"
+  },
+  "thief0VenomMix": {
+    "name": "複合毒"
+  },
+  "thief0VenomSplasher": {
+    "name": "ベナムスプラッシャー"
+  },
+  "thief1Blind": {
+    "name": "盲目"
+  },
+  "thief1CritBlow": {
+    "name": "確かな刃"
+  },
+  "thief1Dagger": {
+    "name": "ブレイドマスタリー"
+  },
+  "thief1DoubleAttack": {
+    "name": "ダブルアタック"
+  },
+  "thief1FanArea": {
+    "name": "広がる扇"
+  },
+  "thief1FanDmg": {
+    "name": "研ぎ澄まされた刃"
+  },
+  "thief1Gangster": {
+    "name": "ギャングスターパラダイス"
+  },
+  "thief1QuickHands": {
+    "name": "早業"
+  },
+  "thief1Raid": {
+    "name": "卑劣な薙ぎ払い"
+  },
+  "thief1Reflexes": {
+    "name": "反射神経"
+  },
+  "thief1SandArea": {
+    "name": "遠投の砂"
+  },
+  "thief1SandCd": {
+    "name": "手元の砂"
+  },
+  "thief1SonicBlow": {
+    "name": "アドレナリンラッシュ"
+  },
+  "thief1StoneCount": {
+    "name": "石の雨"
+  },
+  "thief1StoneDmg": {
+    "name": "投石"
+  },
+  "thief1StoneStun": {
+    "name": "正確な投石"
+  },
+  "thief1Strip": {
+    "name": "ストリップアーマー"
+  },
+  "thief1ThiefEye": {
+    "name": "盗賊の目"
+  },
+  "thief2Ambush": {
+    "name": "待ち伏せ"
+  },
+  "thief2Backslide": {
+    "name": "バックステップ"
+  },
+  "thief2Breath": {
+    "name": "一息"
+  },
+  "thief2CaltropCount": {
+    "name": "マキビシ追加"
+  },
+  "thief2CaltropDur": {
+    "name": "錆びたマキビシ"
+  },
+  "thief2Cloaking": {
+    "name": "さまよう影"
+  },
+  "thief2DimensionDoor": {
+    "name": "ディメンションドア"
+  },
+  "thief2HidingCd": {
+    "name": "速攻ハイディング"
+  },
+  "thief2HidingDur": {
+    "name": "長きハイディング"
+  },
+  "thief2ImproveDodge": {
+    "name": "回避率増加"
+  },
+  "thief2Instinct": {
+    "name": "本能"
+  },
+  "thief2Opportunist": {
+    "name": "機会主義者"
+  },
+  "thief2Preserve": {
+    "name": "プリザーブ"
+  },
+  "thief2Reject": {
+    "name": "リジェクトソード"
+  },
+  "thief2ShadowFan": {
+    "name": "影からの奇襲"
+  },
+  "thief2Stealth": {
+    "name": "隠密"
+  },
+  "thief2StepCd": {
+    "name": "瞬歩"
+  },
+  "thief2StepDur": {
+    "name": "残る影"
+  },
+  "thief2Tough": {
+    "name": "なめし革の肌"
+  },
+  "wizard0P0": {
+    "name": "獄炎"
+  },
+  "wizard0P1": {
+    "name": "灼熱の肌"
+  },
+  "wizard0P2": {
+    "name": "火山の怒り"
+  },
+  "wizard0P3": {
+    "name": "オーバーヒート"
+  },
+  "wizard0P4": {
+    "name": "炎術師"
+  },
+  "wizard0P5": {
+    "name": "内なる炎"
+  },
+  "wizard0P6": {
+    "name": "残り火"
+  },
+  "wizard0S1": {
+    "name": "メテオストーム"
+  },
+  "wizard0S1a1": {
+    "name": "流星雨"
+  },
+  "wizard0S1a2": {
+    "name": "クレーター"
+  },
+  "wizard0S1a3": {
+    "name": "燃える空"
+  },
+  "wizard0S1af": {
+    "name": "炎の雨"
+  },
+  "wizard0S1b1": {
+    "name": "燃える流星"
+  },
+  "wizard0S1b2": {
+    "name": "衝撃"
+  },
+  "wizard0S1b3": {
+    "name": "残り火"
+  },
+  "wizard0S1bf": {
+    "name": "天の岩"
+  },
+  "wizard0S2": {
+    "name": "ファイアーピラー"
+  },
+  "wizard0S2a1": {
+    "name": "火炎追加"
+  },
+  "wizard0S2a2": {
+    "name": "速い炎"
+  },
+  "wizard0S2a3": {
+    "name": "炎の刻印"
+  },
+  "wizard0S2af": {
+    "name": "燃える大地"
+  },
+  "wizard0S2b1": {
+    "name": "灼熱の火柱"
+  },
+  "wizard0S2b2": {
+    "name": "貪る炎"
+  },
+  "wizard0S2b3": {
+    "name": "息詰まる熱"
+  },
+  "wizard0S2bf": {
+    "name": "反射の柱"
+  },
+  "wizard1P0": {
+    "name": "氷の心臓"
+  },
+  "wizard1P1": {
+    "name": "守りの霜"
+  },
+  "wizard1P2": {
+    "name": "氷の心"
+  },
+  "wizard1P3": {
+    "name": "結晶"
+  },
+  "wizard1P4": {
+    "name": "霜の盾"
+  },
+  "wizard1P5": {
+    "name": "冬"
+  },
+  "wizard1P6": {
+    "name": "内なる冷気"
+  },
+  "wizard1S1": {
+    "name": "フロストノヴァ"
+  },
+  "wizard1S1a1": {
+    "name": "凍気の波"
+  },
+  "wizard1S1a2": {
+    "name": "絶えぬ冷気"
+  },
+  "wizard1S1a3": {
+    "name": "霜"
+  },
+  "wizard1S1af": {
+    "name": "反射のノヴァ"
+  },
+  "wizard1S1b1": {
+    "name": "氷のノヴァ"
+  },
+  "wizard1S1b2": {
+    "name": "永久氷"
+  },
+  "wizard1S1b3": {
+    "name": "もろい氷"
+  },
+  "wizard1S1bf": {
+    "name": "壊滅のノヴァ"
+  },
+  "wizard1S2": {
+    "name": "ストームガスト"
+  },
+  "wizard1S2a1": {
+    "name": "長い吹雪"
+  },
+  "wizard1S2a2": {
+    "name": "凍てつく風"
+  },
+  "wizard1S2a3": {
+    "name": "広い吹雪"
+  },
+  "wizard1S2af": {
+    "name": "絶対零度"
+  },
+  "wizard1S2b1": {
+    "name": "激しい吹雪"
+  },
+  "wizard1S2b2": {
+    "name": "速い吹雪"
+  },
+  "wizard1S2b3": {
+    "name": "破片"
+  },
+  "wizard1S2bf": {
+    "name": "二重の吹雪"
+  },
+  "wizard2P0": {
+    "name": "静電気"
+  },
+  "wizard2P1": {
+    "name": "避雷針"
+  },
+  "wizard2P2": {
+    "name": "高速詠唱"
+  },
+  "wizard2P3": {
+    "name": "過負荷"
+  },
+  "wizard2P4": {
+    "name": "永遠の嵐"
+  },
+  "wizard2P5": {
+    "name": "電圧"
+  },
+  "wizard2P6": {
+    "name": "絶縁体"
+  },
+  "wizard2S1": {
+    "name": "ユピテルサンダー"
+  },
+  "wizard2S1a1": {
+    "name": "双子の気弾"
+  },
+  "wizard2S1a2": {
+    "name": "貫通ボルト"
+  },
+  "wizard2S1a3": {
+    "name": "速い雷"
+  },
+  "wizard2S1af": {
+    "name": "連鎖する雷"
+  },
+  "wizard2S1b1": {
+    "name": "強力な雷"
+  },
+  "wizard2S1b2": {
+    "name": "放電"
+  },
+  "wizard2S1b3": {
+    "name": "イオン化"
+  },
+  "wizard2S1bf": {
+    "name": "ユピテルの怒り"
+  },
+  "wizard2S2": {
+    "name": "ロードオブヴァーミリオン"
+  },
+  "wizard2S2a1": {
+    "name": "大空"
+  },
+  "wizard2S2a2": {
+    "name": "閃光"
+  },
+  "wizard2S2a3": {
+    "name": "疾風の稲妻"
+  },
+  "wizard2S2af": {
+    "name": "天の怒り"
+  },
+  "wizard2S2b1": {
+    "name": "雷の王"
+  },
+  "wizard2S2b2": {
+    "name": "電気の過負荷"
+  },
+  "wizard2S2b3": {
+    "name": "感電"
+  },
+  "wizard2S2bf": {
+    "name": "電場"
+  }
+}
