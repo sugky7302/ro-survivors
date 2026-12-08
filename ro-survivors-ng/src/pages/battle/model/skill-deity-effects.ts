@@ -237,8 +237,9 @@ export function startStampede(
     onAdvance: (point) => {
       const last = trail.at(-1)!;
       if (Math.hypot(point.x - last.x, point.y - last.y) > 22) trail.push(point);
-      for (const target of host.findEnemiesInRadius(point.x + dirX * 20, point.y + dirY * 20, 75)) {
-        if (visited.has(target.id)) continue;
+      const contacts = host.findEnemiesInRadius(point.x + dirX * 20, point.y + dirY * 20, 75)
+        .filter((target) => !visited.has(target.id));
+      for (const target of contacts) {
         visited.add(target.id);
         const side = Math.sign(dirX * (target.y - point.y) - dirY * (target.x - point.x)) || (host.rng() < 0.5 ? -1 : 1);
         host.dealDirectDamage({
@@ -247,8 +248,10 @@ export function startStampede(
           fromX: target.x + dirY * side * 10, fromY: target.y - dirX * side * 10,
         });
       }
+      if (contacts.length > 0) host.emitSfx('ef_hit2', 0.4, 3);
     },
     onLand: (point) => {
+      host.emitSfx('ef_magnumbreak', 0.45, 2);
       const center = { x: point.x + dirX * 34, y: point.y + dirY * 34 };
       host.emitFx(center.x, center.y, 110, 'fx_stampede', 450);
       hitDeityArea(host, { ...center, radius: 110, skillId: 'cart_rush',
@@ -274,7 +277,7 @@ export function startStampede(
   }) ?? false;
   if (launched) {
     host.applyBuff('immune', 1, 360);
-    host.emitSfx('ef_magnumbreak', 0.35);
+    host.emitSfx('ef_magnumbreak', 0.35, 2);
   }
   return launched;
 }

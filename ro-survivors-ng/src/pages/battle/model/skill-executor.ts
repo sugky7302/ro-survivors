@@ -669,6 +669,7 @@ function executeDedicatedSkill(
         host.emitFx(point.x, point.y, 120, 'fx_shadow_dance', 450);
       }
       host.emitFx(near.x, near.y, 55, 'fx_shadowstep', 450);
+      host.emitSfx('ef_hiding', 0.5);
       return true;
     }
 
@@ -686,6 +687,8 @@ function executeDedicatedSkill(
     }
 
     case 'enlarge_weight': {
+      host.emitSfx('ef_magnumbreak', 0.5, 2);
+      host.emitSfx('ef_beginspell', 0.4);
       if (deityRank > 0) {
         // @3013490：架勢持續 4 秒，基礎治療 20%，神祇額外治療 bk(rank)。
         const duration = durMs(4);
@@ -695,7 +698,6 @@ function executeDedicatedSkill(
         host.healPlayer(host.playerMaxHp * (0.35 + 0.02 * (deityRank - 1)));
         applyDeityStatusInRadius(host, host.playerX, host.playerY, 190, spec.id, { knock: 420 });
         host.emitFx(host.playerX, host.playerY, 190, 'fx_armored_cart', duration);
-        host.emitSfx('ef_magnumbreak', 0.5);
         return true;
       }
       host.applyBuff('brace', 0.4, durMs(8));
@@ -711,7 +713,6 @@ function executeDedicatedSkill(
           fromY: host.playerY,
         });
       }
-      host.emitSfx('ef_magnumbreak', 0.5);
       return true;
     }
 
@@ -725,6 +726,7 @@ function executeDedicatedSkill(
         });
       }
       const targets = host.findEnemiesInRadius(host.playerX + host.facingX * 90, host.playerY + host.facingY * 90, 110 * host.stats.areaMult * eff.areaFactor);
+      host.emitSfx('ef_magnumbreak', 0.35, 2);
       host.applyBuff('immune', 1, 500);
       for (const t of targets) {
         host.dealDirectDamage({
@@ -738,6 +740,7 @@ function executeDedicatedSkill(
           fromY: host.playerY,
         });
       }
+      if (targets.length > 0) host.scheduleAction(0, () => host.emitSfx('ef_hit2', 0.4, 3));
       const rushCart = ie('rushCart');
       if (rushCart > 0 && host.rng() < rushCart) {
         for (const t of host.findEnemiesInRadius(host.playerX, host.playerY, 140 * host.stats.areaMult)) {
@@ -818,15 +821,19 @@ function executeDedicatedSkill(
       const dist = Math.hypot(target.x - host.playerX, target.y - host.playerY);
       const distBonus = 1 + Math.min(1, dist / Math.max(1, reach));
       const stun = getEffectVal(spec, 'stun', eff.effectRank, 0.8);
-      host.dealDirectDamage({
-        targetId: target.id,
-        rawDamage: 26 * eff.dmgFactor * distBonus,
-        skillId: spec.id,
-        isBasic: false,
-        element: 'neutral',
-        hitFlags: mergeSkillHitFlags(hitFlags, { stun, knock: 140 }),
-        fromX: host.playerX,
-        fromY: host.playerY,
+      host.scheduleAction(200, () => {
+        const current = host.findEnemyById ? host.findEnemyById(target.id) : target;
+        if (!current || current.dead) return;
+        host.dealDirectDamage({
+          targetId: target.id,
+          rawDamage: 26 * eff.dmgFactor * distBonus,
+          skillId: spec.id,
+          isBasic: false,
+          element: 'neutral',
+          hitFlags: mergeSkillHitFlags(hitFlags, { stun, knock: 140, sound: 'ef_hit2' }),
+          fromX: host.playerX,
+          fromY: host.playerY,
+        });
       });
       const pathPct = ie('chargePath');
       if (pathPct > 0) {
@@ -857,14 +864,18 @@ function executeDedicatedSkill(
       if (!target) return false;
       const dmg = 28 * eff.dmgFactor;
       const splashR = 110 * host.stats.areaMult * eff.areaFactor;
+      /** 只在主目標仍可命中時播放揮擊和命中聲。 */
       const strike = (): void => {
+        const current = host.findEnemyById ? host.findEnemyById(target.id) : target;
+        if (!current || current.dead) return;
+        host.emitSfx('ef_bash', 0.5);
         host.dealDirectDamage({
           targetId: target.id,
           rawDamage: dmg,
           skillId: spec.id,
           isBasic: false,
           element: 'neutral',
-          hitFlags: mergeSkillHitFlags(hitFlags, { knock: 200 }),
+          hitFlags: mergeSkillHitFlags(hitFlags, { knock: 200, sound: 'ef_hit2' }),
           fromX: host.playerX,
           fromY: host.playerY,
         });
@@ -882,8 +893,8 @@ function executeDedicatedSkill(
           });
         }
       };
-      strike();
-      host.scheduleAction(140, strike);
+      host.scheduleAction(0, strike);
+      host.scheduleAction(100, strike);
       host.emitFx(target.x, target.y, splashR, 'fx_bowling_bash', 400);
       return true;
     }
@@ -917,6 +928,7 @@ function executeDedicatedSkill(
         });
       }
       host.emitFx(target.x, target.y, radius, 'fx_shield_charge', 400);
+      host.emitSfx('ef_shieldpress', 0.5);
       return true;
     }
 
@@ -968,6 +980,7 @@ function executeDedicatedSkill(
         radius,
         ttlMs: dur,
         tickMs: 500,
+        firstTickMs: 500,
         rawDamagePerTick: 9 * eff.dmgFactor,
         element: 'fire',
         fx: 'fx_volcano',
@@ -996,6 +1009,7 @@ function executeDedicatedSkill(
         fx: 'fx_deluge',
         hitFlags: mergeSkillHitFlags(hitFlags, { slow: 0.35 }),
       });
+      host.emitSfx('water_spray', 0.5);
       return true;
     }
 
@@ -1013,6 +1027,7 @@ function executeDedicatedSkill(
       const luck = Math.round(ie('abraLuck') * 4);
       const table = [0, 1, 2, 3, 4, 5, ...Array.from({ length: Math.max(0, luck) }, (_v, idx) => (idx % 2 ? 3 : 5))];
       const roll = table[Math.floor(host.rng() * table.length)] ?? 0;
+      host.emitSfx('ef_beginspell', 0.5);
       if (roll === 3) {
         host.healPlayer(host.playerMaxHp * 0.2);
       } else if (roll === 5) {
@@ -1020,7 +1035,7 @@ function executeDedicatedSkill(
       } else {
         const elem = roll === 0 ? 'fire' : roll === 1 ? 'water' : roll === 2 ? 'wind' : 'neutral';
         const extraHit: SkillHitFlags = roll === 1 ? { freeze: 1.8 } : roll === 4 ? { stun: 1.5 } : {};
-        for (const e of enemies.slice(0, 8)) {
+        for (const e of enemies.slice(0, roll === 2 ? 6 : 8)) {
           host.dealDirectDamage({
             targetId: e.id,
             rawDamage: 30 * eff.dmgFactor,
@@ -1034,7 +1049,6 @@ function executeDedicatedSkill(
         }
       }
       host.emitFx(host.playerX, host.playerY, 180, 'fx_abracadabra', 500);
-      host.emitSfx('ef_beginspell', 0.5);
       return true;
     }
 
@@ -1096,6 +1110,7 @@ function executeDedicatedSkill(
       if (dCrit > 0) host.applyBuff('crit', dCrit, durMs(6));
       if (dSpd > 0) host.applyBuff('speed', dSpd, durMs(6));
       host.emitFx(host.playerX, host.playerY, 180, 'fx_detecting', 450);
+      host.emitSfx('ef_beginspell', 0.4);
       return true;
     }
 
@@ -1106,23 +1121,25 @@ function executeDedicatedSkill(
       const radius = 85 * host.stats.areaMult * eff.areaFactor * (big ? 1.6 : 1);
       const traps = big ? 1 : 2 + Math.max(0, eff.countBonus);
       const rearmCount = !big && ie('trapRearm') > 0 ? 2 : 1;
+      host.emitSfx('ef_trapon', 0.5);
       for (let i = 0; i < traps; i++) {
         const t = targets[i % targets.length]!;
         host.spawnZone({
           skillId: spec.id,
           kind: 'ground',
-          x: t.x,
-          y: t.y,
+          x: host.playerX + (t.x - host.playerX) * 0.55 + (host.rng() - 0.5) * 40,
+          y: host.playerY + (t.y - host.playerY) * 0.55 + (host.rng() - 0.5) * 30,
           radius,
-          ttlMs: Math.round(1800 * rearmCount * eff.durationFactor),
-          tickMs: 900,
+          ttlMs: durMs(12),
+          tickMs: 200,
+          firstTickMs: 200,
+          trapTriggers: rearmCount,
           rawDamagePerTick: 32 * eff.dmgFactor * (big ? 2 : 1),
           element: 'fire',
           fx: 'fx_claymore_trap',
           hitFlags: mergeSkillHitFlags(hitFlags, { knock: 120 }),
         });
       }
-      host.emitSfx('ef_trapon', 0.5);
       return true;
     }
 
@@ -1220,6 +1237,7 @@ function executeDedicatedSkill(
       host.applyBuff('armor', 1 + ie('drumArmor'), dur);
       host.applyBuff('drum', 1, dur);
       host.emitFx(host.playerX, host.playerY, 80, 'fx_drum', 500);
+      host.emitSfx('ef_rageburst', 0.4);
       return true;
     }
 
@@ -1231,6 +1249,7 @@ function executeDedicatedSkill(
       const healPct = ie('siegHeal');
       if (healPct > 0) host.healPlayer(host.playerMaxHp * healPct);
       host.emitFx(host.playerX, host.playerY, 80, 'fx_siegfried', 500);
+      host.emitSfx('ef_angelus', 0.4);
       return true;
     }
 
@@ -1254,6 +1273,7 @@ function executeDedicatedSkill(
         fx: 'fx_sanctuary',
         hitFlags: mergeSkillHitFlags(hitFlags, { undeadMult: 2 }),
       });
+      host.emitSfx('heal', 0.5);
       return true;
     }
 
@@ -1262,7 +1282,7 @@ function executeDedicatedSkill(
       host.applyBuff('safetywall', 1, durMs(15), charges);
       host.grantShield(Math.max(20, Math.round(host.playerMaxHp * 0.2 * eff.durationFactor)));
       host.emitFx(host.playerX, host.playerY, 75, 'fx_safety_wall', 700);
-      host.emitSfx('ef_angelus', 0.45);
+      host.emitSfx('ef_angelus', 0.5);
       return true;
     }
 
@@ -1272,6 +1292,7 @@ function executeDedicatedSkill(
       host.applyBuff('damage', 0.16 + ie('impoPower'), dur);
       host.applyBuff('impositio', 1, dur);
       host.emitFx(host.playerX, host.playerY, 70, 'fx_impositio', 500);
+      host.emitSfx('ef_blessing', 0.5);
       return true;
     }
 
@@ -1282,7 +1303,7 @@ function executeDedicatedSkill(
       host.applyBuff('magnificat', 1, dur);
       const regenPct = ie('magniRegen');
       if (regenPct > 0) host.applyBuff('regen', host.playerMaxHp * regenPct, dur);
-      host.emitSfx('ef_blessing', 0.45);
+      host.emitSfx('ef_angelus', 0.5);
       return true;
     }
 
@@ -1293,6 +1314,7 @@ function executeDedicatedSkill(
       host.applyBuff('damage', 0.15, dur);
       const fHaste = ie('furyHaste');
       if (fHaste > 0) host.applyBuff('haste', fHaste * 100, dur);
+      host.emitSfx('ef_rageburst', 0.5);
       return true;
     }
 
@@ -1341,6 +1363,7 @@ function executeDedicatedSkill(
     case 'back_stab': {
       const target = host.findNearestEnemy(300);
       if (!target) return false;
+      host.emitSfx('attack_dagger', 0.6);
       host.dealDirectDamage({
         targetId: target.id,
         rawDamage: 42 * eff.dmgFactor,
@@ -1453,36 +1476,42 @@ function executeDedicatedSkill(
       const target = host.findNearestEnemy(340);
       if (!target) return false;
       const radius = 95 * host.stats.areaMult * eff.areaFactor;
-      host.spawnZone({
-        skillId: spec.id,
-        kind: 'ground',
-        x: target.x,
-        y: target.y,
-        radius,
-        ttlMs: durMs(6),
-        tickMs: 500,
-        rawDamagePerTick: 10 * eff.dmgFactor,
-        element: 'fire',
-        fx: 'fx_demonstration',
-        hitFlags,
-      });
       host.emitSfx('nj_throw', 0.4);
+      host.scheduleAction(450, () => {
+        host.emitSfx('ef_firewall', 0.5);
+        host.spawnZone({
+          skillId: spec.id,
+          kind: 'ground',
+          x: target.x,
+          y: target.y,
+          radius,
+          ttlMs: durMs(6),
+          tickMs: 500,
+          firstTickMs: 500,
+          rawDamagePerTick: 10 * eff.dmgFactor,
+          element: 'fire',
+          fx: 'fx_demonstration',
+          hitFlags,
+        });
+      });
       return true;
     }
 
     case 'call_homunculus': {
       if (!host.findNearestEnemy(400)) return false;
       const count = 1 + Math.max(0, eff.countBonus);
-      const tickMs = Math.max(200, Math.round(600 / (1 + ie('homunHaste'))));
+      const tickMs = Math.max(200, Math.round(1000 / (1 + ie('homunHaste'))));
       for (let i = 0; i < count; i++) {
         host.spawnZone({
           skillId: spec.id,
           kind: 'orbit',
           x: host.playerX - 40 - i * 30,
           y: host.playerY + 18,
-          radius: 42 * host.stats.areaMult,
-          ttlMs: durMs(16),
+          radius: 230,
+          ttlMs: durMs(18),
           tickMs,
+          firstTickMs: 400,
+          nearestTargetDelayMs: 120,
           rawDamagePerTick: 18 * eff.dmgFactor,
           element: 'neutral',
           fx: 'fx_homunculus',
@@ -1499,17 +1528,19 @@ function executeDedicatedSkill(
     case 'summon_flora': {
       if (!host.findNearestEnemy(350)) return false;
       const count = 1 + Math.max(0, eff.countBonus);
-      const radius = 120 * host.stats.areaMult * eff.areaFactor;
+      const radius = 170 * host.stats.areaMult * eff.areaFactor;
       for (let i = 0; i < count; i++) {
         const angle = host.rng() * Math.PI * 2;
         host.spawnZone({
           skillId: spec.id,
           kind: 'ground',
           x: host.playerX + Math.cos(angle) * 60,
-          y: host.playerY + Math.sin(angle) * 60,
+          y: host.playerY + Math.sin(angle) * 45,
           radius,
           ttlMs: durMs(14),
-          tickMs: 700,
+          tickMs: 900,
+          firstTickMs: 400,
+          nearestTargetDelayMs: 200,
           rawDamagePerTick: 16 * eff.dmgFactor,
           element: 'neutral',
           fx: 'fx_summon_flora',
@@ -1568,6 +1599,7 @@ function executeDedicatedSkill(
         radius,
         ttlMs: durMs(8),
         tickMs: 500,
+        firstTickMs: 500,
         rawDamagePerTick: 14 * eff.dmgFactor,
         element: 'fire',
         fx: 'fx_warmth_sun',
@@ -1584,6 +1616,7 @@ function executeDedicatedSkill(
       const candidates = host.findEnemiesInRadius(host.playerX, host.playerY, 320);
       if (candidates.length === 0) return false;
       const target = [...candidates].sort((a, b) => Number(b.isBoss) - Number(a.isBoss) || b.hp - a.hp)[0]!;
+      host.emitSfx('hit_fist4', 0.6);
       host.dealDirectDamage({
         targetId: target.id,
         rawDamage: 34 * eff.dmgFactor,

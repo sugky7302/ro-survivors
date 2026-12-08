@@ -103,6 +103,12 @@ export interface SkillExecutionHost {
     readonly radius: number;
     readonly ttlMs: number;
     readonly tickMs: number;
+    /** 從區域建立到首次判定的時間。省略時在首幀判定。 */
+    readonly firstTickMs?: number;
+    /** 設定後每次只選最近目標，並在此延遲後確認命中。 */
+    readonly nearestTargetDelayMs?: number;
+    /** 設定後僅在目標踏入觸發半徑時消耗一次。 */
+    readonly trapTriggers?: number;
     readonly rawDamagePerTick: number;
     readonly healPerTick?: number;
     readonly element: string;

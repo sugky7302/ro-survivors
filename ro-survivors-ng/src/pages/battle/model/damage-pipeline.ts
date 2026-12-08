@@ -487,9 +487,11 @@ export interface ComputePlayerHurtParams {
   readonly rng: () => number;
 }
 
+/** 區分一般格擋、技能格擋與閃避，供呼叫端執行受擊反應。 */
 export interface PlayerHurtResult {
   readonly dodged: boolean;
   readonly blocked: boolean;
+  readonly guarded?: true;
   readonly shieldAbsorbed: number;
   readonly hpDamage: number;
   readonly consumedKaupe: boolean;
@@ -508,7 +510,7 @@ export function computeMonsterDamageToPlayer(params: ComputePlayerHurtParams): P
 
   // 自動防禦（Auto Guard）格擋
   if (!params.trueDamage && params.buffs.autoguard > 0 && params.rng() < params.buffs.autoguard) {
-    return { dodged: false, blocked: true, shieldAbsorbed: 0, hpDamage: 0, consumedKaupe: false };
+    return { dodged: false, blocked: true, guarded: true, shieldAbsorbed: 0, hpDamage: 0, consumedKaupe: false };
   }
 
   // 閃避判定（結合裝備／屬性 Flee 與 buff Flee）

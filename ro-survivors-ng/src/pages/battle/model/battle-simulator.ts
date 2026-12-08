@@ -160,6 +160,8 @@ import {
   runCastHooks,
   runHitHooks,
   runHurtHooks,
+  resolveAutoGuardBlock,
+  resolveKaupeCounter,
   runKillHooks,
   runStartHooks,
   runTickHooks,
@@ -257,6 +259,7 @@ interface RuntimeProjectile {
   shakeOnShieldEnd?: boolean;
 }
 
+/** 記錄地面與召喚效果的脈衝時間，以及陷阱剩餘觸發次數。 */
 interface RuntimeZone {
   readonly id: number;
   readonly skillId: string;
@@ -269,6 +272,9 @@ interface RuntimeZone {
   readonly maxTtlMs: number;
   readonly tickMs: number;
   tickAccMs: number;
+  readonly pulseThroughExpiry?: boolean;
+  readonly nearestTargetDelayMs?: number;
+  trapTriggers?: number;
   readonly rawDamagePerTick: number;
   readonly healPerTick?: number;
   readonly element: string;
@@ -2593,6 +2599,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** 建立技能執行所需的戰鬥動作，並將音效送入同一場戰鬥的事件佇列。 */
   private buildSkillHost(buffs: ActiveBuffSnapshot): SkillExecutionHost {
     let firstShield: RuntimeProjectile | undefined;
     return {
@@ -2714,7 +2721,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
           ttlMs: z.ttlMs,
           maxTtlMs: z.ttlMs,
           tickMs: z.tickMs,
-          tickAccMs: z.tickMs, // 落地首幀可立即判定
+          tickAccMs: z.tickMs - (z.firstTickMs ?? 0),
+          pulseThroughExpiry: z.firstTickMs !== undefined,
+          nearestTargetDelayMs: z.nearestTargetDelayMs,
+          trapTriggers: z.trapTriggers,
           rawDamagePerTick: z.rawDamagePerTick,
           healPerTick: z.healPerTick,
           element: z.element,
@@ -3140,6 +3150,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     };
   }
 
+  /** 讓天賦反應共用戰鬥傷害、增益與音效事件。 */
   private buildTalentHookHost(buffs: ActiveBuffSnapshot): TalentHookActionHost {
     return {
       nowSec: this.elapsedMs / 1000,
@@ -3193,6 +3204,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       triggerFreeSkillCast: (skillId, damageMult) => this.triggerFreeSkillCast(skillId, damageMult),
       scheduleAction: (delayMs, fn) => {
         this.scheduled.push({ delayMs, fn });
+      },
+      emitSfx: (sound, volume, limit) => {
+        this.events.push({ type: 'sfx', sound, volume, ...(limit !== undefined && { limit }) });
       },
       emitFx: (x, y, radius, fx, durationMs) => {
         this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
@@ -4048,10 +4062,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     let sightPulsePlayed = false;
     for (let i = this.zones.length - 1; i >= 0; i--) {
       const z = this.zones[i]!;
+      const pulseDtMs = Math.min(dtMs, z.ttlMs);
       z.ttlMs -= dtMs;
       if (z.ttlMs <= 0) {
         this.zones.splice(i, 1);
-        continue;
+        if (!z.pulseThroughExpiry || pulseDtMs <= 0) continue;
       }
 
       // 環繞型（orbit）跟隨玩家旋轉
@@ -4082,8 +4097,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
           skillId: 'sight', element: 'fire', hitFlags: { ...z.hitFlags, knock: 0 } }, 'Sightrasher');
       }
 
-      z.tickAccMs += dtMs;
-      if (z.tickAccMs < z.tickMs) continue;
+      z.tickAccMs += pulseDtMs;
+      if (z.tickAccMs + 1e-6 < z.tickMs) continue;
       z.tickAccMs -= z.tickMs;
 
       if (z.healPerTick && z.healPerTick > 0) {
@@ -4092,27 +4107,62 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
       }
 
-      if (z.rawDamagePerTick > 0 && z.owner === 'player') {
-        for (const m of this.monsters) {
-          if (m.dead) continue;
-          const reach = z.radius + m.radius;
-          const dx = m.x - z.x;
-          const dy = m.y - z.y;
-          if (dx * dx + dy * dy <= reach * reach) {
-            this.damageMonsterWithPipeline({
-              monster: m,
-              rawDamage: z.rawDamagePerTick,
-              skillId: z.skillId,
-              isBasic: false,
-              element: z.element,
-              hitFlags: z.hitFlags,
-              fromX: z.x,
-              fromY: z.y,
-            });
-          }
-        }
-      }
+      if (z.rawDamagePerTick > 0 && z.owner === 'player') this.applyZonePulse(z);
     }
+  }
+
+  /** 依地面、召喚及陷阱的觸發條件結算傷害對應的音效。 */
+  private applyZonePulse(zone: RuntimeZone): void {
+    if (zone.nearestTargetDelayMs !== undefined) {
+      let target: RuntimeMonster | undefined;
+      let nearest = zone.radius;
+      for (const monster of this.monsters) {
+        if (monster.dead) continue;
+        const distance = Math.hypot(monster.x - zone.x, monster.y - zone.y);
+        if (distance > nearest) continue;
+        target = monster;
+        nearest = distance;
+      }
+      if (target) {
+        this.scheduled.push({ delayMs: zone.nearestTargetDelayMs, fn: () => {
+          if (!target.dead) this.damageWithZone(zone, target);
+        } });
+      } else {
+        // 召喚物附近沒有目標時，每 200 ms 重新搜尋。
+        zone.tickAccMs += zone.tickMs - 200;
+      }
+      return;
+    }
+    if (zone.trapTriggers !== undefined) {
+      if (!this.monsters.some((monster) => !monster.dead &&
+        Math.hypot(monster.x - zone.x, monster.y - zone.y) <= 32)) return;
+      this.events.push({ type: 'sfx', sound: 'ef_firehit', volume: 0.5, limit: 3 });
+      zone.trapTriggers--;
+      // 每個陷阱每次爆炸只播放一聲。重裝後以 200 ms 間隔恢復偵測。
+      if (zone.trapTriggers === 0) zone.ttlMs = 0;
+      else zone.tickAccMs -= 800;
+    }
+    for (const monster of this.monsters) {
+      if (monster.dead) continue;
+      const reach = zone.radius + monster.radius;
+      const dx = monster.x - zone.x;
+      const dy = monster.y - zone.y;
+      if (dx * dx + dy * dy <= reach * reach) this.damageWithZone(zone, monster);
+    }
+  }
+
+  /** 讓區域傷害經過與其他命中相同的傷害及音效判定。 */
+  private damageWithZone(zone: RuntimeZone, monster: RuntimeMonster): void {
+    this.damageMonsterWithPipeline({
+      monster,
+      rawDamage: zone.rawDamagePerTick,
+      skillId: zone.skillId,
+      isBasic: false,
+      element: zone.element,
+      hitFlags: zone.hitFlags,
+      fromX: zone.x,
+      fromY: zone.y,
+    });
   }
 
   private getPlayerStatusModifiers(): AggregatedStatusModifiers | undefined {
@@ -4315,6 +4365,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return true;
   }
 
+  /** 結算一次受擊。成功擋下時只執行對應技能的受擊反應。 */
   private hurtPlayer(
     rawDamage: number,
     attacker: RuntimeMonster | undefined,
@@ -4391,17 +4442,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
     });
 
     if (res.consumedKaupe) {
-      const kaupe = this.buffs.find((b) => b.id === 'kaupe');
-      if (kaupe) kaupe.stacks = Math.max(0, kaupe.stacks - 1);
+      if (this.spendBuff('kaupe')) {
+        resolveKaupeCounter(this.buildTalentHookHost(buffs), attacker ? this.toHitHookTarget(attacker) : undefined);
+      }
       return;
     }
 
+    if (res.guarded) resolveAutoGuardBlock(this.buildTalentHookHost(buffs));
     if (res.dodged || res.blocked) return;
 
     this.shield = Math.max(0, this.shield - res.shieldAbsorbed);
 
     const hurt = runHurtHooks(
-      this.buildTalentHookHost(buffs),
+      this.buildTalentHookHost(trueDamage ? buffs : { ...buffs, autoguard: 0 }),
       res.hpDamage,
       attacker ? this.toHitHookTarget(attacker) : undefined,
     );
@@ -4491,9 +4544,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** 處理致死傷害。凱澤爾救援在消耗增益時播放一次復活聲。 */
   private handlePlayerDeath(buffs: ActiveBuffSnapshot): void {
     if (buffs.kaizel || this.revivesUsed < this.stats.revives) {
       if (buffs.kaizel) {
+        this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: 0.6 });
         this.buffs = this.buffs.filter((b) => b.id !== 'kaizel');
       } else {
         this.revivesUsed += 1;

@@ -63,6 +63,14 @@ const HIT_SOUNDS: Readonly<Record<string, string | readonly string[]>> = {
   call_spirits: FISTS,
   chain_combo: FISTS,
   full_moon_kick: FISTS,
+  new_moon_kick: FISTS,
+  back_stab: 'ef_hit2',
+  kaupe: 'ef_hit2',
+  volcano: 'ef_firehit',
+  demonstration: 'ef_firehit',
+  warmth_sun: 'ef_firehit',
+  call_homunculus: SHORT_WIND_HITS,
+  summon_flora: ['hit_fist3'],
   coldbolt: ICE_HITS,
   frost_nova: ICE_HITS,
   storm_gust: ICE_HITS,
@@ -84,7 +92,8 @@ export function battleSkillHitSound(
     ? element === 'wind' ? WIND_HITS : element === 'water' ? 'ef_frostdiver2' : 'ef_firehit'
     : undefined;
   const hindsight = skillId === 'hindsight' && element ? HINDSIGHT_BOLT_AUDIO[element]?.hit : undefined;
-  const sounds = explicit ?? HIT_SOUNDS[skillId] ?? infused ?? hindsight;
+  const abraLightning = skillId === 'abracadabra' && element === 'wind' ? WIND_HITS : undefined;
+  const sounds = explicit ?? HIT_SOUNDS[skillId] ?? infused ?? hindsight ?? abraLightning;
   if (!sounds) return undefined;
   if (typeof sounds === 'string') return { sound: sounds, volume: 0.3, limit: 3 };
   return { sound: sounds[variant % sounds.length]!, volume: 0.3, limit: 4 };

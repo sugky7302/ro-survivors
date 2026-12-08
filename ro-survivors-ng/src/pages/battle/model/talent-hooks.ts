@@ -384,6 +384,7 @@ export interface TalentHookActionHost {
   triggerFreeSkillCast(skillId: string, damageMult: number): void;
   scheduleAction(delayMs: number, fn: () => void): void;
   emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
+  emitSfx?(sound: string, volume: number, limit?: number): void;
 }
 
 export interface HitHookTarget {
@@ -681,6 +682,48 @@ export function runHitHooks(
   }
 }
 
+/** 播放自動防禦的格擋聲，並觸發已取得的格擋天賦。 */
+export function resolveAutoGuardBlock(host: TalentHookActionHost): void {
+  const { derived } = host;
+  host.emitSfx?.('ef_shieldpress', 0.35, 2);
+  const guardBurst = queryTalentExt(derived, 'guardBurst');
+  if (guardBurst > 0) {
+    host.emitFx(host.playerX, host.playerY, 90, 'fx_guard_burst', 300);
+    for (const e of host.findEnemiesInRadius(host.playerX, host.playerY, 90)) {
+      if (e.dead) continue;
+      host.dealFlatDamage({
+        targetId: e.id,
+        amount: Math.max(1, Math.round(guardBurst * derived.powerMelee)),
+        skillId: 'auto_guard',
+        part: 'Luz del escudo',
+        element: 'holy',
+        knock: 120,
+        fromX: host.playerX,
+        fromY: host.playerY,
+      });
+    }
+  }
+  const guardHeal = queryTalentExt(derived, 'guardHeal');
+  if (guardHeal > 0) host.healPlayer(host.playerMaxHp * guardHeal);
+}
+
+/** 凱巫佩消耗一次充能後，對仍存活的攻擊者結算反擊。 */
+export function resolveKaupeCounter(host: TalentHookActionHost, attacker?: HitHookTarget): void {
+  const { derived } = host;
+  const counter = queryTalentExt(derived, 'kaupeCounter');
+  if (counter > 0 && attacker && !attacker.dead) {
+    host.dealFlatDamage({
+      targetId: attacker.id,
+      amount: Math.max(1, Math.round(counter * derived.powerMagic)),
+      skillId: 'kaupe',
+      part: 'Contraataque',
+      knock: 160,
+      fromX: host.playerX,
+      fromY: host.playerY,
+    });
+  }
+}
+
 /**
  * 執行全部 8 個 `ha.hurt` 鉤子，回傳經天賦修正後的傷害值（0 表示完全吸收／擋下／免死）。
  * 對應 bundle：`#5, #6, #7, #31, #35, #44, #50, #51`。
@@ -728,25 +771,7 @@ export function runHurtHooks(
 
   // [#35] auto_guard 格擋（guardBurst + guardHeal）與 reflect 反傷
   if (buffs.autoguard > 0 && rng() < buffs.autoguard) {
-    const guardBurst = queryTalentExt(derived, 'guardBurst');
-    if (guardBurst > 0) {
-      host.emitFx(host.playerX, host.playerY, 90, 'fx_guard_burst', 300);
-      for (const e of host.findEnemiesInRadius(host.playerX, host.playerY, 90)) {
-        if (e.dead) continue;
-        host.dealFlatDamage({
-          targetId: e.id,
-          amount: Math.max(1, Math.round(guardBurst * derived.powerMelee)),
-          skillId: 'auto_guard',
-          part: 'Luz del escudo',
-          element: 'holy',
-          knock: 120,
-          fromX: host.playerX,
-          fromY: host.playerY,
-        });
-      }
-    }
-    const guardHeal = queryTalentExt(derived, 'guardHeal');
-    if (guardHeal > 0) host.healPlayer(host.playerMaxHp * guardHeal);
+    resolveAutoGuardBlock(host);
     return { damage: 0, kaizelSaved: false };
   }
   const reflect = queryTalentExt(derived, 'reflect');
@@ -779,18 +804,7 @@ export function runHurtHooks(
 
   // [#51] kaupe（充能閃避＋kaupeCounter）、kaahi（受擊回血＋kaahiThorn）、kaizel（致死復活）
   if (buffs.kaupeCharges > 0 && host.spendBuff('kaupe')) {
-    const counter = queryTalentExt(derived, 'kaupeCounter');
-    if (counter > 0 && attacker && !attacker.dead) {
-      host.dealFlatDamage({
-        targetId: attacker.id,
-        amount: Math.max(1, Math.round(counter * derived.powerMagic)),
-        skillId: 'kaupe',
-        part: 'Contraataque',
-        knock: 160,
-        fromX: host.playerX,
-        fromY: host.playerY,
-      });
-    }
+    resolveKaupeCounter(host, attacker);
     return { damage: 0, kaizelSaved: false };
   }
   if (buffs.kaahi) {
@@ -808,6 +822,7 @@ export function runHurtHooks(
   if (dmg >= host.playerHp && buffs.kaizel && host.spendBuff('kaizel')) {
     const healPct = 0.5 + queryTalentExt(derived, 'kaizelHeal');
     host.healPlayer(host.playerMaxHp * healPct);
+    host.emitSfx?.('ef_angelus', 0.6);
     return { damage: 0, kaizelSaved: true };
   }
 
