@@ -2104,8 +2104,11 @@ export class BattleScene {
     context.fillStyle = color;
     context.fillText(String(Math.round(amount)), 64, 32);
     const texture = new THREE.CanvasTexture(canvas);
-    const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
+    // 傷害數字不做深度測試並最後繪製：首領與菁英的貼圖又高又大，
+    // 若照一般深度排序，數字會被怪物本身或隆起的地形擋住而看不到。
+    const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, depthTest: false });
     const sprite = new THREE.Sprite(material);
+    sprite.renderOrder = 20;
     const ground = this.terrain?.heightAt(x, y) ?? 0;
     sprite.position.set(x, ground + 60, y);
     sprite.scale.set(48, 24, 1);
