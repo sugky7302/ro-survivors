@@ -78,13 +78,36 @@ describe('BattleScene 畫面設定', () => {
     } as BattleMonsterState;
     vi.spyOn(scene['terrain']!, 'heightAt').mockImplementation(x => (x < 110 ? -32 : -64));
     try {
-      scene.render({ ...emptyState, monsters: [monster] }, []);
+      const behind = { ...monster, id: 8, y: 65 };
+      scene.render({ ...emptyState, monsters: [monster, behind] }, []);
       const view = scene['monsterBillboards'].get(7)!;
       const mesh = view.billboard.object3d;
       const bottom = mesh.geometry.getAttribute('position').getY(3);
       expect(mesh.localToWorld(new Vector3(0, bottom, 0)).y).toBeGreaterThan(-64);
       expect(mesh.rotation.x).toBe(0);
-      expect((mesh.material as MeshBasicMaterial).depthTest).toBe(true);
+      const other = scene['monsterBillboards'].get(8)!.billboard.object3d;
+      const material = mesh.material as MeshBasicMaterial;
+      const camera = scene['world'].cameraRef;
+      expect(mesh.position.clone().sub(view.groundAnchor).dot(camera.getWorldDirection(new Vector3()))).toBeCloseTo(-28);
+      expect(mesh.renderOrder).toBe(2);
+      expect(other.renderOrder).toBe(2);
+      expect(other.position.clone().project(camera).z).toBeGreaterThan(mesh.position.clone().project(camera).z);
+      expect(material.depthTest).toBe(true);
+      expect(material.depthWrite).toBe(false);
+      expect(material.forceSinglePass).toBe(true);
+      expect(other.material).toBe(material);
+      expect(scene['monsterAtlases'].size).toBe(1);
+
+      const sharedMap = material.map!;
+      const disposal = vi.spyOn(sharedMap, 'dispose');
+      scene.render({ ...emptyState, monsters: [monster, { ...behind, bossOpacity: 0.5 }] }, []);
+      expect(other.material).not.toBe(material);
+      expect((other.material as MeshBasicMaterial).map).toBe(sharedMap);
+      expect(material.opacity).toBe(1);
+      scene.render({ ...emptyState, monsters: [monster] }, []);
+      expect(disposal).not.toHaveBeenCalled();
+      scene.dispose();
+      expect(disposal).toHaveBeenCalledOnce();
     } finally {
       scene.dispose();
     }

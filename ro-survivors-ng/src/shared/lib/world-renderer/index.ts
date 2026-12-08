@@ -23,6 +23,6 @@ export {
 export type { TerrainCollision, TerrainFirePoint, TerrainMetadata, TerrainOptions, TerrainThemeEntry } from './terrain';
 export { decodeWallGeometry } from './wall-geometry';
 export type { DecodedWallGeometry } from './wall-geometry';
-export { BILLBOARD_SCALE, SpriteBillboard, spriteFrameRect, spriteWorldSize } from './sprite-billboard';
+export { BILLBOARD_SCALE, SpriteBillboard, createSpriteAtlasTexture, spriteFrameRect, spriteWorldSize } from './sprite-billboard';
 export type { SpriteFrameRect } from './sprite-billboard';
 export { placePaperdollBillboard } from './paperdoll-billboard';

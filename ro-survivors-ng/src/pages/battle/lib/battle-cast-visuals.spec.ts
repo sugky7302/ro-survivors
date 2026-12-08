@@ -31,6 +31,10 @@ it('魔法陣在二百毫秒內長到判定直徑，詠唱結束後淡出', () =
     expect(material.opacity).toBeCloseTo(0.3875);
     expect(material.depthTest).toBe(false);
     expect(pillar.position.toArray()).toEqual([10, 2, 20]);
+    expect((pillar.material as THREE.MeshBasicMaterial).map).toMatchObject({
+      colorSpace: THREE.NoColorSpace, flipY: false, generateMipmaps: false,
+      minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+    });
     slot.castingMs = 800;
     visual.render([toPublicSkillSlot(slot)], 13, 25, 0, 1);
     expect(circle.scale.x).toBe(200);

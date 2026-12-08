@@ -38,6 +38,18 @@ export function spriteWorldSize(frame: SpriteFrameRect): { width: number; height
   return { width: frame.w * BILLBOARD_SCALE, height: frame.h * BILLBOARD_SCALE };
 }
 
+/** 建立可跨精靈共用的圖集貼圖，由呼叫端負責釋放。 */
+export function createSpriteAtlasTexture(image: HTMLImageElement | HTMLCanvasElement): THREE.Texture {
+  const texture = new THREE.Texture(image);
+  texture.flipY = false;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.NearestFilter;
+  texture.magFilter = THREE.NearestFilter;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 /**
  * 面向鏡頭的精靈平面（billboard）。以一張平面承載 sprite 影格貼圖，
  * 每幀依相機四元數轉向。平面尺寸依影格像素 × BILLBOARD_SCALE，
@@ -48,6 +60,7 @@ export class SpriteBillboard {
   private readonly geometry: THREE.BufferGeometry;
   private readonly material: THREE.MeshBasicMaterial;
   private texture: THREE.Texture | null = null;
+  private ownsTexture = false;
   private image: HTMLImageElement | HTMLCanvasElement;
 
   constructor(image: HTMLImageElement | HTMLCanvasElement) {
@@ -73,17 +86,13 @@ export class SpriteBillboard {
     return this.mesh;
   }
 
-  setTexture(image: HTMLImageElement | HTMLCanvasElement): void {
+  /** 更新圖集。傳入共用貼圖時，呼叫端須保留貼圖至所有精靈釋放後。 */
+  setTexture(image: HTMLImageElement | HTMLCanvasElement, sharedTexture?: THREE.Texture): void {
     this.image = image;
-    if (this.texture && this.texture.image === image) return;
-    this.texture?.dispose();
-    this.texture = new THREE.Texture(image as never);
-    this.texture.flipY = false;
-    this.texture.generateMipmaps = false;
-    this.texture.minFilter = THREE.NearestFilter;
-    this.texture.magFilter = THREE.NearestFilter;
-    this.texture.colorSpace = THREE.SRGBColorSpace;
-    this.texture.needsUpdate = true;
+    if (sharedTexture ? this.texture === sharedTexture : this.ownsTexture && this.texture?.image === image) return;
+    if (this.ownsTexture) this.texture?.dispose();
+    this.texture = sharedTexture ?? createSpriteAtlasTexture(image);
+    this.ownsTexture = sharedTexture === undefined;
     this.material.map = this.texture;
     this.material.needsUpdate = true;
   }
@@ -119,8 +128,9 @@ export class SpriteBillboard {
     this.mesh.quaternion.copy(camera.quaternion);
   }
 
+  /** 釋放精靈的網格與自行建立的貼圖。共用圖集由呼叫端釋放。 */
   dispose(): void {
-    this.texture?.dispose();
+    if (this.ownsTexture) this.texture?.dispose();
     this.geometry.dispose();
     this.material.dispose();
   }

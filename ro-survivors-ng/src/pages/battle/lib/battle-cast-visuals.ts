@@ -202,7 +202,16 @@ export class BattleCastVisuals {
     let texture = this.textures.get(url);
     if (!texture) {
       texture = this.loader.load(url);
-      texture.colorSpace = THREE.SRGBColorSpace;
+      if (id === 'tex_magic_target') {
+        texture.colorSpace = THREE.SRGBColorSpace;
+      } else {
+        // 原作 hn(source, true) 使用原始色值及未翻轉貼圖，光柱的 UV 已依 xG 反向。
+        texture.colorSpace = THREE.NoColorSpace;
+        texture.flipY = false;
+        texture.generateMipmaps = false;
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+      }
       this.textures.set(url, texture);
     }
     return texture;

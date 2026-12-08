@@ -3,6 +3,7 @@ import {
   SpriteBillboard,
   TerrainRenderer,
   WorldRenderer,
+  createSpriteAtlasTexture,
   placePaperdollBillboard,
   spriteFrameRect,
   type SpriteFrameRect,
@@ -365,8 +366,17 @@ type PickupVisual = {
   readonly glow?: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
 };
 
+/** 場景所有精靈共用同一圖集。一般外觀共用材質，受擊與特殊色調使用個別材質。 */
+interface MonsterAtlas {
+  readonly texture: THREE.Texture;
+  readonly normal: THREE.MeshBasicMaterial;
+}
+
+/** 怪物精靈的影格、地面錨點與個別呈現狀態。 */
 type MonsterBillboardView = {
   readonly billboard: SpriteBillboard;
+  readonly material: THREE.MeshBasicMaterial;
+  atlas?: MonsterAtlas;
   readonly flash: { value: number };
   readonly groundAnchor: THREE.Vector3;
   asset?: SpriteAsset;
@@ -390,6 +400,7 @@ export class BattleScene {
   private lookKey = '';
   private lookRevision = 0;
   private monsterBillboards = new Map<number, MonsterBillboardView>();
+  private readonly monsterAtlases = new Map<SpriteAsset['image'], MonsterAtlas>();
   private readonly monsterStatusSprites = new Map<number, { id: string; sprite: THREE.Sprite }>();
   private readonly monsterStatusTextures = new Map<string, THREE.CanvasTexture>();
   private monsterAssets = new Map<string, SpriteAsset>();
@@ -887,6 +898,11 @@ export class BattleScene {
     for (const billboard of this.playerLayers) billboard.dispose();
     this.petBillboard.dispose();
     for (const { billboard } of this.monsterBillboards.values()) billboard.dispose();
+    for (const { texture, normal } of this.monsterAtlases.values()) {
+      normal.dispose();
+      texture.dispose();
+    }
+    this.monsterAtlases.clear();
     for (const entry of this.monsterStatusSprites.values()) {
       this.world.sceneRef.remove(entry.sprite);
       entry.sprite.material.dispose();
@@ -1035,6 +1051,7 @@ export class BattleScene {
       }).catch(() => undefined);
   }
 
+  /** 依當幀地面錨點與受擊狀態更新精靈。共用材質仍由渲染器依深度排列。 */
   private renderMonsters(state: BattleState, now: number, timestamp: number, reducedMotion: boolean): void {
     const seen = new Set<number>();
     const actors = state.storyActor ? [...state.monsters, state.storyActor] : state.monsters;
@@ -1044,25 +1061,25 @@ export class BattleScene {
       if (!view) {
         const billboard = new SpriteBillboard(document.createElement('canvas'));
         billboard.object3d.visible = false;
-        view = {
-          billboard, groundAnchor: new THREE.Vector3(),
-          flash: monsterFlashUniform(billboard.object3d.material as THREE.MeshBasicMaterial),
-        };
+        const material = billboard.object3d.material as THREE.MeshBasicMaterial;
+        // 一張平面的兩面不會互相遮住。雙面材質以一次繪製提交。
+        material.forceSinglePass = true;
+        view = { billboard, material, groundAnchor: new THREE.Vector3(), flash: monsterFlashUniform(material) };
         this.monsterBillboards.set(monster.id, view);
         this.world.sceneRef.add(billboard.object3d);
       }
-      const { billboard, flash } = view;
+      const { billboard, flash, material } = view;
       const impact = this.hitFeedback.pose(monster.id, timestamp, reducedMotion);
       if (!impact?.stopped || !view.frame) this.updateMonsterBillboard(view, monster, state, now, impact);
       flash.value = impact?.flash ? 1 : 0;
       const scale = monsterScale(monster);
       this.placeMonsterBillboard(view, scale);
-      const material = billboard.object3d.material as THREE.MeshBasicMaterial;
       const statusVisual = monsterStatusVisual(monster.statuses);
-      material.color.setHex(
-        monster.hitFlashMs > 0 ? hitFlashColor(monster.hitFlashMs) : (statusVisual?.tint ?? 0xffffff),
-      );
-      material.opacity = monster.bossOpacity ?? 1;
+      const tint = monster.hitFlashMs > 0 ? hitFlashColor(monster.hitFlashMs) : (statusVisual?.tint ?? 0xffffff);
+      const opacity = monster.bossOpacity ?? 1;
+      material.color.setHex(tint);
+      material.opacity = opacity;
+      billboard.object3d.material = (tint === 0xffffff && opacity === 1 && flash.value === 0 ? view.atlas?.normal : undefined) ?? material;
 
       if (statusVisual) {
         let badge = this.monsterStatusSprites.get(monster.id);
@@ -1105,8 +1122,10 @@ export class BattleScene {
       }
     }
     for (const [id, view] of this.monsterBillboards) {
-      const { billboard, flash } = view;
+      const { billboard, flash, material } = view;
       if (!seen.has(id)) {
+        // 遺體保留個別材質，淡出或閃白不會改到仍在繪製的其他怪物。
+        billboard.object3d.material = material;
         if (this.hitFeedback.retainsDefeated(id, timestamp, reducedMotion)) {
           flash.value = 1;
           this.placeMonsterBillboard(view, billboard.object3d.scale.x);
@@ -1142,6 +1161,7 @@ export class BattleScene {
     mesh.scale.y *= scale;
   }
 
+  /** 以現有影格規則更新怪物精靈，圖集在更換角色素材時才重新綁定。 */
   private updateMonsterBillboard(
     view: MonsterBillboardView,
     monster: BattleMonsterState,
@@ -1168,14 +1188,34 @@ export class BattleScene {
     const nativePyramid = this.manifest.sprites[monster.sprite]?.startsWith('sprites/pyramid/') ?? false;
     const frame = monsterFrame(asset, monster, now, nativePyramid);
     if (!frame) return;
-    if (view.asset !== asset || !sameSpriteFrame(view.frame, frame)) {
-      billboard.setTexture(asset.image);
+    const assetChanged = view.asset !== asset;
+    if (assetChanged) {
+      view.atlas = this.monsterAtlas(asset.image, view.material);
+      billboard.setTexture(asset.image, view.atlas.texture);
+      view.asset = asset;
+    }
+    if (assetChanged || !sameSpriteFrame(view.frame, frame)) {
       billboard.setFrame(frame);
       view.frame = frame;
-      view.asset = asset;
     }
     billboard.object3d.visible = true;
     if (nativePyramid && state.phase === 'running') this.playNativeWalkFrame(asset, monster, now);
+  }
+
+  /** 為同一圖集配置一次 GPU 貼圖與一般材質，供同場景的怪物共用。 */
+  private monsterAtlas(image: SpriteAsset['image'], source: THREE.MeshBasicMaterial): MonsterAtlas {
+    let atlas = this.monsterAtlases.get(image);
+    if (!atlas) {
+      const texture = createSpriteAtlasTexture(image);
+      const normal = source.clone();
+      normal.map = texture;
+      normal.color.setHex(0xffffff);
+      normal.opacity = 1;
+      monsterFlashUniform(normal);
+      atlas = { texture, normal };
+      this.monsterAtlases.set(image, atlas);
+    }
+    return atlas;
   }
 
   /** 將畫面像素換算成沿受擊方向移動的世界距離。 */
