@@ -10,19 +10,23 @@ describe('新聞日誌', () => {
       loadNews('ja'),
       loadNews('pt-BR'),
     ]);
-    expect(es).toHaveLength(42);
-    expect(en).toHaveLength(42);
-    expect(zh).toHaveLength(42);
-    expect(en[1].title).toContain('December 1, 2026');
-    expect(zh[1].title).toContain('2026 年 12 月 1 日');
-    expect(es[0].html).toMatch(/navegador guarda.*recursos de terceros/i);
-    expect(en[0].html).toMatch(/browser stores progress.*Third-party assets/);
-    expect(zh[0].html).toMatch(/瀏覽器.*遊戲進度.*第三方素材/);
-    expect(ja).toBe(en);
-    expect(pt).toBe(en);
+    // 44 = 單機版 1.2.0、1.1.0 兩則公告 + 原有的 42 則（單機版說明 + 原作版本）。
+    expect(es).toHaveLength(44);
+    expect(en).toHaveLength(44);
+    expect(zh).toHaveLength(44);
+    expect(es[0].title).toBe('1.2.0 — 7 de diciembre de 2026');
+    expect(es[1].title).toBe('1.1.0 — 6 de diciembre de 2026');
+    expect(en[0].title).toContain('December 7, 2026');
+    expect(zh[0].title).toContain('2026 年 12 月 7 日');
+    expect(es[2].html).toMatch(/navegador guarda.*recursos de terceros/i);
+    expect(en[2].html).toMatch(/browser stores progress.*Third-party assets/);
+    expect(zh[2].html).toMatch(/瀏覽器.*遊戲進度.*第三方素材/);
+    // ja、pt-BR 沒有原作公告資料，沿用英文（新版既有慣例）；單機版公告是新的陣列副本，比對內容相等。
+    expect(ja).toEqual(en);
+    expect(pt).toEqual(en);
   });
 
-  it('以原作 v3 雜湊記錄已讀，跨語系共用', () => {
+  it('以公告版本記錄已讀，跨語系共用', () => {
     const data = new Map<string, string>();
     const storage = {
       keys: () => [...data.keys()],
@@ -36,7 +40,7 @@ describe('新聞日誌', () => {
     };
     expect(hasUnreadNews(storage)).toBe(true);
     markNewsRead(storage);
-    expect(data.get('ro-survivors.news-seen')).toBe('-565288353');
+    expect(data.get('ro-survivors.news-seen')).toBe('1.2.0');
     expect(hasUnreadNews(storage)).toBe(false);
   });
 });

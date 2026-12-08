@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  input,
   Component,
   computed,
   effect,
@@ -14,9 +15,12 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { hasUnreadNews, loadNews, markNewsRead, publicationLocale } from '../model/changelog';
 import type { ReleaseNote } from '../model/changelog';
 
-/** 預設開啟最新原作發布版本（清單索引 0 為單機版說明，索引 1 為最新版本）。 */
+/**
+ * 預設開啟最新發布版本。清單順序：單機版公告（1.2.0、1.1.0…）→ 單機版說明 → 原作版本。
+ * 因此索引 0 就是最新的一版。
+ */
 function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
-  return releases.length > 1 ? 1 : 0;
+  return releases.length > 0 ? 0 : 0;
 }
 
 @Component({
@@ -24,18 +28,20 @@ function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
   imports: [RoButtonDirective, RoWindowComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button
-      type="button"
-      id="news-btn"
-      class="sp-news-btn"
-      [class.fresh]="unread()"
-      (click)="open()"
-    >
-      {{ 'Novedades' | translate }}
-      @if (unread()) {
-        <span class="visually-hidden">{{ 'Novedades sin leer' | translate }}</span>
-      }
-    </button>
+    @if (!hideButton()) {
+      <button
+        type="button"
+        id="news-btn"
+        class="sp-news-btn"
+        [class.fresh]="unread()"
+        (click)="open()"
+      >
+        {{ 'Novedades' | translate }}
+        @if (unread()) {
+          <span class="visually-hidden">{{ 'Novedades sin leer' | translate }}</span>
+        }
+      </button>
+    }
     <dialog #dialog id="news-popup" [attr.aria-label]="'Novedades' | translate" (cancel)="close($event)">
       <ro-window class="news-window" [windowTitle]="'Novedades' | translate" [padded]="false">
         <div class="news-main">
@@ -328,7 +334,9 @@ export class ChangelogComponent {
   private readonly opened = signal(false);
   private readonly userPicked = signal(false);
 
-  protected readonly releases = signal<readonly ReleaseNote[]>([]);
+  /** 只使用對話框、不要「Novedades」按鈕時設為 true（標題畫面的今日更新面板）。 */
+  readonly hideButton = input(false);
+  readonly releases = signal<readonly ReleaseNote[]>([]);
   protected readonly unread = signal(hasUnreadNews(this.storage));
   protected readonly loading = signal(false);
   protected readonly index = signal(1);
@@ -370,7 +378,8 @@ export class ChangelogComponent {
     this.index.set(next);
   }
 
-  protected open(): void {
+  /** 供標題畫面「今日更新」的「完整更新紀錄」按鈕使用。 */
+  open(): void {
     this.userPicked.set(false);
     this.index.set(defaultReleaseIndex(this.releases()));
     this.opened.set(true);

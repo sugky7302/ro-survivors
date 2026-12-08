@@ -11,11 +11,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { getJob } from '@entities/job';
-import { getEquipmentById } from '@entities/item';
+import { EQUIPMENT_SLOTS, getEquipmentById } from '@entities/item';
 import type { CharacterV1 } from '@entities/character';
-import type { AccountStashV1 } from '@entities/account-stash';
-import type { CosmeticCollection } from '@entities/cosmetics';
-import type { PetCollection } from '@entities/pet';
 import {
   createSaveV1,
   MAX_SAVE_BYTES,
@@ -31,6 +28,7 @@ import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { SaveTranslatePipe } from './save-translate.pipe';
 import { readTransferSave, transferBackup } from '../model/transfer-save';
+import { buildSavePreviewCounts, previewCharacters, previewGear } from '../model/preview.rules';
 
 @Component({
   selector: 'app-save-transfer',
@@ -53,34 +51,10 @@ export class SaveTransferComponent {
   protected readonly save = signal<SaveV1 | null>(null);
   protected readonly message = signal('');
   protected readonly backup = signal<{ url: string; filename: string } | null>(null);
-  protected readonly characters = computed(() => {
-    const characters = this.save()?.data[SAVE_CHARACTERS_KEY] as readonly CharacterV1[] | undefined;
-    return [...(characters ?? [])].sort((left, right) => left.slot - right.slot);
-  });
-  private readonly account = computed(
-    () => this.save()?.data['ro-survivors.account.v1'] as AccountStashV1 | undefined,
-  );
-  private readonly gear = computed(
-    () =>
-      this.account()?.inventory ??
-      this.characters().flatMap((character) => character.inventory ?? []),
-  );
-  protected readonly summary = computed(() => {
-    const data = this.save()?.data;
-    const cards = this.account()?.cards;
-    const cardStores = cards
-      ? [cards]
-      : this.characters().map((character) => character.cards ?? {});
-    return {
-      runs: this.characters().filter((character) => data?.[runSnapshotKey(character.id)]).length,
-      gear: this.gear().length,
-      cards: cardStores.flatMap(Object.values).reduce((sum, count) => sum + count, 0),
-      pets: Object.keys((data?.['ro-survivors.pets.v1'] as PetCollection | undefined)?.pets ?? {})
-        .length,
-      cosmetics:
-        (data?.['ro-survivors.cosmetics.v1'] as CosmeticCollection | undefined)?.owned.length ?? 0,
-    };
-  });
+  protected readonly characters = computed(() => previewCharacters(this.save()));
+  private readonly gear = computed(() => previewGear(this.save(), this.characters()));
+  /** 原作概況列（角色、未完成關卡、裝備、卡片、寵物、外觀）。 */
+  protected readonly summary = computed(() => buildSavePreviewCounts(this.save()));
   protected readonly title = computed(() =>
     this.intent() === 'export' ? 'Exportar partida' : 'Importar partida',
   );
@@ -156,10 +130,19 @@ export class SaveTransferComponent {
     );
   }
 
+  /**
+   * 原作 `describeEquipment`：清單每一行是「欄位名稱 · 道具名稱」（含精煉與詞條，
+   * 由 `TranslateService.itemName` 產生，與角色面板一致）。
+   */
   protected equipment(character: CharacterV1): readonly string[] {
-    return Object.values(character.equipped ?? {}).flatMap((uid) => {
-      const item = this.gear().find((entry) => entry.uid === uid);
-      return item ? [this.i18n.itemName(getEquipmentById(item.itemId)?.name ?? String(item.itemId))] : [];
+    const labels = new Map<string, string>(EQUIPMENT_SLOTS.map((slot) => [slot.id as string, slot.name as string]));
+    return Object.entries(character.equipped ?? {}).flatMap(([slot, uid]) => {
+      if (typeof uid !== 'string' || !uid) return [];
+      const gear = this.gear().find((entry) => entry.uid === uid);
+      if (!gear) return [];
+      const name = this.i18n.itemName(getEquipmentById(gear.itemId)?.name ?? String(gear.itemId));
+      const label = this.i18n.translate(labels.get(slot) ?? slot);
+      return [`${label} · ${name}`];
     });
   }
 

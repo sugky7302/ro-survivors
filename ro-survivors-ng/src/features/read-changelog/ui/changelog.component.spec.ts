@@ -36,12 +36,12 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版�
     root.querySelector<HTMLButtonElement>('.sp-news-btn')!.click();
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(root.querySelector('.news-body h2')?.textContent).toContain('1.0 «The Last Ride»');
+      expect(root.querySelector('.news-body h2')?.textContent).toContain('1.2.0');
     });
 
-    // 預設停在索引 1（最新版本），索引 0 為單機版說明
+    // 預設停在索引 0（單機版 1.2.0 公告），索引 2 為單機版說明
     const tabs = root.querySelectorAll<HTMLButtonElement>('#news-tabs button[role="tab"]');
-    expect(tabs[1].classList.contains('active')).toBe(true);
+    expect(tabs[0].classList.contains('active')).toBe(true);
     expect(root.querySelector('.news-body .news-tag')).toBeTruthy();
 
     const revision = values.get('ro-survivors.news-seen');
@@ -52,13 +52,11 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版�
     await i18n.setLocale('zh-TW');
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(root.querySelector('.news-body[lang="zh-TW"] h2')?.textContent).toContain(
-        '1.0 «The Last Ride»',
-      );
+      expect(root.querySelector('.news-body[lang="zh-TW"] h2')?.textContent).toContain('1.2.0');
     });
 
-    // 點擊索引 0 可檢視單機版說明
-    root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="0"]')!.click();
+    // 點擊索引 2 可檢視單機版說明（索引 0、1 為單機版 1.2.0 與 1.1.0 公告）
+    root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="2"]')!.click();
     fixture.detectChanges();
     expect(root.querySelector('.news-body h2')?.textContent).toBe('開源單機版');
 

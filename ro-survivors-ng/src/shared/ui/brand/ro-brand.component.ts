@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { TranslatePipe } from '@shared/lib/i18n';
 
 export type RoBrandVariant = 'splash' | 'compact';
 
@@ -9,6 +10,7 @@ export type RoBrandVariant = 'splash' | 'compact';
 @Component({
   selector: 'ro-brand',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe],
   template: `
     <div
       class="brand"
@@ -21,12 +23,46 @@ export type RoBrandVariant = 'splash' | 'compact';
       @if (subtitle()) {
         <small class="brand-pill">{{ subtitle() }}</small>
       }
+      @if (variant() === 'splash') {
+        <!-- 原作 .sp-tags（main-hOcO6pzu.css）：BETA 與站名兩格。 -->
+        <div class="brand-tags">
+          <span class="brand-tag">BETA</span>
+          <span class="brand-tag light">{{ 'ro-survivors.com' | translate }}</span>
+        </div>
+      }
       <ng-content />
     </div>
   `,
   styles: `
     :host {
       display: block;
+    }
+
+    /* 原作 .sp-tags、.sp-tag（main-hOcO6pzu.css）。 */
+    .brand-tags {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .brand-tag {
+      text-align: center;
+      text-transform: uppercase;
+      font-size: var(--fs-sm);
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fff;
+      background: var(--ro-blue-2);
+      border-radius: 6px;
+      padding: 3px 8px;
+      line-height: 1.2;
+      box-shadow: 0 2px 6px #24418e40;
+    }
+    .brand-tag.light {
+      color: var(--ro-blue-3);
+      background: #fff;
+      text-transform: none;
+      letter-spacing: 0;
     }
     .brand {
       display: flex;

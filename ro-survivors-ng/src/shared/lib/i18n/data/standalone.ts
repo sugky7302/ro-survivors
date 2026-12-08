@@ -14,6 +14,27 @@ export interface StandaloneLocale {
 }
 
 export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> = {
+  // 標題畫面品牌列（原作 .sp-tags 的第二格，各語系相同）。
+  'ro-survivors.com': { en: 'ro-survivors.com', 'zh-TW': 'ro-survivors.com', 'pt-BR': 'ro-survivors.com', ja: 'ro-survivors.com' },
+  // --- 標題畫面「今日更新」預覽（原作 standalone-news.js 的 #sp-today） ---
+  'Novedades de hoy': {
+    en: "Today's update",
+    'zh-TW': '今日更新',
+    'pt-BR': 'Novidades de hoje',
+    ja: '本日のアップデート',
+  },
+  'Historial completo': {
+    en: 'Full changelog',
+    'zh-TW': '完整更新紀錄',
+    'pt-BR': 'Histórico completo',
+    ja: '更新履歴をすべて見る',
+  },
+  'La actualización de hoy no se puede mostrar. Vuelve a cargar la página más tarde.': {
+    en: "Today's update cannot be shown. Reload the page later.",
+    'zh-TW': '今日更新暫時無法顯示，請稍後重新整理。',
+    'pt-BR': 'Não é possível mostrar as novidades de hoje. Recarregue a página mais tarde.',
+    ja: '本日の更新を表示できません。しばらくしてから再読み込みしてください。',
+  },
   // --- 自動備份（原作沒有的新功能，wave172） ---
   'Copia de seguridad automática': {
     en: 'Automatic backup',

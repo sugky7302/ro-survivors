@@ -1,2 +1,4 @@
-// 以原作 build/main-B5fPZH1M.js 的 v3() 規則計算西班牙文發布日誌雜湊。
-export const NEWS_REVISION = "-565288353";
+// 已讀紀錄的版本識別碼：公告集合（單機版 1.2.0 + 原作 1.0 之前）變動時要一起更新，
+// 讓「Novedades」按鈕重新顯示未讀提示。原作用 v3() 對公告字串取雜湊，本專案的公告資料是
+// 已整理好的 HTML（與原作 markdown 不同），因此改用版本字串辨識；規則見 wave176 報告。
+export const NEWS_REVISION = '1.2.0';
