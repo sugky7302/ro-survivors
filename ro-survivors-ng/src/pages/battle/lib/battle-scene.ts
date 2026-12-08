@@ -38,6 +38,8 @@ import { gemIconForValue } from '../model/loot-system';
 import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite-fight';
 import { BattleHitFeedback, criticalNumberScale, type MonsterImpactPose } from './battle-hit-feedback';
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
+import { BattleCastBars } from './battle-cast-bars';
+import { createRodProjectileTexture } from './rod-projectile';
 import { BattleCosmeticPhysics, cosmeticDeaths, nearbyDropSource, type CosmeticDeath } from './battle-cosmetic-physics';
 import { CastleEliteFightView } from './castle-elite-fight-view';
 import { KoboldDuelVisual } from './kobold-duel-visual';
@@ -360,6 +362,7 @@ type PickupVisual = {
 type MonsterBillboardView = {
   readonly billboard: SpriteBillboard;
   readonly flash: { value: number };
+  readonly groundAnchor: THREE.Vector3;
   asset?: SpriteAsset;
   frame?: SpriteFrameRect;
 };
@@ -395,6 +398,8 @@ export class BattleScene {
   private lastPhysicsElapsedMs?: number;
   private readonly pendingCorpses = new Map<number, { death: CosmeticDeath; player: { x: number; y: number } }>();
   private readonly mageVisuals: MageSkillVisuals;
+  private readonly castBars: BattleCastBars;
+  private rodTexture?: THREE.DataTexture;
   private readonly effects = new Map<EffectMesh, EffectStyle>();
   private screenShake = DEFAULT_PREFERENCES.screenShake;
   private shakeRemainingMs = 0;
@@ -465,6 +470,7 @@ export class BattleScene {
     this.world.sceneRef.add(sun);
     this.world.sceneRef.add(this.fxLayer);
     this.hitSparks = new BattleHitSparks(this.world.sceneRef);
+    this.castBars = new BattleCastBars(this.world.sceneRef);
     this.mageVisuals = new MageSkillVisuals(
       this.fxLayer, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0, this.world.cameraRef,
     );
@@ -632,6 +638,8 @@ export class BattleScene {
     }
     this.hitSparks.update(timestamp, this.fxOpacity);
     this.renderPlayer(visibleState, ground, now);
+    this.castBars.render(cinematicPlayer || player.dead ? [] : (player.skills ?? []),
+      this.world.cameraRef, player.x, ground, player.y, deltaMs);
     this.renderMonsters(visibleState, now, timestamp, reducedMotion);
     this.renderProjectiles(visibleState);
     const skillVisualDt = visibleState.phase === 'running' ? dtSec * 1000 : 0;
@@ -844,6 +852,8 @@ export class BattleScene {
     this.disposed = true;
     this.castleView?.dispose();
     this.mageVisuals.dispose();
+    this.castBars.dispose();
+    this.rodTexture?.dispose();
     this.hitFeedback.clear();
     this.hitSparks.dispose();
     this.cosmeticPhysics?.dispose();
@@ -973,6 +983,12 @@ export class BattleScene {
     }
   }
 
+  async prepareMonsters(state: BattleState): Promise<void> {
+    const monsters = state.storyActor ? [...state.monsters, state.storyActor] : state.monsters;
+    const sprites = new Set(monsters.map((monster) => monster.sprite));
+    await Promise.allSettled([...sprites].map((sprite) => this.ensureMonsterAsset(sprite)));
+  }
+
   private async ensureMonsterAsset(spriteId: string): Promise<SpriteAsset | undefined> {
     const cached = this.monsterAssets.get(spriteId);
     if (cached) return cached;
@@ -1007,7 +1023,10 @@ export class BattleScene {
       if (!view) {
         const billboard = new SpriteBillboard(document.createElement('canvas'));
         billboard.object3d.visible = false;
-        view = { billboard, flash: monsterFlashUniform(billboard.object3d.material as THREE.MeshBasicMaterial) };
+        view = {
+          billboard, groundAnchor: new THREE.Vector3(),
+          flash: monsterFlashUniform(billboard.object3d.material as THREE.MeshBasicMaterial),
+        };
         this.monsterBillboards.set(monster.id, view);
         this.world.sceneRef.add(billboard.object3d);
       }
@@ -1016,8 +1035,7 @@ export class BattleScene {
       if (!impact?.stopped || !view.frame) this.updateMonsterBillboard(view, monster, state, now, impact);
       flash.value = impact?.flash ? 1 : 0;
       const scale = monsterScale(monster);
-      billboard.object3d.scale.setScalar(scale);
-      billboard.faceCamera(this.world.cameraRef);
+      this.placeMonsterBillboard(view, scale);
       const material = billboard.object3d.material as THREE.MeshBasicMaterial;
       const statusVisual = monsterStatusVisual(monster.statuses);
       material.color.setHex(
@@ -1065,11 +1083,12 @@ export class BattleScene {
         }
       }
     }
-    for (const [id, { billboard, flash }] of this.monsterBillboards) {
+    for (const [id, view] of this.monsterBillboards) {
+      const { billboard, flash } = view;
       if (!seen.has(id)) {
         if (this.hitFeedback.retainsDefeated(id, timestamp, reducedMotion)) {
           flash.value = 1;
-          billboard.faceCamera(this.world.cameraRef);
+          this.placeMonsterBillboard(view, billboard.object3d.scale.x);
           continue;
         }
         const flight = this.pendingCorpses.get(id);
@@ -1093,6 +1112,14 @@ export class BattleScene {
     }
   }
 
+  private placeMonsterBillboard(view: MonsterBillboardView, scale: number): void {
+    const mesh = view.billboard.object3d;
+    const { x, y, z } = view.groundAnchor;
+    mesh.scale.setScalar(scale);
+    placePaperdollBillboard(mesh, this.world.cameraRef, x, y, z, 0);
+    mesh.scale.y *= scale;
+  }
+
   private updateMonsterBillboard(
     view: MonsterBillboardView,
     monster: BattleMonsterState,
@@ -1104,7 +1131,7 @@ export class BattleScene {
     const ground = this.terrain?.heightAt(monster.x, monster.y) ?? 0;
     const lift = ground + 2 + (monster.bossElevation ?? 0);
     const offset = impact?.recoilPixels ? this.monsterRecoilDistance(monster.x, lift, monster.y, impact) : 0;
-    billboard.object3d.position.set(
+    view.groundAnchor.set(
       monster.x + offset * (impact?.directionX ?? 0),
       lift,
       monster.y + offset * (impact?.directionY ?? 0),
@@ -1146,15 +1173,35 @@ export class BattleScene {
     const seen = new Set<number>();
     for (const projectile of state.projectiles) {
       seen.add(projectile.id);
+      const rod = projectile.skillId === 'atk_rod' && projectile.owner === 'player';
       let mesh = this.projectileMeshes.get(projectile.id);
       if (!mesh) {
-        const geometry = new THREE.SphereGeometry(6, 8, 8);
-        const material = new THREE.MeshBasicMaterial({ color: 0xffdd88 });
+        const geometry = rod ? new THREE.PlaneGeometry(12, 12) : new THREE.SphereGeometry(6, 8, 8);
+        const material = rod
+          ? new THREE.MeshBasicMaterial({
+            map: this.rodTexture ??= createRodProjectileTexture(),
+            transparent: true, depthWrite: false, depthTest: false,
+            blending: THREE.AdditiveBlending, toneMapped: false,
+          })
+          : new THREE.MeshBasicMaterial({ color: 0xffdd88 });
         mesh = new THREE.Mesh(geometry, material);
+        if (rod) {
+          mesh.name = 'rod-projectile';
+          mesh.renderOrder = 12;
+        }
         this.projectileMeshes.set(projectile.id, mesh);
         this.addEffect(mesh);
       }
-      mesh.position.set(projectile.x, 0, projectile.y);
+      if (rod) {
+        const camera = this.world.cameraRef;
+        camera.getWorldDirection(this.camFwd);
+        const tilt = Math.max(0.5, Math.hypot(this.camFwd.x, this.camFwd.z));
+        const ground = this.terrain?.heightAt(projectile.x, projectile.y) ?? 0;
+        mesh.position.set(projectile.x, ground + 35 / tilt, projectile.y);
+        mesh.quaternion.copy(camera.quaternion);
+      } else {
+        mesh.position.set(projectile.x, 0, projectile.y);
+      }
     }
     for (const [id, mesh] of this.projectileMeshes) {
       if (!seen.has(id)) {

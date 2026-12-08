@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Raycaster, Vector3 } from 'three';
 import type { Mesh, MeshBasicMaterial, WebGLRenderer } from 'three';
-import type { AssetManifest } from '@shared/lib/assets';
+import { castingProgress } from './battle-cast-bars';
+import { createRuntimeSkillSlot, toPublicSkillSlot } from '../model/skill-executor';
+import type { AssetManifest, SpriteAsset } from '@shared/lib/assets';
 import type { BattleEvent, BattleMonsterState, BattleState } from '../model/battle-state';
 import { BattleScene, shakeOffset } from './battle-scene';
 
@@ -34,6 +36,78 @@ describe('BattleScene 畫面設定', () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     vi.useRealTimers();
+  });
+
+  it('以執行中的技能計時繪出原作比例的詠唱條，結束後依呈現時間淡出', async () => {
+    const scene = await createScene();
+    try {
+      const base = {
+        ...emptyState, player: {
+          ...emptyState.player,
+          skills: [toPublicSkillSlot({
+            ...createRuntimeSkillSlot('fire_wall', false), castingMs: 500, castingTotalMs: 1000,
+          })],
+        },
+      } as BattleState;
+      scene.render(base, [], undefined, { deltaMs: 16, speed: 1 });
+      const group = scene['world'].sceneRef.getObjectByName('cast-progress');
+      expect(group?.children[1]?.scale.x).toBe(23);
+      expect(castingProgress({ castingMs: 250, castingTotalMs: 1000 })).toBe(0.75);
+      expect(castingProgress({ castingMs: 0, castingTotalMs: 1000 })).toBeUndefined();
+
+      scene.render(emptyState, [], undefined, { deltaMs: 0, speed: 1 });
+      expect(scene['world'].sceneRef.getObjectByName('cast-progress')).toBe(group);
+      scene.render(emptyState, [], undefined, { deltaMs: 180, speed: 1 });
+      expect(scene['world'].sceneRef.getObjectByName('cast-progress')).toBeUndefined();
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('波利沿斜坡站立，地形深度測試仍啟用', async () => {
+    const scene = await createScene();
+    const image = document.createElement('canvas');
+    image.width = image.height = 32;
+    const asset = {
+      image, data: { frames: [[0, 0, 32, 32, 16, 25]], actions: { idle: { dirs: [[0]], delay: 100 } } },
+    } as unknown as SpriteAsset;
+    scene['monsterAssets'].set('poring', asset);
+    const monster = {
+      id: 7, sprite: 'poring', tier: 'normal', scale: 1, elite: false, enraged: false,
+      x: 120, y: 100, vx: 0, vy: 0, facingX: 1, hitFlashMs: 0, statuses: {}, radius: 15,
+    } as BattleMonsterState;
+    vi.spyOn(scene['terrain']!, 'heightAt').mockImplementation(x => (x < 110 ? -32 : -64));
+    try {
+      scene.render({ ...emptyState, monsters: [monster] }, []);
+      const view = scene['monsterBillboards'].get(7)!;
+      const mesh = view.billboard.object3d;
+      const bottom = mesh.geometry.getAttribute('position').getY(3);
+      expect(mesh.localToWorld(new Vector3(0, bottom, 0)).y).toBeGreaterThan(-64);
+      expect(mesh.rotation.x).toBe(0);
+      expect((mesh.material as MeshBasicMaterial).depthTest).toBe(true);
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('法杖光球使用原作雙色紋理與離地高度，保持原有投射物的位置', async () => {
+    const scene = await createScene();
+    const projectile = {
+      id: 1, skillId: 'atk_rod', owner: 'player', x: 190, y: 110,
+      vx: 520, vy: 0, radius: 10, angle: 0, pierceLeft: 0, ttlMs: 100, maxTtlMs: 100, fx: 'fx_atk_rod',
+    } as const;
+    try {
+      scene.render({ ...emptyState, projectiles: [projectile] }, []);
+      const mesh = scene['projectileMeshes'].get(1)!;
+      expect(mesh.name).toBe('rod-projectile');
+      expect(mesh.geometry.type).toBe('PlaneGeometry');
+      expect(mesh.material.map).not.toBeNull();
+      expect(mesh.position.x).toBe(projectile.x);
+      expect(mesh.position.z).toBe(projectile.y);
+      expect(mesh.position.y).toBeGreaterThan(35);
+    } finally {
+      scene.dispose();
+    }
   });
 
   it('關閉震動後同一事件不偏移鏡頭，重新開啟後恢復', async () => {

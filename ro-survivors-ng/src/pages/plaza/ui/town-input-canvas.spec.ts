@@ -48,17 +48,27 @@ describe('TownComponent 觸控輸入綁定', () => {
       input: InputRouter | null;
       canvasRef: { nativeElement: HTMLElement };
     };
+    let finishLoading!: () => void;
+    const ready = new Promise<void>((resolve) => { finishLoading = resolve; });
+    const firstRender = vi.fn();
     vi.spyOn(town, 'createScene').mockReturnValue({
-      ready: Promise.resolve(),
+      ready,
       resize: vi.fn(),
+      render: firstRender,
       dispose: vi.fn(),
       setPlayerLook: vi.fn(async () => undefined),
       terrainWalkable: vi.fn(() => true),
     } as unknown as PlazaScene);
     try {
       fixture.detectChanges();
-      await vi.waitFor(() => expect(town.input).toBeTruthy());
       const canvas = town.canvasRef.nativeElement;
+      expect(canvas.style.visibility).toBe('hidden');
+      expect(firstRender).not.toHaveBeenCalled();
+      finishLoading();
+      await vi.waitFor(() => expect(town.input).toBeTruthy());
+      fixture.detectChanges();
+      expect(firstRender).toHaveBeenCalledOnce();
+      expect(canvas.style.visibility).toBe('');
       canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', pointerId: 1, clientX: 100, clientY: 100, bubbles: true }));
       canvas.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'touch', pointerId: 1, clientX: 156, clientY: 100, bubbles: true }));
       const intent = town.input!.readIntent();

@@ -10,6 +10,8 @@ type VisualEvent = Extract<BattleEvent, { type: 'fx' }>;
 type Visual = { age: number; duration: number; frame: (age: number, opacity: number) => void; dispose: () => void };
 
 const BOLT_DURATION = 450;
+const BOLT_OFFSET = 2.2 * 32;
+const BOLT_FALL_HEIGHT = 640;
 const SOUL_DURATION = 250;
 const SOUL_TRAIL_DELAY = 20;
 const SOUL_TRAIL_COUNT = 5;
@@ -21,8 +23,9 @@ export function mageBoltPose(age: number, textureCount: number, direction: numbe
   const remaining = 1 - progress * progress;
   return {
     frame: Math.floor(age / 30) % textureCount,
-    offset: direction * 44 * remaining,
-    height: 640 * remaining + 30,
+    offset: direction * BOLT_OFFSET * remaining,
+    height: BOLT_FALL_HEIGHT * remaining + 30,
+    rotation: -Math.atan2(BOLT_FALL_HEIGHT, -BOLT_OFFSET * direction),
     opacity: progress <= 0.92 ? 1 : (1 - progress) / 0.08,
   };
 }
@@ -53,6 +56,8 @@ export class MageSkillVisuals {
   private readonly str = new Map<string, Promise<StrAnimationAsset>>();
   private readonly loader = new THREE.TextureLoader();
   private readonly cameraBack = new THREE.Vector3();
+  private readonly boltRight = new THREE.Vector3();
+  private readonly boltUp = new THREE.Vector3();
   private soulIndex = 0;
   private boltIndex = 0;
   private windIndex = 0;
@@ -175,7 +180,7 @@ export class MageSkillVisuals {
     if (!textures.length) return;
     const sprite = this.sprite(THREE.AdditiveBlending);
     const direction = this.boltIndex++ % 2 ? 1 : -1;
-    sprite.material.rotation = Math.atan2(400, -44 * direction);
+    sprite.material.depthTest = false;
     this.effects.push({
       age: 0,
       duration: BOLT_DURATION,
@@ -187,7 +192,12 @@ export class MageSkillVisuals {
         sprite.material.map = texture;
         sprite.material.opacity = pose.opacity * opacity;
         if (image) sprite.scale.set(0.55 * image.width, 0.55 * image.height, 1);
-        this.place(sprite, point.x + pose.offset, point.y, pose.height);
+        // 原作 placeOverlay：整個箭術在落點的投影平面上位移與旋轉。
+        sprite.material.rotation = pose.rotation;
+        this.boltRight.setFromMatrixColumn(this.camera.matrixWorld, 0);
+        this.boltUp.setFromMatrixColumn(this.camera.matrixWorld, 1);
+        sprite.position.set(point.x, this.ground(point.x, point.y), point.y);
+        sprite.position.addScaledVector(this.boltRight, pose.offset).addScaledVector(this.boltUp, pose.height);
       },
       dispose: () => this.removeSprites([sprite]),
     });

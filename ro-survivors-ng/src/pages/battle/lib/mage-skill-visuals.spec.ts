@@ -11,6 +11,9 @@ it('火箭術換貼圖，冰箭術沿同一個曲線落地並淡出', () => {
   expect(mageBoltPose(60, 6, 1).frame).toBe(2);
   expect(mageBoltPose(200, 1, -1)).toMatchObject({ frame: 0 });
   expect(mageBoltPose(200, 1, -1).offset).toBeLessThan(0);
+  expect(mageBoltPose(0, 6, 1).offset).toBeCloseTo(70.4);
+  expect(mageBoltPose(0, 6, 1).rotation).toBeCloseTo(-1.68036);
+  expect(mageBoltPose(0, 1, -1).rotation).toBeCloseTo(-1.46124);
   expect(mageBoltPose(225, 6, 1).height).toBeCloseTo(510);
   expect(mageBoltPose(450, 6, 1)).toMatchObject({ offset: 0, height: 30, opacity: 0 });
 });

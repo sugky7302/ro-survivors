@@ -97,6 +97,7 @@ export class PlazaScene {
   private lookRevision = 0;
   private lastTime = 0;
   private disposed = false;
+  private readonly npcReady: Promise<void>;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -119,6 +120,7 @@ export class PlazaScene {
 
     this.petBillboard.object3d.visible = false;
     this.world.sceneRef.add(this.petBillboard.object3d);
+    const npcAssets: Promise<void>[] = [];
     for (const npc of npcs) {
       const spritePath = manifest.sprites[npc.spriteId];
       const billboard = new SpriteBillboard(document.createElement('canvas'));
@@ -129,19 +131,20 @@ export class PlazaScene {
       this.npcBillboards.set(npc.id, billboard);
       this.npcOrigins.set(npc.id, DEFAULT_NPC_ORIGIN_Y);
       if (spritePath) {
-        void loadSpriteAsset(spritePath).then((asset) => {
+        npcAssets.push(loadSpriteAsset(spritePath).then((asset) => {
           if (this.disposed) return;
           const frame = spriteFrame(asset, 'idle', npc.direction, 0);
           // 名牌錨點用實際繪製的影格 originY，確保名牌永遠貼在精靈頭頂上。
           this.npcOrigins.set(npc.id, frame?.originY ?? medianIdleOriginY(asset, npc.direction));
           this.applyFrame(billboard, asset, frame);
-        }).catch(() => undefined);
+        }).catch(() => undefined));
       }
     }
+    this.npcReady = Promise.all(npcAssets).then(() => undefined);
   }
 
   get ready(): Promise<void> {
-    return this.terrain?.ready ?? Promise.resolve();
+    return Promise.all([this.terrain?.ready, this.npcReady]).then(() => undefined);
   }
 
   /** 將行走網格吸附後的 NPC 世界座標同步回場景精靈與標籤基準點。 */

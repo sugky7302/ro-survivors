@@ -110,7 +110,10 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="town-root">
-      <canvas #battleCanvas class="town-canvas"></canvas>
+      <canvas #battleCanvas class="town-canvas" [style.visibility]="sceneVisible() ? null : 'hidden'"></canvas>
+      @if (!sceneVisible() && !error()) {
+        <div class="town-loading" role="status">{{ 'Entrando en Prontera…' | translate }}</div>
+      }
       <plaza-hud
         [npcs]="plazaNpcs"
         [playerName]="activeCharacter()?.name"
@@ -224,7 +227,8 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
   styles: [
     `
       :host { display: block; width: 100%; height: 100%; }
-      .town-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #68794f; }
+      .town-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(180deg, #b9cdf2, #8fa8de 55%, #6b86c6); }
+      .town-loading { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; color: #fff; font-size: var(--fs-lg, 18px); }
       .town-canvas { width: 100%; height: 100%; display: block; }
       .town-dialog { background: transparent; border: 0; color: inherit; padding: 0; max-width: min(96vw, 1080px); max-height: 94dvh; overflow: auto; }
       /* 原作 .overlay>* 依 --ui 放大；百科自己處理 zoom，不要再疊一次。 */
@@ -320,6 +324,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   });
   protected readonly skipStoryId = signal<string | null>(null);
   protected readonly activeWindow = signal<TownWindow | null>(null);
+  protected readonly sceneVisible = signal(false);
   protected readonly suspended = signal<ReturnType<RunProgress['read']>>(null);
   protected readonly notice = signal<{ title: string; exp?: number; job?: number } | null>(null);
   protected readonly stageName = getStageDisplayName;
@@ -338,9 +343,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       const manifest = this.manifest();
       const character = this.activeCharacter();
       if (!this.scene || !manifest || !character) return;
-      const parts = buildPaperdollLook(manifest, character, this.stash().inventory, wornCosmetics(this.cosmetics(), character.id));
-      const pet = character.pet ? petSpriteId(this.pets(), character.pet) : undefined;
-      void this.scene.setPlayerLook(character.look, parts, pet);
+      void this.loadLook(this.scene, manifest, character);
     });
   }
 
@@ -384,23 +387,30 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     const start = plazaRoToWorld(PLAZA_START.roX, PLAZA_START.roZ);
     this.player = { x: start.x, y: start.y };
 
-    this.scene = this.createScene(canvas, manifest);
-    this.manifest.set(manifest);
+    const scene = this.createScene(canvas, manifest);
+    this.scene = scene;
     warmAssets(manifest, ['prontera_plaza', 'sunken', ...STAGES.flatMap(({ map }) => map ? [map] : [])]);
     this.scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
     this.engine = new TownEngine(worldWidth, worldHeight, this.plazaNpcs, (x, y) =>
       this.scene?.terrainWalkable(x, y) ?? true,
     );
+    try {
+      await Promise.all([scene.ready, this.loadLook(scene, manifest, character)]);
+      if (this.destroyed || this.scene !== scene) return;
+      await this.snapWalkGrid();
+      if (this.destroyed || this.scene !== scene) return;
+      scene.render(this.player, this.camera, this.playerPose());
+      this.manifest.set(manifest);
+      this.sceneVisible.set(true);
+    } catch {
+      if (!this.destroyed) this.error.set(LOAD_FAILED_KEY);
+      return;
+    }
+
     this.input = new InputRouter(canvas, { gamepadEnabled: true });
     this.input.attach();
     this.bindResize(canvas);
     this.bindMouseClick(canvas);
-
-    void this.scene.ready
-      .then(() => this.snapWalkGrid())
-      .catch(() => {
-        if (!this.destroyed) this.error.set(LOAD_FAILED_KEY);
-      });
 
     this.zone.runOutsideAngular(() => {
       this.loop = new GameLoop({
@@ -411,6 +421,12 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       this.loop.setFpsLimit(this.fpsLimit());
       this.loop.start();
     });
+  }
+
+  private loadLook(scene: PlazaScene, manifest: AssetManifest, character: Character): Promise<void> {
+    const parts = buildPaperdollLook(manifest, character, this.stash().inventory, wornCosmetics(this.cosmetics(), character.id));
+    const pet = character.pet ? petSpriteId(this.pets(), character.pet) : undefined;
+    return scene.setPlayerLook(character.look, parts, pet);
   }
 
   private createScene(canvas: HTMLCanvasElement, manifest: AssetManifest): PlazaScene {

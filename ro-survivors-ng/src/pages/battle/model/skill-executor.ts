@@ -100,6 +100,7 @@ export function toPublicSkillSlot(slot: RuntimeSkillSlot): BattleSkillSlotState 
     level: slot.level,
     cooldownMs: Math.max(0, Math.round(slot.cooldownMs)),
     maxCooldownMs: Math.max(1, Math.round(slot.maxCooldownMs)),
+    ...(slot.castingMs > 0 ? { castingMs: slot.castingMs, castingTotalMs: slot.castingTotalMs } : {}),
     mods: { ...slot.mods },
     history: [...slot.history],
   };

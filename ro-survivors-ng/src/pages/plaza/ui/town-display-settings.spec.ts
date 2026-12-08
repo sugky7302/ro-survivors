@@ -50,6 +50,7 @@ describe('廣場 FPS 設定', () => {
     const scene = {
       ready: Promise.resolve(),
       resize: vi.fn(),
+      render: vi.fn(),
       dispose: vi.fn(),
       setPlayerLook: vi.fn(async () => undefined),
     } as unknown as PlazaScene;

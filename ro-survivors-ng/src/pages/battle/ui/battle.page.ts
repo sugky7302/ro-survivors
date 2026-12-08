@@ -148,7 +148,10 @@ export function bindBattleSceneTranslator(
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="battle-root">
-      <canvas #battleCanvas class="battle-canvas"></canvas>
+      <canvas #battleCanvas class="battle-canvas" [style.visibility]="sceneVisible() ? null : 'hidden'"></canvas>
+      @if (!sceneVisible() && !error()) {
+        <div class="battle-loading" role="status">{{ 'Cargando…' | translate }}</div>
+      }
       @if (touchDevice()) {
         <button
           type="button"
@@ -286,7 +289,8 @@ export function bindBattleSceneTranslator(
   styles: [
     `
       :host { display: block; width: 100%; height: 100%; }
-      .battle-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #68794f; }
+      .battle-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(180deg, #b9cdf2, #8fa8de 55%, #6b86c6); }
+      .battle-loading { position: absolute; inset: 0; z-index: 54; display: grid; place-items: center; color: #fff; font-size: var(--fs-lg, 18px); }
       .battle-canvas { width: 100%; height: 100%; display: block; }
       .tc-btn { pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; width: 46px; height: 46px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--ro-blue-3, #9dc2ff); line-height: 0; background: var(--hud-panel, rgba(18, 22, 42, 0.86)); border: 1px solid var(--ro-border, rgba(154, 185, 255, 0.45)); box-shadow: var(--hud-shadow, 0 2px 8px rgba(0, 0, 0, 0.35)); opacity: 0.88; transition: transform 0.08s; cursor: pointer; }
       .tc-btn.down { transform: scale(0.92); color: #fff; background: linear-gradient(#8fb0ee, #4d6fbf); }
@@ -333,6 +337,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private static readonly INITIAL_PHASE: BattlePhase = 'running';
   protected readonly phase = signal<BattlePhase>(BattlePage.INITIAL_PHASE);
   protected readonly error = signal<string | undefined>(undefined);
+  protected readonly sceneVisible = signal(false);
   protected readonly dialogue = signal<StoryController['dialogue']>(undefined);
   protected readonly quest = signal<(ReturnType<StoryController['objective']> & { arrow?: string }) | undefined>(undefined);
   protected readonly failedSettlement = signal(false);
@@ -582,13 +587,18 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.lastCheckpoint = this.state.wave.elapsedMs;
       this.syncState();
       this.refreshStory();
-      if (this.state.endless?.themeId) {
-        void scene.setTerrainTheme(this.state.endless.themeId).catch(() => undefined);
-      }
-
       const parts = buildPaperdollLook(manifest, config.character, config.stash.inventory, config.wornCosmetics ?? {});
       const pet = config.character.pet && config.pets ? petSpriteId(config.pets, config.character.pet) : undefined;
-      void scene.setPlayerLook(config.character.look, parts, pet).catch(() => undefined);
+      const state = this.state;
+      const theme = state.endless?.themeId;
+      await Promise.all([
+        scene.setPlayerLook(config.character.look, parts, pet),
+        scene.prepareMonsters(state),
+        theme ? scene.setTerrainTheme(theme).catch(() => undefined) : undefined,
+      ]);
+      if (this.destroyed || this.scene !== scene) return;
+      scene.render(state, [], this.story?.frame, { deltaMs: 0, speed: 1 });
+      this.sceneVisible.set(true);
       void this.renderHudPortrait(manifest, config.character.look, parts);
     } catch {
       if (!this.destroyed) this.error.set('No se pudo cargar el juego. Pulsa para reintentar.');
@@ -656,6 +666,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.summary.set(null);
     this.dropRevealView.set({});
     this.phase.set(BattlePage.INITIAL_PHASE);
+    this.sceneVisible.set(false);
     this.error.set(undefined);
     this.dialogue.set(undefined);
     this.quest.set(undefined);
