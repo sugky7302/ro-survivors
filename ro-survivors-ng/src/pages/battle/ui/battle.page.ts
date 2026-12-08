@@ -1597,11 +1597,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         // 「舊 → 新」字串（含遞減與單位），再拆成兩行。
         lines: choice.lines?.flatMap((line) => {
           const text = FU(line.part, () => [line.current, line.base], 'projSpeed', '', translateFn);
+          // 升級卡一定要顯示「（目前 …）」，即使該屬性目前是 0（使用者 2026-12-08）。
           const formatted = formatUpgradeLines(
             text,
             line.base + line.current,
             (key, args) => this.translate.translate(key, args),
             this.decimalSeparator(),
+            true,
           );
           return formatted.currentText ? [formatted.delta, formatted.currentText] : [formatted.delta];
         }),

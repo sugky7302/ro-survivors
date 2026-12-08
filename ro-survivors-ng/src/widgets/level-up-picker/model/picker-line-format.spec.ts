@@ -69,3 +69,32 @@ describe('小數點語系與各種卡片', () => {
     expect(lines.currentText).toBe('Ahora +2 de daño + +3 de área');
   });
 });
+
+describe('升級卡一定要顯示目前值（使用者 2026-12-08 12:30）', () => {
+  const translate = (text: string, args?: Record<string, string | number>): string =>
+    args ? text.replace(/\{(\w+)\}/g, (_, key: string) => String(args[key] ?? '')) : text;
+  const showCurrent = true;
+
+  it('冰箭術 Lv 3「+1 投射物」：目前值是 0 也要顯示（目前 +0 投射物）', () => {
+    const lines = formatUpgradeLines('+0 → +1 proyectiles', 0, translate, '.', showCurrent);
+    expect(lines.delta).toBe('+1 proyectiles');
+    expect(lines.currentText).toBe('Ahora +0 proyectiles');
+  });
+
+  it('攻擊：法杖 Lv 2「+7.5 冷卻縮減」：第二行是目前值', () => {
+    const lines = formatUpgradeLines('+7,5 → +19,5 de Celeridad', 0.075, translate, '.', showCurrent);
+    expect(lines.delta).toBe('+12 de Celeridad');
+    expect(lines.currentText).toBe('Ahora +7.5 de Celeridad');
+  });
+
+  it('火狩 Lv 2「+6 冷卻縮減」：第二行沿用升級前的值', () => {
+    const lines = formatUpgradeLines('+6 → +11,4 de Celeridad', 0.06, translate, '.', showCurrent);
+    expect(lines.delta).toBe('+5.4 de Celeridad');
+    expect(lines.currentText).toBe('Ahora +6 de Celeridad');
+  });
+
+  it('沒有目前值的呼叫端（新技能、新道具）仍然只有一行', () => {
+    expect(formatUpgradeLines('+0 → +1 proyectiles', 0, translate).currentText).toBe('');
+    expect(formatUpgradeLines('Aprendes la skill Bash.', 0, translate).currentText).toBe('');
+  });
+});

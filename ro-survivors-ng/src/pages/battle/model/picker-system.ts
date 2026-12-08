@@ -36,11 +36,47 @@ export interface LevelPickerRollContext {
   readonly slots: readonly string[];
   readonly activeSkills: readonly RuntimeSkillSlot[];
   readonly passiveRanks: Readonly<Record<string, number>>;
+  /** 各被動技能已累積的升級量（`this.passives`），供升級卡顯示「目前值」。 */
+  readonly passiveValues?: Readonly<Record<string, number>>;
   readonly discovery: number;
   readonly easyMode: boolean;
   readonly banishedIds: ReadonlySet<string>;
   readonly focusedIds: ReadonlySet<string>;
   readonly rng: () => number;
+}
+
+/**
+ * 被動技能的屬性鍵對應升級文字面向（`PASSIVE_SKILL_SPECS[id].stats` → 原作 `pP` 的 aspect）。
+ * 只收錄已有現成翻譯字串的屬性；沒有對應面向的被動維持只顯示標題。
+ */
+const PASSIVE_STAT_ASPECT: Readonly<Record<string, string>> = {
+  damageMult: 'dmg',
+  areaMult: 'area',
+  haste: 'cd',
+};
+
+/**
+ * 組出被動技能升級卡的說明行。
+ *
+ * 目前值＝每次升級量 × 已累積份數，這次增加量＝每次升級量 × 稀有度倍率；
+ * 兩者都交給頁面層與技能卡相同的 `FU`＋兩行格式處理，因此被動卡也有「（目前 …）」。
+ * 主屬性沒有對應文字面向時回傳 undefined，卡片只顯示標題（與原本行為相同）。
+ */
+function passiveUpgradeLines(
+  passiveId: string,
+  stats: Readonly<Record<string, number>>,
+  rarityMult: number,
+  ctx: LevelPickerRollContext,
+): BattlePickerChoice['lines'] {
+  for (const [stat, perRank] of Object.entries(stats)) {
+    const aspect = PASSIVE_STAT_ASPECT[stat];
+    if (!aspect || !(perRank > 0)) continue;
+    const amount = Number((perRank * rarityMult).toFixed(4));
+    if (amount <= 0) continue;
+    const current = Number((perRank * (ctx.passiveValues?.[passiveId] ?? 0)).toFixed(4));
+    return [{ part: { aspect, amount }, current, base: 0 }];
+  }
+  return undefined;
 }
 
 /** 依 Focus 權重（3 倍）從候選清單抽出一張並移除（對齊 `Co.takeChoice`） */
@@ -174,6 +210,7 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
     const rarity = rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
     const mult = RARITY_UPGRADE_MULTS[rarity] ?? 1;
 
+    const lines = passiveUpgradeLines(passiveId, spec.stats, mult, ctx);
     choices.push({
       id: `passive_up:${passiveId}:${rarity}`,
       kind: 'passive',
@@ -187,6 +224,7 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       focused: ctx.focusedIds.has(passiveId),
       badgeKey: RARITIES[rarity]?.name ?? 'Común',
       subKey: 'Nv {n}',
+      ...(lines ? { lines } : {}),
     });
   }
 

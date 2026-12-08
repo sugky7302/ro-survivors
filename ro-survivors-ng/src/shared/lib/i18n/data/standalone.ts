@@ -132,12 +132,12 @@ export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> 
     'pt-BR': 'Escolhe prêmios compatíveis; trocas são manuais.',
     ja: '適合する報酬を自動選択し、装備交換は手動で選びます。',
   },
-  // 升級卡片說明的第二行（使用者 2026-12-08：「（目前 +5 xxxx）」）。
+  // 升級卡片說明的第二行（使用者 2026-12-08 指定的格式：「（目前 +5 xxxx）」）。
   'Ahora {v}': {
-    en: 'Now {v}',
-    'zh-TW': '目前 {v}',
-    'pt-BR': 'Agora {v}',
-    ja: '現在 {v}',
+    en: '(Now {v})',
+    'zh-TW': '（目前 {v}）',
+    'pt-BR': '(Agora {v})',
+    ja: '（現在 {v}）',
   },
   // 標題畫面品牌列（原作 .sp-tags 的第二格，各語系相同）。
   'ro-survivors.com': { en: 'ro-survivors.com', 'zh-TW': 'ro-survivors.com', 'pt-BR': 'ro-survivors.com', ja: 'ro-survivors.com' },

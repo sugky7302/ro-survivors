@@ -4848,6 +4848,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       slots: this.skillSlots,
       activeSkills: this.skills,
       passiveRanks: this.passiveRanks,
+      passiveValues: this.passives,
       discovery: this.stats.discovery,
       easyMode: this.difficulty.easy === 1,
       banishedIds: this.banishedIds,
