@@ -126,7 +126,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(hitAmounts(step(sim, 16), id)).toEqual([]);
 
     addTarget(sim, reach - 0.25);
-    expect(hitAmounts(step(sim, 6), id)).toEqual([expectedDamage(id, config)]);
+    expect(hitAmounts(step(sim, 6 + 100 / STEP_MS), id)).toEqual([expectedDamage(id, config)]);
   });
 
   it.each([1, 4, 5, 9])('Fire Bolt 第 %i 階使用第 1 級傷害，並依階級增加連擊', (rank) => {
@@ -191,16 +191,18 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(impactFrames).toEqual(castFrames.map((frame) => frame + 18));
   });
 
-  it('雷擊首發落地播放 ef_lightbolt，同次施放的後續落點只播命中變體', () => {
+  it('雷擊出手一次播放 ef_lightbolt，所有落點的傷害與命中變體同步', () => {
     const { sim } = startBattle('lightning', 9);
     addTarget(sim, 140);
     const initial = { type: 'sfx', sound: 'ef_lightbolt', volume: skillCastVolume('ef_lightbolt', 0.4), limit: 3 };
+    const castFrames: number[] = [];
     const strikeFrames: number[] = [];
     const soundFrames: number[] = [];
     const damageFrames: number[] = [];
     const impact = /^hit_fist[123]$/;
     for (let frame = 1; frame <= 155; frame++) {
       for (const event of step(sim, 1)) {
+        if (event.type === 'skill_cast' && event.skillId === 'lightning') castFrames.push(frame);
         if (event.type === 'damage' && event.skillId === 'lightning') damageFrames.push(frame);
         if (event.type !== 'sfx') continue;
         if (event.sound === initial.sound) {
@@ -211,8 +213,9 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
       }
     }
     expect(damageFrames).toHaveLength(3);
-    expect(strikeFrames).toEqual(damageFrames.map((frame) => frame + 18));
-    expect(soundFrames).toEqual(strikeFrames.slice(0, 1));
+    expect(strikeFrames).toEqual(damageFrames);
+    expect(strikeFrames[0]).toBe(castFrames[0]! + 450 / STEP_MS);
+    expect(soundFrames).toEqual(castFrames);
   });
 
   it.each([
@@ -377,7 +380,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const id = 'sword_dance';
     const { sim, config, stats } = startBattle(id, rank);
     addTarget(sim, 90);
-    const events = step(sim, 16);
+    const events = step(sim, 17);
     const pulse = events.find((event) => event.type === 'fx' && event.fx === 'fx_sword_dance');
     expect(pulse?.type === 'fx' ? pulse.radius : undefined).toBeCloseTo(skillLevelValue(id, 'radius', 1)! * stats.areaMult);
     expect(hitAmounts(events, id)).toEqual([expectedDamage(id, config)]);

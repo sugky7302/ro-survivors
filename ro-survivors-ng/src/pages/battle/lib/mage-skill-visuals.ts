@@ -73,6 +73,8 @@ export class MageSkillVisuals {
   private soulIndex = 0;
   private boltIndex = 0;
   private windIndex = 0;
+  /** 依落點順序輪替原有的隕石動畫。 */
+  private meteorIndex = 0;
   private impactIndex = 0;
   private fireHitIndex = 0;
   private readonly cameraRight = new THREE.Vector3();
@@ -102,6 +104,7 @@ export class MageSkillVisuals {
         break;
       case 'fx_soul_strike_hit': this.addLens(event); break;
       case 'fx_thunderstorm': this.addStr('str_thunderstorm', event, 0.84); break;
+      case 'fx_meteor_storm': this.addStr(`str_meteor${this.meteorIndex++ % 4 + 1}`, event, event.radius / 70); break;
       case 'fx_sightrasher': this.addFireHit(event, 0.6 * event.radius / 48); break;
     }
   }

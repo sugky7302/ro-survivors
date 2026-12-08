@@ -48,8 +48,10 @@ import {
   COLD_BOLT_CAST_SOUNDS,
   COLD_BOLT_CAST_VOLUME,
   ELEMENT_BOLT_FLIGHT_MS,
+  ELEMENT_BOLT_SKILLS,
   FIRE_BOLT_CAST_SOUNDS,
   skillCastVolume,
+  SOUL_STRIKE_FLIGHT_MS,
   thunderstormImpactSound,
 } from './battle-skill-audio';
 import type {
@@ -134,6 +136,20 @@ export function toPublicSkillSlot(slot: RuntimeSkillSlot): BattleSkillSlotState 
 }
 
 /** Conduit 的位元依火、水、風排列，對齊原作 Zh 和 wk。 */
+/** 原作 Frost Diver 的冰柱在出手 550 ms 後判定命中。 */
+const FROST_DIVER_FLIGHT_MS = 550;
+
+/** 原作 Kt 當下結算近戰傷害。用短暫的固定時間分開出手與命中回饋。 */
+const MELEE_HIT_FEEDBACK_MS = 100;
+
+/** 原作 kt 在同一目標上發射多支元素箭的間距。 */
+const ELEMENT_BOLT_BURST_GAP_MS = 100;
+
+/** 原作 kt 在飛行期間尋找替代目標的範圍。 */
+const ELEMENT_BOLT_FALLBACK_RANGE = 180;
+/** 原作 kt 的雷擊落點可選擇 450 世界單位內的備援目標。 */
+const LIGHTNING_FALLBACK_RANGE = 450;
+
 const ELEMENT_BOLTS = ['firebolt', 'coldbolt', 'lightning'] as const;
 
 export function sharedSkillUpgrades(
@@ -1901,6 +1917,20 @@ function readCastingArea(
     radius: area.waveBaseRadius * (1 + Math.max(0, spec.grow ?? 0) * (area.hits - 1)) + (area.scatterRadius ?? 0) };
 }
 
+/** 尋找最接近箭術原目標的有效備援目標。 */
+function findBoltFallback(host: SkillExecutionHost, point: SkillTargetRef, radius: number): SkillTargetRef | undefined {
+  let nearest: SkillTargetRef | undefined;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const enemy of host.findEnemiesInRadius(point.x, point.y, radius)) {
+    const distance = (point.x - enemy.x) ** 2 + (point.y - enemy.y) ** 2;
+    if (distance < bestDistance) {
+      nearest = enemy;
+      bestDistance = distance;
+    }
+  }
+  return nearest;
+}
+
 /** 執行單一技能（涵蓋全部 168 主動／普攻技能，先檢查專屬行為再走 8 種原型標準管線） */
 export function executeActiveSkill(
   slot: RuntimeSkillSlot,
@@ -2010,65 +2040,81 @@ export function executeActiveSkill(
         : baseValue('splash') ?? reg?.slamRadius ?? spec.splash ?? 0;
       const splashRadius = splash * host.stats.areaMult * eff.areaFactor;
       const hitSet = new Set<number>(targets.map((t) => t.id));
-      for (const target of targets) {
-        host.dealDirectDamage({
-          targetId: target.id,
-          rawDamage,
-          skillId: spec.id,
-          isBasic: slot.isBasic,
-          element: spec.element,
-          hitFlags: singleFlags,
-          fromX: host.playerX,
-          fromY: host.playerY,
-        });
-        host.emitFx(hitCenter.x, hitCenter.y, 44, `fx_${spec.id}`, 320);
-        if (spec.id === 'arcane_shot' && target.id === primary.id) {
-          const mark = deityRank > 0 ? 0.2 + 0.02 * (deityRank - 1) : 0;
-          host.scheduleAction(180, () => host.applyArcanePull?.(
-            hitCenter, 140 * host.stats.areaMult * eff.areaFactor, mark, computeSkillPower(spec, host.derived)));
-        }
-        if (spec.id === 'frost_diver' && deityRank > 0 && target.id === primary.id) {
-          host.castFrostDiverBolt?.(target.id);
-        }
-
-        // 扇形揮擊（reg.conePct / reg.coneDeg）或震波重擊（reg.slamRadius）或濺射（spec.splash）
-        if (reg?.conePct && reg.conePct > 0) {
-          for (const extra of host.findEnemiesInRadius(host.playerX, host.playerY, reach)) {
-            if (hitSet.has(extra.id)) continue;
-            host.dealDirectDamage({
-              targetId: extra.id,
-              rawDamage: rawDamage * reg.conePct,
-              skillId: spec.id,
-              isBasic: slot.isBasic,
-              element: spec.element,
-              hitFlags: singleFlags,
-              fromX: host.playerX,
-              fromY: host.playerY,
-            });
-          }
-        }
-        if (splashRadius > 0) {
-          const splashPct = bashSlam > 0 ? bashSlam : spec.splashPct ?? 0.6;
-          if (bashSlam > 0) host.emitFx(hitCenter.x, hitCenter.y, splashRadius, 'fx_bash_slam', 280);
-          for (const extra of host.findEnemiesInRadius(hitCenter.x, hitCenter.y, splashRadius)) {
-            if (hitSet.has(extra.id)) continue;
-            if (bashSlam > 0) hitSet.add(extra.id);
-            host.dealDirectDamage({
-              targetId: extra.id,
-              rawDamage: rawDamage * splashPct,
-              skillId: spec.id,
-              isBasic: slot.isBasic,
-              element: spec.element,
-              hitFlags: singleFlags,
-              fromX: hitCenter.x,
-              fromY: hitCenter.y,
-            });
-          }
-        }
-      }
+      const feedbackDelayMs = !slot.isBasic && spec.tags.includes(SkillTag.Melee) ? MELEE_HIT_FEEDBACK_MS : 0;
+      /** 近戰命中特效與延後的命中音效一同送出。 */
+      const emitImpact = (x: number, y: number, radius: number, fx: string, durationMs: number): void => {
+        const show = () => host.emitFx(x, y, radius, fx, durationMs);
+        if (feedbackDelayMs > 0) host.scheduleAction(feedbackDelayMs, show);
+        else show();
+      };
 
       host.emitSkillCast(spec.id, dx / len, dy / len, !slot.isBasic);
       if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
+      /** 依近戰或投射物的規則執行同一組直接命中。 */
+      const strike = (): void => {
+        for (const target of targets) {
+          host.dealDirectDamage({
+            targetId: target.id,
+            rawDamage,
+            skillId: spec.id,
+            isBasic: slot.isBasic,
+            element: spec.element,
+            hitFlags: singleFlags,
+            feedbackDelayMs,
+            fromX: host.playerX,
+            fromY: host.playerY,
+          });
+          emitImpact(hitCenter.x, hitCenter.y, 44, `fx_${spec.id}`, 320);
+          if (spec.id === 'arcane_shot' && target.id === primary.id) {
+            const mark = deityRank > 0 ? 0.2 + 0.02 * (deityRank - 1) : 0;
+            host.scheduleAction(180, () => host.applyArcanePull?.(
+              hitCenter, 140 * host.stats.areaMult * eff.areaFactor, mark, computeSkillPower(spec, host.derived)));
+          }
+          if (spec.id === 'frost_diver' && deityRank > 0 && target.id === primary.id) {
+            host.castFrostDiverBolt?.(target.id);
+          }
+
+          // 扇形揮擊（reg.conePct / reg.coneDeg）或震波重擊（reg.slamRadius）或濺射（spec.splash）
+          if (reg?.conePct && reg.conePct > 0) {
+            for (const extra of host.findEnemiesInRadius(host.playerX, host.playerY, reach)) {
+              if (hitSet.has(extra.id)) continue;
+              host.dealDirectDamage({
+                targetId: extra.id,
+                rawDamage: rawDamage * reg.conePct,
+                skillId: spec.id,
+                isBasic: slot.isBasic,
+                element: spec.element,
+                hitFlags: singleFlags,
+                feedbackDelayMs,
+                fromX: host.playerX,
+                fromY: host.playerY,
+              });
+            }
+          }
+          if (splashRadius > 0) {
+            const splashPct = bashSlam > 0 ? bashSlam : spec.splashPct ?? 0.6;
+            if (bashSlam > 0) emitImpact(hitCenter.x, hitCenter.y, splashRadius, 'fx_bash_slam', 280);
+            for (const extra of host.findEnemiesInRadius(hitCenter.x, hitCenter.y, splashRadius)) {
+              if (hitSet.has(extra.id)) continue;
+              if (bashSlam > 0) hitSet.add(extra.id);
+              host.dealDirectDamage({
+                targetId: extra.id,
+                rawDamage: rawDamage * splashPct,
+                skillId: spec.id,
+                isBasic: slot.isBasic,
+                element: spec.element,
+                hitFlags: singleFlags,
+                feedbackDelayMs,
+                fromX: hitCenter.x,
+                fromY: hitCenter.y,
+              });
+            }
+          }
+        }
+      };
+      if (spec.id === 'frost_diver') host.scheduleAction(FROST_DIVER_FLIGHT_MS, strike);
+      else strike();
+
       return true;
     }
 
@@ -2155,8 +2201,8 @@ export function executeActiveSkill(
 
       for (let i = 0; i < hits; i++) {
         const delay = firstHitMs + hitDelayMs * i;
-        if (delay === 0) applyWave(i);
-        else host.scheduleAction(delay, () => applyWave(i));
+        // 原作 Cn / Ao 將零延遲的首波也交給下一次排程更新。
+        host.scheduleAction(delay, () => applyWave(i));
       }
 
       if (deityRank > 0 && spec.id === 'sand_attack') {
@@ -2312,7 +2358,9 @@ export function executeActiveSkill(
         : host.findNearestEnemies(totalTargets, reach);
       if (pool.length === 0) return false;
 
-      const gapMs = Math.round((spec.burstGap ?? 0.15) * 1000);
+      const isElementBolt = ELEMENT_BOLT_SKILLS.has(spec.id);
+      const flightMs = isElementBolt ? ELEMENT_BOLT_FLIGHT_MS : spec.id === 'soul_strike' ? SOUL_STRIKE_FLIGHT_MS : 0;
+      const gapMs = isElementBolt ? ELEMENT_BOLT_BURST_GAP_MS : Math.round((spec.burstGap ?? 0.15) * 1000);
       const first = pool[0]!;
       const dx = first.x - host.playerX;
       const dy = first.y - host.playerY;
@@ -2322,11 +2370,23 @@ export function executeActiveSkill(
       const coldBolt = spec.id === 'coldbolt';
       const lightningBolt = spec.id === 'lightning';
       const castIndex = slot.casts;
-      const strikeCount = (targetOverride ? 1 : totalTargets) * burst;
+      const strikeCount = (flightMs > 0 ? pool.length : targetOverride ? 1 : totalTargets) * burst;
+
+      host.emitSkillCast(spec.id, dx / len, dy / len, true);
+      // 原作雷擊聲在落地播放。新版把它當作出手聲，命中仍播放撞擊變體。
+      if (spec.sound && !fireBolt && !coldBolt) {
+        if (lightningBolt) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.4), 3);
+        else host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
+      }
       for (let i = 0; i < strikeCount; i++) {
         const target = pool[Math.floor(i / burst) % pool.length]!;
-        /** 每發依技能時點送出聲音與特效，保留現行傷害結算。 */
+        /** 先播放這一發的飛行或落下動畫，等抵達才結算。 */
         const strike = (): void => {
+          const launchTarget = flightMs > 0 && host.findEnemyById ? host.findEnemyById(target.id) : target;
+          const aim = launchTarget ?? (isElementBolt
+            ? findBoltFallback(host, target, ELEMENT_BOLT_FALLBACK_RANGE)
+            : undefined);
+          if (!aim) return;
           if (fireBolt) {
             // 依施放與發射序號輪替，避免消耗戰鬥亂數。
             const variant = (castIndex + i) % FIRE_BOLT_CAST_SOUNDS.length;
@@ -2340,36 +2400,40 @@ export function executeActiveSkill(
               4,
             );
           }
-          if (lightningBolt) {
-            host.scheduleAction(ELEMENT_BOLT_FLIGHT_MS, () => {
-              host.emitFx(target.x, target.y, 40, 'fx_lightning', 300);
-              if (i === 0 && spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.4), 3);
+          if (flightMs > 0 && !lightningBolt) host.emitFx(aim.x, aim.y, 40, `fx_${spec.id}`, flightMs);
+
+          /** 落點使用仍可命中的目標。原作雷擊可在落下時改打附近敵人。 */
+          const impact = (): void => {
+            const current = flightMs > 0 && host.findEnemyById ? host.findEnemyById(aim.id) : aim;
+            const hit = current ?? (lightningBolt ? findBoltFallback(host, aim, LIGHTNING_FALLBACK_RANGE) : undefined);
+            if (!hit) return;
+            if (lightningBolt) host.emitFx(hit.x, hit.y, 40, 'fx_lightning', 300);
+            host.dealDirectDamage({
+              targetId: hit.id,
+              rawDamage,
+              skillId: spec.id,
+              isBasic: false,
+              element: spec.element,
+              hitFlags,
+              fromX: host.playerX,
+              fromY: host.playerY,
             });
-          }
-          host.dealDirectDamage({
-            targetId: target.id,
-            rawDamage,
-            skillId: spec.id,
-            isBasic: false,
-            element: spec.element,
-            hitFlags,
-            fromX: host.playerX,
-            fromY: host.playerY,
-          });
-          if (!lightningBolt) host.emitFx(target.x, target.y, 40, `fx_${spec.id}`, 300);
-          if (spec.id === 'holy_light' && deityRank > 0) {
-            scheduleJudex(host, {
-              x: target.x, y: target.y, radius: (spec.splash ?? 80) * host.stats.areaMult * eff.areaFactor,
-              skillId: spec.id, rawDamage, element: spec.element,
-            }, deityRank);
-          }
+            if (flightMs === 0) host.emitFx(hit.x, hit.y, 40, `fx_${spec.id}`, 300);
+            if (spec.id === 'holy_light' && deityRank > 0) {
+              scheduleJudex(host, {
+                x: hit.x, y: hit.y, radius: (spec.splash ?? 80) * host.stats.areaMult * eff.areaFactor,
+                skillId: spec.id, rawDamage, element: spec.element,
+              }, deityRank);
+            }
+          };
+          if (flightMs > 0) host.scheduleAction(flightMs, impact);
+          else impact();
         };
-        if (i === 0 || gapMs <= 0) strike();
-        else host.scheduleAction(gapMs * i, strike);
+        const delay = (flightMs > 0 ? i % burst : i) * gapMs;
+        if (delay <= 0) strike();
+        else host.scheduleAction(delay, strike);
       }
 
-      host.emitSkillCast(spec.id, dx / len, dy / len, true);
-      if (spec.sound && !fireBolt && !coldBolt && !lightningBolt) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
       return true;
     }
 

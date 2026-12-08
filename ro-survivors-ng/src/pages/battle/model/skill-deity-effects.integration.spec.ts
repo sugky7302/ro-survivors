@@ -190,8 +190,9 @@ describe('戰鬥神祇技能效果', () => {
 
   it('Magnum 在五秒內使後續命中點燃目標', () => {
     const sim = battle('magnum', 1, 1);
-    expect(advance(sim, 400)).toContainEqual({ type: 'shake', durationMs: 300, magnitude: 6 });
+    expect(advance(sim, 400)).not.toContainEqual({ type: 'shake', durationMs: 300, magnitude: 6 });
     expect(sim.getState().player.buffs.find((buff) => buff.id === 'igniteWeapon')?.durationMs).toBe(5000);
+    expect(advance(sim, STEP_MS)).toContainEqual({ type: 'shake', durationMs: 300, magnitude: 6 });
     advance(sim, 650);
     expect(sim.getState().monsters[0]?.statuses.burnMs).toBeGreaterThan(0);
   });
@@ -225,10 +226,13 @@ describe('戰鬥神祇技能效果', () => {
 
   it('Frost Diver 只向首個凍結的目標補發 Cold Bolt', () => {
     const sim = battle('frost_diver');
-    advance(sim, 2700);
+    const events = timeline(sim, 4200);
+    const freezeCast = events.find(({ event }) => event.type === 'skill_cast' && event.skillId === 'frost_diver')!;
+    const coldCast = events.find(({ event }) => event.type === 'skill_cast' && event.skillId === 'coldbolt')!;
+    expect(coldCast.at - freezeCast.at).toBe(Math.ceil(550 / STEP_MS) * STEP_MS);
+    const bolts = events.filter(({ event }) => event.type === 'damage' && event.skillId === 'coldbolt');
+    expect(bolts.map(({ at }) => at - coldCast.at)).toEqual([Math.ceil(450 / STEP_MS) * STEP_MS]);
     expect(sim.getState().monsters[0]?.statuses.freezeMs).toBeGreaterThan(0);
-    const bolts = advance(sim, 400).filter((event) => event.type === 'damage' && event.skillId === 'coldbolt');
-    expect(bolts).toHaveLength(1);
   });
 
   it('Holy Smite 提供額外狂熱充能，狂熱普攻附帶 Duple Light', () => {
@@ -420,7 +424,7 @@ describe('戰鬥神祇技能效果', () => {
 
     const used = battle('crazy_uproar', 1, 55, undefined, ['bash']);
     enemy(used, -55);
-    const hits = advance(used, 400).filter((event) => event.type === 'damage' && event.skillId === 'bash');
+    const hits = advance(used, 500).filter((event) => event.type === 'damage' && event.skillId === 'bash');
     expect(hits).toHaveLength(2);
     expect(used.getState().player.buffs.find((buff) => buff.id === 'marketCry')?.stacks).toBe(3);
   });
@@ -521,7 +525,7 @@ describe('玩家技能的震動分段', () => {
     const events = timeline(trained, 700);
     const cast = events.find(({ event }) => event.type === 'skill_cast' && event.skillId === 'bash')!;
     expect(events.filter(({ event }) => event.type === 'shake')).toEqual([
-      { at: cast.at, event: { type: 'shake', durationMs: 300, magnitude: 5 } },
+      { at: cast.at + 100, event: { type: 'shake', durationMs: 300, magnitude: 5 } },
     ]);
     expect(events.filter(({ event }) => event.type === 'damage' && event.skillId === 'bash')).toHaveLength(2);
   });
@@ -560,8 +564,8 @@ describe('玩家技能的震動分段', () => {
     const cast = events.find(({ event }) => event.type === 'skill_cast' && event.skillId === 'shield_bash')!;
     expect(events.filter(({ event }) => event.type === 'shake')).toEqual([
       { at: cast.at, event: { type: 'shake', durationMs: 180, magnitude: 6 } },
-      { at: cast.at + 560, event: { type: 'shake', durationMs: 160, magnitude: 5 } },
-      { at: cast.at + 560, event: { type: 'shake', durationMs: 120, magnitude: 4 } },
+      { at: cast.at + 560 + STEP_MS, event: { type: 'shake', durationMs: 160, magnitude: 5 } },
+      { at: cast.at + 560 + STEP_MS, event: { type: 'shake', durationMs: 120, magnitude: 4 } },
     ]);
     expect(events.filter(({ event }) => event.type === 'damage' && event.part === 'Aplastamiento (talento)'))
       .toHaveLength(2);
@@ -574,10 +578,10 @@ describe('玩家技能的震動分段', () => {
     const events = timeline(sim, 4300);
     const cast = events.find(({ event }) => event.type === 'skill_cast' && event.skillId === 'arrow_repel')!;
     expect(events.filter(({ event }) => event.type === 'shake')).toEqual([
-      { at: cast.at + 820, event: { type: 'shake', durationMs: 200, magnitude: 5 } },
+      { at: cast.at + 820 + STEP_MS, event: { type: 'shake', durationMs: 200, magnitude: 5 } },
     ]);
     const burst = events.find(({ event }) => event.type === 'boss_area_fx' && event.style === 'wave');
-    expect(burst).toMatchObject({ at: cast.at + 820, event: { area: { y: CENTER, radius: 150 } } });
+    expect(burst).toMatchObject({ at: cast.at + 820 + STEP_MS, event: { area: { y: CENTER, radius: 150 } } });
     expect(burst?.event.type === 'boss_area_fx' ? burst.event.area.x : 0).toBeCloseTo(CENTER + 600);
     expect(events.filter(({ event }) => event.type === 'damage' && event.part === 'Vórtice')).toHaveLength(3);
   });

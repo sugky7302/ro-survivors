@@ -71,6 +71,8 @@ export interface SkillExecutionHost {
     readonly skillId: string;
     readonly part?: string;
     readonly finalDamage?: boolean;
+    /** 保留即時傷害，將命中音效與視覺回饋延後。 */
+    readonly feedbackDelayMs?: number;
     readonly isBasic: boolean;
     readonly element: string;
     readonly hitFlags?: SkillHitFlags;

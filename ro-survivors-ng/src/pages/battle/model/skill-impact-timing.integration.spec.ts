@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { normalizeAccountStash } from '@entities/account-stash';
+import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
+import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { JobId } from '@entities/job';
+import { createBattleSimulator } from './battle-simulator';
+import type { BattleEvent } from './battle-state';
+
+/** 與戰鬥頁面相同的 60 Hz 固定步長。 */
+const STEP_MS = 1000 / 60;
+
+/** 限制在單一技能及固定目標，記錄每筆事件的模擬步數。 */
+function skillTimeline(skillId: string, distance = 60) {
+  const character = createCharacter({
+    name: 'Timing', job: JobId.Archer, slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
+  }, { id: 'skill-impact-timing', createdAt: 1, characters: [] });
+  const sim = createBattleSimulator();
+  sim.init({
+    character: { ...character, equipped: { weapon: 'timing-bow' } },
+    stash: normalizeAccountStash({ inventory: [{ uid: 'timing-bow', itemId: 1701, cards: [] }] }),
+    stageId: 'prontera',
+    difficulty: DEFAULT_DIFFICULTY,
+    isStory: true,
+    mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200, isWalkable: () => true },
+    testInitialSkills: [skillId],
+    rng: () => 0,
+  });
+  sim.spawnTestMonster({ defId: 'poring', x: 1200 + distance, y: 1200, hp: 100_000, statuses: { stunMs: 20_000 } });
+  const timeline: { step: number; event: BattleEvent }[] = [];
+  let resolutionStep: number | undefined;
+  for (let step = 1; step <= 450; step++) {
+    const state = sim.step(STEP_MS, { moveX: 0, moveY: 0 });
+    if (resolutionStep === undefined && state.damageLog.some((entry) => entry.skillId === skillId)) {
+      resolutionStep = step;
+    }
+    for (const event of sim.drainEvents()) timeline.push({ step, event });
+  }
+  return { timeline, resolutionStep };
+}
+
+describe('技能出手與命中時序', () => {
+  it.each([
+    { id: 'firebolt', cast: /^ef_firearrow/, hit: /^ef_firehit$/, fx: 'fx_firebolt', hitSteps: 27, damageSteps: 27 },
+    { id: 'coldbolt', cast: /^ef_icearrow/, hit: /^hit_fist[34]$/, fx: 'fx_coldbolt', hitSteps: 27, damageSteps: 27 },
+    { id: 'lightning', cast: /^ef_lightbolt$/, hit: /^hit_fist[123]$/, fx: 'fx_lightning', hitSteps: 27, damageSteps: 27 },
+    { id: 'soul_strike', cast: /^ef_soulstrike$/, hit: /^ef_hit2$/, fx: 'fx_soul_strike', hitSteps: 15, damageSteps: 15 },
+    { id: 'thunderstorm', cast: /^magician_thunderstorm$/, hit: /^hit_fist[123]$/, fx: 'fx_thunderstorm', hitSteps: 1, damageSteps: 1 },
+    { id: 'meteor_storm', cast: /^meteor$/, hit: /^ef_firehit$/, fx: 'fx_meteor_storm', hitSteps: 18, damageSteps: 18 },
+    { id: 'bash', cast: /^ef_bash$/, hit: /^ef_hit2$/, fx: 'fx_bash', hitSteps: 6, damageSteps: 0 },
+  ])('$id 先出手，再於指定模擬步數命中', ({ id, cast, hit, fx, hitSteps, damageSteps }) => {
+    const { timeline, resolutionStep } = skillTimeline(id);
+    const release = timeline.find(({ event }) => event.type === 'skill_cast' && event.skillId === id);
+    const releaseSound = timeline.find(({ event }) => event.type === 'sfx' && cast.test(event.sound));
+    const impactSound = timeline.find(({ event }) => event.type === 'sfx' && hit.test(event.sound));
+    const damage = timeline.find(({ event }) => event.type === 'damage' && event.skillId === id);
+    const effect = timeline.find(({ event }) => event.type === 'fx' && event.fx === fx);
+    expect(release).toBeDefined();
+    const castStep = release!.step;
+    expect({
+      castSound: releaseSound ? releaseSound.step - castStep : undefined,
+      hitSound: impactSound ? impactSound.step - castStep : undefined,
+      damageEvent: damage ? damage.step - castStep : undefined,
+      damageResolution: resolutionStep === undefined ? undefined : resolutionStep - castStep,
+      effect: effect ? effect.step - castStep : undefined,
+    }).toEqual({
+      castSound: 0,
+      hitSound: hitSteps,
+      damageEvent: hitSteps,
+      damageResolution: damageSteps,
+      effect: ['lightning', 'meteor_storm', 'bash'].includes(id) ? hitSteps : 0,
+    });
+  });
+
+  it('雙重箭即使在近距離也於發射後碰撞，距離增加時命中較晚', () => {
+    /** 回傳指定距離的實際飛行步數。 */
+    const flightSteps = (distance: number): number => {
+      const { timeline, resolutionStep } = skillTimeline('double_strafe', distance);
+      const release = timeline.find(({ event }) => event.type === 'skill_cast' && event.skillId === 'double_strafe');
+      expect(release).toBeDefined();
+      expect(resolutionStep).toBeDefined();
+      return resolutionStep! - release!.step;
+    };
+
+    const close = flightSteps(10);
+    expect(close).toBe(1);
+    expect(flightSteps(150)).toBeGreaterThan(close);
+  });
+});

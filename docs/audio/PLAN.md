@@ -107,6 +107,7 @@ type BgmId = 'title' | 'prontera' | 'field' | 'boss' | 'byalan' | 'endless'
 | 2026-12-08 | 手杖（`atk_rod`）的命中聲不要和火箭術共用 `ef_firehit`，會蓋過火箭術 | 原作手杖命中也用 `ef_firehit`；新版改用較輕、無火系尾音的 `ef_hit2`（與鈍器、拳套同一組撞擊聲，明顯不同於火箭的音效） | [30c10c6](https://github.com/sugky7302/ro-survivors/commit/30c10c6a4c44e35c490148f31ea4e139cddf00d2) | 已完成 |
 | 2026-12-08 | 所有技能的出手聲與命中聲都要加大，不只火箭術 | 原作技能音量偏小、各素材響度差異大。新版統一基準：技能出手 0.6、技能命中 0.5、普攻命中 0.3，再依素材 RMS（dBFS）只補不減地正規化（最多 +9 dB，結果夾在 1 以下） | [30c10c6](https://github.com/sugky7302/ro-survivors/commit/30c10c6a4c44e35c490148f31ea4e139cddf00d2) | 已完成 |
 | 2026-12-08 | 普攻命中要維持比技能小，讓技能聽得出來 | 原作普攻與技能命中多為同級音量；新版普攻固定 0.3，技能命中至少 0.5 | [30c10c6](https://github.com/sugky7302/ro-survivors/commit/30c10c6a4c44e35c490148f31ea4e139cddf00d2) | 已完成 |
+| 2026-12-08 | 技能先播放出手動畫與音效。投射物抵達或落點成立後，再播放命中特效和音效。 | 火箭術、冰箭術、雷擊術在 450 ms 後結算，聖靈召喚為 250 ms，隕石術首波為 300 ms。雷暴術與即發範圍技能的首波使用下一次排程更新。新版將雷擊聲移到出手。狂擊維持立即扣血，命中回饋延後 100 ms。 | 待提交 | 已交件（第 225 批） |
 
 - 音量規則實作在 `pages/battle/model/battle-skill-audio.ts`（`skillCastVolume()`／`skillHitVolume()`／
   `BASIC_HIT_VOLUME`），RMS 由 `ffmpeg volumedetect` 對 `assets/sounds/*.wav` 量測後寫成表。

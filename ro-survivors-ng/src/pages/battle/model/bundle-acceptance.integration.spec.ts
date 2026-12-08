@@ -97,9 +97,15 @@ describe('C2 技能升級實戰', () => {
   });
 
   it('C2 選擇 +area 後，Magnum Break 命中原範圍以外的敵人', () => {
-    const targets = [monster('poring', 65, 100_000), monster('poring', 0, 100_000, center + 190)];
-    const base = damage(advance(skillFight('magnum', targets), 400), 'magnum');
-    const upgraded = damage(advance(skillFight('magnum', targets, { aspect: 'area', roll: 0.4, rarity: 2 }), 400), 'magnum');
+    const baseSim = skillFight('magnum', []);
+    const upgradedSim = skillFight('magnum', [], { aspect: 'area', roll: 0.4, rarity: 2 });
+    for (const sim of [baseSim, upgradedSim]) {
+      // 固定目標位置，避免等待首波時因怪物移動而跨過比較的範圍界線。
+      sim.spawnTestMonster({ defId: 'poring', x: center + 65, y: center, hp: 100_000, statuses: { stunMs: 1000 } });
+      sim.spawnTestMonster({ defId: 'poring', x: center, y: center + 160, hp: 100_000, statuses: { stunMs: 1000 } });
+    }
+    const base = damage(advance(baseSim, 420), 'magnum');
+    const upgraded = damage(advance(upgradedSim, 420), 'magnum');
     expect(base).toHaveLength(1);
     expect(upgraded).toHaveLength(2);
     expect(upgraded.some((hit) => hit.y > center + 145)).toBe(true);
@@ -215,7 +221,7 @@ describe('E8 頭目通告、生命與限時擊殺', () => {
     // main HUD.bosses：bossFills[n].style.width = max(0, hp/maxHp*100)。
     const sim = skillFight('bash', [monster('orc_hero', 76, 22_500)]);
     const startHp = sim.getState().monsters[0]!.hp;
-    const hits = damage(advance(sim, 400));
+    const hits = damage(advance(sim, 500));
     const bashHits = damage(hits, 'bash');
     const end = sim.getState().monsters[0]!;
     expect(bashHits).toHaveLength(1);
@@ -375,7 +381,7 @@ describe('E12 擊殺連擊與計分', () => {
       weapons: [{ id: 'magnum', history: [] }],
       bosses: [monster('poring', 70, 1), monster('lunatic', -65, 1)],
     });
-    expect(advance(sim, 400).filter((event) => event.type === 'monster_die')).toHaveLength(2);
+    expect(advance(sim, 420).filter((event) => event.type === 'monster_die')).toHaveLength(2);
     expect(sim.getState().combo).toMatchObject({ count: 2, best: 2, maxTimerMs: 3000 });
     advance(sim, 2999);
     expect(sim.getState().combo.count).toBe(2);

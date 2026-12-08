@@ -109,13 +109,13 @@ export const COLD_BOLT_CAST_SOUNDS = ['ef_icearrow1', 'ef_icearrow2', 'ef_icearr
 /** 冰箭術出手聲的相對音量；實際音量由 `skillCastVolume()` 依素材 RMS 換算。 */
 export const COLD_BOLT_CAST_VOLUME = 0.6;
 
-/** 原作 x8 的聖靈頭部飛行時間。只用於命中演出。 */
+/** 原作 kt 的聖靈飛行時間。動畫與傷害使用相同的落點時刻。 */
 export const SOUL_STRIKE_FLIGHT_MS = 250;
 
 /** 原作 kt 的元素箭飛行時間。命中聲在箭矢落地時播放。 */
 export const ELEMENT_BOLT_FLIGHT_MS = 450;
 
-/** 這三種元素箭的命中聲對齊畫面落點。 */
+/** 使用原作 kt 落下時間的三種元素箭。 */
 export const ELEMENT_BOLT_SKILLS: ReadonlySet<string> = new Set(['firebolt', 'coldbolt', 'lightning']);
 
 export const SIGHT_CONTACT_SFX = { sound: 'ef_firehit', volume: skillHitVolume('ef_firehit'), limit: 2 } as const;

@@ -124,3 +124,4 @@
 | 2026-12-08 | 以靜態 JSON 遷移道具、卡片、珠寶、裝備、寵物、外觀、成就及戰鬥表格。 | [data-json](../data-json/PLAN.md#6-使用者決定與偏離原作) | 待實作 | 待辦（D6、D7） | 靜態資料計畫 |
 | 2026-12-08 | 把更新紀錄及其餘語系文字移入 public/locales/。 | [data-json](../data-json/PLAN.md#6-使用者決定與偏離原作) | 待實作 | 待辦（D8、K7、K8） | 靜態資料計畫 |
 | 2026-12-08 | 先為每個語系使用一份 `translate.json` 並採多層 key。 | [i18n-keys](../i18n-keys/PLAN.md#使用者決定與偏離原作) | [37379a2](https://github.com/sugky7302/ro-survivors/commit/37379a2cfedb47dc50302b15f6250b86cac01723)、[eec7c10](https://github.com/sugky7302/ro-survivors/commit/eec7c10620138a87bc0ac30e8e272af1fb673778) | 已被領域分檔取代 | 翻譯 key 初版計畫及第 207 批補充 |
+| 2026-12-08 | 技能先播放出手動畫與音效。投射物抵達或落點成立後，再播放命中特效和音效。 | [audio](../audio/PLAN.md#10-使用者決定與偏離原作) | 待提交 | 已交件（第 225 批） | 第 225 批簡報及使用者回報 |

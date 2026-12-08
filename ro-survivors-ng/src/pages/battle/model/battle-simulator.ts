@@ -180,8 +180,8 @@ import {
 } from './talent-hooks';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import {
-  BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, ELEMENT_BOLT_FLIGHT_MS, ELEMENT_BOLT_SKILLS,
-  HINDSIGHT_BOLT_AUDIO, SIGHT_PULSE_SFX, skillCastVolume, skillHitVolume, SOUL_STRIKE_FLIGHT_MS,
+  BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound,
+  HINDSIGHT_BOLT_AUDIO, SIGHT_PULSE_SFX, skillCastVolume, skillHitVolume,
 } from './battle-skill-audio';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
 import {
@@ -744,6 +744,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.castAnimMs = Math.max(0, this.castAnimMs - clampedDtMs);
     if (this.castAnimMs <= 0) this.castElement = undefined;
 
+    // 排程內的擊殺與本步施放的擊殺都從完整的連擊時限開始。
+    tickCombo(this.combo, clampedDtMs);
+    const firstNewProjectileId = this.nextEntityId;
     this.flushScheduledActions(clampedDtMs);
     this.updateDeityObjects();
 
@@ -769,7 +772,6 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.updatePlayerRegen(clampedDtSec, buffSnap, playerStatusMods);
 
     // 6. 連擊倒數
-    tickCombo(this.combo, clampedDtMs);
 
     // 7. 推進全技能冷卻／詠唱／釋放（硬控中完全無法施放與普攻；沉默僅保留基本攻擊）
     runTickHooks(this.buildTalentHookHost(buffSnap), clampedDtSec);
@@ -993,7 +995,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.updateMonsterBehaviors();
 
     // 11. 推進投射物與碰撞判定
-    this.updateProjectiles(clampedDtSec, clampedDtMs);
+    this.updateProjectiles(clampedDtSec, clampedDtMs, firstNewProjectileId);
 
     // 12. 推進地面陣／環繞物與週期傷害／治療
     this.updateZones(clampedDtSec, clampedDtMs);
@@ -2508,7 +2510,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     for (let i = 0; i < this.scheduled.length; i++) {
       const item = this.scheduled[i]!;
       item.delayMs -= dtMs;
-      if (item.delayMs <= 0) due.push(item.fn);
+      // 60 Hz 的分數步長不得把 250 ms 之類的整步延遲推遲一格。
+      if (item.delayMs <= 1e-6) due.push(item.fn);
       else this.scheduled[write++] = item;
     }
     this.scheduled.length = write;
@@ -2690,6 +2693,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           rawDamage: params.rawDamage,
           skillId: params.skillId,
           part: params.part,
+          feedbackDelayMs: params.feedbackDelayMs,
           isBasic: params.isBasic,
           element: params.element,
           hitFlags: params.hitFlags,
@@ -3134,14 +3138,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       target.id === targetId && !target.dead && target.statuses.freezeMs > 0,
     );
     if (!monster) return;
-    this.scheduled.push({
-      delayMs: 450,
-      fn: () => {
-        if (monster.dead) return;
-        const coldBolt = this.skills.find((slot) => slot.id === 'coldbolt') ?? createRuntimeSkillSlot('coldbolt', false);
-        executeActiveSkill(coldBolt, this.buildSkillHost(this.getBuffSnapshot()), undefined, this.toSkillTargetRef(monster));
-      },
-    });
+    const coldBolt = this.skills.find((slot) => slot.id === 'coldbolt') ?? createRuntimeSkillSlot('coldbolt', false);
+    const host = this.buildSkillHost(this.getBuffSnapshot());
+    executeActiveSkill(coldBolt, host, undefined, this.toSkillTargetRef(monster));
   }
 
   private toSkillTargetRef(m: RuntimeMonster): SkillTargetRef {
@@ -3483,12 +3482,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
-  /** 結算一次玩家傷害與命中效果。延遲的音效只影響呈現時點。 */
+  /** 結算一次玩家傷害與命中效果。部分近戰技能延後呈現命中。 */
   private damageMonsterWithPipeline(params: {
     readonly monster: RuntimeMonster;
     readonly rawDamage: number;
     readonly skillId: string;
     readonly part?: string;
+    readonly feedbackDelayMs?: number;
     readonly isBasic: boolean;
     readonly element: string;
     readonly hitFlags?: SkillHitFlags;
@@ -3575,20 +3575,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
       typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
     if (params.skillId === 'soul_strike') {
-      const { x, y } = monster;
-      // 傷害仍在本步結算。命中音與光紋在畫面中的聖靈飛抵時一起發出。
-      this.scheduled.push({ delayMs: SOUL_STRIKE_FLIGHT_MS, fn: () => {
-        this.events.push({ type: 'fx', x, y, radius: 30, fx: 'fx_soul_strike_hit' });
-        if (hitSound) this.events.push({ type: 'sfx', ...hitSound });
-      } });
-    } else if (hitSound) {
-      const event = { type: 'sfx', ...hitSound } as const;
-      if (!params.part && ELEMENT_BOLT_SKILLS.has(params.skillId)) {
-        // 元素箭的傷害仍在本步結算。命中聲與畫面落點一起發出。
-        this.scheduled.push({ delayMs: ELEMENT_BOLT_FLIGHT_MS, fn: () => { this.events.push(event); } });
-      } else {
-        this.events.push(event);
-      }
+      this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 30, fx: 'fx_soul_strike_hit' });
+    }
+    if (hitSound) {
+      this.emitHitFeedback(() => this.events.push({ type: 'sfx', ...hitSound }), params.feedbackDelayMs);
     }
     if (guardReduction > 0) this.bossAttacks.markGuardHit(monster, this.elapsedMs);
 
@@ -3601,7 +3591,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (typeof zenyMark === 'number' && zenyMark > 0 && this.deityRankFor('zeny_rain') > 0) {
       monster.statuses.zenyMarkMs = Math.max(monster.statuses.zenyMarkMs, zenyMark * 1000);
     }
-    this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, params.element, undefined, params.part);
+    this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, params.element,
+      undefined, params.part, params.feedbackDelayMs);
     runHitHooks(
       this.buildTalentHookHost(buffs),
       this.toHitHookTarget(monster),
@@ -3691,6 +3682,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** 碰撞或傷害已成立時，依技能時序送出畫面與聲音。 */
+  private emitHitFeedback(fn: () => void, delayMs = 0): void {
+    if (delayMs > 0) this.scheduled.push({ delayMs, fn });
+    else fn();
+  }
+
+  /** 更新怪物生命與戰鬥統計，並按設定呈現這次傷害。 */
   private applyRawDamageToMonster(
     monster: RuntimeMonster,
     amount: number,
@@ -3699,16 +3697,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
     element?: string,
     status?: 'poison' | 'burn' | 'bleed',
     part?: string,
+    feedbackDelayMs?: number,
   ): void {
     if (!this.canTargetMonster(monster) || amount <= 0) return;
     const clampedDamage = Math.min(monster.hp, amount);
     monster.hp -= amount;
-    monster.hitFlashMs = 120;
 
     const killed = monster.hp <= 0;
     this.recordSkillDamage(skillId, part ?? status ?? 'Golpe', clampedDamage, amount, killed);
 
-    this.events.push({
+    const event: BattleEvent = {
       type: 'damage',
       x: monster.x,
       y: monster.y,
@@ -3719,14 +3717,17 @@ export class DefaultBattleSimulator implements BattleSimulator {
       element,
       status,
       ...(part ? { part } : {}),
-    });
+    };
+    const hurtSound = !killed && !status ? monster.def.hurtSound : undefined;
+    this.emitHitFeedback(() => {
+      monster.hitFlashMs = 120;
+      this.events.push(event);
+      if (hurtSound) this.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
+    }, feedbackDelayMs);
 
     if (killed) {
       this.killMonster(monster);
     } else {
-      if (!status && monster.def.hurtSound) {
-        this.events.push({ type: 'sfx', sound: monster.def.hurtSound, volume: 0.3, limit: 3 });
-      }
       this.bossAttacks.reactToDamage(monster, this.elapsedMs);
     }
   }
@@ -3939,9 +3940,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.charJobProgress = grantExperience(this.charJobProgress, gain, this.charJobLimit, jobExperienceToNext);
   }
 
-  private updateProjectiles(dtSec: number, dtMs: number): void {
+  /** 玩家投射物在發射後下一個模擬步才開始移動及碰撞。 */
+  private updateProjectiles(dtSec: number, dtMs: number, firstNewProjectileId: number): void {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i]!;
+      if (p.owner !== 'monster' && p.id >= firstNewProjectileId) continue;
       const oldX = p.x;
       const oldY = p.y;
       const travelSec = p.carry ? Math.max(0, Math.min(dtSec, p.ttlMs / 1000)) : dtSec;

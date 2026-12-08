@@ -341,12 +341,16 @@ describe('skill-executor 全 199 技能完整性與執行', () => {
 
     // 推進 2000ms 完成詠唱釋放，同時排入 250ms 雙重施法回音
     tickSkillSlot(slot, 2000, mock.host);
+    expect(mock.counts()).toMatchObject({ directHits: 0, scheduled: 1 });
+    mock.flushScheduled();
     const afterFirstCast = mock.counts().directHits;
     expect(afterFirstCast).toBeGreaterThan(0);
     expect(slot.echoDelayMs).toBe(250);
 
     // 再推進 300ms 觸發雙重施法回音
     tickSkillSlot(slot, 300, mock.host);
+    expect(mock.counts()).toMatchObject({ directHits: afterFirstCast, scheduled: 1 });
+    mock.flushScheduled();
     expect(mock.counts().directHits).toBeGreaterThan(afterFirstCast);
   });
 
