@@ -132,8 +132,8 @@ ro-window {
   transform: translateY(-1px);
 }
 .item-cell[data-quality] {
-  border: 2px solid var(--quality-accent);
-  outline: 1px solid var(--quality-light-ink);
+  border: 2px solid var(--quality-border);
+  outline: 1px solid var(--quality-border);
   outline-offset: -2px;
   background:
     linear-gradient(225deg, var(--quality-accent) 9px, transparent 9px),

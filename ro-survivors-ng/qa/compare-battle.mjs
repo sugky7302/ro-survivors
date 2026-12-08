@@ -799,6 +799,8 @@ async function captureAngularBattle(ngUrl, profile, savePath, screens) {
         await ngResumeWithPatch(cdp, ngUrl, base, makeLevelUpSnapshotPatch, undefined);
         await cdp.wait('level-up-picker .pk-card', { timeoutMs: 15_000, label: '[新版] 升級選卡' });
         await cdp.wait(300);
+        // 升級選單有約 500 ms 的出現動畫，等動畫結束再拍。
+        await cdp.wait(700);
         await snap('28-battle-levelup');
         // QA：用 Web Animations API 把出現動畫停在指定時間點，逐格截圖。
         if (process.env.QA_PICKER_FRAMES) {
@@ -827,6 +829,8 @@ async function captureAngularBattle(ngUrl, profile, savePath, screens) {
         await ngResumeWithPatch(cdp, ngUrl, base, makeChestSnapshotPatch, undefined);
         await cdp.wait('level-up-picker .pk-card', { timeoutMs: 15_000, label: '[新版] 寶箱選卡' });
         await cdp.wait(300);
+        // 升級選單有約 500 ms 的出現動畫，等動畫結束再拍。
+        await cdp.wait(700);
         await snap('29-battle-chest');
       });
     }

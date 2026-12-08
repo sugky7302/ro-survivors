@@ -1,24 +1,44 @@
 import { describe, expect, it } from 'vitest';
 
-import { QUALITY_ORDER, QUALITY_PALETTE, qualityColors } from './index';
+import { QUALITY_ORDER, QUALITY_PALETTE_DARK, QUALITY_PALETTE_LIGHT, qualityColors } from './index';
+
+/** 依 WCAG 2 計算兩個 sRGB 色碼的對比值。 */
+function contrast(a: string, b: string): number {
+  const lum = (hex: string): number => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
 
 describe('共用品質色票', () => {
-  it('保留使用者指定的八個原色與階級順序', () => {
-    expect(QUALITY_PALETTE).toEqual({
-      poor: '#9D9D9D', common: '#FFFFFF', uncommon: '#1EFF00', rare: '#0070DD',
-      epic: '#A335EE', legendary: '#FF8000', artifact: '#E6CC80', heirloom: '#00CCFF',
+  it('使用使用者指定的淺色與深色兩套色票', () => {
+    expect(QUALITY_PALETTE_LIGHT).toEqual({
+      poor: '#64748B', common: '#1E293B', uncommon: '#15803D', rare: '#1D4ED8',
+      epic: '#7E22CE', legendary: '#C2410C', artifact: '#9A6700', heirloom: '#0E7490',
+    });
+    expect(QUALITY_PALETTE_DARK).toEqual({
+      poor: '#8E9BAE', common: '#E2E8F0', uncommon: '#34D399', rare: '#38BDF8',
+      epic: '#C084FC', legendary: '#FB923C', artifact: '#E5C07B', heirloom: '#22D3EE',
     });
     expect(QUALITY_ORDER).toEqual(['common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact', 'heirloom']);
-    expect(qualityColors(-1)).toEqual({ hex: '#9D9D9D', color: 0x9d9d9d });
-    expect(qualityColors(0)).toEqual({ hex: '#FFFFFF', color: 0xffffff });
-    expect(qualityColors(5)).toEqual({ hex: '#E6CC80', color: 0xe6cc80 });
-    expect(qualityColors(6)).toEqual({ hex: '#00CCFF', color: 0x00ccff });
   });
 
-  it('所有階級的 CSS 色碼與 Three.js 數值描述同一個 sRGB 顏色', () => {
-    const values = ['9d9d9d', 'ffffff', '1eff00', '0070dd', 'a335ee', 'ff8000', 'e6cc80', '00ccff'];
-    for (const [index, value] of values.entries()) {
-      expect(qualityColors(index - 1)).toEqual({ hex: '#' + value.toUpperCase(), color: Number.parseInt(value, 16) });
-    }
+  it('DOM 取淺色色碼，Three.js 取深色色票的數值', () => {
+    expect(qualityColors(-1)).toEqual({ hex: '#64748B', hexDark: '#8E9BAE', color: 0x8e9bae });
+    expect(qualityColors(0)).toEqual({ hex: '#1E293B', hexDark: '#E2E8F0', color: 0xe2e8f0 });
+    expect(qualityColors(5)).toEqual({ hex: '#9A6700', hexDark: '#E5C07B', color: 0xe5c07b });
+    expect(qualityColors(6)).toEqual({ hex: '#0E7490', hexDark: '#22D3EE', color: 0x22d3ee });
   });
+
+  it('兩套色票在各自底色上的文字對比足以閱讀', () => {
+    // 使用者指定的淺色色票中，粗糙 4.28、神兵 4.38 略低於 4.5，其餘都高於 4.5。
+    for (const hex of Object.values(QUALITY_PALETTE_LIGHT)) expect(contrast(hex, '#F0F3FA')).toBeGreaterThanOrEqual(4.2);
+    for (const hex of Object.values(QUALITY_PALETTE_DARK)) expect(contrast(hex, '#151C2D')).toBeGreaterThanOrEqual(4.5);
+  });
+
 });

@@ -351,8 +351,8 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
     }
 
     .card-cell[data-quality] {
-      border-color: var(--quality-accent);
-      outline: 1px solid var(--quality-light-ink);
+      border-color: var(--quality-border);
+      outline: 1px solid var(--quality-border);
       outline-offset: -1px;
     }
 

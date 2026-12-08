@@ -91,8 +91,8 @@ let nextTooltipId = 0;
     .go-items img { width: 30px; height: 30px; image-rendering: pixelated; padding: 2px;
       border: 1px solid var(--ro-blue-1, #5b7fd4); border-radius: 7px; background: linear-gradient(#f3f7ff, #d3e0f8); }
     .go-cards img { height: 64px; width: auto; aspect-ratio: 3 / 4; border-radius: 6px; border: 1px solid; }
-    .loot-trigger img[data-quality] { border-color: var(--quality-accent);
-      box-shadow: inset 0 0 0 1px var(--quality-light-ink); background: var(--quality-tint); }
+    .loot-trigger img[data-quality] { border-color: var(--quality-border);
+      box-shadow: inset 0 0 0 1px var(--quality-border); background: var(--quality-tint); }
     .loot-tip { position: fixed; z-index: 100; inset: auto; margin: 0; width: 290px; padding: 0;
       overflow: auto; overscroll-behavior: contain; box-sizing: border-box;
       color: var(--ro-text); background: var(--ro-panel); border: 1px solid var(--ro-border);

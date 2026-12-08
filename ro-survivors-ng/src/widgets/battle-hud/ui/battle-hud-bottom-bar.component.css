@@ -232,6 +232,6 @@
 }
 
 .run-slot:is(.r0, .r1, .r2, .r3, .r4, .r5) {
-  border-color: var(--quality-accent);
-  box-shadow: inset 0 0 0 1px var(--quality-light-ink), 0 0 5px color-mix(in srgb, var(--quality-accent) 55%, transparent);
+  border-color: var(--quality-border);
+  box-shadow: inset 0 0 0 1px var(--quality-border), 0 0 5px color-mix(in srgb, var(--quality-accent) 55%, transparent);
 }

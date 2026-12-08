@@ -343,8 +343,8 @@ import { getSkill } from '@entities/skill';
     }
 
     .grid-cell[data-quality] {
-      border-color: var(--quality-accent);
-      box-shadow: inset 0 0 0 1px var(--quality-light-ink);
+      border-color: var(--quality-border);
+      box-shadow: inset 0 0 0 1px var(--quality-border);
       background: var(--quality-tint);
     }
 

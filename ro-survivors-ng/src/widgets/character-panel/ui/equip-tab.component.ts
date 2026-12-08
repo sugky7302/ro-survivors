@@ -674,7 +674,7 @@ interface CardSlotVm {
     .cand.sel { background: #f1f5ff; }
     .cand.worn { opacity: 0.55; cursor: default; }
 
-    .cand:is(.q0, .q1, .q2, .q3, .q4, .q5) { border-left-color: var(--quality-accent); }
+    .cand:is(.q0, .q1, .q2, .q3, .q4, .q5) { border-left-color: var(--quality-border); }
 
     .cand .ico {
       width: 32px;

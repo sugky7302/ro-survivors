@@ -9,7 +9,7 @@ ro-wiki-dialog {
   }
   .wk-q::before {
     background: var(--quality-accent);
-    outline: 1px solid var(--quality-light-ink);
+    outline: 1px solid var(--quality-border);
   }
   .wk-box {
     display: flex;

@@ -43,9 +43,10 @@ describe('entities/item 靜態資料完整性', () => {
     expect(Object.keys(EQUIPMENT_CATALOG)).toHaveLength(306);
     expect(EQUIPMENT_SLOTS).toHaveLength(10);
     expect(RARITIES).toHaveLength(6);
+    // hex 給淺底介面，color 給 3D 場景（取深色色票）。
     expect(RARITIES.map(({ hex, color }) => [hex, color])).toEqual([
-      ['#FFFFFF', 0xffffff], ['#1EFF00', 0x1eff00], ['#0070DD', 0x0070dd],
-      ['#A335EE', 0xa335ee], ['#FF8000', 0xff8000], ['#E6CC80', 0xe6cc80],
+      ['#1E293B', 0xe2e8f0], ['#15803D', 0x34d399], ['#1D4ED8', 0x38bdf8],
+      ['#7E22CE', 0xc084fc], ['#C2410C', 0xfb923c], ['#9A6700', 0xe5c07b],
     ]);
     expect(RELIC_ITEM_IDS.size).toBe(6);
     expect(Object.keys(RARE_IMPLICIT_DEFINITIONS)).toHaveLength(27);

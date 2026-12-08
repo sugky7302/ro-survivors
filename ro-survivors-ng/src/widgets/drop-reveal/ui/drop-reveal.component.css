@@ -1,6 +1,6 @@
 /* 對照原作 #drop-reveal、.dr-stage、.dr-card 與 dr-in / dr-shine / dr-burst。 */
 .drop-reveal {
-  --q: var(--quality-accent);
+  --q: var(--quality-accent-dark);
   position: fixed;
   inset: 0;
   width: 100%;
