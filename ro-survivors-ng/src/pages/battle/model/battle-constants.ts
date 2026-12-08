@@ -144,8 +144,8 @@ export const SPAWN_WARMUP_SEC = 30;
 export const SPAWN_WARMUP_MIN_RATIO = 0.2;
 /** 獸潮怪物移速倍率，來源：main `cM=.5` */
 export const HORDE_SPEED_MULT = 0.5;
-/** 獸潮宣告持續顯示時間（毫秒） */
-export const HORDE_ANNOUNCE_MS = 8000;
+/** 原作戰鬥 HUD 的 announce() 在 2,800 ms 後淡出。 */
+export const HORDE_ANNOUNCE_MS = 2800;
 /** 非無盡模式普通關卡怪物血量全域微調，來源：main `spawnEnemy` `u.maxHp*.95` */
 export const NON_ENDLESS_HP_FACTOR = 0.95;
 /** 預設關卡 HP 隨時間成長分母（秒），來源：main `script.hpGrowth??240` */

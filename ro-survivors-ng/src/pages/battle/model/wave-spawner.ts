@@ -12,7 +12,7 @@ import type { StageBossSpawn, StageDefinition, StageTier, StageWaveDefinition } 
 import { getSpecialStageById, getStageById } from '@entities/stage';
 
 import { bossAttackDefinitions, bossPhaseDefinitions } from './boss-attacks/catalog';
-import { THRONE_PERCH } from './boss-attacks/goblin-throne';
+import { THRONE_CENTER, THRONE_PERCH, THRONE_RADIUS } from './boss-attacks/goblin-throne';
 import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
 import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint } from './nearest-walkable';
 import {
@@ -496,6 +496,29 @@ export interface SpawnTickHost {
   emitSfx?(sound: string, volume?: number): void;
 }
 
+/** 原作 `hordeAtWalls`：沿王座四邊排列，遇到障礙時朝中心內縮。 */
+function throneHordePoint(
+  index: number,
+  count: number,
+  rng: () => number,
+  reachable?: BattleMapBounds['isWalkable'],
+): { readonly x: number; readonly y: number } | undefined {
+  const half = THRONE_RADIUS - 40;
+  const distance = (index + rng() * 0.5) / count * 8 * half;
+  const side = Math.min(3, Math.floor(distance / (2 * half)));
+  const offset = distance - side * 2 * half - half;
+  const sides = [[offset, -half], [half, offset], [-offset, half], [-half, -offset]] as const;
+  const [dx, dy] = sides[side]!;
+  let x = THRONE_CENTER.x + dx;
+  let y = THRONE_CENTER.y + dy;
+  for (let attempt = 0; attempt <= 4; attempt++) {
+    if (!reachable || reachable(x, y)) return { x, y };
+    x += (THRONE_CENTER.x - x) * 0.08;
+    y += (THRONE_CENTER.y - y) * 0.08;
+  }
+  return undefined;
+}
+
 /** 推進單步波次生成、頭目排程、精英、獸潮、MVP 狂暴與 Tier 3 修飾詞（對齊 `Co.spawn`） */
 export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): void {
   const { script } = state;
@@ -612,20 +635,32 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   state.waveIndex = index;
   const pool = wave.pool.length > 0 ? wave.pool : script.defaultPool;
 
-  // 5. 獸潮環形刷怪（對齊 `Co.horde`）
+  // 5. 獸潮生成（對齊 `Co.horde` 與王座的 `hordeAtWalls`）
   const eventsMult = Math.max(0.25, difficulty.events);
-  if (!host.isStory && elapsedSec >= state.nextHordeAtSec && elapsedSec < script.runLengthSec) {
+  if (!host.isStory && !script.isArena && elapsedSec >= state.nextHordeAtSec && elapsedSec < script.runLengthSec) {
     state.nextHordeAtSec += DEFAULT_HORDE_INTERVAL_SEC / eventsMult;
     if (host.holdThroneSpawns) return;
     const hordeCount = Math.round(Math.min(120, 36 + elapsedSec / 8) * difficulty.count);
     const ringRadius = 560;
-    let spawned = 0;
+    const originalCount = host.monsters.length;
+    const alongWalls = script.stageId === 'goblin_throne';
+    const reachableWall = alongWalls && spawnBounds.isWalkable
+      ? connectedWalkablePoints(spawnBounds.isWalkable, host.bounds.width, host.bounds.height, host.playerX, host.playerY)
+      : undefined;
     for (let i = 0; i < hordeCount; i++) {
-      const angle = (i / Math.max(1, hordeCount)) * Math.PI * 2 + (rng() - 0.5) * 0.04;
-      const r = ringRadius + rng() * 60;
-      const x = Math.max(40, Math.min(host.bounds.width - 40, host.playerX + Math.cos(angle) * r));
-      const y = Math.max(40, Math.min(host.bounds.height - 40, host.playerY + Math.sin(angle) * r));
-      if (spawnBounds.isWalkable && !spawnBounds.isWalkable(x, y)) continue;
+      let x: number;
+      let y: number;
+      if (alongWalls) {
+        const point = throneHordePoint(i, hordeCount, rng, reachableWall);
+        if (!point) continue;
+        ({ x, y } = point);
+      } else {
+        const angle = (i / hordeCount) * Math.PI * 2 + (rng() - 0.5) * 0.04;
+        const r = ringRadius + rng() * 60;
+        x = Math.max(40, Math.min(host.bounds.width - 40, host.playerX + Math.cos(angle) * r));
+        y = Math.max(40, Math.min(host.bounds.height - 40, host.playerY + Math.sin(angle) * r));
+        if (spawnBounds.isWalkable && !spawnBounds.isWalkable(x, y)) continue;
+      }
       const defId = pool[Math.floor(rng() * pool.length)] ?? 'poring';
       const mob = createRuntimeMonster({
         id: host.nextMonsterId(),
@@ -640,13 +675,11 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
         elite: false,
         speedMult: HORDE_SPEED_MULT,
       });
-      if (mob) {
-        host.addMonster(mob);
-        spawned += 1;
-      }
+      if (mob) host.addMonster(mob);
     }
-    if (spawned > 0) {
+    if (host.monsters.length > originalCount) {
       state.hordeRemainingMs = HORDE_ANNOUNCE_MS;
+      host.emitSfx?.('mc_loud', 0.5);
       host.onHordeAnnounce(HORDE_ANNOUNCE_MS);
     }
   }

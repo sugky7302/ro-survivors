@@ -171,6 +171,10 @@ export function bindBattleSceneTranslator(
           <dps-meter battleHudDps class="dps-meter" [view]="dpsView()" />
         }
       </battle-hud>
+      <div id="announce" role="status" [class.show]="hordeAnnouncement()"
+        [attr.aria-hidden]="hordeAnnouncement() ? null : 'true'">
+        {{ '¡Una horda te rodea!' | translate }}
+      </div>
       @if (endlessView(); as tower) {
         <aside id="endless-hud" class="endless-hud">
           <div class="eh-row">
@@ -298,6 +302,30 @@ export function bindBattleSceneTranslator(
       .tc-btn svg { display: block; flex: none; }
       .tc-pause { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 60; }
       .battle-hud { --hud-dps-width: 228px; position: absolute; inset: 0; color: #fff; pointer-events: none; display: block; }
+      #announce {
+        position: absolute;
+        top: 30%;
+        inset-inline: 0;
+        padding: 0 12px;
+        text-align: center;
+        font-size: var(--fs-3xl);
+        font-weight: 900;
+        letter-spacing: 1px;
+        line-height: 1.2;
+        color: #fff;
+        background: linear-gradient(#fff, #dbe7ff 50%, #8fb0ee);
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 2px 0 #1d2d57) drop-shadow(0 0 10px rgb(0 0 0 / 85%));
+        opacity: 0;
+        transform: scale(.9);
+        transition: opacity .4s, transform .4s cubic-bezier(.2, 1.6, .4, 1);
+        pointer-events: none;
+      }
+      #announce.show { opacity: 1; transform: none; }
+      @media (max-width: 720px), (max-height: 500px) {
+        #announce { top: 28%; font-size: var(--fs-xl); }
+      }
       .dps-meter { min-inline-size: 0; inline-size: var(--hud-dps-width); pointer-events: auto; }
       @media (721px <= width < 1100px) {
         .dps-meter { margin-block-start: 56px; }
@@ -350,6 +378,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window),
   );
   protected readonly endlessView = signal<BattleEndlessState | null>(null);
+  protected readonly hordeAnnouncement = signal(false);
   protected readonly towerSpeed = signal<TowerSpeed>(1);
   protected readonly activeReplay = signal<LocalTowerReplay | null>(null);
   protected readonly replayTick = signal(0);
@@ -393,6 +422,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private mouseFollowAccum = 0;
   private readonly mouseCleanups: Array<() => void> = [];
   private lastHudAt = 0;
+  private hordeAnnouncementTimer?: ReturnType<typeof setTimeout>;
   private story?: StoryController;
   private character?: Character;
   private rewardChoice?: StoryRewardChoice;
@@ -635,6 +665,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   private teardownBattle(): void {
+    clearTimeout(this.hordeAnnouncementTimer);
+    this.hordeAnnouncementTimer = undefined;
+    this.hordeAnnouncement.set(false);
     this.loop?.stop();
     this.loop = null;
     this.input?.detach();
@@ -1105,6 +1138,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         void this.battleSfx.playSfx('battle/critical-impact.wav', { volume: 0.25, limit: 2 }).catch(() => undefined);
       }
       if (event.type === 'monster_die') story?.defeated(event.defId, event);
+      if (event.type === 'horde_announce') this.showHordeAnnouncement(event.durationMs);
       if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
       if (event.type === 'sfx' && this.manifest) {
         const url = resolveManifestSoundUrl(this.manifest, event.sound);
@@ -1155,6 +1189,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.lastDpsAt = now;
       this.dpsView.set(this.buildDpsView(state.damageLog, state.wave.elapsedMs / 1000));
     }
+  }
+
+  private showHordeAnnouncement(durationMs: number): void {
+    clearTimeout(this.hordeAnnouncementTimer);
+    this.hordeAnnouncement.set(true);
+    this.hordeAnnouncementTimer = setTimeout(() => this.hordeAnnouncement.set(false), durationMs);
   }
 
   /** 由 getState() 建立 battle-hud view。 */
