@@ -37,6 +37,21 @@ export interface ToastItem {
   readonly tone: ToastTone;
 }
 
+/** 詳細提示的名稱、品質和內容。文字已套用介面語系。 */
+export interface QualityTooltipContent {
+  readonly title: string;
+  readonly quality?: number;
+  readonly body?: TooltipDetails;
+}
+
+/** 詳細提示的標頭、條列效果與數值。 */
+export interface TooltipDetails {
+  readonly subtitle?: string;
+  readonly icon?: string;
+  readonly lines?: readonly string[];
+  readonly rows?: readonly { readonly label: string; readonly value: string }[];
+}
+
 /** 顯示名稱與提示內容。提供品質階時以共用品質色呈現名稱。 */
 export interface TooltipRequest {
   readonly text?: string;
@@ -44,6 +59,9 @@ export interface TooltipRequest {
   readonly quality?: number;
   readonly template?: TemplateRef<unknown>;
   readonly templateContext?: Record<string, unknown>;
+  readonly body?: TooltipDetails;
+  readonly anchor?: HTMLElement;
+  readonly id?: string;
   readonly x: number;
   readonly y: number;
 }

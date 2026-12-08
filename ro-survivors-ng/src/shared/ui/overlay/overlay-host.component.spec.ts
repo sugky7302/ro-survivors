@@ -1,5 +1,7 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { OverlayHostComponent, OverlayService } from './index';
+import { RoQualityTooltipDirective } from './quality-tooltip.directive';
 
 describe('ui-kit/OverlayHostComponent', () => {
   it('開啟對話框後自動聚焦最後一個按鈕，按 Escape 關閉並還原先前焦點', async () => {
@@ -71,5 +73,70 @@ describe('ui-kit/OverlayHostComponent', () => {
     expect(element.querySelector('.toast')).toBeNull();
     expect(element.querySelector('.tooltip')).toBeNull();
     expect(element.querySelector('.loading-overlay')).toBeNull();
+  });
+});
+
+
+/** 提供帶有詳細提示的選卡按鈕與外部點擊目標。 */
+@Component({
+  imports: [OverlayHostComponent, RoQualityTooltipDirective],
+  template: `
+    <button id="item" aria-describedby="help" [roQualityTooltip]="tip()"
+      [qualityTooltipTouchSelect]="true" (click)="picks = picks + 1">道具</button>
+    <button id="other">其他操作</button><ro-overlay-host />
+  `,
+})
+class QualityTooltipFixture {
+  readonly tip = signal({ title: '測試道具', quality: 3, body: { lines: ['+4 INT'] } });
+  picks = 0;
+}
+
+describe('詳細品質提示', () => {
+  it('鍵盤聚焦顯示、更新數值，Escape 只關閉提示並復原描述', async () => {
+    const fixture = TestBed.createComponent(QualityTooltipFixture);
+    fixture.detectChanges();
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('#item');
+    trigger.focus();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const popup = () => fixture.nativeElement.querySelector('[role="tooltip"]');
+    expect(popup()?.textContent).toContain('+4 INT');
+    expect(trigger.getAttribute('aria-describedby')).toContain(popup()?.id);
+
+    fixture.componentInstance.tip.set({ title: '測試道具', quality: 3, body: { lines: ['+8 INT'] } });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(popup()?.textContent).toContain('+8 INT');
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    trigger.dispatchEvent(escape);
+    fixture.detectChanges();
+    expect(escape.defaultPrevented).toBe(true);
+    expect(popup()).toBeNull();
+    expect(trigger.getAttribute('aria-describedby')).toBe('help');
+  });
+
+  it('第一下觸控顯示提示，點外面關閉，下一次可連續觸控選卡', () => {
+    const fixture = TestBed.createComponent(QualityTooltipFixture);
+    fixture.detectChanges();
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('#item');
+    const other: HTMLButtonElement = fixture.nativeElement.querySelector('#other');
+    const overlay = TestBed.inject(OverlayService);
+    const touch = (target: HTMLElement) => target.dispatchEvent(
+      new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }),
+    );
+    const click = () => trigger.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true, cancelable: true }));
+    touch(trigger);
+    click();
+    expect(overlay.tooltip()?.title).toBe('測試道具');
+    expect(fixture.componentInstance.picks).toBe(0);
+    touch(other);
+    expect(overlay.tooltip()).toBeNull();
+
+    touch(trigger);
+    click();
+    touch(trigger);
+    click();
+    expect(fixture.componentInstance.picks).toBe(1);
+    expect(overlay.tooltip()).toBeNull();
   });
 });

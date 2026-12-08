@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { EXPANDED_RUN_ITEM_LIST } from '@entities/run-item';
 import { TranslateService } from '@shared/lib/i18n';
-import { chestCardCopy, chestItemIcon } from './picker-chest-copy';
+import { chestCardCopy, chestItemIcon } from '@entities/run-item';
 
 describe('picker-chest-copy E4 擴充料理圖示與四語系文案', () => {
   it('全部 5 種 E4 道具圖示皆保留傳入的 items/<id>.png fallback（不誤指 runitems/）', () => {

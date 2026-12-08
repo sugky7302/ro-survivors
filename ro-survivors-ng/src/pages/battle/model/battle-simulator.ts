@@ -1088,6 +1088,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       buffs: this.buffs.map(
         (b): BattleBuffState => ({
           id: b.id,
+          value: b.id === 'bastion' ? this.bastion?.remaining ?? 0 : b.value,
           remainingMs: Math.max(0, Math.round(b.remainingMs)),
           durationMs: Math.round(b.durationMs),
           stacks: b.stacks,

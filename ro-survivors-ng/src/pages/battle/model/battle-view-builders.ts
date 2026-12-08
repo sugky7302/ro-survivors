@@ -27,6 +27,9 @@ import {
   getRefineMultiplier,
   type GearAffix,
 } from '@entities/item';
+import { chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
+import { deityEffectTexts } from '@entities/skill';
+import type { QualityTooltipContent } from '@shared/ui';
 import { lookupItemName } from '@shared/lib/i18n/item-names';
 import {
   JEWEL_COLOR_META,
@@ -43,7 +46,7 @@ import {
   resolveManifestItemIconUrl,
   type AssetManifest,
 } from '@shared/lib/assets';
-import { formatLocale, monsterNameKey, type Locale, type TranslationArgs } from '@shared/lib/i18n';
+import { formatLocale, monsterNameKey, type Locale, type TranslationArgs, type Translator } from '@shared/lib/i18n';
 import type { BossHudView, RunItemHudView } from '@widgets/battle-hud';
 import type { DropRevealItemView } from '@widgets/drop-reveal';
 import type { SummaryDpsView, SummaryLootItemView } from '@widgets/pause-summary';
@@ -104,6 +107,7 @@ export interface RunItemSlotView {
   readonly level: number;
   /** 格子狀態：`filled` | `empty` | `pending` | `locked` | `hidden`。 */
   readonly state: RunItemSlotState;
+  readonly tooltip?: QualityTooltipContent;
 }
 
 /** `buildRunItemHudView` 輸出：同時提供 6 固定格 `slots` 與相容既有 `BattleHudView` 的欄位。 */
@@ -124,6 +128,9 @@ export interface RunItemHudInput {
   readonly level?: number;
   readonly isEndless?: boolean;
   readonly needsSkillDeity?: boolean;
+  readonly translate?: Translator;
+  readonly skillCooldowns?: readonly { readonly id: string; readonly cooldownMs: number; readonly maxCooldownMs: number }[];
+
 }
 
 const AFFIX_PERCENT_STATS = new Set<string>([
@@ -221,15 +228,32 @@ export function buildRunItemHudView(
             : ''
         : '';
       const rarity = getRarityByIndex(entry.quality);
+      const nameKey = itemSpec?.name ?? skillSpec?.name ?? entry.item;
+      const level = Math.max(0, entry.vals.length - 1);
+      const t = input.translate;
+      const isSkillDeity = Boolean(skillSpec) || slotId === 'skill';
+      const cooldown = isSkillDeity ? input.skillCooldowns?.find(({ id }) => id === entry.item) : undefined;
+      const tooltip = t && runItemTooltip({
+        slot: isSkillDeity ? 'skill' : slotId,
+        title: t('hud.runTooltip.itemTitle', { name: t(nameKey), level }),
+        icon: chestItemIcon(entry.item, icon),
+        quality: rarity.index,
+        lines: isSkillDeity
+          ? deityEffectTexts(entry.item, entry.vals.length).map((key) => t(key))
+          : chestCardCopy(entry.item, entry.vals.reduce((sum, value) => sum + value, 0), [], t)?.lines ?? [],
+        stacks: entry.vals.length,
+        cooldown: cooldown && { currentMs: cooldown.cooldownMs, totalMs: cooldown.maxCooldownMs },
+      }, t);
       return {
         slot: slotId,
-        nameKey: itemSpec?.name ?? skillSpec?.name ?? entry.item,
+        nameKey,
         itemId: entry.item,
         icon,
         quality: rarity.index,
         qualityCls: rarity.cls,
-        level: Math.max(0, entry.vals.length - 1),
+        level,
         state: 'filled',
+        ...(tooltip ? { tooltip } : {}),
       };
     }
 
@@ -290,6 +314,7 @@ export function buildRunItemHudView(
     id: s.nameKey,
     icon: s.icon,
     level: s.level,
+    ...(s.tooltip ? { tooltip: s.tooltip } : {}),
   }));
   const visibleCount = slots.filter((s) => s.state !== 'hidden').length;
 

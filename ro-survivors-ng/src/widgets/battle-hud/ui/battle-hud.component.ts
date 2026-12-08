@@ -7,6 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@shared/lib/i18n';
+import { RoQualityTooltipDirective } from '@shared/ui';
 import type { BattleHudView } from '../model/battle-hud.view';
 import type { CooldownSample } from '../model/cooldown-progress';
 import { hpBarTone } from '../model/hp-bar-color';
@@ -23,7 +24,7 @@ const MAX_BOSS_ROWS = 6;
  */
 @Component({
   selector: 'battle-hud',
-  imports: [TranslatePipe, BattleHudBottomBarComponent, BattleHudMinimapComponent],
+  imports: [TranslatePipe, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud.component.css',
   template: `
@@ -59,10 +60,12 @@ const MAX_BOSS_ROWS = 6;
       @if (view().playerStatuses?.length) {
         <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
           @for (status of view().playerStatuses; track status.id) {
-            <span class="status-badge" [attr.data-status]="status.id" [class]="'status-badge status-' + status.id">
-              <span class="status-icon" aria-hidden="true">{{ statusIcon(status.id) }}</span>
+            <span class="status-badge" [attr.data-status]="status.id" [class]="'status-badge status-' + status.id"
+              [class.status-buff]="status.isBuff" tabindex="0" [attr.aria-label]="status.labelKey | translate"
+              [roQualityTooltip]="status.tooltip ?? null">
+              <span class="status-icon" aria-hidden="true">{{ status.isBuff ? '+' : statusIcon(status.id) }}</span>
               <span class="status-name">{{ status.labelKey | translate }}</span>
-              <span class="status-time">{{ formatStatusSec(status.remainingSec) }}</span>
+              <span class="status-time">{{ status.stacks === undefined ? formatStatusSec(status.remainingSec) : ('hud.runTooltip.stackCounter' | translate: { count: status.stacks }) }}</span>
             </span>
           }
         </div>

@@ -3,16 +3,17 @@ import {
   RUN_LEVEL_CARD_CHOICES, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS,
 } from '@entities/character';
 import { getRarityByIndex } from '@entities/item';
-import { getSkill, SkillTooltipDirective } from '@entities/skill';
+import { chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
+import { deityEffectTexts, getSkill, SkillTooltipDirective } from '@entities/skill';
 import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { chestCardCopy, chestItemIcon } from '../model/picker-chest-copy';
+import { RoQualityTooltipDirective } from '@shared/ui';
 import { PICKER_SKILL_COPY } from '../model/picker-skill-copy';
 import type { PickerChoiceView, PickerView } from '../model/picker-view';
 
 /** 原作 ml、Gw 與 _b 的選卡呈現。所有選卡操作都交給戰鬥控制器。 */
 @Component({
   selector: 'level-up-picker',
-  imports: [TranslatePipe, SkillTooltipDirective],
+  imports: [TranslatePipe, RoQualityTooltipDirective, SkillTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './level-up-picker.component.html',
@@ -153,15 +154,26 @@ export class LevelUpPickerComponent {
       (key) => this.i18n.translate(key));
     const name = this.i18n.translate(choice.titleKey);
     const typeKey = copy?.typeKey ?? choice.subKey;
+    const title = item ? name + ' +' + ((item.level ?? 0) + 1) : name;
+    const lines = choice.lines?.length ? choice.lines : copy?.lines ?? [];
+    const icon = chestItemIcon(itemId, choice.icon);
+    const tooltip = copy ? runItemTooltip({
+      slot: copy.slot,
+      title,
+      icon: this.iconUrl(icon),
+      quality: quality.index,
+      lines,
+      stacks: (item?.values?.length ?? 0) + 1,
+    }, (key, args) => this.i18n.translate(key, args)) : null;
     return {
       ...choice,
-      icon: chestItemIcon(itemId, choice.icon),
+      icon,
       isNewSkill: false,
       badgeKey: quality.name,
       freshKey: item ? undefined : '¡NUEVO!',
-      title: item ? name + ' +' + ((item.level ?? 0) + 1) : name,
+      title,
       subtitle: typeKey ? this.i18n.translate(typeKey) : '',
-      lines: choice.lines?.length ? choice.lines : copy?.lines ?? [],
+      lines, tooltip,
       quality: quality.index,
       actionable: true,
     };
@@ -185,13 +197,31 @@ export class LevelUpPickerComponent {
       : descriptionKey && descriptionKey !== '¡NUEVA!' && descriptionKey !== typeKey
         ? [this.i18n.translate(descriptionKey, choice.descriptionArgs)] : [];
 
+    const quality = getRarityByIndex(choice.rarity).index;
+    const deityRank = Number(choice.descriptionArgs?.['n'] ?? 1);
+    const tooltip = kind === 'deity' && skillId ? runItemTooltip({
+      slot: 'skill',
+      title,
+      quality,
+      icon: this.iconUrl(choice.icon),
+      lines: deityEffectTexts(skillId, deityRank).map((key) => this.i18n.translate(key)),
+      stacks: deityRank,
+    }, (key, args) => this.i18n.translate(key, args)) : this.picker().isTower ? {
+      title, quality,
+      body: {
+        subtitle: subtitle || this.i18n.translate('hud.runTooltip.towerUpgrade'),
+        icon: this.iconUrl(choice.icon),
+        lines,
+      },
+    } : null;
+
     return {
       ...choice,
       isNewSkill,
       badgeKey: choice.badgeKey ?? (isNewSkill ? 'Habilidad' : undefined),
       freshKey: choice.freshKey ?? (isNewSkill ? '¡NUEVA!' : undefined),
-      title, subtitle, lines,
-      quality: getRarityByIndex(choice.rarity).index,
+      title, subtitle, lines, tooltip,
+      quality,
       actionable: kind !== 'heal' && choice.titleKey !== 'Carne',
     };
   }

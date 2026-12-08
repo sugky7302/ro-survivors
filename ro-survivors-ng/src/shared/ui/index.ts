@@ -39,3 +39,4 @@ export { RoSpritePreviewComponent } from './ro-sprite-preview/ro-sprite-preview.
 export { layoutRoTooltip, placeRoTooltip, type TooltipAnchorRect } from './overlay/tooltip-placement';
 
 export { RoQualityTooltipDirective } from './overlay/quality-tooltip.directive';
+export type { QualityTooltipContent, TooltipDetails } from './overlay';

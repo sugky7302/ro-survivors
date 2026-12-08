@@ -1,4 +1,5 @@
-import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS, chestItemsByGroup } from '@entities/run-item';
+import { chestItemsByGroup } from './chest-item-descriptions';
+import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from './data/expanded-run-items.data';
 import { resolveRunItemIconUrl } from '@shared/lib/assets';
 
 // 原作 main 的 uf 與 soul_linker 的 cm。普通卡採用中性色膠囊與白底。
@@ -11,8 +12,10 @@ const categories = {
   deity: 'Artefacto',
 } as const;
 
+/** 原作五類寶箱道具的槽位。 */
 type Category = keyof typeof categories;
 
+/** 組合說明所需的效果樣板及比例。 */
 interface ChestCopyEntry {
   readonly id: string;
   readonly slot: Category;
@@ -58,12 +61,13 @@ const unitItems = new Set(['p_regen', 'p_armor', 'p_pickup', 'e_hp']);
 const number = /\d+(?:[.,]\d+)?/;
 const effectNumber = /[+−-]?\d+(?:[.,]\d+)?(?:\s?%)?/;
 
+/** 依舊有強化值與本次抽選值組合原作的道具效果。 */
 export function chestCardCopy(
   itemId: string | undefined,
   amount: string | number | undefined,
   previous: readonly number[],
   translate: (key: string) => string,
-): { readonly typeKey: string; readonly lines: readonly string[] } | undefined {
+): { readonly slot: Category; readonly typeKey: string; readonly lines: readonly string[] } | undefined {
   const item = itemId ? items.get(itemId) : undefined;
   if (!item) return undefined;
   const value = typeof amount === 'number' && Number.isFinite(amount) ? amount : undefined;
@@ -72,6 +76,7 @@ export function chestCardCopy(
   const scales = item.scales ?? artifactScales[item.id];
   const priorTotal = previous.reduce((sum, roll) => sum + roll, 0);
   return {
+    slot: item.slot,
     typeKey: categories[item.slot],
     lines: item.min.map((template, index) => {
       if (value === undefined) return '';

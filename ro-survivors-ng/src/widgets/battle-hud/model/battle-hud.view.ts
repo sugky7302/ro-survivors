@@ -1,5 +1,6 @@
 /** 戰鬥 HUD 的 view 型別（本 widget 自行定義，不匯入 @pages）。 */
 import type { SkillTooltipData } from '@entities/skill';
+import type { QualityTooltipContent } from '@shared/ui';
 import type { TranslationArgs } from '@shared/lib/i18n';
 
 export interface SkillCooldownView {
@@ -49,6 +50,7 @@ export interface RunItemHudView {
   readonly icon: string;
   /** 升級數（原作 `+${s.vals.length - 1}`）。 */
   readonly level: number;
+  readonly tooltip?: QualityTooltipContent;
 }
 
 /** 原作 df() 的固定槽位。由戰鬥頁面依原作順序提供。 */
@@ -62,6 +64,7 @@ export interface RunItemSlotHudView {
   readonly qualityCls: string;
   readonly level: number;
   readonly state: 'filled' | 'empty' | 'pending' | 'locked' | 'hidden';
+  readonly tooltip?: QualityTooltipContent;
 }
 
 export interface BossHudView {
@@ -79,6 +82,9 @@ export interface PlayerStatusHudView {
   /** 語系鍵（西班牙文鍵，經 TranslatePipe 轉譯）。 */
   readonly labelKey: string;
   readonly remainingSec: number;
+  readonly stacks?: number;
+  readonly isBuff?: boolean;
+  readonly tooltip?: QualityTooltipContent;
 }
 
 /** 小地圖 view：世界座標範圍 + 玩家位置／朝向 + 標記 + 底圖。 */

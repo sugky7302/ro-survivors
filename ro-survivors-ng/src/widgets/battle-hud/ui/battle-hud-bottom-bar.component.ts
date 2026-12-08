@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output } from '@angular/core';
-import { getSkill, SkillTooltipDirective } from '@entities/skill';
+import { SkillTooltipDirective } from '@entities/skill';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { RoQualityTooltipDirective } from '@shared/ui';
 import type {
@@ -56,10 +56,8 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
               @case ('filled') {
                 <div class="run-slot" [class]="slot.qualityCls" [attr.data-item]="slot.slot"
                   [attr.data-slot]="slot.slot" [attr.aria-label]="label" tabindex="0"
-                  [roQualityTooltip]="skillForItem(slot.itemId) ? null : { title: label, quality: slot.quality ?? 0 }"
-                  [roSkillTooltip]="skillForItem(slot.itemId) ? { id: slot.itemId!, icon: slot.icon, level: slot.level, quality: slot.quality ?? 0 } : null"
-                  tooltipPlacement="above">
-                  @if (slot.icon) { <img [src]="slot.icon" alt="" /> }
+                  [roQualityTooltip]="slot.tooltip ?? { title: label, quality: slot.quality ?? 0 }">
+                  @if (slot.tooltip?.body?.icon || slot.icon; as icon) { <img [src]="icon" alt="" /> }
                   <span class="lvl">+{{ slot.level }}</span>
                 </div>
               }
@@ -86,7 +84,8 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
     } @else if ((runItems()?.length ?? 0) > 0) {
       <div id="runitems" class="runitems" data-testid="hud-runitems">
         @for (item of runItems()!; track item.id) {
-          <div class="run-slot" [attr.data-item]="item.id" [title]="item.id | translate">
+          <div class="run-slot" [attr.data-item]="item.id" tabindex="0"
+            [attr.aria-label]="item.id | translate" [roQualityTooltip]="item.tooltip ?? { title: item.id | translate }">
             <img [src]="item.icon" alt="" />
             @if (item.level > 0) {
               <span class="lvl">+{{ item.level }}</span>
@@ -126,11 +125,6 @@ export class BattleHudBottomBarComponent {
   }
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-
-  /** 判斷局內道具圖示是否代表已知技能，例如技能神威。 */
-  protected skillForItem(id: string | null): boolean {
-    return Boolean(id && getSkill(id));
-  }
 
   protected isSkillReady(skill: { isBasic?: boolean; cooldownMs: number }): boolean {
     return isCooldownReady(skill);

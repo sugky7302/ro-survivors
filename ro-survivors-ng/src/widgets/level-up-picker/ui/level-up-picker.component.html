@@ -47,7 +47,10 @@
                 (click)="deitySlot.emit()"><span aria-hidden="true">!</span></button>
             } @else {
               <span class="run-slot" [class.empty]="slot.state !== 'filled'" [class.locked]="slot.state === 'locked'"
-                [title]="slot.nameKey | translate: slot.nameArgs" [attr.data-quality]="slot.quality">
+                [attr.title]="slot.state === 'filled' ? null : (slot.nameKey | translate: slot.nameArgs)"
+                [attr.tabindex]="slot.state === 'filled' ? 0 : null"
+                [attr.aria-label]="slot.nameKey | translate: slot.nameArgs"
+                [roQualityTooltip]="slot.tooltip ?? null" [attr.data-quality]="slot.quality">
                 @switch (slot.state) {
                   @case ('filled') {
                     @if (slot.icon) {
@@ -73,7 +76,8 @@
         @let showRerollCard = card.canReroll && perks.showReroll;
         @let showBanishUpgrade = card.canBanishUpgrade && perks.showBanish;
         <div class="pk-slot" [attr.data-quality]="card.quality">
-          <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index" (click)="pick(index)">
+          <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index"
+            [roQualityTooltip]="card.tooltip" [qualityTooltipTouchSelect]="true" (click)="pick(index)">
             <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
             @if (card.badgeKey; as badge) {
               <span class="pk-badge quality-badge">{{ badge | translate }}</span>

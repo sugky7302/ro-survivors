@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
+import { EXPANDED_RUN_ITEM_LIST } from '@entities/run-item';
 import type { LocalTowerReplay } from '@entities/tower';
 import type { AssetManifest } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
@@ -15,6 +16,7 @@ import {
   buildSummaryLootItems,
   resolveBattleAreaName,
 } from './battle-view-builders';
+import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import { DemoBarComponent } from '../ui/demo-bar.component';
 
 const MOCK_MANIFEST: AssetManifest = {
@@ -285,3 +287,32 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     expect(before[0]).toMatchObject({ hp: 5000, maxHp: 5000 });
     expect(after[0]).toMatchObject({ hp: 3250, maxHp: 5000 });
   });
+
+describe('局內道具的詳細提示', () => {
+  it('所有寶箱道具都提供原作效果、品質與累積層數', () => {
+    for (const item of [...Object.values(RUN_ITEM_SPECS), ...EXPANDED_RUN_ITEM_LIST]) {
+      const bundle = buildRunItemHudView({
+        runItemSlots: { [item.slot]: { item: item.id, quality: 3, vals: [item.range[0], item.range[1]] } },
+        translate: (key, args) => args ? key + ' ' + Object.values(args).join(' ') : key,
+      }, MOCK_MANIFEST);
+      const tooltip = bundle.slots.find((slot) => slot.itemId === item.id)?.tooltip;
+      expect(tooltip?.quality, item.id).toBe(3);
+      expect(tooltip?.body?.subtitle, item.id).toContain('hud.runTooltip.category.' + item.slot);
+      expect(tooltip?.body?.lines?.length, item.id).toBeGreaterThan(0);
+      expect(tooltip?.body?.rows, item.id).toContainEqual({ label: 'hud.runTooltip.stacks', value: '2' });
+    }
+  });
+
+  it('技能神祇提示使用該階的進化效果和被強化技能的冷卻', () => {
+    const bundle = buildRunItemHudView({
+      runItemSlots: { skill: { item: 'firebolt', quality: 4, vals: [1, 1] } },
+      skillCooldowns: [{ id: 'firebolt', cooldownMs: 1250, maxCooldownMs: 5400 }],
+      translate: (key, args) => args ? key + ' ' + Object.values(args).join(' ') : key,
+    }, MOCK_MANIFEST);
+    const tooltip = bundle.slots.find((slot) => slot.itemId === 'firebolt')?.tooltip;
+    expect(tooltip?.body?.lines?.length).toBeGreaterThan(0);
+    expect(tooltip?.body?.rows).toContainEqual({
+      label: 'hud.runTooltip.cooldown', value: 'hud.runTooltip.cooldownValue 1.3 5.4',
+    });
+  });
+});

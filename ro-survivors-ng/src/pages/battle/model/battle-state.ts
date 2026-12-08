@@ -169,6 +169,7 @@ export interface BattleSkillSlotState {
 /** 玩家場內臨時增益狀態 */
 export interface BattleBuffState {
   readonly id: string;
+  readonly value: number;
   readonly remainingMs: number;
   readonly durationMs: number;
   readonly stacks: number;

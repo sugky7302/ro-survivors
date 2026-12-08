@@ -4,17 +4,20 @@
  */
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   computed,
   effect,
   inject,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import { RoButtonDirective } from '../ro-button';
 import { RoWindowComponent } from '../ro-window';
 import { OverlayService, clampTooltipPosition } from './overlay-state';
+import { layoutRoTooltip } from './tooltip-placement';
 
 @Component({
   selector: 'ro-overlay-host',
@@ -73,14 +76,36 @@ import { OverlayService, clampTooltipPosition } from './overlay-state';
 
     @if (overlay.tooltip(); as tip) {
       <div
+        #tooltipPanel
         class="tooltip"
         [class.quality-tooltip]="tip.quality != null"
+        [class.detail-tooltip]="tip.body"
+        [attr.popover]="tip.anchor ? 'manual' : null"
+        [attr.id]="tip.id"
         role="tooltip"
-        [style.left.px]="tooltipPosition().left"
-        [style.top.px]="tooltipPosition().top"
+        [style.left.px]="tip.anchor ? null : tooltipPosition().left"
+        [style.top.px]="tip.anchor ? null : tooltipPosition().top"
       >
         @if (tip.title) {
-          <div class="tooltip-title" [class.quality-name]="tip.quality != null" [attr.data-quality]="tip.quality">{{ tip.title }}</div>
+          <div class="tooltip-heading">
+            @if (tip.body?.icon; as icon) { <img [src]="icon" alt="" /> }
+            <div>
+              <div class="tooltip-title" [class.quality-name]="tip.quality != null" [attr.data-quality]="tip.quality">{{ tip.title }}</div>
+              @if (tip.body?.subtitle; as subtitle) { <small>{{ subtitle }}</small> }
+            </div>
+          </div>
+        }
+        @if (tip.body?.lines?.length) {
+          <ul class="tooltip-lines">
+            @for (line of tip.body?.lines; track $index) { <li>{{ line }}</li> }
+          </ul>
+        }
+        @if (tip.body?.rows?.length) {
+          <dl class="tooltip-rows">
+            @for (row of tip.body?.rows; track $index) {
+              <dt>{{ row.label }}</dt><dd>{{ row.value }}</dd>
+            }
+          </dl>
         }
         @if (tip.text) {
           <div>{{ tip.text }}</div>
@@ -123,6 +148,19 @@ import { OverlayService, clampTooltipPosition } from './overlay-state';
     }
 
     .tooltip-title.quality-name { color: var(--quality-light-ink); }
+    .detail-tooltip {
+      inset: auto;
+      margin: 0;
+      box-sizing: border-box;
+      inline-size: max-content;
+      overflow-wrap: anywhere;
+    }
+    .detail-tooltip .tooltip-heading { display: flex; align-items: center; gap: 8px; }
+    .tooltip-heading img { inline-size: 26px; block-size: 26px; object-fit: contain; image-rendering: pixelated; }
+    .tooltip-heading small { color: var(--ro-muted); }
+    .tooltip-lines { padding-inline-start: 18px; margin: 8px 0 0; }
+    .tooltip-rows { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 7px 0 0; }
+    .tooltip-rows dd { margin: 0; text-align: end; font-weight: 700; }
 
     .loading-progress {
       width: min(240px, 70vw);
@@ -142,6 +180,7 @@ import { OverlayService, clampTooltipPosition } from './overlay-state';
 })
 export class OverlayHostComponent {
   readonly overlay = inject(OverlayService);
+  private readonly tooltipPanel = viewChild<ElementRef<HTMLElement>>('tooltipPanel');
 
   private readonly actionButtons = viewChildren<ElementRef<HTMLButtonElement>>(
     'dialogActionButton',
@@ -155,7 +194,13 @@ export class OverlayHostComponent {
     return clampTooltipPosition(tip.x, tip.y, viewportWidth, viewportHeight);
   });
 
+  /** 定位浮動提示，並在對話框開啟時聚焦最後一個可用動作。 */
   constructor() {
+    afterRenderEffect(() => {
+      const anchor = this.overlay.tooltip()?.anchor;
+      const panel = this.tooltipPanel()?.nativeElement;
+      if (anchor && panel) layoutRoTooltip(anchor, panel);
+    });
     // 對話框開啟後自動聚焦最後一個可用動作按鈕（對應原作 lastElementChild.focus()）
     effect(() => {
       const dialog = this.overlay.activeDialog();

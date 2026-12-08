@@ -26,6 +26,7 @@ export function buildChestSlots(
       ...(slot.quality !== null && slot.quality !== undefined ? { quality: slot.quality } : {}),
       ...(slot.level !== undefined ? { level: slot.level } : {}),
       ...(entry ? { values: entry.vals } : {}),
+      ...(slot.tooltip ? { tooltip: slot.tooltip } : {}),
     };
   });
   return { entries, capacity };

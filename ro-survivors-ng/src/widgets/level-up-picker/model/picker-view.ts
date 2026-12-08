@@ -1,3 +1,4 @@
+import type { QualityTooltipContent } from '@shared/ui';
 import type { SkillTooltipRow } from '@entities/skill';
 
 /** 三選一卡片的顯示資料。戰鬥頁的 BattlePickerState 在結構上符合此型別。 */
@@ -55,6 +56,7 @@ export interface PickerRunItemSlotView {
   readonly level?: number;
   /** 已持有道具的各次抽選值，供精煉卡呈現前後效果。 */
   readonly values?: readonly number[];
+  readonly tooltip?: QualityTooltipContent;
 }
 
 export interface PickerChestSlotsView {
@@ -65,6 +67,7 @@ export interface PickerChestSlotsView {
 
 /** 三選一覆蓋層的顯示資料。 */
 export interface PickerView {
+  readonly isTower?: boolean;
   readonly choices: readonly PickerChoiceView[];
   readonly source?: 'level' | 'bank' | 'chest' | 'shrine' | 'deity';
   readonly level?: number;

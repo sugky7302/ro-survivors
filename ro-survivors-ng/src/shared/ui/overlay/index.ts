@@ -20,3 +20,4 @@ export {
 } from './overlay-state';
 
 export { OverlayHostComponent } from './overlay-host.component';
+export type { QualityTooltipContent, TooltipDetails } from './overlay.types';

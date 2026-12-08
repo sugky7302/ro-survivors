@@ -37,7 +37,6 @@ import { getJob, getStartSkill, type JobId } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
 import { formatSkillTooltipStats, getSkill, getSkillCountUnit, SKILL_TAG_LABEL_KEYS, type SkillTag, type SkillTooltipRow } from '@entities/skill';
-import { STATUS_LABEL_KEYS } from '@entities/status-effect';
 import {
   appendReplayInput,
   findLocalTowerReplay,
@@ -77,6 +76,7 @@ import {
   buildSummaryLootItems,
   resolveBattleAreaName,
 } from '../model/battle-view-builders';
+import { buildPlayerStatusHud } from '../model/player-status-hud';
 import { battleChestCost } from '../model/battle-constants';
 import { buildChestSlots } from '../model/chest-slots.rules';
 import { formatUpgradeLines } from '@widgets/level-up-picker';
@@ -1347,6 +1347,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         level: player.level,
         isEndless: this.stageId === 'endless',
         needsSkillDeity: player.needsSkillDeity,
+        translate: (key, args) => this.translate.translate(key, args),
+        skillCooldowns: player.skills,
       },
       this.manifest,
     );
@@ -1360,15 +1362,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       mvpEnrageAtMs: state.wave.mvpEnrageAtMs,
       lootUntilMs: state.wave.lootUntilMs,
       bosses: buildHudBosses(state.wave.activeBossIds, state.monsters),
-      ...(player.statuses?.length
-        ? {
-            playerStatuses: player.statuses.map((s) => ({
-              id: s.id,
-              labelKey: STATUS_LABEL_KEYS[s.id],
-              remainingSec: s.remainingMs / 1000,
-            })),
-          }
-        : {}),
+      playerStatuses: buildPlayerStatusHud(player, (key, args) => this.translate.translate(key, args)),
       kills: state.wave.kills,
       zeny: state.loot.zeny,
       chestCost: battleChestCost(state.wave.stageId, state.loot.chestsOpened, player.stats.chestDiscount),
@@ -1697,6 +1691,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           level: player.level,
           isEndless: this.stageId === 'endless',
           needsSkillDeity: player.needsSkillDeity,
+          translate: (key, args) => this.translate.translate(key, args),
+          skillCooldowns: player.skills,
         },
         manifest,
       );
@@ -1705,6 +1701,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return {
       ...p,
       choices,
+      isTower: this.stageId === 'endless',
       canAutoSelectChests: p.source === 'chest' && player
         ? hasAutoChestChoice(p.choices, player.runItemSlots)
         : false,

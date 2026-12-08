@@ -8,3 +8,5 @@ export type {
   ExpandedRunItemSpec,
 } from './model/data/expanded-run-items.data';
 export type { RunItemDef, RunItemSlot } from './model/run-item';
+export { chestCardCopy, chestItemIcon } from './model/chest-item-copy';
+export { runItemTooltip, type RunItemTooltipSlot } from './model/run-item-tooltip';
