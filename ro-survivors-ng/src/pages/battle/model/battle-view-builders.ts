@@ -7,30 +7,43 @@
  * - 稀有掉落揭曉：`main-B5fPZH1M.js` `nextReveal()`
  */
 
+import type { GearInstance } from '@entities/account-stash';
 import {
+  CARD_FILTER_SLOTS,
   getCardArtworkId,
   getCardArtworkPath,
   getCardById,
   getExpandedCardById,
   isExpandedCard,
 } from '@entities/card';
-import { formatItemDisplayName, getEquipmentById, getRarityByIndex, type GearAffix } from '@entities/item';
+import {
+  buildGearAffixLines,
+  computeRefinedBaseStats,
+  EQUIPMENT_SLOTS,
+  formatItemDisplayName,
+  getEffectiveItemTier,
+  getEquipmentById,
+  getRarityByIndex,
+  getRefineMultiplier,
+  type GearAffix,
+} from '@entities/item';
 import { lookupItemName } from '@shared/lib/i18n/item-names';
 import {
   JEWEL_COLOR_META,
   JEWEL_FIXED_STAT_LABELS,
   JEWEL_UTILITY_LABELS,
+  getJewelValue,
   parseJewelKey,
 } from '@entities/jewel';
 import { PET_CATALOG } from '@entities/pet';
-import { getSpecialStageById, getStageById } from '@entities/stage';
+import { FESTIVAL_BALL_CARD_SOURCES, getSpecialStageById, getStageById } from '@entities/stage';
 import {
   resolveManifestCardImageUrl,
   resolveManifestIconUrl,
   resolveManifestItemIconUrl,
   type AssetManifest,
 } from '@shared/lib/assets';
-import { monsterNameKey, type TranslationArgs } from '@shared/lib/i18n';
+import { formatLocale, monsterNameKey, type Locale, type TranslationArgs } from '@shared/lib/i18n';
 import type { BossHudView, RunItemHudView } from '@widgets/battle-hud';
 import type { DropRevealItemView } from '@widgets/drop-reveal';
 import type { SummaryDpsView, SummaryLootItemView } from '@widgets/pause-summary';
@@ -113,13 +126,6 @@ export interface RunItemHudInput {
   readonly needsSkillDeity?: boolean;
 }
 
-const FESTIVAL_BALL_ITEM_IDS = [25761, 25764, 25759] as const;
-const FESTIVAL_BALL_NAME_KEYS = [
-  'Bola del Festival',
-  'Bola de White Lady',
-  'Bola de Evil Snake Lord',
-] as const;
-
 const AFFIX_PERCENT_STATS = new Set<string>([
   'crit',
   'pierce',
@@ -154,7 +160,8 @@ const AFFIX_LABEL_KEYS: Readonly<Record<string, string>> = {
   basic: 'Ataque básico',
 };
 
-export type TranslateFn = (key: string) => string;
+/** 翻譯戰鬥提示文字與插值參數。 */
+export type TranslateFn = (key: string, args?: TranslationArgs) => string;
 
 /** 依原作 `Th(stageId)` 解析小地圖顯示名稱並套用目前語系翻譯。 */
 export function resolveBattleAreaName(
@@ -292,31 +299,6 @@ export function buildRunItemHudView(
     runItemSlots: filled.length,
     runItemMaxSlots: visibleCount,
   };
-}
-
-/** 組裝結算畫面顯示之本局持有局內道具列表（含擴充 E4 料理／消耗品）。 */
-export function buildSummaryRunItems(
-  runItemSlots: Readonly<Partial<Record<BattleRunItemSlotId, BattleRunItemSlotEntry>>> | undefined,
-  manifest: AssetManifest | null,
-  translate: TranslateFn = (key) => key,
-): readonly SummaryLootItemView[] {
-  if (!runItemSlots) return [];
-  const items: SummaryLootItemView[] = [];
-  for (const meta of RUN_ITEM_SLOTS) {
-    const entry = runItemSlots[meta.id];
-    if (!entry || entry.vals.length === 0) continue;
-    const itemSpec = RUN_ITEM_SPECS[entry.item] ?? EXPANDED_RUN_ITEM_SPECS[entry.item];
-    if (!itemSpec) continue;
-    const icon = manifest ? (resolveManifestItemIconUrl(manifest, itemSpec.icon) ?? '') : '';
-    const extraLevel = Math.max(0, entry.vals.length - 1);
-    const label = translate(itemSpec.name);
-    items.push({
-      icon,
-      title: extraLevel > 0 ? `${label} +${extraLevel}` : label,
-      quality: entry.quality,
-    });
-  }
-  return items;
 }
 
 /** 依 `state.wave.activeBossIds` 對應 `state.monsters` 組裝 HUD 頭目血條（僅 `mini` / `mvp`，以實例 `id` 追蹤）。 */
@@ -466,35 +448,72 @@ export function buildDropRevealItemView(
   };
 }
 
-/** 由 `BattleSummary` 組裝結算畫面的全戰利品清單（裝備、卡片、寶石、節慶球、寵物蛋）。 */
+/** 顯示原作裝備提示的品質、部位、精煉、能力及插卡。 */
+function buildGearLootDetails(
+  gear: GearInstance,
+  translate: TranslateFn,
+  locale: Locale,
+): Pick<SummaryLootItemView, 'subtitle' | 'details'> {
+  const def = getEquipmentById(gear.itemId);
+  const slot = EQUIPMENT_SLOTS.find((option) => option.gear === def?.slot);
+  const rarity = translate(getRarityByIndex(gear.quality ?? 0).name);
+  const subtitle = [
+    rarity,
+    def?.starter ? translate('equipo inicial') : `Tier ${getEffectiveItemTier(gear)}`,
+    slot ? translate(slot.name) : '',
+    def?.rare ? `★ ${translate('raro')}` : '',
+  ].filter(Boolean).join(' · ');
+  const base = computeRefinedBaseStats(gear);
+  const number = new Intl.NumberFormat(formatLocale(locale, 'interface'), { maximumFractionDigits: 2 });
+  const stats = [
+    base.atk ? `+${number.format(base.atk)} ATK` : '',
+    base.matk ? `+${number.format(base.matk)} MATK` : '',
+    base.def ? `DEF ${number.format(base.def)}` : '',
+  ].filter(Boolean).join(' · ');
+  const refine = gear.refine ?? 0;
+  const sockets = gear.cards ?? [];
+  const cards = sockets.flatMap((id) => {
+    if (id === null) return [];
+    const card = getCardById(id) ?? getExpandedCardById(id);
+    return [lookupItemName(card?.englishName ?? card?.name ?? `#${id}`, locale)];
+  });
+  const empty = sockets.length - cards.length;
+  const details = [
+    stats,
+    refine > 0 ? translate('Refinado +{n}: ×{m}', { n: refine, m: number.format(getRefineMultiplier(refine)) }) : '',
+    ...buildGearAffixLines(gear, translate, (id) => getActiveSkillSpec(id)?.name ?? id)
+      .map(({ text, starred }) => starred ? `★ ${text}` : text),
+    cards.length ? `${translate('Cartas')} · ${cards.join(', ')}` : '',
+    empty > 0 ? translate('{n} huecos para cartas libres', { n: empty }) : '',
+  ].filter(Boolean);
+  return { subtitle, details };
+}
+
+/** 由本局戰利品組裝暫停與結算畫面的圖示和提示。 */
 export function buildSummaryLootItems(
   summary: Pick<BattleSummary, 'lootGear' | 'lootCards' | 'lootJewels' | 'runBalls' | 'lootEggs'>,
   manifest: AssetManifest | null,
   translate: TranslateFn,
-  locale: 'es' | 'en' | 'zh-TW' | 'pt-BR' | 'ja' = 'es',
+  locale: Locale = 'es',
 ): { readonly items: readonly SummaryLootItemView[]; readonly cards: readonly SummaryLootItemView[] } {
   const items: SummaryLootItemView[] = [];
   const cards: SummaryLootItemView[] = [];
 
   for (const gear of summary.lootGear) {
-    const title = formatItemDisplayName(
-      {
-        itemId: gear.itemId,
-        affixes: gear.affixes as readonly GearAffix[] | undefined,
-      },
-      translate,
-      locale,
-    );
+    const visibleGear = { ...gear, affixes: gear.affixes?.filter(isGearAffix) };
+    const title = formatItemDisplayName(visibleGear, translate, locale);
     items.push({
       icon: manifest ? (resolveManifestItemIconUrl(manifest, gear.itemId) ?? '') : '',
       title,
       quality: getRarityByIndex(gear.quality).index,
+      ...buildGearLootDetails(visibleGear, translate, locale),
     });
   }
 
   for (const cardId of summary.lootCards) {
-    const card = getCardById(cardId) ?? getExpandedCardById(cardId);
-    const rawName = card?.name ?? manifest?.cards[String(cardId)]?.name ?? `#${cardId}`;
+    const expanded = getExpandedCardById(cardId);
+    const card = getCardById(cardId) ?? expanded;
+    const rawName = card?.englishName ?? card?.name ?? manifest?.cards[String(cardId)]?.name ?? `#${cardId}`;
     const icon = isExpandedCard(cardId)
       ? getCardArtworkPath(cardId)
       : manifest
@@ -502,10 +521,20 @@ export function buildSummaryLootItems(
           resolveManifestIconUrl(manifest, 'card') ??
           '')
         : '';
+    const descriptions = [
+      ...(card?.bonuses ?? []),
+      ...(expanded?.attackModifiers ?? []),
+      ...(expanded?.defenseModifiers ?? []),
+      ...(expanded?.statusInflicts ?? []),
+      ...(expanded?.statusOnHitTaken ?? []),
+    ].flatMap((effect) => effect.text ? [translate(effect.text)] : []);
+    const slot = CARD_FILTER_SLOTS.find((entry) => entry.id === card?.compound);
     cards.push({
       icon,
       title: lookupItemName(rawName, locale),
       quality: QUALITY_EPIC,
+      subtitle: slot ? `${translate('Se encaja en')} · ${translate(slot.label)}` : translate('Carta'),
+      details: [...new Set(descriptions)],
     });
   }
 
@@ -513,26 +542,37 @@ export function buildSummaryLootItems(
     const parsed = parseJewelKey(jewelKey);
     if (!parsed) continue;
     const meta = JEWEL_COLOR_META[parsed.color];
-    const detail =
-      JEWEL_FIXED_STAT_LABELS[parsed.what as keyof typeof JEWEL_FIXED_STAT_LABELS] ??
-      JEWEL_UTILITY_LABELS[parsed.what as keyof typeof JEWEL_UTILITY_LABELS] ??
-      getActiveSkillSpec(parsed.what)?.name ??
-      parsed.what;
+    const effect = JEWEL_FIXED_STAT_LABELS[parsed.what as keyof typeof JEWEL_FIXED_STAT_LABELS] ??
+      getActiveSkillSpec(parsed.what)?.name ?? parsed.what;
+    const label = translate(effect);
+    const utility = parsed.util ? translate(JEWEL_UTILITY_LABELS[parsed.util]) : '';
+    const value = getJewelValue(parsed);
+    const flat = parsed.color === 'g' || parsed.what === 'hp' || parsed.what === 'regen';
+    const number = new Intl.NumberFormat(formatLocale(locale, 'interface'), {
+      style: flat ? 'decimal' : 'percent', maximumFractionDigits: 1, signDisplay: 'always',
+    });
     items.push({
       icon: manifest ? (resolveManifestIconUrl(manifest, meta.icon) ?? '') : '',
-      title: `${translate(meta.name)} (${translate(detail)})`,
+      title: `${translate(meta.name)} (${label})`,
       quality: parsed.quality,
+      subtitle: translate(getRarityByIndex(parsed.quality).name),
+      details: [`${number.format(value)} ${label}${utility ? ` · ${utility}` : ''}`],
     });
   }
 
   for (const ballIndex of summary.runBalls) {
-    const itemId = FESTIVAL_BALL_ITEM_IDS[ballIndex];
-    const nameKey = FESTIVAL_BALL_NAME_KEYS[ballIndex];
-    if (itemId === undefined || !nameKey) continue;
+    const ball = FESTIVAL_BALL_CARD_SOURCES.find((source) => source.ballIndex === ballIndex);
+    if (!ball) continue;
+    const names = ball.cardIds.map((id) => {
+      const card = getCardById(id) ?? getExpandedCardById(id);
+      return lookupItemName(card?.englishName ?? card?.name ?? `#${id}`, locale);
+    });
     items.push({
-      icon: manifest ? (resolveManifestItemIconUrl(manifest, itemId) ?? '') : '',
-      title: translate(nameKey),
+      icon: manifest ? (resolveManifestItemIconUrl(manifest, ball.itemId) ?? '') : '',
+      title: translate(ball.nameKey),
       quality: 0,
+      subtitle: translate('Festival'),
+      details: [translate('Puede soltar'), ...names],
     });
   }
 
@@ -543,6 +583,8 @@ export function buildSummaryLootItems(
       icon: manifest ? (resolveManifestItemIconUrl(manifest, eggId) ?? '') : '',
       title: lookupItemName(rawName, locale),
       quality: QUALITY_EPIC,
+      subtitle: translate('Huevo de pet'),
+      details: [translate('Nace al acabar la partida. Llévalo desde la pestaña Pets del personaje.')],
     });
   }
 

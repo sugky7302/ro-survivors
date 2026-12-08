@@ -1,4 +1,4 @@
-import { Directive, ElementRef, inject, input, type OnDestroy } from '@angular/core';
+import { Directive, ElementRef, inject, input, output, type OnDestroy } from '@angular/core';
 import { OverlayService } from './overlay-state';
 import type { TooltipRequest } from './overlay.types';
 
@@ -8,21 +8,31 @@ import type { TooltipRequest } from './overlay.types';
   host: {
     '(pointerenter)': 'show()',
     '(pointerleave)': 'leave()',
-    '(focus)': 'show()',
+    '(focus)': 'focus($event)',
     '(blur)': 'hide()',
     '(keydown.escape)': 'hide()',
   },
 })
 export class RoQualityTooltipDirective implements OnDestroy {
   readonly roQualityTooltip = input<{ readonly title: string; readonly quality: number } | null>(null);
+  /** 有詳細提示時，由使用圖示的元件負責呈現。 */
+  readonly qualityTooltipCustom = input(false);
+  /** 讓詳細提示在圖示取得鍵盤焦點時開啟。 */
+  readonly qualityTooltipFocus = output<FocusEvent>();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly overlay = inject(OverlayService);
   private active?: TooltipRequest;
 
+  /** 依圖示的提示模式顯示品質名稱或轉送焦點事件。 */
+  protected focus(event: FocusEvent): void {
+    if (this.qualityTooltipCustom()) this.qualityTooltipFocus.emit(event);
+    else this.show();
+  }
+
   /** 以觸發元素的目前位置顯示提示。 */
   protected show(): void {
     const tooltip = this.roQualityTooltip();
-    if (!tooltip?.title) return;
+    if (this.qualityTooltipCustom() || !tooltip?.title) return;
     const { left, bottom } = this.host.nativeElement.getBoundingClientRect();
     this.active = { ...tooltip, x: left, y: bottom + 6 };
     this.overlay.showTooltip(this.active);

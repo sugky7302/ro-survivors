@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { TranslateService } from '@shared/lib/i18n';
+import { OverlayService } from '@shared/ui';
 import { PauseSummaryComponent, type PauseSummaryView } from './pause-summary.component';
 
 function summary(overrides: Partial<PauseSummaryView> = {}): PauseSummaryView {
@@ -32,6 +33,7 @@ function summary(overrides: Partial<PauseSummaryView> = {}): PauseSummaryView {
   };
 }
 
+/** 掛載結算畫面與測試資料。 */
 async function render(view: PauseSummaryView, locale?: 'zh-TW'): Promise<HTMLElement> {
   TestBed.resetTestingModule();
   await TestBed.configureTestingModule({ imports: [PauseSummaryComponent] }).compileComponents();
@@ -72,9 +74,9 @@ describe('PauseSummaryComponent', () => {
     const root = await render(summary({
       lootItems: [
         { icon: 'assets/items/1104.png', title: 'Falchion', quality: 2 },
-        { icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 0 },
+        { icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 3 },
       ],
-      lootCards: [{ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 0 }],
+      lootCards: [{ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 3 }],
       dps: [
         { name: 'Bash', damage: 500, dps: 50, ratio: 0.625 },
         { name: 'Magnum Break', damage: 300, dps: 30, ratio: 0.375 },
@@ -86,7 +88,10 @@ describe('PauseSummaryComponent', () => {
     expect(loot).toBeTruthy();
     expect(loot!.querySelectorAll('.go-items img').length).toBe(2);
     expect(loot!.querySelectorAll('.go-cards img').length).toBe(1);
-    expect(loot!.querySelector('.go-items img')?.getAttribute('aria-label')).toBe('Falchion');
+    expect(loot!.querySelector('.go-items button')?.getAttribute('aria-label')).toBe('Falchion');
+    expect(loot!.querySelector('.go-items img')?.hasAttribute('title')).toBe(false);
+    expect(loot!.querySelector('.go-items img')?.getAttribute('data-quality')).toBe('2');
+    expect(loot!.querySelector('.go-cards img')?.getAttribute('data-quality')).toBe('3');
 
     const dps = root.querySelector('[data-testid="summary-dps"]');
     expect(dps).toBeTruthy();
@@ -94,28 +99,56 @@ describe('PauseSummaryComponent', () => {
     expect(root.textContent).toContain('800');
   });
 
-  it('結算畫面顯示局內道具列（含 E4 擴充料理圖示與翻譯名稱），未傳入時省略區塊', async () => {
-    const emptyRoot = await render(summary(), 'zh-TW');
-    expect(emptyRoot.querySelector('[data-testid="summary-run-items"]')).toBeNull();
+  it('暫停與結算畫面的戰利品支援滑鼠、鍵盤和 Escape', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    const gear = {
+      icon: 'assets/items/1104.png', title: '+3 圓月刀', quality: 3,
+      subtitle: '稀有 · 武器', details: ['+19 ATK', '精煉 +3', '卡片 · 波利卡片'],
+    };
+    const card = {
+      icon: 'assets/cards/4001.png', title: '波利卡片', quality: 3,
+      subtitle: '插入 · 鎧甲', details: ['LUK +2'],
+    };
+    const fixture = TestBed.createComponent(PauseSummaryComponent);
+    const root: HTMLElement = fixture.nativeElement;
+    fixture.componentRef.setInput('phase', 'paused');
+    fixture.componentRef.setInput('pausedLoot', { items: [gear], cards: [card] });
+    fixture.detectChanges();
 
-    const root = await render(
-      summary({
-        runItems: [
-          { icon: 'assets/items/554.png', title: '艾草麻糬', quality: 2 },
-          { icon: 'assets/items/607.png', title: '天地樹果釀 ×2', quality: 3 },
-        ],
-      }),
-      'zh-TW',
-    );
-    const section = root.querySelector('[data-testid="summary-run-items"]');
-    expect(section).toBeTruthy();
-    expect(section!.textContent).toContain('局內道具');
-    const imgs = [...section!.querySelectorAll('img')];
-    expect(imgs).toHaveLength(2);
-    expect(imgs[0]!.getAttribute('src')).toBe('assets/items/554.png');
-    expect(imgs[0]!.getAttribute('aria-label')).toBe('艾草麻糬');
-    expect(imgs[1]!.getAttribute('src')).toBe('assets/items/607.png');
-    expect(imgs[1]!.getAttribute('aria-label')).toBe('天地樹果釀 ×2');
+    const gearButton = root.querySelector<HTMLButtonElement>('.go-items button')!;
+    const tooltip = () => root.querySelector<HTMLElement>('[role="tooltip"]');
+    gearButton.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }));
+    fixture.detectChanges();
+    expect(tooltip()?.textContent).toContain('+19 ATK');
+    expect(tooltip()?.textContent).toContain('精煉 +3');
+    expect(tooltip()?.textContent).toContain('波利卡片');
+
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    document.dispatchEvent(escape);
+    fixture.detectChanges();
+    expect(escape.defaultPrevented).toBe(true);
+    expect(tooltip()).toBeNull();
+    expect(root.querySelector('.small-window')).toBeTruthy();
+    expect(root.textContent).not.toContain('局內道具');
+
+    fixture.componentRef.setInput('phase', 'victory');
+    fixture.componentRef.setInput('summary', {
+      ...summary({ lootItems: [gear], lootCards: [card] }),
+      runItems: [gear],
+    });
+    fixture.detectChanges();
+    const cardButton = root.querySelector<HTMLButtonElement>('.go-cards button')!;
+    cardButton.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+    expect(tooltip()?.textContent).toContain('LUK +2');
+    expect(tooltip()?.getAttribute('data-quality')).toBe('3');
+    expect(tooltip()?.querySelector('.quality-dark-name')?.textContent).toBe('波利卡片');
+    expect(TestBed.inject(OverlayService).tooltip()).toBeNull();
+    expect(cardButton.getAttribute('aria-expanded')).toBe('true');
+    expect(cardButton.getAttribute('aria-controls')).toBe(tooltip()?.id);
+    expect(root.querySelector('[data-testid="summary-run-items"]')).toBeNull();
+    expect(root.textContent).not.toContain('局內道具');
   });
 
   it('DPS 列的技能名稱依語系翻譯，並依原作規則套用深藍／中藍條色與命中字尾', async () => {

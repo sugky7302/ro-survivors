@@ -29,3 +29,31 @@ export function placeRoTooltip(
   const validScale = scale > 0 && Number.isFinite(scale) ? scale : 1;
   return { left: left / validScale, top: top / validScale };
 }
+
+/** 顯示並定位提示容器，依可視視窗與實際 CSS 縮放限制提示範圍。 */
+export function layoutRoTooltip(
+  anchor: HTMLElement,
+  panel: HTMLElement,
+  prefer: 'below' | 'above' = 'above',
+): void {
+  const view = anchor.ownerDocument.defaultView;
+  if (!view) return;
+  if (typeof panel.showPopover === 'function') {
+    if (!panel.matches(':popover-open')) panel.showPopover();
+  } else {
+    panel.removeAttribute('popover');
+  }
+  const visible = view.visualViewport;
+  const viewport = { width: visible?.width ?? view.innerWidth, height: visible?.height ?? view.innerHeight };
+  const offsetLeft = visible?.offsetLeft ?? 0;
+  const offsetTop = visible?.offsetTop ?? 0;
+  const rect = anchor.getBoundingClientRect();
+  const box = panel.getBoundingClientRect();
+  const scale = panel.offsetWidth > 0 ? box.width / panel.offsetWidth : 1;
+  panel.style.maxWidth = Math.max(0, viewport.width - 16) / scale + 'px';
+  panel.style.maxHeight = Math.max(0, viewport.height - 16) / scale + 'px';
+  const trigger = { left: rect.left - offsetLeft, top: rect.top - offsetTop, bottom: rect.bottom - offsetTop, width: rect.width };
+  const { left, top } = placeRoTooltip(trigger, panel.getBoundingClientRect(), viewport, scale, prefer);
+  panel.style.left = left + offsetLeft / scale + 'px';
+  panel.style.top = top + offsetTop / scale + 'px';
+}

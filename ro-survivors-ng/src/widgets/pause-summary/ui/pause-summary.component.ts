@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoQualityTooltipDirective } from '@shared/ui';
+import { RoButtonDirective } from '@shared/ui';
 import { RoWindowComponent } from '@shared/ui';
+import { SummaryLootComponent, type SummaryLootItemView, type SummaryLootView } from './summary-loot.component';
 import { pauseQuitAction, pauseQuitLabel } from '../model/pause-quit.rules';
 import {
   computeSummaryDpsBarStyle,
@@ -10,15 +11,6 @@ import {
 } from '../model/dps-summary.rules';
 
 export type PausePhase = 'running' | 'paused' | 'picker' | 'victory' | 'defeat';
-
-/** 單一戰利品圖示（裝備／寶石／節慶球共用 go-items，卡片用 go-cards）。 */
-export interface SummaryLootItemView {
-  readonly icon: string;
-  /** tooltip（已由頁面解析為顯示名稱）。 */
-  readonly title: string;
-  /** 0 為普通。沿用掉落物使用的品質，供外框與名稱提示共用。 */
-  readonly quality: number;
-}
 
 /** 單一技能傷害列。 */
 export interface SummaryDpsView {
@@ -65,8 +57,6 @@ export interface PauseSummaryView {
   readonly lootItems: readonly SummaryLootItemView[];
   /** go-cards：卡片。 */
   readonly lootCards: readonly SummaryLootItemView[];
-  /** 本局持有的局內道具（含擴充 E4 料理／消耗品）。 */
-  readonly runItems?: readonly SummaryLootItemView[];
   readonly dps: readonly SummaryDpsView[];
   readonly totalDamage: number;
   /** 無盡之塔結算資料（原作 dW）。樓層模式（floorsNext 非 null）時隱藏 Puntuación/Mejor combo。 */
@@ -85,7 +75,7 @@ export interface PauseSummaryView {
 /** 暫停選單與結算畫面。 */
 @Component({
   selector: 'pause-summary',
-  imports: [TranslatePipe, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective],
+  imports: [TranslatePipe, RoWindowComponent, RoButtonDirective, SummaryLootComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (phase() === 'paused') {
@@ -99,6 +89,11 @@ export interface PauseSummaryView {
               <button roButton type="button" (click)="abort.emit()">{{ 'Terminar la partida' | translate }}</button>
             }
           </div>
+          @if (pausedLoot(); as loot) {
+            @if (loot.items.length || loot.cards.length) {
+              <ro-summary-loot class="paused-loot" [items]="loot.items" [cards]="loot.cards" />
+            }
+          }
         </ro-window>
       </div>
     }
@@ -149,39 +144,7 @@ export interface PauseSummaryView {
             }
 
             @if (s.lootItems.length || s.lootCards.length) {
-              <div class="go-loot" data-testid="summary-loot">
-                @if (s.lootItems.length) {
-                  <section class="go-box">
-                    <div class="go-box-title"><span>{{ 'Botín obtenido' | translate }}</span></div>
-                    <div class="go-items">
-                      @for (item of s.lootItems; track $index) {
-                        <img [src]="item.icon" [attr.aria-label]="item.title" [attr.data-quality]="item.quality" [roQualityTooltip]="item" tabindex="0" alt="" />
-                      }
-                    </div>
-                  </section>
-                }
-                @if (s.lootCards.length) {
-                  <section class="go-box">
-                    <div class="go-box-title"><span>{{ 'Cartas obtenidas' | translate }}</span></div>
-                    <div class="go-cards">
-                      @for (card of s.lootCards; track $index) {
-                        <img class="cardimg" [src]="card.icon" [attr.aria-label]="card.title" [attr.data-quality]="card.quality" [roQualityTooltip]="card" tabindex="0" alt="" />
-                      }
-                    </div>
-                  </section>
-                }
-              </div>
-            }
-
-            @if (s.runItems?.length) {
-              <section class="go-box" data-testid="summary-run-items">
-                <div class="go-box-title"><span>{{ 'Objetos de partida' | translate }}</span></div>
-                <div class="go-items">
-                  @for (item of s.runItems; track $index) {
-                    <img [src]="item.icon" [attr.aria-label]="item.title" [attr.data-quality]="item.quality" [roQualityTooltip]="item" tabindex="0" alt="" />
-                  }
-                </div>
-              </section>
+              <ro-summary-loot [items]="s.lootItems" [cards]="s.lootCards" />
             }
 
             <section class="go-box">
@@ -239,18 +202,8 @@ export interface PauseSummaryView {
       .bar > div { position: relative; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, #8ee0ff); }
       .bar > div::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 48%; background: linear-gradient(#ffffff80, #ffffff14); border-radius: inherit; }
       .bar.job > div { background: linear-gradient(90deg, #2f9a68, #48c58a 70%, #a3edc4); }
-      .go-loot { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
-      .go-loot .go-box { min-width: 0; padding-bottom: 4px; }
-      .go-items, .go-cards { overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
-      .go-items { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 30px); grid-auto-columns: 30px; gap: 4px; }
-      .go-items img { width: 30px; height: 30px; box-sizing: border-box; image-rendering: pixelated; border: 1px solid var(--ro-blue-1, #5b7fd4); border-radius: 7px; padding: 2px; background: linear-gradient(#f3f7ff, #d3e0f8); }
-      .go-cards { display: flex; gap: 5px; }
-      .go-cards img { flex: none; height: 64px; width: auto; aspect-ratio: 3 / 4; border-radius: 6px; border: 1px solid; box-sizing: border-box; }
-      .go-items img[data-quality], .go-cards img[data-quality] {
-        border-color: var(--quality-accent);
-        box-shadow: inset 0 0 0 1px var(--quality-light-ink);
-        background: var(--quality-tint);
-      }
+      .paused-loot { margin: 0 10px 10px; }
+      .small-window:has(.paused-loot) { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); }
       .dps-list { padding: 0; display: flex; flex-direction: column; gap: 3px; }
       .dps-empty { color: var(--ro-muted, #6c7896); padding: 4px 2px; }
       .dps-row { position: relative; height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; border-radius: 6px; background: var(--ro-panel-2, #eaeff9); overflow: hidden; font-size: var(--fs-md); }
@@ -263,7 +216,6 @@ export interface PauseSummaryView {
       .dps-val b { min-width: 42px; text-align: right; font-size: var(--fs-md); font-weight: 900; }
       .btn-row.pad { display: flex; justify-content: center; width: 100%; padding: 10px 12px 12px; margin-top: 0; border-top: 1px solid var(--ro-line); background: #eaeff999; }
       @media (max-width: 720px) {
-        .go-loot { grid-template-columns: minmax(0, 1fr); }
         .btn-row.pad { padding: 8px; }
       }
     `,
@@ -278,6 +230,8 @@ export class PauseSummaryComponent {
   readonly floorMode = input(false);
   readonly saveUsed = input(false);
   readonly summary = input<PauseSummaryView | null>(null);
+  /** 暫停時顯示已取得的本局戰利品。 */
+  readonly pausedLoot = input<SummaryLootView | null>(null);
 
   @Output() resume = new EventEmitter<void>();
   @Output() openOptions = new EventEmitter<void>();

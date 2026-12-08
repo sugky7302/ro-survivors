@@ -36,6 +36,6 @@ export {
 } from './overlay';
 export { RoExpeditionWindowComponent } from './ro-expedition-window/ro-expedition-window.component';
 export { RoSpritePreviewComponent } from './ro-sprite-preview/ro-sprite-preview.component';
-export { placeRoTooltip, type TooltipAnchorRect } from './overlay/tooltip-placement';
+export { layoutRoTooltip, placeRoTooltip, type TooltipAnchorRect } from './overlay/tooltip-placement';
 
 export { RoQualityTooltipDirective } from './overlay/quality-tooltip.directive';

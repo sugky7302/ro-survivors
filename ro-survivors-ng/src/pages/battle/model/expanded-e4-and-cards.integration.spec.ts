@@ -1,4 +1,3 @@
-import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash, type AccountStash } from '@entities/account-stash';
 import {
@@ -11,12 +10,11 @@ import {
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
-import { TranslateService } from '@shared/lib/i18n';
 import type { AssetManifest } from '@shared/lib/assets';
 
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleInitConfig, BattleInput } from './battle-state';
-import { buildRunItemHudView, buildSummaryRunItems } from './battle-view-builders';
+import { buildRunItemHudView } from './battle-view-builders';
 import { createMulberry32 } from './deterministic-rng';
 import { rollChestChoices } from './picker-system';
 
@@ -175,11 +173,7 @@ describe('E4 料理與消耗品靜態資料、四語系、圖示與寶箱池', (
     expect([...seen].sort()).toEqual([...expandedIds].sort());
   });
 
-  it('HUD 局內道具列與結算畫面建構器皆正確輸出 E4 道具圖示、名稱與疊層', async () => {
-    TestBed.resetTestingModule();
-    const i18n = TestBed.inject(TranslateService);
-    await i18n.setLocale('zh-TW');
-    const translate = (key: string, args?: Record<string, string | number>) => i18n.translate(key, args);
+  it('HUD 局內道具列正確輸出 E4 道具圖示、名稱鍵與疊層', () => {
     const manifest = {
       items: {
         '554': { icon: 'items/554.png' },
@@ -201,11 +195,6 @@ describe('E4 料理與消耗品靜態資料、四語系、圖示與寶箱池', (
     expect(filled[1]?.icon).toBe('assets/items/554.png');
     expect(filled[1]?.nameKey).toBe('Mochi de artemisa');
 
-    const summaryItems = buildSummaryRunItems(slots, manifest, translate);
-    expect(summaryItems).toEqual([
-      { icon: 'assets/items/607.png', title: '天地樹果釀 +1', quality: 3 },
-      { icon: 'assets/items/554.png', title: '艾草麻糬', quality: 2 },
-    ]);
   });
 });
 

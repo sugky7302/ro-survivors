@@ -44,7 +44,7 @@ import { DifficultyDialogComponent, DifficultyRepository } from '@features/diffi
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
 import { formatLocale, monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent, placeRoTooltip } from '@shared/ui';
+import { RoButtonDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent, layoutRoTooltip } from '@shared/ui';
 import { StagesSeenRepository } from '../api/stages-seen.repository';
 import { applySkipStageStory, canSkipStageStory } from '../model/stage-select.rules';
 
@@ -363,26 +363,7 @@ export class StageSelectDialogComponent {
   private readonly layoutMonsterTooltip = (): void => {
     const anchor = this.monsterTooltip()?.anchor;
     const panel = this.tooltipPanel()?.nativeElement;
-    const view = this.document.defaultView;
-    if (!anchor || !panel || !view) return;
-    if (typeof panel.showPopover === 'function') {
-      if (!panel.matches(':popover-open')) panel.showPopover();
-    } else {
-      panel.removeAttribute('popover');
-    }
-    const visible = view.visualViewport;
-    const viewport = { width: visible?.width ?? view.innerWidth, height: visible?.height ?? view.innerHeight };
-    const offsetLeft = visible?.offsetLeft ?? 0;
-    const offsetTop = visible?.offsetTop ?? 0;
-    const rect = anchor.getBoundingClientRect();
-    const box = panel.getBoundingClientRect();
-    const scale = panel.offsetWidth > 0 ? box.width / panel.offsetWidth : 1;
-    panel.style.maxWidth = Math.max(0, viewport.width - 16) / scale + 'px';
-    panel.style.maxHeight = Math.max(0, viewport.height - 16) / scale + 'px';
-    const trigger = { left: rect.left - offsetLeft, top: rect.top - offsetTop, bottom: rect.bottom - offsetTop, width: rect.width };
-    const { left, top } = placeRoTooltip(trigger, panel.getBoundingClientRect(), viewport, scale, 'above');
-    panel.style.left = left + offsetLeft / scale + 'px';
-    panel.style.top = top + offsetTop / scale + 'px';
+    if (anchor && panel) layoutRoTooltip(anchor, panel);
   };
 
   /** 依關卡頭目分類取用選關畫面的翻譯。 */

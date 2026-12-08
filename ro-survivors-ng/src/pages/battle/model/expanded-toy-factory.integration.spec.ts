@@ -590,9 +590,15 @@ describe('E6-4 冰暴騎士卡片（4318）與卡崙卡片（4324）實戰掉落
       null,
       (k) => k,
       'zh-TW',
-    ).cards).toEqual([
-      { icon: 'expansion/cards/4318.png', title: '冰暴騎士卡片', quality: 3 },
-      { icon: 'expansion/cards/4324.png', title: '卡崙卡片', quality: 3 },
+    ).cards).toMatchObject([
+      {
+        icon: 'expansion/cards/4318.png', title: '冰暴騎士卡片', quality: 3,
+        details: ['+20% de probabilidad de congelar al golpear'],
+      },
+      {
+        icon: 'expansion/cards/4324.png', title: '卡崙卡片', quality: 3,
+        details: ['+50% de probabilidad de congelar al atacante cuerpo a cuerpo'],
+      },
     ]);
   });
 

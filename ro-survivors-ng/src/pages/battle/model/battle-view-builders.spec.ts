@@ -190,10 +190,11 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
   });
 
   it('buildSummaryLootItems 與 buildSummaryDps 正確組裝 5 類戰利品與各技能 DPS', () => {
-    const tr = (k: string) => `[${k}]`;
+    const tr = (k: string, args?: Readonly<Record<string, string | number>>) =>
+      `[${k.replace(/\{(\w+)\}/g, (token, slot: string) => String(args?.[slot] ?? token))}]`;
     const { items, cards } = buildSummaryLootItems(
       {
-        lootGear: [{ uid: 'g1', itemId: 1104, quality: 2, refine: 0, cards: [] }],
+        lootGear: [{ uid: 'g1', itemId: 1104, quality: 2, refine: 3, cards: [4001, null] }],
         lootCards: [4001],
         lootJewels: ['g.str.2'],
         runBalls: [0],
@@ -203,11 +204,20 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
       tr,
     );
     expect(items.map((l) => l.quality)).toEqual([2, 2, 0, 3]);
-    expect(items[0]).toEqual({ icon: 'assets/items/1104.png', title: 'Falchion', quality: 2 });
+    expect(items[0]).toMatchObject({ icon: 'assets/items/1104.png', title: '+3 Falchion', quality: 2 });
+    expect(items[0]?.subtitle).toContain('[Arma]');
+    expect(items[0]?.details).toEqual(expect.arrayContaining([
+      expect.stringContaining('ATK'), expect.stringContaining('Refinado +3'),
+      '[Cartas] · Poring Card', '[1 huecos para cartas libres]',
+    ]));
     expect(items[1]?.icon).toBe('assets/icons/jewel_g.png');
-    expect(items[2]).toEqual({ icon: 'assets/items/25761.png', title: '[Bola del Festival]', quality: 0 });
-    expect(items[3]).toEqual({ icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 3 });
-    expect(cards).toEqual([{ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 3 }]);
+    expect(items[1]?.details?.[0]).toMatch(/\+\d.*STR/);
+    expect(items[2]).toMatchObject({ icon: 'assets/items/25761.png', title: '[Bola del Festival]', quality: 0 });
+    expect(items[3]).toMatchObject({ icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 3 });
+    expect(items[3]?.details?.[0]).toContain('Nace al acabar la partida');
+    expect(cards[0]).toMatchObject({ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 3 });
+    expect(cards[0]?.subtitle).toContain('Se encaja en');
+    expect(cards[0]?.details?.length).toBeGreaterThan(0);
 
     const { dps, totalDamage } = buildSummaryDps([
       { skillId: 'bash', totalDamage: 600, hits: 10, kills: 3, maxHit: 90, sinceSec: 1, byPart: {} },

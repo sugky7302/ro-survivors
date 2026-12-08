@@ -75,7 +75,6 @@ import {
   buildRunItemHudView,
   buildSummaryDps,
   buildSummaryLootItems,
-  buildSummaryRunItems,
   resolveBattleAreaName,
 } from '../model/battle-view-builders';
 import { battleChestCost } from '../model/battle-constants';
@@ -286,6 +285,7 @@ export function bindBattleSceneTranslator(
       <pause-summary
         [phase]="phase()"
         [summary]="summary()"
+        [pausedLoot]="pausedLoot()"
         [canSuspend]="canSuspend()"
         [endless]="stageId === 'endless'"
         [floorMode]="floorMode()"
@@ -386,6 +386,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly dropRevealView = signal<DropRevealView>({});
   private static readonly INITIAL_PHASE: BattlePhase = 'running';
   protected readonly phase = signal<BattlePhase>(BattlePage.INITIAL_PHASE);
+  /** 以暫停時的戰利品帳本顯示本局已取得的道具。 */
+  protected readonly pausedLoot = computed(() => {
+    const loot = this.phase() === 'paused' ? this.state?.loot : undefined;
+    if (!loot) return null;
+    return buildSummaryLootItems({
+      lootGear: loot.gear, lootCards: loot.cards, lootEggs: loot.eggs, lootJewels: loot.jewels, runBalls: loot.balls,
+    }, this.manifest, (key, args) => this.translate.translate(key, args), this.translate.locale());
+  });
   protected readonly error = signal<string | undefined>(undefined);
   protected readonly sceneVisible = signal(false);
   protected readonly dialogue = signal<StoryController['dialogue']>(undefined);
@@ -1876,9 +1884,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 使用結算後的角色進度顯示職業名稱、等級與經驗條。 */
   private toSummaryView(s: BattleSummary | null): PauseSummaryView | null {
     if (!s) return null;
-    const translateFn = (key: string): string => this.translate.translate(key);
-    const { items: lootItems, cards: lootCards } = buildSummaryLootItems(s, this.manifest, translateFn, this.translate.locale());
-    const runItems = buildSummaryRunItems(this.state?.player.runItemSlots, this.manifest, translateFn);
+    const { items: lootItems, cards: lootCards } = buildSummaryLootItems(
+      s, this.manifest, (key, args) => this.translate.translate(key, args), this.translate.locale(),
+    );
     const { dps, totalDamage } = buildSummaryDps(s.damageBySkill, s.elapsedMs);
 
     // 升級結果：以結算前後的角色差值計算（與 settleCharacterRun 同一份結算，避免兩份邏輯）。
@@ -1925,7 +1933,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       isJobMaxLevel: isJobMax,
       lootItems,
       lootCards,
-      ...(runItems.length > 0 ? { runItems } : {}),
       dps,
       totalDamage,
       ...(s.endless ? {
