@@ -65,3 +65,11 @@
 ## 9. 未解問題
 
 - 使用者描述的儲物管理員對應至本地廣場的寵物管理員。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 在寵物管理員開放訓練。解鎖後寵物會撿回角色範圍外的經驗結晶與金幣。 | 原作沒有寵物訓練與協助拾取。新版以寵物管理員承接指定入口。 | [aa27330](https://github.com/sugky7302/ro-survivors/commit/aa2733074fcc8281f6ed7afdbba80a88d4afe842) | 已完成 |
+| 2026-12-08 | 加入可升降階的拾取訓練與每種寵物的專屬技能。在本機存檔保存。 | 新增帳號 Zeny 錢包、技能價格、前置條件、退費與重置。 | [aa27330](https://github.com/sugky7302/ro-survivors/commit/aa2733074fcc8281f6ed7afdbba80a88d4afe842) | 已完成 |
+| 2026-12-08 | 用玩家易懂的話解釋寵物技能。五個語系都要有名稱、效果、價格和退階條件。 | 新版使用相對比例，並列出必須先退階的技能。 | [58eacb7](https://github.com/sugky7302/ro-survivors/commit/58eacb7c58cb61ea6e5f2f4a7541535c37cf40d4)、[259a21d](https://github.com/sugky7302/ro-survivors/commit/259a21de8288909cb123d9aa9e200bb522bd46a5) | 已完成 |

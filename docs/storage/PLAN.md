@@ -87,3 +87,15 @@ type ProgressEntries = ReadonlyMap<ProgressKey, string>;
 
 - 舊版角色內嵌庫存的完整版本遷移順序尚未逐支追蹤。
 - 跨分頁同時寫入的原作仲裁行為尚未確認。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-06 | 單機版移除線上帳號、帳號同步、分流、聊天、好友、組隊、交易、信箱、組隊擲骰與伺服器遙測。 | 新版以本機進度為資料來源，省略原作依賴伺服器的功能。 | [eaa67bf](https://github.com/sugky7302/ro-survivors/commit/eaa67bfea2279cb79eac36eb2363744632fa5d9a)、[671de63](https://github.com/sugky7302/ro-survivors/commit/671de631f3a678a1fa5dccacc5b929632019c39c)、[9b7fd61](https://github.com/sugky7302/ro-survivors/commit/9b7fd61e6e206d80a1df56e9846a80c500896231) | 已完成 |
+| 2026-12-08 | 補齊單機關卡與元宵節獎勵，依進度解鎖，沿用原作存檔鍵。 | 依原作 1.2.0 補齊缺少的掉落、活動獎勵和解鎖條件。 | [aaae1c9](https://github.com/sugky7302/ro-survivors/commit/aaae1c94829f9b39c8315dfdc22b78fabff37303) | 已完成（U12） |
+| 2026-12-08 | 啟動時請求瀏覽器的永久儲存權限。 | 新增 `navigator.storage.persist()`。瀏覽器可決定是否核准。 | [663ef1a](https://github.com/sugky7302/ro-survivors/commit/663ef1a061b449f8491e162aa892828b3477a93e) | 已完成 |
+| 2026-12-08 | 選擇資料夾後自動備份 JSON。保留最新檔及最近七天的每日檔，可用既有匯入還原。 | 新增同格式自動備份、寫入排程與重新授權。 | [663ef1a](https://github.com/sugky7302/ro-survivors/commit/663ef1a061b449f8491e162aa892828b3477a93e) | 已完成 |
+| 2026-12-08 | 城堡二轉後正常取得職業經驗並升級。遷移舊轉職存檔並保留一轉進度。 | 依原作二轉欄位與 Job Lv 上限。舊格式在讀取時轉換。 | [42e8638](https://github.com/sugky7302/ro-survivors/commit/42e8638fe141cd1cc2e91d960d0d962dd593c1c0) | 已完成 |
+| 2026-12-08 | 加入可升降階的拾取訓練與每種寵物的專屬技能。在本機存檔保存。 | 新增帳號 Zeny 錢包、技能價格、前置條件、退費與重置。 | [aa27330](https://github.com/sugky7302/ro-survivors/commit/aa2733074fcc8281f6ed7afdbba80a88d4afe842) | 已完成 |
+| 2026-12-08 | 保留舊裝備與存檔。新欄位能續玩，原作 v1 匯出採相容投影。 | 新版保存規則版本、候選與保底。原作匯出依 v1 欄位限制處理新制內容。 | [3f76064](https://github.com/sugky7302/ro-survivors/commit/3f76064f944a4ba2477a659e0c8ed9d5f764ef2b) | 已完成第一階段；待辦（完整相容投影） |

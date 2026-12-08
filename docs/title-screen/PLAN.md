@@ -81,3 +81,11 @@ interface ParadeSettings { reducedMotion: boolean; visible: boolean }
 
 - 原版背景與遊行素材可直接發布的範圍待確認。
 - 開源版啟動失敗提示的文案及可執行的重試方式待驗證。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 標題顯示 1.2.0 今日更新、完整公告入口和版本已讀狀態。 | 公告沿用原作單機資訊，省略多人聊天。 | [e586a3f](https://github.com/sugky7302/ro-survivors/commit/e586a3f410a34a49efa3b10502521788eafd2b61) | 已完成（U10） |
+| 2026-12-08 | 把「今日更新」放在標誌正下方。寬視窗同步放大更新面板與右側開始遊戲卡。 | 沿用原作相對位置。新版加入大視窗流體縮放。 | [922fee3](https://github.com/sugky7302/ro-survivors/commit/922fee3d0c0bcc0b255781813d8384809f95e206) | 已完成 |
+| 2026-12-08 | 外層介面使用語言 key，維持原有五語系文字。 | 把標題、設定與共用介面文字移至領域檔。 | [723128a](https://github.com/sugky7302/ro-survivors/commit/723128a8724ad4c5706f09c63814dbf1664e9cde) | 已完成（K2） |

@@ -159,3 +159,11 @@
   - 全部 134 張 3D 模型貼圖（`models/t0.png`–`t133.png`）逐像素檢核皆無全黑貼圖（0 張）。
   - `map.json` 啟用 `"texturedWalls": true`（224 面非平坦牆使用地面圖集與光照圖）與 `"clipWaterToTerrain": true`（水面裁切至 865 個有效低窪水域格）。
   - 來源 `minimap.png`（512×512）與 `walk.bin` 方向一致（可行走格 87.1% 亮雪地，起點 `[150, 195]` 為不透明亮灰紫 `RGBA(135, 124, 130, 255)`），直接沿用。
+
+## 7. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-07 | 依台灣 RO 官網「版本介紹」製作關卡。第一批包括夢羅克金字塔、普隆德拉迷宮、獸人村與玩具工廠。 | 新增 E6 關卡。E6 金字塔後續改由 1.2.0 原生金字塔提供。 | [8e1fd4e](https://github.com/sugky7302/ro-survivors/commit/8e1fd4e76f43ca42136d8c9c36a9c806f243064f)、[8f661f8](https://github.com/sugky7302/ro-survivors/commit/8f661f8745e32aee4605a810d15b21110a4314b7)、[dc4e028](https://github.com/sugky7302/ro-survivors/commit/dc4e0283f74a12bf762695cf413f4fb75be67ca7)、[39633db](https://github.com/sugky7302/ro-survivors/commit/39633db4f978d3e8abed0835a96597478f116b59)、[f2263eb](https://github.com/sugky7302/ro-survivors/commit/f2263eb1e2394fc9a845e2306ab6b86d06e6e5df)、[339eab9](https://github.com/sugky7302/ro-survivors/commit/339eab9180ffb72474f262da03abd60ac0f00fcc) | 已完成（首批） |
+| 2026-12-07 | 補齊擴充頭目的掉落預覽，以及冰暴騎士和卡崙的卡片與冰凍效果。 | 新增擴充頭目及其 RO 掉落和效果。 | [f6ca2ea](https://github.com/sugky7302/ro-survivors/commit/f6ca2eaf25c35c2f92caa68c8f72c82acb26b40f)、[842e078](https://github.com/sugky7302/ro-survivors/commit/842e078308888e6881821e5159a7f4ff6962a7f4)、[d5c4ffe](https://github.com/sugky7302/ro-survivors/commit/d5c4ffe4b13840a90bc3baa785670959abc05124) | 已完成 |
+| 2026-12-08 | 使用原生夢羅克金字塔。擊敗哥布林之王且裝備分數達 370 後開放。 | 原生金字塔取代 E6 版本，並移出擴充開關。 | [339eab9](https://github.com/sugky7302/ro-survivors/commit/339eab9180ffb72474f262da03abd60ac0f00fcc) | 已完成（U1） |

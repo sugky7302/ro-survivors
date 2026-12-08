@@ -89,11 +89,24 @@ type BgmId = 'title' | 'prontera' | 'field' | 'boss' | 'byalan' | 'endless'
 
 ## 10. 使用者決定與偏離原作
 
-| 日期 | 需求 | 和原作差異 | 狀態 |
-|---|---|---|---|
-| 2026-12-08 | 手杖（`atk_rod`）的命中聲不要和火箭術共用 `ef_firehit`，會蓋過火箭術 | 原作手杖命中也用 `ef_firehit`；新版改用較輕、無火系尾音的 `ef_hit2`（與鈍器、拳套同一組撞擊聲，明顯不同於火箭的音效） | 已完成（`wave216`） |
-| 2026-12-08 | 所有技能的出手聲與命中聲都要加大，不只火箭術 | 原作技能音量偏小、各素材響度差異大。新版統一基準：技能出手 0.6、技能命中 0.5、普攻命中 0.3，再依素材 RMS（dBFS）只補不減地正規化（最多 +9 dB，結果夾在 1 以下） | 已完成（`wave216`） |
-| 2026-12-08 | 普攻命中要維持比技能小，讓技能聽得出來 | 原作普攻與技能命中多為同級音量；新版普攻固定 0.3，技能命中至少 0.5 | 已完成（`wave216`） |
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 玩家受傷時顯示變形與閃光，並播放清楚的受傷聲。 | 新增紙娃娃短暫縮身與傾斜及受傷音效。只作用於畫面與聲音。 | [3c7680f](https://github.com/sugky7302/ro-survivors/commit/3c7680f3aced6f2509c89b5cfca65a97520ae12a) | 已完成 |
+| 2026-12-08 | 加強命中回饋。加入爆擊停頓、視覺退位、屬性火花、爆擊數字與重擊音。 | 新增只影響呈現的打擊效果。減少動態效果時縮減動畫。 | [b7c9d37](https://github.com/sugky7302/ro-survivors/commit/b7c9d371a820f6e13006abcb61d69abc90b2a42f) | 已完成 |
+| 2026-12-08 | 手杖普攻改用原作的藍白光球，命中時發出音效。 | 先採原作光球和 ef_firehit。命中聲後續依第 216 批改為 ef_hit2。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7)、[30c10c6](https://github.com/sugky7302/ro-survivors/commit/30c10c6a4c44e35c490148f31ea4e139cddf00d2) | 已完成 |
+| 2026-12-08 | 升級卡點選或用數字鍵選取時播放統一的 UI 點擊聲。 | 新增選卡時的短促 tick。 | [e95f739](https://github.com/sugky7302/ro-survivors/commit/e95f739ebd7a36a29e5e8eeba16ce51fb74cc918)、[893e07e](https://github.com/sugky7302/ro-survivors/commit/893e07ee66d3ed5f1a3ec594e6656f54fd3246e9) | 已完成 |
+| 2026-12-08 | 按鈕、頁籤、開關和卡片使用登入畫面的同一聲 tick。 | 沿用原作合成音，套用到共用互動元件。戰鬥技能列和觸控操作區保持靜音。 | [3015a6d](https://github.com/sugky7302/ro-survivors/commit/3015a6d8a2fb98e144efd778324a718dac16d8d0)、[893e07e](https://github.com/sugky7302/ro-survivors/commit/893e07ee66d3ed5f1a3ec594e6656f54fd3246e9) | 已完成 |
+| 2026-12-08 | 補上聖靈召喚及同類投射物的命中特效和命中聲。 | 依原作補上命中分支。 | [725c79d](https://github.com/sugky7302/ro-survivors/commit/725c79d6046ae32e35fb6e37c28ab2644193d7ad) | 已完成 |
+| 2026-12-08 | 補上開始詠唱音效，保留技能的專屬出手聲。 | 沿用原作 ef_beginspell 與專屬音效。 | [a993b23](https://github.com/sugky7302/ro-survivors/commit/a993b23f97a762dbc92b3a862b110cb0385201d8) | 已完成 |
+| 2026-12-08 | 拾取經驗結晶時播放清脆的入袋聲。限制密集拾取的播放量。 | 原作預設拾取沒有音效。新版新增 ef_coin2。 | [a993b23](https://github.com/sugky7302/ro-survivors/commit/a993b23f97a762dbc92b3a862b110cb0385201d8) | 已完成 |
+| 2026-12-08 | 補上火狩環繞火球、灼燒命中特效及音效。 | 依原作用 fx_sight 火球與灼燒素材。 | [e5d4626](https://github.com/sugky7302/ro-survivors/commit/e5d46267d98679500e7459fdd354e6eff443d9f9) | 已完成 |
+| 2026-12-08 | 修正冰箭術出手與落地命中音效。 | 依原作改用冰箭素材及 hit_fist3／hit_fist4，在落地時播放命中音。 | [e5d4626](https://github.com/sugky7302/ro-survivors/commit/e5d46267d98679500e7459fdd354e6eff443d9f9) | 已完成 |
+| 2026-12-08 | 讓冰箭術每發固定使用 ef_icearrow1。 | 原作在 1～3 之間變化。此固定規則隨後撤回。 | [570ebd4](https://github.com/sugky7302/ro-survivors/commit/570ebd4a7eb05716e9227bd4be0928f887767908)、[82fc2b6](https://github.com/sugky7302/ro-survivors/commit/82fc2b6673c121801001f3b96b088b4c5ee288f6) | 已被 82fc2b6 取代 |
+| 2026-12-08 | 冰箭術恢復原作變體，並把出手與命中聲調大。 | 新版依施放與發射順序輪替，不消耗戰鬥亂數。出手 0.6、命中 0.5。 | [82fc2b6](https://github.com/sugky7302/ro-survivors/commit/82fc2b6673c121801001f3b96b088b4c5ee288f6) | 已完成 |
+| 2026-12-08 | 提高雷暴術落雷音量。每道雷即使命中多個目標也只播放一次。 | 落雷增益由 0.30 提高到 0.55。出手聲上限沿用原作。 | [570ebd4](https://github.com/sugky7302/ro-survivors/commit/570ebd4a7eb05716e9227bd4be0928f887767908)、[30c10c6](https://github.com/sugky7302/ro-survivors/commit/30c10c6a4c44e35c490148f31ea4e139cddf00d2) | 已完成 |
+| 2026-12-08 | 手杖（`atk_rod`）的命中聲不要和火箭術共用 `ef_firehit`，會蓋過火箭術 | 原作手杖命中也用 `ef_firehit`；新版改用較輕、無火系尾音的 `ef_hit2`（與鈍器、拳套同一組撞擊聲，明顯不同於火箭的音效） | [30c10c6](https://github.com/sugky7302/ro-survivors/commit/30c10c6a4c44e35c490148f31ea4e139cddf00d2) | 已完成 |
+| 2026-12-08 | 所有技能的出手聲與命中聲都要加大，不只火箭術 | 原作技能音量偏小、各素材響度差異大。新版統一基準：技能出手 0.6、技能命中 0.5、普攻命中 0.3，再依素材 RMS（dBFS）只補不減地正規化（最多 +9 dB，結果夾在 1 以下） | [30c10c6](https://github.com/sugky7302/ro-survivors/commit/30c10c6a4c44e35c490148f31ea4e139cddf00d2) | 已完成 |
+| 2026-12-08 | 普攻命中要維持比技能小，讓技能聽得出來 | 原作普攻與技能命中多為同級音量；新版普攻固定 0.3，技能命中至少 0.5 | [30c10c6](https://github.com/sugky7302/ro-survivors/commit/30c10c6a4c44e35c490148f31ea4e139cddf00d2) | 已完成 |
 
 - 音量規則實作在 `pages/battle/model/battle-skill-audio.ts`（`skillCastVolume()`／`skillHitVolume()`／
   `BASIC_HIT_VOLUME`），RMS 由 `ffmpeg volumedetect` 對 `assets/sounds/*.wav` 量測後寫成表。

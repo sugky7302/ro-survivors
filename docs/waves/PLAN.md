@@ -98,3 +98,9 @@ interface WaveState {
 
 - 各波次的怪物數量成長曲線未還原。
 - 流星雨的傷害與範圍數值未確認。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 怪物群生成成功後顯示公告並播放提示聲。公告放在計時器與角色之間。 | 沿用原作公告與 mc_loud。位置依新版 HUD 調整。 | [704bf38](https://github.com/sugky7302/ro-survivors/commit/704bf38487741fe5c1d974cdaee4120134018a27)、[c1e042f](https://github.com/sugky7302/ro-survivors/commit/c1e042f5f254ef514deb0e9f2902b894f2780a53) | 已完成 |

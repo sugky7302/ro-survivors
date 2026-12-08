@@ -104,6 +104,27 @@ interface SkillState {
 
 ## 10. 使用者決定與偏離原作
 
-| 日期 | 需求 | 和原作差異 | 狀態 |
-| --- | --- | --- | --- |
-| 2026-12-08 | 主動與被動技能擲值取整。技能說明視窗顯示整數，秒數可保留兩位小數。 | 原作可顯示小數加成。被動技能逐屬性保存已擲加成；神祇的固定倍率顯示為整數百分比。 | 已完成（第 220 批） |
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 同步金字塔強化頭目招式、跆拳踢技與二轉傷害平衡。 | 依原作 1.2.0 的招式與數值。 | [eedc43b](https://github.com/sugky7302/ro-survivors/commit/eedc43b3afa3e35401147bff80c3076622c524d9) | 已完成（U4、U5） |
+| 2026-12-08 | 補齊法師一轉的施放特效和實際命中音效。 | 依原作加入雷擊術、雷爆術、火箭術、冰箭術、心靈爆破、火焰之壁及靈魂攻擊的特效。 | [123f600](https://github.com/sugky7302/ro-survivors/commit/123f6004a51629885eb70a60d330649ed693953a) | 已完成 |
+| 2026-12-08 | 手杖普攻改用原作的藍白光球，命中時發出音效。 | 先採原作光球和 ef_firehit。命中聲後續依第 216 批改為 ef_hit2。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7)、[30c10c6](https://github.com/sugky7302/ro-survivors/commit/30c10c6a4c44e35c490148f31ea4e139cddf00d2) | 已完成 |
+| 2026-12-08 | 修正冰箭術和火箭術落下貼圖太大、歪斜的問題。 | 依原作落下高度、朝向、大小與錨點。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7) | 已完成 |
+| 2026-12-08 | 在角色上方顯示詠唱進度，結束時淡出。 | 沿用原作綠色詠唱條的樣式、位置和時間。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7) | 已完成 |
+| 2026-12-08 | 升級卡第一行顯示本次增加量，第二行以灰字顯示「目前」。零值也顯示。新學技能省略目前值。 | 原作使用舊值到新值的箭頭。新版分兩行。 | [e95f739](https://github.com/sugky7302/ro-survivors/commit/e95f739ebd7a36a29e5e8eeba16ce51fb74cc918)、[9c526d3](https://github.com/sugky7302/ro-survivors/commit/9c526d3d7f74d5e50ae9632c687d4189bd1d0ede) | 已完成 |
+| 2026-12-08 | 技能圖示提供藍白說明視窗。支援滑鼠、鍵盤和 Escape。 | 沿用原作的技能提示內容，並共用定位與鍵盤操作。 | [893e07e](https://github.com/sugky7302/ro-survivors/commit/893e07ee66d3ed5f1a3ec594e6656f54fd3246e9) | 已完成 |
+| 2026-12-08 | 補上聖靈召喚及同類投射物的命中特效和命中聲。 | 依原作補上命中分支。 | [725c79d](https://github.com/sugky7302/ro-survivors/commit/725c79d6046ae32e35fb6e37c28ab2644193d7ad) | 已完成 |
+| 2026-12-08 | 範圍技能詠唱時在地面顯示旋轉魔法陣。角色顯示對應屬性的光柱。 | 沿用原作魔法陣與屬性光柱。地形隆起也能看到提示。 | [5c26777](https://github.com/sugky7302/ro-survivors/commit/5c26777391b040e2d7da33fa611e1e270cf287bd)、[5ae7638](https://github.com/sugky7302/ro-survivors/commit/5ae7638c8ac2040c57d5096d660a9d126f7a912a) | 已完成 |
+| 2026-12-08 | 範圍技能在詠唱開始時鎖定落點。提示、主要命中、持續區域和回音用同一點。 | 原作自身型魔法陣跟著玩家。新版固定在詠唱起點。 | [a993b23](https://github.com/sugky7302/ro-survivors/commit/a993b23f97a762dbc92b3a862b110cb0385201d8) | 已完成 |
+| 2026-12-08 | 補上開始詠唱音效，保留技能的專屬出手聲。 | 沿用原作 ef_beginspell 與專屬音效。 | [a993b23](https://github.com/sugky7302/ro-survivors/commit/a993b23f97a762dbc92b3a862b110cb0385201d8) | 已完成 |
+| 2026-12-08 | 補上火狩環繞火球、灼燒命中特效及音效。 | 依原作用 fx_sight 火球與灼燒素材。 | [e5d4626](https://github.com/sugky7302/ro-survivors/commit/e5d46267d98679500e7459fdd354e6eff443d9f9) | 已完成 |
+| 2026-12-08 | 修正冰箭術出手與落地命中音效。 | 依原作改用冰箭素材及 hit_fist3／hit_fist4，在落地時播放命中音。 | [e5d4626](https://github.com/sugky7302/ro-survivors/commit/e5d46267d98679500e7459fdd354e6eff443d9f9) | 已完成 |
+| 2026-12-08 | 技能說明列出目標數、發數、穿透、範圍和持續時間。包含本局累積的強化。 | 在共用技能說明補各技能適用的數值。 | [51b97ae](https://github.com/sugky7302/ro-survivors/commit/51b97aee5c4b95ce8d53a9cec4a07a94f1568827) | 已完成 |
+| 2026-12-08 | 讓冰箭術每發固定使用 ef_icearrow1。 | 原作在 1～3 之間變化。此固定規則隨後撤回。 | [570ebd4](https://github.com/sugky7302/ro-survivors/commit/570ebd4a7eb05716e9227bd4be0928f887767908)、[82fc2b6](https://github.com/sugky7302/ro-survivors/commit/82fc2b6673c121801001f3b96b088b4c5ee288f6) | 已被 82fc2b6 取代 |
+| 2026-12-08 | 冰箭術恢復原作變體，並把出手與命中聲調大。 | 新版依施放與發射順序輪替，不消耗戰鬥亂數。出手 0.6、命中 0.5。 | [82fc2b6](https://github.com/sugky7302/ro-survivors/commit/82fc2b6673c121801001f3b96b088b4c5ee288f6) | 已完成 |
+| 2026-12-08 | 提高雷暴術落雷音量。每道雷即使命中多個目標也只播放一次。 | 落雷增益由 0.30 提高到 0.55。出手聲上限沿用原作。 | [570ebd4](https://github.com/sugky7302/ro-survivors/commit/570ebd4a7eb05716e9227bd4be0928f887767908)、[30c10c6](https://github.com/sugky7302/ro-survivors/commit/30c10c6a4c44e35c490148f31ea4e139cddf00d2) | 已完成 |
+| 2026-12-08 | 技能傷害卡依品質加成 +10／+20／+30／+45／+60%。 | 原作依品質為 +20／+25／+30／+40／+60%。 | [aeca6c3](https://github.com/sugky7302/ro-survivors/commit/aeca6c3330c3428e697527d458cc9289274dba22) | 已完成 |
+| 2026-12-08 | 列舉改用常數物件加推導型別。加入 JobId，檢查 SkillType、SkillTag 與適用位置。 | 屬於新版架構選擇。保留存檔、字串值及既有行為。 | [8d7cc15](https://github.com/sugky7302/ro-survivors/commit/8d7cc15443227ed471afd06c886400eafb7c2320) | 已完成 |
+| 2026-12-08 | 主動與被動技能擲值取整。技能說明視窗顯示整數，秒數可保留兩位小數。 | 原作可顯示小數加成。被動技能逐屬性保存已擲加成；神祇的固定倍率顯示為整數百分比。 | [5ca35f5](https://github.com/sugky7302/ro-survivors/commit/5ca35f5f15cc088f3f00183792638e8b51206403) | 已完成（第 220 批） |
+| 2026-12-08 | 「目前」加成、技能提示、角色與裝備的加成顯示整數。秒數可保留最多兩位小數。 | 原作部分欄位使用小數。新版純顯示取整，等級生命成長以每兩級 +1% 表示。 | [5ca35f5](https://github.com/sugky7302/ro-survivors/commit/5ca35f5f15cc088f3f00183792638e8b51206403) | 已完成（第 220 批） |
+| 2026-12-08 | 火箭術、冰箭術、雷擊術每強化一級增加一發，且可抽到傷害卡。更新五語系說明。 | 原作說明是每四次增加一發，且沒有傷害卡。新版依要求改為逐級加發。 | 待實作 | 待辦（第 224 批） |

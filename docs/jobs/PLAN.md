@@ -92,3 +92,11 @@ interface Job {
 
 - 二轉解鎖條件（是否需通關特定故事關卡）未從 bundle 完整確認。
 - 轉職後是否可退回一轉未見證據。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 提高後期關卡二轉職業經驗上限。 | 依原作 1.2.0 的門檻。 | [629e9bb](https://github.com/sugky7302/ro-survivors/commit/629e9bb6a9035789715ac9d95234efac3a8a6af5) | 已完成（U6） |
+| 2026-12-08 | 城堡二轉後正常取得職業經驗並升級。遷移舊轉職存檔並保留一轉進度。 | 依原作二轉欄位與 Job Lv 上限。舊格式在讀取時轉換。 | [42e8638](https://github.com/sugky7302/ro-survivors/commit/42e8638fe141cd1cc2e91d960d0d962dd593c1c0) | 已完成 |
+| 2026-12-08 | 列舉改用常數物件加推導型別。加入 JobId，檢查 SkillType、SkillTag 與適用位置。 | 屬於新版架構選擇。保留存檔、字串值及既有行為。 | [8d7cc15](https://github.com/sugky7302/ro-survivors/commit/8d7cc15443227ed471afd06c886400eafb7c2320) | 已完成 |

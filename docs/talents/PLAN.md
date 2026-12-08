@@ -121,3 +121,11 @@ export const SPEC_RESET_KAFRA_COST = 200;
 
 - Build `7e733d390` 中 `paladin`、`professor`、`high_priest`、`sniper` 雖有身體圖資，是否已開放對應天賦樹節點或仍為占位，須在遷移步驟 2 核對 `soul_linker-JI7_ZzFw.js` 的天賦表確認。
 - 確認 `ro-survivors-save` v1 匯入舊存檔時，一轉與二轉天賦合併存於單一 `talents` 物件（以 `talent.job` 區分）如何與 `my-ro-survivors` 的 `talents`/`advancedTalents` 欄位做無損轉換。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 同步騎士和十字軍騎乘分支的天賦列需求。 | 依原作 1.2.0 降低對應列門檻。 | [db78201](https://github.com/sugky7302/ro-survivors/commit/db78201e3edc03571cdb56d7d2549b48ff97360b) | 已完成（U8） |
+| 2026-12-08 | 有未分配點數時，在 Base EXP 和 Job EXP 條後固定顯示。切換分頁也能看見。 | 原作依目前分頁顯示部分提示。新版標頭跨分頁顯示非零點數。 | [5990db4](https://github.com/sugky7302/ro-survivors/commit/5990db459b0201c2709570ab468200fe49bc4746) | 已完成 |
+| 2026-12-08 | 角色視窗、天賦及配裝提示遷移語言 key。 | 保留各處既有譯文和無障礙標籤。 | [476c0e5](https://github.com/sugky7302/ro-survivors/commit/476c0e57db102a2113f60dbacee61a51542c989f) | 已完成（K4、第 221 批） |

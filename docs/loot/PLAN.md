@@ -103,3 +103,19 @@ interface LootState {
 
 - 各怪物的掉落表與機率未還原。
 - 拾取磁吸的動畫與延遲規則未確認。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-07 | 補齊擴充頭目的掉落預覽，以及冰暴騎士和卡崙的卡片與冰凍效果。 | 新增擴充頭目及其 RO 掉落和效果。 | [f6ca2ea](https://github.com/sugky7302/ro-survivors/commit/f6ca2eaf25c35c2f92caa68c8f72c82acb26b40f)、[842e078](https://github.com/sugky7302/ro-survivors/commit/842e078308888e6881821e5159a7f4ff6962a7f4)、[d5c4ffe](https://github.com/sugky7302/ro-survivors/commit/d5c4ffe4b13840a90bc3baa785670959abc05124) | 已完成 |
+| 2026-12-08 | 提供 1／2／3 倍速、略過展示、自動選卡和自動寶箱。倍速維持相同掉落率。 | 依 1.2.0 單機戰鬥操作。新版以多個 60 Hz 固定步推進倍速。 | [b908a65](https://github.com/sugky7302/ro-survivors/commit/b908a65829ef7c9f36361a637dbab8305deb7800) | 已完成（U7、U9） |
+| 2026-12-08 | 使用 cannon-es 讓掉落物彈跳後停在實際拾取點。 | 新增只影響畫面的物理。實際座標和拾取判定沿用戰鬥規則。 | [67a2c81](https://github.com/sugky7302/ro-survivors/commit/67a2c81595f5d4fd57091edd20f8a36e9440147c)、[c6731ca](https://github.com/sugky7302/ro-survivors/commit/c6731cab2a529a394142726c4876a68381f6a412)、[30eeeae](https://github.com/sugky7302/ro-survivors/commit/30eeeaeaefcbdd1aaf8f146b3be8bc7b41c01b8e) | 已完成 |
+| 2026-12-08 | 打怪掉落經驗結晶。結晶飛到玩家才增加經驗。精英與特定怪物掉寶箱。 | 依原作修正結晶圖示、分級、飛行與寶箱條件。 | [893553f](https://github.com/sugky7302/ro-survivors/commit/893553fb1469b5fed240728d9b9b54dccc940c50) | 已完成 |
+| 2026-12-08 | 拾取經驗結晶時播放清脆的入袋聲。限制密集拾取的播放量。 | 原作預設拾取沒有音效。新版新增 ef_coin2。 | [a993b23](https://github.com/sugky7302/ro-survivors/commit/a993b23f97a762dbc92b3a862b110cb0385201d8) | 已完成 |
+| 2026-12-08 | 寶箱依費率扣款。金幣不夠時明示所需金額。提示放大上移，避免蓋住角色和怪物群公告。 | 原作提供不足金額提示。新版使用較大字級與獨立位置。 | [30eeeae](https://github.com/sugky7302/ro-survivors/commit/30eeeaeaefcbdd1aaf8f146b3be8bc7b41c01b8e)、[570ebd4](https://github.com/sugky7302/ro-survivors/commit/570ebd4a7eb05716e9227bd4be0928f887767908) | 已完成 |
+| 2026-12-08 | 掉落光柱加亮、加高，放在寶箱和掉落精靈上方。 | 採原作雙層光柱尺寸。新版兩層使用加色混合，最高 260。 | [30eeeae](https://github.com/sugky7302/ro-survivors/commit/30eeeaeaefcbdd1aaf8f146b3be8bc7b41c01b8e) | 已完成 |
+| 2026-12-08 | 暫停和結算可查看已取得的戰利品。圖示用懸浮視窗顯示裝備、卡片、蛋與寶石詳情。 | 新版暫停也顯示當局戰利品。詳情採藍白樣式、品質色、鍵盤與觸控操作。 | [c3d99e0](https://github.com/sugky7302/ro-survivors/commit/c3d99e0c4905eea5fcea51357ca092396fff0ae3) | 已完成 |
+| 2026-12-08 | 使用指定的初版八階品質色票，統一掉落光柱、選卡外框、標籤與提示名稱。 | 依序採粗糙 #9D9D9D、普通 #FFFFFF、優秀 #1EFF00、稀有 #0070DD、史詩 #A335EE、傳說 #FF8000、神兵 #E6CC80、傳家寶 #00CCFF。淺底維持文字對比。 | [8722be0](https://github.com/sugky7302/ro-survivors/commit/8722be08358145fe86dd59ff8227723811a736d4)、[be8b17b](https://github.com/sugky7302/ro-survivors/commit/be8b17b4ca3714e8bc267933fb2c4632055d2c5c) | 已由雙色票取代 |
+| 2026-12-08 | 在寵物管理員開放訓練。解鎖後寵物會撿回角色範圍外的經驗結晶與金幣。 | 原作沒有寵物訓練與協助拾取。新版以寵物管理員承接指定入口。 | [aa27330](https://github.com/sugky7302/ro-survivors/commit/aa2733074fcc8281f6ed7afdbba80a88d4afe842) | 已完成 |
+| 2026-12-08 | 依淺底與深底使用兩套品質色票。邊框取階級色 30%，標籤底色取 12%。 | 原作直接用實色邊框。新版淺色面板採 #f0f3fa，深色面板、掉落揭示與 3D 光柱採 #151c2d。 | [be8b17b](https://github.com/sugky7302/ro-survivors/commit/be8b17b4ca3714e8bc267933fb2c4632055d2c5c) | 已完成 |

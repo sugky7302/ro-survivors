@@ -110,3 +110,11 @@ export type CardCollection = Record<number, number>;
 
 - 同一件裝備多個插槽是否允許鑲嵌重複 `cardId`（或部分 MVP 卡有唯一性限制），須比對 `main-B5fPZH1M.js` 與 `my-ro-survivors` 的 `insertCard` 規則確認。
 - 是否保留 `my-ro-survivors` 的高周目卡片變體（`cardIdForLap`），待使用者就「是否保留周目制」一併拍板。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-07 | 加入依種族、屬性與體型生效的卡片。沿用已有的卡圖。 | 新增六張擴充卡片及攻防效果。 | [66f3002](https://github.com/sugky7302/ro-survivors/commit/66f30025ed8277f0528bf4cd1e8b1fa185e46f6e)、[02ac813](https://github.com/sugky7302/ro-survivors/commit/02ac813bfc3a9ffce4a19125228542f01cf08831)、[4c7cae9](https://github.com/sugky7302/ro-survivors/commit/4c7cae997d3070bbb8584a32dd6d5be79efd6dcd) | 已完成（E2） |
+| 2026-12-07 | 讓擴充怪物與擴充卡片可施加對應的異常狀態。 | 加入睡眠、詛咒、沉默、中毒、出血及石化規則和卡片效果。 | [e68e1c4](https://github.com/sugky7302/ro-survivors/commit/e68e1c450862c5dab3a6dc9a9fdd1be533ba12db)、[2fd14e9](https://github.com/sugky7302/ro-survivors/commit/2fd14e9a057294799d1b9d79da830e91fc2fa69f)、[bac642e](https://github.com/sugky7302/ro-survivors/commit/bac642e4144a303742318737e2d07a26f6310a86)、[45ad7c1](https://github.com/sugky7302/ro-survivors/commit/45ad7c18ba9535ca35665dc22a64624a1021a962) | 已完成（E3） |
+| 2026-12-08 | 角色、倉庫與插卡介面只列已獲得的卡片。百科完整列出。移除「擴充」標記。 | 保留原作百科的圖鑑用途。持有介面只列持有卡片。 | [2c63229](https://github.com/sugky7302/ro-survivors/commit/2c632290734b6c93ce8a19166679ca012aae77aa) | 已完成 |

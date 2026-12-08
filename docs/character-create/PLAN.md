@@ -83,3 +83,9 @@ interface CharacterPreview { direction: number; action: 'idle' | 'walk' | 'ready
 
 - 各職業的解鎖條件與染色目錄仍須用完整資料表逐項核對。
 - 匯入舊角色時的等級規則遷移由角色實體負責，尚未覆核所有舊版本。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 素質未達 99 時顯示下一點花費。點數不足仍能看出限制原因。 | 修正新版提前顯示「最大」的問題。保留原作上限與花費。 | [6ea448f](https://github.com/sugky7302/ro-survivors/commit/6ea448fefe3ac8ec9e7e6c8da58e665b1ecdaf66) | 已完成 |

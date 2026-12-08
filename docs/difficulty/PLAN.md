@@ -105,3 +105,9 @@ export interface DifficultySettings {
 
 - **需使用者決定**：單機開源版難度系統要嚴格對齊原作 Build `7e733d390`（`soloMax` 最高 2.5x + `pace`/`bank`/`easy` + T3 詞綴），還是保留 `my-ro-survivors` 的 2000%＋刷關等級 20 與四條獨立掉落曲線？
 - Tier 3 四項詞綴（`bossUp`、`revenge`、`totem`、`caster`）在戰鬥內的實際觸發與強度公式須與 `waves`/`boss` 模組共同核對 `main-B5fPZH1M.js`。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 按「出發」後才開啟難度選單。記住上次設定，取消可回到選關。 | 原作在選關內嵌難度滑桿。新版改為獨立視窗。 | [e95f739](https://github.com/sugky7302/ro-survivors/commit/e95f739ebd7a36a29e5e8eeba16ce51fb74cc918) | 已完成 |

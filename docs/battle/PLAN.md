@@ -102,3 +102,21 @@ interface BattleState {
 
 - 玩家移動速度與衝刺的數值未還原。
 - 鏡頭碰撞（穿牆／遮擋）規則未確認。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 修正角色腳部裁切、走路懸空和紙娃娃對齊。 | 依原作半格地形高度、直立精靈和部件深度。 | [123f600](https://github.com/sugky7302/ro-survivors/commit/123f6004a51629885eb70a60d330649ed693953a) | 已完成 |
+| 2026-12-08 | 玩家受傷時顯示變形與閃光，並播放清楚的受傷聲。 | 新增紙娃娃短暫縮身與傾斜及受傷音效。只作用於畫面與聲音。 | [3c7680f](https://github.com/sugky7302/ro-survivors/commit/3c7680f3aced6f2509c89b5cfca65a97520ae12a) | 已完成 |
+| 2026-12-08 | 戰鬥邏輯固定每秒 60 步，畫面在相鄰步之間插值。 | 取代新版的 30 Hz 步進。畫面可在高更新率螢幕平順更新。 | [669c921](https://github.com/sugky7302/ro-survivors/commit/669c92141f56e0df4e8e1c098b90328332a088bd) | 已完成 |
+| 2026-12-08 | 加強命中回饋。加入爆擊停頓、視覺退位、屬性火花、爆擊數字與重擊音。 | 新增只影響呈現的打擊效果。減少動態效果時縮減動畫。 | [b7c9d37](https://github.com/sugky7302/ro-survivors/commit/b7c9d371a820f6e13006abcb61d69abc90b2a42f) | 已完成 |
+| 2026-12-08 | 使用 cannon-es 讓掉落物彈跳後停在實際拾取點。 | 新增只影響畫面的物理。實際座標和拾取判定沿用戰鬥規則。 | [67a2c81](https://github.com/sugky7302/ro-survivors/commit/67a2c81595f5d4fd57091edd20f8a36e9440147c)、[c6731ca](https://github.com/sugky7302/ro-survivors/commit/c6731cab2a529a394142726c4876a68381f6a412)、[30eeeae](https://github.com/sugky7302/ro-survivors/commit/30eeeaeaefcbdd1aaf8f146b3be8bc7b41c01b8e) | 已完成 |
+| 2026-12-08 | 地形與精靈畫好才顯示場景。轉場避免閃綠畫面。 | 沿用原作藍色載入背景。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7) | 已完成 |
+| 2026-12-08 | 讓怪物在斜坡與高低差處完整站在地面。 | 沿用原作直立精靈和深度偏移。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7) | 已完成 |
+| 2026-12-08 | 手杖普攻改用原作的藍白光球，命中時發出音效。 | 先採原作光球和 ef_firehit。命中聲後續依第 216 批改為 ef_hit2。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7)、[30c10c6](https://github.com/sugky7302/ro-survivors/commit/30c10c6a4c44e35c490148f31ea4e139cddf00d2) | 已完成 |
+| 2026-12-08 | 頭目預警圓、扇形、線形和環形在斜坡與高地上仍要清楚。 | 沿用原作提示形狀。新版修正地形遮擋的繪製順序。 | [725c79d](https://github.com/sugky7302/ro-survivors/commit/725c79d6046ae32e35fb6e37c28ab2644193d7ad) | 已完成 |
+| 2026-12-08 | 範圍技能詠唱時在地面顯示旋轉魔法陣。角色顯示對應屬性的光柱。 | 沿用原作魔法陣與屬性光柱。地形隆起也能看到提示。 | [5c26777](https://github.com/sugky7302/ro-survivors/commit/5c26777391b040e2d7da33fa611e1e270cf287bd)、[5ae7638](https://github.com/sugky7302/ro-survivors/commit/5ae7638c8ac2040c57d5096d660a9d126f7a912a) | 已完成 |
+| 2026-12-08 | 改善後期滿怪時的繪製流暢度，保持畫面和戰鬥結果。 | 新版合批繪製怪物精靈。300 怪平均幀時間達標，DPR 2 的 P95 隨輪次波動。 | [5ae7638](https://github.com/sugky7302/ro-survivors/commit/5ae7638c8ac2040c57d5096d660a9d126f7a912a) | 已完成（合批繪製） |
+| 2026-12-08 | 範圍技能在詠唱開始時鎖定落點。提示、主要命中、持續區域和回音用同一點。 | 原作自身型魔法陣跟著玩家。新版固定在詠唱起點。 | [a993b23](https://github.com/sugky7302/ro-survivors/commit/a993b23f97a762dbc92b3a862b110cb0385201d8) | 已完成 |
+| 2026-12-08 | 把寵物的平常跟隨位置移得更遠。 | 新版廣場與戰鬥使用 80 世界單位的側後方停靠點。受地形阻擋時調整。 | [aa27330](https://github.com/sugky7302/ro-survivors/commit/aa2733074fcc8281f6ed7afdbba80a88d4afe842) | 已完成 |

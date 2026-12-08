@@ -105,3 +105,11 @@ export interface RunSummaryVm {
 ## 9. 未解問題
 
 - 當「升級三選一」或「稀有掉落揭曉」面板開啟時按 `Escape`，是否禁止疊開暫停選單，須核對 `main-B5fPZH1M.js` 的鍵盤優先權與 `my-ro-survivors` 的 `canOpenPanel()` 行為。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 暫停和結算視窗移除局內道具區塊。 | 原作含局內道具。新版在戰鬥 HUD 保留局內道具列。 | [c3d99e0](https://github.com/sugky7302/ro-survivors/commit/c3d99e0c4905eea5fcea51357ca092396fff0ae3) | 已完成 |
+| 2026-12-08 | 暫停和結算可查看已取得的戰利品。圖示用懸浮視窗顯示裝備、卡片、蛋與寶石詳情。 | 新版暫停也顯示當局戰利品。詳情採藍白樣式、品質色、鍵盤與觸控操作。 | [c3d99e0](https://github.com/sugky7302/ro-survivors/commit/c3d99e0c4905eea5fcea51357ca092396fff0ae3) | 已完成 |
+| 2026-12-08 | 遷移戰鬥 HUD、升級選單、暫停、結算及公告。 | 將戰鬥文字移到領域檔，維持五語系顯示。 | 待實作 | 待辦（K5） |

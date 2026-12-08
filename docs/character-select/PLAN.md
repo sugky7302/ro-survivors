@@ -81,3 +81,9 @@ interface ProfilePreference { portrait: 'poring' | 'drops' | 'poporing' }
 
 - 刪除角色時是否應額外清除已瀏覽關卡鍵，尚未確認原作本機行為。
 - 舊版名稱過濾詞庫是否完整移植，待確認。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-06 | 讓玩家手動匯入與匯出本機存檔，工具放在角色欄位上方。 | 單機版採原作相容的 JSON 封套，匯入前驗證並備份。 | [22964d4](https://github.com/sugky7302/ro-survivors/commit/22964d452f2865ed9668766c6e5777515403b588)、[7ae2f7f](https://github.com/sugky7302/ro-survivors/commit/7ae2f7f363dac42c4afa84c81d866417d3761a9b)、[f399f68](https://github.com/sugky7302/ro-survivors/commit/f399f688781f6c5d012cdb956b3a824f7d2382a2) | 已完成 |

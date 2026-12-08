@@ -103,3 +103,14 @@ interface MonsterState {
 
 - 各怪物的完整數值（HP、傷害、速度）未從 bundle 全量還原。
 - 精英／mini 的詞綴未確認。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-07 | 讓擴充怪物與擴充卡片可施加對應的異常狀態。 | 加入睡眠、詛咒、沉默、中毒、出血及石化規則和卡片效果。 | [e68e1c4](https://github.com/sugky7302/ro-survivors/commit/e68e1c450862c5dab3a6dc9a9fdd1be533ba12db)、[2fd14e9](https://github.com/sugky7302/ro-survivors/commit/2fd14e9a057294799d1b9d79da830e91fc2fa69f)、[bac642e](https://github.com/sugky7302/ro-survivors/commit/bac642e4144a303742318737e2d07a26f6310a86)、[45ad7c1](https://github.com/sugky7302/ro-survivors/commit/45ad7c18ba9535ca35665dc22a64624a1021a962) | 已完成（E3） |
+| 2026-12-08 | 讓死亡怪物以短暫物理飛行和碎片呈現。 | 原作無此物理效果。後續改為原地化光，取消打飛、翻滾和碎片。 | [c6731ca](https://github.com/sugky7302/ro-survivors/commit/c6731cab2a529a394142726c4876a68381f6a412)、[30eeeae](https://github.com/sugky7302/ro-survivors/commit/30eeeaeaefcbdd1aaf8f146b3be8bc7b41c01b8e) | 已被第 196 批取代 |
+| 2026-12-08 | 讓怪物在斜坡與高低差處完整站在地面。 | 沿用原作直立精靈和深度偏移。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7) | 已完成 |
+| 2026-12-08 | 補齊一般、擴充、頭目及召喚物在五個語系的名稱。加入翻譯檢查。 | 優先用原作詞彙。原作缺項補 RO 慣用名稱。 | [e95f739](https://github.com/sugky7302/ro-survivors/commit/e95f739ebd7a36a29e5e8eeba16ce51fb74cc918)、[1a64d85](https://github.com/sugky7302/ro-survivors/commit/1a64d8529d02bd7c64bac8feabf5b72de6f5a231) | 已完成 |
+| 2026-12-08 | 選關的頭目、怪物與副標使用對應譯名。頭目分類翻譯，時間顯示如 2:30。 | 沿用原作翻譯，繁中顯示「小頭目」與「首領」。 | [1a64d85](https://github.com/sugky7302/ro-survivors/commit/1a64d8529d02bd7c64bac8feabf5b72de6f5a231) | 已完成 |
+| 2026-12-08 | 一般怪物和頭目死亡時原地漸亮化光，接著淡出。 | 新版取代死亡飛行與碎片。一般 620 毫秒、頭目 760 毫秒。 | [30eeeae](https://github.com/sugky7302/ro-survivors/commit/30eeeaeaefcbdd1aaf8f146b3be8bc7b41c01b8e) | 已完成 |

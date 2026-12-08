@@ -162,3 +162,13 @@ export interface ManifestCardMeta {
 
 - 紙娃娃圖層在 8 個方向的 Z-order 與頭部錨點偏移（`ext`/`anchor`）是否與 `my-ro-survivors/src/shared/lib/sprite-assets/sprite-composition.ts` 完全相符，須針對 2026-12-02 build 的 29 種職業身體逐一比對。
 - 若重構版同時使用 PixiJS v8 與 Three.js，精靈貼圖快取要共用 `HTMLCanvasElement` 還是分別持有 Pixi `Texture` 與 Three `CanvasTexture`，須與 `engine` 模組共同拍板。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 修正角色腳部裁切、走路懸空和紙娃娃對齊。 | 依原作半格地形高度、直立精靈和部件深度。 | [123f600](https://github.com/sugky7302/ro-survivors/commit/123f6004a51629885eb70a60d330649ed693953a) | 已完成 |
+| 2026-12-08 | 補齊法師一轉的施放特效和實際命中音效。 | 依原作加入雷擊術、雷爆術、火箭術、冰箭術、心靈爆破、火焰之壁及靈魂攻擊的特效。 | [123f600](https://github.com/sugky7302/ro-survivors/commit/123f6004a51629885eb70a60d330649ed693953a) | 已完成 |
+| 2026-12-08 | 修正冰箭術和火箭術落下貼圖太大、歪斜的問題。 | 依原作落下高度、朝向、大小與錨點。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7) | 已完成 |
+| 2026-12-08 | 補上聖靈召喚及同類投射物的命中特效和命中聲。 | 依原作補上命中分支。 | [725c79d](https://github.com/sugky7302/ro-survivors/commit/725c79d6046ae32e35fb6e37c28ab2644193d7ad) | 已完成 |
+| 2026-12-08 | 補上火狩環繞火球、灼燒命中特效及音效。 | 依原作用 fx_sight 火球與灼燒素材。 | [e5d4626](https://github.com/sugky7302/ro-survivors/commit/e5d46267d98679500e7459fdd354e6eff443d9f9) | 已完成 |

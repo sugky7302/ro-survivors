@@ -1,5 +1,7 @@
 # RO Survivors 功能清單（單機版重構用）
 
+[使用者需求總表](USER-REQUESTS.md)
+
 本清單合併三份盤點結果。原始盤點放在 `docs/_inventory/raw/`：
 
 - `t26-ui.md`：介面流程與外圍系統（Codex）
@@ -127,3 +129,14 @@
 
 - 數值公式、怪物 AI、技能曲線只確認了存在，沒有還原細節。撰寫各功能的 PLAN.md 時，要再針對該功能深入分析 bundle。
 - 部分行號與縮寫識別名稱（例如 `bP`、`Zc()`）只對這個 build 有效。
+
+## 跨功能的使用者決定
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-06 | 從零建立 Angular 單機版，舊專案只供參考。 | 原作使用 Vite。新版採 Angular 和 FSD。 | [5933b0c](https://github.com/sugky7302/ro-survivors/commit/5933b0cde0c1cbca985e76f61fa8588d8bf554fa) | 已完成 |
+| 2026-12-06 | 為每個功能建立一份 PLAN.md。 | 新版以功能文件追蹤規格與驗收。 | [7025882](https://github.com/sugky7302/ro-survivors/commit/70258823941df1079222404a44a09a8b4294288e) | 已完成 |
+| 2026-12-06 | 單機版移除線上帳號、帳號同步、分流、聊天、好友、組隊、交易、信箱、組隊擲骰與伺服器遙測。 | 新版以本機進度為資料來源，省略原作依賴伺服器的功能。 | [eaa67bf](https://github.com/sugky7302/ro-survivors/commit/eaa67bfea2279cb79eac36eb2363744632fa5d9a)、[671de63](https://github.com/sugky7302/ro-survivors/commit/671de631f3a678a1fa5dccacc5b929632019c39c)、[9b7fd61](https://github.com/sugky7302/ro-survivors/commit/9b7fd61e6e206d80a1df56e9846a80c500896231) | 已完成 |
+| 2026-12-08 | 列舉改用常數物件加推導型別。加入 JobId，檢查 SkillType、SkillTag 與適用位置。 | 屬於新版架構選擇。保留存檔、字串值及既有行為。 | [8d7cc15](https://github.com/sugky7302/ro-survivors/commit/8d7cc15443227ed471afd06c886400eafb7c2320) | 已完成 |
+| 2026-12-08 | 每批補丁同步更新功能 PLAN 的決定表及全域需求索引。 | 新版文件規則。每筆需求須可追到狀態與提交。 | 待實作 | 進行中（第 223 批，建立索引） |
+| 2026-12-08 | 保留玩家的 `127.0.0.1:4300` 試玩服務。驗收另用連接埠，結束只停止本批啟動的程序。 | 新版協作驗收流程。 | 無獨立提交 | 已確認（持續適用） |

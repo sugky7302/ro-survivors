@@ -91,3 +91,13 @@ interface SavePreview {
 
 - 原作驗證未明示動態進度鍵是否必須對應本檔角色 ID。跨欄位加嚴前需比對既有存檔。
 - 瀏覽器封鎖自動下載時，需驗證備份連結的操作方式。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-06 | 讓玩家手動匯入與匯出本機存檔，工具放在角色欄位上方。 | 單機版採原作相容的 JSON 封套，匯入前驗證並備份。 | [22964d4](https://github.com/sugky7302/ro-survivors/commit/22964d452f2865ed9668766c6e5777515403b588)、[7ae2f7f](https://github.com/sugky7302/ro-survivors/commit/7ae2f7f363dac42c4afa84c81d866417d3761a9b)、[f399f68](https://github.com/sugky7302/ro-survivors/commit/f399f688781f6c5d012cdb956b3a824f7d2382a2) | 已完成 |
+| 2026-12-08 | 匯出前預覽角色、職業、等級和各部位裝備。 | 依原作 1.2.0 的本機存檔預覽。 | [e586a3f](https://github.com/sugky7302/ro-survivors/commit/e586a3f410a34a49efa3b10502521788eafd2b61) | 已完成（U11） |
+| 2026-12-08 | 選擇資料夾後自動備份 JSON。保留最新檔及最近七天的每日檔，可用既有匯入還原。 | 新增同格式自動備份、寫入排程與重新授權。 | [663ef1a](https://github.com/sugky7302/ro-survivors/commit/663ef1a061b449f8491e162aa892828b3477a93e) | 已完成 |
+| 2026-12-08 | 城堡二轉後正常取得職業經驗並升級。遷移舊轉職存檔並保留一轉進度。 | 依原作二轉欄位與 Job Lv 上限。舊格式在讀取時轉換。 | [42e8638](https://github.com/sugky7302/ro-survivors/commit/42e8638fe141cd1cc2e91d960d0d962dd593c1c0) | 已完成 |
+| 2026-12-08 | 保留舊裝備與存檔。新欄位能續玩，原作 v1 匯出採相容投影。 | 新版保存規則版本、候選與保底。原作匯出依 v1 欄位限制處理新制內容。 | [3f76064](https://github.com/sugky7302/ro-survivors/commit/3f76064f944a4ba2477a659e0c8ed9d5f764ef2b) | 已完成第一階段；待辦（完整相容投影） |

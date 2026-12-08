@@ -90,7 +90,14 @@ interface LoadingState { label: string; progress?: number }
 
 ## 10. 使用者決定與偏離原作
 
-| 日期 | 需求 | 和原作差異 | 狀態 |
-| --- | --- | --- | --- |
-| 2026-12-08 | 品質顏色改用使用者指定的兩套色票：淺色色票用在淺底面板（#f0f3fa），深色色票用在深底面板、掉落揭示與 3D 光柱（#151c2d）。卡片與標籤的邊框取階級色 30%，底色取 12%。 | 原作使用魔獸世界的品質色（#9D9D9D、#FFFFFF、#1EFF00 等），而且直接以實色當邊框。 | 已完成 |
-| 2026-12-08 | 品質標籤壓在卡片邊緣時，底色混入面板底色，不使用透明底，避免文字落在深色戰鬥場景上看不見。 | 使用者範例使用透明底；這是落地時的必要調整。 | 已完成 |
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 技能圖示提供藍白說明視窗。支援滑鼠、鍵盤和 Escape。 | 沿用原作的技能提示內容，並共用定位與鍵盤操作。 | [893e07e](https://github.com/sugky7302/ro-survivors/commit/893e07ee66d3ed5f1a3ec594e6656f54fd3246e9) | 已完成 |
+| 2026-12-08 | 按鈕、頁籤、開關和卡片使用登入畫面的同一聲 tick。 | 沿用原作合成音，套用到共用互動元件。戰鬥技能列和觸控操作區保持靜音。 | [3015a6d](https://github.com/sugky7302/ro-survivors/commit/3015a6d8a2fb98e144efd778324a718dac16d8d0)、[893e07e](https://github.com/sugky7302/ro-survivors/commit/893e07ee66d3ed5f1a3ec594e6656f54fd3246e9) | 已完成 |
+| 2026-12-08 | 移除已選頁籤和按鈕滑過時的重複高亮、外框與文字重影。 | 調整共用選中與滑過狀態。鍵盤仍可辨識焦點。 | [893e07e](https://github.com/sugky7302/ro-survivors/commit/893e07ee66d3ed5f1a3ec594e6656f54fd3246e9) | 已完成 |
+| 2026-12-08 | 怪物資料改成圖示旁的懸浮視窗，包含能力、弱點與掉落。 | 原作有懸浮視窗。新版加入鍵盤和觸控操作，移除下方詳細區。 | [1a64d85](https://github.com/sugky7302/ro-survivors/commit/1a64d8529d02bd7c64bac8feabf5b72de6f5a231) | 已完成 |
+| 2026-12-08 | 暫停和結算可查看已取得的戰利品。圖示用懸浮視窗顯示裝備、卡片、蛋與寶石詳情。 | 新版暫停也顯示當局戰利品。詳情採藍白樣式、品質色、鍵盤與觸控操作。 | [c3d99e0](https://github.com/sugky7302/ro-survivors/commit/c3d99e0c4905eea5fcea51357ca092396fff0ae3) | 已完成 |
+| 2026-12-08 | 使用指定的初版八階品質色票，統一掉落光柱、選卡外框、標籤與提示名稱。 | 依序採粗糙 #9D9D9D、普通 #FFFFFF、優秀 #1EFF00、稀有 #0070DD、史詩 #A335EE、傳說 #FF8000、神兵 #E6CC80、傳家寶 #00CCFF。淺底維持文字對比。 | [8722be0](https://github.com/sugky7302/ro-survivors/commit/8722be08358145fe86dd59ff8227723811a736d4)、[be8b17b](https://github.com/sugky7302/ro-survivors/commit/be8b17b4ca3714e8bc267933fb2c4632055d2c5c) | 已由雙色票取代 |
+| 2026-12-08 | 讓局內道具、增益及寶箱卡提供說明。顯示名稱、品質、類型、數值、時間、層數和冷卻。 | 新版共用藍白提示。支援滑鼠、鍵盤及觸控，提示限制在視窗內。 | [3ddd4ec](https://github.com/sugky7302/ro-survivors/commit/3ddd4ec847286eea0fc90d34d3b1766f6edc3fba) | 已完成 |
+| 2026-12-08 | 品質顏色改用使用者指定的兩套色票：淺色色票用在淺底面板（#f0f3fa），深色色票用在深底面板、掉落揭示與 3D 光柱（#151c2d）。卡片與標籤的邊框取階級色 30%，底色取 12%。 | 原作使用魔獸世界的品質色（#9D9D9D、#FFFFFF、#1EFF00 等），而且直接以實色當邊框。 | [be8b17b](https://github.com/sugky7302/ro-survivors/commit/be8b17b4ca3714e8bc267933fb2c4632055d2c5c) | 已完成 |
+| 2026-12-08 | 品質標籤壓在卡片邊緣時，底色混入面板底色，不使用透明底，避免文字落在深色戰鬥場景上看不見。 | 使用者範例使用透明底；這是落地時的必要調整。 | [be8b17b](https://github.com/sugky7302/ro-survivors/commit/be8b17b4ca3714e8bc267933fb2c4632055d2c5c) | 已完成 |

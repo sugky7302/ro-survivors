@@ -130,3 +130,17 @@ export interface StageUnlockStatus {
 
 - 使用者是否要嚴格以 Build `7e733d390` 的 12 張單周目關卡（含 `goblin_camp`/`goblin_throne`/`louyang`）取代 `my-ro-survivors` 的「9 關 + 聖誕/元宵 × 1~6 周目」，須在實作前確認。
 - `pyramid`（GS 1200）在 Build `7e733d390` 是否為即將推出占位關卡，以及擴充職業 `ox(job)` 特殊條件須進一步核對 `main-B5fPZH1M.js`。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-07 | 依台灣 RO 官網「版本介紹」製作關卡。第一批包括夢羅克金字塔、普隆德拉迷宮、獸人村與玩具工廠。 | 新增 E6 關卡。E6 金字塔後續改由 1.2.0 原生金字塔提供。 | [8e1fd4e](https://github.com/sugky7302/ro-survivors/commit/8e1fd4e76f43ca42136d8c9c36a9c806f243064f)、[8f661f8](https://github.com/sugky7302/ro-survivors/commit/8f661f8745e32aee4605a810d15b21110a4314b7)、[dc4e028](https://github.com/sugky7302/ro-survivors/commit/dc4e0283f74a12bf762695cf413f4fb75be67ca7)、[39633db](https://github.com/sugky7302/ro-survivors/commit/39633db4f978d3e8abed0835a96597478f116b59)、[f2263eb](https://github.com/sugky7302/ro-survivors/commit/f2263eb1e2394fc9a845e2306ab6b86d06e6e5df)、[339eab9](https://github.com/sugky7302/ro-survivors/commit/339eab9180ffb72474f262da03abd60ac0f00fcc) | 已完成（首批） |
+| 2026-12-08 | 使用原生夢羅克金字塔。擊敗哥布林之王且裝備分數達 370 後開放。 | 原生金字塔取代 E6 版本，並移出擴充開關。 | [339eab9](https://github.com/sugky7302/ro-survivors/commit/339eab9180ffb72474f262da03abd60ac0f00fcc) | 已完成（U1） |
+| 2026-12-08 | 提高後期關卡二轉職業經驗上限。 | 依原作 1.2.0 的門檻。 | [629e9bb](https://github.com/sugky7302/ro-survivors/commit/629e9bb6a9035789715ac9d95234efac3a8a6af5) | 已完成（U6） |
+| 2026-12-08 | 補齊單機關卡與元宵節獎勵，依進度解鎖，沿用原作存檔鍵。 | 依原作 1.2.0 補齊缺少的掉落、活動獎勵和解鎖條件。 | [aaae1c9](https://github.com/sugky7302/ro-survivors/commit/aaae1c94829f9b39c8315dfdc22b78fabff37303) | 已完成（U12） |
+| 2026-12-08 | 補齊一般、擴充、頭目及召喚物在五個語系的名稱。加入翻譯檢查。 | 優先用原作詞彙。原作缺項補 RO 慣用名稱。 | [e95f739](https://github.com/sugky7302/ro-survivors/commit/e95f739ebd7a36a29e5e8eeba16ce51fb74cc918)、[1a64d85](https://github.com/sugky7302/ro-survivors/commit/1a64d8529d02bd7c64bac8feabf5b72de6f5a231) | 已完成 |
+| 2026-12-08 | 按「出發」後才開啟難度選單。記住上次設定，取消可回到選關。 | 原作在選關內嵌難度滑桿。新版改為獨立視窗。 | [e95f739](https://github.com/sugky7302/ro-survivors/commit/e95f739ebd7a36a29e5e8eeba16ce51fb74cc918) | 已完成 |
+| 2026-12-08 | 選關的頭目、怪物與副標使用對應譯名。頭目分類翻譯，時間顯示如 2:30。 | 沿用原作翻譯，繁中顯示「小頭目」與「首領」。 | [1a64d85](https://github.com/sugky7302/ro-survivors/commit/1a64d8529d02bd7c64bac8feabf5b72de6f5a231) | 已完成 |
+| 2026-12-08 | 怪物資料改成圖示旁的懸浮視窗，包含能力、弱點與掉落。 | 原作有懸浮視窗。新版加入鍵盤和觸控操作，移除下方詳細區。 | [1a64d85](https://github.com/sugky7302/ro-survivors/commit/1a64d8529d02bd7c64bac8feabf5b72de6f5a231) | 已完成 |
+| 2026-12-08 | 遷移選關、百科、成就、節慶與無盡之塔。 | 將相關介面文字移到領域檔，維持五語系顯示。 | 待實作 | 待辦（K6） |

@@ -48,3 +48,18 @@
 - 每一項移植都有對應測試，完整測試全部通過。
 - 金字塔加入完整遊玩驗收：進入關卡、地圖正確顯示、頭目依時間出現、擊敗 MVP 後結算。
 - 擴充內容關閉時，選關畫面和原作 1.2.0 相同。
+
+## 7. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 同步原作 1.2.0 的單機更新。 | 依 U1 至 U12 移植單機玩法。南門多人城鎮、聊天與發布流程不納入單機版。 | [37f067c](https://github.com/sugky7302/ro-survivors/commit/37f067c649c86f95842a9349550bb03cf815d0ff)、[5a246b9](https://github.com/sugky7302/ro-survivors/commit/5a246b936d07f43e88dc4b20d6c4ab62a8aec27e) | 已完成（同步範圍） |
+| 2026-12-08 | 使用原生夢羅克金字塔。擊敗哥布林之王且裝備分數達 370 後開放。 | 原生金字塔取代 E6 版本，並移出擴充開關。 | [339eab9](https://github.com/sugky7302/ro-survivors/commit/339eab9180ffb72474f262da03abd60ac0f00fcc) | 已完成（U1） |
+| 2026-12-08 | 同步金字塔的牆面阻擋與續玩資料。 | 依原作阻擋隔牆近戰、位移與斜角。保存地面資源、詠唱、圖騰、頭目和倒數狀態。 | [0b5d0e9](https://github.com/sugky7302/ro-survivors/commit/0b5d0e91ff3a05a84216271092438460ecde0809) | 已完成（U2、U3） |
+| 2026-12-08 | 同步金字塔強化頭目招式、跆拳踢技與二轉傷害平衡。 | 依原作 1.2.0 的招式與數值。 | [eedc43b](https://github.com/sugky7302/ro-survivors/commit/eedc43b3afa3e35401147bff80c3076622c524d9) | 已完成（U4、U5） |
+| 2026-12-08 | 提高後期關卡二轉職業經驗上限。 | 依原作 1.2.0 的門檻。 | [629e9bb](https://github.com/sugky7302/ro-survivors/commit/629e9bb6a9035789715ac9d95234efac3a8a6af5) | 已完成（U6） |
+| 2026-12-08 | 提供 1／2／3 倍速、略過展示、自動選卡和自動寶箱。倍速維持相同掉落率。 | 依 1.2.0 單機戰鬥操作。新版以多個 60 Hz 固定步推進倍速。 | [b908a65](https://github.com/sugky7302/ro-survivors/commit/b908a65829ef7c9f36361a637dbab8305deb7800) | 已完成（U7、U9） |
+| 2026-12-08 | 同步騎士和十字軍騎乘分支的天賦列需求。 | 依原作 1.2.0 降低對應列門檻。 | [db78201](https://github.com/sugky7302/ro-survivors/commit/db78201e3edc03571cdb56d7d2549b48ff97360b) | 已完成（U8） |
+| 2026-12-08 | 標題顯示 1.2.0 今日更新、完整公告入口和版本已讀狀態。 | 公告沿用原作單機資訊，省略多人聊天。 | [e586a3f](https://github.com/sugky7302/ro-survivors/commit/e586a3f410a34a49efa3b10502521788eafd2b61) | 已完成（U10） |
+| 2026-12-08 | 匯出前預覽角色、職業、等級和各部位裝備。 | 依原作 1.2.0 的本機存檔預覽。 | [e586a3f](https://github.com/sugky7302/ro-survivors/commit/e586a3f410a34a49efa3b10502521788eafd2b61) | 已完成（U11） |
+| 2026-12-08 | 補齊單機關卡與元宵節獎勵，依進度解鎖，沿用原作存檔鍵。 | 依原作 1.2.0 補齊缺少的掉落、活動獎勵和解鎖條件。 | [aaae1c9](https://github.com/sugky7302/ro-survivors/commit/aaae1c94829f9b39c8315dfdc22b78fabff37303) | 已完成（U12） |

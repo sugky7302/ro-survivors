@@ -65,3 +65,15 @@
 ## 5. 時機
 
 目前的第 167 到 169 批（金字塔、升級選單、人物動畫與技能特效）會修改資料檔。這些批次完成後才開始 D0，以免互相衝突。
+
+## 6. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 技能、怪物、道具等資料只保存穩定的翻譯 key。 | 依資料 ID 組合多層 key，與靜態 JSON 遷移一起執行。 | 待實作 | 待辦（K7、D2～D8） |
+| 2026-12-08 | 靜態資料改用 slice 下的 `*.data.json`，以靜態 import 讀取。原作來源寫入 `$source`。 | 新版將資料與規則分開。語系文字另存領域檔。 | [01724d3](https://github.com/sugky7302/ro-survivors/commit/01724d33f57c12a85b366cb83402e53d39bf1a70)、[eec7c10](https://github.com/sugky7302/ro-survivors/commit/eec7c10620138a87bc0ac30e8e272af1fb673778)、[e7431e2](https://github.com/sugky7302/ro-survivors/commit/e7431e203b3170967ca61f7e7149a625c8b832c5)（規格） | 已完成規格；待辦（D0、D2～D8） |
+| 2026-12-08 | 以 zod schema 驗證各類資料並產生 TypeScript 型別與 JSON Schema。 | 新版以同一份 schema 為來源。測試和建置驗證資料。 | [1c31c47](https://github.com/sugky7302/ro-survivors/commit/1c31c47dcb6eb813680c509247c83e85c4469efa)（規格） | 已完成規格；待辦（D0） |
+| 2026-12-08 | 靜態資料遷移共用語言 key 載入與驗證機制。 | D1 由 K0、K1 提供。同一套目錄供介面和資料使用。 | [259a21d](https://github.com/sugky7302/ro-survivors/commit/259a21de8288909cb123d9aa9e200bb522bd46a5) | 已完成（D1） |
+| 2026-12-08 | 以靜態 JSON 遷移怪物、技能、天賦、職業、關卡、波次、難度及無盡之塔。 | 依 slice 分批驗證資料和五語系顯示。 | 待實作 | 待辦（D2～D5） |
+| 2026-12-08 | 以靜態 JSON 遷移道具、卡片、珠寶、裝備、寵物、外觀、成就及戰鬥表格。 | 在資料檔保留穩定 ID 與來源欄位。 | 待實作 | 待辦（D6、D7） |
+| 2026-12-08 | 把更新紀錄及其餘語系文字移入 public/locales/。 | 這一階段與翻譯 key 遷移合併執行。 | 待實作 | 待辦（D8、K7、K8） |

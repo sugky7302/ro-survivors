@@ -209,3 +209,15 @@ roidv 的屬性表、異常狀態、寵物與料理頁面由 JavaScript 載入�
 - [ ] 每個階段的每條規則都有測試，資料附來源。
 - [ ] 擴充內容的文字在 4 種語言都有顯示，語系檢查通過。
 - [ ] 擴充模式下，選關介面顯示屬性等級。
+
+## 7. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-07 | 參考天野幻境，增加怪物種族、屬性、體型和相應的戰鬥內容。 | 擴充模式採 RO 資料與倍率。原作模式保留原規則。 | [ab21cd6](https://github.com/sugky7302/ro-survivors/commit/ab21cd6a578d3884f1b536a142381d2264a6bd31)、[72a8825](https://github.com/sugky7302/ro-survivors/commit/72a8825f2adde578faba3374f2ed7764f4e41f93)、[4c7cae9](https://github.com/sugky7302/ro-survivors/commit/4c7cae997d3070bbb8584a32dd6d5be79efd6dcd) | 已完成（E1） |
+| 2026-12-07 | 加入依種族、屬性與體型生效的卡片。沿用已有的卡圖。 | 新增六張擴充卡片及攻防效果。 | [66f3002](https://github.com/sugky7302/ro-survivors/commit/66f30025ed8277f0528bf4cd1e8b1fa185e46f6e)、[02ac813](https://github.com/sugky7302/ro-survivors/commit/02ac813bfc3a9ffce4a19125228542f01cf08831)、[4c7cae9](https://github.com/sugky7302/ro-survivors/commit/4c7cae997d3070bbb8584a32dd6d5be79efd6dcd) | 已完成（E2） |
+| 2026-12-07 | 提供獨立的擴充內容開關。 | 開啟後加入擴充內容。關閉時沿用原作內容與數值。 | [eeeaa33](https://github.com/sugky7302/ro-survivors/commit/eeeaa336ff7f365f4968412e8587c243b1f08a35)、[4c7cae9](https://github.com/sugky7302/ro-survivors/commit/4c7cae997d3070bbb8584a32dd6d5be79efd6dcd) | 已完成 |
+| 2026-12-07 | 讓擴充怪物與擴充卡片可施加對應的異常狀態。 | 加入睡眠、詛咒、沉默、中毒、出血及石化規則和卡片效果。 | [e68e1c4](https://github.com/sugky7302/ro-survivors/commit/e68e1c450862c5dab3a6dc9a9fdd1be533ba12db)、[2fd14e9](https://github.com/sugky7302/ro-survivors/commit/2fd14e9a057294799d1b9d79da830e91fc2fa69f)、[bac642e](https://github.com/sugky7302/ro-survivors/commit/bac642e4144a303742318737e2d07a26f6310a86)、[45ad7c1](https://github.com/sugky7302/ro-survivors/commit/45ad7c18ba9535ca35665dc22a64624a1021a962) | 已完成（E3） |
+| 2026-12-07 | 增加五種擴充料理及消耗品，放入既有寶箱槽位。 | 加上麻糬、敏捷卷軸、萬能藥膳、龍息燉鍋及天地樹果釀。 | [45ad7c1](https://github.com/sugky7302/ro-survivors/commit/45ad7c18ba9535ca35665dc22a64624a1021a962) | 已完成（E4） |
+| 2026-12-07 | 依台灣 RO 官網「版本介紹」製作關卡。第一批包括夢羅克金字塔、普隆德拉迷宮、獸人村與玩具工廠。 | 新增 E6 關卡。E6 金字塔後續改由 1.2.0 原生金字塔提供。 | [8e1fd4e](https://github.com/sugky7302/ro-survivors/commit/8e1fd4e76f43ca42136d8c9c36a9c806f243064f)、[8f661f8](https://github.com/sugky7302/ro-survivors/commit/8f661f8745e32aee4605a810d15b21110a4314b7)、[dc4e028](https://github.com/sugky7302/ro-survivors/commit/dc4e0283f74a12bf762695cf413f4fb75be67ca7)、[39633db](https://github.com/sugky7302/ro-survivors/commit/39633db4f978d3e8abed0835a96597478f116b59)、[f2263eb](https://github.com/sugky7302/ro-survivors/commit/f2263eb1e2394fc9a845e2306ab6b86d06e6e5df)、[339eab9](https://github.com/sugky7302/ro-survivors/commit/339eab9180ffb72474f262da03abd60ac0f00fcc) | 已完成（首批） |
+| 2026-12-07 | 補齊擴充頭目的掉落預覽，以及冰暴騎士和卡崙的卡片與冰凍效果。 | 新增擴充頭目及其 RO 掉落和效果。 | [f6ca2ea](https://github.com/sugky7302/ro-survivors/commit/f6ca2eaf25c35c2f92caa68c8f72c82acb26b40f)、[842e078](https://github.com/sugky7302/ro-survivors/commit/842e078308888e6881821e5159a7f4ff6962a7f4)、[d5c4ffe](https://github.com/sugky7302/ro-survivors/commit/d5c4ffe4b13840a90bc3baa785670959abc05124) | 已完成 |

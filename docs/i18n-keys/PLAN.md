@@ -111,6 +111,15 @@ key `pet.training.title` 放在 `public/locales/zh-tw/pet.json`，檔內省略�
 
 ## 使用者決定與偏離原作
 
-| 日期 | 需求 | 和原作差異 | 狀態 |
-|---|---|---|---|
-| 2026-12-08 | 第 221 批以多層 key 遷移角色視窗、素質、天賦及配裝預設。五語系的顯示文字與無障礙名稱維持遷移前結果。 | 以領域 JSON 與穩定 ID 查找文字。資料的數值、流程及靜態 TypeScript 資料結構沿用現行版本。 | K4 已完成。五語系的字典與瀏覽器快照比對通過。 |
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 程式使用穩定的語言 key。五語系依領域存入 `public/locales/<語系>/<領域>.json`。繁體中文作為預設和後備。 | 原作以西班牙文原文當 key。新版使用多層 JSON、領域載入及繁中後備。 | [37379a2](https://github.com/sugky7302/ro-survivors/commit/37379a2cfedb47dc50302b15f6250b86cac01723)、[eec7c10](https://github.com/sugky7302/ro-survivors/commit/eec7c10620138a87bc0ac30e8e272af1fb673778)、[259a21d](https://github.com/sugky7302/ro-survivors/commit/259a21de8288909cb123d9aa9e200bb522bd46a5) | 已完成基礎（K0、K1） |
+| 2026-12-08 | 外層介面使用語言 key，維持原有五語系文字。 | 把標題、設定與共用介面文字移至領域檔。 | [723128a](https://github.com/sugky7302/ro-survivors/commit/723128a8724ad4c5706f09c63814dbf1664e9cde) | 已完成（K2） |
+| 2026-12-08 | 廣場與 NPC 使用語言 key，維持原有五語系文字。 | 把廣場、商店、寵物管理員、鐵匠與珠寶匠遷移至領域檔。 | [7e8b0d0](https://github.com/sugky7302/ro-survivors/commit/7e8b0d0cacb94b6cf0add5016040d86eb3bb868f) | 已完成（K3） |
+| 2026-12-08 | 第 221 批以多層 key 遷移角色視窗、素質、天賦及配裝預設。五語系的顯示文字與無障礙名稱維持遷移前結果。 | 以領域 JSON 與穩定 ID 查找文字。資料的數值、流程及靜態 TypeScript 資料結構沿用現行版本。 | [476c0e5](https://github.com/sugky7302/ro-survivors/commit/476c0e57db102a2113f60dbacee61a51542c989f) | 已完成（K4、第 221 批） |
+| 2026-12-08 | 遷移戰鬥 HUD、升級選單、暫停、結算及公告。 | 將戰鬥文字移到領域檔，維持五語系顯示。 | 待實作 | 待辦（K5） |
+| 2026-12-08 | 遷移選關、百科、成就、節慶與無盡之塔。 | 將相關介面文字移到領域檔，維持五語系顯示。 | 待實作 | 待辦（K6） |
+| 2026-12-08 | 技能、怪物、道具等資料只保存穩定的翻譯 key。 | 依資料 ID 組合多層 key，與靜態 JSON 遷移一起執行。 | 待實作 | 待辦（K7、D2～D8） |
+| 2026-12-08 | 完成遷移後移除舊原文 key、TS 字典及相容層。 | 新版檢查拒絕不合格式的 key。 | 待實作 | 待辦（K8） |
+| 2026-12-08 | 靜態資料遷移共用語言 key 載入與驗證機制。 | D1 由 K0、K1 提供。同一套目錄供介面和資料使用。 | [259a21d](https://github.com/sugky7302/ro-survivors/commit/259a21de8288909cb123d9aa9e200bb522bd46a5) | 已完成（D1） |
+| 2026-12-08 | 先為每個語系使用一份 `translate.json` 並採多層 key。 | 原作使用內建字典。設計後續改成按領域分檔。 | [37379a2](https://github.com/sugky7302/ro-survivors/commit/37379a2cfedb47dc50302b15f6250b86cac01723)、[eec7c10](https://github.com/sugky7302/ro-survivors/commit/eec7c10620138a87bc0ac30e8e272af1fb673778) | 已被領域分檔取代 |

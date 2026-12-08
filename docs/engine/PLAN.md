@@ -96,3 +96,11 @@ interface TickState {
 
 - 固定步進的實際步長（`targetFPMS`）未從 bundle 還原。
 - `fxQuality`/`resolution` 的具體解析度倍率未確認。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 戰鬥邏輯固定每秒 60 步，畫面在相鄰步之間插值。 | 取代新版的 30 Hz 步進。畫面可在高更新率螢幕平順更新。 | [669c921](https://github.com/sugky7302/ro-survivors/commit/669c92141f56e0df4e8e1c098b90328332a088bd) | 已完成 |
+| 2026-12-08 | 地形與精靈畫好才顯示場景。轉場避免閃綠畫面。 | 沿用原作藍色載入背景。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7) | 已完成 |
+| 2026-12-08 | 改善後期滿怪時的繪製流暢度，保持畫面和戰鬥結果。 | 新版合批繪製怪物精靈。300 怪平均幀時間達標，DPR 2 的 P95 隨輪次波動。 | [5ae7638](https://github.com/sugky7302/ro-survivors/commit/5ae7638c8ac2040c57d5096d660a9d126f7a912a) | 已完成（合批繪製） |

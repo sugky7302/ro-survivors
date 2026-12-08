@@ -80,3 +80,11 @@ interface LocalePreference { lang: Locale }
 
 - 部分遊戲專有名詞的翻譯覆蓋率尚未逐條核對。
 - 英文日期及數字格式是否保留原作各介面的差異，待確認。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 補齊一般、擴充、頭目及召喚物在五個語系的名稱。加入翻譯檢查。 | 優先用原作詞彙。原作缺項補 RO 慣用名稱。 | [e95f739](https://github.com/sugky7302/ro-survivors/commit/e95f739ebd7a36a29e5e8eeba16ce51fb74cc918)、[1a64d85](https://github.com/sugky7302/ro-survivors/commit/1a64d8529d02bd7c64bac8feabf5b72de6f5a231) | 已完成 |
+| 2026-12-08 | 用玩家易懂的話解釋寵物技能。五個語系都要有名稱、效果、價格和退階條件。 | 新版使用相對比例，並列出必須先退階的技能。 | [58eacb7](https://github.com/sugky7302/ro-survivors/commit/58eacb7c58cb61ea6e5f2f4a7541535c37cf40d4)、[259a21d](https://github.com/sugky7302/ro-survivors/commit/259a21de8288909cb123d9aa9e200bb522bd46a5) | 已完成 |
+| 2026-12-08 | 程式使用穩定的語言 key。五語系依領域存入 `public/locales/<語系>/<領域>.json`。繁體中文作為預設和後備。 | 原作以西班牙文原文當 key。新版使用多層 JSON、領域載入及繁中後備。 | [37379a2](https://github.com/sugky7302/ro-survivors/commit/37379a2cfedb47dc50302b15f6250b86cac01723)、[eec7c10](https://github.com/sugky7302/ro-survivors/commit/eec7c10620138a87bc0ac30e8e272af1fb673778)、[259a21d](https://github.com/sugky7302/ro-survivors/commit/259a21de8288909cb123d9aa9e200bb522bd46a5) | 已完成基礎（K0、K1） |
