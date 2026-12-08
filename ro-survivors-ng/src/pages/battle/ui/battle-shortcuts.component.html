@@ -1,0 +1,27 @@
+<div id="battle-controls" role="group" [attr.aria-label]="'Opciones de combate' | translate">
+  <button type="button" data-battle-control="speed" [class.active]="speed() > 1"
+    [disabled]="disabled()" [title]="'Cambiar 1× → 2× → 3× → 1×' | translate" (click)="speedChanged.emit()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 9 7-9 7Zm9 0 9 7-9 7"/></svg>
+    <span>{{ 'Velocidad {n}×' | translate: { n: speed() } }}</span>
+  </button>
+  <div class="battle-auto-controls" role="group" aria-labelledby="battle-auto-title">
+    <div id="battle-auto-title">{{ 'Auto' | translate }}</div>
+    @for (row of rows; track row.id) {
+      <button type="button" [attr.data-battle-control]="row.id" [class.active]="toggles()[row.id]"
+        [attr.aria-pressed]="toggles()[row.id]" [disabled]="disabled()" [title]="row.hint | translate"
+        (click)="toggled.emit(row.id)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          @switch (row.id) {
+            @case ('compact') { <path d="m12 3 6 7-6 7-6-7ZM5 21h14M3 14l2 3m16-3-2 3"/> }
+            @case ('autoPick') { <rect x="8" y="3" width="12" height="17" rx="2"/><path d="M4 7v13a2 2 0 0 0 2 2m5-10 2 2 4-4"/> }
+            @case ('autoChest') { <path d="M3 11h18v9H3Zm0 0V8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v3M8 3v8m8-8v8"/><rect x="10" y="10" width="4" height="5" rx="1"/> }
+          }
+        </svg>
+        <span>{{ row.label | translate }}</span>
+        @if (toggles()[row.id]) {
+          <svg class="battle-control-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+        }
+      </button>
+    }
+  </div>
+</div>

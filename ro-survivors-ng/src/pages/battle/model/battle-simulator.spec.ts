@@ -7,7 +7,8 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { decodeRunSnapshot, encodeRunSnapshot, isRunSnapshotV1 } from '@entities/run-session';
 
 import { createBattleSimulator } from './battle-simulator';
-import type { BattleInitConfig, BattleSimulator } from './battle-state';
+import { runBattleSteps } from './battle-shortcuts';
+import type { BattleEvent, BattleInitConfig, BattlePickerChoice, BattleSimulator, BattleState } from './battle-state';
 import { resolveStageScript } from './wave-spawner';
 
 function createSeededRng(seed = 20261206): () => number {
@@ -110,6 +111,107 @@ describe('後期關卡職業經驗門檻（原作 ec5e6d2）', () => {
       killSteamrider(run);
       expect(run.toSnapshot(0).charExp.job).toBeCloseTo(fullGain * 1.1, 6);
     }
+  });
+});
+
+describe('一般單機戰鬥快捷操作', () => {
+  it('2／3 倍速固定步的戰況、事件與擊殺掉落和 1 倍速逐步相同', () => {
+    const ticks = 240;
+    const fixedStepMs = 1000 / 60;
+    const traces = ([1, 2, 3] as const).map((speed) => {
+      const sim = createBattleSimulator();
+      const { player } = sim.init(createTestConfig());
+      sim.setBattleSpeed(speed);
+      expect(sim.spawnTestMonster({ defId: 'poring', x: player.x + 35, y: player.y, hp: 1, bornAtSec: -1 })).not.toBeNull();
+      let tick = 0;
+      const trace: { battle: Omit<BattleState, 'difficulty' | 'mapBounds'>; events: readonly BattleEvent[] }[] = [];
+      for (let frame = 0; frame < ticks / speed; frame++) {
+        runBattleSteps(speed, () => {
+          const state = sim.step(fixedStepMs, { moveX: tick++ >= 90 ? 0.15 : 0, moveY: 0 });
+          const { difficulty, mapBounds, ...battle } = state;
+          trace.push({ battle, events: sim.drainEvents() });
+          return true;
+        });
+      }
+      expect(trace).toHaveLength(ticks);
+      expect(trace.at(-1)?.battle.wave.elapsedMs).toBeCloseTo(4000);
+      expect(trace.some(({ events }) => events.some((event) => event.type === 'monster_die'))).toBe(true);
+      expect(trace.some(({ battle }) => battle.pickups.length > 0)).toBe(true);
+      return trace;
+    });
+    expect(traces[1]).toEqual(traces[0]);
+    expect(traces[2]).toEqual(traces[0]);
+  });
+
+  it('從難度設定開局，並以原作快照欄位還原倍速及兩個自動選取開關', () => {
+    const config = createTestConfig({ difficulty: { ...DEFAULT_DIFFICULTY, pace: 2 } });
+    const sim = createBattleSimulator();
+    expect(sim.init(config)).toMatchObject({ difficulty: { pace: 2 }, autoPick: false, autoChest: false });
+    sim.setBattleSpeed(3);
+    sim.setAutoSelectSkills(true);
+    sim.setAutoSelectChests(true);
+    const snapshot = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!;
+    expect(snapshot).toMatchObject({ difficulty: { pace: 3 }, autoPick: 1, autoChest: 1 });
+    expect(sim.fromSnapshot(snapshot, config)).toMatchObject({ difficulty: { pace: 3 }, autoPick: true, autoChest: true });
+    sim.setAutoSelectSkills(false);
+    sim.setAutoSelectChests(false);
+    expect(sim.toSnapshot(0).autoPick).toBeUndefined();
+    expect(sim.toSnapshot(0).autoChest).toBeUndefined();
+    expect(sim.init(config)).toMatchObject({ difficulty: { pace: 2 }, autoPick: false, autoChest: false });
+  });
+
+  it('目前手牌優先選關注技能，續玩後取得經驗也會自動選卡', () => {
+    const sim = createBattleSimulator();
+    const config = createTestConfig();
+    sim.init(config);
+    const snapshot = sim.toSnapshot(0);
+    const choices: BattlePickerChoice[] = ['bash', 'magnum'].map((id) => ({
+      kind: 'new_skill', id, targetId: id, titleKey: id, descriptionKey: id, icon: '', rarity: 1,
+    }));
+    sim.fromSnapshot({
+      ...snapshot,
+      level: 2,
+      pendingLevelUps: 1,
+      perks: { ...snapshot.perks, focused: ['magnum'] },
+      hand: { level: [], angular: { source: 'level', choices } },
+    }, config);
+
+    const chosen = sim.setAutoSelectSkills(true);
+    expect(chosen.player.skills.map(({ id }) => id)).toContain('magnum');
+    expect(chosen.player.skills.map(({ id }) => id)).not.toContain('bash');
+    const saved = sim.toSnapshot(0);
+    sim.fromSnapshot({
+      ...saved,
+      pickups: [{ kind: 'gem_red', value: saved.expNext!, ...saved.player }],
+    }, config);
+    const next = sim.step(1000 / 60, { moveX: 0, moveY: 0 });
+    expect(next.player.level).toBe(3);
+    expect(next.phase).toBe('running');
+    expect(next.pendingPicker).toBeNull();
+  });
+
+  it('續玩後自動選取相容寶箱，需替換的已儲存選項留給玩家', () => {
+    const sim = createBattleSimulator();
+    const config = createTestConfig();
+    sim.init(config);
+    const snapshot = sim.toSnapshot(0);
+    const choice: BattlePickerChoice = {
+      kind: 'run_item', id: 'hp', targetId: 'p_hp', titleKey: 'p_hp',
+      descriptionKey: '', icon: '', rarity: 1, amount: 0.1,
+    };
+    const pending = {
+      ...snapshot, autoChest: 1 as const,
+      hand: { chest: [], angular: { source: 'chest', choices: [choice] } },
+    };
+    const chosen = sim.fromSnapshot(pending, config);
+    expect(chosen.phase).toBe('running');
+    expect(chosen.player.runItemSlots['potion']?.item).toBe('p_hp');
+
+    const incompatible = sim.fromSnapshot({
+      ...pending, runItems: [['potion', { item: 'p_regen', vals: [0.1], quality: 1 }]],
+    }, config);
+    expect(incompatible.pendingPicker?.choices).toEqual([choice]);
+    expect(incompatible.player.runItemSlots['potion']?.item).toBe('p_regen');
   });
 });
 

@@ -40,11 +40,11 @@ describe('entities/difficulty 獎勵與掉落倍率公式', () => {
     expect(calculateBaseRewardMult(allSoloMax)).toBeCloseTo(MAX_SOLO_REWARD_MULT, 6);
   });
 
-  it('calculateFinalDropMult 依 pace 1 / 2 / 3 除算', () => {
+  it('calculateFinalDropMult 在 1／2／3 倍速使用同一掉落倍率', () => {
     const allMax = { count: 3, damage: 1.5, hp: 2, speed: 1.5, events: 2 };
     expect(calculateFinalDropMult({ ...allMax, pace: 1 })).toBeCloseTo(2, 6);
-    expect(calculateFinalDropMult({ ...allMax, pace: 2 })).toBeCloseTo(1, 6);
-    expect(calculateFinalDropMult({ ...allMax, pace: 3 })).toBeCloseTo(2 / 3, 6);
+    expect(calculateFinalDropMult({ ...allMax, pace: 2 })).toBeCloseTo(2, 6);
+    expect(calculateFinalDropMult({ ...allMax, pace: 3 })).toBeCloseTo(2, 6);
   });
 });
 

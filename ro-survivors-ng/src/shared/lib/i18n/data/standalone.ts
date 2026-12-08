@@ -14,6 +14,44 @@ export interface StandaloneLocale {
 }
 
 export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> = {
+  // 原作 standalone-battle-controls.js 的獨立行內翻譯。
+  'Opciones de combate': {
+    en: 'Battle controls', 'zh-TW': '戰鬥快捷設定', 'pt-BR': 'Opções de combate', ja: '戦闘設定',
+  },
+  'Velocidad {n}×': {
+    en: '{n}×', 'zh-TW': '速度 {n}×', 'pt-BR': '{n}×', ja: '速度 {n}×',
+  },
+  'Cambiar 1× → 2× → 3× → 1×': {
+    en: 'Cycle 1× → 2× → 3× → 1×', 'zh-TW': '點擊切換 1× → 2× → 3× → 1×',
+    'pt-BR': 'Alternar 1× → 2× → 3× → 1×', ja: '1× → 2× → 3× → 1× の順に切り替え',
+  },
+  'Omitir': {
+    en: 'Skip', 'zh-TW': '略過展示', 'pt-BR': 'Pular', ja: '表示省略',
+  },
+  'battle-shortcuts\u0004Cartas': {
+    en: 'Cards', 'zh-TW': '選取卡片', 'pt-BR': 'Cartas', ja: 'スキル',
+  },
+  'battle-shortcuts\u0004Cofre': {
+    en: 'Chest', 'zh-TW': '選取寶箱', 'pt-BR': 'Baú', ja: '宝箱',
+  },
+  'Omite la presentación del botín; conserva los premios.': {
+    en: 'Show drops as brief notices; keep every reward.',
+    'zh-TW': '略過掉落展示，改用簡短提示。獎勵照常取得。',
+    'pt-BR': 'Mostra drops em avisos curtos; mantém os prêmios.',
+    ja: '報酬をそのまま獲得し、表示を短い通知にします。',
+  },
+  'Prioriza las habilidades enfocadas; las demás se eligen al azar.': {
+    en: 'Prefer focused skills; otherwise choose at random.',
+    'zh-TW': '優先選擇已標記的技能。其餘依原規則隨機選擇。',
+    'pt-BR': 'Prioriza habilidades marcadas; senão escolhe ao acaso.',
+    ja: '指定したスキルを優先し、それ以外はランダムに選びます。',
+  },
+  'Elige premios compatibles; los reemplazos se eligen a mano.': {
+    en: 'Choose compatible rewards; select replacements by hand.',
+    'zh-TW': '自動選擇相容獎勵。需要替換現有物品時仍手動選擇。',
+    'pt-BR': 'Escolhe prêmios compatíveis; trocas são manuais.',
+    ja: '適合する報酬を自動選択し、装備交換は手動で選びます。',
+  },
   // 升級卡片說明的第二行（使用者 2026-12-08：「（目前 +5 xxxx）」）。
   'Ahora {v}': {
     en: 'Now {v}',

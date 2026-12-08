@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { expect, it } from 'vitest';
 import { DifficultyPanelComponent } from './difficulty-panel.component';
 
-it('E2 五項單機滑桿可達 soloMax，基礎倍率最高 2.5 倍並依節奏除算', () => {
+it('E2 五項單機滑桿可達 soloMax，基礎倍率最高 2.5 倍，三種節奏的掉落倍率相同', () => {
   const fixture = TestBed.createComponent(DifficultyPanelComponent);
   fixture.detectChanges();
   const root: HTMLElement = fixture.nativeElement;
@@ -14,9 +14,13 @@ it('E2 五項單機滑桿可達 soloMax，基礎倍率最高 2.5 倍並依節奏
     fixture.detectChanges();
   }
   expect(root.querySelector('.mult-badge b')?.textContent).toBe('×2.50');
-  root.querySelectorAll<HTMLButtonElement>('.pill-group .pill')[1].click();
-  fixture.detectChanges();
-  expect(root.querySelector('.mult-badge b')?.textContent).toBe('×1.25');
+  for (const pace of [2, 3]) {
+    const button = root.querySelector<HTMLButtonElement>('[data-pace="' + pace + '"]')!;
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('.mult-badge b')?.textContent).toBe('×2.50');
+  }
 });
 
 it('E2 只有 Tier 3 提供四項詞綴，啟用 easy 後停用並清除詞綴', () => {

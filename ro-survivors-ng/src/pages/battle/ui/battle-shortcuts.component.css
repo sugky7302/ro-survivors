@@ -1,0 +1,109 @@
+:host {
+  --battle-target: 36px;
+  display: block;
+  position: relative;
+  z-index: 6;
+  flex: 0 0 56px;
+  margin-inline-end: -4px;
+  pointer-events: auto;
+}
+
+#battle-controls,
+.battle-auto-controls {
+  display: grid;
+  gap: 2px;
+}
+
+#battle-controls {
+  box-sizing: border-box;
+  width: 56px;
+  padding: 3px;
+  background: var(--hud-panel);
+  border: 1px solid var(--ro-border);
+  border-radius: 9px;
+  box-shadow: var(--hud-shadow);
+}
+
+#battle-auto-title {
+  padding: 4px 0 1px;
+  border-top: 1px solid var(--ro-line);
+  color: var(--ro-blue-3);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 14px;
+  text-align: center;
+}
+
+button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--battle-target);
+  margin: 0;
+  padding: 2px 0;
+  gap: 1px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #44577c;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:hover:not(:disabled) { background: #dae4f7; }
+
+button.active,
+button.active:hover:not(:disabled) {
+  color: #fff;
+  background: #24418e;
+  border-color: #172c64;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ro-blue-3);
+  outline-offset: 1px;
+}
+
+button:disabled { opacity: .5; cursor: default; }
+
+svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.battle-control-check {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+
+@media (pointer: coarse) {
+  :host { --battle-target: 44px; margin-block-start: 52px; }
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+  :host {
+    --battle-target: 44px;
+    position: fixed;
+    top: 108px;
+    left: max(8px, env(safe-area-inset-left));
+    margin: 0;
+  }
+}

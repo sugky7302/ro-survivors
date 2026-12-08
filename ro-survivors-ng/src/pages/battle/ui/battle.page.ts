@@ -7,6 +7,7 @@ import {
   NgZone,
   OnDestroy,
   ViewChild,
+  computed,
   effect,
   inject,
   signal,
@@ -29,6 +30,8 @@ import {
 } from '@shared/lib/assets';
 import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext, statBudget } from '@entities/character';
 import { activeAchievementPerks } from '@entities/achievement';
+import type { DifficultyPace } from '@entities/difficulty';
+import { getRarityByIndex } from '@entities/item';
 import { getJob, getStartSkill, type JobId } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
@@ -55,7 +58,7 @@ import { MenuAudio } from '@features/settings';
 import { GameAudio, type BgmId } from '@shared/lib/audio';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { formatLocale, TranslatePipe, TranslateService, type Translator } from '@shared/lib/i18n';
-import { RoWindowComponent, RoButtonDirective } from '@shared/ui';
+import { OverlayService, RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
 import { isDirectMonsterHit } from '../lib/battle-hit-feedback';
@@ -104,6 +107,8 @@ import {
   type BattleSummary,
 } from '../model/index';
 import { BattleScene, loadBattlePaperdollAppearance } from '../lib/battle-scene';
+import { nextBattleSpeed, readCompactDrops, runBattleSteps, writeCompactDrops, type BattleShortcutToggle } from '../model/battle-shortcuts';
+import { BattleShortcutsComponent } from './battle-shortcuts.component';
 import { DemoBarComponent } from './demo-bar.component';
 import { LevelUpPickerComponent, type PickerView } from '@widgets/level-up-picker';
 import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
@@ -120,6 +125,14 @@ import type { BattlePhase, BattlePickerState } from '../model/index';
 
 const SIMULATION_HZ = 60;
 const STEP_MS = 1000 / SIMULATION_HZ;
+
+/** 面板在一般關卡顯示本局速度及自動選取狀態。 */
+interface BattleShortcutView {
+  readonly speed: DifficultyPace;
+  readonly autoPick: boolean;
+  readonly autoChest: boolean;
+  readonly dead: boolean;
+}
 /** HUD 更新間隔（ms）。原作每幀比對後更新 DOM；這裡以 10 Hz 節流 signals。 */
 const HUD_INTERVAL_MS = 100;
 /** DPS 面板更新間隔（ms），原作 `fR=500`。 */
@@ -146,7 +159,7 @@ export function bindBattleSceneTranslator(
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
 @Component({
   selector: 'app-battle',
-  imports: [LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe],
+  imports: [LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="battle-root">
@@ -169,6 +182,10 @@ export function bindBattleSceneTranslator(
         </button>
       }
       <battle-hud #hud class="battle-hud" [class.dps-open]="showDps()" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" (toggleDps)="toggleDps()">
+        @if (sceneVisible() && shortcutView(); as shortcuts) {
+          <battle-shortcuts battleHudControls [speed]="shortcuts.speed" [toggles]="shortcutToggles()"
+            [disabled]="shortcuts.dead" (speedChanged)="cycleBattleSpeed()" (toggled)="toggleBattleShortcut($event)" />
+        }
         @if (showDps()) {
           <dps-meter battleHudDps class="dps-meter" [view]="dpsView()" />
         }
@@ -383,6 +400,16 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly endlessView = signal<BattleEndlessState | null>(null);
   protected readonly hordeAnnouncement = signal(false);
   protected readonly towerSpeed = signal<TowerSpeed>(1);
+  protected readonly shortcutView = signal<BattleShortcutView | null>(null, {
+    equal: (a, b) => a?.speed === b?.speed && a?.autoPick === b?.autoPick
+      && a?.autoChest === b?.autoChest && a?.dead === b?.dead,
+  });
+  private readonly compactDrops = signal(false);
+  protected readonly shortcutToggles = computed(() => ({
+    compact: this.compactDrops(),
+    autoPick: this.shortcutView()?.autoPick ?? false,
+    autoChest: this.shortcutView()?.autoChest ?? false,
+  }));
   protected readonly activeReplay = signal<LocalTowerReplay | null>(null);
   protected readonly replayTick = signal(0);
   protected readonly replayPlaying = signal(true);
@@ -398,6 +425,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly translate = inject(TranslateService);
   private readonly audio = inject(MenuAudio);
+  private readonly overlay = inject(OverlayService);
+  private readonly compactDropToastIds: number[] = [];
   @ViewChild('hud') private hudRef?: BattleHudComponent;
   private readonly battleSfx = new GameAudio();
 
@@ -497,6 +526,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.characterId = character.id;
     const stageId = query.get('stageId') ?? 'prontera';
     this.stageId = stageId;
+    this.compactDrops.set(readCompactDrops(this.storage));
     const replayId = query.get('replayId');
     const replay = replayId ? findLocalTowerReplay(this.storage, replayId) : undefined;
     if (replayId && !replay) {
@@ -677,6 +707,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.input = null;
     this.scene?.dispose();
     this.scene = null;
+    this.shortcutView.set(null);
+    for (const id of this.compactDropToastIds.splice(0)) this.overlay.dismissToast(id);
     this.simulator = null;
     this.state = null;
     this.baseInitConfig = null;
@@ -821,6 +853,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.presentationPaused = false;
   }
 
+  /** 讀取一次實體輸入，並依本局速度推進相應數量的固定步。 */
   private step(): void {
     const simulator = this.simulator;
     const input = this.input;
@@ -833,7 +866,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
 
     const intent = input.readIntent();
-    if (this.reward() || this.hasActiveDropReveal()) return;
+    const regularBattle = this.stageId !== 'endless' && !this.story;
+    const fullDropDisplay = regularBattle && !this.compactDrops();
+    if (this.reward() || this.hasActiveDropReveal() || (fullDropDisplay && simulator.hasPendingDropReveal())) return;
     if (this.story?.dialogue) {
       if (intent.confirm) this.zone.run(() => this.advanceStory());
       return;
@@ -873,27 +908,30 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (intent.camera.rotateAxis !== 0) this.scene.rotateAxis(intent.camera.rotateAxis, STEP_MS / 1000);
     }
 
-    // 移動：鍵盤／搖桿優先並取消點擊移動（原作 h>0||f>0 → movePath=null）；否則沿點擊路徑前進。
-    const resolved = resolveBattleMoveInput({
-      inputX: intent.move.x,
-      inputY: intent.move.y,
-      yaw: this.scene?.yaw ?? 0,
-      player: this.state.player,
-      clickPath: this.clickPath,
-    });
-    this.clickPath = resolved.clickPath;
-    const battleInput: BattleInput = { moveX: resolved.moveX, moveY: resolved.moveY };
-    const before = this.state;
-    const steps = this.stageId === 'endless' && this.state.phase === 'running' ? this.towerSpeed() : 1;
-    for (let i = 0; i < steps; i++) {
-      if (this.state.phase !== 'running') break;
+    const steps = this.stageId === 'endless' ? this.towerSpeed()
+      : regularBattle ? this.state.difficulty.pace ?? 1 : 1;
+    runBattleSteps(steps, () => {
+      const before = this.state!;
+      if (before.phase !== 'running') return false;
+
+      // 每個固定步使用該步的玩家座標，以相同規則判定點擊路徑。
+      const resolved = resolveBattleMoveInput({
+        inputX: intent.move.x,
+        inputY: intent.move.y,
+        yaw: this.scene?.yaw ?? 0,
+        player: before.player,
+        clickPath: this.clickPath,
+      });
+      this.clickPath = resolved.clickPath;
+      const battleInput: BattleInput = { moveX: resolved.moveX, moveY: resolved.moveY };
       if (this.stageId === 'endless') {
         appendReplayInput(this.recordRuns, battleInput.moveX, battleInput.moveY);
         this.recordTick += 1;
       }
       this.state = simulator.step(STEP_MS, battleInput);
-    }
-    if (this.state.wave.elapsedMs !== before.wave.elapsedMs) this.previousBattleState = before;
+      if (this.state.wave.elapsedMs !== before.wave.elapsedMs) this.previousBattleState = before;
+      return !fullDropDisplay || !simulator.hasPendingDropReveal();
+    });
     if (this.story && this.state.phase === 'running') {
       this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
     }
@@ -1056,10 +1094,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.quest.set({ ...objective, arrow: angle === undefined ? undefined : directions[(Math.round(angle / (Math.PI / 4)) + 8) % 8] });
   }
 
+  /** 同步模擬狀態及介面，並在結算可用時保存結果。 */
   private syncState(): void {
     const state = this.state;
     if (!state) return;
     this.phase.set(state.phase);
+    this.shortcutView.set(!state.endless && !this.story && !state.summary && !this.activeReplay()
+      ? { speed: state.difficulty.pace ?? 1, autoPick: !!state.autoPick, autoChest: !!state.autoChest, dead: state.player.dead }
+      : null);
     this.picker.set(this.activeReplay() ? null : state.pendingPicker);
     this.endlessView.set(state.endless ?? null);
     if (state.summary && !this.settlementAttempted && !this.activeReplay() && !this.hasActiveDropReveal()) {
@@ -1121,6 +1163,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** 消費戰鬥事件，並以最新模擬狀態繪製畫面。 */
   private render(tick: TickState): void {
     const scene = this.scene;
     const simulator = this.simulator;
@@ -1153,9 +1196,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         }
       }
       if (event.type === 'drop_reveal' && !this.activeReplay()) {
-        pendingReveals.push(
-          buildDropRevealItemView(event, this.manifest, (key) => this.translate.translate(key), this.translate.locale()),
-        );
+        const item = buildDropRevealItemView(event, this.manifest, (key) => this.translate.translate(key), this.translate.locale());
+        if (!story && !state.endless && this.compactDrops()) this.showCompactDrop(item);
+        else pendingReveals.push(item);
       }
     }
     if (pendingReveals.length > 0) {
@@ -1170,7 +1213,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     else if (!paused) {
       this.renderAlpha = replayRate < 1 ? Math.min(1, this.replayAcc + tick.alpha * replayRate) : tick.alpha;
     }
-    const speed = demo ? this.replaySpeed() : this.stageId === 'endless' ? this.towerSpeed() : 1;
+    const speed = demo ? this.replaySpeed() : this.stageId === 'endless' ? this.towerSpeed()
+      : story ? 1 : state.difficulty.pace ?? 1;
     const visualDelta = paused || this.presentationPaused ? 0 : tick.renderDeltaMs;
     this.presentationPaused = paused;
     const visualState = this.interpolation.sample(this.previousBattleState, state, this.renderAlpha);
@@ -1633,6 +1677,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return (this.dropRevealView().queue?.length ?? 0) > 0;
   }
 
+  /** 以稀有度提示確認已取得的物品，每局同時至多顯示四筆。 */
+  private showCompactDrop(item: DropRevealItemView): void {
+    const id = this.overlay.showToast({
+      text: item.name ?? this.translate.translate(item.nameKey),
+      tone: getRarityByIndex(item.quality).cls,
+      durationMs: 2700,
+    });
+    this.compactDropToastIds.push(id);
+    if (this.compactDropToastIds.length > 4) this.overlay.dismissToast(this.compactDropToastIds.shift()!);
+  }
+
   private enqueueDropReveals(items: readonly DropRevealItemView[]): void {
     if (items.length === 0) return;
     const wasEmpty = !this.hasActiveDropReveal();
@@ -1706,16 +1761,44 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.picker.set(this.state.pendingPicker);
   }
 
-  protected autoSelectSkills(): void {
-    if (!this.simulator) return;
-    this.state = this.simulator.setAutoSelectSkills(true);
-    this.picker.set(this.state.pendingPicker);
+  /** 循環一般戰鬥倍速，並寫入本局難度快照。 */
+  protected cycleBattleSpeed(): void {
+    const shortcuts = this.shortcutView();
+    if (!this.simulator || !shortcuts || shortcuts.dead) return;
+    this.state = this.simulator.setBattleSpeed(nextBattleSpeed(shortcuts.speed));
+    this.syncState();
+    this.checkpoint();
   }
 
-  protected autoSelectChests(): void {
+  /** 切換指定的自動操作。啟用時也處理已開啟且相容的選單。 */
+  protected toggleBattleShortcut(toggle: BattleShortcutToggle): void {
+    const shortcuts = this.shortcutView();
+    if (!shortcuts || shortcuts.dead) return;
+    switch (toggle) {
+      case 'compact':
+        this.compactDrops.update((value) => !value);
+        writeCompactDrops(this.storage, this.compactDrops());
+        this.checkpoint();
+        break;
+      case 'autoPick': this.autoSelectSkills(!shortcuts.autoPick); break;
+      case 'autoChest': this.autoSelectChests(!shortcuts.autoChest); break;
+    }
+  }
+
+  /** 讓選卡視窗與快捷面板使用同一個自動選卡設定。 */
+  protected autoSelectSkills(value = true): void {
     if (!this.simulator) return;
-    this.state = this.simulator.setAutoSelectChests(true);
-    this.picker.set(this.state.pendingPicker);
+    this.state = this.simulator.setAutoSelectSkills(value);
+    this.syncState();
+    this.checkpoint();
+  }
+
+  /** 讓選卡視窗與快捷面板使用同一個自動寶箱設定。 */
+  protected autoSelectChests(value = true): void {
+    if (!this.simulator) return;
+    this.state = this.simulator.setAutoSelectChests(value);
+    this.syncState();
+    this.checkpoint();
   }
 
   protected floorMode(): boolean {

@@ -481,17 +481,19 @@ describe('Wave 46 (4) 寵物蛋掉率與條件（main @634964 / PET_EGG_DROP_CHA
     const bossHit = rollMonsterDeathDrops({ ...base, monster: makeMob('moonlight'), rng: () => 0.009 });
     expect(bossHit.pickups.find((p) => p.kind === 'egg')?.itemId).toBe(9112);
 
-    // 倍速 pace = 2 使掉落倍率減半（0.01 * 0.5 = 0.005）
-    const pace2 = { ...DEFAULT_DIFFICULTY, pace: 2 as const };
-    expect(calculateFinalDropMult(pace2)).toBeCloseTo(0.5, 5);
-    expect(
-      rollMonsterDeathDrops({ ...base, difficulty: pace2, monster: makeMob('moonlight'), rng: () => 0.007 })
-        .pickups.some((p) => p.kind === 'egg'),
-    ).toBe(false);
-    expect(
-      rollMonsterDeathDrops({ ...base, difficulty: pace2, monster: makeMob('moonlight'), rng: () => 0.004 })
-        .pickups.find((p) => p.kind === 'egg')?.itemId,
-    ).toBe(9112);
+    // 原作 1.2.0：三種倍速共用 1% 的頭目寵物蛋掉落門檻。
+    for (const pace of [1, 2, 3] as const) {
+      const difficulty = { ...DEFAULT_DIFFICULTY, pace };
+      expect(calculateFinalDropMult(difficulty)).toBe(1);
+      expect(
+        rollMonsterDeathDrops({ ...base, difficulty, monster: makeMob('moonlight'), rng: () => 0.009 })
+          .pickups.find((p) => p.kind === 'egg')?.itemId,
+      ).toBe(9112);
+      expect(
+        rollMonsterDeathDrops({ ...base, difficulty, monster: makeMob('moonlight'), rng: () => 0.015 })
+          .pickups.some((p) => p.kind === 'egg'),
+      ).toBe(false);
+    }
   });
 
   it('嚴格執行排除條件：進化寵 (from)、隱藏寵 (secret)、劇情/競技場/同組存活頭目 (l)、季節關卡 (season) 皆不掉蛋', () => {

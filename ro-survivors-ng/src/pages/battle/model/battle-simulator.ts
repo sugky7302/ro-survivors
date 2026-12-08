@@ -7,7 +7,7 @@
 import type { GearInstance } from '@entities/account-stash';
 import type { PerkId } from '@entities/achievement';
 import { JOB_LEVEL_CAP, grantExperience, jobExperienceToNext, type LevelProgress } from '@entities/character';
-import type { DifficultyConfig } from '@entities/difficulty';
+import type { DifficultyConfig, DifficultyPace } from '@entities/difficulty';
 import { normalizeDifficulty } from '@entities/difficulty';
 import { getJob } from '@entities/job';
 import {
@@ -480,6 +480,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private expandedContent = false;
   private storyActor?: BattleMonsterState;
 
+  /** 初始化一局獨立戰鬥，重設前一局的選取設定。 */
   init(config: BattleInitConfig): BattleState {
     this.config = config;
     this.expandedContent = Boolean(config.expandedContent);
@@ -553,6 +554,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.banishedIds.clear();
     this.focusedIds.clear();
     this.pendingPicker = null;
+    this.autoSelectSkills = false;
+    this.autoSelectChests = false;
     this.pendingChestCost = 0;
     this.skillDeityPending = false;
 
@@ -683,6 +686,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return this.getState();
   }
 
+  /** 推進一個固定模擬步，並在回傳前結算可自動選取的選單。 */
   step(dtMs: number, input: BattleInput): BattleState {
     if (this.phase === 'victory' || this.phase === 'defeat' || this.phase === 'paused' || this.phase === 'picker') {
       return this.getState();
@@ -989,6 +993,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     // 15. 檢查勝利條件（排程頭目全數登場且場上無存活頭目 → 進入 15 秒拾取寬限 → victory）
     this.checkVictoryCondition(clampedDtMs);
+    this.resolveAutomaticPicker();
 
     return this.getState();
   }
@@ -1001,6 +1006,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     );
   }
 
+  /** 提供頁面目前戰鬥及各局快捷設定的唯讀狀態。 */
   getState(): BattleState {
     const activeBossIds = this.monsters
       .filter((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'))
@@ -1104,6 +1110,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return {
       phase: this.phase,
       difficulty: this.difficulty,
+      autoPick: this.autoSelectSkills,
+      autoChest: this.autoSelectChests,
       mapBounds: this.mapBounds,
       player,
       ...(this.storyActor && { storyActor: this.storyActor }),
@@ -1203,10 +1211,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.events.push({ type: 'shake', durationMs, magnitude });
   }
 
+  /** 選取手上的卡片，接著處理任何相容的自動選取。 */
   choosePickerOption(index: number): BattleState {
-    if (this.phase !== 'picker' || !this.pendingPicker) return this.getState();
+    this.applyPickerSelection(index);
+    this.resolveAutomaticPicker();
+    return this.getState();
+  }
+
+  /** 套用目前選項並開啟下一個選單，保留自動選取的迴圈控制。 */
+  private applyPickerSelection(index: number): void {
+    if (this.phase !== 'picker' || !this.pendingPicker) return;
     const choice = this.pendingPicker.choices[index];
-    if (!choice) return this.getState();
+    if (!choice) return;
 
     const source = this.pendingPicker.source;
     this.applyPickerChoice(choice);
@@ -1220,7 +1236,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.phase = 'running';
         this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
       }
-      return this.getState();
+      return;
     }
 
     if (source === 'bank') {
@@ -1233,7 +1249,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.phase = 'running';
         this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
       }
-      return this.getState();
+      return;
     }
 
     if (source === 'deity' && this.endless) {
@@ -1244,14 +1260,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.pendingPicker = null;
       this.phase = 'running';
       this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
-      return this.getState();
+      return;
     }
 
     if (source === 'deity') {
       this.pendingPicker = null;
       this.phase = 'running';
       this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
-      return this.getState();
+      return;
     }
 
     // 一般升級選單
@@ -1263,7 +1279,6 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.phase = 'running';
       this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
     }
-    return this.getState();
   }
 
   rerollPicker(): BattleState {
@@ -1358,38 +1373,46 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return this.getState();
   }
 
-  /** 原作 autoPicks：啟用後自動選取目前與之後的升級卡（寶箱維持手動）。 */
+  /** 設定單機關卡倍速，並讓快照記錄目前的 difficulty.pace。 */
+  setBattleSpeed(pace: DifficultyPace): BattleState {
+    this.difficulty = { ...this.difficulty, pace };
+    return this.getState();
+  }
+
+  /** 檢查尚未交給畫面的掉落事件，讓加速迴圈停在展示前。 */
+  hasPendingDropReveal(): boolean {
+    return this.events.some((event) => event.type === 'drop_reveal');
+  }
+
+  /** 啟用後，使用已產生的選項處理目前及之後的一般升級選單。 */
   setAutoSelectSkills(value: boolean): BattleState {
     this.autoSelectSkills = value;
-    if (value) this.autoChoosePendingSkills();
+    if (value) this.resolveAutomaticPicker();
     return this.getState();
   }
 
-  private autoChoosePendingSkills(): void {
-    while (this.phase === 'picker' && this.pendingPicker?.source === 'level' && this.autoSelectSkills) {
-      this.choosePickerOption(0);
-    }
-  }
-
-  /** 原作 autoChest：啟用後開寶箱時用 autoChestChoice 自動選不替換的卡；無可自動時停在選卡。 */
+  /** 啟用後，自動選取相容的寶箱獎勵，保留需要替換的寶箱選單。 */
   setAutoSelectChests(value: boolean): BattleState {
     this.autoSelectChests = value;
-    if (value) this.autoChoosePendingChest();
+    if (value) this.resolveAutomaticPicker();
     return this.getState();
   }
 
-  private autoChoosePendingChest(): void {
-    while (this.phase === 'picker' && this.pendingPicker?.source === 'chest' && this.autoSelectChests) {
-      const choice = autoChestChoice(
-        this.pendingPicker.choices,
-        Object.fromEntries(this.runItemSlots) as Record<string, { item: string }>,
-        this.focusedIds,
-        this.rng,
-      );
-      if (!choice) return;
-      const index = this.pendingPicker.choices.indexOf(choice);
-      if (index < 0) return;
-      this.choosePickerOption(index);
+  /** 依原作 dE／uE 使用手上的選項。銀行與神祇等選單交由玩家。 */
+  private resolveAutomaticPicker(): void {
+    while (!this.dead && this.phase === 'picker' && this.pendingPicker) {
+      const { source, choices } = this.pendingPicker;
+      if (choices.length === 0) return;
+      if (source === 'level' && this.autoSelectSkills && this.pendingLevelUps > 0) {
+        const focused = choices.findIndex((choice) => this.focusedIds.has(choice.targetId));
+        this.applyPickerSelection(focused >= 0 ? focused : Math.floor(this.rng() * choices.length));
+      } else if (source === 'chest' && this.autoSelectChests) {
+        const choice = autoChestChoice(choices, Object.fromEntries(this.runItemSlots), this.focusedIds, this.rng);
+        if (!choice) return;
+        this.applyPickerSelection(choices.indexOf(choice));
+      } else {
+        return;
+      }
     }
   }
 
@@ -1614,6 +1637,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return monster.id;
   }
 
+  /** 將目前進度、難度及自動選取設定封裝為可續玩的快照。 */
   toSnapshot(savedAt = Date.now()): RunSnapshotV1 {
     const runItemMap = new Map<string, RunItemSnapshot>();
     for (const [slotId, entry] of this.runItemSlots) {
@@ -1671,6 +1695,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         exp: Math.floor(this.exp),
         expNext: this.expNext,
         pendingLevelUps: this.pendingLevelUps,
+        ...(this.autoSelectSkills ? { autoPick: 1 as const } : {}),
+        ...(this.autoSelectChests ? { autoChest: 1 as const } : {}),
         ...(this.skillDeityPending ? { skillDeityPending: 1 as const } : {}),
         hp: Math.round(this.hp),
         zeny: this.zeny,
@@ -1764,6 +1790,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     );
   }
 
+  /** 還原本局快照與已儲存的選項，以目前規則繼續戰鬥。 */
   fromSnapshot(snapshot: RunSnapshotV1, config: BattleInitConfig): BattleState {
     const restored = restoreRunSnapshot(snapshot);
     const snap = restored.snapshot;
@@ -1787,6 +1814,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.exp = Math.max(0, snap.exp ?? 0);
     this.expNext = snap.expNext ?? expRequiredForLevel(this.level);
     this.pendingLevelUps = Math.max(0, snap.pendingLevelUps ?? 0);
+    this.autoSelectSkills = snap.autoPick === 1;
+    this.autoSelectChests = snap.autoChest === 1;
     this.skillDeityPending = snap.skillDeityPending === 1;
     this.bankedLevels = this.isBankMode() ? this.pendingLevelUps : 0;
     this.zeny = Math.max(0, snap.zeny ?? 0);
@@ -2056,6 +2085,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     } else if (this.pendingLevelUps > 0 && !this.isBankMode()) {
       this.openLevelPicker('level');
     }
+    this.resolveAutomaticPicker();
     return this.getState();
   }
 

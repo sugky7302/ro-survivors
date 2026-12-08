@@ -106,13 +106,10 @@ export function calculateBaseRewardMult(config: DifficultyConfig): number {
 }
 
 /**
- * 計算套用倍速懲罰後的最終掉落倍率（對應 bundle Dr）。
- * pace = 1 -> 100%，pace = 2 -> 50%，pace = 3 -> 33.3%。
+ * 計算掉落倍率（對應原作 1.2.0 的 Dr）。倍速只影響戰鬥時間。
  */
 export function calculateFinalDropMult(config: DifficultyConfig): number {
-  const rawPace = Number(config.pace);
-  const pace = DIFFICULTY_PACE_OPTIONS.includes(rawPace as DifficultyPace) ? rawPace : 1;
-  return calculateBaseRewardMult(config) / pace;
+  return calculateBaseRewardMult(config);
 }
 
 /**

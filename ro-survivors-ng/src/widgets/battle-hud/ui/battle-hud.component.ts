@@ -130,6 +130,7 @@ const MAX_BOSS_ROWS = 6;
       />
 
       <div class="hud-map-panels">
+        <ng-content select="[battleHudControls]" />
         <ng-content select="[battleHudDps]" />
         @if (view().minimap; as mm) {
           <battle-hud-minimap

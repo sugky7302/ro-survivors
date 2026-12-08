@@ -9,7 +9,7 @@ import type { AchievementProgress, PerkId } from '@entities/achievement';
 import type { CardStatusInflictModifier } from '@entities/card';
 import type { Character, CharacterLook } from '@entities/character';
 import type { WornCosmetics } from '@entities/cosmetics';
-import type { DifficultyConfig } from '@entities/difficulty';
+import type { DifficultyConfig, DifficultyPace } from '@entities/difficulty';
 import type { MonsterTier } from '@entities/monster';
 import type { PetCollection } from '@entities/pet';
 import type { RunSnapshotV1 } from '@entities/run-session';
@@ -807,9 +807,12 @@ export interface BattleVendingState {
   readonly deity: boolean;
 }
 
+/** 提供渲染、操作與結算所需的當前戰況唯讀狀態。 */
 export interface BattleState {
   readonly phase: BattlePhase;
   readonly difficulty: DifficultyConfig;
+  readonly autoPick?: boolean;
+  readonly autoChest?: boolean;
   readonly mapBounds: BattleMapBounds;
   readonly player: BattlePlayerState;
   readonly monsters: readonly BattleMonsterState[];
@@ -930,7 +933,11 @@ export interface BattleSimulator {
   banishUpgrade(index: number): BattleState;
   /** 鎖定關注指定索引的選項（消耗 1 次 focus，提升後續權重） */
   focusPickerOption(index: number): BattleState;
-  /** 原作 autoPicks：自動選取目前與之後的升級卡（寶箱維持手動） */
+  /** 設定單機關卡倍速，供頁面調度固定步進。 */
+  setBattleSpeed(pace: DifficultyPace): BattleState;
+  /** 回報交給畫面之前需要暫停模擬的掉落展示。 */
+  hasPendingDropReveal(): boolean;
+  /** 原作 autoPick：自動選取目前與之後的一般升級卡。 */
   setAutoSelectSkills(value: boolean): BattleState;
   /** 原作 autoChest：自動寶箱。 */
   setAutoSelectChests(value: boolean): BattleState;
