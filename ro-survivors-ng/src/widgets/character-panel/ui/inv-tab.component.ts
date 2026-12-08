@@ -5,12 +5,15 @@
 
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   computed,
   inject,
   input,
   output,
   signal,
+  viewChild,
+  ElementRef,
 } from '@angular/core';
 import {
   INVENTORY_CATEGORIES,
@@ -23,6 +26,13 @@ import {
 } from '@entities/account-stash';
 import type { Character } from '@entities/character';
 import {
+  canConfirmForgeConversion,
+  confirmForgeConversion,
+  forgeAffixAt,
+  type ForgeQuality,
+  type ForgeRoll,
+  type ForgeConversionPreview,
+  FORGE_QUALITIES,
   computeRefinedBaseStats,
   formatKeyedGearName,
   getCardSlotCount,
@@ -32,9 +42,11 @@ import {
 } from '@entities/item';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoQualityTooltipDirective } from '@shared/ui';
+import { RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent } from '@shared/ui';
 import {
   canJobEquipItem,
+  characterForgePreview,
+  convertCharacterGear,
   computeGearInstanceScore,
   computeGearSellPrice,
   findOtherHolderName,
@@ -45,7 +57,7 @@ import { getSkill } from '@entities/skill';
 @Component({
   selector: 'ro-inv-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
+  imports: [RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
   template: `
     <div class="browse-layout">
       <div class="inv-box inv-main">
@@ -195,6 +207,11 @@ import { getSkill } from '@entities/skill';
             {{ 'character.tabs.cards' | translate }}: {{ filledCards(gear) }}/{{ maxCards(gear) }}
           </div>
           <div class="detail-actions">
+            @if (conversionFor(gear) && !holderOf(gear.uid)) {
+              <button type="button" roButton size="small" data-open-conversion (click)="openConversion(gear)">
+                {{ 'equipment.forge.convert' | translate }}
+              </button>
+            }
             <button
               type="button"
               roButton
@@ -249,8 +266,89 @@ import { getSkill } from '@entities/skill';
         }
       </div>
     </div>
+    <dialog #conversionDialog aria-labelledby="forge-convert-heading" class="conversion-dialog" (close)="clearConversion()">
+      @if (conversion(); as review) {
+        <ro-window [windowTitle]="'equipment.forge.convert' | translate">
+          <h1 id="forge-convert-heading">{{ displayName(review.gear) }}</h1>
+          <p>{{ 'equipment.forge.compareQuality' | translate:
+            { before: qualityName(review.preview.start), after: qualityName(review.preview.quality), level: review.preview.level } }}</p>
+          @if (convertedScore(); as score) {
+            <p>{{ 'equipment.forge.compareScore' | translate: { before: score.before, after: score.after } }}</p>
+          }
+          <p>{{ 'equipment.forge.compareSockets' | translate:
+            { cards: review.preview.cards.length, jewels: review.preview.jewels.length } }}</p>
+          @if (review.preview.returnedCards.length || review.preview.returnedJewels.length) {
+            <p>{{ 'equipment.forge.returnSockets' | translate:
+              { cards: review.preview.returnedCards.length, jewels: review.preview.returnedJewels.length } }}</p>
+          }
+          @if (review.preview.rolls.length) {
+            <fieldset>
+              <legend>{{ 'equipment.forge.keepAffixes' | translate }}</legend>
+              @for (roll of review.preview.rolls; track $index) {
+                <label>
+                  <input type="checkbox" [checked]="keptAffixes().has($index)" (change)="toggleAffix($index)" />
+                  {{ conversionAffixLabel(review.preview.quality, roll) }}
+                </label>
+              }
+            </fieldset>
+          }
+          @if (skillAffixesKept(); as count) {
+            <p>{{ 'equipment.forge.conversionSkills' | translate: { count } }}</p>
+          }
+          <p>{{ 'equipment.forge.conversionHint' | translate }}</p>
+          <div roWindowFooter class="conversion-actions">
+            <button type="button" roButton autofocus (click)="conversionDialog.close()">
+              {{ 'character.save.cancel' | translate }}
+            </button>
+            <button type="button" roButton variant="primary" data-confirm-conversion
+              [disabled]="!convertedScore()" (click)="applyConversion()">
+              {{ 'equipment.forge.confirmConversion' | translate }}
+            </button>
+          </div>
+        </ro-window>
+      }
+    </dialog>
   `,
   styles: `
+    .conversion-dialog {
+      width: min(570px, calc(100vw - 24px));
+      padding: 0;
+      border: 0;
+      color: var(--ro-text);
+      background: transparent;
+    }
+
+    .conversion-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    .conversion-dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgb(15 20 40 / 0.56);
+    }
+
+    .conversion-dialog h1 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+
+    .conversion-dialog :is(p, fieldset) {
+      margin: 0 0 8px;
+    }
+
+    .conversion-dialog label {
+      display: inline-flex;
+      align-items: center;
+      margin-inline-end: 10px;
+    }
+
+    .conversion-actions {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px;
+    }
+
     .browse-layout {
       display: grid;
       grid-template-columns: 2fr 1fr;
@@ -474,6 +572,7 @@ import { getSkill } from '@entities/skill';
 export class InvTabComponent {
   private readonly manifestService = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
@@ -491,6 +590,79 @@ export class InvTabComponent {
   readonly openSocketCards = output<string>();
   readonly sellItem = output<string>();
   readonly readGear = output<string>();
+  readonly converted = output<NonNullable<ReturnType<typeof convertCharacterGear>>>();
+
+  protected readonly conversionDialog = viewChild.required<ElementRef<HTMLDialogElement>>('conversionDialog');
+  protected readonly conversion = signal<{ readonly gear: GearInstance; readonly preview: ForgeConversionPreview } | null>(null);
+  protected readonly keptAffixes = signal<ReadonlySet<number>>(new Set());
+  protected readonly skillAffixesKept = computed(() => this.conversion()?.preview.rolls
+    .filter((roll, index) => roll.stat === 'skill' && this.keptAffixes().has(index)).length ?? 0);
+  protected readonly convertedScore = computed(() => {
+    const entry = this.conversion();
+    if (!entry) return undefined;
+    const keep = this.keptAffixes();
+    if (!canConfirmForgeConversion(entry.preview, keep)) return undefined;
+    const result = confirmForgeConversion(entry.gear, entry.preview, keep, () => 0.5);
+    if (!result) return undefined;
+    const { job } = this.character();
+    return { before: computeGearInstanceScore(entry.gear, job), after: computeGearInstanceScore(result, job) };
+  });
+
+  /** 預覽已登錄、符合轉換資格的裝備。 */
+  protected conversionFor(gear: GearInstance): ForgeConversionPreview | undefined {
+    return characterForgePreview(gear);
+  }
+
+  /** 開啟確認視窗並預設選取可完整保留的候選。 */
+  protected openConversion(gear: GearInstance): void {
+    const preview = this.conversionFor(gear);
+    if (!preview || this.holderOf(gear.uid)) return;
+    const all = new Set(preview.rolls.map((_, index) => index));
+    this.keptAffixes.set(canConfirmForgeConversion(preview, all) ? all : new Set());
+    this.conversion.set({ gear, preview });
+    this.changeDetector.detectChanges();
+    this.conversionDialog().nativeElement.showModal();
+  }
+
+  /** 切換保留的舊詞條。 */
+  protected toggleAffix(index: number): void {
+    const next = new Set(this.keptAffixes());
+    if (next.has(index)) next.delete(index);
+    else next.add(index);
+    this.keptAffixes.set(next);
+  }
+
+  /** 依現有庫存再次驗證，在確認後才送出轉換。 */
+  protected applyConversion(): void {
+    const entry = this.conversion();
+    if (!entry || this.holderOf(entry.gear.uid)) return;
+    const update = convertCharacterGear(this.character(), this.stash(), entry.gear, this.keptAffixes());
+    if (!update) return;
+    this.clearConversion();
+    this.conversionDialog().nativeElement.close();
+    this.converted.emit(update);
+  }
+
+  /** 清除關閉前的暫存預覽。 */
+  protected clearConversion(): void {
+    this.conversion.set(null);
+  }
+
+  /** 取得新制品質的語系名稱。 */
+  protected qualityName(quality: ForgeQuality): string {
+    return this.i18n.t(`equipment.forge.quality.${FORGE_QUALITIES[quality].key}`);
+  }
+
+  /** 顯示轉換後的指定技能或主素質。 */
+  protected conversionAffixLabel(quality: ForgeQuality, roll: ForgeRoll): string {
+    const affix = forgeAffixAt(quality, roll);
+    return affix.skill
+      ? this.i18n.t('equipment.forge.skillDamage', {
+          skill: this.i18n.t(`skill.${localeKeySegment(affix.skill)}.name`), percent: Math.round(affix.value * 100),
+        })
+      : `+${affix.value} ${affix.stat.toUpperCase()}`;
+  }
+
 
   readonly categories = INVENTORY_CATEGORIES;
   readonly sortOptions = INVENTORY_SORT_OPTIONS;

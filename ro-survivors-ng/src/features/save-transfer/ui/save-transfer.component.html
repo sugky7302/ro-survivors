@@ -1,6 +1,9 @@
 <div id="save-transfer-actions">
   <button roButton size="small" type="button" (click)="requestExport()">
-    {{ 'character.save.export' | translate }}
+    {{ 'equipment.forge.compatibleExport' | translate }}
+  </button>
+  <button roButton size="small" type="button" data-export-full (click)="requestExport(true)">
+    {{ 'equipment.forge.fullBackup' | translate }}
   </button>
   <button roButton size="small" type="button" [disabled]="busy()" (click)="fileInput.click()">
     {{ 'character.save.import' | translate }}
@@ -21,12 +24,25 @@
         {{ 'character.save.characters' | translate }} {{ characters().length }} ·
         {{ 'character.save.suspendedRuns' | translate }} {{ summary().runs }}
       </p>
-      @if (intent() === 'export') {
+      @if (intent() !== 'import') {
         <p>
           {{ 'character.save.gearPieces' | translate }} {{ summary().gear }} · {{ 'character.save.cards' | translate }}
           {{ summary().cards }} · {{ 'character.save.pets' | translate }} {{ summary().pets }} ·
           {{ 'character.save.cosmetics' | translate }} {{ summary().cosmetics }}
         </p>
+        @if (differences().length) {
+          <details open>
+            <summary>{{ 'equipment.forge.exportDifferences' | translate }}</summary>
+            <ul>
+              @for (entry of differences(); track entry.uid) {
+                <li>{{ ('equipment.' + entry.itemId + '.name') | translate }} ·
+                  {{ 'equipment.forge.exportDifference' | translate:
+                    { before: entry.fromQuality, after: entry.toQuality, old: entry.fromRefine, next: entry.toRefine,
+                      cards: entry.cards, jewels: entry.jewels, affixes: entry.affixes } }}</li>
+              }
+            </ul>
+          </details>
+        }
         @for (character of characters(); track character.id; let first = $first) {
           <details [open]="first">
             <summary>
@@ -70,7 +86,7 @@
       </button>
       @if (save()) {
         <button roButton variant="primary" type="button" (click)="confirm()">
-          {{ (intent() === 'export' ? 'character.save.downloadJson' : 'character.save.backupAndImport') | translate }}
+          {{ (intent() !== 'import' ? 'character.save.downloadJson' : 'character.save.backupAndImport') | translate }}
         </button>
       }
     </div>

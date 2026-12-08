@@ -3,7 +3,8 @@ import {
   FORGE_PITY_POINTS, FORGE_QUALITIES, FORGE_RANDOM_STATS, FORGE_SHIELD_SKILLS, FORGE_STEPS,
   ForgeQuality, type ForgeStep,
 } from './forge.data';
-import { SecondaryAffixStat, type GearAffix, type GearInstance, type RefineKind } from './types';
+import { EQUIPMENT_CATALOG } from './data/equipment.data';
+import { GearSlotKind, SecondaryAffixStat, type GearAffix, type GearInstance, type RefineKind } from './types';
 
 /** 將效果與擲值分位保存在實例。升階時只變更數值區間。 */
 export interface ForgeRoll {
@@ -19,7 +20,26 @@ export interface ForgeState {
   readonly startQuality: ForgeQuality;
   readonly failures: number;
   readonly rolls: readonly ForgeRoll[];
-  readonly pending?: { readonly level: number; readonly choices: readonly [ForgeRoll, ForgeRoll, ForgeRoll] };
+  readonly pending?: { readonly level: number; readonly choices: ForgeChoices; readonly conversion?: true };
+  readonly locks?: readonly number[];
+  readonly rerollsUsed?: number;
+  readonly reroll?: { readonly index: number; readonly choices: ForgeChoices };
+  readonly legacy?: {
+    readonly quality?: number;
+    readonly refine?: number;
+    readonly cards: readonly (number | null)[];
+    readonly jewels?: readonly unknown[];
+    readonly affixes?: readonly unknown[];
+  };
+}
+
+/** 保存一次確認所用的三個不同候選。 */
+export type ForgeChoices = readonly [ForgeRoll, ForgeRoll, ForgeRoll];
+
+/** 目前只有盾牌登錄了完整基礎與指定技能候選池。 */
+export function isForgeBase(itemId: number): boolean {
+  const def = EQUIPMENT_CATALOG[itemId];
+  return def?.slot === GearSlotKind.Shield && !def.starter;
 }
 
 /** 資源已由呼叫端驗證後，回傳唯一一次精煉應保存的裝備。 */
@@ -52,7 +72,7 @@ export function forgeQualityAt(start: ForgeQuality, refine: number): ForgeQualit
 export function readForgeState(gear: Pick<GearInstance, 'itemId' | 'forge' | 'refine'>): ForgeState | undefined {
   const data = gear.forge;
   const level = gear.refine ?? 0;
-  if (gear.itemId !== FORGE_PILOT.itemId || !isRecord(data) || data['version'] !== 1 ||
+  if (!isForgeBase(gear.itemId) || !isRecord(data) || data['version'] !== 1 ||
       !Object.values(ForgeQuality).includes(data['startQuality'] as ForgeQuality) ||
       !Number.isInteger(level) || level < 0 || level > FORGE_MAX_REFINE ||
       !Number.isInteger(data['failures']) || Number(data['failures']) < 0 || Number(data['failures']) > 7 ||
@@ -62,21 +82,39 @@ export function readForgeState(gear: Pick<GearInstance, 'itemId' | 'forge' | 're
   const picked = state.rolls.map(rollKey);
   const specials = state.rolls.filter(({ stat }) => stat === 'skill').length;
   if (new Set(picked).size !== picked.length || specials > rule.specialLimit) return undefined;
-  const pending = state.pending;
+  const locks = state.locks ?? [];
+  if (!Array.isArray(locks) || locks.length > 2 || new Set(locks).size !== locks.length ||
+      !locks.every((index) => Number.isInteger(index) && index >= 0 && index < state.rolls.length) ||
+      (locks.length > 0 && rule.specialLimit === 0)) return undefined;
+  const used = state.rerollsUsed ?? 0;
+  if (!Number.isInteger(used) || used < 0 || used > FORGE_REROLL_LIMIT) return undefined;
+  const { pending, reroll } = state;
+  if (reroll !== undefined) {
+    if (pending || !isRecord(reroll) || !Number.isInteger(reroll.index) || reroll.index < 0 ||
+        reroll.index >= state.rolls.length || locks.includes(reroll.index) || used >= FORGE_REROLL_LIMIT ||
+        !rule.specialLimit ||
+        !validChoices(reroll.choices, state.rolls.filter((_, index) => index !== reroll.index), rule.specialLimit)) return undefined;
+  }
   if (pending === undefined) return state.rolls.length === rule.random ? state : undefined;
   const grew = rule.random > FORGE_QUALITIES[forgeQualityAt(state.startQuality, level - 1)].random;
-  if (!isRecord(pending) || pending.level !== level || !grew || state.failures !== 0 ||
-      state.rolls.length !== rule.random - 1 || !Array.isArray(pending.choices) || pending.choices.length !== 3 ||
-      !pending.choices.every(isForgeRoll)) return undefined;
-  const keys = pending.choices.map(rollKey);
-  return new Set(keys).size === 3 && pending.choices.every((roll) =>
-    !picked.includes(rollKey(roll)) &&
-    (roll.stat !== 'skill' || specials < rule.specialLimit))
-    ? state : undefined;
+  if (!isRecord(pending) || pending.level !== level || state.failures !== 0) return undefined;
+  const withinSlots = pending.conversion === true
+    ? !!state.legacy && state.rolls.length < rule.random
+    : grew && state.rolls.length === rule.random - 1;
+  return withinSlots && validChoices(pending.choices, state.rolls, rule.specialLimit) ? state : undefined;
+}
+
+/** 確認候選未占用同件裝備既有的效果與特殊詞條額度。 */
+function validChoices(choices: unknown, rolls: readonly ForgeRoll[], specialLimit: number): choices is ForgeChoices {
+  if (!Array.isArray(choices) || choices.length !== 3 || !choices.every(isForgeRoll)) return false;
+  const used = new Set(rolls.map(rollKey));
+  const allowedSpecial = rolls.filter((roll) => roll.stat === 'skill').length < specialLimit;
+  return new Set(choices.map(rollKey)).size === 3 &&
+    choices.every((roll) => !used.has(rollKey(roll)) && (roll.stat !== 'skill' || allowedSpecial));
 }
 
 /** 取得已存詞條的效果鍵，同種指定技能不能重複占槽。 */
-function rollKey(roll: ForgeRoll): string {
+export function rollKey(roll: ForgeRoll): string {
   return roll.skill ?? roll.stat;
 }
 
@@ -107,8 +145,14 @@ function rollChoices(quality: ForgeQuality, rolls: readonly ForgeRoll[], count: 
   });
 }
 
+/** 保存針對同一欄位且互不重複的三個候選。 */
+export function forgeChoices(quality: ForgeQuality, rolls: readonly ForgeRoll[], rng: () => number): ForgeChoices {
+  const [a, b, c] = rollChoices(quality, rolls, 3, rng);
+  return [a!, b!, c!];
+}
+
 /** 同步實例品質和既有裝備欄位，讓其他畫面和戰鬥共用結果。 */
-function materialize<G>(
+export function materializeForge<G>(
   gear: G,
   level: number,
   state: ForgeState,
@@ -133,7 +177,7 @@ export function rollForgePilot<G extends Pick<GearInstance, 'itemId' | 'quality'
   for (let i = 0; i < FORGE_QUALITIES[quality].random; i++) {
     rolls.push(rollChoices(quality, rolls, 1, rng)[0]!);
   }
-  return materialize(gear, 0, { version: 1, startQuality: quality, failures: 0, rolls });
+  return materializeForge(gear, 0, { version: 1, startQuality: quality, failures: 0, rolls });
 }
 
 /** 取得指定目標等級的方案 C 資料。 */
@@ -156,7 +200,7 @@ export function attemptForge<G extends Pick<GearInstance, 'itemId' | 'refine' | 
   const state = readForgeState(gear);
   const next = (gear.refine ?? 0) + 1;
   const step = forgeStepAt(next);
-  if (!state || state.pending || !step) return undefined;
+  if (!state || state.pending || state.reroll || !step) return undefined;
   const chance = forgeChance(step, state.failures);
   if (chance < 100 && rng() * 100 >= chance) {
     return { gear: { ...gear, forge: { ...state, failures: state.failures + 1 } }, success: false, step };
@@ -164,26 +208,90 @@ export function attemptForge<G extends Pick<GearInstance, 'itemId' | 'refine' | 
   const quality = forgeQualityAt(state.startQuality, next);
   const saved: ForgeState = { ...state, failures: 0 };
   if (FORGE_QUALITIES[quality].random > state.rolls.length) {
-    const [a, b, c] = rollChoices(quality, state.rolls, 3, rng);
+    const choices = forgeChoices(quality, state.rolls, rng);
     return {
-      gear: materialize(gear, next, { ...saved, pending: { level: next, choices: [a!, b!, c!] } }),
+      gear: materializeForge(gear, next, { ...saved, pending: { level: next, choices } }),
       success: true,
       step,
     };
   }
-  return { gear: materialize(gear, next, saved), success: true, step };
+  return { gear: materializeForge(gear, next, saved), success: true, step };
 }
 
 /** 接受一個已存候選，檢查等級以防舊畫面重送。不再扣材料或 Zeny。 */
-export function selectForgeAffix<G extends Pick<GearInstance, 'itemId' | 'refine' | 'forge'>>(gear: G, level: number, index: number): G | undefined {
+export function selectForgeAffix<G extends Pick<GearInstance, 'itemId' | 'refine' | 'forge'>>(
+  gear: G, level: number, index: number, slot?: number, rng: () => number = Math.random,
+): G | undefined {
   const state = readForgeState(gear);
-  if (state?.pending?.level !== level || !Number.isInteger(index) || index < 0 || index >= 3) return undefined;
-  return materialize(gear, level, {
-    version: 1,
-    startQuality: state.startQuality,
-    failures: state.failures,
-    rolls: [...state.rolls, state.pending.choices[index]!],
-  });
+  if (state?.pending?.level !== level || !Number.isInteger(index) || index < 0 || index >= 3 ||
+      (slot !== undefined && slot !== state.rolls.length)) return undefined;
+  const { pending, ...saved } = state;
+  const rolls = [...state.rolls, pending.choices[index]!];
+  const quality = forgeQualityAt(state.startQuality, level);
+  const next = pending.conversion && rolls.length < FORGE_QUALITIES[quality].random
+    ? { level, conversion: true as const, choices: forgeChoices(quality, rolls, rng) }
+    : undefined;
+  return materializeForge(gear, level, { ...saved, rolls, ...(next ? { pending: next } : {}) });
+}
+
+export const FORGE_REROLL_LIMIT = 5;
+export const FORGE_LOCK_COST = 100;
+export const FORGE_REROLL_ORE = 1011;
+
+/** 取得稀有以上的隨機詞條操作資格。 */
+export function forgeCraftState(gear: Pick<GearInstance, 'itemId' | 'refine' | 'forge'>): ForgeState | undefined {
+  const state = readForgeState(gear);
+  return state && !state.pending && forgeQualityAt(state.startQuality, gear.refine ?? 0) >= ForgeQuality.Rare
+    ? state : undefined;
+}
+
+/** 取得一輪重擲的 Zeny 成本。 */
+export function forgeRerollCost(quality: ForgeQuality): number {
+  return 200 + 100 * (quality + 1);
+}
+
+/** 登記一輪已付費的重擲，確認前保留原詞條。 */
+export function beginForgeReroll<G extends Pick<GearInstance, 'itemId' | 'refine' | 'forge'>>(
+  gear: G, index: number, rng: () => number,
+): G | undefined {
+  const state = forgeCraftState(gear);
+  if (!state || state.reroll || !state.rolls[index] || state.locks?.includes(index) ||
+      (state.rerollsUsed ?? 0) >= FORGE_REROLL_LIMIT) return undefined;
+  const quality = forgeQualityAt(state.startQuality, gear.refine ?? 0);
+  const choices = forgeChoices(quality, state.rolls.filter((_, slot) => slot !== index), rng);
+  return { ...gear, forge: { ...state, reroll: { index, choices } } };
+}
+
+/** 確認使用候選或原詞條。只有有效換詞會占重擲次數。 */
+export function finishForgeReroll<G extends Pick<GearInstance, 'itemId' | 'refine' | 'forge'>>(
+  gear: G, index: number, candidate: number | null,
+): G | undefined {
+  const state = readForgeState(gear);
+  if (!state?.reroll || state.reroll.index !== index) return undefined;
+  const picked = candidate === null ? undefined : state.reroll.choices[candidate];
+  if (candidate !== null && !picked) return undefined;
+  const { reroll: _reroll, ...saved } = state;
+  const level = gear.refine ?? 0;
+  const original = state.rolls[index]!;
+  const quality = forgeQualityAt(state.startQuality, level);
+  // 相同效果及數值的候選仍保留原分位，避免免費改寫未來升階的擲值。
+  const changed = picked && (rollKey(original) !== rollKey(picked) ||
+    forgeAffixAt(quality, original).value !== forgeAffixAt(quality, picked).value);
+  if (!changed) return { ...gear, forge: saved };
+  const rolls = saved.rolls.map((roll, slot) => slot === index ? picked : roll);
+  return materializeForge(gear, level, { ...saved, rolls, rerollsUsed: (saved.rerollsUsed ?? 0) + 1 });
+}
+
+/** 更新一個隨機詞條的鎖定狀態。呼叫端負責扣除首次鎖定費用。 */
+export function toggleForgeLock<G extends Pick<GearInstance, 'itemId' | 'refine' | 'forge'>>(
+  gear: G, index: number,
+): G | undefined {
+  const state = forgeCraftState(gear);
+  if (!state || state.reroll || !state.rolls[index]) return undefined;
+  const locks = state.locks ?? [];
+  if (locks.includes(index)) return { ...gear, forge: { ...state, locks: locks.filter((slot) => slot !== index) } };
+  if (locks.length >= 2) return undefined;
+  return { ...gear, forge: { ...state, locks: [...locks, index] } };
 }
 
 /** 計算新制基礎攻防的精煉倍率，+0 時為 1。 */

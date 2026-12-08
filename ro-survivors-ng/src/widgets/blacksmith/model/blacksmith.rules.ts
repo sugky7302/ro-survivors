@@ -6,6 +6,12 @@ import type { AccountStash, EquipmentReference, GearInstance } from '@entities/a
 import type { Character } from '@entities/character';
 import {
   MAX_REFINE_LEVEL,
+  beginForgeReroll,
+  finishForgeReroll,
+  forgeRerollCost,
+  toggleForgeLock,
+  FORGE_REROLL_ORE,
+  FORGE_LOCK_COST,
   attemptRefine,
   formatItemDisplayName,
   getEquipmentById,
@@ -95,7 +101,7 @@ export function getBlacksmithRefinePreview(
       kind, currentLevel, nextLevel: target, maxLevel: FORGE_MAX_REFINE, safeLevel,
       successRate: currentLevel === FORGE_MAX_REFINE ? 0 : forgeChance(step, state.failures),
       oreId, oreOwned, canBreak: false,
-      canRefine: !state.pending && currentLevel < FORGE_MAX_REFINE && oreOwned >= step.count && (stash.zeny ?? 0) >= step.zeny,
+      canRefine: !state.pending && !state.reroll && currentLevel < FORGE_MAX_REFINE && oreOwned >= step.count && (stash.zeny ?? 0) >= step.zeny,
       forge: {
         state, quality,
         milestone,
@@ -251,9 +257,9 @@ export function performLocalRefine(
 
 
 /** 採用一次已支付的候選。過期或重複請求不產生新庫存。 */
-export function settleForgeAffix(stash: AccountStash, uid: string, level: number, index: number): AccountStash | undefined {
+export function settleForgeAffix(stash: AccountStash, uid: string, level: number, index: number, slot?: number): AccountStash | undefined {
   const gear = stash.inventory.find((entry) => entry.uid === uid);
-  const result = gear && selectForgeAffix(gear, level, index);
+  const result = gear && selectForgeAffix(gear, level, index, slot);
   if (!result) return undefined;
   return { ...stash, inventory: stash.inventory.map((entry) => entry.uid === uid ? result : entry) };
 }
@@ -274,4 +280,45 @@ export function craftForgeOre(stash: AccountStash, oreId: number): AccountStash 
   if (materials[recipe.input] === 0) delete materials[recipe.input];
   materials[oreId] = (materials[oreId] ?? 0) + 1;
   return { ...stash, zeny: (stash.zeny ?? 0) - recipe.cost, materials };
+}
+
+/** 扣除一次鑄造成本。材料、費用及候選由呼叫端一起寫入庫存。 */
+export function payForgeReroll(
+  stash: AccountStash, gear: GearInstance, index: number, rng: () => number = Math.random,
+): AccountStash | undefined {
+  const state = readForgeState(gear);
+  if (!state || stash.inventory.find((entry) => entry.uid === gear.uid) !== gear) return undefined;
+  const cost = forgeRerollCost(forgeQualityAt(state.startQuality, gear.refine ?? 0));
+  const owned = stash.materials[FORGE_REROLL_ORE] ?? 0;
+  if (owned < 1 || (stash.zeny ?? 0) < cost) return undefined;
+  const result = beginForgeReroll(gear, index, rng);
+  if (!result) return undefined;
+  const materials = { ...stash.materials };
+  if (owned > 1) materials[FORGE_REROLL_ORE] = owned - 1;
+  else delete materials[FORGE_REROLL_ORE];
+  return { ...replaceForgeGear(stash, result), materials, zeny: (stash.zeny ?? 0) - cost };
+}
+
+/** 確認已扣費的候選或保留原值。 */
+export function settleForgeReroll(stash: AccountStash, uid: string, index: number, candidate: number | null): AccountStash | undefined {
+  const gear = stash.inventory.find((entry) => entry.uid === uid);
+  const result = gear && finishForgeReroll(gear, index, candidate);
+  return result && replaceForgeGear(stash, result);
+}
+
+/** 首次鎖定扣費，解除鎖定不扣費。 */
+export function payForgeLock(stash: AccountStash, gear: GearInstance, index: number): AccountStash | undefined {
+  if (stash.inventory.find((entry) => entry.uid === gear.uid) !== gear) return undefined;
+  const state = readForgeState(gear);
+  if (!state) return undefined;
+  const cost = state.locks?.includes(index) ? 0 : FORGE_LOCK_COST;
+  if ((stash.zeny ?? 0) < cost) return undefined;
+  const result = toggleForgeLock(gear, index);
+  if (!result) return undefined;
+  return { ...replaceForgeGear(stash, result), zeny: (stash.zeny ?? 0) - cost };
+}
+
+/** 只置換鑄造成功的裝備實例。 */
+function replaceForgeGear(stash: AccountStash, gear: GearInstance): AccountStash {
+  return { ...stash, inventory: stash.inventory.map((entry) => entry.uid === gear.uid ? gear : entry) };
 }

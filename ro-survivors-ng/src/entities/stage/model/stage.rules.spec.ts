@@ -99,3 +99,12 @@ describe('entities/stage 替代 MVP 與解鎖條件規則', () => {
     expect(evaluateStageUnlock({ jobLevel: 1, gearScore: 0 }, 99)).toBeNull();
   });
 });
+
+it('保留轉換前的裝備分數門檻，仍檢查前關 MVP 與職業門檻', () => {
+  const progress = { jobLevel: 10, gearScore: 5, forgeStageEligibility: ['sewer', 'prt_castle'] };
+  expect(evaluateStageUnlockById(progress, 'sewer')).toMatchObject({ gsOk: true, mvpOk: false, unlocked: false });
+  expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: ['mastering'] }, 'sewer'))
+    .toMatchObject({ gsOk: true, unlocked: true });
+  expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: ['moonlight'] }, 'prt_castle'))
+    .toMatchObject({ gsOk: true, jobOk: false, unlocked: false });
+});

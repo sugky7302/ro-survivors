@@ -97,6 +97,7 @@ export interface SpecialStageDefinition {
 export interface StageUnlockProgressInput {
   readonly jobLevel: number;
   readonly gearScore: number;
+  readonly forgeStageEligibility?: readonly string[];
   readonly mvpsDefeated?: readonly string[];
   readonly stagesCleared?: readonly string[];
   readonly promotion?: string | null;

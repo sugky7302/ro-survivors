@@ -104,7 +104,8 @@ export function evaluateStageUnlock(
     : stages[prevIdx];
   const needMvpStage = stage.season ? null : previous ?? null;
   const mvpOk = !needMvpStage || hasDefeatedMvp(defeated, needMvpStage.mvp.id);
-  const gsOk = progress.gearScore >= stage.gsMin;
+  const gsOk = progress.gearScore >= stage.gsMin ||
+    (Array.isArray(progress.forgeStageEligibility) && progress.forgeStageEligibility.includes(stage.id));
   const jobOk = !stage.jobLvMin || progress.jobLevel >= stage.jobLvMin;
   const storyOk = !stage.story || clearedStages.includes(stage.story);
   const closed = !!stage.storyOnly && (!!progress.promotion || clearedStages.includes(stage.id));

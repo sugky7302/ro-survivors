@@ -181,6 +181,7 @@ export class StageSelectDialogComponent {
         {
           jobLevel: char.jobLevel,
           gearScore: gs,
+          forgeStageEligibility: char.forgeStageEligibility,
           mvpsDefeated: char.mvpsDefeated,
           stagesCleared: char.stagesCleared,
           promotion: char.promotion,

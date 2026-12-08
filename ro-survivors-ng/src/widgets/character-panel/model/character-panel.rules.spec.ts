@@ -16,6 +16,7 @@ import {
   stripAllEquippedGear,
   unequipGearSlot,
 } from '../index';
+import { characterForgePreview, convertCharacterGear } from './character-panel.rules';
 
 function makeChar() {
   const created = createCharacter(
@@ -187,4 +188,22 @@ describe('widgets/character-panel 純規則', () => {
     const cleaned = clearNewEquipmentFlags(stash, char.id);
     expect(hasNewEquipmentForCharacter(char, cleaned)).toBe(false);
   });
+});
+
+it('舊裝備轉換取消或預覽過期時保留庫存，確認才更新分數和入場門檻', () => {
+  const gear = {
+    uid: 'legacy-shield', itemId: 2104, refine: 10, quality: 2, tier: 3, cards: [null, 4001], jewels: ['red-1'],
+    affixes: [{stat: 'str', value: 3}, {stat: 'dex', value: 3}],
+  };
+  const character = { ...makeChar(), equipped: { shield: gear.uid } };
+  const stash = normalizeAccountStash({ inventory: [gear] });
+  const before = computeCharacterGearScore(character, stash);
+  expect(characterForgePreview(gear)?.quality).toBe(5);
+  expect(computeCharacterGearScore(character, stash)).toBe(before);
+  expect(convertCharacterGear(character, stash, { ...gear, refine: 9 }, new Set([0, 1]))).toBeUndefined();
+  const converted = convertCharacterGear(character, stash, gear, new Set([0, 1]), () => 0.5)!;
+  expect(converted.stash.inventory[0]).toMatchObject({ uid: gear.uid, refine: 10, quality: 5 });
+  expect(computeCharacterGearScore(converted.character, converted.stash)).not.toBe(before);
+  expect(converted.character.forgeStageEligibility?.length).toBeGreaterThan(0);
+  expect(stash.inventory).toEqual([gear]);
 });

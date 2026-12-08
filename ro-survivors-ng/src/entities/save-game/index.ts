@@ -8,3 +8,5 @@ export {
 } from './model/save-v1';
 export type { SaveV1, SaveValidators } from './model/save-v1';
 export { patchProgressValues, readProgressValue } from './lib/progress-patch';
+export { createStandaloneSave, parseStandaloneSave } from './model/save-standalone';
+export type { GameSave, StandaloneSave } from './model/save-standalone';

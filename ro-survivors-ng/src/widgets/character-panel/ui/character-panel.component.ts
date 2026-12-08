@@ -191,6 +191,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               (stripCards)="onStripCardsFromGear($event)"
               (openSocketCards)="openSocketOverlay($event)"
               (sellItem)="onSellItem($event)"
+              (converted)="stateChanged.emit($event)"
               (readGear)="onReadGear($event)"
             />
           }
@@ -372,7 +373,9 @@ export class CharacterPanelComponent {
     ];
   });
 
+  /** 由最上層確認視窗優先處理 Escape。 */
   onEscape(event: Event): void {
+    if (document.querySelector('.conversion-dialog[open]')) return;
     if (event.defaultPrevented || this.overlay.activeDialog()) return;
     if (this.presetsOpen()) {
       event.preventDefault();

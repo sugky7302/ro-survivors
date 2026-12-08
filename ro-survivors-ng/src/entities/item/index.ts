@@ -148,3 +148,12 @@ export {
   readForgeState, rollForgePilot, selectForgeAffix,
 } from './model/forge.rules';
 export type { ForgeState, ForgeRoll } from './model/forge.rules';
+export {
+  FORGE_LOCK_COST, FORGE_REROLL_LIMIT, FORGE_REROLL_ORE,
+  beginForgeReroll, finishForgeReroll, forgeCraftState, forgeRerollCost, toggleForgeLock,
+} from './model/forge.rules';
+export {
+  canConfirmForgeConversion, confirmForgeConversion, previewForgeConversion,
+} from './model/forge-conversion.rules';
+export type { ForgeConversionPreview } from './model/forge-conversion.rules';
+export { forgeV1Quality, projectForgeGearV1 } from './model/forge-projection.rules';

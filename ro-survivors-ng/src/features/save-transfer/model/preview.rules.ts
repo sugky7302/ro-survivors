@@ -3,7 +3,7 @@
  * 純函式，方便單元測試。
  */
 import type { CharacterV1 } from '@entities/character';
-import type { SaveV1 } from '@entities/save-game';
+import type { GameSave } from '@entities/save-game';
 import { runSnapshotKey } from '@entities/run-session';
 
 export interface SavePreviewCounts {
@@ -31,7 +31,7 @@ function asRecord(value: unknown): Record<string, unknown> {
 }
 
 /** 依 `slot` 排序的角色（原作 `[...characters].sort((l, r) => l.slot - r.slot)`）。 */
-export function previewCharacters(save: SaveV1 | null): readonly CharacterV1[] {
+export function previewCharacters(save: GameSave | null): readonly CharacterV1[] {
   const characters = asArray<CharacterV1>(
     save?.data['ro-survivors.characters.v1'],
   );
@@ -39,7 +39,7 @@ export function previewCharacters(save: SaveV1 | null): readonly CharacterV1[] {
 }
 
 /** 預覽用的裝備清單：優先帳號倉庫，否則各角色自己的物品欄（原作同一規則）。 */
-export function previewGear(save: SaveV1 | null, characters: readonly CharacterV1[]): readonly InventoryItem[] {
+export function previewGear(save: GameSave | null, characters: readonly CharacterV1[]): readonly InventoryItem[] {
   const account = asRecord(save?.data['ro-survivors.account.v1']);
   const accountInventory = asArray<InventoryItem>(account['inventory']);
   if (accountInventory.length) return accountInventory;
@@ -47,7 +47,7 @@ export function previewGear(save: SaveV1 | null, characters: readonly CharacterV
 }
 
 /** 原作概況列：角色、未完成關卡、裝備、卡片、寵物、外觀。 */
-export function buildSavePreviewCounts(save: SaveV1 | null): SavePreviewCounts {
+export function buildSavePreviewCounts(save: GameSave | null): SavePreviewCounts {
   const characters = previewCharacters(save);
   const data = save?.data ?? {};
   const account = asRecord(data['ro-survivors.account.v1']);

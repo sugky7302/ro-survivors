@@ -13,12 +13,13 @@ import {
 import { getJob, jobTranslationKey, JobId } from '@entities/job';
 import { EQUIPMENT_SLOTS, getEquipmentById } from '@entities/item';
 import type { CharacterV1 } from '@entities/character';
-import { MAX_SAVE_BYTES, SAVE_CHARACTERS_KEY, saveV1Filename, serializeSaveV1, type SaveV1 } from '@entities/save-game';
+import { MAX_SAVE_BYTES, SAVE_CHARACTERS_KEY, saveV1Filename, type GameSave } from '@entities/save-game';
 import { runSnapshotKey } from '@entities/run-session';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
-import { PendingForgeExportError, createTransferSave, readTransferSave, transferBackup } from '../model/transfer-save';
+import { PendingForgeExportError, createFullTransferSave, previewTransferSave, readTransferSave, transferBackup } from '../model/transfer-save';
+import type { ForgeV1Difference } from '../model/forge-transfer';
 import { buildSavePreviewCounts, previewCharacters, previewGear } from '../model/preview.rules';
 
 // 匯出預覽的原有詞彙覆蓋。這七件道具在原有匯出預覽使用特別的整行譯文。
@@ -42,27 +43,37 @@ export class SaveTransferComponent {
 
   readonly imported = output<void>();
   protected readonly busy = signal(false);
-  protected readonly intent = signal<'export' | 'import'>('export');
-  protected readonly save = signal<SaveV1 | null>(null);
+  protected readonly intent = signal<'export' | 'full' | 'import'>('export');
+  protected readonly save = signal<GameSave | null>(null);
   protected readonly message = signal('');
+  protected readonly differences = signal<readonly ForgeV1Difference[]>([]);
   protected readonly backup = signal<{ url: string; filename: string } | null>(null);
   protected readonly characters = computed(() => previewCharacters(this.save()));
   private readonly gear = computed(() => previewGear(this.save(), this.characters()));
   /** 原作概況列（角色、未完成關卡、裝備、卡片、寵物、外觀）。 */
   protected readonly summary = computed(() => buildSavePreviewCounts(this.save()));
   protected readonly title = computed(() =>
-    this.intent() === 'export' ? 'character.save.export' : 'character.save.import',
+    this.intent() === 'full' ? 'equipment.forge.fullBackup'
+      : this.intent() === 'export' ? 'equipment.forge.compatibleExport' : 'character.save.import',
   );
 
+  /** 載入匯出介面用的裝備文字。 */
   constructor() {
+    void this.i18n.preloadDomains(['equipment']);
     this.destroy.onDestroy(() => this.releaseUrls());
   }
 
   /** 開啟匯出預覽，預先備妥原作相容的角色進度。 */
-  protected requestExport(): void {
-    this.open('export');
+  protected requestExport(full = false): void {
+    this.open(full ? 'full' : 'export');
     try {
-      this.save.set(createTransferSave(this.storage, new Date()));
+      if (full) {
+        this.save.set(createFullTransferSave(this.storage, new Date()));
+      } else {
+        const preview = previewTransferSave(this.storage, new Date());
+        this.save.set(preview.save);
+        this.differences.set(preview.differences);
+      }
     } catch (error) {
       this.message.set(error instanceof PendingForgeExportError
         ? 'equipment.forge.exportBlocked' : 'character.save.exportFailed');
@@ -95,7 +106,7 @@ export class SaveTransferComponent {
     const save = this.save();
     if (!save) return;
     try {
-      if (this.intent() === 'export') {
+      if (this.intent() !== 'import') {
         this.download(this.file(save, 'save'));
         this.close();
         return;
@@ -110,7 +121,7 @@ export class SaveTransferComponent {
       this.message.set('character.save.imported');
     } catch {
       this.message.set(
-        this.intent() === 'export'
+        this.intent() !== 'import'
           ? 'character.save.exportFailed'
           : 'character.save.importFailed',
       );
@@ -118,7 +129,7 @@ export class SaveTransferComponent {
     this.save.set(null);
   }
 
-  protected date(save: SaveV1): string {
+  protected date(save: GameSave): string {
     return new Date(save.exportedAt).toLocaleString(this.i18n.locale());
   }
 
@@ -154,21 +165,24 @@ export class SaveTransferComponent {
     this.save.set(null);
   }
 
-  private open(intent: 'export' | 'import'): void {
+  private open(intent: 'export' | 'full' | 'import'): void {
     this.releaseUrls();
     this.intent.set(intent);
+    this.differences.set([]);
     this.save.set(null);
     this.message.set('');
     this.backup.set(null);
     if (!this.dialog().nativeElement.open) this.dialog().nativeElement.showModal();
   }
 
-  private file(save: SaveV1, purpose: 'save' | 'backup') {
+  private file(save: GameSave, purpose: 'save' | 'backup') {
     const url = URL.createObjectURL(
-      new Blob([serializeSaveV1(save)], { type: 'application/json' }),
+      new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' }),
     );
     this.urls.add(url);
-    return { url, filename: saveV1Filename(save, purpose) };
+    const compatible = { ...save, format: 'ro-survivors-save', version: 1 } as const;
+    const filename = saveV1Filename(compatible, purpose);
+    return { url, filename: save.version === 2 ? filename.replace(/^ro-survivors-/, 'ro-survivors-standalone-') : filename };
   }
 
   private download(file: { url: string; filename: string }): void {

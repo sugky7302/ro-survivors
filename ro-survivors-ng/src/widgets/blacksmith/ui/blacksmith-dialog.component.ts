@@ -19,6 +19,10 @@ import { scoreCardSlots } from '@entities/card';
 import type { Character } from '@entities/character';
 import {
   FORGE_MAX_REFINE,
+  FORGE_LOCK_COST,
+  FORGE_REROLL_LIMIT,
+  FORGE_REROLL_ORE,
+  forgeRerollCost,
   FORGE_QUALITIES,
   forgeAffixAt,
   forgeQualityAt,
@@ -51,6 +55,9 @@ import {
   forgeOreRecipe,
   getBlacksmithRefinePreview,
   settleForgeAffix,
+  payForgeLock,
+  payForgeReroll,
+  settleForgeReroll,
   isRefinableGear,
   performLocalRefine,
   type BlacksmithRefineOutcome,
@@ -187,10 +194,30 @@ interface GainRow {
               </div>
 
               @if (info.forge; as forge) {
-                @if (forge.state.pending; as pending) {
+                @if (forge.state.reroll; as reroll) {
+                  <fieldset class="forge-options" data-reroll-choices>
+                    <legend>{{ 'equipment.forge.reroll' | translate }}</legend>
+                    <p>{{ 'equipment.forge.rerollPaid' | translate }}</p>
+                    <div class="forge-choices forge-reroll-choices">
+                      <label class="card">
+                        <input type="radio" name="reroll-choice" [checked]="selectedChoice() === -1"
+                          (change)="selectedChoice.set(-1)" />
+                        {{ 'equipment.forge.keepOriginal' | translate:
+                          { affix: forgeAffixText(forge.quality, forge.state.rolls[reroll.index]!) } }}
+                      </label>
+                      @for (choice of reroll.choices; track $index) {
+                        <label class="card">
+                          <input type="radio" name="reroll-choice" [checked]="selectedChoice() === $index"
+                            (change)="selectedChoice.set($index)" />
+                          {{ forgeAffixText(forge.quality, choice) }}
+                        </label>
+                      }
+                    </div>
+                  </fieldset>
+                } @else if (forge.state.pending; as pending) {
                   <fieldset class="forge-options" data-forge-options>
                     <legend>{{ 'equipment.forge.chooseTitle' | translate }}</legend>
-                    <p>{{ 'equipment.forge.chooseHint' | translate }}</p>
+                    <p>{{ (pending.conversion ? 'equipment.forge.conversionChoice' : 'equipment.forge.chooseHint') | translate }}</p>
                     <div class="forge-choices">
                       @for (choice of pending.choices; track $index) {
                         <label class="card">
@@ -201,7 +228,37 @@ interface GainRow {
                       }
                     </div>
                   </fieldset>
-                } @else if (info.currentLevel < info.maxLevel) {
+                } @else {
+                  @if (FORGE_QUALITIES[forge.quality].specialLimit) {
+                    <div class="forge-actions">
+                      <button type="button" roButton size="small" data-open-craft (click)="craftOpen.set(!craftOpen())">
+                        {{ (craftOpen() ? 'npc.blacksmith.refine' : 'equipment.forge.workshop') | translate }}
+                      </button>
+                    </div>
+                  }
+                  @if (craftOpen()) {
+                    <p>{{ 'equipment.forge.craftQuota' | translate:
+                      { rerolls: rerollsLeft(forge.state.rerollsUsed), locks: forge.state.locks?.length ?? 0 } }}</p>
+                    <div class="forge-workshop">
+                      @for (roll of forge.state.rolls; track $index) {
+                        @let locked = forge.state.locks?.includes($index) ?? false;
+                        <div class="forge-workshop-row">
+                          <strong>{{ forgeAffixText(forge.quality, roll) }}</strong>
+                          <button type="button" roButton size="small" [attr.data-lock-affix]="$index"
+                            [attr.aria-pressed]="locked"
+                            [disabled]="saving() || (!locked && ((forge.state.locks?.length ?? 0) >= 2 || (stash().zeny ?? 0) < lockCost))"
+                            (click)="onForgeLock($index)">
+                            {{ (locked ? 'equipment.forge.unlock' : 'equipment.forge.lock') | translate: { zeny: lockCost } }}
+                          </button>
+                          <button type="button" roButton size="small" [attr.data-reroll-affix]="$index"
+                            [disabled]="saving() || locked || !canPayReroll(forge.quality, forge.state.rerollsUsed)"
+                            (click)="onForgeReroll($index)">
+                            {{ 'equipment.forge.rerollFor' | translate: { zeny: rerollCost(forge.quality) } }}
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  } @else if (info.currentLevel < info.maxLevel) {
                   <div class="forge-preview">
                     @if (forge.milestone && forge.milestoneQuality !== undefined && forge.milestoneQuality > forge.quality) {
                       <strong data-forge-milestone>
@@ -217,10 +274,11 @@ interface GainRow {
                     </span>
                     <span>{{ 'equipment.forge.balance' | translate: { zeny: stash().zeny ?? 0 } }}</span>
                   </div>
+                  }
                 }
               }
 
-              @if (!info.forge?.state?.pending) {
+              @if (!craftOpen() && !info.forge?.state?.pending && !info.forge?.state?.reroll) {
                 <div class="ref-ores">
                   <div class="ref-ore sel">
                     @if (itemIcon(info.oreId); as oreUrl) {
@@ -306,12 +364,17 @@ interface GainRow {
           {{ 'global.close' | translate }}
         </button>
         <span class="spacer"></span>
-        @if (preview()?.forge?.state?.pending; as pending) {
+        @if (preview()?.forge?.state?.reroll; as reroll) {
+          <button type="button" roButton variant="primary" data-confirm-reroll
+            [disabled]="selectedChoice() === null || saving()" (click)="onRerollChoice(reroll.index)">
+            {{ 'equipment.forge.chooseConfirm' | translate }}
+          </button>
+        } @else if (preview()?.forge?.state?.pending; as pending) {
           <button type="button" roButton variant="primary" data-forge-confirm
             [disabled]="selectedChoice() === null || saving()" (click)="onForgeChoice(pending.level)">
             {{ 'equipment.forge.chooseConfirm' | translate }}
           </button>
-        } @else {
+        } @else if (!craftOpen()) {
           <button
             type="button"
             roButton
@@ -602,6 +665,30 @@ interface GainRow {
       margin-bottom: 8px;
     }
 
+    .forge-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .forge-workshop {
+      display: grid;
+      gap: 6px;
+    }
+
+    .forge-workshop-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 7px;
+      border: 1px solid var(--ro-line);
+      border-radius: 6px;
+    }
+
+    .forge-workshop-row strong {
+      margin-inline-end: auto;
+    }
+
     .forge-preview,
     .forge-options {
       display: grid;
@@ -624,6 +711,10 @@ interface GainRow {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
       gap: 0.45rem;
+    }
+
+    .forge-reroll-choices {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
     }
 
     .forge-choices .card {
@@ -778,6 +869,10 @@ export class BlacksmithDialogComponent {
   readonly selectedUid = signal<string | null>(null);
   readonly lastMessage = signal<{ readonly ok: boolean; readonly text: string } | null>(null);
 
+  readonly FORGE_QUALITIES = FORGE_QUALITIES;
+  readonly lockCost = FORGE_LOCK_COST;
+  readonly rerollCost = forgeRerollCost;
+  readonly craftOpen = signal(false);
   readonly selectedChoice = signal<number | null>(null);
   readonly saving = signal(false);
 
@@ -788,7 +883,10 @@ export class BlacksmithDialogComponent {
     effect(() => {
       const charId = this.character().id;
       if (this.selectedUid() !== null) return;
-      const pending = this.refinableItems().find((gear) => readForgeState(gear)?.pending);
+      const pending = this.refinableItems().find((gear) => {
+        const state = readForgeState(gear);
+        return state?.pending || state?.reroll;
+      });
       const saved = pending?.uid ?? BlacksmithDialogComponent.lastSelection.get(charId);
       if (saved && this.refinableItems().some((g) => g.uid === saved)) {
         this.selectedUid.set(saved);
@@ -850,6 +948,7 @@ export class BlacksmithDialogComponent {
 
   /** 切換檢視時清除尚未提交的選擇。 */
   selectGear(uid: string): void {
+    this.craftOpen.set(false);
     this.selectedChoice.set(null);
     this.selectedUid.set(uid);
     BlacksmithDialogComponent.lastSelection.set(this.character().id, uid);
@@ -1020,10 +1119,49 @@ export class BlacksmithDialogComponent {
     const gear = this.selectedGear();
     const choice = this.selectedChoice();
     if (!gear || choice === null || this.saving()) return;
-    const stash = settleForgeAffix(this.stash(), gear.uid, level, choice);
+    const slot = this.preview()?.forge?.state.rolls.length;
+    const stash = settleForgeAffix(this.stash(), gear.uid, level, choice, slot);
     if (!stash) return;
     this.selectedChoice.set(null);
     this.emitStash(stash);
+  }
+
+  /** 顯示剩餘的實際換詞次數。 */
+  rerollsLeft(used = 0): number {
+    return FORGE_REROLL_LIMIT - used;
+  }
+
+  /** 同時檢查材料、Zeny 和換詞剩餘次數。 */
+  canPayReroll(quality: ForgeQuality, used = 0): boolean {
+    return this.rerollsLeft(used) > 0 && (this.stash().materials[FORGE_REROLL_ORE] ?? 0) > 0 &&
+      (this.stash().zeny ?? 0) >= forgeRerollCost(quality);
+  }
+
+  /** 提交鎖定或免費解除鎖定。 */
+  onForgeLock(index: number): void {
+    const gear = this.selectedGear();
+    if (!gear || this.saving()) return;
+    const stash = payForgeLock(this.stash(), gear, index);
+    if (stash) this.emitStash(stash);
+  }
+
+  /** 支付本輪重擲，使候選可在重開後繼續選擇。 */
+  onForgeReroll(index: number): void {
+    const gear = this.selectedGear();
+    if (!gear || this.saving()) return;
+    const stash = payForgeReroll(this.stash(), gear, index);
+    this.selectedChoice.set(null);
+    if (stash) this.emitStash(stash);
+  }
+
+  /** 提交已保存的重擲選擇。 */
+  onRerollChoice(index: number): void {
+    const gear = this.selectedGear();
+    const choice = this.selectedChoice();
+    if (!gear || choice === null || this.saving()) return;
+    const stash = settleForgeReroll(this.stash(), gear.uid, index, choice < 0 ? null : choice);
+    this.selectedChoice.set(null);
+    if (stash) this.emitStash(stash);
   }
 
   /** 提交濃縮礦的扣料與產物。 */

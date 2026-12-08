@@ -18,6 +18,9 @@ import {
 } from '@entities/character';
 import {
   EQUIPMENT_SLOTS,
+  previewForgeConversion,
+  confirmForgeConversion,
+  type ForgeConversionPreview,
   readForgeState,
   calculateItemGearScore,
   canEquipInSlot,
@@ -38,12 +41,14 @@ import {
   JEWEL_FIXED_STAT_TO_PLAYER_STAT,
   JEWEL_TWO_HANDED_MULTIPLIER,
   getJewelValue,
+  getJewelSocketCount,
   parseJewelKey,
   scoreJewelSlots,
   JewelColor,
   type FixedJewelStatKey,
 } from '@entities/jewel';
 import { getJob, type JobId } from '@entities/job';
+import { listStages } from '@entities/stage';
 import { getJobLineage, getTalentById } from '@entities/talent';
 import type { DerivedCombatStats } from './character-panel.types';
 
@@ -508,3 +513,40 @@ export function clearNewEquipmentFlags(stash: AccountStash, characterId: string)
 
 /** 取得六維屬性清單（轉發常數供模板迴圈使用） */
 export const PANEL_PRIMARY_STATS: readonly PrimaryStat[] = PRIMARY_STATS;
+
+/** 預覽既有孔位與可保留的詞條。 */
+export function characterForgePreview(gear: GearInstance): ForgeConversionPreview | undefined {
+  return previewForgeConversion(gear, getJewelSocketCount(gear.tier, gear.quality));
+}
+
+/** 確認轉換前重新檢查實例，並在同一筆更新返還鑲嵌物與保存入場資格。 */
+export function convertCharacterGear(
+  character: Character,
+  stash: AccountStash,
+  expected: GearInstance,
+  keep: ReadonlySet<number>,
+  rng: () => number = Math.random,
+): { readonly character: Character; readonly stash: AccountStash } | undefined {
+  const gear = stash.inventory.find((entry) => entry.uid === expected.uid);
+  if (!gear || JSON.stringify(gear) !== JSON.stringify(expected)) return undefined;
+  const preview = characterForgePreview(gear);
+  if (!preview) return undefined;
+  const converted = confirmForgeConversion(gear, preview, keep, rng);
+  if (!converted) return undefined;
+  const cards = { ...stash.cards };
+  const jewels = { ...stash.jewels };
+  for (const id of preview.returnedCards) cards[id] = (cards[id] ?? 0) + 1;
+  for (const id of preview.returnedJewels) jewels[id] = (jewels[id] ?? 0) + 1;
+  const gs = computeCharacterGearScore(character, stash);
+  const worn = Object.values(character.equipped).includes(gear.uid);
+  const eligible = worn
+    ? [...new Set([
+        ...(Array.isArray(character.forgeStageEligibility) ? character.forgeStageEligibility : []),
+        ...listStages(true).filter((stage) => stage.gsMin > 0 && stage.gsMin <= gs).map((stage) => stage.id),
+      ])]
+    : character.forgeStageEligibility;
+  return {
+    character: eligible ? { ...character, forgeStageEligibility: eligible } : character,
+    stash: { ...stash, cards, jewels, inventory: stash.inventory.map((entry) => entry.uid === gear.uid ? converted : entry) },
+  };
+}
