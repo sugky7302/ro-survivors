@@ -1,7 +1,11 @@
+import { TranslateService } from '@shared/lib/i18n';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { SkillTooltipDirective } from './skill-tooltip.directive';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 /** 提供兩個技能錨點及可變數值，驗證提示切換和更新。 */
 @Component({
@@ -17,6 +21,8 @@ class FixtureComponent {
 
 describe('技能提示入口', () => {
   it('顯示技能內容、更新戰鬥數值，切換和 Escape 時只保留當前提示', async () => {
+    await TestBed.inject(TranslateService).setLocale('es');
+    await TestBed.inject(TranslateService).preloadDomains(['skill']);
     const fixture = TestBed.createComponent(FixtureComponent);
     fixture.detectChanges();
     const [bash, fire] = fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>;

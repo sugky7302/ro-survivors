@@ -8,12 +8,13 @@ import {
   Component,
   HostListener,
   computed,
+  inject,
   input,
   output,
   signal,
 } from '@angular/core';
 import { getJob, type JobId } from '@entities/job';
-import { TALENT_CATALOG } from '@entities/talent';
+import { TALENT_CATALOG, talentNameKey } from '@entities/talent';
 import {
   TOWER_DEMO_SPEEDS,
   formatReplayClock,
@@ -21,24 +22,24 @@ import {
   type LocalTowerReplay,
   type TowerDemoSpeed,
 } from '@entities/tower';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { TranslateService, BattleLabelPipe, TranslatePipe } from '@shared/lib/i18n';
 import { getActiveSkillSpec } from '../model/index';
 
 @Component({
   selector: 'battle-demo-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, KeyValuePipe, TranslatePipe],
+  imports: [DatePipe, KeyValuePipe, TranslatePipe, BattleLabelPipe],
   template: `
     <div id="demo-bar" class="demo-bar">
       <div class="demo-info">
-        <b>{{ 'Demo' | translate }} #{{ replay().id }}</b>
+        <b>{{ 'battle.replay.demo' | translate }} #{{ replay().id }}</b>
         <span>
-          {{ replay().characterName }} · {{ jobNameKey() | translate }}
+          {{ replay().characterName }} · {{ jobNameKey() | battleLabel }}
         </span>
         <span class="muted">
           {{ replay().startedAt | date: 'short' }} ·
-          {{ 'Piso' | translate }} {{ replay().floorReached }} ·
-          {{ 'Puntuación' | translate }} {{ replay().score }}
+          {{ 'battle.replay.floor' | translate }} {{ replay().floorReached }} ·
+          {{ 'battle.ui.score' | translate }} {{ replay().score }}
         </span>
       </div>
 
@@ -46,7 +47,7 @@ import { getActiveSkillSpec } from '../model/index';
         <button
           type="button"
           class="demo-play"
-          [title]="'Reproducir o pausar (Espacio)' | translate"
+          [title]="'battle.replay.playOrPauseSpace' | translate"
           (click)="togglePlay.emit()"
         >
           {{ playing() ? '⏸' : '▶' }}
@@ -54,7 +55,7 @@ import { getActiveSkillSpec } from '../model/index';
         <span class="demo-time">{{ currentClock() }} / {{ totalClock() }}</span>
         <div
           class="demo-track"
-          [title]="'Ir a este momento' | translate"
+          [title]="'battle.replay.goToThisMoment' | translate"
           data-ui-click
           (click)="onTrackClick($event)"
         >
@@ -76,13 +77,13 @@ import { getActiveSkillSpec } from '../model/index';
           type="button"
           class="demo-build-btn"
           [class.on]="showBuild()"
-          [title]="'Equipo, stats, talentos y skills con los que entró' | translate"
+          [title]="'battle.replay.gearStatsTalentsAndSkillsItEnteredWith' | translate"
           (click)="showBuild.set(!showBuild())"
         >
-          {{ 'Build' | translate }}
+          {{ 'battle.replay.build' | translate }}
         </button>
         <button type="button" class="demo-exit" (click)="exit.emit()">
-          {{ 'Volver a Prontera' | translate }}
+          {{ 'battle.returnToTown' | translate }}
         </button>
       </div>
 
@@ -91,20 +92,20 @@ import { getActiveSkillSpec } from '../model/index';
           <div class="db-sec db-head">
             <b>{{ replay().characterName }}</b>
             <span>
-              {{ jobNameKey() | translate }} ·
-              {{ 'Nv {n}' | translate: { n: replay().build.level } }} ·
-              {{ 'Job {n}' | translate: { n: replay().build.jobLevel } }}
+              {{ jobNameKey() | battleLabel }} ·
+              {{ 'skill.picker.level' | translate: { n: replay().build.level } }} ·
+              {{ 'battle.replay.jobN' | translate: { n: replay().build.jobLevel } }}
             </span>
           </div>
           <div class="db-sec">
-            <h4>{{ 'Stats' | translate }}</h4>
+            <h4>{{ 'battle.replay.stats' | translate }}</h4>
             @for (stat of replay().build.stats | keyvalue; track stat.key) {
               <span class="db-chip">{{ stat.key.toUpperCase() }} {{ stat.value }}</span>
             }
           </div>
           @if (talentEntries().length > 0) {
             <div class="db-sec">
-              <h4>{{ 'Talentos' | translate }}</h4>
+              <h4>{{ 'battle.replay.talents' | translate }}</h4>
               @for (tal of talentEntries(); track tal.id) {
                 <span class="db-chip">
                   {{ tal.nameKey | translate }} <b>{{ tal.rank }}/{{ tal.maxRank }}</b>
@@ -114,17 +115,17 @@ import { getActiveSkillSpec } from '../model/index';
           }
           @if (skillEntries().length > 0) {
             <div class="db-sec">
-              <h4>{{ 'Skills de la torre' | translate }}</h4>
+              <h4>{{ 'battle.replay.towerSkills' | translate }}</h4>
               @for (sk of skillEntries(); track sk.id) {
-                <span class="db-chip">{{ sk.nameKey | translate }}</span>
+                <span class="db-chip">{{ sk.nameKey | battleLabel }}</span>
               }
             </div>
           }
           @if (towerUpgradeEntries().length > 0) {
             <div class="db-sec">
-              <h4>{{ 'Mejoras de la torre' | translate }}</h4>
+              <h4>{{ 'battle.replay.towerUpgrades' | translate }}</h4>
               @for (up of towerUpgradeEntries(); track up.id) {
-                <span class="db-chip">{{ up.nameKey | translate }} <b>{{ up.rank }}</b></span>
+                <span class="db-chip">{{ up.nameKey | battleLabel }} <b>{{ up.rank }}</b></span>
               }
             </div>
           }
@@ -242,6 +243,12 @@ import { getActiveSkillSpec } from '../model/index';
   `,
 })
 export class DemoBarComponent {
+  /** 天賦名稱沿用 K4 的領域 key。只在開啟重播時載入。 */
+  constructor() {
+    const translate = inject(TranslateService);
+    void translate.preloadDomains(['talent']);
+  }
+
   readonly replay = input.required<LocalTowerReplay>();
   readonly tick = input.required<number>();
   readonly totalTicks = input.required<number>();
@@ -296,7 +303,7 @@ export class DemoBarComponent {
         const node = TALENT_CATALOG[id];
         return {
           id,
-          nameKey: node?.name ?? id,
+          nameKey: node ? talentNameKey(node) : id,
           rank,
           maxRank: node?.maxRank ?? rank,
         };

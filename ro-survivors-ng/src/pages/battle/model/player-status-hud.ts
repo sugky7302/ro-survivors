@@ -1,4 +1,3 @@
-import { STATUS_LABEL_KEYS } from '@entities/status-effect';
 import type { Translator } from '@shared/lib/i18n';
 import type { PlayerStatusHudView } from '@widgets/battle-hud';
 import type { BattleBuffState, BattlePlayerState } from './battle-state';
@@ -102,7 +101,7 @@ function buffView(buff: BattleBuffState, t: Translator): PlayerStatusHudView | u
 export function buildPlayerStatusHud(player: BattlePlayerState, t: Translator): PlayerStatusHudView[] {
   const buffs = player.buffs.flatMap((buff) => buffView(buff, t) ?? []);
   return [...buffs, ...(player.statuses ?? []).map((status) => {
-    const labelKey = STATUS_LABEL_KEYS[status.id];
+    const labelKey = `hud.status.${status.id}`;
     return {
       id: status.id,
       labelKey,

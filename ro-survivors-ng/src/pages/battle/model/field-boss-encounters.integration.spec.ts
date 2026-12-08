@@ -149,7 +149,7 @@ describe('洛陽稀有頭目', () => {
   it('點香後擊敗正式出場的 White Lady 才啟動六秒儀式', () => {
     const init = festivalConfig(1, true);
     const { sim, events, death } = defeatWhiteLady(init);
-    expect(events).toContainEqual({ type: 'announce', key: 'Algo despierta bajo el lago…' });
+    expect(events).toContainEqual({ type: 'announce', key: 'battle.ui.somethingStirsBeneathTheLake' });
     expect(sim.getState().wave).toMatchObject({
       festivalRitual: { x: death.x, y: death.y, elapsedMs: 0 },
       mvpEnrageAtMs: null, lootUntilMs: null, nextBossId: 'dark_snake_lord',

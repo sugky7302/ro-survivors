@@ -37,7 +37,7 @@ describe('goblin_king 低血逃跑的公告與音效（原作 Co.killEnemy）', 
     const announce = sim.drainEvents().find((e) => e.type === 'announce');
     expect(announce).toBeDefined();
     expect(announce).toMatchObject({
-      key: '{name}: «{line}»',
+      key: 'battle.ui.nameLine',
       args: {
         name: 'Goblin King',
         line: '¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!',

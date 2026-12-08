@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { translateBattleLabel, TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { RoWindowComponent } from '@shared/ui';
 import { SummaryLootComponent, type SummaryLootItemView, type SummaryLootView } from './summary-loot.component';
@@ -81,13 +81,13 @@ export interface PauseSummaryView {
   template: `
     @if (phase() === 'paused') {
       <div class="overlay">
-        <ro-window class="small-window" [windowTitle]="'Pausa' | translate">
+        <ro-window class="small-window" [windowTitle]="'battle.pause.title' | translate">
           <div class="pause-btns">
-            <button roButton type="button" (click)="resume.emit()">{{ 'Continuar' | translate }}</button>
-            <button roButton type="button" (click)="openOptions.emit()">{{ 'Opciones' | translate }}</button>
+            <button roButton type="button" (click)="resume.emit()">{{ 'battle.pause.resume' | translate }}</button>
+            <button roButton type="button" (click)="openOptions.emit()">{{ 'battle.summary.options' | translate }}</button>
             <button roButton type="button" (click)="quit()">{{ quitLabel() | translate }}</button>
             @if (endless() && !floorMode()) {
-              <button roButton type="button" (click)="abort.emit()">{{ 'Terminar la partida' | translate }}</button>
+              <button roButton type="button" (click)="abort.emit()">{{ 'battle.summary.endTheRun' | translate }}</button>
             }
           </div>
           @if (pausedLoot(); as loot) {
@@ -100,27 +100,27 @@ export interface PauseSummaryView {
     }
     @if (summary(); as s) {
       <div class="overlay">
-        <ro-window class="summary-window" [windowTitle]="(s.victory ? '¡Has sobrevivido!' : 'Has muerto') | translate">
+        <ro-window class="summary-window" [windowTitle]="(s.victory ? 'battle.summary.youSurvived' : 'battle.summary.youDied') | translate">
           <div class="go-stats">
             <section class="go-box">
-              <div class="go-box-title"><span>{{ 'Partida' | translate }}</span></div>
+              <div class="go-box-title"><span>{{ 'battle.summary.run' | translate }}</span></div>
               <div class="go-chips">
                 <div class="go-chip"><span>Job</span><b>{{ s.jobName }}</b></div>
-                <div class="go-chip"><span>{{ 'Tiempo' | translate }}</span><b>{{ clock(s.elapsedMs) }}</b></div>
-                <div class="go-chip"><span>{{ 'Nv en partida' | translate }}</span><b>{{ s.levelReached }}</b></div>
-                <div class="go-chip"><span>{{ 'Monstruos' | translate }}</span><b>{{ s.kills }}</b></div>
-                <div class="go-chip"><span>{{ 'Jefes' | translate }}</span><b>{{ s.bossKills }}</b></div>
+                <div class="go-chip"><span>{{ 'battle.summary.time' | translate }}</span><b>{{ clock(s.elapsedMs) }}</b></div>
+                <div class="go-chip"><span>{{ 'battle.summary.runLevel' | translate }}</span><b>{{ s.levelReached }}</b></div>
+                <div class="go-chip"><span>{{ 'battle.summary.monsters' | translate }}</span><b>{{ s.kills }}</b></div>
+                <div class="go-chip"><span>{{ 'battle.summary.bosses' | translate }}</span><b>{{ s.bossKills }}</b></div>
                 @if (s.endless; as tower) {
                   @if (showTowerScore(s.endless)) {
-                    <div class="go-chip"><span>{{ 'Puntuación' | translate }}</span><b>{{ tower.score }}</b></div>
-                    <div class="go-chip"><span>{{ 'Mejor combo' | translate }}</span><b>{{ tower.bestCombo }}</b></div>
+                    <div class="go-chip"><span>{{ 'battle.ui.score' | translate }}</span><b>{{ tower.score }}</b></div>
+                    <div class="go-chip"><span>{{ 'battle.summary.bestCombo' | translate }}</span><b>{{ tower.bestCombo }}</b></div>
                   }
-                  <div class="go-chip"><span>{{ 'Piso' | translate }}</span><b>{{ tower.startFloor + tower.clearedFloors - (tower.clearedFloors > 0 ? 1 : 0) }}</b></div>
-                  <div class="go-chip"><span>{{ 'Pisos superados' | translate }}</span><b>{{ tower.clearedFloors }}</b></div>
-                  <div class="go-chip"><span>{{ 'Puntos de la torre' | translate }}</span><b>+{{ tower.pointsEarned }}</b></div>
-                  <div class="go-chip"><span>{{ 'Puntos libres' | translate }}</span><b>{{ tower.freePoints }}</b></div>
+                  <div class="go-chip"><span>{{ 'battle.replay.floor' | translate }}</span><b>{{ tower.startFloor + tower.clearedFloors - (tower.clearedFloors > 0 ? 1 : 0) }}</b></div>
+                  <div class="go-chip"><span>{{ 'battle.summary.floorsCleared' | translate }}</span><b>{{ tower.clearedFloors }}</b></div>
+                  <div class="go-chip"><span>{{ 'battle.summary.towerPoints' | translate }}</span><b>+{{ tower.pointsEarned }}</b></div>
+                  <div class="go-chip"><span>{{ 'battle.summary.freePoints' | translate }}</span><b>{{ tower.freePoints }}</b></div>
                   @if (tower.floorsNext !== null && !s.cheatCommands?.length) {
-                    <button roButton type="button" (click)="continueFloor.emit(tower.startFloor + tower.clearedFloors)">{{ 'Seguir en el piso {n}' | translate: { n: tower.startFloor + tower.clearedFloors } }}</button>
+                    <button roButton type="button" (click)="continueFloor.emit(tower.startFloor + tower.clearedFloors)">{{ 'battle.summary.continueOnFloorN' | translate: { n: tower.startFloor + tower.clearedFloors } }}</button>
                   }
                 }
               </div>
@@ -133,16 +133,16 @@ export interface PauseSummaryView {
             }
             @if (s.hasExp && !s.cheatCommands?.length) {
               <section class="go-box">
-                <div class="go-box-title"><span>{{ 'Experiencia' | translate }}</span></div>
+                <div class="go-box-title"><span>{{ 'battle.summary.experience' | translate }}</span></div>
                 <div class="go-exp">
-                  <span>{{ 'EXP base' | translate }}: <b>+{{ s.baseExpGained }}</b> · Base Lv <b>{{ s.newBaseLevel }}</b></span>
+                  <span>{{ 'battle.summary.baseExp' | translate }}: <b>+{{ s.baseExpGained }}</b> · Base Lv <b>{{ s.newBaseLevel }}</b></span>
                   @if (s.baseLevelsGained > 0) {
-                    <span class="levelup-msg">{{ '¡Subes a Base Lv {lv}!' | translate: { lv: s.newBaseLevel } }} {{ '+{n} puntos de estado' | translate: { n: s.statPointsGained } }}</span>
+                    <span class="levelup-msg">{{ 'battle.summary.youReachedBaseLvLv' | translate: { lv: s.newBaseLevel } }} {{ 'battle.summary.nStatPoints' | translate: { n: s.statPointsGained } }}</span>
                   }
                   <div class="bar exp" [class.full]="s.isBaseMaxLevel"><div [style.width.%]="expPct(s.baseExpRatio)"></div></div>
-                  <span>{{ 'EXP de job' | translate }}: <b>+{{ s.jobExpGained }}</b> · Job Lv <b>{{ s.newJobLevel }}</b></span>
+                  <span>{{ 'battle.summary.jobExp' | translate }}: <b>+{{ s.jobExpGained }}</b> · Job Lv <b>{{ s.newJobLevel }}</b></span>
                   @if (s.jobLevelsGained > 0) {
-                    <span class="levelup-msg">{{ '¡Subes a Job Lv {lv}!' | translate: { lv: s.newJobLevel } }} {{ (s.talentPointsGained > 1 ? '+{n} puntos de talento' : '+{n} punto de talento') | translate: { n: s.talentPointsGained } }}</span>
+                    <span class="levelup-msg">{{ 'battle.summary.youReachedJobLvLv' | translate: { lv: s.newJobLevel } }} {{ (s.talentPointsGained > 1 ? 'battle.summary.nTalentPoints' : 'battle.summary.nTalentPoint') | translate: { n: s.talentPointsGained } }}</span>
                   }
                   <div class="bar exp job" [class.full]="s.isJobMaxLevel"><div [style.width.%]="expPct(s.jobExpRatio)"></div></div>
                 </div>
@@ -155,12 +155,12 @@ export interface PauseSummaryView {
 
             <section class="go-box">
               <div class="go-box-title">
-                <span>{{ 'Daño de la partida' | translate }}</span>
+                <span>{{ 'battle.damage.title' | translate }}</span>
                 <b>{{ fmt(s.totalDamage) }} · {{ fmt(totalDps()) }} DPS</b>
               </div>
               <div class="dps-list go-dps" data-testid="summary-dps">
                 @if (s.dps.length === 0) {
-                  <div class="dps-empty">{{ 'Aún no has hecho daño.' | translate }}</div>
+                  <div class="dps-empty">{{ 'battle.damage.empty' | translate }}</div>
                 } @else {
                   @for (entry of s.dps; track $index; let i = $index) {
                     @let bar = entryBar(entry);
@@ -175,7 +175,7 @@ export interface PauseSummaryView {
             </section>
           </div>
           <div roWindowFooter class="btn-row pad">
-            <button roButton variant="primary" type="button" (click)="confirm.emit()">{{ 'Volver al personaje' | translate }}</button>
+            <button roButton variant="primary" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
           </div>
         </ro-window>
       </div>
@@ -229,6 +229,12 @@ export interface PauseSummaryView {
 })
 export class PauseSummaryComponent {
   private readonly i18n = inject(TranslateService);
+
+  /** 為技能、道具與既有續玩資料查詢目前語系的顯示文字。 */
+  private label(source: string, args?: TranslationArgs): string {
+    return translateBattleLabel(source, (key, params) => this.i18n.translate(key, params), this.i18n.locale(), args);
+  }
+
 
   readonly phase = input.required<PausePhase>();
   readonly canSuspend = input(false);
@@ -300,6 +306,6 @@ export class PauseSummaryComponent {
   }
 
   protected entryLabel(entry: SummaryDpsView): string {
-    return formatSummaryDpsLabel(entry, (key) => this.i18n.translate(key));
+    return formatSummaryDpsLabel(entry, (key) => this.label(key));
   }
 }

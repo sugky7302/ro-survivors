@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { TranslateService } from '@shared/lib/i18n';
 import { OverlayService } from '@shared/ui';
 import { PauseSummaryComponent, type PauseSummaryView } from './pause-summary.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 function summary(overrides: Partial<PauseSummaryView> = {}): PauseSummaryView {
   return {
@@ -34,10 +37,11 @@ function summary(overrides: Partial<PauseSummaryView> = {}): PauseSummaryView {
 }
 
 /** 掛載結算畫面與測試資料。 */
-async function render(view: PauseSummaryView, locale?: 'zh-TW'): Promise<HTMLElement> {
+async function render(view: PauseSummaryView, locale: 'zh-TW' | 'es' = 'es'): Promise<HTMLElement> {
   TestBed.resetTestingModule();
   await TestBed.configureTestingModule({ imports: [PauseSummaryComponent] }).compileComponents();
-  if (locale) await TestBed.inject(TranslateService).setLocale(locale);
+  await TestBed.inject(TranslateService).preloadDomains(['battle', 'skill', 'monster', 'equipment']);
+  await TestBed.inject(TranslateService).setLocale(locale);
   const fixture = TestBed.createComponent(PauseSummaryComponent);
   fixture.componentRef.setInput('phase', 'victory');
   fixture.componentRef.setInput('summary', view);
@@ -54,6 +58,8 @@ interface PauseFixture {
 async function renderPaused(overrides: { endless?: boolean; floorMode?: boolean; saveUsed?: boolean; canSuspend?: boolean } = {}): Promise<PauseFixture> {
   TestBed.resetTestingModule();
   await TestBed.configureTestingModule({ imports: [PauseSummaryComponent] }).compileComponents();
+  await TestBed.inject(TranslateService).preloadDomains(['battle', 'skill', 'monster', 'equipment']);
+  await TestBed.inject(TranslateService).setLocale('es');
   const fixture = TestBed.createComponent(PauseSummaryComponent);
   fixture.componentRef.setInput('phase', 'paused');
   fixture.componentRef.setInput('endless', overrides.endless ?? false);
@@ -102,6 +108,7 @@ describe('PauseSummaryComponent', () => {
   it('暫停與結算畫面的戰利品支援滑鼠、鍵盤和 Escape', async () => {
     TestBed.resetTestingModule();
     await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['battle', 'skill', 'monster', 'equipment']);
     const gear = {
       icon: 'assets/items/1104.png', title: '+3 圓月刀', quality: 3,
       subtitle: '稀有 · 武器', details: ['+19 ATK', '精煉 +3', '卡片 · 波利卡片'],

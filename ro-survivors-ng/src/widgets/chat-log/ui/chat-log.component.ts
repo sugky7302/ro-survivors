@@ -4,12 +4,12 @@ import { PlayerPreferencesRepository } from '@entities/player-settings';
 import { CHEAT_USAGE, parseCheatCommand, type CheatCommand } from '@features/cheat-commands';
 import { AutoBackupService, AutoBackupStatus } from '@features/auto-backup';
 import { APP_BUILD_INFO, formatSplashVersion } from '@shared/ui';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { BattleLabelPipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 
 /** 共用的本機聊天面板。頁面負責將已驗證的命令交給目前戰鬥。 */
 @Component({
   selector: 'ro-chat-log',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, BattleLabelPipe],
   templateUrl: './chat-log.component.html',
   styleUrl: './chat-log.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

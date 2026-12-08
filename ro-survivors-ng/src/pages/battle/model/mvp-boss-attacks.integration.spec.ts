@@ -142,7 +142,7 @@ describe('White Lady 的控制與階段', () => {
   it('Remolino del lago 先拉動玩家，再結算中央衝擊', () => {
     const { sim, init } = engage(0, LADY, 470);
     const phase = resume(sim, init, 66_000);
-    expect(advance(phase, 50)).toContainEqual(cast('Remolino del lago'));
+    expect(advance(phase, 50)).toContainEqual(cast('battle.announcement.lakeWhirlpool'));
     const boss = phase.getState().monsters.find((monster) => monster.defId === LADY);
     expect(boss?.bossZones?.[0]).toMatchObject({ radius: 620, totalMs: 3200, style: 'rose_vortex' });
     expect(boss?.bossTelegraphs?.[0]).toMatchObject({ radius: 220, totalMs: 3200 });
@@ -155,9 +155,9 @@ describe('White Lady 的控制與階段', () => {
   it('Crecida del lago 在第二階段依序收縮三道環形水位', () => {
     const { sim, init } = engage(1, LADY, 470);
     const phase = resume(sim, init, 33_000);
-    expect(advance(phase, 50)).toContainEqual(cast('Remolino del lago'));
+    expect(advance(phase, 50)).toContainEqual(cast('battle.announcement.lakeWhirlpool'));
     const start = advance(phase, 50);
-    expect(start).toContainEqual(cast('Crecida del lago'));
+    expect(start).toContainEqual(cast('battle.announcement.lakeFlood'));
     expect(sounds(start, 'waves')).toHaveLength(1);
     const events = advance(phase, 2400);
     const rings = impacts(events, 'rose').flatMap((event) => event.type === 'boss_area_fx' ? [event.area] : []);
@@ -263,7 +263,7 @@ describe('Evil Snake Lord 的三個半血階段', () => {
   it('Marco de tinta 圈外第一跳延後一秒，安全圈繼續均速內縮', () => {
     const { sim, init } = engage(3, SNAKE, 470);
     const phase = resume(sim, init, 66_000);
-    expect(advance(phase, 50)).toContainEqual(cast('Marco de tinta'));
+    expect(advance(phase, 50)).toContainEqual(cast('battle.announcement.inkFrame'));
     const ring = () => snakeTraces(phase, 'ink_frame')[0]!.areas[0]!;
     const start = ring();
     expect(start).toMatchObject({ kind: 'ring', innerRadius: 760 });
@@ -278,7 +278,7 @@ describe('Evil Snake Lord 的三個半血階段', () => {
   it('Obra maestra 兩筆畫完後才放出兩隻 ink_serpent', () => {
     const { sim, init } = engage(3, SNAKE, 520);
     const phase = resume(sim, init, 33_000);
-    expect(advance(phase, 100)).toContainEqual(cast('Obra maestra'));
+    expect(advance(phase, 100)).toContainEqual(cast('battle.announcement.masterpiece'));
     expect(snakeTraces(phase, 'ink_sketch')).toHaveLength(2);
     const spawn = (events: BattleEvent[]) => events.filter((event) => event.type === 'monster_spawn' && event.defId === 'ink_serpent');
     expect(spawn(advance(phase, 1290))).toHaveLength(0);
@@ -288,7 +288,7 @@ describe('Evil Snake Lord 的三個半血階段', () => {
   it('Último trazo 預畫 1.3 秒，走廊前進後離開起點會受傷', () => {
     const { sim, init } = engage(1, SNAKE, 1050);
     const phase = resume(sim, init, 10_000, 2);
-    expect(advance(phase, 50)).toContainEqual(cast('Último trazo'));
+    expect(advance(phase, 50)).toContainEqual(cast('battle.announcement.finalStroke'));
     expect(snakeTraces(phase, 'ink_sketch').some((trace) => trace.areas.length > 20)).toBe(true);
     const start = advance(phase, 1300);
     expect(snakeTraces(phase, 'ink_clean')[0]?.areas[0]).toMatchObject({ kind: 'line', width: 150 });
@@ -352,11 +352,11 @@ describe('頭目位移與階段的死亡取消與快照恢復', () => {
   });
 
   it.each([
-    [LADY, 0, 'Remolino del lago'],
-    [LADY, 1, 'Crecida del lago'],
-    [SNAKE, 0, 'Marco de tinta'],
-    [SNAKE, 1, 'Obra maestra'],
-    [SNAKE, 2, 'Último trazo'],
+    [LADY, 0, 'battle.announcement.lakeWhirlpool'],
+    [LADY, 1, 'battle.announcement.lakeFlood'],
+    [SNAKE, 0, 'battle.announcement.inkFrame'],
+    [SNAKE, 1, 'battle.announcement.masterpiece'],
+    [SNAKE, 2, 'battle.announcement.finalStroke'],
   ] as const)('%s 的第 %i 階段能保存進度，死亡時取消延遲招式', (id, phaseIndex, name) => {
     const { sim, init } = engage(5, id, 750);
     const phase = resume(sim, init, 1, phaseIndex);

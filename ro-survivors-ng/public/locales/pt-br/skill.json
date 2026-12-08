@@ -1,6 +1,363 @@
 {
   "picker": {
-    "levelGains": "Nv {n}: +{d}% de dano · +{h}% de vida a cada {levels} níveis"
+    "levelGains": "Nv {n}: +{d}% de dano · +{h}% de vida a cada {levels} níveis",
+    "level": "Nv. {n}",
+    "currentValue": "(Agora {v})",
+    "skills": "Habilidades",
+    "slotsFullYouCanOnlyUpgradeTheseNow": "Espaços cheios: agora você só pode melhorar estas habilidades.",
+    "items": "Itens",
+    "focus": "Focus",
+    "rerollCardSameSlotADifferentRoll": "Reroll card: o mesmo espaço com outro sorteio.",
+    "rerollCardSameSkillADifferentUpgrade": "Reroll card: a mesma habilidade com outra melhoria.",
+    "reroll": "Reroll",
+    "itSTheOnlyUpgradeThisSkillHasLeft": "É a única melhoria que resta para esta habilidade.",
+    "banishCardImprovementThisUpgradeWonTShowUpAgainForThisS": "Banish card improvement: esta melhoria não vai aparecer de novo para esta habilidade na partida.",
+    "banish": "Banish +",
+    "alreadyHasPriority": "Já aparece com prioridade.",
+    "focusItWillShowUpWithPriorityInChestsForTheRestOfTheRun": "Focus: vai aparecer com prioridade nos baús pelo resto da partida.",
+    "focusThisSkillWillShowUpWithPriorityForTheRestOfTheRun": "Focus: esta habilidade vai aparecer com prioridade pelo resto da partida.",
+    "banishItWonTShowUpAgainInChestsThisRun": "Banish: não vai aparecer de novo nos baús da partida.",
+    "banishThisSkillWonTShowUpAgainThisRun": "Banish: esta habilidade não vai aparecer de novo na partida.",
+    "banishThisSkillWillStopShowingUpForUpgradesThisRun": "Banish: esta habilidade vai parar de aparecer para melhorar na partida.",
+    "banishX37bae5": "Banish",
+    "pickACard1N": "Escolha uma carta (1–{n})",
+    "swapsAllTheCardsForNewOnes": "Troca todas as cartas por outras novas.",
+    "rerollDeck": "Reroll deck",
+    "picksThisAndEveryNextSkillCardAtRandomWithoutPausingThe": "Escolhe esta e todas as próximas cartas de habilidade ao acaso, sem pausar a partida. Os baús continuam manuais.",
+    "autoSkills": "Auto skills",
+    "picksThisAndEveryNextChestAtRandomWithoutPausingTheRunS": "Escolhe este e todos os próximos baús ao acaso, sem pausar a partida. As habilidades continuam manuais.",
+    "autoChests": "Auto baús",
+    "newSkill": "NOVA!",
+    "skill": "Habilidade",
+    "meat": "Carne",
+    "deity": "Divindade",
+    "chooseDeity": "Escolha sua Divindade",
+    "levelUp": "Subiu de nível!",
+    "treasureChest": "Baú do tesouro",
+    "sanctuary": "Santuário",
+    "chooseASkill": "Escolha uma habilidade",
+    "upgradeASkill": "Melhore uma habilidade",
+    "chooseAnItem": "Escolha uma peça",
+    "chooseAPieceCostZeny": "Escolha uma peça · −{cost} zeny",
+    "newItem": "NOVO!",
+    "strongerEffect": "Efeito mais forte",
+    "types": {
+      "area": "Área",
+      "projectile": "Projétil",
+      "zone": "Zona",
+      "singleTarget": "Alvo único",
+      "buff": "Buff",
+      "multiTarget": "Vários alvos",
+      "orbital": "Orbital",
+      "control": "Controle"
+    },
+    "copy": {
+      "abracadabra": "Um feitiço ao acaso: chuva de meteoros, explosão de gelo, raios sobre a horda, cura, gravidade que junta e atordoa os inimigos ou um golpe de sorte (+30% de dano por 6 s).",
+      "acid": {
+        "terror": "Você arremessa um frasco de ácido no inimigo mais próximo: muito dano e corrói a armadura dele (recebe 15% mais dano por 5 s)."
+      },
+      "aqua": {
+        "benedicta": "Você derrama água benta sobre o grupo de inimigos mais próximo: a poça dura 6 s, causa dano a cada segundo aos inimigos sobre ela e cura você enquanto permanecer dentro."
+      },
+      "arcane": {
+        "shot": "Um disparo arcano no centro do maior grupo ao alcance: ao atingir, libera um pulso que puxa os monstros próximos (exceto chefes) em sua direção."
+      },
+      "arrow": {
+        "rain": "Você dispara uma salva de flechas para o céu, que logo cai sobre o grupo marcado.",
+        "repel": "Flecha enorme que atravessa todos e os empurra para longe. Se você disparar várias, só a primeira que atinge cada inimigo causa o dano inteiro; as outras causam 50%.",
+        "shower": "Um leque de flechas contra o grupo: atinge todos à sua frente e os empurra. Dispara 2 salvas. Com níveis e cartas, até 5 salvas; cada uma causa 10% menos que a anterior. A área o alonga cada vez menos.",
+        "vulcan": "Rajada de cinco flechas muito rápidas no inimigo mais próximo."
+      },
+      "asura": {
+        "strike": "Você concentra todo o seu ki num único soco brutal contra o inimigo mais forte ao alcance."
+      },
+      "auto": {
+        "counter": "Quando um inimigo acerta você, você devolve um contra-ataque muito forte (e um menor em quem está ao redor).",
+        "guard": "Por 12 s seu escudo bloqueia 25% dos golpes que você recebe (eles não causam nada). Requer escudo."
+      },
+      "axe": {
+        "boomerang": "Você arremessa um machado giratório que atravessa todos os inimigos e volta.",
+        "tornado": "Você gira com a arma três vezes: cada volta causa dano e afasta os inimigos ao seu redor."
+      },
+      "back": {
+        "stab": "Você aparece nas costas do inimigo mais próximo e dá uma apunhalada muito forte."
+      },
+      "bash": "Golpe poderoso contra o inimigo mais próximo. As cartas de dano dão chance de atordoar.",
+      "beast": {
+        "strafing": "Duas flechas pesadas no inimigo mais forte ao alcance: +50% de dano contra chefes e elites."
+      },
+      "benedictio": "Você abençoa o chão ao seu redor: causa dano aos inimigos próximos (eficaz contra mortos-vivos e sombra) e os faz receber 15% mais dano por 5 s.",
+      "blessing": "Você se abençoa por 12 s: mais dano e conjuração mais rápida.",
+      "blitz": {
+        "beat": "Seu falcão mergulha três vezes sobre um inimigo ao acaso e também causa dano a quem está ao redor."
+      },
+      "bowling": {
+        "bash": "Dois golpes de espada de duas mãos no inimigo mais próximo que o lançam pelos ares: quem está atrás recebe 60% do golpe e é arremessado."
+      },
+      "brandish": {
+        "spear": "Do Peco, você varre com a arma tudo o que está à sua frente: causa dano e afasta os inimigos do leque."
+      },
+      "call": {
+        "homunculus": "Você chama seu homúnculo por 18 s: ele segue você e salta sobre o inimigo mais próximo uma vez por segundo.",
+        "spirits": "Você invoca esferas espirituais que giram ao seu redor por 8 s e atingem os inimigos que tocam."
+      },
+      "caltrops": "Você espalha um círculo de estrepes entre você e os inimigos: quem pisa recebe dano e fica mais lento.",
+      "cart": {
+        "revolution": "Você lança seu carrinho contra um inimigo: atinge todos ao redor e os arremessa para longe.",
+        "rush": "Você avança com o carrinho na direção em que anda, imune a dano: atropela quem estiver no caminho e o empurra para os lados para abrir passagem. Ao parar, atordoa por 1 s os inimigos a até 3 m."
+      },
+      "chain": {
+        "combo": "Quatro golpes rapidíssimos no inimigo mais próximo."
+      },
+      "charge": {
+        "attack": "O Peco investe contra o inimigo mais forte a até 6 m: bate mais forte quanto mais longe ele estava (até o dobro) e o atordoa."
+      },
+      "chemical": {
+        "protection": "Por 15 s você recebe 12% menos dano e tem +1 de armadura."
+      },
+      "claymore": {
+        "trap": "Você deixa 2 armadilhas perto dos inimigos: a primeira em que pisarem explode e causa dano a todos ao redor. Duram 12 s."
+      },
+      "cloaking": "Você fica invisível por 4 s: os inimigos não tocam em você, você fica 20% mais rápido e causa 20% mais dano.",
+      "combo": {
+        "finish": "Golpe final devastador no inimigo mais próximo: explode e causa dano a todos ao redor."
+      },
+      "concentration": "Por 10 s: +12% de AGI e DES.",
+      "counter": {
+        "kick": "Ao receber um golpe, você contra-ataca (a cada 3,6 s) com dano em área."
+      },
+      "crazy": {
+        "uproar": "Grito de Guerra: suas próximas 3 habilidades atingem mais 1 inimigo."
+      },
+      "decrease": {
+        "agi": "Uma onda que reduz a velocidade dos inimigos ao redor e causa um pouco de dano sagrado. Luz Divina e Revelação causam +30% de dano a inimigos lentos."
+      },
+      "deluge": "Você inunda o chão aos seus pés por 8 s: enquanto estiver dentro, você recupera 2% do HP por segundo, e os inimigos que pisam ficam encharcados (mais lentos e recebem um pouco de dano).",
+      "demonstration": "Você arremessa uma garrafa incendiária sobre um grupo: o chão queima por 6 s e queima quem pisa.",
+      "demoralizing": {
+        "shout": "Um grito que desmoraliza os inimigos próximos: eles causam 20% menos dano por 6 s. Também causa um pouco de dano a eles."
+      },
+      "desperado": "Você dispara em todas as direções ao seu redor.",
+      "detecting": "Seu falcão marca os 3 inimigos mais fortes à vista: eles recebem 20% mais dano por 6 s.",
+      "dissonance": "Você toca (ou dança) algo horrível: quatro pulsos de notas dissonantes causam dano aos inimigos próximos.",
+      "divest": {
+        "weapon": "Você desarma os 2 inimigos mais fortes ao alcance: eles causam 35% menos dano por 8 s."
+      },
+      "double": {
+        "strafe": "Uma salva muito rápida de flechas que seguem uma trajetória curva até o inimigo mais próximo, alternando os lados."
+      },
+      "drum": {
+        "battlefield": "Por 12 s: +12% de dano e +1 de armadura."
+      },
+      "earth": {
+        "spike": "Espinhos de rocha brotam sob o inimigo mais próximo e o lançam pelos ares. Cada nível adiciona um espinho."
+      },
+      "enchant": {
+        "poison": "Por 12 s, todos os seus golpes físicos envenenam (5,5 de dano por segundo por 3 s, cresce com o ATQ)."
+      },
+      "endure": "Você resiste aos golpes: -24% de dano recebido por 8 s.",
+      "enlarge": {
+        "weight": "Com menos de 20% de HP, você finca o carrinho no chão: recupera 20% do HP máximo, afasta todos ao redor e recebe -80% de dano por 4 s, mas fica 25% mais lento."
+      },
+      "envenom": "Estocada rápida que envenena (dano ao longo do tempo). Com arco, dispara uma flecha venenosa.",
+      "esma": "Raios espirituais sobre o inimigo mais próximo. Cada nível adiciona mais um raio.",
+      "estin": "Rajada de vento espiritual sobre o inimigo mais próximo: causa dano e afasta quem está ao redor.",
+      "estun": "Golpe espiritual no inimigo mais forte à vista: atordoa.",
+      "falling": {
+        "star": "Quatro estrelas caem sobre inimigos ao acaso e explodem ao redor."
+      },
+      "fan": {
+        "of": {
+          "knives": "Você lança dois leques de facas seguidos ao seu redor, que atingem todos os inimigos próximos. Com cartas, até 3 leques; cada um causa 20% menos que o anterior."
+        }
+      },
+      "finger": {
+        "offensive": "Você dispara três esferas espirituais seguidas contra o inimigo mais próximo."
+      },
+      "fire": {
+        "arrow": "Uma flecha de fogo lançada em arco contra o inimigo mais próximo: explode como uma bola de fogo que causa dano e incendeia tudo no impacto, espalhando fogo mais adiante e queimando os inimigos ao redor.",
+        "pillar": "Uma coluna de fogo brota sob um grupo de inimigos e os queima quatro vezes seguidas.",
+        "wall": "Ergue uma barreira de fogo entre você e os inimigos. Quem está dentro fica 25% mais lento."
+      },
+      "flaming": {
+        "petals": "Pétalas de fogo caem sobre um grupo."
+      },
+      "frost": {
+        "diver": "Rastro de gelo pelo chão que congela o inimigo. Não causa dano: apenas controla os inimigos.",
+        "nova": "Explosão de gelo ao seu redor: causa dano e congela os inimigos próximos por 2 s."
+      },
+      "full": {
+        "moon": {
+          "kick": "Chute giratório como uma lua cheia: causa dano e afasta todos os inimigos ao seu redor."
+        }
+      },
+      "fury": "Você liberta o seu espírito: por 12 s, +10% de crítico e +10 de Aceleração.",
+      "graffiti": "Você pinta o chão sob um grupo de inimigos por 7 s: quem pisa fica mais lento, recebe um pouco de dano e 10% mais de tudo.",
+      "grand": {
+        "cross": "Grande cruz de luz ao seu redor: muito dano sagrado (eficaz contra mortos-vivos e sombra), mas custa 8% do seu HP atual."
+      },
+      "greed": "Você recolhe de uma vez todo o saque ao redor e sua ganância atinge os inimigos próximos (eles dão um pouco de zeny).",
+      "grimtooth": "Lâminas de sombra brotam do chão em linha reta à sua frente: causam dano a toda a fileira de inimigos.",
+      "ground": {
+        "drift": "Granada que explode sobre um grupo."
+      },
+      "heal": "Um pulso de luz: cura você e causa dano aos inimigos ao redor (eficaz contra mortos-vivos e sombra). A cura que excede o HP máximo é armazenada como Graça: seu próximo Curar a libera como dano extra (até +100%).",
+      "heavens": {
+        "drive": "A terra explode em espinhos sob um grupo de inimigos: cinco pulsos que os afastam."
+      },
+      "heel": {
+        "drop": "Golpe de calcanhar contra o inimigo mais próximo que o atordoa por 1,1 s."
+      },
+      "hiding": "Periodicamente, você se esconde por 1,8 s: os inimigos não podem tocar você e sua velocidade aumenta. Ao sair, você causa 10% mais dano por 4 s.",
+      "hindsight": "Por 10 s, cada ataque básico tem 30% de chance de lançar Lanças de Fogo, Lanças de Gelo ou Relâmpago no alvo (escala com o ATQM).",
+      "holy": {
+        "cross": "Dois cortes em cruz de luz sagrada no inimigo mais próximo (eficaz contra mortos-vivos e sombra).",
+        "light": "Uma coluna de luz sagrada sobre os chefes à vista ou, se não houver nenhum, sobre o maior grupo de inimigos: um golpe muito forte que também atinge os que estão ao redor (eficaz contra mortos-vivos e sombra).",
+        "smite": "Um golpe de maça abençoada contra o inimigo mais próximo: um golpe físico brutal que o atordoa brevemente. Abençoa sua arma para cada inimigo atingido: seus próximos ataques básicos causam +50% de dano e liberam uma onda sagrada que atinge os inimigos ao redor. Requer maça, soqueira ou livro."
+      },
+      "hp": {
+        "recovery": "Você regenera 1% da sua vida máxima por segundo durante 10 s. Só é lançada com menos de 80% de vida."
+      },
+      "huuma": "Shuriken gigante que vai e volta, atravessando tudo.",
+      "impositio": "Por 15 s você causa 10% mais dano.",
+      "intimidate": "Você agarra o inimigo mais próximo e o arremessa para bem longe: dano e atordoamento de 1 s.",
+      "jupitel": {
+        "thunder": "Esfera de raio no inimigo mais próximo: muito dano e o arremessa para longe. Atravessa um inimigo."
+      },
+      "kaahi": "Por 15 s, cada golpe que você recebe recupera 2% do seu HP máximo.",
+      "kaizel": "Por 30 s, se um golpe fosse matar você, você se levanta com metade do HP (uma vez).",
+      "kaupe": "Um espírito desvia você dos próximos 3 golpes que receber (eles não causam nada).",
+      "kunai": "Leque de kunais muito rápidas.",
+      "lightning": {
+        "strike": "Descarga elétrica ao seu redor."
+      },
+      "lokis": {
+        "veil": "Você estende um véu de 8 s aos seus pés: os inimigos dentro ficam cegos e causam metade do dano."
+      },
+      "lord": {
+        "of": {
+          "vermilion": "Raios sem parar sobre uma área enorme: atingem muitas vezes e podem cegar os inimigos."
+        }
+      },
+      "lullaby": "Uma canção de ninar que faz os inimigos próximos dormirem por 2,5 s (os chefes, metade).",
+      "magnificat": "Por 12 s: +30 de Aceleração.",
+      "magnum": "Explosão de fogo ao seu redor que afasta os inimigos.",
+      "magnus": {
+        "exorcismus": "Cruzes sagradas caem seis vezes sobre uma área: muito dano a tudo o que está dentro (eficaz contra mortos-vivos e sombra)."
+      },
+      "mammonite": "Golpe de zeny muito poderoso contra o inimigo mais próximo.",
+      "meteor": {
+        "storm": "Meteoros caem ao acaso sobre um grupo de inimigos: cada um explode em área e pode atordoar."
+      },
+      "napalm": "Golpe fantasmagórico contra o inimigo mais próximo e os que estão ao redor. Um instante depois, um eco fantasma atordoa por 0,8 s os da área (exceto chefes).",
+      "new": {
+        "moon": {
+          "kick": "Você salta sobre o inimigo mais forte ao alcance e cai com um chute brutal; logo depois de cair você fica imune a dano por um instante."
+        }
+      },
+      "ore": {
+        "discovery": "Uma chuva de minério cai sobre um grupo de inimigos: seis rochas que atingem e afastam."
+      },
+      "phantasmic": {
+        "arrow": "Flecha fantasma enorme: atravessa todos os inimigos e os arremessa para bem longe."
+      },
+      "pierce": "Três estocadas seguidas no inimigo mais próximo.",
+      "poison": {
+        "bomb": "Você lança um frasco de veneno contra um grupo de inimigos: ele explode, causando dano e envenenando gravemente todos por 4,5 s."
+      },
+      "potion": {
+        "pitcher": "Quando está ferido, você toma uma poção que recupera 18% do HP máximo."
+      },
+      "provoke": "Provoca os inimigos próximos: eles recebem +20% de dano por 5 s.",
+      "raid": "Cortes ao seu redor: causam dano aos inimigos próximos, cegam por 1,5 s e eles recebem 10% mais dano por 4 s.",
+      "rapid": {
+        "shower": "Rajada de balas contra o inimigo mais próximo."
+      },
+      "retreat": "Você salta para trás, afastando-se do inimigo mais próximo, e ao pousar dispara uma flecha poderosa que atravessa todos em linha reta. Você fica imune a dano por 1,5 s.",
+      "roundhouse": "Chute circular que atinge e arremessa os inimigos ao redor.",
+      "rush": {
+        "quake": "Você golpeia o chão com toda a força: a onda causa dano e pode atordoar todos os inimigos ao redor."
+      },
+      "ruwach": "Orbes de luz giram ao seu redor por 10 s como um escudo: causam dano e afastam os inimigos que tocam, e continuam girando (eficaz contra mortos-vivos e sombra). Escala com seu ATQ ou ATQM, o que for maior.",
+      "safety": {
+        "wall": "Uma barreira de luz envolve você e absorve os próximos 3 golpes que receber."
+      },
+      "sanctuary": "Você consagra o chão aos seus pés por 8 s: enquanto estiver dentro, você recupera 1,5% do HP por segundo, e os inimigos que pisam se queimam (eficaz contra mortos-vivos e sombra).",
+      "sand": {
+        "attack": "Você lança um leque de areia: causa dano a todos os inimigos à sua frente e os cega por 2,3 s (inimigos cegos vagam sem atacar)."
+      },
+      "sandman": "Você joga areia mágica sobre um grupo de inimigos: eles dormem por 2,5 s (os chefes, metade).",
+      "shadowstep": "Você aparece nas costas do inimigo mais forte por perto e o atordoa; por 2 s você tem 15% mais Esquiva e fica 50% mais rápido. Depois de cada salto você fica imune a dano por 0,5 s.",
+      "shield": {
+        "bash": "Você projeta um escudo de luz contra o inimigo mais próximo, atingindo tudo em seu caminho. Se você lançar vários, só o primeiro que atinge cada inimigo causa o dano inteiro; os outros causam 25%. Requer um escudo.",
+        "boomerang": "Você arremessa o escudo: ele atinge tudo o que atravessa e volta para o seu braço. Requer escudo.",
+        "charge": "Você investe com o escudo contra o inimigo mais próximo: o Peco avança e atinge, afasta e pode atordoar todos na linha. Requer escudo."
+      },
+      "shuriken": "Shurikens perfurantes.",
+      "siegfried": "Por 10 s você recebe 15% menos dano.",
+      "sight": "Chamas que giram ao seu redor por 10 s e queimam o que tocam. Enquanto estão acesas, a cada 3 s disparam até média distância e voltam, queimando tudo o que cruzam.",
+      "signum": {
+        "crucis": "Você consagra o chão ao redor com um círculo sagrado por 6 s: a cada segundo, causa dano e marca os inimigos dentro dele. Inimigos marcados recebem mais dano de todas as suas habilidades sagradas (eficaz contra mortos-vivos e sombra)."
+      },
+      "solar": {
+        "burst": "Uma labareda solar em leque à sua frente: muito dano de fogo em todos os inimigos que atinge."
+      },
+      "sonic": {
+        "blow": "Oito cortes em um instante no inimigo mais próximo."
+      },
+      "soul": {
+        "strike": "Almas seguem uma trajetória curva até o inimigo (eficaz contra fantasmas). Cada nível adiciona mais uma alma."
+      },
+      "spear": {
+        "boomerang": "Você arremessa a lança: ela atravessa todos os inimigos e volta para as suas mãos.",
+        "quicken": "Por 10 s: +25 de Aceleração e +4% de crítico."
+      },
+      "spread": {
+        "attack": "Disparo de espingarda que atinge todos ao seu redor."
+      },
+      "sprint": "Você começa a correr: +35% de velocidade por 5 s.",
+      "steal": {
+        "coin": "Golpe rápido no inimigo mais próximo que rouba zeny (3 ou mais, conforme o monstro)."
+      },
+      "storm": {
+        "gust": "Nevasca enorme sobre um grupo: muitos golpes de gelo que empurram e podem congelar."
+      },
+      "summon": {
+        "flora": "Você planta uma Mandrágora ao seu lado por 14 s: ela morde os inimigos que se aproximam."
+      },
+      "sword": {
+        "dance": "Dança de espadas: expande-se a partir de você em três pulsos de cortes, cada um alcançando mais longe. Inimigos próximos recebem todos os pulsos, mas só o primeiro causa o dano inteiro; os outros causam 80%."
+      },
+      "throw": {
+        "stone": "Lança uma pedra contra o inimigo mais próximo: um golpe forte que o atordoa."
+      },
+      "thunderstorm": "Tempestade elétrica sobre um grupo de inimigos.",
+      "tornado": {
+        "kick": "Chute giratório que atinge e empurra os inimigos ao redor."
+      },
+      "tracking": "Disparo preciso contra o inimigo mais forte à vista.",
+      "triple": {
+        "action": "Três disparos em leque."
+      },
+      "union": "Por 15 s: +20% de dano, +20 de Aceleração e +15% de velocidade. Custa 10% do seu HP atual.",
+      "vending": "Você instala uma máquina de venda: os 40 inimigos mais próximos vão atrás dela por 3,5 s, e cada golpe que ela recebe a faz soltar uma cápsula que explode sobre um deles. Os chefes dentro do círculo, que não vão atrás dela, levam uma a cada 0,5 s. Depois ela explode numa chuva de zeny que causa dano a quem estiver ao redor, dano inteiro até um terço do círculo e depois menos quanto mais longe (50% na borda), com 4% a mais de dano por cada segundo que durou.",
+      "venom": {
+        "dust": "Você espalha pó venenoso sobre um grupo de inimigos: a nuvem dura 6 s e envenena forte todos que passam por ela.",
+        "knife": "Você arremessa uma faca envenenada no inimigo mais próximo: atravessa um e envenena forte."
+      },
+      "volcano": "Você ergue um campo de fogo aos seus pés por 8 s: queima os inimigos que estão dentro e, enquanto estiver nele, você causa +10% de dano.",
+      "warmth": {
+        "sun": "O calor do sol envolve você por 8 s: queima e afasta os inimigos que se aproximam."
+      },
+      "weapon": {
+        "perfection": "Por 14 s você causa 12% mais dano, e 20% mais contra chefes e elites."
+      },
+      "zeny": {
+        "rain": "Você faz chover zeny numa área: 3 pulsos: o primeiro que atinge cada inimigo o atordoa por 1,2 s e todos, por 10 s, fazem Mammonita causar +50% de dano nos atingidos. Os chefes não ficam atordoados: nesse tempo recebem 30% mais dano de tudo."
+      }
+    },
+    "active": "Ativa",
+    "passive": "Passiva"
   },
   "abracadabra": {
     "name": "Abracadabra",
@@ -746,7 +1103,9 @@
     "splash": "Dano em área",
     "cone": "Dano em cone",
     "totalWithBonus": "{total} ({bonus})",
-    "cappedValue": "{value} (limite)"
+    "cappedValue": "{value} (limite)",
+    "history": "Melhorias",
+    "basicAttack": "Ataque básico"
   },
   "tag": {
     "melee": "Corpo a corpo",

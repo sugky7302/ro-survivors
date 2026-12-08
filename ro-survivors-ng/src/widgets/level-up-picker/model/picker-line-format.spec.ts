@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import locale from '../../../../public/locales/es-es/skill.json';
 import { formatUpgradeLines, splitUpgradeText } from './picker-line-format';
 
-const translate = (text: string, args?: Record<string, string | number>): string =>
-  args ? text.replace(/\{(\w+)\}/g, (_, key: string) => String(args[key] ?? '')) : text;
+/** 在純規則測試中以正式的西語範本代入目前值。 */
+function translate(key: string, args?: Record<string, string | number>): string {
+  const text = key === 'skill.picker.currentValue' ? locale.picker.currentValue : key;
+  return args ? text.replace(/\{(\w+)\}/g, (_, name: string) => String(args[name] ?? '')) : text;
+}
 
 describe('升級卡片說明格式（使用者 2026-12-08）', () => {
   it('拆解「舊 → 新」字串', () => {
@@ -40,8 +44,7 @@ describe('升級卡片說明格式（使用者 2026-12-08）', () => {
 });
 
 describe('小數點語系與各種卡片', () => {
-  const translate = (text: string, args?: Record<string, string | number>): string =>
-    args ? text.replace(/\{(\w+)\}/g, (_, key: string) => String(args[key] ?? '')) : text;
+
 
   it('西語／葡語用逗號，其他語系用句點', () => {
     expect(formatUpgradeLines('+7,5 → +10 de Celeridad', 7.5, translate, ',').delta).toBe('+2,5 de Celeridad');
@@ -71,8 +74,7 @@ describe('小數點語系與各種卡片', () => {
 });
 
 describe('升級卡一定要顯示目前值（使用者 2026-12-08 12:30）', () => {
-  const translate = (text: string, args?: Record<string, string | number>): string =>
-    args ? text.replace(/\{(\w+)\}/g, (_, key: string) => String(args[key] ?? '')) : text;
+
   const showCurrent = true;
 
   it('冰箭術 Lv 3「+1 投射物」：目前值是 0 也要顯示（目前 +0 投射物）', () => {

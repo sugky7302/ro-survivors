@@ -23,49 +23,49 @@
 
     @if (skillBar(); as bar) {
       <div id="lu-sockets">
-        <span>{{ 'Habilidades' | translate }} {{ bar.count }}/{{ bar.limit }}</span>
+        <span>{{ 'skill.picker.skills' | translate }} {{ bar.count }}/{{ bar.limit }}</span>
         <div class="sockets">
           @for (slot of bar.filled; track slot.id) {
             <span class="skill-slot" [class.basic]="slot.isBasic" [class.passive]="slot.isPassive"
-              tabindex="0" [attr.aria-label]="slot.nameKey | translate"
+              tabindex="0" [attr.aria-label]="slot.nameKey | battleLabel"
               [roSkillTooltip]="{ id: slot.id, nameKey: slot.nameKey, icon: iconUrl(slot.icon), level: slot.level, rows: slot.rows }"
               tooltipPlacement="above">
               @if (slot.icon) {
-                <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate" />
+                <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | battleLabel" />
               }
               <small class="lvl">{{ slot.level }}</small>
             </span>
             @if (slot.isBasic) { <span class="slot-sep" aria-hidden="true"></span> }
           }
           @for (empty of bar.empty; track $index) {
-            <span class="skill-slot empty" [attr.title]="'Hueco libre' | translate" aria-hidden="true">+</span>
+            <span class="skill-slot empty" [attr.title]="'hud.skills.emptySlot' | translate" aria-hidden="true">+</span>
           }
         </div>
         @if (bar.full) {
-          <small>{{ 'Huecos llenos: ya solo puedes mejorar estas.' | translate }}</small>
+          <small>{{ 'skill.picker.slotsFullYouCanOnlyUpgradeTheseNow' | translate }}</small>
         }
       </div>
     }
     @if (chestBar(); as bar) {
       <div id="lu-sockets">
-        <span>{{ 'Objetos' | translate }} {{ bar.count }}/{{ bar.capacity }}</span>
+        <span>{{ 'skill.picker.items' | translate }} {{ bar.count }}/{{ bar.capacity }}</span>
         <div class="sockets">
           @for (slot of bar.slots; track slot.slot) {
             @if (slot.state === 'pending') {
               <button type="button" class="run-slot empty pending"
-                [title]="slot.nameKey | translate: slot.nameArgs"
-                [attr.aria-label]="slot.nameKey | translate: slot.nameArgs"
+                [title]="slot.nameKey | battleLabel: slot.nameArgs"
+                [attr.aria-label]="slot.nameKey | battleLabel: slot.nameArgs"
                 (click)="deitySlot.emit()"><span aria-hidden="true">!</span></button>
             } @else {
               <span class="run-slot" [class.empty]="slot.state !== 'filled'" [class.locked]="slot.state === 'locked'"
-                [attr.title]="slot.state === 'filled' ? null : (slot.nameKey | translate: slot.nameArgs)"
+                [attr.title]="slot.state === 'filled' ? null : (slot.nameKey | battleLabel: slot.nameArgs)"
                 [attr.tabindex]="slot.state === 'filled' ? 0 : null"
-                [attr.aria-label]="slot.nameKey | translate: slot.nameArgs"
+                [attr.aria-label]="slot.nameKey | battleLabel: slot.nameArgs"
                 [roQualityTooltip]="slot.tooltip ?? null" [attr.data-quality]="slot.quality">
                 @switch (slot.state) {
                   @case ('filled') {
                     @if (slot.icon) {
-                      <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate: slot.nameArgs" />
+                      <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | battleLabel: slot.nameArgs" />
                     }
                     <span class="run-refine">+{{ slot.level ?? 0 }}</span>
                   }
@@ -100,10 +100,10 @@
               [roQualityTooltip]="card.tooltip" [qualityTooltipTouchSelect]="true" (click)="pick(index)">
               <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
               @if (card.badgeKey; as badge) {
-                <span class="pk-badge quality-badge">{{ badge | translate }}</span>
+                <span class="pk-badge quality-badge">{{ badge | battleLabel }}</span>
               }
               @if (card.freshKey; as fresh) {
-                <span class="pk-ribbon"><span>{{ fresh | translate }}</span></span>
+                <span class="pk-ribbon"><span>{{ fresh | battleLabel }}</span></span>
               }
               @if (card.icon) {
                 <span class="pk-art"><img [src]="iconUrl(card.icon)" alt="" /></span>
@@ -124,7 +124,7 @@
                   </span>
                 }
                 @if (card.focused) {
-                  <span class="pk-mark">★ {{ 'Focus' | translate }}</span>
+                  <span class="pk-mark">★ {{ 'skill.picker.focus' | translate }}</span>
                 }
               </span>
             </button>
@@ -133,23 +133,23 @@
             <div class="pk-acts">
               @if (showRerollCard) {
                 <button type="button" class="pk-act" [disabled]="perks.rerollCardsLeft <= 0"
-                  [attr.title]="(isChestPicker() ? 'Reroll card: el mismo hueco con otra tirada.' : 'Reroll card: la misma habilidad con otra mejora.') | translate"
-                  (click)="rerollCard.emit(index)">{{ 'Reroll' | translate }} <small>{{ perks.rerollCardsLeft }}</small></button>
+                  [attr.title]="(isChestPicker() ? 'skill.picker.rerollCardSameSlotADifferentRoll' : 'skill.picker.rerollCardSameSkillADifferentUpgrade') | translate"
+                  (click)="rerollCard.emit(index)">{{ 'skill.picker.reroll' | translate }} <small>{{ perks.rerollCardsLeft }}</small></button>
               }
               @if (showBanishUpgrade) {
                 <button type="button" class="pk-act" [disabled]="perks.banishUpsLeft <= 0 || card.noBanUp === true"
-                  [attr.title]="(card.noBanUp ? 'Es la única mejora que le queda a esta habilidad.' : 'Banish card improvement: esta mejora no volverá a salir para esta habilidad en la partida.') | translate"
-                  (click)="banishUpgrade.emit(index)">{{ 'Banish +' | translate }} <small>{{ perks.banishUpsLeft }}</small></button>
+                  [attr.title]="(card.noBanUp ? 'skill.picker.itSTheOnlyUpgradeThisSkillHasLeft' : 'skill.picker.banishCardImprovementThisUpgradeWonTShowUpAgainForThisS') | translate"
+                  (click)="banishUpgrade.emit(index)">{{ 'skill.picker.banish' | translate }} <small>{{ perks.banishUpsLeft }}</small></button>
               }
               @if (showFocus) {
                 <button type="button" class="pk-act" [disabled]="picker().focusesLeft <= 0 || card.focused"
-                  [attr.title]="(card.focused ? 'Ya sale con prioridad.' : isChestPicker() ? 'Focus: saldrá con prioridad en los cofres el resto de la partida.' : 'Focus: esta habilidad saldrá con prioridad el resto de la partida.') | translate"
-                  (click)="focus.emit(index)">{{ 'Focus' | translate }} <small>{{ picker().focusesLeft }}</small></button>
+                  [attr.title]="(card.focused ? 'skill.picker.alreadyHasPriority' : isChestPicker() ? 'skill.picker.focusItWillShowUpWithPriorityInChestsForTheRestOfTheRun' : 'skill.picker.focusThisSkillWillShowUpWithPriorityForTheRestOfTheRun') | translate"
+                  (click)="focus.emit(index)">{{ 'skill.picker.focus' | translate }} <small>{{ picker().focusesLeft }}</small></button>
               }
               @if (showBanish) {
                 <button type="button" class="pk-act" [disabled]="picker().banishesLeft <= 0"
-                  [attr.title]="(isChestPicker() ? 'Banish: no volverá a salir en los cofres de la partida.' : card.isNewSkill ? 'Banish: esta habilidad no volverá a salir en la partida.' : 'Banish: esta habilidad dejará de salir para mejorarla en la partida.') | translate"
-                  (click)="banish.emit(index)">{{ 'Banish' | translate }} <small>{{ picker().banishesLeft }}</small></button>
+                  [attr.title]="(isChestPicker() ? 'skill.picker.banishItWonTShowUpAgainInChestsThisRun' : card.isNewSkill ? 'skill.picker.banishThisSkillWonTShowUpAgainThisRun' : 'skill.picker.banishThisSkillWillStopShowingUpForUpgradesThisRun') | translate"
+                  (click)="banish.emit(index)">{{ 'skill.picker.banishX37bae5' | translate }} <small>{{ picker().banishesLeft }}</small></button>
               }
             </div>
           }
@@ -158,23 +158,23 @@
     </div>
 
     @if (cards().length > 1) {
-      <p id="pk-hint">{{ 'Elige una carta (1–{n})' | translate: { n: cards().length } }}</p>
+      <p id="pk-hint">{{ 'skill.picker.pickACard1N' | translate: { n: cards().length } }}</p>
     }
     @if (showPerk('reroll', picker().rerollsLeft) || isLevelPicker() || showAutoChests()) {
       <div id="pk-bar">
         @if (showPerk('reroll', picker().rerollsLeft)) {
           <button type="button" class="pk-act" [disabled]="picker().rerollsLeft <= 0"
-            [attr.title]="'Cambia todas las cartas por otras nuevas.' | translate"
-            (click)="reroll.emit()">{{ 'Reroll deck' | translate }} <small>{{ picker().rerollsLeft }}</small></button>
+            [attr.title]="'skill.picker.swapsAllTheCardsForNewOnes' | translate"
+            (click)="reroll.emit()">{{ 'skill.picker.rerollDeck' | translate }} <small>{{ picker().rerollsLeft }}</small></button>
         }
         @if (isLevelPicker()) {
           <button type="button" class="pk-act pk-auto" [disabled]="!picker().canAutoSelectSkills"
-            [attr.title]="'Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano.' | translate"
-            (click)="enableAutoSelect()">{{ 'Auto skills' | translate }}</button>
+            [attr.title]="'skill.picker.picksThisAndEveryNextSkillCardAtRandomWithoutPausingThe' | translate"
+            (click)="enableAutoSelect()">{{ 'skill.picker.autoSkills' | translate }}</button>
         } @else if (showAutoChests()) {
           <button type="button" class="pk-act pk-auto"
-            [attr.title]="'Elige este y todos los siguientes cofres al azar, sin parar la partida. Las habilidades siguen a mano.' | translate"
-            (click)="enableAutoSelect()">{{ 'Auto cofres' | translate }}</button>
+            [attr.title]="'skill.picker.picksThisAndEveryNextChestAtRandomWithoutPausingTheRunS' | translate"
+            (click)="enableAutoSelect()">{{ 'skill.picker.autoChests' | translate }}</button>
         }
       </div>
     }

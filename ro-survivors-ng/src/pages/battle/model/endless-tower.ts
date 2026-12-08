@@ -88,7 +88,7 @@ export function createEndlessRuntime(
     clearedFloors: 0,
     highestClearedFloor: 0,
     pendingThemeBlock: -1,
-    announcementKey: '¡Piso {n}!',
+    announcementKey: 'battle.announcement.floorN',
     announcementArgs: { n: spec.floor },
   };
 }
@@ -204,7 +204,7 @@ export function clearEndlessFloor(
   if (current.floor >= endless.maxFloor) {
     endless.state = 'done';
     endless.leftMs = 0;
-    endless.announcementKey = '¡Has superado todos los pisos abiertos! +{p} puntos';
+    endless.announcementKey = 'battle.announcement.youClearedEveryOpenFloorPPoints';
     endless.announcementArgs = { p: points };
     return { clearedFloor: current.floor, points, completedAll: true };
   }
@@ -220,7 +220,7 @@ export function clearEndlessFloor(
   endless.leftMs = TOWER_RULES.restSeconds * 1000;
   endless.floorScore = 0;
   endless.quota = nextSpec.minimumScore;
-  endless.announcementKey = '¡Piso {n} superado!';
+  endless.announcementKey = 'battle.announcement.floorNCleared';
   endless.announcementArgs = { n: current.floor };
   return {
     clearedFloor: current.floor,

@@ -86,5 +86,29 @@
       "blind": "視野受到限制。",
       "bleed": "持續受到流血傷害。"
     }
+  },
+  "skills": {
+    "emptySlot": "空欄位"
+  },
+  "controls": {
+    "runStats": "本局素質"
+  },
+  "display": {
+    "chestNZ": "寶箱 {n} z",
+    "levelUps": "升級",
+    "mvp": "MVP",
+    "boss": "頭目",
+    "nMoreBosses": "還有{n}個頭目"
+  },
+  "status": {
+    "stun": "暈眩",
+    "freeze": "冰凍",
+    "petrify": "石化",
+    "sleep": "睡眠",
+    "poison": "中毒",
+    "curse": "詛咒",
+    "silence": "沉默",
+    "blind": "黑暗",
+    "bleed": "出血"
   }
 }

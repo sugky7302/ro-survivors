@@ -1,7 +1,7 @@
 import { SkillKind } from '../model/skill';
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input } from '@angular/core';
 import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { translateBattleLabel, TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 import { placeRoTooltip } from '@shared/ui';
 import { SKILL_TAG_LABEL_KEYS, SKILL_TYPE_WIKI_META } from '../model/data/skill-wiki-meta.data';
 import { getSkill, getSkillTags } from '../model/skill-rules';
@@ -24,25 +24,25 @@ import { baseSkillTooltipRows, skillTooltipDescription, type SkillTooltipData } 
       </header>
       @if (tags().length) {
         <div class="st-tags">
-          @for (tag of tags(); track tag) { <span>{{ tag | translate }}</span> }
+          @for (tag of tags(); track tag) { <span>{{ label(tag) }}</span> }
         </div>
       }
     } @else {
       <b class="talent-name">{{ name() }}</b>
     }
     @if (description(); as desc) {
-      <div class="st-desc">{{ desc | translate: data().descriptionArgs }}</div>
+      <div class="st-desc">{{ label(desc, data().descriptionArgs) }}</div>
     }
     @if (rows().length) {
       <dl class="st-rows">
         @for (row of rows(); track $index) {
-          <dt>{{ row.label | translate }}</dt>
+          <dt>{{ label(row.label) }}</dt>
           <dd>{{ row.value }}</dd>
         }
       </dl>
     }
     @if (data().upgrades?.length) {
-      <h3>{{ 'Mejoras' | translate }}</h3>
+      <h3>{{ 'skill.tooltip.history' | translate }}</h3>
       <ul>
         @for (upgrade of data().upgrades; track $index) { <li>{{ upgrade }}</li> }
       </ul>
@@ -93,10 +93,17 @@ export class SkillTooltipComponent {
   readonly placement = input<'above' | 'below'>('below');
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly i18n = inject(TranslateService);
+
+  /** 為技能、道具與既有續玩資料查詢目前語系的顯示文字。 */
+  protected label(source: string, args?: TranslationArgs): string {
+    if (this.placement() !== 'above') return this.i18n.translate(source, args);
+    return translateBattleLabel(source, (key, params) => this.i18n.translate(key, params), this.i18n.locale(), args);
+  }
+
   private readonly assets = inject(AssetManifestService);
   private readonly skill = computed(() => getSkill(this.data().id));
 
-  protected readonly name = computed(() => this.i18n.translate(this.data().nameKey ?? this.skill()?.name ?? this.data().id));
+  protected readonly name = computed(() => this.label(this.data().nameKey ?? this.skill()?.name ?? this.data().id));
   protected readonly originalName = computed(() => {
     const name = this.skill()?.name;
     return name === this.name() ? '' : name;
@@ -108,22 +115,22 @@ export class SkillTooltipComponent {
   });
   /** 靜態入口從技能規格取數值，戰鬥入口優先使用局內數值。 */
   protected readonly rows = computed(() => this.data().rows ?? baseSkillTooltipRows(
-    this.data().id, this.i18n.locale(), (key, args) => this.i18n.translate(key, args), this.data().level,
+    this.data().id, this.i18n.locale(), (key, args) => this.label(key, args), this.data().level,
   ));
 
   protected readonly description = computed(() => this.data().descriptionKey || skillTooltipDescription(this.data().id));
   protected readonly tags = computed(() => {
     const tags = (this.data().tags ?? getSkillTags(this.data().id)).map((tag) => SKILL_TAG_LABEL_KEYS[tag]);
-    return this.data().id.startsWith('atk_') ? [...tags, 'Ataque básico'] : tags;
+    return this.data().id.startsWith('atk_') ? [...tags, 'skill.tooltip.basicAttack'] : tags;
   });
   protected readonly subtitle = computed(() => {
     const data = this.data();
     const skill = this.skill();
     const type = SKILL_TYPE_WIKI_META.find((row) => row.type === (data.type ?? skill?.type))?.labelKey;
-    const category = data.id.startsWith('atk_') ? 'Ataque básico' : skill?.kind === SkillKind.Passive ? 'Pasiva' : type ?? 'Activa';
-    return [this.i18n.translate(category),
-      data.id.startsWith('atk_') && type ? this.i18n.translate(type) : '',
-      this.i18n.translate('Nv {n}', { n: data.level ?? 1 })].filter(Boolean).join(' · ');
+    const category = data.id.startsWith('atk_') ? 'skill.tooltip.basicAttack' : skill?.kind === SkillKind.Passive ? 'skill.picker.passive' : type ?? 'skill.picker.active';
+    return [this.label(category),
+      data.id.startsWith('atk_') && type ? this.label(type) : '',
+      this.label('skill.picker.level', { n: data.level ?? 1 })].filter(Boolean).join(' · ');
   });
 
   /** 在 Angular 完成繪製後，依提示的實際尺寸定位。 */

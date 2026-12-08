@@ -323,9 +323,9 @@ describe('loot-system、picker-system 與 combo-system', () => {
       rng,
     });
     const newSkill = fresh.find((c) => c.kind === 'new_skill');
-    expect(newSkill?.badgeKey).toBe('Habilidad');
-    expect(newSkill?.freshKey).toBe('¡NUEVA!');
-    expect(newSkill?.subKey).toBe('Activa');
+    expect(newSkill?.badgeKey).toBe('skill.picker.skill');
+    expect(newSkill?.freshKey).toBe('skill.picker.newSkill');
+    expect(newSkill?.subKey).toBe('battle.ui.on');
 
     const rng2 = createSeededRng(3);
     const upgrades = rollLevelUpChoices({
@@ -344,7 +344,7 @@ describe('loot-system、picker-system 與 combo-system', () => {
     });
     const upgrade = upgrades.find((c) => c.kind === 'upgrade_skill');
     expect(upgrade?.badgeKey).toBeTruthy();
-    expect(upgrade?.subKey).toBe('Nv {n}');
+    expect(upgrade?.subKey).toBe('skill.picker.level');
     expect(upgrade?.lines?.length).toBeGreaterThan(0);
   });
 

@@ -85,7 +85,7 @@ export const lakeVortex = vortex(620, 100, 220, 2.6, {
 export function floodingLake(cast: BossCast): number {
   const origin = cast.origin();
   const radii = [760, 600, 450, 300];
-  cast.announce('¡El lago se desborda!');
+  cast.announce('battle.announcement.theLakeOverflows');
   cast.effect(origin, 760, { sound: 'waves', volume: 0.4, limit: 2 });
   for (let i = 0; i < radii.length - 1; i++) {
     cast.at(i * 700, () => cast.warn({

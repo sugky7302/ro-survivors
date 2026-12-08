@@ -80,7 +80,7 @@ export function formatSummaryDpsLabel(
   entry: SummaryDpsLabelSource,
   translate: (key: string) => string,
 ): string {
-  if (entry.name === MERGED_POISON_DPS_KEY) return translate('Venenos');
+  if (entry.name === MERGED_POISON_DPS_KEY) return translate('battle.damage.poison');
   if (entry.name === MERGED_BURN_DPS_KEY) {
     return translateSummaryDpsPart('Quemadura (Combustión)', translate);
   }

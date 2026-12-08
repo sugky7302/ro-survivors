@@ -110,7 +110,7 @@ export class GeffenEncounter {
   /** 原作 hF。跑者朝頭目前進，抵達後加一層常駐防禦。 */
   startRally(leader: RuntimeMonster, host: EncounterHost, rng: () => number, safe: (point: Point) => Point): void {
     host.emit({
-      type: 'announce', key: '¡Los kobolds acuden a {name}! Mátalos antes de que lleguen', args: { name: leader.def.name },
+      type: 'announce', key: 'battle.announcement.theKoboldsRallyToNameKillThemBeforeTheyArrive', args: { name: leader.def.name },
     });
     host.emit({ type: 'shake', durationMs: 400, magnitude: 5 });
     if (!host.geffen) return;
@@ -132,7 +132,7 @@ export class GeffenEncounter {
   /** 原作 pF。柵欄於 700 ms 內升起，從 420 ms 起保留玩家所在一側。 */
   startDuel(leader: RuntimeMonster, center: Point, host: EncounterHost, safe: (point: Point) => Point): void {
     const angle = Math.atan2(leader.y - center.y, leader.x - center.x);
-    host.emit({ type: 'announce', key: '¡Duelo! La empalizada no deja salir hasta que caiga' });
+    host.emit({ type: 'announce', key: 'battle.announcement.duelThePalisadeWonTLetAnyoneOutUntilItFalls' });
     host.emit({ type: 'fx', x: leader.x, y: leader.y, radius: 52, fx: 'fx_smoke', strKey: 'fx_smoke' });
     Object.assign(leader, safe(toward(center, angle, DUEL_RADIUS * 0.45)));
     host.emit({ type: 'fx', x: leader.x, y: leader.y, radius: 52, fx: 'fx_smoke', strKey: 'fx_smoke' });
@@ -149,7 +149,7 @@ export class GeffenEncounter {
     object.maxHp = object.hp = Math.max(1, Math.round(leader.maxHp * 0.03));
     host.emit({ type: 'fx', x: object.x, y: object.y, radius: 34, fx: 'fx_smoke', strKey: 'fx_smoke' });
     host.emit({
-      type: 'announce', key: '¡Estandarte de la tribu! Rómpelo: da fuerza a los kobolds y cura a {name}',
+      type: 'announce', key: 'battle.announcement.tribalBannerBreakItItEmpowersTheKoboldsAndHealsName',
       args: { name: leader.def.name },
     });
     this.stateFor(leader).banner = { object, buffed: new Set(), lastTick: host.nowMs };

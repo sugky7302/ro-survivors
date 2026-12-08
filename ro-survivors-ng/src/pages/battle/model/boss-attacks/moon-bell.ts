@@ -61,9 +61,9 @@ export function startMoonBell(
   }
   host.emit({ type: 'sfx', sound: 'bell_ding', volume: 0.5, limit: 2 });
   host.emit(sealed ? {
-    type: 'announce', key: '¡La campana está sellada! Mata a {name} en {n} s',
+    type: 'announce', key: 'battle.announcement.theBellIsSealedKillNameWithinNS',
     args: { name: "Cat O' Nine Tails", n: GUARDIAN_TIME / 1000 },
-  } : { type: 'announce', key: '¡Ponte bajo la campana!' });
+  } : { type: 'announce', key: 'battle.announcement.getUnderTheBell' });
   return bell;
 }
 
@@ -82,11 +82,11 @@ export function advanceMoonBell(bell: MoonBell, monster: RuntimeMonster, host: M
     bell.sealed = false;
     bell.guardian = undefined;
     bell.guardianDefeated = undefined;
-    host.emit({ type: 'announce', key: '¡La campana se ha abierto! Ponte debajo' });
+    host.emit({ type: 'announce', key: 'battle.announcement.theBellIsOpenGetUnderIt' });
     host.emit({ type: 'sfx', sound: 'bell_ding', volume: 0.6, limit: 2 });
   }
   if (bell.sealed && bell.lastTick <= unlockUntil && now > unlockUntil) {
-    host.emit({ type: 'announce', key: '¡Demasiado tarde! La campana sigue sellada' });
+    host.emit({ type: 'announce', key: 'battle.announcement.tooLateTheBellStaysSealed' });
   }
   const seconds = Math.max(0, Math.ceil((bell.endsAt - now) / 1000));
   if (seconds <= 3 && seconds < Math.ceil((bell.endsAt - bell.lastTick) / 1000)) {

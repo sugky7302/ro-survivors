@@ -72,12 +72,12 @@ export interface RunItemSlotMeta {
 }
 
 export const RUN_ITEM_SLOTS: readonly RunItemSlotMeta[] = [
-  { id: 'potion', nameKey: 'Poción' },
-  { id: 'elixir', nameKey: 'Elixir' },
-  { id: 'blessing', nameKey: 'Bendición' },
-  { id: 'dish', nameKey: 'Plato' },
-  { id: 'deity', nameKey: 'Artefacto' },
-  { id: 'skill', nameKey: 'Deity' },
+  { id: 'potion', nameKey: 'battle.ui.potion' },
+  { id: 'elixir', nameKey: 'battle.ui.elixir' },
+  { id: 'blessing', nameKey: 'battle.ui.blessing' },
+  { id: 'dish', nameKey: 'battle.ui.dish' },
+  { id: 'deity', nameKey: 'battle.ui.artifact' },
+  { id: 'skill', nameKey: 'skill.picker.deity' },
 ] as const;
 
 export const RUN_ITEM_SLOT_ORDER: readonly BattleRunItemSlotId[] = RUN_ITEM_SLOTS.map((s) => s.id);
@@ -92,7 +92,7 @@ export type RunItemSlotState = 'filled' | 'empty' | 'pending' | 'locked' | 'hidd
 /** 單一固定格的完整 HUD view（供未來 battle-hud 改版直接消費 6 格）。 */
 export interface RunItemSlotView {
   readonly slot: BattleRunItemSlotId;
-  /** 格子顯示／tooltip 名稱 key（已填為道具或技能鍵；空格為槽位名稱鍵；pending 為 'Elige tu Deity'；locked 為 'Deity: se elige al llegar a Nv {n}'）。 */
+  /** 格子顯示／tooltip 名稱 key（已填為道具或技能鍵；空格為槽位名稱鍵；pending 為 'skill.picker.chooseDeity'；locked 為 'battle.ui.deityChosenOnReachingLvN'）。 */
   readonly nameKey: string;
   /** 翻譯參數（locked 狀態帶 `{ n: 20 }`）。 */
   readonly nameArgs?: TranslationArgs;
@@ -277,7 +277,7 @@ export function buildRunItemHudView(
       if (needsSkillDeity) {
         return {
           slot: slotId,
-          nameKey: 'Elige tu Deity',
+          nameKey: 'skill.picker.chooseDeity',
           itemId: null,
           icon: '',
           quality: null,
@@ -289,7 +289,7 @@ export function buildRunItemHudView(
       if (level < SKILL_DEITY_UNLOCK_LEVEL) {
         return {
           slot: slotId,
-          nameKey: 'Deity: se elige al llegar a Nv {n}',
+          nameKey: 'battle.ui.deityChosenOnReachingLvN',
           nameArgs: { n: SKILL_DEITY_UNLOCK_LEVEL },
           itemId: null,
           icon: '',
@@ -373,15 +373,15 @@ function formatAffixDetail(
   if (affix.stat === 'skill' && affix.skill) {
     const skillName = getActiveSkillSpec(affix.skill)?.name ?? affix.skill;
     const pct = Math.round(affix.value * 100);
-    return { key: '+{v}% {stat}', args: { v: pct, stat: translate(skillName) } };
+    return { key: 'battle.ui.vStat', args: { v: pct, stat: translate(skillName) } };
   }
   const statKey = AFFIX_LABEL_KEYS[affix.stat] ?? affix.stat;
   if (AFFIX_PERCENT_STATS.has(affix.stat)) {
     const pct = Math.round(affix.value * 100);
-    return { key: '+{v}% {stat}', args: { v: pct, stat: translate(statKey) } };
+    return { key: 'battle.ui.vStat', args: { v: pct, stat: translate(statKey) } };
   }
   const val = Math.round(affix.value);
-  return { key: '+{v} {stat}', args: { v: val, stat: translate(statKey) } };
+  return { key: 'battle.ui.vStatX9973b0', args: { v: val, stat: translate(statKey) } };
 }
 
 /** 由模擬器 `drop_reveal` 事件組裝 `DropRevealItemView`（供 `<app-drop-reveal>` 顯示）。 */
@@ -438,7 +438,7 @@ export function buildDropRevealItemView(
       kind: 'egg',
       quality: event.quality,
       ...(iconUrl ? { iconUrl } : {}),
-      details: [{ key: 'Nace al acabar la partida. Llévalo desde la pestaña Pets del personaje.' }],
+      details: [{ key: 'battle.ui.itHatchesWhenTheRunEndsTakeItAlongFromTheCharacterSPets' }],
     };
   }
 
@@ -488,9 +488,9 @@ function buildGearLootDetails(
   const rarity = translate(getRarityByIndex(gear.quality ?? 0).name);
   const subtitle = [
     rarity,
-    def?.starter ? translate('equipo inicial') : `Tier ${getEffectiveItemTier(gear)}`,
+    def?.starter ? translate('battle.ui.starterGear') : `Tier ${getEffectiveItemTier(gear)}`,
     slot ? translate(slot.name) : '',
-    def?.rare ? `★ ${translate('raro')}` : '',
+    def?.rare ? `★ ${translate('battle.ui.rare')}` : '',
   ].filter(Boolean).join(' · ');
   const base = computeRefinedBaseStats(gear);
   const number = new Intl.NumberFormat(formatLocale(locale, 'interface'), { maximumFractionDigits: 0 });
@@ -513,8 +513,8 @@ function buildGearLootDetails(
     refine > 0 ? translate('battle.loot.refineMultiplier', { n: refine, m: percent.format(getRefineMultiplier(refine)) }) : '',
     ...buildGearAffixLines(gear, translate, (id) => getActiveSkillSpec(id)?.name ?? id)
       .map(({ text, starred }) => starred ? `★ ${text}` : text),
-    cards.length ? `${translate('Cartas')} · ${cards.join(', ')}` : '',
-    empty > 0 ? translate('{n} huecos para cartas libres', { n: empty }) : '',
+    cards.length ? `${translate('battle.ui.cards')} · ${cards.join(', ')}` : '',
+    empty > 0 ? translate('battle.ui.nFreeCardSockets', { n: empty }) : '',
   ].filter(Boolean);
   return { subtitle, details };
 }
@@ -563,7 +563,7 @@ export function buildSummaryLootItems(
       icon,
       title: lookupItemName(rawName, locale),
       quality: QUALITY_EPIC,
-      subtitle: slot ? `${translate('Se encaja en')} · ${translate(slot.label)}` : translate('Carta'),
+      subtitle: slot ? `${translate('battle.ui.slotsInto')} · ${translate(slot.label)}` : translate('battle.ui.card'),
       details: [...new Set(descriptions)],
     });
   }
@@ -601,8 +601,8 @@ export function buildSummaryLootItems(
       icon: manifest ? (resolveManifestItemIconUrl(manifest, ball.itemId) ?? '') : '',
       title: translate(ball.nameKey),
       quality: 0,
-      subtitle: translate('Festival'),
-      details: [translate('Puede soltar'), ...names],
+      subtitle: translate('battle.ui.festival'),
+      details: [translate('battle.ui.canDrop'), ...names],
     });
   }
 
@@ -613,8 +613,8 @@ export function buildSummaryLootItems(
       icon: manifest ? (resolveManifestItemIconUrl(manifest, eggId) ?? '') : '',
       title: lookupItemName(rawName, locale),
       quality: QUALITY_EPIC,
-      subtitle: translate('Huevo de pet'),
-      details: [translate('Nace al acabar la partida. Llévalo desde la pestaña Pets del personaje.')],
+      subtitle: translate('battle.ui.petEgg'),
+      details: [translate('battle.ui.itHatchesWhenTheRunEndsTakeItAlongFromTheCharacterSPets')],
     });
   }
 

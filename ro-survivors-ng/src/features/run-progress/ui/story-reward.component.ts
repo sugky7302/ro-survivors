@@ -1,30 +1,30 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { Character } from '@entities/character';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { BattleLabelPipe, TranslatePipe } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { storyPromotions, storyWeaponIds, storyWeaponName, type StoryRewardChoice } from '../model/story-rewards';
 
 @Component({
   selector: 'ro-story-reward',
-  imports: [RoButtonDirective, RoWindowComponent, TranslatePipe],
+  imports: [RoButtonDirective, RoWindowComponent, TranslatePipe, BattleLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ro-window
-      [windowTitle]="(promotions().length ? 'Elige tu 2nd job' : 'Historia superada') | translate"
-      [closable]="canCancel()" [closeLabel]="'Cancelar' | translate" (closed)="cancelled.emit()">
+      [windowTitle]="(promotions().length ? 'global.storyReward.choosePromotion' : 'global.storyReward.completed') | translate"
+      [closable]="canCancel()" [closeLabel]="'global.storyReward.cancel' | translate" (closed)="cancelled.emit()">
       @if (canCancel()) {
-        <p>{{ 'Otro personaje de tu cuenta ya ha superado esta historia. Si la saltas, te llevas su recompensa como si la hubieras superado, pero sin EXP.' | translate }}</p>
+        <p>{{ 'global.storyReward.skipDescription' | translate }}</p>
       }
       <div class="choices">
         @for (job of promotions(); track job.id) {
-          <button roButton type="button" (click)="chosen.emit({ promotion: job.id })">{{ job.name | translate }}</button>
+          <button roButton type="button" (click)="chosen.emit({ promotion: job.id })">{{ canCancel() ? (job.name | translate) : (job.name | battleLabel) }}</button>
         }
         @for (id of weapons(); track id) {
-          <button roButton type="button" (click)="chosen.emit({ weapon: id })">{{ weaponName(id) | translate }}</button>
+          <button roButton type="button" (click)="chosen.emit({ weapon: id })">{{ canCancel() ? (weaponName(id) | translate) : (weaponName(id) | battleLabel) }}</button>
         }
         @if (!promotions().length && !weapons().length) {
           <button roButton type="button" variant="primary" (click)="chosen.emit({})">
-            {{ (canCancel() ? 'Saltar historia' : 'Continuar') | translate }}
+            {{ (canCancel() ? 'global.storyReward.skip' : 'global.storyReward.continue') | translate }}
           </button>
         }
       </div>

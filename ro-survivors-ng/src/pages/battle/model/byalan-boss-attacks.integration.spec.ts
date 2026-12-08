@@ -75,20 +75,20 @@ function phaseFight(hp: number) {
 
 describe('Kraken 的血量階段', () => {
   it('血量仍高於 50% 時不進入階段', () => {
-    expect(step(phaseFight(5001).sim, 50)).not.toContainEqual(cast('Furia del abismo'));
+    expect(step(phaseFight(5001).sim, 50)).not.toContainEqual(cast('battle.announcement.furyOfTheDeep'));
   });
 
   it('血量剛好 50% 時立即召喚五隻，持續低於閘門也只施放一次', () => {
     const { sim } = phaseFight(5000);
     const first = step(sim, 50);
-    expect(first).toContainEqual(cast('Furia del abismo'));
+    expect(first).toContainEqual(cast('battle.announcement.furyOfTheDeep'));
     expect(first.filter((event) => event.type === 'monster_spawn' && event.defId === 'kraken_leg')).toHaveLength(5);
-    expect(step(sim, 3200)).not.toContainEqual(cast('Furia del abismo'));
+    expect(step(sim, 3200)).not.toContainEqual(cast('battle.announcement.furyOfTheDeep'));
   });
 
   it('從快照恢復低血量的 Kraken 時，不會再次召喚同一批五隻觸手', () => {
     const { sim, init } = phaseFight(5000);
-    expect(step(sim, 50)).toContainEqual(cast('Furia del abismo'));
+    expect(step(sim, 50)).toContainEqual(cast('battle.announcement.furyOfTheDeep'));
     const saved = sim.toSnapshot(0);
     expect(saved.bosses).toMatchObject([{ id: 'kraken', bossPhase: 1 }]);
     const restored = createBattleSimulator();
@@ -96,7 +96,7 @@ describe('Kraken 的血量階段', () => {
     expect(restored.getState().monsters).toMatchObject([{ defId: 'kraken', hp: 5000, maxHp: 10000 }]);
     restored.drainEvents();
     const events = step(restored, 3200);
-    expect(events).not.toContainEqual(cast('Furia del abismo'));
+    expect(events).not.toContainEqual(cast('battle.announcement.furyOfTheDeep'));
     expect(events.some((event) => event.type === 'monster_spawn' && event.defId === 'kraken_leg')).toBe(false);
   });
 

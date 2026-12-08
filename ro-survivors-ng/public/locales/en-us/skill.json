@@ -1,6 +1,363 @@
 {
   "picker": {
-    "levelGains": "Lv {n}: +{d}% damage · +{h}% HP per {levels} levels"
+    "levelGains": "Lv {n}: +{d}% damage · +{h}% HP per {levels} levels",
+    "level": "Lv {n}",
+    "currentValue": "(Now {v})",
+    "skills": "Skills",
+    "slotsFullYouCanOnlyUpgradeTheseNow": "Slots full: you can only upgrade these now.",
+    "items": "Items",
+    "focus": "Focus",
+    "rerollCardSameSlotADifferentRoll": "Reroll card: same slot, a different roll.",
+    "rerollCardSameSkillADifferentUpgrade": "Reroll card: same skill, a different upgrade.",
+    "reroll": "Reroll",
+    "itSTheOnlyUpgradeThisSkillHasLeft": "It's the only upgrade this skill has left.",
+    "banishCardImprovementThisUpgradeWonTShowUpAgainForThisS": "Banish card improvement: this upgrade won't show up again for this skill this run.",
+    "banish": "Banish +",
+    "alreadyHasPriority": "Already has priority.",
+    "focusItWillShowUpWithPriorityInChestsForTheRestOfTheRun": "Focus: it will show up with priority in chests for the rest of the run.",
+    "focusThisSkillWillShowUpWithPriorityForTheRestOfTheRun": "Focus: this skill will show up with priority for the rest of the run.",
+    "banishItWonTShowUpAgainInChestsThisRun": "Banish: it won't show up again in chests this run.",
+    "banishThisSkillWonTShowUpAgainThisRun": "Banish: this skill won't show up again this run.",
+    "banishThisSkillWillStopShowingUpForUpgradesThisRun": "Banish: this skill will stop showing up for upgrades this run.",
+    "banishX37bae5": "Banish",
+    "pickACard1N": "Pick a card (1–{n})",
+    "swapsAllTheCardsForNewOnes": "Swaps all the cards for new ones.",
+    "rerollDeck": "Reroll deck",
+    "picksThisAndEveryNextSkillCardAtRandomWithoutPausingThe": "Picks this and every next skill card at random, without pausing the run. Chests stay manual.",
+    "autoSkills": "Auto skills",
+    "picksThisAndEveryNextChestAtRandomWithoutPausingTheRunS": "Picks this and every next chest at random, without pausing the run. Skills stay manual.",
+    "autoChests": "Auto chests",
+    "newSkill": "NEW!",
+    "skill": "Skill",
+    "meat": "Meat",
+    "deity": "Deity",
+    "chooseDeity": "Choose your Deity",
+    "levelUp": "Level Up!",
+    "treasureChest": "Treasure chest",
+    "sanctuary": "Sanctuary",
+    "chooseASkill": "Choose a skill",
+    "upgradeASkill": "Upgrade a skill",
+    "chooseAnItem": "Choose an item",
+    "chooseAPieceCostZeny": "Choose a piece · −{cost} zeny",
+    "newItem": "NEW!",
+    "strongerEffect": "Stronger effect",
+    "types": {
+      "area": "Area",
+      "projectile": "Projectile",
+      "zone": "Zone",
+      "singleTarget": "Single target",
+      "buff": "Buff",
+      "multiTarget": "Multi target",
+      "orbital": "Orbital",
+      "control": "Control"
+    },
+    "copy": {
+      "abracadabra": "A random spell: meteor shower, ice burst, lightning on the horde, healing, gravity that pulls in and stuns enemies, or a stroke of luck (+30% damage for 6 s).",
+      "acid": {
+        "terror": "You throw a flask of acid at the nearest enemy: heavy damage and it corrodes its armor (it takes 15% more damage for 5 s)."
+      },
+      "aqua": {
+        "benedicta": "You pour holy water on the nearest group of enemies: the puddle lasts 6 s, damages enemies standing in it every second and heals you while you stay inside."
+      },
+      "arcane": {
+        "shot": "An arcane shot at the center of the biggest group in range: on impact it releases a pulse that yanks nearby monsters (except bosses) toward it."
+      },
+      "arrow": {
+        "rain": "You fire a volley of arrows into the sky that soon rains down on the marked group.",
+        "repel": "Huge arrow that pierces everyone and pushes them far away. If you fire several, only the first one to reach each enemy deals full damage; the rest deal 50%.",
+        "shower": "A fan of arrows at the group: hits everyone in front of you and knocks them back. Fires 2 volleys. With levels and cards, up to 5 volleys; each one hits 10% less than the one before. Area lengthens it less and less.",
+        "vulcan": "A burst of five very fast arrows at the nearest enemy."
+      },
+      "asura": {
+        "strike": "You focus all your ki into a single brutal punch at the strongest enemy in range."
+      },
+      "auto": {
+        "counter": "When an enemy hits you, you strike back very hard (and weaker at those around it).",
+        "guard": "For 12 s your shield blocks 25% of the hits you take (they deal nothing). Requires a shield."
+      },
+      "axe": {
+        "boomerang": "You throw a spinning axe that pierces every enemy and comes back.",
+        "tornado": "You spin with your weapon three times: each turn damages and pushes away the enemies around you."
+      },
+      "back": {
+        "stab": "You appear behind the nearest enemy and stab it very hard."
+      },
+      "bash": "Powerful blow to the nearest enemy. Its damage cards give it a chance to stun.",
+      "beast": {
+        "strafing": "Two heavy arrows at the strongest enemy in range: +50% damage to bosses and elites."
+      },
+      "benedictio": "You bless the ground around you: damages nearby enemies (effective vs undead and shadow) and makes them take 15% more damage for 5 s.",
+      "blessing": "You bless yourself for 12 s: more damage and faster casting.",
+      "blitz": {
+        "beat": "Your falcon dives three times on a random enemy and also damages those around it."
+      },
+      "bowling": {
+        "bash": "Two two-handed sword blows on the nearest enemy that send it flying: those behind it take 60% of the hit and are knocked away."
+      },
+      "brandish": {
+        "spear": "You sweep everything in front of you from your Peco: damages and pushes away enemies in the fan."
+      },
+      "call": {
+        "homunculus": "You call your homunculus for 18 s: it follows you and leaps at the nearest enemy once per second.",
+        "spirits": "You summon spirit spheres that orbit you for 8 s and hit the enemies they touch."
+      },
+      "caltrops": "You scatter a circle of caltrops between you and the enemies: those who step on it take damage and slow down.",
+      "cart": {
+        "revolution": "You smash your cart into an enemy: it hits everyone around it and sends them flying.",
+        "rush": "You charge with your cart where you are heading, immune to damage: you run over whoever you catch and push them aside to clear the way. When you stop, you stun enemies within 3 m for 1 s."
+      },
+      "chain": {
+        "combo": "Four blows in quick succession on the nearest enemy."
+      },
+      "charge": {
+        "attack": "Your Peco charges the strongest enemy within 6 m: hits harder the farther away it was (up to double) and stuns it."
+      },
+      "chemical": {
+        "protection": "For 15 s you take 12% less damage and have +1 armor."
+      },
+      "claymore": {
+        "trap": "You set 2 traps near the enemies: the first one stepped on bursts and damages everyone around. They last 12 s."
+      },
+      "cloaking": "You turn invisible for 4 s: enemies can't touch you, you move 20% faster and deal 20% more damage.",
+      "combo": {
+        "finish": "A devastating finishing blow on the nearest enemy: it bursts and damages everyone around."
+      },
+      "concentration": "For 10 s: +12% AGI and DEX.",
+      "counter": {
+        "kick": "When hit you counterattack (every 3.6 s) with area damage."
+      },
+      "crazy": {
+        "uproar": "War cry: your next 3 skills reach 1 more enemy."
+      },
+      "decrease": {
+        "agi": "A wave that slows enemies around you and deals a little holy damage. Holy Light and Ruwach deal +30% damage to slowed enemies."
+      },
+      "deluge": "You flood the ground at your feet for 8 s: while inside you heal 2% of your HP per second, and enemies that step in get soaked (slower and take some damage).",
+      "demonstration": "You throw a fire bottle on a group: the ground burns for 6 s and burns those who step on it.",
+      "demoralizing": {
+        "shout": "A shout that demoralizes nearby enemies: they deal 20% less damage for 6 s. It also deals a little damage to them."
+      },
+      "desperado": "You shoot in every direction around you.",
+      "detecting": "Your falcon marks the 3 strongest enemies in sight: they take 20% more damage for 6 s.",
+      "dissonance": "You play (or dance) something awful: four pulses of dissonant notes damage nearby enemies.",
+      "divest": {
+        "weapon": "You disarm the 2 strongest enemies in range: they deal 35% less damage for 8 s."
+      },
+      "double": {
+        "strafe": "A very fast salvo of arrows that curve into the nearest enemy, alternating sides."
+      },
+      "drum": {
+        "battlefield": "For 12 s: +12% damage and +1 armor."
+      },
+      "earth": {
+        "spike": "Rock spikes erupt under the nearest enemy and launch it into the air. Each level adds a spike."
+      },
+      "enchant": {
+        "poison": "For 12 s all your physical hits poison (5.5 damage per second for 3 s, grows with ATK)."
+      },
+      "endure": "You weather the blows: -24% damage taken for 8 s.",
+      "enlarge": {
+        "weight": "Below 20% HP you plant your cart: you heal 20% of your max HP, push back everyone around you and take -80% damage for 4 s, but move 25% slower."
+      },
+      "envenom": "Quick stab that poisons (damage over time). With a bow, it fires a poison arrow.",
+      "esma": "Spirit bolts on the nearest enemy. Each level adds one more bolt.",
+      "estin": "A gust of spirit wind on the nearest enemy: damages and pushes away those around it.",
+      "estun": "A spirit strike on the strongest enemy in sight: stuns it.",
+      "falling": {
+        "star": "Four stars fall on random enemies and burst around them."
+      },
+      "fan": {
+        "of": {
+          "knives": "You throw two fans of knives in a row around you that hit every nearby enemy. With cards, up to 3 fans; each one hits 20% less than the one before."
+        }
+      },
+      "finger": {
+        "offensive": "You fire three spirit spheres in a row at the nearest enemy."
+      },
+      "fire": {
+        "arrow": "A fire arrow lobbed at the nearest enemy: it bursts like a fireball that damages and burns everything in the impact, and splashes fire further out that burns the enemies around it.",
+        "pillar": "A pillar of fire erupts under a group of enemies and burns them four times in a row.",
+        "wall": "Raises a wall of fire between you and the enemies. Those inside move 25% slower."
+      },
+      "flaming": {
+        "petals": "Fire petals that fall on a group."
+      },
+      "frost": {
+        "diver": "Trail of ice along the ground that freezes the enemy. Deals no damage: crowd control only.",
+        "nova": "Ice burst around you: damages and freezes nearby enemies for 2 s."
+      },
+      "full": {
+        "moon": {
+          "kick": "A spinning kick like a full moon: damages and pushes away every enemy around you."
+        }
+      },
+      "fury": "You unleash your spirit: for 12 s, +10% critical and +10 Haste.",
+      "graffiti": "You paint the ground under a group of enemies for 7 s: those who step on it are slowed, take some damage and 10% more from everything.",
+      "grand": {
+        "cross": "Great cross of light around you: heavy holy damage (effective vs undead and shadow), but it costs 8% of your current HP."
+      },
+      "greed": "You grab all the loot around you at once and your greed strikes nearby enemies (they give you some zeny).",
+      "grimtooth": "Shadow blades burst from the ground in a straight line in front of you: they damage the whole row of enemies.",
+      "ground": {
+        "drift": "Grenade that explodes on a group."
+      },
+      "heal": "A pulse of light: heals you and damages enemies around you (effective vs undead and shadow). Healing beyond full HP is stored as Grace: your next Heal releases it as extra damage (up to +100%).",
+      "heavens": {
+        "drive": "The earth bursts into spikes under a group of enemies: five pulses that push them away."
+      },
+      "heel": {
+        "drop": "Heel strike on the nearest enemy that stuns it for 1.1 s."
+      },
+      "hiding": "Every so often you hide for 1.8 s: enemies can't touch you and you move faster. When you come out you deal 10% more damage for 4 s.",
+      "hindsight": "For 10 s, each basic attack has a 30% chance to cast a Fire Bolt, Cold Bolt or Lightning Bolt on its target (scales with MATK).",
+      "holy": {
+        "cross": "Two cross-shaped slashes of holy light on the nearest enemy (effective vs undead and shadow).",
+        "light": "A column of holy light on the bosses in sight or, if there are none, on the biggest group of enemies: a very strong hit that also reaches those around it (effective vs undead and shadow).",
+        "smite": "A blessed mace blow to the nearest enemy: a brutal physical hit that stuns it briefly. It blesses your weapon for each enemy it hits: your next basic attacks deal +50% damage and release a holy wave that hits those around. Requires a mace, knuckles or a book."
+      },
+      "hp": {
+        "recovery": "You regenerate 1% of your max HP per second for 10 s. Only cast below 80% HP."
+      },
+      "huuma": "Giant shuriken that goes out and back, piercing everything.",
+      "impositio": "For 15 s you deal 10% more damage.",
+      "intimidate": "You grab the nearest enemy and throw it far away: damage and a 1 s stun.",
+      "jupitel": {
+        "thunder": "Lightning orb at the nearest enemy: heavy damage and knocks it far away. Pierces one enemy."
+      },
+      "kaahi": "For 15 s, each hit you take heals you for 2% of your max HP.",
+      "kaizel": "For 30 s, if a hit would kill you, you get back up with half your HP (once).",
+      "kaupe": "A spirit pulls you out of the next 3 hits you take (they deal nothing).",
+      "kunai": "Fan of very fast kunai.",
+      "lightning": {
+        "strike": "Electric discharge around you."
+      },
+      "lokis": {
+        "veil": "You spread a 8 s veil at your feet: enemies inside are blinded and deal half damage."
+      },
+      "lord": {
+        "of": {
+          "vermilion": "Endless lightning over a huge area: hits many times and may blind enemies."
+        }
+      },
+      "lullaby": "A lullaby that puts nearby enemies to sleep for 2.5 s (bosses, half as long).",
+      "magnificat": "For 12 s: +30 Haste.",
+      "magnum": "Fire explosion around you that knocks enemies back.",
+      "magnus": {
+        "exorcismus": "Holy crosses strike an area six times: heavy damage to everything inside (effective vs undead and shadow)."
+      },
+      "mammonite": "Very powerful zeny strike on the nearest enemy.",
+      "meteor": {
+        "storm": "Meteors fall at random on a group of enemies: each one bursts in an area and may stun."
+      },
+      "napalm": "Ghostly blow on the nearest enemy and those around it. A moment later, a ghostly echo stuns those in the area for 0.8 s (except bosses).",
+      "new": {
+        "moon": {
+          "kick": "You leap at the strongest enemy in range and land with a brutal kick; for a moment after landing you are immune to damage."
+        }
+      },
+      "ore": {
+        "discovery": "A rain of ore falls on a group of enemies: six rocks that hit and push them away."
+      },
+      "phantasmic": {
+        "arrow": "Huge phantom arrow: pierces every enemy and knocks them far away."
+      },
+      "pierce": "Three thrusts in a row on the nearest enemy.",
+      "poison": {
+        "bomb": "You throw a poison flask at a group of enemies: it bursts, damaging all of them and badly poisoning them for 4.5 s."
+      },
+      "potion": {
+        "pitcher": "When you're hurt, you throw yourself a potion that heals 18% of your max HP."
+      },
+      "provoke": "Provokes nearby enemies: they take +20% damage for 5 s.",
+      "raid": "Slashes all around you: they damage nearby enemies, blind them for 1.5 s and make them take 10% more damage for 4 s.",
+      "rapid": {
+        "shower": "Burst of bullets at the nearest enemy."
+      },
+      "retreat": "You leap back, away from the nearest enemy, and on landing fire a powerful arrow at it that pierces everything in line. You are immune to damage for 1.5 s.",
+      "roundhouse": "Circular kick that hits and throws those around you.",
+      "rush": {
+        "quake": "You strike the ground with all your might: the shockwave damages and may stun every enemy around."
+      },
+      "ruwach": "Orbs of light that spin around you for 10 s like a shield: they damage and push away the enemies they touch, and keep spinning (effective vs undead and shadow). Scales with your ATK or your MATK, whichever is higher.",
+      "safety": {
+        "wall": "A barrier of light surrounds you and absorbs the next 3 hits you take."
+      },
+      "sanctuary": "You consecrate the ground at your feet for 8 s: while inside you heal 1.5% of your HP per second, and enemies that step in burn (effective vs undead and shadow).",
+      "sand": {
+        "attack": "You throw a fan of sand: it damages every enemy in front of you and blinds them for 2.3 s (blinded enemies wander without attacking)."
+      },
+      "sandman": "You throw magic sand on a group of enemies: they fall asleep for 2.5 s (bosses, half as long).",
+      "shadowstep": "You appear behind the strongest nearby enemy and stun it; for 2 s you have 15% more Flee and move 50% faster. After each jump you are immune to damage for 0.5 s.",
+      "shield": {
+        "bash": "You project a shield of light at the nearest enemy: it hits everything it passes through. If you launch several, only the first one to reach each enemy deals full damage; the rest deal 25%. Requires a shield.",
+        "boomerang": "You throw your shield: it hits everything it passes through and returns to your arm. Requires a shield.",
+        "charge": "You charge with your shield at the nearest enemy: your Peco rushes forward and hits, pushes away and may stun everyone in the line. Requires a shield."
+      },
+      "shuriken": "Piercing shurikens.",
+      "siegfried": "For 10 s you take 15% less damage.",
+      "sight": "Flames that spin around you for 10 s and burn whatever they touch. While they are lit, every 3 s they shoot out to medium range and come back, burning everything they cross.",
+      "signum": {
+        "crucis": "You consecrate the ground around you with a holy circle for 6 s: every second it damages the enemies inside and marks them. Marked enemies take more damage from all your holy skills (effective vs undead and shadow)."
+      },
+      "solar": {
+        "burst": "A fan of solar flame in front of you: heavy fire damage to every enemy it reaches."
+      },
+      "sonic": {
+        "blow": "Eight slashes in an instant on the nearest enemy."
+      },
+      "soul": {
+        "strike": "Souls curve towards the enemy (effective vs ghosts). Each level adds one more soul."
+      },
+      "spear": {
+        "boomerang": "You throw your spear: it pierces every enemy and returns to your hands.",
+        "quicken": "For 10 s: +25 Haste and +4% critical."
+      },
+      "spread": {
+        "attack": "Shotgun blast that hits everyone around you."
+      },
+      "sprint": "You break into a run: +35% speed for 5 s.",
+      "steal": {
+        "coin": "A quick hit on the nearest enemy that steals zeny (3 or more depending on the monster)."
+      },
+      "storm": {
+        "gust": "Huge blizzard on a group: many ice hits that push back and may freeze."
+      },
+      "summon": {
+        "flora": "You plant a Mandragora beside you for 14 s: it bites enemies that come close."
+      },
+      "sword": {
+        "dance": "Sword dance: grows out from you and opens in three pulses of slashes, each one reaching further. Whatever is close to you takes all of them, but only the first deals full damage; the rest deal 80%."
+      },
+      "throw": {
+        "stone": "Throws a stone at the nearest enemy: a solid hit that stuns it."
+      },
+      "thunderstorm": "Electric storm over a group of enemies.",
+      "tornado": {
+        "kick": "Spinning kick that hits and knocks back around you."
+      },
+      "tracking": "Precise shot at the strongest enemy in sight.",
+      "triple": {
+        "action": "Three shots in a fan."
+      },
+      "union": "For 15 s: +20% damage, +20 Haste and +15% speed. Costs 10% of your current HP.",
+      "vending": "You plant a vending machine: the 40 nearest enemies go for it for 3.5 s, and every hit it takes makes it spit out a capsule that explodes on one of them. Bosses inside the circle, which don't go for it, get one thrown at them every 0.5 s. Then it bursts in a shower of zeny that damages everyone around it, full damage up to a third of the circle and then less the farther away (50% at the edge), dealing 4% more damage for every second it lasted.",
+      "venom": {
+        "dust": "You scatter poisonous dust over a group of enemies: the cloud lasts 6 s and strongly poisons everyone who passes through it.",
+        "knife": "You throw a poisoned knife at the nearest enemy: it pierces one and strongly poisons."
+      },
+      "volcano": "You raise a field of fire at your feet for 8 s: it burns enemies inside and, while you stand in it, you deal +10% damage.",
+      "warmth": {
+        "sun": "The sun's warmth surrounds you for 8 s: it burns and pushes away enemies that come close."
+      },
+      "weapon": {
+        "perfection": "For 14 s you deal 12% more damage, and 20% more to bosses and elites."
+      },
+      "zeny": {
+        "rain": "You make zeny rain over an area: 3 pulses: the first one to hit each enemy stuns it for 1.2 s, and all of them, for 10 s, make Mammonite hit those caught for +50%. Bosses aren't stunned: for that time they take 30% more damage from everything."
+      }
+    },
+    "active": "On",
+    "passive": "Passive"
   },
   "abracadabra": {
     "name": "Abracadabra",
@@ -746,7 +1103,9 @@
     "splash": "Splash damage",
     "cone": "Cone damage",
     "totalWithBonus": "{total} ({bonus})",
-    "cappedValue": "{value} (cap)"
+    "cappedValue": "{value} (cap)",
+    "history": "Upgrades",
+    "basicAttack": "Basic attack"
   },
   "tag": {
     "melee": "Melee",

@@ -4,9 +4,9 @@ import { TranslatePipe } from '@shared/lib/i18n';
 import type { BattleShortcutToggle } from '../model/battle-shortcuts';
 
 const TOGGLES = [
-  { id: 'compact', label: 'Omitir', hint: 'Omite la presentación del botín; conserva los premios.' },
-  { id: 'autoPick', label: 'battle-shortcuts\u0004Cartas', hint: 'Prioriza las habilidades enfocadas; las demás se eligen al azar.' },
-  { id: 'autoChest', label: 'battle-shortcuts\u0004Cofre', hint: 'Elige premios compatibles; los reemplazos se eligen a mano.' },
+  { id: 'compact', label: 'battle.shortcuts.skip', hint: 'battle.shortcuts.showDropsAsBriefNoticesKeepEveryReward' },
+  { id: 'autoPick', label: 'battle.shortcuts.cards', hint: 'battle.shortcuts.preferFocusedSkillsOtherwiseChooseAtRandom' },
+  { id: 'autoChest', label: 'battle.shortcuts.chest', hint: 'battle.shortcuts.chooseCompatibleRewardsSelectReplacementsByHand' },
 ] as const;
 
 /** 顯示一般單機關卡的倍速及自動操作。父頁面管理本機設定與戰鬥快照。 */

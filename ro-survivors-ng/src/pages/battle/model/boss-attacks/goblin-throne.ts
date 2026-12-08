@@ -151,7 +151,7 @@ export function advanceGoblinThrone(state: GoblinThrone, monster: ThroneMonster,
     const phase = ROUNDS[state.round - 1];
     if (phase.duration === 0 || nowMs < host.busyUntil
       || (monster.hp > monster.maxHp * phase.hp && nowMs < state.fightUntil)) return false;
-    host.announce('Arqueros, disparad');
+    host.announce('battle.announcement.archersFire');
     state.mode = 'retreat';
     state.transition = { start: nowMs, from: point(monster.x, monster.y), to: THRONE_PERCH, damage: 0 };
     return true;
@@ -172,7 +172,7 @@ export function advanceGoblinThrone(state: GoblinThrone, monster: ThroneMonster,
     state.lateBy = lateBy > 1000 ? lateBy : 0;
     state.mode = 'landing';
     if (state.round === ROUNDS.length) host.startMvpClock();
-    host.announce(state.round === ROUNDS.length ? 'Se acabó el juego' : 'Ahora me toca a mí');
+    host.announce(state.round === ROUNDS.length ? 'battle.announcement.playtimeIsOver' : 'battle.announcement.nowItSMyTurn');
     const distance = Math.min(THRONE_RADIUS - 160, Math.hypot(aim.x - THRONE_CENTER.x, aim.y - THRONE_CENTER.y));
     const angle = Math.atan2(aim.y - THRONE_CENTER.y, aim.x - THRONE_CENTER.x);
     const to = host.safe(vector(THRONE_CENTER, angle, distance));

@@ -63,7 +63,7 @@ function cast(nameKey: string) {
 describe('Kobold Leader 血量階段', () => {
   it('30% HP 時部署柵欄並限制玩家越界', () => {
     const { sim } = phase(30_000, 1);
-    expect(advance(sim, 50)).toContainEqual(cast('Duelo del líder'));
+    expect(advance(sim, 50)).toContainEqual(cast('battle.announcement.leaderSDuel'));
     advance(sim, 600);
     advance(sim, 2200, { moveX: 1, moveY: 0 });
     expect(sim.getState().player.x).toBeCloseTo(CENTER + 324);
@@ -428,13 +428,13 @@ describe('Kobold Leader 的階段快照與死亡取消', () => {
   it('60% HP 的來援在讀檔後繼續移動，最多增加六層防禦', () => {
     const { sim, init } = phase(60_000, 0);
     const start = advance(sim, 50);
-    expect(start).toContainEqual(cast('Llamada a las armas'));
+    expect(start).toContainEqual(cast('battle.announcement.callToArms'));
     expect(spawnEvents(start, 'kobold_runner')).toHaveLength(12);
     expect(shakes(start)).toEqual([{ type: 'shake', durationMs: 400, magnitude: 5 }]);
     advance(sim, 1200);
     const resumed = restore(sim, init);
     expect(resumed.getState().monsters.filter((enemy) => enemy.defId === 'kobold_runner')).toHaveLength(12);
-    expect(advance(resumed, 4800)).not.toContainEqual(cast('Llamada a las armas'));
+    expect(advance(resumed, 4800)).not.toContainEqual(cast('battle.announcement.callToArms'));
     expect(mob(resumed, LEADER)!.bossGuardMs).toBeGreaterThan(0);
     expect(resumed.toSnapshot(0).bosses[0]).toMatchObject({ bossPhase: 1, geffenEncounter: { stacks: 6 } });
     const after = restore(resumed, init);
@@ -444,7 +444,7 @@ describe('Kobold Leader 的階段快照與死亡取消', () => {
 
   it('來援途中頭目死亡，跑者立即停止前進', () => {
     const { sim } = phase(1, 0);
-    expect(advance(sim, 50)).toContainEqual(cast('Llamada a las armas'));
+    expect(advance(sim, 50)).toContainEqual(cast('battle.announcement.callToArms'));
     const runner = () => mob(sim, 'kobold_runner')!;
     for (let elapsed = 0; mob(sim, LEADER) && elapsed < 200; elapsed += 10) {
       const leader = mob(sim, LEADER)!;
@@ -459,7 +459,7 @@ describe('Kobold Leader 的階段快照與死亡取消', () => {
 
   it('讀檔後決鬥邊界繼續生效，頭目死亡立即解除', () => {
     const { sim, init } = phase(1, 1);
-    expect(advance(sim, 50)).toContainEqual(cast('Duelo del líder'));
+    expect(advance(sim, 50)).toContainEqual(cast('battle.announcement.leaderSDuel'));
     advance(sim, 650);
     const resumed = restore(sim, init);
     advance(resumed, 2000, { moveX: -1, moveY: 0 });

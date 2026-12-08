@@ -11,9 +11,9 @@ export function isTowerFloorMode(floorsNext: number | null | undefined): boolean
 
 /** 原作 btn-quit 文字。 */
 export function pauseQuitLabel(endless: boolean, floorMode: boolean, saveUsed: boolean): string {
-  if (!endless) return 'Salir al menú';
-  if (floorMode) return 'Salir (sigues en este piso)';
-  return saveUsed ? 'Terminar y salir' : 'Guardar y salir (solo una vez)';
+  if (!endless) return 'battle.pause.exitToMenu';
+  if (floorMode) return 'battle.pause.exitFloor';
+  return saveUsed ? 'battle.pause.endAndExit' : 'battle.pause.saveAndExitOnce';
 }
 
 export type PauseQuitAction = 'abort' | 'suspend';

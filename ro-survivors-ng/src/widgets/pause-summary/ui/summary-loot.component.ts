@@ -111,8 +111,8 @@ export class SummaryLootComponent {
 
   /** 僅顯示含有戰利品的群組。 */
   protected readonly groups = computed(() => [
-    { label: 'Botín obtenido', items: this.items(), card: false },
-    { label: 'Cartas obtenidas', items: this.cards(), card: true },
+    { label: 'battle.loot.obtained', items: this.items(), card: false },
+    { label: 'battle.loot.cardsObtained', items: this.cards(), card: true },
   ].filter((group) => group.items.length > 0));
   protected readonly active = signal<LootTooltip | null>(null);
   protected readonly tooltipId = 'summary-loot-tip-' + ++nextTooltipId;

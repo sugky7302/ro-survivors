@@ -61,7 +61,7 @@ async function openPicker(view: PickerView = picker(), settle = true) {
   await TestBed.configureTestingModule({ imports: [LevelUpPickerComponent] }).compileComponents();
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('zh-TW');
-  await i18n.preloadDomains(['skill', 'equipment']);
+  await i18n.preloadDomains(['skill', 'equipment', 'battle', 'hud']);
   // 出現動畫以 setTimeout 計時，用假計時器讓測試能精確停在動畫期間或直接跳過。
   vi.useFakeTimers();
   const fixture = TestBed.createComponent(LevelUpPickerComponent);

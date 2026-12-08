@@ -269,7 +269,7 @@ describe('Wave 37 模擬器整合驗證（runItems 一格一類、lootUntilMs、
     expect(events.some((event) => event.type === 'shake')).toBe(false);
     expect(events).toContainEqual({
       type: 'announce',
-      key: '¡{name} se enfurece!',
+      key: 'battle.ui.nameIsEnraged',
       args: { name: 'Plague Tarou' },
     });
 
@@ -294,7 +294,7 @@ describe('Wave 37 模擬器整合驗證（runItems 一格一類、lootUntilMs、
     festSim.drainEvents();
 
     const festEvents = advance(festSim, 600);
-    expect(festEvents).toContainEqual({ type: 'announce', key: '¡Furia!' });
+    expect(festEvents).toContainEqual({ type: 'announce', key: 'battle.ui.fury' });
     expect(festEvents).toContainEqual({ type: 'boss_enrage', monsterId: rabbitId, defId: 'spring_rabbit' });
     const afterRabbit = festSim.getState().monsters.find((m) => m.id === rabbitId)!;
     expect(afterRabbit.enraged).toBe(true);

@@ -102,7 +102,7 @@
 | E15 | `pause-summary` | 暫停、自動暫停、結算畫面 | `widgets/pause-menu` 加 `widgets/run-summary` | 保留 | t27 §15、t28 #15 |
 | E16 | `run-snapshot` | 未完成關卡快照、繼續、捨棄 | `entities/run-session` 加 `features` | 保留 | t26 #4、`run.v1.*` |
 | E17 | `endless-tower` | 無盡之塔、樓層、Deity、詛咒、塔內強化、塔 HUD、倍速 | `widgets` 加 `features/tower-*` | 簡化（移除線上排行榜，重播只播放本機紀錄） | t27 §6.3、§10、t28 #14 |
-| E18 | `overflow-mechanics` | 暴擊率、普攻速度與雙重詠唱的溢出 | `entities/character` 加 `pages/battle` | 規格中 | [第 229 批計畫](../overflow-mechanics/PLAN.md) |
+| E18 | `overflow-mechanics` | 暴擊率、普攻速度與雙重詠唱的溢出 | `entities/character` 加 `pages/battle` | 已完成 | [第 229 批計畫](../overflow-mechanics/PLAN.md) |
 | E19 | `chat-log` | 廣場與戰鬥的本機訊息、測試指令與作弊局續玩 | `entities/chat-log`、`features/cheat-commands`、`widgets/chat-log` | 本機功能 | [第 239 批計畫](../chat-log/PLAN.md) |
 
 ## F. 單機版建議移除
@@ -140,5 +140,5 @@
 | 2026-12-06 | 為每個功能建立一份 PLAN.md。 | 新版以功能文件追蹤規格與驗收。 | [7025882](https://github.com/sugky7302/ro-survivors/commit/70258823941df1079222404a44a09a8b4294288e) | 已完成 |
 | 2026-12-06 | 單機版移除線上帳號、帳號同步、分流、聊天、好友、組隊、交易、信箱、組隊擲骰與伺服器遙測。 | 新版以本機進度為資料來源，省略原作依賴伺服器的功能。 | [eaa67bf](https://github.com/sugky7302/ro-survivors/commit/eaa67bfea2279cb79eac36eb2363744632fa5d9a)、[671de63](https://github.com/sugky7302/ro-survivors/commit/671de631f3a678a1fa5dccacc5b929632019c39c)、[9b7fd61](https://github.com/sugky7302/ro-survivors/commit/9b7fd61e6e206d80a1df56e9846a80c500896231) | 已完成 |
 | 2026-12-08 | 列舉改用常數物件加推導型別。加入 JobId，檢查 SkillType、SkillTag 與適用位置。 | 屬於新版架構選擇。保留存檔、字串值及既有行為。 | [8d7cc15](https://github.com/sugky7302/ro-survivors/commit/8d7cc15443227ed471afd06c886400eafb7c2320) | 已完成 |
-| 2026-12-08 | 每批補丁同步更新功能 PLAN 的決定表及全域需求索引。 | 新版文件規則。每筆需求須可追到狀態與提交。 | 待實作 | 進行中（第 223 批，建立索引） |
+| 2026-12-08 | 每批補丁同步更新功能 PLAN 的決定表及全域需求索引。 | 新版文件規則。每筆需求須可追到狀態與提交。 | [9ce1652](https://github.com/sugky7302/ro-survivors/commit/9ce1652a0a0003d21af0e1006fe6b7a92a9444f2) | 已完成 |
 | 2026-12-08 | 保留玩家的 `127.0.0.1:4300` 試玩服務。驗收另用連接埠，結束只停止本批啟動的程序。 | 新版協作驗收流程。 | 無獨立提交 | 已確認（持續適用） |

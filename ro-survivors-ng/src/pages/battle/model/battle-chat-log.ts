@@ -1,5 +1,5 @@
 import type { AssetManifest } from '@shared/lib/assets';
-import { localeKeySegment, type TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, translateBattleLabel, type TranslateService } from '@shared/lib/i18n';
 import type { ChatLog } from '@entities/chat-log';
 import { getMonster, MonsterTier } from '@entities/monster';
 import { getSkill } from '@entities/skill';
@@ -9,7 +9,9 @@ import type { BattleEvent } from './battle-state';
 export function battleChatSkill(translate: TranslateService, id: string): string {
   const key = `skill.${localeKeySegment(id)}.name`;
   const name = translate.translate(key);
-  return name === key ? translate.translate(getSkill(id)?.name ?? id) : name;
+  return name === key
+    ? translateBattleLabel(getSkill(id)?.name ?? id, (k, args) => translate.translate(k, args), translate.locale())
+    : name;
 }
 
 /** 轉換戰鬥事件。命中先加入緩衝，避免每個事件更新畫面。 */
@@ -27,7 +29,9 @@ export function recordBattleChat(
     if (cached) return cached;
     const key = `monster.${localeKeySegment(id)}.name`;
     const name = translate.translate(key);
-    const display = name === key ? translate.translate(getMonster(id)?.name ?? id) : name;
+    const display = name === key
+      ? translateBattleLabel(getMonster(id)?.name ?? id, (k, args) => translate.translate(k, args), translate.locale())
+      : name;
     names.set(id, display);
     return display;
   };
@@ -69,7 +73,9 @@ export function recordBattleChat(
         const key = `equipment.${event.itemId}.name`;
         const localized = translate.translate(key);
         const original = manifest?.items[String(event.itemId)]?.name ?? manifest?.cards[String(event.itemId)]?.name;
-        chat.system('chat.system.item', { item: localized === key ? translate.translate(original ?? String(event.itemId)) : localized });
+        chat.system('chat.system.item', { item: localized === key
+          ? translateBattleLabel(original ?? String(event.itemId), (k, args) => translate.translate(k, args), translate.locale())
+          : localized });
         break;
       }
       case 'announce': case 'loot_message': chat.system(event.key, event.args); break;

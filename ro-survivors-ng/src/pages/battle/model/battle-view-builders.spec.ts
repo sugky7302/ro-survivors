@@ -43,6 +43,8 @@ const MOCK_MANIFEST: AssetManifest = {
   fxTextures: {},
 };
 
+useLocaleFixtures();
+
 describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
   it('resolveBattleAreaName 將 endless 翻譯為塔的顯示名稱而非原始 stageId', async () => {
     TestBed.configureTestingModule({});
@@ -88,14 +90,14 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     });
     expect(lockedHud.slots[2]).toMatchObject({
       slot: 'blessing',
-      nameKey: 'Bendición',
+      nameKey: 'battle.ui.blessing',
       itemId: null,
       quality: null,
       state: 'empty',
     });
     expect(lockedHud.slots[5]).toMatchObject({
       slot: 'skill',
-      nameKey: 'Deity: se elige al llegar a Nv {n}',
+      nameKey: 'battle.ui.deityChosenOnReachingLvN',
       nameArgs: { n: SKILL_DEITY_UNLOCK_LEVEL },
       state: 'locked',
     });
@@ -110,7 +112,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     );
     expect(pendingHud.slots[5]).toMatchObject({
       slot: 'skill',
-      nameKey: 'Elige tu Deity',
+      nameKey: 'skill.picker.chooseDeity',
       state: 'pending',
     });
 
@@ -211,15 +213,15 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     expect(items[0]?.subtitle).toContain('[Arma]');
     expect(items[0]?.details).toEqual(expect.arrayContaining([
       expect.stringContaining('ATK'), expect.stringContaining('battle.loot.refineMultiplier'),
-      '[Cartas] · Poring Card', '[1 huecos para cartas libres]',
+      '[battle.ui.cards] · Poring Card', '[battle.ui.nFreeCardSockets]',
     ]));
     expect(items[1]?.icon).toBe('assets/icons/jewel_g.png');
     expect(items[1]?.details?.[0]).toMatch(/\+\d.*STR/);
     expect(items[2]).toMatchObject({ icon: 'assets/items/25761.png', title: '[Bola del Festival]', quality: 0 });
     expect(items[3]).toMatchObject({ icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 3 });
-    expect(items[3]?.details?.[0]).toContain('Nace al acabar la partida');
+    expect(items[3]?.details?.[0]).toContain('battle.ui.itHatchesWhenTheRunEndsTakeItAlongFromTheCharacterSPets');
     expect(cards[0]).toMatchObject({ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 3 });
-    expect(cards[0]?.subtitle).toContain('Se encaja en');
+    expect(cards[0]?.subtitle).toContain('battle.ui.slotsInto');
     expect(cards[0]?.details?.length).toBeGreaterThan(0);
 
     const { dps, totalDamage } = buildSummaryDps([
@@ -235,6 +237,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     await TestBed.configureTestingModule({ imports: [DemoBarComponent] }).compileComponents();
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['battle', 'skill', 'equipment', 'talent']);
 
     const replay: LocalTowerReplay = {
       id: 'demo-i18n',
@@ -290,7 +293,6 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
   });
 
 describe('局內道具的詳細提示', () => {
-  useLocaleFixtures();
 
   it('繁中神器說明顯示整數效果，且沒有舊西班牙文句型', async () => {
     const i18n = TestBed.inject(TranslateService);

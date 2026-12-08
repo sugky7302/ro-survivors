@@ -132,7 +132,7 @@ export const argiopeEggs: Factory = (cast) => {
     });
     cast.during(8000, () => { if (egg.dead) warning.cancel(); });
   }
-  cast.announce('¡Saco de huevos! Rómpelos antes de que revienten');
+  cast.announce('battle.announcement.eggSacsBreakThemBeforeTheyBurst');
   return 1000;
 };
 

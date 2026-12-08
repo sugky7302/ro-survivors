@@ -124,7 +124,11 @@ describe('戰鬥頁結算職業經驗', () => {
       toSummaryView(summary: BattleSummary): PauseSummaryView,
     }, {
       character: before, characters: { read: () => [after] },
-      translate: { translate: (key: string) => key, locale: () => 'es' }, manifest: null, state: null,
+      translate: {
+        translate: (key: string) => key === 'battle.dataLabel.knightXc04d4041'
+          ? getJob('knight')?.name ?? key : key,
+        locale: () => 'es',
+      }, manifest: null, state: null,
     });
     expect(page.toSummaryView(result)).toMatchObject({
       jobName: getJob('knight')?.name, jobExpGained: earned,

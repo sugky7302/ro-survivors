@@ -54,7 +54,7 @@ export function festivalRitualEvents(event: FestivalRare, previousSec: number, n
       { type: 'boss_area_fx', area: { kind: 'circle', ...event.position, radius: 299 }, style: 'ink_burst' },
       { type: 'shake', durationMs: 600, magnitude: 9 },
       { type: 'sfx', sound: 'ef_thunderstorm', volume: 0.55, limit: 2 },
-      { type: 'announce', key: '¡El Evil Snake Lord ha despertado!' },
+      { type: 'announce', key: 'battle.announcement.theEvilSnakeLordHasAwakened' },
     );
   }
   return out;

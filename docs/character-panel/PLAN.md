@@ -120,6 +120,6 @@ export interface CharacterDetailsHeaderVm {
 | 2026-12-08 | 素質未達 99 時顯示下一點花費。點數不足仍能看出限制原因。 | 修正新版提前顯示「最大」的問題。保留原作上限與花費。 | [6ea448f](https://github.com/sugky7302/ro-survivors/commit/6ea448fefe3ac8ec9e7e6c8da58e665b1ecdaf66) | 已完成 |
 | 2026-12-08 | 角色、倉庫與插卡介面只列已獲得的卡片。百科完整列出。移除「擴充」標記。 | 保留原作百科的圖鑑用途。持有介面只列持有卡片。 | [2c63229](https://github.com/sugky7302/ro-survivors/commit/2c632290734b6c93ce8a19166679ca012aae77aa) | 已完成 |
 | 2026-12-08 | 有未分配點數時，在 Base EXP 和 Job EXP 條後固定顯示。切換分頁也能看見。 | 原作依目前分頁顯示部分提示。新版標頭跨分頁顯示非零點數。 | [5990db4](https://github.com/sugky7302/ro-survivors/commit/5990db459b0201c2709570ab468200fe49bc4746) | 已完成 |
-| 2026-12-08 | 戰鬥左上 HP／EXP 下提供角色資訊按鈕和 C 鍵。各屬性分列來源與總計，總計等於戰鬥實際值。 | 新增戰鬥中的藍白角色資訊視窗。列出裝備、卡片、升級、料理等來源與整數加成。 | 待實作 | 進行中（第 217 批） |
+| 2026-12-08 | 戰鬥左上 HP／EXP 下提供角色資訊按鈕和 C 鍵。各屬性分列來源與總計，總計等於戰鬥實際值。 | 新增戰鬥中的藍白角色資訊視窗。列出裝備、卡片、升級、料理等來源與整數加成。 | [54a3919](https://github.com/sugky7302/ro-survivors/commit/54a3919ee2d436034d1f9f570c727ffa18973330) | 已完成 |
 | 2026-12-08 | 角色資訊與裝備比較顯示整數加成。技能相關秒數可保留兩位小數。 | 原作部分欄位顯示小數。傷害倍率改用整數百分比。 | [5ca35f5](https://github.com/sugky7302/ro-survivors/commit/5ca35f5f15cc088f3f00183792638e8b51206403) | 已完成（第 220 批） |
 | 2026-12-08 | 角色視窗、天賦及配裝提示遷移語言 key。 | 保留各處既有譯文和無障礙標籤。 | [476c0e5](https://github.com/sugky7302/ro-survivors/commit/476c0e57db102a2113f60dbacee61a51542c989f) | 已完成（K4、第 221 批） |

@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TranslateService } from '@shared/lib/i18n';
 import type { DropRevealItemView, DropRevealView } from '../model/drop-reveal.view';
 import { DropRevealComponent } from './drop-reveal.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 const card: DropRevealItemView = {
   id: 'card-1', kind: 'card', nameKey: 'Poring', quality: 3,
@@ -68,6 +71,7 @@ describe('DropRevealComponent', () => {
   it('使用立繪、稀有度與翻譯，依序揭曉下一個掉落並改用圖示', async () => {
     const { fixture, host, root } = render([card, gear]);
     await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['battle', 'skill', 'equipment']);
     fixture.detectChanges();
 
     expect(root.querySelector('dialog')?.open).toBe(true);

@@ -1,11 +1,11 @@
-<div id="battle-controls" role="group" [attr.aria-label]="'Opciones de combate' | translate">
+<div id="battle-controls" role="group" [attr.aria-label]="'battle.shortcuts.battleControls' | translate">
   <button type="button" data-battle-control="speed" [class.active]="speed() > 1"
-    [disabled]="disabled()" [title]="'Cambiar 1× → 2× → 3× → 1×' | translate" (click)="speedChanged.emit()">
+    [disabled]="disabled()" [title]="'battle.shortcuts.cycle1231' | translate" (click)="speedChanged.emit()">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 9 7-9 7Zm9 0 9 7-9 7"/></svg>
-    <span>{{ 'Velocidad {n}×' | translate: { n: speed() } }}</span>
+    <span>{{ 'battle.shortcuts.n' | translate: { n: speed() } }}</span>
   </button>
   <div class="battle-auto-controls" role="group" aria-labelledby="battle-auto-title">
-    <div id="battle-auto-title">{{ 'Auto' | translate }}</div>
+    <div id="battle-auto-title">{{ 'battle.shortcuts.auto' | translate }}</div>
     @for (row of rows; track row.id) {
       <button type="button" [attr.data-battle-control]="row.id" [class.active]="toggles()[row.id]"
         [attr.aria-pressed]="toggles()[row.id]" [disabled]="disabled()" [title]="row.hint | translate"

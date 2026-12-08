@@ -86,5 +86,29 @@
       "blind": "A visão fica limitada.",
       "bleed": "Recebe dano de sangramento ao longo do tempo."
     }
+  },
+  "skills": {
+    "emptySlot": "Espaço livre"
+  },
+  "controls": {
+    "runStats": "Atributos da partida"
+  },
+  "display": {
+    "chestNZ": "baú {n} z",
+    "levelUps": "Níveis",
+    "mvp": "MVP",
+    "boss": "Chefe",
+    "nMoreBosses": "+{n} chefes"
+  },
+  "status": {
+    "stun": "Atordoamento",
+    "freeze": "Congelamento",
+    "petrify": "Petrificação",
+    "sleep": "Sono",
+    "poison": "Envenenamento",
+    "curse": "Maldição",
+    "silence": "Silêncio",
+    "blind": "Cegueira",
+    "bleed": "Sangramento"
   }
 }

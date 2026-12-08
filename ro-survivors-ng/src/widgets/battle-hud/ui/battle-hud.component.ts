@@ -6,7 +6,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { BattleLabelPipe, TranslatePipe } from '@shared/lib/i18n';
 import { RoQualityTooltipDirective } from '@shared/ui';
 import type { BattleHudView } from '../model/battle-hud.view';
 import type { CooldownSample } from '../model/cooldown-progress';
@@ -26,7 +26,7 @@ const MAX_BOSS_ROWS = 6;
 @Component({
   selector: 'battle-hud',
   imports: [
-    TranslatePipe, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent,
+    TranslatePipe, BattleLabelPipe, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent,
     BattleHudStatsButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,10 +71,10 @@ const MAX_BOSS_ROWS = 6;
         <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
           @for (status of view().playerStatuses; track status.id) {
             <span class="status-badge" [attr.data-status]="status.id" [class]="'status-badge status-' + status.id"
-              [class.status-buff]="status.isBuff" tabindex="0" [attr.aria-label]="status.labelKey | translate"
+              [class.status-buff]="status.isBuff" tabindex="0" [attr.aria-label]="status.labelKey | battleLabel"
               [roQualityTooltip]="status.tooltip ?? null">
               <span class="status-icon" aria-hidden="true">{{ status.isBuff ? '+' : statusIcon(status.id) }}</span>
-              <span class="status-name">{{ status.labelKey | translate }}</span>
+              <span class="status-name">{{ status.labelKey | battleLabel }}</span>
               <span class="status-time">{{ status.stacks === undefined ? formatStatusSec(status.remainingSec) : ('hud.runTooltip.stackCounter' | translate: { count: status.stacks }) }}</span>
             </span>
           }
@@ -93,7 +93,7 @@ const MAX_BOSS_ROWS = 6;
             }
             <span id="zeny-text">{{ view().zeny ?? 0 }} z</span>
             @if (view().chestCost != null) {
-              <small id="chest-cost">{{ 'cofre {n} z' | translate: { n: view().chestCost! } }}</small>
+              <small id="chest-cost">{{ 'hud.display.chestNZ' | translate: { n: view().chestCost! } }}</small>
             }
           </span>
         </div>
@@ -102,7 +102,7 @@ const MAX_BOSS_ROWS = 6;
         }
         @if (view().banking) {
           <button type="button" id="bank-btn" class="ro-btn small bank-btn" data-testid="hud-bank" [disabled]="view().bankCount === 0" (click)="bank.emit()">
-            {{ 'Subidas' | translate }} <b>{{ view().bankCount }}</b> <kbd class="desktop-only">B</kbd>
+            {{ 'hud.display.levelUps' | translate }} <b>{{ view().bankCount }}</b> <kbd class="desktop-only">B</kbd>
           </button>
         }
       </div>
@@ -118,10 +118,10 @@ const MAX_BOSS_ROWS = 6;
       @if (bossRows().length) {
         <div id="boss-bar" class="boss-bar" data-testid="hud-boss-bar">
           @for (boss of bossRows(); track boss.id) {
-            @let bossName = boss.nameKey | translate;
+            @let bossName = boss.nameKey | battleLabel;
             <div class="boss-row" [class.mini]="boss.tier === 'mini'" [attr.data-boss]="boss.id">
               <div class="boss-name">
-                <span class="mvp-tag">{{ (boss.tier === 'mvp' ? 'MVP' : 'Jefe') | translate }}</span>
+                <span class="mvp-tag">{{ (boss.tier === 'mvp' ? 'hud.display.mvp' : 'hud.display.boss') | translate }}</span>
                 <span>{{ bossName }}</span>
               </div>
               <div class="boss-segs">
@@ -133,7 +133,7 @@ const MAX_BOSS_ROWS = 6;
             </div>
           }
           @if (hiddenBossCount(); as count) {
-            <div class="boss-row mini boss-more">{{ '+{n} jefes más' | translate: { n: count } }}</div>
+            <div class="boss-row mini boss-more">{{ 'hud.display.nMoreBosses' | translate: { n: count } }}</div>
           }
         </div>
       }

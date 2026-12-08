@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { BattleLabelPipe, TranslatePipe } from '@shared/lib/i18n';
 import { RoWindowComponent } from '@shared/ui';
 import {
   computeDpsBarStyle,
@@ -26,13 +26,13 @@ interface DpsRowModel {
 /** 即時 DPS 面板：對齊原作 `gR` / `fC` / `SR`，顯示各來源傷害、DPS、相對百分比與懸停最高單擊詳情。 */
 @Component({
   selector: 'dps-meter',
-  imports: [TranslatePipe, RoWindowComponent],
+  imports: [TranslatePipe, BattleLabelPipe, RoWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ro-window [windowTitle]="'Daño de la partida' | translate" [padded]="false">
+    <ro-window [windowTitle]="'battle.damage.title' | translate" [padded]="false">
       <div class="dps" data-testid="dps-meter">
         @if (rows().length === 0) {
-          <div class="dps-empty" data-testid="dps-empty">{{ 'Aún no has hecho daño.' | translate }}</div>
+          <div class="dps-empty" data-testid="dps-empty">{{ 'battle.damage.empty' | translate }}</div>
         } @else {
           <div class="dps-list" (mouseleave)="hoveredKey.set(null)">
             @for (row of rows(); track row.id) {
@@ -52,7 +52,7 @@ interface DpsRowModel {
                   [style.background]="row.bar.background"
                 ></div>
                 <span class="dps-name">
-                  {{ row.rank }}. {{ row.entry.skillKey | translate }}@if (row.entry.part) { · {{ row.entry.part | translate }}}
+                  {{ row.rank }}. {{ row.entry.skillKey | battleLabel }}@if (row.entry.part) { · {{ row.entry.part | battleLabel }}}
                 </span>
                 <span class="dps-val">
                   @if (row.compactDps !== null) {
@@ -65,9 +65,9 @@ interface DpsRowModel {
             }
           </div>
           <div class="dps-total" data-testid="dps-total">
-            <span>{{ 'Total' | translate }}</span>
+            <span>{{ 'battle.damage.total' | translate }}</span>
             @if (totalDpsText(); as totalDps) {
-              <b>{{ compactTotal() }} · {{ totalDps }} {{ 'DPS' | translate }}</b>
+              <b>{{ compactTotal() }} · {{ totalDps }} {{ 'battle.damage.dps' | translate }}</b>
             } @else {
               <b>{{ view().totalDamage }}</b>
             }
@@ -76,25 +76,25 @@ interface DpsRowModel {
             <div class="dps-detail" data-testid="dps-detail" role="tooltip">
               <div class="dps-detail-head">
                 <b>
-                  {{ detail.entry.skillKey | translate }}@if (detail.entry.part) { · {{ detail.entry.part | translate }}}
+                  {{ detail.entry.skillKey | battleLabel }}@if (detail.entry.part) { · {{ detail.entry.part | battleLabel }}}
                 </b>
               </div>
               <div class="dps-detail-rows">
-                <span>{{ 'Daño total' | translate }}</span>
+                <span>{{ 'battle.damage.totalDamage' | translate }}</span>
                 <b>{{ formatWhole(detail.entry.damage) }}</b>
                 @if (detail.entry.dps !== undefined) {
-                  <span>{{ 'DPS' | translate }}</span>
+                  <span>{{ 'battle.damage.dps' | translate }}</span>
                   <b>{{ formatWhole(detail.entry.dps) }}</b>
                 }
                 @if (detail.entry.maxHit && detail.entry.maxHit > 0) {
-                  <span>{{ 'Golpe más alto' | translate }}</span>
+                  <span>{{ 'battle.damage.highestHit' | translate }}</span>
                   <b data-testid="dps-max-hit">{{ formatWhole(detail.entry.maxHit) }}</b>
                 }
-                <span>{{ '% del daño' | translate }}</span>
+                <span>{{ 'battle.damage.ofDamage' | translate }}</span>
                 <b>{{ detail.detailPercentText }}</b>
                 @if (detail.sinceText !== null) {
-                  <span>{{ 'Hace daño desde' | translate }}</span>
-                  <b>{{ 'min' | translate }} {{ detail.sinceText }}</b>
+                  <span>{{ 'battle.damage.dealingDamageSince' | translate }}</span>
+                  <b>{{ 'battle.damage.min' | translate }} {{ detail.sinceText }}</b>
                 }
               </div>
             </div>

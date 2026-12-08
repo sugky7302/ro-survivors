@@ -7,7 +7,7 @@ import {
 import { ForgeQuality, getRarityByIndex } from '@entities/item';
 import { chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
 import { deityEffectTexts, getSkill, SkillTooltipDirective } from '@entities/skill';
-import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { translateBattleLabel, BattleLabelPipe, formatLocale, TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 import { RoQualityTooltipDirective, StatDeltaRowsComponent } from '@shared/ui';
 import { PICKER_SKILL_COPY } from '../model/picker-skill-copy';
 import type { PickerChoiceView, PickerView } from '../model/picker-view';
@@ -25,7 +25,7 @@ const REDUCED_MOTION_MS = 150;
 /** 原作 ml、Gw 與 _b 的選卡呈現。所有選卡操作都交給戰鬥控制器。 */
 @Component({
   selector: 'level-up-picker',
-  imports: [TranslatePipe, RoQualityTooltipDirective, SkillTooltipDirective, StatDeltaRowsComponent],
+  imports: [TranslatePipe, BattleLabelPipe, RoQualityTooltipDirective, SkillTooltipDirective, StatDeltaRowsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './level-up-picker.component.html',
@@ -38,6 +38,12 @@ const REDUCED_MOTION_MS = 150;
 })
 export class LevelUpPickerComponent implements OnInit, OnDestroy {
   private readonly i18n = inject(TranslateService);
+
+  /** 為技能、道具與既有續玩資料查詢目前語系的顯示文字。 */
+  private label(source: string, args?: TranslationArgs): string {
+    return translateBattleLabel(source, (key, params) => this.i18n.translate(key, params), this.i18n.locale(), args);
+  }
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private revealTimer?: ReturnType<typeof setTimeout>;
 
@@ -101,12 +107,12 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   ));
 
   protected readonly titleKey = computed(() => {
-    if (this.isLevelPicker()) return '¡Level Up!';
+    if (this.isLevelPicker()) return 'skill.picker.levelUp';
     switch (this.picker().source) {
-      case 'chest': return 'Cofre del tesoro';
-      case 'deity': return 'Elige tu Deity';
-      case 'shrine': return 'Santuario';
-      default: return 'Elige una habilidad';
+      case 'chest': return 'skill.picker.treasureChest';
+      case 'deity': return 'skill.picker.chooseDeity';
+      case 'shrine': return 'skill.picker.sanctuary';
+      default: return 'skill.picker.chooseASkill';
     }
   });
 
@@ -116,10 +122,10 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       const slots = view.skillSlots;
       const hasFreeSlot = slots ? slots.learned.length < RUN_SKILL_SLOTS[slots.jobRank]
         : this.cards().some((card) => card.isNewSkill);
-      return hasFreeSlot ? 'Elige una habilidad' : 'Mejora una habilidad';
+      return hasFreeSlot ? 'skill.picker.chooseASkill' : 'skill.picker.upgradeASkill';
     }
     if (view.source === 'chest') {
-      return view.chestCost === undefined ? 'Elige una pieza' : 'Elige una pieza · −{cost} zeny';
+      return view.chestCost === undefined ? 'skill.picker.chooseAnItem' : 'skill.picker.chooseAPieceCostZeny';
     }
     return '';
   });
@@ -218,8 +224,8 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const item = this.picker().chestSlots?.entries.find((slot) => slot.state === 'filled' && slot.itemId === itemId);
     const quality = this.cardRarity(choice.rarity);
     const copy = chestCardCopy(itemId, choice.descriptionArgs?.['value'], item?.values ?? [],
-      (key, args) => this.i18n.translate(key, args), this.i18n.locale());
-    const name = this.i18n.translate(choice.titleKey);
+      (key, args) => this.label(key, args), this.i18n.locale());
+    const name = this.label(choice.titleKey);
     const typeKey = copy?.typeKey ?? choice.subKey;
     const title = item ? name + ' +' + ((item.level ?? 0) + 1) : name;
     const lines = choice.lines?.length ? choice.lines : copy?.lines ?? [];
@@ -233,15 +239,15 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       lines,
       effectRows,
       stacks: (item?.values?.length ?? 0) + 1,
-    }, (key, args) => this.i18n.translate(key, args)) : null;
+    }, (key, args) => this.label(key, args)) : null;
     return {
       ...choice,
       icon,
       isNewSkill: false,
       badgeKey: quality.name,
-      freshKey: item ? undefined : '¡NUEVO!',
+      freshKey: item ? undefined : 'skill.picker.newItem',
       title,
-      subtitle: typeKey ? this.i18n.translate(typeKey) : '',
+      subtitle: typeKey ? this.label(typeKey) : '',
       lines, effectRows, tooltip,
       quality: quality.index,
       actionable: true,
@@ -253,19 +259,19 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const [kind, id] = choice.id.split(':');
     const skillId = choice.targetId ?? id;
     const isNewSkill = this.isLevelPicker() &&
-      (kind === 'new' || kind === 'passive' || choice.freshKey === '¡NUEVA!');
+      (kind === 'new' || kind === 'passive' || choice.freshKey === 'skill.picker.newSkill');
     const skill = isNewSkill && skillId ? getSkill(skillId) : undefined;
     const source = isNewSkill && skillId ? PICKER_SKILL_COPY[skillId] : undefined;
-    const title = this.i18n.translate(choice.titleKey);
+    const title = this.label(choice.titleKey);
     const originalName = skill && skill.name !== title ? '(' + skill.name + ')' : '';
     const typeKey = source?.typeKey ?? choice.subKey;
-    const subtype = typeKey ? this.i18n.translate(typeKey, choice.descriptionArgs) : '';
+    const subtype = typeKey ? this.label(typeKey, choice.descriptionArgs) : '';
     const subtitle = [originalName, subtype].filter(Boolean).join(' · ');
     const descriptionKey = source?.descriptionKey ?? choice.descriptionKey;
     const effectRows = isNewSkill ? [] : choice.effectRows ?? [];
     const lines = choice.lines?.length ? choice.lines
-      : effectRows.length === 0 && descriptionKey && descriptionKey !== '¡NUEVA!' && descriptionKey !== typeKey
-        ? [this.i18n.translate(descriptionKey, choice.descriptionArgs)] : [];
+      : effectRows.length === 0 && descriptionKey && descriptionKey !== 'skill.picker.newSkill' && descriptionKey !== typeKey
+        ? [this.label(descriptionKey, choice.descriptionArgs)] : [];
 
     const rarity = this.cardRarity(choice.rarity);
     const quality = rarity.index;
@@ -275,9 +281,9 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       title,
       quality,
       icon: this.iconUrl(choice.icon),
-      lines: deityEffectTexts(skillId, deityRank, (key) => this.i18n.translate(key)),
+      lines: deityEffectTexts(skillId, deityRank, (key) => this.label(key)),
       stacks: deityRank,
-    }, (key, args) => this.i18n.translate(key, args)) : this.picker().isTower ? {
+    }, (key, args) => this.label(key, args)) : this.picker().isTower ? {
       title, quality,
       body: {
         subtitle: subtitle || this.i18n.translate('hud.runTooltip.towerUpgrade'),
@@ -291,11 +297,11 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       isNewSkill,
       badgeKey: quality === ForgeQuality.Heirloom
         ? rarity.name
-        : choice.badgeKey ?? (isNewSkill ? 'Habilidad' : undefined),
-      freshKey: choice.freshKey ?? (isNewSkill ? '¡NUEVA!' : undefined),
+        : choice.badgeKey ?? (isNewSkill ? 'skill.picker.skill' : undefined),
+      freshKey: choice.freshKey ?? (isNewSkill ? 'skill.picker.newSkill' : undefined),
       title, subtitle, lines, effectRows, tooltip,
       quality,
-      actionable: kind !== 'heal' && choice.titleKey !== 'Carne',
+      actionable: kind !== 'heal' && choice.titleKey !== 'skill.picker.meat',
     };
   }
 }

@@ -80,7 +80,7 @@ export function pickerSkillEffects(
   for (const line of upgradeLines(choice, skill).flatMap((entry) => flattenLine(entry, skill))) {
     const { part } = line;
     if (part.aspect === 'effect') {
-      lines.push(translate(part.text ?? 'Efecto más fuerte'));
+      lines.push(translate(part.text ?? 'skill.picker.strongerEffect'));
       continue;
     }
     const aspect = part.aspect === 'speed' ? speed : part.aspect;

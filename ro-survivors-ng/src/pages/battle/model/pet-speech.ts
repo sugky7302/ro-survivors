@@ -30,34 +30,34 @@ export const PET_SPEECH = {
 
 /** 原作 VH()：開局問候。 */
 export const PET_GREETING_LINES = [
-  '¡Vamos allá!',
-  '¡Yo te cubro! Bueno, te miro.',
-  '¿Hay galletas al final?',
-  '¡Hoy huele a botín!',
+  'battle.petSpeech.hereWeGo',
+  'battle.petSpeech.iVeGotYourBackWellILlWatchIt',
+  'battle.petSpeech.areThereSnacksAtTheEnd',
+  'battle.petSpeech.smellsLikeLootToday',
 ] as const;
 
 /** 原作 WH()：低血量。 */
 export const PET_HURT_LINES = [
-  '¡Eh, que te están pegando!',
-  '¿Una poción, quizá?',
-  '¡Corre, corre!',
-  'No me dejes aquí solo…',
+  'battle.petSpeech.heyTheyReHittingYou',
+  'battle.petSpeech.aPotionMaybe',
+  'battle.petSpeech.runRun',
+  'battle.petSpeech.donTLeaveMeHereAlone',
 ] as const;
 
 /** 原作 XH()：倒下。 */
 export const PET_DEATH_LINES = [
-  '¡Nooo! ¿Y ahora quién me da de comer?',
-  'Te guardo el sitio en Prontera…',
-  'La próxima sale mejor, seguro.',
-  '¿Eso era parte del plan?',
+  'battle.petSpeech.noooWhoSGoingToFeedMeNow',
+  'battle.petSpeech.iLlSaveYouASpotInProntera',
+  'battle.petSpeech.theNextOneWillGoBetterForSure',
+  'battle.petSpeech.wasThatPartOfThePlan',
 ] as const;
 
 /** 原作 YH()：連續擊殺。 */
 export const PET_STREAK_LINES = [
-  '¡Imparable!',
-  '¡Eso, eso! ¡Otra vez!',
-  'Ni un rasguño. ¡Presumido!',
-  '¡Qué bien se te da esto!',
+  'battle.petSpeech.unstoppable',
+  'battle.petSpeech.thatSItAgain',
+  'battle.petSpeech.notAScratchShowOff',
+  'battle.petSpeech.youReSoGoodAtThis',
 ] as const;
 
 /** 原作 KH：各寵物種的 RO 音效（開局問候播放）。 */

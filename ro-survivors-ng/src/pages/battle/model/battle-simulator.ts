@@ -4005,7 +4005,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     // 原作 killEnemy 的逃走台詞也用於未經低血檢查的一擊擊殺。
     if (monster.def.flee) {
-      this.events.push({ type: 'announce', key: '{name}: «{line}»', args: {
+      this.events.push({ type: 'announce', key: 'battle.ui.nameLine', args: {
         name: monster.def.name, line: monster.def.flee.line,
       } });
       this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 34, fx: 'fx_smoke', durationMs: 500 });
@@ -4059,12 +4059,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
       hasAliveGroupSibling = enragedSiblings.length > 0;
       for (const { monster: sibling, brainEnraged } of enragedSiblings) {
         if (brainEnraged) {
-          this.events.push({ type: 'announce', key: '¡Furia!' });
+          this.events.push({ type: 'announce', key: 'battle.ui.fury' });
         }
         this.events.push({ type: 'boss_enrage', monsterId: sibling.id, defId: sibling.defId });
         this.events.push({
           type: 'announce',
-          key: '¡{name} se enfurece!',
+          key: 'battle.ui.nameIsEnraged',
           args: { name: sibling.def.name },
         });
       }
@@ -4934,7 +4934,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         { type: 'loot_message', key: free ? '¡Cofre gratis! Guardado en Subidas' : 'Cofre guardado en Subidas' },
       );
     } else {
-      if (free) this.events.push({ type: 'loot_message', key: '¡Cofre gratis!' });
+      if (free) this.events.push({ type: 'loot_message', key: 'battle.ui.freeChest' });
       this.openChestPicker(choices, paid);
     }
     return true;
@@ -5358,11 +5358,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
         targetId: skillId,
         rarity: 4,
         titleKey: spec?.name ?? skillId,
-        descriptionKey: 'Elige tu Deity',
+        descriptionKey: 'skill.picker.chooseDeity',
         descriptionArgs: { n: rank },
         icon: spec?.icon ?? '',
-        badgeKey: 'Deity',
-        subKey: 'Rango {n}',
+        badgeKey: 'skill.picker.deity',
+        subKey: 'battle.ui.rankN',
       };
     });
     this.pendingPicker = createPickerState({
@@ -5478,7 +5478,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.waveState.mvpEnrageAtSec = null;
     this.events.push(
       { type: 'sfx', sound: 'ef_poisonattack', volume: 0.5, limit: 2 },
-      { type: 'announce', key: 'Algo despierta bajo el lago…' },
+      { type: 'announce', key: 'battle.ui.somethingStirsBeneathTheLake' },
     );
   }
 
@@ -5576,12 +5576,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (bossRemaining) {
         endless.failedReason = 'boss';
         endless.state = 'done';
-        endless.announcementKey = '¡Los jefes siguen vivos! Fin de la partida';
+        endless.announcementKey = 'battle.announcement.theBossesAreStillAliveRunOver';
         this.finishBattle(false, false);
       } else if (endless.floorScore < endless.quota) {
         endless.failedReason = 'quota';
         endless.state = 'done';
-        endless.announcementKey = '¡No has llegado a los puntos del piso! Fin de la partida';
+        endless.announcementKey = 'battle.announcement.youDidnTReachTheFloorPointsRunOver';
         this.finishBattle(false, false);
       } else {
         this.completeEndlessFloor(endless);
@@ -5600,13 +5600,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
     endless.floorScore = 0;
     endless.quota = spec.minimumScore;
     if (spec.mvp && spec.bosses[0]) {
-      endless.announcementKey = '¡Piso {n}! ¡MVP {name} ha aparecido!';
+      endless.announcementKey = 'battle.announcement.floorNMvpNameHasAppeared';
       endless.announcementArgs = { n: spec.floor, name: spec.bosses[0].id };
     } else if (spec.bosses.length > 0) {
-      endless.announcementKey = '¡Piso {n}! ¡Jefes en camino!';
+      endless.announcementKey = 'battle.announcement.floorNBossesIncoming';
       endless.announcementArgs = { n: spec.floor };
     } else {
-      endless.announcementKey = '¡Piso {n}!';
+      endless.announcementKey = 'battle.announcement.floorN';
       endless.announcementArgs = { n: spec.floor };
     }
   }

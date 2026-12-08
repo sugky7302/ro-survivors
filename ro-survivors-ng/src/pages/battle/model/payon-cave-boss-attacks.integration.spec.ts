@@ -59,7 +59,7 @@ function moonPhase(hp = 660_000, bossPhase = 0, stageId?: BattleInitConfig['stag
 describe('Moonlight Flower 月之鐘', () => {
   it('場地版 HP 降至 66% 時施放月之鐘，9 秒後響起', () => {
     const { sim } = moonPhase();
-    expect(step(sim, 50)).toContainEqual(cast('Campana de la luna'));
+    expect(step(sim, 50)).toContainEqual(cast('battle.announcement.moonBell'));
     expect(step(sim, 8950)).not.toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'bell_toll' }));
     expect(step(sim, 50)).toContainEqual({ type: 'sfx', sound: 'bell_toll', volume: 0.9, limit: 2 });
   });
@@ -294,17 +294,17 @@ describe('Moonlight Flower 鐘罩階段與快照', () => {
 
   it('場地版低於兩道血量門檻時先結算月之鐘，下一拍才施放封印之鐘', () => {
     const { sim } = moonPhase(320_000);
-    expect(step(sim, 50)).toContainEqual(cast('Campana de la luna'));
+    expect(step(sim, 50)).toContainEqual(cast('battle.announcement.moonBell'));
     const bell = moonlight(sim).moonBell!;
     sim.moveStoryPlayer(bell.x, bell.y);
-    expect(step(sim, 8950)).not.toContainEqual(cast('Campana sellada'));
-    expect(step(sim, 100)).toContainEqual(cast('Campana sellada'));
+    expect(step(sim, 8950)).not.toContainEqual(cast('battle.announcement.sealedBell'));
+    expect(step(sim, 100)).toContainEqual(cast('battle.announcement.sealedBell'));
     expect(moonlight(sim).moonBell).toMatchObject({ sealed: true, totalMs: 23_000 });
   });
 
   it('封印守衛在 600 ms 後登場，讀檔後擊殺同一隻守衛可解除封印', () => {
     const { sim, init } = moonPhase(330_000, 1);
-    expect(step(sim, 50)).toContainEqual(cast('Campana sellada'));
+    expect(step(sim, 50)).toContainEqual(cast('battle.announcement.sealedBell'));
     const bell = moonlight(sim).moonBell!;
     expect(step(sim, 550).some((event) => event.type === 'monster_spawn' && event.defId === 'cat_o_nine_tail')).toBe(false);
     const beforeSpawn = restore(sim, init);
@@ -315,10 +315,10 @@ describe('Moonlight Flower 鐘罩階段與快照', () => {
 
     const restored = restore(beforeSpawn, init, { cat_o_nine_tail: 1 });
     expect(moonlight(restored).moonBell).toMatchObject({ sealed: true, x: bell.x, y: bell.y, remainingMs: 22_400 });
-    expect(step(restored, 50)).not.toContainEqual(cast('Campana sellada'));
+    expect(step(restored, 50)).not.toContainEqual(cast('battle.announcement.sealedBell'));
     restored.moveStoryPlayer(guardian.x, guardian.y);
     expect(step(restored, 300)).toContainEqual({
-      type: 'announce', key: '¡La campana se ha abierto! Ponte debajo',
+      type: 'announce', key: 'battle.announcement.theBellIsOpenGetUnderIt',
     });
     expect(moonlight(restored).moonBell?.sealed).toBe(false);
     restored.moveStoryPlayer(bell.x, bell.y);
@@ -338,7 +338,7 @@ describe('Moonlight Flower 鐘罩階段與快照', () => {
       waiting.push(...step(sim, 1000));
     }
     waiting.push(...step(sim, 650));
-    expect(waiting).toContainEqual({ type: 'announce', key: '¡Demasiado tarde! La campana sigue sellada' });
+    expect(waiting).toContainEqual({ type: 'announce', key: 'battle.announcement.tooLateTheBellStaysSealed' });
     const restored = restore(sim, init, { cat_o_nine_tail: 1 });
     const guardian = restored.getState().monsters.find((monster) => monster.defId === 'cat_o_nine_tail')!;
     restored.moveStoryPlayer(guardian.x, guardian.y);
@@ -356,7 +356,7 @@ describe('Moonlight Flower 鐘罩階段與快照', () => {
       defId: 'moonlight', x: CENTER + 200, y: CENTER, hp: 1000,
       statuses: { poisonMs: 7000, poisonDps: 8, bleedMs: 8000, bleedDps: 8, burnMs: 9000, burnDps: 800 },
     });
-    expect(step(sim, 500)).toContainEqual(cast('Campana de la luna'));
+    expect(step(sim, 500)).toContainEqual(cast('battle.announcement.moonBell'));
     const before = moonlight(sim);
     sim.moveStoryPlayer(before.x, before.y);
     const hidden = step(sim, 500);
@@ -394,7 +394,7 @@ describe('Moonlight Flower 鐘罩階段與快照', () => {
       spawnBellGuardian: () => { guardianSpawns++; return undefined; },
     };
     controller.update(boss, host);
-    expect(events).toContainEqual(cast('Campana sellada'));
+    expect(events).toContainEqual(cast('battle.announcement.sealedBell'));
     expect(controller.view(boss, 50)?.moonBell?.sealed).toBe(true);
     boss.dead = true;
     controller.cancel(boss);
@@ -406,16 +406,16 @@ describe('Moonlight Flower 鐘罩階段與快照', () => {
 
   it('塔版只在 50% HP 施放一次 10 秒月之鐘', () => {
     const above = moonPhase(500_001, 0, 'endless');
-    expect(step(above.sim, 50)).not.toContainEqual(cast('Campana de la luna'));
+    expect(step(above.sim, 50)).not.toContainEqual(cast('battle.announcement.moonBell'));
     const { sim, init } = moonPhase(300_000, 0, 'endless');
-    expect(step(sim, 50)).toContainEqual(cast('Campana de la luna'));
+    expect(step(sim, 50)).toContainEqual(cast('battle.announcement.moonBell'));
     const bell = moonlight(sim).moonBell!;
     expect(bell).toMatchObject({ totalMs: 10_000, sealed: false });
     const resumed = restore(sim, init);
     resumed.moveStoryPlayer(bell.x, bell.y);
     const events = step(resumed, 11_600);
     expect(sounds(events, 'bell_toll')).toHaveLength(1);
-    expect(events).not.toContainEqual(cast('Campana sellada'));
+    expect(events).not.toContainEqual(cast('battle.announcement.sealedBell'));
     expect(moonlight(resumed).moonBell).toBeUndefined();
   });
 });

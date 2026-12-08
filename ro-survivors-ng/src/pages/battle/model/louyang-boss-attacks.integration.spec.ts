@@ -391,9 +391,9 @@ describe('Spring Rabbit', () => {
 
 describe('血量階段', () => {
   it.each([
-    [PEACH, 'Floración', 600, 80, 800, 32, 'peach_line', 4000],
-    [WANDERER, 'Espíritu errante', 1900, 70, 1100, 22, 'slash', 2400],
-    [GOLEM, 'Bosque caído', 820, 110, 1200, 5, 'wood_line', 3000],
+    [PEACH, 'battle.announcement.fullBloom', 600, 80, 800, 32, 'peach_line', 4000],
+    [WANDERER, 'battle.announcement.wanderingSpirit', 1900, 70, 1100, 22, 'slash', 2400],
+    [GOLEM, 'battle.announcement.fallingForest', 820, 110, 1200, 5, 'wood_line', 3000],
   ] as const)('%s 半血觸發 %s，一次完成原作線段數', (id, name, radius, width, totalMs, count, style, finishMs) => {
     const { sim, init } = engage(0, id, 470);
     const above = resume(sim, init, 50_001);
@@ -456,9 +456,9 @@ describe('位移與階段的取消及恢復', () => {
   });
 
   it.each([
-    [PEACH, 'Floración', 'peach_line', 600],
-    [WANDERER, 'Espíritu errante', 'slash', 1900],
-    [GOLEM, 'Bosque caído', 'wood_line', 820],
+    [PEACH, 'battle.announcement.fullBloom', 'peach_line', 600],
+    [WANDERER, 'battle.announcement.wanderingSpirit', 'slash', 1900],
+    [GOLEM, 'battle.announcement.fallingForest', 'wood_line', 820],
   ] as const)('%s 的 %s 在恢復後不重播，頭目死亡時不再結算', (id, name, style, reach) => {
     const { sim, init } = engage(1, id, 470);
     const phase = resume(sim, init, 1);

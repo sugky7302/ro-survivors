@@ -71,7 +71,7 @@ describe('哥布林王座階段', () => {
     const waiting = advance(sim, 150);
     expect(waiting.some((event) => event.type === 'boss_cast')).toBe(false);
     expect(monster(sim, THRONE)).toMatchObject({ x: CENTER, y: 1728 });
-    expect(advance(sim, 50)).toContainEqual(cast('Ahora me toca a mí'));
+    expect(advance(sim, 50)).toContainEqual(cast('battle.announcement.nowItSMyTurn'));
     expect(monster(sim, THRONE)?.bossTelegraphs).toContainEqual(expect.objectContaining({ kind: 'circle', radius: 140 }));
   });
 });
@@ -454,7 +454,7 @@ describe('哥布林王座時鐘、快照及逃走結算', { timeout: 20_000 }, (
   it('前兩輪可依血量提前退場，第二輪開放七招，最終輪才啟動 MVP 時鐘', () => {
     const init = config(3, 'goblin_throne');
     const first = restoreAt(init, THRONE, 179.95);
-    expect(advance(first, 50)).toContainEqual(cast('Ahora me toca a mí'));
+    expect(advance(first, 50)).toContainEqual(cast('battle.announcement.nowItSMyTurn'));
     expect(monster(first, THRONE)?.goblinThrone).toMatchObject({ round: 1, mode: 'landing', skillSlots: 6 });
     expect(first.toSnapshot(0).mvpUntil).toBeUndefined();
     advance(first, 1100);
@@ -465,20 +465,20 @@ describe('哥布林王座時鐘、快照及逃走結算', { timeout: 20_000 }, (
     expect(monster(flying, THRONE)?.goblinThrone).toMatchObject({ round: 1, mode: 'fight', skillSlots: 6 });
 
     const wounded = resume(flying, init, 75_000);
-    expect(advance(wounded, 50)).toContainEqual(cast('Arqueros, disparad'));
+    expect(advance(wounded, 50)).toContainEqual(cast('battle.announcement.archersFire'));
     expect(monster(wounded, THRONE)?.goblinThrone).toMatchObject({ mode: 'retreat', skillSlots: 0 });
     advance(wounded, 1600);
     expect(monster(wounded, THRONE)).toMatchObject({ x: CENTER, y: 1728, goblinThrone: { mode: 'perch', skillSlots: 0 } });
 
     const second = restoreAt(init, THRONE, 359.95);
-    expect(advance(second, 50)).toContainEqual(cast('Ahora me toca a mí'));
+    expect(advance(second, 50)).toContainEqual(cast('battle.announcement.nowItSMyTurn'));
     expect(monster(second, THRONE)?.goblinThrone?.skillSlots).toBe(7);
     advance(second, 1600);
     const secondWounded = resume(second, init, 50_000);
-    expect(advance(secondWounded, 50)).toContainEqual(cast('Arqueros, disparad'));
+    expect(advance(secondWounded, 50)).toContainEqual(cast('battle.announcement.archersFire'));
 
     const final = restoreAt(init, THRONE, 539.7);
-    expect(advance(final, 50)).toContainEqual(cast('Se acabó el juego'));
+    expect(advance(final, 50)).toContainEqual(cast('battle.announcement.playtimeIsOver'));
     expect(monster(final, THRONE)?.goblinThrone?.skillSlots).toBe(9);
     expect(final.toSnapshot(0).mvpUntil).toBeCloseTo(659.75);
   });
@@ -491,7 +491,7 @@ describe('哥布林王座時鐘、快照及逃走結算', { timeout: 20_000 }, (
     const resumed = createBattleSimulator();
     resumed.fromSnapshot({ ...saved, time: 241.55 }, init);
     resumed.drainEvents();
-    expect(advance(resumed, 50)).toContainEqual(cast('Arqueros, disparad'));
+    expect(advance(resumed, 50)).toContainEqual(cast('battle.announcement.archersFire'));
     expect(monster(resumed, THRONE)?.goblinThrone?.mode).toBe('retreat');
   });
 
@@ -533,7 +533,7 @@ describe('哥布林王座時鐘、快照及逃走結算', { timeout: 20_000 }, (
   it('直接擊殺帶有逃走台詞的營地之王也會公告一次', () => {
     const { sim } = engage(2, KING, { hp: 1, distance: 55 });
     const events = advance(sim, 200);
-    expect(events.filter((event) => event.type === 'announce' && event.key === '{name}: «{line}»')).toHaveLength(1);
+    expect(events.filter((event) => event.type === 'announce' && event.key === 'battle.ui.nameLine')).toHaveLength(1);
     expect(events).toContainEqual(expect.objectContaining({ type: 'monster_die', defId: KING, tier: 'mvp' }));
     expect(sounds(events, 'goblin_king_die')).toHaveLength(0);
   });
@@ -544,7 +544,7 @@ describe('哥布林王座時鐘、快照及逃走結算', { timeout: 20_000 }, (
     expect(advance(above, 50).some((event) => event.type === 'monster_die')).toBe(false);
     const sim = restoreAt(init, KING, 390, 10_000);
     const events = advance(sim, 50);
-    expect(events).toContainEqual(expect.objectContaining({ type: 'announce', key: '{name}: «{line}»' }));
+    expect(events).toContainEqual(expect.objectContaining({ type: 'announce', key: 'battle.ui.nameLine' }));
     expect(events).toContainEqual(expect.objectContaining({ type: 'monster_die', defId: KING, tier: 'mvp' }));
     expect(sounds(events, 'goblin_king_die')).toHaveLength(0);
     expect(monster(sim, KING)).toBeUndefined();

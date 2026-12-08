@@ -189,5 +189,13 @@
       "label": "Healing and status cleanse below 20% HP (once per run)",
       "text": "Below 20% HP, restores {value} of max HP and clears status ailments (once per run)"
     }
+  },
+  "storyReward": {
+    "choosePromotion": "Choose your 2nd job",
+    "completed": "Story cleared",
+    "cancel": "Cancel",
+    "skipDescription": "Another character on your account has already cleared this story. If you skip it, you get its reward as if you had cleared it, but no EXP.",
+    "skip": "Skip story",
+    "continue": "Resume"
   }
 }

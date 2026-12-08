@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output } from '@angular/core';
 import { SkillTooltipDirective } from '@entities/skill';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { BattleLabelPipe, TranslatePipe } from '@shared/lib/i18n';
 import { RoQualityTooltipDirective } from '@shared/ui';
 import type {
   RunItemHudView,
@@ -12,20 +12,20 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
 /** 戰鬥底部技能列與局內道具列子元件（對齊原作 `#skillbar` 與 `#runitems`）。 */
 @Component({
   selector: 'battle-hud-bottom-bar',
-  imports: [TranslatePipe, SkillTooltipDirective, RoQualityTooltipDirective],
+  imports: [TranslatePipe, BattleLabelPipe, SkillTooltipDirective, RoQualityTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud-bottom-bar.component.css',
   template: `
     <div id="skillbar" class="skillbar" data-testid="hud-skillbar">
       @for (skill of skills(); track skill.id) {
         <div class="skill-slot" [class.basic]="skill.isBasic" [class.passive]="skill.isPassive"
-          [class.ready]="isSkillReady(skill)" tabindex="0" [attr.aria-label]="skill.nameKey | translate"
+          [class.ready]="isSkillReady(skill)" tabindex="0" [attr.aria-label]="skill.nameKey | battleLabel"
           [roSkillTooltip]="skill.tooltip ?? { id: skill.id, nameKey: skill.nameKey, icon: skill.icon, level: skill.level }"
           tooltipPlacement="above" [attr.data-testid]="'cd-' + skill.id">
           @if (skill.icon) {
-            <img [src]="skill.icon" [alt]="skill.nameKey | translate" />
+            <img [src]="skill.icon" [alt]="skill.nameKey | battleLabel" />
           } @else {
-            <b class="skill-name">{{ skill.nameKey | translate }}</b>
+            <b class="skill-name">{{ skill.nameKey | battleLabel }}</b>
           }
           @if (!skill.isPassive) {
             <i class="cd" [attr.data-cd]="skill.id"></i>
@@ -42,7 +42,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
         }
       }
       @for (idx of emptySkillSlots(); track idx) {
-        <div class="skill-slot empty" data-testid="skill-empty" [title]="'Hueco libre' | translate"><span>+</span></div>
+        <div class="skill-slot empty" data-testid="skill-empty" [title]="'hud.skills.emptySlot' | translate"><span>+</span></div>
       }
     </div>
 
@@ -51,7 +51,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
       @if (fixedSlots.length) {
         <div id="runitems" class="runitems" data-testid="hud-runitems">
           @for (slot of fixedSlots; track slot.slot) {
-            @let label = slot.nameKey | translate: slot.nameArgs;
+            @let label = slot.nameKey | battleLabel: slot.nameArgs;
             @switch (slot.state) {
               @case ('filled') {
                 <div class="run-slot" [class]="slot.qualityCls" [attr.data-item]="slot.slot"
@@ -74,8 +74,8 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
             }
           }
           <button type="button" id="run-stats-btn" class="run-stats-btn" data-testid="hud-run-stats"
-            [title]="('Estadísticas de la partida' | translate) + ' (C)'"
-            [attr.aria-label]="'Estadísticas de la partida' | translate"
+            [title]="('hud.controls.runStats' | translate) + ' (C)'"
+            [attr.aria-label]="'hud.controls.runStats' | translate"
             (click)="runStats.emit()">
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2" y="3" width="12" height="2" rx="1"/><rect x="2" y="7" width="9" height="2" rx="1"/><rect x="2" y="11" width="11" height="2" rx="1"/></svg>
           </button>
@@ -85,7 +85,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
       <div id="runitems" class="runitems" data-testid="hud-runitems">
         @for (item of runItems()!; track item.id) {
           <div class="run-slot" [attr.data-item]="item.id" tabindex="0"
-            [attr.aria-label]="item.id | translate" [roQualityTooltip]="item.tooltip ?? { title: item.id | translate }">
+            [attr.aria-label]="item.id | battleLabel" [roQualityTooltip]="item.tooltip ?? { title: item.id | battleLabel }">
             <img [src]="item.icon" alt="" />
             @if (item.level > 0) {
               <span class="lvl">+{{ item.level }}</span>

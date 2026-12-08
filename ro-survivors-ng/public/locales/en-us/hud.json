@@ -86,5 +86,29 @@
       "blind": "Vision is limited.",
       "bleed": "Take bleed damage over time."
     }
+  },
+  "skills": {
+    "emptySlot": "Free slot"
+  },
+  "controls": {
+    "runStats": "Run stats"
+  },
+  "display": {
+    "chestNZ": "chest {n} z",
+    "levelUps": "Level-ups",
+    "mvp": "MVP",
+    "boss": "Boss",
+    "nMoreBosses": "+{n} more bosses"
+  },
+  "status": {
+    "stun": "Stun",
+    "freeze": "Freeze",
+    "petrify": "Stone Curse",
+    "sleep": "Sleep",
+    "poison": "Poison",
+    "curse": "Curse",
+    "silence": "Silence",
+    "blind": "Blind",
+    "bleed": "Bleeding"
   }
 }

@@ -119,12 +119,12 @@ function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice
         targetId: skillId,
         rarity: 0,
         titleKey: activeSpec.name,
-        descriptionKey: '¡NUEVA!',
+        descriptionKey: 'skill.picker.newSkill',
         icon: activeSpec.icon,
         focused: ctx.focusedIds.has(skillId),
-        badgeKey: 'Habilidad',
-        freshKey: '¡NUEVA!',
-        subKey: 'Activa',
+        badgeKey: 'skill.picker.skill',
+        freshKey: 'skill.picker.newSkill',
+        subKey: 'battle.ui.on',
       });
       continue;
     }
@@ -137,13 +137,13 @@ function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice
         targetId: skillId,
         rarity: 0,
         titleKey: passiveSpec.name,
-        descriptionKey: 'Pasiva',
+        descriptionKey: 'battle.ui.passive',
         icon: passiveSpec.icon,
         passiveBonuses: rollPassiveBonuses(passiveSpec.stats, 1),
         focused: ctx.focusedIds.has(skillId),
-        badgeKey: 'Habilidad',
-        freshKey: '¡NUEVA!',
-        subKey: 'Pasiva',
+        badgeKey: 'skill.picker.skill',
+        freshKey: 'skill.picker.newSkill',
+        subKey: 'battle.ui.passive',
       });
     }
   }
@@ -173,14 +173,14 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       targetId: slot.id,
       rarity: upgrade.rarity,
       titleKey: spec.name,
-      descriptionKey: 'Nv {n}',
+      descriptionKey: 'skill.picker.level',
       descriptionArgs: { n: slot.level + 1 },
       icon,
       aspect: upgrade.aspect,
       amount: upgrade.amount,
       focused: ctx.focusedIds.has(slot.id),
       badgeKey: RARITIES[upgrade.rarity]?.name ?? 'Común',
-      subKey: 'Nv {n}',
+      subKey: 'skill.picker.level',
       lines: [{ part: { aspect: upgrade.aspect, amount: upgrade.amount }, current: (slot.mods as unknown as Record<string, number>)[upgrade.aspect] ?? 0, base: 0 }],
     });
   }
@@ -201,13 +201,13 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       targetId: passiveId,
       rarity,
       titleKey: spec.name,
-      descriptionKey: 'Nv {n}',
+      descriptionKey: 'skill.picker.level',
       descriptionArgs: { n: rank + 1 },
       icon: spec.icon,
       passiveBonuses: bonuses,
       focused: ctx.focusedIds.has(passiveId),
       badgeKey: RARITIES[rarity]?.name ?? 'Común',
-      subKey: 'Nv {n}',
+      subKey: 'skill.picker.level',
       lines,
     });
   }
@@ -222,8 +222,8 @@ export function createFallbackHealChoice(): BattlePickerChoice {
     kind: 'heal',
     targetId: 'potion',
     rarity: 0,
-    titleKey: 'Carne',
-    descriptionKey: 'Recupera 50 HP.',
+    titleKey: 'skill.picker.meat',
+    descriptionKey: 'battle.ui.restores50Hp',
     icon: 'meat',
     amount: 50,
   };

@@ -189,5 +189,13 @@
       "label": "低於 20% HP 時回復並清除異常（每局一次）",
       "text": "HP 低於 20% 時回復最大 HP 的 {value}，並清除異常狀態（每局 1 次）"
     }
+  },
+  "storyReward": {
+    "choosePromotion": "選擇你的二轉職業",
+    "completed": "劇情通關",
+    "cancel": "取消",
+    "skipDescription": "帳號中的其他角色已通關這段劇情。跳過的話，你會像通關一樣獲得獎勵，但不會獲得經驗值。",
+    "skip": "跳過劇情",
+    "continue": "繼續"
   }
 }

@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { TranslateService } from '@shared/lib/i18n';
 import { BattleHudComponent } from './battle-hud.component';
 import type { BattleHudView, RunItemSlotHudView } from '../model/battle-hud.view';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 function view(): BattleHudView {
   return {
@@ -16,6 +19,7 @@ function view(): BattleHudView {
 describe('BattleHudComponent', () => {
   it('渲染 HUD 資料與技能冷卻', async () => {
     await TestBed.configureTestingModule({ imports: [BattleHudComponent] }).compileComponents();
+  await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
     const fixture = TestBed.createComponent(BattleHudComponent);
     fixture.componentRef.setInput('view', view());
     fixture.detectChanges();
@@ -28,6 +32,7 @@ describe('BattleHudComponent', () => {
 describe('BattleHudComponent 戰鬥狀態', () => {
   async function render(overrides: Partial<BattleHudView>) {
     await TestBed.configureTestingModule({ imports: [BattleHudComponent] }).compileComponents();
+  await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
     const fixture = TestBed.createComponent(BattleHudComponent);
     fixture.componentRef.setInput('view', { ...view(), ...overrides });
     fixture.detectChanges();
@@ -105,6 +110,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
       runItemMaxSlots: 7,
     });
     await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     const slots = [...root.querySelectorAll<HTMLElement>('.run-slot')];
@@ -130,6 +136,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     const baseSlots = [emptySlot('potion', 'Poción')];
     const fixture = await render({ runItemSlotViews: [...baseSlots, pendingSlot] });
     await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     const picks: void[] = [];
@@ -162,6 +169,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
   it('MVP 倒數使用差值進位，剩餘 30 秒開始提示，到期顯示 00:00', async () => {
     const fixture = await render({ elapsedMs: 65_000, mvpEnrageAtMs: 95_001 });
     await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     const timer = root.querySelector<HTMLElement>('.timer')!;
@@ -183,6 +191,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
   it('勝利後撿寶倒數優先於 MVP 倒數，從 15 秒更新到最後一秒', async () => {
     const fixture = await render({ elapsedMs: 65_000, mvpEnrageAtMs: 100_000, lootUntilMs: 80_000 });
     await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     const timer = root.querySelector<HTMLElement>('.timer')!;
@@ -210,6 +219,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     ];
     const fixture = await render({ bosses });
     await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     const row = (id: number) => root.querySelector<HTMLElement>(`[data-boss="${id}"]`)!;
@@ -259,6 +269,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
       weatherLabel: '早晨 · 晴朗',
     });
     await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector<HTMLImageElement>('#hud-portrait')?.src).toContain('data:image/png');
@@ -365,6 +376,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
 describe('BattleHudComponent 冷卻圈逐幀更新', () => {
   it('paintCooldowns 直接更新冷卻圈比例，不必等 HUD 重新整理', async () => {
     await TestBed.configureTestingModule({ imports: [BattleHudComponent] }).compileComponents();
+  await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
     const fixture = TestBed.createComponent(BattleHudComponent);
     fixture.componentRef.setInput('view', view());
     fixture.detectChanges();

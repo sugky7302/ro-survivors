@@ -70,7 +70,7 @@ import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, typ
 import { MenuAudio } from '@features/settings';
 import { GameAudio, type BgmId } from '@shared/lib/audio';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
-import { formatLocale, monsterNameKey, TranslatePipe, TranslateService, type TranslationArgs, type Translator } from '@shared/lib/i18n';
+import { translateBattleLabel, BattleLabelPipe, formatLocale, monsterNameKey, TranslatePipe, TranslateService, type TranslationArgs, type Translator } from '@shared/lib/i18n';
 import { OverlayService, RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
@@ -171,15 +171,17 @@ function createDeterministicRng(seed: number): () => number {
 /** 將目前語系的翻譯函式接給戰鬥場景（供寵物發言泡泡與語系切換即時生效）。 */
 export function bindBattleSceneTranslator(
   target: { translator: Translator },
-  translate: Pick<TranslateService, 'translate'>,
+  translate: Pick<TranslateService, 'translate'> & Partial<Pick<TranslateService, 'locale'>>,
 ): void {
-  target.translator = (key, args) => translate.translate(key, args);
+  target.translator = (key, args) => translateBattleLabel(
+    key, (translationKey, params) => translate.translate(translationKey, params), translate.locale?.() ?? 'es', args,
+  );
 }
 
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
 @Component({
   selector: 'app-battle',
-  imports: [ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleStatWindowComponent],
+  imports: [ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleLabelPipe, BattleStatWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="battle-root">
@@ -187,14 +189,14 @@ export function bindBattleSceneTranslator(
       <canvas #monsterHpCanvas class="monster-hp-overlay" aria-hidden="true"
         [style.visibility]="sceneVisible() ? null : 'hidden'"></canvas>
       @if (!sceneVisible() && !error()) {
-        <div class="battle-loading" role="status">{{ 'Cargando…' | translate }}</div>
+        <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>
       }
       @if (touchDevice()) {
         <button
           type="button"
           class="tc-btn tc-pause"
           data-nosound="touch-ui"
-          [attr.aria-label]="'Pausa' | translate"
+          [attr.aria-label]="'battle.pause.title' | translate"
           (click)="touchPause()"
         >
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -234,7 +236,7 @@ export function bindBattleSceneTranslator(
       @if (endlessView(); as tower) {
         <aside id="endless-hud" class="endless-hud">
           <div class="eh-row">
-            <strong>{{ 'Piso {n}' | translate: { n: tower.floor } }}</strong>
+            <strong>{{ 'battle.ui.floorN' | translate: { n: tower.floor } }}</strong>
             <span class="eh-time">{{ formatClock(tower.timeLeftMs) }}</span>
             <span class="eh-score">{{ towerScoreText(tower) }}</span>
             @if (!activeReplay()) {
@@ -256,7 +258,7 @@ export function bindBattleSceneTranslator(
             </div>
           }
           @if (tower.announcementKey) {
-            <div class="eh-announce">{{ tower.announcementKey | translate: towerAnnouncementArgs(tower.announcementArgs) }}</div>
+            <div class="eh-announce">{{ tower.announcementKey | battleLabel: towerAnnouncementArgs(tower.announcementArgs) }}</div>
           }
         </aside>
         @if (tower.combo >= 2) {
@@ -281,16 +283,16 @@ export function bindBattleSceneTranslator(
       }
       @if (quest(); as objective) {
         <aside class="story-quest">
-          <strong>{{ objective.key | translate: { n: objective.n, time: objective.time, mvp: translateMonsterName(objective.mvp) } }}</strong>
+          <strong>{{ objective.key | battleLabel: { n: objective.n, time: objective.time, mvp: translateMonsterName(objective.mvp) } }}</strong>
           @if (objective.arrow) { <span aria-hidden="true">{{ objective.arrow }}</span> }
           @if (objective.charge > 0) { <progress [value]="objective.charge" max="1"></progress> }
         </aside>
       }
       @if (dialogue(); as line) {
         <div class="story-overlay">
-          <ro-window [windowTitle]="line[0] | translate">
-            <p>{{ line[1] | translate }}</p>
-            <button roButton type="button" (click)="advanceStory()">{{ 'Continuar' | translate }}</button>
+          <ro-window [windowTitle]="line[0] | battleLabel">
+            <p>{{ line[1] | battleLabel }}</p>
+            <button roButton type="button" (click)="advanceStory()">{{ 'battle.pause.resume' | translate }}</button>
           </ro-window>
         </div>
       }
@@ -339,11 +341,11 @@ export function bindBattleSceneTranslator(
         <div class="battle-error">
           <p role="alert">{{ message | translate }}</p>
           @if (failedSettlement()) {
-            <button roButton type="button" (click)="retrySettlement()">{{ 'Reintentar' | translate }}</button>
+            <button roButton type="button" (click)="retrySettlement()">{{ 'battle.retry' | translate }}</button>
           } @else {
-            <button roButton type="button" (click)="retryLoad()">{{ 'Reintentar' | translate }}</button>
+            <button roButton type="button" (click)="retryLoad()">{{ 'battle.retry' | translate }}</button>
           }
-          <button roButton type="button" (click)="backToTown()">{{ 'Volver a Prontera' | translate }}</button>
+          <button roButton type="button" (click)="backToTown()">{{ 'battle.returnToTown' | translate }}</button>
         </div>
       }
     </div>
@@ -463,7 +465,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!loot) return null;
     return buildSummaryLootItems({
       lootGear: loot.gear, lootCards: loot.cards, lootEggs: loot.eggs, lootJewels: loot.jewels, runBalls: loot.balls,
-    }, this.manifest, (key, args) => this.translate.translate(key, args), this.translate.locale());
+    }, this.manifest, (key, args) => this.label(key, args), this.translate.locale());
   });
   protected readonly error = signal<string | undefined>(undefined);
   protected readonly sceneVisible = signal(false);
@@ -507,6 +509,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly chat = inject(ChatLog);
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly translate = inject(TranslateService);
+
+  /** 為技能、道具與既有續玩資料查詢目前語系的顯示文字。 */
+  private label(source: string, args?: TranslationArgs): string {
+    return translateBattleLabel(source, (key, params) => this.translate.translate(key, params), this.translate.locale(), args);
+  }
+
   private readonly audio = inject(MenuAudio);
   private readonly overlay = inject(OverlayService);
   private readonly lootToastIds: number[] = [];
@@ -768,7 +776,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.sceneVisible.set(true);
       void this.renderHudPortrait(manifest, config.character.look, parts);
     } catch {
-      if (!this.destroyed) this.error.set('No se pudo cargar el juego. Pulsa para reintentar.');
+      if (!this.destroyed) this.error.set('battle.ui.theGameCouldNotLoadPressToTryAgain');
       return;
     }
     this.input = new InputRouter(this.canvasRef.nativeElement, { gamepadEnabled: true });
@@ -930,7 +938,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.chat.system('chat.command.applied', { name: `/${command.kind}` });
     if (command.kind === 'item') {
       const name = this.manifest?.items[command.id]?.name;
-      this.chat.system('chat.system.itemCount', { n: command.count, item: this.translate.translate(name ?? String(command.id)) });
+      this.chat.system('chat.system.itemCount', { n: command.count, item: this.label(name ?? String(command.id)) });
     }
     this.syncState();
     this.throttleHud(this.state);
@@ -1154,7 +1162,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 原作 HUD 計分板：樓層模式顯示「Por pisos」，否則顯示分數。 */
   protected towerScoreText(tower: BattleEndlessState): string {
     const text = towerHudScoreText(tower.floorsNext, tower.score);
-    return text === 'Por pisos' ? this.translate.translate('Por pisos') : `${this.translate.translate('Puntuación')} ${text}`;
+    return text === 'Por pisos' ? this.translate.translate('battle.ui.floorByFloor') : `${this.translate.translate('battle.ui.score')} ${text}`;
   }
 
   protected quotaPct(tower: BattleEndlessState): number {
@@ -1238,7 +1246,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 顯示故事目標的怪物譯名。 */
   protected translateMonsterName(name: string): string {
-    return this.translate.translate(monsterNameKey(name));
+    return this.label(monsterNameKey(name));
   }
 
   /** 將無盡之塔公告中的頭目 ID 轉成目前語系的名稱。 */
@@ -1327,7 +1335,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.runs.suspend(this.characterId, this.simulator.toSnapshot());
       return true;
     } catch {
-      if (showError) this.error.set('No se pudieron guardar los cambios.');
+      if (showError) this.error.set('battle.ui.couldnTSaveTheChanges');
       return false;
     }
   }
@@ -1361,7 +1369,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         story?.defeated(event.defId, event);
       }
       if (event.type === 'loot_message' && !this.activeReplay()) {
-        this.showLootToast(this.translate.translate(event.key, event.args));
+        this.showLootToast(this.label(event.key, event.args));
       }
       if (event.type === 'chest_insufficient_zeny' && !this.activeReplay()) {
         this.showChestCostNotice(event.have, event.cost);
@@ -1383,7 +1391,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         }
       }
       if (event.type === 'drop_reveal' && !this.activeReplay()) {
-        const item = buildDropRevealItemView(event, this.manifest, (key) => this.translate.translate(key), this.translate.locale());
+        const item = buildDropRevealItemView(event, this.manifest, (key) => this.label(key), this.translate.locale());
         if (!story && !state.endless && this.compactDrops()) this.showCompactDrop(item);
         else pendingReveals.push(item);
       }
@@ -1453,7 +1461,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         level: player.level,
         isEndless: this.stageId === 'endless',
         needsSkillDeity: player.needsSkillDeity,
-        translate: (key, args) => this.translate.translate(key, args),
+        translate: (key, args) => this.label(key, args),
         locale: this.translate.locale(),
         skillCooldowns: player.skills,
       },
@@ -1469,7 +1477,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       mvpEnrageAtMs: state.wave.mvpEnrageAtMs,
       lootUntilMs: state.wave.lootUntilMs,
       bosses: buildHudBosses(state.wave.activeBossIds, state.monsters),
-      playerStatuses: buildPlayerStatusHud(player, (key, args) => this.translate.translate(key, args)),
+      playerStatuses: buildPlayerStatusHud(player, (key, args) => this.label(key, args)),
       kills: state.wave.kills,
       zeny: state.loot.zeny,
       chestCost: battleChestCost(state.wave.stageId, state.loot.chestsOpened, player.stats.chestDiscount),
@@ -1504,7 +1512,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
             rows: this.buildSkillTooltipRows(slot.id, player.stats.critChance, player.stats.doubleChance),
             upgrades: mergeUpgradeHistory(slot.history).map((upgrade) => zd(
               { ...upgrade, text: upgrade.effect }, spec?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
-              '', (key) => this.translate.translate(key), getSkillCountUnit(slot.id),
+              '', (key) => this.label(key), getSkillCountUnit(slot.id),
             )),
           },
         };
@@ -1531,16 +1539,16 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const signedPct = (value: number) => (value >= 0 ? '+' : '−') + percent(Math.abs(value));
     const seconds = (value: number) => format(value, 2) + ' s';
     const rows: SkillTooltipRow[] = [];
-    if (info.damagePerHit > 0) rows.push({ label: 'Daño por golpe', value: '~' + format(info.damagePerHit, 0) });
-    rows.push({ label: 'Daño total', value: signedPct(info.damageBonus) });
+    if (info.damagePerHit > 0) rows.push({ label: 'battle.ui.damagePerHit', value: '~' + format(info.damagePerHit, 0) });
+    rows.push({ label: 'battle.damage.totalDamage', value: signedPct(info.damageBonus) });
     const cdReduction = info.baseCooldownMs > 0 ? info.cooldownMs / info.baseCooldownMs - 1 : 0;
     rows.push({
-      label: 'Enfriamiento',
+      label: 'battle.ui.cooldown',
       value: seconds(info.cooldownMs / 1000) + (cdReduction < -0.005 ? ' (' + signedPct(cdReduction) + ')' : ''),
     });
-    if (info.castSeconds > 0) rows.push({ label: 'Casteo', value: seconds(info.castSeconds) });
+    if (info.castSeconds > 0) rows.push({ label: 'battle.ui.cast', value: seconds(info.castSeconds) });
     rows.push(...formatSkillTooltipStats(info.detail, this.translate.locale(),
-      (key, args) => this.translate.translate(key, args)));
+      (key, args) => this.label(key, args)));
     const metadata = getSkill(id);
     for (const effect of metadata?.effects ?? []) {
       const current = info.effects.find(({ key }) => key === effect.key)?.value ?? effect.base;
@@ -1551,9 +1559,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       rows.push(...this.buildOverflowRows(info.overflow, locale));
       return rows;
     }
-    if (crit > 0) rows.push({ label: 'Crítico', value: percent(crit) });
+    if (crit > 0) rows.push({ label: 'battle.ui.critical', value: percent(crit) });
     if (doubleCast > 0 && metadata?.type !== SkillType.Buff && metadata?.type !== SkillType.Orbit) {
-      rows.push({ label: 'Doble casteo', value: percent(doubleCast) });
+      rows.push({ label: 'battle.ui.doubleCast', value: percent(doubleCast) });
     }
     return rows;
   }
@@ -1619,17 +1627,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!outdoor) return '';
     const phase = (0.3 + elapsedMs / 1000 / 300) % 1;
     const periodKey = phase < 0.21 || phase >= 0.86
-      ? 'Noche'
+      ? 'battle.ui.night'
       : phase < 0.3
-        ? 'Amanecer'
+        ? 'battle.ui.dawn'
         : phase < 0.45
-          ? 'Mañana'
+          ? 'battle.ui.morning'
           : phase < 0.62
-            ? 'Mediodía'
+            ? 'battle.ui.midday'
             : phase < 0.73
-              ? 'Tarde'
-              : 'Atardecer';
-    return `${this.translate.translate(periodKey)} · ${this.translate.translate('Despejado')}`;
+              ? 'battle.ui.afternoon'
+              : 'battle.ui.dusk';
+    return `${this.label(periodKey)} · ${this.translate.translate('battle.ui.clear')}`;
   }
 
   /** 原作 `placePlayerBar()`：將角色腳下座標投影至螢幕以顯示綠色血條。 */
@@ -1737,8 +1745,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       facingY: state.player.facingY,
       imageUrl: this.minimapUrl,
       areaName: area
-        ? this.translate.translate(area.name)
-        : resolveBattleAreaName(this.stageId, this.mapId, (key) => this.translate.translate(key)),
+        ? this.label(area.name)
+        : resolveBattleAreaName(this.stageId, this.mapId, (key) => this.label(key)),
       coordX: coord.x,
       coordY: coord.y,
       dots,
@@ -1820,7 +1828,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!p) return null;
     const player = this.state?.player;
     const manifest = this.manifest;
-    const translateFn = (text: string): string => this.translate.translate(text);
+    const translateFn = (text: string): string => this.label(text);
     const choices = p.choices.map((choice) => {
       const skill = choice.kind === BattlePickerChoiceKind.UpgradeSkill ? player?.skills.find((s) => s.id === choice.targetId) : undefined;
       const flags = pickerChoiceFlags(choice, skill);
@@ -1885,7 +1893,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           level: player.level,
           isEndless: this.stageId === 'endless',
           needsSkillDeity: player.needsSkillDeity,
-          translate: (key, args) => this.translate.translate(key, args),
+          translate: (key, args) => this.label(key, args),
           locale: this.translate.locale(),
           skillCooldowns: player.skills,
         },
@@ -1966,7 +1974,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 以稀有度提示確認已取得的物品，每局同時至多顯示四筆。 */
   private showCompactDrop(item: DropRevealItemView): void {
-    this.showLootToast(item.name ?? this.translate.translate(item.nameKey), getRarityByIndex(item.quality).cls);
+    this.showLootToast(item.name ?? this.label(item.nameKey), getRarityByIndex(item.quality).cls);
   }
 
   /** 顯示原作戰利品提示，同時保留至多四筆並在離開戰鬥時清除。 */
@@ -2101,7 +2109,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private toSummaryView(s: BattleSummary | null): PauseSummaryView | null {
     if (!s) return null;
     const { items: lootItems, cards: lootCards } = buildSummaryLootItems(
-      s, this.manifest, (key, args) => this.translate.translate(key, args), this.translate.locale(),
+      s, this.manifest, (key, args) => this.label(key, args), this.translate.locale(),
     );
     const { dps, totalDamage } = buildSummaryDps(s.damageBySkill, s.elapsedMs);
 
@@ -2117,7 +2125,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const jobId = current?.promotion ?? current?.job;
     const job = jobId && jobId !== 'novice' ? getJob(jobId) : undefined;
     const jobName = jobId
-      ? this.translate.translate((current?.look.gender === 'f' ? job?.nameF : undefined) ?? job?.name ?? jobId)
+      ? this.label((current?.look.gender === 'f' ? job?.nameF : undefined) ?? job?.name ?? jobId)
       : '';
     const rank = current ? (characterJob(current.job)?.rank ?? 1) : 1;
     const locksJobExperience = Boolean(current?.promotion) && rank === 1;
@@ -2205,7 +2213,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (!summary.cheat) {
         for (const achievement of completedAchievements(savedAchievements())) {
           if (!achievementsBefore.some(row => row.id === achievement.id)) {
-            this.chat.system('chat.system.achievement', { name: this.translate.translate(achievement.name) });
+            this.chat.system('chat.system.achievement', { name: this.label(achievement.name) });
           }
         }
         if (this.story?.finished) this.chat.system('chat.system.quest');
@@ -2255,7 +2263,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       return true;
     } catch {
       this.failedSettlement.set(true);
-      this.error.set('No se pudieron guardar los cambios.');
+      this.error.set('battle.ui.couldnTSaveTheChanges');
       return false;
     }
   }

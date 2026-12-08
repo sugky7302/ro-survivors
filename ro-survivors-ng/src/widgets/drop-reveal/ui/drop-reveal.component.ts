@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { getRarityByIndex } from '@entities/item';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { BattleLabelPipe, TranslatePipe } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui/ro-button';
 import type { DropRevealItemView, DropRevealView } from '../model/drop-reveal.view';
 
@@ -32,7 +32,7 @@ const BURST_PARTICLES = Array.from({ length: 28 }, (_, index) => {
 /** 原作 reveal() 和 nextReveal() 的單機掉落揭曉。 */
 @Component({
   selector: 'app-drop-reveal',
-  imports: [TranslatePipe, RoButtonDirective],
+  imports: [TranslatePipe, BattleLabelPipe, RoButtonDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './drop-reveal.component.html',
   styleUrl: './drop-reveal.component.css',

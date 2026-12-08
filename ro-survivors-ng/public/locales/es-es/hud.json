@@ -86,5 +86,29 @@
       "blind": "La visión está limitada.",
       "bleed": "Recibes daño de sangrado con el tiempo."
     }
+  },
+  "skills": {
+    "emptySlot": "Hueco libre"
+  },
+  "controls": {
+    "runStats": "Estadísticas de la partida"
+  },
+  "display": {
+    "chestNZ": "cofre {n} z",
+    "levelUps": "Subidas",
+    "mvp": "MVP",
+    "boss": "Jefe",
+    "nMoreBosses": "+{n} jefes más"
+  },
+  "status": {
+    "stun": "Aturdido",
+    "freeze": "Congelado",
+    "petrify": "Petrificado",
+    "sleep": "Dormido",
+    "poison": "Envenenado",
+    "curse": "Maldito",
+    "silence": "Silenciado",
+    "blind": "Cegado",
+    "bleed": "Sangrando"
   }
 }

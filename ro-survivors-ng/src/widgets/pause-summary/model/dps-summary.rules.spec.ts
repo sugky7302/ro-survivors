@@ -1,3 +1,4 @@
+import zhBattle from '../../../../public/locales/zh-tw/battle.json';
 import { describe, expect, it } from 'vitest';
 import {
   MERGED_BURN_DPS_KEY,
@@ -20,7 +21,7 @@ const ZH_DICT: Record<string, string> = {
   Cono: '錐形',
 };
 
-const tZh = (key: string): string => ZH_DICT[key] ?? key;
+const tZh = (key: string): string => key === 'battle.damage.poison' ? zhBattle.damage.poison : ZH_DICT[key] ?? key;
 
 describe('dps-summary.rules', () => {
   it('computeSummaryDpsBarStyle 對齊原作 pC 明度與 dark/full 切換', () => {

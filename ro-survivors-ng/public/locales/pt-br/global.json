@@ -189,5 +189,13 @@
       "label": "Cura e remoção de estados abaixo de 20% do HP (uma vez por partida)",
       "text": "Abaixo de 20% do HP, recupera {value} do HP máximo e remove estados alterados (uma vez por partida)"
     }
+  },
+  "storyReward": {
+    "choosePromotion": "Escolha sua segunda classe",
+    "completed": "História concluída",
+    "cancel": "Cancelar",
+    "skipDescription": "Outro personagem da sua conta já concluiu esta história. Se você pular, recebe a recompensa como se a tivesse concluído, mas sem EXP.",
+    "skip": "Pular história",
+    "continue": "Continuar"
   }
 }

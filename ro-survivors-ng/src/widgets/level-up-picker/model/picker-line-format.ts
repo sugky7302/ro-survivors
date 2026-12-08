@@ -89,6 +89,6 @@ export function formatUpgradeLines(
 
   return {
     delta: deltas.join(' + '),
-    currentText: anyCurrent ? translate('Ahora {v}', { v: currents.join(' + ') }) : '',
+    currentText: anyCurrent ? translate('skill.picker.currentValue', { v: currents.join(' + ') }) : '',
   };
 }

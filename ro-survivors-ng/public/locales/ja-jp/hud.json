@@ -86,5 +86,29 @@
       "blind": "視界が制限される。",
       "bleed": "出血の持続ダメージを受ける。"
     }
+  },
+  "skills": {
+    "emptySlot": "空きスロット"
+  },
+  "controls": {
+    "runStats": "ランのステータス"
+  },
+  "display": {
+    "chestNZ": "宝箱 {n} z",
+    "levelUps": "レベルアップ",
+    "mvp": "MVP",
+    "boss": "ボス",
+    "nMoreBosses": "ほか{n}体のボス"
+  },
+  "status": {
+    "stun": "スタン",
+    "freeze": "凍結",
+    "petrify": "石化",
+    "sleep": "睡眠",
+    "poison": "毒",
+    "curse": "呪い",
+    "silence": "沈黙",
+    "blind": "暗黒",
+    "bleed": "出血"
   }
 }

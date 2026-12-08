@@ -156,7 +156,7 @@ export function inkSeals(cast: BossCast): number {
   const aim = cast.aim();
   const base = cast.rng() * TAU;
   cast.attack();
-  cast.announce('¡Borra los sellos!');
+  cast.announce('battle.announcement.eraseTheSeals');
   cast.effect(aim, 70, { ...INK, volume: 0.4, limit: 2 });
   for (let i = 0; i < 4; i++) {
     const point = cast.jumpLanding(offset(aim, base + i * TAU / 4, 230));
@@ -199,7 +199,7 @@ export function inkInEyes(cast: BossCast): number {
       const wash = cast.jumpLanding(offset(player, cast.rng() * TAU, 280));
       const marker = cast.trace('ink_water');
       marker([{ kind: 'circle', ...wash, radius: 80 }]);
-      cast.announce('¡Lávate la tinta en el agua!');
+      cast.announce('battle.announcement.washTheInkOffInTheWater');
       let active = true;
       cast.during(10_000, (elapsed) => {
         if (!active) return;
@@ -223,7 +223,7 @@ export function inkFrame(cast: BossCast): number {
   const origin = cast.origin();
   const trace = cast.trace('ink_frame');
   cast.attack();
-  cast.announce('¡El lienzo se cierra!');
+  cast.announce('battle.announcement.theCanvasIsClosingIn');
   cast.effect(origin, 760, { ...INK, volume: 0.45, limit: 2 });
   trace([{ kind: 'ring', ...origin, radius: 1600, innerRadius: 760 }]);
   cast.during(15_000, (elapsed) => {
@@ -260,7 +260,7 @@ export function lastStroke(cast: BossCast): number {
   const preview = cast.trace('ink_sketch');
   const clean = cast.trace('ink_clean');
   preview(path.segments(150));
-  cast.announce('¡Sigue el trazo limpio!');
+  cast.announce('battle.announcement.followTheCleanStroke');
   cast.effect(origin, 150, { ...INK, volume: 0.5, limit: 2 });
   cast.attack();
   cast.at(1300, () => {

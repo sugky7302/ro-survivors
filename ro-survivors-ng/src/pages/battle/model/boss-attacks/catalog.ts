@@ -893,27 +893,27 @@ export function bossAttackDefinitions(id: string, tier3 = false): readonly BossA
 }
 
 const phaseSummon: MonsterSummonSpec = {
-  bossId: 'kraken', skillNameKey: 'Furia del abismo', minionId: 'kraken_leg', count: 5,
+  bossId: 'kraken', skillNameKey: 'battle.announcement.furyOfTheDeep', minionId: 'kraken_leg', count: 5,
   cooldownSec: 0, range: 0, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC,
 };
 
 // 原作 QF。階段依登記順序結算。
 const phaseCatalog = new Map<string, readonly BossPhaseAttack[]>([
   ['kobold_leader', [
-    { atHpRatio: 0.6, nameKey: 'Llamada a las armas', run: leaderRally },
-    { atHpRatio: 0.3, nameKey: 'Duelo del líder', run: leaderDuel, haste: 0.6 },
+    { atHpRatio: 0.6, nameKey: 'battle.announcement.callToArms', run: leaderRally },
+    { atHpRatio: 0.3, nameKey: 'battle.announcement.leaderSDuel', run: leaderDuel, haste: 0.6 },
   ]],
-  ['live_peach_tree', [{ atHpRatio: 0.5, nameKey: 'Floración', run: peachBloom, haste: 0.6 }]],
-  ['wanderer', [{ atHpRatio: 0.5, nameKey: 'Espíritu errante', run: wanderingSpirit, haste: 0.6 }]],
-  ['wooden_golem', [{ atHpRatio: 0.5, nameKey: 'Bosque caído', run: fallenForest, haste: 0.6 }]],
+  ['live_peach_tree', [{ atHpRatio: 0.5, nameKey: 'battle.announcement.fullBloom', run: peachBloom, haste: 0.6 }]],
+  ['wanderer', [{ atHpRatio: 0.5, nameKey: 'battle.announcement.wanderingSpirit', run: wanderingSpirit, haste: 0.6 }]],
+  ['wooden_golem', [{ atHpRatio: 0.5, nameKey: 'battle.announcement.fallingForest', run: fallenForest, haste: 0.6 }]],
   ['bacsojin', [
-    { atHpRatio: 0.66, nameKey: 'Remolino del lago', run: lakeVortex },
-    { atHpRatio: 0.33, nameKey: 'Crecida del lago', run: floodingLake, haste: 0.6 },
+    { atHpRatio: 0.66, nameKey: 'battle.announcement.lakeWhirlpool', run: lakeVortex },
+    { atHpRatio: 0.33, nameKey: 'battle.announcement.lakeFlood', run: floodingLake, haste: 0.6 },
   ]],
   ['dark_snake_lord', [
-    { atHpRatio: 0.66, nameKey: 'Marco de tinta', run: inkFrame },
-    { atHpRatio: 0.33, nameKey: 'Obra maestra', run: masterpiece, haste: 0.6 },
-    { atHpRatio: 0.1, nameKey: 'Último trazo', run: lastStroke },
+    { atHpRatio: 0.66, nameKey: 'battle.announcement.inkFrame', run: inkFrame },
+    { atHpRatio: 0.33, nameKey: 'battle.announcement.masterpiece', run: masterpiece, haste: 0.6 },
+    { atHpRatio: 0.1, nameKey: 'battle.announcement.finalStroke', run: lastStroke },
   ]],
   ['kraken', [{
     atHpRatio: 0.5,
@@ -927,11 +927,11 @@ const phaseCatalog = new Map<string, readonly BossPhaseAttack[]>([
 ]);
 
 const moonlightFieldPhases: readonly BossPhaseAttack[] = [
-  { atHpRatio: 0.66, nameKey: 'Campana de la luna', run: (cast) => cast.moonBell(9000, false) },
-  { atHpRatio: 0.33, nameKey: 'Campana sellada', run: (cast) => cast.moonBell(23000, true) },
+  { atHpRatio: 0.66, nameKey: 'battle.announcement.moonBell', run: (cast) => cast.moonBell(9000, false) },
+  { atHpRatio: 0.33, nameKey: 'battle.announcement.sealedBell', run: (cast) => cast.moonBell(23000, true) },
 ];
 const moonlightTowerPhases: readonly BossPhaseAttack[] = [
-  { atHpRatio: 0.5, nameKey: 'Campana de la luna', run: (cast) => cast.moonBell(10000, false) },
+  { atHpRatio: 0.5, nameKey: 'battle.announcement.moonBell', run: (cast) => cast.moonBell(10000, false) },
 ];
 
 export function bossPhaseDefinitions(id: string, endless = false): readonly BossPhaseAttack[] {

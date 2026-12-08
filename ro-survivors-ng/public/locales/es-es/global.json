@@ -189,5 +189,13 @@
       "label": "Recuperación al bajar del 20% de HP y limpieza de estados (una vez por partida)",
       "text": "Recupera {value} del HP máximo y elimina estados al bajar del 20% del HP (1 vez por partida)"
     }
+  },
+  "storyReward": {
+    "choosePromotion": "Elige tu 2nd job",
+    "completed": "Historia superada",
+    "cancel": "Cancelar",
+    "skipDescription": "Otro personaje de tu cuenta ya ha superado esta historia. Si la saltas, te llevas su recompensa como si la hubieras superado, pero sin EXP.",
+    "skip": "Saltar historia",
+    "continue": "Continuar"
   }
 }

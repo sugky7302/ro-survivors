@@ -28,8 +28,8 @@ const MINIMAP_ZOOMS = [1, 2, 4] as const;
       <canvas #minimapCanvas class="mm-canvas"></canvas>
       <button type="button" id="dps-toggle" class="ro-btn small" data-testid="hud-dps-toggle"
         [class.on]="dpsOpen()"
-        [title]="('Daño de la partida' | translate) + ' (K)'"
-        [attr.aria-label]="'Daño de la partida' | translate"
+        [title]="('battle.damage.title' | translate) + ' (K)'"
+        [attr.aria-label]="'battle.damage.title' | translate"
         (click)="toggleDps.emit()">
         <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="2" y="8" width="3" height="6" rx="1"/><rect x="6.5" y="3" width="3" height="11" rx="1"/><rect x="11" y="6" width="3" height="8" rx="1"/></svg>
       </button>

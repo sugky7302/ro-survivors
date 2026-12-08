@@ -5,7 +5,7 @@ import { pickerSkillEffects } from './picker-effect-rows';
 /** 建立只含效果描述與目前加成的火箭術升級卡。 */
 function upgradeChoice(lines: BattlePickerChoice['lines']): BattlePickerChoice {
   return { id: 'up:firebolt:targets:2', kind: 'upgrade_skill', targetId: 'firebolt', rarity: 2,
-    titleKey: 'Fire Bolt', descriptionKey: 'Nv {n}', icon: 'mg_firebolt', lines };
+    titleKey: 'Fire Bolt', descriptionKey: 'skill.picker.level', icon: 'mg_firebolt', lines };
 }
 
 it('多效果強化分別格式化目標數和傷害，目前為零仍保留數字', () => {
