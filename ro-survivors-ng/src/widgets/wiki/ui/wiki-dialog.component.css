@@ -97,7 +97,7 @@ ro-wiki-dialog {
     cursor: pointer;
   }
 
-  .wk-nav-card:hover { border-color: var(--ro-border); }
+  .wk-nav-card:hover:not(.active) { border-color: var(--ro-border); }
   .wk-nav-card.active {
     border-color: var(--ro-blue-2);
     outline: 2px solid #3a5bb44d;

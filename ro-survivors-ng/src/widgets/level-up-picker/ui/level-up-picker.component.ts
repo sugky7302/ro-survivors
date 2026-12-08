@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output } from '@angular/core';
 import {
   RUN_LEVEL_CARD_CHOICES, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS,
 } from '@entities/character';
 import { getRarityByIndex, getRarityHexColor } from '@entities/item';
-import { getSkill } from '@entities/skill';
+import { getSkill, SkillTooltipDirective } from '@entities/skill';
 import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { CHEST_PICKER_COLORS, chestCardCopy, chestItemIcon } from '../model/picker-chest-copy';
 import { PICKER_SKILL_COPY } from '../model/picker-skill-copy';
@@ -12,7 +12,7 @@ import type { PickerChoiceView, PickerView } from '../model/picker-view';
 /** 原作 ml、Gw 與 _b 的選卡呈現。所有選卡操作都交給戰鬥控制器。 */
 @Component({
   selector: 'level-up-picker',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, SkillTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './level-up-picker.component.html',
@@ -20,6 +20,7 @@ import type { PickerChoiceView, PickerView } from '../model/picker-view';
 })
 export class LevelUpPickerComponent {
   private readonly i18n = inject(TranslateService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly picker = input.required<PickerView>();
   readonly choose = output<number>();
@@ -116,27 +117,24 @@ export class LevelUpPickerComponent {
     return (this.picker().perkLimits?.[perk] ?? remaining) > 0;
   }
 
-  protected onChestSlotClick(slot: { readonly state: string }): void {
-    if (slot.state === 'pending') this.deitySlot.emit();
-  }
-
   protected enableAutoSelect(): void {
     if (this.isLevelPicker() && this.picker().canAutoSelectSkills) this.autoSelectSkills.emit();
     if (this.showAutoChests()) this.autoSelectChests.emit();
   }
 
-  /** 點卡片或按數字鍵時送出選擇（音效由戰鬥頁播放，見 battle.page 的 choosePicker）。 */
+  /** 點卡片或按數字鍵時送出選擇。 */
   protected pick(index: number): void {
     this.choose.emit(index);
   }
 
+  /** 讓數字鍵啟動畫面上的選卡按鈕，沿用點擊音效和選取行為。 */
   protected onKeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (!/^\d$/.test(event.key)) return;
     const index = Number(event.key) - 1;
     if (index < 0 || index >= RUN_LEVEL_CARD_CHOICES || !this.picker().choices[index]) return;
     event.preventDefault();
-    this.pick(index);
+    this.host.nativeElement.querySelector<HTMLButtonElement>(`button.pk-card[data-index="${index}"]`)?.click();
   }
 
   protected iconUrl(icon: string): string {

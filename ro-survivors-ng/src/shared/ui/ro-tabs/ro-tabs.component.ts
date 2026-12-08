@@ -73,6 +73,7 @@ export class RoTabsComponent {
     this.activeId.set(tab.id);
   }
 
+  /** 以方向鍵聚焦可用頁籤，並經由同一個啟動事件切換分頁。 */
   onKeydown(event: KeyboardEvent, currentId: string): void {
     const enabledTabs = this.tabs().filter((item) => !item.disabled);
     if (enabledTabs.length === 0) return;
@@ -99,9 +100,9 @@ export class RoTabsComponent {
 
     if (!nextTab) return;
     event.preventDefault();
-    this.activeId.set(nextTab.id);
-
     const rawIndex = this.tabs().findIndex((item) => item.id === nextTab.id);
-    this.tabButtons()[rawIndex]?.nativeElement.focus();
+    const button = this.tabButtons()[rawIndex]?.nativeElement;
+    button?.focus();
+    button?.click();
   }
 }

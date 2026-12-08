@@ -30,7 +30,7 @@ import { OverlayService, clampTooltipPosition } from './overlay-state';
         role="dialog"
         aria-modal="true"
         [attr.aria-label]="active.request.title"
-        (click)="onBackdropClick($event)"
+        data-click-audio-exception="backdrop" (click)="onBackdropClick($event)"
       >
         <ro-window
           [windowTitle]="active.request.title"

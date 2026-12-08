@@ -112,31 +112,32 @@ interface GainRow {
 
           <div class="cand-list">
             @for (gear of refinableItems(); track gear.uid) {
-              <div
+              <button
+                type="button"
                 class="cand"
                 [class]="'q' + (gear.quality ?? 0)"
                 [class.sel]="selectedGear()?.uid === gear.uid"
                 [attr.data-uid]="gear.uid"
                 (click)="selectGear(gear.uid)"
               >
-                <div class="ico">
+                <span class="ico">
                   @if (itemIcon(gear.itemId); as url) {
                     <img [src]="url" alt="" />
                   } @else {
                     <span>#{{ gear.itemId }}</span>
                   }
-                </div>
-                <div class="cand-info">
+                </span>
+                <span class="cand-info">
                   <b [style.color]="rarityHex(gear)">{{ displayName(gear) }}</b>
                   <small>{{ statusText(gear) | translate }}</small>
-                </div>
-                <div class="cand-side">
+                </span>
+                <span class="cand-side">
                   @if (gear.cards.length) {
                     <span class="card-gems" [class.has]="filledCards(gear) > 0">{{ cardGems(gear) }}</span>
                   }
                   <span class="gs">GS <b>{{ gearScore(gear) }}</b></span>
-                </div>
-              </div>
+                </span>
+              </button>
             } @empty {
               <div class="empty-note">{{ 'No tienes nada que se pueda refinar.' | translate }}</div>
             }
@@ -320,6 +321,9 @@ interface GainRow {
     }
 
     .cand {
+      font: inherit;
+      color: inherit;
+      text-align: start;
       display: grid;
       grid-template-columns: 34px 1fr auto;
       align-items: center;

@@ -197,6 +197,7 @@ import {
   executeActiveSkill,
   isPassiveSkill,
   sharedSkillUpgrades,
+  skillTooltipStats,
   tickSkillSlot,
   toPublicSkillSlot,
 } from './skill-executor';
@@ -990,6 +991,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.checkVictoryCondition(clampedDtMs);
 
     return this.getState();
+  }
+
+  /** 讀取目前技能、角色數值和增益。查詢不推進模擬。 */
+  getSkillTooltipStats(id: string): ReturnType<typeof skillTooltipStats> {
+    const slot = this.skills.find((skill) => skill.id === id);
+    return slot && skillTooltipStats(
+      slot, this.skills, this.stats, this.derived, this.getBuffSnapshot(), this.difficulty.easy === 1,
+    );
   }
 
   getState(): BattleState {

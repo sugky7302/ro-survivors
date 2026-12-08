@@ -1,0 +1,166 @@
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input } from '@angular/core';
+import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { placeRoTooltip } from '@shared/ui';
+import { SKILL_TAG_LABEL_KEYS, SKILL_TYPE_WIKI_META } from '../model/data/skill-wiki-meta.data';
+import { getSkill } from '../model/skill-rules';
+import { skillTooltipDescription, type SkillTooltipData } from '../model/skill-tooltip';
+
+/** 原作主檔 o4 / e4 與天賦計算器 ms / A 的技能提示。 */
+@Component({
+  selector: 'ro-skill-tooltip',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe],
+  host: { role: 'tooltip', popover: 'manual' },
+  template: `
+    @if (placement() === 'above') {
+      <header class="st-head">
+        @if (icon(); as url) { <img [src]="url" alt="" /> }
+        <div>
+          <b>{{ name() }} @if (originalName(); as original) { <span>({{ original }})</span> }</b>
+          <small>{{ subtitle() }}</small>
+        </div>
+      </header>
+      @if (tags().length) {
+        <div class="st-tags">
+          @for (tag of tags(); track tag) { <span>{{ tag | translate }}</span> }
+        </div>
+      }
+    } @else {
+      <b class="talent-name">{{ name() }}</b>
+    }
+    @if (description(); as desc) {
+      <div class="st-desc">{{ desc | translate: data().descriptionArgs }}</div>
+    }
+    @if (data().rows?.length) {
+      <dl class="st-rows">
+        @for (row of data().rows; track $index) {
+          <dt>{{ row.label | translate }}</dt>
+          <dd>{{ row.value }}</dd>
+        }
+      </dl>
+    }
+    @if (data().upgrades?.length) {
+      <h3>{{ 'Mejoras' | translate }}</h3>
+      <ul>
+        @for (upgrade of data().upgrades; track $index) { <li>{{ upgrade }}</li> }
+      </ul>
+    }
+  `,
+  styles: `
+    :host {
+      position: fixed;
+      z-index: 100;
+      inset: auto;
+      margin: 0;
+      padding: 0;
+      inline-size: 260px;
+      max-inline-size: calc((100vw - 16px) / var(--ui, 1));
+      max-block-size: calc((100dvh - 16px) / var(--ui, 1));
+      overflow: auto;
+      background: var(--ro-panel);
+      color: var(--ro-text);
+      border: 1px solid var(--ro-border);
+      border-radius: 10px;
+      box-shadow: 0 6px 22px #12265644;
+      font: inherit;
+      font-size: var(--fs-md);
+      text-align: start;
+      zoom: var(--ui, 1);
+    }
+    .st-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--ro-title); color: white; text-shadow: 1px 1px #1d2d57; }
+    .st-head img { width: 24px; height: 24px; box-sizing: content-box; padding: 3px; image-rendering: pixelated; background: var(--ro-panel); border: 1px solid var(--ro-border); border-radius: 7px; }
+    .st-head b, .st-head small { display: block; }
+    .st-head b span { font-weight: normal; }
+    .st-tags { display: flex; flex-wrap: wrap; gap: 3px; padding: 6px 10px 0; }
+    .st-tags span { font-weight: 800; font-size: var(--fs-xs); padding: 1px 6px; border-radius: 7px; color: var(--ro-blue-2); background: var(--ro-panel-2); border: 1px solid var(--ro-line); }
+    .talent-name { display: block; margin: 8px 10px 0; color: var(--ro-blue-2); }
+    .st-desc { padding: 7px 10px; }
+    .st-rows { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; margin: 0 10px 8px; padding-top: 5px; border-top: 1px solid var(--ro-line); }
+    dt { color: var(--ro-muted); }
+    dd { margin: 0; color: var(--ro-blue-3); font-weight: 700; text-align: end; }
+    h3 { margin: 0 10px; padding-top: 5px; border-top: 1px solid var(--ro-line); font-size: var(--fs-xs); color: var(--ro-blue-2); }
+    ul { margin: 3px 0 8px; padding-inline: 24px 10px; }
+  `,
+})
+export class SkillTooltipComponent {
+  readonly data = input.required<SkillTooltipData>();
+  readonly anchor = input.required<HTMLElement>();
+  readonly placement = input<'above' | 'below'>('below');
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TranslateService);
+  private readonly assets = inject(AssetManifestService);
+  private readonly skill = computed(() => getSkill(this.data().id));
+
+  protected readonly name = computed(() => this.i18n.translate(this.data().nameKey ?? this.skill()?.name ?? this.data().id));
+  protected readonly originalName = computed(() => {
+    const name = this.skill()?.name;
+    return name === this.name() ? '' : name;
+  });
+  protected readonly icon = computed(() => {
+    const manifest = this.assets.manifest();
+    const icon = this.skill()?.icon;
+    return this.data().icon || (manifest && icon ? resolveManifestIconUrl(manifest, icon) : null);
+  });
+  protected readonly description = computed(() => this.data().descriptionKey || skillTooltipDescription(this.data().id));
+  protected readonly tags = computed(() => {
+    const tags = (this.data().tags ?? this.skill()?.tags ?? []).map((tag) => SKILL_TAG_LABEL_KEYS[tag]);
+    return this.data().id.startsWith('atk_') ? [...tags, 'Ataque básico'] : tags;
+  });
+  protected readonly subtitle = computed(() => {
+    const data = this.data();
+    const skill = this.skill();
+    const type = SKILL_TYPE_WIKI_META.find((row) => row.type === (data.type ?? skill?.type))?.labelKey;
+    const category = data.id.startsWith('atk_') ? 'Ataque básico' : skill?.kind === 'passive' ? 'Pasiva' : type ?? 'Activa';
+    return [this.i18n.translate(category),
+      data.id.startsWith('atk_') && type ? this.i18n.translate(type) : '',
+      this.i18n.translate('Nv {n}', { n: data.level ?? 1 })].filter(Boolean).join(' · ');
+  });
+
+  /** 在 Angular 完成繪製後，依提示的實際尺寸定位。 */
+  constructor() {
+    afterRenderEffect(() => {
+      this.data();
+      this.layout();
+    });
+  }
+
+  /** 依目前縮放與視窗空間更新位置。支援 Popover 時將提示移到頂層。 */
+  layout(): void {
+    const anchor = this.anchor();
+    const view = anchor.ownerDocument.defaultView;
+    if (!view) return;
+    const element = this.element.nativeElement;
+    if (typeof element.showPopover === 'function') {
+      if (!element.matches(':popover-open')) element.showPopover();
+    } else {
+      element.removeAttribute('popover');
+    }
+
+    element.style.width = '';
+    element.style.zoom = '';
+    const trigger = anchor.getBoundingClientRect();
+    const viewport = { width: view.innerWidth, height: view.innerHeight };
+    let box = element.getBoundingClientRect();
+    const scale = element.offsetWidth > 0 ? box.width / element.offsetWidth : 1;
+    const placeAbove = this.placement() === 'above';
+    const gap = placeAbove ? 10 : 8;
+    const fits = () => trigger.top - box.height - gap >= 8 || trigger.bottom + gap + box.height <= viewport.height - 8;
+    if (placeAbove && !fits()) {
+      element.style.width = Math.min(box.width * 2, viewport.width - 16) / scale + 'px';
+      box = element.getBoundingClientRect();
+    }
+    let { left, top } = placeRoTooltip(trigger, box, viewport, scale, this.placement(), gap);
+    if (placeAbove && !fits()) {
+      const right = viewport.width - trigger.right - gap;
+      const leftSpace = trigger.left - gap;
+      const x = right >= box.width + 8 || right >= leftSpace
+        ? Math.min(viewport.width - box.width - 8, trigger.right + gap)
+        : trigger.left - gap - box.width;
+      left = Math.max(8, x) / scale;
+      top = Math.max(8, Math.min(viewport.height - box.height - 8, trigger.top + (trigger.height - box.height) / 2)) / scale;
+    }
+    element.style.left = left + 'px';
+    element.style.top = top + 'px';
+  }
+}

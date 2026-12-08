@@ -14,3 +14,5 @@ export {
 } from './model/data/skill-wiki-meta.data';
 export type { SkillCast, SkillCastMode, SkillDef, SkillEffect, SkillKind, SkillTag, SkillType } from './model/skill';
 export type { JobSkillPool } from './model/data/skill-pools.data';
+export { skillTooltipDescription, type SkillTooltipData, type SkillTooltipRow } from './model/skill-tooltip';
+export { SkillTooltipDirective } from './ui/skill-tooltip.directive';

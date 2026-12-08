@@ -201,7 +201,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
     </div>
 
     @if (socketGear(); as targetGear) {
-      <div class="sock-overlay" (click)="onSocketBackdropClick($event)">
+      <div class="sock-overlay" data-click-audio-exception="backdrop" (click)="onSocketBackdropClick($event)">
         <ro-window
           class="sock-window"
           [windowTitle]="'Encajar cartas' | translate"

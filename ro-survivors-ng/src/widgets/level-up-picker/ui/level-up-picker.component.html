@@ -16,7 +16,9 @@
         <div class="sockets">
           @for (slot of bar.filled; track slot.id) {
             <span class="skill-slot" [class.basic]="slot.isBasic" [class.passive]="slot.isPassive"
-              [attr.title]="slot.nameKey | translate">
+              tabindex="0" [attr.aria-label]="slot.nameKey | translate"
+              [roSkillTooltip]="{ id: slot.id, nameKey: slot.nameKey, icon: iconUrl(slot.icon), level: slot.level }"
+              tooltipPlacement="above">
               @if (slot.icon) {
                 <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate" />
               }
@@ -38,22 +40,26 @@
         <span>{{ 'Objetos' | translate }} {{ bar.count }}/{{ bar.capacity }}</span>
         <div class="sockets">
           @for (slot of bar.slots; track slot.slot) {
-            <span class="run-slot" [class.empty]="slot.state !== 'filled'" [class.locked]="slot.state === 'locked'"
-              [class.pending]="slot.state === 'pending'" [attr.title]="slot.nameKey | translate: slot.nameArgs"
-              [attr.aria-label]="slot.nameKey | translate: slot.nameArgs" [attr.data-quality]="slot.quality"
-              (click)="onChestSlotClick(slot)">
-              @switch (slot.state) {
-                @case ('filled') {
-                  @if (slot.icon) {
-                    <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate: slot.nameArgs" />
+            @if (slot.state === 'pending') {
+              <button type="button" class="run-slot empty pending"
+                [title]="slot.nameKey | translate: slot.nameArgs"
+                [attr.aria-label]="slot.nameKey | translate: slot.nameArgs"
+                (click)="deitySlot.emit()"><span aria-hidden="true">!</span></button>
+            } @else {
+              <span class="run-slot" [class.empty]="slot.state !== 'filled'" [class.locked]="slot.state === 'locked'"
+                [title]="slot.nameKey | translate: slot.nameArgs" [attr.data-quality]="slot.quality">
+                @switch (slot.state) {
+                  @case ('filled') {
+                    @if (slot.icon) {
+                      <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate: slot.nameArgs" />
+                    }
+                    <span class="run-refine">+{{ slot.level ?? 0 }}</span>
                   }
-                  <span class="run-refine">+{{ slot.level ?? 0 }}</span>
+                  @case ('locked') { <span aria-hidden="true">🔒</span> }
+                  @case ('empty') { <span aria-hidden="true">+</span> }
                 }
-                @case ('locked') { <span aria-hidden="true">🔒</span> }
-                @case ('pending') { <span aria-hidden="true">!</span> }
-                @case ('empty') { <span aria-hidden="true">+</span> }
-              }
-            </span>
+              </span>
+            }
           }
         </div>
       </div>

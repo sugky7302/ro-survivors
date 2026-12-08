@@ -38,7 +38,7 @@
   max-width: 62px;
 }
 
-.wk-jobbtn:hover {
+.wk-jobbtn:hover:not(.sel) {
   border-color: var(--ro-blue-1);
 }
 

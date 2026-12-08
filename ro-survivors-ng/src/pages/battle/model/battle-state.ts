@@ -128,6 +128,23 @@ export interface BattleSkillUpgradeEntry {
   readonly effect?: string;
 }
 
+/** 原作 o4 讀取的目前戰鬥數值。 */
+export interface BattleSkillTooltipStats {
+  readonly damagePerHit: number;
+  readonly damageBonus: number;
+  readonly cooldownMs: number;
+  readonly baseCooldownMs: number;
+  readonly castSeconds: number;
+  readonly areaBonus: number;
+  readonly reachBonus: number;
+  readonly countBonus: number;
+  readonly targetsBonus: number;
+  readonly pierceChance: number;
+  readonly speedBonus: number;
+  readonly durationBonus: number;
+  readonly effects: readonly { key: string; value: number }[];
+}
+
 /** 玩家已習得主動／普攻技能執行狀態 */
 export interface BattleSkillSlotState {
   readonly id: string;
@@ -889,6 +906,8 @@ export interface BattleSimulator {
   step(dtMs: number, input: BattleInput): BattleState;
   /** 取得目前唯讀戰鬥狀態 */
   getState(): BattleState;
+  /** 已習得的主動技能可查詢目前戰鬥數值。 */
+  getSkillTooltipStats(skillId: string): BattleSkillTooltipStats | undefined;
   /** 取出並清空自上次呼叫以來累積的所有渲染／音效／HUD 事件 */
   drainEvents(): readonly BattleEvent[];
   /** 在 picker 階段選擇指定索引的選項 */

@@ -51,7 +51,7 @@ interface PresetSlotCardVm {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RoWindowComponent, RoButtonDirective, TranslatePipe],
   template: `
-    <div class="overlay preset-backdrop" (click)="onBackdropClick($event)">
+    <div class="overlay preset-backdrop" data-click-audio-exception="backdrop" (click)="onBackdropClick($event)">
       <ro-window
         class="chronicle-window"
         [windowTitle]="'Kafra de presets' | translate"

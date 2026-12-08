@@ -1,0 +1,48 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { SkillTooltipDirective } from './skill-tooltip.directive';
+
+/** 提供兩個技能錨點及可變數值，驗證提示切換和更新。 */
+@Component({
+  imports: [SkillTooltipDirective],
+  template: `
+    <button [roSkillTooltip]="{ id: 'bash', rows: rows() }">狂擊</button>
+    <button roSkillTooltip="firebolt">火箭術</button>
+  `,
+})
+class FixtureComponent {
+  readonly rows = signal([{ label: 'Enfriamiento', value: '2 s' }]);
+}
+
+describe('技能提示入口', () => {
+  it('顯示技能內容、更新戰鬥數值，切換和 Escape 時只保留當前提示', async () => {
+    const fixture = TestBed.createComponent(FixtureComponent);
+    fixture.detectChanges();
+    const [bash, fire] = fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>;
+    bash.dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const tooltip = () => document.querySelector('[role="tooltip"]');
+    expect(tooltip()?.textContent).toContain('2 s');
+    expect(tooltip()?.textContent).toContain('Golpe potente');
+    expect(bash.getAttribute('aria-describedby')).toBe(tooltip()?.id);
+
+    fixture.componentInstance.rows.set([{ label: 'Enfriamiento', value: '1 s' }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(tooltip()?.textContent).toContain('1 s');
+
+    fire.dispatchEvent(new Event('pointerenter'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelectorAll('[role="tooltip"]')).toHaveLength(1);
+    expect(bash.hasAttribute('aria-describedby')).toBe(false);
+    expect(fire.getAttribute('aria-describedby')).toBe(tooltip()?.id);
+
+    fire.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(tooltip()).toBeNull();
+    expect(fire.hasAttribute('aria-describedby')).toBe(false);
+  });
+});

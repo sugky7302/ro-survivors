@@ -32,7 +32,7 @@ import type {
   PrimaryStat,
 } from '@entities/character';
 import { getJob, type JobDef, type JobScaling } from '@entities/job';
-import { getJobSkillPool, getSkill, type SkillDef } from '@entities/skill';
+import { getJobSkillPool, getSkill, SkillTooltipDirective, type SkillDef } from '@entities/skill';
 import { findSecretJobStage } from '@entities/stage';
 import { AssetManifestService, getDyeDefinitions, resolveManifestIconUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -82,6 +82,7 @@ const SPECIAL_MAIN_STATS: Readonly<
 @Component({
   selector: 'app-character-create',
   imports: [
+    SkillTooltipDirective,
     CharacterPreviewComponent,
     PaletteSwatchComponent,
     RoWindowComponent,

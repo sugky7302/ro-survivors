@@ -16,6 +16,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { skillTooltipDescription } from '@entities/skill';
 import {
   TALENT_POINTS_PER_ROW,
   talentRowRequirement,
@@ -186,6 +187,8 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
                 [style.top.%]="item.topPct"
                 [attr.data-talent-id]="item.node.id"
                 [attr.aria-label]="item.node.name | translate"
+                [attr.aria-describedby]="hovered()?.node?.id === item.node.id ? instanceId() + '-tip' : null"
+                (keydown.escape)="dismissTooltip($event)"
                 (click)="onNodeClick($event, item.node)"
                 (contextmenu)="onNodeContextMenu($event, item.node)"
                 (mouseenter)="onNodeHover($event, item.node)"
@@ -215,6 +218,7 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
         #tipBox
         class="talent-tip"
         role="tooltip"
+        [id]="instanceId() + '-tip'"
         [style.left.px]="tip.x"
         [style.top.px]="tip.y"
         [style.visibility]="tip.measured === false ? 'hidden' : null"
@@ -241,6 +245,13 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
         }
 
         <div class="tip-desc">{{ activeDesc(tip.node) | translate }}</div>
+        @if (tip.node.learn; as skillId) {
+          @if (skillDescription(skillId); as description) {
+            @if (description !== activeDesc(tip.node)) {
+              <div class="tip-desc">{{ description | translate }}</div>
+            }
+          }
+        }
 
         @if (!tip.node.learn && tip.node.maxRank > 1 && currentRank(tip.node.id) < tip.node.maxRank) {
           <div class="muted">
@@ -764,6 +775,16 @@ export class TalentTreeBoardComponent {
       const pos = placeTalentTooltip(anchor, { width: rect.width, height: rect.height }, viewport, scale);
       this.hovered.set({ node, x: pos.left, y: pos.top, measured: true });
     }, { injector: this.injector });
+  }
+
+  protected readonly skillDescription = skillTooltipDescription;
+
+  /** 有技能提示時先關閉提示，避免 Escape 一併關閉角色視窗。 */
+  protected dismissTooltip(event: Event): void {
+    if (!this.hovered()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.clearHover();
   }
 
   clearHover(): void {

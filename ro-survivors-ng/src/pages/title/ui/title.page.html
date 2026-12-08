@@ -89,7 +89,7 @@
     <ro-window [windowTitle]="'Aviso legal, normas y privacidad' | translate">
       <app-legal-notice />
       <div roWindowFooter class="btn-row pad">
-        <a routerLink="/legal" (click)="legal.close()">{{
+        <a routerLink="/legal" data-click-audio-exception="text-link" (click)="legal.close()">{{
           'Abrir en una página aparte ↗' | translate
         }}</a>
         <span class="spacer"></span>

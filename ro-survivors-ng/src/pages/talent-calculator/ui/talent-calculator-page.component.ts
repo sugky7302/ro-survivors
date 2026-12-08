@@ -24,7 +24,7 @@ import {
   type JobDef,
   type JobId,
 } from '@entities/job';
-import { getSkill, type SkillDef } from '@entities/skill';
+import { getSkill, SkillTooltipDirective, type SkillDef } from '@entities/skill';
 import {
   TALENT_JOB_META,
   TALENT_POINTS_PER_ROW,
@@ -51,7 +51,7 @@ interface JobLineVm {
 @Component({
   selector: 'ro-talent-calculator-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TalentTreeBoardComponent, TranslatePipe],
+  imports: [RouterLink, TalentTreeBoardComponent, TranslatePipe, SkillTooltipDirective],
   template: `
     <div class="calc-shell">
       <main class="calc-main">
@@ -156,11 +156,9 @@ interface JobLineVm {
                     <button
                       type="button"
                       class="skill-btn"
-                      [class.active]="hoveredSkill()?.id === skill.id"
-                      [attr.title]="skill.name | translate"
-                      (mouseenter)="hoveredSkill.set(skill)"
-                      (mouseleave)="hoveredSkill.set(null)"
-                      (click)="hoveredSkill.set(hoveredSkill()?.id === skill.id ? null : skill)"
+                      [attr.aria-label]="skill.name | translate"
+                      [roSkillTooltip]="skill.id"
+                      [tooltipOpenOnClick]="true"
                     >
                       @if (skillIconUrl(skill); as sIco) {
                         <img [src]="sIco" alt="" />
@@ -171,12 +169,7 @@ interface JobLineVm {
                   }
                 </div>
 
-                @if (hoveredSkill(); as sk) {
-                  <div class="skill-preview">
-                    <b>{{ sk.name | translate }}</b>
-                    <span>{{ (sk.desc ?? '') | translate }}</span>
-                  </div>
-                }
+
               }
 
               <div class="calc-bar">
@@ -399,7 +392,7 @@ interface JobLineVm {
       object-fit: contain;
     }
 
-    .job:hover {
+    .job:hover:not(.active) {
       background: var(--ro-panel-2);
     }
 
@@ -500,18 +493,6 @@ interface JobLineVm {
       height: 100%;
       image-rendering: pixelated;
       object-fit: contain;
-    }
-
-    .skill-preview {
-      margin-bottom: 10px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px solid var(--ro-line);
-      font-size: var(--fs-xs);
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     .calc-bar {
@@ -630,7 +611,6 @@ export class TalentCalculatorPageComponent implements OnInit {
     seconds: getSecondJobs(first.id),
   }));
 
-  readonly hoveredSkill = signal<SkillDef | null>(null);
   readonly currentLocale = computed(() => this.i18n.locale());
 
   readonly selectedJob = computed<JobDef | undefined>(() =>
@@ -673,14 +653,12 @@ export class TalentCalculatorPageComponent implements OnInit {
         const job = (fragment || query.get('job') || '').toLowerCase();
         if (!Object.hasOwn(TALENT_JOB_META, job)) return;
         this.store.selectJob(job);
-        this.hoveredSkill.set(null);
       });
   }
 
   selectJob(jobId: string): void {
     if (!Object.hasOwn(TALENT_JOB_META, jobId)) return;
     this.store.selectJob(jobId);
-    this.hoveredSkill.set(null);
     if (typeof window !== 'undefined' && typeof history !== 'undefined') {
       try {
         history.replaceState(history.state, '', `#${jobId}`);

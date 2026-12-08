@@ -1,7 +1,7 @@
 @if (activeItems().length) {
   @let selected = activeItems()[0];
   <dialog #dialog class="drop-reveal" [attr.aria-label]="selected.name ?? (selected.nameKey | translate)"
-    [style.--q]="rarity(selected.quality)?.hex" (cancel)="dismiss($event)" (click)="dismiss()">
+    [style.--q]="rarity(selected.quality)?.hex" (cancel)="dismiss($event)" data-click-audio-exception="reveal-surface" (click)="dismiss()">
     @for (item of activeItems(); track item.id) {
       <div class="dr-inner" [attr.data-kind]="item.kind">
         <div class="dr-stage" aria-hidden="true">

@@ -30,6 +30,7 @@ import type {
   BattlePlayerStats,
   BattleSkillModDelta,
   BattleSkillSlotState,
+  BattleSkillTooltipStats,
   BattleSkillUpgradeEntry,
 } from './battle-state';
 import {
@@ -203,6 +204,46 @@ export function computeSkillCooldownMs(
   const totalHaste = stats.haste + eff.cdBonus + buffs.haste / 100 + buffs.adrenaline / 100;
   const cdSec = spec.cdBase * hasteFactor(totalHaste);
   return Math.max(120, Math.round(cdSec * 1000));
+}
+
+/** 原作 o4 使用與施放相同的冷卻、詠唱與有效技能修飾。 */
+export function skillTooltipStats(
+  slot: RuntimeSkillSlot,
+  skills: readonly RuntimeSkillSlot[],
+  stats: BattlePlayerStats,
+  derived: BattleDerivedPower,
+  buffs: ActiveBuffSnapshot,
+  easyMode: boolean,
+): BattleSkillTooltipStats | undefined {
+  const spec = getActiveSkillSpec(slot.id);
+  if (!spec) return undefined;
+  const { up } = sharedSkillUpgrades(slot, skills, derived);
+  const mods = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
+  const totalDamageFactor = stats.damageMult * mods.dmgFactor;
+  const reach = mods.reachFactor * stats.reachMult;
+  const castSeconds = castTimeSeconds(skillBaseCastTime(spec), spec.castKind, stats.dex, stats.castHaste);
+  return {
+    damagePerHit: Math.max(0, spec.dmgBase * totalDamageFactor),
+    damageBonus: totalDamageFactor - 1,
+    cooldownMs: computeSkillCooldownMs(slot, spec, stats, derived, buffs, easyMode, up),
+    baseCooldownMs: spec.cdBase * 1000,
+    castSeconds,
+    areaBonus: spec.aspects.includes('area') ? mods.areaFactor * stats.areaMult - 1 : 0,
+    reachBonus: spec.aspects.includes('reach')
+      ? spec.range ? (spec.range * reach + 30) / (spec.range + 30) - 1 : reach - 1
+      : 0,
+    countBonus: mods.countBonus + (spec.type === 'projectile' ? stats.extraProjectiles : 0),
+    targetsBonus: mods.targetsBonus,
+    pierceChance: mods.pierceBonus,
+    speedBonus: spec.aspects.includes('speed')
+      ? (1 + mods.speedBonus) * (spec.type === 'projectile' ? stats.projSpeedMult : 1) - 1
+      : 0,
+    durationBonus: mods.durationFactor - 1,
+    effects: (spec.effects ?? []).map((effect) => ({
+      key: effect.key,
+      value: getEffectVal(spec, effect.key, mods.effectRank, effect.base),
+    })),
+  };
 }
 
 /** 取得技能某個自定義效果值（如 endure 減傷、heal 治療量、provoke 易傷） */

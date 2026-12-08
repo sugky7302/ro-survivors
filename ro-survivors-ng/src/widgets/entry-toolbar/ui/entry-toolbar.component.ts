@@ -168,10 +168,12 @@ import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@share
       font-weight: 900;
       color: var(--ro-muted);
     }
-    .sp-lang-list li:hover,
-    .sp-lang-list li:focus {
+    .sp-lang-list li:hover:not([aria-selected='true']) {
       background: var(--ro-panel-2);
-      outline: none;
+    }
+
+    .sp-lang-list li:focus-visible {
+      outline-offset: -2px;
     }
     .sp-lang-list li[aria-selected='true'] {
       color: var(--ro-blue-3);
@@ -215,6 +217,7 @@ export class EntryToolbarComponent {
     }
   }
 
+  /** 在語言選項間移動焦點，並讓 Enter 與空白鍵走原本的點擊入口。 */
   protected onLangListKeydown(event: KeyboardEvent): void {
     const items = this.optionElements();
     if (!items.length) return;
@@ -232,8 +235,7 @@ export class EntryToolbarComponent {
       items[items.length - 1]?.focus();
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      const lang = items[activeIndex]?.dataset['lang'];
-      if (lang) void this.selectLocale(lang);
+      items[activeIndex]?.click();
     } else if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();

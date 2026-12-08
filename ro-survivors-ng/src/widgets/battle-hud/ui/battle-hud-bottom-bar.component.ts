@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output } from '@angular/core';
+import { getSkill, SkillTooltipDirective } from '@entities/skill';
 import { TranslatePipe } from '@shared/lib/i18n';
 import type {
   RunItemHudView,
@@ -10,14 +11,16 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
 /** 戰鬥底部技能列與局內道具列子元件（對齊原作 `#skillbar` 與 `#runitems`）。 */
 @Component({
   selector: 'battle-hud-bottom-bar',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, SkillTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud-bottom-bar.component.css',
   template: `
     <div id="skillbar" class="skillbar" data-testid="hud-skillbar">
       @for (skill of skills(); track skill.id) {
         <div class="skill-slot" [class.basic]="skill.isBasic" [class.passive]="skill.isPassive"
-          [class.ready]="isSkillReady(skill)" [title]="skill.nameKey | translate" [attr.data-testid]="'cd-' + skill.id">
+          [class.ready]="isSkillReady(skill)" tabindex="0" [attr.aria-label]="skill.nameKey | translate"
+          [roSkillTooltip]="skill.tooltip ?? { id: skill.id, nameKey: skill.nameKey, icon: skill.icon, level: skill.level }"
+          tooltipPlacement="above" [attr.data-testid]="'cd-' + skill.id">
           @if (skill.icon) {
             <img [src]="skill.icon" [alt]="skill.nameKey | translate" />
           } @else {
@@ -51,7 +54,10 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
             @switch (slot.state) {
               @case ('filled') {
                 <div class="run-slot" [class]="slot.qualityCls" [attr.data-item]="slot.slot"
-                  [attr.data-slot]="slot.slot" [title]="label">
+                  [attr.data-slot]="slot.slot" [title]="skillForItem(slot.itemId) ? null : label"
+                  [attr.tabindex]="skillForItem(slot.itemId) ? 0 : null"
+                  [roSkillTooltip]="skillForItem(slot.itemId) ? { id: slot.itemId!, icon: slot.icon, level: slot.level } : null"
+                  tooltipPlacement="above">
                   @if (slot.icon) { <img [src]="slot.icon" alt="" /> }
                   <span class="lvl">+{{ slot.level }}</span>
                 </div>
@@ -119,6 +125,11 @@ export class BattleHudBottomBarComponent {
   }
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** 判斷局內道具圖示是否代表已知技能，例如技能神威。 */
+  protected skillForItem(id: string | null): boolean {
+    return Boolean(id && getSkill(id));
+  }
 
   protected isSkillReady(skill: { isBasic?: boolean; cooldownMs: number }): boolean {
     return isCooldownReady(skill);

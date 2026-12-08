@@ -48,7 +48,7 @@
                     class="tree-icon"
                     [src]="url"
                     [alt]="start.name | translate"
-                    [attr.title]="start.name | translate"
+                    tabindex="0" [roSkillTooltip]="start.id"
                   />
                 }
                 <b>{{ start.name | translate }}</b>
@@ -63,7 +63,7 @@
                         class="tree-icon"
                         [src]="url"
                         [alt]="skill.name | translate"
-                        [attr.title]="skill.name | translate"
+                        tabindex="0" [roSkillTooltip]="skill.id"
                       />
                     }
                   }

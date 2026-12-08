@@ -65,7 +65,7 @@ app-profile-bar {
     box-shadow 0.12s,
     border-color 0.12s;
 }
-.slot:hover {
+.slot:hover:not(.selected) {
   border-color: var(--ro-blue-1);
   transform: translateY(-2px);
 }

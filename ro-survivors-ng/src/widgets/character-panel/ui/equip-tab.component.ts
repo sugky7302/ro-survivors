@@ -216,21 +216,21 @@ interface CardSlotVm {
                 </ul>
               }
               @if (cardSlots(eq); as slots) {
-                <div class="card-slots click" (click)="openSocketCards.emit(eq.uid)">
+                <button class="card-slots click" type="button" [attr.aria-label]="'Añadir cartas' | translate" (click)="openSocketCards.emit(eq.uid)">
                   @for (slot of slots; track $index) {
                     @if (slot.filled) {
-                      <div class="card-slot filled">
+                      <span class="card-slot filled">
                         @if (slot.imageUrl) {
                           <img [src]="slot.imageUrl" alt="" />
                         } @else {
                           ◆
                         }
-                      </div>
+                      </span>
                     } @else {
-                      <div class="card-slot">◇</div>
+                      <span class="card-slot">◇</span>
                     }
                   }
-                </div>
+                </button>
               }
               <div class="gear-actions">
                 @if (maxCardSlots(eq) > 0) {
@@ -309,7 +309,10 @@ interface CardSlotVm {
               [class.worn]="!!cand.holder"
               (mouseenter)="hoveredCandidateUid.set(cand.gear.uid)"
               (focus)="hoveredCandidateUid.set(cand.gear.uid)"
+              data-ui-click tabindex="0"
               (click)="onCandidateClick(cand)"
+              (keydown.enter)="activateCandidateFromKey($event)"
+              (keydown.space)="activateCandidateFromKey($event)"
             >
               <div class="ico">
                 @if (cand.iconUrl) {
@@ -584,7 +587,7 @@ interface CardSlotVm {
       gap: 4px;
     }
 
-    .card-slots.click { cursor: pointer; }
+    .card-slots.click { cursor: pointer; padding: 0; border: 0; background: none; font: inherit; }
 
     .card-slot {
       width: 22px;
@@ -934,6 +937,13 @@ export class EquipTabComponent {
     if (slot.gear) {
       this.unequipSlot.emit(slot.id);
     }
+  }
+
+  /** 從裝備列的鍵盤焦點觸發檢視。列內按鈕有各自的操作。 */
+  activateCandidateFromKey(event: Event): void {
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).click();
   }
 
   onCandidateClick(cand: CandidateGearVm): void {

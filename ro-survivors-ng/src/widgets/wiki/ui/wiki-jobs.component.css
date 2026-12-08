@@ -20,7 +20,7 @@
   background: linear-gradient(160deg,#fff,#e5edfb);
   transition: transform .12s,border-color .12s;
 }
-.wk-job:hover {
+.wk-job:hover:not(.sel) {
   border-color: var(--ro-blue-1);
   transform: translateY(-1px);
 }

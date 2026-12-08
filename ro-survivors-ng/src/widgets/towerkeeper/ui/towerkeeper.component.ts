@@ -7,7 +7,7 @@ import { readAccountStash } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, CharacterRepository } from '@entities/character';
 import { getEquipmentById, isTwoHandedWeapon } from '@entities/item';
 import { patchProgressValues, progressRevision } from '@entities/save-game';
-import { getJobSkillPool, getSkill, type SkillDef } from '@entities/skill';
+import { getJobSkillPool, getSkill, SkillTooltipDirective, type SkillDef } from '@entities/skill';
 import { getStageById } from '@entities/stage';
 import { getJobLineage, getTalentById } from '@entities/talent';
 import {
@@ -31,7 +31,7 @@ interface TowerTabCard {
 
 @Component({
   selector: 'towerkeeper',
-  imports: [DatePipe, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, TranslatePipe],
+  imports: [DatePipe, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, TranslatePipe, SkillTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './towerkeeper.component.html',
   styleUrl: './towerkeeper.component.css',

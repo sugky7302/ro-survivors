@@ -130,7 +130,7 @@ interface FestivalRevealSlot {
           <div
             class="fe-reveal"
             role="region"
-            (click)="dismissReveal()"
+            data-click-audio-exception="reveal-surface" (click)="dismissReveal()"
           >
             <div class="fe-slots" [class.multi]="revealSlots().length > 1">
               @for (slot of revealSlots(); track $index) {

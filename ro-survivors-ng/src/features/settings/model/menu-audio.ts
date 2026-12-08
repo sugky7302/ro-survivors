@@ -1,11 +1,11 @@
 import { DestroyRef, DOCUMENT, effect, inject, Injectable } from '@angular/core';
 import { PlayerPreferencesRepository } from '@entities/player-settings';
 import { GameAudio, type BgmId } from '@shared/lib/audio';
+import { shouldPlayClickTick } from './click-tick-rules';
 
 const UI_SOUND = 'assets/sounds/ef_coin.wav';
-const CLICK_TICK_TARGETS = 'button, .ro-btn, [role="tab"], input[type="checkbox"], input[type="radio"], select';
-const CLICK_TICK_EXCLUDED = '#touch-ui, #skillbar, [data-nosound]';
 
+/** 集中管理選單音樂和按鈕音效，並套用玩家的音量設定。 */
 @Injectable({ providedIn: 'root' })
 export class MenuAudio {
   private readonly audio = new GameAudio();
@@ -13,6 +13,7 @@ export class MenuAudio {
   private unlocked = false;
   private lastUiSound = 0;
 
+  /** 在點擊傳入元件前判斷音效，並隨應用程式銷毀解除監聽。 */
   constructor() {
     const document = inject(DOCUMENT);
     const repository = inject(PlayerPreferencesRepository);
@@ -35,10 +36,7 @@ export class MenuAudio {
     // The original plays a synthesized tick on every enabled button click (soul_linker `pD`/`fD`).
     document.addEventListener('click', (event) => {
       unlock();
-      const target = event.target;
-      const control = target instanceof Element ? target.closest(CLICK_TICK_TARGETS) : null;
-      if (!control || control.closest(CLICK_TICK_EXCLUDED) || (control as HTMLButtonElement).disabled) return;
-      this.audio.tick();
+      if (shouldPlayClickTick(event)) this.audio.tick();
     }, { ...options, capture: true });
     document.addEventListener('keydown', (event) => {
       unlock();

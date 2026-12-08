@@ -1,4 +1,5 @@
 /** 戰鬥 HUD 的 view 型別（本 widget 自行定義，不匯入 @pages）。 */
+import type { SkillTooltipData } from '@entities/skill';
 import type { TranslationArgs } from '@shared/lib/i18n';
 
 export interface SkillCooldownView {
@@ -15,6 +16,7 @@ export interface SkillCooldownView {
   readonly isPassive?: boolean;
   /** 技能等級（原作右下角 `.lvl`）。 */
   readonly level?: number;
+  readonly tooltip?: SkillTooltipData;
 }
 
 /** 角色腳下即時血條的螢幕投影（對齊原作 `placePlayerBar()`）。 */

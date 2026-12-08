@@ -68,7 +68,7 @@ ro-window {
   font-weight: 700;
   opacity: 0.75;
 }
-.inv-chip:hover:not(:disabled) {
+.inv-chip:hover:not(:disabled, .active) {
   color: var(--ro-blue-3);
   border-color: var(--ro-blue-1);
 }
@@ -76,7 +76,7 @@ ro-window {
   color: #fff;
   background: var(--ro-title);
   border-color: var(--ro-blue-2);
-  text-shadow: 1px 1px 0 #1d2d57;
+  text-shadow: none;
 }
 .inv-chip:disabled {
   opacity: 0.4;

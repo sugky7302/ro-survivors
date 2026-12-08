@@ -55,6 +55,7 @@ import { getActiveSkillSpec } from '../model/index';
         <div
           class="demo-track"
           [title]="'Ir a este momento' | translate"
+          data-ui-click
           (click)="onTrackClick($event)"
         >
           <i [style.width.%]="progressPct()"></i>

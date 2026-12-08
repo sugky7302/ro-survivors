@@ -134,7 +134,7 @@
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .pk-card { transition: transform .18s ease-out; }
-  .pk-card:hover { z-index: 1; transform: translateY(-8px) scale(1.04); }
+  .pk-card:hover:not(.focused) { z-index: 1; transform: translateY(-8px) scale(1.04); }
 }
 
 .pk-key, .pk-badge, .pk-mark { position: absolute; font-weight: 900; }

@@ -32,6 +32,7 @@ import { activeAchievementPerks } from '@entities/achievement';
 import { getJob, getStartSkill, type JobId } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
+import { getSkill, SKILL_TAG_LABEL_KEYS, type SkillTag, type SkillTooltipRow } from '@entities/skill';
 import { STATUS_LABEL_KEYS } from '@entities/status-effect';
 import {
   appendReplayInput,
@@ -53,7 +54,7 @@ import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, typ
 import { MenuAudio } from '@features/settings';
 import { GameAudio, type BgmId } from '@shared/lib/audio';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
-import { TranslatePipe, TranslateService, type Translator } from '@shared/lib/i18n';
+import { formatLocale, TranslatePipe, TranslateService, type Translator } from '@shared/lib/i18n';
 import { RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
@@ -114,7 +115,7 @@ import {
 import { DpsMeterComponent, buildDpsViewFromEntries, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
-import { FU } from '../model/upgrade-text';
+import { FU, zd } from '../model/upgrade-text';
 import type { BattlePhase, BattlePickerState } from '../model/index';
 
 const SIMULATION_HZ = 60;
@@ -157,6 +158,7 @@ export function bindBattleSceneTranslator(
         <button
           type="button"
           class="tc-btn tc-pause"
+          data-nosound="touch-ui"
           [attr.aria-label]="'Pausa' | translate"
           (click)="touchPause()"
         >
@@ -1244,7 +1246,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       jobLabel: getJob((player.promotionId ?? player.jobId) as JobId)?.name ?? player.jobId,
       banking: player.bankMode,
       bankCount: player.bankedLevels,
-      skills: player.skills.map((slot) => {
+      skills: player.skills.map<BattleHudView['skills'][number]>((slot) => {
         const spec = getActiveSkillSpec(slot.id);
         const icon = slot.isBasic
           ? this.basicAttackIcon(player)
@@ -1257,14 +1259,65 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           maxCooldownMs: slot.maxCooldownMs,
           isBasic: slot.isBasic,
           level: slot.level,
+          tooltip: {
+            id: slot.id, nameKey: spec?.name ?? slot.id, icon, level: slot.level, type: spec?.type,
+            tags: spec?.tags.filter((tag): tag is SkillTag => Object.hasOwn(SKILL_TAG_LABEL_KEYS, tag)),
+            rows: this.buildSkillTooltipRows(slot.id, player.stats.critChance, player.stats.doubleChance),
+            upgrades: slot.history.map((upgrade) => zd(
+              { ...upgrade, text: upgrade.effect }, 'projSpeed', '', (key) => this.translate.translate(key),
+            )),
+          },
         };
-      }),
+      }).concat(Object.entries(player.passives).map(([id, level]) => {
+        const skill = getSkill(id);
+        const icon = (skill && this.manifest && resolveManifestIconUrl(this.manifest, skill.icon)) || '';
+        return { id, nameKey: skill?.name ?? id, icon, level, isPassive: true, cooldownMs: 0, maxCooldownMs: 0 };
+      })),
       minimap: this.buildMinimapView(state),
       runItemSlotViews: runItemHud.slots,
       runItems: runItemHud.runItems,
       runItemSlots: runItemHud.runItemSlots,
       runItemMaxSlots: runItemHud.runItemMaxSlots,
     };
+  }
+
+  /** 依目前語系格式化戰鬥模擬器提供的技能數值。 */
+  private buildSkillTooltipRows(id: string, crit: number, doubleCast: number): SkillTooltipRow[] {
+    const info = this.simulator?.getSkillTooltipStats(id);
+    if (!info) return [];
+    const locale = formatLocale(this.translate.locale(), 'interface');
+    const format = (n: number, digits = 2) => n.toLocaleString(locale, { maximumFractionDigits: digits });
+    const percent = (value: number) => format(value * 100, 1) + '%';
+    const signedPct = (value: number) => (value >= 0 ? '+' : '−') + percent(Math.abs(value));
+    const seconds = (value: number) => format(value) + ' s';
+    const rows: SkillTooltipRow[] = [];
+    if (info.damagePerHit > 0) rows.push({ label: 'Daño por golpe', value: '~' + format(info.damagePerHit, 0) });
+    rows.push({ label: 'Daño total', value: signedPct(info.damageBonus) });
+    const cdReduction = info.baseCooldownMs > 0 ? info.cooldownMs / info.baseCooldownMs - 1 : 0;
+    rows.push({
+      label: 'Enfriamiento',
+      value: seconds(info.cooldownMs / 1000) + (cdReduction < -0.005 ? ' (' + signedPct(cdReduction) + ')' : ''),
+    });
+    if (info.castSeconds > 0) rows.push({ label: 'Casteo', value: seconds(info.castSeconds) });
+    if (info.countBonus > 0) rows.push({ label: 'Cantidad', value: '+' + format(info.countBonus, 0) });
+    if (info.targetsBonus > 0) rows.push({ label: 'Objetivos', value: this.translate.translate('{n} a la vez', { n: info.targetsBonus + 1 }) });
+    for (const [label, value] of [
+      ['Área', info.areaBonus], ['Alcance', info.reachBonus], ['Velocidad', info.speedBonus], ['Duración', info.durationBonus],
+    ] as const) {
+      if (Math.abs(value) > 0.005) rows.push({ label, value: signedPct(value) });
+    }
+    if (info.pierceChance > 0) rows.push({ label: 'Perforación', value: percent(info.pierceChance) });
+    const metadata = getSkill(id);
+    for (const effect of metadata?.effects ?? []) {
+      const current = info.effects.find(({ key }) => key === effect.key)?.value ?? effect.base;
+      const value = effect.fmt === 's' ? seconds(current) : effect.fmt === 'pct' ? percent(current) : format(current);
+      rows.push({ label: effect.label, value });
+    }
+    if (crit > 0) rows.push({ label: 'Crítico', value: percent(crit) });
+    if (doubleCast > 0 && metadata?.type !== 'buff' && metadata?.type !== 'orbit') {
+      rows.push({ label: 'Doble casteo', value: percent(doubleCast) });
+    }
+    return rows;
   }
 
   /** 原作 `dS.label()` / `uS()` / `iH()`：原野關卡顯示時段與天氣（如「早晨 · 晴朗」）。 */
@@ -1539,11 +1592,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return locale === 'es' || locale === 'pt-BR' ? ',' : '.';
   }
 
+  /** 將玩家選擇交給模擬器。塔內的手動選擇另保留供重播。 */
   protected choosePicker(index: number): void {
     if (!this.simulator) return;
-    // 使用者 2026-12-08：點卡片要有和按鈕相同的 UI tick 音效。
-    // 原作 3015a6d 的規則只排除 #skillbar、#touch-ui、[data-nosound]；升級選單是 #picker 的 .pk-card，不在其中。
-    this.battleSfx.tick();
     if (this.stageId === 'endless' && !this.activeReplay()) {
       this.recordPicks.push({ tick: this.recordTick, choiceIndex: index });
     }

@@ -78,7 +78,7 @@
             @for (slot of skillSlots(); track $index) {
               @if (slot; as skill) {
                 <button class="tk-slot on" type="button" [disabled]="fixedSkills().includes(skill.id)"
-                  [attr.aria-label]="skill.name | translate" [title]="skill.name | translate"
+                  [attr.aria-label]="skill.name | translate" [roSkillTooltip]="skill.id"
                   (click)="toggleSkill(skill.id)">
                   <img [src]="iconUrl(skill.icon)" alt="" />
                 </button>
@@ -95,7 +95,7 @@
               @let fixed = fixedSkills().includes(skill.id);
               @let selected = fixed || chosenSkills().includes(skill.id);
               <button type="button" class="tk-tile" [class.on]="selected" [disabled]="fixed || (!selected && slotCount() >= skillLimit)"
-                [attr.aria-pressed]="selected" [attr.data-skill]="skill.id" (click)="toggleSkill(skill.id)">
+                [attr.aria-pressed]="selected" [attr.data-skill]="skill.id" [roSkillTooltip]="skill.id" (click)="toggleSkill(skill.id)">
                 <img [src]="iconUrl(skill.icon)" alt="" />
                 <span><b>{{ skill.name | translate }}</b><small>{{ (fixed ? 'Por talento' : 'Activa') | translate }}</small></span>
                 @if (selected) { <span aria-hidden="true">{{ fixed ? '🔒' : '✓' }}</span> }
