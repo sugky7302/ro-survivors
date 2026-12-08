@@ -281,7 +281,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(events).toContainEqual({ type: 'sfx', sound: 'poring_die', volume: 0.3, limit: 3 });
   });
 
-  it('冰箭術每發固定使用 ef_icearrow1，落地後才播放原作的命中聲', () => {
+  it('冰箭術每發輪替 ef_icearrow1～3 且音量加大，落地後才播放命中聲', () => {
     const { sim } = startBattle('coldbolt', 1);
     addTarget(sim, 140);
     let launch: readonly BattleEvent[] = [];
@@ -289,8 +289,8 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
       launch = step(sim, 1);
       if (launch.some((event) => event.type === 'fx' && event.fx === 'fx_coldbolt')) break;
     }
-    const impact = { type: 'sfx', sound: expect.stringMatching(/^hit_fist[34]$/), volume: 0.3, limit: 4 };
-    const cast = { type: 'sfx', sound: 'ef_icearrow1', volume: 0.35, limit: 4 };
+    const impact = { type: 'sfx', sound: expect.stringMatching(/^hit_fist[34]$/), volume: 0.5, limit: 4 };
+    const cast = { type: 'sfx', sound: expect.stringMatching(/^ef_icearrow[123]$/), volume: 0.6, limit: 4 };
     expect(launch).toContainEqual(cast);
     expect(launch).not.toContainEqual(impact);
     const flight = step(sim, 17);
@@ -301,6 +301,8 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
       (event) => event.type === 'sfx' && event.sound.startsWith('ef_icearrow'),
     );
     expect(castSounds).toEqual([cast, cast]);
+    // 兩發使用不同的變體，代表有輪替而不是固定同一個音效。
+    expect(new Set(castSounds.map((event) => (event as { sound: string }).sound)).size).toBe(2);
   });
 
   it('火狩接觸敵人時才發出短促命中聲', () => {

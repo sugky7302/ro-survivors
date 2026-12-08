@@ -5,6 +5,16 @@ const SHORT_WIND_HITS = ['hit_fist1', 'hit_fist2'] as const;
 /** 原作 kt 的火箭出手聲。各發彈道各選一個變體。 */
 export const FIRE_BOLT_CAST_SOUNDS = ['ef_firearrow', 'ef_firearrow2', 'ef_firearrow3'] as const;
 
+/** 原作 Ye("coldbolt") 的冰箭出手聲。各發彈道各選一個變體。 */
+export const COLD_BOLT_CAST_SOUNDS = ['ef_icearrow1', 'ef_icearrow2', 'ef_icearrow3'] as const;
+
+/**
+ * 冰箭術出手與命中的增益。原作素材音量偏小，依使用者要求調高到
+ * 和火箭術、雷暴術一樣容易聽見。
+ */
+export const COLD_BOLT_CAST_VOLUME = 0.6;
+const COLD_BOLT_HIT_VOLUME = 0.5;
+
 /** 原作 x8 的聖靈頭部飛行時間。只用於命中演出。 */
 export const SOUL_STRIKE_FLIGHT_MS = 250;
 
@@ -100,5 +110,6 @@ export function battleSkillHitSound(
   const sounds = explicit ?? HIT_SOUNDS[skillId] ?? infused ?? hindsight ?? abraLightning;
   if (!sounds) return undefined;
   if (typeof sounds === 'string') return { sound: sounds, volume: 0.3, limit: 3 };
-  return { sound: sounds[variant % sounds.length]!, volume: 0.3, limit: 4 };
+  const volume = skillId === 'coldbolt' ? COLD_BOLT_HIT_VOLUME : 0.3;
+  return { sound: sounds[variant % sounds.length]!, volume, limit: 4 };
 }

@@ -29,7 +29,13 @@ import {
   hasteFactor,
   integerAspectGain,
 } from './battle-constants';
-import { ELEMENT_BOLT_FLIGHT_MS, FIRE_BOLT_CAST_SOUNDS, thunderstormImpactSound } from './battle-skill-audio';
+import {
+  COLD_BOLT_CAST_SOUNDS,
+  COLD_BOLT_CAST_VOLUME,
+  ELEMENT_BOLT_FLIGHT_MS,
+  FIRE_BOLT_CAST_SOUNDS,
+  thunderstormImpactSound,
+} from './battle-skill-audio';
 import type {
   BattleCastVisual,
   BattlePlayerStats,
@@ -2397,8 +2403,9 @@ export function executeActiveSkill(
             const variant = (castIndex + i) % FIRE_BOLT_CAST_SOUNDS.length;
             host.emitSfx(FIRE_BOLT_CAST_SOUNDS[variant]!, 0.35, 4);
           } else if (coldBolt) {
-            // 依使用者指定，每發使用同一個冰箭術出手音效。
-            host.emitSfx('ef_icearrow1', 0.35, 4);
+            // 照原作每發輪替三種冰箭出手聲，不消耗戰鬥亂數。
+            const variant = (castIndex + i) % COLD_BOLT_CAST_SOUNDS.length;
+            host.emitSfx(COLD_BOLT_CAST_SOUNDS[variant]!, COLD_BOLT_CAST_VOLUME, 4);
           }
           if (lightningBolt) {
             host.scheduleAction(ELEMENT_BOLT_FLIGHT_MS, () => {
