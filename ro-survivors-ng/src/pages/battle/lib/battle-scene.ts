@@ -39,6 +39,7 @@ import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite
 import { BattleHitFeedback, criticalNumberScale, isDirectMonsterHit, type MonsterImpactPose } from './battle-hit-feedback';
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
 import { BattleCastBars } from './battle-cast-bars';
+import { BattleCastVisuals } from './battle-cast-visuals';
 import { BossWarningMaterial } from './boss-warning-material';
 import { createRodProjectileTexture } from './rod-projectile';
 import { BattleCosmeticPhysics, cosmeticDeaths, nearbyDropSource, type CosmeticDeath } from './battle-cosmetic-physics';
@@ -406,6 +407,7 @@ export class BattleScene {
   private readonly pendingCorpses = new Map<number, { death: CosmeticDeath; player: { x: number; y: number } }>();
   private readonly mageVisuals: MageSkillVisuals;
   private readonly castBars: BattleCastBars;
+  private readonly castVisuals: BattleCastVisuals;
   private rodTexture?: THREE.DataTexture;
   private readonly mapTorches?: MapTorchVisuals;
   private readonly effects = new Map<EffectMesh, EffectStyle>();
@@ -464,6 +466,7 @@ export class BattleScene {
   private disposed = false;
   private inkVignette?: HTMLDivElement;
 
+  /** 建立戰鬥的世界與繪製資源。地圖可透過 ready 等待。 */
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly manifest: AssetManifest,
@@ -479,6 +482,7 @@ export class BattleScene {
     this.world.sceneRef.add(this.fxLayer);
     this.hitSparks = new BattleHitSparks(this.world.sceneRef);
     this.castBars = new BattleCastBars(this.world.sceneRef);
+    this.castVisuals = new BattleCastVisuals(this.world.sceneRef, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0);
     this.mageVisuals = new MageSkillVisuals(
       this.fxLayer, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0, this.world.cameraRef,
     );
@@ -654,6 +658,8 @@ export class BattleScene {
     this.renderMonsters(visibleState, now, timestamp, reducedMotion);
     this.renderProjectiles(visibleState);
     const skillVisualDt = visibleState.phase === 'running' ? dtSec * 1000 : 0;
+    if (cinematicPlayer || player.dead) this.castVisuals.clear();
+    else this.castVisuals.render(player.skills ?? [], player.x, player.y, skillVisualDt, this.fxOpacity);
     this.mapTorches?.render(this.terrain?.firePoints ?? [], player, this.world.cameraRef, skillVisualDt, this.fxOpacity);
     this.mageVisuals.syncWalls(visibleState.zones, skillVisualDt, this.fxOpacity);
     this.renderZones(visibleState);
@@ -859,12 +865,14 @@ export class BattleScene {
     cam.updateMatrixWorld();
   }
 
+  /** 回收場景網格與貼圖，允許呼叫端重複清理。 */
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
     this.castleView?.dispose();
     this.mageVisuals.dispose();
     this.castBars.dispose();
+    this.castVisuals.dispose();
     this.rodTexture?.dispose();
     this.mapTorches?.dispose();
     this.hitFeedback.clear();
@@ -1703,6 +1711,7 @@ export class BattleScene {
     mesh.position.set(x, (this.terrain?.heightAt(x, y) ?? 0) + lift, y);
   }
 
+  /** 消費當幀戰鬥事件，建立各自獨立計時的演出。 */
   private renderEvents(events: readonly BattleEvent[], state: BattleState, timestamp: number): void {
     for (const event of events) {
       if (event.type === 'damage' || event.type === 'heal') {
@@ -1710,6 +1719,9 @@ export class BattleScene {
         this.spawnDamageNumber(event.x, event.y, event.amount, damageNumberColor(event),
           event.type === 'damage' && event.crit ? timestamp : undefined);
       } else if (event.type === 'fx') {
+        if (event.fx === 'fx_arrow_rain_circle' && event.durationMs) {
+          this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);
+        }
         this.mageVisuals.add(event, state.player);
         if (event.sprite) {
           void this.spawnRangedSprite(event.sprite, event.x, event.y).catch(() => undefined);

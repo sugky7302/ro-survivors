@@ -193,6 +193,8 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     addTarget(sim, 140);
     step(sim, 16);
     const castTime = castTimeSeconds(2, 'area', stats.dex, stats.castHaste);
+    const castArea = sim.getState().player.skills.find((slot) => slot.id === id)?.castVisual?.area;
+    expect(castArea).toMatchObject({ x: SPAWN + 140, y: SPAWN });
     expect(sim.getState().player.skills.find((slot) => slot.id === id)?.cooldownMs).toBe(0);
     step(sim, Math.ceil(Math.round(castTime * 1000) / STEP_MS) - 1);
     expect(sim.getState().zones.find((zone) => zone.skillId === id)).toBeUndefined();
@@ -201,6 +203,9 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const zones = sim.getState().zones.filter((zone) => zone.skillId === id);
     expect(zones).toHaveLength(skillLevelValue(id, 'cells', 1)!);
     expect(zones.every((zone) => zone.x === SPAWN + 140)).toBe(true);
+    const coverage = Math.max(...zones.map((z) => Math.hypot(z.x - castArea!.x, z.y - castArea!.y) + z.radius));
+    expect(castArea?.radius).toBeCloseTo(coverage);
+    expect(sim.getState().player.skills.find((slot) => slot.id === id)?.castVisual).toBeUndefined();
     expect(new Set(zones.map((zone) => zone.y)).size).toBe(zones.length);
     expect(zones.map((zone) => zone.maxTtlMs)).toEqual(
       zones.map(() => Math.round(skillLevelValue(id, 'duration', 1)! * 1000)),
@@ -226,18 +231,38 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config)));
   });
 
+  it.each([-1, 1])('雷爆術最遠落雷與怪物碰撞半徑的邊界偏移 %i', (edgeOffset) => {
+    const id = 'thunderstorm';
+    const { sim, config } = startBattle(id, 1);
+    sim.init({ ...config, rng: () => 0.999999 });
+    addTarget(sim, 140);
+    step(sim, 16);
+    const { player, monsters } = sim.getState();
+    const skill = player.skills.find((slot) => slot.id === id);
+    const castArea = skill?.castVisual?.area;
+    const reach = (skillLevelValue(id, 'area', 1)! + ACTIVE_SKILL_SPECS[id]!.radius!) * player.stats.areaMult;
+    expect(castArea).toEqual({ x: SPAWN + 140, y: SPAWN, radius: reach });
+    // 戰鬥判定比較落點與怪物圓形碰撞體；各次驗證只放一隻邊界怪物，避免怪物互推。
+    const edgeX = SPAWN + 140 + reach + monsters[0]!.radius + edgeOffset;
+    addTarget(sim, edgeX - SPAWN);
+    const hitEdge = step(sim, 100).some((e) => e.type === 'damage' && e.skillId === id && e.x === edgeX);
+    expect(hitEdge).toBe(edgeOffset < 0);
+  });
+
   it.each([1, 8])('Arrow Rain 第 %i 階維持第 1 級散布範圍、脈衝數與命中半徑', (rank) => {
     const id = 'arrow_rain';
     const { sim, stats } = startBattle(id, rank);
     const distance = 180;
     addTarget(sim, distance);
-    const pulses = step(sim, 120).flatMap((event) =>
-      event.type === 'fx' && event.fx === 'fx_arrow_rain' ? [event] : [],
-    );
+    const events = step(sim, 120);
+    const pulses = events.flatMap((event) => event.type === 'fx' && event.fx === 'fx_arrow_rain' ? [event] : []);
     expect(pulses).toHaveLength(skillLevelValue(id, 'ticks', 1)!);
     const spread = skillLevelValue(id, 'area', 1)! * stats.areaMult;
     expect(pulses[0]?.x).toBeCloseTo(SPAWN + distance - Math.sqrt(roll()) * spread);
     expect(pulses[0]?.radius).toBeCloseTo(ACTIVE_SKILL_SPECS[id]!.radius! * stats.areaMult);
+    expect(events).toContainEqual(expect.objectContaining({
+      type: 'fx', fx: 'fx_arrow_rain_circle', durationMs: 1950, radius: expect.closeTo(spread + pulses[0]!.radius),
+    }));
   });
 
   it.each([1, 8])('Shuriken 第 %i 階維持第 1 級投射物數與穿透數', (rank) => {

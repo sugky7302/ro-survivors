@@ -145,6 +145,13 @@ export interface BattleSkillTooltipStats {
   readonly effects: readonly { key: string; value: number }[];
 }
 
+/** 詠唱的屬性光柱及落點提示，僅供場景呈現。 */
+export interface BattleCastVisual {
+  readonly element: string;
+  /** 半徑涵蓋技能的全部地面判定區域，包括隨機散布或多格落點。 */
+  readonly area?: { readonly x: number; readonly y: number; readonly radius: number };
+}
+
 /** 玩家已習得主動／普攻技能執行狀態 */
 export interface BattleSkillSlotState {
   readonly id: string;
@@ -155,6 +162,7 @@ export interface BattleSkillSlotState {
   /** 詠唱期間供畫面讀取的計時。 */
   readonly castingMs?: number;
   readonly castingTotalMs?: number;
+  readonly castVisual?: BattleCastVisual;
   readonly mods: BattleSkillModDelta;
   readonly history: readonly BattleSkillUpgradeEntry[];
 }

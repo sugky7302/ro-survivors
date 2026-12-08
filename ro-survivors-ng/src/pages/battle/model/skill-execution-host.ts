@@ -1,4 +1,4 @@
-import type { BattleBossArea, BattleBossAreaFx, BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry } from './battle-state';
+import type { BattleBossArea, BattleBossAreaFx, BattleCastVisual, BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry } from './battle-state';
 import type { ActiveBuffSnapshot } from './damage-pipeline';
 import type { SkillHitFlags } from './data/skill-specs.data';
 import type { BattleDerivedPower } from './player-init';
@@ -13,6 +13,7 @@ export interface RuntimeSkillSlot {
   maxCooldownMs: number;
   castingMs: number;
   castingTotalMs: number;
+  castVisual?: BattleCastVisual;
   echoDelayMs: number;
   echoAimX: number;
   echoAimY: number;

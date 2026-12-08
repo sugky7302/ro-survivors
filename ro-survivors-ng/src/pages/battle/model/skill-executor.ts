@@ -27,6 +27,7 @@ import {
   integerAspectGain,
 } from './battle-constants';
 import type {
+  BattleCastVisual,
   BattlePlayerStats,
   BattleSkillModDelta,
   BattleSkillSlotState,
@@ -101,7 +102,9 @@ export function toPublicSkillSlot(slot: RuntimeSkillSlot): BattleSkillSlotState 
     level: slot.level,
     cooldownMs: Math.max(0, Math.round(slot.cooldownMs)),
     maxCooldownMs: Math.max(1, Math.round(slot.maxCooldownMs)),
-    ...(slot.castingMs > 0 ? { castingMs: slot.castingMs, castingTotalMs: slot.castingTotalMs } : {}),
+    ...(slot.castingMs > 0 ? {
+      castingMs: slot.castingMs, castingTotalMs: slot.castingTotalMs, ...slot.castVisual && { castVisual: slot.castVisual },
+    } : {}),
     mods: { ...slot.mods },
     history: [...slot.history],
   };
@@ -530,7 +533,7 @@ function executeDedicatedSkill(
         (1 + host.stats.int * 0.04) *
         eff.dmgFactor *
         0.5;
-      const r = (spec.radius ?? 140) * host.stats.areaMult * eff.areaFactor;
+      const r = scaledSkillArea(spec.radius ?? 140, host, eff.areaFactor);
       const near = host.findEnemiesInRadius(host.playerX, host.playerY, r);
       const hasFountain = ie('fountain') > 0;
       if (host.playerHp >= host.playerMaxHp && near.length === 0 && !hasFountain) return false;
@@ -913,7 +916,7 @@ function executeDedicatedSkill(
     }
 
     case 'grand_cross': {
-      const radius = (spec.radius ?? 160) * host.stats.areaMult * eff.areaFactor;
+      const radius = scaledSkillArea(spec.radius ?? 160, host, eff.areaFactor);
       const enemies = host.findEnemiesInRadius(host.playerX, host.playerY, radius);
       if (enemies.length === 0) return false;
       const hpCostPct = Math.max(0, 0.15 - ie('gcCost'));
@@ -941,7 +944,7 @@ function executeDedicatedSkill(
 
     case 'volcano': {
       if (!host.findNearestEnemy(300)) return false;
-      const radius = 140 * host.stats.areaMult * eff.areaFactor;
+      const radius = scaledSkillArea(140, host, eff.areaFactor);
       const dur = durMs(8);
       host.applyBuff('damage', 0.15 + ie('volcanoBuff'), dur);
       host.spawnZone({
@@ -963,7 +966,7 @@ function executeDedicatedSkill(
 
     case 'deluge': {
       if (!host.findNearestEnemy(300)) return false;
-      const radius = 140 * host.stats.areaMult * eff.areaFactor;
+      const radius = scaledSkillArea(140, host, eff.areaFactor);
       const dur = durMs(8);
       const healTick = Math.max(4, Math.round(host.playerMaxHp * (0.01 + ie('delugeHeal') / 2)));
       host.spawnZone({
@@ -1611,7 +1614,7 @@ function executeDedicatedSkill(
     }
 
     case 'signum_crucis': {
-      const radius = (spec.radius ?? 140) * host.stats.areaMult * eff.areaFactor;
+      const radius = scaledSkillArea(spec.radius ?? 140, host, eff.areaFactor);
       const dur = Math.round(durMs(spec.duration ?? 6) * groundDurFactor);
       const fervorCharges = ie('fervorCharges');
       if (fervorCharges > 0) host.applyBuff('fervor', 1, 10000, Math.round(fervorCharges));
@@ -1644,7 +1647,7 @@ function executeDedicatedSkill(
     case 'aqua_benedicta': {
       const target = host.findNearestEnemy(360);
       if (!target) return false;
-      const radius = (spec.radius ?? 110) * host.stats.areaMult * eff.areaFactor;
+      const radius = scaledSkillArea(spec.radius ?? 110, host, eff.areaFactor);
       const dur = Math.round(durMs(spec.duration ?? 6) * groundDurFactor);
       const aquaHeal = Math.max(4, Math.round(host.playerMaxHp * 0.02 * (1 + ie('aquaHeal'))));
       const judgeMult = ie('divineJudgement') > 0 ? 1.5 : 1;
@@ -1791,6 +1794,97 @@ function skillZoneCenter(
       return { x: target.x + Math.cos(angle) * distance, y: target.y + Math.sin(angle) * distance };
     }
   }
+}
+
+/** 放大技能基礎範圍，供區域判定與詠唱提示共同使用。 */
+function scaledSkillArea(baseRadius: number, host: SkillExecutionHost, areaFactor: number): number {
+  return baseRadius * host.stats.areaMult * areaFactor;
+}
+
+/** 取得持續區域的中心與各格範圍。目標選取沿用技能釋放規則。 */
+function planSkillZone(spec: ActiveSkillSpec, host: SkillExecutionHost, eff: ReturnType<typeof computeEffectiveSkillMod>) {
+  const range = skillLevelValue(spec.id, 'range', 1) ?? spec.range ?? 340;
+  const target = host.findNearestEnemy(range * eff.reachFactor);
+  if (!target) return null;
+  const baseRadius = skillLevelValue(spec.id, 'radius', 1) ?? spec.radius ?? 95;
+  const count = skillLevelValue(spec.id, 'count', 1) ?? spec.count ?? 1;
+  const cells = skillLevelValue(spec.id, 'cells', 1);
+  const radius = scaledSkillArea(baseRadius, host, eff.areaFactor);
+  const zoneCount = Math.max(1, cells === undefined ? Math.min(4, count + eff.countBonus) : cells + eff.countBonus);
+  return { target, radius, zoneCount };
+}
+
+/** 取得範圍攻擊的中心、單次命中半徑及隨機散布上限。 */
+function planSkillArea(spec: ActiveSkillSpec, host: SkillExecutionHost, eff: ReturnType<typeof computeEffectiveSkillMod>, deityRank: number) {
+  const referenceRange = skillLevelValue(spec.id, 'range', 1);
+  const range = referenceRange ?? spec.range;
+  const radius = skillLevelValue(spec.id, 'radius', 1) ?? spec.radius;
+  const splash = skillLevelValue(spec.id, 'splash', 1);
+  const area = skillLevelValue(spec.id, 'area', 1);
+  let baseRadius = splash ?? referenceRange ?? radius ?? 145;
+  if (spec.id === 'sword_dance' && queryTalentExt(host.derived, 'danceReach') > 0) {
+    baseRadius = Math.max(baseRadius, 145 * host.stats.reachMult);
+  }
+  const areaFactor = host.stats.areaMult * eff.areaFactor;
+  const greaterFan = spec.id === 'fan_of_knives' && deityRank > 0;
+  const waveBaseRadius = referenceRange === undefined
+    ? baseRadius * areaFactor * (greaterFan ? 1.35 : 1)
+    : baseRadius * host.stats.reachMult * eff.reachFactor;
+  const ranged = splash !== undefined || spec.tags.includes('ranged_strike') || spec.tags.includes('ground');
+  let x = host.playerX;
+  let y = host.playerY;
+  if (ranged) {
+    const reach = (range ?? 360) * eff.reachFactor;
+    const target = host.findNearestEnemy(reach * (spec.tags.includes('melee') ? host.stats.reachMult : 1));
+    if (!target) return null;
+    x = target.x;
+    y = target.y;
+  } else if (SKILL_REGISTRY[spec.id]?.needEnemies !== false
+    && host.findEnemiesInRadius(x, y, waveBaseRadius + 30).length === 0) {
+    return null;
+  }
+  const ticks = skillLevelValue(spec.id, 'ticks', 1) ?? spec.ticks;
+  const hits = Math.max(1, (ticks ?? 1) + (ticks === undefined ? 0 : eff.countBonus));
+  const scatterRadius = area === undefined ? undefined : area * areaFactor;
+  return { x, y, hits, waveBaseRadius, scatterRadius, area, areaFactor, greaterFan };
+}
+
+/** 取得詠唱時若在本步釋放可覆蓋的地面範圍，不執行任何戰鬥動作。 */
+function readCastingArea(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost): BattleCastVisual['area'] {
+  if (spec.type !== 'aoe' && spec.type !== 'zone' && spec.type !== 'control') return undefined;
+  const effective = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, host.sharedSkillUpgrades?.(slot)?.up);
+  const eff = usesMarketCry(slot, spec) && (host.readBuff?.('marketCry') ?? 0) > 0
+    ? { ...effective, countBonus: effective.countBonus + 1 } : effective;
+  const self = { x: host.playerX, y: host.playerY };
+  switch (spec.id) {
+    case 'grand_cross': return { ...self, radius: scaledSkillArea(spec.radius ?? 160, host, eff.areaFactor) };
+    case 'volcano':
+    case 'deluge': return { ...self, radius: scaledSkillArea(140, host, eff.areaFactor) };
+    case 'signum_crucis': return { ...self, radius: scaledSkillArea(spec.radius ?? 140, host, eff.areaFactor) };
+    case 'aqua_benedicta': {
+      const target = host.findNearestEnemy(360);
+      return target ? { x: target.x, y: target.y, radius: scaledSkillArea(spec.radius ?? 110, host, eff.areaFactor) } : undefined;
+    }
+  }
+  if (spec.type === 'zone') {
+    const zone = planSkillZone(spec, host, eff);
+    if (!zone) return undefined;
+    const { target, radius, zoneCount } = zone;
+    let coverage = radius;
+    for (let i = 0; i < zoneCount; i++) {
+      const point = skillZoneCenter(spec.id, host, target, radius, zoneCount, i);
+      coverage = Math.max(coverage, Math.hypot(point.x - target.x, point.y - target.y) + radius);
+    }
+    return { x: target.x, y: target.y, radius: coverage };
+  }
+  if (spec.type === 'control') {
+    const radius = skillLevelValue(spec.id, 'radius', 1) ?? spec.radius ?? 200;
+    return { ...self, radius: scaledSkillArea(radius, host, eff.areaFactor) };
+  }
+  const area = planSkillArea(spec, host, eff, host.deityRank?.(spec.id) ?? 0);
+  if (!area) return undefined;
+  return { x: area.x, y: area.y,
+    radius: area.waveBaseRadius * (1 + Math.max(0, spec.grow ?? 0) * (area.hits - 1)) + (area.scatterRadius ?? 0) };
 }
 
 /** 原作 kt.fire 以局內 rank 計算連擊。一般技能規格固定取第 1 級。 */
@@ -1983,40 +2077,19 @@ export function executeActiveSkill(
     }
 
     case 'aoe': {
-      const splash = baseValue('splash');
-      const area = baseValue('area');
       const volleys = baseValue('volleys');
       if (volleys !== undefined) {
         const pulses = Math.max(1, volleys + eff.countBonus);
         return executeArrowShower(slot, spec, host, rawDamage, hitFlags, pulses, host.stats.areaMult * eff.areaFactor);
       }
-      let baseRadius = splash ?? referenceRange ?? radius ?? 145;
-      if (spec.id === 'sword_dance' && queryTalentExt(host.derived, 'danceReach') > 0) {
-        baseRadius = Math.max(baseRadius, 145 * host.stats.reachMult);
+      const plan = planSkillArea(spec, host, eff, deityRank);
+      if (!plan) return false;
+      const { x: centerX, y: centerY, waveBaseRadius, hits, scatterRadius, area, areaFactor, greaterFan } = plan;
+      const scatterInterval = scatterRadius !== undefined ? spec.tick : undefined;
+      if (spec.id === 'arrow_rain') {
+        // 原作 Z7 在箭雨開始時標記散布區，並於 1.95 秒後移除。
+        host.emitFx(centerX, centerY, waveBaseRadius + (scatterRadius ?? 0), 'fx_arrow_rain_circle', 1950);
       }
-      const areaFactor = host.stats.areaMult * eff.areaFactor;
-      const greaterFan = spec.id === 'fan_of_knives' && deityRank > 0;
-      const waveBaseRadius = referenceRange === undefined
-        ? baseRadius * areaFactor * (greaterFan ? 1.35 : 1)
-        : baseRadius * host.stats.reachMult * eff.reachFactor;
-      const isRangedAoe = splash !== undefined || spec.tags.includes('ranged_strike') || spec.tags.includes('ground');
-      let centerX = host.playerX;
-      let centerY = host.playerY;
-
-      if (isRangedAoe) {
-        const reach = (range ?? 360) * eff.reachFactor;
-        const target = host.findNearestEnemy(reach * (spec.tags.includes('melee') ? host.stats.reachMult : 1));
-        if (!target) return false;
-        centerX = target.x;
-        centerY = target.y;
-      } else if (reg?.needEnemies !== false && host.findEnemiesInRadius(centerX, centerY, waveBaseRadius + 30).length === 0) {
-        return false;
-      }
-
-      const ticks = baseValue('ticks') ?? spec.ticks;
-      const bonusPulses = ticks === undefined ? 0 : eff.countBonus;
-      const hits = Math.max(1, (ticks ?? 1) + bonusPulses);
-      const scatterInterval = area !== undefined ? spec.tick : undefined;
       if (spec.id === 'thunderstorm') {
         // soul_linker Cn 的 fxStart，在整組雷暴開始時播放一次 STR。
         host.emitFx(centerX, centerY, waveBaseRadius, 'fx_thunderstorm', 1000);
@@ -2120,7 +2193,7 @@ export function executeActiveSkill(
     }
 
     case 'control': {
-      const controlRadius = (radius ?? 200) * host.stats.areaMult * eff.areaFactor;
+      const controlRadius = scaledSkillArea(radius ?? 200, host, eff.areaFactor);
       const targets = host.findEnemiesInRadius(host.playerX, host.playerY, controlRadius);
       if (targets.length === 0) return false;
 
@@ -2274,17 +2347,11 @@ export function executeActiveSkill(
     }
 
     case 'zone': {
-      const reach = (range ?? 340) * eff.reachFactor;
-      const target = host.findNearestEnemy(reach);
-      if (!target) return false;
-
-      const zoneRadius = (radius ?? 95) * host.stats.areaMult * eff.areaFactor;
+      const zone = planSkillZone(spec, host, eff);
+      if (!zone) return false;
+      const { target, radius: zoneRadius, zoneCount } = zone;
       const durationMs = Math.round((duration ?? 6) * 1000 * eff.durationFactor);
       const tickMs = Math.max(200, Math.round((spec.tick ?? 0.5) * 1000));
-      const cells = baseValue('cells');
-      const zoneCount = Math.max(1, cells === undefined
-        ? Math.min(4, (count ?? 1) + eff.countBonus)
-        : cells + eff.countBonus);
       const zoneFlags = mergeSkillHitFlags(hitFlags, reg?.zoneSlow ? { slow: 0.25, slowTime: 1 } : undefined);
 
       for (let i = 0; i < zoneCount; i++) {
@@ -2408,7 +2475,10 @@ export function tickSkillSlot(
     if (slot.castingMs <= 0) {
       slot.castingMs = 0;
       slot.castingTotalMs = 0;
+      slot.castVisual = undefined;
       releaseSkill(slot, spec, host);
+    } else {
+      slot.castVisual = { element: spec.element, area: readCastingArea(slot, spec, host) };
     }
     return;
   }
@@ -2426,6 +2496,7 @@ export function tickSkillSlot(
     }
     slot.castingTotalMs = Math.round(castSec * 1000);
     slot.castingMs = slot.castingTotalMs;
+    slot.castVisual = { element: spec.element, area: readCastingArea(slot, spec, host) };
     return;
   }
 
