@@ -33,8 +33,37 @@
   top: 12px;
   width: 310px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
 }
+
+.basic-info-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* 使用者 2026-12-08：角色資訊視窗的小按鈕（血量／經驗面板正下方，標示快捷鍵 C）。 */
+.hud-stats-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid var(--ro-border);
+  border-radius: 999px;
+  background: var(--hud-panel);
+  box-shadow: var(--hud-shadow);
+  color: var(--ro-blue-3);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.hud-stats-btn:hover { background: #fff; }
+.hud-stats-btn kbd { padding: 0 4px; border: 1px solid var(--ro-line); border-radius: 5px; background: #fff; font: inherit; font-size: 9px; }
 
 .hud-portrait {
   position: relative;

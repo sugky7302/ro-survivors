@@ -97,6 +97,9 @@ import { nextBattleSpeed, readCompactDrops, runBattleSteps, writeCompactDrops, t
 import { BattleShortcutsComponent } from './battle-shortcuts.component';
 import { DemoBarComponent } from './demo-bar.component';
 import { LevelUpPickerComponent, type PickerView } from '@widgets/level-up-picker';
+import {
+  BattleStatWindowComponent, type BattleStatRowView, type BattleStatWindowView,
+} from '@widgets/battle-stat-window';
 import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
 import {
   DropRevealComponent,
@@ -143,6 +146,8 @@ interface BattleShortcutView {
 }
 /** HUD 更新間隔（ms）。原作每幀比對後更新 DOM；這裡以 10 Hz 節流 signals。 */
 const HUD_INTERVAL_MS = 100;
+/** 角色資訊視窗開啟時重算分項的間隔（毫秒）。 */
+const STAT_VIEW_INTERVAL_MS = 500;
 /** DPS 面板更新間隔（ms），原作 `fR=500`。 */
 const DPS_INTERVAL_MS = 500;
 /** DPS 面板開關的本機鍵，原作 `px="ro-survivors.dps-open"`。 */
@@ -167,7 +172,7 @@ export function bindBattleSceneTranslator(
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
 @Component({
   selector: 'app-battle',
-  imports: [LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe],
+  imports: [LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleStatWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="battle-root">
@@ -189,13 +194,17 @@ export function bindBattleSceneTranslator(
           </svg>
         </button>
       }
-      <battle-hud #hud class="battle-hud" [class.dps-open]="showDps()" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" (toggleDps)="toggleDps()">
+      <battle-hud #hud class="battle-hud" [class.dps-open]="showDps()" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" (toggleDps)="toggleDps()" (toggleStats)="toggleStatsWindow()">
         @if (sceneVisible() && shortcutView(); as shortcuts) {
           <battle-shortcuts battleHudControls [speed]="shortcuts.speed" [toggles]="shortcutToggles()"
             [disabled]="shortcuts.dead" (speedChanged)="cycleBattleSpeed()" (toggled)="toggleBattleShortcut($event)" />
         }
         @if (showDps()) {
           <dps-meter battleHudDps class="dps-meter" [view]="dpsView()" />
+        }
+        <!-- 使用者 2026-12-08：角色資訊視窗（左上角血量面板下方的小按鈕或快捷鍵 C 開關）。 -->
+        @if (statView(); as stats) {
+          <battle-stat-window battleHudStats class="battle-stats-panel" [view]="stats" (close)="closeStatsWindow()" />
         }
       </battle-hud>
       <div class="battle-announcements">
@@ -411,6 +420,14 @@ export function bindBattleSceneTranslator(
       .eh-announce { text-align: center; color: #ffe08a; font-weight: 700; }
       .endless-combo { position: absolute; top: 120px; right: 16px; z-index: 30; padding: 6px 12px; border-radius: 10px; background: rgba(48, 20, 48, 0.85); border: 1px solid #ff9ed2; color: #fff; display: flex; align-items: baseline; gap: 6px; }
       .endless-combo b { font-size: 20px; }
+    /* 使用者 2026-12-08：角色資訊視窗固定在左上角血量／經驗面板下方，不遮住其他必要 HUD。 */
+    .battle-stats-panel {
+      position: absolute;
+      left: 12px;
+      top: 120px;
+      z-index: 3;
+      pointer-events: auto;
+    }
     `,
   ],
 })
@@ -503,6 +520,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private mouseFollowAccum = 0;
   private readonly mouseCleanups: Array<() => void> = [];
   private lastHudAt = 0;
+  private lastStatViewAt = 0;
   private hordeAnnouncementTimer?: ReturnType<typeof setTimeout>;
   private chestCostNoticeTimer?: ReturnType<typeof setTimeout>;
   private story?: StoryController;
@@ -851,6 +869,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     } else if (key === 'b') {
       event.preventDefault();
       this.pressBank();
+    } else if (key === 'c') {
+      // 使用者 2026-12-08：C 開關角色資訊視窗（與城鎮的角色視窗一致，戰鬥中原本沒有用到 C）。
+      event.preventDefault();
+      this.toggleStatsWindow();
     }
   }
 
@@ -944,7 +966,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       return;
     }
     this.previousCastleFrame = undefined;
-    if (intent.pause && !this.showOptions()) this.togglePause();
+    if (intent.pause && this.statsOpen()) this.closeStatsWindow();
+    else if (intent.pause && !this.showOptions()) this.togglePause();
     if (this.state.summary) return;
 
     // 觸控輕點 → 點擊移動（原作 KE.tap → moveTo）。
@@ -1325,6 +1348,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.lastHudAt = now;
     this.refreshStory();
     this.hudView.set(this.buildHudView(state));
+    // 角色資訊視窗開啟時每 500 ms 重算一次分項（戰鬥中數值會變）。
+    if (this.statsOpen() && now - this.lastStatViewAt >= STAT_VIEW_INTERVAL_MS) {
+      this.lastStatViewAt = now;
+      this.statView.set(this.buildStatView());
+    }
     // 原作 DPS 面板關閉時不更新。
     if (shouldUpdateDps(this.showDps(), now, this.lastDpsAt)) {
       this.lastDpsAt = now;
@@ -1384,6 +1412,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       playerName: player.name,
       jobLabel: getJob(player.promotionId ?? player.jobId)?.name ?? player.jobId,
       banking: player.bankMode,
+      statsOpen: this.statsOpen(),
       bankCount: player.bankedLevels + (player.bankedChests ?? 0),
       skills: player.skills.map<BattleHudView['skills'][number]>((slot) => {
         const spec = getActiveSkillSpec(slot.id);
@@ -1599,6 +1628,41 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       })),
       elapsedSec,
     );
+  }
+
+  protected readonly statsOpen = signal(false);
+  protected readonly statView = signal<BattleStatWindowView | null>(null);
+
+  /** 開關左下角的角色資訊視窗；開啟時才向模擬器要一次最新分項。 */
+  protected toggleStatsWindow(): void {
+    const next = !this.statsOpen();
+    this.statsOpen.set(next);
+    this.statView.set(next ? this.buildStatView() : null);
+  }
+
+  /** 關閉角色資訊視窗（右上角 ×、Esc 或再按一次 C）。 */
+  protected closeStatsWindow(): void {
+    this.statsOpen.set(false);
+    this.statView.set(null);
+  }
+
+  /**
+   * 向模擬器索取四欄分項並轉成視窗資料。
+   * 數值全部來自戰鬥實際使用的結算結果，這裡只做整數與百分比換算。
+   */
+  private buildStatView(): BattleStatWindowView | null {
+    const state = this.state;
+    const simulator = this.simulator;
+    if (!state || !simulator) return null;
+    const rows = simulator.statBreakdown().map<BattleStatRowView>((row) => ({
+      key: row.key, base: row.base, gear: row.gear, run: row.run, total: row.total, unit: row.unit,
+    }));
+    return {
+      rows,
+      characterName: state.player.name,
+      jobLabel: getJob(state.player.promotionId ?? state.player.jobId)?.name ?? state.player.jobId,
+      level: state.player.level,
+    };
   }
 
   /** K 鍵切換 DPS 面板，並記住狀態（原作 `toggle`）。 */

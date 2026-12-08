@@ -929,6 +929,25 @@ export interface BattleTestMonsterSpec {
   }>;
 }
 
+/**
+ * 角色資訊視窗的一列分項（使用者 2026-12-08）。
+ * 數值都已換成顯示單位並四捨五入成整數，`base + gear + run === total`。
+ */
+export interface BattleStatBreakdownRow {
+  /** 語言 key 的最後一段，例如 `str`、`critChance`。 */
+  readonly key: string;
+  /** 角色自帶（基礎＋素質點＋天賦＋職業＋寵物）。 */
+  readonly base: number;
+  /** 裝備加成（裝備、精煉、卡片、寶石）。 */
+  readonly gear: number;
+  /** 局內加成（升級卡、局內道具、料理、祝福、神祇、塔強化）。 */
+  readonly run: number;
+  /** 總計，必定等於戰鬥實際使用的數值。 */
+  readonly total: number;
+  /** `percent` 的數值單位是整數百分比，`flat` 是整數點數。 */
+  readonly unit: 'flat' | 'percent';
+}
+
 /** 戰鬥初始化設定 */
 export interface BattleInitConfig {
   readonly character: Character;
@@ -972,6 +991,8 @@ export interface BattleSimulator {
   step(dtMs: number, input: BattleInput): BattleState;
   /** 取得目前唯讀戰鬥狀態 */
   getState(): BattleState;
+  /** 角色資訊視窗的四欄分項（角色自帶／裝備／局內／總計），總計等於戰鬥實際值。 */
+  statBreakdown(): readonly BattleStatBreakdownRow[];
   /** 已習得的主動技能可查詢目前戰鬥數值。 */
   getSkillTooltipStats(skillId: string): BattleSkillTooltipStats | undefined;
   /** 取出並清空自上次呼叫以來累積的所有渲染／音效／HUD 事件 */

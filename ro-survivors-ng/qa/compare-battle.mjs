@@ -491,6 +491,13 @@ async function captureOriginalBattle(origUrl, profile, savePath, screens) {
           await cdp.wait(800);
         }
         await snap('26-battle-hud');
+        // QA：按 C 開啟角色資訊視窗後截圖（QA_STATS_SHOT=1）。
+        if (process.env.QA_STATS_SHOT) {
+          await cdp.pressKey('KeyC');
+          await cdp.wait('[data-testid="battle-stat-rows"]', { timeoutMs: 10_000 }).catch(() => {});
+          await cdp.wait(400);
+          await snap('26-battle-stats');
+        }
         // 不需要 QA hook：用玩家血條的實際寬度推算 pixelScale（原作 50 世界單位寬，main @584176）。
         let barInfo = null;
         for (let i = 0; i < 30; i++) {
@@ -753,6 +760,14 @@ async function captureAngularBattle(ngUrl, profile, savePath, screens) {
           await cdp.wait(600);
         }
         await snap('26-battle-hud');
+        // QA：按 C 開啟角色資訊視窗後截圖（QA_STATS_SHOT=1）。
+        if (process.env.QA_STATS_SHOT) {
+          if (process.env.QA_STATS_CLICK) await cdp.click('[data-testid="hud-stats-button"]');
+          else await cdp.pressKey('c');
+          await cdp.wait('[data-testid="battle-stat-rows"]', { timeoutMs: 10_000 }).catch(() => {});
+          await cdp.wait(400);
+          await snap('26-battle-stats');
+        }
         const px = await measureBattlePlayerPixelsSafe(
           cdp,
           async (hide) => {

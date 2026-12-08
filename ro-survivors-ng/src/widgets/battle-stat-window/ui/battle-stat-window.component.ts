@@ -1,0 +1,142 @@
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@shared/lib/i18n';
+import { RoWindowComponent } from '@shared/ui/ro-window';
+import type { BattleStatWindowView } from '../model/battle-stat-window.view';
+
+/**
+ * 戰鬥中的角色資訊視窗：把每項數值拆成「角色自帶／裝備加成／局內加成／總計」四欄
+ * （使用者 2026-12-08）。內容可捲動，關閉由按鈕、Esc 或 HUD 的快捷鍵 C 控制。
+ */
+@Component({
+  selector: 'battle-stat-window',
+  imports: [TranslatePipe, RoWindowComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ro-window
+      class="stat-window"
+      [windowTitle]="'battle.stats.title' | translate"
+      [closable]="true"
+      [closeLabel]="'battle.stats.close' | translate"
+      width="min(560px, calc(100vw - 24px))"
+      (closed)="close.emit()"
+    >
+      <p class="stat-sub" data-testid="battle-stat-sub">
+        {{ view().characterName }} · {{ view().jobLabel }} · Lv {{ view().level }}
+      </p>
+      <div class="stat-scroll" data-testid="battle-stat-rows">
+        <table class="stat-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'battle.stats.columnName' | translate }}</th>
+              <th scope="col">{{ 'battle.stats.base' | translate }}</th>
+              <th scope="col">{{ 'battle.stats.gear' | translate }}</th>
+              <th scope="col">{{ 'battle.stats.run' | translate }}</th>
+              <th scope="col">{{ 'battle.stats.total' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of view().rows; track row.key) {
+              <tr [attr.data-stat]="row.key">
+                <th scope="row">{{ ('battle.stats.' + row.key) | translate }}</th>
+                <td>{{ format(row.base, row.unit) }}</td>
+                <td [class.positive]="row.gear > 0">{{ format(row.gear, row.unit) }}</td>
+                <td [class.positive]="row.run > 0">{{ format(row.run, row.unit) }}</td>
+                <td class="total">{{ format(row.total, row.unit) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="stat-hint">{{ 'battle.stats.hint' | translate }}</p>
+    </ro-window>
+  `,
+  styles: `
+    :host {
+      display: block;
+      pointer-events: auto;
+    }
+
+    .stat-sub {
+      margin: 0 0 6px;
+      font-size: var(--fs-sm);
+      font-weight: 800;
+      color: var(--ro-blue-3);
+    }
+
+    /* 內容可捲動：矮視窗或小螢幕也不會超出畫面。 */
+    .stat-scroll {
+      max-height: min(46vh, 340px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 1px solid var(--ro-line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .stat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-table th,
+    .stat-table td {
+      padding: 4px 8px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .stat-table thead th {
+      position: sticky;
+      top: 0;
+      background: #e8f0ff;
+      color: var(--ro-blue-3);
+      font-weight: 900;
+      border-bottom: 1px solid var(--ro-line);
+    }
+
+    .stat-table thead th:first-child,
+    .stat-table tbody th {
+      text-align: left;
+    }
+
+    .stat-table tbody tr + tr th,
+    .stat-table tbody tr + tr td {
+      border-top: 1px solid #eef2fa;
+    }
+
+    .stat-table tbody th {
+      font-weight: 800;
+      color: var(--ro-blue-3);
+    }
+
+    .stat-table td {
+      color: var(--ro-text);
+    }
+
+    .stat-table td.positive {
+      color: #1d7a45;
+    }
+
+    .stat-table td.total {
+      font-weight: 900;
+      color: #1d2d57;
+    }
+
+    .stat-hint {
+      margin: 6px 0 0;
+      font-size: var(--fs-xs);
+      color: var(--ro-muted);
+    }
+  `,
+})
+export class BattleStatWindowComponent {
+  readonly view = input.required<BattleStatWindowView>();
+  readonly close = output<void>();
+
+  /** 顯示數值：百分比欄位補 `%`，其餘直接顯示整數。 */
+  protected format(value: number, unit: 'flat' | 'percent'): string {
+    return unit === 'percent' ? `${value}%` : String(value);
+  }
+}

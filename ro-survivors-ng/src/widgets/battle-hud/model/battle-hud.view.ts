@@ -158,4 +158,6 @@ export interface BattleHudView {
   readonly runItemSlots?: number;
   /** 槽位上限（原作 `Hi.length`）。 */
   readonly runItemMaxSlots?: number;
+  /** 角色資訊視窗是否開啟（左上角小按鈕的 `aria-expanded`）。 */
+  readonly statsOpen?: boolean;
 }

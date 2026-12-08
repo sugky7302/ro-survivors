@@ -30,6 +30,7 @@ const MAX_BOSS_ROWS = 6;
   template: `
     <div id="hud" class="hud" data-testid="battle-hud">
       <div id="basic-info" class="basic-info">
+        <div class="basic-info-row">
         <div class="hud-portrait" aria-hidden="true">
           @if (view().portraitUrl; as portrait) {
             <img id="hud-portrait" class="hud-portrait-img" [src]="portrait" alt="" />
@@ -55,7 +56,21 @@ const MAX_BOSS_ROWS = 6;
             <span>{{ expText() }}</span>
           </div>
         </div>
+        </div>
+        <!-- 使用者 2026-12-08：角色資訊視窗的入口放在血量／經驗面板正下方，旁邊標示快捷鍵 C。 -->
+        <button
+          type="button"
+          id="hud-stats-btn"
+          class="hud-stats-btn"
+          data-testid="hud-stats-button"
+          [attr.aria-expanded]="view().statsOpen === true"
+          (click)="toggleStats.emit()"
+        >
+          {{ 'battle.stats.button' | translate }} <kbd>C</kbd>
+        </button>
       </div>
+
+      <ng-content select="[battleHudStats]" />
 
       @if (view().playerStatuses?.length) {
         <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
@@ -159,6 +174,8 @@ export class BattleHudComponent {
   readonly pickDeity = output<void>();
   /** 點擊小地圖左下 DPS 切換鈕（原作 `#dps-toggle`）。 */
   readonly toggleDps = output<void>();
+  /** 點左上角的小按鈕開關角色資訊視窗（快捷鍵 C 由戰鬥頁處理）。 */
+  readonly toggleStats = output<void>();
 
   private readonly bottomBar = viewChild(BattleHudBottomBarComponent);
 

@@ -1,0 +1,138 @@
+/**
+ * 戰鬥中的角色資訊分項（使用者 2026-12-08 的要求）。
+ *
+ * 視窗要把每一項數值拆成「角色自帶／裝備加成／局內加成／總計」四欄，
+ * 而且總計必須就是戰鬥實際使用的那一份 `BattlePlayerStats`。做法是**重跑同一支**
+ * `computeBattleStats()` 三次，而不是另外寫一套公式：
+ *
+ * 1. 角色自帶：拿掉裝備、局內等級成長、升級卡、局內道具與祝福後重算（只留素質、天賦、職業、寵物、成就）。
+ * 2. 裝備加成：把裝備裝回去再算一次，兩者相減就是裝備（含精煉、卡片、寶石）的貢獻。
+ * 3. 局內加成：以戰鬥實際值減去上一步，剩下的都算局內（升級卡、局內道具、料理、祝福、神祇、
+ *    無盡之塔強化等）。因此三欄相加**必然**等於戰鬥實際值。
+ *
+ * 顯示時四捨五入成整數，並把進位差額補在局內欄，讓畫面上的三個分項相加剛好等於總計。
+ */
+
+import type { AccountStash } from '@entities/account-stash';
+import type { AchievementProgress, PerkId } from '@entities/achievement';
+import type { Character } from '@entities/character';
+import type { PetCollection } from '@entities/pet';
+
+import type { BattlePlayerStats, BattleStatBreakdownRow } from './battle-state';
+import { computeBattleStats, type ComputeStatsInput } from './player-init';
+import type { PassiveProgress } from './passive-upgrade';
+
+export type { BattleStatBreakdownRow };
+
+/** 屬性分項可用的列。順序即畫面順序：六項素質、再來是衍生數值。 */
+export const STAT_BREAKDOWN_KEYS = [
+  'str', 'agi', 'vit', 'int', 'dex', 'luk',
+  'maxHp', 'atk', 'matk', 'armor',
+  'critChance', 'critMult', 'damageMult', 'damageReduction',
+  'haste', 'castHaste', 'speedMult', 'pickupRadius', 'flee', 'doubleChance',
+] as const;
+
+/** 屬性分項的列鍵。 */
+export type StatBreakdownKey = (typeof STAT_BREAKDOWN_KEYS)[number];
+
+/** 建立分項所需的輸入（與 `computeBattleStats()` 相同，另外加上戰鬥實際值）。 */
+export interface StatBreakdownInput extends ComputeStatsInput {
+  /** 戰鬥實際使用、已含塔強化與神祇修正的數值。 */
+  readonly battleStats: BattlePlayerStats;
+}
+
+interface RowSpec {
+  readonly key: StatBreakdownKey;
+  readonly unit: 'flat' | 'percent';
+}
+
+/**
+ * 每一列的來源欄位與單位。百分比欄位在結算裡是 0.xx 的小數（例如 `critChance = 0.15`），
+ * 顯示時乘 100；`critMult` 是倍率（1.5 倍＝150%），同樣乘 100。
+ */
+const ROW_SPECS: readonly RowSpec[] = [
+  { key: 'str', unit: 'flat' },
+  { key: 'agi', unit: 'flat' },
+  { key: 'vit', unit: 'flat' },
+  { key: 'int', unit: 'flat' },
+  { key: 'dex', unit: 'flat' },
+  { key: 'luk', unit: 'flat' },
+  { key: 'maxHp', unit: 'flat' },
+  { key: 'atk', unit: 'flat' },
+  { key: 'matk', unit: 'flat' },
+  { key: 'armor', unit: 'flat' },
+  { key: 'critChance', unit: 'percent' },
+  { key: 'critMult', unit: 'percent' },
+  { key: 'damageMult', unit: 'percent' },
+  { key: 'damageReduction', unit: 'percent' },
+  { key: 'haste', unit: 'percent' },
+  { key: 'castHaste', unit: 'percent' },
+  { key: 'speedMult', unit: 'percent' },
+  { key: 'pickupRadius', unit: 'flat' },
+  { key: 'flee', unit: 'percent' },
+  { key: 'doubleChance', unit: 'percent' },
+];
+
+/** 把統計值換成顯示用的整數（百分比乘 100）。 */
+function toDisplay(stats: BattlePlayerStats, key: StatBreakdownKey, unit: 'flat' | 'percent'): number {
+  const raw = stats[key];
+  return Math.round(unit === 'percent' ? raw * 100 : raw);
+}
+
+/**
+ * 產生四欄分項。
+ *
+ * 三欄相加必定等於總計，總計必定等於 `battleStats`（戰鬥實際值）；
+ * 進位造成的 ±1 差額會補在局內欄，畫面上不會出現「分項加起來和總計不一樣」。
+ */
+export function buildBattleStatBreakdown(input: StatBreakdownInput): readonly BattleStatBreakdownRow[] {
+  const { battleStats, ...computeInput } = input;
+
+  // 角色自帶：清空裝備與所有局內來源。
+  const baseOnly = computeBattleStats({
+    ...computeInput,
+    character: withoutEquipment(computeInput.character),
+    activePerks: [],
+    runLevel: 1,
+    passives: {},
+    runItems: {},
+    agiDexBuff: 0,
+  }).stats;
+
+  // 裝備加成：把裝備裝回去，其餘局內來源仍然清空。
+  const withGear = computeBattleStats({
+    ...computeInput,
+    activePerks: [],
+    runLevel: 1,
+    passives: {},
+    runItems: {},
+    agiDexBuff: 0,
+  }).stats;
+
+  return ROW_SPECS.map(({ key, unit }) => {
+    const base = toDisplay(baseOnly, key, unit);
+    const gear = toDisplay(withGear, key, unit) - base;
+    const total = toDisplay(battleStats, key, unit);
+    return { key, base, gear, run: total - base - gear, total, unit };
+  });
+}
+
+/** 回傳沒有任何裝備的角色（其他欄位保持不變）。 */
+function withoutEquipment(character: Character): Character {
+  return { ...character, equipped: {} };
+}
+
+/** 提供給測試與呼叫端的輸入別名，避免直接相依 `ComputeStatsInput` 的欄位順序。 */
+export type StatBreakdownSources = {
+  readonly character: Character;
+  readonly stash: AccountStash;
+  readonly pets?: PetCollection;
+  readonly achievementProgress?: AchievementProgress;
+  readonly activePerks?: readonly PerkId[];
+  readonly runLevel: number;
+  readonly passives: Readonly<Record<string, PassiveProgress>>;
+  readonly runItems: Readonly<Record<string, { readonly stacks: number; readonly vals: readonly number[] }>>;
+  readonly agiDexBuff?: number;
+  readonly easyMode?: boolean;
+  readonly expandedContent?: boolean;
+};

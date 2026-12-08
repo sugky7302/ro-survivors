@@ -140,6 +140,7 @@ import {
   type BattleSimulator,
   type BattleSkillDamageEntry,
   type BattleSkillUpgradeEntry,
+  type BattleStatBreakdownRow,
   type BattleState,
   type BattleSummary,
   type BattleTestMonsterSpec,
@@ -208,6 +209,7 @@ import {
   computeBattleStats,
   queryTalentExt,
 } from './player-init';
+import { buildBattleStatBreakdown } from './battle-stat-breakdown';
 import {
   type RuntimeSkillSlot,
   type SkillExecutionHost,
@@ -2345,6 +2347,29 @@ export class DefaultBattleSimulator implements BattleSimulator {
       }
       this.hp = Math.min(this.hp, this.stats.maxHp);
     }
+  }
+
+  /**
+   * 整理角色資訊視窗的四欄分項（角色自帶／裝備加成／局內加成／總計）。
+   *
+   * 以戰鬥實際使用的 `this.stats` 當總計，因此無盡之塔強化與神祇修正造成的差額
+   * 會落在局內欄，畫面上的總計永遠等於戰鬥真正套用的數值。
+   */
+  statBreakdown(): readonly BattleStatBreakdownRow[] {
+    return buildBattleStatBreakdown({
+      character: this.config.character,
+      stash: this.config.stash,
+      pets: this.config.pets,
+      achievementProgress: this.config.achievementProgress,
+      activePerks: this.config.activePerks,
+      runLevel: this.level,
+      passives: this.passives,
+      runItems: this.toItemKeyedRunItems(),
+      agiDexBuff: this.getBuffSnapshot().agiDex,
+      easyMode: this.difficulty.easy === 1,
+      expandedContent: this.expandedContent,
+      battleStats: this.stats,
+    });
   }
 
   private getBuffSnapshot(): ActiveBuffSnapshot {

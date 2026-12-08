@@ -1,0 +1,50 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslateService } from '@shared/lib/i18n';
+import { describe, expect, it, vi } from 'vitest';
+import { BattleStatWindowComponent } from './battle-stat-window.component';
+import type { BattleStatWindowView } from '../model/battle-stat-window.view';
+
+const view: BattleStatWindowView = {
+  characterName: 'Marina',
+  jobLabel: 'Swordsman',
+  level: 12,
+  rows: [
+    { key: 'str', base: 20, gear: 3, run: 0, total: 23, unit: 'flat' },
+    { key: 'critChance', base: 5, gear: 2, run: 4, total: 11, unit: 'percent' },
+  ],
+};
+
+async function openWindow(data: BattleStatWindowView = view) {
+  await TestBed.configureTestingModule({ imports: [BattleStatWindowComponent] }).compileComponents();
+  await TestBed.inject(TranslateService).setLocale('zh-TW');
+  const fixture = TestBed.createComponent(BattleStatWindowComponent);
+  fixture.componentRef.setInput('view', data);
+  fixture.detectChanges();
+  return { fixture, root: fixture.nativeElement as HTMLElement };
+}
+
+describe('戰鬥角色資訊視窗', () => {
+  it('以四欄表格呈現每一項分項，百分比欄位帶 %', async () => {
+    const { root } = await openWindow();
+    const headers = [...root.querySelectorAll('.stat-table thead th')].map((th) => th.textContent?.trim());
+    expect(headers).toHaveLength(5);
+
+    const strength = root.querySelector<HTMLElement>('tr[data-stat="str"]')!;
+    expect([...strength.querySelectorAll('td')].map((td) => td.textContent?.trim()))
+      .toEqual(['20', '3', '0', '23']);
+
+    const crit = root.querySelector<HTMLElement>('tr[data-stat="critChance"]')!;
+    expect([...crit.querySelectorAll('td')].map((td) => td.textContent?.trim()))
+      .toEqual(['5%', '2%', '4%', '11%']);
+  });
+
+  it('內容可捲動，關閉鈕送出 close', async () => {
+    const { fixture, root } = await openWindow();
+    const close = vi.fn();
+    fixture.componentInstance.close.subscribe(close);
+    const scroll = root.querySelector<HTMLElement>('[data-testid="battle-stat-rows"]')!;
+    expect(getComputedStyle(scroll).overflowY).toBe('auto');
+    root.querySelector<HTMLButtonElement>('.ro-window-close')!.click();
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+});
