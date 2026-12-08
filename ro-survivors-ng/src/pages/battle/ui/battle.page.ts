@@ -700,12 +700,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         spawnY: script.spawnCell ? (script.spawnCell[1] + 0.5) * CELL_SIZE / 2 : size.height / 2,
         isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
         walkCells,
+        walkGrid: this.walkGrid ?? undefined,
       } : undefined;
       const baseInit: BattleInitConfig = story ? {
         ...config, expandedContent, seed: this.recordSeed, mapBounds: {
           width: story.width, height: story.height, spawnX: story.spawn.x, spawnY: story.spawn.y,
           isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
           walkCells,
+          walkGrid: this.walkGrid ?? undefined,
         },
       } : replay ? {
         ...config,

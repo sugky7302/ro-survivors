@@ -76,6 +76,7 @@ import {
   FESTIVAL_RARE_BOSS, FESTIVAL_RITUAL_MS, festivalRareAtStart, restoreFestivalRare, startFestivalRitual,
 } from './festival-rare';
 import { connectedWalkablePoints, nearestWalkablePoint, sweepGroundMotion } from './nearest-walkable';
+import { MonsterChaseNavigation } from './monster-chase-navigation';
 import { GEM_PICKUP_SFX } from './battle-audio';
 import { battlePetView, createBattlePet, updateBattlePet, type RuntimeBattlePet } from './battle-pet';
 import { compareTargetPriority, pickRandomTargets } from './target-priority';
@@ -372,6 +373,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private autoSelectChests = false;
   private difficulty!: DifficultyConfig;
   private mapBounds: BattleMapBounds = DEFAULT_MAP_BOUNDS;
+  private monsterNavigation?: MonsterChaseNavigation;
   private waveState!: WaveSpawnerState;
 
   private phase: BattlePhase = 'running';
@@ -535,6 +537,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.waveState.festivalRare = festivalRareAtStart(this.seed, config.useIncense === true);
     }
     this.mapBounds = config.mapBounds ?? DEFAULT_MAP_BOUNDS;
+    this.monsterNavigation = this.mapBounds.isWalkable ? new MonsterChaseNavigation(this.mapBounds) : undefined;
 
     this.phase = 'running';
     this.elapsedMs = 0;
@@ -911,6 +914,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       playerY: this.playerY,
       playerDead: this.dead || this.buffs.some(({ id }) => id === 'hidden'),
       bounds: this.mapBounds,
+      navigation: this.monsterNavigation,
+      nowMs: this.elapsedMs,
       difficulty: this.difficulty,
       poisonSlow: this.stats.poisonSlow,
       rng: this.rng,

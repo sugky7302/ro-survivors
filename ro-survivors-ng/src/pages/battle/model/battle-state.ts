@@ -17,7 +17,7 @@ import type { RunSnapshotV1 } from '@entities/run-session';
 import type { SkillTooltipStat } from '@entities/skill';
 import type { ExpandedStatusId } from '@entities/status-effect';
 import type { TowerProgress } from '@entities/tower';
-import type { WalkCellGeometry } from '@shared/lib/walk-grid';
+import type { WalkCellGeometry, WalkGrid } from '@shared/lib/walk-grid';
 
 /** 戰鬥模擬生命週期狀態 */
 export const BattlePhase = {
@@ -51,6 +51,8 @@ export interface BattleMapBounds {
   readonly spawnY: number;
   readonly isWalkable?: (x: number, y: number) => boolean;
   readonly walkCells?: WalkCellGeometry;
+  /** 已載入的地形遮罩。追蹤流場與點地尋路共用這份資料。 */
+  readonly walkGrid?: WalkGrid;
 }
 
 /** 角色實戰完整屬性表（對齊 bundle bJ） */

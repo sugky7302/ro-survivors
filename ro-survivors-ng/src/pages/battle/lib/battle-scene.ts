@@ -43,6 +43,7 @@ import { gemIconForValue } from '../model/loot-system';
 import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite-fight';
 import { BattleHitFeedback, criticalNumberScale, isDirectMonsterHit, type MonsterImpactPose } from './battle-hit-feedback';
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
+import { compositeMonsterTint, MonsterGroundAura } from './monster-ground-aura';
 import { BattleCastBars } from './battle-cast-bars';
 import { BattleCastVisuals } from './battle-cast-visuals';
 import { BossWarningMaterial } from './boss-warning-material';
@@ -449,6 +450,8 @@ type MonsterBillboardView = {
   readonly flash: { value: number };
   readonly groundAnchor: THREE.Vector3;
   readonly baseTint: number;
+  readonly aura?: MonsterGroundAura;
+  animationElapsedMs?: number;
   asset?: SpriteAsset;
   frame?: MonsterSpriteFrame;
   readonly animation: PaperdollAnimationClock;
@@ -478,6 +481,9 @@ export class BattleScene {
   private lookRevision = 0;
   private monsterBillboards = new Map<number, MonsterBillboardView>();
   private readonly monsterAtlases = new Map<SpriteAsset['image'], MonsterAtlas>();
+  private readonly monsterAuraGeometry = new THREE.PlaneGeometry(2, 2);
+  /** 查詢地面特效所用的場景高度。 */
+  private readonly groundHeightAt = (x: number, z: number): number => this.terrain?.heightAt(x, z) ?? 0;
   private readonly monsterStatusSprites = new Map<number, { id: string; sprite: THREE.Sprite }>();
   private readonly monsterStatusTextures = new Map<string, THREE.CanvasTexture>();
   private monsterAssets = new Map<string, SpriteAsset>();
@@ -983,7 +989,11 @@ export class BattleScene {
     }
     for (const billboard of this.playerLayers) billboard.dispose();
     this.petBillboard.dispose();
-    for (const { billboard } of this.monsterBillboards.values()) billboard.dispose();
+    for (const { billboard, aura } of this.monsterBillboards.values()) {
+      billboard.dispose();
+      aura?.dispose();
+    }
+    this.monsterAuraGeometry.dispose();
     for (const { texture, normal } of this.monsterAtlases.values()) {
       normal.dispose();
       texture.dispose();
@@ -1158,7 +1168,9 @@ export class BattleScene {
         material.forceSinglePass = true;
         view = {
           billboard, material, groundAnchor: new THREE.Vector3(), flash: monsterFlashUniform(material),
-          baseTint: monsterBaseTint(monster), animation: new PaperdollAnimationClock(), direction: 0, scale: 1,
+          baseTint: monsterBaseTint(monster),
+          aura: MonsterGroundAura.attach(this.world.sceneRef, this.monsterAuraGeometry, monster),
+          animation: new PaperdollAnimationClock(), direction: 0, scale: 1,
         };
         this.monsterBillboards.set(monster.id, view);
         this.world.sceneRef.add(billboard.object3d);
@@ -1173,8 +1185,10 @@ export class BattleScene {
       const statusVisual = monsterStatusVisual(monster.statuses);
       const tint = monsterSpriteTint(view.baseTint, monster, statusVisual, flash.value > 0);
       const opacity = monster.bossOpacity ?? 1;
-      material.color.setHex(tint);
+      material.color.setHex(compositeMonsterTint(tint), THREE.LinearSRGBColorSpace);
       material.opacity = opacity;
+      view.aura?.update(monster.x, monster.y, reducedMotion ? 0 : (view.animationElapsedMs ?? 0),
+        billboard.object3d.visible ? opacity : 0, this.groundHeightAt);
       billboard.object3d.material = (tint === 0xffffff && opacity === 1 && flash.value === 0 ? view.atlas?.normal : undefined) ?? material;
 
       if (statusVisual) {
@@ -1220,6 +1234,7 @@ export class BattleScene {
     for (const [id, view] of this.monsterBillboards) {
       const { billboard, flash, material } = view;
       if (!seen.has(id)) {
+        view.aura?.hide();
         // 共用圖集材質仍供其他怪物使用，化光只改這張精靈的個別材質。
         billboard.object3d.material = material;
         if (view.deathFade) {
@@ -1244,6 +1259,7 @@ export class BattleScene {
         }
         billboard.object3d.removeFromParent();
         billboard.dispose();
+        view.aura?.dispose();
         this.monsterBillboards.delete(id);
         this.nativeWalkSoundTicks.delete(id);
       }
@@ -1295,6 +1311,7 @@ export class BattleScene {
     const idle = monster === state.storyActor && monster.vx === 0 && monster.vy === 0;
     const action = monsterAction(monster, idle);
     const elapsed = view.animation.elapsed(action, now);
+    view.animationElapsedMs = elapsed;
     view.direction = monsterDirection(monster, this.cameraYaw);
     const frame = monsterFrame(asset, monster, elapsed, this.cameraYaw, idle);
     if (!frame) return;
@@ -1325,6 +1342,8 @@ export class BattleScene {
     let atlas = this.monsterAtlases.get(image);
     if (!atlas) {
       const texture = createSpriteAtlasTexture(image);
+      // 原作以原始 RGB 取樣圖集，在輸出前不轉換色域。
+      texture.colorSpace = THREE.NoColorSpace;
       const normal = source.clone();
       normal.map = texture;
       normal.color.setHex(0xffffff);

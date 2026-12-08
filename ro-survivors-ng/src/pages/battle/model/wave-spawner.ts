@@ -19,6 +19,7 @@ import { bossAttackDefinitions, bossPhaseDefinitions } from './boss-attacks/cata
 import { THRONE_CENTER, THRONE_PERCH, THRONE_RADIUS } from './boss-attacks/goblin-throne';
 import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
 import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint, sweepGroundMotion } from './nearest-walkable';
+import type { MonsterChaseNavigation } from './monster-chase-navigation';
 import {
   DEFAULT_ELITE_INTERVAL_SEC,
   DEFAULT_HORDE_INTERVAL_SEC,
@@ -912,6 +913,8 @@ export interface MonsterUpdateHost {
   readonly bounds: BattleMapBounds;
   readonly difficulty: DifficultyConfig;
   readonly poisonSlow: number;
+  readonly navigation?: MonsterChaseNavigation;
+  readonly nowMs?: number;
   readonly rng: () => number;
   updateBossAttack?(monster: RuntimeMonster): boolean;
   isBossObject?(monster: RuntimeMonster): boolean;
@@ -956,9 +959,11 @@ export function updateMonstersMovementAndAttacks(
 ): void {
   const { dtSec, dtMs, playerX, playerY, playerDead, bounds, difficulty, rng } = host;
   const knockDecay = 0.0005 ** dtSec;
+  const player = { x: playerX, y: playerY };
 
   // 1. 輕量鄰近分離向量（避免怪物完全重疊成一點）
   const alive = monsters.filter((m) => !m.dead);
+  const separationOrigins = bounds.isWalkable ? alive.map(({ x, y }) => ({ x, y })) : undefined;
   for (let i = 0; i < alive.length; i++) {
     const a = alive[i]!;
     for (let j = i + 1; j < alive.length; j++) {
@@ -977,6 +982,18 @@ export function updateMonstersMovementAndAttacks(
         b.x -= nx * push;
         b.y -= ny * push;
       }
+    }
+  }
+
+  // 每隻怪物只解算一次分離位移。累積互推不能讓怪物跨越牆面。
+  if (separationOrigins) {
+    for (let i = 0; i < alive.length; i++) {
+      const monster = alive[i]!;
+      const origin = separationOrigins[i]!;
+      if (origin.x === monster.x && origin.y === monster.y) continue;
+      const point = sweepGroundMotion(bounds, origin, monster, true);
+      monster.x = point.x;
+      monster.y = point.y;
     }
   }
 
@@ -1045,12 +1062,19 @@ export function updateMonstersMovementAndAttacks(
     const silenced = m.statuses.silenceMs > 0;
 
     const decoy = host.getDecoy?.(m);
-    const dx = (decoy?.x ?? playerX) - m.x;
-    const dy = (decoy?.y ?? playerY) - m.y;
+    const target = decoy ?? player;
+    if (bounds.isWalkable && !bounds.isWalkable(m.x, m.y)) {
+      const point = host.navigation?.recover(m) ??
+        nearestWalkablePoint(bounds.isWalkable, bounds.width, bounds.height, m.x, m.y);
+      m.x = point.x;
+      m.y = point.y;
+    }
+    const dx = target.x - m.x;
+    const dy = target.y - m.y;
     const dist = Math.hypot(dx, dy) || 1;
     const blinded = m.statuses.blindMs > 0;
-    const dirX = blinded ? Math.cos(m.statuses.blindAngle) : dx / dist;
-    const dirY = blinded ? Math.sin(m.statuses.blindAngle) : dy / dist;
+    let dirX = blinded ? Math.cos(m.statuses.blindAngle) : dx / dist;
+    let dirY = blinded ? Math.sin(m.statuses.blindAngle) : dy / dist;
 
     // 計算有效移速（受緩速、中毒緩速、復仇加速與難度移速影響）
     let speed = stopped
@@ -1070,14 +1094,29 @@ export function updateMonstersMovementAndAttacks(
       && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY, bounds.walkCells);
     if (inRangedHold) speed = 0;
 
+    if (speed > 0 && !decoy && !blinded && !playerDead) {
+      const waypoint = host.navigation?.nextPoint(m, target, host.nowMs ?? 0);
+      if (waypoint) {
+        const followX = waypoint.x - m.x;
+        const followY = waypoint.y - m.y;
+        const distance = Math.hypot(followX, followY);
+        if (distance > 0) {
+          dirX = followX / distance;
+          dirY = followY / distance;
+          speed = Math.min(speed, distance / dtSec);
+        }
+      }
+    }
+
     const vx = dirX * speed + m.kx;
     const vy = dirY * speed + m.ky;
-    m.vx = vx;
-    m.vy = vy;
-
     const nextX = Math.max(24, Math.min(bounds.width - 24, m.x + vx * dtSec));
     const nextY = Math.max(24, Math.min(bounds.height - 24, m.y + vy * dtSec));
-    Object.assign(m, sweepGroundMotion(bounds, m, { x: nextX, y: nextY }, true));
+    const motion = sweepGroundMotion(bounds, m, { x: nextX, y: nextY }, true);
+    m.vx = bounds.isWalkable && dtSec > 0 ? (motion.x - m.x) / dtSec : vx;
+    m.vy = bounds.isWalkable && dtSec > 0 ? (motion.y - m.y) / dtSec : vy;
+    m.x = motion.x;
+    m.y = motion.y;
 
     m.kx *= knockDecay;
     m.ky *= knockDecay;

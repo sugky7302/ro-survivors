@@ -157,6 +157,97 @@ function diagonalBlocked(
   return grid.mask[cy * grid.width + (cx + dx)] === 0 || grid.mask[(cy + dy) * grid.width + cx] === 0;
 }
 
+/** 距離場佇列尚未處理的範圍，供多個起點共用。 */
+interface WalkFrontier {
+  head: number;
+  tail: number;
+}
+
+/** 更換終點時重設距離與待展開佇列。 */
+function resetWalkDistances(
+  end: number, dist: Uint16Array, queue: Int32Array, frontier: WalkFrontier,
+): void {
+  dist.fill(UNREACHABLE);
+  dist[end] = 0;
+  queue[0] = end;
+  frontier.head = 0;
+  frontier.tail = 1;
+}
+
+/** 從目前佇列往外填入八方向步數，直到確定起點的距離或無法到達。 */
+function expandWalkDistances(
+  grid: WalkGrid, dist: Uint16Array, queue: Int32Array, frontier: WalkFrontier, start: number,
+): void {
+  const { width, height, mask } = grid;
+  let { head, tail } = frontier;
+  while (head < tail && dist[start] === UNREACHABLE) {
+    const cell = queue[head++];
+    const cx = cell % width;
+    const cy = (cell - cx) / width;
+    const next = dist[cell] + 1;
+    for (const [dx, dy] of NEIGHBORS) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      const q = ny * width + nx;
+      if (mask[q] === 0 || dist[q] <= next) continue;
+      if (diagonalBlocked(grid, cx, cy, dx, dy)) continue;
+      dist[q] = next;
+      queue[tail++] = q;
+    }
+  }
+  frontier.head = head;
+  frontier.tail = tail;
+}
+
+/** 沿距離遞減選下一格，同距離依原作的正向、斜向列舉順序。 */
+function downhillWalkCell(grid: WalkGrid, distances: Uint16Array, start: number): number {
+  const { width, height, mask } = grid;
+  const cx = start % width;
+  const cy = (start - cx) / width;
+  let best = start;
+  for (const [dx, dy] of NEIGHBORS) {
+    const nx = cx + dx;
+    const ny = cy + dy;
+    if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+    const next = ny * width + nx;
+    if (mask[next] === 0 || distances[next] >= distances[best]) continue;
+    if (diagonalBlocked(grid, cx, cy, dx, dy)) continue;
+    best = next;
+  }
+  return best;
+}
+
+/** 同一追蹤終點共用的反向距離場。可行走格資料在建構後須維持不變。 */
+export class WalkFlowField {
+  private readonly distances: Uint16Array;
+  private readonly queue: Int32Array;
+  private targetCell = -1;
+  private readonly frontier: WalkFrontier = { head: 0, tail: 0 };
+
+  /** 配置可重用的距離場與佇列。首次繞行時才計算距離。 */
+  constructor(private readonly grid: WalkGrid) {
+    const size = grid.width * grid.height;
+    this.distances = new Uint16Array(size);
+    this.queue = new Int32Array(size);
+  }
+
+  /** 回傳朝目標前進的下一格中心。若無有效通路，回傳 undefined。 */
+  nextPoint(from: Point, target: Point): Point | undefined {
+    const start = cellIndexOf(this.grid, from.x, from.y);
+    const end = cellIndexOf(this.grid, target.x, target.y);
+    if (start < 0 || end < 0 || start === end || !this.grid.mask[start] || !this.grid.mask[end]) return undefined;
+    if (end !== this.targetCell) {
+      this.targetCell = end;
+      resetWalkDistances(end, this.distances, this.queue, this.frontier);
+    }
+    expandWalkDistances(this.grid, this.distances, this.queue, this.frontier, start);
+    if (this.distances[start] === UNREACHABLE) return undefined;
+    const next = downhillWalkCell(this.grid, this.distances, start);
+    return next === start ? undefined : cellCenter(this.grid, next);
+  }
+}
+
 /**
  * 原作 `pathTo`：8 向 BFS（不穿角）+ 貪婪回溯 + 視線平滑。
  * 起終點皆需在格內且終點可行走；直線可達時回傳單一路徑點。
@@ -174,54 +265,20 @@ export function pathTo(
   if (start < 0 || end < 0 || grid.mask[end] === 0) return null;
   if (lineClear(grid, startX, startY, endX, endY)) return [{ x: endX, y: endY }];
 
-  const { width, height, mask } = grid;
-  const total = width * height;
+  const total = grid.width * grid.height;
   const dist = new Uint16Array(total);
-  dist.fill(UNREACHABLE);
   const queue = new Int32Array(total);
-  let head = 0;
-  let tail = 0;
-
-  dist[end] = 0;
-  queue[tail++] = end;
-
-  while (head < tail && dist[start] === UNREACHABLE) {
-    const cell = queue[head++];
-    const cx = cell % width;
-    const cy = (cell - cx) / width;
-    const next = dist[cell] + 1;
-    for (const [dx, dy] of NEIGHBORS) {
-      const nx = cx + dx;
-      const ny = cy + dy;
-      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
-      const q = ny * width + nx;
-      if (mask[q] === 0 || dist[q] <= next) continue;
-      if (diagonalBlocked(grid, cx, cy, dx, dy)) continue;
-      dist[q] = next;
-      queue[tail++] = q;
-    }
-  }
-
+  const frontier: WalkFrontier = { head: 0, tail: 0 };
+  resetWalkDistances(end, dist, queue, frontier);
+  expandWalkDistances(grid, dist, queue, frontier, start);
   if (dist[start] === UNREACHABLE) return null;
 
-  // 貪婪回溯：從起點沿 dist 遞減收集格中心。
   const cells: number[] = [];
   let cur = start;
   while (cur !== end) {
-    const cx = cur % width;
-    const cy = (cur - cx) / width;
-    let best = cur;
-    for (const [dx, dy] of NEIGHBORS) {
-      const nx = cx + dx;
-      const ny = cy + dy;
-      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
-      const q = ny * width + nx;
-      if (mask[q] === 0 || dist[q] >= dist[best]) continue;
-      if (diagonalBlocked(grid, cx, cy, dx, dy)) continue;
-      best = q;
-    }
-    if (best === cur) break;
-    cur = best;
+    const next = downhillWalkCell(grid, dist, cur);
+    if (next === cur) break;
+    cur = next;
     cells.push(cur);
   }
 
