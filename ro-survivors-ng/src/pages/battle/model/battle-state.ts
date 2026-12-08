@@ -403,6 +403,7 @@ export interface BattleMonsterState {
   readonly vx: number;
   readonly vy: number;
   readonly facingX: number;
+  readonly facingY?: number;
   readonly radius: number;
   readonly scale: number;
   readonly hp: number;
@@ -413,6 +414,8 @@ export interface BattleMonsterState {
   readonly hitFlashMs: number;
   readonly attackCooldownMs: number;
   readonly rangedAttackAnimMs?: number;
+  readonly meleeAttackAnimMs?: number;
+  readonly hurtAnimMs?: number;
   readonly telegraph?: BattleAttackTelegraph;
   readonly bossTelegraphs?: readonly BattleBossAttackTelegraph[];
   readonly bossZones?: readonly BattleBossZone[];

@@ -13,6 +13,7 @@ import {
   hitFlashColor,
   loadBattlePaperdollAppearance,
   monsterScale,
+  monsterFrame,
   monsterStatusVisual,
   pickupBeamColor,
   shakeOffset,
@@ -20,6 +21,7 @@ import {
 } from './battle-scene';
 import type { BattleMonsterState } from '../model/battle-state';
 
+/** 建立可覆寫動作、朝向與縮放的場上怪物。 */
 function monster(overrides: Partial<BattleMonsterState>): BattleMonsterState {
   return {
     id: 1,
@@ -53,11 +55,23 @@ function monster(overrides: Partial<BattleMonsterState>): BattleMonsterState {
 }
 
 describe('battle-scene 純規則', () => {
-  it('monsterScale：精英 1.25、Boss 1.5、普通 1', () => {
+  it('怪物只套用生成時已確定的顯示倍率', () => {
     expect(monsterScale(monster({}))).toBeCloseTo(1);
-    expect(monsterScale(monster({ elite: true }))).toBeCloseTo(1.25);
-    expect(monsterScale(monster({ tier: 'mvp' }))).toBeCloseTo(1.5);
-    expect(monsterScale(monster({ tier: 'mini', elite: true }))).toBeCloseTo(1.875);
+    expect(monsterScale(monster({ elite: true, scale: 1.35 }))).toBeCloseTo(1.35);
+    expect(monsterScale(monster({ tier: 'mvp', scale: 1.5 }))).toBeCloseTo(1.5);
+    expect(monsterScale(monster({ tier: 'mini', scale: 2.8 }))).toBeCloseTo(2.8);
+  });
+
+  it('羅達蛙向東移動時使用圖集第六方向，依原作步行週期選影格', () => {
+    const dirs = Array.from({ length: 8 }, (_, dir) =>
+      Array.from({ length: 14 }, (_, frame) => dir * 14 + frame));
+    const frames = Array.from({ length: 112 }, (_, frame) => [frame, 0, 24, 24, 12, 20]);
+    const asset = {
+      data: { frames, actions: { walk: { dirs, delay: 38 } } },
+    } as unknown as SpriteAsset;
+    const frog = monster({ defId: 'roda_frog', sprite: 'roda_frog', vx: 78 });
+    expect(monsterFrame(asset, frog, 0)?.x).toBe(84);
+    expect(monsterFrame(asset, frog, 39)?.x).toBe(85);
   });
 
   it('telegraphOpacity：越接近結束越濃', () => {

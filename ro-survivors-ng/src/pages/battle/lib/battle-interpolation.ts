@@ -34,6 +34,7 @@ function animationAge(previous: number | undefined, current: number | undefined,
     ? mix(previous, current, alpha) : current;
 }
 
+/** 在連續影格內插值相同動作的年齡，切換動作時使用新時間。 */
 function monsterPose(previous: BattleMonsterState | undefined, current: BattleMonsterState, alpha: number): BattleMonsterState {
   if (!previous || !canBlend(previous, current)) return current;
   const placed = position(previous, current, alpha);
@@ -41,9 +42,12 @@ function monsterPose(previous: BattleMonsterState | undefined, current: BattleMo
     ? undefined : mix(previous.bossElevation ?? 0, current.bossElevation ?? 0, alpha);
   const bossAttackAnimMs = animationAge(previous.bossAttackAnimMs, current.bossAttackAnimMs, alpha);
   const rangedAttackAnimMs = animationAge(previous.rangedAttackAnimMs, current.rangedAttackAnimMs, alpha);
+  const meleeAttackAnimMs = animationAge(previous.meleeAttackAnimMs, current.meleeAttackAnimMs, alpha);
+  const hurtAnimMs = animationAge(previous.hurtAnimMs, current.hurtAnimMs, alpha);
   if (bossElevation === current.bossElevation && bossAttackAnimMs === current.bossAttackAnimMs
-    && rangedAttackAnimMs === current.rangedAttackAnimMs) return placed;
-  return { ...placed, bossElevation, bossAttackAnimMs, rangedAttackAnimMs };
+    && rangedAttackAnimMs === current.rangedAttackAnimMs && meleeAttackAnimMs === current.meleeAttackAnimMs
+    && hurtAnimMs === current.hurtAnimMs) return placed;
+  return { ...placed, bossElevation, bossAttackAnimMs, rangedAttackAnimMs, meleeAttackAnimMs, hurtAnimMs };
 }
 
 /** 渲染以實體 ID 對齊兩次模擬狀態。索引在相同的前一步畫面中重用。 */

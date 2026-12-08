@@ -87,6 +87,7 @@ export interface RuntimeMonster {
   kx: number;
   ky: number;
   facingX: number;
+  facingY?: number;
   readonly radius: number;
   readonly scale: number;
   hp: number;
@@ -100,6 +101,9 @@ export interface RuntimeMonster {
   attackCooldownMs: number;
   pyramidTotemPulseAtSec?: number;
   rangedAnimLeftMs?: number;
+  meleeAnimLeftMs?: number;
+  hurtAnimLeftMs?: number;
+  hurtAnimReadyAtMs?: number;
   telegraph: MutableTelegraph | null;
   rangedImpact?: { readonly x: number; readonly y: number; readonly radius: number; remainingMs: number };
   readonly statuses: MutableMonsterStatuses;
@@ -278,6 +282,7 @@ export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
     vx: m.vx,
     vy: m.vy,
     facingX: m.facingX,
+    facingY: m.facingY,
     radius: m.radius,
     scale: m.scale,
     hp: Math.max(0, Math.round(m.hp)),
@@ -287,7 +292,9 @@ export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
     exp: m.exp,
     hitFlashMs: Math.max(0, Math.round(m.hitFlashMs)),
     attackCooldownMs: Math.max(0, Math.round(m.attackCooldownMs)),
-    ...(m.rangedAnimLeftMs ? { rangedAttackAnimMs: RANGED_ANIMATION_MS - m.rangedAnimLeftMs } : {}),
+    ...(m.rangedAnimLeftMs ? { rangedAttackAnimMs: MONSTER_ATTACK_ANIMATION_MS - m.rangedAnimLeftMs } : {}),
+    ...(m.meleeAnimLeftMs ? { meleeAttackAnimMs: MONSTER_ATTACK_ANIMATION_MS - m.meleeAnimLeftMs } : {}),
+    ...(m.hurtAnimLeftMs ? { hurtAnimMs: MONSTER_HURT_ANIMATION_MS - m.hurtAnimLeftMs } : {}),
     telegraph,
     statuses: toPublicMonsterStatuses(m.statuses),
   };
@@ -371,15 +378,17 @@ export function createRuntimeMonster(params: {
 
   const maxHp = Math.max(1, Math.round(hp));
   const damage = Math.max(1, Math.round(dmg));
-  const eliteScale = params.elite && !isBoss ? 1.3 : 1;
-  const scale = (def.scale ?? 1) * eliteScale;
+  const elite = params.elite && !isBoss;
+  // 保留碰撞半徑規則。原作 mJ 的精靈倍率和碰撞半徑分開計算。
+  const radiusScale = elite ? 1.3 : 1;
+  const scale = (def.scale ?? 1) * (elite ? 1.35 : 1);
 
   return {
     id: params.id,
     defId: def.id,
     def,
     tier: def.tier,
-    elite: params.elite && !isBoss,
+    elite,
     isT3Unit: Boolean(params.isT3Unit),
     bossBrainHaste: 1,
     enraged: false,
@@ -389,8 +398,9 @@ export function createRuntimeMonster(params: {
     vy: 0,
     kx: 0,
     ky: 0,
-    facingX: 1,
-    radius: def.radius * eliteScale,
+    facingX: 0,
+    facingY: 1,
+    radius: def.radius * radiusScale,
     scale,
     hp: maxHp,
     maxHp,
@@ -919,7 +929,9 @@ export interface MonsterUpdateHost {
   emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
 }
 
-const RANGED_ANIMATION_MS = 450;
+/** 原作 mJ.setState 的怪物動作長度。 */
+export const MONSTER_ATTACK_ANIMATION_MS = 450;
+export const MONSTER_HURT_ANIMATION_MS = 220;
 
 // 原作精靈 attack 動作的第一個音效。
 const RANGED_ATTACK_SOUNDS: Readonly<Record<string, string>> = {
@@ -972,6 +984,8 @@ export function updateMonstersMovementAndAttacks(
     m.hitFlashMs = Math.max(0, m.hitFlashMs - dtMs);
     m.attackCooldownMs = Math.max(0, m.attackCooldownMs - dtMs);
     if (m.rangedAnimLeftMs) m.rangedAnimLeftMs = Math.max(0, m.rangedAnimLeftMs - dtMs);
+    if (m.meleeAnimLeftMs) m.meleeAnimLeftMs = Math.max(0, m.meleeAnimLeftMs - dtMs);
+    if (m.hurtAnimLeftMs) m.hurtAnimLeftMs = Math.max(0, m.hurtAnimLeftMs - dtMs);
 
     const rangedImpact = m.rangedImpact;
     if (rangedImpact) {
@@ -1065,8 +1079,11 @@ export function updateMonstersMovementAndAttacks(
 
     m.kx *= knockDecay;
     m.ky *= knockDecay;
-    if (Math.abs(dx) > 1) {
-      m.facingX = dx >= 0 ? 1 : -1;
+    // 保留追蹤方向。擊退速度與停止時的零速不應翻轉精靈。
+    if (!stopped && !m.meleeAnimLeftMs && !m.rangedAnimLeftMs && !m.hurtAnimLeftMs &&
+        (dirX !== 0 || dirY !== 0)) {
+      m.facingX = dirX;
+      m.facingY = dirY;
     }
 
     if (playerDead || stopped || blinded) continue;
@@ -1075,6 +1092,7 @@ export function updateMonstersMovementAndAttacks(
     if (!hasBossAttacks && m.damage > 0 && dist < m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0
       && hasWalkableLine(bounds.isWalkable, m.x, m.y, decoy?.x ?? playerX, decoy?.y ?? playerY, bounds.walkCells)) {
       m.attackCooldownMs = MONSTER_MELEE_COOLDOWN_SEC * 1000;
+      m.meleeAnimLeftMs = MONSTER_ATTACK_ANIMATION_MS;
       if (decoy) host.onDecoyHit?.(m);
       else host.onMonsterMeleeHit(m);
       continue;
@@ -1085,7 +1103,7 @@ export function updateMonstersMovementAndAttacks(
     if (!silenced && ranged && dist < ranged.range && dist >= m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0
       && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY, bounds.walkCells)) {
       m.attackCooldownMs = Math.round(ranged.cd * (0.85 + rng() * 0.3) * 1000);
-      m.rangedAnimLeftMs = RANGED_ANIMATION_MS;
+      m.rangedAnimLeftMs = MONSTER_ATTACK_ANIMATION_MS;
       const sound = RANGED_ATTACK_SOUNDS[m.defId];
       if (sound) host.emitRangedSound?.(sound);
       const totalMs = Math.max(200, Math.round((ranged.arrow ? ranged.windup : ranged.warn) * 1000));

@@ -565,7 +565,10 @@ export class BossAttackController {
         return peer && (() => ({ x: peer.x, y: peer.y }));
       },
       face: (point) => {
-        if (point.x !== monster.x) monster.facingX = point.x > monster.x ? 1 : -1;
+        if (point.x !== monster.x || point.y !== monster.y) {
+          monster.facingX = point.x - monster.x;
+          monster.facingY = point.y - monster.y;
+        }
       },
       attack: () => { brain.animStart = at; },
       poseGroup: (ids) => {

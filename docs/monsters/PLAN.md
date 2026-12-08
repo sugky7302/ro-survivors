@@ -114,3 +114,5 @@ interface MonsterState {
 | 2026-12-08 | 補齊一般、擴充、頭目及召喚物在五個語系的名稱。加入翻譯檢查。 | 優先用原作詞彙。原作缺項補 RO 慣用名稱。 | [e95f739](https://github.com/sugky7302/ro-survivors/commit/e95f739ebd7a36a29e5e8eeba16ce51fb74cc918)、[1a64d85](https://github.com/sugky7302/ro-survivors/commit/1a64d8529d02bd7c64bac8feabf5b72de6f5a231) | 已完成 |
 | 2026-12-08 | 選關的頭目、怪物與副標使用對應譯名。頭目分類翻譯，時間顯示如 2:30。 | 沿用原作翻譯，繁中顯示「小頭目」與「首領」。 | [1a64d85](https://github.com/sugky7302/ro-survivors/commit/1a64d8529d02bd7c64bac8feabf5b72de6f5a231) | 已完成 |
 | 2026-12-08 | 一般怪物和頭目死亡時原地漸亮化光，接著淡出。 | 新版取代死亡飛行與碎片。一般 620 毫秒、頭目 760 毫秒。 | [30eeeae](https://github.com/sugky7302/ro-survivors/commit/30eeeaeaefcbdd1aaf8f146b3be8bc7b41c01b8e) | 已完成 |
+| 2026-12-08 | 核對怪物與角色的顯示比例，修正怪物偏大。 | 原作按圖集比例和基底倍率繪製。一般精英只乘一次 1.35，小頭目與 MVP 沿用資料倍率。修正版移除渲染端重複倍率和怪物的角色像素補償。 | 第 232 批修正並比對普隆德拉原野。 |
+| 2026-12-08 | 修正羅達蛙動作，抽查波利、魔菇、瘋兔、搖滾蝗蟲及樹精。 | 依原作的鏡頭相對八方向、圖集影格、錨點及動作週期播放。怪物仍在原地化光淡出，期間播放原作死亡影格。 | 第 232 批修正。 |

@@ -225,6 +225,7 @@ import {
   toPublicSkillSlot,
 } from './skill-executor';
 import {
+  MONSTER_HURT_ANIMATION_MS,
   type RuntimeMonster,
   type WaveSpawnerState,
   createRuntimeMonster,
@@ -1626,6 +1627,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       });
       if (actor) {
         actor.facingX = Math.sign(this.playerX - x) || 1;
+        actor.facingY = 0;
         this.storyActor = { ...toPublicMonsterState(actor), bossAttackAnimMs: 0 };
       }
     } else if (this.storyActor?.defId === 'high_orc' && this.storyActor.bossAttackAnimMs !== undefined) {
@@ -3755,6 +3757,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const hurtSound = !killed && !status ? monster.def.hurtSound : undefined;
     this.emitHitFeedback(() => {
       monster.hitFlashMs = 120;
+      if (!monster.dead && !status && monster.tier === MonsterTier.Normal &&
+          !monster.meleeAnimLeftMs && !monster.rangedAnimLeftMs &&
+          monster.statuses.freezeMs <= 0 && monster.statuses.stunMs <= 0 &&
+          this.elapsedMs >= (monster.hurtAnimReadyAtMs ?? 0)) {
+        monster.hurtAnimLeftMs = MONSTER_HURT_ANIMATION_MS;
+        // 原作 N8 限制同一怪物每秒最多播放一次受擊動作。
+        monster.hurtAnimReadyAtMs = this.elapsedMs + 1000;
+      }
       this.events.push(event);
       if (hurtSound) this.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
     }, feedbackDelayMs);
