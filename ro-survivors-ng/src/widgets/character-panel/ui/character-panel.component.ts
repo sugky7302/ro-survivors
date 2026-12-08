@@ -42,14 +42,15 @@ import { bestClearedTowerFloor } from '@entities/tower';
 import { ACHIEVEMENT_STORAGE_KEY, progressionDyes, type AchievementProgress } from '@entities/achievement';
 import { canEquipPet, parsePetCollection, PET_STORAGE_KEY, type PetCollection } from '@entities/pet';
 import { progressRevision, readProgressValue } from '@entities/save-game';
-import { getEquipmentById, type EquipmentSlotId } from '@entities/item';
-import { getJob, type JobId } from '@entities/job';
+import { equipmentNameKey, getEquipmentById, type EquipmentSlotId } from '@entities/item';
+import { getJob, jobTranslationKey, type JobId } from '@entities/job';
 import {
   SPEC_RESET_KAFRA_COST,
   TALENT_JOB_META,
   allocateTalent,
   deallocateTalent,
   getJobBranches,
+  talentBranchKey,
   getJobLineage,
   getRemainingTalentPoints,
   getTalentById,
@@ -121,7 +122,7 @@ import { TalentsTabComponent } from './talents-tab.component';
       [class.cp-fixed-actions]="activeTab() === 'stats' || activeTab() === 'talents'"
       [windowTitle]="panelTitle()"
       [closable]="false"
-      [closeLabel]="'Cerrar' | translate"
+      [closeLabel]="'global.close' | translate"
       (closed)="closed.emit()"
     >
       <div class="cp-header">
@@ -133,7 +134,7 @@ import { TalentsTabComponent } from './talents-tab.component';
         <div class="cp-points">
           @if (statPointsLeft() > 0) {
             <button type="button" class="points-pill" data-points="stats" (click)="onTabChange('stats')">
-              {{ 'Puntos restantes:' | translate }} {{ statPointsLeft() }}
+              {{ 'character.stats.pointsLeft' | translate }} {{ statPointsLeft() }}
             </button>
           }
         </div>
@@ -159,7 +160,7 @@ import { TalentsTabComponent } from './talents-tab.component';
           (activeIdChange)="onTabChange($event)"
         />
         <div class="gs-total">
-          <span>{{ 'Gearscore' | translate }}</span>
+          <span>{{ 'character.panel.gearscore' | translate }}</span>
           <b>{{ totalGearScore() }}</b>
         </div>
       </div>
@@ -251,7 +252,7 @@ import { TalentsTabComponent } from './talents-tab.component';
 
       <div roWindowFooter class="btn-row pad cp-foot">
         <button type="button" roButton (click)="closed.emit()">
-          {{ 'Volver a Prontera' | translate }}
+          {{ 'character.panel.backToProntera' | translate }}
         </button>
       </div>
     </ro-window>
@@ -346,7 +347,7 @@ export class CharacterPanelComponent {
 
   readonly talentPointsText = computed(() => {
     const n = this.talentPointsLeft();
-    const key = n === 1 ? '{n} punto de talento' : '{n} puntos de talento';
+    const key = n === 1 ? 'talent.panel.point' : 'talent.panel.points';
     return this.i18n.translate(key, { n });
   });
 
@@ -361,13 +362,13 @@ export class CharacterPanelComponent {
   readonly tabItems = computed<readonly RoTabItem[]>(() => {
     const hasNew = this.hasNewEquip();
     return [
-      { id: 'equip', label: this.i18n.translate('Equipo'), hasNew },
-      { id: 'inv', label: this.i18n.translate('Inventario'), hasNew },
-      { id: 'cards', label: this.i18n.translate('Cartas') },
-      { id: 'pets', label: this.i18n.translate('Pets') },
-      { id: 'cos', label: this.i18n.translate('Cosméticos') },
-      { id: 'stats', label: this.i18n.translate('Estado') },
-      { id: 'talents', label: this.i18n.translate('Job') },
+      { id: 'equip', label: this.i18n.translate('character.tabs.equipment'), hasNew },
+      { id: 'inv', label: this.i18n.translate('character.tabs.inventory'), hasNew },
+      { id: 'cards', label: this.i18n.translate('character.tabs.cards') },
+      { id: 'pets', label: this.i18n.translate('character.tabs.pets') },
+      { id: 'cos', label: this.i18n.translate('character.tabs.cosmetics') },
+      { id: 'stats', label: this.i18n.translate('character.tabs.status') },
+      { id: 'talents', label: this.i18n.translate('character.tabs.job') },
     ];
   });
 
@@ -410,16 +411,16 @@ export class CharacterPanelComponent {
     const openSlots = to?.cards.filter((card) => card === null).length ?? 0;
     let moveCards = false;
     if (from && to && from !== to && oldCount && openSlots) {
-      const oldName = this.i18n.itemName(getEquipmentById(from.itemId)?.name ?? String(from.itemId));
-      const newName = this.i18n.itemName(getEquipmentById(to.itemId)?.name ?? String(to.itemId));
-      const oldText = this.i18n.translate(oldCount === 1 ? '{old} lleva 1 carta encajada.' : '{old} lleva {n} cartas encajadas.', { old: oldName, n: oldCount });
-      const moveText = this.i18n.translate(openSlots >= oldCount ? '¿Las pasas a {new}?' : '¿Pasas {n} a {new}? Las demás se quedan en la pieza que quitas.', { new: newName, n: openSlots });
+      const oldName = getEquipmentById(from.itemId) ? this.i18n.t(equipmentNameKey(from.itemId)) : String(from.itemId);
+      const newName = getEquipmentById(to.itemId) ? this.i18n.t(equipmentNameKey(to.itemId)) : String(to.itemId);
+      const oldText = this.i18n.translate(oldCount === 1 ? 'character.panel.socketedOne' : 'character.panel.socketedMany', { old: oldName, n: oldCount });
+      const moveText = this.i18n.translate(openSlots >= oldCount ? 'character.panel.transferAll' : 'character.panel.transferSome', { new: newName, n: openSlots });
       const choice = await this.overlay.openDialog({
-        title: this.i18n.translate('Cambiar equipo'), message: `${oldText} ${moveText}`,
+        title: this.i18n.translate('character.panel.changeGear'), message: `${oldText} ${moveText}`,
         actions: [
-          { id: 'keep', label: this.i18n.translate('Dejarlas') },
-          { id: 'move', label: this.i18n.translate('Pasar cartas'), primary: true },
-          { id: 'cancel', label: this.i18n.translate('Cancelar') },
+          { id: 'keep', label: this.i18n.translate('character.panel.leaveThem') },
+          { id: 'move', label: this.i18n.translate('character.panel.moveCards'), primary: true },
+          { id: 'cancel', label: this.i18n.translate('global.cancel') },
         ],
       });
       if (choice !== 'keep' && choice !== 'move') return;
@@ -464,9 +465,9 @@ export class CharacterPanelComponent {
   async onStripEquippedCards(count: number): Promise<void> {
     const characterId = this.character().id;
     const message = count === 1
-      ? 'Se va a quitar 1 carta del equipo que llevas puesto. Vuelve a tu álbum.'
-      : 'Se van a quitar {n} cartas de todo el equipo que llevas puesto. Vuelven a tu álbum.';
-    if (!(await this.confirm('Quitar todas las cartas', 'Quitar cartas', message, { n: count }))) return;
+      ? 'card.socket.removeEquippedOne'
+      : 'card.socket.removeEquippedMany';
+    if (!(await this.confirm('card.socket.removeAll', 'card.socket.remove', message, { n: count }))) return;
     const character = this.character();
     if (character.id !== characterId) return;
     const stash = stripEquippedCards(character, this.stash());
@@ -602,9 +603,9 @@ export class CharacterPanelComponent {
     const job = this.talentJob();
     const branch = getJobBranches(job).find(({ index }) => index === branchIndex);
     if (!branch || current.spec !== undefined || (TALENT_JOB_META[job]?.rank ?? 1) < 2) return;
-    const accepted = await this.confirm('Especialización', 'Elegir',
-      '¿Especializarte en <b>{branch}</b>? Solo podrás poner puntos en esa rama de {job}: suma sus 2 skills. Para cambiarla, reiníciala en este panel ({price} Puntos Kafra).',
-      { branch: this.i18n.translate(branch.name), job: this.jobDisplayName(current), price: SPEC_RESET_KAFRA_COST },
+    const accepted = await this.confirm('talent.specialization.title', 'talent.specialization.choose',
+      'talent.specialization.confirmChoose',
+      { branch: this.i18n.t(talentBranchKey(job, branch, 'name')), job: this.jobDisplayName(current), price: SPEC_RESET_KAFRA_COST },
     );
     const character = this.character();
     if (!accepted || character.id !== current.id || this.talentJob() !== job || character.spec !== undefined) return;
@@ -615,7 +616,7 @@ export class CharacterPanelComponent {
     const before = this.character();
     const job = this.talentJob();
     if (!getJobLineage(job).includes(jobId)) return;
-    if (!(await this.confirm('Reiniciar talentos', 'Reiniciar', '¿Reiniciar todos los talentos? Recuperas todos los puntos.'))) return;
+    if (!(await this.confirm('talent.actions.reset', 'talent.actions.confirmReset', 'talent.panel.confirmReset'))) return;
     const char = this.character();
     if (char.id !== before.id || this.talentJob() !== job) return;
     const nextTalents = resetJobTalents(char.talents, jobId);
@@ -629,18 +630,18 @@ export class CharacterPanelComponent {
     const before = this.character();
     const job = this.talentJob();
     if (before.spec === undefined || (TALENT_JOB_META[job]?.rank ?? 1) < 2) return;
-    const title = 'Reiniciar especialización';
-    const message = '¿Reiniciar la especialización por {price} Puntos Kafra? Recuperas los puntos de tus árboles de {job} y vuelves a elegir una de sus tres ramas. Tienes {kafra}.';
+    const title = 'talent.specialization.reset';
+    const message = 'talent.specialization.confirmReset';
     const args = { price: SPEC_RESET_KAFRA_COST, job: this.jobDisplayName(before), kafra: this.stash().kafra };
     if (args.kafra < args.price) {
       await this.overlay.openDialog({
         title: this.i18n.translate(title),
-        message: `${this.i18n.translate(message, args)}\n${this.i18n.translate('No tienes Puntos Kafra suficientes.')}`,
-        actions: [{ id: 'close', label: this.i18n.translate('Cerrar') }],
+        message: `${this.i18n.translate(message, args)}\n${this.i18n.translate('character.panel.youDoNotHaveEnoughKafra')}`,
+        actions: [{ id: 'close', label: this.i18n.translate('global.close') }],
       });
       return;
     }
-    if (!(await this.confirm(title, 'Reiniciar', message, args))) return;
+    if (!(await this.confirm(title, 'talent.actions.confirmReset', message, args))) return;
     const char = this.character();
     if (char.id !== before.id || this.talentJob() !== job || char.spec !== before.spec) return;
     const res = resetSpecialization(char.talents, job, this.stash().kafra, char.spec);
@@ -680,10 +681,11 @@ export class CharacterPanelComponent {
     });
   }
 
+  /** 依職業與角色性別取得顯示名稱。 */
   private jobDisplayName(character: Character): string {
     const job = getJob(character.promotion ?? character.job);
-    const feminineName = character.look.gender === 'f' ? job?.nameF : undefined;
-    return this.i18n.translate(feminineName ?? job?.name ?? character.job);
+    const field = character.look.gender === 'f' && job?.nameF ? 'femaleName' : 'name';
+    return job ? this.i18n.t(jobTranslationKey(job, field)) : character.job;
   }
 
   /** 依帳號已取得的染色與歷史通關紀錄驗證配裝方案。 */
@@ -708,7 +710,7 @@ export class CharacterPanelComponent {
       message: this.i18n.translate(message, args).replaceAll(/<\/?b>/g, ''),
       actions: [
         { id: 'confirm', label: this.i18n.translate(action), primary: true },
-        { id: 'cancel', label: this.i18n.translate('Cancelar') },
+        { id: 'cancel', label: this.i18n.translate('global.cancel') },
       ],
     });
     return answer === 'confirm';

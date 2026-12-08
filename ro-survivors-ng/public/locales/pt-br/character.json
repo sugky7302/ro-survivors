@@ -192,5 +192,75 @@
     "24": {
       "name": "Bronze Sentry"
     }
+  },
+  "cosmetics": {
+    "appearance": "Aparência",
+    "empty": "Você ainda não tem cosméticos.",
+    "festival": "Festival",
+    "hide": "Ocultar",
+    "killProgress": "Derrote {m} {n} vezes ({k}/{n}).",
+    "rotate": "Girar",
+    "towerUnlock": "Desbloqueada ao concluir o andar {n} da Torre sem Fim",
+    "wear": "Usar",
+    "worn": "Em uso",
+    "yourGear": "Seu equipamento"
+  },
+  "inventory": {
+    "category": {
+      "acc": "Acessórios",
+      "all": "Tudo",
+      "armor": "Armadura",
+      "garment": "Capa",
+      "head": "Cabeça",
+      "mats": "Materiais",
+      "shield": "Escudo",
+      "shoes": "Calçados",
+      "weapon": "Armas"
+    },
+    "onlyMyJob": "Apenas minha classe",
+    "onlyNew": "Apenas novos",
+    "protect": "Proteger",
+    "selectItemHint": "Selecione um item para ver os atributos.",
+    "sell": "Vender",
+    "sort": {
+      "gs": "Pontuação",
+      "new": "Mais recentes",
+      "quality": "Qualidade",
+      "tier": "Tier"
+    }
+  },
+  "panel": {
+    "backToProntera": "Voltar para Prontera",
+    "changeGear": "Trocar equipamento",
+    "gearscore": "Gearscore",
+    "leaveThem": "Deixá-las",
+    "moveCards": "Mover cartas",
+    "socketedMany": "{old} tem {n} cartas inseridas.",
+    "socketedOne": "{old} tem 1 carta inserida.",
+    "transferAll": "Passar para {new}?",
+    "transferSome": "Passar {n} para {new}? As outras ficam na peça que você tira.",
+    "youDoNotHaveEnoughKafra": "Você não tem Pontos Kafra suficientes."
+  },
+  "stats": {
+    "allocationHint": "+: aumentar · clique direito em +: aumentar 10 · −: diminuir",
+    "cooldownSuffix": "de recarga",
+    "cost": "custo",
+    "damageSuffix": "de dano",
+    "inARun": "Em uma partida",
+    "instant": "instantâneo",
+    "max": "máx.",
+    "pointsLeft": "Pontos restantes:",
+    "resetStats": "Redefinir atributos",
+    "scale": "escala",
+    "stats": "Atributos"
+  },
+  "tabs": {
+    "cards": "Cartas",
+    "cosmetics": "Cosméticos",
+    "equipment": "Equipamento",
+    "inventory": "Inventário",
+    "job": "Job",
+    "pets": "Mascotes",
+    "status": "Status"
   }
 }

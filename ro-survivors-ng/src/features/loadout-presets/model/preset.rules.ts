@@ -5,7 +5,7 @@
 
 import type { JobId } from '@entities/job';
 import type { AccountStash, GearInstance } from '@entities/account-stash';
-import { getCardById, socketCard, unsocketCard } from '@entities/card';
+import { cardNameKey, getCardById, socketCard, unsocketCard } from '@entities/card';
 import {
   PRIMARY_STATS,
   STAT_MAXIMUM,
@@ -20,6 +20,7 @@ import {
   EQUIPMENT_SLOTS,
   canEquipInSlot,
   formatItemDisplayName,
+  formatKeyedGearName,
   getEquipmentById,
   isTwoHandedWeapon,
   EquipmentSlotId,
@@ -124,7 +125,10 @@ export function applyLoadoutPreset(
   const warnings: PresetWarning[] = [];
   const translateName = context.translateName ?? ((key: string) => key);
   const locale = context.locale ?? 'es';
-  const gearName = (gear: GearInstance): string => formatItemDisplayName({
+  const translateKey = context.translateKey;
+  const gearName = (gear: GearInstance): string => translateKey
+    ? formatKeyedGearName(gear, translateKey, locale)
+    : formatItemDisplayName({
     itemId: gear.itemId,
     refine: gear.refine,
     affixes: gear.affixes as readonly GearAffix[] | undefined,
@@ -212,7 +216,7 @@ export function applyLoadoutPreset(
       const def = getEquipmentById(itemId);
       warnings.push({
         key: 'npc.kafra.warning.missingItem',
-        args: { item: translateName(def?.name ?? `#${itemId}`) },
+        args: { item: def && translateKey ? translateKey(`equipment.${itemId}.presetName`) : translateName(def?.name ?? `#${itemId}`) },
       });
       continue;
     }
@@ -320,7 +324,7 @@ export function applyLoadoutPreset(
         const cardDef = getCardById(wanted);
         warnings.push({
           key: 'npc.kafra.warning.missingCard',
-          args: { card: lookupItemName(cardDef?.name ?? `#${wanted}`, locale) },
+          args: { card: cardDef && translateKey ? translateKey(cardNameKey(wanted)) : lookupItemName(cardDef?.name ?? `#${wanted}`, locale) },
         });
       }
     }

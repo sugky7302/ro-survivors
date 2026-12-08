@@ -192,5 +192,75 @@
     "24": {
       "name": "Bronze Sentry"
     }
+  },
+  "cosmetics": {
+    "appearance": "Appearance",
+    "empty": "You don't have any cosmetics yet.",
+    "festival": "Festival",
+    "hide": "Hide",
+    "killProgress": "Defeat {m} {n} times ({k}/{n}).",
+    "rotate": "Rotate",
+    "towerUnlock": "Unlocked by clearing floor {n} of the Endless Tower",
+    "wear": "Wear",
+    "worn": "Worn",
+    "yourGear": "Your gear"
+  },
+  "inventory": {
+    "category": {
+      "acc": "Accessories",
+      "all": "All",
+      "armor": "Armor",
+      "garment": "Garment",
+      "head": "Head",
+      "mats": "Materials",
+      "shield": "Shield",
+      "shoes": "Footgear",
+      "weapon": "Weapons"
+    },
+    "onlyMyJob": "Only my job",
+    "onlyNew": "Only new",
+    "protect": "Protect",
+    "selectItemHint": "Select an item to see its stats.",
+    "sell": "Sell",
+    "sort": {
+      "gs": "Score",
+      "new": "Newest",
+      "quality": "Quality",
+      "tier": "Tier"
+    }
+  },
+  "panel": {
+    "backToProntera": "Back to Prontera",
+    "changeGear": "Change gear",
+    "gearscore": "Gearscore",
+    "leaveThem": "Leave them",
+    "moveCards": "Move cards",
+    "socketedMany": "{old} has {n} cards socketed.",
+    "socketedOne": "{old} has 1 card socketed.",
+    "transferAll": "Move them to {new}?",
+    "transferSome": "Move {n} to {new}? The rest stay on the piece you take off.",
+    "youDoNotHaveEnoughKafra": "You do not have enough Kafra Points."
+  },
+  "stats": {
+    "allocationHint": "+: raise · Right click on +: raise 10 · −: lower",
+    "cooldownSuffix": "cooldown",
+    "cost": "cost",
+    "damageSuffix": "damage",
+    "inARun": "In a run",
+    "instant": "instant",
+    "max": "max",
+    "pointsLeft": "Points left:",
+    "resetStats": "Reset stats",
+    "scale": "scale",
+    "stats": "Stats"
+  },
+  "tabs": {
+    "cards": "Cards",
+    "cosmetics": "Cosmetics",
+    "equipment": "Equipment",
+    "inventory": "Inventory",
+    "job": "Job",
+    "pets": "Pets",
+    "status": "Status"
   }
 }

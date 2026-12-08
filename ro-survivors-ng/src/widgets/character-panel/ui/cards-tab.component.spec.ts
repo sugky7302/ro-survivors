@@ -8,6 +8,9 @@ import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { expect, it } from 'vitest';
 import { CardsTabComponent } from './cards-tab.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 function memoryStorage() {
   const map = new Map<string, string>();
@@ -19,7 +22,7 @@ function memoryStorage() {
   };
 }
 
-it('C6 卡片冊載入原作 110 張立繪路徑，詳細資料使用 assets/cards/<id>.png', () => {
+it('C6 卡片冊載入原作 110 張立繪路徑，詳細資料使用 assets/cards/<id>.png', async () => {
   const cardsWithArt = Object.values(CARD_CATALOG).filter(({ image }) => !!image);
   expect(cardsWithArt).toHaveLength(110);
   const cards = Object.fromEntries(cardsWithArt.map(({ id, name, image }) => [id, { name, image, description: [] }]));
@@ -28,6 +31,7 @@ it('C6 卡片冊載入原作 110 張立繪路徑，詳細資料使用 assets/car
     { provide: AssetManifestService, useValue: { manifest: () => ({ cards }) } },
   ] });
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
+  await TestBed.inject(TranslateService).preloadDomains(['card', 'character', 'equipment']);
   const fixture = TestBed.createComponent(CardsTabComponent);
   fixture.componentRef.setInput('character', normalizeCharacter({
     id: 'cards-test', name: 'Cards Test', slot: 0, job: 'swordsman', record: {},
@@ -63,6 +67,7 @@ it('卡片冊 8 種部位篩選顯示張數且停用空分類；插卡覆蓋層�
   });
   await TestBed.inject(TranslateService).setLocale('es');
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
+  await TestBed.inject(TranslateService).preloadDomains(['card', 'character', 'equipment']);
   const fixture = TestBed.createComponent(CardsTabComponent);
   const character = normalizeCharacter({
     id: 'cards-filter', name: 'Cards Filter', slot: 0, job: 'swordsman', record: {},
@@ -112,6 +117,7 @@ it('卡片冊只列出已獲得的擴充卡片，未獲得的卡片不預先列�
   const expanded = TestBed.inject(ExpandedContentSetting);
   expect(expanded.enabled()).toBe(true);
 
+  await TestBed.inject(TranslateService).preloadDomains(['card', 'character', 'equipment']);
   const fixture = TestBed.createComponent(CardsTabComponent);
   fixture.componentRef.setInput('character', normalizeCharacter({
     id: 'cards-exp', name: 'Cards Exp', slot: 0, job: 'swordsman', record: {},
@@ -163,6 +169,7 @@ it('沒有任何卡片時卡片冊與插卡清單顯示原作的空狀態文字'
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('zh-TW');
 
+  await TestBed.inject(TranslateService).preloadDomains(['card', 'character', 'equipment']);
   const fixture = TestBed.createComponent(CardsTabComponent);
   fixture.componentRef.setInput('character', normalizeCharacter({
     id: 'cards-empty', name: 'Cards Empty', slot: 0, job: 'swordsman', record: {},
@@ -192,6 +199,7 @@ it('擴充內容開啟時，原作 #4024 浮游生物卡片於效果下方顯示
   const expanded = TestBed.inject(ExpandedContentSetting);
   expanded.setEnabled(true);
 
+  await TestBed.inject(TranslateService).preloadDomains(['card', 'character', 'equipment']);
   const fixture = TestBed.createComponent(CardsTabComponent);
   fixture.componentRef.setInput('character', normalizeCharacter({
     id: 'cards-plankton', name: 'Plankton Test', slot: 0, job: 'swordsman', record: {},

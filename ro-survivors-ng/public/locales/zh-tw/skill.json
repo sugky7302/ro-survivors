@@ -3,157 +3,201 @@
     "levelGains": "Lv {n}：+{d}% 傷害 · 每 {levels} 級 +{h}% HP"
   },
   "abracadabra": {
-    "name": "隨機技能"
+    "name": "隨機技能",
+    "tooltipDescription": "隨機法術：流星雨、冰霜爆發、雷擊怪物群、治療、拉近並暈眩敵人的重力，或好運降臨（6 秒內 +30% 傷害）。"
   },
   "acidTerror": {
-    "name": "強酸攻擊"
+    "name": "強酸攻擊",
+    "tooltipDescription": "向最近的敵人丟出強酸瓶：沉重傷害並腐蝕其護甲（5 秒內受到傷害提高 15%）。"
   },
   "angelus": {
     "name": "天使之護"
   },
   "aquaBenedicta": {
-    "name": "天使之淚"
+    "name": "天使之淚",
+    "tooltipDescription": "將聖水灑向最近的敵群：水窪持續 6 秒，每秒傷害站在其中的敵人，你站在裡面時會回復 HP。"
   },
   "arcaneShot": {
-    "name": "奧術射擊"
+    "name": "奧術射擊",
+    "tooltipDescription": "對射程內最大敵群的中心發射奧術射擊：命中時釋放脈衝，把附近怪物（頭目除外）拉向中心。"
   },
   "arrowRain": {
-    "name": "箭矢暴雨"
+    "name": "箭矢暴雨",
+    "tooltipDescription": "向天空射出一輪箭矢，隨即落在被標記的敵群上。"
   },
   "arrowRepel": {
-    "name": "衝鋒箭"
+    "name": "衝鋒箭",
+    "tooltipDescription": "巨大箭矢，貫穿所有敵人並將其遠遠擊退。若射出多支，每個敵人只有第一支命中的箭造成完整傷害；其餘造成 50%。"
   },
   "arrowShower": {
-    "name": "箭雨"
+    "name": "箭雨",
+    "tooltipDescription": "對敵群射出扇形箭矢：命中前方所有敵人並擊退。射出 2 輪。等級與卡片最多 5 輪；每輪傷害比前一輪低 10%。範圍帶來的射程增加會越來越少。"
   },
   "arrowVulcan": {
-    "name": "奧義箭亂舞"
+    "name": "奧義箭亂舞",
+    "tooltipDescription": "對最近的敵人快速連射五支箭。"
   },
   "asuraStrike": {
-    "name": "阿修羅霸凰拳"
+    "name": "阿修羅霸凰拳",
+    "tooltipDescription": "將全部的氣集中在一記兇猛的拳頭，打向射程內最強的敵人。"
   },
   "autoBerserk": {
     "name": "狂暴狀態"
   },
   "autoCounter": {
-    "name": "反擊"
+    "name": "反擊",
+    "tooltipDescription": "敵人攻擊你時，你會猛烈反擊（並以較弱的力道打擊其周圍）。"
   },
   "autoGuard": {
-    "name": "自動防禦"
+    "name": "自動防禦",
+    "tooltipDescription": "12 秒內，盾牌格擋 25% 受到的攻擊（不造成任何傷害）。需要盾牌。"
   },
   "axeBoomerang": {
-    "name": "回力斧"
+    "name": "回力斧",
+    "tooltipDescription": "擲出旋轉的斧頭，貫穿所有敵人並飛回。"
   },
   "axeTornado": {
-    "name": "旋風斧"
+    "name": "旋風斧",
+    "tooltipDescription": "揮舞武器旋轉三圈：每一圈都傷害並推開周圍敵人。"
   },
   "backStab": {
-    "name": "背刺"
+    "name": "背刺",
+    "tooltipDescription": "出現在最近敵人的背後並狠狠刺下。"
   },
   "bash": {
-    "name": "狂擊"
+    "name": "狂擊",
+    "tooltipDescription": "對最近的敵人施以強力一擊。傷害強化卡會讓它有機率暈眩敵人。"
   },
   "beastStrafing": {
-    "name": "動物猛擊"
+    "name": "動物猛擊",
+    "tooltipDescription": "對射程內最強的敵人射出兩支重箭：對頭目與菁英 +50% 傷害。"
   },
   "benedictio": {
-    "name": "聖母之祈福"
+    "name": "聖母之祈福",
+    "tooltipDescription": "祝福周圍地面：傷害附近敵人（對不死與暗屬性有效），並使其在 5 秒內受到傷害提高 15%。"
   },
   "blessing": {
-    "name": "天使之賜福"
+    "name": "天使之賜福",
+    "tooltipDescription": "為自己賜福 12 秒：傷害提高、詠唱加快。"
   },
   "blitzBeat": {
-    "name": "閃電衝擊"
+    "name": "閃電衝擊",
+    "tooltipDescription": "你的獵鷹對隨機敵人俯衝三次，也會傷害其周圍敵人。"
   },
   "bowlingBash": {
-    "name": "怪物互擊"
+    "name": "怪物互擊",
+    "tooltipDescription": "對最近的敵人施以兩記雙手劍重擊並將其擊飛：其後方的敵人受到該擊 60% 的傷害並被擊退。"
   },
   "brandishSpear": {
-    "name": "騎乘攻擊"
+    "name": "騎乘攻擊",
+    "tooltipDescription": "在大嘴鳥上橫掃前方一切：傷害並推開扇形範圍內的敵人。"
   },
   "callHomunculus": {
-    "name": "生命體召喚"
+    "name": "生命體召喚",
+    "tooltipDescription": "召喚你的生命體 18 秒：牠會跟著你，每秒撲向最近的敵人一次。"
   },
   "callSpirits": {
-    "name": "蓄氣"
+    "name": "蓄氣",
+    "tooltipDescription": "召喚環繞你 8 秒的氣彈，擊中碰到的敵人。"
   },
   "caltrops": {
-    "name": "撒菱"
+    "name": "撒菱",
+    "tooltipDescription": "在你與敵人之間撒下一圈撒菱：踩到的敵人受到傷害並減速。"
   },
   "cartRevolution": {
-    "name": "手推車攻擊"
+    "name": "手推車攻擊",
+    "tooltipDescription": "用手推車撞向敵人：擊中周圍所有敵人並將其擊飛。"
   },
   "cartRush": {
-    "name": "手推車衝撞"
+    "name": "手推車衝撞",
+    "tooltipDescription": "推著手推車朝前進方向衝鋒，期間不受傷害：輾過擋路的敵人並將其推開，殺出一條路。停下時暈眩 3 公尺內的敵人 1 秒。"
   },
   "chainAction": {
     "name": "連鎖衝擊"
   },
   "chainCombo": {
-    "name": "連環全身掌"
+    "name": "連環全身掌",
+    "tooltipDescription": "對最近的敵人快速連擊四下。"
   },
   "chargeAttack": {
-    "name": "衝鋒攻擊"
+    "name": "衝鋒攻擊",
+    "tooltipDescription": "大嘴鳥衝向 6 公尺內最強的敵人：距離越遠打得越重（最多兩倍）並使其暈眩。"
   },
   "chemicalProtection": {
-    "name": "化學保護"
+    "name": "化學保護",
+    "tooltipDescription": "15 秒內受到傷害減少 12%，護甲 +1。"
   },
   "cicada": {
     "name": "金蟬脫殼"
   },
   "claymoreTrap": {
-    "name": "爆散陷阱"
+    "name": "爆散陷阱",
+    "tooltipDescription": "在敵人附近設置 2 個陷阱：第一個被踩到的會爆炸並傷害周圍所有敵人。持續 12 秒。"
   },
   "cloaking": {
-    "name": "偽裝"
+    "name": "偽裝",
+    "tooltipDescription": "隱形 4 秒：敵人碰不到你，移動速度 +20%，傷害 +20%。"
   },
   "coldbolt": {
-    "name": "冰箭術"
+    "name": "冰箭術",
+    "tooltipDescription": "冰箭從天而降並造成緩速（可學會冰凍）。每級多一發（每 4 次強化才多一發，且不會出現傷害卡）。"
   },
   "comboFinish": {
-    "name": "猛龍誇強"
+    "name": "猛龍誇強",
+    "tooltipDescription": "對最近的敵人施以毀滅性的終結一擊：爆裂並傷害周圍所有敵人。"
   },
   "concentration": {
-    "name": "心神凝聚"
+    "name": "心神凝聚",
+    "tooltipDescription": "10 秒內：AGI 與 DEX +12%。"
   },
   "counterKick": {
-    "name": "還擊踢"
+    "name": "還擊踢",
+    "tooltipDescription": "被擊中時反擊（每 3.6 秒），造成範圍傷害。"
   },
   "crazyUproar": {
-    "name": "大聲吶喊"
+    "name": "大聲吶喊",
+    "tooltipDescription": "戰吼：接下來 3 個技能多波及 1 個敵人。"
   },
   "daggerThrowing": {
     "name": "飛刀修練"
   },
   "decreaseAgi": {
-    "name": "緩速術"
+    "name": "緩速術",
+    "tooltipDescription": "使周圍敵人緩速並造成少量神聖傷害的波動。神聖之光與光獵對緩速中的敵人傷害 +30%。"
   },
   "deluge": {
-    "name": "水元素領域"
+    "name": "水元素領域",
+    "tooltipDescription": "在腳下引水淹沒地面 8 秒：在其中時每秒回復 2% HP，踏入的敵人會被浸濕（變慢並受到些許傷害）。"
   },
   "demonBane": {
     "name": "天使之擊"
   },
   "demonstration": {
-    "name": "火煙瓶投擲"
+    "name": "火煙瓶投擲",
+    "tooltipDescription": "向一群敵人丟出火焰瓶：地面燃燒 6 秒，灼燒踩到的敵人。"
   },
   "demoralizingShout": {
-    "name": "降低士氣的吶喊"
+    "name": "降低士氣的吶喊",
+    "tooltipDescription": "降低附近敵人士氣的吶喊：6 秒內造成的傷害減少 20%，並對其造成少量傷害。"
   },
   "desperado": {
-    "name": "亡命之徒"
+    "name": "亡命之徒",
+    "tooltipDescription": "向四面八方射擊。"
   },
   "detecting": {
-    "name": "獵鷹尋敵"
+    "name": "獵鷹尋敵",
+    "tooltipDescription": "你的獵鷹標記視野內最強的 3 個敵人：6 秒內受到傷害提高 20%。"
   },
   "discount": {
     "name": "低價買進"
   },
   "dissonance": {
-    "name": "不諧和音"
+    "name": "不諧和音",
+    "tooltipDescription": "你演奏（或跳）出糟糕的東西：四次不協調音符脈衝傷害附近敵人。"
   },
   "divestWeapon": {
-    "name": "卸除武器"
+    "name": "卸除武器",
+    "tooltipDescription": "繳械射程內最強的 2 個敵人：8 秒內造成的傷害減少 35%。"
   },
   "divineProtection": {
     "name": "天使之護"
@@ -162,124 +206,162 @@
     "name": "二刀連擊"
   },
   "doubleStrafe": {
-    "name": "二連矢"
+    "name": "二連矢",
+    "tooltipDescription": "極快的箭矢齊射，左右交替彎曲射向最近的敵人。"
   },
   "drumBattlefield": {
-    "name": "戰鼓震天"
+    "name": "戰鼓震天",
+    "tooltipDescription": "12 秒內：+12% 傷害與 +1 護甲。"
   },
   "earthSpike": {
-    "name": "地震術"
+    "name": "地震術",
+    "tooltipDescription": "最近敵人的腳下冒出岩刺並將其擊飛。每級多一根尖刺。"
   },
   "enchantPoison": {
-    "name": "塗毒"
+    "name": "塗毒",
+    "tooltipDescription": "12 秒內，你所有物理攻擊都會帶毒（3 秒內每秒 5.5 傷害，隨 ATK 成長）。"
   },
   "endure": {
-    "name": "霸體"
+    "name": "霸體",
+    "tooltipDescription": "你硬扛攻擊：8 秒內受到傷害 -24%。"
   },
   "energyCoat": {
     "name": "能量外套"
   },
   "enlargeWeight": {
-    "name": "負重量上升"
+    "name": "負重量上升",
+    "tooltipDescription": "HP 低於 20% 時架起手推車：恢復最大 HP 的 20%，推開周圍所有敵人，4 秒內受到傷害 -80%，但移動速度降低 25%。"
   },
   "envenom": {
-    "name": "施毒"
+    "name": "施毒",
+    "tooltipDescription": "帶毒的快速刺擊（持續傷害）。裝備弓時，改為射出毒箭。"
   },
   "esma": {
-    "name": "艾斯麻"
+    "name": "艾斯麻",
+    "tooltipDescription": "對最近的敵人發射靈魂箭。每級多一發。"
   },
   "estin": {
-    "name": "艾斯提"
+    "name": "艾斯提",
+    "tooltipDescription": "對最近的敵人颳起一陣靈風：傷害並推開其周圍敵人。"
   },
   "estun": {
-    "name": "艾斯敦"
+    "name": "艾斯敦",
+    "tooltipDescription": "對視野內最強的敵人施以靈魂打擊：使其暈眩。"
   },
   "fallingStar": {
-    "name": "流星墜落"
+    "name": "流星墜落",
+    "tooltipDescription": "四顆星星隨機落在敵人身上並在其周圍爆炸。"
   },
   "fanOfKnives": {
-    "name": "飛刀扇"
+    "name": "飛刀扇",
+    "tooltipDescription": "在身邊連續擲出兩輪扇形飛刀，命中附近所有敵人。卡片最多 3 輪；每輪傷害比前一輪低 20%。"
   },
   "fingerOffensive": {
-    "name": "彈指神通"
+    "name": "彈指神通",
+    "tooltipDescription": "對最近的敵人連續發射三顆氣彈。"
   },
   "fireArrow": {
-    "name": "火焰箭"
+    "name": "火焰箭",
+    "tooltipDescription": "向最近的敵人拋射火焰箭：如火球般爆炸，對命中範圍內的一切造成傷害並點燃，火花濺射到更外圍燃燒周圍敵人。"
   },
   "firePillar": {
-    "name": "火柱攻擊"
+    "name": "火柱攻擊",
+    "tooltipDescription": "火柱從一群敵人腳下噴發，連續燃燒四次。"
   },
   "fireWall": {
-    "name": "火焰之壁"
+    "name": "火焰之壁",
+    "tooltipDescription": "在你與敵人之間升起火牆。牆內的敵人移動速度降低 25%。"
   },
   "firebolt": {
-    "name": "火箭術"
+    "name": "火箭術",
+    "tooltipDescription": "火球從天而降，隨機砸向附近的敵人。每級多一發（每 4 次強化才多一發，且不會出現傷害卡）。"
   },
   "flamingPetals": {
-    "name": "火炎花"
+    "name": "火炎花",
+    "tooltipDescription": "落在敵群上的火焰花瓣。"
   },
   "frostDiver": {
-    "name": "冰凍術"
+    "name": "冰凍術",
+    "tooltipDescription": "沿地面延伸的冰痕，凍結敵人。不造成傷害：純控場。"
   },
   "frostNova": {
-    "name": "霜凍之術"
+    "name": "霜凍之術",
+    "tooltipDescription": "在身邊爆發冰霜：傷害附近敵人並冰凍 2 秒。"
   },
   "fullMoonKick": {
-    "name": "滿月踢"
+    "name": "滿月踢",
+    "tooltipDescription": "如滿月般的迴旋踢：傷害並推開周圍所有敵人。"
   },
   "fury": {
-    "name": "爆氣"
+    "name": "爆氣",
+    "tooltipDescription": "釋放氣勢：12 秒內 +10% 爆擊與 +10 冷卻縮減。"
   },
   "graffiti": {
-    "name": "塗鴉"
+    "name": "塗鴉",
+    "tooltipDescription": "在一群敵人腳下塗鴉 7 秒：踩到的敵人會減速、受到些許傷害，且受到所有傷害提高 10%。"
   },
   "grandCross": {
-    "name": "聖錘 十字星"
+    "name": "聖錘 十字星",
+    "tooltipDescription": "在身邊展開巨大的光之十字：沉重的神聖傷害（對不死與暗屬性有效），但消耗當前 HP 的 8%。"
   },
   "greed": {
-    "name": "貪婪"
+    "name": "貪婪",
+    "tooltipDescription": "一口氣撿起周圍所有戰利品，你的貪婪會打擊附近的敵人（並讓你獲得些許金幣）。"
   },
   "grimtooth": {
-    "name": "無影之牙"
+    "name": "無影之牙",
+    "tooltipDescription": "暗影之刃從你前方地面直線冒出：傷害整排敵人。"
   },
   "groundDrift": {
-    "name": "四面埋伏"
+    "name": "四面埋伏",
+    "tooltipDescription": "在敵群上爆炸的手榴彈。"
   },
   "heal": {
-    "name": "治癒術"
+    "name": "治癒術",
+    "tooltipDescription": "光之脈衝：治療自己並傷害周圍敵人（對不死與暗屬性有效）。超出最大 HP 的治療量會儲存為恩典：下一次治癒術會將其釋放為額外傷害（最多 +100%）。"
   },
   "heavensDrive": {
-    "name": "崩裂術"
+    "name": "崩裂術",
+    "tooltipDescription": "大地在一群敵人腳下爆出尖刺：五次脈衝將其推開。"
   },
   "heelDrop": {
-    "name": "砸踢"
+    "name": "砸踢",
+    "tooltipDescription": "對最近的敵人施以腳跟踢，使其暈眩 1.1 秒。"
   },
   "hiding": {
-    "name": "隱匿"
+    "name": "隱匿",
+    "tooltipDescription": "每隔一段時間隱身 1.8 秒：敵人碰不到你且你移動更快。現身後 4 秒內傷害提高 10%。"
   },
   "hindsight": {
-    "name": "自動念咒"
+    "name": "自動念咒",
+    "tooltipDescription": "10 秒內，每次普通攻擊有 30% 機率對目標施放火箭術、冰箭術或雷擊術（隨 MATK 成長）。"
   },
   "holyCross": {
-    "name": "聖十字攻擊"
+    "name": "聖十字攻擊",
+    "tooltipDescription": "對最近的敵人施以兩道十字形聖光斬擊（對不死與暗屬性有效）。"
   },
   "holyLight": {
-    "name": "神聖之光"
+    "name": "神聖之光",
+    "tooltipDescription": "對視野內的頭目降下聖光柱；若無頭目則落在最大的敵群上：非常強的一擊，也會波及周圍（對不死與暗屬性有效）。"
   },
   "holySmite": {
-    "name": "神聖重擊"
+    "name": "神聖重擊",
+    "tooltipDescription": "對最近的敵人施以受祝福的錘擊：兇猛的物理打擊並使其短暫暈眩。每命中一個敵人就祝福你的武器一次：接下來的普通攻擊傷害 +50%，並釋放擊中周圍的神聖波動。需要鈍器、拳套或書本。"
   },
   "homunculus": {
     "name": "凡尼米斯"
   },
   "hpRecovery": {
-    "name": "快速恢復"
+    "name": "快速恢復",
+    "tooltipDescription": "10 秒內每秒回復最大生命的 1%。只在生命低於 80% 時施放。"
   },
   "huuma": {
-    "name": "投擲風魔飛鏢"
+    "name": "投擲風魔飛鏢",
+    "tooltipDescription": "巨型手裡劍，飛出再飛回，貫穿一切。"
   },
   "impositio": {
-    "name": "神威祈福"
+    "name": "神威祈福",
+    "tooltipDescription": "15 秒內傷害提高 10%。"
   },
   "improveDodge": {
     "name": "殘影"
@@ -288,25 +370,31 @@
     "name": "加速術"
   },
   "intimidate": {
-    "name": "脅持"
+    "name": "脅持",
+    "tooltipDescription": "抓住最近的敵人並將其遠遠拋出：造成傷害並暈眩 1 秒。"
   },
   "jupitelThunder": {
-    "name": "雷鳴術"
+    "name": "雷鳴術",
+    "tooltipDescription": "對最近的敵人發射雷球：沉重傷害並將其擊飛。貫穿一個敵人。"
   },
   "kaahi": {
-    "name": "凱阿希"
+    "name": "凱阿希",
+    "tooltipDescription": "15 秒內，每次受到攻擊都會回復最大 HP 的 2%。"
   },
   "kaizel": {
-    "name": "凱易哲"
+    "name": "凱易哲",
+    "tooltipDescription": "30 秒內，若某次攻擊會讓你死亡，你會以一半 HP 站起來（一次）。"
   },
   "kaupe": {
-    "name": "凱誣僕"
+    "name": "凱誣僕",
+    "tooltipDescription": "靈魂替你擋下接下來 3 次攻擊（不造成任何傷害）。"
   },
   "kihop": {
     "name": "氣合"
   },
   "kunai": {
-    "name": "投擲飛刀"
+    "name": "投擲飛刀",
+    "tooltipDescription": "極快的扇形苦無。"
   },
   "legacyA": {
     "ahoraV": "（目前 {v}）",
@@ -346,55 +434,68 @@
     "rerollDeck": "重抽全部"
   },
   "lightning": {
-    "name": "雷擊術"
+    "name": "雷擊術",
+    "tooltipDescription": "對隨機敵人降下閃電。每級多一發（每 4 次強化才多一發，且不會出現傷害卡）。"
   },
   "lightningStrike": {
-    "name": "雷擊碎"
+    "name": "雷擊碎",
+    "tooltipDescription": "在你周圍釋放電流。"
   },
   "lokisVeil": {
-    "name": "洛奇的悲鳴"
+    "name": "洛奇的悲鳴",
+    "tooltipDescription": "在腳下展開 8 秒的帷幕：其中的敵人被致盲且傷害減半。"
   },
   "lordOfVermilion": {
-    "name": "怒雷強擊"
+    "name": "怒雷強擊",
+    "tooltipDescription": "在大範圍內降下無盡雷電：多次打擊並可能致盲敵人。"
   },
   "lullaby": {
-    "name": "搖籃曲"
+    "name": "搖籃曲",
+    "tooltipDescription": "使附近敵人睡眠 2.5 秒的搖籃曲（頭目減半）。"
   },
   "madnessCanceller": {
     "name": "瘋狂凱斯樂"
   },
   "magnificat": {
-    "name": "聖母之頌歌"
+    "name": "聖母之頌歌",
+    "tooltipDescription": "12 秒內：+30 冷卻縮減。"
   },
   "magnum": {
-    "name": "怒爆"
+    "name": "怒爆",
+    "tooltipDescription": "在身邊引發火焰爆炸並擊退敵人。"
   },
   "magnusExorcismus": {
-    "name": "十字驅魔攻擊"
+    "name": "十字驅魔攻擊",
+    "tooltipDescription": "神聖十字對一片區域打擊六次：對其中一切造成沉重傷害（對不死與暗屬性有效）。"
   },
   "makingArrow": {
     "name": "製作箭"
   },
   "mammonite": {
-    "name": "金錢攻擊"
+    "name": "金錢攻擊",
+    "tooltipDescription": "對最近的敵人施以非常強力的金幣打擊。"
   },
   "meteorStorm": {
-    "name": "隕石術"
+    "name": "隕石術",
+    "tooltipDescription": "隕石隨機落在一群敵人身上：每顆都會範圍爆炸並可能暈眩。"
   },
   "mildWind": {
     "name": "溫和之風"
   },
   "napalm": {
-    "name": "心靈爆破"
+    "name": "心靈爆破",
+    "tooltipDescription": "對最近的敵人及其周圍施以幽靈打擊。片刻後，幽靈回響會使範圍內的敵人暈眩 0.8 秒（頭目除外）。"
   },
   "newMoonKick": {
-    "name": "新月踢"
+    "name": "新月踢",
+    "tooltipDescription": "跳向射程內最強的敵人並以兇猛的踢擊落地；落地後短時間內免疫傷害。"
   },
   "ninjaSoul": {
     "name": "靈魂"
   },
   "oreDiscovery": {
-    "name": "尋找礦石"
+    "name": "尋找礦石",
+    "tooltipDescription": "礦石雨落在一群敵人身上：六塊岩石擊中並將其推開。"
   },
   "overcharge": {
     "name": "高價賣出"
@@ -407,79 +508,103 @@
   },
   "peco": {
     "description": "你的坐騎：騎過敵人時將其踐踏。",
-    "name": "大嘴鳥"
+    "name": "大嘴鳥",
+    "tooltipDescription": "你的坐騎：騎過敵人時將其踐踏。"
   },
   "phantasmicArrow": {
-    "name": "幻影箭"
+    "name": "幻影箭",
+    "tooltipDescription": "巨大的幻影之箭：貫穿所有敵人並將其遠遠擊退。"
   },
   "pierce": {
-    "name": "連刺攻擊"
+    "name": "連刺攻擊",
+    "tooltipDescription": "對最近的敵人連刺三下。"
   },
   "poisonBomb": {
-    "name": "毒藥瓶"
+    "name": "毒藥瓶",
+    "tooltipDescription": "向一群敵人丟出毒藥瓶：爆裂後傷害所有敵人，並使其重度中毒 4.5 秒。"
   },
   "potionPitcher": {
-    "name": "藥水投擲"
+    "name": "藥水投擲",
+    "tooltipDescription": "受傷時，為自己丟一瓶藥水，回復最大 HP 的 18%。"
   },
   "provoke": {
-    "name": "挑釁"
+    "name": "挑釁",
+    "tooltipDescription": "挑釁附近敵人：5 秒內受到的傷害 +20%。"
   },
   "pushcart": {
     "name": "手推車使用"
   },
   "raid": {
-    "name": "潛擊"
+    "name": "潛擊",
+    "tooltipDescription": "向四周斬擊：傷害附近敵人，使其致盲 1.5 秒，並在 4 秒內受到傷害提高 10%。"
   },
   "rapidShower": {
-    "name": "五連擊"
+    "name": "五連擊",
+    "tooltipDescription": "對最近的敵人連射子彈。"
   },
   "retreat": {
-    "name": "撤退"
+    "name": "撤退",
+    "tooltipDescription": "你向後跳離最近的敵人，落地時射出強力一箭，貫穿直線上的一切。1.5 秒內免疫傷害。"
   },
   "roundhouse": {
-    "name": "轉身踢"
+    "name": "轉身踢",
+    "tooltipDescription": "迴旋踢，擊中並拋飛周圍敵人。"
   },
   "rushQuake": {
-    "name": "衝擊震地"
+    "name": "衝擊震地",
+    "tooltipDescription": "用盡全力重擊地面：衝擊波傷害周圍所有敵人並可能使其暈眩。"
   },
   "ruwach": {
-    "name": "光獵"
+    "name": "光獵",
+    "tooltipDescription": "光球如護盾般環繞你旋轉 10 秒：傷害並推開碰到的敵人，並持續旋轉（對不死與暗屬性有效）。依 ATK 或 MATK 中較高者成長。"
   },
   "safetyWall": {
-    "name": "暗之障壁"
+    "name": "暗之障壁",
+    "tooltipDescription": "光之屏障環繞你，吸收接下來受到的 3 次攻擊。"
   },
   "sanctuary": {
-    "name": "光耀之堂"
+    "name": "光耀之堂",
+    "tooltipDescription": "淨化腳下地面 8 秒：在其中時每秒回復 1.5% HP，踏入的敵人會燃燒（對不死與暗屬性有效）。"
   },
   "sandAttack": {
-    "name": "噴砂"
+    "name": "噴砂",
+    "tooltipDescription": "撒出扇形沙子：傷害前方所有敵人並致盲 2.3 秒（致盲的敵人會四處遊蕩不攻擊）。"
   },
   "sandman": {
-    "name": "睡魔陷阱"
+    "name": "睡魔陷阱",
+    "tooltipDescription": "向一群敵人撒出魔法沙：使其睡眠 2.5 秒（頭目減半）。"
   },
   "shadowstep": {
-    "name": "影步"
+    "name": "影步",
+    "tooltipDescription": "出現在附近最強敵人的背後並使其暈眩；2 秒內迴避 +15%、移動速度 +50%。每次跳躍後 0.5 秒內免疫傷害。"
   },
   "shieldBash": {
-    "name": "盾牌衝擊"
+    "name": "盾牌衝擊",
+    "tooltipDescription": "向最近的敵人投射光之盾：擊中沿途所有目標。若投出多面，每個敵人只有第一面命中的盾造成完整傷害；其餘造成 25%。需要盾牌。"
   },
   "shieldBoomerang": {
-    "name": "迴旋盾擊"
+    "name": "迴旋盾擊",
+    "tooltipDescription": "擲出盾牌：擊中沿途所有目標並回到手臂上。需要盾牌。"
   },
   "shieldCharge": {
-    "name": "盾擊"
+    "name": "盾擊",
+    "tooltipDescription": "持盾衝向最近的敵人：大嘴鳥向前猛衝，擊中、推開並可能暈眩直線上的所有敵人。需要盾牌。"
   },
   "shuriken": {
-    "name": "投擲飛鏢"
+    "name": "投擲飛鏢",
+    "tooltipDescription": "貫穿的手裡劍。"
   },
   "siegfried": {
-    "name": "不死神齊格弗里德"
+    "name": "不死神齊格弗里德",
+    "tooltipDescription": "10 秒內受到傷害減少 15%。"
   },
   "sight": {
-    "name": "火狩"
+    "name": "火狩",
+    "tooltipDescription": "環繞你旋轉 10 秒的火焰，會燒傷碰到的敵人。火焰燃燒期間，每 3 秒向外射出到中距離再返回，燒傷沿途所有敵人。"
   },
   "signumCrucis": {
-    "name": "天使之光"
+    "name": "天使之光",
+    "tooltipDescription": "以神聖之環淨化周圍地面 6 秒：每秒傷害圈內敵人並加以標記。被標記的敵人受到你所有神聖技能的傷害提高（對不死與暗屬性有效）。"
   },
   "singleAction": {
     "name": "單槍射擊"
@@ -488,94 +613,118 @@
     "name": "瞄準之眼"
   },
   "solarBurst": {
-    "name": "太陽爆發"
+    "name": "太陽爆發",
+    "tooltipDescription": "在前方噴出扇形太陽之焰：對範圍內所有敵人造成沉重火焰傷害。"
   },
   "sonicBlow": {
-    "name": "音速投擲"
+    "name": "音速投擲",
+    "tooltipDescription": "瞬間對最近的敵人斬擊八次。"
   },
   "soulStrike": {
-    "name": "聖靈召喚"
+    "name": "聖靈召喚",
+    "tooltipDescription": "靈魂彎曲飛向敵人（對念屬性有效）。每級多一個靈魂。"
   },
   "spRecovery": {
     "name": "禪心"
   },
   "spearBoomerang": {
-    "name": "投擲長矛攻擊"
+    "name": "投擲長矛攻擊",
+    "tooltipDescription": "擲出長矛：貫穿所有敵人並回到手中。"
   },
   "spearQuicken": {
-    "name": "長矛加速術"
+    "name": "長矛加速術",
+    "tooltipDescription": "10 秒內：+25 冷卻縮減與 +4% 爆擊。"
   },
   "spreadAttack": {
-    "name": "火力全開"
+    "name": "火力全開",
+    "tooltipDescription": "霰彈槍轟擊周圍所有敵人。"
   },
   "sprint": {
-    "name": "跑步"
+    "name": "跑步",
+    "tooltipDescription": "拔腿狂奔：5 秒內速度 +35%。"
   },
   "steal": {
     "name": "偷竊"
   },
   "stealCoin": {
-    "name": "偷錢"
+    "name": "偷錢",
+    "tooltipDescription": "快速打擊最近的敵人並偷取金幣（依怪物而定，3 或更多）。"
   },
   "stoneCurse": {
     "name": "石化術"
   },
   "stormGust": {
-    "name": "暴風雪"
+    "name": "暴風雪",
+    "tooltipDescription": "在敵群上降下巨大暴風雪：多次冰擊，擊退並可能冰凍。"
   },
   "summonFlora": {
-    "name": "生物調撥"
+    "name": "生物調撥",
+    "tooltipDescription": "在身邊種下曼陀蘿魔花 14 秒：咬住靠近的敵人。"
   },
   "swordDance": {
-    "name": "劍舞"
+    "name": "劍舞",
+    "tooltipDescription": "劍舞：從你身邊向外擴展，分三段斬擊脈衝，一段比一段遠。離你越近的敵人會全部吃到，但只有第一段造成完整傷害；其餘造成 80%。"
   },
   "swordMastery": {
     "name": "單手劍使用熟練度"
   },
   "throwStone": {
-    "name": "投擲石頭"
+    "name": "投擲石頭",
+    "tooltipDescription": "向最近的敵人丟石頭：紮實的一擊並使其暈眩。"
   },
   "thunderstorm": {
-    "name": "雷爆術"
+    "name": "雷爆術",
+    "tooltipDescription": "在一群敵人上方降下雷暴。"
   },
   "tornadoKick": {
-    "name": "迴旋踢"
+    "name": "迴旋踢",
+    "tooltipDescription": "迴旋踢，擊中並擊退周圍敵人。"
   },
   "tracking": {
-    "name": "百步穿楊"
+    "name": "百步穿楊",
+    "tooltipDescription": "對視野內最強的敵人精準射擊。"
   },
   "tripleAction": {
-    "name": "三連攻擊"
+    "name": "三連攻擊",
+    "tooltipDescription": "扇形三連射。"
   },
   "twoHand": {
     "name": "雙手劍使用熟練度"
   },
   "union": {
-    "name": "太陽和月亮和星星的融合"
+    "name": "太陽和月亮和星星的融合",
+    "tooltipDescription": "15 秒內：+20% 傷害、+20 冷卻縮減與 +15% 速度。消耗當前 HP 的 10%。"
   },
   "vending": {
-    "name": "露天商店"
+    "name": "露天商店",
+    "tooltipDescription": "擺下一台自動販賣機：最近的 40 名敵人會在 3.5 秒內朝它衝去，它每受到一次打擊就吐出一顆膠囊，在其中一名敵人身上爆炸。圓圈內的首領不會朝它衝去，它每 0.5 秒會朝他們丟一顆。接著它爆成金幣雨，傷害周圍所有敵人，圓圈內三分之一範圍造成完整傷害，越遠越低（邊緣為 50%），每存在 1 秒傷害提高 4%。"
   },
   "venomDust": {
-    "name": "病毒散撥"
+    "name": "病毒散撥",
+    "tooltipDescription": "在一群敵人上方撒下毒粉：毒雲持續 6 秒，使所有經過者重度中毒。"
   },
   "venomKnife": {
-    "name": "毒刃"
+    "name": "毒刃",
+    "tooltipDescription": "向最近的敵人擲出毒刀：貫穿一個敵人並造成重度中毒。"
   },
   "volcano": {
-    "name": "火元素領域"
+    "name": "火元素領域",
+    "tooltipDescription": "在腳下升起火焰領域 8 秒：燃燒其中的敵人，你站在裡面時傷害 +10%。"
   },
   "vulturesEye": {
     "name": "鷹眼"
   },
   "warmthSun": {
-    "name": "太陽的溫暖"
+    "name": "太陽的溫暖",
+    "tooltipDescription": "太陽的溫暖環繞你 8 秒：灼燒並推開靠近的敵人。"
   },
   "weaponPerfection": {
-    "name": "無視體型攻擊"
+    "name": "無視體型攻擊",
+    "tooltipDescription": "14 秒內傷害提高 12%，對頭目與菁英提高 20%。"
   },
   "zenyRain": {
-    "name": "金幣雨"
+    "name": "金幣雨",
+    "tooltipDescription": "讓金幣如雨般落在一片區域：3 次脈衝，每個敵人第一次被擊中時暈眩 1.2 秒，每次都會在 10 秒內使金錢攻擊對被波及者 +50%。頭目不會暈眩：在這段時間內改為受到所有傷害提高 30%。"
   },
   "tooltip": {
     "targets": "目標數",

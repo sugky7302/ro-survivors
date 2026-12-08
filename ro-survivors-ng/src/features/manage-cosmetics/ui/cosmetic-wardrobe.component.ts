@@ -12,6 +12,7 @@ import type { GearInstance } from '@entities/account-stash';
 import type { CharacterV1 } from '@entities/character';
 import {
   COSMETIC_CATALOG,
+  cosmeticDefinition,
   COSMETIC_HIDE,
   COSMETIC_KILL_GOAL,
   COSMETIC_SLOTS,
@@ -22,16 +23,17 @@ import type { CosmeticCollection, CosmeticDefinition, CosmeticSlot } from '@enti
 import { getEquipmentById } from '@entities/item';
 import { getMonster } from '@entities/monster';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { monsterNameKey, TranslatePipe } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { CharacterPaperdollComponent } from './character-paperdoll.component';
 
+/** 外觀欄位共用裝備區的翻譯 key。 */
 const slotLabels = {
-  head_top: 'Cabeza (arriba)',
-  head_mid: 'Cabeza (medio)',
-  head_low: 'Cabeza (abajo)',
-  weapon: 'Arma',
-  shield: 'Escudo',
+  head_top: 'equipment.slot.headTop',
+  head_mid: 'equipment.slot.headMid',
+  head_low: 'equipment.slot.headLow',
+  weapon: 'equipment.slot.weapon',
+  shield: 'equipment.slot.shield',
 } as const;
 
 @Component({
@@ -113,8 +115,16 @@ export class CosmeticWardrobeComponent {
     );
   }
 
+  /** 讀取外觀名稱的文字語境。未登記的素材沿用原有名稱。 */
   protected name(id: number): string {
-    return getEquipmentById(id)?.name ?? this.assets.manifest()?.items[id]?.name ?? String(id);
+    return cosmeticDefinition(id)
+      ? this.translate.transform(`equipment.${id}.wardrobeName`)
+      : getEquipmentById(id)?.name ?? this.assets.manifest()?.items[id]?.name ?? String(id);
+  }
+
+  /** 讀取外觀掉落來源的怪物名稱。 */
+  private monsterName(id: string): string {
+    return getMonster(id) ? this.translate.transform(`monster.${localeKeySegment(id)}.name`) : id;
   }
 
   /** 顯示外觀的解鎖條件、擊殺進度或掉落來源。 */
@@ -122,9 +132,9 @@ export class CosmeticWardrobeComponent {
     if (entry.kills) {
       const count = entry.kills.reduce((sum, id) => sum + (this.kills()[id] ?? 0), 0);
       const monster = entry.kills
-        .map((id) => this.translate.transform(monsterNameKey(getMonster(id)?.name ?? id)))
+        .map((id) => this.monsterName(id))
         .join(', ');
-      return this.translate.transform('Vence a {m} {n} veces ({k}/{n}).', {
+      return this.translate.transform('character.cosmetics.killProgress', {
         m: monster,
         n: COSMETIC_KILL_GOAL,
         k: count,
@@ -132,13 +142,13 @@ export class CosmeticWardrobeComponent {
     }
     if (entry.drop)
       return entry.drop
-        .map((id) => this.translate.transform(monsterNameKey(getMonster(id)?.name ?? id)))
+        .map((id) => this.monsterName(id))
         .join(', ');
     if (entry.tower)
-      return this.translate.transform('Se desbloquea al superar el piso {n} de la Endless Tower', {
+      return this.translate.transform('character.cosmetics.towerUnlock', {
         n: entry.tower,
       });
-    return this.translate.transform('Festival');
+    return this.translate.transform('character.cosmetics.festival');
   }
 
   protected canWear(id: number | null): boolean {

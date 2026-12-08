@@ -91,5 +91,9 @@
   "wizard": {
     "description": "Magia de destruição em massa: meteoros, nevascas e tempestades.",
     "name": "Bruxo"
+  },
+  "rank": {
+    "first": "Primeira classe",
+    "second": "Segunda classe"
   }
 }

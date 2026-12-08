@@ -1,7 +1,4 @@
 {
-  "jacket": "Jacket",
-  "jamadhar": "Jamadhar",
-  "javelin": "Javelin",
   "jeJeJeQueLastimaConLoBienQueIbaLaCeremonia": "Je, je, je... Qué lástima. Con lo bien que iba la ceremonia.",
   "jefe": "Jefe",
   "jefesAB": "Jefes {a} / {b}",
@@ -11,7 +8,6 @@
   "jefesNames": "Jefes: {names}",
   "jefesT": "Jefes · {t}",
   "jefesYMvp": "Jefes y MVP",
-  "jitte": "Jitte",
   "joJoJoEsteEsElQueNosHaTenidoParadosMinutoYMedi": "¡Jo, jo, jo! ¿Este es el que nos ha tenido parados minuto y medio?",
   "joJoJoEsteNovatoBocazasEntroEnMiCamaroteComoSi": "Jo, jo, jo... Este novato bocazas entró en mi camarote como si fuera suyo. Me vendrá bien para mi tripulación... y vosotros iréis detrás.",
   "joJoJoMasAlmasParaMiTripulacionEstePistoleroYa": "Jo, jo, jo... Más almas para mi tripulación. Este pistolero ya es mío, y vosotros iréis detrás.",
@@ -41,11 +37,5 @@
   "juicioDelCielo": "Juicio del cielo",
   "juicioFinal": "Juicio final",
   "jupitelThunderAturdeConUn0DeProbabilidad": "Trueno de Júpiter aturde con un {0}% de probabilidad.",
-  "jupitelThunderAturdeConUn12DeProbabilidad": "Trueno de Júpiter aturde con un 12% de probabilidad.",
-  "jupitelThunderAturdeConUn18DeProbabilidad": "Trueno de Júpiter aturde con un 18% de probabilidad.",
-  "jupitelThunderAturdeConUn6DeProbabilidad": "Trueno de Júpiter aturde con un 6% de probabilidad.",
-  "jupitelThunderHaceUn150MasDeDanoEnUn50MasDeAre": "Trueno de Júpiter hace un 150% más de daño en un 50% más de área.",
-  "jupitelThunderPegaMasAturdeEIonizaHastaUnSoloT": "Trueno de Júpiter pega más, aturde e ioniza, hasta un solo trueno enorme.",
-  "jupitelThunderYLordOfVermilionRayosQueNoParan": "Trueno de Júpiter y Señor del Bermellón: rayos que no paran.",
-  "jur": "Jur"
+  "jupitelThunderPegaMasAturdeEIonizaHastaUnSoloT": "Trueno de Júpiter pega más, aturde e ioniza, hasta un solo trueno enorme."
 }

@@ -1,9 +1,13 @@
+import { TranslateService } from '@shared/lib/i18n';
 import { TestBed } from '@angular/core/testing';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, initialStats } from '@entities/character';
 import { AssetManifestService } from '@shared/lib/assets';
 import { describe, expect, it } from 'vitest';
 import { EquipTabComponent } from './equip-tab.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 function makeChar() {
   return createCharacter(
@@ -18,13 +22,16 @@ function makeChar() {
   );
 }
 
-function setup() {
+async function setup() {
   TestBed.configureTestingModule({
     providers: [{
       provide: AssetManifestService,
       useValue: { manifest: () => null, load: () => Promise.reject(new Error('no manifest')), base: () => '' },
     }],
   });
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('es');
+  await i18n.preloadDomains(['equipment', 'attribute', 'card', 'skill', 'npc']);
   const fixture = TestBed.createComponent(EquipTabComponent);
   const character = { ...makeChar(), equipped: { weapon: 'w1' } };
   const stash = normalizeAccountStash({
@@ -42,8 +49,8 @@ function setup() {
 }
 
 describe('ro-equip-tab 原作裝備分頁', () => {
-  it('欄位順序：左 5 格與右 5 格與原作 z() 一致', () => {
-    const { fixture } = setup();
+  it('欄位順序：左 5 格與右 5 格與原作 z() 一致', async () => {
+    const { fixture } = await setup();
     const component = fixture.componentInstance;
     expect(component.leftSlots().map((s) => s.id)).toEqual([
       'head_top', 'head_mid', 'armor', 'garment', 'acc1',
@@ -53,8 +60,8 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     ]);
   });
 
-  it('未選取時比較欄顯示提示文字', () => {
-    const { fixture } = setup();
+  it('未選取時比較欄顯示提示文字', async () => {
+    const { fixture } = await setup();
     const root: HTMLElement = fixture.nativeElement;
     expect(fixture.componentInstance.comparedCandidate()).toBeNull();
     expect(root.querySelector('.cmp-hint')?.textContent).toContain(
@@ -62,8 +69,8 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     );
   });
 
-  it('「此欄位」標題帶數量，且只列出可裝進目前欄位、未裝備的物品', () => {
-    const { fixture } = setup();
+  it('「此欄位」標題帶數量，且只列出可裝進目前欄位、未裝備的物品', async () => {
+    const { fixture } = await setup();
     const component = fixture.componentInstance;
     component.selectedSlot.set('weapon');
     fixture.detectChanges();
@@ -78,8 +85,8 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(listTitle?.textContent).toContain('(1)');
   });
 
-  it('詳細欄順序：主要數值在詞綴清單之前（原作 p(P) → Ri()）', () => {
-    const { fixture } = setup();
+  it('詳細欄順序：主要數值在詞綴清單之前（原作 p(P) → Ri()）', async () => {
+    const { fixture } = await setup();
     const component = fixture.componentInstance;
     component.selectedSlot.set('weapon');
     fixture.detectChanges();
@@ -92,8 +99,8 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(listIndex).toBeGreaterThan(baseIndex);
   });
 
-  it('詳細欄顯示詞綴（★ 稀有內建詞條）與卡槽 ◇／已填', () => {
-    const { fixture } = setup();
+  it('詳細欄顯示詞綴（★ 稀有內建詞條）與卡槽 ◇／已填', async () => {
+    const { fixture } = await setup();
     const component = fixture.componentInstance;
     component.selectedSlot.set('weapon');
     fixture.detectChanges();
@@ -116,8 +123,8 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(root.querySelectorAll('.card-slot').length).toBe(2);
   });
 
-  it('懸停或點選候選裝備時顯示 Gearscore 差值與 Ganas/Pierdes 屬性增減', () => {
-    const { fixture } = setup();
+  it('懸停或點選候選裝備時顯示 Gearscore 差值與 Ganas/Pierdes 屬性增減', async () => {
+    const { fixture } = await setup();
     const component = fixture.componentInstance;
     component.selectedSlot.set('weapon');
     fixture.detectChanges();
@@ -136,8 +143,8 @@ describe('ro-equip-tab 原作裝備分頁', () => {
 });
 
 describe('ro-equip-tab 插槽與 GS', () => {
-  it('武器欄顯示插槽 ◇◇／◆◇ 與 GS 分數', () => {
-    const { fixture } = setup();
+  it('武器欄顯示插槽 ◇◇／◆◇ 與 GS 分數', async () => {
+    const { fixture } = await setup();
     const root: HTMLElement = fixture.nativeElement;
     const slots = [...root.querySelectorAll('.equip-slot')] as HTMLElement[];
     const weapon = slots.find((el) => el.dataset['slot'] === 'weapon');
@@ -147,8 +154,8 @@ describe('ro-equip-tab 插槽與 GS', () => {
     expect(weapon!.querySelector('.slot-side')).toBeTruthy();
   });
 
-  it('空欄位不顯示 GS 與插槽', () => {
-    const { fixture } = setup();
+  it('空欄位不顯示 GS 與插槽', async () => {
+    const { fixture } = await setup();
     const root: HTMLElement = fixture.nativeElement;
     const slots = [...root.querySelectorAll('.equip-slot')] as HTMLElement[];
     const empty = slots.find((el) => el.dataset['slot'] === 'armor');

@@ -16,847 +16,1485 @@
     "name": "強化武器金屬-級數二"
   },
   "1101": {
-    "name": "ソード"
+    "name": "ソード",
+    "presetName": "Sword"
   },
   "1104": {
-    "name": "ファルシオン"
+    "name": "ファルシオン",
+    "presetName": "Falchion",
+    "wardrobeName": "Falchion"
   },
   "1105": {
-    "name": "ファルシオン"
+    "name": "ファルシオン",
+    "presetName": "Falchion",
+    "wardrobeName": "Falchion"
   },
   "1107": {
-    "name": "ブレイド"
+    "name": "ブレイド",
+    "presetName": "Blade",
+    "wardrobeName": "Blade"
   },
   "1108": {
-    "name": "ブレイド"
+    "name": "ブレイド",
+    "presetName": "Blade",
+    "wardrobeName": "Blade"
   },
   "1110": {
-    "name": "レイピア"
+    "name": "レイピア",
+    "presetName": "Rapier"
   },
   "1117": {
-    "name": "カタナ"
+    "name": "カタナ",
+    "presetName": "Katana",
+    "wardrobeName": "Katana"
   },
   "1118": {
-    "name": "カタナ"
+    "name": "カタナ",
+    "presetName": "Katana"
   },
   "1124": {
-    "name": "オーキッシュソード"
+    "name": "オーキッシュソード",
+    "effect": {
+      "1": "ダメージ+10%",
+      "2": "最大HP+30"
+    },
+    "presetName": "Orcish Sword"
   },
   "1125": {
-    "name": "リングポメルサーベル"
+    "name": "リングポメルサーベル",
+    "presetName": "Ring Pommel Saber",
+    "wardrobeName": "Ring Pommel Saber"
   },
   "1126": {
-    "name": "サーベル"
+    "name": "サーベル",
+    "presetName": "Saber",
+    "wardrobeName": "Saber"
   },
   "1127": {
-    "name": "サーベル"
+    "name": "サーベル",
+    "presetName": "Saber",
+    "wardrobeName": "Saber"
   },
   "1128": {
-    "name": "海東剣"
+    "name": "海東剣",
+    "presetName": "Haedong Gum",
+    "wardrobeName": "Haedong Gum"
   },
   "1131": {
-    "name": "アイスファルシオン"
+    "name": "アイスファルシオン",
+    "effect": {
+      "1": "ダメージ+10%",
+      "2": "ヘイスト+5"
+    },
+    "presetName": "Ice Falchion"
   },
   "1133": {
-    "name": "ファイアーブランド"
+    "name": "ファイアーブランド",
+    "presetName": "Fire Brand",
+    "wardrobeName": "Fire Brand"
   },
   "1135": {
-    "name": "カトラス"
+    "name": "カトラス",
+    "presetName": "Cutlus",
+    "wardrobeName": "Cutlus"
   },
   "1138": {
-    "name": "ミステルテイン"
+    "name": "ミステルテイン",
+    "effect": {
+      "1": "ダメージ+15%",
+      "2": "ボスとアンデッドへのダメージ+10%"
+    },
+    "presetName": "Mysteltainn"
   },
   "1152": {
-    "name": "スレイヤー"
+    "name": "スレイヤー",
+    "presetName": "Slayer"
   },
   "1158": {
-    "name": "Two-Handed Sword"
+    "name": "Two-Handed Sword",
+    "presetName": "Two-Handed Sword",
+    "wardrobeName": "Two-Handed Sword"
   },
   "1163": {
-    "name": "Claymore"
+    "name": "Claymore",
+    "presetName": "Claymore",
+    "wardrobeName": "Claymore"
   },
   "1166": {
-    "name": "ドラゴンスレイヤー"
+    "name": "ドラゴンスレイヤー",
+    "presetName": "Dragon Slayer",
+    "wardrobeName": "Dragon Slayer"
   },
   "1189": {
-    "name": "Krasnaya"
+    "name": "Krasnaya",
+    "presetName": "Krasnaya",
+    "wardrobeName": "Krasnaya"
   },
   "1201": {
-    "name": "ナイフ"
+    "name": "ナイフ",
+    "presetName": "Knife"
   },
   "1202": {
-    "name": "ナイフ"
+    "name": "ナイフ",
+    "presetName": "Knife",
+    "wardrobeName": "Knife"
   },
   "1207": {
-    "name": "Main Gauche"
+    "name": "Main Gauche",
+    "presetName": "Main Gauche",
+    "wardrobeName": "Main Gauche"
   },
   "1208": {
-    "name": "Main Gauche"
+    "name": "Main Gauche",
+    "presetName": "Main Gauche",
+    "wardrobeName": "Main Gauche"
   },
   "1209": {
-    "name": "Main Gauche"
+    "name": "Main Gauche",
+    "presetName": "Main Gauche"
   },
   "1210": {
-    "name": "カッター"
+    "name": "カッター",
+    "presetName": "Dirk"
   },
   "1213": {
-    "name": "ダガー"
+    "name": "ダガー",
+    "presetName": "Dagger"
   },
   "1214": {
-    "name": "ダガー"
+    "name": "ダガー",
+    "presetName": "Dagger",
+    "wardrobeName": "Dagger"
   },
   "1216": {
-    "name": "Stiletto"
+    "name": "Stiletto",
+    "presetName": "Stiletto",
+    "wardrobeName": "Stiletto"
   },
   "1217": {
-    "name": "Stiletto"
+    "name": "Stiletto",
+    "presetName": "Stiletto"
   },
   "1218": {
-    "name": "Stiletto"
+    "name": "Stiletto",
+    "presetName": "Stiletto",
+    "wardrobeName": "Stiletto"
   },
   "1219": {
-    "name": "Gladius"
+    "name": "Gladius",
+    "presetName": "Gladius",
+    "wardrobeName": "Gladius"
   },
   "1220": {
-    "name": "Gladius"
+    "name": "Gladius",
+    "presetName": "Gladius",
+    "wardrobeName": "Gladius"
   },
   "1221": {
-    "name": "Gladius"
+    "name": "Gladius",
+    "presetName": "Gladius",
+    "wardrobeName": "Gladius"
   },
   "1222": {
-    "name": "Damascus"
+    "name": "Damascus",
+    "effect": {
+      "1": "ダメージ+8%",
+      "2": "クリティカル+4%"
+    },
+    "presetName": "Damascus"
   },
   "1228": {
-    "name": "コンバットナイフ"
+    "name": "コンバットナイフ",
+    "presetName": "Combat Knife",
+    "wardrobeName": "Combat Knife"
   },
   "1234": {
-    "name": "月光剣"
+    "name": "月光剣",
+    "presetName": "Moonlight Sword",
+    "wardrobeName": "Moonlight Sword"
   },
   "1250": {
-    "name": "Jur"
+    "name": "Jur",
+    "effect": {
+      "1": "ダメージ+7%",
+      "2": "クリティカル+5%"
+    },
+    "presetName": "Jur"
   },
   "1252": {
-    "name": "EQUIPMENT_CATALOG.1252.name\u0004Katar"
+    "name": "EQUIPMENT_CATALOG.1252.name\u0004Katar",
+    "displayName": "Katar",
+    "effect": {
+      "1": "ダメージ+8%",
+      "2": "クリティカル+4%"
+    },
+    "presetName": "カタール"
   },
   "1253": {
-    "name": "EQUIPMENT_CATALOG.1253.name\u0004Katar"
+    "name": "EQUIPMENT_CATALOG.1253.name\u0004Katar",
+    "displayName": "Katar",
+    "effect": {
+      "1": "ダメージ+8%",
+      "2": "クリティカル+6%"
+    },
+    "presetName": "カタール"
   },
   "1254": {
-    "name": "Jamadhar"
+    "name": "Jamadhar",
+    "effect": {
+      "1": "ダメージ+10%",
+      "2": "ダブルキャスト+3%"
+    },
+    "presetName": "Jamadhar"
   },
   "1256": {
-    "name": "氷のカタール"
+    "name": "氷のカタール",
+    "effect": {
+      "1": "ダメージ+10%",
+      "2": "ヘイスト+4"
+    },
+    "presetName": "Katar of Cold Icicle"
   },
   "1258": {
-    "name": "炎のカタール"
+    "name": "炎のカタール",
+    "presetName": "Katar of Raging Blaze",
+    "wardrobeName": "Katar of Raging Blaze"
   },
   "1261": {
-    "name": "インフィルトレイター"
+    "name": "インフィルトレイター",
+    "effect": {
+      "1": "ダメージ+12%",
+      "2": "ダブルキャスト+5%"
+    },
+    "presetName": "Infiltrator"
   },
   "1262": {
-    "name": "ロキの爪"
+    "name": "ロキの爪",
+    "effect": {
+      "1": "ダメージ+15%",
+      "2": "クリティカル+6%"
+    },
+    "presetName": "Loki's Nail"
   },
   "1265": {
-    "name": "ブラッディロア"
+    "name": "ブラッディロア",
+    "effect": {
+      "1": "ダメージ+16%",
+      "2": "クリティカル+5%"
+    },
+    "presetName": "Bloody Roar"
   },
   "1277": {
-    "name": "炎のカタール"
+    "name": "炎のカタール",
+    "presetName": "Katar of Raging Blaze",
+    "wardrobeName": "Katar of Raging Blaze"
   },
   "1301": {
-    "name": "アックス"
+    "name": "アックス",
+    "presetName": "Axe"
   },
   "1302": {
-    "name": "アックス"
+    "name": "アックス",
+    "presetName": "Axe",
+    "wardrobeName": "Axe"
   },
   "1304": {
-    "name": "オーキッシュアックス"
+    "name": "オーキッシュアックス",
+    "presetName": "Orcish Axe"
   },
   "1309": {
-    "name": "オーキッシュアックス"
+    "name": "オーキッシュアックス",
+    "presetName": "Orcish Axe"
   },
   "1351": {
-    "name": "バトルアックス"
+    "name": "バトルアックス",
+    "presetName": "Battle Axe",
+    "wardrobeName": "Battle Axe"
   },
   "1352": {
-    "name": "バトルアックス"
+    "name": "バトルアックス",
+    "presetName": "Battle Axe"
   },
   "1355": {
-    "name": "ハンマー"
+    "name": "ハンマー",
+    "presetName": "Hammer",
+    "wardrobeName": "Hammer"
   },
   "1370": {
-    "name": "ドゥームスレイヤー"
+    "name": "ドゥームスレイヤー",
+    "effect": {
+      "1": "ダメージ+16%",
+      "2": "移動速度-4%"
+    },
+    "presetName": "Doom Slayer"
   },
   "1377": {
-    "name": "ハリケーンフューリー"
+    "name": "ハリケーンフューリー",
+    "presetName": "Hurricane 爆裂波動",
+    "wardrobeName": "Hurricane 爆裂波動"
   },
   "1402": {
-    "name": "ジャベリン"
+    "name": "ジャベリン",
+    "presetName": "Javelin",
+    "wardrobeName": "Javelin"
   },
   "1405": {
-    "name": "スピア"
+    "name": "スピア",
+    "presetName": "Spear",
+    "wardrobeName": "Spear"
   },
   "1407": {
-    "name": "パイク"
+    "name": "パイク",
+    "presetName": "Pike",
+    "wardrobeName": "Pike"
   },
   "1408": {
-    "name": "パイク"
+    "name": "パイク",
+    "presetName": "Pike",
+    "wardrobeName": "Pike"
   },
   "1409": {
-    "name": "パイク"
+    "name": "パイク",
+    "presetName": "Pike"
   },
   "1413": {
-    "name": "Gungnir"
+    "name": "Gungnir",
+    "presetName": "Gungnir"
   },
   "1416": {
-    "name": "Tjungkuletti"
+    "name": "Tjungkuletti",
+    "presetName": "Tjungkuletti",
+    "wardrobeName": "Tjungkuletti"
   },
   "1452": {
-    "name": "Guisarme"
+    "name": "Guisarme",
+    "presetName": "Guisarme",
+    "wardrobeName": "Guisarme"
   },
   "1460": {
-    "name": "トライデント"
+    "name": "トライデント",
+    "presetName": "Trident",
+    "wardrobeName": "Trident"
   },
   "1461": {
-    "name": "トライデント"
+    "name": "トライデント",
+    "presetName": "Trident"
   },
   "1466": {
-    "name": "クレセントサイダー"
+    "name": "クレセントサイダー",
+    "effect": {
+      "1": "ダメージ+16%",
+      "2": "範囲+10%"
+    },
+    "presetName": "Crescent Scythe"
   },
   "1477": {
-    "name": "スペクトラルスピア"
+    "name": "スペクトラルスピア",
+    "presetName": "Spectral Spear",
+    "wardrobeName": "Spectral Spear"
   },
   "1479": {
-    "name": "スペクトラルスピア"
+    "name": "スペクトラルスピア",
+    "presetName": "Spectral Spear",
+    "wardrobeName": "Spectral Spear"
   },
   "1501": {
-    "name": "クラブ"
+    "name": "クラブ",
+    "presetName": "Club"
   },
   "1502": {
-    "name": "クラブ"
+    "name": "クラブ",
+    "presetName": "Club",
+    "wardrobeName": "Club"
   },
   "1504": {
-    "name": "メイス"
+    "name": "メイス",
+    "effect": {
+      "1": "ダメージ+6%",
+      "2": "命中時スタン+2%"
+    },
+    "presetName": "Mace"
   },
   "1505": {
-    "name": "メイス"
+    "name": "メイス",
+    "presetName": "Mace",
+    "wardrobeName": "Mace"
   },
   "1506": {
-    "name": "メイス"
+    "name": "メイス",
+    "presetName": "Mace"
   },
   "1508": {
-    "name": "スマッシャー"
+    "name": "スマッシャー",
+    "presetName": "Smasher",
+    "wardrobeName": "Smasher"
   },
   "1511": {
-    "name": "フレイル"
+    "name": "フレイル",
+    "presetName": "Flail"
   },
   "1513": {
-    "name": "モーニングスター"
+    "name": "モーニングスター",
+    "presetName": "Morning Star",
+    "wardrobeName": "Morning Star"
   },
   "1517": {
-    "name": "ソードメイス"
+    "name": "ソードメイス",
+    "presetName": "Sword Mace",
+    "wardrobeName": "Sword Mace"
   },
   "1518": {
-    "name": "ソードメイス"
+    "name": "ソードメイス",
+    "presetName": "Sword Mace",
+    "wardrobeName": "Sword Mace"
   },
   "1519": {
-    "name": "チェイン"
+    "name": "チェイン",
+    "effect": {
+      "1": "ダメージ+7%",
+      "2": "命中時スタン+3%"
+    },
+    "presetName": "Chain"
   },
   "1524": {
-    "name": "ゴールデンメイス"
+    "name": "ゴールデンメイス",
+    "presetName": "Golden Mace",
+    "wardrobeName": "Golden Mace"
   },
   "1525": {
-    "name": "ロングメイス"
+    "name": "ロングメイス",
+    "presetName": "Long Mace",
+    "wardrobeName": "Long Mace"
   },
   "1528": {
-    "name": "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross"
+    "name": "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross",
+    "displayName": "グランドクロス",
+    "effect": {
+      "1": "ダメージ+10%",
+      "2": "ボスとアンデッドへのダメージ+12%"
+    },
+    "presetName": "グランドクロス"
   },
   "1530": {
-    "name": "Mjolnir"
+    "name": "Mjolnir",
+    "presetName": "Mjolnir"
   },
   "1550": {
-    "name": "ブック"
+    "name": "ブック",
+    "effect": {
+      "1": "ダメージ+6%",
+      "2": "ヘイスト+4"
+    },
+    "presetName": "Book"
   },
   "1553": {
-    "name": "波濤の書"
+    "name": "波濤の書",
+    "effect": {
+      "1": "ダメージ+8%",
+      "2": "詠唱速度+5"
+    },
+    "presetName": "Book of Billows"
   },
   "1555": {
-    "name": "炎天の書"
+    "name": "炎天の書",
+    "effect": {
+      "1": "ダメージ+8%",
+      "2": "範囲+6%"
+    },
+    "presetName": "Book of Blazing Sun"
   },
   "1557": {
-    "name": "黙示録"
+    "name": "黙示録",
+    "effect": {
+      "1": "ダメージ+14%",
+      "2": "ヘイスト+5"
+    },
+    "presetName": "Book of Apocalypse"
   },
   "1558": {
-    "name": "少女の日記"
+    "name": "少女の日記",
+    "effect": {
+      "1": "ダメージ+10%",
+      "2": "HP+0.6/秒"
+    },
+    "presetName": "Girl's Diary"
   },
   "1601": {
-    "name": "ロッド"
+    "name": "ロッド",
+    "presetName": "Rod"
   },
   "1602": {
-    "name": "ロッド"
+    "name": "ロッド",
+    "presetName": "Rod",
+    "wardrobeName": "Rod"
   },
   "1604": {
-    "name": "ワンド"
+    "name": "ワンド",
+    "presetName": "Wand",
+    "wardrobeName": "Wand"
   },
   "1607": {
-    "name": "スタッフ"
+    "name": "スタッフ",
+    "presetName": "Staff",
+    "wardrobeName": "Staff"
   },
   "1610": {
-    "name": "アークワンド"
+    "name": "アークワンド",
+    "presetName": "Arc Wand",
+    "wardrobeName": "Arc Wand"
   },
   "1612": {
-    "name": "アークワンド"
+    "name": "アークワンド",
+    "presetName": "Arc Wand",
+    "wardrobeName": "Arc Wand"
   },
   "1613": {
-    "name": "マイティスタッフ"
+    "name": "マイティスタッフ",
+    "presetName": "Mighty Staff",
+    "wardrobeName": "Mighty Staff"
   },
   "1648": {
-    "name": "ボルドーのスタッフ"
+    "name": "ボルドーのスタッフ",
+    "presetName": "Staff of Bordeaux",
+    "wardrobeName": "Staff of Bordeaux"
   },
   "1663": {
-    "name": "ボルドーのスタッフ"
+    "name": "ボルドーのスタッフ",
+    "presetName": "Staff of Bordeaux",
+    "wardrobeName": "Staff of Bordeaux"
   },
   "1701": {
-    "name": "ボウ"
+    "name": "ボウ",
+    "presetName": "Bow"
   },
   "1702": {
-    "name": "ボウ"
+    "name": "ボウ",
+    "presetName": "Bow",
+    "wardrobeName": "Bow"
   },
   "1704": {
-    "name": "コンポジットボウ"
+    "name": "コンポジットボウ",
+    "presetName": "Composite Bow",
+    "wardrobeName": "Composite Bow"
   },
   "1707": {
-    "name": "グレイトボウ"
+    "name": "グレイトボウ",
+    "presetName": "Great Bow",
+    "wardrobeName": "Great Bow"
   },
   "1708": {
-    "name": "グレイトボウ"
+    "name": "グレイトボウ",
+    "presetName": "Great Bow",
+    "wardrobeName": "Great Bow"
   },
   "1710": {
-    "name": "クロスボウ"
+    "name": "クロスボウ",
+    "presetName": "Cross Bow",
+    "wardrobeName": "Cross Bow"
   },
   "1711": {
-    "name": "クロスボウ"
+    "name": "クロスボウ",
+    "presetName": "Cross Bow",
+    "wardrobeName": "Cross Bow"
   },
   "1718": {
-    "name": "ハンターボウ"
+    "name": "ハンターボウ",
+    "presetName": "Hunter Bow",
+    "wardrobeName": "Hunter Bow"
   },
   "1722": {
-    "name": "バリスタ"
+    "name": "バリスタ",
+    "effect": {
+      "1": "ダメージ+14%",
+      "2": "弾+1"
+    },
+    "presetName": "Ballista"
   },
   "1724": {
-    "name": "ドラゴンウィング"
+    "name": "ドラゴンウィング",
+    "presetName": "Dragon Wing",
+    "wardrobeName": "Dragon Wing"
   },
   "1734": {
-    "name": "オークアーチャーの弓"
+    "name": "オークアーチャーの弓",
+    "effect": {
+      "1": "ダメージ+12%",
+      "2": "クリティカル+4%"
+    },
+    "presetName": "Orc Archer Bow"
   },
   "1801": {
-    "name": "Waghnak"
+    "name": "Waghnak",
+    "effect": {
+      "1": "ダメージ+7%",
+      "2": "クリティカル+3%"
+    },
+    "presetName": "Waghnak"
   },
   "1803": {
-    "name": "ナックルダスター"
+    "name": "ナックルダスター",
+    "effect": {
+      "1": "ダメージ+7%",
+      "2": "ヘイスト+3"
+    },
+    "presetName": "Knuckle Dusters"
   },
   "1805": {
-    "name": "スタデッドナックル"
+    "name": "スタデッドナックル",
+    "effect": {
+      "1": "ダメージ+8%",
+      "2": "クリティカル+3%"
+    },
+    "presetName": "Studded Knuckles"
   },
   "1806": {
-    "name": "スタデッドナックル"
+    "name": "スタデッドナックル",
+    "presetName": "Studded Knuckles"
   },
   "1809": {
-    "name": "クロー"
+    "name": "クロー",
+    "effect": {
+      "1": "ダメージ+10%",
+      "2": "ダブルキャスト+3%"
+    },
+    "presetName": "Claw"
   },
   "1812": {
-    "name": "フィンガー"
+    "name": "フィンガー",
+    "effect": {
+      "1": "ダメージ+13%",
+      "2": "ボスとアンデッドへのダメージ+8%"
+    },
+    "presetName": "Finger"
   },
   "1813": {
-    "name": "カイザーナックル"
+    "name": "カイザーナックル",
+    "effect": {
+      "1": "ダメージ+16%",
+      "2": "低HP時のダメージ+10%"
+    },
+    "presetName": "Kaiser Knuckle"
   },
   "1901": {
-    "name": "バイオリン"
+    "name": "バイオリン",
+    "effect": {
+      "1": "ダメージ+6%",
+      "2": "ヘイスト+4"
+    },
+    "presetName": "Violin"
   },
   "1905": {
-    "name": "リュート"
+    "name": "リュート",
+    "effect": {
+      "1": "ダメージ+8%",
+      "2": "範囲+5%"
+    },
+    "presetName": "Lute"
   },
   "1909": {
-    "name": "ハープ"
+    "name": "ハープ",
+    "effect": {
+      "1": "ダメージ+10%",
+      "2": "ヘイスト+5"
+    },
+    "presetName": "Harp"
   },
   "1913": {
-    "name": "エレキギター"
+    "name": "エレキギター",
+    "effect": {
+      "1": "ダメージ+14%",
+      "2": "クリティカル+4%"
+    },
+    "presetName": "Electric Guitar"
   },
   "1950": {
-    "name": "ロープ"
+    "name": "ロープ",
+    "effect": {
+      "1": "ダメージ+6%",
+      "2": "移動速度+3%"
+    },
+    "presetName": "Rope"
   },
   "1954": {
-    "name": "ワイヤーウィップ"
+    "name": "ワイヤーウィップ",
+    "effect": {
+      "1": "ダメージ+8%",
+      "2": "クリティカル+3%"
+    },
+    "presetName": "Wire Whip"
   },
   "1958": {
-    "name": "テイルウィップ"
+    "name": "テイルウィップ",
+    "effect": {
+      "1": "ダメージ+10%",
+      "2": "範囲+5%"
+    },
+    "presetName": "Tail Whip"
   },
   "1964": {
-    "name": "ケメティウィップ"
+    "name": "ケメティウィップ",
+    "effect": {
+      "1": "ダメージ+14%",
+      "2": "ヘイスト+5"
+    },
+    "presetName": "Chemeti Whip"
   },
   "2101": {
-    "name": "ガード"
+    "name": "ガード",
+    "presetName": "Guard"
   },
   "2102": {
-    "name": "ガード"
+    "name": "ガード",
+    "presetName": "Guard",
+    "wardrobeName": "Guard"
   },
   "2103": {
-    "name": "バックラー"
+    "name": "バックラー",
+    "presetName": "Buckler",
+    "wardrobeName": "Buckler"
   },
   "2104": {
-    "name": "バックラー"
+    "name": "バックラー",
+    "presetName": "Buckler",
+    "wardrobeName": "Buckler"
   },
   "2107": {
-    "name": "ミラーシールド"
+    "name": "ミラーシールド",
+    "presetName": "Mirror Shield",
+    "wardrobeName": "Mirror Shield"
   },
   "2108": {
-    "name": "ミラーシールド"
+    "name": "ミラーシールド",
+    "presetName": "Mirror Shield",
+    "wardrobeName": "Mirror Shield"
   },
   "2110": {
-    "name": "ホーリーガード"
+    "name": "ホーリーガード",
+    "presetName": "Holy Guard",
+    "wardrobeName": "Holy Guard"
   },
   "2114": {
-    "name": "ストーンバックラー"
+    "name": "ストーンバックラー",
+    "presetName": "Stone Buckler",
+    "wardrobeName": "Stone Buckler"
   },
   "2115": {
-    "name": "ヴァルキリーシールド"
+    "name": "ヴァルキリーシールド",
+    "effect": {
+      "1": "アーマー+2",
+      "2": "被ダメージ-4%"
+    },
+    "presetName": "Valkyrie Shield"
   },
   "2116": {
-    "name": "エンジェリックガード"
+    "name": "エンジェリックガード",
+    "presetName": "Angelic Guard",
+    "wardrobeName": "Angelic Guard"
   },
   "2124": {
-    "name": "ソーニーバックラー"
+    "name": "ソーニーバックラー",
+    "presetName": "Thorny Buckler",
+    "wardrobeName": "Thorny Buckler"
   },
   "2201": {
-    "name": "サングラス"
+    "name": "サングラス",
+    "presetName": "Sunglasses",
+    "wardrobeName": "Sunglasses"
   },
   "2205": {
-    "name": "ダイバーゴーグル"
+    "name": "ダイバーゴーグル",
+    "presetName": "Diver Goggles",
+    "wardrobeName": "Diver Goggles"
   },
   "2207": {
-    "name": "花"
+    "name": "花",
+    "presetName": "Fancy Flower",
+    "wardrobeName": "Fancy Flower"
   },
   "2209": {
-    "name": "リボン"
+    "name": "リボン",
+    "presetName": "Ribbon",
+    "wardrobeName": "Ribbon"
   },
   "2211": {
-    "name": "Bandana"
+    "name": "Bandana",
+    "presetName": "Bandana",
+    "wardrobeName": "Bandana"
   },
   "2212": {
-    "name": "眼帯"
+    "name": "眼帯",
+    "presetName": "Eye Patch",
+    "wardrobeName": "Eye Patch"
   },
   "2213": {
-    "name": "ネコミミヘアバンド"
+    "name": "ネコミミヘアバンド",
+    "presetName": "Kitty Band",
+    "wardrobeName": "Kitty Band"
   },
   "2214": {
-    "name": "ウサギのヘアバンド"
+    "name": "ウサギのヘアバンド",
+    "presetName": "Bunny Band",
+    "wardrobeName": "Bunny Band"
   },
   "2220": {
-    "name": "ハット"
+    "name": "ハット",
+    "presetName": "Hat",
+    "wardrobeName": "Hat"
   },
   "2221": {
-    "name": "ハット"
+    "name": "ハット",
+    "presetName": "Hat",
+    "wardrobeName": "Hat"
   },
   "2226": {
-    "name": "キャップ"
+    "name": "キャップ",
+    "presetName": "Cap",
+    "wardrobeName": "Cap"
   },
   "2227": {
-    "name": "キャップ"
+    "name": "キャップ",
+    "presetName": "Cap"
   },
   "2234": {
-    "name": "ティアラ"
+    "name": "ティアラ",
+    "effect": {
+      "1": "ヘイスト+4",
+      "2": "クリティカル+2%"
+    },
+    "presetName": "Tiara"
   },
   "2235": {
-    "name": "王冠"
+    "name": "王冠",
+    "presetName": "Crown",
+    "wardrobeName": "Crown"
   },
   "2244": {
-    "name": "大きいリボン"
+    "name": "大きいリボン",
+    "presetName": "Big Ribbon",
+    "wardrobeName": "Big Ribbon"
   },
   "2245": {
-    "name": "スイートジェント"
+    "name": "スイートジェント",
+    "presetName": "Sweet Gent",
+    "wardrobeName": "Sweet Gent"
   },
   "2246": {
-    "name": "ゴールデンギア"
+    "name": "ゴールデンギア",
+    "presetName": "Golden Gear",
+    "wardrobeName": "Golden Gear"
   },
   "2247": {
-    "name": "ロマンティックジェント"
+    "name": "ロマンティックジェント",
+    "presetName": "Romantic Gent",
+    "wardrobeName": "Romantic Gent"
   },
   "2248": {
-    "name": "ウエスタングレイス"
+    "name": "ウエスタングレイス",
+    "presetName": "Western Grace",
+    "wardrobeName": "Western Grace"
   },
   "2250": {
-    "name": "かわいいリボン"
+    "name": "かわいいリボン",
+    "presetName": "Cute Ribbon",
+    "wardrobeName": "Cute Ribbon"
   },
   "2251": {
-    "name": "モンクハット"
+    "name": "モンクハット",
+    "presetName": "Monk Hat",
+    "wardrobeName": "Monk Hat"
   },
   "2252": {
-    "name": "ウィザードハット"
+    "name": "ウィザードハット",
+    "presetName": "Wizard Hat",
+    "wardrobeName": "Wizard Hat"
   },
   "2253": {
-    "name": "ひまわり"
+    "name": "ひまわり",
+    "presetName": "Sunflower",
+    "wardrobeName": "Sunflower"
   },
   "2254": {
-    "name": "エンジェルウィング"
+    "name": "エンジェルウィング",
+    "presetName": "Angel Wings",
+    "wardrobeName": "Angel Wings"
   },
   "2255": {
-    "name": "イービルウィング"
+    "name": "イービルウィング",
+    "presetName": "Evil Wings",
+    "wardrobeName": "Evil Wings"
   },
   "2256": {
-    "name": "雄山羊の兜"
+    "name": "雄山羊の兜",
+    "effect": {
+      "1": "ダメージ+10%",
+      "2": "ボスとアンデッドへのダメージ+8%"
+    },
+    "presetName": "Majestic Goat"
   },
   "2257": {
-    "name": "ユニコーンの角"
+    "name": "ユニコーンの角",
+    "presetName": "Unicorn Horn",
+    "wardrobeName": "Unicorn Horn"
   },
   "2260": {
-    "name": "ミニグラス"
+    "name": "ミニグラス",
+    "presetName": "Mini Glasses",
+    "wardrobeName": "Mini Glasses"
   },
   "2262": {
-    "name": "ピエロの鼻"
+    "name": "ピエロの鼻",
+    "presetName": "Clown Nose",
+    "wardrobeName": "Clown Nose"
   },
   "2263": {
-    "name": "ゾロマスク"
+    "name": "ゾロマスク",
+    "presetName": "Zorro Mask",
+    "wardrobeName": "Zorro Mask"
   },
   "2264": {
-    "name": "ムナック帽子"
+    "name": "ムナック帽子",
+    "presetName": "Munak Hat",
+    "wardrobeName": "Munak Hat"
   },
   "2265": {
-    "name": "Gangster Mask"
+    "name": "Gangster Mask",
+    "presetName": "Gangster Mask",
+    "wardrobeName": "Gangster Mask"
   },
   "2268": {
-    "name": "パイプ"
+    "name": "パイプ",
+    "presetName": "Pipe",
+    "wardrobeName": "Pipe"
   },
   "2272": {
-    "name": "止まれの標識"
+    "name": "止まれの標識",
+    "presetName": "Stop Post",
+    "wardrobeName": "Stop Post"
   },
   "2274": {
-    "name": "幽霊のバンダナ"
+    "name": "幽霊のバンダナ",
+    "presetName": "Ghost Bandana",
+    "wardrobeName": "Ghost Bandana"
   },
   "2275": {
-    "name": "レッドバンダナ"
+    "name": "レッドバンダナ",
+    "presetName": "Red Bandana",
+    "wardrobeName": "Red Bandana"
   },
   "2276": {
-    "name": "Eagle Eyes"
+    "name": "Eagle Eyes",
+    "presetName": "Eagle Eyes",
+    "wardrobeName": "Eagle Eyes"
   },
   "2277": {
-    "name": "ナースキャップ"
+    "name": "ナースキャップ",
+    "presetName": "Nurse Cap",
+    "wardrobeName": "Nurse Cap"
   },
   "2280": {
-    "name": "サッカット"
+    "name": "サッカット",
+    "presetName": "Sakkat",
+    "wardrobeName": "Sakkat"
   },
   "2282": {
-    "name": "天使の輪"
+    "name": "天使の輪",
+    "presetName": "Halo",
+    "wardrobeName": "Halo"
   },
   "2285": {
-    "name": "アーチャーの林檎"
+    "name": "アーチャーの林檎",
+    "presetName": "Apple of アーチャー",
+    "wardrobeName": "Apple of アーチャー"
   },
   "2286": {
-    "name": "エルフの耳"
+    "name": "エルフの耳",
+    "presetName": "Elven Ears",
+    "wardrobeName": "Elven Ears"
   },
   "2287": {
-    "name": "海賊のバンダナ"
+    "name": "海賊のバンダナ",
+    "presetName": "Pirate Bandana",
+    "wardrobeName": "Pirate Bandana"
   },
   "2288": {
-    "name": "叫び"
+    "name": "叫び",
+    "presetName": "Mr. Scream",
+    "wardrobeName": "Mr. Scream"
   },
   "2289": {
-    "name": "うんち帽子"
+    "name": "うんち帽子",
+    "presetName": "Poo Poo Hat",
+    "wardrobeName": "Poo Poo Hat"
   },
   "2291": {
-    "name": "蝶の仮面"
+    "name": "蝶の仮面",
+    "presetName": "Butterfly Mask",
+    "wardrobeName": "Butterfly Mask"
   },
   "2292": {
-    "name": "溶接マスク"
+    "name": "溶接マスク",
+    "presetName": "Welding Mask",
+    "wardrobeName": "Welding Mask"
   },
   "2296": {
-    "name": "双眼鏡"
+    "name": "双眼鏡",
+    "presetName": "Binoculars",
+    "wardrobeName": "Binoculars"
   },
   "2297": {
-    "name": "ゴブリンの仮面"
+    "name": "ゴブリンの仮面",
+    "presetName": "Goblin Mask",
+    "wardrobeName": "Goblin Mask"
   },
   "2298": {
-    "name": "緑の触角"
+    "name": "緑の触角",
+    "presetName": "Green Feeler",
+    "wardrobeName": "Green Feeler"
   },
   "2299": {
-    "name": "オークヘルム"
+    "name": "オークヘルム",
+    "effect": {
+      "1": "アーマー+2",
+      "2": "最大HP+30"
+    },
+    "presetName": "Orc Helm"
   },
   "2301": {
-    "name": "コットンシャツ"
+    "name": "コットンシャツ",
+    "presetName": "Cotton Shirt"
   },
   "2302": {
-    "name": "コットンシャツ"
+    "name": "コットンシャツ",
+    "presetName": "Cotton Shirt"
   },
   "2303": {
-    "name": "ジャケット"
+    "name": "ジャケット",
+    "presetName": "Jacket"
   },
   "2304": {
-    "name": "ジャケット"
+    "name": "ジャケット",
+    "presetName": "Jacket"
   },
   "2305": {
-    "name": "冒険家スーツ"
+    "name": "冒険家スーツ",
+    "presetName": "Adventurer's Suit"
   },
   "2306": {
-    "name": "冒険家スーツ"
+    "name": "冒険家スーツ",
+    "presetName": "Adventurer's Suit"
   },
   "2307": {
-    "name": "マント"
+    "name": "マント",
+    "presetName": "Mantle"
   },
   "2308": {
-    "name": "マント"
+    "name": "マント",
+    "presetName": "Mantle"
   },
   "2311": {
-    "name": "ミンクコート"
+    "name": "ミンクコート",
+    "effect": {
+      "1": "最大HP+60",
+      "2": "被ダメージ-4%"
+    },
+    "presetName": "Mink Coat"
   },
   "2314": {
-    "name": "チェインメイル"
+    "name": "チェインメイル",
+    "presetName": "Chain Mail"
   },
   "2316": {
-    "name": "フルプレート"
+    "name": "フルプレート",
+    "presetName": "Full Plate"
   },
   "2320": {
-    "name": "正装"
+    "name": "正装",
+    "presetName": "Formal Suit"
   },
   "2321": {
-    "name": "シルクローブ"
+    "name": "シルクローブ",
+    "presetName": "Silk Robe"
   },
   "2322": {
-    "name": "シルクローブ"
+    "name": "シルクローブ",
+    "presetName": "Silk Robe"
   },
   "2323": {
-    "name": "スカプラリオ"
+    "name": "スカプラリオ",
+    "presetName": "Scapulare"
   },
   "2324": {
-    "name": "スカプラリオ"
+    "name": "スカプラリオ",
+    "presetName": "Scapulare"
   },
   "2328": {
-    "name": "ウドゥンメイル"
+    "name": "ウドゥンメイル",
+    "presetName": "Wooden Mail"
   },
   "2329": {
-    "name": "ウドゥンメイル"
+    "name": "ウドゥンメイル",
+    "presetName": "Wooden Mail"
   },
   "2330": {
-    "name": "タイツ"
+    "name": "タイツ",
+    "presetName": "Tights"
   },
   "2333": {
-    "name": "シルバーローブ"
+    "name": "シルバーローブ",
+    "presetName": "Silver Robe"
   },
   "2335": {
-    "name": "シーフクロース"
+    "name": "シーフクロース",
+    "presetName": "Thief Clothes"
   },
   "2336": {
-    "name": "シーフクロース"
+    "name": "シーフクロース",
+    "presetName": "Thief Clothes"
   },
   "2337": {
-    "name": "忍者スーツ"
+    "name": "忍者スーツ",
+    "presetName": "Ninja Suit"
   },
   "2353": {
-    "name": "オーディンの祝福"
+    "name": "オーディンの祝福",
+    "effect": {
+      "1": "最大HP+50",
+      "2": "HP+0.6/秒",
+      "3": "アーマー+1"
+    },
+    "presetName": "Odin's ブレッシング"
   },
   "2355": {
-    "name": "エンジェリックプロテクション"
+    "name": "エンジェリックプロテクション",
+    "presetName": "Angelic Protection"
   },
   "2357": {
-    "name": "ヴァルキリーアーマー"
+    "name": "ヴァルキリーアーマー",
+    "presetName": "Valkyrie Armor"
   },
   "2359": {
-    "name": "忍者スーツ"
+    "name": "忍者スーツ",
+    "presetName": "Ninja Suit"
   },
   "2367": {
-    "name": "スナイピングスーツ"
+    "name": "スナイピングスーツ",
+    "effect": {
+      "1": "クリティカル+5%",
+      "2": "ダメージ+3%"
+    },
+    "presetName": "Sniping Suit"
   },
   "2399": {
-    "name": "ドラゴンベスト"
+    "name": "ドラゴンベスト",
+    "presetName": "Dragon Vest"
   },
   "2402": {
-    "name": "サンダル"
+    "name": "サンダル",
+    "presetName": "Sandals"
   },
   "2403": {
-    "name": "シューズ"
+    "name": "シューズ",
+    "presetName": "Shoes"
   },
   "2404": {
-    "name": "シューズ"
+    "name": "シューズ",
+    "presetName": "Shoes"
   },
   "2405": {
-    "name": "ブーツ"
+    "name": "ブーツ",
+    "presetName": "Boots"
   },
   "2406": {
-    "name": "ブーツ"
+    "name": "ブーツ",
+    "presetName": "Boots"
   },
   "2410": {
-    "name": "Sleipnir"
+    "name": "Sleipnir",
+    "presetName": "Sleipnir"
   },
   "2411": {
-    "name": "グリーヴ"
+    "name": "グリーヴ",
+    "presetName": "Greaves"
   },
   "2418": {
-    "name": "ヴィーダルのブーツ"
+    "name": "ヴィーダルのブーツ",
+    "effect": {
+      "1": "最大HP+70",
+      "2": "移動速度+3%"
+    },
+    "presetName": "Vidar's Boots"
   },
   "2419": {
-    "name": "ゴイブニュのすね当て"
+    "name": "ゴイブニュのすね当て",
+    "effect": {
+      "1": "アーマー+2",
+      "2": "移動速度+5%"
+    },
+    "presetName": "Goibne's Greaves"
   },
   "2420": {
-    "name": "天使の転生"
+    "name": "天使の転生",
+    "presetName": "Angel's Reincarnation"
   },
   "2424": {
-    "name": "タイダルシューズ"
+    "name": "タイダルシューズ",
+    "presetName": "Tidal Shoes"
   },
   "2502": {
-    "name": "フード"
+    "name": "フード",
+    "presetName": "Hood"
   },
   "2503": {
-    "name": "マフラー"
+    "name": "マフラー",
+    "presetName": "Muffler"
   },
   "2504": {
-    "name": "マフラー"
+    "name": "マフラー",
+    "presetName": "Muffler"
   },
   "2505": {
-    "name": "Manteau"
+    "name": "Manteau",
+    "presetName": "Manteau"
   },
   "2506": {
-    "name": "Manteau"
+    "name": "Manteau",
+    "presetName": "Manteau"
   },
   "2507": {
-    "name": "古の王のマント"
+    "name": "古の王のマント",
+    "effect": {
+      "1": "ダメージ+6%",
+      "2": "クリティカル+2%"
+    },
+    "presetName": "Cape of Ancient Lord"
   },
   "2509": {
-    "name": "生存のマント"
+    "name": "生存のマント",
+    "presetName": "Manteau of Survival"
   },
   "2511": {
-    "name": "スケルトンマント"
+    "name": "スケルトンマント",
+    "presetName": "Skeleton Manteau"
   },
   "2515": {
-    "name": "イーグルウィング"
+    "name": "イーグルウィング",
+    "effect": {
+      "1": "移動速度+5%",
+      "2": "Flee+3%"
+    },
+    "presetName": "Eagle Wing"
   },
   "2526": {
-    "name": "竜鱗のコート"
+    "name": "竜鱗のコート",
+    "presetName": "Coat of Dragon Scale"
   },
   "2527": {
-    "name": "ドラゴンブレス"
+    "name": "ドラゴンブレス",
+    "presetName": "Dragon Breath"
   },
   "2553": {
-    "name": "ドラゴンマント"
+    "name": "ドラゴンマント",
+    "presetName": "Dragon Manteau"
   },
   "2603": {
-    "name": "ネックレス"
+    "name": "ネックレス",
+    "presetName": "Necklace"
   },
   "2604": {
-    "name": "グローブ"
+    "name": "グローブ",
+    "presetName": "Glove"
   },
   "2605": {
-    "name": "ブローチ"
+    "name": "ブローチ",
+    "presetName": "Brooch"
   },
   "2607": {
-    "name": "クリップ"
+    "name": "クリップ",
+    "presetName": "Clip"
   },
   "2608": {
-    "name": "ロザリー"
+    "name": "ロザリー",
+    "presetName": "Rosary"
   },
   "2609": {
-    "name": "骸骨の指輪"
+    "name": "骸骨の指輪",
+    "presetName": "Skull Ring"
   },
   "2610": {
-    "name": "金の指輪"
+    "name": "金の指輪",
+    "presetName": "Gold Ring"
   },
   "2614": {
-    "name": "デュラハンの目"
+    "name": "デュラハンの目",
+    "effect": {
+      "1": "最大HP+40",
+      "2": "クリティカル+3%",
+      "3": "ダメージ+4%"
+    },
+    "presetName": "Eye of Dullahan"
   },
   "2615": {
-    "name": "セイフティリング"
+    "name": "セイフティリング",
+    "presetName": "Safety Ring"
   },
   "2616": {
-    "name": "クリティカルリング"
+    "name": "クリティカルリング",
+    "presetName": "Critical Ring"
   },
   "2617": {
-    "name": "司祭のミトン"
+    "name": "司祭のミトン",
+    "presetName": "Celebrant's Mitten"
   },
   "2619": {
-    "name": "弓の指ぬき"
+    "name": "弓の指ぬき",
+    "presetName": "Bow Thimble"
   },
   "2620": {
-    "name": "ローグの宝物"
+    "name": "ローグの宝物",
+    "presetName": "Rogue's Treasure"
   },
   "2623": {
-    "name": "ネックレス"
+    "name": "ネックレス",
+    "effect": {
+      "1": "毒・火傷・出血のダメージ+15%"
+    },
+    "presetName": "Necklace"
   },
   "2625": {
-    "name": "ブローチ"
+    "name": "ブローチ",
+    "presetName": "Brooch"
   },
   "2626": {
-    "name": "ロザリー"
+    "name": "ロザリー",
+    "presetName": "Rosary"
   },
   "2627": {
-    "name": "ベルト"
+    "name": "ベルト",
+    "presetName": "Belt"
   },
   "2629": {
-    "name": "メギンギョルド"
+    "name": "メギンギョルド",
+    "presetName": "Megingjord"
   },
   "2630": {
-    "name": "Brisingamen"
+    "name": "Brisingamen",
+    "presetName": "Brisingamen"
   },
   "2666": {
-    "name": "希望の灯籠"
+    "name": "希望の灯籠",
+    "presetName": "Lantern of Hope"
   },
   "2678": {
-    "name": "炎の王の指輪"
+    "name": "炎の王の指輪",
+    "effect": {
+      "1": "ダメージ+8%",
+      "2": "範囲+5%"
+    },
+    "presetName": "Ring of Flame Lord"
   },
   "2679": {
-    "name": "共鳴の指輪"
+    "name": "共鳴の指輪",
+    "effect": {
+      "1": "最大HP+50",
+      "2": "ヘイスト+4"
+    },
+    "presetName": "Ring of Resonance"
   },
   "2700": {
-    "name": "赤い絹の封印"
+    "name": "赤い絹の封印",
+    "presetName": "Red Silk Seal"
   },
   "2708": {
-    "name": "中華工芸品"
+    "name": "中華工芸品",
+    "presetName": "Chinese Handicraft"
   },
   "2715": {
-    "name": "骸骨の指輪"
+    "name": "骸骨の指輪",
+    "presetName": "Skull Ring"
   },
   "2986": {
-    "name": "蛇の指輪"
+    "name": "蛇の指輪",
+    "presetName": "Snake Ring"
   },
   "5008": {
-    "name": "子犬の恋"
+    "name": "子犬の恋",
+    "presetName": "Puppy Love",
+    "wardrobeName": "Puppy Love"
   },
   "5010": {
-    "name": "インディアンのヘアバンド"
+    "name": "インディアンのヘアバンド",
+    "presetName": "Indian Fillet",
+    "wardrobeName": "Indian Fillet"
   },
   "5012": {
-    "name": "博士帽"
+    "name": "博士帽",
+    "presetName": "Ph.D Hat",
+    "wardrobeName": "Ph.D Hat"
   },
   "5013": {
-    "name": "カホの角"
+    "name": "カホの角",
+    "effect": {
+      "1": "範囲+10%",
+      "2": "ダメージ+6%"
+    },
+    "presetName": "Lord Kaho's Horn"
   },
   "5017": {
-    "name": "ボーンヘルム"
+    "name": "ボーンヘルム",
+    "presetName": "Bone Helm",
+    "wardrobeName": "Bone Helm"
   },
   "5019": {
-    "name": "コルセア"
+    "name": "コルセア",
+    "presetName": "Corsair",
+    "wardrobeName": "Corsair"
   },
   "5035": {
-    "name": "ポリン帽子"
+    "name": "ポリン帽子",
+    "presetName": "Poring Hat",
+    "wardrobeName": "Poring Hat"
   },
   "5038": {
-    "name": "デビルチ帽子"
+    "name": "デビルチ帽子",
+    "effect": {
+      "1": "ダメージ+8%",
+      "2": "クリティカル+3%"
+    },
+    "presetName": "Deviruchi Hat"
   },
   "5046": {
-    "name": "ボンゴン帽子"
+    "name": "ボンゴン帽子",
+    "presetName": "Bongun Hat",
+    "wardrobeName": "Bongun Hat"
   },
   "5087": {
-    "name": "ポーカーフェイス"
+    "name": "ポーカーフェイス",
+    "presetName": "Poker Face",
+    "wardrobeName": "Poker Face"
   },
   "5088": {
-    "name": "驚いた仮面"
+    "name": "驚いた仮面",
+    "presetName": "Surprised Mask",
+    "wardrobeName": "Surprised Mask"
   },
   "5089": {
-    "name": "怒った仮面"
+    "name": "怒った仮面",
+    "presetName": "Annoyed Mask",
+    "wardrobeName": "Annoyed Mask"
   },
   "5090": {
-    "name": "ゴブリンリーダーの仮面"
+    "name": "ゴブリンリーダーの仮面",
+    "presetName": "Goblin Leader Mask",
+    "wardrobeName": "Goblin Leader Mask"
   },
   "5113": {
-    "name": "怒りの口"
+    "name": "怒りの口",
+    "presetName": "Angry Snarl",
+    "wardrobeName": "Angry Snarl"
   },
   "5167": {
-    "name": "ムナック帽子"
+    "name": "ムナック帽子",
+    "presetName": "Munak Hat"
   },
   "7619": {
     "description": "鐵匠已不再使用此礦石",
@@ -867,79 +1505,147 @@
     "name": "濃縮神之金屬"
   },
   "13001": {
-    "name": "ドラゴンキラー"
+    "name": "ドラゴンキラー",
+    "effect": {
+      "1": "ダメージ+10%",
+      "2": "ボスとアンデッドへのダメージ+8%"
+    },
+    "presetName": "Dragon Killer"
   },
   "13006": {
-    "name": "ククリ"
+    "name": "ククリ",
+    "presetName": "Khukri"
   },
   "13007": {
-    "name": "Jitte"
+    "name": "Jitte",
+    "presetName": "Jitte"
   },
   "13011": {
-    "name": "EQUIPMENT_CATALOG.13011.name\u0004Asura"
+    "name": "EQUIPMENT_CATALOG.13011.name\u0004Asura",
+    "displayName": "Asura",
+    "presetName": "阿修羅",
+    "wardrobeName": "阿修羅"
   },
   "13030": {
-    "name": "ドラゴンキラー"
+    "name": "ドラゴンキラー",
+    "presetName": "Dragon Killer",
+    "wardrobeName": "Dragon Killer"
   },
   "13046": {
-    "name": "Krieg"
+    "name": "Krieg",
+    "presetName": "Krieg",
+    "wardrobeName": "Krieg"
   },
   "13101": {
-    "name": "シックスシューター"
+    "name": "シックスシューター",
+    "presetName": "Six Shooter"
   },
   "13104": {
-    "name": "Garrison"
+    "name": "Garrison",
+    "presetName": "Garrison",
+    "wardrobeName": "Garrison"
   },
   "13150": {
-    "name": "ブランチ"
+    "name": "ブランチ",
+    "presetName": "Branch"
   },
   "13151": {
-    "name": "サイクロン"
+    "name": "サイクロン",
+    "presetName": "Cyclone",
+    "wardrobeName": "Cyclone"
   },
   "13152": {
-    "name": "サイクロン"
+    "name": "サイクロン",
+    "presetName": "Cyclone",
+    "wardrobeName": "Cyclone"
   },
   "13156": {
-    "name": "ゲートキーパー"
+    "name": "ゲートキーパー",
+    "effect": {
+      "1": "ダメージ+12%",
+      "2": "範囲+8%"
+    },
+    "presetName": "Gate Keeper"
   },
   "13160": {
-    "name": "デストロイヤー"
+    "name": "デストロイヤー",
+    "effect": {
+      "1": "ダメージ+16%",
+      "2": "弾+1"
+    },
+    "presetName": "Destroyer"
   },
   "13301": {
-    "name": "風魔手裏剣・大車輪"
+    "name": "風魔手裏剣・大車輪",
+    "effect": {
+      "1": "ダメージ+8%",
+      "2": "範囲+6%"
+    },
+    "presetName": "Huuma Giant Wheel Shuriken"
   },
   "13303": {
-    "name": "風魔手裏剣・爆炎"
+    "name": "風魔手裏剣・爆炎",
+    "effect": {
+      "1": "ダメージ+13%",
+      "2": "弾速+8%"
+    },
+    "presetName": "Huuma 爆炎手裏剣"
   },
   "13420": {
-    "name": "紅蓮剣"
+    "name": "紅蓮剣",
+    "presetName": "Red Lotus Sword",
+    "wardrobeName": "Red Lotus Sword"
   },
   "13435": {
-    "name": "ファイアーブランド"
+    "name": "ファイアーブランド",
+    "presetName": "Fire Brand"
   },
   "18677": {
-    "name": "桜の小枝くわえ"
+    "name": "桜の小枝くわえ",
+    "presetName": "Cherry Twig in Mouth",
+    "wardrobeName": "Cherry Twig in Mouth"
   },
   "18713": {
-    "name": "猿毛の帽子"
+    "name": "猿毛の帽子",
+    "presetName": "Monkey Fur Hat",
+    "wardrobeName": "Monkey Fur Hat"
   },
   "18725": {
-    "name": "ウサギのニット帽"
+    "name": "ウサギのニット帽",
+    "presetName": "Rabbit Knit Hat",
+    "wardrobeName": "Rabbit Knit Hat"
   },
   "18753": {
-    "name": "ちまき帽子"
+    "name": "ちまき帽子",
+    "presetName": "Rice Dumpling Hat",
+    "wardrobeName": "Rice Dumpling Hat"
   },
   "18893": {
-    "name": "龍爪の兜"
+    "name": "龍爪の兜",
+    "presetName": "Dragon Claw Helm",
+    "wardrobeName": "Dragon Claw Helm"
   },
   "20813": {
-    "name": "生存のマント"
+    "name": "生存のマント",
+    "effect": {
+      "1": "最大HP+40",
+      "2": "HP+0.3/秒"
+    },
+    "presetName": "Manteau of Survival"
   },
   "22847": {
-    "name": "プロンテラ巡回兵のバッジ"
+    "name": "プロンテラ巡回兵のバッジ",
+    "effect": {
+      "1": "最大HP+8%",
+      "2": "アーマー+3",
+      "3": "被ダメージ-5%",
+      "4": "ダメージ+5%"
+    },
+    "presetName": "Prontera Patrol Badge"
   },
   "28560": {
-    "name": "陰陽の護符"
+    "name": "陰陽の護符",
+    "presetName": "Yin Yang Talisman"
   },
   "acc1": {
     "name": "Accesorio"
@@ -1589,7 +2295,8 @@
     "garment": "肩",
     "shoes": "靴",
     "acc1": "アクセサリー",
-    "acc2": "アクセサリー"
+    "acc2": "アクセサリー",
+    "accessory": "アクセサリー"
   },
   "saveLine": {
     "1252": "カタール",
@@ -1599,5 +2306,278 @@
     "2353": "{slot} · オーディンの祝福",
     "13011": "阿修羅",
     "13303": "{slot} · 風魔手裏剣・爆炎"
+  },
+  "18555": {
+    "wardrobeName": "Dragon General Helm"
+  },
+  "18655": {
+    "wardrobeName": "Dragonfly Monocle"
+  },
+  "18691": {
+    "wardrobeName": "Ascension Black Dragon"
+  },
+  "18703": {
+    "wardrobeName": "Stem in Mouth"
+  },
+  "18707": {
+    "wardrobeName": "Maneater Flower Hat"
+  },
+  "18718": {
+    "wardrobeName": "Rose Hairband"
+  },
+  "19023": {
+    "wardrobeName": "Queen Scaraba Crown"
+  },
+  "19040": {
+    "wardrobeName": "Bamboo Leaf Hat"
+  },
+  "19103": {
+    "wardrobeName": "Ancient King's Crown"
+  },
+  "19465": {
+    "wardrobeName": "Yellow Cherry Blossom Hat"
+  },
+  "19998": {
+    "wardrobeName": "Costume Dragon Turtle Hat"
+  },
+  "19999": {
+    "wardrobeName": "Mouse Hat"
+  },
+  "20033": {
+    "wardrobeName": "Costume Monk Crown"
+  },
+  "20081": {
+    "wardrobeName": "Costume Metal Dragon Helm"
+  },
+  "20110": {
+    "wardrobeName": "Costume Coiledup Snake Hat"
+  },
+  "20450": {
+    "wardrobeName": "Costume Gram Peony"
+  },
+  "20490": {
+    "wardrobeName": "Costume Full Blossom Sakura Hairpin (Blue)"
+  },
+  "2206": {
+    "wardrobeName": "Wedding Veil"
+  },
+  "2270": {
+    "wardrobeName": "Romantic Leaf"
+  },
+  "31123": {
+    "wardrobeName": "Ghostring Tall Hat"
+  },
+  "31766": {
+    "wardrobeName": "Costume Peony Hair Ornament"
+  },
+  "31798": {
+    "wardrobeName": "Costume Baby Panda"
+  },
+  "31799": {
+    "wardrobeName": "Costume Pretty White Bear Ears"
+  },
+  "31865": {
+    "wardrobeName": "Costume Signon Princess Wave (Purple)"
+  },
+  "400374": {
+    "wardrobeName": "Crown of Good and Evil(Dragon ナイト)"
+  },
+  "400633": {
+    "wardrobeName": "Costume Chic Peony"
+  },
+  "400725": {
+    "wardrobeName": "Ghost Ship Captain's Hat"
+  },
+  "400745": {
+    "wardrobeName": "Costume Dragon Warrior Hat"
+  },
+  "400919": {
+    "wardrobeName": "Costume Petal Hood"
+  },
+  "400965": {
+    "wardrobeName": "Costume Holy Veil"
+  },
+  "410212": {
+    "wardrobeName": "Costume Little Abyss Dragon"
+  },
+  "410229": {
+    "wardrobeName": "Costume Snake God's Crystal"
+  },
+  "420225": {
+    "wardrobeName": "Octopus Leg In Mouth"
+  },
+  "5062": {
+    "wardrobeName": "Straw Hat"
+  },
+  "5064": {
+    "wardrobeName": "Smokie Leaf"
+  },
+  "5092": {
+    "wardrobeName": "Coif"
+  },
+  "5098": {
+    "wardrobeName": "Tiger Mask"
+  },
+  "5126": {
+    "wardrobeName": "Morpheus's Bandana"
+  },
+  "5132": {
+    "wardrobeName": "Angelring Hat"
+  },
+  "5149": {
+    "wardrobeName": "Silver Tiara"
+  },
+  "5177": {
+    "wardrobeName": "Mythical Lion Mask"
+  },
+  "5213": {
+    "wardrobeName": "Black Bunny Band"
+  },
+  "5214": {
+    "wardrobeName": "Moonlight Flower Hat"
+  },
+  "5252": {
+    "wardrobeName": "Drooping Ninetail"
+  },
+  "5254": {
+    "wardrobeName": "Devilring Hat"
+  },
+  "5255": {
+    "wardrobeName": "Triple Poring Hat"
+  },
+  "5285": {
+    "wardrobeName": "Vane Hairpin"
+  },
+  "5312": {
+    "wardrobeName": "Ayothaya King's Hat"
+  },
+  "5360": {
+    "wardrobeName": "Wickebine's Black Cat Ears"
+  },
+  "5364": {
+    "wardrobeName": "Evil Snake Lord Hat"
+  },
+  "5366": {
+    "wardrobeName": "King's Hat"
+  },
+  "5367": {
+    "wardrobeName": "Yao Jun Hat"
+  },
+  "5370": {
+    "wardrobeName": "Orchid Hairband"
+  },
+  "5380": {
+    "wardrobeName": "Fish Head Hat"
+  },
+  "5411": {
+    "wardrobeName": "White Snake Hat"
+  },
+  "5451": {
+    "wardrobeName": "Gold Dragon Helm"
+  },
+  "5452": {
+    "wardrobeName": "Silver Dragon Helm"
+  },
+  "5453": {
+    "wardrobeName": "Copper Dragon Helm"
+  },
+  "5464": {
+    "wardrobeName": "Bacsojin Doll Hat"
+  },
+  "5473": {
+    "wardrobeName": "Crab Nipper Hat"
+  },
+  "5498": {
+    "wardrobeName": "Wandering Wolf King Helmet"
+  },
+  "5504": {
+    "wardrobeName": "RO 5th Wedding Anniversary"
+  },
+  "5508": {
+    "wardrobeName": "Shark Hat"
+  },
+  "5527": {
+    "wardrobeName": "Lunatic Hat"
+  },
+  "5528": {
+    "wardrobeName": "Frog Prince Hat"
+  },
+  "5531": {
+    "wardrobeName": "Baby Dragon Hat"
+  },
+  "5554": {
+    "wardrobeName": "Octopus Hat"
+  },
+  "5678": {
+    "wardrobeName": "Musical Note Headband"
+  },
+  "5867": {
+    "wardrobeName": "Sleeping Cat"
+  },
+  "5870": {
+    "wardrobeName": "Bunny Egg Shell"
+  },
+  "5911": {
+    "wardrobeName": "Costume Imperial Feather"
+  },
+  "actions": {
+    "equip": "装備",
+    "unequip": "外す"
+  },
+  "affix": {
+    "area": "範囲",
+    "armor": "アーマー",
+    "basic": "通常攻撃",
+    "bossUndeadMult": "ボス・不死へのダメージ",
+    "cast": "Vel. de casteo",
+    "cd": "ヘイスト",
+    "crit": "クリティカル",
+    "critMult": "クリティカルダメージ",
+    "damageReduction": "ダメージ軽減",
+    "discovery": "発見率",
+    "dmg": "ダメージ",
+    "dodge": "回避",
+    "dotDmg": "継続ダメージ",
+    "doubleChance": "ダブル",
+    "exp": "経験",
+    "extraProjectiles": "弾",
+    "flee": "回避",
+    "hp": "最大HP",
+    "lowHpDamage": "Daño a baja vida",
+    "pickup": "Alcance de recogida",
+    "pierce": "貫通",
+    "potionMult": "Curación de pociones",
+    "projSpeedMult": "Vel. de proyectil",
+    "reachMult": "射程",
+    "regen": "回復",
+    "spd": "速度",
+    "stunChance": "スタン",
+    "zeny": "Zeny"
+  },
+  "affixSuffix": {
+    "agi": "(素早さ)",
+    "dex": "(器用さ)",
+    "int": "(知力)",
+    "luk": "(運)",
+    "str": "(力)",
+    "vit": "(体力)"
+  },
+  "panel": {
+    "addCards": "カードを挿す",
+    "clickToRotate": "クリックで回転",
+    "comparison": "比較",
+    "comparisonHint": "リストのアイテムにカーソルを合わせる（またはタップする）と、増減が確認できます。",
+    "emptyCandidates": "このスロットに装備できるものがありません。",
+    "equipped": "装備中",
+    "forThisSlot": "このスロット用",
+    "ifYouSwitchTo": "交換すると",
+    "noStatChanges": "ステータスの変化はありません。",
+    "nothingEquippedInThisSlot": "このスロットには何も装備していません。",
+    "rare": "レア",
+    "removeAllCards": "全装備のカードを外す",
+    "starterGear": "初期装備",
+    "wornBy": "{who}が装備中",
+    "youGain": "得るもの",
+    "youLose": "失うもの"
   }
 }

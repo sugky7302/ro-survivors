@@ -91,5 +91,9 @@
   "wizard": {
     "description": "Magic of mass destruction: meteors, blizzards and storms.",
     "name": "Wizard"
+  },
+  "rank": {
+    "first": "1st job",
+    "second": "2nd job"
   }
 }

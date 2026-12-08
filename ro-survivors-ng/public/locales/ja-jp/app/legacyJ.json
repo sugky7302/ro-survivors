@@ -1,7 +1,4 @@
 {
-  "jacket": "Jacket",
-  "jamadhar": "Jamadhar",
-  "javelin": "Javelin",
   "jeJeJeQueLastimaConLoBienQueIbaLaCeremonia": "ククク…残念だな。せっかく式が順調に進んでいたのに。",
   "jefe": "ボス",
   "jefesAB": "ボス {a} / {b}",
@@ -11,7 +8,6 @@
   "jefesNames": "ボス：{names}",
   "jefesT": "ボス · {t}",
   "jefesYMvp": "ボスとMVP",
-  "jitte": "Jitte",
   "joJoJoEsteEsElQueNosHaTenidoParadosMinutoYMedi": "ホッホッホ！一分半も俺たちを足止めしたのはこいつか？",
   "joJoJoEsteNovatoBocazasEntroEnMiCamaroteComoSi": "ホッ、ホッ、ホッ…この口の減らない新米は、我が船室に我が物顔で入ってきおった。わしの船員にちょうどいい…そして、次は貴様らの番だ。",
   "joJoJoMasAlmasParaMiTripulacionEstePistoleroYa": "ヨーホッホ…我が船員にまた魂が増える。このガンスリンガーはもう俺のもの、次はお前たちだ。",
@@ -41,11 +37,5 @@
   "juicioDelCielo": "天の裁き",
   "juicioFinal": "最後の審判",
   "jupitelThunderAturdeConUn0DeProbabilidad": "ユピテルサンダーが{0}%の確率でスタンさせます。",
-  "jupitelThunderAturdeConUn12DeProbabilidad": "ユピテルサンダーが12%の確率でスタンさせます。",
-  "jupitelThunderAturdeConUn18DeProbabilidad": "ユピテルサンダーが18%の確率でスタンさせます。",
-  "jupitelThunderAturdeConUn6DeProbabilidad": "ユピテルサンダーが6%の確率でスタンさせます。",
-  "jupitelThunderHaceUn150MasDeDanoEnUn50MasDeAre": "ユピテルサンダー hace un 150% más de daño en un 50% más de área.",
-  "jupitelThunderPegaMasAturdeEIonizaHastaUnSoloT": "ユピテルサンダーの威力が上がり、スタンとイオン化を与え、最後には1発の巨大な雷になる。",
-  "jupitelThunderYLordOfVermilionRayosQueNoParan": "ユピテルサンダーとロードオブヴァーミリオン：止まない雷。",
-  "jur": "Jur"
+  "jupitelThunderPegaMasAturdeEIonizaHastaUnSoloT": "ユピテルサンダーの威力が上がり、スタンとイオン化を与え、最後には1発の巨大な雷になる。"
 }

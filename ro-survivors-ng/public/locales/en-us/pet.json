@@ -194,5 +194,118 @@
     "needsLoyal": "{pet} must be Loyal.",
     "obtained": "Obtained",
     "readyToEvolve": "Ready to evolve!"
+  },
+  "angeling": {
+    "name": "Angeling"
+  },
+  "babyDesertWolf": {
+    "name": "Baby Desert Wolf"
+  },
+  "bonGun": {
+    "name": "Bongun"
+  },
+  "bonus": {
+    "agi": "AGI",
+    "armor": "Defensa",
+    "castHaste": "Vel. de casteo",
+    "critChance": "Critical",
+    "damageMult": "Damage",
+    "damageReduction": "Damage reduction",
+    "dex": "DEX",
+    "flee": "Dodge",
+    "haste": "Vel. de ataque",
+    "int": "INT",
+    "luk": "LUK",
+    "maxHp": "HP máx.",
+    "maxHpPct": "HP máx.",
+    "potionMult": "Curación de pociones",
+    "regen": "Regeneration",
+    "regenMoving": "Regeneración en movimiento",
+    "speedMult": "Speed",
+    "str": "STR",
+    "vit": "VIT"
+  },
+  "catONineTail": {
+    "name": "Cat O' Nine Tails"
+  },
+  "darkSnakeLord": {
+    "name": "Evil Snake Lord"
+  },
+  "dokebi": {
+    "name": "Dokebi"
+  },
+  "drops": {
+    "name": "Drops"
+  },
+  "familiar": {
+    "name": "Familiar"
+  },
+  "goblinLeader": {
+    "name": "Goblin Leader"
+  },
+  "hyegun": {
+    "name": "Hyegun"
+  },
+  "intimacy": {
+    "0": "Neutral",
+    "1": "Cordial",
+    "2": "Loyal"
+  },
+  "lunatic": {
+    "name": "Lunatic"
+  },
+  "mastering": {
+    "name": "Mastering"
+  },
+  "moonlight": {
+    "name": "Moonlight Flower"
+  },
+  "munak": {
+    "name": "Munak"
+  },
+  "nineTail": {
+    "name": "Nine Tail"
+  },
+  "petite": {
+    "name": "Petite"
+  },
+  "picky": {
+    "name": "Picky"
+  },
+  "poisonSpore": {
+    "name": "Poison Spore"
+  },
+  "poporing": {
+    "name": "Poporing"
+  },
+  "poring": {
+    "name": "Poring"
+  },
+  "rocker": {
+    "name": "Rocker"
+  },
+  "roster": {
+    "intimacy": "Intimacy",
+    "leaveAtHome": "Leave at home",
+    "takeAlong": "Take along",
+    "whenHatchedNeutral": "When hatched (Neutral)"
+  },
+  "savageBabe": {
+    "name": "Savage Babe"
+  },
+  "smokie": {
+    "name": "Smokie"
+  },
+  "sohee": {
+    "name": "Sohee"
+  },
+  "spore": {
+    "name": "Spore"
+  },
+  "whisper": {
+    "name": "Whisper"
+  },
+  "willow": {
+    "name": "Willow"
   }
 }

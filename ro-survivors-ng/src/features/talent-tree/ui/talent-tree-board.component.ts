@@ -28,7 +28,9 @@ import {
   getJobTalents,
   getPrerequisiteIds,
   getTalentById,
-  getTalentDescription,
+  talentDescriptionKey,
+  talentNameKey,
+  talentBranchKey,
   getTalentTreeColumns,
   meetsPrerequisites,
   meetsRowRequirement,
@@ -37,7 +39,7 @@ import {
   type TalentNodeDefinition,
 } from '@entities/talent';
 import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { placeTalentTooltip } from '../model/tooltip-placement';
 
 export type TalentBoardMode = 'add' | 'remove';
@@ -81,26 +83,27 @@ interface HoveredTooltipState {
   readonly measured?: boolean;
 }
 
-const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
-  단검: 'Daga',
-  검: 'Espada',
-  양손검: 'Espada 2M',
-  창: 'Lanza',
-  양손창: 'Lanza 2M',
-  도끼: 'Hacha',
-  양손도끼: 'Hacha 2M',
-  클럽: 'Maza',
-  롯드: 'Bastón',
-  책: 'Libro',
-  활: 'Arco',
-  카타르: 'Katar',
-  너클: 'Nudillo',
-  악기: 'Instrumento',
-  채찍: 'Látigo',
-  권총: 'Pistola',
-  라이플: 'Rifle',
-  샷건: 'Escopeta',
-  수리검: 'Shuriken',
+/** 天賦武器條件使用的武器類型翻譯 key。 */
+const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
+  단검: 'talent.weapon.dagger',
+  검: 'talent.weapon.sword',
+  양손검: 'talent.weapon.twoHandSword',
+  창: 'talent.weapon.spear',
+  양손창: 'talent.weapon.twoHandSpear',
+  도끼: 'talent.weapon.axe',
+  양손도끼: 'talent.weapon.twoHandAxe',
+  클럽: 'talent.weapon.mace',
+  롯드: 'talent.weapon.staff',
+  책: 'talent.weapon.book',
+  활: 'talent.weapon.bow',
+  카타르: 'talent.weapon.katar',
+  너클: 'talent.weapon.knuckle',
+  악기: 'talent.weapon.instrument',
+  채찍: 'talent.weapon.whip',
+  권총: 'talent.weapon.pistol',
+  라이플: 'talent.weapon.rifle',
+  샷건: 'talent.weapon.shotgun',
+  수리검: 'talent.weapon.gatling',
 };
 
 @Component({
@@ -117,19 +120,19 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
             @if (branchIconUrl(tree.branch.icon); as iconUrl) {
               <img [src]="iconUrl" alt="" />
             }
-            <span>{{ tree.branch.name | translate }}</span>
+            <span>{{ branchKey(treeJobId(), tree.branch, 'name') | translate }}</span>
             <span class="pts">
               {{ tree.spent }}
             </span>
           </header>
 
           @if (tree.branch.desc) {
-            <div class="tree-desc">{{ tree.branch.desc | translate }}</div>
+            <div class="tree-desc">{{ branchKey(treeJobId(), tree.branch, 'description') | translate }}</div>
           }
 
           @if (requireSpecialization() && lockedSpec() === undefined) {
             <button class="spec-btn" type="button" (click)="selectSpecialization.emit(tree.branch.index)">
-              {{ 'Especializarse en {branch}' | translate: { branch: (tree.branch.name | translate) } }}
+              {{ 'talent.tree.specializeIn' | translate: { branch: (branchKey(treeJobId(), tree.branch, 'name') | translate) } }}
             </button>
           } @else if (requireSpecialization() && tree.dimmed) {
             <span class="spec-lock" aria-hidden="true">🔒</span>
@@ -187,7 +190,7 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
                 [style.left.%]="item.leftPct"
                 [style.top.%]="item.topPct"
                 [attr.data-talent-id]="item.node.id"
-                [attr.aria-label]="item.node.name | translate"
+                [attr.aria-label]="nodeNameKey(item.node) | translate"
                 [attr.aria-describedby]="hovered()?.node?.id === item.node.id ? instanceId() + '-tip' : null"
                 (keydown.escape)="dismissTooltip($event)"
                 (click)="onNodeClick($event, item.node)"
@@ -225,23 +228,23 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
         [style.visibility]="tip.measured === false ? 'hidden' : null"
       >
         <div class="tip-head">
-          <b class="n">{{ tip.node.name | translate }}</b>
+          <b class="n">{{ nodeNameKey(tip.node) | translate }}</b>
           <span class="muted">
-            {{ 'Rango {r}/{max}' | translate: { r: currentRank(tip.node.id), max: tip.node.maxRank } }}
+            {{ 'talent.tree.rank' | translate: { r: currentRank(tip.node.id), max: tip.node.maxRank } }}
             @if (tip.node.learn) {
-              · {{ 'aprende una skill' | translate }}
+              · {{ 'talent.tree.learnsASkill' | translate }}
             }
           </span>
         </div>
 
         @if (tip.node.weapons?.length) {
           <div class="wpn" [class.off]="!weaponRequirementMet(tip.node)">
-            {{ 'Solo con {weapons}' | translate: { weapons: formatWeapons(tip.node.weapons!) } }}
+            {{ 'talent.tree.onlyWith' | translate: { weapons: formatWeapons(tip.node.weapons!) } }}
           </div>
         }
         @if (tip.node.needsShield) {
           <div class="wpn" [class.off]="hasShield() === false">
-            {{ 'Solo con escudo' | translate }}
+            {{ 'talent.tree.onlyWithAShield' | translate }}
           </div>
         }
 
@@ -267,9 +270,9 @@ const WEAPON_LABELS_ES: Readonly<Record<string, string>> = {
         @if (!tip.node.learn && tip.node.maxRank > 1 && currentRank(tip.node.id) < tip.node.maxRank) {
           <div class="muted">
             @if (currentRank(tip.node.id) > 0) {
-              {{ 'Siguiente rango' | translate }}: {{ getNextDesc(tip.node) | translate }}
+              {{ 'talent.tree.nextRank' | translate }}: {{ getNextDesc(tip.node) | translate }}
             } @else {
-              {{ 'Al máximo' | translate }}: {{ getMaxDesc(tip.node) | translate }}
+              {{ 'talent.tree.atMaxRank' | translate }}: {{ getMaxDesc(tip.node) | translate }}
             }
           </div>
         }
@@ -693,23 +696,33 @@ export class TalentTreeBoardComponent {
     return this.allocations()[talentId] ?? 0;
   }
 
+  /** 提供樣板使用的天賦名稱翻譯 key。 */
+  protected readonly nodeNameKey = talentNameKey;
+
+  /** 提供樣板使用的分支翻譯 key。 */
+  protected readonly branchKey = talentBranchKey;
+
+  /** 取得目前階級要顯示的說明 key。 */
   activeDesc(node: TalentNodeDefinition): string {
     const r = this.currentRank(node.id);
-    return getTalentDescription(node, r > 0 ? r : 1);
+    return talentDescriptionKey(node, r > 0 ? r : 1);
   }
 
+  /** 取得下一階天賦的說明 key。 */
   getNextDesc(node: TalentNodeDefinition): string {
-    return getTalentDescription(node, this.currentRank(node.id) + 1);
+    return talentDescriptionKey(node, this.currentRank(node.id) + 1);
   }
 
+  /** 取得最高階天賦的說明 key。 */
   getMaxDesc(node: TalentNodeDefinition): string {
-    return getTalentDescription(node, node.maxRank);
+    return talentDescriptionKey(node, node.maxRank);
   }
 
+  /** 列出天賦適用的武器類型。 */
   formatWeapons(weapons: readonly string[]): string {
-    const sep = this.i18n.translate(' o ');
+    const sep = this.i18n.translate('talent.tree.weaponSeparator');
     return weapons
-      .map((w) => this.i18n.translate(WEAPON_LABELS_ES[w] ?? w))
+      .map((w) => WEAPON_LABEL_KEYS[w] ? this.i18n.t(WEAPON_LABEL_KEYS[w]) : w)
       .join(sep);
   }
 
@@ -719,15 +732,16 @@ export class TalentTreeBoardComponent {
     return node.weapons.includes(cur);
   }
 
+  /** 顯示尚未符合的天賦條件。 */
   requirementWarnings(node: TalentNodeDefinition): string[] {
     const alloc = this.allocations();
     const warns: string[] = [];
-    const branchName = getJobBranches(node.job)[node.branch]?.name ?? '';
+    const branch = getJobBranches(node.job)[node.branch];
     if (node.row > 0 && !meetsRowRequirement(node, alloc)) {
       warns.push(
-        this.i18n.translate('Requiere {n} puntos en {branch}.', {
+        this.i18n.translate('talent.tree.requiresBranchPoints', {
           n: talentRowRequirement(node.job, node.branch, node.row),
-          branch: this.i18n.translate(branchName),
+          branch: branch ? this.i18n.t(talentBranchKey(node.job, branch, 'name')) : '',
         }),
       );
     }
@@ -735,8 +749,8 @@ export class TalentTreeBoardComponent {
       const parent = getTalentById(reqId);
       if (parent && (alloc[reqId] ?? 0) < parent.maxRank) {
         warns.push(
-          this.i18n.translate('Requiere {talent} al máximo ({n}/{max}).', {
-            talent: this.i18n.translate(parent.name),
+          this.i18n.translate('talent.tree.requiresTalentRank', {
+            talent: this.i18n.t(talentNameKey(parent)),
             n: alloc[reqId] ?? 0,
             max: parent.maxRank,
           }),
@@ -747,7 +761,7 @@ export class TalentTreeBoardComponent {
     if (conflict) {
       warns.push(
         this.i18n.translate(
-          'Camino cerrado: ya vas por {path}. Los dos caminos de una skill no se juntan.',
+          'talent.tree.pathConflict',
           { path: conflict },
         ),
       );
@@ -791,7 +805,10 @@ export class TalentTreeBoardComponent {
     }, { injector: this.injector });
   }
 
-  protected readonly skillDescription = skillTooltipDescription;
+  /** 取得天賦解鎖的技能提示說明 key。 */
+  protected skillDescription(id: string): string {
+    return skillTooltipDescription(id) ? `skill.${localeKeySegment(id)}.tooltipDescription` : '';
+  }
 
   /** 在天賦樹提示中顯示解鎖技能的基礎數值。 */
   protected skillRows(id: string) {

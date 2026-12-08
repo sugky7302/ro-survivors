@@ -91,5 +91,9 @@
   "wizard": {
     "description": "大量破壊の魔法：隕石、吹雪、嵐。",
     "name": "ウィザード"
+  },
+  "rank": {
+    "first": "1次職",
+    "second": "2次職"
   }
 }

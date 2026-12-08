@@ -194,5 +194,118 @@
     "needsLoyal": "{pet}が忠誠である必要があります。",
     "obtained": "入手済み",
     "readyToEvolve": "進化できます！"
+  },
+  "angeling": {
+    "name": "エンジェリング"
+  },
+  "babyDesertWolf": {
+    "name": "子デザートウルフ"
+  },
+  "bonGun": {
+    "name": "ボンゴン"
+  },
+  "bonus": {
+    "agi": "AGI",
+    "armor": "Defensa",
+    "castHaste": "Vel. de casteo",
+    "critChance": "クリティカル",
+    "damageMult": "ダメージ",
+    "damageReduction": "ダメージ軽減",
+    "dex": "DEX",
+    "flee": "回避",
+    "haste": "Vel. de ataque",
+    "int": "INT",
+    "luk": "LUK",
+    "maxHp": "HP máx.",
+    "maxHpPct": "HP máx.",
+    "potionMult": "Curación de pociones",
+    "regen": "回復",
+    "regenMoving": "Regeneración en movimiento",
+    "speedMult": "速度",
+    "str": "STR",
+    "vit": "VIT"
+  },
+  "catONineTail": {
+    "name": "キャットナインテール"
+  },
+  "darkSnakeLord": {
+    "name": "エビルスネークロード"
+  },
+  "dokebi": {
+    "name": "ドケビ"
+  },
+  "drops": {
+    "name": "ドロップス"
+  },
+  "familiar": {
+    "name": "ファミリアー"
+  },
+  "goblinLeader": {
+    "name": "ゴブリンリーダー"
+  },
+  "hyegun": {
+    "name": "ヒョンガン"
+  },
+  "intimacy": {
+    "0": "無",
+    "1": "Cordial",
+    "2": "忠誠"
+  },
+  "lunatic": {
+    "name": "ルナティック"
+  },
+  "mastering": {
+    "name": "マスタリング"
+  },
+  "moonlight": {
+    "name": "月夜花"
+  },
+  "munak": {
+    "name": "ムナック"
+  },
+  "nineTail": {
+    "name": "九尾狐"
+  },
+  "petite": {
+    "name": "プティット"
+  },
+  "picky": {
+    "name": "ピッキ"
+  },
+  "poisonSpore": {
+    "name": "ポイズンスポア"
+  },
+  "poporing": {
+    "name": "ポポリン"
+  },
+  "poring": {
+    "name": "ポリン"
+  },
+  "rocker": {
+    "name": "ロッカー"
+  },
+  "roster": {
+    "intimacy": "親密度",
+    "leaveAtHome": "留守番させる",
+    "takeAlong": "連れて行く",
+    "whenHatchedNeutral": "孵化時（普通）"
+  },
+  "savageBabe": {
+    "name": "サベージベベ"
+  },
+  "smokie": {
+    "name": "スモーキー"
+  },
+  "sohee": {
+    "name": "ソヒー"
+  },
+  "spore": {
+    "name": "スポア"
+  },
+  "whisper": {
+    "name": "ウィスパー"
+  },
+  "willow": {
+    "name": "ウィロー"
   }
 }

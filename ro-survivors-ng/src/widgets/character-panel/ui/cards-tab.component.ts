@@ -15,6 +15,8 @@ import {
 import type { AccountStash, GearInstance } from '@entities/account-stash';
 import {
   CARD_FILTER_SLOTS,
+  cardNameKey,
+  collectCardBonusTexts,
   canCardFitGearSlot,
   getCardArtworkId,
   getCardArtworkPath,
@@ -31,10 +33,9 @@ import {
 } from '@entities/card';
 import type { Character } from '@entities/character';
 import {
-  formatItemDisplayName,
+  formatKeyedGearName,
   getCardSlotCount,
   getEquipmentById,
-  type GearAffix,
 } from '@entities/item';
 import { ExpandedContentSetting } from '@features/settings';
 import {
@@ -42,18 +43,19 @@ import {
   resolveAssetUrl,
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
-import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent } from '@shared/ui';
 
-const CARD_FILTER_KEYS_ES: Readonly<Record<CardFilterSlot, string>> = {
-  all: 'Todas',
-  weapon: 'Arma',
-  headgear: 'Cabeza',
-  armor: 'Armadura',
-  shield: 'Escudo',
-  garment: 'Capa',
-  shoes: 'Calzado',
-  accessory: 'Accesorio',
+/** 卡片分類的翻譯 key。 */
+const CARD_FILTER_KEYS: Readonly<Record<CardFilterSlot, string>> = {
+  all: 'card.filter.all',
+  weapon: 'card.filter.weapon',
+  headgear: 'card.filter.headgear',
+  armor: 'card.filter.armor',
+  shield: 'card.filter.shield',
+  garment: 'card.filter.garment',
+  shoes: 'card.filter.shoes',
+  accessory: 'card.filter.accessory',
 };
 
 interface OwnedCardVm {
@@ -66,40 +68,16 @@ interface OwnedCardVm {
   readonly expandedExtraTexts: readonly string[];
 }
 
-function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): readonly string[] {
-  const texts = card.bonuses.map((b) => b.text);
-  if ('attackModifiers' in card && card.attackModifiers) {
-    for (const mod of card.attackModifiers) {
-      if (mod.text) texts.push(mod.text);
-    }
-  }
-  if ('defenseModifiers' in card && card.defenseModifiers) {
-    for (const mod of card.defenseModifiers) {
-      if (mod.text) texts.push(mod.text);
-    }
-  }
-  if ('statusInflicts' in card && card.statusInflicts) {
-    for (const mod of card.statusInflicts) {
-      if (mod.text) texts.push(mod.text);
-    }
-  }
-  if ('statusOnHitTaken' in card && card.statusOnHitTaken) {
-    for (const mod of card.statusOnHitTaken) {
-      if (mod.text) texts.push(mod.text);
-    }
-  }
-  return texts;
-}
 
 @Component({
   selector: 'ro-cards-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent, ItemNamePipe, TranslatePipe],
+  imports: [RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent, TranslatePipe],
   template: `
     <div class="browse-layout">
       <div class="inv-box">
         <div class="box-title">
-          <span>{{ 'Cartas' | translate }}</span>
+          <span>{{ 'character.tabs.cards' | translate }}</span>
           <span class="count-pill">{{ ownedCards().length }}</span>
         </div>
 
@@ -127,14 +105,14 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
               [class.unowned]="entry.count === 0"
               [attr.data-card-id]="entry.card.id"
               [attr.data-quality]="entry.card.tier - 1"
-              [attr.aria-label]="(entry.card.name | itemName) + ' · T' + entry.card.tier"
-              [roQualityTooltip]="{ title: (entry.card.name | itemName), quality: entry.card.tier - 1 }"
+              [attr.aria-label]="(cardName(entry.card.id)) + ' · T' + entry.card.tier"
+              [roQualityTooltip]="{ title: (cardName(entry.card.id)), quality: entry.card.tier - 1 }"
               (click)="selectedCardId.set(entry.card.id)"
             >
               @if (entry.imageUrl) {
                 <img [src]="entry.imageUrl" alt="" />
               } @else {
-                <span class="card-fallback">{{ entry.card.name | itemName }}</span>
+                <span class="card-fallback">{{ cardName(entry.card.id) }}</span>
               }
               <span class="qty-badge">×{{ entry.count }}</span>
             </button>
@@ -154,7 +132,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
             }
             <div>
               <b class="card-title quality-name" [attr.data-quality]="entry.card.tier - 1">
-                {{ entry.card.name | itemName }}
+                {{ cardName(entry.card.id) }}
               </b>
               <div class="muted-small">
                 {{ filterLabelKey(entry.card.compound) | translate }} · GS +{{ entry.score }} · ×{{ entry.count }}
@@ -171,7 +149,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
             }
           </ul>
 
-          <div class="sub-head">{{ 'Equipo' | translate }}</div>
+          <div class="sub-head">{{ 'character.tabs.equipment' | translate }}</div>
           <div class="compat-list">
             @for (gear of compatibleEquippedGear(); track gear.uid) {
               <div class="compat-row">
@@ -183,7 +161,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
                   variant="primary"
                   (click)="openSocketForGear.emit(gear.uid)"
                 >
-                  {{ 'Encajar cartas' | translate }}
+                  {{ 'card.socket.title' | translate }}
                 </button>
               </div>
             } @empty {
@@ -200,9 +178,9 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
       <div class="sock-overlay" data-click-audio-exception="backdrop" (click)="onSocketBackdropClick($event)">
         <ro-window
           class="sock-window"
-          [windowTitle]="'Encajar cartas' | translate"
+          [windowTitle]="'card.socket.title' | translate"
           [closable]="true"
-          [closeLabel]="'Cerrar' | translate"
+          [closeLabel]="'global.close' | translate"
           (closed)="closeSocketOverlay.emit()"
         >
           <div class="sock-gear-head">
@@ -241,7 +219,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
                 size="small"
                 (click)="unsocketCard.emit({ gearUid: targetGear.uid, slotIndex: activeSocketIndex() })"
               >
-                {{ 'Quitar' | translate }}
+                {{ 'equipment.actions.unequip' | translate }}
               </button>
             </div>
           }
@@ -259,7 +237,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
                   })
                 "
               >
-                <span class="quality-name" [attr.data-quality]="entry.card.tier - 1">{{ entry.card.name | itemName }}</span>
+                <span class="quality-name" [attr.data-quality]="entry.card.tier - 1">{{ cardName(entry.card.id) }}</span>
                 <span class="muted-small">GS +{{ entry.score }} · ×{{ entry.count }}</span>
               </button>
             } @empty {
@@ -275,7 +253,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
               variant="primary"
               (click)="closeSocketOverlay.emit()"
             >
-              {{ 'Hecho' | translate }}
+              {{ 'card.panel.done' | translate }}
             </button>
           </div>
         </ro-window>
@@ -634,10 +612,11 @@ export class CardsTabComponent {
       count: stock[card.id] ?? 0,
       score: scoreCard(card, job),
       imageUrl: this.cardImage(card.id),
-      bonusTexts: collectCardBonusTexts(card),
+      bonusTexts: collectCardBonusTexts(card).map((_, index) => `card.${card.id}.effect.${index + 1}`),
       expandedExtraTexts: getOriginalCardExpandedStatusInflicts(card.id, expandedOn)
         .map((m) => m.text)
-        .filter((t): t is string => Boolean(t)),
+        .filter((t): t is string => Boolean(t))
+        .map((_, index) => `card.${card.id}.expandedEffect.${index + 1}`),
     });
     const baseEntries: OwnedCardVm[] = listCardsByFilter(filter)
       .filter((card) => (stock[card.id] ?? 0) > 0)
@@ -712,27 +691,24 @@ export class CardsTabComponent {
         count: stock[card.id] ?? 0,
         score: scoreCard(card, job),
         imageUrl: this.cardImage(card.id),
-        bonusTexts: collectCardBonusTexts(card),
+        bonusTexts: collectCardBonusTexts(card).map((_, index) => `card.${card.id}.effect.${index + 1}`),
         expandedExtraTexts: getOriginalCardExpandedStatusInflicts(
           card.id,
           this.expandedContent.enabled(),
         )
           .map((m) => m.text)
-          .filter((t): t is string => Boolean(t)),
+          .filter((t): t is string => Boolean(t))
+        .map((_, index) => `card.${card.id}.expandedEffect.${index + 1}`),
       }))
       .sort((a, b) => b.score - a.score);
   });
 
   filterLabelKey(slot: CardFilterSlot): string {
-    return CARD_FILTER_KEYS_ES[slot];
+    return CARD_FILTER_KEYS[slot];
   }
 
   gearDisplayName(gear: GearInstance): string {
-    return formatItemDisplayName({
-      itemId: gear.itemId,
-      refine: gear.refine,
-      affixes: gear.affixes as readonly GearAffix[] | undefined,
-    }, (key) => this.i18n.translate(key), this.i18n.locale());
+    return formatKeyedGearName(gear, (key) => this.i18n.t(key), this.i18n.locale());
   }
 
   gearIconUrl(itemId: number): string | null {
@@ -750,9 +726,10 @@ export class CardsTabComponent {
     return meta ? resolveAssetUrl(getCardArtworkPath(cardId)) : null;
   }
 
+  /** 顯示卡片名稱，保留未知卡片的 ID。 */
   cardName(cardId: number): string {
     const def = getCardById(cardId) ?? getExpandedCardById(cardId);
-    return this.i18n.itemName(def?.name ?? `#${cardId}`);
+    return def ? this.i18n.t(cardNameKey(cardId)) : `#${cardId}`;
   }
 
   private expandedCardsForFilter(filter: CardFilterSlot): readonly ExpandedCardDefinition[] {

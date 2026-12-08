@@ -43,6 +43,8 @@ export type PresetsByCharacter = Readonly<Record<string, readonly (LoadoutPreset
 
 /** 套用方案時的外部上下文（他角裝備與寵物／染料驗證） */
 export interface ApplyPresetContext {
+  /** 查找方案警告所用的多層裝備與卡片翻譯 key。 */
+  readonly translateKey?: (key: string) => string;
   readonly translateName?: (key: string) => string;
   /** 套用方案時組裝備名稱的語系（預設 es，與原作 WY 一致）。 */
   readonly locale?: 'es' | 'en' | 'zh-TW' | 'pt-BR' | 'ja';

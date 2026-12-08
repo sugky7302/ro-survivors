@@ -192,5 +192,75 @@
     "24": {
       "name": "Bronze Sentry"
     }
+  },
+  "cosmetics": {
+    "appearance": "外觀預覽",
+    "empty": "你還沒有任何外觀道具。",
+    "festival": "燈籠節",
+    "hide": "隱藏",
+    "killProgress": "擊敗{m} {n} 次（{k}/{n}）。",
+    "rotate": "旋轉",
+    "towerUnlock": "通過無盡之塔第 {n} 層後解鎖",
+    "wear": "穿戴",
+    "worn": "已穿戴",
+    "yourGear": "你的裝備"
+  },
+  "inventory": {
+    "category": {
+      "acc": "飾品",
+      "all": "全部",
+      "armor": "護甲",
+      "garment": "披肩",
+      "head": "頭部",
+      "mats": "材料",
+      "shield": "盾牌",
+      "shoes": "鞋子",
+      "weapon": "武器"
+    },
+    "onlyMyJob": "僅限我的職業",
+    "onlyNew": "僅限新物品",
+    "protect": "保護",
+    "selectItemHint": "選擇物品以查看素質。",
+    "sell": "販賣",
+    "sort": {
+      "gs": "分數",
+      "new": "最新",
+      "quality": "品質",
+      "tier": "階級"
+    }
+  },
+  "panel": {
+    "backToProntera": "返回普隆德拉",
+    "changeGear": "更換裝備",
+    "gearscore": "裝備分數",
+    "leaveThem": "保留",
+    "moveCards": "移動卡片",
+    "socketedMany": "{old} 插有 {n} 張卡片。",
+    "socketedOne": "{old} 插有 1 張卡片。",
+    "transferAll": "要移到 {new} 嗎？",
+    "transferSome": "要將 {n} 張移到 {new} 嗎？其餘會留在卸下的裝備上。",
+    "youDoNotHaveEnoughKafra": "你的卡普拉點數不足。"
+  },
+  "stats": {
+    "allocationHint": "+：提升 · 在 + 上按右鍵：提升 10 · −：降低",
+    "cooldownSuffix": "冷卻",
+    "cost": "費用",
+    "damageSuffix": "傷害",
+    "inARun": "本局中",
+    "instant": "瞬發",
+    "max": "最大",
+    "pointsLeft": "剩餘點數：",
+    "resetStats": "重置素質",
+    "scale": "比例",
+    "stats": "素質"
+  },
+  "tabs": {
+    "cards": "卡片",
+    "cosmetics": "外觀",
+    "equipment": "裝備",
+    "inventory": "背包",
+    "job": "職業",
+    "pets": "寵物",
+    "status": "狀態"
   }
 }

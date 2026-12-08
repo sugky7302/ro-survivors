@@ -1,383 +1,840 @@
 {
   "4001": {
-    "name": "Poring Card"
+    "name": "Poring Card",
+    "effect": {
+      "1": "+3% de Flee",
+      "2": "+2% de crítico"
+    }
   },
   "4002": {
-    "name": "Fabre Card"
+    "name": "Fabre Card",
+    "effect": {
+      "1": "+30 HP máximo"
+    }
   },
   "4003": {
-    "name": "Pupa Card"
+    "name": "Pupa Card",
+    "effect": {
+      "1": "+40 HP máximo"
+    }
   },
   "4004": {
-    "name": "Drops Card"
+    "name": "Drops Card",
+    "effect": {
+      "1": "+6% de velocidad de proyectil",
+      "2": "+3% de daño"
+    }
   },
   "4006": {
-    "name": "Lunatic Card"
+    "name": "Lunatic Card",
+    "effect": {
+      "1": "+3% de crítico",
+      "2": "+2% de Flee"
+    }
   },
   "4007": {
-    "name": "Pecopeco Egg Card"
+    "name": "Pecopeco Egg Card",
+    "effect": {
+      "1": "-3% de daño recibido"
+    }
   },
   "4008": {
-    "name": "Picky Card"
+    "name": "Picky Card",
+    "effect": {
+      "1": "+3% de daño",
+      "2": "+10 HP máximo"
+    }
   },
   "4009": {
-    "name": "Chonchon Card"
+    "name": "Chonchon Card",
+    "effect": {
+      "1": "+5% de velocidad de movimiento"
+    }
   },
   "4010": {
-    "name": "Willow Card"
+    "name": "Willow Card",
+    "effect": {
+      "1": "+5 de Celeridad"
+    }
   },
   "4012": {
-    "name": "Thiefbug Egg Card"
+    "name": "Thiefbug Egg Card",
+    "effect": {
+      "1": "+25 HP máximo",
+      "2": "+1 de armadura"
+    }
   },
   "4014": {
-    "name": "Roda Frog Card"
+    "name": "Roda Frog Card",
+    "effect": {
+      "1": "+40 HP máximo"
+    }
   },
   "4015": {
-    "name": "Condor Card"
+    "name": "Condor Card",
+    "effect": {
+      "1": "+5% de Flee"
+    }
   },
   "4016": {
-    "name": "Thief Bug Card"
+    "name": "Thief Bug Card",
+    "effect": {
+      "1": "+3% de Flee"
+    }
   },
   "4017": {
-    "name": "Savage Bebe Card"
+    "name": "Savage Bebe Card",
+    "effect": {
+      "1": "+5% de aturdir al golpear"
+    }
   },
   "4019": {
-    "name": "Hornet Card"
+    "name": "Hornet Card",
+    "effect": {
+      "1": "+3% de daño",
+      "2": "+1% de crítico"
+    }
   },
   "4020": {
-    "name": "Familiar Card"
+    "name": "Familiar Card",
+    "effect": {
+      "1": "+3% de aturdir al golpear"
+    }
   },
   "4021": {
-    "name": "Rocker Card"
+    "name": "Rocker Card",
+    "effect": {
+      "1": "+4% de daño"
+    }
   },
   "4022": {
-    "name": "Spore Card"
+    "name": "Spore Card",
+    "effect": {
+      "1": "+2 de armadura"
+    }
   },
   "4023": {
-    "name": "Baby Desert Wolf Card"
+    "name": "Baby Desert Wolf Card",
+    "effect": {
+      "1": "+3 de Celeridad"
+    }
   },
   "4024": {
-    "name": "Plankton Card"
+    "name": "Plankton Card",
+    "effect": {
+      "1": "+4% de aturdir al golpear"
+    },
+    "expandedEffect": {
+      "1": "+5% de probabilidad de dormir al golpear"
+    }
   },
   "4025": {
-    "name": "Skeleton Card"
+    "name": "Skeleton Card",
+    "effect": {
+      "1": "+4% de daño",
+      "2": "+2% de aturdir al golpear"
+    }
   },
   "4026": {
-    "name": "Female Thiefbug Card"
+    "name": "Female Thiefbug Card",
+    "effect": {
+      "1": "+2% de crítico",
+      "2": "+2% de daño"
+    }
   },
   "4027": {
-    "name": "Kukre Card"
+    "name": "Kukre Card",
+    "effect": {
+      "1": "+2 AGI"
+    }
   },
   "4028": {
-    "name": "Tarou Card"
+    "name": "Tarou Card",
+    "effect": {
+      "1": "+2 STR"
+    }
   },
   "4029": {
-    "name": "Wolf Card"
+    "name": "Wolf Card",
+    "effect": {
+      "1": "+3% de daño",
+      "2": "+2% de crítico"
+    }
   },
   "4030": {
-    "name": "Mandragora Card"
+    "name": "Mandragora Card",
+    "effect": {
+      "1": "+5% de daño"
+    }
   },
   "4033": {
-    "name": "PoPoring Card"
+    "name": "PoPoring Card",
+    "effect": {
+      "1": "+0,5 HP/s"
+    }
   },
   "4034": {
-    "name": "Wormtail Card"
+    "name": "Wormtail Card",
+    "effect": {
+      "1": "+2 DEX"
+    }
   },
   "4035": {
-    "name": "Hydra Card"
+    "name": "Hydra Card",
+    "effect": {
+      "1": "+5% de daño"
+    }
   },
   "4037": {
-    "name": "Snake Card"
+    "name": "Snake Card",
+    "effect": {
+      "1": "+3% de crítico",
+      "2": "+2% de daño"
+    }
   },
   "4038": {
-    "name": "Zombie Card"
+    "name": "Zombie Card",
+    "effect": {
+      "1": "+1 HP/s"
+    }
   },
   "4040": {
-    "name": "Creamy Card"
+    "name": "Creamy Card",
+    "effect": {
+      "1": "+4% de velocidad de movimiento",
+      "2": "+2% de Flee"
+    }
   },
   "4041": {
-    "name": "Coco Card"
+    "name": "Coco Card",
+    "effect": {
+      "1": "+1 de armadura",
+      "2": "+20 HP máximo"
+    }
   },
   "4044": {
-    "name": "Smokie Card"
+    "name": "Smokie Card",
+    "effect": {
+      "1": "+12% de radio de recogida",
+      "2": "+3% de velocidad de movimiento"
+    }
   },
   "4047": {
-    "name": "Ghostring Card"
+    "name": "Ghostring Card",
+    "effect": {
+      "1": "+12% de Flee",
+      "2": "+-0,5 HP/s"
+    }
   },
   "4048": {
-    "name": "Poison Spore Card"
+    "name": "Poison Spore Card",
+    "effect": {
+      "1": "+2 STR"
+    }
   },
   "4049": {
-    "name": "Vadon Card"
+    "name": "Vadon Card",
+    "effect": {
+      "1": "+5% de daño"
+    }
   },
   "4052": {
-    "name": "Elder Willow Card"
+    "name": "Elder Willow Card",
+    "effect": {
+      "1": "+2 INT"
+    }
   },
   "4054": {
-    "name": "Angelring Card"
+    "name": "Angelring Card",
+    "effect": {
+      "1": "+60 HP máximo",
+      "2": "+2 de armadura"
+    }
   },
   "4055": {
-    "name": "Marina Card"
+    "name": "Marina Card",
+    "effect": {
+      "1": "+5% de aturdir al golpear",
+      "2": "+2% de daño"
+    }
   },
   "4060": {
-    "name": "Goblin Card"
+    "name": "Goblin Card",
+    "effect": {
+      "1": "+8% de daño"
+    }
   },
   "4061": {
-    "name": "Cornutus Card"
+    "name": "Cornutus Card",
+    "effect": {
+      "1": "+1 de armadura",
+      "2": "-3% de daño recibido"
+    }
   },
   "4066": {
-    "name": "Orc Warrior Card"
+    "name": "Orc Warrior Card",
+    "effect": {
+      "1": "-8% de daño recibido"
+    }
   },
   "4069": {
-    "name": "Drainliar Card"
+    "name": "Drainliar Card",
+    "effect": {
+      "1": "+5% de daño"
+    }
   },
   "4071": {
-    "name": "Orc Zombie Card"
+    "name": "Orc Zombie Card",
+    "effect": {
+      "1": "+5% de Flee",
+      "2": "-30% de daño de elemento No muerto"
+    }
   },
   "4073": {
-    "name": "Pirate Skel Card"
+    "name": "Pirate Skel Card",
+    "effect": {
+      "1": "+15% de zeny"
+    }
   },
   "4074": {
-    "name": "Bigfoot Card"
+    "name": "Bigfoot Card",
+    "effect": {
+      "1": "-3% de daño recibido"
+    }
   },
   "4075": {
-    "name": "Argos Card"
+    "name": "Argos Card",
+    "effect": {
+      "1": "+1 de armadura",
+      "2": "-2% de daño recibido"
+    }
   },
   "4077": {
-    "name": "Phen Card"
+    "name": "Phen Card",
+    "effect": {
+      "1": "+4 de Celeridad"
+    }
   },
   "4080": {
-    "name": "Flora Card"
+    "name": "Flora Card",
+    "effect": {
+      "1": "+5% de daño"
+    }
   },
   "4084": {
-    "name": "Marine Sphere Card"
+    "name": "Marine Sphere Card",
+    "effect": {
+      "1": "+5% de área"
+    }
   },
   "4085": {
-    "name": "Orc Skeleton Card"
+    "name": "Orc Skeleton Card",
+    "effect": {
+      "1": "+12% de daño a jefes y no-muertos"
+    }
   },
   "4086": {
-    "name": "Soldier Skeleton Card"
+    "name": "Soldier Skeleton Card",
+    "effect": {
+      "1": "+5% de crítico"
+    }
   },
   "4089": {
-    "name": "Swordfish Card"
+    "name": "Swordfish Card",
+    "effect": {
+      "1": "+1 de armadura",
+      "2": "-3% de daño recibido"
+    }
   },
   "4090": {
-    "name": "Munak Card"
+    "name": "Munak Card",
+    "effect": {
+      "1": "+2 de armadura"
+    }
   },
   "4091": {
-    "name": "Kobold Card"
+    "name": "Kobold Card",
+    "effect": {
+      "1": "+5% de crítico"
+    }
   },
   "4093": {
-    "name": "Obeaune Card"
+    "name": "Obeaune Card",
+    "effect": {
+      "1": "+25 HP máximo"
+    }
   },
   "4094": {
-    "name": "Archer Skeleton Card"
+    "name": "Archer Skeleton Card",
+    "effect": {
+      "1": "+2% de crítico",
+      "2": "+5% de daño crítico"
+    }
   },
   "4095": {
-    "name": "Marse Card"
+    "name": "Marse Card",
+    "effect": {
+      "1": "+5% de Flee"
+    }
   },
   "4098": {
-    "name": "Dokkaebi Card"
+    "name": "Dokkaebi Card",
+    "effect": {
+      "1": "+4% de Flee",
+      "2": "+2% de velocidad de movimiento"
+    }
   },
   "4100": {
-    "name": "Sohee Card"
+    "name": "Sohee Card",
+    "effect": {
+      "1": "+4 de Celeridad",
+      "2": "+15 HP máximo"
+    }
   },
   "4102": {
-    "name": "Whisper Card"
+    "name": "Whisper Card",
+    "effect": {
+      "1": "+8% de Flee",
+      "2": "+4% de daño recibido"
+    }
   },
   "4103": {
-    "name": "Horong Card"
+    "name": "Horong Card",
+    "effect": {
+      "1": "+4% de área"
+    }
   },
   "4111": {
-    "name": "Strouf Card"
+    "name": "Strouf Card",
+    "effect": {
+      "1": "+8% de daño a jefes y élites"
+    }
   },
   "4114": {
-    "name": "Argiope Card"
+    "name": "Argiope Card",
+    "effect": {
+      "1": "+1 de armadura",
+      "2": "+25 HP máximo"
+    }
   },
   "4116": {
-    "name": "Isis Card"
+    "name": "Isis Card",
+    "effect": {
+      "1": "+5% de Flee",
+      "2": "-30% de daño de elemento Sombra"
+    }
   },
   "4118": {
-    "name": "Earth Petite Card"
+    "name": "Earth Petite Card",
+    "effect": {
+      "1": "+5% de daño"
+    }
   },
   "4120": {
-    "name": "Sky Petite Card"
+    "name": "Sky Petite Card",
+    "effect": {
+      "1": "-4% de daño recibido"
+    }
   },
   "4123": {
-    "name": "Eddga Card"
+    "name": "Eddga Card",
+    "effect": {
+      "1": "+12% de velocidad de movimiento",
+      "2": "+2 de armadura"
+    }
   },
   "4125": {
-    "name": "Deviace Card"
+    "name": "Deviace Card",
+    "effect": {
+      "1": "+6% de daño"
+    }
   },
   "4126": {
-    "name": "Minorous Card"
+    "name": "Minorous Card",
+    "effect": {
+      "1": "+5 ATK",
+      "2": "+15% de daño a Grande"
+    }
   },
   "4128": {
-    "name": "Golden Thiefbug Card"
+    "name": "Golden Thiefbug Card",
+    "effect": {
+      "1": "-15% de daño recibido"
+    }
   },
   "4131": {
-    "name": "Moonlight Flower Card"
+    "name": "Moonlight Flower Card",
+    "effect": {
+      "1": "+8% de velocidad de movimiento",
+      "2": "+0,6 HP/s al moverte"
+    }
   },
   "4137": {
-    "name": "Drake Card"
+    "name": "Drake Card",
+    "effect": {
+      "1": "+15% de daño a jefes y élites",
+      "2": "+5% de daño"
+    }
   },
   "4143": {
-    "name": "Orc Hero Card"
+    "name": "Orc Hero Card",
+    "effect": {
+      "1": "+3 de armadura",
+      "2": "+40 HP máximo"
+    }
   },
   "4144": {
-    "name": "Osiris Card"
+    "name": "Osiris Card",
+    "effect": {
+      "1": "Revives una vez por partida con toda la vida"
+    }
   },
   "4147": {
-    "name": "Baphomet Card"
+    "name": "Baphomet Card",
+    "effect": {
+      "1": "+20% de área",
+      "2": "+10% de daño"
+    }
   },
   "4155": {
-    "name": "Goblin Leader Card"
+    "name": "Goblin Leader Card",
+    "effect": {
+      "1": "+8% de daño",
+      "2": "+3% de crítico"
+    }
   },
   "4156": {
-    "name": "Goblin Steamrider Card"
+    "name": "Goblin Steamrider Card",
+    "effect": {
+      "1": "+2% de crítico",
+      "2": "+10% de daño crítico"
+    }
   },
   "4157": {
-    "name": "Goblin Archer Card"
+    "name": "Goblin Archer Card",
+    "effect": {
+      "1": "+2% de crítico",
+      "2": "+10% de daño crítico"
+    }
   },
   "4159": {
-    "name": "Nine Tail Card"
+    "name": "Nine Tail Card",
+    "effect": {
+      "1": "+2 AGI",
+      "2": "+2,5% de Flee"
+    }
   },
   "4172": {
-    "name": "The Paper Card"
+    "name": "The Paper Card",
+    "effect": {
+      "1": "+20% de daño crítico"
+    }
   },
   "4174": {
-    "name": "Devilring Card"
+    "name": "Devilring Card",
+    "effect": {
+      "1": "-12% de daño recibido"
+    }
   },
   "4178": {
-    "name": "Dragon Tail Card"
+    "name": "Dragon Tail Card",
+    "effect": {
+      "1": "+4% de velocidad de movimiento"
+    }
   },
   "4179": {
-    "name": "Dragonfly Card"
+    "name": "Dragonfly Card",
+    "effect": {
+      "1": "+1 AGI",
+      "2": "+2% de Flee"
+    }
   },
   "4183": {
-    "name": "Wandering Wolf Card"
+    "name": "Wandering Wolf Card",
+    "effect": {
+      "1": "+1 STR",
+      "2": "+4% de daño"
+    }
   },
   "4188": {
-    "name": "Leib Olmai Card"
+    "name": "Leib Olmai Card",
+    "effect": {
+      "1": "-10% de daño de elemento Fuego"
+    }
   },
   "4195": {
-    "name": "Leaf Cat Card"
+    "name": "Leaf Cat Card",
+    "effect": {
+      "1": "-5% de daño recibido"
+    }
   },
   "4197": {
-    "name": "Mastering Card"
+    "name": "Mastering Card",
+    "effect": {
+      "1": "+6% de Flee",
+      "2": "+3% de crítico"
+    }
   },
   "4199": {
-    "name": "Merman Card"
+    "name": "Merman Card",
+    "effect": {
+      "1": "+0,6 HP/s"
+    }
   },
   "4210": {
-    "name": "Wanderer Card"
+    "name": "Wanderer Card",
+    "effect": {
+      "1": "+6% de Flee",
+      "2": "+4% de velocidad de movimiento"
+    }
   },
   "4211": {
-    "name": "Vocal Card"
+    "name": "Vocal Card",
+    "effect": {
+      "1": "+6% de velocidad de movimiento",
+      "2": "+3% de Flee"
+    }
   },
   "4212": {
-    "name": "Bongun Card"
+    "name": "Bongun Card",
+    "effect": {
+      "1": "+2 VIT"
+    }
   },
   "4217": {
-    "name": "Enchanted Peach Tree Card"
+    "name": "Enchanted Peach Tree Card",
+    "effect": {
+      "1": "+1,2 HP/s"
+    }
   },
   "4221": {
-    "name": "Skeleton General Card"
+    "name": "Skeleton General Card",
+    "effect": {
+      "1": "+6% de velocidad de movimiento",
+      "2": "+5% de daño a jefes y no-muertos"
+    }
   },
   "4225": {
-    "name": "Stone Shooter Card"
+    "name": "Stone Shooter Card",
+    "effect": {
+      "1": "+5% de daño"
+    }
   },
   "4227": {
-    "name": "Spring Rabbit Card"
+    "name": "Spring Rabbit Card",
+    "effect": {
+      "1": "+50% curación de la carne"
+    }
   },
   "4239": {
-    "name": "Iron Fist Card"
+    "name": "Iron Fist Card",
+    "effect": {
+      "1": "+8% de EXP"
+    }
   },
   "4259": {
-    "name": "Wooden Golem Card"
+    "name": "Wooden Golem Card",
+    "effect": {
+      "1": "+2 de armadura",
+      "2": "+1 HP/s"
+    }
   },
   "4266": {
-    "name": "Eclipse Card"
+    "name": "Eclipse Card",
+    "effect": {
+      "1": "+50 HP máximo",
+      "2": "+1 de armadura"
+    }
   },
   "4283": {
-    "name": "Greatest General Card"
+    "name": "Greatest General Card",
+    "effect": {
+      "1": "+30 HP máximo",
+      "2": "+1 de armadura"
+    }
   },
   "4287": {
-    "name": "Kapha Card"
+    "name": "Kapha Card",
+    "effect": {
+      "1": "-4% de daño recibido",
+      "2": "+30 HP máximo"
+    }
   },
   "4290": {
-    "name": "Cat O' Nine Tails Card"
+    "name": "Cat O' Nine Tails Card",
+    "effect": {
+      "1": "+50 HP máximo",
+      "2": "+0,5 HP/s"
+    }
   },
   "4291": {
-    "name": "Kobold Leader Card"
+    "name": "Kobold Leader Card",
+    "effect": {
+      "1": "+8% de daño",
+      "2": "+3% de crítico"
+    }
   },
   "4292": {
-    "name": "Kobold Archer Card"
+    "name": "Kobold Archer Card",
+    "effect": {
+      "1": "+2% de crítico",
+      "2": "+10% de daño crítico"
+    }
   },
   "4296": {
-    "name": "Cramp Card"
+    "name": "Cramp Card",
+    "effect": {
+      "1": "+12% de zeny"
+    }
   },
   "4306": {
-    "name": "Toad Card"
+    "name": "Toad Card",
+    "effect": {
+      "1": "+5% de Flee"
+    }
   },
   "4314": {
-    "name": "Penomena Card"
+    "name": "Penomena Card",
+    "effect": {
+      "1": "-6% de daño recibido"
+    }
   },
   "4318": {
-    "name": "Stormy Knight Card"
+    "name": "Stormy Knight Card",
+    "effect": {
+      "1": "+20% de probabilidad de congelar al golpear"
+    }
   },
   "4324": {
-    "name": "Garm Card"
+    "name": "Garm Card",
+    "effect": {
+      "1": "+50% de probabilidad de congelar al atacante cuerpo a cuerpo"
+    }
   },
   "4328": {
-    "name": "Yao Jun Card"
+    "name": "Yao Jun Card",
+    "effect": {
+      "1": "-6% de daño recibido",
+      "2": "+3% de Flee"
+    }
   },
   "4330": {
-    "name": "Dark Snake Lord Card"
+    "name": "Dark Snake Lord Card",
+    "effect": {
+      "1": "+3 INT",
+      "2": "+6 de Celeridad"
+    }
   },
   "4340": {
-    "name": "Teddy Bear Card"
+    "name": "Teddy Bear Card",
+    "effect": {
+      "1": "-30% de daño de raza No muerto"
+    }
   },
   "4372": {
-    "name": "White Lady Card"
+    "name": "White Lady Card",
+    "effect": {
+      "1": "+8% de HP máximo",
+      "2": "+1 HP/s"
+    }
   },
   "4375": {
-    "name": "Orc Baby Card"
+    "name": "Orc Baby Card",
+    "effect": {
+      "1": "+10% de Flee",
+      "2": "-10% de daño de elemento Neutro"
+    }
   },
   "4524": {
-    "name": "King Dramoh Card"
+    "name": "King Dramoh Card",
+    "effect": {
+      "1": "+2 STR"
+    }
   },
   "4525": {
-    "name": "Kraken Card"
+    "name": "Kraken Card",
+    "effect": {
+      "1": "+8% de Flee",
+      "2": "+3% de crítico"
+    }
   },
   "94147": {
-    "name": "Baphomet Card [Prize]"
+    "name": "Baphomet Card [Prize]",
+    "effect": {
+      "1": "+20% de área",
+      "2": "+10% de daño"
+    }
   },
   "94148": {
     "name": "Baphomet Card [Prize · Expired]"
   },
   "95061": {
-    "name": "Goblin Card I"
+    "name": "Goblin Card I",
+    "effect": {
+      "1": "+4% de crítico",
+      "2": "+8% de daño crítico"
+    }
   },
   "95062": {
-    "name": "Goblin Card II"
+    "name": "Goblin Card II",
+    "effect": {
+      "1": "+30 HP máximo"
+    }
   },
   "95063": {
-    "name": "Goblin Card III"
+    "name": "Goblin Card III",
+    "effect": {
+      "1": "+5% de velocidad de movimiento"
+    }
   },
   "95064": {
-    "name": "Goblin Card IV"
+    "name": "Goblin Card IV",
+    "effect": {
+      "1": "-3% de daño recibido"
+    }
   },
   "95065": {
-    "name": "Goblin Card V"
+    "name": "Goblin Card V",
+    "effect": {
+      "1": "+3% de Flee"
+    }
   },
   "95092": {
-    "name": "Kobold Card II"
+    "name": "Kobold Card II",
+    "effect": {
+      "1": "+5 de Celeridad"
+    }
   },
   "95093": {
-    "name": "Kobold Card III"
+    "name": "Kobold Card III",
+    "effect": {
+      "1": "+5% de daño"
+    }
   },
   "300297": {
-    "name": "Goblin King Card"
+    "name": "Goblin King Card",
+    "effect": {
+      "1": "+10% de daño"
+    }
+  },
+  "filter": {
+    "accessory": "Accesorio",
+    "all": "Todas",
+    "armor": "Armadura",
+    "garment": "Capa",
+    "headgear": "Cabeza",
+    "shield": "Escudo",
+    "shoes": "Calzado",
+    "weapon": "Arma"
+  },
+  "panel": {
+    "done": "Hecho"
+  },
+  "socket": {
+    "remove": "Quitar cartas",
+    "removeAll": "Quitar todas las cartas",
+    "removeEquippedMany": "Se van a quitar {n} cartas de todo el equipo que llevas puesto. Vuelven a tu álbum.",
+    "removeEquippedOne": "Se va a quitar 1 carta del equipo que llevas puesto. Vuelve a tu álbum.",
+    "title": "Encajar cartas"
   }
 }

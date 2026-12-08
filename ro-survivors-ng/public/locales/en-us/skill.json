@@ -3,157 +3,201 @@
     "levelGains": "Lv {n}: +{d}% damage · +{h}% HP per {levels} levels"
   },
   "abracadabra": {
-    "name": "Abracadabra"
+    "name": "Abracadabra",
+    "tooltipDescription": "A random spell: meteor shower, ice burst, lightning on the horde, healing, gravity that pulls in and stuns enemies, or a stroke of luck (+30% damage for 6 s)."
   },
   "acidTerror": {
-    "name": "Acid Terror"
+    "name": "Acid Terror",
+    "tooltipDescription": "You throw a flask of acid at the nearest enemy: heavy damage and it corrodes its armor (it takes 15% more damage for 5 s)."
   },
   "angelus": {
     "name": "Angelus"
   },
   "aquaBenedicta": {
-    "name": "Aqua Benedicta"
+    "name": "Aqua Benedicta",
+    "tooltipDescription": "You pour holy water on the nearest group of enemies: the puddle lasts 6 s, damages enemies standing in it every second and heals you while you stay inside."
   },
   "arcaneShot": {
-    "name": "Arcane Shot"
+    "name": "Arcane Shot",
+    "tooltipDescription": "An arcane shot at the center of the biggest group in range: on impact it releases a pulse that yanks nearby monsters (except bosses) toward it."
   },
   "arrowRain": {
-    "name": "Arrow Rain"
+    "name": "Arrow Rain",
+    "tooltipDescription": "You fire a volley of arrows into the sky that soon rains down on the marked group."
   },
   "arrowRepel": {
-    "name": "Arrow Repel"
+    "name": "Arrow Repel",
+    "tooltipDescription": "Huge arrow that pierces everyone and pushes them far away. If you fire several, only the first one to reach each enemy deals full damage; the rest deal 50%."
   },
   "arrowShower": {
-    "name": "Arrow Shower"
+    "name": "Arrow Shower",
+    "tooltipDescription": "A fan of arrows at the group: hits everyone in front of you and knocks them back. Fires 2 volleys. With levels and cards, up to 5 volleys; each one hits 10% less than the one before. Area lengthens it less and less."
   },
   "arrowVulcan": {
-    "name": "Arrow Vulcan"
+    "name": "Arrow Vulcan",
+    "tooltipDescription": "A burst of five very fast arrows at the nearest enemy."
   },
   "asuraStrike": {
-    "name": "Asura Strike"
+    "name": "Asura Strike",
+    "tooltipDescription": "You focus all your ki into a single brutal punch at the strongest enemy in range."
   },
   "autoBerserk": {
     "name": "Auto Berserk"
   },
   "autoCounter": {
-    "name": "Counter Attack"
+    "name": "Counter Attack",
+    "tooltipDescription": "When an enemy hits you, you strike back very hard (and weaker at those around it)."
   },
   "autoGuard": {
-    "name": "Auto Guard"
+    "name": "Auto Guard",
+    "tooltipDescription": "For 12 s your shield blocks 25% of the hits you take (they deal nothing). Requires a shield."
   },
   "axeBoomerang": {
-    "name": "Axe Boomerang"
+    "name": "Axe Boomerang",
+    "tooltipDescription": "You throw a spinning axe that pierces every enemy and comes back."
   },
   "axeTornado": {
-    "name": "Axe Tornado"
+    "name": "Axe Tornado",
+    "tooltipDescription": "You spin with your weapon three times: each turn damages and pushes away the enemies around you."
   },
   "backStab": {
-    "name": "Back Stab"
+    "name": "Back Stab",
+    "tooltipDescription": "You appear behind the nearest enemy and stab it very hard."
   },
   "bash": {
-    "name": "Bash"
+    "name": "Bash",
+    "tooltipDescription": "Powerful blow to the nearest enemy. Its damage cards give it a chance to stun."
   },
   "beastStrafing": {
-    "name": "Beast Strafing"
+    "name": "Beast Strafing",
+    "tooltipDescription": "Two heavy arrows at the strongest enemy in range: +50% damage to bosses and elites."
   },
   "benedictio": {
-    "name": "Benedictio"
+    "name": "Benedictio",
+    "tooltipDescription": "You bless the ground around you: damages nearby enemies (effective vs undead and shadow) and makes them take 15% more damage for 5 s."
   },
   "blessing": {
-    "name": "Blessing"
+    "name": "Blessing",
+    "tooltipDescription": "You bless yourself for 12 s: more damage and faster casting."
   },
   "blitzBeat": {
-    "name": "Blitz Beat"
+    "name": "Blitz Beat",
+    "tooltipDescription": "Your falcon dives three times on a random enemy and also damages those around it."
   },
   "bowlingBash": {
-    "name": "Bowling Bash"
+    "name": "Bowling Bash",
+    "tooltipDescription": "Two two-handed sword blows on the nearest enemy that send it flying: those behind it take 60% of the hit and are knocked away."
   },
   "brandishSpear": {
-    "name": "Brandish Spear"
+    "name": "Brandish Spear",
+    "tooltipDescription": "You sweep everything in front of you from your Peco: damages and pushes away enemies in the fan."
   },
   "callHomunculus": {
-    "name": "Call Homunculus"
+    "name": "Call Homunculus",
+    "tooltipDescription": "You call your homunculus for 18 s: it follows you and leaps at the nearest enemy once per second."
   },
   "callSpirits": {
-    "name": "Call Spirits"
+    "name": "Call Spirits",
+    "tooltipDescription": "You summon spirit spheres that orbit you for 8 s and hit the enemies they touch."
   },
   "caltrops": {
-    "name": "Caltrops"
+    "name": "Caltrops",
+    "tooltipDescription": "You scatter a circle of caltrops between you and the enemies: those who step on it take damage and slow down."
   },
   "cartRevolution": {
-    "name": "Cart Revolution"
+    "name": "Cart Revolution",
+    "tooltipDescription": "You smash your cart into an enemy: it hits everyone around it and sends them flying."
   },
   "cartRush": {
-    "name": "Cart Rush"
+    "name": "Cart Rush",
+    "tooltipDescription": "You charge with your cart where you are heading, immune to damage: you run over whoever you catch and push them aside to clear the way. When you stop, you stun enemies within 3 m for 1 s."
   },
   "chainAction": {
     "name": "Chain Action"
   },
   "chainCombo": {
-    "name": "Chain Combo"
+    "name": "Chain Combo",
+    "tooltipDescription": "Four blows in quick succession on the nearest enemy."
   },
   "chargeAttack": {
-    "name": "Charge Attack"
+    "name": "Charge Attack",
+    "tooltipDescription": "Your Peco charges the strongest enemy within 6 m: hits harder the farther away it was (up to double) and stuns it."
   },
   "chemicalProtection": {
-    "name": "Chemical Protection"
+    "name": "Chemical Protection",
+    "tooltipDescription": "For 15 s you take 12% less damage and have +1 armor."
   },
   "cicada": {
     "name": "Cicada Skin Shed"
   },
   "claymoreTrap": {
-    "name": "Claymore Trap"
+    "name": "Claymore Trap",
+    "tooltipDescription": "You set 2 traps near the enemies: the first one stepped on bursts and damages everyone around. They last 12 s."
   },
   "cloaking": {
-    "name": "Cloaking"
+    "name": "Cloaking",
+    "tooltipDescription": "You turn invisible for 4 s: enemies can't touch you, you move 20% faster and deal 20% more damage."
   },
   "coldbolt": {
-    "name": "Cold Bolt"
+    "name": "Cold Bolt",
+    "tooltipDescription": "Ice bolts fall from the sky and slow (they can learn to freeze). Each level adds one more bolt (one every 4 upgrades, and no damage cards)."
   },
   "comboFinish": {
-    "name": "Combo Finish"
+    "name": "Combo Finish",
+    "tooltipDescription": "A devastating finishing blow on the nearest enemy: it bursts and damages everyone around."
   },
   "concentration": {
-    "name": "Improve Concentration"
+    "name": "Improve Concentration",
+    "tooltipDescription": "For 10 s: +12% AGI and DEX."
   },
   "counterKick": {
-    "name": "Counter Kick"
+    "name": "Counter Kick",
+    "tooltipDescription": "When hit you counterattack (every 3.6 s) with area damage."
   },
   "crazyUproar": {
-    "name": "Crazy Uproar"
+    "name": "Crazy Uproar",
+    "tooltipDescription": "War cry: your next 3 skills reach 1 more enemy."
   },
   "daggerThrowing": {
     "name": "Dagger Throwing Practice"
   },
   "decreaseAgi": {
-    "name": "Decrease AGI"
+    "name": "Decrease AGI",
+    "tooltipDescription": "A wave that slows enemies around you and deals a little holy damage. Holy Light and Ruwach deal +30% damage to slowed enemies."
   },
   "deluge": {
-    "name": "Deluge"
+    "name": "Deluge",
+    "tooltipDescription": "You flood the ground at your feet for 8 s: while inside you heal 2% of your HP per second, and enemies that step in get soaked (slower and take some damage)."
   },
   "demonBane": {
     "name": "Demon Bane"
   },
   "demonstration": {
-    "name": "Demonstration"
+    "name": "Demonstration",
+    "tooltipDescription": "You throw a fire bottle on a group: the ground burns for 6 s and burns those who step on it."
   },
   "demoralizingShout": {
-    "name": "Demoralizing Shout"
+    "name": "Demoralizing Shout",
+    "tooltipDescription": "A shout that demoralizes nearby enemies: they deal 20% less damage for 6 s. It also deals a little damage to them."
   },
   "desperado": {
-    "name": "Desperado"
+    "name": "Desperado",
+    "tooltipDescription": "You shoot in every direction around you."
   },
   "detecting": {
-    "name": "Detecting"
+    "name": "Detecting",
+    "tooltipDescription": "Your falcon marks the 3 strongest enemies in sight: they take 20% more damage for 6 s."
   },
   "discount": {
     "name": "Discount"
   },
   "dissonance": {
-    "name": "Dissonance"
+    "name": "Dissonance",
+    "tooltipDescription": "You play (or dance) something awful: four pulses of dissonant notes damage nearby enemies."
   },
   "divestWeapon": {
-    "name": "Divest Weapon"
+    "name": "Divest Weapon",
+    "tooltipDescription": "You disarm the 2 strongest enemies in range: they deal 35% less damage for 8 s."
   },
   "divineProtection": {
     "name": "Divine Protection"
@@ -162,124 +206,162 @@
     "name": "Double Attack"
   },
   "doubleStrafe": {
-    "name": "Double Strafe"
+    "name": "Double Strafe",
+    "tooltipDescription": "A very fast salvo of arrows that curve into the nearest enemy, alternating sides."
   },
   "drumBattlefield": {
-    "name": "A Drum on the Battlefield"
+    "name": "A Drum on the Battlefield",
+    "tooltipDescription": "For 12 s: +12% damage and +1 armor."
   },
   "earthSpike": {
-    "name": "Earth Spike"
+    "name": "Earth Spike",
+    "tooltipDescription": "Rock spikes erupt under the nearest enemy and launch it into the air. Each level adds a spike."
   },
   "enchantPoison": {
-    "name": "Enchant Poison"
+    "name": "Enchant Poison",
+    "tooltipDescription": "For 12 s all your physical hits poison (5.5 damage per second for 3 s, grows with ATK)."
   },
   "endure": {
-    "name": "Endure"
+    "name": "Endure",
+    "tooltipDescription": "You weather the blows: -24% damage taken for 8 s."
   },
   "energyCoat": {
     "name": "Energy Coat"
   },
   "enlargeWeight": {
-    "name": "Enlarge Weight Limit"
+    "name": "Enlarge Weight Limit",
+    "tooltipDescription": "Below 20% HP you plant your cart: you heal 20% of your max HP, push back everyone around you and take -80% damage for 4 s, but move 25% slower."
   },
   "envenom": {
-    "name": "Envenom"
+    "name": "Envenom",
+    "tooltipDescription": "Quick stab that poisons (damage over time). With a bow, it fires a poison arrow."
   },
   "esma": {
-    "name": "Esma"
+    "name": "Esma",
+    "tooltipDescription": "Spirit bolts on the nearest enemy. Each level adds one more bolt."
   },
   "estin": {
-    "name": "Estin"
+    "name": "Estin",
+    "tooltipDescription": "A gust of spirit wind on the nearest enemy: damages and pushes away those around it."
   },
   "estun": {
-    "name": "Estun"
+    "name": "Estun",
+    "tooltipDescription": "A spirit strike on the strongest enemy in sight: stuns it."
   },
   "fallingStar": {
-    "name": "Falling Star"
+    "name": "Falling Star",
+    "tooltipDescription": "Four stars fall on random enemies and burst around them."
   },
   "fanOfKnives": {
-    "name": "Fan of Knives"
+    "name": "Fan of Knives",
+    "tooltipDescription": "You throw two fans of knives in a row around you that hit every nearby enemy. With cards, up to 3 fans; each one hits 20% less than the one before."
   },
   "fingerOffensive": {
-    "name": "Finger Offensive"
+    "name": "Finger Offensive",
+    "tooltipDescription": "You fire three spirit spheres in a row at the nearest enemy."
   },
   "fireArrow": {
-    "name": "Fire Arrow"
+    "name": "Fire Arrow",
+    "tooltipDescription": "A fire arrow lobbed at the nearest enemy: it bursts like a fireball that damages and burns everything in the impact, and splashes fire further out that burns the enemies around it."
   },
   "firePillar": {
-    "name": "Fire Pillar"
+    "name": "Fire Pillar",
+    "tooltipDescription": "A pillar of fire erupts under a group of enemies and burns them four times in a row."
   },
   "fireWall": {
-    "name": "Fire Wall"
+    "name": "Fire Wall",
+    "tooltipDescription": "Raises a wall of fire between you and the enemies. Those inside move 25% slower."
   },
   "firebolt": {
-    "name": "Fire Bolt"
+    "name": "Fire Bolt",
+    "tooltipDescription": "Fireballs fall from the sky onto random nearby enemies. Each level adds one more bolt (one every 4 upgrades, and no damage cards)."
   },
   "flamingPetals": {
-    "name": "Flaming Petals"
+    "name": "Flaming Petals",
+    "tooltipDescription": "Fire petals that fall on a group."
   },
   "frostDiver": {
-    "name": "Frost Diver"
+    "name": "Frost Diver",
+    "tooltipDescription": "Trail of ice along the ground that freezes the enemy. Deals no damage: crowd control only."
   },
   "frostNova": {
-    "name": "Frost Nova"
+    "name": "Frost Nova",
+    "tooltipDescription": "Ice burst around you: damages and freezes nearby enemies for 2 s."
   },
   "fullMoonKick": {
-    "name": "Full Moon Kick"
+    "name": "Full Moon Kick",
+    "tooltipDescription": "A spinning kick like a full moon: damages and pushes away every enemy around you."
   },
   "fury": {
-    "name": "Fury"
+    "name": "Fury",
+    "tooltipDescription": "You unleash your spirit: for 12 s, +10% critical and +10 Haste."
   },
   "graffiti": {
-    "name": "Graffiti"
+    "name": "Graffiti",
+    "tooltipDescription": "You paint the ground under a group of enemies for 7 s: those who step on it are slowed, take some damage and 10% more from everything."
   },
   "grandCross": {
-    "name": "Grand Cross"
+    "name": "Grand Cross",
+    "tooltipDescription": "Great cross of light around you: heavy holy damage (effective vs undead and shadow), but it costs 8% of your current HP."
   },
   "greed": {
-    "name": "Greed"
+    "name": "Greed",
+    "tooltipDescription": "You grab all the loot around you at once and your greed strikes nearby enemies (they give you some zeny)."
   },
   "grimtooth": {
-    "name": "Grimtooth"
+    "name": "Grimtooth",
+    "tooltipDescription": "Shadow blades burst from the ground in a straight line in front of you: they damage the whole row of enemies."
   },
   "groundDrift": {
-    "name": "Ground Drift"
+    "name": "Ground Drift",
+    "tooltipDescription": "Grenade that explodes on a group."
   },
   "heal": {
-    "name": "Heal"
+    "name": "Heal",
+    "tooltipDescription": "A pulse of light: heals you and damages enemies around you (effective vs undead and shadow). Healing beyond full HP is stored as Grace: your next Heal releases it as extra damage (up to +100%)."
   },
   "heavensDrive": {
-    "name": "Heaven's Drive"
+    "name": "Heaven's Drive",
+    "tooltipDescription": "The earth bursts into spikes under a group of enemies: five pulses that push them away."
   },
   "heelDrop": {
-    "name": "Heel Drop"
+    "name": "Heel Drop",
+    "tooltipDescription": "Heel strike on the nearest enemy that stuns it for 1.1 s."
   },
   "hiding": {
-    "name": "Hiding"
+    "name": "Hiding",
+    "tooltipDescription": "Every so often you hide for 1.8 s: enemies can't touch you and you move faster. When you come out you deal 10% more damage for 4 s."
   },
   "hindsight": {
-    "name": "Hindsight"
+    "name": "Hindsight",
+    "tooltipDescription": "For 10 s, each basic attack has a 30% chance to cast a Fire Bolt, Cold Bolt or Lightning Bolt on its target (scales with MATK)."
   },
   "holyCross": {
-    "name": "Holy Cross"
+    "name": "Holy Cross",
+    "tooltipDescription": "Two cross-shaped slashes of holy light on the nearest enemy (effective vs undead and shadow)."
   },
   "holyLight": {
-    "name": "Holy Light"
+    "name": "Holy Light",
+    "tooltipDescription": "A column of holy light on the bosses in sight or, if there are none, on the biggest group of enemies: a very strong hit that also reaches those around it (effective vs undead and shadow)."
   },
   "holySmite": {
-    "name": "Holy Smite"
+    "name": "Holy Smite",
+    "tooltipDescription": "A blessed mace blow to the nearest enemy: a brutal physical hit that stuns it briefly. It blesses your weapon for each enemy it hits: your next basic attacks deal +50% damage and release a holy wave that hits those around. Requires a mace, knuckles or a book."
   },
   "homunculus": {
     "name": "Vanilmirth"
   },
   "hpRecovery": {
-    "name": "Increase HP Recovery"
+    "name": "Increase HP Recovery",
+    "tooltipDescription": "You regenerate 1% of your max HP per second for 10 s. Only cast below 80% HP."
   },
   "huuma": {
-    "name": "Throw Huuma Shuriken"
+    "name": "Throw Huuma Shuriken",
+    "tooltipDescription": "Giant shuriken that goes out and back, piercing everything."
   },
   "impositio": {
-    "name": "Impositio Manus"
+    "name": "Impositio Manus",
+    "tooltipDescription": "For 15 s you deal 10% more damage."
   },
   "improveDodge": {
     "name": "Improve Dodge"
@@ -288,25 +370,31 @@
     "name": "Increase AGI"
   },
   "intimidate": {
-    "name": "Intimidate"
+    "name": "Intimidate",
+    "tooltipDescription": "You grab the nearest enemy and throw it far away: damage and a 1 s stun."
   },
   "jupitelThunder": {
-    "name": "Jupitel Thunder"
+    "name": "Jupitel Thunder",
+    "tooltipDescription": "Lightning orb at the nearest enemy: heavy damage and knocks it far away. Pierces one enemy."
   },
   "kaahi": {
-    "name": "Kaahi"
+    "name": "Kaahi",
+    "tooltipDescription": "For 15 s, each hit you take heals you for 2% of your max HP."
   },
   "kaizel": {
-    "name": "Kaizel"
+    "name": "Kaizel",
+    "tooltipDescription": "For 30 s, if a hit would kill you, you get back up with half your HP (once)."
   },
   "kaupe": {
-    "name": "Kaupe"
+    "name": "Kaupe",
+    "tooltipDescription": "A spirit pulls you out of the next 3 hits you take (they deal nothing)."
   },
   "kihop": {
     "name": "Kihop"
   },
   "kunai": {
-    "name": "Throw Kunai"
+    "name": "Throw Kunai",
+    "tooltipDescription": "Fan of very fast kunai."
   },
   "legacyA": {
     "ahoraV": "(Now {v})",
@@ -346,55 +434,68 @@
     "rerollDeck": "Reroll deck"
   },
   "lightning": {
-    "name": "Lightning Bolt"
+    "name": "Lightning Bolt",
+    "tooltipDescription": "Lightning on random enemies. Each level adds one more bolt (one every 4 upgrades, and no damage cards)."
   },
   "lightningStrike": {
-    "name": "Lightning Strike"
+    "name": "Lightning Strike",
+    "tooltipDescription": "Electric discharge around you."
   },
   "lokisVeil": {
-    "name": "Loki's Veil"
+    "name": "Loki's Veil",
+    "tooltipDescription": "You spread a 8 s veil at your feet: enemies inside are blinded and deal half damage."
   },
   "lordOfVermilion": {
-    "name": "Lord of Vermilion"
+    "name": "Lord of Vermilion",
+    "tooltipDescription": "Endless lightning over a huge area: hits many times and may blind enemies."
   },
   "lullaby": {
-    "name": "Lullaby"
+    "name": "Lullaby",
+    "tooltipDescription": "A lullaby that puts nearby enemies to sleep for 2.5 s (bosses, half as long)."
   },
   "madnessCanceller": {
     "name": "Madness Canceller"
   },
   "magnificat": {
-    "name": "Magnificat"
+    "name": "Magnificat",
+    "tooltipDescription": "For 12 s: +30 Haste."
   },
   "magnum": {
-    "name": "Magnum Break"
+    "name": "Magnum Break",
+    "tooltipDescription": "Fire explosion around you that knocks enemies back."
   },
   "magnusExorcismus": {
-    "name": "Magnus Exorcismus"
+    "name": "Magnus Exorcismus",
+    "tooltipDescription": "Holy crosses strike an area six times: heavy damage to everything inside (effective vs undead and shadow)."
   },
   "makingArrow": {
     "name": "Arrow Crafting"
   },
   "mammonite": {
-    "name": "Mammonite"
+    "name": "Mammonite",
+    "tooltipDescription": "Very powerful zeny strike on the nearest enemy."
   },
   "meteorStorm": {
-    "name": "Meteor Storm"
+    "name": "Meteor Storm",
+    "tooltipDescription": "Meteors fall at random on a group of enemies: each one bursts in an area and may stun."
   },
   "mildWind": {
     "name": "Mild Wind"
   },
   "napalm": {
-    "name": "Napalm Beat"
+    "name": "Napalm Beat",
+    "tooltipDescription": "Ghostly blow on the nearest enemy and those around it. A moment later, a ghostly echo stuns those in the area for 0.8 s (except bosses)."
   },
   "newMoonKick": {
-    "name": "New Moon Kick"
+    "name": "New Moon Kick",
+    "tooltipDescription": "You leap at the strongest enemy in range and land with a brutal kick; for a moment after landing you are immune to damage."
   },
   "ninjaSoul": {
     "name": "Soul"
   },
   "oreDiscovery": {
-    "name": "Ore Discovery"
+    "name": "Ore Discovery",
+    "tooltipDescription": "A rain of ore falls on a group of enemies: six rocks that hit and push them away."
   },
   "overcharge": {
     "name": "Overcharge"
@@ -407,79 +508,103 @@
   },
   "peco": {
     "description": "Your mount: tramples enemies as you ride through them.",
-    "name": "Peco Peco"
+    "name": "Peco Peco",
+    "tooltipDescription": "Your mount: tramples enemies as you ride through them."
   },
   "phantasmicArrow": {
-    "name": "Phantasmic Arrow"
+    "name": "Phantasmic Arrow",
+    "tooltipDescription": "Huge phantom arrow: pierces every enemy and knocks them far away."
   },
   "pierce": {
-    "name": "Pierce"
+    "name": "Pierce",
+    "tooltipDescription": "Three thrusts in a row on the nearest enemy."
   },
   "poisonBomb": {
-    "name": "Poison Bomb"
+    "name": "Poison Bomb",
+    "tooltipDescription": "You throw a poison flask at a group of enemies: it bursts, damaging all of them and badly poisoning them for 4.5 s."
   },
   "potionPitcher": {
-    "name": "Potion Pitcher"
+    "name": "Potion Pitcher",
+    "tooltipDescription": "When you're hurt, you throw yourself a potion that heals 18% of your max HP."
   },
   "provoke": {
-    "name": "Provoke"
+    "name": "Provoke",
+    "tooltipDescription": "Provokes nearby enemies: they take +20% damage for 5 s."
   },
   "pushcart": {
     "name": "Pushcart"
   },
   "raid": {
-    "name": "Raid"
+    "name": "Raid",
+    "tooltipDescription": "Slashes all around you: they damage nearby enemies, blind them for 1.5 s and make them take 10% more damage for 4 s."
   },
   "rapidShower": {
-    "name": "Rapid Shower"
+    "name": "Rapid Shower",
+    "tooltipDescription": "Burst of bullets at the nearest enemy."
   },
   "retreat": {
-    "name": "Retreat"
+    "name": "Retreat",
+    "tooltipDescription": "You leap back, away from the nearest enemy, and on landing fire a powerful arrow at it that pierces everything in line. You are immune to damage for 1.5 s."
   },
   "roundhouse": {
-    "name": "Roundhouse"
+    "name": "Roundhouse",
+    "tooltipDescription": "Circular kick that hits and throws those around you."
   },
   "rushQuake": {
-    "name": "Rush Quake"
+    "name": "Rush Quake",
+    "tooltipDescription": "You strike the ground with all your might: the shockwave damages and may stun every enemy around."
   },
   "ruwach": {
-    "name": "Ruwach"
+    "name": "Ruwach",
+    "tooltipDescription": "Orbs of light that spin around you for 10 s like a shield: they damage and push away the enemies they touch, and keep spinning (effective vs undead and shadow). Scales with your ATK or your MATK, whichever is higher."
   },
   "safetyWall": {
-    "name": "Safety Wall"
+    "name": "Safety Wall",
+    "tooltipDescription": "A barrier of light surrounds you and absorbs the next 3 hits you take."
   },
   "sanctuary": {
-    "name": "Sanctuary"
+    "name": "Sanctuary",
+    "tooltipDescription": "You consecrate the ground at your feet for 8 s: while inside you heal 1.5% of your HP per second, and enemies that step in burn (effective vs undead and shadow)."
   },
   "sandAttack": {
-    "name": "Sand Attack"
+    "name": "Sand Attack",
+    "tooltipDescription": "You throw a fan of sand: it damages every enemy in front of you and blinds them for 2.3 s (blinded enemies wander without attacking)."
   },
   "sandman": {
-    "name": "Sandman"
+    "name": "Sandman",
+    "tooltipDescription": "You throw magic sand on a group of enemies: they fall asleep for 2.5 s (bosses, half as long)."
   },
   "shadowstep": {
-    "name": "Shadowstep"
+    "name": "Shadowstep",
+    "tooltipDescription": "You appear behind the strongest nearby enemy and stun it; for 2 s you have 15% more Flee and move 50% faster. After each jump you are immune to damage for 0.5 s."
   },
   "shieldBash": {
-    "name": "Shield Bash"
+    "name": "Shield Bash",
+    "tooltipDescription": "You project a shield of light at the nearest enemy: it hits everything it passes through. If you launch several, only the first one to reach each enemy deals full damage; the rest deal 25%. Requires a shield."
   },
   "shieldBoomerang": {
-    "name": "Shield Boomerang"
+    "name": "Shield Boomerang",
+    "tooltipDescription": "You throw your shield: it hits everything it passes through and returns to your arm. Requires a shield."
   },
   "shieldCharge": {
-    "name": "Shield Charge"
+    "name": "Shield Charge",
+    "tooltipDescription": "You charge with your shield at the nearest enemy: your Peco rushes forward and hits, pushes away and may stun everyone in the line. Requires a shield."
   },
   "shuriken": {
-    "name": "Throw Shuriken"
+    "name": "Throw Shuriken",
+    "tooltipDescription": "Piercing shurikens."
   },
   "siegfried": {
-    "name": "Invulnerable Siegfried"
+    "name": "Invulnerable Siegfried",
+    "tooltipDescription": "For 10 s you take 15% less damage."
   },
   "sight": {
-    "name": "Sight"
+    "name": "Sight",
+    "tooltipDescription": "Flames that spin around you for 10 s and burn whatever they touch. While they are lit, every 3 s they shoot out to medium range and come back, burning everything they cross."
   },
   "signumCrucis": {
-    "name": "Signum Crucis"
+    "name": "Signum Crucis",
+    "tooltipDescription": "You consecrate the ground around you with a holy circle for 6 s: every second it damages the enemies inside and marks them. Marked enemies take more damage from all your holy skills (effective vs undead and shadow)."
   },
   "singleAction": {
     "name": "Single Action"
@@ -488,94 +613,118 @@
     "name": "Snake Eye"
   },
   "solarBurst": {
-    "name": "Solar Burst"
+    "name": "Solar Burst",
+    "tooltipDescription": "A fan of solar flame in front of you: heavy fire damage to every enemy it reaches."
   },
   "sonicBlow": {
-    "name": "Sonic Blow"
+    "name": "Sonic Blow",
+    "tooltipDescription": "Eight slashes in an instant on the nearest enemy."
   },
   "soulStrike": {
-    "name": "Soul Strike"
+    "name": "Soul Strike",
+    "tooltipDescription": "Souls curve towards the enemy (effective vs ghosts). Each level adds one more soul."
   },
   "spRecovery": {
     "name": "Increase SP Recovery"
   },
   "spearBoomerang": {
-    "name": "Spear Boomerang"
+    "name": "Spear Boomerang",
+    "tooltipDescription": "You throw your spear: it pierces every enemy and returns to your hands."
   },
   "spearQuicken": {
-    "name": "Spear Quicken"
+    "name": "Spear Quicken",
+    "tooltipDescription": "For 10 s: +25 Haste and +4% critical."
   },
   "spreadAttack": {
-    "name": "Spread Attack"
+    "name": "Spread Attack",
+    "tooltipDescription": "Shotgun blast that hits everyone around you."
   },
   "sprint": {
-    "name": "Sprint"
+    "name": "Sprint",
+    "tooltipDescription": "You break into a run: +35% speed for 5 s."
   },
   "steal": {
     "name": "Steal"
   },
   "stealCoin": {
-    "name": "Steal Coin"
+    "name": "Steal Coin",
+    "tooltipDescription": "A quick hit on the nearest enemy that steals zeny (3 or more depending on the monster)."
   },
   "stoneCurse": {
     "name": "Stone Curse"
   },
   "stormGust": {
-    "name": "Storm Gust"
+    "name": "Storm Gust",
+    "tooltipDescription": "Huge blizzard on a group: many ice hits that push back and may freeze."
   },
   "summonFlora": {
-    "name": "Summon Flora"
+    "name": "Summon Flora",
+    "tooltipDescription": "You plant a Mandragora beside you for 14 s: it bites enemies that come close."
   },
   "swordDance": {
-    "name": "Sword Dance"
+    "name": "Sword Dance",
+    "tooltipDescription": "Sword dance: grows out from you and opens in three pulses of slashes, each one reaching further. Whatever is close to you takes all of them, but only the first deals full damage; the rest deal 80%."
   },
   "swordMastery": {
     "name": "Sword Mastery"
   },
   "throwStone": {
-    "name": "Throw Stone"
+    "name": "Throw Stone",
+    "tooltipDescription": "Throws a stone at the nearest enemy: a solid hit that stuns it."
   },
   "thunderstorm": {
-    "name": "Thunderstorm"
+    "name": "Thunderstorm",
+    "tooltipDescription": "Electric storm over a group of enemies."
   },
   "tornadoKick": {
-    "name": "Tornado Kick"
+    "name": "Tornado Kick",
+    "tooltipDescription": "Spinning kick that hits and knocks back around you."
   },
   "tracking": {
-    "name": "Tracking"
+    "name": "Tracking",
+    "tooltipDescription": "Precise shot at the strongest enemy in sight."
   },
   "tripleAction": {
-    "name": "Triple Action"
+    "name": "Triple Action",
+    "tooltipDescription": "Three shots in a fan."
   },
   "twoHand": {
     "name": "Two-Hand Mastery"
   },
   "union": {
-    "name": "Union of the Sun, Moon and Stars"
+    "name": "Union of the Sun, Moon and Stars",
+    "tooltipDescription": "For 15 s: +20% damage, +20 Haste and +15% speed. Costs 10% of your current HP."
   },
   "vending": {
-    "name": "Vending"
+    "name": "Vending",
+    "tooltipDescription": "You plant a vending machine: the 40 nearest enemies go for it for 3.5 s, and every hit it takes makes it spit out a capsule that explodes on one of them. Bosses inside the circle, which don't go for it, get one thrown at them every 0.5 s. Then it bursts in a shower of zeny that damages everyone around it, full damage up to a third of the circle and then less the farther away (50% at the edge), dealing 4% more damage for every second it lasted."
   },
   "venomDust": {
-    "name": "Venom Dust"
+    "name": "Venom Dust",
+    "tooltipDescription": "You scatter poisonous dust over a group of enemies: the cloud lasts 6 s and strongly poisons everyone who passes through it."
   },
   "venomKnife": {
-    "name": "Venom Knife"
+    "name": "Venom Knife",
+    "tooltipDescription": "You throw a poisoned knife at the nearest enemy: it pierces one and strongly poisons."
   },
   "volcano": {
-    "name": "Volcano"
+    "name": "Volcano",
+    "tooltipDescription": "You raise a field of fire at your feet for 8 s: it burns enemies inside and, while you stand in it, you deal +10% damage."
   },
   "vulturesEye": {
     "name": "Vulture's Eye"
   },
   "warmthSun": {
-    "name": "Warmth of the Sun"
+    "name": "Warmth of the Sun",
+    "tooltipDescription": "The sun's warmth surrounds you for 8 s: it burns and pushes away enemies that come close."
   },
   "weaponPerfection": {
-    "name": "Weapon Perfection"
+    "name": "Weapon Perfection",
+    "tooltipDescription": "For 14 s you deal 12% more damage, and 20% more to bosses and elites."
   },
   "zenyRain": {
-    "name": "Zeny Rain"
+    "name": "Zeny Rain",
+    "tooltipDescription": "You make zeny rain over an area: 3 pulses: the first one to hit each enemy stuns it for 1.2 s, and all of them, for 10 s, make Mammonite hit those caught for +50%. Bosses aren't stunned: for that time they take 30% more damage from everything."
   },
   "tooltip": {
     "targets": "Targets",

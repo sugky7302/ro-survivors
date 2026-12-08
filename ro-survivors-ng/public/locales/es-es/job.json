@@ -91,5 +91,9 @@
   "wizard": {
     "description": "Magia de destrucción masiva: meteoros, ventiscas y tormentas.",
     "name": "Wizard"
+  },
+  "rank": {
+    "first": "1st job",
+    "second": "2nd job"
   }
 }

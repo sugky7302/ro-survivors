@@ -1,4 +1,4 @@
-<div class="filters" role="group" [attr.aria-label]="'Cosméticos' | translate">
+<div class="filters" role="group" [attr.aria-label]="'character.tabs.cosmetics' | translate">
   @for (entry of slots; track entry) {
     <button
       roButton
@@ -13,7 +13,7 @@
   }
 </div>
 <div class="box-title">
-  <span>{{ 'Cosméticos' | translate }}</span>
+  <span>{{ 'character.tabs.cosmetics' | translate }}</span>
   <small>{{ collection().owned.length }}/{{ totalCount }}</small>
 </div>
 <div class="cos-layout">
@@ -24,8 +24,8 @@
         type="button"
         size="small"
         [active]="candidate() === null"
-        [attr.title]="'Tu equipo' | translate"
-        [attr.aria-label]="'Tu equipo' | translate"
+        [attr.title]="'character.cosmetics.yourGear' | translate"
+        [attr.aria-label]="'character.cosmetics.yourGear' | translate"
         (click)="candidate.set(null)"
       >
         <span class="cos-mark">—</span>
@@ -36,8 +36,8 @@
           type="button"
           size="small"
           [active]="candidate() === 0"
-          [attr.title]="'Ocultar' | translate"
-          [attr.aria-label]="'Ocultar' | translate"
+          [attr.title]="'character.cosmetics.hide' | translate"
+          [attr.aria-label]="'character.cosmetics.hide' | translate"
           (click)="candidate.set(0)"
         >
           <span class="cos-mark">✕</span>
@@ -51,8 +51,8 @@
           [class.unowned]="!owns().has(entry.id)"
           [active]="candidate() === entry.id"
           [attr.aria-pressed]="candidate() === entry.id"
-          [attr.aria-label]="name(entry.id) | translate"
-          [attr.title]="name(entry.id) | translate"
+          [attr.aria-label]="name(entry.id)"
+          [attr.title]="name(entry.id)"
           (click)="candidate.set(entry.id)"
         >
           <img [src]="icon(entry.id)" alt="" />
@@ -67,7 +67,7 @@
     </div>
   </div>
   <div class="preview">
-    <div class="box-title">{{ 'Aspecto' | translate }}</div>
+    <div class="box-title">{{ 'character.cosmetics.appearance' | translate }}</div>
     <ro-character-paperdoll
       [character]="character()"
       [inventory]="inventory()"
@@ -79,7 +79,7 @@
         roButton
         type="button"
         size="small"
-        [attr.aria-label]="'Girar' | translate"
+        [attr.aria-label]="'character.cosmetics.rotate' | translate"
         (click)="rotate(1)"
       >
         ⟲
@@ -88,14 +88,14 @@
         roButton
         type="button"
         size="small"
-        [attr.aria-label]="'Girar' | translate"
+        [attr.aria-label]="'character.cosmetics.rotate' | translate"
         (click)="rotate(-1)"
       >
         ⟳
       </button>
     </div>
     @if (candidateDefinition(); as definition) {
-      <div class="eq-name"><b>{{ name(definition.id) | translate }}</b></div>
+      <div class="eq-name"><b>{{ name(definition.id) }}</b></div>
       <div class="muted">{{ source(definition) }}</div>
     }
     @if (candidate() !== undefined) {
@@ -107,11 +107,11 @@
         [disabled]="!canWear(candidate() ?? null)"
         (click)="apply(candidate() ?? null)"
       >
-        {{ (candidate() === current()[slot()] ? 'Puesto' : 'Ponérselo') | translate }}
+        {{ (candidate() === current()[slot()] ? 'character.cosmetics.worn' : 'character.cosmetics.wear') | translate }}
       </button>
     }
     @if (collection().owned.length === 0) {
-      <div class="empty-note">{{ 'Aún no tienes cosméticos.' | translate }}</div>
+      <div class="empty-note">{{ 'character.cosmetics.empty' | translate }}</div>
     }
   </div>
 </div>

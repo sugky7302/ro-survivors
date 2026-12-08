@@ -16,847 +16,1485 @@
     "name": "強化武器金屬-級數二"
   },
   "1101": {
-    "name": "Espada"
+    "name": "Espada",
+    "presetName": "Sword"
   },
   "1104": {
-    "name": "Alfanje"
+    "name": "Alfanje",
+    "presetName": "Falchion",
+    "wardrobeName": "Falchion"
   },
   "1105": {
-    "name": "Alfanje"
+    "name": "Alfanje",
+    "presetName": "Falchion",
+    "wardrobeName": "Falchion"
   },
   "1107": {
-    "name": "Lâmina"
+    "name": "Lâmina",
+    "presetName": "Blade",
+    "wardrobeName": "Blade"
   },
   "1108": {
-    "name": "Lâmina"
+    "name": "Lâmina",
+    "presetName": "Blade",
+    "wardrobeName": "Blade"
   },
   "1110": {
-    "name": "Florete"
+    "name": "Florete",
+    "presetName": "Rapier"
   },
   "1117": {
-    "name": "Kataná"
+    "name": "Kataná",
+    "presetName": "Katana",
+    "wardrobeName": "Katana"
   },
   "1118": {
-    "name": "Kataná"
+    "name": "Kataná",
+    "presetName": "Katana"
   },
   "1124": {
-    "name": "Espada Orc"
+    "name": "Espada Orc",
+    "effect": {
+      "1": "+10% de dano",
+      "2": "+30 de HP máximo"
+    },
+    "presetName": "Orcish Sword"
   },
   "1125": {
-    "name": "Sabre de Impacto"
+    "name": "Sabre de Impacto",
+    "presetName": "Ring Pommel Saber",
+    "wardrobeName": "Ring Pommel Saber"
   },
   "1126": {
-    "name": "Sabre"
+    "name": "Sabre",
+    "presetName": "Saber",
+    "wardrobeName": "Saber"
   },
   "1127": {
-    "name": "Sabre"
+    "name": "Sabre",
+    "presetName": "Saber",
+    "wardrobeName": "Saber"
   },
   "1128": {
-    "name": "Haedonggum"
+    "name": "Haedonggum",
+    "presetName": "Haedong Gum",
+    "wardrobeName": "Haedong Gum"
   },
   "1131": {
-    "name": "Alfanje de Gelo"
+    "name": "Alfanje de Gelo",
+    "effect": {
+      "1": "+10% de dano",
+      "2": "+5 de Aceleração"
+    },
+    "presetName": "Ice Falchion"
   },
   "1133": {
-    "name": "Língua de Fogo"
+    "name": "Língua de Fogo",
+    "presetName": "Fire Brand",
+    "wardrobeName": "Fire Brand"
   },
   "1135": {
-    "name": "Cutelo"
+    "name": "Cutelo",
+    "presetName": "Cutlus",
+    "wardrobeName": "Cutlus"
   },
   "1138": {
-    "name": "Mysteltain"
+    "name": "Mysteltain",
+    "effect": {
+      "1": "+15% de dano",
+      "2": "+10% de dano contra chefes e mortos-vivos"
+    },
+    "presetName": "Mysteltainn"
   },
   "1152": {
-    "name": "Espada Matadora"
+    "name": "Espada Matadora",
+    "presetName": "Slayer"
   },
   "1158": {
-    "name": "Two-Handed Sword"
+    "name": "Two-Handed Sword",
+    "presetName": "Two-Handed Sword",
+    "wardrobeName": "Two-Handed Sword"
   },
   "1163": {
-    "name": "Claymore"
+    "name": "Claymore",
+    "presetName": "Claymore",
+    "wardrobeName": "Claymore"
   },
   "1166": {
-    "name": "Mata-Dragão"
+    "name": "Mata-Dragão",
+    "presetName": "Dragon Slayer",
+    "wardrobeName": "Dragon Slayer"
   },
   "1189": {
-    "name": "Krasnaya"
+    "name": "Krasnaya",
+    "presetName": "Krasnaya",
+    "wardrobeName": "Krasnaya"
   },
   "1201": {
-    "name": "Faca"
+    "name": "Faca",
+    "presetName": "Knife"
   },
   "1202": {
-    "name": "Faca"
+    "name": "Faca",
+    "presetName": "Knife",
+    "wardrobeName": "Knife"
   },
   "1207": {
-    "name": "Main Gauche"
+    "name": "Main Gauche",
+    "presetName": "Main Gauche",
+    "wardrobeName": "Main Gauche"
   },
   "1208": {
-    "name": "Main Gauche"
+    "name": "Main Gauche",
+    "presetName": "Main Gauche",
+    "wardrobeName": "Main Gauche"
   },
   "1209": {
-    "name": "Main Gauche"
+    "name": "Main Gauche",
+    "presetName": "Main Gauche"
   },
   "1210": {
-    "name": "Faca Escocesa"
+    "name": "Faca Escocesa",
+    "presetName": "Dirk"
   },
   "1213": {
-    "name": "Adaga"
+    "name": "Adaga",
+    "presetName": "Dagger"
   },
   "1214": {
-    "name": "Adaga"
+    "name": "Adaga",
+    "presetName": "Dagger",
+    "wardrobeName": "Dagger"
   },
   "1216": {
-    "name": "Stiletto"
+    "name": "Stiletto",
+    "presetName": "Stiletto",
+    "wardrobeName": "Stiletto"
   },
   "1217": {
-    "name": "Stiletto"
+    "name": "Stiletto",
+    "presetName": "Stiletto"
   },
   "1218": {
-    "name": "Stiletto"
+    "name": "Stiletto",
+    "presetName": "Stiletto",
+    "wardrobeName": "Stiletto"
   },
   "1219": {
-    "name": "Gladius"
+    "name": "Gladius",
+    "presetName": "Gladius",
+    "wardrobeName": "Gladius"
   },
   "1220": {
-    "name": "Gladius"
+    "name": "Gladius",
+    "presetName": "Gladius",
+    "wardrobeName": "Gladius"
   },
   "1221": {
-    "name": "Gladius"
+    "name": "Gladius",
+    "presetName": "Gladius",
+    "wardrobeName": "Gladius"
   },
   "1222": {
-    "name": "Damascus"
+    "name": "Damascus",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+4% de crítico"
+    },
+    "presetName": "Damascus"
   },
   "1228": {
-    "name": "Faca de Combate"
+    "name": "Faca de Combate",
+    "presetName": "Combat Knife",
+    "wardrobeName": "Combat Knife"
   },
   "1234": {
-    "name": "Walgwanggum"
+    "name": "Walgwanggum",
+    "presetName": "Moonlight Sword",
+    "wardrobeName": "Moonlight Sword"
   },
   "1250": {
-    "name": "Jur"
+    "name": "Jur",
+    "effect": {
+      "1": "+7% de dano",
+      "2": "+5% de crítico"
+    },
+    "presetName": "Jur"
   },
   "1252": {
-    "name": "EQUIPMENT_CATALOG.1252.name\u0004Katar"
+    "name": "EQUIPMENT_CATALOG.1252.name\u0004Katar",
+    "displayName": "Katar",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+4% de crítico"
+    },
+    "presetName": "Katar"
   },
   "1253": {
-    "name": "EQUIPMENT_CATALOG.1253.name\u0004Katar"
+    "name": "EQUIPMENT_CATALOG.1253.name\u0004Katar",
+    "displayName": "Katar",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+6% de crítico"
+    },
+    "presetName": "Katar"
   },
   "1254": {
-    "name": "Jamadhar"
+    "name": "Jamadhar",
+    "effect": {
+      "1": "+10% de dano",
+      "2": "+3% de conjuração dupla"
+    },
+    "presetName": "Jamadhar"
   },
   "1256": {
-    "name": "Katar Gélida"
+    "name": "Katar Gélida",
+    "effect": {
+      "1": "+10% de dano",
+      "2": "+4 de Aceleração"
+    },
+    "presetName": "Katar of Cold Icicle"
   },
   "1258": {
-    "name": "Katar da Chama Impetuosa"
+    "name": "Katar da Chama Impetuosa",
+    "presetName": "Katar of Raging Blaze",
+    "wardrobeName": "Katar of Raging Blaze"
   },
   "1261": {
-    "name": "Infiltrador"
+    "name": "Infiltrador",
+    "effect": {
+      "1": "+12% de dano",
+      "2": "+5% de conjuração dupla"
+    },
+    "presetName": "Infiltrator"
   },
   "1262": {
-    "name": "Unha de Loki"
+    "name": "Unha de Loki",
+    "effect": {
+      "1": "+15% de dano",
+      "2": "+6% de crítico"
+    },
+    "presetName": "Loki's Nail"
   },
   "1265": {
-    "name": "Rugido Sangrento"
+    "name": "Rugido Sangrento",
+    "effect": {
+      "1": "+16% de dano",
+      "2": "+5% de crítico"
+    },
+    "presetName": "Bloody Roar"
   },
   "1277": {
-    "name": "Katar da Chama Impetuosa"
+    "name": "Katar da Chama Impetuosa",
+    "presetName": "Katar of Raging Blaze",
+    "wardrobeName": "Katar of Raging Blaze"
   },
   "1301": {
-    "name": "Machado"
+    "name": "Machado",
+    "presetName": "Axe"
   },
   "1302": {
-    "name": "Machado"
+    "name": "Machado",
+    "presetName": "Axe",
+    "wardrobeName": "Axe"
   },
   "1304": {
-    "name": "Machado dos Orcs"
+    "name": "Machado dos Orcs",
+    "presetName": "Orcish Axe"
   },
   "1309": {
-    "name": "Machado dos Orcs"
+    "name": "Machado dos Orcs",
+    "presetName": "Orcish Axe"
   },
   "1351": {
-    "name": "Machado de Batalha"
+    "name": "Machado de Batalha",
+    "presetName": "Battle Axe",
+    "wardrobeName": "Battle Axe"
   },
   "1352": {
-    "name": "Machado de Batalha"
+    "name": "Machado de Batalha",
+    "presetName": "Battle Axe"
   },
   "1355": {
-    "name": "Marreta"
+    "name": "Marreta",
+    "presetName": "Hammer",
+    "wardrobeName": "Hammer"
   },
   "1370": {
-    "name": "Machado do Apocalipse"
+    "name": "Machado do Apocalipse",
+    "effect": {
+      "1": "+16% de dano",
+      "2": "-4% de velocidade de movimento"
+    },
+    "presetName": "Doom Slayer"
   },
   "1377": {
-    "name": "Fúria do Furacão"
+    "name": "Fúria do Furacão",
+    "presetName": "Hurricane Fúria Interior",
+    "wardrobeName": "Hurricane Fúria Interior"
   },
   "1402": {
-    "name": "Azagaia"
+    "name": "Azagaia",
+    "presetName": "Javelin",
+    "wardrobeName": "Javelin"
   },
   "1405": {
-    "name": "Ranseur"
+    "name": "Ranseur",
+    "presetName": "Spear",
+    "wardrobeName": "Spear"
   },
   "1407": {
-    "name": "Pique"
+    "name": "Pique",
+    "presetName": "Pike",
+    "wardrobeName": "Pike"
   },
   "1408": {
-    "name": "Pique"
+    "name": "Pique",
+    "presetName": "Pike",
+    "wardrobeName": "Pike"
   },
   "1409": {
-    "name": "Pique"
+    "name": "Pique",
+    "presetName": "Pike"
   },
   "1413": {
-    "name": "Gungnir"
+    "name": "Gungnir",
+    "presetName": "Gungnir"
   },
   "1416": {
-    "name": "Tjungkuletti"
+    "name": "Tjungkuletti",
+    "presetName": "Tjungkuletti",
+    "wardrobeName": "Tjungkuletti"
   },
   "1452": {
-    "name": "Guisarme"
+    "name": "Guisarme",
+    "presetName": "Guisarme",
+    "wardrobeName": "Guisarme"
   },
   "1460": {
-    "name": "Tridente"
+    "name": "Tridente",
+    "presetName": "Trident",
+    "wardrobeName": "Trident"
   },
   "1461": {
-    "name": "Tridente"
+    "name": "Tridente",
+    "presetName": "Trident"
   },
   "1466": {
-    "name": "Foice"
+    "name": "Foice",
+    "effect": {
+      "1": "+16% de dano",
+      "2": "+10% de área"
+    },
+    "presetName": "Crescent Scythe"
   },
   "1477": {
-    "name": "Lança Espectral"
+    "name": "Lança Espectral",
+    "presetName": "Spectral Spear",
+    "wardrobeName": "Spectral Spear"
   },
   "1479": {
-    "name": "Lança Espectral"
+    "name": "Lança Espectral",
+    "presetName": "Spectral Spear",
+    "wardrobeName": "Spectral Spear"
   },
   "1501": {
-    "name": "Clava"
+    "name": "Clava",
+    "presetName": "Club"
   },
   "1502": {
-    "name": "Clava"
+    "name": "Clava",
+    "presetName": "Club",
+    "wardrobeName": "Club"
   },
   "1504": {
-    "name": "Maça"
+    "name": "Maça",
+    "effect": {
+      "1": "+6% de dano",
+      "2": "+2% de chance de atordoar ao acertar"
+    },
+    "presetName": "Mace"
   },
   "1505": {
-    "name": "Maça"
+    "name": "Maça",
+    "presetName": "Mace",
+    "wardrobeName": "Mace"
   },
   "1506": {
-    "name": "Maça"
+    "name": "Maça",
+    "presetName": "Mace"
   },
   "1508": {
-    "name": "Esmagador"
+    "name": "Esmagador",
+    "presetName": "Smasher",
+    "wardrobeName": "Smasher"
   },
   "1511": {
-    "name": "Mangual"
+    "name": "Mangual",
+    "presetName": "Flail"
   },
   "1513": {
-    "name": "Maça de Guerra"
+    "name": "Maça de Guerra",
+    "presetName": "Morning Star",
+    "wardrobeName": "Morning Star"
   },
   "1517": {
-    "name": "Maça Espada"
+    "name": "Maça Espada",
+    "presetName": "Sword Mace",
+    "wardrobeName": "Sword Mace"
   },
   "1518": {
-    "name": "Maça Espada"
+    "name": "Maça Espada",
+    "presetName": "Sword Mace",
+    "wardrobeName": "Sword Mace"
   },
   "1519": {
-    "name": "Mangual Pesado"
+    "name": "Mangual Pesado",
+    "effect": {
+      "1": "+7% de dano",
+      "2": "+3% de chance de atordoar ao acertar"
+    },
+    "presetName": "Chain"
   },
   "1524": {
-    "name": "Maça de Ouro"
+    "name": "Maça de Ouro",
+    "presetName": "Golden Mace",
+    "wardrobeName": "Golden Mace"
   },
   "1525": {
-    "name": "Maça Longa"
+    "name": "Maça Longa",
+    "presetName": "Long Mace",
+    "wardrobeName": "Long Mace"
   },
   "1528": {
-    "name": "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross"
+    "name": "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross",
+    "displayName": "Grande Cruz",
+    "effect": {
+      "1": "+10% de dano",
+      "2": "+12% de dano contra chefes e mortos-vivos"
+    },
+    "presetName": "Crux Magnum"
   },
   "1530": {
-    "name": "Mjolnir"
+    "name": "Mjolnir",
+    "presetName": "Mjolnir"
   },
   "1550": {
-    "name": "Livro"
+    "name": "Livro",
+    "effect": {
+      "1": "+6% de dano",
+      "2": "+4 de Aceleração"
+    },
+    "presetName": "Book"
   },
   "1553": {
-    "name": "Livro das Ondas"
+    "name": "Livro das Ondas",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+5 de velocidade de conjuração"
+    },
+    "presetName": "Book of Billows"
   },
   "1555": {
-    "name": "Livro do Sol Ardente"
+    "name": "Livro do Sol Ardente",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+6% de área"
+    },
+    "presetName": "Book of Blazing Sun"
   },
   "1557": {
-    "name": "Livro do Apocalipse"
+    "name": "Livro do Apocalipse",
+    "effect": {
+      "1": "+14% de dano",
+      "2": "+5 de Aceleração"
+    },
+    "presetName": "Book of Apocalypse"
   },
   "1558": {
-    "name": "Diário de Menina"
+    "name": "Diário de Menina",
+    "effect": {
+      "1": "+10% de dano",
+      "2": "+0,6 HP/s"
+    },
+    "presetName": "Girl's Diary"
   },
   "1601": {
-    "name": "Bastão"
+    "name": "Bastão",
+    "presetName": "Rod"
   },
   "1602": {
-    "name": "Bastão"
+    "name": "Bastão",
+    "presetName": "Rod",
+    "wardrobeName": "Rod"
   },
   "1604": {
-    "name": "Vareta"
+    "name": "Vareta",
+    "presetName": "Wand",
+    "wardrobeName": "Wand"
   },
   "1607": {
-    "name": "Cajado"
+    "name": "Cajado",
+    "presetName": "Staff",
+    "wardrobeName": "Staff"
   },
   "1610": {
-    "name": "Cetro"
+    "name": "Cetro",
+    "presetName": "Arc Wand",
+    "wardrobeName": "Arc Wand"
   },
   "1612": {
-    "name": "Cetro"
+    "name": "Cetro",
+    "presetName": "Arc Wand",
+    "wardrobeName": "Arc Wand"
   },
   "1613": {
-    "name": "Cajado do Poder"
+    "name": "Cajado do Poder",
+    "presetName": "Mighty Staff",
+    "wardrobeName": "Mighty Staff"
   },
   "1648": {
-    "name": "Cajado do Maestro"
+    "name": "Cajado do Maestro",
+    "presetName": "Staff of Bordeaux",
+    "wardrobeName": "Staff of Bordeaux"
   },
   "1663": {
-    "name": "Cajado do Maestro"
+    "name": "Cajado do Maestro",
+    "presetName": "Staff of Bordeaux",
+    "wardrobeName": "Staff of Bordeaux"
   },
   "1701": {
-    "name": "Arco"
+    "name": "Arco",
+    "presetName": "Bow"
   },
   "1702": {
-    "name": "Arco"
+    "name": "Arco",
+    "presetName": "Bow",
+    "wardrobeName": "Bow"
   },
   "1704": {
-    "name": "Arco Composto"
+    "name": "Arco Composto",
+    "presetName": "Composite Bow",
+    "wardrobeName": "Composite Bow"
   },
   "1707": {
-    "name": "Arco Grande"
+    "name": "Arco Grande",
+    "presetName": "Great Bow",
+    "wardrobeName": "Great Bow"
   },
   "1708": {
-    "name": "Arco Grande"
+    "name": "Arco Grande",
+    "presetName": "Great Bow",
+    "wardrobeName": "Great Bow"
   },
   "1710": {
-    "name": "Besta"
+    "name": "Besta",
+    "presetName": "Cross Bow",
+    "wardrobeName": "Cross Bow"
   },
   "1711": {
-    "name": "Besta"
+    "name": "Besta",
+    "presetName": "Cross Bow",
+    "wardrobeName": "Cross Bow"
   },
   "1718": {
-    "name": "Arco de Caça"
+    "name": "Arco de Caça",
+    "presetName": "Hunter Bow",
+    "wardrobeName": "Hunter Bow"
   },
   "1722": {
-    "name": "Balista"
+    "name": "Balista",
+    "effect": {
+      "1": "+14% de dano",
+      "2": "+1 projétil"
+    },
+    "presetName": "Ballista"
   },
   "1724": {
-    "name": "Asa de Dragão"
+    "name": "Asa de Dragão",
+    "presetName": "Dragon Wing",
+    "wardrobeName": "Dragon Wing"
   },
   "1734": {
-    "name": "Arco de Orc"
+    "name": "Arco de Orc",
+    "effect": {
+      "1": "+12% de dano",
+      "2": "+4% de crítico"
+    },
+    "presetName": "Orc Archer Bow"
   },
   "1801": {
-    "name": "Waghnak"
+    "name": "Waghnak",
+    "effect": {
+      "1": "+7% de dano",
+      "2": "+3% de crítico"
+    },
+    "presetName": "Waghnak"
   },
   "1803": {
-    "name": "Soqueira"
+    "name": "Soqueira",
+    "effect": {
+      "1": "+7% de dano",
+      "2": "+3 de Aceleração"
+    },
+    "presetName": "Knuckle Dusters"
   },
   "1805": {
-    "name": "Soco Inglês"
+    "name": "Soco Inglês",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+3% de crítico"
+    },
+    "presetName": "Studded Knuckles"
   },
   "1806": {
-    "name": "Soco Inglês"
+    "name": "Soco Inglês",
+    "presetName": "Studded Knuckles"
   },
   "1809": {
-    "name": "Garra"
+    "name": "Garra",
+    "effect": {
+      "1": "+10% de dano",
+      "2": "+3% de conjuração dupla"
+    },
+    "presetName": "Claw"
   },
   "1812": {
-    "name": "Dedos Afiados"
+    "name": "Dedos Afiados",
+    "effect": {
+      "1": "+13% de dano",
+      "2": "+8% de dano contra chefes e mortos-vivos"
+    },
+    "presetName": "Finger"
   },
   "1813": {
-    "name": "Punho do Kaiser"
+    "name": "Punho do Kaiser",
+    "effect": {
+      "1": "+16% de dano",
+      "2": "+10% de dano com HP baixo"
+    },
+    "presetName": "Kaiser Knuckle"
   },
   "1901": {
-    "name": "Violino"
+    "name": "Violino",
+    "effect": {
+      "1": "+6% de dano",
+      "2": "+4 de Aceleração"
+    },
+    "presetName": "Violin"
   },
   "1905": {
-    "name": "Alaúde"
+    "name": "Alaúde",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+5% de área"
+    },
+    "presetName": "Lute"
   },
   "1909": {
-    "name": "Harpa"
+    "name": "Harpa",
+    "effect": {
+      "1": "+10% de dano",
+      "2": "+5 de Aceleração"
+    },
+    "presetName": "Harp"
   },
   "1913": {
-    "name": "Guitarra Elétrica"
+    "name": "Guitarra Elétrica",
+    "effect": {
+      "1": "+14% de dano",
+      "2": "+4% de crítico"
+    },
+    "presetName": "Electric Guitar"
   },
   "1950": {
-    "name": "Cordel"
+    "name": "Cordel",
+    "effect": {
+      "1": "+6% de dano",
+      "2": "+3% de velocidade de movimento"
+    },
+    "presetName": "Rope"
   },
   "1954": {
-    "name": "Açoite"
+    "name": "Açoite",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+3% de crítico"
+    },
+    "presetName": "Wire Whip"
   },
   "1958": {
-    "name": "Chibata"
+    "name": "Chibata",
+    "effect": {
+      "1": "+10% de dano",
+      "2": "+5% de área"
+    },
+    "presetName": "Tail Whip"
   },
   "1964": {
-    "name": "Chemeti"
+    "name": "Chemeti",
+    "effect": {
+      "1": "+14% de dano",
+      "2": "+5 de Aceleração"
+    },
+    "presetName": "Chemeti Whip"
   },
   "2101": {
-    "name": "Vembrassa"
+    "name": "Vembrassa",
+    "presetName": "Guard"
   },
   "2102": {
-    "name": "Vembrassa"
+    "name": "Vembrassa",
+    "presetName": "Guard",
+    "wardrobeName": "Guard"
   },
   "2103": {
-    "name": "Broquel"
+    "name": "Broquel",
+    "presetName": "Buckler",
+    "wardrobeName": "Buckler"
   },
   "2104": {
-    "name": "Broquel"
+    "name": "Broquel",
+    "presetName": "Buckler",
+    "wardrobeName": "Buckler"
   },
   "2107": {
-    "name": "Escudo Espelhado"
+    "name": "Escudo Espelhado",
+    "presetName": "Mirror Shield",
+    "wardrobeName": "Mirror Shield"
   },
   "2108": {
-    "name": "Escudo Espelhado"
+    "name": "Escudo Espelhado",
+    "presetName": "Mirror Shield",
+    "wardrobeName": "Mirror Shield"
   },
   "2110": {
-    "name": "Arauto Divino"
+    "name": "Arauto Divino",
+    "presetName": "Holy Guard",
+    "wardrobeName": "Holy Guard"
   },
   "2114": {
-    "name": "Broquel de Pedra"
+    "name": "Broquel de Pedra",
+    "presetName": "Stone Buckler",
+    "wardrobeName": "Stone Buckler"
   },
   "2115": {
-    "name": "Escudo da Valquíria"
+    "name": "Escudo da Valquíria",
+    "effect": {
+      "1": "+2 de armadura",
+      "2": "-4% de dano recebido"
+    },
+    "presetName": "Valkyrie Shield"
   },
   "2116": {
-    "name": "Guardião Angelical"
+    "name": "Guardião Angelical",
+    "presetName": "Angelic Guard",
+    "wardrobeName": "Angelic Guard"
   },
   "2124": {
-    "name": "Escudo Farpado"
+    "name": "Escudo Farpado",
+    "presetName": "Thorny Buckler",
+    "wardrobeName": "Thorny Buckler"
   },
   "2201": {
-    "name": "Óculos Escuros"
+    "name": "Óculos Escuros",
+    "presetName": "Sunglasses",
+    "wardrobeName": "Sunglasses"
   },
   "2205": {
-    "name": "Óculos de Mergulho"
+    "name": "Óculos de Mergulho",
+    "presetName": "Diver Goggles",
+    "wardrobeName": "Diver Goggles"
   },
   "2207": {
-    "name": "Florzinha"
+    "name": "Florzinha",
+    "presetName": "Fancy Flower",
+    "wardrobeName": "Fancy Flower"
   },
   "2209": {
-    "name": "Laço"
+    "name": "Laço",
+    "presetName": "Ribbon",
+    "wardrobeName": "Ribbon"
   },
   "2211": {
-    "name": "Bandana"
+    "name": "Bandana",
+    "presetName": "Bandana",
+    "wardrobeName": "Bandana"
   },
   "2212": {
-    "name": "Tapa-Olho"
+    "name": "Tapa-Olho",
+    "presetName": "Eye Patch",
+    "wardrobeName": "Eye Patch"
   },
   "2213": {
-    "name": "Orelha de Gato"
+    "name": "Orelha de Gato",
+    "presetName": "Kitty Band",
+    "wardrobeName": "Kitty Band"
   },
   "2214": {
-    "name": "Orelha de Coelho"
+    "name": "Orelha de Coelho",
+    "presetName": "Bunny Band",
+    "wardrobeName": "Bunny Band"
   },
   "2220": {
-    "name": "Chapéu"
+    "name": "Chapéu",
+    "presetName": "Hat",
+    "wardrobeName": "Hat"
   },
   "2221": {
-    "name": "Chapéu"
+    "name": "Chapéu",
+    "presetName": "Hat",
+    "wardrobeName": "Hat"
   },
   "2226": {
-    "name": "Barrete"
+    "name": "Barrete",
+    "presetName": "Cap",
+    "wardrobeName": "Cap"
   },
   "2227": {
-    "name": "Barrete"
+    "name": "Barrete",
+    "presetName": "Cap"
   },
   "2234": {
-    "name": "Diadema"
+    "name": "Diadema",
+    "effect": {
+      "1": "+4 de Aceleração",
+      "2": "+2% de crítico"
+    },
+    "presetName": "Tiara"
   },
   "2235": {
-    "name": "Coroa"
+    "name": "Coroa",
+    "presetName": "Crown",
+    "wardrobeName": "Crown"
   },
   "2244": {
-    "name": "Laço Grande"
+    "name": "Laço Grande",
+    "presetName": "Big Ribbon",
+    "wardrobeName": "Big Ribbon"
   },
   "2245": {
-    "name": "Chapéu Charmoso"
+    "name": "Chapéu Charmoso",
+    "presetName": "Sweet Gent",
+    "wardrobeName": "Sweet Gent"
   },
   "2246": {
-    "name": "Peça Dourada"
+    "name": "Peça Dourada",
+    "presetName": "Golden Gear",
+    "wardrobeName": "Golden Gear"
   },
   "2247": {
-    "name": "Chapéu Romântico"
+    "name": "Chapéu Romântico",
+    "presetName": "Romantic Gent",
+    "wardrobeName": "Romantic Gent"
   },
   "2248": {
-    "name": "Chapéu do Velho Oeste"
+    "name": "Chapéu do Velho Oeste",
+    "presetName": "Western Grace",
+    "wardrobeName": "Western Grace"
   },
   "2250": {
-    "name": "Laço Meigo"
+    "name": "Laço Meigo",
+    "presetName": "Cute Ribbon",
+    "wardrobeName": "Cute Ribbon"
   },
   "2251": {
-    "name": "Chapéu de Monge"
+    "name": "Chapéu de Monge",
+    "presetName": "Monk Hat",
+    "wardrobeName": "Monk Hat"
   },
   "2252": {
-    "name": "Chapéu de Bathory"
+    "name": "Chapéu de Bathory",
+    "presetName": "Wizard Hat",
+    "wardrobeName": "Wizard Hat"
   },
   "2253": {
-    "name": "Girassol"
+    "name": "Girassol",
+    "presetName": "Sunflower",
+    "wardrobeName": "Sunflower"
   },
   "2254": {
-    "name": "Asas de Anjo"
+    "name": "Asas de Anjo",
+    "presetName": "Angel Wings",
+    "wardrobeName": "Angel Wings"
   },
   "2255": {
-    "name": "Asas de Demônio"
+    "name": "Asas de Demônio",
+    "presetName": "Evil Wings",
+    "wardrobeName": "Evil Wings"
   },
   "2256": {
-    "name": "Chifres Majestosos"
+    "name": "Chifres Majestosos",
+    "effect": {
+      "1": "+10% de dano",
+      "2": "+8% de dano contra chefes e mortos-vivos"
+    },
+    "presetName": "Majestic Goat"
   },
   "2257": {
-    "name": "Chifre de Unicórnio"
+    "name": "Chifre de Unicórnio",
+    "presetName": "Unicorn Horn",
+    "wardrobeName": "Unicorn Horn"
   },
   "2260": {
-    "name": "Pince-Nez"
+    "name": "Pince-Nez",
+    "presetName": "Mini Glasses",
+    "wardrobeName": "Mini Glasses"
   },
   "2262": {
-    "name": "Nariz de Palhaço"
+    "name": "Nariz de Palhaço",
+    "presetName": "Clown Nose",
+    "wardrobeName": "Clown Nose"
   },
   "2263": {
-    "name": "Máscara do Zorro"
+    "name": "Máscara do Zorro",
+    "presetName": "Zorro Mask",
+    "wardrobeName": "Zorro Mask"
   },
   "2264": {
-    "name": "Chapéu de Munak"
+    "name": "Chapéu de Munak",
+    "presetName": "Munak Hat",
+    "wardrobeName": "Munak Hat"
   },
   "2265": {
-    "name": "Gangster Mask"
+    "name": "Gangster Mask",
+    "presetName": "Gangster Mask",
+    "wardrobeName": "Gangster Mask"
   },
   "2268": {
-    "name": "Cachimbo"
+    "name": "Cachimbo",
+    "presetName": "Pipe",
+    "wardrobeName": "Pipe"
   },
   "2272": {
-    "name": "Placa de PARE"
+    "name": "Placa de PARE",
+    "presetName": "Stop Post",
+    "wardrobeName": "Stop Post"
   },
   "2274": {
-    "name": "Faixa de Fantasma"
+    "name": "Faixa de Fantasma",
+    "presetName": "Ghost Bandana",
+    "wardrobeName": "Ghost Bandana"
   },
   "2275": {
-    "name": "Bandana Vermelha"
+    "name": "Bandana Vermelha",
+    "presetName": "Red Bandana",
+    "wardrobeName": "Red Bandana"
   },
   "2276": {
-    "name": "Eagle Eyes"
+    "name": "Eagle Eyes",
+    "presetName": "Eagle Eyes",
+    "wardrobeName": "Eagle Eyes"
   },
   "2277": {
-    "name": "Chapéu de Enfermeira"
+    "name": "Chapéu de Enfermeira",
+    "presetName": "Nurse Cap",
+    "wardrobeName": "Nurse Cap"
   },
   "2280": {
-    "name": "Chapéu Chinês"
+    "name": "Chapéu Chinês",
+    "presetName": "Sakkat",
+    "wardrobeName": "Sakkat"
   },
   "2282": {
-    "name": "Auréola"
+    "name": "Auréola",
+    "presetName": "Halo",
+    "wardrobeName": "Halo"
   },
   "2285": {
-    "name": "Maçã de Guilherme Tell"
+    "name": "Maçã de Guilherme Tell",
+    "presetName": "Apple of Arqueiro",
+    "wardrobeName": "Apple of Arqueiro"
   },
   "2286": {
-    "name": "Orelhas de Elfo"
+    "name": "Orelhas de Elfo",
+    "presetName": "Elven Ears",
+    "wardrobeName": "Elven Ears"
   },
   "2287": {
-    "name": "Bandana Pirata"
+    "name": "Bandana Pirata",
+    "presetName": "Pirate Bandana",
+    "wardrobeName": "Pirate Bandana"
   },
   "2288": {
-    "name": "Máscara Assustadora"
+    "name": "Máscara Assustadora",
+    "presetName": "Mr. Scream",
+    "wardrobeName": "Mr. Scream"
   },
   "2289": {
-    "name": "Chapéu Fedorento"
+    "name": "Chapéu Fedorento",
+    "presetName": "Poo Poo Hat",
+    "wardrobeName": "Poo Poo Hat"
   },
   "2291": {
-    "name": "Disfarce"
+    "name": "Disfarce",
+    "presetName": "Butterfly Mask",
+    "wardrobeName": "Butterfly Mask"
   },
   "2292": {
-    "name": "Máscara de Solda"
+    "name": "Máscara de Solda",
+    "presetName": "Welding Mask",
+    "wardrobeName": "Welding Mask"
   },
   "2296": {
-    "name": "Binóculos"
+    "name": "Binóculos",
+    "presetName": "Binoculars",
+    "wardrobeName": "Binoculars"
   },
   "2297": {
-    "name": "Máscara de Goblin"
+    "name": "Máscara de Goblin",
+    "presetName": "Goblin Mask",
+    "wardrobeName": "Goblin Mask"
   },
   "2298": {
-    "name": "Antenas Verdes"
+    "name": "Antenas Verdes",
+    "presetName": "Green Feeler",
+    "wardrobeName": "Green Feeler"
   },
   "2299": {
-    "name": "Capacete de Orc"
+    "name": "Capacete de Orc",
+    "effect": {
+      "1": "+2 de armadura",
+      "2": "+30 de HP máximo"
+    },
+    "presetName": "Orc Helm"
   },
   "2301": {
-    "name": "Camisa de Algodão"
+    "name": "Camisa de Algodão",
+    "presetName": "Cotton Shirt"
   },
   "2302": {
-    "name": "Camisa de Algodão"
+    "name": "Camisa de Algodão",
+    "presetName": "Cotton Shirt"
   },
   "2303": {
-    "name": "Gibão"
+    "name": "Gibão",
+    "presetName": "Jacket"
   },
   "2304": {
-    "name": "Gibão"
+    "name": "Gibão",
+    "presetName": "Jacket"
   },
   "2305": {
-    "name": "Túnica"
+    "name": "Túnica",
+    "presetName": "Adventurer's Suit"
   },
   "2306": {
-    "name": "Túnica"
+    "name": "Túnica",
+    "presetName": "Adventurer's Suit"
   },
   "2307": {
-    "name": "Capote"
+    "name": "Capote",
+    "presetName": "Mantle"
   },
   "2308": {
-    "name": "Capote"
+    "name": "Capote",
+    "presetName": "Mantle"
   },
   "2311": {
-    "name": "Casaco de Pele"
+    "name": "Casaco de Pele",
+    "effect": {
+      "1": "+60 de HP máximo",
+      "2": "-4% de dano recebido"
+    },
+    "presetName": "Mink Coat"
   },
   "2314": {
-    "name": "Cota de Malha"
+    "name": "Cota de Malha",
+    "presetName": "Chain Mail"
   },
   "2316": {
-    "name": "Armadura Metálica"
+    "name": "Armadura Metálica",
+    "presetName": "Full Plate"
   },
   "2320": {
-    "name": "Paletó"
+    "name": "Paletó",
+    "presetName": "Formal Suit"
   },
   "2321": {
-    "name": "Manto de Seda"
+    "name": "Manto de Seda",
+    "presetName": "Silk Robe"
   },
   "2322": {
-    "name": "Manto de Seda"
+    "name": "Manto de Seda",
+    "presetName": "Silk Robe"
   },
   "2323": {
-    "name": "Escapulário"
+    "name": "Escapulário",
+    "presetName": "Scapulare"
   },
   "2324": {
-    "name": "Escapulário"
+    "name": "Escapulário",
+    "presetName": "Scapulare"
   },
   "2328": {
-    "name": "Armadura de Madeira"
+    "name": "Armadura de Madeira",
+    "presetName": "Wooden Mail"
   },
   "2329": {
-    "name": "Armadura de Madeira"
+    "name": "Armadura de Madeira",
+    "presetName": "Wooden Mail"
   },
   "2330": {
-    "name": "Malha"
+    "name": "Malha",
+    "presetName": "Tights"
   },
   "2333": {
-    "name": "Manto Prateado"
+    "name": "Manto Prateado",
+    "presetName": "Silver Robe"
   },
   "2335": {
-    "name": "Traje de Gatuno"
+    "name": "Traje de Gatuno",
+    "presetName": "Thief Clothes"
   },
   "2336": {
-    "name": "Traje de Gatuno"
+    "name": "Traje de Gatuno",
+    "presetName": "Thief Clothes"
   },
   "2337": {
-    "name": "Indumentária Ninja"
+    "name": "Indumentária Ninja",
+    "presetName": "Ninja Suit"
   },
   "2353": {
-    "name": "Bênção de Odin"
+    "name": "Bênção de Odin",
+    "effect": {
+      "1": "+50 de HP máximo",
+      "2": "+0,6 HP/s",
+      "3": "+1 de armadura"
+    },
+    "presetName": "Odin's Bênção"
   },
   "2355": {
-    "name": "Proteção Angelical"
+    "name": "Proteção Angelical",
+    "presetName": "Angelic Protection"
   },
   "2357": {
-    "name": "Armadura das Valquírias"
+    "name": "Armadura das Valquírias",
+    "presetName": "Valkyrie Armor"
   },
   "2359": {
-    "name": "Indumentária Ninja"
+    "name": "Indumentária Ninja",
+    "presetName": "Ninja Suit"
   },
   "2367": {
-    "name": "Traje de Atirador"
+    "name": "Traje de Atirador",
+    "effect": {
+      "1": "+5% de crítico",
+      "2": "+3% de dano"
+    },
+    "presetName": "Sniping Suit"
   },
   "2399": {
-    "name": "Colete de Dragão"
+    "name": "Colete de Dragão",
+    "presetName": "Dragon Vest"
   },
   "2402": {
-    "name": "Sandálias"
+    "name": "Sandálias",
+    "presetName": "Sandals"
   },
   "2403": {
-    "name": "Sapatos"
+    "name": "Sapatos",
+    "presetName": "Shoes"
   },
   "2404": {
-    "name": "Sapatos"
+    "name": "Sapatos",
+    "presetName": "Shoes"
   },
   "2405": {
-    "name": "Botas"
+    "name": "Botas",
+    "presetName": "Boots"
   },
   "2406": {
-    "name": "Botas"
+    "name": "Botas",
+    "presetName": "Boots"
   },
   "2410": {
-    "name": "Sleipnir"
+    "name": "Sleipnir",
+    "presetName": "Sleipnir"
   },
   "2411": {
-    "name": "Grevas"
+    "name": "Grevas",
+    "presetName": "Greaves"
   },
   "2418": {
-    "name": "Botas de Vidar"
+    "name": "Botas de Vidar",
+    "effect": {
+      "1": "+70 de HP máximo",
+      "2": "+3% de velocidade de movimento"
+    },
+    "presetName": "Vidar's Boots"
   },
   "2419": {
-    "name": "Grevas de Goibne"
+    "name": "Grevas de Goibne",
+    "effect": {
+      "1": "+2 de armadura",
+      "2": "+5% de velocidade de movimento"
+    },
+    "presetName": "Goibne's Greaves"
   },
   "2420": {
-    "name": "Reencarnação do Anjo"
+    "name": "Reencarnação do Anjo",
+    "presetName": "Angel's Reincarnation"
   },
   "2424": {
-    "name": "Sapatos da Maré"
+    "name": "Sapatos da Maré",
+    "presetName": "Tidal Shoes"
   },
   "2502": {
-    "name": "Capuz"
+    "name": "Capuz",
+    "presetName": "Hood"
   },
   "2503": {
-    "name": "Sobrepeliz"
+    "name": "Sobrepeliz",
+    "presetName": "Muffler"
   },
   "2504": {
-    "name": "Sobrepeliz"
+    "name": "Sobrepeliz",
+    "presetName": "Muffler"
   },
   "2505": {
-    "name": "Manteau"
+    "name": "Manteau",
+    "presetName": "Manteau"
   },
   "2506": {
-    "name": "Manteau"
+    "name": "Manteau",
+    "presetName": "Manteau"
   },
   "2507": {
-    "name": "Capa do Marquês"
+    "name": "Capa do Marquês",
+    "effect": {
+      "1": "+6% de dano",
+      "2": "+2% de crítico"
+    },
+    "presetName": "Cape of Ancient Lord"
   },
   "2509": {
-    "name": "Capa do Sobrevivente"
+    "name": "Capa do Sobrevivente",
+    "presetName": "Manteau of Survival"
   },
   "2511": {
-    "name": "Capa dos Mortos"
+    "name": "Capa dos Mortos",
+    "presetName": "Skeleton Manteau"
   },
   "2515": {
-    "name": "Asa de Águia"
+    "name": "Asa de Águia",
+    "effect": {
+      "1": "+5% de velocidade de movimento",
+      "2": "+3% de Esquiva"
+    },
+    "presetName": "Eagle Wing"
   },
   "2526": {
-    "name": "Casaco de Escamas de Dragão"
+    "name": "Casaco de Escamas de Dragão",
+    "presetName": "Coat of Dragon Scale"
   },
   "2527": {
-    "name": "Sopro do Dragão"
+    "name": "Sopro do Dragão",
+    "presetName": "Dragon Breath"
   },
   "2553": {
-    "name": "Capa de Dragão"
+    "name": "Capa de Dragão",
+    "presetName": "Dragon Manteau"
   },
   "2603": {
-    "name": "Colar"
+    "name": "Colar",
+    "presetName": "Necklace"
   },
   "2604": {
-    "name": "Luvas"
+    "name": "Luvas",
+    "presetName": "Glove"
   },
   "2605": {
-    "name": "Broche"
+    "name": "Broche",
+    "presetName": "Brooch"
   },
   "2607": {
-    "name": "Presilha"
+    "name": "Presilha",
+    "presetName": "Clip"
   },
   "2608": {
-    "name": "Rosário"
+    "name": "Rosário",
+    "presetName": "Rosary"
   },
   "2609": {
-    "name": "Anel de Caveira"
+    "name": "Anel de Caveira",
+    "presetName": "Skull Ring"
   },
   "2610": {
-    "name": "Anel de Ouro"
+    "name": "Anel de Ouro",
+    "presetName": "Gold Ring"
   },
   "2614": {
-    "name": "Olho de Dullahan"
+    "name": "Olho de Dullahan",
+    "effect": {
+      "1": "+40 de HP máximo",
+      "2": "+3% de crítico",
+      "3": "+4% de dano"
+    },
+    "presetName": "Eye of Dullahan"
   },
   "2615": {
-    "name": "Anel de Defesa"
+    "name": "Anel de Defesa",
+    "presetName": "Safety Ring"
   },
   "2616": {
-    "name": "Anel Certeiro"
+    "name": "Anel Certeiro",
+    "presetName": "Critical Ring"
   },
   "2617": {
-    "name": "Luva Sacra"
+    "name": "Luva Sacra",
+    "presetName": "Celebrant's Mitten"
   },
   "2619": {
-    "name": "Luva de Puxada"
+    "name": "Luva de Puxada",
+    "presetName": "Bow Thimble"
   },
   "2620": {
-    "name": "Anel dos Gatunos"
+    "name": "Anel dos Gatunos",
+    "presetName": "Rogue's Treasure"
   },
   "2623": {
-    "name": "Colar"
+    "name": "Colar",
+    "effect": {
+      "1": "+15% de dano de venenos, queimaduras e sangramentos"
+    },
+    "presetName": "Necklace"
   },
   "2625": {
-    "name": "Broche"
+    "name": "Broche",
+    "presetName": "Brooch"
   },
   "2626": {
-    "name": "Rosário"
+    "name": "Rosário",
+    "presetName": "Rosary"
   },
   "2627": {
-    "name": "Cinto"
+    "name": "Cinto",
+    "presetName": "Belt"
   },
   "2629": {
-    "name": "Megingjard"
+    "name": "Megingjard",
+    "presetName": "Megingjord"
   },
   "2630": {
-    "name": "Brisingamen"
+    "name": "Brisingamen",
+    "presetName": "Brisingamen"
   },
   "2666": {
-    "name": "Lanterna da Esperança"
+    "name": "Lanterna da Esperança",
+    "presetName": "Lantern of Hope"
   },
   "2678": {
-    "name": "Anel do Senhor das Chamas"
+    "name": "Anel do Senhor das Chamas",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+5% de área"
+    },
+    "presetName": "Ring of Flame Lord"
   },
   "2679": {
-    "name": "Anel da Ressonância"
+    "name": "Anel da Ressonância",
+    "effect": {
+      "1": "+50 de HP máximo",
+      "2": "+4 de Aceleração"
+    },
+    "presetName": "Ring of Resonance"
   },
   "2700": {
-    "name": "Selo de Seda Vermelha"
+    "name": "Selo de Seda Vermelha",
+    "presetName": "Red Silk Seal"
   },
   "2708": {
-    "name": "Artesanato Chinês"
+    "name": "Artesanato Chinês",
+    "presetName": "Chinese Handicraft"
   },
   "2715": {
-    "name": "Anel de Caveira"
+    "name": "Anel de Caveira",
+    "presetName": "Skull Ring"
   },
   "2986": {
-    "name": "Anel da Serpente"
+    "name": "Anel da Serpente",
+    "presetName": "Snake Ring"
   },
   "5008": {
-    "name": "Grinalda"
+    "name": "Grinalda",
+    "presetName": "Puppy Love",
+    "wardrobeName": "Puppy Love"
   },
   "5010": {
-    "name": "Tiara Indígena"
+    "name": "Tiara Indígena",
+    "presetName": "Indian Fillet",
+    "wardrobeName": "Indian Fillet"
   },
   "5012": {
-    "name": "Capelo"
+    "name": "Capelo",
+    "presetName": "Ph.D Hat",
+    "wardrobeName": "Ph.D Hat"
   },
   "5013": {
-    "name": "Chifre de Lord Kaho"
+    "name": "Chifre de Lord Kaho",
+    "effect": {
+      "1": "+10% de área",
+      "2": "+6% de dano"
+    },
+    "presetName": "Lord Kaho's Horn"
   },
   "5017": {
-    "name": "Elmo de Osso"
+    "name": "Elmo de Osso",
+    "presetName": "Bone Helm",
+    "wardrobeName": "Bone Helm"
   },
   "5019": {
-    "name": "Chapéu de Corsário"
+    "name": "Chapéu de Corsário",
+    "presetName": "Corsair",
+    "wardrobeName": "Corsair"
   },
   "5035": {
-    "name": "Chapéu de Poring"
+    "name": "Chapéu de Poring",
+    "presetName": "Poring Hat",
+    "wardrobeName": "Poring Hat"
   },
   "5038": {
-    "name": "Chapéu de Deviruchi"
+    "name": "Chapéu de Deviruchi",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+3% de crítico"
+    },
+    "presetName": "Deviruchi Hat"
   },
   "5046": {
-    "name": "Chapéu de Bongun"
+    "name": "Chapéu de Bongun",
+    "presetName": "Bongun Hat",
+    "wardrobeName": "Bongun Hat"
   },
   "5087": {
-    "name": "Máscara Impassível"
+    "name": "Máscara Impassível",
+    "presetName": "Poker Face",
+    "wardrobeName": "Poker Face"
   },
   "5088": {
-    "name": "Máscara Surpresa"
+    "name": "Máscara Surpresa",
+    "presetName": "Surprised Mask",
+    "wardrobeName": "Surprised Mask"
   },
   "5089": {
-    "name": "Máscara Irritada"
+    "name": "Máscara Irritada",
+    "presetName": "Annoyed Mask",
+    "wardrobeName": "Annoyed Mask"
   },
   "5090": {
-    "name": "Máscara do Líder Goblin"
+    "name": "Máscara do Líder Goblin",
+    "presetName": "Goblin Leader Mask",
+    "wardrobeName": "Goblin Leader Mask"
   },
   "5113": {
-    "name": "Rosnado Furioso"
+    "name": "Rosnado Furioso",
+    "presetName": "Angry Snarl",
+    "wardrobeName": "Angry Snarl"
   },
   "5167": {
-    "name": "Chapéu de Munak"
+    "name": "Chapéu de Munak",
+    "presetName": "Munak Hat"
   },
   "7619": {
     "description": "鐵匠已不再使用此礦石",
@@ -867,79 +1505,147 @@
     "name": "濃縮神之金屬"
   },
   "13001": {
-    "name": "Matadora de Dragão"
+    "name": "Matadora de Dragão",
+    "effect": {
+      "1": "+10% de dano",
+      "2": "+8% de dano contra chefes e mortos-vivos"
+    },
+    "presetName": "Dragon Killer"
   },
   "13006": {
-    "name": "Khukri"
+    "name": "Khukri",
+    "presetName": "Khukri"
   },
   "13007": {
-    "name": "Jitte"
+    "name": "Jitte",
+    "presetName": "Jitte"
   },
   "13011": {
-    "name": "EQUIPMENT_CATALOG.13011.name\u0004Asura"
+    "name": "EQUIPMENT_CATALOG.13011.name\u0004Asura",
+    "displayName": "Asura",
+    "presetName": "Asura",
+    "wardrobeName": "Asura"
   },
   "13030": {
-    "name": "Matadora de Dragão"
+    "name": "Matadora de Dragão",
+    "presetName": "Dragon Killer",
+    "wardrobeName": "Dragon Killer"
   },
   "13046": {
-    "name": "Krieg"
+    "name": "Krieg",
+    "presetName": "Krieg",
+    "wardrobeName": "Krieg"
   },
   "13101": {
-    "name": "Pistola de Seis Tiros"
+    "name": "Pistola de Seis Tiros",
+    "presetName": "Six Shooter"
   },
   "13104": {
-    "name": "Garrison"
+    "name": "Garrison",
+    "presetName": "Garrison",
+    "wardrobeName": "Garrison"
   },
   "13150": {
-    "name": "Rifle"
+    "name": "Rifle",
+    "presetName": "Branch"
   },
   "13151": {
-    "name": "Ciclone"
+    "name": "Ciclone",
+    "presetName": "Cyclone",
+    "wardrobeName": "Cyclone"
   },
   "13152": {
-    "name": "Ciclone"
+    "name": "Ciclone",
+    "presetName": "Cyclone",
+    "wardrobeName": "Cyclone"
   },
   "13156": {
-    "name": "Guardião da Passagem"
+    "name": "Guardião da Passagem",
+    "effect": {
+      "1": "+12% de dano",
+      "2": "+8% de área"
+    },
+    "presetName": "Gate Keeper"
   },
   "13160": {
-    "name": "Destruidora"
+    "name": "Destruidora",
+    "effect": {
+      "1": "+16% de dano",
+      "2": "+1 projétil"
+    },
+    "presetName": "Destroyer"
   },
   "13301": {
-    "name": "Shuriken Roda-Gigante Huuma"
+    "name": "Shuriken Roda-Gigante Huuma",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+6% de área"
+    },
+    "presetName": "Huuma Giant Wheel Shuriken"
   },
   "13303": {
-    "name": "Shuriken de Fogo Huuma"
+    "name": "Shuriken de Fogo Huuma",
+    "effect": {
+      "1": "+13% de dano",
+      "2": "+8% de velocidade do projétil"
+    },
+    "presetName": "Huuma Shuriken Flamejante"
   },
   "13420": {
-    "name": "Espada Lótus Vermelha"
+    "name": "Espada Lótus Vermelha",
+    "presetName": "Red Lotus Sword",
+    "wardrobeName": "Red Lotus Sword"
   },
   "13435": {
-    "name": "Língua de Fogo"
+    "name": "Língua de Fogo",
+    "presetName": "Fire Brand"
   },
   "18677": {
-    "name": "Galho de Cerejeira na Boca"
+    "name": "Galho de Cerejeira na Boca",
+    "presetName": "Cherry Twig in Mouth",
+    "wardrobeName": "Cherry Twig in Mouth"
   },
   "18713": {
-    "name": "Chapéu de Pele de Macaco"
+    "name": "Chapéu de Pele de Macaco",
+    "presetName": "Monkey Fur Hat",
+    "wardrobeName": "Monkey Fur Hat"
   },
   "18725": {
-    "name": "Gorro de Coelho"
+    "name": "Gorro de Coelho",
+    "presetName": "Rabbit Knit Hat",
+    "wardrobeName": "Rabbit Knit Hat"
   },
   "18753": {
-    "name": "Chapéu de Bolinho de Arroz"
+    "name": "Chapéu de Bolinho de Arroz",
+    "presetName": "Rice Dumpling Hat",
+    "wardrobeName": "Rice Dumpling Hat"
   },
   "18893": {
-    "name": "Elmo de Garra de Dragão"
+    "name": "Elmo de Garra de Dragão",
+    "presetName": "Dragon Claw Helm",
+    "wardrobeName": "Dragon Claw Helm"
   },
   "20813": {
-    "name": "Capa do Sobrevivente"
+    "name": "Capa do Sobrevivente",
+    "effect": {
+      "1": "+40 de HP máximo",
+      "2": "+0,3 HP/s"
+    },
+    "presetName": "Manteau of Survival"
   },
   "22847": {
-    "name": "Passaporte para Prontera"
+    "name": "Passaporte para Prontera",
+    "effect": {
+      "1": "+8% de HP máximo",
+      "2": "+3 de armadura",
+      "3": "-5% de dano recebido",
+      "4": "+5% de dano"
+    },
+    "presetName": "Prontera Patrol Badge"
   },
   "28560": {
-    "name": "Talismã Yin Yang"
+    "name": "Talismã Yin Yang",
+    "presetName": "Yin Yang Talisman"
   },
   "acc1": {
     "name": "Accesorio"
@@ -1589,7 +2295,8 @@
     "garment": "Capa",
     "shoes": "Calçados",
     "acc1": "Acessório",
-    "acc2": "Acessório"
+    "acc2": "Acessório",
+    "accessory": "Acessório"
   },
   "saveLine": {
     "1252": "Katar",
@@ -1599,5 +2306,278 @@
     "2353": "{slot} · Bênção de Odin",
     "13011": "Asura",
     "13303": "{slot} · Shuriken de Fogo Huuma"
+  },
+  "18555": {
+    "wardrobeName": "Dragon General Helm"
+  },
+  "18655": {
+    "wardrobeName": "Dragonfly Monocle"
+  },
+  "18691": {
+    "wardrobeName": "Ascension Black Dragon"
+  },
+  "18703": {
+    "wardrobeName": "Stem in Mouth"
+  },
+  "18707": {
+    "wardrobeName": "Maneater Flower Hat"
+  },
+  "18718": {
+    "wardrobeName": "Rose Hairband"
+  },
+  "19023": {
+    "wardrobeName": "Queen Scaraba Crown"
+  },
+  "19040": {
+    "wardrobeName": "Bamboo Leaf Hat"
+  },
+  "19103": {
+    "wardrobeName": "Ancient King's Crown"
+  },
+  "19465": {
+    "wardrobeName": "Yellow Cherry Blossom Hat"
+  },
+  "19998": {
+    "wardrobeName": "Costume Dragon Turtle Hat"
+  },
+  "19999": {
+    "wardrobeName": "Mouse Hat"
+  },
+  "20033": {
+    "wardrobeName": "Costume Monk Crown"
+  },
+  "20081": {
+    "wardrobeName": "Costume Metal Dragon Helm"
+  },
+  "20110": {
+    "wardrobeName": "Costume Coiledup Snake Hat"
+  },
+  "20450": {
+    "wardrobeName": "Costume Gram Peony"
+  },
+  "20490": {
+    "wardrobeName": "Costume Full Blossom Sakura Hairpin (Blue)"
+  },
+  "2206": {
+    "wardrobeName": "Wedding Veil"
+  },
+  "2270": {
+    "wardrobeName": "Romantic Leaf"
+  },
+  "31123": {
+    "wardrobeName": "Ghostring Tall Hat"
+  },
+  "31766": {
+    "wardrobeName": "Costume Peony Hair Ornament"
+  },
+  "31798": {
+    "wardrobeName": "Costume Baby Panda"
+  },
+  "31799": {
+    "wardrobeName": "Costume Pretty White Bear Ears"
+  },
+  "31865": {
+    "wardrobeName": "Costume Signon Princess Wave (Purple)"
+  },
+  "400374": {
+    "wardrobeName": "Crown of Good and Evil(Dragon Cavaleiro)"
+  },
+  "400633": {
+    "wardrobeName": "Costume Chic Peony"
+  },
+  "400725": {
+    "wardrobeName": "Ghost Ship Captain's Hat"
+  },
+  "400745": {
+    "wardrobeName": "Costume Dragon Warrior Hat"
+  },
+  "400919": {
+    "wardrobeName": "Costume Petal Hood"
+  },
+  "400965": {
+    "wardrobeName": "Costume Holy Veil"
+  },
+  "410212": {
+    "wardrobeName": "Costume Little Abyss Dragon"
+  },
+  "410229": {
+    "wardrobeName": "Costume Snake God's Crystal"
+  },
+  "420225": {
+    "wardrobeName": "Octopus Leg In Mouth"
+  },
+  "5062": {
+    "wardrobeName": "Straw Hat"
+  },
+  "5064": {
+    "wardrobeName": "Smokie Leaf"
+  },
+  "5092": {
+    "wardrobeName": "Coif"
+  },
+  "5098": {
+    "wardrobeName": "Tiger Mask"
+  },
+  "5126": {
+    "wardrobeName": "Morpheus's Bandana"
+  },
+  "5132": {
+    "wardrobeName": "Angelring Hat"
+  },
+  "5149": {
+    "wardrobeName": "Silver Tiara"
+  },
+  "5177": {
+    "wardrobeName": "Mythical Lion Mask"
+  },
+  "5213": {
+    "wardrobeName": "Black Bunny Band"
+  },
+  "5214": {
+    "wardrobeName": "Moonlight Flower Hat"
+  },
+  "5252": {
+    "wardrobeName": "Drooping Ninetail"
+  },
+  "5254": {
+    "wardrobeName": "Devilring Hat"
+  },
+  "5255": {
+    "wardrobeName": "Triple Poring Hat"
+  },
+  "5285": {
+    "wardrobeName": "Vane Hairpin"
+  },
+  "5312": {
+    "wardrobeName": "Ayothaya King's Hat"
+  },
+  "5360": {
+    "wardrobeName": "Wickebine's Black Cat Ears"
+  },
+  "5364": {
+    "wardrobeName": "Evil Snake Lord Hat"
+  },
+  "5366": {
+    "wardrobeName": "King's Hat"
+  },
+  "5367": {
+    "wardrobeName": "Yao Jun Hat"
+  },
+  "5370": {
+    "wardrobeName": "Orchid Hairband"
+  },
+  "5380": {
+    "wardrobeName": "Fish Head Hat"
+  },
+  "5411": {
+    "wardrobeName": "White Snake Hat"
+  },
+  "5451": {
+    "wardrobeName": "Gold Dragon Helm"
+  },
+  "5452": {
+    "wardrobeName": "Silver Dragon Helm"
+  },
+  "5453": {
+    "wardrobeName": "Copper Dragon Helm"
+  },
+  "5464": {
+    "wardrobeName": "Bacsojin Doll Hat"
+  },
+  "5473": {
+    "wardrobeName": "Crab Nipper Hat"
+  },
+  "5498": {
+    "wardrobeName": "Wandering Wolf King Helmet"
+  },
+  "5504": {
+    "wardrobeName": "RO 5th Wedding Anniversary"
+  },
+  "5508": {
+    "wardrobeName": "Shark Hat"
+  },
+  "5527": {
+    "wardrobeName": "Lunatic Hat"
+  },
+  "5528": {
+    "wardrobeName": "Frog Prince Hat"
+  },
+  "5531": {
+    "wardrobeName": "Baby Dragon Hat"
+  },
+  "5554": {
+    "wardrobeName": "Octopus Hat"
+  },
+  "5678": {
+    "wardrobeName": "Musical Note Headband"
+  },
+  "5867": {
+    "wardrobeName": "Sleeping Cat"
+  },
+  "5870": {
+    "wardrobeName": "Bunny Egg Shell"
+  },
+  "5911": {
+    "wardrobeName": "Costume Imperial Feather"
+  },
+  "actions": {
+    "equip": "Equipar",
+    "unequip": "Desequipar"
+  },
+  "affix": {
+    "area": "Área",
+    "armor": "Armadura",
+    "basic": "Ataque básico",
+    "bossUndeadMult": "Dano contra chefes e mortos-vivos",
+    "cast": "Vel. de casteo",
+    "cd": "Aceleração",
+    "crit": "Crítico",
+    "critMult": "Dano crítico",
+    "damageReduction": "Redução de dano",
+    "discovery": "Descoberta",
+    "dmg": "Dano",
+    "dodge": "Esquiva",
+    "dotDmg": "Dano contínuo",
+    "doubleChance": "Duplo",
+    "exp": "Experiência",
+    "extraProjectiles": "Projéteis",
+    "flee": "Evasão",
+    "hp": "HP máximo",
+    "lowHpDamage": "Daño a baja vida",
+    "pickup": "Alcance de recogida",
+    "pierce": "Perfuração",
+    "potionMult": "Curación de pociones",
+    "projSpeedMult": "Vel. de proyectil",
+    "reachMult": "Alcance",
+    "regen": "Regeneração",
+    "spd": "Velocidade",
+    "stunChance": "Atordoamento",
+    "zeny": "Zeny"
+  },
+  "affixSuffix": {
+    "agi": "da Agilidade",
+    "dex": "da Destreza",
+    "int": "da Inteligência",
+    "luk": "da Sorte",
+    "str": "da Força",
+    "vit": "da Vitalidade"
+  },
+  "panel": {
+    "addCards": "Adicionar cartas",
+    "clickToRotate": "Clique para girar",
+    "comparison": "Comparação",
+    "comparisonHint": "Passe o mouse sobre um item da lista (ou toque nele) para ver o que você ganha e o que perde.",
+    "emptyCandidates": "Você não tem nada para este espaço.",
+    "equipped": "Equipado",
+    "forThisSlot": "Para este espaço",
+    "ifYouSwitchTo": "Se trocar por",
+    "noStatChanges": "Nenhum atributo muda.",
+    "nothingEquippedInThisSlot": "Nada equipado neste espaço.",
+    "rare": "raro",
+    "removeAllCards": "Remover todas as cartas",
+    "starterGear": "equipamento inicial",
+    "wornBy": "equipado por {who}",
+    "youGain": "Você ganha",
+    "youLose": "Você perde"
   }
 }

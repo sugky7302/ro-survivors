@@ -139,3 +139,5 @@ export {
   scoreStatEffect,
 } from './model/gearscore.rules';
 export { computeCardSellPrice, computeItemSellPrice } from './model/sell-price';
+
+export { buildKeyedGearAffixLines, equipmentNameKey, formatKeyedGearName } from './model/equipment-text';

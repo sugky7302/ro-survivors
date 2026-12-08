@@ -224,7 +224,10 @@ async function sourceEntries(registry) {
   for (const { text } of usage) if (!translationKeyPattern.test(text) && text) source.text.add(text);
   const data = collectDataKeys();
   for (const [type, text] of data) source[type].add(text);
-  for (const { source: text } of Object.values(registry.migrated ?? {})) source.text.add(text);
+  for (const { source: text, context } of Object.values(registry.migrated ?? {})) {
+    source.text.add(text);
+    if (context === 'item' || context === 'monster') source[context].add(text);
+  }
   const migratedVersion = fs.readFileSync(path.join(root, 'src/app/app.html'), 'utf8').includes('global.newVersion');
   const snapshot = {};
   for (const locale of Object.keys(localeFolders)) {

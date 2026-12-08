@@ -4,6 +4,9 @@ import { createCharacter, initialStats, type CharacterStats } from '@entities/ch
 import { TranslateService } from '@shared/lib/i18n';
 import { describe, expect, it } from 'vitest';
 import { StatsTabComponent } from './stats-tab.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 function render(stats: CharacterStats, level: number) {
   const character = {
@@ -32,6 +35,7 @@ describe('角色面板狀態頁：花費與上限（使用者 2026-12-08）', ()
   it('剩 1 點時每列顯示下一點花費，而不是「最大」', async () => {
     TestBed.configureTestingModule({});
     await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['character', 'attribute']);
     const { rows } = render({ str: 1, agi: 1, vit: 1, int: 22, dex: 2, luk: 1 }, 4);
     const int = rows.find((row) => row.value.startsWith('22'))!;
     const str = rows.find((row) => row.value.startsWith('1'))!;
@@ -45,6 +49,7 @@ describe('角色面板狀態頁：花費與上限（使用者 2026-12-08）', ()
   it('屬性到 99 才顯示「máx.」', async () => {
     TestBed.configureTestingModule({});
     await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['character', 'attribute']);
     const { rows } = render({ str: 99, agi: 40, vit: 1, int: 1, dex: 1, luk: 1 }, 99);
     const str = rows.find((row) => row.value.startsWith('99'))!;
     expect(str.cost).toBe('最大');

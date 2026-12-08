@@ -194,5 +194,118 @@
     "needsLoyal": "{pet} precisa estar em Leal.",
     "obtained": "Conseguido",
     "readyToEvolve": "Pronto para evoluir!"
+  },
+  "angeling": {
+    "name": "Angeling"
+  },
+  "babyDesertWolf": {
+    "name": "Filhote de Lobo do Deserto"
+  },
+  "bonGun": {
+    "name": "Bongun"
+  },
+  "bonus": {
+    "agi": "AGI",
+    "armor": "Defensa",
+    "castHaste": "Vel. de casteo",
+    "critChance": "Crítico",
+    "damageMult": "Dano",
+    "damageReduction": "Redução de dano",
+    "dex": "DEX",
+    "flee": "Esquiva",
+    "haste": "Vel. de ataque",
+    "int": "INT",
+    "luk": "LUK",
+    "maxHp": "HP máx.",
+    "maxHpPct": "HP máx.",
+    "potionMult": "Curación de pociones",
+    "regen": "Regeneração",
+    "regenMoving": "Regeneración en movimiento",
+    "speedMult": "Velocidade",
+    "str": "STR",
+    "vit": "VIT"
+  },
+  "catONineTail": {
+    "name": "Gato de Nove Caudas"
+  },
+  "darkSnakeLord": {
+    "name": "Senhor Serpente Maligno"
+  },
+  "dokebi": {
+    "name": "Dokebi"
+  },
+  "drops": {
+    "name": "Drops"
+  },
+  "familiar": {
+    "name": "Familiar"
+  },
+  "goblinLeader": {
+    "name": "Líder Goblin"
+  },
+  "hyegun": {
+    "name": "Yao Jun"
+  },
+  "intimacy": {
+    "0": "Neutro",
+    "1": "Cordial",
+    "2": "Leal"
+  },
+  "lunatic": {
+    "name": "Lunático"
+  },
+  "mastering": {
+    "name": "Mastering"
+  },
+  "moonlight": {
+    "name": "Flor do Luar"
+  },
+  "munak": {
+    "name": "Munak"
+  },
+  "nineTail": {
+    "name": "Nove Caudas"
+  },
+  "petite": {
+    "name": "Petite"
+  },
+  "picky": {
+    "name": "Picky"
+  },
+  "poisonSpore": {
+    "name": "Esporo Venenoso"
+  },
+  "poporing": {
+    "name": "Poporing"
+  },
+  "poring": {
+    "name": "Poring"
+  },
+  "rocker": {
+    "name": "Rocker"
+  },
+  "roster": {
+    "intimacy": "Intimidade",
+    "leaveAtHome": "Deixar em casa",
+    "takeAlong": "Levar junto",
+    "whenHatchedNeutral": "Ao sair do ovo (Neutro)"
+  },
+  "savageBabe": {
+    "name": "Bebê Selvagem"
+  },
+  "smokie": {
+    "name": "Fumacento"
+  },
+  "sohee": {
+    "name": "Sohee"
+  },
+  "spore": {
+    "name": "Esporo"
+  },
+  "whisper": {
+    "name": "Sussurro"
+  },
+  "willow": {
+    "name": "Salgueiro"
   }
 }

@@ -192,5 +192,75 @@
     "24": {
       "name": "Bronze Sentry"
     }
+  },
+  "cosmetics": {
+    "appearance": "外見",
+    "empty": "コスチュームをまだ持っていません。",
+    "festival": "祭り",
+    "hide": "非表示",
+    "killProgress": "{m}を{n}回倒す（{k}/{n}）。",
+    "rotate": "回転",
+    "towerUnlock": "エンドレスタワーの{n}階をクリアすると解放",
+    "wear": "着用",
+    "worn": "着用中",
+    "yourGear": "自分の装備"
+  },
+  "inventory": {
+    "category": {
+      "acc": "アクセサリー",
+      "all": "すべて",
+      "armor": "アーマー",
+      "garment": "肩",
+      "head": "頭",
+      "mats": "素材",
+      "shield": "盾",
+      "shoes": "靴",
+      "weapon": "武器"
+    },
+    "onlyMyJob": "自分の職業のみ",
+    "onlyNew": "新着のみ",
+    "protect": "保護",
+    "selectItemHint": "アイテムを選択するとステータスが表示されます。",
+    "sell": "売る",
+    "sort": {
+      "gs": "スコア",
+      "new": "新着順",
+      "quality": "品質",
+      "tier": "ティア"
+    }
+  },
+  "panel": {
+    "backToProntera": "プロンテラに戻る",
+    "changeGear": "装備変更",
+    "gearscore": "ギアスコア",
+    "leaveThem": "そのままにする",
+    "moveCards": "カードを移す",
+    "socketedMany": "{old}にカードが{n}枚挿さっています。",
+    "socketedOne": "{old}にカードが1枚挿さっています。",
+    "transferAll": "{new}に移しますか？",
+    "transferSome": "{n}枚を{new}に移しますか？残りは外す装備に残ります。",
+    "youDoNotHaveEnoughKafra": "カプラポイントが足りません。"
+  },
+  "stats": {
+    "allocationHint": "+：上げる · +を右クリック：10上げる · −：下げる",
+    "cooldownSuffix": "クールタイム",
+    "cost": "コスト",
+    "damageSuffix": "ダメージ",
+    "inARun": "ラン中",
+    "instant": "無詠唱",
+    "max": "最大",
+    "pointsLeft": "残りポイント：",
+    "resetStats": "ステータスリセット",
+    "scale": "倍率",
+    "stats": "ステータス"
+  },
+  "tabs": {
+    "cards": "カード",
+    "cosmetics": "コスチューム",
+    "equipment": "装備",
+    "inventory": "インベントリ",
+    "job": "Job",
+    "pets": "ペット",
+    "status": "ステータス"
   }
 }

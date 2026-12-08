@@ -29,15 +29,6 @@ import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { computeCharacterStats } from '../model/character-panel.rules';
 
-const STAT_LABELS: Readonly<Record<PrimaryStat, string>> = {
-  str: 'STR',
-  agi: 'AGI',
-  vit: 'VIT',
-  int: 'INT',
-  dex: 'DEX',
-  luk: 'LUK',
-};
-
 interface DerivedRowVm {
   readonly labelKey: string;
   readonly text: string;
@@ -52,7 +43,7 @@ interface DerivedRowVm {
     <div class="cp-tab-scroll">
       <div class="status-layout">
         <section class="status-box">
-          <div class="box-title">{{ 'Estadísticas' | translate }}</div>
+          <div class="box-title">{{ 'character.stats.stats' | translate }}</div>
 
           <div class="primary-layout">
             <div class="radar" id="cp-radar">
@@ -73,7 +64,7 @@ interface DerivedRowVm {
                   </text>
                 }
               </svg>
-              <span class="radar-scale">{{ 'escala' | translate }} 0–{{ radarScale() }}</span>
+              <span class="radar-scale">{{ 'character.stats.scale' | translate }} 0–{{ radarScale() }}</span>
             </div>
 
             <div class="primary-controls">
@@ -110,14 +101,14 @@ interface DerivedRowVm {
                     <!-- 原作：只要還沒到 STAT_MAXIMUM（99）就顯示下一點的花費；
                          「máx.」只在數值到 99 時出現（剩餘點數不足不是上限）。 -->
                     <span class="prim-cost">{{
-                      row.value < statMax ? (('coste' | translate) + ' ' + row.cost) : ('máx.' | translate)
+                      row.value < statMax ? (('character.stats.cost' | translate) + ' ' + row.cost) : ('character.stats.max' | translate)
                     }}</span>
                   </div>
                 }
               </div>
 
               <div class="status-left">
-                <span>{{ 'Puntos restantes:' | translate }}</span>
+                <span>{{ 'character.stats.pointsLeft' | translate }}</span>
                 <b>{{ pointsLeft() }}</b>
               </div>
             </div>
@@ -125,7 +116,7 @@ interface DerivedRowVm {
         </section>
 
         <section class="status-box">
-          <div class="box-title">{{ 'En partida' | translate }}</div>
+          <div class="box-title">{{ 'character.stats.inARun' | translate }}</div>
           <dl class="stat-grid" id="cp-derived">
             @for (row of derivedList(); track row.labelKey) {
               <div class="derived-item" [class.hit]="!!row.change" [class.up]="row.change === 'up'" [class.down]="row.change === 'down'">
@@ -146,7 +137,7 @@ interface DerivedRowVm {
 
     <div class="btn-row cp-reset-row">
       <span class="muted">
-        {{ '+: subir · Clic derecho en +: subir 10 · −: bajar' | translate }}
+        {{ 'character.stats.allocationHint' | translate }}
       </span>
       <div class="cp-reset-actions">
         <button
@@ -156,7 +147,7 @@ interface DerivedRowVm {
           size="small"
           (click)="onReset()"
         >
-          {{ 'Reiniciar estadísticas' | translate }}
+          {{ 'character.stats.resetStats' | translate }}
         </button>
       </div>
     </div>
@@ -425,17 +416,17 @@ export class StatsTabComponent {
     const castHaste = d.castHaste;
     const singleCast = castTimeSeconds(2, 'single', dex, castHaste);
     const areaCast = castTimeSeconds(5, 'area', dex, castHaste);
-    const fmtSec = (v: number): string => (v > 0 ? `${Math.round(v * 100) / 100} s` : this.i18n.translate('instantáneo'));
+    const fmtSec = (v: number): string => (v > 0 ? `${Math.round(v * 100) / 100} s` : this.i18n.translate('character.stats.instant'));
     return [
-      { labelKey: 'HP máximo', text: `${d.maxHp}` },
-      { labelKey: 'Regeneración', text: `${Math.round(d.regen)} HP/s` },
-      { labelKey: 'ATK cuerpo a cuerpo', text: `${d.atk} (${Math.round(d.powerMelee * 100)}%)` },
-      { labelKey: 'ATK a distancia', text: `${d.atkRanged} (${Math.round(d.powerRanged * 100)}%)` },
-      { labelKey: 'MATK', text: `${d.matk} (${Math.round(d.powerMagic * 100)}%)` },
-      { labelKey: 'Celeridad', text: `${hasteText} (-${coolPct}% ${this.i18n.translate('de enfriamiento')})` },
-      { labelKey: 'Crítico', text: `${Math.round(d.critChancePct)}%` },
-      { labelKey: 'Casteo máx. (un objetivo)', text: fmtSec(singleCast) },
-      { labelKey: 'Casteo máx. (zonal)', text: fmtSec(areaCast) },
+      { labelKey: 'attribute.derived.maxHp', text: `${d.maxHp}` },
+      { labelKey: 'attribute.derived.regen', text: `${Math.round(d.regen)} HP/s` },
+      { labelKey: 'attribute.derived.meleeAtk', text: `${d.atk} (${Math.round(d.powerMelee * 100)}%)` },
+      { labelKey: 'attribute.derived.rangedAtk', text: `${d.atkRanged} (${Math.round(d.powerRanged * 100)}%)` },
+      { labelKey: 'attribute.derived.matk', text: `${d.matk} (${Math.round(d.powerMagic * 100)}%)` },
+      { labelKey: 'attribute.derived.haste', text: `${hasteText} (-${coolPct}% ${this.i18n.translate('character.stats.cooldownSuffix')})` },
+      { labelKey: 'attribute.derived.critChance', text: `${Math.round(d.critChancePct)}%` },
+      { labelKey: 'attribute.derived.castSingleMax', text: fmtSec(singleCast) },
+      { labelKey: 'attribute.derived.castAreaMax', text: fmtSec(areaCast) },
     ];
   });
 
@@ -459,23 +450,23 @@ export class StatsTabComponent {
     const rawCast = d.castHaste;
     const castCool = Math.round((1 - 1 / (1 + Math.max(0, rawCast))) * 100);
     const rows: DerivedRowVm[] = [
-      { labelKey: 'HP', text: `${d.maxHp}` },
-      { labelKey: 'Daño', text: `+${pct(d.damageMultPct - 100)}` },
-      { labelKey: 'Celeridad', text: `${Math.round(rawHaste * 100)} (-${coolInt}% ${this.i18n.translate('de enfriamiento')})` },
-      { labelKey: 'Velocidad', text: `+${pct(d.speedMultPct - 100)}` },
-      { labelKey: 'DEF', text: `${Math.round(d.def)} (-${pct(d.damageReductionPct)} ${this.i18n.translate('de daño')})` },
-      { labelKey: 'Daño recibido', text: `-${pct(d.damageReductionPct)}` },
-      { labelKey: 'Crítico', text: pct(d.critChancePct) },
-      { labelKey: 'Flee', text: pct(d.fleePct) },
-      { labelKey: 'Área', text: `+${pct(d.areaMultPct - 100)}` },
-      { labelKey: 'Armadura', text: `${Math.round(d.armor)}` },
-      { labelKey: 'EXP', text: `+${pct(d.expMultPct - 100)}` },
-      { labelKey: 'Zeny', text: `+${pct(d.zenyMultPct - 100)}` },
-      { labelKey: 'Perforación', text: pct(d.piercePct) },
-      { labelKey: 'Daño crítico', text: `${pct(d.critMultPct)}` },
-      { labelKey: 'Doble casteo', text: pct(d.doubleChancePct) },
-      { labelKey: 'Descubrimiento', text: `+${pct(d.discoveryPct)}` },
-      { labelKey: 'Rapidez de casteo', text: `${Math.round(rawCast * 100)} (-${castCool}%)` },
+      { labelKey: 'attribute.derived.hp', text: `${d.maxHp}` },
+      { labelKey: 'attribute.derived.damage', text: `+${pct(d.damageMultPct - 100)}` },
+      { labelKey: 'attribute.derived.haste', text: `${Math.round(rawHaste * 100)} (-${coolInt}% ${this.i18n.translate('character.stats.cooldownSuffix')})` },
+      { labelKey: 'attribute.derived.speed', text: `+${pct(d.speedMultPct - 100)}` },
+      { labelKey: 'attribute.derived.def', text: `${Math.round(d.def)} (-${pct(d.damageReductionPct)} ${this.i18n.translate('character.stats.damageSuffix')})` },
+      { labelKey: 'attribute.derived.takenDamage', text: `-${pct(d.damageReductionPct)}` },
+      { labelKey: 'attribute.derived.critChance', text: pct(d.critChancePct) },
+      { labelKey: 'attribute.derived.flee', text: pct(d.fleePct) },
+      { labelKey: 'attribute.derived.area', text: `+${pct(d.areaMultPct - 100)}` },
+      { labelKey: 'attribute.derived.armor', text: `${Math.round(d.armor)}` },
+      { labelKey: 'attribute.derived.exp', text: `+${pct(d.expMultPct - 100)}` },
+      { labelKey: 'attribute.derived.zeny', text: `+${pct(d.zenyMultPct - 100)}` },
+      { labelKey: 'attribute.derived.pierce', text: pct(d.piercePct) },
+      { labelKey: 'attribute.derived.critDamage', text: `${pct(d.critMultPct)}` },
+      { labelKey: 'attribute.derived.doubleCast', text: pct(d.doubleChancePct) },
+      { labelKey: 'attribute.derived.discovery', text: `+${pct(d.discoveryPct)}` },
+      { labelKey: 'attribute.derived.castSpeed', text: `${Math.round(rawCast * 100)} (-${castCool}%)` },
     ];
     return rows;
   });
@@ -493,7 +484,7 @@ export class StatsTabComponent {
       const equipBonus = Math.round(totalPrimary[stat] - value);
       return {
         stat,
-        label: STAT_LABELS[stat],
+        label: this.i18n.t(`attribute.stat.${stat}`),
         value,
         equipBonus,
         cost: statUpgradeCost(value),

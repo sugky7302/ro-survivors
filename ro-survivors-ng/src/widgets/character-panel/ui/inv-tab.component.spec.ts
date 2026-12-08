@@ -1,11 +1,18 @@
+import { TranslateService } from '@shared/lib/i18n';
 import { TestBed } from '@angular/core/testing';
 import { normalizeAccountStash, type AccountStashV1 } from '@entities/account-stash';
 import { normalizeCharacter } from '@entities/character';
 import { EQUIPMENT_CATALOG } from '@entities/item';
 import { expect, it } from 'vitest';
 import { InvTabComponent } from './inv-tab.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 
-function setup(account: AccountStashV1) {
+useLocaleFixtures();
+
+async function setup(account: AccountStashV1) {
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('es');
+  await i18n.preloadDomains(['character', 'equipment', 'attribute', 'card', 'skill', 'npc']);
   const fixture = TestBed.createComponent(InvTabComponent);
   fixture.componentRef.setInput('character', normalizeCharacter({
     id: 'hero', name: 'Hero', job: 'swordsman', slot: 0, record: {},
@@ -21,11 +28,11 @@ function setup(account: AccountStashV1) {
   return { fixture, root, click };
 }
 
-it('C5 九個分類顯示正確數量，素材顯示礦石和轉蛋球並隱藏排序', () => {
+it('C5 九個分類顯示正確數量，素材顯示礦石和轉蛋球並隱藏排序', async () => {
   const lookup = Object.values(EQUIPMENT_CATALOG);
   const inventory = ['weapon', 'head_top', 'head_mid', 'armor', 'shield', 'garment', 'shoes', 'acc']
     .map((slot) => ({ uid: slot, itemId: lookup.find((def) => def.slot === slot)!.id, cards: [] }));
-  const { root, click } = setup({
+  const { root, click } = await setup({
     inventory: [...inventory, { ...inventory[0], uid: 'other', owner: 'other-hero' }],
     materials: { 1010: 3, 6481: 2, 501: 9 },
   });
@@ -38,11 +45,11 @@ it('C5 九個分類顯示正確數量，素材顯示礦石和轉蛋球並隱藏�
   expect(root.querySelector('.inv-controls')).toBeNull();
 });
 
-it('C5 四種排序正常運作，並保留階級、本職與僅新裝備篩選', () => {
+it('C5 四種排序正常運作，並保留階級、本職與僅新裝備篩選', async () => {
   const gear = { itemId: 1104, cards: [] };
   const otherJobWeapon = Object.values(EQUIPMENT_CATALOG).find((def) =>
     def.slot === 'weapon' && def.jobs?.length === 1 && def.jobs[0] === 'mage')!;
-  const { fixture, root, click } = setup({ inventory: [
+  const { fixture, root, click } = await setup({ inventory: [
     { ...gear, uid: 'score', tier: 1, quality: 1, affixes: [{ stat: 'str', value: 500 }] },
     { ...gear, uid: 'quality', tier: 1, quality: 5 },
     { ...gear, uid: 'tier', tier: 3, quality: 2, isNew: true },
@@ -65,7 +72,10 @@ it('C5 四種排序正常運作，並保留階級、本職與僅新裝備篩選'
   expect(uids()).toEqual(['tier']);
 });
 
-it('C5 不預選物品、已裝備 E 徽章、卡普拉文字與詞綴明細', () => {
+it('C5 不預選物品、已裝備 E 徽章、卡普拉文字與詞綴明細', async () => {
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('es');
+  await i18n.preloadDomains(['character', 'equipment', 'attribute', 'card', 'skill', 'npc']);
   const fixture = TestBed.createComponent(InvTabComponent);
   fixture.componentRef.setInput('character', normalizeCharacter({
     id: 'hero', name: 'Hero', job: 'swordsman', slot: 0, record: {},

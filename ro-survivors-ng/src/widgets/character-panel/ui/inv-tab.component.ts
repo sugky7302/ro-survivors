@@ -24,15 +24,14 @@ import {
 import type { Character } from '@entities/character';
 import {
   computeRefinedBaseStats,
-  formatItemDisplayName,
+  formatKeyedGearName,
   getCardSlotCount,
   getEffectiveItemTier,
   getEquipmentById,
   getRarityByIndex,
-  type GearAffix,
 } from '@entities/item';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoQualityTooltipDirective } from '@shared/ui';
 import {
   canJobEquipItem,
@@ -40,7 +39,7 @@ import {
   computeGearSellPrice,
   findOtherHolderName,
 } from '../model/character-panel.rules';
-import { buildGearAffixLines } from '@entities/item';
+import { buildKeyedGearAffixLines } from '@entities/item';
 import { getSkill } from '@entities/skill';
 
 @Component({
@@ -51,8 +50,8 @@ import { getSkill } from '@entities/skill';
     <div class="browse-layout">
       <div class="inv-box inv-main">
         <div class="box-title">
-          <span>{{ 'Inventario' | translate }}</span>
-          <span class="kafra">{{ stash().kafra }} {{ 'Puntos Kafra' | translate }}</span>
+          <span>{{ 'character.tabs.inventory' | translate }}</span>
+          <span class="kafra">{{ stash().kafra }} {{ 'npc.currency.kafra' | translate }}</span>
         </div>
 
         <div class="inv-filters">
@@ -65,13 +64,13 @@ import { getSkill } from '@entities/skill';
               [disabled]="cat.id !== 'all' && cat.id !== 'mats' && !categoryCounts()[cat.id] && category() !== cat.id"
               (click)="category.set(cat.id)"
             >
-              {{ cat.name | translate }} <small>{{ categoryCounts()[cat.id] }}</small>
+              {{ ('character.inventory.category.' + cat.id) | translate }} <small>{{ categoryCounts()[cat.id] }}</small>
             </button>
           }
           <label>
             <input type="checkbox" #mine [checked]="onlyCurrentJob()"
               (change)="onlyCurrentJob.set(mine.checked); tierFilter.set(null)" />
-            {{ 'Solo mi job' | translate }}
+            {{ 'character.inventory.onlyMyJob' | translate }}
           </label>
         </div>
 
@@ -86,13 +85,13 @@ import { getSkill } from '@entities/skill';
                   [attr.data-sort]="opt.id"
                   (click)="sortBy.set(opt.id)"
                 >
-                  {{ opt.name | translate }}
+                  {{ ('character.inventory.sort.' + opt.id) | translate }}
                 </button>
               }
               <label>
                 <input type="checkbox" #onlyUnread [disabled]="newGearCount() === 0" [checked]="onlyNew() && newGearCount() > 0"
                   (change)="onlyNew.set(onlyUnread.checked)" />
-                {{ 'Solo lo nuevo' | translate }} <small>{{ newGearCount() }}</small>
+                {{ 'character.inventory.onlyNew' | translate }} <small>{{ newGearCount() }}</small>
               </label>
             </div>
             @if (availableTiers().length > 1) {
@@ -103,7 +102,7 @@ import { getSkill } from '@entities/skill';
                 [class.active]="tierFilter() === null"
                 (click)="tierFilter.set(null)"
               >
-                  {{ 'Todo' | translate }}
+                  {{ 'character.inventory.category.all' | translate }}
               </button>
               @for (t of availableTiers(); track t) {
                 <button
@@ -193,7 +192,7 @@ import { getSkill } from '@entities/skill';
             </ul>
           }
           <div class="detail-meta">
-            {{ 'Cartas' | translate }}: {{ filledCards(gear) }}/{{ maxCards(gear) }}
+            {{ 'character.tabs.cards' | translate }}: {{ filledCards(gear) }}/{{ maxCards(gear) }}
           </div>
           <div class="detail-actions">
             <button
@@ -204,7 +203,7 @@ import { getSkill } from '@entities/skill';
               [disabled]="!canEquipSelected() || !!holderOf(gear.uid)"
               (click)="equipItem.emit(gear.uid)"
             >
-              {{ 'Equipar' | translate }}
+              {{ 'equipment.actions.equip' | translate }}
             </button>
             <button
               type="button"
@@ -212,7 +211,7 @@ import { getSkill } from '@entities/skill';
               size="small"
               (click)="toggleProtect.emit({ uid: gear.uid, safe: !gear.safe })"
             >
-              {{ 'Proteger' | translate }}
+              {{ 'character.inventory.protect' | translate }}
             </button>
             @if (filledCards(gear) > 0) {
               <button
@@ -221,7 +220,7 @@ import { getSkill } from '@entities/skill';
                 size="small"
                 (click)="stripCards.emit(gear.uid)"
               >
-                {{ 'Quitar cartas' | translate }}
+                {{ 'card.socket.remove' | translate }}
               </button>
             }
             @if (maxCards(gear) > 0) {
@@ -231,7 +230,7 @@ import { getSkill } from '@entities/skill';
                 size="small"
                 (click)="openSocketCards.emit(gear.uid)"
               >
-                {{ 'Encajar cartas' | translate }}
+                {{ 'card.socket.title' | translate }}
               </button>
             }
             <button
@@ -242,11 +241,11 @@ import { getSkill } from '@entities/skill';
               [disabled]="!!gear.safe || isStarter(gear.itemId) || !!holderOf(gear.uid) || isEquippedByCurrent(gear.uid)"
               (click)="sellItem.emit(gear.uid)"
             >
-              {{ 'Vender' | translate }} ({{ sellPrice(gear) }})
+              {{ 'character.inventory.sell' | translate }} ({{ sellPrice(gear) }})
             </button>
           </div>
         } @else {
-          <div class="empty-note">{{ 'Selecciona un objeto para ver sus estadísticas.' | translate }}</div>
+          <div class="empty-note">{{ 'character.inventory.selectItemHint' | translate }}</div>
         }
       </div>
     </div>
@@ -569,11 +568,7 @@ export class InvTabComponent {
   }
 
   displayName(gear: GearInstance): string {
-    return formatItemDisplayName({
-      itemId: gear.itemId,
-      refine: gear.refine,
-      affixes: gear.affixes as readonly GearAffix[] | undefined,
-    }, (key) => this.i18n.translate(key), this.i18n.locale());
+    return formatKeyedGearName(gear, (key) => this.i18n.t(key), this.i18n.locale());
   }
 
   rarityCls(gear: GearInstance): string {
@@ -603,7 +598,8 @@ export class InvTabComponent {
   }
 
   affixLines(gear: GearInstance) {
-    return buildGearAffixLines(gear, (key, args) => this.i18n.translate(key, args), (id) => getSkill(id)?.name ?? id);
+    return buildKeyedGearAffixLines(gear, (key, args) => this.i18n.t(key, args),
+      (id) => getSkill(id) ? `skill.${localeKeySegment(id)}.name` : id);
   }
 
   filledCards(gear: GearInstance): number {

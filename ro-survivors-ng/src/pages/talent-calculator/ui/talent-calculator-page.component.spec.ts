@@ -8,6 +8,9 @@ import { getJobTalents } from '@entities/talent';
 import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { TalentCalculatorPageComponent } from '../index';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 vi.mock('three', () => { throw new Error('天賦模擬器不得載入 Three.js'); });
 vi.mock('@shared/lib/world-renderer', () => { throw new Error('天賦模擬器不得載入世界渲染器'); });
@@ -78,6 +81,7 @@ describe('TalentCalculatorPageComponent', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(TalentCalculatorPageComponent);
     await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['talent', 'job', 'skill']);
     fixture.componentInstance.selectJob('knight');
     fixture.detectChanges();
     const rule = (fixture.nativeElement as HTMLElement).querySelector('.rule');
@@ -107,6 +111,7 @@ describe('TalentCalculatorPageComponent', () => {
     });
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('es');
+    await i18n.preloadDomains(['talent', 'job', 'skill']);
     const fixture = TestBed.createComponent(TalentCalculatorPageComponent);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;

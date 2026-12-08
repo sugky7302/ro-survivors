@@ -91,5 +91,9 @@
   "wizard": {
     "description": "大規模毀滅魔法：隕石、暴風雪與風暴。",
     "name": "巫師"
+  },
+  "rank": {
+    "first": "一轉",
+    "second": "二轉"
   }
 }

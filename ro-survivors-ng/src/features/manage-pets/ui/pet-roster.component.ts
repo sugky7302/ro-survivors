@@ -10,15 +10,16 @@ import {
 import {
   petBonuses,
   petIntimacyTier,
+  petDefinition,
   petSpriteId,
   visiblePetDefinitions,
   PET_MAX_INTIMACY,
 } from '@entities/pet';
-import type { PetCollection } from '@entities/pet';
+import type { PetBonus, PetCollection } from '@entities/pet';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
-import { petBonusLabel, petBonusValue, petName } from '../model/pet-labels';
+import { petBonusLabel, petBonusValue } from '../model/pet-labels';
 import { PetPreviewComponent } from './pet-preview.component';
 
 @Component({
@@ -27,9 +28,9 @@ import { PetPreviewComponent } from './pet-preview.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pet-layout">
-      <div class="pet-list" role="group" [attr.aria-label]="'Pets' | translate">
+      <div class="pet-list" role="group" [attr.aria-label]="'character.tabs.pets' | translate">
         <div class="box-title">
-          <span>{{ 'Pets' | translate }}</span>
+          <span>{{ 'character.tabs.pets' | translate }}</span>
           <small>{{ ownedCount() }}/{{ totalCount() }}</small>
         </div>
         @for (entry of visible(); track entry.id) {
@@ -44,7 +45,7 @@ import { PetPreviewComponent } from './pet-preview.component';
             @if (eggIcon(entry.id); as url) {
               <img [src]="url" alt="" />
             } @else {
-              <span>{{ name(entry.id) | translate }}</span>
+              <span>{{ name(entry.id) }}</span>
             }
             @if (carried() === entry.id) {
               <span aria-hidden="true">✓</span>
@@ -55,17 +56,17 @@ import { PetPreviewComponent } from './pet-preview.component';
       @if (selected(); as pet) {
         <section class="pet-detail">
           <ro-pet-preview [sprite]="sprite(pet.id)" [size]="112" />
-          <h3>{{ name(pet.id) | translate }}</h3>
+          <h3>{{ name(pet.id) }}</h3>
           @if (collection().pets[pet.id]; as state) {
             <label for="ro-pet-intimacy"
-              >{{ 'Intimidad' | translate }} ·
-              <b class="quality-name" [attr.data-quality]="tier(state.intimacy).quality">{{ tier(state.intimacy).name | translate }}</b></label
+              >{{ 'pet.roster.intimacy' | translate }} ·
+              <b class="quality-name" [attr.data-quality]="tier(state.intimacy).quality">{{ intimacyName(state.intimacy) }}</b></label
             >
             <progress id="ro-pet-intimacy" [attr.data-quality]="tier(state.intimacy).quality" [value]="state.intimacy" [max]="maximum"></progress>
             <span>{{ state.intimacy }}/{{ maximum }}</span>
             <ul>
               @for (bonus of bonuses(); track $index) {
-                <li>{{ bonusLabel(bonus.stat) | translate }} {{ formatBonus(bonus) }}</li>
+                <li>{{ bonusLabel(bonus.stat) }} {{ formatBonus(bonus) }}</li>
               }
             </ul>
             <button
@@ -74,13 +75,13 @@ import { PetPreviewComponent } from './pet-preview.component';
               [variant]="carried() === pet.id ? 'default' : 'primary'"
               (click)="carry.emit(carried() === pet.id ? undefined : pet.id)"
             >
-              {{ (carried() === pet.id ? 'Dejar en casa' : 'Llevar') | translate }}
+              {{ (carried() === pet.id ? 'pet.roster.leaveAtHome' : 'pet.roster.takeAlong') | translate }}
             </button>
           } @else {
-            <p>{{ 'Al salir del huevo (Neutral)' | translate }}</p>
+            <p>{{ 'pet.roster.whenHatchedNeutral' | translate }}</p>
             <ul>
               @for (bonus of bonuses(); track $index) {
-                <li>{{ bonusLabel(bonus.stat) | translate }} {{ formatBonus(bonus) }}</li>
+                <li>{{ bonusLabel(bonus.stat) }} {{ formatBonus(bonus) }}</li>
               }
             </ul>
           }
@@ -169,9 +170,20 @@ export class PetRosterComponent {
     const collection = this.collection();
     return petBonuses(collection.pets[id] ? collection : { pets: { [id]: { intimacy: 0 } } }, id);
   });
-  protected readonly name = petName;
+  /** 取得寵物列表使用的名稱。 */
+  protected name(id: string): string {
+    return petDefinition(id) ? this.i18n.t(`pet.${localeKeySegment(id)}.name`) : id;
+  }
+
+  /** 依親密度取得顯示用的等級名稱。 */
+  protected intimacyName(intimacy: number): string {
+    return this.i18n.t(`pet.intimacy.${petIntimacyTier(intimacy).quality}`);
+  }
   protected readonly tier = petIntimacyTier;
-  protected readonly bonusLabel = petBonusLabel;
+  /** 顯示寵物加成的屬性名稱。 */
+  protected bonusLabel(stat: PetBonus['stat']): string {
+    return this.i18n.t(petBonusLabel(stat));
+  }
   protected readonly maximum = PET_MAX_INTIMACY;
   private readonly i18n = inject(TranslateService);
   private readonly assets = inject(AssetManifestService);

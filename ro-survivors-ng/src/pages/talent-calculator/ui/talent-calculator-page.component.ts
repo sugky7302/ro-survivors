@@ -18,12 +18,13 @@ import { combineLatest } from 'rxjs';
 import {
   getFirstJobs,
   getJob,
+  jobTranslationKey,
   getSecondJobs,
   getStartSkill,
   isSecondJob,
   type JobDef,
 } from '@entities/job';
-import { getSkill, SkillTooltipDirective, type SkillDef } from '@entities/skill';
+import { getSkill, skillTooltipDescription, SkillTooltipDirective, type SkillDef, type SkillTooltipData } from '@entities/skill';
 import {
   TALENT_JOB_META,
   TALENT_POINTS_PER_ROW,
@@ -34,6 +35,7 @@ import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets
 import {
   TranslatePipe,
   TranslateService,
+  localeKeySegment,
   localeOptions,
   type Locale,
 } from '@shared/lib/i18n';
@@ -55,8 +57,8 @@ interface JobLineVm {
     <div class="calc-shell">
       <main class="calc-main">
         <header class="calc-header">
-          <h1>{{ 'Árboles de talentos' | translate }}</h1>
-          <div class="lang-switch" role="group" [attr.aria-label]="'Idioma' | translate">
+          <h1>{{ 'talent.calculator.heading' | translate }}</h1>
+          <div class="lang-switch" role="group" [attr.aria-label]="'global.language' | translate">
             @for (opt of languages; track opt.id) {
               <button
                 type="button"
@@ -67,13 +69,13 @@ interface JobLineVm {
               </button>
             }
           </div>
-          <a class="home-link" routerLink="/">{{ 'Jugar' | translate }}</a>
+          <a class="home-link" routerLink="/">{{ 'talent.calculator.play' | translate }}</a>
         </header>
 
         <article class="calc-article">
           <p class="lead">
             {{
-              'Los talentos de todas las clases, tal como están ahora en el juego. Pasa el ratón (o toca) por un talento o una skill para ver lo que hace.'
+              'talent.calculator.introduction'
                 | translate
             }}
           </p>
@@ -109,7 +111,7 @@ interface JobLineVm {
                       <span>{{ jobDisplayName(sec) }}</span>
                     </button>
                   } @empty {
-                    <span class="none">{{ 'Sin 2nd job por ahora' | translate }}</span>
+                    <span class="none">{{ 'talent.calculator.noNdJobYet' | translate }}</span>
                   }
                 </div>
               </div>
@@ -124,23 +126,23 @@ interface JobLineVm {
                 }
                 <h2>{{ jobDisplayName(job) }}</h2>
                 <span class="tag">
-                  {{ (isSecond() ? '2nd job' : '1st job') | translate }}
+                  {{ (isSecond() ? 'job.rank.second' : 'job.rank.first') | translate }}
                 </span>
                 @if (isSecond()) {
-                  <span class="tag dev">{{ 'En desarrollo' | translate }}</span>
+                  <span class="tag dev">{{ 'talent.calculator.inDevelopment' | translate }}</span>
                 }
               </div>
 
-              <p class="jobdesc">{{ job.desc | translate }}</p>
+              <p class="jobdesc">{{ jobDescriptionKey(job) | translate }}</p>
 
               <div class="rule">
                 @if (isSecond()) {
                   <span
-                    [innerHTML]="'Viene de {base}, cuyo árbol conserva (50 puntos). Al subir eliges <b>una sola</b> de estas tres ramas como especialización y pones en ella sus 50 puntos: suma sus 2 skills. Cada clase de 2nd job está aún en desarrollo y puede cambiar.' | translate: { base: baseJobName() }"
+                    [innerHTML]="'talent.calculator.secondJobHint' | translate: { base: baseJobName() }"
                   ></span>
                 } @else {
                   {{
-                    '50 puntos de talento (uno por cada Job Lv), repartidos como quieras entre sus tres ramas.'
+                    'talent.calculator.firstJobHint'
                       | translate
                   }}
                 }
@@ -149,20 +151,20 @@ interface JobLineVm {
               @if (jobSkills().length > 0) {
                 <div class="skills-row">
                   <span>
-                    {{ (isSecond() ? 'Skills que enseñan sus ramas' : 'Skills') | translate }}
+                    {{ (isSecond() ? 'talent.calculator.skillsItsBranchesTeach' : 'talent.calculator.skills') | translate }}
                   </span>
                   @for (skill of jobSkills(); track skill.id) {
                     <button
                       type="button"
                       class="skill-btn"
-                      [attr.aria-label]="skill.name | translate"
-                      [roSkillTooltip]="skill.id"
+                      [attr.aria-label]="skillNameKey(skill.id) | translate"
+                      [roSkillTooltip]="skillTooltip(skill.id)"
                       [tooltipOpenOnClick]="true"
                     >
                       @if (skillIconUrl(skill); as sIco) {
                         <img [src]="sIco" alt="" />
                       } @else {
-                        <span>{{ (skill.name | translate).slice(0, 2) }}</span>
+                        <span>{{ (skillNameKey(skill.id) | translate).slice(0, 2) }}</span>
                       }
                     </button>
                   }
@@ -174,7 +176,7 @@ interface JobLineVm {
               <div class="calc-bar">
                 <b>
                   {{
-                    'Puntos: {n}/{max}'
+                    'talent.calculator.points'
                       | translate: { n: store.spentPoints(), max: maxJobLevel }
                   }}
                 </b>
@@ -184,14 +186,14 @@ interface JobLineVm {
                     [class.active]="store.mode() === 'add'"
                     (click)="store.setMode('add')"
                   >
-                    {{ 'Poner puntos' | translate }}
+                    {{ 'talent.calculator.addPoints' | translate }}
                   </button>
                   <button
                     type="button"
                     [class.active]="store.mode() === 'remove'"
                     (click)="store.setMode('remove')"
                   >
-                    {{ 'Quitar puntos' | translate }}
+                    {{ 'talent.calculator.removePoints' | translate }}
                   </button>
                 </span>
                 <button
@@ -200,11 +202,11 @@ interface JobLineVm {
                   [disabled]="store.spentPoints() === 0"
                   (click)="store.resetCurrentJob()"
                 >
-                  {{ 'Reiniciar talentos' | translate }}
+                  {{ 'talent.actions.reset' | translate }}
                 </button>
                 <span class="muted">
                   {{
-                    'Clic en un talento para poner un punto; clic derecho (o el modo Quitar puntos) para quitarlo.'
+                    'talent.calculator.editHint'
                       | translate
                   }}
                 </span>
@@ -223,20 +225,20 @@ interface JobLineVm {
               />
 
               <div class="legend">
-                <span><i class="l"></i>{{ 'Aprende una skill' | translate }}</span>
-                <span><i class="f"></i>{{ 'Talento final' | translate }}</span>
-                <span>⚔ {{ 'Solo con ciertas armas' | translate }}</span>
-                <span>{{ 'El número: rangos del talento' | translate }}</span>
+                <span><i class="l"></i>{{ 'talent.calculator.learnsASkill' | translate }}</span>
+                <span><i class="f"></i>{{ 'talent.calculator.finalTalent' | translate }}</span>
+                <span>⚔ {{ 'talent.calculator.onlyWithCertainWeapons' | translate }}</span>
+                <span>{{ 'talent.calculator.rankLegend' | translate }}</span>
               </div>
             </section>
           }
 
           <footer class="calc-foot">
             {{
-              'Cada clase tiene 3 ramas; las filas se abren cada {n} puntos puestos en la rama.'
+              'talent.calculator.rowHint'
                 | translate: { n: pointsPerRow }
             }}
-            <a routerLink="/">{{ 'Volver al juego' | translate }}</a>
+            <a routerLink="/">{{ 'talent.calculator.backToTheGame' | translate }}</a>
           </footer>
         </article>
       </main>
@@ -624,7 +626,7 @@ export class TalentCalculatorPageComponent implements OnInit {
   readonly baseJobName = computed<string>(() => {
     const job = this.selectedJob();
     const base = job?.base ? getJob(job.base) : undefined;
-    return base ? this.i18n.translate(base.name) : '';
+    return base ? this.i18n.t(jobTranslationKey(base)) : '';
   });
 
   readonly jobSkills = computed<readonly SkillDef[]>(() => {
@@ -671,10 +673,29 @@ export class TalentCalculatorPageComponent implements OnInit {
     void this.i18n.setLocale(locale);
   }
 
+  /** 取得目前職業的介紹 key。 */
+  protected jobDescriptionKey(job: JobDef): string {
+    return jobTranslationKey(job, 'description');
+  }
+
+  /** 提供天賦模擬器用的技能標題與說明 key。 */
+  protected skillTooltip(id: string): SkillTooltipData {
+    return {
+      id,
+      nameKey: this.skillNameKey(id),
+      descriptionKey: skillTooltipDescription(id) ? `skill.${localeKeySegment(id)}.tooltipDescription` : undefined,
+    };
+  }
+
+  /** 取得技能的顯示名稱 key。 */
+  protected skillNameKey(id: string): string {
+    return `skill.${localeKeySegment(id)}.name`;
+  }
+
   jobDisplayName(job: JobDef): string {
-    const male = this.i18n.translate(job.name);
+    const male = this.i18n.t(jobTranslationKey(job));
     if (job.nameF) {
-      return `${male} / ${this.i18n.translate(job.nameF)}`;
+      return `${male} / ${this.i18n.t(jobTranslationKey(job, 'femaleName'))}`;
     }
     return male;
   }

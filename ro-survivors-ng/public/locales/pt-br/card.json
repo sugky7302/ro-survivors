@@ -1,383 +1,840 @@
 {
   "4001": {
-    "name": "Carta Poring"
+    "name": "Carta Poring",
+    "effect": {
+      "1": "+3% de Esquiva",
+      "2": "+2% de crítico"
+    }
   },
   "4002": {
-    "name": "Carta Fabre"
+    "name": "Carta Fabre",
+    "effect": {
+      "1": "+30 de HP máximo"
+    }
   },
   "4003": {
-    "name": "Carta Pupa"
+    "name": "Carta Pupa",
+    "effect": {
+      "1": "+40 de HP máximo"
+    }
   },
   "4004": {
-    "name": "Carta Drops"
+    "name": "Carta Drops",
+    "effect": {
+      "1": "+6% de velocidade do projétil",
+      "2": "+3% de dano"
+    }
   },
   "4006": {
-    "name": "Carta Lunático"
+    "name": "Carta Lunático",
+    "effect": {
+      "1": "+3% de crítico",
+      "2": "+2% de Esquiva"
+    }
   },
   "4007": {
-    "name": "Carta Ovo de PecoPeco"
+    "name": "Carta Ovo de PecoPeco",
+    "effect": {
+      "1": "-3% de dano recebido"
+    }
   },
   "4008": {
-    "name": "Carta Picky"
+    "name": "Carta Picky",
+    "effect": {
+      "1": "+3% de dano",
+      "2": "+10 de HP máximo"
+    }
   },
   "4009": {
-    "name": "Carta Chonchon"
+    "name": "Carta Chonchon",
+    "effect": {
+      "1": "+5% de velocidade de movimento"
+    }
   },
   "4010": {
-    "name": "Carta Salgueiro"
+    "name": "Carta Salgueiro",
+    "effect": {
+      "1": "+5 de Aceleração"
+    }
   },
   "4012": {
-    "name": "Carta Ovo de Besouro-Ladrão"
+    "name": "Carta Ovo de Besouro-Ladrão",
+    "effect": {
+      "1": "+25 de HP máximo",
+      "2": "+1 de armadura"
+    }
   },
   "4014": {
-    "name": "Carta Sapo de Rodda"
+    "name": "Carta Sapo de Rodda",
+    "effect": {
+      "1": "+40 de HP máximo"
+    }
   },
   "4015": {
-    "name": "Carta Condor"
+    "name": "Carta Condor",
+    "effect": {
+      "1": "+5% de Esquiva"
+    }
   },
   "4016": {
-    "name": "Carta Besouro-Ladrão"
+    "name": "Carta Besouro-Ladrão",
+    "effect": {
+      "1": "+3% de Esquiva"
+    }
   },
   "4017": {
-    "name": "Carta Bebê Selvagem"
+    "name": "Carta Bebê Selvagem",
+    "effect": {
+      "1": "+5% de chance de atordoar ao acertar"
+    }
   },
   "4019": {
-    "name": "Carta Zangão"
+    "name": "Carta Zangão",
+    "effect": {
+      "1": "+3% de dano",
+      "2": "+1% de crítico"
+    }
   },
   "4020": {
-    "name": "Carta Familiar"
+    "name": "Carta Familiar",
+    "effect": {
+      "1": "+3% de chance de atordoar ao acertar"
+    }
   },
   "4021": {
-    "name": "Carta Rocker"
+    "name": "Carta Rocker",
+    "effect": {
+      "1": "+4% de dano"
+    }
   },
   "4022": {
-    "name": "Carta Esporo"
+    "name": "Carta Esporo",
+    "effect": {
+      "1": "+2 de armadura"
+    }
   },
   "4023": {
-    "name": "Carta Filhote de Lobo do Deserto"
+    "name": "Carta Filhote de Lobo do Deserto",
+    "effect": {
+      "1": "+3 de Aceleração"
+    }
   },
   "4024": {
-    "name": "Carta Plankton"
+    "name": "Carta Plankton",
+    "effect": {
+      "1": "+4% de chance de atordoar ao acertar"
+    },
+    "expandedEffect": {
+      "1": "+5% de chance de causar Sono ao atacar"
+    }
   },
   "4025": {
-    "name": "Carta Esqueleto"
+    "name": "Carta Esqueleto",
+    "effect": {
+      "1": "+4% de dano",
+      "2": "+2% de chance de atordoar ao acertar"
+    }
   },
   "4026": {
-    "name": "Carta Besouro-Ladrão Fêmea"
+    "name": "Carta Besouro-Ladrão Fêmea",
+    "effect": {
+      "1": "+2% de crítico",
+      "2": "+2% de dano"
+    }
   },
   "4027": {
-    "name": "Carta Kukre"
+    "name": "Carta Kukre",
+    "effect": {
+      "1": "+2 AGI"
+    }
   },
   "4028": {
-    "name": "Carta Tarou"
+    "name": "Carta Tarou",
+    "effect": {
+      "1": "+2 FOR"
+    }
   },
   "4029": {
-    "name": "Carta Lobo"
+    "name": "Carta Lobo",
+    "effect": {
+      "1": "+3% de dano",
+      "2": "+2% de crítico"
+    }
   },
   "4030": {
-    "name": "Carta Mandrágora"
+    "name": "Carta Mandrágora",
+    "effect": {
+      "1": "+5% de dano"
+    }
   },
   "4033": {
-    "name": "Carta Poporing"
+    "name": "Carta Poporing",
+    "effect": {
+      "1": "+0,5 HP/s"
+    }
   },
   "4034": {
-    "name": "Carta Rabo-de-Verme"
+    "name": "Carta Rabo-de-Verme",
+    "effect": {
+      "1": "+2 DEX"
+    }
   },
   "4035": {
-    "name": "Carta Hidra"
+    "name": "Carta Hidra",
+    "effect": {
+      "1": "+5% de dano"
+    }
   },
   "4037": {
-    "name": "Carta Jiboia"
+    "name": "Carta Jiboia",
+    "effect": {
+      "1": "+3% de crítico",
+      "2": "+2% de dano"
+    }
   },
   "4038": {
-    "name": "Carta Zumbi"
+    "name": "Carta Zumbi",
+    "effect": {
+      "1": "+1 HP/s"
+    }
   },
   "4040": {
-    "name": "Carta Creamy"
+    "name": "Carta Creamy",
+    "effect": {
+      "1": "+4% de velocidade de movimento",
+      "2": "+2% de Esquiva"
+    }
   },
   "4041": {
-    "name": "Carta Coco"
+    "name": "Carta Coco",
+    "effect": {
+      "1": "+1 de armadura",
+      "2": "+20 de HP máximo"
+    }
   },
   "4044": {
-    "name": "Carta Fumacento"
+    "name": "Carta Fumacento",
+    "effect": {
+      "1": "+12% de raio de coleta",
+      "2": "+3% de velocidade de movimento"
+    }
   },
   "4047": {
-    "name": "Carta Ghostring"
+    "name": "Carta Ghostring",
+    "effect": {
+      "1": "+12% de Esquiva",
+      "2": "-0,5 HP/s"
+    }
   },
   "4048": {
-    "name": "Carta Esporo Venenoso"
+    "name": "Carta Esporo Venenoso",
+    "effect": {
+      "1": "+2 FOR"
+    }
   },
   "4049": {
-    "name": "Carta Vadon"
+    "name": "Carta Vadon",
+    "effect": {
+      "1": "+5% de dano"
+    }
   },
   "4052": {
-    "name": "Carta Salgueiro Ancião"
+    "name": "Carta Salgueiro Ancião",
+    "effect": {
+      "1": "+2 INT"
+    }
   },
   "4054": {
-    "name": "Carta Angeling"
+    "name": "Carta Angeling",
+    "effect": {
+      "1": "+60 de HP máximo",
+      "2": "+2 de armadura"
+    }
   },
   "4055": {
-    "name": "Carta Marina"
+    "name": "Carta Marina",
+    "effect": {
+      "1": "+5% de chance de atordoar ao acertar",
+      "2": "+2% de dano"
+    }
   },
   "4060": {
-    "name": "Carta Goblin"
+    "name": "Carta Goblin",
+    "effect": {
+      "1": "+8% de dano"
+    }
   },
   "4061": {
-    "name": "Carta Cornutus"
+    "name": "Carta Cornutus",
+    "effect": {
+      "1": "+1 de armadura",
+      "2": "-3% de dano recebido"
+    }
   },
   "4066": {
-    "name": "Carta Guerreiro Orc"
+    "name": "Carta Guerreiro Orc",
+    "effect": {
+      "1": "-8% de dano recebido"
+    }
   },
   "4069": {
-    "name": "Carta Drainliar"
+    "name": "Carta Drainliar",
+    "effect": {
+      "1": "+5% de dano"
+    }
   },
   "4071": {
-    "name": "Carta Orc Zumbi"
+    "name": "Carta Orc Zumbi",
+    "effect": {
+      "1": "+5% de Esquiva",
+      "2": "-30% de dano da propriedade Maldito"
+    }
   },
   "4073": {
-    "name": "Carta Esqueleto Pirata"
+    "name": "Carta Esqueleto Pirata",
+    "effect": {
+      "1": "+15% de zeny"
+    }
   },
   "4074": {
-    "name": "Carta Pé-Grande"
+    "name": "Carta Pé-Grande",
+    "effect": {
+      "1": "-3% de dano recebido"
+    }
   },
   "4075": {
-    "name": "Carta Argos"
+    "name": "Carta Argos",
+    "effect": {
+      "1": "+1 de armadura",
+      "2": "-2% de dano recebido"
+    }
   },
   "4077": {
-    "name": "Carta Fen"
+    "name": "Carta Fen",
+    "effect": {
+      "1": "+4 de Aceleração"
+    }
   },
   "4080": {
-    "name": "Carta Flora"
+    "name": "Carta Flora",
+    "effect": {
+      "1": "+5% de dano"
+    }
   },
   "4084": {
-    "name": "Carta Esfera Marinha"
+    "name": "Carta Esfera Marinha",
+    "effect": {
+      "1": "+5% de área"
+    }
   },
   "4085": {
-    "name": "Carta Orc Esqueleto"
+    "name": "Carta Orc Esqueleto",
+    "effect": {
+      "1": "+12% de dano contra chefes e mortos-vivos"
+    }
   },
   "4086": {
-    "name": "Carta Esqueleto Soldado"
+    "name": "Carta Esqueleto Soldado",
+    "effect": {
+      "1": "+5% de crítico"
+    }
   },
   "4089": {
-    "name": "Carta Peixe-Espada"
+    "name": "Carta Peixe-Espada",
+    "effect": {
+      "1": "+1 de armadura",
+      "2": "-3% de dano recebido"
+    }
   },
   "4090": {
-    "name": "Carta Munak"
+    "name": "Carta Munak",
+    "effect": {
+      "1": "+2 de armadura"
+    }
   },
   "4091": {
-    "name": "Carta Kobold"
+    "name": "Carta Kobold",
+    "effect": {
+      "1": "+5% de crítico"
+    }
   },
   "4093": {
-    "name": "Carta Obeaune"
+    "name": "Carta Obeaune",
+    "effect": {
+      "1": "+25 de HP máximo"
+    }
   },
   "4094": {
-    "name": "Carta Esqueleto Arqueiro"
+    "name": "Carta Esqueleto Arqueiro",
+    "effect": {
+      "1": "+2% de crítico",
+      "2": "+5% de dano crítico"
+    }
   },
   "4095": {
-    "name": "Carta Marse"
+    "name": "Carta Marse",
+    "effect": {
+      "1": "+5% de Esquiva"
+    }
   },
   "4098": {
-    "name": "Carta Dokebi"
+    "name": "Carta Dokebi",
+    "effect": {
+      "1": "+4% de Esquiva",
+      "2": "+2% de velocidade de movimento"
+    }
   },
   "4100": {
-    "name": "Carta Sohee"
+    "name": "Carta Sohee",
+    "effect": {
+      "1": "+4 de Aceleração",
+      "2": "+15 de HP máximo"
+    }
   },
   "4102": {
-    "name": "Carta Sussurro"
+    "name": "Carta Sussurro",
+    "effect": {
+      "1": "+8% de Esquiva",
+      "2": "+4% de dano recebido"
+    }
   },
   "4103": {
-    "name": "Carta Horong"
+    "name": "Carta Horong",
+    "effect": {
+      "1": "+4% de área"
+    }
   },
   "4111": {
-    "name": "Carta Strouf"
+    "name": "Carta Strouf",
+    "effect": {
+      "1": "+8% de dano contra chefes e elites"
+    }
   },
   "4114": {
-    "name": "Carta Argiope"
+    "name": "Carta Argiope",
+    "effect": {
+      "1": "+1 de armadura",
+      "2": "+25 de HP máximo"
+    }
   },
   "4116": {
-    "name": "Carta Ísis"
+    "name": "Carta Ísis",
+    "effect": {
+      "1": "+5% de Esquiva",
+      "2": "-30% de dano da propriedade Sombrio"
+    }
   },
   "4118": {
-    "name": "Carta Petite Terrestre"
+    "name": "Carta Petite Terrestre",
+    "effect": {
+      "1": "+5% de dano"
+    }
   },
   "4120": {
-    "name": "Carta Petite Celeste"
+    "name": "Carta Petite Celeste",
+    "effect": {
+      "1": "-4% de dano recebido"
+    }
   },
   "4123": {
-    "name": "Carta Eddga"
+    "name": "Carta Eddga",
+    "effect": {
+      "1": "+12% de velocidade de movimento",
+      "2": "+2 de armadura"
+    }
   },
   "4125": {
-    "name": "Carta Deviace"
+    "name": "Carta Deviace",
+    "effect": {
+      "1": "+6% de dano"
+    }
   },
   "4126": {
-    "name": "Carta Minorous"
+    "name": "Carta Minorous",
+    "effect": {
+      "1": "+5 ATQ",
+      "2": "+15% de dano contra Grandes"
+    }
   },
   "4128": {
-    "name": "Carta Besouro-Ladrão Dourado"
+    "name": "Carta Besouro-Ladrão Dourado",
+    "effect": {
+      "1": "-15% de dano recebido"
+    }
   },
   "4131": {
-    "name": "Carta Flor do Luar"
+    "name": "Carta Flor do Luar",
+    "effect": {
+      "1": "+8% de velocidade de movimento",
+      "2": "+0,6 HP/s em movimento"
+    }
   },
   "4137": {
-    "name": "Carta Drake"
+    "name": "Carta Drake",
+    "effect": {
+      "1": "+15% de dano contra chefes e elites",
+      "2": "+5% de dano"
+    }
   },
   "4143": {
-    "name": "Carta Orc Herói"
+    "name": "Carta Orc Herói",
+    "effect": {
+      "1": "+3 de armadura",
+      "2": "+40 de HP máximo"
+    }
   },
   "4144": {
-    "name": "Carta Osíris"
+    "name": "Carta Osíris",
+    "effect": {
+      "1": "Você revive uma vez por partida com todo o HP"
+    }
   },
   "4147": {
-    "name": "Carta Bafomé"
+    "name": "Carta Bafomé",
+    "effect": {
+      "1": "+20% de área",
+      "2": "+10% de dano"
+    }
   },
   "4155": {
-    "name": "Carta Líder Goblin"
+    "name": "Carta Líder Goblin",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+3% de crítico"
+    }
   },
   "4156": {
-    "name": "Carta Goblin Steamrider"
+    "name": "Carta Goblin Steamrider",
+    "effect": {
+      "1": "+2% de crítico",
+      "2": "+10% de dano crítico"
+    }
   },
   "4157": {
-    "name": "Carta Goblin Arqueiro"
+    "name": "Carta Goblin Arqueiro",
+    "effect": {
+      "1": "+2% de crítico",
+      "2": "+10% de dano crítico"
+    }
   },
   "4159": {
-    "name": "Carta Nove Caudas"
+    "name": "Carta Nove Caudas",
+    "effect": {
+      "1": "+2 AGI",
+      "2": "+2,5% de Esquiva"
+    }
   },
   "4172": {
-    "name": "The Paper Card"
+    "name": "The Paper Card",
+    "effect": {
+      "1": "+20% de dano crítico"
+    }
   },
   "4174": {
-    "name": "Carta Deviling"
+    "name": "Carta Deviling",
+    "effect": {
+      "1": "-12% de dano recebido"
+    }
   },
   "4178": {
-    "name": "Carta Lavadeira"
+    "name": "Carta Lavadeira",
+    "effect": {
+      "1": "+4% de velocidade de movimento"
+    }
   },
   "4179": {
-    "name": "Carta Libélula"
+    "name": "Carta Libélula",
+    "effect": {
+      "1": "+1 AGI",
+      "2": "+2% de Esquiva"
+    }
   },
   "4183": {
-    "name": "Carta Lobo Errante"
+    "name": "Carta Lobo Errante",
+    "effect": {
+      "1": "+1 FOR",
+      "2": "+4% de dano"
+    }
   },
   "4188": {
-    "name": "Carta Leib Olmai"
+    "name": "Carta Leib Olmai",
+    "effect": {
+      "1": "-10% de dano da propriedade Fogo"
+    }
   },
   "4195": {
-    "name": "Leaf Cat Card"
+    "name": "Leaf Cat Card",
+    "effect": {
+      "1": "-5% de dano recebido"
+    }
   },
   "4197": {
-    "name": "Carta Mastering"
+    "name": "Carta Mastering",
+    "effect": {
+      "1": "+6% de Esquiva",
+      "2": "+3% de crítico"
+    }
   },
   "4199": {
-    "name": "Carta Tritão"
+    "name": "Carta Tritão",
+    "effect": {
+      "1": "+0,6 HP/s"
+    }
   },
   "4210": {
-    "name": "Wanderer Card"
+    "name": "Wanderer Card",
+    "effect": {
+      "1": "+6% de Esquiva",
+      "2": "+4% de velocidade de movimento"
+    }
   },
   "4211": {
-    "name": "Carta Vocal"
+    "name": "Carta Vocal",
+    "effect": {
+      "1": "+6% de velocidade de movimento",
+      "2": "+3% de Esquiva"
+    }
   },
   "4212": {
-    "name": "Carta Bongun"
+    "name": "Carta Bongun",
+    "effect": {
+      "1": "+2 VIT"
+    }
   },
   "4217": {
-    "name": "Enchanted Peach Tree Card"
+    "name": "Enchanted Peach Tree Card",
+    "effect": {
+      "1": "+1,2 HP/s"
+    }
   },
   "4221": {
-    "name": "Carta Esqueleto General"
+    "name": "Carta Esqueleto General",
+    "effect": {
+      "1": "+6% de velocidade de movimento",
+      "2": "+5% de dano contra chefes e mortos-vivos"
+    }
   },
   "4225": {
-    "name": "Stone Shooter Card"
+    "name": "Stone Shooter Card",
+    "effect": {
+      "1": "+5% de dano"
+    }
   },
   "4227": {
-    "name": "Spring Rabbit Card"
+    "name": "Spring Rabbit Card",
+    "effect": {
+      "1": "+50% de cura da carne"
+    }
   },
   "4239": {
-    "name": "Iron Fist Card"
+    "name": "Iron Fist Card",
+    "effect": {
+      "1": "+8% de EXP"
+    }
   },
   "4259": {
-    "name": "Wooden Golem Card"
+    "name": "Wooden Golem Card",
+    "effect": {
+      "1": "+2 de armadura",
+      "2": "+1 HP/s"
+    }
   },
   "4266": {
-    "name": "Carta Eclipse"
+    "name": "Carta Eclipse",
+    "effect": {
+      "1": "+50 de HP máximo",
+      "2": "+1 de armadura"
+    }
   },
   "4283": {
-    "name": "Carta Guardião da Floresta"
+    "name": "Carta Guardião da Floresta",
+    "effect": {
+      "1": "+30 de HP máximo",
+      "2": "+1 de armadura"
+    }
   },
   "4287": {
-    "name": "Kapha Card"
+    "name": "Kapha Card",
+    "effect": {
+      "1": "-4% de dano recebido",
+      "2": "+30 de HP máximo"
+    }
   },
   "4290": {
-    "name": "Carta Gato de Nove Caudas"
+    "name": "Carta Gato de Nove Caudas",
+    "effect": {
+      "1": "+50 de HP máximo",
+      "2": "+0,5 HP/s"
+    }
   },
   "4291": {
-    "name": "Carta Líder Kobold"
+    "name": "Carta Líder Kobold",
+    "effect": {
+      "1": "+8% de dano",
+      "2": "+3% de crítico"
+    }
   },
   "4292": {
-    "name": "Carta Kobold Arqueiro"
+    "name": "Carta Kobold Arqueiro",
+    "effect": {
+      "1": "+2% de crítico",
+      "2": "+10% de dano crítico"
+    }
   },
   "4296": {
-    "name": "Carta Cãibra"
+    "name": "Carta Cãibra",
+    "effect": {
+      "1": "+12% de zeny"
+    }
   },
   "4306": {
-    "name": "Carta Sapo-Cururu"
+    "name": "Carta Sapo-Cururu",
+    "effect": {
+      "1": "+5% de Esquiva"
+    }
   },
   "4314": {
-    "name": "Carta Penomena"
+    "name": "Carta Penomena",
+    "effect": {
+      "1": "-6% de dano recebido"
+    }
   },
   "4318": {
-    "name": "Carta Cavaleiro da Tempestade"
+    "name": "Carta Cavaleiro da Tempestade",
+    "effect": {
+      "1": "+20% de chance de congelar ao atacar"
+    }
   },
   "4324": {
-    "name": "Carta Hatii"
+    "name": "Carta Hatii",
+    "effect": {
+      "1": "+50% de chance de congelar atacantes corpo a corpo ao ser atingido"
+    }
   },
   "4328": {
-    "name": "Carta Yao Jun"
+    "name": "Carta Yao Jun",
+    "effect": {
+      "1": "-6% de dano recebido",
+      "2": "+3% de Esquiva"
+    }
   },
   "4330": {
-    "name": "Dark Snake Lord Card"
+    "name": "Dark Snake Lord Card",
+    "effect": {
+      "1": "+3 INT",
+      "2": "+6 de Aceleração"
+    }
   },
   "4340": {
-    "name": "Carta Ursinho"
+    "name": "Carta Ursinho",
+    "effect": {
+      "1": "-30% de dano da raça Morto-Vivo"
+    }
   },
   "4372": {
-    "name": "White Lady Card"
+    "name": "White Lady Card",
+    "effect": {
+      "1": "+8% de HP máximo",
+      "2": "+1 HP/s"
+    }
   },
   "4375": {
-    "name": "Carta Orc Bebê"
+    "name": "Carta Orc Bebê",
+    "effect": {
+      "1": "+10% de Esquiva",
+      "2": "-10% de dano da propriedade Neutro"
+    }
   },
   "4524": {
-    "name": "Carta Dramoh Rei"
+    "name": "Carta Dramoh Rei",
+    "effect": {
+      "1": "+2 FOR"
+    }
   },
   "4525": {
-    "name": "Carta Kraken"
+    "name": "Carta Kraken",
+    "effect": {
+      "1": "+8% de Esquiva",
+      "2": "+3% de crítico"
+    }
   },
   "94147": {
-    "name": "Baphomet Card [Prize]"
+    "name": "Baphomet Card [Prize]",
+    "effect": {
+      "1": "+20% de área",
+      "2": "+10% de dano"
+    }
   },
   "94148": {
     "name": "Baphomet Card [Prize · Expired]"
   },
   "95061": {
-    "name": "Goblin Card I"
+    "name": "Goblin Card I",
+    "effect": {
+      "1": "+4% de crítico",
+      "2": "+8% de dano crítico"
+    }
   },
   "95062": {
-    "name": "Goblin Card II"
+    "name": "Goblin Card II",
+    "effect": {
+      "1": "+30 de HP máximo"
+    }
   },
   "95063": {
-    "name": "Goblin Card III"
+    "name": "Goblin Card III",
+    "effect": {
+      "1": "+5% de velocidade de movimento"
+    }
   },
   "95064": {
-    "name": "Goblin Card IV"
+    "name": "Goblin Card IV",
+    "effect": {
+      "1": "-3% de dano recebido"
+    }
   },
   "95065": {
-    "name": "Goblin Card V"
+    "name": "Goblin Card V",
+    "effect": {
+      "1": "+3% de Esquiva"
+    }
   },
   "95092": {
-    "name": "Kobold Card II"
+    "name": "Kobold Card II",
+    "effect": {
+      "1": "+5 de Aceleração"
+    }
   },
   "95093": {
-    "name": "Kobold Card III"
+    "name": "Kobold Card III",
+    "effect": {
+      "1": "+5% de dano"
+    }
   },
   "300297": {
-    "name": "Carta Rei Goblin"
+    "name": "Carta Rei Goblin",
+    "effect": {
+      "1": "+10% de dano"
+    }
+  },
+  "filter": {
+    "accessory": "Acessório",
+    "all": "Todas",
+    "armor": "Armadura",
+    "garment": "Capa",
+    "headgear": "Cabeça",
+    "shield": "Escudo",
+    "shoes": "Calçados",
+    "weapon": "Arma"
+  },
+  "panel": {
+    "done": "Feito"
+  },
+  "socket": {
+    "remove": "Remover cartas",
+    "removeAll": "Remover todas as cartas",
+    "removeEquippedMany": "{n} cartas serão removidas de todo o equipamento que você está usando. Elas voltam para o seu álbum.",
+    "removeEquippedOne": "1 carta será removida do equipamento que você está usando. Ela volta para o seu álbum.",
+    "title": "Inserir cartas"
   }
 }

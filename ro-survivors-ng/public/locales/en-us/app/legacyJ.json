@@ -1,7 +1,4 @@
 {
-  "jacket": "Jacket",
-  "jamadhar": "Jamadhar",
-  "javelin": "Javelin",
   "jeJeJeQueLastimaConLoBienQueIbaLaCeremonia": "Heh, heh, heh... What a pity. The ceremony was going so well.",
   "jefe": "Boss",
   "jefesAB": "Bosses {a} / {b}",
@@ -11,7 +8,6 @@
   "jefesNames": "Bosses: {names}",
   "jefesT": "Bosses · {t}",
   "jefesYMvp": "Bosses and MVP",
-  "jitte": "Jitte",
   "joJoJoEsteEsElQueNosHaTenidoParadosMinutoYMedi": "Ho, ho, ho! This is the one who held us back for a minute and a half?",
   "joJoJoEsteNovatoBocazasEntroEnMiCamaroteComoSi": "Ho, ho, ho... This loudmouthed rookie walked into my cabin as if he owned it. He'll do nicely for my crew... and you'll be next.",
   "joJoJoMasAlmasParaMiTripulacionEstePistoleroYa": "Yo ho ho... More souls for my crew. This gunslinger is already mine, and you'll be next.",
@@ -41,11 +37,5 @@
   "juicioDelCielo": "Judgement of Heaven",
   "juicioFinal": "Final Judgement",
   "jupitelThunderAturdeConUn0DeProbabilidad": "Jupitel Thunder has a {0}% chance to stun.",
-  "jupitelThunderAturdeConUn12DeProbabilidad": "Jupitel Thunder has a 12% chance to stun.",
-  "jupitelThunderAturdeConUn18DeProbabilidad": "Jupitel Thunder has a 18% chance to stun.",
-  "jupitelThunderAturdeConUn6DeProbabilidad": "Jupitel Thunder has a 6% chance to stun.",
-  "jupitelThunderHaceUn150MasDeDanoEnUn50MasDeAre": "Jupitel Thunder deals 150% more damage in a 50% larger area.",
-  "jupitelThunderPegaMasAturdeEIonizaHastaUnSoloT": "Jupitel Thunder hits harder, stuns and ionizes, up to one huge thunderbolt.",
-  "jupitelThunderYLordOfVermilionRayosQueNoParan": "Jupitel Thunder and Lord of Vermilion: lightning that never stops.",
-  "jur": "Jur"
+  "jupitelThunderPegaMasAturdeEIonizaHastaUnSoloT": "Jupitel Thunder hits harder, stuns and ionizes, up to one huge thunderbolt."
 }

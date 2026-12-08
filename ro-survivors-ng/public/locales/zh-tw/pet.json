@@ -194,5 +194,118 @@
     "needsLoyal": "{pet}必須達到忠誠。",
     "obtained": "已取得",
     "readyToEvolve": "可以進化了！"
+  },
+  "angeling": {
+    "name": "天使波利"
+  },
+  "babyDesertWolf": {
+    "name": "沙漠幼狼"
+  },
+  "bonGun": {
+    "name": "妖道"
+  },
+  "bonus": {
+    "agi": "AGI",
+    "armor": "Defensa",
+    "castHaste": "Vel. de casteo",
+    "critChance": "爆擊",
+    "damageMult": "傷害",
+    "damageReduction": "傷害減免",
+    "dex": "DEX",
+    "flee": "閃避",
+    "haste": "Vel. de ataque",
+    "int": "INT",
+    "luk": "LUK",
+    "maxHp": "HP máx.",
+    "maxHpPct": "HP máx.",
+    "potionMult": "Curación de pociones",
+    "regen": "回復",
+    "regenMoving": "Regeneración en movimiento",
+    "speedMult": "速度",
+    "str": "STR",
+    "vit": "VIT"
+  },
+  "catONineTail": {
+    "name": "狂暴月夜貓"
+  },
+  "darkSnakeLord": {
+    "name": "蛇王"
+  },
+  "dokebi": {
+    "name": "土人"
+  },
+  "drops": {
+    "name": "土波利"
+  },
+  "familiar": {
+    "name": "吸血蝙蝠"
+  },
+  "goblinLeader": {
+    "name": "哥布靈首領"
+  },
+  "hyegun": {
+    "name": "妖君"
+  },
+  "intimacy": {
+    "0": "Neutral",
+    "1": "Cordial",
+    "2": "忠誠"
+  },
+  "lunatic": {
+    "name": "瘋兔"
+  },
+  "mastering": {
+    "name": "波利之王"
+  },
+  "moonlight": {
+    "name": "月夜貓"
+  },
+  "munak": {
+    "name": "殭屍"
+  },
+  "nineTail": {
+    "name": "九尾狐"
+  },
+  "petite": {
+    "name": "小龍"
+  },
+  "picky": {
+    "name": "小雞"
+  },
+  "poisonSpore": {
+    "name": "毒魔菇"
+  },
+  "poporing": {
+    "name": "波波利"
+  },
+  "poring": {
+    "name": "波利"
+  },
+  "rocker": {
+    "name": "搖滾蝗蟲"
+  },
+  "roster": {
+    "intimacy": "親密度",
+    "leaveAtHome": "留在家裡",
+    "takeAlong": "攜帶",
+    "whenHatchedNeutral": "孵化時（普通）"
+  },
+  "savageBabe": {
+    "name": "小野豬"
+  },
+  "smokie": {
+    "name": "狸貓"
+  },
+  "sohee": {
+    "name": "鬼女"
+  },
+  "spore": {
+    "name": "魔菇"
+  },
+  "whisper": {
+    "name": "白幽靈"
+  },
+  "willow": {
+    "name": "樹精"
   }
 }

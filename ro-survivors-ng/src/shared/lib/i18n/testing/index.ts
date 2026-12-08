@@ -8,6 +8,9 @@ import esJob from '../../../../../public/locales/es-es/job.json';
 import esSkill from '../../../../../public/locales/es-es/skill.json';
 import esEquipment from '../../../../../public/locales/es-es/equipment.json';
 import esPet from '../../../../../public/locales/es-es/pet.json';
+import esMonster from '../../../../../public/locales/es-es/monster.json';
+import esTalent from '../../../../../public/locales/es-es/talent.json';
+import esCard from '../../../../../public/locales/es-es/card.json';
 import esPlaza from '../../../../../public/locales/es-es/plaza.json';
 import esNpc from '../../../../../public/locales/es-es/npc.json';
 import enGlobal from '../../../../../public/locales/en-us/global.json';
@@ -19,6 +22,9 @@ import enJob from '../../../../../public/locales/en-us/job.json';
 import enSkill from '../../../../../public/locales/en-us/skill.json';
 import enEquipment from '../../../../../public/locales/en-us/equipment.json';
 import enPet from '../../../../../public/locales/en-us/pet.json';
+import enMonster from '../../../../../public/locales/en-us/monster.json';
+import enTalent from '../../../../../public/locales/en-us/talent.json';
+import enCard from '../../../../../public/locales/en-us/card.json';
 import enPlaza from '../../../../../public/locales/en-us/plaza.json';
 import enNpc from '../../../../../public/locales/en-us/npc.json';
 import zhGlobal from '../../../../../public/locales/zh-tw/global.json';
@@ -30,6 +36,9 @@ import zhJob from '../../../../../public/locales/zh-tw/job.json';
 import zhSkill from '../../../../../public/locales/zh-tw/skill.json';
 import zhEquipment from '../../../../../public/locales/zh-tw/equipment.json';
 import zhPet from '../../../../../public/locales/zh-tw/pet.json';
+import zhMonster from '../../../../../public/locales/zh-tw/monster.json';
+import zhTalent from '../../../../../public/locales/zh-tw/talent.json';
+import zhCard from '../../../../../public/locales/zh-tw/card.json';
 import zhPlaza from '../../../../../public/locales/zh-tw/plaza.json';
 import zhNpc from '../../../../../public/locales/zh-tw/npc.json';
 import ptGlobal from '../../../../../public/locales/pt-br/global.json';
@@ -41,6 +50,9 @@ import ptJob from '../../../../../public/locales/pt-br/job.json';
 import ptSkill from '../../../../../public/locales/pt-br/skill.json';
 import ptEquipment from '../../../../../public/locales/pt-br/equipment.json';
 import ptPet from '../../../../../public/locales/pt-br/pet.json';
+import ptMonster from '../../../../../public/locales/pt-br/monster.json';
+import ptTalent from '../../../../../public/locales/pt-br/talent.json';
+import ptCard from '../../../../../public/locales/pt-br/card.json';
 import ptPlaza from '../../../../../public/locales/pt-br/plaza.json';
 import ptNpc from '../../../../../public/locales/pt-br/npc.json';
 import jaGlobal from '../../../../../public/locales/ja-jp/global.json';
@@ -52,6 +64,9 @@ import jaJob from '../../../../../public/locales/ja-jp/job.json';
 import jaSkill from '../../../../../public/locales/ja-jp/skill.json';
 import jaEquipment from '../../../../../public/locales/ja-jp/equipment.json';
 import jaPet from '../../../../../public/locales/ja-jp/pet.json';
+import jaMonster from '../../../../../public/locales/ja-jp/monster.json';
+import jaTalent from '../../../../../public/locales/ja-jp/talent.json';
+import jaCard from '../../../../../public/locales/ja-jp/card.json';
 import jaPlaza from '../../../../../public/locales/ja-jp/plaza.json';
 import jaNpc from '../../../../../public/locales/ja-jp/npc.json';
 
@@ -66,6 +81,9 @@ const catalogues = new Map<string, unknown>([
   ['locales/es-es/skill.json', esSkill],
   ['locales/es-es/equipment.json', esEquipment],
   ['locales/es-es/pet.json', esPet],
+  ['locales/es-es/monster.json', esMonster],
+  ['locales/es-es/talent.json', esTalent],
+  ['locales/es-es/card.json', esCard],
   ['locales/es-es/plaza.json', esPlaza],
   ['locales/es-es/npc.json', esNpc],
   // en-us 的已發佈領域。
@@ -78,6 +96,9 @@ const catalogues = new Map<string, unknown>([
   ['locales/en-us/skill.json', enSkill],
   ['locales/en-us/equipment.json', enEquipment],
   ['locales/en-us/pet.json', enPet],
+  ['locales/en-us/monster.json', enMonster],
+  ['locales/en-us/talent.json', enTalent],
+  ['locales/en-us/card.json', enCard],
   ['locales/en-us/plaza.json', enPlaza],
   ['locales/en-us/npc.json', enNpc],
   // zh-tw 的已發佈領域。
@@ -90,6 +111,9 @@ const catalogues = new Map<string, unknown>([
   ['locales/zh-tw/skill.json', zhSkill],
   ['locales/zh-tw/equipment.json', zhEquipment],
   ['locales/zh-tw/pet.json', zhPet],
+  ['locales/zh-tw/monster.json', zhMonster],
+  ['locales/zh-tw/talent.json', zhTalent],
+  ['locales/zh-tw/card.json', zhCard],
   ['locales/zh-tw/plaza.json', zhPlaza],
   ['locales/zh-tw/npc.json', zhNpc],
   // pt-br 的已發佈領域。
@@ -102,6 +126,9 @@ const catalogues = new Map<string, unknown>([
   ['locales/pt-br/skill.json', ptSkill],
   ['locales/pt-br/equipment.json', ptEquipment],
   ['locales/pt-br/pet.json', ptPet],
+  ['locales/pt-br/monster.json', ptMonster],
+  ['locales/pt-br/talent.json', ptTalent],
+  ['locales/pt-br/card.json', ptCard],
   ['locales/pt-br/plaza.json', ptPlaza],
   ['locales/pt-br/npc.json', ptNpc],
   // ja-jp 的已發佈領域。
@@ -114,6 +141,9 @@ const catalogues = new Map<string, unknown>([
   ['locales/ja-jp/skill.json', jaSkill],
   ['locales/ja-jp/equipment.json', jaEquipment],
   ['locales/ja-jp/pet.json', jaPet],
+  ['locales/ja-jp/monster.json', jaMonster],
+  ['locales/ja-jp/talent.json', jaTalent],
+  ['locales/ja-jp/card.json', jaCard],
   ['locales/ja-jp/plaza.json', jaPlaza],
   ['locales/ja-jp/npc.json', jaNpc],
 ]);

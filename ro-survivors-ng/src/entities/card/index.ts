@@ -63,3 +63,5 @@ export {
   computeCardDefenseMultiplier,
   computeCardDefenseReduction,
 } from './model/card-modifiers';
+
+export { cardNameKey, collectCardBonusTexts } from './model/card-text';

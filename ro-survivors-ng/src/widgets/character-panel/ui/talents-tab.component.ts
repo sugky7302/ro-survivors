@@ -49,7 +49,7 @@ import { RoButtonDirective } from '@shared/ui';
         }
         @if (showLockedPromotion()) {
           <button type="button" class="pill-btn locked" disabled>
-            <span>{{ '2nd job' | translate }}</span>
+            <span>{{ 'job.rank.second' | translate }}</span>
             <span class="tree-lock" aria-hidden="true">🔒</span>
           </button>
         }
@@ -73,7 +73,7 @@ import { RoButtonDirective } from '@shared/ui';
 
     <div class="btn-row cp-reset-row">
       <span class="muted">
-        {{ 'Clic: añadir punto · Clic derecho: quitar' | translate }}
+        {{ 'talent.panel.allocationHint' | translate }}
       </span>
       <div class="cp-reset-actions">
         @if (showSpecReset()) {
@@ -84,7 +84,7 @@ import { RoButtonDirective } from '@shared/ui';
             data-testid="reset-specialization"
             (click)="resetSpec.emit()"
           >
-            {{ 'Reiniciar especialización' | translate }} ({{ specResetCost }} Kafra)
+            {{ 'talent.specialization.reset' | translate }} ({{ specResetCost }} Kafra)
           </button>
         }
         <button
@@ -96,7 +96,7 @@ import { RoButtonDirective } from '@shared/ui';
           [disabled]="spentInActiveJob() === 0"
           (click)="resetTalents.emit(activeJobId())"
         >
-          {{ 'Reiniciar talentos' | translate }}
+          {{ 'talent.actions.reset' | translate }}
         </button>
       </div>
     </div>

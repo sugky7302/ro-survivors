@@ -405,7 +405,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       this.scene?.terrainWalkable(x, y) ?? true,
     );
     try {
-      await Promise.all([scene.ready, this.loadLook(scene, manifest, character)]);
+      await Promise.all([
+        scene.ready,
+        this.loadLook(scene, manifest, character),
+        this.i18n.preloadDomains(['equipment', 'card', 'attribute', 'job', 'talent', 'monster']),
+      ]);
       if (this.destroyed || this.scene !== scene) return;
       await this.snapWalkGrid();
       if (this.destroyed || this.scene !== scene) return;

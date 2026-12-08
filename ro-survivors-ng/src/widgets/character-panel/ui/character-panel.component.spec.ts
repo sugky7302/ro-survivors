@@ -11,8 +11,11 @@ import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { OverlayService } from '@shared/ui';
 import { CharacterPanelComponent } from '../index';
 import type { CharacterPanelChangeEvent } from '../model/character-panel.types';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 
-function createFixture(overrides?: Partial<Character>, savedStash?: AccountStashV1) {
+useLocaleFixtures();
+
+async function createFixture(overrides?: Partial<Character>, savedStash?: AccountStashV1) {
   const created = createCharacter(
     {
       name: 'Nova',
@@ -39,6 +42,9 @@ function createFixture(overrides?: Partial<Character>, savedStash?: AccountStash
     write: (key: string, value: string) => values.set(key, value),
     remove: (key: string) => values.delete(key),
   } }] });
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('es');
+  await i18n.preloadDomains(['character', 'equipment', 'attribute', 'card', 'job', 'talent', 'skill', 'pet', 'monster', 'npc']);
   const fixture = TestBed.createComponent(CharacterPanelComponent);
   fixture.componentRef.setInput('character', character);
   fixture.componentRef.setInput('stash', stash);
@@ -79,7 +85,7 @@ async function answer(fixture: ComponentFixture<CharacterPanelComponent>, action
 
 describe('CharacterPanelComponent', () => {
   it('C3 預設裝備並切換七個分頁，兩種未分配點數保持可見', async () => {
-    const { fixture } = createFixture();
+    const { fixture } = await createFixture();
     const el = fixture.nativeElement as HTMLElement;
     await TestBed.inject(TranslateService).setLocale('zh-TW');
     fixture.detectChanges();
@@ -103,7 +109,7 @@ describe('CharacterPanelComponent', () => {
   });
 
   it('各自依點數隱藏零值，七個分頁均顯示剩餘點數', async () => {
-    const { fixture, character } = createFixture();
+    const { fixture, character } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
     await TestBed.inject(TranslateService).setLocale('zh-TW');
     const firstTalent = getJobTalents('swordsman').find((node) => node.row === 0 && !node.req)!;
@@ -126,8 +132,8 @@ describe('CharacterPanelComponent', () => {
     }
   });
 
-  it('點選標頭的素質與天賦點數會切換到對應分頁', () => {
-    const { fixture } = createFixture();
+  it('點選標頭的素質與天賦點數會切換到對應分頁', async () => {
+    const { fixture } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
     click(fixture, '[data-points="stats"]');
     expect(fixture.componentInstance.activeTab()).toBe('stats');
@@ -137,8 +143,8 @@ describe('CharacterPanelComponent', () => {
     expect(root.querySelector('ro-talents-tab')).toBeTruthy();
   });
 
-  it('C3 裝備與背包標記本職未讀裝備，查看單件才清除其標記', () => {
-    const { fixture } = createFixture(undefined, { inventory: [
+  it('C3 裝備與背包標記本職未讀裝備，查看單件才清除其標記', async () => {
+    const { fixture } = await createFixture(undefined, { inventory: [
       { uid: 'w1', itemId: 1104, cards: [], isNew: true },
       { uid: 'w2', itemId: 1104, cards: [], isNew: true },
       { uid: 'other', itemId: 1104, cards: [], isNew: true, owner: 'other-character' },
@@ -157,7 +163,7 @@ describe('CharacterPanelComponent', () => {
   });
 
   it('C4 確認後拔除身上全部卡片並退回帳號卡冊，產出合法存檔結構', async () => {
-    const { fixture } = createFixture({ equipped: { armor: 'a1', weapon: 'w1' } }, {
+    const { fixture } = await createFixture({ equipped: { armor: 'a1', weapon: 'w1' } }, {
       inventory: [
         { uid: 'a1', itemId: 2357, cards: [4001, null, 4001] },
         { uid: 'w1', itemId: 1104, cards: [4004] },
@@ -181,7 +187,7 @@ describe('CharacterPanelComponent', () => {
   });
 
   it('C6 換裝只移至空孔，插卡、替換與拔卡往返後逐種卡片數量守恆', async () => {
-    const { fixture, stash } = createFixture({ equipped: { armor: 'old' } }, { inventory: [
+    const { fixture, stash } = await createFixture({ equipped: { armor: 'old' } }, { inventory: [
       { uid: 'old', itemId: 2357, cards: [4001, 4001] },
       { uid: 'new', itemId: 2357, cards: [null] },
     ], cards: { 4001: 1, 4002: 1 } });
@@ -209,8 +215,8 @@ describe('CharacterPanelComponent', () => {
     for (const { stash: updated } of events) expect(total(updated)).toEqual(total(stash));
   });
 
-  it('在素質分頁可配點並在天賦分頁可投資天賦點數', () => {
-    const { fixture } = createFixture();
+  it('在素質分頁可配點並在天賦分頁可投資天賦點數', async () => {
+    const { fixture } = await createFixture();
     const emitted: unknown[] = [];
     fixture.componentInstance.stateChanged.subscribe((ev) => emitted.push(ev));
 
@@ -227,8 +233,8 @@ describe('CharacterPanelComponent', () => {
     expect(emitted.length).toBe(prevCount + 1);
   });
 
-  it('C7 加減點立即更新雷達圖', () => {
-    const { fixture } = createFixture();
+  it('C7 加減點立即更新雷達圖', async () => {
+    const { fixture } = await createFixture();
     bindChanges(fixture);
     selectTab(fixture, 5);
     const root: HTMLElement = fixture.nativeElement;
@@ -240,8 +246,8 @@ describe('CharacterPanelComponent', () => {
     expect(points()).toBe(before);
   });
 
-  it('狀態分頁顯示雷達頂點、緊湊配點按鈕、兩欄清單及捲動區外的重置列', () => {
-    const { fixture } = createFixture({ level: 2, equipped: { weapon: 'w1' } }, {
+  it('狀態分頁顯示雷達頂點、緊湊配點按鈕、兩欄清單及捲動區外的重置列', async () => {
+    const { fixture } = await createFixture({ level: 2, equipped: { weapon: 'w1' } }, {
       inventory: [{ uid: 'w1', itemId: 1104, cards: [], affixes: [{ stat: 'str', value: 3 }] }],
     });
     const root: HTMLElement = fixture.nativeElement;
@@ -267,8 +273,8 @@ describe('CharacterPanelComponent', () => {
     expect(root.querySelector('.panel-window.cp-fixed-actions > .cp-foot')).toBeTruthy();
   });
 
-  it('一轉天賦樹上方顯示已花點數及鎖定的二轉按鈕，重置列放在捲動區外', () => {
-    const { fixture } = createFixture({ jobLevel: 3, talents: { 'swordsman.0.tempered': 2 } });
+  it('一轉天賦樹上方顯示已花點數及鎖定的二轉按鈕，重置列放在捲動區外', async () => {
+    const { fixture } = await createFixture({ jobLevel: 3, talents: { 'swordsman.0.tempered': 2 } });
     const root: HTMLElement = fixture.nativeElement;
     selectTab(fixture, 6);
 
@@ -285,8 +291,8 @@ describe('CharacterPanelComponent', () => {
     expect(root.querySelector('.panel-window.cp-fixed-actions > .cp-foot')).toBeTruthy();
   });
 
-  it('重置素質可以點擊，且只在已配點時更新角色', () => {
-    const { fixture } = createFixture();
+  it('重置素質可以點擊，且只在已配點時更新角色', async () => {
+    const { fixture } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
     const events = bindChanges(fixture);
     selectTab(fixture, 5);
@@ -302,7 +308,7 @@ describe('CharacterPanelComponent', () => {
   });
 
   it('C8 已二轉角色確認選擇一條專精分支，立即鎖定其餘兩條', async () => {
-    const { fixture } = createFixture({ promotion: 'knight', jobLevel: 50 });
+    const { fixture } = await createFixture({ promotion: 'knight', jobLevel: 50 });
     const events = bindChanges(fixture);
     selectTab(fixture, 6);
     click(fixture, '.job-switch .pill-btn:last-child');
@@ -324,7 +330,7 @@ describe('CharacterPanelComponent', () => {
   it('C8 一轉天賦免費重置，二轉專精未滿 200 拒絕且滿 200 扣款解除鎖定', async () => {
     const first = getJobTalents('swordsman').find((node) => node.row === 0 && !node.req)!;
     const second = getJobTalents('knight').find((node) => node.branch === 0 && node.row === 0 && !node.req)!;
-    const { fixture } = createFixture({ promotion: 'knight', spec: 0, jobLevel: 50,
+    const { fixture } = await createFixture({ promotion: 'knight', spec: 0, jobLevel: 50,
       talents: { [first.id]: 2, [second.id]: 1 } }, { kafra: 199 });
     const events = bindChanges(fixture);
     selectTab(fixture, 6);
@@ -347,7 +353,7 @@ describe('CharacterPanelComponent', () => {
   });
 
   it('C10 角色面板連接三格本機方案，可儲存、確認覆寫、改名、載入與清空', async () => {
-    const { fixture, character, stash } = createFixture();
+    const { fixture, character, stash } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
     const events = bindChanges(fixture);
     const repo = TestBed.inject(LocalPresetRepository);
@@ -383,8 +389,8 @@ describe('CharacterPanelComponent', () => {
     expect(repo.listForCharacter(character.id)[0]).toBeNull();
   });
 
-  it('C10 方案標記遺失裝備，載入時略過欄位並保留底部提醒', () => {
-    const { fixture, character } = createFixture();
+  it('C10 方案標記遺失裝備，載入時略過欄位並保留底部提醒', async () => {
+    const { fixture, character } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
     const events = bindChanges(fixture);
     const repo = TestBed.inject(LocalPresetRepository);
@@ -400,8 +406,8 @@ describe('CharacterPanelComponent', () => {
     expect(root.querySelector('.ps-note')?.textContent?.trim()).toBeTruthy();
   });
 
-  it('異動裝備與點數時頁首 Gearscore 與點數即時重算；素質加減停用邊界與衍生屬性 ▲/▼ 及天賦鎖定提示生效', () => {
-    const { fixture, character } = createFixture({ level: 1, jobLevel: 10 });
+  it('異動裝備與點數時頁首 Gearscore 與點數即時重算；素質加減停用邊界與衍生屬性 ▲/▼ 及天賦鎖定提示生效', async () => {
+    const { fixture, character } = await createFixture({ level: 1, jobLevel: 10 });
     const root: HTMLElement = fixture.nativeElement;
     bindChanges(fixture);
 
@@ -450,8 +456,8 @@ describe('CharacterPanelComponent', () => {
 });
 
 describe('CharacterPanel 版面（原作全畫面、無 ×、返回鈕置中）', () => {
-  it('無右上角關閉鈕，返回鈕在頁尾', () => {
-    const { fixture } = createFixture();
+  it('無右上角關閉鈕，返回鈕在頁尾', async () => {
+    const { fixture } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('.ro-window-close')).toBeNull();
     const foot = root.querySelector('.cp-foot');

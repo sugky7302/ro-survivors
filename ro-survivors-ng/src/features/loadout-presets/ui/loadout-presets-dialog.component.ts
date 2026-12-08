@@ -447,7 +447,7 @@ export class LoadoutPresetsDialogComponent {
       this.character(),
       this.stash(),
       slot.data,
-      { ...this.applyContext(), translateName: (key) => this.i18n.translate(key), locale: this.i18n.locale() },
+      { ...this.applyContext(), translateKey: (key) => this.i18n.t(key), locale: this.i18n.locale() },
     );
     this.warnings.set(result.warnings);
     this.applied.emit(result);

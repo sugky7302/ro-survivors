@@ -1,7 +1,4 @@
 {
-  "jacket": "Jacket",
-  "jamadhar": "Jamadhar",
-  "javelin": "Javelin",
   "jeJeJeQueLastimaConLoBienQueIbaLaCeremonia": "He, he, he... Que pena. A cerimônia estava indo tão bem.",
   "jefe": "Chefe",
   "jefesAB": "Chefes {a} / {b}",
@@ -11,7 +8,6 @@
   "jefesNames": "Chefes: {names}",
   "jefesT": "Chefes · {t}",
   "jefesYMvp": "Chefes e MVPs",
-  "jitte": "Jitte",
   "joJoJoEsteEsElQueNosHaTenidoParadosMinutoYMedi": "Ho, ho, ho! É esse que nos segurou por um minuto e meio?",
   "joJoJoEsteNovatoBocazasEntroEnMiCamaroteComoSi": "Ho, ho, ho... Esse novato boquirroto entrou na minha cabine como se fosse dele. Vai servir bem para a minha tripulação... e vocês serão os próximos.",
   "joJoJoMasAlmasParaMiTripulacionEstePistoleroYa": "Ho, ho, ho... Mais almas para a minha tripulação. Este pistoleiro já é meu, e vocês serão os próximos.",
@@ -41,11 +37,5 @@
   "juicioDelCielo": "Julgamento do Céu",
   "juicioFinal": "Julgamento Final",
   "jupitelThunderAturdeConUn0DeProbabilidad": "Trovão de Júpiter tem {0}% de chance de atordoar.",
-  "jupitelThunderAturdeConUn12DeProbabilidad": "Trovão de Júpiter tem 12% de chance de atordoar.",
-  "jupitelThunderAturdeConUn18DeProbabilidad": "Trovão de Júpiter tem 18% de chance de atordoar.",
-  "jupitelThunderAturdeConUn6DeProbabilidad": "Trovão de Júpiter tem 6% de chance de atordoar.",
-  "jupitelThunderHaceUn150MasDeDanoEnUn50MasDeAre": "Trovão de Júpiter hace un 150% más de daño en un 50% más de área.",
-  "jupitelThunderPegaMasAturdeEIonizaHastaUnSoloT": "Trovão de Júpiter bate mais forte, atordoa e ioniza, até um único trovão enorme.",
-  "jupitelThunderYLordOfVermilionRayosQueNoParan": "Trovão de Júpiter e Ira de Thor: raios que não param.",
-  "jur": "Jur"
+  "jupitelThunderPegaMasAturdeEIonizaHastaUnSoloT": "Trovão de Júpiter bate mais forte, atordoa e ioniza, até um único trovão enorme."
 }

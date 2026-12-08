@@ -21,21 +21,20 @@ import type { WornCosmetics } from '@entities/cosmetics';
 import {
   canEquipInSlot,
   computeRefinedBaseStats,
-  formatItemDisplayName,
+  formatKeyedGearName,
   getCardSlotCount,
   getEffectiveItemTier,
   getEquipmentById,
   getGearStatEffects,
   getRarityByIndex,
-  type EquipmentSlotId,
-  type GearAffix,
+  EquipmentSlotId,
 } from '@entities/item';
 import {
   AssetManifestService,
   resolveManifestCardImageUrl,
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { CharacterPaperdollComponent } from '@features/manage-cosmetics';
 import {
@@ -43,7 +42,7 @@ import {
   computeGearInstanceScore,
   findOtherHolderName,
 } from '../model/character-panel.rules';
-import { buildGearAffixLines } from '@entities/item';
+import { buildKeyedGearAffixLines } from '@entities/item';
 import { getSkill } from '@entities/skill';
 
 /** 原作 z()：左欄與右欄的欄位順序。 */
@@ -63,17 +62,18 @@ const RIGHT_SLOT_IDS: readonly EquipmentSlotId[] = [
   'acc2',
 ];
 
-const SLOT_LABELS_ES: Readonly<Record<EquipmentSlotId, string>> = {
-  head_top: 'Cabeza (arriba)',
-  head_mid: 'Cabeza (medio)',
-  head_low: 'Cabeza (abajo)',
-  armor: 'Armadura',
-  weapon: 'Arma',
-  shield: 'Escudo',
-  garment: 'Capa',
-  shoes: 'Calzado',
-  acc1: 'Accesorio',
-  acc2: 'Accesorio',
+/** 裝備欄位的翻譯 key。 */
+const SLOT_LABEL_KEYS: Readonly<Record<EquipmentSlotId, string>> = {
+  [EquipmentSlotId.HeadTop]: 'equipment.slot.headTop',
+  [EquipmentSlotId.HeadMid]: 'equipment.slot.headMid',
+  [EquipmentSlotId.HeadLow]: 'equipment.slot.headLow',
+  [EquipmentSlotId.Armor]: 'equipment.slot.armor',
+  [EquipmentSlotId.Weapon]: 'equipment.slot.weapon',
+  [EquipmentSlotId.Shield]: 'equipment.slot.shield',
+  [EquipmentSlotId.Garment]: 'equipment.slot.garment',
+  [EquipmentSlotId.Shoes]: 'equipment.slot.shoes',
+  [EquipmentSlotId.Acc1]: 'equipment.slot.accessory',
+  [EquipmentSlotId.Acc2]: 'equipment.slot.accessory',
 };
 
 interface SlotCardVm {
@@ -147,14 +147,14 @@ interface CardSlotVm {
       </div>
 
       <div class="equip-center">
-        <button class="avatar-turn" type="button" [attr.aria-label]="'Clic para girar' | translate" (click)="rotateAvatar()">
+        <button class="avatar-turn" type="button" [attr.aria-label]="'equipment.panel.clickToRotate' | translate" (click)="rotateAvatar()">
           <ro-character-paperdoll [character]="character()" [inventory]="stash().inventory"
             [worn]="wornCosmetics()" [direction]="avatarDirection()" />
         </button>
         @if (equippedCardCount(); as count) {
           <button type="button" roButton size="small" data-testid="strip-equipped-cards"
             (click)="stripEquippedCards.emit(count)">
-            {{ 'Quitar todas las cartas' | translate }}
+            {{ 'equipment.panel.removeAllCards' | translate }}
           </button>
         }
       </div>
@@ -197,7 +197,7 @@ interface CardSlotVm {
 
     <div class="eq-work">
       <div class="inv-box">
-        <div class="box-title">{{ selectedSlotLabelKey() | translate }} · {{ 'Equipado' | translate }}</div>
+        <div class="box-title">{{ selectedSlotLabelKey() | translate }} · {{ 'equipment.panel.equipped' | translate }}</div>
         @if (currentEquippedGear(); as eq) {
           <div class="eq-item">
             <img class="big" [src]="itemIcon(eq.itemId) ?? ''" alt="" />
@@ -216,7 +216,7 @@ interface CardSlotVm {
                 </ul>
               }
               @if (cardSlots(eq); as slots) {
-                <button class="card-slots click" type="button" [attr.aria-label]="'Añadir cartas' | translate" (click)="openSocketCards.emit(eq.uid)">
+                <button class="card-slots click" type="button" [attr.aria-label]="'equipment.panel.addCards' | translate" (click)="openSocketCards.emit(eq.uid)">
                   @for (slot of slots; track $index) {
                     @if (slot.filled) {
                       <span class="card-slot filled">
@@ -235,30 +235,30 @@ interface CardSlotVm {
               <div class="gear-actions">
                 @if (maxCardSlots(eq) > 0) {
                   <button type="button" roButton size="small" variant="primary" (click)="openSocketCards.emit(eq.uid)">
-                    {{ 'Añadir cartas' | translate }}
+                    {{ 'equipment.panel.addCards' | translate }}
                   </button>
                 }
                 @if (filledCardCount(eq) > 0) {
                   <button type="button" roButton size="small" (click)="stripEquippedCards.emit(filledCardCount(eq))">
-                    {{ 'Quitar cartas' | translate }}
+                    {{ 'card.socket.remove' | translate }}
                   </button>
                 }
                 <button type="button" roButton size="small" (click)="unequipSlot.emit(selectedSlot())">
-                  {{ 'Quitar' | translate }}
+                  {{ 'equipment.actions.unequip' | translate }}
                 </button>
               </div>
             </div>
           </div>
         } @else {
-          <div class="empty-note">{{ 'Nada equipado en esta ranura.' | translate }}</div>
+          <div class="empty-note">{{ 'equipment.panel.nothingEquippedInThisSlot' | translate }}</div>
         }
       </div>
 
       <div class="inv-box">
-        <div class="box-title">{{ 'Comparación' | translate }}</div>
+        <div class="box-title">{{ 'equipment.panel.comparison' | translate }}</div>
         @if (comparedCandidate(); as cand) {
           <div class="cmp-head">
-            {{ 'Si cambias por' | translate }}
+            {{ 'equipment.panel.ifYouSwitchTo' | translate }}
             <b [class]="cand.rarityCls">{{ cand.name }}</b>
             <span class="diff-pill" [class.pos]="cand.diff > 0" [class.neg]="cand.diff < 0">
               {{ cand.diff > 0 ? '+' : '' }}{{ cand.diff }}
@@ -267,11 +267,11 @@ interface CardSlotVm {
           <div class="base-stats">{{ baseStatsSummary(cand.gear) }}</div>
           @if (comparisonDelta(); as delta) {
             @if (delta.gain.length === 0 && delta.lose.length === 0) {
-              <div class="muted">{{ 'No cambia ninguna estadística.' | translate }}</div>
+              <div class="muted">{{ 'equipment.panel.noStatChanges' | translate }}</div>
             } @else {
               @if (delta.gain.length > 0) {
                 <div class="cmp-sec up">
-                  <b>{{ 'Ganas' | translate }}</b>
+                  <b>{{ 'equipment.panel.youGain' | translate }}</b>
                   <ul>
                     @for (line of delta.gain; track $index) {
                       <li><i>▲</i> {{ line }}</li>
@@ -281,7 +281,7 @@ interface CardSlotVm {
               }
               @if (delta.lose.length > 0) {
                 <div class="cmp-sec down">
-                  <b>{{ 'Pierdes' | translate }}</b>
+                  <b>{{ 'equipment.panel.youLose' | translate }}</b>
                   <ul>
                     @for (line of delta.lose; track $index) {
                       <li><i>▼</i> {{ line }}</li>
@@ -293,13 +293,13 @@ interface CardSlotVm {
           }
         } @else {
           <div class="cmp-hint">
-            {{ 'Pasa el ratón por un objeto de la lista (o tócalo) para ver qué ganas y qué pierdes.' | translate }}
+            {{ 'equipment.panel.comparisonHint' | translate }}
           </div>
         }
       </div>
 
       <div class="inv-box">
-        <div class="box-title">{{ 'Para esta ranura' | translate }} ({{ candidates().length }})</div>
+        <div class="box-title">{{ 'equipment.panel.forThisSlot' | translate }} ({{ candidates().length }})</div>
         <div class="cand-list">
           @for (cand of candidates(); track cand.gear.uid) {
             <div
@@ -321,7 +321,7 @@ interface CardSlotVm {
               </div>
               <div class="cand-info">
                 <b [class]="cand.rarityCls">{{ cand.name }}</b>
-                <small>{{ cand.holder ? ('lo lleva {who}' | translate: { who: cand.holder }) : (selectedSlotLabelKey() | translate) }}</small>
+                <small>{{ cand.holder ? ('equipment.panel.wornBy' | translate: { who: cand.holder }) : (selectedSlotLabelKey() | translate) }}</small>
               </div>
               <div class="cand-side">
                 <span class="gs">GS <b>{{ cand.score }}</b>
@@ -331,13 +331,13 @@ interface CardSlotVm {
                 </span>
                 @if (!cand.holder) {
                   <button type="button" roButton size="small" class="cand-eq" (click)="onEquipCandidate(cand)">
-                    {{ 'Equipar' | translate }}
+                    {{ 'equipment.actions.equip' | translate }}
                   </button>
                 }
               </div>
             </div>
           } @empty {
-            <div class="empty-note">{{ 'No tienes nada para esta ranura.' | translate }}</div>
+            <div class="empty-note">{{ 'equipment.panel.emptyCandidates' | translate }}</div>
           }
         </div>
       </div>
@@ -783,7 +783,7 @@ export class EquipTabComponent {
     return this.stash().inventory.reduce((count, gear) =>
       count + (equipped.has(gear.uid) ? gear.cards.filter(Boolean).length : 0), 0);
   });
-  readonly selectedSlotLabelKey = computed(() => SLOT_LABELS_ES[this.selectedSlot()]);
+  readonly selectedSlotLabelKey = computed(() => SLOT_LABEL_KEYS[this.selectedSlot()]);
 
   private buildSlotVm(slotId: EquipmentSlotId): SlotCardVm {
     const char = this.character();
@@ -793,7 +793,7 @@ export class EquipTabComponent {
     if (!gear) {
       return {
         id: slotId,
-        labelKey: SLOT_LABELS_ES[slotId],
+        labelKey: SLOT_LABEL_KEYS[slotId],
         gear: null,
         name: '',
         iconUrl: null,
@@ -808,7 +808,7 @@ export class EquipTabComponent {
     const maxCards = getCardSlotCount(gear.itemId, gear.quality ?? 0);
     return {
       id: slotId,
-      labelKey: SLOT_LABELS_ES[slotId],
+      labelKey: SLOT_LABEL_KEYS[slotId],
       gear,
       name: this.displayName(gear),
       iconUrl: manifest ? resolveManifestItemIconUrl(manifest, gear.itemId) : null,
@@ -896,7 +896,7 @@ export class EquipTabComponent {
         'crit', 'critDmg', 'area', 'dmg', 'damage', 'speed', 'flee', 'dr',
         'pierce', 'double', 'exp', 'zeny', 'discovery', 'hpPct', 'haste', 'castHaste',
       ]);
-      const label = key.toUpperCase() === key ? key : this.i18n.translate(key);
+      const label = key.toUpperCase() === key ? key : this.i18n.t(`attribute.gearDelta.${key}`);
       if (pctKeys.has(key)) {
         const pct = Math.round(absVal * 100);
         return `+${pct}% ${label}`;
@@ -956,11 +956,7 @@ export class EquipTabComponent {
   }
 
   displayName(gear: GearInstance): string {
-    return formatItemDisplayName({
-      itemId: gear.itemId,
-      refine: gear.refine,
-      affixes: gear.affixes as readonly GearAffix[] | undefined,
-    }, (key) => this.i18n.translate(key), this.i18n.locale());
+    return formatKeyedGearName(gear, (key) => this.i18n.t(key), this.i18n.locale());
   }
 
   rarityClsOf(gear: GearInstance): string {
@@ -981,11 +977,11 @@ export class EquipTabComponent {
 
   metaText(gear: GearInstance): string {
     const def = getEquipmentById(gear.itemId);
-    const quality = this.i18n.translate(getRarityByIndex(gear.quality ?? 0).name);
+    const quality = this.i18n.t(`npc.inventory.quality.${getRarityByIndex(gear.quality ?? 0).index}`);
     const tier = def?.starter ? '' : `Tier ${getEffectiveItemTier(gear)} · `;
     const slot = this.i18n.translate(this.selectedSlotLabelKey());
-    const rare = def?.rare ? ` · ★ ${this.i18n.translate('raro')}` : '';
-    const starter = def?.starter ? ` · ${this.i18n.translate('equipo inicial')}` : '';
+    const rare = def?.rare ? ` · ★ ${this.i18n.translate('equipment.panel.rare')}` : '';
+    const starter = def?.starter ? ` · ${this.i18n.translate('equipment.panel.starterGear')}` : '';
     return `${quality} · ${tier}${slot}${rare}${starter}`;
   }
 
@@ -998,9 +994,10 @@ export class EquipTabComponent {
     return parts.join(' · ') || '—';
   }
 
-  /** 原作 Ri()：靜態詞條 → 稀有內建詞條（★）→ 隨機詞綴（共用 buildGearAffixLines）。 */
+  /** 原作 Ri()：靜態詞條 → 稀有內建詞條（★）→ 隨機詞綴（共用 buildKeyedGearAffixLines）。 */
   affixLines(gear: GearInstance) {
-    return buildGearAffixLines(gear, (key, args) => this.i18n.translate(key, args), (id) => getSkill(id)?.name ?? id);
+    return buildKeyedGearAffixLines(gear, (key, args) => this.i18n.t(key, args),
+      (id) => getSkill(id) ? `skill.${localeKeySegment(id)}.name` : id);
   }
 
   cardSlots(gear: GearInstance): CardSlotVm[] {

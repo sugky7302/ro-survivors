@@ -229,9 +229,10 @@ export function formatItemDisplayName(
   instance: Pick<GearInstance, 'itemId' | 'refine' | 'affixes'>,
   translate: (key: string) => string = (key) => key,
   locale: 'es' | 'en' | 'zh-TW' | 'pt-BR' | 'ja' = 'es',
+  localizedBaseName?: string,
 ): string {
   const def = EQUIPMENT_CATALOG[instance.itemId];
-  const baseName = def ? lookupItemName(def.englishName ?? def.name, locale) : `#${instance.itemId}`;
+  const baseName = localizedBaseName ?? (def ? lookupItemName(def.englishName ?? def.name, locale) : `#${instance.itemId}`);
   const suffix = getPrimaryAffixSuffix(instance.affixes);
   const localizedSuffix = suffix ? translate(suffix) : '';
   let fullName: string;

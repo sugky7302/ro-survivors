@@ -5,28 +5,30 @@ export function petName(id: string): string {
   return getMonster(id)?.name ?? id;
 }
 
+/** 寵物加成類型的翻譯 key。 */
 const labels: Readonly<Record<PetBonus['stat'], string>> = {
-  str: 'STR',
-  agi: 'AGI',
-  vit: 'VIT',
-  int: 'INT',
-  dex: 'DEX',
-  luk: 'LUK',
-  critChance: 'Crítico',
-  damageMult: 'Daño',
-  maxHp: 'HP máx.',
-  haste: 'Vel. de ataque',
-  regen: 'Regeneración',
-  flee: 'Esquiva',
-  damageReduction: 'Reducción de daño',
-  castHaste: 'Vel. de casteo',
-  maxHpPct: 'HP máx.',
-  potionMult: 'Curación de pociones',
-  armor: 'Defensa',
-  regenMoving: 'Regeneración en movimiento',
-  speedMult: 'Velocidad',
+  str: 'pet.bonus.str',
+  agi: 'pet.bonus.agi',
+  vit: 'pet.bonus.vit',
+  int: 'pet.bonus.int',
+  dex: 'pet.bonus.dex',
+  luk: 'pet.bonus.luk',
+  critChance: 'pet.bonus.critChance',
+  damageMult: 'pet.bonus.damageMult',
+  maxHp: 'pet.bonus.maxHp',
+  haste: 'pet.bonus.haste',
+  regen: 'pet.bonus.regen',
+  flee: 'pet.bonus.flee',
+  damageReduction: 'pet.bonus.damageReduction',
+  castHaste: 'pet.bonus.castHaste',
+  maxHpPct: 'pet.bonus.maxHpPct',
+  potionMult: 'pet.bonus.potionMult',
+  armor: 'pet.bonus.armor',
+  regenMoving: 'pet.bonus.regenMoving',
+  speedMult: 'pet.bonus.speedMult',
 };
 
+/** 取得寵物加成類型的翻譯 key。 */
 export function petBonusLabel(stat: PetBonus['stat']): string {
   return labels[stat];
 }

@@ -192,5 +192,75 @@
     "24": {
       "name": "Bronze Sentry"
     }
+  },
+  "cosmetics": {
+    "appearance": "Aspecto",
+    "empty": "Aún no tienes cosméticos.",
+    "festival": "Festival",
+    "hide": "Ocultar",
+    "killProgress": "Vence a {m} {n} veces ({k}/{n}).",
+    "rotate": "Girar",
+    "towerUnlock": "Se desbloquea al superar el piso {n} de la Endless Tower",
+    "wear": "Ponérselo",
+    "worn": "Puesto",
+    "yourGear": "Tu equipo"
+  },
+  "inventory": {
+    "category": {
+      "acc": "Accesorios",
+      "all": "Todo",
+      "armor": "Armadura",
+      "garment": "Capa",
+      "head": "Cabeza",
+      "mats": "Materiales",
+      "shield": "Escudo",
+      "shoes": "Calzado",
+      "weapon": "Armas"
+    },
+    "onlyMyJob": "Solo mi job",
+    "onlyNew": "Solo lo nuevo",
+    "protect": "Proteger",
+    "selectItemHint": "Selecciona un objeto para ver sus estadísticas.",
+    "sell": "Vender",
+    "sort": {
+      "gs": "Puntuación",
+      "new": "Llegada",
+      "quality": "Calidad",
+      "tier": "Tier"
+    }
+  },
+  "panel": {
+    "backToProntera": "Volver a Prontera",
+    "changeGear": "Cambiar equipo",
+    "gearscore": "Gearscore",
+    "leaveThem": "Dejarlas",
+    "moveCards": "Pasar cartas",
+    "socketedMany": "{old} lleva {n} cartas encajadas.",
+    "socketedOne": "{old} lleva 1 carta encajada.",
+    "transferAll": "¿Las pasas a {new}?",
+    "transferSome": "¿Pasas {n} a {new}? Las demás se quedan en la pieza que quitas.",
+    "youDoNotHaveEnoughKafra": "No tienes Puntos Kafra suficientes."
+  },
+  "stats": {
+    "allocationHint": "+: subir · Clic derecho en +: subir 10 · −: bajar",
+    "cooldownSuffix": "de enfriamiento",
+    "cost": "coste",
+    "damageSuffix": "de daño",
+    "inARun": "En partida",
+    "instant": "instantáneo",
+    "max": "máx.",
+    "pointsLeft": "Puntos restantes:",
+    "resetStats": "Reiniciar estadísticas",
+    "scale": "escala",
+    "stats": "Estadísticas"
+  },
+  "tabs": {
+    "cards": "Cartas",
+    "cosmetics": "Cosméticos",
+    "equipment": "Equipo",
+    "inventory": "Inventario",
+    "job": "Job",
+    "pets": "Pets",
+    "status": "Estado"
   }
 }

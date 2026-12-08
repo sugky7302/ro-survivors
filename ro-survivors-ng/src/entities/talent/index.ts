@@ -48,3 +48,5 @@ export {
   resetSpecialization,
   sanitizeTalentAllocations,
 } from './model/talent.rules';
+
+export { talentBranchKey, talentDescriptionKey, talentNameKey } from './model/talent-text-keys';

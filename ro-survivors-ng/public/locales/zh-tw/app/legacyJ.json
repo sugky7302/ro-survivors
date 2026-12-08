@@ -1,7 +1,4 @@
 {
-  "jacket": "皮製外套",
-  "jamadhar": "秘刃 闇嘯",
-  "javelin": "長戟",
   "jeJeJeQueLastimaConLoBienQueIbaLaCeremonia": "呵、呵、呵……真可惜。典禮本來進行得這麼順利。",
   "jefe": "頭目",
   "jefesAB": "頭目 {a} / {b}",
@@ -11,7 +8,6 @@
   "jefesNames": "首領：{names}",
   "jefesT": "頭目 · {t}",
   "jefesYMvp": "頭目與 MVP",
-  "jitte": "破刃劍",
   "joJoJoEsteEsElQueNosHaTenidoParadosMinutoYMedi": "呵、呵、呵！就是這傢伙擋了我們一分半鐘？",
   "joJoJoEsteNovatoBocazasEntroEnMiCamaroteComoSi": "呵、呵、呵……這個大嘴巴菜鳥像是自己家一樣走進我的船長室。他很適合當我的船員……下一個就是你。",
   "joJoJoMasAlmasParaMiTripulacionEstePistoleroYa": "喲吼吼……我的船員又多了幾個靈魂。這個神槍手已經是我的了，下一個就是你。",
@@ -41,11 +37,5 @@
   "juicioDelCielo": "天堂審判",
   "juicioFinal": "最終審判",
   "jupitelThunderAturdeConUn0DeProbabilidad": "雷鳴術有 {0}% 機率暈眩。",
-  "jupitelThunderAturdeConUn12DeProbabilidad": "雷鳴術有 12% 機率暈眩。",
-  "jupitelThunderAturdeConUn18DeProbabilidad": "雷鳴術有 18% 機率暈眩。",
-  "jupitelThunderAturdeConUn6DeProbabilidad": "雷鳴術有 6% 機率暈眩。",
-  "jupitelThunderHaceUn150MasDeDanoEnUn50MasDeAre": "雷鳴術傷害提高 150%，範圍擴大 50%。",
-  "jupitelThunderPegaMasAturdeEIonizaHastaUnSoloT": "雷鳴術打得更重、會暈眩與電離，最終化為一道巨大的雷霆。",
-  "jupitelThunderYLordOfVermilionRayosQueNoParan": "雷鳴術與怒雷強擊：永不停歇的雷電。",
-  "jur": "拳刃"
+  "jupitelThunderPegaMasAturdeEIonizaHastaUnSoloT": "雷鳴術打得更重、會暈眩與電離，最終化為一道巨大的雷霆。"
 }

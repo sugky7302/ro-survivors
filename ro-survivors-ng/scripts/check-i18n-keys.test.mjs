@@ -71,12 +71,26 @@ test('K3 拒絕廣場與 NPC 的原文呼叫，後續階段保留相容層', (t)
   write('src/pages/plaza/ui/town.html', "{{ '與卡普拉交談' | translate }}");
   write('src/widgets/npc-shop/ui/shop.ts', "translate.transform('Vender.');");
   write('src/features/loadout-presets/ui/presets.ts', "i18n.t('Preset {n}');");
-  write('src/features/manage-cosmetics/ui/cosmetic-wardrobe.component.html', "{{ 'Aún no tienes cosméticos.' | translate }}");
+  write('src/widgets/festival/ui/festival.html', "{{ 'Festival de los Faroles' | translate }}");
   write('src/widgets/towerkeeper/ui/tower.html', "{{ 'Torre sin fin' | translate }}");
   const { errors } = checkI18nKeys(root);
   assert.deepEqual(errors.map(({ message }) => message).sort(), [
     '已遷移介面必須使用語言 key，收到 "Preset {n}"。',
     '已遷移介面必須使用語言 key，收到 "Vender."。',
     '已遷移介面必須使用語言 key，收到 "與卡普拉交談"。',
+  ]);
+});
+
+test('K4 驗證角色視窗和天賦，維持未遷移頁面的相容層', (t) => {
+  const { root, write } = makeFixture(t);
+  write('src/widgets/character-panel/ui/stats.html', "{{ 'Puntos restantes:' | translate }}");
+  write('src/features/talent-tree/ui/tree.ts', "i18n.t('需求未達成');");
+  write('src/features/manage-cosmetics/ui/cosmetic-wardrobe.component.html', "{{ 'Tu equipo' | translate }}");
+  write('src/widgets/wiki/ui/entry.html', "{{ 'Puntos restantes:' | translate }}");
+  const { errors } = checkI18nKeys(root);
+  assert.deepEqual(errors.map(({ message }) => message).sort(), [
+    '已遷移介面必須使用語言 key，收到 "Puntos restantes:"。',
+    '已遷移介面必須使用語言 key，收到 "Tu equipo"。',
+    '已遷移介面必須使用語言 key，收到 "需求未達成"。',
   ]);
 });
