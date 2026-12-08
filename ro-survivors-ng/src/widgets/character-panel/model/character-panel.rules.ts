@@ -18,6 +18,7 @@ import {
 } from '@entities/character';
 import {
   EQUIPMENT_SLOTS,
+  readForgeState,
   calculateItemGearScore,
   canEquipInSlot,
   computeRefinedBaseStats,
@@ -96,6 +97,7 @@ export function computeGearInstanceScore(gear: GearInstance, jobId: JobId): numb
       quality: gear.quality,
       tier: gear.tier,
       refine: gear.refine,
+      forge: gear.forge,
       affixes: asGearAffixes(gear.affixes),
     },
     jobId,
@@ -327,7 +329,7 @@ export function equipGearItem(
   }[] = [],
 ): { readonly ok: boolean; readonly character: Character; readonly slotId: EquipmentSlotId | null } {
   const gear = stash.inventory.find((item) => item.uid === uid);
-  if (!gear) return { ok: false, character, slotId: null };
+  if (!gear || readForgeState(gear)?.pending) return { ok: false, character, slotId: null };
   if (gear.owner && gear.owner !== character.id) return { ok: false, character, slotId: null };
   if (findOtherHolderName(uid, character.id, otherCharacters)) {
     return { ok: false, character, slotId: null };
@@ -449,7 +451,7 @@ export function computeGearSellPrice(gear: GearInstance): number {
   return basePrice + refineRefund;
 }
 
-/** 安全販賣裝備（經由 removeGearSafely 退回卡片、解除穿戴並加計卡普拉點數） */
+/** 販賣可出售的裝備，退回卡片。等待升階選詞時保留裝備與配件。 */
 export function sellGearItem(
   character: Character,
   stash: AccountStash,
@@ -457,7 +459,7 @@ export function sellGearItem(
   allCharacters: readonly EquipmentReference[] = [],
 ): { readonly ok: boolean; readonly character: Character; readonly stash: AccountStash; readonly gained: number } {
   const gear = stash.inventory.find((item) => item.uid === uid);
-  if (!gear) return { ok: false, character, stash, gained: 0 };
+  if (!gear || readForgeState(gear)?.pending) return { ok: false, character, stash, gained: 0 };
   const def = getEquipmentById(gear.itemId);
   if (def?.starter) return { ok: false, character, stash, gained: 0 };
 

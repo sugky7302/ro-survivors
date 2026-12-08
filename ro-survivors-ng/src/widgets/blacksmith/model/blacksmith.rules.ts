@@ -1,5 +1,5 @@
 /**
- * 鐵匠精煉純規則（單機本機結算）：檢查礦石、扣礦、呼叫 attemptRefine、失敗時爆裝並一併銷毀已插卡片。
+ * 鐵匠在本機檢查材料並結算精煉。新制保存候選與保底，舊制沿用爆裝規則。
  */
 
 import type { AccountStash, EquipmentReference, GearInstance } from '@entities/account-stash';
@@ -16,8 +16,20 @@ import {
   type GearAffix,
   type RefineKind,
   type RefineOreId,
+  type ForgeState,
+  ForgeQuality,
+  FORGE_MAX_REFINE,
+  FORGE_MILESTONES,
+  attemptForge,
+  readForgeState,
+  forgeChance,
+  forgeOre,
+  forgeQualityAt,
+  forgeStepAt,
+  selectForgeAffix,
 } from '@entities/item';
 
+/** 顯示下一級成本、風險與已保存的升階選詞。 */
 export interface BlacksmithRefinePreview {
   readonly kind: RefineKind;
   readonly currentLevel: number;
@@ -29,8 +41,17 @@ export interface BlacksmithRefinePreview {
   readonly oreOwned: number;
   readonly canBreak: boolean;
   readonly canRefine: boolean;
+  readonly forge?: {
+    readonly state: ForgeState;
+    readonly quality: ForgeQuality;
+    readonly milestone?: number;
+    readonly milestoneQuality?: ForgeQuality;
+    readonly oreCount: number;
+    readonly zeny: number;
+  };
 }
 
+/** 鐵匠操作結果。呼叫端應一次保存指定的角色與庫存。 */
 export interface BlacksmithRefineOutcome {
   readonly attempted: boolean;
   readonly success: boolean;
@@ -62,6 +83,29 @@ export function getBlacksmithRefinePreview(
   const currentLevel = gear.refine ?? 0;
   const nextLevel = Math.min(MAX_REFINE_LEVEL, currentLevel + 1);
   const safeLevel = getSafeRefineLevel();
+  const state = readForgeState(gear);
+  if (state) {
+    const target = Math.min(FORGE_MAX_REFINE, currentLevel + 1);
+    const step = forgeStepAt(target)!;
+    const oreId = forgeOre(step, kind);
+    const oreOwned = stash.materials[oreId] ?? 0;
+    const quality = forgeQualityAt(state.startQuality, currentLevel);
+    const milestone = FORGE_MILESTONES.find((level) => level > currentLevel);
+    return {
+      kind, currentLevel, nextLevel: target, maxLevel: FORGE_MAX_REFINE, safeLevel,
+      successRate: currentLevel === FORGE_MAX_REFINE ? 0 : forgeChance(step, state.failures),
+      oreId, oreOwned, canBreak: false,
+      canRefine: !state.pending && currentLevel < FORGE_MAX_REFINE && oreOwned >= step.count && (stash.zeny ?? 0) >= step.zeny,
+      forge: {
+        state, quality,
+        milestone,
+        milestoneQuality: milestone === undefined ? undefined : forgeQualityAt(state.startQuality, milestone),
+        oreCount: step.count, zeny: step.zeny,
+      },
+    };
+  }
+  // 版本未知或資料不完整時保留原實例，避免掉回舊制的爆裝流程。
+  if (gear.forge !== undefined) return null;
   const successRate = currentLevel >= MAX_REFINE_LEVEL ? 0 : getRefineSuccessRate(nextLevel);
   const oreId = getRefineOreId(kind, nextLevel);
   const oreOwned = stash.materials[oreId] ?? 0;
@@ -118,13 +162,28 @@ export function performLocalRefine(
     affixes: gear.affixes as readonly GearAffix[] | undefined,
   });
 
-  // 消耗 1 顆礦石
   const nextMaterials: Record<number, number> = { ...stash.materials };
-  const remainingOre = (nextMaterials[preview.oreId] ?? 0) - 1;
-  if (remainingOre > 0) {
-    nextMaterials[preview.oreId] = remainingOre;
-  } else {
-    delete nextMaterials[preview.oreId];
+  const remainingOre = (nextMaterials[preview.oreId] ?? 0) - (preview.forge?.oreCount ?? 1);
+  if (remainingOre > 0) nextMaterials[preview.oreId] = remainingOre;
+  else delete nextMaterials[preview.oreId];
+
+  if (preview.forge) {
+    const attempt = attemptForge(gear, rng);
+    if (!attempt) return noop;
+    return {
+      attempted: true,
+      success: attempt.success,
+      destroyed: false,
+      itemName,
+      previousRefine: preview.currentLevel,
+      newRefine: attempt.gear.refine ?? 0,
+      destroyedCards: [],
+      character,
+      stash: {
+        ...stash, materials: nextMaterials, zeny: (stash.zeny ?? 0) - preview.forge.zeny,
+        inventory: stash.inventory.map((entry) => entry.uid === uid ? attempt.gear : entry),
+      },
+    };
   }
 
   const attempt = attemptRefine(
@@ -188,4 +247,31 @@ export function performLocalRefine(
       inventory: stash.inventory.filter((g) => g.uid !== uid),
     },
   };
+}
+
+
+/** 採用一次已支付的候選。過期或重複請求不產生新庫存。 */
+export function settleForgeAffix(stash: AccountStash, uid: string, level: number, index: number): AccountStash | undefined {
+  const gear = stash.inventory.find((entry) => entry.uid === uid);
+  const result = gear && selectForgeAffix(gear, level, index);
+  if (!result) return undefined;
+  return { ...stash, inventory: stash.inventory.map((entry) => entry.uid === uid ? result : entry) };
+}
+
+/** 濃縮礦固定由三枚同種一般礦和 400 Zeny 合成。 */
+export function forgeOreRecipe(oreId: number): { readonly input: number; readonly count: number; readonly cost: number } | undefined {
+  if (oreId === 7620) return { input: 984, count: 3, cost: 400 };
+  if (oreId === 7619) return { input: 985, count: 3, cost: 400 };
+  return undefined;
+}
+
+/** 一次保存濃縮礦合成的扣料、扣款和產物。 */
+export function craftForgeOre(stash: AccountStash, oreId: number): AccountStash | undefined {
+  const recipe = forgeOreRecipe(oreId);
+  if (!recipe || (stash.materials[recipe.input] ?? 0) < recipe.count || (stash.zeny ?? 0) < recipe.cost) return undefined;
+  const materials = { ...stash.materials };
+  materials[recipe.input] = materials[recipe.input]! - recipe.count;
+  if (materials[recipe.input] === 0) delete materials[recipe.input];
+  materials[oreId] = (materials[oreId] ?? 0) + 1;
+  return { ...stash, zeny: (stash.zeny ?? 0) - recipe.cost, materials };
 }

@@ -95,7 +95,12 @@ export function normalizeItemTier(tier: unknown): ItemTier | undefined {
  * 計算裝備卡片插槽上限（對應 bundle WX）。
  * 新手裝備沿用靜態 cardSlots；其餘依武器／防具與品質查 NO / GO 表。
  */
-export function getCardSlotCount(itemId: number, quality: number = 0): number {
+export function getCardSlotCount(
+  itemId: number,
+  quality: number = 0,
+  instance?: Pick<GearInstance, 'cards' | 'forge'>,
+): number {
+  if (instance?.forge !== undefined) return instance.cards.length;
   const def = EQUIPMENT_CATALOG[itemId];
   if (!def) return 0;
   if (def.starter) return def.cardSlots;

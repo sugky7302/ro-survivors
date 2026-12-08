@@ -17,6 +17,7 @@ import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
 import { fetchAssetManifest } from '@shared/lib/assets';
 import type { AssetManifest } from '@shared/lib/assets';
+import { hasEquippedForgeChoice } from '@entities/item';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
@@ -134,7 +135,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
         @switch (activeWindow()) {
           @case ('smith') {
             <ro-blacksmith-dialog [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
-              (refined)="saveChange($event)" (closed)="closeWindow()" />
+              (refined)="saveChange($event)" (stashChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
           @case ('armory') {
             <ro-armory-dialog [character]="character" [stash]="stash()"
@@ -667,7 +668,13 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
   }
 
+  /** 選定已支付的裝備詞條後，才能帶該裝備進入戰鬥。 */
   private enterBattle(stageId: string, extra: Record<string, number>): void {
+    if (hasEquippedForgeChoice(this.stash().inventory, this.activeCharacter()?.equipped ?? {})) {
+      void this.i18n.preloadDomains(['equipment']);
+      this.notice.set({ title: 'equipment.forge.battleBlocked' });
+      return;
+    }
     let queryExtra = extra;
     if (stageId === 'louyang' && extra['incense'] === 1) {
       const consumed = consumeFestivalIncense(this.stash());

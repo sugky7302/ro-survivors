@@ -188,6 +188,8 @@ export interface GearInstance {
   readonly quality?: number;
   readonly tier?: number;
   readonly ilvl?: number;
+  /** 試驗精煉狀態。使用前由裝備規則驗證。 */
+  readonly forge?: unknown;
   readonly refine?: number;
   readonly cards: readonly (number | null)[];
   readonly affixes?: readonly GearAffix[];

@@ -2579,5 +2579,31 @@
     "wornBy": "{who}が装備中",
     "youGain": "得るもの",
     "youLose": "失うもの"
+  },
+  "forge": {
+    "previewAt": "+{n} の精錬プレビュー",
+    "nextMilestone": "次の品質昇格 +{level} · {quality}",
+    "maximumQuality": "最高品質に到達しました",
+    "cost": "費用：{ore} ×{count} と {zeny} Zeny",
+    "balance": "所持金：{zeny} Zeny",
+    "chance": "成功率 {rate}% · 累計失敗 {count} 回",
+    "chooseTitle": "昇格オプションを選択",
+    "chooseHint": "精錬費用は支払い済みです。3 つのオプションから 1 つ選んでください。",
+    "chooseConfirm": "オプションを確定",
+    "refinePreserved": "精錬に失敗しました。素材と Zeny を消費し、装備と装着物は保持されました。",
+    "craftOre": "{ore}を合成（{input} ×{count} と {zeny} Zeny）",
+    "battleBlocked": "戦闘に入る前に、鍛冶屋で装備中の昇格オプションを選んでください。",
+    "skillDamage": "{skill}のダメージ +{percent}%",
+    "exportBlocked": "旧版用のセーブを出力する前に、鍛冶屋で昇格オプションを選んでください。",
+    "quality": {
+      "poor": "粗悪",
+      "common": "普通",
+      "uncommon": "優良",
+      "rare": "レア",
+      "epic": "エピック",
+      "legendary": "レジェンド",
+      "artifact": "アーティファクト",
+      "heirloom": "家宝"
+    }
   }
 }

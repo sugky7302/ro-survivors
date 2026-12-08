@@ -2579,5 +2579,31 @@
     "wornBy": "worn by {who}",
     "youGain": "You gain",
     "youLose": "You lose"
+  },
+  "forge": {
+    "previewAt": "Preview at +{n}",
+    "nextMilestone": "Next promotion at +{level} · {quality}",
+    "maximumQuality": "Highest quality reached",
+    "cost": "Cost: {ore} ×{count} and {zeny} Zeny",
+    "balance": "Balance: {zeny} Zeny",
+    "chance": "Success chance {rate}% · {count} failed attempts",
+    "chooseTitle": "Choose a promotion affix",
+    "chooseHint": "Refinement is paid. Choose one of the three affixes.",
+    "chooseConfirm": "Confirm affix",
+    "refinePreserved": "Refinement failed. Materials and Zeny were spent. Your gear and sockets are intact.",
+    "craftOre": "Craft {ore} ({input} ×{count} and {zeny} Zeny)",
+    "battleBlocked": "Choose a promotion affix for your equipped gear at the blacksmith before entering battle.",
+    "skillDamage": "{skill} damage +{percent}%",
+    "exportBlocked": "Choose the pending affixes at the blacksmith before exporting an original save.",
+    "quality": {
+      "poor": "Rough",
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary",
+      "artifact": "Artifact",
+      "heirloom": "Heirloom"
+    }
   }
 }

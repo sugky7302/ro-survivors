@@ -10,6 +10,7 @@ import {
   getEquipmentById,
   getRareImplicitEffects,
 } from './equipment.rules';
+import { readForgeState } from './forge.rules';
 import { getRefineMultiplier } from './refine.rules';
 import type { GearAffix } from './types';
 import type { Translator } from '@shared/lib/i18n/catalog';
@@ -65,17 +66,24 @@ function fmtFlat(value: number): string {
   return String(Math.round(value));
 }
 
-/** 原作 Ri()：靜態詞條 → 稀有內建詞條（★）→ 隨機詞綴，數值為精煉後的值。 */
+/** 顯示原作順序的詞綴與精煉後數值。新制顯示實例已套用品質的詞條。 */
 export function buildGearAffixLines(
   gear: {
     readonly itemId: number;
     readonly tier?: number;
     readonly refine?: number;
     readonly affixes?: readonly unknown[];
+    readonly forge?: unknown;
   },
   translate: Translator,
   skillName?: (skillId: string) => string,
 ): GearAffixLine[] {
+  if (readForgeState(gear)) {
+    return ((gear.affixes ?? []) as readonly GearAffix[]).map((affix) => ({
+      text: formatAffix(affix, 1, translate, skillName),
+      starred: false,
+    }));
+  }
   const lines: GearAffixLine[] = [];
   const def = getEquipmentById(gear.itemId);
   const refineMult = getRefineMultiplier(gear.refine ?? 0);

@@ -1,3 +1,4 @@
+import { readForgeState } from '@entities/item';
 import { removeGearSafely } from '@entities/account-stash';
 import type { AccountStash, EquipmentReference, GearInstance } from '@entities/account-stash';
 import { getCardById } from '@entities/card';
@@ -41,6 +42,7 @@ export interface SaleQuote {
   readonly withJewels: number;
 }
 
+/** 檢查商店能否出售實例。玩家必須先完成該件裝備的升階選詞。 */
 export function isSellableGear(
   gear: GearInstance,
   characterId: string,
@@ -48,6 +50,7 @@ export function isSellableGear(
 ): boolean {
   return (
     !gear.safe &&
+    !readForgeState(gear)?.pending &&
     (!gear.owner || gear.owner === characterId) &&
     !!getEquipmentById(gear.itemId) &&
     !roster.some(({ equipped }) => Object.values(equipped).includes(gear.uid))

@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, initialStats } from '@entities/character';
-import { REFINE_ORE_IDS } from '@entities/item';
+import { ForgeQuality, readForgeState, REFINE_ORE_IDS } from '@entities/item';
+import { craftForgeOre, settleForgeAffix } from './blacksmith.rules';
 import {
   getBlacksmithRefinePreview,
   isRefinableGear,
   performLocalRefine,
 } from '../index';
 
+/** 建立可在測試庫存穿戴武器與盾牌的角色。 */
 function makeChar() {
   return createCharacter(
     {
@@ -65,5 +67,54 @@ describe('widgets/blacksmith 精煉純規則', () => {
     expect(fail.stash.cards[4001]).toBeUndefined();
     expect(fail.stash.inventory).toHaveLength(0);
     expect(fail.character.equipped['weapon']).toBeUndefined();
+  });
+});
+
+describe('方案 C 鐵匠結算', () => {
+  it('失敗僅消耗材料與 Zeny。第八次必定成功，重開保留相同候選', () => {
+    const gear = {
+      uid: 'shield', itemId: 2104, refine: 14, quality: ForgeQuality.Artifact,
+      cards: [4001], jewels: ['red:1'],
+      forge: {
+        version: 1, startQuality: ForgeQuality.Common, failures: 0,
+        rolls: ['str', 'agi', 'int', 'dex'].map((stat) => ({ stat, tierRoll: 0.9, valueRoll: 0.4 })),
+      },
+    };
+    const char = { ...makeChar(), equipped: { shield: gear.uid } };
+    let stash = normalizeAccountStash({ inventory: [gear], materials: { 7619: 40 }, zeny: 40000 });
+    const poor = { ...stash, zeny: 3999 };
+    expect(performLocalRefine(char, poor, gear.uid, [], () => 0).stash).toBe(poor);
+    for (let attempt = 0; attempt < 7; attempt++) {
+      expect(getBlacksmithRefinePreview(stash.inventory[0]!, stash)?.successRate).toBe(30 + attempt * 10);
+      const result = performLocalRefine(char, stash, gear.uid, [], () => 0.99);
+      expect(result).toMatchObject({ attempted: true, success: false, destroyed: false, character: char });
+      expect(result.stash.inventory[0]).toMatchObject({ refine: 14, cards: gear.cards, jewels: gear.jewels });
+      expect(readForgeState(result.stash.inventory[0]!)?.failures).toBe(attempt + 1);
+      expect(result.stash.materials[7619]).toBe(40 - (attempt + 1) * 4);
+      expect(result.stash.zeny).toBe(40000 - (attempt + 1) * 4000);
+      stash = result.stash;
+    }
+    const promoted = performLocalRefine(char, stash, gear.uid, [], () => 0.99);
+    expect(promoted).toMatchObject({ success: true, newRefine: 15 });
+    const reopened = normalizeAccountStash(JSON.parse(JSON.stringify(promoted.stash)));
+    const preview = getBlacksmithRefinePreview(reopened.inventory[0]!, reopened)!;
+    expect(preview.forge?.state).toMatchObject({ failures: 0, pending: { level: 15 } });
+    expect(preview.forge?.state.pending?.choices).toEqual(readForgeState(promoted.stash.inventory[0]!)?.pending?.choices);
+    expect(performLocalRefine(char, reopened, gear.uid).stash).toBe(reopened);
+    expect(settleForgeAffix(reopened, gear.uid, 14, 1)).toBeUndefined();
+    const settled = settleForgeAffix(reopened, gear.uid, 15, 1)!;
+    expect(readForgeState(settled.inventory[0]!)?.pending).toBeUndefined();
+    expect(settled.inventory[0]).toMatchObject({ cards: gear.cards, jewels: gear.jewels, quality: ForgeQuality.Heirloom });
+    expect(settled.zeny).toBe(8000);
+    expect(settled.materials).toEqual({ 7619: 8 });
+    expect(settleForgeAffix(settled, gear.uid, 15, 1)).toBeUndefined();
+  });
+
+  it('以三枚同種一般礦與 400 Zeny 合成濃縮礦', () => {
+    const stash = normalizeAccountStash({ materials: { 985: 3, 984: 3 }, zeny: 400 });
+    const result = craftForgeOre(stash, 7619)!;
+    expect(result.materials).toEqual({ 7619: 1, 984: 3 });
+    expect(result.zeny).toBe(0);
+    expect(craftForgeOre(result, 7620)).toBeUndefined();
   });
 });

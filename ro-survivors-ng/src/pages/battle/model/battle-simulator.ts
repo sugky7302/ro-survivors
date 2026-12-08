@@ -4808,7 +4808,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
               id: gear.uid,
               kind: 'gear',
               itemId: gear.itemId,
-              quality: Math.max(0, gear.quality ?? 0),
+              quality: gear.quality ?? 0,
               tier: gear.tier,
               affixes: gear.affixes,
             });

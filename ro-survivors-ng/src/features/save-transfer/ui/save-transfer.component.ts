@@ -18,7 +18,7 @@ import { runSnapshotKey } from '@entities/run-session';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
-import { createTransferSave, readTransferSave, transferBackup } from '../model/transfer-save';
+import { PendingForgeExportError, createTransferSave, readTransferSave, transferBackup } from '../model/transfer-save';
 import { buildSavePreviewCounts, previewCharacters, previewGear } from '../model/preview.rules';
 
 // 匯出預覽的原有詞彙覆蓋。這七件道具在原有匯出預覽使用特別的整行譯文。
@@ -63,8 +63,9 @@ export class SaveTransferComponent {
     this.open('export');
     try {
       this.save.set(createTransferSave(this.storage, new Date()));
-    } catch {
-      this.message.set('character.save.exportFailed');
+    } catch (error) {
+      this.message.set(error instanceof PendingForgeExportError
+        ? 'equipment.forge.exportBlocked' : 'character.save.exportFailed');
     }
   }
 

@@ -607,7 +607,7 @@ export class InvTabComponent {
   }
 
   maxCards(gear: GearInstance): number {
-    return getCardSlotCount(gear.itemId, gear.quality ?? 0);
+    return getCardSlotCount(gear.itemId, gear.quality ?? 0, gear);
   }
 
   isStarter(itemId: number): boolean {

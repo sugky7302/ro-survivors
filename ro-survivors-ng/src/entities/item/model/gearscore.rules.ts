@@ -1,3 +1,5 @@
+import { FORGE_QUALITIES } from './forge.data';
+import { forgeQualityAt, readForgeState } from './forge.rules';
 /**
  * 裝備分數（GearScore）純計算規則。
  * 來源：ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js
@@ -18,7 +20,7 @@ import { getGearStatEffects } from './gear-effects.rules';
 import {
   computeRefinedBaseStats,
   defToDamageReduction,
-  getRefineMultiplier,
+  getGearAffixRefineMultiplier,
 } from './refine.rules';
 import type { GearInstance, ItemStatEffect, ItemTier, JobScalingKind } from './types';
 
@@ -180,7 +182,7 @@ export function scoreStatEffect(effect: ItemStatEffect, jobOrScaling: string): n
 
 /** 計算裝備基礎 ATK / MATK / DEF 的分數（對應 bundle Y_） */
 export function scoreItemBaseStats(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine'>,
+  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge'>,
   jobOrScaling: string,
   fallbackTier: ItemTier = 1,
 ): number {
@@ -198,11 +200,11 @@ export function scoreItemBaseStats(
  * @param damagingSkills 該職業可使用的傷害技能 ID 集合（由呼叫端傳入；未傳入時僅計入 basic）
  */
 export function scoreItemSkillAffixes(
-  instance: Pick<GearInstance, 'affixes' | 'refine'>,
+  instance: Pick<GearInstance, 'affixes' | 'refine' | 'itemId' | 'forge'>,
   damagingSkills?: readonly string[],
 ): number {
   const skillSet = damagingSkills ? new Set(damagingSkills) : null;
-  const affixes = getSkillDamageAffixes(instance.affixes, getRefineMultiplier(instance.refine ?? 0));
+  const affixes = getSkillDamageAffixes(instance.affixes, getGearAffixRefineMultiplier(instance));
   return affixes.reduce((sum, entry) => {
     const applies =
       entry.skill === BASIC_ATTACK_SKILL_ID || (skillSet !== null && skillSet.has(entry.skill));
@@ -212,17 +214,22 @@ export function scoreItemSkillAffixes(
 
 /** 計算裝備階級與品質的基礎分（對應 bundle eI） */
 export function scoreItemTierAndQuality(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier'>,
+  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge'>,
   fallbackTier: ItemTier = 1,
 ): number {
   const def = EQUIPMENT_CATALOG[instance.itemId];
   if (!def || def.starter) return 0;
+  const forge = readForgeState(instance);
+  if (forge) {
+    const quality = forgeQualityAt(forge.startQuality, instance.refine ?? 0);
+    return FORGE_QUALITIES[quality].score + 3 * (getEffectiveItemTier(instance, fallbackTier) - 1);
+  }
   return GS_TIER_BASE * getEffectiveItemTier(instance, fallbackTier) * (1 + GS_QUALITY_FACTOR * (instance.quality ?? 0));
 }
 
 /** 計算裝備本體分數（含基礎攻防、靜態詞條、隱性詞條、隨機詞綴、精煉、品質階級分，不含卡片與寶石，對應 bundle tI） */
 export function scoreItemIntrinsic(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'affixes'>,
+  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'affixes' | 'forge'>,
   jobOrScaling: string,
   options?: { readonly fallbackTier?: ItemTier; readonly damagingSkills?: readonly string[] },
 ): number {
@@ -249,7 +256,7 @@ export function scoreItemIntrinsic(
  * 卡片總分會納入雙手武器 1.6x 補償；寶石總分於補償後直接加總。
  */
 export function calculateItemGearScore(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'affixes'>,
+  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'affixes' | 'forge'>,
   jobOrScaling: string,
   options?: {
     readonly cardScoresSum?: number;

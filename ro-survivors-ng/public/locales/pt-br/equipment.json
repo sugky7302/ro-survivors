@@ -2579,5 +2579,31 @@
     "wornBy": "equipado por {who}",
     "youGain": "Você ganha",
     "youLose": "Você perde"
+  },
+  "forge": {
+    "previewAt": "Prévia do refinamento +{n}",
+    "nextMilestone": "Próxima promoção em +{level} · {quality}",
+    "maximumQuality": "Qualidade máxima atingida",
+    "cost": "Custo: {ore} ×{count} e {zeny} Zeny",
+    "balance": "Saldo: {zeny} Zeny",
+    "chance": "Chance de sucesso {rate}% · {count} tentativas com falha",
+    "chooseTitle": "Escolha um afixo da promoção",
+    "chooseHint": "O refinamento já foi pago. Escolha um dos três afixos.",
+    "chooseConfirm": "Confirmar afixo",
+    "refinePreserved": "O refinamento falhou. Materiais e Zeny foram gastos. O equipamento e seus encaixes foram preservados.",
+    "craftOre": "Criar {ore} ({input} ×{count} e {zeny} Zeny)",
+    "battleBlocked": "Antes de entrar em combate, escolha no ferreiro o afixo pendente do item equipado.",
+    "skillDamage": "Dano de {skill} +{percent}%",
+    "exportBlocked": "Escolha os afixos pendentes no ferreiro antes de exportar um jogo salvo do original.",
+    "quality": {
+      "poor": "Rústico",
+      "common": "Comum",
+      "uncommon": "Incomum",
+      "rare": "Raro",
+      "epic": "Épico",
+      "legendary": "Lendário",
+      "artifact": "Artefato",
+      "heirloom": "Herança"
+    }
   }
 }

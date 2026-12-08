@@ -656,7 +656,7 @@ export class CardsTabComponent {
       if (!equippedUids.has(gear.uid)) return false;
       const def = getEquipmentById(gear.itemId);
       if (!def) return false;
-      const maxSlots = getCardSlotCount(gear.itemId, gear.quality ?? 0);
+      const maxSlots = getCardSlotCount(gear.itemId, gear.quality ?? 0, gear);
       return maxSlots > 0 && canCardFitGearSlot(entry.card, def.slot);
     });
   });
@@ -739,7 +739,7 @@ export class CardsTabComponent {
   }
 
   socketSlotsOf(gear: GearInstance): readonly (number | null)[] {
-    const maxSlots = Math.max(gear.cards.length, getCardSlotCount(gear.itemId, gear.quality ?? 0));
+    const maxSlots = Math.max(gear.cards.length, getCardSlotCount(gear.itemId, gear.quality ?? 0, gear));
     return Array.from({ length: maxSlots }, (_, idx) => gear.cards[idx] ?? null);
   }
 

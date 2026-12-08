@@ -1,3 +1,5 @@
+import { FORGE_QUALITIES } from './forge.data';
+import { forgeRefineMultiplier, forgeQualityAt, readForgeState } from './forge.rules';
 /**
  * 裝備精煉與基礎數值計算純規則（對應 bundle R5, pb, ic, j_, ed, C_, B_, kn, D_）。
  * 所有函式皆為無副作用純函式；精煉失敗不降級，但超過安全值（+4）失敗會爆裝銷毀。
@@ -121,8 +123,9 @@ export function defToDamageReduction(def: number): number {
  * 聖物（Relic）額外 +1 階級上限夾至最高階。
  */
 export function computeRawBaseStats(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier'>,
+  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'forge' | 'refine'>,
   fallbackTier: ItemTier = 1,
+  previewLevel?: number,
 ): ComputedItemBaseStats {
   const def = EQUIPMENT_CATALOG[instance.itemId];
   if (!def || def.starter) {
@@ -134,17 +137,21 @@ export function computeRawBaseStats(
     getEffectiveItemTier(instance, fallbackTier) + (isRelicItem(instance.itemId) ? 1 : 0),
   );
   const tierDef = getTierDefinition(effectiveTier);
+  const forge = readForgeState(instance);
+  const qualityMult = forge
+    ? FORGE_QUALITIES[forgeQualityAt(forge.startQuality, previewLevel ?? instance.refine ?? 0)].baseMultiplier
+    : undefined;
 
   if (def.slot !== GearSlotKind.Weapon) {
     const slotDef = SLOT_BASE_DEF[def.slot] ?? 0;
-    return { atk: 0, matk: 0, def: slotDef * tierDef.mult };
+    return { atk: 0, matk: 0, def: slotDef * tierDef.mult * (qualityMult ?? 1) };
   }
 
   const [minDmg, maxDmg] = WEAPON_BASE_DAMAGE_RANGE;
   const wtype = def.wtype ?? '';
   const powerWeight =
     WEAPON_TYPE_POWER_WEIGHTS[wtype] ?? (isTwoHandedWeapon(def) ? 0.8 : 0.15);
-  const rarityBaseMult = getRarityByIndex(instance.quality ?? 0).baseMult;
+  const rarityBaseMult = qualityMult ?? getRarityByIndex(instance.quality ?? 0).baseMult;
   const rawPower = (minDmg + (maxDmg - minDmg) * powerWeight) * tierDef.weaponMult * rarityBaseMult;
 
   if (MAGIC_WEAPON_TYPES.has(wtype)) {
@@ -161,17 +168,24 @@ export function computeRawBaseStats(
  * 計算套用精煉倍率後的裝備基礎 ATK / MATK / DEF（對應 bundle kn）。
  */
 export function computeRefinedBaseStats(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine'>,
+  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge'>,
   overrideRefine?: number,
   fallbackTier: ItemTier = 1,
 ): ComputedItemBaseStats {
-  const raw = computeRawBaseStats(instance, fallbackTier);
-  const mult = getRefineMultiplier(overrideRefine ?? instance.refine ?? 0);
+  const level = overrideRefine ?? instance.refine ?? 0;
+  const forge = readForgeState(instance);
+  const raw = computeRawBaseStats(instance, fallbackTier, level);
+  const mult = forge ? forgeRefineMultiplier(level) : getRefineMultiplier(level);
   return {
     atk: Math.round(raw.atk * mult),
     matk: Math.round(raw.matk * mult),
     def: Math.round(raw.def * mult * 10) / 10,
   };
+}
+
+/** 舊詞條沿用精煉倍率；新制詞條已依品質完成數值映射。 */
+export function getGearAffixRefineMultiplier(instance: Pick<GearInstance, 'itemId' | 'refine' | 'forge'>): number {
+  return readForgeState(instance) ? 1 : getRefineMultiplier(instance.refine);
 }
 
 /**

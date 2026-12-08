@@ -28,7 +28,7 @@ import {
   computeRefinedBaseStats,
   getEquipmentById,
   getGearStatEffects,
-  getRefineMultiplier,
+  getGearAffixRefineMultiplier,
   getSkillDamageAffixes,
   isTwoHandedWeapon,
   type GearAffix,
@@ -702,7 +702,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     }
 
     // 3d. 技能／普攻傷害詞綴（受精煉倍率）
-    const refineMult = getRefineMultiplier(instance.refine);
+    const refineMult = getGearAffixRefineMultiplier(instance);
     const typedAffixes = (instance.affixes ?? []) as readonly GearAffix[];
     const skillAffixes = getSkillDamageAffixes(typedAffixes, refineMult);
     for (const sa of skillAffixes) {

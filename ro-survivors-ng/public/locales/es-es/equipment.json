@@ -2579,5 +2579,31 @@
     "wornBy": "lo lleva {who}",
     "youGain": "Ganas",
     "youLose": "Pierdes"
+  },
+  "forge": {
+    "previewAt": "Vista previa de +{n}",
+    "nextMilestone": "Siguiente ascenso en +{level} · {quality}",
+    "maximumQuality": "Calidad máxima alcanzada",
+    "cost": "Coste: {ore} ×{count} y {zeny} Zeny",
+    "balance": "Saldo: {zeny} Zeny",
+    "chance": "Probabilidad de éxito {rate}% · {count} intentos fallidos",
+    "chooseTitle": "Elige un afijo de ascenso",
+    "chooseHint": "El refinamiento ya está pagado. Elige uno de los tres afijos.",
+    "chooseConfirm": "Confirmar afijo",
+    "refinePreserved": "El refinamiento falló. Se gastaron materiales y Zeny. Conservas el equipo y sus engarces.",
+    "craftOre": "Crear {ore} ({input} ×{count} y {zeny} Zeny)",
+    "battleBlocked": "Elige el afijo pendiente del equipo equipado en la herrería antes de entrar en combate.",
+    "skillDamage": "Daño de {skill} +{percent}%",
+    "exportBlocked": "Elige los afijos pendientes en la herrería antes de exportar una partida original.",
+    "quality": {
+      "poor": "Tosco",
+      "common": "Común",
+      "uncommon": "Excelente",
+      "rare": "Raro",
+      "epic": "Épico",
+      "legendary": "Legendario",
+      "artifact": "Artefacto",
+      "heirloom": "Reliquia familiar"
+    }
   }
 }

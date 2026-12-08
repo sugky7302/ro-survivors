@@ -26,7 +26,7 @@ function makeChar() {
 /** 建立西班牙語的鐵匠面板。 */
 async function setup() {
   TestBed.configureTestingModule({
-    providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
+    providers: [{ provide: AssetManifestService, useValue: { manifest: () => null, load: async () => null } }],
   });
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('es');
@@ -112,7 +112,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
 
   it('記住上次選取的物品（原作 j$）', () => {
     TestBed.configureTestingModule({
-      providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
+      providers: [{ provide: AssetManifestService, useValue: { manifest: () => null, load: async () => null } }],
     });
     const make = () => {
       const fixture = TestBed.createComponent(BlacksmithDialogComponent);
@@ -141,7 +141,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
 
   it('gainRows：+3 圓月刀的 +3 → +4 比較含詞條文字（原作 z()/wn(Ri)）', () => {
     TestBed.configureTestingModule({
-      providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
+      providers: [{ provide: AssetManifestService, useValue: { manifest: () => null, load: async () => null } }],
     });
     const fixture = TestBed.createComponent(BlacksmithDialogComponent);
     const gear = {
@@ -168,7 +168,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
 
   it('超過 +4 顯示爆裝風險警告與成功率（90%）；達 +10 時顯示滿級並停用精煉按鈕', async () => {
     TestBed.configureTestingModule({
-      providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
+      providers: [{ provide: AssetManifestService, useValue: { manifest: () => null, load: async () => null } }],
     });
     await TestBed.inject(TranslateService).preloadDomains(['npc']);
     const fixture = TestBed.createComponent(BlacksmithDialogComponent);

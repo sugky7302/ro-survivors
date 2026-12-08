@@ -805,7 +805,7 @@ export class EquipTabComponent {
       };
     }
     const filledCards = gear.cards.filter((c) => c !== null).length;
-    const maxCards = getCardSlotCount(gear.itemId, gear.quality ?? 0);
+    const maxCards = getCardSlotCount(gear.itemId, gear.quality ?? 0, gear);
     return {
       id: slotId,
       labelKey: SLOT_LABEL_KEYS[slotId],
@@ -972,7 +972,7 @@ export class EquipTabComponent {
   }
 
   maxCardSlots(gear: GearInstance): number {
-    return getCardSlotCount(gear.itemId, gear.quality ?? 0);
+    return getCardSlotCount(gear.itemId, gear.quality ?? 0, gear);
   }
 
   metaText(gear: GearInstance): string {

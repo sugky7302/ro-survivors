@@ -3,6 +3,7 @@ import { readAccountStash } from '@entities/account-stash';
 import { normalizeCharacter, type CharacterV1 } from '@entities/character';
 import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics } from '@entities/cosmetics';
 import { DEFAULT_DIFFICULTY, type DifficultyConfig } from '@entities/difficulty';
+import { hasEquippedForgeChoice } from '@entities/item';
 import { getJob } from '@entities/job';
 import { PET_STORAGE_KEY, parsePetCollection } from '@entities/pet';
 import { readProgressValue } from '@entities/save-game';
@@ -15,6 +16,7 @@ import type { BattleInitConfig, BattleSummary } from './battle-state';
 import type { RunRewards } from '@features/run-progress';
 import { STORY_MAPS, type StoryId } from './story/story-data';
 
+/** 取得戰鬥設定。穿戴的裝備等待升階選詞時拒絕入場。 */
 export function battleConfig(
   storage: StoragePort, roster: readonly CharacterV1[], saved: CharacterV1,
   stageId: string, difficulty: DifficultyConfig, useIncense: boolean, resuming: boolean,
@@ -22,6 +24,7 @@ export function battleConfig(
 ): BattleInitConfig | null {
   const character = normalizeCharacter(saved);
   const stash = readAccountStash(storage, roster);
+  if (hasEquippedForgeChoice(stash.inventory, character.equipped)) return null;
   const story = isStoryId(stageId);
   const endless = stageId === 'endless';
   const storyParent = STAGES.find((stage) => stage.story === stageId || (stage.storyOnly && stage.id === stageId));

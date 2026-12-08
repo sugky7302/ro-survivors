@@ -2579,5 +2579,31 @@
     "wornBy": "{who} 裝備中",
     "youGain": "獲得",
     "youLose": "失去"
+  },
+  "forge": {
+    "previewAt": "精煉至 +{n} 的預覽",
+    "nextMilestone": "下一個升階門檻 +{level} · {quality}",
+    "maximumQuality": "已達最高品質",
+    "cost": "本次需要 {ore} ×{count} 與 {zeny} Zeny",
+    "balance": "持有 {zeny} Zeny",
+    "chance": "本次成功率 {rate}% · 累計失敗 {count} 次",
+    "chooseTitle": "選擇升階詞條",
+    "chooseHint": "精煉費用已支付。請從三個詞條選擇一個。",
+    "chooseConfirm": "確認詞條",
+    "refinePreserved": "精煉失敗。已消耗材料與 Zeny，裝備和鑲嵌物均已保留。",
+    "craftOre": "合成{ore}（{input} ×{count} 與 {zeny} Zeny）",
+    "battleBlocked": "請先到鐵匠選擇已穿戴裝備的升階詞條。",
+    "skillDamage": "{skill}傷害 +{percent}%",
+    "exportBlocked": "請先到鐵匠完成升階選詞，再匯出原作存檔。",
+    "quality": {
+      "poor": "粗糙",
+      "common": "普通",
+      "uncommon": "優秀",
+      "rare": "稀有",
+      "epic": "史詩",
+      "legendary": "傳說",
+      "artifact": "神兵",
+      "heirloom": "傳家寶"
+    }
   }
 }

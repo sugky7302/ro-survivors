@@ -4,7 +4,7 @@
  */
 
 import type { AccountStash, GearInstance } from '@entities/account-stash';
-import { getEquipmentById } from '@entities/item';
+import { getEquipmentById, readForgeState } from '@entities/item';
 import {
   JEWEL_CRAFT_DUST_COST,
   JEWEL_CRAFT_KAFRA_COST,
@@ -19,12 +19,17 @@ import {
   type ParsedJewel,
 } from '@entities/jewel';
 
-/** 檢查裝備是否擁有至少 1 個寶石孔且允許鑲嵌 */
+/** 取得已開放的寶石孔。新制品質只定義開孔上限。 */
+export function jewelSocketCount(gear: GearInstance): number {
+  return gear.forge === undefined ? getJewelSocketCount(gear.tier ?? 1, gear.quality ?? 0) : gear.jewels?.length ?? 0;
+}
+
+/** 檢查裝備是否擁有至少一個寶石孔且允許鑲嵌。 */
 export function isJewelSocketableGear(gear: GearInstance): boolean {
-  if (gear.unid || gear.owner) return false;
+  if (gear.unid || gear.owner || readForgeState(gear)?.pending) return false;
   const def = getEquipmentById(gear.itemId);
   if (!def) return false;
-  return getJewelSocketCount(gear.tier ?? 1, gear.quality ?? 0) > 0;
+  return jewelSocketCount(gear) > 0;
 }
 
 /**
@@ -44,7 +49,7 @@ export function socketOrRemoveJewelOnGear(
   const def = getEquipmentById(gear.itemId);
   if (!def) return { ok: false, stash, destroyedOldKey: null };
 
-  const sockets = getJewelSocketCount(gear.tier ?? 1, gear.quality ?? 0);
+  const sockets = jewelSocketCount(gear);
   if (!Number.isInteger(holeIndex) || holeIndex < 0 || holeIndex >= sockets) {
     return { ok: false, stash, destroyedOldKey: null };
   }

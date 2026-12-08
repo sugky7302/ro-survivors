@@ -35,7 +35,6 @@ import {
   JEWEL_UTILITY_LABELS,
   canSocketJewelInSlot,
   getJewelBreakDust,
-  getJewelSocketCount,
   getJewelValue,
   makeBasicJewelWhat,
   parseJewelKey,
@@ -59,6 +58,7 @@ import {
   breakJewelsInStash,
   craftTargetedJewelInStash,
   isJewelSocketableGear,
+  jewelSocketCount,
   socketOrRemoveJewelOnGear,
 } from '../model/jeweler.rules';
 
@@ -895,7 +895,7 @@ export class JewelerDialogComponent {
   }
 
   holesOf(gear: GearInstance): readonly (string | null)[] {
-    const count = getJewelSocketCount(gear.tier ?? 1, gear.quality ?? 0);
+    const count = jewelSocketCount(gear);
     return Array.from({ length: count }, (_, idx) => (gear.jewels?.[idx] as string | null) ?? null);
   }
 

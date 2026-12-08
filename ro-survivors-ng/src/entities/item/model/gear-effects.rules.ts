@@ -1,3 +1,4 @@
+import { readForgeState } from './forge.rules';
 /**
  * 裝備詞條效果統一套用（對齊原作 Ri / vL）：
  * 靜態加成＋稀有內建詞條＋隨機詞綴，全部乘上精煉倍率。
@@ -10,7 +11,7 @@ import {
   getEffectiveItemTier,
   getRareImplicitEffects,
 } from './equipment.rules';
-import { getRefineMultiplier } from './refine.rules';
+import { getGearAffixRefineMultiplier } from './refine.rules';
 import type { GearAffix, ItemStatEffect, ItemTier } from './types';
 
 /** 六項主要素質（原作 ic() 在乘精煉倍率後取整）。 */
@@ -25,13 +26,15 @@ export function getGearStatEffects(
     readonly tier?: number;
     readonly refine?: number;
     readonly affixes?: readonly unknown[];
+    readonly forge?: unknown;
   },
   fallbackTier: ItemTier = 1,
   roundPrimary = true,
 ): ItemStatEffect[] {
   const def = EQUIPMENT_CATALOG[instance.itemId];
   if (!def) return [];
-  const refineMult = getRefineMultiplier(instance.refine ?? 0);
+  if (readForgeState(instance)) return getAffixStatEffects(instance.affixes as readonly GearAffix[] | undefined);
+  const refineMult = getGearAffixRefineMultiplier(instance);
   const tier = getEffectiveItemTier(instance, fallbackTier);
   const effects: ItemStatEffect[] = [];
 

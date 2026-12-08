@@ -1,7 +1,8 @@
-import { isAccountStashV1 } from '@entities/account-stash';
+import { ACCOUNT_STASH_STORAGE_KEY, isAccountStashV1 } from '@entities/account-stash';
 import { ACHIEVEMENT_STORAGE_KEY, progressionDyes } from '@entities/achievement';
 import { isCharacterRosterV1, migrateStandalonePromotion } from '@entities/character';
 import { TOWER_DYE_REWARDS } from '@entities/cosmetics';
+import { readForgeState } from '@entities/item';
 import { isRunSnapshotV1 } from '@entities/run-session';
 import {
   createSaveV1,
@@ -41,9 +42,17 @@ export function readTransferSave(raw: string): SaveV1 {
   return migrateTransferProgress(parseSaveV1(raw, gameSaveValidators));
 }
 
-/** 以原作單機格式匯出角色和其他 v1 進度。 */
+/** 通知匯出畫面先完成已支付的升階選詞。 */
+export class PendingForgeExportError extends Error {}
+
+/** 以原作單機格式匯出。玩家必須先完成已支付的升階選詞。 */
 export function createTransferSave(storage: StoragePort, now: Date): SaveV1 {
-  return migrateTransferProgress(createSaveV1(readProgressEntries(storage), now));
+  const save = migrateTransferProgress(createSaveV1(readProgressEntries(storage), now));
+  const stash = save.data[ACCOUNT_STASH_STORAGE_KEY];
+  if (isAccountStashV1(stash) && stash.inventory?.some((gear) => readForgeState(gear)?.pending)) {
+    throw new PendingForgeExportError();
+  }
+  return save;
 }
 
 /** 先下載相容的備份，再以同一筆操作替換進度。替換失敗時還原原有資料。 */
@@ -53,7 +62,7 @@ export function transferBackup(
   now: Date,
   downloadBackup: (backup: SaveV1) => void,
 ): void {
-  const backup = createTransferSave(storage, now);
+  const backup = migrateTransferProgress(createSaveV1(readProgressEntries(storage), now));
   downloadBackup(backup);
   replaceProgressEntries(saveV1Entries(migrateTransferProgress(save)), storage);
 }

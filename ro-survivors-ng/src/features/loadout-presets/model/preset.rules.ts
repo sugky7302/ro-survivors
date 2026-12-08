@@ -22,6 +22,7 @@ import {
   formatItemDisplayName,
   formatKeyedGearName,
   getEquipmentById,
+  readForgeState,
   isTwoHandedWeapon,
   EquipmentSlotId,
   type GearAffix,
@@ -112,7 +113,7 @@ function canJobWearItem(jobId: JobId, itemId: number): boolean {
  * 套用育成方案（對應 bundle w9 之純函式不可變實作）。
  * - 素質：檢查 1..99 範圍與剩餘點數 >= 0。
  * - 天賦：檢查同職業與二轉專精衝突；合法時逐點重放並回報無法配出的點數。
- * - 裝備：逐格穿戴，檢查存在性、他角佔用、欄位／職業相容與雙手盾衝突。
+ * - 裝備：逐格檢查存在性、升階選詞、他角佔用、欄位、職業與雙手盾衝突。
  * - 卡片：先拔除不符卡片，再從卡片冊鑲入；不足時自動從本次卸下的舊裝備借卡搬移。
  * - 染料、寵物與外觀：驗證合法性與擁有狀態，缺件保留現狀並記錄提醒。
  */
@@ -232,7 +233,7 @@ export function applyLoadoutPreset(
     const slotOk = canEquipInSlot(def, slot.id);
     const jobOk = canJobWearItem(job, gear.itemId);
     const alreadyEquipped = Object.values(nextEquipped).includes(uid);
-    if (!slotOk || !jobOk || alreadyEquipped) {
+    if (!slotOk || !jobOk || alreadyEquipped || readForgeState(gear)?.pending) {
       warnings.push({
         key: 'npc.kafra.warning.cannotEquip',
         args: { item: gearName(gear) },

@@ -10,6 +10,7 @@ import { getExpandedMonsterCardDrop, listExpandedGenericDropCards } from '@entit
 import { calculateFinalDropMult, type DifficultyConfig } from '@entities/difficulty';
 import {
   AFFIX_SLOTS_BY_RARITY,
+  rollForgePilot,
   BASIC_ATTACK_SKILL_ID,
   DEFENSIVE_AFFIX_POOL,
   PRIMARY_AFFIXES,
@@ -174,6 +175,11 @@ export function rollDroppedGearInstance(params: {
   readonly rng: () => number;
 }): GearInstance {
   const clampedQuality = Math.max(0, Math.min(QUALITY_LEGENDARY, Math.round(params.quality))) as RarityIndex;
+  const pilot = rollForgePilot({
+    uid: params.uid, itemId: params.itemId, quality: clampedQuality, cards: [],
+    refine: 0, ilvl: params.itemLevel, tier: params.tier,
+  }, params.rng);
+  if (pilot) return pilot;
   const itemTier: ItemTier = params.tier;
   const tierMult = getTierDefinition(itemTier).mult;
   const slots = AFFIX_SLOTS_BY_RARITY[clampedQuality] ?? [];

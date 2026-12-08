@@ -2,6 +2,7 @@ import { LEGACY_STARTER_ITEM_IDS } from './data/inventory-options.data';
 
 export const ACCOUNT_STASH_STORAGE_KEY = 'ro-survivors.account.v1';
 
+/** 倉庫中的裝備實例。保存原作欄位與單機精煉擴充。 */
 export interface GearInstance {
   readonly uid: string;
   readonly itemId: number;
@@ -14,6 +15,8 @@ export interface GearInstance {
   readonly quality?: number;
   readonly tier?: number;
   readonly ilvl?: number;
+  /** 保留已扣費的升階候選與保底。由裝備入口解讀和驗證。 */
+  readonly forge?: unknown;
   readonly isNew?: boolean;
   readonly unid?: boolean;
   readonly [key: string]: unknown;
@@ -65,6 +68,7 @@ export function isAccountStashV1(value: unknown): value is AccountStashV1 {
     (value['unlocks'] === undefined || Array.isArray(value['unlocks']));
 }
 
+/** 補齊帳號庫存的預設值，保留裝備實例上的精煉狀態。 */
 export function normalizeAccountStash(saved: AccountStashV1 = {}): AccountStash {
   return {
     ...saved,
