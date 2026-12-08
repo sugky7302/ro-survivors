@@ -1,16 +1,26 @@
 @if (collapsed()) {
   <button type="button" class="chat-launch" aria-expanded="false" (click)="log.collapse(false)">
-    {{ 'chat.title' | translate }} @if (log.unread().all) { <span class="badge">{{ log.unread().all }}</span> }
+    {{ 'chat.title' | translate }} @if (log.unreadBadge().any) { <span class="badge">{{ log.unreadBadge().all }}</span> }
   </button>
 } @else {
-  <section class="chat-panel" [attr.data-height]="log.preferences().height" [attr.aria-label]="'chat.title' | translate">
+  <section
+    class="chat-panel"
+    [class.typing]="typing()"
+    [class.resizing]="resizing()"
+    [attr.data-height]="log.preferences().height"
+    [style.--chat-w]="log.viewWidth() + 'px'"
+    [style.--chat-h]="log.viewHeight() + 'px'"
+    [attr.aria-label]="'chat.title' | translate"
+  >
+    <!-- 使用者 2026-12-09：右上角拖曳可調整高度與寬度（三段高度仍由 ↕ 按鈕循環）。 -->
+    <span class="chat-grip" data-chat-grip aria-hidden="true" (pointerdown)="startResize($event)"></span>
     <header>
       <div class="chat-tabs" role="tablist" [attr.aria-label]="'chat.channels' | translate">
         @for (tab of tabs; track tab) {
           <button type="button" role="tab" [id]="'chat-tab-' + tab" [attr.aria-selected]="log.selected() === tab"
             [attr.tabindex]="log.selected() === tab ? 0 : -1" (click)="select(tab)" (keydown)="tabKey($event, tab)">
             {{ ('chat.channel.' + tab) | translate }}
-            @if (log.unread()[tab]) { <span class="badge">{{ log.unread()[tab] }}</span> }
+            @if (log.unread()[tab]) { <span class="badge">{{ log.unreadBadge()[tab] }}</span> }
           </button>
         }
       </div>
@@ -39,6 +49,7 @@
     </div>
     <form (submit)="submit($event)">
       <input #composer data-chat-input type="text" maxlength="240" autocomplete="off" spellcheck="false" enterkeyhint="send"
+        [disabled]="!typing()"
         [attr.aria-label]="'chat.input' | translate" [placeholder]="'chat.input' | translate" [value]="text()"
         (focus)="composerFocus.emit()" (input)="text.set(composer.value)" (keydown)="composerKey($event)" />
       <button type="submit">{{ 'chat.send' | translate }}</button>

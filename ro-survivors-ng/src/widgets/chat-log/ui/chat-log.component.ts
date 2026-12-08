@@ -27,6 +27,12 @@ export class ChatLogComponent {
   protected readonly tabs = CHAT_CHANNELS;
   protected readonly filterOpen = signal(false);
   protected readonly text = signal('');
+  /** 是否在輸入狀態：只有這時聊天框完全不透明、輸入框可用。 */
+  protected readonly typing = signal(false);
+  /** 拖曳調整大小時的起始資料。 */
+  private resizeStart: { readonly x: number; readonly y: number; readonly w: number; readonly h: number } | null = null;
+  /** 拖曳中（用來暫時關閉 transition，避免畫面跟不滑鼠）。 */
+  protected readonly resizing = signal(false);
   private readonly history: string[] = [];
   private historyIndex = 0;
   private draft = '';
@@ -62,11 +68,50 @@ export class ChatLogComponent {
   /** 回傳目前裝置上實際套用的收合狀態。 */
   protected collapsed(): boolean { return this.log.preferences().collapsed ?? this.mobile(); }
 
-  /** 由頁面的 Enter 快捷鍵展開並聚焦。 */
+  /**
+   * 由頁面的 Enter 快捷鍵呼叫：展開聊天框並進入輸入狀態（輸入框可用、聊天框不透明）。
+   * 已經在輸入狀態時不做事（Enter 由輸入框自己處理送出）。
+   */
   focusComposer(): void {
-    if (!this.collapsed()) { this.input()?.nativeElement.focus(); return; }
-    this.log.collapse(false);
+    if (this.typing() && !this.collapsed()) return;
+    if (this.collapsed()) this.log.collapse(false);
+    this.typing.set(true);
     afterNextRender(() => this.input()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  /** 離開輸入狀態：輸入框停用、聊天框回到 90% 透明，戰鬥快捷鍵恢復。 */
+  protected endTyping(): void {
+    if (!this.typing()) return;
+    this.typing.set(false);
+    this.input()?.nativeElement.blur();
+  }
+
+  /**
+   * 拖曳右上角握把調整大小：往上拖變高、往左拖變寬。
+   * 只在 pointerup 後保留結果（拖曳中直接更新訊號，捲動區不會重算列表）。
+   */
+  protected startResize(event: PointerEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const target = event.currentTarget as HTMLElement;
+    target.setPointerCapture?.(event.pointerId);
+    this.resizeStart = { x: event.clientX, y: event.clientY, w: this.log.viewWidth(), h: this.log.viewHeight() };
+    this.resizing.set(true);
+    const move = (moveEvent: PointerEvent) => {
+      const start = this.resizeStart;
+      if (!start) return;
+      this.log.resizeTo(start.w - (moveEvent.clientX - start.x), start.h - (moveEvent.clientY - start.y));
+    };
+    const up = () => {
+      this.resizeStart = null;
+      this.resizing.set(false);
+      target.removeEventListener('pointermove', move);
+      target.removeEventListener('pointerup', up);
+      target.removeEventListener('pointercancel', up);
+    };
+    target.addEventListener('pointermove', move);
+    target.addEventListener('pointerup', up);
+    target.addEventListener('pointercancel', up);
   }
 
   /** 切換分頁並移到最新一筆。 */
@@ -96,7 +141,7 @@ export class ChatLogComponent {
     if (event.isComposing) return;
     if (event.key === 'Escape') {
       event.preventDefault();
-      this.input()?.nativeElement.blur();
+      this.endTyping();
     } else if (event.key === 'Tab' && !event.shiftKey && /^\/[a-z]*$/i.test(this.text())) {
       const matches = Object.keys(CHEAT_USAGE).filter(key => `/${key}`.startsWith(this.text().toLowerCase()));
       if (matches.length === 1 && this.text() !== `/${matches[0]}`) {
@@ -121,7 +166,11 @@ export class ChatLogComponent {
   protected submit(event: SubmitEvent): void {
     event.preventDefault();
     const value = this.text().trim();
-    if (!value) return;
+    // 使用者 2026-12-09：空白輸入按 Enter 會停用輸入框（再按一次 Enter 才重新啟用）。
+    if (!value) {
+      this.endTyping();
+      return;
+    }
     this.text.set('');
     const composer = this.input()?.nativeElement;
     if (composer) composer.value = '';

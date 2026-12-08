@@ -1,0 +1,85 @@
+import { TestBed } from '@angular/core/testing';
+import { ChatChannel, ChatLog } from '@entities/chat-log';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+import { describe, expect, it } from 'vitest';
+import { ChatLogComponent } from './chat-log.component';
+
+async function open() {
+  await TestBed.configureTestingModule({ imports: [ChatLogComponent] }).compileComponents();
+  const fixture = TestBed.createComponent(ChatLogComponent);
+  fixture.detectChanges();
+  const log = TestBed.inject(ChatLog);
+  return { fixture, root: fixture.nativeElement as HTMLElement, log };
+}
+
+useLocaleFixtures();
+
+describe('聊天視窗輸入狀態（使用者 2026-12-09）', () => {
+  it('Enter 啟用輸入框並讓面板不透明；空字串 Enter 停用並回到透明', async () => {
+    const { fixture, root, log } = await open();
+    log.collapse(false);
+    fixture.detectChanges();
+    const input = root.querySelector<HTMLInputElement>('[data-chat-input]')!;
+    expect(input.disabled).toBe(true);
+    expect(root.querySelector('.chat-panel')!.classList.contains('typing')).toBe(false);
+
+    // 未輸入狀態按 Enter：啟用＋取得焦點＋不透明。
+    fixture.componentInstance.focusComposer();
+    fixture.detectChanges();
+    expect(input.disabled).toBe(false);
+    expect(root.querySelector('.chat-panel')!.classList.contains('typing')).toBe(true);
+
+    // 輸入狀態、空字串按 Enter：停用＋離開輸入狀態（透明），不會新增訊息。
+    const before = log.linesForTab().length;
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+    expect(input.disabled).toBe(true);
+    expect(root.querySelector('.chat-panel')!.classList.contains('typing')).toBe(false);
+    expect(log.linesForTab()).toHaveLength(before);
+
+    // 再按一次 Enter 重新啟用。
+    fixture.componentInstance.focusComposer();
+    fixture.detectChanges();
+    expect(input.disabled).toBe(false);
+  });
+
+  it('有內容時送出訊息並保持輸入狀態；Esc 離開輸入狀態', async () => {
+    const { fixture, root, log } = await open();
+    log.collapse(false);
+    log.select(ChatChannel.General);
+    fixture.detectChanges();
+    fixture.componentInstance.focusComposer();
+    fixture.detectChanges();
+
+    const input = root.querySelector<HTMLInputElement>('[data-chat-input]')!;
+    input.value = 'hello';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+
+    expect(log.linesForTab().some((line) => line.text === 'hello')).toBe(true);
+    expect(root.querySelector('.chat-panel')!.classList.contains('typing')).toBe(true);
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(root.querySelector('.chat-panel')!.classList.contains('typing')).toBe(false);
+  });
+
+  it('聊天框預設 90% 透明，輸入狀態不透明（CSS 契約）', async () => {
+    const { fixture, root, log } = await open();
+    log.collapse(false);
+    fixture.detectChanges();
+    const host = getComputedStyle(root as HTMLElement);
+    expect(host.opacity).toBe('0.1');
+    fixture.componentInstance.focusComposer();
+    fixture.detectChanges();
+    const panel = root.querySelector('.chat-panel')!;
+    expect(panel.classList.contains('typing')).toBe(true);
+    // 不透明由 `:host(:has(.chat-panel.typing))` 控制，這裡確認選擇器存在於樣式表。
+    const rules = Array.from(document.styleSheets).flatMap((sheet) => {
+      try { return Array.from(sheet.cssRules, (rule) => rule.cssText); } catch { return []; }
+    });
+    expect(rules.some((rule) => rule.includes(':has(.chat-panel.typing)'))).toBe(true);
+  });
+});

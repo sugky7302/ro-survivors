@@ -27,7 +27,21 @@ interface ChatPreferences {
   readonly height: 0 | 1 | 2;
   readonly channel: ChatChannel;
   readonly hidden: readonly CombatCategory[];
+  /** 拖曳調整後的檢視區高度（px）；null 表示用三段高度的預設值。 */
+  readonly heightPx: number | null;
+  /** 拖曳調整後的寬度（px）；null 表示用預設寬度。 */
+  readonly widthPx: number | null;
 }
+
+/** 三段高度（檢視區 px，不含標題列與輸入框）：小／中／大。中段約 10 行。 */
+export const CHAT_HEIGHT_STEPS = [120, 190, 280] as const;
+/** 預設寬度（原作 `--chat-w: 380px`）。 */
+export const CHAT_DEFAULT_WIDTH = 380;
+/** 拖曳時的高度與寬度範圍。 */
+export const CHAT_MIN_HEIGHT = 96;
+export const CHAT_MAX_HEIGHT = 420;
+export const CHAT_MIN_WIDTH = 300;
+export const CHAT_MAX_WIDTH = 560;
 
 /** 尚未送到畫面的聚合傷害。 */
 interface PendingCombat {
@@ -42,7 +56,13 @@ const KEY = 'ro-survivors:chat-log.v1';
 const LIMIT = 200;
 const BATCH_MS = 100;
 const RECORD_CHANNELS = [ChatChannel.System, ChatChannel.Battle, ChatChannel.General] as const;
-const DEFAULT_PREFS: ChatPreferences = { collapsed: null, height: 0, hidden: [], channel: ChatChannel.All };
+const DEFAULT_PREFS: ChatPreferences = { collapsed: null, height: 1, hidden: [], channel: ChatChannel.All, heightPx: null, widthPx: null };
+
+/** 把存檔的像素尺寸夾回允許範圍（含小數與非數值）。 */
+function clampSize(value: unknown, min: number, max: number): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return Math.round(Math.min(max, Math.max(min, value)));
+}
 
 /** 只還原介面設定。文字與輸入歷史都留在目前程序。 */
 function parsePreferences(value: string | null): ChatPreferences {
@@ -50,9 +70,11 @@ function parsePreferences(value: string | null): ChatPreferences {
     const saved = JSON.parse(value ?? '{}');
     return {
       collapsed: typeof saved?.collapsed === 'boolean' ? saved.collapsed : null,
-      height: saved?.height === 1 || saved?.height === 2 ? saved.height : 0,
+      height: saved?.height === 0 || saved?.height === 1 || saved?.height === 2 ? saved.height : DEFAULT_PREFS.height,
       channel: CHAT_CHANNELS.find(channel => channel === saved?.channel) ?? ChatChannel.All,
       hidden: COMBAT_CATEGORIES.filter(kind => Array.isArray(saved?.hidden) && saved.hidden.includes(kind)),
+      heightPx: clampSize(saved?.heightPx, CHAT_MIN_HEIGHT, CHAT_MAX_HEIGHT),
+      widthPx: clampSize(saved?.widthPx, CHAT_MIN_WIDTH, CHAT_MAX_WIDTH),
     };
   } catch { return DEFAULT_PREFS; }
 }
@@ -143,12 +165,44 @@ export class ChatLog {
   collapse(collapsed: boolean): void {
     this.save({ ...this.setting(), collapsed });
     this.markVisibleRead();
+    if (!collapsed) this.markAllRead();
   }
 
-  /** 循環切換三段高度。 */
+  /** 循環切換三段高度；切回三段模式時清掉拖曳的自訂高度。 */
   resize(): void {
     const height = ((this.setting().height + 1) % 3) as ChatPreferences['height'];
-    this.save({ ...this.setting(), height });
+    this.save({ ...this.setting(), height, heightPx: null });
+  }
+
+  /** 拖曳調整大小；值會被夾在允許範圍並寫入本機設定。 */
+  resizeTo(widthPx: number | null, heightPx: number | null): void {
+    const width = clampSize(widthPx, CHAT_MIN_WIDTH, CHAT_MAX_WIDTH);
+    const height = clampSize(heightPx, CHAT_MIN_HEIGHT, CHAT_MAX_HEIGHT);
+    const current = this.setting();
+    if (current.widthPx === width && current.heightPx === height) return;
+    this.save({ ...current, widthPx: width, heightPx: height });
+  }
+
+  /** 目前檢視區高度（px）：拖曳值優先，否則用三段高度。 */
+  readonly viewHeight = computed(() => this.setting().heightPx ?? CHAT_HEIGHT_STEPS[this.setting().height]);
+
+  /** 目前寬度（px）。 */
+  readonly viewWidth = computed(() => this.setting().widthPx ?? CHAT_DEFAULT_WIDTH);
+
+  /** 未讀徽章上限：超過就顯示 99+，避免一直掛著 200。 */
+  readonly unreadBadge = computed(() => {
+    const unread = this.unread();
+    const cap = (count: number) => (count > 99 ? '99+' : String(count));
+    return {
+      system: cap(unread.system), battle: cap(unread.battle), general: cap(unread.general),
+      all: cap(unread.all), any: unread.all > 0,
+    };
+  });
+
+  /** 全部標記為已讀（展開或切到「全部」時用）。 */
+  markAllRead(): void {
+    const last = this.sequence();
+    this.unreadSince.set({ system: last, battle: last, general: last });
   }
 
   /** 保留訊息，切換指定類別的可見性。 */
