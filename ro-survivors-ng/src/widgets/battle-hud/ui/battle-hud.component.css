@@ -44,27 +44,6 @@
   width: 100%;
 }
 
-/* 使用者 2026-12-08：角色資訊視窗的小按鈕（血量／經驗面板正下方，標示快捷鍵 C）。 */
-.hud-stats-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border: 1px solid var(--ro-border);
-  border-radius: 999px;
-  background: var(--hud-panel);
-  box-shadow: var(--hud-shadow);
-  color: var(--ro-blue-3);
-  font: inherit;
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.hud-stats-btn:hover { background: #fff; }
-.hud-stats-btn kbd { padding: 0 4px; border: 1px solid var(--ro-line); border-radius: 5px; background: #fff; font: inherit; font-size: 9px; }
-
 .hud-portrait {
   position: relative;
   z-index: 1;
@@ -160,7 +139,6 @@
    換色靠 `background-color` 的 transition，因此不會在門檻跳色。 */
 .bar.hp,
 .bar.exp {
-  box-sizing: border-box;
   /* 槽底：半透明深藍實心 + 1px 細邊（扁平，無內陰影）。 */
   background: rgb(20 30 52 / 82%);
   border: 1px solid rgb(12 20 38 / 55%);
@@ -189,15 +167,6 @@
   to { filter: brightness(1.35); }
 }
 
-.hp-text {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 900;
-  text-shadow: 0 1px 0 #000;
-}
 
 .hud-exp {
   display: flex;
@@ -269,12 +238,6 @@
   .timer.loot { animation: none; }
 }
 
-#weather {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: #d8e2ff;
-  text-shadow: var(--outline);
-}
 
 /* 原作 placePlayerBar：50 世界單位寬，再以 pixelScale 縮放（main @584176）。 */
 .player-bar {
@@ -414,65 +377,14 @@
   border-left: 1px solid var(--ro-line);
 }
 
-.bank-btn {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  margin: 0;
-}
 
-.bank-btn b {
-  min-width: 1.2em;
-  text-align: center;
-}
 
-.hud-statuses {
-  position: absolute;
-  left: 12px;
-  top: 96px;
-  max-width: 310px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.status-badge {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  color: #fff;
-  background: rgb(26 24 44 / 88%);
-  border: 1px solid rgb(255 255 255 / 32%);
-  box-shadow: 0 2px 5px rgb(0 0 0 / 45%);
-  text-shadow: 1px 1px 0 rgb(0 0 0 / 70%);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.status-time {
-  opacity: 0.9;
+#weather {
+  font-size: var(--fs-sm);
   font-weight: 700;
+  color: #d8e2ff;
+  text-shadow: var(--outline);
 }
-
-.status-buff { border-color: #b9e3f5; background: rgb(30 66 105 / 90%); }
-
-.status-stun { border-color: #ffd34d; background: rgb(88 64 12 / 90%); }
-.status-freeze { border-color: #7ee0ff; background: rgb(16 58 88 / 90%); }
-.status-petrify { border-color: #b5b0a6; background: rgb(58 55 50 / 90%); }
-.status-sleep { border-color: #b79dff; background: rgb(48 34 86 / 90%); }
-.status-poison { border-color: #9e6dff; background: rgb(58 22 86 / 90%); }
-.status-curse { border-color: #ff6e8a; background: rgb(74 16 32 / 90%); }
-.status-silence { border-color: #d2dbe8; background: rgb(42 50 64 / 90%); }
-.status-blind { border-color: #8b8f9c; background: rgb(22 24 30 / 92%); }
-.status-bleed { border-color: #ff5b5b; background: rgb(86 16 16 / 90%); }
 
 @media (max-width: 720px), (max-height: 500px) {
   .hud-map-panels {
@@ -480,7 +392,6 @@
     inset-inline-end: max(10px, env(safe-area-inset-right));
   }
   .basic-info { width: 222px; left: 8px; top: 8px; }
-  .hud-statuses { left: 8px; top: 76px; max-width: 222px; gap: 4px; }
   .hud-portrait { width: 58px; height: 58px; }
   .hud-lv { padding: 0 6px; bottom: -6px; }
   #lv { font-size: var(--fs-xs); }
@@ -493,9 +404,9 @@
   .timer { text-align: center; padding: 0; font-size: var(--fs-xl); }
   .hud-chips { flex-direction: column; align-items: stretch; gap: 3px; }
   .chip { justify-content: center; text-align: center; }
+  #weather { text-align: center; font-size: var(--fs-xs); line-height: 1.2; }
   #zeny { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 4px; }
   #chest-cost { grid-column: 1 / -1; text-align: center; margin-left: 0; padding-left: 0; border-left: none; }
-  #weather { text-align: center; font-size: var(--fs-xs); line-height: 1.2; }
 }
 
 @media (max-width: 440px) {

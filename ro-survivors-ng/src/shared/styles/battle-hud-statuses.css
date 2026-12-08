@@ -1,0 +1,83 @@
+/**
+ * 戰鬥 HUD 的玩家狀態列（增益／異常）、血條文字、天氣與累積升級按鈕樣式。
+ *
+ * 使用者 2026-12-08：`battle-hud.component.css` 超過 Angular 的 8 kB 元件樣式預算，
+ * 這幾組樣式只作用在 HUD 內、沒有與其他元件共用選擇器，因此原封不動搬到全域樣式，
+ * 讓元件樣式回到預算內；因為 DOM 結構沒有變動（元素仍是 `.hud` 的直接子節點，
+ * `zoom: var(--ui)` 照舊套用），畫面與搬移前逐像素相同。
+ */
+
+.hud-statuses {
+  position: absolute;
+  left: 12px;
+  top: 96px;
+  max-width: 310px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.status-badge {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: #fff;
+  background: rgb(26 24 44 / 88%);
+  border: 1px solid rgb(255 255 255 / 32%);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 45%);
+  text-shadow: 1px 1px 0 rgb(0 0 0 / 70%);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.status-time {
+  opacity: 0.9;
+  font-weight: 700;
+}
+
+.status-buff { border-color: #b9e3f5; background: rgb(30 66 105 / 90%); }
+
+.status-stun { border-color: #ffd34d; background: rgb(88 64 12 / 90%); }
+.status-freeze { border-color: #7ee0ff; background: rgb(16 58 88 / 90%); }
+.status-petrify { border-color: #b5b0a6; background: rgb(58 55 50 / 90%); }
+.status-sleep { border-color: #b79dff; background: rgb(48 34 86 / 90%); }
+.status-poison { border-color: #9e6dff; background: rgb(58 22 86 / 90%); }
+.status-curse { border-color: #ff6e8a; background: rgb(74 16 32 / 90%); }
+.status-silence { border-color: #d2dbe8; background: rgb(42 50 64 / 90%); }
+.status-blind { border-color: #8b8f9c; background: rgb(22 24 30 / 92%); }
+.status-bleed { border-color: #ff5b5b; background: rgb(86 16 16 / 90%); }
+
+/* 窄螢幕（寬 ≤720px 或高 ≤500px）往左上收，跟 `.basic-info` 一起縮。 */
+@media (max-width: 720px), (max-height: 500px) {
+  .hud-statuses { left: 8px; top: 76px; max-width: 222px; gap: 4px; }
+}
+
+.hp-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 900;
+  text-shadow: 0 1px 0 #000;
+}
+
+.bank-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.bank-btn b {
+  min-width: 1.2em;
+  text-align: center;
+}

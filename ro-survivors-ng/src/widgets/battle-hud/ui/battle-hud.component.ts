@@ -13,6 +13,7 @@ import type { CooldownSample } from '../model/cooldown-progress';
 import { hpBarTone } from '../model/hp-bar-color';
 import { BattleHudBottomBarComponent } from './battle-hud-bottom-bar.component';
 import { BattleHudMinimapComponent } from './battle-hud-minimap.component';
+import { BattleHudStatsButtonComponent } from './battle-hud-stats-button.component';
 
 /** 原作 jx=6，超出時最後一列用於顯示其餘頭目數。 */
 const MAX_BOSS_ROWS = 6;
@@ -24,7 +25,10 @@ const MAX_BOSS_ROWS = 6;
  */
 @Component({
   selector: 'battle-hud',
-  imports: [TranslatePipe, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent],
+  imports: [
+    TranslatePipe, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent,
+    BattleHudStatsButtonComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud.component.css',
   template: `
@@ -58,16 +62,7 @@ const MAX_BOSS_ROWS = 6;
         </div>
         </div>
         <!-- 使用者 2026-12-08：角色資訊視窗的入口放在血量／經驗面板正下方，旁邊標示快捷鍵 C。 -->
-        <button
-          type="button"
-          id="hud-stats-btn"
-          class="hud-stats-btn"
-          data-testid="hud-stats-button"
-          [attr.aria-expanded]="view().statsOpen === true"
-          (click)="toggleStats.emit()"
-        >
-          {{ 'battle.stats.button' | translate }} <kbd>C</kbd>
-        </button>
+        <battle-hud-stats-button [open]="view().statsOpen === true" (toggle)="toggleStats.emit()" />
       </div>
 
       <ng-content select="[battleHudStats]" />

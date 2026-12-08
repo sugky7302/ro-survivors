@@ -757,9 +757,31 @@ async function captureAngularBattle(ngUrl, profile, savePath, screens) {
           console.log(`  [NG   ${profile.id}] hp 比例 ${options.ratio}（maxHp=${baseMaxHp}）: ${JSON.stringify(await readHudHp(cdp, '[data-testid="hud-hp-text"]'))}`);
         } else {
           await ngOpenFreshBattle(cdp, ngUrl);
+          if (process.env.QA_HUD_PIXEL_SHOT) await cdp.pressKey('Escape');
           await cdp.wait(600);
         }
         await snap('26-battle-hud');
+        if (process.env.QA_HUD_PIXEL_SHOT) {
+          await cdp.pressKey('Escape');
+          await cdp.wait(600);
+          await cdp.evaluate(() => {
+            const pause = document.querySelector('pause-summary');
+            if (pause) pause.style.visibility = 'hidden';
+            // 世界與小地圖都是即時 canvas（非 CSS），一起隱藏才能比較樣式。
+            for (const canvas of document.querySelectorAll('canvas')) canvas.style.visibility = 'hidden';
+            // 計時器與天氣是即時文字（暫停的毫秒差會讓兩次建置差 1 秒／換時段），比對樣式時固定成同一字串。
+            const timer = document.getElementById('timer');
+            if (timer) timer.textContent = '00:00';
+            const weather = document.getElementById('weather');
+            if (weather) weather.textContent = '早晨 · 晴朗';
+          });
+          await cdp.wait(300);
+          await snap('pixel-hud');
+          await cdp.pressKey('c');
+          await cdp.wait('[data-testid="battle-stat-rows"]', { timeoutMs: 10_000 }).catch(() => {});
+          await cdp.wait(400);
+          await snap('pixel-hud-stats');
+        }
         // QA：按 C 開啟角色資訊視窗後截圖（QA_STATS_SHOT=1）。
         if (process.env.QA_STATS_SHOT) {
           if (process.env.QA_STATS_CLICK) await cdp.click('[data-testid="hud-stats-button"]');
