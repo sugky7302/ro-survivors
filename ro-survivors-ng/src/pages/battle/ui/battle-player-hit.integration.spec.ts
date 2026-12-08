@@ -58,7 +58,7 @@ describe('玩家受傷回饋', () => {
     page.render(frame);
     expect(renderScene).toHaveBeenCalledWith(page.state, expect.arrayContaining([
       expect.objectContaining({ type: 'damage', isPlayerTarget: true }),
-    ]), undefined, { deltaMs: frame.renderDeltaMs, speed: 1 });
+    ]), undefined, { deltaMs: frame.renderDeltaMs, speed: 1, visibleFrameMs: frame.renderDeltaMs });
     page.render(frame);
     expect(playSfx).toHaveBeenCalledExactlyOnceWith('battle/player-impact.wav', { volume: 0.45, limit: 1 });
   });

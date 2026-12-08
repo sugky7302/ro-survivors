@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { sharedSpriteLoader, sharedStrLoader, type AssetManifest, type StrAnimationAsset } from '@shared/lib/assets';
-import type { BattleZoneState } from '../model/battle-state';
+import type { BattleMonsterState, BattleZoneState } from '../model/battle-state';
 import { MageSkillVisuals, mageBoltPose, mageSoulPose } from './mage-skill-visuals';
 
 afterEach(() => vi.restoreAllMocks());
@@ -180,4 +180,65 @@ it('怪物落地精靈在角色前方播放圖集影格、縮放與淡出，結�
   expect(group.children).toHaveLength(0);
   expect(dispose).toHaveBeenCalledOnce();
   effects.dispose();
+});
+
+
+it('冰凍術由近到遠長出冰晶，命中使用凍結 STR，解凍或死亡後回收圖集', async () => {
+  const group = new THREE.Group();
+  const manifest = {
+    sprites: { fx_freeze: 'sprites/fx_freeze.json' },
+    str: { str_freeze: 'str/str_freeze/str.json' },
+  } as unknown as AssetManifest;
+  const asset: StrAnimationAsset = {
+    id: 'str_freeze', data: { fps: 60, maxKey: 60, layers: [{ tex: [], keys: [] }] }, images: [[]],
+  };
+  const loadStr = vi.spyOn(sharedStrLoader, 'loadAnimation').mockResolvedValue(asset);
+  const loadSprite = vi.spyOn(sharedSpriteLoader, 'load').mockResolvedValue({
+    image: new Image(104, 121),
+    data: {
+      image: 'fx_freeze.png', frames: [[0, 0, 104, 121, 52, 110]],
+      actions: { a0: { delay: 100, dirs: [[0]], sounds: {} } },
+    },
+  });
+  const visuals = new MageSkillVisuals(group, manifest, () => 14, new THREE.PerspectiveCamera());
+  const player = { x: 40, y: 20 };
+  const target = { x: 190, y: 20 };
+  try {
+    await Promise.resolve();
+    await Promise.resolve();
+    visuals.add({
+      type: 'fx', fx: 'fx_frost_diver_trail', ...player, radius: 0, durationMs: 550,
+      targetX: target.x, targetY: target.y,
+    }, player);
+    visuals.update(220, 1);
+    visuals.update(0, 1);
+    const crystals = group.getObjectByName('frost-diver-crystals') as THREE.InstancedMesh;
+    const matrix = new THREE.Matrix4();
+    crystals.getMatrixAt(0, matrix);
+    expect(matrix.determinant()).toBeGreaterThan(0);
+    crystals.getMatrixAt(crystals.count - 1, matrix);
+    expect(matrix.determinant()).toBe(0);
+
+    visuals.add({ type: 'fx', fx: 'fx_frost_diver', ...target, radius: 0 }, player);
+    expect(loadStr.mock.calls.map(([, id]) => id)).toEqual(['str_freeze']);
+    expect(group.getObjectByName('str_freeze')).toBeDefined();
+    const frozen = {
+      ...target, id: 1, radius: 16, scale: 1, statuses: { freezeMs: 1000, petrifyMs: 0 },
+    } as BattleMonsterState;
+    visuals.syncFrozenMonsters([frozen], 0.8);
+    expect(loadSprite).toHaveBeenCalledExactlyOnceWith('sprites/fx_freeze.json', 0, 'assets/');
+    const ice = group.getObjectByName('frozen-monster-ice') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+    expect(ice.position.toArray()).toEqual([190, 17, 20]);
+    expect(ice.scale.x).toBeCloseTo(0.45);
+    expect(ice.material.opacity).toBeCloseTo(0.68);
+
+    visuals.syncFrozenMonsters([{ ...frozen, statuses: { ...frozen.statuses, freezeMs: 0 } }], 1);
+    expect(group.getObjectByName('frozen-monster-ice')).toBeUndefined();
+    visuals.syncFrozenMonsters([frozen], 1);
+    visuals.syncFrozenMonsters([], 1);
+    expect(group.getObjectByName('frozen-monster-ice')).toBeUndefined();
+  } finally {
+    visuals.dispose();
+  }
+  expect(group.children).toHaveLength(0);
 });

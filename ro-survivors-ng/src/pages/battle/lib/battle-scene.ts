@@ -553,6 +553,7 @@ export class BattleScene {
   private lastTime: number | null = null;
   private visualTimeMs?: number;
   private storyHurtUntil = 0;
+  private playerCloakUntilMs = 0;
   private playerImpactAtMs = Number.NEGATIVE_INFINITY;
   private readonly reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   private castleView?: CastleEliteFightView;
@@ -672,8 +673,13 @@ export class BattleScene {
     );
   }
 
-  /** 依狀態與事件渲染一幀。 */
-  render(state: BattleState, events: readonly BattleEvent[], castle?: CastleSceneFrame, timing?: { readonly deltaMs: number; readonly speed: number }): void {
+  /** 依狀態與事件渲染一幀。化光使用可見影格時間，能在寶箱或升級選卡期間完成。 */
+  render(
+    state: BattleState,
+    events: readonly BattleEvent[],
+    castle?: CastleSceneFrame,
+    timing?: { readonly deltaMs: number; readonly speed: number; readonly visibleFrameMs?: number },
+  ): void {
     if (this.disposed) return;
     const timestamp = performance.now();
     const fallbackDelta = this.lastTime === null ? 0 : Math.max(0, Math.min(100, timestamp - this.lastTime));
@@ -733,7 +739,10 @@ export class BattleScene {
     if (hideCosmetics || rewound) {
       for (const view of this.monsterBillboards.values()) view.deathFade = undefined;
     }
-    if (!physicsPaused) this.deathFadeTimeMs += frameMs;
+    // 選卡會停住戰鬥畫面上的其他特效。已死亡怪物仍依可見影格化光。
+    if (!hidden && (state.phase === BattlePhase.Running || state.phase === BattlePhase.Picker)) {
+      this.deathFadeTimeMs += timing?.visibleFrameMs ?? frameMs;
+    }
     this.lastWorldElapsedMs = elapsedMs;
     this.cosmeticPhysics?.step(frameMs / 1000, hideCosmetics, physicsPaused);
     const deaths = hideCosmetics || hidden ? [] : events.filter((event) => event.type === 'monster_die');
@@ -744,10 +753,17 @@ export class BattleScene {
       this.hitSparks.add(spark, this.terrain?.heightAt(spark.x, spark.y) ?? 0, timestamp);
     }
     this.hitSparks.update(timestamp, this.fxOpacity);
+    if (rewound) this.playerCloakUntilMs = 0;
+    for (const event of events) {
+      if (event.type === 'fx' && event.fx === 'fx_cloaking') {
+        this.playerCloakUntilMs = elapsedMs + (event.durationMs ?? 0);
+      }
+    }
     this.renderPlayer(visibleState, ground, now);
     this.castBars.render(cinematicPlayer || player.dead ? [] : (player.skills ?? []),
       this.world.cameraRef, player.x, ground, player.y, deltaMs);
     this.renderMonsters(visibleState, now, timestamp, reducedMotion);
+    this.mageVisuals.syncFrozenMonsters(visibleState.monsters, this.fxOpacity);
     this.renderMonsterHp(visibleState);
     this.renderProjectiles(visibleState);
     const skillVisualDt = visibleState.phase === BattlePhase.Running ? dtSec * 1000 : 0;
@@ -1068,6 +1084,7 @@ export class BattleScene {
       player.dead || (this.reducedMotion?.matches ?? false),
     );
 
+    const opacity = !player.dead && (state.wave?.elapsedMs ?? 0) < this.playerCloakUntilMs ? 0.35 : 1;
     for (let i = 0; i < layers.length; i++) {
       const { asset, entry, dx, dy } = layers[i]!;
       const frameData = asset.data.frames[entry[0]];
@@ -1086,7 +1103,9 @@ export class BattleScene {
       billboard.object3d.scale.y *= pose.scaleY;
       billboard.object3d.rotateZ(pose.roll);
       billboard.object3d.visible = true;
-      (billboard.object3d.material as THREE.MeshBasicMaterial).color.setHex(pose.tint);
+      const material = billboard.object3d.material as THREE.MeshBasicMaterial;
+      material.color.setHex(pose.tint);
+      material.opacity = opacity;
     }
     for (const billboard of this.playerLayers.slice(layers.length)) {
       billboard.object3d.visible = false;
@@ -1191,7 +1210,7 @@ export class BattleScene {
         billboard.object3d.visible ? opacity : 0, this.groundHeightAt);
       billboard.object3d.material = (tint === 0xffffff && opacity === 1 && flash.value === 0 ? view.atlas?.normal : undefined) ?? material;
 
-      if (statusVisual) {
+      if (statusVisual && (statusVisual.id !== 'freeze' || !this.mageVisuals.hasFrozenMonsterArt())) {
         let badge = this.monsterStatusSprites.get(monster.id);
         if (!badge || badge.id !== statusVisual.id) {
           if (badge) {

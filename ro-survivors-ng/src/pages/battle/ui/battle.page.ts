@@ -1404,7 +1404,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.presentationPaused = paused;
     const visualState = this.interpolation.sample(this.previousBattleState, state, this.renderAlpha);
     const castle = interpolateCastle(this.previousCastleFrame, story?.frame, this.renderAlpha);
-    scene.render(visualState, events, castle, { deltaMs: visualDelta, speed });
+    scene.render(visualState, events, castle, { deltaMs: visualDelta, speed, visibleFrameMs: tick.renderDeltaMs });
     // Cooldown sweeps repaint every frame for smooth 60 fps rotation; the rest of the HUD stays at HUD_INTERVAL_MS.
     this.hudRef?.paintCooldowns(state.player.skills);
     this.throttleHud(state);

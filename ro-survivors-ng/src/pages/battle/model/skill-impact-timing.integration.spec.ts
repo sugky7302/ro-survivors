@@ -93,6 +93,67 @@ describe('技能出手與命中時序', () => {
     expect(damage?.step).toBe(impact!.step);
   });
 
+  it('冰凍術出手後 33 步才播放冰凍命中特效及音效', () => {
+    const { timeline } = skillTimeline('frost_diver');
+    const trail = timeline.find(({ event }) => event.type === 'fx' && event.fx === 'fx_frost_diver_trail');
+    const impact = timeline.find(({ event }) => event.type === 'fx' && event.fx === 'fx_frost_diver');
+    expect(trail?.event).toMatchObject({ x: 1200, y: 1200, targetX: 1260, targetY: 1200, durationMs: 550 });
+    expect(impact?.event).toMatchObject({ x: 1260, y: 1200, durationMs: 1000 });
+    expect(impact!.step - trail!.step).toBe(33);
+    expect(timeline.find(({ event }) => event.type === 'sfx' && event.sound === 'ef_frostdiver')?.step).toBe(trail!.step);
+    expect(timeline.find(({ event }) => event.type === 'sfx' && event.sound === 'ef_frostdiver2')?.step).toBe(impact!.step);
+  });
+
+  it.each(['thunderstorm', 'lightning', 'soul_strike', 'fire_wall', 'coldbolt'])(
+    '%s 傷害歸零當步送出死亡事件，後續段數跳過死亡目標',
+    (skillId) => {
+      const character = createCharacter({
+        name: 'Death timing', job: JobId.Mage, slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
+      }, { id: 'death-timing', createdAt: 1, characters: [] });
+      const sim = new DefaultBattleSimulator();
+      let seed = 240;
+      /** 固定亂數種子，重現同一批怪物和技能命中。 */
+      const rng = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      sim.init({
+        character, stash: normalizeAccountStash({}), stageId: 'prontera', difficulty: DEFAULT_DIFFICULTY,
+        isStory: true, testInitialSkills: [skillId], rng,
+        mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200, isWalkable: () => true },
+      });
+      sim['skills'] = sim['skills'].filter((slot) => slot.id === skillId);
+      const positions = skillId === 'thunderstorm' ? [[25, 0], [48, 5], [51, -14]] : [[40, 0]];
+      const targets = positions.map(([dx, dy]) => {
+        const x = 1200 + dx!;
+        const y = 1200 + dy!;
+        const id = sim.spawnTestMonster({ defId: 'poring', x, y, hp: 1, statuses: { stunMs: 12000 } });
+        if (id === null) throw new Error('測試怪物生成失敗');
+        return { x, y, id };
+      });
+      const killed = new Set<number>();
+      for (let step = 0; step < 300; step++) {
+        const state = sim.step(STEP_MS, { moveX: 0, moveY: 0 });
+        const events = sim.drainEvents();
+        for (const target of targets) {
+          const damage = events.filter((event) => event.type === 'damage' && event.skillId === skillId &&
+            Math.hypot(event.x - target.x, event.y - target.y) < 8);
+          const death = events.find((event) => event.type === 'monster_die' && event.monsterId === target.id);
+          if (damage.length > 0) {
+            expect(killed.has(target.id)).toBe(false);
+            expect(damage).toHaveLength(1);
+            expect(death).toBeDefined();
+            expect(state.monsters.some(({ id }) => id === target.id)).toBe(false);
+            killed.add(target.id);
+          } else {
+            expect(death).toBeUndefined();
+          }
+        }
+      }
+      expect(killed.size).toBe(targets.length);
+    },
+  );
+
   it('冰箭術同一步每次命中保留拳擊聲，冰聲只播一次', () => {
     const { timeline, resolutionStep } = skillTimeline('coldbolt', 60, true);
     const sounds = timeline.flatMap(({ step, event }) =>

@@ -660,7 +660,7 @@ function executeDedicatedSkill(
         applyDeityStatusInRadius(host, host.playerX, host.playerY, 160, spec.id, { blind: 2, knock: 160 });
         host.emitFx(host.playerX, host.playerY, 128, 'fx_smoke_bomb', 1200);
       }
-      host.emitFx(host.playerX, host.playerY, 60, 'fx_smoke', 500);
+      host.emitFx(host.playerX, host.playerY, 0, 'fx_cloaking', durMs(3));
       host.emitSfx('ef_hiding', skillCastVolume('ef_hiding'));
       return true;
     }
@@ -710,6 +710,7 @@ function executeDedicatedSkill(
     case 'enlarge_weight': {
       host.emitSfx('ef_magnumbreak', skillCastVolume('ef_magnumbreak'), 2);
       host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell', 0.4));
+      host.emitFx(host.playerX, host.playerY, 190, 'fx_armored_cart', 650);
       if (deityRank > 0) {
         // @3013490：架勢持續 4 秒，基礎治療 20%，神祇額外治療 bk(rank)。
         const duration = durMs(4);
@@ -718,7 +719,6 @@ function executeDedicatedSkill(
         host.applyBuff('armoredCart', 1, duration);
         host.healPlayer(host.playerMaxHp * (0.35 + 0.02 * (deityRank - 1)));
         applyDeityStatusInRadius(host, host.playerX, host.playerY, 190, spec.id, { knock: 420 });
-        host.emitFx(host.playerX, host.playerY, 190, 'fx_armored_cart', duration);
         return true;
       }
       host.applyBuff('brace', 0.4, durMs(8));
@@ -926,6 +926,7 @@ function executeDedicatedSkill(
       host.applyBuff('haste', haste, dur);
       host.applyBuff('crit', 0.04 + ie('quickenCrit'), dur);
       host.applyBuff('quicken', 1, dur);
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_spear_quicken', 600);
       host.emitSfx('ac_concentration', skillCastVolume('ac_concentration'));
       return true;
     }
@@ -956,6 +957,7 @@ function executeDedicatedSkill(
       if (host.findEnemiesInRadius(host.playerX, host.playerY, 260).length === 0) return false;
       const block = getEffectVal(spec, 'block', eff.effectRank, 0.25) + ie('guardCap');
       host.applyBuff('autoguard', Math.min(0.85, block), durMs(12));
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_auto_guard', 900);
       host.emitSfx('ef_endure', skillCastVolume('ef_endure'));
       return true;
     }
@@ -1037,6 +1039,7 @@ function executeDedicatedSkill(
       if (!host.findNearestEnemy(400)) return false;
       const secs = getEffectVal(spec, 'time', eff.effectRank, 10);
       host.applyBuff('hindsight', 1, durMs(secs));
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_hindsight', 600);
       host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell'));
       return true;
     }
@@ -1050,12 +1053,18 @@ function executeDedicatedSkill(
       host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell'));
       if (roll === 3) {
         host.healPlayer(host.playerMaxHp * 0.2);
+        host.emitFx(host.playerX, host.playerY, 90, 'fx_abracadabra_heal', 450);
       } else if (roll === 5) {
         host.applyBuff('damage', 0.3, 6000);
+        host.emitFx(host.playerX, host.playerY, 90, 'fx_abracadabra_luck', 450);
       } else {
         const elem = roll === 0 ? 'fire' : roll === 1 ? 'water' : roll === 2 ? 'wind' : 'neutral';
         const extraHit: SkillHitFlags = roll === 1 ? { freeze: 1.8 } : roll === 4 ? { stun: 1.5 } : {};
+        if (roll === 1) host.emitFx(host.playerX, host.playerY, 180, 'fx_abracadabra_ice', 1000);
+        if (roll === 4) host.emitFx(enemies[0]!.x, enemies[0]!.y, 160, 'fx_abracadabra_gravity', 450);
         for (const e of enemies.slice(0, roll === 2 ? 6 : 8)) {
+          if (roll === 0) host.emitFx(e.x, e.y, 65, 'fx_abracadabra_meteor', 450);
+          if (roll === 2) host.emitFx(e.x, e.y, 40, 'fx_abracadabra_lightning', 450);
           host.dealDirectDamage({
             targetId: e.id,
             rawDamage: 30 * eff.dmgFactor,
@@ -1068,7 +1077,6 @@ function executeDedicatedSkill(
           });
         }
       }
-      host.emitFx(host.playerX, host.playerY, 180, 'fx_abracadabra', 500);
       return true;
     }
 
@@ -1121,6 +1129,7 @@ function executeDedicatedSkill(
           fromX: host.playerX,
           fromY: host.playerY,
         });
+        host.emitFx(t.x, t.y, 36, 'fx_detecting', 500);
         host.applyDetectMark?.(t.id, markVal, markSecs);
       }
       const dDmg = ie('detectDamage');
@@ -1129,7 +1138,6 @@ function executeDedicatedSkill(
       if (dDmg > 0) host.applyBuff('damage', dDmg, durMs(6));
       if (dCrit > 0) host.applyBuff('crit', dCrit, durMs(6));
       if (dSpd > 0) host.applyBuff('speed', dSpd, durMs(6));
-      host.emitFx(host.playerX, host.playerY, 180, 'fx_detecting', 450);
       host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell', 0.4));
       return true;
     }
@@ -1323,6 +1331,7 @@ function executeDedicatedSkill(
       host.applyBuff('magnificat', 1, dur);
       const regenPct = ie('magniRegen');
       if (regenPct > 0) host.applyBuff('regen', host.playerMaxHp * regenPct, dur);
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_magnificat', 1500);
       host.emitSfx('ef_angelus', skillCastVolume('ef_angelus'));
       return true;
     }
@@ -1334,6 +1343,7 @@ function executeDedicatedSkill(
       host.applyBuff('damage', 0.15, dur);
       const fHaste = ie('furyHaste');
       if (fHaste > 0) host.applyBuff('haste', fHaste * 100, dur);
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_fury', 600);
       host.emitSfx('ef_rageburst', skillCastVolume('ef_rageburst'));
       return true;
     }
@@ -1341,6 +1351,7 @@ function executeDedicatedSkill(
     case 'enchant_poison': {
       if (!host.findNearestEnemy(400)) return false;
       host.applyBuff('enchant_poison', 1, durMs(12));
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_enchant_poison', 800);
       host.emitSfx('ef_poisonattack', skillCastVolume('ef_poisonattack'));
       return true;
     }
@@ -1376,6 +1387,7 @@ function executeDedicatedSkill(
       if (cloakCrit > 0) {
         host.scheduleAction(dur, () => host.applyBuff('crit', cloakCrit, 2000));
       }
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_cloaking', dur);
       host.emitSfx('cloaking', skillCastVolume('cloaking'));
       return true;
     }
@@ -1404,6 +1416,7 @@ function executeDedicatedSkill(
       const weakVal = 0.25 + ie('divestWeak');
       const weakSecs = 6 + ie('divestTime');
       for (const t of targets) {
+        host.emitFx(t.x, t.y, 36, 'fx_divest_weapon', 750);
         host.dealDirectDamage({
           targetId: t.id,
           rawDamage: 1,
@@ -1488,6 +1501,7 @@ function executeDedicatedSkill(
       host.applyBuff('wp', 1, dur);
       const wpHaste = ie('wpHaste');
       if (wpHaste > 0) host.applyBuff('haste', wpHaste, dur);
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_weapon_perfection', 600);
       host.emitSfx('bs_refinesuccess', skillCastVolume('bs_refinesuccess'));
       return true;
     }
@@ -1604,6 +1618,7 @@ function executeDedicatedSkill(
       host.applyBuff('reduction', 0.12 + ie('cpPower'), dur);
       host.applyBuff('armor', 1, dur);
       host.applyBuff('cp', 1, dur);
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_chemical_protection', 600);
       host.emitSfx('ef_angelus', skillCastVolume('ef_angelus', 0.4));
       return true;
     }
@@ -1657,6 +1672,7 @@ function executeDedicatedSkill(
       host.applyBuff('damage', 0.2 + ie('unionPower'), dur);
       host.applyBuff('haste', 20, dur);
       host.applyBuff('speed', 0.15, dur);
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_union', 700);
       host.emitSfx('ef_angelus', skillCastVolume('ef_angelus'));
       return true;
     }
@@ -1664,6 +1680,7 @@ function executeDedicatedSkill(
     case 'kaizel': {
       if (!host.findNearestEnemy(400)) return false;
       host.applyBuff('kaizel', 1, durMs(30));
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_kaizel', 700);
       host.emitSfx('ef_angelus', skillCastVolume('ef_angelus', 0.4));
       return true;
     }
@@ -1671,6 +1688,7 @@ function executeDedicatedSkill(
     case 'kaahi': {
       if (host.findEnemiesInRadius(host.playerX, host.playerY, 300).length === 0) return false;
       host.applyBuff('kaahi', 1, durMs(15));
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_kaahi', 600);
       host.emitSfx('heal', skillCastVolume('heal', 0.4));
       return true;
     }
@@ -1679,6 +1697,7 @@ function executeDedicatedSkill(
       if (host.findEnemiesInRadius(host.playerX, host.playerY, 220).length === 0) return false;
       const charges = 3 + Math.round(ie('kaupeCharges'));
       host.applyBuff('kaupe', 1, durMs(20), charges);
+      host.emitFx(host.playerX, host.playerY, 64, 'fx_kaupe', 700);
       host.emitSfx('ef_hiding', skillCastVolume('ef_hiding', 0.4));
       return true;
     }
@@ -1816,7 +1835,7 @@ function executeArrowShower(
     const fireVolley = (): void => {
       const damage = rawDamage * 0.9 ** i;
       hitCone(range, halfAngle, damage, hitFlags);
-      host.emitFx(x, y, range, 'fx_arrow_shower', 450);
+      host.emitFx(x, y, range, 'fx_arrow_shower', 450, { x: x + dirX * range, y: y + dirY * range });
       if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.4));
       if (rank > 0) {
         // Galerna @2981576、f9 @2985583：Rk=1.15，S7=.12，Lk=1.5。
@@ -2086,7 +2105,8 @@ export function executeActiveSkill(
       const dy = primary.y - host.playerY;
       const len = Math.hypot(dx, dy) || 1;
       // 第 1 級的凍結時間由技能效果與天賦決定。
-      const freeze = spec.id === 'frost_diver'
+      const frostDiver = spec.id === 'frost_diver';
+      const freeze = frostDiver
         ? getEffectVal(spec, 'freeze', eff.effectRank, 2.25)
           + (host.derived.skillHitMods[spec.id]?.freeze ?? 0)
         : hitFlags.freeze;
@@ -2107,9 +2127,19 @@ export function executeActiveSkill(
 
       host.emitSkillCast(spec.id, dx / len, dy / len, !slot.isBasic);
       if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
+      if (frostDiver) {
+        for (const target of targets) {
+          host.emitFx(host.playerX, host.playerY, 0, 'fx_frost_diver_trail', FROST_DIVER_FLIGHT_MS, target);
+        }
+      } else if (spec.id === 'tracking') {
+        host.emitFx(host.playerX, host.playerY, 0, 'fx_tracking_cast', 450);
+      }
+
       /** 依近戰或投射物的規則執行同一組直接命中。 */
       const strike = (): void => {
-        for (const target of targets) {
+        for (const aim of targets) {
+          const target = frostDiver && host.findEnemyById ? host.findEnemyById(aim.id) : aim;
+          if (!target) continue;
           host.dealDirectDamage({
             targetId: target.id,
             rawDamage,
@@ -2121,13 +2151,14 @@ export function executeActiveSkill(
             fromX: host.playerX,
             fromY: host.playerY,
           });
-          emitImpact(hitCenter.x, hitCenter.y, 44, `fx_${spec.id}`, 320);
+          const impact = frostDiver ? target : hitCenter;
+          emitImpact(impact.x, impact.y, 44, `fx_${spec.id}`, frostDiver ? 1000 : 320);
           if (spec.id === 'arcane_shot' && target.id === primary.id) {
             const mark = deityRank > 0 ? 0.2 + 0.02 * (deityRank - 1) : 0;
             host.scheduleAction(180, () => host.applyArcanePull?.(
               hitCenter, 140 * host.stats.areaMult * eff.areaFactor, mark, computeSkillPower(spec, host.derived)));
           }
-          if (spec.id === 'frost_diver' && deityRank > 0 && target.id === primary.id) {
+          if (frostDiver && deityRank > 0 && target.id === primary.id) {
             host.castFrostDiverBolt?.(target.id);
           }
 
@@ -2169,7 +2200,7 @@ export function executeActiveSkill(
           }
         }
       };
-      if (spec.id === 'frost_diver') host.scheduleAction(FROST_DIVER_FLIGHT_MS, strike);
+      if (frostDiver) host.scheduleAction(FROST_DIVER_FLIGHT_MS, strike);
       else strike();
 
       return true;
@@ -2201,6 +2232,13 @@ export function executeActiveSkill(
       const hitDelayMs = zenyRain ? 550 : Math.round((scatterInterval ?? spec.burstGap ?? 0.25) * 1000);
       let firstHitMs = scatterInterval === undefined ? 0 : Math.round((spec.burstGap ?? 0) * 1000);
       if (thunderstorm) firstHitMs = THUNDERSTORM_FIRST_HIT_MS;
+      if (spec.id === 'fire_pillar') {
+        host.emitFx(centerX, centerY, waveBaseRadius, 'fx_fire_pillar_cast', 1100);
+      }
+      if (spec.id === 'poison_bomb' || spec.id === 'ground_drift') {
+        host.emitFx(host.playerX, host.playerY, waveBaseRadius, `fx_${spec.id}_cast`, Math.max(200, firstHitMs),
+          { x: centerX, y: centerY });
+      }
       if (bouncingCart) firstHitMs = Math.round(400 / Math.max(0.01, 1 + eff.speedBonus));
       if (zenyRain) {
         firstHitMs = 300;
@@ -2330,6 +2368,7 @@ export function executeActiveSkill(
           fromX: x,
           fromY: y,
         });
+        if (spec.id === 'provoke') host.emitFx(e.x, e.y, 40, 'fx_provoke_hit', 480);
       }
 
       if (spec.id === 'provoke' && deityRank > 0) {

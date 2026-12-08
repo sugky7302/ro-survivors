@@ -153,7 +153,7 @@ export interface SkillExecutionHost {
   healPlayer(amount: number): void;
   grantShield(amount: number): void;
   emitSkillCast(skillId: string, dirX: number, dirY: number, isCast: boolean): void;
-  emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
+  emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number, target?: SkillPoint): void;
   emitSfx(sound: string, volume?: number, limit?: number): void;
   emitAreaFx?(area: BattleBossArea, style: BattleBossAreaFx): void;
   scheduleAction(delayMs: number, fn: () => void): void;

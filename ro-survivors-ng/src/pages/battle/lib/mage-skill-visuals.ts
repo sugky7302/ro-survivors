@@ -5,7 +5,8 @@ import {
 } from '@shared/lib/assets';
 import { createSpriteAtlasTexture, SpriteBillboard, spriteFrameRect } from '@shared/lib/world-renderer';
 import { ELEMENT_BOLT_FLIGHT_MS, LIGHTNING_STR_START_MS, SOUL_STRIKE_FLIGHT_MS } from '../model/battle-skill-audio';
-import type { BattleEvent, BattleZoneState, MonsterGroundSprite } from '../model/battle-state';
+import type { BattleEvent, BattleMonsterState, BattleZoneState, MonsterGroundSprite } from '../model/battle-state';
+import { COMBAT_ATLAS, COMBAT_CAST_SPARKS, COMBAT_PARTICLES, COMBAT_STR, COMBAT_WAVES } from './combat-skill-art';
 
 type Point = { readonly x: number; readonly y: number };
 type VisualEvent = Extract<BattleEvent, { type: 'fx' }>;
@@ -23,9 +24,20 @@ const LENS_SECTORS = [17, 67, 117, 167, 217, 272, 317, 350] as const;
 const LENS_SKILLS = new Set([
   'napalm', 'holy_light', 'atk_bow', 'double_strafe', 'arrow_repel', 'throw_stone', 'shuriken', 'kunai', 'huuma',
   'atk_shuriken', 'spear_boomerang', 'beast_strafing', 'phantasmic_arrow', 'arrow_vulcan', 'finger_offensive', 'axe_boomerang',
+  'atk_sword', 'atk_twohand', 'atk_axe', 'atk_axe2', 'atk_spear', 'atk_lance', 'atk_dagger', 'atk_blunt',
+  'atk_katar', 'atk_book', 'atk_whip', 'sword_dance', 'arcane_shot', 'pierce', 'auto_counter', 'holy_cross',
+  'grand_cross', 'earth_spike', 'heavens_drive', 'magnus_exorcismus', 'brandish_spear', 'combo_finish',
+  'asura_strike', 'sonic_blow', 'grimtooth', 'raid', 'intimidate', 'axe_tornado', 'rush_quake',
+  'ore_discovery', 'falling_star', 'esma', 'estun', 'tornado_kick', 'heel_drop', 'roundhouse',
+  'atk_fist', 'atk_knuckle', 'cart_rush', 'charge_attack', 'bowling_bash', 'blitz_beat',
+  'chain_combo', 'back_stab', 'new_moon_kick',
 ]);
 /** 提前解碼兩種雷術及命中貼圖，讓第一次施放也能從指定影格開始。 */
-const TIMED_STR_IDS = ['str_lightning', 'str_thunderstorm', 'str_windhit1', 'str_windhit2', 'str_windhit3'];
+const TIMED_STR_IDS = ['str_lightning', 'str_thunderstorm', 'str_windhit1', 'str_windhit2', 'str_windhit3', 'str_freeze'];
+const ICE_OVERLAY = 'fx_freeze';
+const ICE_RISE_MS = 110;
+const ICE_STAY_MS = 520;
+const ICE_SINK_MS = 260;
 // 原作先繪製角色，再疊上落地精靈。順序須高於角色的各紙娃娃圖層。
 const MONSTER_GROUND_RENDER_ORDER = 20;
 const MONSTER_GROUND_PRELOAD = ['fx_hydra_atk', 'fx_mandragora_atk', 'fx_firepillar'];
@@ -63,6 +75,7 @@ export function mageSoulPose(source: Point, target: Point, index: number, progre
 export class MageSkillVisuals {
   private readonly effects: Visual[] = [];
   private readonly sightOrbs = new Map<number, SpriteBillboard>();
+  private readonly frozenMonsters = new Map<number, SpriteBillboard>();
   private sightAssetLoad?: Promise<void>;
   private sightArt?: { readonly asset: SpriteAsset; readonly texture: THREE.Texture };
   private readonly walls = new Map<number, Visual>();
@@ -100,7 +113,7 @@ export class MageSkillVisuals {
     for (const id of TIMED_STR_IDS) {
       if (this.manifest.str?.[id]) void this.loadStr(id).catch(() => undefined);
     }
-    for (const id of MONSTER_GROUND_PRELOAD) {
+    for (const id of [...MONSTER_GROUND_PRELOAD, ICE_OVERLAY]) {
       void this.loadGroundAtlas(id).catch(() => undefined);
     }
   }
@@ -120,6 +133,16 @@ export class MageSkillVisuals {
     switch (event.fx) {
       case 'fx_firebolt': this.addBolt(event, FIRE_BOLT_FRAMES); break;
       case 'fx_coldbolt': this.addBolt(event, ['tex_icearrow']); break;
+      case 'fx_frost_diver_trail': this.addFrostDiverTrail(event); break;
+      case 'fx_frost_diver': this.addStr('str_freeze', event, 0.9); break;
+      case 'fx_poison_bomb_cast': this.addCombatFlight(event, 'tex_poisonbottle'); break;
+      case 'fx_ground_drift_cast': this.addCombatFlight(event, undefined, 'fx_grounddrift'); break;
+      case 'fx_tornado_kick':
+        this.addCombatWave(event, player, 0xe0f1ff, undefined, 'tex_stormkick');
+        break;
+      case 'fx_divest_weapon':
+        this.addDivestWeapon(event);
+        break;
       case 'fx_lightning_cloud':
         this.addStr('str_lightning', event, 0.75, LIGHTNING_STR_START_MS);
         break;
@@ -136,7 +159,284 @@ export class MageSkillVisuals {
       case 'fx_thunderstorm': this.addStr('str_thunderstorm', event, 0.84); break;
       case 'fx_meteor_storm': this.addStr(`str_meteor${this.meteorIndex++ % 4 + 1}`, event, event.radius / 70); break;
       case 'fx_sightrasher': this.addFireHit(event, 0.6 * event.radius / 48); break;
+      default: this.addCombatArt(event, player);
     }
+  }
+
+  /** 依原作的圖集、STR 及粒子類型分派實際收到的技能特效。 */
+  private addCombatArt(event: VisualEvent, player: Point): void {
+    for (const [id, scale, referenceRadius] of COMBAT_STR[event.fx] ?? []) {
+      this.addStr(id, event, referenceRadius ? scale * event.radius / referenceRadius : scale);
+    }
+    if (COMBAT_CAST_SPARKS.has(event.fx)) {
+      this.addCombatParticles(event, 'tex_alpha_center', 0xffffff, 18, 600);
+    }
+    const atlas = COMBAT_ATLAS[event.fx];
+    if (atlas) this.addCombatAtlas(atlas[0], event, atlas[1], atlas[2]);
+    const particles = COMBAT_PARTICLES[event.fx];
+    if (particles) this.addCombatParticles(event, ...particles);
+    const wave = COMBAT_WAVES[event.fx];
+    if (wave) this.addCombatWave(event, player, ...wave);
+  }
+
+  /** 播放與命中位置綁定的原作短時圖集。 */
+  private addCombatAtlas(id: string, point: Point, scale: number, lift = 0): void {
+    const ready = this.groundAtlases.get(id);
+    const options = { scale, playbackRate: 1 };
+    if (ready) this.addGroundImpact(point, ready, options, lift);
+    else void this.loadGroundAtlas(id).then((asset) => {
+      if (asset && !this.disposed) this.addGroundImpact(point, asset, options, lift);
+    }).catch(() => undefined);
+  }
+
+  /** 在落地結算前顯示瓶罐或榴彈的拋物線。 */
+  private addCombatFlight(event: VisualEvent, textureId?: string, spriteId?: string): void {
+    if (event.targetX === undefined || event.targetY === undefined) return;
+    const targetX = event.targetX;
+    const targetY = event.targetY;
+    const sprite = this.sprite(THREE.NormalBlending);
+    sprite.material.map = textureId ? this.fileTexture(textureId) : null;
+    let imageTexture: THREE.Texture | undefined;
+    if (spriteId) {
+      void this.loadGroundAtlas(spriteId).then((asset) => {
+        if (!asset || this.disposed || sprite.parent === null) return;
+        const frame = asset.data.frames[0];
+        if (!frame) return;
+        const [x, y, width, height] = frame;
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) return;
+        context.drawImage(asset.image, x, y, width, height, 0, 0, width, height);
+        imageTexture = new THREE.CanvasTexture(canvas);
+        imageTexture.colorSpace = THREE.SRGBColorSpace;
+        sprite.material.map = imageTexture;
+      }).catch(() => undefined);
+    }
+    const duration = event.durationMs ?? 450;
+    this.effects.push({
+      age: 0,
+      duration,
+      frame: (age, opacity) => {
+        const progress = age / duration;
+        const x = THREE.MathUtils.lerp(event.x, targetX, progress);
+        const y = THREE.MathUtils.lerp(event.y, targetY, progress);
+        this.place(sprite, x, y, 20 + Math.sin(Math.PI * progress) * 90);
+        sprite.scale.set(32, 32, 1);
+        sprite.material.rotation = progress * 8;
+        sprite.material.opacity = opacity;
+        sprite.visible = Boolean(sprite.material.map?.image);
+      },
+      dispose: () => {
+        imageTexture?.dispose();
+        this.removeSprites([sprite]);
+      },
+    });
+  }
+
+  /** 以原作的粒子貼圖顯示短時散射，並按畫面設定縮放透明度。 */
+  private addCombatParticles(event: VisualEvent, id: string, color: number, count: number, duration: number): void {
+    const texture = this.fileTexture(id);
+    if (!texture) return;
+    const sprites = Array.from({ length: count }, () => {
+      const sprite = this.sprite(THREE.AdditiveBlending);
+      sprite.material.map = texture;
+      sprite.material.color.setHex(color);
+      return sprite;
+    });
+    this.effects.push({
+      age: 0,
+      duration,
+      frame: (age, opacity) => {
+        const progress = age / duration;
+        for (const [index, sprite] of sprites.entries()) {
+          const angle = index * 2.399963;
+          const distance = (0.12 + (index % 4) * 0.045) * event.radius * (1 + progress * 3);
+          const scale = (22 + index % 6 * 3) * (0.6 + progress * 0.9);
+          this.place(sprite, event.x + Math.cos(angle) * distance, event.y + Math.sin(angle) * distance,
+            18 + Math.sin(progress * Math.PI) * (28 + index % 5 * 6));
+          sprite.scale.set(scale, scale, 1);
+          sprite.material.opacity = opacity * (1 - progress) ** 1.5;
+          sprite.visible = Boolean(texture.image);
+        }
+      },
+      dispose: () => this.removeSprites(sprites),
+    });
+  }
+
+  /** 將地面圓形或扇形波紋對準技能落點與出手方向。 */
+  private addCombatWave(event: VisualEvent, player: Point, color: number, angle?: number, textureId?: string): void {
+    const sweep = angle === undefined ? Math.PI * 2 : THREE.MathUtils.degToRad(angle);
+    const direction = event.angle ?? (event.targetX !== undefined && event.targetY !== undefined
+      ? Math.atan2(event.y - event.targetY, event.targetX - event.x)
+      : Math.atan2(player.y - event.y, event.x - player.x));
+    const geometry = new THREE.RingGeometry(0.78, 1, 28, 1, direction - sweep / 2, sweep);
+    const material = new THREE.MeshBasicMaterial({
+      color, map: textureId ? this.fileTexture(textureId) : null,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = 'combat-skill-wave';
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(event.x, this.ground(event.x, event.y) + 4, event.y);
+    this.group.add(mesh);
+    const duration = Math.max(300, event.durationMs ?? 450);
+    this.effects.push({
+      age: 0,
+      duration,
+      frame: (age, opacity) => {
+        const progress = age / duration;
+        mesh.scale.setScalar(Math.max(24, event.radius) * (0.3 + progress ** 0.65 * 0.76));
+        material.opacity = 0.65 * opacity * (1 - progress);
+      },
+      dispose: () => {
+        mesh.removeFromParent();
+        geometry.dispose();
+        material.dispose();
+      },
+    });
+  }
+
+  /** 卸除武器時，將原作的雙下箭頭疊到目標上方。 */
+  private addDivestWeapon(point: Point): void {
+    const geometry = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-9, 5, 0), new THREE.Vector3(0, -4, 0), new THREE.Vector3(9, 5, 0),
+      new THREE.Vector3(-9, -7, 0), new THREE.Vector3(0, -16, 0), new THREE.Vector3(9, -7, 0),
+    ]);
+    geometry.setIndex([0, 1, 1, 2, 3, 4, 4, 5]);
+    const material = new THREE.LineBasicMaterial({ color: 0xe6dcff, transparent: true, depthWrite: false });
+    const arrows = new THREE.LineSegments(geometry, material);
+    this.group.add(arrows);
+    this.effects.push({
+      age: 0,
+      duration: 750,
+      frame: (age, opacity) => {
+        const progress = age / 750;
+        arrows.position.set(point.x, this.ground(point.x, point.y) + 85 - 22 * progress, point.y);
+        arrows.quaternion.copy(this.camera.quaternion);
+        material.opacity = opacity * Math.min(progress / 0.2, (1 - progress) / 0.8);
+      },
+      dispose: () => {
+        arrows.removeFromParent();
+        geometry.dispose();
+        material.dispose();
+      },
+    });
+  }
+
+  /** 冰晶沿施放點至目標的地面依序長出。每條路徑共用一次繪製。 */
+  private addFrostDiverTrail(event: VisualEvent): void {
+    if (event.targetX === undefined || event.targetY === undefined) return;
+    const dx = event.targetX - event.x;
+    const dy = event.targetY - event.y;
+    const distance = Math.hypot(dx, dy);
+    const groups = Math.max(4, Math.min(32, Math.round(distance / 15)));
+    const flightMs = event.durationMs ?? 550;
+    const geometry = new THREE.CylinderGeometry(0.1, 0.58, 1, 5);
+    geometry.translate(0, 0.5, 0);
+    const vertices = geometry.attributes['position']!;
+    const colors: number[] = [];
+    const base = new THREE.Color(0x4399e5);
+    const tip = new THREE.Color(0xedfcff);
+    for (let i = 0; i < vertices.count; i++) {
+      const color = base.clone().lerp(tip, vertices.getY(i));
+      colors.push(color.r, color.g, color.b);
+    }
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+    const material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false });
+    const mesh = new THREE.InstancedMesh(geometry, material, groups * 2);
+    mesh.name = 'frost-diver-crystals';
+    mesh.renderOrder = 6;
+    mesh.frustumCulled = false;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.visible = false;
+    this.group.add(mesh);
+    const form = new THREE.Object3D();
+    const crystals = Array.from({ length: mesh.count }, (_, index) => {
+      const progress = (Math.floor(index / 2) + 1) / groups;
+      const offset = (index % 2 === 0 ? -1 : 1) * (2 + index % 7);
+      const x = event.x + dx * progress - dy / Math.max(1, distance) * offset;
+      const y = event.y + dy * progress + dx / Math.max(1, distance) * offset;
+      return { x, y, height: this.ground(x, y), born: progress * flightMs,
+        length: (26 + index % 8 * 2) * (0.75 + progress * 0.5) * (index % 2 === 0 ? 1 : 0.68) };
+    });
+    this.effects.push({
+      age: 0,
+      duration: flightMs + ICE_STAY_MS + ICE_SINK_MS,
+      frame: (age, opacity) => {
+        for (const [index, crystal] of crystals.entries()) {
+          const elapsed = age - crystal.born;
+          const rise = Math.max(0, Math.min(1, elapsed / ICE_RISE_MS));
+          const sink = Math.max(0, Math.min(1, (elapsed - ICE_STAY_MS) / ICE_SINK_MS));
+          const scale = rise * (1 - sink);
+          form.position.set(crystal.x, crystal.height + 1, crystal.y);
+          form.rotation.set((index % 5 - 2) * 0.11, index * 1.8, index % 2 ? 0.16 : -0.16);
+          form.scale.set(12 * scale, crystal.length * scale, 12 * scale);
+          form.updateMatrix();
+          mesh.setMatrixAt(index, form.matrix);
+        }
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.visible = opacity > 0;
+        material.opacity = 0.88 * opacity;
+      },
+      dispose: () => {
+        mesh.removeFromParent();
+        mesh.dispose();
+        geometry.dispose();
+        material.dispose();
+      },
+    });
+  }
+
+  /** 是否已備妥原作冰塊圖集。解碼前保留既有的冰凍標記。 */
+  hasFrozenMonsterArt(): boolean {
+    return this.groundAtlases.has(ICE_OVERLAY);
+  }
+
+  /** 在冰凍怪物的腳下疊上冰塊。解凍、死亡及離開場景均會回收。 */
+  syncFrozenMonsters(monsters: readonly BattleMonsterState[], opacity: number): void {
+    const art = this.groundAtlases.get(ICE_OVERLAY);
+    if (!art) return;
+    const entry = art.data.actions['a0']?.dirs[0]?.[0];
+    const frame = art.data.frames[typeof entry === 'number' ? entry : entry?.[0] ?? -1];
+    if (!frame) return;
+    const visible = new Set<number>();
+    for (const monster of monsters) {
+      if (!monster.statuses?.freezeMs || monster.statuses.petrifyMs > 0 || monster.bossOpacity === 0) continue;
+      visible.add(monster.id);
+      let ice = this.frozenMonsters.get(monster.id);
+      if (!ice) {
+        ice = new SpriteBillboard(art.image);
+        ice.setTexture(art.image, this.groundTexture(art));
+        ice.setFrame(spriteFrameRect(frame));
+        ice.object3d.name = 'frozen-monster-ice';
+        ice.object3d.renderOrder = 19;
+        this.group.add(ice.object3d);
+        this.frozenMonsters.set(monster.id, ice);
+      }
+      ice.object3d.scale.setScalar(0.45 * (monster.scale ?? 1) * monster.radius / 16);
+      ice.object3d.position.set(monster.x, this.ground(monster.x, monster.y) + 3, monster.y);
+      ice.faceCamera(this.camera);
+      (ice.object3d.material as THREE.MeshBasicMaterial).opacity = 0.85 * opacity * (monster.bossOpacity ?? 1);
+    }
+    for (const [id, ice] of this.frozenMonsters) {
+      if (visible.has(id)) continue;
+      ice.object3d.removeFromParent();
+      ice.dispose();
+      this.frozenMonsters.delete(id);
+    }
+  }
+
+  /** 共用地面圖集的貼圖。單次效果只回收各自的材質。 */
+  private groundTexture(asset: SpriteAsset): THREE.Texture {
+    let texture = this.groundTextures.get(asset);
+    if (!texture) {
+      texture = createSpriteAtlasTexture(asset.image);
+      this.groundTextures.set(asset, texture);
+    }
+    return texture;
   }
 
   /** 尋找地面攻擊的圖集。初次播放前共用預載結果。 */
@@ -151,19 +451,14 @@ export class MageSkillVisuals {
   }
 
   /** 在落點上疊一段圖集動畫。影格時間與末段淡出依原作單次特效。 */
-  private addGroundImpact(point: Point, asset: SpriteAsset, options: MonsterGroundSprite): void {
+  private addGroundImpact(point: Point, asset: SpriteAsset, options: MonsterGroundSprite, lift = 0): void {
     const action = asset.data.actions['a0'];
     const frames = action?.dirs[0];
     if (!action || !frames?.length) return;
     const frameMs = Math.max(1, action.delay) / options.playbackRate;
     const duration = frameMs * frames.length;
     const billboard = new SpriteBillboard(asset.image);
-    let texture = this.groundTextures.get(asset);
-    if (!texture) {
-      texture = createSpriteAtlasTexture(asset.image);
-      this.groundTextures.set(asset, texture);
-    }
-    billboard.setTexture(asset.image, texture);
+    billboard.setTexture(asset.image, this.groundTexture(asset));
     const mesh = billboard.object3d;
     const material = mesh.material as THREE.MeshBasicMaterial;
     mesh.name = 'monster-ground-impact';
@@ -171,7 +466,7 @@ export class MageSkillVisuals {
     // 地刺按落點投影在角色和地面上。地形深度不裁掉同一落點的圖集影格。
     material.depthTest = false;
     mesh.visible = false;
-    mesh.position.set(point.x, this.ground(point.x, point.y) + 2, point.y + 2);
+    mesh.position.set(point.x, this.ground(point.x, point.y) + 2 + lift, point.y + 2);
     this.group.add(mesh);
     this.effects.push({
       age: 0,
@@ -200,7 +495,22 @@ export class MageSkillVisuals {
       return;
     }
     switch (event.skillId) {
-      case 'firebolt': this.addFireHit(event); break;
+      case 'firebolt':
+      case 'fire_arrow':
+      case 'solar_burst': this.addFireHit(event); break;
+      case 'steal_coin':
+      case 'greed':
+        this.addCombatAtlas('fx_coin', event, 1.6, 30);
+        if (event.skillId === 'steal_coin') this.addLens(event);
+        break;
+      case 'decrease_agi':
+      case 'demoralizing_shout': {
+        const burst = COMBAT_PARTICLES[`fx_${event.skillId}_hit`];
+        if (burst) this.addCombatParticles({ ...event, radius: 45, fx: event.skillId, type: 'fx' }, ...burst);
+        break;
+      }
+      case 'lord_of_vermilion':
+      case 'estin': this.addStr(`str_windhit${this.windIndex++ % 3 + 1}`, event, 0.55); break;
       case 'sight':
         if (!event.part) this.addFireHit(event);
         break;
@@ -437,6 +747,11 @@ export class MageSkillVisuals {
       orb.dispose();
     }
     this.sightOrbs.clear();
+    for (const ice of this.frozenMonsters.values()) {
+      ice.object3d.removeFromParent();
+      ice.dispose();
+    }
+    this.frozenMonsters.clear();
     this.sightArt?.texture.dispose();
     for (const effect of this.effects) effect.dispose();
     for (const wall of this.walls.values()) wall.dispose();

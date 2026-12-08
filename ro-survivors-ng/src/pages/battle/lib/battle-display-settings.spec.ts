@@ -187,7 +187,7 @@ describe('BattleScene 畫面設定', () => {
     }
   });
 
-  it('一般怪與頭目在死亡位置逐漸發白淡出，暫停時不消耗呈現時間', async () => {
+  it('死亡後一個固定步內開始化光。選卡時繼續，手動暫停時停止', async () => {
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
     const scene = await createScene();
     const image = document.createElement('canvas');
@@ -207,7 +207,9 @@ describe('BattleScene 畫面設定', () => {
     ];
     try {
       scene.render({ ...running, monsters: [normal, boss] }, []);
-      scene.render(running, deaths, undefined, { deltaMs: 16, speed: 1 });
+      const picker = { ...running, phase: 'picker' } as const;
+      const firstFrame = { deltaMs: 0, visibleFrameMs: 1000 / 60, speed: 1 };
+      scene.render(picker, deaths, undefined, firstFrame);
       const regular = scene['monsterBillboards'].get(7)!;
       const head = scene['monsterBillboards'].get(8)!;
       const anchor = regular.groundAnchor.clone();
@@ -216,6 +218,9 @@ describe('BattleScene 畫面設定', () => {
       expect(regular.flash.value).toBe(0);
       expect(scene['cosmeticPhysics']?.bodyCount ?? 0).toBe(0);
 
+      scene.render(picker, [], undefined, firstFrame);
+      expect(regular.material.opacity).toBeLessThan(1);
+      expect(regular.flash.value).toBeGreaterThan(0);
       scene.render(running, [], undefined, { deltaMs: 300, speed: 2 });
       const fadeOpacity = regular.material.opacity;
       expect(fadeOpacity).toBeLessThan(1);

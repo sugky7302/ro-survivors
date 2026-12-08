@@ -2987,8 +2987,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
           castAction: isCast ? 'cast' : 'attack',
         });
       },
-      emitFx: (x, y, radius, fx, durationMs) => {
-        this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+      emitFx: (x, y, radius, fx, durationMs, target) => {
+        this.events.push({
+          type: 'fx', x, y, radius, fx, durationMs,
+          ...(target && { targetX: target.x, targetY: target.y }),
+        });
         if (fx === 'fx_bash_slam') this.events.push({
           type: 'boss_area_fx', area: { kind: 'circle', x, y, radius }, style: 'charge',
         });
