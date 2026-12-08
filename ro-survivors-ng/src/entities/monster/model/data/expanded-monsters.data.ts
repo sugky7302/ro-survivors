@@ -11,12 +11,8 @@ import type { MonsterDef } from '../monster';
  */
 export const EXPANDED_MONSTERS: readonly MonsterDef[] = [
   { id: 'verit', name: 'Verit', level: 41, hp: 7600, speed: 110, damage: 53, exp: 27, radius: 15, tier: 'normal' },
-  { id: 'mummy', name: 'Mummy', level: 43, hp: 8400, speed: 70, damage: 55, exp: 28, radius: 17, tier: 'normal' },
-  { id: 'matyr', name: 'Matyr', level: 44, hp: 8000, speed: 140, damage: 56, exp: 28, radius: 15, tier: 'normal' },
-  { id: 'isis', name: 'Isis', level: 46, hp: 9200, speed: 95, damage: 59, exp: 30, radius: 17, tier: 'normal' },
   { id: 'minorous', name: 'Minorous', level: 48, hp: 10300, speed: 100, damage: 62, exp: 31, radius: 19, tier: 'normal' },
   { id: 'side_winder', name: 'Sidewinder', level: 49, hp: 10800, speed: 110, damage: 64, exp: 32, radius: 16, tier: 'normal' },
-  { id: 'ancient_mummy', name: 'Ancient Mummy', level: 50, hp: 460000, speed: 85, damage: 79, exp: 950, radius: 24, tier: 'mini', scale: 1.5 },
   { id: 'hunter_fly', name: 'Hunter Fly', level: 52, hp: 12200, speed: 145, damage: 68, exp: 35, radius: 15, tier: 'normal' },
   { id: 'killer_mantis', name: 'Killer Mantis', level: 55, hp: 14000, speed: 105, damage: 73, exp: 38, radius: 18, tier: 'normal' },
   { id: 'baphomet_jr', name: 'Baphomet Jr.', level: 58, hp: 16200, speed: 115, damage: 78, exp: 41, radius: 17, tier: 'normal' },

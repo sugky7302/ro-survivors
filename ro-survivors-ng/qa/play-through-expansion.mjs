@@ -20,7 +20,7 @@ const ORIGINAL_STAGES = [
   'geffen', 'goblin_camp', 'goblin_throne', 'pyramid', 'louyang',
 ];
 const EXPEDITIONS = [
-  { id: 'pyramid', map: 'moc_pryd04', mvp: 'osiris', minis: 1, mobs: ['verit', 'mummy'] },
+  { id: 'pyramid', map: 'pyramid', mvp: 'osiris', minis: 2, mvpTime: 540, mobs: ['mummy', 'skeleton', 'familiar'] },
   { id: 'maze', map: 'prt_maze02', mvp: 'baphomet', minis: 2, mobs: ['argos', 'argiope', 'side_winder'] },
   { id: 'orc_village', map: 'gef_fild10', mvp: 'orc_hero', minis: 1, mobs: ['orc_skeleton', 'orc_warrior', 'orc_lady'] },
   { id: 'toy_factory', map: 'xmas', mvp: 'stormy_knight', minis: 2, mobs: ['cookie', 'christmas_goblin', 'myst_case'] },
@@ -246,7 +246,7 @@ async function captureExpeditions(cdp, baseUrl, characterId, shot) {
     assert.equal(snap.expandedContent, true);
     if (index === 0) initialSnapshot = snap;
     await resumePatched(cdp, baseUrl, characterId, stage.id, {
-      ...snap, time: 599.9, nextBoss: stage.minis, expNext: 1e12, bosses: [], pickups: [],
+      ...snap, time: (stage.mvpTime ?? 600) - 0.1, nextBoss: stage.minis, expNext: 1e12, bosses: [], pickups: [],
     });
     await shot(25 + index * 2, stage.id + '-mvp-warning', await bossWarning(cdp, stage.mvp));
     if (index < EXPEDITIONS.length - 1) {
@@ -457,7 +457,7 @@ export async function verifyExpandedPlayThrough(cdp, { baseUrl, outDir, characte
     const button = document.querySelector(selector);
     return { text: button?.textContent.trim(), disabled: button?.disabled };
   }, DEPART), { ...load, label: '金字塔詳情已重繪' });
-  assert.deepEqual(closed, { text: '即將推出', disabled: true });
+  assert.deepEqual(closed, { text: '出發', disabled: false });
   await shot(20, 'expansion-off-stage-list', { stages: ORIGINAL_STAGES, ...closed });
 
   setStep('21-23-castle-elite');
@@ -471,9 +471,9 @@ export async function verifyExpandedPlayThrough(cdp, { baseUrl, outDir, characte
   await openStages(cdp, baseUrl, characterId);
   const expanded = await readStages(cdp);
   assert.deepEqual(expanded.map(({ id }) => id), [
-    ...ORIGINAL_STAGES.filter((id) => id !== 'pyramid'), ...EXPEDITIONS.map(({ id }) => id),
+    ...ORIGINAL_STAGES, ...EXPEDITIONS.slice(1).map(({ id }) => id),
   ]);
-  assert.ok(expanded.slice(-4).every(({ expanded }) => expanded));
+  assert.ok(expanded.slice(-3).every(({ expanded }) => expanded));
 
   setStep('24-31-expanded-expeditions');
   const snap = await captureExpeditions(cdp, baseUrl, characterId, shot);

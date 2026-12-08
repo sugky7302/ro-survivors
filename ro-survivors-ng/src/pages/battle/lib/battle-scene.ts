@@ -44,6 +44,7 @@ import { BattleCosmeticPhysics, cosmeticDeaths, nearbyDropSource, type CosmeticD
 import { CastleEliteFightView } from './castle-elite-fight-view';
 import { KoboldDuelVisual } from './kobold-duel-visual';
 import { MageSkillVisuals } from './mage-skill-visuals';
+import { MapTorchVisuals } from './map-torch-visuals';
 import { MoonBellVisual } from './moon-bell-visual';
 import { hasPlayerImpact, playerImpactPose } from './player-hit-feedback';
 import type { CharacterLook } from '@entities/character';
@@ -165,6 +166,7 @@ export function monsterFrame(
   asset: SpriteAsset,
   monster: BattleMonsterState,
   elapsedMs: number,
+  nativePyramid = false,
 ): SpriteFrameRect | undefined {
   const data = asset.data;
   const moving = monster.vx !== 0 || monster.vy !== 0;
@@ -176,11 +178,13 @@ export function monsterFrame(
   const dirs = animation.dirs;
   // 由移動向量求八方向（原作 pU 表）；靜止時依 facingX 決定左右。
   const angle = moving ? Math.atan2(monster.vy, monster.vx) : (monster.facingX >= 0 ? 0 : Math.PI);
-  const dir = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+  const dir = nativePyramid
+    ? battlePlayerDirection({ ...monster, moving, facingY: 0 })
+    : ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
   const sequence = dirs[dir] ?? dirs[0];
   if (!sequence?.length) return undefined;
   const time = attacking ? attackMs : elapsedMs;
-  const tick = action === 'idle' ? 0 : Math.floor(time / Math.max(60, animation.delay ?? 100));
+  const tick = action === 'idle' ? 0 : Math.floor(time / Math.max(nativePyramid ? 1 : 60, animation.delay ?? 100));
   const entry = sequence[attacking ? Math.min(tick, sequence.length - 1) : tick % sequence.length];
   const frameIndex = Array.isArray(entry) ? (entry[0] ?? 0) : (entry ?? 0);
   const frame = data.frames[frameIndex];
@@ -190,7 +194,8 @@ export function monsterFrame(
 function sameSpriteFrame(previous: SpriteFrameRect | undefined, current: SpriteFrameRect): boolean {
   return previous?.x === current.x && previous.y === current.y
     && previous.w === current.w && previous.h === current.h
-    && previous.originX === current.originX && previous.originY === current.originY;
+    && previous.originX === current.originX && previous.originY === current.originY
+    && previous.mirrorX === current.mirrorX;
 }
 
 /** 由戰鬥玩家速度或面向向量求八方向索引（原作 pU 方向表：0=南、2=西、4=北、6=東）。 */
@@ -388,6 +393,8 @@ export class BattleScene {
   private readonly monsterStatusTextures = new Map<string, THREE.CanvasTexture>();
   private monsterAssets = new Map<string, SpriteAsset>();
   private readonly pendingMonsterAssets = new Map<string, Promise<SpriteAsset>>();
+  private readonly nativeWalkSoundTicks = new Map<number, number>();
+  playNativeMonsterSound?: (id: string) => void;
   private projectileMeshes = new Map<number, EffectMesh>();
   private zoneMeshes = new Map<number, EffectMesh>();
   private readonly fxLayer = new THREE.Group();
@@ -400,6 +407,7 @@ export class BattleScene {
   private readonly mageVisuals: MageSkillVisuals;
   private readonly castBars: BattleCastBars;
   private rodTexture?: THREE.DataTexture;
+  private readonly mapTorches?: MapTorchVisuals;
   private readonly effects = new Map<EffectMesh, EffectStyle>();
   private screenShake = DEFAULT_PREFERENCES.screenShake;
   private shakeRemainingMs = 0;
@@ -477,6 +485,9 @@ export class BattleScene {
     const mapUrl = resolveManifestMapUrl(manifest, mapId) ?? `maps/${mapId}/map.json`;
     const mapRoot = mapUrl.slice(0, mapUrl.lastIndexOf('/') + 1);
     this.terrain = new TerrainRenderer(this.world.sceneRef, { mapRoot, worldWidth: size.width, worldHeight: size.height });
+    if (mapId === 'pyramid') {
+      this.mapTorches = new MapTorchVisuals(this.fxLayer, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0);
+    }
     this.petBillboard.object3d.visible = false;
     this.world.sceneRef.add(this.petBillboard.object3d);
     this.pickupTexturesReady = this.loadGroundPickupTextures();
@@ -643,6 +654,7 @@ export class BattleScene {
     this.renderMonsters(visibleState, now, timestamp, reducedMotion);
     this.renderProjectiles(visibleState);
     const skillVisualDt = visibleState.phase === 'running' ? dtSec * 1000 : 0;
+    this.mapTorches?.render(this.terrain?.firePoints ?? [], player, this.world.cameraRef, skillVisualDt, this.fxOpacity);
     this.mageVisuals.syncWalls(visibleState.zones, skillVisualDt, this.fxOpacity);
     this.renderZones(visibleState);
     this.renderVending(visibleState);
@@ -854,6 +866,7 @@ export class BattleScene {
     this.mageVisuals.dispose();
     this.castBars.dispose();
     this.rodTexture?.dispose();
+    this.mapTorches?.dispose();
     this.hitFeedback.clear();
     this.hitSparks.dispose();
     this.cosmeticPhysics?.dispose();
@@ -1101,6 +1114,7 @@ export class BattleScene {
           billboard.dispose();
         }
         this.monsterBillboards.delete(id);
+        this.nativeWalkSoundTicks.delete(id);
       }
     }
     for (const [id, badge] of this.monsterStatusSprites) {
@@ -1143,7 +1157,8 @@ export class BattleScene {
       }
       return;
     }
-    const frame = monsterFrame(asset, monster, now);
+    const nativePyramid = this.manifest.sprites[monster.sprite]?.startsWith('sprites/pyramid/') ?? false;
+    const frame = monsterFrame(asset, monster, now, nativePyramid);
     if (!frame) return;
     if (view.asset !== asset || !sameSpriteFrame(view.frame, frame)) {
       billboard.setTexture(asset.image);
@@ -1152,6 +1167,7 @@ export class BattleScene {
       view.asset = asset;
     }
     billboard.object3d.visible = true;
+    if (nativePyramid && state.phase === 'running') this.playNativeWalkFrame(asset, monster, now);
   }
 
   /** 將畫面像素換算成沿受擊方向移動的世界距離。 */
@@ -1168,6 +1184,17 @@ export class BattleScene {
     return pixelsPerUnit > 0.001 ? impact.recoilPixels / pixelsPerUnit : 0;
   }
 
+  /** 原作精靈圖集會在走路動作的指定影格播放音效。 */
+  private playNativeWalkFrame(asset: SpriteAsset, monster: BattleMonsterState, elapsedMs: number): void {
+    const walk = asset.data.actions['walk'];
+    const frames = walk?.dirs[0]?.length;
+    if (!frames || !walk.sounds || monster.bossAttackAnimMs !== undefined || (monster.vx === 0 && monster.vy === 0)) return;
+    const tick = Math.floor(elapsedMs / Math.max(1, walk.delay));
+    if (tick === this.nativeWalkSoundTicks.get(monster.id)) return;
+    this.nativeWalkSoundTicks.set(monster.id, tick);
+    const sound = walk.sounds[tick % frames];
+    if (sound) this.playNativeMonsterSound?.(sound);
+  }
 
   private renderProjectiles(state: BattleState): void {
     const seen = new Set<number>();

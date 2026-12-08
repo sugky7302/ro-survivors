@@ -1,3 +1,5 @@
+import { PYRAMID_GEAR_SOURCES } from './pyramid.data';
+
 /** 選關預覽資料。來源為原作 qi／dg，保留裝備／卡片掉落與別名（種族／屬性／體型統一由 @entities/monster 提供）。 */
 export interface StageEncounterDetails {
   readonly gear: readonly number[];
@@ -14,7 +16,7 @@ export interface StageEncounterDetails {
   };
 }
 
-export const STAGE_ENCOUNTERS: Readonly<Partial<Record<string, StageEncounterDetails>>> = {
+const ORIGINAL_ENCOUNTERS: Readonly<Partial<Record<string, StageEncounterDetails>>> = {
   "angeling": {"gear":[2254,2324,2282],"card":4054},
   "argiope": {"gear":[2406,2321],"card":4114},
   "argos": {"gear":[2329,2406,2321],"card":4075},
@@ -96,9 +98,9 @@ export const STAGE_ENCOUNTERS: Readonly<Partial<Record<string, StageEncounterDet
   "nine_tail": {"gear":[2505,1711,2605],"card":4159},
   "obeaune": {"gear":[2607],"card":4093},
   "orc_lady": {"gear":[]},
-  "orc_skeleton": {"gear":[],"card":4085},
+  "orc_skeleton": {"gear":[2609,1216],"card":4085},
   "orc_warrior": {"gear":[],"card":4066},
-  "osiris": {"gear":[],"card":4144},
+  "osiris": {"gear":[2626,2715,2263,2235],"card":4144},
   "penomena": {"gear":[2308,2505,2406],"card":4314},
   "petite": {"gear":[1416,2330],"card":4118},
   "petite_sky": {"gear":[2276,5012],"card":4120},
@@ -144,6 +146,14 @@ export const STAGE_ENCOUNTERS: Readonly<Partial<Record<string, StageEncounterDet
   "wooden_golem": {"gear":[2399,1479],"card":4259},
   "worm_tail": {"gear":[1408],"card":4034},
   "zombie": {"gear":[2212,2608],"card":4038},
+};
+
+/** 原生金字塔沿用原作裝備來源。卡片欄位維持各怪物自己的資料。 */
+export const STAGE_ENCOUNTERS: typeof ORIGINAL_ENCOUNTERS = {
+  ...ORIGINAL_ENCOUNTERS,
+  ...Object.fromEntries(Object.entries(PYRAMID_GEAR_SOURCES).map(([id, source]) => [
+    id, { gear: (source && ORIGINAL_ENCOUNTERS[source]?.gear) || [] },
+  ])),
 };
 
 /** 季節活動（花燈節）轉蛋球卡片掉落表（來源：main-B5fPZH1M.js `Xl` / `Xs` / `Fc` / `oR`）。 */

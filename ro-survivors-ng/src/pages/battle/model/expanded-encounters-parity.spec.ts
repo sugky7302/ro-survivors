@@ -53,9 +53,9 @@ describe('E6 擴充頭目掉寶顯示資料與實戰掉落表一致性', () => {
     }
   });
 
-  it('所有擴充關卡頭目的顯示掉寶與 battle-tables 實戰掉落完全一致（無遺漏亦無虛構）', () => {
+  it('原生金字塔與擴充關卡頭目的顯示掉寶與實戰掉落一致', () => {
     const encounters = getStageEncounters(true);
-    const expandedStages = listStages(true).filter((stage) => stage.expanded);
+    const expandedStages = listStages(true).filter((stage) => stage.expanded || stage.id === 'pyramid');
     const bossIds = [
       ...new Set(
         expandedStages.flatMap((stage) => [...stage.minis.map((m) => m.id), stage.mvp.id]),
@@ -64,7 +64,7 @@ describe('E6 擴充頭目掉寶顯示資料與實戰掉落表一致性', () => {
 
     expect(bossIds).toEqual(
       expect.arrayContaining([
-        'ancient_mummy', 'osiris', 'vagabond_wolf', 'dragon_fly', 'baphomet',
+        'ghostring', 'deviling', 'osiris', 'vagabond_wolf', 'dragon_fly', 'baphomet',
         'high_orc', 'orc_hero', 'baby_hatii', 'hatii', 'stormy_knight',
       ]),
     );

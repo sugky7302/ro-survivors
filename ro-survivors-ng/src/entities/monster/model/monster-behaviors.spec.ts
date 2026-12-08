@@ -52,7 +52,7 @@ describe('entities/monster 怪物特殊行為（Porings 分裂、孵化、自爆
   });
 
   it('涵蓋全部 23 項原作 Vt() 頭目召喚／分裂規則', () => {
-    expect(MONSTER_SUMMON_SPECS).toHaveLength(23);
+    expect(MONSTER_SUMMON_SPECS).toHaveLength(24);
     expect(getMonsterSummonSpecs('toad')[0]?.minionId).toBe('roda_frog');
     expect(getMonsterSummonSpecs('penomena')[0]?.minionId).toBe('hydra');
     expect(getMonsterSummonSpecs('skeleton_general')).toHaveLength(2);

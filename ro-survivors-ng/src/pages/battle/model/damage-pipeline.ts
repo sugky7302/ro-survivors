@@ -351,6 +351,7 @@ export interface ComputeSkillDamageParams {
   readonly talentDamageMult?: number;
   readonly easyMode: boolean;
   readonly monsterDefId: string;
+  readonly monsterUndead?: boolean;
   readonly monsterIsBoss: boolean;
   readonly monsterIsElite: boolean;
   readonly monsterStatuses: MutableMonsterStatuses;
@@ -396,7 +397,7 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   const monsterInfo = params.expandedContent
     ? (getMonsterAttributes(params.monsterDefId) ?? getOriginalMonsterAttributes(params.monsterDefId))
     : getOriginalMonsterAttributes(params.monsterDefId);
-  const isUndead = monsterInfo?.race === 'undead' || monsterInfo?.element === 'undead';
+  const isUndead = params.monsterUndead || monsterInfo?.race === 'undead' || monsterInfo?.element === 'undead';
   if (isUndead || params.monsterIsBoss) {
     mult *= stats.bossUndeadMult;
   }

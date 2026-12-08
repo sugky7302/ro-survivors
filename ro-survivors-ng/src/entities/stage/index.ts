@@ -33,6 +33,7 @@ export {
   normalizeSeenStages,
 } from './model/stage.rules';
 export { EXPANDED_STAGE_ENCOUNTERS } from './model/data/expanded-encounters.data';
+export { PYRAMID_GEAR_SOURCES } from './model/data/pyramid.data';
 export {
   FESTIVAL_BALL_CARD_SOURCES,
   STAGE_ENCOUNTERS,

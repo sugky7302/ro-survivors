@@ -88,6 +88,20 @@ describe('rollMonsterDeathDrops 卡片掉落（原作 Co.killEnemy）', () => {
   });
 });
 
+it.each([
+  ['mummy', 'zombie'], ['ancient_mummy', 'skel_soldier'], ['isis', 'orc_skeleton'],
+  ['matyr', 'baby_desert_wolf'], ['mimic', 'skel_archer'],
+])('金字塔的 %s 沿用 %s 的裝備與掉落機率', (pyramidId, originalId) => {
+  const loot = (id: string, chance: number) => rolls({
+    monster: monster(id, 'normal'), rng: () => chance, expandedContent: true,
+  }).pickups;
+  for (const chance of [0, 0.01, 0.1, 0.4, 0.75, 0.99]) {
+    const gear = (id: string) => loot(id, chance).filter(({ kind }) => kind === 'gear').map(({ itemId }) => itemId);
+    expect(gear(pyramidId)).toEqual(gear(originalId));
+    expect(loot(pyramidId, chance).some(({ kind }) => kind === 'card')).toBe(false);
+  }
+});
+
 describe('頭目裝備與寶石擲骰輪數', () => {
   it('王座 Goblin King 有三次裝備判定，每輪最多一件，三輪均掉綠寶石', () => {
     const def = getMonster('goblin_king_t')!;

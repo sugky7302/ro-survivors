@@ -79,27 +79,28 @@ it('E1 顯示十二張關卡橫幅，鎖定關卡不能出發且不受上一張�
   expect(root.querySelector<HTMLButtonElement>('[data-action="depart"]')?.disabled).toBe(true);
 });
 
-it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時更新', async () => {
+it('原生金字塔保留解鎖門檻，三個後續關卡使用擴充標籤', async () => {
   const { fixture, root, click } = setup({ mvpsDefeated: ['goblin_king_t'] });
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   const expanded = TestBed.inject(ExpandedContentSetting);
   expanded.setEnabled(true);
-  fixture.componentRef.setInput('gearScore', 1199);
+  fixture.componentRef.setInput('gearScore', 369);
   fixture.detectChanges();
 
   const pyramid = root.querySelector('[data-stage="pyramid"]')!;
   expect(pyramid).toBeTruthy();
-  expect(pyramid.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
+  expect(pyramid.querySelector('.stg-expanded')).toBeNull();
   click('[data-stage="pyramid"]');
-  expect(root.querySelector('.stg-bosses')?.textContent).toContain('狂暴木乃伊');
-  expect(root.querySelector('.stg-bosses')?.textContent).toContain('俄塞里斯');
-  expect(root.querySelectorAll('.stg-mob')).toHaveLength(6);
-  click('.stg-mob[aria-label="木乃伊犬"]');
-  expect(root.querySelector('.stg-tags')?.textContent).toContain('不死');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('Ghostring');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('Deviling');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('Osiris');
+  expect(root.querySelectorAll('.stg-mob')).toHaveLength(9);
+  click('.stg-mob[aria-label="Mummy"]');
+  expect(root.querySelector('.stg-monster-detail')?.textContent).toContain('Mummy');
   const depart = root.querySelector<HTMLButtonElement>('[data-action="depart"]')!;
   expect(depart.disabled).toBe(true);
 
-  fixture.componentRef.setInput('gearScore', 1200);
+  fixture.componentRef.setInput('gearScore', 370);
   fixture.detectChanges();
   expect(depart.disabled).toBe(false);
   const launched: unknown[] = [];
@@ -111,13 +112,10 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   const cards = [...root.querySelectorAll('[data-stage]')].map((el) => el.getAttribute('data-stage'));
   const pyramidIdx = cards.indexOf('pyramid');
   expect(pyramidIdx).toBeGreaterThan(-1);
-  expect(cards[pyramidIdx + 1]).toBe('maze');
-  expect(cards[pyramidIdx + 2]).toBe('orc_village');
-  expect(cards[pyramidIdx + 3]).toBe('toy_factory');
+  expect(cards.slice(-3)).toEqual(['maze', 'orc_village', 'toy_factory']);
 
   click('[data-stage="pyramid"]');
-  expect(root.querySelector('.req-strip')?.textContent).toContain('哥布靈王');
-  expect(root.querySelector('.req-strip')?.textContent).not.toContain('Goblin King');
+  expect(root.querySelector('.req-strip')?.textContent).toContain('Goblin King');
 
   const mazeCard = root.querySelector('[data-stage="maze"]')!;
   expect(mazeCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
@@ -174,10 +172,10 @@ it('E6-1 金字塔列在原作關卡之後，門檻與「擴充」標籤即時�
   expect(root.querySelector('[data-stage="orc_village"]')).toBeNull();
   expect(root.querySelector('[data-stage="toy_factory"]')).toBeNull();
   expect(root.querySelectorAll('[data-stage]')[10].getAttribute('data-stage')).toBe('pyramid');
-  expect(depart.textContent?.trim()).toBe('即將推出');
-  expect(depart.disabled).toBe(true);
+  expect(depart.textContent?.trim()).toBe('出發');
+  expect(depart.disabled).toBe(false);
   click('[data-action="depart"]');
-  expect(launched).toHaveLength(1);
+  expect(launched).toHaveLength(2);
 });
 
 it('E1 點閱新解鎖關卡後清除 NEW 並立即儲存該角色的已讀鍵', () => {

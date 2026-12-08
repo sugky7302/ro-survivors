@@ -30,7 +30,7 @@ import {
   type JewelQuality,
 } from '@entities/jewel';
 import { PET_CATALOG, PET_EGG_DROP_CHANCE } from '@entities/pet';
-import type { StageTier } from '@entities/stage';
+import { PYRAMID_GEAR_SOURCES, type StageTier } from '@entities/stage';
 
 import {
   CARD_DROP_RATE_BOSS,
@@ -348,7 +348,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
 
   // 3. 裝備掉落（QX + qi）
   if (!suppressSpecialLoot) {
-    const gearTable = MONSTER_GEAR_DROPS[monster.defId] ?? [];
+    const gearTable = MONSTER_GEAR_DROPS[PYRAMID_GEAR_SOURCES[monster.defId] ?? monster.defId] ?? [];
     const minQuality = isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0;
     for (let roll = 0; roll < lootRolls; roll++) {
       for (const entry of gearTable) {

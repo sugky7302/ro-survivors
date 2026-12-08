@@ -5,6 +5,7 @@
  */
 
 import type { SpecialStageDefinition, StageDefinition } from '../types';
+import { PYRAMID_STAGE } from './pyramid.data';
 
 /** 已看過關卡解鎖動畫之 localStorage 鍵值前綴（對應 bundle BA） */
 export const STAGES_SEEN_KEY_PREFIX = 'ro-survivors.stages-seen.v1.';
@@ -1082,29 +1083,7 @@ export const STAGES: readonly StageDefinition[] = [
       }
     ]
   },
-  {
-    "id": "pyramid",
-    "name": "Pirámides de Morroc",
-    "place": "Desierto de Morroc",
-    "levels": "41–50",
-    "tier": 3,
-    "gsMin": 1200,
-    "monsters": [
-      "zombie",
-      "orc_skeleton"
-    ],
-    "minis": [
-      {
-        "id": "ghostring"
-      },
-      {
-        "id": "deviling"
-      }
-    ],
-    "mvp": {
-      "id": "osiris"
-    }
-  },
+  PYRAMID_STAGE,
   {
     "id": "louyang",
     "name": "Festival de los Faroles",

@@ -3,7 +3,7 @@ import { eliteMonsterHp, getMonster, isBoss, isMini, isMvp, monstersByTier, scal
 
 describe('monster-rules', () => {
   it('收錄原作 Q() 的 141 種怪物', () => {
-    expect(monstersByTier('normal')).toHaveLength(95);
+    expect(monstersByTier('normal')).toHaveLength(100);
     expect(monstersByTier('mini')).toHaveLength(32);
     expect(monstersByTier('mvp')).toHaveLength(14);
   });

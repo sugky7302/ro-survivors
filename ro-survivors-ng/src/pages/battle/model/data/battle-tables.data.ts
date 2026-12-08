@@ -692,6 +692,12 @@ export const MONSTER_GEAR_DROPS: Readonly<Record<string, readonly MonsterGearDro
       "rate": 30
     }
   ],
+  // 上游原生金字塔 Ff @2736563：蛇女沿用獸人骷髏的裝備來源。
+  "orc_skeleton": [{ "id": 2609, "rate": 20 }, { "id": 1216, "rate": 30 }],
+  "osiris": [
+    { "id": 2626, "rate": 250 }, { "id": 2715, "rate": 150 },
+    { "id": 2263, "rate": 200 }, { "id": 2235, "rate": 100 },
+  ],
   "horong": [
     {
       "id": 1351,

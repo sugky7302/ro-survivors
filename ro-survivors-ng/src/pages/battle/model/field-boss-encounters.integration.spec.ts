@@ -274,16 +274,16 @@ describe('城堡婚禮', () => {
 
 
 describe('原作的金字塔關卡條目', () => {
-  it('記錄裝備分數 1200 和前置 MVP，缺少正式地圖及波次', () => {
+  it('記錄裝備分數 370、前置 MVP 和原生波次', () => {
     const stage = getStageById('pyramid')!;
-    expect(stage).toMatchObject({ gsMin: 1200, mvp: { id: 'osiris' } });
-    expect(stage.map).toBeUndefined();
-    expect(stage.waves).toBeUndefined();
+    expect(stage).toMatchObject({ gsMin: 370, mvp: { id: 'osiris' } });
+    expect(stage.map).toBe('pyramid');
+    expect(stage.waves).toHaveLength(6);
     const requirements = { jobLevel: 50, mvpsDefeated: ['goblin_king_t'] };
-    expect(evaluateStageUnlockById({ ...requirements, gearScore: 1199 }, 'pyramid')).toMatchObject({
+    expect(evaluateStageUnlockById({ ...requirements, gearScore: 369 }, 'pyramid')).toMatchObject({
       gsOk: false, mvpOk: true, unlocked: false,
     });
-    expect(evaluateStageUnlockById({ ...requirements, gearScore: 1200 }, 'pyramid')).toMatchObject({
+    expect(evaluateStageUnlockById({ ...requirements, gearScore: 370 }, 'pyramid')).toMatchObject({
       gsOk: true, needMvpStage: { mvp: { id: 'goblin_king_t' } }, unlocked: true,
     });
   });

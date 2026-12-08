@@ -63,12 +63,12 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
   expect(maze.textContent).toContain('擴充');
   expect(maze.classList.contains('soon')).toBe(false);
   expect(pyramid.textContent).toContain('夢羅克金字塔');
-  expect(pyramid.textContent).toContain('擴充');
-  expect(pyramid.textContent).toContain('GS 1200');
+  expect(pyramid.textContent).not.toContain('擴充');
+  expect(pyramid.textContent).toContain('GS 370');
   expect(pyramid.classList.contains('soon')).toBe(false);
   expanded.setEnabled(false);
   fixture.detectChanges();
-  expect(element.querySelector('.wk-stage.soon')?.textContent).toContain('夢羅克金字塔');
+  expect([...element.querySelectorAll('.wk-stage')].find((stage) => stage.textContent?.includes('夢羅克金字塔'))?.classList.contains('soon')).toBe(false);
   expect(element.querySelector('.wk-stages')?.textContent).not.toContain('擴充');
   expanded.setEnabled(true);
 

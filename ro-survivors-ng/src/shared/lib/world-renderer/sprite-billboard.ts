@@ -17,6 +17,7 @@ export interface SpriteFrameRect {
   h: number;
   originX: number;
   originY: number;
+  mirrorX?: true;
 }
 
 /** 把 sprite JSON 的影格陣列轉成矩形。 */
@@ -28,6 +29,7 @@ export function spriteFrameRect(frame: readonly number[]): SpriteFrameRect {
     h: frame[3] ?? 0,
     originX: frame[4] ?? 0,
     originY: frame[5] ?? 0,
+    ...(frame[7] === 1 ? { mirrorX: true } : {}),
   };
 }
 
@@ -102,10 +104,12 @@ export class SpriteBillboard {
     positions.setXYZ(3, right, bottom, 0);
     positions.needsUpdate = true;
     const uvs = this.geometry.getAttribute('uv') as THREE.BufferAttribute;
-    uvs.setXY(0, frame.x / imageWidth, frame.y / imageHeight);
-    uvs.setXY(1, (frame.x + frame.w) / imageWidth, frame.y / imageHeight);
-    uvs.setXY(2, frame.x / imageWidth, (frame.y + frame.h) / imageHeight);
-    uvs.setXY(3, (frame.x + frame.w) / imageWidth, (frame.y + frame.h) / imageHeight);
+    const u0 = (frame.x + (frame.mirrorX ? frame.w : 0)) / imageWidth;
+    const u1 = (frame.x + (frame.mirrorX ? 0 : frame.w)) / imageWidth;
+    uvs.setXY(0, u0, frame.y / imageHeight);
+    uvs.setXY(1, u1, frame.y / imageHeight);
+    uvs.setXY(2, u0, (frame.y + frame.h) / imageHeight);
+    uvs.setXY(3, u1, (frame.y + frame.h) / imageHeight);
     uvs.needsUpdate = true;
     this.mesh.scale.setScalar(1);
   }

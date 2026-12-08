@@ -871,6 +871,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         allowSummons: !this.endless || monster.tier !== 'mvp',
         endless: Boolean(this.endless),
         allowFieldOnlyAttacks: !this.endless,
+        fieldStageId: this.config.isStory || this.endless ? undefined : this.waveState.script.stageId,
         target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
         pullPlayer: ({ x, y }) => this.resolvePlayerPosition(x, y),
         hurt: (damage, trueDamage = false, source = monster) => this.hurtPlayer(damage, source, trueDamage),
@@ -901,7 +902,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
           return guardian;
         },
         emit: (event) => this.events.push(event),
-        spawn: (defId, x, y) => this.spawnBossMinion(defId, x, y),
+        spawn: (defId, x, y) => this.spawnBossMinion(
+          this.waveState.script.stageId === 'pyramid' && monster.defId === 'osiris' && defId === 'zombie' ? 'mummy' : defId,
+          x, y,
+        ),
       }),
       isBossObject: (monster) =>
         monster.defId === 'kobold_runner' || monster.defId === 'kobold_banner' || monster.defId === 'argiope_egg',
@@ -911,6 +915,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       },
       onDecoyHit: () => this.vendingMeleeHit(),
       onMonsterMeleeHit: (monster) => {
+        if (monster.def.attackSound) {
+          this.events.push({ type: 'sfx', sound: monster.def.attackSound, volume: 0.3, limit: 3 });
+        }
         this.hurtPlayer(monster.damage, monster, false, undefined, true);
       },
       onMonsterRangedHit: (monster, x, y, radius, damage) => {
@@ -3128,6 +3135,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   private spawnMonsterMinion(defId: string, x: number, y: number, hpMult: number, quiet = false): RuntimeMonster | undefined {
+    const script = this.waveState.script;
     const monster = createRuntimeMonster({
       id: this.nextEntityId++,
       defId,
@@ -3135,8 +3143,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       y,
       elapsedSec: this.elapsedMs / 1000,
       difficulty: this.difficulty,
-      stageTier: this.waveState.script.stageTier,
-      gemExpMult: 1,
+      stageTier: script.stageTier,
+      gemExpMult: script.stageId === 'pyramid' ? script.gemExpMult : 1,
+      script,
       elite: false,
     });
     if (!monster) return;
@@ -3284,6 +3293,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       comboDmgMult: comboDamageMultiplier(this.combo.count),
       easyMode: this.difficulty.easy === 1,
       monsterDefId: monster.defId,
+      monsterUndead: monster.def.undead,
       monsterIsBoss: monster.tier !== 'normal',
       monsterIsElite: monster.elite,
       monsterStatuses: monster.statuses,
@@ -3431,6 +3441,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (killed) {
       this.killMonster(monster);
     } else {
+      if (!status && monster.def.hurtSound) {
+        this.events.push({ type: 'sfx', sound: monster.def.hurtSound, volume: 0.3, limit: 3 });
+      }
       this.bossAttacks.reactToDamage(monster, this.elapsedMs);
     }
   }
@@ -3490,7 +3503,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     // 原作 killEnemy：`const s = e.def.flee ? void 0 : this.dieSounds.get(e.def.id); s && H.play(s, .3, 3)`。
-    const dieSound = monster.def.flee ? undefined : MONSTER_DIE_SOUNDS[monster.defId];
+    const dieSound = monster.def.flee ? undefined : (monster.def.deathSound ?? MONSTER_DIE_SOUNDS[monster.defId]);
     if (dieSound) {
       const castleHighOrc = monster.defId === 'high_orc' && this.config.isStory && this.waveState.script.stageId === 'prt_castle';
       this.events.push({ type: 'sfx', sound: dieSound, volume: castleHighOrc ? 0.8 : 0.3, limit: 3 });
@@ -3569,17 +3582,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     // 角色局外 Base / Job EXP 累計（對齊 Iw.kill）
     if (!this.dead) {
-      const stageCap = getStageMaxLevel(this.waveState.script.stageId) ?? Number.POSITIVE_INFINITY;
+      const script = this.waveState.script;
+      const stageCap = script.jobCap ?? getStageMaxLevel(script.stageId);
       const mobExp = monster.exp * (monster.elite ? 5 : 1);
       const baseGain =
         mobExp *
-        this.waveState.script.charExpMult *
+        script.charExpMult *
         levelDiffExpPenalty(this.charTrackBaseLevel, monster.def.level);
       this.charBaseExpGained += baseGain;
 
       const overCap = this.charTrackJobLevel - stageCap;
       const jobPenalty = overCap < 0 ? 1 : JOB_CAP_DECAY_BASE ** (overCap + 1);
-      this.charJobExpGained += baseGain * JOB_EXP_RATIO * jobPenalty;
+      this.charJobExpGained += baseGain * JOB_EXP_RATIO * (script.jobExpMult ?? 1) * jobPenalty;
     }
 
     // Tier 3 復仇觸發
@@ -3855,7 +3869,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const nextList: typeof this.playerStatuses = [];
     for (const active of this.playerStatuses) {
       const tick = tickActiveStatus(active, dtSec, this.hp, this.stats.maxHp);
-      if (tick.damage > 0) {
+      if (tick.damage > 0 && !this.pyramidLootProtected()) {
         const isReducedDot =
           dotReduction > 0 &&
           (active.id === 'poison' || active.id === 'bleed' || active.id === 'petrify');
@@ -4042,7 +4056,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     attackerDefIdOverride?: string,
     melee = false,
   ): void {
-    if (this.dead || this.invulnMs > 0) return;
+    if (this.dead || this.invulnMs > 0 || this.pyramidLootProtected()) return;
 
     const buffs = this.getBuffSnapshot();
     const statusMods = this.getPlayerStatusModifiers();
@@ -4552,6 +4566,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (this.victoryGraceMs === null && allBossesSpawned && this.waveState.script.bosses.length > 0 && !anyBossAlive) {
       this.victoryGraceMs = VICTORY_LOOT_GRACE_SEC * 1000;
       this.lootUntilMs = Math.round(this.elapsedMs + VICTORY_LOOT_GRACE_SEC * 1000);
+      if (this.waveState.script.stageId === 'pyramid') {
+        // 原作 clearMobs 直接清場，不計擊殺或掉落。
+        for (const monster of this.monsters) {
+          if (monster.dead || monster.tier !== 'normal') continue;
+          monster.dead = true;
+          monster.hp = 0;
+          this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 22, fx: 'fx_smoke' });
+        }
+        this.monsters = this.monsters.filter((monster) => !monster.dead);
+      }
       // 勝利後全圖吸取地上所有經驗與戰利品
       for (const p of this.pickups) {
         if (!p.dead && p.kind !== 'chest') {
@@ -4568,6 +4592,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.finishBattle(true, false);
       }
     }
+  }
+
+  /** 原作 pyramidLootProtected 涵蓋最後頭目倒地至拾取倒數之間的那一幀。 */
+  private pyramidLootProtected(): boolean {
+    const { script, nextBossIndex } = this.waveState;
+    if (script.stageId !== 'pyramid') return false;
+    if (this.lootUntilMs !== null) return true;
+    const last = script.bosses.at(-1);
+    return !!last && nextBossIndex >= script.bosses.length && this.mvpsDefeated.includes(last.id)
+      && !this.monsters.some((monster) => !monster.dead && monster.tier !== 'normal');
   }
 
   private buildDamageLogSnapshot(): readonly BattleSkillDamageEntry[] {

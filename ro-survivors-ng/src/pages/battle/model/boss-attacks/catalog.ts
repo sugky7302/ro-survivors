@@ -42,6 +42,7 @@ export interface BossAttack {
   readonly summon?: boolean;
   readonly sharedCooldown?: { readonly id: string; readonly durationMs: number };
   readonly fieldOnly?: boolean;
+  readonly fieldStageId?: string;
   readonly tier3?: boolean;
   /** 王座退場依原作 busyUntil 判定，部分招式另有較長的 castLockUntil。 */
   readonly throneBusyMs?: number;
@@ -828,6 +829,7 @@ for (const spec of MONSTER_SUMMON_SPECS) {
       return spec.castLockSec * 1000;
     }),
     summon: true,
+    fieldStageId: spec.fieldStageId,
   });
   // 原作營地版把召喚排在三叉戟橫掃之前。
   if (spec.bossId === 'goblin_king') {

@@ -28,6 +28,8 @@ export interface StageBossSpawn {
     readonly hp: number;
     readonly damage: number;
     readonly exp: number;
+    readonly speed?: number;
+    readonly lootRolls?: number;
   };
 }
 
@@ -53,13 +55,16 @@ export interface StageDefinition {
   readonly prerequisiteStageId?: string;
   readonly description?: string;
   readonly bgm?: BgmId;
-  /** 擴充地圖起點，以碰撞格的欄、列表示。 */
+  /** 地圖起點，以碰撞格的欄、列表示。 */
   readonly spawnCell?: readonly [number, number];
   readonly map?: string;
   readonly reward?: number;
   readonly runLength?: number;
+  readonly mvpTime?: number;
+  readonly mobLevel?: number;
   /** 該關卡職業經驗完整成長上限（對應 bundle `pt[id].jobCap`，超過後職業經驗大幅遞減） */
   readonly jobCap?: number;
+  readonly jobExp?: number;
   readonly charExp?: number;
   readonly gemExp?: number;
   readonly monsters: readonly string[];

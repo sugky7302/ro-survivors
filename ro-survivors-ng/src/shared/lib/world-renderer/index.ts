@@ -20,7 +20,7 @@ export {
   resolveTerrainTheme,
   roToWorld,
 } from './terrain';
-export type { TerrainCollision, TerrainMetadata, TerrainOptions, TerrainThemeEntry } from './terrain';
+export type { TerrainCollision, TerrainFirePoint, TerrainMetadata, TerrainOptions, TerrainThemeEntry } from './terrain';
 export { decodeWallGeometry } from './wall-geometry';
 export type { DecodedWallGeometry } from './wall-geometry';
 export { BILLBOARD_SCALE, SpriteBillboard, spriteFrameRect, spriteWorldSize } from './sprite-billboard';

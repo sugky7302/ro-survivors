@@ -25,6 +25,7 @@ interface BossAttackHost {
   readonly allowSummons: boolean;
   readonly endless: boolean;
   readonly allowFieldOnlyAttacks?: boolean;
+  readonly fieldStageId?: string;
   target(): Point | undefined;
   pullPlayer?(point: Point): void;
   hurt(damage: number, trueDamage?: boolean, source?: RuntimeMonster): void;
@@ -310,7 +311,8 @@ export class BossAttackController {
     const now = host.nowMs;
     let brain = this.brains.get(monster);
     if (!brain) {
-      brain = this.createBrain(monster, now, host.allowSummons, host.endless, host.allowFieldOnlyAttacks !== false, host.geffen?.tier3 ?? false);
+      brain = this.createBrain(monster, now, host.allowSummons, host.endless,
+        host.allowFieldOnlyAttacks !== false, host.geffen?.tier3 ?? false, host.fieldStageId);
       if (!brain.attacks.length && !brain.phases.length) return false;
       if (monster.defId === 'goblin_king_t' && host.startThroneClock) {
         brain.throne = this.resumedThrones.get(monster) ?? createGoblinThrone(monster, now);
@@ -383,9 +385,11 @@ export class BossAttackController {
 
   private createBrain(
     monster: RuntimeMonster, now: number, allowSummons: boolean, endless: boolean, allowFieldOnlyAttacks: boolean, tier3 = false,
+    fieldStageId?: string,
   ): Brain {
     const attacks = bossAttackDefinitions(monster.defId, tier3).filter((attack) =>
-      (allowSummons || !attack.summon) && (allowFieldOnlyAttacks || !attack.fieldOnly));
+      (allowSummons || !attack.summon) && (allowFieldOnlyAttacks || !attack.fieldOnly)
+      && (!attack.fieldStageId || attack.fieldStageId === fieldStageId));
     const born = Math.min(now, monster.bornAtSec * 1000);
     return {
       attacks,
@@ -657,7 +661,7 @@ export class BossAttackController {
           let allyBrain = this.brains.get(member);
           if (!allyBrain) {
             allyBrain = this.createBrain(member, host.nowMs, host.allowSummons, host.endless,
-              host.allowFieldOnlyAttacks !== false, host.geffen?.tier3 ?? false);
+              host.allowFieldOnlyAttacks !== false, host.geffen?.tier3 ?? false, host.fieldStageId);
             this.brains.set(member, allyBrain);
           }
           const motionBrain = allyBrain;

@@ -14,7 +14,7 @@ import { getSpecialStageById, getStageById } from '@entities/stage';
 import { bossAttackDefinitions, bossPhaseDefinitions } from './boss-attacks/catalog';
 import { THRONE_PERCH } from './boss-attacks/goblin-throne';
 import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
-import { hasWalkableLine, nearestWalkablePoint } from './nearest-walkable';
+import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint } from './nearest-walkable';
 import {
   DEFAULT_ELITE_INTERVAL_SEC,
   DEFAULT_HORDE_INTERVAL_SEC,
@@ -51,6 +51,10 @@ export interface ResolvedStageScript {
   readonly spawnCell?: StageDefinition['spawnCell'];
   readonly stageTier: StageTier;
   readonly runLengthSec: number;
+  readonly mvpTimeSec: number;
+  readonly mobLevel?: number;
+  readonly jobCap?: number;
+  readonly jobExpMult?: number;
   readonly charExpMult: number;
   readonly gemExpMult: number;
   readonly isSeason: boolean;
@@ -158,6 +162,7 @@ export interface WaveSpawnerState {
   t3CasterTimerSec: number;
   festivalRare?: FestivalRare;
   meteorAcc: number;
+  pyramidSpawnable?: BattleMapBounds['isWalkable'];
 }
 
 /** 解析關卡 ID 成標準戰鬥腳本 */
@@ -203,6 +208,9 @@ export function resolveStageScript(stageId: string, expandedContent = false): Re
     ...(stage?.spawnCell ? { spawnCell: stage.spawnCell } : {}),
     stageTier,
     runLengthSec,
+    mvpTimeSec: stage?.mvpTime ?? MVP_TIMED_WINDOW_SEC,
+    ...(stage?.mobLevel !== undefined ? { mobLevel: stage.mobLevel } : {}),
+    ...(stage?.jobExp !== undefined ? { jobCap: stage.jobCap, jobExpMult: stage.jobExp } : {}),
     charExpMult,
     gemExpMult,
     isSeason,
@@ -318,10 +326,13 @@ export function createRuntimeMonster(params: {
   readonly speedMult?: number;
   readonly isT3Unit?: boolean;
   readonly stats?: StageBossSpawn['stats'];
+  readonly script?: ResolvedStageScript;
 }): RuntimeMonster | null {
   const base = getMonster(params.defId) ?? getMonster('poring');
   if (!base) return null;
-  const def = params.stats ? { ...base, ...params.stats } : base;
+  const mobLevel = base.tier === 'normal' ? params.script?.mobLevel : undefined;
+  const def = params.stats ? { ...base, ...params.stats }
+    : mobLevel === undefined ? base : { ...base, level: mobLevel };
 
   const isBoss = def.tier === 'mini' || def.tier === 'mvp';
   const t3Count = params.stageTier >= 3 ? countTier3Modifiers(params.difficulty) : 0;
@@ -334,11 +345,18 @@ export function createRuntimeMonster(params: {
 
   let hp = def.hp * timeGrowth * mobHpMult * NON_ENDLESS_HP_FACTOR;
   let dmg = def.damage * mobDmgMult;
+  let gemMult = params.gemExpMult;
   const speedMult = params.speedMult ?? 1;
 
   if (params.elite && !isBoss) {
     hp *= ELITE_MULTIPLIERS.hp;
     dmg *= ELITE_MULTIPLIERS.damage;
+  }
+  if (!isBoss && params.script?.stageId === 'pyramid') {
+    const native = pyramidMobStats(def, params.script, params.elapsedSec, mobHpMult, mobDmgMult, params.elite);
+    hp = native.hp;
+    dmg = native.damage;
+    gemMult *= native.gems;
   }
 
   if (isBoss && t3BossUp) {
@@ -375,7 +393,7 @@ export function createRuntimeMonster(params: {
     damage,
     speedMult,
     exp: def.exp,
-    gemMult: params.gemExpMult,
+    gemMult,
     hitFlashMs: 0,
     attackCooldownMs: 600,
     telegraph: null,
@@ -383,6 +401,54 @@ export function createRuntimeMonster(params: {
     dead: false,
     bornAtSec: params.elapsedSec,
   };
+}
+
+const payonCave = getStageById('payon_cave')!;
+const PYRAMID_CURVE_MULT = 1.3 * 1.15 * 1.1 * 1.12;
+
+/** 原作 soul_linker `cO`、`iw`、`SX`、`mO`（@2686040）及 main `spawnEnemy`（@605727）。 */
+function pyramidMobStats(
+  monster: MonsterDef,
+  script: ResolvedStageScript,
+  elapsed: number,
+  hpDifficulty: number,
+  damageDifficulty: number,
+  elite: boolean,
+): { hp: number; damage: number; gems: number } {
+  const ramp = (time: number) => {
+    const progress = Math.min(1, time / 450);
+    const early = 0.24 + 0.76 * Math.min(1, time / 60);
+    return { hp: (0.104 + 0.896 * progress) * early, damage: 0.3 + 0.7 * progress, gems: 0.25 + 0.75 * progress };
+  };
+  const average = (waves: readonly StageWaveDefinition[], time: number) => {
+    const wave = waves.find((row) => time >= row.from && time < row.to) ?? waves.at(-1)!;
+    const pool = wave.pool.map(getMonster).filter((def): def is MonsterDef => def?.tier === 'normal');
+    const size = Math.max(1, pool.length);
+    return { hp: pool.reduce((sum, def) => sum + def.hp, 0) / size,
+      damage: pool.reduce((sum, def) => sum + def.damage, 0) / size };
+  };
+  const caveTime = elapsed <= 120 ? elapsed : 120 + (elapsed - 120) * ((payonCave.runLength ?? 1020) - 120) / 600;
+  const cave = average(payonCave.waves!, caveTime);
+  const caveRamp = ramp(caveTime);
+  const current = average(script.waves, elapsed);
+  const currentRamp = ramp(elapsed);
+  const timeGrowth = 1 + elapsed / DEFAULT_HP_GROWTH_SEC;
+  const climbProgress = Math.min(1, elapsed / script.runLengthSec);
+  const climb = 1 + (2.059 - 1) * climbProgress;
+  const hpClimb = 1 + (2.091 - 1) * Math.sqrt(climbProgress);
+  const currentHp = current.hp * timeGrowth * currentRamp.hp * 0.791 * climb * hpClimb;
+  const currentDamage = current.damage * currentRamp.damage * 0.857 * climb * 0.75;
+  const hpCurve = cave.hp * (1 + caveTime / DEFAULT_HP_GROWTH_SEC) * caveRamp.hp * PYRAMID_CURVE_MULT / currentHp;
+  const damageCurve = cave.damage * caveRamp.damage * 0.75 * PYRAMID_CURVE_MULT / currentDamage;
+
+  let hp = Math.round(monster.hp * timeGrowth * hpDifficulty * (elite ? ELITE_MULTIPLIERS.hp : 1));
+  hp = Math.max(1, Math.round(hp * currentRamp.hp * 0.791));
+  hp = Math.round(Math.round(hp * climb) * hpClimb);
+  hp = Math.max(1, Math.round(hp * hpCurve)) * NON_ENDLESS_HP_FACTOR;
+  let damage = Math.round(monster.damage * (elite ? ELITE_MULTIPLIERS.damage : 1));
+  damage = Math.max(1, Math.round(damage * currentRamp.damage * 0.857));
+  damage = Math.max(1, Math.round(Math.round(damage * climb) * damageCurve)) * damageDifficulty * 0.75;
+  return { hp, damage, gems: currentRamp.gems };
 }
 
 /** 取得目前時間對應的波次索引與設定 */
@@ -434,6 +500,14 @@ export interface SpawnTickHost {
 export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): void {
   const { script } = state;
   const { elapsedSec, dtSec, difficulty, rng } = host;
+  const pyramid = script.stageId === 'pyramid';
+  const { width, height, spawnX, spawnY, isWalkable } = host.bounds;
+  if (pyramid && isWalkable) {
+    state.pyramidSpawnable ??= connectedWalkablePoints(isWalkable, width, height, spawnX, spawnY);
+  }
+  const spawnBounds = state.pyramidSpawnable
+    ? { ...host.bounds, isWalkable: state.pyramidSpawnable }
+    : host.bounds;
 
   // 1. 獸潮橫幅倒數
   if (state.hordeRemainingMs > 0) {
@@ -444,7 +518,10 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   const nextBoss = host.isStory ? undefined : script.bosses[state.nextBossIndex];
   if (nextBoss && elapsedSec >= nextBoss.t) {
     const throneKing = script.stageId === 'goblin_throne' && nextBoss.id === 'goblin_king_t';
-    const pt = throneKing ? THRONE_PERCH : pickSpawnPoint(host.playerX, host.playerY, host.bounds, 380, 520, rng);
+    let pt = throneKing ? THRONE_PERCH : pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 380, 520, rng);
+    if (state.pyramidSpawnable && !state.pyramidSpawnable(pt.x, pt.y)) {
+      pt = nearestWalkablePoint(state.pyramidSpawnable, width, height, pt.x, pt.y) ?? { x: host.playerX, y: host.playerY };
+    }
     const boss = createRuntimeMonster({
       id: host.nextMonsterId(),
       defId: nextBoss.id,
@@ -463,9 +540,9 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       const announceTier: 'mini' | 'mvp' = boss.tier === 'mvp' ? 'mvp' : 'mini';
       host.onBossAnnounce(boss.defId, announceTier, boss.x, boss.y);
 
-      // 最終 MVP 登場：啟動 120 秒狂暴限時計時
+      // 最終 MVP 登場時採用該關卡的限時。
       if (state.nextBossIndex >= script.bosses.length && boss.tier === 'mvp' && !throneKing) {
-        state.mvpEnrageAtSec = elapsedSec + MVP_TIMED_WINDOW_SEC;
+        state.mvpEnrageAtSec = elapsedSec + script.mvpTimeSec;
       }
     }
   }
@@ -548,7 +625,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       const r = ringRadius + rng() * 60;
       const x = Math.max(40, Math.min(host.bounds.width - 40, host.playerX + Math.cos(angle) * r));
       const y = Math.max(40, Math.min(host.bounds.height - 40, host.playerY + Math.sin(angle) * r));
-      if (host.bounds.isWalkable && !host.bounds.isWalkable(x, y)) continue;
+      if (spawnBounds.isWalkable && !spawnBounds.isWalkable(x, y)) continue;
       const defId = pool[Math.floor(rng() * pool.length)] ?? 'poring';
       const mob = createRuntimeMonster({
         id: host.nextMonsterId(),
@@ -559,6 +636,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
         difficulty,
         stageTier: script.stageTier,
         gemExpMult: script.gemExpMult,
+        script,
         elite: false,
         speedMult: HORDE_SPEED_MULT,
       });
@@ -592,7 +670,8 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       if (isElite) {
         state.nextEliteAtSec += DEFAULT_ELITE_INTERVAL_SEC / eventsMult;
       }
-      const pt = pickSpawnPoint(host.playerX, host.playerY, host.bounds, 420, 620, rng);
+      const pt = pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 420, 620, rng);
+      if (state.pyramidSpawnable && !state.pyramidSpawnable(pt.x, pt.y)) continue;
       const mob = createRuntimeMonster({
         id: host.nextMonsterId(),
         defId,
@@ -602,6 +681,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
         difficulty,
         stageTier: script.stageTier,
         gemExpMult: script.gemExpMult,
+        script,
         elite: isElite,
       });
       if (mob) host.addMonster(mob);

@@ -12,6 +12,7 @@ import type { MonsterDef } from './monster';
 /** 頭目召喚／分裂技能定義（對應 main `K(name, cd, range, Vt(minionId, count))`） */
 export interface MonsterSummonSpec {
   readonly bossId: string;
+  readonly fieldStageId?: string;
   /** 原作西班牙文技能名 key */
   readonly skillNameKey: string;
   readonly minionId: string;
@@ -60,7 +61,7 @@ export const FUSE_TOUCH_MARGIN = 26;
 /** 自爆對玩家命中額外容差（main `blowUp`: `s + 10`） */
 export const FUSE_HIT_MARGIN = 10;
 
-/** 全部 23 項頭目召喚／分裂定義（含 Mastering 的 Porings 分裂，來自 main `Ec` @385739–395052） */
+/** 頭目召喚／分裂定義，來自原作 `main` 的 `Ec`。 */
 export const MONSTER_SUMMON_SPECS: readonly MonsterSummonSpec[] = [
   { bossId: 'mastering', skillNameKey: '¡Me parto en Porings!', minionId: 'poring', count: 8, cooldownSec: 20, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'toad', skillNameKey: '¡Ranas!', minionId: 'roda_frog', count: 4, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
@@ -85,6 +86,8 @@ export const MONSTER_SUMMON_SPECS: readonly MonsterSummonSpec[] = [
   { bossId: 'kobold_leader', skillNameKey: '¡A mí, kobolds!', minionId: 'kobold', count: 4, cooldownSec: 20, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'goblin_leader', skillNameKey: '¡A mí, goblins!', minionId: 'goblin_1', count: 4, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'goblin_king', skillNameKey: '¡A mí, arqueros!', minionId: 'goblin_archer', count: 4, cooldownSec: 20, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
+  // 原作 main @402105。金字塔的替換規則在召喚時依關卡套用。
+  { bossId: 'osiris', fieldStageId: 'pyramid', skillNameKey: '¡Levantaos, momias!', minionId: 'zombie', count: 4, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
 ];
 
 /** 卵類怪物孵化表（soul_linker @2386721） */

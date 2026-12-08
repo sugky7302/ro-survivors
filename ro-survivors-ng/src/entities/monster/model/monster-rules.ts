@@ -1,8 +1,11 @@
 import { EXPANDED_MONSTERS, EXPANDED_MONSTER_ATTRIBUTES } from './data/expanded-monsters.data';
 import { MONSTER_ATTRIBUTES } from './data/monster-attributes.data';
 import { MONSTERS } from './data/monsters.data';
+import { PYRAMID_MONSTERS } from './data/pyramid-monsters.data';
 import type { MonsterDef, MonsterTier } from './monster';
 import type { MonsterAttributes } from './monster-attributes';
+
+const nativeMonsters = [...MONSTERS, ...PYRAMID_MONSTERS];
 
 /**
  * 精英怪的倍率。
@@ -14,7 +17,7 @@ export const ELITE_MULTIPLIERS = { hp: 6, damage: 1.5 } as const;
 
 /** 依 id 查詢怪物。 */
 export function getMonster(id: string): MonsterDef | undefined {
-  return MONSTERS.find((monster) => monster.id === id)
+  return nativeMonsters.find((monster) => monster.id === id)
     ?? EXPANDED_MONSTERS.find((monster) => monster.id === id);
 }
 
@@ -57,7 +60,7 @@ export function isMini(monster: MonsterDef): boolean {
 
 /** 依階級篩選怪物。 */
 export function monstersByTier(tier: MonsterTier): readonly MonsterDef[] {
-  return MONSTERS.filter((monster) => monster.tier === tier);
+  return nativeMonsters.filter((monster) => monster.tier === tier);
 }
 
 /**

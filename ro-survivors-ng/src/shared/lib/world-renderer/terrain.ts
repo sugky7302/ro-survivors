@@ -16,7 +16,14 @@ export interface TerrainThemeEntry {
   readonly cells: string;
 }
 
+export interface TerrainFirePoint {
+  readonly x: number;
+  readonly y: number;
+  readonly h: number;
+}
+
 export interface TerrainMetadata {
+  name?: string;
   width: number;
   height: number;
   zoom: number;
@@ -29,6 +36,7 @@ export interface TerrainMetadata {
   minimap: string;
   collision?: TerrainCollision;
   altitude?: { file: string; w: number; h: number };
+  fires?: readonly TerrainFirePoint[];
   models?: string;
   texturedWalls?: boolean;
   clipWaterToTerrain?: boolean;
@@ -178,6 +186,10 @@ export class TerrainRenderer {
 
   get minimap(): HTMLCanvasElement | null {
     return this.minimapCanvas;
+  }
+
+  get firePoints(): readonly TerrainFirePoint[] {
+    return this.metadata?.fires ?? [];
   }
 
   get currentThemeId(): string | null {
@@ -472,7 +484,8 @@ export class TerrainRenderer {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(decoded.positions, 3));
     geometry.setIndex(decoded.indices);
-    const floorMaterial = this.metadata?.texturedWalls ? this.floorMaterial : null;
+    const textured = this.metadata?.texturedWalls || this.metadata?.name === 'pyramid';
+    const floorMaterial = textured ? this.floorMaterial : null;
     if (floorMaterial) {
       geometry.setAttribute('uv', new THREE.Float32BufferAttribute(decoded.uvs, 2));
     } else {

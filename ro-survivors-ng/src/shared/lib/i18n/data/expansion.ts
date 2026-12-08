@@ -39,10 +39,13 @@ export const expansionTranslations: Readonly<Record<string, ExpansionLocaleEntry
   Verit: { en: 'Verit', 'zh-TW': '木乃伊犬', 'pt-BR': 'Verit', ja: 'ベリット' },
   Mummy: { en: 'Mummy', 'zh-TW': '木乃伊', 'pt-BR': 'Múmia', ja: 'マミー' },
   Matyr: { en: 'Matyr', 'zh-TW': '黑狐', 'pt-BR': 'Matyr', ja: 'マーター' },
-  Isis: { en: 'Isis', 'zh-TW': '伊希斯', 'pt-BR': 'Isis', ja: 'イシス' },
+  // 原作 standalone-pyramid.js 的 PYRAMID_NAMES_ZH。
+  Isis: { en: 'Isis', 'zh-TW': '蛇女', 'pt-BR': 'Isis', ja: 'イシス' },
+  Mimic: { en: 'Mimic', 'zh-TW': '寶箱怪', 'pt-BR': 'Mimic', ja: 'ミミック' },
+  '¡Levantaos, momias!': { en: 'Rise, mummies!', 'zh-TW': '起來吧，木乃伊！', 'pt-BR': 'Levantem-se, múmias!', ja: '立ち上がれ、ミイラたち！' },
   Minorous: { en: 'Minorous', 'zh-TW': '牛頭人', 'pt-BR': 'Minorous', ja: 'ミノタウロス' },
   Sidewinder: { en: 'Sidewinder', 'zh-TW': '黑蛇', 'pt-BR': 'Jibóia', ja: 'サイドワインダー' },
-  'Ancient Mummy': { en: 'Ancient Mummy', 'zh-TW': '狂暴木乃伊', 'pt-BR': 'Múmia Anciã', ja: 'エンシェントマミー' },
+  'Ancient Mummy': { en: 'Ancient Mummy', 'zh-TW': '邪惡木乃伊', 'pt-BR': 'Múmia Anciã', ja: 'エンシェントマミー' },
   'Ampliado': {
     en: 'Expanded',
     'zh-TW': '擴充',

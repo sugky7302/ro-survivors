@@ -535,6 +535,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const canvas = this.canvasRef.nativeElement;
       const size = map ? { width: map.width * CELL_SIZE, height: map.height * CELL_SIZE } : undefined;
       const scene = new BattleScene(canvas, manifest, mapId, size);
+      scene.playNativeMonsterSound = (sound) => {
+        const url = resolveManifestSoundUrl(manifest, sound);
+        if (url) void this.battleSfx.playSfx(url, { volume: 0.3, limit: 3 }).catch(() => undefined);
+      };
       if (stageId === 'prt_castle') scene.prepareCastleEliteFight();
       bindBattleSceneTranslator(scene, this.translate);
       this.scene = scene;
