@@ -31,7 +31,7 @@ describe('升級卡：被動技能也要有「目前值」說明行（使用者 
     // damageMult 0.08 × 已累積 1 份 = 目前 +8%，這次再 +8% × 稀有度倍率。
     expect(mastery?.lines?.[0].part.aspect).toBe('dmg');
     expect(mastery?.lines?.[0].current).toBeCloseTo(0.08, 4);
-    expect(mastery?.lines?.[0].part.amount).toBeCloseTo(0.08 * (mastery?.amount ?? 1), 4);
+    expect(mastery?.lines?.[0].part.amount).toBe(mastery?.passiveBonuses?.['damageMult']);
 
     const recovery = choices.find((c) => c.targetId === 'sp_recovery');
     expect(recovery?.lines?.[0].part.aspect).toBe('cd');

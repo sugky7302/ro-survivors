@@ -143,7 +143,7 @@ it('怎麼玩章顯示操作表、開局提示與升級數值', async () => {
   expect(wiki.text('.wk-table tbody tr:first-child')).toContain('觸控搖桿');
   expect(wiki.text('.wk-table tbody tr:first-child td:nth-child(2)')).toBe('WASD · 方向鍵 · 點擊');
   expect(wiki.text('.wk-tip.good')).toContain('30 秒');
-  expect([...wiki.page.querySelectorAll('.wk-run-levels b')].map((cell) => cell.textContent)).toEqual(['+3%', '+0.5%', '30%', '3']);
+  expect([...wiki.page.querySelectorAll('.wk-run-levels b')].map((cell) => cell.textContent)).toEqual(['+3%', '每 2 級 +1%', '30%', '3']);
   expect(wiki.page.textContent).not.toContain('並認識其他玩家');
 });
 

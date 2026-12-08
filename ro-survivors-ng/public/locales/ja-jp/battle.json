@@ -1,4 +1,7 @@
 {
+  "loot": {
+    "refineMultiplier": "精錬 +{n}：{m}"
+  },
   "chest": {
     "insufficientZeny": "宝箱を開けるには{have}/{cost} Zenyが必要です"
   },

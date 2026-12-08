@@ -29,10 +29,10 @@ describe('upgrade-text 西班牙文說明行（移植 soul_linker FU/zd/pP）', 
     expect(out).toBe('+15% → +20% 傷害');
   });
 
-  it('es 保留小數逗號', async () => {
+  it('es 顯示整數百分點', async () => {
     const es = await loadTranslator('es');
     const out = FU({ aspect: 'dmg', amount: 0.005 }, () => [0.15, 0], 'projSpeed', '', (t) => es(t));
-    expect(out).toBe('+15% → +15,5% de daño');
+    expect(out).toBe('+15% → +16% de daño');
   });
 
   it('zh-TW 翻譯結果不含西班牙文', async () => {

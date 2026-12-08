@@ -56,7 +56,8 @@ export function skillTooltipDescription(skillId: string): string {
 
 /** 技能提示在 HUD 更新時會重用各語系的數字格式。 */
 const statFormatters = new Map<Locale, {
-  readonly number: Intl.NumberFormat;
+  readonly integer: Intl.NumberFormat;
+  readonly seconds: Intl.NumberFormat;
   readonly percent: Intl.NumberFormat;
   readonly signedPercent: Intl.NumberFormat;
 }>();
@@ -70,30 +71,31 @@ export function formatSkillTooltipStats(
   if (!formatters) {
     const languageTag = formatLocale(locale, 'interface');
     formatters = {
-      number: new Intl.NumberFormat(languageTag, { maximumFractionDigits: 2 }),
-      percent: new Intl.NumberFormat(languageTag, { style: 'percent', maximumFractionDigits: 1 }),
+      integer: new Intl.NumberFormat(languageTag, { maximumFractionDigits: 0 }),
+      seconds: new Intl.NumberFormat(languageTag, { maximumFractionDigits: 2 }),
+      percent: new Intl.NumberFormat(languageTag, { style: 'percent', maximumFractionDigits: 0 }),
       signedPercent: new Intl.NumberFormat(languageTag, {
-        style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero',
+        style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero',
       }),
     };
     statFormatters.set(locale, formatters);
   }
-  const { number, percent, signedPercent } = formatters;
+  const { integer, seconds, percent, signedPercent } = formatters;
   return stats.map(({ labelKey: label, ...stat }) => {
     if ('textKey' in stat) return { label, value: translate(stat.textKey) };
 
-    const value = stat.format === 'seconds' ? number.format(stat.value) + ' s'
+    const value = stat.format === 'seconds' ? seconds.format(stat.value) + ' s'
       : stat.format === 'percent' ? percent.format(stat.value)
       : stat.format === 'modifier' ? signedPercent.format(stat.value)
-      : number.format(stat.value);
+      : integer.format(stat.value);
     const bonus = stat.bonus ?? 0;
     if (stat.capped) return { label, value: translate('skill.tooltip.cappedValue', { value }) };
     if (stat.radiusMeters !== undefined) {
-      return { label, value: value + ' · ' + number.format(stat.radiusMeters) + ' m' };
+      return { label, value: value + ' · ' + integer.format(stat.radiusMeters) + ' m' };
     }
     if (Math.abs(bonus) < 0.005) return { label, value };
     const signed = stat.format === 'seconds' ? signedPercent.format(bonus)
-      : (bonus > 0 ? '+' : '') + number.format(bonus);
+      : (bonus > 0 ? '+' : '') + integer.format(bonus);
     return { label, value: translate('skill.tooltip.totalWithBonus', { total: value, bonus: signed }) };
   });
 }

@@ -96,7 +96,7 @@ import { BattleScene, loadBattlePaperdollAppearance } from '../lib/battle-scene'
 import { nextBattleSpeed, readCompactDrops, runBattleSteps, writeCompactDrops, type BattleShortcutToggle } from '../model/battle-shortcuts';
 import { BattleShortcutsComponent } from './battle-shortcuts.component';
 import { DemoBarComponent } from './demo-bar.component';
-import { LevelUpPickerComponent, formatUpgradeLines, type PickerView } from '@widgets/level-up-picker';
+import { LevelUpPickerComponent, type PickerView } from '@widgets/level-up-picker';
 import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
 import {
   DropRevealComponent,
@@ -106,7 +106,7 @@ import {
 import { DpsMeterComponent, buildDpsViewFromEntries, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
-import { FU, zd } from '../model/upgrade-text';
+import { zd } from '../model/upgrade-text';
 import {
   BattlePhase,
   PASSIVE_SKILL_SPECS,
@@ -1426,10 +1426,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const info = this.simulator?.getSkillTooltipStats(id);
     if (!info) return [];
     const locale = formatLocale(this.translate.locale(), 'interface');
-    const format = (n: number, digits = 2) => n.toLocaleString(locale, { maximumFractionDigits: digits });
-    const percent = (value: number) => format(value * 100, 1) + '%';
+    const format = (n: number, digits = 0) => n.toLocaleString(locale, { maximumFractionDigits: digits });
+    const percent = (value: number) => format(value * 100) + '%';
     const signedPct = (value: number) => (value >= 0 ? '+' : '−') + percent(Math.abs(value));
-    const seconds = (value: number) => format(value) + ' s';
+    const seconds = (value: number) => format(value, 2) + ' s';
     const rows: SkillTooltipRow[] = [];
     if (info.damagePerHit > 0) rows.push({ label: 'Daño por golpe', value: '~' + format(info.damagePerHit, 0) });
     rows.push({ label: 'Daño total', value: signedPct(info.damageBonus) });
@@ -1637,21 +1637,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         badgeKey: choice.badgeKey,
         freshKey: choice.freshKey,
         subKey: choice.subKey,
-        // 使用者 2026-12-08：說明改為「+增加量」＋灰色「（目前 +N）」。先用原作 FU 產生
-        // 「舊 → 新」字串（含遞減與單位），再拆成兩行。
-        lines: choice.lines?.flatMap((line) => {
+        // 第一行直接使用擲出的加成。第二行只格式化目前值。
+        lines: choice.lines?.flatMap(({ part, current, base }) => {
           const speedUnit = getActiveSkillSpec(choice.targetId)?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed';
-          const text = FU(line.part, () => [line.current, line.base], speedUnit, '', translateFn,
-            getSkillCountUnit(choice.targetId));
-          // 升級卡一定要顯示「（目前 …）」，即使該屬性目前是 0（使用者 2026-12-08）。
-          const formatted = formatUpgradeLines(
-            text,
-            line.base + line.current,
-            (key, args) => this.translate.translate(key, args),
-            this.decimalSeparator(),
-            true,
-          );
-          return formatted.currentText ? [formatted.delta, formatted.currentText] : [formatted.delta];
+          const countUnit = getSkillCountUnit(choice.targetId);
+          const delta = zd(part, speedUnit, '', translateFn, countUnit);
+          if (part.aspect === 'effect') return [delta];
+          const value = zd({ ...part, amount: base + current }, speedUnit, '', translateFn, countUnit);
+          return [delta, this.translate.translate('Ahora {v}', { v: value })];
         }),
         rarity: choice.rarity,
         focused: choice.focused,
@@ -1726,12 +1719,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!icon || !manifest) return icon;
     if (/^\d+$/.test(icon)) return resolveManifestItemIconUrl(manifest, icon) ?? icon;
     return resolveManifestIconUrl(manifest, icon) ?? icon;
-  }
-
-  /** 非西語／葡語語系用「.」當小數點（原作字串是以逗號產生）。 */
-  private decimalSeparator(): string {
-    const locale = this.translate.locale();
-    return locale === 'es' || locale === 'pt-BR' ? ',' : '.';
   }
 
   /** 將玩家選擇交給模擬器。塔內的手動選擇另保留供重播。 */

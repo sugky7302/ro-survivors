@@ -121,8 +121,12 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   protected readonly gainArgs = computed(() => {
     const level = this.picker().level;
     if (!this.isLevelPicker() || level === undefined) return null;
-    const number = new Intl.NumberFormat(formatLocale(this.i18n.locale(), 'interface'), { maximumFractionDigits: 1 });
-    return { n: level, d: number.format(RUN_LEVEL_DAMAGE_PER_LEVEL * 100), h: number.format(RUN_LEVEL_HP_PER_LEVEL * 100) };
+    const number = new Intl.NumberFormat(formatLocale(this.i18n.locale(), 'interface'), { maximumFractionDigits: 0 });
+    const levels = Math.ceil(1 / (RUN_LEVEL_HP_PER_LEVEL * 100));
+    return {
+      n: level, d: number.format(RUN_LEVEL_DAMAGE_PER_LEVEL * 100),
+      h: number.format(RUN_LEVEL_HP_PER_LEVEL * 100 * levels), levels: number.format(levels),
+    };
   });
 
   protected readonly skillBar = computed(() => {
@@ -252,7 +256,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       title,
       quality,
       icon: this.iconUrl(choice.icon),
-      lines: deityEffectTexts(skillId, deityRank).map((key) => this.i18n.translate(key)),
+      lines: deityEffectTexts(skillId, deityRank, (key) => this.i18n.translate(key)),
       stacks: deityRank,
     }, (key, args) => this.i18n.translate(key, args)) : this.picker().isTower ? {
       title, quality,

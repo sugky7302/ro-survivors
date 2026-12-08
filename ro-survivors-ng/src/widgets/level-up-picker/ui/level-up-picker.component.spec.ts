@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS } from '@entities/character';
+import { RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_SKILL_SLOTS } from '@entities/character';
 import { TranslateService } from '@shared/lib/i18n';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import type { PickerView } from '../model/picker-view';
 import { LevelUpPickerComponent } from './level-up-picker.component';
+
+useLocaleFixtures();
 
 function picker(): PickerView {
   return {
@@ -43,7 +46,7 @@ function chestPicker(): PickerView {
     },
     choices: [
       { id: 'run_item:p_dmg:0', titleKey: 'Poción de daño', descriptionKey: 'potion', descriptionArgs: { value: 0.18 }, icon: '657', rarity: 0 },
-      { id: 'run_item:b_reach:3', titleKey: 'Bendición de alcance', descriptionKey: 'blessing', descriptionArgs: { value: 0.175 }, icon: '686', rarity: 3 },
+      { id: 'run_item:b_reach:3', titleKey: 'Bendición de alcance', descriptionKey: 'blessing', descriptionArgs: { value: 0.18 }, icon: '686', rarity: 3 },
       { id: 'run_item:d_vit:0', titleKey: 'Plato de VIT', descriptionKey: 'dish', descriptionArgs: { value: 1 }, icon: '12207', rarity: 0 },
     ],
   };
@@ -56,7 +59,9 @@ function chestPicker(): PickerView {
  */
 async function openPicker(view: PickerView = picker(), settle = true) {
   await TestBed.configureTestingModule({ imports: [LevelUpPickerComponent] }).compileComponents();
-  await TestBed.inject(TranslateService).setLocale('zh-TW');
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('zh-TW');
+  await i18n.preloadDomains(['skill']);
   // 出現動畫以 setTimeout 計時，用假計時器讓測試能精確停在動畫期間或直接跳過。
   vi.useFakeTimers();
   const fixture = TestBed.createComponent(LevelUpPickerComponent);
@@ -89,8 +94,7 @@ describe('LevelUpPickerComponent', () => {
     expect(getComputedStyle(dialog, '::before').backgroundImage).toContain('radial-gradient');
     expect(textOf('#pk-title')).toBe('升級！');
     const damage = RUN_LEVEL_DAMAGE_PER_LEVEL * 100;
-    const hp = RUN_LEVEL_HP_PER_LEVEL * 100;
-    expect(textOf('#pk-gain')).toBe(`▲ Lv 2：+${damage}% 傷害 · +${hp}% HP`);
+    expect(textOf('#pk-gain')).toBe(`▲ Lv 2：+${damage}% 傷害 · 每 2 級 +1% HP`);
     expect(textOf('#pk-sub')).toBe('選擇技能');
   });
 
@@ -376,7 +380,7 @@ describe('LevelUpPickerComponent', () => {
       .toEqual(['assets/runitems/p_dmg.png', 'assets/runitems/b_reach.png', 'assets/items/12207.png']);
     expect(textOf('.pk-name')).toBe('傷害藥水');
     expect(textOf('.pk-lines')).toBe('+18% 傷害');
-    expect(textOf('.pk-slot:nth-child(2) .pk-lines')).toBe('+17.5% 近戰攻擊範圍');
+    expect(textOf('.pk-slot:nth-child(2) .pk-lines')).toBe('+18% 近戰攻擊範圍');
     expect(textOf('.pk-slot:nth-child(3) .pk-lines')).toBe('+1 VIT');
     expect(cards.map((card) => card.querySelector('.pk-ribbon')?.textContent)).toEqual(['新！', '新！', '新！']);
   });

@@ -1,3 +1,5 @@
+import type { Translator } from '@shared/lib/i18n';
+
 // soul_linker-JI7_ZzFw.js 的 dM／deityTexts，依原作滑桿的 1 至 10 階擷取西文顯示資料。
 
 const EFFECT_TEXT: readonly (string | readonly string[])[] = [
@@ -227,10 +229,21 @@ const EFFECTS_BY_SKILL: Readonly<Record<string, readonly number[]>> = {
 
 export const DEITY_WIKI_MAX_RANK = 10;
 
-export function deityEffectTexts(skillId: string, rank: number): readonly string[] {
+/**
+ * 取得技能神祇效果。若提供翻譯函式，在翻譯後將非秒數的效果值改為整數。
+ */
+export function deityEffectTexts(skillId: string, rank: number, translate?: Translator): readonly string[] {
   const index = Math.min(DEITY_WIKI_MAX_RANK, Math.max(1, Math.trunc(rank))) - 1;
   return (EFFECTS_BY_SKILL[skillId] ?? []).map((effect) => {
-    const text = EFFECT_TEXT[effect];
-    return typeof text === 'string' ? text : text[index];
+    const source = EFFECT_TEXT[effect];
+    const text = typeof source === 'string' ? source : source[index];
+    if (!translate) return text;
+    return translate(text).replace(/(\d+[.,]\d+)(\s*(?:%|s\b|seconds?\b|segundos?\b|秒|veces\b|times\b|vezes\b|倍))?/gi, (match, digits: string, unit?: string) => {
+      const value = Number(digits.replace(',', '.'));
+      if (unit && /veces|times|vezes|倍/i.test(unit)) return String(Math.round(value * 100)) + '%';
+      if (unit && !unit.includes('%')) return match;
+      const display = unit?.includes('%') && value > 0 && Math.round(value) === 0 ? '<1' : String(Math.round(value));
+      return display + (unit ?? '');
+    });
   });
 }

@@ -593,7 +593,7 @@ export class InvTabComponent {
     const parts: string[] = [];
     if (s.atk > 0) parts.push(`ATK ${s.atk}`);
     if (s.matk > 0) parts.push(`MATK ${s.matk}`);
-    if (s.def > 0) parts.push(`DEF ${s.def}`);
+    if (s.def > 0) parts.push(`DEF ${Math.round(s.def)}`);
     return parts.join(' · ') || '—';
   }
 

@@ -193,7 +193,10 @@ export function rollDroppedGearInstance(params: {
       const stat = pool[Math.floor(params.rng() * pool.length)] ?? 'maxHp';
       const secondary = SECONDARY_AFFIXES[stat];
       const base = secondary?.base ?? 0.05;
-      affixes.push({ stat, value: Number((base * tierMult).toFixed(3)) });
+      const flat = stat === 'hp' || stat === 'armor';
+      const scale = flat ? 1 : 100;
+      const value = Math.max(1, Math.round(base * tierMult * scale + 1e-9)) / scale;
+      affixes.push({ stat, value });
     }
   }
 

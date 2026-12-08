@@ -1,4 +1,5 @@
 import { chestItemsByGroup } from './chest-item-descriptions';
+import { sumRunItemPoints } from './run-item-bonuses';
 import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from './data/expanded-run-items.data';
 import { resolveRunItemIconUrl } from '@shared/lib/assets';
 
@@ -74,22 +75,22 @@ export function chestCardCopy(
   const isExpanded = Boolean(EXPANDED_RUN_ITEM_SPECS[item.id]);
   const unitScale = !isExpanded && (item.slot === 'dish' || unitItems.has(item.id)) ? 1 : 100;
   const scales = item.scales ?? artifactScales[item.id];
-  const priorTotal = previous.reduce((sum, roll) => sum + roll, 0);
+  const rolls = value === undefined ? previous : [...previous, value];
   return {
     slot: item.slot,
     typeKey: categories[item.slot],
     lines: item.min.map((template, index) => {
-      if (value === undefined) return '';
+      if (rolls.length === 0) return '';
       const explicitScale = scales?.[index];
       if (explicitScale === null) {
         return translate(template);
       }
       const scale = explicitScale ?? unitScale;
-      const format = (total: number) => translate(template.replace(number,
-        String(Math.round(total * scale * 100) / 100).replace('.', ',')));
-      const next = format(priorTotal + value);
-      if (!previous.length) return next;
-      const before = format(priorTotal).match(effectNumber)?.[0];
+      const format = (values: readonly number[]) => translate(template.replace(number,
+        String(sumRunItemPoints(values, scale))));
+      const next = format(rolls);
+      if (value === undefined || !previous.length) return next;
+      const before = format(previous).match(effectNumber)?.[0];
       return before ? next.replace(effectNumber, (after) => before === after ? after : before + ' → ' + after) : next;
     }).filter(Boolean),
   };

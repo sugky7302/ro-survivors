@@ -190,7 +190,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
                 <h4 class="box-title">{{ 'En cada nivel de partida' | translate }}</h4>
                 <ul class="wk-chips wk-run-levels">
                   <li class="wk-chip"><small>{{ 'Daño' | translate }}</small><b>+{{ runLevelDamagePct }}</b></li>
-                  <li class="wk-chip"><small>{{ 'Vida máxima' | translate }}</small><b>+{{ runLevelHpPct }}</b></li>
+                  <li class="wk-chip"><small>{{ 'Vida máxima' | translate }}</small><b>{{ 'global.gainPerLevels' | translate: runLevelHpGain }}</b></li>
                   <li class="wk-chip"><small>{{ 'Curación al subir' | translate }}</small><b>{{ runLevelHealPct }}</b></li>
                   <li class="wk-chip"><small>{{ 'Cartas a elegir' | translate }}</small><b>{{ runLevelCards }}</b></li>
                 </ul>
@@ -697,7 +697,11 @@ export class WikiDialogComponent {
 
   /** 每個本局等級（原作 main `En cada nivel de partida` 區塊，數值來自 entities/character 常數）。 */
   readonly runLevelDamagePct = `${Math.round(RUN_LEVEL_DAMAGE_PER_LEVEL * 100)}%`;
-  readonly runLevelHpPct = `${Math.round(RUN_LEVEL_HP_PER_LEVEL * 1000) / 10}%`;
+  /** 局內生命成長顯示每兩級的整數百分點。 */
+  readonly runLevelHpGain = {
+    h: Math.round(RUN_LEVEL_HP_PER_LEVEL * 200),
+    levels: 2,
+  };
   readonly runLevelHealPct = `${Math.round(BASE_LEVEL_UP_HEAL_PCT * 100)}%`;
   readonly runLevelCards = RUN_LEVEL_CARD_CHOICES;
 

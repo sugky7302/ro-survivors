@@ -240,8 +240,8 @@ export function buildRunItemHudView(
         icon: chestItemIcon(entry.item, icon),
         quality: rarity.index,
         lines: isSkillDeity
-          ? deityEffectTexts(entry.item, entry.vals.length).map((key) => t(key))
-          : chestCardCopy(entry.item, entry.vals.reduce((sum, value) => sum + value, 0), [], t)?.lines ?? [],
+          ? deityEffectTexts(entry.item, entry.vals.length, t)
+          : chestCardCopy(entry.item, undefined, entry.vals, t)?.lines ?? [],
         stacks: entry.vals.length,
         cooldown: cooldown && { currentMs: cooldown.cooldownMs, totalMs: cooldown.maxCooldownMs },
       }, t);
@@ -374,10 +374,10 @@ function formatAffixDetail(
   }
   const statKey = AFFIX_LABEL_KEYS[affix.stat] ?? affix.stat;
   if (AFFIX_PERCENT_STATS.has(affix.stat)) {
-    const pct = Math.round(affix.value * 1000) / 10;
+    const pct = Math.round(affix.value * 100);
     return { key: '+{v}% {stat}', args: { v: pct, stat: translate(statKey) } };
   }
-  const val = Math.round(affix.value * 10) / 10;
+  const val = Math.round(affix.value);
   return { key: '+{v} {stat}', args: { v: val, stat: translate(statKey) } };
 }
 
@@ -490,7 +490,8 @@ function buildGearLootDetails(
     def?.rare ? `★ ${translate('raro')}` : '',
   ].filter(Boolean).join(' · ');
   const base = computeRefinedBaseStats(gear);
-  const number = new Intl.NumberFormat(formatLocale(locale, 'interface'), { maximumFractionDigits: 2 });
+  const number = new Intl.NumberFormat(formatLocale(locale, 'interface'), { maximumFractionDigits: 0 });
+  const percent = new Intl.NumberFormat(formatLocale(locale, 'interface'), { style: 'percent', maximumFractionDigits: 0 });
   const stats = [
     base.atk ? `+${number.format(base.atk)} ATK` : '',
     base.matk ? `+${number.format(base.matk)} MATK` : '',
@@ -506,7 +507,7 @@ function buildGearLootDetails(
   const empty = sockets.length - cards.length;
   const details = [
     stats,
-    refine > 0 ? translate('Refinado +{n}: ×{m}', { n: refine, m: number.format(getRefineMultiplier(refine)) }) : '',
+    refine > 0 ? translate('battle.loot.refineMultiplier', { n: refine, m: percent.format(getRefineMultiplier(refine)) }) : '',
     ...buildGearAffixLines(gear, translate, (id) => getActiveSkillSpec(id)?.name ?? id)
       .map(({ text, starred }) => starred ? `★ ${text}` : text),
     cards.length ? `${translate('Cartas')} · ${cards.join(', ')}` : '',
@@ -575,7 +576,7 @@ export function buildSummaryLootItems(
     const value = getJewelValue(parsed);
     const flat = parsed.color === JewelColor.Emerald || parsed.what === 'hp' || parsed.what === 'regen';
     const number = new Intl.NumberFormat(formatLocale(locale, 'interface'), {
-      style: flat ? 'decimal' : 'percent', maximumFractionDigits: 1, signDisplay: 'always',
+      style: flat ? 'decimal' : 'percent', maximumFractionDigits: 0, signDisplay: 'always',
     });
     items.push({
       icon: manifest ? (resolveManifestIconUrl(manifest, meta.icon) ?? '') : '',

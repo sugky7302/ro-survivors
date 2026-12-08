@@ -14,7 +14,8 @@
  * - `function zd(t,e,a="projSpeed",o=""){return t.parts?JP(t.parts).map(s=>zd(s,e,a,o)).join(" + "):t.aspect==="effect"?t.text??_a("Efecto más fuerte"):...}`
  * - `function FU(t,e,a,o="projSpeed",s=""){...const[n,r]=e(t.aspect),i=r+Xb(t.aspect,n),l=zd({...t,amount:r+Xb(t.aspect,n+t.amount)},a,o,s),d=zd({...t,amount:i},a,o,s).match(Pw)?.[0];return d?l.replace(Pw,u=>`${d} → ${u}`):l}`
  *
- * 產出的都是西班牙文原文；widget 以 `translate` 管線（原作 `ga`）做數字範本查詢替換。
+ * 卡片與強化歷史顯示整數。原作 `FU` 仍提供含遞減的前後對照。
+ * `translate` 管線（原作 `ga`）依西班牙文數字樣板查詢介面語系。
  */
 
 import type { SkillCountUnit } from '@entities/skill';
@@ -28,14 +29,14 @@ const DIMINISHING_RANGES: Readonly<Record<string, readonly [number, number]>> = 
 
 const NUMBER_PATTERN = /[+\-−]?\d+(?:[.,]\d+)?%?/;
 
-/** 百分比格式（小數逗號），原作 `mn`。 */
+/** 將比例格式化為整數百分點。 */
 function mn(value: number): string {
-  return `${String(Math.round(value * 1e3) / 10).replace('.', ',')}%`;
+  return `${Math.round(value * 100)}%`;
 }
 
-/** 數字格式（小數逗號），原作 `su`。 */
+/** 將固定值格式化為整數。 */
 function su(value: number): string {
-  return String(Math.round(value * 10) / 10).replace('.', ',');
+  return String(Math.round(value));
 }
 
 /** 名詞單複數（原作 `nw`：以母音結尾或 shuriken 加 s，其餘加 es）。 */

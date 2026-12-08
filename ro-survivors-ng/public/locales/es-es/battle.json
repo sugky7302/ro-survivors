@@ -1,4 +1,7 @@
 {
+  "loot": {
+    "refineMultiplier": "Refinado +{n}: {m}"
+  },
   "chest": {
     "insufficientZeny": "Necesitas {have}/{cost} zeny para abrir el cofre"
   },

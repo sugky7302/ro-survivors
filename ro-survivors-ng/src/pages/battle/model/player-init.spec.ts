@@ -19,6 +19,9 @@ import {
   powerCurve,
 } from './battle-constants';
 import { computeBattleStats } from './player-init';
+import { rollPassiveBonuses } from './passive-upgrade';
+import { PASSIVE_SKILL_SPECS } from '@entities/skill';
+import { chestCardCopy } from '@entities/run-item';
 
 function makeTestCharacter(overrides: Partial<Character> = {}): Character {
   const base = createCharacter(
@@ -160,4 +163,28 @@ describe('player-init 屬性合成', () => {
     expect(res.stats.damageReduction).toBeLessThanOrEqual(MAX_DAMAGE_REDUCTION);
     expect(res.stats.flee).toBeLessThanOrEqual(MAX_FLEE_CHANCE);
   });
+});
+
+it('按各屬性套用被動卡的整數加成，舊倍率仍可計算', () => {
+  const character = makeTestCharacter({ stats: { ...initialStats(), vit: 0 } });
+  const input = { character, stash: makeEmptyStash(), runLevel: 1, runItems: {}, easyMode: true };
+  const base = computeBattleStats({ ...input, passives: {} }).stats;
+  const spec = PASSIVE_SKILL_SPECS['pushcart']!;
+  const bonuses = rollPassiveBonuses(spec.stats, 1.25);
+  const after = computeBattleStats({ ...input, passives: { pushcart: bonuses } }).stats;
+  const restored = computeBattleStats({ ...input, passives: { pushcart: 1.25 } }).stats;
+  expect(bonuses).toEqual({ damageMult: 0.06, maxHp: 19 });
+  expect(after.damageMult - base.damageMult).toBeCloseTo(0.06);
+  expect(after.maxHp - base.maxHp).toBe(19);
+  expect(restored.damageMult - base.damageMult).toBeCloseTo(0.0625);
+});
+
+it('神器逐次取整，卡片上的累積值等於套用的固定值', () => {
+  const input = { character: makeTestCharacter(), stash: makeEmptyStash(), runLevel: 1, passives: {}, easyMode: true };
+  const base = computeBattleStats({ ...input, runItems: {} }).stats;
+  const rolls = [10, 10, 10];
+  const after = computeBattleStats({ ...input, runItems: { g_bulwark: { vals: rolls, stacks: 3 } } }).stats;
+  const tooltip = chestCardCopy('g_bulwark', undefined, rolls, (key) => key);
+  expect(tooltip?.lines[0]).toMatch(/\+3\b/);
+  expect(after.armor - base.armor).toBe(3);
 });

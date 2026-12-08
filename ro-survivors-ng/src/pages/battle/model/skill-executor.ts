@@ -405,8 +405,11 @@ export function rollSkillUpgrade(
     spec.aspects.length > 0 ? spec.aspects : ['dmg', 'cd']
   ).filter((a): a is keyof BattleSkillModDelta => a in UPGRADE_ASPECT_SPECS);
 
+  const scaleFor = (aspect: keyof BattleSkillModDelta) => (
+    UPGRADE_ASPECT_SPECS[aspect].int || aspect === 'effect' ? 1 : 100
+  );
   const available = candidateAspects.filter(
-    (aspect) => getSkillAspectRemaining(slot, spec, aspect) > 1e-9,
+    (aspect) => getSkillAspectRemaining(slot, spec, aspect) * scaleFor(aspect) >= 1 - 1e-9,
   );
 
   if (available.length === 0) return null;
@@ -424,9 +427,10 @@ export function rollSkillUpgrade(
         : rule.base * rarityMult;
 
   const remaining = getSkillAspectRemaining(slot, spec, chosen);
-  const amount = Number(
-    (Number.isFinite(remaining) ? Math.min(rawAmount, remaining) : rawAmount).toFixed(4),
-  );
+  const scale = scaleFor(chosen);
+  const points = Math.round(rawAmount * scale + 1e-9);
+  const room = Math.floor(remaining * scale + 1e-9);
+  const amount = Math.min(points, room) / scale;
   if (amount <= 0) return null;
 
   return {

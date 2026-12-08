@@ -1,4 +1,7 @@
 {
+  "picker": {
+    "levelGains": "Lv {n}：ダメージ +{d}% · {levels} レベルごとに HP +{h}%"
+  },
   "abracadabra": {
     "name": "アブラカダブラ"
   },

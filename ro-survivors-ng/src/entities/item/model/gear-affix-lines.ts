@@ -1,7 +1,7 @@
 /**
  * 裝備詞綴明細共用規則（對齊原作 Ri / #cp-eq-current）。
  * 回傳「靜態詞條 → 稀有內建（★）→ 隨機詞綴」文字清單；數值照原作 VX 取精煉後的值，
- * 主要素質在乘倍率後取整（ic），百分比取一位小數（uo），其餘取兩位小數（sm）。
+ * 精煉後的固定值與百分點均取整數顯示。
  */
 
 import {
@@ -55,14 +55,14 @@ export interface GearAffixLine {
   readonly starred: boolean;
 }
 
-/** 原作 uo：數值為原始效果值，回傳百分比一位小數。 */
+/** 將效果值格式化為整數百分點。 */
 function fmtPercent(value: number): string {
-  return String(Math.round(value * 1000) / 10);
+  return String(Math.round(value * 100));
 }
 
-/** 原作 sm：一般數值取兩位小數。 */
+/** 將固定值格式化為整數。 */
 function fmtFlat(value: number): string {
-  return String(Math.round(value * 100) / 100);
+  return String(Math.round(value));
 }
 
 /** 原作 Ri()：靜態詞條 → 稀有內建詞條（★）→ 隨機詞綴，數值為精煉後的值。 */

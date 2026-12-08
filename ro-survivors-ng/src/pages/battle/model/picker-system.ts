@@ -10,6 +10,7 @@ import { RARITIES } from '@entities/item';
 import { getStartSkill, type JobId } from '@entities/job';
 
 import { RARITY_UPGRADE_MULTS } from './battle-constants';
+import { passiveBonuses, rollPassiveBonuses, type PassiveBonuses, type PassiveProgress } from './passive-upgrade';
 import {
   BattlePickerChoiceKind,
   type BattlePickerChoice,
@@ -36,7 +37,7 @@ export interface LevelPickerRollContext {
   readonly activeSkills: readonly RuntimeSkillSlot[];
   readonly passiveRanks: Readonly<Record<string, number>>;
   /** 各被動技能已累積的升級量（`this.passives`），供升級卡顯示「目前值」。 */
-  readonly passiveValues?: Readonly<Record<string, number>>;
+  readonly passiveValues?: Readonly<Record<string, PassiveProgress>>;
   readonly discovery: number;
   readonly easyMode: boolean;
   readonly banishedIds: ReadonlySet<string>;
@@ -57,23 +58,13 @@ const PASSIVE_STAT_ASPECT: Readonly<Record<string, string>> = {
 /**
  * 組出被動技能升級卡的說明行。
  *
- * 目前值＝每次升級量 × 已累積份數，這次增加量＝每次升級量 × 稀有度倍率；
- * 兩者都交給頁面層與技能卡相同的 `FU`＋兩行格式處理，因此被動卡也有「（目前 …）」。
- * 主屬性沒有對應文字面向時回傳 undefined，卡片只顯示標題（與原本行為相同）。
+ * 卡片使用已擲出的增加量與目前值。沒有對應文字面向時只顯示標題。
  */
-function passiveUpgradeLines(
-  passiveId: string,
-  stats: Readonly<Record<string, number>>,
-  rarityMult: number,
-  ctx: LevelPickerRollContext,
-): BattlePickerChoice['lines'] {
-  for (const [stat, perRank] of Object.entries(stats)) {
+function passiveUpgradeLines(bonuses: PassiveBonuses, current: PassiveBonuses): BattlePickerChoice['lines'] {
+  for (const [stat, amount] of Object.entries(bonuses)) {
     const aspect = PASSIVE_STAT_ASPECT[stat];
-    if (!aspect || !(perRank > 0)) continue;
-    const amount = Number((perRank * rarityMult).toFixed(4));
-    if (amount <= 0) continue;
-    const current = Number((perRank * (ctx.passiveValues?.[passiveId] ?? 0)).toFixed(4));
-    return [{ part: { aspect, amount }, current, base: 0 }];
+    if (!aspect || amount <= 0) continue;
+    return [{ part: { aspect, amount }, current: current[stat] ?? 0, base: 0 }];
   }
   return undefined;
 }
@@ -156,7 +147,7 @@ function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice
         titleKey: passiveSpec.name,
         descriptionKey: 'Pasiva',
         icon: passiveSpec.icon,
-        amount: 1,
+        passiveBonuses: rollPassiveBonuses(passiveSpec.stats, 1),
         focused: ctx.focusedIds.has(skillId),
         badgeKey: 'Habilidad',
         freshKey: '¡NUEVA!',
@@ -209,7 +200,9 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
     const rarity = rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
     const mult = RARITY_UPGRADE_MULTS[rarity] ?? 1;
 
-    const lines = passiveUpgradeLines(passiveId, spec.stats, mult, ctx);
+    const bonuses = rollPassiveBonuses(spec.stats, mult);
+    const current = passiveBonuses(spec.stats, ctx.passiveValues?.[passiveId]);
+    const lines = passiveUpgradeLines(bonuses, current);
     choices.push({
       id: `passive_up:${passiveId}:${rarity}`,
       kind: 'passive',
@@ -219,7 +212,7 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       descriptionKey: 'Nv {n}',
       descriptionArgs: { n: rank + 1 },
       icon: spec.icon,
-      amount: mult,
+      passiveBonuses: bonuses,
       focused: ctx.focusedIds.has(passiveId),
       badgeKey: RARITIES[rarity]?.name ?? 'Común',
       subKey: 'Nv {n}',
@@ -346,7 +339,8 @@ export function rollChestChoices(ctx: ChestPickerRollContext): BattlePickerChoic
     const rarity = rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
     const ratio = rarity / 4;
     const rawVal = chosen.range[0] + (chosen.range[1] - chosen.range[0]) * ratio;
-    const value = chosen.unit ? Math.max(1, Math.round(rawVal)) : Number(rawVal.toFixed(4));
+    const scale = chosen.unit ? 1 : 100;
+    const value = Math.max(1, Math.round(rawVal * scale + 1e-9)) / scale;
 
     picked.push({
       id: `run_item:${chosen.id}:${rarity}`,

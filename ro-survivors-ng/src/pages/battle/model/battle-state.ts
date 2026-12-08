@@ -588,6 +588,8 @@ export interface BattlePickerChoice {
   readonly aspect?: keyof BattleSkillModDelta;
   readonly amount?: number;
   readonly effect?: string;
+  /** 這張被動卡已擲出的各項屬性加成。 */
+  readonly passiveBonuses?: Readonly<Record<string, number>>;
   readonly focused?: boolean;
   /** 徽章 key（原作卡片欄位 `badge`，如「Habilidad」或稀有度名）。 */
   readonly badgeKey?: string;

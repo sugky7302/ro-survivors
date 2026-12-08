@@ -1,4 +1,7 @@
 {
+  "picker": {
+    "levelGains": "Lv {n}：+{d}% 傷害 · 每 {levels} 級 +{h}% HP"
+  },
   "abracadabra": {
     "name": "隨機技能"
   },

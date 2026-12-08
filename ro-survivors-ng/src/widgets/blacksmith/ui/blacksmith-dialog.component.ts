@@ -835,7 +835,7 @@ export class BlacksmithDialogComponent {
   }
 
   private fmtDef(value: number): string {
-    return Number.isInteger(value) ? String(value) : value.toFixed(1);
+    return String(Math.round(value));
   }
 
   /** 查找精煉礦石名稱。未知的礦石仍以 ID 顯示。 */

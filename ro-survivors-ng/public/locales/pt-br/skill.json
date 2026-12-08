@@ -1,4 +1,7 @@
 {
+  "picker": {
+    "levelGains": "Nv {n}: +{d}% de dano · +{h}% de vida a cada {levels} níveis"
+  },
   "abracadabra": {
     "name": "Abracadabra"
   },

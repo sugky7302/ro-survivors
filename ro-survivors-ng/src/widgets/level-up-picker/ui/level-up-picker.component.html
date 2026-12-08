@@ -14,7 +14,7 @@
     <header class="pk-head">
       <h2 id="pk-title">{{ titleKey() | translate }}</h2>
       @if (gainArgs(); as gain) {
-        <div id="pk-gain"><span aria-hidden="true">▲</span> {{ 'Nv {n}: +{d}% de daño · +{h}% de vida' | translate: gain }}</div>
+        <div id="pk-gain"><span aria-hidden="true">▲</span> {{ 'skill.picker.levelGains' | translate: gain }}</div>
       }
       @if (subtitleKey(); as subtitle) {
         <p id="pk-sub">{{ subtitle | translate: chestArgs() }}</p>

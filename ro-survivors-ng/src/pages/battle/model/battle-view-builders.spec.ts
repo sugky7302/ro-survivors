@@ -209,7 +209,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     expect(items[0]).toMatchObject({ icon: 'assets/items/1104.png', title: '+3 Falchion', quality: 2 });
     expect(items[0]?.subtitle).toContain('[Arma]');
     expect(items[0]?.details).toEqual(expect.arrayContaining([
-      expect.stringContaining('ATK'), expect.stringContaining('Refinado +3'),
+      expect.stringContaining('ATK'), expect.stringContaining('battle.loot.refineMultiplier'),
       '[Cartas] · Poring Card', '[1 huecos para cartas libres]',
     ]));
     expect(items[1]?.icon).toBe('assets/icons/jewel_g.png');

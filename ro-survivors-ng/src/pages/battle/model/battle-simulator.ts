@@ -201,6 +201,7 @@ import {
   rollChestChoices,
   rollLevelUpChoices,
 } from './picker-system';
+import { passiveBonuses, rollPassiveBonuses, type PassiveProgress } from './passive-upgrade';
 import {
   type BattleDerivedPower,
   type BattleLoadoutSummary,
@@ -424,7 +425,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   // 技能、被動、局內道具、臨時增益
   private skills: RuntimeSkillSlot[] = [];
   private skillSlots: string[] = [];
-  private passives: Record<string, number> = {};
+  private passives: Record<string, PassiveProgress> = {};
   private passiveRanks: Record<string, number> = {};
   /** 原作 `kp.slots`：以槽位 ID 為鍵的 Map，每格最多一件道具（`soul_linker-JI7_ZzFw.js` `@2590760`）。 */
   private runItemSlots = new Map<
@@ -1998,10 +1999,20 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     // 還原被動技能
     this.passives = {};
-    for (const pair of snap.passives) {
-      if (typeof pair[0] === 'string' && typeof pair[1] === 'number') {
-        this.passives[pair[0]] = pair[1];
+    for (const [id, value] of snap.passives) {
+      if (typeof id !== 'string') continue;
+      const spec = PASSIVE_SKILL_SPECS[id];
+      if (!spec) continue;
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        this.passives[id] = value;
+        continue;
       }
+      const record = snapshotRecord(value);
+      if (!record) continue;
+      this.passives[id] = Object.fromEntries(Object.keys(spec.stats).flatMap((stat) => {
+        const bonus = record[stat];
+        return typeof bonus === 'number' && Number.isFinite(bonus) ? [[stat, bonus]] : [];
+      }));
     }
     this.passiveRanks = {};
     for (const pair of snap.passiveRank) {
@@ -4929,9 +4940,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
         break;
       }
       case BattlePickerChoiceKind.Passive: {
-        if (isPassiveSkill(choice.targetId) && PASSIVE_SKILL_SPECS[choice.targetId]) {
-          const power = choice.amount ?? 1;
-          this.passives[choice.targetId] = (this.passives[choice.targetId] ?? 0) + power;
+        const spec = PASSIVE_SKILL_SPECS[choice.targetId];
+        if (isPassiveSkill(choice.targetId) && spec) {
+          const current = passiveBonuses(spec.stats, this.passives[choice.targetId]);
+          const bonuses = choice.passiveBonuses ?? rollPassiveBonuses(spec.stats, choice.amount ?? 1);
+          this.passives[choice.targetId] = Object.fromEntries(Object.keys(spec.stats).map((stat) => [
+            stat, (current[stat] ?? 0) + (bonuses[stat] ?? 0),
+          ]));
           this.passiveRanks[choice.targetId] = (this.passiveRanks[choice.targetId] ?? 0) + 1;
           if (!this.skillSlots.includes(choice.targetId)) {
             this.skillSlots.push(choice.targetId);

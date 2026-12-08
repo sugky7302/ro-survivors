@@ -123,3 +123,9 @@ export type CharacterEquippedMap = Partial<Record<EquipSlot, string>>;
 
 - `tI(inst, job)`（單件裝備基礎分數職業權重）與 `aI(char, job)`（角色額外裝備分數項目）與 `my-ro-survivors` 現有 `itemGearScoreFor` 數值是否有細微誤差，須撰寫對照測試比對。
 - 是否保留 `my-ro-survivors` 已實作的 T4–T8 裝備資料，或嚴格縮回 Build `7e733d390` 的 Tier 1–3，待使用者確認。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 狀態 |
+| --- | --- | --- | --- |
+| 2026-12-08 | 掉落裝備詞綴以整數擲值。裝備、精煉與戰利品提示顯示整數。 | 原作護甲詞綴及精煉後加成可有小數。新擲護甲詞綴至少為 1。 | 已完成（第 220 批） |

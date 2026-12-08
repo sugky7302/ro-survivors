@@ -898,10 +898,10 @@ export class EquipTabComponent {
       ]);
       const label = key.toUpperCase() === key ? key : this.i18n.translate(key);
       if (pctKeys.has(key)) {
-        const pct = Math.round(absVal * 1000) / 10;
+        const pct = Math.round(absVal * 100);
         return `+${pct}% ${label}`;
       }
-      const rounded = Number.isInteger(absVal) ? absVal : Math.round(absVal * 10) / 10;
+      const rounded = Math.round(absVal);
       return `+${rounded} ${label}`;
     };
     const curMap = toMap(cur);
@@ -994,7 +994,7 @@ export class EquipTabComponent {
     const parts: string[] = [];
     if (s.atk > 0) parts.push(`+${s.atk} ATK`);
     if (s.matk > 0) parts.push(`+${s.matk} MATK`);
-    if (s.def > 0) parts.push(`DEF ${Number.isInteger(s.def) ? s.def : s.def.toFixed(1)}`);
+    if (s.def > 0) parts.push(`DEF ${Math.round(s.def)}`);
     return parts.join(' · ') || '—';
   }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { ELITE_MULTIPLIERS } from '@entities/monster';
+import { EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
 
 import {
   DEFAULT_MAP_BOUNDS,
@@ -20,6 +21,7 @@ import {
   updatePickups,
 } from './loot-system';
 import { rollChestChoices, rollLevelUpChoices } from './picker-system';
+import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import { createRuntimeSkillSlot } from './skill-executor';
 import {
   type RuntimeMonster,
@@ -366,4 +368,25 @@ describe('loot-system、picker-system 與 combo-system', () => {
     expect(afterDecay.tier).toBe(0);
     expect(afterDecay.best).toBe(20);
   });
+});
+
+
+it('每種原作與擴充寶箱道具都會擲出五階整數固定值或百分點', () => {
+  const specs = { ...RUN_ITEM_SPECS, ...EXPANDED_RUN_ITEM_SPECS };
+  for (const spec of Object.values(specs)) {
+    const banishedIds = new Set(Object.keys(specs).filter((id) => id !== spec.id));
+    for (const [rarity, random] of [0.02, 0.65, 0.86, 0.952, 0.999].entries()) {
+      const [choice] = rollChestChoices({
+        discovery: 0, easyMode: false, banishedIds, focusedIds: new Set(),
+        expandedContent: true, rng: () => random,
+      });
+      expect(choice?.targetId).toBe(spec.id);
+      expect(choice?.rarity).toBe(rarity);
+      const points = choice!.amount!;
+      const scale = spec.unit ? 1 : 100;
+      expect(points).toBeGreaterThan(0);
+      expect(points).toBe(Math.round(points * scale) / scale);
+      expect(choice?.descriptionArgs?.['value']).toBe(points);
+    }
+  }
 });

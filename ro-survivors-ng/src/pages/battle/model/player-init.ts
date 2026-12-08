@@ -79,9 +79,10 @@ import {
   resolveBasicSkillId,
 } from './battle-constants';
 import type { BattlePlayerStats, BattleSkillModDelta } from './battle-state';
-import { EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
+import { EXPANDED_RUN_ITEM_SPECS, runItemStatBonus } from '@entities/run-item';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import { PASSIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
+import { passiveBonuses, type PassiveProgress } from './passive-upgrade';
 import { TALENT_EFFECT_DETAILS } from './data/talent-effects.data';
 
 /** 內建戰鬥衍生倍率（含職階威力曲線、基礎普攻跳階與二轉係數，供 damage-pipeline 使用） */
@@ -156,7 +157,7 @@ export interface ComputeStatsInput {
   readonly achievementProgress?: AchievementProgress;
   readonly activePerks?: readonly PerkId[];
   readonly runLevel: number;
-  readonly passives: Readonly<Record<string, number>>;
+  readonly passives: Readonly<Record<string, PassiveProgress>>;
   readonly runItems: Readonly<Record<string, { readonly stacks: number; readonly vals: readonly number[] }>>;
   readonly agiDexBuff?: number;
   readonly easyMode?: boolean;
@@ -882,9 +883,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       RUN_ITEM_SPECS[itemId] ??
       (input.expandedContent ? EXPANDED_RUN_ITEM_SPECS[itemId] : undefined);
     if (!spec || entry.vals.length === 0) continue;
-    const totalVal = entry.vals.reduce((sum, v) => sum + v, 0);
     for (const eff of spec.effects) {
-      const rawDelta = totalVal * eff.ratio;
+      const rawDelta = runItemStatBonus(entry.vals, eff);
       const curveKey = 'curve' in spec ? (spec.curve as keyof typeof DIMINISH_PASSIVE_STATS | undefined) : undefined;
       const delta =
         diminishEnabled && curveKey && DIMINISH_PASSIVE_STATS[curveKey]
@@ -900,8 +900,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   }
 
   // 8. 局內被動技能（套用 _w 遞減曲線）
-  for (const [passiveId, powerSum] of Object.entries(input.passives)) {
-    if (!powerSum || powerSum <= 0) continue;
+  for (const [passiveId, progress] of Object.entries(input.passives)) {
+    if (typeof progress === 'number' && progress <= 0) continue;
     const spec = PASSIVE_SKILL_SPECS[passiveId];
     if (!spec) continue;
     const prevDmg = stats.damageMult;
@@ -910,8 +910,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     const prevExp = stats.expMult;
     const prevHp = stats.maxHp;
 
-    for (const [k, perRank] of Object.entries(spec.stats)) {
-      applyStatDelta(stats, k, perRank * powerSum);
+    for (const [stat, delta] of Object.entries(passiveBonuses(spec.stats, progress))) {
+      applyStatDelta(stats, stat, delta);
     }
 
     if (diminishEnabled) {

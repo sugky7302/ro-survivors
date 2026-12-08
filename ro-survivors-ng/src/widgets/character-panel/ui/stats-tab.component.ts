@@ -419,8 +419,8 @@ export class StatsTabComponent {
   private readonly rawDerivedList = computed<readonly DerivedRowVm[]>(() => {
     const d = this.derived();
     const rawHaste = d.haste;
-    const hasteText = Math.round(rawHaste * 1000) / 10;
-    const coolPct = rawHaste > 0 ? Math.round((1 - 1 / (1 + rawHaste)) * 1000) / 10 : 0;
+    const hasteText = Math.round(rawHaste * 100);
+    const coolPct = rawHaste > 0 ? Math.round((1 - 1 / (1 + rawHaste)) * 100) : 0;
     const dex = this.totals().primary.dex;
     const castHaste = d.castHaste;
     const singleCast = castTimeSeconds(2, 'single', dex, castHaste);
@@ -428,12 +428,12 @@ export class StatsTabComponent {
     const fmtSec = (v: number): string => (v > 0 ? `${Math.round(v * 100) / 100} s` : this.i18n.translate('instantáneo'));
     return [
       { labelKey: 'HP máximo', text: `${d.maxHp}` },
-      { labelKey: 'Regeneración', text: `${d.regen} HP/s` },
-      { labelKey: 'ATK cuerpo a cuerpo', text: `${d.atk} (×${d.powerMelee})` },
-      { labelKey: 'ATK a distancia', text: `${d.atkRanged} (×${d.powerRanged})` },
-      { labelKey: 'MATK', text: `${d.matk} (×${d.powerMagic})` },
+      { labelKey: 'Regeneración', text: `${Math.round(d.regen)} HP/s` },
+      { labelKey: 'ATK cuerpo a cuerpo', text: `${d.atk} (${Math.round(d.powerMelee * 100)}%)` },
+      { labelKey: 'ATK a distancia', text: `${d.atkRanged} (${Math.round(d.powerRanged * 100)}%)` },
+      { labelKey: 'MATK', text: `${d.matk} (${Math.round(d.powerMagic * 100)}%)` },
       { labelKey: 'Celeridad', text: `${hasteText} (-${coolPct}% ${this.i18n.translate('de enfriamiento')})` },
-      { labelKey: 'Crítico', text: `${d.critChancePct}%` },
+      { labelKey: 'Crítico', text: `${Math.round(d.critChancePct)}%` },
       { labelKey: 'Casteo máx. (un objetivo)', text: fmtSec(singleCast) },
       { labelKey: 'Casteo máx. (zonal)', text: fmtSec(areaCast) },
     ];
@@ -463,16 +463,16 @@ export class StatsTabComponent {
       { labelKey: 'Daño', text: `+${pct(d.damageMultPct - 100)}` },
       { labelKey: 'Celeridad', text: `${Math.round(rawHaste * 100)} (-${coolInt}% ${this.i18n.translate('de enfriamiento')})` },
       { labelKey: 'Velocidad', text: `+${pct(d.speedMultPct - 100)}` },
-      { labelKey: 'DEF', text: `${d.def} (-${pct(d.damageReductionPct)} ${this.i18n.translate('de daño')})` },
+      { labelKey: 'DEF', text: `${Math.round(d.def)} (-${pct(d.damageReductionPct)} ${this.i18n.translate('de daño')})` },
       { labelKey: 'Daño recibido', text: `-${pct(d.damageReductionPct)}` },
       { labelKey: 'Crítico', text: pct(d.critChancePct) },
       { labelKey: 'Flee', text: pct(d.fleePct) },
       { labelKey: 'Área', text: `+${pct(d.areaMultPct - 100)}` },
-      { labelKey: 'Armadura', text: `${d.armor}` },
+      { labelKey: 'Armadura', text: `${Math.round(d.armor)}` },
       { labelKey: 'EXP', text: `+${pct(d.expMultPct - 100)}` },
       { labelKey: 'Zeny', text: `+${pct(d.zenyMultPct - 100)}` },
       { labelKey: 'Perforación', text: pct(d.piercePct) },
-      { labelKey: 'Daño crítico', text: `×${Math.round(d.critMultPct) / 100}` },
+      { labelKey: 'Daño crítico', text: `${pct(d.critMultPct)}` },
       { labelKey: 'Doble casteo', text: pct(d.doubleChancePct) },
       { labelKey: 'Descubrimiento', text: `+${pct(d.discoveryPct)}` },
       { labelKey: 'Rapidez de casteo', text: `${Math.round(rawCast * 100)} (-${castCool}%)` },
