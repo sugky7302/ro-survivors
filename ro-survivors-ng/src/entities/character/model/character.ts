@@ -78,17 +78,18 @@ function emptyRecord(): CharacterRecord {
   return { bestTime: 0, bestLevel: 0, bestKills: 0, totalKills: 0, runs: 0, wins: 0 };
 }
 
+/** 建立單機角色時檢查識別碼、時間與角色欄位所需的資料。 */
 export interface CharacterCreation {
   readonly id: string;
   readonly createdAt: number;
   readonly characters: readonly CharacterV1[];
-  readonly unlocks?: readonly string[];
 }
 
+/** 建立單機一轉角色。擴充一轉職業依原作直接開放。 */
 export function createCharacter(draft: CharacterDraft, context: CharacterCreation): Character {
-  const { id, createdAt, characters, unlocks = [] } = context;
+  const { id, createdAt, characters } = context;
   const job = characterJob(draft.job);
-  if (!job || job.rank !== 1 || (job.tier === 'extended' && !unlocks.includes(job.id))) {
+  if (!job || job.rank !== 1) {
     throw new Error('此職業目前無法建立角色。');
   }
   if (!ID_PATTERN.test(id) || characters.some((character) => character.id === id) || !isCount(createdAt)) {

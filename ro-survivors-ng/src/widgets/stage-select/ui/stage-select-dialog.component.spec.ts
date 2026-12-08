@@ -75,7 +75,7 @@ it('E1 顯示十二張關卡橫幅，鎖定關卡不能出發且不受上一張�
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
   fixture.detectChanges();
   const stageIds = ['prontera', 'sewer', 'sunken', 'byalan', 'payon', 'payon_cave', 'prt_castle', 'geffen',
-    'goblin_camp', 'goblin_throne', 'pyramid', 'louyang'];
+    'goblin_camp', 'goblin_throne', 'pyramid'];
   const rows = Array.from(root.querySelectorAll('[data-stage]'), (row) => row.getAttribute('data-stage'));
   expect(rows).toEqual(stageIds);
   const banner = () => root.querySelector<HTMLImageElement>('.banner-box img')!;

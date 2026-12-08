@@ -148,9 +148,9 @@ export class StageSelectDialogComponent {
         index,
         expanded,
       )!;
-      const isNew = unlock.unlocked && index > 0 && !stage.season && !seen.has(stage.id);
+      const isNew = unlock.unlocked && index > 0 && !seen.has(stage.id);
       return { index, stage, unlock, isNew };
-    });
+    }).filter(({ stage }) => !stage.season);
   });
 
   readonly selectedRow = computed<StageRowVm | null>(
@@ -169,8 +169,9 @@ export class StageSelectDialogComponent {
     return !!row.stage.map && row.unlock.unlocked && row.unlock.storyOk && !row.unlock.closed && !row.stage.storyOnly;
   });
 
+  /** 選取遠征關卡，已解鎖時將它標記為已讀。 */
   selectStage(index: number): void {
-    const row = this.stageRows()[index];
+    const row = this.stageRows().find((entry) => entry.index === index);
     if (!row) return;
     this.selectedStageId.set(row.stage.id);
     this.selectedMonsterId.set(null);

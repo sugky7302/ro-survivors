@@ -33,7 +33,6 @@ import type {
 } from '@entities/character';
 import { getJob, type JobDef, type JobScaling } from '@entities/job';
 import { getJobSkillPool, getSkill, SkillTooltipDirective, type SkillDef } from '@entities/skill';
-import { findSecretJobStage } from '@entities/stage';
 import { AssetManifestService, getDyeDefinitions, resolveManifestIconUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
@@ -96,8 +95,7 @@ const SPECIAL_MAIN_STATS: Readonly<
 export class CharacterCreateComponent {
   readonly slot = input.required<number>();
   readonly characters = input.required<readonly CharacterV1[]>();
-  readonly unlocks = input<readonly string[]>([]);
-  readonly dyes = input<readonly number[]>([]);
+  readonly dyes = input<readonly (number | string)[]>([]);
   readonly storageError = input('');
   readonly created = output<CharacterDraft>();
   readonly cancelled = output<void>();
@@ -113,7 +111,6 @@ export class CharacterCreateComponent {
   protected readonly stats = signal(initialStats());
   protected readonly name = signal('');
   protected readonly error = signal('');
-  protected readonly lockedJobError = signal<CharacterJobId | null>(null);
   protected readonly direction = signal(0);
   protected readonly actionIndex = signal(0);
   protected readonly action = computed(() => actions[this.actionIndex()]);
@@ -153,8 +150,6 @@ export class CharacterCreateComponent {
     return `${(index >= 0 ? index : 0) + 1} / ${list.length}`;
   });
   protected readonly displayError = computed(() => {
-    const lockedJob = this.lockedJobError();
-    if (lockedJob) return `🔒 ${this.lockReason(lockedJob)}`;
     const raw = this.error() || this.storageError();
     return raw ? this.i18n.translate(raw) : '';
   });
@@ -211,37 +206,14 @@ export class CharacterCreateComponent {
     return this.iconUrl(iconId);
   }
 
-  protected locked(job: CharacterJobId): boolean {
-    return this.jobs.some(
-      (entry) => entry.id === job && entry.tier === 'extended' && !this.unlocks().includes(job),
-    );
-  }
-
-  protected lockReason(jobId: CharacterJobId): string {
-    const jobName = this.i18n.translate(this.label(jobId));
-    const stage = findSecretJobStage(jobId);
-    if (stage) {
-      return this.i18n.translate('{job} se desbloquea con un secreto de {stage}', {
-        job: jobName,
-        stage: this.i18n.translate(stage.name),
-      });
-    }
-    return this.i18n.translate('{job} se desbloquea con un secreto', { job: jobName });
-  }
-
+  /** 取得職業按鈕的本地化說明。 */
   protected jobTitle(jobId: CharacterJobId): string {
-    if (this.locked(jobId)) return this.lockReason(jobId);
     return this.i18n.translate(getJob(jobId)?.desc ?? '');
   }
 
+  /** 選擇一轉職業，並以該職業的可用外觀更新預覽。 */
   protected chooseJob(job: CharacterJobId): void {
-    if (this.locked(job)) {
-      this.error.set('');
-      this.lockedJobError.set(job);
-      return;
-    }
     this.error.set('');
-    this.lockedJobError.set(null);
     this.job.set(job);
     this.updateLook(this.look());
   }
@@ -286,23 +258,23 @@ export class CharacterCreateComponent {
     return canRaiseStat(1, this.stats(), stat);
   }
 
+  /** 在初始素質預算內增加或退回屬性點。 */
   protected changeStat(stat: PrimaryStat, step: -1 | 1): void {
     if (step === 1 ? !this.canRaise(stat) : this.stats()[stat] <= this.statMin) return;
     this.error.set('');
-    this.lockedJobError.set(null);
     this.stats.update((stats) => ({ ...stats, [stat]: stats[stat] + step }));
   }
 
+  /** 從全部可建立職業選擇角色，並產生合法的初始外觀與素質。 */
   protected randomize(): void {
     const choose = <T>(choices: readonly T[]): T =>
       choices[Math.floor(Math.random() * choices.length)];
     const manifest = this.assets.manifest();
-    const job = choose(this.jobs.filter(({ id }) => !this.locked(id))).id;
+    const job = choose(this.jobs).id;
     const gender = choose(['m', 'f'] as const);
     const hair = choose(hairChoices(manifest, gender).slice(0, 30));
     const next = { gender, hair, hairColor: 0, cloth: 0 };
     this.error.set('');
-    this.lockedJobError.set(null);
     this.job.set(job);
     this.updateLook({
       ...next,
@@ -317,13 +289,13 @@ export class CharacterCreateComponent {
     this.stats.set(rollStartingStats(Array.from({ length: 24 }, () => Math.random())));
   }
 
+  /** 在名稱、資源與提交狀態符合條件時送出角色草稿。 */
   protected submit(event: Event): void {
     event.preventDefault();
     const name = this.name();
     const error = characterNameError(name, this.characters());
-    this.lockedJobError.set(null);
     this.error.set(error ? nameErrors[error] : '');
-    if (error || this.locked(this.job()) || this.busy() || this.assetError()) return;
+    if (error || this.busy() || this.assetError()) return;
     this.created.emit({
       name,
       slot: this.slot(),

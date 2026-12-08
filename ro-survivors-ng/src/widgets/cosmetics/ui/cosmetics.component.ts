@@ -13,6 +13,7 @@ import {
 import { normalizeAccountStash, readAccountStash } from '@entities/account-stash';
 import {
   ACHIEVEMENT_STORAGE_KEY,
+  progressionDyes,
   type AchievementProgress,
 } from '@entities/achievement';
 import {
@@ -26,6 +27,7 @@ import {
   wornCosmetics,
 } from '@entities/cosmetics';
 import { patchProgressValues, progressRevision, readProgressValue } from '@entities/save-game';
+import { bestClearedTowerFloor } from '@entities/tower';
 import { isStylistLookAllowed, StylistFormComponent } from '@features/manage-cosmetics';
 import { AssetManifestService } from '@shared/lib/assets';
 import { TranslatePipe } from '@shared/lib/i18n';
@@ -163,6 +165,7 @@ export class CosmeticsComponent {
     this.closed.emit();
   }
 
+  /** 依帳號紀錄載入染色，也接受尚未補登獎勵的舊存檔。 */
   private load() {
     const roster = this.characters.read();
     const id = this.characterId() ?? this.characters.activeId();
@@ -174,27 +177,14 @@ export class CosmeticsComponent {
     const stored = readProgressValue(this.storage, ACHIEVEMENT_STORAGE_KEY) as
       | Partial<AchievementProgress>
       | undefined;
-    const bestFloor = Math.max(
-      0,
-      ...roster
-        .filter((entry) => entry.id !== 'dev')
-        .map((entry) => {
-          const tower = entry['endless'];
-          return tower &&
-            typeof tower === 'object' &&
-            'best' in tower &&
-            typeof tower.best === 'number'
-            ? tower.best
-            : 0;
-        }),
-    );
+    const bestFloor = bestClearedTowerFloor(roster);
     return {
       character,
       roster,
       stash,
       collection,
       bestFloor,
-      dyes: Array.isArray(stored?.dyes) ? stored.dyes : [],
+      dyes: progressionDyes(stored?.dyes, roster),
     };
   }
 }

@@ -139,22 +139,6 @@ legend {
   height: 24px;
   image-rendering: pixelated;
 }
-.job-btn.locked {
-  color: var(--ro-muted);
-  background: linear-gradient(180deg, #f2f4f9, #e3e8f2);
-}
-.job-btn.locked img {
-  filter: grayscale(1);
-  opacity: 0.5;
-}
-.job-lock {
-  position: absolute;
-  right: 4px;
-  top: 3px;
-  font-size: var(--fs-xs);
-  font-style: normal;
-  line-height: 1;
-}
 .swatch {
   width: 36px;
   height: 36px;

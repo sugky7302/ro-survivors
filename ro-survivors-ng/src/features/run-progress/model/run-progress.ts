@@ -6,19 +6,20 @@ import {
   CHARACTER_STORAGE_KEY, CharacterRepository, migrateStandalonePromotion, normalizeCharacter, settleCharacterRun, type CharacterRunResult,
 } from '@entities/character';
 import {
-  ACHIEVEMENT_STORAGE_KEY, normalizeAchievements, settleAchievementRun, unlockAchievementDye, type AchievementProgress,
+  ACHIEVEMENT_STORAGE_KEY, normalizeAchievements, progressionDyes, settleAchievementRun, SHADOW_DYE,
+  unlockAchievementDye, type AchievementProgress,
 } from '@entities/achievement';
 import {
   COSMETICS_STORAGE_KEY, grantCosmetics, nextTowerCosmetic, nextTowerDyeReward,
-  parseCosmeticCollection, unlockKillCosmetics, unlockLootCosmetics,
+  parseCosmeticCollection, TOWER_DYE_REWARDS, unlockKillCosmetics, unlockLootCosmetics,
 } from '@entities/cosmetics';
 import { getCardSlotCount } from '@entities/item';
 import { parseJewelKey } from '@entities/jewel';
 import { parsePetCollection, settlePetRun, PET_STORAGE_KEY } from '@entities/pet';
 import { decodeRunSnapshot, discardedRunResult, encodeRunSnapshot, runSnapshotKey, type RunSnapshotV1 } from '@entities/run-session';
-import { readProgressEntries, readProgressValue, replaceProgressEntries } from '@entities/save-game';
+import { patchProgressValues, readProgressEntries, readProgressValue, replaceProgressEntries } from '@entities/save-game';
 import { getSpecialStageById, getStageById } from '@entities/stage';
-import { createTowerProgress, readTowerProgress, recordTowerRunProgress } from '@entities/tower';
+import { bestClearedTowerFloor, createTowerProgress, readTowerProgress, recordTowerRunProgress } from '@entities/tower';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { storyPayout, type StoryRewardChoice } from './story-rewards';
 
@@ -64,6 +65,32 @@ export class RunProgress {
       ...run, gear: run.loot, kafra: 0,
     });
     return snapshot;
+  }
+
+  /** 蛇王在正式元宵節關卡被擊敗時立即發放染色，回傳本次是否首次解鎖。 */
+  grantFestivalShadow(characterId: string): boolean {
+    return this.grantRunDyes(characterId, [SHADOW_DYE]).length > 0;
+  }
+
+  /** 依已通過的塔樓層立即保存染色，回傳首次取得的名稱。 */
+  grantClearedTowerDyes(characterId: string, floor: number): readonly string[] {
+    if (!Number.isSafeInteger(floor)) return [];
+    const dyes = TOWER_DYE_REWARDS.filter((reward) => reward.floor <= floor).map(({ name }) => name);
+    return dyes.length ? this.grantRunDyes(characterId, dyes) : [];
+  }
+
+  /** 以原作名稱保存本局新增的帳號染色。開發角色不發放獎勵。 */
+  private grantRunDyes(characterId: string, names: readonly string[]): readonly string[] {
+    const character = this.characters.read().find(({ id }) => id === characterId);
+    if (!character || character.id === 'dev' || character['dev']) return [];
+    const saved = readProgressValue(this.storage, ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined;
+    const dyes = progressionDyes(saved?.dyes, [character]);
+    const granted = names.filter((name) => !dyes.includes(name));
+    const updatedDyes = [...dyes, ...granted];
+    if (JSON.stringify(updatedDyes) !== JSON.stringify(saved?.dyes)) {
+      patchProgressValues(this.storage, new Map([[ACHIEVEMENT_STORAGE_KEY, { ...saved, dyes: updatedDyes }]]));
+    }
+    return granted;
   }
 
   skipStory(characterId: string, stage: string, choice: StoryRewardChoice): void {
@@ -155,12 +182,12 @@ export class RunProgress {
       const previous = normalizeAchievements(saved, roster.map(normalizeCharacter));
       const progress = settleAchievementRun(previous, { ...rewards, characterId, job: updatedCharacter.job });
       let normalized = normalizeAchievements(progress, [updatedCharacter]);
-      // 通過第 50 層解鎖 Blood Savage 染料（對齊 bundle Dg / _1 / MI）。
-      if (nextTower) {
-        const dyeReward = nextTowerDyeReward(nextTower.best, normalized.dyes);
-        if (dyeReward) {
-          normalized = unlockAchievementDye(normalized, dyeReward.dyeId);
-        }
+      // 原作 syncStandaloneTowerDyes 依全帳號已通過的樓層補登獎勵。
+      const bestFloor = bestClearedTowerFloor([...roster, updatedCharacter]);
+      let dyeReward = nextTowerDyeReward(bestFloor, normalized.dyes);
+      while (dyeReward) {
+        normalized = unlockAchievementDye(normalized, dyeReward.name);
+        dyeReward = nextTowerDyeReward(bestFloor, normalized.dyes);
       }
       entries.set(ACHIEVEMENT_STORAGE_KEY, JSON.stringify(normalized));
       const cosmetics = parseCosmeticCollection(readProgressValue(this.storage, COSMETICS_STORAGE_KEY));

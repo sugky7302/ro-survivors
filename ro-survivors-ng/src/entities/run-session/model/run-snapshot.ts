@@ -244,9 +244,22 @@ export function restoreRunSnapshot(saved: RunSnapshotV1): RestoredRunSnapshot {
   };
 }
 
+/** 回傳元宵節頭目掉落的球色。同組頭目全部擊敗後才發球。 */
+export function festivalBallForDefeat(monsterId: string, hasAliveGroupSibling = false): number | undefined {
+  return hasAliveGroupSibling ? undefined : FESTIVAL_BOSS_BALLS.find(({ id }) => id === monsterId)?.ball;
+}
+
+/** 讀取已發放的節慶球。舊版快照可用頭目擊殺紀錄還原。 */
 export function festivalBallsFromSnapshot(snapshot: RunSnapshotV1): readonly number[] {
   if (snapshot.stage !== 'louyang') return [];
-  if (Array.isArray(snapshot.runBalls)) return snapshot.runBalls.filter((ball) => ball === 0 || ball === 1 || ball === 2);
+  if (Array.isArray(snapshot.runBalls)) {
+    // 舊 Angular 的地面球只有 value 欄位，必須拾取才進 runBalls。
+    // 原作使用 ref 欄位，新存檔沿用它來表示擊殺時已入帳。
+    const legacyGroundBalls = snapshot.pickups.flatMap((pickup) =>
+      pickup['kind'] === 'ball' && !Object.hasOwn(pickup, 'ref') && Object.hasOwn(pickup, 'value')
+        ? [pickup['ball']] : []);
+    return [...snapshot.runBalls, ...legacyGroundBalls].filter((ball) => ball === 0 || ball === 1 || ball === 2);
+  }
   const kills = numericPairs(snapshot.killsBy);
   type FestivalBoss = { readonly id: string; readonly ball: number; readonly group?: string };
   const rewards: readonly FestivalBoss[] = FESTIVAL_BOSS_BALLS;

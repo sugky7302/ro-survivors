@@ -63,9 +63,13 @@ describe('外觀收藏規則', () => {
       .toEqual({ headTop: 10, headLow: 30 });
   });
   it('塔染料獎勵依最佳樓層解鎖', () => {
-    expect(nextTowerDyeReward(49)).toBeUndefined();
-    expect(nextTowerDyeReward(50)?.dyeId).toBe(32);
-    expect(nextTowerDyeReward(60, [32])).toBeUndefined();
-    expect(TOWER_DYE_REWARDS).toHaveLength(1);
+    expect(TOWER_DYE_REWARDS.map(({ floor }) => floor)).toEqual([30, 50, 60]);
+    expect(nextTowerDyeReward(29)).toBeUndefined();
+    expect(nextTowerDyeReward(30)?.name).toBe('Bronze Sentry');
+    expect(nextTowerDyeReward(49, ['Bronze Sentry'])).toBeUndefined();
+    expect(nextTowerDyeReward(50, [33])?.name).toBe('Blood Savage');
+    expect(nextTowerDyeReward(59, [33, 32])).toBeUndefined();
+    expect(nextTowerDyeReward(60, [33, 'Blood Savage'])?.name).toBe('Black Guard');
+    expect(nextTowerDyeReward(60, [33, 32, 23])).toBeUndefined();
   });
 });

@@ -15,24 +15,26 @@ export function hairColors(manifest: AssetManifest | null, look: CharacterLook):
   return Array.from({ length: Math.max(1, count) }, (_, index) => index);
 }
 
+/** 依原作染色名稱或舊版編號取得創角用的服裝調色盤。 */
 export function clothChoices(
   manifest: AssetManifest | null,
   job: CharacterJobId,
   gender: CharacterLook['gender'],
-  unlocked: readonly number[],
+  unlocked: readonly (number | string)[],
 ): readonly number[] {
   if (!manifest) return [0];
   const extra = getDyeDefinitions(manifest)
-    .filter((dye) => unlocked.includes(dye.id))
+    .filter((dye) => unlocked.includes(dye.id) || unlocked.includes(dye.name))
     .map(({ row }) => row);
   return [...new Set([...getCreationClothRows(manifest, job, gender), ...extra])];
 }
 
+/** 將創角外觀限制在角色目前可用的髮型與染色。 */
 export function normalizeDraftLook(
   look: CharacterLook,
   manifest: AssetManifest | null,
   job: CharacterJobId,
-  dyes: readonly number[],
+  dyes: readonly (number | string)[],
 ): CharacterLook {
   const styles = hairChoices(manifest, look.gender);
   const hair = styles.includes(look.hair) ? look.hair : styles[0];

@@ -1,7 +1,7 @@
 export {
   ACHIEVEMENT_CATALOG, ACHIEVEMENT_STORAGE_KEY, FOCUS_WEIGHT_MULTIPLIER, achievementPoints, activeAchievementPerks,
   buyAchievementPerk, completedAchievements, markAchievementsSeen, measureAchievement, normalizeAchievements,
-  settleAchievementRun, unlockAchievementDye, unseenAchievements,
+  progressionDyes, settleAchievementRun, SHADOW_DYE, unlockAchievementDye, unseenAchievements,
 } from './model/achievement';
 export type {
   AchievementCategory, AchievementCharacter, AchievementDefinition, AchievementInputs, AchievementProgress,

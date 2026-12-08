@@ -248,7 +248,7 @@ describe('E17 無盡之塔戰鬥模擬與結算整合', () => {
     const achievements = normalizeAchievements(
       readProgressValue(storage, ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined,
     );
-    expect(achievements.dyes).toContain(32);
+    expect(achievements.dyes).toContain('Blood Savage');
   });
 
   it.each([30, 60])('本機決定性重播（%i Hz）：相同種子與 RLE 輸入得到完全一致的座標、血量與分數', (rate) => {

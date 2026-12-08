@@ -19,9 +19,11 @@ describe('寵物規則', () => {
     expect(canEquipPet(granted, 'dark_snake_lord')).toBe(true);
   });
 
-  it('只孵化一般寵物蛋，並每 5 秒增加 1 點親密度', () => {
+  it('孵化一般寵物蛋與單機蛇王蛋，並每 5 秒增加 1 點親密度', () => {
     const hatched = settlePetRun(empty, { eggs: [9001, 9001, 9069, 9148, -1], now: 100, seconds: 9 });
-    expect(hatched.pets).toEqual({ poring: { intimacy: 250, at: 100 } });
+    expect(hatched.pets).toEqual({
+      poring: { intimacy: 250, at: 100 }, dark_snake_lord: { intimacy: 250, at: 100 },
+    });
     const run = { eggs: [], carried: 'poring', now: 101, seconds: 14 };
     expect(settlePetRun(hatched, run).pets['poring']).toEqual({ intimacy: 252, at: 100 });
     expect(settlePetRun(hatched, { ...run, skipped: true })).toBe(hatched);

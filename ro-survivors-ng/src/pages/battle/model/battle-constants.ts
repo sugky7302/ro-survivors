@@ -192,8 +192,6 @@ export const MOB_MEAT_DROP_CHANCE = 0.015; // S7
 export const MEAT_PITY_INTERVAL_SEC = 45; // E7
 export const MEAT_STORY_PITY_INTERVAL_SEC = 25; // A7
 export const MEAT_BASE_HEAL = 30; // $7
-/** 節慶活動球掉落機率 */
-export const FESTIVAL_BALL_DROP_CHANCE = 0.015;
 /** Tier 3 寶石掉落機率（Boss 擊殺） */
 export const BOSS_JEWEL_DROP_CHANCE = 0.35;
 

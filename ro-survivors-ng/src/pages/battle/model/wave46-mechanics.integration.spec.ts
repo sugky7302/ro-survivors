@@ -496,7 +496,7 @@ describe('Wave 46 (4) 寵物蛋掉率與條件（main @634964 / PET_EGG_DROP_CHA
     }
   });
 
-  it('嚴格執行排除條件：進化寵 (from)、隱藏寵 (secret)、劇情/競技場/同組存活頭目 (l)、季節關卡 (season) 皆不掉蛋', () => {
+  it('套用寵物蛋排除條件，並保留元宵節蛇王的 1% 例外', () => {
     let nextId = 1;
     const base = {
       stageTier: 1 as const,
@@ -524,6 +524,47 @@ describe('Wave 46 (4) 寵物蛋掉率與條件（main @634964 / PET_EGG_DROP_CHA
     expect(rollMonsterDeathDrops({ ...base, isArena: true, monster: makeMob('poring') }).pickups.some((p) => p.kind === 'egg')).toBe(false);
     expect(rollMonsterDeathDrops({ ...base, hasAliveGroupSibling: true, monster: makeMob('moonlight') }).pickups.some((p) => p.kind === 'egg')).toBe(false);
     expect(rollMonsterDeathDrops({ ...base, isSeason: true, monster: makeMob('poring') }).pickups.some((p) => p.kind === 'egg')).toBe(false);
+    expect(rollMonsterDeathDrops({ ...base, stageId: 'louyang', isSeason: true, monster: makeMob('dark_snake_lord') })
+      .pickups.find((p) => p.kind === 'egg')?.itemId).toBe(9148);
+    const snake = { ...base, stageId: 'louyang', isSeason: true, monster: makeMob('dark_snake_lord') };
+    expect(rollMonsterDeathDrops({ ...snake, rng: () => 0.01 }).pickups.some((p) => p.kind === 'egg')).toBe(false);
+    expect(rollMonsterDeathDrops({ ...snake, noEgg: new Set(['dark_snake_lord']) }).pickups.some((p) => p.kind === 'egg')).toBe(false);
+  });
+
+  it.each([
+    ['dancing_dragon', 0], ['live_peach_tree', 0], ['wanderer', 0], ['wooden_golem', 0],
+    ['rice_cake_boy', 0], ['spring_rabbit', 0], ['bacsojin', 1], ['dark_snake_lord', 2],
+  ] as const)('元宵節頭目 %s 只發放對應的節慶球 %d', (id, ballIndex) => {
+    const input = {
+      monster: makeMob(id), stageId: 'louyang', difficulty: DEFAULT_DIFFICULTY,
+      stageTier: 2 as const, isStory: false, isSeason: true, elapsedSec: 60, lastMeatAtSec: 60,
+      playerHp: 500, playerMaxHp: 500, discovery: 0, extraGemChance: 0,
+      potionDropMult: 1, zenyMult: 1, rng: () => 0, nextPickupId: () => 1,
+    };
+    const drops = rollMonsterDeathDrops(input).pickups;
+    expect(drops.filter((pickup) => pickup.kind === 'ball').map((pickup) => pickup.ballIndex)).toEqual([ballIndex]);
+    expect(drops.some((pickup) => pickup.kind === 'card')).toBe(false);
+    if (id === 'rice_cake_boy' || id === 'spring_rabbit') {
+      const firstDefeat = rollMonsterDeathDrops({ ...input, hasAliveGroupSibling: true }).pickups;
+      expect(firstDefeat.some((pickup) => pickup.kind === 'ball')).toBe(false);
+    }
+    expect(rollMonsterDeathDrops({ ...input, monster: makeMob('poring') }).pickups
+      .some((pickup) => pickup.kind === 'ball')).toBe(false);
+  });
+
+  it('擊敗節慶頭目當下就記錄節慶球，未拾取時可續玩或結算', () => {
+    const config = makeConfig({ stageId: 'louyang', testInitialSkills: [{ id: 'bash', level: 8 }] });
+    const sim = createBattleSimulator();
+    sim.init(config);
+    sim.spawnTestMonster({ defId: 'dancing_dragon', x: CENTER + 80, y: CENTER, hp: 1 });
+    for (let step = 0; step < 50 && sim.getState().wave.kills === 0; step++) sim.step(50, IDLE);
+    const snapshot = sim.toSnapshot(0);
+    expect(snapshot.runBalls).toEqual([0]);
+    expect(snapshot.pickups).toContainEqual(expect.objectContaining({ kind: 'ball', ball: 0, ref: 0 }));
+    const restored = createBattleSimulator();
+    restored.init(config);
+    restored.fromSnapshot(snapshot, config);
+    expect(restored.abort().runBalls).toEqual([0]);
   });
 
   it('BattleSimulator 依帳號已擁有寵物 (U_) 與快照 runEggs 初始化 noEgg，避免重複掉蛋', () => {

@@ -36,6 +36,26 @@ function memory(entries: Map<string, string>): StoragePort {
 }
 
 describe('v1 存檔傳輸', () => {
+  it('匯入匯出會用原作名稱保存染色，並依角色擊殺補登 Shadow', () => {
+    const achievementKey = 'ro-survivors.achievements.v1';
+    const entries = new Map<string, string>([
+      [SAVE_CHARACTERS_KEY, JSON.stringify([{
+        ...legacyCharacter, mvpsDefeated: ['dark_snake_lord'], endless: { best: 60, reached: 61 },
+      }])],
+      [achievementKey, JSON.stringify({ dyes: [32], wins: 5 })],
+      ['ro-survivors.stages-seen.v1.base', JSON.stringify(['pyramid'])],
+    ]);
+    const storage = memory(entries);
+    const exported = readTransferSave(serializeSaveV1(createTransferSave(storage, now)));
+    expect(exported.data[achievementKey]).toEqual({
+      dyes: ['Blood Savage', 'Shadow', 'Bronze Sentry', 'Black Guard'], wins: 5,
+    });
+    expect(exported.data['ro-survivors.stages-seen.v1.base']).toEqual(['pyramid']);
+    const target = memory(new Map());
+    transferBackup(target, exported, now, () => undefined);
+    expect(createTransferSave(target, now)).toEqual(exported);
+  });
+
   it('舊二轉存檔往返時保留一轉經驗、二轉配點與未完成關卡', () => {
     const hero = {
       ...legacyCharacter, job: 'swordsman', promotion: 'knight',

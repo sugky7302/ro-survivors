@@ -91,7 +91,8 @@ afterEach(() => {
   }
 });
 
-async function createSut(options?: { unlocks?: readonly string[]; locale?: 'es' | 'zh-TW'; withHeads?: boolean }) {
+/** 建立使用測試素材與指定語系的創角介面。 */
+async function createSut(options?: { locale?: 'es' | 'zh-TW'; withHeads?: boolean }) {
   const manifest = buildTestManifest({ withHeads: options?.withHeads });
   TestBed.configureTestingModule({
     providers: [
@@ -111,7 +112,6 @@ async function createSut(options?: { unlocks?: readonly string[]; locale?: 'es' 
   const fixture = TestBed.createComponent(CharacterCreateComponent);
   fixture.componentRef.setInput('slot', 2);
   fixture.componentRef.setInput('characters', []);
-  if (options?.unlocks) fixture.componentRef.setInput('unlocks', options.unlocks);
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
@@ -176,8 +176,8 @@ it('zh-TW 性別按鈕顯示「♂ 男性／♀ 女性」，並可切換性別',
   fixture.destroy();
 });
 
-it('職業按鈕顯示圖示與鎖頭樣式，點擊未解鎖職業顯示解鎖條件不切換職業', async () => {
-  const fixture = await createSut({ locale: 'zh-TW', unlocks: [] });
+it('單機創角直接開放跆拳、忍者與神槍手', async () => {
+  const fixture = await createSut({ locale: 'zh-TW' });
   const root: HTMLElement = fixture.nativeElement;
 
   const swordsmanBtn = root.querySelector<HTMLButtonElement>('#cc-jobs button[data-job="swordsman"]')!;
@@ -188,13 +188,14 @@ it('職業按鈕顯示圖示與鎖頭樣式，點擊未解鎖職業顯示解鎖�
   expect(swordsmanBtn.querySelector('.job-lock')).toBeNull();
 
   expect(taekwonBtn.querySelector('img')?.getAttribute('src')).toBe('assets/icons/tk_stormkick.png');
-  expect(taekwonBtn.classList.contains('locked')).toBe(true);
-  expect(taekwonBtn.querySelector('.job-lock')?.textContent).toContain('🔒');
-
-  taekwonBtn.click();
-  fixture.detectChanges();
-  expect(swordsmanBtn.getAttribute('aria-pressed')).toBe('true');
-  expect(root.querySelector('#cc-error')?.textContent).toContain('🔒');
+  for (const job of ['taekwon', 'ninja', 'gunslinger']) {
+    const button = root.querySelector<HTMLButtonElement>(`#cc-jobs button[data-job="${job}"]`)!;
+    expect(button.getAttribute('aria-disabled')).toBeNull();
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+  }
+  expect(swordsmanBtn.getAttribute('aria-pressed')).toBe('false');
   fixture.destroy();
 });
 
@@ -271,8 +272,8 @@ it('髮型計數顯示「目前 / 總數」且預覽容器維持 200x230', async
   fixture.destroy();
 });
 
-it('隨機按鈕遵守職業與染色解鎖門檻且不超預算；確認送出單筆初始 Lv1 草稿', async () => {
-  const fixture = await createSut({ locale: 'zh-TW', unlocks: [] });
+it('隨機按鈕可選擴充職業，並遵守染色與初始素質預算', async () => {
+  const fixture = await createSut({ locale: 'zh-TW' });
   const root: HTMLElement = fixture.nativeElement;
   const created = vi.fn();
   fixture.componentInstance.created.subscribe(created);
@@ -282,13 +283,14 @@ it('隨機按鈕遵守職業與染色解鎖門檻且不超預算；確認送出�
     expect(root.querySelector(`#cc-stats [data-uid="stat-${stat}"] span`)?.textContent?.trim()).toBe('1');
   }
 
-  // 反覆點擊隨機鈕，皆不得選出未解鎖的擴充職業或鎖定染色，且素質不超預算
+  // 固定亂數，讓職業選擇落在擴充職業區間。
   const randomBtn = root.querySelectorAll<HTMLButtonElement>('[roWindowFooter] button')[0];
-  for (let i = 0; i < 12; i++) {
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
+  try {
     randomBtn.click();
     fixture.detectChanges();
-    const activeJob = root.querySelector<HTMLButtonElement>('#cc-jobs button[aria-pressed="true"]')?.dataset['job'];
-    expect(['taekwon', 'gunslinger', 'ninja']).not.toContain(activeJob);
+  } finally {
+    random.mockRestore();
   }
 
   // 填入合法名稱並提交兩次：僅送出有效草稿，素質皆 >= 1 且不超出初始預算（48）
@@ -309,7 +311,7 @@ it('隨機按鈕遵守職業與染色解鎖門檻且不超預算；確認送出�
     stats: Record<string, number>;
   };
   expect(draft.name).toBe('亞瑟');
-  expect(['taekwon', 'gunslinger', 'ninja']).not.toContain(draft.job);
+  expect(['taekwon', 'gunslinger', 'ninja']).toContain(draft.job);
   expect([0, 1, 2, 3, 4]).toContain(draft.look.cloth);
   expect(Object.values(draft.stats).every((v) => v >= 1 && v <= 99)).toBe(true);
   fixture.destroy();

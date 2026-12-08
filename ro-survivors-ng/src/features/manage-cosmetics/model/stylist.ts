@@ -1,4 +1,5 @@
 import type { CharacterLook, CharacterV1 } from '@entities/character';
+import { TOWER_DYE_REWARDS } from '@entities/cosmetics';
 import { getCreationClothRows, getDyeDefinitions, getHairStyleIds } from '@shared/lib/assets';
 import type { AssetManifest } from '@shared/lib/assets';
 import { characterBodyKey } from './paperdoll-appearance';
@@ -15,9 +16,9 @@ export interface DyeChoice {
 // 來源：build/main-B5fPZH1M.js 的 Av、Dg、g9()、e3()、Lv()，以及原作 manifest.characters.dyes。
 const SPECIAL_DYE_SPECS: ReadonlyArray<readonly [string, string]> = [
   ['Blood Savage', ''],
-  ['Bronze Sentry', 'Se desbloquea en la Endless Tower (próximamente)'],
-  ['Black Guard', 'Se desbloquea en la Endless Tower (próximamente)'],
-  ['Shadow', 'Se desbloquea al superar Shadow Niff (próximamente)'],
+  ['Bronze Sentry', ''],
+  ['Black Guard', ''],
+  ['Shadow', 'Se desbloquea al derrotar a Evil Snake Lord en el Festival de los Faroles.'],
 ];
 
 function specialDyeOrder(name: string): number {
@@ -25,16 +26,19 @@ function specialDyeOrder(name: string): number {
   return index < 0 ? SPECIAL_DYE_SPECS.length : index;
 }
 
+/** 回傳染色的關卡條件說明。 */
 function resolveLockReason(
   dyeName: string | undefined,
 ): { readonly key: string; readonly args?: Readonly<Record<string, number>> } {
-  if (dyeName === 'Blood Savage') {
-    return { key: 'Se desbloquea al superar el piso {n} de la Endless Tower', args: { n: 50 } };
+  const towerReward = TOWER_DYE_REWARDS.find(({ name }) => name === dyeName);
+  if (towerReward) {
+    return { key: 'Se desbloquea al superar el piso {n} de la Endless Tower', args: { n: towerReward.floor } };
   }
   const spec = dyeName ? SPECIAL_DYE_SPECS.find(([key]) => key === dyeName)?.[1] : undefined;
   return { key: spec || 'Tinte especial: se consigue más adelante' };
 }
 
+/** 依已保存的染色與最高通過樓層列出可使用的服裝調色盤。 */
 export function stylistDyes(
   manifest: AssetManifest,
   character: CharacterV1,
@@ -52,11 +56,12 @@ export function stylistDyes(
   return orderedRows.map((row) => {
     const dye = dyes.find((entry) => entry.row === row);
     const unlockedByRecord = dye && (unlocked.includes(dye.id) || unlocked.includes(dye.name));
+    const unlockedByTower = TOWER_DYE_REWARDS.some(({ name, floor }) => name === dye?.name && bestTowerFloor >= floor);
     const locked =
       !basic.includes(row) &&
       row !== character.look.cloth &&
       !unlockedByRecord &&
-      !(dye?.name === 'Blood Savage' && bestTowerFloor >= 50);
+      !unlockedByTower;
     const reason = locked ? resolveLockReason(dye?.name) : undefined;
     return {
       row,

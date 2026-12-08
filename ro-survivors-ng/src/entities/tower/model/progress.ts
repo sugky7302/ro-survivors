@@ -83,6 +83,18 @@ export function createTowerProgress(): TowerProgress {
   return { reached: 1, best: 0, earned: 0, spent: 0, ups: {}, skills: [] };
 }
 
+/** 取得一般角色已通過的最高樓層，供帳號染色解鎖使用。 */
+export function bestClearedTowerFloor(
+  roster: readonly { readonly id: string; readonly dev?: unknown; readonly endless?: unknown }[],
+): number {
+  return roster.reduce((best, character) => {
+    if (character.id === 'dev' || character.dev) return best;
+    const tower = character.endless;
+    const floor = plainRecord(tower) ? tower['best'] : undefined;
+    return nonNegativeInteger(floor) ? Math.max(best, floor) : best;
+  }, 0);
+}
+
 export function towerAvailablePoints(progress: TowerProgress): number {
   return progress.earned - progress.spent;
 }

@@ -54,7 +54,7 @@ export function festivalCosmeticIds(ball: number): readonly number[] {
   return COSMETIC_CATALOG.filter((definition) => definition.ball === ball).map(({ id }) => id);
 }
 
-/** 塔樓層獎勵的染料（來源：main-B5fPZH1M.js 的 `Dg=[{name:"Blood Savage",towerFloor:50}]`）。 */
+/** 單機塔的染色獎勵，以實際通過的樓層決定。 */
 export interface TowerDyeReward {
   readonly dyeId: number;
   readonly name: string;
@@ -62,15 +62,17 @@ export interface TowerDyeReward {
 }
 
 export const TOWER_DYE_REWARDS: readonly TowerDyeReward[] = [
+  { dyeId: 33, name: 'Bronze Sentry', floor: 30 },
   { dyeId: 32, name: 'Blood Savage', floor: 50 },
+  { dyeId: 23, name: 'Black Guard', floor: 60 },
 ];
 
 /** 依最佳樓層回傳尚未解鎖的下一個塔染料（來源：main-B5fPZH1M.js 的 `e3()`）。 */
-export function nextTowerDyeReward(bestFloor: number, unlockedDyes: readonly number[] = []): TowerDyeReward | undefined {
+export function nextTowerDyeReward(bestFloor: number, unlockedDyes: readonly (number | string)[] = []): TowerDyeReward | undefined {
   const owned = new Set(unlockedDyes);
   let next: TowerDyeReward | undefined;
   for (const reward of TOWER_DYE_REWARDS) {
-    if (bestFloor >= reward.floor && !owned.has(reward.dyeId) && (!next || reward.floor < next.floor)) {
+    if (bestFloor >= reward.floor && !owned.has(reward.name) && !owned.has(reward.dyeId) && (!next || reward.floor < next.floor)) {
       next = reward;
     }
   }

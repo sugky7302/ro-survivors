@@ -21,8 +21,9 @@ describe('角色規則', () => {
     expect(CHARACTER_JOB_REFERENCES.filter(({ rank }) => rank === 2)).toHaveLength(14);
     expect(characterJob('swordsman')?.starterItemIds).toEqual([1101, 2101, 2301]);
     expect(() => createCharacter({ ...draft, job: 'knight' }, context)).toThrow();
-    expect(() => createCharacter({ ...draft, job: 'taekwon' }, context)).toThrow();
-    expect(createCharacter({ ...draft, job: 'taekwon' }, { ...context, unlocks: ['taekwon'] }).job).toBe('taekwon');
+    for (const job of ['taekwon', 'ninja', 'gunslinger'] as const) {
+      expect(createCharacter({ ...draft, job }, context).job).toBe(job);
+    }
   });
 
   it('檢查名稱、素質預算和 15 個欄位，並輸出可驗證的角色', () => {

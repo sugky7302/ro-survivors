@@ -33,7 +33,8 @@ import {
 } from '@entities/character';
 import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics as getWornCosmetics } from '@entities/cosmetics';
 import type { CosmeticCollection, WornCosmetics } from '@entities/cosmetics';
-import { ACHIEVEMENT_STORAGE_KEY } from '@entities/achievement';
+import { ACHIEVEMENT_STORAGE_KEY, progressionDyes } from '@entities/achievement';
+import { bestClearedTowerFloor } from '@entities/tower';
 import type { AchievementProgress } from '@entities/achievement';
 import { canEquipPet, parsePetCollection, PET_STORAGE_KEY } from '@entities/pet';
 import type { PetCollection } from '@entities/pet';
@@ -682,16 +683,15 @@ export class CharacterPanelComponent {
     return this.i18n.translate(feminineName ?? job?.name ?? character.job);
   }
 
+  /** 依帳號已取得的染色與歷史通關紀錄驗證配裝方案。 */
   private canUsePresetDye(cloth: number): boolean {
     const manifest = this.assets.manifest();
     if (!manifest) return false;
     const character = this.character();
     const achievement = this.readProgress(ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined;
-    const bestFloor = Math.max(0, ...this.characters.read().filter(({ id }) => id !== 'dev').map((entry) => {
-      const tower = entry['endless'];
-      return tower && typeof tower === 'object' && 'best' in tower && typeof tower.best === 'number' ? tower.best : 0;
-    }));
-    return isStylistLookAllowed(manifest, character, { ...character.look, cloth }, achievement?.dyes ?? [], bestFloor);
+    const roster = this.characters.read();
+    const dyes = progressionDyes(achievement?.dyes, roster);
+    return isStylistLookAllowed(manifest, character, { ...character.look, cloth }, dyes, bestClearedTowerFloor(roster));
   }
 
   private async confirm(

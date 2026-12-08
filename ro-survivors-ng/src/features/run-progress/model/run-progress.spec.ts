@@ -34,6 +34,28 @@ const originalSnapshot: RunSnapshotV1 = {
 afterEach(() => sessionStorage.clear());
 
 describe('RunProgress', () => {
+  it('即時發放蛇王染色，並以原作名稱保存且避免重複發放', () => {
+    const developer = { ...character, id: 'test-dev', slot: 1, dev: true };
+    const { run, storage } = setup([character, developer]);
+    expect(run.grantFestivalShadow(developer.id)).toBe(false);
+    expect(run.grantFestivalShadow(character.id)).toBe(true);
+    expect(run.grantFestivalShadow(character.id)).toBe(false);
+    expect(readProgressValue(storage, ACHIEVEMENT_STORAGE_KEY)).toEqual({ dyes: ['Shadow'] });
+  });
+
+  it('通過第 30、50、60 層立即發放帳號染色，每項只發一次', () => {
+    const { run, storage } = setup();
+    expect(run.grantClearedTowerDyes(character.id, 29)).toEqual([]);
+    expect(run.grantClearedTowerDyes(character.id, 30)).toEqual(['Bronze Sentry']);
+    expect(run.grantClearedTowerDyes(character.id, 49)).toEqual([]);
+    expect(run.grantClearedTowerDyes(character.id, 50)).toEqual(['Blood Savage']);
+    expect(run.grantClearedTowerDyes(character.id, 59)).toEqual([]);
+    expect(run.grantClearedTowerDyes(character.id, 60)).toEqual(['Black Guard']);
+    expect(run.grantClearedTowerDyes(character.id, 60)).toEqual([]);
+    expect(readProgressValue(storage, ACHIEVEMENT_STORAGE_KEY))
+      .toEqual({ dyes: ['Bronze Sentry', 'Blood Savage', 'Black Guard'] });
+  });
+
   it('讓已二轉的舊角色用本局經驗提升二轉職業等級', () => {
     const { run, chars, storage } = setup([{ ...character, promotion: 'knight', jobLevel: 20, jobExp: 7 }]);
     run.settle(character.id, {

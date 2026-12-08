@@ -14,6 +14,21 @@ export interface StandaloneLocale {
 }
 
 export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> = {
+  // 原作 main-B5fPZH1M.js 的蛇王染色解鎖與造型師行內翻譯。
+  'Tinte Shadow desbloqueado.': {
+    en: 'Shadow dye unlocked.', 'zh-TW': '已解鎖 Shadow 染色。',
+    'pt-BR': 'Tintura Shadow desbloqueada.', ja: 'Shadowの染料を解放しました。',
+  },
+  'Tinte desbloqueado: {name}': {
+    en: 'Dye unlocked: {name}', 'zh-TW': '已解鎖 {name} 染色。',
+    'pt-BR': 'Tintura desbloqueada: {name}', ja: '染料を解放しました：{name}',
+  },
+  'Se desbloquea al derrotar a Evil Snake Lord en el Festival de los Faroles.': {
+    en: 'Unlocked by defeating Evil Snake Lord in the Lantern Festival.',
+    'zh-TW': '在龍之城燈籠祭擊敗蛇王一次後解鎖。',
+    'pt-BR': 'Desbloqueado ao derrotar Evil Snake Lord no Festival das Lanternas.',
+    ja: 'ランタン祭りでエビルスネイクロードを倒すと解放されます。',
+  },
   // 原作 standalone-battle-controls.js 的獨立行內翻譯。
   'Opciones de combate': {
     en: 'Battle controls', 'zh-TW': '戰鬥快捷設定', 'pt-BR': 'Opções de combate', ja: '戦闘設定',

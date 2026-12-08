@@ -29,7 +29,8 @@ import {
   formatJewelKey,
   type JewelQuality,
 } from '@entities/jewel';
-import { PET_CATALOG, PET_EGG_DROP_CHANCE } from '@entities/pet';
+import { FESTIVAL_SNAKE_PET_ID, PET_CATALOG, PET_EGG_DROP_CHANCE } from '@entities/pet';
+import { festivalBallForDefeat } from '@entities/run-session';
 import { PYRAMID_GEAR_SOURCES, type StageTier } from '@entities/stage';
 
 import {
@@ -37,7 +38,6 @@ import {
   CARD_DROP_RATE_MOB,
   CHEST_OPEN_RADIUS,
   ELITE_EXP_MULT,
-  FESTIVAL_BALL_DROP_CHANCE,
   MEAT_BASE_HEAL,
   MEAT_PITY_INTERVAL_SEC,
   MEAT_STORY_PITY_INTERVAL_SEC,
@@ -213,7 +213,9 @@ export function rollDroppedGearInstance(params: {
   };
 }
 
+/** 計算一次擊殺的掉落物所需的關卡、怪物與玩家狀態。 */
 export interface MonsterDropInput {
+  readonly stageId?: string;
   readonly monster: RuntimeMonster;
   readonly ground?: {
     readonly bounds: BattleMapBounds;
@@ -310,7 +312,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   const cardId =
     MONSTER_CARD_DROPS[monster.defId] ??
     (input.expandedContent ? getExpandedMonsterCardDrop(monster.defId) : undefined);
-  if (cardId && !suppressSpecialLoot) {
+  if (cardId && !suppressSpecialLoot && !(input.isSeason && isBoss)) {
     const cardRate = (isBoss ? CARD_DROP_RATE_BOSS : CARD_DROP_RATE_MOB) * dropMult;
     if (!(isBoss && easyMode) && rng() < cardRate) {
       pushPickup('card', -14, 4, 0, { itemId: cardId, quality: QUALITY_EPIC });
@@ -326,14 +328,15 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     }
   }
 
-  // 2. 寵物蛋掉落（對齊 `main-B5fPZH1M.js` `@634964`：`h&&!h.from&&!h.secret&&!l&&!season&&!noEgg.has(h.id)&&ge()<un(!!boss)*c`）
+  // 單機元宵節依原作保留蛇王蛋的掉落例外。
   const petDef = PET_CATALOG.find((p) => p.id === monster.defId);
+  const festivalSnake = input.stageId === 'louyang' && input.isSeason && petDef?.id === FESTIVAL_SNAKE_PET_ID;
   if (
     petDef &&
     !petDef.from &&
-    !petDef.secret &&
+    (!petDef.secret || festivalSnake) &&
     !suppressSpecialLoot &&
-    !input.isSeason &&
+    (!input.isSeason || festivalSnake) &&
     !input.noEgg?.has(petDef.id)
   ) {
     const eggRate = (isBoss ? PET_EGG_DROP_CHANCE.boss : PET_EGG_DROP_CHANCE.mob) * dropMult;
@@ -384,10 +387,10 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     }
   }
 
-  // 5. 節慶球掉落（季節關卡）
-  if (input.isSeason && rng() < FESTIVAL_BALL_DROP_CHANCE * (isBoss ? 8 : 1)) {
-    const ballIndex = Math.floor(rng() * 7);
-    pushPickup('ball', 0, -16, ballIndex, { ballIndex });
+  // 原作 seasonBall 在元宵節擊敗指定頭目時發放對應球色。
+  if (input.isSeason && !suppressSpecialLoot) {
+    const ballIndex = festivalBallForDefeat(monster.defId);
+    if (ballIndex !== undefined) pushPickup('ball', 0, 10, ballIndex, { ballIndex });
   }
 
   // 6. 經驗寶石、肉塊、Zeny 與寶箱

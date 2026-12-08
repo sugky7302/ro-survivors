@@ -1,6 +1,6 @@
 export {
   RUN_SNAPSHOT_PREFIX, canCaptureRun, captureRunSnapshot, decodeRunSnapshot, discardedRunResult, encodeRunSnapshot,
-  festivalBallsFromSnapshot, isRunSnapshotV1, isRunStage, restoreRunSnapshot, runSnapshotKey,
+  festivalBallForDefeat, festivalBallsFromSnapshot, isRunSnapshotV1, isRunStage, restoreRunSnapshot, runSnapshotKey,
 } from './model/run-snapshot';
 export type {
   RestoredRunSnapshot, RunCaptureConditions, RunCaptureHand, RunItemSnapshot, RunPlayerStatusSnapshot, RunSnapshotCapture, RunSnapshotV1,

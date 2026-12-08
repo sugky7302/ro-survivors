@@ -1688,7 +1688,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         y: p.y,
         value: p.value,
         ...(pyramid ? { magnet: p.magnetizing, vacuum: p.vacuum } : {}),
-        ...(p.itemId !== undefined ? { ref: p.itemId } : {}),
+        ...(p.itemId !== undefined || p.kind === 'ball' ? { ref: p.itemId ?? 0 } : {}),
         ...(p.quality !== undefined ? { quality: p.quality } : {}),
         ...(p.jewelKey !== undefined ? { jewel: p.jewelKey } : {}),
         ...(p.ballIndex !== undefined ? { ball: p.ballIndex } : {}),
@@ -3674,6 +3674,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     });
   }
 
+  /** 處理怪物擊殺，依關卡規則記錄本局獎勵與地面掉落。 */
   private killMonster(monster: RuntimeMonster): void {
     if (monster.dead) return;
     monster.dead = true;
@@ -3797,6 +3798,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const elapsedSec = this.elapsedMs / 1000;
     const dropRes = rollMonsterDeathDrops({
       monster,
+      stageId: this.waveState.script.stageId,
       ground: {
         bounds: this.mapBounds, playerX: this.playerX, playerY: this.playerY, pickups: this.pickups,
       },
@@ -3820,6 +3822,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       nextPickupId: () => this.nextEntityId++,
     });
     if (dropRes.droppedMeat) this.lastMeatAtSec = elapsedSec;
+    // 地上的球是獎勵提示。擊殺時即入本局獎勵，續玩或拾取時不重複發放。
+    for (const pickup of dropRes.pickups) {
+      if (pickup.kind === 'ball' && pickup.ballIndex !== undefined) this.lootBalls.push(pickup.ballIndex);
+    }
 
     this.events.push({
       type: 'monster_die',
@@ -4546,7 +4552,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return true;
   }
 
-  /** 發放地面獎勵，吸鐵只改變場上其他拾取物的吸附狀態。 */
+  /** 發放尚未結算的地面獎勵。節慶球在擊殺時已列入本局獎勵。 */
   private collectPickup(p: RuntimePickup, silent = false): void {
     this.events.push({
       type: 'pickup',
@@ -4641,7 +4647,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
         break;
       case 'ball':
-        if (p.ballIndex !== undefined) this.lootBalls.push(p.ballIndex);
+        if (!silent) this.events.push({ type: 'sfx', sound: 'bs_refinesuccess', volume: 0.5 });
         break;
       default:
         break;

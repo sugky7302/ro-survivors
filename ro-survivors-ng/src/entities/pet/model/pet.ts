@@ -36,8 +36,10 @@ export interface PetEntry { readonly intimacy: number; readonly at?: number; rea
 export interface PetCollection { readonly pets: Readonly<Record<string, PetEntry>> }
 
 export const PET_CATALOG: readonly PetDefinition[] = PET_DEFINITIONS;
+export const FESTIVAL_SNAKE_PET_ID = 'dark_snake_lord';
 const pets = new Map<string, PetDefinition>(PET_CATALOG.map((definition) => [definition.id, definition]));
-const hatchableEggs = new Map(PET_CATALOG.filter(({ from, secret }) => !from && !secret)
+const hatchableEggs = new Map(PET_CATALOG.filter(({ id, from, secret }) =>
+  !from && (!secret || id === FESTIVAL_SNAKE_PET_ID))
   .map(({ egg, id }) => [egg, id]));
 const roundedStats: ReadonlySet<PetStat> = new Set(['str', 'agi', 'vit', 'int', 'dex', 'luk']);
 

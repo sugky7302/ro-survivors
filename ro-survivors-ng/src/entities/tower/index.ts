@@ -26,6 +26,7 @@ export {
   TOWER_SPEEDS,
   TOWER_SPEED_STORAGE_KEY,
   TOWER_UPGRADES,
+  bestClearedTowerFloor,
   createTowerProgress,
   nextTowerSpeed,
   readTowerProgress,

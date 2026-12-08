@@ -68,7 +68,7 @@ describe('局內快照規則', () => {
     expect(decodeRunSnapshot(unsafe)).toBeNull();
   });
 
-  it('補齊舊節慶碎片，並將捨棄快照結算為未通關', () => {
+  it('補齊舊節慶球，並將捨棄快照結算為未通關', () => {
     const festival = captureRunSnapshot({ ...capture, stage: 'louyang', killsBy: new Map([
       ['rice_cake_boy', 1], ['spring_rabbit', 1], ['bacsojin', 1], ['poring', 20],
     ]) }, 500);
@@ -76,5 +76,16 @@ describe('局內快照規則', () => {
     expect(festivalBallsFromSnapshot({ ...festival, killsBy: [['spring_rabbit', 1]] })).toEqual([]);
     expect(festivalBallsFromSnapshot({ ...festival, runBalls: [2, 2, 3] })).toEqual([2, 2]);
     expect(discardedRunResult(festival)).toMatchObject({ time: 60.5, win: false, baseExp: 28, jobExp: 8, balls: [0, 1] });
+  });
+
+  it('舊 Angular 快照保留未拾取的球，原作與新版快照的地面球只計一次', () => {
+    const festival = captureRunSnapshot({ ...capture, stage: 'louyang', runBalls: [0, 2], pickups: [
+      { kind: 'ball', x: 1, y: 1, ball: 0, ref: 0 },
+      { kind: 'ball', x: 2, y: 2, ball: 2, value: 2, ref: 0 },
+      { kind: 'ball', x: 3, y: 3, ball: 1, value: 1 },
+      { kind: 'ball', x: 4, y: 4, ball: 6, value: 6 },
+    ] }, 500);
+    expect(festivalBallsFromSnapshot(festival)).toEqual([0, 2, 1]);
+    expect(discardedRunResult(festival).balls).toEqual([0, 2, 1]);
   });
 });

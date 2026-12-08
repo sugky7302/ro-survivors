@@ -1195,7 +1195,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         criticalSounds++;
         void this.battleSfx.playSfx('battle/critical-impact.wav', { volume: 0.25, limit: 2 }).catch(() => undefined);
       }
-      if (event.type === 'monster_die') story?.defeated(event.defId, event);
+      if (event.type === 'monster_die') {
+        story?.defeated(event.defId, event);
+        if (event.defId === 'dark_snake_lord') this.grantFestivalShadow();
+      }
+      if (event.type === 'tower_floor_clear') this.grantClearedTowerDyes(event.floor);
       if (event.type === 'horde_announce') this.showHordeAnnouncement(event.durationMs);
       if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
       if (event.type === 'sfx' && this.manifest) {
@@ -1698,6 +1702,31 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     });
     this.compactDropToastIds.push(id);
     if (this.compactDropToastIds.length > 4) this.overlay.dismissToast(this.compactDropToastIds.shift()!);
+  }
+
+  /** 在正式元宵節戰鬥中即時保存首次取得的 Shadow 染色。 */
+  private grantFestivalShadow(): void {
+    if (!this.characterId || this.stageId !== 'louyang' || this.story || this.activeReplay()) return;
+    try {
+      if (this.runs.grantFestivalShadow(this.characterId)) {
+        this.overlay.showToast({ text: this.translate.translate('Tinte Shadow desbloqueado.'), durationMs: 2700 });
+      }
+    } catch {
+      // 儲存暫時失敗時，結算會依本局的頭目擊殺紀錄補登染色。
+    }
+  }
+
+  /** 通過樓層時保存塔染色。重播期間不發放獎勵。 */
+  private grantClearedTowerDyes(floor: number): void {
+    if (!this.characterId || this.stageId !== 'endless' || this.activeReplay()) return;
+    try {
+      const names = this.runs.grantClearedTowerDyes(this.characterId, floor);
+      for (const name of names) {
+        this.overlay.showToast({ text: this.translate.translate('Tinte desbloqueado: {name}', { name }), durationMs: 2700 });
+      }
+    } catch {
+      // 儲存暫時失敗時，結算依最高通過樓層補登染色。
+    }
   }
 
   private enqueueDropReveals(items: readonly DropRevealItemView[]): void {

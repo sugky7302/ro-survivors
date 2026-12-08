@@ -146,7 +146,6 @@
     <app-character-create
       [slot]="creating() ?? 0"
       [characters]="characters()"
-      [unlocks]="stash().unlocks"
       [dyes]="profile().dyes"
       [storageError]="creationError()"
       (created)="add($event)"

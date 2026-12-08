@@ -122,10 +122,8 @@
                   roButton
                   type="button"
                   class="job-btn"
-                  [class.locked]="locked(entry.id)"
                   [active]="entry.id === job()"
                   [attr.aria-pressed]="entry.id === job()"
-                  [attr.aria-disabled]="locked(entry.id) ? 'true' : null"
                   [attr.title]="jobTitle(entry.id)"
                   [attr.data-job]="entry.id"
                   (click)="chooseJob(entry.id)"
@@ -134,9 +132,6 @@
                     <img [src]="url" alt="" />
                   }
                   <span>{{ label(entry.id) | translate }}</span>
-                  @if (locked(entry.id)) {
-                    <i class="job-lock" aria-hidden="true">🔒</i>
-                  }
                 </button>
               }
             </div>

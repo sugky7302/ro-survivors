@@ -92,7 +92,7 @@ export class CharactersComponent {
   protected readonly characters = signal<readonly CharacterV1[]>([]);
   protected readonly stash = signal(normalizeAccountStash());
   protected readonly cosmetics = signal<CosmeticCollection>({ owned: [], worn: {} });
-  protected readonly profile = signal<{ count: number; dyes: readonly number[] }>({
+  protected readonly profile = signal<{ count: number; dyes: readonly (number | string)[] }>({
     count: 0,
     dyes: [],
   });
@@ -210,6 +210,7 @@ export class CharactersComponent {
     this.creating.set(this.selectedSlot());
   }
 
+  /** 建立單機角色並保存初始裝備。 */
   protected add(draft: CharacterDraft): void {
     try {
       const stored = this.repository.read();
@@ -219,7 +220,6 @@ export class CharactersComponent {
         characters: stored,
         id: nextId(),
         createdAt: Date.now(),
-        unlocks: stash.unlocks,
       });
       const assigned = assignStarterGear(created, stash, nextId);
       saveRosterWithStash(this.storage, [...stored, assigned.character], assigned.stash);

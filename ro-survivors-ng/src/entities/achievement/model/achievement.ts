@@ -5,6 +5,7 @@ export const FOCUS_WEIGHT_MULTIPLIER = 3;
 export type AchievementCategory = (typeof ACHIEVEMENT_CATEGORIES)[number]['id'];
 export type PerkId = (typeof ACHIEVEMENT_PERKS)[number]['id'];
 
+/** 帳號成就與獎勵。染色接受舊版編號及原作名稱。 */
 export interface AchievementProgress {
   readonly kills: Readonly<Record<string, number>>;
   readonly totalKills: number;
@@ -18,12 +19,13 @@ export interface AchievementProgress {
   readonly perks: Readonly<Partial<Record<PerkId, number>>>;
   readonly perksOff: readonly string[];
   readonly seen: readonly string[];
-  readonly dyes: readonly number[];
+  readonly dyes: readonly (number | string)[];
 }
 
 /** 成就計數所需的角色等級、歷史進度及場次紀錄。 */
 export interface AchievementCharacter {
   readonly id: string;
+  readonly dev?: unknown;
   readonly job: string;
   readonly promotion?: string;
   readonly level: number;
@@ -67,6 +69,25 @@ const perks = new Map<PerkId, (typeof ACHIEVEMENT_PERKS)[number]>(ACHIEVEMENT_PE
 const emptyInputs: AchievementInputs = { pets: [], loyalPets: [] };
 const unique = <T>(values: readonly T[]) => [...new Set(values)];
 
+export const SHADOW_DYE = 'Shadow';
+const DYE_NAMES = new Map([[23, 'Black Guard'], [31, SHADOW_DYE], [32, 'Blood Savage'], [33, 'Bronze Sentry']]);
+
+/** 轉換舊版染色編號，並依一般角色的頭目紀錄補登 Shadow 染色。 */
+export function progressionDyes(
+  saved: unknown,
+  characters: readonly Pick<AchievementCharacter, 'id' | 'dev' | 'mvpsDefeated'>[] = [],
+): readonly (number | string)[] {
+  const dyes = Array.isArray(saved) ? saved.flatMap<number | string>((dye: unknown) => {
+    if (typeof dye === 'string' && dye) return [dye];
+    if (typeof dye === 'number' && Number.isSafeInteger(dye) && dye >= 0) return [DYE_NAMES.get(dye) ?? dye];
+    return [];
+  }) : [];
+  if (characters.some((char) => char.id !== 'dev' && !char.dev && char.mvpsDefeated?.includes('dark_snake_lord'))) {
+    dyes.push(SHADOW_DYE);
+  }
+  return unique(dyes);
+}
+
 /** 由角色記錄合併成就進度，保留已達到的一轉與二轉職業等級。 */
 export function normalizeAchievements(
   saved: Partial<AchievementProgress> = {}, characters: readonly AchievementCharacter[] = [],
@@ -93,7 +114,7 @@ export function normalizeAchievements(
       return Math.max(max, jobLevel, Number.isSafeInteger(priorLevel) ? priorLevel : 0);
     }, saved.maxJobLevel ?? 0),
     perks: { ...saved.perks }, perksOff: [...(saved.perksOff ?? [])],
-    seen: [...(saved.seen ?? [])], dyes: [...(saved.dyes ?? [])],
+    seen: [...(saved.seen ?? [])], dyes: progressionDyes(saved.dyes, eligible),
   };
 }
 
@@ -162,9 +183,11 @@ export function markAchievementsSeen(progress: AchievementProgress, inputs?: Ach
 }
 
 // 來源：build/main-B5fPZH1M.js 的 MI()。
-export function unlockAchievementDye(progress: AchievementProgress, dyeId: number): AchievementProgress {
-  if (!Number.isSafeInteger(dyeId) || dyeId < 0 || progress.dyes.includes(dyeId)) return progress;
-  return { ...progress, dyes: [...progress.dyes, dyeId] };
+/** 依原作名稱登記染色，重複發放時保留既有進度。 */
+export function unlockAchievementDye(progress: AchievementProgress, dye: number | string): AchievementProgress {
+  const current = progressionDyes(progress.dyes);
+  const dyes = progressionDyes([...current, dye]);
+  return dyes.length > current.length ? { ...progress, dyes } : progress;
 }
 
 function perkRank(progress: AchievementProgress, id: PerkId): number {
