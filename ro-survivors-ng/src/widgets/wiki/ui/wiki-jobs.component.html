@@ -67,7 +67,7 @@
       @for (item of artifacts; track item.id) {
         <div class="wk-item">
           <img [src]="asset('items/' + item.icon + '.png')" alt="" width="32" height="32" />
-          <div><b>{{ item.name | translate }}</b><small>{{ formatEffects(item.min) }} → {{ formatEffects(item.max) }}</small></div>
+          <div><b>{{ item.name | translate }}</b><small>{{ formatEffects(item.effects) }}</small></div>
         </div>
       }
     </div>

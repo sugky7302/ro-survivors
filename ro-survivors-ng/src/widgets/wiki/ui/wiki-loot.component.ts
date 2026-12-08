@@ -7,7 +7,7 @@ import {
   RARITIES, REFINE_ORE_IDS, REFINE_SUCCESS_RATES, WEAPON_BASE_DAMAGE_RANGE, getRefineMultiplier,
   getRefineOreId, getRefineSuccessRate,
 } from '@entities/item';
-import { chestCost, chestItemsByGroup } from '@entities/run-item';
+import { chestCost, chestItemsByGroup, chestItemEffectRange } from '@entities/run-item';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService, formatLocale } from '@shared/lib/i18n';
 import { gearAffixes, gearSlots, runRhythm } from './wiki-loot.data';
@@ -76,8 +76,9 @@ export class WikiLootComponent {
     0: this.i18n.translate('Auto skills'), 1: this.i18n.translate('Auto cofres'),
   }));
 
-  protected formatEffects(effects: readonly string[]): string {
-    return effects.map((effect) => this.i18n.translate(effect)).join(' · ');
+  /** 以介面語系顯示道具的效果範圍。 */
+  protected formatEffects(effects: Parameters<typeof chestItemEffectRange>[0]): string {
+    return chestItemEffectRange(effects, (key, args) => this.i18n.translate(key, args), this.i18n.locale());
   }
 
   protected asset(path: string): string {

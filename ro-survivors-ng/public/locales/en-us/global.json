@@ -43,5 +43,147 @@
     "defaultCloseLabel": "關閉"
   },
   "confirm": "OK",
-  "character": "Character"
+  "character": "Character",
+  "runItemEffect": {
+    "regen": {
+      "label": "HP recovery every 5 s",
+      "text": "{value} HP every 5 s"
+    },
+    "haste": {
+      "label": "Haste",
+      "text": "{value} Haste"
+    },
+    "maxHp": {
+      "label": "Max HP",
+      "text": "{value} Max HP"
+    },
+    "armor": {
+      "label": "Armor",
+      "text": "{value} Armor"
+    },
+    "area": {
+      "label": "Area",
+      "text": "{value} Area"
+    },
+    "pickup": {
+      "label": "Pickup radius",
+      "text": "{value} Pickup radius"
+    },
+    "zeny": {
+      "label": "Zeny gained",
+      "text": "{value} Zeny gained"
+    },
+    "discovery": {
+      "label": "Discovery",
+      "text": "{value} Discovery"
+    },
+    "moveSpeed": {
+      "label": "Movement speed",
+      "text": "{value} Movement speed"
+    },
+    "castSpeed": {
+      "label": "Cast speed",
+      "text": "{value} Cast speed"
+    },
+    "meleeReach": {
+      "label": "Melee reach",
+      "text": "{value} Melee reach"
+    },
+    "damage": {
+      "label": "Damage",
+      "text": "{value} Damage"
+    },
+    "crit": {
+      "label": "Critical chance",
+      "text": "{value} Critical chance"
+    },
+    "critDamage": {
+      "label": "Critical damage",
+      "text": "{value} Critical damage"
+    },
+    "dotDamage": {
+      "label": "Poison, burn and bleed damage",
+      "text": "{value} Poison, burn and bleed damage"
+    },
+    "flee": {
+      "label": "Flee",
+      "text": "{value} Flee"
+    },
+    "damageTaken": {
+      "label": "Damage taken",
+      "text": "{value} Damage taken"
+    },
+    "regenRatio": {
+      "label": "Max HP recovered every 5 s",
+      "text": "{value} of max HP every 5 s"
+    },
+    "lifesteal": {
+      "label": "Life steal",
+      "text": "{value} Life steal"
+    },
+    "doubleCast": {
+      "label": "Double cast chance",
+      "text": "{value} Double cast chance"
+    },
+    "exp": {
+      "label": "EXP gained",
+      "text": "{value} EXP gained"
+    },
+    "str": {
+      "label": "STR",
+      "text": "{value} STR"
+    },
+    "agi": {
+      "label": "AGI",
+      "text": "{value} AGI"
+    },
+    "vit": {
+      "label": "VIT",
+      "text": "{value} VIT"
+    },
+    "int": {
+      "label": "INT",
+      "text": "{value} INT"
+    },
+    "dex": {
+      "label": "DEX",
+      "text": "{value} DEX"
+    },
+    "luk": {
+      "label": "LUK",
+      "text": "{value} LUK"
+    },
+    "pierce": {
+      "label": "Pierce chance",
+      "text": "{value} Pierce chance"
+    },
+    "pierceDamage": {
+      "label": "Damage to the next target after piercing",
+      "text": "{value} Damage to the next target after piercing"
+    },
+    "fleeDamage": {
+      "label": "Damage for 4 s after dodging",
+      "text": "{value} Damage for 4 s after dodging"
+    },
+    "statusResist": {
+      "label": "Status ailment resistance",
+      "text": "{value} Status ailment resistance"
+    },
+    "halfSlowAndCurse": {
+      "label": "Halves the slow from slowing effects and Curse",
+      "text": "Halves the slow from slowing effects and Curse"
+    },
+    "statusDamageTaken": {
+      "label": "Poison, bleed and petrification damage over time taken",
+      "text": "{value} Poison, bleed and petrification damage over time taken"
+    },
+    "elementDamageTaken": {
+      "label": "Water, fire, wind and earth damage taken",
+      "text": "{value} Water, fire, wind and earth damage taken"
+    },
+    "lowHpHeal": {
+      "label": "Healing and status cleanse below 20% HP (once per run)",
+      "text": "Below 20% HP, restores {value} of max HP and clears status ailments (once per run)"
+    }
+  }
 }

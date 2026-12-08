@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { RouterLink } from '@angular/router';
 import { JOB_LEVEL_CAP } from '@entities/character';
 import { getFirstJobs, getJob, getSecondJobs, JobId, type JobDef } from '@entities/job';
-import { chestItemsByGroup } from '@entities/run-item';
+import { chestItemsByGroup, chestItemEffectRange } from '@entities/run-item';
 import { DEITY_WIKI_MAX_RANK, deityEffectTexts, getJobSkillPool, getSkill } from '@entities/skill';
 import { getJobTalents } from '@entities/talent';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
@@ -98,7 +98,8 @@ export class WikiJobsComponent {
     return resolveAssetUrl(path, this.assets.base());
   }
 
-  protected formatEffects(effects: readonly string[]): string {
-    return effects.join(' · ');
+  /** 以介面語系顯示道具的效果範圍。 */
+  protected formatEffects(effects: Parameters<typeof chestItemEffectRange>[0]): string {
+    return chestItemEffectRange(effects, (key, args) => this.i18n.translate(key, args), this.i18n.locale());
   }
 }

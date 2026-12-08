@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { EXPANDED_RUN_ITEM_LIST } from '@entities/run-item';
-import { TranslateService } from '@shared/lib/i18n';
+import { TranslateService, type Translator } from '@shared/lib/i18n';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { chestCardCopy, chestItemIcon } from '@entities/run-item';
 
-describe('picker-chest-copy E4 擴充料理圖示與四語系文案', () => {
+useLocaleFixtures();
+
+describe('picker-chest-copy E4 擴充料理圖示與五語系文案', () => {
   it('全部 5 種 E4 道具圖示皆保留傳入的 items/<id>.png fallback（不誤指 runitems/）', () => {
     for (const item of EXPANDED_RUN_ITEM_LIST) {
       const fallback = `assets/items/${item.icon}.png`;
@@ -14,11 +17,11 @@ describe('picker-chest-copy E4 擴充料理圖示與四語系文案', () => {
     expect(chestItemIcon('p_dmg', 'assets/items/657.png')).toBe('assets/runitems/p_dmg.png');
   });
 
-  it('5 種 E4 道具於四種語系（zh-TW / en / es / ja）皆輸出完整翻譯與品質數值', async () => {
+  it('5 種 E4 道具於五種語系皆輸出完整翻譯與品質數值', async () => {
     TestBed.resetTestingModule();
     const i18n = TestBed.inject(TranslateService);
-    const locales = ['zh-TW', 'en', 'es', 'ja'] as const;
-    const translate = (key: string) => i18n.translate(key);
+    const locales = ['zh-TW', 'en', 'es', 'ja', 'pt-BR'] as const;
+    const translate: Translator = (key, args) => i18n.translate(key, args);
 
     for (const locale of locales) {
       await i18n.setLocale(locale);
@@ -28,10 +31,12 @@ describe('picker-chest-copy E4 擴充料理圖示與四語系文案', () => {
         if (locale !== 'es') {
           expect(localizedName, `${locale} 應翻譯名稱 ${item.id}`).not.toBe(item.name);
         }
-        const copy = chestCardCopy(item.id, midValue, [], translate);
+        const copy = chestCardCopy(item.id, midValue, [], translate, locale);
         expect(copy, `${locale} ${item.id} 應產生卡片文案`).toBeDefined();
         expect(copy!.lines.length, `${locale} ${item.id} 應有效果行`).toBeGreaterThan(0);
         for (const line of copy!.lines) {
+          expect(line).not.toContain('global.runItemEffect');
+          expect(line).not.toContain('{value}');
           expect(line).not.toContain('{0}');
           if (locale === 'zh-TW') {
             expect(line).not.toMatch(/de resistencia|velocidad|veneno|Agua, Fuego|limpia estados/);

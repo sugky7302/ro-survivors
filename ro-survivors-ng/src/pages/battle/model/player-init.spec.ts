@@ -184,7 +184,7 @@ it('神器逐次取整，卡片上的累積值等於套用的固定值', () => {
   const base = computeBattleStats({ ...input, runItems: {} }).stats;
   const rolls = [10, 10, 10];
   const after = computeBattleStats({ ...input, runItems: { g_bulwark: { vals: rolls, stacks: 3 } } }).stats;
-  const tooltip = chestCardCopy('g_bulwark', undefined, rolls, (key) => key);
+  const tooltip = chestCardCopy('g_bulwark', undefined, rolls, (key, args) => String(args?.['value'] ?? key));
   expect(tooltip?.lines[0]).toMatch(/\+3\b/);
   expect(after.armor - base.armor).toBe(3);
 });

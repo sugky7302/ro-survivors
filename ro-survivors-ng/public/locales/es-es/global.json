@@ -43,5 +43,147 @@
     "defaultCloseLabel": "關閉"
   },
   "confirm": "Vale",
-  "character": "Personaje"
+  "character": "Personaje",
+  "runItemEffect": {
+    "regen": {
+      "label": "HP cada 5 s",
+      "text": "{value} HP cada 5 s"
+    },
+    "haste": {
+      "label": "Celeridad",
+      "text": "{value} Celeridad"
+    },
+    "maxHp": {
+      "label": "HP máximo",
+      "text": "{value} HP máximo"
+    },
+    "armor": {
+      "label": "Armadura",
+      "text": "{value} Armadura"
+    },
+    "area": {
+      "label": "Área",
+      "text": "{value} Área"
+    },
+    "pickup": {
+      "label": "Radio de recogida",
+      "text": "{value} Radio de recogida"
+    },
+    "zeny": {
+      "label": "Zeny",
+      "text": "{value} Zeny"
+    },
+    "discovery": {
+      "label": "Descubrimiento",
+      "text": "{value} Descubrimiento"
+    },
+    "moveSpeed": {
+      "label": "Velocidad de movimiento",
+      "text": "{value} Velocidad de movimiento"
+    },
+    "castSpeed": {
+      "label": "Rapidez de casteo",
+      "text": "{value} Rapidez de casteo"
+    },
+    "meleeReach": {
+      "label": "Alcance cuerpo a cuerpo",
+      "text": "{value} Alcance cuerpo a cuerpo"
+    },
+    "damage": {
+      "label": "Daño",
+      "text": "{value} Daño"
+    },
+    "crit": {
+      "label": "Probabilidad de crítico",
+      "text": "{value} Probabilidad de crítico"
+    },
+    "critDamage": {
+      "label": "Daño crítico",
+      "text": "{value} Daño crítico"
+    },
+    "dotDamage": {
+      "label": "Daño de venenos, quemaduras y sangrados",
+      "text": "{value} Daño de venenos, quemaduras y sangrados"
+    },
+    "flee": {
+      "label": "Flee",
+      "text": "{value} Flee"
+    },
+    "damageTaken": {
+      "label": "Daño recibido",
+      "text": "{value} Daño recibido"
+    },
+    "regenRatio": {
+      "label": "Vida máxima recuperada cada 5 s",
+      "text": "{value} del HP máximo cada 5 s"
+    },
+    "lifesteal": {
+      "label": "Robo de vida",
+      "text": "{value} Robo de vida"
+    },
+    "doubleCast": {
+      "label": "Probabilidad de doble casteo",
+      "text": "{value} Probabilidad de doble casteo"
+    },
+    "exp": {
+      "label": "EXP obtenida",
+      "text": "{value} EXP obtenida"
+    },
+    "str": {
+      "label": "STR",
+      "text": "{value} STR"
+    },
+    "agi": {
+      "label": "AGI",
+      "text": "{value} AGI"
+    },
+    "vit": {
+      "label": "VIT",
+      "text": "{value} VIT"
+    },
+    "int": {
+      "label": "INT",
+      "text": "{value} INT"
+    },
+    "dex": {
+      "label": "DEX",
+      "text": "{value} DEX"
+    },
+    "luk": {
+      "label": "LUK",
+      "text": "{value} LUK"
+    },
+    "pierce": {
+      "label": "Probabilidad de perforación",
+      "text": "{value} Probabilidad de perforación"
+    },
+    "pierceDamage": {
+      "label": "Daño al siguiente objetivo tras perforar",
+      "text": "{value} Daño al siguiente objetivo tras perforar"
+    },
+    "fleeDamage": {
+      "label": "Daño durante 4 s tras esquivar",
+      "text": "{value} Daño durante 4 s tras esquivar"
+    },
+    "statusResist": {
+      "label": "Resistencia a estados alterados",
+      "text": "{value} Resistencia a estados alterados"
+    },
+    "halfSlowAndCurse": {
+      "label": "Reduce a la mitad la ralentización y la maldición",
+      "text": "Reduce a la mitad la ralentización y la maldición"
+    },
+    "statusDamageTaken": {
+      "label": "Daño continuo de veneno, sangrado y petrificación",
+      "text": "{value} Daño continuo de veneno, sangrado y petrificación"
+    },
+    "elementDamageTaken": {
+      "label": "Daño recibido de Agua, Fuego, Viento y Tierra",
+      "text": "{value} Daño recibido de Agua, Fuego, Viento y Tierra"
+    },
+    "lowHpHeal": {
+      "label": "Recuperación al bajar del 20% de HP y limpieza de estados (una vez por partida)",
+      "text": "Recupera {value} del HP máximo y elimina estados al bajar del 20% del HP (1 vez por partida)"
+    }
+  }
 }

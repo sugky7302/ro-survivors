@@ -43,5 +43,147 @@
     "defaultCloseLabel": "關閉"
   },
   "confirm": "OK",
-  "character": "キャラクター"
+  "character": "キャラクター",
+  "runItemEffect": {
+    "regen": {
+      "label": "HP回復（5秒ごと）",
+      "text": "5秒ごとにHP {value}"
+    },
+    "haste": {
+      "label": "ヘイスト",
+      "text": "{value} ヘイスト"
+    },
+    "maxHp": {
+      "label": "最大HP",
+      "text": "{value} 最大HP"
+    },
+    "armor": {
+      "label": "防御力",
+      "text": "{value} 防御力"
+    },
+    "area": {
+      "label": "範囲",
+      "text": "{value} 範囲"
+    },
+    "pickup": {
+      "label": "拾得範囲",
+      "text": "{value} 拾得範囲"
+    },
+    "zeny": {
+      "label": "Zeny獲得量",
+      "text": "{value} Zeny獲得量"
+    },
+    "discovery": {
+      "label": "発見率",
+      "text": "{value} 発見率"
+    },
+    "moveSpeed": {
+      "label": "移動速度",
+      "text": "{value} 移動速度"
+    },
+    "castSpeed": {
+      "label": "詠唱速度",
+      "text": "{value} 詠唱速度"
+    },
+    "meleeReach": {
+      "label": "近接攻撃の射程",
+      "text": "{value} 近接攻撃の射程"
+    },
+    "damage": {
+      "label": "ダメージ",
+      "text": "{value} ダメージ"
+    },
+    "crit": {
+      "label": "クリティカル率",
+      "text": "{value} クリティカル率"
+    },
+    "critDamage": {
+      "label": "クリティカルダメージ",
+      "text": "{value} クリティカルダメージ"
+    },
+    "dotDamage": {
+      "label": "毒・炎上・出血ダメージ",
+      "text": "{value} 毒・炎上・出血ダメージ"
+    },
+    "flee": {
+      "label": "回避率",
+      "text": "{value} 回避率"
+    },
+    "damageTaken": {
+      "label": "被ダメージ",
+      "text": "{value} 被ダメージ"
+    },
+    "regenRatio": {
+      "label": "最大HP回復率（5秒ごと）",
+      "text": "5秒ごとに最大HPの {value} を回復"
+    },
+    "lifesteal": {
+      "label": "HP吸収",
+      "text": "{value} HP吸収"
+    },
+    "doubleCast": {
+      "label": "二重詠唱率",
+      "text": "{value} 二重詠唱率"
+    },
+    "exp": {
+      "label": "経験値獲得量",
+      "text": "{value} 経験値獲得量"
+    },
+    "str": {
+      "label": "STR",
+      "text": "{value} STR"
+    },
+    "agi": {
+      "label": "AGI",
+      "text": "{value} AGI"
+    },
+    "vit": {
+      "label": "VIT",
+      "text": "{value} VIT"
+    },
+    "int": {
+      "label": "INT",
+      "text": "{value} INT"
+    },
+    "dex": {
+      "label": "DEX",
+      "text": "{value} DEX"
+    },
+    "luk": {
+      "label": "LUK",
+      "text": "{value} LUK"
+    },
+    "pierce": {
+      "label": "貫通率",
+      "text": "{value} 貫通率"
+    },
+    "pierceDamage": {
+      "label": "貫通後の次の対象へのダメージ",
+      "text": "{value} 貫通後の次の対象へのダメージ"
+    },
+    "fleeDamage": {
+      "label": "回避後4秒間のダメージ",
+      "text": "{value} 回避後4秒間のダメージ"
+    },
+    "statusResist": {
+      "label": "状態異常耐性",
+      "text": "{value} 状態異常耐性"
+    },
+    "halfSlowAndCurse": {
+      "label": "鈍足と呪いによる移動速度低下を半減する",
+      "text": "鈍足と呪いによる移動速度低下を半減する"
+    },
+    "statusDamageTaken": {
+      "label": "毒・出血・石化の継続被ダメージ",
+      "text": "{value} 毒・出血・石化の継続被ダメージ"
+    },
+    "elementDamageTaken": {
+      "label": "水・火・風・地属性の被ダメージ",
+      "text": "{value} 水・火・風・地属性の被ダメージ"
+    },
+    "lowHpHeal": {
+      "label": "HPが20%未満で回復し状態異常を解除（1プレイ1回）",
+      "text": "HPが20%未満になると最大HPの {value} を回復し、状態異常を解除（1プレイ1回）"
+    }
+  }
 }

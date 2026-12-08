@@ -6,6 +6,9 @@
  * - 依 scripts/check-data-localization.mjs 規範，本資料檔內字串字面值不得包含 CJK 字元。
  */
 
+import type { ChestItemEffect } from '../run-item-effect';
+
+/** 擴充局內道具可使用的寶箱槽位。 */
 export const ExpandedRunItemSlot = {
   Potion: 'potion',
   Elixir: 'elixir',
@@ -30,11 +33,8 @@ export interface ExpandedRunItemSpec {
   readonly unit: boolean;
   readonly expanded: true;
   readonly source: string;
-  /** 寶箱三選一顯示用範本（依品質上下限，對齊 `chest-item-descriptions.ts`）。 */
-  readonly min: readonly string[];
-  readonly max: readonly string[];
-  /** 各範本行的數值乘數；`null` 代表固定敘述，不代入數值。 */
-  readonly scales?: readonly (number | null)[];
+  /** 顯示效果區間及每次取得的數值比例。 */
+  readonly displayEffects: readonly ChestItemEffect[];
   readonly effects: readonly ExpandedRunItemEffect[];
 }
 
@@ -49,9 +49,7 @@ export const EXPANDED_RUN_ITEM_LIST: readonly ExpandedRunItemSpec[] = [
     unit: false,
     expanded: true,
     source: 'RO Mochi (item 554) adapted for E4 dish slot',
-    min: ['+10% de resistencia a estados alterados'],
-    max: ['+20% de resistencia a estados alterados'],
-    scales: [100],
+    displayEffects: [{ kind: 'statusResist', min: 10, max: 20, scale: 100, unit: 'percent' }],
     effects: [{ key: 'ext.statusResist', ratio: 1 }],
   },
 
@@ -65,17 +63,7 @@ export const EXPANDED_RUN_ITEM_LIST: readonly ExpandedRunItemSpec[] = [
     unit: false,
     expanded: true,
     source: 'RO Increase Agility Lv10 Scroll (item 12216) adapted for E4 blessing slot',
-    min: [
-      '+5% de velocidad de movimiento',
-      '+2% de Flee',
-      'Reduce a la mitad la ralentización y la maldición',
-    ],
-    max: [
-      '+15% de velocidad de movimiento',
-      '+6% de Flee',
-      'Reduce a la mitad la ralentización y la maldición',
-    ],
-    scales: [100, 40, null],
+    displayEffects: [{ kind: 'moveSpeed', min: 5, max: 15, scale: 100, unit: 'percent' }, { kind: 'flee', min: 2, max: 6, scale: 40, unit: 'percent' }, { kind: 'halfSlowAndCurse' }],
     effects: [
       { key: 'speedMult', ratio: 1 },
       { key: 'flee', ratio: 0.4 },
@@ -93,9 +81,7 @@ export const EXPANDED_RUN_ITEM_LIST: readonly ExpandedRunItemSpec[] = [
     unit: false,
     expanded: true,
     source: 'RO Panacea (item 525) adapted for E4 elixir slot',
-    min: ['-30% de daño continuo de veneno, sangrado y petrificación'],
-    max: ['-50% de daño continuo de veneno, sangrado y petrificación'],
-    scales: [100],
+    displayEffects: [{ kind: 'statusDamageTaken', min: -30, max: -50, scale: 100, unit: 'percent' }],
     effects: [{ key: 'ext.statusDotReduction', ratio: 1 }],
   },
 
@@ -109,9 +95,7 @@ export const EXPANDED_RUN_ITEM_LIST: readonly ExpandedRunItemSpec[] = [
     unit: false,
     expanded: true,
     source: 'RO Dragon Breath Cocktail (item 12204) adapted for E4 elemental dish slot',
-    min: ['-10% de daño de Agua, Fuego, Viento y Tierra'],
-    max: ['-20% de daño de Agua, Fuego, Viento y Tierra'],
-    scales: [100],
+    displayEffects: [{ kind: 'elementDamageTaken', min: -10, max: -20, scale: 100, unit: 'percent' }],
     effects: [{ key: 'ext.elem4Reduction', ratio: 1 }],
   },
 
@@ -125,9 +109,7 @@ export const EXPANDED_RUN_ITEM_LIST: readonly ExpandedRunItemSpec[] = [
     unit: false,
     expanded: true,
     source: 'RO Yggdrasil Berry (item 607) adapted for E4 potion slot',
-    min: ['Recupera un 25% HP máximo y limpia estados al bajar del 20% HP (1 vez por partida)'],
-    max: ['Recupera un 45% HP máximo y limpia estados al bajar del 20% HP (1 vez por partida)'],
-    scales: [100],
+    displayEffects: [{ kind: 'lowHpHeal', min: 25, max: 45, scale: 100, unit: 'percent' }],
     effects: [{ key: 'ext.yggdrasilBrewHeal', ratio: 1 }],
   },
 ];

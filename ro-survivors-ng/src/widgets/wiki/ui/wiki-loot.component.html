@@ -33,7 +33,7 @@
         @for (item of group.items; track item.id) {
           <div class="wk-item">
             <img [src]="asset(group.slot === 'dish' ? 'items/' + item.icon + '.png' : 'runitems/' + item.id + '.png')" alt="" width="32" height="32" />
-            <div><b>{{ item.name | translate }}</b><small>{{ formatEffects(item.min) }} → {{ formatEffects(item.max) }}</small>
+            <div><b>{{ item.name | translate }}</b><small>{{ formatEffects(item.effects) }}</small>
               @if (item.id === 'p_reach' || item.id === 'b_reach') { <em class="wk-build">{{ 'Solo con golpes cuerpo a cuerpo' | translate }}</em> }
               @if (item.id === 'e_dot') { <em class="wk-build">{{ 'Solo si ya has envenenado, quemado o hecho sangrar' | translate }}</em> }
             </div>

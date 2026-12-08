@@ -213,7 +213,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const item = this.chestBar()?.slots.find((slot) => slot.state === 'filled' && slot.itemId === itemId);
     const quality = this.cardRarity(choice.rarity);
     const copy = chestCardCopy(itemId, choice.descriptionArgs?.['value'], item?.values ?? [],
-      (key) => this.i18n.translate(key));
+      (key, args) => this.i18n.translate(key, args), this.i18n.locale());
     const name = this.i18n.translate(choice.titleKey);
     const typeKey = copy?.typeKey ?? choice.subKey;
     const title = item ? name + ' +' + ((item.level ?? 0) + 1) : name;

@@ -123,6 +123,10 @@ async function openWikiSection(section: WikiSectionId) {
   const page: HTMLElement = fixture.nativeElement.querySelector('.wk-detail');
   return {
     page,
+    open: (section: WikiSectionId) => {
+      fixture.componentRef.setInput('initialSection', section);
+      fixture.detectChanges();
+    },
     text: (selector: string) => page.querySelector(selector)?.textContent?.trim(),
     set: (selector: string, value: number) => {
       const element = page.querySelector<HTMLInputElement>(selector)!;
@@ -200,6 +204,26 @@ it('本局章列出寶箱價格、單機難度範圍和累積升級', async () =
   expect(firstDifficulty.cells[2].textContent?.trim()).toBe('+30%');
   expect(wiki.page.textContent).toContain('累積升級');
   expect(wiki.page.textContent).not.toContain('隊長');
+});
+
+it('繁中百科的神器及道具效果顯示語系數字與名稱', async () => {
+  const fragments = /de daño|de zeny|de crítico|máximo|cada|velocidad|global\.runItemEffect/u;
+  const wiki = await openWikiSection('deity');
+  const items = [...wiki.page.querySelectorAll('.wk-item small')].map((node) => node.textContent ?? '');
+  expect(items).toHaveLength(13);
+  expect(items.join(' ')).not.toMatch(fragments);
+  expect(items.join(' ')).toContain('+0.6 護甲');
+  expect(items.join(' ')).toContain('+2.5% 穿透後下一目標傷害');
+  const tabs = [...wiki.page.querySelectorAll('[data-deity-job]')].map((button) => button.getAttribute('data-deity-job'));
+  expect(tabs.length).toBeGreaterThan(10);
+  for (const id of tabs) {
+    wiki.click(`[data-deity-job="${id}"]`);
+    expect(wiki.page.querySelector('.wk-deity-list')?.textContent).not.toMatch(fragments);
+  }
+  wiki.open('run');
+  const drops = [...wiki.page.querySelectorAll('.wk-slot-box .wk-item small')];
+  expect(drops.length).toBeGreaterThan(30);
+  expect(drops.map((node) => node.textContent).join(' ')).not.toMatch(fragments);
 });
 
 it('神祇章切換職業與階級時更新效果及神器清單', async () => {

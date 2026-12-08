@@ -5,6 +5,7 @@ import { EXPANDED_RUN_ITEM_LIST } from '@entities/run-item';
 import type { LocalTowerReplay } from '@entities/tower';
 import type { AssetManifest } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 
 import {
   RUN_ITEM_MAX_SLOTS,
@@ -289,6 +290,21 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
   });
 
 describe('局內道具的詳細提示', () => {
+  useLocaleFixtures();
+
+  it('繁中神器說明顯示整數效果，且沒有舊西班牙文句型', async () => {
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    const bundle = buildRunItemHudView({
+      runItemSlots: { deity: { item: 'g_memory', quality: 3, vals: [10, 10] } },
+      translate: (key, args) => i18n.translate(key, args),
+      locale: i18n.locale(),
+    }, MOCK_MANIFEST);
+    const lines = bundle.slots.find((slot) => slot.itemId === 'g_memory')?.tooltip?.body?.lines;
+    expect(lines).toEqual(['+2 DEX', '+2% 貫穿機率', '+6% 穿透後下一目標傷害']);
+    expect(lines?.join(' ')).not.toMatch(/de daño|de zeny|de crítico|máximo|cada|velocidad/u);
+  });
+
   it('所有寶箱道具都提供原作效果、品質與累積層數', () => {
     for (const item of [...Object.values(RUN_ITEM_SPECS), ...EXPANDED_RUN_ITEM_LIST]) {
       const bundle = buildRunItemHudView({

@@ -130,6 +130,7 @@ export interface RunItemHudInput {
   readonly isEndless?: boolean;
   readonly needsSkillDeity?: boolean;
   readonly translate?: Translator;
+  readonly locale?: Locale;
   readonly skillCooldowns?: readonly { readonly id: string; readonly cooldownMs: number; readonly maxCooldownMs: number }[];
 
 }
@@ -241,7 +242,7 @@ export function buildRunItemHudView(
         quality: rarity.index,
         lines: isSkillDeity
           ? deityEffectTexts(entry.item, entry.vals.length, t)
-          : chestCardCopy(entry.item, undefined, entry.vals, t)?.lines ?? [],
+          : chestCardCopy(entry.item, undefined, entry.vals, t, input.locale)?.lines ?? [],
         stacks: entry.vals.length,
         cooldown: cooldown && { currentMs: cooldown.cooldownMs, totalMs: cooldown.maxCooldownMs },
       }, t);

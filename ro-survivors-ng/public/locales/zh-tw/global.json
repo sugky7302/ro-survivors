@@ -43,5 +43,147 @@
     "defaultCloseLabel": "關閉"
   },
   "confirm": "確定",
-  "character": "角色"
+  "character": "角色",
+  "runItemEffect": {
+    "regen": {
+      "label": "回血量（每 5 秒）",
+      "text": "每 5 秒 {value} HP"
+    },
+    "haste": {
+      "label": "冷卻縮減",
+      "text": "{value} 冷卻縮減"
+    },
+    "maxHp": {
+      "label": "最大 HP",
+      "text": "{value} 最大 HP"
+    },
+    "armor": {
+      "label": "護甲",
+      "text": "{value} 護甲"
+    },
+    "area": {
+      "label": "範圍",
+      "text": "{value} 範圍"
+    },
+    "pickup": {
+      "label": "拾取半徑",
+      "text": "{value} 拾取半徑"
+    },
+    "zeny": {
+      "label": "金幣獲得量",
+      "text": "{value} 金幣獲得量"
+    },
+    "discovery": {
+      "label": "發現率",
+      "text": "{value} 發現率"
+    },
+    "moveSpeed": {
+      "label": "移動速度",
+      "text": "{value} 移動速度"
+    },
+    "castSpeed": {
+      "label": "詠唱速度",
+      "text": "{value} 詠唱速度"
+    },
+    "meleeReach": {
+      "label": "近戰攻擊範圍",
+      "text": "{value} 近戰攻擊範圍"
+    },
+    "damage": {
+      "label": "傷害",
+      "text": "{value} 傷害"
+    },
+    "crit": {
+      "label": "暴擊率",
+      "text": "{value} 暴擊率"
+    },
+    "critDamage": {
+      "label": "暴擊傷害",
+      "text": "{value} 暴擊傷害"
+    },
+    "dotDamage": {
+      "label": "中毒、燃燒與出血傷害",
+      "text": "{value} 中毒、燃燒與出血傷害"
+    },
+    "flee": {
+      "label": "迴避率",
+      "text": "{value} 迴避率"
+    },
+    "damageTaken": {
+      "label": "受到傷害",
+      "text": "{value} 受到傷害"
+    },
+    "regenRatio": {
+      "label": "最大 HP 回復量（每 5 秒）",
+      "text": "每 5 秒回復最大 HP 的 {value}"
+    },
+    "lifesteal": {
+      "label": "生命偷取",
+      "text": "{value} 生命偷取"
+    },
+    "doubleCast": {
+      "label": "雙重詠唱機率",
+      "text": "{value} 雙重詠唱機率"
+    },
+    "exp": {
+      "label": "經驗值獲得量",
+      "text": "{value} 經驗值獲得量"
+    },
+    "str": {
+      "label": "STR",
+      "text": "{value} STR"
+    },
+    "agi": {
+      "label": "AGI",
+      "text": "{value} AGI"
+    },
+    "vit": {
+      "label": "VIT",
+      "text": "{value} VIT"
+    },
+    "int": {
+      "label": "INT",
+      "text": "{value} INT"
+    },
+    "dex": {
+      "label": "DEX",
+      "text": "{value} DEX"
+    },
+    "luk": {
+      "label": "LUK",
+      "text": "{value} LUK"
+    },
+    "pierce": {
+      "label": "貫穿機率",
+      "text": "{value} 貫穿機率"
+    },
+    "pierceDamage": {
+      "label": "穿透後下一目標傷害",
+      "text": "{value} 穿透後下一目標傷害"
+    },
+    "fleeDamage": {
+      "label": "迴避後 4 秒內傷害",
+      "text": "{value} 迴避後 4 秒內傷害"
+    },
+    "statusResist": {
+      "label": "異常狀態抗性",
+      "text": "{value} 異常狀態抗性"
+    },
+    "halfSlowAndCurse": {
+      "label": "緩速與詛咒的減速量減半",
+      "text": "緩速與詛咒的減速量減半"
+    },
+    "statusDamageTaken": {
+      "label": "受到的中毒、出血與石化持續傷害",
+      "text": "{value} 受到的中毒、出血與石化持續傷害"
+    },
+    "elementDamageTaken": {
+      "label": "受到的水、火、風、地屬性傷害",
+      "text": "{value} 受到的水、火、風、地屬性傷害"
+    },
+    "lowHpHeal": {
+      "label": "低於 20% HP 時回復並清除異常（每局一次）",
+      "text": "HP 低於 20% 時回復最大 HP 的 {value}，並清除異常狀態（每局 1 次）"
+    }
+  }
 }

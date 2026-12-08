@@ -43,5 +43,147 @@
     "defaultCloseLabel": "關閉"
   },
   "confirm": "OK",
-  "character": "Personagem"
+  "character": "Personagem",
+  "runItemEffect": {
+    "regen": {
+      "label": "Recuperação de HP a cada 5 s",
+      "text": "{value} HP a cada 5 s"
+    },
+    "haste": {
+      "label": "Aceleração",
+      "text": "{value} Aceleração"
+    },
+    "maxHp": {
+      "label": "HP máximo",
+      "text": "{value} HP máximo"
+    },
+    "armor": {
+      "label": "Armadura",
+      "text": "{value} Armadura"
+    },
+    "area": {
+      "label": "Área",
+      "text": "{value} Área"
+    },
+    "pickup": {
+      "label": "Raio de coleta",
+      "text": "{value} Raio de coleta"
+    },
+    "zeny": {
+      "label": "Zeny obtido",
+      "text": "{value} Zeny obtido"
+    },
+    "discovery": {
+      "label": "Descoberta",
+      "text": "{value} Descoberta"
+    },
+    "moveSpeed": {
+      "label": "Velocidade de movimento",
+      "text": "{value} Velocidade de movimento"
+    },
+    "castSpeed": {
+      "label": "Velocidade de conjuração",
+      "text": "{value} Velocidade de conjuração"
+    },
+    "meleeReach": {
+      "label": "Alcance corpo a corpo",
+      "text": "{value} Alcance corpo a corpo"
+    },
+    "damage": {
+      "label": "Dano",
+      "text": "{value} Dano"
+    },
+    "crit": {
+      "label": "Chance de crítico",
+      "text": "{value} Chance de crítico"
+    },
+    "critDamage": {
+      "label": "Dano crítico",
+      "text": "{value} Dano crítico"
+    },
+    "dotDamage": {
+      "label": "Dano de veneno, queimadura e sangramento",
+      "text": "{value} Dano de veneno, queimadura e sangramento"
+    },
+    "flee": {
+      "label": "Esquiva",
+      "text": "{value} Esquiva"
+    },
+    "damageTaken": {
+      "label": "Dano recebido",
+      "text": "{value} Dano recebido"
+    },
+    "regenRatio": {
+      "label": "HP máximo recuperado a cada 5 s",
+      "text": "{value} do HP máximo a cada 5 s"
+    },
+    "lifesteal": {
+      "label": "Roubo de vida",
+      "text": "{value} Roubo de vida"
+    },
+    "doubleCast": {
+      "label": "Chance de conjuração dupla",
+      "text": "{value} Chance de conjuração dupla"
+    },
+    "exp": {
+      "label": "EXP obtida",
+      "text": "{value} EXP obtida"
+    },
+    "str": {
+      "label": "STR",
+      "text": "{value} STR"
+    },
+    "agi": {
+      "label": "AGI",
+      "text": "{value} AGI"
+    },
+    "vit": {
+      "label": "VIT",
+      "text": "{value} VIT"
+    },
+    "int": {
+      "label": "INT",
+      "text": "{value} INT"
+    },
+    "dex": {
+      "label": "DEX",
+      "text": "{value} DEX"
+    },
+    "luk": {
+      "label": "LUK",
+      "text": "{value} LUK"
+    },
+    "pierce": {
+      "label": "Chance de perfuração",
+      "text": "{value} Chance de perfuração"
+    },
+    "pierceDamage": {
+      "label": "Dano ao próximo alvo após perfurar",
+      "text": "{value} Dano ao próximo alvo após perfurar"
+    },
+    "fleeDamage": {
+      "label": "Dano por 4 s após esquivar",
+      "text": "{value} Dano por 4 s após esquivar"
+    },
+    "statusResist": {
+      "label": "Resistência a estados alterados",
+      "text": "{value} Resistência a estados alterados"
+    },
+    "halfSlowAndCurse": {
+      "label": "Reduz pela metade a lentidão de efeitos de redução de velocidade e da Maldição",
+      "text": "Reduz pela metade a lentidão de efeitos de redução de velocidade e da Maldição"
+    },
+    "statusDamageTaken": {
+      "label": "Dano contínuo recebido de veneno, sangramento e petrificação",
+      "text": "{value} Dano contínuo recebido de veneno, sangramento e petrificação"
+    },
+    "elementDamageTaken": {
+      "label": "Dano recebido de Água, Fogo, Vento e Terra",
+      "text": "{value} Dano recebido de Água, Fogo, Vento e Terra"
+    },
+    "lowHpHeal": {
+      "label": "Cura e remoção de estados abaixo de 20% do HP (uma vez por partida)",
+      "text": "Abaixo de 20% do HP, recupera {value} do HP máximo e remove estados alterados (uma vez por partida)"
+    }
+  }
 }
