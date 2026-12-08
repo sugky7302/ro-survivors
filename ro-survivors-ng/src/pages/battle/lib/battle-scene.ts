@@ -52,7 +52,7 @@ import { MapTorchVisuals } from './map-torch-visuals';
 import { MoonBellVisual } from './moon-bell-visual';
 import { hasPlayerImpact, playerImpactPose } from './player-hit-feedback';
 import type { CharacterLook } from '@entities/character';
-import { spanishTranslator, type Translator } from '@shared/lib/i18n';
+import { monsterNameKey, spanishTranslator, type Translator } from '@shared/lib/i18n';
 import type {
   BattleAttackTelegraph,
   BattleBossArea,
@@ -1863,10 +1863,11 @@ export class BattleScene {
     }
   }
 
+  /** 在戰鬥場景顯示目前語系的發言或頭目施法提示。 */
   private spawnSpeechBubble(
     x: number, y: number, textKey: string, durationMs: number, fadeMs: number, boss?: BattleMonsterState,
   ): void {
-    const text = boss ? `${this.translator(boss.name)}: ${this.translator(textKey)}!!` : this.translator(textKey);
+    const text = boss ? `${this.translator(monsterNameKey(boss.name))}: ${this.translator(textKey)}!!` : this.translator(textKey);
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     if (!context) return;

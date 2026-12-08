@@ -43,7 +43,7 @@ import { TALENT_POINTS_PER_ROW } from '@entities/talent';
 import { PET_ACCESSORY_MULTIPLIER, PET_ACCESSORY_PRICE, PET_EGG_DROP_CHANCE, PET_EVOLUTION_KILLS, PET_INTIMACY_TIERS, type PetBonus } from '@entities/pet';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
-import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { formatLocale, monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import {
   WIKI_DATA_SNAPSHOT,
@@ -724,8 +724,9 @@ export class WikiDialogComponent {
   /** 原作 Wn、Re(gn,1)、Si。 */
   readonly petIntimacyArgs = computed(() => ({ 0: String(PET_ACCESSORY_PRICE), 1: this.decimal(PET_ACCESSORY_MULTIPLIER), 2: String(PET_EVOLUTION_KILLS) }));
 
+  /** 取得百科使用的怪物譯名鍵。 */
   protected monsterName(id: string): string {
-    return getMonster(id)?.name ?? getMonster(this.monsterSprite(id))?.name ?? id;
+    return monsterNameKey(getMonster(id)?.name ?? getMonster(this.monsterSprite(id))?.name ?? id);
   }
 
   protected monsterSprite(id: string): string {

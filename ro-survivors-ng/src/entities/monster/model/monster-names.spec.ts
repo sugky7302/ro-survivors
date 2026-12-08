@@ -1,52 +1,53 @@
 import { describe, expect, it } from 'vitest';
-import { translations as jaNames } from '@shared/lib/i18n/data/ja';
+import { loadTranslator, monsterNameKey } from '@shared/lib/i18n/catalog';
+import { expansionTranslations } from '@shared/lib/i18n/data/expansion';
+import { terms as jaTerms, translations as jaNames } from '@shared/lib/i18n/data/ja';
 import { monsterNames } from '@shared/lib/i18n/data/monster-names';
-import { translations as ptNames } from '@shared/lib/i18n/data/pt-br';
-import { translations as zhNames } from '@shared/lib/i18n/data/zh-tw';
+import { terms as ptTerms, translations as ptNames } from '@shared/lib/i18n/data/pt-br';
+import { terms as zhTerms, translations as zhNames } from '@shared/lib/i18n/data/zh-tw';
 import { EXPANDED_MONSTERS } from './data/expanded-monsters.data';
 import { MONSTERS } from './data/monsters.data';
 
-/**
- * 怪物名稱翻譯檢查（使用者 2026-12-08 回報）。
- * `entities/monster` 已 commit 的目錄（一般、擴充）的每個怪物名稱，在 zh-TW／ja／pt-BR 都必須有譯名：
- * 來源可以是各語系字典（`shared/lib/i18n/data/*.ts`）或 `data/monster-names.ts` 的補充表。
- * 之後新增怪物如果沒有翻譯，這個測試會失敗。
- */
-// 金字塔怪物（`pyramid-monsters.data.ts`）由 t28 開發中、尚未 commit，等它落地後再加入這裡的檢查。
+import { PYRAMID_MONSTERS } from './data/pyramid-monsters.data';
+
+/** 驗證原生、金字塔及擴充怪物目錄能透過實際載入的語系翻譯。 */
 const allNames = [...new Set(
-  [...MONSTERS, ...EXPANDED_MONSTERS].map((monster) => monster.name),
+  [...MONSTERS, ...PYRAMID_MONSTERS, ...EXPANDED_MONSTERS].map((monster) => monster.name),
 )].sort();
 
-const dictionaries = { 'zh-TW': zhNames, ja: jaNames, 'pt-BR': ptNames } as const;
-
-function hasTranslation(name: string, locale: 'zh-TW' | 'ja' | 'pt-BR'): boolean {
-  return dictionaries[locale][name] !== undefined || monsterNames[name]?.[locale] !== undefined;
-}
+/** 葡萄牙文的部分怪物專名會保留原名。 */
+const dictionaries = {
+  'zh-TW': { names: zhNames, terms: zhTerms },
+  ja: { names: jaNames, terms: jaTerms },
+  'pt-BR': { names: ptNames, terms: ptTerms },
+} as const;
 
 describe('怪物名稱翻譯（5 語）', () => {
   it('已 commit 的目錄至少 100 個怪物', () => {
     expect(allNames.length).toBeGreaterThan(100);
   });
 
-  it('每個怪物在 zh-TW／ja／pt-BR 都有譯名（字典或補充表）', () => {
-    const missing: string[] = [];
+  it.each(['zh-TW', 'ja', 'pt-BR'] as const)('%s 載入每個怪物的譯名', async (locale) => {
+    const translate = await loadTranslator(locale);
+    const { names, terms } = dictionaries[locale];
+    const missing = allNames.filter((name) => !(terms[name] ?? names[name] ?? monsterNames[name]?.[locale]));
+    expect(missing).toEqual([]);
     for (const name of allNames) {
-      for (const locale of ['zh-TW', 'ja', 'pt-BR'] as const) {
-        if (!hasTranslation(name, locale)) missing.push(`${locale}: ${name}`);
-      }
+      const expected = terms[name] ?? expansionTranslations[name]?.[locale] ?? names[name] ?? monsterNames[name]?.[locale];
+      expect(translate(monsterNameKey(name)), name).toBe(expected);
     }
-    expect(missing, `缺少譯名的怪物：\n${missing.join('\n')}`).toEqual([]);
   });
 
-  it('補充表沒有空值，且不覆蓋字典已有的譯名', () => {
-    for (const [name, locales] of Object.entries(monsterNames)) {
-      for (const locale of ['zh-TW', 'ja', 'pt-BR'] as const) {
-        expect(locales[locale], `${name} / ${locale}`).toBeTruthy();
-        // 字典已有的名稱優先（補充表只處理缺漏）。
-        if (dictionaries[locale][name] !== undefined) {
-          expect(dictionaries[locale][name]).toBeTruthy();
-        }
-      }
+  it.each(['es', 'en'] as const)('%s 使用原作的怪物專名', async (locale) => {
+    const translate = await loadTranslator(locale);
+    for (const name of ['Fabre', 'Eclipse', 'Mastering', 'Mummy']) {
+      expect(translate(monsterNameKey(name))).toBe(name);
     }
+  });
+
+  it('區分怪物藍瘋兔與技能日蝕', async () => {
+    const translate = await loadTranslator('zh-TW');
+    expect(translate(monsterNameKey('Eclipse'))).toBe('藍瘋兔');
+    expect(translate('Eclipse')).toBe('日蝕');
   });
 });

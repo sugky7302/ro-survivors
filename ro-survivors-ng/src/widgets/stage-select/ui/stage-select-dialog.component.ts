@@ -4,9 +4,12 @@
  * 故事入口與跨角色跳過故事，以及內嵌難度設定面板（DifficultyPanelComponent）。
  */
 
+import { DOCUMENT } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
   effect,
@@ -40,8 +43,8 @@ import {
 import { DifficultyDialogComponent, DifficultyRepository } from '@features/difficulty';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent } from '@shared/ui';
+import { formatLocale, monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { RoButtonDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent, placeRoTooltip } from '@shared/ui';
 import { StagesSeenRepository } from '../api/stages-seen.repository';
 import { applySkipStageStory, canSkipStageStory } from '../model/stage-select.rules';
 
@@ -61,6 +64,13 @@ interface StageRowVm {
   readonly stage: StageDefinition;
   readonly unlock: StageUnlockStatus;
   readonly isNew: boolean;
+}
+
+/** 目前提示的怪物圖示及觸控點選狀態。 */
+interface MonsterTooltip {
+  readonly id: string;
+  readonly anchor: HTMLElement;
+  readonly pinned: boolean;
 }
 
 function stageLoot(id: string, expandedContent: boolean) {
@@ -87,6 +97,7 @@ function stageLoot(id: string, expandedContent: boolean) {
     : equipment;
 }
 
+/** 顯示遠征關卡與怪物提示，並確認出發難度。 */
 @Component({
   selector: 'ro-stage-select-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -110,11 +121,23 @@ export class StageSelectDialogComponent {
   private readonly expandedContent = inject(ExpandedContentSetting);
   readonly seenStages = signal<readonly string[]>([]);
   readonly difficulty = signal<DifficultyConfig>({ ...DEFAULT_DIFFICULTY, pace: 1, bank: 0, easy: 0 });
-  private readonly selectedMonsterId = signal<string | null>(null);
+  /** 目前顯示的怪物提示。 */
+  protected readonly monsterTooltip = signal<MonsterTooltip | null>(null);
+  /** 怪物提示容器，繪製後用於定位。 */
+  private readonly tooltipPanel = viewChild<ElementRef<HTMLElement>>('monsterTooltipPanel');
+  /** 提示移動到錨點與浮層之間時的關閉計時。 */
+  private tooltipCloseTimer: ReturnType<typeof setTimeout> | undefined;
+  /** 目前承接滑鼠停留的怪物圖示或提示。 */
+  private hoveredTooltipElement: HTMLElement | null = null;
+  /** 用來監聽提示外點擊和視窗移動的文件。 */
+  private readonly document = inject(DOCUMENT);
+  /** 選關視窗卸載時清理事件和計時。 */
+  private readonly destroyRef = inject(DestroyRef);
   private readonly detail = viewChild<ElementRef<HTMLElement>>('detail');
   private readonly assets = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);
 
+  /** 載入選關設定，並同步難度視窗與怪物提示。 */
   constructor() {
     this.difficulty.set(this.diffRepo.load(true));
     // 選關畫面本身在 top layer 的 <dialog> 裡，難度選單必須用 showModal() 才會疊在上面。
@@ -129,6 +152,23 @@ export class StageSelectDialogComponent {
       const charId = this.character().id;
       this.seenStages.set(this.seenRepo.readSeen(charId));
     });
+    afterRenderEffect(() => {
+      this.selectedMonster();
+      this.layoutMonsterTooltip();
+    });
+    const controller = new AbortController();
+    this.destroyRef.onDestroy(() => {
+      controller.abort();
+      clearTimeout(this.tooltipCloseTimer);
+    });
+    const { signal } = controller;
+    const view = this.document.defaultView;
+    this.document.addEventListener('keydown', this.onTooltipEscape, { capture: true, signal });
+    this.document.addEventListener('pointerdown', this.onTooltipOutside, { capture: true, signal });
+    this.document.addEventListener('scroll', this.layoutMonsterTooltip, { capture: true, signal });
+    view?.addEventListener('resize', this.layoutMonsterTooltip, { signal });
+    view?.visualViewport?.addEventListener('resize', this.layoutMonsterTooltip, { signal });
+    view?.visualViewport?.addEventListener('scroll', this.layoutMonsterTooltip, { signal });
   }
 
   readonly stageRows = computed<readonly StageRowVm[]>(() => {
@@ -174,7 +214,7 @@ export class StageSelectDialogComponent {
     const row = this.stageRows().find((entry) => entry.index === index);
     if (!row) return;
     this.selectedStageId.set(row.stage.id);
-    this.selectedMonsterId.set(null);
+    this.closeMonsterTooltip();
     const scroll = this.detail()?.nativeElement.parentElement;
     if (scroll) scroll.scrollTop = 0;
     if (row.unlock.unlocked) {
@@ -206,8 +246,9 @@ export class StageSelectDialogComponent {
     return [...new Map(drops.map((drop) => [drop.key, drop])).values()];
   });
 
+  /** 依目前的關卡與語系準備怪物提示內容。 */
   protected readonly selectedMonster = computed(() => {
-    const id = this.selectedMonsterId();
+    const id = this.monsterTooltip()?.id;
     if (!id) return null;
     const definition = this.monsterDefinition(id);
     const attrs = this.selectedRow()?.stage.expanded
@@ -229,7 +270,6 @@ export class StageSelectDialogComponent {
       }
     }
     if (definition) {
-      tags.push(`HP ${definition.hp.toLocaleString(t('es-ES'))}`);
       if ('ranged' in definition && definition.ranged) {
         tags.push(t('A distancia'));
       }
@@ -237,11 +277,117 @@ export class StageSelectDialogComponent {
         tags.push(t('No se mueve'));
       }
     }
-    return { id, definition, tags, loot: stageLoot(id, this.expandedContent.enabled()) };
+    return { id, definition, tags, locale: formatLocale(this.i18n.locale(), 'interface'), loot: stageLoot(id, this.expandedContent.enabled()) };
   });
 
-  protected selectMonster(id: string): void {
-    this.selectedMonsterId.update((selected) => selected === id ? null : id);
+  /** 滑鼠進入怪物圖示時顯示提示，觸控改由點選開啟。 */
+  protected hoverMonster(event: PointerEvent, id: string): void {
+    if (event.pointerType === 'touch') return;
+    // 浮層關閉時瀏覽器會重新派送 pointerenter，只在游標移動時開啟。
+    const anchor = event.currentTarget as HTMLElement;
+    if (this.hoveredTooltipElement === anchor && this.monsterTooltip()?.anchor === anchor) return;
+    this.hoveredTooltipElement = anchor;
+    this.showMonsterTooltip(event, id);
+  }
+
+  /** 鍵盤焦點進入怪物圖示時顯示提示。 */
+  protected focusMonster(event: FocusEvent, id: string): void {
+    this.showMonsterTooltip(event, id);
+  }
+
+  /** 點選怪物圖示後保留提示，方便觸控查看內容。 */
+  protected pinMonster(event: MouseEvent, id: string): void {
+    this.showMonsterTooltip(event, id, (event as PointerEvent).pointerType === 'touch');
+  }
+
+  /** 滑鼠進入浮層後，保留提示供閱讀和捲動。 */
+  protected hoverTooltip(event: PointerEvent): void {
+    this.hoveredTooltipElement = event.currentTarget as HTMLElement;
+    clearTimeout(this.tooltipCloseTimer);
+  }
+
+  /** 滑鼠離開圖示或浮層後，讓滑鼠有時間移到另一側。 */
+  protected leaveTooltip(event: PointerEvent): void {
+    if (this.hoveredTooltipElement !== event.currentTarget) return;
+    this.hoveredTooltipElement = null;
+    this.scheduleTooltipClose();
+  }
+
+  /** 焦點離開圖示時，關閉由焦點開啟的提示。 */
+  protected blurMonster(): void {
+    this.scheduleTooltipClose();
+  }
+
+  /** 設定提示錨點，並清除上一個提示的關閉計時。 */
+  private showMonsterTooltip(event: Event, id: string, pinned = false): void {
+    clearTimeout(this.tooltipCloseTimer);
+    const anchor = event.currentTarget as HTMLElement;
+    const previous = this.monsterTooltip();
+    this.monsterTooltip.set({ id, anchor, pinned: pinned || (previous?.anchor === anchor && previous.pinned) });
+  }
+
+  /** 滑鼠與鍵盤焦點都離開時關閉未固定的提示。 */
+  private scheduleTooltipClose(): void {
+    clearTimeout(this.tooltipCloseTimer);
+    this.tooltipCloseTimer = setTimeout(() => {
+      const tooltip = this.monsterTooltip();
+      if (tooltip && !tooltip.pinned && !this.hoveredTooltipElement &&
+          !tooltip.anchor.matches(':focus-visible')) this.closeMonsterTooltip();
+    }, 150);
+  }
+
+  /** 關閉提示並清除停留狀態。 */
+  private closeMonsterTooltip(): void {
+    clearTimeout(this.tooltipCloseTimer);
+    this.hoveredTooltipElement = null;
+    this.monsterTooltip.set(null);
+  }
+
+  /** Escape 先關閉怪物提示，保留選關視窗和焦點。 */
+  private readonly onTooltipEscape = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !this.monsterTooltip()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    this.closeMonsterTooltip();
+  };
+
+  /** 點擊圖示與浮層之外時關閉提示。 */
+  private readonly onTooltipOutside = (event: PointerEvent): void => {
+    const tooltip = this.monsterTooltip();
+    const target = event.target as Node | null;
+    if (!tooltip || tooltip.anchor.contains(target) || this.tooltipPanel()?.nativeElement.contains(target)) return;
+    this.closeMonsterTooltip();
+  };
+
+  /** 以提示實際縮放比例定位，限制範圍在可見視窗內。 */
+  private readonly layoutMonsterTooltip = (): void => {
+    const anchor = this.monsterTooltip()?.anchor;
+    const panel = this.tooltipPanel()?.nativeElement;
+    const view = this.document.defaultView;
+    if (!anchor || !panel || !view) return;
+    if (typeof panel.showPopover === 'function') {
+      if (!panel.matches(':popover-open')) panel.showPopover();
+    } else {
+      panel.removeAttribute('popover');
+    }
+    const visible = view.visualViewport;
+    const viewport = { width: visible?.width ?? view.innerWidth, height: visible?.height ?? view.innerHeight };
+    const offsetLeft = visible?.offsetLeft ?? 0;
+    const offsetTop = visible?.offsetTop ?? 0;
+    const rect = anchor.getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    const scale = panel.offsetWidth > 0 ? box.width / panel.offsetWidth : 1;
+    panel.style.maxWidth = Math.max(0, viewport.width - 16) / scale + 'px';
+    panel.style.maxHeight = Math.max(0, viewport.height - 16) / scale + 'px';
+    const trigger = { left: rect.left - offsetLeft, top: rect.top - offsetTop, bottom: rect.bottom - offsetTop, width: rect.width };
+    const { left, top } = placeRoTooltip(trigger, panel.getBoundingClientRect(), viewport, scale, 'above');
+    panel.style.left = left + offsetLeft / scale + 'px';
+    panel.style.top = top + offsetTop / scale + 'px';
+  };
+
+  /** 依關卡頭目分類取用選關畫面的翻譯。 */
+  protected bossType(mvp: boolean): string {
+    return this.i18n.translate(mvp ? 'stage-boss\u0004MVP' : 'Minijefe');
   }
 
   protected stateKey(row: StageRowVm): string {
@@ -254,9 +400,9 @@ export class StageSelectDialogComponent {
     return this.monsterDefinition(id)?.sprite ?? getStageEncounters(this.expandedContent.enabled())[id]?.monsterAlias ?? id;
   }
 
-  protected monsterName(id: string, expanded?: true): string {
-    const name = this.monsterDefinition(id)?.name ?? id;
-    return expanded ? this.i18n.translate(name) : name;
+  /** 顯示原生與擴充關卡共用的怪物譯名。 */
+  protected monsterName(id: string): string {
+    return this.i18n.translate(monsterNameKey(this.monsterDefinition(id)?.name ?? id));
   }
 
   private monsterDefinition(id: string) {
@@ -292,11 +438,13 @@ export class StageSelectDialogComponent {
   protected readonly difficultyOpen = signal(false);
   private readonly difficultyDialog = viewChild<ElementRef<HTMLDialogElement>>('difficultyDialog');
 
+  /** 依目前關卡的解鎖狀態開啟難度選單或開始故事。 */
   onLaunch(isStory: boolean): void {
     const row = this.selectedRow();
     if (!row || !row.unlock.unlocked || row.unlock.closed) return;
     if (isStory ? !(row.stage.story || row.stage.storyOnly) : !this.canStartNormal()) return;
     if (!isStory) {
+      this.closeMonsterTooltip();
       this.difficultyOpen.set(true);
       return;
     }

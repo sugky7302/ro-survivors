@@ -315,4 +315,6 @@ export const standaloneTranslations: Readonly<Record<string, StandaloneLocale>> 
     'pt-BR': "A moeda da conta. São obtidos vendendo equipamento e cartas ao Mercador de Minérios e servem para comprar minérios, acessórios de mascote e mais.",
     ja: "アカウントの通貨です。鉱石商人に装備やカードを売って稼ぎ、鉱石やペットのアクセサリーなどに使います。",
   },
+  "stage-boss\u0004MVP": { en: "MVP", 'zh-TW': "首領", 'pt-BR': "MVP", ja: "MVP" },
+  "Minijefe": { en: "Mini", 'zh-TW': "小頭目", 'pt-BR': "Minichefe", ja: "中ボス" },
 };

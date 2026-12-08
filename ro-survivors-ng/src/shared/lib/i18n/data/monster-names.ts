@@ -169,8 +169,11 @@ export const monsterNames: Readonly<Record<string, MonsterNameLocales>> = {
 };
 
 /** 轉成 `catalog.ts` 使用的 `{ 怪物名: 譯名 }` 形式。 */
-export function monsterNameCatalog(locale: keyof MonsterNameLocales): Readonly<Record<string, string>> {
+export function monsterNameCatalog(
+  locale: keyof MonsterNameLocales,
+  terms: Readonly<Record<string, string>>,
+): Readonly<Record<string, string>> {
   const out: Record<string, string> = {};
-  for (const [name, locales] of Object.entries(monsterNames)) out[name] = locales[locale];
+  for (const [name, locales] of Object.entries(monsterNames)) out[name] = terms[name] ?? locales[locale];
   return out;
 }

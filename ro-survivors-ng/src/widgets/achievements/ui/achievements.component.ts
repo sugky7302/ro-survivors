@@ -35,7 +35,7 @@ import {
 } from '@entities/pet';
 import { patchProgressValues, progressRevision, readProgressValue } from '@entities/save-game';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { monsterNameKey, TranslatePipe } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
 
@@ -175,8 +175,9 @@ export class AchievementsComponent {
     }
   }
 
+  /** 將成就的怪物 ID 轉成目前語系的名稱。 */
   private monsterName(id: string): string {
-    return this.translate.transform(getMonster(id)?.name ?? id);
+    return this.translate.transform(monsterNameKey(getMonster(id)?.name ?? id));
   }
 
   private load() {

@@ -30,7 +30,7 @@ import {
   resolveManifestItemIconUrl,
   type AssetManifest,
 } from '@shared/lib/assets';
-import type { TranslationArgs } from '@shared/lib/i18n';
+import { monsterNameKey, type TranslationArgs } from '@shared/lib/i18n';
 import type { BossHudView, RunItemHudView } from '@widgets/battle-hud';
 import type { DropRevealItemView } from '@widgets/drop-reveal';
 import type { SummaryDpsView, SummaryLootItemView } from '@widgets/pause-summary';
@@ -334,7 +334,7 @@ export function buildHudBosses(
     if (!monster || (monster.tier !== 'mini' && monster.tier !== 'mvp')) continue;
     bosses.push({
       id: monster.id,
-      nameKey: monster.name,
+      nameKey: monsterNameKey(monster.name),
       tier: monster.tier,
       hp: monster.hp,
       maxHp: monster.maxHp,

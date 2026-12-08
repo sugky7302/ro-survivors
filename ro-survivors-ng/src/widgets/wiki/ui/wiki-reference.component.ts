@@ -19,7 +19,7 @@ import { getMonster } from '@entities/monster';
 import { FESTIVAL_BALL_CARD_SOURCES, getStageEncounters, listStages } from '@entities/stage';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { WEAPON_TYPE_LABELS } from '../model/wiki-equipment-labels';
 import { normalizeWikiQuery } from '../model/wiki.catalog';
 
@@ -395,6 +395,7 @@ export class WikiReferenceComponent {
     });
   }
 
+  /** 顯示卡片和裝備資料中的節慶、怪物或關卡掉落來源。 */
   private formatDropSource(drop: DropEntry): string {
     if (drop.ballIndex !== undefined) {
       const ball = FESTIVAL_BALL_CARD_SOURCES[drop.ballIndex];
@@ -407,7 +408,7 @@ export class WikiReferenceComponent {
         (encounter?.monsterAlias ? getMonster(encounter.monsterAlias)?.name : undefined) ??
         encounter?.monster?.name ??
         drop.mob;
-      return `${drop.boss ? '👑 ' : ''}${this.i18n.translate(mobName)}`;
+      return `${drop.boss ? '👑 ' : ''}${this.i18n.translate(monsterNameKey(mobName))}`;
     }
     return `🎁 ${this.i18n.translate('Recompensa del stage')}`;
   }

@@ -22,7 +22,7 @@ import type { CosmeticCollection, CosmeticDefinition, CosmeticSlot } from '@enti
 import { getEquipmentById } from '@entities/item';
 import { getMonster } from '@entities/monster';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { monsterNameKey, TranslatePipe } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { CharacterPaperdollComponent } from './character-paperdoll.component';
 
@@ -117,11 +117,12 @@ export class CosmeticWardrobeComponent {
     return getEquipmentById(id)?.name ?? this.assets.manifest()?.items[id]?.name ?? String(id);
   }
 
+  /** 顯示外觀的解鎖條件、擊殺進度或掉落來源。 */
   protected source(entry: CosmeticDefinition): string {
     if (entry.kills) {
       const count = entry.kills.reduce((sum, id) => sum + (this.kills()[id] ?? 0), 0);
       const monster = entry.kills
-        .map((id) => this.translate.transform(getMonster(id)?.name ?? id))
+        .map((id) => this.translate.transform(monsterNameKey(getMonster(id)?.name ?? id)))
         .join(', ');
       return this.translate.transform('Vence a {m} {n} veces ({k}/{n}).', {
         m: monster,
@@ -131,7 +132,7 @@ export class CosmeticWardrobeComponent {
     }
     if (entry.drop)
       return entry.drop
-        .map((id) => this.translate.transform(getMonster(id)?.name ?? id))
+        .map((id) => this.translate.transform(monsterNameKey(getMonster(id)?.name ?? id)))
         .join(', ');
     if (entry.tower)
       return this.translate.transform('Se desbloquea al superar el piso {n} de la Endless Tower', {

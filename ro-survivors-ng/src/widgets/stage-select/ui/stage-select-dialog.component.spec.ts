@@ -29,18 +29,18 @@ it('切換語系時更新關卡名稱和地點', async () => {
     look: { gender: 'm', cloth: 0, hair: 1, hairColor: 0 },
   }));
 
-  const labels: readonly [Locale, string, string][] = [
-    ['zh-TW', '普隆德拉原野', '普隆德拉南方'],
-    ['es', 'Campos de Prontera', 'Al sur de Prontera'],
-    ['en', 'Prontera Fields', 'South of Prontera'],
+  const labels: readonly [Locale, string, string, string][] = [
+    ['zh-TW', '普隆德拉原野', '普隆德拉南方', '首領'],
+    ['es', 'Campos de Prontera', 'Al sur de Prontera', 'MVP'],
+    ['en', 'Prontera Fields', 'South of Prontera', 'MVP'],
   ];
   const root: HTMLElement = fixture.nativeElement;
-  for (const [locale, name, place] of labels) {
+  for (const [locale, name, place, bossType] of labels) {
     await i18n.setLocale(locale);
     fixture.detectChanges();
     expect(root.querySelector('[data-stage="prontera"] b')?.textContent?.trim()).toBe(name);
     expect(root.querySelector('.banner-overlay h3')?.textContent?.trim()).toBe(name);
-    expect(root.querySelector('.banner-overlay p')?.textContent?.trim()).toContain(`${place} · MVP`);
+    expect(root.querySelector('.banner-overlay p')?.textContent?.trim()).toContain(`${place} · ${bossType}`);
   }
 });
 
@@ -105,12 +105,12 @@ it('原生金字塔保留解鎖門檻，三個後續關卡使用擴充標籤', a
   expect(pyramid).toBeTruthy();
   expect(pyramid.querySelector('.stg-expanded')).toBeNull();
   click('[data-stage="pyramid"]');
-  expect(root.querySelector('.stg-bosses')?.textContent).toContain('Ghostring');
-  expect(root.querySelector('.stg-bosses')?.textContent).toContain('Deviling');
-  expect(root.querySelector('.stg-bosses')?.textContent).toContain('Osiris');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('幽靈波利');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('惡魔波利');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('俄塞里斯');
   expect(root.querySelectorAll('.stg-mob')).toHaveLength(9);
-  click('.stg-mob[aria-label="Mummy"]');
-  expect(root.querySelector('.stg-monster-detail')?.textContent).toContain('Mummy');
+  click('.stg-mob[aria-label="木乃伊"]');
+  expect(root.querySelector('.stg-monster-tooltip')?.textContent).toContain('木乃伊');
   const depart = root.querySelector<HTMLButtonElement>('[data-action="depart"]')!;
   expect(depart.disabled).toBe(true);
 
@@ -129,7 +129,7 @@ it('原生金字塔保留解鎖門檻，三個後續關卡使用擴充標籤', a
   expect(cards.slice(-3)).toEqual(['maze', 'orc_village', 'toy_factory']);
 
   click('[data-stage="pyramid"]');
-  expect(root.querySelector('.req-strip')?.textContent).toContain('Goblin King');
+  expect(root.querySelector('.req-strip')?.textContent).toContain('哥布靈王');
 
   const mazeCard = root.querySelector('[data-stage="maze"]')!;
   expect(mazeCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
@@ -211,6 +211,73 @@ it('E1 點閱新解鎖關卡後清除 NEW 並立即儲存該角色的已讀鍵',
   expect((reopened.nativeElement as HTMLElement).querySelector('[data-stage="sewer"] .stg-new')).toBeNull();
 });
 
+it('繁中選關畫面在頭目區、副標題和怪物提示顯示繁中名稱', async () => {
+  const { fixture, root } = setup();
+  await TestBed.inject(TranslateService).setLocale('zh-TW');
+  fixture.detectChanges();
+
+  const names = [...root.querySelectorAll('.stg-boss b')].map((boss) => boss.textContent);
+  expect(names).toEqual(['藍瘋兔', '蛙王', '龍蠅', '蝗蟲之王', '波利之王']);
+  expect(root.querySelector('.banner-overlay p')?.textContent).toContain('普隆德拉南方 · 首領 波利之王');
+  expect(root.querySelector('.stg-boss small')?.textContent?.trim()).toBe('小頭目 · 2:30');
+  const fabre = root.querySelector('[aria-label="綠棉蟲"]')!;
+  fabre.dispatchEvent(new FocusEvent('focus'));
+  fixture.detectChanges();
+  expect(root.querySelector('[role="tooltip"] h4')?.textContent).toBe('綠棉蟲');
+  const labels = [...root.querySelectorAll('.stg-mob')].map((mob) => mob.getAttribute('aria-label'));
+  expect(`${root.textContent} ${labels.join(' ')}`).not.toMatch(/Eclipse|Toad|Dragon Fly|Vocal|Mastering|Fabre/);
+});
+
+it('怪物提示支援滑鼠、鍵盤 Escape 及觸控點擊外部', () => {
+  vi.useFakeTimers();
+  try {
+    const { fixture, root } = setup();
+    const monster = root.querySelector<HTMLButtonElement>('.stg-mob')!;
+    const boss = root.querySelector<HTMLButtonElement>('.stg-boss')!;
+    const tooltip = () => root.querySelector<HTMLElement>('[role="tooltip"]');
+    const point = (element: Element, type: string, pointerType: string) => {
+      element.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType }));
+      fixture.detectChanges();
+    };
+
+    point(monster, 'pointermove', 'mouse');
+    expect(tooltip()).not.toBeNull();
+    expect(monster.getAttribute('aria-describedby')).toBe(tooltip()?.id);
+    point(monster, 'pointerleave', 'mouse');
+    point(tooltip()!, 'pointerenter', 'mouse');
+    vi.advanceTimersByTime(200);
+    fixture.detectChanges();
+    expect(tooltip()).not.toBeNull();
+    point(tooltip()!, 'pointerleave', 'mouse');
+    vi.advanceTimersByTime(200);
+    fixture.detectChanges();
+    expect(tooltip()).toBeNull();
+
+    boss.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+    expect(boss.getAttribute('aria-describedby')).toBe(tooltip()?.id);
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    document.dispatchEvent(escape);
+    fixture.detectChanges();
+    expect(escape.defaultPrevented).toBe(true);
+    expect(tooltip()).toBeNull();
+
+    // 提示消失會露出游標下方的圖示。瀏覽器的 pointerenter 不應重新開啟提示。
+    point(monster, 'pointerenter', 'mouse');
+    expect(tooltip()).toBeNull();
+
+    point(monster, 'pointermove', 'touch');
+    expect(tooltip()).toBeNull();
+    point(monster, 'click', 'touch');
+    expect(tooltip()).not.toBeNull();
+    point(document.body, 'pointerdown', 'touch');
+    expect(tooltip()).toBeNull();
+    expect(root.querySelector('.stg-monster-detail')).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('E1 以關卡資料顯示圖卡、出場時間、頭目屬性與掉落', async () => {
   const { fixture, root, click } = setup();
   await TestBed.inject(TranslateService).setLocale('zh-TW');
@@ -219,26 +286,26 @@ it('E1 以關卡資料顯示圖卡、出場時間、頭目屬性與掉落', asyn
   expect(firstStage?.querySelector('.stg-face canvas')).not.toBeNull();
   expect(firstStage?.querySelector('.stg-lv')?.textContent).toContain('1–8');
   expect(firstStage?.querySelector('.stg-state')?.textContent).toContain('可挑戰');
-  expect(firstStage?.querySelector('.stg-card-info small')?.textContent).toContain('MVP Mastering');
-  expect(root.querySelector('[data-stage="byalan"] .stg-card-info small')?.textContent).toContain('MVP Kraken');
-  expect(root.querySelector('.banner-overlay p')?.textContent).toContain('MVP Mastering');
-  expect(root.querySelector('.stg-bosses .stg-boss:nth-child(1) b')?.textContent).toBe('Eclipse');
-  expect(root.querySelector('.stg-bosses .stg-boss:nth-child(2) b')?.textContent).toBe('Toad');
-  expect(root.querySelector('.stg-bosses')?.textContent).toMatch(/Mini\s*·\s*分\s*2:30/);
-  expect(root.querySelector('.stg-bosses .mvp')?.textContent).toMatch(/MVP\s*·\s*分\s*12:00/);
+  expect(firstStage?.querySelector('.stg-card-info small')?.textContent).toContain('首領 波利之王');
+  expect(root.querySelector('[data-stage="byalan"] .stg-card-info small')?.textContent).toContain('首領 魔鬼大烏賊');
+  expect(root.querySelector('.banner-overlay p')?.textContent).toContain('首領 波利之王');
+  expect(root.querySelector('.stg-bosses .stg-boss:nth-child(1) b')?.textContent).toBe('藍瘋兔');
+  expect(root.querySelector('.stg-bosses .stg-boss:nth-child(2) b')?.textContent).toBe('蛙王');
+  expect(root.querySelector('.stg-bosses')?.textContent).toMatch(/小頭目\s*·\s*2:30/);
+  expect(root.querySelector('.stg-bosses .mvp')?.textContent).toMatch(/首領\s*·\s*12:00/);
   expect(root.querySelector('.stg-mobs canvas')).not.toBeNull();
   expect(root.querySelector('.stg-loots img')).not.toBeNull();
   click('.stg-bosses .mvp');
-  expect(root.querySelector('.stg-monster-detail h4')?.textContent).toBe('Mastering');
-  expect(root.querySelector('.stg-monster-detail')?.textContent).toContain('HP');
-  expect(root.querySelector('.stg-monster-detail .stg-tags')?.textContent).toContain('屬性');
+  expect(root.querySelector('.stg-monster-tooltip h4')?.textContent).toBe('波利之王');
+  expect(root.querySelector('.stg-monster-tooltip')?.textContent).toContain('HP');
+  expect(root.querySelector('.stg-monster-tooltip .stg-tags')?.textContent).toContain('屬性');
   expect(root.querySelector('.stg-drops img[src*="cards/"]')).not.toBeNull();
   click('[data-stage="sewer"]');
-  expect(root.querySelector('.stg-monster-detail')).toBeNull();
+  expect(root.querySelector('.stg-monster-tooltip')).toBeNull();
   click('[data-stage="byalan"]');
   click('.stg-bosses .mvp');
-  expect(root.querySelector('.stg-monster-detail h4')?.textContent).toBe('Kraken');
-  expect(root.querySelector('.stg-monster-detail')?.textContent).toContain('280000');
+  expect(root.querySelector('.stg-monster-tooltip h4')?.textContent).toBe('魔鬼大烏賊');
+  expect(root.querySelector('.stg-monster-tooltip')?.textContent).toContain('280,000');
 });
 
 it('E2 難度控制留在掉寶下方，滑桿、節奏及選卡時間可更新', async () => {
@@ -380,17 +447,16 @@ it('選關怪物說明顯示弱點、抗性、HP、遠程、不會移動，並�
   fixture.detectChanges();
 
   const tagTexts = () =>
-    Array.from(root.querySelectorAll('.stg-monster-detail .stg-tags span'), (el) => el.textContent?.trim() ?? '');
+    Array.from(root.querySelectorAll('.stg-monster-tooltip .stg-tags span'), (el) => el.textContent?.trim() ?? '');
 
   // Mandragora：地屬性、遠程且不會移動
-  click('.stg-mobs button[aria-label="Mandragora"]');
+  click('.stg-mobs button[aria-label="曼陀蘿魔花"]');
   expect(tagTexts()).toEqual([
     '種族: 植物',
     '屬性: 地',
     '大小: 中型',
     '弱點: 火',
     '抗性: 地',
-    'HP 160',
     '遠程',
     '不會移動',
   ]);
@@ -414,7 +480,7 @@ it('選關怪物說明顯示弱點、抗性、HP、遠程、不會移動，並�
   fixture.detectChanges();
 
   // Lunatic：無屬性（無弱點與抗性）、可移動近戰
-  click('.stg-mobs button[aria-label="Lunatic"]');
+  click('.stg-mobs button[aria-label="瘋兔"]');
   expect(tagTexts()).toContain('屬性: 無屬性');
   expect(tagTexts().some((t) => t.startsWith('弱點:'))).toBe(false);
   expect(tagTexts().some((t) => t.startsWith('抗性:'))).toBe(false);
@@ -423,7 +489,7 @@ it('選關怪物說明顯示弱點、抗性、HP、遠程、不會移動，並�
 
   // Sewer — Thief Bug Egg：不會移動但非遠程，且暗屬性弱點為神聖、無同屬性抗性
   click('[data-stage="sewer"]');
-  click('.stg-mobs button[aria-label="Thief Bug Egg"]');
+  click('.stg-mobs button[aria-label="盜蟲卵"]');
   expect(tagTexts()).toContain('弱點: 神聖');
   expect(tagTexts().some((t) => t.startsWith('抗性:'))).toBe(false);
   expect(tagTexts()).toContain('不會移動');
@@ -431,7 +497,7 @@ it('選關怪物說明顯示弱點、抗性、HP、遠程、不會移動，並�
 
   // Payon Cave — Archer Skeleton：不死屬性（弱點神聖、無同屬性抗性）且為遠程
   click('[data-stage="payon_cave"]');
-  click('.stg-mobs button[aria-label="Archer Skeleton"]');
+  click('.stg-mobs button[aria-label="邪骸弓箭手"]');
   expect(tagTexts()).toContain('弱點: 神聖');
   expect(tagTexts().some((t) => t.startsWith('抗性:'))).toBe(false);
   expect(tagTexts()).toContain('遠程');
@@ -440,7 +506,7 @@ it('選關怪物說明顯示弱點、抗性、HP、遠程、不會移動，並�
   // Payon — Angeling：聖屬性（無弱點、抗性神聖）
   click('[data-stage="payon"]');
   const angelingBtn = Array.from(root.querySelectorAll<HTMLButtonElement>('.stg-bosses .stg-boss')).find((b) =>
-    b.textContent?.includes('Angeling'),
+    b.textContent?.includes('天使波利'),
   )!;
   angelingBtn.click();
   fixture.detectChanges();
@@ -449,15 +515,18 @@ it('選關怪物說明顯示弱點、抗性、HP、遠程、不會移動，並�
 
   // Goblin Throne — goblin_1_t：透過 @entities/monster _t 繼承取得風屬性（弱點地、抗性風）
   click('[data-stage="goblin_throne"]');
-  click('.stg-mobs button[aria-label="Goblin"]');
+  click('.stg-mobs button[aria-label="刺刀哥布靈"]');
   expect(tagTexts()).toContain('屬性: 風');
   expect(tagTexts()).toContain('弱點: 地');
   expect(tagTexts()).toContain('抗性: 風');
 
-  // 非擴充模式下原作 jr 未收錄的 ink_snake 不顯示種族／屬性／體型／弱點／抗性，只顯示 HP
-  (fixture.componentInstance as unknown as { selectMonster(id: string): void }).selectMonster('ink_snake');
+  // 原作 jr 未收錄的墨蛇保留生命值，省略種族和屬性等標籤。
+  const anchor = root.querySelector<HTMLElement>('.stg-mob')!;
+  const component = fixture.componentInstance as unknown as { focusMonster(event: FocusEvent, id: string): void };
+  component.focusMonster({ currentTarget: anchor } as unknown as FocusEvent, 'ink_snake');
   fixture.detectChanges();
-  expect(tagTexts()).toEqual([expect.stringMatching(/^HP /)]);
+  expect(root.querySelector('.stg-monster-heading')?.textContent).toContain('HP 9,000');
+  expect(tagTexts()).toEqual([]);
 });
 
 it('使用者 2026-12-08：按「出發」先開難度選單，取消留在選關、確認才進入戰鬥', () => {

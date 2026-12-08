@@ -41,7 +41,7 @@ import {
 } from '@entities/save-game';
 import { petName, PetPreviewComponent } from '@features/manage-pets';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { ItemNamePipe, monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
 
@@ -140,9 +140,10 @@ export class PetKeeperComponent {
     });
   }
 
+  /** 顯示目前寵物的配件購買條件或加成。 */
   protected accessoryHint(id: string): string {
     const pet = this.state().collection.pets[id];
-    const name = this.translate.transform(petName(id));
+    const name = this.translate.transform(monsterNameKey(petName(id)));
     if (!pet) return this.translate.transform('Necesitas a {pet}.', { pet: name });
     if (pet.acc)
       return this.translate.transform('Puesto: bonus ×{m}', { m: PET_ACCESSORY_MULTIPLIER });
@@ -160,10 +161,11 @@ export class PetKeeperComponent {
     return evolvePet(collection, id, kills, 0).ok;
   }
 
+  /** 將目前寵物的進化檢查結果轉成介面文字。 */
   protected evolutionHint(pet: PetDefinition): string {
     const { collection, kills } = this.state();
     const result = evolvePet(collection, pet.id, kills, 0);
-    const parent = this.translate.transform(petName(pet.from ?? ''));
+    const parent = this.translate.transform(monsterNameKey(petName(pet.from ?? '')));
     if (result.ok) return this.translate.transform('¡Listo para evolucionar!');
     switch (result.reason) {
       case 'already-owned':
@@ -174,7 +176,7 @@ export class PetKeeperComponent {
         return this.translate.transform('{pet} tiene que estar en Leal.', { pet: parent });
       case 'not-enough-kills':
         return this.translate.transform('Vence a {m} {n} veces ({k}/{n}).', {
-          m: this.translate.transform(petName(pet.id)),
+          m: this.translate.transform(monsterNameKey(petName(pet.id))),
           n: PET_EVOLUTION_KILLS,
           k: kills[pet.id] ?? 0,
         });
@@ -183,6 +185,7 @@ export class PetKeeperComponent {
     }
   }
 
+  /** 購買並套用寵物配件，成功後一次保存寵物與帳戶資料。 */
   protected buy(pet: PetDefinition): void {
     try {
       const { collection, stash } = this.load();
@@ -197,7 +200,7 @@ export class PetKeeperComponent {
       );
       this.message.set(
         this.translate.transform('¡{pet} ya lleva su {acc}!', {
-          pet: this.translate.transform(petName(pet.id)),
+          pet: this.translate.transform(monsterNameKey(petName(pet.id))),
           acc: this.i18n.itemName(this.item(pet.acc ?? 0)),
         }),
       );
@@ -206,6 +209,7 @@ export class PetKeeperComponent {
     }
   }
 
+  /** 依帳戶的寵物與擊殺紀錄進化寵物，並保存結果。 */
   protected evolve(id: string): void {
     try {
       const { collection, kills } = this.load();
@@ -214,7 +218,7 @@ export class PetKeeperComponent {
       patchProgressValues(this.storage, new Map([[PET_STORAGE_KEY, result.collection]]));
       this.message.set(
         this.translate.transform('¡Ha nacido {pet}! Llévalo desde la pestaña Pets del personaje.', {
-          pet: this.translate.transform(petName(id)),
+          pet: this.translate.transform(monsterNameKey(petName(id))),
         }),
       );
     } catch {

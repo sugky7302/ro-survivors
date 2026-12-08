@@ -133,8 +133,8 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
       ],
     );
     expect(bosses).toEqual([
-      { id: 10, nameKey: 'Mastering', tier: 'mvp', hp: 4000, maxHp: 5000 },
-      { id: 11, nameKey: 'Biting Tarou', tier: 'mini', hp: 1200, maxHp: 5500 },
+      { id: 10, nameKey: 'monster\u0004Mastering', tier: 'mvp', hp: 4000, maxHp: 5000 },
+      { id: 11, nameKey: 'monster\u0004Biting Tarou', tier: 'mini', hp: 1200, maxHp: 5500 },
     ]);
   });
 

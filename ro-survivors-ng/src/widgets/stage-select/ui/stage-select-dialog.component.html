@@ -16,7 +16,7 @@
           <span class="stg-card-info">
             <b>{{ row.stage.name | translate }}</b>
             @if (row.stage.expanded) { <small class="stg-expanded">{{ 'Ampliado' | translate }}</small> }
-            <small>MVP {{ monsterName(row.stage.mvp.id, row.stage.expanded) }}</small>
+            <small>{{ bossType(true) }} {{ monsterName(row.stage.mvp.id) }}</small>
           </span>
           <span class="stg-lv">{{ 'Nv {n}' | translate: { n: row.stage.levels } }}</span>
           <span class="stg-state">{{ stateKey(row) | translate }}</span>
@@ -39,7 +39,7 @@
         <ro-sprite-preview class="stg-banner-mvp" [sprite]="monsterSprite(row.stage.mvp.id)" [width]="144" [height]="166" />
         <div class="stg-banner-text banner-overlay">
           <h3>{{ row.stage.name | translate }}</h3>
-          <p>{{ row.stage.place | translate }} · {{ 'MVP' | translate }} {{ monsterName(row.stage.mvp.id, row.stage.expanded) }}</p>
+          <p>{{ row.stage.place | translate }} · {{ bossType(true) }} {{ monsterName(row.stage.mvp.id) }}</p>
         </div>
       </div>
       @if (row.stage.description; as description) {
@@ -50,12 +50,13 @@
         <h4>{{ 'Jefes' | translate }}</h4>
         <div class="stg-bosses">
           @for (boss of bosses(); track $index) {
-            <button type="button" class="stg-boss" [class.mvp]="boss.mvp"
-              [attr.aria-pressed]="selectedMonster()?.id === boss.id"
-              (click)="selectMonster(boss.id)">
+            <button #bossTrigger type="button" class="stg-boss" [class.mvp]="boss.mvp"
+              [attr.aria-describedby]="monsterTooltip()?.anchor === bossTrigger ? 'stg-monster-tooltip' : null"
+              (pointermove)="hoverMonster($event, boss.id)" (pointerleave)="leaveTooltip($event)"
+              (focus)="focusMonster($event, boss.id)" (blur)="blurMonster()" (click)="pinMonster($event, boss.id)">
               <ro-sprite-preview class="stg-boss-face" [sprite]="monsterSprite(boss.id)" [width]="62" [height]="62" />
-              <span><b>{{ monsterName(boss.id, row.stage.expanded) }}</b>
-                <small>{{ boss.mvp ? 'MVP' : 'Mini' }}@if (boss.t != null) { · {{ 'min' | translate }} {{ spawnTime(boss.t) }} }</small>
+              <span><b>{{ monsterName(boss.id) }}</b>
+                <small>{{ bossType(boss.mvp) }}@if (boss.t != null) { · {{ spawnTime(boss.t) }} }</small>
               </span>
             </button>
           }
@@ -66,43 +67,15 @@
         <h4>{{ 'Monstruos' | translate }}</h4>
         <div class="stg-mobs">
           @for (mobId of row.stage.monsters; track mobId) {
-            <button type="button" [attr.aria-label]="monsterName(mobId, row.stage.expanded)"
-              [title]="monsterName(mobId, row.stage.expanded)" [attr.aria-pressed]="selectedMonster()?.id === mobId"
-              class="stg-mob" (click)="selectMonster(mobId)">
+            <button #mobTrigger type="button" class="stg-mob" [attr.aria-label]="monsterName(mobId)"
+              [attr.aria-describedby]="monsterTooltip()?.anchor === mobTrigger ? 'stg-monster-tooltip' : null"
+              (pointermove)="hoverMonster($event, mobId)" (pointerleave)="leaveTooltip($event)"
+              (focus)="focusMonster($event, mobId)" (blur)="blurMonster()" (click)="pinMonster($event, mobId)">
               <ro-sprite-preview [sprite]="monsterSprite(mobId)" [width]="35" [height]="35" />
             </button>
           }
         </div>
       </section>
-
-      @if (selectedMonster(); as mob) {
-        <section class="stg-sec stg-monster-detail" aria-live="polite">
-          <div class="stg-monster-heading">
-            <ro-sprite-preview [sprite]="monsterSprite(mob.id)" />
-            <div><h4>{{ monsterName(mob.id, row.stage.expanded) }}</h4>
-              @if (mob.definition; as stats) {
-                <span>{{ 'Nv {n}' | translate: { n: stats.level } }} · {{ 'HP' | translate }} {{ stats.hp }} ·
-                  {{ 'Daño' | translate }} {{ stats.damage }} · {{ 'EXP' | translate }} {{ stats.exp }}</span>
-              }
-            </div>
-          </div>
-          @if (mob.tags.length) {
-            <div class="stg-tags">
-              @for (tag of mob.tags; track $index) { <span>{{ tag }}</span> }
-            </div>
-          }
-          <h4>{{ 'Puede soltar' | translate }}</h4>
-          @if (mob.loot.length) {
-            <ul class="stg-drops">
-              @for (drop of mob.loot; track drop.key) {
-                <li><img [src]="assetUrl(drop.icon)" alt="" /> {{ itemName(drop.name) }}</li>
-              }
-            </ul>
-          } @else {
-            <p>{{ 'Nada de equipo ni carta.' | translate }}</p>
-          }
-        </section>
-      }
 
       <section class="stg-sec">
         <h4>{{ 'Botín de los jefes' | translate }}</h4>
@@ -123,7 +96,7 @@
           <div class="req-strip">
             @if (row.unlock.needMvpStage; as prev) {
               <span class="req-chip" [class.ok]="row.unlock.mvpOk" [class.bad]="!row.unlock.mvpOk">
-                {{ row.unlock.mvpOk ? '✓' : '✗' }} {{ 'Vence a {mvp}' | translate: { mvp: monsterName(prev.mvp.id, row.stage.expanded) } }}
+                {{ row.unlock.mvpOk ? '✓' : '✗' }} {{ 'Vence a {mvp}' | translate: { mvp: monsterName(prev.mvp.id) } }}
               </span>
             }
             @if (row.stage.gsMin) {
@@ -162,6 +135,36 @@
       (click)="onLaunch(false)">{{ (selectedRow()?.stage?.map ? 'Partir' : 'Próximamente') | translate }}</button>
   </ng-container>
 </ro-expedition-window>
+
+@if (selectedMonster(); as mob) {
+  <div #monsterTooltipPanel id="stg-monster-tooltip" class="stg-monster-tooltip" role="tooltip" popover="manual"
+    (pointerenter)="hoverTooltip($event)" (pointerleave)="leaveTooltip($event)">
+    <div class="stg-monster-heading">
+      <ro-sprite-preview [sprite]="monsterSprite(mob.id)" />
+      <div><h4>{{ monsterName(mob.id) }}</h4>
+        @if (mob.definition; as stats) {
+          <span>{{ 'Nv {n}' | translate: { n: stats.level } }} · {{ 'HP' | translate }} {{ stats.hp.toLocaleString(mob.locale) }} ·
+            {{ 'Daño' | translate }} {{ stats.damage }} · {{ 'EXP' | translate }} {{ stats.exp }}</span>
+        }
+      </div>
+    </div>
+    @if (mob.tags.length) {
+      <div class="stg-tags">
+        @for (tag of mob.tags; track $index) { <span>{{ tag }}</span> }
+      </div>
+    }
+    <h4>{{ 'Puede soltar' | translate }}</h4>
+    @if (mob.loot.length) {
+      <ul class="stg-drops">
+        @for (drop of mob.loot; track drop.key) {
+          <li><img [src]="assetUrl(drop.icon)" alt="" /> {{ itemName(drop.name) }}</li>
+        }
+      </ul>
+    } @else {
+      <p>{{ 'Nada de equipo ni carta.' | translate }}</p>
+    }
+  </div>
+}
 
   @if (difficultyOpen()) {
     <dialog #difficultyDialog class="stg-difficulty-dialog" aria-labelledby="stg-difficulty-title"

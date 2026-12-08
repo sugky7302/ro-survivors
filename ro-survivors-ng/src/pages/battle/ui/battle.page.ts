@@ -32,6 +32,7 @@ import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP
 import { activeAchievementPerks } from '@entities/achievement';
 import type { DifficultyPace } from '@entities/difficulty';
 import { getRarityByIndex } from '@entities/item';
+import { getMonster } from '@entities/monster';
 import { getJob, getStartSkill, type JobId } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
@@ -57,7 +58,7 @@ import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, typ
 import { MenuAudio } from '@features/settings';
 import { GameAudio, type BgmId } from '@shared/lib/audio';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
-import { formatLocale, TranslatePipe, TranslateService, type Translator } from '@shared/lib/i18n';
+import { formatLocale, monsterNameKey, TranslatePipe, TranslateService, type TranslationArgs, type Translator } from '@shared/lib/i18n';
 import { OverlayService, RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
@@ -219,7 +220,7 @@ export function bindBattleSceneTranslator(
             </div>
           }
           @if (tower.announcementKey) {
-            <div class="eh-announce">{{ tower.announcementKey | translate: tower.announcementArgs }}</div>
+            <div class="eh-announce">{{ tower.announcementKey | translate: towerAnnouncementArgs(tower.announcementArgs) }}</div>
           }
         </aside>
         @if (tower.combo >= 2) {
@@ -244,7 +245,7 @@ export function bindBattleSceneTranslator(
       }
       @if (quest(); as objective) {
         <aside class="story-quest">
-          <strong>{{ objective.key | translate: { n: objective.n, time: objective.time, mvp: objective.mvp | translate } }}</strong>
+          <strong>{{ objective.key | translate: { n: objective.n, time: objective.time, mvp: translateMonsterName(objective.mvp) } }}</strong>
           @if (objective.arrow) { <span aria-hidden="true">{{ objective.arrow }}</span> }
           @if (objective.charge > 0) { <progress [value]="objective.charge" max="1"></progress> }
         </aside>
@@ -1089,6 +1090,18 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.reward.set(null);
     this.state = this.simulator.completeStory();
     this.syncState();
+  }
+
+  /** 顯示故事目標的怪物譯名。 */
+  protected translateMonsterName(name: string): string {
+    return this.translate.translate(monsterNameKey(name));
+  }
+
+  /** 將無盡之塔公告中的頭目 ID 轉成目前語系的名稱。 */
+  protected towerAnnouncementArgs(args?: TranslationArgs): TranslationArgs | undefined {
+    const id = args?.['name'];
+    if (typeof id !== 'string') return args;
+    return { ...args, name: this.translateMonsterName(getMonster(id)?.name ?? id) };
   }
 
   private refreshStory(): void {
