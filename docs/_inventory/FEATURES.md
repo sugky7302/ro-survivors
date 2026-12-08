@@ -102,6 +102,7 @@
 | E15 | `pause-summary` | 暫停、自動暫停、結算畫面 | `widgets/pause-menu` 加 `widgets/run-summary` | 保留 | t27 §15、t28 #15 |
 | E16 | `run-snapshot` | 未完成關卡快照、繼續、捨棄 | `entities/run-session` 加 `features` | 保留 | t26 #4、`run.v1.*` |
 | E17 | `endless-tower` | 無盡之塔、樓層、Deity、詛咒、塔內強化、塔 HUD、倍速 | `widgets` 加 `features/tower-*` | 簡化（移除線上排行榜，重播只播放本機紀錄） | t27 §6.3、§10、t28 #14 |
+| E18 | `overflow-mechanics` | 暴擊率、普攻速度與雙重詠唱的溢出 | `entities/character` 加 `pages/battle` | 規格中 | [第 229 批計畫](../overflow-mechanics/PLAN.md) |
 
 ## F. 單機版建議移除
 
