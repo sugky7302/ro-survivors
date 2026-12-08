@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
 import { ChatLog } from '@entities/chat-log';
@@ -7,6 +7,7 @@ import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { TranslateService } from '@shared/lib/i18n';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
 
 import { recordBattleChat } from './battle-chat-log';
 import { createBattleSimulator } from './battle-simulator';
@@ -54,6 +55,11 @@ describe('goblin_king 低血逃跑的公告與音效（原作 Co.killEnemy）', 
       },
     });
 
+    // 隔離聊天頁籤偏好，避免其他測試選中的頻道隱藏逃跑公告。
+    TestBed.configureTestingModule({ providers: [{
+      provide: LOCAL_STORAGE_PORT,
+      useValue: { keys: () => [], read: () => null, write: vi.fn(), remove: vi.fn() } satisfies StoragePort,
+    }] });
     const i18n = TestBed.inject(TranslateService);
     await i18n.preloadDomains(['battle', 'monster']);
     await i18n.setLocale('zh-TW');

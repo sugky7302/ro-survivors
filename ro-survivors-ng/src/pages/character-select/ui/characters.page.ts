@@ -158,7 +158,7 @@ export class CharactersComponent {
   protected jobLabel(character: CharacterV1): string {
     const id = this.bodyKey(character);
     const job = getJob(id);
-    return job ? this.i18n.t(jobTranslationKey(job, character.look.gender === 'f' && job.nameF ? 'femaleName' : 'name')) : id;
+    return job ? this.i18n.t(jobTranslationKey(job, character.look.gender === 'f' && job.femaleNameKey ? 'femaleName' : 'name')) : id;
   }
 
   protected wornFor(character: CharacterV1): WornCosmetics {

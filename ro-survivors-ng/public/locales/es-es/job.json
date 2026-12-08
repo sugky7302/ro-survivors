@@ -1,96 +1,119 @@
 {
   "acolyte": {
     "description": "Se cura y castiga a los no-muertos.",
-    "name": "Acolyte"
+    "name": "Acolyte",
+    "statWindowName": "Acolyte"
   },
   "alchemist": {
     "description": "Ácidos, botellas de fuego, plantas y su homúnculo.",
-    "name": "Alchemist"
+    "name": "Alchemist",
+    "statWindowName": "Alchemist"
   },
   "archer": {
     "description": "Rápido, dispara flechas que perforan.",
-    "name": "Archer"
+    "name": "Archer",
+    "statWindowName": "Archer"
   },
   "assassin": {
     "description": "Katares, venenos y golpes desde las sombras.",
-    "name": "Assassin"
+    "name": "Assassin",
+    "statWindowName": "Assassin"
   },
   "bard": {
     "description": "Canciones y danzas que te refuerzan y desconciertan a la horda.",
     "name": "Bard",
-    "femaleName": "Dancer"
+    "femaleName": "Dancer",
+    "statWindowName": "Bard"
   },
   "blacksmith": {
     "description": "Herrero: martillazos que aturden y fuerza bruta forjada.",
-    "name": "Blacksmith"
+    "name": "Blacksmith",
+    "statWindowName": "Blacksmith"
   },
   "crusader": {
     "description": "Guerrero sagrado sobre su Peco: escudo, fe y golpes de luz.",
-    "name": "Crusader"
+    "name": "Crusader",
+    "statWindowName": "Crusader"
   },
   "gunslinger": {
     "description": "Ráfagas de balas en abanico.",
-    "name": "Gunslinger"
+    "name": "Gunslinger",
+    "statWindowName": "Gunslinger"
   },
   "hunter": {
     "description": "Cazador con halcón y trampas.",
-    "name": "Hunter"
+    "name": "Hunter",
+    "statWindowName": "Hunter"
   },
   "knight": {
     "description": "Caballero montado en Peco Peco: lanzas y espadones con mucho alcance.",
-    "name": "Knight"
+    "name": "Knight",
+    "statWindowName": "Knight"
   },
   "mage": {
     "description": "Frágil pero letal a distancia.",
-    "name": "Mage"
+    "name": "Mage",
+    "statWindowName": "Mage"
   },
   "merchant": {
     "description": "Golpes de zeny devastadores, pero lentos.",
-    "name": "Merchant"
+    "name": "Merchant",
+    "statWindowName": "Merchant"
   },
   "monk": {
     "description": "Puños, esferas espirituales y combos hasta el Golpe Asura.",
-    "name": "Monk"
+    "name": "Monk",
+    "statWindowName": "Monk"
   },
   "ninja": {
     "description": "Lluvia de shurikens.",
-    "name": "Ninja"
+    "name": "Ninja",
+    "statWindowName": "Ninja"
   },
   "priest": {
     "description": "Sanación, bendiciones y exorcismo.",
-    "name": "Priest"
+    "name": "Priest",
+    "statWindowName": "Priest"
   },
   "rogue": {
     "description": "Pícaro: puñaladas por la espalda, despojos y trucos sucios.",
-    "name": "Rogue"
+    "name": "Rogue",
+    "statWindowName": "Rogue"
   },
   "sage": {
     "description": "Erudito de los elementos: campos mágicos, tierra y conjuros automáticos.",
-    "name": "Sage"
+    "name": "Sage",
+    "statWindowName": "Sage"
   },
   "soulLinker": {
     "description": "Conjuros de espíritu y protecciones Ka.",
-    "name": "Soul Linker"
+    "name": "Soul Linker",
+    "statWindowName": "Soul Linker"
   },
   "starGladiator": {
     "description": "El poder del sol, la luna y las estrellas en cada patada.",
-    "name": "Star Gladiator"
+    "name": "Star Gladiator",
+    "statWindowName": "Star Gladiator"
   },
   "swordsman": {
     "description": "Mucha vida y armadura. Golpes potentes cuerpo a cuerpo.",
-    "name": "Swordsman"
+    "name": "Swordsman",
+    "statWindowName": "Swordsman"
   },
   "taekwon": {
     "description": "Patadas giratorias que barren a la horda.",
-    "name": "Taekwon"
+    "name": "Taekwon",
+    "statWindowName": "Taekwon"
   },
   "thief": {
     "description": "Muy rápido. Puñaladas que envenenan.",
-    "name": "Thief"
+    "name": "Thief",
+    "statWindowName": "Thief"
   },
   "wizard": {
     "description": "Magia de destrucción masiva: meteoros, ventiscas y tormentas.",
-    "name": "Wizard"
+    "name": "Wizard",
+    "statWindowName": "Wizard"
   },
   "rank": {
     "first": "1st job",

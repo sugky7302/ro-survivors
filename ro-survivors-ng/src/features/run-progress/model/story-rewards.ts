@@ -25,10 +25,11 @@ export function storyWeaponIds(character: Character, stageId: string): readonly 
   return STORY_WEAPONS[characterJob(character.job)?.base ?? character.job] ?? [];
 }
 
+/** 依角色的職系及性別提供轉職選項與名稱 key。 */
 export function storyPromotions(character: Character, stageId: string) {
   if (stageId !== 'prt_castle' || character.promotion) return [];
-  return getSecondJobs(character.job).map(({ id, name, nameF }) => ({
-    id, name: character.look.gender === 'f' && nameF ? nameF : name,
+  return getSecondJobs(character.job).map(({ id, nameKey, femaleNameKey }) => ({
+    id, name: character.look.gender === 'f' && femaleNameKey ? femaleNameKey : nameKey,
   }));
 }
 

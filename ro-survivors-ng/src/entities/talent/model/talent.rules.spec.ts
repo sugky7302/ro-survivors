@@ -25,6 +25,7 @@ import {
   resetJobTalents,
   resetSpecialization,
   sanitizeTalentAllocations,
+  talentDescriptionKey,
   talentRowRequirement,
 } from '../index';
 
@@ -162,7 +163,15 @@ describe('entities/talent 血統點數預算與基本加退點規則', () => {
     // resetJobTalents 僅清指定職業，保留前置職業
     const mixed = { [swRow0.id]: 1, 'knight.0.dummy': 0 };
     expect(resetJobTalents(mixed, 'swordsman')).toEqual({});
-    expect(getTalentDescription(getTalentById(swRow0.id)!, 1).length).toBeGreaterThan(0);
+  });
+});
+
+describe('天賦等級說明', () => {
+  it('使用資料中的語言 key 並限制等級範圍', () => {
+    const node = getTalentById('swordsman.0.sword_mastery')!;
+    expect(getTalentDescription(node)).toBe('talent.swordsman0SwordMastery.description.1');
+    expect(talentDescriptionKey(node, 0)).toBe(node.descriptionKeys[0]);
+    expect(talentDescriptionKey(node, node.maxRank + 1)).toBe(node.descriptionKeys[node.maxRank - 1]);
   });
 });
 

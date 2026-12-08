@@ -127,7 +127,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
             </span>
           </header>
 
-          @if (tree.branch.desc) {
+          @if (tree.branch.descKey) {
             <div class="tree-desc">{{ branchKey(treeJobId(), tree.branch, 'description') | translate }}</div>
           }
 

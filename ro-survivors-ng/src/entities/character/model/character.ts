@@ -6,23 +6,15 @@ import {
 } from './character-growth';
 import { CHARACTER_NAME_PATTERN, characterNameError } from './character-name';
 import type { Character, CharacterDraft, CharacterLook, CharacterRecord, CharacterStats, CharacterV1 } from './character.types';
-import { CHARACTER_JOB_DATA } from './data/character-jobs.data';
+import characterJobs from '../data/character-jobs.data.json';
+import type { CharacterJobReference } from './character-jobs.schema';
 
 export const CHARACTER_STORAGE_KEY = 'ro-survivors.characters.v1';
 export const MAX_CHARACTERS = 15;
 export const DEFAULT_CHARACTER_LOOK: CharacterLook = { gender: 'm', hair: 1, hairColor: 0, cloth: 0 };
 const ID_PATTERN = /^[\w-]{1,40}$/;
 
-export interface CharacterJobReference {
-  readonly id: JobId;
-  readonly base?: JobId;
-  readonly tier: 'first' | 'extended';
-  readonly rank: 1 | 2;
-  readonly scaling: 'melee' | 'ranged' | 'magic';
-  readonly starterItemIds: readonly number[];
-}
-
-export const CHARACTER_JOB_REFERENCES: readonly CharacterJobReference[] = CHARACTER_JOB_DATA;
+export const CHARACTER_JOB_REFERENCES = characterJobs.jobs as readonly CharacterJobReference[];
 const jobs = new Map<string, CharacterJobReference>(CHARACTER_JOB_REFERENCES.map((entry) => [entry.id, entry]));
 const firstJobOrder: readonly string[] = CHARACTER_JOB_REFERENCES.filter(({ rank }) => rank === 1).map(({ id }) => id);
 const promotionOrder = CHARACTER_JOB_REFERENCES.filter(({ rank }) => rank === 2).map(({ id }) => id);

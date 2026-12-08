@@ -28,9 +28,6 @@ export const JobId = {
 /** 由 JobId 常數取得可用值。 */
 export type JobId = (typeof JobId)[keyof typeof JobId];
 
-/** 一轉（first）或擴充一轉（extended）。 */
-export type JobTier = 'first' | 'extended';
-
 /** 職業的攻擊屬性成長方式。 */
 export const JobScaling = {
   Melee: 'melee',
@@ -48,25 +45,3 @@ export const CastAction = {
 } as const;
 /** 由 CastAction 常數取得可用值。 */
 export type CastAction = (typeof CastAction)[keyof typeof CastAction];
-
-export interface JobDef {
-  readonly id: JobId;
-  /** 西班牙文名稱（語系字串另由 i18n 提供）。 */
-  readonly name: string;
-  readonly desc: string;
-  readonly hp: number;
-  readonly speed: number;
-  readonly armor: number;
-  /** 起始武器技能 id（skill entity 的 id 字串）。 */
-  readonly start: string;
-  readonly castAction: CastAction;
-  readonly tier: JobTier;
-  readonly scaling: JobScaling;
-  readonly rank: 1 | 2;
-  /** 二轉的一轉來源。 */
-  readonly base?: JobId;
-  /** 女性名（如 Bard 的女性名為 Dancer）。 */
-  readonly nameF?: string;
-  /** 坐騎。 */
-  readonly mount?: string;
-}

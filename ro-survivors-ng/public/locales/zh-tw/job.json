@@ -1,96 +1,119 @@
 {
   "acolyte": {
     "description": "能自我治療，並懲戒不死族。",
-    "name": "服事"
+    "name": "服事",
+    "statWindowName": "Acolyte"
   },
   "alchemist": {
     "description": "強酸、火焰瓶、植物與生命體。",
-    "name": "鍊金術師"
+    "name": "鍊金術師",
+    "statWindowName": "Alchemist"
   },
   "archer": {
     "description": "速度快，射出貫穿箭矢。",
-    "name": "弓箭手"
+    "name": "弓箭手",
+    "statWindowName": "Archer"
   },
   "assassin": {
     "description": "拳刃、毒與來自暗影的打擊。",
-    "name": "刺客"
+    "name": "刺客",
+    "statWindowName": "Assassin"
   },
   "bard": {
     "description": "強化你並迷惑怪物群的歌曲與舞蹈。",
     "name": "吟遊詩人",
-    "femaleName": "舞孃"
+    "femaleName": "舞孃",
+    "statWindowName": "Bard"
   },
   "blacksmith": {
     "description": "鐵匠：致暈的錘擊與鍛造出的蠻力。",
-    "name": "鐵匠"
+    "name": "鐵匠",
+    "statWindowName": "Blacksmith"
   },
   "crusader": {
     "description": "騎著大嘴鳥的神聖戰士：盾牌、信仰與光之打擊。",
-    "name": "十字軍"
+    "name": "十字軍",
+    "statWindowName": "Crusader"
   },
   "gunslinger": {
     "description": "扇形子彈連射。",
-    "name": "神槍手"
+    "name": "神槍手",
+    "statWindowName": "Gunslinger"
   },
   "hunter": {
     "description": "帶著獵鷹與陷阱的獵人。",
-    "name": "獵人"
+    "name": "獵人",
+    "statWindowName": "Hunter"
   },
   "knight": {
     "description": "騎乘大嘴鳥的騎士：長距離的長矛與雙手劍。",
-    "name": "騎士"
+    "name": "騎士",
+    "statWindowName": "Knight"
   },
   "mage": {
     "description": "脆弱，但遠距離致命。",
-    "name": "魔法師"
+    "name": "魔法師",
+    "statWindowName": "Mage"
   },
   "merchant": {
     "description": "毀滅性但緩慢的金幣打擊。",
-    "name": "商人"
+    "name": "商人",
+    "statWindowName": "Merchant"
   },
   "monk": {
     "description": "拳頭、氣彈與一路連到阿修羅霸凰拳的連擊。",
-    "name": "武僧"
+    "name": "武僧",
+    "statWindowName": "Monk"
   },
   "ninja": {
     "description": "手裡劍之雨。",
-    "name": "忍者"
+    "name": "忍者",
+    "statWindowName": "Ninja"
   },
   "priest": {
     "description": "治療、祝福與驅魔。",
-    "name": "祭司"
+    "name": "祭司",
+    "statWindowName": "Priest"
   },
   "rogue": {
     "description": "流氓：背刺、掠奪與骯髒手段。",
-    "name": "流氓"
+    "name": "流氓",
+    "statWindowName": "Rogue"
   },
   "sage": {
     "description": "元素學者：魔法領域、大地與自動法術。",
-    "name": "賢者"
+    "name": "賢者",
+    "statWindowName": "Sage"
   },
   "soulLinker": {
     "description": "靈魂咒術與凱系防護。",
-    "name": "悟靈士"
+    "name": "悟靈士",
+    "statWindowName": "Soul Linker"
   },
   "starGladiator": {
     "description": "每一踢都蘊含太陽、月亮與星星之力。",
-    "name": "拳聖"
+    "name": "拳聖",
+    "statWindowName": "Star Gladiator"
   },
   "swordsman": {
     "description": "血量與護甲都很高，近戰攻擊強勁。",
-    "name": "劍士"
+    "name": "劍士",
+    "statWindowName": "Swordsman"
   },
   "taekwon": {
     "description": "迴旋踢掃蕩成群的敵人。",
-    "name": "跆拳少年"
+    "name": "跆拳少年",
+    "statWindowName": "Taekwon"
   },
   "thief": {
     "description": "非常快，刺擊帶毒。",
-    "name": "盜賊"
+    "name": "盜賊",
+    "statWindowName": "Thief"
   },
   "wizard": {
     "description": "大規模毀滅魔法：隕石、暴風雪與風暴。",
-    "name": "巫師"
+    "name": "巫師",
+    "statWindowName": "Wizard"
   },
   "rank": {
     "first": "一轉",

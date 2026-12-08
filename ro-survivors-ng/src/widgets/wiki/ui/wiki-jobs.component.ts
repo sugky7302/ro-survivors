@@ -27,12 +27,12 @@ type WikiJobKey = JobId | 'dancer';
 
 /** 整理職業圖示、名稱和說明，供百科頁籤共用。 */
 function jobCard(job: JobDef, gender: 'm' | 'f' = 'm') {
-  const name = jobTranslationKey(job, gender === 'f' && job.nameF ? 'femaleName' : 'name');
+  const name = jobTranslationKey(job, gender === 'f' && job.femaleNameKey ? 'femaleName' : 'name');
   const key: WikiJobKey = gender === 'f' ? 'dancer' : job.id;
   const icon = job.rank === 2 ? 'job_' + key : getSkill(job.start)?.icon;
   const desc = gender === 'f'
     ? 'wiki.guide.forFemaleCharactersWhipDancesThatEmpowerYouAn'
-    : job.nameF
+    : job.femaleNameKey
       ? 'wiki.guide.forMaleCharactersSongsPlayedOnAnInstrumentTha'
       : jobTranslationKey(job, 'description');
   return { job, name, key, icon, desc, scaling: SCALING_LABELS[job.scaling] };
@@ -59,7 +59,7 @@ export class WikiJobsComponent {
   protected readonly rankSlider = { id: 'wk-deity-rank', labelKey: 'wiki.guide.rank', min: 1, max: DEITY_WIKI_MAX_RANK };
   protected readonly promotionArgs = { 0: JOB_LEVEL_CAP[1], 1: JOB_LEVEL_CAP[2] };
   protected readonly first = FIRST_JOBS.map((job) => jobCard(job));
-  protected readonly second = SECOND_JOBS.flatMap((job) => job.nameF ? [jobCard(job), jobCard(job, 'f')] : [jobCard(job)]);
+  protected readonly second = SECOND_JOBS.flatMap((job) => job.femaleNameKey ? [jobCard(job), jobCard(job, 'f')] : [jobCard(job)]);
   protected readonly deityJobs = [...this.first, ...this.second].filter(({ key, job }) =>
     key !== 'dancer' && ownSkillIds(job).some((id) => deityEffectTexts(id, 1).length));
   protected readonly artifacts = chestItemsByGroup('deity');

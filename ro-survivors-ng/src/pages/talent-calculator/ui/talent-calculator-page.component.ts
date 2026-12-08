@@ -694,7 +694,7 @@ export class TalentCalculatorPageComponent implements OnInit {
 
   jobDisplayName(job: JobDef): string {
     const male = this.i18n.t(jobTranslationKey(job));
-    if (job.nameF) {
+    if (job.femaleNameKey) {
       return `${male} / ${this.i18n.t(jobTranslationKey(job, 'femaleName'))}`;
     }
     return male;

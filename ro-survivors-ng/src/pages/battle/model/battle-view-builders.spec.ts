@@ -237,7 +237,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     await TestBed.configureTestingModule({ imports: [DemoBarComponent] }).compileComponents();
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
-    await i18n.preloadDomains(['battle', 'skill', 'equipment', 'talent']);
+    await i18n.preloadDomains(['battle', 'skill', 'equipment', 'talent', 'job']);
 
     const replay: LocalTowerReplay = {
       id: 'demo-i18n',

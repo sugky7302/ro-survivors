@@ -680,7 +680,7 @@ export class WikiDialogComponent {
   private readonly detail = viewChild<ElementRef<HTMLElement>>('detail');
   private readonly jobCountArgs = {
     0: this.data.firstJobs.filter(({ tier }) => tier !== 'extended').reduce((count, job) =>
-      count + 1 + this.data.secondJobsOf(job.id).reduce((sum, promotion) => sum + (promotion.nameF ? 2 : 1), 0), 0),
+      count + 1 + this.data.secondJobsOf(job.id).reduce((sum, promotion) => sum + (promotion.femaleNameKey ? 2 : 1), 0), 0),
   };
   private readonly expandedContent = inject(ExpandedContentSetting);
   protected readonly wikiStages = computed(() => listStages(this.expandedContent.enabled()).filter(({ season }) => !season));

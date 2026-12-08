@@ -12,14 +12,11 @@ import {
   TALENT_MIN_COLUMNS,
   TALENT_POINTS_PER_ROW,
   TALENT_RANK_POINT_CAPS,
-} from './data/talent-branches.data';
-import { TALENT_CATALOG } from './data/talents.data';
-import type {
-  TalentAllocationMap,
-  TalentBranchDefinition,
-  TalentNodeDefinition,
-  TalentSpecResetResult,
-} from './types';
+  TALENT_CATALOG,
+} from './talent-data';
+import type { TalentBranchDefinition } from './talent-branches.schema';
+import type { TalentNodeDefinition } from './talents.schema';
+import type { TalentAllocationMap, TalentSpecResetResult } from './types';
 
 const JOB_TALENTS_CACHE = new Map<JobId, readonly TalentNodeDefinition[]>();
 
@@ -47,13 +44,6 @@ export function getJobTalents(jobId: JobId): readonly TalentNodeDefinition[] {
   const list = Object.values(TALENT_CATALOG).filter((node) => node.job === jobId);
   JOB_TALENTS_CACHE.set(jobId, list);
   return list;
-}
-
-/** 取得天賦在指定等級（預設 1）的正體中文描述 */
-export function getTalentDescription(node: TalentNodeDefinition, rank: number = 1): string {
-  if (node.descriptions.length === 0) return '';
-  const idx = Math.max(0, Math.min(node.descriptions.length - 1, Math.trunc(rank) - 1));
-  return node.descriptions[idx] ?? '';
 }
 
 /** 計算指定職業與分支的已投資總點數（對應 bundle e5） */

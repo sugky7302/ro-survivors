@@ -1,12 +1,6 @@
-export type {
-  TalentAllocationMap,
-  TalentBranchDefinition,
-  TalentJobMeta,
-  TalentNodeDefinition,
-  TalentSkillMod,
-  TalentSpecResetResult,
-  TalentStartSkill,
-} from './model/types';
+export type { TalentAllocationMap, TalentSpecResetResult } from './model/types';
+export type { TalentBranchDefinition, TalentJobMeta } from './model/talent-branches.schema';
+export type { TalentNodeDefinition, TalentSkillMod, TalentStartSkill } from './model/talents.schema';
 
 export {
   SPEC_RESET_KAFRA_COST,
@@ -15,9 +9,8 @@ export {
   TALENT_MIN_COLUMNS,
   TALENT_POINTS_PER_ROW,
   TALENT_RANK_POINT_CAPS,
-} from './model/data/talent-branches.data';
-
-export { TALENT_CATALOG } from './model/data/talents.data';
+  TALENT_CATALOG,
+} from './model/talent-data';
 
 export {
   allocateTalent,
@@ -33,7 +26,6 @@ export {
   getRemainingTalentPoints,
   getSpentPointsFromRow,
   getTalentById,
-  getTalentDescription,
   getTalentPointsBudget,
   getTalentTreeColumns,
   getTotalSpentPoints,
@@ -49,4 +41,6 @@ export {
   sanitizeTalentAllocations,
 } from './model/talent.rules';
 
-export { talentBranchKey, talentDescriptionKey, talentNameKey } from './model/talent-text-keys';
+export {
+  talentBranchKey, talentDescriptionKey, talentDescriptionKey as getTalentDescription, talentNameKey,
+} from './model/talent-text-keys';

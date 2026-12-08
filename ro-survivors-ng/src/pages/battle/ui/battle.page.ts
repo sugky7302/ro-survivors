@@ -770,6 +770,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       await Promise.all([
         scene.setPlayerLook(config.character.look, parts, pet),
         scene.prepareMonsters(state),
+        this.translate.preloadDomains(['job']),
         theme ? scene.setTerrainTheme(theme).catch(() => undefined) : undefined,
       ]);
       if (this.destroyed || this.scene !== scene) return;
@@ -1490,7 +1491,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       playerBar: this.buildPlayerWorldBar(state),
       combo: state.combo.count,
       playerName: player.name,
-      jobLabel: getJob(player.promotionId ?? player.jobId)?.name ?? player.jobId,
+      jobLabel: getJob(player.promotionId ?? player.jobId)?.nameKey ?? player.jobId,
       banking: player.bankMode,
       statsOpen: this.statsOpen(),
       bankCount: player.bankedLevels + (player.bankedChests ?? 0),
@@ -1797,13 +1798,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }));
     const basic = state.player.skills.find((slot) => slot.isBasic);
     const overflow = state.overflowRules && basic ? simulator.getSkillTooltipStats(basic.id)?.overflow : undefined;
+    const job = getJob(state.player.promotionId ?? state.player.jobId);
     return {
       rows,
       ...(overflow && { metrics: this.buildOverflowRows(
         overflow, formatLocale(this.translate.locale(), 'interface'), 'battle.overflow.basicCritical',
       ) }),
       characterName: state.player.name,
-      jobLabel: getJob(state.player.promotionId ?? state.player.jobId)?.name ?? state.player.jobId,
+      jobLabel: job ? this.translate.t(job.statWindowNameKey) : state.player.jobId,
       level: state.player.level,
     };
   }
@@ -2129,7 +2131,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const jobId = current?.promotion ?? current?.job;
     const job = jobId && jobId !== 'novice' ? getJob(jobId) : undefined;
     const jobName = jobId
-      ? this.label((current?.look.gender === 'f' ? job?.nameF : undefined) ?? job?.name ?? jobId)
+      ? this.label((current?.look.gender === 'f' ? job?.femaleNameKey : undefined) ?? job?.nameKey ?? jobId)
       : '';
     const rank = current ? (characterJob(current.job)?.rank ?? 1) : 1;
     const locksJobExperience = Boolean(current?.promotion) && rank === 1;

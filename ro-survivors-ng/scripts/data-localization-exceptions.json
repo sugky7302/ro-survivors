@@ -137,25 +137,6 @@
       "黃色": 1
     }
   },
-  "src/entities/talent/model/data/talents.data.ts": {
-    "reason": "原作的韓文武器類型識別名稱",
-    "values": {
-      "검": 3,
-      "너클": 12,
-      "단검": 3,
-      "도끼": 1,
-      "악기": 1,
-      "양손검": 4,
-      "양손도끼": 2,
-      "양손창": 5,
-      "창": 4,
-      "채찍": 1,
-      "책": 12,
-      "카타르": 3,
-      "클럽": 12,
-      "활": 1
-    }
-  },
   "src/features/save-transfer/model/data/save-text.data.ts": {
     "reason": "已按語系分組的存檔介面字典",
     "values": {

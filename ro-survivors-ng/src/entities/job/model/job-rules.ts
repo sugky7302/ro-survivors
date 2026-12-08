@@ -1,6 +1,8 @@
-import { localeKeySegment } from '@shared/lib/i18n';
-import { JOBS } from './data/jobs.data';
-import { JobId, type JobDef } from './job';
+import jobData from '../data/jobs.data.json';
+import { JobId } from './job';
+import type { JobDef } from './jobs.schema';
+
+const JOBS = jobData.jobs as readonly JobDef[];
 
 /** 已登錄的職業識別碼。 */
 const knownJobIds: ReadonlySet<string> = new Set(Object.values(JobId));
@@ -40,10 +42,14 @@ export function getStartSkill(id: JobId): string | undefined {
   return getJob(id)?.start;
 }
 
-/** 取得職業名稱、女性名稱或介紹的多層翻譯 key。 */
+/** 取得職業的語言 key。職業只有通用名稱時，女性名稱沿用該名稱。 */
 export function jobTranslationKey(
   job: JobDef,
   field: 'name' | 'femaleName' | 'description' = 'name',
 ): string {
-  return `job.${localeKeySegment(job.id)}.${field}`;
+  switch (field) {
+    case 'description': return job.descKey;
+    case 'femaleName': return job.femaleNameKey ?? job.nameKey;
+    case 'name': return job.nameKey;
+  }
 }

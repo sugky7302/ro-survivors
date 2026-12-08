@@ -700,7 +700,7 @@ export class CharacterPanelComponent {
   /** 依職業與角色性別取得顯示名稱。 */
   private jobDisplayName(character: Character): string {
     const job = getJob(character.promotion ?? character.job);
-    const field = character.look.gender === 'f' && job?.nameF ? 'femaleName' : 'name';
+    const field = character.look.gender === 'f' && job?.femaleNameKey ? 'femaleName' : 'name';
     return job ? this.i18n.t(jobTranslationKey(job, field)) : character.job;
   }
 

@@ -215,6 +215,6 @@ export class TalentsTabComponent {
 
   jobLabel(jobId: JobId): string {
     const job = getJob(jobId);
-    return (this.character().look.gender === 'f' ? job?.nameF : undefined) ?? job?.name ?? jobId;
+    return (this.character().look.gender === 'f' ? job?.femaleNameKey : undefined) ?? job?.nameKey ?? jobId;
   }
 }

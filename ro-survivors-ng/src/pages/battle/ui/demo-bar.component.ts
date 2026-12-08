@@ -246,7 +246,7 @@ export class DemoBarComponent {
   /** 天賦名稱沿用 K4 的領域 key。只在開啟重播時載入。 */
   constructor() {
     const translate = inject(TranslateService);
-    void translate.preloadDomains(['talent']);
+    void translate.preloadDomains(['talent', 'job']);
   }
 
   readonly replay = input.required<LocalTowerReplay>();
@@ -276,7 +276,7 @@ export class DemoBarComponent {
   readonly jobNameKey = computed(() => {
     const r = this.replay();
     const id = (r.promotion ?? r.job) as JobId;
-    return getJob(id)?.name ?? r.promotion ?? r.job;
+    return getJob(id)?.nameKey ?? r.promotion ?? r.job;
   });
 
   readonly skillEntries = computed(() =>

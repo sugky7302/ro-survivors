@@ -27254,161 +27254,184 @@
     ],
     "Acolyte": [
       "job.acolyte.name",
-      "battle.dataLabel.acolyteX0ac33fd1"
+      "battle.dataLabel.acolyteX0ac33fd1",
+      "job.acolyte.statWindowName"
     ],
     "Ácidos, botellas de fuego, plantas y su homúnculo.": [
       "job.alchemist.description"
     ],
     "Alchemist": [
       "job.alchemist.name",
-      "battle.dataLabel.alchemistX5a7c4686"
+      "battle.dataLabel.alchemistX5a7c4686",
+      "job.alchemist.statWindowName"
     ],
     "Rápido, dispara flechas que perforan.": [
       "job.archer.description"
     ],
     "Archer": [
       "job.archer.name",
-      "battle.dataLabel.archerXc364e30b"
+      "battle.dataLabel.archerXc364e30b",
+      "job.archer.statWindowName"
     ],
     "Katares, venenos y golpes desde las sombras.": [
       "job.assassin.description"
     ],
     "Assassin": [
       "job.assassin.name",
-      "battle.dataLabel.assassinXc228e302"
+      "battle.dataLabel.assassinXc228e302",
+      "job.assassin.statWindowName"
     ],
     "Canciones y danzas que te refuerzan y desconciertan a la horda.": [
       "job.bard.description"
     ],
     "Bard": [
       "job.bard.name",
-      "battle.dataLabel.bardX7985c8b3"
+      "battle.dataLabel.bardX7985c8b3",
+      "job.bard.statWindowName"
     ],
     "Herrero: martillazos que aturden y fuerza bruta forjada.": [
       "job.blacksmith.description"
     ],
     "Blacksmith": [
       "job.blacksmith.name",
-      "battle.dataLabel.blacksmithXb99d9daa"
+      "battle.dataLabel.blacksmithXb99d9daa",
+      "job.blacksmith.statWindowName"
     ],
     "Guerrero sagrado sobre su Peco: escudo, fe y golpes de luz.": [
       "job.crusader.description"
     ],
     "Crusader": [
       "job.crusader.name",
-      "battle.dataLabel.crusaderX94aea7d5"
+      "battle.dataLabel.crusaderX94aea7d5",
+      "job.crusader.statWindowName"
     ],
     "Ráfagas de balas en abanico.": [
       "job.gunslinger.description"
     ],
     "Gunslinger": [
       "job.gunslinger.name",
-      "battle.dataLabel.gunslingerXbeb9dc2d"
+      "battle.dataLabel.gunslingerXbeb9dc2d",
+      "job.gunslinger.statWindowName"
     ],
     "Cazador con halcón y trampas.": [
       "job.hunter.description"
     ],
     "Hunter": [
       "job.hunter.name",
-      "battle.dataLabel.hunterX7d024681"
+      "battle.dataLabel.hunterX7d024681",
+      "job.hunter.statWindowName"
     ],
     "Caballero montado en Peco Peco: lanzas y espadones con mucho alcance.": [
       "job.knight.description"
     ],
     "Knight": [
       "job.knight.name",
-      "battle.dataLabel.knightXc04d4041"
+      "battle.dataLabel.knightXc04d4041",
+      "job.knight.statWindowName"
     ],
     "Frágil pero letal a distancia.": [
       "job.mage.description"
     ],
     "Mage": [
       "job.mage.name",
-      "battle.dataLabel.mageX7c32b29d"
+      "battle.dataLabel.mageX7c32b29d",
+      "job.mage.statWindowName"
     ],
     "Golpes de zeny devastadores, pero lentos.": [
       "job.merchant.description"
     ],
     "Merchant": [
       "job.merchant.name",
-      "battle.dataLabel.merchantX517d67b0"
+      "battle.dataLabel.merchantX517d67b0",
+      "job.merchant.statWindowName"
     ],
     "Puños, esferas espirituales y combos hasta el Asura Strike.": [
       "job.monk.description"
     ],
     "Monk": [
       "job.monk.name",
-      "battle.dataLabel.monkXafd90ebf"
+      "battle.dataLabel.monkXafd90ebf",
+      "job.monk.statWindowName"
     ],
     "Lluvia de shurikens.": [
       "job.ninja.description"
     ],
     "Ninja": [
       "job.ninja.name",
-      "battle.dataLabel.ninjaXa94e43f5"
+      "battle.dataLabel.ninjaXa94e43f5",
+      "job.ninja.statWindowName"
     ],
     "Sanación, bendiciones y exorcismo.": [
       "job.priest.description"
     ],
     "Priest": [
       "job.priest.name",
-      "battle.dataLabel.priestX44759e10"
+      "battle.dataLabel.priestX44759e10",
+      "job.priest.statWindowName"
     ],
     "Pícaro: puñaladas por la espalda, despojos y trucos sucios.": [
       "job.rogue.description"
     ],
     "Rogue": [
       "job.rogue.name",
-      "battle.dataLabel.rogueX675389a1"
+      "battle.dataLabel.rogueX675389a1",
+      "job.rogue.statWindowName"
     ],
     "Erudito de los elementos: campos mágicos, tierra y conjuros automáticos.": [
       "job.sage.description"
     ],
     "Sage": [
       "job.sage.name",
-      "battle.dataLabel.sageXdd5ff5f8"
+      "battle.dataLabel.sageXdd5ff5f8",
+      "job.sage.statWindowName"
     ],
     "Conjuros de espíritu y protecciones Ka.": [
       "job.soulLinker.description"
     ],
     "Soul Linker": [
       "job.soulLinker.name",
-      "battle.dataLabel.soulLinkerXa154a21f"
+      "battle.dataLabel.soulLinkerXa154a21f",
+      "job.soulLinker.statWindowName"
     ],
     "El poder del sol, la luna y las estrellas en cada patada.": [
       "job.starGladiator.description"
     ],
     "Star Gladiator": [
       "job.starGladiator.name",
-      "battle.dataLabel.starGladiatorX912e94ca"
+      "battle.dataLabel.starGladiatorX912e94ca",
+      "job.starGladiator.statWindowName"
     ],
     "Mucha vida y armadura. Golpes potentes cuerpo a cuerpo.": [
       "job.swordsman.description"
     ],
     "Swordsman": [
       "job.swordsman.name",
-      "battle.dataLabel.swordsmanX0b29aa7c"
+      "battle.dataLabel.swordsmanX0b29aa7c",
+      "job.swordsman.statWindowName"
     ],
     "Patadas giratorias que barren a la horda.": [
       "job.taekwon.description"
     ],
     "Taekwon": [
       "job.taekwon.name",
-      "battle.dataLabel.taekwonXc70ecd19"
+      "battle.dataLabel.taekwonXc70ecd19",
+      "job.taekwon.statWindowName"
     ],
     "Muy rápido. Puñaladas que envenenan.": [
       "job.thief.description"
     ],
     "Thief": [
       "job.thief.name",
-      "battle.dataLabel.thiefXf20020a7"
+      "battle.dataLabel.thiefXf20020a7",
+      "job.thief.statWindowName"
     ],
     "Magia de destrucción masiva: meteoros, ventiscas y tormentas.": [
       "job.wizard.description"
     ],
     "Wizard": [
       "job.wizard.name",
-      "battle.dataLabel.wizardX2acb36d2"
+      "battle.dataLabel.wizardX2acb36d2",
+      "job.wizard.statWindowName"
     ],
     "byalan_field": [
       "map.byalanField.name"
@@ -86272,6 +86295,98 @@
     "monster.stormyKnight.name": {
       "source": "Stormy Knight",
       "context": "monster"
+    },
+    "job.swordsman.statWindowName": {
+      "source": "Swordsman",
+      "context": "text"
+    },
+    "job.mage.statWindowName": {
+      "source": "Mage",
+      "context": "text"
+    },
+    "job.archer.statWindowName": {
+      "source": "Archer",
+      "context": "text"
+    },
+    "job.acolyte.statWindowName": {
+      "source": "Acolyte",
+      "context": "text"
+    },
+    "job.merchant.statWindowName": {
+      "source": "Merchant",
+      "context": "text"
+    },
+    "job.thief.statWindowName": {
+      "source": "Thief",
+      "context": "text"
+    },
+    "job.taekwon.statWindowName": {
+      "source": "Taekwon",
+      "context": "text"
+    },
+    "job.ninja.statWindowName": {
+      "source": "Ninja",
+      "context": "text"
+    },
+    "job.gunslinger.statWindowName": {
+      "source": "Gunslinger",
+      "context": "text"
+    },
+    "job.knight.statWindowName": {
+      "source": "Knight",
+      "context": "text"
+    },
+    "job.crusader.statWindowName": {
+      "source": "Crusader",
+      "context": "text"
+    },
+    "job.wizard.statWindowName": {
+      "source": "Wizard",
+      "context": "text"
+    },
+    "job.sage.statWindowName": {
+      "source": "Sage",
+      "context": "text"
+    },
+    "job.hunter.statWindowName": {
+      "source": "Hunter",
+      "context": "text"
+    },
+    "job.bard.statWindowName": {
+      "source": "Bard",
+      "context": "text"
+    },
+    "job.priest.statWindowName": {
+      "source": "Priest",
+      "context": "text"
+    },
+    "job.monk.statWindowName": {
+      "source": "Monk",
+      "context": "text"
+    },
+    "job.assassin.statWindowName": {
+      "source": "Assassin",
+      "context": "text"
+    },
+    "job.rogue.statWindowName": {
+      "source": "Rogue",
+      "context": "text"
+    },
+    "job.blacksmith.statWindowName": {
+      "source": "Blacksmith",
+      "context": "text"
+    },
+    "job.alchemist.statWindowName": {
+      "source": "Alchemist",
+      "context": "text"
+    },
+    "job.starGladiator.statWindowName": {
+      "source": "Star Gladiator",
+      "context": "text"
+    },
+    "job.soulLinker.statWindowName": {
+      "source": "Soul Linker",
+      "context": "text"
     }
   },
   "retired": [

@@ -1,96 +1,119 @@
 {
   "acolyte": {
     "description": "Heals itself and punishes the undead.",
-    "name": "Acolyte"
+    "name": "Acolyte",
+    "statWindowName": "Acolyte"
   },
   "alchemist": {
     "description": "Acids, fire bottles, plants and a homunculus.",
-    "name": "Alchemist"
+    "name": "Alchemist",
+    "statWindowName": "Alchemist"
   },
   "archer": {
     "description": "Fast, shoots piercing arrows.",
-    "name": "Archer"
+    "name": "Archer",
+    "statWindowName": "Archer"
   },
   "assassin": {
     "description": "Katars, poisons and strikes from the shadows.",
-    "name": "Assassin"
+    "name": "Assassin",
+    "statWindowName": "Assassin"
   },
   "bard": {
     "description": "Songs and dances that empower you and bewilder the horde.",
     "name": "Bard",
-    "femaleName": "Dancer"
+    "femaleName": "Dancer",
+    "statWindowName": "Bard"
   },
   "blacksmith": {
     "description": "A smith: stunning hammer blows and forged brute force.",
-    "name": "Blacksmith"
+    "name": "Blacksmith",
+    "statWindowName": "Blacksmith"
   },
   "crusader": {
     "description": "A holy warrior on his Peco: shield, faith and blows of light.",
-    "name": "Crusader"
+    "name": "Crusader",
+    "statWindowName": "Crusader"
   },
   "gunslinger": {
     "description": "Fan-shaped bullet bursts.",
-    "name": "Gunslinger"
+    "name": "Gunslinger",
+    "statWindowName": "Gunslinger"
   },
   "hunter": {
     "description": "A hunter with a falcon and traps.",
-    "name": "Hunter"
+    "name": "Hunter",
+    "statWindowName": "Hunter"
   },
   "knight": {
     "description": "A knight mounted on a Peco Peco: spears and two-handed swords with long reach.",
-    "name": "Knight"
+    "name": "Knight",
+    "statWindowName": "Knight"
   },
   "mage": {
     "description": "Fragile but deadly at range.",
-    "name": "Mage"
+    "name": "Mage",
+    "statWindowName": "Mage"
   },
   "merchant": {
     "description": "Devastating but slow zeny strikes.",
-    "name": "Merchant"
+    "name": "Merchant",
+    "statWindowName": "Merchant"
   },
   "monk": {
     "description": "Fists, spirit spheres and combos all the way to Asura Strike.",
-    "name": "Monk"
+    "name": "Monk",
+    "statWindowName": "Monk"
   },
   "ninja": {
     "description": "A rain of shurikens.",
-    "name": "Ninja"
+    "name": "Ninja",
+    "statWindowName": "Ninja"
   },
   "priest": {
     "description": "Healing, blessings and exorcism.",
-    "name": "Priest"
+    "name": "Priest",
+    "statWindowName": "Priest"
   },
   "rogue": {
     "description": "A rogue: stabs in the back, plunder and dirty tricks.",
-    "name": "Rogue"
+    "name": "Rogue",
+    "statWindowName": "Rogue"
   },
   "sage": {
     "description": "Scholar of the elements: magic fields, earth and automatic spells.",
-    "name": "Sage"
+    "name": "Sage",
+    "statWindowName": "Sage"
   },
   "soulLinker": {
     "description": "Spirit spells and Ka protections.",
-    "name": "Soul Linker"
+    "name": "Soul Linker",
+    "statWindowName": "Soul Linker"
   },
   "starGladiator": {
     "description": "The power of the sun, the moon and the stars in every kick.",
-    "name": "Star Gladiator"
+    "name": "Star Gladiator",
+    "statWindowName": "Star Gladiator"
   },
   "swordsman": {
     "description": "Lots of HP and armor. Powerful melee blows.",
-    "name": "Swordsman"
+    "name": "Swordsman",
+    "statWindowName": "Swordsman"
   },
   "taekwon": {
     "description": "Spinning kicks that sweep the horde.",
-    "name": "Taekwon"
+    "name": "Taekwon",
+    "statWindowName": "Taekwon"
   },
   "thief": {
     "description": "Very fast. Poisonous stabs.",
-    "name": "Thief"
+    "name": "Thief",
+    "statWindowName": "Thief"
   },
   "wizard": {
     "description": "Magic of mass destruction: meteors, blizzards and storms.",
-    "name": "Wizard"
+    "name": "Wizard",
+    "statWindowName": "Wizard"
   },
   "rank": {
     "first": "1st job",

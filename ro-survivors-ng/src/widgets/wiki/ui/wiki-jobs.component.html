@@ -39,7 +39,7 @@
             @if (selected.promotions.length) {
               <span class="wk-chip"><small>{{ 'wiki.guide.advancesTo' | translate }}</small><b>
                 @for (promotion of selected.promotions; track promotion.id; let last = $last) {
-                  {{ jobName(promotion) | translate }}@if (promotion.nameF) { / {{ jobName(promotion, 'femaleName') | translate }}}@if (!last) { / }
+                  {{ jobName(promotion) | translate }}@if (promotion.femaleNameKey) { / {{ jobName(promotion, 'femaleName') | translate }}}@if (!last) { / }
                 }
               </b></span>
             }
@@ -78,7 +78,7 @@
       <button type="button" class="tab-btn" [class.active]="selectedDeityJob() === card.key" [attr.aria-pressed]="selectedDeityJob() === card.key"
         [attr.data-deity-job]="card.key" (click)="selectedDeityJob.set(card.key)">
         <img class="wk-tab-ic" [src]="asset('icons/' + card.icon + '.png')" alt="" width="20" height="20" />
-        {{ card.name | translate }} @if (card.job.nameF) { / {{ jobName(card.job, 'femaleName') | translate }} }
+        {{ card.name | translate }} @if (card.job.femaleNameKey) { / {{ jobName(card.job, 'femaleName') | translate }} }
       </button>
     }
   </div>

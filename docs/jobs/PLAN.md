@@ -100,3 +100,4 @@ interface Job {
 | 2026-12-08 | 提高後期關卡二轉職業經驗上限。 | 依原作 1.2.0 的門檻。 | [629e9bb](https://github.com/sugky7302/ro-survivors/commit/629e9bb6a9035789715ac9d95234efac3a8a6af5) | 已完成（U6） |
 | 2026-12-08 | 城堡二轉後正常取得職業經驗並升級。遷移舊轉職存檔並保留一轉進度。 | 依原作二轉欄位與 Job Lv 上限。舊格式在讀取時轉換。 | [42e8638](https://github.com/sugky7302/ro-survivors/commit/42e8638fe141cd1cc2e91d960d0d962dd593c1c0) | 已完成 |
 | 2026-12-08 | 列舉改用常數物件加推導型別。加入 JobId，檢查 SkillType、SkillTag 與適用位置。 | 屬於新版架構選擇。保留存檔、字串值及既有行為。 | [8d7cc15](https://github.com/sugky7302/ro-survivors/commit/8d7cc15443227ed471afd06c886400eafb7c2320) | 已完成 |
+| 2026-12-09 | 將職業目錄與角色的職業參照改存 JSON。 | 新版以語言 key 取得名稱和介紹。保留既有職業屬性、初始裝備、起始技能與技能池關聯。 | 待提交 | 已交件（D4、第 253 批） |

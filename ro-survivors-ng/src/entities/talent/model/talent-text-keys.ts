@@ -1,28 +1,22 @@
-import { localeKeySegment } from '@shared/lib/i18n';
-import type { TalentBranchDefinition, TalentNodeDefinition } from './types';
+import type { TalentBranchDefinition } from './talent-branches.schema';
+import type { TalentNodeDefinition } from './talents.schema';
 
-/** 取得天賦顯示名稱與說明使用的共同 key 前綴。 */
-function talentNodeKey(node: TalentNodeDefinition): string {
-  return `talent.${localeKeySegment(node.id.replaceAll('.', '_'))}`;
-}
-
-/** 取得天賦名稱。 */
+/** 取得天賦的顯示名稱 key。 */
 export function talentNameKey(node: TalentNodeDefinition): string {
-  return `${talentNodeKey(node)}.name`;
+  return node.nameKey;
 }
 
-/** 依可用說明數量限制等級，並取得該等級的說明 key。 */
-export function talentDescriptionKey(node: TalentNodeDefinition, rank: number): string {
-  if (!node.descriptions.length) return '';
-  const index = Math.max(0, Math.min(node.descriptions.length - 1, Math.trunc(rank) - 1));
-  return `${talentNodeKey(node)}.description.${index + 1}`;
+/** 將等級限制在已有說明的範圍內，預設使用第一級說明。 */
+export function talentDescriptionKey(node: TalentNodeDefinition, rank = 1): string {
+  const index = Math.max(0, Math.min(node.descriptionKeys.length - 1, Math.trunc(rank) - 1));
+  return node.descriptionKeys[index] ?? '';
 }
 
-/** 取得職業分支的名稱或說明 key。 */
+/** 取得職業分支的顯示名稱或說明 key。分支本身已包含職業語境。 */
 export function talentBranchKey(
-  job: string,
-  branch: Pick<TalentBranchDefinition, 'index'>,
+  _job: string,
+  branch: TalentBranchDefinition,
   field: 'name' | 'description',
 ): string {
-  return `talent.${localeKeySegment(job)}Branch${branch.index}.${field}`;
+  return field === 'name' ? branch.nameKey : branch.descKey ?? '';
 }

@@ -199,8 +199,10 @@ export class CharacterCreateComponent {
     return this.i18n.t(`attribute.stat.${stat}`);
   }
 
+  /** 依目前語系顯示所選職業的介紹。 */
   protected description(): string {
-    return getJob(this.job())?.desc ?? '';
+    const key = getJob(this.job())?.descKey;
+    return key ? this.i18n.t(key) : '';
   }
 
   protected iconUrl(iconId: string | undefined): string | null {
@@ -218,7 +220,7 @@ export class CharacterCreateComponent {
   /** 取得職業按鈕的本地化說明。 */
   protected jobTitle(jobId: JobId): string {
     const job = getJob(jobId);
-    return job?.desc ? this.i18n.t(jobTranslationKey(job, 'description')) : '';
+    return job ? this.i18n.t(jobTranslationKey(job, 'description')) : '';
   }
 
   /** 選擇一轉職業，並以該職業的可用外觀更新預覽。 */

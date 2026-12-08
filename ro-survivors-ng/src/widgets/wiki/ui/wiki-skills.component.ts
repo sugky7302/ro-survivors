@@ -58,13 +58,13 @@ interface SkillJobTab {
 function buildJobTabs(): readonly SkillJobTab[] {
   const toTab = (job: JobDef, female = false): SkillJobTab => {
     const key = female ? 'dancer' : job.id;
-    const name = jobTranslationKey(job, female && job.nameF ? 'femaleName' : 'name');
+    const name = jobTranslationKey(job, female && job.femaleNameKey ? 'femaleName' : 'name');
     const icon = job.rank === 2 ? `job_${key}` : (getSkill(job.start)?.icon ?? 'sm_bash');
     return { key, job, name, icon };
   };
   return [
     ...FIRST_JOBS.map((job) => toTab(job)),
-    ...SECOND_JOBS.flatMap((job) => (job.nameF ? [toTab(job), toTab(job, true)] : [toTab(job)])),
+    ...SECOND_JOBS.flatMap((job) => (job.femaleNameKey ? [toTab(job), toTab(job, true)] : [toTab(job)])),
   ];
 }
 

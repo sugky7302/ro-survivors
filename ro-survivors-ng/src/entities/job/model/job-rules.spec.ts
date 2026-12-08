@@ -1,8 +1,13 @@
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { getBaseJob, getFirstJobs, getJob, getSecondJobs, getStartSkill, isJobId, isSecondJob } from './job-rules';
+import { TranslateService } from '@shared/lib/i18n';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+import { getBaseJob, getFirstJobs, getJob, getSecondJobs, getStartSkill, isJobId, isSecondJob, jobTranslationKey } from './job-rules';
 
-import { JOBS } from './data/jobs.data';
+import { jobs as JOBS } from '../data/jobs.data.json';
 import { JobId } from './job';
+
+useLocaleFixtures();
 
 describe('job-rules', () => {
   it('職業 ID 完整對應現有資料，novice 仍屬於舊存檔識別碼', () => {
@@ -35,8 +40,16 @@ describe('job-rules', () => {
     expect(getSecondJobs('taekwon').map((j) => j.id).sort()).toEqual(['soul_linker', 'star_gladiator']);
   });
 
-  it('Bard 的女性名為 Dancer', () => {
-    expect(getJob('bard')?.nameF).toBe('Dancer');
+  it('職業的譯名與素質視窗沿用的原名使用各自的語言 key', async () => {
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.preloadDomains(['job']);
+    await i18n.setLocale('zh-TW');
+    const bard = getJob(JobId.Bard)!;
+    expect(i18n.t(jobTranslationKey(bard, 'femaleName'))).toBe('舞孃');
+    expect(i18n.t(jobTranslationKey(bard))).toBe('吟遊詩人');
+    expect(i18n.t(bard.statWindowNameKey)).toBe('Bard');
+    const knight = getJob(JobId.Knight)!;
+    expect(jobTranslationKey(knight, 'femaleName')).toBe(jobTranslationKey(knight));
   });
 
   it('getStartSkill 回傳起始武器技能', () => {

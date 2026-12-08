@@ -6,7 +6,8 @@ export {
   isCharacterRosterV1, isCharacterV1, migrateStandalonePromotion, moveCharacter, normalizeCharacter, removeCharacter, renameCharacter,
   settleCharacterRun, sortCharacters,
 } from './model/character';
-export type { CharacterCreation, CharacterJobReference, CharacterRunResult } from './model/character';
+export type { CharacterCreation, CharacterRunResult } from './model/character';
+export type { CharacterJobReference } from './model/character-jobs.schema';
 export {
   BASE_LEVEL_CAP, CURRENT_LEVEL_RULES, JOB_LEVEL_CAP, PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM,
   baseExperienceToNext, canRaiseStat, grantExperience, initialStats, jobExperienceToNext,

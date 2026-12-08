@@ -1,0 +1,582 @@
+{
+  "$schema": "./talent-branches.schema.json",
+  "$source": "ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js 與 main-B5fPZH1M.js 的 dK（k）、J、c、JT（P）、cK、XK、Sb。",
+  "pointsPerRow": 5,
+  "minColumns": 4,
+  "rankPointCaps": {
+    "1": 50,
+    "2": 50,
+    "3": 70
+  },
+  "specResetKafraCost": 200,
+  "jobMeta": {
+    "swordsman": {
+      "id": "swordsman",
+      "rank": 1
+    },
+    "mage": {
+      "id": "mage",
+      "rank": 1
+    },
+    "archer": {
+      "id": "archer",
+      "rank": 1
+    },
+    "acolyte": {
+      "id": "acolyte",
+      "rank": 1
+    },
+    "thief": {
+      "id": "thief",
+      "rank": 1
+    },
+    "merchant": {
+      "id": "merchant",
+      "rank": 1
+    },
+    "taekwon": {
+      "id": "taekwon",
+      "rank": 1
+    },
+    "ninja": {
+      "id": "ninja",
+      "rank": 1
+    },
+    "gunslinger": {
+      "id": "gunslinger",
+      "rank": 1
+    },
+    "knight": {
+      "id": "knight",
+      "rank": 2,
+      "base": "swordsman"
+    },
+    "crusader": {
+      "id": "crusader",
+      "rank": 2,
+      "base": "swordsman"
+    },
+    "wizard": {
+      "id": "wizard",
+      "rank": 2,
+      "base": "mage"
+    },
+    "sage": {
+      "id": "sage",
+      "rank": 2,
+      "base": "mage"
+    },
+    "hunter": {
+      "id": "hunter",
+      "rank": 2,
+      "base": "archer"
+    },
+    "bard": {
+      "id": "bard",
+      "rank": 2,
+      "base": "archer"
+    },
+    "priest": {
+      "id": "priest",
+      "rank": 2,
+      "base": "acolyte"
+    },
+    "monk": {
+      "id": "monk",
+      "rank": 2,
+      "base": "acolyte"
+    },
+    "assassin": {
+      "id": "assassin",
+      "rank": 2,
+      "base": "thief"
+    },
+    "rogue": {
+      "id": "rogue",
+      "rank": 2,
+      "base": "thief"
+    },
+    "blacksmith": {
+      "id": "blacksmith",
+      "rank": 2,
+      "base": "merchant"
+    },
+    "alchemist": {
+      "id": "alchemist",
+      "rank": 2,
+      "base": "merchant"
+    },
+    "star_gladiator": {
+      "id": "star_gladiator",
+      "rank": 2,
+      "base": "taekwon"
+    },
+    "soul_linker": {
+      "id": "soul_linker",
+      "rank": 2,
+      "base": "taekwon"
+    }
+  },
+  "branches": {
+    "swordsman": [
+      {
+        "index": 0,
+        "icon": "sm_bash",
+        "nameKey": "talent.swordsmanBranch0.name",
+        "descKey": "talent.swordsmanBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "sm_autoberserk",
+        "nameKey": "talent.swordsmanBranch1.name",
+        "descKey": "talent.swordsmanBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "sm_endure",
+        "nameKey": "talent.swordsmanBranch2.name",
+        "descKey": "talent.swordsmanBranch2.description"
+      }
+    ],
+    "mage": [
+      {
+        "index": 0,
+        "icon": "mg_firebolt",
+        "nameKey": "talent.mageBranch0.name",
+        "descKey": "talent.mageBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "mg_frostdiver",
+        "nameKey": "talent.mageBranch1.name",
+        "descKey": "talent.mageBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "mg_soulstrike",
+        "nameKey": "talent.mageBranch2.name",
+        "descKey": "talent.mageBranch2.description"
+      }
+    ],
+    "archer": [
+      {
+        "index": 0,
+        "icon": "ac_double",
+        "nameKey": "talent.archerBranch0.name",
+        "descKey": "talent.archerBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "ac_arcaneshot",
+        "nameKey": "talent.archerBranch1.name",
+        "descKey": "talent.archerBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "ac_shower",
+        "nameKey": "talent.archerBranch2.name",
+        "descKey": "talent.archerBranch2.description"
+      }
+    ],
+    "acolyte": [
+      {
+        "index": 0,
+        "icon": "al_heal",
+        "nameKey": "talent.acolyteBranch0.name",
+        "descKey": "talent.acolyteBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "al_holylight",
+        "nameKey": "talent.acolyteBranch1.name",
+        "descKey": "talent.acolyteBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "pr_macemastery",
+        "nameKey": "talent.acolyteBranch2.name",
+        "descKey": "talent.acolyteBranch2.description"
+      }
+    ],
+    "thief": [
+      {
+        "index": 0,
+        "icon": "tf_poison",
+        "nameKey": "talent.thiefBranch0.name",
+        "descKey": "talent.thiefBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "tf_double",
+        "nameKey": "talent.thiefBranch1.name",
+        "descKey": "talent.thiefBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "tf_hiding",
+        "nameKey": "talent.thiefBranch2.name",
+        "descKey": "talent.thiefBranch2.description"
+      }
+    ],
+    "merchant": [
+      {
+        "index": 0,
+        "icon": "mc_overcharge",
+        "nameKey": "talent.merchantBranch0.name",
+        "descKey": "talent.merchantBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "mc_cartrevolution",
+        "nameKey": "talent.merchantBranch1.name",
+        "descKey": "talent.merchantBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "mc_mammonite",
+        "nameKey": "talent.merchantBranch2.name",
+        "descKey": "talent.merchantBranch2.description"
+      }
+    ],
+    "taekwon": [
+      {
+        "index": 0,
+        "icon": "tk_stormkick",
+        "nameKey": "talent.taekwonBranch0.name",
+        "descKey": "talent.taekwonBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "tk_downkick",
+        "nameKey": "talent.taekwonBranch1.name",
+        "descKey": "talent.taekwonBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "tk_hptime",
+        "nameKey": "talent.taekwonBranch2.name",
+        "descKey": "talent.taekwonBranch2.description"
+      }
+    ],
+    "ninja": [
+      {
+        "index": 0,
+        "icon": "nj_syuriken",
+        "nameKey": "talent.ninjaBranch0.name",
+        "descKey": "talent.ninjaBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "nj_kouenka",
+        "nameKey": "talent.ninjaBranch1.name",
+        "descKey": "talent.ninjaBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "nj_utsusemi",
+        "nameKey": "talent.ninjaBranch2.name",
+        "descKey": "talent.ninjaBranch2.description"
+      }
+    ],
+    "gunslinger": [
+      {
+        "index": 0,
+        "icon": "gs_tripleaction",
+        "nameKey": "talent.gunslingerBranch0.name",
+        "descKey": "talent.gunslingerBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "gs_spreadattack",
+        "nameKey": "talent.gunslingerBranch1.name",
+        "descKey": "talent.gunslingerBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "gs_tracking",
+        "nameKey": "talent.gunslingerBranch2.name",
+        "descKey": "talent.gunslingerBranch2.description"
+      }
+    ],
+    "knight": [
+      {
+        "index": 0,
+        "icon": "kn_riding",
+        "nameKey": "talent.knightBranch0.name",
+        "descKey": "talent.knightBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "kn_spearmastery",
+        "nameKey": "talent.knightBranch1.name",
+        "descKey": "talent.knightBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "kn_twohandquicken",
+        "nameKey": "talent.knightBranch2.name",
+        "descKey": "talent.knightBranch2.description"
+      }
+    ],
+    "crusader": [
+      {
+        "index": 0,
+        "icon": "sl_crusader",
+        "nameKey": "talent.crusaderBranch0.name",
+        "descKey": "talent.crusaderBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "cr_holycross",
+        "nameKey": "talent.crusaderBranch1.name",
+        "descKey": "talent.crusaderBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "cr_shieldboomerang",
+        "nameKey": "talent.crusaderBranch2.name",
+        "descKey": "talent.crusaderBranch2.description"
+      }
+    ],
+    "wizard": [
+      {
+        "index": 0,
+        "icon": "so_summon_agni",
+        "nameKey": "talent.wizardBranch0.name",
+        "descKey": "talent.wizardBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "wl_jackfrost",
+        "nameKey": "talent.wizardBranch1.name",
+        "descKey": "talent.wizardBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "wz_yupitel",
+        "nameKey": "talent.wizardBranch2.name",
+        "descKey": "talent.wizardBranch2.description"
+      }
+    ],
+    "sage": [
+      {
+        "index": 0,
+        "icon": "so_warmer",
+        "nameKey": "talent.sageBranch0.name",
+        "descKey": "talent.sageBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "sa_seismicweapon",
+        "nameKey": "talent.sageBranch1.name",
+        "descKey": "talent.sageBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "sa_autospell",
+        "nameKey": "talent.sageBranch2.name",
+        "descKey": "talent.sageBranch2.description"
+      }
+    ],
+    "hunter": [
+      {
+        "index": 0,
+        "icon": "ht_falcon",
+        "nameKey": "talent.hunterBranch0.name",
+        "descKey": "talent.hunterBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "ht_claymoretrap",
+        "nameKey": "talent.hunterBranch1.name",
+        "descKey": "talent.hunterBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "ra_wugmastery",
+        "nameKey": "talent.hunterBranch2.name",
+        "descKey": "talent.hunterBranch2.description"
+      }
+    ],
+    "bard": [
+      {
+        "index": 0,
+        "icon": "tr_rhythmshooting",
+        "nameKey": "talent.bardBranch0.name",
+        "descKey": "talent.bardBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "bd_adaptation",
+        "nameKey": "talent.bardBranch1.name",
+        "descKey": "talent.bardBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "ba_poembragi",
+        "nameKey": "talent.bardBranch2.name",
+        "descKey": "talent.bardBranch2.description"
+      }
+    ],
+    "priest": [
+      {
+        "index": 0,
+        "icon": "pr_sanctuary",
+        "nameKey": "talent.priestBranch0.name",
+        "descKey": "talent.priestBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "pr_magnus",
+        "nameKey": "talent.priestBranch1.name",
+        "descKey": "talent.priestBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "pr_impositio",
+        "nameKey": "talent.priestBranch2.name",
+        "descKey": "talent.priestBranch2.description"
+      }
+    ],
+    "monk": [
+      {
+        "index": 0,
+        "icon": "mo_callspirits",
+        "nameKey": "talent.monkBranch0.name",
+        "descKey": "talent.monkBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "ch_chaincrush",
+        "nameKey": "talent.monkBranch1.name",
+        "descKey": "talent.monkBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "mo_extremityfist",
+        "nameKey": "talent.monkBranch2.name",
+        "descKey": "talent.monkBranch2.description"
+      }
+    ],
+    "assassin": [
+      {
+        "index": 0,
+        "icon": "as_katar",
+        "nameKey": "talent.assassinBranch0.name",
+        "descKey": "talent.assassinBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "as_venomdust",
+        "nameKey": "talent.assassinBranch1.name",
+        "descKey": "talent.assassinBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "as_cloaking",
+        "nameKey": "talent.assassinBranch2.name",
+        "descKey": "talent.assassinBranch2.description"
+      }
+    ],
+    "rogue": [
+      {
+        "index": 0,
+        "icon": "rg_backstap",
+        "nameKey": "talent.rogueBranch0.name",
+        "descKey": "talent.rogueBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "rg_stripweapon",
+        "nameKey": "talent.rogueBranch1.name",
+        "descKey": "talent.rogueBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "rg_stealcoin",
+        "nameKey": "talent.rogueBranch2.name",
+        "descKey": "talent.rogueBranch2.description"
+      }
+    ],
+    "blacksmith": [
+      {
+        "index": 0,
+        "icon": "nc_axetornado",
+        "nameKey": "talent.blacksmithBranch0.name",
+        "descKey": "talent.blacksmithBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "bs_weaponperfect",
+        "nameKey": "talent.blacksmithBranch1.name",
+        "descKey": "talent.blacksmithBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "bs_findingore",
+        "nameKey": "talent.blacksmithBranch2.name",
+        "descKey": "talent.blacksmithBranch2.description"
+      }
+    ],
+    "alchemist": [
+      {
+        "index": 0,
+        "icon": "am_acidterror",
+        "nameKey": "talent.alchemistBranch0.name",
+        "descKey": "talent.alchemistBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "am_bioethics",
+        "nameKey": "talent.alchemistBranch1.name",
+        "descKey": "talent.alchemistBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "am_potionpitcher",
+        "nameKey": "talent.alchemistBranch2.name",
+        "descKey": "talent.alchemistBranch2.description"
+      }
+    ],
+    "star_gladiator": [
+      {
+        "index": 0,
+        "icon": "sj_sunstance",
+        "nameKey": "talent.starGladiatorBranch0.name",
+        "descKey": "talent.starGladiatorBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "sj_lunarstance",
+        "nameKey": "talent.starGladiatorBranch1.name",
+        "descKey": "talent.starGladiatorBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "sj_starstance",
+        "nameKey": "talent.starGladiatorBranch2.name",
+        "descKey": "talent.starGladiatorBranch2.description"
+      }
+    ],
+    "soul_linker": [
+      {
+        "index": 0,
+        "icon": "sl_sma",
+        "nameKey": "talent.soulLinkerBranch0.name",
+        "descKey": "talent.soulLinkerBranch0.description"
+      },
+      {
+        "index": 1,
+        "icon": "sl_soullinker",
+        "nameKey": "talent.soulLinkerBranch1.name",
+        "descKey": "talent.soulLinkerBranch1.description"
+      },
+      {
+        "index": 2,
+        "icon": "sl_kaahi",
+        "nameKey": "talent.soulLinkerBranch2.name",
+        "descKey": "talent.soulLinkerBranch2.description"
+      }
+    ]
+  }
+}

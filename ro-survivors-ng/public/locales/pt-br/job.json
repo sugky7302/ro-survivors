@@ -1,96 +1,119 @@
 {
   "acolyte": {
     "description": "Cura a si mesmo e combate mortos-vivos.",
-    "name": "Noviço"
+    "name": "Noviço",
+    "statWindowName": "Acolyte"
   },
   "alchemist": {
     "description": "Ácidos, garrafas de fogo, plantas e seu homúnculo.",
-    "name": "Alquimista"
+    "name": "Alquimista",
+    "statWindowName": "Alchemist"
   },
   "archer": {
     "description": "Rápido, dispara flechas perfurantes.",
-    "name": "Arqueiro"
+    "name": "Arqueiro",
+    "statWindowName": "Archer"
   },
   "assassin": {
     "description": "Katares, venenos e golpes das sombras.",
-    "name": "Mercenário"
+    "name": "Mercenário",
+    "statWindowName": "Assassin"
   },
   "bard": {
     "description": "Canções e danças que fortalecem você e desnorteiam a horda.",
     "name": "Bardo",
-    "femaleName": "Odalisca"
+    "femaleName": "Odalisca",
+    "statWindowName": "Bard"
   },
   "blacksmith": {
     "description": "Ferreiro: marretadas que atordoam e força bruta forjada.",
-    "name": "Ferreiro"
+    "name": "Ferreiro",
+    "statWindowName": "Blacksmith"
   },
   "crusader": {
     "description": "Guerreiro sagrado no seu Peco: escudo, fé e golpes de luz.",
-    "name": "Templário"
+    "name": "Templário",
+    "statWindowName": "Crusader"
   },
   "gunslinger": {
     "description": "Rajadas de balas em leque.",
-    "name": "Justiceiro"
+    "name": "Justiceiro",
+    "statWindowName": "Gunslinger"
   },
   "hunter": {
     "description": "Caçador com falcão e armadilhas.",
-    "name": "Caçador"
+    "name": "Caçador",
+    "statWindowName": "Hunter"
   },
   "knight": {
     "description": "Cavaleiro montado no Peco Peco: lanças e espadas de duas mãos com muito alcance.",
-    "name": "Cavaleiro"
+    "name": "Cavaleiro",
+    "statWindowName": "Knight"
   },
   "mage": {
     "description": "Frágil, mas letal à distância.",
-    "name": "Mago"
+    "name": "Mago",
+    "statWindowName": "Mage"
   },
   "merchant": {
     "description": "Golpes de zeny devastadores, porém lentos.",
-    "name": "Mercador"
+    "name": "Mercador",
+    "statWindowName": "Merchant"
   },
   "monk": {
     "description": "Punhos, esferas espirituais e combos até o Punho Supremo de Asura.",
-    "name": "Monge"
+    "name": "Monge",
+    "statWindowName": "Monk"
   },
   "ninja": {
     "description": "Uma chuva de shurikens.",
-    "name": "Ninja"
+    "name": "Ninja",
+    "statWindowName": "Ninja"
   },
   "priest": {
     "description": "Cura, bênçãos e exorcismo.",
-    "name": "Sacerdote"
+    "name": "Sacerdote",
+    "statWindowName": "Priest"
   },
   "rogue": {
     "description": "Arruaceiro: apunhaladas pelas costas, espólio e truques sujos.",
-    "name": "Arruaceiro"
+    "name": "Arruaceiro",
+    "statWindowName": "Rogue"
   },
   "sage": {
     "description": "Erudito dos elementos: campos mágicos, terra e feitiços automáticos.",
-    "name": "Sábio"
+    "name": "Sábio",
+    "statWindowName": "Sage"
   },
   "soulLinker": {
     "description": "Feitiços espirituais e proteções Ka.",
-    "name": "Espiritualista"
+    "name": "Espiritualista",
+    "statWindowName": "Soul Linker"
   },
   "starGladiator": {
     "description": "O poder do sol, da lua e das estrelas em cada chute.",
-    "name": "Mestre Taekwon"
+    "name": "Mestre Taekwon",
+    "statWindowName": "Star Gladiator"
   },
   "swordsman": {
     "description": "Muito HP e armadura. Golpes corpo a corpo poderosos.",
-    "name": "Espadachim"
+    "name": "Espadachim",
+    "statWindowName": "Swordsman"
   },
   "taekwon": {
     "description": "Chutes giratórios que varrem a horda.",
-    "name": "Taekwon"
+    "name": "Taekwon",
+    "statWindowName": "Taekwon"
   },
   "thief": {
     "description": "Muito rápido. Golpes que envenenam.",
-    "name": "Gatuno"
+    "name": "Gatuno",
+    "statWindowName": "Thief"
   },
   "wizard": {
     "description": "Magia de destruição em massa: meteoros, nevascas e tempestades.",
-    "name": "Bruxo"
+    "name": "Bruxo",
+    "statWindowName": "Wizard"
   },
   "rank": {
     "first": "Primeira classe",

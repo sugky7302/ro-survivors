@@ -65,16 +65,16 @@
   },
   {
     "id": "job.catalog",
-    "source": "src/entities/job/model/data/jobs.data.ts",
-    "field": "JOBS",
+    "source": "src/entities/job/data/jobs.data.json",
+    "field": "jobs",
     "mode": "numbers",
     "count": 92,
     "sha256": "2d13c933beded8aefeebdbbabcba1d7a49136b1a0db51b63cb267010517f0f66"
   },
   {
     "id": "talent.catalog",
-    "source": "src/entities/talent/model/data/talents.data.ts",
-    "field": "TALENT_CATALOG",
+    "source": "src/entities/talent/data/talents.data.json",
+    "field": "nodes",
     "mode": "numbers",
     "count": 7135,
     "sha256": "bb0356de44fed5485d85a060272228e061808cacfe478b5edd9299decb52630f"
@@ -198,5 +198,37 @@
     "mode": "values",
     "count": 141,
     "sha256": "bbc290c82cebf4e24bbb126475e823720e70642ad62db268c2b5decb32fdeea7"
+  },
+  {
+    "id": "character.jobReferences",
+    "source": "src/entities/character/data/character-jobs.data.json",
+    "field": "jobs",
+    "mode": "values",
+    "count": 23,
+    "sha256": "720592b34a8b06632eb3f38ec96a25aec9cae41938c80e1af977e7373e9ab75a"
+  },
+  {
+    "id": "talent.jobMeta",
+    "source": "src/entities/talent/data/talent-branches.data.json",
+    "field": "jobMeta",
+    "mode": "values",
+    "count": 23,
+    "sha256": "ca283bc56ff69eb0e9afd84cd03b8bd61a780c974efce673a650e1657529d454"
+  },
+  {
+    "id": "talent.branches",
+    "source": "src/entities/talent/data/talent-branches.data.json",
+    "field": "branches",
+    "mode": "numbers",
+    "count": 69,
+    "sha256": "4a619f349f6324a516ba98d8bbed1aab83e8bb5571bbab83b9f7c1a6678604dc"
+  },
+  {
+    "id": "talent.rankPointCaps",
+    "source": "src/entities/talent/data/talent-branches.data.json",
+    "field": "rankPointCaps",
+    "mode": "values",
+    "count": 3,
+    "sha256": "7ecc21943f36de06a74c9f9a496b521e6be97a98006d57197ad9f4f1574d0b88"
   }
 ]

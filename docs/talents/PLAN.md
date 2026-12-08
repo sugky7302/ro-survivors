@@ -129,3 +129,4 @@ export const SPEC_RESET_KAFRA_COST = 200;
 | 2026-12-08 | 同步騎士和十字軍騎乘分支的天賦列需求。 | 依原作 1.2.0 降低對應列門檻。 | [db78201](https://github.com/sugky7302/ro-survivors/commit/db78201e3edc03571cdb56d7d2549b48ff97360b) | 已完成（U8） |
 | 2026-12-08 | 有未分配點數時，在 Base EXP 和 Job EXP 條後固定顯示。切換分頁也能看見。 | 原作依目前分頁顯示部分提示。新版標頭跨分頁顯示非零點數。 | [5990db4](https://github.com/sugky7302/ro-survivors/commit/5990db459b0201c2709570ab468200fe49bc4746) | 已完成 |
 | 2026-12-08 | 角色視窗、天賦及配裝提示遷移語言 key。 | 保留各處既有譯文和無障礙標籤。 | [476c0e5](https://github.com/sugky7302/ro-survivors/commit/476c0e57db102a2113f60dbacee61a51542c989f) | 已完成（K4、第 221 批） |
+| 2026-12-09 | 將全部職業的天賦節點、分支與階級資料改存 JSON。 | 新版沿用各階說明的語言 key。保留原先的配點門檻、前置條件、數值與樹狀位置。 | 待提交 | 已交件（D4、第 253 批） |
