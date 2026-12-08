@@ -11,6 +11,7 @@ import { BattlePage } from './battle.page';
 
 const frame: TickState = { alpha: 0.5, elapsedMs: 10, deltaMs: 10, renderDeltaMs: 10, fixedSteps: 0, running: true };
 
+/** 建立實際戰鬥模擬器與可觀察的畫面及播放接點。 */
 function setUp(expandedContent = false) {
   const simulator = createBattleSimulator();
   const base = createCharacter(
@@ -73,4 +74,21 @@ describe('玩家受傷回饋', () => {
     }));
     expect(playSfx).not.toHaveBeenCalled();
   });
+});
+
+it('每畫面只送出兩次結晶音效，共用素材的頭目音效仍播放', () => {
+  const { simulator, page, playSfx } = setUp();
+  Object.assign(page, { manifest: { sounds: { ef_coin2: 'sounds/ef_coin2.wav' } } });
+  const gem = { type: 'sfx', sound: 'ef_coin2', volume: 0.2, limit: 2, minIntervalMs: 40 } as const;
+  const boss = { type: 'sfx', sound: 'ef_coin2', volume: 0.5, limit: 2 } as const;
+  vi.spyOn(simulator, 'drainEvents').mockReturnValueOnce([gem, gem, gem, boss]).mockReturnValueOnce([gem]);
+
+  page.render(frame);
+  expect(playSfx.mock.calls).toEqual([
+    ['assets/sounds/ef_coin2.wav', { voiceKey: 'gem-pickup', volume: 0.2, limit: 2, minIntervalMs: 40 }],
+    ['assets/sounds/ef_coin2.wav', { voiceKey: 'gem-pickup', volume: 0.2, limit: 2, minIntervalMs: 40 }],
+    ['assets/sounds/ef_coin2.wav', { volume: 0.5, limit: 2 }],
+  ]);
+  page.render(frame);
+  expect(playSfx).toHaveBeenCalledTimes(4);
 });

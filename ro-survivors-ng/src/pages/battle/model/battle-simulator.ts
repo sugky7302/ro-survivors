@@ -69,6 +69,7 @@ import {
   FESTIVAL_RARE_BOSS, FESTIVAL_RITUAL_MS, festivalRareAtStart, restoreFestivalRare, startFestivalRitual,
 } from './festival-rare';
 import { connectedWalkablePoints, nearestWalkablePoint, sweepGroundMotion } from './nearest-walkable';
+import { GEM_PICKUP_SFX } from './battle-audio';
 import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
 import { BossAttackController } from './boss-attacks/controller';
 import { THRONE_FINAL_AT_MS } from './boss-attacks/goblin-throne';
@@ -2721,8 +2722,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         const shake = SKILL_EFFECT_SHAKES[fx];
         if (shake) this.emitShake(...shake);
       },
-      emitSfx: (sound, volume) => {
-        this.events.push({ type: 'sfx', sound, volume });
+      emitSfx: (sound, volume, limit) => {
+        this.events.push({ type: 'sfx', sound, volume, ...(limit !== undefined && { limit }) });
       },
       emitAreaFx: (area, style) => this.events.push({ type: 'boss_area_fx', area, style }),
       scheduleAction: (delayMs, fn) => {
@@ -4566,6 +4567,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     switch (p.kind) {
       case 'gem':
         this.gainRunExp(p.value);
+        if (!silent) this.events.push({ type: 'sfx', ...GEM_PICKUP_SFX });
         break;
       case 'magnet':
         for (const pickup of this.pickups) {

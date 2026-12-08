@@ -24,6 +24,7 @@ const roll = (): number => 0.5;
 
 const COOLDOWN_CARD: BattleSkillUpgradeEntry = { aspect: 'cd', rarity: 0, amount: 0.02 };
 
+/** 以戰鬥入口載入指定技能及階級。 */
 function startBattle(
   id: string,
   rank: number,
@@ -185,6 +186,62 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const pulse = events.find((event) => event.type === 'fx' && event.fx === 'fx_sword_dance');
     expect(pulse?.type === 'fx' ? pulse.radius : undefined).toBeCloseTo(skillLevelValue(id, 'radius', 1)! * stats.areaMult);
     expect(hitAmounts(events, id)).toEqual([expectedDamage(id, config)]);
+  });
+
+  it('詠唱開始時只送出一次普通起始音，詠唱完成時播放原有技能音', () => {
+    const { sim } = startBattle('firebolt', 1);
+    const beginning = { type: 'sfx', sound: 'ef_beginspell', volume: 0.35, limit: 2 };
+    expect(step(sim, 16)).not.toContainEqual(beginning);
+    addTarget(sim, 125);
+    expect(step(sim, 6).filter((event) => event.type === 'sfx')).toEqual([beginning]);
+    const finish = step(sim, 100);
+    expect(finish).not.toContainEqual(beginning);
+    expect(finish).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_firearrow' }));
+  });
+
+  it('移動時固定冰霜新星的詠唱提示，結算只命中起始位置附近的怪物', () => {
+    const id = 'frost_nova';
+    const { sim } = startBattle(id, 1);
+    const before = SPAWN - 100;
+    addTarget(sim, before - SPAWN);
+    step(sim, 16);
+    const castArea = sim.getState().player.skills.find((slot) => slot.id === id)?.castVisual?.area;
+    expect(castArea).toMatchObject({ x: SPAWN, y: SPAWN });
+    const motion = { moveX: 1, moveY: 0 };
+    for (let i = 0; i < 45; i++) sim.step(STEP_MS, motion);
+    const { player } = sim.getState();
+    expect(player.x - SPAWN).toBeGreaterThan(castArea!.radius);
+    expect(player.skills.find((slot) => slot.id === id)?.castVisual?.area).toEqual(castArea);
+    addTarget(sim, player.x - SPAWN);
+    const events = step(sim, 38);
+    expect(events.filter((event) => event.type === 'damage' && event.skillId === id))
+      .toEqual([expect.objectContaining({ x: before })]);
+    expect(events).not.toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_beginspell' }));
+  });
+
+  it('火牆固定在最初的目標與方向，靠近另一個目標也不轉移火牆', () => {
+    const id = 'fire_wall';
+    const { sim } = startBattle(id, 1);
+    addTarget(sim, 150);
+    step(sim, 16);
+    const selected = sim.getState().player.skills.find((slot) => slot.id === id)?.castVisual?.area;
+    expect(selected).toMatchObject({ x: SPAWN + 150, y: SPAWN });
+    for (let i = 0; i < 32; i++) sim.step(STEP_MS, { moveX: 0, moveY: 1 });
+    addTarget(sim, 55, { y: sim.getState().player.y + 30 });
+    expect(sim.getState().player.skills.find((slot) => slot.id === id)?.castVisual?.area).toEqual(selected);
+    step(sim, 55);
+    const zones = sim.getState().zones.filter((zone) => zone.skillId === id);
+    expect(zones.length).toBeGreaterThan(1);
+    expect(zones.every(({ x }) => x === selected?.x)).toBe(true);
+    expect((Math.min(...zones.map(({ y }) => y)) + Math.max(...zones.map(({ y }) => y))) / 2).toBe(SPAWN);
+  });
+
+  it('霸體即時施放時保留原作專屬音效', () => {
+    const { sim } = startBattle('endure', 1);
+    addTarget(sim, 125);
+    const events = step(sim, 16);
+    expect(events).toContainEqual({ type: 'sfx', sound: 'ef_endure', volume: 0.5 });
+    expect(events).not.toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_beginspell' }));
   });
 
   it.each([1, 8])('Fire Wall 第 %i 階維持第 1 級詠唱時間、格數與持續時間', (rank) => {

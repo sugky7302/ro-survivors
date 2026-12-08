@@ -22,6 +22,7 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
   const sources: FakeBufferSource[] = [];
   const gains: FakeGainNode[] = [];
   let started = 0;
+  let audioTime = 0;
   let contextState: AudioContextState;
   let audio: GameAudio;
   const createContext = vi.fn();
@@ -29,6 +30,7 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
 
   const fakeCtx = {
     get state() { return contextState; },
+    get currentTime() { return audioTime; },
     resume: vi.fn(() => {
       contextState = 'running';
       return Promise.resolve();
@@ -55,6 +57,7 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
     gains.length = 0;
     started = 0;
     contextState = 'running';
+    audioTime = 0;
     createContext.mockClear();
     fetchAudio.mockClear();
     vi.mocked(fakeCtx.resume).mockClear();
@@ -81,6 +84,24 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
     sources[0]!.onended?.();
     await audio.playSfx(url, { volume: 0.3, limit: 3 });
     expect(started).toBe(4);
+  });
+
+  it('以實際起音限制同一聲音至少間隔 40 ms，其他音效仍可播放', async () => {
+    audio = new GameAudio();
+    const url = 'sounds/ef_coin2.wav';
+    const options = { voiceKey: 'gem-pickup', minIntervalMs: 40, limit: 2 };
+    await Promise.all([audio.playSfx(url, options), audio.playSfx(url, options)]);
+    expect(started).toBe(1);
+
+    audioTime = 0.039;
+    await audio.playSfx(url, options);
+    expect(started).toBe(1);
+    await audio.playSfx(url, { limit: 1 });
+    expect(started).toBe(2);
+
+    audioTime = 0.04;
+    await audio.playSfx(url, options);
+    expect(started).toBe(3);
   });
 
   it('音量套用到 GainNode', async () => {

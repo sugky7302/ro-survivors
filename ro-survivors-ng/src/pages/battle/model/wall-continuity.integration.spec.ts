@@ -158,6 +158,30 @@ describe('金字塔續玩快照', () => {
     expect(next.chooseSkillDeity(id).pendingPicker?.source).toBe('level');
   });
 
+  it('詠唱中續玩保留原落點，並從剩餘時間結算', () => {
+    const sim = createBattleSimulator();
+    const id = 'fire_wall';
+    const setup = config({ testInitialSkills: [id] });
+    const { player } = sim.init(setup);
+    const target = { x: player.x + 140, y: player.y };
+    sim.spawnTestMonster({ defId: 'mummy', ...target, hp: 100_000, statuses: { stunMs: 10_000 } });
+    for (let step = 0; step < 30; step++) sim.step(STEP_MS, IDLE);
+    const savedArea = sim.getState().player.skills.find((slot) => slot.id === id)?.castVisual?.area;
+    expect(savedArea).toMatchObject(target);
+    for (let step = 0; step < 20; step++) sim.step(STEP_MS, { moveX: 0, moveY: 1 });
+
+    const resumed = roundTrip(sim, setup);
+    expect(resumed.getState().player.skills.find((slot) => slot.id === id)?.castVisual?.area).toEqual(savedArea);
+    resumed.drainEvents();
+    for (let step = 0; step < 130; step++) resumed.step(STEP_MS, IDLE);
+    const zones = resumed.getState().zones.filter((zone) => zone.skillId === id);
+    expect(zones.length).toBeGreaterThan(1);
+    expect(zones.every(({ x }) => x === target.x)).toBe(true);
+    expect(resumed.drainEvents()).not.toContainEqual(expect.objectContaining({
+      type: 'sfx', sound: 'ef_beginspell',
+    }));
+  });
+
   it('頭目及詞綴單位還原狀態、技能鎖和圖騰脈衝，舊快照從下一輪開始', () => {
     const sim = createBattleSimulator();
     const setup = config({ difficulty: { ...DEFAULT_DIFFICULTY, caster: 1, totem: 1 } });

@@ -8,6 +8,9 @@
 import { getStageById } from '@entities/stage';
 import type { BgmId } from '@shared/lib/audio';
 
+/** 經驗結晶入袋使用短音效。每畫面最多送出兩次，兩次起音至少間隔 40 ms。 */
+export const GEM_PICKUP_SFX = { sound: 'ef_coin2', volume: 0.2, limit: 2, minIntervalMs: 40 } as const;
+
 /** 原作各關卡對應 BGM ID（對應 `assets/bgm/<id>.mp3`）。 */
 export const STAGE_BGM_MAP: Readonly<Record<string, BgmId>> = {
   prontera: 'field',

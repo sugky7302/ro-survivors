@@ -65,7 +65,7 @@ import { isDirectMonsterHit } from '../lib/battle-hit-feedback';
 import { hasPlayerImpact } from '../lib/player-hit-feedback';
 import { BattleInterpolation, interpolateCastle } from '../lib/battle-interpolation';
 import type { CastleSceneFrame } from '../model/story/castle-elite-fight';
-import { resolveBattleBgmTrack } from '../model/battle-audio';
+import { GEM_PICKUP_SFX, resolveBattleBgmTrack } from '../model/battle-audio';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
 import { canBattleClickMove, computeBattleClickPath, resolveBattleMoveInput, type BattleClickBounds } from '../model/click-move';
 import {
@@ -1190,6 +1190,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
     const pendingReveals: DropRevealItemView[] = [];
     let criticalSounds = 0;
+    let gemSounds = 0;
     for (const event of events) {
       if (criticalSounds < 2 && isDirectMonsterHit(event) && event.crit) {
         criticalSounds++;
@@ -1203,11 +1204,16 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (event.type === 'horde_announce') this.showHordeAnnouncement(event.durationMs);
       if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
       if (event.type === 'sfx' && this.manifest) {
+        const isGemPickup = event.sound === GEM_PICKUP_SFX.sound && event.minIntervalMs === GEM_PICKUP_SFX.minIntervalMs;
+        if (isGemPickup && gemSounds >= GEM_PICKUP_SFX.limit) continue;
         const url = resolveManifestSoundUrl(this.manifest, event.sound);
         if (url) {
+          if (isGemPickup) gemSounds++;
           void this.battleSfx.playSfx(url, {
             volume: event.volume ?? 1,
+            ...(isGemPickup ? { voiceKey: 'gem-pickup' } : {}),
             ...(event.limit !== undefined ? { limit: event.limit } : {}),
+            ...(event.minIntervalMs !== undefined ? { minIntervalMs: event.minIntervalMs } : {}),
           }).catch(() => undefined);
         }
       }

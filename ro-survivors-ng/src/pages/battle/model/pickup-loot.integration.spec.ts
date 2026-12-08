@@ -10,6 +10,7 @@ import type { BattleInitConfig } from './battle-state';
 const CENTER = 4096;
 const IDLE = { moveX: 0, moveY: 0 };
 
+/** 以固定地圖與亂數建立拾取測試。 */
 function start(rng = () => 0.99) {
   const config: BattleInitConfig = {
     character: createCharacter(
@@ -49,6 +50,24 @@ describe('經驗結晶與寶箱的戰鬥流程', () => {
     expect(collected.pickups.some(({ id }) => id === gem?.id)).toBe(false);
     expect(collected.player.exp - initial.player.exp).toBe(gem!.value * initial.player.stats.expMult);
     expect(sim.step(30, IDLE).player.exp).toBe(collected.player.exp);
+  });
+
+  it('同批吸附三種經驗結晶時，每顆只在入袋時送出低音量音效', () => {
+    const { sim, config, snapshot } = start();
+    sim.fromSnapshot({
+      ...snapshot, expNext: 1000,
+      pickups: ['gem_blue', 'gem_yellow', 'gem_red'].map((kind, index) => ({
+        kind, x: CENTER, y: CENTER - 20, value: index + 1,
+      })),
+    }, config);
+    const state = sim.step(25, IDLE);
+    expect(state.pickups).toHaveLength(0);
+    const events = sim.drainEvents();
+    expect(events.filter((event) => event.type === 'pickup' && event.kind === 'gem')).toHaveLength(3);
+    expect(events.filter((event) => event.type === 'sfx' && event.sound === 'ef_coin2')).toEqual(
+      Array.from({ length: 3 }, () => ({ type: 'sfx', sound: 'ef_coin2', volume: 0.2, limit: 2, minIntervalMs: 40 })),
+    );
+    expect(state.player.exp).toBe(6 * state.player.stats.expMult);
   });
 
   it('從原作快照還原三種經驗結晶與木寶箱，站在吸附範圍外時保留在地上', () => {

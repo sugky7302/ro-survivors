@@ -726,7 +726,13 @@ export type BattleEvent =
       readonly targetY: number;
       readonly durationMs: number;
     }
-  | { readonly type: 'sfx'; readonly sound: string; readonly volume?: number; readonly limit?: number }
+  | {
+      readonly type: 'sfx';
+      readonly sound: string;
+      readonly volume?: number;
+      readonly limit?: number;
+      readonly minIntervalMs?: number;
+    }
   | {
       readonly type: 'speech';
       readonly x: number;

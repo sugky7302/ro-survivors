@@ -15,6 +15,7 @@ export class GameAudio {
   private readonly browserEvents = new AbortController();
   private readonly gains = new Map<'music' | 'sfx' | 'ambient' | 'ui', GainNode>();
   private readonly activeVoices = new Map<string, number>();
+  private readonly nextSfxAt = new Map<string, number>();
   private bgm: HTMLAudioElement | null = null;
   private currentBgm: BgmId | null = null;
   private readonly bufferCache = new Map<string, AudioBuffer>();
@@ -99,7 +100,8 @@ export class GameAudio {
   }
 
   /** 播放一個 SFX（依 URL 載入並解碼）。
-   * 照原作 `playAt`：`volume` 套 GainNode、`limit` 為同一音效同時播放上限（預設 4，結束時減一）、`pan` 為立體聲平移。 */
+   * 照原作 `playAt`：`volume` 是增益，`limit` 是同時播放上限，`pan` 是立體聲平移。
+   * 指定 `minIntervalMs` 時，從上次實際起音算起。`voiceKey` 可讓共用素材的提示各自限流。 */
   async playSfx(
     url: string,
     options:
@@ -107,12 +109,14 @@ export class GameAudio {
       | {
           readonly volume?: number;
           readonly limit?: number;
+          readonly minIntervalMs?: number;
+          readonly voiceKey?: string;
           readonly pan?: number;
           readonly group?: Exclude<AudioGroup, 'master' | 'music'>;
         } = 'sfx',
   ): Promise<void> {
     const opts = typeof options === 'string' ? { group: options } : options;
-    const { volume = 1, limit = 4, pan = 0, group = 'sfx' } = opts;
+    const { volume = 1, limit = 4, minIntervalMs = 0, voiceKey = url, pan = 0, group = 'sfx' } = opts;
     if (this.disposed || this.muted) return;
     // 瀏覽器尚未收到手勢時略過這次音效。之後由正常手勢解鎖。
     if (globalThis.navigator?.userActivation?.hasBeenActive === false) return;
@@ -122,12 +126,16 @@ export class GameAudio {
     if (ctx?.state !== 'running' || this.muted) return;
 
     // 上限檢查（原作 `const l=this.voices.get(e)??0; if(l>=s) return`）
-    if ((this.activeVoices.get(url) ?? 0) >= limit) return;
+    if ((this.activeVoices.get(voiceKey) ?? 0) >= limit) return;
 
     const buffer = await this.loadBuffer(url).catch(() => null);
     if (!buffer || this.disposed || this.muted) return;
-    if ((this.activeVoices.get(url) ?? 0) >= limit) return;
-    this.activeVoices.set(url, (this.activeVoices.get(url) ?? 0) + 1);
+    if ((this.activeVoices.get(voiceKey) ?? 0) >= limit) return;
+    // 資料解碼完成後才檢查起音時間，避免並行載入讓同音效一起開始。
+    const time = ctx.currentTime;
+    if (time < (this.nextSfxAt.get(voiceKey) ?? 0)) return;
+    if (minIntervalMs > 0) this.nextSfxAt.set(voiceKey, time + minIntervalMs / 1000);
+    this.activeVoices.set(voiceKey, (this.activeVoices.get(voiceKey) ?? 0) + 1);
 
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -147,9 +155,9 @@ export class GameAudio {
     }
     source.connect(node);
     source.onended = () => {
-      const count = this.activeVoices.get(url) ?? 0;
-      if (count <= 1) this.activeVoices.delete(url);
-      else this.activeVoices.set(url, count - 1);
+      const count = this.activeVoices.get(voiceKey) ?? 0;
+      if (count <= 1) this.activeVoices.delete(voiceKey);
+      else this.activeVoices.set(voiceKey, count - 1);
     };
     source.start();
   }
@@ -195,6 +203,7 @@ export class GameAudio {
     this.ctx = null;
     this.gains.clear();
     this.bufferCache.clear();
+    this.nextSfxAt.clear();
   }
 
   private applyVolumes(): void {

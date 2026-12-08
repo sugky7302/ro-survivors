@@ -3,6 +3,12 @@ import type { ActiveBuffSnapshot } from './damage-pipeline';
 import type { SkillHitFlags } from './data/skill-specs.data';
 import type { BattleDerivedPower } from './player-init';
 
+/** 保存地面技能的詠唱起點及命中中心，釋放與回音共用。 */
+export interface SkillGroundCast {
+  readonly origin: { readonly x: number; readonly y: number };
+  readonly area: NonNullable<BattleCastVisual['area']>;
+}
+
 /** 內部可變主動技能槽位執行期資料 */
 export interface RuntimeSkillSlot {
   readonly id: string;
@@ -13,7 +19,8 @@ export interface RuntimeSkillSlot {
   maxCooldownMs: number;
   castingMs: number;
   castingTotalMs: number;
-  castVisual?: BattleCastVisual;
+  groundCast?: SkillGroundCast | null;
+  echoGroundCast?: SkillGroundCast;
   echoDelayMs: number;
   echoAimX: number;
   echoAimY: number;
@@ -113,7 +120,7 @@ export interface SkillExecutionHost {
   grantShield(amount: number): void;
   emitSkillCast(skillId: string, dirX: number, dirY: number, isCast: boolean): void;
   emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
-  emitSfx(sound: string, volume?: number): void;
+  emitSfx(sound: string, volume?: number, limit?: number): void;
   emitAreaFx?(area: BattleBossArea, style: BattleBossAreaFx): void;
   scheduleAction(delayMs: number, fn: () => void): void;
 

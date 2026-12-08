@@ -1,5 +1,5 @@
 import { createEmptyMonsterStatuses, type MutableMonsterStatuses } from './damage-pipeline';
-import type { RuntimeSkillSlot } from './skill-execution-host';
+import type { RuntimeSkillSlot, SkillGroundCast } from './skill-execution-host';
 import type { RuntimeMonster } from './wave-spawner';
 
 /** 玩家已算入套用效果的限時增益。 */
@@ -41,6 +41,8 @@ export function capturePyramidPlayer(
       return {
         id: slot.id, ordinal, timer: Math.max(0, slot.cooldownMs) / 1000, cdTotal: slot.maxCooldownMs / 1000,
         casts: slot.casts, castingMs: slot.castingMs, castingTotalMs: slot.castingTotalMs,
+        ...(slot.castingMs > 0 && slot.groundCast !== undefined && { groundCast: slot.groundCast }),
+        ...(slot.echoDelayMs > 0 && slot.echoGroundCast && { echoGroundCast: slot.echoGroundCast }),
         echoDelayMs: slot.echoDelayMs, echoAimX: slot.echoAimX, echoAimY: slot.echoAimY,
       };
     }),
@@ -48,6 +50,20 @@ export function capturePyramidPlayer(
     shield: shieldMs / 1000,
     deityOpen,
   };
+}
+
+/** 讀取有效的地面座標。舊存檔沒有落點時由詠唱流程重建。 */
+function restoreGroundCast(raw: unknown): SkillGroundCast | undefined {
+  const saved = snapshotRecord(raw);
+  const origin = snapshotRecord(saved?.['origin']);
+  const area = snapshotRecord(saved?.['area']);
+  const originX = nonNegativeNumber(origin?.['x'], NaN);
+  const originY = nonNegativeNumber(origin?.['y'], NaN);
+  const x = nonNegativeNumber(area?.['x'], NaN);
+  const y = nonNegativeNumber(area?.['y'], NaN);
+  const radius = nonNegativeNumber(area?.['radius']);
+  if (radius <= 0 || ![originX, originY, x, y].every(Number.isFinite)) return undefined;
+  return { origin: { x: originX, y: originY }, area: { x, y, radius } };
 }
 
 /** 以已儲存的實際增益與冷卻重建角色，避免重新施放技能。 */
@@ -94,7 +110,10 @@ export function restorePyramidPlayer(raw: unknown, slots: RuntimeSkillSlot[]) {
     slot.casts = Math.trunc(nonNegativeNumber(entry['casts'], slot.casts));
     slot.castingMs = nonNegativeNumber(entry['castingMs']);
     slot.castingTotalMs = nonNegativeNumber(entry['castingTotalMs']);
+    const groundCast = entry['groundCast'];
+    slot.groundCast = groundCast === null ? null : restoreGroundCast(groundCast);
     slot.echoDelayMs = nonNegativeNumber(entry['echoDelayMs']);
+    slot.echoGroundCast = restoreGroundCast(entry['echoGroundCast']);
     const aimX = entry['echoAimX'];
     const aimY = entry['echoAimY'];
     if (typeof aimX === 'number' && Number.isFinite(aimX)) slot.echoAimX = aimX;

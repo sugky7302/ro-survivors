@@ -19,7 +19,7 @@ it('魔法陣在二百毫秒內長到判定直徑，詠唱結束後淡出', () =
   const slot = createRuntimeSkillSlot('fire_wall', false);
   slot.castingTotalMs = 1000;
   slot.castingMs = 900;
-  slot.castVisual = { element: 'fire', area: { x: 120, y: 80, radius: 100 } };
+  slot.groundCast = { origin: { x: 10, y: 20 }, area: { x: 120, y: 80, radius: 100 } };
   try {
     visual.render([toPublicSkillSlot(slot)], 10, 20, 0, 1);
     const circle = scene.getObjectByName('cast-ground-circle') as THREE.Mesh;
@@ -38,6 +38,7 @@ it('魔法陣在二百毫秒內長到判定直徑，詠唱結束後淡出', () =
     slot.castingMs = 800;
     visual.render([toPublicSkillSlot(slot)], 13, 25, 0, 1);
     expect(circle.scale.x).toBe(200);
+    expect(circle.position).toMatchObject({ x: 120, z: 80 });
     expect(pillar.position.toArray()).toEqual([13, 2.6, 25]);
     visual.render([], 13, 25, 30, 1);
     const fading = material.opacity;
