@@ -121,14 +121,14 @@ export class BattleHitSparks {
   }
 }
 
-/** 提亮貼圖的顏色，沿用原有的透明度及剪裁。 */
+/** 提亮貼圖並沿用原有的透明度及裁切。化光可用大於 1 的值疊加亮度。 */
 export function monsterFlashUniform(material: THREE.MeshBasicMaterial): { value: number } {
   const flash = { value: 0 };
   material.onBeforeCompile = (shader) => {
     shader.uniforms['monsterHitFlash'] = flash;
     shader.fragmentShader = 'uniform float monsterHitFlash;\n' + shader.fragmentShader.replace(
       '#include <color_fragment>',
-      '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), monsterHitFlash);',
+      '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), min(1.0, monsterHitFlash)) + max(0.0, monsterHitFlash - 1.0);',
     );
   };
   return flash;

@@ -187,6 +187,54 @@ describe('BattleScene 畫面設定', () => {
     }
   });
 
+  it('一般怪與頭目在死亡位置逐漸發白淡出，暫停時不消耗呈現時間', async () => {
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    const scene = await createScene();
+    const image = document.createElement('canvas');
+    image.width = image.height = 32;
+    scene['monsterAssets'].set('poring', {
+      image, data: { frames: [[0, 0, 32, 32, 16, 25]], actions: { idle: { dirs: [[0]], delay: 100 } } },
+    } as SpriteAsset);
+    const normal = {
+      id: 7, sprite: 'poring', tier: 'normal', scale: 1, x: 120, y: 100,
+      vx: 0, vy: 0, facingX: 1, hitFlashMs: 0, statuses: {}, radius: 15,
+    } as BattleMonsterState;
+    const boss = { ...normal, id: 8, tier: 'mini', x: 160 } as const;
+    const running = { ...emptyState, phase: 'running' } as const;
+    const deaths: BattleEvent[] = [
+      { type: 'monster_die', monsterId: 7, defId: 'poring', tier: 'normal', x: 123, y: 101 },
+      { type: 'monster_die', monsterId: 8, defId: 'poring', tier: 'mini', x: 163, y: 101 },
+    ];
+    try {
+      scene.render({ ...running, monsters: [normal, boss] }, []);
+      scene.render(running, deaths, undefined, { deltaMs: 16, speed: 1 });
+      const regular = scene['monsterBillboards'].get(7)!;
+      const head = scene['monsterBillboards'].get(8)!;
+      const anchor = regular.groundAnchor.clone();
+      expect([anchor.x, anchor.z]).toEqual([123, 101]);
+      expect(regular.material.opacity).toBe(1);
+      expect(regular.flash.value).toBe(0);
+      expect(scene['cosmeticPhysics']?.bodyCount ?? 0).toBe(0);
+
+      scene.render(running, [], undefined, { deltaMs: 300, speed: 2 });
+      const fadeOpacity = regular.material.opacity;
+      expect(fadeOpacity).toBeLessThan(1);
+      expect(regular.flash.value).toBeGreaterThan(1);
+      expect(regular.groundAnchor.equals(anchor)).toBe(true);
+      scene.render({ ...running, phase: 'paused' }, [], undefined, { deltaMs: 1000, speed: 1 });
+      expect(regular.material.opacity).toBe(fadeOpacity);
+
+      scene.render(running, [], undefined, { deltaMs: 330, speed: 1 });
+      expect(scene['monsterBillboards'].has(7)).toBe(false);
+      expect(head.material.opacity).toBeGreaterThan(0);
+      expect(scene['monsterBillboards'].get(8)).toBe(head);
+      scene.render(running, [], undefined, { deltaMs: 150, speed: 1 });
+      expect(scene['monsterBillboards'].has(8)).toBe(false);
+    } finally {
+      scene.dispose();
+    }
+  });
+
   it('即時調整已存在與新產生的特效，保留頭目預警和戰利品樣式', async () => {
     vi.useFakeTimers();
     const scene = await createScene();
@@ -217,7 +265,8 @@ describe('BattleScene 畫面設定', () => {
       const zone = zoneMesh.material as MeshBasicMaterial;
       const skill = castMesh.material as MeshBasicMaterial;
       const warning = scene['telegraphMeshes'].get(3)!.material as MeshBasicMaterial;
-      const loot = scene['pickupBeams'].get(4)!.material as MeshBasicMaterial;
+      const lootLayers = scene['pickupBeams'].get(4)!['layers'];
+      const lootOpacity = lootLayers.map(({ material }) => material.uniforms['beamOpacity']!.value);
       const warningOpacity = warning.opacity;
       expect(effects.size).toBe(3);
       expect(material.opacity).toBe(1);
@@ -231,7 +280,7 @@ describe('BattleScene 畫面設定', () => {
       expect(zone.opacity).toBeCloseTo(0.175);
       expect(skill.opacity).toBeCloseTo(0.25);
       expect(warning.opacity).toBe(warningOpacity);
-      expect(loot.opacity).toBeCloseTo(0.42);
+      expect(lootLayers.map(({ material }) => material.uniforms['beamOpacity']!.value)).toEqual(lootOpacity);
 
       scene.applyDisplaySettings({ screenShake: true, fxOpacity: 0.2 });
       scene.render({ ...state, projectiles: [projectile, { ...projectile, id: 5 }] }, []);

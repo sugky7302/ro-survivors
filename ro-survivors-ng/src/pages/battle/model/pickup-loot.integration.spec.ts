@@ -6,6 +6,7 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleInitConfig } from './battle-state';
+import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 
 const CENTER = 4096;
 const IDLE = { moveX: 0, moveY: 0 };
@@ -24,6 +25,22 @@ function start(rng = () => 0.99) {
   const sim = createBattleSimulator();
   sim.init(config);
   return { sim, config, snapshot: sim.toSnapshot(0) };
+}
+
+/** 以正常普攻擊殺精英，保留死亡當步的地面掉落供整合測試。 */
+function defeatElite(sim: ReturnType<typeof createBattleSimulator>) {
+  const id = sim.spawnTestMonster({
+    defId: 'poring', elite: true, x: CENTER + 55, y: CENTER - 26, hp: 1, bornAtSec: -1,
+    statuses: { stunMs: 10000 },
+  });
+  expect(id).not.toBeNull();
+  for (let tick = 0; tick < 40; tick++) {
+    const state = sim.step(16, IDLE);
+    if (sim.drainEvents().some((event) => event.type === 'monster_die' && event.monsterId === id)) {
+      return state;
+    }
+  }
+  throw new Error('普攻沒有擊殺精英波利');
 }
 
 describe('經驗結晶與寶箱的戰鬥流程', () => {
@@ -100,5 +117,104 @@ describe('經驗結晶與寶箱的戰鬥流程', () => {
     expect(opened.pickups).toEqual([]);
     expect(opened.loot.chestsOpened).toBe(1);
     expect(opened.loot.zeny).toBeLessThan(funded.loot.zeny);
+  });
+
+  it('擊殺精英後，木寶箱飛向角色、扣一次 Zeny，並在選擇後發放內容', () => {
+    const { sim, config, snapshot } = start(() => 0.73);
+    sim.fromSnapshot({ ...snapshot, zeny: 55, expNext: 10000 }, config);
+    const afterKill = defeatElite(sim);
+    const chest = afterKill.pickups.find(({ kind }) => kind === 'chest');
+    expect(chest).toMatchObject({ magnetizing: true });
+    expect(afterKill.loot.chestsOpened).toBe(0);
+
+    let opened = afterKill;
+    for (let tick = 0; tick < 8 && opened.phase === 'running'; tick++) opened = sim.step(16, IDLE);
+    expect(opened).toMatchObject({
+      phase: 'picker', pendingPicker: { source: 'chest', chestCost: 30 },
+      loot: { zeny: 25, chestsOpened: 1 },
+    });
+    expect(opened.pickups.some(({ id }) => id === chest?.id)).toBe(false);
+    const rewardIndex = opened.pendingPicker!.choices.findIndex(({ kind }) => kind === 'run_item');
+    expect(rewardIndex).toBeGreaterThanOrEqual(0);
+    const choice = opened.pendingPicker!.choices[rewardIndex]!;
+    const rewarded = sim.choosePickerOption(rewardIndex);
+    expect(rewarded.loot.chestsOpened).toBe(1);
+    expect(rewarded.player.runItems[choice.targetId]).toMatchObject({ stacks: 1, vals: [choice.amount] });
+  });
+
+  it('Zeny 不足時，走近精英寶箱會顯示原作金額，2.5 秒內限顯示一次', () => {
+    const { sim, config, snapshot } = start(() => 0.73);
+    sim.fromSnapshot({ ...snapshot, expNext: 10000 }, config);
+    const afterKill = defeatElite(sim);
+    const chest = afterKill.pickups.find(({ kind }) => kind === 'chest');
+    expect(chest).toMatchObject({ x: CENTER + 55, magnetizing: false });
+    expect(sim.step(16, IDLE).pickups).toContainEqual(expect.objectContaining({ id: chest!.id, x: chest!.x }));
+    /** 只讀取玩家會看到的掉落提示。 */
+    const messages = () => sim.drainEvents().filter((event) => event.type === 'loot_message');
+    expect(messages()).toEqual([]);
+    for (let tick = 0; tick < 15; tick++) sim.step(16, { moveX: 1, moveY: 0 });
+    expect(messages()).toEqual([
+      expect.objectContaining({ key: 'Necesitas {have}/{cost} zeny para abrir el cofre', args: { have: expect.any(Number), cost: 30 } }),
+    ]);
+    const close = sim.getState();
+    expect(close).toMatchObject({ phase: 'running', loot: { chestsOpened: 0 } });
+    expect(close.pickups).toContainEqual(expect.objectContaining({ id: chest!.id, x: chest!.x }));
+    for (let tick = 0; tick < 46; tick++) sim.step(50, IDLE);
+    expect(messages()).toEqual([]);
+    for (let tick = 0; tick < 8; tick++) sim.step(50, IDLE);
+    expect(messages()).toHaveLength(1);
+  });
+
+  it('累積模式先存入精英寶箱，續玩後從升級領取且不重複扣款', () => {
+    const { sim, config, snapshot } = start(() => 0.73);
+    sim.fromSnapshot({
+      ...snapshot, zeny: 55, expNext: 10000, difficulty: { ...snapshot.difficulty, bank: 1 },
+    }, config);
+    defeatElite(sim);
+    let banked = sim.getState();
+    for (let tick = 0; tick < 8 && !banked.player.bankedChests; tick++) banked = sim.step(16, IDLE);
+    expect(banked).toMatchObject({
+      phase: 'running', pendingPicker: null,
+      loot: { zeny: 25, chestsOpened: 1 }, player: { bankedChests: 1 },
+    });
+    const saved = sim.toSnapshot(0);
+    expect(saved.banked).toEqual([30]);
+    sim.fromSnapshot(saved, config);
+    const opened = sim.step(16, { ...IDLE, openBank: true });
+    expect(opened).toMatchObject({ phase: 'picker', pendingPicker: { source: 'chest', chestCost: 30 } });
+    const hand = sim.toSnapshot(0);
+    const resumed = sim.fromSnapshot(hand, config);
+    expect(resumed.pendingPicker).toEqual(opened.pendingPicker);
+    const reward = resumed.pendingPicker!.choices[0]!;
+    const finished = sim.choosePickerOption(0);
+    expect(finished).toMatchObject({ phase: 'running', loot: { zeny: 25, chestsOpened: 1 } });
+    expect(finished.player.runItems[reward.targetId]?.stacks).toBe(1);
+    expect(sim.toSnapshot(0).banked).toBeUndefined();
+  });
+
+  it('MVP 競技場的寶箱固定收 1 Zeny，不受此前開箱次數影響', () => {
+    const { sim, config, snapshot } = start();
+    sim.fromSnapshot({
+      ...snapshot, stage: 'mvp_arena', chestsOpened: 3, zeny: 1,
+      pickups: [{ kind: 'chest', x: CENTER, y: CENTER - 20, value: 0 }],
+    }, { ...config, stageId: 'mvp_arena' });
+    expect(sim.step(16, IDLE)).toMatchObject({
+      phase: 'picker', pendingPicker: { source: 'chest', chestCost: 1 },
+      loot: { zeny: 0, chestsOpened: 4 },
+    });
+  });
+
+  it('一般模式的寶箱選項用盡時，只發放 30 點經驗且不加價', () => {
+    const { sim, config, snapshot } = start();
+    const startState = sim.fromSnapshot({
+      ...snapshot, zeny: 30, expNext: 10000,
+      pickups: [{ kind: 'chest', x: CENTER, y: CENTER - 20, value: 0 }],
+      perks: { ...snapshot.perks, banished: Object.keys(RUN_ITEM_SPECS) },
+    }, { ...config, expandedContent: false });
+    const collected = sim.step(16, IDLE);
+    expect(collected).toMatchObject({
+      phase: 'running', pendingPicker: null, pickups: [], loot: { zeny: 30, chestsOpened: 0 },
+    });
+    expect(collected.player.exp).toBe(Math.floor(30 * startState.player.stats.expMult));
   });
 });

@@ -12,6 +12,7 @@ import { BattleScene } from './battle-scene';
 
 const manifest = { maps: {}, sprites: {}, icons: {}, items: {}, fxTextures: {} } as AssetManifest;
 
+/** 在同一套戰鬥輸入下比較物理呈現開關與模擬輸出。 */
 async function runBattle(reducedMotion: boolean) {
   vi.stubGlobal('matchMedia', () => ({ matches: reducedMotion }));
   vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }));
@@ -20,7 +21,7 @@ async function runBattle(reducedMotion: boolean) {
     createRenderer: () => renderer,
   });
   await scene.ready.catch(() => undefined);
-  const physics = await BattleCosmeticPhysics.create(scene['fxLayer'], () => 0);
+  const physics = await BattleCosmeticPhysics.create(() => 0);
   scene['cosmeticPhysics'] = physics;
   scene['cosmeticPhysicsLoading'] = true;
   const simulator = createBattleSimulator();

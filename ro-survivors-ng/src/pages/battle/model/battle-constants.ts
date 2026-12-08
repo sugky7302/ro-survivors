@@ -425,6 +425,11 @@ export function chestCostFormula(
   return Math.round((30 + 25 * chestsOpened + 1.5 * chestsOpened * chestsOpened) * (1 - discount));
 }
 
+/** 依關卡取得開箱價格。MVP 競技場固定收 1 Zeny，其他關卡套用開箱次數與折扣。 */
+export function battleChestCost(stageId: string, chestsOpened: number, chestDiscount: number): number {
+  return chestCostFormula(chestsOpened, chestDiscount, stageId === 'mvp_arena' ? 1 : undefined);
+}
+
 /** 裝備掉落機率公式（soul_linker `QX(itemId, rate, isBoss)`） */
 export function gearDropRate(
   rate: number,

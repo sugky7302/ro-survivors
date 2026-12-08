@@ -224,6 +224,8 @@ export interface BattlePlayerState {
   readonly expNext: number;
   readonly pendingLevelUps: number;
   readonly bankedLevels: number;
+  /** 已付費並等候從「升級」領取的寶箱數量。 */
+  readonly bankedChests?: number;
   /** 是否為累積升級模式（原作 `banking`）。 */
   readonly bankMode: boolean;
   readonly invulnMs: number;
@@ -779,6 +781,11 @@ export type BattleEvent =
   | { readonly type: 'boss_enrage'; readonly monsterId: number; readonly defId: string }
   | {
       readonly type: 'announce';
+      readonly key: string;
+      readonly args?: Readonly<Record<string, string | number>>;
+    }
+  | {
+      readonly type: 'loot_message';
       readonly key: string;
       readonly args?: Readonly<Record<string, string | number>>;
     }

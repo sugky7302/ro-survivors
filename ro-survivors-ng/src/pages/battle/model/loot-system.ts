@@ -458,6 +458,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   return { pickups, droppedMeat };
 }
 
+/** 提供同一模擬步的玩家位置與吸附資格。開箱時由呼叫端重新檢查餘額和戰鬥階段。 */
 export interface PickupUpdateHost {
   readonly dtSec: number;
   readonly playerX: number;
@@ -482,7 +483,7 @@ export function updatePickups(pickups: RuntimePickup[], host: PickupUpdateHost):
     const distSq = dx * dx + dy * dy;
 
     if (p.kind === 'chest') {
-      if (host.canOpenChestNow && host.canAffordChest && distSq < radiusSq) p.vacuum = true;
+      if (!p.vacuum && host.canOpenChestNow && host.canAffordChest && distSq < radiusSq) p.vacuum = true;
       if (p.vacuum) {
         if (distSq < 30 ** 2) {
           p.vacuum = false;

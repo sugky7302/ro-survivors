@@ -43,7 +43,8 @@ import { BattleCastBars } from './battle-cast-bars';
 import { BattleCastVisuals } from './battle-cast-visuals';
 import { BossWarningMaterial } from './boss-warning-material';
 import { createRodProjectileTexture } from './rod-projectile';
-import { BattleCosmeticPhysics, cosmeticDeaths, nearbyDropSource, type CosmeticDeath } from './battle-cosmetic-physics';
+import { BattleCosmeticPhysics, nearbyDropSource } from './battle-cosmetic-physics';
+import { BattlePickupBeam } from './battle-pickup-beam';
 import { CastleEliteFightView } from './castle-elite-fight-view';
 import { KoboldDuelVisual } from './kobold-duel-visual';
 import { PYRAMID_BOSS_IMPACT_SPRITE } from '../model/boss-attacks/pyramid-attacks';
@@ -382,7 +383,11 @@ type MonsterBillboardView = {
   readonly groundAnchor: THREE.Vector3;
   asset?: SpriteAsset;
   frame?: SpriteFrameRect;
+  deathFade?: { readonly startMs: number; readonly durationMs: number };
 };
+
+/** 擷取死亡位置與階級來呈現化光。 */
+type MonsterDeath = Extract<BattleEvent, { type: 'monster_die' }>;
 
 /**
  * 戰鬥 3D 場景：地圖、玩家紙娃娃、怪物、投射物、區域、掉落、紅圈預警、
@@ -415,8 +420,8 @@ export class BattleScene {
   private readonly hitSparks: BattleHitSparks;
   private cosmeticPhysics?: BattleCosmeticPhysics;
   private cosmeticPhysicsLoading = false;
-  private lastPhysicsElapsedMs?: number;
-  private readonly pendingCorpses = new Map<number, { death: CosmeticDeath; player: { x: number; y: number } }>();
+  private lastWorldElapsedMs?: number;
+  private deathFadeTimeMs = 0;
   private readonly mageVisuals: MageSkillVisuals;
   private readonly castBars: BattleCastBars;
   private readonly castVisuals: BattleCastVisuals;
@@ -432,7 +437,7 @@ export class BattleScene {
   private readonly pickupShadow = new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.3, depthWrite: false });
   private readonly pickupTextures = new Map<string, { image: SpriteAsset['image']; frame: SpriteFrameRect }>();
   private readonly pickupTexturesReady: Promise<void>;
-  private pickupBeams = new Map<number, THREE.Mesh>();
+  private readonly pickupBeams = new Map<number, BattlePickupBeam>();
   private telegraphMeshes = new Map<number | string, EffectMesh>();
   private readonly koboldDuels = new Map<number, KoboldDuelVisual>();
   private readonly moonBells = new Map<number, MoonBellVisual>();
@@ -639,25 +644,20 @@ export class BattleScene {
     } : state;
     const reducedMotion = this.reducedMotion?.matches ?? false;
     const hideCosmetics = reducedMotion || Boolean(cinematicPlayer);
-    const physicsPaused = state.phase !== 'running' || Boolean(globalThis.document?.hidden);
+    const hidden = Boolean(globalThis.document?.hidden);
+    const physicsPaused = state.phase !== 'running' || hidden;
     if (!hideCosmetics && !physicsPaused) this.loadCosmeticPhysics();
-    const physics = hideCosmetics ? undefined : this.cosmeticPhysics;
-    if (hideCosmetics) this.pendingCorpses.clear();
-    if (this.cosmeticPhysics) {
-      if ((this.lastPhysicsElapsedMs ?? 0) > state.wave.elapsedMs) {
-        this.cosmeticPhysics.clear();
-        this.pendingCorpses.clear();
-      }
-      this.lastPhysicsElapsedMs = state.wave.elapsedMs;
-      this.cosmeticPhysics.step(frameMs / 1000, hideCosmetics, physicsPaused);
+    const elapsedMs = state.wave?.elapsedMs ?? 0;
+    const rewound = (this.lastWorldElapsedMs ?? 0) > elapsedMs;
+    if (rewound) this.cosmeticPhysics?.clear();
+    if (hideCosmetics || rewound) {
+      for (const view of this.monsterBillboards.values()) view.deathFade = undefined;
     }
-    const deaths = physics && !globalThis.document?.hidden ? cosmeticDeaths(events) : [];
-    for (const death of deaths) {
-      if (death.critical || death.tier !== 'normal') physics?.scatter(death);
-      if (death.tier === 'normal' && this.monsterBillboards.has(death.monsterId)) {
-        this.pendingCorpses.set(death.monsterId, { death, player: { x: player.x, y: player.y } });
-      }
-    }
+    if (!physicsPaused) this.deathFadeTimeMs += frameMs;
+    this.lastWorldElapsedMs = elapsedMs;
+    this.cosmeticPhysics?.step(frameMs / 1000, hideCosmetics, physicsPaused);
+    const deaths = hideCosmetics || hidden ? [] : events.filter((event) => event.type === 'monster_die');
+    for (const death of deaths) this.beginMonsterDeathFade(death);
     if (cinematicPlayer) this.hitFeedback.clear();
     const sparks = this.hitFeedback.consume(visibleState, cinematicPlayer ? [] : events, timestamp, reducedMotion);
     for (const spark of sparks) {
@@ -677,7 +677,6 @@ export class BattleScene {
     this.renderZones(visibleState);
     this.renderVending(visibleState);
     this.renderPickups(visibleState, deaths, now, reducedMotion);
-    physics?.paint(this.world.cameraRef, this.fxOpacity);
     this.renderTelegraphs(visibleState);
     if (castle) this.prepareCastleEliteFight();
     this.renderEvents(events, visibleState, timestamp);
@@ -889,8 +888,7 @@ export class BattleScene {
     this.mapTorches?.dispose();
     this.hitFeedback.clear();
     this.hitSparks.dispose();
-    this.cosmeticPhysics?.dispose();
-    this.pendingCorpses.clear();
+    this.cosmeticPhysics?.clear();
     for (const marker of this.storyMarkers) {
       marker.removeFromParent();
       marker.geometry.dispose();
@@ -915,10 +913,7 @@ export class BattleScene {
     this.pickupDisc.dispose();
     this.pickupShadow.dispose();
     this.pickupTextures.clear();
-    for (const beam of this.pickupBeams.values()) {
-      beam.geometry.dispose();
-      (beam.material as THREE.Material).dispose();
-    }
+    for (const beam of this.pickupBeams.values()) beam.dispose();
     this.pickupBeams.clear();
     for (const mesh of this.effects.keys()) this.removeEffect(mesh);
     this.fxLayer.removeFromParent();
@@ -1044,14 +1039,23 @@ export class BattleScene {
     return load;
   }
 
+  /** 初始化獨立的掉落物物理世界。場景銷毀後不再保留載入結果。 */
   private loadCosmeticPhysics(): void {
     if (this.cosmeticPhysicsLoading) return;
     this.cosmeticPhysicsLoading = true;
-    void BattleCosmeticPhysics.create(this.fxLayer, (x, y) => this.terrain?.heightAt(x, y) ?? 0)
+    void BattleCosmeticPhysics.create((x, y) => this.terrain?.heightAt(x, y) ?? 0)
       .then((physics) => {
-        if (this.disposed) physics.dispose();
-        else this.cosmeticPhysics = physics;
+        if (!this.disposed) this.cosmeticPhysics = physics;
       }).catch(() => undefined);
+  }
+
+  /** 在死亡座標凍結目前影格。頭目化光保留較長時間。 */
+  private beginMonsterDeathFade(death: MonsterDeath): void {
+    const view = this.monsterBillboards.get(death.monsterId);
+    if (!view || !view.billboard.object3d.visible || view.deathFade) return;
+    view.deathFade = { startMs: this.deathFadeTimeMs, durationMs: death.tier === 'normal' ? 620 : 760 };
+    view.groundAnchor.x = death.x;
+    view.groundAnchor.z = death.y;
   }
 
   /** 依當幀地面錨點與受擊狀態更新精靈。共用材質仍由渲染器依深度排列。 */
@@ -1059,8 +1063,9 @@ export class BattleScene {
     const seen = new Set<number>();
     const actors = state.storyActor ? [...state.monsters, state.storyActor] : state.monsters;
     for (const monster of actors) {
-      seen.add(monster.id);
       let view = this.monsterBillboards.get(monster.id);
+      if (view?.deathFade) continue;
+      seen.add(monster.id);
       if (!view) {
         const billboard = new SpriteBillboard(document.createElement('canvas'));
         billboard.object3d.visible = false;
@@ -1127,22 +1132,24 @@ export class BattleScene {
     for (const [id, view] of this.monsterBillboards) {
       const { billboard, flash, material } = view;
       if (!seen.has(id)) {
-        // 遺體保留個別材質，淡出或閃白不會改到仍在繪製的其他怪物。
+        // 共用圖集材質仍供其他怪物使用，化光只改這張精靈的個別材質。
         billboard.object3d.material = material;
-        if (this.hitFeedback.retainsDefeated(id, timestamp, reducedMotion)) {
+        if (view.deathFade) {
+          const { startMs, durationMs } = view.deathFade;
+          const progress = (this.deathFadeTimeMs - startMs) / durationMs;
+          if (progress < 1) {
+            flash.value = Math.min(1.15, progress * 2.2);
+            material.opacity = 1 - progress ** 1.4;
+            this.placeMonsterBillboard(view, billboard.object3d.scale.x);
+            continue;
+          }
+        } else if (this.hitFeedback.retainsDefeated(id, timestamp, reducedMotion)) {
           flash.value = 1;
           this.placeMonsterBillboard(view, billboard.object3d.scale.x);
           continue;
         }
-        const flight = this.pendingCorpses.get(id);
-        this.pendingCorpses.delete(id);
-        if (flight && this.cosmeticPhysics && billboard.object3d.visible) {
-          flash.value = 0;
-          this.cosmeticPhysics.launchCorpse(flight.death, flight.player, billboard);
-        } else {
-          billboard.object3d.removeFromParent();
-          billboard.dispose();
-        }
+        billboard.object3d.removeFromParent();
+        billboard.dispose();
         this.monsterBillboards.delete(id);
         this.nativeWalkSoundTicks.delete(id);
       }
@@ -1377,8 +1384,9 @@ export class BattleScene {
     this.vendingViews.delete(id);
   }
 
+  /** 繪製掉落物與品質光柱，並將收回或移除的物件一併釋放。 */
   private renderPickups(
-    state: BattleState, deaths: readonly CosmeticDeath[], now: number, reducedMotion: boolean,
+    state: BattleState, deaths: readonly MonsterDeath[], now: number, reducedMotion: boolean,
   ): void {
     const seen = new Set<number>();
     for (const pickup of state.pickups) {
@@ -1412,25 +1420,15 @@ export class BattleScene {
         }
       }
 
-      // 地面光柱特效（對齊 `main-B5fPZH1M.js` `dropPickup` `@653115`：`world3d.addBeam(x, y, Ue[quality].color)`）
       const beamColor = pickupBeamColor(pickup);
       if (beamColor !== null) {
         let beam = this.pickupBeams.get(pickup.id);
         if (!beam) {
-          const geometry = new THREE.CylinderGeometry(3, 9, 130, 12, 1, true);
-          const material = new THREE.MeshBasicMaterial({
-            color: beamColor,
-            transparent: true,
-            opacity: 0.42,
-            side: THREE.DoubleSide,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending,
-          });
-          beam = new THREE.Mesh(geometry, material);
+          beam = new BattlePickupBeam(this.world.sceneRef, beamColor, now);
           this.pickupBeams.set(pickup.id, beam);
-          this.world.sceneRef.add(beam);
         }
-        beam.position.set(pickup.x, ground + 65, pickup.y);
+        const surface = this.terrain?.heightAt(position.x, position.z) ?? ground;
+        beam.render(position.x, surface, position.z, now, reducedMotion);
       }
     }
     for (const [id, view] of this.pickupViews) {
@@ -1438,9 +1436,7 @@ export class BattleScene {
     }
     for (const [id, beam] of this.pickupBeams) {
       if (!seen.has(id)) {
-        this.world.sceneRef.remove(beam);
-        beam.geometry.dispose();
-        (beam.material as THREE.Material).dispose();
+        beam.dispose();
         this.pickupBeams.delete(id);
       }
     }

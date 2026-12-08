@@ -105,7 +105,7 @@ import {
   STILL_THRESHOLD_SEC,
   T3_BOSS_UP,
   VICTORY_LOOT_GRACE_SEC,
-  chestCostFormula,
+  battleChestCost,
   comboDamageMultiplier,
   expRequiredForLevel,
   levelDiffExpPenalty,
@@ -376,6 +376,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private expNext = expRequiredForLevel(1);
   private pendingLevelUps = 0;
   private bankedLevels = 0;
+  private bankedChestCosts: number[] = [];
   private revivesUsed = 0;
 
   // 再生與流血吸血計時
@@ -465,6 +466,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private zeny = 0;
   private kafra = 0;
   private chestsOpened = 0;
+  private nextChestMessageAtMs = 0;
   private lootGear: GearInstance[] = [];
   private lootCards: number[] = [];
   private lootEggs: number[] = [];
@@ -527,6 +529,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.expNext = expRequiredForLevel(1);
     this.pendingLevelUps = 0;
     this.bankedLevels = 0;
+    this.bankedChestCosts = [];
     this.revivesUsed = 0;
     this.shield = 0;
 
@@ -583,6 +586,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.zeny = 0;
     this.kafra = 0;
     this.chestsOpened = 0;
+    this.nextChestMessageAtMs = 0;
     this.lootGear = [];
     this.lootCards = [];
     this.lootEggs = [];
@@ -692,7 +696,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     // 允許手動打開累積升級（Bank）選單
-    if (input.openBank && this.bankedLevels > 0) {
+    if (input.openBank && (this.bankedLevels > 0 || this.bankedChestCosts.length > 0)) {
       return this.openBankedPicker();
     }
 
@@ -1041,6 +1045,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       expNext: this.expNext,
       pendingLevelUps: this.pendingLevelUps,
       bankedLevels: this.bankedLevels,
+      ...(this.bankedChestCosts.length > 0 && { bankedChests: this.bankedChestCosts.length }),
       bankMode: this.isBankMode(),
       invulnMs: Math.round(this.invulnMs),
       hitFlashMs: Math.round(this.hitFlashMs),
@@ -1229,7 +1234,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (source === 'chest') {
       this.pendingPicker = null;
       this.pendingChestCost = 0;
-      if (this.pendingLevelUps > 0 && !this.isBankMode()) {
+      if (this.isBankMode()) {
+        this.openNextBankedReward();
+      } else if (this.pendingLevelUps > 0) {
         this.openLevelPicker('level');
       } else {
         this.phase = 'running';
@@ -1362,12 +1369,33 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return this.getState();
   }
 
+  /** 開啟已累積的獎勵，先領取已付費的寶箱，再處理一般升級。 */
   openBankedPicker(): BattleState {
-    if (this.phase !== 'running' || this.dead || this.bankedLevels <= 0) {
+    if (this.phase !== 'running' || this.dead || !this.isBankMode()
+      || (this.bankedLevels === 0 && this.bankedChestCosts.length === 0)) {
       return this.getState();
     }
-    this.openLevelPicker('bank');
+    this.openNextBankedReward();
     return this.getState();
+  }
+
+  /** 依拾取順序顯示已付費的寶箱。候選內容用盡時，補發經驗並繼續處理佇列。 */
+  private openNextBankedReward(): void {
+    while (this.bankedChestCosts.length > 0) {
+      const paid = this.bankedChestCosts.shift()!;
+      const choices = this.rollCurrentChestChoices();
+      if (choices.length > 0) {
+        this.openChestPicker(choices, paid);
+        return;
+      }
+      this.gainRunExp(30);
+    }
+    if (this.bankedLevels > 0) {
+      this.openLevelPicker('bank');
+    } else if (!this.askSkillDeity()) {
+      this.phase = 'running';
+      this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
+    }
   }
 
   /** 設定單機關卡倍速，並讓快照記錄目前的 difficulty.pace。 */
@@ -1703,6 +1731,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         exp: Math.floor(this.exp),
         expNext: this.expNext,
         pendingLevelUps: this.pendingLevelUps,
+        ...(this.bankedChestCosts.length > 0 && { banked: this.bankedChestCosts }),
         ...(this.autoSelectSkills ? { autoPick: 1 as const } : {}),
         ...(this.autoSelectChests ? { autoChest: 1 as const } : {}),
         ...(this.skillDeityPending ? { skillDeityPending: 1 as const } : {}),
@@ -1839,6 +1868,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.autoSelectChests = snap.autoChest === 1;
     this.skillDeityPending = snap.skillDeityPending === 1;
     this.bankedLevels = this.isBankMode() ? this.pendingLevelUps : 0;
+    if (this.isBankMode() && Array.isArray(snap.banked)) {
+      this.bankedChestCosts = snap.banked
+        .filter((cost): cost is number => typeof cost === 'number' && Number.isFinite(cost) && cost >= 0)
+        .slice(0, 200);
+    }
     this.zeny = Math.max(0, snap.zeny ?? 0);
     this.kills = Math.max(0, snap.kills ?? 0);
     this.bossKills = Math.max(0, snap.bossKills ?? 0);
@@ -4515,28 +4549,55 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** 讀取依關卡、已開箱數與目前折扣計算的價格。 */
   private getChestCost(): number {
-    return chestCostFormula(this.chestsOpened, this.stats.chestDiscount);
+    return battleChestCost(this.waveState.script.stageId, this.chestsOpened, this.stats.chestDiscount);
   }
 
+  /** 接觸寶箱時重新確認資格。只有開啟或存入成功才移除地面寶箱。 */
   private tryOpenChest(): boolean {
+    if (this.phase !== 'running') return false;
     const cost = this.getChestCost();
-    if (this.phase !== 'running' || this.zeny < cost) return false;
+    if (this.zeny < cost) {
+      if (this.elapsedMs >= this.nextChestMessageAtMs) {
+        this.events.push({
+          type: 'loot_message', key: 'Necesitas {have}/{cost} zeny para abrir el cofre',
+          args: { have: this.zeny, cost },
+        });
+        this.nextChestMessageAtMs = this.elapsedMs + 2500;
+      }
+      return false;
+    }
+
+    const banking = this.isBankMode();
+    // 原作在一般模式先擲出內容。所有選項用盡時只給經驗，不收費或提高下次價格。
+    const choices = banking ? [] : this.rollCurrentChestChoices();
+    if (!banking && choices.length === 0) {
+      this.gainRunExp(30);
+      return true;
+    }
 
     const free = this.rng() < this.stats.freeChest;
     const paid = free ? 0 : cost;
     this.zeny -= paid;
     this.chestsOpened += 1;
-    this.pendingChestCost = paid;
-    // 原作 rollChest/openingChest：H.play("ef_coin", .5)
-    this.events.push({ type: 'sfx', sound: 'ef_coin', volume: 0.5 });
-
-    const choices = this.rollCurrentChestChoices();
-    if (choices.length === 0) {
-      this.gainRunExp(30);
-      return true;
+    if (banking) {
+      this.bankedChestCosts.push(paid);
+      this.events.push(
+        { type: 'sfx', sound: 'ef_coin', volume: 0.5 },
+        { type: 'loot_message', key: free ? '¡Cofre gratis! Guardado en Subidas' : 'Cofre guardado en Subidas' },
+      );
+    } else {
+      if (free) this.events.push({ type: 'loot_message', key: '¡Cofre gratis!' });
+      this.openChestPicker(choices, paid);
     }
+    return true;
+  }
 
+  /** 顯示已結算費用的寶箱選項。保留費用供選單與續玩快照使用。 */
+  private openChestPicker(choices: BattlePickerChoice[], paid: number): void {
+    this.pendingChestCost = paid;
+    this.events.push({ type: 'sfx', sound: 'ef_coin', volume: 0.5 });
     this.pendingPicker = createPickerState({
       source: 'chest',
       chestCost: paid,
@@ -4550,7 +4611,6 @@ export class DefaultBattleSimulator implements BattleSimulator {
       banishedIds: this.banishedIds,
     });
     this.phase = 'picker';
-    return true;
   }
 
   /** 發放尚未結算的地面獎勵。節慶球在擊殺時已列入本局獎勵。 */
@@ -4571,7 +4631,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         break;
       case 'magnet':
         for (const pickup of this.pickups) {
-          if (pickup.dead || pickup.kind === 'magnet' || pickup.kind === 'meat' || pickup.kind === 'chest') continue;
+          if (pickup.dead || pickup.kind === 'magnet' || pickup.kind === 'meat') continue;
           pickup.magnetizing = pickup.vacuum = true;
         }
         this.events.push({ type: 'sfx', sound: 'ef_blessing', volume: 0.5 });

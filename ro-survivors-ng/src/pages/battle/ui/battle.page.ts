@@ -78,6 +78,7 @@ import {
   buildSummaryRunItems,
   resolveBattleAreaName,
 } from '../model/battle-view-builders';
+import { battleChestCost } from '../model/battle-constants';
 import { buildChestSlots } from '../model/chest-slots.rules';
 import { formatUpgradeLines } from '@widgets/level-up-picker';
 import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
@@ -87,7 +88,6 @@ import { buildPickerSkillSlots, pickerProgressLevel } from '../model/picker-view
 import { minimapGridCoord, minimapFindArea, minimapAreaCoord, SUNKEN_STORY_AREAS } from '../model/minimap.rules';
 import {
   PASSIVE_SKILL_SPECS,
-  chestCostFormula,
   createBattleSimulator,
   dpsMemoryValue,
   dpsToggleNext,
@@ -427,7 +427,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly translate = inject(TranslateService);
   private readonly audio = inject(MenuAudio);
   private readonly overlay = inject(OverlayService);
-  private readonly compactDropToastIds: number[] = [];
+  private readonly lootToastIds: number[] = [];
   @ViewChild('hud') private hudRef?: BattleHudComponent;
   private readonly battleSfx = new GameAudio();
 
@@ -715,7 +715,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.scene?.dispose();
     this.scene = null;
     this.shortcutView.set(null);
-    for (const id of this.compactDropToastIds.splice(0)) this.overlay.dismissToast(id);
+    for (const id of this.lootToastIds.splice(0)) this.overlay.dismissToast(id);
     this.simulator = null;
     this.state = null;
     this.baseInitConfig = null;
@@ -1153,10 +1153,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
   }
 
-  /** 累積升級：原作 `pressBank` 只在累積模式、進行中且有待選升級時開啟選單。 */
+  /** 累積升級：進行中可領取已累積的升級或已付費的寶箱。 */
   protected pressBank(): void {
     const state = this.state;
-    if (!this.simulator || !state || !state.player.bankMode || state.phase !== 'running' || state.player.bankedLevels === 0) return;
+    if (!this.simulator || !state || !state.player.bankMode || state.phase !== 'running' || (state.player.bankedLevels + (state.player.bankedChests ?? 0)) === 0) return;
     this.state = this.simulator.openBankedPicker();
     this.syncState();
   }
@@ -1214,6 +1214,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         if (event.defId === 'dark_snake_lord') this.grantFestivalShadow();
       }
       if (event.type === 'tower_floor_clear') this.grantClearedTowerDyes(event.floor);
+      if (event.type === 'loot_message' && !this.activeReplay()) {
+        this.showLootToast(this.translate.translate(event.key, event.args));
+      }
       if (event.type === 'horde_announce') this.showHordeAnnouncement(event.durationMs);
       if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
       if (event.type === 'sfx' && this.manifest) {
@@ -1313,7 +1316,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         : {}),
       kills: state.wave.kills,
       zeny: state.loot.zeny,
-      chestCost: chestCostFormula(state.loot.chestsOpened, player.stats.chestDiscount),
+      chestCost: battleChestCost(state.wave.stageId, state.loot.chestsOpened, player.stats.chestDiscount),
       zenyIcon: this.zenyIconUrl,
       portraitUrl: this.portraitUrl,
       weatherLabel: this.resolveWeatherLabel(state.wave.elapsedMs),
@@ -1324,7 +1327,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       playerName: player.name,
       jobLabel: getJob((player.promotionId ?? player.jobId) as JobId)?.name ?? player.jobId,
       banking: player.bankMode,
-      bankCount: player.bankedLevels,
+      bankCount: player.bankedLevels + (player.bankedChests ?? 0),
       skills: player.skills.map<BattleHudView['skills'][number]>((slot) => {
         const spec = getActiveSkillSpec(slot.id);
         const icon = slot.isBasic
@@ -1714,13 +1717,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 以稀有度提示確認已取得的物品，每局同時至多顯示四筆。 */
   private showCompactDrop(item: DropRevealItemView): void {
-    const id = this.overlay.showToast({
-      text: item.name ?? this.translate.translate(item.nameKey),
-      tone: getRarityByIndex(item.quality).cls,
-      durationMs: 2700,
-    });
-    this.compactDropToastIds.push(id);
-    if (this.compactDropToastIds.length > 4) this.overlay.dismissToast(this.compactDropToastIds.shift()!);
+    this.showLootToast(item.name ?? this.translate.translate(item.nameKey), getRarityByIndex(item.quality).cls);
+  }
+
+  /** 顯示原作戰利品提示，同時保留至多四筆並在離開戰鬥時清除。 */
+  private showLootToast(text: string, tone?: ReturnType<typeof getRarityByIndex>['cls']): void {
+    const id = this.overlay.showToast({ text, tone, durationMs: 2700 });
+    this.lootToastIds.push(id);
+    if (this.lootToastIds.length > 4) this.overlay.dismissToast(this.lootToastIds.shift()!);
   }
 
   /** 在正式元宵節戰鬥中即時保存首次取得的 Shadow 染色。 */
