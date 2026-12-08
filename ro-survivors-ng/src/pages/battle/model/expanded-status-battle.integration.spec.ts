@@ -1,3 +1,4 @@
+import { MonsterTier } from '@entities/monster';
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash, type AccountStash } from '@entities/account-stash';
 import {
@@ -478,35 +479,30 @@ describe('E3 玩家對怪物異常狀態（睡眠／詛咒／沉默、頭目／�
 
   it('一般怪物中睡眠後無法移動與攻擊，受下一次直接傷害時立刻驚醒，頭目與不死怪免疫睡眠', () => {
     const { character, stash } = makeCharacter();
-    const sim = createBattleSimulator();
-    // 1. 驗證施加睡眠、頭目免疫、不死免疫
-    sim.init(
-      makeConfig(character, stash, {
+    // 各自以普攻命中三種怪物，避免首領鎖定優先順序影響睡眠驗證。
+    for (const [defId, tier, immune] of [
+      ['poring', MonsterTier.Normal, false], ['poring', MonsterTier.Mvp, true], ['zombie', MonsterTier.Normal, true],
+    ] as const) {
+      const sim = createBattleSimulator();
+      sim.init(makeConfig(character, stash, {
         expandedContent: true,
         rng: () => 0.01,
         testStatusInflictors: [{ statusId: 'sleep', chance: 1 }],
-      }),
-    );
-    const p = sim.getState().player;
-    const poringId = sim.spawnTestMonster({ defId: 'poring', x: p.x + 28, y: p.y, hp: 50000 })!;
-    const bossId = sim.spawnTestMonster({ defId: 'poring', tier: 'mvp', x: p.x + 30, y: p.y, hp: 50000 })!;
-    const zombieId = sim.spawnTestMonster({ defId: 'zombie', x: p.x + 30, y: p.y, hp: 50000 })!;
-
-    // 推進到基本攻擊命中
-    for (let i = 0; i < 30; i++) {
-      sim.step(50, IDLE_INPUT);
-      const mob = sim.getState().monsters.find((m) => m.id === poringId);
-      if ((mob?.statuses.sleepMs ?? 0) > 0) break;
+      }));
+      const player = sim.getState().player;
+      const id = sim.spawnTestMonster({ defId, tier, x: player.x + 28, y: player.y, hp: 50_000 })!;
+      for (let i = 0; i < 30; i++) {
+        sim.step(50, IDLE_INPUT);
+        if (sim.drainEvents().some((event) => event.type === 'damage' && !event.isPlayerTarget)) break;
+      }
+      const monster = sim.getState().monsters.find((m) => m.id === id)!;
+      expect(monster.hp).toBeLessThan(50_000);
+      if (immune) expect(monster.statuses.sleepMs).toBeUndefined();
+      else {
+        expect(monster.statuses.sleepMs).toBeGreaterThan(0);
+        expect(monsterStatusVisual(monster.statuses)?.id).toBe('sleep');
+      }
     }
-
-    const afterHit = sim.getState().monsters;
-    const poring = afterHit.find((m) => m.id === poringId)!;
-    const boss = afterHit.find((m) => m.id === bossId)!;
-    const zombie = afterHit.find((m) => m.id === zombieId)!;
-    expect(poring.statuses.sleepMs).toBeGreaterThan(0);
-    expect(monsterStatusVisual(poring.statuses)?.id).toBe('sleep');
-    expect(boss.statuses.sleepMs).toBeUndefined();
-    expect(zombie.statuses.sleepMs).toBeUndefined();
 
     // 2. 睡眠期間怪物停止移動與近戰攻擊；下一次受擊立刻驚醒（不攜帶再次催眠詞綴）
     const wakeSim = createBattleSimulator();

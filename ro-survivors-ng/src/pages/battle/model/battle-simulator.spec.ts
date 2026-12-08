@@ -414,7 +414,7 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
     expect(end.summary?.aborted).toBe(false);
   });
 
-  it('天賦鉤子接線回歸：無天賦時 60 秒戰鬥結果與接線前（9ca5db1）完全相同', () => {
+  it('無天賦時固定種子與輸入維持 60 秒戰鬥結果', () => {
     const sim = createBattleSimulator();
     sim.init(createTestConfig({ rng: createSeededRng(42) }));
     for (let i = 0; i < 1800; i++) {
@@ -422,7 +422,7 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
       if (state.phase === 'picker') sim.choosePickerOption(0);
     }
     const end = sim.getState();
-    // 黃金值由接線前的 9ca5db1 以相同種子與輸入取得。
+    // 固定相同種子與輸入，驗證菁英優先鎖定後的戰鬥結果。
     expect({
       hp: end.player.hp,
       kills: end.wave.kills,
@@ -431,7 +431,7 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
       x: Math.round(end.player.x),
       y: Math.round(end.player.y),
       dmg: end.damageLog.reduce((sum, entry) => sum + entry.totalDamage, 0),
-    }).toEqual({ hp: 181, kills: 26, level: 3, exp: 11, x: 1506, y: 1474, dmg: 837 });
+    }).toEqual({ hp: 181, kills: 29, level: 3, exp: 13, x: 1506, y: 1474, dmg: 1013 });
   });
 
   it('天賦鉤子 guardUp 減免玩家受到的傷害（hurt 鉤子）', () => {

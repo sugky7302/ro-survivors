@@ -10,17 +10,20 @@
  */
 
 import type { SkillTargetRef } from './skill-execution-host';
+import { compareTargetPriority } from './target-priority';
 
 export const CLUSTER_MAX_CANDIDATES = 150;
 export const CLUSTER_ELITE_WEIGHT = 4;
 export const CLUSTER_BOSS_WEIGHT = 12;
 
+/** 敵群的加權質心和用於選定敵群的中心目標。 */
 export interface ClusterSpot {
   readonly x: number;
   readonly y: number;
   readonly target: SkillTargetRef;
 }
 
+/** 先依優先層級選中心候選，再依同層沿用的敵群評分決定質心。 */
 export function findClusterSpot(params: {
   readonly enemies: readonly SkillTargetRef[];
   readonly playerX: number;
@@ -34,19 +37,17 @@ export function findClusterSpot(params: {
   const alive = enemies.filter((enemy) => !enemy.dead);
   if (alive.length === 0) return null;
 
-  let candidates = alive;
+  const highest = alive.reduce((best, enemy) => compareTargetPriority(enemy, best) < 0 ? enemy : best);
+  const candidates = alive.filter((enemy) => compareTargetPriority(enemy, highest) === 0);
   if (candidates.length > maxCandidates) {
-    const bosses = candidates.filter((enemy) => enemy.isBoss);
-    const others = candidates.filter((enemy) => !enemy.isBoss);
-    for (let i = others.length - 1; i > 0; i -= 1) {
-      const j = Math.floor((rng?.() ?? Math.random()) * (i + 1));
-      const tmp = others[i]!;
-      others[i] = others[j]!;
-      others[j] = tmp;
+    for (let i = 0; i < maxCandidates; i++) {
+      const j = i + Math.floor((rng?.() ?? Math.random()) * (candidates.length - i));
+      [candidates[i], candidates[j]] = [candidates[j]!, candidates[i]!];
     }
-    candidates = [...bosses, ...others.slice(0, Math.max(0, maxCandidates - bosses.length))];
+    candidates.length = maxCandidates;
   }
 
+  /** 計算周圍敵人對質心的權重。優先層級只限制中心候選。 */
   const weightOf = (enemy: SkillTargetRef): number => {
     if (!bossFirst) return 1;
     if (enemy.isBoss) return CLUSTER_BOSS_WEIGHT;

@@ -2,6 +2,7 @@
 import type { SkillHitFlags } from '@entities/skill';
 import { skillCastVolume, thunderstormImpactSound } from './battle-skill-audio';
 import type { SkillExecutionHost, SkillPoint, SkillTargetRef } from './skill-execution-host';
+import { compareTargetPriority } from './target-priority';
 
 /** 原作 U9 逐幀套用緩速（30 fps）。原作以 FX 每幀回呼，非固定 150 ms 脈衝。 */
 export const CART_DUST_SLOW_FRAME_MS = 33;
@@ -123,7 +124,8 @@ export function scheduleEpiclesis(
       if (Math.hypot(player.x - area.x, player.y - area.y) <= area.radius * 1.3) host.healPlayer(heal);
       const enemies = host.findEnemiesInRadius(area.x, area.y, area.radius * 1.6)
         .filter((enemy) => !enemy.dead)
-        .sort((a, b) => Math.hypot(a.x - area.x, a.y - area.y) - Math.hypot(b.x - area.x, b.y - area.y))
+        .sort((a, b) => compareTargetPriority(a, b)
+          || Math.hypot(a.x - area.x, a.y - area.y) - Math.hypot(b.x - area.x, b.y - area.y))
         .slice(0, targets);
       for (const enemy of enemies) {
         host.scheduleAction(160, () => host.dealDirectDamage({
@@ -207,7 +209,8 @@ export function bounceCartRevolution(
   if (bounce >= 2) return;
   const target = host.findEnemiesInRadius(area.x, area.y, area.radius + 240)
     .filter((enemy) => !enemy.dead && !visited.has(enemy.id))
-    .sort((a, b) => Math.hypot(b.x - area.x, b.y - area.y) - Math.hypot(a.x - area.x, a.y - area.y))[0];
+    .sort((a, b) => compareTargetPriority(a, b)
+      || Math.hypot(b.x - area.x, b.y - area.y) - Math.hypot(a.x - area.x, a.y - area.y))[0];
   if (!target) return;
   host.scheduleAction(300, () => {
     const radius = area.radius * 0.75;
@@ -295,7 +298,8 @@ export function bounceThrowStone(
   if (remaining <= 0) return;
   const target = host.findEnemiesInRadius(origin.x, origin.y, 200)
     .filter((enemy) => !enemy.dead && !visited.has(enemy.id))
-    .sort((a, b) => Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y))[0];
+    .sort((a, b) => compareTargetPriority(a, b)
+      || Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y))[0];
   if (!target) return;
   visited.add(target.id);
   host.emitFx(target.x, target.y, 50, 'fx_stone_bounce', 260);

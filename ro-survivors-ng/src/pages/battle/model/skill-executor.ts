@@ -80,6 +80,7 @@ import {
   startStampede,
 } from './skill-deity-effects';
 import { findClusterSpot, type ClusterSpot } from './cluster-targeting';
+import { compareTargetPriority } from './target-priority';
 import type { RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillHitContext, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
 
 export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
@@ -835,9 +836,8 @@ function executeDedicatedSkill(
 
     case 'charge_attack': {
       const reach = 360 * host.stats.reachMult * eff.reachFactor;
-      const candidates = host.findEnemiesInRadius(host.playerX, host.playerY, reach);
-      if (candidates.length === 0) return false;
-      const target = [...candidates].sort((a, b) => Number(b.isBoss) - Number(a.isBoss) || b.hp - a.hp)[0]!;
+      const target = findStrongestTarget(host, reach);
+      if (!target) return false;
       const dist = Math.hypot(target.x - host.playerX, target.y - host.playerY);
       const distBonus = 1 + Math.min(1, dist / Math.max(1, reach));
       const stun = getEffectVal(spec, 'stun', eff.effectRank, 0.8);
@@ -1633,9 +1633,8 @@ function executeDedicatedSkill(
     }
 
     case 'new_moon_kick': {
-      const candidates = host.findEnemiesInRadius(host.playerX, host.playerY, 320);
-      if (candidates.length === 0) return false;
-      const target = [...candidates].sort((a, b) => Number(b.isBoss) - Number(a.isBoss) || b.hp - a.hp)[0]!;
+      const target = findStrongestTarget(host, 320);
+      if (!target) return false;
       host.emitSfx('hit_fist4', skillCastVolume('hit_fist4', 0.6));
       host.dealDirectDamage({
         targetId: target.id,
@@ -1965,18 +1964,27 @@ function readCastingArea(
     radius: area.waveBaseRadius * (1 + Math.max(0, spec.grow ?? 0) * (area.hits - 1)) + (area.scatterRadius ?? 0) };
 }
 
-/** 尋找最接近箭術原目標的有效備援目標。 */
-function findBoltFallback(host: SkillExecutionHost, point: SkillTargetRef, radius: number): SkillTargetRef | undefined {
-  let nearest: SkillTargetRef | undefined;
-  let bestDistance = Number.POSITIVE_INFINITY;
+/** 在有效攻擊範圍內依優先層級鎖定。同層先選目前生命值較高者。 */
+function findStrongestTarget(host: SkillExecutionHost, reach: number): SkillTargetRef | undefined {
+  return host.findEnemiesInRadius(host.playerX, host.playerY, reach)
+    .filter((enemy) => !enemy.dead && Math.hypot(enemy.x - host.playerX, enemy.y - host.playerY) <= reach)
+    .sort((a, b) => compareTargetPriority(a, b) || b.hp - a.hp)[0];
+}
+
+/** 備援目標須在原落點的搜尋範圍及施放射程內。同層選離原落點最近者。 */
+function findBoltFallback(
+  host: SkillExecutionHost, point: SkillTargetRef, radius: number, reach: number,
+): SkillTargetRef | undefined {
+  let best: SkillTargetRef | undefined;
+  let bestDistance = Infinity;
   for (const enemy of host.findEnemiesInRadius(point.x, point.y, radius)) {
+    if (enemy.dead || Math.hypot(enemy.x - host.playerX, enemy.y - host.playerY) > reach) continue;
     const distance = (point.x - enemy.x) ** 2 + (point.y - enemy.y) ** 2;
-    if (distance < bestDistance) {
-      nearest = enemy;
-      bestDistance = distance;
-    }
+    if (distance > radius ** 2 || (best && (compareTargetPriority(enemy, best) || distance - bestDistance) >= 0)) continue;
+    best = enemy;
+    bestDistance = distance;
   }
-  return nearest;
+  return best;
 }
 
 /** 執行單一技能（涵蓋全部 168 主動／普攻技能，先檢查專屬行為再走 8 種原型標準管線） */
@@ -2040,19 +2048,20 @@ export function executeActiveSkill(
     }
 
     case SkillType.Single: {
-      const baseRange = range ?? (spec.tags.includes(SkillTag.Melee) ? 130 : 320);
-      const reach = baseRange * host.stats.reachMult * eff.reachFactor;
+      const reach = directSkillReach(spec, host, range, eff.reachFactor);
       const targetCount = skillPrimaryCount(spec, eff.targetsBonus + eff.countBonus);
-      // 原作 arcane_shot 為 target:"cluster"：依敵群選落點，而非基本施放的最近敵人。
+      // 秘法射擊以優先層級決定中心候選，同層沿用敵群評分與質心。
       let targets: SkillTargetRef[];
       let clusterSpot: ClusterSpot | null = null;
       if (spec.target === 'cluster') {
         const clusterR = 140 * host.stats.areaMult * eff.areaFactor;
         clusterSpot = findClusterSpot({
-          enemies: host.findEnemiesInRadius(host.playerX, host.playerY, reach),
+          enemies: host.findEnemiesInRadius(host.playerX, host.playerY, reach)
+            .filter((enemy) => Math.hypot(enemy.x - host.playerX, enemy.y - host.playerY) <= reach),
           playerX: host.playerX,
           playerY: host.playerY,
           radius: clusterR,
+          rng: host.rng,
         });
         targets = clusterSpot ? [clusterSpot.target] : [];
       } else {
@@ -2339,7 +2348,7 @@ export function executeActiveSkill(
     }
 
     case SkillType.Projectile: {
-      const reach = (range ?? 420) * eff.reachFactor;
+      const reach = directSkillReach(spec, host, range, eff.reachFactor);
       if (spec.id === 'double_strafe' && deityRank > 0) {
         const targets = host.findNearestEnemies(Math.max(1, 1 + eff.targetsBonus), reach);
         const target = targets[0];
@@ -2399,7 +2408,7 @@ export function executeActiveSkill(
     }
 
     case SkillType.Multi: {
-      const reach = (range ?? 420) * eff.reachFactor;
+      const reach = directSkillReach(spec, host, range, eff.reachFactor);
       const totalTargets = skillPrimaryCount(spec, eff.countBonus);
       const burst = skillBurstCount(spec, upgrades?.rank ?? slot.level);
       const pool = targetOverride ? [targetOverride] : spec.target === 'random'
@@ -2434,7 +2443,7 @@ export function executeActiveSkill(
         const strike = (): void => {
           const launchTarget = flightMs > 0 && host.findEnemyById ? host.findEnemyById(target.id) : target;
           const aim = launchTarget ?? (isElementBolt
-            ? findBoltFallback(host, target, ELEMENT_BOLT_FALLBACK_RANGE)
+            ? findBoltFallback(host, target, ELEMENT_BOLT_FALLBACK_RANGE, reach)
             : undefined);
           if (!aim) return;
           if (fireBolt) {
@@ -2458,7 +2467,7 @@ export function executeActiveSkill(
           /** 落點使用仍可命中的目標。原作雷擊可在落下時改打附近敵人。 */
           const impact = (): void => {
             const current = flightMs > 0 && host.findEnemyById ? host.findEnemyById(aim.id) : aim;
-            const hit = current ?? (lightningBolt ? findBoltFallback(host, aim, LIGHTNING_FALLBACK_RANGE) : undefined);
+            const hit = current ?? (lightningBolt ? findBoltFallback(host, aim, LIGHTNING_FALLBACK_RANGE, reach) : undefined);
             if (!hit) return;
             if (lightningBolt) host.emitFx(hit.x, hit.y, 40, 'fx_lightning', 300);
             host.dealDirectDamage({
@@ -2645,7 +2654,7 @@ export function tickSkillSlot(
   const castTime = skillBaseCastTime(spec);
   const castSec = castTimeSeconds(castTime, spec.castKind, host.stats.dex, host.stats.castHaste);
   if (castSec > 0.02) {
-    const range = initialCastReach(spec) * 1.2;
+    const range = castCheckReach(slot, spec, host);
     if (spec.type !== SkillType.Buff && !host.findNearestEnemy(range)) {
       slot.cooldownMs = 150;
       return;
@@ -2664,6 +2673,27 @@ export function tickSkillSlot(
   }
 
   releaseSkill(slot, spec, host);
+}
+
+/** 單體、投射物與多目標的詠唱前檢查和實際選取共用射程。 */
+function directSkillReach(
+  spec: ActiveSkillSpec, host: SkillExecutionHost, range: number | undefined, reachFactor: number,
+): number {
+  if (spec.type === SkillType.Single) {
+    return (range ?? (spec.tags.includes(SkillTag.Melee) ? 130 : 320)) * host.stats.reachMult * reachFactor;
+  }
+  return (range ?? 420) * reachFactor;
+}
+
+/** 敵人須在直接攻擊可鎖定的距離內才會開始詠唱。 */
+function castCheckReach(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost): number {
+  if (spec.type !== SkillType.Single && spec.type !== SkillType.Projectile && spec.type !== SkillType.Multi) {
+    return initialCastReach(spec) * 1.2;
+  }
+  const range = skillLevelValue(spec.id, 'range', 1) ?? spec.range;
+  const up = host.sharedSkillUpgrades?.(slot)?.up;
+  const { reachFactor } = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, up);
+  return directSkillReach(spec, host, range, reachFactor);
 }
 
 /** 詠唱前以目標距離判斷。落點至命中範圍的半徑只用於命中。 */

@@ -1,3 +1,4 @@
+import { compareTargetPriority } from './target-priority';
 /**
  * 原作天賦鉤子系統（全 52 個 `ha.*` 鉤子＋全部 221 個天賦 `ext` 效果鍵）。
  * 來源：build/soul_linker-JI7_ZzFw.js（Build 7e733d390）：
@@ -348,16 +349,8 @@ export interface TalentHookActionHost {
   readonly rng: () => number;
   deityRank?(skillId: string): number;
 
-  findEnemiesInRadius(x: number, y: number, radius: number): readonly {
-    readonly id: number;
-    readonly x: number;
-    readonly y: number;
-    readonly hp: number;
-    readonly maxHp: number;
-    readonly isBoss: boolean;
-    readonly dead: boolean;
-    readonly statuses: MutableMonsterStatuses;
-  }[];
+  /** 傳回有效範圍內的怪物，供連鎖或範圍天賦使用。 */
+  findEnemiesInRadius(x: number, y: number, radius: number): readonly HitHookTarget[];
 
   dealFlatDamage(params: {
     readonly targetId: number;
@@ -388,6 +381,7 @@ export interface TalentHookActionHost {
   emitSfx?(sound: string, volume: number, limit?: number): void;
 }
 
+/** 供命中與連鎖天賦讀取的怪物狀態。 */
 export interface HitHookTarget {
   readonly id: number;
   readonly x: number;
@@ -395,6 +389,7 @@ export interface HitHookTarget {
   readonly hp: number;
   readonly maxHp: number;
   readonly isBoss: boolean;
+  readonly isElite?: boolean;
   readonly dead: boolean;
   readonly statuses: MutableMonsterStatuses;
 }
@@ -517,7 +512,8 @@ export function runHitHooks(
     }
 
     if (FIN_CHAIN_SKILLS.includes(skillId) && queryTalentExt(derived, `fin.chain.${skillId}`) > 0) {
-      const next = host.findEnemiesInRadius(target.x, target.y, 220).find((e) => e.id !== target.id && !e.dead);
+      const next = host.findEnemiesInRadius(target.x, target.y, 220)
+        .filter((e) => e.id !== target.id && !e.dead).sort(compareTargetPriority)[0];
       if (next) {
         host.scheduleAction(120, () => {
           if (!next.dead) {
@@ -654,6 +650,7 @@ export function runHitHooks(
     const nearby = host
       .findEnemiesInRadius(target.x, target.y, HOOK_CRIT_SPLASH_RADIUS)
       .filter((e) => e.id !== target.id && !e.dead)
+      .sort(compareTargetPriority)
       .slice(0, HOOK_CRIT_SPLASH_TARGETS);
     for (const other of nearby) {
       host.dealFlatDamage({
@@ -978,7 +975,7 @@ export function runKillHooks(host: TalentHookActionHost, dead: HitHookTarget): v
     host.scheduleAction(120, () => {
       host.emitFx(dead.x, dead.y, radius, 'fx_oratio', 400);
       let count = 0;
-      for (const other of host.findEnemiesInRadius(dead.x, dead.y, radius)) {
+      for (const other of [...host.findEnemiesInRadius(dead.x, dead.y, radius)].sort(compareTargetPriority)) {
         if (other.id === dead.id || other.dead || other.hp <= 0) continue;
         host.applySignum(other.id, signumVal, 2, burst * HOOK_ORATIO_DECAY);
         host.dealFlatDamage({
@@ -999,7 +996,8 @@ export function runKillHooks(host: TalentHookActionHost, dead: HitHookTarget): v
   // [#41] preyChain / killOrder / sleepSpread
   const isMarked = dead.statuses.markedMs > 0 || dead.statuses.detectMarkMs > 0;
   if (isMarked && queryTalentExt(derived, 'preyChain') > 0 && dead.statuses.detectMarkValue > 0) {
-    const next = host.findEnemiesInRadius(dead.x, dead.y, 300).find((e) => !e.dead && e.id !== dead.id);
+    const next = host.findEnemiesInRadius(dead.x, dead.y, 300)
+      .filter((e) => !e.dead && e.id !== dead.id).sort(compareTargetPriority)[0];
     if (next) {
       host.applyMark(next.id, dead.statuses.detectMarkValue, Math.max(1, dead.statuses.detectMarkMs / 1000), true);
     }

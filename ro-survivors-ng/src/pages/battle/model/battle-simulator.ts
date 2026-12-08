@@ -78,6 +78,7 @@ import {
 import { connectedWalkablePoints, nearestWalkablePoint, sweepGroundMotion } from './nearest-walkable';
 import { GEM_PICKUP_SFX } from './battle-audio';
 import { battlePetView, createBattlePet, updateBattlePet, type RuntimeBattlePet } from './battle-pet';
+import { compareTargetPriority, pickRandomTargets } from './target-priority';
 import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
 import { BossAttackController } from './boss-attacks/controller';
 import { THRONE_FINAL_AT_MS } from './boss-attacks/goblin-throne';
@@ -2738,7 +2739,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       },
       findNearestEnemy: (maxRange) => this.findNearestEnemies(1, maxRange)[0] ?? null,
       findNearestEnemies: (count, maxRange) => this.findNearestEnemies(count, maxRange),
-      findEnemiesInRadius: (x, y, radius) => this.findEnemiesInRadius(x, y, radius),
+      findEnemiesInRadius: (x, y, radius, order) => this.findEnemiesInRadius(x, y, radius, order),
       findRandomEnemies: (count, maxRange) => this.findRandomEnemies(count, maxRange),
 
       dealDirectDamage: (params) => {
@@ -3075,7 +3076,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (vacancies <= 0) return;
     const recruits = this.findEnemiesInRadius(skill.x, skill.y, skill.lureRadius)
       .filter((enemy) => !enemy.isBoss && !targets.has(enemy.id))
-      .sort((a, b) => Math.hypot(a.x - skill.x, a.y - skill.y) - Math.hypot(b.x - skill.x, b.y - skill.y))
+      .sort((a, b) => compareTargetPriority(a, b)
+        || Math.hypot(a.x - skill.x, a.y - skill.y) - Math.hypot(b.x - skill.x, b.y - skill.y))
       .slice(0, vacancies);
     for (const enemy of recruits) targets.add(enemy.id);
   }
@@ -3092,8 +3094,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const fire = (): void => {
       const candidates = this.findEnemiesInRadius(skill.x, skill.y, isBoss ? skill.lureRadius : 220)
         .filter((enemy) => !isBoss || enemy.isBoss);
-      if (candidates.length === 0) return;
-      const target = candidates[Math.floor(this.rng() * candidates.length)]!;
+      const [target] = pickRandomTargets(candidates, 1, this.rng);
+      if (!target) return;
       const angle = Math.atan2(target.y - skill.y, target.x - skill.x) + (isBoss ? 0 : (this.rng() - 0.5) * 0.6);
       const distance = Math.hypot(target.x - skill.x, target.y - skill.y);
       const reach = isBoss ? distance : Math.max(distance, 90 + 50 * this.rng());
@@ -3223,6 +3225,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     };
   }
 
+  /** 提供天賦反應的怪物狀態，以及連鎖選取所需的優先層級。 */
   private toHitHookTarget(m: RuntimeMonster): HitHookTarget {
     return {
       id: m.id,
@@ -3231,6 +3234,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       hp: m.hp,
       maxHp: m.maxHp,
       isBoss: m.tier !== MonsterTier.Normal,
+      isElite: m.elite,
       dead: m.dead,
       statuses: m.statuses,
     };
@@ -3411,21 +3415,27 @@ export class DefaultBattleSimulator implements BattleSimulator {
     slot.cooldownMs = 0;
   }
 
+  /** 先檢查玩家射程，同層沿用中心距離與場上順序。 */
   private findNearestEnemies(count: number, maxRange: number): SkillTargetRef[] {
-    const rSq = maxRange * maxRange;
-    const candidates: Array<{ readonly m: RuntimeMonster; readonly dSq: number }> = [];
-    for (const m of this.monsters) {
-      if (!this.canTargetMonster(m)) continue;
-      const dx = m.x - this.playerX;
-      const dy = m.y - this.playerY;
-      const dSq = dx * dx + dy * dy;
-      if (dSq <= rSq) candidates.push({ m, dSq });
-    }
-    candidates.sort((a, b) => a.dSq - b.dSq);
-    return candidates.slice(0, count).map((c) => this.toSkillTargetRef(c.m));
+    const candidates = this.findSkillCandidates(maxRange);
+    candidates.sort((a, b) => compareTargetPriority(a.monster, b.monster) || a.distanceSq - b.distanceSq);
+    return candidates.slice(0, count).map(({ monster }) => this.toSkillTargetRef(monster));
   }
 
-  private findEnemiesInRadius(x: number, y: number, radius: number): SkillTargetRef[] {
+  /** 傳回以角色為原點的有效目標。射程以怪物中心判定。 */
+  private findSkillCandidates(maxRange: number): Array<{ monster: RuntimeMonster; distanceSq: number }> {
+    const rangeSq = maxRange ** 2;
+    const candidates: Array<{ monster: RuntimeMonster; distanceSq: number }> = [];
+    for (const monster of this.monsters) {
+      if (!this.canTargetMonster(monster)) continue;
+      const distanceSq = (monster.x - this.playerX) ** 2 + (monster.y - this.playerY) ** 2;
+      if (distanceSq <= rangeSq) candidates.push({ monster, distanceSq });
+    }
+    return candidates;
+  }
+
+  /** 搜尋相交的怪物。純範圍傷害保持場上順序。 */
+  private findEnemiesInRadius(x: number, y: number, radius: number, order?: 'priority'): SkillTargetRef[] {
     const out: SkillTargetRef[] = [];
     for (const m of this.monsters) {
       if (!this.canTargetMonster(m)) continue;
@@ -3436,25 +3446,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
         out.push(this.toSkillTargetRef(m));
       }
     }
-    return out;
+    return order === 'priority' ? out.sort(compareTargetPriority) : out;
   }
 
+  /** 在射程內以優先層級分配各次鎖定。同層隨機且不重複。 */
   private findRandomEnemies(count: number, maxRange: number): SkillTargetRef[] {
-    const rSq = maxRange * maxRange;
-    const pool = this.monsters.filter((m) => {
-      if (!this.canTargetMonster(m)) return false;
-      const dx = m.x - this.playerX;
-      const dy = m.y - this.playerY;
-      return dx * dx + dy * dy <= rSq;
-    });
-    const out: SkillTargetRef[] = [];
-    for (let i = 0; i < count && pool.length > 0; i++) {
-      const idx = Math.floor(this.rng() * pool.length);
-      out.push(this.toSkillTargetRef(pool[idx]!));
-    }
-    return out;
+    const pool = this.findSkillCandidates(maxRange).map(({ monster }) => monster);
+    return pickRandomTargets(pool, count, this.rng).map((monster) => this.toSkillTargetRef(monster));
   }
 
+  /** 排除死亡、離場暫避及進入不可受擊階段的首領。 */
   private canTargetMonster(monster: RuntimeMonster): boolean {
     return !monster.dead && !this.bossAttacks.isHidden(monster, this.elapsedMs);
   }
@@ -3757,7 +3758,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const next = this.monsters
         .filter((monster) => this.canTargetMonster(monster) && !visited.has(monster.id) &&
           Math.hypot(monster.x - center.x, monster.y - center.y) < 180)
-        .sort((a, b) => Math.hypot(a.x - center.x, a.y - center.y) - Math.hypot(b.x - center.x, b.y - center.y))[0];
+        .sort((a, b) => compareTargetPriority(a, b)
+          || Math.hypot(a.x - center.x, a.y - center.y) - Math.hypot(b.x - center.x, b.y - center.y))[0];
       if (!next) break;
       visited.add(next.id);
       this.events.push({ type: 'fx', x: next.x, y: next.y, radius: 45, fx: 'fx_sword_dance_chain', durationMs: 300 });
@@ -4174,7 +4176,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     const hitFlags = { ...projectile.hitFlags, knock: vortex ? 150 : 90, sound: undefined };
     const host = this.buildSkillHost(this.getBuffSnapshot());
-    const victims = vortex ? host.findEnemiesInRadius(x, y, radius).slice(0, 8) : [...targets.keys()];
+    const victims = vortex ? host.findEnemiesInRadius(x, y, radius, 'priority').slice(0, 8) : [...targets.keys()];
     for (const victim of victims) {
       host.dealDirectDamage({
         targetId: victim.id, skillId: projectile.skillId, rawDamage, isBasic: false,
@@ -4245,15 +4247,15 @@ export class DefaultBattleSimulator implements BattleSimulator {
       let target: RuntimeMonster | undefined;
       let nearest = zone.radius;
       for (const monster of this.monsters) {
-        if (monster.dead) continue;
+        if (!this.canTargetMonster(monster)) continue;
         const distance = Math.hypot(monster.x - zone.x, monster.y - zone.y);
-        if (distance > nearest) continue;
+        if (distance > zone.radius || (target && (compareTargetPriority(monster, target) || distance - nearest) > 0)) continue;
         target = monster;
         nearest = distance;
       }
       if (target) {
         this.scheduled.push({ delayMs: zone.nearestTargetDelayMs, fn: () => {
-          if (!target.dead) this.damageWithZone(zone, target);
+          if (this.canTargetMonster(target)) this.damageWithZone(zone, target);
         } });
       } else {
         // 召喚物附近沒有目標時，每 200 ms 重新搜尋。

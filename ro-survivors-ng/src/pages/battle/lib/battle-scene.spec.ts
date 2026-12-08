@@ -3,6 +3,7 @@ import { normalizeCharacter } from '@entities/character';
 import type { GearInstance } from '@entities/account-stash';
 import { COSMETIC_HIDE } from '@entities/cosmetics';
 import { getRarityByIndex } from '@entities/item';
+import { MonsterTier } from '@entities/monster';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import type { AssetManifest, PaperdollEquipmentAssets, SpriteAsset } from '@shared/lib/assets';
 import {
@@ -10,7 +11,8 @@ import {
   battlePlayerDirection,
   bossZoneOpacity,
   damageNumberColor,
-  hitFlashColor,
+  monsterBaseTint,
+  monsterSpriteTint,
   loadBattlePaperdollAppearance,
   monsterScale,
   monsterFrame,
@@ -107,9 +109,22 @@ describe('battle-scene 純規則', () => {
     ).toBe('#ff5a5a');
   });
 
-  it('hitFlashColor：受擊時白光', () => {
-    expect(hitFlashColor(50)).toBe(0xffffff);
-    expect(hitFlashColor(0)).toBe(0xffffff);
+  it('菁英加金色。未設定光暈色的小頭目與 MVP 沿用圖集顏色', () => {
+    expect(monsterBaseTint(monster({ defId: 'roda_frog', elite: true }))).toBe(0xffe9a0);
+    expect(monsterBaseTint(monster({ defId: 'toad', tier: MonsterTier.Mini }))).toBe(0xffffff);
+    expect(monsterBaseTint(monster({ defId: 'mastering', tier: MonsterTier.Mvp }))).toBe(0xffffff);
+    expect(monsterBaseTint(monster({ defId: 'tarou_bite', tier: MonsterTier.Mini }))).toBe(0xff9b93);
+    expect(monsterBaseTint(monster({ defId: 'gef_argiope', tier: MonsterTier.Mini }))).toBe(11571400);
+  });
+
+  it('精靈閃白與受擊色蓋過冰凍。狀態解除後恢復菁英底色', () => {
+    const baseTint = 0xffe9a0;
+    const frozen = monster({ statuses: { ...monster({}).statuses, freezeMs: 150, slowMs: 500 } });
+    const status = monsterStatusVisual(frozen.statuses);
+    expect(monsterSpriteTint(baseTint, { ...frozen, hitFlashMs: 120 }, status, true)).toBe(0xffffff);
+    expect(monsterSpriteTint(baseTint, { ...frozen, hitFlashMs: 80 }, status, false)).toBe(0xff7070);
+    expect(monsterSpriteTint(baseTint, frozen, status, false)).toBe(0x9fd8ff);
+    expect(monsterSpriteTint(baseTint, monster({}), null, false)).toBe(baseTint);
   });
 
   it('battlePlayerDirection：依原作 pU 八方向表對應移動與面向', () => {
@@ -240,7 +255,7 @@ describe('battle-scene 純規則', () => {
       glyph: '❄',
       bgColor: '#1a4f7a',
       borderColor: '#8ce8ff',
-      tint: 0x8cd8ff,
+      tint: 0x9fd8ff,
     });
   });
 });

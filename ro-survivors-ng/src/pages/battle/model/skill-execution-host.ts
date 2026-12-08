@@ -78,10 +78,14 @@ export interface SkillExecutionHost {
   readonly overflowRules?: boolean;
   readonly rng: () => number;
 
+  /** 先篩選玩家射程，再依優先層級選目標。同層選較近者。 */
   findNearestEnemy(maxRange: number): SkillTargetRef | null;
   findEnemyById?(targetId: number): SkillTargetRef | null;
+  /** 依優先層級與同層距離填滿射程內的目標名額。 */
   findNearestEnemies(count: number, maxRange: number): SkillTargetRef[];
-  findEnemiesInRadius(x: number, y: number, radius: number): SkillTargetRef[];
+  /** 純範圍命中沿用場上順序。有目標名額的技能可依優先層級排序。 */
+  findEnemiesInRadius(x: number, y: number, radius: number, order?: 'priority'): SkillTargetRef[];
+  /** 按優先層級，以固定種子的戰鬥亂數抽取不同的射程內目標。 */
   findRandomEnemies(count: number, maxRange: number): SkillTargetRef[];
 
   dealDirectDamage(params: {
@@ -129,7 +133,7 @@ export interface SkillExecutionHost {
     readonly tickMs: number;
     /** 從區域建立到首次判定的時間。省略時在首幀判定。 */
     readonly firstTickMs?: number;
-    /** 設定後每次只選最近目標，並在此延遲後確認命中。 */
+    /** 設定後每次只鎖定一名有效目標，並在此延遲後確認命中。 */
     readonly nearestTargetDelayMs?: number;
     /** 設定後僅在目標踏入觸發半徑時消耗一次。 */
     readonly trapTriggers?: number;

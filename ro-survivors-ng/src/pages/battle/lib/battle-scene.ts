@@ -1,4 +1,4 @@
-import { MonsterTier } from '@entities/monster';
+import { getMonster, MonsterTier } from '@entities/monster';
 import * as THREE from 'three';
 import {
   BILLBOARD_SCALE,
@@ -92,7 +92,6 @@ export function monsterScale(monster: BattleMonsterState): number {
   return monster.scale ?? 1;
 }
 
-/** 受擊閃爍：hitFlashMs 大於 0 時疊白。 */
 /** 擴充模式（E3）：怪物冰凍／睡眠／詛咒／沉默的場景辨識提示（頭頂標記與精靈著色）。 */
 export interface MonsterStatusVisualSpec {
   readonly id: 'freeze' | 'sleep' | 'curse' | 'silence';
@@ -102,12 +101,13 @@ export interface MonsterStatusVisualSpec {
   readonly tint: number;
 }
 
+/** 取得當前優先顯示的異常狀態標記。 */
 export function monsterStatusVisual(
   statuses?: BattleMonsterState['statuses'],
 ): MonsterStatusVisualSpec | null {
   if (!statuses) return null;
   if ((statuses.freezeMs ?? 0) > 0) {
-    return { id: 'freeze', glyph: '❄', bgColor: '#1a4f7a', borderColor: '#8ce8ff', tint: 0x8cd8ff };
+    return { id: 'freeze', glyph: '❄', bgColor: '#1a4f7a', borderColor: '#8ce8ff', tint: 0x9fd8ff };
   }
   if ((statuses.sleepMs ?? 0) > 0) {
     return { id: 'sleep', glyph: '☾', bgColor: '#3b2a6e', borderColor: '#b79dff', tint: 0xbdb3ff };
@@ -145,8 +145,36 @@ function createMonsterStatusTexture(spec: MonsterStatusVisualSpec): THREE.Canvas
   return texture;
 }
 
-export function hitFlashColor(hitFlashMs: number): number {
-  return hitFlashMs > 0 ? 0xffffff : 0xffffff;
+/** 使用怪物資料色。原作只為菁英或有專屬光暈資料的怪物加上底色。 */
+export function monsterBaseTint(monster: Pick<BattleMonsterState, 'defId' | 'elite'>): number {
+  const def = getMonster(monster.defId);
+  const tint = def?.tint ?? 0xffffff;
+  if (tint !== 0xffffff) return tint;
+  if (monster.elite) return 0xffe9a0;
+  if (def?.aura === undefined) return tint;
+  const aura = def.aura;
+  // 原作 QV 將光暈的 RGB 各通道混入 45% 白色。
+  /** 將指定色彩通道調到原作光暈底色。 */
+  const lighten = (shift: number): number => Math.round(((aura >> shift) & 255) * 0.55 + 255 * 0.45);
+  return (lighten(16) << 16) | (lighten(8) << 8) | lighten(0);
+}
+
+/** 精靈色調以瞬間閃白與受擊色優先，再依原作處理冰凍等狀態。 */
+export function monsterSpriteTint(
+  baseTint: number, monster: Pick<BattleMonsterState, 'statuses' | 'hitFlashMs'>,
+  statusVisual: MonsterStatusVisualSpec | null, whiteFlash: boolean,
+): number {
+  const { statuses } = monster;
+  if (whiteFlash) return 0xffffff;
+  if (monster.hitFlashMs > 0) return 0xff7070;
+  if (!statuses) return baseTint;
+  if (statuses.petrifyMs > 0) return 0x8c8c8c;
+  if (statuses.freezeMs > 0) return 0x9fd8ff;
+  if (statuses.slowMs > 0) return 0xb0dcff;
+  if (statuses.poisonMs > 0) return 0xd49cff;
+  if (statuses.vulnMs > 0) return 0xc8b4f0;
+  if (statuses.markedMs > 0) return 0xffb0b0;
+  return statusVisual?.tint ?? baseTint;
 }
 
 /** Boss 紅圈預警透明度（越接近結束越濃）。 */
@@ -420,6 +448,7 @@ type MonsterBillboardView = {
   atlas?: MonsterAtlas;
   readonly flash: { value: number };
   readonly groundAnchor: THREE.Vector3;
+  readonly baseTint: number;
   asset?: SpriteAsset;
   frame?: MonsterSpriteFrame;
   readonly animation: PaperdollAnimationClock;
@@ -1129,7 +1158,7 @@ export class BattleScene {
         material.forceSinglePass = true;
         view = {
           billboard, material, groundAnchor: new THREE.Vector3(), flash: monsterFlashUniform(material),
-          animation: new PaperdollAnimationClock(), direction: 0, scale: 1,
+          baseTint: monsterBaseTint(monster), animation: new PaperdollAnimationClock(), direction: 0, scale: 1,
         };
         this.monsterBillboards.set(monster.id, view);
         this.world.sceneRef.add(billboard.object3d);
@@ -1142,7 +1171,7 @@ export class BattleScene {
       view.scale = scale;
       this.placeMonsterBillboard(view);
       const statusVisual = monsterStatusVisual(monster.statuses);
-      const tint = monster.hitFlashMs > 0 ? hitFlashColor(monster.hitFlashMs) : (statusVisual?.tint ?? 0xffffff);
+      const tint = monsterSpriteTint(view.baseTint, monster, statusVisual, flash.value > 0);
       const opacity = monster.bossOpacity ?? 1;
       material.color.setHex(tint);
       material.opacity = opacity;
@@ -1198,6 +1227,7 @@ export class BattleScene {
           const progress = (this.deathFadeTimeMs - startMs) / durationMs;
           if (progress < 1) {
             flash.value = Math.min(1.15, progress * 2.2);
+            material.color.setHex(0xffffff);
             material.opacity = 1 - progress ** 1.4;
             if (view.asset?.data.actions['die']) {
               this.setMonsterFrame(view, monsterSpriteFrame(

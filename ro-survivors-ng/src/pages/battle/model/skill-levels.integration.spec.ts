@@ -297,6 +297,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
   it('冰箭術每發輪替 ef_icearrow1～3 且音量加大，落地後才播放命中聲', () => {
     const { sim } = startBattle('coldbolt', 1);
     addTarget(sim, 140);
+    addTarget(sim, 180);
     let launch: readonly BattleEvent[] = [];
     for (let i = 0; i < 140; i++) {
       launch = step(sim, 1);
