@@ -92,35 +92,40 @@
           [style.--pk-i]="index"
           [style.--pk-rot]="cardRotate(index)"
         >
-          <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index"
-            [roQualityTooltip]="card.tooltip" [qualityTooltipTouchSelect]="true" (click)="pick(index)">
-            <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
-            @if (card.badgeKey; as badge) {
-              <span class="pk-badge quality-badge">{{ badge | translate }}</span>
+          <div class="pk-card-frame">
+            @if (card.quality >= auraMinimumQuality) {
+              <span class="pk-aura" aria-hidden="true"></span>
             }
-            @if (card.freshKey; as fresh) {
-              <span class="pk-ribbon"><span>{{ fresh | translate }}</span></span>
-            }
-            @if (card.icon) {
-              <span class="pk-art"><img [src]="iconUrl(card.icon)" alt="" /></span>
-            }
-            <span class="pk-copy">
-              <b class="pk-name">{{ card.title }}</b>
-              @if (card.subtitle) {
-                <small class="pk-sub">{{ card.subtitle }}</small>
+            <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index"
+              [roQualityTooltip]="card.tooltip" [qualityTooltipTouchSelect]="true" (click)="pick(index)">
+              <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
+              @if (card.badgeKey; as badge) {
+                <span class="pk-badge quality-badge">{{ badge | translate }}</span>
               }
-              @if (card.lines.length) {
-                <span class="pk-lines" role="list">
-                  @for (line of card.lines; track $index) {
-                    <span role="listitem">{{ line }}</span>
-                  }
-                </span>
+              @if (card.freshKey; as fresh) {
+                <span class="pk-ribbon"><span>{{ fresh | translate }}</span></span>
               }
-              @if (card.focused) {
-                <span class="pk-mark">★ {{ 'Focus' | translate }}</span>
+              @if (card.icon) {
+                <span class="pk-art"><img [src]="iconUrl(card.icon)" alt="" /></span>
               }
-            </span>
-          </button>
+              <span class="pk-copy">
+                <b class="pk-name">{{ card.title }}</b>
+                @if (card.subtitle) {
+                  <small class="pk-sub">{{ card.subtitle }}</small>
+                }
+                @if (card.lines.length) {
+                  <span class="pk-lines" role="list">
+                    @for (line of card.lines; track $index) {
+                      <span role="listitem">{{ line }}</span>
+                    }
+                  </span>
+                }
+                @if (card.focused) {
+                  <span class="pk-mark">★ {{ 'Focus' | translate }}</span>
+                }
+              </span>
+            </button>
+          </div>
           @if (card.actionable && (showRerollCard || showBanishUpgrade || showFocus || showBanish)) {
             <div class="pk-acts">
               @if (showRerollCard) {

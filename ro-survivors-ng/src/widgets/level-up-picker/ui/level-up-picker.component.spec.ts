@@ -61,7 +61,7 @@ async function openPicker(view: PickerView = picker(), settle = true) {
   await TestBed.configureTestingModule({ imports: [LevelUpPickerComponent] }).compileComponents();
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('zh-TW');
-  await i18n.preloadDomains(['skill']);
+  await i18n.preloadDomains(['skill', 'equipment']);
   // 出現動畫以 setTimeout 計時，用假計時器讓測試能精確停在動畫期間或直接跳過。
   vi.useFakeTimers();
   const fixture = TestBed.createComponent(LevelUpPickerComponent);
@@ -83,6 +83,24 @@ describe('LevelUpPickerComponent', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it.each(['level', 'chest'] as const)('%s 選卡僅替優良以上品質顯示光暈', async (source) => {
+    const view = source === 'chest' ? chestPicker() : picker();
+    const ranks = [0, 1, 2, 3, 4, 5, 6];
+    const choices = ranks.map((rarity) => ({
+      ...view.choices[1]!, id: view.choices[1]!.id + ':' + rarity, rarity,
+    }));
+    const { root } = await openPicker({ ...view, choices });
+    const slots = Array.from(root.querySelectorAll<HTMLElement>('.pk-slot'));
+    expect(slots.map((slot) => Number(slot.dataset['quality']))).toEqual(ranks);
+    expect(slots[0]?.querySelector('.pk-aura')).toBeNull();
+    for (const slot of slots.slice(1)) {
+      const aura = slot.querySelector<HTMLElement>('.pk-aura')!;
+      expect(aura.getAttribute('aria-hidden')).toBe('true');
+      expect(getComputedStyle(aura).pointerEvents).toBe('none');
+    }
+    expect(slots.at(-1)?.querySelector('.pk-badge')?.textContent?.trim()).toBe('傳家寶');
   });
 
   it('以全畫面深色對話框呈現升級標題、當前等級與每級成長', async () => {
@@ -149,7 +167,7 @@ describe('LevelUpPickerComponent', () => {
 
   it('以原作文字呈現技能標籤、英文名、類型、說明、按鍵與緞帶', async () => {
     const { root, textOf } = await openPicker();
-    expect(root.querySelectorAll('#pk-cards > .pk-slot > .pk-card')).toHaveLength(3);
+    expect(root.querySelectorAll('#pk-cards > .pk-slot .pk-card')).toHaveLength(3);
     expect(Array.from(root.querySelectorAll('.pk-key'), (key) => key.textContent)).toEqual(['1', '2', '3']);
     expect(textOf('.pk-badge')).toBe('技能');
     expect(textOf('.pk-name')).toBe('狂擊');

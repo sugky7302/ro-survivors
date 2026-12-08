@@ -4,7 +4,7 @@ import {
 import {
   RUN_LEVEL_CARD_CHOICES, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS,
 } from '@entities/character';
-import { getRarityByIndex } from '@entities/item';
+import { ForgeQuality, getRarityByIndex } from '@entities/item';
 import { chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
 import { deityEffectTexts, getSkill, SkillTooltipDirective } from '@entities/skill';
 import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -29,7 +29,7 @@ const REDUCED_MOTION_MS = 150;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './level-up-picker.component.html',
-  styleUrls: ['./level-up-picker.component.css', './level-up-picker-chest.css'],
+  styleUrls: ['./level-up-picker.component.css', './level-up-picker-chest.css', './level-up-picker-aura.css'],
 })
 export class LevelUpPickerComponent implements OnInit, OnDestroy {
   private readonly i18n = inject(TranslateService);
@@ -46,6 +46,9 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   readonly autoSelectSkills = output<void>();
   readonly autoSelectChests = output<void>();
   readonly deitySlot = output<void>();
+
+  /** 優良以上的卡片顯示品質光暈。 */
+  protected readonly auraMinimumQuality = ForgeQuality.Uncommon;
 
   /** 使用者開啟「減少動態效果」時，只做淡入、不縮放也不旋轉。 */
   protected readonly reducedMotion =
@@ -197,11 +200,18 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     return 'assets/icons/' + icon + '.png';
   }
 
+  /** 辨識新制傳家寶，其餘卡片沿用既有稀有度。 */
+  private cardRarity(rarity?: number): { readonly index: number; readonly name: string } {
+    return rarity === ForgeQuality.Heirloom
+      ? { index: rarity, name: 'equipment.forge.quality.heirloom' }
+      : getRarityByIndex(rarity);
+  }
+
   /** 將寶箱項目的既有品質套用到卡片外框及品質標籤。 */
   private buildChestCard(choice: PickerChoiceView) {
     const itemId = choice.targetId ?? choice.id.split(':')[1];
     const item = this.chestBar()?.slots.find((slot) => slot.state === 'filled' && slot.itemId === itemId);
-    const quality = getRarityByIndex(choice.rarity);
+    const quality = this.cardRarity(choice.rarity);
     const copy = chestCardCopy(itemId, choice.descriptionArgs?.['value'], item?.values ?? [],
       (key) => this.i18n.translate(key));
     const name = this.i18n.translate(choice.titleKey);
@@ -249,7 +259,8 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       : descriptionKey && descriptionKey !== '¡NUEVA!' && descriptionKey !== typeKey
         ? [this.i18n.translate(descriptionKey, choice.descriptionArgs)] : [];
 
-    const quality = getRarityByIndex(choice.rarity).index;
+    const rarity = this.cardRarity(choice.rarity);
+    const quality = rarity.index;
     const deityRank = Number(choice.descriptionArgs?.['n'] ?? 1);
     const tooltip = kind === 'deity' && skillId ? runItemTooltip({
       slot: 'skill',
@@ -270,7 +281,9 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     return {
       ...choice,
       isNewSkill,
-      badgeKey: choice.badgeKey ?? (isNewSkill ? 'Habilidad' : undefined),
+      badgeKey: quality === ForgeQuality.Heirloom
+        ? rarity.name
+        : choice.badgeKey ?? (isNewSkill ? 'Habilidad' : undefined),
       freshKey: choice.freshKey ?? (isNewSkill ? '¡NUEVA!' : undefined),
       title, subtitle, lines, tooltip,
       quality,

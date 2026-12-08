@@ -1,0 +1,74 @@
+/* 光暈置於卡面後方。紋理由一次取樣的多層雜訊產生，動畫只改變位移與透明度。 */
+.pk-card-frame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  isolation: isolate;
+}
+
+.pk-aura {
+  --mist-x: 24px;
+  --mist-y: 44px;
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--mist-y)) calc(-1 * var(--mist-x));
+  pointer-events: none;
+  mask-image:
+    linear-gradient(transparent, black var(--mist-y), black calc(100% - var(--mist-y)), transparent),
+    linear-gradient(90deg, transparent, black var(--mist-x), black calc(100% - var(--mist-x)), transparent);
+  mask-composite: intersect;
+  opacity: .88;
+  transition: opacity .16s ease-out;
+}
+
+.pk-aura::before, .pk-aura::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  background: var(--quality-accent-dark);
+  mask: url('./quality-mist.png') center / 100% 100% no-repeat;
+  animation: pk-mist 2.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--pk-i, 0) * -.41s);
+}
+
+.pk-aura::after {
+  inset: -17px;
+  background: color-mix(in oklab, var(--quality-accent-dark) 84%, white);
+  opacity: .58;
+  animation-direction: alternate-reverse;
+  animation-delay: calc(-1.3s + var(--pk-i, 0) * -.41s);
+  animation-duration: 3.4s;
+}
+
+@keyframes pk-mist {
+  from { transform: translateY(7px) scaleX(.95); opacity: .60; }
+  to { transform: translateY(-9px) scaleX(1.06); opacity: .95; }
+}
+
+.pk-card-frame:has(.pk-card:is(:hover, :focus-visible)) .pk-aura { opacity: 1; }
+
+.motion-reduced .pk-aura {
+  transition: none;
+}
+
+.motion-reduced .pk-aura::before,
+.motion-reduced .pk-aura::after {
+  animation: none;
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+  /* 讓霧光在選卡區左右 6px 留白內淡出，避免被捲動容器截出直邊。 */
+  .pk-aura {
+    --mist-x: 6px;
+    --mist-y: 16px;
+  }
+}
+
+@media (max-width: 720px) and (orientation: portrait) and (max-height: 760px) {
+  .pk-aura { --mist-y: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-aura { transition: none; }
+  .pk-aura::before, .pk-aura::after { animation: none; }
+}
