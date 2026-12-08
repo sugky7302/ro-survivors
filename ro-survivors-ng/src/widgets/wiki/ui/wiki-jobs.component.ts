@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { JOB_LEVEL_CAP } from '@entities/character';
-import { getFirstJobs, getJob, getSecondJobs, JobId, type JobDef } from '@entities/job';
+import { getFirstJobs, getJob, getSecondJobs, JobId, jobTranslationKey, type JobDef } from '@entities/job';
 import { chestItemsByGroup, chestItemEffectRange } from '@entities/run-item';
 import { DEITY_WIKI_MAX_RANK, deityEffectTexts, getJobSkillPool, getSkill } from '@entities/skill';
 import { getJobTalents } from '@entities/talent';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { WikiSliderComponent } from './wiki-slider.component';
 
 const SCALING_LABELS = {
@@ -25,15 +25,16 @@ function ownSkillIds(job: JobDef): readonly string[] {
 /** 百科用女性詩人別名區分頁籤，沿用原職業 ID。 */
 type WikiJobKey = JobId | 'dancer';
 
+/** 整理職業圖示、名稱和說明，供百科頁籤共用。 */
 function jobCard(job: JobDef, gender: 'm' | 'f' = 'm') {
-  const name = gender === 'f' ? job.nameF ?? job.name : job.name;
+  const name = jobTranslationKey(job, gender === 'f' && job.nameF ? 'femaleName' : 'name');
   const key: WikiJobKey = gender === 'f' ? 'dancer' : job.id;
   const icon = job.rank === 2 ? 'job_' + key : getSkill(job.start)?.icon;
   const desc = gender === 'f'
-    ? 'Con personaje chica. Danzas con látigo que te refuerzan y desconciertan a la horda. Comparte skills y árboles con el Bard.'
+    ? 'wiki.guide.forFemaleCharactersWhipDancesThatEmpowerYouAn'
     : job.nameF
-      ? 'Con personaje chico. Canciones con instrumento que te refuerzan y desconciertan a la horda. Comparte skills y árboles con la Dancer.'
-      : job.desc;
+      ? 'wiki.guide.forMaleCharactersSongsPlayedOnAnInstrumentTha'
+      : jobTranslationKey(job, 'description');
   return { job, name, key, icon, desc, scaling: SCALING_LABELS[job.scaling] };
 }
 
@@ -52,8 +53,10 @@ export class WikiJobsComponent {
   readonly leave = output<void>();
   protected readonly selectedJob = signal<WikiJobKey>(JobId.Swordsman);
   protected readonly selectedDeityJob = signal<WikiJobKey>(JobId.Swordsman);
+  protected readonly jobName = jobTranslationKey;
+  protected readonly keySegment = localeKeySegment;
   protected readonly rank = signal(1);
-  protected readonly rankSlider = { id: 'wk-deity-rank', labelKey: 'Rango', min: 1, max: DEITY_WIKI_MAX_RANK };
+  protected readonly rankSlider = { id: 'wk-deity-rank', labelKey: 'wiki.guide.rank', min: 1, max: DEITY_WIKI_MAX_RANK };
   protected readonly promotionArgs = { 0: JOB_LEVEL_CAP[1], 1: JOB_LEVEL_CAP[2] };
   protected readonly first = FIRST_JOBS.map((job) => jobCard(job));
   protected readonly second = SECOND_JOBS.flatMap((job) => job.nameF ? [jobCard(job), jobCard(job, 'f')] : [jobCard(job)]);
@@ -61,8 +64,8 @@ export class WikiJobsComponent {
     key !== 'dancer' && ownSkillIds(job).some((id) => deityEffectTexts(id, 1).length));
   protected readonly artifacts = chestItemsByGroup('deity');
   protected readonly jobGroups = [
-    { label: '1st jobs', cards: this.first },
-    { label: '2nd jobs', cards: this.second },
+    { label: 'wiki.guide.label1stJobs', cards: this.first },
+    { label: 'wiki.guide.label2ndJobs', cards: this.second },
   ];
   protected readonly maximumHp = Math.max(...[...FIRST_JOBS, ...SECOND_JOBS].map(({ hp }) => hp));
   protected readonly jobsDetail = computed(() => {
@@ -74,9 +77,9 @@ export class WikiJobsComponent {
     return {
       ...selected, skills, base, start: getSkill(job.start), promotions: getSecondJobs(job.id),
       bars: [
-        { label: 'Vida', value: job.hp, maximum: this.maximumHp },
-        { label: 'Velocidad', value: job.speed, maximum: 180 },
-        { label: 'Armadura', value: job.armor, maximum: 2 },
+        { label: 'wiki.guide.hp', value: job.hp, maximum: this.maximumHp },
+        { label: 'wiki.guide.speed', value: job.speed, maximum: 180 },
+        { label: 'wiki.guide.armor', value: job.armor, maximum: 2 },
       ],
     };
   });
@@ -85,12 +88,13 @@ export class WikiJobsComponent {
     const base = selected.job.base ? getJob(selected.job.base) : undefined;
     const skills = ownSkillIds(selected.job).flatMap((id) => {
       const skill = getSkill(id);
-      const effects = deityEffectTexts(id, this.rank(), (key) => this.i18n.translate(key));
+      const effects = deityEffectTexts(id, this.rank(), (key) => this.i18n.translate(key),
+        (effect, index) => `wiki.deity.${effect}.${index}`);
       return skill && effects.length ? [{ skill, effects }] : [];
     });
     return {
       ...selected, skills, base,
-      inheritedArgs: { 0: base ? this.i18n.translate(base.name) : '', 1: this.i18n.translate(selected.name) },
+      inheritedArgs: { 0: base ? this.i18n.translate(jobTranslationKey(base)) : '', 1: this.i18n.translate(selected.name) },
     };
   });
 

@@ -321,5 +321,2506 @@
   "legacyW": {
     "wasd": "WASD",
     "wikiControlsFlechas": "flechas"
+  },
+  "guide": {
+    "whatEachOneDoes": "Qué hace cada una",
+    "statCalculator": "Calculadora de stats",
+    "label1stJob": "1st job",
+    "label2ndJob": "2nd job",
+    "attack": "Ataque",
+    "meleeAtk": "ATK cuerpo a cuerpo",
+    "gear3Str": "equipo + 3×STR",
+    "rangedAtk": "ATK a distancia",
+    "gearStr3Dex": "equipo + STR + 3×DEX",
+    "gear3Int": "equipo + 3×INT",
+    "meleeSkillPower": "Poder de skills cuerpo a cuerpo",
+    "rangedSkillPower": "Poder de skills a distancia",
+    "magicSkillPower": "Poder de skills mágicas",
+    "meleeBasicAttack": "Ataque básico cuerpo a cuerpo",
+    "squareRootOfPower": "raíz del poder",
+    "rhythm": "Ritmo",
+    "haste": "Celeridad",
+    "agi067": "AGI × 0,67",
+    "skillCooldowns": "Enfriamiento de las skills",
+    "singleTargetCast": "Casteo a un objetivo",
+    "base": "base",
+    "areaCast": "Casteo zonal",
+    "doubleCast": "Doble casteo",
+    "survival": "Supervivencia",
+    "maxHp": "Vida máxima",
+    "regeneration": "Regeneración",
+    "hpS": "HP/s",
+    "meatHeal": "Curación de la carne",
+    "flee": "Flee",
+    "cap50": "tope 50%",
+    "critical": "Crítico",
+    "label303PorLuk": "3% + 0,3% por LUK",
+    "thisBuildSpendsB0BStatusPointsItNeedsBBaseLv1": "Esta build gasta <b>{0}</b> puntos de estado: hace falta <b>Base Lv {1}</b>.",
+    "notEvenLevel99IsEnough": "(¡No llega ni a nivel 99!)",
+    "statusPoints": "Puntos de estado",
+    "youStartWithB0BPointsAtCharacterCreationAndEv": "Empiezas con <b>{0}</b> puntos al crear el personaje y cada Base Lv te da <b>floor(nivel / 5) + 3</b> más: <b>{1}</b> en total a nivel 99. Subir una stat cuesta más cuanto más alta está, como en RO:",
+    "raise": "Subida",
+    "cost": "Cuesta",
+    "totalSpent": "Total gastado",
+    "youCanResetYourStatsFromTheCharacterPanelAtAn": "Puedes reiniciar las stats desde el panel del personaje cuando quieras.",
+    "theDamageChain": "La cadena del daño",
+    "whereAtkAndMatkComeFrom": "De dónde sale el ATK y el MATK",
+    "whatEachSkillUsesIsDecidedByItsTagsNotYourJob": "Lo que usa cada skill lo deciden sus etiquetas, no tu job: un Acolyte con STR pega con la maza igual de bien que con magia si la skill es física. Las skills híbridas (Tiro arcano, Flecha ígnea) suman el ATK a distancia y el MATK.",
+    "past50EachStrIntOrDexPointAddsLessAtkMatkThan": "Pasado 50, cada punto de STR, INT o DEX suma menos ATK/MATK que el anterior (con 99 cuenta como unos 79), aunque nunca deja de sumar. El ATK y el MATK del equipo cuentan enteros.",
+    "powerAnAcceleratingCurve": "El poder: una curva que acelera",
+    "atkDoesNotAddFlatDamageItBecomesABPowerMultip": "El ATK no suma daño plano: se convierte en un <b>multiplicador de poder</b>. Los primeros puntos apenas se notan y los últimos muchísimo. El 2nd job usa la misma curva y rinde ×1,1 lo que daría el 1st job con las mismas stats; además, algunas skills del 1st job pegan menos con ciertos 2nd jobs.",
+    "power": "poder",
+    "with": "Con",
+    "labelskills1stJob": "Skills 1st job",
+    "labelskills2ndJob": "Skills 2nd job",
+    "labelbasico1stJob": "Básico 1st job",
+    "basic1st": "Básico 1st",
+    "theBasicAttack": "El ataque básico",
+    "theBasicAttackHitsVeryOftenSoItScalesWithTheB": "El básico pega muy a menudo, así que escala con la <b>raíz cuadrada</b> del poder para no eclipsar a las skills. El salto del 2nd job lo recibe entero, como las skills. Swordsman y Merchant (y sus 2nd jobs) hacen un <b>75% más</b> con el básico cuerpo a cuerpo con arma de una mano y un <b>125% más</b> con una a dos manos; el Thief, un <b>35%</b> y un <b>50% más</b>.",
+    "hitCalculator": "Calculadora de golpe",
+    "skill": "Skill",
+    "normalHit": "Golpe normal",
+    "baseX7b47361a": "Base",
+    "scalesWith": "escala con",
+    "usesTheStatsFromTheStatsCalculatorItIsAnEstim": "Usa las stats de la calculadora de la sección Estadísticas. Es una estimación: no cuenta marcas, buffs, talentos con efectos propios ni la vulnerabilidad del objetivo.",
+    "criticalAndDoubleCast": "Crítico y doble casteo",
+    "doubleCastMakesASkillOrAttackFireTwiceInARowW": "El doble casteo hace que una skill o un ataque salga dos veces seguidas sin gastar otro enfriamiento.",
+    "manyStatsDonTAddUpLinearlyTheFirstPointsAreWo": "Muchas estadísticas no suman en línea recta: los primeros puntos rinden mucho y los siguientes cada vez menos. Así ninguna build puede romper el juego apilando una sola cosa, y repartir suele salir a cuenta.",
+    "interactiveCurves": "Curvas interactivas",
+    "hasteXd0c047e5": "de Celeridad",
+    "cooldownAt": "enfriamiento al",
+    "equals": "equivale a",
+    "area": "área",
+    "reachAndSpeed": "alcance y velocidad",
+    "ofEveryHit": "de cada golpe",
+    "levels": "niveles",
+    "ofTheExp": "de la EXP",
+    "cooldownBase11Haste100": "enfriamiento = base × 1 / (1 + Celeridad / 100)",
+    "itComesFromAgi0PerPointEachSkillSCooldownUpgr": "Viene de la AGI ({0} por punto), de las mejoras de enfriamiento de cada skill (+6 por mejora común), de pociones, bendiciones, equipo y buffs. 100 puntos dejan el enfriamiento a la mitad; 300, a la cuarta parte. La rapidez de casteo funciona igual, después de que la DEX haya recortado el casteo (instantáneo con {1} DEX a un objetivo y {2} DEX en zonales).",
+    "reachAndSpeedAppliedBonus1Bonus2": "alcance y velocidad: aplicado = bonus / (1 + bonus / 2)",
+    "areaAddsUpAllItsSourcesGearChestsPassivesTale": "El área suma todas sus fuentes (equipo, cofres, pasivas, talentos, cartas de la skill y Deity) y pasa una sola vez por su curva: entera hasta +70% y, luego, cada punto rinde menos hasta acercarse a +200%. El alcance de los golpes cuerpo a cuerpo y la velocidad de movimiento rinden menos desde el primer punto, también con tope en +200%.",
+    "gearDefAndItsRefineWorksLikeRoHardDefItRemove": "La DEF del equipo (y su refine) funciona como la hard DEF de RO: quita un porcentaje de cada golpe y cada punto rinde algo menos que el anterior. Se multiplica con las demás reducciones, no se suma a su tope.",
+    "discoveryMakesHigherQualitiesWeighMoreSkillUp": "El descubrimiento hace que cada calidad pese más cuanto más alta es (mejoras de skill, objetos de cofre y botín). Rinde cada vez menos: d / (1 + d), y nunca llega a doblar el peso de cada escalón.",
+    "forEveryLevelYourBaseLvIsAboveTheMonsterItsEx": "Por cada nivel que tu Base Lv supere al del monstruo, su EXP (base y de job) se queda en el {0}, nunca por debajo del 1%. Los monstruos de más nivel dan su EXP entera. Por eso cada stage solo sirve para subir hasta poco más del nivel de sus monstruos.",
+    "caps": "Topes",
+    "stat": "Estadística",
+    "cap": "Tope",
+    "notes": "Notas",
+    "meleeBasicAttackXd6020f17": "ataque básico cuerpo a cuerpo",
+    "whatAddsAndWhatChains": "Lo que se suma y lo que se encadena",
+    "damageCritHpOrAreaBonusesFromDifferentSources": "Los bonus de daño, de crítico, de vida o de área de distintas fuentes se <b>suman</b> entre sí antes de aplicarse. La Celeridad y la rapidez de casteo también se suman, pero luego pasan por su curva. Las piezas de cofre de enfriamiento se encadenan: dos de −16% y −12% dejan el enfriamiento en el 74%, no en el 72%.",
+    "diminishingReturns": "Ganancia decreciente",
+    "whatTheRunAddsCountsInFullUpToAThresholdPastI": "Lo que suma la partida cuenta entero hasta un umbral; pasado él, cada punto rinde menos y el total se acerca al techo sin llegar nunca. Las cartas de cada skill cuentan juntas; cada carta de cofre y cada pasiva, por separado, con su propia curva; el equipo, los talentos y la Deity cuentan siempre enteros. El área va aparte: todo lo que da la partida (cofres, pasivas, cartas y Deity) pasa junto por una sola curva, y el equipo y los talentos se suman enteros encima.",
+    "source": "Fuente",
+    "fullUpTo": "Entera hasta",
+    "ceiling": "Techo",
+    "damageYouTake": "Daño que recibes",
+    "damageMax1HitArmor1Reduction1Def": "daño = máx(1, (golpe − armadura) × (1 − reducción) × (1 − DEF%))",
+    "firstBFleeBIsRolledIfYouDodgeTheHitDoesNothin": "Antes de nada se tira el <b>Flee</b>: si esquivas, el golpe no hace nada (verás «Miss»). Después la <b>armadura</b> resta un número fijo a cada golpe (muy fuerte contra monstruos débiles), la <b>reducción</b> quita un porcentaje (tope 60%) y la <b>DEF</b> del equipo otro porcentaje aparte.",
+    "perLandedHit": "Por golpe que entra",
+    "averageWithFlee": "Media contando el Flee",
+    "youAvoid": "Te quitas",
+    "ofTheDamage": "del daño",
+    "healing": "Curarse",
+    "how": "Cómo",
+    "label01HpSPorPuntoDeVitMasLaDeEquipoYCo": "0,1 HP/s por punto de VIT, más la de equipo y cofres (algunas solo quieto o solo moviéndote)",
+    "meat": "Carne",
+    "heals15OfMaxHpMin30DroppedBy15OfMonstersAlway": "Cura un 15% de la vida máxima (mínimo 30). La sueltan un 1,5% de los monstruos, las élites siempre y los jefes una doble. Si llevas 45 s sin carne y vas mal de vida, la siguiente muerte la suelta seguro.",
+    "levelUp": "Subir de nivel",
+    "eachRunLevelHeals30OfMaxHp": "Cada nivel de partida cura un 30% de la vida máxima.",
+    "lifesteal": "Robo de vida",
+    "healsPartOfTheDamageYouDealUpTo3OfYourHpPerSe": "Cura una parte del daño que haces, hasta un 3% de tu vida por segundo.",
+    "revive": "Revivir",
+    "someItemsAndTalentsBringYouBackAtFullHpOncePe": "Algunos objetos y talentos te levantan con toda la vida una vez por partida.",
+    "vitAlsoIncreasesHealingFromMeatBy2PerPoint": "La VIT también sube la curación de la carne un 2% por punto.",
+    "statusEffects": "Estados alterados",
+    "bossesTelegraph": "Los jefes avisan",
+    "miniBossAndMvpSkillsMarkTheRedAreaTheyWillHit": "Las skills de los minijefes y MVP marcan en el suelo la zona roja que van a golpear y la rellenan desde dentro: cuando se llena, golpea a quien siga dentro. Los monstruos a distancia hacen lo mismo con un círculo a tus pies, y las flechas se esquivan saliendo de su línea.",
+    "bossResistance": "Resistencia de los jefes",
+    "miniBossesAndMvpsResistPartOfTheDamageFromThe": "Los minijefes y MVP resisten parte del daño de estas skills, también el de sus talentos y su Deity. También resisten los ataques básicos de abajo; las demás skills y el resto de básicos les pegan entero.",
+    "basicAttacksDuring0": "ataque básico con {0}",
+    "wanderingShadow": "Sombra errante",
+    "label0SinDeityAlJefeAlQueApunta": "{0} sin Deity, al jefe al que apunta",
+    "shieldBash": "Embate de escudo",
+    "labelcapsulasDe0": "cápsulas de {0}",
+    "vending": "Venta ambulante",
+    "pronteraLibrarian": "Bibliotecario de Prontera",
+    "searchTheWiki": "Buscar en la wiki…",
+    "wiki": "Wiki",
+    "theGameLoop": "El ciclo del juego",
+    "everyRunLevel": "En cada nivel de partida",
+    "damage": "Daño",
+    "healOnLevelUp": "Curación al subir",
+    "cardsToChoose": "Cartas a elegir",
+    "theseBonusesMultiplyOnTopOfEverythingElseAtRu": "Estos bonus se multiplican sobre todo lo demás: a nivel 30 de partida pegas un 87% más que a nivel 1 con las mismas cartas.",
+    "controls": "Controles",
+    "action": "Acción",
+    "keyboardMouse": "Teclado y ratón",
+    "mobileGamepad": "Móvil / mando",
+    "move": "Moverse",
+    "wasd": "WASD",
+    "arrows": "flechas",
+    "click": "clic",
+    "touchJoystickLeftStick": "joystick táctil · stick izquierdo",
+    "damageMeter": "Medidor de daño",
+    "minimapButton": "botón del minimapa",
+    "pauseCloseWindows": "Pausa / cerrar ventanas",
+    "startB": "Start · B",
+    "pickACard": "Elegir carta",
+    "tapA": "toque · A",
+    "theControllerCanBeTurnedOffInOptionsControlsU": "El mando se puede apagar en Opciones › Controles › Usar mando (solo en ese navegador). Con un mando genérico, si L2 y R2 mueven además un eje, el juego lo nota al pulsarlos y los trata como LT/RT.",
+    "tipEveryRunStartsWithA30SecondSoftOpeningWith": "Consejo: al principio de cada partida hay un arranque suave de 30 segundos en el que salen menos monstruos y más despacio. Aprovéchalo para coger tu primera skill.",
+    "stats": "Estadísticas",
+    "refine": "Refinar",
+    "jeweler": "Joyero",
+    "expeditions": "Expediciones",
+    "theFiveQualities": "Las cinco calidades",
+    "chance": "Probabilidad",
+    "skillUpgrade": "Mejora de skill",
+    "weaponAtkMatk": "ATK/MATK del arma",
+    "whereTheyApply": "Dónde se usan",
+    "what": "Qué",
+    "whatQualityChanges": "Qué cambia la calidad",
+    "skillUpgrades": "Mejoras de skill",
+    "multipliesHowMuchTheUpgradeAddsLegendaryOnesA": "Multiplica lo que sube la mejora. Las legendarias son dos mejoras a la vez (una épica y otra rara). En lo que va por unidades (objetivos, proyectiles): +1, +2 en épica y +3 en legendaria, salvo los +proyectiles con tope, que siempre salen de uno en uno en carta blanca. La probabilidad de perforar va del 2% en común al 10% en legendaria.",
+    "chestItems": "Objetos de cofre",
+    "withinEachItemSRangeCommonGivesTheMinimumAndL": "Dentro del rango de cada objeto, común da el mínimo y legendario el máximo.",
+    "equipment": "Equipo",
+    "moreAffixesSeeGearAndSlightlyMoreAtkMatkOnWea": "Más affixes (ver Equipo) y algo más de ATK/MATK en las armas.",
+    "bossesNeverDropCommonPieces": "Los jefes nunca sueltan piezas comunes.",
+    "twoDifferentLevels": "Dos niveles distintos",
+    "baseLv": "Base Lv",
+    "upTo99GrantsStatusPointsForStrAgiVitIntDexAnd": "Hasta 99. Da puntos de estado para STR, AGI, VIT, INT, DEX y LUK. Su EXP crece de forma exponencial, como en RO.",
+    "jobLv": "Job Lv",
+    "upTo0EachLevelGrantsOneTalentPointItRisesMore": "Hasta {0}. Cada nivel da un punto de talento. Sube a más del doble de ritmo que la base.",
+    "runLevel": "Nivel de partida",
+    "startsAt1EveryRunAndIsLostAtTheEndGrantsSkill": "Empieza en 1 cada partida y se pierde al acabar. Da las cartas de skills y mejoras.",
+    "baseLvExp": "EXP de Base Lv",
+    "monstersBelowYourBaseLvGiveLessAndLessExpHalf": "Los monstruos que estén por debajo de tu Base Lv dan cada vez menos EXP (la mitad por cada nivel de diferencia): para subir hay que ir a stages más altos.",
+    "howFarJobLvRisesInEachStage": "Hasta dónde sube el Job Lv en cada stage",
+    "risesWellUntil": "Sube bien hasta",
+    "pastThatJobLvTheStageBarelyGivesJobExpMoveOnT": "Pasado ese Job Lv, el stage apenas da EXP de job: hay que pasar al siguiente. El último tramo hasta 50 pide repetir la Cueva de Payon.",
+    "talentTrees": "Árboles de talentos",
+    "eachJobHasThreePermanentTalentTreesEachRowNee": "Cada job tiene tres árboles de talentos permanentes. Cada fila pide <b>{0} puntos</b> gastados en ese árbol por cada fila anterior, y algunos talentos piden otro al máximo (la flecha del árbol). Los talentos mejoran skills concretas (más daño, más objetivos, conos, efectos nuevos) o tus estadísticas, y los de las últimas filas transforman cómo juega una skill.",
+    "asA2ndJobOnlyOneOfItsThreeBranchesCanReceiveP": "En 2nd job, de sus tres ramas solo se ponen puntos en una: tu especialización. Los puntos del 1st job se quedan con lo que gastaste al ascender. Se elige con el botón «Especializarse en…» de su rama y se puede reiniciar en el mismo panel por 200 Puntos Kafra.",
+    "browseEveryTalentTree": "Ver todos los árboles de talentos",
+    "youCanResetTalentsFromTheCharacterPanel": "Puedes reiniciar los talentos desde el panel del personaje.",
+    "sockets": "Los huecos",
+    "gearFromTier3StagesHasOneJewelSocketBesidesIt": "Las piezas de los stages de tier 3 tienen un hueco de gema, aparte de los de cartas; las Relic, dos. El equipo de tier 1 y 2 no tiene. En un arma a dos manos las gemas rinden ×{0}, porque no deja llevar escudo. Las gemas también suben el GS.",
+    "whereTheyComeFrom": "De dónde salen",
+    "everyBossAndMiniBossInATier3StageDropsAnEmera": "Cada jefe y minijefe de un stage de tier 3 suelta una esmeralda (verde) al morir, con su haz en el suelo; en modo fácil, el {0} de las veces. En grupo cae una para cada jugador, fuera del Need/Avidez; si no estabas al repartir, te llega por el Cartero. Su calidad sale como la del equipo, con el descubrimiento y la dificultad. Las demás gemas se craftean en el Joyero.",
+    "inThePronteraPlazaThreeTabsBreakEachJewelGive": "En la plaza de Prontera. Tiene tres pestañas. Romper: cada gema da gem dust según su calidad ({0}). Craftear: {1} de gem dust y {2} Puntos Kafra por una gema del color que elijas, con su stat o una skill de tu job; la calidad es fija ({3}). Engarzar: pones la gema en una pieza de tier 3.",
+    "jewelsBelongToTheAccountInTheirOwnBagAndCanTB": "Las gemas son de la cuenta, en su propio saco, y no se comercian. Una pieza con gema queda ligada para siempre, aunque se la quites. Quitar una gema la rompe sin dar gem dust. Si el refine rompe la pieza, sus gemas se pierden con ella. La misma skill en dos piezas suma.",
+    "requirements": "Requisitos",
+    "toEnterAStageYouNeedToHaveBeatenThePreviousMv": "Para entrar en un stage hace falta haber vencido al MVP del anterior <b>con ese personaje</b> y llegar a su gearscore mínimo con lo que llevas puesto. El Castillo de Prontera pide además Job Lv 50: es la historia del ascenso a 2nd job y se juega una sola vez.",
+    "runsAlwaysStartAtRunLevel1SoInHigherStagesMon": "Las partidas empiezan siempre a nivel 1 de partida, así que en los stages altos los monstruos salen rebajados al principio y alcanzan su fuerza completa en los primeros minutos. Los jefes salen siempre con toda su fuerza.",
+    "inNormalStagesAllOfTheirMonstersShowUpFromThe": "En los stages normales salen todos sus monstruos desde el primer minuto, mezclados, con la vida, el daño y la EXP que tocan a esa altura de la partida: no hace falta esperar al final para cazar a los últimos (ni sus cartas). Las historias y la Endless Tower van por oleadas.",
+    "story": "Historia",
+    "expanded": "Ampliado",
+    "comingSoon": "Próximamente",
+    "defeatMvp": "Vence a {mvp}",
+    "labelmvpDe0": "MVP de {0}",
+    "openFromTheStart": "Abierto desde el principio",
+    "npcs": "NPCs",
+    "yourCharacter": "Tu personaje",
+    "yourCharacterButtonOpensTheirPanelGearCardsSt": "El botón de tu personaje abre su panel: equipo, cartas, stats, talentos, pet y récords. Desde ahí también se reinician stats y talentos. El inventario, las cartas sueltas, los minerales y los Puntos Kafra son de la cuenta: los comparten todos tus personajes.",
+    "howToGetThem": "Cómo se consiguen",
+    "theirEggDropsFromTheirMonsterLikeCards0FromNo": "Su huevo cae de su monstruo, como las cartas: {0} en monstruos normales y {1} en los jefes y minijefes. Un pet que ya tienes no vuelve a soltar huevo. Los pets evolucionados no salen de huevo: se consiguen evolucionando el pet de antes.",
+    "intimacy": "Intimidad",
+    "from": "Desde",
+    "bonus": "Bonus",
+    "intimacyRisesByPlayingRunsWithThePetAbout3Lon": "La intimidad sube jugando partidas con el pet (unas 3 partidas largas hasta Leal). En Cordial, la Cuidadora vende su accesorio por {0} Puntos Kafra: el bonus sube ×{1}. Para evolucionar hace falta el pet en Leal y haber vencido {2} veces a su jefe (con cualquier personaje de la cuenta).",
+    "whenYouPlaySoloYourPetCommentsOnTheRunItGreet": "Jugando solo, tu pet comenta la partida: te saluda al empezar, se preocupa con la vida baja, te anima en las rachas y lo siente si caes (como mucho una frase cada medio minuto). En grupo no dice nada.",
+    "everyPetLoyalBonusNoAccessory": "Todos los pets (bonus en Leal, sin accesorio)",
+    "evolvesFrom0": "Evoluciona de {0}",
+    "egg": "Huevo",
+    "achievements": "Logros",
+    "achievementsAreAccountWideMilestonesStagesCle": "Los logros son hitos de toda la cuenta: stages superados, 2nd jobs, MVPs vencidos, monstruos cazados… Cada uno da Puntos de hazaña la primera vez, y el Cronista los cambia por rangos de las mejoras del roll de cartas: cada rango es un uso más por partida.",
+    "defeatingEachStageBoss200TimesAlsoGivesItsCos": "Matar 200 veces a cada jefe de los stages da además su cosmético, para todos tus personajes (pestaña Cosméticos).",
+    "category": "Categoría",
+    "points": "Puntos",
+    "storyMode": "Modo historia",
+    "someStagesHaveAStoryVersionWithDialogueAndCut": "Algunos stages tienen una versión con historia, con diálogos y cinemáticas. En ellas no hay dificultad ni botín: la recompensa se elige en cartas al terminar. La historia se juega antes que la versión normal del stage, que no se abre hasta vencer a su MVP en la historia.",
+    "sunkenShip": "Barco hundido",
+    "yourFirstOfficialMissionWithSiblingsLainAndHa": "Tu primera misión oficial junto a los hermanos Lain y Haru, a las órdenes de Selene.",
+    "pronteraCastle": "Castillo de Prontera",
+    "theRoyalWeddingTheOrcAssaultAndYour2ndJobAdva": "La boda real, el asalto orco y tu ascenso a 2nd job.",
+    "theTower": "La torre",
+    "labelsoloParaPersonajesCon2ndJobPisosDe": "Solo para personajes con 2nd job. Pisos de un minuto, cada vez más duros, con monstruos que no paran de salir: para superar cada uno hay que llegar a sus puntos mínimos y, si tiene jefes, matarlos antes de que acabe el tiempo; si no, se acaba la partida. Los pisos 10, 20, 30... duran dos minutos y solo sale el MVP del bloque, que llama a 30 monstruos cada 15 segundos: hay que matarlo a tiempo. Al empezar eliges la Deity de una de tus skills (sube un rango cada 10 pisos) y antes de cada piso eliges una de las cartas de mejora común que salen, una para el ataque básico y otra por cada skill que llevas (+3% de daño y +0,5% de vida, como al subir de nivel); tras los pisos 5 y 10 de cada bloque, las cartas son épicas. Superar el piso 50 desbloquea el tinte Blood Savage para todos tus personajes (se pone en el Estilista). Una partida se puede guardar y retomar una sola vez, desde el principio del piso en el que ibas. Las mejoras y skills de la torre se compran con sus propios puntos en el Guardián.",
+    "floors5560And65GiveTheBloodSavageHelmEyepatch": "Los pisos 55, 60 y 65 dan el yelmo, el parche y la bufanda Blood Savage (cosméticos, en la pestaña Cosméticos del personaje).",
+    "onFloorsThatCharacterHasAlreadyClearedYouCanS": "En los pisos que ese personaje ya tiene superados puedes acelerar la partida a x2 o x4 con el botón de velocidad del marcador (o la tecla V); mientras va acelerada, los gráficos bajan al mínimo. Al llegar a un piso que aún no has superado vuelve sola a la velocidad normal y a tus gráficos. Cuenta igual que a velocidad normal.",
+    "floorByFloorMode": "Modo por pisos",
+    "toClimbAtYourOwnPaceYouStartOnTheFloorWhereYo": "Para subir con calma: empiezas en el piso en el que te quedaste, con tu Deity y las cartas que ya llevabas (las de skills que ya no llevas no cuentan), y sigues piso a piso como en la otra partida. Antes de entrar puedes volver a elegirlo todo: la Deity y una carta por piso hasta ese, con su calidad. Si caes, no cumples un piso o sales, la próxima vez vuelves al piso en el que estabas, con las cartas hasta el último que superaste. No da puntuación, pero cada piso superado da sus puntos de la torre y cuenta para tu mejor piso: la velocidad x2/x4 de la partida por puntuación, los tintes y los cosméticos de la torre. «Empezar de nuevo» te devuelve al piso 1 sin cartas; el mejor piso, los puntos y lo desbloqueado se quedan.",
+    "close": "Cerrar",
+    "labellos2ndJobsEstanEnDesarrolloSusSkil": "Los 2nd jobs están en desarrollo: sus skills, talentos y valores pueden cambiar antes de publicarse.",
+    "inDevelopment": "En desarrollo",
+    "atBJobLv0BThePronteraCastleStoryOpensWhereYou": "Con <b>Job Lv {0}</b> se abre la historia del Castillo de Prontera, donde se asciende a 2nd job. Cada 1st job puede elegir entre dos. Bard y Dancer son el mismo job: Bard con personaje chico y Dancer con chica. El 2nd job conserva el árbol y las skills de su 1st job, suma sus propios árboles con {1} puntos más, tiene entre ×2 y ×3 la vida y un hueco de skill más, y su ATK/MATK rinde un poco más (×1,1).",
+    "scalesWithXdf6444fd": "Escala con",
+    "startingSkill": "Skill inicial",
+    "comesFrom": "Viene de",
+    "advancesTo": "Asciende a",
+    "mount": "Montura",
+    "pecoPeco": "Peco Peco",
+    "howTheyWork": "Cómo funcionan",
+    "whenYouReachLv20InAStageYouPickTheDeityOfOneO": "Al llegar a Nv 20 en un stage eliges la Deity de una de tus skills (todas las que llevas). Entra con rango 1 y sube un rango cada 10 niveles (Nv 30, 40, 50…), sin tope: los números de abajo crecen con él. Ya no sale en los cofres; su hueco es aparte del de los Artefactos. En la Endless Tower eliges una al empezar y sube un rango cada 10 pisos.",
+    "artifacts": "Artefactos",
+    "theyComeFromChestsInTheirOwnSlotTheyWorkForAn": "Salen en los cofres, en su propio hueco. Valen para cualquier job. Cada refinado suma otra tirada.",
+    "deity": "Deity",
+    "plusEvery0DeityThe1KeepsThoseSkills": "Además, todas las Deity del {0}: el {1} conserva sus skills.",
+    "theRhythm": "El ritmo",
+    "chests": "Cofres",
+    "openingAChestOffersThreeOptionsFromDifferentS": "Al abrir un cofre salen tres opciones de huecos distintos. Si el hueco está vacío puede salir cualquiera de sus objetos; si ya tiene uno, solo ese, para refinarlo (sin tope). Cada cofre cuesta más que el anterior:",
+    "cost3025N15NZenyNChestsAlreadyOpened": "coste = 30 + 25·n + 1,5·n² zeny (n = cofres ya abiertos)",
+    "elitesAlwaysDropAChestAndNormalMonstersVeryRa": "Las élites sueltan cofre siempre y los monstruos normales, muy de vez en cuando (0,25%).",
+    "ifYouHaveTheZenyToOpenItAChestThatEntersYourP": "Si llevas zeny para abrirlo, el cofre que entra en tu radio de recogida (el mismo de las gemas) vuela hacia ti y se abre al llegar. Sin zeny se queda donde está.",
+    "chestsDonTOfferWhatYouCanTUseReachOnlyShowsUp": "El cofre no ofrece lo que no te sirve: el alcance solo sale si tu ataque básico o alguna skill pega cuerpo a cuerpo, el daño en el tiempo solo cuando en la partida ya has envenenado, quemado o hecho sangrar a alguien, la rapidez de casteo solo si alguna skill que llevas castea, la STR solo con daño físico y la INT solo con magia o curas.",
+    "pickingCardsAndPieces": "Elegir cartas y piezas",
+    "the0And1ButtonsAreSeparateTheFirstPicksEachLe": "Los botones «{0}» y «{1}» van por separado: el primero elige al azar las cartas de cada nivel y el segundo las piezas de los cofres, sin enseñar el panel. Al elegir a mano una carta de nivel o una pieza del cofre, una burbuja sagrada te deja 0,5 s sin recibir daño; con «Auto» no sale.",
+    "meleeBuildsOnly": "Solo con golpes cuerpo a cuerpo",
+    "onlyAfterPoisoningBurningOrBleeding": "Solo si ya has envenenado, quemado o hecho sangrar",
+    "aDeityTransformsASkillYouCarryThisRunItChange": "La Deity transforma una skill que llevas en la partida: cambia cómo funciona. No sale en los cofres: al llegar a Nv 20 eliges una entre todas tus skills y sube un rango cada 10 niveles, sin tope. Va en su propio hueco; con «Auto skills» o «Auto cofres» se pone sola en la skill con más mejoras.",
+    "rollPerksChronicler": "Mejoras del roll (Cronista)",
+    "upTo01PerRun": "Hasta {0} {1} por partida.",
+    "onceBoughtItCanBeTurnedOffAtTheChronicler": "Una vez comprada, se puede desactivar en el Cronista.",
+    "difficulty": "Dificultad",
+    "beforeLeavingYouCanRaiseTheDifficultyEachSlid": "Antes de salir puedes subir la dificultad. Cada control endurece un aspecto de los monstruos y se lleva una parte igual del premio: con todo al máximo, el botín se dobla. Jugando solo, los controles llegan más lejos y el botín sube hasta ×2,5.",
+    "control": "Control",
+    "extraLootAtMax": "Botín extra al máximo",
+    "savedUpLevelUps": "Subidas acumuladas",
+    "beforeHeadingOutYouAlsoChooseHowYouLevelUpRig": "Antes de salir eliges también cómo subes de nivel. «Al momento»: la partida se para en cada nivel y cada cofre. «Acumular»: los niveles y los cofres se guardan sin parar la partida y el botón «Subidas» (tecla B) dice cuántos llevas; al pulsarlo eliges todos seguidos, primero los cofres y luego los niveles, y no se cierra hasta el último. Los cofres se pagan al cogerlos (con su posibilidad de salir gratis) y sus cartas salen al abrirlos; la cura de cada nivel llega al subir. Si caes con subidas guardadas, se pierden. En las historias y en la Endless Tower se sube nivel a nivel.",
+    "equipmentSlots": "Huecos de equipo",
+    "tiersAndBasePower": "Tiers y poder base",
+    "aPieceSPowerDoesnTDependOnItsRoNameButOnTheBT": "El poder de una pieza no depende de su nombre de RO, sino del <b>tier</b> del stage donde cayó. Un arma de tier 1 tiene entre {0} y {1} de ATK (o MATK, si es vara o libro), y cada tier sube un 10%. Dentro de eso, el tipo de arma la coloca como en RO: dagas, nudillos y látigos abajo; espadas y mazas en medio; hachas y lanzas algo más; las de dos manos arriba. La DEF de las armaduras y el valor de los affixes se multiplican por el tier (tier 2 = ×2).",
+    "affixesByQuality": "Affixes según la calidad",
+    "quality": "Calidad",
+    "affixes": "Affixes",
+    "thePieceIsNamedAfterItsHighestPrimaryStatKnif": "La pieza toma el nombre de su stat principal más alta: «Knife of Strength».",
+    "gearThatDropsDuringARunIsBUnidentifiedBYouSee": "Las piezas que caen en una partida salen <b>sin identificar</b>: ves su calidad, pero sus affixes se revelan al terminar.",
+    "refineHollgrehennTheBlacksmith": "Refine (Herrero Hollgrehenn)",
+    "level": "Nivel",
+    "ore": "Mineral",
+    "success": "Éxito",
+    "totalPower": "Poder total",
+    "ifARefineFailsThePieceBreaksAndIsLostWithItsC": "Si un refine falla, la pieza se rompe y se pierde con sus cartas. Hasta +4 es seguro. Los minerales se compran al Vendedor de minerales con Puntos Kafra. Accesorios, cabeza media o baja y el equipo inicial no se refinan. Al venderla, cada nivel de refine suma la mitad de lo que costó su mineral.",
+    "cards": "Cartas",
+    "everyMonsterCanDropItsRoCardVeryRareMoreLikel": "Cada monstruo puede soltar su carta de RO (muy rara; más probable en los jefes). Se encajan en los huecos de las piezas desde el panel del personaje y dan sus bonus mientras lleves la pieza puesta.",
+    "gearscore": "Gearscore",
+    "aNumberToCompareAtAGlanceWhatAPieceOrCardIsWo": "Un número para comparar de un vistazo lo que vale una pieza o una carta <b>para tu job</b>: +STR vale mucho para un Swordsman y poco para un Mage. Cada pieza suma además por su tier y su calidad. Un arma a dos manos cuenta ×1,6 (con sus cartas), porque no deja llevar escudo. Los stages piden un gearscore mínimo con lo que llevas puesto (tu pet también cuenta).",
+    "kafraPoints": "Puntos Kafra",
+    "theAccountCurrencyEarnThemBySellingGearAndCar": "La moneda de la cuenta. Se consiguen vendiendo equipo y cartas al Vendedor de minerales y sirven para comprar minerales, accesorios de pet y más. Los que ganas desde que llegó el comercio equitativo son comerciables: se pueden dar en un comercio, también los que recibes. Los de antes no, y se gastan primero.",
+    "autoSkills": "Auto skills",
+    "autoChests": "Auto cofres",
+    "uso": "uso",
+    "usos": "usos",
+    "eachPieceS": "La ★ de cada pieza",
+    "manyPiecesCarrySomethingOfTheirOwnTakenFromWh": "Muchas piezas traen algo propio, sacado de lo que dan en RO: la <b>★</b> de la ficha. Sale en todas las calidades, aparte de los affixes, y su valor se multiplica por el tier del stage donde cae (tier 2 = ×2) y por el refine. 👑 = minijefe o MVP: sueltan su equipo mucho más a menudo que los monstruos normales.",
+    "lanternFestivalGearDroppedByItsMonstersManySh": "🏮 = equipo del Festival de los Faroles: lo sueltan sus monstruos. Muchas son homónimas de piezas normales con otro ★.",
+    "festival": "Festival",
+    "noOnlyItsTierAndAffixes": "Sin ★: solo su tier y sus affixes",
+    "eachCardOnlyFitsOneKindOfPieceHeadgearCardsFi": "Cada carta solo se encaja en un tipo de pieza (las de casco valen para las tres partes de la cabeza). Cada monstruo suelta la suya, muy de vez en cuando; los jefes (👑) bastante más. Su bonus crece con el tier de la carta (el del stage más bajo donde cae su monstruo) y con la clase del monstruo: las de minijefe dan un 25% más y las de MVP un 50% más; si una carta da dos cosas, cada una se queda en el 60%. El refine de la pieza no lo cambia.",
+    "inTheLanternFestivalRegularMonstersDropTheirC": "En el Festival de los Faroles, las de los monstruos normales caen de ellos; las de los jefes no: salen, muy pocas veces, de sus bolas en la máquina de la plaza.",
+    "stageReward": "Recompensa del stage",
+    "eachRunYouStartWithJustYourWeaponSBasicAttack": "Cada partida empiezas solo con el ataque básico de tu arma. Al subir de nivel salen skills de tu job hasta llenar <b>{0} huecos</b> ({1} en 2nd job); a partir de ahí, las cartas mejoran las que tienes. Las skills no tienen nivel máximo: cada carta de mejora que coges sube un aspecto de la skill (daño, enfriamiento, área…) según la calidad de la carta, y como el daño no tiene tope, siempre hay algo que mejorar. La skill emblemática de tu job sale en la primera elección.",
+    "skillsFireOnTheirOwnWhenOffCooldownAndATarget": "Las skills se lanzan solas cuando se enfrían y tienen un objetivo. Las que tienen casteo marcan a su objetivo (o un círculo en el suelo si son zonales) mientras cargan. Las élites y los jefes tienen prioridad: las skills van a por ellos primero si están a su alcance.",
+    "upgradesBySkillType": "Mejoras según el tipo de skill",
+    "type": "Tipo",
+    "whatCanImprove": "Qué puede mejorar",
+    "manySkillsAlsoImproveTheirOwnEffectsFrostDive": "Además, muchas skills mejoran sus efectos propios: la congelación de Ola de escarcha, el daño del veneno de Envenenar, la fuerza de un buff…",
+    "bProjectilesBRangedBasicAttacksBowRodInstrume": "<b>Proyectiles:</b> el ataque básico a distancia (arco, vara, instrumento…) y Flecha repulsora tienen como mucho <b>+{0} proyectiles por cartas</b>, que salen de uno en uno y siempre en carta blanca. El ataque infusionado del Mage no tiene cartas de +proyectil. Los +objetivos de las cartas también tienen tope: <b>+{1}</b>. Los Deity, los talentos y el equipo van aparte y siempre suman por encima.<br><b>Perforación:</b> es una probabilidad. Cada carta da del 2% (común) al 10% (legendaria) y el Archer con arco tiene un 20% de base. Cada enemigo atravesado es otra tirada, así que un disparo puede atravesar a varios seguidos. Sumándolo todo, la probabilidad tiene un tope del 75%. Las skills que ya atraviesan a todos no cambian.",
+    "everySkill": "Todas las skills",
+    "label0ConservaTodasLasSkillsDe1YAprende": "{0} conserva todas las skills de {1} y aprende estas en sus árboles de talentos. Los 2nd jobs aún están en desarrollo: sus skills pueden cambiar.",
+    "thisJobHasNoSkillsOfItsOwnYet": "Este job aún no tiene skills propias.",
+    "targets": "Objetivos",
+    "instantCast": "Casteo instantáneo",
+    "cast": "Casteo",
+    "everyEnemyInItsAreaNoCap": "todos los enemigos de su área, sin tope",
+    "passesThroughEveryEnemyInItsPathNoCap": "atraviesa a todos los que encuentra a su paso, sin tope",
+    "b0BWhenLearnedCardsAddUpTo1TalentsAddOnTop": "<b>{0}</b> al aprenderla; las cartas suman hasta +{1} y los talentos, aparte",
+    "b0BWhenLearnedTalentsAddMoreCardsDonT": "<b>{0}</b> al aprenderla; los talentos suman más (las cartas no)",
+    "b0BCardsDonTAddMore": "<b>{0}</b> (las cartas no suman más)",
+    "theLoopOfARun": "El ciclo de una partida",
+    "welcomeToTheLibrary": "Bienvenido a la Biblioteca",
+    "everythingYouNeedToSurviveTheHorde": "Todo lo que necesitas saber para sobrevivir a la horda",
+    "strAgiVitIntDexLuk": "STR · AGI · VIT · INT · DEX · LUK",
+    "roStats": "Estadísticas de RO",
+    "spentOutsideRunsTheyApplyToEveryRun": "Se reparten fuera de partida y cuentan en todas",
+    "character": "Personaje",
+    "howEveryHitIsComputed": "Cómo se calcula cada golpe",
+    "atkMatkAndPower": "ATK, MATK y poder",
+    "oneNumberScalesEverySkill": "El mismo número decide el daño de cada skill",
+    "combat": "Combate",
+    "capsAndCurvesOfEveryBonus": "Topes y curvas de cada bonus",
+    "diminishingReturnsX948d52c2": "Valores decrecientes",
+    "stackingASingleBonusGetsLessAndLessEffective": "Apilar un solo bonus rinde cada vez menos",
+    "mechanics": "Mecánicas",
+    "damageTakenHealingStatuses": "Daño recibido, curación, estados",
+    "holdingTheHorde": "Aguantar la horda",
+    "howIncomingDamageIsReduced": "Cómo se reduce el daño que recibes",
+    "typesUpgradesAndEverySkill": "Tipos, mejoras y todas las skills",
+    "skills": "Skills",
+    "earnedAndUpgradedByLevelingUpDuringTheRun": "Se consiguen y se mejoran subiendo de nivel en la partida",
+    "fromCommonToLegendary": "De común a legendario",
+    "qualities": "Calidades",
+    "theSameFiveColoursForEverythingYouFind": "Los mismos cinco colores para todo lo que sale",
+    "loot": "Botín",
+    "elitesHordesChestsAndDifficulty": "Élites, hordas, cofres y dificultad",
+    "insideARun": "Dentro de la partida",
+    "whatHappensDuringEachStageSMinutes": "Lo que pasa durante los minutos de cada stage",
+    "run": "Partida",
+    "whatEachSkillSDeityDoes": "Lo que hace la Deity de cada skill",
+    "pickedAtLv20ItTransformsASkill": "Se elige a Nv 20: transforma una skill",
+    "label0Jobs1stY2ndJob": "{0} jobs: 1st y 2nd job",
+    "jobs": "Jobs",
+    "from1stJobTo2ndJobAtPronteraCastle": "Del 1st job al 2nd job en el Castillo de Prontera",
+    "baseLvJobLvAndTrees": "Base Lv, Job Lv y árboles",
+    "growingYourCharacter": "Crecer con el personaje",
+    "whatStaysBetweenRuns": "Lo que se queda entre partidas",
+    "progress": "Progreso",
+    "tiersAffixesCardsSmith": "Tiers, affixes, cartas, herrero",
+    "whatBossesDropAndWhatTheSmithDoes": "Lo que sueltan los jefes y lo que hace el herrero",
+    "itsAndWhereItDrops": "Su ★ y dónde cae",
+    "gearBySlot": "Equipo por pieza",
+    "everythingThatDropsInTheStages": "Todo lo que cae en los stages",
+    "theirBonusesAndWhoDropsThem": "Sus bonus y quién las suelta",
+    "cardsBySlot": "Cartas por pieza",
+    "everyCardThatDropsInTheStages": "Todas las que caen en los stages",
+    "theJewelerAndTier3Sockets": "El Joyero y los huecos del tier 3",
+    "jewels": "Gemas",
+    "oneMoreSocketOnTier3Gear": "Un hueco más en el equipo de tier 3",
+    "mapsBossesAndRequirements": "Los mapas, sus jefes y requisitos",
+    "stages": "Stages",
+    "eachOneOpensByBeatingThePreviousMvp": "Cada uno se abre al vencer al MVP del anterior",
+    "world": "Mundo",
+    "whoIsWho": "Quién es quién",
+    "theFountainPlaza": "La plaza de la fuente",
+    "whereEveryJourneyBeginsAndEnds": "Tu punto de partida y de vuelta",
+    "label0CompanerosConBonus": "{0} compañeros con bonus",
+    "pets": "Pets",
+    "theyFollowYouInRunsAndGrantTheirBonus": "Te siguen en partida y te dan su bonus",
+    "companions": "Compañeros",
+    "chroniclerAndStoryMode": "Cronista y modo historia",
+    "deedsAndStories": "Hazañas e historias",
+    "whatCountsForTheWholeAccount": "Lo que cuenta para toda la cuenta",
+    "account": "Cuenta",
+    "endlessWaves": "Oleadas sin fin",
+    "endlessTower": "Endless Tower",
+    "keepKilling": "Mata sin parar",
+    "endgame": "Endgame",
+    "howToPlay": "Cómo se juega",
+    "damageAtkMatk": "Daño: ATK y MATK",
+    "defenseStatuses": "Defensa y estados",
+    "theRun": "La partida",
+    "deityByJob": "Deity por job",
+    "levelsTalents": "Niveles y talentos",
+    "gearRefine": "Equipo y refine",
+    "pronteraPlaza": "La plaza de Prontera",
+    "achievementsStory": "Logros e historia",
+    "atkMatk": "ATK / MATK",
+    "hastePoints": "puntos de Celeridad",
+    "remainingCooldown": "Enfriamiento que queda",
+    "summedBonus": "bonus sumado",
+    "areaX7c6cbc58": "Área",
+    "reachAndSpeedXb0d180d5": "Alcance y velocidad",
+    "withoutCurve": "Sin curva",
+    "gearDef": "DEF del equipo",
+    "damageRemoved": "Daño que quita",
+    "discovery": "descubrimiento",
+    "levelsAbove": "niveles de más",
+    "expGranted": "EXP que da",
+    "gearAtk": "ATK del equipo",
+    "gearMatk": "MATK del equipo",
+    "baseCrit": "Crítico base",
+    "perLukPoint": "Por punto de LUK",
+    "baseCritDamage": "Daño crítico base",
+    "doubleCastPerDex": "Doble casteo por DEX",
+    "doubleCastPerLuk": "Doble casteo por LUK",
+    "matk": "MATK",
+    "hybrid": "híbrida",
+    "neutral": "Neutro",
+    "damageUpgrades": "Mejoras de daño (+%)",
+    "damageBonus": "Bonus de daño (+%)",
+    "areaReachSpeed": "Área · alcance · velocidad",
+    "bonusX00699fcd": "Bonus (+%)",
+    "def": "DEF",
+    "discoveryX8eab0d9f": "Descubrimiento",
+    "discoveryX56de3366": "Descubrimiento (+%)",
+    "exp": "EXP",
+    "levelsAboveTheMonster": "Niveles por encima del monstruo",
+    "damageReduction": "Reducción de daño",
+    "label75ContandoBuffsTemporales": "75% contando buffs temporales",
+    "agi02AndLuk01PerPoint": "AGI 0,2% y LUK 0,1% por punto",
+    "label3DeLaVidaS": "3% de la vida/s",
+    "anythingAboveHealsNothing": "lo que pase no cura",
+    "chestDiscount": "Descuento de cofres",
+    "fromTheRunFullUpTo0ThenACurveGearAndTalentsAd": "lo de la partida: entera hasta +{0}%, luego curva; el equipo y los talentos, enteros encima",
+    "fromTheRunSoftCurveGearAndTalentsAddInFullOnT": "lo de la partida, curva suave; el equipo y los talentos, enteros encima",
+    "projectilesFromCards": "+Proyectiles por cartas",
+    "rangedBasicAttacksAndArrowRepelDeityTalentsAn": "ataque básico a distancia y Flecha repulsora; Deity, talentos y equipo aparte",
+    "pulsesFromCards": "+Pulsos por cartas",
+    "skillsWithPulsesOrVolleysArrowShowerArrowRain": "skills con pulsos o andanadas (Lluvia de flechas, Aguacero de flechas, Lluvia de zeny…); talentos, Deity y mejoras de la Endless Tower aparte",
+    "targetsFromCards": "+Objetivos por cartas",
+    "allSkillsTalentsDeityAndEndlessTowerUpgradesA": "todas las skills; talentos, Deity y mejoras de la Endless Tower aparte",
+    "pierce": "Perforación",
+    "label758EnemigosMas": "75% (8 enemigos más)",
+    "aChancePerEnemy210PerCard10FromDeity20ForArch": "es una probabilidad por enemigo: 2–10% por carta, 10% el Deity, 20% el Archer con arco",
+    "cooldown": "Enfriamiento",
+    "never0": "nunca 0",
+    "eachPointIsWorthLess": "cada punto rinde menos",
+    "eachSkillSLevelUpCards": "Cartas de nivel de cada skill",
+    "poisonDamage": "Daño del veneno",
+    "chestsAndPassives": "Cofres y pasivas",
+    "criticalDamage": "Daño crítico",
+    "everythingFromTheRunTogether": "Todo lo de la partida junto",
+    "monsterHit": "Golpe del monstruo",
+    "armor": "Armadura",
+    "reduction": "Reducción (%)",
+    "fleeX8a173ff9": "Flee (%)",
+    "swordsmanAndArcherLineBasicAttacks": "ataque básico de las líneas del Swordsman y del Archer",
+    "allPoisonFromAnySkill": "todo el veneno, de cualquier skill",
+    "extraArrowsOfBowBasicAttacksAllButTheFirstPer": "flechas de más del ataque básico con arco (todas menos la primera de cada objetivo)",
+    "str": "STR",
+    "strength3AtkPerPointOnMeleeJobs1AtkOnRangedJo": "Fuerza: +3 ATK por punto en jobs cuerpo a cuerpo, +1 ATK en jobs a distancia.",
+    "agi": "AGI",
+    "agility067HastePerPoint40LowerCooldownOnAllSk": "Agilidad: +0,67 de Celeridad por punto (con 99, un 40% menos de enfriamiento en todas las skills), y +0,2% de Flee por punto (cuenta también la AGI del equipo).",
+    "vit": "VIT",
+    "vitality2MaxHp01HpSRegenerationAnd2PotionHeal": "Vitalidad: +2% de HP máximo, +0,1 HP/s de regeneración y +2% de curación de pociones por punto.",
+    "int": "INT",
+    "intelligence3MatkPerPointDamageAndHealingOfMa": "Inteligencia: +3 MATK por punto (daño y curación de los jobs mágicos). Cada punto repartido da +2 % al veneno de las skills físicas.",
+    "dex": "DEX",
+    "dexterityShorterCastsInstantAt100DexForSingle": "Destreza: casteos más cortos (instantáneos a 100 DEX a un objetivo, 150 DEX zonales). +0,1% de doble casteo por punto; en jobs a distancia, además +3 ATK por punto.",
+    "luk": "LUK",
+    "luck03Crit01FleeAnd005DoubleCastPerPoint": "Suerte: +0,3% de crítico, +0,1% de Flee y +0,05% de doble casteo por punto.",
+    "baseDamage": "Daño base",
+    "theSkillSOwnValueItNeverChangesDuringTheRun": "el propio de la skill: no cambia en toda la partida",
+    "label1Mejoras": "× (1 + mejoras)",
+    "damageUpgradesFromCardsAndTheSkillSTalentsAdd": "mejoras de daño de las cartas y talentos de la skill (se suman)",
+    "powerX1267a4b1": "× Poder",
+    "meleeAtkRangedAtkOrMatkDependingOnTheSkill": "ATK cuerpo a cuerpo, ATK a distancia o MATK, según la skill",
+    "damageX6423c5f7": "× Daño",
+    "damageBonusesFromGearChestsAndTalentsRunLevel": "bonus de daño del equipo, cofres y talentos, × nivel de partida, × buffs",
+    "label90110": "× 90–110%",
+    "randomVarianceOfEveryHit": "variación aleatoria de cada golpe",
+    "criticalXec4bce5a": "× Crítico",
+    "siEsCritico16DeBaseMasElDanoCriticoQueSumes": "si es crítico: ×1,6 de base, más el daño crítico que sumes",
+    "target": "× Objetivo",
+    "bossesElitesUndeadMarkedPoisonedPetrifiedTarg": "jefes, élites, no-muertos, marcados, envenenados, petrificados…",
+    "element": "× Elemento",
+    "label15SiElElementoDeLaSkillLeGanaAlDel": "×1,5 si el elemento de la skill le gana al del monstruo y ×0,75 si es el mismo (agua, fuego, tierra, viento o sagrado). Agua > Fuego > Tierra > Viento > Agua; Sagrado > Sombra y No muerto; Fantasma > Fantasma; lo neutro, siempre ×1. El número sale naranja si es eficaz y gris si lo resiste",
+    "melee": "Cuerpo a cuerpo",
+    "gearAtk3Str": "ATK equipo + 3 × STR",
+    "bashMammoniteEnvenomWeaponStrikes": "Golpe fuerte, Mammonita, Envenenar, golpes con arma…",
+    "ranged": "A distancia",
+    "gearAtkStr3Dex": "ATK equipo + STR + 3 × DEX",
+    "doubleStrafeArrowsShurikenBullets": "Doble ráfaga, flechas, shurikens, balas…",
+    "magic": "Mágico",
+    "gearMatk3Int": "MATK equipo + 3 × INT",
+    "boltsSoulStrikeHealHolyLight": "Bolts, Golpe de alma, Curación, Luz sagrada…",
+    "stun": "Aturdir",
+    "theMonsterStandsStillWithoutAttackingBossesCa": "El monstruo se queda quieto sin atacar. Los jefes no se aturden.",
+    "freeze": "Congelar",
+    "frozenSolidInPlaceBossesCanTBeFrozenSomeSkill": "Lo deja helado sin moverse. Los jefes no se congelan. Algunas skills pegan más a los congelados.",
+    "slow": "Ralentizar",
+    "movesSlowerWorksOnBossesToo": "Anda más despacio. Funciona también con los jefes.",
+    "blind": "Cegar",
+    "getsDisorientedAndCanTChaseYouProperly": "Se desorienta y deja de perseguirte bien.",
+    "poison": "Veneno",
+    "damageOverTimePoisonsFromDifferentSkillsDonTS": "Daño en el tiempo. Los venenos de skills distintas no se suman: solo hace daño el más fuerte, salvo con talentos que digan lo contrario. El de las skills físicas sale de su daño y su ATK, y cada punto de INT repartido le suma un 2 % (la INT del equipo no cuenta): repartir STR e INT rinde más que ir solo a STR.",
+    "burn": "Quemadura",
+    "fireDamageOver10S": "Daño de fuego en el tiempo durante 10 s.",
+    "bleed": "Sangrado",
+    "spreadsPartOfTheHitSDamageOver3S": "Reparte parte del daño del golpe en 3 s.",
+    "petrify": "Petrificar",
+    "turnsItToStoneWithTalentsPetrifiedTargetsTake": "Lo convierte en piedra; con talentos, los petrificados reciben más daño.",
+    "knockback": "Empujar",
+    "pushesItAwayBossesCanTBePushed": "Lo aparta de ti. Los jefes no se empujan.",
+    "label0Str": "+{0} STR",
+    "label0Agi": "+{0} AGI",
+    "label0Vit": "+{0} VIT",
+    "label0Int": "+{0} INT",
+    "label0Dex": "+{0} DEX",
+    "label0Luk": "+{0} LUK",
+    "label0DeCritico": "+{0}% de crítico",
+    "label0DeDano": "+{0}% de daño",
+    "label0HpMaximo": "+{0} HP máximo",
+    "label0DeCeleridad": "+{0} de Celeridad",
+    "label0HpS": "+{0} HP/s",
+    "label0DeFlee": "+{0}% de Flee",
+    "label0DeDanoRecibido": "-{0}% de daño recibido",
+    "label0DeRapidezDeCasteo": "+{0} de rapidez de casteo",
+    "label0DeHpMaximo": "+{0}% de HP máximo",
+    "label0CuracionDeLaCarne": "+{0}% curación de la carne",
+    "label0DeArmadura": "+{0} de armadura",
+    "label0HpSAlMoverte": "+{0} HP/s al moverte",
+    "label0DeVelocidadDeMovimiento": "+{0}% de velocidad de movimiento",
+    "thePlaza": "La plaza",
+    "pronteraIsYourBaseTalkToTheNpcsSpendStatsAndT": "Prontera es tu base. Aquí hablas con los NPCs, repartes stats y talentos, equipas lo que has conseguido.",
+    "theExpedition": "La expedición",
+    "theExpeditionCaptainSendsYouToAStageEveryRunS": "El Capitán de expediciones te lleva a un stage. Cada partida empieza a nivel 1 de partida, sin skills salvo el ataque básico.",
+    "survive": "Sobrevivir",
+    "youOnlyMoveYourBasicAttackAndSkillsFireOnThei": "Solo te mueves: el ataque básico y las skills se lanzan solos en cuanto están listos y tienen a alguien a su alcance.",
+    "monstersDropExpGemsEveryRunLevelYouPickOneOf3": "Los monstruos sueltan gemas de EXP. Cada nivel de partida eliges una de 3 cartas: una skill nueva (hasta {0} huecos en 1st job, {1} en 2nd job) o una mejora de las que ya tienes.",
+    "elitesDropChestsOpeningThemCostsZenyAndGrants": "Las élites sueltan cofres. Abrirlos cuesta zeny y te dan piezas de partida (pociones, elixires, bendiciones, platos y Artefactos).",
+    "bossesAndMvp": "Jefes y MVP",
+    "miniBossesArriveOnScheduleAndTheMvpAtTheEndBe": "Los minijefes salen a su minuto y el MVP al final. Vencer al MVP abre el siguiente stage para ese personaje.",
+    "whenTheRunEndsYouKeepCharacterExpBaseLvAndJob": "Al acabar te llevas EXP de personaje (Base Lv y Job Lv), el equipo y las cartas que hayas cogido. Eso es lo que te hace más fuerte para el siguiente intento.",
+    "expToNextLevelLogScale": "EXP para el siguiente nivel (escala log)",
+    "emerald": "Esmeralda",
+    "ruby": "Rubí",
+    "citrine": "Citrino",
+    "topaz": "Topacio",
+    "aquamarine": "Aguamarina",
+    "anyPieceStrAgiVitIntDexOrLuk": "Cualquier pieza: STR, AGI, VIT, INT, DEX o LUK.",
+    "weaponAndShieldDamageOfOneSkillOfYourJobOrOfT": "Arma y escudo: daño de una skill de tu job o del ataque básico (este vale para cualquier job).",
+    "accessoryOneUtilityForASkillOfYourJobChosenAm": "Accesorio: una utilidad de una skill de tu job, a elegir entre las que le sirven (celeridad, área, alcance o perforación).",
+    "headgearAllThreePartsCritHasteAreaOrCritDamag": "Casco (las tres partes): crítico, celeridad, área o daño crítico.",
+    "armourGarmentAndShoesMaxHpRegenerationOrDamag": "Armadura, capa y zapatos: HP máximo, regeneración o reducción de daño.",
+    "expeditionCaptain": "Capitán de expediciones",
+    "pickAStageAndDifficultyAndHeadOutAMarksANewly": "Elige stage, dificultad y sal de expedición. Una «!» avisa de un stage recién abierto.",
+    "oreMerchant": "Vendedor de minerales",
+    "buysYourGearAndCardsForKafraPointsAndSellsRef": "Compra tu equipo y cartas a cambio de Puntos Kafra y vende los minerales de refine.",
+    "weaponDealer": "Armero",
+    "sellsTheStartingWeaponsFor60KafraPointsTheOne": "Vende las armas de inicio por 60 Puntos Kafra: las que puede llevar tu personaje, y quedan suyas.",
+    "hollgrehennTheBlacksmith": "Herrero Hollgrehenn",
+    "refinesGearUpTo10WithOresCarefulFrom5ItCanBre": "Refina el equipo hasta +10 con minerales. Cuidado: a partir de +5 puede romperse.",
+    "chroniclerOfDeeds": "Cronista de hazañas",
+    "recordsAccountAchievementsAndWithTheirPointsS": "Apunta los logros de la cuenta y, con sus puntos, vende mejoras del roll de cartas (Reroll, Banish, Focus…).",
+    "petKeeper": "Cuidadora de pets",
+    "sellsYourPetsAccessoriesAndEvolvesThem": "Vende los accesorios de tus pets y los hace evolucionar.",
+    "presetKafra": "Kafra de presets",
+    "saves3PresetsPerCharacterWithTheirStatsTalent": "Guarda en 3 presets por personaje sus stats, talentos, equipo con sus cartas, cosméticos, tinte y pet, y te los vuelve a poner con un clic.",
+    "stylist": "Estilista",
+    "changesHairstyleHairColourAndClothingDyeForFr": "Cambia peinado, color de pelo y tinte de ropa gratis.",
+    "librarian": "Bibliotecario",
+    "meThisWiki": "Yo mismo: esta wiki.",
+    "festivalHost": "Anfitriona del Festival",
+    "takesYouToTheLanternFestivalTheSeasonalStageI": "Te lleva al Festival de los Faroles, el stage de temporada: sus monstruos sueltan su equipo y sus cartas y cada jefe, además, una bola del gacha (cosméticos y cartas de jefe). Desde su panel también abres las bolas y ves tu colección.",
+    "breaksJewelsIntoGemDustCraftsNewOnesAndSocket": "Rompe gemas por gem dust, craftea gemas nuevas y las engarza en el equipo de tier 3. Más en la sección Gemas.",
+    "towerGuardian": "Guardián de la Torre",
+    "theEndlessTowerGateEndlessWaves": "La puerta de la Endless Tower: oleadas sin fin.",
+    "forFemaleCharactersWhipDancesThatEmpowerYouAn": "Con personaje chica. Danzas con látigo que te refuerzan y desconciertan a la horda. Comparte skills y árboles con el Bard.",
+    "forMaleCharactersSongsPlayedOnAnInstrumentTha": "Con personaje chico. Canciones con instrumento que te refuerzan y desconciertan a la horda. Comparte skills y árboles con la Dancer.",
+    "rank": "Rango",
+    "label1stJobs": "1st jobs",
+    "label2ndJobs": "2nd jobs",
+    "hp": "Vida",
+    "speed": "Velocidad",
+    "gearDropsFromMonstersEachOneSRoDropsAndBelong": "El equipo cae de los monstruos (los drops de RO de cada uno) y es de la cuenta: lo comparten todos tus personajes. Al morir no se pierde nada de lo que ya llevabas. {0} Los monstruos normales y las élites sueltan como mucho {1} piezas por partida con la dificultad más baja y hasta {2} con todo al máximo; cada jefe, una como mucho, aparte.",
+    "duringTheRunWhatAMonsterDropsFallsOnTheGround": "Durante la partida, lo que suelta un monstruo cae al suelo: la pieza, con el haz de su calidad, o la carta. Se recoge sola al acercarte, desde bastante lejos y sin que la partida se pare, y te dice qué es. Aunque no la recojas, ya es tuya. Si la partida no se puede cobrar al terminar (se cierra el juego o se corta la conexión), lo suyo entra en tu cuenta cuando vuelves a entrar. En grupo, cada uno ve y recoge la suya, y al final se reparte todo.",
+    "numberOfEnemies": "Número de enemigos",
+    "enemyDamage": "Daño de los enemigos",
+    "enemyHealth": "Vida de los enemigos",
+    "enemySpeed": "Velocidad de los enemigos",
+    "numberOfEvents": "Número de eventos",
+    "potion": "Poción",
+    "elixir": "Elixir",
+    "blessing": "Bendición",
+    "dish": "Plato",
+    "range": "Rango",
+    "phracon": "Phracon",
+    "emveretarcon": "Emveretarcon",
+    "orideconWeaponsEluniumOthers": "Oridecon (armas) · Elunium (resto)",
+    "elitesEvery45S": "Élites cada 45 s",
+    "biggerTougherMonstersTheyAlwaysDropAChestAndM": "Monstruos más grandes y duros. Siempre sueltan un cofre y carne.",
+    "hordesEvery2Min": "Hordas cada 2 min",
+    "aRingOfMonstersSurroundsYouAndClosesInSlowlyB": "Un círculo de monstruos te rodea y se cierra despacio: ábrete paso antes de que te atrape.",
+    "bosses": "Jefes",
+    "miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop": "Minijefes a su minuto y el MVP al final. Sueltan equipo, cartas y huevos de pet.",
+    "magnet": "Imán",
+    "pullsEveryGemAndChestOnTheMapVeryRareFromNorm": "Atrae todas las gemas y los cofres del mapa. Muy raro en monstruos normales; las élites, un 10%.",
+    "droppedByMonstersAndOnlyUsedInsideTheRunToOpe": "Lo sueltan los monstruos y solo sirve dentro de la partida: para abrir cofres.",
+    "moreHpOverTime": "Más vida con el tiempo",
+    "normalMonstersDoubleTheirHpEveryFewMinutesYou": "Los monstruos normales doblan su vida cada pocos minutos: tu build tiene que crecer al mismo ritmo.",
+    "headUpperMiddleLower": "Cabeza (arriba, medio, abajo)",
+    "weapon": "Arma",
+    "shield": "Escudo",
+    "garment": "Capa",
+    "footgear": "Calzado",
+    "accessories": "Accesorios",
+    "headgear": "Casco",
+    "accessory": "Accesorio",
+    "other": "Otras"
+  },
+  "skill": {
+    "bash": {
+      "description": "Golpe potente al enemigo más cercano. Sus cartas de daño le dan probabilidad de aturdir."
+    },
+    "magnum": {
+      "description": "Explosión de fuego a tu alrededor que repele enemigos."
+    },
+    "swordDance": {
+      "description": "Danza de espadas: crece desde ti y se abre en tres pulsos de tajos, cada uno más lejos. Lo que tienes cerca recibe todos, pero solo el primero le hace el daño entero; los demás, un 80%."
+    },
+    "provoke": {
+      "description": "Provoca a los enemigos cercanos: reciben +20% de daño durante 5 s."
+    },
+    "demoralizingShout": {
+      "description": "Grito que desmoraliza a los enemigos cercanos: hacen un 20% menos de daño durante 6 s. También les hace un poco de daño."
+    },
+    "shieldBash": {
+      "description": "Proyectas un escudo de luz hacia el enemigo más cercano: golpea a todo lo que atraviesa. Si lanzas varios, a cada enemigo solo le hace el daño entero el primero que le alcanza; los demás, un 25%. Requiere escudo."
+    },
+    "endure": {
+      "description": "Aguantas los golpes: recibes -24% de daño durante 8 s."
+    },
+    "hpRecovery": {
+      "description": "Regeneras un 1% de tu vida máxima por segundo durante 10 s. Solo se lanza con menos del 80% de vida."
+    },
+    "soulStrike": {
+      "description": "Almas que vuelan curvadas hacia el enemigo (eficaz contra fantasmas). Cada nivel añade un alma más."
+    },
+    "napalm": {
+      "description": "Golpe fantasma sobre el enemigo cercano y los de alrededor. Un instante después, un eco fantasma aturde 0,8 s a los de la zona (salvo jefes)."
+    },
+    "fireWall": {
+      "description": "Levanta un muro de fuego entre tú y los enemigos. Los que están dentro van un 25% más lentos."
+    },
+    "frostDiver": {
+      "description": "Estela de hielo por el suelo que congela al enemigo. No hace daño: solo control."
+    },
+    "sight": {
+      "description": "Llamas que giran a tu alrededor durante 10 s y queman lo que tocan. Mientras están encendidas, cada 3 s salen disparadas hasta media distancia y vuelven, quemando todo lo que cruzan."
+    },
+    "thunderstorm": {
+      "description": "Tormenta eléctrica sobre un grupo de enemigos."
+    },
+    "doubleStrafe": {
+      "description": "Salva muy rápida de flechas que vuelan curvadas hacia el enemigo más cercano, alternando de lado."
+    },
+    "arrowShower": {
+      "description": "Abanico de flechas hacia el grupo: golpea a todos los que pilla delante y los empuja. Dispara 2 andanadas. Con niveles y cartas, hasta 5 andanadas; cada una pega un 10% menos que la anterior. El área lo alarga cada vez menos."
+    },
+    "arrowRain": {
+      "description": "Disparas una andanada de flechas al cielo que poco después cae sobre el grupo marcado."
+    },
+    "retreat": {
+      "description": "Saltas hacia atrás, lejos del enemigo más cercano, y al aterrizar le disparas una flecha potente que atraviesa a todos los que hay en línea. Eres inmune al daño durante 1,5 s."
+    },
+    "arcaneShot": {
+      "description": "Disparo arcano al centro del grupo más grande que tengas a tiro: al impactar suelta un pulso que atrae de golpe hacia él a los monstruos de alrededor (salvo jefes)."
+    },
+    "fireArrow": {
+      "description": "Flecha de fuego en parábola sobre el enemigo más cercano: revienta como una bola de fuego que daña y quema a los del impacto, y salpica fuego más lejos que quema a los de alrededor."
+    },
+    "arrowRepel": {
+      "description": "Flecha enorme que atraviesa a todos y los empuja lejos. Si disparas varias, a cada enemigo solo le hace el daño entero la primera que le alcanza; las demás, un 50%."
+    },
+    "concentration": {
+      "description": "Durante 10 s: +12% de AGI y de DEX."
+    },
+    "heal": {
+      "description": "Pulso de luz: te cura y daña a los enemigos de alrededor (eficaz contra no-muertos y sombra). Lo que cura de más con la vida llena se guarda como Gracia: tu siguiente Curación lo suelta como daño extra (hasta +100%)."
+    },
+    "holyLight": {
+      "description": "Columna de luz sagrada sobre los jefes a la vista y, si no hay, sobre el grupo de enemigos más grande: golpe muy potente que también alcanza a los de alrededor (eficaz contra no-muertos y sombra)."
+    },
+    "ruwach": {
+      "description": "Orbes de luz que giran a tu alrededor durante 10 s como un escudo: dañan y apartan a los enemigos que tocan, y siguen girando (eficaz contra no-muertos y sombra). Escala con tu ATK o tu MATK, el mayor."
+    },
+    "decreaseAgi": {
+      "description": "Onda que ralentiza a los enemigos de alrededor y les hace un poco de daño sagrado. Luz sagrada y Ruwach hacen +30% de daño a los ralentizados."
+    },
+    "signumCrucis": {
+      "description": "Consagras el suelo a tu alrededor con un círculo sagrado durante 6 s: cada segundo daña a los enemigos que están dentro y los marca. Los marcados reciben más daño de todas tus skills sagradas (eficaz contra no-muertos y sombra)."
+    },
+    "aquaBenedicta": {
+      "description": "Derramas agua bendita sobre el grupo de enemigos más cercano: el charco dura 6 s, cada segundo daña a los enemigos que lo pisan y te cura mientras estés dentro."
+    },
+    "blessing": {
+      "description": "Te bendices durante 12 s: más daño y castes más rápido."
+    },
+    "holySmite": {
+      "description": "Mazazo bendito al enemigo más cercano: un golpe físico brutal que lo aturde un instante. Bendice tu arma por cada enemigo que golpea: tus siguientes ataques básicos hacen +50% de daño y sueltan una onda sagrada que alcanza a los de alrededor. Requiere maza, nudillos o libro."
+    },
+    "envenom": {
+      "description": "Puñalada rápida que envenena (daño continuo). Con arco, dispara una flecha de veneno."
+    },
+    "sandAttack": {
+      "description": "Lanzas un puñado de arena en abanico: daña a todos los enemigos que tienes delante y los ciega 2,3 s (deambulan sin atacar)."
+    },
+    "throwStone": {
+      "description": "Tira una piedra al enemigo más cercano: un buen golpe que lo aturde."
+    },
+    "hiding": {
+      "description": "Cada cierto tiempo te ocultas 1,8 s: los enemigos no te tocan y vas más rápido. Al salir haces un 10% más de daño durante 4 s."
+    },
+    "poisonBomb": {
+      "description": "Lanzas un frasco de veneno contra un grupo de enemigos: al reventar los daña a todos y los envenena con fuerza durante 4,5 s."
+    },
+    "shadowstep": {
+      "description": "Apareces a la espalda del enemigo más fuerte que tengas cerca y lo aturdes; durante 2 s tienes un 15% más de Flee y vas un 50% más rápido. Tras cada salto eres inmune al daño 0,5 s."
+    },
+    "fanOfKnives": {
+      "description": "Lanzas dos abanicos de cuchillos seguidos a tu alrededor que golpean a todos los enemigos cercanos. Con cartas, hasta 3 abanicos; cada uno pega un 20% menos que el anterior."
+    },
+    "caltrops": {
+      "description": "Siembras un círculo de abrojos entre tú y los enemigos: los que lo pisan reciben daño y van más lentos."
+    },
+    "mammonite": {
+      "description": "Golpe de zeny muy potente al enemigo cercano."
+    },
+    "cartRevolution": {
+      "description": "Estrellas el carro contra un enemigo: golpea y lanza lejos a todos los que tiene alrededor."
+    },
+    "crazyUproar": {
+      "description": "Grito de guerra: tus 3 siguientes skills alcanzan a 1 enemigo más."
+    },
+    "enlargeWeight": {
+      "description": "Al bajar del 20% de vida plantas el carro: te curas un 20% de tu vida máxima, empujas a los de alrededor y recibes -80% de daño durante 4 s, pero te mueves un 25% más lento."
+    },
+    "zenyRain": {
+      "description": "Haces llover zeny sobre una zona: 3 pulsos: el primero que toca a cada enemigo lo aturde 1,2 s y todos, durante 10 s, hacen que Mammonita pegue +50% a los tocados. A los jefes no los aturde: durante ese tiempo reciben un 30% más de daño de todo."
+    },
+    "cartRush": {
+      "description": "Cargas con el carro hacia donde vas, inmune al daño: arrollas a los que pillas y los apartas a los lados para abrirte paso. Al frenar aturdes 1 s a los que tienes a 3 m."
+    },
+    "vending": {
+      "description": "Plantas una máquina expendedora: los 40 enemigos más cercanos van a por ella durante 3,5 s y cada golpe que recibe le hace escupir una cápsula que explota sobre uno de ellos. A los jefes del círculo, que no van a por ella, les tira una cada 0,5 s. Luego revienta en una lluvia de zeny que daña a los de alrededor, entero hasta un tercio del círculo y luego menos cuanto más lejos (un 50% en el borde), con un 4% más de daño por cada segundo que ha durado."
+    },
+    "tornadoKick": {
+      "description": "Patada giratoria que golpea y repele a tu alrededor."
+    },
+    "heelDrop": {
+      "description": "Talonazo al enemigo cercano que lo aturde 1,1 s."
+    },
+    "roundhouse": {
+      "description": "Patada circular que golpea y lanza a los de alrededor."
+    },
+    "counterKick": {
+      "description": "Al recibir un golpe contraatacas (cada 3,6 s) con daño en área."
+    },
+    "sprint": {
+      "description": "Echas a correr: +35% de velocidad durante 5 s."
+    },
+    "shuriken": {
+      "description": "Shurikens que perforan."
+    },
+    "kunai": {
+      "description": "Abanico de kunais muy rápidos."
+    },
+    "huuma": {
+      "description": "Shuriken gigante que va y vuelve atravesándolo todo."
+    },
+    "flamingPetals": {
+      "description": "Pétalos de fuego que caen sobre un grupo."
+    },
+    "lightningStrike": {
+      "description": "Descarga eléctrica a tu alrededor."
+    },
+    "tripleAction": {
+      "description": "Tres disparos en abanico."
+    },
+    "rapidShower": {
+      "description": "Ráfaga de balas contra el enemigo más cercano."
+    },
+    "spreadAttack": {
+      "description": "Escopetazo que alcanza a todos a tu alrededor."
+    },
+    "desperado": {
+      "description": "Disparas en todas direcciones a tu alrededor."
+    },
+    "groundDrift": {
+      "description": "Granada que explota sobre un grupo."
+    },
+    "tracking": {
+      "description": "Disparo certero al enemigo más fuerte a la vista."
+    },
+    "brandishSpear": {
+      "description": "Barres con el arma todo lo que tienes delante desde el Peco: daña y aparta a los enemigos del abanico."
+    },
+    "chargeAttack": {
+      "description": "El Peco carga contra el enemigo más fuerte a 6 m: lo golpea con más fuerza cuanto más lejos estaba (hasta el doble) y lo aturde."
+    },
+    "pierce": {
+      "description": "Tres estocadas seguidas al enemigo más cercano."
+    },
+    "spearBoomerang": {
+      "description": "Lanzas tu lanza: atraviesa a todos los enemigos y vuelve a tus manos."
+    },
+    "autoCounter": {
+      "description": "Cuando un enemigo te golpea, le devuelves un contraataque muy fuerte (y uno menor a los de alrededor)."
+    },
+    "bowlingBash": {
+      "description": "Dos golpes de espadón al enemigo más cercano que lo lanzan por los aires: los que están detrás reciben un 60% del golpe y salen despedidos."
+    },
+    "spearQuicken": {
+      "description": "Durante 10 s: +25 de Celeridad y +4% de crítico."
+    },
+    "shieldCharge": {
+      "description": "Embistes con el escudo hacia el enemigo más cercano: el Peco avanza y golpea, aparta y puede aturdir a todos los de la línea. Requiere escudo."
+    },
+    "holyCross": {
+      "description": "Dos tajos en cruz de luz sagrada al enemigo más cercano (eficaz contra no-muertos y sombra)."
+    },
+    "grandCross": {
+      "description": "Gran cruz de luz a tu alrededor: mucho daño sagrado (eficaz contra no-muertos y sombra), pero te cuesta un 8% de tu vida actual."
+    },
+    "shieldBoomerang": {
+      "description": "Lanzas tu escudo: golpea a todo lo que atraviesa y vuelve a tu brazo. Requiere escudo."
+    },
+    "autoGuard": {
+      "description": "Durante 12 s tu escudo bloquea un 25% de los golpes que recibes (no te hacen nada). Requiere escudo."
+    },
+    "meteorStorm": {
+      "description": "Meteoros que caen al azar sobre un grupo de enemigos: cada uno revienta en área y puede aturdir."
+    },
+    "firePillar": {
+      "description": "Una columna de fuego brota bajo un grupo de enemigos y los quema cuatro veces seguidas."
+    },
+    "frostNova": {
+      "description": "Estallido de hielo a tu alrededor: daña y congela a los enemigos cercanos 2 s."
+    },
+    "stormGust": {
+      "description": "Ventisca enorme sobre un grupo: muchos golpes de hielo que empujan y pueden congelar."
+    },
+    "jupitelThunder": {
+      "description": "Esfera de rayo hacia el enemigo más cercano: mucho daño y lo manda lejos. Atraviesa a un enemigo."
+    },
+    "lordOfVermilion": {
+      "description": "Rayos sin parar sobre una zona enorme: golpean muchas veces y pueden cegar a los enemigos."
+    },
+    "volcano": {
+      "description": "Levantas un campo de fuego a tus pies durante 8 s: quema a los enemigos que hay dentro y, mientras estés en él, haces +10% de daño."
+    },
+    "deluge": {
+      "description": "Inundas el suelo a tus pies durante 8 s: mientras estés dentro te curas un 2% de la vida por segundo, y los enemigos que lo pisan se empapan (van más lentos y reciben algo de daño)."
+    },
+    "earthSpike": {
+      "description": "Púas de roca brotan bajo el enemigo más cercano y lo lanzan por los aires. Cada nivel añade una púa."
+    },
+    "heavensDrive": {
+      "description": "La tierra estalla en púas sobre un grupo de enemigos: cinco pulsos que los apartan."
+    },
+    "hindsight": {
+      "description": "Durante 10 s, cada ataque básico tiene un 30% de lanzar un Saeta de fuego, Saeta de hielo o Saeta de rayo sobre su objetivo (escala con el MATK)."
+    },
+    "abracadabra": {
+      "description": "Un conjuro al azar: lluvia de meteoros, estallido de hielo, rayos sobre la horda, curación, gravedad que junta y aturde a los enemigos o un golpe de suerte (+30% de daño 6 s)."
+    },
+    "blitzBeat": {
+      "description": "Tu halcón cae en picado tres veces sobre un enemigo al azar y daña también a los que tiene alrededor."
+    },
+    "detecting": {
+      "description": "Tu halcón señala a los 3 enemigos más fuertes a la vista: reciben un 20% más de daño durante 6 s."
+    },
+    "claymoreTrap": {
+      "description": "Dejas 2 trampas cerca de los enemigos: la primera que pisan revienta y daña a todos los de alrededor. Duran 12 s."
+    },
+    "sandman": {
+      "description": "Lanzas arena mágica sobre un grupo de enemigos: se quedan dormidos 2,5 s (los jefes, la mitad)."
+    },
+    "beastStrafing": {
+      "description": "Dos flechas pesadas al enemigo más fuerte a tu alcance: +50% de daño a jefes y élites."
+    },
+    "phantasmicArrow": {
+      "description": "Flecha fantasma enorme: atraviesa a todos los enemigos y los manda muy lejos."
+    },
+    "arrowVulcan": {
+      "description": "Ráfaga de cinco flechas muy rápidas al enemigo más cercano."
+    },
+    "dissonance": {
+      "description": "Tocas (o bailas) algo horrible: cuatro pulsos de notas disonantes dañan a los enemigos cercanos."
+    },
+    "lullaby": {
+      "description": "Una nana que duerme 2,5 s a los enemigos cercanos (los jefes, la mitad)."
+    },
+    "lokisVeil": {
+      "description": "Extiendes un velo de 8 s a tus pies: los enemigos que están dentro van ciegos y hacen la mitad de daño."
+    },
+    "drumBattlefield": {
+      "description": "Durante 12 s: +12% de daño y +1 de armadura."
+    },
+    "siegfried": {
+      "description": "Durante 10 s recibes un 15% menos de daño."
+    },
+    "sanctuary": {
+      "description": "Consagras el suelo a tus pies durante 8 s: mientras estés dentro te curas un 1,5% de la vida por segundo, y los enemigos que lo pisan se queman (eficaz contra no-muertos y sombra)."
+    },
+    "safetyWall": {
+      "description": "Una barrera de luz te rodea y se come los 3 próximos golpes que recibas."
+    },
+    "benedictio": {
+      "description": "Bendices el suelo a tu alrededor: daña a los enemigos cercanos (eficaz contra no-muertos y sombra) y les hace recibir un 15% más de daño durante 5 s."
+    },
+    "magnusExorcismus": {
+      "description": "Cruces sagradas caen seis veces sobre una zona: mucho daño a todo lo que hay dentro (eficaz contra no-muertos y sombra)."
+    },
+    "impositio": {
+      "description": "Durante 15 s haces un 10% más de daño."
+    },
+    "magnificat": {
+      "description": "Durante 12 s: +30 de Celeridad."
+    },
+    "callSpirits": {
+      "description": "Invocas esferas espirituales que giran a tu alrededor 8 s y golpean a los enemigos que tocan."
+    },
+    "fingerOffensive": {
+      "description": "Disparas tres esferas espirituales seguidas contra el enemigo más cercano."
+    },
+    "chainCombo": {
+      "description": "Cuatro golpes seguidísimos al enemigo más cercano."
+    },
+    "comboFinish": {
+      "description": "Golpe final devastador al enemigo más cercano: revienta y daña a todos los de alrededor."
+    },
+    "fury": {
+      "description": "Liberas tu espíritu: durante 12 s, +10% de crítico y +10 de Celeridad."
+    },
+    "asuraStrike": {
+      "description": "Concentras todo tu ki en un solo puñetazo brutal contra el enemigo más fuerte a tu alcance."
+    },
+    "sonicBlow": {
+      "description": "Ocho cuchilladas en un instante al enemigo más cercano."
+    },
+    "grimtooth": {
+      "description": "Cuchillas de sombra brotan del suelo en línea recta delante de ti: dañan a toda la fila de enemigos."
+    },
+    "enchantPoison": {
+      "description": "Durante 12 s todos tus golpes físicos envenenan (5,5 de daño por segundo durante 3 s, crece con el ATK)."
+    },
+    "venomDust": {
+      "description": "Esparces polvo venenoso sobre un grupo de enemigos: la nube dura 6 s y envenena con fuerza a todos los que pasan por ella."
+    },
+    "cloaking": {
+      "description": "Te vuelves invisible 4 s: los enemigos no te tocan, vas un 20% más rápido y haces un 20% más de daño."
+    },
+    "venomKnife": {
+      "description": "Lanzas un cuchillo envenenado al enemigo más cercano: atraviesa a uno y envenena con fuerza."
+    },
+    "backStab": {
+      "description": "Apareces a la espalda del enemigo más cercano y le das una puñalada muy fuerte."
+    },
+    "raid": {
+      "description": "Tajos a tu alrededor: dañan a los enemigos cercanos, los ciegan 1,5 s y reciben un 10% más de daño durante 4 s."
+    },
+    "divestWeapon": {
+      "description": "Desarmas a los 2 enemigos más fuertes a tu alcance: hacen un 35% menos de daño durante 8 s."
+    },
+    "intimidate": {
+      "description": "Agarras al enemigo más cercano y lo lanzas muy lejos: daño y aturdimiento de 1 s."
+    },
+    "stealCoin": {
+      "description": "Golpe rápido al enemigo más cercano que le roba zeny (3 o más según el monstruo)."
+    },
+    "graffiti": {
+      "description": "Pintas el suelo bajo un grupo de enemigos durante 7 s: los que lo pisan van más lentos, reciben algo de daño y un 10% más de todo."
+    },
+    "axeTornado": {
+      "description": "Giras con el arma tres veces: cada vuelta daña y aparta a los enemigos de tu alrededor."
+    },
+    "axeBoomerang": {
+      "description": "Lanzas un hacha que gira, atraviesa a todos los enemigos y vuelve."
+    },
+    "weaponPerfection": {
+      "description": "Durante 14 s haces un 12% más de daño, y un 20% más a jefes y élites."
+    },
+    "rushQuake": {
+      "description": "Golpeas el suelo con todas tus fuerzas: la onda daña y puede aturdir a todos los enemigos de alrededor."
+    },
+    "greed": {
+      "description": "Recoges de golpe todo el botín de alrededor y tu codicia golpea a los enemigos cercanos (te dan algo de zeny)."
+    },
+    "oreDiscovery": {
+      "description": "Una lluvia de mineral cae sobre un grupo de enemigos: seis rocas que golpean y apartan."
+    },
+    "acidTerror": {
+      "description": "Lanzas un frasco de ácido al enemigo más cercano: mucho daño y le corroe la armadura (recibe un 15% más de daño durante 5 s)."
+    },
+    "demonstration": {
+      "description": "Lanzas una botella incendiaria sobre un grupo: el suelo arde 6 s y quema a los que lo pisan."
+    },
+    "callHomunculus": {
+      "description": "Llamas a tu homúnculo durante 18 s: te sigue y salta sobre el enemigo más cercano una vez por segundo."
+    },
+    "summonFlora": {
+      "description": "Plantas una Mandrágora a tu lado durante 14 s: muerde a los enemigos que se le acercan."
+    },
+    "potionPitcher": {
+      "description": "Cuando te han herido, te lanzas una poción que te cura un 18% de la vida máxima."
+    },
+    "chemicalProtection": {
+      "description": "Durante 15 s recibes un 12% menos de daño y tienes +1 de armadura."
+    },
+    "warmthSun": {
+      "description": "El calor del sol te rodea 8 s: quema y aparta a los enemigos que se te acercan."
+    },
+    "solarBurst": {
+      "description": "Una llamarada solar en abanico delante de ti: mucho daño de fuego a todos los enemigos que alcanza."
+    },
+    "fullMoonKick": {
+      "description": "Patada giratoria como una luna llena: daña y aparta a todos los enemigos de tu alrededor."
+    },
+    "newMoonKick": {
+      "description": "Saltas sobre el enemigo más fuerte a tu alcance y caes con una patada brutal; un instante después de caer eres inmune al daño."
+    },
+    "fallingStar": {
+      "description": "Cuatro estrellas caen sobre enemigos al azar y revientan alrededor."
+    },
+    "union": {
+      "description": "Durante 15 s: +20% de daño, +20 de Celeridad y +15% de velocidad. Cuesta un 10% de tu vida actual."
+    },
+    "esma": {
+      "description": "Rayos de espíritu sobre el enemigo más cercano. Cada nivel añade un rayo más."
+    },
+    "estin": {
+      "description": "Ráfaga de viento espiritual sobre el enemigo más cercano: daña y aparta a los que tiene alrededor."
+    },
+    "estun": {
+      "description": "Golpe de espíritu al enemigo más fuerte a la vista: lo aturde."
+    },
+    "kaizel": {
+      "description": "Durante 30 s, si un golpe fuese a matarte, te levantas con la mitad de la vida (una vez)."
+    },
+    "kaahi": {
+      "description": "Durante 15 s, cada golpe que recibes te cura un 2% de tu vida máxima."
+    },
+    "kaupe": {
+      "description": "Un espíritu te aparta de los 3 próximos golpes que recibas (no te hacen nada)."
+    },
+    "peco": {
+      "description": "Tu montura: pisotea a los enemigos al cabalgar entre ellos."
+    }
+  },
+  "skillType": {
+    "single": "Un objetivo",
+    "multi": "Varios objetivos",
+    "projectile": "Proyectil",
+    "aoe": "Área",
+    "control": "Control",
+    "zone": "Zona",
+    "orbit": "Orbital",
+    "buff": "Buff"
+  },
+  "deity": {
+    "0": {
+      "0": "+15% de daño",
+      "1": "+30% de daño",
+      "2": "+45% de daño",
+      "3": "+60% de daño",
+      "4": "+75% de daño",
+      "5": "+90% de daño",
+      "6": "+105% de daño",
+      "7": "+120% de daño",
+      "8": "+135% de daño",
+      "9": "+150% de daño"
+    },
+    "1": {
+      "0": "+18% de área",
+      "1": "+21% de área",
+      "2": "+24% de área",
+      "3": "+27% de área",
+      "4": "+30% de área",
+      "5": "+33% de área",
+      "6": "+36% de área",
+      "7": "+39% de área",
+      "8": "+42% de área",
+      "9": "+45% de área"
+    },
+    "2": {
+      "0": "Los objetivos sangran un 22% del golpe en 3 s",
+      "1": "Los objetivos sangran un 24% del golpe en 3 s",
+      "2": "Los objetivos sangran un 26% del golpe en 3 s",
+      "3": "Los objetivos sangran un 28% del golpe en 3 s",
+      "4": "Los objetivos sangran un 30% del golpe en 3 s",
+      "5": "Los objetivos sangran un 32% del golpe en 3 s",
+      "6": "Los objetivos sangran un 34% del golpe en 3 s",
+      "7": "Los objetivos sangran un 36% del golpe en 3 s",
+      "8": "Los objetivos sangran un 38% del golpe en 3 s",
+      "9": "Los objetivos sangran un 40% del golpe en 3 s"
+    },
+    "3": {
+      "0": "+1 proyectil",
+      "1": "+1 proyectil",
+      "2": "+2 proyectiles",
+      "3": "+2 proyectiles",
+      "4": "+3 proyectiles",
+      "5": "+3 proyectiles",
+      "6": "+4 proyectiles",
+      "7": "+4 proyectiles",
+      "8": "+5 proyectiles",
+      "9": "+5 proyectiles"
+    },
+    "4": {
+      "0": "+10% de perforación"
+    },
+    "5": {
+      "0": "Salpicadura: 16% del daño a 2 m",
+      "1": "Salpicadura: 17% del daño a 2 m",
+      "2": "Salpicadura: 18% del daño a 2 m",
+      "3": "Salpicadura: 19% del daño a 2 m",
+      "4": "Salpicadura: 20% del daño a 2 m",
+      "5": "Salpicadura: 21% del daño a 2 m",
+      "6": "Salpicadura: 22% del daño a 2 m",
+      "7": "Salpicadura: 23% del daño a 2 m",
+      "8": "Salpicadura: 24% del daño a 2 m",
+      "9": "Salpicadura: 25% del daño a 2 m"
+    },
+    "6": {
+      "0": "+12% de área",
+      "1": "+14% de área",
+      "2": "+16% de área",
+      "3": "+18% de área",
+      "4": "+20% de área",
+      "5": "+22% de área",
+      "6": "+24% de área",
+      "7": "+26% de área",
+      "8": "+28% de área",
+      "9": "+30% de área"
+    },
+    "7": {
+      "0": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 80% del daño de un pulso",
+      "1": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 88% del daño de un pulso",
+      "2": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 96% del daño de un pulso",
+      "3": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 104% del daño de un pulso",
+      "4": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 112% del daño de un pulso",
+      "5": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 120% del daño de un pulso",
+      "6": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 128% del daño de un pulso",
+      "7": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 136% del daño de un pulso",
+      "8": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 144% del daño de un pulso",
+      "9": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 152% del daño de un pulso"
+    },
+    "8": {
+      "0": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 20% más de daño de todo",
+      "1": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 22% más de daño de todo",
+      "2": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 24% más de daño de todo",
+      "3": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 26% más de daño de todo",
+      "4": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 28% más de daño de todo",
+      "5": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 30% más de daño de todo",
+      "6": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 32% más de daño de todo",
+      "7": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 34% más de daño de todo",
+      "8": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 36% más de daño de todo",
+      "9": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 38% más de daño de todo"
+    },
+    "9": {
+      "0": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 50% del daño de un pulso cada 0,4 s",
+      "1": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 55% del daño de un pulso cada 0,4 s",
+      "2": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 60% del daño de un pulso cada 0,4 s",
+      "3": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 65% del daño de un pulso cada 0,4 s",
+      "4": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 70% del daño de un pulso cada 0,4 s",
+      "5": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 75% del daño de un pulso cada 0,4 s",
+      "6": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 80% del daño de un pulso cada 0,4 s",
+      "7": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 85% del daño de un pulso cada 0,4 s",
+      "8": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 90% del daño de un pulso cada 0,4 s",
+      "9": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 95% del daño de un pulso cada 0,4 s"
+    },
+    "10": {
+      "0": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 150% de su daño a todos los de alrededor (a 8 como mucho)",
+      "1": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 160% de su daño a todos los de alrededor (a 8 como mucho)",
+      "2": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 170% de su daño a todos los de alrededor (a 8 como mucho)",
+      "3": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 180% de su daño a todos los de alrededor (a 8 como mucho)",
+      "4": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 190% de su daño a todos los de alrededor (a 8 como mucho)",
+      "5": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 200% de su daño a todos los de alrededor (a 8 como mucho)",
+      "6": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 210% de su daño a todos los de alrededor (a 8 como mucho)",
+      "7": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 220% de su daño a todos los de alrededor (a 8 como mucho)",
+      "8": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 230% de su daño a todos los de alrededor (a 8 como mucho)",
+      "9": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 240% de su daño a todos los de alrededor (a 8 como mucho)"
+    },
+    "11": {
+      "0": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 20% del daño de esa andanada y ralentiza 1,5 s",
+      "1": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 22% del daño de esa andanada y ralentiza 1,5 s",
+      "2": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 24% del daño de esa andanada y ralentiza 1,5 s",
+      "3": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 26% del daño de esa andanada y ralentiza 1,5 s",
+      "4": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 28% del daño de esa andanada y ralentiza 1,5 s",
+      "5": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 30% del daño de esa andanada y ralentiza 1,5 s",
+      "6": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 32% del daño de esa andanada y ralentiza 1,5 s",
+      "7": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 34% del daño de esa andanada y ralentiza 1,5 s",
+      "8": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 36% del daño de esa andanada y ralentiza 1,5 s",
+      "9": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 38% del daño de esa andanada y ralentiza 1,5 s"
+    },
+    "12": {
+      "0": "+20% de daño",
+      "1": "+40% de daño",
+      "2": "+60% de daño",
+      "3": "+80% de daño",
+      "4": "+100% de daño",
+      "5": "+120% de daño",
+      "6": "+140% de daño",
+      "7": "+160% de daño",
+      "8": "+180% de daño",
+      "9": "+200% de daño"
+    },
+    "13": {
+      "0": "Salpicadura: 21% del daño a 3 m",
+      "1": "Salpicadura: 22% del daño a 3 m",
+      "2": "Salpicadura: 23% del daño a 3 m",
+      "3": "Salpicadura: 24% del daño a 3 m",
+      "4": "Salpicadura: 25% del daño a 3 m",
+      "5": "Salpicadura: 26% del daño a 3 m",
+      "6": "Salpicadura: 27% del daño a 3 m",
+      "7": "Salpicadura: 28% del daño a 3 m",
+      "8": "Salpicadura: 29% del daño a 3 m",
+      "9": "Salpicadura: 30% del daño a 3 m"
+    },
+    "14": {
+      "0": "+12 de Celeridad",
+      "1": "+24 de Celeridad",
+      "2": "+36 de Celeridad",
+      "3": "+48 de Celeridad",
+      "4": "+60 de Celeridad",
+      "5": "+72 de Celeridad",
+      "6": "+84 de Celeridad",
+      "7": "+96 de Celeridad",
+      "8": "+108 de Celeridad",
+      "9": "+120 de Celeridad"
+    },
+    "15": {
+      "0": "+50% de duración",
+      "1": "+75% de duración",
+      "2": "+100% de duración",
+      "3": "+125% de duración",
+      "4": "+150% de duración",
+      "5": "+175% de duración",
+      "6": "+200% de duración",
+      "7": "+225% de duración",
+      "8": "+250% de duración",
+      "9": "+275% de duración"
+    },
+    "16": {
+      "0": "+1 objetivo",
+      "1": "+1 objetivo",
+      "2": "+1 objetivo",
+      "3": "+2 objetivos",
+      "4": "+2 objetivos",
+      "5": "+2 objetivos",
+      "6": "+3 objetivos",
+      "7": "+3 objetivos",
+      "8": "+3 objetivos",
+      "9": "+4 objetivos"
+    },
+    "17": {
+      "0": "Guardia del golpe: cada enemigo que golpea Golpe fuerte te da 0,5 s de un 10% menos de daño recibido (los de un mismo Golpe fuerte se suman)"
+    },
+    "18": {
+      "0": "Los objetivos reciben un 17% más de daño durante 4 s",
+      "1": "Los objetivos reciben un 19% más de daño durante 4 s",
+      "2": "Los objetivos reciben un 21% más de daño durante 4 s",
+      "3": "Los objetivos reciben un 23% más de daño durante 4 s",
+      "4": "Los objetivos reciben un 25% más de daño durante 4 s",
+      "5": "Los objetivos reciben un 27% más de daño durante 4 s",
+      "6": "Los objetivos reciben un 29% más de daño durante 4 s",
+      "7": "Los objetivos reciben un 31% más de daño durante 4 s",
+      "8": "Los objetivos reciben un 33% más de daño durante 4 s",
+      "9": "Los objetivos reciben un 35% más de daño durante 4 s"
+    },
+    "19": {
+      "0": "Clementia: mientras dura Bendición, regeneras vida poco a poco"
+    },
+    "20": {
+      "0": "+1 carga",
+      "1": "+1 carga",
+      "2": "+2 cargas",
+      "3": "+2 cargas",
+      "4": "+3 cargas",
+      "5": "+3 cargas",
+      "6": "+4 cargas",
+      "7": "+4 cargas",
+      "8": "+5 cargas",
+      "9": "+5 cargas"
+    },
+    "21": {
+      "0": "+10% de velocidad de giro",
+      "1": "+20% de velocidad de giro",
+      "2": "+30% de velocidad de giro",
+      "3": "+40% de velocidad de giro",
+      "4": "+50% de velocidad de giro",
+      "5": "+60% de velocidad de giro",
+      "6": "+70% de velocidad de giro",
+      "7": "+80% de velocidad de giro",
+      "8": "+90% de velocidad de giro",
+      "9": "+100% de velocidad de giro"
+    },
+    "22": {
+      "0": "+1 orbe",
+      "1": "+1 orbe",
+      "2": "+2 orbes",
+      "3": "+2 orbes",
+      "4": "+3 orbes",
+      "5": "+3 orbes",
+      "6": "+4 orbes",
+      "7": "+4 orbes",
+      "8": "+5 orbes",
+      "9": "+5 orbes"
+    },
+    "23": {
+      "0": "+25% de duración",
+      "1": "+30% de duración",
+      "2": "+35% de duración",
+      "3": "+40% de duración",
+      "4": "+45% de duración",
+      "5": "+50% de duración",
+      "6": "+55% de duración",
+      "7": "+60% de duración",
+      "8": "+65% de duración",
+      "9": "+70% de duración"
+    },
+    "24": {
+      "0": "+50% de área",
+      "1": "+52% de área",
+      "2": "+54% de área",
+      "3": "+56% de área",
+      "4": "+58% de área",
+      "5": "+60% de área",
+      "6": "+62% de área",
+      "7": "+64% de área",
+      "8": "+66% de área",
+      "9": "+68% de área"
+    },
+    "25": {
+      "0": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 22% del golpe cada 3 s hasta que el monstruo muere (hasta 6 heridas)",
+      "1": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 24% del golpe cada 3 s hasta que el monstruo muere (hasta 8 heridas)",
+      "2": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 26% del golpe cada 3 s hasta que el monstruo muere (hasta 10 heridas)",
+      "3": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 28% del golpe cada 3 s hasta que el monstruo muere (hasta 12 heridas)",
+      "4": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 30% del golpe cada 3 s hasta que el monstruo muere (hasta 14 heridas)",
+      "5": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 32% del golpe cada 3 s hasta que el monstruo muere (hasta 16 heridas)",
+      "6": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 34% del golpe cada 3 s hasta que el monstruo muere (hasta 18 heridas)",
+      "7": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 36% del golpe cada 3 s hasta que el monstruo muere (hasta 20 heridas)",
+      "8": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 38% del golpe cada 3 s hasta que el monstruo muere (hasta 22 heridas)",
+      "9": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 40% del golpe cada 3 s hasta que el monstruo muere (hasta 24 heridas)"
+    },
+    "26": {
+      "0": "Carro de rebote: al caer, el carro rebota a 2 enemigos más, buscando los más lejanos que aún no ha golpeado, y el primer bote hace un 60% de su daño y el segundo un 30% (un 50% menos a los que ya ha golpeado)"
+    },
+    "27": {
+      "0": "+20% de alcance cuerpo a cuerpo"
+    },
+    "28": {
+      "0": "Estampida: al frenar, el carro choca y suelta una onda con un 60% de su daño; deja un rastro de polvo 3 s que ralentiza un 50% a quien lo pise"
+    },
+    "29": {
+      "0": "+1 objetivo",
+      "1": "+1 objetivo",
+      "2": "+2 objetivos",
+      "3": "+2 objetivos",
+      "4": "+3 objetivos",
+      "5": "+3 objetivos",
+      "6": "+4 objetivos",
+      "7": "+4 objetivos",
+      "8": "+5 objetivos",
+      "9": "+5 objetivos"
+    },
+    "30": {
+      "0": "11% de congelar 1,5 s",
+      "1": "12% de congelar 1,5 s",
+      "2": "13% de congelar 1,5 s",
+      "3": "14% de congelar 1,5 s",
+      "4": "15% de congelar 1,5 s",
+      "5": "16% de congelar 1,5 s",
+      "6": "17% de congelar 1,5 s",
+      "7": "18% de congelar 1,5 s",
+      "8": "19% de congelar 1,5 s",
+      "9": "20% de congelar 1,5 s"
+    },
+    "31": {
+      "0": "+5% de probabilidad de crítico mientras dura Concentración"
+    },
+    "32": {
+      "0": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 50% más de daño",
+      "1": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 55% más de daño",
+      "2": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 60% más de daño",
+      "3": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 65% más de daño",
+      "4": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 70% más de daño",
+      "5": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 75% más de daño",
+      "6": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 80% más de daño",
+      "7": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 85% más de daño",
+      "8": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 90% más de daño",
+      "9": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 95% más de daño"
+    },
+    "33": {
+      "0": "Grito de mercado: una carga más y las skills que gastan carga hacen un 15% más de daño",
+      "1": "Grito de mercado: una carga más y las skills que gastan carga hacen un 18% más de daño",
+      "2": "Grito de mercado: una carga más y las skills que gastan carga hacen un 21% más de daño",
+      "3": "Grito de mercado: una carga más y las skills que gastan carga hacen un 24% más de daño",
+      "4": "Grito de mercado: una carga más y las skills que gastan carga hacen un 27% más de daño",
+      "5": "Grito de mercado: una carga más y las skills que gastan carga hacen un 30% más de daño",
+      "6": "Grito de mercado: una carga más y las skills que gastan carga hacen un 33% más de daño",
+      "7": "Grito de mercado: una carga más y las skills que gastan carga hacen un 36% más de daño",
+      "8": "Grito de mercado: una carga más y las skills que gastan carga hacen un 39% más de daño",
+      "9": "Grito de mercado: una carga más y las skills que gastan carga hacen un 42% más de daño"
+    },
+    "34": {
+      "0": "+10 de Celeridad",
+      "1": "+20 de Celeridad",
+      "2": "+30 de Celeridad",
+      "3": "+40 de Celeridad",
+      "4": "+50 de Celeridad",
+      "5": "+60 de Celeridad",
+      "6": "+70 de Celeridad",
+      "7": "+80 de Celeridad",
+      "8": "+90 de Celeridad",
+      "9": "+100 de Celeridad"
+    },
+    "35": {
+      "0": "Silentium: mientras están ralentizados, los enemigos hacen un 15% menos de daño y reciben un 15% más",
+      "1": "Silentium: mientras están ralentizados, los enemigos hacen un 17% menos de daño y reciben un 17% más",
+      "2": "Silentium: mientras están ralentizados, los enemigos hacen un 19% menos de daño y reciben un 19% más",
+      "3": "Silentium: mientras están ralentizados, los enemigos hacen un 21% menos de daño y reciben un 21% más",
+      "4": "Silentium: mientras están ralentizados, los enemigos hacen un 23% menos de daño y reciben un 23% más",
+      "5": "Silentium: mientras están ralentizados, los enemigos hacen un 25% menos de daño y reciben un 25% más",
+      "6": "Silentium: mientras están ralentizados, los enemigos hacen un 27% menos de daño y reciben un 27% más",
+      "7": "Silentium: mientras están ralentizados, los enemigos hacen un 29% menos de daño y reciben un 29% más",
+      "8": "Silentium: mientras están ralentizados, los enemigos hacen un 31% menos de daño y reciben un 31% más",
+      "9": "Silentium: mientras están ralentizados, los enemigos hacen un 33% menos de daño y reciben un 33% más"
+    },
+    "36": {
+      "0": "Los objetivos arden con un 28% del golpe en 3 s",
+      "1": "Los objetivos arden con un 31% del golpe en 3 s",
+      "2": "Los objetivos arden con un 34% del golpe en 3 s",
+      "3": "Los objetivos arden con un 37% del golpe en 3 s",
+      "4": "Los objetivos arden con un 40% del golpe en 3 s",
+      "5": "Los objetivos arden con un 43% del golpe en 3 s",
+      "6": "Los objetivos arden con un 46% del golpe en 3 s",
+      "7": "Los objetivos arden con un 49% del golpe en 3 s",
+      "8": "Los objetivos arden con un 52% del golpe en 3 s",
+      "9": "Los objetivos arden con un 55% del golpe en 3 s"
+    },
+    "37": {
+      "0": "+15% de área",
+      "1": "+18% de área",
+      "2": "+21% de área",
+      "3": "+24% de área",
+      "4": "+27% de área",
+      "5": "+30% de área",
+      "6": "+33% de área",
+      "7": "+36% de área",
+      "8": "+39% de área",
+      "9": "+42% de área"
+    },
+    "38": {
+      "0": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +20%)",
+      "1": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +22%)",
+      "2": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +24%)",
+      "3": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +26%)",
+      "4": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +28%)",
+      "5": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +30%)",
+      "6": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +32%)",
+      "7": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +34%)",
+      "8": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +36%)",
+      "9": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +38%)"
+    },
+    "39": {
+      "0": "+25% de área",
+      "1": "+30% de área",
+      "2": "+35% de área",
+      "3": "+40% de área",
+      "4": "+45% de área",
+      "5": "+50% de área",
+      "6": "+55% de área",
+      "7": "+60% de área",
+      "8": "+65% de área",
+      "9": "+70% de área"
+    },
+    "40": {
+      "0": "Tiro certero: la última flecha de cada salva sale recta, con un 60% del daño de una flecha y un 25% más de crítico, y atraviesa a todos los que hay en línea hasta 6 m detrás del objetivo (a los jefes, sin el crítico)"
+    },
+    "41": {
+      "0": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 20% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+      "1": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 25% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+      "2": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 30% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+      "3": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 35% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+      "4": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 40% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+      "5": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 45% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+      "6": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 50% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+      "7": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 55% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+      "8": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 60% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+      "9": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 65% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar"
+    },
+    "42": {
+      "0": "+25% de duración"
+    },
+    "43": {
+      "0": "Carro acorazado: al saltar te cura un 15% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+      "1": "Carro acorazado: al saltar te cura un 17% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+      "2": "Carro acorazado: al saltar te cura un 19% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+      "3": "Carro acorazado: al saltar te cura un 21% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+      "4": "Carro acorazado: al saltar te cura un 23% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+      "5": "Carro acorazado: al saltar te cura un 25% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+      "6": "Carro acorazado: al saltar te cura un 27% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+      "7": "Carro acorazado: al saltar te cura un 29% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+      "8": "Carro acorazado: al saltar te cura un 31% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+      "9": "Carro acorazado: al saltar te cura un 33% de tu vida máxima y, mientras dura, los que te golpean salen despedidos"
+    },
+    "44": {
+      "0": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 20% más fuerte, hasta 3 veces",
+      "1": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 25% más fuerte, hasta 3 veces",
+      "2": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 30% más fuerte, hasta 3 veces",
+      "3": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 35% más fuerte, hasta 3 veces",
+      "4": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 40% más fuerte, hasta 3 veces",
+      "5": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 45% más fuerte, hasta 3 veces",
+      "6": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 50% más fuerte, hasta 3 veces",
+      "7": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 55% más fuerte, hasta 3 veces",
+      "8": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 60% más fuerte, hasta 3 veces",
+      "9": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 65% más fuerte, hasta 3 veces"
+    },
+    "45": {
+      "0": "11% de aturdir 1 s",
+      "1": "12% de aturdir 1 s",
+      "2": "13% de aturdir 1 s",
+      "3": "14% de aturdir 1 s",
+      "4": "15% de aturdir 1 s",
+      "5": "16% de aturdir 1 s",
+      "6": "17% de aturdir 1 s",
+      "7": "18% de aturdir 1 s",
+      "8": "19% de aturdir 1 s",
+      "9": "20% de aturdir 1 s"
+    },
+    "46": {
+      "0": "+1 pulso",
+      "1": "+1 pulso",
+      "2": "+2 pulsos",
+      "3": "+2 pulsos",
+      "4": "+3 pulsos",
+      "5": "+3 pulsos",
+      "6": "+4 pulsos",
+      "7": "+4 pulsos",
+      "8": "+5 pulsos",
+      "9": "+5 pulsos"
+    },
+    "47": {
+      "0": "Abanico mayor: los abanicos son un 35% más grandes de base y el primero pega 130% más; los demás, que pegan menos que el anterior, suben con él"
+    },
+    "48": {
+      "0": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 15% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+      "1": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 20% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+      "2": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 25% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+      "3": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 30% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+      "4": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 35% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+      "5": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 40% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+      "6": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 45% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+      "7": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 50% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+      "8": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 55% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+      "9": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 60% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar"
+    },
+    "49": {
+      "0": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 50% de su daño",
+      "1": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 55% de su daño",
+      "2": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 60% de su daño",
+      "3": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 65% de su daño",
+      "4": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 70% de su daño",
+      "5": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 75% de su daño",
+      "6": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 80% de su daño",
+      "7": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 85% de su daño",
+      "8": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 90% de su daño",
+      "9": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 95% de su daño"
+    },
+    "50": {
+      "0": "+50% de duración del daño al salir",
+      "1": "+75% de duración del daño al salir",
+      "2": "+100% de duración del daño al salir",
+      "3": "+125% de duración del daño al salir",
+      "4": "+150% de duración del daño al salir",
+      "5": "+175% de duración del daño al salir",
+      "6": "+200% de duración del daño al salir",
+      "7": "+225% de duración del daño al salir",
+      "8": "+250% de duración del daño al salir",
+      "9": "+275% de duración del daño al salir"
+    },
+    "51": {
+      "0": "Bomba de humo: al ocultarte sueltas una nube de humo que ciega 2 s a los enemigos de alrededor y los aparta"
+    },
+    "52": {
+      "0": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 25% del golpe (también las columnas de Juicio divino)",
+      "1": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 28% del golpe (también las columnas de Juicio divino)",
+      "2": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 31% del golpe (también las columnas de Juicio divino)",
+      "3": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 34% del golpe (también las columnas de Juicio divino)",
+      "4": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 37% del golpe (también las columnas de Juicio divino)",
+      "5": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 40% del golpe (también las columnas de Juicio divino)",
+      "6": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 43% del golpe (también las columnas de Juicio divino)",
+      "7": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 46% del golpe (también las columnas de Juicio divino)",
+      "8": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 49% del golpe (también las columnas de Juicio divino)",
+      "9": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 52% del golpe (también las columnas de Juicio divino)"
+    },
+    "53": {
+      "0": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 60% del golpe",
+      "1": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 65% del golpe",
+      "2": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 70% del golpe",
+      "3": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 75% del golpe",
+      "4": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 80% del golpe",
+      "5": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 85% del golpe",
+      "6": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 90% del golpe",
+      "7": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 95% del golpe",
+      "8": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 100% del golpe",
+      "9": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 105% del golpe"
+    },
+    "54": {
+      "0": "Raíz de Yggdrasil: planta un círculo de vida donde la lanzas; dentro te curas el doble y recibes un 15% menos de daño"
+    },
+    "55": {
+      "0": "Arma encendida: durante 5 s tras cada Explosión Magnum, los golpes de tus ataques básicos y de tus otras skills queman un 100% de su daño en 10 s (con Magnum infernal, en 5 s)"
+    },
+    "56": {
+      "0": "Nube tóxica: donde revienta el frasco queda una nube 4 s que envenena y ralentiza a los que la cruzan"
+    },
+    "57": {
+      "0": "Cadenas del campeón: Provocar arrastra hacia ti a los provocados (salvo jefes); los que mueren provocados te curan un 2% de tu vida máxima"
+    },
+    "58": {
+      "0": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 30% más rápido durante 4 s",
+      "1": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 33% más rápido durante 4 s",
+      "2": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 36% más rápido durante 4 s",
+      "3": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 39% más rápido durante 4 s",
+      "4": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 42% más rápido durante 4 s",
+      "5": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 45% más rápido durante 4 s",
+      "6": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 48% más rápido durante 4 s",
+      "7": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 51% más rápido durante 4 s",
+      "8": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 54% más rápido durante 4 s",
+      "9": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 57% más rápido durante 4 s"
+    },
+    "59": {
+      "0": "Adoramus: los orbes ciegan 2 s a los que tocan y te curan un <1% de tu vida máxima por cada uno (como mucho un 1% por segundo)"
+    },
+    "60": {
+      "0": "Tormenta de arena: la arena se queda flotando 3 s delante de ti; ciega a los que la cruzan y los ralentiza un 50% durante 3 s"
+    },
+    "61": {
+      "0": "Danza de sombras: al aparecer estalla una onda de sombra que aturde a todos los de alrededor"
+    },
+    "62": {
+      "0": "+10% de daño",
+      "1": "+20% de daño",
+      "2": "+30% de daño",
+      "3": "+40% de daño",
+      "4": "+50% de daño",
+      "5": "+60% de daño",
+      "6": "+70% de daño",
+      "7": "+80% de daño",
+      "8": "+90% de daño",
+      "9": "+100% de daño"
+    },
+    "63": {
+      "0": "+100% de velocidad de proyectil"
+    },
+    "64": {
+      "0": "Muralla de escudos: lanza todos sus escudos (escudos por cada objetivo) a la vez en círculo a tu alrededor, repartidos por igual, sin apuntar a nadie"
+    },
+    "65": {
+      "0": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 150% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+      "1": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 165% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+      "2": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 180% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+      "3": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 195% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+      "4": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 210% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+      "5": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 225% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+      "6": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 240% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+      "7": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 255% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+      "8": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 270% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+      "9": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 285% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)"
+    },
+    "66": {
+      "0": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 60% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+      "1": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 65% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+      "2": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 70% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+      "3": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 75% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+      "4": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 80% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+      "5": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 85% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+      "6": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 90% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+      "7": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 95% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+      "8": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 100% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+      "9": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 105% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto"
+    },
+    "67": {
+      "0": "Rebote: la piedra rebota a 2 enemigos cercanos más con un 70% de su daño y también los aturde"
+    },
+    "68": {
+      "0": "+20% de duración",
+      "1": "+25% de duración",
+      "2": "+30% de duración",
+      "3": "+35% de duración",
+      "4": "+40% de duración",
+      "5": "+45% de duración",
+      "6": "+50% de duración",
+      "7": "+55% de duración",
+      "8": "+60% de duración",
+      "9": "+65% de duración"
+    },
+    "69": {
+      "0": "Clientela: los monstruos van un 40% más rápido hacia la máquina y los atrae desde un 50% más lejos (el reventón no llega más lejos)"
+    },
+    "70": {
+      "0": "Pago por adelantado: la marca da un 15% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+      "1": "Pago por adelantado: la marca da un 16% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+      "2": "Pago por adelantado: la marca da un 17% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+      "3": "Pago por adelantado: la marca da un 18% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+      "4": "Pago por adelantado: la marca da un 19% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+      "5": "Pago por adelantado: la marca da un 20% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+      "6": "Pago por adelantado: la marca da un 21% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+      "7": "Pago por adelantado: la marca da un 22% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+      "8": "Pago por adelantado: la marca da un 23% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+      "9": "Pago por adelantado: la marca da un 24% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento"
+    }
+  },
+  "rarity": {
+    "0": "Común",
+    "1": "Poco común",
+    "2": "Raro",
+    "3": "Épico",
+    "4": "Legendario",
+    "5": "Relic"
+  },
+  "intimacy": {
+    "0": "Neutral",
+    "1": "Cordial",
+    "2": "Leal"
+  },
+  "runItem": {
+    "bArea": "Bendición de área",
+    "bCast": "Bendición de casteo",
+    "bCd": "Bendición de enfriamiento",
+    "bDmg": "Bendición de daño",
+    "bDouble": "Bendición de doble casteo",
+    "bLifesteal": "Bendición vampírica",
+    "bPlenty": "Bendición de la abundancia",
+    "bReach": "Bendición de alcance",
+    "bRegen": "Bendición de regeneración",
+    "bWisdom": "Bendición de la sabiduría",
+    "eArea": "Elixir de área",
+    "eArmor": "Elixir de armadura",
+    "eCast": "Elixir de casteo",
+    "eCrit": "Elixir de crítico",
+    "eCritdmg": "Elixir de daño crítico",
+    "eDmg": "Elixir de daño",
+    "eDodge": "Elixir de Flee",
+    "eDot": "Elixir de daño en el tiempo",
+    "eHp": "Elixir de vida",
+    "eSurprise": "Elixir de sorpresa",
+    "pArea": "Poción de área",
+    "pArmor": "Poción de armadura",
+    "pCast": "Poción de casteo",
+    "pCd": "Poción de enfriamiento",
+    "pDiscovery": "Poción de descubrimiento",
+    "pDmg": "Poción de daño",
+    "pGreed": "Poción de la avaricia",
+    "pHp": "Poción de vida",
+    "pPickup": "Poción de recolección",
+    "pReach": "Poción de alcance",
+    "pRegen": "Poción de regeneración",
+    "pSpeed": "Poción de velocidad",
+    "dStr": "Plato de STR",
+    "dAgi": "Plato de AGI",
+    "dVit": "Plato de VIT",
+    "dInt": "Plato de INT",
+    "dDex": "Plato de DEX",
+    "dLuk": "Plato de LUK",
+    "gAvarice": "Artefacto de la avaricia",
+    "gWar": "Artefacto de la guerra",
+    "gExecutioner": "Artefacto del verdugo",
+    "gMight": "Artefacto de la fuerza",
+    "gThought": "Artefacto del pensamiento",
+    "gMemory": "Artefacto de la memoria",
+    "gBulwark": "Artefacto del baluarte",
+    "gWind": "Artefacto del viento",
+    "gLife": "Artefacto de la vida",
+    "gWisdom": "Artefacto de la sabiduría",
+    "gBinding": "Artefacto de la atadura",
+    "gTrickery": "Artefacto del engaño",
+    "gTorment": "Artefacto del tormento"
+  },
+  "card": {
+    "4001": {
+      "bonuses": {
+        "0": "+3% de Flee",
+        "1": "+2% de crítico"
+      }
+    },
+    "4002": {
+      "bonuses": {
+        "0": "+30 HP máximo"
+      }
+    },
+    "4003": {
+      "bonuses": {
+        "0": "+40 HP máximo"
+      }
+    },
+    "4004": {
+      "bonuses": {
+        "0": "+6% de velocidad de proyectil",
+        "1": "+3% de daño"
+      }
+    },
+    "4006": {
+      "bonuses": {
+        "0": "+3% de crítico",
+        "1": "+2% de Flee"
+      }
+    },
+    "4007": {
+      "bonuses": {
+        "0": "-3% de daño recibido"
+      }
+    },
+    "4008": {
+      "bonuses": {
+        "0": "+3% de daño",
+        "1": "+10 HP máximo"
+      }
+    },
+    "4009": {
+      "bonuses": {
+        "0": "+5% de velocidad de movimiento"
+      }
+    },
+    "4010": {
+      "bonuses": {
+        "0": "+5 de Celeridad"
+      }
+    },
+    "4012": {
+      "bonuses": {
+        "0": "+25 HP máximo",
+        "1": "+1 de armadura"
+      }
+    },
+    "4014": {
+      "bonuses": {
+        "0": "+40 HP máximo"
+      }
+    },
+    "4015": {
+      "bonuses": {
+        "0": "+5% de Flee"
+      }
+    },
+    "4016": {
+      "bonuses": {
+        "0": "+3% de Flee"
+      }
+    },
+    "4017": {
+      "bonuses": {
+        "0": "+5% de aturdir al golpear"
+      }
+    },
+    "4019": {
+      "bonuses": {
+        "0": "+3% de daño",
+        "1": "+1% de crítico"
+      }
+    },
+    "4020": {
+      "bonuses": {
+        "0": "+3% de aturdir al golpear"
+      }
+    },
+    "4021": {
+      "bonuses": {
+        "0": "+4% de daño"
+      }
+    },
+    "4022": {
+      "bonuses": {
+        "0": "+2 de armadura"
+      }
+    },
+    "4023": {
+      "bonuses": {
+        "0": "+3 de Celeridad"
+      }
+    },
+    "4024": {
+      "bonuses": {
+        "0": "+4% de aturdir al golpear"
+      },
+      "expandedStatus": {
+        "0": "+5% de probabilidad de dormir al golpear"
+      }
+    },
+    "4025": {
+      "bonuses": {
+        "0": "+4% de daño",
+        "1": "+2% de aturdir al golpear"
+      }
+    },
+    "4026": {
+      "bonuses": {
+        "0": "+2% de crítico",
+        "1": "+2% de daño"
+      }
+    },
+    "4027": {
+      "bonuses": {
+        "0": "+2 AGI"
+      }
+    },
+    "4028": {
+      "bonuses": {
+        "0": "+2 STR"
+      }
+    },
+    "4029": {
+      "bonuses": {
+        "0": "+3% de daño",
+        "1": "+2% de crítico"
+      }
+    },
+    "4030": {
+      "bonuses": {
+        "0": "+5% de daño"
+      }
+    },
+    "4033": {
+      "bonuses": {
+        "0": "+0,5 HP/s"
+      }
+    },
+    "4034": {
+      "bonuses": {
+        "0": "+2 DEX"
+      }
+    },
+    "4035": {
+      "bonuses": {
+        "0": "+5% de daño"
+      }
+    },
+    "4037": {
+      "bonuses": {
+        "0": "+3% de crítico",
+        "1": "+2% de daño"
+      }
+    },
+    "4038": {
+      "bonuses": {
+        "0": "+1 HP/s"
+      }
+    },
+    "4040": {
+      "bonuses": {
+        "0": "+4% de velocidad de movimiento",
+        "1": "+2% de Flee"
+      }
+    },
+    "4041": {
+      "bonuses": {
+        "0": "+1 de armadura",
+        "1": "+20 HP máximo"
+      }
+    },
+    "4044": {
+      "bonuses": {
+        "0": "+12% de radio de recogida",
+        "1": "+3% de velocidad de movimiento"
+      }
+    },
+    "4047": {
+      "bonuses": {
+        "0": "+12% de Flee",
+        "1": "+-0,5 HP/s"
+      }
+    },
+    "4048": {
+      "bonuses": {
+        "0": "+2 STR"
+      }
+    },
+    "4049": {
+      "bonuses": {
+        "0": "+5% de daño"
+      }
+    },
+    "4052": {
+      "bonuses": {
+        "0": "+2 INT"
+      }
+    },
+    "4054": {
+      "bonuses": {
+        "0": "+60 HP máximo",
+        "1": "+2 de armadura"
+      }
+    },
+    "4055": {
+      "bonuses": {
+        "0": "+5% de aturdir al golpear",
+        "1": "+2% de daño"
+      }
+    },
+    "4060": {
+      "bonuses": {
+        "0": "+8% de daño"
+      }
+    },
+    "4061": {
+      "bonuses": {
+        "0": "+1 de armadura",
+        "1": "-3% de daño recibido"
+      }
+    },
+    "4066": {
+      "bonuses": {
+        "0": "-8% de daño recibido"
+      }
+    },
+    "4069": {
+      "bonuses": {
+        "0": "+5% de daño"
+      }
+    },
+    "4071": {
+      "bonuses": {
+        "0": "+5% de Flee"
+      },
+      "defenseModifiers": {
+        "0": "-30% de daño de elemento No muerto"
+      }
+    },
+    "4073": {
+      "bonuses": {
+        "0": "+15% de zeny"
+      }
+    },
+    "4074": {
+      "bonuses": {
+        "0": "-3% de daño recibido"
+      }
+    },
+    "4075": {
+      "bonuses": {
+        "0": "+1 de armadura",
+        "1": "-2% de daño recibido"
+      }
+    },
+    "4077": {
+      "bonuses": {
+        "0": "+4 de Celeridad"
+      }
+    },
+    "4080": {
+      "bonuses": {
+        "0": "+5% de daño"
+      }
+    },
+    "4084": {
+      "bonuses": {
+        "0": "+5% de área"
+      }
+    },
+    "4085": {
+      "bonuses": {
+        "0": "+12% de daño a jefes y no-muertos"
+      }
+    },
+    "4086": {
+      "bonuses": {
+        "0": "+5% de crítico"
+      }
+    },
+    "4089": {
+      "bonuses": {
+        "0": "+1 de armadura",
+        "1": "-3% de daño recibido"
+      }
+    },
+    "4090": {
+      "bonuses": {
+        "0": "+2 de armadura"
+      }
+    },
+    "4091": {
+      "bonuses": {
+        "0": "+5% de crítico"
+      }
+    },
+    "4093": {
+      "bonuses": {
+        "0": "+25 HP máximo"
+      }
+    },
+    "4094": {
+      "bonuses": {
+        "0": "+2% de crítico",
+        "1": "+5% de daño crítico"
+      }
+    },
+    "4095": {
+      "bonuses": {
+        "0": "+5% de Flee"
+      }
+    },
+    "4098": {
+      "bonuses": {
+        "0": "+4% de Flee",
+        "1": "+2% de velocidad de movimiento"
+      }
+    },
+    "4100": {
+      "bonuses": {
+        "0": "+4 de Celeridad",
+        "1": "+15 HP máximo"
+      }
+    },
+    "4102": {
+      "bonuses": {
+        "0": "+8% de Flee",
+        "1": "+4% de daño recibido"
+      }
+    },
+    "4103": {
+      "bonuses": {
+        "0": "+4% de área"
+      }
+    },
+    "4111": {
+      "bonuses": {
+        "0": "+8% de daño a jefes y élites"
+      }
+    },
+    "4114": {
+      "bonuses": {
+        "0": "+1 de armadura",
+        "1": "+25 HP máximo"
+      }
+    },
+    "4116": {
+      "bonuses": {
+        "0": "+5% de Flee"
+      },
+      "defenseModifiers": {
+        "0": "-30% de daño de elemento Sombra"
+      }
+    },
+    "4118": {
+      "bonuses": {
+        "0": "+5% de daño"
+      }
+    },
+    "4120": {
+      "bonuses": {
+        "0": "-4% de daño recibido"
+      }
+    },
+    "4123": {
+      "bonuses": {
+        "0": "+12% de velocidad de movimiento",
+        "1": "+2 de armadura"
+      }
+    },
+    "4125": {
+      "bonuses": {
+        "0": "+6% de daño"
+      }
+    },
+    "4126": {
+      "bonuses": {
+        "0": "+5 ATK"
+      },
+      "attackModifiers": {
+        "0": "+15% de daño a Grande"
+      }
+    },
+    "4128": {
+      "bonuses": {
+        "0": "-15% de daño recibido"
+      }
+    },
+    "4131": {
+      "bonuses": {
+        "0": "+8% de velocidad de movimiento",
+        "1": "+0,6 HP/s al moverte"
+      }
+    },
+    "4137": {
+      "bonuses": {
+        "0": "+15% de daño a jefes y élites",
+        "1": "+5% de daño"
+      }
+    },
+    "4143": {
+      "bonuses": {
+        "0": "+3 de armadura",
+        "1": "+40 HP máximo"
+      }
+    },
+    "4144": {
+      "bonuses": {
+        "0": "Revives una vez por partida con toda la vida"
+      }
+    },
+    "4147": {
+      "bonuses": {
+        "0": "+20% de área",
+        "1": "+10% de daño"
+      }
+    },
+    "4155": {
+      "bonuses": {
+        "0": "+8% de daño",
+        "1": "+3% de crítico"
+      }
+    },
+    "4156": {
+      "bonuses": {
+        "0": "+2% de crítico",
+        "1": "+10% de daño crítico"
+      }
+    },
+    "4157": {
+      "bonuses": {
+        "0": "+2% de crítico",
+        "1": "+10% de daño crítico"
+      }
+    },
+    "4159": {
+      "bonuses": {
+        "0": "+2 AGI",
+        "1": "+2,5% de Flee"
+      }
+    },
+    "4172": {
+      "bonuses": {
+        "0": "+20% de daño crítico"
+      }
+    },
+    "4174": {
+      "bonuses": {
+        "0": "-12% de daño recibido"
+      }
+    },
+    "4178": {
+      "bonuses": {
+        "0": "+4% de velocidad de movimiento"
+      }
+    },
+    "4179": {
+      "bonuses": {
+        "0": "+1 AGI",
+        "1": "+2% de Flee"
+      }
+    },
+    "4183": {
+      "bonuses": {
+        "0": "+1 STR",
+        "1": "+4% de daño"
+      }
+    },
+    "4188": {
+      "defenseModifiers": {
+        "0": "-10% de daño de elemento Fuego"
+      }
+    },
+    "4195": {
+      "bonuses": {
+        "0": "-5% de daño recibido"
+      }
+    },
+    "4197": {
+      "bonuses": {
+        "0": "+6% de Flee",
+        "1": "+3% de crítico"
+      }
+    },
+    "4199": {
+      "bonuses": {
+        "0": "+0,6 HP/s"
+      }
+    },
+    "4210": {
+      "bonuses": {
+        "0": "+6% de Flee",
+        "1": "+4% de velocidad de movimiento"
+      }
+    },
+    "4211": {
+      "bonuses": {
+        "0": "+6% de velocidad de movimiento",
+        "1": "+3% de Flee"
+      }
+    },
+    "4212": {
+      "bonuses": {
+        "0": "+2 VIT"
+      }
+    },
+    "4217": {
+      "bonuses": {
+        "0": "+1,2 HP/s"
+      }
+    },
+    "4221": {
+      "bonuses": {
+        "0": "+6% de velocidad de movimiento",
+        "1": "+5% de daño a jefes y no-muertos"
+      }
+    },
+    "4225": {
+      "bonuses": {
+        "0": "+5% de daño"
+      }
+    },
+    "4227": {
+      "bonuses": {
+        "0": "+50% curación de la carne"
+      }
+    },
+    "4239": {
+      "bonuses": {
+        "0": "+8% de EXP"
+      }
+    },
+    "4259": {
+      "bonuses": {
+        "0": "+2 de armadura",
+        "1": "+1 HP/s"
+      }
+    },
+    "4266": {
+      "bonuses": {
+        "0": "+50 HP máximo",
+        "1": "+1 de armadura"
+      }
+    },
+    "4283": {
+      "bonuses": {
+        "0": "+30 HP máximo",
+        "1": "+1 de armadura"
+      }
+    },
+    "4287": {
+      "bonuses": {
+        "0": "-4% de daño recibido",
+        "1": "+30 HP máximo"
+      }
+    },
+    "4290": {
+      "bonuses": {
+        "0": "+50 HP máximo",
+        "1": "+0,5 HP/s"
+      }
+    },
+    "4291": {
+      "bonuses": {
+        "0": "+8% de daño",
+        "1": "+3% de crítico"
+      }
+    },
+    "4292": {
+      "bonuses": {
+        "0": "+2% de crítico",
+        "1": "+10% de daño crítico"
+      }
+    },
+    "4296": {
+      "bonuses": {
+        "0": "+12% de zeny"
+      }
+    },
+    "4306": {
+      "bonuses": {
+        "0": "+5% de Flee"
+      }
+    },
+    "4314": {
+      "bonuses": {
+        "0": "-6% de daño recibido"
+      }
+    },
+    "4318": {
+      "statusInflicts": {
+        "0": "+20% de probabilidad de congelar al golpear"
+      }
+    },
+    "4324": {
+      "statusOnHitTaken": {
+        "0": "+50% de probabilidad de congelar al atacante cuerpo a cuerpo"
+      }
+    },
+    "4328": {
+      "bonuses": {
+        "0": "-6% de daño recibido",
+        "1": "+3% de Flee"
+      }
+    },
+    "4330": {
+      "bonuses": {
+        "0": "+3 INT",
+        "1": "+6 de Celeridad"
+      }
+    },
+    "4340": {
+      "defenseModifiers": {
+        "0": "-30% de daño de raza No muerto"
+      }
+    },
+    "4372": {
+      "bonuses": {
+        "0": "+8% de HP máximo",
+        "1": "+1 HP/s"
+      }
+    },
+    "4375": {
+      "bonuses": {
+        "0": "+10% de Flee"
+      },
+      "defenseModifiers": {
+        "0": "-10% de daño de elemento Neutro"
+      }
+    },
+    "4524": {
+      "bonuses": {
+        "0": "+2 STR"
+      }
+    },
+    "4525": {
+      "bonuses": {
+        "0": "+8% de Flee",
+        "1": "+3% de crítico"
+      }
+    },
+    "94147": {
+      "bonuses": {
+        "0": "+20% de área",
+        "1": "+10% de daño"
+      }
+    },
+    "95061": {
+      "bonuses": {
+        "0": "+4% de crítico",
+        "1": "+8% de daño crítico"
+      }
+    },
+    "95062": {
+      "bonuses": {
+        "0": "+30 HP máximo"
+      }
+    },
+    "95063": {
+      "bonuses": {
+        "0": "+5% de velocidad de movimiento"
+      }
+    },
+    "95064": {
+      "bonuses": {
+        "0": "-3% de daño recibido"
+      }
+    },
+    "95065": {
+      "bonuses": {
+        "0": "+3% de Flee"
+      }
+    },
+    "95092": {
+      "bonuses": {
+        "0": "+5 de Celeridad"
+      }
+    },
+    "95093": {
+      "bonuses": {
+        "0": "+5% de daño"
+      }
+    },
+    "300297": {
+      "bonuses": {
+        "0": "+10% de daño"
+      }
+    }
+  },
+  "skillAspect": {
+    "dmg": "daño",
+    "cd": "enfriamiento",
+    "area": "área",
+    "reach": "alcance",
+    "count": "cantidad",
+    "targets": "objetivos",
+    "pierce": "probabilidad de perforar",
+    "speed": "velocidad",
+    "duration": "duración",
+    "effect": "efecto"
   }
 }

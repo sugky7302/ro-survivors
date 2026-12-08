@@ -1,1 +1,107 @@
-{}
+{
+  "keeper": {
+    "towerGuardian": "タワーの守護者",
+    "close": "閉じる",
+    "labelpisosDe1Minuto": "1分間の階",
+    "bestScore": "最高スコア",
+    "bestFloor": "最高到達階",
+    "towerPoints": "タワーポイント",
+    "endlessTower": "エンドレスタワー",
+    "killNonstopChainCombosAndClimbFloorByFloorWit": "倒し続け、コンボをつなぎ、神格とカードで1階ずつ上りつめよう",
+    "onlyCharactersWithA2ndJobCanEnterTheTower": "タワーに入れるのは2次職のキャラクターだけです。",
+    "theTowerIsClosedToYouDefeatTheMvpOfStageWithT": "タワーはまだ開いていません。このキャラクターで{stage}のMVPを倒すと、最初の10ウェーブが開放されます。",
+    "floor": "階",
+    "playFloorN": "{n}階に挑戦",
+    "towerFloors": "タワーの階",
+    "floorsAB": "{a}–{b}階",
+    "locked": "ロック中",
+    "cleared": "クリア済み",
+    "skillsForTheTower": "タワー用スキル",
+    "available": "使用可能",
+    "fromATalent": "タレントによる",
+    "on": "有効",
+    "couldnTSaveTheChanges": "変更を保存できませんでした。",
+    "youStartWithTheseSkillsAtRank1ThereIsNoExpNoC": "これらのスキルをランク1で所持した状態で始まります。タワーではEXP、宝箱、戦利品はありません。各階の前にスキルを1つ強化するカードを選びます。それ以外の強さは装備、神格、タワーの強化で決まります。",
+    "towerUpgrades": "タワー強化",
+    "nFreePoints": "未使用ポイント{n}",
+    "maxed": "最大",
+    "kafraPoints": "カプラポイント",
+    "allUpgradesGoBackToRank0AndYouGetTheSpentPoin": "すべての強化がランク0に戻り、使ったポイントが戻ります",
+    "resetUpgrades": "強化をリセット",
+    "kp": "KP",
+    "floorN": "{n}階",
+    "score": "スコア",
+    "noRecords": "記録なし",
+    "localReplays": "ローカルリプレイ",
+    "localReplay": "ローカルリプレイ",
+    "noLocalReplays": "ローカルリプレイなし",
+    "bestN": "最高：{n}",
+    "endlessFloors": "エンドレス階",
+    "skills": "スキル",
+    "nOfMaxChosen": "{n}/{max}選択",
+    "upgrades": "強化",
+    "ladder": "ラダー"
+  },
+  "upgrade": {
+    "damage": {
+      "name": "ダメージ"
+    },
+    "crit": {
+      "name": "クリティカル"
+    },
+    "critDmg": {
+      "name": "クリティカルダメージ"
+    },
+    "boss": {
+      "name": "ボス・エリートへのダメージ"
+    },
+    "dot": {
+      "name": "継続ダメージ"
+    },
+    "haste": {
+      "name": "ヘイスト"
+    },
+    "cast": {
+      "name": "詠唱速度"
+    },
+    "double": {
+      "name": "ダブルキャスト"
+    },
+    "area": {
+      "name": "範囲"
+    },
+    "reach": {
+      "name": "近接射程"
+    },
+    "targets": {
+      "name": "ターゲット数"
+    },
+    "proj": {
+      "name": "弾"
+    },
+    "repeat": {
+      "name": "パルス"
+    },
+    "pierce": {
+      "name": "貫通"
+    },
+    "hp": {
+      "name": "最大HP"
+    },
+    "guard": {
+      "name": "タフネス"
+    },
+    "flee": {
+      "name": "回避"
+    },
+    "regen": {
+      "name": "回復"
+    },
+    "lifesteal": {
+      "name": "HP吸収"
+    },
+    "speed": {
+      "name": "速度"
+    }
+  }
+}

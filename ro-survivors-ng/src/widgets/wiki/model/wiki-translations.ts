@@ -1,0 +1,6 @@
+import type { TranslationDomain } from '@shared/lib/i18n';
+
+/** 開啟百科需要的領域，包含各章節參照的實體詞彙。 */
+export const WIKI_TRANSLATION_DOMAINS = [
+  'wiki', 'stage', 'achievement', 'festival', 'equipment', 'card', 'attribute', 'monster', 'job', 'skill',
+] as const satisfies readonly TranslationDomain[];

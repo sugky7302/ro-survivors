@@ -1,1 +1,107 @@
-{}
+{
+  "keeper": {
+    "towerGuardian": "Guardião da Torre",
+    "close": "Fechar",
+    "labelpisosDe1Minuto": "Andares de 1 minuto",
+    "bestScore": "Melhor pontuação",
+    "bestFloor": "Melhor andar",
+    "towerPoints": "Pontos da torre",
+    "endlessTower": "Torre sem Fim",
+    "killNonstopChainCombosAndClimbFloorByFloorWit": "Mate sem parar, encadeie combos e suba andar por andar com sua Divindade e suas cartas",
+    "onlyCharactersWithA2ndJobCanEnterTheTower": "Só personagens com segunda classe podem entrar na torre.",
+    "theTowerIsClosedToYouDefeatTheMvpOfStageWithT": "A torre está fechada para você. Derrote o MVP de {stage} com este personagem para abrir as 10 primeiras ondas.",
+    "floor": "Andar",
+    "playFloorN": "Jogar o andar {n}",
+    "towerFloors": "Andares da torre",
+    "floorsAB": "Andares {a}–{b}",
+    "locked": "Bloqueado",
+    "cleared": "Concluído",
+    "skillsForTheTower": "Habilidades para a torre",
+    "available": "Disponível",
+    "fromATalent": "Por talento",
+    "on": "Ativa",
+    "couldnTSaveTheChanges": "Não foi possível salvar as alterações.",
+    "youStartWithTheseSkillsAtRank1ThereIsNoExpNoC": "Você começa com estas habilidades no grau 1. Na torre não há EXP, baús nem saque: antes de cada andar você escolhe uma carta que melhora uma delas. O resto da sua força vem do seu equipamento, da sua Divindade e das melhorias da torre.",
+    "towerUpgrades": "Melhorias da torre",
+    "nFreePoints": "{n} pontos livres",
+    "maxed": "Completa",
+    "kafraPoints": "Pontos Kafra",
+    "allUpgradesGoBackToRank0AndYouGetTheSpentPoin": "Todas as melhorias voltam ao grau 0 e você recupera os pontos gastos",
+    "resetUpgrades": "Resetar melhorias",
+    "kp": "PK",
+    "floorN": "Andar {n}",
+    "score": "Pontuação",
+    "noRecords": "Sem recordes",
+    "localReplays": "Repetições locais",
+    "localReplay": "Repetição local",
+    "noLocalReplays": "Sem repetições locais",
+    "bestN": "Melhor: {n}",
+    "endlessFloors": "Andares sem fim",
+    "skills": "Habilidades",
+    "nOfMaxChosen": "{n} de {max} escolhidas",
+    "upgrades": "Melhorias",
+    "ladder": "Ranking"
+  },
+  "upgrade": {
+    "damage": {
+      "name": "Dano"
+    },
+    "crit": {
+      "name": "Crítico"
+    },
+    "critDmg": {
+      "name": "Dano crítico"
+    },
+    "boss": {
+      "name": "Dano contra chefes e elites"
+    },
+    "dot": {
+      "name": "Dano contínuo"
+    },
+    "haste": {
+      "name": "Aceleração"
+    },
+    "cast": {
+      "name": "Velocidade de conjuração"
+    },
+    "double": {
+      "name": "Conjuração dupla"
+    },
+    "area": {
+      "name": "Área"
+    },
+    "reach": {
+      "name": "Alcance corpo a corpo"
+    },
+    "targets": {
+      "name": "Alvos"
+    },
+    "proj": {
+      "name": "Projéteis"
+    },
+    "repeat": {
+      "name": "Pulsos"
+    },
+    "pierce": {
+      "name": "Penetração"
+    },
+    "hp": {
+      "name": "HP máximo"
+    },
+    "guard": {
+      "name": "Resistência"
+    },
+    "flee": {
+      "name": "Esquiva"
+    },
+    "regen": {
+      "name": "Regeneração"
+    },
+    "lifesteal": {
+      "name": "Roubo de vida"
+    },
+    "speed": {
+      "name": "Velocidade"
+    }
+  }
+}

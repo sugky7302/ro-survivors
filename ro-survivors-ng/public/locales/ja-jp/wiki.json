@@ -321,5 +321,2506 @@
   "legacyW": {
     "wasd": "WASD",
     "wikiControlsFlechas": "矢印キー"
+  },
+  "guide": {
+    "whatEachOneDoes": "それぞれの効果",
+    "statCalculator": "ステータス計算機",
+    "label1stJob": "1次職",
+    "label2ndJob": "2次職",
+    "attack": "攻撃",
+    "meleeAtk": "近接ATK",
+    "gear3Str": "装備 + 3×STR",
+    "rangedAtk": "遠距離ATK",
+    "gearStr3Dex": "装備 + STR + 3×DEX",
+    "gear3Int": "装備 + 3×INT",
+    "meleeSkillPower": "近接スキル威力",
+    "rangedSkillPower": "遠距離スキル威力",
+    "magicSkillPower": "魔法スキル威力",
+    "meleeBasicAttack": "近接の通常攻撃",
+    "squareRootOfPower": "威力の平方根",
+    "rhythm": "リズム",
+    "haste": "ヘイスト",
+    "agi067": "AGI × 0.67",
+    "skillCooldowns": "スキルのクールタイム",
+    "singleTargetCast": "単体詠唱",
+    "base": "基本",
+    "areaCast": "範囲詠唱",
+    "doubleCast": "ダブルキャスト",
+    "survival": "サバイバル",
+    "maxHp": "最大HP",
+    "regeneration": "回復",
+    "hpS": "HP/s",
+    "meatHeal": "肉の回復量",
+    "flee": "Flee",
+    "cap50": "上限50%",
+    "critical": "クリティカル",
+    "label303PorLuk": "3% + LUK1につき0.3%",
+    "thisBuildSpendsB0BStatusPointsItNeedsBBaseLv1": "このビルドは<b>{0}</b>ステータスポイントを使います：<b>ベースLv {1}</b>が必要です。",
+    "notEvenLevel99IsEnough": "（Lv 99でも足りません！）",
+    "statusPoints": "ステータスポイント",
+    "youStartWithB0BPointsAtCharacterCreationAndEv": "キャラクター作成時に<b>{0}</b>ポイントを持って始まり、ベースLvが上がるたびに<b>floor(レベル / 5) + 3</b>ポイント増えます：Lv 99で合計<b>{1}</b>です。ROと同じく、ステータスは高いほど上げるコストが増えます：",
+    "raise": "上昇",
+    "cost": "コスト",
+    "totalSpent": "合計消費",
+    "youCanResetYourStatsFromTheCharacterPanelAtAn": "ステータスはキャラクターパネルからいつでもリセットできます。",
+    "theDamageChain": "ダメージの連鎖",
+    "whereAtkAndMatkComeFrom": "ATKとMATKの出どころ",
+    "whatEachSkillUsesIsDecidedByItsTagsNotYourJob": "各スキルが何を使うかは職業ではなくタグで決まります：物理スキルなら、STRのアコライトもメイスで同じだけ強く殴れます。ハイブリッドスキル（アルカナショット、ファイアーアロー）は遠距離ATKとMATKを合算します。",
+    "past50EachStrIntOrDexPointAddsLessAtkMatkThan": "50を超えると、STR・INT・DEXは1ポイントごとに増えるATK/MATKが前より少なくなります（99で約79相当）。ただし増加が止まることはありません。装備のATKとMATKはそのまま加算されます。",
+    "powerAnAcceleratingCurve": "威力：加速する曲線",
+    "atkDoesNotAddFlatDamageItBecomesABPowerMultip": "ATKはダメージに固定値を足すのではなく、<b>威力倍率</b>になります。最初のポイントはほとんど効果が見えず、最後のほうは絶大です。2次職も同じ曲線を使い、同じステータスで1次職の×1.1になります。また、一部の1次職スキルは特定の2次職ではダメージが下がります。",
+    "power": "威力",
+    "with": "条件",
+    "labelskills1stJob": "1次職のスキル",
+    "labelskills2ndJob": "2次職のスキル",
+    "labelbasico1stJob": "1次職の通常攻撃",
+    "basic1st": "1次職の通常攻撃",
+    "theBasicAttack": "通常攻撃",
+    "theBasicAttackHitsVeryOftenSoItScalesWithTheB": "通常攻撃は非常に頻繁に当たるため、スキルを食わないよう威力の<b>平方根</b>で伸びます。2次職の伸びはスキルと同じく丸ごと受けます。ソードマンとマーチャント（とその2次職）は、近接の通常攻撃で片手武器なら<b>75%増</b>、両手武器なら<b>125%増</b>のダメージ。シーフは<b>35%増</b>と<b>50%増</b>です。",
+    "hitCalculator": "ダメージ計算機",
+    "skill": "スキル",
+    "normalHit": "通常ヒット",
+    "baseX7b47361a": "基本",
+    "scalesWith": "伸びの元",
+    "usesTheStatsFromTheStatsCalculatorItIsAnEstim": "ステータス計算機のステータスを使います。目安の値です：マーク、バフ、特殊効果のあるタレント、ターゲットの弱点は考慮しません。",
+    "criticalAndDoubleCast": "クリティカルとダブルキャスト",
+    "doubleCastMakesASkillOrAttackFireTwiceInARowW": "ダブルキャストは、クールタイムを消費せずにスキルや攻撃を2回連続で発動させます。",
+    "manyStatsDonTAddUpLinearlyTheFirstPointsAreWo": "多くのステータスは直線的には伸びません：最初のポイントは価値が高く、その後は少しずつ下がります。ひとつだけを積んでゲームを壊せるビルドはないので、分散させるのが得策です。",
+    "interactiveCurves": "インタラクティブな曲線",
+    "hasteXd0c047e5": "ヘイスト",
+    "cooldownAt": "クールタイム",
+    "equals": "相当",
+    "area": "範囲",
+    "reachAndSpeed": "射程・速度",
+    "ofEveryHit": "（一撃ごと）",
+    "levels": "レベル",
+    "ofTheExp": "のEXP",
+    "cooldownBase11Haste100": "クールタイム = 基本 × 1 / (1 + ヘイスト / 100)",
+    "itComesFromAgi0PerPointEachSkillSCooldownUpgr": "AGI（1ポイントにつき{0}）、各スキルのクールタイム強化（コモン強化1回で+6）、ポーション、祝福、装備、バフから得られます。100ポイントでクールタイムが半分、300で4分の1になります。詠唱速度も同じ仕組みで、DEXで詠唱が短縮された後に適用されます（単体はDEX {1}、範囲スキルはDEX {2}で無詠唱）。",
+    "reachAndSpeedAppliedBonus1Bonus2": "射程・速度：適用値 = ボーナス / (1 + ボーナス / 2)",
+    "areaAddsUpAllItsSourcesGearChestsPassivesTale": "範囲はすべての出どころ（装備、宝箱、パッシブ、タレント、スキルのカード、Deity）を合計し、曲線を一度だけ通ります。+70%までは全額、その後は1ポイントごとの効果が減り+200%に近づきます。近接の射程と移動速度は最初の1ポイントから効果が減り、上限は同じく+200%です。",
+    "gearDefAndItsRefineWorksLikeRoHardDefItRemove": "装備DEF（と精錬）はROの除算DEFのように働きます：一撃ごとに一定割合を軽減し、1ポイントごとの価値は少しずつ下がります。他の軽減とは乗算され、その上限には含まれません。",
+    "discoveryMakesHigherQualitiesWeighMoreSkillUp": "発見は、高い品質（スキル強化、宝箱アイテム、戦利品）が出やすくなる効果です。収穫逓減があり d / (1 + d)、各段階の重みが2倍に届くことはありません。",
+    "forEveryLevelYourBaseLvIsAboveTheMonsterItsEx": "ベースLvがモンスターより1上がるごとに、そのEXP（ベースとジョブ）は{0}倍になります（最低1%）。自分よりレベルの高いモンスターからは満額のEXPが得られます。そのため、各ステージで上がるレベルはモンスターより少し上までです。",
+    "caps": "上限",
+    "stat": "ステータス",
+    "cap": "上限",
+    "notes": "備考",
+    "meleeBasicAttackXd6020f17": "近接の通常攻撃",
+    "whatAddsAndWhatChains": "加算されるものと乗算されるもの",
+    "damageCritHpOrAreaBonusesFromDifferentSources": "異なる出どころのダメージ、クリティカル、HP、範囲のボーナスは、適用前に<b>加算</b>されます。ヘイストと詠唱速度も加算されますが、その後で曲線を通ります。宝箱アイテムのクールタイム短縮は乗算されます：−16%と−12%でクールタイムは72%ではなく74%になります。",
+    "diminishingReturns": "収穫逓減",
+    "whatTheRunAddsCountsInFullUpToAThresholdPastI": "ランで得た分はしきい値までは全額で計算されます。超えると1ポイントごとの効果が減り、合計は上限に近づきますが決して届きません。各スキルのレベルアップカードはまとめて計算し、宝箱のカードとパッシブは1枚ずつ別々の曲線で計算されます。装備・タレント・Deityは常に全額です。範囲は別枠で、ランで得た分（宝箱・パッシブ・カード・Deity）の合計が一本の曲線を通り、装備とタレントはその上に全額で加わります。",
+    "source": "出どころ",
+    "fullUpTo": "全額まで",
+    "ceiling": "上限",
+    "damageYouTake": "受けるダメージ",
+    "damageMax1HitArmor1Reduction1Def": "ダメージ = max(1, (攻撃 − アーマー) × (1 − 軽減) × (1 − DEF%))",
+    "firstBFleeBIsRolledIfYouDodgeTheHitDoesNothin": "まず<b>Flee</b>の判定：回避すれば攻撃は無効です（「Miss」と表示）。次に<b>アーマー</b>がすべての攻撃から固定値を差し引き（弱いモンスターに強力）、<b>軽減</b>が割合で減らし（上限60%）、さらに装備の<b>DEF</b>が割合で減らします。",
+    "perLandedHit": "命中1回あたり",
+    "averageWithFlee": "Flee込みの平均",
+    "youAvoid": "回避できるのは",
+    "ofTheDamage": "のダメージ",
+    "healing": "回復",
+    "how": "方法",
+    "label01HpSPorPuntoDeVitMasLaDeEquipoYCo": "VIT1ポイントにつき0.1 HP/秒、加えて装備と宝箱（一部は静止中または移動中のみ）",
+    "meat": "肉",
+    "heals15OfMaxHpMin30DroppedBy15OfMonstersAlway": "最大HPの15%を回復（最低30）。モンスターの1.5%がドロップし、エリートは必ず、ボスは2倍ドロップします。HPが低いまま45秒肉がないと、次に倒した敵が必ずドロップします。",
+    "levelUp": "レベルアップ",
+    "eachRunLevelHeals30OfMaxHp": "ランLvが上がるたびに最大HPの30%を回復します。",
+    "lifesteal": "HP吸収",
+    "healsPartOfTheDamageYouDealUpTo3OfYourHpPerSe": "与えたダメージの一部を回復します。上限は毎秒HPの3%です。",
+    "revive": "復活",
+    "someItemsAndTalentsBringYouBackAtFullHpOncePe": "一部のアイテムやタレントは、ランごとに1回、HP全快で復活させてくれます。",
+    "vitAlsoIncreasesHealingFromMeatBy2PerPoint": "VITは1ポイントにつき肉の回復量も2%増やします。",
+    "statusEffects": "状態異常",
+    "bossesTelegraph": "ボスの予兆",
+    "miniBossAndMvpSkillsMarkTheRedAreaTheyWillHit": "ミニボスとMVPのスキルは、攻撃する範囲を赤く示し、内側から満たしていきます：満タンになると、まだ中にいる者に命中します。遠距離モンスターも足元に円を出して同じことをし、矢はその射線から外れれば避けられます。",
+    "bossResistance": "ボスの耐性",
+    "miniBossesAndMvpsResistPartOfTheDamageFromThe": "ミニボスとMVPは、以下のスキルのダメージ（タレント、Deityを含む）を一部軽減します。下記の通常攻撃も軽減します。その他のスキルと通常攻撃は全ダメージを与えます。",
+    "basicAttacksDuring0": "{0}中の通常攻撃",
+    "wanderingShadow": "さまよう影",
+    "label0SinDeityAlJefeAlQueApunta": "{0}（Deityなし、狙ったボスに）",
+    "shieldBash": "シールドバッシュ",
+    "labelcapsulasDe0": "{0}のカプセル",
+    "vending": "露店開設",
+    "pronteraLibrarian": "プロンテラの司書",
+    "searchTheWiki": "Wikiを検索…",
+    "wiki": "ウィキ",
+    "theGameLoop": "ゲームの流れ",
+    "everyRunLevel": "ランLvごと",
+    "damage": "ダメージ",
+    "healOnLevelUp": "レベルアップ時の回復",
+    "cardsToChoose": "選べるカード",
+    "theseBonusesMultiplyOnTopOfEverythingElseAtRu": "これらのボーナスは他のすべてに乗算されます：同じカードでも、ランLv 30ではLv 1より87%強く攻撃できます。",
+    "controls": "操作",
+    "action": "アクション",
+    "keyboardMouse": "キーボード＆マウス",
+    "mobileGamepad": "モバイル / ゲームパッド",
+    "move": "移動",
+    "wasd": "WASD",
+    "arrows": "矢印キー",
+    "click": "クリック",
+    "touchJoystickLeftStick": "タッチジョイスティック · 左スティック",
+    "damageMeter": "ダメージメーター",
+    "minimapButton": "ミニマップのボタン",
+    "pauseCloseWindows": "ポーズ / ウィンドウを閉じる",
+    "startB": "Start · B",
+    "pickACard": "カードを選ぶ",
+    "tapA": "タップ · A",
+    "theControllerCanBeTurnedOffInOptionsControlsU": "コントローラーは 設定 › 操作 › コントローラーを使う でオフにできます（そのブラウザのみ）。汎用コントローラーでL2とR2が軸も動かす場合、押したときにゲームが検知してLT/RTとして扱います。",
+    "tipEveryRunStartsWithA30SecondSoftOpeningWith": "ヒント：どのランも最初の30秒は、モンスターが少なく遅い助走の時間です。その間に最初のスキルを手に入れましょう。",
+    "stats": "ステータス",
+    "refine": "精錬",
+    "jeweler": "宝石商",
+    "expeditions": "遠征",
+    "theFiveQualities": "5つの品質",
+    "chance": "確率",
+    "skillUpgrade": "スキル強化",
+    "weaponAtkMatk": "武器ATK/MATK",
+    "whereTheyApply": "適用対象",
+    "what": "内容",
+    "whatQualityChanges": "品質で変わるもの",
+    "skillUpgrades": "スキル強化",
+    "multipliesHowMuchTheUpgradeAddsLegendaryOnesA": "強化で上がる量に倍率がかかります。レジェンダリーは強化2つ分（エピック1つとレア1つ）です。ターゲット数や弾数などの整数値は、エピックで+1、+2、レジェンダリーで+3。ただし上限のある弾数+は、常にコモンのカードとして1つずつ出ます。貫通確率はコモンの2%からレジェンダリーの10%まで上がります。",
+    "chestItems": "宝箱のアイテム",
+    "withinEachItemSRangeCommonGivesTheMinimumAndL": "各アイテムの範囲内で、コモンは最小値、レジェンダリーは最大値になります。",
+    "equipment": "装備",
+    "moreAffixesSeeGearAndSlightlyMoreAtkMatkOnWea": "付与効果が増え（「装備」を参照）、武器のATK/MATKが少し上がります。",
+    "bossesNeverDropCommonPieces": "ボスはコモンの装備をドロップしません。",
+    "twoDifferentLevels": "2種類のレベル",
+    "baseLv": "Base Lv",
+    "upTo99GrantsStatusPointsForStrAgiVitIntDexAnd": "最大99。STR、AGI、VIT、INT、DEX、LUKのステータスポイントを得ます。必要EXPはROと同じく指数的に増えます。",
+    "jobLv": "Job Lv",
+    "upTo0EachLevelGrantsOneTalentPointItRisesMore": "最大{0}。レベルごとにタレントポイントを1得ます。ベースLvの2倍以上の速さで上がります。",
+    "runLevel": "ランレベル",
+    "startsAt1EveryRunAndIsLostAtTheEndGrantsSkill": "毎回1から始まり、ラン終了で失われます。スキルと強化のカードを得ます。",
+    "baseLvExp": "ベースLvのEXP",
+    "monstersBelowYourBaseLvGiveLessAndLessExpHalf": "ベースLvより低いモンスターほどEXPが減ります（レベル差1ごとに半分）。レベルを上げ続けるには上のステージへ進みましょう。",
+    "howFarJobLvRisesInEachStage": "各ステージでジョブLvが上がる目安",
+    "risesWellUntil": "よく上がる上限",
+    "pastThatJobLvTheStageBarelyGivesJobExpMoveOnT": "そのジョブLvを超えると、そのステージではジョブEXPがほとんど入りません。次のステージへ進みましょう。50までの最後はフェイヨン洞窟の周回になります。",
+    "talentTrees": "タレントツリー",
+    "eachJobHasThreePermanentTalentTreesEachRowNee": "各職業には永続のタレントツリーが3つあります。各行を開くには、前の行ごとにそのツリーで<b>{0}ポイント</b>使う必要があり、別のタレントを最大にしないと取れないものもあります（ツリーの矢印）。タレントは特定のスキル（ダメージ、ターゲット数、扇状範囲、新しい効果）やステータスを強化し、最後の行のタレントはスキルの使い方そのものを変えます。",
+    "asA2ndJobOnlyOneOfItsThreeBranchesCanReceiveP": "二次職では、3つのツリーのうち1つにしかポイントを振れません。それが専門です。一次職のポイントは転職時のまま残ります。ツリーの「…に専門化」ボタンで選び、同じパネルで200カプラポイントでリセットできます。",
+    "browseEveryTalentTree": "すべてのタレントツリーを見る",
+    "youCanResetTalentsFromTheCharacterPanel": "タレントはキャラクターパネルからリセットできます。",
+    "sockets": "ソケット",
+    "gearFromTier3StagesHasOneJewelSocketBesidesIt": "Tier 3ステージの装備にはカードスロットとは別に宝石のソケットが1つ、Relicには2つあります。Tier 1・2の装備にはありません。両手武器では盾が持てないため、宝石の効果が×{0}になります。宝石はGSも上げます。",
+    "whereTheyComeFrom": "入手方法",
+    "everyBossAndMiniBossInATier3StageDropsAnEmera": "Tier 3ステージのボスと中ボスは倒れるとエメラルド（緑）を1つ、光の柱と一緒に落とします。イージーモードでは{0}の確率です。パーティーではNeed/Greedとは別に各プレイヤーに1つずつ落ち、分配の時にいなかった場合は郵便屋さんから届きます。品質は装備と同じく発見率と難易度で決まります。ほかの宝石は宝石商で作ります。",
+    "inThePronteraPlazaThreeTabsBreakEachJewelGive": "プロンテラ広場にいます。タブは3つ。砕く：宝石は品質に応じて宝石の粉になります（{0}）。作る：宝石の粉{1}と{2}カプラポイントで、選んだ色の宝石を、そのステータスか自分の職業のスキル付きで作ります。品質の確率は固定です（{3}）。はめる：宝石をTier 3の装備にはめます。",
+    "jewelsBelongToTheAccountInTheirOwnBagAndCanTB": "宝石はアカウントのもので専用の袋に入り、取引できません。宝石をはめた装備は、外しても永久にアカウントに紐づきます。宝石を外すとダストにならずに砕けます。精錬で装備が壊れると、宝石も一緒に失われます。同じスキルの宝石を2つの装備にはめると効果が重なります。",
+    "requirements": "条件",
+    "toEnterAStageYouNeedToHaveBeatenThePreviousMv": "ステージに入るには、<b>そのキャラクターで</b>前のMVPを倒し、装備中のもので最低ギアスコアを満たす必要があります。プロンテラ城はさらにジョブLv 50が必要です。二次職転職のストーリーで、プレイできるのは1回だけです。",
+    "runsAlwaysStartAtRunLevel1SoInHigherStagesMon": "ランは常にランレベル1から始まるため、上のステージではモンスターが弱った状態で始まり、最初の数分で本来の強さになります。ボスは常に本来の強さで出ます。",
+    "inNormalStagesAllOfTheirMonstersShowUpFromThe": "通常のステージでは、最初の1分からすべてのモンスターが混ざって出現し、HP・ダメージ・EXPはランのその時点に合わせたものになります。最後のモンスター（とそのカード）を狙うのに終盤まで待つ必要はありません。ストーリーとエンドレスタワーはウェーブ順です。",
+    "story": "ストーリー",
+    "expanded": "拡張",
+    "comingSoon": "近日公開",
+    "defeatMvp": "{mvp}を倒す",
+    "labelmvpDe0": "{0}のMVP",
+    "openFromTheStart": "最初から開放",
+    "npcs": "NPC",
+    "yourCharacter": "あなたのキャラクター",
+    "yourCharacterButtonOpensTheirPanelGearCardsSt": "キャラクターボタンでパネルが開きます：装備、カード、ステータス、タレント、ペット、記録。ステータスとタレントのリセットもここからです。インベントリ、カード、鉱石、カプラポイントはアカウントのもので、全キャラクターで共有します。",
+    "howToGetThem": "入手方法",
+    "theirEggDropsFromTheirMonsterLikeCards0FromNo": "タマゴはカードと同じく、そのモンスターからドロップします。通常モンスターから{0}、ボスとミニボスから{1}。すでに持っているペットはドロップしません。進化したペットはタマゴからは孵らず、前のペットを進化させて手に入れます。",
+    "intimacy": "親密度",
+    "from": "元",
+    "bonus": "ボーナス",
+    "intimacyRisesByPlayingRunsWithThePetAbout3Lon": "親密度はペットと一緒にランをすると上がります（長いランで約3回で忠誠）。親しいになると、ペット飼育係がアクセサリーを{0}カプラポイントで売ってくれます。ボーナスが×{1}になります。進化には、ペットが忠誠で、そのボスを{2}回倒していること（アカウントのどのキャラクターでも可）が必要です。",
+    "whenYouPlaySoloYourPetCommentsOnTheRunItGreet": "ソロでプレイすると、ペットがランについて話します。開始時にあいさつし、HPが低いと心配し、連続撃破中は応援し、倒れると悲しみます（最大30秒に1回）。パーティ中は静かにしています。",
+    "everyPetLoyalBonusNoAccessory": "全ペット（忠誠時のボーナス、アクセサリーなし）",
+    "evolvesFrom0": "{0}から進化",
+    "egg": "タマゴ",
+    "achievements": "実績",
+    "achievementsAreAccountWideMilestonesStagesCle": "実績はアカウント全体の目標です：ステージクリア、二次職、MVP撃破、モンスター討伐…。初回達成時に功績ポイントを得て、記録者のところでカード選択の特典ランクと交換できます。ランク1つにつき、1回のランでの使用回数が1回増えます。",
+    "defeatingEachStageBoss200TimesAlsoGivesItsCos": "各ステージのボスを200回倒すと、そのコスチュームも全キャラクター分手に入ります（コスチュームタブ）。",
+    "category": "カテゴリー",
+    "points": "ポイント",
+    "storyMode": "ストーリーモード",
+    "someStagesHaveAStoryVersionWithDialogueAndCut": "一部のステージには、会話とカットシーンのあるストーリー版があります。難易度設定や戦利品はなく、報酬は最後にカードから選びます。ストーリーはステージの通常版より先にプレイし、通常版はストーリーでMVPを倒すと開放されます。",
+    "sunkenShip": "沈没船",
+    "yourFirstOfficialMissionWithSiblingsLainAndHa": "セレーネの指揮のもと、レインとハルの兄妹と挑む初めての正式任務。",
+    "pronteraCastle": "プロンテラ城",
+    "theRoyalWeddingTheOrcAssaultAndYour2ndJobAdva": "王家の結婚式、オークの襲撃、そして二次職への転職。",
+    "theTower": "タワー",
+    "labelsoloParaPersonajesCon2ndJobPisosDe": "二次職のキャラクター限定。1分ごとの階がどんどん難しくなり、モンスターは途切れず押し寄せます。各階をクリアするには最低ポイントに届き、ボスがいれば時間内に倒す必要があります。できなければランは終了です。10階、20階、30階…は2分間で、そのブロックのMVPだけが出現し、15秒ごとにモンスターを30体召喚します。時間内に倒しましょう。開始時に自分のスキル1つの神格を選び（10階ごとにランクアップ）、各階の前に提示されたコモンの強化カードを、通常攻撃用と持っている各スキル用に1枚ずつ選びます（ダメージ+3%、HP+0.5%、レベルアップと同様）。各ブロックの5階と10階の後はエピックのカードになります。50階をクリアすると全キャラクターでブラッドサベージの染料が開放されます（スタイリストで適用）。ランは一度だけ保存して、いた階の最初から再開できます。タワーの強化とスキルは、守護者のところで専用ポイントで買えます。",
+    "floors5560And65GiveTheBloodSavageHelmEyepatch": "55階、60階、65階でブラッドサベージの兜、眼帯、スカーフ（キャラクターのコスチュームタブのコスチューム）が手に入ります。",
+    "onFloorsThatCharacterHasAlreadyClearedYouCanS": "そのキャラクターがクリア済みの階では、スコアボードの速度ボタン（またはVキー）でランをx2かx4に加速できます。加速中はグラフィックが最低になります。未クリアの階に着くと、自動で通常速度とあなたのグラフィック設定に戻ります。通常速度と同じように記録されます。",
+    "floorByFloorMode": "1階ずつモード",
+    "toClimbAtYourOwnPaceYouStartOnTheFloorWhereYo": "あわてずに登るためのモード：前回止まった階から、神格とすでに持っているカード（もう持っていないスキルのカードは数えません）を持って始まり、もう一方のランと同じように1階ずつ進みます。入る前にすべて選び直すこともできます：神格と、その階までの各階のカード1枚（品質はそのまま）。倒れたり、階の条件を満たせなかったり、退出したりすると、次はその階に戻り、最後にクリアした階までのカードを持っています。スコアはありませんが、クリアした階ごとに塔ポイントがもらえ、最高到達階に数えられます：スコアモードのx2/x4速度、塔の染料とコスメ。「最初からやり直す」でカードなしの1階に戻ります。最高到達階、ポイント、解放したものはそのまま残ります。",
+    "close": "閉じる",
+    "labellos2ndJobsEstanEnDesarrolloSusSkil": "二次職は開発中です。スキル、タレント、数値はリリース前に変わる可能性があります。",
+    "inDevelopment": "開発中",
+    "atBJobLv0BThePronteraCastleStoryOpensWhereYou": "<b>ジョブLv {0}</b>でプロンテラ城のストーリーが開き、二次職に転職できます。一次職ごとに2つから選びます。バードとダンサーは同じ職業で、男性キャラクターはバード、女性キャラクターはダンサーになります。二次職は一次職のツリーとスキルを引き継ぎ、さらに{1}ポイント分の専用ツリーが加わります。HPは×2〜×3、スキルスロットが1つ増え、ATK/MATKも少し高くなります（×1.1）。",
+    "scalesWithXdf6444fd": "依存",
+    "startingSkill": "初期スキル",
+    "comesFrom": "転職元",
+    "advancesTo": "転職先",
+    "mount": "騎乗",
+    "pecoPeco": "ペコペコ",
+    "howTheyWork": "仕組み",
+    "whenYouReachLv20InAStageYouPickTheDeityOfOneO": "ステージでLv 20に到達すると、持っているスキルから1つ選んで神格を得ます。ランク1から始まり、10レベルごと（Lv 30、40、50…）に上限なくランクが上がり、下の数値も伸びます。宝箱からはもう出ず、スロットは神器とは別です。エンドレスタワーでは開始時に1つ選び、10階ごとにランクが上がります。",
+    "artifacts": "神器",
+    "theyComeFromChestsInTheirOwnSlotTheyWorkForAn": "宝箱から出て、専用スロットに入ります。どの職業でも有効です。精錬するたびに効果が1つ追加されます。",
+    "deity": "神格",
+    "plusEvery0DeityThe1KeepsThoseSkills": "さらに{0}の神格もすべて：{1}はそれらのスキルを引き継ぎます。",
+    "theRhythm": "流れ",
+    "chests": "宝箱",
+    "openingAChestOffersThreeOptionsFromDifferentS": "宝箱を開けると、異なるスロットから3つの選択肢が出ます。空きスロットはどのアイテムも出ますが、埋まっているスロットは精錬用に同じアイテムのみ出ます（上限なし）。宝箱は開けるたびに高くなります：",
+    "cost3025N15NZenyNChestsAlreadyOpened": "費用 = 30 + 25·n + 1.5·n² Zeny（n = 開けた宝箱の数）",
+    "elitesAlwaysDropAChestAndNormalMonstersVeryRa": "エリートは必ず宝箱をドロップし、通常モンスターはごくまれ（0.25%）です。",
+    "ifYouHaveTheZenyToOpenItAChestThatEntersYourP": "開けるZenyがあれば、拾得範囲（ジェムと同じ）に入った宝箱は自分のところへ飛んできて、届くと開きます。Zenyが足りないとその場に残ります。",
+    "chestsDonTOfferWhatYouCanTUseReachOnlyShowsUp": "宝箱は使えないものを出しません。射程は通常攻撃かスキルが近接で当たる場合のみ、持続ダメージはこのランで毒・燃焼・出血を与えた後のみ、詠唱速度は詠唱時間のあるスキルを持つ場合のみ、STRは物理ダメージ、INTは魔法か回復がある場合のみ出ます。",
+    "pickingCardsAndPieces": "カードとアイテムの選択",
+    "the0And1ButtonsAreSeparateTheFirstPicksEachLe": "「{0}」と「{1}」は別々のボタンです：前者はレベルアップのカードを、後者は宝箱のアイテムを、パネルを出さずにランダムで選びます。レベルアップのカードや宝箱のアイテムを自分で選ぶと、聖なる泡で0.5秒間ダメージを受けません。自動のときは出ません。",
+    "meleeBuildsOnly": "近接ビルド限定",
+    "onlyAfterPoisoningBurningOrBleeding": "毒・燃焼・出血を与えた後のみ",
+    "aDeityTransformsASkillYouCarryThisRunItChange": "神格は、このランで持っているスキルを1つ変化させ、仕組みを変えます。宝箱からは出ません：Lv 20 に到達すると全スキルから1つを選び、以後10レベルごとにランクが上がります（上限なし）。専用スロットに入り、「自動スキル」か「自動宝箱」中は、強化回数が最も多いスキルに自動で付きます。",
+    "rollPerksChronicler": "カード選択の特典（記録者）",
+    "upTo01PerRun": "1回のランにつき最大{0}回使用できます。",
+    "onceBoughtItCanBeTurnedOffAtTheChronicler": "購入後は記録者のところでオフにできます。",
+    "difficulty": "難易度",
+    "beforeLeavingYouCanRaiseTheDifficultyEachSlid": "出発前に難易度を上げられます。各スライダーはモンスターの一面を強化し、同じ割合で報酬が増えます。すべて最大にすると戦利品は2倍。ソロではスライダーをさらに上げられ、戦利品は最大×2.5。",
+    "control": "妨害",
+    "extraLootAtMax": "最大時の追加戦利品",
+    "savedUpLevelUps": "ためたレベルアップ",
+    "beforeHeadingOutYouAlsoChooseHowYouLevelUpRig": "出発前にレベルアップの方法も選べます。「すぐに」：レベルアップと宝箱のたびにランが止まります。「ためる」：ランを止めずにレベルと宝箱をためておき、「レベルアップ」ボタン（Bキー）に数が表示されます。押すと宝箱、レベルの順にまとめて選べ、最後の1つまで閉じません。宝箱は拾った時に支払い（無料になる確率あり）、カードは開けた時に決まります。レベルごとの回復はレベルアップした時に行われます。ためたまま倒れると失われます。ストーリーとエンドレスタワーでは1レベルずつ上がります。",
+    "equipmentSlots": "装備スロット",
+    "tiersAndBasePower": "Tierと基本性能",
+    "aPieceSPowerDoesnTDependOnItsRoNameButOnTheBT": "装備の強さはROの名前ではなく、ドロップしたステージの<b>Tier</b>で決まります。Tier 1の武器はATK {0}〜{1}（ロッドと本はMATK）で、Tierごとに10%上がります。その中で武器の種類によってROと同じように位置が決まります。短剣、ナックル、鞭が下、剣と鈍器が中間、斧と槍がやや上、両手武器が最上位です。鎧のDEFと付与効果の値はTier倍になります（Tier 2 = ×2）。",
+    "affixesByQuality": "品質ごとの付与効果",
+    "quality": "品質",
+    "affixes": "付与効果",
+    "thePieceIsNamedAfterItsHighestPrimaryStatKnif": "装備名は一番高い基本ステータスから付きます：「力のナイフ」。",
+    "gearThatDropsDuringARunIsBUnidentifiedBYouSee": "ラン中にドロップした装備は<b>未鑑定</b>です。品質はわかりますが、付与効果はラン終了時にで判明します。",
+    "refineHollgrehennTheBlacksmith": "精錬（鍛冶屋ホルグレン）",
+    "level": "レベル",
+    "ore": "鉱石",
+    "success": "成功率",
+    "totalPower": "合計性能",
+    "ifARefineFailsThePieceBreaksAndIsLostWithItsC": "精錬に失敗すると装備は壊れ、刺さっていたカードごと失われます。+4までは安全です。鉱石は鉱石商人からカプラポイントで買えます。アクセサリー、中段・下段の頭装備、初期装備は精錬できません。売却時は精錬レベルごとに鉱石の値段の半分が加算されます。",
+    "cards": "カード",
+    "everyMonsterCanDropItsRoCardVeryRareMoreLikel": "すべてのモンスターがROのカードをドロップすることがあります（ごくまれ。ボスは出やすい）。キャラクターパネルから装備のスロットに挿すと、その装備を着けている間ボーナスを得ます。",
+    "gearscore": "ギアスコア",
+    "aNumberToCompareAtAGlanceWhatAPieceOrCardIsWo": "装備やカードが<b>自分の職業にとって</b>どれだけ価値があるかをひと目で比べる数値です。STR+はソードマンには有用ですがマジシャンにはあまり役立ちません。装備ごとにTierと品質の分も加算されます。両手武器は盾を装備できないため、カード込みで×1.6として数えます。ステージには、装備中のもの（ペットも含む）による最低ギアスコアが必要です。",
+    "kafraPoints": "カプラポイント",
+    "theAccountCurrencyEarnThemBySellingGearAndCar": "アカウントの通貨です。鉱石商人に装備やカードを売って稼ぎ、鉱石やペットのアクセサリーなどに使います。等価取引の導入以降に得たポイントは取引可能で、受け取ったものも含めて取引で渡せます。それ以前のポイントは渡せず、先に使われます。",
+    "autoSkills": "自動スキル",
+    "autoChests": "自動宝箱",
+    "uso": "uso",
+    "usos": "usos",
+    "eachPieceS": "各装備の★",
+    "manyPiecesCarrySomethingOfTheirOwnTakenFromWh": "多くの装備には、ROでの効果をもとにした固有の効果があります。ツールチップの<b>★</b>です。どの品質でも付与効果に加えて付き、その値はドロップしたステージのTier（Tier 2 = ×2）と精錬で倍増します。👑 = 中ボスかMVP：通常モンスターよりはるかに高い確率で装備をドロップします。",
+    "lanternFestivalGearDroppedByItsMonstersManySh": "🏮 = 灯籠祭りの装備：祭りのモンスターがドロップします。多くは通常装備と同名ですが★が異なります。",
+    "festival": "祭り",
+    "noOnlyItsTierAndAffixes": "★なし：Tierと付与効果のみ",
+    "eachCardOnlyFitsOneKindOfPieceHeadgearCardsFi": "各カードは1種類の装備にしか挿せません（頭装備のカードは頭の3スロットすべてに可）。各モンスターが自分のカードをごくまれにドロップし、ボス（👑）はずっと高い確率でドロップします。ボーナスはカードのTier（そのモンスターが出る一番低いステージのTier）とモンスターの種類で大きくなります：中ボスのカードは25%、MVPのカードは50%多く、効果が2つあるカードはそれぞれ60%になります。装備の精錬では変わりません。",
+    "inTheLanternFestivalRegularMonstersDropTheirC": "灯籠祭りでは、通常モンスターは自分のカードを落とします。ボスは落とさず、そのカードは広場のマシンの玉からごくまれに出ます。",
+    "stageReward": "ステージ報酬",
+    "eachRunYouStartWithJustYourWeaponSBasicAttack": "どのランも武器の通常攻撃だけで始まります。レベルアップすると、<b>{0}スロット</b>（2次職は{1}）が埋まるまで職業のスキルが提示され、その後はカードで所持スキルを強化します。スキルに最大レベルはありません：強化カードを取るたびに、カードの品質に応じてスキルの一要素（ダメージ、クールタイム、範囲…）が上がります。ダメージには上限がないので、強化できるものは常にあります。職業の代表スキルは最初の選択に出てきます。",
+    "skillsFireOnTheirOwnWhenOffCooldownAndATarget": "スキルはクールタイムが明けてターゲットがいれば自動で発動します。詠唱のあるスキルは、詠唱中にターゲットをロックオンします（範囲スキルは地面に円を表示）。エリートとボスが優先され、射程内にいればスキルはまずそちらを狙います。",
+    "upgradesBySkillType": "スキル種類別の強化",
+    "type": "種類",
+    "whatCanImprove": "強化できる項目",
+    "manySkillsAlsoImproveTheirOwnEffectsFrostDive": "多くのスキルは固有の効果も強化されます：フロストダイバーの凍結、インベナムの毒ダメージ、バフの強さ…",
+    "bProjectilesBRangedBasicAttacksBowRodInstrume": "<b>弾数：</b>遠距離の通常攻撃（弓、ロッド、楽器…）とアローリペルは、<b>カードによる弾数増加が最大+{0}</b>までで、1つずつ、必ずコモンのカードとして出ます。マジシャンの付与攻撃には弾数増加カードがありません。カードによる+ターゲットにも上限があり、<b>+{1}</b>までです。神格・タレント・装備は別枠で、いつでも上乗せできます。<br><b>貫通：</b>確率です。カード1枚で2%（コモン）〜10%（レジェンダリー）、弓装備のアーチャーは基本20%です。貫通した敵ごとに判定し直すので、1発で何体も続けて貫くことがあります。すべて合計しても確率の上限は75%です。もともとすべてを貫通するスキルは変わりません。",
+    "everySkill": "全スキル",
+    "label0ConservaTodasLasSkillsDe1YAprende": "{0}は{1}のスキルをすべて引き継ぎ、タレントツリーからこれらを習得します。2次職はまだ開発中で、スキルが変わる可能性があります。",
+    "thisJobHasNoSkillsOfItsOwnYet": "この職業にはまだ固有のスキルがありません。",
+    "targets": "ターゲット数",
+    "instantCast": "無詠唱",
+    "cast": "詠唱",
+    "everyEnemyInItsAreaNoCap": "範囲内の敵すべて（上限なし）",
+    "passesThroughEveryEnemyInItsPathNoCap": "進路上の敵をすべて貫通（上限なし）",
+    "b0BWhenLearnedCardsAddUpTo1TalentsAddOnTop": "習得時<b>{0}</b>、カードで最大+{1}（タレントは別枠）",
+    "b0BWhenLearnedTalentsAddMoreCardsDonT": "習得時<b>{0}</b>、タレントで増加（カードでは増えません）",
+    "b0BCardsDonTAddMore": "<b>{0}</b>（カードでは増えません）",
+    "theLoopOfARun": "ランの流れ",
+    "welcomeToTheLibrary": "図書館へようこそ",
+    "everythingYouNeedToSurviveTheHorde": "大群を生き抜くためのすべて",
+    "strAgiVitIntDexLuk": "STR · AGI · VIT · INT · DEX · LUK",
+    "roStats": "ROのステータス",
+    "spentOutsideRunsTheyApplyToEveryRun": "ラン外で振り、すべてのランに適用",
+    "character": "キャラクター",
+    "howEveryHitIsComputed": "一撃ごとの計算方法",
+    "atkMatkAndPower": "ATK、MATK、威力",
+    "oneNumberScalesEverySkill": "ひとつの数値がすべてのスキルを強化",
+    "combat": "戦闘",
+    "capsAndCurvesOfEveryBonus": "各ボーナスの上限と曲線",
+    "diminishingReturnsX948d52c2": "収穫逓減",
+    "stackingASingleBonusGetsLessAndLessEffective": "ひとつのボーナスを積むほど効果が薄れます",
+    "mechanics": "仕組み",
+    "damageTakenHealingStatuses": "被ダメージ、回復、状態異常",
+    "holdingTheHorde": "大群を食い止める",
+    "howIncomingDamageIsReduced": "被ダメージの軽減方法",
+    "typesUpgradesAndEverySkill": "種類、強化、全スキル",
+    "skills": "スキル",
+    "earnedAndUpgradedByLevelingUpDuringTheRun": "ラン中のレベルアップで習得・強化",
+    "fromCommonToLegendary": "コモンからレジェンダリーまで",
+    "qualities": "品質",
+    "theSameFiveColoursForEverythingYouFind": "見つけるものすべてに共通の5色",
+    "loot": "戦利品",
+    "elitesHordesChestsAndDifficulty": "エリート、包囲、宝箱、難易度",
+    "insideARun": "ランの中で",
+    "whatHappensDuringEachStageSMinutes": "各ステージの時間内に起こること",
+    "run": "ラン",
+    "whatEachSkillSDeityDoes": "各スキルの神格の効果",
+    "pickedAtLv20ItTransformsASkill": "Lv 20 で選択：スキルを変化させる",
+    "label0Jobs1stY2ndJob": "{0}職業：一次職と二次職",
+    "jobs": "職業",
+    "from1stJobTo2ndJobAtPronteraCastle": "一次職からプロンテラ城で二次職へ",
+    "baseLvJobLvAndTrees": "ベースLv、ジョブLv、ツリー",
+    "growingYourCharacter": "キャラクターの成長",
+    "whatStaysBetweenRuns": "ランをまたいで残るもの",
+    "progress": "成長",
+    "tiersAffixesCardsSmith": "Tier、付与効果、カード、鍛冶屋",
+    "whatBossesDropAndWhatTheSmithDoes": "ボスのドロップと鍛冶屋の仕事",
+    "itsAndWhereItDrops": "★とドロップ場所",
+    "gearBySlot": "スロット別装備",
+    "everythingThatDropsInTheStages": "ステージでドロップするすべて",
+    "theirBonusesAndWhoDropsThem": "ボーナスとドロップするモンスター",
+    "cardsBySlot": "スロット別カード",
+    "everyCardThatDropsInTheStages": "ステージでドロップするすべてのカード",
+    "theJewelerAndTier3Sockets": "宝石商とTier 3のソケット",
+    "jewels": "宝石",
+    "oneMoreSocketOnTier3Gear": "Tier 3装備にもう1つのソケット",
+    "mapsBossesAndRequirements": "マップ、ボス、条件",
+    "stages": "ステージ",
+    "eachOneOpensByBeatingThePreviousMvp": "前のMVPを倒すと開放",
+    "world": "ワールド",
+    "whoIsWho": "人物紹介",
+    "theFountainPlaza": "噴水広場",
+    "whereEveryJourneyBeginsAndEnds": "すべての旅が始まり、終わる場所",
+    "label0CompanerosConBonus": "ボーナスつきの仲間{0}匹",
+    "pets": "ペット",
+    "theyFollowYouInRunsAndGrantTheirBonus": "ランについてきてボーナスをくれます",
+    "companions": "仲間",
+    "chroniclerAndStoryMode": "記録者とストーリーモード",
+    "deedsAndStories": "功績と物語",
+    "whatCountsForTheWholeAccount": "アカウント全体で数えるもの",
+    "account": "アカウント",
+    "endlessWaves": "終わりなきウェーブ",
+    "endlessTower": "エンドレスタワー",
+    "keepKilling": "倒し続けろ",
+    "endgame": "Endgame",
+    "howToPlay": "遊び方",
+    "damageAtkMatk": "ダメージ：ATKとMATK",
+    "defenseStatuses": "防御と状態異常",
+    "theRun": "ラン",
+    "deityByJob": "職業ごとの神格",
+    "levelsTalents": "レベルとタレント",
+    "gearRefine": "装備と精錬",
+    "pronteraPlaza": "プロンテラ広場",
+    "achievementsStory": "実績とストーリー",
+    "atkMatk": "ATK / MATK",
+    "hastePoints": "ヘイストポイント",
+    "remainingCooldown": "残るクールタイム",
+    "summedBonus": "ボーナス合計",
+    "areaX7c6cbc58": "範囲",
+    "reachAndSpeedXb0d180d5": "射程・速度",
+    "withoutCurve": "曲線なし",
+    "gearDef": "装備DEF",
+    "damageRemoved": "軽減されるダメージ",
+    "discovery": "発見",
+    "levelsAbove": "レベル上",
+    "expGranted": "獲得EXP",
+    "gearAtk": "装備ATK",
+    "gearMatk": "装備MATK",
+    "baseCrit": "基本クリティカル率",
+    "perLukPoint": "LUK1ポイントごと",
+    "baseCritDamage": "基本クリティカルダメージ",
+    "doubleCastPerDex": "DEXごとのダブルキャスト",
+    "doubleCastPerLuk": "LUKごとのダブルキャスト",
+    "matk": "MATK",
+    "hybrid": "ハイブリッド",
+    "neutral": "無",
+    "damageUpgrades": "ダメージ強化（+%）",
+    "damageBonus": "ダメージボーナス（+%）",
+    "areaReachSpeed": "範囲 · 射程 · 速度",
+    "bonusX00699fcd": "ボーナス（+%）",
+    "def": "DEF",
+    "discoveryX8eab0d9f": "発見率",
+    "discoveryX56de3366": "発見（+%）",
+    "exp": "EXP",
+    "levelsAboveTheMonster": "モンスターとのレベル差",
+    "damageReduction": "ダメージ軽減",
+    "label75ContandoBuffsTemporales": "一時バフ込みで75%",
+    "agi02AndLuk01PerPoint": "1ポイントにつきAGI 0.2%、LUK 0.1%",
+    "label3DeLaVidaS": "最大HPの3%/秒",
+    "anythingAboveHealsNothing": "超過分は回復しません",
+    "chestDiscount": "宝箱の割引",
+    "fromTheRunFullUpTo0ThenACurveGearAndTalentsAd": "ランで得た分：+{0}%までは全額、その後は曲線。装備とタレントは上乗せで全額",
+    "fromTheRunSoftCurveGearAndTalentsAddInFullOnT": "ランで得た分は緩やかな曲線。装備とタレントは上乗せで全額",
+    "projectilesFromCards": "カードによる+弾数",
+    "rangedBasicAttacksAndArrowRepelDeityTalentsAn": "遠距離の通常攻撃とアローリペル。神格・タレント・装備は別枠",
+    "pulsesFromCards": "カードによる+パルス",
+    "skillsWithPulsesOrVolleysArrowShowerArrowRain": "パルスや斉射のあるスキル（アローシャワー、アローレイン、ゼニーレイン…）。タレント・神格・エンドレスタワーの強化は別枠",
+    "targetsFromCards": "カードによる+ターゲット",
+    "allSkillsTalentsDeityAndEndlessTowerUpgradesA": "すべてのスキル。タレント・神格・エンドレスタワーの強化は別枠",
+    "pierce": "貫通",
+    "label758EnemigosMas": "75%（追加で敵8体）",
+    "aChancePerEnemy210PerCard10FromDeity20ForArch": "敵ごとの確率：カード1枚につき2–10%、神格で10%、弓装備のアーチャーは20%",
+    "cooldown": "クールタイム",
+    "never0": "0にはなりません",
+    "eachPointIsWorthLess": "1ポイントごとの価値が下がります",
+    "eachSkillSLevelUpCards": "各スキルのレベルアップカード",
+    "poisonDamage": "毒ダメージ",
+    "chestsAndPassives": "宝箱とパッシブ",
+    "criticalDamage": "クリティカルダメージ",
+    "everythingFromTheRunTogether": "ランで得た分の合計",
+    "monsterHit": "モンスターの攻撃",
+    "armor": "アーマー",
+    "reduction": "軽減（%）",
+    "fleeX8a173ff9": "Flee (%)",
+    "swordsmanAndArcherLineBasicAttacks": "剣士系とアーチャー系の通常攻撃",
+    "allPoisonFromAnySkill": "すべての毒（どのスキルでも）",
+    "extraArrowsOfBowBasicAttacksAllButTheFirstPer": "弓の通常攻撃の追加の矢（各ターゲットの最初の1本以外）",
+    "str": "STR",
+    "strength3AtkPerPointOnMeleeJobs1AtkOnRangedJo": "力：近接職は1ポイントごとにATK+3、遠距離職はATK+1。",
+    "agi": "AGI",
+    "agility067HastePerPoint40LowerCooldownOnAllSk": "素早さ：1ポイントごとにヘイスト+0.67（99で全スキルのクールタイム40%短縮）、Flee+0.2%（装備のAGIも含む）。",
+    "vit": "VIT",
+    "vitality2MaxHp01HpSRegenerationAnd2PotionHeal": "体力：1ポイントごとに最大HP+2%、HP回復+0.1/秒、ポーション回復量+2%。",
+    "int": "INT",
+    "intelligence3MatkPerPointDamageAndHealingOfMa": "知力：1ポイントごとにMATK+3（魔法職のダメージと回復）。振ったポイント1つごとに物理スキルの毒ダメージ+2%。",
+    "dex": "DEX",
+    "dexterityShorterCastsInstantAt100DexForSingle": "器用さ：詠唱が短くなります（単体は100 DEX、範囲は150 DEXで無詠唱）。1ポイントごとにダブルキャスト+0.1%。遠距離職はさらにATK+3。",
+    "luk": "LUK",
+    "luck03Crit01FleeAnd005DoubleCastPerPoint": "運：1ポイントごとにクリティカル+0.3%、Flee+0.1%、ダブルキャスト+0.05%。",
+    "baseDamage": "基本ダメージ",
+    "theSkillSOwnValueItNeverChangesDuringTheRun": "スキル固有の値：ラン中は変わりません",
+    "label1Mejoras": "× (1 + 強化)",
+    "damageUpgradesFromCardsAndTheSkillSTalentsAdd": "カードとスキルのタレントによるダメージ強化（加算）",
+    "powerX1267a4b1": "× 威力",
+    "meleeAtkRangedAtkOrMatkDependingOnTheSkill": "スキルに応じて近接ATK、遠距離ATK、またはMATK",
+    "damageX6423c5f7": "× ダメージ",
+    "damageBonusesFromGearChestsAndTalentsRunLevel": "装備・宝箱・タレントのダメージボーナス、× ランLv、× バフ",
+    "label90110": "× 90–110%",
+    "randomVarianceOfEveryHit": "一撃ごとのランダムな振れ幅",
+    "criticalXec4bce5a": "× クリティカル",
+    "siEsCritico16DeBaseMasElDanoCriticoQueSumes": "クリティカル時：基本×1.6、さらに追加したクリティカルダメージ分",
+    "target": "× ターゲット",
+    "bossesElitesUndeadMarkedPoisonedPetrifiedTarg": "ボス、エリート、不死、マーク、毒、石化状態のターゲット…",
+    "element": "× 属性",
+    "label15SiElElementoDeLaSkillLeGanaAlDel": "スキルの属性がモンスターの属性に有利なら×1.5、同じ属性なら×0.75（水・火・地・風・聖）。水 > 火 > 地 > 風 > 水、聖 > 影と不死、念 > 念、無属性は常に×1。有効なら数字がオレンジ、耐性ならグレーになります",
+    "melee": "近接",
+    "gearAtk3Str": "装備ATK + 3 × STR",
+    "bashMammoniteEnvenomWeaponStrikes": "バッシュ、メマーナイト、インベナム、武器攻撃…",
+    "ranged": "遠距離",
+    "gearAtkStr3Dex": "装備ATK + STR + 3 × DEX",
+    "doubleStrafeArrowsShurikenBullets": "ダブルストレイフィング、矢、手裏剣、弾丸…",
+    "magic": "魔法",
+    "gearMatk3Int": "装備MATK + 3 × INT",
+    "boltsSoulStrikeHealHolyLight": "ボルト系、ソウルストライク、ヒール、ホーリーライト…",
+    "stun": "スタン",
+    "theMonsterStandsStillWithoutAttackingBossesCa": "モンスターがその場で止まり、攻撃しなくなります。ボスはスタンしません。",
+    "freeze": "凍結",
+    "frozenSolidInPlaceBossesCanTBeFrozenSomeSkill": "その場で凍りつきます。ボスは凍結しません。凍結したターゲットに追加ダメージを与えるスキルもあります。",
+    "slow": "鈍足",
+    "movesSlowerWorksOnBossesToo": "移動が遅くなります。ボスにも効きます。",
+    "blind": "暗闇",
+    "getsDisorientedAndCanTChaseYouProperly": "方向感覚を失い、うまく追ってこられなくなります。",
+    "poison": "毒",
+    "damageOverTimePoisonsFromDifferentSkillsDonTS": "継続ダメージ。別のスキルの毒は重なりません：タレントに記載がない限り、最も強いものだけがダメージを与えます。物理スキルの毒はスキルのダメージとATKで決まり、振ったINT 1ポイントごとに+2%（装備のINTは含まない）：STRとINTを振り分ける方がSTR極より強くなります。",
+    "burn": "火傷",
+    "fireDamageOver10S": "10秒間かけて火属性ダメージ。",
+    "bleed": "出血",
+    "spreadsPartOfTheHitSDamageOver3S": "ヒットのダメージの一部を3秒かけて与えます。",
+    "petrify": "石化",
+    "turnsItToStoneWithTalentsPetrifiedTargetsTake": "石に変えます。タレントがあれば、石化したターゲットは追加ダメージを受けます。",
+    "knockback": "ノックバック",
+    "pushesItAwayBossesCanTBePushed": "押し返します。ボスは押し返せません。",
+    "label0Str": "STR+{0}",
+    "label0Agi": "+{0} AGI",
+    "label0Vit": "+{0} VIT",
+    "label0Int": "+{0} INT",
+    "label0Dex": "+{0} DEX",
+    "label0Luk": "+{0} LUK",
+    "label0DeCritico": "クリティカル+{0}%",
+    "label0DeDano": "ダメージ+{0}%",
+    "label0HpMaximo": "最大HP+{0}",
+    "label0DeCeleridad": "ヘイスト+{0}",
+    "label0HpS": "HP+{0}/秒",
+    "label0DeFlee": "Flee+{0}%",
+    "label0DeDanoRecibido": "被ダメージ-{0}%",
+    "label0DeRapidezDeCasteo": "詠唱速度+{0}",
+    "label0DeHpMaximo": "最大HP+{0}%",
+    "label0CuracionDeLaCarne": "肉の回復量+{0}%",
+    "label0DeArmadura": "アーマー+{0}",
+    "label0HpSAlMoverte": "移動中 +{0} HP/秒",
+    "label0DeVelocidadDeMovimiento": "移動速度+{0}%",
+    "thePlaza": "広場",
+    "pronteraIsYourBaseTalkToTheNpcsSpendStatsAndT": "プロンテラが拠点です。NPCと話し、ステータスとタレントを振り、戦利品を装備して。",
+    "theExpedition": "遠征",
+    "theExpeditionCaptainSendsYouToAStageEveryRunS": "遠征隊長がステージへ送り出してくれます。どのランもランLv 1、通常攻撃だけの状態から始まります。",
+    "survive": "生き残る",
+    "youOnlyMoveYourBasicAttackAndSkillsFireOnThei": "操作は移動だけ。通常攻撃とスキルは、準備ができて射程内にターゲットがいれば自動で発動します。",
+    "monstersDropExpGemsEveryRunLevelYouPickOneOf3": "モンスターはEXPジェムをドロップします。ランLvが上がるたびに3枚のカードから1枚を選びます：新しいスキル（1次職は最大{0}スロット、2次職は{1}スロット）か、所持スキルの強化です。",
+    "elitesDropChestsOpeningThemCostsZenyAndGrants": "エリートは宝箱をドロップします。開けるにはZenyが必要で、ラン用アイテム（ポーション、エリクサー、祝福、料理、神器）が手に入ります。",
+    "bossesAndMvp": "ボスとMVP",
+    "miniBossesArriveOnScheduleAndTheMvpAtTheEndBe": "ミニボスは決まった時間に、MVPは最後に現れます。MVPを倒すと、そのキャラクターで次のステージが解放されます。",
+    "whenTheRunEndsYouKeepCharacterExpBaseLvAndJob": "ランが終わっても、キャラクターのEXP（ベースLvとジョブLv）、装備、カードは残ります。それが次の挑戦での強さになります。",
+    "expToNextLevelLogScale": "次のレベルまでのEXP（対数目盛）",
+    "emerald": "エメラルド",
+    "ruby": "ルビー",
+    "citrine": "シトリン",
+    "topaz": "トパーズ",
+    "aquamarine": "アクアマリン",
+    "anyPieceStrAgiVitIntDexOrLuk": "どの装備でも：STR、AGI、VIT、INT、DEX、LUK。",
+    "weaponAndShieldDamageOfOneSkillOfYourJobOrOfT": "武器と盾：自分の職業のスキル1つ、または通常攻撃のダメージ（通常攻撃のものはどの職業でも有効）。",
+    "accessoryOneUtilityForASkillOfYourJobChosenAm": "アクセサリー：自分の職業のスキル1つの効果を、そのスキルに合うもの（ヘイスト、範囲、射程、貫通）から選びます。",
+    "headgearAllThreePartsCritHasteAreaOrCritDamag": "頭装備（3部位とも）：クリティカル、ヘイスト、範囲、クリティカルダメージ。",
+    "armourGarmentAndShoesMaxHpRegenerationOrDamag": "鎧、肩、靴：最大HP、回復、ダメージ軽減。",
+    "expeditionCaptain": "遠征隊長",
+    "pickAStageAndDifficultyAndHeadOutAMarksANewly": "ステージと難易度を選んで出発します。「!」は新しく開放されたステージの印です。",
+    "oreMerchant": "鉱石商人",
+    "buysYourGearAndCardsForKafraPointsAndSellsRef": "装備とカードをカプラポイントで買い取り、精錬用の鉱石を売ります。",
+    "weaponDealer": "武器商人",
+    "sellsTheStartingWeaponsFor60KafraPointsTheOne": "初期武器を60カプラポイントで売ります。キャラクターが使えるものだけで、そのキャラクターのものになります。",
+    "hollgrehennTheBlacksmith": "鍛冶屋ホルグレン",
+    "refinesGearUpTo10WithOresCarefulFrom5ItCanBre": "鉱石で装備を+10まで精錬します。注意：+5からは壊れることがあります。",
+    "chroniclerOfDeeds": "偉業の記録者",
+    "recordsAccountAchievementsAndWithTheirPointsS": "アカウントの実績を記録し、そのポイントでカード選択の特典（リロール、除外、集中…）を売ります。",
+    "petKeeper": "ペット飼育係",
+    "sellsYourPetsAccessoriesAndEvolvesThem": "ペットのアクセサリーを売り、ペットを進化させます。",
+    "presetKafra": "プリセットカプラ",
+    "saves3PresetsPerCharacterWithTheirStatsTalent": "キャラクターごとに3つのプリセットで、ステータス、タレント、カード付きの装備、コスチューム、染料、ペットを保存し、ワンクリックで元に戻します。",
+    "stylist": "スタイリスト",
+    "changesHairstyleHairColourAndClothingDyeForFr": "髪型、髪の色、服の染料を無料で変更します。",
+    "librarian": "司書",
+    "meThisWiki": "わたし：このウィキです。",
+    "festivalHost": "灯籠祭りの案内人",
+    "takesYouToTheLanternFestivalTheSeasonalStageI": "季節のステージ、灯籠祭りへ案内します。モンスターは装備とカードを落とし、ボスはさらにガチャ玉（コスチュームとボスのカード）を落とします。彼女のパネルから玉を開けたり、コレクションを見たりもできます。",
+    "breaksJewelsIntoGemDustCraftsNewOnesAndSocket": "宝石を粉に砕き、新しい宝石を作り、Tier 3の装備にはめます。詳しくは「宝石」の項目へ。",
+    "towerGuardian": "タワーの守護者",
+    "theEndlessTowerGateEndlessWaves": "エンドレスタワーの門：終わりのないウェーブ。",
+    "forFemaleCharactersWhipDancesThatEmpowerYouAn": "女性キャラクター用。鞭の踊りで自分を強化し、大群を混乱させます。スキルとツリーはバードと共通です。",
+    "forMaleCharactersSongsPlayedOnAnInstrumentTha": "男性キャラクター用。楽器で奏でる歌で自分を強化し、大群を混乱させます。スキルとツリーはダンサーと共通です。",
+    "rank": "ランク",
+    "label1stJobs": "一次職",
+    "label2ndJobs": "二次職",
+    "hp": "HP",
+    "speed": "速度",
+    "gearDropsFromMonstersEachOneSRoDropsAndBelong": "装備はモンスター（それぞれのROのドロップ）から手に入り、アカウントのものです。全キャラクターで共有します。倒れても手持ちのものは失いません。{0} 通常モンスターとエリートがドロップする装備は、1回のランで最低難易度なら最大{1}個、すべて最大なら最大{2}個。ボスはそれとは別に各1個までです。",
+    "duringTheRunWhatAMonsterDropsFallsOnTheGround": "ラン中にモンスターがドロップしたものは地面に落ちます。装備なら品質の光の柱つき、またはカードです。近づくとかなり遠くからでも、ランを止めずに引き寄せられ、何かを教えてくれます。拾わなくてもすでにあなたのものです。ラン終了時に受け取れなかった場合（ゲームが閉じた、接続が切れたなど）、戦利品は次に入った時にアカウントへ入ります。パーティでは各自が自分の分を見て拾い、最後にすべて分配されます。",
+    "numberOfEnemies": "敵の数",
+    "enemyDamage": "敵のダメージ",
+    "enemyHealth": "敵のHP",
+    "enemySpeed": "敵の速度",
+    "numberOfEvents": "イベントの数",
+    "potion": "ポーション",
+    "elixir": "エリクサー",
+    "blessing": "祝福",
+    "dish": "料理",
+    "range": "範囲",
+    "phracon": "Phracon",
+    "emveretarcon": "Emveretarcon",
+    "orideconWeaponsEluniumOthers": "オリデオコン（武器）· エルニウム（その他）",
+    "elitesEvery45S": "45秒ごとにエリート",
+    "biggerTougherMonstersTheyAlwaysDropAChestAndM": "大きくて手強いモンスター。必ず宝箱と肉をドロップします。",
+    "hordesEvery2Min": "2分ごとに包囲",
+    "aRingOfMonstersSurroundsYouAndClosesInSlowlyB": "モンスターの輪に囲まれ、ゆっくり迫ってきます。捕まる前に突破しましょう。",
+    "bosses": "ボス",
+    "miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop": "決まった時間に中ボス、最後にMVP。装備、カード、ペットのタマゴをドロップします。",
+    "magnet": "マグネット",
+    "pullsEveryGemAndChestOnTheMapVeryRareFromNorm": "マップ上のジェムと宝箱をすべて引き寄せます。通常モンスターからはごくまれ、エリートは10%の確率でドロップします。",
+    "droppedByMonstersAndOnlyUsedInsideTheRunToOpe": "モンスターがドロップし、ランの中でのみ使います。宝箱を開けるためのものです。",
+    "moreHpOverTime": "時間とともにHP上昇",
+    "normalMonstersDoubleTheirHpEveryFewMinutesYou": "通常モンスターは数分ごとにHPが2倍になります。ビルドも同じペースで強くする必要があります。",
+    "headUpperMiddleLower": "頭（上段・中段・下段）",
+    "weapon": "武器",
+    "shield": "盾",
+    "garment": "肩",
+    "footgear": "靴",
+    "accessories": "アクセサリー",
+    "headgear": "頭装備",
+    "accessory": "アクセサリー",
+    "other": "その他"
+  },
+  "skill": {
+    "bash": {
+      "description": "最も近い敵に強力な一撃。ダメージ強化カードでスタン確率が付く。"
+    },
+    "magnum": {
+      "description": "周囲に炎の爆発を起こし、敵を押し返します。"
+    },
+    "swordDance": {
+      "description": "剣の舞：自分から広がり、3つの斬撃のパルスとなって段々遠くまで届きます。近くの敵はすべてを受けますが、満額のダメージは最初の1回だけで、残りは80%です。"
+    },
+    "provoke": {
+      "description": "近くの敵を挑発します。5秒間、受けるダメージが+20%になります。"
+    },
+    "demoralizingShout": {
+      "description": "叫びで近くの敵の士気を下げます。6秒間、与えるダメージが20%減ります。少しダメージも与えます。"
+    },
+    "shieldBash": {
+      "description": "最も近い敵に光の盾を飛ばし、通り抜けたものすべてに攻撃します。複数飛ばした場合、各敵に満額のダメージを与えるのは最初に当たった1枚だけで、残りは25%。盾が必要です。"
+    },
+    "endure": {
+      "description": "攻撃に耐える：8秒間、被ダメージ-24%。"
+    },
+    "hpRecovery": {
+      "description": "10秒間、毎秒最大HPの1%を回復します。HPが80%未満のときだけ発動します。"
+    },
+    "soulStrike": {
+      "description": "魂が弧を描いて敵へ飛んでいきます（念属性に有効）。Lvごとに魂が1つ増えます。"
+    },
+    "napalm": {
+      "description": "最も近い敵とその周囲に霊的な一撃を与えます。直後に霊の残響が範囲内の敵を0.8秒スタンさせます（ボスを除く）。"
+    },
+    "fireWall": {
+      "description": "自分と敵の間に炎の壁を作ります。中にいる敵は移動速度が25%低下します。"
+    },
+    "frostDiver": {
+      "description": "地面を走る氷の軌跡で敵を凍結させます。ダメージはなく、足止め専用です。"
+    },
+    "sight": {
+      "description": "10秒間自分の周りを回り、触れたものを焼く炎。燃えている間、3秒ごとに中距離まで飛び出して戻り、通過したものすべてを焼きます。"
+    },
+    "thunderstorm": {
+      "description": "敵の集団に雷の嵐を起こします。"
+    },
+    "doubleStrafe": {
+      "description": "弧を描く矢を左右交互に、最も近い敵へ超高速で連射します。"
+    },
+    "arrowShower": {
+      "description": "集団に向けて扇状に矢を放ち、前方の敵すべてに命中させてノックバックします。2回斉射します。レベルとカードで最大5回まで。1回ごとに前回より10%ダメージが下がります。範囲による射程の伸びは徐々に小さくなります。"
+    },
+    "arrowRain": {
+      "description": "空へ矢を斉射し、少し後にマークした集団へ降り注ぎます。"
+    },
+    "retreat": {
+      "description": "最も近い敵から後方へ跳び退き、着地と同時に直線上の敵すべてを貫く強力な矢を放ちます。1.5秒間ダメージを受けません。"
+    },
+    "arcaneShot": {
+      "description": "射程内で最も大きな集団の中心に秘術の矢を放ちます。着弾するとパルスが発生し、周囲のモンスター（ボス以外）を一気に引き寄せます。"
+    },
+    "fireArrow": {
+      "description": "最も近い敵へ放物線を描く炎の矢を放ちます。火の玉のように炸裂して着弾地点の敵にダメージを与えて炎上させ、さらに外側へ飛び散った炎が周囲の敵を炎上させます。"
+    },
+    "arrowRepel": {
+      "description": "すべての敵を貫き、遠くへ吹き飛ばす巨大な矢。複数放った場合、各敵に満額のダメージを与えるのは最初に当たった1本だけで、残りは50%。"
+    },
+    "concentration": {
+      "description": "10秒間：AGIとDEX+12%。"
+    },
+    "heal": {
+      "description": "光のパルス：自分を回復し、周囲の敵にダメージを与えます（不死・闇属性に有効）。HP満タン時の余剰回復は恩寵として蓄積され、次のヒールで追加ダメージとして放出されます（最大+100%）。"
+    },
+    "holyLight": {
+      "description": "視界内のボスに、いなければ最も大きな敵集団に聖なる光の柱を落とします。周囲にも届く非常に強力な一撃です（不死・闇属性に有効）。"
+    },
+    "ruwach": {
+      "description": "盾のように10秒間自分の周りを回る光のオーブ。触れた敵にダメージを与えて押しのけ、回り続けます（不死・闇属性に有効）。ATKとMATKの高い方で強化されます。"
+    },
+    "decreaseAgi": {
+      "description": "周囲の敵を鈍足にし、少量の聖属性ダメージを与える波動。ホーリーライトとルアフは鈍足状態の敵へのダメージ+30%。"
+    },
+    "signumCrucis": {
+      "description": "6秒間、周囲の地面を聖なる円で清めます。毎秒、内側の敵にダメージを与えてマークします。マークされた敵は聖属性スキルすべてから受けるダメージが増加します（不死・闇属性に有効）。"
+    },
+    "aquaBenedicta": {
+      "description": "最も近い敵集団に聖水を撒きます。水たまりは6秒間持続し、上にいる敵に毎秒ダメージを与え、自分が中にいる間は回復します。"
+    },
+    "blessing": {
+      "description": "12秒間自分を祝福：与ダメージ増加、詠唱速度上昇。"
+    },
+    "holySmite": {
+      "description": "最も近い敵に祝福されたメイスの一撃を叩き込みます。強烈な物理攻撃で一瞬スタンさせます。命中した敵1体ごとに武器を祝福し、次からの通常攻撃のダメージ+50%、周囲に届く聖なる波動を放ちます。メイス、ナックル、本のいずれかが必要です。"
+    },
+    "envenom": {
+      "description": "毒を与える素早い突き（継続ダメージ）。弓装備時は毒の矢を放つ。"
+    },
+    "sandAttack": {
+      "description": "砂を扇状に投げつけ、前方の敵すべてにダメージを与えて2.3秒間暗闇にします（暗闇状態の敵は攻撃せずにさまよいます）。"
+    },
+    "throwStone": {
+      "description": "最も近い敵に石を投げつけます。しっかりした一撃でスタンさせます。"
+    },
+    "hiding": {
+      "description": "一定時間ごとに1.8秒間身を隠します。敵から攻撃されず、移動速度が上がります。姿を現した後、4秒間与ダメージが10%増加します。"
+    },
+    "poisonBomb": {
+      "description": "敵の集団に毒の瓶を投げつけます。破裂すると全員にダメージを与え、4.5秒間強力な毒を与えます。"
+    },
+    "shadowstep": {
+      "description": "近くで最も強い敵の背後に現れてスタンさせる。2秒間Flee+15%、移動速度+50%。跳躍するたびに0.5秒間ダメージ無効。"
+    },
+    "fanOfKnives": {
+      "description": "周囲にナイフを扇状に2回続けて投げ、近くの敵すべてに命中させる。カードで最大3回まで。1回ごとに前回より20%ダメージが下がる。"
+    },
+    "caltrops": {
+      "description": "自分と敵の間にマキビシを円形にまく。踏んだ敵はダメージを受けて鈍足になる。"
+    },
+    "mammonite": {
+      "description": "最も近い敵にZenyの強烈な一撃を与えます。"
+    },
+    "cartRevolution": {
+      "description": "カートを敵に叩きつけ、周囲の敵全員に命中させて吹き飛ばします。"
+    },
+    "crazyUproar": {
+      "description": "雄叫び：次の3回のスキルがさらに1体の敵に届きます。"
+    },
+    "enlargeWeight": {
+      "description": "HPが20%を切るとカートを据え、最大HPの20%を回復して周囲の敵を押し返し、4秒間被ダメージ-80%になりますが、移動速度が25%低下します。"
+    },
+    "zenyRain": {
+      "description": "指定範囲にZenyの雨を降らせます。3回のパルス。各敵に最初に当たったパルスが1.2秒間スタンさせ、すべてのパルスで10秒間、命中した敵へのメマーナイトのダメージ+50%。ボスはスタンしませんが、その間すべての被ダメージが30%増加します。"
+    },
+    "cartRush": {
+      "description": "進行方向へカートで突進し、その間はダメージを受けません。巻き込んだ敵を轢いて左右に押しのけ、道を切り開きます。止まると3m以内の敵を1秒間スタンさせます。"
+    },
+    "vending": {
+      "description": "自動販売機を設置します。一番近い敵40体が3.5秒間それに群がり、攻撃を受けるたびにカプセルを吐き出して敵の1体の上で爆発させます。円の中のボスは群がってこないため、0.5秒ごとにカプセルを投げつけます。その後Zenyの雨となって破裂し、周囲にダメージを与えます。円の3分の1までは満額で、そこから遠いほど小さくなります（端では50%）。設置されていた1秒ごとにダメージが4%上がります。"
+    },
+    "tornadoKick": {
+      "description": "回転蹴りで周囲を攻撃し、ノックバックさせます。"
+    },
+    "heelDrop": {
+      "description": "最も近い敵にかかと落としを当て、1.1秒間スタンさせます。"
+    },
+    "roundhouse": {
+      "description": "回し蹴りで周囲の敵を攻撃し、吹き飛ばします。"
+    },
+    "counterKick": {
+      "description": "攻撃を受けると（3.6秒ごとに）範囲ダメージで反撃します。"
+    },
+    "sprint": {
+      "description": "走り出す：5秒間、速度+35%。"
+    },
+    "shuriken": {
+      "description": "貫通する手裏剣。"
+    },
+    "kunai": {
+      "description": "非常に速い苦無を扇状に投げます。"
+    },
+    "huuma": {
+      "description": "すべてを貫きながら往復する巨大な手裏剣。"
+    },
+    "flamingPetals": {
+      "description": "集団に降り注ぐ炎の花びら。"
+    },
+    "lightningStrike": {
+      "description": "周囲への放電。"
+    },
+    "tripleAction": {
+      "description": "扇状の3連射。"
+    },
+    "rapidShower": {
+      "description": "最も近い敵への連射。"
+    },
+    "spreadAttack": {
+      "description": "周囲の敵全員に当たるショットガンの一撃。"
+    },
+    "desperado": {
+      "description": "周囲のあらゆる方向に撃ちまくります。"
+    },
+    "groundDrift": {
+      "description": "集団の上で爆発するグレネード。"
+    },
+    "tracking": {
+      "description": "視界内で最も強い敵への精密射撃。"
+    },
+    "brandishSpear": {
+      "description": "ペコの上から正面を武器で薙ぎ払う：扇状範囲の敵にダメージを与えて押しのける。"
+    },
+    "chargeAttack": {
+      "description": "ペコが6m以内で最も強い敵に突撃：遠いほど強く命中（最大2倍）し、スタンさせる。"
+    },
+    "pierce": {
+      "description": "最も近い敵へ3連続の突き。"
+    },
+    "spearBoomerang": {
+      "description": "槍を投げる：すべての敵を貫通して手元に戻る。"
+    },
+    "autoCounter": {
+      "description": "敵から攻撃されると強烈な反撃を返す（周囲の敵には弱めの反撃）。"
+    },
+    "bowlingBash": {
+      "description": "最も近い敵に両手剣で2回攻撃し、吹き飛ばします：その後ろにいる敵は攻撃の60%を受けて弾き飛ばされます。"
+    },
+    "spearQuicken": {
+      "description": "10秒間：ヘイスト+25、クリティカル+4%。"
+    },
+    "shieldCharge": {
+      "description": "最も近い敵へ盾で突進：ペコが突き進み、直線上の敵すべてに命中、押しのけ、スタンさせることがある。盾が必要。"
+    },
+    "holyCross": {
+      "description": "最も近い敵へ聖なる光の十字斬り2回（不死・闇属性に有効）。"
+    },
+    "grandCross": {
+      "description": "周囲に大きな光の十字：強力な聖属性ダメージ（不死・闇属性に有効）。ただし現在HPの8%を消費。"
+    },
+    "shieldBoomerang": {
+      "description": "盾を投げる：通過したものすべてに命中し、腕に戻る。盾が必要。"
+    },
+    "autoGuard": {
+      "description": "12秒間、受ける攻撃の25%を盾が防ぐ（ダメージなし）。盾が必要。"
+    },
+    "meteorStorm": {
+      "description": "敵の集団にランダムで隕石が降り注ぐ：それぞれ範囲で炸裂し、スタンさせることがある。"
+    },
+    "firePillar": {
+      "description": "敵の集団の足元から火柱が噴き上がり、4回連続で焼く。"
+    },
+    "frostNova": {
+      "description": "周囲に氷の炸裂：近くの敵にダメージを与え、2秒間凍結させる。"
+    },
+    "stormGust": {
+      "description": "集団に巨大な吹雪：押し返す氷の連撃で、凍結させることがある。"
+    },
+    "jupitelThunder": {
+      "description": "最も近い敵へ雷球：大ダメージを与えて遠くへ吹き飛ばす。敵1体を貫通。"
+    },
+    "lordOfVermilion": {
+      "description": "広大な範囲に雷が降り続く：何度も命中し、敵を暗闇にすることがある。"
+    },
+    "volcano": {
+      "description": "足元に8秒間火の領域を展開：中の敵を焼き、自分が領域内にいる間ダメージ+10%。"
+    },
+    "deluge": {
+      "description": "足元を8秒間水浸しにする：中にいる間、毎秒HPの2%回復。踏んだ敵はずぶ濡れになる（鈍足になり、少しダメージを受ける）。"
+    },
+    "earthSpike": {
+      "description": "最も近い敵の足元から岩の棘が突き出し、宙に打ち上げる。レベルごとに棘+1。"
+    },
+    "heavensDrive": {
+      "description": "敵の集団の足元で大地が棘となって炸裂：押しのける5回のパルス。"
+    },
+    "hindsight": {
+      "description": "10秒間、通常攻撃ごとに30%の確率でターゲットにファイアーボルト、コールドボルト、ライトニングボルトのいずれかを放つ（MATKで増加）。"
+    },
+    "abracadabra": {
+      "description": "ランダムな魔法：隕石の雨、氷の炸裂、群れへの雷、回復、敵を引き寄せてスタンさせる重力、または幸運の一撃（6秒間ダメージ+30%）。"
+    },
+    "blitzBeat": {
+      "description": "鷹がランダムな敵に3回急降下し、周囲の敵にもダメージを与える。"
+    },
+    "detecting": {
+      "description": "鷹が視界内で最も強い敵3体をマーク：6秒間受けるダメージ+20%。"
+    },
+    "claymoreTrap": {
+      "description": "敵の近くに罠を2個設置：最初に踏まれた罠が炸裂し、周囲すべてにダメージ。持続12秒。"
+    },
+    "sandman": {
+      "description": "敵の集団に魔法の砂をまく：2.5秒間睡眠（ボスは半分）。"
+    },
+    "beastStrafing": {
+      "description": "射程内で最も強い敵へ重い矢を2本：ボス・エリートへのダメージ+50%。"
+    },
+    "phantasmicArrow": {
+      "description": "巨大な幻影の矢：すべての敵を貫通し、遠くへ吹き飛ばす。"
+    },
+    "arrowVulcan": {
+      "description": "最も近い敵へ超高速の矢を5連射。"
+    },
+    "dissonance": {
+      "description": "ひどい演奏（またはダンス）：不協和音のパルス4回で近くの敵にダメージ。"
+    },
+    "lullaby": {
+      "description": "子守歌で近くの敵を2.5秒間睡眠させる（ボスは半分）。"
+    },
+    "lokisVeil": {
+      "description": "足元に8秒間ヴェールを広げる：中の敵は暗闇になり、与えるダメージが半減。"
+    },
+    "drumBattlefield": {
+      "description": "12秒間：ダメージ+12%、アーマー+1。"
+    },
+    "siegfried": {
+      "description": "10秒間、受けるダメージ-15%。"
+    },
+    "sanctuary": {
+      "description": "足元を8秒間聖別する：中にいる間、毎秒HPの1.5%回復。踏んだ敵は焼かれる（不死・闇属性に有効）。"
+    },
+    "safetyWall": {
+      "description": "光の障壁が身を包み、次に受ける攻撃3回を吸収する。"
+    },
+    "benedictio": {
+      "description": "周囲の地面を祝福：近くの敵にダメージ（不死・闇属性に有効）を与え、5秒間受けるダメージ+15%。"
+    },
+    "magnusExorcismus": {
+      "description": "聖なる十字が範囲に6回降り注ぐ：中のすべてに大ダメージ（不死・闇属性に有効）。"
+    },
+    "impositio": {
+      "description": "15秒間、与えるダメージ+10%。"
+    },
+    "magnificat": {
+      "description": "12秒間：ヘイスト+30。"
+    },
+    "callSpirits": {
+      "description": "気弾を召喚し、8秒間周囲を旋回させて触れた敵に命中させる。"
+    },
+    "fingerOffensive": {
+      "description": "最も近い敵へ気弾を3連続で放つ。"
+    },
+    "chainCombo": {
+      "description": "最も近い敵へ怒涛の4連撃。"
+    },
+    "comboFinish": {
+      "description": "最も近い敵へ壊滅的なとどめの一撃：炸裂して周囲すべてにダメージ。"
+    },
+    "fury": {
+      "description": "精神を解放：12秒間、クリティカル+10%、ヘイスト+10。"
+    },
+    "asuraStrike": {
+      "description": "全身の気を一撃の拳に込め、射程内で最も強い敵に叩き込む。"
+    },
+    "sonicBlow": {
+      "description": "最も近い敵へ一瞬で8回斬りつける。"
+    },
+    "grimtooth": {
+      "description": "正面一直線に影の刃が地面から突き出す：列の敵すべてにダメージ。"
+    },
+    "enchantPoison": {
+      "description": "12秒間、すべての物理攻撃が毒を付与（3秒間毎秒5.5ダメージ、ATKで増加）。"
+    },
+    "venomDust": {
+      "description": "敵の集団に毒の粉をまく：霧は6秒間残り、通過した敵すべてを強力な毒状態にする。"
+    },
+    "cloaking": {
+      "description": "4秒間透明になる：敵から攻撃されず、移動速度+20%、ダメージ+20%。"
+    },
+    "venomKnife": {
+      "description": "最も近い敵へ毒ナイフを投げる：敵1体を貫通し、強力な毒を付与。"
+    },
+    "backStab": {
+      "description": "最も近い敵の背後に現れ、強烈な一刺しを見舞う。"
+    },
+    "raid": {
+      "description": "周囲を斬りつける：近くの敵にダメージを与えて1.5秒間暗闇にし、4秒間受けるダメージ+10%。"
+    },
+    "divestWeapon": {
+      "description": "射程内で最も強い敵2体を武装解除：8秒間与えるダメージ-35%。"
+    },
+    "intimidate": {
+      "description": "最も近い敵をつかんで遠くへ投げ飛ばす：ダメージと1秒スタン。"
+    },
+    "stealCoin": {
+      "description": "最も近い敵への素早い一撃でZenyを盗む（モンスターに応じて3以上）。"
+    },
+    "graffiti": {
+      "description": "敵の集団の足元に7秒間ペイント：踏んだ敵は鈍足になり、少しダメージを受け、受けるすべてのダメージ+10%。"
+    },
+    "axeTornado": {
+      "description": "武器を構えて3回転：1回転ごとに周囲の敵にダメージを与えて押しのける。"
+    },
+    "axeBoomerang": {
+      "description": "回転する斧を投げる：すべての敵を貫通して戻ってくる。"
+    },
+    "weaponPerfection": {
+      "description": "14秒間、与えるダメージ+12%、ボス・エリートにはさらに+20%。"
+    },
+    "rushQuake": {
+      "description": "全力で地面を叩く：衝撃波が周囲の敵すべてにダメージを与え、スタンさせることがある。"
+    },
+    "greed": {
+      "description": "周囲の戦利品を一気に回収し、強欲が近くの敵を打つ（少しZenyを得る）。"
+    },
+    "oreDiscovery": {
+      "description": "敵の集団に鉱石の雨：6個の岩が命中して押しのける。"
+    },
+    "acidTerror": {
+      "description": "最も近い敵へ酸の瓶を投げる：大ダメージを与え、アーマーを腐食させる（5秒間受けるダメージ+15%）。"
+    },
+    "demonstration": {
+      "description": "集団に火炎瓶を投げる：地面が6秒間燃え、踏んだ敵を焼く。"
+    },
+    "callHomunculus": {
+      "description": "ホムンクルスを18秒間呼び出す：ついてきて、毎秒1回最も近い敵に飛びかかる。"
+    },
+    "summonFlora": {
+      "description": "自分の横にマンドラゴラを14秒間植える：近づいた敵に噛みつく。"
+    },
+    "potionPitcher": {
+      "description": "傷を負うと自分にポーションを投げ、最大HPの18%回復。"
+    },
+    "chemicalProtection": {
+      "description": "15秒間、受けるダメージ-12%、アーマー+1。"
+    },
+    "warmthSun": {
+      "description": "太陽の熱が8秒間身を包む：近づく敵を焼いて押しのける。"
+    },
+    "solarBurst": {
+      "description": "正面に扇状の太陽の炎：届いた敵すべてに大きな火属性ダメージ。"
+    },
+    "fullMoonKick": {
+      "description": "満月のような回し蹴り：周囲の敵すべてにダメージを与えて押しのける。"
+    },
+    "newMoonKick": {
+      "description": "射程内で最も強い敵に飛びかかり、強烈な蹴りで着地。着地直後の一瞬はダメージ無効。"
+    },
+    "fallingStar": {
+      "description": "ランダムな敵に星が4つ降り注ぎ、周囲で炸裂する。"
+    },
+    "union": {
+      "description": "15秒間：ダメージ+20%、ヘイスト+20、移動速度+15%。現在HPの10%を消費。"
+    },
+    "esma": {
+      "description": "最も近い敵へ霊の雷。レベルごとに雷+1。"
+    },
+    "estin": {
+      "description": "最も近い敵へ霊風の突風：周囲の敵にダメージを与えて押しのける。"
+    },
+    "estun": {
+      "description": "視界内で最も強い敵へ霊撃：スタンさせる。"
+    },
+    "kaizel": {
+      "description": "30秒間、致命傷を受けてもHP半分で立ち上がる（1回）。"
+    },
+    "kaahi": {
+      "description": "15秒間、攻撃を受けるたびに最大HPの2%回復。"
+    },
+    "kaupe": {
+      "description": "精霊が次に受ける攻撃3回から守ってくれる（ダメージなし）。"
+    },
+    "peco": {
+      "description": "騎乗中：敵の間を駆け抜けると踏みつける。"
+    }
+  },
+  "skillType": {
+    "single": "単体",
+    "multi": "複数",
+    "projectile": "弾",
+    "aoe": "範囲",
+    "control": "妨害",
+    "zone": "設置",
+    "orbit": "周回",
+    "buff": "バフ"
+  },
+  "deity": {
+    "0": {
+      "0": "ダメージ+15%",
+      "1": "ダメージ+30%",
+      "2": "ダメージ+45%",
+      "3": "ダメージ+60%",
+      "4": "ダメージ+75%",
+      "5": "ダメージ+90%",
+      "6": "ダメージ+105%",
+      "7": "ダメージ+120%",
+      "8": "ダメージ+135%",
+      "9": "ダメージ+150%"
+    },
+    "1": {
+      "0": "範囲+18%",
+      "1": "範囲+21%",
+      "2": "範囲+24%",
+      "3": "範囲+27%",
+      "4": "範囲+30%",
+      "5": "範囲+33%",
+      "6": "範囲+36%",
+      "7": "範囲+39%",
+      "8": "範囲+42%",
+      "9": "範囲+45%"
+    },
+    "2": {
+      "0": "ターゲットは3秒かけて攻撃の22%の出血ダメージを受ける",
+      "1": "ターゲットは3秒かけて攻撃の24%の出血ダメージを受ける",
+      "2": "ターゲットは3秒かけて攻撃の26%の出血ダメージを受ける",
+      "3": "ターゲットは3秒かけて攻撃の28%の出血ダメージを受ける",
+      "4": "ターゲットは3秒かけて攻撃の30%の出血ダメージを受ける",
+      "5": "ターゲットは3秒かけて攻撃の32%の出血ダメージを受ける",
+      "6": "ターゲットは3秒かけて攻撃の34%の出血ダメージを受ける",
+      "7": "ターゲットは3秒かけて攻撃の36%の出血ダメージを受ける",
+      "8": "ターゲットは3秒かけて攻撃の38%の出血ダメージを受ける",
+      "9": "ターゲットは3秒かけて攻撃の40%の出血ダメージを受ける"
+    },
+    "3": {
+      "0": "弾+1",
+      "1": "弾+1",
+      "2": "弾+2",
+      "3": "弾+2",
+      "4": "弾+3",
+      "5": "弾+3",
+      "6": "弾+4",
+      "7": "弾+4",
+      "8": "弾+5",
+      "9": "弾+5"
+    },
+    "4": {
+      "0": "貫通率+10%"
+    },
+    "5": {
+      "0": "飛散：2m以内に16%のダメージ",
+      "1": "飛散：2m以内に17%のダメージ",
+      "2": "飛散：2m以内に18%のダメージ",
+      "3": "飛散：2m以内に19%のダメージ",
+      "4": "飛散：2m以内に20%のダメージ",
+      "5": "飛散：2m以内に21%のダメージ",
+      "6": "飛散：2m以内に22%のダメージ",
+      "7": "飛散：2m以内に23%のダメージ",
+      "8": "飛散：2m以内に24%のダメージ",
+      "9": "飛散：2m以内に25%のダメージ"
+    },
+    "6": {
+      "0": "範囲+12%",
+      "1": "範囲+14%",
+      "2": "範囲+16%",
+      "3": "範囲+18%",
+      "4": "範囲+20%",
+      "5": "範囲+22%",
+      "6": "範囲+24%",
+      "7": "範囲+26%",
+      "8": "範囲+28%",
+      "9": "範囲+30%"
+    },
+    "7": {
+      "0": "エピクレシス：水たまりが乾くと光の樹が5秒間（水たまりの持続時間で延長）生え、近くにいると少し回復し、毎秒3体の敵（追加ターゲットで増加）にパルスの80%のダメージの光線を放ちます",
+      "1": "エピクレシス：水たまりが乾くと光の樹が5秒間（水たまりの持続時間で延長）生え、近くにいると少し回復し、毎秒3体の敵（追加ターゲットで増加）にパルスの88%のダメージの光線を放ちます",
+      "2": "エピクレシス：水たまりが乾くと光の樹が5秒間（水たまりの持続時間で延長）生え、近くにいると少し回復し、毎秒3体の敵（追加ターゲットで増加）にパルスの96%のダメージの光線を放ちます",
+      "3": "エピクレシス：水たまりが乾くと光の樹が5秒間（水たまりの持続時間で延長）生え、近くにいると少し回復し、毎秒3体の敵（追加ターゲットで増加）にパルスの104%のダメージの光線を放ちます",
+      "4": "エピクレシス：水たまりが乾くと光の樹が5秒間（水たまりの持続時間で延長）生え、近くにいると少し回復し、毎秒3体の敵（追加ターゲットで増加）にパルスの112%のダメージの光線を放ちます",
+      "5": "エピクレシス：水たまりが乾くと光の樹が5秒間（水たまりの持続時間で延長）生え、近くにいると少し回復し、毎秒3体の敵（追加ターゲットで増加）にパルスの120%のダメージの光線を放ちます",
+      "6": "エピクレシス：水たまりが乾くと光の樹が5秒間（水たまりの持続時間で延長）生え、近くにいると少し回復し、毎秒3体の敵（追加ターゲットで増加）にパルスの128%のダメージの光線を放ちます",
+      "7": "エピクレシス：水たまりが乾くと光の樹が5秒間（水たまりの持続時間で延長）生え、近くにいると少し回復し、毎秒3体の敵（追加ターゲットで増加）にパルスの136%のダメージの光線を放ちます",
+      "8": "エピクレシス：水たまりが乾くと光の樹が5秒間（水たまりの持続時間で延長）生え、近くにいると少し回復し、毎秒3体の敵（追加ターゲットで増加）にパルスの144%のダメージの光線を放ちます",
+      "9": "エピクレシス：水たまりが乾くと光の樹が5秒間（水たまりの持続時間で延長）生え、近くにいると少し回復し、毎秒3体の敵（追加ターゲットで増加）にパルスの152%のダメージの光線を放ちます"
+    },
+    "8": {
+      "0": "アーケインマーク：パルスで引き寄せたモンスターに4秒間マークを付け、受けるすべてのダメージを+20%",
+      "1": "アーケインマーク：パルスで引き寄せたモンスターに4秒間マークを付け、受けるすべてのダメージを+22%",
+      "2": "アーケインマーク：パルスで引き寄せたモンスターに4秒間マークを付け、受けるすべてのダメージを+24%",
+      "3": "アーケインマーク：パルスで引き寄せたモンスターに4秒間マークを付け、受けるすべてのダメージを+26%",
+      "4": "アーケインマーク：パルスで引き寄せたモンスターに4秒間マークを付け、受けるすべてのダメージを+28%",
+      "5": "アーケインマーク：パルスで引き寄せたモンスターに4秒間マークを付け、受けるすべてのダメージを+30%",
+      "6": "アーケインマーク：パルスで引き寄せたモンスターに4秒間マークを付け、受けるすべてのダメージを+32%",
+      "7": "アーケインマーク：パルスで引き寄せたモンスターに4秒間マークを付け、受けるすべてのダメージを+34%",
+      "8": "アーケインマーク：パルスで引き寄せたモンスターに4秒間マークを付け、受けるすべてのダメージを+36%",
+      "9": "アーケインマーク：パルスで引き寄せたモンスターに4秒間マークを付け、受けるすべてのダメージを+38%"
+    },
+    "9": {
+      "0": "矢の野：雨が止むと矢が4秒間地面に刺さったまま残る。範囲を通過した敵は鈍足になり、0.4秒ごとにパルスの50%のダメージを受ける",
+      "1": "矢の野：雨が止むと矢が4秒間地面に刺さったまま残る。範囲を通過した敵は鈍足になり、0.4秒ごとにパルスの55%のダメージを受ける",
+      "2": "矢の野：雨が止むと矢が4秒間地面に刺さったまま残る。範囲を通過した敵は鈍足になり、0.4秒ごとにパルスの60%のダメージを受ける",
+      "3": "矢の野：雨が止むと矢が4秒間地面に刺さったまま残る。範囲を通過した敵は鈍足になり、0.4秒ごとにパルスの65%のダメージを受ける",
+      "4": "矢の野：雨が止むと矢が4秒間地面に刺さったまま残る。範囲を通過した敵は鈍足になり、0.4秒ごとにパルスの70%のダメージを受ける",
+      "5": "矢の野：雨が止むと矢が4秒間地面に刺さったまま残る。範囲を通過した敵は鈍足になり、0.4秒ごとにパルスの75%のダメージを受ける",
+      "6": "矢の野：雨が止むと矢が4秒間地面に刺さったまま残る。範囲を通過した敵は鈍足になり、0.4秒ごとにパルスの80%のダメージを受ける",
+      "7": "矢の野：雨が止むと矢が4秒間地面に刺さったまま残る。範囲を通過した敵は鈍足になり、0.4秒ごとにパルスの85%のダメージを受ける",
+      "8": "矢の野：雨が止むと矢が4秒間地面に刺さったまま残る。範囲を通過した敵は鈍足になり、0.4秒ごとにパルスの90%のダメージを受ける",
+      "9": "矢の野：雨が止むと矢が4秒間地面に刺さったまま残る。範囲を通過した敵は鈍足になり、0.4秒ごとにパルスの95%のダメージを受ける"
+    },
+    "10": {
+      "0": "渦：射撃が敵を押し出さなくなる代わりに、近くのモンスター（ボス以外）を10m引きずり、最後に渦巻きとなって炸裂し周囲すべてに150%のダメージを与える（最大8体）",
+      "1": "渦：射撃が敵を押し出さなくなる代わりに、近くのモンスター（ボス以外）を10m引きずり、最後に渦巻きとなって炸裂し周囲すべてに160%のダメージを与える（最大8体）",
+      "2": "渦：射撃が敵を押し出さなくなる代わりに、近くのモンスター（ボス以外）を10m引きずり、最後に渦巻きとなって炸裂し周囲すべてに170%のダメージを与える（最大8体）",
+      "3": "渦：射撃が敵を押し出さなくなる代わりに、近くのモンスター（ボス以外）を10m引きずり、最後に渦巻きとなって炸裂し周囲すべてに180%のダメージを与える（最大8体）",
+      "4": "渦：射撃が敵を押し出さなくなる代わりに、近くのモンスター（ボス以外）を10m引きずり、最後に渦巻きとなって炸裂し周囲すべてに190%のダメージを与える（最大8体）",
+      "5": "渦：射撃が敵を押し出さなくなる代わりに、近くのモンスター（ボス以外）を10m引きずり、最後に渦巻きとなって炸裂し周囲すべてに200%のダメージを与える（最大8体）",
+      "6": "渦：射撃が敵を押し出さなくなる代わりに、近くのモンスター（ボス以外）を10m引きずり、最後に渦巻きとなって炸裂し周囲すべてに210%のダメージを与える（最大8体）",
+      "7": "渦：射撃が敵を押し出さなくなる代わりに、近くのモンスター（ボス以外）を10m引きずり、最後に渦巻きとなって炸裂し周囲すべてに220%のダメージを与える（最大8体）",
+      "8": "渦：射撃が敵を押し出さなくなる代わりに、近くのモンスター（ボス以外）を10m引きずり、最後に渦巻きとなって炸裂し周囲すべてに230%のダメージを与える（最大8体）",
+      "9": "渦：射撃が敵を押し出さなくなる代わりに、近くのモンスター（ボス以外）を10m引きずり、最後に渦巻きとなって炸裂し周囲すべてに240%のダメージを与える（最大8体）"
+    },
+    "11": {
+      "0": "疾風：一斉射ごとに風の残響を放ち、15%遠くまで届いて、その一斉射の20%のダメージを与え、1.5秒間鈍足にする",
+      "1": "疾風：一斉射ごとに風の残響を放ち、15%遠くまで届いて、その一斉射の22%のダメージを与え、1.5秒間鈍足にする",
+      "2": "疾風：一斉射ごとに風の残響を放ち、15%遠くまで届いて、その一斉射の24%のダメージを与え、1.5秒間鈍足にする",
+      "3": "疾風：一斉射ごとに風の残響を放ち、15%遠くまで届いて、その一斉射の26%のダメージを与え、1.5秒間鈍足にする",
+      "4": "疾風：一斉射ごとに風の残響を放ち、15%遠くまで届いて、その一斉射の28%のダメージを与え、1.5秒間鈍足にする",
+      "5": "疾風：一斉射ごとに風の残響を放ち、15%遠くまで届いて、その一斉射の30%のダメージを与え、1.5秒間鈍足にする",
+      "6": "疾風：一斉射ごとに風の残響を放ち、15%遠くまで届いて、その一斉射の32%のダメージを与え、1.5秒間鈍足にする",
+      "7": "疾風：一斉射ごとに風の残響を放ち、15%遠くまで届いて、その一斉射の34%のダメージを与え、1.5秒間鈍足にする",
+      "8": "疾風：一斉射ごとに風の残響を放ち、15%遠くまで届いて、その一斉射の36%のダメージを与え、1.5秒間鈍足にする",
+      "9": "疾風：一斉射ごとに風の残響を放ち、15%遠くまで届いて、その一斉射の38%のダメージを与え、1.5秒間鈍足にする"
+    },
+    "12": {
+      "0": "ダメージ+20%",
+      "1": "ダメージ+40%",
+      "2": "ダメージ+60%",
+      "3": "ダメージ+80%",
+      "4": "ダメージ+100%",
+      "5": "ダメージ+120%",
+      "6": "ダメージ+140%",
+      "7": "ダメージ+160%",
+      "8": "ダメージ+180%",
+      "9": "ダメージ+200%"
+    },
+    "13": {
+      "0": "飛散：3m以内に21%のダメージ",
+      "1": "飛散：3m以内に22%のダメージ",
+      "2": "飛散：3m以内に23%のダメージ",
+      "3": "飛散：3m以内に24%のダメージ",
+      "4": "飛散：3m以内に25%のダメージ",
+      "5": "飛散：3m以内に26%のダメージ",
+      "6": "飛散：3m以内に27%のダメージ",
+      "7": "飛散：3m以内に28%のダメージ",
+      "8": "飛散：3m以内に29%のダメージ",
+      "9": "飛散：3m以内に30%のダメージ"
+    },
+    "14": {
+      "0": "ヘイスト+12",
+      "1": "ヘイスト+24",
+      "2": "ヘイスト+36",
+      "3": "ヘイスト+48",
+      "4": "ヘイスト+60",
+      "5": "ヘイスト+72",
+      "6": "ヘイスト+84",
+      "7": "ヘイスト+96",
+      "8": "ヘイスト+108",
+      "9": "ヘイスト+120"
+    },
+    "15": {
+      "0": "持続時間+50%",
+      "1": "持続時間+75%",
+      "2": "持続時間+100%",
+      "3": "持続時間+125%",
+      "4": "持続時間+150%",
+      "5": "持続時間+175%",
+      "6": "持続時間+200%",
+      "7": "持続時間+225%",
+      "8": "持続時間+250%",
+      "9": "持続時間+275%"
+    },
+    "16": {
+      "0": "ターゲット+1",
+      "1": "ターゲット+1",
+      "2": "ターゲット+1",
+      "3": "ターゲット+2",
+      "4": "ターゲット+2",
+      "5": "ターゲット+2",
+      "6": "ターゲット+3",
+      "7": "ターゲット+3",
+      "8": "ターゲット+3",
+      "9": "ターゲット+4"
+    },
+    "17": {
+      "0": "ストライクガード：バッシュが敵に1体命中するごとに、0.5秒間被ダメージが10%減少します（同じバッシュの命中は合算）"
+    },
+    "18": {
+      "0": "ターゲットが4秒間受けるダメージ+17%",
+      "1": "ターゲットが4秒間受けるダメージ+19%",
+      "2": "ターゲットが4秒間受けるダメージ+21%",
+      "3": "ターゲットが4秒間受けるダメージ+23%",
+      "4": "ターゲットが4秒間受けるダメージ+25%",
+      "5": "ターゲットが4秒間受けるダメージ+27%",
+      "6": "ターゲットが4秒間受けるダメージ+29%",
+      "7": "ターゲットが4秒間受けるダメージ+31%",
+      "8": "ターゲットが4秒間受けるダメージ+33%",
+      "9": "ターゲットが4秒間受けるダメージ+35%"
+    },
+    "19": {
+      "0": "クレメンティア：ブレッシング中、HPが少しずつ回復します"
+    },
+    "20": {
+      "0": "チャージ+1",
+      "1": "チャージ+1",
+      "2": "チャージ+2",
+      "3": "チャージ+2",
+      "4": "チャージ+3",
+      "5": "チャージ+3",
+      "6": "チャージ+4",
+      "7": "チャージ+4",
+      "8": "チャージ+5",
+      "9": "チャージ+5"
+    },
+    "21": {
+      "0": "旋回速度+10%",
+      "1": "旋回速度+20%",
+      "2": "旋回速度+30%",
+      "3": "旋回速度+40%",
+      "4": "旋回速度+50%",
+      "5": "旋回速度+60%",
+      "6": "旋回速度+70%",
+      "7": "旋回速度+80%",
+      "8": "旋回速度+90%",
+      "9": "旋回速度+100%"
+    },
+    "22": {
+      "0": "宝珠+1",
+      "1": "宝珠+1",
+      "2": "宝珠+2",
+      "3": "宝珠+2",
+      "4": "宝珠+3",
+      "5": "宝珠+3",
+      "6": "宝珠+4",
+      "7": "宝珠+4",
+      "8": "宝珠+5",
+      "9": "宝珠+5"
+    },
+    "23": {
+      "0": "持続時間+25%",
+      "1": "持続時間+30%",
+      "2": "持続時間+35%",
+      "3": "持続時間+40%",
+      "4": "持続時間+45%",
+      "5": "持続時間+50%",
+      "6": "持続時間+55%",
+      "7": "持続時間+60%",
+      "8": "持続時間+65%",
+      "9": "持続時間+70%"
+    },
+    "24": {
+      "0": "範囲+50%",
+      "1": "範囲+52%",
+      "2": "範囲+54%",
+      "3": "範囲+56%",
+      "4": "範囲+58%",
+      "5": "範囲+60%",
+      "6": "範囲+62%",
+      "7": "範囲+64%",
+      "8": "範囲+66%",
+      "9": "範囲+68%"
+    },
+    "25": {
+      "0": "癒えぬ傷：マキビシが当たるたびに傷を負わせ、モンスターが倒れるまで3秒ごとにその攻撃の22%の出血ダメージを与えます（最大6個）",
+      "1": "癒えぬ傷：マキビシが当たるたびに傷を負わせ、モンスターが倒れるまで3秒ごとにその攻撃の24%の出血ダメージを与えます（最大8個）",
+      "2": "癒えぬ傷：マキビシが当たるたびに傷を負わせ、モンスターが倒れるまで3秒ごとにその攻撃の26%の出血ダメージを与えます（最大10個）",
+      "3": "癒えぬ傷：マキビシが当たるたびに傷を負わせ、モンスターが倒れるまで3秒ごとにその攻撃の28%の出血ダメージを与えます（最大12個）",
+      "4": "癒えぬ傷：マキビシが当たるたびに傷を負わせ、モンスターが倒れるまで3秒ごとにその攻撃の30%の出血ダメージを与えます（最大14個）",
+      "5": "癒えぬ傷：マキビシが当たるたびに傷を負わせ、モンスターが倒れるまで3秒ごとにその攻撃の32%の出血ダメージを与えます（最大16個）",
+      "6": "癒えぬ傷：マキビシが当たるたびに傷を負わせ、モンスターが倒れるまで3秒ごとにその攻撃の34%の出血ダメージを与えます（最大18個）",
+      "7": "癒えぬ傷：マキビシが当たるたびに傷を負わせ、モンスターが倒れるまで3秒ごとにその攻撃の36%の出血ダメージを与えます（最大20個）",
+      "8": "癒えぬ傷：マキビシが当たるたびに傷を負わせ、モンスターが倒れるまで3秒ごとにその攻撃の38%の出血ダメージを与えます（最大22個）",
+      "9": "癒えぬ傷：マキビシが当たるたびに傷を負わせ、モンスターが倒れるまで3秒ごとにその攻撃の40%の出血ダメージを与えます（最大24個）"
+    },
+    "26": {
+      "0": "跳ねるカート：着地するとカートがさらに2体の敵に跳ね、まだ当てていない一番遠い敵を狙います。1回目の跳ね返りはダメージの60%、2回目は30%を与えます（すでに当てた敵には50%減）"
+    },
+    "27": {
+      "0": "近接射程+20%"
+    },
+    "28": {
+      "0": "スタンピード：止まるとカートが衝突し、ダメージの60%の衝撃波を放ちます。3秒間砂ぼこりの跡が残り、踏んだ敵を50%鈍足にします"
+    },
+    "29": {
+      "0": "ターゲット+1",
+      "1": "ターゲット+1",
+      "2": "ターゲット+2",
+      "3": "ターゲット+2",
+      "4": "ターゲット+3",
+      "5": "ターゲット+3",
+      "6": "ターゲット+4",
+      "7": "ターゲット+4",
+      "8": "ターゲット+5",
+      "9": "ターゲット+5"
+    },
+    "30": {
+      "0": "11%の確率で1.5秒凍結",
+      "1": "12%の確率で1.5秒凍結",
+      "2": "13%の確率で1.5秒凍結",
+      "3": "14%の確率で1.5秒凍結",
+      "4": "15%の確率で1.5秒凍結",
+      "5": "16%の確率で1.5秒凍結",
+      "6": "17%の確率で1.5秒凍結",
+      "7": "18%の確率で1.5秒凍結",
+      "8": "19%の確率で1.5秒凍結",
+      "9": "20%の確率で1.5秒凍結"
+    },
+    "31": {
+      "0": "集中力向上の持続中、クリティカル率+5%"
+    },
+    "32": {
+      "0": "トゥルーサイト：集中力向上の効果中、射撃の貫通率+10%、クリティカルダメージ+50%",
+      "1": "トゥルーサイト：集中力向上の効果中、射撃の貫通率+10%、クリティカルダメージ+55%",
+      "2": "トゥルーサイト：集中力向上の効果中、射撃の貫通率+10%、クリティカルダメージ+60%",
+      "3": "トゥルーサイト：集中力向上の効果中、射撃の貫通率+10%、クリティカルダメージ+65%",
+      "4": "トゥルーサイト：集中力向上の効果中、射撃の貫通率+10%、クリティカルダメージ+70%",
+      "5": "トゥルーサイト：集中力向上の効果中、射撃の貫通率+10%、クリティカルダメージ+75%",
+      "6": "トゥルーサイト：集中力向上の効果中、射撃の貫通率+10%、クリティカルダメージ+80%",
+      "7": "トゥルーサイト：集中力向上の効果中、射撃の貫通率+10%、クリティカルダメージ+85%",
+      "8": "トゥルーサイト：集中力向上の効果中、射撃の貫通率+10%、クリティカルダメージ+90%",
+      "9": "トゥルーサイト：集中力向上の効果中、射撃の貫通率+10%、クリティカルダメージ+95%"
+    },
+    "33": {
+      "0": "市場の呼び声：チャージが1回増え、チャージを消費するスキルのダメージが15%上がります",
+      "1": "市場の呼び声：チャージが1回増え、チャージを消費するスキルのダメージが18%上がります",
+      "2": "市場の呼び声：チャージが1回増え、チャージを消費するスキルのダメージが21%上がります",
+      "3": "市場の呼び声：チャージが1回増え、チャージを消費するスキルのダメージが24%上がります",
+      "4": "市場の呼び声：チャージが1回増え、チャージを消費するスキルのダメージが27%上がります",
+      "5": "市場の呼び声：チャージが1回増え、チャージを消費するスキルのダメージが30%上がります",
+      "6": "市場の呼び声：チャージが1回増え、チャージを消費するスキルのダメージが33%上がります",
+      "7": "市場の呼び声：チャージが1回増え、チャージを消費するスキルのダメージが36%上がります",
+      "8": "市場の呼び声：チャージが1回増え、チャージを消費するスキルのダメージが39%上がります",
+      "9": "市場の呼び声：チャージが1回増え、チャージを消費するスキルのダメージが42%上がります"
+    },
+    "34": {
+      "0": "ヘイスト+10",
+      "1": "ヘイスト+20",
+      "2": "ヘイスト+30",
+      "3": "ヘイスト+40",
+      "4": "ヘイスト+50",
+      "5": "ヘイスト+60",
+      "6": "ヘイスト+70",
+      "7": "ヘイスト+80",
+      "8": "ヘイスト+90",
+      "9": "ヘイスト+100"
+    },
+    "35": {
+      "0": "サイレンティウム：減速中の敵は与えるダメージが15%減り、受けるダメージが15%増えます",
+      "1": "サイレンティウム：減速中の敵は与えるダメージが17%減り、受けるダメージが17%増えます",
+      "2": "サイレンティウム：減速中の敵は与えるダメージが19%減り、受けるダメージが19%増えます",
+      "3": "サイレンティウム：減速中の敵は与えるダメージが21%減り、受けるダメージが21%増えます",
+      "4": "サイレンティウム：減速中の敵は与えるダメージが23%減り、受けるダメージが23%増えます",
+      "5": "サイレンティウム：減速中の敵は与えるダメージが25%減り、受けるダメージが25%増えます",
+      "6": "サイレンティウム：減速中の敵は与えるダメージが27%減り、受けるダメージが27%増えます",
+      "7": "サイレンティウム：減速中の敵は与えるダメージが29%減り、受けるダメージが29%増えます",
+      "8": "サイレンティウム：減速中の敵は与えるダメージが31%減り、受けるダメージが31%増えます",
+      "9": "サイレンティウム：減速中の敵は与えるダメージが33%減り、受けるダメージが33%増えます"
+    },
+    "36": {
+      "0": "ターゲットは3秒かけて攻撃の28%の炎上ダメージを受ける",
+      "1": "ターゲットは3秒かけて攻撃の31%の炎上ダメージを受ける",
+      "2": "ターゲットは3秒かけて攻撃の34%の炎上ダメージを受ける",
+      "3": "ターゲットは3秒かけて攻撃の37%の炎上ダメージを受ける",
+      "4": "ターゲットは3秒かけて攻撃の40%の炎上ダメージを受ける",
+      "5": "ターゲットは3秒かけて攻撃の43%の炎上ダメージを受ける",
+      "6": "ターゲットは3秒かけて攻撃の46%の炎上ダメージを受ける",
+      "7": "ターゲットは3秒かけて攻撃の49%の炎上ダメージを受ける",
+      "8": "ターゲットは3秒かけて攻撃の52%の炎上ダメージを受ける",
+      "9": "ターゲットは3秒かけて攻撃の55%の炎上ダメージを受ける"
+    },
+    "37": {
+      "0": "範囲+15%",
+      "1": "範囲+18%",
+      "2": "範囲+21%",
+      "3": "範囲+24%",
+      "4": "範囲+27%",
+      "5": "範囲+30%",
+      "6": "範囲+33%",
+      "7": "範囲+36%",
+      "8": "範囲+39%",
+      "9": "範囲+42%"
+    },
+    "38": {
+      "0": "士気奪取：士気を下げた敵1体ごとに6秒間ダメージ+2%（最大+20%）",
+      "1": "士気奪取：士気を下げた敵1体ごとに6秒間ダメージ+2%（最大+22%）",
+      "2": "士気奪取：士気を下げた敵1体ごとに6秒間ダメージ+2%（最大+24%）",
+      "3": "士気奪取：士気を下げた敵1体ごとに6秒間ダメージ+2%（最大+26%）",
+      "4": "士気奪取：士気を下げた敵1体ごとに6秒間ダメージ+2%（最大+28%）",
+      "5": "士気奪取：士気を下げた敵1体ごとに6秒間ダメージ+2%（最大+30%）",
+      "6": "士気奪取：士気を下げた敵1体ごとに6秒間ダメージ+2%（最大+32%）",
+      "7": "士気奪取：士気を下げた敵1体ごとに6秒間ダメージ+2%（最大+34%）",
+      "8": "士気奪取：士気を下げた敵1体ごとに6秒間ダメージ+2%（最大+36%）",
+      "9": "士気奪取：士気を下げた敵1体ごとに6秒間ダメージ+2%（最大+38%）"
+    },
+    "39": {
+      "0": "範囲+25%",
+      "1": "範囲+30%",
+      "2": "範囲+35%",
+      "3": "範囲+40%",
+      "4": "範囲+45%",
+      "5": "範囲+50%",
+      "6": "範囲+55%",
+      "7": "範囲+60%",
+      "8": "範囲+65%",
+      "9": "範囲+70%"
+    },
+    "40": {
+      "0": "シャープシューティング：各斉射の最後の矢がまっすぐ飛び、矢1本の60%のダメージ、クリティカル率+25%で、ターゲットの後方6mまで直線上のすべてを貫通します（ボスにはクリティカル率の上昇なし）"
+    },
+    "41": {
+      "0": "城塞：インデュア中、最大HPの20%分のダメージを吸収するドームが張られます。壊れるか切れると爆発し、吸収した分の2倍を周囲の敵に返し、デモラライジングシャウトとプロボックを無料で発動します",
+      "1": "城塞：インデュア中、最大HPの25%分のダメージを吸収するドームが張られます。壊れるか切れると爆発し、吸収した分の2倍を周囲の敵に返し、デモラライジングシャウトとプロボックを無料で発動します",
+      "2": "城塞：インデュア中、最大HPの30%分のダメージを吸収するドームが張られます。壊れるか切れると爆発し、吸収した分の2倍を周囲の敵に返し、デモラライジングシャウトとプロボックを無料で発動します",
+      "3": "城塞：インデュア中、最大HPの35%分のダメージを吸収するドームが張られます。壊れるか切れると爆発し、吸収した分の2倍を周囲の敵に返し、デモラライジングシャウトとプロボックを無料で発動します",
+      "4": "城塞：インデュア中、最大HPの40%分のダメージを吸収するドームが張られます。壊れるか切れると爆発し、吸収した分の2倍を周囲の敵に返し、デモラライジングシャウトとプロボックを無料で発動します",
+      "5": "城塞：インデュア中、最大HPの45%分のダメージを吸収するドームが張られます。壊れるか切れると爆発し、吸収した分の2倍を周囲の敵に返し、デモラライジングシャウトとプロボックを無料で発動します",
+      "6": "城塞：インデュア中、最大HPの50%分のダメージを吸収するドームが張られます。壊れるか切れると爆発し、吸収した分の2倍を周囲の敵に返し、デモラライジングシャウトとプロボックを無料で発動します",
+      "7": "城塞：インデュア中、最大HPの55%分のダメージを吸収するドームが張られます。壊れるか切れると爆発し、吸収した分の2倍を周囲の敵に返し、デモラライジングシャウトとプロボックを無料で発動します",
+      "8": "城塞：インデュア中、最大HPの60%分のダメージを吸収するドームが張られます。壊れるか切れると爆発し、吸収した分の2倍を周囲の敵に返し、デモラライジングシャウトとプロボックを無料で発動します",
+      "9": "城塞：インデュア中、最大HPの65%分のダメージを吸収するドームが張られます。壊れるか切れると爆発し、吸収した分の2倍を周囲の敵に返し、デモラライジングシャウトとプロボックを無料で発動します"
+    },
+    "42": {
+      "0": "持続時間+25%"
+    },
+    "43": {
+      "0": "装甲カート：発動時に最大HPの15%を回復し、効果中は攻撃してきた敵を吹き飛ばします",
+      "1": "装甲カート：発動時に最大HPの17%を回復し、効果中は攻撃してきた敵を吹き飛ばします",
+      "2": "装甲カート：発動時に最大HPの19%を回復し、効果中は攻撃してきた敵を吹き飛ばします",
+      "3": "装甲カート：発動時に最大HPの21%を回復し、効果中は攻撃してきた敵を吹き飛ばします",
+      "4": "装甲カート：発動時に最大HPの23%を回復し、効果中は攻撃してきた敵を吹き飛ばします",
+      "5": "装甲カート：発動時に最大HPの25%を回復し、効果中は攻撃してきた敵を吹き飛ばします",
+      "6": "装甲カート：発動時に最大HPの27%を回復し、効果中は攻撃してきた敵を吹き飛ばします",
+      "7": "装甲カート：発動時に最大HPの29%を回復し、効果中は攻撃してきた敵を吹き飛ばします",
+      "8": "装甲カート：発動時に最大HPの31%を回復し、効果中は攻撃してきた敵を吹き飛ばします",
+      "9": "装甲カート：発動時に最大HPの33%を回復し、効果中は攻撃してきた敵を吹き飛ばします"
+    },
+    "44": {
+      "0": "猛毒：毒状態の敵にインベナムで刺すたびに毒が20%強化（最大3回）",
+      "1": "猛毒：毒状態の敵にインベナムで刺すたびに毒が25%強化（最大3回）",
+      "2": "猛毒：毒状態の敵にインベナムで刺すたびに毒が30%強化（最大3回）",
+      "3": "猛毒：毒状態の敵にインベナムで刺すたびに毒が35%強化（最大3回）",
+      "4": "猛毒：毒状態の敵にインベナムで刺すたびに毒が40%強化（最大3回）",
+      "5": "猛毒：毒状態の敵にインベナムで刺すたびに毒が45%強化（最大3回）",
+      "6": "猛毒：毒状態の敵にインベナムで刺すたびに毒が50%強化（最大3回）",
+      "7": "猛毒：毒状態の敵にインベナムで刺すたびに毒が55%強化（最大3回）",
+      "8": "猛毒：毒状態の敵にインベナムで刺すたびに毒が60%強化（最大3回）",
+      "9": "猛毒：毒状態の敵にインベナムで刺すたびに毒が65%強化（最大3回）"
+    },
+    "45": {
+      "0": "11%の確率で1秒スタン",
+      "1": "12%の確率で1秒スタン",
+      "2": "13%の確率で1秒スタン",
+      "3": "14%の確率で1秒スタン",
+      "4": "15%の確率で1秒スタン",
+      "5": "16%の確率で1秒スタン",
+      "6": "17%の確率で1秒スタン",
+      "7": "18%の確率で1秒スタン",
+      "8": "19%の確率で1秒スタン",
+      "9": "20%の確率で1秒スタン"
+    },
+    "46": {
+      "0": "パルス+1",
+      "1": "パルス+1",
+      "2": "パルス+2",
+      "3": "パルス+2",
+      "4": "パルス+3",
+      "5": "パルス+3",
+      "6": "パルス+4",
+      "7": "パルス+4",
+      "8": "パルス+5",
+      "9": "パルス+5"
+    },
+    "47": {
+      "0": "大扇：扇の基本範囲が35%大きくなり、1回目のダメージが130%になります。前の扇より弱い2回目以降も、それに合わせて上がります"
+    },
+    "48": {
+      "0": "コンテイジョン：ファイアーアロー（命中または燃焼）で倒れたモンスターは半径1mで最大HPの15%の炎上爆発を起こし、範囲内の全員に燃え移ります。爆発で倒れたモンスターは再び爆発しません",
+      "1": "コンテイジョン：ファイアーアロー（命中または燃焼）で倒れたモンスターは半径1mで最大HPの20%の炎上爆発を起こし、範囲内の全員に燃え移ります。爆発で倒れたモンスターは再び爆発しません",
+      "2": "コンテイジョン：ファイアーアロー（命中または燃焼）で倒れたモンスターは半径1mで最大HPの25%の炎上爆発を起こし、範囲内の全員に燃え移ります。爆発で倒れたモンスターは再び爆発しません",
+      "3": "コンテイジョン：ファイアーアロー（命中または燃焼）で倒れたモンスターは半径1mで最大HPの30%の炎上爆発を起こし、範囲内の全員に燃え移ります。爆発で倒れたモンスターは再び爆発しません",
+      "4": "コンテイジョン：ファイアーアロー（命中または燃焼）で倒れたモンスターは半径1mで最大HPの35%の炎上爆発を起こし、範囲内の全員に燃え移ります。爆発で倒れたモンスターは再び爆発しません",
+      "5": "コンテイジョン：ファイアーアロー（命中または燃焼）で倒れたモンスターは半径1mで最大HPの40%の炎上爆発を起こし、範囲内の全員に燃え移ります。爆発で倒れたモンスターは再び爆発しません",
+      "6": "コンテイジョン：ファイアーアロー（命中または燃焼）で倒れたモンスターは半径1mで最大HPの45%の炎上爆発を起こし、範囲内の全員に燃え移ります。爆発で倒れたモンスターは再び爆発しません",
+      "7": "コンテイジョン：ファイアーアロー（命中または燃焼）で倒れたモンスターは半径1mで最大HPの50%の炎上爆発を起こし、範囲内の全員に燃え移ります。爆発で倒れたモンスターは再び爆発しません",
+      "8": "コンテイジョン：ファイアーアロー（命中または燃焼）で倒れたモンスターは半径1mで最大HPの55%の炎上爆発を起こし、範囲内の全員に燃え移ります。爆発で倒れたモンスターは再び爆発しません",
+      "9": "コンテイジョン：ファイアーアロー（命中または燃焼）で倒れたモンスターは半径1mで最大HPの60%の炎上爆発を起こし、範囲内の全員に燃え移ります。爆発で倒れたモンスターは再び爆発しません"
+    },
+    "49": {
+      "0": "コルセオ：ヒールのパルスがさらに2回、1秒ごとに繰り返され、回復量の30%とダメージの50%を発揮します",
+      "1": "コルセオ：ヒールのパルスがさらに2回、1秒ごとに繰り返され、回復量の30%とダメージの55%を発揮します",
+      "2": "コルセオ：ヒールのパルスがさらに2回、1秒ごとに繰り返され、回復量の30%とダメージの60%を発揮します",
+      "3": "コルセオ：ヒールのパルスがさらに2回、1秒ごとに繰り返され、回復量の30%とダメージの65%を発揮します",
+      "4": "コルセオ：ヒールのパルスがさらに2回、1秒ごとに繰り返され、回復量の30%とダメージの70%を発揮します",
+      "5": "コルセオ：ヒールのパルスがさらに2回、1秒ごとに繰り返され、回復量の30%とダメージの75%を発揮します",
+      "6": "コルセオ：ヒールのパルスがさらに2回、1秒ごとに繰り返され、回復量の30%とダメージの80%を発揮します",
+      "7": "コルセオ：ヒールのパルスがさらに2回、1秒ごとに繰り返され、回復量の30%とダメージの85%を発揮します",
+      "8": "コルセオ：ヒールのパルスがさらに2回、1秒ごとに繰り返され、回復量の30%とダメージの90%を発揮します",
+      "9": "コルセオ：ヒールのパルスがさらに2回、1秒ごとに繰り返され、回復量の30%とダメージの95%を発揮します"
+    },
+    "50": {
+      "0": "離脱時ダメージの持続時間+50%",
+      "1": "離脱時ダメージの持続時間+75%",
+      "2": "離脱時ダメージの持続時間+100%",
+      "3": "離脱時ダメージの持続時間+125%",
+      "4": "離脱時ダメージの持続時間+150%",
+      "5": "離脱時ダメージの持続時間+175%",
+      "6": "離脱時ダメージの持続時間+200%",
+      "7": "離脱時ダメージの持続時間+225%",
+      "8": "離脱時ダメージの持続時間+250%",
+      "9": "離脱時ダメージの持続時間+275%"
+    },
+    "51": {
+      "0": "煙幕：隠れると煙を放ち、周囲の敵を2秒間暗闇にして押しのける"
+    },
+    "52": {
+      "0": "ジュデックス：柱が2秒間地面に残り、0.5秒ごとに範囲内の全員に一撃の25%のダメージを与えます（神の裁きの柱も同様）",
+      "1": "ジュデックス：柱が2秒間地面に残り、0.5秒ごとに範囲内の全員に一撃の28%のダメージを与えます（神の裁きの柱も同様）",
+      "2": "ジュデックス：柱が2秒間地面に残り、0.5秒ごとに範囲内の全員に一撃の31%のダメージを与えます（神の裁きの柱も同様）",
+      "3": "ジュデックス：柱が2秒間地面に残り、0.5秒ごとに範囲内の全員に一撃の34%のダメージを与えます（神の裁きの柱も同様）",
+      "4": "ジュデックス：柱が2秒間地面に残り、0.5秒ごとに範囲内の全員に一撃の37%のダメージを与えます（神の裁きの柱も同様）",
+      "5": "ジュデックス：柱が2秒間地面に残り、0.5秒ごとに範囲内の全員に一撃の40%のダメージを与えます（神の裁きの柱も同様）",
+      "6": "ジュデックス：柱が2秒間地面に残り、0.5秒ごとに範囲内の全員に一撃の43%のダメージを与えます（神の裁きの柱も同様）",
+      "7": "ジュデックス：柱が2秒間地面に残り、0.5秒ごとに範囲内の全員に一撃の46%のダメージを与えます（神の裁きの柱も同様）",
+      "8": "ジュデックス：柱が2秒間地面に残り、0.5秒ごとに範囲内の全員に一撃の49%のダメージを与えます（神の裁きの柱も同様）",
+      "9": "ジュデックス：柱が2秒間地面に残り、0.5秒ごとに範囲内の全員に一撃の52%のダメージを与えます（神の裁きの柱も同様）"
+    },
+    "53": {
+      "0": "デュプレライト：祝福された攻撃+2回、さらに各攻撃でターゲットに一撃の60%の聖なる光が降ります",
+      "1": "デュプレライト：祝福された攻撃+2回、さらに各攻撃でターゲットに一撃の65%の聖なる光が降ります",
+      "2": "デュプレライト：祝福された攻撃+2回、さらに各攻撃でターゲットに一撃の70%の聖なる光が降ります",
+      "3": "デュプレライト：祝福された攻撃+2回、さらに各攻撃でターゲットに一撃の75%の聖なる光が降ります",
+      "4": "デュプレライト：祝福された攻撃+2回、さらに各攻撃でターゲットに一撃の80%の聖なる光が降ります",
+      "5": "デュプレライト：祝福された攻撃+2回、さらに各攻撃でターゲットに一撃の85%の聖なる光が降ります",
+      "6": "デュプレライト：祝福された攻撃+2回、さらに各攻撃でターゲットに一撃の90%の聖なる光が降ります",
+      "7": "デュプレライト：祝福された攻撃+2回、さらに各攻撃でターゲットに一撃の95%の聖なる光が降ります",
+      "8": "デュプレライト：祝福された攻撃+2回、さらに各攻撃でターゲットに一撃の100%の聖なる光が降ります",
+      "9": "デュプレライト：祝福された攻撃+2回、さらに各攻撃でターゲットに一撃の105%の聖なる光が降ります"
+    },
+    "54": {
+      "0": "ユグドラシルの根：使用した場所に生命の円を作ります。円の中では回復量が2倍になり、受けるダメージが15%減ります"
+    },
+    "55": {
+      "0": "燃える武器：マグナムブレイク後5秒間、通常攻撃と他のスキルの命中がダメージの100%を10秒かけて燃焼させます（地獄のマグナム所持時は5秒）"
+    },
+    "56": {
+      "0": "毒霧：薬瓶が割れた場所に4秒間霧が残り、通過した敵を毒と鈍足にする"
+    },
+    "57": {
+      "0": "勇者の鎖：プロボックで挑発した敵を引き寄せます（ボスを除く）。挑発中に倒れた敵は最大HPの2%を回復させます"
+    },
+    "58": {
+      "0": "ウィンドウォーク：着地後、次のスキル5回が2回発動（確定ダブルキャスト）し、4秒間移動速度+30%",
+      "1": "ウィンドウォーク：着地後、次のスキル5回が2回発動（確定ダブルキャスト）し、4秒間移動速度+33%",
+      "2": "ウィンドウォーク：着地後、次のスキル5回が2回発動（確定ダブルキャスト）し、4秒間移動速度+36%",
+      "3": "ウィンドウォーク：着地後、次のスキル5回が2回発動（確定ダブルキャスト）し、4秒間移動速度+39%",
+      "4": "ウィンドウォーク：着地後、次のスキル5回が2回発動（確定ダブルキャスト）し、4秒間移動速度+42%",
+      "5": "ウィンドウォーク：着地後、次のスキル5回が2回発動（確定ダブルキャスト）し、4秒間移動速度+45%",
+      "6": "ウィンドウォーク：着地後、次のスキル5回が2回発動（確定ダブルキャスト）し、4秒間移動速度+48%",
+      "7": "ウィンドウォーク：着地後、次のスキル5回が2回発動（確定ダブルキャスト）し、4秒間移動速度+51%",
+      "8": "ウィンドウォーク：着地後、次のスキル5回が2回発動（確定ダブルキャスト）し、4秒間移動速度+54%",
+      "9": "ウィンドウォーク：着地後、次のスキル5回が2回発動（確定ダブルキャスト）し、4秒間移動速度+57%"
+    },
+    "59": {
+      "0": "アドラムス：オーブが触れた敵を2秒間暗闇にし、1体ごとに最大HPの<1%回復します（毎秒最大1%）"
+    },
+    "60": {
+      "0": "サンドストーム：砂が3秒間前方に漂い、通った敵を暗闇状態にし、3秒間50%減速させます"
+    },
+    "61": {
+      "0": "シャドウダンス：出現時に影の波が広がり、周囲の敵をすべてスタンさせます"
+    },
+    "62": {
+      "0": "ダメージ+10%",
+      "1": "ダメージ+20%",
+      "2": "ダメージ+30%",
+      "3": "ダメージ+40%",
+      "4": "ダメージ+50%",
+      "5": "ダメージ+60%",
+      "6": "ダメージ+70%",
+      "7": "ダメージ+80%",
+      "8": "ダメージ+90%",
+      "9": "ダメージ+100%"
+    },
+    "63": {
+      "0": "弾速+100%"
+    },
+    "64": {
+      "0": "シールドウォール：すべての盾（ターゲットごとの盾の数）を一度に自分の周囲へ円形に均等に投げます。誰も狙いません"
+    },
+    "65": {
+      "0": "オラティオ：マークの効果が10%増加し、マーク状態で倒れた敵は光となって炸裂します。周囲にパルスの150%のダメージを与えてマークします（1回の炸裂につき最大3体、連鎖する炸裂は前回の30%のダメージ）",
+      "1": "オラティオ：マークの効果が10%増加し、マーク状態で倒れた敵は光となって炸裂します。周囲にパルスの165%のダメージを与えてマークします（1回の炸裂につき最大3体、連鎖する炸裂は前回の30%のダメージ）",
+      "2": "オラティオ：マークの効果が10%増加し、マーク状態で倒れた敵は光となって炸裂します。周囲にパルスの180%のダメージを与えてマークします（1回の炸裂につき最大3体、連鎖する炸裂は前回の30%のダメージ）",
+      "3": "オラティオ：マークの効果が10%増加し、マーク状態で倒れた敵は光となって炸裂します。周囲にパルスの195%のダメージを与えてマークします（1回の炸裂につき最大3体、連鎖する炸裂は前回の30%のダメージ）",
+      "4": "オラティオ：マークの効果が10%増加し、マーク状態で倒れた敵は光となって炸裂します。周囲にパルスの210%のダメージを与えてマークします（1回の炸裂につき最大3体、連鎖する炸裂は前回の30%のダメージ）",
+      "5": "オラティオ：マークの効果が10%増加し、マーク状態で倒れた敵は光となって炸裂します。周囲にパルスの225%のダメージを与えてマークします（1回の炸裂につき最大3体、連鎖する炸裂は前回の30%のダメージ）",
+      "6": "オラティオ：マークの効果が10%増加し、マーク状態で倒れた敵は光となって炸裂します。周囲にパルスの240%のダメージを与えてマークします（1回の炸裂につき最大3体、連鎖する炸裂は前回の30%のダメージ）",
+      "7": "オラティオ：マークの効果が10%増加し、マーク状態で倒れた敵は光となって炸裂します。周囲にパルスの255%のダメージを与えてマークします（1回の炸裂につき最大3体、連鎖する炸裂は前回の30%のダメージ）",
+      "8": "オラティオ：マークの効果が10%増加し、マーク状態で倒れた敵は光となって炸裂します。周囲にパルスの270%のダメージを与えてマークします（1回の炸裂につき最大3体、連鎖する炸裂は前回の30%のダメージ）",
+      "9": "オラティオ：マークの効果が10%増加し、マーク状態で倒れた敵は光となって炸裂します。周囲にパルスの285%のダメージを与えてマークします（1回の炸裂につき最大3体、連鎖する炸裂は前回の30%のダメージ）"
+    },
+    "66": {
+      "0": "ダンス終了時、武器に5秒間雷が宿る：通常攻撃が60%の追加雷ダメージを与え、さらに敵4体へ連鎖する（連鎖ごとに20%減少）",
+      "1": "ダンス終了時、武器に5秒間雷が宿る：通常攻撃が65%の追加雷ダメージを与え、さらに敵4体へ連鎖する（連鎖ごとに20%減少）",
+      "2": "ダンス終了時、武器に5秒間雷が宿る：通常攻撃が70%の追加雷ダメージを与え、さらに敵4体へ連鎖する（連鎖ごとに20%減少）",
+      "3": "ダンス終了時、武器に5秒間雷が宿る：通常攻撃が75%の追加雷ダメージを与え、さらに敵4体へ連鎖する（連鎖ごとに20%減少）",
+      "4": "ダンス終了時、武器に5秒間雷が宿る：通常攻撃が80%の追加雷ダメージを与え、さらに敵4体へ連鎖する（連鎖ごとに20%減少）",
+      "5": "ダンス終了時、武器に5秒間雷が宿る：通常攻撃が85%の追加雷ダメージを与え、さらに敵4体へ連鎖する（連鎖ごとに20%減少）",
+      "6": "ダンス終了時、武器に5秒間雷が宿る：通常攻撃が90%の追加雷ダメージを与え、さらに敵4体へ連鎖する（連鎖ごとに20%減少）",
+      "7": "ダンス終了時、武器に5秒間雷が宿る：通常攻撃が95%の追加雷ダメージを与え、さらに敵4体へ連鎖する（連鎖ごとに20%減少）",
+      "8": "ダンス終了時、武器に5秒間雷が宿る：通常攻撃が100%の追加雷ダメージを与え、さらに敵4体へ連鎖する（連鎖ごとに20%減少）",
+      "9": "ダンス終了時、武器に5秒間雷が宿る：通常攻撃が105%の追加雷ダメージを与え、さらに敵4体へ連鎖する（連鎖ごとに20%減少）"
+    },
+    "67": {
+      "0": "跳弾：石が近くの敵2体に跳ね返り、70%のダメージを与えてスタンさせる"
+    },
+    "68": {
+      "0": "持続時間+20%",
+      "1": "持続時間+25%",
+      "2": "持続時間+30%",
+      "3": "持続時間+35%",
+      "4": "持続時間+40%",
+      "5": "持続時間+45%",
+      "6": "持続時間+50%",
+      "7": "持続時間+55%",
+      "8": "持続時間+60%",
+      "9": "持続時間+65%"
+    },
+    "69": {
+      "0": "客寄せ：モンスターがマシンへ向かう速度が40%上がり、50%遠くから引き寄せます（破裂の範囲は広がりません）"
+    },
+    "70": {
+      "0": "前払い：マークの付いた敵へのメマーナイトのダメージが15%上がり（お買い得があればカートレボリューションも）、マークの付いた敵が倒れるとZenyを落としてクールタイムを1秒短縮します",
+      "1": "前払い：マークの付いた敵へのメマーナイトのダメージが16%上がり（お買い得があればカートレボリューションも）、マークの付いた敵が倒れるとZenyを落としてクールタイムを1秒短縮します",
+      "2": "前払い：マークの付いた敵へのメマーナイトのダメージが17%上がり（お買い得があればカートレボリューションも）、マークの付いた敵が倒れるとZenyを落としてクールタイムを1秒短縮します",
+      "3": "前払い：マークの付いた敵へのメマーナイトのダメージが18%上がり（お買い得があればカートレボリューションも）、マークの付いた敵が倒れるとZenyを落としてクールタイムを1秒短縮します",
+      "4": "前払い：マークの付いた敵へのメマーナイトのダメージが19%上がり（お買い得があればカートレボリューションも）、マークの付いた敵が倒れるとZenyを落としてクールタイムを1秒短縮します",
+      "5": "前払い：マークの付いた敵へのメマーナイトのダメージが20%上がり（お買い得があればカートレボリューションも）、マークの付いた敵が倒れるとZenyを落としてクールタイムを1秒短縮します",
+      "6": "前払い：マークの付いた敵へのメマーナイトのダメージが21%上がり（お買い得があればカートレボリューションも）、マークの付いた敵が倒れるとZenyを落としてクールタイムを1秒短縮します",
+      "7": "前払い：マークの付いた敵へのメマーナイトのダメージが22%上がり（お買い得があればカートレボリューションも）、マークの付いた敵が倒れるとZenyを落としてクールタイムを1秒短縮します",
+      "8": "前払い：マークの付いた敵へのメマーナイトのダメージが23%上がり（お買い得があればカートレボリューションも）、マークの付いた敵が倒れるとZenyを落としてクールタイムを1秒短縮します",
+      "9": "前払い：マークの付いた敵へのメマーナイトのダメージが24%上がり（お買い得があればカートレボリューションも）、マークの付いた敵が倒れるとZenyを落としてクールタイムを1秒短縮します"
+    }
+  },
+  "rarity": {
+    "0": "コモン",
+    "1": "アンコモン",
+    "2": "レア",
+    "3": "エピック",
+    "4": "レジェンダリー",
+    "5": "レリック"
+  },
+  "intimacy": {
+    "0": "無",
+    "1": "Cordial",
+    "2": "忠誠"
+  },
+  "runItem": {
+    "bArea": "範囲のブレッシング",
+    "bCast": "詠唱のブレッシング",
+    "bCd": "クールタイムの祝福",
+    "bDmg": "ダメージの祝福",
+    "bDouble": "ダブルキャストの祝福",
+    "bLifesteal": "吸血の祝福",
+    "bPlenty": "豊穣のブレッシング",
+    "bReach": "射程の祝福",
+    "bRegen": "再生の祝福",
+    "bWisdom": "知恵のブレッシング",
+    "eArea": "範囲のエリクサー",
+    "eArmor": "アーマーエリクサー",
+    "eCast": "詠唱のエリクサー",
+    "eCrit": "クリティカルエリクサー",
+    "eCritdmg": "クリティカルダメージエリクサー",
+    "eDmg": "ダメージエリクサー",
+    "eDodge": "Fleeのエリクサー",
+    "eDot": "持続ダメージのエリクサー",
+    "eHp": "HPエリクサー",
+    "eSurprise": "驚きのエリクサー",
+    "pArea": "範囲ポーション",
+    "pArmor": "アーマーポーション",
+    "pCast": "詠唱のポーション",
+    "pCd": "クールタイムポーション",
+    "pDiscovery": "発見のポーション",
+    "pDmg": "ダメージポーション",
+    "pGreed": "グリードのポーション",
+    "pHp": "HPポーション",
+    "pPickup": "回収のポーション",
+    "pReach": "射程のポーション",
+    "pRegen": "リジェネポーション",
+    "pSpeed": "速度増加ポーション",
+    "dStr": "STR料理",
+    "dAgi": "AGI料理",
+    "dVit": "VIT料理",
+    "dInt": "INT料理",
+    "dDex": "DEX料理",
+    "dLuk": "LUK料理",
+    "gAvarice": "強欲の神器",
+    "gWar": "戦の神器",
+    "gExecutioner": "処刑人の神器",
+    "gMight": "剛力の神器",
+    "gThought": "思考の神器",
+    "gMemory": "記憶の神器",
+    "gBulwark": "城塞の神器",
+    "gWind": "風の神器",
+    "gLife": "生命の神器",
+    "gWisdom": "叡智の神器",
+    "gBinding": "束縛の神器",
+    "gTrickery": "欺瞞の神器",
+    "gTorment": "苦痛の神器"
+  },
+  "card": {
+    "4001": {
+      "bonuses": {
+        "0": "Flee+3%",
+        "1": "クリティカル+2%"
+      }
+    },
+    "4002": {
+      "bonuses": {
+        "0": "最大HP+30"
+      }
+    },
+    "4003": {
+      "bonuses": {
+        "0": "最大HP+40"
+      }
+    },
+    "4004": {
+      "bonuses": {
+        "0": "弾速+6%",
+        "1": "ダメージ+3%"
+      }
+    },
+    "4006": {
+      "bonuses": {
+        "0": "クリティカル+3%",
+        "1": "Flee+2%"
+      }
+    },
+    "4007": {
+      "bonuses": {
+        "0": "被ダメージ-3%"
+      }
+    },
+    "4008": {
+      "bonuses": {
+        "0": "ダメージ+3%",
+        "1": "最大HP+10"
+      }
+    },
+    "4009": {
+      "bonuses": {
+        "0": "移動速度+5%"
+      }
+    },
+    "4010": {
+      "bonuses": {
+        "0": "ヘイスト+5"
+      }
+    },
+    "4012": {
+      "bonuses": {
+        "0": "最大HP+25",
+        "1": "アーマー+1"
+      }
+    },
+    "4014": {
+      "bonuses": {
+        "0": "最大HP+40"
+      }
+    },
+    "4015": {
+      "bonuses": {
+        "0": "Flee+5%"
+      }
+    },
+    "4016": {
+      "bonuses": {
+        "0": "Flee+3%"
+      }
+    },
+    "4017": {
+      "bonuses": {
+        "0": "命中時スタン+5%"
+      }
+    },
+    "4019": {
+      "bonuses": {
+        "0": "ダメージ+3%",
+        "1": "クリティカル+1%"
+      }
+    },
+    "4020": {
+      "bonuses": {
+        "0": "命中時スタン+3%"
+      }
+    },
+    "4021": {
+      "bonuses": {
+        "0": "ダメージ+4%"
+      }
+    },
+    "4022": {
+      "bonuses": {
+        "0": "アーマー+2"
+      }
+    },
+    "4023": {
+      "bonuses": {
+        "0": "ヘイスト+3"
+      }
+    },
+    "4024": {
+      "bonuses": {
+        "0": "命中時スタン+4%"
+      },
+      "expandedStatus": {
+        "0": "攻撃時 +5% の確率で睡眠付与"
+      }
+    },
+    "4025": {
+      "bonuses": {
+        "0": "ダメージ+4%",
+        "1": "命中時スタン+2%"
+      }
+    },
+    "4026": {
+      "bonuses": {
+        "0": "クリティカル+2%",
+        "1": "ダメージ+2%"
+      }
+    },
+    "4027": {
+      "bonuses": {
+        "0": "+2 AGI"
+      }
+    },
+    "4028": {
+      "bonuses": {
+        "0": "STR+2"
+      }
+    },
+    "4029": {
+      "bonuses": {
+        "0": "ダメージ+3%",
+        "1": "クリティカル+2%"
+      }
+    },
+    "4030": {
+      "bonuses": {
+        "0": "ダメージ+5%"
+      }
+    },
+    "4033": {
+      "bonuses": {
+        "0": "HP+0.5/秒"
+      }
+    },
+    "4034": {
+      "bonuses": {
+        "0": "+2 DEX"
+      }
+    },
+    "4035": {
+      "bonuses": {
+        "0": "ダメージ+5%"
+      }
+    },
+    "4037": {
+      "bonuses": {
+        "0": "クリティカル+3%",
+        "1": "ダメージ+2%"
+      }
+    },
+    "4038": {
+      "bonuses": {
+        "0": "HP+1/秒"
+      }
+    },
+    "4040": {
+      "bonuses": {
+        "0": "移動速度+4%",
+        "1": "Flee+2%"
+      }
+    },
+    "4041": {
+      "bonuses": {
+        "0": "アーマー+1",
+        "1": "最大HP+20"
+      }
+    },
+    "4044": {
+      "bonuses": {
+        "0": "回収範囲+12%",
+        "1": "移動速度+3%"
+      }
+    },
+    "4047": {
+      "bonuses": {
+        "0": "Flee+12%",
+        "1": "HP-0.5/秒"
+      }
+    },
+    "4048": {
+      "bonuses": {
+        "0": "STR+2"
+      }
+    },
+    "4049": {
+      "bonuses": {
+        "0": "ダメージ+5%"
+      }
+    },
+    "4052": {
+      "bonuses": {
+        "0": "+2 INT"
+      }
+    },
+    "4054": {
+      "bonuses": {
+        "0": "最大HP+60",
+        "1": "アーマー+2"
+      }
+    },
+    "4055": {
+      "bonuses": {
+        "0": "命中時スタン+5%",
+        "1": "ダメージ+2%"
+      }
+    },
+    "4060": {
+      "bonuses": {
+        "0": "ダメージ+8%"
+      }
+    },
+    "4061": {
+      "bonuses": {
+        "0": "アーマー+1",
+        "1": "被ダメージ-3%"
+      }
+    },
+    "4066": {
+      "bonuses": {
+        "0": "被ダメージ-8%"
+      }
+    },
+    "4069": {
+      "bonuses": {
+        "0": "ダメージ+5%"
+      }
+    },
+    "4071": {
+      "bonuses": {
+        "0": "Flee+5%"
+      },
+      "defenseModifiers": {
+        "0": "不死属性攻撃のダメージ -30%"
+      }
+    },
+    "4073": {
+      "bonuses": {
+        "0": "Zeny+15%"
+      }
+    },
+    "4074": {
+      "bonuses": {
+        "0": "被ダメージ-3%"
+      }
+    },
+    "4075": {
+      "bonuses": {
+        "0": "アーマー+1",
+        "1": "被ダメージ-2%"
+      }
+    },
+    "4077": {
+      "bonuses": {
+        "0": "ヘイスト+4"
+      }
+    },
+    "4080": {
+      "bonuses": {
+        "0": "ダメージ+5%"
+      }
+    },
+    "4084": {
+      "bonuses": {
+        "0": "範囲+5%"
+      }
+    },
+    "4085": {
+      "bonuses": {
+        "0": "ボスとアンデッドへのダメージ+12%"
+      }
+    },
+    "4086": {
+      "bonuses": {
+        "0": "クリティカル+5%"
+      }
+    },
+    "4089": {
+      "bonuses": {
+        "0": "アーマー+1",
+        "1": "被ダメージ-3%"
+      }
+    },
+    "4090": {
+      "bonuses": {
+        "0": "アーマー+2"
+      }
+    },
+    "4091": {
+      "bonuses": {
+        "0": "クリティカル+5%"
+      }
+    },
+    "4093": {
+      "bonuses": {
+        "0": "最大HP+25"
+      }
+    },
+    "4094": {
+      "bonuses": {
+        "0": "クリティカル+2%",
+        "1": "クリティカルダメージ+5%"
+      }
+    },
+    "4095": {
+      "bonuses": {
+        "0": "Flee+5%"
+      }
+    },
+    "4098": {
+      "bonuses": {
+        "0": "Flee+4%",
+        "1": "移動速度+2%"
+      }
+    },
+    "4100": {
+      "bonuses": {
+        "0": "ヘイスト+4",
+        "1": "最大HP+15"
+      }
+    },
+    "4102": {
+      "bonuses": {
+        "0": "Flee+8%",
+        "1": "被ダメージ+4%"
+      }
+    },
+    "4103": {
+      "bonuses": {
+        "0": "範囲+4%"
+      }
+    },
+    "4111": {
+      "bonuses": {
+        "0": "ボスとエリートへのダメージ+8%"
+      }
+    },
+    "4114": {
+      "bonuses": {
+        "0": "アーマー+1",
+        "1": "最大HP+25"
+      }
+    },
+    "4116": {
+      "bonuses": {
+        "0": "Flee+5%"
+      },
+      "defenseModifiers": {
+        "0": "闇属性攻撃のダメージ -30%"
+      }
+    },
+    "4118": {
+      "bonuses": {
+        "0": "ダメージ+5%"
+      }
+    },
+    "4120": {
+      "bonuses": {
+        "0": "被ダメージ-4%"
+      }
+    },
+    "4123": {
+      "bonuses": {
+        "0": "移動速度+12%",
+        "1": "アーマー+2"
+      }
+    },
+    "4125": {
+      "bonuses": {
+        "0": "ダメージ+6%"
+      }
+    },
+    "4126": {
+      "bonuses": {
+        "0": "+5 ATK"
+      },
+      "attackModifiers": {
+        "0": "大型モンスターへのダメージ +15%"
+      }
+    },
+    "4128": {
+      "bonuses": {
+        "0": "被ダメージ-15%"
+      }
+    },
+    "4131": {
+      "bonuses": {
+        "0": "移動速度+8%",
+        "1": "移動中 +0.6 HP/秒"
+      }
+    },
+    "4137": {
+      "bonuses": {
+        "0": "ボスとエリートへのダメージ+15%",
+        "1": "ダメージ+5%"
+      }
+    },
+    "4143": {
+      "bonuses": {
+        "0": "アーマー+3",
+        "1": "最大HP+40"
+      }
+    },
+    "4144": {
+      "bonuses": {
+        "0": "ランごとに1回、HP全快で復活"
+      }
+    },
+    "4147": {
+      "bonuses": {
+        "0": "範囲+20%",
+        "1": "ダメージ+10%"
+      }
+    },
+    "4155": {
+      "bonuses": {
+        "0": "ダメージ+8%",
+        "1": "クリティカル+3%"
+      }
+    },
+    "4156": {
+      "bonuses": {
+        "0": "クリティカル+2%",
+        "1": "クリティカルダメージ+10%"
+      }
+    },
+    "4157": {
+      "bonuses": {
+        "0": "クリティカル+2%",
+        "1": "クリティカルダメージ+10%"
+      }
+    },
+    "4159": {
+      "bonuses": {
+        "0": "+2 AGI",
+        "1": "Flee+2.5%"
+      }
+    },
+    "4172": {
+      "bonuses": {
+        "0": "クリティカルダメージ+20%"
+      }
+    },
+    "4174": {
+      "bonuses": {
+        "0": "被ダメージ-12%"
+      }
+    },
+    "4178": {
+      "bonuses": {
+        "0": "移動速度+4%"
+      }
+    },
+    "4179": {
+      "bonuses": {
+        "0": "+1 AGI",
+        "1": "Flee+2%"
+      }
+    },
+    "4183": {
+      "bonuses": {
+        "0": "STR+1",
+        "1": "ダメージ+4%"
+      }
+    },
+    "4188": {
+      "defenseModifiers": {
+        "0": "火属性攻撃のダメージ -10%"
+      }
+    },
+    "4195": {
+      "bonuses": {
+        "0": "被ダメージ-5%"
+      }
+    },
+    "4197": {
+      "bonuses": {
+        "0": "Flee+6%",
+        "1": "クリティカル+3%"
+      }
+    },
+    "4199": {
+      "bonuses": {
+        "0": "HP+0.6/秒"
+      }
+    },
+    "4210": {
+      "bonuses": {
+        "0": "Flee+6%",
+        "1": "移動速度+4%"
+      }
+    },
+    "4211": {
+      "bonuses": {
+        "0": "移動速度+6%",
+        "1": "Flee+3%"
+      }
+    },
+    "4212": {
+      "bonuses": {
+        "0": "+2 VIT"
+      }
+    },
+    "4217": {
+      "bonuses": {
+        "0": "HP+1.2/秒"
+      }
+    },
+    "4221": {
+      "bonuses": {
+        "0": "移動速度+6%",
+        "1": "ボスとアンデッドへのダメージ+5%"
+      }
+    },
+    "4225": {
+      "bonuses": {
+        "0": "ダメージ+5%"
+      }
+    },
+    "4227": {
+      "bonuses": {
+        "0": "肉の回復量+50%"
+      }
+    },
+    "4239": {
+      "bonuses": {
+        "0": "EXP+8%"
+      }
+    },
+    "4259": {
+      "bonuses": {
+        "0": "アーマー+2",
+        "1": "HP+1/秒"
+      }
+    },
+    "4266": {
+      "bonuses": {
+        "0": "最大HP+50",
+        "1": "アーマー+1"
+      }
+    },
+    "4283": {
+      "bonuses": {
+        "0": "最大HP+30",
+        "1": "アーマー+1"
+      }
+    },
+    "4287": {
+      "bonuses": {
+        "0": "被ダメージ-4%",
+        "1": "最大HP+30"
+      }
+    },
+    "4290": {
+      "bonuses": {
+        "0": "最大HP+50",
+        "1": "HP+0.5/秒"
+      }
+    },
+    "4291": {
+      "bonuses": {
+        "0": "ダメージ+8%",
+        "1": "クリティカル+3%"
+      }
+    },
+    "4292": {
+      "bonuses": {
+        "0": "クリティカル+2%",
+        "1": "クリティカルダメージ+10%"
+      }
+    },
+    "4296": {
+      "bonuses": {
+        "0": "Zeny+12%"
+      }
+    },
+    "4306": {
+      "bonuses": {
+        "0": "Flee+5%"
+      }
+    },
+    "4314": {
+      "bonuses": {
+        "0": "被ダメージ-6%"
+      }
+    },
+    "4318": {
+      "statusInflicts": {
+        "0": "攻撃時+20%の確率で凍結を付与"
+      }
+    },
+    "4324": {
+      "statusOnHitTaken": {
+        "0": "近接攻撃を受けた時+50%の確率で攻撃者を凍結"
+      }
+    },
+    "4328": {
+      "bonuses": {
+        "0": "被ダメージ-6%",
+        "1": "Flee+3%"
+      }
+    },
+    "4330": {
+      "bonuses": {
+        "0": "+3 INT",
+        "1": "ヘイスト+6"
+      }
+    },
+    "4340": {
+      "defenseModifiers": {
+        "0": "不死形モンスターからのダメージ -30%"
+      }
+    },
+    "4372": {
+      "bonuses": {
+        "0": "最大HP+8%",
+        "1": "HP+1/秒"
+      }
+    },
+    "4375": {
+      "bonuses": {
+        "0": "Flee+10%"
+      },
+      "defenseModifiers": {
+        "0": "無属性攻撃のダメージ -10%"
+      }
+    },
+    "4524": {
+      "bonuses": {
+        "0": "STR+2"
+      }
+    },
+    "4525": {
+      "bonuses": {
+        "0": "Flee+8%",
+        "1": "クリティカル+3%"
+      }
+    },
+    "94147": {
+      "bonuses": {
+        "0": "範囲+20%",
+        "1": "ダメージ+10%"
+      }
+    },
+    "95061": {
+      "bonuses": {
+        "0": "クリティカル+4%",
+        "1": "クリティカルダメージ+8%"
+      }
+    },
+    "95062": {
+      "bonuses": {
+        "0": "最大HP+30"
+      }
+    },
+    "95063": {
+      "bonuses": {
+        "0": "移動速度+5%"
+      }
+    },
+    "95064": {
+      "bonuses": {
+        "0": "被ダメージ-3%"
+      }
+    },
+    "95065": {
+      "bonuses": {
+        "0": "Flee+3%"
+      }
+    },
+    "95092": {
+      "bonuses": {
+        "0": "ヘイスト+5"
+      }
+    },
+    "95093": {
+      "bonuses": {
+        "0": "ダメージ+5%"
+      }
+    },
+    "300297": {
+      "bonuses": {
+        "0": "ダメージ+10%"
+      }
+    }
+  },
+  "skillAspect": {
+    "dmg": "ダメージ",
+    "cd": "クールタイム",
+    "area": "範囲",
+    "reach": "射程",
+    "count": "数",
+    "targets": "ターゲット",
+    "pierce": "貫通確率",
+    "speed": "速度",
+    "duration": "持続時間",
+    "effect": "効果"
   }
 }

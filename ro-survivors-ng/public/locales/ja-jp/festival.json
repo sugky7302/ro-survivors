@@ -34,5 +34,33 @@
   "legacyT": {
     "tienesN": "所持 {n}",
     "tocaParaCerrar": "タップして閉じる"
+  },
+  "event": {
+    "lanternFestival": "灯籠祭り",
+    "close": "閉じる",
+    "fragmentsUsedToCraftIncense": "かけら：お香の材料になります",
+    "incense": "お香",
+    "duplicate1Fragment": "重複：かけら+1",
+    "card": "カード！",
+    "newCosmetic": "新しいコスチューム！",
+    "tapToClose": "タップして閉じる",
+    "open": "開ける",
+    "eachBallGivesACosmeticFromItsCollectionAndVer": "玉からはコレクションのコスチュームが1つ出ます。ごくまれに祭りのボスのカードが出ます。重複したコスチュームはその玉のかけらになり、お香の材料になります。",
+    "collectionNMax": "コレクション {n}/{max}",
+    "obtained": "入手済み",
+    "nFragments": "かけら{n}個",
+    "youHaveN": "所持 {n}",
+    "craft": "作る",
+    "nIncense": "お香 +{n}",
+    "lightTheIncenseWithTheCheckboxAbovePlayOneIsU": "「プレイ」の上のチェックでお香を焚くと、入場時に1本使い、Evil Snake Lordの出現率が{p}になります（お香なしは{q}）。パーティーでは誰か1人が焚けば十分です。",
+    "lightIncense": "お香を焚く",
+    "play": "プレイ",
+    "gacha": "ガチャ",
+    "collection": "コレクション"
+  },
+  "ball": {
+    "standard": "祭りの玉",
+    "whiteLady": "ホワイトレディの玉",
+    "evilSnakeLord": "エビルスネークロードの玉"
   }
 }

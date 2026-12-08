@@ -34,5 +34,33 @@
   "legacyT": {
     "tienesN": "擁有 {n}",
     "tocaParaCerrar": "點一下關閉"
+  },
+  "event": {
+    "lanternFestival": "燈籠節",
+    "close": "關閉",
+    "fragmentsUsedToCraftIncense": "碎片：可以用來製作香",
+    "incense": "香",
+    "duplicate1Fragment": "重複：碎片 +1",
+    "card": "卡片！",
+    "newCosmetic": "新造型！",
+    "tapToClose": "點一下關閉",
+    "open": "打開",
+    "eachBallGivesACosmeticFromItsCollectionAndVer": "每顆扭蛋會給一件收藏中的造型，極少數情況下會給燈籠節頭目的卡片。重複的造型會給該扭蛋的一個碎片，可以用來製作香。",
+    "collectionNMax": "收藏 {n}/{max}",
+    "obtained": "已取得",
+    "nFragments": "{n} 個碎片",
+    "youHaveN": "擁有 {n}",
+    "craft": "製作",
+    "nIncense": "+{n} 支香",
+    "lightTheIncenseWithTheCheckboxAbovePlayOneIsU": "勾選「開始遊戲」上方的選項即可點香：進場時消耗一支，蛇王出現的機率變為 {p}（不點香為 {q}）。組隊時只要一人點香就夠了。",
+    "lightIncense": "點香",
+    "play": "開始遊戲",
+    "gacha": "扭蛋",
+    "collection": "收藏"
+  },
+  "ball": {
+    "standard": "節慶扭蛋",
+    "whiteLady": "白素貞扭蛋",
+    "evilSnakeLord": "蛇王扭蛋"
   }
 }

@@ -9,14 +9,14 @@ import { CHARACTER_STORAGE_KEY, CharacterRepository } from '@entities/character'
 import { getEquipmentById, isTwoHandedWeapon } from '@entities/item';
 import { patchProgressValues, progressRevision } from '@entities/save-game';
 import { getJobSkillPool, getSkill, SkillTooltipDirective, type SkillDef } from '@entities/skill';
-import { getStageById } from '@entities/stage';
+import { stageTranslationKey } from '@entities/stage';
 import { getJobLineage, getTalentById } from '@entities/talent';
 import {
   TOWER_BLOCKS, TOWER_RULES, TOWER_UPGRADES, canPreselectTowerSkill, isTowerActiveSkill, readTowerProgress,
   towerAvailablePoints, towerUpgradeCost, type TowerBestRecord, type TowerProgress,
 } from '@entities/tower';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
-import { TranslatePipe, type TranslationArgs } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, type TranslationArgs } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent } from '@shared/ui';
 
@@ -66,10 +66,15 @@ export class TowerkeeperComponent {
 
   protected readonly floorBlocks = TOWER_BLOCKS.map((block, index) => ({
     stageId: block.id,
-    name: getStageById(block.id)?.name ?? block.id,
+    name: stageTranslationKey(block.id),
     first: index * TOWER_RULES.floorsPerBlock + 1,
     last: (index + 1) * TOWER_RULES.floorsPerBlock,
   }));
+  /** 取得塔樓配技清單的技能名稱 key。 */
+  protected skillName(id: string): string {
+    return `skill.${localeKeySegment(id)}.name`;
+  }
+
   protected readonly firstStage = this.floorBlocks[0].name;
   protected readonly availablePoints = computed(() => towerAvailablePoints(this.progress()));
 
@@ -141,10 +146,10 @@ export class TowerkeeperComponent {
   protected readonly tabs = computed((): readonly TowerTabCard[] => {
     const best = this.bestRecord();
     return [
-      { id: 'tower', label: 'Endless Tower', icon: 'tk_tower', subtitle: best ? 'Mejor: {n}' : 'Pisos sin fin', args: best ? { n: best.score } : undefined },
-      { id: 'skills', label: 'Skills', icon: 'tk_skills', subtitle: '{n} de {max} elegidas', args: { n: this.slotCount(), max: this.skillLimit } },
-      { id: 'upgrades', label: 'Mejoras', icon: 'tk_ups', subtitle: '{n} puntos libres', args: { n: this.availablePoints() } },
-      { id: 'records', label: 'Ladder', icon: 'tk_ladder', subtitle: 'Repeticiones locales' },
+      { id: 'tower', label: 'tower.keeper.endlessTower', icon: 'tk_tower', subtitle: best ? 'tower.keeper.bestN' : 'tower.keeper.endlessFloors', args: best ? { n: best.score } : undefined },
+      { id: 'skills', label: 'tower.keeper.skills', icon: 'tk_skills', subtitle: 'tower.keeper.nOfMaxChosen', args: { n: this.slotCount(), max: this.skillLimit } },
+      { id: 'upgrades', label: 'tower.keeper.upgrades', icon: 'tk_ups', subtitle: 'tower.keeper.nFreePoints', args: { n: this.availablePoints() } },
+      { id: 'records', label: 'tower.keeper.ladder', icon: 'tk_ladder', subtitle: 'tower.keeper.localReplays' },
     ];
   });
 

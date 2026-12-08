@@ -1,1 +1,137 @@
-{}
+{
+  "chronicle": {
+    "chroniclerOfDeeds": "Cronista de Feitos",
+    "deedPoints": "Pontos de feito",
+    "level": "Nível",
+    "nMaxUsesPerRun": "{n}/{max} usos por partida",
+    "unlocked": "Desbloqueada",
+    "locked": "Não desbloqueada",
+    "upgrade": "Melhorar",
+    "maximo": "Máximo",
+    "eachRankIsOneMoreUsePerRunUsesShowUpAsButtons": "Cada grau é mais um uso por partida. Os usos aparecem como botões nas cartas ao subir de nível.",
+    "achievements": "Conquistas",
+    "new": "Novo",
+    "close": "Fechar",
+    "upgrades": "Melhorias",
+    "nameUpgradedYouNowHaveRMax": "{name} melhorada! Agora você tem {r}/{max}.",
+    "bought": "Comprado",
+    "couldnTSaveTheChanges": "Não foi possível salvar as alterações.",
+    "all": "Tudo"
+  },
+  "category": {
+    "stages": {
+      "name": "Fases"
+    },
+    "jobs": {
+      "name": "Classes e níveis"
+    },
+    "bosses": {
+      "name": "Chefes"
+    },
+    "hunt": {
+      "name": "Caça"
+    },
+    "pets": {
+      "name": "Mascotes"
+    },
+    "feats": {
+      "name": "Feitos"
+    }
+  },
+  "entryText": {
+    "s": "{s}",
+    "clearSForTheFirstTime": "Conclua {s} pela primeira vez.",
+    "bossHunterS": "Caça-chefes: {s}",
+    "defeatEveryMiniBossOfSList": "Derrote todos os minichefes de {s} ({list}).",
+    "secondJob": "Segunda classe",
+    "promoteAnyCharacterToA2ndJob": "Chegue a uma segunda classe com algum personagem.",
+    "versatile": "Versátil",
+    "getNDifferent2ndJobs": "Consiga {n} segundas classes diferentes.",
+    "jackOfManyTrades": "Polivalente",
+    "masterOfTrades": "Mestre de Ofícios",
+    "getAllN2ndJobs": "Consiga as {n} segundas classes.",
+    "curious": "Curioso",
+    "playRunsWithNDifferent1stJobs": "Jogue partidas com {n} primeiras classes diferentes.",
+    "apprenticeOfAll": "Aprendiz de Tudo",
+    "playRunsWithAllNClassic1stJobs": "Jogue partidas com as {n} primeiras classes clássicas.",
+    "maxedJob": "Classe no máximo",
+    "reachJobLvNWithAnyCharacter": "Chegue ao Nv de Classe {n} com algum personagem.",
+    "adventurer": "Aventureiro",
+    "reachBaseLvNWithAnyCharacter": "Chegue ao Nv de Base {n} com algum personagem.",
+    "veteran": "Veterano",
+    "legend": "Lenda",
+    "defeatM": "Derrote {m}",
+    "defeatMForTheFirstTime": "Derrote {m} pela primeira vez.",
+    "mN": "{m} ×{n}",
+    "defeatMNTimes": "Derrote {m} {n} vezes.",
+    "defeatMS": "Derrote {m} ({s})",
+    "defeatMInSForTheFirstTime": "Derrote {m} em {s} pela primeira vez.",
+    "mNS": "{m} ×{n} ({s})",
+    "defeatMNTimesInS": "Derrote {m} {n} vezes em {s}.",
+    "defeatMNTimesRewardACosmeticForAllYourCharact": "Derrote {m} {n} vezes. Prêmio: um cosmético para todos os seus personagens.",
+    "mHunter": "Caçador de {m}",
+    "killNM": "Mate {n} {m}.",
+    "firstCompanion": "Primeiro companheiro",
+    "getAPet": "Consiga um mascote.",
+    "breeder": "Criador",
+    "getNDifferentPets": "Consiga {n} mascotes diferentes.",
+    "tamer": "Domador",
+    "runeMidgardZoo": "Zoológico de Rune-Midgard",
+    "evolution": "Evolução",
+    "evolveAPet": "Evolua um mascote.",
+    "fullLineage": "Linhagem completa",
+    "getAllNEvolvedPets": "Consiga os {n} mascotes evoluídos.",
+    "faithfulFriend": "Amigo fiel",
+    "raiseAPetToLoyal": "Leve um mascote até Leal.",
+    "loyalPack": "Bando Leal",
+    "haveNLoyalPets": "Tenha {n} mascotes em Leal.",
+    "firstBlood": "Primeiro Sangue",
+    "killNMonstersInTotal": "Mate {n} monstros no total.",
+    "exterminator": "Exterminador",
+    "scourgeOfMonsters": "Flagelo dos Monstros",
+    "plagueOfRuneMidgard": "Praga de Rune-Midgard",
+    "endOfDays": "Fim dos Tempos",
+    "survivor": "Sobrevivente",
+    "winNRuns": "Vença {n} partidas.",
+    "undefeated": "Invicto",
+    "tireless": "Incansável",
+    "playNRuns": "Jogue {n} partidas.",
+    "obsession": "Obsessão"
+  },
+  "argument": {
+    "pronteraFields": "Campos de Prontera",
+    "pronteraCulverts": "Esgotos de Prontera",
+    "sunkenShipStory": "História do Navio Naufragado",
+    "sunkenShip": "Navio Naufragado",
+    "byalanIsland": "Ilha de Byalan",
+    "payonForest": "Floresta de Payon",
+    "payonCave": "Caverna de Payon",
+    "pronteraCastle": "Castelo de Prontera",
+    "geffenFields": "Campos de Geffen",
+    "goblinCamp": "Acampamento Goblin",
+    "goblinThrone": "Trono Goblin",
+    "tarou": "Tarou"
+  },
+  "perk": {
+    "reroll": {
+      "name": "Reroll deck",
+      "desc": "Troca as cartas de uma subida de nível ou de um baú por outras novas."
+    },
+    "rerollCard": {
+      "name": "Reroll card",
+      "desc": "Sorteia uma carta de novo: a mesma habilidade com outra melhoria, ou o mesmo espaço do baú com outra peça."
+    },
+    "banish": {
+      "name": "Banish",
+      "desc": "Tira uma habilidade ou item dos sorteios pelo resto da partida; se você já a tem, ela para de aparecer para melhorar."
+    },
+    "banishUp": {
+      "name": "Banish card improvement",
+      "desc": "Numa carta de melhoria de habilidade, remove essa melhoria (+área, +recarga…): ela não aparece de novo para essa habilidade na partida e a carta vira outra melhoria da mesma qualidade. Não vale em lendárias."
+    },
+    "focus": {
+      "name": "Focus",
+      "desc": "Uma habilidade ou item aparece com prioridade nos sorteios (×3) pelo resto da partida."
+    }
+  }
+}

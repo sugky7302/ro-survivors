@@ -91,54 +91,54 @@ export interface WikiCalcOutput {
 export const WIKI_SECTIONS: readonly WikiSectionMeta[] = [
   {
     id: 'start',
-    titleKey: 'Cómo se juega',
+    titleKey: 'wiki.guide.howToPlay',
     localizedTitles: { es: 'Cómo se juega', en: 'How to play', 'zh-TW': '怎麼玩', 'pt-BR': 'Como jogar', ja: '遊び方' },
-    keywords: ['start', 'guide', '入門', '新手', 'inicio', '怎麼玩'],
+    keywords: ["Cómo se juega", 'start', 'guide', '入門', '新手', 'inicio', '怎麼玩'],
   },
-  { id: 'stats', titleKey: 'Estadísticas', keywords: ['stats', 'str', 'agi', 'vit', 'int', 'dex', 'luk', '素質', '計算機'] },
-  { id: 'damage', titleKey: 'Daño: ATK y MATK', keywords: ['Daño', 'damage', 'atk', 'matk', 'crit', '傷害', '公式', '爆擊'] },
+  { id: 'stats', titleKey: 'wiki.guide.stats', keywords: ["Estadísticas", 'stats', 'str', 'agi', 'vit', 'int', 'dex', 'luk', '素質', '計算機'] },
+  { id: 'damage', titleKey: 'wiki.guide.damageAtkMatk', keywords: ["Daño: ATK y MATK", 'Daño', 'damage', 'atk', 'matk', 'crit', '傷害', '公式', '爆擊'] },
   {
     id: 'curves',
-    titleKey: 'Valores decrecientes',
+    titleKey: 'wiki.guide.diminishingReturnsX948d52c2',
     localizedTitles: { es: 'Valores decrecientes', en: 'Diminishing returns', 'zh-TW': '收益遞減', 'pt-BR': 'Retornos decrescentes', ja: '収穫逓減' },
-    keywords: ['curves', 'def', 'refine', '曲線', '減傷', '圖表', '收益遞減'],
+    keywords: ["Valores decrecientes", 'curves', 'def', 'refine', '曲線', '減傷', '圖表', '收益遞減'],
   },
-  { id: 'survival', titleKey: 'Defensa y estados', keywords: ['Supervivencia', 'survival', 'hp', 'flee', 'dr', '生存', '迴避', '護甲'] },
-  { id: 'skills', titleKey: 'Skills', keywords: ['skills', 'haste', 'area', '技能', '冷卻'] },
-  { id: 'quality', titleKey: 'Calidades', keywords: ['Calidad', 'quality', 'rarity', 'relic', '稀有度', '品質', '聖物', '詞綴'] },
-  { id: 'run', titleKey: 'La partida', keywords: ['En partida', 'run', 'potion', 'elixir', 'blessing', '藥水', '聖水', '場內'] },
+  { id: 'survival', titleKey: 'wiki.guide.defenseStatuses', keywords: ["Defensa y estados", 'Supervivencia', 'survival', 'hp', 'flee', 'dr', '生存', '迴避', '護甲'] },
+  { id: 'skills', titleKey: 'wiki.guide.skills', keywords: ["Skills", 'skills', 'haste', 'area', '技能', '冷卻'] },
+  { id: 'quality', titleKey: 'wiki.guide.qualities', keywords: ["Calidades", 'Calidad', 'quality', 'rarity', 'relic', '稀有度', '品質', '聖物', '詞綴'] },
+  { id: 'run', titleKey: 'wiki.guide.theRun', keywords: ["La partida", 'En partida', 'run', 'potion', 'elixir', 'blessing', '藥水', '聖水', '場內'] },
   {
     id: 'deity',
-    titleKey: 'Deity por job',
+    titleKey: 'wiki.guide.deityByJob',
     localizedTitles: { es: 'Deity por job', en: 'Deity by job', 'zh-TW': '各職業神祇', 'pt-BR': 'Divindade por classe', ja: '職業ごとの神格' },
-    keywords: ['deity', 'odin', 'freya', 'thor', '神威', '神祇'],
+    keywords: ["Deity por job", 'deity', 'odin', 'freya', 'thor', '神威', '神祇'],
   },
-  { id: 'jobs', titleKey: 'Jobs', keywords: ['Job', 'jobs', '1st', '2nd', 'talents', '職業', '轉職', '天賦'] },
+  { id: 'jobs', titleKey: 'wiki.guide.jobs', keywords: ["Jobs", 'Job', 'jobs', '1st', '2nd', 'talents', '職業', '轉職', '天賦'] },
   {
     id: 'progress',
-    titleKey: 'Niveles y talentos',
+    titleKey: 'wiki.guide.levelsTalents',
     localizedTitles: { es: 'Niveles y talentos', en: 'Levels & talents', 'zh-TW': '等級與天賦', 'pt-BR': 'Níveis e talentos', ja: 'レベルとタレント' },
-    keywords: ['progress', 'level', 'exp', '升級', '經驗', '進度', '等級'],
+    keywords: ["Niveles y talentos", 'progress', 'level', 'exp', '升級', '經驗', '進度', '等級'],
   },
-  { id: 'gear', titleKey: 'Equipo y refine', keywords: ['Refinar', 'gear', 'refine', 'blacksmith', 'ore', '精煉', '鐵匠', '礦石'] },
-  { id: 'equip', titleKey: 'Equipo por pieza', keywords: ['Equipo', 'equip', 'weapon', 'armor', '裝備', '武器', '護甲'] },
-  { id: 'cards', titleKey: 'Cartas por pieza', keywords: ['Cartas', 'cards', 'socket', '卡片', '插卡', 'boss'] },
-  { id: 'jewels', titleKey: 'Gemas', keywords: ['Joyero', 'jewels', 'gem', 'dust', '寶石', '珠寶', '粉塵', 'tier 3'] },
-  { id: 'stages', titleKey: 'Stages', keywords: ['Expediciones', 'stages', 'mvp', 'boss', 'prontera', 'geffen', '關卡', '遠征'] },
+  { id: 'gear', titleKey: 'wiki.guide.gearRefine', keywords: ["Equipo y refine", 'Refinar', 'gear', 'refine', 'blacksmith', 'ore', '精煉', '鐵匠', '礦石'] },
+  { id: 'equip', titleKey: 'wiki.guide.gearBySlot', keywords: ["Equipo por pieza", 'Equipo', 'equip', 'weapon', 'armor', '裝備', '武器', '護甲'] },
+  { id: 'cards', titleKey: 'wiki.guide.cardsBySlot', keywords: ["Cartas por pieza", 'Cartas', 'cards', 'socket', '卡片', '插卡', 'boss'] },
+  { id: 'jewels', titleKey: 'wiki.guide.jewels', keywords: ["Gemas", 'Joyero', 'jewels', 'gem', 'dust', '寶石', '珠寶', '粉塵', 'tier 3'] },
+  { id: 'stages', titleKey: 'wiki.guide.stages', keywords: ["Stages", 'Expediciones', 'stages', 'mvp', 'boss', 'prontera', 'geffen', '關卡', '遠征'] },
   {
     id: 'plaza',
-    titleKey: 'La plaza de Prontera',
+    titleKey: 'wiki.guide.pronteraPlaza',
     localizedTitles: { es: 'La plaza de Prontera', en: 'Prontera plaza', 'zh-TW': '普隆德拉廣場', 'pt-BR': 'A praça de Prontera', ja: 'プロンテラ広場' },
-    keywords: ['plaza', 'npc', 'town', 'armero', 'weapon dealer', '普隆德拉', '城鎮', '武器商人'],
+    keywords: ["La plaza de Prontera", 'plaza', 'npc', 'town', 'armero', 'weapon dealer', '普隆德拉', '城鎮', '武器商人'],
   },
-  { id: 'pets', titleKey: 'Pets', keywords: ['pets', 'intimacy', '寵物', '親密度'] },
+  { id: 'pets', titleKey: 'wiki.guide.pets', keywords: ["Pets", 'pets', 'intimacy', '寵物', '親密度'] },
   {
     id: 'more',
-    titleKey: 'Logros e historia',
+    titleKey: 'wiki.guide.achievementsStory',
     localizedTitles: { es: 'Logros e historia', en: 'Achievements & story', 'zh-TW': '成就與劇情', 'pt-BR': 'Conquistas e história', ja: '実績とストーリー' },
-    keywords: ['more', 'save', 'json', 'export', '存檔', '匯出', '單機', '成就'],
+    keywords: ["Logros e historia", 'more', 'save', 'json', 'export', '存檔', '匯出', '單機', '成就'],
   },
-  { id: 'tower', titleKey: 'Endless Tower', keywords: ['tower', 'endless', '魔物終結塔', '無盡'] },
+  { id: 'tower', titleKey: 'wiki.guide.endlessTower', keywords: ["Endless Tower", 'tower', 'endless', '魔物終結塔', '無盡'] },
 ];
 
 /** 全形轉半形與小寫正規化（供多語系檢索使用） */
@@ -159,7 +159,7 @@ export function filterWikiSections(
   const tokens = normalized.split(/\s+/).filter(Boolean);
   return WIKI_SECTIONS.filter((sec) => {
     const haystack = normalizeWikiQuery(
-      [sec.id, sec.titleKey, translate(sec.titleKey), ...sec.keywords].join(' '),
+      [sec.id, translate(sec.titleKey), ...sec.keywords].join(' '),
     );
     return tokens.every((tok) => haystack.includes(tok));
   });

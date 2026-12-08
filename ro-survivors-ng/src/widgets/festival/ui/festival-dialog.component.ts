@@ -90,14 +90,14 @@ interface FestivalRevealSlot {
   template: `
     <ro-window
       class="festival-window"
-      [windowTitle]="'Festival de los Faroles' | translate"
+      [windowTitle]="'festival.event.lanternFestival' | translate"
       [closable]="true"
-      [closeLabel]="'Cerrar' | translate"
+      [closeLabel]="'festival.event.close' | translate"
       (closed)="onClose()"
     >
       <div class="fe-splash">
         <div class="fe-bar">
-          <div class="fe-group" [title]="'Fragmentos: con ellos se craftea incienso' | translate">
+          <div class="fe-group" [title]="'festival.event.fragmentsUsedToCraftIncense' | translate">
             @for (idx of ballIndices; track idx) {
               <span class="fe-chip frag">
                 @if (itemIcon(fragmentIds[idx]); as ico) {
@@ -106,7 +106,7 @@ interface FestivalRevealSlot {
                 <b>{{ balances().fragments[idx] }}</b>
               </span>
             }
-            <span class="fe-chip incense" [title]="'Incienso' | translate">
+            <span class="fe-chip incense" [title]="'festival.event.incense' | translate">
               @if (itemIcon(incenseId); as ico) {
                 <img [src]="ico" alt="" />
               }
@@ -164,11 +164,11 @@ interface FestivalRevealSlot {
                   </div>
                   <b>{{ drawItemName(slot.draw) | itemName }}</b>
                   @if (slot.draw.duplicate) {
-                    <small>{{ 'Repetido: +1 fragmento' | translate }}</small>
+                    <small>{{ 'festival.event.duplicate1Fragment' | translate }}</small>
                   } @else if (slot.draw.kind === 'card') {
-                    <small>{{ '¡Carta!' | translate }}</small>
+                    <small>{{ 'festival.event.card' | translate }}</small>
                   } @else {
-                    <small>{{ '¡Cosmético nuevo!' | translate }}</small>
+                    <small>{{ 'festival.event.newCosmetic' | translate }}</small>
                   }
                   @if ((slot.draw.kind === 'cosmetic' && !slot.draw.duplicate) || slot.draw.kind === 'card') {
                     <i>★</i>
@@ -177,7 +177,7 @@ interface FestivalRevealSlot {
               }
             </div>
             <button type="button" class="fe-tap" (click)="dismissReveal(); $event.stopPropagation()">
-              {{ 'Toca para cerrar' | translate }}
+              {{ 'festival.event.tapToClose' | translate }}
             </button>
           </div>
         }
@@ -208,7 +208,7 @@ interface FestivalRevealSlot {
                         [disabled]="balances().balls[idx] < 1"
                         (click)="onRoll(idx, 1)"
                       >
-                        {{ 'Abrir' | translate }}
+                        {{ 'festival.event.open' | translate }}
                       </button>
                       <button
                         type="button"
@@ -226,7 +226,7 @@ interface FestivalRevealSlot {
               </div>
               <p class="fe-hint">
                 {{
-                  'Cada bola da un cosmético de su colección y, muy pocas veces, la carta de un jefe del Festival. Un cosmético repetido da un fragmento de esa bola, que sirve para craftear incienso.'
+                  'festival.event.eachBallGivesACosmeticFromItsCollectionAndVer'
                     | translate
                 }}
               </p>
@@ -239,11 +239,11 @@ interface FestivalRevealSlot {
                       }
                       <span>{{ historyItemName(entry) | itemName }}</span>
                       @if (entry.duplicate) {
-                        <small>{{ 'Repetido: +1 fragmento' | translate }}</small>
+                        <small>{{ 'festival.event.duplicate1Fragment' | translate }}</small>
                       } @else if (entry.kind === 'card') {
-                        <small>{{ '¡Carta!' | translate }}</small>
+                        <small>{{ 'festival.event.card' | translate }}</small>
                       } @else {
-                        <small>{{ '¡Cosmético nuevo!' | translate }}</small>
+                        <small>{{ 'festival.event.newCosmetic' | translate }}</small>
                       }
                     </span>
                   }
@@ -258,7 +258,7 @@ interface FestivalRevealSlot {
                     <div class="col-title">
                       <b>{{ ballNameKeys[idx] | translate }}</b>
                       <span class="muted">
-                        {{ 'Colección {n}/{max}' | translate: { n: ownedCountInPool(idx), max: poolIds(idx).length } }}
+                        {{ 'festival.event.collectionNMax' | translate: { n: ownedCountInPool(idx), max: poolIds(idx).length } }}
                       </span>
                     </div>
                     <div class="col-grid">
@@ -266,7 +266,7 @@ interface FestivalRevealSlot {
                         <div
                           class="col-cell"
                           [class.owned]="isCosmeticOwned(cosId)"
-                          [title]="isCosmeticOwned(cosId) ? (cosmeticName(cosId) | itemName) + ' — ' + ('Conseguido' | translate) : (cosmeticName(cosId) | itemName)"
+                          [title]="isCosmeticOwned(cosId) ? (cosmeticName(cosId) | itemName) + ' — ' + ('festival.event.obtained' | translate) : (cosmeticName(cosId) | itemName)"
                         >
                           @if (itemIcon(cosId); as ico) {
                             <img [src]="ico" alt="" />
@@ -291,10 +291,10 @@ interface FestivalRevealSlot {
                         <img [src]="ico" alt="" />
                       }
                       <div>
-                        <b>{{ '{n} fragmentos' | translate: { n: incenseCosts[idx] } }}</b>
+                        <b>{{ 'festival.event.nFragments' | translate: { n: incenseCosts[idx] } }}</b>
                         <div class="muted">
                           {{ ballNameKeys[idx] | translate }} ·
-                          {{ 'Tienes {n}' | translate: { n: balances().fragments[idx] } }}
+                          {{ 'festival.event.youHaveN' | translate: { n: balances().fragments[idx] } }}
                         </div>
                       </div>
                     </div>
@@ -307,7 +307,7 @@ interface FestivalRevealSlot {
                         [disabled]="maxCraftable(idx) < 1"
                         (click)="onCraftIncense(idx, 1)"
                       >
-                        {{ 'Craftear' | translate }}
+                        {{ 'festival.event.craft' | translate }}
                       </button>
                       <button
                         type="button"
@@ -325,12 +325,12 @@ interface FestivalRevealSlot {
               </div>
               @if (lastCrafted() > 0) {
                 <p class="fe-hint crafted">
-                  {{ '+{n} incienso' | translate: { n: lastCrafted() } }}
+                  {{ 'festival.event.nIncense' | translate: { n: lastCrafted() } }}
                 </p>
               } @else {
                 <p class="fe-hint">
                   {{
-                    'Enciende el incienso con el check de encima de Jugar: se gasta uno al entrar y Evil Snake Lord sale en el {p} de las partidas (sin incienso, en el {q}). En grupo basta con el de uno.'
+                    'festival.event.lightTheIncenseWithTheCheckboxAbovePlayOneIsU'
                       | translate: incenseHintArgs()
                   }}
                 </p>
@@ -342,7 +342,7 @@ interface FestivalRevealSlot {
 
       <div roWindowFooter class="btn-row pad fe-foot">
         <button type="button" roButton (click)="onClose()">
-          {{ 'Cerrar' | translate }}
+          {{ 'festival.event.close' | translate }}
         </button>
         <span class="spacer"></span>
         <label class="inc-toggle" [class.off]="balances().incense <= 0" [class.on]="useIncense() && balances().incense > 0">
@@ -355,7 +355,7 @@ interface FestivalRevealSlot {
           @if (itemIcon(incenseId); as ico) {
             <img [src]="ico" alt="" />
           }
-          <span>{{ 'Encender incienso' | translate }} <b>{{ balances().incense }}</b></span>
+          <span>{{ 'festival.event.lightIncense' | translate }} <b>{{ balances().incense }}</b></span>
         </label>
         <button
           type="button"
@@ -363,7 +363,7 @@ interface FestivalRevealSlot {
           variant="primary"
           (click)="onPlayFestival()"
         >
-          {{ 'Jugar' | translate }}
+          {{ 'festival.event.play' | translate }}
         </button>
       </div>
     </ro-window>
@@ -859,9 +859,9 @@ export class FestivalDialogComponent implements OnDestroy {
   readonly recentHistory = computed(() => this.history().slice(0, 6));
 
   readonly tabItems = computed<readonly RoTabItem[]>(() => [
-    { id: 'gacha', label: this.i18n.translate('Gacha') },
-    { id: 'col', label: this.i18n.translate('Colección') },
-    { id: 'inc', label: this.i18n.translate('Incienso') },
+    { id: 'gacha', label: this.i18n.translate('festival.event.gacha') },
+    { id: 'col', label: this.i18n.translate('festival.event.collection') },
+    { id: 'inc', label: this.i18n.translate('festival.event.incense') },
   ]);
 
   readonly incenseHintArgs = computed(() => ({

@@ -321,5 +321,2506 @@
   "legacyW": {
     "wasd": "WASD",
     "wikiControlsFlechas": "arrows"
+  },
+  "guide": {
+    "whatEachOneDoes": "What each one does",
+    "statCalculator": "Stat calculator",
+    "label1stJob": "1st job",
+    "label2ndJob": "2nd job",
+    "attack": "Attack",
+    "meleeAtk": "Melee ATK",
+    "gear3Str": "gear + 3×STR",
+    "rangedAtk": "Ranged ATK",
+    "gearStr3Dex": "gear + STR + 3×DEX",
+    "gear3Int": "gear + 3×INT",
+    "meleeSkillPower": "Melee skill power",
+    "rangedSkillPower": "Ranged skill power",
+    "magicSkillPower": "Magic skill power",
+    "meleeBasicAttack": "Melee basic attack",
+    "squareRootOfPower": "square root of power",
+    "rhythm": "Rhythm",
+    "haste": "Haste",
+    "agi067": "AGI × 0.67",
+    "skillCooldowns": "Skill cooldowns",
+    "singleTargetCast": "Single-target cast",
+    "base": "base",
+    "areaCast": "Area cast",
+    "doubleCast": "Double cast",
+    "survival": "Survival",
+    "maxHp": "Max HP",
+    "regeneration": "Regeneration",
+    "hpS": "HP/s",
+    "meatHeal": "Meat heal",
+    "flee": "Flee",
+    "cap50": "cap 50%",
+    "critical": "Critical",
+    "label303PorLuk": "3% + 0.3% per LUK",
+    "thisBuildSpendsB0BStatusPointsItNeedsBBaseLv1": "This build spends <b>{0}</b> status points: it needs <b>Base Lv {1}</b>.",
+    "notEvenLevel99IsEnough": "(Not even level 99 is enough!)",
+    "statusPoints": "Status points",
+    "youStartWithB0BPointsAtCharacterCreationAndEv": "You start with <b>{0}</b> points at character creation and every Base Lv grants <b>floor(level / 5) + 3</b> more: <b>{1}</b> in total at level 99. Raising a stat costs more the higher it is, just like RO:",
+    "raise": "Raise",
+    "cost": "Cost",
+    "totalSpent": "Total spent",
+    "youCanResetYourStatsFromTheCharacterPanelAtAn": "You can reset your stats from the character panel at any time.",
+    "theDamageChain": "The damage chain",
+    "whereAtkAndMatkComeFrom": "Where ATK and MATK come from",
+    "whatEachSkillUsesIsDecidedByItsTagsNotYourJob": "What each skill uses is decided by its tags, not your job: an Acolyte with STR hits just as hard with a mace if the skill is physical. Hybrid skills (Arcane Shot, Fire Arrow) add ranged ATK and MATK together.",
+    "past50EachStrIntOrDexPointAddsLessAtkMatkThan": "Past 50, each STR, INT or DEX point adds less ATK/MATK than the one before (99 counts as about 79), though it never stops adding. Gear ATK and MATK count in full.",
+    "powerAnAcceleratingCurve": "Power: an accelerating curve",
+    "atkDoesNotAddFlatDamageItBecomesABPowerMultip": "ATK does not add flat damage: it becomes a <b>power multiplier</b>. The first points barely show and the last ones are huge. 2nd jobs use the same curve and yield ×1.1 what the 1st job would with the same stats; also, some 1st-job skills hit less with certain 2nd jobs.",
+    "power": "power",
+    "with": "With",
+    "labelskills1stJob": "1st job skills",
+    "labelskills2ndJob": "2nd job skills",
+    "labelbasico1stJob": "1st job basic",
+    "basic1st": "Basic 1st",
+    "theBasicAttack": "The basic attack",
+    "theBasicAttackHitsVeryOftenSoItScalesWithTheB": "The basic attack hits very often, so it scales with the <b>square root</b> of power so it doesn’t overshadow skills. It gets the full 2nd job jump, like skills. Swordsman and Merchant (and their 2nd jobs) deal <b>75% more</b> with a melee basic attack using a one-handed weapon and <b>125% more</b> with a two-handed one; the Thief, <b>35%</b> and <b>50% more</b>.",
+    "hitCalculator": "Hit calculator",
+    "skill": "Skill",
+    "normalHit": "Normal hit",
+    "baseX7b47361a": "Base",
+    "scalesWith": "scales with",
+    "usesTheStatsFromTheStatsCalculatorItIsAnEstim": "Uses the stats from the Stats calculator. It is an estimate: it ignores marks, buffs, talents with special effects and target vulnerability.",
+    "criticalAndDoubleCast": "Critical and double cast",
+    "doubleCastMakesASkillOrAttackFireTwiceInARowW": "Double cast makes a skill or attack fire twice in a row without spending another cooldown.",
+    "manyStatsDonTAddUpLinearlyTheFirstPointsAreWo": "Many stats don’t add up linearly: the first points are worth a lot and the next ones less and less. No build can break the game by stacking one thing, so spreading out usually pays off.",
+    "interactiveCurves": "Interactive curves",
+    "hasteXd0c047e5": "Haste",
+    "cooldownAt": "cooldown at",
+    "equals": "equals",
+    "area": "area",
+    "reachAndSpeed": "reach and speed",
+    "ofEveryHit": "of every hit",
+    "levels": "levels",
+    "ofTheExp": "of the EXP",
+    "cooldownBase11Haste100": "cooldown = base × 1 / (1 + Haste / 100)",
+    "itComesFromAgi0PerPointEachSkillSCooldownUpgr": "It comes from AGI ({0} per point), each skill’s cooldown upgrades (+6 per common upgrade), potions, blessings, gear and buffs. 100 points halve cooldowns; 300 leave a quarter. Cast speed works the same way, after DEX has trimmed the cast (instant at {1} DEX for single target and {2} DEX for area skills).",
+    "reachAndSpeedAppliedBonus1Bonus2": "reach and speed: applied = bonus / (1 + bonus / 2)",
+    "areaAddsUpAllItsSourcesGearChestsPassivesTale": "Area adds up all its sources (gear, chests, passives, talents, the skill’s cards and Deity) and goes through its curve once: full up to +70%, then each point gives less as it approaches +200%. Melee reach and movement speed give less from the first point, also capped at +200%.",
+    "gearDefAndItsRefineWorksLikeRoHardDefItRemove": "Gear DEF (and its refine) works like RO hard DEF: it removes a percentage of every hit and each point is worth a bit less. It multiplies with other reductions instead of counting towards their cap.",
+    "discoveryMakesHigherQualitiesWeighMoreSkillUp": "Discovery makes higher qualities weigh more (skill upgrades, chest items and loot). It has diminishing returns: d / (1 + d), and never quite doubles each step’s weight.",
+    "forEveryLevelYourBaseLvIsAboveTheMonsterItsEx": "For every level your Base Lv is above the monster, its EXP (base and job) is multiplied by {0}, never below 1%. Higher-level monsters give full EXP. That’s why each stage only levels you up to a little past its monsters.",
+    "caps": "Caps",
+    "stat": "Stat",
+    "cap": "Cap",
+    "notes": "Notes",
+    "meleeBasicAttackXd6020f17": "melee basic attack",
+    "whatAddsAndWhatChains": "What adds and what chains",
+    "damageCritHpOrAreaBonusesFromDifferentSources": "Damage, crit, HP or area bonuses from different sources are <b>added</b> together before being applied. Haste and cast speed also add up, but then go through their curve. Cooldown chest items chain: −16% and −12% leave cooldown at 74%, not 72%.",
+    "diminishingReturns": "Diminishing returns",
+    "whatTheRunAddsCountsInFullUpToAThresholdPastI": "What the run adds counts in full up to a threshold; past it, each point gives less and the total approaches the ceiling without ever reaching it. Each skill's level-up cards count together; each chest card and each passive counts on its own, with its own curve; gear, talents and the Deity always count in full. Area is separate: everything the run gives (chests, passives, cards and Deity) goes together through a single curve, and gear and talents add in full on top.",
+    "source": "Source",
+    "fullUpTo": "Full up to",
+    "ceiling": "Ceiling",
+    "damageYouTake": "Damage you take",
+    "damageMax1HitArmor1Reduction1Def": "damage = max(1, (hit − armor) × (1 − reduction) × (1 − DEF%))",
+    "firstBFleeBIsRolledIfYouDodgeTheHitDoesNothin": "First <b>Flee</b> is rolled: if you dodge, the hit does nothing (you’ll see “Miss”). Then <b>armor</b> subtracts a flat amount from every hit (great against weak monsters), <b>reduction</b> removes a percentage (60% cap) and gear <b>DEF</b> removes another percentage on top.",
+    "perLandedHit": "Per landed hit",
+    "averageWithFlee": "Average with Flee",
+    "youAvoid": "You avoid",
+    "ofTheDamage": "of the damage",
+    "healing": "Healing",
+    "how": "How",
+    "label01HpSPorPuntoDeVitMasLaDeEquipoYCo": "0.1 HP/s per VIT point, plus gear and chests (some only while standing still or moving)",
+    "meat": "Meat",
+    "heals15OfMaxHpMin30DroppedBy15OfMonstersAlway": "Heals 15% of max HP (min 30). Dropped by 1.5% of monsters, always by elites and doubled by bosses. After 45 s without meat at low HP, the next kill is guaranteed to drop one.",
+    "levelUp": "Level up",
+    "eachRunLevelHeals30OfMaxHp": "Each run level heals 30% of max HP.",
+    "lifesteal": "Lifesteal",
+    "healsPartOfTheDamageYouDealUpTo3OfYourHpPerSe": "Heals part of the damage you deal, up to 3% of your HP per second.",
+    "revive": "Revive",
+    "someItemsAndTalentsBringYouBackAtFullHpOncePe": "Some items and talents bring you back at full HP once per run.",
+    "vitAlsoIncreasesHealingFromMeatBy2PerPoint": "VIT also increases healing from meat by 2% per point.",
+    "statusEffects": "Status effects",
+    "bossesTelegraph": "Bosses telegraph",
+    "miniBossAndMvpSkillsMarkTheRedAreaTheyWillHit": "Mini boss and MVP skills mark the red area they will hit and fill it from the inside: when it’s full, it hits anyone still inside. Ranged monsters do the same with a circle at your feet, and arrows can be dodged by stepping out of their line.",
+    "bossResistance": "Boss resistance",
+    "miniBossesAndMvpsResistPartOfTheDamageFromThe": "Mini bosses and MVPs resist part of the damage from these skills, including their talents and their Deity. They also resist the basic attacks listed below; other skills and all other basic attacks deal full damage.",
+    "basicAttacksDuring0": "basic attacks during {0}",
+    "wanderingShadow": "Wandering Shadow",
+    "label0SinDeityAlJefeAlQueApunta": "{0} without Deity, on the boss it aims at",
+    "shieldBash": "Shield Bash",
+    "labelcapsulasDe0": "{0} capsules",
+    "vending": "Vending",
+    "pronteraLibrarian": "Prontera Librarian",
+    "searchTheWiki": "Search the wiki…",
+    "wiki": "Wiki",
+    "theGameLoop": "The game loop",
+    "everyRunLevel": "Every run level",
+    "damage": "Damage",
+    "healOnLevelUp": "Heal on level up",
+    "cardsToChoose": "Cards to choose",
+    "theseBonusesMultiplyOnTopOfEverythingElseAtRu": "These bonuses multiply on top of everything else: at run level 30 you hit 87% harder than at level 1 with the same cards.",
+    "controls": "Controls",
+    "action": "Action",
+    "keyboardMouse": "Keyboard & mouse",
+    "mobileGamepad": "Mobile / gamepad",
+    "move": "Move",
+    "wasd": "WASD",
+    "arrows": "arrows",
+    "click": "click",
+    "touchJoystickLeftStick": "touch joystick · left stick",
+    "damageMeter": "Damage meter",
+    "minimapButton": "minimap button",
+    "pauseCloseWindows": "Pause / close windows",
+    "startB": "Start · B",
+    "pickACard": "Pick a card",
+    "tapA": "tap · A",
+    "theControllerCanBeTurnedOffInOptionsControlsU": "The controller can be turned off in Options › Controls › Use controller (only in that browser). With a generic controller, if L2 and R2 also move an axis, the game notices when you press them and treats them as LT/RT.",
+    "tipEveryRunStartsWithA30SecondSoftOpeningWith": "Tip: every run starts with a 30-second soft opening with fewer, slower monsters. Use it to grab your first skill.",
+    "stats": "Stats",
+    "refine": "Refine",
+    "jeweler": "Jeweler",
+    "expeditions": "Expeditions",
+    "theFiveQualities": "The five qualities",
+    "chance": "Chance",
+    "skillUpgrade": "Skill upgrade",
+    "weaponAtkMatk": "Weapon ATK/MATK",
+    "whereTheyApply": "Where they apply",
+    "what": "What",
+    "whatQualityChanges": "What quality changes",
+    "skillUpgrades": "Skill upgrades",
+    "multipliesHowMuchTheUpgradeAddsLegendaryOnesA": "Multiplies how much the upgrade adds. Legendary ones are two upgrades at once (one epic and one rare). For whole numbers (targets, projectiles): +1, +2 for epic and +3 for legendary, except capped +projectiles, which always come one at a time as a common card. Pierce chance goes from 2% at common to 10% at legendary.",
+    "chestItems": "Chest items",
+    "withinEachItemSRangeCommonGivesTheMinimumAndL": "Within each item’s range, common gives the minimum and legendary the maximum.",
+    "equipment": "Equipment",
+    "moreAffixesSeeGearAndSlightlyMoreAtkMatkOnWea": "More affixes (see Gear) and slightly more ATK/MATK on weapons.",
+    "bossesNeverDropCommonPieces": "Bosses never drop common pieces.",
+    "twoDifferentLevels": "Two different levels",
+    "baseLv": "Base Lv",
+    "upTo99GrantsStatusPointsForStrAgiVitIntDexAnd": "Up to 99. Grants status points for STR, AGI, VIT, INT, DEX and LUK. Its EXP grows exponentially, like RO.",
+    "jobLv": "Job Lv",
+    "upTo0EachLevelGrantsOneTalentPointItRisesMore": "Up to {0}. Each level grants one talent point. It rises more than twice as fast as Base Lv.",
+    "runLevel": "Run level",
+    "startsAt1EveryRunAndIsLostAtTheEndGrantsSkill": "Starts at 1 every run and is lost at the end. Grants skill and upgrade cards.",
+    "baseLvExp": "Base Lv EXP",
+    "monstersBelowYourBaseLvGiveLessAndLessExpHalf": "Monsters below your Base Lv give less and less EXP (half per level of difference): to keep leveling you have to move to higher stages.",
+    "howFarJobLvRisesInEachStage": "How far Job Lv rises in each stage",
+    "risesWellUntil": "Rises well until",
+    "pastThatJobLvTheStageBarelyGivesJobExpMoveOnT": "Past that Job Lv, the stage barely gives job EXP: move on to the next one. The last stretch to 50 means repeating Payon Cave.",
+    "talentTrees": "Talent trees",
+    "eachJobHasThreePermanentTalentTreesEachRowNee": "Each job has three permanent talent trees. Each row needs <b>{0} points</b> spent in that tree per previous row, and some talents need another one maxed first (the tree’s arrow). Talents improve specific skills (more damage, more targets, cones, new effects) or your stats, and the ones in the last rows transform how a skill plays.",
+    "asA2ndJobOnlyOneOfItsThreeBranchesCanReceiveP": "As a 2nd job, only one of its three branches can receive points: your specialization. Your 1st job points stay as you spent them when you advanced. You choose it with the «Specialize in…» button on its branch and can reset it in the same panel for 200 Kafra Points.",
+    "browseEveryTalentTree": "Browse every talent tree",
+    "youCanResetTalentsFromTheCharacterPanel": "You can reset talents from the character panel.",
+    "sockets": "Sockets",
+    "gearFromTier3StagesHasOneJewelSocketBesidesIt": "Gear from tier 3 stages has one jewel socket, besides its card slots; Relics have two. Tier 1 and 2 gear has none. On a two-handed weapon jewels give ×{0}, since it doesn’t allow a shield. Jewels also raise GS.",
+    "whereTheyComeFrom": "Where they come from",
+    "everyBossAndMiniBossInATier3StageDropsAnEmera": "Every boss and mini-boss in a tier 3 stage drops an emerald (green) when it dies, with its light beam on the ground; in easy mode, {0} of the time. In a group one drops for each player, outside Need/Greed; if you weren’t there for the share-out, it reaches you through the Postman. Its quality rolls like gear, with discovery and difficulty. The other jewels are crafted at the Jeweler.",
+    "inThePronteraPlazaThreeTabsBreakEachJewelGive": "In the Prontera plaza. Three tabs. Break: each jewel gives gem dust by quality ({0}). Craft: {1} gem dust and {2} Kafra Points for a jewel of the colour you pick, with its stat or a skill of your job; the quality odds are fixed ({3}). Socket: you put the jewel in a tier 3 piece.",
+    "jewelsBelongToTheAccountInTheirOwnBagAndCanTB": "Jewels belong to the account, in their own bag, and can’t be traded. A piece with a jewel stays bound forever, even if you take it out. Removing a jewel breaks it without giving gem dust. If refining breaks the piece, its jewels are lost with it. The same skill on two pieces stacks.",
+    "requirements": "Requirements",
+    "toEnterAStageYouNeedToHaveBeatenThePreviousMv": "To enter a stage you need to have beaten the previous MVP <b>with that character</b> and meet its minimum gearscore with what you wear. Prontera Castle also needs Job Lv 50: it’s the 2nd job advancement story and is played only once.",
+    "runsAlwaysStartAtRunLevel1SoInHigherStagesMon": "Runs always start at run level 1, so in higher stages monsters start weakened and reach full strength over the first minutes. Bosses always come at full strength.",
+    "inNormalStagesAllOfTheirMonstersShowUpFromThe": "In normal stages all of their monsters show up from the first minute, mixed together, with the HP, damage and EXP that fit that point of the run: there’s no need to wait until the end to hunt the last ones (or their cards). Stories and the Endless Tower go by waves.",
+    "story": "Story",
+    "expanded": "Expanded",
+    "comingSoon": "Coming soon",
+    "defeatMvp": "Defeat {mvp}",
+    "labelmvpDe0": "{0} MVP",
+    "openFromTheStart": "Open from the start",
+    "npcs": "NPCs",
+    "yourCharacter": "Your character",
+    "yourCharacterButtonOpensTheirPanelGearCardsSt": "Your character button opens their panel: gear, cards, stats, talents, pet and records. Stats and talents are reset from there too. Inventory, loose cards, ores and Kafra Points belong to the account: all your characters share them.",
+    "howToGetThem": "How to get them",
+    "theirEggDropsFromTheirMonsterLikeCards0FromNo": "Their egg drops from their monster, like cards: {0} from normal monsters and {1} from bosses and mini-bosses. A pet you already own won’t drop again. Evolved pets don’t hatch from eggs: you get them by evolving the previous pet.",
+    "intimacy": "Intimacy",
+    "from": "From",
+    "bonus": "Bonus",
+    "intimacyRisesByPlayingRunsWithThePetAbout3Lon": "Intimacy rises by playing runs with the pet (about 3 long runs to Loyal). At Cordial, the Pet Keeper sells its accessory for {0} Kafra Points: the bonus goes ×{1}. Evolving needs the pet at Loyal and its boss beaten {2} times (by any character on the account).",
+    "whenYouPlaySoloYourPetCommentsOnTheRunItGreet": "When you play solo, your pet comments on the run: it greets you at the start, worries when your HP is low, cheers you on during streaks and is sad if you fall (at most one line every half minute). In a party it stays quiet.",
+    "everyPetLoyalBonusNoAccessory": "Every pet (Loyal bonus, no accessory)",
+    "evolvesFrom0": "Evolves from {0}",
+    "egg": "Egg",
+    "achievements": "Achievements",
+    "achievementsAreAccountWideMilestonesStagesCle": "Achievements are account-wide milestones: stages cleared, 2nd jobs, MVPs defeated, monsters hunted… Each grants Deed Points the first time, and the Chronicler trades them for card-roll perk ranks: each rank is one more use per run.",
+    "defeatingEachStageBoss200TimesAlsoGivesItsCos": "Defeating each stage boss 200 times also gives its cosmetic, for all your characters (Cosmetics tab).",
+    "category": "Category",
+    "points": "Points",
+    "storyMode": "Story mode",
+    "someStagesHaveAStoryVersionWithDialogueAndCut": "Some stages have a story version with dialogue and cutscenes. They have no difficulty settings or loot: the reward is chosen from cards at the end. The story is played before the stage’s normal version, which only opens after beating its MVP in the story.",
+    "sunkenShip": "Sunken Ship",
+    "yourFirstOfficialMissionWithSiblingsLainAndHa": "Your first official mission with siblings Lain and Haru, under Selene’s command.",
+    "pronteraCastle": "Prontera Castle",
+    "theRoyalWeddingTheOrcAssaultAndYour2ndJobAdva": "The royal wedding, the orc assault and your 2nd job advancement.",
+    "theTower": "The tower",
+    "labelsoloParaPersonajesCon2ndJobPisosDe": "2nd job characters only. One-minute floors that keep getting harder, with monsters that never stop coming: to clear each one you must reach its minimum points and, if it has bosses, kill them before time runs out; otherwise the run ends. Floors 10, 20, 30... last two minutes and only the MVP of the block shows up, summoning 30 monsters every 15 seconds: you have to kill it in time. At the start you pick the Deity of one of your skills (it goes up a rank every 10 floors) and before each floor you pick one of the common upgrade cards on offer, one for your basic attack and one for each skill you carry (+3% damage and +0.5% HP, like a level-up); after floors 5 and 10 of each block, the cards are epic. Clearing floor 50 unlocks the Blood Savage dye for all your characters (put it on at the Stylist). A run can be saved and resumed only once, from the start of the floor you were on. Tower upgrades and skills are bought with its own points at the Guardian.",
+    "floors5560And65GiveTheBloodSavageHelmEyepatch": "Floors 55, 60 and 65 give the Blood Savage helm, eyepatch and scarf (cosmetics, in the Cosmetics tab of the character).",
+    "onFloorsThatCharacterHasAlreadyClearedYouCanS": "On floors that character has already cleared you can speed the run up to x2 or x4 with the speed button on the scoreboard (or the V key); while it is sped up, graphics drop to the minimum. When you reach a floor you have not cleared yet it goes back to normal speed and your graphics on its own. It counts the same as at normal speed.",
+    "floorByFloorMode": "Floor-by-floor mode",
+    "toClimbAtYourOwnPaceYouStartOnTheFloorWhereYo": "To climb at your own pace: you start on the floor where you left off, with your Deity and the cards you already had (cards for skills you no longer carry do not count), and keep going floor by floor as in the other run. Before going in you can pick everything again: the Deity and one card per floor up to that one, with its quality. If you fall, fail a floor or leave, next time you go back to the floor you were on, with the cards up to the last one you cleared. It gives no score, but every floor you clear gives its tower points and counts toward your best floor: the x2/x4 speed of the score mode, and the tower dyes and cosmetics. «Start over» takes you back to floor 1 with no cards; your best floor, your points and everything you unlocked stay.",
+    "close": "Close",
+    "labellos2ndJobsEstanEnDesarrolloSusSkil": "2nd jobs are in development: their skills, talents and values may change before release.",
+    "inDevelopment": "In development",
+    "atBJobLv0BThePronteraCastleStoryOpensWhereYou": "At <b>Job Lv {0}</b> the Prontera Castle story opens, where you advance to a 2nd job. Each 1st job chooses between two. Bard and Dancer are the same job: Bard for male characters and Dancer for female ones. The 2nd job keeps its 1st job’s tree and skills, adds its own trees with {1} more points, has ×2 to ×3 the HP and one more skill slot, and its ATK/MATK is worth a little more (×1.1).",
+    "scalesWithXdf6444fd": "Scales with",
+    "startingSkill": "Starting skill",
+    "comesFrom": "Comes from",
+    "advancesTo": "Advances to",
+    "mount": "Mount",
+    "pecoPeco": "Peco Peco",
+    "howTheyWork": "How they work",
+    "whenYouReachLv20InAStageYouPickTheDeityOfOneO": "When you reach Lv 20 in a stage you pick the Deity of one of your skills (any you carry). It starts at rank 1 and goes up a rank every 10 levels (Lv 30, 40, 50…), with no cap: the numbers below grow with it. It no longer comes from chests; its slot is separate from the Artifacts. In the Endless Tower you pick one at the start and it goes up a rank every 10 floors.",
+    "artifacts": "Artifacts",
+    "theyComeFromChestsInTheirOwnSlotTheyWorkForAn": "They come from chests, in their own slot. They work for any job. Each refine adds another roll.",
+    "deity": "Deity",
+    "plusEvery0DeityThe1KeepsThoseSkills": "Plus every {0} Deity: the {1} keeps those skills.",
+    "theRhythm": "The rhythm",
+    "chests": "Chests",
+    "openingAChestOffersThreeOptionsFromDifferentS": "Opening a chest offers three options from different slots. An empty slot can offer any of its items; a filled slot only offers that item again, to refine it (no cap). Each chest costs more than the last:",
+    "cost3025N15NZenyNChestsAlreadyOpened": "cost = 30 + 25·n + 1.5·n² zeny (n = chests already opened)",
+    "elitesAlwaysDropAChestAndNormalMonstersVeryRa": "Elites always drop a chest and normal monsters very rarely do (0.25%).",
+    "ifYouHaveTheZenyToOpenItAChestThatEntersYourP": "If you have the zeny to open it, a chest that enters your pickup radius (the same one as gems) flies to you and opens when it arrives. Without zeny it stays where it is.",
+    "chestsDonTOfferWhatYouCanTUseReachOnlyShowsUp": "Chests don’t offer what you can’t use: reach only shows up if your basic attack or a skill hits in melee, damage over time only once you have poisoned, burned or bled something this run, cast speed only if one of your skills has a cast time, STR only with physical damage and INT only with magic or healing.",
+    "pickingCardsAndPieces": "Picking cards and pieces",
+    "the0And1ButtonsAreSeparateTheFirstPicksEachLe": "The «{0}» and «{1}» buttons are separate: the first picks each level’s cards at random and the second the chest pieces, without showing the panel. When you pick a level card or a chest piece by hand, a holy bubble keeps you from taking damage for 0.5 s; with «Auto» it doesn’t appear.",
+    "meleeBuildsOnly": "Melee builds only",
+    "onlyAfterPoisoningBurningOrBleeding": "Only after poisoning, burning or bleeding",
+    "aDeityTransformsASkillYouCarryThisRunItChange": "A Deity transforms a skill you carry this run: it changes how it works. It doesn’t come from chests: at Lv 20 you pick one among all your skills and it goes up a rank every 10 levels, with no cap. It has its own slot; with “Auto skills” or “Auto chests” it goes on its own to the skill with the most upgrades.",
+    "rollPerksChronicler": "Roll perks (Chronicler)",
+    "upTo01PerRun": "Up to {0} {1} per run.",
+    "onceBoughtItCanBeTurnedOffAtTheChronicler": "Once bought, it can be turned off at the Chronicler.",
+    "difficulty": "Difficulty",
+    "beforeLeavingYouCanRaiseTheDifficultyEachSlid": "Before leaving you can raise the difficulty. Each slider toughens one aspect of the monsters and gives an equal share of the reward: with everything maxed, loot is doubled. Playing solo, the sliders go further and loot goes up to ×2.5.",
+    "control": "Control",
+    "extraLootAtMax": "Extra loot at max",
+    "savedUpLevelUps": "Saved-up level-ups",
+    "beforeHeadingOutYouAlsoChooseHowYouLevelUpRig": "Before heading out you also choose how you level up. «Right away»: the run stops at every level and every chest. «Save up»: levels and chests are stored without stopping the run and the «Level-ups» button (B key) shows how many you have; press it to pick them all in a row, chests first and then levels, and it does not close until the last one. Chests are paid when you pick them up (with their chance to be free) and their cards are rolled when you open them; the heal for each level happens when you level up. If you die with level-ups saved, they are lost. Stories and the Endless Tower level up one level at a time.",
+    "equipmentSlots": "Equipment slots",
+    "tiersAndBasePower": "Tiers and base power",
+    "aPieceSPowerDoesnTDependOnItsRoNameButOnTheBT": "A piece’s power doesn’t depend on its RO name but on the <b>tier</b> of the stage where it dropped. A tier 1 weapon has {0}–{1} ATK (or MATK for rods and books), and each tier adds 10%. Within that, the weapon type places it like RO: daggers, knuckles and whips at the bottom; swords and maces in the middle; axes and spears a bit higher; two-handers at the top. Armor DEF and affix values are multiplied by the tier (tier 2 = ×2).",
+    "affixesByQuality": "Affixes by quality",
+    "quality": "Quality",
+    "affixes": "Affixes",
+    "thePieceIsNamedAfterItsHighestPrimaryStatKnif": "The piece is named after its highest primary stat: “Knife of Strength”.",
+    "gearThatDropsDuringARunIsBUnidentifiedBYouSee": "Gear that drops during a run is <b>unidentified</b>: you see its quality, but its affixes are revealed when the run ends.",
+    "refineHollgrehennTheBlacksmith": "Refine (Hollgrehenn the Blacksmith)",
+    "level": "Level",
+    "ore": "Ore",
+    "success": "Success",
+    "totalPower": "Total power",
+    "ifARefineFailsThePieceBreaksAndIsLostWithItsC": "If a refine fails, the piece breaks and is lost with its cards. Up to +4 is safe. Ores are bought from the Ore Merchant with Kafra Points. Accessories, middle/lower headgear and starter gear can’t be refined. When you sell it, each refine level adds half of what its ore cost.",
+    "cards": "Cards",
+    "everyMonsterCanDropItsRoCardVeryRareMoreLikel": "Every monster can drop its RO card (very rare; more likely from bosses). Socket them into gear slots from the character panel; they grant their bonuses while you wear the piece.",
+    "gearscore": "Gearscore",
+    "aNumberToCompareAtAGlanceWhatAPieceOrCardIsWo": "A number to compare at a glance what a piece or card is worth <b>for your job</b>: +STR is great for a Swordsman and poor for a Mage. Each piece also adds by tier and quality. A two-handed weapon counts ×1.6 (with its cards), since it leaves no room for a shield. Stages require a minimum gearscore from what you wear (your pet counts too).",
+    "kafraPoints": "Kafra Points",
+    "theAccountCurrencyEarnThemBySellingGearAndCar": "The account currency. Earn them by selling gear and cards to the Ore Merchant and spend them on ores, pet accessories and more. The ones you have earned since fair trading arrived are tradable: they can be given in a trade, including those you receive. Older ones cannot, and they are spent first.",
+    "autoSkills": "Auto skills",
+    "autoChests": "Auto chests",
+    "uso": "uso",
+    "usos": "usos",
+    "eachPieceS": "Each piece’s ★",
+    "manyPiecesCarrySomethingOfTheirOwnTakenFromWh": "Many pieces carry something of their own, taken from what they give in RO: the <b>★</b> on the tooltip. It comes at every quality, on top of the affixes, and its value is multiplied by the tier of the stage where it drops (tier 2 = ×2) and by refine. 👑 = mini boss or MVP: they drop their gear much more often than normal monsters.",
+    "lanternFestivalGearDroppedByItsMonstersManySh": "🏮 = Lantern Festival gear: dropped by its monsters. Many share a name with normal pieces but have a different ★.",
+    "festival": "Festival",
+    "noOnlyItsTierAndAffixes": "No ★: only its tier and affixes",
+    "eachCardOnlyFitsOneKindOfPieceHeadgearCardsFi": "Each card only fits one kind of piece (headgear cards fit all three head slots). Every monster drops its own, very rarely; bosses (👑) a lot more often. Its bonus grows with the card’s tier (that of the lowest stage where its monster drops) and with the monster’s class: mini-boss cards give 25% more and MVP cards 50% more; if a card gives two things, each one stays at 60%. The piece’s refine doesn’t change it.",
+    "inTheLanternFestivalRegularMonstersDropTheirC": "In the Lantern Festival, regular monsters drop their cards; bosses don’t: their cards come, very rarely, from its balls at the machine in the plaza.",
+    "stageReward": "Stage reward",
+    "eachRunYouStartWithJustYourWeaponSBasicAttack": "Each run you start with just your weapon’s basic attack. Leveling up offers your job’s skills until <b>{0} slots</b> are full ({1} as a 2nd job); after that, cards upgrade the ones you have. Skills have no max level: each upgrade card you take improves one aspect of the skill (damage, cooldown, area…) according to the card’s quality, and since damage has no cap, there is always something to improve. Your job’s signature skill appears in the first pick.",
+    "skillsFireOnTheirOwnWhenOffCooldownAndATarget": "Skills fire on their own when off cooldown and a target is available. Skills with a cast lock onto their target (or show a ground circle for area skills) while charging. Elites and bosses take priority: skills go for them first when in range.",
+    "upgradesBySkillType": "Upgrades by skill type",
+    "type": "Type",
+    "whatCanImprove": "What can improve",
+    "manySkillsAlsoImproveTheirOwnEffectsFrostDive": "Many skills also improve their own effects: Frost Diver’s freeze, Envenom’s poison damage, a buff’s strength…",
+    "bProjectilesBRangedBasicAttacksBowRodInstrume": "<b>Projectiles:</b> ranged basic attacks (bow, rod, instrument…) and Arrow Repel get at most <b>+{0} projectiles from cards</b>, one at a time and always as a common card. The Mage’s infused attack has no +projectile cards. +Targets from cards are capped too: <b>+{1}</b>. Deity, talents and gear are separate and always add on top.<br><b>Pierce:</b> it is a chance. Each card gives 2% (common) to 10% (legendary) and Archer with a bow has 20% base. Every enemy pierced is a new roll, so one shot can pass through several in a row. With everything added up, the chance is capped at 75%. Skills that already pass through everything are unchanged.",
+    "everySkill": "Every skill",
+    "label0ConservaTodasLasSkillsDe1YAprende": "{0} keeps every {1} skill and learns these from its talent trees. 2nd jobs are still in development: their skills may change.",
+    "thisJobHasNoSkillsOfItsOwnYet": "This job has no skills of its own yet.",
+    "targets": "Targets",
+    "instantCast": "Instant cast",
+    "cast": "Cast",
+    "everyEnemyInItsAreaNoCap": "every enemy in its area, no cap",
+    "passesThroughEveryEnemyInItsPathNoCap": "passes through every enemy in its path, no cap",
+    "b0BWhenLearnedCardsAddUpTo1TalentsAddOnTop": "<b>{0}</b> when learned; cards add up to +{1}, talents add on top",
+    "b0BWhenLearnedTalentsAddMoreCardsDonT": "<b>{0}</b> when learned; talents add more (cards don’t)",
+    "b0BCardsDonTAddMore": "<b>{0}</b> (cards don’t add more)",
+    "theLoopOfARun": "The loop of a run",
+    "welcomeToTheLibrary": "Welcome to the Library",
+    "everythingYouNeedToSurviveTheHorde": "Everything you need to survive the horde",
+    "strAgiVitIntDexLuk": "STR · AGI · VIT · INT · DEX · LUK",
+    "roStats": "RO stats",
+    "spentOutsideRunsTheyApplyToEveryRun": "Spent outside runs, they apply to every run",
+    "character": "Character",
+    "howEveryHitIsComputed": "How every hit is computed",
+    "atkMatkAndPower": "ATK, MATK and power",
+    "oneNumberScalesEverySkill": "One number scales every skill",
+    "combat": "Combat",
+    "capsAndCurvesOfEveryBonus": "Caps and curves of every bonus",
+    "diminishingReturnsX948d52c2": "Diminishing returns",
+    "stackingASingleBonusGetsLessAndLessEffective": "Stacking a single bonus gets less and less effective",
+    "mechanics": "Mechanics",
+    "damageTakenHealingStatuses": "Damage taken, healing, statuses",
+    "holdingTheHorde": "Holding the horde",
+    "howIncomingDamageIsReduced": "How incoming damage is reduced",
+    "typesUpgradesAndEverySkill": "Types, upgrades and every skill",
+    "skills": "Skills",
+    "earnedAndUpgradedByLevelingUpDuringTheRun": "Earned and upgraded by leveling up during the run",
+    "fromCommonToLegendary": "From common to legendary",
+    "qualities": "Qualities",
+    "theSameFiveColoursForEverythingYouFind": "The same five colours for everything you find",
+    "loot": "Loot",
+    "elitesHordesChestsAndDifficulty": "Elites, hordes, chests and difficulty",
+    "insideARun": "Inside a run",
+    "whatHappensDuringEachStageSMinutes": "What happens during each stage’s minutes",
+    "run": "Run",
+    "whatEachSkillSDeityDoes": "What each skill’s Deity does",
+    "pickedAtLv20ItTransformsASkill": "Picked at Lv 20: it transforms a skill",
+    "label0Jobs1stY2ndJob": "{0} jobs: 1st and 2nd",
+    "jobs": "Jobs",
+    "from1stJobTo2ndJobAtPronteraCastle": "From 1st job to 2nd job at Prontera Castle",
+    "baseLvJobLvAndTrees": "Base Lv, Job Lv and trees",
+    "growingYourCharacter": "Growing your character",
+    "whatStaysBetweenRuns": "What stays between runs",
+    "progress": "Progress",
+    "tiersAffixesCardsSmith": "Tiers, affixes, cards, smith",
+    "whatBossesDropAndWhatTheSmithDoes": "What bosses drop and what the smith does",
+    "itsAndWhereItDrops": "Its ★ and where it drops",
+    "gearBySlot": "Gear by slot",
+    "everythingThatDropsInTheStages": "Everything that drops in the stages",
+    "theirBonusesAndWhoDropsThem": "Their bonuses and who drops them",
+    "cardsBySlot": "Cards by slot",
+    "everyCardThatDropsInTheStages": "Every card that drops in the stages",
+    "theJewelerAndTier3Sockets": "The Jeweler and tier 3 sockets",
+    "jewels": "Jewels",
+    "oneMoreSocketOnTier3Gear": "One more socket on tier 3 gear",
+    "mapsBossesAndRequirements": "Maps, bosses and requirements",
+    "stages": "Stages",
+    "eachOneOpensByBeatingThePreviousMvp": "Each one opens by beating the previous MVP",
+    "world": "World",
+    "whoIsWho": "Who is who",
+    "theFountainPlaza": "The fountain plaza",
+    "whereEveryJourneyBeginsAndEnds": "Where every journey begins and ends",
+    "label0CompanerosConBonus": "{0} companions with bonuses",
+    "pets": "Pets",
+    "theyFollowYouInRunsAndGrantTheirBonus": "They follow you in runs and grant their bonus",
+    "companions": "Companions",
+    "chroniclerAndStoryMode": "Chronicler and story mode",
+    "deedsAndStories": "Deeds and stories",
+    "whatCountsForTheWholeAccount": "What counts for the whole account",
+    "account": "Account",
+    "endlessWaves": "Endless waves",
+    "endlessTower": "Endless Tower",
+    "keepKilling": "Keep killing",
+    "endgame": "Endgame",
+    "howToPlay": "How to play",
+    "damageAtkMatk": "Damage: ATK & MATK",
+    "defenseStatuses": "Defense & statuses",
+    "theRun": "The run",
+    "deityByJob": "Deity by job",
+    "levelsTalents": "Levels & talents",
+    "gearRefine": "Gear & refine",
+    "pronteraPlaza": "Prontera plaza",
+    "achievementsStory": "Achievements & story",
+    "atkMatk": "ATK / MATK",
+    "hastePoints": "Haste points",
+    "remainingCooldown": "Remaining cooldown",
+    "summedBonus": "summed bonus",
+    "areaX7c6cbc58": "Area",
+    "reachAndSpeedXb0d180d5": "Reach and speed",
+    "withoutCurve": "Without curve",
+    "gearDef": "gear DEF",
+    "damageRemoved": "Damage removed",
+    "discovery": "discovery",
+    "levelsAbove": "levels above",
+    "expGranted": "EXP granted",
+    "gearAtk": "Gear ATK",
+    "gearMatk": "Gear MATK",
+    "baseCrit": "Base crit",
+    "perLukPoint": "Per LUK point",
+    "baseCritDamage": "Base crit damage",
+    "doubleCastPerDex": "Double cast per DEX",
+    "doubleCastPerLuk": "Double cast per LUK",
+    "matk": "MATK",
+    "hybrid": "hybrid",
+    "neutral": "Neutral",
+    "damageUpgrades": "Damage upgrades (+%)",
+    "damageBonus": "Damage bonus (+%)",
+    "areaReachSpeed": "Area · reach · speed",
+    "bonusX00699fcd": "Bonus (+%)",
+    "def": "DEF",
+    "discoveryX8eab0d9f": "Discovery",
+    "discoveryX56de3366": "Discovery (+%)",
+    "exp": "EXP",
+    "levelsAboveTheMonster": "Levels above the monster",
+    "damageReduction": "Damage reduction",
+    "label75ContandoBuffsTemporales": "75% counting temporary buffs",
+    "agi02AndLuk01PerPoint": "AGI 0.2% and LUK 0.1% per point",
+    "label3DeLaVidaS": "3% of max HP/s",
+    "anythingAboveHealsNothing": "anything above heals nothing",
+    "chestDiscount": "Chest discount",
+    "fromTheRunFullUpTo0ThenACurveGearAndTalentsAd": "from the run: full up to +{0}%, then a curve; gear and talents add in full on top",
+    "fromTheRunSoftCurveGearAndTalentsAddInFullOnT": "from the run, soft curve; gear and talents add in full on top",
+    "projectilesFromCards": "+Projectiles from cards",
+    "rangedBasicAttacksAndArrowRepelDeityTalentsAn": "ranged basic attacks and Arrow Repel; Deity, talents and gear are separate",
+    "pulsesFromCards": "+Pulses from cards",
+    "skillsWithPulsesOrVolleysArrowShowerArrowRain": "skills with pulses or volleys (Arrow Shower, Arrow Rain, Zeny Rain…); talents, Deity and Endless Tower upgrades are separate",
+    "targetsFromCards": "+Targets from cards",
+    "allSkillsTalentsDeityAndEndlessTowerUpgradesA": "all skills; talents, Deity and Endless Tower upgrades are separate",
+    "pierce": "Pierce",
+    "label758EnemigosMas": "75% (8 extra enemies)",
+    "aChancePerEnemy210PerCard10FromDeity20ForArch": "a chance per enemy: 2–10% per card, 10% from Deity, 20% for Archer with a bow",
+    "cooldown": "Cooldown",
+    "never0": "never 0",
+    "eachPointIsWorthLess": "each point is worth less",
+    "eachSkillSLevelUpCards": "Each skill's level-up cards",
+    "poisonDamage": "Poison damage",
+    "chestsAndPassives": "Chests and passives",
+    "criticalDamage": "Critical damage",
+    "everythingFromTheRunTogether": "Everything from the run together",
+    "monsterHit": "Monster hit",
+    "armor": "Armor",
+    "reduction": "Reduction (%)",
+    "fleeX8a173ff9": "Flee (%)",
+    "swordsmanAndArcherLineBasicAttacks": "Swordsman- and Archer-line basic attacks",
+    "allPoisonFromAnySkill": "all poison, from any skill",
+    "extraArrowsOfBowBasicAttacksAllButTheFirstPer": "extra arrows of bow basic attacks (all but the first per target)",
+    "str": "STR",
+    "strength3AtkPerPointOnMeleeJobs1AtkOnRangedJo": "Strength: +3 ATK per point on melee jobs, +1 ATK on ranged jobs.",
+    "agi": "AGI",
+    "agility067HastePerPoint40LowerCooldownOnAllSk": "Agility: +0.67 Haste per point (40% lower cooldown on all skills at 99), and +0.2% Flee per point (gear AGI counts too).",
+    "vit": "VIT",
+    "vitality2MaxHp01HpSRegenerationAnd2PotionHeal": "Vitality: +2% max HP, +0.1 HP/s regeneration and +2% potion healing per point.",
+    "int": "INT",
+    "intelligence3MatkPerPointDamageAndHealingOfMa": "Intelligence: +3 MATK per point (damage and healing of magic jobs). Each allocated point gives +2% to the poison of physical skills.",
+    "dex": "DEX",
+    "dexterityShorterCastsInstantAt100DexForSingle": "Dexterity: shorter casts (instant at 100 DEX for single target, 150 DEX for area). +0.1% double cast per point; on ranged jobs, also +3 ATK per point.",
+    "luk": "LUK",
+    "luck03Crit01FleeAnd005DoubleCastPerPoint": "Luck: +0.3% crit, +0.1% Flee and +0.05% double cast per point.",
+    "baseDamage": "Base damage",
+    "theSkillSOwnValueItNeverChangesDuringTheRun": "the skill’s own value: it never changes during the run",
+    "label1Mejoras": "× (1 + upgrades)",
+    "damageUpgradesFromCardsAndTheSkillSTalentsAdd": "damage upgrades from cards and the skill’s talents (additive)",
+    "powerX1267a4b1": "× Power",
+    "meleeAtkRangedAtkOrMatkDependingOnTheSkill": "melee ATK, ranged ATK or MATK, depending on the skill",
+    "damageX6423c5f7": "× Damage",
+    "damageBonusesFromGearChestsAndTalentsRunLevel": "damage bonuses from gear, chests and talents, × run level, × buffs",
+    "label90110": "× 90–110%",
+    "randomVarianceOfEveryHit": "random variance of every hit",
+    "criticalXec4bce5a": "× Critical",
+    "siEsCritico16DeBaseMasElDanoCriticoQueSumes": "on a crit: ×1.6 base, plus any critical damage you add",
+    "target": "× Target",
+    "bossesElitesUndeadMarkedPoisonedPetrifiedTarg": "bosses, elites, undead, marked, poisoned, petrified targets…",
+    "element": "× Element",
+    "label15SiElElementoDeLaSkillLeGanaAlDel": "×1.5 if the skill’s element beats the monster’s and ×0.75 if it is the same (water, fire, earth, wind or holy). Water > Fire > Earth > Wind > Water; Holy > Shadow and Undead; Ghost > Ghost; neutral is always ×1. The number turns orange when effective and grey when resisted",
+    "melee": "Melee",
+    "gearAtk3Str": "Gear ATK + 3 × STR",
+    "bashMammoniteEnvenomWeaponStrikes": "Bash, Mammonite, Envenom, weapon strikes…",
+    "ranged": "Ranged",
+    "gearAtkStr3Dex": "Gear ATK + STR + 3 × DEX",
+    "doubleStrafeArrowsShurikenBullets": "Double Strafe, arrows, shuriken, bullets…",
+    "magic": "Magic",
+    "gearMatk3Int": "Gear MATK + 3 × INT",
+    "boltsSoulStrikeHealHolyLight": "Bolts, Soul Strike, Heal, Holy Light…",
+    "stun": "Stun",
+    "theMonsterStandsStillWithoutAttackingBossesCa": "The monster stands still without attacking. Bosses can’t be stunned.",
+    "freeze": "Freeze",
+    "frozenSolidInPlaceBossesCanTBeFrozenSomeSkill": "Frozen solid in place. Bosses can’t be frozen. Some skills deal extra damage to frozen targets.",
+    "slow": "Slow",
+    "movesSlowerWorksOnBossesToo": "Moves slower. Works on bosses too.",
+    "blind": "Blind",
+    "getsDisorientedAndCanTChaseYouProperly": "Gets disoriented and can’t chase you properly.",
+    "poison": "Poison",
+    "damageOverTimePoisonsFromDifferentSkillsDonTS": "Damage over time. Poisons from different skills don’t stack: only the strongest ticks, unless a talent says otherwise. Poison from physical skills comes from their damage and ATK, and each allocated INT point adds 2% (gear INT doesn’t count): splitting STR and INT beats going full STR.",
+    "burn": "Burn",
+    "fireDamageOver10S": "Fire damage over 10 s.",
+    "bleed": "Bleed",
+    "spreadsPartOfTheHitSDamageOver3S": "Spreads part of the hit’s damage over 3 s.",
+    "petrify": "Petrify",
+    "turnsItToStoneWithTalentsPetrifiedTargetsTake": "Turns it to stone; with talents, petrified targets take extra damage.",
+    "knockback": "Knockback",
+    "pushesItAwayBossesCanTBePushed": "Pushes it away. Bosses can’t be pushed.",
+    "label0Str": "+{0} STR",
+    "label0Agi": "+{0} AGI",
+    "label0Vit": "+{0} VIT",
+    "label0Int": "+{0} INT",
+    "label0Dex": "+{0} DEX",
+    "label0Luk": "+{0} LUK",
+    "label0DeCritico": "+{0}% critical",
+    "label0DeDano": "+{0}% damage",
+    "label0HpMaximo": "+{0} max HP",
+    "label0DeCeleridad": "+{0} Haste",
+    "label0HpS": "+{0} HP/s",
+    "label0DeFlee": "+{0}% Flee",
+    "label0DeDanoRecibido": "-{0}% damage taken",
+    "label0DeRapidezDeCasteo": "+{0} cast speed",
+    "label0DeHpMaximo": "+{0}% max HP",
+    "label0CuracionDeLaCarne": "+{0}% meat heal",
+    "label0DeArmadura": "+{0} armor",
+    "label0HpSAlMoverte": "+{0} HP/s while moving",
+    "label0DeVelocidadDeMovimiento": "+{0}% movement speed",
+    "thePlaza": "The plaza",
+    "pronteraIsYourBaseTalkToTheNpcsSpendStatsAndT": "Prontera is your base. Talk to the NPCs, spend stats and talents, equip your loot.",
+    "theExpedition": "The expedition",
+    "theExpeditionCaptainSendsYouToAStageEveryRunS": "The Expedition Captain sends you to a stage. Every run starts at run level 1 with only your basic attack.",
+    "survive": "Survive",
+    "youOnlyMoveYourBasicAttackAndSkillsFireOnThei": "You only move: your basic attack and skills fire on their own as soon as they are ready and have a target in range.",
+    "monstersDropExpGemsEveryRunLevelYouPickOneOf3": "Monsters drop EXP gems. Every run level you pick one of 3 cards: a new skill (up to {0} slots as a 1st job, {1} as a 2nd job) or an upgrade to one you own.",
+    "elitesDropChestsOpeningThemCostsZenyAndGrants": "Elites drop chests. Opening them costs zeny and grants run items (potions, elixirs, blessings, dishes and Artifacts).",
+    "bossesAndMvp": "Bosses and MVP",
+    "miniBossesArriveOnScheduleAndTheMvpAtTheEndBe": "Mini bosses arrive on schedule and the MVP at the end. Beating the MVP unlocks the next stage for that character.",
+    "whenTheRunEndsYouKeepCharacterExpBaseLvAndJob": "When the run ends you keep character EXP (Base Lv and Job Lv), gear and cards. That is what makes you stronger for the next attempt.",
+    "expToNextLevelLogScale": "EXP to next level (log scale)",
+    "emerald": "Emerald",
+    "ruby": "Ruby",
+    "citrine": "Citrine",
+    "topaz": "Topaz",
+    "aquamarine": "Aquamarine",
+    "anyPieceStrAgiVitIntDexOrLuk": "Any piece: STR, AGI, VIT, INT, DEX or LUK.",
+    "weaponAndShieldDamageOfOneSkillOfYourJobOrOfT": "Weapon and shield: damage of one skill of your job or of the basic attack (that one works for any job).",
+    "accessoryOneUtilityForASkillOfYourJobChosenAm": "Accessory: one utility for a skill of your job, chosen among the ones it uses (haste, area, reach or pierce).",
+    "headgearAllThreePartsCritHasteAreaOrCritDamag": "Headgear (all three parts): crit, haste, area or crit damage.",
+    "armourGarmentAndShoesMaxHpRegenerationOrDamag": "Armour, garment and shoes: max HP, regeneration or damage reduction.",
+    "expeditionCaptain": "Expedition Captain",
+    "pickAStageAndDifficultyAndHeadOutAMarksANewly": "Pick a stage and difficulty and head out. A “!” marks a newly unlocked stage.",
+    "oreMerchant": "Ore Merchant",
+    "buysYourGearAndCardsForKafraPointsAndSellsRef": "Buys your gear and cards for Kafra Points and sells refining ores.",
+    "weaponDealer": "Weapon Dealer",
+    "sellsTheStartingWeaponsFor60KafraPointsTheOne": "Sells the starting weapons for 60 Kafra Points: the ones your character can use, and they stay theirs.",
+    "hollgrehennTheBlacksmith": "Hollgrehenn the Blacksmith",
+    "refinesGearUpTo10WithOresCarefulFrom5ItCanBre": "Refines gear up to +10 with ores. Careful: from +5 it can break.",
+    "chroniclerOfDeeds": "Chronicler of Deeds",
+    "recordsAccountAchievementsAndWithTheirPointsS": "Records account achievements and, with their points, sells card-roll perks (Reroll, Banish, Focus…).",
+    "petKeeper": "Pet Keeper",
+    "sellsYourPetsAccessoriesAndEvolvesThem": "Sells your pets’ accessories and evolves them.",
+    "presetKafra": "Preset Kafra",
+    "saves3PresetsPerCharacterWithTheirStatsTalent": "Saves 3 presets per character with their stats, talents, gear with its cards, cosmetics, dye and pet, and puts them back on with one click.",
+    "stylist": "Stylist",
+    "changesHairstyleHairColourAndClothingDyeForFr": "Changes hairstyle, hair colour and clothing dye for free.",
+    "librarian": "Librarian",
+    "meThisWiki": "Me: this wiki.",
+    "festivalHost": "Festival Host",
+    "takesYouToTheLanternFestivalTheSeasonalStageI": "Takes you to the Lantern Festival, the seasonal stage: its monsters drop their gear and cards, and each boss also drops a gacha ball (cosmetics and boss cards). From her panel you can also open your balls and see your collection.",
+    "breaksJewelsIntoGemDustCraftsNewOnesAndSocket": "Breaks jewels into gem dust, crafts new ones and sockets them into tier 3 gear. More in the Jewels section.",
+    "towerGuardian": "Tower Guardian",
+    "theEndlessTowerGateEndlessWaves": "The Endless Tower gate: endless waves.",
+    "forFemaleCharactersWhipDancesThatEmpowerYouAn": "For female characters. Whip dances that empower you and confuse the horde. Shares skills and trees with the Bard.",
+    "forMaleCharactersSongsPlayedOnAnInstrumentTha": "For male characters. Songs played on an instrument that empower you and confuse the horde. Shares skills and trees with the Dancer.",
+    "rank": "Rank",
+    "label1stJobs": "1st jobs",
+    "label2ndJobs": "2nd jobs",
+    "hp": "HP",
+    "speed": "Speed",
+    "gearDropsFromMonstersEachOneSRoDropsAndBelong": "Gear drops from monsters (each one’s RO drops) and belongs to the account: all your characters share it. Dying never costs you what you already had. {0} Regular monsters and elites drop at most {1} pieces per run at the lowest difficulty and up to {2} with everything maxed; each boss drops at most one, on top of that.",
+    "duringTheRunWhatAMonsterDropsFallsOnTheGround": "During the run, what a monster drops falls on the ground: the piece, with the beam of its quality, or the card. It comes to you when you get close, from quite far away and without pausing the run, and tells you what it is. Even if you do not pick it up, it is already yours. If the run cannot be claimed when it ends (the game closes or the connection drops), its loot goes into your account when you come back in. In a group, everyone sees and picks up their own, and everything is shared out at the end.",
+    "numberOfEnemies": "Number of enemies",
+    "enemyDamage": "Enemy damage",
+    "enemyHealth": "Enemy health",
+    "enemySpeed": "Enemy speed",
+    "numberOfEvents": "Number of events",
+    "potion": "Potion",
+    "elixir": "Elixir",
+    "blessing": "Blessing",
+    "dish": "Dish",
+    "range": "Range",
+    "phracon": "Phracon",
+    "emveretarcon": "Emveretarcon",
+    "orideconWeaponsEluniumOthers": "Oridecon (weapons) · Elunium (others)",
+    "elitesEvery45S": "Elites every 45 s",
+    "biggerTougherMonstersTheyAlwaysDropAChestAndM": "Bigger, tougher monsters. They always drop a chest and meat.",
+    "hordesEvery2Min": "Hordes every 2 min",
+    "aRingOfMonstersSurroundsYouAndClosesInSlowlyB": "A ring of monsters surrounds you and closes in slowly: break out before it catches you.",
+    "bosses": "Bosses",
+    "miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop": "Mini bosses on schedule and the MVP at the end. They drop gear, cards and pet eggs.",
+    "magnet": "Magnet",
+    "pullsEveryGemAndChestOnTheMapVeryRareFromNorm": "Pulls every gem and chest on the map. Very rare from normal monsters; elites drop it 10% of the time.",
+    "droppedByMonstersAndOnlyUsedInsideTheRunToOpe": "Dropped by monsters and only used inside the run: to open chests.",
+    "moreHpOverTime": "More HP over time",
+    "normalMonstersDoubleTheirHpEveryFewMinutesYou": "Normal monsters double their HP every few minutes: your build has to grow at the same pace.",
+    "headUpperMiddleLower": "Head (upper, middle, lower)",
+    "weapon": "Weapon",
+    "shield": "Shield",
+    "garment": "Garment",
+    "footgear": "Footgear",
+    "accessories": "Accessories",
+    "headgear": "Headgear",
+    "accessory": "Accessory",
+    "other": "Other"
+  },
+  "skill": {
+    "bash": {
+      "description": "Powerful blow to the nearest enemy. Its damage cards give it a chance to stun."
+    },
+    "magnum": {
+      "description": "Fire explosion around you that knocks enemies back."
+    },
+    "swordDance": {
+      "description": "Sword dance: grows out from you and opens in three pulses of slashes, each one reaching further. Whatever is close to you takes all of them, but only the first deals full damage; the rest deal 80%."
+    },
+    "provoke": {
+      "description": "Provokes nearby enemies: they take +20% damage for 5 s."
+    },
+    "demoralizingShout": {
+      "description": "A shout that demoralizes nearby enemies: they deal 20% less damage for 6 s. It also deals a little damage to them."
+    },
+    "shieldBash": {
+      "description": "You project a shield of light at the nearest enemy: it hits everything it passes through. If you launch several, only the first one to reach each enemy deals full damage; the rest deal 25%. Requires a shield."
+    },
+    "endure": {
+      "description": "You weather the blows: -24% damage taken for 8 s."
+    },
+    "hpRecovery": {
+      "description": "You regenerate 1% of your max HP per second for 10 s. Only cast below 80% HP."
+    },
+    "soulStrike": {
+      "description": "Souls curve towards the enemy (effective vs ghosts). Each level adds one more soul."
+    },
+    "napalm": {
+      "description": "Ghostly blow on the nearest enemy and those around it. A moment later, a ghostly echo stuns those in the area for 0.8 s (except bosses)."
+    },
+    "fireWall": {
+      "description": "Raises a wall of fire between you and the enemies. Those inside move 25% slower."
+    },
+    "frostDiver": {
+      "description": "Trail of ice along the ground that freezes the enemy. Deals no damage: crowd control only."
+    },
+    "sight": {
+      "description": "Flames that spin around you for 10 s and burn whatever they touch. While they are lit, every 3 s they shoot out to medium range and come back, burning everything they cross."
+    },
+    "thunderstorm": {
+      "description": "Electric storm over a group of enemies."
+    },
+    "doubleStrafe": {
+      "description": "A very fast salvo of arrows that curve into the nearest enemy, alternating sides."
+    },
+    "arrowShower": {
+      "description": "A fan of arrows at the group: hits everyone in front of you and knocks them back. Fires 2 volleys. With levels and cards, up to 5 volleys; each one hits 10% less than the one before. Area lengthens it less and less."
+    },
+    "arrowRain": {
+      "description": "You fire a volley of arrows into the sky that soon rains down on the marked group."
+    },
+    "retreat": {
+      "description": "You leap back, away from the nearest enemy, and on landing fire a powerful arrow at it that pierces everything in line. You are immune to damage for 1.5 s."
+    },
+    "arcaneShot": {
+      "description": "An arcane shot at the center of the biggest group in range: on impact it releases a pulse that yanks nearby monsters (except bosses) toward it."
+    },
+    "fireArrow": {
+      "description": "A fire arrow lobbed at the nearest enemy: it bursts like a fireball that damages and burns everything in the impact, and splashes fire further out that burns the enemies around it."
+    },
+    "arrowRepel": {
+      "description": "Huge arrow that pierces everyone and pushes them far away. If you fire several, only the first one to reach each enemy deals full damage; the rest deal 50%."
+    },
+    "concentration": {
+      "description": "For 10 s: +12% AGI and DEX."
+    },
+    "heal": {
+      "description": "A pulse of light: heals you and damages enemies around you (effective vs undead and shadow). Healing beyond full HP is stored as Grace: your next Heal releases it as extra damage (up to +100%)."
+    },
+    "holyLight": {
+      "description": "A column of holy light on the bosses in sight or, if there are none, on the biggest group of enemies: a very strong hit that also reaches those around it (effective vs undead and shadow)."
+    },
+    "ruwach": {
+      "description": "Orbs of light that spin around you for 10 s like a shield: they damage and push away the enemies they touch, and keep spinning (effective vs undead and shadow). Scales with your ATK or your MATK, whichever is higher."
+    },
+    "decreaseAgi": {
+      "description": "A wave that slows enemies around you and deals a little holy damage. Holy Light and Ruwach deal +30% damage to slowed enemies."
+    },
+    "signumCrucis": {
+      "description": "You consecrate the ground around you with a holy circle for 6 s: every second it damages the enemies inside and marks them. Marked enemies take more damage from all your holy skills (effective vs undead and shadow)."
+    },
+    "aquaBenedicta": {
+      "description": "You pour holy water on the nearest group of enemies: the puddle lasts 6 s, damages enemies standing in it every second and heals you while you stay inside."
+    },
+    "blessing": {
+      "description": "You bless yourself for 12 s: more damage and faster casting."
+    },
+    "holySmite": {
+      "description": "A blessed mace blow to the nearest enemy: a brutal physical hit that stuns it briefly. It blesses your weapon for each enemy it hits: your next basic attacks deal +50% damage and release a holy wave that hits those around. Requires a mace, knuckles or a book."
+    },
+    "envenom": {
+      "description": "Quick stab that poisons (damage over time). With a bow, it fires a poison arrow."
+    },
+    "sandAttack": {
+      "description": "You throw a fan of sand: it damages every enemy in front of you and blinds them for 2.3 s (blinded enemies wander without attacking)."
+    },
+    "throwStone": {
+      "description": "Throws a stone at the nearest enemy: a solid hit that stuns it."
+    },
+    "hiding": {
+      "description": "Every so often you hide for 1.8 s: enemies can't touch you and you move faster. When you come out you deal 10% more damage for 4 s."
+    },
+    "poisonBomb": {
+      "description": "You throw a poison flask at a group of enemies: it bursts, damaging all of them and badly poisoning them for 4.5 s."
+    },
+    "shadowstep": {
+      "description": "You appear behind the strongest nearby enemy and stun it; for 2 s you have 15% more Flee and move 50% faster. After each jump you are immune to damage for 0.5 s."
+    },
+    "fanOfKnives": {
+      "description": "You throw two fans of knives in a row around you that hit every nearby enemy. With cards, up to 3 fans; each one hits 20% less than the one before."
+    },
+    "caltrops": {
+      "description": "You scatter a circle of caltrops between you and the enemies: those who step on it take damage and slow down."
+    },
+    "mammonite": {
+      "description": "Very powerful zeny strike on the nearest enemy."
+    },
+    "cartRevolution": {
+      "description": "You smash your cart into an enemy: it hits everyone around it and sends them flying."
+    },
+    "crazyUproar": {
+      "description": "War cry: your next 3 skills reach 1 more enemy."
+    },
+    "enlargeWeight": {
+      "description": "Below 20% HP you plant your cart: you heal 20% of your max HP, push back everyone around you and take -80% damage for 4 s, but move 25% slower."
+    },
+    "zenyRain": {
+      "description": "You make zeny rain over an area: 3 pulses: the first one to hit each enemy stuns it for 1.2 s, and all of them, for 10 s, make Mammonite hit those caught for +50%. Bosses aren't stunned: for that time they take 30% more damage from everything."
+    },
+    "cartRush": {
+      "description": "You charge with your cart where you are heading, immune to damage: you run over whoever you catch and push them aside to clear the way. When you stop, you stun enemies within 3 m for 1 s."
+    },
+    "vending": {
+      "description": "You plant a vending machine: the 40 nearest enemies go for it for 3.5 s, and every hit it takes makes it spit out a capsule that explodes on one of them. Bosses inside the circle, which don't go for it, get one thrown at them every 0.5 s. Then it bursts in a shower of zeny that damages everyone around it, full damage up to a third of the circle and then less the farther away (50% at the edge), dealing 4% more damage for every second it lasted."
+    },
+    "tornadoKick": {
+      "description": "Spinning kick that hits and knocks back around you."
+    },
+    "heelDrop": {
+      "description": "Heel strike on the nearest enemy that stuns it for 1.1 s."
+    },
+    "roundhouse": {
+      "description": "Circular kick that hits and throws those around you."
+    },
+    "counterKick": {
+      "description": "When hit you counterattack (every 3.6 s) with area damage."
+    },
+    "sprint": {
+      "description": "You break into a run: +35% speed for 5 s."
+    },
+    "shuriken": {
+      "description": "Piercing shurikens."
+    },
+    "kunai": {
+      "description": "Fan of very fast kunai."
+    },
+    "huuma": {
+      "description": "Giant shuriken that goes out and back, piercing everything."
+    },
+    "flamingPetals": {
+      "description": "Fire petals that fall on a group."
+    },
+    "lightningStrike": {
+      "description": "Electric discharge around you."
+    },
+    "tripleAction": {
+      "description": "Three shots in a fan."
+    },
+    "rapidShower": {
+      "description": "Burst of bullets at the nearest enemy."
+    },
+    "spreadAttack": {
+      "description": "Shotgun blast that hits everyone around you."
+    },
+    "desperado": {
+      "description": "You shoot in every direction around you."
+    },
+    "groundDrift": {
+      "description": "Grenade that explodes on a group."
+    },
+    "tracking": {
+      "description": "Precise shot at the strongest enemy in sight."
+    },
+    "brandishSpear": {
+      "description": "You sweep everything in front of you from your Peco: damages and pushes away enemies in the fan."
+    },
+    "chargeAttack": {
+      "description": "Your Peco charges the strongest enemy within 6 m: hits harder the farther away it was (up to double) and stuns it."
+    },
+    "pierce": {
+      "description": "Three thrusts in a row on the nearest enemy."
+    },
+    "spearBoomerang": {
+      "description": "You throw your spear: it pierces every enemy and returns to your hands."
+    },
+    "autoCounter": {
+      "description": "When an enemy hits you, you strike back very hard (and weaker at those around it)."
+    },
+    "bowlingBash": {
+      "description": "Two two-handed sword blows on the nearest enemy that send it flying: those behind it take 60% of the hit and are knocked away."
+    },
+    "spearQuicken": {
+      "description": "For 10 s: +25 Haste and +4% critical."
+    },
+    "shieldCharge": {
+      "description": "You charge with your shield at the nearest enemy: your Peco rushes forward and hits, pushes away and may stun everyone in the line. Requires a shield."
+    },
+    "holyCross": {
+      "description": "Two cross-shaped slashes of holy light on the nearest enemy (effective vs undead and shadow)."
+    },
+    "grandCross": {
+      "description": "Great cross of light around you: heavy holy damage (effective vs undead and shadow), but it costs 8% of your current HP."
+    },
+    "shieldBoomerang": {
+      "description": "You throw your shield: it hits everything it passes through and returns to your arm. Requires a shield."
+    },
+    "autoGuard": {
+      "description": "For 12 s your shield blocks 25% of the hits you take (they deal nothing). Requires a shield."
+    },
+    "meteorStorm": {
+      "description": "Meteors fall at random on a group of enemies: each one bursts in an area and may stun."
+    },
+    "firePillar": {
+      "description": "A pillar of fire erupts under a group of enemies and burns them four times in a row."
+    },
+    "frostNova": {
+      "description": "Ice burst around you: damages and freezes nearby enemies for 2 s."
+    },
+    "stormGust": {
+      "description": "Huge blizzard on a group: many ice hits that push back and may freeze."
+    },
+    "jupitelThunder": {
+      "description": "Lightning orb at the nearest enemy: heavy damage and knocks it far away. Pierces one enemy."
+    },
+    "lordOfVermilion": {
+      "description": "Endless lightning over a huge area: hits many times and may blind enemies."
+    },
+    "volcano": {
+      "description": "You raise a field of fire at your feet for 8 s: it burns enemies inside and, while you stand in it, you deal +10% damage."
+    },
+    "deluge": {
+      "description": "You flood the ground at your feet for 8 s: while inside you heal 2% of your HP per second, and enemies that step in get soaked (slower and take some damage)."
+    },
+    "earthSpike": {
+      "description": "Rock spikes erupt under the nearest enemy and launch it into the air. Each level adds a spike."
+    },
+    "heavensDrive": {
+      "description": "The earth bursts into spikes under a group of enemies: five pulses that push them away."
+    },
+    "hindsight": {
+      "description": "For 10 s, each basic attack has a 30% chance to cast a Fire Bolt, Cold Bolt or Lightning Bolt on its target (scales with MATK)."
+    },
+    "abracadabra": {
+      "description": "A random spell: meteor shower, ice burst, lightning on the horde, healing, gravity that pulls in and stuns enemies, or a stroke of luck (+30% damage for 6 s)."
+    },
+    "blitzBeat": {
+      "description": "Your falcon dives three times on a random enemy and also damages those around it."
+    },
+    "detecting": {
+      "description": "Your falcon marks the 3 strongest enemies in sight: they take 20% more damage for 6 s."
+    },
+    "claymoreTrap": {
+      "description": "You set 2 traps near the enemies: the first one stepped on bursts and damages everyone around. They last 12 s."
+    },
+    "sandman": {
+      "description": "You throw magic sand on a group of enemies: they fall asleep for 2.5 s (bosses, half as long)."
+    },
+    "beastStrafing": {
+      "description": "Two heavy arrows at the strongest enemy in range: +50% damage to bosses and elites."
+    },
+    "phantasmicArrow": {
+      "description": "Huge phantom arrow: pierces every enemy and knocks them far away."
+    },
+    "arrowVulcan": {
+      "description": "A burst of five very fast arrows at the nearest enemy."
+    },
+    "dissonance": {
+      "description": "You play (or dance) something awful: four pulses of dissonant notes damage nearby enemies."
+    },
+    "lullaby": {
+      "description": "A lullaby that puts nearby enemies to sleep for 2.5 s (bosses, half as long)."
+    },
+    "lokisVeil": {
+      "description": "You spread a 8 s veil at your feet: enemies inside are blinded and deal half damage."
+    },
+    "drumBattlefield": {
+      "description": "For 12 s: +12% damage and +1 armor."
+    },
+    "siegfried": {
+      "description": "For 10 s you take 15% less damage."
+    },
+    "sanctuary": {
+      "description": "You consecrate the ground at your feet for 8 s: while inside you heal 1.5% of your HP per second, and enemies that step in burn (effective vs undead and shadow)."
+    },
+    "safetyWall": {
+      "description": "A barrier of light surrounds you and absorbs the next 3 hits you take."
+    },
+    "benedictio": {
+      "description": "You bless the ground around you: damages nearby enemies (effective vs undead and shadow) and makes them take 15% more damage for 5 s."
+    },
+    "magnusExorcismus": {
+      "description": "Holy crosses strike an area six times: heavy damage to everything inside (effective vs undead and shadow)."
+    },
+    "impositio": {
+      "description": "For 15 s you deal 10% more damage."
+    },
+    "magnificat": {
+      "description": "For 12 s: +30 Haste."
+    },
+    "callSpirits": {
+      "description": "You summon spirit spheres that orbit you for 8 s and hit the enemies they touch."
+    },
+    "fingerOffensive": {
+      "description": "You fire three spirit spheres in a row at the nearest enemy."
+    },
+    "chainCombo": {
+      "description": "Four blows in quick succession on the nearest enemy."
+    },
+    "comboFinish": {
+      "description": "A devastating finishing blow on the nearest enemy: it bursts and damages everyone around."
+    },
+    "fury": {
+      "description": "You unleash your spirit: for 12 s, +10% critical and +10 Haste."
+    },
+    "asuraStrike": {
+      "description": "You focus all your ki into a single brutal punch at the strongest enemy in range."
+    },
+    "sonicBlow": {
+      "description": "Eight slashes in an instant on the nearest enemy."
+    },
+    "grimtooth": {
+      "description": "Shadow blades burst from the ground in a straight line in front of you: they damage the whole row of enemies."
+    },
+    "enchantPoison": {
+      "description": "For 12 s all your physical hits poison (5.5 damage per second for 3 s, grows with ATK)."
+    },
+    "venomDust": {
+      "description": "You scatter poisonous dust over a group of enemies: the cloud lasts 6 s and strongly poisons everyone who passes through it."
+    },
+    "cloaking": {
+      "description": "You turn invisible for 4 s: enemies can't touch you, you move 20% faster and deal 20% more damage."
+    },
+    "venomKnife": {
+      "description": "You throw a poisoned knife at the nearest enemy: it pierces one and strongly poisons."
+    },
+    "backStab": {
+      "description": "You appear behind the nearest enemy and stab it very hard."
+    },
+    "raid": {
+      "description": "Slashes all around you: they damage nearby enemies, blind them for 1.5 s and make them take 10% more damage for 4 s."
+    },
+    "divestWeapon": {
+      "description": "You disarm the 2 strongest enemies in range: they deal 35% less damage for 8 s."
+    },
+    "intimidate": {
+      "description": "You grab the nearest enemy and throw it far away: damage and a 1 s stun."
+    },
+    "stealCoin": {
+      "description": "A quick hit on the nearest enemy that steals zeny (3 or more depending on the monster)."
+    },
+    "graffiti": {
+      "description": "You paint the ground under a group of enemies for 7 s: those who step on it are slowed, take some damage and 10% more from everything."
+    },
+    "axeTornado": {
+      "description": "You spin with your weapon three times: each turn damages and pushes away the enemies around you."
+    },
+    "axeBoomerang": {
+      "description": "You throw a spinning axe that pierces every enemy and comes back."
+    },
+    "weaponPerfection": {
+      "description": "For 14 s you deal 12% more damage, and 20% more to bosses and elites."
+    },
+    "rushQuake": {
+      "description": "You strike the ground with all your might: the shockwave damages and may stun every enemy around."
+    },
+    "greed": {
+      "description": "You grab all the loot around you at once and your greed strikes nearby enemies (they give you some zeny)."
+    },
+    "oreDiscovery": {
+      "description": "A rain of ore falls on a group of enemies: six rocks that hit and push them away."
+    },
+    "acidTerror": {
+      "description": "You throw a flask of acid at the nearest enemy: heavy damage and it corrodes its armor (it takes 15% more damage for 5 s)."
+    },
+    "demonstration": {
+      "description": "You throw a fire bottle on a group: the ground burns for 6 s and burns those who step on it."
+    },
+    "callHomunculus": {
+      "description": "You call your homunculus for 18 s: it follows you and leaps at the nearest enemy once per second."
+    },
+    "summonFlora": {
+      "description": "You plant a Mandragora beside you for 14 s: it bites enemies that come close."
+    },
+    "potionPitcher": {
+      "description": "When you're hurt, you throw yourself a potion that heals 18% of your max HP."
+    },
+    "chemicalProtection": {
+      "description": "For 15 s you take 12% less damage and have +1 armor."
+    },
+    "warmthSun": {
+      "description": "The sun's warmth surrounds you for 8 s: it burns and pushes away enemies that come close."
+    },
+    "solarBurst": {
+      "description": "A fan of solar flame in front of you: heavy fire damage to every enemy it reaches."
+    },
+    "fullMoonKick": {
+      "description": "A spinning kick like a full moon: damages and pushes away every enemy around you."
+    },
+    "newMoonKick": {
+      "description": "You leap at the strongest enemy in range and land with a brutal kick; for a moment after landing you are immune to damage."
+    },
+    "fallingStar": {
+      "description": "Four stars fall on random enemies and burst around them."
+    },
+    "union": {
+      "description": "For 15 s: +20% damage, +20 Haste and +15% speed. Costs 10% of your current HP."
+    },
+    "esma": {
+      "description": "Spirit bolts on the nearest enemy. Each level adds one more bolt."
+    },
+    "estin": {
+      "description": "A gust of spirit wind on the nearest enemy: damages and pushes away those around it."
+    },
+    "estun": {
+      "description": "A spirit strike on the strongest enemy in sight: stuns it."
+    },
+    "kaizel": {
+      "description": "For 30 s, if a hit would kill you, you get back up with half your HP (once)."
+    },
+    "kaahi": {
+      "description": "For 15 s, each hit you take heals you for 2% of your max HP."
+    },
+    "kaupe": {
+      "description": "A spirit pulls you out of the next 3 hits you take (they deal nothing)."
+    },
+    "peco": {
+      "description": "Your mount: tramples enemies as you ride through them."
+    }
+  },
+  "skillType": {
+    "single": "Single target",
+    "multi": "Multi target",
+    "projectile": "Projectile",
+    "aoe": "Area",
+    "control": "Control",
+    "zone": "Zone",
+    "orbit": "Orbital",
+    "buff": "Buff"
+  },
+  "deity": {
+    "0": {
+      "0": "+15% damage",
+      "1": "+30% damage",
+      "2": "+45% damage",
+      "3": "+60% damage",
+      "4": "+75% damage",
+      "5": "+90% damage",
+      "6": "+105% damage",
+      "7": "+120% damage",
+      "8": "+135% damage",
+      "9": "+150% damage"
+    },
+    "1": {
+      "0": "+18% area",
+      "1": "+21% area",
+      "2": "+24% area",
+      "3": "+27% area",
+      "4": "+30% area",
+      "5": "+33% area",
+      "6": "+36% area",
+      "7": "+39% area",
+      "8": "+42% area",
+      "9": "+45% area"
+    },
+    "2": {
+      "0": "Targets bleed 22% of the hit over 3 s",
+      "1": "Targets bleed 24% of the hit over 3 s",
+      "2": "Targets bleed 26% of the hit over 3 s",
+      "3": "Targets bleed 28% of the hit over 3 s",
+      "4": "Targets bleed 30% of the hit over 3 s",
+      "5": "Targets bleed 32% of the hit over 3 s",
+      "6": "Targets bleed 34% of the hit over 3 s",
+      "7": "Targets bleed 36% of the hit over 3 s",
+      "8": "Targets bleed 38% of the hit over 3 s",
+      "9": "Targets bleed 40% of the hit over 3 s"
+    },
+    "3": {
+      "0": "+1 projectile",
+      "1": "+1 projectile",
+      "2": "+2 projectiles",
+      "3": "+2 projectiles",
+      "4": "+3 projectiles",
+      "5": "+3 projectiles",
+      "6": "+4 projectiles",
+      "7": "+4 projectiles",
+      "8": "+5 projectiles",
+      "9": "+5 projectiles"
+    },
+    "4": {
+      "0": "+10% pierce chance"
+    },
+    "5": {
+      "0": "Splash: 16% of the damage within 2 m",
+      "1": "Splash: 17% of the damage within 2 m",
+      "2": "Splash: 18% of the damage within 2 m",
+      "3": "Splash: 19% of the damage within 2 m",
+      "4": "Splash: 20% of the damage within 2 m",
+      "5": "Splash: 21% of the damage within 2 m",
+      "6": "Splash: 22% of the damage within 2 m",
+      "7": "Splash: 23% of the damage within 2 m",
+      "8": "Splash: 24% of the damage within 2 m",
+      "9": "Splash: 25% of the damage within 2 m"
+    },
+    "6": {
+      "0": "+12% area",
+      "1": "+14% area",
+      "2": "+16% area",
+      "3": "+18% area",
+      "4": "+20% area",
+      "5": "+22% area",
+      "6": "+24% area",
+      "7": "+26% area",
+      "8": "+28% area",
+      "9": "+30% area"
+    },
+    "7": {
+      "0": "Epiclesis: when the puddle dries up, a tree of light sprouts for 5 s (longer with the puddle's duration) that heals you a little while you are near it and every second fires rays at 3 enemies (more with extra targets) for 80% of a pulse's damage",
+      "1": "Epiclesis: when the puddle dries up, a tree of light sprouts for 5 s (longer with the puddle's duration) that heals you a little while you are near it and every second fires rays at 3 enemies (more with extra targets) for 88% of a pulse's damage",
+      "2": "Epiclesis: when the puddle dries up, a tree of light sprouts for 5 s (longer with the puddle's duration) that heals you a little while you are near it and every second fires rays at 3 enemies (more with extra targets) for 96% of a pulse's damage",
+      "3": "Epiclesis: when the puddle dries up, a tree of light sprouts for 5 s (longer with the puddle's duration) that heals you a little while you are near it and every second fires rays at 3 enemies (more with extra targets) for 104% of a pulse's damage",
+      "4": "Epiclesis: when the puddle dries up, a tree of light sprouts for 5 s (longer with the puddle's duration) that heals you a little while you are near it and every second fires rays at 3 enemies (more with extra targets) for 112% of a pulse's damage",
+      "5": "Epiclesis: when the puddle dries up, a tree of light sprouts for 5 s (longer with the puddle's duration) that heals you a little while you are near it and every second fires rays at 3 enemies (more with extra targets) for 120% of a pulse's damage",
+      "6": "Epiclesis: when the puddle dries up, a tree of light sprouts for 5 s (longer with the puddle's duration) that heals you a little while you are near it and every second fires rays at 3 enemies (more with extra targets) for 128% of a pulse's damage",
+      "7": "Epiclesis: when the puddle dries up, a tree of light sprouts for 5 s (longer with the puddle's duration) that heals you a little while you are near it and every second fires rays at 3 enemies (more with extra targets) for 136% of a pulse's damage",
+      "8": "Epiclesis: when the puddle dries up, a tree of light sprouts for 5 s (longer with the puddle's duration) that heals you a little while you are near it and every second fires rays at 3 enemies (more with extra targets) for 144% of a pulse's damage",
+      "9": "Epiclesis: when the puddle dries up, a tree of light sprouts for 5 s (longer with the puddle's duration) that heals you a little while you are near it and every second fires rays at 3 enemies (more with extra targets) for 152% of a pulse's damage"
+    },
+    "8": {
+      "0": "Arcane Mark: monsters pulled by the pulse are marked for 4 s and take 20% more damage from everything",
+      "1": "Arcane Mark: monsters pulled by the pulse are marked for 4 s and take 22% more damage from everything",
+      "2": "Arcane Mark: monsters pulled by the pulse are marked for 4 s and take 24% more damage from everything",
+      "3": "Arcane Mark: monsters pulled by the pulse are marked for 4 s and take 26% more damage from everything",
+      "4": "Arcane Mark: monsters pulled by the pulse are marked for 4 s and take 28% more damage from everything",
+      "5": "Arcane Mark: monsters pulled by the pulse are marked for 4 s and take 30% more damage from everything",
+      "6": "Arcane Mark: monsters pulled by the pulse are marked for 4 s and take 32% more damage from everything",
+      "7": "Arcane Mark: monsters pulled by the pulse are marked for 4 s and take 34% more damage from everything",
+      "8": "Arcane Mark: monsters pulled by the pulse are marked for 4 s and take 36% more damage from everything",
+      "9": "Arcane Mark: monsters pulled by the pulse are marked for 4 s and take 38% more damage from everything"
+    },
+    "9": {
+      "0": "Field of Arrows: when the rain ends, the arrows stay stuck in the ground for 4 s; anything crossing the area is slowed and takes 50% of a pulse's damage every 0.4 s",
+      "1": "Field of Arrows: when the rain ends, the arrows stay stuck in the ground for 4 s; anything crossing the area is slowed and takes 55% of a pulse's damage every 0.4 s",
+      "2": "Field of Arrows: when the rain ends, the arrows stay stuck in the ground for 4 s; anything crossing the area is slowed and takes 60% of a pulse's damage every 0.4 s",
+      "3": "Field of Arrows: when the rain ends, the arrows stay stuck in the ground for 4 s; anything crossing the area is slowed and takes 65% of a pulse's damage every 0.4 s",
+      "4": "Field of Arrows: when the rain ends, the arrows stay stuck in the ground for 4 s; anything crossing the area is slowed and takes 70% of a pulse's damage every 0.4 s",
+      "5": "Field of Arrows: when the rain ends, the arrows stay stuck in the ground for 4 s; anything crossing the area is slowed and takes 75% of a pulse's damage every 0.4 s",
+      "6": "Field of Arrows: when the rain ends, the arrows stay stuck in the ground for 4 s; anything crossing the area is slowed and takes 80% of a pulse's damage every 0.4 s",
+      "7": "Field of Arrows: when the rain ends, the arrows stay stuck in the ground for 4 s; anything crossing the area is slowed and takes 85% of a pulse's damage every 0.4 s",
+      "8": "Field of Arrows: when the rain ends, the arrows stay stuck in the ground for 4 s; anything crossing the area is slowed and takes 90% of a pulse's damage every 0.4 s",
+      "9": "Field of Arrows: when the rain ends, the arrows stay stuck in the ground for 4 s; anything crossing the area is slowed and takes 95% of a pulse's damage every 0.4 s"
+    },
+    "10": {
+      "0": "Vortex: the shot no longer pushes: it drags nearby monsters along (except bosses) for 10 m and then bursts into a whirlwind that deals 150% of its damage to everything around (8 enemies at most)",
+      "1": "Vortex: the shot no longer pushes: it drags nearby monsters along (except bosses) for 10 m and then bursts into a whirlwind that deals 160% of its damage to everything around (8 enemies at most)",
+      "2": "Vortex: the shot no longer pushes: it drags nearby monsters along (except bosses) for 10 m and then bursts into a whirlwind that deals 170% of its damage to everything around (8 enemies at most)",
+      "3": "Vortex: the shot no longer pushes: it drags nearby monsters along (except bosses) for 10 m and then bursts into a whirlwind that deals 180% of its damage to everything around (8 enemies at most)",
+      "4": "Vortex: the shot no longer pushes: it drags nearby monsters along (except bosses) for 10 m and then bursts into a whirlwind that deals 190% of its damage to everything around (8 enemies at most)",
+      "5": "Vortex: the shot no longer pushes: it drags nearby monsters along (except bosses) for 10 m and then bursts into a whirlwind that deals 200% of its damage to everything around (8 enemies at most)",
+      "6": "Vortex: the shot no longer pushes: it drags nearby monsters along (except bosses) for 10 m and then bursts into a whirlwind that deals 210% of its damage to everything around (8 enemies at most)",
+      "7": "Vortex: the shot no longer pushes: it drags nearby monsters along (except bosses) for 10 m and then bursts into a whirlwind that deals 220% of its damage to everything around (8 enemies at most)",
+      "8": "Vortex: the shot no longer pushes: it drags nearby monsters along (except bosses) for 10 m and then bursts into a whirlwind that deals 230% of its damage to everything around (8 enemies at most)",
+      "9": "Vortex: the shot no longer pushes: it drags nearby monsters along (except bosses) for 10 m and then bursts into a whirlwind that deals 240% of its damage to everything around (8 enemies at most)"
+    },
+    "11": {
+      "0": "Gale: each volley releases a wind echo that reaches 15% farther, deals 20% of the damage of that volley and slows for 1.5 s",
+      "1": "Gale: each volley releases a wind echo that reaches 15% farther, deals 22% of the damage of that volley and slows for 1.5 s",
+      "2": "Gale: each volley releases a wind echo that reaches 15% farther, deals 24% of the damage of that volley and slows for 1.5 s",
+      "3": "Gale: each volley releases a wind echo that reaches 15% farther, deals 26% of the damage of that volley and slows for 1.5 s",
+      "4": "Gale: each volley releases a wind echo that reaches 15% farther, deals 28% of the damage of that volley and slows for 1.5 s",
+      "5": "Gale: each volley releases a wind echo that reaches 15% farther, deals 30% of the damage of that volley and slows for 1.5 s",
+      "6": "Gale: each volley releases a wind echo that reaches 15% farther, deals 32% of the damage of that volley and slows for 1.5 s",
+      "7": "Gale: each volley releases a wind echo that reaches 15% farther, deals 34% of the damage of that volley and slows for 1.5 s",
+      "8": "Gale: each volley releases a wind echo that reaches 15% farther, deals 36% of the damage of that volley and slows for 1.5 s",
+      "9": "Gale: each volley releases a wind echo that reaches 15% farther, deals 38% of the damage of that volley and slows for 1.5 s"
+    },
+    "12": {
+      "0": "+20% damage",
+      "1": "+40% damage",
+      "2": "+60% damage",
+      "3": "+80% damage",
+      "4": "+100% damage",
+      "5": "+120% damage",
+      "6": "+140% damage",
+      "7": "+160% damage",
+      "8": "+180% damage",
+      "9": "+200% damage"
+    },
+    "13": {
+      "0": "Splash: 21% of the damage within 3 m",
+      "1": "Splash: 22% of the damage within 3 m",
+      "2": "Splash: 23% of the damage within 3 m",
+      "3": "Splash: 24% of the damage within 3 m",
+      "4": "Splash: 25% of the damage within 3 m",
+      "5": "Splash: 26% of the damage within 3 m",
+      "6": "Splash: 27% of the damage within 3 m",
+      "7": "Splash: 28% of the damage within 3 m",
+      "8": "Splash: 29% of the damage within 3 m",
+      "9": "Splash: 30% of the damage within 3 m"
+    },
+    "14": {
+      "0": "+12 Haste",
+      "1": "+24 Haste",
+      "2": "+36 Haste",
+      "3": "+48 Haste",
+      "4": "+60 Haste",
+      "5": "+72 Haste",
+      "6": "+84 Haste",
+      "7": "+96 Haste",
+      "8": "+108 Haste",
+      "9": "+120 Haste"
+    },
+    "15": {
+      "0": "+50% duration",
+      "1": "+75% duration",
+      "2": "+100% duration",
+      "3": "+125% duration",
+      "4": "+150% duration",
+      "5": "+175% duration",
+      "6": "+200% duration",
+      "7": "+225% duration",
+      "8": "+250% duration",
+      "9": "+275% duration"
+    },
+    "16": {
+      "0": "+1 target",
+      "1": "+1 target",
+      "2": "+1 target",
+      "3": "+2 targets",
+      "4": "+2 targets",
+      "5": "+2 targets",
+      "6": "+3 targets",
+      "7": "+3 targets",
+      "8": "+3 targets",
+      "9": "+4 targets"
+    },
+    "17": {
+      "0": "Strike Guard: each enemy Bash hits gives you 0.5 s of 10% less damage taken (hits from the same Bash add up)"
+    },
+    "18": {
+      "0": "Targets take 17% more damage for 4 s",
+      "1": "Targets take 19% more damage for 4 s",
+      "2": "Targets take 21% more damage for 4 s",
+      "3": "Targets take 23% more damage for 4 s",
+      "4": "Targets take 25% more damage for 4 s",
+      "5": "Targets take 27% more damage for 4 s",
+      "6": "Targets take 29% more damage for 4 s",
+      "7": "Targets take 31% more damage for 4 s",
+      "8": "Targets take 33% more damage for 4 s",
+      "9": "Targets take 35% more damage for 4 s"
+    },
+    "19": {
+      "0": "Clementia: while Blessing lasts, you slowly regenerate health"
+    },
+    "20": {
+      "0": "+1 charge",
+      "1": "+1 charge",
+      "2": "+2 charges",
+      "3": "+2 charges",
+      "4": "+3 charges",
+      "5": "+3 charges",
+      "6": "+4 charges",
+      "7": "+4 charges",
+      "8": "+5 charges",
+      "9": "+5 charges"
+    },
+    "21": {
+      "0": "+10% orbit speed",
+      "1": "+20% orbit speed",
+      "2": "+30% orbit speed",
+      "3": "+40% orbit speed",
+      "4": "+50% orbit speed",
+      "5": "+60% orbit speed",
+      "6": "+70% orbit speed",
+      "7": "+80% orbit speed",
+      "8": "+90% orbit speed",
+      "9": "+100% orbit speed"
+    },
+    "22": {
+      "0": "+1 orb",
+      "1": "+1 orb",
+      "2": "+2 orbs",
+      "3": "+2 orbs",
+      "4": "+3 orbs",
+      "5": "+3 orbs",
+      "6": "+4 orbs",
+      "7": "+4 orbs",
+      "8": "+5 orbs",
+      "9": "+5 orbs"
+    },
+    "23": {
+      "0": "+25% duration",
+      "1": "+30% duration",
+      "2": "+35% duration",
+      "3": "+40% duration",
+      "4": "+45% duration",
+      "5": "+50% duration",
+      "6": "+55% duration",
+      "7": "+60% duration",
+      "8": "+65% duration",
+      "9": "+70% duration"
+    },
+    "24": {
+      "0": "+50% area",
+      "1": "+52% area",
+      "2": "+54% area",
+      "3": "+56% area",
+      "4": "+58% area",
+      "5": "+60% area",
+      "6": "+62% area",
+      "7": "+64% area",
+      "8": "+66% area",
+      "9": "+68% area"
+    },
+    "25": {
+      "0": "Unhealed Wound: each caltrop hit opens a wound that bleeds 22% of the hit every 3 s until the monster dies (up to 6 wounds)",
+      "1": "Unhealed Wound: each caltrop hit opens a wound that bleeds 24% of the hit every 3 s until the monster dies (up to 8 wounds)",
+      "2": "Unhealed Wound: each caltrop hit opens a wound that bleeds 26% of the hit every 3 s until the monster dies (up to 10 wounds)",
+      "3": "Unhealed Wound: each caltrop hit opens a wound that bleeds 28% of the hit every 3 s until the monster dies (up to 12 wounds)",
+      "4": "Unhealed Wound: each caltrop hit opens a wound that bleeds 30% of the hit every 3 s until the monster dies (up to 14 wounds)",
+      "5": "Unhealed Wound: each caltrop hit opens a wound that bleeds 32% of the hit every 3 s until the monster dies (up to 16 wounds)",
+      "6": "Unhealed Wound: each caltrop hit opens a wound that bleeds 34% of the hit every 3 s until the monster dies (up to 18 wounds)",
+      "7": "Unhealed Wound: each caltrop hit opens a wound that bleeds 36% of the hit every 3 s until the monster dies (up to 20 wounds)",
+      "8": "Unhealed Wound: each caltrop hit opens a wound that bleeds 38% of the hit every 3 s until the monster dies (up to 22 wounds)",
+      "9": "Unhealed Wound: each caltrop hit opens a wound that bleeds 40% of the hit every 3 s until the monster dies (up to 24 wounds)"
+    },
+    "26": {
+      "0": "Bouncing Cart: on landing, the cart bounces to 2 more enemies, seeking the farthest ones it hasn’t hit yet; the first bounce deals 60% of its damage and the second 30% (50% less to those it has already hit)"
+    },
+    "27": {
+      "0": "+20% melee reach"
+    },
+    "28": {
+      "0": "Stampede: when it stops, the cart crashes and releases a shockwave with 60% of its damage; it leaves a dust trail for 3 s that slows anyone on it by 50%"
+    },
+    "29": {
+      "0": "+1 target",
+      "1": "+1 target",
+      "2": "+2 targets",
+      "3": "+2 targets",
+      "4": "+3 targets",
+      "5": "+3 targets",
+      "6": "+4 targets",
+      "7": "+4 targets",
+      "8": "+5 targets",
+      "9": "+5 targets"
+    },
+    "30": {
+      "0": "11% chance to freeze for 1.5 s",
+      "1": "12% chance to freeze for 1.5 s",
+      "2": "13% chance to freeze for 1.5 s",
+      "3": "14% chance to freeze for 1.5 s",
+      "4": "15% chance to freeze for 1.5 s",
+      "5": "16% chance to freeze for 1.5 s",
+      "6": "17% chance to freeze for 1.5 s",
+      "7": "18% chance to freeze for 1.5 s",
+      "8": "19% chance to freeze for 1.5 s",
+      "9": "20% chance to freeze for 1.5 s"
+    },
+    "31": {
+      "0": "+5% critical chance while Improve Concentration lasts"
+    },
+    "32": {
+      "0": "True Sight: while Improve Concentration lasts, your shots get 10% more pierce chance and your crits deal 50% more damage",
+      "1": "True Sight: while Improve Concentration lasts, your shots get 10% more pierce chance and your crits deal 55% more damage",
+      "2": "True Sight: while Improve Concentration lasts, your shots get 10% more pierce chance and your crits deal 60% more damage",
+      "3": "True Sight: while Improve Concentration lasts, your shots get 10% more pierce chance and your crits deal 65% more damage",
+      "4": "True Sight: while Improve Concentration lasts, your shots get 10% more pierce chance and your crits deal 70% more damage",
+      "5": "True Sight: while Improve Concentration lasts, your shots get 10% more pierce chance and your crits deal 75% more damage",
+      "6": "True Sight: while Improve Concentration lasts, your shots get 10% more pierce chance and your crits deal 80% more damage",
+      "7": "True Sight: while Improve Concentration lasts, your shots get 10% more pierce chance and your crits deal 85% more damage",
+      "8": "True Sight: while Improve Concentration lasts, your shots get 10% more pierce chance and your crits deal 90% more damage",
+      "9": "True Sight: while Improve Concentration lasts, your shots get 10% more pierce chance and your crits deal 95% more damage"
+    },
+    "33": {
+      "0": "Market Cry: one more charge, and skills that spend a charge deal 15% more damage",
+      "1": "Market Cry: one more charge, and skills that spend a charge deal 18% more damage",
+      "2": "Market Cry: one more charge, and skills that spend a charge deal 21% more damage",
+      "3": "Market Cry: one more charge, and skills that spend a charge deal 24% more damage",
+      "4": "Market Cry: one more charge, and skills that spend a charge deal 27% more damage",
+      "5": "Market Cry: one more charge, and skills that spend a charge deal 30% more damage",
+      "6": "Market Cry: one more charge, and skills that spend a charge deal 33% more damage",
+      "7": "Market Cry: one more charge, and skills that spend a charge deal 36% more damage",
+      "8": "Market Cry: one more charge, and skills that spend a charge deal 39% more damage",
+      "9": "Market Cry: one more charge, and skills that spend a charge deal 42% more damage"
+    },
+    "34": {
+      "0": "+10 Haste",
+      "1": "+20 Haste",
+      "2": "+30 Haste",
+      "3": "+40 Haste",
+      "4": "+50 Haste",
+      "5": "+60 Haste",
+      "6": "+70 Haste",
+      "7": "+80 Haste",
+      "8": "+90 Haste",
+      "9": "+100 Haste"
+    },
+    "35": {
+      "0": "Silentium: while slowed, enemies deal 15% less damage and take 15% more",
+      "1": "Silentium: while slowed, enemies deal 17% less damage and take 17% more",
+      "2": "Silentium: while slowed, enemies deal 19% less damage and take 19% more",
+      "3": "Silentium: while slowed, enemies deal 21% less damage and take 21% more",
+      "4": "Silentium: while slowed, enemies deal 23% less damage and take 23% more",
+      "5": "Silentium: while slowed, enemies deal 25% less damage and take 25% more",
+      "6": "Silentium: while slowed, enemies deal 27% less damage and take 27% more",
+      "7": "Silentium: while slowed, enemies deal 29% less damage and take 29% more",
+      "8": "Silentium: while slowed, enemies deal 31% less damage and take 31% more",
+      "9": "Silentium: while slowed, enemies deal 33% less damage and take 33% more"
+    },
+    "36": {
+      "0": "Targets burn for 28% of the hit over 3 s",
+      "1": "Targets burn for 31% of the hit over 3 s",
+      "2": "Targets burn for 34% of the hit over 3 s",
+      "3": "Targets burn for 37% of the hit over 3 s",
+      "4": "Targets burn for 40% of the hit over 3 s",
+      "5": "Targets burn for 43% of the hit over 3 s",
+      "6": "Targets burn for 46% of the hit over 3 s",
+      "7": "Targets burn for 49% of the hit over 3 s",
+      "8": "Targets burn for 52% of the hit over 3 s",
+      "9": "Targets burn for 55% of the hit over 3 s"
+    },
+    "37": {
+      "0": "+15% area",
+      "1": "+18% area",
+      "2": "+21% area",
+      "3": "+24% area",
+      "4": "+27% area",
+      "5": "+30% area",
+      "6": "+33% area",
+      "7": "+36% area",
+      "8": "+39% area",
+      "9": "+42% area"
+    },
+    "38": {
+      "0": "Morale theft: each demoralized enemy gives you +2% damage for 6 s (up to +20%)",
+      "1": "Morale theft: each demoralized enemy gives you +2% damage for 6 s (up to +22%)",
+      "2": "Morale theft: each demoralized enemy gives you +2% damage for 6 s (up to +24%)",
+      "3": "Morale theft: each demoralized enemy gives you +2% damage for 6 s (up to +26%)",
+      "4": "Morale theft: each demoralized enemy gives you +2% damage for 6 s (up to +28%)",
+      "5": "Morale theft: each demoralized enemy gives you +2% damage for 6 s (up to +30%)",
+      "6": "Morale theft: each demoralized enemy gives you +2% damage for 6 s (up to +32%)",
+      "7": "Morale theft: each demoralized enemy gives you +2% damage for 6 s (up to +34%)",
+      "8": "Morale theft: each demoralized enemy gives you +2% damage for 6 s (up to +36%)",
+      "9": "Morale theft: each demoralized enemy gives you +2% damage for 6 s (up to +38%)"
+    },
+    "39": {
+      "0": "+25% area",
+      "1": "+30% area",
+      "2": "+35% area",
+      "3": "+40% area",
+      "4": "+45% area",
+      "5": "+50% area",
+      "6": "+55% area",
+      "7": "+60% area",
+      "8": "+65% area",
+      "9": "+70% area"
+    },
+    "40": {
+      "0": "Sharp Shooting: the last arrow of each salvo flies straight, deals 60% of an arrow's damage with 25% extra critical chance, and pierces everything in line up to 6 m behind the target (against bosses, without the critical chance)"
+    },
+    "41": {
+      "0": "Bastion: while Endure lasts, a dome absorbs damage equal to 20% of your max HP; when it breaks or ends it bursts, returns twice what it absorbed to nearby enemies and casts a free Demoralizing Shout and Provoke",
+      "1": "Bastion: while Endure lasts, a dome absorbs damage equal to 25% of your max HP; when it breaks or ends it bursts, returns twice what it absorbed to nearby enemies and casts a free Demoralizing Shout and Provoke",
+      "2": "Bastion: while Endure lasts, a dome absorbs damage equal to 30% of your max HP; when it breaks or ends it bursts, returns twice what it absorbed to nearby enemies and casts a free Demoralizing Shout and Provoke",
+      "3": "Bastion: while Endure lasts, a dome absorbs damage equal to 35% of your max HP; when it breaks or ends it bursts, returns twice what it absorbed to nearby enemies and casts a free Demoralizing Shout and Provoke",
+      "4": "Bastion: while Endure lasts, a dome absorbs damage equal to 40% of your max HP; when it breaks or ends it bursts, returns twice what it absorbed to nearby enemies and casts a free Demoralizing Shout and Provoke",
+      "5": "Bastion: while Endure lasts, a dome absorbs damage equal to 45% of your max HP; when it breaks or ends it bursts, returns twice what it absorbed to nearby enemies and casts a free Demoralizing Shout and Provoke",
+      "6": "Bastion: while Endure lasts, a dome absorbs damage equal to 50% of your max HP; when it breaks or ends it bursts, returns twice what it absorbed to nearby enemies and casts a free Demoralizing Shout and Provoke",
+      "7": "Bastion: while Endure lasts, a dome absorbs damage equal to 55% of your max HP; when it breaks or ends it bursts, returns twice what it absorbed to nearby enemies and casts a free Demoralizing Shout and Provoke",
+      "8": "Bastion: while Endure lasts, a dome absorbs damage equal to 60% of your max HP; when it breaks or ends it bursts, returns twice what it absorbed to nearby enemies and casts a free Demoralizing Shout and Provoke",
+      "9": "Bastion: while Endure lasts, a dome absorbs damage equal to 65% of your max HP; when it breaks or ends it bursts, returns twice what it absorbed to nearby enemies and casts a free Demoralizing Shout and Provoke"
+    },
+    "42": {
+      "0": "+25% duration"
+    },
+    "43": {
+      "0": "Armored Cart: when it triggers it heals you for 15% of your max HP and, while it lasts, whoever hits you is knocked away",
+      "1": "Armored Cart: when it triggers it heals you for 17% of your max HP and, while it lasts, whoever hits you is knocked away",
+      "2": "Armored Cart: when it triggers it heals you for 19% of your max HP and, while it lasts, whoever hits you is knocked away",
+      "3": "Armored Cart: when it triggers it heals you for 21% of your max HP and, while it lasts, whoever hits you is knocked away",
+      "4": "Armored Cart: when it triggers it heals you for 23% of your max HP and, while it lasts, whoever hits you is knocked away",
+      "5": "Armored Cart: when it triggers it heals you for 25% of your max HP and, while it lasts, whoever hits you is knocked away",
+      "6": "Armored Cart: when it triggers it heals you for 27% of your max HP and, while it lasts, whoever hits you is knocked away",
+      "7": "Armored Cart: when it triggers it heals you for 29% of your max HP and, while it lasts, whoever hits you is knocked away",
+      "8": "Armored Cart: when it triggers it heals you for 31% of your max HP and, while it lasts, whoever hits you is knocked away",
+      "9": "Armored Cart: when it triggers it heals you for 33% of your max HP and, while it lasts, whoever hits you is knocked away"
+    },
+    "44": {
+      "0": "Virulent Toxin: each Envenom stab on an enemy that already has its poison makes it 20% stronger, up to 3 times",
+      "1": "Virulent Toxin: each Envenom stab on an enemy that already has its poison makes it 25% stronger, up to 3 times",
+      "2": "Virulent Toxin: each Envenom stab on an enemy that already has its poison makes it 30% stronger, up to 3 times",
+      "3": "Virulent Toxin: each Envenom stab on an enemy that already has its poison makes it 35% stronger, up to 3 times",
+      "4": "Virulent Toxin: each Envenom stab on an enemy that already has its poison makes it 40% stronger, up to 3 times",
+      "5": "Virulent Toxin: each Envenom stab on an enemy that already has its poison makes it 45% stronger, up to 3 times",
+      "6": "Virulent Toxin: each Envenom stab on an enemy that already has its poison makes it 50% stronger, up to 3 times",
+      "7": "Virulent Toxin: each Envenom stab on an enemy that already has its poison makes it 55% stronger, up to 3 times",
+      "8": "Virulent Toxin: each Envenom stab on an enemy that already has its poison makes it 60% stronger, up to 3 times",
+      "9": "Virulent Toxin: each Envenom stab on an enemy that already has its poison makes it 65% stronger, up to 3 times"
+    },
+    "45": {
+      "0": "11% chance to stun for 1 s",
+      "1": "12% chance to stun for 1 s",
+      "2": "13% chance to stun for 1 s",
+      "3": "14% chance to stun for 1 s",
+      "4": "15% chance to stun for 1 s",
+      "5": "16% chance to stun for 1 s",
+      "6": "17% chance to stun for 1 s",
+      "7": "18% chance to stun for 1 s",
+      "8": "19% chance to stun for 1 s",
+      "9": "20% chance to stun for 1 s"
+    },
+    "46": {
+      "0": "+1 pulse",
+      "1": "+1 pulse",
+      "2": "+2 pulses",
+      "3": "+2 pulses",
+      "4": "+3 pulses",
+      "5": "+3 pulses",
+      "6": "+4 pulses",
+      "7": "+4 pulses",
+      "8": "+5 pulses",
+      "9": "+5 pulses"
+    },
+    "47": {
+      "0": "Greater Fan: the fans are 35% bigger at base and the first one hits 130% harder; the others, which hit less than the one before, rise with it"
+    },
+    "48": {
+      "0": "Contagion: a monster killed by Fire Arrow (hit or burn) bursts into flames within 1 m for 15% of its max HP and ignites everything it reaches; those killed by the burst do not burst again",
+      "1": "Contagion: a monster killed by Fire Arrow (hit or burn) bursts into flames within 1 m for 20% of its max HP and ignites everything it reaches; those killed by the burst do not burst again",
+      "2": "Contagion: a monster killed by Fire Arrow (hit or burn) bursts into flames within 1 m for 25% of its max HP and ignites everything it reaches; those killed by the burst do not burst again",
+      "3": "Contagion: a monster killed by Fire Arrow (hit or burn) bursts into flames within 1 m for 30% of its max HP and ignites everything it reaches; those killed by the burst do not burst again",
+      "4": "Contagion: a monster killed by Fire Arrow (hit or burn) bursts into flames within 1 m for 35% of its max HP and ignites everything it reaches; those killed by the burst do not burst again",
+      "5": "Contagion: a monster killed by Fire Arrow (hit or burn) bursts into flames within 1 m for 40% of its max HP and ignites everything it reaches; those killed by the burst do not burst again",
+      "6": "Contagion: a monster killed by Fire Arrow (hit or burn) bursts into flames within 1 m for 45% of its max HP and ignites everything it reaches; those killed by the burst do not burst again",
+      "7": "Contagion: a monster killed by Fire Arrow (hit or burn) bursts into flames within 1 m for 50% of its max HP and ignites everything it reaches; those killed by the burst do not burst again",
+      "8": "Contagion: a monster killed by Fire Arrow (hit or burn) bursts into flames within 1 m for 55% of its max HP and ignites everything it reaches; those killed by the burst do not burst again",
+      "9": "Contagion: a monster killed by Fire Arrow (hit or burn) bursts into flames within 1 m for 60% of its max HP and ignites everything it reaches; those killed by the burst do not burst again"
+    },
+    "49": {
+      "0": "Coluceo: the Heal pulse repeats 2 more times, once per second, with 30% of its healing and 50% of its damage",
+      "1": "Coluceo: the Heal pulse repeats 2 more times, once per second, with 30% of its healing and 55% of its damage",
+      "2": "Coluceo: the Heal pulse repeats 2 more times, once per second, with 30% of its healing and 60% of its damage",
+      "3": "Coluceo: the Heal pulse repeats 2 more times, once per second, with 30% of its healing and 65% of its damage",
+      "4": "Coluceo: the Heal pulse repeats 2 more times, once per second, with 30% of its healing and 70% of its damage",
+      "5": "Coluceo: the Heal pulse repeats 2 more times, once per second, with 30% of its healing and 75% of its damage",
+      "6": "Coluceo: the Heal pulse repeats 2 more times, once per second, with 30% of its healing and 80% of its damage",
+      "7": "Coluceo: the Heal pulse repeats 2 more times, once per second, with 30% of its healing and 85% of its damage",
+      "8": "Coluceo: the Heal pulse repeats 2 more times, once per second, with 30% of its healing and 90% of its damage",
+      "9": "Coluceo: the Heal pulse repeats 2 more times, once per second, with 30% of its healing and 95% of its damage"
+    },
+    "50": {
+      "0": "+50% duration of the damage on exit",
+      "1": "+75% duration of the damage on exit",
+      "2": "+100% duration of the damage on exit",
+      "3": "+125% duration of the damage on exit",
+      "4": "+150% duration of the damage on exit",
+      "5": "+175% duration of the damage on exit",
+      "6": "+200% duration of the damage on exit",
+      "7": "+225% duration of the damage on exit",
+      "8": "+250% duration of the damage on exit",
+      "9": "+275% duration of the damage on exit"
+    },
+    "51": {
+      "0": "Smoke Bomb: when you hide you release a cloud of smoke that blinds nearby enemies for 2 s and pushes them away"
+    },
+    "52": {
+      "0": "Judex: the column stays on the ground for 2 s and every 0.5 s hits everyone in its area for 25% of the strike (Divine Judgment columns too)",
+      "1": "Judex: the column stays on the ground for 2 s and every 0.5 s hits everyone in its area for 28% of the strike (Divine Judgment columns too)",
+      "2": "Judex: the column stays on the ground for 2 s and every 0.5 s hits everyone in its area for 31% of the strike (Divine Judgment columns too)",
+      "3": "Judex: the column stays on the ground for 2 s and every 0.5 s hits everyone in its area for 34% of the strike (Divine Judgment columns too)",
+      "4": "Judex: the column stays on the ground for 2 s and every 0.5 s hits everyone in its area for 37% of the strike (Divine Judgment columns too)",
+      "5": "Judex: the column stays on the ground for 2 s and every 0.5 s hits everyone in its area for 40% of the strike (Divine Judgment columns too)",
+      "6": "Judex: the column stays on the ground for 2 s and every 0.5 s hits everyone in its area for 43% of the strike (Divine Judgment columns too)",
+      "7": "Judex: the column stays on the ground for 2 s and every 0.5 s hits everyone in its area for 46% of the strike (Divine Judgment columns too)",
+      "8": "Judex: the column stays on the ground for 2 s and every 0.5 s hits everyone in its area for 49% of the strike (Divine Judgment columns too)",
+      "9": "Judex: the column stays on the ground for 2 s and every 0.5 s hits everyone in its area for 52% of the strike (Divine Judgment columns too)"
+    },
+    "53": {
+      "0": "Duple Light: 2 more blessed hits, and each one also calls down a holy light on the target for 60% of the hit",
+      "1": "Duple Light: 2 more blessed hits, and each one also calls down a holy light on the target for 65% of the hit",
+      "2": "Duple Light: 2 more blessed hits, and each one also calls down a holy light on the target for 70% of the hit",
+      "3": "Duple Light: 2 more blessed hits, and each one also calls down a holy light on the target for 75% of the hit",
+      "4": "Duple Light: 2 more blessed hits, and each one also calls down a holy light on the target for 80% of the hit",
+      "5": "Duple Light: 2 more blessed hits, and each one also calls down a holy light on the target for 85% of the hit",
+      "6": "Duple Light: 2 more blessed hits, and each one also calls down a holy light on the target for 90% of the hit",
+      "7": "Duple Light: 2 more blessed hits, and each one also calls down a holy light on the target for 95% of the hit",
+      "8": "Duple Light: 2 more blessed hits, and each one also calls down a holy light on the target for 100% of the hit",
+      "9": "Duple Light: 2 more blessed hits, and each one also calls down a holy light on the target for 105% of the hit"
+    },
+    "54": {
+      "0": "Root of Yggdrasil: plants a circle of life where you cast it; inside you heal twice as much and take 15% less damage"
+    },
+    "55": {
+      "0": "Burning Weapon: for 5 s after each Magnum Break, hits from your basic attacks and your other skills burn 100% of their damage over 10 s (5 s with Infernal Magnum)"
+    },
+    "56": {
+      "0": "Toxic Cloud: where the flask bursts, a cloud lingers for 4 s that poisons and slows anyone who crosses it"
+    },
+    "57": {
+      "0": "Champion's Chains: Provoke drags provoked enemies to you (except bosses); those that die while provoked heal you for 2% of your max HP"
+    },
+    "58": {
+      "0": "Wind Walk: on landing, your next 5 skills fire twice (guaranteed double cast) and you move 30% faster for 4 s",
+      "1": "Wind Walk: on landing, your next 5 skills fire twice (guaranteed double cast) and you move 33% faster for 4 s",
+      "2": "Wind Walk: on landing, your next 5 skills fire twice (guaranteed double cast) and you move 36% faster for 4 s",
+      "3": "Wind Walk: on landing, your next 5 skills fire twice (guaranteed double cast) and you move 39% faster for 4 s",
+      "4": "Wind Walk: on landing, your next 5 skills fire twice (guaranteed double cast) and you move 42% faster for 4 s",
+      "5": "Wind Walk: on landing, your next 5 skills fire twice (guaranteed double cast) and you move 45% faster for 4 s",
+      "6": "Wind Walk: on landing, your next 5 skills fire twice (guaranteed double cast) and you move 48% faster for 4 s",
+      "7": "Wind Walk: on landing, your next 5 skills fire twice (guaranteed double cast) and you move 51% faster for 4 s",
+      "8": "Wind Walk: on landing, your next 5 skills fire twice (guaranteed double cast) and you move 54% faster for 4 s",
+      "9": "Wind Walk: on landing, your next 5 skills fire twice (guaranteed double cast) and you move 57% faster for 4 s"
+    },
+    "59": {
+      "0": "Adoramus: the orbs blind those they touch for 2 s and heal you <1% of your max HP for each one (up to 1% per second)"
+    },
+    "60": {
+      "0": "Sandstorm: the sand hangs in the air in front of you for 3 s; it blinds anyone who crosses it and slows them by 50% for 3 s"
+    },
+    "61": {
+      "0": "Shadow Dance: when you appear, a shadow wave bursts out and stuns everyone around"
+    },
+    "62": {
+      "0": "+10% damage",
+      "1": "+20% damage",
+      "2": "+30% damage",
+      "3": "+40% damage",
+      "4": "+50% damage",
+      "5": "+60% damage",
+      "6": "+70% damage",
+      "7": "+80% damage",
+      "8": "+90% damage",
+      "9": "+100% damage"
+    },
+    "63": {
+      "0": "+100% projectile speed"
+    },
+    "64": {
+      "0": "Shield Wall: throws all its shields (shields per target) at once in a circle around you, evenly spread, without aiming at anyone"
+    },
+    "65": {
+      "0": "Oratio: the mark grants 10% more, and an enemy that dies marked bursts into light: it deals 150% the damage of a pulse to those around it and marks them (3 enemies at most per burst, and each burst in the chain deals 30% of the previous one)",
+      "1": "Oratio: the mark grants 10% more, and an enemy that dies marked bursts into light: it deals 165% the damage of a pulse to those around it and marks them (3 enemies at most per burst, and each burst in the chain deals 30% of the previous one)",
+      "2": "Oratio: the mark grants 10% more, and an enemy that dies marked bursts into light: it deals 180% the damage of a pulse to those around it and marks them (3 enemies at most per burst, and each burst in the chain deals 30% of the previous one)",
+      "3": "Oratio: the mark grants 10% more, and an enemy that dies marked bursts into light: it deals 195% the damage of a pulse to those around it and marks them (3 enemies at most per burst, and each burst in the chain deals 30% of the previous one)",
+      "4": "Oratio: the mark grants 10% more, and an enemy that dies marked bursts into light: it deals 210% the damage of a pulse to those around it and marks them (3 enemies at most per burst, and each burst in the chain deals 30% of the previous one)",
+      "5": "Oratio: the mark grants 10% more, and an enemy that dies marked bursts into light: it deals 225% the damage of a pulse to those around it and marks them (3 enemies at most per burst, and each burst in the chain deals 30% of the previous one)",
+      "6": "Oratio: the mark grants 10% more, and an enemy that dies marked bursts into light: it deals 240% the damage of a pulse to those around it and marks them (3 enemies at most per burst, and each burst in the chain deals 30% of the previous one)",
+      "7": "Oratio: the mark grants 10% more, and an enemy that dies marked bursts into light: it deals 255% the damage of a pulse to those around it and marks them (3 enemies at most per burst, and each burst in the chain deals 30% of the previous one)",
+      "8": "Oratio: the mark grants 10% more, and an enemy that dies marked bursts into light: it deals 270% the damage of a pulse to those around it and marks them (3 enemies at most per burst, and each burst in the chain deals 30% of the previous one)",
+      "9": "Oratio: the mark grants 10% more, and an enemy that dies marked bursts into light: it deals 285% the damage of a pulse to those around it and marks them (3 enemies at most per burst, and each burst in the chain deals 30% of the previous one)"
+    },
+    "66": {
+      "0": "When the dance ends, your weapon is charged with lightning for 5 s: basic attacks deal 60% extra lightning damage that jumps to 4 more enemies, losing 20% per jump",
+      "1": "When the dance ends, your weapon is charged with lightning for 5 s: basic attacks deal 65% extra lightning damage that jumps to 4 more enemies, losing 20% per jump",
+      "2": "When the dance ends, your weapon is charged with lightning for 5 s: basic attacks deal 70% extra lightning damage that jumps to 4 more enemies, losing 20% per jump",
+      "3": "When the dance ends, your weapon is charged with lightning for 5 s: basic attacks deal 75% extra lightning damage that jumps to 4 more enemies, losing 20% per jump",
+      "4": "When the dance ends, your weapon is charged with lightning for 5 s: basic attacks deal 80% extra lightning damage that jumps to 4 more enemies, losing 20% per jump",
+      "5": "When the dance ends, your weapon is charged with lightning for 5 s: basic attacks deal 85% extra lightning damage that jumps to 4 more enemies, losing 20% per jump",
+      "6": "When the dance ends, your weapon is charged with lightning for 5 s: basic attacks deal 90% extra lightning damage that jumps to 4 more enemies, losing 20% per jump",
+      "7": "When the dance ends, your weapon is charged with lightning for 5 s: basic attacks deal 95% extra lightning damage that jumps to 4 more enemies, losing 20% per jump",
+      "8": "When the dance ends, your weapon is charged with lightning for 5 s: basic attacks deal 100% extra lightning damage that jumps to 4 more enemies, losing 20% per jump",
+      "9": "When the dance ends, your weapon is charged with lightning for 5 s: basic attacks deal 105% extra lightning damage that jumps to 4 more enemies, losing 20% per jump"
+    },
+    "67": {
+      "0": "Ricochet: the stone bounces to 2 more nearby enemies for 70% of its damage and stuns them too"
+    },
+    "68": {
+      "0": "+20% duration",
+      "1": "+25% duration",
+      "2": "+30% duration",
+      "3": "+35% duration",
+      "4": "+40% duration",
+      "5": "+45% duration",
+      "6": "+50% duration",
+      "7": "+55% duration",
+      "8": "+60% duration",
+      "9": "+65% duration"
+    },
+    "69": {
+      "0": "Customers: monsters move 40% faster toward the machine and it lures them from 50% farther away (the burst doesn’t reach farther)"
+    },
+    "70": {
+      "0": "Payment in Advance: the mark gives Mammonite 15% more (with Bargain, Cart Revolution too) and marked enemies that die drop zeny and take 1 s off its cooldown",
+      "1": "Payment in Advance: the mark gives Mammonite 16% more (with Bargain, Cart Revolution too) and marked enemies that die drop zeny and take 1 s off its cooldown",
+      "2": "Payment in Advance: the mark gives Mammonite 17% more (with Bargain, Cart Revolution too) and marked enemies that die drop zeny and take 1 s off its cooldown",
+      "3": "Payment in Advance: the mark gives Mammonite 18% more (with Bargain, Cart Revolution too) and marked enemies that die drop zeny and take 1 s off its cooldown",
+      "4": "Payment in Advance: the mark gives Mammonite 19% more (with Bargain, Cart Revolution too) and marked enemies that die drop zeny and take 1 s off its cooldown",
+      "5": "Payment in Advance: the mark gives Mammonite 20% more (with Bargain, Cart Revolution too) and marked enemies that die drop zeny and take 1 s off its cooldown",
+      "6": "Payment in Advance: the mark gives Mammonite 21% more (with Bargain, Cart Revolution too) and marked enemies that die drop zeny and take 1 s off its cooldown",
+      "7": "Payment in Advance: the mark gives Mammonite 22% more (with Bargain, Cart Revolution too) and marked enemies that die drop zeny and take 1 s off its cooldown",
+      "8": "Payment in Advance: the mark gives Mammonite 23% more (with Bargain, Cart Revolution too) and marked enemies that die drop zeny and take 1 s off its cooldown",
+      "9": "Payment in Advance: the mark gives Mammonite 24% more (with Bargain, Cart Revolution too) and marked enemies that die drop zeny and take 1 s off its cooldown"
+    }
+  },
+  "rarity": {
+    "0": "Common",
+    "1": "Uncommon",
+    "2": "Rare",
+    "3": "Epic",
+    "4": "Legendary",
+    "5": "Relic"
+  },
+  "intimacy": {
+    "0": "Neutral",
+    "1": "Cordial",
+    "2": "Loyal"
+  },
+  "runItem": {
+    "bArea": "Blessing of Area",
+    "bCast": "Blessing of Casting",
+    "bCd": "Blessing of Cooldown",
+    "bDmg": "Blessing of Damage",
+    "bDouble": "Blessing of Double Cast",
+    "bLifesteal": "Vampiric Blessing",
+    "bPlenty": "Blessing of Plenty",
+    "bReach": "Blessing of Reach",
+    "bRegen": "Blessing of Regeneration",
+    "bWisdom": "Blessing of Wisdom",
+    "eArea": "Area Elixir",
+    "eArmor": "Armor Elixir",
+    "eCast": "Casting Elixir",
+    "eCrit": "Critical Elixir",
+    "eCritdmg": "Critical Damage Elixir",
+    "eDmg": "Damage Elixir",
+    "eDodge": "Flee Elixir",
+    "eDot": "Damage over Time Elixir",
+    "eHp": "Life Elixir",
+    "eSurprise": "Elixir of Surprise",
+    "pArea": "Area Potion",
+    "pArmor": "Armor Potion",
+    "pCast": "Casting Potion",
+    "pCd": "Cooldown Potion",
+    "pDiscovery": "Potion of Discovery",
+    "pDmg": "Damage Potion",
+    "pGreed": "Potion of Greed",
+    "pHp": "Life Potion",
+    "pPickup": "Gathering Potion",
+    "pReach": "Reach Potion",
+    "pRegen": "Regeneration Potion",
+    "pSpeed": "Speed Potion",
+    "dStr": "STR Dish",
+    "dAgi": "AGI Dish",
+    "dVit": "VIT Dish",
+    "dInt": "INT Dish",
+    "dDex": "DEX Dish",
+    "dLuk": "LUK Dish",
+    "gAvarice": "Artifact of Avarice",
+    "gWar": "Artifact of War",
+    "gExecutioner": "Artifact of the Executioner",
+    "gMight": "Artifact of Might",
+    "gThought": "Artifact of Thought",
+    "gMemory": "Artifact of Memory",
+    "gBulwark": "Artifact of the Bulwark",
+    "gWind": "Artifact of the Wind",
+    "gLife": "Artifact of Life",
+    "gWisdom": "Artifact of Wisdom",
+    "gBinding": "Artifact of Binding",
+    "gTrickery": "Artifact of Trickery",
+    "gTorment": "Artifact of Torment"
+  },
+  "card": {
+    "4001": {
+      "bonuses": {
+        "0": "+3% Flee",
+        "1": "+2% critical"
+      }
+    },
+    "4002": {
+      "bonuses": {
+        "0": "+30 max HP"
+      }
+    },
+    "4003": {
+      "bonuses": {
+        "0": "+40 max HP"
+      }
+    },
+    "4004": {
+      "bonuses": {
+        "0": "+6% projectile speed",
+        "1": "+3% damage"
+      }
+    },
+    "4006": {
+      "bonuses": {
+        "0": "+3% critical",
+        "1": "+2% Flee"
+      }
+    },
+    "4007": {
+      "bonuses": {
+        "0": "-3% damage taken"
+      }
+    },
+    "4008": {
+      "bonuses": {
+        "0": "+3% damage",
+        "1": "+10 max HP"
+      }
+    },
+    "4009": {
+      "bonuses": {
+        "0": "+5% movement speed"
+      }
+    },
+    "4010": {
+      "bonuses": {
+        "0": "+5 Haste"
+      }
+    },
+    "4012": {
+      "bonuses": {
+        "0": "+25 max HP",
+        "1": "+1 armor"
+      }
+    },
+    "4014": {
+      "bonuses": {
+        "0": "+40 max HP"
+      }
+    },
+    "4015": {
+      "bonuses": {
+        "0": "+5% Flee"
+      }
+    },
+    "4016": {
+      "bonuses": {
+        "0": "+3% Flee"
+      }
+    },
+    "4017": {
+      "bonuses": {
+        "0": "+5% stun on hit"
+      }
+    },
+    "4019": {
+      "bonuses": {
+        "0": "+3% damage",
+        "1": "+1% critical"
+      }
+    },
+    "4020": {
+      "bonuses": {
+        "0": "+3% stun on hit"
+      }
+    },
+    "4021": {
+      "bonuses": {
+        "0": "+4% damage"
+      }
+    },
+    "4022": {
+      "bonuses": {
+        "0": "+2 armor"
+      }
+    },
+    "4023": {
+      "bonuses": {
+        "0": "+3 Haste"
+      }
+    },
+    "4024": {
+      "bonuses": {
+        "0": "+4% stun on hit"
+      },
+      "expandedStatus": {
+        "0": "+5% chance to inflict Sleep on hit"
+      }
+    },
+    "4025": {
+      "bonuses": {
+        "0": "+4% damage",
+        "1": "+2% stun on hit"
+      }
+    },
+    "4026": {
+      "bonuses": {
+        "0": "+2% critical",
+        "1": "+2% damage"
+      }
+    },
+    "4027": {
+      "bonuses": {
+        "0": "+2 AGI"
+      }
+    },
+    "4028": {
+      "bonuses": {
+        "0": "+2 STR"
+      }
+    },
+    "4029": {
+      "bonuses": {
+        "0": "+3% damage",
+        "1": "+2% critical"
+      }
+    },
+    "4030": {
+      "bonuses": {
+        "0": "+5% damage"
+      }
+    },
+    "4033": {
+      "bonuses": {
+        "0": "+0.5 HP/s"
+      }
+    },
+    "4034": {
+      "bonuses": {
+        "0": "+2 DEX"
+      }
+    },
+    "4035": {
+      "bonuses": {
+        "0": "+5% damage"
+      }
+    },
+    "4037": {
+      "bonuses": {
+        "0": "+3% critical",
+        "1": "+2% damage"
+      }
+    },
+    "4038": {
+      "bonuses": {
+        "0": "+1 HP/s"
+      }
+    },
+    "4040": {
+      "bonuses": {
+        "0": "+4% movement speed",
+        "1": "+2% Flee"
+      }
+    },
+    "4041": {
+      "bonuses": {
+        "0": "+1 armor",
+        "1": "+20 max HP"
+      }
+    },
+    "4044": {
+      "bonuses": {
+        "0": "+12% pickup radius",
+        "1": "+3% movement speed"
+      }
+    },
+    "4047": {
+      "bonuses": {
+        "0": "+12% Flee",
+        "1": "-0.5 HP/s"
+      }
+    },
+    "4048": {
+      "bonuses": {
+        "0": "+2 STR"
+      }
+    },
+    "4049": {
+      "bonuses": {
+        "0": "+5% damage"
+      }
+    },
+    "4052": {
+      "bonuses": {
+        "0": "+2 INT"
+      }
+    },
+    "4054": {
+      "bonuses": {
+        "0": "+60 max HP",
+        "1": "+2 armor"
+      }
+    },
+    "4055": {
+      "bonuses": {
+        "0": "+5% stun on hit",
+        "1": "+2% damage"
+      }
+    },
+    "4060": {
+      "bonuses": {
+        "0": "+8% damage"
+      }
+    },
+    "4061": {
+      "bonuses": {
+        "0": "+1 armor",
+        "1": "-3% damage taken"
+      }
+    },
+    "4066": {
+      "bonuses": {
+        "0": "-8% damage taken"
+      }
+    },
+    "4069": {
+      "bonuses": {
+        "0": "+5% damage"
+      }
+    },
+    "4071": {
+      "bonuses": {
+        "0": "+5% Flee"
+      },
+      "defenseModifiers": {
+        "0": "-30% damage from Undead element"
+      }
+    },
+    "4073": {
+      "bonuses": {
+        "0": "+15% zeny"
+      }
+    },
+    "4074": {
+      "bonuses": {
+        "0": "-3% damage taken"
+      }
+    },
+    "4075": {
+      "bonuses": {
+        "0": "+1 armor",
+        "1": "-2% damage taken"
+      }
+    },
+    "4077": {
+      "bonuses": {
+        "0": "+4 Haste"
+      }
+    },
+    "4080": {
+      "bonuses": {
+        "0": "+5% damage"
+      }
+    },
+    "4084": {
+      "bonuses": {
+        "0": "+5% area"
+      }
+    },
+    "4085": {
+      "bonuses": {
+        "0": "+12% damage to bosses and undead"
+      }
+    },
+    "4086": {
+      "bonuses": {
+        "0": "+5% critical"
+      }
+    },
+    "4089": {
+      "bonuses": {
+        "0": "+1 armor",
+        "1": "-3% damage taken"
+      }
+    },
+    "4090": {
+      "bonuses": {
+        "0": "+2 armor"
+      }
+    },
+    "4091": {
+      "bonuses": {
+        "0": "+5% critical"
+      }
+    },
+    "4093": {
+      "bonuses": {
+        "0": "+25 max HP"
+      }
+    },
+    "4094": {
+      "bonuses": {
+        "0": "+2% critical",
+        "1": "+5% critical damage"
+      }
+    },
+    "4095": {
+      "bonuses": {
+        "0": "+5% Flee"
+      }
+    },
+    "4098": {
+      "bonuses": {
+        "0": "+4% Flee",
+        "1": "+2% movement speed"
+      }
+    },
+    "4100": {
+      "bonuses": {
+        "0": "+4 Haste",
+        "1": "+15 max HP"
+      }
+    },
+    "4102": {
+      "bonuses": {
+        "0": "+8% Flee",
+        "1": "+4% damage taken"
+      }
+    },
+    "4103": {
+      "bonuses": {
+        "0": "+4% area"
+      }
+    },
+    "4111": {
+      "bonuses": {
+        "0": "+8% damage to bosses and elites"
+      }
+    },
+    "4114": {
+      "bonuses": {
+        "0": "+1 armor",
+        "1": "+25 max HP"
+      }
+    },
+    "4116": {
+      "bonuses": {
+        "0": "+5% Flee"
+      },
+      "defenseModifiers": {
+        "0": "-30% damage from Shadow element"
+      }
+    },
+    "4118": {
+      "bonuses": {
+        "0": "+5% damage"
+      }
+    },
+    "4120": {
+      "bonuses": {
+        "0": "-4% damage taken"
+      }
+    },
+    "4123": {
+      "bonuses": {
+        "0": "+12% movement speed",
+        "1": "+2 armor"
+      }
+    },
+    "4125": {
+      "bonuses": {
+        "0": "+6% damage"
+      }
+    },
+    "4126": {
+      "bonuses": {
+        "0": "+5 ATK"
+      },
+      "attackModifiers": {
+        "0": "+15% damage to Large targets"
+      }
+    },
+    "4128": {
+      "bonuses": {
+        "0": "-15% damage taken"
+      }
+    },
+    "4131": {
+      "bonuses": {
+        "0": "+8% movement speed",
+        "1": "+0.6 HP/s while moving"
+      }
+    },
+    "4137": {
+      "bonuses": {
+        "0": "+15% damage to bosses and elites",
+        "1": "+5% damage"
+      }
+    },
+    "4143": {
+      "bonuses": {
+        "0": "+3 armor",
+        "1": "+40 max HP"
+      }
+    },
+    "4144": {
+      "bonuses": {
+        "0": "You revive once per run with full HP"
+      }
+    },
+    "4147": {
+      "bonuses": {
+        "0": "+20% area",
+        "1": "+10% damage"
+      }
+    },
+    "4155": {
+      "bonuses": {
+        "0": "+8% damage",
+        "1": "+3% critical"
+      }
+    },
+    "4156": {
+      "bonuses": {
+        "0": "+2% critical",
+        "1": "+10% critical damage"
+      }
+    },
+    "4157": {
+      "bonuses": {
+        "0": "+2% critical",
+        "1": "+10% critical damage"
+      }
+    },
+    "4159": {
+      "bonuses": {
+        "0": "+2 AGI",
+        "1": "+2.5% Flee"
+      }
+    },
+    "4172": {
+      "bonuses": {
+        "0": "+20% critical damage"
+      }
+    },
+    "4174": {
+      "bonuses": {
+        "0": "-12% damage taken"
+      }
+    },
+    "4178": {
+      "bonuses": {
+        "0": "+4% movement speed"
+      }
+    },
+    "4179": {
+      "bonuses": {
+        "0": "+1 AGI",
+        "1": "+2% Flee"
+      }
+    },
+    "4183": {
+      "bonuses": {
+        "0": "+1 STR",
+        "1": "+4% damage"
+      }
+    },
+    "4188": {
+      "defenseModifiers": {
+        "0": "-10% damage from Fire element"
+      }
+    },
+    "4195": {
+      "bonuses": {
+        "0": "-5% damage taken"
+      }
+    },
+    "4197": {
+      "bonuses": {
+        "0": "+6% Flee",
+        "1": "+3% critical"
+      }
+    },
+    "4199": {
+      "bonuses": {
+        "0": "+0.6 HP/s"
+      }
+    },
+    "4210": {
+      "bonuses": {
+        "0": "+6% Flee",
+        "1": "+4% movement speed"
+      }
+    },
+    "4211": {
+      "bonuses": {
+        "0": "+6% movement speed",
+        "1": "+3% Flee"
+      }
+    },
+    "4212": {
+      "bonuses": {
+        "0": "+2 VIT"
+      }
+    },
+    "4217": {
+      "bonuses": {
+        "0": "+1.2 HP/s"
+      }
+    },
+    "4221": {
+      "bonuses": {
+        "0": "+6% movement speed",
+        "1": "+5% damage to bosses and undead"
+      }
+    },
+    "4225": {
+      "bonuses": {
+        "0": "+5% damage"
+      }
+    },
+    "4227": {
+      "bonuses": {
+        "0": "+50% meat heal"
+      }
+    },
+    "4239": {
+      "bonuses": {
+        "0": "+8% EXP"
+      }
+    },
+    "4259": {
+      "bonuses": {
+        "0": "+2 armor",
+        "1": "+1 HP/s"
+      }
+    },
+    "4266": {
+      "bonuses": {
+        "0": "+50 max HP",
+        "1": "+1 armor"
+      }
+    },
+    "4283": {
+      "bonuses": {
+        "0": "+30 max HP",
+        "1": "+1 armor"
+      }
+    },
+    "4287": {
+      "bonuses": {
+        "0": "-4% damage taken",
+        "1": "+30 max HP"
+      }
+    },
+    "4290": {
+      "bonuses": {
+        "0": "+50 max HP",
+        "1": "+0.5 HP/s"
+      }
+    },
+    "4291": {
+      "bonuses": {
+        "0": "+8% damage",
+        "1": "+3% critical"
+      }
+    },
+    "4292": {
+      "bonuses": {
+        "0": "+2% critical",
+        "1": "+10% critical damage"
+      }
+    },
+    "4296": {
+      "bonuses": {
+        "0": "+12% zeny"
+      }
+    },
+    "4306": {
+      "bonuses": {
+        "0": "+5% Flee"
+      }
+    },
+    "4314": {
+      "bonuses": {
+        "0": "-6% damage taken"
+      }
+    },
+    "4318": {
+      "statusInflicts": {
+        "0": "+20% chance to inflict Freeze on hit"
+      }
+    },
+    "4324": {
+      "statusOnHitTaken": {
+        "0": "+50% chance to freeze melee attackers when hit"
+      }
+    },
+    "4328": {
+      "bonuses": {
+        "0": "-6% damage taken",
+        "1": "+3% Flee"
+      }
+    },
+    "4330": {
+      "bonuses": {
+        "0": "+3 INT",
+        "1": "+6 Haste"
+      }
+    },
+    "4340": {
+      "defenseModifiers": {
+        "0": "-30% damage from Undead race"
+      }
+    },
+    "4372": {
+      "bonuses": {
+        "0": "+8% max HP",
+        "1": "+1 HP/s"
+      }
+    },
+    "4375": {
+      "bonuses": {
+        "0": "+10% Flee"
+      },
+      "defenseModifiers": {
+        "0": "-10% damage from Neutral element"
+      }
+    },
+    "4524": {
+      "bonuses": {
+        "0": "+2 STR"
+      }
+    },
+    "4525": {
+      "bonuses": {
+        "0": "+8% Flee",
+        "1": "+3% critical"
+      }
+    },
+    "94147": {
+      "bonuses": {
+        "0": "+20% area",
+        "1": "+10% damage"
+      }
+    },
+    "95061": {
+      "bonuses": {
+        "0": "+4% critical",
+        "1": "+8% critical damage"
+      }
+    },
+    "95062": {
+      "bonuses": {
+        "0": "+30 max HP"
+      }
+    },
+    "95063": {
+      "bonuses": {
+        "0": "+5% movement speed"
+      }
+    },
+    "95064": {
+      "bonuses": {
+        "0": "-3% damage taken"
+      }
+    },
+    "95065": {
+      "bonuses": {
+        "0": "+3% Flee"
+      }
+    },
+    "95092": {
+      "bonuses": {
+        "0": "+5 Haste"
+      }
+    },
+    "95093": {
+      "bonuses": {
+        "0": "+5% damage"
+      }
+    },
+    "300297": {
+      "bonuses": {
+        "0": "+10% damage"
+      }
+    }
+  },
+  "skillAspect": {
+    "dmg": "damage",
+    "cd": "cooldown",
+    "area": "area",
+    "reach": "reach",
+    "count": "count",
+    "targets": "targets",
+    "pierce": "pierce chance",
+    "speed": "speed",
+    "duration": "duration",
+    "effect": "effect"
   }
 }

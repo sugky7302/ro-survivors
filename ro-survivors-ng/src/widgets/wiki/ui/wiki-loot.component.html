@@ -1,6 +1,6 @@
 @if (section() === 'run') {
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'El ritmo' | translate }}</h4>
+    <h4 class="box-title">{{ 'wiki.guide.theRhythm' | translate }}</h4>
     <div class="wk-grid3">
       @for (step of runRhythm; track step.title) {
         <div class="wk-mini">
@@ -10,21 +10,21 @@
     </div>
   </section>
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Cofres' | translate }}</h4>
-    <p class="wk-p">{{ 'Al abrir un cofre salen tres opciones de huecos distintos. Si el hueco está vacío puede salir cualquiera de sus objetos; si ya tiene uno, solo ese, para refinarlo (sin tope). Cada cofre cuesta más que el anterior:' | translate }}</p>
-    <div class="wk-formula">{{ 'coste = 30 + 25·n + 1,5·n² zeny (n = cofres ya abiertos)' | translate }}</div>
+    <h4 class="box-title">{{ 'wiki.guide.chests' | translate }}</h4>
+    <p class="wk-p">{{ 'wiki.guide.openingAChestOffersThreeOptionsFromDifferentS' | translate }}</p>
+    <div class="wk-formula">{{ 'wiki.guide.cost3025N15NZenyNChestsAlreadyOpened' | translate }}</div>
     <div class="wk-chips">
       @for (cost of costs; track cost.number) {
         <span class="wk-chip"><small>#{{ cost.number }}</small><b>{{ number(cost.cost) }} z</b></span>
       }
     </div>
-    <div class="wk-tip info">{{ 'Las élites sueltan cofre siempre y los monstruos normales, muy de vez en cuando (0,25%).' | translate }}</div>
-    <div class="wk-tip info">{{ 'Si llevas zeny para abrirlo, el cofre que entra en tu radio de recogida (el mismo de las gemas) vuela hacia ti y se abre al llegar. Sin zeny se queda donde está.' | translate }}</div>
-    <div class="wk-tip good">{{ 'El cofre no ofrece lo que no te sirve: el alcance solo sale si tu ataque básico o alguna skill pega cuerpo a cuerpo, el daño en el tiempo solo cuando en la partida ya has envenenado, quemado o hecho sangrar a alguien, la rapidez de casteo solo si alguna skill que llevas castea, la STR solo con daño físico y la INT solo con magia o curas.' | translate }}</div>
+    <div class="wk-tip info">{{ 'wiki.guide.elitesAlwaysDropAChestAndNormalMonstersVeryRa' | translate }}</div>
+    <div class="wk-tip info">{{ 'wiki.guide.ifYouHaveTheZenyToOpenItAChestThatEntersYourP' | translate }}</div>
+    <div class="wk-tip good">{{ 'wiki.guide.chestsDonTOfferWhatYouCanTUseReachOnlyShowsUp' | translate }}</div>
   </section>
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Elegir cartas y piezas' | translate }}</h4>
-    <p class="wk-p">{{ 'Los botones «{0}» y «{1}» van por separado: el primero elige al azar las cartas de cada nivel y el segundo las piezas de los cofres, sin enseñar el panel. Al elegir a mano una carta de nivel o una pieza del cofre, una burbuja sagrada te deja 0,5 s sin recibir daño; con «Auto» no sale.' | translate: autoArgs() }}</p>
+    <h4 class="box-title">{{ 'wiki.guide.pickingCardsAndPieces' | translate }}</h4>
+    <p class="wk-p">{{ 'wiki.guide.the0And1ButtonsAreSeparateTheFirstPicksEachLe' | translate: autoArgs() }}</p>
   </section>
   @for (group of itemGroups; track group.slot) {
     <section class="stg-sec wk-box wk-slot-box">
@@ -33,9 +33,9 @@
         @for (item of group.items; track item.id) {
           <div class="wk-item">
             <img [src]="asset(group.slot === 'dish' ? 'items/' + item.icon + '.png' : 'runitems/' + item.id + '.png')" alt="" width="32" height="32" />
-            <div><b>{{ item.name | translate }}</b><small>{{ formatEffects(item.effects) }}</small>
-              @if (item.id === 'p_reach' || item.id === 'b_reach') { <em class="wk-build">{{ 'Solo con golpes cuerpo a cuerpo' | translate }}</em> }
-              @if (item.id === 'e_dot') { <em class="wk-build">{{ 'Solo si ya has envenenado, quemado o hecho sangrar' | translate }}</em> }
+            <div><b>{{ 'wiki.runItem.' + keySegment(item.id) | translate }}</b><small>{{ formatEffects(item.effects) }}</small>
+              @if (item.id === 'p_reach' || item.id === 'b_reach') { <em class="wk-build">{{ 'wiki.guide.meleeBuildsOnly' | translate }}</em> }
+              @if (item.id === 'e_dot') { <em class="wk-build">{{ 'wiki.guide.onlyAfterPoisoningBurningOrBleeding' | translate }}</em> }
             </div>
           </div>
         }
@@ -43,18 +43,18 @@
     </section>
   }
   <section class="stg-sec wk-box wk-deity">
-    <h4 class="box-title">{{ 'Deity' | translate }} <span class="wk-count">★</span></h4>
-    <p class="wk-p">{{ 'La Deity transforma una skill que llevas en la partida: cambia cómo funciona. No sale en los cofres: al llegar a Nv 20 eliges una entre todas tus skills y sube un rango cada 10 niveles, sin tope. Va en su propio hueco; con «Auto skills» o «Auto cofres» se pone sola en la skill con más mejoras.' | translate }}</p>
+    <h4 class="box-title">{{ 'wiki.guide.deity' | translate }} <span class="wk-count">★</span></h4>
+    <p class="wk-p">{{ 'wiki.guide.aDeityTransformsASkillYouCarryThisRunItChange' | translate }}</p>
   </section>
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Mejoras del roll (Cronista)' | translate }}</h4>
+    <h4 class="box-title">{{ 'wiki.guide.rollPerksChronicler' | translate }}</h4>
     <div class="wk-items">
       @for (perk of perks; track perk.id) {
         <div class="wk-item">
           <span class="wk-emoji sm" aria-hidden="true">{{ perkIcons[perk.id] }}</span>
-          <div><b>{{ perk.name | translate }}</b><small>{{ perk.desc | translate }} {{ 'Hasta {0} {1} por partida.' | translate: perkArgs(perk.cost.length) }}</small>
+          <div><b>{{ perk.name | translate }}</b><small>{{ perk.desc | translate }} {{ 'wiki.guide.upTo01PerRun' | translate: perkArgs(perk.cost.length) }}</small>
             @if (toggleablePerks.has(perk.id)) {
-              <small>{{ 'Una vez comprada, se puede desactivar en el Cronista.' | translate }}</small>
+              <small>{{ 'wiki.guide.onceBoughtItCanBeTurnedOffAtTheChronicler' | translate }}</small>
             }
           </div>
         </div>
@@ -62,10 +62,10 @@
     </div>
   </section>
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Dificultad' | translate }}</h4>
-    <p class="wk-p">{{ 'Antes de salir puedes subir la dificultad. Cada control endurece un aspecto de los monstruos y se lleva una parte igual del premio: con todo al máximo, el botín se dobla. Jugando solo, los controles llegan más lejos y el botín sube hasta ×2,5.' | translate }}</p>
+    <h4 class="box-title">{{ 'wiki.guide.difficulty' | translate }}</h4>
+    <p class="wk-p">{{ 'wiki.guide.beforeLeavingYouCanRaiseTheDifficultyEachSlid' | translate }}</p>
     <div class="wk-table-wrap"><table class="wk-table">
-      <thead><tr><th>{{ 'Control' | translate }}</th><th>{{ difficultyRangeKey | translate }}</th><th>{{ 'Botín extra al máximo' | translate }}</th></tr></thead>
+      <thead><tr><th>{{ 'wiki.guide.control' | translate }}</th><th>{{ difficultyRangeKey | translate }}</th><th>{{ 'wiki.guide.extraLootAtMax' | translate }}</th></tr></thead>
       <tbody>
         @for (row of difficulties; track row.key) {
           <tr><td>{{ row.name | translate }}</td><td>×{{ number(row.min, 2) }} – ×{{ number(row.soloMax, 2) }}</td><td>+{{ number(row.loot * 100) }}%</td></tr>
@@ -74,12 +74,12 @@
     </table></div>
   </section>
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Subidas acumuladas' | translate }}</h4>
-    <p class="wk-p">{{ 'Antes de salir eliges también cómo subes de nivel. «Al momento»: la partida se para en cada nivel y cada cofre. «Acumular»: los niveles y los cofres se guardan sin parar la partida y el botón «Subidas» (tecla B) dice cuántos llevas; al pulsarlo eliges todos seguidos, primero los cofres y luego los niveles, y no se cierra hasta el último. Los cofres se pagan al cogerlos (con su posibilidad de salir gratis) y sus cartas salen al abrirlos; la cura de cada nivel llega al subir. Si caes con subidas guardadas, se pierden. En las historias y en la Endless Tower se sube nivel a nivel.' | translate }}</p>
+    <h4 class="box-title">{{ 'wiki.guide.savedUpLevelUps' | translate }}</h4>
+    <p class="wk-p">{{ 'wiki.guide.beforeHeadingOutYouAlsoChooseHowYouLevelUpRig' | translate }}</p>
   </section>
 } @else {
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Huecos de equipo' | translate }}</h4>
+    <h4 class="box-title">{{ 'wiki.guide.equipmentSlots' | translate }}</h4>
     <div class="wk-grid4">
       @for (slot of gearSlots; track slot.name) {
         <div class="wk-mini small"><span aria-hidden="true">{{ slot.icon }}</span><b>{{ slot.name | translate }}</b></div>
@@ -88,26 +88,26 @@
     <p class="wk-p">{{ gearDropOverview() }}</p>
   </section>
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Tiers y poder base' | translate }}</h4>
-    <p class="wk-p" [innerHTML]="'El poder de una pieza no depende de su nombre de RO, sino del <b>tier</b> del stage donde cayó. Un arma de tier 1 tiene entre {0} y {1} de ATK (o MATK, si es vara o libro), y cada tier sube un 10%. Dentro de eso, el tipo de arma la coloca como en RO: dagas, nudillos y látigos abajo; espadas y mazas en medio; hachas y lanzas algo más; las de dos manos arriba. La DEF de las armaduras y el valor de los affixes se multiplican por el tier (tier 2 = ×2).' | translate: tierArgs"></p>
+    <h4 class="box-title">{{ 'wiki.guide.tiersAndBasePower' | translate }}</h4>
+    <p class="wk-p" [innerHTML]="'wiki.guide.aPieceSPowerDoesnTDependOnItsRoNameButOnTheBT' | translate: tierArgs"></p>
   </section>
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Affixes según la calidad' | translate }}</h4>
+    <h4 class="box-title">{{ 'wiki.guide.affixesByQuality' | translate }}</h4>
     <div class="wk-table-wrap"><table class="wk-table">
-      <thead><tr><th>{{ 'Calidad' | translate }}</th><th>{{ 'Affixes' | translate }}</th></tr></thead>
+      <thead><tr><th>{{ 'wiki.guide.quality' | translate }}</th><th>{{ 'wiki.guide.affixes' | translate }}</th></tr></thead>
       <tbody>
         @for (description of gearAffixes; track description; let index = $index) {
-          <tr><td><span class="wk-q r{{ index }}">{{ rarity[index].name | translate }}</span></td><td>{{ description | translate }}</td></tr>
+          <tr><td><span class="wk-q r{{ index }}">{{ 'wiki.rarity.' + index | translate }}</span></td><td>{{ description | translate }}</td></tr>
         }
       </tbody>
     </table></div>
-    <p class="wk-p">{{ 'La pieza toma el nombre de su stat principal más alta: «Knife of Strength».' | translate }}</p>
-    <p class="wk-p" [innerHTML]="'Las piezas que caen en una partida salen <b>sin identificar</b>: ves su calidad, pero sus affixes se revelan al terminar.' | translate"></p>
+    <p class="wk-p">{{ 'wiki.guide.thePieceIsNamedAfterItsHighestPrimaryStatKnif' | translate }}</p>
+    <p class="wk-p" [innerHTML]="'wiki.guide.gearThatDropsDuringARunIsBUnidentifiedBYouSee' | translate"></p>
   </section>
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Refine (Herrero Hollgrehenn)' | translate }}</h4>
+    <h4 class="box-title">{{ 'wiki.guide.refineHollgrehennTheBlacksmith' | translate }}</h4>
     <div class="wk-table-wrap"><table class="wk-table" id="wk-refine">
-      <thead><tr><th>{{ 'Nivel' | translate }}</th><th>{{ 'Mineral' | translate }}</th><th>{{ 'Éxito' | translate }}</th><th>{{ 'Poder total' | translate }}</th></tr></thead>
+      <thead><tr><th>{{ 'wiki.guide.level' | translate }}</th><th>{{ 'wiki.guide.ore' | translate }}</th><th>{{ 'wiki.guide.success' | translate }}</th><th>{{ 'wiki.guide.totalPower' | translate }}</th></tr></thead>
       <tbody>
         @for (row of refineRows; track row.level) {
           <tr>
@@ -119,18 +119,18 @@
         }
       </tbody>
     </table></div>
-    <div class="wk-tip warn">{{ 'Si un refine falla, la pieza se rompe y se pierde con sus cartas. Hasta +4 es seguro. Los minerales se compran al Vendedor de minerales con Puntos Kafra. Accesorios, cabeza media o baja y el equipo inicial no se refinan. Al venderla, cada nivel de refine suma la mitad de lo que costó su mineral.' | translate }}</div>
+    <div class="wk-tip warn">{{ 'wiki.guide.ifARefineFailsThePieceBreaksAndIsLostWithItsC' | translate }}</div>
   </section>
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Cartas' | translate }}</h4>
-    <p class="wk-p">{{ 'Cada monstruo puede soltar su carta de RO (muy rara; más probable en los jefes). Se encajan en los huecos de las piezas desde el panel del personaje y dan sus bonus mientras lleves la pieza puesta.' | translate }}</p>
+    <h4 class="box-title">{{ 'wiki.guide.cards' | translate }}</h4>
+    <p class="wk-p">{{ 'wiki.guide.everyMonsterCanDropItsRoCardVeryRareMoreLikel' | translate }}</p>
   </section>
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Gearscore' | translate }}</h4>
-    <p class="wk-p" [innerHTML]="'Un número para comparar de un vistazo lo que vale una pieza o una carta <b>para tu job</b>: +STR vale mucho para un Swordsman y poco para un Mage. Cada pieza suma además por su tier y su calidad. Un arma a dos manos cuenta ×1,6 (con sus cartas), porque no deja llevar escudo. Los stages piden un gearscore mínimo con lo que llevas puesto (tu pet también cuenta).' | translate"></p>
+    <h4 class="box-title">{{ 'wiki.guide.gearscore' | translate }}</h4>
+    <p class="wk-p" [innerHTML]="'wiki.guide.aNumberToCompareAtAGlanceWhatAPieceOrCardIsWo' | translate"></p>
   </section>
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'Puntos Kafra' | translate }}</h4>
-    <p class="wk-p">{{ 'La moneda de la cuenta. Se consiguen vendiendo equipo y cartas al Vendedor de minerales y sirven para comprar minerales, accesorios de pet y más. Los que ganas desde que llegó el comercio equitativo son comerciables: se pueden dar en un comercio, también los que recibes. Los de antes no, y se gastan primero.' | translate }}</p>
+    <h4 class="box-title">{{ 'wiki.guide.kafraPoints' | translate }}</h4>
+    <p class="wk-p">{{ 'wiki.guide.theAccountCurrencyEarnThemBySellingGearAndCar' | translate }}</p>
   </section>
 }

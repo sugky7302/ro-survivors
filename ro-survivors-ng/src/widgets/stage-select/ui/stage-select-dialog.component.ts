@@ -35,6 +35,7 @@ import {
 } from '@entities/monster';
 import {
   listStages,
+  stageTranslationKey,
   getStageEncounters,
   evaluateStageUnlock,
   type StageDefinition,
@@ -171,6 +172,8 @@ export class StageSelectDialogComponent {
     view?.visualViewport?.addEventListener('scroll', this.layoutMonsterTooltip, { signal });
   }
 
+  protected readonly stageText = stageTranslationKey;
+
   readonly stageRows = computed<readonly StageRowVm[]>(() => {
     const char = this.character();
     const gs = this.gearScore();
@@ -260,22 +263,22 @@ export class StageSelectDialogComponent {
     const t = (key: string) => this.i18n.translate(key);
     const tags: string[] = [];
     if (attrs) {
-      tags.push(`${t('Raza')}: ${t(RACE_LABEL_KEYS[attrs.race])}`);
-      tags.push(`${t('Elemento')}: ${t(ELEMENT_LABEL_KEYS[attrs.element])}`);
-      tags.push(`${t('Tamaño')}: ${t(SIZE_LABEL_KEYS[attrs.size])}`);
+      tags.push(`${t('stage.selector.race')}: ${t(RACE_LABEL_KEYS[attrs.race])}`);
+      tags.push(`${t('stage.selector.element')}: ${t(ELEMENT_LABEL_KEYS[attrs.element])}`);
+      tags.push(`${t('stage.selector.size')}: ${t(SIZE_LABEL_KEYS[attrs.size])}`);
       if (weaknesses.length > 0) {
-        tags.push(`${t('Débil a')}: ${weaknesses.map((el) => t(ELEMENT_LABEL_KEYS[el])).join(', ')}`);
+        tags.push(`${t('stage.selector.weakTo')}: ${weaknesses.map((el) => t(ELEMENT_LABEL_KEYS[el])).join(', ')}`);
       }
       if (resistance) {
-        tags.push(`${t('Resiste')}: ${t(ELEMENT_LABEL_KEYS[resistance])}`);
+        tags.push(`${t('stage.selector.resists')}: ${t(ELEMENT_LABEL_KEYS[resistance])}`);
       }
     }
     if (definition) {
       if ('ranged' in definition && definition.ranged) {
-        tags.push(t('A distancia'));
+        tags.push(t('stage.selector.ranged'));
       }
       if ('speed' in definition && !definition.speed) {
-        tags.push(t('No se mueve'));
+        tags.push(t('stage.selector.doesNotMove'));
       }
     }
     return { id, definition, tags, locale: formatLocale(this.i18n.locale(), 'interface'), loot: stageLoot(id, this.expandedContent.enabled()) };
@@ -370,13 +373,14 @@ export class StageSelectDialogComponent {
 
   /** 依關卡頭目分類取用選關畫面的翻譯。 */
   protected bossType(mvp: boolean): string {
-    return this.i18n.translate(mvp ? 'stage-boss\u0004MVP' : 'Minijefe');
+    return this.i18n.translate(mvp ? 'stage.selector.mvp' : 'stage.selector.mini');
   }
 
+  /** 依關卡是否開放及角色進度選擇狀態文字。 */
   protected stateKey(row: StageRowVm): string {
-    if (!row.stage.map) return 'Próximamente';
-    if (!row.unlock.unlocked) return 'Bloqueado';
-    return row.unlock.cleared ? 'Superado' : 'Disponible';
+    if (!row.stage.map) return 'stage.selector.comingSoon';
+    if (!row.unlock.unlocked) return 'stage.selector.locked';
+    return row.unlock.cleared ? 'stage.selector.cleared' : 'stage.selector.available';
   }
 
   protected monsterSprite(id: string): string {

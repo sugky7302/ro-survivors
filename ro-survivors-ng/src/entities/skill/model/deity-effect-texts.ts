@@ -230,14 +230,17 @@ const EFFECTS_BY_SKILL: Readonly<Record<string, readonly number[]>> = {
 export const DEITY_WIKI_MAX_RANK = 10;
 
 /**
- * 取得技能神祇效果。若提供翻譯函式，在翻譯後將非秒數的效果值改為整數。
+ * 取得技能神祇效果。提供 key 產生函式時，依效果索引及數值索引取用已格式化的譯文。原作文字由翻譯函式查找後再調整數值。
  */
-export function deityEffectTexts(skillId: string, rank: number, translate?: Translator): readonly string[] {
+export function deityEffectTexts(
+  skillId: string, rank: number, translate?: Translator, keyForEffect?: (effect: number, valueIndex: number) => string,
+): readonly string[] {
   const index = Math.min(DEITY_WIKI_MAX_RANK, Math.max(1, Math.trunc(rank))) - 1;
   return (EFFECTS_BY_SKILL[skillId] ?? []).map((effect) => {
     const source = EFFECT_TEXT[effect];
     const text = typeof source === 'string' ? source : source[index];
     if (!translate) return text;
+    if (keyForEffect) return translate(keyForEffect(effect, typeof source === 'string' ? 0 : index));
     return translate(text).replace(/(\d+[.,]\d+)(\s*(?:%|s\b|seconds?\b|segundos?\b|秒|veces\b|times\b|vezes\b|倍))?/gi, (match, digits: string, unit?: string) => {
       const value = Number(digits.replace(',', '.'));
       if (unit && /veces|times|vezes|倍/i.test(unit)) return String(Math.round(value * 100)) + '%';

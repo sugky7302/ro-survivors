@@ -1,5 +1,5 @@
-<ro-expedition-window [heading]="'Guardián de la Torre' | translate" [closeLabel]="'Cerrar' | translate" (closed)="close.emit()">
-  <nav expeditionSide class="stg-list" [attr.aria-label]="'Guardián de la Torre' | translate">
+<ro-expedition-window [heading]="'tower.keeper.towerGuardian' | translate" [closeLabel]="'tower.keeper.close' | translate" (closed)="close.emit()">
+  <nav expeditionSide class="stg-list" [attr.aria-label]="'tower.keeper.towerGuardian' | translate">
     @for (tab of tabs(); track tab.id) {
       <button class="stg-card tk-nav-card" type="button" [class.sel]="activeTab() === tab.id"
         [attr.aria-current]="activeTab() === tab.id ? 'true' : null" [attr.data-tab]="tab.id"
@@ -17,40 +17,40 @@
     @switch (activeTab()) {
       @case ('tower') {
         <header class="stg-banner tk-banner">
-          <span class="stg-banner-lv">{{ 'Pisos de 1 minuto' | translate }}</span>
+          <span class="stg-banner-lv">{{ 'tower.keeper.labelpisosDe1Minuto' | translate }}</span>
           <ro-sprite-preview class="stg-banner-mvp" sprite="npc_tower" [width]="144" [height]="166" />
           <dl class="tk-chips">
-            <div><dt>{{ 'Mejor puntuación' | translate }}</dt><dd>{{ bestRecord()?.score ?? 0 }}</dd></div>
-            <div><dt>{{ 'Mejor piso' | translate }}</dt><dd>{{ progress().best }}</dd></div>
-            <div><dt>{{ 'Puntos de la torre' | translate }}</dt><dd>{{ availablePoints() }}</dd></div>
+            <div><dt>{{ 'tower.keeper.bestScore' | translate }}</dt><dd>{{ bestRecord()?.score ?? 0 }}</dd></div>
+            <div><dt>{{ 'tower.keeper.bestFloor' | translate }}</dt><dd>{{ progress().best }}</dd></div>
+            <div><dt>{{ 'tower.keeper.towerPoints' | translate }}</dt><dd>{{ availablePoints() }}</dd></div>
           </dl>
           <div class="stg-banner-text">
-            <h3>{{ 'Endless Tower' | translate }}</h3>
-            <p>{{ 'Mata sin parar, encadena combos y sube piso a piso con tu Deity y tus cartas' | translate }}</p>
+            <h3>{{ 'tower.keeper.endlessTower' | translate }}</h3>
+            <p>{{ 'tower.keeper.killNonstopChainCombosAndClimbFloorByFloorWit' | translate }}</p>
           </div>
         </header>
 
         <section class="stg-sec tk-entry">
           @if (!eligible()) {
-            <p>{{ 'Solo los personajes con 2nd job pueden entrar en la torre.' | translate }}</p>
+            <p>{{ 'tower.keeper.onlyCharactersWithA2ndJobCanEnterTheTower' | translate }}</p>
           } @else if (maxFloor() <= 0) {
-            <p>{{ 'La torre está cerrada para ti. Supera el MVP de {stage} con este personaje para abrir sus 10 primeras oleadas.' | translate: { stage: (firstStage | translate) } }}</p>
+            <p>{{ 'tower.keeper.theTowerIsClosedToYouDefeatTheMvpOfStageWithT' | translate: { stage: (firstStage | translate) } }}</p>
           } @else {
             <div class="tk-floor-row">
               <label>
-                {{ 'Piso' | translate }}
+                {{ 'tower.keeper.floor' | translate }}
                 <input type="number" min="1" [max]="maxFloor()" [value]="selectedFloor()" (input)="onFloorInput($event)" />
                 <small>/ {{ maxFloor() }}</small>
               </label>
               <button type="button" roButton variant="primary" class="tk-enter" (click)="enterTower.emit(selectedFloor())">
-                {{ 'Jugar el piso {n}' | translate: { n: selectedFloor() } }}
+                {{ 'tower.keeper.playFloorN' | translate: { n: selectedFloor() } }}
               </button>
             </div>
           }
         </section>
 
         <section class="stg-sec">
-          <h4>{{ 'Pisos de la torre' | translate }}</h4>
+          <h4>{{ 'tower.keeper.towerFloors' | translate }}</h4>
           <div class="tk-floors">
             @for (block of floorBlocks; track block.first) {
               <button type="button" class="tk-floor" [class.locked]="!eligible() || block.first > maxFloor()"
@@ -59,11 +59,11 @@
                 [disabled]="!eligible() || block.first > maxFloor()" [style.--floor-art]="blockArt(block.stageId)"
                 (click)="selectedFloor.set(block.first)">
                 <strong>{{ block.name | translate }}</strong>
-                <small>{{ 'Pisos {a}–{b}' | translate: { a: block.first, b: block.last } }}</small>
+                <small>{{ 'tower.keeper.floorsAB' | translate: { a: block.first, b: block.last } }}</small>
                 @if (!eligible() || block.first > maxFloor()) {
-                  <span class="tk-lock" [attr.aria-label]="'Bloqueado' | translate">🔒</span>
+                  <span class="tk-lock" [attr.aria-label]="'tower.keeper.locked' | translate">🔒</span>
                 } @else if (progress().best >= block.last) {
-                  <span class="tk-lock" [attr.aria-label]="'Superado' | translate">✓</span>
+                  <span class="tk-lock" [attr.aria-label]="'tower.keeper.cleared' | translate">✓</span>
                 }
               </button>
             }
@@ -73,12 +73,12 @@
 
       @case ('skills') {
         <section class="stg-sec">
-          <h4>{{ 'Skills para la torre' | translate }} <span class="tk-count">{{ slotCount() }}/{{ skillLimit }}</span></h4>
+          <h4>{{ 'tower.keeper.skillsForTheTower' | translate }} <span class="tk-count">{{ slotCount() }}/{{ skillLimit }}</span></h4>
           <div class="tk-slots">
             @for (slot of skillSlots(); track $index) {
               @if (slot; as skill) {
                 <button class="tk-slot on" type="button" [disabled]="fixedSkills().includes(skill.id)"
-                  [attr.aria-label]="skill.name | translate" [roSkillTooltip]="skill.id"
+                  [attr.aria-label]="skillName(skill.id) | translate" [roSkillTooltip]="skill.id"
                   (click)="toggleSkill(skill.id)">
                   <img [src]="iconUrl(skill.icon)" alt="" />
                 </button>
@@ -89,7 +89,7 @@
           </div>
         </section>
         <section class="stg-sec">
-          <h4>{{ 'Disponibles' | translate }}</h4>
+          <h4>{{ 'tower.keeper.available' | translate }}</h4>
           <div class="tk-tiles">
             @for (skill of skillPool(); track skill.id) {
               @let fixed = fixedSkills().includes(skill.id);
@@ -97,48 +97,48 @@
               <button type="button" class="tk-tile" [class.on]="selected" [disabled]="fixed || (!selected && slotCount() >= skillLimit)"
                 [attr.aria-pressed]="selected" [attr.data-skill]="skill.id" [roSkillTooltip]="skill.id" (click)="toggleSkill(skill.id)">
                 <img [src]="iconUrl(skill.icon)" alt="" />
-                <span><b>{{ skill.name | translate }}</b><small>{{ (fixed ? 'Por talento' : 'Activa') | translate }}</small></span>
+                <span><b>{{ skillName(skill.id) | translate }}</b><small>{{ (fixed ? 'tower.keeper.fromATalent' : 'tower.keeper.on') | translate }}</small></span>
                 @if (selected) { <span aria-hidden="true">{{ fixed ? '🔒' : '✓' }}</span> }
               </button>
             }
           </div>
           @if (saveError()) {
-            <p role="alert">{{ 'No se pudieron guardar los cambios.' | translate }}</p>
+            <p role="alert">{{ 'tower.keeper.couldnTSaveTheChanges' | translate }}</p>
           }
         </section>
         <section class="stg-sec">
-          <p>{{ 'Empiezas con estas skills a rango 1. En la torre no hay EXP, cofres ni botín: antes de cada piso eliges una carta que mejora una de ellas. El resto de tu fuerza sale de tu equipo, de tu Deity y de las mejoras de la torre.' | translate }}</p>
+          <p>{{ 'tower.keeper.youStartWithTheseSkillsAtRank1ThereIsNoExpNoC' | translate }}</p>
         </section>
       }
 
       @case ('upgrades') {
         <section class="stg-sec">
           <div class="tk-upgrade-heading">
-            <h4>{{ 'Mejoras de la torre' | translate }}</h4>
-            <span>{{ '{n} puntos libres' | translate: { n: availablePoints() } }}</span>
+            <h4>{{ 'tower.keeper.towerUpgrades' | translate }}</h4>
+            <span>{{ 'tower.keeper.nFreePoints' | translate: { n: availablePoints() } }}</span>
           </div>
           <div class="tk-tiles">
             @for (item of upgrades; track item.id) {
               <button type="button" class="tk-tile tk-upgrade" [disabled]="!canBuyUpgrade(item.id, item.maximum)"
                 (click)="requestUpgrade.emit(item.id)">
                 <span>
-                  <b>{{ item.nameKey | translate }}</b>
+                  <b>{{ 'tower.upgrade.' + item.id + '.name' | translate }}</b>
                   <small>{{ progress().ups[item.id] ?? 0 }}/{{ item.maximum }}</small>
                 </span>
                 @if (upgradeCost(item.id); as cost) {
-                  <small>{{ cost }} {{ 'Puntos de la torre' | translate }}</small>
+                  <small>{{ cost }} {{ 'tower.keeper.towerPoints' | translate }}</small>
                 } @else {
-                  <small>{{ 'Completa' | translate }}</small>
+                  <small>{{ 'tower.keeper.maxed' | translate }}</small>
                 }
               </button>
             }
           </div>
           <div class="tk-reset-row">
-            <span>{{ 'Puntos Kafra' | translate }} {{ kafra() }}</span>
+            <span>{{ 'tower.keeper.kafraPoints' | translate }} {{ kafra() }}</span>
             <button type="button" roButton class="tk-reset"
               [disabled]="kafra() < resetCost || progress().spent <= 0" (click)="reset.emit()"
-              [title]="'Todas las mejoras vuelven a rango 0 y recuperas los puntos gastados' | translate">
-              {{ 'Resetear mejoras' | translate }} <b>{{ resetCost }}</b> {{ 'PK' | translate }}
+              [title]="'tower.keeper.allUpgradesGoBackToRank0AndYouGetTheSpentPoin' | translate">
+              {{ 'tower.keeper.resetUpgrades' | translate }} <b>{{ resetCost }}</b> {{ 'tower.keeper.kp' | translate }}
             </button>
           </div>
         </section>
@@ -146,25 +146,25 @@
 
       @case ('records') {
         <section class="stg-sec tk-best">
-          <h4>{{ 'Mejor puntuación' | translate }}</h4>
+          <h4>{{ 'tower.keeper.bestScore' | translate }}</h4>
           @if (bestRecord(); as record) {
-            <p>{{ 'Piso {n}' | translate: { n: record.floor } }} · {{ 'Puntuación' | translate }} {{ record.score }} · {{ record.clearedAt | date: 'short' }}</p>
+            <p>{{ 'tower.keeper.floorN' | translate: { n: record.floor } }} · {{ 'tower.keeper.score' | translate }} {{ record.score }} · {{ record.clearedAt | date: 'short' }}</p>
           } @else {
-            <p>{{ 'Sin récords' | translate }}</p>
+            <p>{{ 'tower.keeper.noRecords' | translate }}</p>
           }
         </section>
         <section class="stg-sec tk-replays">
-          <h4>{{ 'Repeticiones locales' | translate }}</h4>
+          <h4>{{ 'tower.keeper.localReplays' | translate }}</h4>
           @if (replays().length) {
             <div class="tk-replay-list">
               @for (item of replays(); track item.id) {
                 <button type="button" roButton class="tk-replay" (click)="replay.emit(item.id)">
-                  {{ 'Repetición local' | translate }} · {{ 'Piso {n}' | translate: { n: item.floor } }} · {{ 'Puntuación' | translate }} {{ item.score }}
+                  {{ 'tower.keeper.localReplay' | translate }} · {{ 'tower.keeper.floorN' | translate: { n: item.floor } }} · {{ 'tower.keeper.score' | translate }} {{ item.score }}
                 </button>
               }
             </div>
           } @else {
-            <p>{{ 'Sin repeticiones locales' | translate }}</p>
+            <p>{{ 'tower.keeper.noLocalReplays' | translate }}</p>
           }
         </section>
       }
@@ -173,6 +173,6 @@
 
   <ng-container expeditionFooter>
     <span class="spacer"></span>
-    <button type="button" roButton class="tk-close" (click)="close.emit()">{{ 'Cerrar' | translate }}</button>
+    <button type="button" roButton class="tk-close" (click)="close.emit()">{{ 'tower.keeper.close' | translate }}</button>
   </ng-container>
 </ro-expedition-window>

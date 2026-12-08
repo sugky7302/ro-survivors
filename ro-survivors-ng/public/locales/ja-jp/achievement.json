@@ -1,1 +1,137 @@
-{}
+{
+  "chronicle": {
+    "chroniclerOfDeeds": "偉業の記録者",
+    "deedPoints": "偉業ポイント",
+    "level": "レベル",
+    "nMaxUsesPerRun": "1ランにつき{n}/{max}回",
+    "unlocked": "解放済み",
+    "locked": "未解放",
+    "upgrade": "強化",
+    "maximo": "Máximo",
+    "eachRankIsOneMoreUsePerRunUsesShowUpAsButtons": "ランクが1つ上がるごとに、1ランで使える回数が1回増えます。レベルアップのカードにボタンとして表示されます。",
+    "achievements": "実績",
+    "new": "NEW",
+    "close": "閉じる",
+    "upgrades": "強化",
+    "nameUpgradedYouNowHaveRMax": "{name}を強化しました!現在{r}/{max}です。",
+    "bought": "購入済み",
+    "couldnTSaveTheChanges": "変更を保存できませんでした。",
+    "all": "すべて"
+  },
+  "category": {
+    "stages": {
+      "name": "ステージ"
+    },
+    "jobs": {
+      "name": "職業とLv"
+    },
+    "bosses": {
+      "name": "ボス"
+    },
+    "hunt": {
+      "name": "狩り"
+    },
+    "pets": {
+      "name": "ペット"
+    },
+    "feats": {
+      "name": "偉業"
+    }
+  },
+  "entryText": {
+    "s": "{s}",
+    "clearSForTheFirstTime": "{s}を初めてクリアする。",
+    "bossHunterS": "ボスハンター：{s}",
+    "defeatEveryMiniBossOfSList": "{s}のミニボスをすべて倒す({list})。",
+    "secondJob": "二次職",
+    "promoteAnyCharacterToA2ndJob": "いずれかのキャラクターを二次職に転職させる。",
+    "versatile": "多才",
+    "getNDifferent2ndJobs": "異なる二次職を{n}種獲得する。",
+    "jackOfManyTrades": "万能",
+    "masterOfTrades": "職業の達人",
+    "getAllN2ndJobs": "二次職{n}種をすべて獲得する。",
+    "curious": "好奇心",
+    "playRunsWithNDifferent1stJobs": "異なる一次職{n}種でランをプレイする。",
+    "apprenticeOfAll": "何でも見習い",
+    "playRunsWithAllNClassic1stJobs": "クラシック一次職{n}種すべてでランをプレイする。",
+    "maxedJob": "ジョブLv最大",
+    "reachJobLvNWithAnyCharacter": "いずれかのキャラクターでジョブLv {n}に到達する。",
+    "adventurer": "冒険者",
+    "reachBaseLvNWithAnyCharacter": "いずれかのキャラクターでベースLv {n}に到達する。",
+    "veteran": "ベテラン",
+    "legend": "伝説",
+    "defeatM": "{m}を倒す",
+    "defeatMForTheFirstTime": "{m}を初めて倒す。",
+    "mN": "{m} ×{n}",
+    "defeatMNTimes": "{m}を{n}回倒す。",
+    "defeatMS": "{m}を倒す（{s}）",
+    "defeatMInSForTheFirstTime": "{s}で{m}を初めて倒す。",
+    "mNS": "{m} ×{n}（{s}）",
+    "defeatMNTimesInS": "{s}で{m}を{n}回倒す。",
+    "defeatMNTimesRewardACosmeticForAllYourCharact": "{m}を{n}回倒す。報酬：全キャラクター共通のコスチューム。",
+    "mHunter": "{m}ハンター",
+    "killNM": "{m}を{n}体倒す。",
+    "firstCompanion": "最初の相棒",
+    "getAPet": "ペットを手に入れる。",
+    "breeder": "ブリーダー",
+    "getNDifferentPets": "異なるペットを{n}種類手に入れる。",
+    "tamer": "テイマー",
+    "runeMidgardZoo": "ルーンミッドガッツ動物園",
+    "evolution": "進化",
+    "evolveAPet": "ペットを進化させる。",
+    "fullLineage": "血統コンプリート",
+    "getAllNEvolvedPets": "進化ペットを{n}種類すべて手に入れる。",
+    "faithfulFriend": "忠実な友",
+    "raiseAPetToLoyal": "ペットを忠誠まで育てる。",
+    "loyalPack": "忠誠の群れ",
+    "haveNLoyalPets": "忠誠のペットを{n}匹持つ。",
+    "firstBlood": "ファーストブラッド",
+    "killNMonstersInTotal": "モンスターを合計{n}体倒す。",
+    "exterminator": "殲滅者",
+    "scourgeOfMonsters": "モンスターの天敵",
+    "plagueOfRuneMidgard": "ルーンミッドガッツの災厄",
+    "endOfDays": "終末",
+    "survivor": "サバイバー",
+    "winNRuns": "ランに{n}回勝利する。",
+    "undefeated": "無敗",
+    "tireless": "不屈",
+    "playNRuns": "ランを{n}回プレイする。",
+    "obsession": "執念"
+  },
+  "argument": {
+    "pronteraFields": "プロンテラフィールド",
+    "pronteraCulverts": "プロンテラ地下水路",
+    "sunkenShipStory": "沈没船のストーリー",
+    "sunkenShip": "沈没船",
+    "byalanIsland": "バイラン島",
+    "payonForest": "フェイヨンの森",
+    "payonCave": "フェイヨン洞窟",
+    "pronteraCastle": "プロンテラ城",
+    "geffenFields": "ゲフェンフィールド",
+    "goblinCamp": "ゴブリンの野営地",
+    "goblinThrone": "ゴブリンの玉座",
+    "tarou": "タロウ"
+  },
+  "perk": {
+    "reroll": {
+      "name": "リロール(全体)",
+      "desc": "レベルアップや宝箱のカードを新しいものに入れ替えます。"
+    },
+    "rerollCard": {
+      "name": "リロール(1枚)",
+      "desc": "カードを1枚引き直します：同じスキルで別の強化、または宝箱の同じスロットで別の装備。"
+    },
+    "banish": {
+      "name": "除外",
+      "desc": "スキルかアイテムをこのランの間、候補から外します。すでに持っている場合、強化の候補に出なくなります。"
+    },
+    "banishUp": {
+      "name": "強化除外",
+      "desc": "スキルの強化カードで、その強化（+範囲、+クールダウン…）を除外します：このランではそのスキルにもう出ず、カードは同じ品質の別の強化に変わります。レジェンダリーには使えません。"
+    },
+    "focus": {
+      "name": "フォーカス",
+      "desc": "スキルかアイテムが、このランの間、候補に優先して出ます(×3)。"
+    }
+  }
+}

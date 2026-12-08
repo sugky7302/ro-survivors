@@ -1,1 +1,137 @@
-{}
+{
+  "chronicle": {
+    "chroniclerOfDeeds": "事蹟記錄者",
+    "deedPoints": "事蹟點數",
+    "level": "等級",
+    "nMaxUsesPerRun": "每局 {n}/{max} 次",
+    "unlocked": "已解鎖",
+    "locked": "未解鎖",
+    "upgrade": "升級",
+    "maximo": "Máximo",
+    "eachRankIsOneMoreUsePerRunUsesShowUpAsButtons": "每一級為每局多一次使用次數。使用次數會以按鈕顯示在升級卡片上。",
+    "achievements": "成就",
+    "new": "新",
+    "close": "關閉",
+    "upgrades": "強化",
+    "nameUpgradedYouNowHaveRMax": "{name}已升級！你現在有 {r}/{max}。",
+    "bought": "已購買",
+    "couldnTSaveTheChanges": "無法儲存變更。",
+    "all": "全部"
+  },
+  "category": {
+    "stages": {
+      "name": "關卡"
+    },
+    "jobs": {
+      "name": "職業與等級"
+    },
+    "bosses": {
+      "name": "頭目"
+    },
+    "hunt": {
+      "name": "狩獵"
+    },
+    "pets": {
+      "name": "寵物"
+    },
+    "feats": {
+      "name": "壯舉"
+    }
+  },
+  "entryText": {
+    "s": "{s}",
+    "clearSForTheFirstTime": "首次通關{s}。",
+    "bossHunterS": "頭目獵人：{s}",
+    "defeatEveryMiniBossOfSList": "擊敗{s}的所有小頭目（{list}）。",
+    "secondJob": "二轉",
+    "promoteAnyCharacterToA2ndJob": "將任一角色轉為二轉職業。",
+    "versatile": "多才多藝",
+    "getNDifferent2ndJobs": "取得 {n} 種不同的二轉職業。",
+    "jackOfManyTrades": "十項全能",
+    "masterOfTrades": "職業大師",
+    "getAllN2ndJobs": "取得全部 {n} 種二轉職業。",
+    "curious": "好奇心",
+    "playRunsWithNDifferent1stJobs": "用 {n} 種不同的一轉職業遊玩。",
+    "apprenticeOfAll": "萬事學徒",
+    "playRunsWithAllNClassic1stJobs": "用全部 {n} 種經典一轉職業遊玩。",
+    "maxedJob": "職業滿級",
+    "reachJobLvNWithAnyCharacter": "以任一角色達到職業等級 {n}。",
+    "adventurer": "冒險者",
+    "reachBaseLvNWithAnyCharacter": "以任一角色達到基本等級 {n}。",
+    "veteran": "老手",
+    "legend": "傳奇",
+    "defeatM": "擊敗{m}",
+    "defeatMForTheFirstTime": "首次擊敗{m}。",
+    "mN": "{m} ×{n}",
+    "defeatMNTimes": "擊敗{m} {n} 次。",
+    "defeatMS": "擊敗{m}（{s}）",
+    "defeatMInSForTheFirstTime": "首次在{s}擊敗{m}。",
+    "mNS": "{m} ×{n}（{s}）",
+    "defeatMNTimesInS": "在{s}擊敗{m} {n} 次。",
+    "defeatMNTimesRewardACosmeticForAllYourCharact": "擊敗 {m} {n} 次。獎勵：所有角色都能使用的外觀。",
+    "mHunter": "{m}獵人",
+    "killNM": "擊殺 {n} 隻{m}。",
+    "firstCompanion": "第一個夥伴",
+    "getAPet": "取得一隻寵物。",
+    "breeder": "飼育員",
+    "getNDifferentPets": "取得 {n} 種不同的寵物。",
+    "tamer": "馴獸師",
+    "runeMidgardZoo": "盧恩米德加茲動物園",
+    "evolution": "進化",
+    "evolveAPet": "讓一隻寵物進化。",
+    "fullLineage": "完整血統",
+    "getAllNEvolvedPets": "取得全部 {n} 種進化寵物。",
+    "faithfulFriend": "忠實好友",
+    "raiseAPetToLoyal": "將一隻寵物培養到忠誠。",
+    "loyalPack": "忠誠之群",
+    "haveNLoyalPets": "擁有 {n} 隻忠誠的寵物。",
+    "firstBlood": "第一滴血",
+    "killNMonstersInTotal": "總共擊殺 {n} 隻怪物。",
+    "exterminator": "滅絕者",
+    "scourgeOfMonsters": "怪物剋星",
+    "plagueOfRuneMidgard": "盧恩米德加茲之災",
+    "endOfDays": "末日",
+    "survivor": "倖存者",
+    "winNRuns": "贏得 {n} 局。",
+    "undefeated": "不敗",
+    "tireless": "不知疲倦",
+    "playNRuns": "遊玩 {n} 局。",
+    "obsession": "執著"
+  },
+  "argument": {
+    "pronteraFields": "普隆德拉原野",
+    "pronteraCulverts": "普隆德拉地下水道",
+    "sunkenShipStory": "失事輪劇情",
+    "sunkenShip": "失事輪",
+    "byalanIsland": "柏伊亞嵐島",
+    "payonForest": "斐揚森林",
+    "payonCave": "斐揚洞穴",
+    "pronteraCastle": "普隆德拉城",
+    "geffenFields": "吉芬原野",
+    "goblinCamp": "哥布靈營地",
+    "goblinThrone": "哥布靈王座",
+    "tarou": "白鼠"
+  },
+  "perk": {
+    "reroll": {
+      "name": "重抽全部",
+      "desc": "將升級或寶箱的卡片全部換成新的。"
+    },
+    "rerollCard": {
+      "name": "重抽卡片",
+      "desc": "重抽一張卡片：同一技能的不同強化，或同一寶箱欄位的不同裝備。"
+    },
+    "banish": {
+      "name": "放逐",
+      "desc": "在本局剩餘時間內，將某個技能或物品移出抽選；若已擁有，則不再出現它的強化。"
+    },
+    "banishUp": {
+      "name": "放逐強化",
+      "desc": "在技能強化卡上，移除該強化（+範圍、+冷卻…）：本局該技能不會再出現此強化，卡片會換成同品質的另一個強化。傳說卡不可使用。"
+    },
+    "focus": {
+      "name": "專注",
+      "desc": "在本局剩餘時間內，某個技能或物品會優先出現在抽選中（×3）。"
+    }
+  }
+}

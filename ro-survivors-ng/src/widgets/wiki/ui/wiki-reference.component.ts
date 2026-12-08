@@ -9,17 +9,17 @@ import {
   type CardCompoundSlot,
 } from '@entities/card';
 import {
-  buildGearAffixLines,
+  buildKeyedGearAffixLines,
   EQUIPMENT_CATALOG,
   EQUIPMENT_SLOTS,
   isRelicItem,
   GearSlotKind,
 } from '@entities/item';
 import { getMonster } from '@entities/monster';
-import { FESTIVAL_BALL_CARD_SOURCES, getStageEncounters, listStages } from '@entities/stage';
+import { FESTIVAL_BALL_CARD_SOURCES, FESTIVAL_BALL_NAME_KEYS, getStageEncounters, listStages, stageTranslationKey } from '@entities/stage';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
-import { monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { WEAPON_TYPE_LABELS } from '../model/wiki-equipment-labels';
 import { normalizeWikiQuery } from '../model/wiki.catalog';
 
@@ -43,13 +43,13 @@ const EQUIP_SLOT_ORDER: readonly GearSlotKind[] = [
 ];
 
 const CARD_SLOT_TABS: readonly { readonly slot: CardCompoundSlot; readonly labelKey: string }[] = [
-  { slot: 'weapon', labelKey: 'Arma' },
-  { slot: 'shield', labelKey: 'Escudo' },
-  { slot: 'headgear', labelKey: 'Casco' },
-  { slot: 'armor', labelKey: 'Armadura' },
-  { slot: 'garment', labelKey: 'Capa' },
-  { slot: 'shoes', labelKey: 'Calzado' },
-  { slot: 'accessory', labelKey: 'Accesorio' },
+  { slot: 'weapon', labelKey: 'wiki.guide.weapon' },
+  { slot: 'shield', labelKey: 'wiki.guide.shield' },
+  { slot: 'headgear', labelKey: 'wiki.guide.headgear' },
+  { slot: 'armor', labelKey: 'wiki.guide.armor' },
+  { slot: 'garment', labelKey: 'wiki.guide.garment' },
+  { slot: 'shoes', labelKey: 'wiki.guide.footgear' },
+  { slot: 'accessory', labelKey: 'wiki.guide.accessory' },
 ];
 
 const WEAPON_TYPE_ORDER = Object.keys(WEAPON_TYPE_LABELS);
@@ -235,7 +235,7 @@ export class WikiReferenceComponent {
         totalItems: cards.length,
         sections: wtypes.map((wtype) => {
           const items = cards.filter((c) => c.wtype === wtype);
-          const headingKey = (WEAPON_TYPE_LABELS as Readonly<Record<string, string>>)[wtype] ?? 'Otras';
+          const headingKey = (WEAPON_TYPE_LABELS as Readonly<Record<string, string>>)[wtype] ?? 'wiki.guide.other';
           return { key: wtype || 'other', headingKey, count: items.length, items };
         }),
       };
@@ -247,6 +247,7 @@ export class WikiReferenceComponent {
     };
   }
 
+  /** 整理同名裝備的詞綴及各掉落關卡。 */
   private buildEquipCard(groupIds: readonly number[], expanded: boolean) {
     const stages = listStages(expanded);
     const equipDrops = expanded ? EQUIP_DROP_INDEX_EXPANDED : EQUIP_DROP_INDEX_BASE;
@@ -255,14 +256,15 @@ export class WikiReferenceComponent {
     const allDrops = groupIds.flatMap((id) => equipDrops.get(id) ?? []);
     const isSeason = allDrops.length > 0 && allDrops.every((d) => Boolean(stages[d.stageIndex]?.season));
     const tiers = [...new Set(allDrops.map((d) => stages[d.stageIndex].tier))].sort((a, b) => a - b);
-    const t = (key: string) => this.i18n.translate(key);
+    const t: TranslateService['translate'] = (key, args) => this.i18n.translate(key, args);
 
     const starLines = tiers
       .map((tier) => {
         const texts = [
           ...new Set(
             groupIds.flatMap((id) =>
-              buildGearAffixLines({ itemId: id, tier, refine: 0 }, t)
+              buildKeyedGearAffixLines({ itemId: id, tier, refine: 0 }, t,
+                (skillId) => `skill.${localeKeySegment(skillId)}.name`)
                 .filter((line) => line.starred)
                 .map((line) => line.text.replace(/^★\s*/, '')),
             ),
@@ -284,7 +286,7 @@ export class WikiReferenceComponent {
       ];
       return {
         stageId: stage.id,
-        stageName: this.i18n.translate(stage.name),
+        stageName: this.i18n.translate(stageTranslationKey(stage.id)),
         tier: stage.tier,
         sources: names.join(', '),
       };
@@ -303,6 +305,7 @@ export class WikiReferenceComponent {
     };
   }
 
+  /** 依部位和搜尋字串列出原生及已啟用的擴充卡片。 */
   private buildCardSlotItems(slot: CardCompoundSlot, query: string) {
     const expanded = this.expandedContent.enabled();
     const stages = listStages(expanded);
@@ -323,18 +326,18 @@ export class WikiReferenceComponent {
         const entries = drops.filter((d) => d.stageIndex === stageIndex);
         return {
           stageId: stage.id,
-          stageName: this.i18n.translate(stage.name),
+          stageName: this.i18n.translate(stageTranslationKey(stage.id)),
           tier: stage.tier,
           sources: entries.map((d) => this.formatDropSource(d)).join(', '),
         };
       });
       const displayName = this.i18n.itemName(card.englishName ?? card.name);
-      const bonusText = card.bonuses.map((b) => this.i18n.translate(b.text)).join(' · ');
+      const bonusText = card.bonuses.map((_, index) => this.i18n.translate(`wiki.card.${card.id}.bonuses.${index}`)).join(' · ');
       const expandedExtraText = getOriginalCardExpandedStatusInflicts(
         cardId,
         this.expandedContent.enabled(),
       )
-        .map((m) => (m.text ? this.i18n.translate(m.text) : ''))
+        .map((m, index) => (m.text ? this.i18n.translate(`wiki.card.${cardId}.expandedStatus.${index}`) : ''))
         .filter(Boolean)
         .join(' · ');
       return {
@@ -355,11 +358,11 @@ export class WikiReferenceComponent {
           .map((card) => {
             const displayName = this.i18n.itemName(card.englishName ?? card.name);
             const parts = [
-              ...card.bonuses.map((b) => this.i18n.translate(b.text)),
-              ...(card.attackModifiers ?? []).map((m) => (m.text ? this.i18n.translate(m.text) : '')),
-              ...(card.defenseModifiers ?? []).map((m) => (m.text ? this.i18n.translate(m.text) : '')),
-              ...(card.statusInflicts ?? []).map((m) => (m.text ? this.i18n.translate(m.text) : '')),
-              ...(card.statusOnHitTaken ?? []).map((m) => (m.text ? this.i18n.translate(m.text) : '')),
+              ...card.bonuses.map((_, index) => this.i18n.translate(`wiki.card.${card.id}.bonuses.${index}`)),
+              ...(card.attackModifiers ?? []).map((m, index) => m.text ? this.i18n.translate(`wiki.card.${card.id}.attackModifiers.${index}`) : ''),
+              ...(card.defenseModifiers ?? []).map((m, index) => m.text ? this.i18n.translate(`wiki.card.${card.id}.defenseModifiers.${index}`) : ''),
+              ...(card.statusInflicts ?? []).map((m, index) => m.text ? this.i18n.translate(`wiki.card.${card.id}.statusInflicts.${index}`) : ''),
+              ...(card.statusOnHitTaken ?? []).map((m, index) => m.text ? this.i18n.translate(`wiki.card.${card.id}.statusOnHitTaken.${index}`) : ''),
             ].filter(Boolean);
             const drops = cardDrops.get(card.id) ?? [];
             const stageIndices = [...new Set(drops.map((d) => d.stageIndex))].sort((a, b) => a - b);
@@ -368,7 +371,7 @@ export class WikiReferenceComponent {
               const entries = drops.filter((d) => d.stageIndex === stageIndex);
               return {
                 stageId: stage.id,
-                stageName: this.i18n.translate(stage.name),
+                stageName: this.i18n.translate(stageTranslationKey(stage.id)),
                 tier: stage.tier,
                 sources: entries.map((d) => this.formatDropSource(d)).join(', '),
               };
@@ -398,8 +401,8 @@ export class WikiReferenceComponent {
   /** 顯示卡片和裝備資料中的節慶、怪物或關卡掉落來源。 */
   private formatDropSource(drop: DropEntry): string {
     if (drop.ballIndex !== undefined) {
-      const ball = FESTIVAL_BALL_CARD_SOURCES[drop.ballIndex];
-      return ball ? this.i18n.translate(ball.nameKey) : '';
+      const nameKey = FESTIVAL_BALL_NAME_KEYS[drop.ballIndex];
+      return nameKey ? this.i18n.translate(nameKey) : '';
     }
     if (drop.mob) {
       const encounter = getStageEncounters(this.expandedContent.enabled())[drop.mob];
@@ -410,6 +413,6 @@ export class WikiReferenceComponent {
         drop.mob;
       return `${drop.boss ? '👑 ' : ''}${this.i18n.translate(monsterNameKey(mobName))}`;
     }
-    return `🎁 ${this.i18n.translate('Recompensa del stage')}`;
+    return `🎁 ${this.i18n.translate('wiki.guide.stageReward')}`;
   }
 }

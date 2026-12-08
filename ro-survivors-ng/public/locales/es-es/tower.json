@@ -1,1 +1,107 @@
-{}
+{
+  "keeper": {
+    "towerGuardian": "Guardián de la Torre",
+    "close": "Cerrar",
+    "labelpisosDe1Minuto": "Pisos de 1 minuto",
+    "bestScore": "Mejor puntuación",
+    "bestFloor": "Mejor piso",
+    "towerPoints": "Puntos de la torre",
+    "endlessTower": "Endless Tower",
+    "killNonstopChainCombosAndClimbFloorByFloorWit": "Mata sin parar, encadena combos y sube piso a piso con tu Deity y tus cartas",
+    "onlyCharactersWithA2ndJobCanEnterTheTower": "Solo los personajes con 2nd job pueden entrar en la torre.",
+    "theTowerIsClosedToYouDefeatTheMvpOfStageWithT": "La torre está cerrada para ti. Supera el MVP de {stage} con este personaje para abrir sus 10 primeras oleadas.",
+    "floor": "Piso",
+    "playFloorN": "Jugar el piso {n}",
+    "towerFloors": "Pisos de la torre",
+    "floorsAB": "Pisos {a}–{b}",
+    "locked": "Bloqueado",
+    "cleared": "Superado",
+    "skillsForTheTower": "Skills para la torre",
+    "available": "Disponibles",
+    "fromATalent": "Por talento",
+    "on": "Activa",
+    "couldnTSaveTheChanges": "No se pudieron guardar los cambios.",
+    "youStartWithTheseSkillsAtRank1ThereIsNoExpNoC": "Empiezas con estas skills a rango 1. En la torre no hay EXP, cofres ni botín: antes de cada piso eliges una carta que mejora una de ellas. El resto de tu fuerza sale de tu equipo, de tu Deity y de las mejoras de la torre.",
+    "towerUpgrades": "Mejoras de la torre",
+    "nFreePoints": "{n} puntos libres",
+    "maxed": "Completa",
+    "kafraPoints": "Puntos Kafra",
+    "allUpgradesGoBackToRank0AndYouGetTheSpentPoin": "Todas las mejoras vuelven a rango 0 y recuperas los puntos gastados",
+    "resetUpgrades": "Resetear mejoras",
+    "kp": "PK",
+    "floorN": "Piso {n}",
+    "score": "Puntuación",
+    "noRecords": "Sin récords",
+    "localReplays": "Repeticiones locales",
+    "localReplay": "Repetición local",
+    "noLocalReplays": "Sin repeticiones locales",
+    "bestN": "Mejor: {n}",
+    "endlessFloors": "Pisos sin fin",
+    "skills": "Skills",
+    "nOfMaxChosen": "{n} de {max} elegidas",
+    "upgrades": "Mejoras",
+    "ladder": "Ladder"
+  },
+  "upgrade": {
+    "damage": {
+      "name": "Daño"
+    },
+    "crit": {
+      "name": "Crítico"
+    },
+    "critDmg": {
+      "name": "Daño crítico"
+    },
+    "boss": {
+      "name": "Daño a jefes y élites"
+    },
+    "dot": {
+      "name": "Daño en el tiempo"
+    },
+    "haste": {
+      "name": "Celeridad"
+    },
+    "cast": {
+      "name": "Rapidez de casteo"
+    },
+    "double": {
+      "name": "Doble casteo"
+    },
+    "area": {
+      "name": "Área"
+    },
+    "reach": {
+      "name": "Alcance cuerpo a cuerpo"
+    },
+    "targets": {
+      "name": "Objetivos"
+    },
+    "proj": {
+      "name": "Proyectiles"
+    },
+    "repeat": {
+      "name": "Pulsos"
+    },
+    "pierce": {
+      "name": "Penetración"
+    },
+    "hp": {
+      "name": "Vida máxima"
+    },
+    "guard": {
+      "name": "Aguante"
+    },
+    "flee": {
+      "name": "Esquiva"
+    },
+    "regen": {
+      "name": "Regeneración"
+    },
+    "lifesteal": {
+      "name": "Robo de vida"
+    },
+    "speed": {
+      "name": "Velocidad"
+    }
+  }
+}

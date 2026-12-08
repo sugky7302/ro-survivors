@@ -1,20 +1,20 @@
 // 原作 main-B5fPZH1M.js 的 O9 與 H9。
-export const runRhythm = [    { icon: '⭐', title: 'Élites cada 45 s', desc: 'Monstruos más grandes y duros. Siempre sueltan un cofre y carne.' },
-    { icon: '🌀', title: 'Hordas cada 2 min', desc: 'Un círculo de monstruos te rodea y se cierra despacio: ábrete paso antes de que te atrape.' },
-    { icon: '👑', title: 'Jefes', desc: 'Minijefes a su minuto y el MVP al final. Sueltan equipo, cartas y huevos de pet.' },
-    { icon: '🧲', title: 'Imán', desc: 'Atrae todas las gemas y los cofres del mapa. Muy raro en monstruos normales; las élites, un 10%.' },
-    { icon: '💰', title: 'Zeny', desc: 'Lo sueltan los monstruos y solo sirve dentro de la partida: para abrir cofres.' },
-    { icon: '📈', title: 'Más vida con el tiempo', desc: 'Los monstruos normales doblan su vida cada pocos minutos: tu build tiene que crecer al mismo ritmo.' },
+export const runRhythm = [    { icon: '⭐', title: 'wiki.guide.elitesEvery45S', desc: 'wiki.guide.biggerTougherMonstersTheyAlwaysDropAChestAndM' },
+    { icon: '🌀', title: 'wiki.guide.hordesEvery2Min', desc: 'wiki.guide.aRingOfMonstersSurroundsYouAndClosesInSlowlyB' },
+    { icon: '👑', title: 'wiki.guide.bosses', desc: 'wiki.guide.miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop' },
+    { icon: '🧲', title: 'wiki.guide.magnet', desc: 'wiki.guide.pullsEveryGemAndChestOnTheMapVeryRareFromNorm' },
+    { icon: '💰', title: 'Zeny', desc: 'wiki.guide.droppedByMonstersAndOnlyUsedInsideTheRunToOpe' },
+    { icon: '📈', title: 'wiki.guide.moreHpOverTime', desc: 'wiki.guide.normalMonstersDoubleTheirHpEveryFewMinutesYou' },
   ] as const;
 
 export const gearSlots = [
-    { icon: '🪖', name: 'Cabeza (arriba, medio, abajo)' },
-    { icon: '👕', name: 'Armadura' },
-    { icon: '🗡️', name: 'Arma' },
-    { icon: '🛡️', name: 'Escudo' },
-    { icon: '🧣', name: 'Capa' },
-    { icon: '👢', name: 'Calzado' },
-    { icon: '💍', name: 'Accesorios' },
+    { icon: '🪖', name: 'wiki.guide.headUpperMiddleLower' },
+    { icon: '👕', name: 'wiki.guide.armor' },
+    { icon: '🗡️', name: 'wiki.guide.weapon' },
+    { icon: '🛡️', name: 'wiki.guide.shield' },
+    { icon: '🧣', name: 'wiki.guide.garment' },
+    { icon: '👢', name: 'wiki.guide.footgear' },
+    { icon: '💍', name: 'wiki.guide.accessories' },
   ];
 
 export const gearAffixes = [

@@ -8,6 +8,9 @@ import { TranslateService, type Locale } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT, createBrowserStorage } from '@shared/lib/storage';
 import { expect, it, vi } from 'vitest';
 import { StageSelectDialogComponent } from './stage-select-dialog.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 
 /** 使用者 2026-12-08：按「出發」會先開難度選單，需再按選單的「出發」確認。 */
@@ -29,6 +32,7 @@ it('切換語系時更新關卡名稱和地點', async () => {
     look: { gender: 'm', cloth: 0, hair: 1, hairColor: 0 },
   }));
 
+  await i18n.preloadDomains(['stage', 'monster']);
   const labels: readonly [Locale, string, string, string][] = [
     ['zh-TW', '普隆德拉原野', '普隆德拉南方', '首領'],
     ['es', 'Campos de Prontera', 'Al sur de Prontera', 'MVP'],
@@ -95,6 +99,7 @@ it('E1 顯示十二張關卡橫幅，鎖定關卡不能出發且不受上一張�
 
 it('原生金字塔保留解鎖門檻，三個後續關卡使用擴充標籤', async () => {
   const { fixture, root, click } = setup({ mvpsDefeated: ['goblin_king_t'] });
+  await TestBed.inject(TranslateService).preloadDomains(['stage', 'attribute', 'monster']);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   const expanded = TestBed.inject(ExpandedContentSetting);
   expanded.setEnabled(true);
@@ -213,6 +218,7 @@ it('E1 點閱新解鎖關卡後清除 NEW 並立即儲存該角色的已讀鍵',
 
 it('繁中選關畫面在頭目區、副標題和怪物提示顯示繁中名稱', async () => {
   const { fixture, root } = setup();
+  await TestBed.inject(TranslateService).preloadDomains(['stage', 'attribute', 'monster']);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   fixture.detectChanges();
 
@@ -280,6 +286,7 @@ it('怪物提示支援滑鼠、鍵盤 Escape 及觸控點擊外部', () => {
 
 it('E1 以關卡資料顯示圖卡、出場時間、頭目屬性與掉落', async () => {
   const { fixture, root, click } = setup();
+  await TestBed.inject(TranslateService).preloadDomains(['stage', 'attribute', 'monster']);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   fixture.detectChanges();
   const firstStage = root.querySelector('[data-stage="prontera"]');
@@ -310,6 +317,7 @@ it('E1 以關卡資料顯示圖卡、出場時間、頭目屬性與掉落', asyn
 
 it('E2 難度控制留在掉寶下方，滑桿、節奏及選卡時間可更新', async () => {
   const { fixture, root, click } = setup();
+  await TestBed.inject(TranslateService).preloadDomains(['stage', 'attribute', 'monster']);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   fixture.detectChanges();
   // 使用者 2026-12-08：難度面板改到「出發」後跳出的難度選單裡，選關畫面不再顯示。
@@ -443,6 +451,7 @@ it('E2 出發保存 bank 與 easy，並清除低階關卡隱藏的 Tier 3 詞綴
 it('選關怪物說明顯示弱點、抗性、HP、遠程、不會移動，並依原作規則處理無弱點／無抗性／_t 與非 jr 怪物', async () => {
   const { fixture, root, click } = setup();
   const i18n = TestBed.inject(TranslateService);
+  await i18n.preloadDomains(['stage', 'attribute', 'monster']);
   await i18n.setLocale('zh-TW');
   fixture.detectChanges();
 
@@ -476,6 +485,7 @@ it('選關怪物說明顯示弱點、抗性、HP、遠程、不會移動，並�
   expect(tagTexts()).toContain('Ranged');
   expect(tagTexts()).toContain('Does not move');
 
+  await i18n.preloadDomains(['stage', 'attribute', 'monster']);
   await i18n.setLocale('zh-TW');
   fixture.detectChanges();
 

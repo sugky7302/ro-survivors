@@ -15,9 +15,12 @@ const k2KeyPrefix = /^(?:title|settings|character|job|skill|equipment|attribute)
 const k5Paths = /^src\/(?:pages\/battle|widgets\/(?:battle-hud|battle-stat-window|level-up-picker|pause-summary|dps-meter|drop-reveal|chat-log)|entities\/skill\/ui|features\/run-progress\/ui)\//;
 const k5KeyPrefix = /^(?:battle|hud|skill|chat)\./;
 
+const k6Paths = /^src\/widgets\/(?:stage-select|wiki|achievements|festival|towerkeeper)\//;
+const k6KeyPrefix = /^(?:stage|wiki|achievement|festival|tower)\./;
+
 /** 判斷這個檔案是否已完成多層 key 遷移。 */
 export function isStrictTranslationFile(file) {
-  return k2Paths.test(file) || k3Paths.test(file) || k4Paths.test(file) || k5Paths.test(file);
+  return k2Paths.test(file) || k3Paths.test(file) || k4Paths.test(file) || k5Paths.test(file) || k6Paths.test(file);
 }
 
 /** 在 TS 與 Angular 樣板中收集可靜態判定的翻譯字串及其使用位置。 */
@@ -70,7 +73,8 @@ function scanTypeScript(content, file, add) {
     if (ts.isStringLiteralLike(node) && (migratedPrefix.test(node.text)
       || (k2Paths.test(file) && k2KeyPrefix.test(node.text) || k3Paths.test(file) && k3KeyPrefix.test(node.text)
         || k4Paths.test(file) && k4KeyPrefix.test(node.text)
-        || k5Paths.test(file) && k5KeyPrefix.test(node.text))
+        || k5Paths.test(file) && k5KeyPrefix.test(node.text)
+        || k6Paths.test(file) && k6KeyPrefix.test(node.text))
         ) && translationKeyPattern.test(node.text)) {
       add(node.text, lineAt(node));
     }

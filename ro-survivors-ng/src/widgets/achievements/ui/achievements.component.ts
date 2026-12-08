@@ -25,7 +25,7 @@ import {
 } from '@entities/achievement';
 import type { AchievementDefinition, AchievementProgress, PerkId } from '@entities/achievement';
 import { CharacterRepository, normalizeCharacter } from '@entities/character';
-import { getEquipmentById } from '@entities/item';
+import { equipmentNameKey, getEquipmentById } from '@entities/item';
 import { getMonster } from '@entities/monster';
 import {
   parsePetCollection,
@@ -60,11 +60,11 @@ export class AchievementsComponent {
   protected readonly category = signal('all');
   protected readonly newIds = signal(new Set<string>());
   protected readonly message = signal('');
-  protected readonly categories = [{ id: 'all', name: 'Todo' }, ...ACHIEVEMENT_CATEGORIES];
+  protected readonly categories = [{ id: 'all', name: 'achievement.chronicle.all' }, ...ACHIEVEMENT_CATEGORIES];
   protected readonly perks = ACHIEVEMENT_PERKS;
   protected readonly tabs = computed(() => [
-    { id: 'perks', label: this.translate.transform('Mejoras') },
-    { id: 'log', label: this.translate.transform('Logros'), hasNew: this.newIds().size > 0 },
+    { id: 'perks', label: this.translate.transform('achievement.chronicle.upgrades') },
+    { id: 'log', label: this.translate.transform('achievement.chronicle.achievements'), hasNew: this.newIds().size > 0 },
   ]);
   protected readonly current = computed(() => {
     progressRevision();
@@ -127,10 +127,12 @@ export class AchievementsComponent {
       this.assets.resolveUrl(`items/${id}.png`)
     );
   }
+  /** 取得成就獎勵的名稱 key。資料缺失時顯示物品 ID。 */
   protected rewardName(id: number): string {
-    return getEquipmentById(id)?.name ?? String(id);
+    return getEquipmentById(id) ? equipmentNameKey(id) : String(id);
   }
 
+  /** 購買一級強化並儲存成就進度。購買失敗時顯示原因。 */
   protected buy(id: PerkId): void {
     try {
       const { progress, inputs } = this.load();
@@ -141,17 +143,17 @@ export class AchievementsComponent {
       if (perk) {
         const nextRank = updated.perks[id] ?? 0;
         this.message.set(
-          this.translate.transform('¡{name} mejorada! Ahora tienes {r}/{max}.', {
+          this.translate.transform('achievement.chronicle.nameUpgradedYouNowHaveRMax', {
             name: this.translate.transform(perk.name),
             r: nextRank,
             max: perk.cost.length,
           }),
         );
       } else {
-        this.message.set(this.translate.transform('Comprado'));
+        this.message.set(this.translate.transform('achievement.chronicle.bought'));
       }
     } catch {
-      this.message.set(this.translate.transform('No se pudieron guardar los cambios.'));
+      this.message.set(this.translate.transform('achievement.chronicle.couldnTSaveTheChanges'));
     }
   }
 

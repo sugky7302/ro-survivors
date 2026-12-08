@@ -74,12 +74,8 @@ export const FESTIVAL_BOSS_CARD_POOLS: readonly (readonly number[])[] = [
 /** 各色轉蛋球抽出稀有 Boss 卡片機率（對應 bundle localFestivalCardRates） */
 export const FESTIVAL_CARD_RATES = [0.01, 0.02, 0.02] as const;
 
-/** 3 色轉蛋球西班牙文翻譯鍵（對應 bundle Xs） */
-export const FESTIVAL_BALL_NAME_KEYS = [
-  'Bola del Festival',
-  'Bola de White Lady',
-  'Bola de Evil Snake Lord',
-] as const;
+/** 3 色轉蛋球的語言 key（對應 bundle Xs） */
+export { FESTIVAL_BALL_NAME_KEYS } from '@entities/stage';
 
 export interface FestivalBalances {
   readonly balls: readonly [number, number, number];

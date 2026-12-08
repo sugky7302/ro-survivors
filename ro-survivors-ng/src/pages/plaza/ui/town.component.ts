@@ -68,7 +68,7 @@ import {
   consumeFestivalIncense,
   isFestivalActive,
 } from '@widgets/festival';
-import { WikiDialogComponent } from '@widgets/wiki';
+import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent } from '@widgets/wiki';
 import { StageSelectDialogComponent, type StageLaunchEvent } from '@widgets/stage-select';
 import { TowerkeeperComponent } from '@widgets/towerkeeper';
 import { CharacterPanelComponent, computeCharacterGearScore, type CharacterPanelChangeEvent } from '@widgets/character-panel';
@@ -417,7 +417,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       await Promise.all([
         scene.ready,
         this.loadLook(scene, manifest, character),
-        this.i18n.preloadDomains(['equipment', 'card', 'attribute', 'job', 'talent', 'monster']),
+        this.i18n.preloadDomains([
+          ...WIKI_TRANSLATION_DOMAINS, 'talent', 'tower',
+        ]),
       ]);
       if (this.destroyed || this.scene !== scene) return;
       await this.snapWalkGrid();

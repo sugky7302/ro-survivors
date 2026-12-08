@@ -34,5 +34,33 @@
   "legacyT": {
     "tienesN": "You have {n}",
     "tocaParaCerrar": "Tap to close"
+  },
+  "event": {
+    "lanternFestival": "Lantern Festival",
+    "close": "Close",
+    "fragmentsUsedToCraftIncense": "Fragments: used to craft incense",
+    "incense": "Incense",
+    "duplicate1Fragment": "Duplicate: +1 fragment",
+    "card": "Card!",
+    "newCosmetic": "New cosmetic!",
+    "tapToClose": "Tap to close",
+    "open": "Open",
+    "eachBallGivesACosmeticFromItsCollectionAndVer": "Each ball gives a cosmetic from its collection and, very rarely, the card of a Festival boss. A duplicate cosmetic gives a fragment of that ball, used to craft incense.",
+    "collectionNMax": "Collection {n}/{max}",
+    "obtained": "Obtained",
+    "nFragments": "{n} fragments",
+    "youHaveN": "You have {n}",
+    "craft": "Craft",
+    "nIncense": "+{n} incense",
+    "lightTheIncenseWithTheCheckboxAbovePlayOneIsU": "Light the incense with the checkbox above Play: one is used when you enter and Evil Snake Lord shows up in {p} of runs (without incense, {q}). In a party, one is enough.",
+    "lightIncense": "Light incense",
+    "play": "Play",
+    "gacha": "Gacha",
+    "collection": "Collection"
+  },
+  "ball": {
+    "standard": "Festival Ball",
+    "whiteLady": "White Lady Ball",
+    "evilSnakeLord": "Evil Snake Lord Ball"
   }
 }

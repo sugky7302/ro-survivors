@@ -40,7 +40,7 @@ import { EntryBackdropComponent } from '@widgets/entry-backdrop';
 import { EntryToolbarComponent } from '@widgets/entry-toolbar';
 import { OptionsComponent } from '@widgets/options';
 import { ProfileBarComponent } from '@widgets/profile-bar';
-import { WikiDialogComponent } from '@widgets/wiki';
+import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent } from '@widgets/wiki';
 import {
   assignStarterGear,
   deleteRosterCharacter,
@@ -333,7 +333,9 @@ export class CharactersComponent {
     }
   }
 
-  protected openWiki(): void {
+  /** 載入百科語系後開啟視窗。 */
+  protected async openWiki(): Promise<void> {
+    await this.i18n.preloadDomains(WIKI_TRANSLATION_DOMAINS);
     this.showWiki.set(true);
     this.wiki().nativeElement.showModal();
   }

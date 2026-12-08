@@ -11,3 +11,4 @@ export {
   type WikiSectionId,
   type WikiSectionMeta,
 } from './model/wiki.catalog';
+export { WIKI_TRANSLATION_DOMAINS } from './model/wiki-translations';

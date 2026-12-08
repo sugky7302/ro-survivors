@@ -1,1 +1,107 @@
-{}
+{
+  "keeper": {
+    "towerGuardian": "Tower Guardian",
+    "close": "Close",
+    "labelpisosDe1Minuto": "1-minute floors",
+    "bestScore": "Best score",
+    "bestFloor": "Best floor",
+    "towerPoints": "Tower points",
+    "endlessTower": "Endless Tower",
+    "killNonstopChainCombosAndClimbFloorByFloorWit": "Kill nonstop, chain combos and climb floor by floor with your Deity and your cards",
+    "onlyCharactersWithA2ndJobCanEnterTheTower": "Only characters with a 2nd job can enter the tower.",
+    "theTowerIsClosedToYouDefeatTheMvpOfStageWithT": "The tower is closed to you. Defeat the MVP of {stage} with this character to open its first 10 waves.",
+    "floor": "Floor",
+    "playFloorN": "Play floor {n}",
+    "towerFloors": "Tower floors",
+    "floorsAB": "Floors {a}–{b}",
+    "locked": "Locked",
+    "cleared": "Cleared",
+    "skillsForTheTower": "Skills for the tower",
+    "available": "Available",
+    "fromATalent": "From a talent",
+    "on": "On",
+    "couldnTSaveTheChanges": "Couldn't save the changes.",
+    "youStartWithTheseSkillsAtRank1ThereIsNoExpNoC": "You start with these skills at rank 1. There is no EXP, no chests and no loot in the tower: before each floor you pick a card that improves one of them. The rest of your power comes from your gear, your Deity and your tower upgrades.",
+    "towerUpgrades": "Tower upgrades",
+    "nFreePoints": "{n} free points",
+    "maxed": "Maxed",
+    "kafraPoints": "Kafra Points",
+    "allUpgradesGoBackToRank0AndYouGetTheSpentPoin": "All upgrades go back to rank 0 and you get the spent points back",
+    "resetUpgrades": "Reset upgrades",
+    "kp": "KP",
+    "floorN": "Floor {n}",
+    "score": "Score",
+    "noRecords": "No records",
+    "localReplays": "Local replays",
+    "localReplay": "Local replay",
+    "noLocalReplays": "No local replays",
+    "bestN": "Best: {n}",
+    "endlessFloors": "Endless floors",
+    "skills": "Skills",
+    "nOfMaxChosen": "{n} of {max} chosen",
+    "upgrades": "Upgrades",
+    "ladder": "Ladder"
+  },
+  "upgrade": {
+    "damage": {
+      "name": "Damage"
+    },
+    "crit": {
+      "name": "Critical"
+    },
+    "critDmg": {
+      "name": "Critical damage"
+    },
+    "boss": {
+      "name": "Damage to bosses and elites"
+    },
+    "dot": {
+      "name": "Damage over time"
+    },
+    "haste": {
+      "name": "Haste"
+    },
+    "cast": {
+      "name": "Cast speed"
+    },
+    "double": {
+      "name": "Double cast"
+    },
+    "area": {
+      "name": "Area"
+    },
+    "reach": {
+      "name": "Melee reach"
+    },
+    "targets": {
+      "name": "Targets"
+    },
+    "proj": {
+      "name": "Projectiles"
+    },
+    "repeat": {
+      "name": "Pulses"
+    },
+    "pierce": {
+      "name": "Pierce"
+    },
+    "hp": {
+      "name": "Max HP"
+    },
+    "guard": {
+      "name": "Toughness"
+    },
+    "flee": {
+      "name": "Dodge"
+    },
+    "regen": {
+      "name": "Regeneration"
+    },
+    "lifesteal": {
+      "name": "Lifesteal"
+    },
+    "speed": {
+      "name": "Speed"
+    }
+  }
+}

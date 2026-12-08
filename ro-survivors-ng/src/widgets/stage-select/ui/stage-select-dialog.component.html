@@ -1,10 +1,10 @@
-<ro-expedition-window [heading]="'Expediciones' | translate" [closeLabel]="'Cerrar' | translate" (closed)="closed.emit()">
+<ro-expedition-window [heading]="'stage.selector.expeditions' | translate" [closeLabel]="'stage.selector.close' | translate" (closed)="closed.emit()">
   <div expeditionSide>
     <div class="stg-gs">
-      <span>{{ 'Gearscore' | translate }}</span>
+      <span>{{ 'stage.selector.gearscore' | translate }}</span>
       <b>{{ gearScore() }}</b>
     </div>
-    <nav class="stg-list" [attr.aria-label]="'Expediciones' | translate">
+    <nav class="stg-list" [attr.aria-label]="'stage.selector.expeditions' | translate">
       @for (row of stageRows(); track row.stage.id) {
         <button type="button" class="stg-card" [class.sel]="selectedRow()?.stage.id === row.stage.id"
           [class.locked]="!row.unlock.unlocked" [class.cleared]="row.unlock.cleared"
@@ -14,13 +14,13 @@
             <ro-sprite-preview [sprite]="monsterSprite(row.stage.mvp.id)" />
           </span>
           <span class="stg-card-info">
-            <b>{{ row.stage.name | translate }}</b>
-            @if (row.stage.expanded) { <small class="stg-expanded">{{ 'Ampliado' | translate }}</small> }
+            <b>{{ stageText(row.stage.id) | translate }}</b>
+            @if (row.stage.expanded) { <small class="stg-expanded">{{ 'stage.selector.expanded' | translate }}</small> }
             <small>{{ bossType(true) }} {{ monsterName(row.stage.mvp.id) }}</small>
           </span>
-          <span class="stg-lv">{{ 'Nv {n}' | translate: { n: row.stage.levels } }}</span>
+          <span class="stg-lv">{{ 'stage.selector.lvN' | translate: { n: row.stage.levels } }}</span>
           <span class="stg-state">{{ stateKey(row) | translate }}</span>
-          @if (row.isNew) { <span class="stg-new">{{ '¡Nuevo!' | translate }}</span> }
+          @if (row.isNew) { <span class="stg-new">{{ 'stage.selector.new' | translate }}</span> }
         </button>
       }
     </nav>
@@ -33,21 +33,21 @@
           <img class="banner-art" [src]="bannerUrl(stage.id)" alt="" (error)="onBannerError($event)" />
         }
         <div class="banner-badges">
-          <span class="stg-banner-lv">{{ 'Nv {n}' | translate: { n: row.stage.levels } }}</span>
+          <span class="stg-banner-lv">{{ 'stage.selector.lvN' | translate: { n: row.stage.levels } }}</span>
           <span class="stg-state" [class.stg-state-locked]="!row.unlock.unlocked">{{ stateKey(row) | translate }}</span>
         </div>
         <ro-sprite-preview class="stg-banner-mvp" [sprite]="monsterSprite(row.stage.mvp.id)" [width]="144" [height]="166" />
         <div class="stg-banner-text banner-overlay">
-          <h3>{{ row.stage.name | translate }}</h3>
-          <p>{{ row.stage.place | translate }} · {{ bossType(true) }} {{ monsterName(row.stage.mvp.id) }}</p>
+          <h3>{{ stageText(row.stage.id) | translate }}</h3>
+          <p>{{ stageText(row.stage.id, 'place') | translate }} · {{ bossType(true) }} {{ monsterName(row.stage.mvp.id) }}</p>
         </div>
       </div>
-      @if (row.stage.description; as description) {
-        <p class="stg-sec">{{ description | translate }}</p>
+      @if (row.stage.description) {
+        <p class="stg-sec">{{ stageText(row.stage.id, 'description') | translate }}</p>
       }
 
       <section class="stg-sec">
-        <h4>{{ 'Jefes' | translate }}</h4>
+        <h4>{{ 'stage.selector.bosses' | translate }}</h4>
         <div class="stg-bosses">
           @for (boss of bosses(); track $index) {
             <button #bossTrigger type="button" class="stg-boss" [class.mvp]="boss.mvp"
@@ -64,7 +64,7 @@
       </section>
 
       <section class="stg-sec">
-        <h4>{{ 'Monstruos' | translate }}</h4>
+        <h4>{{ 'stage.selector.monsters' | translate }}</h4>
         <div class="stg-mobs">
           @for (mobId of row.stage.monsters; track mobId) {
             <button #mobTrigger type="button" class="stg-mob" [attr.aria-label]="monsterName(mobId)"
@@ -78,40 +78,40 @@
       </section>
 
       <section class="stg-sec">
-        <h4>{{ 'Botín de los jefes' | translate }}</h4>
+        <h4>{{ 'stage.selector.bossLoot' | translate }}</h4>
         <div class="stg-loots">
           @for (drop of bossLoot(); track drop.key) {
             <span class="stg-loot" [class.card]="drop.card" [title]="itemName(drop.name)">
               <img [src]="assetUrl(drop.icon)" [alt]="itemName(drop.name)" />
             </span>
           } @empty {
-            <span>{{ 'Aún por descubrir' | translate }}</span>
+            <span>{{ 'stage.selector.yetToBeDiscovered' | translate }}</span>
           }
         </div>
       </section>
 
       @if (row.unlock.needMvpStage || row.stage.gsMin || row.stage.jobLvMin || row.stage.story) {
         <section class="stg-sec">
-          <h4>{{ 'Requisitos' | translate }}</h4>
+          <h4>{{ 'stage.selector.requirements' | translate }}</h4>
           <div class="req-strip">
             @if (row.unlock.needMvpStage; as prev) {
               <span class="req-chip" [class.ok]="row.unlock.mvpOk" [class.bad]="!row.unlock.mvpOk">
-                {{ row.unlock.mvpOk ? '✓' : '✗' }} {{ 'Vence a {mvp}' | translate: { mvp: monsterName(prev.mvp.id) } }}
+                {{ row.unlock.mvpOk ? '✓' : '✗' }} {{ 'stage.selector.defeatMvp' | translate: { mvp: monsterName(prev.mvp.id) } }}
               </span>
             }
             @if (row.stage.gsMin) {
               <span class="req-chip" [class.ok]="row.unlock.gsOk" [class.bad]="!row.unlock.gsOk">
-                {{ row.unlock.gsOk ? '✓' : '✗' }} {{ 'Gearscore {min} (tienes {gs})' | translate: { min: row.stage.gsMin, gs: gearScore() } }}
+                {{ row.unlock.gsOk ? '✓' : '✗' }} {{ 'stage.selector.gearscoreMinYouHaveGs' | translate: { min: row.stage.gsMin, gs: gearScore() } }}
               </span>
             }
             @if (row.stage.jobLvMin) {
               <span class="req-chip" [class.ok]="row.unlock.jobOk" [class.bad]="!row.unlock.jobOk">
-                {{ row.unlock.jobOk ? '✓' : '✗' }} {{ 'Job Lv {n} (tienes {lv})' | translate: { n: row.stage.jobLvMin, lv: character().jobLevel } }}
+                {{ row.unlock.jobOk ? '✓' : '✗' }} {{ 'stage.selector.jobLvNYouHaveLv' | translate: { n: row.stage.jobLvMin, lv: character().jobLevel } }}
               </span>
             }
             @if (row.stage.story) {
               <span class="req-chip" [class.ok]="row.unlock.storyOk" [class.bad]="!row.unlock.storyOk">
-                {{ row.unlock.storyOk ? '✓' : '✗' }} {{ 'Supera la historia' | translate }}
+                {{ row.unlock.storyOk ? '✓' : '✗' }} {{ 'stage.selector.clearTheStory' | translate }}
               </span>
             }
           </div>
@@ -122,17 +122,17 @@
   </div>
 
   <ng-container expeditionFooter>
-    <button type="button" roButton (click)="closed.emit()">{{ 'Cerrar' | translate }}</button>
+    <button type="button" roButton (click)="closed.emit()">{{ 'stage.selector.close' | translate }}</button>
     <span class="spacer"></span>
     @if (canSkipStory()) {
-      <button type="button" roButton data-action="skip-story" (click)="onSkipStory()">{{ 'Saltar historia' | translate }}</button>
+      <button type="button" roButton data-action="skip-story" (click)="onSkipStory()">{{ 'stage.selector.skipStory' | translate }}</button>
     }
     @if (selectedRow()?.stage?.story || selectedRow()?.stage?.storyOnly) {
       <button type="button" roButton [disabled]="!selectedRow()?.unlock?.unlocked || selectedRow()?.unlock?.closed"
-        (click)="onLaunch(true)">{{ 'Historia' | translate }}</button>
+        (click)="onLaunch(true)">{{ 'stage.selector.story' | translate }}</button>
     }
     <button type="button" roButton variant="primary" data-action="depart" [disabled]="!canStartNormal()"
-      (click)="onLaunch(false)">{{ (selectedRow()?.stage?.map ? 'Partir' : 'Próximamente') | translate }}</button>
+      (click)="onLaunch(false)">{{ (selectedRow()?.stage?.map ? 'stage.selector.setOut' : 'stage.selector.comingSoon') | translate }}</button>
   </ng-container>
 </ro-expedition-window>
 
@@ -143,8 +143,8 @@
       <ro-sprite-preview [sprite]="monsterSprite(mob.id)" />
       <div><h4>{{ monsterName(mob.id) }}</h4>
         @if (mob.definition; as stats) {
-          <span>{{ 'Nv {n}' | translate: { n: stats.level } }} · {{ 'HP' | translate }} {{ stats.hp.toLocaleString(mob.locale) }} ·
-            {{ 'Daño' | translate }} {{ stats.damage }} · {{ 'EXP' | translate }} {{ stats.exp }}</span>
+          <span>{{ 'stage.selector.lvN' | translate: { n: stats.level } }} · {{ 'stage.selector.hp' | translate }} {{ stats.hp.toLocaleString(mob.locale) }} ·
+            {{ 'stage.selector.damage' | translate }} {{ stats.damage }} · {{ 'stage.selector.exp' | translate }} {{ stats.exp }}</span>
         }
       </div>
     </div>
@@ -153,7 +153,7 @@
         @for (tag of mob.tags; track $index) { <span>{{ tag }}</span> }
       </div>
     }
-    <h4>{{ 'Puede soltar' | translate }}</h4>
+    <h4>{{ 'stage.selector.canDrop' | translate }}</h4>
     @if (mob.loot.length) {
       <ul class="stg-drops">
         @for (drop of mob.loot; track drop.key) {
@@ -161,7 +161,7 @@
         }
       </ul>
     } @else {
-      <p>{{ 'Nada de equipo ni carta.' | translate }}</p>
+      <p>{{ 'stage.selector.noEquipmentOrCard' | translate }}</p>
     }
   </div>
 }
@@ -169,7 +169,7 @@
   @if (difficultyOpen()) {
     <dialog #difficultyDialog class="stg-difficulty-dialog" aria-labelledby="stg-difficulty-title"
       (cancel)="cancelDifficulty($event)" (keydown.enter)="confirmDifficulty($event)">
-      <h2 id="stg-difficulty-title" class="visually-hidden">{{ 'Dificultad' | translate }}</h2>
+      <h2 id="stg-difficulty-title" class="visually-hidden">{{ 'stage.selector.difficulty' | translate }}</h2>
       <ro-difficulty-dialog
         [(config)]="difficulty"
         [stageTier]="selectedRow()?.stage?.tier ?? 3"

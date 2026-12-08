@@ -1,1 +1,137 @@
-{}
+{
+  "chronicle": {
+    "chroniclerOfDeeds": "Chronicler of Deeds",
+    "deedPoints": "Deed points",
+    "level": "Level",
+    "nMaxUsesPerRun": "{n}/{max} uses per run",
+    "unlocked": "Unlocked",
+    "locked": "Locked",
+    "upgrade": "Upgrade",
+    "maximo": "Máximo",
+    "eachRankIsOneMoreUsePerRunUsesShowUpAsButtons": "Each rank is one more use per run. Uses show up as buttons on the level-up cards.",
+    "achievements": "Achievements",
+    "new": "New",
+    "close": "Close",
+    "upgrades": "Upgrades",
+    "nameUpgradedYouNowHaveRMax": "{name} upgraded! You now have {r}/{max}.",
+    "bought": "Bought",
+    "couldnTSaveTheChanges": "Couldn't save the changes.",
+    "all": "All"
+  },
+  "category": {
+    "stages": {
+      "name": "Stages"
+    },
+    "jobs": {
+      "name": "Jobs & levels"
+    },
+    "bosses": {
+      "name": "Bosses"
+    },
+    "hunt": {
+      "name": "Hunting"
+    },
+    "pets": {
+      "name": "Pets"
+    },
+    "feats": {
+      "name": "Feats"
+    }
+  },
+  "entryText": {
+    "s": "{s}",
+    "clearSForTheFirstTime": "Clear {s} for the first time.",
+    "bossHunterS": "Boss hunter: {s}",
+    "defeatEveryMiniBossOfSList": "Defeat every mini-boss of {s} ({list}).",
+    "secondJob": "Second job",
+    "promoteAnyCharacterToA2ndJob": "Promote any character to a 2nd job.",
+    "versatile": "Versatile",
+    "getNDifferent2ndJobs": "Get {n} different 2nd jobs.",
+    "jackOfManyTrades": "Jack of many trades",
+    "masterOfTrades": "Master of trades",
+    "getAllN2ndJobs": "Get all {n} 2nd jobs.",
+    "curious": "Curious",
+    "playRunsWithNDifferent1stJobs": "Play runs with {n} different 1st jobs.",
+    "apprenticeOfAll": "Apprentice of all",
+    "playRunsWithAllNClassic1stJobs": "Play runs with all {n} classic 1st jobs.",
+    "maxedJob": "Maxed job",
+    "reachJobLvNWithAnyCharacter": "Reach Job Lv {n} with any character.",
+    "adventurer": "Adventurer",
+    "reachBaseLvNWithAnyCharacter": "Reach Base Lv {n} with any character.",
+    "veteran": "Veteran",
+    "legend": "Legend",
+    "defeatM": "Defeat {m}",
+    "defeatMForTheFirstTime": "Defeat {m} for the first time.",
+    "mN": "{m} ×{n}",
+    "defeatMNTimes": "Defeat {m} {n} times.",
+    "defeatMS": "Defeat {m} ({s})",
+    "defeatMInSForTheFirstTime": "Defeat {m} in {s} for the first time.",
+    "mNS": "{m} ×{n} ({s})",
+    "defeatMNTimesInS": "Defeat {m} {n} times in {s}.",
+    "defeatMNTimesRewardACosmeticForAllYourCharact": "Defeat {m} {n} times. Reward: a cosmetic for all your characters.",
+    "mHunter": "{m} hunter",
+    "killNM": "Kill {n} {m}.",
+    "firstCompanion": "First companion",
+    "getAPet": "Get a pet.",
+    "breeder": "Breeder",
+    "getNDifferentPets": "Get {n} different pets.",
+    "tamer": "Tamer",
+    "runeMidgardZoo": "Rune-Midgard Zoo",
+    "evolution": "Evolution",
+    "evolveAPet": "Evolve a pet.",
+    "fullLineage": "Full lineage",
+    "getAllNEvolvedPets": "Get all {n} evolved pets.",
+    "faithfulFriend": "Faithful friend",
+    "raiseAPetToLoyal": "Raise a pet to Loyal.",
+    "loyalPack": "Loyal pack",
+    "haveNLoyalPets": "Have {n} Loyal pets.",
+    "firstBlood": "First blood",
+    "killNMonstersInTotal": "Kill {n} monsters in total.",
+    "exterminator": "Exterminator",
+    "scourgeOfMonsters": "Scourge of monsters",
+    "plagueOfRuneMidgard": "Plague of Rune-Midgard",
+    "endOfDays": "End of days",
+    "survivor": "Survivor",
+    "winNRuns": "Win {n} runs.",
+    "undefeated": "Undefeated",
+    "tireless": "Tireless",
+    "playNRuns": "Play {n} runs.",
+    "obsession": "Obsession"
+  },
+  "argument": {
+    "pronteraFields": "Prontera Fields",
+    "pronteraCulverts": "Prontera Culverts",
+    "sunkenShipStory": "Sunken Ship story",
+    "sunkenShip": "Sunken Ship",
+    "byalanIsland": "Byalan Island",
+    "payonForest": "Payon Forest",
+    "payonCave": "Payon Cave",
+    "pronteraCastle": "Prontera Castle",
+    "geffenFields": "Geffen Fields",
+    "goblinCamp": "Goblin Camp",
+    "goblinThrone": "Goblin Throne",
+    "tarou": "Tarou"
+  },
+  "perk": {
+    "reroll": {
+      "name": "Reroll deck",
+      "desc": "Swaps the cards of a level-up or a chest for new ones."
+    },
+    "rerollCard": {
+      "name": "Reroll card",
+      "desc": "Rerolls one card: same skill with a different upgrade, or the same chest slot with a different piece."
+    },
+    "banish": {
+      "name": "Banish",
+      "desc": "Removes a skill or item from the rolls for the rest of the run; if you already have it, it stops showing up for upgrades."
+    },
+    "banishUp": {
+      "name": "Banish card improvement",
+      "desc": "On a skill upgrade card, removes that upgrade (+area, +cooldown…): it won't show up again for that skill this run, and the card turns into another upgrade of the same quality. Not usable on legendaries."
+    },
+    "focus": {
+      "name": "Focus",
+      "desc": "A skill or item shows up with priority in the rolls (×3) for the rest of the run."
+    }
+  }
+}

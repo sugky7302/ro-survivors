@@ -321,5 +321,2506 @@
   "legacyW": {
     "wasd": "WASD",
     "wikiControlsFlechas": "方向鍵"
+  },
+  "guide": {
+    "whatEachOneDoes": "各素質的作用",
+    "statCalculator": "素質計算機",
+    "label1stJob": "一轉",
+    "label2ndJob": "二轉",
+    "attack": "攻擊",
+    "meleeAtk": "近戰 ATK",
+    "gear3Str": "裝備 + 3×STR",
+    "rangedAtk": "遠程 ATK",
+    "gearStr3Dex": "裝備 + STR + 3×DEX",
+    "gear3Int": "裝備 + 3×INT",
+    "meleeSkillPower": "近戰技能威力",
+    "rangedSkillPower": "遠程技能威力",
+    "magicSkillPower": "魔法技能威力",
+    "meleeBasicAttack": "近戰普通攻擊",
+    "squareRootOfPower": "威力的平方根",
+    "rhythm": "節奏",
+    "haste": "冷卻縮減",
+    "agi067": "AGI × 0.67",
+    "skillCooldowns": "技能冷卻",
+    "singleTargetCast": "單體詠唱",
+    "base": "基礎",
+    "areaCast": "範圍詠唱",
+    "doubleCast": "雙重詠唱",
+    "survival": "生存",
+    "maxHp": "最大 HP",
+    "regeneration": "回復",
+    "hpS": "HP/s",
+    "meatHeal": "肉的治療量",
+    "flee": "迴避",
+    "cap50": "上限 50%",
+    "critical": "爆擊",
+    "label303PorLuk": "3% + 每點 LUK 0.3%",
+    "thisBuildSpendsB0BStatusPointsItNeedsBBaseLv1": "這個配置花費 <b>{0}</b> 素質點數：需要 <b>基本 Lv {1}</b>。",
+    "notEvenLevel99IsEnough": "（連 99 級都不夠！）",
+    "statusPoints": "素質點數",
+    "youStartWithB0BPointsAtCharacterCreationAndEv": "建立角色時你有 <b>{0}</b> 點，每個基本 Lv 再給 <b>floor(等級 / 5) + 3</b> 點：99 級時共 <b>{1}</b> 點。素質越高，提升所需的點數越多，就像在 RO 裡：",
+    "raise": "提升",
+    "cost": "花費",
+    "totalSpent": "總花費",
+    "youCanResetYourStatsFromTheCharacterPanelAtAn": "你隨時可以在角色面板重置素質。",
+    "theDamageChain": "傷害鏈",
+    "whereAtkAndMatkComeFrom": "ATK 與 MATK 從何而來",
+    "whatEachSkillUsesIsDecidedByItsTagsNotYourJob": "技能使用哪種數值由技能標籤決定，而不是你的職業：若技能是物理的，有 STR 的服事拿鈍器一樣打得很痛。混合技能（奧術射擊、火焰箭）會把遠程 ATK 與 MATK 加總。",
+    "past50EachStrIntOrDexPointAddsLessAtkMatkThan": "超過 50 後，每點 STR、INT 或 DEX 增加的 ATK/MATK 會比前一點少（99 點約等於 79 點），但永遠不會停止增加。裝備的 ATK 與 MATK 全額計算。",
+    "powerAnAcceleratingCurve": "威力：加速成長的曲線",
+    "atkDoesNotAddFlatDamageItBecomesABPowerMultip": "ATK 不是增加固定傷害，而是轉換成<b>威力倍率</b>。前幾點幾乎看不出差別，最後幾點則非常驚人。二轉職業使用相同的曲線，為同素質一轉職業的 ×1.1；此外，部分一轉技能在某些二轉職業下傷害較低。",
+    "power": "威力",
+    "with": "搭配",
+    "labelskills1stJob": "一轉技能",
+    "labelskills2ndJob": "二轉技能",
+    "labelbasico1stJob": "一轉普攻",
+    "basic1st": "一轉基礎",
+    "theBasicAttack": "普通攻擊",
+    "theBasicAttackHitsVeryOftenSoItScalesWithTheB": "普通攻擊打得非常頻繁，因此隨威力的<b>平方根</b>成長，以免蓋過技能。二轉的提升則與技能一樣完整套用。劍士與商人（及其二轉）使用單手武器的近戰普通攻擊傷害<b>多 75%</b>，雙手武器<b>多 125%</b>；盜賊分別<b>多 35%</b> 與<b>多 50%</b>。",
+    "hitCalculator": "打擊計算機",
+    "skill": "技能",
+    "normalHit": "一般打擊",
+    "baseX7b47361a": "基礎",
+    "scalesWith": "成長依據",
+    "usesTheStatsFromTheStatsCalculatorItIsAnEstim": "使用素質計算機中的素質。這只是估算：忽略標記、增益、具特殊效果的天賦與目標弱點。",
+    "criticalAndDoubleCast": "爆擊與雙重詠唱",
+    "doubleCastMakesASkillOrAttackFireTwiceInARowW": "雙重詠唱讓技能或攻擊連續發動兩次，且不消耗額外冷卻。",
+    "manyStatsDonTAddUpLinearlyTheFirstPointsAreWo": "許多數值並非線性相加：前幾點很值錢，後面越來越少。沒有任何配置能靠堆一種東西破壞遊戲，所以平均分配通常比較划算。",
+    "interactiveCurves": "互動曲線",
+    "hasteXd0c047e5": "冷卻縮減",
+    "cooldownAt": "冷卻為",
+    "equals": "等於",
+    "area": "範圍",
+    "reachAndSpeed": "攻擊範圍與速度",
+    "ofEveryHit": "每一擊的",
+    "levels": "等級",
+    "ofTheExp": "的經驗",
+    "cooldownBase11Haste100": "冷卻 = 基礎 × 1 / (1 + 冷卻縮減 / 100)",
+    "itComesFromAgi0PerPointEachSkillSCooldownUpgr": "來源有 AGI（每點 {0}）、每個技能的冷卻強化（每個普通強化 +6）、藥水、祝福、裝備與增益。100 點讓冷卻減半；300 點剩下四分之一。詠唱速度的運作方式相同，在 DEX 縮短詠唱之後套用（單體技能 {1} DEX、範圍技能 {2} DEX 時瞬發）。",
+    "reachAndSpeedAppliedBonus1Bonus2": "攻擊範圍與速度：套用 = 加成 / (1 + 加成 / 2)",
+    "areaAddsUpAllItsSourcesGearChestsPassivesTale": "範圍會加總所有來源（裝備、寶箱、被動、天賦、技能卡片與 Deity），只經過一次曲線：+70% 以內全額，之後每一點效果遞減，逐漸接近 +200%。近戰攻擊範圍與移動速度從第一點起就會遞減，上限同樣為 +200%。",
+    "gearDefAndItsRefineWorksLikeRoHardDefItRemove": "裝備 DEF（及其精煉）如同 RO 的硬 DEF：減少每一擊一定比例的傷害，每點價值略為遞減。它與其他減免相乘，而不計入其上限。",
+    "discoveryMakesHigherQualitiesWeighMoreSkillUp": "尋寶率讓較高品質的權重更高（技能強化、寶箱道具與戰利品）。收益遞減：d / (1 + d)，每一階的權重永遠不會完全翻倍。",
+    "forEveryLevelYourBaseLvIsAboveTheMonsterItsEx": "你的基本 Lv 每比怪物高一級，牠的經驗（基本與職業）就乘以 {0}，最低 1%。等級更高的怪物給完整經驗。所以每個關卡只會讓你升到比其怪物稍高一點。",
+    "caps": "上限",
+    "stat": "素質",
+    "cap": "上限",
+    "notes": "備註",
+    "meleeBasicAttackXd6020f17": "近戰普通攻擊",
+    "whatAddsAndWhatChains": "哪些相加、哪些相乘",
+    "damageCritHpOrAreaBonusesFromDifferentSources": "來自不同來源的傷害、爆擊、HP 或範圍加成會先<b>相加</b>再套用。冷卻縮減與詠唱速度也會相加，但之後會經過其曲線。冷卻類寶箱道具會連乘：−16% 與 −12% 讓冷卻變成 74%，而不是 72%。",
+    "diminishingReturns": "收益遞減",
+    "whatTheRunAddsCountsInFullUpToAThresholdPastI": "本局獲得的加成在門檻以內全額計算；超過門檻後，每一點效果遞減，總值會接近上限但永遠不會到達。各技能的升級卡片合併計算；每張寶箱卡片與每個被動技能各自單獨計算，各有自己的曲線；裝備、天賦與 Deity 永遠全額計算。範圍另外計算：本局所得（寶箱、被動技能、卡片與 Deity）合計後只經過一條曲線，裝備與天賦則另外全額疊加。",
+    "source": "來源",
+    "fullUpTo": "全額至",
+    "ceiling": "上限",
+    "damageYouTake": "你受到的傷害",
+    "damageMax1HitArmor1Reduction1Def": "傷害 = max(1, (打擊 − 護甲) × (1 − 減免) × (1 − DEF%))",
+    "firstBFleeBIsRolledIfYouDodgeTheHitDoesNothin": "首先判定<b>迴避</b>：閃避成功時該擊無效（會看到「Miss」）。接著<b>護甲</b>從每一擊扣除固定數值（對付弱怪很有效），<b>減免</b>扣除一定比例（上限 60%），裝備 <b>DEF</b> 再額外扣除一定比例。",
+    "perLandedHit": "每次命中",
+    "averageWithFlee": "計入迴避的平均",
+    "youAvoid": "你閃避了",
+    "ofTheDamage": "的傷害",
+    "healing": "治療",
+    "how": "方式",
+    "label01HpSPorPuntoDeVitMasLaDeEquipoYCo": "每點 VIT 0.1 HP/秒，加上裝備與寶箱（部分僅限站立或移動時）",
+    "meat": "肉",
+    "heals15OfMaxHpMin30DroppedBy15OfMonstersAlway": "回復最大 HP 的 15%（至少 30）。1.5% 的怪物會掉落，菁英必定掉落，頭目掉落兩份。低 HP 且 45 秒沒吃到肉時，下一次擊殺必定掉落。",
+    "levelUp": "升級",
+    "eachRunLevelHeals30OfMaxHp": "每升一級本局等級回復最大 HP 的 30%。",
+    "lifesteal": "吸血",
+    "healsPartOfTheDamageYouDealUpTo3OfYourHpPerSe": "回復部分造成的傷害，每秒最多回復 HP 的 3%。",
+    "revive": "復活",
+    "someItemsAndTalentsBringYouBackAtFullHpOncePe": "部分道具與天賦能讓你每局滿血復活一次。",
+    "vitAlsoIncreasesHealingFromMeatBy2PerPoint": "VIT 也會讓肉的治療量每點提高 2%。",
+    "statusEffects": "狀態效果",
+    "bossesTelegraph": "頭目會預告",
+    "miniBossAndMvpSkillsMarkTheRedAreaTheyWillHit": "小頭目與 MVP 的技能會標示即將命中的紅色區域，並從內部逐漸填滿：填滿時仍在裡面的人會被擊中。遠程怪物會在你腳下標示圓圈，箭矢則可以走出其射線來閃避。",
+    "bossResistance": "頭目抗性",
+    "miniBossesAndMvpsResistPartOfTheDamageFromThe": "小頭目與 MVP 會抵抗以下技能的部分傷害，包括其天賦與 Deity。也會抵抗下列的普通攻擊；其他技能與其餘普通攻擊造成完整傷害。",
+    "basicAttacksDuring0": "{0}期間的普通攻擊",
+    "wanderingShadow": "遊蕩暗影",
+    "label0SinDeityAlJefeAlQueApunta": "{0}（無Deity）對其瞄準的首領",
+    "shieldBash": "盾牌衝擊",
+    "labelcapsulasDe0": "{0}的膠囊",
+    "vending": "露天商店",
+    "pronteraLibrarian": "普隆德拉圖書館員",
+    "searchTheWiki": "搜尋 Wiki…",
+    "wiki": "Wiki",
+    "theGameLoop": "遊戲循環",
+    "everyRunLevel": "每個本局等級",
+    "damage": "傷害",
+    "healOnLevelUp": "升級時治療",
+    "cardsToChoose": "可選卡片",
+    "theseBonusesMultiplyOnTopOfEverythingElseAtRu": "這些加成會乘在其他所有加成之上：本局等級 30 時，同樣的卡片打出的傷害比等級 1 高 87%。",
+    "controls": "操作",
+    "action": "動作",
+    "keyboardMouse": "鍵盤與滑鼠",
+    "mobileGamepad": "手機／手把",
+    "move": "移動",
+    "wasd": "WASD",
+    "arrows": "方向鍵",
+    "click": "點擊",
+    "touchJoystickLeftStick": "觸控搖桿 · 左搖桿",
+    "damageMeter": "傷害統計",
+    "minimapButton": "小地圖按鈕",
+    "pauseCloseWindows": "暫停／關閉視窗",
+    "startB": "Start · B",
+    "pickACard": "選擇卡片",
+    "tapA": "點擊 · A",
+    "theControllerCanBeTurnedOffInOptionsControlsU": "手把可在「選項 › 操作 › 使用手把」中關閉（僅限該瀏覽器）。使用通用手把時，如果 L2 和 R2 同時會移動一個軸，遊戲會在按下時察覺，並把它們當成 LT/RT。",
+    "tipEveryRunStartsWithA30SecondSoftOpeningWith": "提示：每局開頭有 30 秒的緩衝期，怪物較少也較慢。趁這段時間拿到你的第一個技能。",
+    "stats": "素質",
+    "refine": "精煉",
+    "jeweler": "珠寶商",
+    "expeditions": "遠征",
+    "theFiveQualities": "五種品質",
+    "chance": "機率",
+    "skillUpgrade": "技能強化",
+    "weaponAtkMatk": "武器 ATK/MATK",
+    "whereTheyApply": "適用範圍",
+    "what": "項目",
+    "whatQualityChanges": "品質會改變什麼",
+    "skillUpgrades": "技能強化",
+    "multipliesHowMuchTheUpgradeAddsLegendaryOnesA": "讓強化的加成倍增。傳說強化等於一次兩個強化（一個史詩加一個稀有）。整數類（目標、投射物）：普通 +1、史詩 +2、傳說 +3；但有上限的 +投射物例外，永遠以普通卡片一次 +1。貫穿機率從普通的 2% 到傳說的 10%。",
+    "chestItems": "寶箱道具",
+    "withinEachItemSRangeCommonGivesTheMinimumAndL": "在各道具的範圍內，普通給最小值，傳說給最大值。",
+    "equipment": "裝備",
+    "moreAffixesSeeGearAndSlightlyMoreAtkMatkOnWea": "更多詞綴（見「裝備」），武器的 ATK/MATK 也略高。",
+    "bossesNeverDropCommonPieces": "頭目永遠不會掉落普通品質的裝備。",
+    "twoDifferentLevels": "兩種不同的等級",
+    "baseLv": "Base Lv",
+    "upTo99GrantsStatusPointsForStrAgiVitIntDexAnd": "最高 99。提供 STR、AGI、VIT、INT、DEX 與 LUK 的素質點數。所需經驗呈指數成長，與 RO 相同。",
+    "jobLv": "Job Lv",
+    "upTo0EachLevelGrantsOneTalentPointItRisesMore": "最高 {0}。每一級給一點天賦點數。升級速度是基本 Lv 的兩倍以上。",
+    "runLevel": "本局等級",
+    "startsAt1EveryRunAndIsLostAtTheEndGrantsSkill": "每局從 1 開始，結束時歸零。提供技能與強化卡片。",
+    "baseLvExp": "基本等級經驗",
+    "monstersBelowYourBaseLvGiveLessAndLessExpHalf": "等級低於你基本等級的怪物給的經驗越來越少（每差一級減半）：想繼續升級就得前往更高的關卡。",
+    "howFarJobLvRisesInEachStage": "各關卡能把職業等級練到多高",
+    "risesWellUntil": "順利成長至",
+    "pastThatJobLvTheStageBarelyGivesJobExpMoveOnT": "超過該職業等級後，關卡幾乎不再給職業經驗：請前往下一個關卡。最後衝到 50 需要反覆刷斐揚洞穴。",
+    "talentTrees": "天賦樹",
+    "eachJobHasThreePermanentTalentTreesEachRowNee": "每個職業有三棵永久的天賦樹。每一列需要在該樹中每前一列投入 <b>{0} 點</b>，有些天賦需要先把另一個點滿（樹上的箭頭）。天賦會強化特定技能（更多傷害、更多目標、錐形、新效果）或你的數值，最後幾列的天賦會改變技能的玩法。",
+    "asA2ndJobOnlyOneOfItsThreeBranchesCanReceiveP": "二轉時，三個分支中只有一個能投入點數：你的專精。一轉的點數維持轉職時的分配。用分支上的「專精…」按鈕選擇，並可在同一面板花 200 卡普拉點數重置。",
+    "browseEveryTalentTree": "瀏覽所有天賦樹",
+    "youCanResetTalentsFromTheCharacterPanel": "你可以在角色面板重置天賦。",
+    "sockets": "寶石孔",
+    "gearFromTier3StagesHasOneJewelSocketBesidesIt": "第 3 階關卡的裝備除了卡片孔外還有一個寶石孔；Relic 有兩個。第 1、2 階裝備沒有。雙手武器上的寶石效果 ×{0}，因為不能裝備盾牌。寶石也會提高 GS。",
+    "whereTheyComeFrom": "來源",
+    "everyBossAndMiniBossInATier3StageDropsAnEmera": "第 3 階關卡的每個頭目和小頭目死亡時都會掉落一顆綠寶石（綠色），地上會有光柱；簡單模式下機率為 {0}。組隊時每位玩家各掉一顆，不參與 Need/Greed；分配時不在場的話，會透過郵差寄給你。品質與裝備一樣，受發現率和難度影響。其他寶石在珠寶商製作。",
+    "inThePronteraPlazaThreeTabsBreakEachJewelGive": "在普隆德拉廣場。有三個分頁。粉碎：每顆寶石依品質給寶石粉（{0}）。製作：{1} 寶石粉和 {2} 卡普拉點數換一顆你選擇顏色的寶石，附帶其素質或你職業的某個技能；品質機率固定（{3}）。鑲嵌：把寶石鑲到第 3 階裝備上。",
+    "jewelsBelongToTheAccountInTheirOwnBagAndCanTB": "寶石屬於帳號，放在專屬的袋子裡，不能交易。鑲過寶石的裝備會永久綁定，即使取下寶石也一樣。取下寶石會使其碎掉且不給寶石粉。精煉使裝備損毀時，寶石也會一起消失。同一技能的寶石在兩件裝備上會疊加。",
+    "requirements": "條件",
+    "toEnterAStageYouNeedToHaveBeatenThePreviousMv": "要進入關卡，你必須<b>用該角色</b>擊敗前一個 MVP，且身上裝備達到最低裝備分數。普隆德拉城還需要職業等級 50：這是二轉的劇情，只能玩一次。",
+    "runsAlwaysStartAtRunLevel1SoInHigherStagesMon": "每局都從本局等級 1 開始，因此在高等關卡中，怪物一開始較弱，前幾分鐘內才達到完整強度。頭目永遠以完整強度登場。",
+    "inNormalStagesAllOfTheirMonstersShowUpFromThe": "一般關卡從第一分鐘起就會混合出現所有怪物，血量、傷害與經驗值依本局進行到的時間而定：不必等到最後才能獵殺最後登場的怪物（或取得牠們的卡片）。劇情與無盡之塔仍按波次出現。",
+    "story": "劇情",
+    "expanded": "擴充",
+    "comingSoon": "即將推出",
+    "defeatMvp": "擊敗 {mvp}",
+    "labelmvpDe0": "{0}的 MVP",
+    "openFromTheStart": "一開始就開放",
+    "npcs": "NPC",
+    "yourCharacter": "你的角色",
+    "yourCharacterButtonOpensTheirPanelGearCardsSt": "角色按鈕會開啟角色面板：裝備、卡片、素質、天賦、寵物與紀錄。素質與天賦也在那裡重置。背包、未插的卡片、礦石與卡普拉點數屬於帳號：所有角色共用。",
+    "howToGetThem": "取得方式",
+    "theirEggDropsFromTheirMonsterLikeCards0FromNo": "牠們的蛋和卡片一樣由對應的怪物掉落：一般怪物 {0}，首領與小首領 {1}。已經擁有的寵物不會再掉落。進化後的寵物不是從蛋孵化：要讓前一隻寵物進化才能取得。",
+    "intimacy": "親密度",
+    "from": "來源",
+    "bonus": "加成",
+    "intimacyRisesByPlayingRunsWithThePetAbout3Lon": "和寵物一起遊玩就會提升親密度（大約 3 場長時間的遊戲達到忠誠）。達到親密時，寵物飼育員會以 {0} 卡普拉點數販賣牠的配件：加成變為 ×{1}。進化需要寵物達到忠誠，並擊敗其首領 {2} 次（帳號中任何角色都可以）。",
+    "whenYouPlaySoloYourPetCommentsOnTheRunItGreet": "單人遊玩時，寵物會對關卡發表意見：開始時跟你打招呼、生命值低時擔心你、連續擊殺時替你加油、倒下時會難過（最多每半分鐘一句）。組隊時不會說話。",
+    "everyPetLoyalBonusNoAccessory": "所有寵物（忠誠加成、無配件）",
+    "evolvesFrom0": "由{0}進化",
+    "egg": "蛋",
+    "achievements": "成就",
+    "achievementsAreAccountWideMilestonesStagesCle": "成就是帳號共用的里程碑：通關關卡、二轉、擊敗 MVP、狩獵怪物… 每個成就首次達成時給予事蹟點數，事蹟記錄者可用點數兌換抽卡特權等級：每一級為每局多一次使用次數。",
+    "defeatingEachStageBoss200TimesAlsoGivesItsCos": "擊敗每個關卡首領 200 次還會獲得它的外觀，所有角色都能使用（「外觀」分頁）。",
+    "category": "分類",
+    "points": "點數",
+    "storyMode": "劇情模式",
+    "someStagesHaveAStoryVersionWithDialogueAndCut": "部分關卡有包含對話與過場動畫的劇情版本。劇情版沒有難度設定也沒有戰利品：結束時從卡片中選擇獎勵。劇情要先於關卡的一般版本遊玩，一般版本要在劇情中擊敗其 MVP 後才會開啟。",
+    "sunkenShip": "失事輪",
+    "yourFirstOfficialMissionWithSiblingsLainAndHa": "你和萊恩、哈魯兄妹在瑟蕾娜指揮下的第一個正式任務。",
+    "pronteraCastle": "普隆德拉城",
+    "theRoyalWeddingTheOrcAssaultAndYour2ndJobAdva": "皇家婚禮、獸人襲擊與你的二轉晉升。",
+    "theTower": "塔",
+    "labelsoloParaPersonajesCon2ndJobPisosDe": "僅限二轉角色。每層一分鐘、越來越難，怪物源源不絕：要通過每一層，必須達到最低分數，若有首領還要在時間內擊殺；否則本局結束。第 10、20、30……層持續兩分鐘，只有該區段的 MVP 出現，每 15 秒召喚 30 隻怪物：你必須及時擊殺牠。開始時選擇你某個技能的神祇（每 10 層提升一級），每層開始前從提供的普通強化卡片中選一張，一張給普通攻擊，你攜帶的每個技能各一張（傷害 +3%、HP +0.5%，就像升級一樣）；每個區段第 5 與第 10 層之後，卡片為史詩。通過第 50 層會為你所有角色解鎖 Blood Savage 染料（到造型師那裡換上）。每局只能儲存並繼續一次，從所在樓層的起點開始。塔的強化與技能用塔自己的點數向守護者購買。",
+    "floors5560And65GiveTheBloodSavageHelmEyepatch": "第 55、60、65 層會解鎖 Blood Savage 頭盔、眼罩與圍巾（外觀，在角色的「外觀」分頁換上）。",
+    "onFloorsThatCharacterHasAlreadyClearedYouCanS": "在該角色已經通過的樓層，可以用計分板上的速度按鈕（或 V 鍵）把遊戲加速到 x2 或 x4；加速時畫面會降到最低。到達尚未通過的樓層時，會自動回到正常速度與你的畫面設定。計分方式與正常速度相同。",
+    "floorByFloorMode": "逐層模式",
+    "toClimbAtYourOwnPaceYouStartOnTheFloorWhereYo": "讓你慢慢往上爬：從你上次停下的樓層開始，帶著你的神祇和已有的卡片（已經不攜帶的技能的卡片不算），像另一種模式一樣一層一層往上。進入前也可以全部重新選擇：神祇以及到該層為止每層一張卡片，品質照舊。倒下、沒達成某層目標或離開時，下次會回到你所在的樓層，帶著到最後通關那層為止的卡片。這個模式沒有分數，但每通關一層都會獲得該層的塔點數，並計入你的最佳樓層：計分模式的 x2/x4 速度，以及塔的染料和外觀。「重新開始」會讓你回到第 1 層、沒有卡片；最佳樓層、點數和已解鎖的內容都會保留。",
+    "close": "關閉",
+    "labellos2ndJobsEstanEnDesarrolloSusSkil": "二轉職業仍在開發中：技能、天賦與數值在正式推出前可能變動。",
+    "inDevelopment": "開發中",
+    "atBJobLv0BThePronteraCastleStoryOpensWhereYou": "<b>職業 Lv {0}</b> 時會開放普隆德拉城的劇情，在那裡完成二轉。每個一轉職業可以在兩個之間選擇。吟遊詩人與舞孃是同一個職業：男性角色為吟遊詩人，女性角色為舞孃。二轉保留一轉的天賦樹與技能，加入自己的天賦樹並多 {1} 點，HP 為 ×2 到 ×3，多一個技能欄位，ATK/MATK 的價值也稍高一些（×1.1）。",
+    "scalesWithXdf6444fd": "成長依據",
+    "startingSkill": "初始技能",
+    "comesFrom": "轉職自",
+    "advancesTo": "晉升為",
+    "mount": "坐騎",
+    "pecoPeco": "大嘴鳥",
+    "howTheyWork": "運作方式",
+    "whenYouReachLv20InAStageYouPickTheDeityOfOneO": "在關卡中達到 Lv 20 時，你可以為一個技能選擇神祇（任何你攜帶的技能）。它從 1 級開始，每 10 級提升一級（Lv 30、40、50…），沒有上限：下方的數字會隨之成長。它不再從寶箱出現；它的欄位與神器分開。在無盡之塔中，你會在開始時選一個，每 10 層提升一級。",
+    "artifacts": "神器",
+    "theyComeFromChestsInTheirOwnSlotTheyWorkForAn": "從寶箱取得，放在自己的欄位。任何職業都適用。每次精煉再加一次數值。",
+    "deity": "神祇",
+    "plusEvery0DeityThe1KeepsThoseSkills": "另外還有{0}的所有神祇：{1}保留那些技能。",
+    "theRhythm": "節奏",
+    "chests": "寶箱",
+    "openingAChestOffersThreeOptionsFromDifferentS": "開啟寶箱會提供三個不同欄位的選項。空欄位可能出現該欄位的任何道具；已有道具的欄位只會再次出現該道具，用來精煉（無上限）。每個寶箱都比上一個貴：",
+    "cost3025N15NZenyNChestsAlreadyOpened": "費用 = 30 + 25·n + 1.5·n² 金幣（n = 已開啟的寶箱數）",
+    "elitesAlwaysDropAChestAndNormalMonstersVeryRa": "菁英必定掉落寶箱，一般怪物極少掉落（0.25%）。",
+    "ifYouHaveTheZenyToOpenItAChestThatEntersYourP": "如果你有足夠的金幣，進入拾取範圍（和寶石相同）的寶箱會飛向你，抵達時打開。金幣不夠時寶箱會留在原地。",
+    "chestsDonTOfferWhatYouCanTUseReachOnlyShowsUp": "寶箱不會提供你用不到的東西：只有當普通攻擊或某技能是近戰時才會出現攻擊範圍，持續傷害只在本局中你已造成中毒、燃燒或流血後才會出現，詠唱速度只在你有需要詠唱的技能時出現，STR 只在有物理傷害時出現，INT 只在有魔法或治療時出現。",
+    "pickingCardsAndPieces": "選擇卡片與道具",
+    "the0And1ButtonsAreSeparateTheFirstPicksEachLe": "「{0}」與「{1}」是兩個獨立的按鈕：前者隨機選擇每次升級的卡片，後者隨機選擇寶箱的道具，不會顯示面板。親手選擇升級卡片或寶箱道具時，神聖泡泡會讓你 0.5 秒內不受傷害；使用自動時不會出現。",
+    "meleeBuildsOnly": "僅限近戰配置",
+    "onlyAfterPoisoningBurningOrBleeding": "需先造成中毒、燃燒或流血",
+    "aDeityTransformsASkillYouCarryThisRunItChange": "神祇會改造你本局攜帶的一個技能：改變其運作方式。它不會從寶箱出現：達到 Lv 20 時從你所有技能中選一個，之後每 10 級提升一級，沒有上限。它有自己的欄位；開啟「自動技能」或「自動寶箱」時，會自動放在升級次數最多的技能上。",
+    "rollPerksChronicler": "抽卡特權（事蹟記錄者）",
+    "upTo01PerRun": "每局最多 {0} 次。",
+    "onceBoughtItCanBeTurnedOffAtTheChronicler": "購買後可在事蹟記錄者處關閉。",
+    "difficulty": "難度",
+    "beforeLeavingYouCanRaiseTheDifficultyEachSlid": "出發前可以提高難度。每個滑桿強化怪物的一個面向，並平均分配獎勵：全部拉滿時，戰利品加倍。單人遊玩時，滑桿可以拉得更高，戰利品最高 ×2.5。",
+    "control": "控制",
+    "extraLootAtMax": "拉滿時的額外戰利品",
+    "savedUpLevelUps": "累積升級",
+    "beforeHeadingOutYouAlsoChooseHowYouLevelUpRig": "出發前也要選擇升級方式。「立即」：每次升級和每個寶箱都會暫停關卡。「累積」：升級和寶箱會存起來而不暫停關卡，「升級」按鈕（B 鍵）會顯示你累積了多少；按下後依序選完全部，先寶箱再等級，選到最後一個才會關閉。寶箱在撿起時付款（仍有機會免費），卡片在打開時才抽出；每次升級的回復在升級時立即生效。若帶著累積的升級倒下，它們就會消失。劇情與無盡之塔仍然一級一級升。",
+    "equipmentSlots": "裝備欄位",
+    "tiersAndBasePower": "階級與基礎強度",
+    "aPieceSPowerDoesnTDependOnItsRoNameButOnTheBT": "一件裝備的威力不取決於它在 RO 中的名稱，而是取決於掉落關卡的<b>階級</b>。第 1 階級的武器有 {0}–{1} ATK（法杖與書為 MATK），每一階級多 10%。在這個範圍內，武器類型的定位和 RO 一樣：短劍、拳套與鞭子在最下面；劍與鈍器在中間；斧與矛稍高；雙手武器在最上面。防具 DEF 與詞綴數值會乘以階級（第 2 階級 = ×2）。",
+    "affixesByQuality": "依品質的詞綴",
+    "quality": "品質",
+    "affixes": "詞綴",
+    "thePieceIsNamedAfterItsHighestPrimaryStatKnif": "裝備以其最高的主要素質命名：「力量之短劍」。",
+    "gearThatDropsDuringARunIsBUnidentifiedBYouSee": "關卡中掉落的裝備是<b>未鑑定</b>的：可以看到品質，但詞綴要等關卡結束才會揭曉。",
+    "refineHollgrehennTheBlacksmith": "精煉（鐵匠忽克連）",
+    "level": "等級",
+    "ore": "礦石",
+    "success": "成功率",
+    "totalPower": "總強度",
+    "ifARefineFailsThePieceBreaksAndIsLostWithItsC": "精煉失敗時，裝備會連同卡片一起損毀消失。+4 以內安全。礦石可用卡普拉點數向礦石商人購買。飾品、中／下頭飾與初始裝備無法精煉。賣出時，每個精煉等級會加上該等級礦石價格的一半。",
+    "cards": "卡片",
+    "everyMonsterCanDropItsRoCardVeryRareMoreLikel": "每種怪物都可能掉落其 RO 卡片（非常稀有；頭目機率較高）。在角色面板將卡片插入裝備的插槽；穿著該裝備時即可獲得卡片加成。",
+    "gearscore": "裝備分數",
+    "aNumberToCompareAtAGlanceWhatAPieceOrCardIsWo": "一個數字，讓你一眼比較裝備或卡片<b>對你的職業</b>的價值：+STR 對劍士很棒，對魔法師則很差。每件裝備也會依階級與品質加分。雙手武器（連同卡片）算 ×1.6，因為無法裝備盾牌。關卡要求你身上裝備的最低裝備分數（寵物也算）。",
+    "kafraPoints": "卡普拉點數",
+    "theAccountCurrencyEarnThemBySellingGearAndCar": "帳號共用的貨幣。把裝備與卡片賣給礦石商人即可賺取，可用來購買礦石、寵物配件等。公平交易上線後賺到的點數可以交易，也能在交易中給出（包括收到的點數）。之前的點數不行，而且會先被花掉。",
+    "autoSkills": "自動技能",
+    "autoChests": "自動寶箱",
+    "uso": "uso",
+    "usos": "usos",
+    "eachPieceS": "每件裝備的 ★",
+    "manyPiecesCarrySomethingOfTheirOwnTakenFromWh": "許多裝備帶有自己的屬性，取自它們在 RO 中的效果：說明中的 <b>★</b>。它在所有品質都會出現，與詞綴分開，數值會乘以掉落關卡的階級（第 2 階級 = ×2）與精煉。👑 = 小頭目或 MVP：牠們掉落裝備的機率比一般怪物高得多。",
+    "lanternFestivalGearDroppedByItsMonstersManySh": "🏮 = 燈籠節裝備：由燈籠節的怪物掉落。許多與一般裝備同名，但 ★ 不同。",
+    "festival": "燈籠節",
+    "noOnlyItsTierAndAffixes": "無 ★：只有階級與詞綴",
+    "eachCardOnlyFitsOneKindOfPieceHeadgearCardsFi": "每張卡片只能插入一種裝備（頭飾卡片適用於頭部的三個部位）。每種怪物都會掉落自己的卡片，機率非常低；頭目（👑）高得多。卡片加成會隨卡片的階級（其怪物掉落的最低關卡的階級）與怪物類型提高：小頭目卡片多 25%，MVP 卡片多 50%；若一張卡片有兩種效果，每種只有 60%。裝備精煉不影響卡片加成。",
+    "inTheLanternFestivalRegularMonstersDropTheirC": "在燈籠節，一般怪物會掉落自己的卡片；頭目不會：頭目的卡片只會極少數地從廣場機器的扭蛋中開出。",
+    "stageReward": "關卡獎勵",
+    "eachRunYouStartWithJustYourWeaponSBasicAttack": "每局一開始你只有武器的普通攻擊。升級時會提供你職業的技能，直到 <b>{0} 個欄位</b>填滿（二轉 {1} 個）；之後卡片會強化你已有的技能。技能沒有等級上限：每張強化卡片會依卡片品質提升技能的一個面向（傷害、冷卻、範圍……），而且傷害沒有上限，所以永遠有東西可以強化。你職業的招牌技能會出現在第一次選擇中。",
+    "skillsFireOnTheirOwnWhenOffCooldownAndATarget": "技能冷卻結束且有目標時會自動施放。需要詠唱的技能在蓄力時會鎖定目標（範圍技能會在地面顯示圓圈）。菁英與頭目優先：在射程內時技能會先打牠們。",
+    "upgradesBySkillType": "依技能類型的強化",
+    "type": "類型",
+    "whatCanImprove": "可強化的項目",
+    "manySkillsAlsoImproveTheirOwnEffectsFrostDive": "許多技能也會強化自身的效果：冰凍術的冰凍時間、施毒的毒傷、增益的強度…",
+    "bProjectilesBRangedBasicAttacksBowRodInstrume": "<b>投射物：</b>遠程普通攻擊（弓、法杖、樂器……）與衝鋒箭從卡片最多只能獲得 <b>+{0} 投射物</b>，每次一個，永遠是普通卡片。魔法師的附魔攻擊沒有 +投射物 卡片。卡片帶來的 +目標 也有上限：<b>+{1}</b>。神祇、天賦與裝備另計，永遠可以再往上疊加。<br><b>貫穿：</b>是機率。每張卡片提供 2%（普通）到 10%（傳說），持弓的弓箭手基礎有 20%。每貫穿一個敵人都會重新判定，所以一發射擊可以連續穿過好幾個敵人。全部加總後機率上限為 75%。本來就會穿過一切的技能不變。",
+    "everySkill": "所有技能",
+    "label0ConservaTodasLasSkillsDe1YAprende": "{0}保留{1}的所有技能，並從天賦樹學會以下技能。二轉仍在開發中：其技能可能會調整。",
+    "thisJobHasNoSkillsOfItsOwnYet": "此職業目前還沒有專屬技能。",
+    "targets": "目標",
+    "instantCast": "瞬發",
+    "cast": "詠唱",
+    "everyEnemyInItsAreaNoCap": "範圍內所有敵人，無上限",
+    "passesThroughEveryEnemyInItsPathNoCap": "貫穿路徑上的所有敵人，無上限",
+    "b0BWhenLearnedCardsAddUpTo1TalentsAddOnTop": "習得時 <b>{0}</b> 個；卡片最多 +{1}，天賦另計",
+    "b0BWhenLearnedTalentsAddMoreCardsDonT": "習得時 <b>{0}</b> 個；天賦可再增加（卡片不會）",
+    "b0BCardsDonTAddMore": "<b>{0}</b> 個（卡片不會增加）",
+    "theLoopOfARun": "一局遊戲的循環",
+    "welcomeToTheLibrary": "歡迎來到圖書館",
+    "everythingYouNeedToSurviveTheHorde": "在怪物群中生存所需的一切知識",
+    "strAgiVitIntDexLuk": "STR · AGI · VIT · INT · DEX · LUK",
+    "roStats": "RO 素質",
+    "spentOutsideRunsTheyApplyToEveryRun": "在局外分配，適用於每一局",
+    "character": "角色",
+    "howEveryHitIsComputed": "每一擊如何計算",
+    "atkMatkAndPower": "ATK、MATK 與威力",
+    "oneNumberScalesEverySkill": "一個數字決定所有技能的強度",
+    "combat": "戰鬥",
+    "capsAndCurvesOfEveryBonus": "各項加成的上限與曲線",
+    "diminishingReturnsX948d52c2": "收益遞減",
+    "stackingASingleBonusGetsLessAndLessEffective": "只堆單一加成，效果會越來越差",
+    "mechanics": "機制",
+    "damageTakenHealingStatuses": "受到傷害、治療、狀態",
+    "holdingTheHorde": "撐住怪物群",
+    "howIncomingDamageIsReduced": "受到的傷害如何減免",
+    "typesUpgradesAndEverySkill": "類型、強化與所有技能",
+    "skills": "技能",
+    "earnedAndUpgradedByLevelingUpDuringTheRun": "在本局中升級時取得並強化",
+    "fromCommonToLegendary": "從普通到傳說",
+    "qualities": "品質",
+    "theSameFiveColoursForEverythingYouFind": "你找到的所有東西都使用相同的五種顏色",
+    "loot": "戰利品",
+    "elitesHordesChestsAndDifficulty": "菁英、怪物群、寶箱與難度",
+    "insideARun": "本局之中",
+    "whatHappensDuringEachStageSMinutes": "每個關卡的那幾分鐘內會發生什麼",
+    "run": "本局",
+    "whatEachSkillSDeityDoes": "每個技能的神祇效果",
+    "pickedAtLv20ItTransformsASkill": "於 Lv 20 選擇：改造一個技能",
+    "label0Jobs1stY2ndJob": "{0} 種職業：一轉與二轉",
+    "jobs": "職業",
+    "from1stJobTo2ndJobAtPronteraCastle": "在普隆德拉城從一轉晉升二轉",
+    "baseLvJobLvAndTrees": "基本等級、職業等級與天賦樹",
+    "growingYourCharacter": "培養你的角色",
+    "whatStaysBetweenRuns": "局與局之間保留的東西",
+    "progress": "成長",
+    "tiersAffixesCardsSmith": "階級、詞綴、卡片、鐵匠",
+    "whatBossesDropAndWhatTheSmithDoes": "頭目會掉落什麼，以及鐵匠能做什麼",
+    "itsAndWhereItDrops": "★ 屬性與掉落處",
+    "gearBySlot": "各部位裝備",
+    "everythingThatDropsInTheStages": "關卡中掉落的一切",
+    "theirBonusesAndWhoDropsThem": "加成與掉落怪物",
+    "cardsBySlot": "各部位卡片",
+    "everyCardThatDropsInTheStages": "關卡中掉落的所有卡片",
+    "theJewelerAndTier3Sockets": "珠寶商與第 3 階的寶石孔",
+    "jewels": "寶石",
+    "oneMoreSocketOnTier3Gear": "第 3 階裝備多一個孔",
+    "mapsBossesAndRequirements": "地圖、頭目與條件",
+    "stages": "關卡",
+    "eachOneOpensByBeatingThePreviousMvp": "擊敗前一個 MVP 即可開啟",
+    "world": "世界",
+    "whoIsWho": "誰是誰",
+    "theFountainPlaza": "噴泉廣場",
+    "whereEveryJourneyBeginsAndEnds": "每段旅程的起點與終點",
+    "label0CompanerosConBonus": "{0} 隻有加成的夥伴",
+    "pets": "寵物",
+    "theyFollowYouInRunsAndGrantTheirBonus": "在遊戲中跟著你並提供加成",
+    "companions": "夥伴",
+    "chroniclerAndStoryMode": "事蹟記錄者與劇情模式",
+    "deedsAndStories": "事蹟與故事",
+    "whatCountsForTheWholeAccount": "整個帳號共用的紀錄",
+    "account": "帳號",
+    "endlessWaves": "無盡波次",
+    "endlessTower": "魔物終結塔",
+    "keepKilling": "不停擊殺",
+    "endgame": "Endgame",
+    "howToPlay": "怎麼玩",
+    "damageAtkMatk": "傷害：ATK 與 MATK",
+    "defenseStatuses": "防禦與狀態",
+    "theRun": "本局",
+    "deityByJob": "各職業神祇",
+    "levelsTalents": "等級與天賦",
+    "gearRefine": "裝備與精煉",
+    "pronteraPlaza": "普隆德拉廣場",
+    "achievementsStory": "成就與劇情",
+    "atkMatk": "ATK / MATK",
+    "hastePoints": "冷卻縮減點數",
+    "remainingCooldown": "剩餘冷卻",
+    "summedBonus": "加總加成",
+    "areaX7c6cbc58": "範圍",
+    "reachAndSpeedXb0d180d5": "攻擊範圍與速度",
+    "withoutCurve": "不經曲線",
+    "gearDef": "裝備 DEF",
+    "damageRemoved": "減少的傷害",
+    "discovery": "尋寶率",
+    "levelsAbove": "高出等級",
+    "expGranted": "獲得經驗",
+    "gearAtk": "裝備 ATK",
+    "gearMatk": "裝備 MATK",
+    "baseCrit": "基礎爆擊",
+    "perLukPoint": "每點 LUK",
+    "baseCritDamage": "基礎爆擊傷害",
+    "doubleCastPerDex": "每點 DEX 雙重詠唱",
+    "doubleCastPerLuk": "每點 LUK 雙重詠唱",
+    "matk": "MATK",
+    "hybrid": "混合",
+    "neutral": "無屬性",
+    "damageUpgrades": "傷害強化（+%）",
+    "damageBonus": "傷害加成（+%）",
+    "areaReachSpeed": "範圍 · 攻擊範圍 · 速度",
+    "bonusX00699fcd": "加成（+%）",
+    "def": "DEF",
+    "discoveryX8eab0d9f": "尋寶率",
+    "discoveryX56de3366": "尋寶率（+%）",
+    "exp": "EXP",
+    "levelsAboveTheMonster": "高於怪物的等級",
+    "damageReduction": "傷害減免",
+    "label75ContandoBuffsTemporales": "含暫時增益 75%",
+    "agi02AndLuk01PerPoint": "每點 AGI 0.2%、LUK 0.1%",
+    "label3DeLaVidaS": "每秒最大 HP 的 3%",
+    "anythingAboveHealsNothing": "超出部分不會治療",
+    "chestDiscount": "寶箱折扣",
+    "fromTheRunFullUpTo0ThenACurveGearAndTalentsAd": "本局所得：+{0}% 以內全額，之後走曲線；裝備與天賦另外全額疊加",
+    "fromTheRunSoftCurveGearAndTalentsAddInFullOnT": "本局所得走平緩曲線；裝備與天賦另外全額疊加",
+    "projectilesFromCards": "卡片帶來的 +投射物",
+    "rangedBasicAttacksAndArrowRepelDeityTalentsAn": "遠程普通攻擊與衝鋒箭；神祇、天賦與裝備另計",
+    "pulsesFromCards": "卡片帶來的 +脈衝",
+    "skillsWithPulsesOrVolleysArrowShowerArrowRain": "有脈衝或齊射的技能（Arrow Shower、Arrow Rain、金幣雨……）；天賦、神祇與無盡之塔強化另計",
+    "targetsFromCards": "卡片帶來的 +目標",
+    "allSkillsTalentsDeityAndEndlessTowerUpgradesA": "所有技能；天賦、神祇與無盡之塔強化另計",
+    "pierce": "貫穿",
+    "label758EnemigosMas": "75%（多 8 個敵人）",
+    "aChancePerEnemy210PerCard10FromDeity20ForArch": "每個敵人一次機率：每張卡片 2–10%，神祇 10%，弓箭手持弓 20%",
+    "cooldown": "冷卻",
+    "never0": "永遠不會是 0",
+    "eachPointIsWorthLess": "每一點的價值遞減",
+    "eachSkillSLevelUpCards": "各技能的升級卡片",
+    "poisonDamage": "毒傷害",
+    "chestsAndPassives": "寶箱與被動技能",
+    "criticalDamage": "爆擊傷害",
+    "everythingFromTheRunTogether": "本局所有來源合計",
+    "monsterHit": "怪物打擊",
+    "armor": "護甲",
+    "reduction": "減免（%）",
+    "fleeX8a173ff9": "Flee (%)",
+    "swordsmanAndArcherLineBasicAttacks": "劍士系與弓箭手系的普通攻擊",
+    "allPoisonFromAnySkill": "所有中毒傷害（任何技能）",
+    "extraArrowsOfBowBasicAttacksAllButTheFirstPer": "弓普通攻擊的額外箭矢（每個目標第一支以外）",
+    "str": "STR",
+    "strength3AtkPerPointOnMeleeJobs1AtkOnRangedJo": "力量：近戰職業每點 +3 ATK，遠程職業每點 +1 ATK。",
+    "agi": "AGI",
+    "agility067HastePerPoint40LowerCooldownOnAllSk": "敏捷：每點 +0.67 冷卻縮減（99 時所有技能冷卻減少 40%），每點 +0.2% 迴避（裝備的 AGI 也算）。",
+    "vit": "VIT",
+    "vitality2MaxHp01HpSRegenerationAnd2PotionHeal": "體力：每點 +2% 最大 HP、+0.1 HP/秒回復與 +2% 藥水治療量。",
+    "int": "INT",
+    "intelligence3MatkPerPointDamageAndHealingOfMa": "智力：每點 +3 MATK（魔法職業的傷害與治療）。每分配 1 點，物理技能的毒傷害 +2%。",
+    "dex": "DEX",
+    "dexterityShorterCastsInstantAt100DexForSingle": "靈巧：縮短詠唱（單體 100 DEX、範圍 150 DEX 時瞬發）。每點 +0.1% 雙重詠唱；遠程職業每點另 +3 ATK。",
+    "luk": "LUK",
+    "luck03Crit01FleeAnd005DoubleCastPerPoint": "幸運：每點 +0.3% 爆擊、+0.1% 迴避與 +0.05% 雙重詠唱。",
+    "baseDamage": "基礎傷害",
+    "theSkillSOwnValueItNeverChangesDuringTheRun": "技能本身的數值：本局中不會改變",
+    "label1Mejoras": "× (1 + 強化)",
+    "damageUpgradesFromCardsAndTheSkillSTalentsAdd": "來自卡片與技能天賦的傷害強化（加算）",
+    "powerX1267a4b1": "× 威力",
+    "meleeAtkRangedAtkOrMatkDependingOnTheSkill": "依技能而定：近戰 ATK、遠程 ATK 或 MATK",
+    "damageX6423c5f7": "× 傷害",
+    "damageBonusesFromGearChestsAndTalentsRunLevel": "來自裝備、寶箱與天賦的傷害加成，× 本局等級，× 增益",
+    "label90110": "× 90–110%",
+    "randomVarianceOfEveryHit": "每一擊的隨機浮動",
+    "criticalXec4bce5a": "× 爆擊",
+    "siEsCritico16DeBaseMasElDanoCriticoQueSumes": "爆擊時：基礎 ×1.6，再加上你額外的爆擊傷害",
+    "target": "× 目標",
+    "bossesElitesUndeadMarkedPoisonedPetrifiedTarg": "頭目、菁英、不死族、被標記、中毒、石化的目標…",
+    "element": "× 屬性",
+    "label15SiElElementoDeLaSkillLeGanaAlDel": "技能屬性剋制怪物屬性時 ×1.5，屬性相同時 ×0.75（水、火、地、風或神聖）。水 > 火 > 地 > 風 > 水；神聖 > 暗影與不死；念 > 念；無屬性一律 ×1。有效時數字為橘色，被抵抗時為灰色",
+    "melee": "近戰",
+    "gearAtk3Str": "裝備 ATK + 3 × STR",
+    "bashMammoniteEnvenomWeaponStrikes": "狂擊、金錢攻擊、施毒、武器打擊…",
+    "ranged": "遠程",
+    "gearAtkStr3Dex": "裝備 ATK + STR + 3 × DEX",
+    "doubleStrafeArrowsShurikenBullets": "二連矢、箭矢、手裡劍、子彈…",
+    "magic": "魔法",
+    "gearMatk3Int": "裝備 MATK + 3 × INT",
+    "boltsSoulStrikeHealHolyLight": "箭術、聖靈召喚、治癒術、神聖之光…",
+    "stun": "暈眩",
+    "theMonsterStandsStillWithoutAttackingBossesCa": "怪物停在原地不攻擊。頭目無法被暈眩。",
+    "freeze": "冰凍",
+    "frozenSolidInPlaceBossesCanTBeFrozenSomeSkill": "被凍在原地。頭目無法被冰凍。部分技能對冰凍目標造成額外傷害。",
+    "slow": "緩速",
+    "movesSlowerWorksOnBossesToo": "移動變慢。對頭目也有效。",
+    "blind": "致盲",
+    "getsDisorientedAndCanTChaseYouProperly": "迷失方向，無法好好追你。",
+    "poison": "毒",
+    "damageOverTimePoisonsFromDifferentSkillsDonTS": "持續傷害。不同技能的毒不會疊加：只有最強的會生效，除非天賦另有說明。物理技能的毒取決於技能傷害與 ATK，每分配 1 點 INT 再 +2%（裝備的 INT 不算）：STR 與 INT 混點比全點 STR 更強。",
+    "burn": "燃燒",
+    "fireDamageOver10S": "10 秒內持續造成火焰傷害。",
+    "bleed": "流血",
+    "spreadsPartOfTheHitSDamageOver3S": "將該擊的部分傷害分攤在 3 秒內。",
+    "petrify": "石化",
+    "turnsItToStoneWithTalentsPetrifiedTargetsTake": "使目標石化；搭配天賦時，石化目標會受到額外傷害。",
+    "knockback": "擊退",
+    "pushesItAwayBossesCanTBePushed": "把目標推開。頭目無法被推開。",
+    "label0Str": "+{0} STR",
+    "label0Agi": "+{0} AGI",
+    "label0Vit": "+{0} VIT",
+    "label0Int": "+{0} INT",
+    "label0Dex": "+{0} DEX",
+    "label0Luk": "+{0} LUK",
+    "label0DeCritico": "+{0}% 爆擊",
+    "label0DeDano": "+{0}% 傷害",
+    "label0HpMaximo": "+{0} 最大 HP",
+    "label0DeCeleridad": "+{0} 冷卻縮減",
+    "label0HpS": "+{0} HP/秒",
+    "label0DeFlee": "+{0}% 迴避",
+    "label0DeDanoRecibido": "-{0}% 受到傷害",
+    "label0DeRapidezDeCasteo": "+{0} 詠唱速度",
+    "label0DeHpMaximo": "最大 HP +{0}%",
+    "label0CuracionDeLaCarne": "+{0}% 肉的治療量",
+    "label0DeArmadura": "+{0} 護甲",
+    "label0HpSAlMoverte": "移動時 +{0} HP/秒",
+    "label0DeVelocidadDeMovimiento": "+{0}% 移動速度",
+    "thePlaza": "廣場",
+    "pronteraIsYourBaseTalkToTheNpcsSpendStatsAndT": "普隆德拉是你的基地。和 NPC 交談、分配素質與天賦、裝備戰利品。",
+    "theExpedition": "遠征",
+    "theExpeditionCaptainSendsYouToAStageEveryRunS": "遠征隊長會派你前往關卡。每局都從本局等級 1 開始，只有普通攻擊。",
+    "survive": "生存",
+    "youOnlyMoveYourBasicAttackAndSkillsFireOnThei": "你只需要移動：普通攻擊與技能只要準備好、射程內有目標就會自動施放。",
+    "monstersDropExpGemsEveryRunLevelYouPickOneOf3": "怪物會掉落經驗寶石。本局每升一級就從 3 張卡片中選一張：新技能（一轉最多 {0} 個欄位，二轉 {1} 個）或已有技能的強化。",
+    "elitesDropChestsOpeningThemCostsZenyAndGrants": "菁英會掉落寶箱。開啟需要金幣，可獲得本局道具（藥水、秘藥、祝福、料理與神器）。",
+    "bossesAndMvp": "頭目與 MVP",
+    "miniBossesArriveOnScheduleAndTheMvpAtTheEndBe": "小頭目會按時出現，MVP 在最後登場。擊敗 MVP 會為該角色解鎖下一個關卡。",
+    "whenTheRunEndsYouKeepCharacterExpBaseLvAndJob": "一局結束後，你保留角色經驗（基本等級與職業等級）、裝備與卡片。這就是讓你在下一次挑戰變得更強的東西。",
+    "expToNextLevelLogScale": "升到下一級所需經驗（對數刻度）",
+    "emerald": "祖母綠",
+    "ruby": "紅寶石",
+    "citrine": "黃水晶",
+    "topaz": "黃玉",
+    "aquamarine": "海藍寶",
+    "anyPieceStrAgiVitIntDexOrLuk": "任何裝備：STR、AGI、VIT、INT、DEX 或 LUK。",
+    "weaponAndShieldDamageOfOneSkillOfYourJobOrOfT": "武器與盾牌：你職業的某個技能或普通攻擊的傷害（普通攻擊的適用於任何職業）。",
+    "accessoryOneUtilityForASkillOfYourJobChosenAm": "飾品：你職業某個技能的一種效用，從該技能適用的效用中選擇（急速、範圍、距離或穿透）。",
+    "headgearAllThreePartsCritHasteAreaOrCritDamag": "頭飾（三個部位）：暴擊、急速、範圍或暴擊傷害。",
+    "armourGarmentAndShoesMaxHpRegenerationOrDamag": "鎧甲、披肩與鞋子：最大 HP、回復或減傷。",
+    "expeditionCaptain": "遠征隊長",
+    "pickAStageAndDifficultyAndHeadOutAMarksANewly": "選擇關卡與難度後出發。「!」表示新解鎖的關卡。",
+    "oreMerchant": "礦石商人",
+    "buysYourGearAndCardsForKafraPointsAndSellsRef": "用卡普拉點數收購你的裝備與卡片，並販售精煉礦石。",
+    "weaponDealer": "武器商人",
+    "sellsTheStartingWeaponsFor60KafraPointsTheOne": "以 60 卡普拉點數販售初始武器：只賣你的角色能裝備的，買下後屬於該角色。",
+    "hollgrehennTheBlacksmith": "鐵匠忽克連",
+    "refinesGearUpTo10WithOresCarefulFrom5ItCanBre": "用礦石將裝備精煉到 +10。小心：+5 起可能會損毀。",
+    "chroniclerOfDeeds": "事蹟記錄者",
+    "recordsAccountAchievementsAndWithTheirPointsS": "記錄帳號成就，並用其點數販售抽卡特權（重抽、放逐、專注…）。",
+    "petKeeper": "寵物管理員",
+    "sellsYourPetsAccessoriesAndEvolvesThem": "販售寵物配件並讓寵物進化。",
+    "presetKafra": "預設組合卡普拉",
+    "saves3PresetsPerCharacterWithTheirStatsTalent": "每個角色可儲存 3 組預設組合：素質、天賦、裝備與其卡片、外觀、染色與寵物，一鍵即可換回。",
+    "stylist": "造型師",
+    "changesHairstyleHairColourAndClothingDyeForFr": "免費更換髮型、髮色與服裝染色。",
+    "librarian": "圖書館員",
+    "meThisWiki": "我：就是這個 Wiki。",
+    "festivalHost": "節慶主持人",
+    "takesYouToTheLanternFestivalTheSeasonalStageI": "帶你前往季節關卡燈籠節：那裡的怪物會掉落自己的裝備和卡片，每個頭目還會掉一顆扭蛋（造型和頭目卡片）。從她的面板也可以打開扭蛋、查看收藏。",
+    "breaksJewelsIntoGemDustCraftsNewOnesAndSocket": "把寶石粉碎成寶石粉、製作新寶石，並鑲嵌到第 3 階裝備上。詳見「寶石」章節。",
+    "towerGuardian": "塔之守護者",
+    "theEndlessTowerGateEndlessWaves": "魔物終結塔的入口：無盡波次。",
+    "forFemaleCharactersWhipDancesThatEmpowerYouAn": "女性角色專用。以鞭子跳舞，強化你並迷惑怪物群。與吟遊詩人共用技能與天賦樹。",
+    "forMaleCharactersSongsPlayedOnAnInstrumentTha": "男性角色專用。以樂器演奏歌曲，強化你並迷惑怪物群。與舞孃共用技能與天賦樹。",
+    "rank": "等級",
+    "label1stJobs": "一轉職業",
+    "label2ndJobs": "二轉職業",
+    "hp": "HP",
+    "speed": "速度",
+    "gearDropsFromMonstersEachOneSRoDropsAndBelong": "裝備由怪物掉落（各自在 RO 中的掉落物），屬於帳號：你所有的角色共用。死亡永遠不會讓你失去已經擁有的東西。{0}一般怪物與菁英在最低難度時每局最多掉落 {1} 件，全部拉滿時最多 {2} 件；每隻首領另外最多掉落一件。",
+    "duringTheRunWhatAMonsterDropsFallsOnTheGround": "關卡中，怪物掉落的東西會落在地上：裝備（帶有其品質的光柱）或卡片。靠近時會自己飛過來，距離很遠也行，關卡不會暫停，並告訴你那是什麼。即使沒有撿，也已經是你的了。如果結束時無法領取（遊戲關閉或連線中斷），戰利品會在你重新進入時放進你的帳號。組隊時，每個人都能看到並撿起自己的那一份，結束時再全部分配。",
+    "numberOfEnemies": "敵人數量",
+    "enemyDamage": "敵人傷害",
+    "enemyHealth": "敵人血量",
+    "enemySpeed": "敵人速度",
+    "numberOfEvents": "事件數量",
+    "potion": "藥水",
+    "elixir": "秘藥",
+    "blessing": "祝福",
+    "dish": "料理",
+    "range": "範圍",
+    "phracon": "Phracon",
+    "emveretarcon": "Emveretarcon",
+    "orideconWeaponsEluniumOthers": "神之金屬（武器）· 鋁（其他）",
+    "elitesEvery45S": "每 45 秒出現菁英",
+    "biggerTougherMonstersTheyAlwaysDropAChestAndM": "更大更強的怪物。必定掉落寶箱與肉。",
+    "hordesEvery2Min": "每 2 分鐘出現怪物群",
+    "aRingOfMonstersSurroundsYouAndClosesInSlowlyB": "一圈怪物包圍你並慢慢收攏：在被困住前突圍。",
+    "bosses": "頭目",
+    "miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop": "小頭目按時出現，MVP 在最後登場。會掉落裝備、卡片與寵物蛋。",
+    "magnet": "磁鐵",
+    "pullsEveryGemAndChestOnTheMapVeryRareFromNorm": "吸取地圖上所有寶石和寶箱。一般怪物極少掉落；菁英有 10% 機率。",
+    "droppedByMonstersAndOnlyUsedInsideTheRunToOpe": "由怪物掉落，只在本局中使用：用來開寶箱。",
+    "moreHpOverTime": "血量隨時間成長",
+    "normalMonstersDoubleTheirHpEveryFewMinutesYou": "一般怪物每隔幾分鐘血量就會翻倍：你的配置也得以相同速度成長。",
+    "headUpperMiddleLower": "頭部（上、中、下）",
+    "weapon": "武器",
+    "shield": "盾牌",
+    "garment": "披肩",
+    "footgear": "鞋子",
+    "accessories": "飾品",
+    "headgear": "頭飾",
+    "accessory": "飾品",
+    "other": "其他"
+  },
+  "skill": {
+    "bash": {
+      "description": "對最近的敵人施以強力一擊。傷害強化卡會讓它有機率暈眩敵人。"
+    },
+    "magnum": {
+      "description": "在身邊引發火焰爆炸並擊退敵人。"
+    },
+    "swordDance": {
+      "description": "劍舞：從你身邊向外擴展，分三段斬擊脈衝，一段比一段遠。離你越近的敵人會全部吃到，但只有第一段造成完整傷害；其餘造成 80%。"
+    },
+    "provoke": {
+      "description": "挑釁附近敵人：5 秒內受到的傷害 +20%。"
+    },
+    "demoralizingShout": {
+      "description": "降低附近敵人士氣的吶喊：6 秒內造成的傷害減少 20%，並對其造成少量傷害。"
+    },
+    "shieldBash": {
+      "description": "向最近的敵人投射光之盾：擊中沿途所有目標。若投出多面，每個敵人只有第一面命中的盾造成完整傷害；其餘造成 25%。需要盾牌。"
+    },
+    "endure": {
+      "description": "你硬扛攻擊：8 秒內受到傷害 -24%。"
+    },
+    "hpRecovery": {
+      "description": "10 秒內每秒回復最大生命的 1%。只在生命低於 80% 時施放。"
+    },
+    "soulStrike": {
+      "description": "靈魂彎曲飛向敵人（對念屬性有效）。每級多一個靈魂。"
+    },
+    "napalm": {
+      "description": "對最近的敵人及其周圍施以幽靈打擊。片刻後，幽靈回響會使範圍內的敵人暈眩 0.8 秒（頭目除外）。"
+    },
+    "fireWall": {
+      "description": "在你與敵人之間升起火牆。牆內的敵人移動速度降低 25%。"
+    },
+    "frostDiver": {
+      "description": "沿地面延伸的冰痕，凍結敵人。不造成傷害：純控場。"
+    },
+    "sight": {
+      "description": "環繞你旋轉 10 秒的火焰，會燒傷碰到的敵人。火焰燃燒期間，每 3 秒向外射出到中距離再返回，燒傷沿途所有敵人。"
+    },
+    "thunderstorm": {
+      "description": "在一群敵人上方降下雷暴。"
+    },
+    "doubleStrafe": {
+      "description": "極快的箭矢齊射，左右交替彎曲射向最近的敵人。"
+    },
+    "arrowShower": {
+      "description": "對敵群射出扇形箭矢：命中前方所有敵人並擊退。射出 2 輪。等級與卡片最多 5 輪；每輪傷害比前一輪低 10%。範圍帶來的射程增加會越來越少。"
+    },
+    "arrowRain": {
+      "description": "向天空射出一輪箭矢，隨即落在被標記的敵群上。"
+    },
+    "retreat": {
+      "description": "你向後跳離最近的敵人，落地時射出強力一箭，貫穿直線上的一切。1.5 秒內免疫傷害。"
+    },
+    "arcaneShot": {
+      "description": "對射程內最大敵群的中心發射奧術射擊：命中時釋放脈衝，把附近怪物（頭目除外）拉向中心。"
+    },
+    "fireArrow": {
+      "description": "向最近的敵人拋射火焰箭：如火球般爆炸，對命中範圍內的一切造成傷害並點燃，火花濺射到更外圍燃燒周圍敵人。"
+    },
+    "arrowRepel": {
+      "description": "巨大箭矢，貫穿所有敵人並將其遠遠擊退。若射出多支，每個敵人只有第一支命中的箭造成完整傷害；其餘造成 50%。"
+    },
+    "concentration": {
+      "description": "10 秒內：AGI 與 DEX +12%。"
+    },
+    "heal": {
+      "description": "光之脈衝：治療自己並傷害周圍敵人（對不死與暗屬性有效）。超出最大 HP 的治療量會儲存為恩典：下一次治癒術會將其釋放為額外傷害（最多 +100%）。"
+    },
+    "holyLight": {
+      "description": "對視野內的頭目降下聖光柱；若無頭目則落在最大的敵群上：非常強的一擊，也會波及周圍（對不死與暗屬性有效）。"
+    },
+    "ruwach": {
+      "description": "光球如護盾般環繞你旋轉 10 秒：傷害並推開碰到的敵人，並持續旋轉（對不死與暗屬性有效）。依 ATK 或 MATK 中較高者成長。"
+    },
+    "decreaseAgi": {
+      "description": "使周圍敵人緩速並造成少量神聖傷害的波動。神聖之光與光獵對緩速中的敵人傷害 +30%。"
+    },
+    "signumCrucis": {
+      "description": "以神聖之環淨化周圍地面 6 秒：每秒傷害圈內敵人並加以標記。被標記的敵人受到你所有神聖技能的傷害提高（對不死與暗屬性有效）。"
+    },
+    "aquaBenedicta": {
+      "description": "將聖水灑向最近的敵群：水窪持續 6 秒，每秒傷害站在其中的敵人，你站在裡面時會回復 HP。"
+    },
+    "blessing": {
+      "description": "為自己賜福 12 秒：傷害提高、詠唱加快。"
+    },
+    "holySmite": {
+      "description": "對最近的敵人施以受祝福的錘擊：兇猛的物理打擊並使其短暫暈眩。每命中一個敵人就祝福你的武器一次：接下來的普通攻擊傷害 +50%，並釋放擊中周圍的神聖波動。需要鈍器、拳套或書本。"
+    },
+    "envenom": {
+      "description": "帶毒的快速刺擊（持續傷害）。裝備弓時，改為射出毒箭。"
+    },
+    "sandAttack": {
+      "description": "撒出扇形沙子：傷害前方所有敵人並致盲 2.3 秒（致盲的敵人會四處遊蕩不攻擊）。"
+    },
+    "throwStone": {
+      "description": "向最近的敵人丟石頭：紮實的一擊並使其暈眩。"
+    },
+    "hiding": {
+      "description": "每隔一段時間隱身 1.8 秒：敵人碰不到你且你移動更快。現身後 4 秒內傷害提高 10%。"
+    },
+    "poisonBomb": {
+      "description": "向一群敵人丟出毒藥瓶：爆裂後傷害所有敵人，並使其重度中毒 4.5 秒。"
+    },
+    "shadowstep": {
+      "description": "出現在附近最強敵人的背後並使其暈眩；2 秒內迴避 +15%、移動速度 +50%。每次跳躍後 0.5 秒內免疫傷害。"
+    },
+    "fanOfKnives": {
+      "description": "在身邊連續擲出兩輪扇形飛刀，命中附近所有敵人。卡片最多 3 輪；每輪傷害比前一輪低 20%。"
+    },
+    "caltrops": {
+      "description": "在你與敵人之間撒下一圈撒菱：踩到的敵人受到傷害並減速。"
+    },
+    "mammonite": {
+      "description": "對最近的敵人施以非常強力的金幣打擊。"
+    },
+    "cartRevolution": {
+      "description": "用手推車撞向敵人：擊中周圍所有敵人並將其擊飛。"
+    },
+    "crazyUproar": {
+      "description": "戰吼：接下來 3 個技能多波及 1 個敵人。"
+    },
+    "enlargeWeight": {
+      "description": "HP 低於 20% 時架起手推車：恢復最大 HP 的 20%，推開周圍所有敵人，4 秒內受到傷害 -80%，但移動速度降低 25%。"
+    },
+    "zenyRain": {
+      "description": "讓金幣如雨般落在一片區域：3 次脈衝，每個敵人第一次被擊中時暈眩 1.2 秒，每次都會在 10 秒內使金錢攻擊對被波及者 +50%。頭目不會暈眩：在這段時間內改為受到所有傷害提高 30%。"
+    },
+    "cartRush": {
+      "description": "推著手推車朝前進方向衝鋒，期間不受傷害：輾過擋路的敵人並將其推開，殺出一條路。停下時暈眩 3 公尺內的敵人 1 秒。"
+    },
+    "vending": {
+      "description": "擺下一台自動販賣機：最近的 40 名敵人會在 3.5 秒內朝它衝去，它每受到一次打擊就吐出一顆膠囊，在其中一名敵人身上爆炸。圓圈內的首領不會朝它衝去，它每 0.5 秒會朝他們丟一顆。接著它爆成金幣雨，傷害周圍所有敵人，圓圈內三分之一範圍造成完整傷害，越遠越低（邊緣為 50%），每存在 1 秒傷害提高 4%。"
+    },
+    "tornadoKick": {
+      "description": "迴旋踢，擊中並擊退周圍敵人。"
+    },
+    "heelDrop": {
+      "description": "對最近的敵人施以腳跟踢，使其暈眩 1.1 秒。"
+    },
+    "roundhouse": {
+      "description": "迴旋踢，擊中並拋飛周圍敵人。"
+    },
+    "counterKick": {
+      "description": "被擊中時反擊（每 3.6 秒），造成範圍傷害。"
+    },
+    "sprint": {
+      "description": "拔腿狂奔：5 秒內速度 +35%。"
+    },
+    "shuriken": {
+      "description": "貫穿的手裡劍。"
+    },
+    "kunai": {
+      "description": "極快的扇形苦無。"
+    },
+    "huuma": {
+      "description": "巨型手裡劍，飛出再飛回，貫穿一切。"
+    },
+    "flamingPetals": {
+      "description": "落在敵群上的火焰花瓣。"
+    },
+    "lightningStrike": {
+      "description": "在你周圍釋放電流。"
+    },
+    "tripleAction": {
+      "description": "扇形三連射。"
+    },
+    "rapidShower": {
+      "description": "對最近的敵人連射子彈。"
+    },
+    "spreadAttack": {
+      "description": "霰彈槍轟擊周圍所有敵人。"
+    },
+    "desperado": {
+      "description": "向四面八方射擊。"
+    },
+    "groundDrift": {
+      "description": "在敵群上爆炸的手榴彈。"
+    },
+    "tracking": {
+      "description": "對視野內最強的敵人精準射擊。"
+    },
+    "brandishSpear": {
+      "description": "在大嘴鳥上橫掃前方一切：傷害並推開扇形範圍內的敵人。"
+    },
+    "chargeAttack": {
+      "description": "大嘴鳥衝向 6 公尺內最強的敵人：距離越遠打得越重（最多兩倍）並使其暈眩。"
+    },
+    "pierce": {
+      "description": "對最近的敵人連刺三下。"
+    },
+    "spearBoomerang": {
+      "description": "擲出長矛：貫穿所有敵人並回到手中。"
+    },
+    "autoCounter": {
+      "description": "敵人攻擊你時，你會猛烈反擊（並以較弱的力道打擊其周圍）。"
+    },
+    "bowlingBash": {
+      "description": "對最近的敵人施以兩記雙手劍重擊並將其擊飛：其後方的敵人受到該擊 60% 的傷害並被擊退。"
+    },
+    "spearQuicken": {
+      "description": "10 秒內：+25 冷卻縮減與 +4% 爆擊。"
+    },
+    "shieldCharge": {
+      "description": "持盾衝向最近的敵人：大嘴鳥向前猛衝，擊中、推開並可能暈眩直線上的所有敵人。需要盾牌。"
+    },
+    "holyCross": {
+      "description": "對最近的敵人施以兩道十字形聖光斬擊（對不死與暗屬性有效）。"
+    },
+    "grandCross": {
+      "description": "在身邊展開巨大的光之十字：沉重的神聖傷害（對不死與暗屬性有效），但消耗當前 HP 的 8%。"
+    },
+    "shieldBoomerang": {
+      "description": "擲出盾牌：擊中沿途所有目標並回到手臂上。需要盾牌。"
+    },
+    "autoGuard": {
+      "description": "12 秒內，盾牌格擋 25% 受到的攻擊（不造成任何傷害）。需要盾牌。"
+    },
+    "meteorStorm": {
+      "description": "隕石隨機落在一群敵人身上：每顆都會範圍爆炸並可能暈眩。"
+    },
+    "firePillar": {
+      "description": "火柱從一群敵人腳下噴發，連續燃燒四次。"
+    },
+    "frostNova": {
+      "description": "在身邊爆發冰霜：傷害附近敵人並冰凍 2 秒。"
+    },
+    "stormGust": {
+      "description": "在敵群上降下巨大暴風雪：多次冰擊，擊退並可能冰凍。"
+    },
+    "jupitelThunder": {
+      "description": "對最近的敵人發射雷球：沉重傷害並將其擊飛。貫穿一個敵人。"
+    },
+    "lordOfVermilion": {
+      "description": "在大範圍內降下無盡雷電：多次打擊並可能致盲敵人。"
+    },
+    "volcano": {
+      "description": "在腳下升起火焰領域 8 秒：燃燒其中的敵人，你站在裡面時傷害 +10%。"
+    },
+    "deluge": {
+      "description": "在腳下引水淹沒地面 8 秒：在其中時每秒回復 2% HP，踏入的敵人會被浸濕（變慢並受到些許傷害）。"
+    },
+    "earthSpike": {
+      "description": "最近敵人的腳下冒出岩刺並將其擊飛。每級多一根尖刺。"
+    },
+    "heavensDrive": {
+      "description": "大地在一群敵人腳下爆出尖刺：五次脈衝將其推開。"
+    },
+    "hindsight": {
+      "description": "10 秒內，每次普通攻擊有 30% 機率對目標施放火箭術、冰箭術或雷擊術（隨 MATK 成長）。"
+    },
+    "abracadabra": {
+      "description": "隨機法術：流星雨、冰霜爆發、雷擊怪物群、治療、拉近並暈眩敵人的重力，或好運降臨（6 秒內 +30% 傷害）。"
+    },
+    "blitzBeat": {
+      "description": "你的獵鷹對隨機敵人俯衝三次，也會傷害其周圍敵人。"
+    },
+    "detecting": {
+      "description": "你的獵鷹標記視野內最強的 3 個敵人：6 秒內受到傷害提高 20%。"
+    },
+    "claymoreTrap": {
+      "description": "在敵人附近設置 2 個陷阱：第一個被踩到的會爆炸並傷害周圍所有敵人。持續 12 秒。"
+    },
+    "sandman": {
+      "description": "向一群敵人撒出魔法沙：使其睡眠 2.5 秒（頭目減半）。"
+    },
+    "beastStrafing": {
+      "description": "對射程內最強的敵人射出兩支重箭：對頭目與菁英 +50% 傷害。"
+    },
+    "phantasmicArrow": {
+      "description": "巨大的幻影之箭：貫穿所有敵人並將其遠遠擊退。"
+    },
+    "arrowVulcan": {
+      "description": "對最近的敵人快速連射五支箭。"
+    },
+    "dissonance": {
+      "description": "你演奏（或跳）出糟糕的東西：四次不協調音符脈衝傷害附近敵人。"
+    },
+    "lullaby": {
+      "description": "使附近敵人睡眠 2.5 秒的搖籃曲（頭目減半）。"
+    },
+    "lokisVeil": {
+      "description": "在腳下展開 8 秒的帷幕：其中的敵人被致盲且傷害減半。"
+    },
+    "drumBattlefield": {
+      "description": "12 秒內：+12% 傷害與 +1 護甲。"
+    },
+    "siegfried": {
+      "description": "10 秒內受到傷害減少 15%。"
+    },
+    "sanctuary": {
+      "description": "淨化腳下地面 8 秒：在其中時每秒回復 1.5% HP，踏入的敵人會燃燒（對不死與暗屬性有效）。"
+    },
+    "safetyWall": {
+      "description": "光之屏障環繞你，吸收接下來受到的 3 次攻擊。"
+    },
+    "benedictio": {
+      "description": "祝福周圍地面：傷害附近敵人（對不死與暗屬性有效），並使其在 5 秒內受到傷害提高 15%。"
+    },
+    "magnusExorcismus": {
+      "description": "神聖十字對一片區域打擊六次：對其中一切造成沉重傷害（對不死與暗屬性有效）。"
+    },
+    "impositio": {
+      "description": "15 秒內傷害提高 10%。"
+    },
+    "magnificat": {
+      "description": "12 秒內：+30 冷卻縮減。"
+    },
+    "callSpirits": {
+      "description": "召喚環繞你 8 秒的氣彈，擊中碰到的敵人。"
+    },
+    "fingerOffensive": {
+      "description": "對最近的敵人連續發射三顆氣彈。"
+    },
+    "chainCombo": {
+      "description": "對最近的敵人快速連擊四下。"
+    },
+    "comboFinish": {
+      "description": "對最近的敵人施以毀滅性的終結一擊：爆裂並傷害周圍所有敵人。"
+    },
+    "fury": {
+      "description": "釋放氣勢：12 秒內 +10% 爆擊與 +10 冷卻縮減。"
+    },
+    "asuraStrike": {
+      "description": "將全部的氣集中在一記兇猛的拳頭，打向射程內最強的敵人。"
+    },
+    "sonicBlow": {
+      "description": "瞬間對最近的敵人斬擊八次。"
+    },
+    "grimtooth": {
+      "description": "暗影之刃從你前方地面直線冒出：傷害整排敵人。"
+    },
+    "enchantPoison": {
+      "description": "12 秒內，你所有物理攻擊都會帶毒（3 秒內每秒 5.5 傷害，隨 ATK 成長）。"
+    },
+    "venomDust": {
+      "description": "在一群敵人上方撒下毒粉：毒雲持續 6 秒，使所有經過者重度中毒。"
+    },
+    "cloaking": {
+      "description": "隱形 4 秒：敵人碰不到你，移動速度 +20%，傷害 +20%。"
+    },
+    "venomKnife": {
+      "description": "向最近的敵人擲出毒刀：貫穿一個敵人並造成重度中毒。"
+    },
+    "backStab": {
+      "description": "出現在最近敵人的背後並狠狠刺下。"
+    },
+    "raid": {
+      "description": "向四周斬擊：傷害附近敵人，使其致盲 1.5 秒，並在 4 秒內受到傷害提高 10%。"
+    },
+    "divestWeapon": {
+      "description": "繳械射程內最強的 2 個敵人：8 秒內造成的傷害減少 35%。"
+    },
+    "intimidate": {
+      "description": "抓住最近的敵人並將其遠遠拋出：造成傷害並暈眩 1 秒。"
+    },
+    "stealCoin": {
+      "description": "快速打擊最近的敵人並偷取金幣（依怪物而定，3 或更多）。"
+    },
+    "graffiti": {
+      "description": "在一群敵人腳下塗鴉 7 秒：踩到的敵人會減速、受到些許傷害，且受到所有傷害提高 10%。"
+    },
+    "axeTornado": {
+      "description": "揮舞武器旋轉三圈：每一圈都傷害並推開周圍敵人。"
+    },
+    "axeBoomerang": {
+      "description": "擲出旋轉的斧頭，貫穿所有敵人並飛回。"
+    },
+    "weaponPerfection": {
+      "description": "14 秒內傷害提高 12%，對頭目與菁英提高 20%。"
+    },
+    "rushQuake": {
+      "description": "用盡全力重擊地面：衝擊波傷害周圍所有敵人並可能使其暈眩。"
+    },
+    "greed": {
+      "description": "一口氣撿起周圍所有戰利品，你的貪婪會打擊附近的敵人（並讓你獲得些許金幣）。"
+    },
+    "oreDiscovery": {
+      "description": "礦石雨落在一群敵人身上：六塊岩石擊中並將其推開。"
+    },
+    "acidTerror": {
+      "description": "向最近的敵人丟出強酸瓶：沉重傷害並腐蝕其護甲（5 秒內受到傷害提高 15%）。"
+    },
+    "demonstration": {
+      "description": "向一群敵人丟出火焰瓶：地面燃燒 6 秒，灼燒踩到的敵人。"
+    },
+    "callHomunculus": {
+      "description": "召喚你的生命體 18 秒：牠會跟著你，每秒撲向最近的敵人一次。"
+    },
+    "summonFlora": {
+      "description": "在身邊種下曼陀蘿魔花 14 秒：咬住靠近的敵人。"
+    },
+    "potionPitcher": {
+      "description": "受傷時，為自己丟一瓶藥水，回復最大 HP 的 18%。"
+    },
+    "chemicalProtection": {
+      "description": "15 秒內受到傷害減少 12%，護甲 +1。"
+    },
+    "warmthSun": {
+      "description": "太陽的溫暖環繞你 8 秒：灼燒並推開靠近的敵人。"
+    },
+    "solarBurst": {
+      "description": "在前方噴出扇形太陽之焰：對範圍內所有敵人造成沉重火焰傷害。"
+    },
+    "fullMoonKick": {
+      "description": "如滿月般的迴旋踢：傷害並推開周圍所有敵人。"
+    },
+    "newMoonKick": {
+      "description": "跳向射程內最強的敵人並以兇猛的踢擊落地；落地後短時間內免疫傷害。"
+    },
+    "fallingStar": {
+      "description": "四顆星星隨機落在敵人身上並在其周圍爆炸。"
+    },
+    "union": {
+      "description": "15 秒內：+20% 傷害、+20 冷卻縮減與 +15% 速度。消耗當前 HP 的 10%。"
+    },
+    "esma": {
+      "description": "對最近的敵人發射靈魂箭。每級多一發。"
+    },
+    "estin": {
+      "description": "對最近的敵人颳起一陣靈風：傷害並推開其周圍敵人。"
+    },
+    "estun": {
+      "description": "對視野內最強的敵人施以靈魂打擊：使其暈眩。"
+    },
+    "kaizel": {
+      "description": "30 秒內，若某次攻擊會讓你死亡，你會以一半 HP 站起來（一次）。"
+    },
+    "kaahi": {
+      "description": "15 秒內，每次受到攻擊都會回復最大 HP 的 2%。"
+    },
+    "kaupe": {
+      "description": "靈魂替你擋下接下來 3 次攻擊（不造成任何傷害）。"
+    },
+    "peco": {
+      "description": "你的坐騎：騎過敵人時將其踐踏。"
+    }
+  },
+  "skillType": {
+    "single": "單體",
+    "multi": "多目標",
+    "projectile": "投射物",
+    "aoe": "範圍",
+    "control": "控制",
+    "zone": "區域",
+    "orbit": "環繞",
+    "buff": "增益"
+  },
+  "deity": {
+    "0": {
+      "0": "+15% 傷害",
+      "1": "+30% 傷害",
+      "2": "+45% 傷害",
+      "3": "+60% 傷害",
+      "4": "+75% 傷害",
+      "5": "+90% 傷害",
+      "6": "+105% 傷害",
+      "7": "+120% 傷害",
+      "8": "+135% 傷害",
+      "9": "+150% 傷害"
+    },
+    "1": {
+      "0": "+18% 範圍",
+      "1": "+21% 範圍",
+      "2": "+24% 範圍",
+      "3": "+27% 範圍",
+      "4": "+30% 範圍",
+      "5": "+33% 範圍",
+      "6": "+36% 範圍",
+      "7": "+39% 範圍",
+      "8": "+42% 範圍",
+      "9": "+45% 範圍"
+    },
+    "2": {
+      "0": "目標在 3 秒內流血，造成該擊的 22%",
+      "1": "目標在 3 秒內流血，造成該擊的 24%",
+      "2": "目標在 3 秒內流血，造成該擊的 26%",
+      "3": "目標在 3 秒內流血，造成該擊的 28%",
+      "4": "目標在 3 秒內流血，造成該擊的 30%",
+      "5": "目標在 3 秒內流血，造成該擊的 32%",
+      "6": "目標在 3 秒內流血，造成該擊的 34%",
+      "7": "目標在 3 秒內流血，造成該擊的 36%",
+      "8": "目標在 3 秒內流血，造成該擊的 38%",
+      "9": "目標在 3 秒內流血，造成該擊的 40%"
+    },
+    "3": {
+      "0": "+1 投射物",
+      "1": "+1 投射物",
+      "2": "+2 投射物",
+      "3": "+2 投射物",
+      "4": "+3 投射物",
+      "5": "+3 投射物",
+      "6": "+4 投射物",
+      "7": "+4 投射物",
+      "8": "+5 投射物",
+      "9": "+5 投射物"
+    },
+    "4": {
+      "0": "+10% 貫穿機率"
+    },
+    "5": {
+      "0": "濺射：2 公尺內 16% 傷害",
+      "1": "濺射：2 公尺內 17% 傷害",
+      "2": "濺射：2 公尺內 18% 傷害",
+      "3": "濺射：2 公尺內 19% 傷害",
+      "4": "濺射：2 公尺內 20% 傷害",
+      "5": "濺射：2 公尺內 21% 傷害",
+      "6": "濺射：2 公尺內 22% 傷害",
+      "7": "濺射：2 公尺內 23% 傷害",
+      "8": "濺射：2 公尺內 24% 傷害",
+      "9": "濺射：2 公尺內 25% 傷害"
+    },
+    "6": {
+      "0": "+12% 範圍",
+      "1": "+14% 範圍",
+      "2": "+16% 範圍",
+      "3": "+18% 範圍",
+      "4": "+20% 範圍",
+      "5": "+22% 範圍",
+      "6": "+24% 範圍",
+      "7": "+26% 範圍",
+      "8": "+28% 範圍",
+      "9": "+30% 範圍"
+    },
+    "7": {
+      "0": "Epiclesis：水窪乾涸時長出持續 5 秒的光之樹（水窪持續時間越長，持續越久），你靠近時緩慢回復 HP，且每秒向 3 個敵人發射光線（額外目標越多，光線越多），造成每次脈衝 80% 的傷害",
+      "1": "Epiclesis：水窪乾涸時長出持續 5 秒的光之樹（水窪持續時間越長，持續越久），你靠近時緩慢回復 HP，且每秒向 3 個敵人發射光線（額外目標越多，光線越多），造成每次脈衝 88% 的傷害",
+      "2": "Epiclesis：水窪乾涸時長出持續 5 秒的光之樹（水窪持續時間越長，持續越久），你靠近時緩慢回復 HP，且每秒向 3 個敵人發射光線（額外目標越多，光線越多），造成每次脈衝 96% 的傷害",
+      "3": "Epiclesis：水窪乾涸時長出持續 5 秒的光之樹（水窪持續時間越長，持續越久），你靠近時緩慢回復 HP，且每秒向 3 個敵人發射光線（額外目標越多，光線越多），造成每次脈衝 104% 的傷害",
+      "4": "Epiclesis：水窪乾涸時長出持續 5 秒的光之樹（水窪持續時間越長，持續越久），你靠近時緩慢回復 HP，且每秒向 3 個敵人發射光線（額外目標越多，光線越多），造成每次脈衝 112% 的傷害",
+      "5": "Epiclesis：水窪乾涸時長出持續 5 秒的光之樹（水窪持續時間越長，持續越久），你靠近時緩慢回復 HP，且每秒向 3 個敵人發射光線（額外目標越多，光線越多），造成每次脈衝 120% 的傷害",
+      "6": "Epiclesis：水窪乾涸時長出持續 5 秒的光之樹（水窪持續時間越長，持續越久），你靠近時緩慢回復 HP，且每秒向 3 個敵人發射光線（額外目標越多，光線越多），造成每次脈衝 128% 的傷害",
+      "7": "Epiclesis：水窪乾涸時長出持續 5 秒的光之樹（水窪持續時間越長，持續越久），你靠近時緩慢回復 HP，且每秒向 3 個敵人發射光線（額外目標越多，光線越多），造成每次脈衝 136% 的傷害",
+      "8": "Epiclesis：水窪乾涸時長出持續 5 秒的光之樹（水窪持續時間越長，持續越久），你靠近時緩慢回復 HP，且每秒向 3 個敵人發射光線（額外目標越多，光線越多），造成每次脈衝 144% 的傷害",
+      "9": "Epiclesis：水窪乾涸時長出持續 5 秒的光之樹（水窪持續時間越長，持續越久），你靠近時緩慢回復 HP，且每秒向 3 個敵人發射光線（額外目標越多，光線越多），造成每次脈衝 152% 的傷害"
+    },
+    "8": {
+      "0": "奧術印記：被脈衝拉動的怪物會被標記 4 秒，受到所有傷害提高 20%",
+      "1": "奧術印記：被脈衝拉動的怪物會被標記 4 秒，受到所有傷害提高 22%",
+      "2": "奧術印記：被脈衝拉動的怪物會被標記 4 秒，受到所有傷害提高 24%",
+      "3": "奧術印記：被脈衝拉動的怪物會被標記 4 秒，受到所有傷害提高 26%",
+      "4": "奧術印記：被脈衝拉動的怪物會被標記 4 秒，受到所有傷害提高 28%",
+      "5": "奧術印記：被脈衝拉動的怪物會被標記 4 秒，受到所有傷害提高 30%",
+      "6": "奧術印記：被脈衝拉動的怪物會被標記 4 秒，受到所有傷害提高 32%",
+      "7": "奧術印記：被脈衝拉動的怪物會被標記 4 秒，受到所有傷害提高 34%",
+      "8": "奧術印記：被脈衝拉動的怪物會被標記 4 秒，受到所有傷害提高 36%",
+      "9": "奧術印記：被脈衝拉動的怪物會被標記 4 秒，受到所有傷害提高 38%"
+    },
+    "9": {
+      "0": "箭矢之域：箭雨結束時，箭矢插在地上 4 秒；經過區域的敵人會減速，並每 0.4 秒受到一次脈衝 50% 的傷害",
+      "1": "箭矢之域：箭雨結束時，箭矢插在地上 4 秒；經過區域的敵人會減速，並每 0.4 秒受到一次脈衝 55% 的傷害",
+      "2": "箭矢之域：箭雨結束時，箭矢插在地上 4 秒；經過區域的敵人會減速，並每 0.4 秒受到一次脈衝 60% 的傷害",
+      "3": "箭矢之域：箭雨結束時，箭矢插在地上 4 秒；經過區域的敵人會減速，並每 0.4 秒受到一次脈衝 65% 的傷害",
+      "4": "箭矢之域：箭雨結束時，箭矢插在地上 4 秒；經過區域的敵人會減速，並每 0.4 秒受到一次脈衝 70% 的傷害",
+      "5": "箭矢之域：箭雨結束時，箭矢插在地上 4 秒；經過區域的敵人會減速，並每 0.4 秒受到一次脈衝 75% 的傷害",
+      "6": "箭矢之域：箭雨結束時，箭矢插在地上 4 秒；經過區域的敵人會減速，並每 0.4 秒受到一次脈衝 80% 的傷害",
+      "7": "箭矢之域：箭雨結束時，箭矢插在地上 4 秒；經過區域的敵人會減速，並每 0.4 秒受到一次脈衝 85% 的傷害",
+      "8": "箭矢之域：箭雨結束時，箭矢插在地上 4 秒；經過區域的敵人會減速，並每 0.4 秒受到一次脈衝 90% 的傷害",
+      "9": "箭矢之域：箭雨結束時，箭矢插在地上 4 秒；經過區域的敵人會減速，並每 0.4 秒受到一次脈衝 95% 的傷害"
+    },
+    "10": {
+      "0": "漩渦：射擊不再擊退，而是拖著附近怪物（頭目除外）前進 10 公尺，接著爆發成旋風，對周圍造成 150% 傷害 （最多 8 名敵人）",
+      "1": "漩渦：射擊不再擊退，而是拖著附近怪物（頭目除外）前進 10 公尺，接著爆發成旋風，對周圍造成 160% 傷害 （最多 8 名敵人）",
+      "2": "漩渦：射擊不再擊退，而是拖著附近怪物（頭目除外）前進 10 公尺，接著爆發成旋風，對周圍造成 170% 傷害 （最多 8 名敵人）",
+      "3": "漩渦：射擊不再擊退，而是拖著附近怪物（頭目除外）前進 10 公尺，接著爆發成旋風，對周圍造成 180% 傷害 （最多 8 名敵人）",
+      "4": "漩渦：射擊不再擊退，而是拖著附近怪物（頭目除外）前進 10 公尺，接著爆發成旋風，對周圍造成 190% 傷害 （最多 8 名敵人）",
+      "5": "漩渦：射擊不再擊退，而是拖著附近怪物（頭目除外）前進 10 公尺，接著爆發成旋風，對周圍造成 200% 傷害 （最多 8 名敵人）",
+      "6": "漩渦：射擊不再擊退，而是拖著附近怪物（頭目除外）前進 10 公尺，接著爆發成旋風，對周圍造成 210% 傷害 （最多 8 名敵人）",
+      "7": "漩渦：射擊不再擊退，而是拖著附近怪物（頭目除外）前進 10 公尺，接著爆發成旋風，對周圍造成 220% 傷害 （最多 8 名敵人）",
+      "8": "漩渦：射擊不再擊退，而是拖著附近怪物（頭目除外）前進 10 公尺，接著爆發成旋風，對周圍造成 230% 傷害 （最多 8 名敵人）",
+      "9": "漩渦：射擊不再擊退，而是拖著附近怪物（頭目除外）前進 10 公尺，接著爆發成旋風，對周圍造成 240% 傷害 （最多 8 名敵人）"
+    },
+    "11": {
+      "0": "強風：每輪齊射都會放出一道風的回響，射程遠 15%，造成該輪齊射 20% 的傷害，並使敵人減速 1.5 秒",
+      "1": "強風：每輪齊射都會放出一道風的回響，射程遠 15%，造成該輪齊射 22% 的傷害，並使敵人減速 1.5 秒",
+      "2": "強風：每輪齊射都會放出一道風的回響，射程遠 15%，造成該輪齊射 24% 的傷害，並使敵人減速 1.5 秒",
+      "3": "強風：每輪齊射都會放出一道風的回響，射程遠 15%，造成該輪齊射 26% 的傷害，並使敵人減速 1.5 秒",
+      "4": "強風：每輪齊射都會放出一道風的回響，射程遠 15%，造成該輪齊射 28% 的傷害，並使敵人減速 1.5 秒",
+      "5": "強風：每輪齊射都會放出一道風的回響，射程遠 15%，造成該輪齊射 30% 的傷害，並使敵人減速 1.5 秒",
+      "6": "強風：每輪齊射都會放出一道風的回響，射程遠 15%，造成該輪齊射 32% 的傷害，並使敵人減速 1.5 秒",
+      "7": "強風：每輪齊射都會放出一道風的回響，射程遠 15%，造成該輪齊射 34% 的傷害，並使敵人減速 1.5 秒",
+      "8": "強風：每輪齊射都會放出一道風的回響，射程遠 15%，造成該輪齊射 36% 的傷害，並使敵人減速 1.5 秒",
+      "9": "強風：每輪齊射都會放出一道風的回響，射程遠 15%，造成該輪齊射 38% 的傷害，並使敵人減速 1.5 秒"
+    },
+    "12": {
+      "0": "+20% 傷害",
+      "1": "+40% 傷害",
+      "2": "+60% 傷害",
+      "3": "+80% 傷害",
+      "4": "+100% 傷害",
+      "5": "+120% 傷害",
+      "6": "+140% 傷害",
+      "7": "+160% 傷害",
+      "8": "+180% 傷害",
+      "9": "+200% 傷害"
+    },
+    "13": {
+      "0": "濺射：3 公尺內 21% 傷害",
+      "1": "濺射：3 公尺內 22% 傷害",
+      "2": "濺射：3 公尺內 23% 傷害",
+      "3": "濺射：3 公尺內 24% 傷害",
+      "4": "濺射：3 公尺內 25% 傷害",
+      "5": "濺射：3 公尺內 26% 傷害",
+      "6": "濺射：3 公尺內 27% 傷害",
+      "7": "濺射：3 公尺內 28% 傷害",
+      "8": "濺射：3 公尺內 29% 傷害",
+      "9": "濺射：3 公尺內 30% 傷害"
+    },
+    "14": {
+      "0": "+12 冷卻縮減",
+      "1": "+24 冷卻縮減",
+      "2": "+36 冷卻縮減",
+      "3": "+48 冷卻縮減",
+      "4": "+60 冷卻縮減",
+      "5": "+72 冷卻縮減",
+      "6": "+84 冷卻縮減",
+      "7": "+96 冷卻縮減",
+      "8": "+108 冷卻縮減",
+      "9": "+120 冷卻縮減"
+    },
+    "15": {
+      "0": "+50% 持續時間",
+      "1": "+75% 持續時間",
+      "2": "+100% 持續時間",
+      "3": "+125% 持續時間",
+      "4": "+150% 持續時間",
+      "5": "+175% 持續時間",
+      "6": "+200% 持續時間",
+      "7": "+225% 持續時間",
+      "8": "+250% 持續時間",
+      "9": "+275% 持續時間"
+    },
+    "16": {
+      "0": "+1 目標",
+      "1": "+1 目標",
+      "2": "+1 目標",
+      "3": "+2 目標",
+      "4": "+2 目標",
+      "5": "+2 目標",
+      "6": "+3 目標",
+      "7": "+3 目標",
+      "8": "+3 目標",
+      "9": "+4 目標"
+    },
+    "17": {
+      "0": "重擊守護：狂擊每擊中一名敵人，你受到的傷害減少 10%，持續 0.5 秒（同一次狂擊的命中會累加）"
+    },
+    "18": {
+      "0": "目標在 4 秒內受到傷害提高 17%",
+      "1": "目標在 4 秒內受到傷害提高 19%",
+      "2": "目標在 4 秒內受到傷害提高 21%",
+      "3": "目標在 4 秒內受到傷害提高 23%",
+      "4": "目標在 4 秒內受到傷害提高 25%",
+      "5": "目標在 4 秒內受到傷害提高 27%",
+      "6": "目標在 4 秒內受到傷害提高 29%",
+      "7": "目標在 4 秒內受到傷害提高 31%",
+      "8": "目標在 4 秒內受到傷害提高 33%",
+      "9": "目標在 4 秒內受到傷害提高 35%"
+    },
+    "19": {
+      "0": "慈悲：天使之賜福持續期間，緩慢回復生命"
+    },
+    "20": {
+      "0": "+1 次充能",
+      "1": "+1 次充能",
+      "2": "+2 次充能",
+      "3": "+2 次充能",
+      "4": "+3 次充能",
+      "5": "+3 次充能",
+      "6": "+4 次充能",
+      "7": "+4 次充能",
+      "8": "+5 次充能",
+      "9": "+5 次充能"
+    },
+    "21": {
+      "0": "+10% 環繞速度",
+      "1": "+20% 環繞速度",
+      "2": "+30% 環繞速度",
+      "3": "+40% 環繞速度",
+      "4": "+50% 環繞速度",
+      "5": "+60% 環繞速度",
+      "6": "+70% 環繞速度",
+      "7": "+80% 環繞速度",
+      "8": "+90% 環繞速度",
+      "9": "+100% 環繞速度"
+    },
+    "22": {
+      "0": "+1 顆光球",
+      "1": "+1 顆光球",
+      "2": "+2 顆光球",
+      "3": "+2 顆光球",
+      "4": "+3 顆光球",
+      "5": "+3 顆光球",
+      "6": "+4 顆光球",
+      "7": "+4 顆光球",
+      "8": "+5 顆光球",
+      "9": "+5 顆光球"
+    },
+    "23": {
+      "0": "+25% 持續時間",
+      "1": "+30% 持續時間",
+      "2": "+35% 持續時間",
+      "3": "+40% 持續時間",
+      "4": "+45% 持續時間",
+      "5": "+50% 持續時間",
+      "6": "+55% 持續時間",
+      "7": "+60% 持續時間",
+      "8": "+65% 持續時間",
+      "9": "+70% 持續時間"
+    },
+    "24": {
+      "0": "+50% 範圍",
+      "1": "+52% 範圍",
+      "2": "+54% 範圍",
+      "3": "+56% 範圍",
+      "4": "+58% 範圍",
+      "5": "+60% 範圍",
+      "6": "+62% 範圍",
+      "7": "+64% 範圍",
+      "8": "+66% 範圍",
+      "9": "+68% 範圍"
+    },
+    "25": {
+      "0": "不癒之傷：撒菱每次命中都會造成一道傷口，每 3 秒流失該次命中 22% 的生命，直到怪物死亡（最多 6 道傷口）",
+      "1": "不癒之傷：撒菱每次命中都會造成一道傷口，每 3 秒流失該次命中 24% 的生命，直到怪物死亡（最多 8 道傷口）",
+      "2": "不癒之傷：撒菱每次命中都會造成一道傷口，每 3 秒流失該次命中 26% 的生命，直到怪物死亡（最多 10 道傷口）",
+      "3": "不癒之傷：撒菱每次命中都會造成一道傷口，每 3 秒流失該次命中 28% 的生命，直到怪物死亡（最多 12 道傷口）",
+      "4": "不癒之傷：撒菱每次命中都會造成一道傷口，每 3 秒流失該次命中 30% 的生命，直到怪物死亡（最多 14 道傷口）",
+      "5": "不癒之傷：撒菱每次命中都會造成一道傷口，每 3 秒流失該次命中 32% 的生命，直到怪物死亡（最多 16 道傷口）",
+      "6": "不癒之傷：撒菱每次命中都會造成一道傷口，每 3 秒流失該次命中 34% 的生命，直到怪物死亡（最多 18 道傷口）",
+      "7": "不癒之傷：撒菱每次命中都會造成一道傷口，每 3 秒流失該次命中 36% 的生命，直到怪物死亡（最多 20 道傷口）",
+      "8": "不癒之傷：撒菱每次命中都會造成一道傷口，每 3 秒流失該次命中 38% 的生命，直到怪物死亡（最多 22 道傷口）",
+      "9": "不癒之傷：撒菱每次命中都會造成一道傷口，每 3 秒流失該次命中 40% 的生命，直到怪物死亡（最多 24 道傷口）"
+    },
+    "26": {
+      "0": "彈跳手推車：落地時手推車會再彈向 2 個敵人，優先選擇尚未擊中的最遠目標；第一次彈跳造成 60% 傷害，第二次造成 30%（已擊中過的敵人傷害減少 50%）"
+    },
+    "27": {
+      "0": "+20% 近戰攻擊範圍"
+    },
+    "28": {
+      "0": "橫衝直撞：停下時手推車撞擊並釋放衝擊波，造成 60% 傷害；留下持續 3 秒的塵土軌跡，使經過者減速 50%"
+    },
+    "29": {
+      "0": "+1 目標",
+      "1": "+1 目標",
+      "2": "+2 目標",
+      "3": "+2 目標",
+      "4": "+3 目標",
+      "5": "+3 目標",
+      "6": "+4 目標",
+      "7": "+4 目標",
+      "8": "+5 目標",
+      "9": "+5 目標"
+    },
+    "30": {
+      "0": "11% 機率冰凍 1.5 秒",
+      "1": "12% 機率冰凍 1.5 秒",
+      "2": "13% 機率冰凍 1.5 秒",
+      "3": "14% 機率冰凍 1.5 秒",
+      "4": "15% 機率冰凍 1.5 秒",
+      "5": "16% 機率冰凍 1.5 秒",
+      "6": "17% 機率冰凍 1.5 秒",
+      "7": "18% 機率冰凍 1.5 秒",
+      "8": "19% 機率冰凍 1.5 秒",
+      "9": "20% 機率冰凍 1.5 秒"
+    },
+    "31": {
+      "0": "心神凝聚持續期間，爆擊率 +5%"
+    },
+    "32": {
+      "0": "狙殺瞄準：心神凝聚持續期間，射擊貫穿機率 +10%，爆擊傷害 +50%",
+      "1": "狙殺瞄準：心神凝聚持續期間，射擊貫穿機率 +10%，爆擊傷害 +55%",
+      "2": "狙殺瞄準：心神凝聚持續期間，射擊貫穿機率 +10%，爆擊傷害 +60%",
+      "3": "狙殺瞄準：心神凝聚持續期間，射擊貫穿機率 +10%，爆擊傷害 +65%",
+      "4": "狙殺瞄準：心神凝聚持續期間，射擊貫穿機率 +10%，爆擊傷害 +70%",
+      "5": "狙殺瞄準：心神凝聚持續期間，射擊貫穿機率 +10%，爆擊傷害 +75%",
+      "6": "狙殺瞄準：心神凝聚持續期間，射擊貫穿機率 +10%，爆擊傷害 +80%",
+      "7": "狙殺瞄準：心神凝聚持續期間，射擊貫穿機率 +10%，爆擊傷害 +85%",
+      "8": "狙殺瞄準：心神凝聚持續期間，射擊貫穿機率 +10%，爆擊傷害 +90%",
+      "9": "狙殺瞄準：心神凝聚持續期間，射擊貫穿機率 +10%，爆擊傷害 +95%"
+    },
+    "33": {
+      "0": "市集叫賣：多一次充能，消耗充能的技能傷害提高 15%",
+      "1": "市集叫賣：多一次充能，消耗充能的技能傷害提高 18%",
+      "2": "市集叫賣：多一次充能，消耗充能的技能傷害提高 21%",
+      "3": "市集叫賣：多一次充能，消耗充能的技能傷害提高 24%",
+      "4": "市集叫賣：多一次充能，消耗充能的技能傷害提高 27%",
+      "5": "市集叫賣：多一次充能，消耗充能的技能傷害提高 30%",
+      "6": "市集叫賣：多一次充能，消耗充能的技能傷害提高 33%",
+      "7": "市集叫賣：多一次充能，消耗充能的技能傷害提高 36%",
+      "8": "市集叫賣：多一次充能，消耗充能的技能傷害提高 39%",
+      "9": "市集叫賣：多一次充能，消耗充能的技能傷害提高 42%"
+    },
+    "34": {
+      "0": "+10 冷卻縮減",
+      "1": "+20 冷卻縮減",
+      "2": "+30 冷卻縮減",
+      "3": "+40 冷卻縮減",
+      "4": "+50 冷卻縮減",
+      "5": "+60 冷卻縮減",
+      "6": "+70 冷卻縮減",
+      "7": "+80 冷卻縮減",
+      "8": "+90 冷卻縮減",
+      "9": "+100 冷卻縮減"
+    },
+    "35": {
+      "0": "沉默：減速期間，敵人造成的傷害降低 15%，受到的傷害提高 15%",
+      "1": "沉默：減速期間，敵人造成的傷害降低 17%，受到的傷害提高 17%",
+      "2": "沉默：減速期間，敵人造成的傷害降低 19%，受到的傷害提高 19%",
+      "3": "沉默：減速期間，敵人造成的傷害降低 21%，受到的傷害提高 21%",
+      "4": "沉默：減速期間，敵人造成的傷害降低 23%，受到的傷害提高 23%",
+      "5": "沉默：減速期間，敵人造成的傷害降低 25%，受到的傷害提高 25%",
+      "6": "沉默：減速期間，敵人造成的傷害降低 27%，受到的傷害提高 27%",
+      "7": "沉默：減速期間，敵人造成的傷害降低 29%，受到的傷害提高 29%",
+      "8": "沉默：減速期間，敵人造成的傷害降低 31%，受到的傷害提高 31%",
+      "9": "沉默：減速期間，敵人造成的傷害降低 33%，受到的傷害提高 33%"
+    },
+    "36": {
+      "0": "目標在 3 秒內燃燒，造成該擊的 28%",
+      "1": "目標在 3 秒內燃燒，造成該擊的 31%",
+      "2": "目標在 3 秒內燃燒，造成該擊的 34%",
+      "3": "目標在 3 秒內燃燒，造成該擊的 37%",
+      "4": "目標在 3 秒內燃燒，造成該擊的 40%",
+      "5": "目標在 3 秒內燃燒，造成該擊的 43%",
+      "6": "目標在 3 秒內燃燒，造成該擊的 46%",
+      "7": "目標在 3 秒內燃燒，造成該擊的 49%",
+      "8": "目標在 3 秒內燃燒，造成該擊的 52%",
+      "9": "目標在 3 秒內燃燒，造成該擊的 55%"
+    },
+    "37": {
+      "0": "+15% 範圍",
+      "1": "+18% 範圍",
+      "2": "+21% 範圍",
+      "3": "+24% 範圍",
+      "4": "+27% 範圍",
+      "5": "+30% 範圍",
+      "6": "+33% 範圍",
+      "7": "+36% 範圍",
+      "8": "+39% 範圍",
+      "9": "+42% 範圍"
+    },
+    "38": {
+      "0": "奪取士氣：每個被降低士氣的敵人給你 +2% 傷害，持續 6 秒（最多 +20%）",
+      "1": "奪取士氣：每個被降低士氣的敵人給你 +2% 傷害，持續 6 秒（最多 +22%）",
+      "2": "奪取士氣：每個被降低士氣的敵人給你 +2% 傷害，持續 6 秒（最多 +24%）",
+      "3": "奪取士氣：每個被降低士氣的敵人給你 +2% 傷害，持續 6 秒（最多 +26%）",
+      "4": "奪取士氣：每個被降低士氣的敵人給你 +2% 傷害，持續 6 秒（最多 +28%）",
+      "5": "奪取士氣：每個被降低士氣的敵人給你 +2% 傷害，持續 6 秒（最多 +30%）",
+      "6": "奪取士氣：每個被降低士氣的敵人給你 +2% 傷害，持續 6 秒（最多 +32%）",
+      "7": "奪取士氣：每個被降低士氣的敵人給你 +2% 傷害，持續 6 秒（最多 +34%）",
+      "8": "奪取士氣：每個被降低士氣的敵人給你 +2% 傷害，持續 6 秒（最多 +36%）",
+      "9": "奪取士氣：每個被降低士氣的敵人給你 +2% 傷害，持續 6 秒（最多 +38%）"
+    },
+    "39": {
+      "0": "+25% 範圍",
+      "1": "+30% 範圍",
+      "2": "+35% 範圍",
+      "3": "+40% 範圍",
+      "4": "+45% 範圍",
+      "5": "+50% 範圍",
+      "6": "+55% 範圍",
+      "7": "+60% 範圍",
+      "8": "+65% 範圍",
+      "9": "+70% 範圍"
+    },
+    "40": {
+      "0": "銳利射擊：每輪齊射的最後一支箭直線飛行，造成一支箭 60% 的傷害並額外 +25% 爆擊率，貫穿目標後方 6 公尺內直線上的一切（對頭目時沒有額外爆擊率）"
+    },
+    "41": {
+      "0": "堡壘：忍耐持續期間，護罩會吸收相當於最大生命 20% 的傷害；破裂或結束時會爆開，將吸收傷害的兩倍還給附近的敵人，並免費施放一次挑釁怒吼與挑釁",
+      "1": "堡壘：忍耐持續期間，護罩會吸收相當於最大生命 25% 的傷害；破裂或結束時會爆開，將吸收傷害的兩倍還給附近的敵人，並免費施放一次挑釁怒吼與挑釁",
+      "2": "堡壘：忍耐持續期間，護罩會吸收相當於最大生命 30% 的傷害；破裂或結束時會爆開，將吸收傷害的兩倍還給附近的敵人，並免費施放一次挑釁怒吼與挑釁",
+      "3": "堡壘：忍耐持續期間，護罩會吸收相當於最大生命 35% 的傷害；破裂或結束時會爆開，將吸收傷害的兩倍還給附近的敵人，並免費施放一次挑釁怒吼與挑釁",
+      "4": "堡壘：忍耐持續期間，護罩會吸收相當於最大生命 40% 的傷害；破裂或結束時會爆開，將吸收傷害的兩倍還給附近的敵人，並免費施放一次挑釁怒吼與挑釁",
+      "5": "堡壘：忍耐持續期間，護罩會吸收相當於最大生命 45% 的傷害；破裂或結束時會爆開，將吸收傷害的兩倍還給附近的敵人，並免費施放一次挑釁怒吼與挑釁",
+      "6": "堡壘：忍耐持續期間，護罩會吸收相當於最大生命 50% 的傷害；破裂或結束時會爆開，將吸收傷害的兩倍還給附近的敵人，並免費施放一次挑釁怒吼與挑釁",
+      "7": "堡壘：忍耐持續期間，護罩會吸收相當於最大生命 55% 的傷害；破裂或結束時會爆開，將吸收傷害的兩倍還給附近的敵人，並免費施放一次挑釁怒吼與挑釁",
+      "8": "堡壘：忍耐持續期間，護罩會吸收相當於最大生命 60% 的傷害；破裂或結束時會爆開，將吸收傷害的兩倍還給附近的敵人，並免費施放一次挑釁怒吼與挑釁",
+      "9": "堡壘：忍耐持續期間，護罩會吸收相當於最大生命 65% 的傷害；破裂或結束時會爆開，將吸收傷害的兩倍還給附近的敵人，並免費施放一次挑釁怒吼與挑釁"
+    },
+    "42": {
+      "0": "+25% 持續時間"
+    },
+    "43": {
+      "0": "裝甲手推車：觸發時為你恢復最大 HP 的 15%，持續期間攻擊你的敵人會被擊退",
+      "1": "裝甲手推車：觸發時為你恢復最大 HP 的 17%，持續期間攻擊你的敵人會被擊退",
+      "2": "裝甲手推車：觸發時為你恢復最大 HP 的 19%，持續期間攻擊你的敵人會被擊退",
+      "3": "裝甲手推車：觸發時為你恢復最大 HP 的 21%，持續期間攻擊你的敵人會被擊退",
+      "4": "裝甲手推車：觸發時為你恢復最大 HP 的 23%，持續期間攻擊你的敵人會被擊退",
+      "5": "裝甲手推車：觸發時為你恢復最大 HP 的 25%，持續期間攻擊你的敵人會被擊退",
+      "6": "裝甲手推車：觸發時為你恢復最大 HP 的 27%，持續期間攻擊你的敵人會被擊退",
+      "7": "裝甲手推車：觸發時為你恢復最大 HP 的 29%，持續期間攻擊你的敵人會被擊退",
+      "8": "裝甲手推車：觸發時為你恢復最大 HP 的 31%，持續期間攻擊你的敵人會被擊退",
+      "9": "裝甲手推車：觸發時為你恢復最大 HP 的 33%，持續期間攻擊你的敵人會被擊退"
+    },
+    "44": {
+      "0": "猛烈毒素：對已中毒的敵人每次施毒刺擊，會使毒性增強 20%，最多 3 次",
+      "1": "猛烈毒素：對已中毒的敵人每次施毒刺擊，會使毒性增強 25%，最多 3 次",
+      "2": "猛烈毒素：對已中毒的敵人每次施毒刺擊，會使毒性增強 30%，最多 3 次",
+      "3": "猛烈毒素：對已中毒的敵人每次施毒刺擊，會使毒性增強 35%，最多 3 次",
+      "4": "猛烈毒素：對已中毒的敵人每次施毒刺擊，會使毒性增強 40%，最多 3 次",
+      "5": "猛烈毒素：對已中毒的敵人每次施毒刺擊，會使毒性增強 45%，最多 3 次",
+      "6": "猛烈毒素：對已中毒的敵人每次施毒刺擊，會使毒性增強 50%，最多 3 次",
+      "7": "猛烈毒素：對已中毒的敵人每次施毒刺擊，會使毒性增強 55%，最多 3 次",
+      "8": "猛烈毒素：對已中毒的敵人每次施毒刺擊，會使毒性增強 60%，最多 3 次",
+      "9": "猛烈毒素：對已中毒的敵人每次施毒刺擊，會使毒性增強 65%，最多 3 次"
+    },
+    "45": {
+      "0": "11% 機率暈眩 1 秒",
+      "1": "12% 機率暈眩 1 秒",
+      "2": "13% 機率暈眩 1 秒",
+      "3": "14% 機率暈眩 1 秒",
+      "4": "15% 機率暈眩 1 秒",
+      "5": "16% 機率暈眩 1 秒",
+      "6": "17% 機率暈眩 1 秒",
+      "7": "18% 機率暈眩 1 秒",
+      "8": "19% 機率暈眩 1 秒",
+      "9": "20% 機率暈眩 1 秒"
+    },
+    "46": {
+      "0": "+1 次脈衝",
+      "1": "+1 次脈衝",
+      "2": "+2 次脈衝",
+      "3": "+2 次脈衝",
+      "4": "+3 次脈衝",
+      "5": "+3 次脈衝",
+      "6": "+4 次脈衝",
+      "7": "+4 次脈衝",
+      "8": "+5 次脈衝",
+      "9": "+5 次脈衝"
+    },
+    "47": {
+      "0": "巨扇：扇形飛刀的基礎範圍大 35%，第一輪造成 130%傷害；之後每輪傷害比前一輪低，也會隨之提高"
+    },
+    "48": {
+      "0": "傳染：被火焰箭（命中或燃燒）擊殺的怪物會在 1 公尺內爆出火焰，造成其最大生命 15% 的傷害，並點燃範圍內所有敵人；因爆炸而死的敵人不會再次爆炸",
+      "1": "傳染：被火焰箭（命中或燃燒）擊殺的怪物會在 1 公尺內爆出火焰，造成其最大生命 20% 的傷害，並點燃範圍內所有敵人；因爆炸而死的敵人不會再次爆炸",
+      "2": "傳染：被火焰箭（命中或燃燒）擊殺的怪物會在 1 公尺內爆出火焰，造成其最大生命 25% 的傷害，並點燃範圍內所有敵人；因爆炸而死的敵人不會再次爆炸",
+      "3": "傳染：被火焰箭（命中或燃燒）擊殺的怪物會在 1 公尺內爆出火焰，造成其最大生命 30% 的傷害，並點燃範圍內所有敵人；因爆炸而死的敵人不會再次爆炸",
+      "4": "傳染：被火焰箭（命中或燃燒）擊殺的怪物會在 1 公尺內爆出火焰，造成其最大生命 35% 的傷害，並點燃範圍內所有敵人；因爆炸而死的敵人不會再次爆炸",
+      "5": "傳染：被火焰箭（命中或燃燒）擊殺的怪物會在 1 公尺內爆出火焰，造成其最大生命 40% 的傷害，並點燃範圍內所有敵人；因爆炸而死的敵人不會再次爆炸",
+      "6": "傳染：被火焰箭（命中或燃燒）擊殺的怪物會在 1 公尺內爆出火焰，造成其最大生命 45% 的傷害，並點燃範圍內所有敵人；因爆炸而死的敵人不會再次爆炸",
+      "7": "傳染：被火焰箭（命中或燃燒）擊殺的怪物會在 1 公尺內爆出火焰，造成其最大生命 50% 的傷害，並點燃範圍內所有敵人；因爆炸而死的敵人不會再次爆炸",
+      "8": "傳染：被火焰箭（命中或燃燒）擊殺的怪物會在 1 公尺內爆出火焰，造成其最大生命 55% 的傷害，並點燃範圍內所有敵人；因爆炸而死的敵人不會再次爆炸",
+      "9": "傳染：被火焰箭（命中或燃燒）擊殺的怪物會在 1 公尺內爆出火焰，造成其最大生命 60% 的傷害，並點燃範圍內所有敵人；因爆炸而死的敵人不會再次爆炸"
+    },
+    "49": {
+      "0": "Coluceo：治癒術的脈衝每秒再重複 2 次，治療量為 30%、傷害為 50%",
+      "1": "Coluceo：治癒術的脈衝每秒再重複 2 次，治療量為 30%、傷害為 55%",
+      "2": "Coluceo：治癒術的脈衝每秒再重複 2 次，治療量為 30%、傷害為 60%",
+      "3": "Coluceo：治癒術的脈衝每秒再重複 2 次，治療量為 30%、傷害為 65%",
+      "4": "Coluceo：治癒術的脈衝每秒再重複 2 次，治療量為 30%、傷害為 70%",
+      "5": "Coluceo：治癒術的脈衝每秒再重複 2 次，治療量為 30%、傷害為 75%",
+      "6": "Coluceo：治癒術的脈衝每秒再重複 2 次，治療量為 30%、傷害為 80%",
+      "7": "Coluceo：治癒術的脈衝每秒再重複 2 次，治療量為 30%、傷害為 85%",
+      "8": "Coluceo：治癒術的脈衝每秒再重複 2 次，治療量為 30%、傷害為 90%",
+      "9": "Coluceo：治癒術的脈衝每秒再重複 2 次，治療量為 30%、傷害為 95%"
+    },
+    "50": {
+      "0": "離開時傷害持續時間 +50%",
+      "1": "離開時傷害持續時間 +75%",
+      "2": "離開時傷害持續時間 +100%",
+      "3": "離開時傷害持續時間 +125%",
+      "4": "離開時傷害持續時間 +150%",
+      "5": "離開時傷害持續時間 +175%",
+      "6": "離開時傷害持續時間 +200%",
+      "7": "離開時傷害持續時間 +225%",
+      "8": "離開時傷害持續時間 +250%",
+      "9": "離開時傷害持續時間 +275%"
+    },
+    "51": {
+      "0": "煙霧彈：隱匿時釋放煙霧，使附近敵人致盲 2 秒並將其推開"
+    },
+    "52": {
+      "0": "審判：光柱留在地面 2 秒，每 0.5 秒對範圍內所有敵人造成該擊 25% 的傷害（神聖審判的光柱也會）",
+      "1": "審判：光柱留在地面 2 秒，每 0.5 秒對範圍內所有敵人造成該擊 28% 的傷害（神聖審判的光柱也會）",
+      "2": "審判：光柱留在地面 2 秒，每 0.5 秒對範圍內所有敵人造成該擊 31% 的傷害（神聖審判的光柱也會）",
+      "3": "審判：光柱留在地面 2 秒，每 0.5 秒對範圍內所有敵人造成該擊 34% 的傷害（神聖審判的光柱也會）",
+      "4": "審判：光柱留在地面 2 秒，每 0.5 秒對範圍內所有敵人造成該擊 37% 的傷害（神聖審判的光柱也會）",
+      "5": "審判：光柱留在地面 2 秒，每 0.5 秒對範圍內所有敵人造成該擊 40% 的傷害（神聖審判的光柱也會）",
+      "6": "審判：光柱留在地面 2 秒，每 0.5 秒對範圍內所有敵人造成該擊 43% 的傷害（神聖審判的光柱也會）",
+      "7": "審判：光柱留在地面 2 秒，每 0.5 秒對範圍內所有敵人造成該擊 46% 的傷害（神聖審判的光柱也會）",
+      "8": "審判：光柱留在地面 2 秒，每 0.5 秒對範圍內所有敵人造成該擊 49% 的傷害（神聖審判的光柱也會）",
+      "9": "審判：光柱留在地面 2 秒，每 0.5 秒對範圍內所有敵人造成該擊 52% 的傷害（神聖審判的光柱也會）"
+    },
+    "53": {
+      "0": "雙重之光：多 2 次受祝福的打擊，每次也會在目標身上降下聖光，造成該擊 60% 的傷害",
+      "1": "雙重之光：多 2 次受祝福的打擊，每次也會在目標身上降下聖光，造成該擊 65% 的傷害",
+      "2": "雙重之光：多 2 次受祝福的打擊，每次也會在目標身上降下聖光，造成該擊 70% 的傷害",
+      "3": "雙重之光：多 2 次受祝福的打擊，每次也會在目標身上降下聖光，造成該擊 75% 的傷害",
+      "4": "雙重之光：多 2 次受祝福的打擊，每次也會在目標身上降下聖光，造成該擊 80% 的傷害",
+      "5": "雙重之光：多 2 次受祝福的打擊，每次也會在目標身上降下聖光，造成該擊 85% 的傷害",
+      "6": "雙重之光：多 2 次受祝福的打擊，每次也會在目標身上降下聖光，造成該擊 90% 的傷害",
+      "7": "雙重之光：多 2 次受祝福的打擊，每次也會在目標身上降下聖光，造成該擊 95% 的傷害",
+      "8": "雙重之光：多 2 次受祝福的打擊，每次也會在目標身上降下聖光，造成該擊 100% 的傷害",
+      "9": "雙重之光：多 2 次受祝福的打擊，每次也會在目標身上降下聖光，造成該擊 105% 的傷害"
+    },
+    "54": {
+      "0": "世界樹之根：在施放處種下生命之環；在環內治療量加倍，受到的傷害減少 15%"
+    },
+    "55": {
+      "0": "燃燒武器：每次使用怒爆後 5 秒內，你的普通攻擊和其他技能的命中會在 10 秒內燃燒其傷害的 100%（有地獄怒爆時為 5 秒）"
+    },
+    "56": {
+      "0": "毒雲：藥瓶爆裂處留下持續 4 秒的毒雲，使經過者中毒並減速"
+    },
+    "57": {
+      "0": "鬥士之鏈：挑釁會把被挑釁的敵人拉到你身邊（頭目除外）；被挑釁時死亡的敵人會為你恢復最大 HP 的 2%"
+    },
+    "58": {
+      "0": "風之步：落地時，接下來 5 個技能施放兩次（必定雙重詠唱），4 秒內移動速度 +30%",
+      "1": "風之步：落地時，接下來 5 個技能施放兩次（必定雙重詠唱），4 秒內移動速度 +33%",
+      "2": "風之步：落地時，接下來 5 個技能施放兩次（必定雙重詠唱），4 秒內移動速度 +36%",
+      "3": "風之步：落地時，接下來 5 個技能施放兩次（必定雙重詠唱），4 秒內移動速度 +39%",
+      "4": "風之步：落地時，接下來 5 個技能施放兩次（必定雙重詠唱），4 秒內移動速度 +42%",
+      "5": "風之步：落地時，接下來 5 個技能施放兩次（必定雙重詠唱），4 秒內移動速度 +45%",
+      "6": "風之步：落地時，接下來 5 個技能施放兩次（必定雙重詠唱），4 秒內移動速度 +48%",
+      "7": "風之步：落地時，接下來 5 個技能施放兩次（必定雙重詠唱），4 秒內移動速度 +51%",
+      "8": "風之步：落地時，接下來 5 個技能施放兩次（必定雙重詠唱），4 秒內移動速度 +54%",
+      "9": "風之步：落地時，接下來 5 個技能施放兩次（必定雙重詠唱），4 秒內移動速度 +57%"
+    },
+    "59": {
+      "0": "Adoramus：光球使碰到的敵人失明 2 秒，每碰到一名敵人就回復你最大 HP 的 <1%（每秒最多 1%）"
+    },
+    "60": {
+      "0": "沙暴：沙塵會在你前方飄浮 3 秒；穿過的敵人會失明，並減速 50% 持續 3 秒"
+    },
+    "61": {
+      "0": "影之舞：出現時爆出一道暗影波，暈眩周圍所有敵人"
+    },
+    "62": {
+      "0": "+10% 傷害",
+      "1": "+20% 傷害",
+      "2": "+30% 傷害",
+      "3": "+40% 傷害",
+      "4": "+50% 傷害",
+      "5": "+60% 傷害",
+      "6": "+70% 傷害",
+      "7": "+80% 傷害",
+      "8": "+90% 傷害",
+      "9": "+100% 傷害"
+    },
+    "63": {
+      "0": "+100% 投射物速度"
+    },
+    "64": {
+      "0": "盾牆：一次將所有盾牌（每個目標的盾牌數）以你為中心向四周均勻擲出成一圈，不瞄準任何人"
+    },
+    "65": {
+      "0": "祈禱之語：標記效果提高 10%，帶著標記死亡的敵人會爆發成光：對周圍造成每次脈衝傷害 150%的傷害並加以標記 （每次爆發最多 3 名敵人，連鎖中的每次爆發造成前一次的 30%）",
+      "1": "祈禱之語：標記效果提高 10%，帶著標記死亡的敵人會爆發成光：對周圍造成每次脈衝傷害 165%的傷害並加以標記 （每次爆發最多 3 名敵人，連鎖中的每次爆發造成前一次的 30%）",
+      "2": "祈禱之語：標記效果提高 10%，帶著標記死亡的敵人會爆發成光：對周圍造成每次脈衝傷害 180%的傷害並加以標記 （每次爆發最多 3 名敵人，連鎖中的每次爆發造成前一次的 30%）",
+      "3": "祈禱之語：標記效果提高 10%，帶著標記死亡的敵人會爆發成光：對周圍造成每次脈衝傷害 195%的傷害並加以標記 （每次爆發最多 3 名敵人，連鎖中的每次爆發造成前一次的 30%）",
+      "4": "祈禱之語：標記效果提高 10%，帶著標記死亡的敵人會爆發成光：對周圍造成每次脈衝傷害 210%的傷害並加以標記 （每次爆發最多 3 名敵人，連鎖中的每次爆發造成前一次的 30%）",
+      "5": "祈禱之語：標記效果提高 10%，帶著標記死亡的敵人會爆發成光：對周圍造成每次脈衝傷害 225%的傷害並加以標記 （每次爆發最多 3 名敵人，連鎖中的每次爆發造成前一次的 30%）",
+      "6": "祈禱之語：標記效果提高 10%，帶著標記死亡的敵人會爆發成光：對周圍造成每次脈衝傷害 240%的傷害並加以標記 （每次爆發最多 3 名敵人，連鎖中的每次爆發造成前一次的 30%）",
+      "7": "祈禱之語：標記效果提高 10%，帶著標記死亡的敵人會爆發成光：對周圍造成每次脈衝傷害 255%的傷害並加以標記 （每次爆發最多 3 名敵人，連鎖中的每次爆發造成前一次的 30%）",
+      "8": "祈禱之語：標記效果提高 10%，帶著標記死亡的敵人會爆發成光：對周圍造成每次脈衝傷害 270%的傷害並加以標記 （每次爆發最多 3 名敵人，連鎖中的每次爆發造成前一次的 30%）",
+      "9": "祈禱之語：標記效果提高 10%，帶著標記死亡的敵人會爆發成光：對周圍造成每次脈衝傷害 285%的傷害並加以標記 （每次爆發最多 3 名敵人，連鎖中的每次爆發造成前一次的 30%）"
+    },
+    "66": {
+      "0": "舞蹈結束時，武器充滿雷電 5 秒：普通攻擊額外造成 60% 雷屬性傷害，並跳躍到另外 4 個敵人，每跳減少 20%",
+      "1": "舞蹈結束時，武器充滿雷電 5 秒：普通攻擊額外造成 65% 雷屬性傷害，並跳躍到另外 4 個敵人，每跳減少 20%",
+      "2": "舞蹈結束時，武器充滿雷電 5 秒：普通攻擊額外造成 70% 雷屬性傷害，並跳躍到另外 4 個敵人，每跳減少 20%",
+      "3": "舞蹈結束時，武器充滿雷電 5 秒：普通攻擊額外造成 75% 雷屬性傷害，並跳躍到另外 4 個敵人，每跳減少 20%",
+      "4": "舞蹈結束時，武器充滿雷電 5 秒：普通攻擊額外造成 80% 雷屬性傷害，並跳躍到另外 4 個敵人，每跳減少 20%",
+      "5": "舞蹈結束時，武器充滿雷電 5 秒：普通攻擊額外造成 85% 雷屬性傷害，並跳躍到另外 4 個敵人，每跳減少 20%",
+      "6": "舞蹈結束時，武器充滿雷電 5 秒：普通攻擊額外造成 90% 雷屬性傷害，並跳躍到另外 4 個敵人，每跳減少 20%",
+      "7": "舞蹈結束時，武器充滿雷電 5 秒：普通攻擊額外造成 95% 雷屬性傷害，並跳躍到另外 4 個敵人，每跳減少 20%",
+      "8": "舞蹈結束時，武器充滿雷電 5 秒：普通攻擊額外造成 100% 雷屬性傷害，並跳躍到另外 4 個敵人，每跳減少 20%",
+      "9": "舞蹈結束時，武器充滿雷電 5 秒：普通攻擊額外造成 105% 雷屬性傷害，並跳躍到另外 4 個敵人，每跳減少 20%"
+    },
+    "67": {
+      "0": "彈射：石頭彈向附近另外 2 個敵人，造成 70% 傷害並同樣使其暈眩"
+    },
+    "68": {
+      "0": "+20% 持續時間",
+      "1": "+25% 持續時間",
+      "2": "+30% 持續時間",
+      "3": "+35% 持續時間",
+      "4": "+40% 持續時間",
+      "5": "+45% 持續時間",
+      "6": "+50% 持續時間",
+      "7": "+55% 持續時間",
+      "8": "+60% 持續時間",
+      "9": "+65% 持續時間"
+    },
+    "69": {
+      "0": "顧客盈門：怪物朝機器移動的速度提高 40%，吸引範圍擴大 50%（爆炸範圍不會擴大）"
+    },
+    "70": {
+      "0": "預付款：標記讓金錢攻擊傷害提高 15%（有撿便宜時，手推車攻擊也會），被標記的敵人死亡時掉落金幣，並使其冷卻減少 1 秒",
+      "1": "預付款：標記讓金錢攻擊傷害提高 16%（有撿便宜時，手推車攻擊也會），被標記的敵人死亡時掉落金幣，並使其冷卻減少 1 秒",
+      "2": "預付款：標記讓金錢攻擊傷害提高 17%（有撿便宜時，手推車攻擊也會），被標記的敵人死亡時掉落金幣，並使其冷卻減少 1 秒",
+      "3": "預付款：標記讓金錢攻擊傷害提高 18%（有撿便宜時，手推車攻擊也會），被標記的敵人死亡時掉落金幣，並使其冷卻減少 1 秒",
+      "4": "預付款：標記讓金錢攻擊傷害提高 19%（有撿便宜時，手推車攻擊也會），被標記的敵人死亡時掉落金幣，並使其冷卻減少 1 秒",
+      "5": "預付款：標記讓金錢攻擊傷害提高 20%（有撿便宜時，手推車攻擊也會），被標記的敵人死亡時掉落金幣，並使其冷卻減少 1 秒",
+      "6": "預付款：標記讓金錢攻擊傷害提高 21%（有撿便宜時，手推車攻擊也會），被標記的敵人死亡時掉落金幣，並使其冷卻減少 1 秒",
+      "7": "預付款：標記讓金錢攻擊傷害提高 22%（有撿便宜時，手推車攻擊也會），被標記的敵人死亡時掉落金幣，並使其冷卻減少 1 秒",
+      "8": "預付款：標記讓金錢攻擊傷害提高 23%（有撿便宜時，手推車攻擊也會），被標記的敵人死亡時掉落金幣，並使其冷卻減少 1 秒",
+      "9": "預付款：標記讓金錢攻擊傷害提高 24%（有撿便宜時，手推車攻擊也會），被標記的敵人死亡時掉落金幣，並使其冷卻減少 1 秒"
+    }
+  },
+  "rarity": {
+    "0": "普通",
+    "1": "優良",
+    "2": "稀有",
+    "3": "史詩",
+    "4": "傳說",
+    "5": "聖物"
+  },
+  "intimacy": {
+    "0": "Neutral",
+    "1": "Cordial",
+    "2": "忠誠"
+  },
+  "runItem": {
+    "bArea": "範圍祝福",
+    "bCast": "詠唱祝福",
+    "bCd": "冷卻祝福",
+    "bDmg": "傷害祝福",
+    "bDouble": "雙重詠唱祝福",
+    "bLifesteal": "吸血祝福",
+    "bPlenty": "豐饒祝福",
+    "bReach": "範圍祝福",
+    "bRegen": "回復祝福",
+    "bWisdom": "智慧祝福",
+    "eArea": "範圍秘藥",
+    "eArmor": "護甲秘藥",
+    "eCast": "詠唱秘藥",
+    "eCrit": "爆擊秘藥",
+    "eCritdmg": "爆擊傷害秘藥",
+    "eDmg": "傷害秘藥",
+    "eDodge": "迴避秘藥",
+    "eDot": "持續傷害秘藥",
+    "eHp": "生命秘藥",
+    "eSurprise": "驚奇秘藥",
+    "pArea": "範圍藥水",
+    "pArmor": "護甲藥水",
+    "pCast": "詠唱藥水",
+    "pCd": "冷卻藥水",
+    "pDiscovery": "尋寶藥水",
+    "pDmg": "傷害藥水",
+    "pGreed": "貪婪藥水",
+    "pHp": "生命藥水",
+    "pPickup": "採集藥水",
+    "pReach": "範圍藥水",
+    "pRegen": "回復藥水",
+    "pSpeed": "速度藥水",
+    "dStr": "STR 料理",
+    "dAgi": "AGI 料理",
+    "dVit": "VIT 料理",
+    "dInt": "INT 料理",
+    "dDex": "DEX 料理",
+    "dLuk": "LUK 料理",
+    "gAvarice": "貪婪神器",
+    "gWar": "戰爭神器",
+    "gExecutioner": "處刑神器",
+    "gMight": "力量神器",
+    "gThought": "思想神器",
+    "gMemory": "記憶神器",
+    "gBulwark": "堡壘神器",
+    "gWind": "疾風神器",
+    "gLife": "生命神器",
+    "gWisdom": "智慧神器",
+    "gBinding": "束縛神器",
+    "gTrickery": "詭計神器",
+    "gTorment": "折磨神器"
+  },
+  "card": {
+    "4001": {
+      "bonuses": {
+        "0": "+3% 迴避",
+        "1": "+2% 爆擊"
+      }
+    },
+    "4002": {
+      "bonuses": {
+        "0": "+30 最大 HP"
+      }
+    },
+    "4003": {
+      "bonuses": {
+        "0": "+40 最大 HP"
+      }
+    },
+    "4004": {
+      "bonuses": {
+        "0": "+6% 投射物速度",
+        "1": "+3% 傷害"
+      }
+    },
+    "4006": {
+      "bonuses": {
+        "0": "+3% 爆擊",
+        "1": "+2% 迴避"
+      }
+    },
+    "4007": {
+      "bonuses": {
+        "0": "-3% 受到傷害"
+      }
+    },
+    "4008": {
+      "bonuses": {
+        "0": "+3% 傷害",
+        "1": "+10 最大 HP"
+      }
+    },
+    "4009": {
+      "bonuses": {
+        "0": "+5% 移動速度"
+      }
+    },
+    "4010": {
+      "bonuses": {
+        "0": "+5 冷卻縮減"
+      }
+    },
+    "4012": {
+      "bonuses": {
+        "0": "+25 最大 HP",
+        "1": "+1 護甲"
+      }
+    },
+    "4014": {
+      "bonuses": {
+        "0": "+40 最大 HP"
+      }
+    },
+    "4015": {
+      "bonuses": {
+        "0": "+5% 迴避"
+      }
+    },
+    "4016": {
+      "bonuses": {
+        "0": "+3% 迴避"
+      }
+    },
+    "4017": {
+      "bonuses": {
+        "0": "命中時 +5% 暈眩"
+      }
+    },
+    "4019": {
+      "bonuses": {
+        "0": "+3% 傷害",
+        "1": "+1% 爆擊"
+      }
+    },
+    "4020": {
+      "bonuses": {
+        "0": "命中時 +3% 暈眩"
+      }
+    },
+    "4021": {
+      "bonuses": {
+        "0": "+4% 傷害"
+      }
+    },
+    "4022": {
+      "bonuses": {
+        "0": "+2 護甲"
+      }
+    },
+    "4023": {
+      "bonuses": {
+        "0": "+3 冷卻縮減"
+      }
+    },
+    "4024": {
+      "bonuses": {
+        "0": "命中時 +4% 暈眩"
+      },
+      "expandedStatus": {
+        "0": "攻擊時 +5% 機率令目標睡眠"
+      }
+    },
+    "4025": {
+      "bonuses": {
+        "0": "+4% 傷害",
+        "1": "命中時 +2% 暈眩"
+      }
+    },
+    "4026": {
+      "bonuses": {
+        "0": "+2% 爆擊",
+        "1": "+2% 傷害"
+      }
+    },
+    "4027": {
+      "bonuses": {
+        "0": "+2 AGI"
+      }
+    },
+    "4028": {
+      "bonuses": {
+        "0": "+2 STR"
+      }
+    },
+    "4029": {
+      "bonuses": {
+        "0": "+3% 傷害",
+        "1": "+2% 爆擊"
+      }
+    },
+    "4030": {
+      "bonuses": {
+        "0": "+5% 傷害"
+      }
+    },
+    "4033": {
+      "bonuses": {
+        "0": "+0.5 HP/秒"
+      }
+    },
+    "4034": {
+      "bonuses": {
+        "0": "+2 DEX"
+      }
+    },
+    "4035": {
+      "bonuses": {
+        "0": "+5% 傷害"
+      }
+    },
+    "4037": {
+      "bonuses": {
+        "0": "+3% 爆擊",
+        "1": "+2% 傷害"
+      }
+    },
+    "4038": {
+      "bonuses": {
+        "0": "+1 HP/秒"
+      }
+    },
+    "4040": {
+      "bonuses": {
+        "0": "+4% 移動速度",
+        "1": "+2% 迴避"
+      }
+    },
+    "4041": {
+      "bonuses": {
+        "0": "+1 護甲",
+        "1": "+20 最大 HP"
+      }
+    },
+    "4044": {
+      "bonuses": {
+        "0": "+12% 拾取範圍",
+        "1": "+3% 移動速度"
+      }
+    },
+    "4047": {
+      "bonuses": {
+        "0": "+12% 迴避",
+        "1": "-0.5 HP/秒"
+      }
+    },
+    "4048": {
+      "bonuses": {
+        "0": "+2 STR"
+      }
+    },
+    "4049": {
+      "bonuses": {
+        "0": "+5% 傷害"
+      }
+    },
+    "4052": {
+      "bonuses": {
+        "0": "+2 INT"
+      }
+    },
+    "4054": {
+      "bonuses": {
+        "0": "+60 最大 HP",
+        "1": "+2 護甲"
+      }
+    },
+    "4055": {
+      "bonuses": {
+        "0": "命中時 +5% 暈眩",
+        "1": "+2% 傷害"
+      }
+    },
+    "4060": {
+      "bonuses": {
+        "0": "+8% 傷害"
+      }
+    },
+    "4061": {
+      "bonuses": {
+        "0": "+1 護甲",
+        "1": "-3% 受到傷害"
+      }
+    },
+    "4066": {
+      "bonuses": {
+        "0": "-8% 受到傷害"
+      }
+    },
+    "4069": {
+      "bonuses": {
+        "0": "+5% 傷害"
+      }
+    },
+    "4071": {
+      "bonuses": {
+        "0": "+5% 迴避"
+      },
+      "defenseModifiers": {
+        "0": "受到不死屬性傷害 -30%"
+      }
+    },
+    "4073": {
+      "bonuses": {
+        "0": "+15% 金幣"
+      }
+    },
+    "4074": {
+      "bonuses": {
+        "0": "-3% 受到傷害"
+      }
+    },
+    "4075": {
+      "bonuses": {
+        "0": "+1 護甲",
+        "1": "-2% 受到傷害"
+      }
+    },
+    "4077": {
+      "bonuses": {
+        "0": "+4 冷卻縮減"
+      }
+    },
+    "4080": {
+      "bonuses": {
+        "0": "+5% 傷害"
+      }
+    },
+    "4084": {
+      "bonuses": {
+        "0": "+5% 範圍"
+      }
+    },
+    "4085": {
+      "bonuses": {
+        "0": "+12% 對頭目與不死族傷害"
+      }
+    },
+    "4086": {
+      "bonuses": {
+        "0": "+5% 爆擊"
+      }
+    },
+    "4089": {
+      "bonuses": {
+        "0": "+1 護甲",
+        "1": "-3% 受到傷害"
+      }
+    },
+    "4090": {
+      "bonuses": {
+        "0": "+2 護甲"
+      }
+    },
+    "4091": {
+      "bonuses": {
+        "0": "+5% 爆擊"
+      }
+    },
+    "4093": {
+      "bonuses": {
+        "0": "+25 最大 HP"
+      }
+    },
+    "4094": {
+      "bonuses": {
+        "0": "+2% 爆擊",
+        "1": "+5% 爆擊傷害"
+      }
+    },
+    "4095": {
+      "bonuses": {
+        "0": "+5% 迴避"
+      }
+    },
+    "4098": {
+      "bonuses": {
+        "0": "+4% 迴避",
+        "1": "+2% 移動速度"
+      }
+    },
+    "4100": {
+      "bonuses": {
+        "0": "+4 冷卻縮減",
+        "1": "+15 最大 HP"
+      }
+    },
+    "4102": {
+      "bonuses": {
+        "0": "+8% 迴避",
+        "1": "+4% 受到傷害"
+      }
+    },
+    "4103": {
+      "bonuses": {
+        "0": "+4% 範圍"
+      }
+    },
+    "4111": {
+      "bonuses": {
+        "0": "對頭目與菁英傷害 +8%"
+      }
+    },
+    "4114": {
+      "bonuses": {
+        "0": "+1 護甲",
+        "1": "+25 最大 HP"
+      }
+    },
+    "4116": {
+      "bonuses": {
+        "0": "+5% 迴避"
+      },
+      "defenseModifiers": {
+        "0": "受到暗屬性傷害 -30%"
+      }
+    },
+    "4118": {
+      "bonuses": {
+        "0": "+5% 傷害"
+      }
+    },
+    "4120": {
+      "bonuses": {
+        "0": "-4% 受到傷害"
+      }
+    },
+    "4123": {
+      "bonuses": {
+        "0": "+12% 移動速度",
+        "1": "+2 護甲"
+      }
+    },
+    "4125": {
+      "bonuses": {
+        "0": "+6% 傷害"
+      }
+    },
+    "4126": {
+      "bonuses": {
+        "0": "+5 ATK"
+      },
+      "attackModifiers": {
+        "0": "對大型目標傷害 +15%"
+      }
+    },
+    "4128": {
+      "bonuses": {
+        "0": "-15% 受到傷害"
+      }
+    },
+    "4131": {
+      "bonuses": {
+        "0": "+8% 移動速度",
+        "1": "移動時 +0.6 HP/秒"
+      }
+    },
+    "4137": {
+      "bonuses": {
+        "0": "對頭目與菁英傷害 +15%",
+        "1": "+5% 傷害"
+      }
+    },
+    "4143": {
+      "bonuses": {
+        "0": "+3 護甲",
+        "1": "+40 最大 HP"
+      }
+    },
+    "4144": {
+      "bonuses": {
+        "0": "每局可滿血復活一次"
+      }
+    },
+    "4147": {
+      "bonuses": {
+        "0": "+20% 範圍",
+        "1": "+10% 傷害"
+      }
+    },
+    "4155": {
+      "bonuses": {
+        "0": "+8% 傷害",
+        "1": "+3% 爆擊"
+      }
+    },
+    "4156": {
+      "bonuses": {
+        "0": "+2% 爆擊",
+        "1": "+10% 爆擊傷害"
+      }
+    },
+    "4157": {
+      "bonuses": {
+        "0": "+2% 爆擊",
+        "1": "+10% 爆擊傷害"
+      }
+    },
+    "4159": {
+      "bonuses": {
+        "0": "+2 AGI",
+        "1": "+2.5% 迴避"
+      }
+    },
+    "4172": {
+      "bonuses": {
+        "0": "+20% 爆擊傷害"
+      }
+    },
+    "4174": {
+      "bonuses": {
+        "0": "-12% 受到傷害"
+      }
+    },
+    "4178": {
+      "bonuses": {
+        "0": "+4% 移動速度"
+      }
+    },
+    "4179": {
+      "bonuses": {
+        "0": "+1 AGI",
+        "1": "+2% 迴避"
+      }
+    },
+    "4183": {
+      "bonuses": {
+        "0": "+1 STR",
+        "1": "+4% 傷害"
+      }
+    },
+    "4188": {
+      "defenseModifiers": {
+        "0": "受到火屬性傷害 -10%"
+      }
+    },
+    "4195": {
+      "bonuses": {
+        "0": "-5% 受到傷害"
+      }
+    },
+    "4197": {
+      "bonuses": {
+        "0": "+6% 迴避",
+        "1": "+3% 爆擊"
+      }
+    },
+    "4199": {
+      "bonuses": {
+        "0": "+0.6 HP/秒"
+      }
+    },
+    "4210": {
+      "bonuses": {
+        "0": "+6% 迴避",
+        "1": "+4% 移動速度"
+      }
+    },
+    "4211": {
+      "bonuses": {
+        "0": "+6% 移動速度",
+        "1": "+3% 迴避"
+      }
+    },
+    "4212": {
+      "bonuses": {
+        "0": "+2 VIT"
+      }
+    },
+    "4217": {
+      "bonuses": {
+        "0": "+1.2 HP/秒"
+      }
+    },
+    "4221": {
+      "bonuses": {
+        "0": "+6% 移動速度",
+        "1": "+5% 對頭目與不死族傷害"
+      }
+    },
+    "4225": {
+      "bonuses": {
+        "0": "+5% 傷害"
+      }
+    },
+    "4227": {
+      "bonuses": {
+        "0": "+50% 肉的治療量"
+      }
+    },
+    "4239": {
+      "bonuses": {
+        "0": "+8% 經驗值"
+      }
+    },
+    "4259": {
+      "bonuses": {
+        "0": "+2 護甲",
+        "1": "+1 HP/秒"
+      }
+    },
+    "4266": {
+      "bonuses": {
+        "0": "+50 最大 HP",
+        "1": "+1 護甲"
+      }
+    },
+    "4283": {
+      "bonuses": {
+        "0": "+30 最大 HP",
+        "1": "+1 護甲"
+      }
+    },
+    "4287": {
+      "bonuses": {
+        "0": "-4% 受到傷害",
+        "1": "+30 最大 HP"
+      }
+    },
+    "4290": {
+      "bonuses": {
+        "0": "+50 最大 HP",
+        "1": "+0.5 HP/秒"
+      }
+    },
+    "4291": {
+      "bonuses": {
+        "0": "+8% 傷害",
+        "1": "+3% 爆擊"
+      }
+    },
+    "4292": {
+      "bonuses": {
+        "0": "+2% 爆擊",
+        "1": "+10% 爆擊傷害"
+      }
+    },
+    "4296": {
+      "bonuses": {
+        "0": "+12% 金幣"
+      }
+    },
+    "4306": {
+      "bonuses": {
+        "0": "+5% 迴避"
+      }
+    },
+    "4314": {
+      "bonuses": {
+        "0": "-6% 受到傷害"
+      }
+    },
+    "4318": {
+      "statusInflicts": {
+        "0": "攻擊時 +20% 機率令目標冰凍"
+      }
+    },
+    "4324": {
+      "statusOnHitTaken": {
+        "0": "受到近戰攻擊時 +50% 機率令攻擊者冰凍"
+      }
+    },
+    "4328": {
+      "bonuses": {
+        "0": "-6% 受到傷害",
+        "1": "+3% 迴避"
+      }
+    },
+    "4330": {
+      "bonuses": {
+        "0": "+3 INT",
+        "1": "+6 冷卻縮減"
+      }
+    },
+    "4340": {
+      "defenseModifiers": {
+        "0": "受到不死種族傷害 -30%"
+      }
+    },
+    "4372": {
+      "bonuses": {
+        "0": "最大 HP +8%",
+        "1": "+1 HP/秒"
+      }
+    },
+    "4375": {
+      "bonuses": {
+        "0": "+10% 迴避"
+      },
+      "defenseModifiers": {
+        "0": "受到無屬性傷害 -10%"
+      }
+    },
+    "4524": {
+      "bonuses": {
+        "0": "+2 STR"
+      }
+    },
+    "4525": {
+      "bonuses": {
+        "0": "+8% 迴避",
+        "1": "+3% 爆擊"
+      }
+    },
+    "94147": {
+      "bonuses": {
+        "0": "+20% 範圍",
+        "1": "+10% 傷害"
+      }
+    },
+    "95061": {
+      "bonuses": {
+        "0": "+4% 爆擊",
+        "1": "+8% 爆擊傷害"
+      }
+    },
+    "95062": {
+      "bonuses": {
+        "0": "+30 最大 HP"
+      }
+    },
+    "95063": {
+      "bonuses": {
+        "0": "+5% 移動速度"
+      }
+    },
+    "95064": {
+      "bonuses": {
+        "0": "-3% 受到傷害"
+      }
+    },
+    "95065": {
+      "bonuses": {
+        "0": "+3% 迴避"
+      }
+    },
+    "95092": {
+      "bonuses": {
+        "0": "+5 冷卻縮減"
+      }
+    },
+    "95093": {
+      "bonuses": {
+        "0": "+5% 傷害"
+      }
+    },
+    "300297": {
+      "bonuses": {
+        "0": "+10% 傷害"
+      }
+    }
+  },
+  "skillAspect": {
+    "dmg": "傷害",
+    "cd": "冷卻",
+    "area": "範圍",
+    "reach": "攻擊範圍",
+    "count": "數量",
+    "targets": "目標",
+    "pierce": "貫穿機率",
+    "speed": "速度",
+    "duration": "持續時間",
+    "effect": "效果"
   }
 }

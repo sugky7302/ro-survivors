@@ -5,6 +5,9 @@ import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { expect, it, vi } from 'vitest';
 import { TowerkeeperComponent } from './towerkeeper.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 async function setup() {
   const progress = { ...createTowerProgress(), best: 5, reached: 6, earned: 20, spent: 1, ups: { damage: 1 } };
@@ -22,6 +25,7 @@ async function setup() {
     write: (key: string, value: string) => records.set(key, value),
     remove: (key: string) => records.delete(key),
   } }] });
+  await TestBed.inject(TranslateService).preloadDomains(['tower', 'stage', 'skill']);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   const fixture = TestBed.createComponent(TowerkeeperComponent);
   fixture.componentRef.setInput('progress', progress);

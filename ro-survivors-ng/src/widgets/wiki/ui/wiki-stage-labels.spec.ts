@@ -2,9 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService } from '@shared/lib/assets';
+import { WIKI_TRANSLATION_DOMAINS } from '../model/wiki-translations';
 import { TranslateService } from '@shared/lib/i18n';
 import { expect, it } from 'vitest';
 import { WikiDialogComponent } from './wiki-dialog.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 it('百科關卡顯示原作解鎖標籤，擴充關卡顯示本地化的前置頭目名稱', async () => {
   TestBed.configureTestingModule({
@@ -14,6 +18,7 @@ it('百科關卡顯示原作解鎖標籤，擴充關卡顯示本地化的前置�
     ],
   });
   const fixture = TestBed.createComponent(WikiDialogComponent);
+  await TestBed.inject(TranslateService).preloadDomains(WIKI_TRANSLATION_DOMAINS);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   const expanded = TestBed.inject(ExpandedContentSetting);
   expanded.setEnabled(false);

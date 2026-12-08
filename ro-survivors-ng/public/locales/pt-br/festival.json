@@ -34,5 +34,33 @@
   "legacyT": {
     "tienesN": "Você tem {n}",
     "tocaParaCerrar": "Toque para fechar"
+  },
+  "event": {
+    "lanternFestival": "Festival das Lanternas",
+    "close": "Fechar",
+    "fragmentsUsedToCraftIncense": "Fragmentos: servem para criar incenso",
+    "incense": "Incenso",
+    "duplicate1Fragment": "Repetido: +1 fragmento",
+    "card": "Carta!",
+    "newCosmetic": "Cosmético novo!",
+    "tapToClose": "Toque para fechar",
+    "open": "Abrir",
+    "eachBallGivesACosmeticFromItsCollectionAndVer": "Cada bola dá um cosmético da sua coleção e, muito raramente, a carta de um chefe do Festival. Um cosmético repetido dá um fragmento dessa bola, que serve para criar incenso.",
+    "collectionNMax": "Coleção {n}/{max}",
+    "obtained": "Conseguido",
+    "nFragments": "{n} fragmentos",
+    "youHaveN": "Você tem {n}",
+    "craft": "Criar",
+    "nIncense": "+{n} incenso",
+    "lightTheIncenseWithTheCheckboxAbovePlayOneIsU": "Acenda o incenso com a caixa acima de Jogar: um é gasto ao entrar e o Evil Snake Lord aparece em {p} das partidas (sem incenso, em {q}). Em grupo, basta o de um.",
+    "lightIncense": "Acender incenso",
+    "play": "Jogar",
+    "gacha": "Gacha",
+    "collection": "Coleção"
+  },
+  "ball": {
+    "standard": "Bola do Festival",
+    "whiteLady": "Bola da White Lady",
+    "evilSnakeLord": "Bola do Evil Snake Lord"
   }
 }

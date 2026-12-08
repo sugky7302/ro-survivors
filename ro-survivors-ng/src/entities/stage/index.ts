@@ -40,3 +40,6 @@ export {
   type FestivalBallCardSource,
   type StageEncounterDetails,
 } from './model/data/stage-encounters.data';
+
+/** 取得依關卡 ID 登錄的選關顯示文字。 */
+export { FESTIVAL_BALL_NAME_KEYS, stageTranslationKey } from './model/stage-text';

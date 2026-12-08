@@ -12,6 +12,7 @@ import { SKILL_TYPE_WIKI_META } from '@entities/skill';
 import { listStages, STAGES } from '@entities/stage';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService } from '@shared/lib/assets';
+import { WIKI_TRANSLATION_DOMAINS } from '../model/wiki-translations';
 import { TranslateService } from '@shared/lib/i18n';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { expect, it } from 'vitest';
@@ -29,6 +30,7 @@ it('E 寵物章依原作 it() 與 Re() 格式化掉落率與加成倍率', async
   expect(wiki.petEggArgs()).toEqual({ 0: '0,10%', 1: '1,0%' });
   expect(wiki.petIntimacyArgs()).toEqual({ 0: '200', 1: '1,5', 2: '5' });
 
+  await i18n.preloadDomains(WIKI_TRANSLATION_DOMAINS);
   await i18n.setLocale('zh-TW');
   expect(wiki.petEggArgs()).toEqual({ 0: '0.10%', 1: '1.0%' });
   expect(wiki.petIntimacyArgs()).toEqual({ 0: '200', 1: '1.5', 2: '5' });
@@ -43,6 +45,7 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
   });
   const fixture = TestBed.createComponent(WikiDialogComponent);
   const element: HTMLElement = fixture.nativeElement;
+  await TestBed.inject(TranslateService).preloadDomains(WIKI_TRANSLATION_DOMAINS);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
 
   fixture.detectChanges();
@@ -112,14 +115,10 @@ async function openWikiSection(section: WikiSectionId) {
   });
   const fixture = TestBed.createComponent(WikiDialogComponent);
   const i18n = TestBed.inject(TranslateService);
+  await i18n.preloadDomains(WIKI_TRANSLATION_DOMAINS);
   await i18n.setLocale('zh-TW');
   fixture.componentRef.setInput('initialSection', section);
   fixture.detectChanges();
-  if (section === 'skills') {
-    await i18n.preloadDomains(['skill']);
-    await fixture.whenStable();
-    fixture.detectChanges();
-  }
   const page: HTMLElement = fixture.nativeElement.querySelector('.wk-detail');
   return {
     page,

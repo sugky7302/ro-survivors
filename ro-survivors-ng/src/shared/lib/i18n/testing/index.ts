@@ -79,6 +79,41 @@ import jaTalent from '../../../../../public/locales/ja-jp/talent.json';
 import jaCard from '../../../../../public/locales/ja-jp/card.json';
 import jaPlaza from '../../../../../public/locales/ja-jp/plaza.json';
 import jaNpc from '../../../../../public/locales/ja-jp/npc.json';
+import esAchievement from '../../../../../public/locales/es-es/achievement.json';
+import esChat from '../../../../../public/locales/es-es/chat.json';
+import esFestival from '../../../../../public/locales/es-es/festival.json';
+import esMap from '../../../../../public/locales/es-es/map.json';
+import esStage from '../../../../../public/locales/es-es/stage.json';
+import esTower from '../../../../../public/locales/es-es/tower.json';
+import esWiki from '../../../../../public/locales/es-es/wiki.json';
+import enAchievement from '../../../../../public/locales/en-us/achievement.json';
+import enChat from '../../../../../public/locales/en-us/chat.json';
+import enFestival from '../../../../../public/locales/en-us/festival.json';
+import enMap from '../../../../../public/locales/en-us/map.json';
+import enStage from '../../../../../public/locales/en-us/stage.json';
+import enTower from '../../../../../public/locales/en-us/tower.json';
+import enWiki from '../../../../../public/locales/en-us/wiki.json';
+import zhAchievement from '../../../../../public/locales/zh-tw/achievement.json';
+import zhChat from '../../../../../public/locales/zh-tw/chat.json';
+import zhFestival from '../../../../../public/locales/zh-tw/festival.json';
+import zhMap from '../../../../../public/locales/zh-tw/map.json';
+import zhStage from '../../../../../public/locales/zh-tw/stage.json';
+import zhTower from '../../../../../public/locales/zh-tw/tower.json';
+import zhWiki from '../../../../../public/locales/zh-tw/wiki.json';
+import ptAchievement from '../../../../../public/locales/pt-br/achievement.json';
+import ptChat from '../../../../../public/locales/pt-br/chat.json';
+import ptFestival from '../../../../../public/locales/pt-br/festival.json';
+import ptMap from '../../../../../public/locales/pt-br/map.json';
+import ptStage from '../../../../../public/locales/pt-br/stage.json';
+import ptTower from '../../../../../public/locales/pt-br/tower.json';
+import ptWiki from '../../../../../public/locales/pt-br/wiki.json';
+import jaAchievement from '../../../../../public/locales/ja-jp/achievement.json';
+import jaChat from '../../../../../public/locales/ja-jp/chat.json';
+import jaFestival from '../../../../../public/locales/ja-jp/festival.json';
+import jaMap from '../../../../../public/locales/ja-jp/map.json';
+import jaStage from '../../../../../public/locales/ja-jp/stage.json';
+import jaTower from '../../../../../public/locales/ja-jp/tower.json';
+import jaWiki from '../../../../../public/locales/ja-jp/wiki.json';
 
 const catalogues = new Map<string, unknown>([
   // es-es 的已發佈領域。
@@ -98,6 +133,13 @@ const catalogues = new Map<string, unknown>([
   ['locales/es-es/card.json', esCard],
   ['locales/es-es/plaza.json', esPlaza],
   ['locales/es-es/npc.json', esNpc],
+  ['locales/es-es/achievement.json', esAchievement],
+  ['locales/es-es/chat.json', esChat],
+  ['locales/es-es/festival.json', esFestival],
+  ['locales/es-es/map.json', esMap],
+  ['locales/es-es/stage.json', esStage],
+  ['locales/es-es/tower.json', esTower],
+  ['locales/es-es/wiki.json', esWiki],
   // en-us 的已發佈領域。
   ['locales/en-us/global.json', enGlobal],
   ['locales/en-us/battle.json', enBattle],
@@ -115,6 +157,13 @@ const catalogues = new Map<string, unknown>([
   ['locales/en-us/card.json', enCard],
   ['locales/en-us/plaza.json', enPlaza],
   ['locales/en-us/npc.json', enNpc],
+  ['locales/en-us/achievement.json', enAchievement],
+  ['locales/en-us/chat.json', enChat],
+  ['locales/en-us/festival.json', enFestival],
+  ['locales/en-us/map.json', enMap],
+  ['locales/en-us/stage.json', enStage],
+  ['locales/en-us/tower.json', enTower],
+  ['locales/en-us/wiki.json', enWiki],
   // zh-tw 的已發佈領域。
   ['locales/zh-tw/global.json', zhGlobal],
   ['locales/zh-tw/battle.json', zhBattle],
@@ -132,6 +181,13 @@ const catalogues = new Map<string, unknown>([
   ['locales/zh-tw/card.json', zhCard],
   ['locales/zh-tw/plaza.json', zhPlaza],
   ['locales/zh-tw/npc.json', zhNpc],
+  ['locales/zh-tw/achievement.json', zhAchievement],
+  ['locales/zh-tw/chat.json', zhChat],
+  ['locales/zh-tw/festival.json', zhFestival],
+  ['locales/zh-tw/map.json', zhMap],
+  ['locales/zh-tw/stage.json', zhStage],
+  ['locales/zh-tw/tower.json', zhTower],
+  ['locales/zh-tw/wiki.json', zhWiki],
   // pt-br 的已發佈領域。
   ['locales/pt-br/global.json', ptGlobal],
   ['locales/pt-br/battle.json', ptBattle],
@@ -149,6 +205,13 @@ const catalogues = new Map<string, unknown>([
   ['locales/pt-br/card.json', ptCard],
   ['locales/pt-br/plaza.json', ptPlaza],
   ['locales/pt-br/npc.json', ptNpc],
+  ['locales/pt-br/achievement.json', ptAchievement],
+  ['locales/pt-br/chat.json', ptChat],
+  ['locales/pt-br/festival.json', ptFestival],
+  ['locales/pt-br/map.json', ptMap],
+  ['locales/pt-br/stage.json', ptStage],
+  ['locales/pt-br/tower.json', ptTower],
+  ['locales/pt-br/wiki.json', ptWiki],
   // ja-jp 的已發佈領域。
   ['locales/ja-jp/global.json', jaGlobal],
   ['locales/ja-jp/battle.json', jaBattle],
@@ -166,6 +229,13 @@ const catalogues = new Map<string, unknown>([
   ['locales/ja-jp/card.json', jaCard],
   ['locales/ja-jp/plaza.json', jaPlaza],
   ['locales/ja-jp/npc.json', jaNpc],
+  ['locales/ja-jp/achievement.json', jaAchievement],
+  ['locales/ja-jp/chat.json', jaChat],
+  ['locales/ja-jp/festival.json', jaFestival],
+  ['locales/ja-jp/map.json', jaMap],
+  ['locales/ja-jp/stage.json', jaStage],
+  ['locales/ja-jp/tower.json', jaTower],
+  ['locales/ja-jp/wiki.json', jaWiki],
 ]);
 
 /** 讓元件測試用相同的正式 JSON，並隔離瀏覽器的語系檔請求。 */

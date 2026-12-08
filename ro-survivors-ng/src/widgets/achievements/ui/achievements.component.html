@@ -1,9 +1,9 @@
-<dialog #dialog [attr.aria-label]="'Cronista de hazañas' | translate" (cancel)="close($event)">
-  <ro-window class="chronicle-window" [windowTitle]="'Cronista de hazañas' | translate">
+<dialog #dialog [attr.aria-label]="'achievement.chronicle.chroniclerOfDeeds' | translate" (cancel)="close($event)">
+  <ro-window class="chronicle-window" [windowTitle]="'achievement.chronicle.chroniclerOfDeeds' | translate">
     <div class="shop-top">
-      <ro-tabs [tabs]="tabs()" [(activeId)]="tab" [ariaLabel]="'Cronista de hazañas' | translate" />
+      <ro-tabs [tabs]="tabs()" [(activeId)]="tab" [ariaLabel]="'achievement.chronicle.chroniclerOfDeeds' | translate" />
       <span id="chr-points" class="kafra"
-        >{{ 'Puntos de hazaña' | translate }}: <b>{{ points().available }}</b> /
+        >{{ 'achievement.chronicle.deedPoints' | translate }}: <b>{{ points().available }}</b> /
         {{ points().earned }}</span
       >
     </div>
@@ -19,7 +19,7 @@
                 <div
                   class="chr-pips"
                   [attr.aria-label]="
-                    ('Nivel' | translate) + ' ' + currentRank + '/' + perk.cost.length
+                    ('achievement.chronicle.level' | translate) + ' ' + currentRank + '/' + perk.cost.length
                   "
                 >
                   @for (cost of perk.cost; track $index) {
@@ -28,11 +28,11 @@
                   <span>
                     @if (perk.cost.length > 1) {
                       {{
-                        '{n}/{max} usos por partida'
+                        'achievement.chronicle.nMaxUsesPerRun'
                           | translate: { n: currentRank, max: perk.cost.length }
                       }}
                     } @else {
-                      {{ (currentRank > 0 ? 'Desbloqueada' : 'Sin desbloquear') | translate }}
+                      {{ (currentRank > 0 ? 'achievement.chronicle.unlocked' : 'achievement.chronicle.locked') | translate }}
                     }
                   </span>
                 </div>
@@ -46,10 +46,10 @@
                   [disabled]="points().available < perk.cost[currentRank]"
                   (click)="buy(perk.id)"
                 >
-                  {{ 'Mejorar' | translate }} · {{ perk.cost[currentRank] }}
+                  {{ 'achievement.chronicle.upgrade' | translate }} · {{ perk.cost[currentRank] }}
                 </button>
               } @else {
-                <span class="chr-maxed">{{ 'Máximo' | translate }}</span>
+                <span class="chr-maxed">{{ 'achievement.chronicle.maximo' | translate }}</span>
               }
             </div>
           }
@@ -59,7 +59,7 @@
             <span>{{ message() }}</span>
           } @else {
             <span class="muted">{{
-              'Cada rango es un uso más por partida. Los usos se ven como botones en las cartas al subir de nivel.'
+              'achievement.chronicle.eachRankIsOneMoreUsePerRunUsesShowUpAsButtons'
                 | translate
             }}</span>
           }
@@ -67,7 +67,7 @@
       </div>
     } @else {
       <div id="chr-log-tab">
-        <div id="chr-filters" class="filters" role="group" [attr.aria-label]="'Logros' | translate">
+        <div id="chr-filters" class="filters" role="group" [attr.aria-label]="'achievement.chronicle.achievements' | translate">
           @for (filter of categories; track filter.id) {
             <button
               roButton
@@ -81,7 +81,7 @@
             </button>
           }
         </div>
-        <p class="log-summary">{{ 'Logros' | translate }} · {{ completed() }}/{{ total }}</p>
+        <p class="log-summary">{{ 'achievement.chronicle.achievements' | translate }} · {{ completed() }}/{{ total }}</p>
         <div id="chr-log" class="chr-list chr-scroll">
           @for (row of rows(); track row.definition.id) {
             <div class="chr-row" [class.achieved]="row.value >= row.definition.goal">
@@ -89,7 +89,7 @@
                 <b
                   >{{ localize(row.definition.name, row.definition) }}
                   @if (newIds().has(row.definition.id)) {
-                    <span class="new">{{ 'Nuevo' | translate }}</span>
+                    <span class="new">{{ 'achievement.chronicle.new' | translate }}</span>
                   }
                 </b>
                 <small>{{ localize(row.definition.description, row.definition) }}</small>
@@ -118,7 +118,7 @@
     <div roWindowFooter class="btn-row pad">
       <span class="spacer"></span
       ><button id="chr-close" roButton type="button" (click)="close()">
-        {{ 'Cerrar' | translate }}
+        {{ 'achievement.chronicle.close' | translate }}
       </button>
     </div>
   </ro-window>

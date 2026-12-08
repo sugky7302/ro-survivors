@@ -1,1 +1,107 @@
-{}
+{
+  "keeper": {
+    "towerGuardian": "塔之守護者",
+    "close": "關閉",
+    "labelpisosDe1Minuto": "1 分鐘一層",
+    "bestScore": "最佳分數",
+    "bestFloor": "最佳樓層",
+    "towerPoints": "塔點數",
+    "endlessTower": "魔物終結塔",
+    "killNonstopChainCombosAndClimbFloorByFloorWit": "不停擊殺、連擊不斷，靠神祇與卡片一層層往上爬",
+    "onlyCharactersWithA2ndJobCanEnterTheTower": "只有二轉角色能進入塔。",
+    "theTowerIsClosedToYouDefeatTheMvpOfStageWithT": "塔對你關閉。用此角色擊敗{stage}的 MVP，即可開啟前 10 波。",
+    "floor": "樓層",
+    "playFloorN": "挑戰第 {n} 層",
+    "towerFloors": "塔層",
+    "floorsAB": "第 {a}–{b} 層",
+    "locked": "未解鎖",
+    "cleared": "已通關",
+    "skillsForTheTower": "塔用技能",
+    "available": "可用",
+    "fromATalent": "來自天賦",
+    "on": "已啟用",
+    "couldnTSaveTheChanges": "無法儲存變更。",
+    "youStartWithTheseSkillsAtRank1ThereIsNoExpNoC": "你以 1 級的這些技能開始。塔內沒有經驗、寶箱與戰利品：每層開始前選一張卡片強化其中之一。其餘的戰力來自你的裝備、神祇與塔強化。",
+    "towerUpgrades": "塔強化",
+    "nFreePoints": "{n} 可用點數",
+    "maxed": "已滿級",
+    "kafraPoints": "卡普拉點數",
+    "allUpgradesGoBackToRank0AndYouGetTheSpentPoin": "所有強化回到 0 級，並返還已花費的點數",
+    "resetUpgrades": "重置強化",
+    "kp": "KP",
+    "floorN": "第 {n} 層",
+    "score": "分數",
+    "noRecords": "尚無紀錄",
+    "localReplays": "本機重播",
+    "localReplay": "本機重播",
+    "noLocalReplays": "尚無本機重播",
+    "bestN": "最佳：{n}",
+    "endlessFloors": "無盡樓層",
+    "skills": "技能",
+    "nOfMaxChosen": "已選 {n}／{max}",
+    "upgrades": "強化",
+    "ladder": "排行榜"
+  },
+  "upgrade": {
+    "damage": {
+      "name": "傷害"
+    },
+    "crit": {
+      "name": "爆擊"
+    },
+    "critDmg": {
+      "name": "爆擊傷害"
+    },
+    "boss": {
+      "name": "對頭目與菁英傷害"
+    },
+    "dot": {
+      "name": "持續傷害"
+    },
+    "haste": {
+      "name": "冷卻縮減"
+    },
+    "cast": {
+      "name": "詠唱速度"
+    },
+    "double": {
+      "name": "雙重詠唱"
+    },
+    "area": {
+      "name": "範圍"
+    },
+    "reach": {
+      "name": "近戰攻擊範圍"
+    },
+    "targets": {
+      "name": "目標"
+    },
+    "proj": {
+      "name": "投射物"
+    },
+    "repeat": {
+      "name": "脈衝"
+    },
+    "pierce": {
+      "name": "貫穿"
+    },
+    "hp": {
+      "name": "最大 HP"
+    },
+    "guard": {
+      "name": "韌性"
+    },
+    "flee": {
+      "name": "閃避"
+    },
+    "regen": {
+      "name": "回復"
+    },
+    "lifesteal": {
+      "name": "吸血"
+    },
+    "speed": {
+      "name": "速度"
+    }
+  }
+}

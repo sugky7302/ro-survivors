@@ -4,27 +4,27 @@ import {
   DEFAULT_DIFFICULTY, DIFFICULTY_SLIDERS, calculateBaseRewardMult, normalizeDifficulty, type DifficultySliderKey,
 } from '@entities/difficulty';
 import {
-  RARITIES, REFINE_ORE_IDS, REFINE_SUCCESS_RATES, WEAPON_BASE_DAMAGE_RANGE, getRefineMultiplier,
+  REFINE_ORE_IDS, REFINE_SUCCESS_RATES, WEAPON_BASE_DAMAGE_RANGE, getRefineMultiplier,
   getRefineOreId, getRefineSuccessRate,
 } from '@entities/item';
 import { chestCost, chestItemsByGroup, chestItemEffectRange } from '@entities/run-item';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService, formatLocale } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService, formatLocale, localeKeySegment } from '@shared/lib/i18n';
 import { gearAffixes, gearSlots, runRhythm } from './wiki-loot.data';
 
-const GEAR_DROP_OVERVIEW = 'El equipo cae de los monstruos (los drops de RO de cada uno) y es de la cuenta: lo comparten todos tus personajes. Al morir no se pierde nada de lo que ya llevabas. {0} Los monstruos normales y las élites sueltan como mucho {1} piezas por partida con la dificultad más baja y hasta {2} con todo al máximo; cada jefe, una como mucho, aparte.';
-const GEAR_PICKUP = 'Durante la partida, lo que suelta un monstruo cae al suelo: la pieza, con el haz de su calidad, o la carta. Se recoge sola al acercarte, desde bastante lejos y sin que la partida se pare, y te dice qué es. Aunque no la recojas, ya es tuya. Si la partida no se puede cobrar al terminar (se cierra el juego o se corta la conexión), lo suyo entra en tu cuenta cuando vuelves a entrar. En grupo, cada uno ve y recoge la suya, y al final se reparte todo.';
+const GEAR_DROP_OVERVIEW = 'wiki.guide.gearDropsFromMonstersEachOneSRoDropsAndBelong';
+const GEAR_PICKUP = 'wiki.guide.duringTheRunWhatAMonsterDropsFallsOnTheGround';
 
 const DIFFICULTY_NAMES: Record<DifficultySliderKey, string> = {
-  count: 'Número de enemigos', damage: 'Daño de los enemigos', hp: 'Vida de los enemigos',
-  speed: 'Velocidad de los enemigos', events: 'Número de eventos',
+  count: 'wiki.guide.numberOfEnemies', damage: 'wiki.guide.enemyDamage', hp: 'wiki.guide.enemyHealth',
+  speed: 'wiki.guide.enemySpeed', events: 'wiki.guide.numberOfEvents',
 };
 
 const ITEM_GROUPS = [
-  { slot: 'potion', title: 'Poción' },
-  { slot: 'elixir', title: 'Elixir' },
-  { slot: 'blessing', title: 'Bendición' },
-  { slot: 'dish', title: 'Plato' },
+  { slot: 'potion', title: 'wiki.guide.potion' },
+  { slot: 'elixir', title: 'wiki.guide.elixir' },
+  { slot: 'blessing', title: 'wiki.guide.blessing' },
+  { slot: 'dish', title: 'wiki.guide.dish' },
 ] as const;
 
 @Component({
@@ -39,7 +39,7 @@ export class WikiLootComponent {
   private readonly i18n = inject(TranslateService);
 
   readonly section = input.required<'run' | 'gear'>();
-  protected readonly difficultyRangeKey = 'wiki-difficulty\u0004Rango';
+  protected readonly difficultyRangeKey = 'wiki.guide.range';
   protected readonly gearSlots = gearSlots;
   protected readonly gearAffixes = gearAffixes;
   protected readonly gearDropOverview = computed(() => {
@@ -58,14 +58,14 @@ export class WikiLootComponent {
   // 原作 Ew 集合目前為空。僅對紀錄者提供開關的特權顯示提示。
   protected readonly toggleablePerks: ReadonlySet<string> = new Set();
   protected readonly perkIcons = { reroll: '🎲', reroll_card: '🔄', banish: '🚫', banish_up: '🃏', focus: '🎯' };
-  protected readonly rarity = RARITIES;
+  protected readonly keySegment = localeKeySegment;
   protected readonly tierArgs = { 0: WEAPON_BASE_DAMAGE_RANGE[0], 1: WEAPON_BASE_DAMAGE_RANGE[1] };
   protected readonly refineRows = REFINE_SUCCESS_RATES.map((_, index) => {
     const level = index + 1;
     const weaponOre = getRefineOreId('weapon', level);
-    const ore = weaponOre === REFINE_ORE_IDS.phracon ? 'Phracon'
-      : weaponOre === REFINE_ORE_IDS.emveretarcon ? 'Emveretarcon'
-      : 'Oridecon (armas) · Elunium (resto)';
+    const ore = weaponOre === REFINE_ORE_IDS.phracon ? 'wiki.guide.phracon'
+      : weaponOre === REFINE_ORE_IDS.emveretarcon ? 'wiki.guide.emveretarcon'
+      : 'wiki.guide.orideconWeaponsEluniumOthers';
     return { level, ore, rate: getRefineSuccessRate(level), total: getRefineMultiplier(level) };
   });
   protected readonly difficulties = DIFFICULTY_SLIDERS.map((slider) => ({
@@ -73,7 +73,7 @@ export class WikiLootComponent {
     loot: calculateBaseRewardMult(normalizeDifficulty({ ...DEFAULT_DIFFICULTY, [slider.key]: slider.soloMax })) - 1,
   }));
   protected readonly autoArgs = computed(() => ({
-    0: this.i18n.translate('Auto skills'), 1: this.i18n.translate('Auto cofres'),
+    0: this.i18n.translate('wiki.guide.autoSkills'), 1: this.i18n.translate('wiki.guide.autoChests'),
   }));
 
   /** 以介面語系顯示道具的效果範圍。 */
@@ -90,7 +90,7 @@ export class WikiLootComponent {
   }
 
   protected perkArgs(uses: number) {
-    const use = this.i18n.translate(uses === 1 ? 'uso' : 'usos');
+    const use = this.i18n.translate(uses === 1 ? 'wiki.guide.uso' : 'wiki.guide.usos');
     return { 0: uses, 1: use };
   }
 }
