@@ -2627,5 +2627,27 @@
       "artifact": "神兵",
       "heirloom": "傳家寶"
     }
+  },
+  "discard": {
+    "title": "丟棄裝備",
+    "action": "丟棄",
+    "confirm": "確定丟棄",
+    "arm": "仍要丟棄",
+    "cancel": "取消",
+    "quality": "品質",
+    "refine": "精煉",
+    "sockets": "鑲嵌",
+    "socketNote": "鑲嵌的卡片會退回卡片冊；寶石與符文會一起消失，需要的話先取下（取下寶石會碎掉）。",
+    "noRecover": "丟棄後無法復原，也不會退回金幣或材料。",
+    "warning": "這件裝備很珍貴（稀有以上、已精煉或鑲有東西），丟棄後就沒了。",
+    "armed": "再按一次「確定丟棄」才會真的丟掉。",
+    "reason": {
+      "equipped": "穿戴中：請先卸下再丟棄。",
+      "protected": "已受保護：請先解除保護。",
+      "missing": "找不到這件裝備。",
+      "equippedByOther": "其他角色穿戴中，請先從該角色卸下。",
+      "anotherOwner": "這是其他角色的專屬裝備。",
+      "cardOverflow": "卡片冊已滿，無法退回卡片。"
+    }
   }
 }

@@ -9,7 +9,7 @@ import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 
 useLocaleFixtures();
 
-async function setup(account: AccountStashV1) {
+async function setup(account: AccountStashV1, equipped: Record<string, string> = {}) {
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('es');
   await i18n.preloadDomains(['character', 'equipment', 'attribute', 'card', 'skill', 'npc']);
@@ -17,6 +17,7 @@ async function setup(account: AccountStashV1) {
   fixture.componentRef.setInput('character', normalizeCharacter({
     id: 'hero', name: 'Hero', job: 'swordsman', slot: 0, record: {},
     look: { gender: 'f', hair: 1, hairColor: 0, cloth: 0 },
+    equipped,
   }));
   fixture.componentRef.setInput('stash', normalizeAccountStash(account));
   fixture.detectChanges();
@@ -101,4 +102,57 @@ it('C5 不預選物品、已裝備 E 徽章、卡普拉文字與詞綴明細', a
   expect(root.querySelector('.detail-actions .danger')?.hasAttribute('disabled')).toBe(true);
   const lines = root.querySelectorAll('.bonus-list li');
   expect(Array.from(lines, (li) => li.textContent?.trim()).some((t) => t?.includes('★'))).toBe(true);
+});
+
+it('裝備丟棄：一般裝備一段確認、貴重裝備兩段確認、取消不變、穿戴中停用', async () => {
+  const { fixture, root, click } = await setup({
+    inventory: [
+      { uid: 'plain', itemId: 2301, cards: [] },
+      { uid: 'rich', itemId: 2357, cards: [4001], refine: 1, quality: 3 },
+      { uid: 'worn', itemId: 2357, cards: [] },
+    ],
+  });
+  const discarded: string[] = [];
+  fixture.componentInstance.discardItem.subscribe((uid) => discarded.push(uid));
+  const select = (uid: string) => click(`[data-uid="${uid}"]`);
+  const dialog = () => root.querySelector<HTMLDialogElement>('.discard-dialog');
+
+  // 一般裝備：按一次就送出。
+  select('plain');
+  click('[data-discard]');
+  expect(dialog()?.open).toBe(true);
+  expect(root.querySelector('[data-discard-warning]')).toBeNull();
+  click('[data-discard-confirm]');
+  expect(discarded).toEqual(['plain']);
+  expect(dialog()?.open).toBe(false);
+
+  // 貴重裝備（稀有 + 精煉 + 鑲嵌）：先「仍要丟棄」再「確定丟棄」。
+  select('rich');
+  click('[data-discard]');
+  expect(root.querySelector('[data-discard-warning]')).not.toBeNull();
+  expect(root.querySelector('[data-discard-confirm]')).toBeNull();
+  click('[data-discard-arm]');
+  expect(root.querySelector('[data-discard-armed]')).not.toBeNull();
+  click('[data-discard-confirm]');
+  expect(discarded).toEqual(['plain', 'rich']);
+
+  // 取消不會送出，狀態也回到未解鎖。
+  select('plain');
+  click('[data-discard]');
+  click('ro-window .ro-window-close');
+  expect(discarded).toEqual(['plain', 'rich']);
+  expect(dialog()?.open).toBe(false);
+});
+
+it('裝備丟棄：穿戴中的裝備按鈕停用並顯示原因', async () => {
+  const { root, click } = await setup(
+    { inventory: [{ uid: 'worn', itemId: 2357, cards: [] }] },
+    { armor: 'worn' },
+  );
+  click('[data-uid="worn"]');
+  expect(root.querySelector<HTMLButtonElement>('[data-discard]')!.disabled).toBe(true);
+  expect(root.querySelector('[data-discard-reason]')?.textContent?.trim()).toBeTruthy();
+  // 點下去也不會開視窗。
+  root.querySelector<HTMLButtonElement>('[data-discard]')!.click();
+  expect(root.querySelector<HTMLDialogElement>('.discard-dialog')?.open).toBeFalsy();
 });

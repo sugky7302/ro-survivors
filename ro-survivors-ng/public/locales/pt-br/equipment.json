@@ -2627,5 +2627,27 @@
       "artifact": "Artefato",
       "heirloom": "Herança"
     }
+  },
+  "discard": {
+    "title": "Descartar equipamento",
+    "action": "Descartar",
+    "confirm": "Descartar mesmo assim",
+    "arm": "Continuar",
+    "cancel": "Cancelar",
+    "quality": "Qualidade",
+    "refine": "Refino",
+    "sockets": "Encaixes",
+    "socketNote": "As cartas encaixadas voltam ao álbum; gemas e runas somem com a peça. Remova antes se precisar (remover uma gema a quebra).",
+    "noRecover": "Não pode ser desfeito e não dá zeny nem materiais.",
+    "warning": "Esta peça é valiosa (rara ou melhor, refinada ou com encaixes). Se descartar, some.",
+    "armed": "Pressione “Descartar mesmo assim” mais uma vez para confirmar.",
+    "reason": {
+      "equipped": "Equipada: tire antes.",
+      "protected": "Protegida: remova a proteção antes.",
+      "missing": "Essa peça não está mais aqui.",
+      "equippedByOther": "Outro personagem está usando; tire dela primeiro.",
+      "anotherOwner": "Pertence a outro personagem.",
+      "cardOverflow": "Seu álbum está cheio; as cartas não podem voltar."
+    }
   }
 }

@@ -2627,5 +2627,27 @@
       "artifact": "Artifact",
       "heirloom": "Heirloom"
     }
+  },
+  "discard": {
+    "title": "Discard equipment",
+    "action": "Discard",
+    "confirm": "Discard for good",
+    "arm": "Discard anyway",
+    "cancel": "Cancel",
+    "quality": "Quality",
+    "refine": "Refine",
+    "sockets": "Sockets",
+    "socketNote": "Socketed cards return to your album; gems and runes vanish with the gear. Remove them first if you need them (removing a gem breaks it).",
+    "noRecover": "This cannot be undone and gives no zeny or materials.",
+    "warning": "This piece is valuable (rare or better, refined, or socketed). Discarding destroys it.",
+    "armed": "Press “Discard for good” once more to confirm.",
+    "reason": {
+      "equipped": "Equipped: take it off first.",
+      "protected": "Protected: unlock it first.",
+      "missing": "That piece is gone.",
+      "equippedByOther": "Another character is wearing it; take it off there first.",
+      "anotherOwner": "It belongs to another character.",
+      "cardOverflow": "Your album is full; the cards cannot return."
+    }
   }
 }

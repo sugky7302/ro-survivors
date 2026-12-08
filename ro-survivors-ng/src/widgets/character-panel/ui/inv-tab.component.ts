@@ -18,6 +18,7 @@ import {
 import {
   INVENTORY_CATEGORIES,
   INVENTORY_SORT_OPTIONS,
+  checkGearDiscard,
   filterAndSortInventory,
   type AccountStash,
   type GearInstance,
@@ -260,12 +261,73 @@ import { getSkill } from '@entities/skill';
             >
               {{ 'character.inventory.sell' | translate }} ({{ sellPrice(gear) }})
             </button>
+            <!-- 使用者 2026-12-08：裝備丟棄（不能販賣的新手裝備也能丟）。 -->
+            <button
+              type="button"
+              roButton
+              size="small"
+              data-discard
+              [disabled]="!canDiscard(gear)"
+              [attr.title]="discardBlockKey(gear) ? (discardBlockKey(gear)! | translate) : null"
+              (click)="openDiscard(gear)"
+            >
+              {{ 'equipment.discard.action' | translate }}
+            </button>
           </div>
+          @if (discardBlockKey(gear); as reason) {
+            <p class="discard-reason" data-discard-reason>{{ reason | translate }}</p>
+          }
         } @else {
           <div class="empty-note">{{ 'character.inventory.selectItemHint' | translate }}</div>
         }
       </div>
     </div>
+    <dialog #discardDialog class="discard-dialog" aria-labelledby="discard-heading" (close)="closeDiscard()">
+      @if (discardTarget(); as gear) {
+        <ro-window [windowTitle]="'equipment.discard.title' | translate" [closable]="true"
+          [closeLabel]="'equipment.discard.cancel' | translate" (closed)="closeDiscard()">
+          <h1 id="discard-heading" class="discard-heading">{{ displayName(gear) }}</h1>
+          <div class="discard-item">
+            @if (itemIcon(gear.itemId); as url) {
+              <img class="discard-icon" [src]="url" alt="" />
+            }
+            <ul class="discard-meta">
+              <li>{{ 'equipment.discard.quality' | translate }}: <b [class]="rarityCls(gear)">{{ qualityLabel(gear) | translate }}</b></li>
+              <li>{{ 'equipment.discard.refine' | translate }}: <b>+{{ gear.refine ?? 0 }}</b></li>
+              <li>{{ 'equipment.discard.sockets' | translate }}: <b>{{ filledCards(gear) }}/{{ maxCards(gear) }}</b></li>
+            </ul>
+          </div>
+          <p class="discard-note">{{ 'equipment.discard.socketNote' | translate }}</p>
+          <p class="discard-note">{{ 'equipment.discard.noRecover' | translate }}</p>
+          @if (discardValuable()) {
+            <p class="discard-warning" role="alert" data-discard-warning>{{ 'equipment.discard.warning' | translate }}</p>
+            @if (!discardArmed()) {
+              <div class="btn-row">
+                <button type="button" roButton (click)="closeDiscard()">{{ 'equipment.discard.cancel' | translate }}</button>
+                <button type="button" roButton variant="primary" data-discard-arm (click)="discardArmed.set(true)">
+                  {{ 'equipment.discard.arm' | translate }}
+                </button>
+              </div>
+            } @else {
+              <p class="discard-warning" data-discard-armed>{{ 'equipment.discard.armed' | translate }}</p>
+              <div class="btn-row">
+                <button type="button" roButton (click)="closeDiscard()">{{ 'equipment.discard.cancel' | translate }}</button>
+                <button type="button" roButton variant="danger" data-discard-confirm (click)="confirmDiscard()">
+                  {{ 'equipment.discard.confirm' | translate }}
+                </button>
+              </div>
+            }
+          } @else {
+            <div class="btn-row">
+              <button type="button" roButton (click)="closeDiscard()">{{ 'equipment.discard.cancel' | translate }}</button>
+              <button type="button" roButton variant="danger" data-discard-confirm (click)="confirmDiscard()">
+                {{ 'equipment.discard.confirm' | translate }}
+              </button>
+            </div>
+          }
+        </ro-window>
+      }
+    </dialog>
     <dialog #conversionDialog aria-labelledby="forge-convert-heading" class="conversion-dialog" (close)="clearConversion()">
       @if (conversion(); as review) {
         <ro-window [windowTitle]="'equipment.forge.convert' | translate">
@@ -310,7 +372,8 @@ import { getSkill } from '@entities/skill';
     </dialog>
   `,
   styles: `
-    .conversion-dialog {
+    .conversion-dialog,
+    .discard-dialog {
       width: min(570px, calc(100vw - 24px));
       padding: 0;
       border: 0;
@@ -318,17 +381,20 @@ import { getSkill } from '@entities/skill';
       background: transparent;
     }
 
-    .conversion-dialog:modal {
+    .conversion-dialog:modal,
+    .discard-dialog:modal {
       overscroll-behavior: contain;
     }
 
-    .conversion-dialog::backdrop {
+    .conversion-dialog::backdrop,
+    .discard-dialog::backdrop {
       overflow: hidden;
       overscroll-behavior: contain;
       background: rgb(15 20 40 / 0.56);
     }
 
-    .conversion-dialog h1 {
+    .conversion-dialog h1,
+    .discard-dialog h1 {
       margin: 0 0 6px;
       font-size: 1.25rem;
     }
@@ -589,10 +655,24 @@ export class InvTabComponent {
   readonly stripCards = output<string>();
   readonly openSocketCards = output<string>();
   readonly sellItem = output<string>();
+  /** 丟棄選取裝備（使用者 2026-12-08）。 */
+  readonly discardItem = output<string>();
   readonly readGear = output<string>();
   readonly converted = output<NonNullable<ReturnType<typeof convertCharacterGear>>>();
 
   protected readonly conversionDialog = viewChild.required<ElementRef<HTMLDialogElement>>('conversionDialog');
+  /** 丟棄確認視窗（`<dialog>` 元素）。 */
+  private readonly discardDialogElement = viewChild<ElementRef<HTMLDialogElement>>('discardDialog');
+
+  /** 取得丟棄確認視窗元素（可能尚未建立）。 */
+  private discardDialogRef(): HTMLDialogElement | undefined {
+    return this.discardDialogElement()?.nativeElement;
+  }
+  /** 丟棄確認視窗的目標裝備；null 表示視窗關閉。 */
+  protected readonly discardTarget = signal<GearInstance | null>(null);
+  /** 高價值裝備的第二段確認是否已按下。 */
+  protected readonly discardArmed = signal(false);
+
   protected readonly conversion = signal<{ readonly gear: GearInstance; readonly preview: ForgeConversionPreview } | null>(null);
   protected readonly keptAffixes = signal<ReadonlySet<number>>(new Set());
   protected readonly skillAffixesKept = computed(() => this.conversion()?.preview.rolls
@@ -614,6 +694,57 @@ export class InvTabComponent {
   }
 
   /** 開啟確認視窗並預設選取可完整保留的候選。 */
+  /** 丟棄檢查（穿戴中、受保護、別的角色穿戴都會被擋下）。 */
+  protected discardCheck(gear: GearInstance) {
+    return checkGearDiscard(this.stash(), gear.uid, { id: this.character().id, equipped: this.character().equipped },
+      this.otherCharacters());
+  }
+
+  /** 能不能丟這件裝備。 */
+  protected canDiscard(gear: GearInstance): boolean {
+    return this.discardCheck(gear).canDiscard;
+  }
+
+  /** 不能丟時回傳原因語言 key（給按鈕的 tooltip 與說明行）。 */
+  protected discardBlockKey(gear: GearInstance): string | null {
+    const reason = this.discardCheck(gear).reason;
+    return reason ? `equipment.discard.reason.${reason}` : null;
+  }
+
+  /** 丟棄後是否要兩段確認（稀有以上、精煉 +1 以上或鑲嵌東西）。 */
+  protected discardValuable(): boolean {
+    const gear = this.discardTarget();
+    return gear ? this.discardCheck(gear).valuable : false;
+  }
+
+  /** 開啟丟棄確認視窗（高價值裝備從第一段開始）。 */
+  protected openDiscard(gear: GearInstance): void {
+    if (!this.canDiscard(gear)) return;
+    this.discardTarget.set(gear);
+    this.discardArmed.set(false);
+    const dialog = this.discardDialogRef();
+    // 測試環境沒有 `showModal()`，改用 open 屬性（瀏覽器一律走 showModal）。
+    if (typeof dialog?.showModal === 'function') dialog.showModal();
+    else dialog?.setAttribute('open', '');
+  }
+
+  /** 關閉丟棄確認視窗並清掉狀態。 */
+  protected closeDiscard(): void {
+    this.discardTarget.set(null);
+    this.discardArmed.set(false);
+    const dialog = this.discardDialogRef();
+    if (typeof dialog?.close === 'function') dialog.close();
+    else dialog?.removeAttribute('open');
+  }
+
+  /** 確認丟棄：送出事件，由角色面板寫入存檔。 */
+  protected confirmDiscard(): void {
+    const gear = this.discardTarget();
+    if (!gear) return;
+    this.discardItem.emit(gear.uid);
+    this.closeDiscard();
+  }
+
   protected openConversion(gear: GearInstance): void {
     const preview = this.conversionFor(gear);
     if (!preview || this.holderOf(gear.uid)) return;
@@ -649,6 +780,12 @@ export class InvTabComponent {
   }
 
   /** 取得新制品質的語系名稱。 */
+  /** 裝備品質名稱（給丟棄確認視窗用）。 */
+  protected qualityLabel(gear: GearInstance): string {
+    const quality = gear.quality ?? 0;
+    return getRarityByIndex(quality).name;
+  }
+
   protected qualityName(quality: ForgeQuality): string {
     return this.i18n.t(`equipment.forge.quality.${FORGE_QUALITIES[quality].key}`);
   }

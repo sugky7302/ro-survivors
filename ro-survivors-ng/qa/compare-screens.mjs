@@ -1106,6 +1106,44 @@ async function captureAngular(ngUrl, profile, savePath, onlyPlaza = false) {
         await cdp.wait(300);
         await snap(shotName);
       }
+      // QA（第 242 批）：裝備丟棄的一般確認與兩段確認畫面（只截圖，不真的丟）。
+      if (process.env.QA_DISCARD_SHOTS) {
+        // 上面跑完所有分頁後停在別的頁籤，先切回「背包」。
+        await cdp.click('ro-character-panel ro-tabs button', { index: 1 });
+        await cdp.wait(300);
+        const cells = await cdp.evaluate(() => [...document.querySelectorAll('ro-character-panel [data-uid]')]
+          .map((el) => el.getAttribute('data-uid')));
+        let gotNormal = false;
+        let gotWarning = false;
+        for (const uid of cells) {
+          if (gotNormal && gotWarning) break;
+          try {
+            await cdp.click(`ro-character-panel [data-uid="${uid}"]`);
+            await cdp.wait(150);
+            const canDiscard = await cdp.evaluate(() => {
+              const button = document.querySelector('[data-discard]');
+              return Boolean(button && !button.disabled);
+            });
+            if (!canDiscard) continue;
+            await cdp.click('[data-discard]');
+            await cdp.wait(250);
+            const valuable = await cdp.evaluate(() => Boolean(document.querySelector('[data-discard-warning]')));
+            if (valuable && !gotWarning) {
+              await cdp.click('[data-discard-arm]');
+              await cdp.wait(200);
+              await snap('14-discard-warning');
+              gotWarning = true;
+            } else if (!valuable && !gotNormal) {
+              await snap('14-discard-confirm');
+              gotNormal = true;
+            }
+            await cdp.click('ro-window .ro-window-close').catch(() => {});
+            await cdp.wait(200);
+          } catch {
+            // 已丟棄或畫面上找不到該格時跳過。
+          }
+        }
+      }
       await cdp.click('ro-character-panel .cp-foot button');
       await cdp.wait('dialog.town-dialog[open]', { hidden: true, timeoutMs: 8000 });
     });

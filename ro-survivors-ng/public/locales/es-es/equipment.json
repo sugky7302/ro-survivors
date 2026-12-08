@@ -2627,5 +2627,27 @@
       "artifact": "Artefacto",
       "heirloom": "Reliquia familiar"
     }
+  },
+  "discard": {
+    "title": "Tirar objeto",
+    "action": "Tirar",
+    "confirm": "Tirar de todas formas",
+    "arm": "Seguir adelante",
+    "cancel": "Cancelar",
+    "quality": "Calidad",
+    "refine": "Refino",
+    "sockets": "Engarces",
+    "socketNote": "Las cartas encajadas vuelven a tu álbum; las gemas y runas se pierden con la pieza. Quítalas antes si las necesitas (quitar una gema la rompe).",
+    "noRecover": "No se puede deshacer y no da zeny ni materiales.",
+    "warning": "Esta pieza es valiosa (rara o mejor, refinada o con engarces). Si la tiras, se pierde.",
+    "armed": "Pulsa «Tirar de todas formas» otra vez para confirmar.",
+    "reason": {
+      "equipped": "Equipada: quítala antes.",
+      "protected": "Protegida: quita la protección primero.",
+      "missing": "Esa pieza ya no está.",
+      "equippedByOther": "La lleva otro personaje; quítasela primero.",
+      "anotherOwner": "Es de otro personaje.",
+      "cardOverflow": "Tu álbum está lleno; las cartas no pueden volver."
+    }
   }
 }

@@ -15,6 +15,7 @@ import {
   signal,
 } from '@angular/core';
 import {
+  discardGear,
   setItemProtection,
   type AccountStash,
   type EquipmentReference,
@@ -191,6 +192,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               (stripCards)="onStripCardsFromGear($event)"
               (openSocketCards)="openSocketOverlay($event)"
               (sellItem)="onSellItem($event)"
+              (discardItem)="onDiscardItem($event)"
               (converted)="stateChanged.emit($event)"
               (readGear)="onReadGear($event)"
             />
@@ -496,6 +498,18 @@ export class CharacterPanelComponent {
       ),
     };
     this.stateChanged.emit({ character: this.character(), stash: nextStash });
+  }
+
+  /** 丟棄裝備：卡片退回卡片冊、裝備消失，立刻寫入存檔（使用者 2026-12-08）。 */
+  onDiscardItem(uid: string): void {
+    const refs: EquipmentReference[] = [
+      { id: this.character().id, equipped: this.character().equipped },
+      ...this.otherCharacters().map((c) => ({ id: c.id, equipped: c.equipped })),
+    ];
+    const res = discardGear(this.stash(), uid, { id: this.character().id, equipped: this.character().equipped }, refs);
+    if (res.ok) {
+      this.stateChanged.emit({ character: { ...this.character(), equipped: res.character.equipped }, stash: res.stash });
+    }
   }
 
   onSellItem(uid: string): void {
