@@ -84,18 +84,10 @@
           <article class="wk-gear wk-card" [attr.data-card-id]="card.id">
             <img [src]="cardArtUrl(card.id)" alt="" width="36" height="48" loading="lazy" />
             <div class="wk-gear-body">
-              <b class="quality-name" [attr.data-quality]="card.tier - 1">
-                {{ card.displayName }}
-                @if (card.isExpanded) {
-                  <small class="wk-exp">{{ 'Ampliado' | translate }}</small>
-                }
-              </b>
+              <b class="quality-name" [attr.data-quality]="card.tier - 1">{{ card.displayName }}</b>
               <span class="wk-star">{{ card.bonusText }}</span>
               @if (card.expandedExtraText) {
-                <span class="wk-star wk-exp-extra">
-                  <small class="wk-exp">{{ 'Ampliado' | translate }}</small>
-                  {{ card.expandedExtraText }}
-                </span>
+                <span class="wk-star wk-exp-extra">{{ card.expandedExtraText }}</span>
               }
               <ul>
                 @for (drop of card.stageDrops; track drop.stageId) {

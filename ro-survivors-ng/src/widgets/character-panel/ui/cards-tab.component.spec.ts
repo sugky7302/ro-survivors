@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { normalizeAccountStash } from '@entities/account-stash';
-import { CARD_CATALOG, listExpandedCards } from '@entities/card';
+import { CARD_CATALOG } from '@entities/card';
 import { normalizeCharacter } from '@entities/character';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService } from '@shared/lib/assets';
@@ -100,7 +100,7 @@ it('卡片冊 8 種部位篩選顯示張數且停用空分類；插卡覆蓋層�
   expect(candidates[0]?.textContent).toContain('×2');
 });
 
-it('擴充內容開啟時卡片冊顯示 6 張擴充卡片（未擁有呈未擁有樣式）與標籤，關閉時完全隱藏', async () => {
+it('卡片冊只列出已獲得的擴充卡片，未獲得的卡片不預先列出、也不標「擴充」', async () => {
   TestBed.configureTestingModule({
     providers: [
       { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
@@ -117,52 +117,35 @@ it('擴充內容開啟時卡片冊顯示 6 張擴充卡片（未擁有呈未擁�
     id: 'cards-exp', name: 'Cards Exp', slot: 0, job: 'swordsman', record: {},
     look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
   }));
+  // 只有米洛斯（4126）一張擴充卡片；獸人腐屍（4071）、冰暴騎士（4318）、卡崙（4324）都沒擁有。
   fixture.componentRef.setInput('stash', normalizeAccountStash({ cards: { 4126: 1 } }));
   fixture.detectChanges();
 
   const root: HTMLElement = fixture.nativeElement;
   const cells = Array.from(root.querySelectorAll<HTMLButtonElement>('.card-cell'));
-  expect(cells).toHaveLength(listExpandedCards().length);
+  expect(cells).toHaveLength(1);
+  expect(cells.map((cell) => cell.dataset['cardId'])).toEqual(['4126']);
 
-  // 已擁有的米洛斯卡片（4126）非未擁有樣式，使用 expansion/cards/4126.png
+  // 已擁有的米洛斯卡片使用 expansion/cards/4126.png，且不再有「擴充」標籤
   const minorousCell = root.querySelector<HTMLButtonElement>('.card-cell[data-card-id="4126"]')!;
-  expect(minorousCell.classList.contains('unowned')).toBe(false);
   expect(minorousCell.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4126.png');
-  expect(minorousCell.querySelector('.exp-badge')?.textContent?.trim()).toBe('擴充');
   expect(minorousCell.querySelector('.qty-badge')?.textContent?.trim()).toBe('×1');
+  expect(root.querySelector('.exp-badge')).toBeNull();
+  expect(root.textContent).not.toContain('擴充');
 
-  // 未擁有的獸人腐屍卡片（4071）呈 .unowned 樣式並顯示 ×0 與中文效果說明
-  const orcZombieCell = root.querySelector<HTMLButtonElement>('.card-cell[data-card-id="4071"]')!;
-  expect(orcZombieCell.classList.contains('unowned')).toBe(true);
-  expect(orcZombieCell.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4071.png');
-  expect(orcZombieCell.querySelector('.qty-badge')?.textContent?.trim()).toBe('×0');
-
-  orcZombieCell.click();
+  minorousCell.click();
   fixture.detectChanges();
-  expect(root.querySelector('.card-title')?.textContent).toContain('獸人腐屍卡片');
-  expect(root.querySelector('.card-title')?.textContent).toContain('擴充');
-  expect(root.querySelector('.bonus-list')?.textContent).toContain('受到不死屬性傷害 -30%');
+  expect(root.querySelector('.card-title')?.textContent).toContain('米洛斯卡片');
+  expect(root.querySelector('.card-title')?.textContent).not.toContain('擴充');
 
-  // 玩具工廠兩張頭目擴充卡片（4318 冰暴騎士、4324 卡崙）皆帶「擴充」標記、正確圖檔與 RO 原效果中文說明
-  const skCell = root.querySelector<HTMLButtonElement>('.card-cell[data-card-id="4318"]')!;
-  expect(skCell).toBeTruthy();
-  expect(skCell.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4318.png');
-  expect(skCell.querySelector('.exp-badge')?.textContent?.trim()).toBe('擴充');
-  skCell.click();
-  fixture.detectChanges();
-  expect(root.querySelector('.card-title')?.textContent).toContain('冰暴騎士卡片');
-  expect(root.querySelector('.bonus-list')?.textContent).toContain('攻擊時 +20% 機率令目標冰凍');
-  expect(root.querySelector('.bonus-list')?.textContent).not.toContain('範圍');
-
-  const garmCell = root.querySelector<HTMLButtonElement>('.card-cell[data-card-id="4324"]')!;
-  expect(garmCell).toBeTruthy();
-  expect(garmCell.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4324.png');
-  expect(garmCell.querySelector('.exp-badge')?.textContent?.trim()).toBe('擴充');
-  garmCell.click();
-  fixture.detectChanges();
-  expect(root.querySelector('.card-title')?.textContent).toContain('卡崙卡片');
-  expect(root.querySelector('.bonus-list')?.textContent).toContain('受到近戰攻擊時 +50% 機率令攻擊者冰凍');
-  expect(root.querySelector('.bonus-list')?.textContent).not.toContain('護甲');
+  // 未獲得的擴充卡片不會出現在卡片冊
+  for (const id of ['4071', '4318', '4324']) {
+    expect(root.querySelector(`.card-cell[data-card-id="${id}"]`)).toBeNull();
+  }
+  // 篩選列張數也只算已獲得的卡片（空的部位顯示 0 並停用）
+  const counts = Array.from(root.querySelectorAll('.pill-btn small'), (el) => Number(el.textContent?.trim()));
+  expect(counts[0]).toBe(1);
+  expect(counts.every((count) => count <= 1)).toBe(true);
 
   // 關閉擴充內容後，擴充卡片完全隱藏
   expanded.setEnabled(false);
@@ -170,7 +153,34 @@ it('擴充內容開啟時卡片冊顯示 6 張擴充卡片（未擁有呈未擁�
   expect(root.querySelectorAll('.card-cell')).toHaveLength(0);
 });
 
-it('擴充內容開啟時，原作 #4024 浮游生物卡片於效果下方顯示帶「擴充」標籤的睡眠說明，關閉時隱藏', async () => {
+it('沒有任何卡片時卡片冊與插卡清單顯示原作的空狀態文字', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
+      { provide: AssetManifestService, useValue: { manifest: () => null } },
+    ],
+  });
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('zh-TW');
+
+  const fixture = TestBed.createComponent(CardsTabComponent);
+  fixture.componentRef.setInput('character', normalizeCharacter({
+    id: 'cards-empty', name: 'Cards Empty', slot: 0, job: 'swordsman', record: {},
+    look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
+  }));
+  fixture.componentRef.setInput('stash', normalizeAccountStash({ cards: {} }));
+  fixture.detectChanges();
+
+  const root: HTMLElement = fixture.nativeElement;
+  expect(root.querySelectorAll('.card-cell')).toHaveLength(0);
+  // 單元測試沒有靜態伺服器，`character` 領域的 JSON 不會載入，因此比對翻譯結果而不是字面；
+  // 字面由 scripts/check-i18n-keys.mjs（五語系 key 檢查）與 1280×800 截圖確認。
+  const emptyText = i18n.translate('character.cards.empty');
+  expect(root.querySelector('.card-grid .muted-empty')?.textContent?.trim()).toBe(emptyText);
+  expect(emptyText).not.toBe('—');
+});
+
+it('擴充內容開啟時，原作 #4024 浮游生物卡片於效果下方顯示睡眠說明（不標「擴充」），關閉時隱藏', async () => {
   TestBed.configureTestingModule({
     providers: [
       { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
@@ -198,8 +208,7 @@ it('擴充內容開啟時，原作 #4024 浮游生物卡片於效果下方顯示
 
   const extraLine = root.querySelector('.bonus-list .exp-extra-line');
   expect(extraLine).toBeTruthy();
-  expect(extraLine?.textContent).toContain('擴充');
-  expect(extraLine?.textContent).toContain('攻擊時 +5% 機率令目標睡眠');
+  expect(extraLine?.textContent?.trim()).toBe('攻擊時 +5% 機率令目標睡眠');
 
   expanded.setEnabled(false);
   fixture.detectChanges();

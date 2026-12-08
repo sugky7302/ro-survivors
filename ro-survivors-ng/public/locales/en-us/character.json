@@ -105,5 +105,10 @@
   },
   "legacyW": {
     "wiki": "Wiki"
+  },
+  "cards": {
+    "empty": "No cards. Every monster can drop its own.",
+    "emptyFilter": "Nothing of this kind.",
+    "emptySocket": "You don't have cards that fit this kind of gear."
   }
 }

@@ -105,5 +105,10 @@
   },
   "legacyW": {
     "wiki": "Wiki"
+  },
+  "cards": {
+    "empty": "沒有卡片。每種怪物都會掉落自己的卡片。",
+    "emptyFilter": "沒有這類物品。",
+    "emptySocket": "你沒有適合這類裝備的卡片。"
   }
 }

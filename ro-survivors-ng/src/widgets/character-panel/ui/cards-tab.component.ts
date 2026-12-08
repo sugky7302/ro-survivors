@@ -61,7 +61,7 @@ interface OwnedCardVm {
   readonly count: number;
   readonly score: number;
   readonly imageUrl: string | null;
-  readonly expanded: boolean;
+
   readonly bonusTexts: readonly string[];
   readonly expandedExtraTexts: readonly string[];
 }
@@ -136,13 +136,12 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
               } @else {
                 <span class="card-fallback">{{ entry.card.name | itemName }}</span>
               }
-              @if (entry.expanded) {
-                <span class="exp-badge">{{ 'Ampliado' | translate }}</span>
-              }
               <span class="qty-badge">×{{ entry.count }}</span>
             </button>
           } @empty {
-            <div class="muted-empty">—</div>
+            <div class="muted-empty">
+              {{ (activeFilter() === 'all' ? 'character.cards.empty' : 'character.cards.emptyFilter') | translate }}
+            </div>
           }
         </div>
       </div>
@@ -156,9 +155,6 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
             <div>
               <b class="card-title quality-name" [attr.data-quality]="entry.card.tier - 1">
                 {{ entry.card.name | itemName }}
-                @if (entry.expanded) {
-                  <span class="exp-badge inline">{{ 'Ampliado' | translate }}</span>
-                }
               </b>
               <div class="muted-small">
                 {{ filterLabelKey(entry.card.compound) | translate }} · GS +{{ entry.score }} · ×{{ entry.count }}
@@ -171,10 +167,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
               <li>{{ text | translate }}</li>
             }
             @for (text of entry.expandedExtraTexts; track $index) {
-              <li class="exp-extra-line">
-                <span class="exp-badge inline">{{ 'Ampliado' | translate }}</span>
-                {{ text | translate }}
-              </li>
+              <li class="exp-extra-line">{{ text | translate }}</li>
             }
           </ul>
 
@@ -270,7 +263,7 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
                 <span class="muted-small">GS +{{ entry.score }} · ×{{ entry.count }}</span>
               </button>
             } @empty {
-              <div class="muted-empty">—</div>
+              <div class="muted-empty">{{ 'character.cards.emptySocket' | translate }}</div>
             }
           </div>
 
@@ -371,6 +364,13 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
       overflow-y: auto;
     }
 
+    /* 沒有卡片時的空狀態文字要橫跨整個格線，不要被擠成一行一字。 */
+    .card-grid > .muted-empty {
+      grid-column: 1 / -1;
+      line-height: 1.5;
+      padding: 4px 2px;
+    }
+
     .card-cell {
       position: relative;
       height: 82px;
@@ -404,26 +404,6 @@ function collectCardBonusTexts(card: CardDefinition | ExpandedCardDefinition): r
 
     .card-cell.unowned .qty-badge {
       background: rgba(90, 96, 114, 0.72);
-    }
-
-    .exp-badge {
-      position: absolute;
-      left: 3px;
-      top: 3px;
-      font-size: 9px;
-      font-weight: 900;
-      line-height: 1.2;
-      color: #fff;
-      background: #6c46a8;
-      padding: 1px 4px;
-      border-radius: 5px;
-    }
-
-    .exp-badge.inline {
-      position: static;
-      display: inline-block;
-      vertical-align: middle;
-      margin-left: 4px;
     }
 
     .card-fallback {
@@ -647,28 +627,24 @@ export class CardsTabComponent {
     const job = this.character().job;
     const filter = this.activeFilter();
     const expandedOn = this.expandedContent.enabled();
-    const baseEntries: OwnedCardVm[] = listCardsByFilter(filter)
-      .filter((card) => (stock[card.id] ?? 0) > 0)
-      .map((card) => ({
-        card,
-        count: stock[card.id] ?? 0,
-        score: scoreCard(card, job),
-        imageUrl: this.cardImage(card.id),
-        expanded: false,
-        bonusTexts: collectCardBonusTexts(card),
-        expandedExtraTexts: getOriginalCardExpandedStatusInflicts(card.id, expandedOn)
-          .map((m) => m.text)
-          .filter((t): t is string => Boolean(t)),
-      }));
-    const expandedEntries: OwnedCardVm[] = this.expandedCardsForFilter(filter).map((card) => ({
+    // 使用者 2026-12-08：卡片冊只列玩家真正擁有的卡片（擴充卡片同樣要有庫存），
+    // 尚未獲得的卡片不預先列出，也不再標示擴充來源。
+    const toEntry = (card: CardDefinition | ExpandedCardDefinition): OwnedCardVm => ({
       card,
       count: stock[card.id] ?? 0,
       score: scoreCard(card, job),
       imageUrl: this.cardImage(card.id),
-      expanded: true,
       bonusTexts: collectCardBonusTexts(card),
-      expandedExtraTexts: [],
-    }));
+      expandedExtraTexts: getOriginalCardExpandedStatusInflicts(card.id, expandedOn)
+        .map((m) => m.text)
+        .filter((t): t is string => Boolean(t)),
+    });
+    const baseEntries: OwnedCardVm[] = listCardsByFilter(filter)
+      .filter((card) => (stock[card.id] ?? 0) > 0)
+      .map(toEntry);
+    const expandedEntries: OwnedCardVm[] = this.expandedCardsForFilter(filter)
+      .filter((card) => (stock[card.id] ?? 0) > 0)
+      .map(toEntry);
     return [...baseEntries, ...expandedEntries].sort(
       (a, b) => Number(b.count > 0) - Number(a.count > 0) || b.score - a.score || a.card.id - b.card.id,
     );
@@ -679,7 +655,7 @@ export class CardsTabComponent {
     return Object.fromEntries(CARD_FILTER_SLOTS.map((slot) => [
       slot.id,
       listCardsByFilter(slot.id).filter((card) => (stock[card.id] ?? 0) > 0).length +
-        this.expandedCardsForFilter(slot.id).length,
+        this.expandedCardsForFilter(slot.id).filter((card) => (stock[card.id] ?? 0) > 0).length,
     ])) as Record<CardFilterSlot, number>;
   });
 
@@ -736,7 +712,6 @@ export class CardsTabComponent {
         count: stock[card.id] ?? 0,
         score: scoreCard(card, job),
         imageUrl: this.cardImage(card.id),
-        expanded: isExpandedCard(card.id),
         bonusTexts: collectCardBonusTexts(card),
         expandedExtraTexts: getOriginalCardExpandedStatusInflicts(
           card.id,

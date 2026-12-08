@@ -342,7 +342,6 @@ export class WikiReferenceComponent {
         tier: card.tier,
         displayName,
         englishName: card.englishName ?? card.name,
-        isExpanded: false,
         bonusText,
         expandedExtraText,
         stageDrops,
@@ -379,7 +378,6 @@ export class WikiReferenceComponent {
               tier: card.tier,
               displayName,
               englishName: card.englishName ?? card.name,
-              isExpanded: true,
               bonusText: parts.join(' · '),
               expandedExtraText: '',
               stageDrops,
@@ -387,11 +385,11 @@ export class WikiReferenceComponent {
           })
       : [];
 
-    const expandedTag = this.i18n.translate('Ampliado');
+    // 百科是圖鑑：仍列出全部卡片（含擴充卡片），只是不再標示「擴充」。
     return [...baseItems, ...expandedItems].filter((card) => {
       if (!query) return true;
       const hay = normalizeWikiQuery(
-        `${card.displayName} ${card.englishName} ${card.bonusText} ${card.expandedExtraText} ${card.isExpanded || card.expandedExtraText ? expandedTag : ''} ${card.stageDrops.map((s) => s.sources).join(' ')}`,
+        `${card.displayName} ${card.englishName} ${card.bonusText} ${card.expandedExtraText} ${card.stageDrops.map((s) => s.sources).join(' ')}`,
       );
       return hay.includes(query);
     });

@@ -105,5 +105,10 @@
   },
   "legacyW": {
     "wiki": "Wiki"
+  },
+  "cards": {
+    "empty": "Sem cartas. Cada monstro pode deixar a sua.",
+    "emptyFilter": "Nada desse tipo.",
+    "emptySocket": "Você não tem cartas que encaixem neste tipo de equipamento."
   }
 }

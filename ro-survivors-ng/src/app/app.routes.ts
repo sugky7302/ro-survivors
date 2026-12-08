@@ -16,7 +16,8 @@ export const routes: Routes = [
     loadComponent: () => import('@pages/character-select').then((m) => m.CharactersComponent),
   },
   { path: 'battle', resolve: { translations: preloadTranslations('battle', 'hud', 'skill', 'monster') }, loadComponent: () => import('@pages/battle').then((m) => m.BattlePage) },
-  { path: 'town', resolve: { translations: preloadTranslations('plaza', 'npc', 'pet', 'skill') }, loadComponent: () => import('@pages/plaza').then((m) => m.TownComponent) },
+  // 城鎮會開角色視窗（卡片、背包等分頁），所以一併預先載入 character 領域。
+  { path: 'town', resolve: { translations: preloadTranslations('plaza', 'npc', 'pet', 'skill', 'character') }, loadComponent: () => import('@pages/plaza').then((m) => m.TownComponent) },
   {
     path: 'talents',
     resolve: { translations: preloadTranslations('talent', 'job', 'skill') },

@@ -320,7 +320,7 @@ it('支援搜尋過濾章節與點擊跨條目跳轉按鈕切換章節', async (
   expect(start.page.querySelector('.wk-banner h3')?.textContent).toContain('素質');
 });
 
-it('各部位卡片章依擴充內容開關顯示或隱藏 6 張擴充卡片與立繪路徑', async () => {
+it('各部位卡片章依擴充內容開關顯示或隱藏擴充卡片與立繪路徑，且不標「擴充」', async () => {
   const wiki = await openWikiSection('cards');
   const expanded = TestBed.inject(ExpandedContentSetting);
   expect(expanded.enabled()).toBe(true);
@@ -330,7 +330,9 @@ it('各部位卡片章依擴充內容開關顯示或隱藏 6 張擴充卡片與�
   expect(minorous).toBeTruthy();
   expect(minorous.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4126.png');
   expect(minorous.textContent).toContain('米洛斯卡片');
-  expect(minorous.textContent).toContain('擴充');
+  // 使用者 2026-12-08：百科（圖鑑）仍列出全部卡片，但不再標示「擴充」。
+  expect(minorous.textContent).not.toContain('擴充');
+  expect(wiki.page.querySelector('.wk-exp')).toBeNull();
   expect(minorous.textContent).toContain('對大型目標傷害 +15%');
 
   // 盾牌分頁：玩偶熊卡片（4340）

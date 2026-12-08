@@ -105,5 +105,10 @@
   },
   "legacyW": {
     "wiki": "Wiki"
+  },
+  "cards": {
+    "empty": "Sin cartas. Cada monstruo puede soltar la suya.",
+    "emptyFilter": "Nada de este tipo.",
+    "emptySocket": "No tienes cartas que encajen en este tipo de equipo."
   }
 }

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { WikiDialogComponent } from './wiki-dialog.component';
 
 describe('WikiReferenceComponent 原作卡片擴充異常狀態顯示（E3 方案 A）', () => {
-  it('擴充內容開啟時，#4024 浮游生物卡片於原本效果下方顯示帶「擴充」標籤的睡眠行，關閉時隱藏', async () => {
+  it('擴充內容開啟時，#4024 浮游生物卡片於原本效果下方顯示睡眠行（不標「擴充」），關閉時隱藏', async () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -29,7 +29,7 @@ describe('WikiReferenceComponent 原作卡片擴充異常狀態顯示（E3 方�
 
     const extra = plankton?.querySelector('.wk-exp-extra');
     expect(extra).toBeTruthy();
-    expect(extra?.querySelector('.wk-exp')?.textContent?.trim()).toBe('擴充');
+    expect(extra?.querySelector('.wk-exp')).toBeNull();
     expect(extra?.textContent).toContain('攻擊時 +5% 機率令目標睡眠');
 
     // 關閉擴充內容後，該行完全隱藏且保留原本卡片加成
@@ -72,24 +72,24 @@ describe('WikiReferenceComponent 原作卡片擴充異常狀態顯示（E3 方�
     expect(orcHeroCard?.textContent).toContain('獸人村');
     expect(orcHeroCard?.textContent).toContain('獸人英雄');
 
-    // 武器分頁：冰暴騎士卡片（4318）帶「擴充」標籤、RO 原效果文字且列出玩具工廠 冰暴騎士掉落來源
+    // 武器分頁：冰暴騎士卡片（4318）不帶「擴充」標籤、RO 原效果文字且列出玩具工廠 冰暴騎士掉落來源
     page.querySelector<HTMLElement>('[data-card-slot="weapon"]')!.click();
     fixture.detectChanges();
     const stormyCard = page.querySelector<HTMLElement>('.wk-card[data-card-id="4318"]');
     expect(stormyCard).toBeTruthy();
-    expect(stormyCard?.querySelector('.wk-exp')?.textContent?.trim()).toBe('擴充');
+    expect(stormyCard?.querySelector('.wk-exp')).toBeNull();
     expect(stormyCard?.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4318.png');
     expect(stormyCard?.textContent).toContain('冰暴騎士卡片');
     expect(stormyCard?.textContent).toContain('攻擊時 +20% 機率令目標冰凍');
     expect(stormyCard?.textContent).toContain('玩具工廠');
     expect(stormyCard?.textContent).toContain('冰暴騎士');
 
-    // 鎧甲分頁：卡崙卡片（4324）帶「擴充」標籤、RO 原效果文字且列出玩具工廠 卡崙掉落來源
+    // 鎧甲分頁：卡崙卡片（4324）不帶「擴充」標籤、RO 原效果文字且列出玩具工廠 卡崙掉落來源
     page.querySelector<HTMLElement>('[data-card-slot="armor"]')!.click();
     fixture.detectChanges();
     const garmCard = page.querySelector<HTMLElement>('.wk-card[data-card-id="4324"]');
     expect(garmCard).toBeTruthy();
-    expect(garmCard?.querySelector('.wk-exp')?.textContent?.trim()).toBe('擴充');
+    expect(garmCard?.querySelector('.wk-exp')).toBeNull();
     expect(garmCard?.querySelector('img')?.getAttribute('src')).toBe('expansion/cards/4324.png');
     expect(garmCard?.textContent).toContain('卡崙卡片');
     expect(garmCard?.textContent).toContain('受到近戰攻擊時 +50% 機率令攻擊者冰凍');
