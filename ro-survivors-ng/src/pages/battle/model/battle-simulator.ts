@@ -101,7 +101,6 @@ import {
   VICTORY_LOOT_GRACE_SEC,
   chestCostFormula,
   comboDamageMultiplier,
-  comboExpMultiplier,
   expRequiredForLevel,
   levelDiffExpPenalty,
   maxSkillSlotsForRank,
@@ -168,6 +167,8 @@ import {
   type RuntimePickup,
   rollDroppedGearInstance,
   rollMonsterDeathDrops,
+  gemIconForValue,
+  isGemIcon,
   toPublicPickupState,
   updatePickups,
 } from './loot-system';
@@ -1632,7 +1633,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const pickups = this.pickups
       .filter((p) => !p.dead)
       .map((p) => ({
-        kind: p.kind === 'gear' ? 'loot' : p.kind === 'jewel' ? 'drop' : p.kind,
+        kind: p.kind === 'gem' ? p.gemIcon ?? gemIconForValue(p.value)
+          : p.kind === 'gear' ? 'loot' : p.kind === 'jewel' ? 'drop' : p.kind,
         x: p.x,
         y: p.y,
         value: p.value,
@@ -1940,7 +1942,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     for (const p of snap.pickups) {
       const rawKind = p['kind'];
-      const kind = rawKind === 'loot' ? 'gear' : rawKind === 'drop' ? 'jewel' : rawKind;
+      const gemIcon = isGemIcon(rawKind) ? rawKind : undefined;
+      const kind = gemIcon ? 'gem' : rawKind === 'loot' ? 'gear' : rawKind === 'drop' ? 'jewel' : rawKind;
       if (typeof kind !== 'string' || !RUN_PICKUP_KINDS.has(kind)) continue;
       const itemId = p['ref'] ?? p['itemId'];
       const jewel = p['jewel'] ?? p['jewelKey'];
@@ -1951,6 +1954,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         x: typeof p['x'] === 'number' ? p['x'] : this.playerX,
         y: typeof p['y'] === 'number' ? p['y'] : this.playerY,
         value: typeof p['value'] === 'number' ? p['value'] : 0,
+        ...(gemIcon && { gemIcon }),
         itemId: typeof itemId === 'number' ? itemId : undefined,
         quality: typeof p['quality'] === 'number' ? p['quality'] : undefined,
         jewelKey: typeof jewel === 'string' ? jewel : undefined,
@@ -3591,6 +3595,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const elapsedSec = this.elapsedMs / 1000;
     const dropRes = rollMonsterDeathDrops({
       monster,
+      ground: {
+        bounds: this.mapBounds, playerX: this.playerX, playerY: this.playerY, pickups: this.pickups,
+      },
       difficulty: this.difficulty,
       stageTier: this.waveState.script.stageTier,
       isStory: Boolean(this.config.isStory),
@@ -3611,7 +3618,6 @@ export class DefaultBattleSimulator implements BattleSimulator {
       nextPickupId: () => this.nextEntityId++,
     });
     if (dropRes.droppedMeat) this.lastMeatAtSec = elapsedSec;
-    this.pickups.push(...dropRes.pickups);
 
     this.events.push({
       type: 'monster_die',
@@ -4270,8 +4276,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   private gainRunExp(rawExp: number): void {
     if (rawExp <= 0 || this.dead) return;
-    const mult = this.stats.expMult * comboExpMultiplier(this.combo.count);
-    this.exp += rawExp * mult;
+    this.exp += rawExp * this.stats.expMult;
 
     let levelsGained = 0;
     while (this.exp >= this.expNext) {
@@ -4302,7 +4307,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   private tryOpenChest(): boolean {
     const cost = this.getChestCost();
-    if (this.zeny < cost) return false;
+    if (this.phase !== 'running' || this.zeny < cost) return false;
 
     const free = this.rng() < this.stats.freeChest;
     const paid = free ? 0 : cost;

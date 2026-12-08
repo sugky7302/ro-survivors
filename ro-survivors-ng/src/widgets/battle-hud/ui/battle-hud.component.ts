@@ -129,13 +129,16 @@ const MAX_BOSS_ROWS = 6;
         (runStats)="runStats.emit()"
       />
 
-      @if (view().minimap; as mm) {
-        <battle-hud-minimap
-          [minimap]="mm"
-          [dpsOpen]="view().dpsOpen ?? false"
-          (toggleDps)="toggleDps.emit()"
-        />
-      }
+      <div class="hud-map-panels">
+        <ng-content select="[battleHudDps]" />
+        @if (view().minimap; as mm) {
+          <battle-hud-minimap
+            [minimap]="mm"
+            [dpsOpen]="view().dpsOpen ?? false"
+            (toggleDps)="toggleDps.emit()"
+          />
+        }
+      </div>
     </div>
   `,
 })

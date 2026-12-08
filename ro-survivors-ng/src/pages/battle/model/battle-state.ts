@@ -433,6 +433,8 @@ export type BattlePickupKind =
   | 'ball'
   | 'shrine';
 
+export type BattleGemIcon = 'gem_blue' | 'gem_yellow' | 'gem_red';
+
 /** 地面掉落物與互動點狀態 */
 export interface BattlePickupState {
   readonly id: number;
@@ -440,6 +442,7 @@ export interface BattlePickupState {
   readonly x: number;
   readonly y: number;
   readonly value: number;
+  readonly gemIcon?: BattleGemIcon;
   readonly itemId?: number;
   readonly quality?: number;
   readonly jewelKey?: string;

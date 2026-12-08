@@ -162,7 +162,11 @@ export function bindBattleSceneTranslator(
           </svg>
         </button>
       }
-      <battle-hud #hud class="battle-hud" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" (toggleDps)="toggleDps()" />
+      <battle-hud #hud class="battle-hud" [class.dps-open]="showDps()" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" (toggleDps)="toggleDps()">
+        @if (showDps()) {
+          <dps-meter battleHudDps class="dps-meter" [view]="dpsView()" />
+        }
+      </battle-hud>
       @if (endlessView(); as tower) {
         <aside id="endless-hud" class="endless-hud">
           <div class="eh-row">
@@ -210,9 +214,6 @@ export function bindBattleSceneTranslator(
           (speedChange)="setReplaySpeed($event)"
           (exit)="backToTown()"
         />
-      }
-      @if (showDps()) {
-        <dps-meter class="dps-meter" [view]="dpsView()" />
       }
       @if (quest(); as objective) {
         <aside class="story-quest">
@@ -291,8 +292,14 @@ export function bindBattleSceneTranslator(
       .tc-btn.down { transform: scale(0.92); color: #fff; background: linear-gradient(#8fb0ee, #4d6fbf); }
       .tc-btn svg { display: block; flex: none; }
       .tc-pause { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 60; }
-      .battle-hud { position: absolute; inset: 0; color: #fff; pointer-events: none; display: block; }
-      .dps-meter { position: absolute; top: 8px; right: 8px; color: #fff; background: rgb(0 0 0 / 55%); padding: 8px; border-radius: 6px; min-width: 200px; }
+      .battle-hud { --hud-dps-width: 228px; position: absolute; inset: 0; color: #fff; pointer-events: none; display: block; }
+      .dps-meter { min-inline-size: 0; inline-size: var(--hud-dps-width); pointer-events: auto; }
+      @media (721px <= width < 1100px) {
+        .dps-meter { margin-block-start: 56px; }
+      }
+      @media (max-width: 720px) {
+        .dps-meter { margin-block-start: 108px; }
+      }
       .battle-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); }
       .story-quest { position: absolute; top: 44px; left: 8px; color: #fff; background: rgb(0 0 0 / 70%); padding: 6px 10px; border-radius: 4px; }
       .story-quest span { margin-inline-start: 8px; }

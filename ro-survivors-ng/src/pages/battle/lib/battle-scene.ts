@@ -34,6 +34,7 @@ import {
   type SpriteAsset,
 } from '@shared/lib/assets';
 import { festivalRitualAreas } from '../model/festival-rare';
+import { gemIconForValue } from '../model/loot-system';
 import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite-fight';
 import { BattleHitFeedback, criticalNumberScale, type MonsterImpactPose } from './battle-hit-feedback';
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
@@ -350,6 +351,12 @@ type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'
   readonly fixedOpacity: boolean;
 };
 type BossFlightEvent = Extract<BattleEvent, { type: 'boss_bubble' | 'boss_ember' | 'boss_festival_projectile' }>;
+type PickupVisual = {
+  readonly billboard: SpriteBillboard;
+  readonly shadow?: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
+  readonly glow?: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
+};
+
 type MonsterBillboardView = {
   readonly billboard: SpriteBillboard;
   readonly flash: { value: number };
@@ -393,7 +400,11 @@ export class BattleScene {
   private shakeRemainingMs = 0;
   private shakeMagnitude = 0;
   private fxOpacity = DEFAULT_PREFERENCES.fxOpacity;
-  private pickupBillboards = new Map<number, SpriteBillboard>();
+  private readonly pickupViews = new Map<number, PickupVisual>();
+  private readonly pickupDisc = new THREE.CircleGeometry(1, 20);
+  private readonly pickupShadow = new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.3, depthWrite: false });
+  private readonly pickupTextures = new Map<string, { image: SpriteAsset['image']; frame: SpriteFrameRect }>();
+  private readonly pickupTexturesReady: Promise<void>;
   private pickupBeams = new Map<number, THREE.Mesh>();
   private telegraphMeshes = new Map<number | string, EffectMesh>();
   private readonly koboldDuels = new Map<number, KoboldDuelVisual>();
@@ -462,6 +473,7 @@ export class BattleScene {
     this.terrain = new TerrainRenderer(this.world.sceneRef, { mapRoot, worldWidth: size.width, worldHeight: size.height });
     this.petBillboard.object3d.visible = false;
     this.world.sceneRef.add(this.petBillboard.object3d);
+    this.pickupTexturesReady = this.loadGroundPickupTextures();
   }
 
   /** 依原作 screenShake、fxLayer.alpha 即時套用畫面設定。 */
@@ -477,7 +489,7 @@ export class BattleScene {
   }
 
   get ready(): Promise<void> {
-    return this.terrain?.ready ?? Promise.resolve();
+    return Promise.all([this.terrain?.ready, this.pickupTexturesReady]).then(() => undefined);
   }
 
   isWalkable(x: number, y: number): boolean {
@@ -626,7 +638,7 @@ export class BattleScene {
     this.mageVisuals.syncWalls(visibleState.zones, skillVisualDt, this.fxOpacity);
     this.renderZones(visibleState);
     this.renderVending(visibleState);
-    this.renderPickups(visibleState, deaths);
+    this.renderPickups(visibleState, deaths, now, reducedMotion);
     physics?.paint(this.world.cameraRef, this.fxOpacity);
     this.renderTelegraphs(visibleState);
     if (castle) this.prepareCastleEliteFight();
@@ -851,7 +863,10 @@ export class BattleScene {
     this.monsterStatusSprites.clear();
     for (const texture of this.monsterStatusTextures.values()) texture.dispose();
     this.monsterStatusTextures.clear();
-    for (const billboard of this.pickupBillboards.values()) billboard.dispose();
+    for (const [id, view] of this.pickupViews) this.removePickupView(id, view);
+    this.pickupDisc.dispose();
+    this.pickupShadow.dispose();
+    this.pickupTextures.clear();
     for (const beam of this.pickupBeams.values()) {
       beam.geometry.dispose();
       (beam.material as THREE.Material).dispose();
@@ -1237,24 +1252,40 @@ export class BattleScene {
     this.vendingViews.delete(id);
   }
 
-  private renderPickups(state: BattleState, deaths: readonly CosmeticDeath[]): void {
+  private renderPickups(
+    state: BattleState, deaths: readonly CosmeticDeath[], now: number, reducedMotion: boolean,
+  ): void {
     const seen = new Set<number>();
     for (const pickup of state.pickups) {
       seen.add(pickup.id);
-      let billboard = this.pickupBillboards.get(pickup.id);
-      if (!billboard) {
-        billboard = new SpriteBillboard(document.createElement('canvas'));
-        this.pickupBillboards.set(pickup.id, billboard);
-        this.world.sceneRef.add(billboard.object3d);
-        void this.applyPickupIcon(billboard, pickup).catch(() => undefined);
+      let view = this.pickupViews.get(pickup.id);
+      if (!view) {
+        view = this.createPickupView(pickup);
+        this.pickupViews.set(pickup.id, view);
         const source = pickup.magnetizing ? undefined : nearbyDropSource(pickup, deaths);
         if (source) this.cosmeticPhysics?.bouncePickup(pickup, source);
       }
+      const { billboard, shadow, glow } = view;
       const ground = this.terrain?.heightAt(pickup.x, pickup.y) ?? 0;
+      const bob = now * 0.004 + pickup.id * 2.4;
+      const lift = shadow ? 6 - (reducedMotion ? 0 : Math.sin(bob) * 3) : 8;
+      const position = billboard.object3d.position;
       if (pickup.magnetizing) this.cosmeticPhysics?.forgetPickup(pickup.id);
-      if (this.cosmeticPhysics) this.cosmeticPhysics.placePickup(pickup, ground, billboard.object3d.position);
-      else billboard.object3d.position.set(pickup.x, ground + 8, pickup.y);
+      if (this.cosmeticPhysics) {
+        this.cosmeticPhysics.placePickup(pickup, ground, position);
+        position.y += lift - 8;
+      } else {
+        position.set(pickup.x, ground + lift, pickup.y);
+      }
       billboard.faceCamera(this.world.cameraRef);
+      if (shadow) {
+        const surface = this.terrain?.heightAt(position.x, position.z) ?? ground;
+        shadow.position.set(position.x, surface + 0.5, position.z);
+        if (glow) {
+          glow.position.set(position.x, surface + 0.75, position.z);
+          glow.material.opacity = 0.4 + (reducedMotion ? 0 : 0.3 * Math.sin(bob * 1.5));
+        }
+      }
 
       // 地面光柱特效（對齊 `main-B5fPZH1M.js` `dropPickup` `@653115`：`world3d.addBeam(x, y, Ue[quality].color)`）
       const beamColor = pickupBeamColor(pickup);
@@ -1277,13 +1308,8 @@ export class BattleScene {
         beam.position.set(pickup.x, ground + 65, pickup.y);
       }
     }
-    for (const [id, billboard] of this.pickupBillboards) {
-      if (!seen.has(id)) {
-        this.world.sceneRef.remove(billboard.object3d);
-        billboard.dispose();
-        this.pickupBillboards.delete(id);
-        this.cosmeticPhysics?.forgetPickup(id);
-      }
+    for (const [id, view] of this.pickupViews) {
+      if (!seen.has(id)) this.removePickupView(id, view);
     }
     for (const [id, beam] of this.pickupBeams) {
       if (!seen.has(id)) {
@@ -1293,6 +1319,75 @@ export class BattleScene {
         this.pickupBeams.delete(id);
       }
     }
+  }
+
+  private createPickupView(pickup: BattlePickupState): PickupVisual {
+    const billboard = new SpriteBillboard(document.createElement('canvas'));
+    billboard.object3d.visible = false;
+    this.world.sceneRef.add(billboard.object3d);
+    if (pickup.kind !== 'gem' && pickup.kind !== 'chest') {
+      void this.applyPickupIcon(billboard, pickup).catch(() => undefined);
+      return { billboard };
+    }
+
+    const key = pickup.kind === 'gem' ? pickupIconKey(pickup) : 'chest_wood';
+    const shadow = new THREE.Mesh(this.pickupDisc, this.pickupShadow);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.scale.set(9, 3.5, 1);
+    this.world.sceneRef.add(shadow);
+    let glow: PickupVisual['glow'];
+    if (pickup.kind === 'chest') {
+      glow = new THREE.Mesh(this.pickupDisc, new THREE.MeshBasicMaterial({
+        color: 0xffc83c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      }));
+      glow.rotation.x = -Math.PI / 2;
+      glow.scale.set(18, 7, 1);
+      this.world.sceneRef.add(glow);
+    }
+    const loadFrame = () => {
+      const texture = this.pickupTextures.get(key);
+      if (!texture || !billboard.object3d.parent) return;
+      const { image, frame } = texture;
+      billboard.setTexture(image);
+      billboard.setFrame({ ...frame, originX: frame.w / 2, originY: frame.h * 0.8 });
+      billboard.object3d.scale.setScalar(pickup.kind === 'chest' ? 1.6 : 1);
+      billboard.object3d.visible = true;
+    };
+    if (this.pickupTextures.has(key)) loadFrame();
+    else void this.pickupTexturesReady.then(loadFrame);
+    return { billboard, shadow, glow };
+  }
+
+  private removePickupView(id: number, { billboard, shadow, glow }: PickupVisual): void {
+    this.world.sceneRef.remove(billboard.object3d);
+    billboard.dispose();
+    if (shadow) this.world.sceneRef.remove(shadow);
+    if (glow) {
+      this.world.sceneRef.remove(glow);
+      glow.material.dispose();
+    }
+    this.pickupViews.delete(id);
+    this.cosmeticPhysics?.forgetPickup(id);
+  }
+
+  /** 原作 gemTextures 與 hJ：三色圖示、木寶箱 a0 首格與影格錨點。 */
+  private async loadGroundPickupTextures(): Promise<void> {
+    const icons = ['gem_blue', 'gem_yellow', 'gem_red'].map(async (key) => {
+      const url = resolveManifestIconUrl(this.manifest, key);
+      if (!url) return;
+      const image = await loadImage(url);
+      if (!this.disposed) this.pickupTextures.set(key, {
+        image, frame: { x: 0, y: 0, w: image.width, h: image.height, originX: 0, originY: 0 },
+      });
+    });
+    const chestPath = resolveManifestSpritePath(this.manifest, 'chest_wood');
+    const chest = async () => {
+      if (!chestPath) return;
+      const asset = await loadSpriteAsset(chestPath);
+      const frame = battleSpriteFrame(asset, 'a0', 0, 0);
+      if (frame && !this.disposed) this.pickupTextures.set('chest_wood', { image: asset.image, frame });
+    };
+    await Promise.allSettled([...icons, chest()]);
   }
 
   private async applyPickupIcon(billboard: SpriteBillboard, pickup: BattlePickupState): Promise<void> {
@@ -1307,7 +1402,7 @@ export class BattleScene {
     }
     if (!url) return;
     const icon = await loadImage(url);
-    if (this.disposed || this.pickupBillboards.get(pickup.id) !== billboard) return;
+    if (this.disposed || this.pickupViews.get(pickup.id)?.billboard !== billboard) return;
     billboard.setTexture(icon);
     billboard.setFrame({ x: 0, y: 0, w: icon.width, h: icon.height, originX: icon.width / 2, originY: icon.height / 2 });
     billboard.object3d.visible = true;
@@ -1759,10 +1854,8 @@ export class BattleScene {
 }
 
 /** 原作 dropGem 依經驗值選擇寶石外觀。 */
-export function pickupIconKey(pickup: Pick<BattlePickupState, 'kind' | 'value'>): string {
-  if (pickup.kind !== 'gem') return pickup.kind;
-  if (pickup.value <= 2) return 'gem_blue';
-  return pickup.value <= 10 ? 'gem_yellow' : 'gem_red';
+export function pickupIconKey(pickup: Pick<BattlePickupState, 'kind' | 'value' | 'gemIcon'>): string {
+  return pickup.kind === 'gem' ? pickup.gemIcon ?? gemIconForValue(pickup.value) : pickup.kind;
 }
 
 /** 依原作 `dropPickup`（`@653115`）計算高價值掉落（寶石／裝備／卡片／寵物蛋／扭蛋球）之地面光柱色碼。 */

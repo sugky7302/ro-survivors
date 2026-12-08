@@ -1,4 +1,7 @@
 .hud {
+  --hud-map-width: 160px;
+  --hud-map-gap: 12px;
+  --hud-map-inset: 12px;
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -8,6 +11,16 @@
 
 .hud > *:not(.player-bar) {
   zoom: var(--ui);
+}
+
+.hud-map-panels {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: var(--hud-map-inset);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--hud-map-gap);
+  max-inline-size: calc(100% - 24px);
 }
 
 .hud-bars,
@@ -264,6 +277,13 @@
   gap: 6px;
 }
 
+@media (min-width: 1100px) and (min-height: 501px) {
+  :host(.dps-open) .boss-bar {
+    --hud-side-width: calc(var(--hud-map-width) + var(--hud-dps-width, 228px) + var(--hud-map-gap) + var(--hud-map-inset) + 8px);
+    width: clamp(120px, calc(100% - 2 * var(--hud-side-width)), 440px);
+  }
+}
+
 .boss-name {
   display: inline-flex;
   align-items: center;
@@ -410,6 +430,11 @@
 .status-bleed { border-color: #ff5b5b; background: rgb(86 16 16 / 90%); }
 
 @media (max-width: 720px), (max-height: 500px) {
+  .hud { --hud-map-width: 112px; }
+  .hud-map-panels {
+    inset-block-start: max(8px, env(safe-area-inset-top));
+    inset-inline-end: max(10px, env(safe-area-inset-right));
+  }
   .basic-info { width: 222px; left: 8px; top: 8px; }
   .hud-statuses { left: 8px; top: 76px; max-width: 222px; gap: 4px; }
   .hud-portrait { width: 58px; height: 58px; }

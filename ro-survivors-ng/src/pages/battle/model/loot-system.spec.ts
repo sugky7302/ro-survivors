@@ -122,12 +122,67 @@ describe('頭目裝備與寶石擲骰輪數', () => {
   });
 });
 
+describe('原作經驗結晶與木寶箱', () => {
+  it.each([
+    ['一般怪物', false, 'normal', 0.00249, true],
+    ['機率上限', false, 'normal', 0.0025, false],
+    ['故事一般怪物', true, 'normal', 0, false],
+    ['故事精英', true, 'normal', 0.99, true],
+    ['頭目', false, 'mini', 0, false],
+  ] as const)('%s 的寶箱掉落條件', (name, isStory, tier, chance, expected) => {
+    const target = { ...monster('poring', tier), elite: name === '故事精英' };
+    const { pickups } = rolls({ monster: target, isStory, rng: () => chance });
+    expect(pickups.filter(({ kind }) => kind === 'chest')).toEqual(
+      expected ? [expect.objectContaining({ x: 100, y: 106 })] : [],
+    );
+    if (target.elite) {
+      const gem = pickups.find(({ kind }) => kind === 'gem')!;
+      expect(gem.value).toBe(500);
+      expect(Math.hypot(gem.x - 100, gem.y - 106)).toBeCloseTo(58 + chance * 14);
+    }
+  });
+
+  it.each([
+    [0.014, 1, 'gem_blue'],
+    [0.02, 2, 'gem_blue'],
+    [0.03, 3, 'gem_yellow'],
+    [0.10, 10, 'gem_yellow'],
+    [0.11, 11, 'gem_red'],
+  ] as const)('依經驗倍率 %s 取整並套用結晶貼圖', (gemMult, value, gemIcon) => {
+    const target = { ...monster('poring', 'normal'), gemMult };
+    expect(rolls({ monster: target, extraGemChance: 1 }).pickups).toMatchObject([
+      { kind: 'gem', x: 100, y: 100, value, gemIcon },
+      { kind: 'gem', x: 112, y: 106, value, gemIcon },
+    ]);
+  });
+
+  it('場上超過 350 件時，保留附近結晶原本的顏色並累加經驗', () => {
+    const near: RuntimePickup = {
+      id: 1, kind: 'gem', x: 101, y: 100, value: 1, gemIcon: 'gem_blue',
+      magnetizing: false, vacuum: false, dead: false,
+    };
+    const pickups = [
+      near,
+      ...Array.from({ length: 350 }, (_, index): RuntimePickup => ({
+        ...near, id: index + 2, kind: 'zeny',
+      })),
+    ];
+    const result = rolls({
+      monster: monster('poring', 'normal'),
+      ground: { bounds: { width: 400, height: 400, spawnX: 200, spawnY: 200 }, playerX: 200, playerY: 200, pickups },
+    });
+    expect(result.pickups).toEqual([]);
+    expect(near.value).toBe(101);
+    expect(near.gemIcon).toBe('gem_blue');
+  });
+});
+
 describe('updatePickups 拾取範圍與寶石吸附加成（原作 updateDrop @640376）', () => {
   const PLAYER = 1200;
   const RADIUS = 50;
 
   function pickup(kind: RuntimePickup['kind'], offsetX: number): RuntimePickup {
-    return { id: 1, kind, x: PLAYER + offsetX, y: PLAYER, value: 10, magnetizing: false, vacuum: false, dead: false };
+    return { id: 1, kind, x: PLAYER + offsetX, y: PLAYER - 20, value: 10, magnetizing: false, vacuum: false, dead: false };
   }
 
   function run(p: RuntimePickup): RuntimePickup[] {
