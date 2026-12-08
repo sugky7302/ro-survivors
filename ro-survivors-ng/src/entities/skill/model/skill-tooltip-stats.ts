@@ -19,11 +19,11 @@ export type SkillTooltipStat = { readonly labelKey: string } & (
 /** 原作 kt.fire 以局內 rank 計算連擊。一般技能規格固定取第 1 級。 */
 export function skillBurstCount(spec: ActiveSkillSpec, rank: number): number {
   switch (spec.id) {
-    // 原作 O1：從第 1 階起，每 4 階多一發。
+    // 使用者要求三種箭術每升一級增加一發。施放與說明共用這個發數。
     case 'firebolt':
     case 'coldbolt':
     case 'lightning':
-      return 1 + Math.floor((rank - 1) / 4);
+      return Math.max(1, rank);
     case 'soul_strike':
       return rank + 2;
     case 'earth_spike':

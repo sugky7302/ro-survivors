@@ -140,7 +140,7 @@
   },
   "coldbolt": {
     "name": "冰箭術",
-    "tooltipDescription": "冰箭從天而降並造成緩速（可學會冰凍）。每級多一發（每 4 次強化才多一發，且不會出現傷害卡）。"
+    "tooltipDescription": "冰箭從天而降並造成緩速（可學會冰凍）。每級多一發。"
   },
   "comboFinish": {
     "name": "猛龍誇強",
@@ -274,7 +274,7 @@
   },
   "firebolt": {
     "name": "火箭術",
-    "tooltipDescription": "火球從天而降，隨機砸向附近的敵人。每級多一發（每 4 次強化才多一發，且不會出現傷害卡）。"
+    "tooltipDescription": "火球從天而降，隨機砸向附近的敵人。每級多一發。"
   },
   "flamingPetals": {
     "name": "火炎花",
@@ -435,7 +435,7 @@
   },
   "lightning": {
     "name": "雷擊術",
-    "tooltipDescription": "對隨機敵人降下閃電。每級多一發（每 4 次強化才多一發，且不會出現傷害卡）。"
+    "tooltipDescription": "對隨機敵人降下閃電。每級多一發。"
   },
   "lightningStrike": {
     "name": "雷擊碎",

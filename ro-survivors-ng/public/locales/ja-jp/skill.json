@@ -140,7 +140,7 @@
   },
   "coldbolt": {
     "name": "コールドボルト",
-    "tooltipDescription": "空から氷の矢が降り注ぎ、鈍足にします（凍結を習得することもできます）。Lvごとにボルトが1本増えます（強化4回ごとに1本、ダメージカードなし）。"
+    "tooltipDescription": "空から氷の矢が降り注ぎ、鈍足にします（凍結を習得することもできます）。Lvごとにボルトが1本増えます。"
   },
   "comboFinish": {
     "name": "猛龍拳",
@@ -274,7 +274,7 @@
   },
   "firebolt": {
     "name": "ファイアーボルト",
-    "tooltipDescription": "空から火の玉が近くのランダムな敵に降り注ぎます。Lvごとにボルトが1本増えます（強化4回ごとに1本、ダメージカードなし）。"
+    "tooltipDescription": "空から火の玉が近くのランダムな敵に降り注ぎます。Lvごとにボルトが1本増えます。"
   },
   "flamingPetals": {
     "name": "紅炎華",
@@ -435,7 +435,7 @@
   },
   "lightning": {
     "name": "ライトニングボルト",
-    "tooltipDescription": "ランダムな敵に雷を落とします。Lvごとにボルトが1本増えます（強化4回ごとに1本、ダメージカードなし）。"
+    "tooltipDescription": "ランダムな敵に雷を落とします。Lvごとにボルトが1本増えます。"
   },
   "lightningStrike": {
     "name": "雷撃砕",

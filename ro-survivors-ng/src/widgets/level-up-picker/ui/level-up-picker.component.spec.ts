@@ -160,6 +160,32 @@ describe('LevelUpPickerComponent', () => {
     expect(textOf('.pk-slot:nth-child(2) .pk-lines')).toBe('+3% 傷害');
   });
 
+  it('五種語系的新學箭術卡使用更新後的共用技能說明', async () => {
+    const bolts = [
+      { id: 'firebolt', name: 'Fire Bolt' },
+      { id: 'coldbolt', name: 'Cold Bolt' },
+      { id: 'lightning', name: 'Lightning Bolt' },
+    ];
+    const choices = bolts.map(({ id, name }) => ({
+      id: 'new:' + id, titleKey: name, descriptionKey: '¡NUEVA!', icon: id,
+    }));
+    const { fixture, root } = await openPicker({ ...picker(), choices });
+    const i18n = TestBed.inject(TranslateService);
+    for (const locale of ['zh-TW', 'en', 'es', 'pt-BR', 'ja']) {
+      await i18n.setLocale(locale);
+      fixture.detectChanges();
+      const descriptions = Array.from(root.querySelectorAll('#pk-cards .pk-lines > span'),
+        (node) => node.textContent?.trim());
+      expect(descriptions).toHaveLength(bolts.length);
+      for (const [index, { id }] of bolts.entries()) {
+        const key = 'skill.' + id + '.tooltipDescription';
+        expect(descriptions[index]).toBe(i18n.translate(key));
+        expect(descriptions[index]).not.toBe(key);
+        expect(descriptions[index]).not.toMatch(/4|４/);
+      }
+    }
+  });
+
   it('顯示選卡提示，接線後才允許啟用自動技能', async () => {
     const view = picker();
     const { fixture, root, textOf } = await openPicker(view);

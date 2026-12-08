@@ -140,7 +140,7 @@
   },
   "coldbolt": {
     "name": "Cold Bolt",
-    "tooltipDescription": "Ice bolts fall from the sky and slow (they can learn to freeze). Each level adds one more bolt (one every 4 upgrades, and no damage cards)."
+    "tooltipDescription": "Ice bolts fall from the sky and slow (they can learn to freeze). Each level adds one more bolt."
   },
   "comboFinish": {
     "name": "Combo Finish",
@@ -274,7 +274,7 @@
   },
   "firebolt": {
     "name": "Fire Bolt",
-    "tooltipDescription": "Fireballs fall from the sky onto random nearby enemies. Each level adds one more bolt (one every 4 upgrades, and no damage cards)."
+    "tooltipDescription": "Fireballs fall from the sky onto random nearby enemies. Each level adds one more bolt."
   },
   "flamingPetals": {
     "name": "Flaming Petals",
@@ -435,7 +435,7 @@
   },
   "lightning": {
     "name": "Lightning Bolt",
-    "tooltipDescription": "Lightning on random enemies. Each level adds one more bolt (one every 4 upgrades, and no damage cards)."
+    "tooltipDescription": "Lightning on random enemies. Each level adds one more bolt."
   },
   "lightningStrike": {
     "name": "Lightning Strike",

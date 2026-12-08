@@ -278,7 +278,7 @@ describe('skill-executor 全 199 技能完整性與執行', () => {
       dealDirectDamage: (hit) => damage.push(hit.rawDamage),
       scheduleAction: (_, action) => action(),
     })).toBe(true);
-    expect(damage).toHaveLength(fireRank === 5 ? 2 : 1);
+    expect(damage).toHaveLength(fireRank);
     expect(damage[0]).toBeGreaterThan(0);
   });
 
@@ -592,26 +592,55 @@ describe('技能說明視窗的目前數值', () => {
     ['coldbolt', 2],
     ['lightning', 1],
   ] as const)('%s 首級與升級後顯示施放使用的目標數及發數', (id, base) => {
-    const { host } = createMockHost();
+    const { host, flushScheduled } = createMockHost();
     const slot = createRuntimeSkillSlot(id, false);
-    const findTargets = vi.spyOn(host, 'findRandomEnemies');
+    const target = host.findNearestEnemy(380)!;
+    const findTargets = vi.spyOn(host, 'findRandomEnemies').mockImplementation((count) =>
+      Array.from({ length: count }, (_, index) => ({ ...target, id: target.id + index })),
+    );
+    const hits = vi.spyOn(host, 'dealDirectDamage');
     const expectCast = (total: number, bonus: number, shots: number): void => {
       const info = skillTooltipStats(slot, [slot], host.stats, host.derived, host.buffs, host.easyMode);
       expect(info?.detail).toEqual(expect.arrayContaining([
         { labelKey: 'skill.tooltip.targets', value: total, bonus },
         { labelKey: 'skill.tooltip.hitsPerTarget', value: shots, bonus: shots - 1 },
       ]));
+      hits.mockClear();
       expect(executeActiveSkill(slot, host)).toBe(true);
+      // 先排完分次出手，再結算這些出手所排定的命中。
+      flushScheduled();
+      flushScheduled();
       expect(findTargets).toHaveBeenLastCalledWith(total, expect.any(Number));
+      expect(hits).toHaveBeenCalledTimes(total * shots);
+      for (let index = 0; index < total; index++) {
+        expect(hits.mock.calls.filter(([event]) => event.targetId === target.id + index)).toHaveLength(shots);
+      }
     };
 
     expectCast(base, 0, 1);
     applySkillUpgrade(slot, { aspect: 'count', rarity: 0, amount: 1 });
+    expectCast(base + 1, 1, 2);
+    applySkillUpgrade(slot, { aspect: 'cd', rarity: 0, amount: 0.06 });
+    expectCast(base + 1, 1, 3);
+    applySkillUpgrade(slot, { aspect: 'dmg', rarity: 0, amount: 0.1 });
+    expectCast(base + 1, 1, 4);
     applySkillUpgrade(slot, { aspect: 'count', rarity: 0, amount: 1 });
-    expectCast(base + 2, 2, 1);
-    applySkillUpgrade(slot, { aspect: 'cd', rarity: 0, amount: 0.06 });
-    applySkillUpgrade(slot, { aspect: 'cd', rarity: 0, amount: 0.06 });
-    expectCast(base + 2, 2, 2);
+    expectCast(base + 2, 2, 5);
+  });
+
+  it.each([
+    ['soul_strike', 5],
+    ['earth_spike', 3],
+    ['esma', 3],
+  ] as const)('%s 保留原有每目標發數', (id, shots) => {
+    const { host } = createMockHost();
+    const slot = createRuntimeSkillSlot(id, false);
+    slot.level = 3;
+    const info = skillTooltipStats(slot, [slot], host.stats, host.derived, host.buffs, host.easyMode);
+    expect(info?.detail).toContainEqual(expect.objectContaining({
+      labelKey: 'skill.tooltip.hitsPerTarget',
+      value: shots,
+    }));
   });
 
   it('投射物說明包含累積發數、貫穿機率與速度', () => {

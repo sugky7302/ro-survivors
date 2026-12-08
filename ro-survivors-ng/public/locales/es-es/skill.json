@@ -140,7 +140,7 @@
   },
   "coldbolt": {
     "name": "Saeta de hielo",
-    "tooltipDescription": "Saetas de hielo que caen del cielo y ralentizan (pueden aprender a congelar). Cada nivel añade un bolt más (uno cada 4 mejoras, y sin cartas de daño)."
+    "tooltipDescription": "Saetas de hielo que caen del cielo y ralentizan (pueden aprender a congelar). Cada nivel añade un bolt más."
   },
   "comboFinish": {
     "name": "Remate del combo",
@@ -274,7 +274,7 @@
   },
   "firebolt": {
     "name": "Saeta de fuego",
-    "tooltipDescription": "Bolas de fuego que caen del cielo sobre enemigos cercanos al azar. Cada nivel añade un bolt más (uno cada 4 mejoras, y sin cartas de daño)."
+    "tooltipDescription": "Bolas de fuego que caen del cielo sobre enemigos cercanos al azar. Cada nivel añade un bolt más."
   },
   "flamingPetals": {
     "name": "Pétalos llameantes",
@@ -435,7 +435,7 @@
   },
   "lightning": {
     "name": "Saeta de rayo",
-    "tooltipDescription": "Rayos sobre enemigos aleatorios. Cada nivel añade un bolt más (uno cada 4 mejoras, y sin cartas de daño)."
+    "tooltipDescription": "Rayos sobre enemigos aleatorios. Cada nivel añade un bolt más."
   },
   "lightningStrike": {
     "name": "Golpe de rayo",

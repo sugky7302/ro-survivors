@@ -133,8 +133,10 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const id = 'firebolt';
     const { sim, config } = startBattle(id, rank);
     addTarget(sim, 75);
-    const amounts = hitAmounts(step(sim, 160), id);
-    expect(amounts).toHaveLength(1 + Math.floor((rank - 1) / 4));
+    // 第 96 步開始出手。每發間隔 450 毫秒，落地再結算傷害。
+    const steps = 118 + (rank - 1) * (450 / STEP_MS);
+    const amounts = hitAmounts(step(sim, steps), id);
+    expect(amounts).toHaveLength(rank);
     expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config)));
   });
 
@@ -165,7 +167,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
   });
 
   it('火箭術每發出手播出變體，落地後才播放命中聲', () => {
-    const { sim } = startBattle('firebolt', 9);
+    const { sim } = startBattle('firebolt', 3);
     addTarget(sim, 140);
     const cast = new Set(['ef_firearrow', 'ef_firearrow2', 'ef_firearrow3']);
     const impact = { type: 'sfx', sound: 'ef_firehit', volume: skillHitVolume('ef_firehit'), limit: 3 };
@@ -192,7 +194,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
   });
 
   it('雷擊出手一次播放 ef_lightbolt，所有落點的傷害與命中變體同步', () => {
-    const { sim } = startBattle('lightning', 9);
+    const { sim } = startBattle('lightning', 3);
     addTarget(sim, 140);
     const initial = { type: 'sfx', sound: 'ef_lightbolt', volume: skillCastVolume('ef_lightbolt', 0.4), limit: 3 };
     const castFrames: number[] = [];

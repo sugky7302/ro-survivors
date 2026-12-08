@@ -140,7 +140,7 @@
   },
   "coldbolt": {
     "name": "Lanças de Gelo",
-    "tooltipDescription": "Lanças de gelo caem do céu e reduzem a velocidade (podem aprender a congelar). Cada nível adiciona mais uma lança (uma a cada 4 melhorias, e sem cartas de dano)."
+    "tooltipDescription": "Lanças de gelo caem do céu e reduzem a velocidade (podem aprender a congelar). Cada nível adiciona mais uma lança."
   },
   "comboFinish": {
     "name": "O Último Dragão",
@@ -274,7 +274,7 @@
   },
   "firebolt": {
     "name": "Lanças de Fogo",
-    "tooltipDescription": "Bolas de fogo caem do céu sobre inimigos próximos aleatórios. Cada nível adiciona mais uma bola (uma a cada 4 melhorias, e sem cartas de dano)."
+    "tooltipDescription": "Bolas de fogo caem do céu sobre inimigos próximos aleatórios. Cada nível adiciona mais uma bola."
   },
   "flamingPetals": {
     "name": "Pétalas Flamejantes",
@@ -435,7 +435,7 @@
   },
   "lightning": {
     "name": "Relâmpago",
-    "tooltipDescription": "Relâmpagos atingem inimigos aleatórios. Cada nível adiciona mais um relâmpago (um a cada 4 melhorias, e sem cartas de dano)."
+    "tooltipDescription": "Relâmpagos atingem inimigos aleatórios. Cada nível adiciona mais um relâmpago."
   },
   "lightningStrike": {
     "name": "Descarga Elétrica",

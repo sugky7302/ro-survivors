@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { rollLevelUpChoices } from './picker-system';
 import { zd } from './upgrade-text';
 import { DMG_UPGRADE_BY_RARITY, RARITY_UPGRADE_MULTS } from './battle-constants';
 import { ACTIVE_SKILL_SPECS } from '@entities/skill';
@@ -72,5 +73,24 @@ it('投射物速度 18.75% 取 19%，冷卻加速 7.5 取 8', () => {
     )).find((entry) => entry?.aspect === aspect);
     expect(up?.amount).toBe(amount);
     expect(zd(up!)).toBe(text);
+  }
+});
+
+
+it.each(['firebolt', 'coldbolt', 'lightning'])('%s 的升級選單可擲出五階傷害卡', (id) => {
+  const slot = createRuntimeSkillSlot(id, false);
+  for (const [rarity, random] of [0.02, 0.65, 0.86, 0.952, 0.999].entries()) {
+    const rolls = [random, 0];
+    const [choice] = rollLevelUpChoices({
+      jobId: 'mage', maxSkills: 1, learnedTalentSkills: [], hasShield: false,
+      slots: [id], activeSkills: [slot], passiveRanks: {}, discovery: 0,
+      easyMode: false, banishedIds: new Set(), focusedIds: new Set(),
+      rng: () => rolls.shift() ?? 0,
+    });
+    expect(choice).toMatchObject({
+      kind: 'upgrade_skill', targetId: id, rarity, aspect: 'dmg',
+      amount: DMG_UPGRADE_BY_RARITY[rarity],
+      lines: [{ part: { aspect: 'dmg', amount: DMG_UPGRADE_BY_RARITY[rarity] } }],
+    });
   }
 });
