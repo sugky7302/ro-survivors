@@ -1,0 +1,78 @@
+{
+  "$schema": "./pyramid-monsters.schema.json",
+  "$source": "原作金字塔怪物目錄，依 build/soul_linker-JI7_ZzFw.js 的金字塔怪物定義。",
+  "monsters": [
+    {
+      "id": "mummy",
+      "name": "monster.mummy.name",
+      "level": 26,
+      "hp": 2875,
+      "speed": 55,
+      "damage": 28,
+      "exp": 15,
+      "radius": 18,
+      "tier": "normal",
+      "undead": true,
+      "attackSound": "pyramid_mummy_attack",
+      "hurtSound": "pyramid_mummy_damage",
+      "deathSound": "pyramid_mummy_die"
+    },
+    {
+      "id": "ancient_mummy",
+      "name": "monster.ancientMummy.name",
+      "level": 27,
+      "hp": 3385,
+      "speed": 90,
+      "damage": 31,
+      "exp": 17,
+      "radius": 18,
+      "tier": "normal",
+      "undead": true,
+      "attackSound": "pyramid_mummy_attack",
+      "hurtSound": "pyramid_mummy_damage",
+      "deathSound": "pyramid_mummy_die"
+    },
+    {
+      "id": "isis",
+      "name": "monster.isis.name",
+      "level": 28,
+      "hp": 3600,
+      "speed": 82,
+      "damage": 33,
+      "exp": 19,
+      "radius": 18,
+      "tier": "normal",
+      "attackSound": "pyramid_isis_attack",
+      "hurtSound": "pyramid_isis_damage",
+      "deathSound": "pyramid_isis_die"
+    },
+    {
+      "id": "matyr",
+      "name": "monster.matyr.name",
+      "level": 7,
+      "hp": 150,
+      "speed": 118,
+      "damage": 11,
+      "exp": 5,
+      "radius": 15,
+      "tier": "normal",
+      "attackSound": "pyramid_matyr_attack",
+      "hurtSound": "pyramid_matyr_damage",
+      "deathSound": "pyramid_matyr_die"
+    },
+    {
+      "id": "mimic",
+      "name": "monster.mimic.name",
+      "level": 27,
+      "hp": 2640,
+      "speed": 110,
+      "damage": 26,
+      "exp": 16,
+      "radius": 17,
+      "tier": "normal",
+      "attackSound": "pyramid_mimic_attack",
+      "hurtSound": "pyramid_monster_metal",
+      "deathSound": "pyramid_mimic_die2"
+    }
+  ]
+}

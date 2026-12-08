@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MONSTERS } from './data/monsters.data';
-import { MONSTER_ATTRIBUTES } from './data/monster-attributes.data';
+import { monsters as MONSTERS } from '../data/monsters.data.json';
 import {
   ELEMENT_LABEL_KEYS,
   ELEMENT_LEVELS,
@@ -12,10 +11,10 @@ import {
   getOriginalElementResistance,
   getOriginalElementWeaknesses,
 } from './monster-attributes';
-import { getMonsterAttributes, getOriginalMonsterAttributes } from './monster-rules';
+import { getMonsterAttributes, getOriginalMonsterAttributes, MONSTER_ATTRIBUTES } from './monster-rules';
 
 describe('怪物屬性、種族與體型資料完整性（擴充內容 E1）', () => {
-  it('monsters.data.ts 的全部怪物皆具備合法的屬性、等級（1–4）、種族、體型與來源說明', () => {
+  it('monsters.data.json 的全部怪物皆具備合法的屬性、等級（1–4）、種族、體型與來源說明', () => {
     const validElements = new Set<string>(MONSTER_ELEMENTS);
     const validLevels = new Set<number>(ELEMENT_LEVELS);
     const validRaces = new Set<string>(MONSTER_RACES);
@@ -40,7 +39,7 @@ describe('怪物屬性、種族與體型資料完整性（擴充內容 E1）', (
     expect(missing).toEqual([]);
   });
 
-  it('MONSTER_ATTRIBUTES 不包含 monsters.data.ts 以外的孤立鍵值', () => {
+  it('MONSTER_ATTRIBUTES 不包含 monsters.data.json 以外的孤立鍵值', () => {
     const monsterIds = new Set(MONSTERS.map((m) => m.id));
     const orphans = Object.keys(MONSTER_ATTRIBUTES).filter((id) => !monsterIds.has(id));
     expect(orphans).toEqual([]);

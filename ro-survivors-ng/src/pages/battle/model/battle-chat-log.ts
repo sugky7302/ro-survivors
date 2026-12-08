@@ -27,10 +27,10 @@ export function recordBattleChat(
     if (!id) return translate.translate('chat.combat.environment');
     const cached = names.get(id);
     if (cached) return cached;
-    const key = `monster.${localeKeySegment(id)}.name`;
+    const key = getMonster(id)?.name ?? `monster.${localeKeySegment(id)}.name`;
     const name = translate.translate(key);
     const display = name === key
-      ? translateBattleLabel(getMonster(id)?.name ?? id, (k, args) => translate.translate(k, args), translate.locale())
+      ? translateBattleLabel(id, (k, args) => translate.translate(k, args), translate.locale())
       : name;
     names.set(id, display);
     return display;
@@ -78,7 +78,15 @@ export function recordBattleChat(
           : localized });
         break;
       }
-      case 'announce': case 'loot_message': chat.system(event.key, event.args); break;
+      case 'announce': {
+        // 舊公告的參數已是顯示文字。只有怪物目錄提供的語言 key 需要查譯文。
+        const args = event.args && Object.fromEntries(Object.entries(event.args).map(([key, value]) => [
+          key, typeof value === 'string' && value.startsWith('monster.') ? translate.translate(value) : value,
+        ]));
+        chat.system(event.key, args);
+        break;
+      }
+      case 'loot_message': chat.system(event.key, event.args); break;
     }
   }
 }

@@ -110,7 +110,8 @@ export class GeffenEncounter {
   /** 原作 hF。跑者朝頭目前進，抵達後加一層常駐防禦。 */
   startRally(leader: RuntimeMonster, host: EncounterHost, rng: () => number, safe: (point: Point) => Point): void {
     host.emit({
-      type: 'announce', key: 'battle.announcement.theKoboldsRallyToNameKillThemBeforeTheyArrive', args: { name: leader.def.name },
+      type: 'announce', key: 'battle.announcement.theKoboldsRallyToNameKillThemBeforeTheyArrive',
+      args: { name: leader.def.announcementNameKey ?? leader.def.name },
     });
     host.emit({ type: 'shake', durationMs: 400, magnitude: 5 });
     if (!host.geffen) return;
@@ -150,7 +151,7 @@ export class GeffenEncounter {
     host.emit({ type: 'fx', x: object.x, y: object.y, radius: 34, fx: 'fx_smoke', strKey: 'fx_smoke' });
     host.emit({
       type: 'announce', key: 'battle.announcement.tribalBannerBreakItItEmpowersTheKoboldsAndHealsName',
-      args: { name: leader.def.name },
+      args: { name: leader.def.announcementNameKey ?? leader.def.name },
     });
     this.stateFor(leader).banner = { object, buffed: new Set(), lastTick: host.nowMs };
     return 1000;

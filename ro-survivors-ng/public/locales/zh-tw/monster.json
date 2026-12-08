@@ -156,7 +156,9 @@
     "name": "哥布靈弓箭手"
   },
   "goblinKing": {
-    "name": "哥布靈王"
+    "name": "哥布靈王",
+    "announcementName": "Goblin King",
+    "fleeLine": "¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!"
   },
   "goblinKingT": {
     "name": "哥布靈王"
@@ -234,19 +236,23 @@
     "name": "弓箭犬妖"
   },
   "koboldAxe": {
-    "name": "大斧犬妖頭目"
+    "name": "大斧犬妖頭目",
+    "announcementName": "Axe Kobold"
   },
   "koboldBanner": {
     "name": "犬妖戰旗"
   },
   "koboldHammer": {
-    "name": "鐵鎚犬妖頭目"
+    "name": "鐵鎚犬妖頭目",
+    "announcementName": "Hammer Kobold"
   },
   "koboldLeader": {
-    "name": "犬妖首領"
+    "name": "犬妖首領",
+    "announcementName": "Kobold Leader"
   },
   "koboldMace": {
-    "name": "狼牙棒犬妖頭目"
+    "name": "狼牙棒犬妖頭目",
+    "announcementName": "Mace Kobold"
   },
   "koboldRunner": {
     "name": "大斧犬妖"
@@ -375,7 +381,8 @@
     "name": "蟲蛹"
   },
   "riceCakeBoy": {
-    "name": "元宵童子"
+    "name": "元宵童子",
+    "announcementName": "Rice Cake Boy"
   },
   "rocker": {
     "name": "搖滾蝗蟲"
@@ -417,7 +424,8 @@
     "name": "魔菇"
   },
   "springRabbit": {
-    "name": "彈簧兔"
+    "name": "彈簧兔",
+    "announcementName": "Spring Rabbit"
   },
   "stoneShooter": {
     "name": "石砲火樹"
@@ -432,22 +440,27 @@
     "name": "異變魚"
   },
   "t3Caster": {
-    "name": "薩滿施法者"
+    "name": "薩滿施法者",
+    "announcementName": "Shamanistic Caster"
   },
   "t3Totem": {
-    "name": "薩滿圖騰"
+    "name": "薩滿圖騰",
+    "announcementName": "Shamanistic Totem"
   },
   "tarou": {
     "name": "白鼠"
   },
   "tarouBite": {
-    "name": "啃咬白鼠"
+    "name": "啃咬白鼠",
+    "announcementName": "Biting Tarou"
   },
   "tarouBurrow": {
-    "name": "鑽地白鼠"
+    "name": "鑽地白鼠",
+    "announcementName": "Burrowing Tarou"
   },
   "tarouPlague": {
-    "name": "瘟疫白鼠"
+    "name": "瘟疫白鼠",
+    "announcementName": "Plague Tarou"
   },
   "thePaper": {
     "name": "紙妖"

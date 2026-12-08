@@ -1,11 +1,21 @@
-import { EXPANDED_MONSTERS, EXPANDED_MONSTER_ATTRIBUTES } from './data/expanded-monsters.data';
-import { MONSTER_ATTRIBUTES } from './data/monster-attributes.data';
-import { MONSTERS } from './data/monsters.data';
-import { PYRAMID_MONSTERS } from './data/pyramid-monsters.data';
-import { type MonsterDef, MonsterTier } from './monster';
-import type { MonsterAttributes } from './monster-attributes';
+import expandedMonsters from '../data/expanded-monsters.data.json';
+import originalAttributes from '../data/monster-attributes.data.json';
+import originalMonsters from '../data/monsters.data.json';
+import pyramidMonsters from '../data/pyramid-monsters.data.json';
+import { MonsterTier } from './monster';
+import type { MonsterAttributes } from './monster-attributes.schema';
+import type { MonsterDef } from './monsters.schema';
 
-const nativeMonsters = [...MONSTERS, ...PYRAMID_MONSTERS];
+/** 原生怪物的防禦屬性。資料在建置時驗證。 */
+export const MONSTER_ATTRIBUTES: Readonly<Record<string, MonsterAttributes>> =
+  originalAttributes.attributes as Readonly<Record<string, MonsterAttributes>>;
+
+/** 依怪物 ID 查找既有的死亡音效。 */
+export const MONSTER_DIE_SOUNDS: Readonly<Record<string, string>> = originalMonsters.deathSounds;
+
+const expandedAttributes = expandedMonsters.attributes as Readonly<Record<string, MonsterAttributes>>;
+const nativeMonsters = [...originalMonsters.monsters, ...pyramidMonsters.monsters] as readonly MonsterDef[];
+const expandedCatalog = expandedMonsters.monsters as readonly MonsterDef[];
 
 /**
  * 精英怪的倍率。
@@ -18,12 +28,12 @@ export const ELITE_MULTIPLIERS = { hp: 6, damage: 1.5 } as const;
 /** 依 id 查詢怪物。 */
 export function getMonster(id: string): MonsterDef | undefined {
   return nativeMonsters.find((monster) => monster.id === id)
-    ?? EXPANDED_MONSTERS.find((monster) => monster.id === id);
+    ?? expandedCatalog.find((monster) => monster.id === id);
 }
 
 /** 依怪物 id 查詢其 RO 屬性、屬性等級（1–4）、種族與體型（含擴充內容收錄之全部怪物）。 */
 export function getMonsterAttributes(monsterId: string): MonsterAttributes | undefined {
-  return MONSTER_ATTRIBUTES[monsterId] ?? EXPANDED_MONSTER_ATTRIBUTES[monsterId];
+  return MONSTER_ATTRIBUTES[monsterId] ?? expandedAttributes[monsterId];
 }
 
 /**
@@ -50,10 +60,12 @@ export function isBoss(monster: MonsterDef): boolean {
   return monster.tier !== MonsterTier.Normal;
 }
 
+/** 判斷怪物是否為 MVP 階級。 */
 export function isMvp(monster: MonsterDef): boolean {
   return monster.tier === MonsterTier.Mvp;
 }
 
+/** 判斷怪物是否為 mini 階級。 */
 export function isMini(monster: MonsterDef): boolean {
   return monster.tier === MonsterTier.Mini;
 }

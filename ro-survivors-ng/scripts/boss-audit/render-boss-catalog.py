@@ -196,7 +196,8 @@ for stage in stage_sections:
                 't3_caster':'Tier 3 薩滿由 Sz 管理（main Sz @405391）',
             }
             presence.insert(0,evidence[boss])
-        current_text = f'monsters.data.ts L{current["line"]}' if current else '新版怪物目錄缺少此 ID'
+        current_text = (f'{current.get("source", "monsters.data.ts")} L{current["line"]}'
+                        if current else '新版怪物目錄缺少此 ID')
         print(f'#### {name}（{code(boss)}，{tier}）\n')
         print(f'出現位置。{"。".join(presence)}。怪物定義 {offset(original["offset"],"soul")}。新版 {current_text}。\n')
         print('| 名稱鍵 | 招式函式與定義 | 條件、冷卻、距離 | 預警形狀 | 傷害或效果 | 招式音效／震動 | 新版差距與工量 |')

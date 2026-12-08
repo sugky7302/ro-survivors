@@ -1,0 +1,1014 @@
+{
+  "$schema": "./monster-attributes.schema.json",
+  "$source": "build/main-B5fPZH1M.js 的 jr 表、RO Renewal 資料庫及各筆來源紀錄。",
+  "attributes": {
+    "poring": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "lunatic": {
+      "element": "neutral",
+      "elementLevel": 3,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "fabre": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "pupa": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "drops": {
+      "element": "fire",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "picky": {
+      "element": "fire",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "roda_frog": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "fish",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "peco_egg": {
+      "element": "neutral",
+      "elementLevel": 3,
+      "race": "formless",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "condor": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "savage_babe": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "creamy": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "hornet": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "mandragora": {
+      "element": "earth",
+      "elementLevel": 3,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "baby_desert_wolf": {
+      "element": "fire",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "rocker": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "eclipse": {
+      "element": "neutral",
+      "elementLevel": 3,
+      "race": "brute",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "toad": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "fish",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "dragon_fly": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "vocal": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "mastering": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "thief_bug_egg": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "familiar": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "thief_bug": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "tarou": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "plankton": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "drainliar": {
+      "element": "shadow",
+      "elementLevel": 2,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "thief_bug_female": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "cramp": {
+      "element": "poison",
+      "elementLevel": 2,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "tarou_bite": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Survivors custom mini: Tarou trio variant (inherits tarou shadow Lv1 + original jr)",
+      "custom": true
+    },
+    "tarou_plague": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Survivors custom mini: Tarou trio variant (inherits tarou shadow Lv1 + original jr)",
+      "custom": true
+    },
+    "tarou_burrow": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Survivors custom mini: Tarou trio variant (inherits tarou shadow Lv1 + original jr)",
+      "custom": true
+    },
+    "golden_thief_bug": {
+      "element": "fire",
+      "elementLevel": 2,
+      "race": "insect",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "chonchon": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "goblin": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "orc_skeleton": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "ghostring": {
+      "element": "ghost",
+      "elementLevel": 4,
+      "race": "demon",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "orc_hero": {
+      "element": "earth",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "osiris": {
+      "element": "undead",
+      "elementLevel": 4,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "kukre": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "fish",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "marina": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "hydra": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "plant",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "whisper": {
+      "element": "ghost",
+      "elementLevel": 3,
+      "race": "demon",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride: Ghost Lv3; Classic: Ghost Lv1) + original jr"
+    },
+    "penomena": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "fish",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "sword_fish": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "fish",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "pirate_skel": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "drake": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "vadon": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "fish",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "cornutus": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "fish",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "marse": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "fish",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "phen": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "fish",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "obeaune": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "fish",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "marine_sphere": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "plant",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "merman": {
+      "element": "water",
+      "elementLevel": 3,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "kraken": {
+      "element": "water",
+      "elementLevel": 4,
+      "race": "fish",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "baphomet": {
+      "element": "shadow",
+      "elementLevel": 3,
+      "race": "demon",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "kraken_leg": {
+      "element": "water",
+      "elementLevel": 3,
+      "race": "fish",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride: Water Lv3; some instances Lv4) + original jr"
+    },
+    "deviace": {
+      "element": "water",
+      "elementLevel": 4,
+      "race": "fish",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "strouf": {
+      "element": "water",
+      "elementLevel": 3,
+      "race": "fish",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "king_dramoh": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "fish",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride: classic Water Lv2; Illusion variant Water Lv3) + original jr"
+    },
+    "spore": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "willow": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "poporing": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "snake": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "worm_tail": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "poison_spore": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "smokie": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "wolf": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "elder_willow": {
+      "element": "fire",
+      "elementLevel": 2,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "dragon_tail": {
+      "element": "wind",
+      "elementLevel": 2,
+      "race": "insect",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "bigfoot": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "greatest_general": {
+      "element": "fire",
+      "elementLevel": 2,
+      "race": "formless",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "dokebi": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "nine_tail": {
+      "element": "fire",
+      "elementLevel": 3,
+      "race": "brute",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "angeling": {
+      "element": "holy",
+      "elementLevel": 4,
+      "race": "angel",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "deviling": {
+      "element": "shadow",
+      "elementLevel": 4,
+      "race": "demon",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "vagabond_wolf": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "eddga": {
+      "element": "fire",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "zombie": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "skeleton": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "skel_archer": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "skel_soldier": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "munak": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "bon_gun": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "sohee": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "horong": {
+      "element": "fire",
+      "elementLevel": 4,
+      "race": "formless",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "skeleton_general": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "cat_o_nine_tail": {
+      "element": "fire",
+      "elementLevel": 3,
+      "race": "demon",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "hyegun": {
+      "element": "undead",
+      "elementLevel": 2,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "moonlight": {
+      "element": "fire",
+      "elementLevel": 3,
+      "race": "demon",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "leaf_cat": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "the_paper": {
+      "element": "neutral",
+      "elementLevel": 3,
+      "race": "formless",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "kapha": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "fish",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "chung_e": {
+      "element": "neutral",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "stone_shooter": {
+      "element": "fire",
+      "elementLevel": 3,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "iron_fist": {
+      "element": "neutral",
+      "elementLevel": 3,
+      "race": "insect",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "dancing_dragon": {
+      "element": "wind",
+      "elementLevel": 2,
+      "race": "dragon",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "live_peach_tree": {
+      "element": "earth",
+      "elementLevel": 2,
+      "race": "plant",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "wanderer": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "wooden_golem": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "large",
+      "source": "original jr (RO Renewal: Earth Lv4)"
+    },
+    "rice_cake_boy": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "formless",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "spring_rabbit": {
+      "element": "earth",
+      "elementLevel": 2,
+      "race": "brute",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "bacsojin": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "large",
+      "source": "RO Classic + original jr (Water Lv2; Renewal changed to Wind Lv3)"
+    },
+    "ink_snake": {
+      "element": "ghost",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Survivors custom summon (Dark Snake Lord / Bacsojin ink serpent; inherits dark_snake_lord ghost/brute, small fuse unit)",
+      "custom": true,
+      "inOriginalJr": false
+    },
+    "ink_serpent": {
+      "element": "ghost",
+      "elementLevel": 2,
+      "race": "brute",
+      "size": "large",
+      "source": "RO Survivors custom summon (Dark Snake Lord larger ink serpent; inherits dark_snake_lord ghost/brute, scale 2.6 large)",
+      "custom": true,
+      "inOriginalJr": false
+    },
+    "dark_snake_lord": {
+      "element": "ghost",
+      "elementLevel": 3,
+      "race": "brute",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "orc_warrior": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "orc_lady": {
+      "element": "earth",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "high_orc": {
+      "element": "fire",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "coco": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "petite": {
+      "element": "earth",
+      "elementLevel": 2,
+      "race": "dragon",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "flora": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "petite_sky": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "dragon",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "argos": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "kobold": {
+      "element": "wind",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "kobold_2": {
+      "element": "poison",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "kobold_3": {
+      "element": "fire",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "kobold_archer": {
+      "element": "fire",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "argiope": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "gef_argiope": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "large",
+      "source": "RO Survivors custom Geffen mini: inherits argiope poison Lv1 + original jr",
+      "custom": true
+    },
+    "argiope_spawn": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "large",
+      "source": "RO Survivors custom summon: inherits argiope poison Lv1 + original jr",
+      "custom": true
+    },
+    "argiope_egg": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "RO Survivors custom egg sac: inherits argiope poison Lv1, small + original jr",
+      "custom": true
+    },
+    "gef_dragon_fly": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "RO Survivors custom Geffen mini: inherits dragon_fly wind Lv1 + original jr",
+      "custom": true
+    },
+    "kobold_axe": {
+      "element": "wind",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Survivors custom Kobold trio mini: inherits kobold (axe) wind Lv2 + original jr",
+      "custom": true
+    },
+    "kobold_hammer": {
+      "element": "poison",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Survivors custom Kobold trio mini: inherits kobold_2 (hammer) poison Lv2 + original jr",
+      "custom": true
+    },
+    "kobold_mace": {
+      "element": "fire",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Survivors custom Kobold trio mini: inherits kobold_3 (mace) fire Lv2 + original jr",
+      "custom": true
+    },
+    "kobold_leader": {
+      "element": "wind",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "kobold_banner": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "formless",
+      "size": "medium",
+      "source": "RO Survivors custom object: banner obstacle, neutral Lv1 formless + original jr",
+      "custom": true
+    },
+    "t3_totem": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "formless",
+      "size": "medium",
+      "source": "RO Survivors custom Tier 3 affix object: earth Lv1 formless + original jr",
+      "custom": true
+    },
+    "t3_caster": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Survivors custom Tier 3 affix unit: shadow Lv1 demihuman + original jr",
+      "custom": true
+    },
+    "kobold_runner": {
+      "element": "wind",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Survivors custom Kobold runner: inherits kobold wind Lv2 + original jr",
+      "custom": true
+    },
+    "goblin_1": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "goblin_2": {
+      "element": "fire",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "goblin_3": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "goblin_archer": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "goblin_steam": {
+      "element": "wind",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "goblin_4": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "goblin_5": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "goblin_steamrider": {
+      "element": "wind",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Survivors custom mini: inherits steam_goblin wind Lv2 + original jr",
+      "custom": true
+    },
+    "goblin_leader": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
+    },
+    "goblin_king": {
+      "element": "wind",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Survivors custom MVP: escalated from goblin_leader wind + original jr (Lv2)",
+      "custom": true
+    },
+    "goblin_king_t": {
+      "element": "wind",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Survivors custom Tower MVP: inherits goblin_king wind Lv2 + original jr",
+      "custom": true
+    }
+  }
+}

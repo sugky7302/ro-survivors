@@ -1,5 +1,7 @@
 export {
   ELITE_MULTIPLIERS,
+  MONSTER_ATTRIBUTES,
+  MONSTER_DIE_SOUNDS,
   eliteMonsterHp,
   getMonster,
   getMonsterAttributes,
@@ -36,9 +38,10 @@ export type {
   MonsterSummonSpec,
   PlannedMonsterSpawn,
 } from './model/monster-behaviors';
-export { type MonsterDef, MonsterTier, type RangedAttack } from './model/monster';
-export { MONSTER_DIE_SOUNDS } from './model/data/monsters.data';
-export type { MonsterCardDrop } from './model/data/monster-cards.data';
+export { MonsterTier } from './model/monster';
+export type { MonsterDef, RangedAttack } from './model/monsters.schema';
+export type { MonsterCardDrop } from './model/monster-cards.schema';
+export type { MonsterAttributes } from './model/monster-attributes.schema';
 export {
   ELEMENT_LABEL_KEYS,
   ELEMENT_LEVELS,
@@ -54,12 +57,10 @@ export {
 } from './model/monster-attributes';
 export {
   type ElementLevel,
-  type MonsterAttributes,
   MonsterElement,
   MonsterRace,
   MonsterSize,
 } from './model/monster-attributes';
-export { MONSTER_ATTRIBUTES } from './model/data/monster-attributes.data';
 export {
   ELEMENT_TABLE,
   WEAPON_SIZE_CATEGORIES,

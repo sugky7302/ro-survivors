@@ -84,7 +84,9 @@ export class PetKeeperComponent {
   /** 顯示名牌或帶有怪物語境的寵物名稱。 */
   protected name(id: string, context: 'name' | 'monster' = 'name'): string {
     const key = petkeeperNameKey(id, context);
-    return key ? this.i18n.t(key) : petName(id);
+    if (key) return this.i18n.t(key);
+    const fallback = petName(id);
+    return fallback.startsWith('monster.') ? this.i18n.t(fallback) : fallback;
   }
   protected readonly price = PET_ACCESSORY_PRICE;
   protected readonly tabs = computed(() => [

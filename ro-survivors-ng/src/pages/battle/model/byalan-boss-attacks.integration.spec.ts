@@ -108,7 +108,7 @@ describe('Kraken 的血量階段', () => {
     const events = step(sim, 50);
     expect(events).toContainEqual(expect.objectContaining({ type: 'boss_announce', tier: 'mvp', defId: 'kraken' }));
     expect(sim.getState().monsters).toContainEqual(expect.objectContaining({
-      defId: 'kraken', name: 'Kraken', tier: 'mvp', damage: 62, radius: 41,
+      defId: 'kraken', name: 'monster.kraken.name', tier: 'mvp', damage: 62, radius: 41,
     }));
   });
 });

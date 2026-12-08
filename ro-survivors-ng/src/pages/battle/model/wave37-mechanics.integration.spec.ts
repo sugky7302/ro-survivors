@@ -270,7 +270,7 @@ describe('Wave 37 模擬器整合驗證（runItems 一格一類、lootUntilMs、
     expect(events).toContainEqual({
       type: 'announce',
       key: 'battle.ui.nameIsEnraged',
-      args: { name: 'Plague Tarou' },
+      args: { name: 'monster.tarouPlague.announcementName' },
     });
 
     const afterPlague = sim.getState().monsters.find((m) => m.id === plagueId)!;

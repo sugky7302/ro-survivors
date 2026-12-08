@@ -1,0 +1,430 @@
+{
+  "$schema": "./expanded-monsters.schema.json",
+  "$source": "E6 官網擴充資料。依金字塔、迷宮、獸人村和玩具工廠的既有成長曲線、RO Renewal 屬性及本機素材設定。",
+  "monsters": [
+    {
+      "id": "verit",
+      "name": "monster.verit.name",
+      "level": 41,
+      "hp": 7600,
+      "speed": 110,
+      "damage": 53,
+      "exp": 27,
+      "radius": 15,
+      "tier": "normal"
+    },
+    {
+      "id": "minorous",
+      "name": "monster.minorous.name",
+      "level": 48,
+      "hp": 10300,
+      "speed": 100,
+      "damage": 62,
+      "exp": 31,
+      "radius": 19,
+      "tier": "normal"
+    },
+    {
+      "id": "side_winder",
+      "name": "monster.sideWinder.name",
+      "level": 49,
+      "hp": 10800,
+      "speed": 110,
+      "damage": 64,
+      "exp": 32,
+      "radius": 16,
+      "tier": "normal"
+    },
+    {
+      "id": "hunter_fly",
+      "name": "monster.hunterFly.name",
+      "level": 52,
+      "hp": 12200,
+      "speed": 145,
+      "damage": 68,
+      "exp": 35,
+      "radius": 15,
+      "tier": "normal"
+    },
+    {
+      "id": "killer_mantis",
+      "name": "monster.killerMantis.name",
+      "level": 55,
+      "hp": 14000,
+      "speed": 105,
+      "damage": 73,
+      "exp": 38,
+      "radius": 18,
+      "tier": "normal"
+    },
+    {
+      "id": "baphomet_jr",
+      "name": "monster.baphometJr.name",
+      "level": 58,
+      "hp": 16200,
+      "speed": 115,
+      "damage": 78,
+      "exp": 41,
+      "radius": 17,
+      "tier": "normal"
+    },
+    {
+      "id": "orc_baby",
+      "name": "monster.orcBaby.name",
+      "level": 61,
+      "hp": 17600,
+      "speed": 120,
+      "damage": 82,
+      "exp": 44,
+      "radius": 15,
+      "tier": "normal"
+    },
+    {
+      "id": "orc_zombie",
+      "name": "monster.orcZombie.name",
+      "level": 64,
+      "hp": 19800,
+      "speed": 88,
+      "damage": 86,
+      "exp": 47,
+      "radius": 18,
+      "tier": "normal"
+    },
+    {
+      "id": "orc_archer",
+      "name": "monster.orcArcher.name",
+      "level": 67,
+      "hp": 18600,
+      "speed": 65,
+      "damage": 90,
+      "exp": 50,
+      "radius": 16,
+      "tier": "normal",
+      "ranged": {
+        "range": 380,
+        "cd": 3.2,
+        "warn": 0,
+        "windup": 0.3,
+        "radius": 0,
+        "fx": "fx_arrow",
+        "arrow": 560
+      }
+    },
+    {
+      "id": "cookie",
+      "name": "monster.cookie.name",
+      "level": 71,
+      "hp": 21200,
+      "speed": 100,
+      "damage": 94,
+      "exp": 53,
+      "radius": 16,
+      "tier": "normal"
+    },
+    {
+      "id": "christmas_goblin",
+      "name": "monster.christmasGoblin.name",
+      "level": 72,
+      "hp": 22400,
+      "speed": 118,
+      "damage": 96,
+      "exp": 55,
+      "radius": 16,
+      "tier": "normal"
+    },
+    {
+      "id": "myst_case",
+      "name": "monster.mystCase.name",
+      "level": 73,
+      "hp": 24200,
+      "speed": 92,
+      "damage": 99,
+      "exp": 57,
+      "radius": 18,
+      "tier": "normal"
+    },
+    {
+      "id": "cruiser",
+      "name": "monster.cruiser.name",
+      "level": 75,
+      "hp": 23000,
+      "speed": 72,
+      "damage": 102,
+      "exp": 59,
+      "radius": 17,
+      "tier": "normal",
+      "ranged": {
+        "range": 400,
+        "cd": 3,
+        "warn": 0,
+        "windup": 0.3,
+        "radius": 0,
+        "fx": "fx_arrow",
+        "arrow": 600
+      }
+    },
+    {
+      "id": "siroma",
+      "name": "monster.siroma.name",
+      "level": 76,
+      "hp": 25600,
+      "speed": 112,
+      "damage": 104,
+      "exp": 61,
+      "radius": 16,
+      "tier": "normal"
+    },
+    {
+      "id": "gazeti",
+      "name": "monster.gazeti.name",
+      "level": 77,
+      "hp": 24800,
+      "speed": 80,
+      "damage": 106,
+      "exp": 63,
+      "radius": 18,
+      "tier": "normal",
+      "ranged": {
+        "range": 380,
+        "cd": 3.2,
+        "warn": 1.1,
+        "windup": 0.15,
+        "radius": 42,
+        "fx": "fx_hydra_atk"
+      }
+    },
+    {
+      "id": "ice_titan",
+      "name": "monster.iceTitan.name",
+      "level": 79,
+      "hp": 30500,
+      "speed": 78,
+      "damage": 112,
+      "exp": 67,
+      "radius": 22,
+      "tier": "normal"
+    },
+    {
+      "id": "baby_hatii",
+      "name": "monster.babyHatii.name",
+      "level": 76,
+      "hp": 820000,
+      "speed": 125,
+      "damage": 112,
+      "exp": 1650,
+      "radius": 22,
+      "tier": "mini",
+      "scale": 1.45
+    },
+    {
+      "id": "hatii",
+      "name": "monster.hatii.name",
+      "level": 78,
+      "hp": 1450000,
+      "speed": 105,
+      "damage": 128,
+      "exp": 2400,
+      "radius": 32,
+      "tier": "mini",
+      "scale": 1.45
+    },
+    {
+      "id": "stormy_knight",
+      "name": "monster.stormyKnight.name",
+      "level": 80,
+      "hp": 5800000,
+      "speed": 102,
+      "damage": 154,
+      "exp": 3700,
+      "radius": 36,
+      "tier": "mvp",
+      "scale": 1.45
+    }
+  ],
+  "attributes": {
+    "verit": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "mummy": {
+      "element": "undead",
+      "elementLevel": 2,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "matyr": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "isis": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "large",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "minorous": {
+      "element": "fire",
+      "elementLevel": 2,
+      "race": "brute",
+      "size": "large",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "side_winder": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "ancient_mummy": {
+      "element": "undead",
+      "elementLevel": 2,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "hunter_fly": {
+      "element": "wind",
+      "elementLevel": 2,
+      "race": "insect",
+      "size": "small",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "killer_mantis": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "baphomet_jr": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "small",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "orc_baby": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "small",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "orc_zombie": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "orc_archer": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "cookie": {
+      "element": "holy",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "small",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "christmas_goblin": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "myst_case": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "formless",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "cruiser": {
+      "element": "neutral",
+      "elementLevel": 2,
+      "race": "formless",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "siroma": {
+      "element": "water",
+      "elementLevel": 3,
+      "race": "formless",
+      "size": "small",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "gazeti": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "demon",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "ice_titan": {
+      "element": "water",
+      "elementLevel": 3,
+      "race": "formless",
+      "size": "large",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "baby_hatii": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "brute",
+      "size": "medium",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "hatii": {
+      "element": "water",
+      "elementLevel": 4,
+      "race": "brute",
+      "size": "large",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "stormy_knight": {
+      "element": "wind",
+      "elementLevel": 4,
+      "race": "formless",
+      "size": "large",
+      "source": "RO Renewal",
+      "inOriginalJr": false
+    }
+  }
+}

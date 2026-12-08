@@ -1650,7 +1650,8 @@
     ],
     "Axe Kobold": [
       "app.legacyA.axeKobold",
-      "battle.dataLabel.axeKoboldX3af472ba"
+      "battle.dataLabel.axeKoboldX3af472ba",
+      "monster.koboldAxe.announcementName"
     ],
     "Axe Tornado: +30% de daño, +1 pulso, +15% de área.": [
       "talent.blacksmith0S1bf.description.1"
@@ -1753,7 +1754,8 @@
       "talent.rogueBranch0.description"
     ],
     "¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!": [
-      "app.legacyB.bahQuedaosConEsaChatarraElReyDeLosGoblinsVolve"
+      "app.legacyB.bahQuedaosConEsaChatarraElReyDeLosGoblinsVolve",
+      "monster.goblinKing.fleeLine"
     ],
     "Baja": [
       "settings.quality.low"
@@ -2063,7 +2065,8 @@
     ],
     "Biting Tarou": [
       "app.legacyB.bitingTarou",
-      "battle.dataLabel.bitingTarouXaaaff1f7"
+      "battle.dataLabel.bitingTarouXaaaff1f7",
+      "monster.tarouBite.announcementName"
     ],
     "Blade": [
       "equipment.1107.presetName",
@@ -2411,7 +2414,8 @@
     ],
     "Burrowing Tarou": [
       "app.legacyB.burrowingTarou",
-      "battle.dataLabel.burrowingTarouXffd45e79"
+      "battle.dataLabel.burrowingTarouXffd45e79",
+      "monster.tarouBurrow.announcementName"
     ],
     "Busca a Haru en la bodega": [
       "app.legacyB.buscaAHaruEnLaBodega",
@@ -7483,7 +7487,8 @@
     ],
     "Goblin King": [
       "app.legacyG.goblinKing",
-      "battle.dataLabel.goblinKingX8686d865"
+      "battle.dataLabel.goblinKingX8686d865",
+      "monster.goblinKing.announcementName"
     ],
     "Goblin King Card": [
       "app.legacyG.goblinKingCard",
@@ -8142,7 +8147,8 @@
     ],
     "Hammer Kobold": [
       "app.legacyH.hammerKobold",
-      "battle.dataLabel.hammerKoboldXe44fb9e4"
+      "battle.dataLabel.hammerKoboldXe44fb9e4",
+      "monster.koboldHammer.announcementName"
     ],
     "Harp": [
       "equipment.1909.presetName"
@@ -9234,7 +9240,8 @@
     ],
     "Kobold Leader": [
       "app.legacyK.koboldLeader",
-      "battle.dataLabel.koboldLeaderXe16af316"
+      "battle.dataLabel.koboldLeaderXe16af316",
+      "monster.koboldLeader.announcementName"
     ],
     "Kobold Leader Card": [
       "app.legacyK.koboldLeaderCard",
@@ -11541,7 +11548,8 @@
     ],
     "Mace Kobold": [
       "app.legacyM.maceKobold",
-      "battle.dataLabel.maceKoboldX2e404f3c"
+      "battle.dataLabel.maceKoboldX2e404f3c",
+      "monster.koboldMace.announcementName"
     ],
     "Madriguera": [
       "app.legacyM.madriguera",
@@ -21487,7 +21495,8 @@
     ],
     "Plague Tarou": [
       "app.legacyP.plagueTarou",
-      "battle.dataLabel.plagueTarouXfc7b1d34"
+      "battle.dataLabel.plagueTarouXfc7b1d34",
+      "monster.tarouPlague.announcementName"
     ],
     "Plankton": [
       "app.legacyP.plankton",
@@ -22546,7 +22555,8 @@
     ],
     "Rice Cake Boy": [
       "app.legacyR.riceCakeBoy",
-      "battle.dataLabel.riceCakeBoyXefc14405"
+      "battle.dataLabel.riceCakeBoyXefc14405",
+      "monster.riceCakeBoy.announcementName"
     ],
     "Rice Dumpling Hat": [
       "equipment.18753.presetName",
@@ -23173,11 +23183,13 @@
     ],
     "Shamanistic Caster": [
       "app.legacyS.shamanisticCaster",
-      "battle.dataLabel.shamanisticCasterXd8a05234"
+      "battle.dataLabel.shamanisticCasterXd8a05234",
+      "monster.t3Caster.announcementName"
     ],
     "Shamanistic Totem": [
       "app.legacyS.shamanisticTotem",
-      "battle.dataLabel.shamanisticTotemXb89f21f7"
+      "battle.dataLabel.shamanisticTotemXb89f21f7",
+      "monster.t3Totem.announcementName"
     ],
     "Sharp Shooting": [
       "app.legacyS.sharpShooting"
@@ -23935,7 +23947,8 @@
     ],
     "Spring Rabbit": [
       "app.legacyS.springRabbit",
-      "battle.dataLabel.springRabbitX75a4fb58"
+      "battle.dataLabel.springRabbitX75a4fb58",
+      "monster.springRabbit.announcementName"
     ],
     "Spring Rabbit Card": [
       "app.legacyS.springRabbitCard",
@@ -85547,6 +85560,718 @@
     "wiki.runItem.gTorment": {
       "source": "Artefacto del tormento",
       "context": "text"
+    },
+    "monster.poring.name": {
+      "source": "Poring",
+      "context": "monster"
+    },
+    "monster.lunatic.name": {
+      "source": "Lunatic",
+      "context": "monster"
+    },
+    "monster.fabre.name": {
+      "source": "Fabre",
+      "context": "monster"
+    },
+    "monster.pupa.name": {
+      "source": "Pupa",
+      "context": "monster"
+    },
+    "monster.drops.name": {
+      "source": "Drops",
+      "context": "monster"
+    },
+    "monster.picky.name": {
+      "source": "Picky",
+      "context": "monster"
+    },
+    "monster.rodaFrog.name": {
+      "source": "Roda Frog",
+      "context": "monster"
+    },
+    "monster.pecoEgg.name": {
+      "source": "Peco Peco Egg",
+      "context": "monster"
+    },
+    "monster.condor.name": {
+      "source": "Condor",
+      "context": "monster"
+    },
+    "monster.savageBabe.name": {
+      "source": "Savage Babe",
+      "context": "monster"
+    },
+    "monster.creamy.name": {
+      "source": "Creamy",
+      "context": "monster"
+    },
+    "monster.hornet.name": {
+      "source": "Hornet",
+      "context": "monster"
+    },
+    "monster.mandragora.name": {
+      "source": "Mandragora",
+      "context": "monster"
+    },
+    "monster.babyDesertWolf.name": {
+      "source": "Baby Desert Wolf",
+      "context": "monster"
+    },
+    "monster.rocker.name": {
+      "source": "Rocker",
+      "context": "monster"
+    },
+    "monster.eclipse.name": {
+      "source": "Eclipse",
+      "context": "monster"
+    },
+    "monster.toad.name": {
+      "source": "Toad",
+      "context": "monster"
+    },
+    "monster.dragonFly.name": {
+      "source": "Dragon Fly",
+      "context": "monster"
+    },
+    "monster.vocal.name": {
+      "source": "Vocal",
+      "context": "monster"
+    },
+    "monster.mastering.name": {
+      "source": "Mastering",
+      "context": "monster"
+    },
+    "monster.thiefBugEgg.name": {
+      "source": "Thief Bug Egg",
+      "context": "monster"
+    },
+    "monster.familiar.name": {
+      "source": "Familiar",
+      "context": "monster"
+    },
+    "monster.thiefBug.name": {
+      "source": "Thief Bug",
+      "context": "monster"
+    },
+    "monster.tarou.name": {
+      "source": "Tarou",
+      "context": "monster"
+    },
+    "monster.plankton.name": {
+      "source": "Plankton",
+      "context": "monster"
+    },
+    "monster.drainliar.name": {
+      "source": "Drainliar",
+      "context": "monster"
+    },
+    "monster.thiefBugFemale.name": {
+      "source": "Thief Bug Female",
+      "context": "monster"
+    },
+    "monster.cramp.name": {
+      "source": "Cramp",
+      "context": "monster"
+    },
+    "monster.tarouBite.name": {
+      "source": "Biting Tarou",
+      "context": "monster"
+    },
+    "monster.tarouBite.announcementName": {
+      "source": "Biting Tarou",
+      "context": "text"
+    },
+    "monster.tarouPlague.name": {
+      "source": "Plague Tarou",
+      "context": "monster"
+    },
+    "monster.tarouPlague.announcementName": {
+      "source": "Plague Tarou",
+      "context": "text"
+    },
+    "monster.tarouBurrow.name": {
+      "source": "Burrowing Tarou",
+      "context": "monster"
+    },
+    "monster.tarouBurrow.announcementName": {
+      "source": "Burrowing Tarou",
+      "context": "text"
+    },
+    "monster.goldenThiefBug.name": {
+      "source": "Golden Thief Bug",
+      "context": "monster"
+    },
+    "monster.chonchon.name": {
+      "source": "Chonchon",
+      "context": "monster"
+    },
+    "monster.goblin.name": {
+      "source": "Goblin",
+      "context": "monster"
+    },
+    "monster.orcSkeleton.name": {
+      "source": "Orc Skeleton",
+      "context": "monster"
+    },
+    "monster.ghostring.name": {
+      "source": "Ghostring",
+      "context": "monster"
+    },
+    "monster.orcHero.name": {
+      "source": "Orc Hero",
+      "context": "monster"
+    },
+    "monster.osiris.name": {
+      "source": "Osiris",
+      "context": "monster"
+    },
+    "monster.kukre.name": {
+      "source": "Kukre",
+      "context": "monster"
+    },
+    "monster.marina.name": {
+      "source": "Marina",
+      "context": "monster"
+    },
+    "monster.hydra.name": {
+      "source": "Hydra",
+      "context": "monster"
+    },
+    "monster.whisper.name": {
+      "source": "Whisper",
+      "context": "monster"
+    },
+    "monster.penomena.name": {
+      "source": "Penomena",
+      "context": "monster"
+    },
+    "monster.swordFish.name": {
+      "source": "Sword Fish",
+      "context": "monster"
+    },
+    "monster.pirateSkel.name": {
+      "source": "Pirate Skeleton",
+      "context": "monster"
+    },
+    "monster.drake.name": {
+      "source": "Drake",
+      "context": "monster"
+    },
+    "monster.vadon.name": {
+      "source": "Vadon",
+      "context": "monster"
+    },
+    "monster.cornutus.name": {
+      "source": "Cornutus",
+      "context": "monster"
+    },
+    "monster.marse.name": {
+      "source": "Marse",
+      "context": "monster"
+    },
+    "monster.phen.name": {
+      "source": "Phen",
+      "context": "monster"
+    },
+    "monster.obeaune.name": {
+      "source": "Obeaune",
+      "context": "monster"
+    },
+    "monster.marineSphere.name": {
+      "source": "Marine Sphere",
+      "context": "monster"
+    },
+    "monster.merman.name": {
+      "source": "Merman",
+      "context": "monster"
+    },
+    "monster.kraken.name": {
+      "source": "Kraken",
+      "context": "monster"
+    },
+    "monster.baphomet.name": {
+      "source": "Baphomet",
+      "context": "monster"
+    },
+    "monster.krakenLeg.name": {
+      "source": "Kraken Leg",
+      "context": "monster"
+    },
+    "monster.deviace.name": {
+      "source": "Deviace",
+      "context": "monster"
+    },
+    "monster.strouf.name": {
+      "source": "Strouf",
+      "context": "monster"
+    },
+    "monster.kingDramoh.name": {
+      "source": "King Dramoh",
+      "context": "monster"
+    },
+    "monster.spore.name": {
+      "source": "Spore",
+      "context": "monster"
+    },
+    "monster.willow.name": {
+      "source": "Willow",
+      "context": "monster"
+    },
+    "monster.poporing.name": {
+      "source": "Poporing",
+      "context": "monster"
+    },
+    "monster.snake.name": {
+      "source": "Boa",
+      "context": "monster"
+    },
+    "monster.wormTail.name": {
+      "source": "Wormtail",
+      "context": "monster"
+    },
+    "monster.poisonSpore.name": {
+      "source": "Poison Spore",
+      "context": "monster"
+    },
+    "monster.smokie.name": {
+      "source": "Smokie",
+      "context": "monster"
+    },
+    "monster.wolf.name": {
+      "source": "Wolf",
+      "context": "monster"
+    },
+    "monster.elderWillow.name": {
+      "source": "Elder Willow",
+      "context": "monster"
+    },
+    "monster.dragonTail.name": {
+      "source": "Dragon Tail",
+      "context": "monster"
+    },
+    "monster.bigfoot.name": {
+      "source": "Bigfoot",
+      "context": "monster"
+    },
+    "monster.greatestGeneral.name": {
+      "source": "Greatest General",
+      "context": "monster"
+    },
+    "monster.dokebi.name": {
+      "source": "Dokebi",
+      "context": "monster"
+    },
+    "monster.nineTail.name": {
+      "source": "Nine Tail",
+      "context": "monster"
+    },
+    "monster.angeling.name": {
+      "source": "Angeling",
+      "context": "monster"
+    },
+    "monster.deviling.name": {
+      "source": "Deviling",
+      "context": "monster"
+    },
+    "monster.vagabondWolf.name": {
+      "source": "Vagabond Wolf",
+      "context": "monster"
+    },
+    "monster.eddga.name": {
+      "source": "Eddga",
+      "context": "monster"
+    },
+    "monster.zombie.name": {
+      "source": "Zombie",
+      "context": "monster"
+    },
+    "monster.skeleton.name": {
+      "source": "Skeleton",
+      "context": "monster"
+    },
+    "monster.skelArcher.name": {
+      "source": "Archer Skeleton",
+      "context": "monster"
+    },
+    "monster.skelSoldier.name": {
+      "source": "Soldier Skeleton",
+      "context": "monster"
+    },
+    "monster.munak.name": {
+      "source": "Munak",
+      "context": "monster"
+    },
+    "monster.bonGun.name": {
+      "source": "Bongun",
+      "context": "monster"
+    },
+    "monster.sohee.name": {
+      "source": "Sohee",
+      "context": "monster"
+    },
+    "monster.horong.name": {
+      "source": "Horong",
+      "context": "monster"
+    },
+    "monster.skeletonGeneral.name": {
+      "source": "Skeleton General",
+      "context": "monster"
+    },
+    "monster.catONineTail.name": {
+      "source": "Cat O' Nine Tails",
+      "context": "monster"
+    },
+    "monster.hyegun.name": {
+      "source": "Hyegun",
+      "context": "monster"
+    },
+    "monster.moonlight.name": {
+      "source": "Moonlight Flower",
+      "context": "monster"
+    },
+    "monster.leafCat.name": {
+      "source": "Leaf Cat",
+      "context": "monster"
+    },
+    "monster.thePaper.name": {
+      "source": "The Paper",
+      "context": "monster"
+    },
+    "monster.kapha.name": {
+      "source": "Kapha",
+      "context": "monster"
+    },
+    "monster.chungE.name": {
+      "source": "Chung E",
+      "context": "monster"
+    },
+    "monster.stoneShooter.name": {
+      "source": "Stone Shooter",
+      "context": "monster"
+    },
+    "monster.ironFist.name": {
+      "source": "Iron Fist",
+      "context": "monster"
+    },
+    "monster.dancingDragon.name": {
+      "source": "Dancing Dragon",
+      "context": "monster"
+    },
+    "monster.livePeachTree.name": {
+      "source": "Live Peach Tree",
+      "context": "monster"
+    },
+    "monster.wanderer.name": {
+      "source": "Wanderer",
+      "context": "monster"
+    },
+    "monster.woodenGolem.name": {
+      "source": "Wooden Golem",
+      "context": "monster"
+    },
+    "monster.riceCakeBoy.name": {
+      "source": "Rice Cake Boy",
+      "context": "monster"
+    },
+    "monster.riceCakeBoy.announcementName": {
+      "source": "Rice Cake Boy",
+      "context": "text"
+    },
+    "monster.springRabbit.name": {
+      "source": "Spring Rabbit",
+      "context": "monster"
+    },
+    "monster.springRabbit.announcementName": {
+      "source": "Spring Rabbit",
+      "context": "text"
+    },
+    "monster.bacsojin.name": {
+      "source": "White Lady",
+      "context": "monster"
+    },
+    "monster.inkSnake.name": {
+      "source": "Ink Serpent",
+      "context": "monster"
+    },
+    "monster.inkSerpent.name": {
+      "source": "Ink Serpent",
+      "context": "monster"
+    },
+    "monster.darkSnakeLord.name": {
+      "source": "Evil Snake Lord",
+      "context": "monster"
+    },
+    "monster.orcWarrior.name": {
+      "source": "Orc Warrior",
+      "context": "monster"
+    },
+    "monster.orcLady.name": {
+      "source": "Orc Lady",
+      "context": "monster"
+    },
+    "monster.highOrc.name": {
+      "source": "High Orc",
+      "context": "monster"
+    },
+    "monster.coco.name": {
+      "source": "Coco",
+      "context": "monster"
+    },
+    "monster.petite.name": {
+      "source": "Petite",
+      "context": "monster"
+    },
+    "monster.flora.name": {
+      "source": "Flora",
+      "context": "monster"
+    },
+    "monster.petiteSky.name": {
+      "source": "Petite",
+      "context": "monster"
+    },
+    "monster.argos.name": {
+      "source": "Argos",
+      "context": "monster"
+    },
+    "monster.kobold.name": {
+      "source": "Kobold",
+      "context": "monster"
+    },
+    "monster.kobold2.name": {
+      "source": "Kobold",
+      "context": "monster"
+    },
+    "monster.koboldArcher.name": {
+      "source": "Kobold Archer",
+      "context": "monster"
+    },
+    "monster.kobold3.name": {
+      "source": "Kobold",
+      "context": "monster"
+    },
+    "monster.argiope.name": {
+      "source": "Argiope",
+      "context": "monster"
+    },
+    "monster.gefArgiope.name": {
+      "source": "Argiope",
+      "context": "monster"
+    },
+    "monster.argiopeSpawn.name": {
+      "source": "Argiope",
+      "context": "monster"
+    },
+    "monster.argiopeEgg.name": {
+      "source": "Argiope Egg Sac",
+      "context": "monster"
+    },
+    "monster.gefDragonFly.name": {
+      "source": "Dragon Fly",
+      "context": "monster"
+    },
+    "monster.koboldAxe.name": {
+      "source": "Axe Kobold",
+      "context": "monster"
+    },
+    "monster.koboldAxe.announcementName": {
+      "source": "Axe Kobold",
+      "context": "text"
+    },
+    "monster.koboldHammer.name": {
+      "source": "Hammer Kobold",
+      "context": "monster"
+    },
+    "monster.koboldHammer.announcementName": {
+      "source": "Hammer Kobold",
+      "context": "text"
+    },
+    "monster.koboldMace.name": {
+      "source": "Mace Kobold",
+      "context": "monster"
+    },
+    "monster.koboldMace.announcementName": {
+      "source": "Mace Kobold",
+      "context": "text"
+    },
+    "monster.koboldLeader.name": {
+      "source": "Kobold Leader",
+      "context": "monster"
+    },
+    "monster.koboldLeader.announcementName": {
+      "source": "Kobold Leader",
+      "context": "text"
+    },
+    "monster.koboldBanner.name": {
+      "source": "Kobold Banner",
+      "context": "monster"
+    },
+    "monster.t3Totem.name": {
+      "source": "Shamanistic Totem",
+      "context": "monster"
+    },
+    "monster.t3Totem.announcementName": {
+      "source": "Shamanistic Totem",
+      "context": "text"
+    },
+    "monster.t3Caster.name": {
+      "source": "Shamanistic Caster",
+      "context": "monster"
+    },
+    "monster.t3Caster.announcementName": {
+      "source": "Shamanistic Caster",
+      "context": "text"
+    },
+    "monster.koboldRunner.name": {
+      "source": "Kobold",
+      "context": "monster"
+    },
+    "monster.goblin1.name": {
+      "source": "Goblin",
+      "context": "monster"
+    },
+    "monster.goblin2.name": {
+      "source": "Goblin",
+      "context": "monster"
+    },
+    "monster.goblin3.name": {
+      "source": "Goblin",
+      "context": "monster"
+    },
+    "monster.goblinArcher.name": {
+      "source": "Goblin Archer",
+      "context": "monster"
+    },
+    "monster.goblinSteam.name": {
+      "source": "Goblin Steamrider",
+      "context": "monster"
+    },
+    "monster.goblin4.name": {
+      "source": "Goblin",
+      "context": "monster"
+    },
+    "monster.goblin5.name": {
+      "source": "Goblin",
+      "context": "monster"
+    },
+    "monster.goblinSteamrider.name": {
+      "source": "Goblin Steamrider",
+      "context": "monster"
+    },
+    "monster.goblinLeader.name": {
+      "source": "Goblin Leader",
+      "context": "monster"
+    },
+    "monster.goblinKing.name": {
+      "source": "Goblin King",
+      "context": "monster"
+    },
+    "monster.goblinKing.announcementName": {
+      "source": "Goblin King",
+      "context": "text"
+    },
+    "monster.goblinKing.fleeLine": {
+      "source": "¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!",
+      "context": "text"
+    },
+    "monster.goblinKingT.name": {
+      "source": "Goblin King",
+      "context": "monster"
+    },
+    "monster.mummy.name": {
+      "source": "Mummy",
+      "context": "monster"
+    },
+    "monster.ancientMummy.name": {
+      "source": "Ancient Mummy",
+      "context": "monster"
+    },
+    "monster.isis.name": {
+      "source": "Isis",
+      "context": "monster"
+    },
+    "monster.matyr.name": {
+      "source": "Matyr",
+      "context": "monster"
+    },
+    "monster.mimic.name": {
+      "source": "Mimic",
+      "context": "monster"
+    },
+    "monster.verit.name": {
+      "source": "Verit",
+      "context": "monster"
+    },
+    "monster.minorous.name": {
+      "source": "Minorous",
+      "context": "monster"
+    },
+    "monster.sideWinder.name": {
+      "source": "Sidewinder",
+      "context": "monster"
+    },
+    "monster.hunterFly.name": {
+      "source": "Hunter Fly",
+      "context": "monster"
+    },
+    "monster.killerMantis.name": {
+      "source": "Killer Mantis",
+      "context": "monster"
+    },
+    "monster.baphometJr.name": {
+      "source": "Baphomet Jr.",
+      "context": "monster"
+    },
+    "monster.orcBaby.name": {
+      "source": "Orc Baby",
+      "context": "monster"
+    },
+    "monster.orcZombie.name": {
+      "source": "Orc Zombie",
+      "context": "monster"
+    },
+    "monster.orcArcher.name": {
+      "source": "Orc Archer",
+      "context": "monster"
+    },
+    "monster.cookie.name": {
+      "source": "Cookie",
+      "context": "monster"
+    },
+    "monster.christmasGoblin.name": {
+      "source": "Christmas Goblin",
+      "context": "monster"
+    },
+    "monster.mystCase.name": {
+      "source": "Myst Case",
+      "context": "monster"
+    },
+    "monster.cruiser.name": {
+      "source": "Cruiser",
+      "context": "monster"
+    },
+    "monster.siroma.name": {
+      "source": "Siroma",
+      "context": "monster"
+    },
+    "monster.gazeti.name": {
+      "source": "Gazeti",
+      "context": "monster"
+    },
+    "monster.iceTitan.name": {
+      "source": "Ice Titan",
+      "context": "monster"
+    },
+    "monster.babyHatii.name": {
+      "source": "Garm Baby",
+      "context": "monster"
+    },
+    "monster.hatii.name": {
+      "source": "Garm",
+      "context": "monster"
+    },
+    "monster.stormyKnight.name": {
+      "source": "Stormy Knight",
+      "context": "monster"
     }
   },
   "retired": [

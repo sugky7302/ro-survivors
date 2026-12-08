@@ -1,24 +1,24 @@
 [
   {
     "id": "monster.catalog",
-    "source": "src/entities/monster/model/data/monsters.data.ts",
-    "field": "MONSTERS",
+    "source": "src/entities/monster/data/monsters.data.json",
+    "field": "monsters",
     "mode": "numbers",
     "count": 967,
     "sha256": "16f406999ac771f7009648147dccdcfc8c0db27d90084d4fbfb83251cbea5bab"
   },
   {
     "id": "monster.attributes",
-    "source": "src/entities/monster/model/data/monster-attributes.data.ts",
-    "field": "MONSTER_ATTRIBUTES",
+    "source": "src/entities/monster/data/monster-attributes.data.json",
+    "field": "attributes",
     "mode": "numbers",
     "count": 141,
     "sha256": "bfc20950bb7e4d57d685c2842456068d5acae48580635650fa0a6a612212cbf8"
   },
   {
     "id": "monster.cards",
-    "source": "src/entities/monster/model/data/monster-cards.data.ts",
-    "field": "MONSTER_CARDS",
+    "source": "src/entities/monster/data/monster-cards.data.json",
+    "field": "cards",
     "mode": "values",
     "count": 117,
     "sha256": "bac131dcaf229574c7da92f131981582f316e57036c9fdc6064003f14e0f59d0"
@@ -158,5 +158,45 @@
     "mode": "numbers",
     "count": 1202,
     "sha256": "08fb8107b2d7b66e251a221aa52e912444a04e99f1e664fab6399ad8a01b49de"
+  },
+  {
+    "id": "monster.deathSounds",
+    "source": "src/entities/monster/data/monsters.data.json",
+    "field": "deathSounds",
+    "mode": "values",
+    "count": 101,
+    "sha256": "1d3802cd44927917811e075fc2cceb2aeeedfb3a7b967f5cf07564dc8d737b61"
+  },
+  {
+    "id": "monster.pyramid",
+    "source": "src/entities/monster/data/pyramid-monsters.data.json",
+    "field": "monsters",
+    "mode": "numbers",
+    "count": 30,
+    "sha256": "0e112e6cc27641ae1dabd13452e0013fe722437efd189df25ccf3fca32916fac"
+  },
+  {
+    "id": "monster.expanded",
+    "source": "src/entities/monster/data/expanded-monsters.data.json",
+    "field": "monsters",
+    "mode": "numbers",
+    "count": 134,
+    "sha256": "0a6122b51d096aa98fe78974ab0c75d21b9af19276f4d5f0aa8ed32c11007bf8"
+  },
+  {
+    "id": "monster.expandedAttributes",
+    "source": "src/entities/monster/data/expanded-monsters.data.json",
+    "field": "attributes",
+    "mode": "values",
+    "count": 23,
+    "sha256": "f5e0cacbd9ce5c04a83298b6cb4f78e17b643286fb0206ea88b83735f5f96b74"
+  },
+  {
+    "id": "monster.attributesFull",
+    "source": "src/entities/monster/data/monster-attributes.data.json",
+    "field": "attributes",
+    "mode": "values",
+    "count": 141,
+    "sha256": "bbc290c82cebf4e24bbb126475e823720e70642ad62db268c2b5decb32fdeea7"
   }
 ]

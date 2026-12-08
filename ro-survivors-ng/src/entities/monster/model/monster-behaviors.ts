@@ -7,7 +7,7 @@
  * - build/soul_linker-JI7_ZzFw.js：`thief_bug_egg`（@2386721）、`mandragora`/`flora`（@2385793）、`marine_sphere`/`ink_snake`
  */
 
-import type { MonsterDef } from './monster';
+import type { MonsterDef } from './monsters.schema';
 
 /** 頭目召喚／分裂技能定義（對應 main `K(name, cd, range, Vt(minionId, count))`） */
 export interface MonsterSummonSpec {

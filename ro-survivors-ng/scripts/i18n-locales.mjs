@@ -133,6 +133,7 @@ function collectDataKeys() {
   }
   for (const domain of dataGroups) {
     const folder = path.join(root, 'src/entities', domain, 'model/data');
+    if (!fs.existsSync(folder)) continue;
     for (const name of fs.readdirSync(folder).filter((name) => name.endsWith('.ts')).sort()) {
       const file = path.join(folder, name);
       const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);

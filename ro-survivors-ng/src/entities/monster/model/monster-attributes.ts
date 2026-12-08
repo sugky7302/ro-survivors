@@ -54,24 +54,6 @@ export const MONSTER_SIZES = Object.values(MonsterSize);
 /** 由 MonsterSize 常數取得可用值。 */
 export type MonsterSize = (typeof MonsterSize)[keyof typeof MonsterSize];
 
-/** 怪物的屬性、種族、體型與來源紀錄（獨立於原作 `MonsterDef`，作為全專案唯一資料來源）。 */
-export interface MonsterAttributes {
-  readonly element: MonsterElement;
-  readonly elementLevel: ElementLevel;
-  readonly race: MonsterRace;
-  readonly size: MonsterSize;
-  /** 資料來源說明（RO 資料庫或原作自創變體推導依據）。 */
-  readonly source: string;
-  /** 是否為原作 RO Survivors 自創變體（官方 RO 資料庫無對應原怪）。 */
-  readonly custom?: boolean;
-  /**
-   * 是否存在於原作 `main-B5fPZH1M.js` `jr` 表（預設 `true`）。
-   * 原作 `jr` 未收錄者（`ink_snake`、`ink_serpent`）標記為 `false`：
-   * 非擴充模式下戰鬥屬性倍率維持 `1`、選關介面不顯示種族／屬性／體型。
-   */
-  readonly inOriginalJr?: boolean;
-}
-
 /**
  * 原作簡化屬性克制對照表（`main-B5fPZH1M.js` `@468282` `vv`）。
  * 攻擊屬性對列表中的防禦屬性造成 `1.5×` 傷害。

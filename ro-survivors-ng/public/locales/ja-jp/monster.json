@@ -156,7 +156,9 @@
     "name": "ゴブリンアーチャー"
   },
   "goblinKing": {
-    "name": "ゴブリンキング"
+    "name": "ゴブリンキング",
+    "announcementName": "Goblin King",
+    "fleeLine": "¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!"
   },
   "goblinKingT": {
     "name": "ゴブリンキング"
@@ -234,19 +236,23 @@
     "name": "コボルドアーチャー"
   },
   "koboldAxe": {
-    "name": "アックスコボルド"
+    "name": "アックスコボルド",
+    "announcementName": "Axe Kobold"
   },
   "koboldBanner": {
     "name": "コボルドの軍旗"
   },
   "koboldHammer": {
-    "name": "ハンマーコボルド"
+    "name": "ハンマーコボルド",
+    "announcementName": "Hammer Kobold"
   },
   "koboldLeader": {
-    "name": "コボルドリーダー"
+    "name": "コボルドリーダー",
+    "announcementName": "Kobold Leader"
   },
   "koboldMace": {
-    "name": "メイスコボルド"
+    "name": "メイスコボルド",
+    "announcementName": "Mace Kobold"
   },
   "koboldRunner": {
     "name": "コボルド"
@@ -375,7 +381,8 @@
     "name": "さなぎ"
   },
   "riceCakeBoy": {
-    "name": "ライスケーキボーイ"
+    "name": "ライスケーキボーイ",
+    "announcementName": "Rice Cake Boy"
   },
   "rocker": {
     "name": "ロッカー"
@@ -417,7 +424,8 @@
     "name": "スポア"
   },
   "springRabbit": {
-    "name": "スプリングラビット"
+    "name": "スプリングラビット",
+    "announcementName": "Spring Rabbit"
   },
   "stoneShooter": {
     "name": "ストーンシューター"
@@ -432,22 +440,27 @@
     "name": "ソードフィッシュ"
   },
   "t3Caster": {
-    "name": "シャーマニック・キャスター"
+    "name": "シャーマニック・キャスター",
+    "announcementName": "Shamanistic Caster"
   },
   "t3Totem": {
-    "name": "シャーマニック・トーテム"
+    "name": "シャーマニック・トーテム",
+    "announcementName": "Shamanistic Totem"
   },
   "tarou": {
     "name": "タロウ"
   },
   "tarouBite": {
-    "name": "バイティングタロウ"
+    "name": "バイティングタロウ",
+    "announcementName": "Biting Tarou"
   },
   "tarouBurrow": {
-    "name": "バロウイングタロウ"
+    "name": "バロウイングタロウ",
+    "announcementName": "Burrowing Tarou"
   },
   "tarouPlague": {
-    "name": "プレイグタロウ"
+    "name": "プレイグタロウ",
+    "announcementName": "Plague Tarou"
   },
   "thePaper": {
     "name": "ザ・ペーパー"

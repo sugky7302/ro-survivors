@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./monsters.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "monsters": {
+      "readOnly": true,
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^monster\\.[a-zA-Z0-9]+\\.name$"
+          },
+          "announcementNameKey": {
+            "type": "string",
+            "pattern": "^monster\\.[a-zA-Z0-9]+\\.announcementName$"
+          },
+          "level": {
+            "type": "number",
+            "minimum": 0
+          },
+          "hp": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0
+          },
+          "damage": {
+            "type": "number",
+            "minimum": 0
+          },
+          "exp": {
+            "type": "number",
+            "minimum": 0
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 0
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "mini",
+              "mvp"
+            ]
+          },
+          "lootRolls": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "sprite": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aura": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "tint": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "ranged": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "range": {
+                "type": "number",
+                "minimum": 0
+              },
+              "cd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "warn": {
+                "type": "number",
+                "minimum": 0
+              },
+              "windup": {
+                "type": "number",
+                "minimum": 0
+              },
+              "radius": {
+                "type": "number",
+                "minimum": 0
+              },
+              "fx": {
+                "type": "string",
+                "minLength": 1
+              },
+              "arrow": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "range",
+              "cd",
+              "warn",
+              "windup",
+              "radius",
+              "fx"
+            ],
+            "additionalProperties": false
+          },
+          "undead": {
+            "type": "boolean",
+            "const": true
+          },
+          "attackSound": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hurtSound": {
+            "type": "string",
+            "minLength": 1
+          },
+          "deathSound": {
+            "type": "string",
+            "minLength": 1
+          },
+          "flee": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "line": {
+                "type": "string",
+                "pattern": "^monster\\.[a-zA-Z0-9]+\\.fleeLine$"
+              }
+            },
+            "required": [
+              "at",
+              "line"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "level",
+          "hp",
+          "speed",
+          "damage",
+          "exp",
+          "radius",
+          "tier"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "deathSounds": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "monsters",
+    "deathSounds"
+  ],
+  "additionalProperties": false
+}

@@ -1,6 +1,7 @@
 import { getMonster } from '@entities/monster';
 import type { PetBonus } from '@entities/pet';
 
+/** 取得有對應怪物的寵物名稱 key。未知的寵物以原 ID 顯示。 */
 export function petName(id: string): string {
   return getMonster(id)?.name ?? id;
 }

@@ -373,14 +373,18 @@ for (const registry of ['Ec','QF','ZF','S1']) {
 const decorations = main.get('Uy').properties.map((entry) => ({
   boss: symbol(entry.name), offset: m.offset(entry), expression:splice(entry.initializer), ...trace(entry.initializer),
 }));
-const currentMonsterPath = 'src/entities/monster/model/data/monsters.data.ts';
-const currentMonsterSource = fs.readFileSync(currentMonsterPath,'utf8').split('\n');
-const current = {};
-for (const [i,line] of currentMonsterSource.entries()) {
-  const match = line.match(/\bid: "(\w+)", name: "([^"]+)".*?tier: "(normal|mini|mvp)"(.*)/u);
-  if (match) current[match[1]] = {name:match[2],tier:match[3],line:i+1,
-    ranged:match[4].match(/ranged:\s*(\{[^}]+\})/u)?.[1]};
-}
+const currentMonsterPath = 'src/entities/monster/data/monsters.data.json';
+const currentMonsterSource = fs.readFileSync(currentMonsterPath, 'utf8');
+const idLines = new Map(currentMonsterSource.split('\n').flatMap((line, index) => {
+  const match = line.match(/^\s*"id": "([^"]+)",/u);
+  return match ? [[match[1], index + 1]] : [];
+}));
+const current = Object.fromEntries(JSON.parse(currentMonsterSource).monsters.map((monster) => [
+  monster.id, {
+    name: monster.name, tier: monster.tier, source: path.basename(currentMonsterPath), line: idLines.get(monster.id),
+    ranged: monster.ranged && JSON.stringify(monster.ranged),
+  },
+]));
 const currentSummons = [];
 for (const [i,line] of fs.readFileSync('src/entities/monster/model/monster-behaviors.ts','utf8').split('\n').entries()) {
   const match = line.match(/\bbossId: '([^']+)', skillNameKey: '([^']+)', minionId: '([^']+)', count: (\d+), cooldownSec: (\d+), range: (\d+)/u);

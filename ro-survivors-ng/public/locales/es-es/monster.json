@@ -156,7 +156,9 @@
     "name": "Goblin Archer"
   },
   "goblinKing": {
-    "name": "Goblin King"
+    "name": "Goblin King",
+    "announcementName": "Goblin King",
+    "fleeLine": "¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!"
   },
   "goblinKingT": {
     "name": "Goblin King"
@@ -234,19 +236,23 @@
     "name": "Kobold Archer"
   },
   "koboldAxe": {
-    "name": "Axe Kobold"
+    "name": "Axe Kobold",
+    "announcementName": "Axe Kobold"
   },
   "koboldBanner": {
     "name": "Kobold Banner"
   },
   "koboldHammer": {
-    "name": "Hammer Kobold"
+    "name": "Hammer Kobold",
+    "announcementName": "Hammer Kobold"
   },
   "koboldLeader": {
-    "name": "Kobold Leader"
+    "name": "Kobold Leader",
+    "announcementName": "Kobold Leader"
   },
   "koboldMace": {
-    "name": "Mace Kobold"
+    "name": "Mace Kobold",
+    "announcementName": "Mace Kobold"
   },
   "koboldRunner": {
     "name": "Kobold"
@@ -375,7 +381,8 @@
     "name": "Pupa"
   },
   "riceCakeBoy": {
-    "name": "Rice Cake Boy"
+    "name": "Rice Cake Boy",
+    "announcementName": "Rice Cake Boy"
   },
   "rocker": {
     "name": "Rocker"
@@ -417,7 +424,8 @@
     "name": "Spore"
   },
   "springRabbit": {
-    "name": "Spring Rabbit"
+    "name": "Spring Rabbit",
+    "announcementName": "Spring Rabbit"
   },
   "stoneShooter": {
     "name": "Stone Shooter"
@@ -432,22 +440,27 @@
     "name": "Sword Fish"
   },
   "t3Caster": {
-    "name": "Shamanistic Caster"
+    "name": "Shamanistic Caster",
+    "announcementName": "Shamanistic Caster"
   },
   "t3Totem": {
-    "name": "Shamanistic Totem"
+    "name": "Shamanistic Totem",
+    "announcementName": "Shamanistic Totem"
   },
   "tarou": {
     "name": "Tarou"
   },
   "tarouBite": {
-    "name": "Biting Tarou"
+    "name": "Biting Tarou",
+    "announcementName": "Biting Tarou"
   },
   "tarouBurrow": {
-    "name": "Burrowing Tarou"
+    "name": "Burrowing Tarou",
+    "announcementName": "Burrowing Tarou"
   },
   "tarouPlague": {
-    "name": "Plague Tarou"
+    "name": "Plague Tarou",
+    "announcementName": "Plague Tarou"
   },
   "thePaper": {
     "name": "The Paper"

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./monster-attributes.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attributes": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "water",
+              "earth",
+              "fire",
+              "wind",
+              "poison",
+              "holy",
+              "shadow",
+              "ghost",
+              "undead"
+            ]
+          },
+          "elementLevel": {
+            "type": "number",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "race": {
+            "type": "string",
+            "enum": [
+              "formless",
+              "undead",
+              "brute",
+              "plant",
+              "insect",
+              "fish",
+              "demon",
+              "demihuman",
+              "angel",
+              "dragon"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "custom": {
+            "type": "boolean"
+          },
+          "inOriginalJr": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "element",
+          "elementLevel",
+          "race",
+          "size",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "attributes"
+  ],
+  "additionalProperties": false
+}

@@ -23,7 +23,7 @@ import type { CosmeticCollection, CosmeticDefinition, CosmeticSlot } from '@enti
 import { getEquipmentById } from '@entities/item';
 import { getMonster } from '@entities/monster';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { localeKeySegment, TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { CharacterPaperdollComponent } from './character-paperdoll.component';
 
@@ -124,7 +124,8 @@ export class CosmeticWardrobeComponent {
 
   /** 讀取外觀掉落來源的怪物名稱。 */
   private monsterName(id: string): string {
-    return getMonster(id) ? this.translate.transform(`monster.${localeKeySegment(id)}.name`) : id;
+    const monster = getMonster(id);
+    return monster ? this.translate.transform(monster.name) : id;
   }
 
   /** 顯示外觀的解鎖條件、擊殺進度或掉落來源。 */

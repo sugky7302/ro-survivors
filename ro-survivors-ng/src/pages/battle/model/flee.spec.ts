@@ -1,11 +1,19 @@
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
+import { ChatLog } from '@entities/chat-log';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { TranslateService } from '@shared/lib/i18n';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 
+import { recordBattleChat } from './battle-chat-log';
 import { createBattleSimulator } from './battle-simulator';
 
+useLocaleFixtures();
+
+/** 建立可重現哥布林王逃跑事件的戰鬥。 */
 function initSim() {
   const sim = createBattleSimulator();
   const character = createCharacter(
@@ -21,6 +29,7 @@ function initSim() {
   return sim;
 }
 
+/** 將哥布林王放在低於逃跑門檻的血量。 */
 function spawnFleeingKing(sim: ReturnType<typeof createBattleSimulator>): void {
   sim.spawnTestMonster({ defId: 'goblin_king', x: 1500, y: 1500, tier: 'mvp' });
   // spawnTestMonster 會把 maxHp 設成 hp；測試直接改內部怪物的 hp（maxHp 保持定義值 2475000）。
@@ -30,18 +39,30 @@ function spawnFleeingKing(sim: ReturnType<typeof createBattleSimulator>): void {
 }
 
 describe('goblin_king 低血逃跑的公告與音效（原作 Co.killEnemy）', () => {
-  it('公告包含怪物名稱與書名號格式（key 為 {name}: «{line}»，名稱與台詞各自為翻譯鍵）', () => {
+  it('哥布林王逃跑以語言 key 發佈，聊天沿用名稱與台詞原稿', async () => {
     const sim = initSim();
     spawnFleeingKing(sim);
     sim.step(50, { moveX: 0, moveY: 0 });
-    const announce = sim.drainEvents().find((e) => e.type === 'announce');
+    const events = sim.drainEvents();
+    const announce = events.find((e) => e.type === 'announce');
     expect(announce).toBeDefined();
     expect(announce).toMatchObject({
       key: 'battle.ui.nameLine',
       args: {
-        name: 'Goblin King',
-        line: '¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!',
+        name: 'monster.goblinKing.announcementName',
+        line: 'monster.goblinKing.fleeLine',
       },
+    });
+
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.preloadDomains(['battle', 'monster']);
+    await i18n.setLocale('zh-TW');
+    const chat = TestBed.inject(ChatLog);
+    recordBattleChat(chat, events, i18n);
+    const message = chat.linesForTab().find(({ key }) => key === 'battle.ui.nameLine');
+    expect(message?.args).toEqual({
+      name: 'Goblin King',
+      line: '¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!',
     });
   });
 

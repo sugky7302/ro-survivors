@@ -6,9 +6,9 @@ export type TranslationArgs = Readonly<Record<string, string | number>>;
 export type TranslationCatalog = Readonly<Record<string, string>>;
 export type Translator = (key: string, args?: TranslationArgs) => string;
 
-/** 保留怪物名稱的語境，區分同名技能。 */
+/** 接收怪物目錄的語言 key 或既有快照的名稱，並保留怪物語境。 */
 export function monsterNameKey(name: string): string {
-  return `monster\u0004${name}`;
+  return name.startsWith('monster.') ? name : `monster\u0004${name}`;
 }
 
 interface CatalogData {

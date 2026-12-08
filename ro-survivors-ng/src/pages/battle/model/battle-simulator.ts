@@ -4026,7 +4026,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     // 原作 killEnemy 的逃走台詞也用於未經低血檢查的一擊擊殺。
     if (monster.def.flee) {
       this.events.push({ type: 'announce', key: 'battle.ui.nameLine', args: {
-        name: monster.def.name, line: monster.def.flee.line,
+        name: monster.def.announcementNameKey ?? monster.def.name, line: monster.def.flee.line,
       } });
       this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 34, fx: 'fx_smoke', durationMs: 500 });
     }
@@ -4085,7 +4085,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.events.push({
           type: 'announce',
           key: 'battle.ui.nameIsEnraged',
-          args: { name: sibling.def.name },
+          args: { name: sibling.def.announcementNameKey ?? sibling.def.name },
         });
       }
     }
