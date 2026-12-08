@@ -711,6 +711,7 @@ export type BattleEvent =
       readonly fx: string;
       readonly strKey?: string;
       readonly sprite?: string;
+      readonly spriteOptions?: { readonly scale: number; readonly playbackRate: number };
       readonly angle?: number;
       readonly durationMs?: number;
       readonly targetX?: number;

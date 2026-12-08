@@ -53,6 +53,10 @@ export const JOB_SKILL_POWER_SCALE: Readonly<Record<string, number>> = {
 /** 不受 fU 縮減的技能清單，來源：soul_linker `gU=["sword_dance"]` */
 export const SKILL_POWER_EXEMPT_IDS: readonly string[] = ['sword_dance'];
 
+// 原作 0a645e6。只限四個跆拳踢技，拳聖踢技仍走原來的技能威力。
+export const TAEKWON_KICK_IDS: ReadonlySet<string> = new Set(['tornado_kick', 'heel_drop', 'roundhouse', 'counter_kick']);
+export const TAEKWON_KICK_DAMAGE_MULTIPLIER = 2.5;
+
 /** DEF 轉減傷公式分母，來源：soul_linker `vU=80`, `xJ(t)=t/(t+80)` */
 export const DEF_REDUCTION_DIVISOR = 80;
 

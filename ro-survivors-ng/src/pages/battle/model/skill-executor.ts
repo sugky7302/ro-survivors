@@ -19,6 +19,8 @@ import {
   DIMINISH_SKILL_MODS,
   DOUBLE_CAST_ECHO_DELAY_SEC,
   RARITY_UPGRADE_MULTS,
+  TAEKWON_KICK_DAMAGE_MULTIPLIER,
+  TAEKWON_KICK_IDS,
   UPGRADE_ASPECT_SPECS,
   castTimeSeconds,
   createEmptySkillMod,
@@ -163,7 +165,8 @@ export function computeEffectiveSkillMod(
   const upCd = easyMode ? up.cd : diminishCurve(up.cd, DIMINISH_SKILL_MODS.cd);
 
   const power = computeSkillPower(spec, derived);
-  const dmgFactor = (1 + gearMod.dmg + upDmg) * power * spec.dmgScale;
+  const kickMultiplier = TAEKWON_KICK_IDS.has(slot.id) ? TAEKWON_KICK_DAMAGE_MULTIPLIER : 1;
+  const dmgFactor = (1 + gearMod.dmg + upDmg) * power * spec.dmgScale * kickMultiplier;
   const cdBonus = gearMod.cd + upCd;
 
   const areaRunTotal = stats.areaRun + up.area;

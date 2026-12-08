@@ -46,6 +46,7 @@ import { createRodProjectileTexture } from './rod-projectile';
 import { BattleCosmeticPhysics, cosmeticDeaths, nearbyDropSource, type CosmeticDeath } from './battle-cosmetic-physics';
 import { CastleEliteFightView } from './castle-elite-fight-view';
 import { KoboldDuelVisual } from './kobold-duel-visual';
+import { PYRAMID_BOSS_IMPACT_SPRITE } from '../model/boss-attacks/pyramid-attacks';
 import { MageSkillVisuals } from './mage-skill-visuals';
 import { MapTorchVisuals } from './map-torch-visuals';
 import { MoonBellVisual } from './moon-bell-visual';
@@ -436,7 +437,7 @@ export class BattleScene {
   private readonly koboldDuels = new Map<number, KoboldDuelVisual>();
   private readonly moonBells = new Map<number, MoonBellVisual>();
   private readonly bossFlights = new Map<EffectMesh, { event: BossFlightEvent; ageMs: number }>();
-  private readonly rangedSprites = new Map<SpriteBillboard, { asset: SpriteAsset; ageMs: number }>();
+  private readonly rangedSprites = new Map<SpriteBillboard, { asset: SpriteAsset; ageMs: number; playbackRate: number }>();
   private readonly vendingViews = new Map<number, {
     billboard: SpriteBillboard;
     ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
@@ -1020,9 +1021,11 @@ export class BattleScene {
     }
   }
 
+  /** 預先載入當前怪物與關卡專用精靈，避免首次繪製等待網路。 */
   async prepareMonsters(state: BattleState): Promise<void> {
     const monsters = state.storyActor ? [...state.monsters, state.storyActor] : state.monsters;
     const sprites = new Set(monsters.map((monster) => monster.sprite));
+    if (state.wave.stageId === 'pyramid') sprites.add(PYRAMID_BOSS_IMPACT_SPRITE);
     await Promise.allSettled([...sprites].map((sprite) => this.ensureMonsterAsset(sprite)));
   }
 
@@ -1764,7 +1767,7 @@ export class BattleScene {
         }
         this.mageVisuals.add(event, state.player);
         if (event.sprite) {
-          void this.spawnRangedSprite(event.sprite, event.x, event.y).catch(() => undefined);
+          void this.spawnRangedSprite(event.sprite, event.x, event.y, event.spriteOptions).catch(() => undefined);
         } else if (event.strKey) {
           this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
         }
@@ -1800,25 +1803,29 @@ export class BattleScene {
     }
   }
 
-  private async spawnRangedSprite(spriteId: string, x: number, y: number): Promise<void> {
+  /** 在地形上播放單次精靈動畫。既有投射物沿用原大小與播放速度。 */
+  private async spawnRangedSprite(
+    spriteId: string, x: number, y: number, options: Extract<BattleEvent, { type: 'fx' }>['spriteOptions'],
+  ): Promise<void> {
     const asset = await this.ensureMonsterAsset(spriteId);
     if (!asset || this.disposed) return;
     const billboard = new SpriteBillboard(document.createElement('canvas'));
     const floor = this.terrain?.heightAt(x, y) ?? 0;
     billboard.object3d.position.set(x, floor + 2, y + 2);
-    billboard.object3d.scale.setScalar(1.15);
+    billboard.object3d.scale.setScalar(options?.scale ?? 1.15);
     billboard.object3d.visible = false;
     billboard.setTexture(asset.image);
     this.fxLayer.add(billboard.object3d);
-    this.rangedSprites.set(billboard, { asset, ageMs: 0 });
+    this.rangedSprites.set(billboard, { asset, ageMs: 0, playbackRate: options?.playbackRate ?? 2.2 });
   }
 
+  /** 推進單次精靈動畫並回收播放完畢的材質。 */
   private updateRangedSprites(dtMs: number): void {
     for (const [billboard, effect] of this.rangedSprites) {
-      const { asset, ageMs } = effect;
+      const { asset, ageMs, playbackRate } = effect;
       const action = asset.data.actions['a0'];
       const frames = action?.dirs[0];
-      const tick = Math.floor(ageMs * 2.2 / Math.max(1, action?.delay ?? 100));
+      const tick = Math.floor(ageMs * playbackRate / Math.max(1, action?.delay ?? 100));
       const entry = frames?.[tick];
       const frame = entry === undefined ? undefined : asset.data.frames[Array.isArray(entry) ? entry[0]! : entry];
       if (!frame) {

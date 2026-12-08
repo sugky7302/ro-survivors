@@ -480,7 +480,12 @@ export class BossAttackController {
     const rng = createMulberry32(Math.floor(this.rng() * 0x80000000));
     let at = host.nowMs;
     // 延遲動作需要這一幀的玩家座標。位置、存活狀態與輸出由 host 查詢。
+    /** 將命中特效轉成繪製事件，素材載入由畫面層處理。 */
     const effect = (point: Point, radius: number, impact: Impact) => {
+      if (impact.sprite) {
+        const { id, ...spriteOptions } = impact.sprite;
+        host.emit({ type: 'fx', ...point, radius, fx: id, sprite: id, spriteOptions });
+      }
       if (impact.fx) {
         host.emit({ type: 'fx', ...point, radius, fx: impact.fx, strKey: impact.fx, durationMs: 400 });
       }

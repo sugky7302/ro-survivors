@@ -27,6 +27,7 @@ import {
 } from './snake-lord';
 import { floodingLake, jadeFan, lakeReflection, lakeVortex, lotusFlower, paperCranes } from './white-lady';
 
+import { shadowWings, tombEcho, tombRings } from './pyramid-attacks';
 import { shamanCluster, shamanGrid, shamanStorm } from './shaman-attacks';
 import {
   coldBoltBarrage, frostDiverBurst, frostNova, galeCharge, glacialLeap, stormGust, windCutter,
@@ -849,6 +850,9 @@ const koboldCombo = {
   sharedCooldown: { id: 'kobold-combo', durationMs: 16_000 },
 };
 const tier3Attacks = new Map<string, BossAttack>([
+  ['ghostring', { ...attack('Ecos del sepulcro', 15, 650, tombEcho), fieldStageId: 'pyramid' }],
+  ['deviling', { ...attack('Alas de sombra', 15, 650, shadowWings), fieldStageId: 'pyramid' }],
+  ['osiris', { ...attack('Anillos de la tumba', 16, 460, tombRings), fieldStageId: 'pyramid' }],
   ['gef_argiope', attack('Lluvia de arañitas', 15, 650, t3ArgiopeRain)],
   ['kobold_axe', koboldCombo], ['kobold_mace', koboldCombo], ['kobold_hammer', koboldCombo],
   ['kobold_leader', attack('Tajo del caudillo', 14, 700, t3LeaderSlash)],

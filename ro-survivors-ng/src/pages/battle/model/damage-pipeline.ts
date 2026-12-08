@@ -26,6 +26,7 @@ import {
   LOW_HP_THRESHOLD,
   MAX_TOTAL_COMBAT_REDUCTION,
   SKILL_POWER_EXEMPT_IDS,
+  TAEKWON_KICK_IDS,
   defToDr,
   elementalMultiplier,
 } from './battle-constants';
@@ -305,7 +306,8 @@ export function computeSkillPower(
             : derived.skillRanged
           : 1;
 
-  return raw * skillScale;
+  const power = raw * skillScale;
+  return TAEKWON_KICK_IDS.has(spec.id) ? Math.max(power, derived.powerMagic * derived.skillMagic) : power;
 }
 
 /** 玩家是否處於低血量狀態（對齊 `Co.lowHp`） */

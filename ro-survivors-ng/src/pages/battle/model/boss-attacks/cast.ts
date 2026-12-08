@@ -8,8 +8,10 @@ export interface Point {
   readonly y: number;
 }
 
+/** 在指定位置播放既有畫面或音效素材。 */
 export interface Impact {
   readonly fx?: string;
+  readonly sprite?: { readonly id: string; readonly scale: number; readonly playbackRate: number };
   readonly sound?: string;
   readonly volume?: number;
   readonly limit?: number;

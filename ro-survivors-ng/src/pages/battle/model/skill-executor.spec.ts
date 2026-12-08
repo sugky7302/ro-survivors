@@ -499,3 +499,81 @@ it('雷爆術只在中心發出一次特效，保留七段傷害判定', () => {
   expect(emitFx).toHaveBeenCalledExactlyOnceWith(1060, 1000, expect.any(Number), 'fx_thunderstorm', 1000);
   expect(emitSfx).toHaveBeenCalledExactlyOnceWith('magician_thunderstorm', 0.45);
 });
+
+describe('上游 0a645e6 技能傷害平衡', () => {
+  /** 記錄一般施放及回擊交給傷害系統的數值，也實際執行已排程的命中。 */
+  function recordRawDamage(id: string, physicalPower = 1, magicPower = 1): number[] {
+    const { host, flushScheduled } = createMockHost();
+    const amounts: number[] = [];
+    const target = host.findNearestEnemy(100)!;
+    const slot = createRuntimeSkillSlot(id, false);
+    const damageHost: SkillExecutionHost = {
+      ...host,
+      derived: {
+        ...host.derived, powerMelee: physicalPower, powerRanged: physicalPower, powerMagic: magicPower,
+        powerHybrid: 1, hybridDmg: 0, skillMelee: 1, skillRanged: 1, skillMagic: 1, skillHybrid: 1,
+      },
+      findEnemyById: () => target,
+      dealDirectDamage: ({ rawDamage }) => { amounts.push(rawDamage); },
+      spawnProjectile: ({ rawDamage }) => { amounts.push(rawDamage); },
+      spawnZone: ({ rawDamagePerTick }) => { amounts.push(rawDamagePerTick); },
+    };
+    if (id === 'counter_kick') {
+      slot.cooldownMs = 0;
+      counterPlayerHit(slot, target, damageHost);
+    } else {
+      expect(executeActiveSkill(slot, damageHost)).toBe(true);
+      for (let i = 0; i < 10; i++) flushScheduled();
+    }
+    return amounts.filter((amount) => amount > 0);
+  }
+
+  it.each([
+    ['tornado_kick', 24 * 1.5],
+    ['heel_drop', 30 * 1.5],
+    ['roundhouse', 22 * 1.5],
+    ['counter_kick', 35 * 1.291 * 1.5],
+  ] as const)('%s 以物理與魔法威力的較大值計算，傷害再乘 2.5', (id, base) => {
+    expect(recordRawDamage(id, 2, 3)[0]).toBeCloseTo(base * 3 * 2.5);
+    expect(recordRawDamage(id, 4, 1)[0]).toBeCloseTo(base * 4 * 2.5);
+  });
+
+  it.each([
+    'brandish_spear', 'charge_attack', 'pierce', 'spear_boomerang',
+    'auto_counter', 'bowling_bash', 'shield_charge', 'holy_cross',
+    'grand_cross', 'shield_boomerang', 'meteor_storm', 'fire_pillar',
+    'frost_nova', 'storm_gust', 'jupitel_thunder', 'lord_of_vermilion',
+    'volcano', 'earth_spike', 'heavens_drive', 'abracadabra',
+    'blitz_beat', 'claymore_trap', 'beast_strafing', 'phantasmic_arrow',
+    'arrow_vulcan', 'dissonance', 'benedictio', 'magnus_exorcismus',
+    'finger_offensive', 'chain_combo', 'combo_finish', 'asura_strike',
+    'sonic_blow', 'grimtooth', 'venom_dust', 'venom_knife',
+    'back_stab', 'raid', 'intimidate', 'steal_coin',
+    'graffiti', 'axe_tornado', 'axe_boomerang', 'rush_quake',
+    'greed', 'ore_discovery', 'acid_terror', 'demonstration',
+    'summon_flora', 'warmth_sun', 'solar_burst', 'full_moon_kick',
+    'new_moon_kick', 'falling_star', 'esma', 'estin',
+    'estun',
+  ])('%s 在正式施放路徑將傷害倍率從 1 提升到 1.3', (id) => {
+    const spec = ACTIVE_SKILL_SPECS[id]!;
+    const currentDamage = recordRawDamage(id);
+    expect(currentDamage.length).toBeGreaterThan(0);
+    expect(spec.dmgScale).toBe(1.3);
+
+    // 暫時還原舊倍率，保留該招既有的施放、連擊及延遲結算規則。
+    Object.assign(spec, { dmgScale: 1 });
+    try {
+      const previousDamage = recordRawDamage(id);
+      expect(currentDamage).toHaveLength(previousDamage.length);
+      for (const [index, amount] of previousDamage.entries()) {
+        expect(currentDamage[index]).toBeCloseTo(amount * 1.3);
+      }
+    } finally {
+      Object.assign(spec, { dmgScale: 1.3 });
+    }
+  });
+
+  it.each(['sanctuary', 'deluge'])('%s 的治療區維持原倍率', (id) => {
+    expect(ACTIVE_SKILL_SPECS[id]?.dmgScale).toBe(1);
+  });
+});
