@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./snapshot-stages.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stages": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "prontera",
+              "sewer",
+              "sunken",
+              "sunken_story",
+              "byalan",
+              "payon",
+              "payon_cave",
+              "louyang",
+              "geffen",
+              "goblin_camp",
+              "goblin_throne",
+              "prt_castle",
+              "mvp_arena",
+              "pyramid",
+              "maze",
+              "orc_village",
+              "toy_factory"
+            ]
+          },
+          "story": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "stages"
+  ],
+  "additionalProperties": false
+}

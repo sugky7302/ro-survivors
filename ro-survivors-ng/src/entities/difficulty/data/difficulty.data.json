@@ -1,0 +1,97 @@
+{
+  "$schema": "./difficulty.schema.json",
+  "$source": "ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js 的 Fi、An、$N、Br、wN、Oi、hh、_2、SN、$c、MN。",
+  "sliders": [
+    {
+      "key": "count",
+      "name": "settings.difficulty.slider.count",
+      "min": 1,
+      "max": 3,
+      "soloMax": 3.5
+    },
+    {
+      "key": "damage",
+      "name": "settings.difficulty.slider.damage",
+      "min": 1,
+      "max": 1.5,
+      "soloMax": 1.75
+    },
+    {
+      "key": "hp",
+      "name": "settings.difficulty.slider.hp",
+      "min": 1,
+      "max": 2,
+      "soloMax": 2.5
+    },
+    {
+      "key": "speed",
+      "name": "settings.difficulty.slider.speed",
+      "min": 1,
+      "max": 1.5,
+      "soloMax": 1.75
+    },
+    {
+      "key": "events",
+      "name": "settings.difficulty.slider.events",
+      "min": 1,
+      "max": 2,
+      "soloMax": 2.5
+    }
+  ],
+  "modifiers": [
+    {
+      "key": "bossUp",
+      "bit": 1,
+      "name": "settings.difficulty.modifier.bossUp.name",
+      "desc": "settings.difficulty.modifier.bossUp.description"
+    },
+    {
+      "key": "revenge",
+      "bit": 2,
+      "name": "settings.difficulty.modifier.revenge.name",
+      "desc": "settings.difficulty.modifier.revenge.description"
+    },
+    {
+      "key": "totem",
+      "bit": 4,
+      "name": "settings.difficulty.modifier.totem.name",
+      "desc": "settings.difficulty.modifier.totem.description"
+    },
+    {
+      "key": "caster",
+      "bit": 8,
+      "name": "settings.difficulty.modifier.caster.name",
+      "desc": "settings.difficulty.modifier.caster.description"
+    }
+  ],
+  "settings": {
+    "defaults": {
+      "count": 1,
+      "damage": 1,
+      "hp": 1,
+      "speed": 1,
+      "events": 1
+    },
+    "easyPreset": {
+      "count": 2.5,
+      "damage": 1,
+      "hp": 1,
+      "speed": 1,
+      "events": 2
+    },
+    "paceOptions": [
+      1,
+      2,
+      3
+    ],
+    "pickRange": {
+      "min": 1,
+      "max": 2
+    },
+    "maxSoloRewardMult": 2.5,
+    "tier3StepBonus": 0.2,
+    "tier3MinStageTier": 3,
+    "easyRewardFactor": 0.5,
+    "bankCap": 100000
+  }
+}

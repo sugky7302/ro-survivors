@@ -53,7 +53,8 @@
       "name": "Daño crítico"
     },
     "boss": {
-      "name": "Daño a jefes y élites"
+      "name": "Daño a jefes y élites",
+      "replayName": "Daño a jefes y élites"
     },
     "dot": {
       "name": "Daño en el tiempo"
@@ -62,7 +63,8 @@
       "name": "Celeridad"
     },
     "cast": {
-      "name": "Rapidez de casteo"
+      "name": "Rapidez de casteo",
+      "replayName": "Rapidez de casteo"
     },
     "double": {
       "name": "Doble casteo"
@@ -71,25 +73,31 @@
       "name": "Área"
     },
     "reach": {
-      "name": "Alcance cuerpo a cuerpo"
+      "name": "Alcance cuerpo a cuerpo",
+      "replayName": "Alcance cuerpo a cuerpo"
     },
     "targets": {
-      "name": "Objetivos"
+      "name": "Objetivos",
+      "replayName": "Objetivos"
     },
     "proj": {
       "name": "Proyectiles"
     },
     "repeat": {
-      "name": "Pulsos"
+      "name": "Pulsos",
+      "replayName": "Pulsos"
     },
     "pierce": {
-      "name": "Penetración"
+      "name": "Penetración",
+      "replayName": "Penetración"
     },
     "hp": {
-      "name": "Vida máxima"
+      "name": "Vida máxima",
+      "replayName": "Vida máxima"
     },
     "guard": {
-      "name": "Aguante"
+      "name": "Aguante",
+      "replayName": "Aguante"
     },
     "flee": {
       "name": "Esquiva"
@@ -98,7 +106,8 @@
       "name": "Regeneración"
     },
     "lifesteal": {
-      "name": "Robo de vida"
+      "name": "Robo de vida",
+      "replayName": "Robo de vida"
     },
     "speed": {
       "name": "Velocidad"

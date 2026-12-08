@@ -98,5 +98,32 @@
     "zhTw": "繁體中文",
     "ptBr": "Português (BR)",
     "ja": "日本語"
+  },
+  "difficulty": {
+    "slider": {
+      "count": "Número de inimigos",
+      "damage": "Dano dos inimigos",
+      "hp": "HP dos inimigos",
+      "speed": "Velocidade dos inimigos",
+      "events": "Número de eventos"
+    },
+    "modifier": {
+      "bossUp": {
+        "name": "Chefes mais fortes",
+        "description": "Os chefes têm mais vida e dano, usam suas skills com mais frequência e ganham um ataque novo."
+      },
+      "revenge": {
+        "name": "Vingança",
+        "description": "Ao morrer, um monstro pode curar e fortalecer os que estão ao redor."
+      },
+      "totem": {
+        "name": "Totem Xamânico",
+        "description": "Um totem em algum ponto do mapa fortalece todos os monstros a cada 10 s."
+      },
+      "caster": {
+        "name": "Conjurador Xamânico",
+        "description": "Um xamã em algum ponto do mapa lança skills em você sem parar."
+      }
+    }
   }
 }

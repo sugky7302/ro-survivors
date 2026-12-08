@@ -1,0 +1,94 @@
+import { z } from 'zod';
+import { JobId } from '@entities/job/@x/stage';
+import { BgmId } from '@shared/lib/audio';
+
+const ids = z.array(z.string().min(1)).readonly();
+const stageKey = z.string().regex(/^stage(?:\.[a-zA-Z0-9]+)+$/);
+const stageTier = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+const wave = z.strictObject({
+  from: z.number().nonnegative(),
+  to: z.number().nonnegative(),
+  pool: ids,
+  perSecond: z.number().nonnegative(),
+  maxAlive: z.number().int().nonnegative(),
+}).refine(({ from, to }) => from < to, '波次結束時間必須晚於開始時間。').readonly();
+const boss = z.strictObject({
+  id: z.string().min(1),
+  t: z.number().nonnegative().optional(),
+  stats: z.strictObject({
+    level: z.number().positive(),
+    hp: z.number().positive(),
+    damage: z.number().nonnegative(),
+    exp: z.number().nonnegative(),
+    speed: z.number().nonnegative().optional(),
+    lootRolls: z.number().int().nonnegative().optional(),
+  }).readonly().optional(),
+}).readonly();
+const secret = z.strictObject({ job: z.enum(JobId) }).readonly();
+const common = z.strictObject({
+  id: z.string().min(1),
+  name: stageKey,
+  map: z.string().min(1).optional(),
+  runLength: z.number().positive().optional(),
+  jobCap: z.number().int().nonnegative().optional(),
+  charExp: z.number().nonnegative().optional(),
+  gemExp: z.number().nonnegative().optional(),
+  reward: z.number().nonnegative().optional(),
+  storyOnly: z.boolean().optional(),
+  season: z.boolean().optional(),
+  monsters: ids,
+  minis: z.array(boss).readonly(),
+});
+
+/** 驗證一般與擴充關卡的解鎖、遭遇、地圖與波次欄位。 */
+export const stageDefinitionSchema = common.extend({
+  place: stageKey,
+  levels: z.string().min(1),
+  tier: stageTier,
+  gsMin: z.number().nonnegative(),
+  jobLvMin: z.number().int().nonnegative().optional(),
+  story: z.string().min(1).optional(),
+  secret: secret.optional(),
+  expanded: z.literal(true).optional(),
+  prerequisiteStageId: z.string().min(1).optional(),
+  description: stageKey.optional(),
+  bgm: z.enum(BgmId).optional(),
+  spawnCell: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]).readonly().optional(),
+  mvpTime: z.number().nonnegative().optional(),
+  mobLevel: z.number().positive().optional(),
+  jobExp: z.number().nonnegative().optional(),
+  mvp: boss,
+  waves: z.array(wave).readonly().optional(),
+}).readonly();
+const specialStage = common.extend({
+  mvp: boss.nullable(),
+  waves: z.array(wave).readonly(),
+}).readonly();
+
+/** 一般與擴充關卡的定義。顯示文字由語系檔解析。 */
+export type StageDefinition = z.infer<typeof stageDefinitionSchema>;
+
+/** 劇情和特殊模式的場次設定。這些模式可沒有 MVP。 */
+export type SpecialStageDefinition = z.infer<typeof specialStage>;
+
+/** 關卡分類階級，供解鎖規則與難度設定使用。 */
+export type StageTier = z.infer<typeof stageTier>;
+
+/** 依時間區段指定怪物池及出怪限制。 */
+export type StageWaveDefinition = z.infer<typeof wave>;
+
+/** 指定頭目登場時間，並提供關卡專屬數值覆寫。 */
+export type StageBossSpawn = z.infer<typeof boss>;
+
+/** 指定可由關卡解鎖的隱藏職業。 */
+export type StageSecretUnlock = z.infer<typeof secret>;
+
+/** 驗證原生關卡、特殊關卡與掉落來源對照。 */
+export default z.strictObject({
+  $schema: z.literal('./stages.schema.json'),
+  $source: z.string().min(1),
+  stages: z.array(stageDefinitionSchema).min(1).readonly(),
+  specials: z.record(z.string().min(1), specialStage).readonly(),
+  mvpSubstitutes: z.record(z.string().min(1), ids).readonly(),
+  pyramidGearSources: z.record(z.string().min(1), z.string().min(1)).readonly(),
+});

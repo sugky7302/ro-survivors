@@ -98,5 +98,32 @@
     "zhTw": "繁體中文",
     "ptBr": "Português (BR)",
     "ja": "日本語"
+  },
+  "difficulty": {
+    "slider": {
+      "count": "敵の数",
+      "damage": "敵のダメージ",
+      "hp": "敵のHP",
+      "speed": "敵の速度",
+      "events": "イベントの数"
+    },
+    "modifier": {
+      "bossUp": {
+        "name": "強化ボス",
+        "description": "ボスのHPと攻撃力が上がり、スキルを頻繁に使い、新しい攻撃を持つ。"
+      },
+      "revenge": {
+        "name": "復讐",
+        "description": "モンスターが倒れると、周りのモンスターを回復・強化することがある。"
+      },
+      "totem": {
+        "name": "シャーマニック・トーテム",
+        "description": "マップのどこかにあるトーテムが10秒ごとに全モンスターを強化する。"
+      },
+      "caster": {
+        "name": "シャーマニック・キャスター",
+        "description": "マップのどこかにいるシャーマンが絶えずスキルを放ってくる。"
+      }
+    }
   }
 }

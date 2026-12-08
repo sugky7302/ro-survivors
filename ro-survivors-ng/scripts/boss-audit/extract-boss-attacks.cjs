@@ -398,18 +398,13 @@ const extra = Object.fromEntries(['YF','zF','tF','summonRare','endlessBoss','pA'
   if (!definition) throw new Error('Missing supplemental routine ' + name);
   return [name,{offset:m.offset(definition),...trace(definition)}];
 }));
-const towerReach = JSON.parse(fs.readFileSync('src/entities/tower/model/data/tower-catalog.data.ts','utf8')
-  .split('export const TOWER_SOURCE_DATA = ')[1].split(/\s+as const/)[0]);
-const currentStageFile = ts.createSourceFile('stages.ts',fs.readFileSync('src/entities/stage/model/data/stages.data.ts','utf8'),ts.ScriptTarget.Latest,true);
-const currentStageData = variables(currentStageFile);
-const stageIds = (obj) => [...(prop(obj,'minis')?.elements ?? []), prop(obj,'mvp')]
-  .filter(isObj).map((entry) => symbol(prop(entry,'id')));
-const currentStages = Object.fromEntries(currentStageData.get('STAGES').elements.map((stage) => [
-  symbol(prop(stage,'id')), stageIds(stage),
+const towerReach = JSON.parse(fs.readFileSync('src/entities/tower/data/tower-catalog.data.json', 'utf8')).catalog;
+const currentStageData = JSON.parse(fs.readFileSync('src/entities/stage/data/stages.data.json', 'utf8'));
+const currentStages = Object.fromEntries([
+  ...currentStageData.stages, ...Object.values(currentStageData.specials),
+].map((stage) => [
+  stage.id, [...stage.minis.map(({ id }) => id), ...(stage.mvp ? [stage.mvp.id] : [])],
 ]));
-for (const stage of currentStageData.get('SPECIAL_STAGES').properties) {
-  currentStages[symbol(stage.name)] = stageIds(stage.initializer);
-}
 const arena = [...new Set(Object.values(stages).flatMap(stage => [...stage.bosses.map(b => b.id),stage.rare?.id]))]
   .filter(id => id && id !== 'goblin_king_t' && monsters[id]?.boss);
 const towerDepths = main.get('Tl').elements.map((node)=>({offset:m.offset(node), ...Object.fromEntries(node.properties.map(p=>[symbol(p.name),Number(symbol(p.initializer))]))}));

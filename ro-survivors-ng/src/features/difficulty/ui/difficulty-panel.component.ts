@@ -8,6 +8,7 @@ import {
   Component,
   computed,
   input,
+  inject,
   model,
 } from '@angular/core';
 import {
@@ -29,30 +30,8 @@ import {
   type DifficultySliderKey,
   type Tier3ModifierKey,
 } from '@entities/difficulty';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
-
-const SLIDER_LABELS_ES: Readonly<Record<DifficultySliderKey, string>> = {
-  count: 'Número de enemigos',
-  damage: 'Daño de los enemigos',
-  hp: 'Vida de los enemigos',
-  speed: 'Velocidad de los enemigos',
-  events: 'Número de eventos',
-};
-
-const T3_NAME_ES: Readonly<Record<Tier3ModifierKey, string>> = {
-  bossUp: 'Jefes más fuertes',
-  revenge: 'Venganza',
-  totem: 'Shamanistic Totem',
-  caster: 'Shamanistic Caster',
-};
-
-const T3_DESC_ES: Readonly<Record<Tier3ModifierKey, string>> = {
-  bossUp: 'Los jefes tienen más vida y daño, lanzan sus skills más seguido y tienen un ataque nuevo.',
-  revenge: 'Al morir, un monstruo puede curar y dar fuerza a los de su alrededor.',
-  totem: 'Un tótem en algún punto del mapa da fuerza a todos los monstruos cada 10 s.',
-  caster: 'Un chamán en algún punto del mapa te lanza skills sin parar.',
-};
 
 @Component({
   selector: 'ro-difficulty-panel',
@@ -84,7 +63,7 @@ const T3_DESC_ES: Readonly<Record<Tier3ModifierKey, string>> = {
       <div class="sliders-list">
         @for (slider of sliders; track slider.key) {
           <label class="slider-row" [attr.data-slider]="slider.key">
-            <span class="slider-name">{{ sliderLabelKey(slider.key) | translate }}</span>
+            <span class="slider-name">{{ slider.name | translate }}</span>
             <input
               type="range"
               [min]="slider.min"
@@ -172,8 +151,8 @@ const T3_DESC_ES: Readonly<Record<Tier3ModifierKey, string>> = {
                   (change)="toggleT3(mod.key, $event)"
                 />
                 <span class="t3-text">
-                  <b>{{ t3NameKey(mod.key) | translate }}</b>
-                  <small>{{ t3DescKey(mod.key) | translate }}</small>
+                  <b>{{ mod.name | translate }}</b>
+                  <small>{{ mod.desc | translate }}</small>
                 </span>
               </label>
             }
@@ -388,6 +367,11 @@ const T3_DESC_ES: Readonly<Record<Tier3ModifierKey, string>> = {
   `,
 })
 export class DifficultyPanelComponent {
+  /** 載入獨立顯示與選關內嵌模式共用的難度語系。 */
+  constructor() {
+    void inject(TranslateService).preloadDomains(['settings']);
+  }
+
   readonly config = model<DifficultyConfig>({ ...DEFAULT_DIFFICULTY, pace: 1, bank: 0, easy: 0 });
   readonly stageTier = input<number>(1);
   readonly solo = input<boolean>(true);
@@ -405,18 +389,6 @@ export class DifficultyPanelComponent {
   );
   readonly currentPace = computed<DifficultyPace>(() => this.config().pace ?? 1);
   readonly currentPick = computed<number>(() => this.config().pick ?? DIFFICULTY_PICK_RANGE.min);
-
-  sliderLabelKey(key: DifficultySliderKey): string {
-    return SLIDER_LABELS_ES[key];
-  }
-
-  t3NameKey(key: Tier3ModifierKey): string {
-    return T3_NAME_ES[key];
-  }
-
-  t3DescKey(key: Tier3ModifierKey): string {
-    return T3_DESC_ES[key];
-  }
 
   sliderUpper(slider: (typeof DIFFICULTY_SLIDERS)[number]): number {
     return getSliderMax(slider, this.solo());

@@ -1,0 +1,295 @@
+{
+  "$schema": "./tower-upgrades.schema.json",
+  "$source": "ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js 的 Rf、$z、Mz，供現行的塔內強化計算使用。",
+  "upgrades": [
+    {
+      "id": "damage",
+      "group": "dmg",
+      "nameKey": "tower.upgrade.damage.name",
+      "detailKey": "tower.upgrade.damage.name",
+      "icon": "/assets/runitems/damage.png",
+      "maximum": 999,
+      "costBase": 1,
+      "effect": {
+        "field": "damageMult",
+        "type": "multiply",
+        "perRank": 0.05
+      }
+    },
+    {
+      "id": "crit",
+      "group": "dmg",
+      "nameKey": "tower.upgrade.crit.name",
+      "detailKey": "tower.upgrade.crit.name",
+      "icon": "/assets/runitems/crit.png",
+      "maximum": 999,
+      "costBase": 1,
+      "effect": {
+        "field": "critChance",
+        "type": "add",
+        "perRank": 0.01
+      }
+    },
+    {
+      "id": "critDmg",
+      "group": "dmg",
+      "nameKey": "tower.upgrade.critDmg.name",
+      "detailKey": "tower.upgrade.critDmg.name",
+      "icon": "/assets/runitems/critDmg.png",
+      "maximum": 999,
+      "costBase": 1,
+      "effect": {
+        "field": "critMult",
+        "type": "add",
+        "perRank": 0.075
+      }
+    },
+    {
+      "id": "boss",
+      "group": "dmg",
+      "nameKey": "tower.upgrade.boss.name",
+      "detailKey": "tower.upgrade.boss.name",
+      "icon": "/assets/runitems/boss.png",
+      "maximum": 999,
+      "costBase": 1,
+      "effect": {
+        "field": "bossEliteMult",
+        "type": "add",
+        "perRank": 0.1
+      },
+      "replayNameKey": "tower.upgrade.boss.replayName"
+    },
+    {
+      "id": "dot",
+      "group": "dmg",
+      "nameKey": "tower.upgrade.dot.name",
+      "detailKey": "tower.upgrade.dot.name",
+      "icon": "/assets/runitems/dot.png",
+      "maximum": 999,
+      "costBase": 1,
+      "effect": {
+        "field": "dotDmg",
+        "type": "add",
+        "perRank": 0.3
+      }
+    },
+    {
+      "id": "haste",
+      "group": "pace",
+      "nameKey": "tower.upgrade.haste.name",
+      "detailKey": "tower.upgrade.haste.name",
+      "icon": "/assets/runitems/haste.png",
+      "maximum": 999,
+      "costBase": 1,
+      "effect": {
+        "field": "haste",
+        "type": "add",
+        "perRank": 0.02
+      }
+    },
+    {
+      "id": "cast",
+      "group": "pace",
+      "nameKey": "tower.upgrade.cast.name",
+      "detailKey": "tower.upgrade.cast.name",
+      "icon": "/assets/runitems/cast.png",
+      "maximum": 999,
+      "costBase": 1,
+      "effect": {
+        "field": "castHaste",
+        "type": "add",
+        "perRank": 0.02
+      },
+      "replayNameKey": "tower.upgrade.cast.replayName"
+    },
+    {
+      "id": "double",
+      "group": "pace",
+      "nameKey": "tower.upgrade.double.name",
+      "detailKey": "tower.upgrade.double.name",
+      "icon": "/assets/runitems/double.png",
+      "maximum": 50,
+      "costBase": 1,
+      "effect": {
+        "field": "doubleChance",
+        "type": "add",
+        "perRank": 0.02
+      }
+    },
+    {
+      "id": "area",
+      "group": "reach",
+      "nameKey": "tower.upgrade.area.name",
+      "detailKey": "tower.upgrade.area.name",
+      "icon": "/assets/runitems/area.png",
+      "maximum": 999,
+      "costBase": 1,
+      "effect": {
+        "field": "areaMult",
+        "type": "multiply",
+        "perRank": 0.15
+      }
+    },
+    {
+      "id": "reach",
+      "group": "reach",
+      "nameKey": "tower.upgrade.reach.name",
+      "detailKey": "tower.upgrade.reach.name",
+      "icon": "/assets/runitems/reach.png",
+      "maximum": 999,
+      "costBase": 1,
+      "effect": {
+        "field": "reachMult",
+        "type": "add",
+        "perRank": 0.1
+      },
+      "replayNameKey": "tower.upgrade.reach.replayName"
+    },
+    {
+      "id": "targets",
+      "group": "reach",
+      "nameKey": "tower.upgrade.targets.name",
+      "detailKey": "tower.upgrade.targets.name",
+      "icon": "/assets/runitems/targets.png",
+      "maximum": 3,
+      "costBase": 15,
+      "effect": {
+        "field": "towerTargets",
+        "type": "add",
+        "perRank": 1
+      },
+      "replayNameKey": "tower.upgrade.targets.replayName"
+    },
+    {
+      "id": "proj",
+      "group": "reach",
+      "nameKey": "tower.upgrade.proj.name",
+      "detailKey": "tower.upgrade.proj.name",
+      "icon": "/assets/runitems/proj.png",
+      "maximum": 5,
+      "costBase": 10,
+      "effect": {
+        "field": "towerProj",
+        "type": "add",
+        "perRank": 1
+      }
+    },
+    {
+      "id": "repeat",
+      "group": "reach",
+      "nameKey": "tower.upgrade.repeat.name",
+      "detailKey": "tower.upgrade.repeat.name",
+      "icon": "/assets/runitems/repeat.png",
+      "maximum": 3,
+      "costBase": 15,
+      "effect": {
+        "field": "towerRepeat",
+        "type": "add",
+        "perRank": 1
+      },
+      "replayNameKey": "tower.upgrade.repeat.replayName"
+    },
+    {
+      "id": "pierce",
+      "group": "reach",
+      "nameKey": "tower.upgrade.pierce.name",
+      "detailKey": "tower.upgrade.pierce.name",
+      "icon": "/assets/runitems/pierce.png",
+      "maximum": 5,
+      "costBase": 10,
+      "effect": {
+        "field": "towerPierce",
+        "type": "add",
+        "perRank": 0.1
+      },
+      "replayNameKey": "tower.upgrade.pierce.replayName"
+    },
+    {
+      "id": "hp",
+      "group": "survive",
+      "nameKey": "tower.upgrade.hp.name",
+      "detailKey": "tower.upgrade.hp.name",
+      "icon": "/assets/runitems/hp.png",
+      "maximum": 999,
+      "costBase": 1,
+      "effect": {
+        "field": "maxHp",
+        "type": "multiply",
+        "perRank": 0.1
+      },
+      "replayNameKey": "tower.upgrade.hp.replayName"
+    },
+    {
+      "id": "guard",
+      "group": "survive",
+      "nameKey": "tower.upgrade.guard.name",
+      "detailKey": "tower.upgrade.guard.name",
+      "icon": "/assets/runitems/guard.png",
+      "maximum": 40,
+      "costBase": 1,
+      "effect": {
+        "field": "damageReduction",
+        "type": "add",
+        "perRank": 0.015
+      },
+      "replayNameKey": "tower.upgrade.guard.replayName"
+    },
+    {
+      "id": "flee",
+      "group": "survive",
+      "nameKey": "tower.upgrade.flee.name",
+      "detailKey": "tower.upgrade.flee.name",
+      "icon": "/assets/runitems/flee.png",
+      "maximum": 50,
+      "costBase": 1,
+      "effect": {
+        "field": "flee",
+        "type": "add",
+        "perRank": 0.01
+      }
+    },
+    {
+      "id": "regen",
+      "group": "survive",
+      "nameKey": "tower.upgrade.regen.name",
+      "detailKey": "tower.upgrade.regen.name",
+      "icon": "/assets/runitems/regen.png",
+      "maximum": 12,
+      "costBase": 3,
+      "effect": {
+        "field": "regen",
+        "type": "add",
+        "perRank": 0.5
+      }
+    },
+    {
+      "id": "lifesteal",
+      "group": "survive",
+      "nameKey": "tower.upgrade.lifesteal.name",
+      "detailKey": "tower.upgrade.lifesteal.name",
+      "icon": "/assets/runitems/lifesteal.png",
+      "maximum": 10,
+      "costBase": 3,
+      "effect": {
+        "field": "lifesteal",
+        "type": "add",
+        "perRank": 0.0001
+      },
+      "replayNameKey": "tower.upgrade.lifesteal.replayName"
+    },
+    {
+      "id": "speed",
+      "group": "survive",
+      "nameKey": "tower.upgrade.speed.name",
+      "detailKey": "tower.upgrade.speed.name",
+      "icon": "/assets/runitems/speed.png",
+      "maximum": 12,
+      "costBase": 3,
+      "effect": {
+        "field": "speedMult",
+        "type": "multiply",
+        "perRank": 0.04
+      }
+    }
+  ]
+}

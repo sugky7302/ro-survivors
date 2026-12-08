@@ -122,7 +122,7 @@
               <button type="button" class="tk-tile tk-upgrade" [disabled]="!canBuyUpgrade(item.id, item.maximum)"
                 (click)="requestUpgrade.emit(item.id)">
                 <span>
-                  <b>{{ 'tower.upgrade.' + item.id + '.name' | translate }}</b>
+                  <b>{{ item.nameKey | translate }}</b>
                   <small>{{ progress().ups[item.id] ?? 0 }}/{{ item.maximum }}</small>
                 </span>
                 @if (upgradeCost(item.id); as cost) {

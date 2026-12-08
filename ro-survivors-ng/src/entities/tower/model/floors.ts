@@ -1,9 +1,10 @@
 /** 無盡之塔樓層公式。來源：build/soul_linker-JI7_ZzFw.js 與 my-ro-survivors/docs/tower-rules.md。 */
-import { TOWER_SOURCE_DATA } from './data/tower-catalog.data';
+import towerCatalog from '../data/tower-catalog.data.json';
+import type { TowerBlock } from './tower-catalog.schema';
 import type { TowerEligibility, TowerFloorSpec, TowerKillKind } from './types';
 import { nonNegativeInteger } from './types';
 
-export const TOWER_BLOCKS = (TOWER_SOURCE_DATA as unknown as { blocks: readonly { id: string; mapId: string; mvpId: string; waves: readonly (readonly string[])[]; minis: readonly string[]; summonId?: string }[] }).blocks;
+export const TOWER_BLOCKS: readonly TowerBlock[] = towerCatalog.catalog.blocks;
 
 export const TOWER_RULES = {
   floorsPerBlock: 10,
@@ -17,7 +18,7 @@ export const TOWER_RULES = {
 } as const;
 
 const monsters = new Map<string, { hp: number; damage: number }>(
-  (TOWER_SOURCE_DATA as unknown as { monsters: readonly { id: string; hp: number; damage: number }[] }).monsters.map((m) => [m.id, m]),
+  towerCatalog.catalog.monsters.map((monster) => [monster.id, monster]),
 );
 
 const MVP_ALIASES: Record<string, readonly string[]> = {

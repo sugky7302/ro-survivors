@@ -1,8 +1,10 @@
 import { FESTIVAL_BOSS_BALLS } from './data/festival-snapshot.data';
-import { RUN_SNAPSHOT_STAGES } from './data/snapshot-stages.data';
+import snapshotStages from '../data/snapshot-stages.data.json';
+import type { RunSnapshotStage, RunStageId } from './snapshot-stages.schema';
 
 export const RUN_SNAPSHOT_PREFIX = 'ro-survivors.run.v1.';
-export type RunStageId = (typeof RUN_SNAPSHOT_STAGES)[number]['id'];
+/** v1 存檔允許的關卡及只供匯入的劇情旗標。 */
+export const RUN_SNAPSHOT_STAGES = snapshotStages.stages as readonly RunSnapshotStage[];
 const stageIds: ReadonlySet<string> = new Set(RUN_SNAPSHOT_STAGES.map(({ id }) => id));
 const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype']);
 const characterIdPattern = /^[\w-]{1,40}$/;

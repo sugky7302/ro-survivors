@@ -246,7 +246,7 @@ export class DemoBarComponent {
   /** 天賦名稱沿用 K4 的領域 key。只在開啟重播時載入。 */
   constructor() {
     const translate = inject(TranslateService);
-    void translate.preloadDomains(['talent', 'job']);
+    void translate.preloadDomains(['talent', 'job', 'tower']);
   }
 
   readonly replay = input.required<LocalTowerReplay>();
@@ -289,11 +289,10 @@ export class DemoBarComponent {
   readonly towerUpgradeEntries = computed(() =>
     Object.entries(this.replay().build.towerUps)
       .filter(([, rank]) => rank > 0)
-      .map(([id, rank]) => ({
-        id,
-        nameKey: towerUpgradeDefinition(id)?.nameKey ?? id,
-        rank,
-      })),
+      .map(([id, rank]) => {
+        const upgrade = towerUpgradeDefinition(id);
+        return { id, nameKey: upgrade?.replayNameKey ?? upgrade?.nameKey ?? id, rank };
+      }),
   );
 
   readonly talentEntries = computed(() =>

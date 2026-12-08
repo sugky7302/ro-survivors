@@ -4,17 +4,16 @@ export type {
   StageDefinition,
   StageSecretUnlock,
   StageTier,
-  StageUnlockProgressInput,
-  StageUnlockStatus,
   StageWaveDefinition,
-} from './model/types';
+} from './model/stages.schema';
+export type { StageUnlockProgressInput, StageUnlockStatus } from './model/types';
 
 export {
   MVP_SUBSTITUTES,
   SPECIAL_STAGES,
   STAGES,
   STAGES_SEEN_KEY_PREFIX,
-} from './model/data/stages.data';
+} from './model/stage-catalog';
 
 export {
   evaluateStageUnlock,
@@ -32,14 +31,8 @@ export {
   listStages,
   normalizeSeenStages,
 } from './model/stage.rules';
-export { EXPANDED_STAGE_ENCOUNTERS } from './model/data/expanded-encounters.data';
-export { PYRAMID_GEAR_SOURCES } from './model/data/pyramid.data';
-export {
-  FESTIVAL_BALL_CARD_SOURCES,
-  STAGE_ENCOUNTERS,
-  type FestivalBallCardSource,
-  type StageEncounterDetails,
-} from './model/data/stage-encounters.data';
+export { EXPANDED_STAGE_ENCOUNTERS, FESTIVAL_BALL_CARD_SOURCES, PYRAMID_GEAR_SOURCES, STAGE_ENCOUNTERS } from './model/stage-catalog';
+export type { FestivalBallCardSource, StageEncounterDetails } from './model/stage-encounters.schema';
 
 /** 取得依關卡 ID 登錄的選關顯示文字。 */
 export { FESTIVAL_BALL_NAME_KEYS, stageTranslationKey } from './model/stage-text';

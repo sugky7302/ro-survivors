@@ -48,17 +48,6 @@ export const TowerKillKind = {
 /** 由 TowerKillKind 常數取得可用值。 */
 export type TowerKillKind = (typeof TowerKillKind)[keyof typeof TowerKillKind];
 
-export interface TowerUpgrade {
-  id: string;
-  group: string;
-  nameKey: string;
-  detailKey: string;
-  icon: string;
-  maximum: number;
-  costBase: number;
-  effect: { field: string; type: 'add' | 'multiply'; perRank: number };
-}
-
 export interface TowerDeity {
   skillId: string;
   rank: number;

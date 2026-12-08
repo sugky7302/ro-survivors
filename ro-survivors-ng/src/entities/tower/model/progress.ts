@@ -4,7 +4,9 @@
  *  詛咒來源：`Elige maldiciones` 與詛咒字串。 */
 import type { StoragePort } from '@shared/lib/storage';
 import { TOWER_RULES } from './floors';
-import type { TowerProgress, TowerSpeed, TowerUpgrade } from './types';
+import towerUpgrades from '../data/tower-upgrades.data.json';
+import type { TowerUpgrade } from './tower-upgrades.schema';
+import type { TowerProgress, TowerSpeed } from './types';
 import { nonNegativeInteger, plainRecord } from './types';
 
 /** 塔內倍速儲存鍵與倍率清單（來源：main-B5fPZH1M.js `Bm=[1,2,4]`、`_3="ro-survivors:tower-speed"`）。 */
@@ -32,52 +34,8 @@ export function nextTowerSpeed(current: TowerSpeed): TowerSpeed {
   return TOWER_SPEEDS[(index + 1) % TOWER_SPEEDS.length] ?? 1;
 }
 
-/** 強化基價（缺省 1）。來源：`$z={speed:3,regen:3,lifesteal:3,targets:15,proj:10,repeat:15,pierce:10}`。 */
-const COST_BASE: Record<string, number> = {
-  speed: 3, regen: 3, lifesteal: 3, targets: 15, proj: 10, repeat: 15, pierce: 10,
-};
-
-/** 強化上限（缺省 999）。來源：`Mz={guard:40,flee:50,double:50,speed:12,regen:12,targets:3,proj:5,repeat:3,pierce:5,lifesteal:10}`。 */
-const MAX_RANK: Record<string, number> = {
-  guard: 40, flee: 50, double: 50, speed: 12, regen: 12, targets: 3, proj: 5, repeat: 3, pierce: 5, lifesteal: 10,
-};
-
-function upgrade(id: string, group: string, name: string, effect: TowerUpgrade['effect']): TowerUpgrade {
-  return {
-    id,
-    group,
-    nameKey: name,
-    detailKey: name,
-    icon: `/assets/runitems/${id}.png`,
-    maximum: MAX_RANK[id] ?? 999,
-    costBase: COST_BASE[id] ?? 1,
-    effect,
-  };
-}
-
-/** 20 種塔內強化（來源：build/main-B5fPZH1M.js 的 `Rf`）。 */
-export const TOWER_UPGRADES: readonly TowerUpgrade[] = [
-  upgrade('damage', 'dmg', 'Daño', { field: 'damageMult', type: 'multiply', perRank: 0.05 }),
-  upgrade('crit', 'dmg', 'Crítico', { field: 'critChance', type: 'add', perRank: 0.01 }),
-  upgrade('critDmg', 'dmg', 'Daño crítico', { field: 'critMult', type: 'add', perRank: 0.075 }),
-  upgrade('boss', 'dmg', 'Daño a jefes y élites', { field: 'bossEliteMult', type: 'add', perRank: 0.1 }),
-  upgrade('dot', 'dmg', 'Daño en el tiempo', { field: 'dotDmg', type: 'add', perRank: 0.3 }),
-  upgrade('haste', 'pace', 'Celeridad', { field: 'haste', type: 'add', perRank: 0.02 }),
-  upgrade('cast', 'pace', 'Rapidez de casteo', { field: 'castHaste', type: 'add', perRank: 0.02 }),
-  upgrade('double', 'pace', 'Doble casteo', { field: 'doubleChance', type: 'add', perRank: 0.02 }),
-  upgrade('area', 'reach', 'Área', { field: 'areaMult', type: 'multiply', perRank: 0.15 }),
-  upgrade('reach', 'reach', 'Alcance cuerpo a cuerpo', { field: 'reachMult', type: 'add', perRank: 0.1 }),
-  upgrade('targets', 'reach', 'Objetivos', { field: 'towerTargets', type: 'add', perRank: 1 }),
-  upgrade('proj', 'reach', 'Proyectiles', { field: 'towerProj', type: 'add', perRank: 1 }),
-  upgrade('repeat', 'reach', 'Pulsos', { field: 'towerRepeat', type: 'add', perRank: 1 }),
-  upgrade('pierce', 'reach', 'Penetración', { field: 'towerPierce', type: 'add', perRank: 0.1 }),
-  upgrade('hp', 'survive', 'Vida máxima', { field: 'maxHp', type: 'multiply', perRank: 0.1 }),
-  upgrade('guard', 'survive', 'Aguante', { field: 'damageReduction', type: 'add', perRank: 0.015 }),
-  upgrade('flee', 'survive', 'Esquiva', { field: 'flee', type: 'add', perRank: 0.01 }),
-  upgrade('regen', 'survive', 'Regeneración', { field: 'regen', type: 'add', perRank: 0.5 }),
-  upgrade('lifesteal', 'survive', 'Robo de vida', { field: 'lifesteal', type: 'add', perRank: 0.0001 }),
-  upgrade('speed', 'survive', 'Velocidad', { field: 'speedMult', type: 'multiply', perRank: 0.04 }),
-];
+/** 20 種塔內強化與價格，依管理畫面的顯示順序排列。 */
+export const TOWER_UPGRADES = towerUpgrades.upgrades as readonly TowerUpgrade[];
 
 export function createTowerProgress(): TowerProgress {
   return { reached: 1, best: 0, earned: 0, spent: 0, ups: {}, skills: [] };

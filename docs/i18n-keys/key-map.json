@@ -310,7 +310,8 @@
     ],
     "Aguante": [
       "app.legacyA.aguante",
-      "tower.upgrade.guard.name"
+      "tower.upgrade.guard.name",
+      "tower.upgrade.guard.replayName"
     ],
     "Aguijonazo": [
       "app.legacyA.aguijonazo",
@@ -508,7 +509,8 @@
       "talent.hunter0PreyChain.description.1"
     ],
     "Al morir, un monstruo puede curar y dar fuerza a los de su alrededor.": [
-      "app.legacyA.alMorirUnMonstruoPuedeCurarYDarFuerzaALosDeSuA"
+      "app.legacyA.alMorirUnMonstruoPuedeCurarYDarFuerzaALosDeSuA",
+      "settings.difficulty.modifier.revenge.description"
     ],
     "Al ponerte {item} quedará ligada a tu cuenta y ya no se podrá comerciar.": [
       "app.legacyA.alPonerteItemQuedaraLigadaATuCuentaYYaNoSePodr"
@@ -561,7 +563,8 @@
     ],
     "Alcance cuerpo a cuerpo": [
       "app.legacyA.alcanceCuerpoACuerpo",
-      "tower.upgrade.reach.name"
+      "tower.upgrade.reach.name",
+      "tower.upgrade.reach.replayName"
     ],
     "alcance": [
       "app.legacyA.alcanceX679e37090d",
@@ -4262,7 +4265,8 @@
     ],
     "Daño a jefes y élites": [
       "app.legacyD.danoAJefesYElites",
-      "tower.upgrade.boss.name"
+      "tower.upgrade.boss.name",
+      "tower.upgrade.boss.replayName"
     ],
     "Daño a jefes y no-muertos": [
       "equipment.affix.bossUndeadMult"
@@ -4300,7 +4304,8 @@
     ],
     "Daño de los enemigos": [
       "app.legacyD.danoDeLosEnemigos",
-      "wiki.guide.enemyDamage"
+      "wiki.guide.enemyDamage",
+      "settings.difficulty.slider.damage"
     ],
     "Daño de una skill · arma y escudo": [
       "app.legacyD.danoDeUnaSkillArmaYEscudo"
@@ -8936,7 +8941,8 @@
       "app.legacyJ.jefesFuriosos"
     ],
     "Jefes más fuertes": [
-      "app.legacyJ.jefesMasFuertes"
+      "app.legacyJ.jefesMasFuertes",
+      "settings.difficulty.modifier.bossUp.name"
     ],
     "Jefes: {names}": [
       "app.legacyJ.jefesNames"
@@ -11022,7 +11028,8 @@
       "app.legacyL.losJefesSiguieronVivos"
     ],
     "Los jefes tienen más vida y daño, lanzan sus skills más seguido y tienen un ataque nuevo.": [
-      "app.legacyL.losJefesTienenMasVidaYDanoLanzanSusSkillsMasSe"
+      "app.legacyL.losJefesTienenMasVidaYDanoLanzanSusSkillsMasSe",
+      "settings.difficulty.modifier.bossUp.description"
     ],
     "Los jugadores de tu canal de la plaza (también en bocadillos)": [
       "app.legacyL.losJugadoresDeTuCanalDeLaPlazaTambienEnBocadil"
@@ -13121,11 +13128,13 @@
     ],
     "Número de enemigos": [
       "app.legacyN.numeroDeEnemigos",
-      "wiki.guide.numberOfEnemies"
+      "wiki.guide.numberOfEnemies",
+      "settings.difficulty.slider.count"
     ],
     "Número de eventos": [
       "app.legacyN.numeroDeEventos",
-      "wiki.guide.numberOfEvents"
+      "wiki.guide.numberOfEvents",
+      "settings.difficulty.slider.events"
     ],
     "Números de daño": [
       "settings.game.damageNumbers"
@@ -21205,7 +21214,8 @@
     ],
     "Penetración": [
       "app.legacyP.penetracion",
-      "tower.upgrade.pierce.name"
+      "tower.upgrade.pierce.name",
+      "tower.upgrade.pierce.replayName"
     ],
     "Penetrante": [
       "app.legacyP.penetrante"
@@ -21997,7 +22007,8 @@
     ],
     "Pulsos": [
       "app.legacyP.pulsos",
-      "tower.upgrade.repeat.name"
+      "tower.upgrade.repeat.name",
+      "tower.upgrade.repeat.replayName"
     ],
     "+Pulsos por cartas": [
       "app.legacyP.pulsosPorCartas",
@@ -22281,7 +22292,8 @@
     ],
     "Rapidez de casteo": [
       "attribute.derived.castSpeed",
-      "tower.upgrade.cast.name"
+      "tower.upgrade.cast.name",
+      "tower.upgrade.cast.replayName"
     ],
     "Rapidez de casteo del buff": [
       "app.legacyR.rapidezDeCasteoDelBuff"
@@ -23223,12 +23235,14 @@
     "Shamanistic Caster": [
       "app.legacyS.shamanisticCaster",
       "battle.dataLabel.shamanisticCasterXd8a05234",
-      "monster.t3Caster.announcementName"
+      "monster.t3Caster.announcementName",
+      "settings.difficulty.modifier.caster.name"
     ],
     "Shamanistic Totem": [
       "app.legacyS.shamanisticTotem",
       "battle.dataLabel.shamanisticTotemXb89f21f7",
-      "monster.t3Totem.announcementName"
+      "monster.t3Totem.announcementName",
+      "settings.difficulty.modifier.totem.name"
     ],
     "Sharp Shooting": [
       "app.legacyS.sharpShooting"
@@ -25487,7 +25501,8 @@
       "battle.announcement.finalStroke"
     ],
     "Un chamán en algún punto del mapa te lanza skills sin parar.": [
-      "app.legacyU.unChamanEnAlgunPuntoDelMapaTeLanzaSkillsSinPar"
+      "app.legacyU.unChamanEnAlgunPuntoDelMapaTeLanzaSkillsSinPar",
+      "settings.difficulty.modifier.caster.description"
     ],
     "Un círculo de monstruos te rodea y se cierra despacio: ábrete paso antes de que te atrape.": [
       "app.legacyU.unCirculoDeMonstruosTeRodeaYSeCierraDespacioAb",
@@ -25524,7 +25539,8 @@
       "wiki.skillType.single"
     ],
     "Un tótem en algún punto del mapa da fuerza a todos los monstruos cada 10 s.": [
-      "app.legacyU.unTotemEnAlgunPuntoDelMapaDaFuerzaATodosLosMon"
+      "app.legacyU.unTotemEnAlgunPuntoDelMapaDaFuerzaATodosLosMon",
+      "settings.difficulty.modifier.totem.description"
     ],
     "Una barrera de luz te rodea y se come los {0} próximos golpes que recibas.": [
       "app.legacyU.unaBarreraDeLuzTeRodeaYSeComeLos0ProximosGolpe"
@@ -25865,7 +25881,8 @@
     ],
     "Velocidad de los enemigos": [
       "app.legacyV.velocidadDeLosEnemigos",
-      "wiki.guide.enemySpeed"
+      "wiki.guide.enemySpeed",
+      "settings.difficulty.slider.speed"
     ],
     "Velocidad de movimiento": [
       "app.legacyV.velocidadDeMovimiento"
@@ -25969,7 +25986,8 @@
       "app.legacyV.venenoTalento"
     ],
     "Venganza": [
-      "app.legacyV.venganza"
+      "app.legacyV.venganza",
+      "settings.difficulty.modifier.revenge.name"
     ],
     "Venom Dust: +40% de daño, +20% de área.": [
       "talent.assassin1S2bf.description.1"
@@ -26072,7 +26090,8 @@
     ],
     "Vida de los enemigos": [
       "app.legacyV.vidaDeLosEnemigos",
-      "wiki.guide.enemyHealth"
+      "wiki.guide.enemyHealth",
+      "settings.difficulty.slider.hp"
     ],
     "Vida máxima por segundo": [
       "app.legacyV.vidaMaximaPorSegundo"
@@ -34181,7 +34200,8 @@
     "Objetivos": [
       "wiki.legacyO.objetivos",
       "wiki.guide.targets",
-      "tower.upgrade.targets.name"
+      "tower.upgrade.targets.name",
+      "tower.upgrade.targets.replayName"
     ],
     "Objetos de cofre": [
       "wiki.legacyO.objetosDeCofre",
@@ -34307,7 +34327,8 @@
     "Robo de vida": [
       "wiki.legacyR.roboDeVida",
       "wiki.guide.lifesteal",
-      "tower.upgrade.lifesteal.name"
+      "tower.upgrade.lifesteal.name",
+      "tower.upgrade.lifesteal.replayName"
     ],
     "Salen en los cofres, en su propio hueco. Valen para cualquier job. Cada refinado suma otra tirada.": [
       "wiki.legacyS.salenEnLosCofresEnSuPropioHuecoValenParaCualqu",
@@ -34456,7 +34477,8 @@
     "Vida máxima": [
       "wiki.legacyV.vidaMaxima",
       "wiki.guide.maxHp",
-      "tower.upgrade.hp.name"
+      "tower.upgrade.hp.name",
+      "tower.upgrade.hp.replayName"
     ],
     "Viene de": [
       "wiki.legacyV.vieneDe",
@@ -87516,6 +87538,314 @@
     },
     "skill.atkWhip.battleTooltipDescription": {
       "source": "Latigazo largo al enemigo más cercano.",
+      "context": "text"
+    },
+    "stage.prontera.name": {
+      "source": "Campos de Prontera",
+      "context": "text"
+    },
+    "stage.prontera.place": {
+      "source": "Al sur de Prontera",
+      "context": "text"
+    },
+    "stage.sewer.name": {
+      "source": "Alcantarillas de Prontera",
+      "context": "text"
+    },
+    "stage.sewer.place": {
+      "source": "Bajo las calles de Prontera",
+      "context": "text"
+    },
+    "stage.sunken.name": {
+      "source": "Barco hundido",
+      "context": "text"
+    },
+    "stage.sunken.place": {
+      "source": "Costa de Alberta",
+      "context": "text"
+    },
+    "stage.byalan.name": {
+      "source": "Isla de Byalan",
+      "context": "text"
+    },
+    "stage.byalan.place": {
+      "source": "Mazmorra de Izlude",
+      "context": "text"
+    },
+    "stage.payon.name": {
+      "source": "Bosque de Payon",
+      "context": "text"
+    },
+    "stage.payon.place": {
+      "source": "Alrededores de Payon",
+      "context": "text"
+    },
+    "stage.payonCave.name": {
+      "source": "Cueva de Payon",
+      "context": "text"
+    },
+    "stage.payonCave.place": {
+      "source": "Bajo las montañas de Payon",
+      "context": "text"
+    },
+    "stage.prtCastle.name": {
+      "source": "Castillo de Prontera",
+      "context": "text"
+    },
+    "stage.prtCastle.place": {
+      "source": "Sala del trono",
+      "context": "text"
+    },
+    "stage.geffen.name": {
+      "source": "Campos de Geffen",
+      "context": "text"
+    },
+    "stage.geffen.place": {
+      "source": "Alrededores de Geffen",
+      "context": "text"
+    },
+    "stage.goblinCamp.name": {
+      "source": "Campamento goblin",
+      "context": "text"
+    },
+    "stage.goblinCamp.place": {
+      "source": "Bosque de Geffen",
+      "context": "text"
+    },
+    "stage.goblinThrone.name": {
+      "source": "Trono goblin",
+      "context": "text"
+    },
+    "stage.goblinThrone.place": {
+      "source": "Montes de Geffen",
+      "context": "text"
+    },
+    "stage.pyramid.name": {
+      "source": "Pirámides de Morroc",
+      "context": "text"
+    },
+    "stage.pyramid.place": {
+      "source": "Desierto de Morroc",
+      "context": "text"
+    },
+    "stage.louyang.name": {
+      "source": "Festival de los Faroles",
+      "context": "text"
+    },
+    "stage.louyang.place": {
+      "source": "Louyang",
+      "context": "text"
+    },
+    "stage.sunkenStory.name": {
+      "source": "Barco hundido (historia)",
+      "context": "text"
+    },
+    "stage.endless.name": {
+      "source": "Endless Tower",
+      "context": "text"
+    },
+    "stage.mvpArena.name": {
+      "source": "Desafío de Ms008",
+      "context": "text"
+    },
+    "stage.maze.name": {
+      "source": "Bosque Laberinto",
+      "context": "text"
+    },
+    "stage.maze.place": {
+      "source": "Norte de Prontera",
+      "context": "text"
+    },
+    "stage.maze.description": {
+      "source": "Adéntrate en el bosque laberinto y derrota a Baphomet.",
+      "context": "text"
+    },
+    "stage.orcVillage.name": {
+      "source": "Aldea orca",
+      "context": "text"
+    },
+    "stage.orcVillage.place": {
+      "source": "Este de Geffen",
+      "context": "text"
+    },
+    "stage.orcVillage.description": {
+      "source": "Recorre la aldea orca y derrota a Orc Hero.",
+      "context": "text"
+    },
+    "stage.toyFactory.name": {
+      "source": "Fábrica de juguetes",
+      "context": "text"
+    },
+    "stage.toyFactory.place": {
+      "source": "Lutie",
+      "context": "text"
+    },
+    "stage.toyFactory.description": {
+      "source": "Cruza Lutie y derrota a Garm y Stormy Knight.",
+      "context": "text"
+    },
+    "map.byalanField.name": {
+      "source": "byalan_field",
+      "context": "text"
+    },
+    "map.endless.name": {
+      "source": "endless",
+      "context": "text"
+    },
+    "map.festival.name": {
+      "source": "festival",
+      "context": "text"
+    },
+    "map.gefFild08.name": {
+      "source": "gef_fild08",
+      "context": "text"
+    },
+    "map.gefFild09Sur.name": {
+      "source": "gef_fild09_sur",
+      "context": "text"
+    },
+    "map.geffenField.name": {
+      "source": "geffen_field",
+      "context": "text"
+    },
+    "map.goblinCamp.name": {
+      "source": "goblin_camp",
+      "context": "text"
+    },
+    "map.goblinPit.name": {
+      "source": "goblin_pit",
+      "context": "text"
+    },
+    "map.payFild08.name": {
+      "source": "pay_fild08",
+      "context": "text"
+    },
+    "map.payonCave.name": {
+      "source": "payon_cave",
+      "context": "text"
+    },
+    "map.payonField.name": {
+      "source": "payon_field",
+      "context": "text"
+    },
+    "map.prontera.name": {
+      "source": "prontera",
+      "context": "text"
+    },
+    "map.pronteraField.name": {
+      "source": "prontera_field",
+      "context": "text"
+    },
+    "map.pronteraPlaza.name": {
+      "source": "prontera_plaza",
+      "context": "text"
+    },
+    "map.prtFild08.name": {
+      "source": "prt_fild08",
+      "context": "text"
+    },
+    "map.prtSewer.name": {
+      "source": "prt_sewer",
+      "context": "text"
+    },
+    "map.prtThrone.name": {
+      "source": "prt_throne",
+      "context": "text"
+    },
+    "map.sunken.name": {
+      "source": "sunken",
+      "context": "text"
+    },
+    "map.sunkenDeck.name": {
+      "source": "sunken_deck",
+      "context": "text"
+    },
+    "settings.difficulty.slider.count": {
+      "source": "Número de enemigos",
+      "context": "text"
+    },
+    "settings.difficulty.slider.damage": {
+      "source": "Daño de los enemigos",
+      "context": "text"
+    },
+    "settings.difficulty.slider.hp": {
+      "source": "Vida de los enemigos",
+      "context": "text"
+    },
+    "settings.difficulty.slider.speed": {
+      "source": "Velocidad de los enemigos",
+      "context": "text"
+    },
+    "settings.difficulty.slider.events": {
+      "source": "Número de eventos",
+      "context": "text"
+    },
+    "settings.difficulty.modifier.bossUp.name": {
+      "source": "Jefes más fuertes",
+      "context": "text"
+    },
+    "settings.difficulty.modifier.bossUp.description": {
+      "source": "Los jefes tienen más vida y daño, lanzan sus skills más seguido y tienen un ataque nuevo.",
+      "context": "text"
+    },
+    "settings.difficulty.modifier.revenge.name": {
+      "source": "Venganza",
+      "context": "text"
+    },
+    "settings.difficulty.modifier.revenge.description": {
+      "source": "Al morir, un monstruo puede curar y dar fuerza a los de su alrededor.",
+      "context": "text"
+    },
+    "settings.difficulty.modifier.totem.name": {
+      "source": "Shamanistic Totem",
+      "context": "text"
+    },
+    "settings.difficulty.modifier.totem.description": {
+      "source": "Un tótem en algún punto del mapa da fuerza a todos los monstruos cada 10 s.",
+      "context": "text"
+    },
+    "settings.difficulty.modifier.caster.name": {
+      "source": "Shamanistic Caster",
+      "context": "text"
+    },
+    "settings.difficulty.modifier.caster.description": {
+      "source": "Un chamán en algún punto del mapa te lanza skills sin parar.",
+      "context": "text"
+    },
+    "tower.upgrade.boss.replayName": {
+      "source": "Daño a jefes y élites",
+      "context": "text"
+    },
+    "tower.upgrade.cast.replayName": {
+      "source": "Rapidez de casteo",
+      "context": "text"
+    },
+    "tower.upgrade.reach.replayName": {
+      "source": "Alcance cuerpo a cuerpo",
+      "context": "text"
+    },
+    "tower.upgrade.targets.replayName": {
+      "source": "Objetivos",
+      "context": "text"
+    },
+    "tower.upgrade.repeat.replayName": {
+      "source": "Pulsos",
+      "context": "text"
+    },
+    "tower.upgrade.pierce.replayName": {
+      "source": "Penetración",
+      "context": "text"
+    },
+    "tower.upgrade.hp.replayName": {
+      "source": "Vida máxima",
+      "context": "text"
+    },
+    "tower.upgrade.guard.replayName": {
+      "source": "Aguante",
+      "context": "text"
+    },
+    "tower.upgrade.lifesteal.replayName": {
+      "source": "Robo de vida",
       "context": "text"
     }
   },

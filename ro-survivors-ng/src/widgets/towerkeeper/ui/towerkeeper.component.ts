@@ -9,7 +9,6 @@ import { CHARACTER_STORAGE_KEY, CharacterRepository } from '@entities/character'
 import { getEquipmentById, isTwoHandedWeapon } from '@entities/item';
 import { patchProgressValues, progressRevision } from '@entities/save-game';
 import { getJobSkillPool, getSkill, SkillTooltipDirective, type SkillDef } from '@entities/skill';
-import { stageTranslationKey } from '@entities/stage';
 import { getJobLineage, getTalentById } from '@entities/talent';
 import {
   TOWER_BLOCKS, TOWER_RULES, TOWER_UPGRADES, canPreselectTowerSkill, isTowerActiveSkill, readTowerProgress,
@@ -66,7 +65,7 @@ export class TowerkeeperComponent {
 
   protected readonly floorBlocks = TOWER_BLOCKS.map((block, index) => ({
     stageId: block.id,
-    name: stageTranslationKey(block.id),
+    name: block.nameKey,
     first: index * TOWER_RULES.floorsPerBlock + 1,
     last: (index + 1) * TOWER_RULES.floorsPerBlock,
   }));

@@ -98,5 +98,32 @@
     "zhTw": "繁體中文",
     "ptBr": "Português (BR)",
     "ja": "日本語"
+  },
+  "difficulty": {
+    "slider": {
+      "count": "Número de enemigos",
+      "damage": "Daño de los enemigos",
+      "hp": "Vida de los enemigos",
+      "speed": "Velocidad de los enemigos",
+      "events": "Número de eventos"
+    },
+    "modifier": {
+      "bossUp": {
+        "name": "Jefes más fuertes",
+        "description": "Los jefes tienen más vida y daño, lanzan sus skills más seguido y tienen un ataque nuevo."
+      },
+      "revenge": {
+        "name": "Venganza",
+        "description": "Al morir, un monstruo puede curar y dar fuerza a los de su alrededor."
+      },
+      "totem": {
+        "name": "Shamanistic Totem",
+        "description": "Un tótem en algún punto del mapa da fuerza a todos los monstruos cada 10 s."
+      },
+      "caster": {
+        "name": "Shamanistic Caster",
+        "description": "Un chamán en algún punto del mapa te lanza skills sin parar."
+      }
+    }
   }
 }

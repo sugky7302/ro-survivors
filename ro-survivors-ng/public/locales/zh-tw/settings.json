@@ -98,5 +98,32 @@
     "zhTw": "繁體中文",
     "ptBr": "Português (BR)",
     "ja": "日本語"
+  },
+  "difficulty": {
+    "slider": {
+      "count": "敵人數量",
+      "damage": "敵人傷害",
+      "hp": "敵人血量",
+      "speed": "敵人速度",
+      "events": "事件數量"
+    },
+    "modifier": {
+      "bossUp": {
+        "name": "更強的首領",
+        "description": "首領擁有更多生命與傷害，更頻繁施放技能，並多一招新攻擊。"
+      },
+      "revenge": {
+        "name": "復仇",
+        "description": "怪物死亡時，可能治療並強化周圍的怪物。"
+      },
+      "totem": {
+        "name": "薩滿圖騰",
+        "description": "地圖某處的圖騰每 10 秒強化所有怪物。"
+      },
+      "caster": {
+        "name": "薩滿施法者",
+        "description": "地圖某處的薩滿會不停對你施放技能。"
+      }
+    }
   }
 }

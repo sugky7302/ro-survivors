@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./tower-catalog.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "readOnly": true,
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "nameKey": {
+                "type": "string",
+                "pattern": "^stage\\.[a-zA-Z0-9]+\\.name$"
+              },
+              "mapId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mvpId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "waves": {
+                "readOnly": true,
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "readOnly": true,
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minis": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "summonId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "nameKey",
+              "mapId",
+              "mvpId",
+              "waves",
+              "minis"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "upgrades": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "group": {
+                "type": "string",
+                "enum": [
+                  "dmg",
+                  "pace",
+                  "reach",
+                  "survive"
+                ]
+              },
+              "nameKey": {
+                "type": "string",
+                "pattern": "^tower\\.upgrade\\.[a-zA-Z0-9]+\\.name$"
+              },
+              "detailKey": {
+                "type": "string",
+                "pattern": "^tower\\.upgrade\\.[a-zA-Z0-9]+\\.name$"
+              },
+              "replayNameKey": {
+                "type": "string",
+                "pattern": "^tower\\.upgrade\\.[a-zA-Z0-9]+\\.replayName$"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "maximum": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "costBase": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "effect": {
+                "readOnly": true,
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "add",
+                      "multiply",
+                      "set"
+                    ]
+                  },
+                  "perRank": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "field",
+                  "type",
+                  "perRank"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "group",
+              "nameKey",
+              "detailKey",
+              "icon",
+              "maximum",
+              "costBase",
+              "effect"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "monsters": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "hp": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "damage": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "hp",
+              "damage"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "blocks",
+        "upgrades",
+        "monsters"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

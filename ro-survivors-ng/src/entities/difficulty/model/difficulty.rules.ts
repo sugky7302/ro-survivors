@@ -12,14 +12,14 @@ import {
   MAX_SOLO_REWARD_MULT,
   TIER3_MODIFIERS,
   TIER3_MODIFIER_STEP_BONUS,
-} from './data/difficulty.data';
+} from './difficulty-data';
 import type {
   BinaryFlag,
   DifficultyConfig,
   DifficultyPace,
-  DifficultySliderDefinition,
   DifficultySliderKey,
 } from './types';
+import type { DifficultySliderDefinition } from './difficulty.schema';
 
 /** 取得滑桿在單機或多人模式下的最大值（對應 bundle RT） */
 export function getSliderMax(slider: DifficultySliderDefinition, solo: boolean): number {

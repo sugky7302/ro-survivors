@@ -10,8 +10,8 @@ export {
   type TowerReplayInputRun,
   type TowerReplayPick,
   type TowerSpeed,
-  type TowerUpgrade,
 } from './model/types';
+export type { TowerUpgrade } from './model/tower-upgrades.schema';
 export { canPreselectTowerSkill, isTowerActiveSkill } from './model/tower-skill.rules';
 export {
   TOWER_BLOCKS,

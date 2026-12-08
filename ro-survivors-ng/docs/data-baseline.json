@@ -81,24 +81,24 @@
   },
   {
     "id": "stage.catalog",
-    "source": "src/entities/stage/model/data/stages.data.ts",
-    "field": "STAGES",
+    "source": "src/entities/stage/data/stages.data.json",
+    "field": "stages",
     "mode": "numbers",
     "count": 392,
     "sha256": "b24af5ced727745fcbcf1e1942ecf844c4b0b8405b2d819d55865bb2e93d56af"
   },
   {
     "id": "stage.expanded",
-    "source": "src/entities/stage/model/data/expanded-stages.data.ts",
-    "field": "EXPANDED_STAGES",
+    "source": "src/entities/stage/data/expanded-stages.data.json",
+    "field": "stages",
     "mode": "numbers",
     "count": 97,
     "sha256": "7904913e7a5cef21488f1622e2d623b4f3d469bb70d2a145004fddf4804e3835"
   },
   {
     "id": "tower.catalog",
-    "source": "src/entities/tower/model/data/tower-catalog.data.ts",
-    "field": "TOWER_SOURCE_DATA",
+    "source": "src/entities/tower/data/tower-catalog.data.json",
+    "field": "catalog",
     "mode": "numbers",
     "count": 246,
     "sha256": "d447be4c8c945d52b1bb355f60379953d990a30fe14a00f6be298965c89b379a"
@@ -262,5 +262,109 @@
     "mode": "values",
     "count": 199,
     "sha256": "880a15b3eeb6f5f6046c0b97c20a9c7de3ff389a4034c4259f21b328a66dd0c5"
+  },
+  {
+    "id": "stage.special",
+    "source": "src/entities/stage/data/stages.data.json",
+    "field": "specials",
+    "mode": "numbers",
+    "count": 79,
+    "sha256": "65a7cb203855c6d29bba9232388fd4a31f1fe217c9e3fbb26858227946c88ea6"
+  },
+  {
+    "id": "stage.mvpSubstitutes",
+    "source": "src/entities/stage/data/stages.data.json",
+    "field": "mvpSubstitutes",
+    "mode": "values",
+    "count": 2,
+    "sha256": "619f7ba875ce17ae00aa4d362f172ae65e0ff6298c83c52cf929f95ba3ebebbb"
+  },
+  {
+    "id": "stage.pyramidGear",
+    "source": "src/entities/stage/data/stages.data.json",
+    "field": "pyramidGearSources",
+    "mode": "values",
+    "count": 5,
+    "sha256": "cf85d14fdfd32179efe09801ca85240a4bfe23edc6af7d10f1b87429e7dc3de5"
+  },
+  {
+    "id": "stage.encounters",
+    "source": "src/entities/stage/data/stage-encounters.data.json",
+    "field": "encounters",
+    "mode": "numbers",
+    "count": 403,
+    "sha256": "59f005243dca5ce2a8b4ec8b279b84e471b111a9dd554771a9aee483fd10654e"
+  },
+  {
+    "id": "stage.festivalCards",
+    "source": "src/entities/stage/data/stage-encounters.data.json",
+    "field": "festivalCards",
+    "mode": "numbers",
+    "count": 12,
+    "sha256": "73fae296a3055733b1d0e9b08d9932838258cdbd0fcfd1f65033ad1a1706456c"
+  },
+  {
+    "id": "stage.expandedEncounters",
+    "source": "src/entities/stage/data/expanded-encounters.data.json",
+    "field": "encounters",
+    "mode": "values",
+    "count": 4,
+    "sha256": "ce46c2fce4149ead2be40173bdf74475d39e36a7c981c8752b9d04b7c0b37bab"
+  },
+  {
+    "id": "map.catalog",
+    "source": "src/entities/map/data/maps.data.json",
+    "field": "maps",
+    "mode": "numbers",
+    "count": 133,
+    "sha256": "acf5ec33d4a97d4a5ffbec9aff67899b6096f3d6c11285105b6cacf47c42609e"
+  },
+  {
+    "id": "difficulty.sliders",
+    "source": "src/entities/difficulty/data/difficulty.data.json",
+    "field": "sliders",
+    "mode": "numbers",
+    "count": 15,
+    "sha256": "a0c95189309fef5fcf4382c7eb750a6c9c5e45f9edd9f586580129f0e49f3404"
+  },
+  {
+    "id": "difficulty.modifiers",
+    "source": "src/entities/difficulty/data/difficulty.data.json",
+    "field": "modifiers",
+    "mode": "numbers",
+    "count": 4,
+    "sha256": "93f99bcbd9222aed87adb40a41d3740b99a84371b2dea377ad5e2dc126d9d646"
+  },
+  {
+    "id": "difficulty.values",
+    "source": "src/entities/difficulty/data/difficulty.data.json",
+    "field": "settings",
+    "mode": "values",
+    "count": 9,
+    "sha256": "d0ef0c0d4672121209b644b6c40b10da62d246b1eb402d585a324c001f0c3dab"
+  },
+  {
+    "id": "tower.activeSkills",
+    "source": "src/entities/tower/data/tower-active-skills.data.json",
+    "field": "skillIds",
+    "mode": "values",
+    "count": 168,
+    "sha256": "60eb838719a4c6f090ea48ba4759bf11073f180ed4633b7d41663ee700ae7543"
+  },
+  {
+    "id": "tower.upgrades",
+    "source": "src/entities/tower/data/tower-upgrades.data.json",
+    "field": "upgrades",
+    "mode": "numbers",
+    "count": 60,
+    "sha256": "8724cb155c7940c803c055b7c98b4e0a940225a5b2ac119153fb8b31f4b60429"
+  },
+  {
+    "id": "runSession.stageIds",
+    "source": "src/entities/run-session/data/snapshot-stages.data.json",
+    "field": "stages",
+    "mode": "values",
+    "count": 17,
+    "sha256": "e844a5a70113c2d855587820e00e59102cc0bc3a324bbb8b4e2dc8209d80a58c"
   }
 ]

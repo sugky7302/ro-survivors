@@ -6,21 +6,12 @@
 
 import type { JobId } from '@entities/job/@x/stage';
 import {
-  MVP_SUBSTITUTES,
-  SPECIAL_STAGES,
-  STAGES,
-  STAGES_SEEN_KEY_PREFIX,
-} from './data/stages.data';
-import { EXPANDED_STAGES } from './data/expanded-stages.data';
-import { EXPANDED_STAGE_ENCOUNTERS } from './data/expanded-encounters.data';
-import { STAGE_ENCOUNTERS, type StageEncounterDetails } from './data/stage-encounters.data';
-import type {
-  SpecialStageDefinition,
-  StageDefinition,
-  StageTier,
-  StageUnlockProgressInput,
-  StageUnlockStatus,
-} from './types';
+  EXPANDED_STAGES, EXPANDED_STAGE_ENCOUNTERS, MVP_SUBSTITUTES,
+  SPECIAL_STAGES, STAGES, STAGES_SEEN_KEY_PREFIX, STAGE_ENCOUNTERS,
+} from './stage-catalog';
+import type { StageEncounterDetails } from './stage-encounters.schema';
+import type { SpecialStageDefinition, StageDefinition, StageTier } from './stages.schema';
+import type { StageUnlockProgressInput, StageUnlockStatus } from './types';
 
 const expandedStageIds = new Set(EXPANDED_STAGES.map(({ id }) => id));
 const stagesWithExpansion = [
@@ -59,14 +50,12 @@ export function getSpecialStageById(stageId: string): SpecialStageDefinition | u
   return SPECIAL_STAGES[stageId];
 }
 
-/** 取得任意關卡（含主線、劇情、無盡塔、競技場）的顯示名稱（對應 bundle Th） */
+/** 取得關卡的顯示名稱 key。未知的舊關卡保留原識別碼。 */
 export function getStageDisplayName(stageId: string = 'prontera'): string {
   const special = SPECIAL_STAGES[stageId];
   if (special) return special.name;
   const stage = getStageById(stageId, true);
   if (stage) return stage.name;
-  const byStory = STAGES.find((entry) => entry.story === stageId);
-  if (byStory) return `${byStory.name}（劇情）`;
   return stageId;
 }
 

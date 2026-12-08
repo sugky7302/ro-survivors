@@ -1,4 +1,6 @@
-import { TOWER_ACTIVE_SKILL_IDS } from './data/tower-active-skills.data';
+import activeSkillData from '../data/tower-active-skills.data.json';
+
+const TOWER_ACTIVE_SKILL_IDS: ReadonlySet<string> = new Set(activeSkillData.skillIds);
 
 /** 原作 we 的需求檢查。武器值是戰鬥使用的類型 ID。 */
 const SHIELD_SKILLS: ReadonlySet<string> = new Set(['shield_bash', 'shield_charge', 'shield_boomerang', 'auto_guard']);

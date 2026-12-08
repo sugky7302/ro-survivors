@@ -92,8 +92,8 @@ describe('entities/stage 替代 MVP 與解鎖條件規則', () => {
     expect(getStageMaxLevel('sunken_story')).toBe(15);
     expect(getStageTier('sunken_story')).toBe(1);
     expect(getStageTier('geffen')).toBe(3);
-    expect(getStageDisplayName('endless')).toBe('Endless Tower');
-    expect(getStageDisplayName('sunken_story')).toBe('Barco hundido (historia)');
+    expect(getStageDisplayName('endless')).toBe('stage.endless.name');
+    expect(getStageDisplayName('sunken_story')).toBe('stage.sunkenStory.name');
     expect(getStagesSeenStorageKey('c1')).toBe(`${STAGES_SEEN_KEY_PREFIX}c1`);
     expect(normalizeSeenStages(['prontera', 'prontera', 'invalid', 123])).toEqual(['prontera']);
     expect(evaluateStageUnlock({ jobLevel: 1, gearScore: 0 }, 99)).toBeNull();

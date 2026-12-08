@@ -5,6 +5,7 @@ export {
 } from './model/run-snapshot';
 export type {
   RestoredRunSnapshot, RunCaptureConditions, RunCaptureHand, RunItemSnapshot, RunPlayerStatusSnapshot, RunSnapshotCapture, RunSnapshotV1,
-  RunStageId, RunWeaponSnapshot,
+  RunWeaponSnapshot,
 } from './model/run-snapshot';
-export { RUN_SNAPSHOT_STAGES } from './model/data/snapshot-stages.data';
+export { RUN_SNAPSHOT_STAGES } from './model/run-snapshot';
+export type { RunStageId } from './model/snapshot-stages.schema';

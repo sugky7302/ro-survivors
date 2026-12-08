@@ -138,3 +138,4 @@ export interface LocalTowerReplay {
 | 2026-12-06 | 保留無盡之塔的續玩與重播。重播只播放本機紀錄。 | 新版省略線上排行、他人重播與上傳。 | [2ee9fa0](https://github.com/sugky7302/ro-survivors/commit/2ee9fa01506b87b3af2c30f3ddc0e3744c3e91ce)、[f3952f5](https://github.com/sugky7302/ro-survivors/commit/f3952f583e82e039cd0bc8f0ab77c3f5f2ce0d17)、[b797c6b](https://github.com/sugky7302/ro-survivors/commit/b797c6bf5cbb941dd614691a92b2ab61b9d4a7ed) | 已完成 |
 | 2026-12-08 | 升級卡第一行顯示本次增加量，第二行以灰字顯示「目前」。零值也顯示。新學技能省略目前值。 | 原作使用舊值到新值的箭頭。新版分兩行。 | [e95f739](https://github.com/sugky7302/ro-survivors/commit/e95f739ebd7a36a29e5e8eeba16ce51fb74cc918)、[9c526d3](https://github.com/sugky7302/ro-survivors/commit/9c526d3d7f74d5e50ae9632c687d4189bd1d0ede) | 已完成 |
 | 2026-12-08 | 遷移選關、百科、成就、節慶與無盡之塔。 | 將相關介面文字移到領域檔，維持五語系顯示。 | 待提交 | 已交件（第 244 批） |
+| 2026-12-09 | 將樓層主題、強化與可預選技能改存 JSON。 | 新版使用語言 key 負責顯示，並保留管理畫面與重播的既有用語及數值。 | 待提交 | 已交件（D5、第 255 批） |

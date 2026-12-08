@@ -1,0 +1,59 @@
+{
+  "$schema": "./snapshot-stages.schema.json",
+  "$source": "ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js 的 u1、iO、SO 與 u1[SO]，供 v1 存檔相容性檢查使用。",
+  "stages": [
+    {
+      "id": "prontera"
+    },
+    {
+      "id": "sewer"
+    },
+    {
+      "id": "sunken"
+    },
+    {
+      "id": "sunken_story",
+      "story": true
+    },
+    {
+      "id": "byalan"
+    },
+    {
+      "id": "payon"
+    },
+    {
+      "id": "payon_cave"
+    },
+    {
+      "id": "louyang"
+    },
+    {
+      "id": "geffen"
+    },
+    {
+      "id": "goblin_camp"
+    },
+    {
+      "id": "goblin_throne"
+    },
+    {
+      "id": "prt_castle",
+      "story": true
+    },
+    {
+      "id": "mvp_arena"
+    },
+    {
+      "id": "pyramid"
+    },
+    {
+      "id": "maze"
+    },
+    {
+      "id": "orc_village"
+    },
+    {
+      "id": "toy_factory"
+    }
+  ]
+}

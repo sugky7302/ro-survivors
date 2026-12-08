@@ -111,3 +111,4 @@ export interface DifficultySettings {
 | 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
 | --- | --- | --- | --- | --- |
 | 2026-12-08 | 按「出發」後才開啟難度選單。記住上次設定，取消可回到選關。 | 原作在選關內嵌難度滑桿。新版改為獨立視窗。 | [e95f739](https://github.com/sugky7302/ro-survivors/commit/e95f739ebd7a36a29e5e8eeba16ce51fb74cc918) | 已完成 |
+| 2026-12-09 | 將難度滑桿、預設值與 Tier 3 詞條改存 JSON。 | 新版以語言 key 顯示滑桿名稱與詞條說明。保留單機範圍和獎勵常數。 | 待提交 | 已交件（D5、第 255 批） |

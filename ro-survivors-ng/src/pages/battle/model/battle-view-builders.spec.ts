@@ -49,6 +49,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
   it('resolveBattleAreaName 將 endless 翻譯為塔的顯示名稱而非原始 stageId', async () => {
     TestBed.configureTestingModule({});
     const i18n = TestBed.inject(TranslateService);
+    await i18n.preloadDomains(['stage']);
     await i18n.setLocale('zh-TW');
     const name = resolveBattleAreaName('endless', 'endless', (k) => i18n.translate(k));
     expect(name).toBe('魔物終結塔');
@@ -217,7 +218,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     ]));
     expect(items[1]?.icon).toBe('assets/icons/jewel_g.png');
     expect(items[1]?.details?.[0]).toMatch(/\+\d.*STR/);
-    expect(items[2]).toMatchObject({ icon: 'assets/items/25761.png', title: '[Bola del Festival]', quality: 0 });
+    expect(items[2]).toMatchObject({ icon: 'assets/items/25761.png', title: '[festival.ball.standard]', quality: 0 });
     expect(items[3]).toMatchObject({ icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 3 });
     expect(items[3]?.details?.[0]).toContain('battle.ui.itHatchesWhenTheRunEndsTakeItAlongFromTheCharacterSPets');
     expect(cards[0]).toMatchObject({ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 3 });
@@ -237,7 +238,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     await TestBed.configureTestingModule({ imports: [DemoBarComponent] }).compileComponents();
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
-    await i18n.preloadDomains(['battle', 'skill', 'equipment', 'talent', 'job']);
+    await i18n.preloadDomains(['battle', 'skill', 'equipment', 'talent', 'job', 'tower']);
 
     const replay: LocalTowerReplay = {
       id: 'demo-i18n',
@@ -260,7 +261,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
         stats: { str: 60 },
         talents: { 'swordsman.0.magnum_inferno': 1 },
         skills: ['bash', 'magnum'],
-        towerUps: { damage: 2, haste: 1 },
+        towerUps: { damage: 2, haste: 1, boss: 1 },
         equippedItemIds: [],
       },
     };
@@ -279,6 +280,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     expect(text).toContain('怒爆');
     expect(text).toContain('傷害');
     expect(text).toContain('冷卻縮減');
+    expect(text).toContain('Daño a jefes y élites');
     expect(text).not.toContain('magnum');
     expect(text).not.toContain('damage');
     expect(text).not.toContain('haste');

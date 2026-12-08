@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getMap, mapAltitudeUrl, mapBaseUrl, mapCollisionUrl, mapManifestUrl, mapMinimapUrl, mapThemeCellsUrl } from './map-rules';
-import { MAPS } from './data/maps.data';
+import { maps as MAPS } from '../data/maps.data.json';
 
 describe('map-rules', () => {
   it('收錄 19 張地圖', () => {

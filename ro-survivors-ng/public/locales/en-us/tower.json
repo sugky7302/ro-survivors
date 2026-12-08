@@ -53,7 +53,8 @@
       "name": "Critical damage"
     },
     "boss": {
-      "name": "Damage to bosses and elites"
+      "name": "Damage to bosses and elites",
+      "replayName": "Daño a jefes y élites"
     },
     "dot": {
       "name": "Damage over time"
@@ -62,7 +63,8 @@
       "name": "Haste"
     },
     "cast": {
-      "name": "Cast speed"
+      "name": "Cast speed",
+      "replayName": "Rapidez de casteo"
     },
     "double": {
       "name": "Double cast"
@@ -71,25 +73,31 @@
       "name": "Area"
     },
     "reach": {
-      "name": "Melee reach"
+      "name": "Melee reach",
+      "replayName": "Alcance cuerpo a cuerpo"
     },
     "targets": {
-      "name": "Targets"
+      "name": "Targets",
+      "replayName": "Objetivos"
     },
     "proj": {
       "name": "Projectiles"
     },
     "repeat": {
-      "name": "Pulses"
+      "name": "Pulses",
+      "replayName": "Pulsos"
     },
     "pierce": {
-      "name": "Pierce"
+      "name": "Pierce",
+      "replayName": "Penetración"
     },
     "hp": {
-      "name": "Max HP"
+      "name": "Max HP",
+      "replayName": "Vida máxima"
     },
     "guard": {
-      "name": "Toughness"
+      "name": "Toughness",
+      "replayName": "Aguante"
     },
     "flee": {
       "name": "Dodge"
@@ -98,7 +106,8 @@
       "name": "Regeneration"
     },
     "lifesteal": {
-      "name": "Lifesteal"
+      "name": "Lifesteal",
+      "replayName": "Robo de vida"
     },
     "speed": {
       "name": "Speed"

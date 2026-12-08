@@ -1,5 +1,7 @@
-import { MAPS } from './data/maps.data';
-import type { MapDef } from './map';
+import mapData from '../data/maps.data.json';
+import type { MapDef } from './maps.schema';
+
+const MAPS: readonly MapDef[] = mapData.maps;
 
 /** 依 id 查詢地圖。 */
 export function getMap(id: string): MapDef | undefined {

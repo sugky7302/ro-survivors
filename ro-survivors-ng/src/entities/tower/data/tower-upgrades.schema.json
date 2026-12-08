@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./tower-upgrades.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "upgrades": {
+      "readOnly": true,
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "dmg",
+              "pace",
+              "reach",
+              "survive"
+            ]
+          },
+          "nameKey": {
+            "type": "string",
+            "pattern": "^tower\\.upgrade\\.[a-zA-Z0-9]+\\.name$"
+          },
+          "detailKey": {
+            "type": "string",
+            "pattern": "^tower\\.upgrade\\.[a-zA-Z0-9]+\\.name$"
+          },
+          "replayNameKey": {
+            "type": "string",
+            "pattern": "^tower\\.upgrade\\.[a-zA-Z0-9]+\\.replayName$"
+          },
+          "icon": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maximum": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "costBase": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "effect": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "add",
+                  "multiply"
+                ]
+              },
+              "perRank": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "field",
+              "type",
+              "perRank"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "nameKey",
+          "detailKey",
+          "icon",
+          "maximum",
+          "costBase",
+          "effect"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "upgrades"
+  ],
+  "additionalProperties": false
+}

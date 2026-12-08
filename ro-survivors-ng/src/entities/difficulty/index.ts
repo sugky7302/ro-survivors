@@ -2,11 +2,10 @@ export {
   type BinaryFlag,
   type DifficultyConfig,
   DifficultyPace,
-  type DifficultySliderDefinition,
   DifficultySliderKey,
-  type Tier3ModifierDefinition,
   Tier3ModifierKey,
 } from './model/types';
+export type { DifficultySliderDefinition, Tier3ModifierDefinition } from './model/difficulty.schema';
 
 export {
   DEFAULT_DIFFICULTY,
@@ -21,7 +20,7 @@ export {
   TIER3_MODIFIERS,
   TIER3_MODIFIER_MIN_STAGE_TIER,
   TIER3_MODIFIER_STEP_BONUS,
-} from './model/data/difficulty.data';
+} from './model/difficulty-data';
 
 export {
   applyEasyPreset,

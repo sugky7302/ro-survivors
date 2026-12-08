@@ -98,5 +98,32 @@
     "zhTw": "繁體中文",
     "ptBr": "Português (BR)",
     "ja": "日本語"
+  },
+  "difficulty": {
+    "slider": {
+      "count": "Number of enemies",
+      "damage": "Enemy damage",
+      "hp": "Enemy health",
+      "speed": "Enemy speed",
+      "events": "Number of events"
+    },
+    "modifier": {
+      "bossUp": {
+        "name": "Stronger bosses",
+        "description": "Bosses have more HP and damage, cast their skills more often and have a new attack."
+      },
+      "revenge": {
+        "name": "Vengeance",
+        "description": "When a monster dies, it may heal and empower those around it."
+      },
+      "totem": {
+        "name": "Shamanistic Totem",
+        "description": "A totem somewhere on the map empowers every monster every 10 s."
+      },
+      "caster": {
+        "name": "Shamanistic Caster",
+        "description": "A shaman somewhere on the map keeps casting skills at you."
+      }
+    }
   }
 }

@@ -1,0 +1,33 @@
+import nativeCatalog from '../data/stages.data.json';
+import expandedCatalog from '../data/expanded-stages.data.json';
+import nativeEncounters from '../data/stage-encounters.data.json';
+import expandedEncounters from '../data/expanded-encounters.data.json';
+import type { SpecialStageDefinition, StageDefinition } from './stages.schema';
+import type { FestivalBallCardSource, StageEncounterDetails } from './stage-encounters.schema';
+
+/** 依選關順序讀取資料。主線及特殊模式維持不同的查找入口。 */
+export const STAGES = nativeCatalog.stages as readonly StageDefinition[];
+export const SPECIAL_STAGES = nativeCatalog.specials as Readonly<Record<string, SpecialStageDefinition>>;
+// 建置時驗證 JSON 所含的座標 tuple 與擴充旗標。
+export const EXPANDED_STAGES = expandedCatalog.stages as unknown as readonly StageDefinition[];
+
+/** 替代 MVP 擊殺與金字塔裝備來源對照。 */
+export const MVP_SUBSTITUTES: Readonly<Record<string, readonly string[]>> = nativeCatalog.mvpSubstitutes;
+export const PYRAMID_GEAR_SOURCES: Readonly<Partial<Record<string, string>>> = nativeCatalog.pyramidGearSources;
+
+/** 已看過關卡解鎖動畫的儲存鍵前綴。 */
+export const STAGES_SEEN_KEY_PREFIX = 'ro-survivors.stages-seen.v1.';
+
+const encounters = nativeEncounters.encounters as Readonly<Partial<Record<string, StageEncounterDetails>>>;
+
+/** 原生金字塔只沿用原作裝備來源。卡片欄位維持各怪物自己的資料。 */
+export const STAGE_ENCOUNTERS: typeof encounters = {
+  ...encounters,
+  ...Object.fromEntries(Object.entries(PYRAMID_GEAR_SOURCES).map(([id, source]) => [
+    id, { gear: (source && encounters[source]?.gear) || [] },
+  ])),
+};
+
+/** 擴充模式額外顯示的遭遇資料與節慶球的卡片來源。 */
+export const EXPANDED_STAGE_ENCOUNTERS: typeof encounters = expandedEncounters.encounters;
+export const FESTIVAL_BALL_CARD_SOURCES = nativeEncounters.festivalCards as readonly FestivalBallCardSource[];

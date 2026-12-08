@@ -1,0 +1,22 @@
+{
+  "$schema": "./expanded-encounters.schema.json",
+  "$source": "擴充目錄中的擴充卡片掉落，以及既有戰鬥掉落表。",
+  "encounters": {
+    "baphomet": {
+      "gear": [],
+      "card": 4147
+    },
+    "orc_hero": {
+      "gear": [],
+      "card": 4143
+    },
+    "hatii": {
+      "gear": [],
+      "card": 4324
+    },
+    "stormy_knight": {
+      "gear": [],
+      "card": 4318
+    }
+  }
+}
