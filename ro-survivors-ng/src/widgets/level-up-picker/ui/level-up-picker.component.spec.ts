@@ -464,7 +464,7 @@ describe('選單出現動畫（使用者 2026-12-08）', () => {
     expect(slots.map((slot) => slot.style.getPropertyValue('--pk-rot'))).toEqual(['-8deg', '-4deg', '8deg']);
     expect(slots.map((slot) => slot.style.getPropertyValue('--pk-i'))).toEqual(['0', '1', '2']);
     const first = getComputedStyle(slots[0]);
-    expect(first.animationName).toContain('pk-in');
+    expect(first.animationName).toBe('reveal-in');
     expect(first.animationDuration).toBe('0.32s');
     expect(first.animationDelay).toBe('0s');
     expect(getComputedStyle(slots[2]).animationDelay).toBe('0.14s');
@@ -505,7 +505,7 @@ describe('選單出現動畫（使用者 2026-12-08）', () => {
     expect(dialog.classList.contains('motion-reduced')).toBe(true);
     const slot = root.querySelector<HTMLElement>('.pk-slot')!;
     const style = getComputedStyle(slot);
-    expect(style.animationName).toContain('pk-fade-in');
+    expect(style.animationName).toBe('fade-in');
     expect(style.animationDuration).toBe('0.15s');
     expect(style.animationDelay).toBe('0s');
     // 只剩淡入：沒有 scale/rotate 的 transform（動畫不帶 transform，計算值維持 none 或單位矩陣）。

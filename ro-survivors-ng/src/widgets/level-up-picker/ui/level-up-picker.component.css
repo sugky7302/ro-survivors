@@ -16,44 +16,30 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at 50% 45%, rgb(16 24 52 / 0.35), rgb(0 0 0 / 0.45) 72%);
-  animation: pk-fade-in var(--pk-fade-ms, 180ms) ease-out both;
+  animation: fade-in var(--pk-fade-ms, 180ms) ease-out both;
 }
 
 /* 使用者 2026-12-08：選單出現動畫。標題區由 0.85 倍放大淡入，卡片再依序放大轉正，
    全部只動 transform 與 opacity，維持 60 fps。 */
-@keyframes pk-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* 標題區與卡片共用同一組 keyframes，起始縮放與旋轉用變數區分（標題 0.85、卡片 0.6）。 */
-@keyframes pk-in {
-  from { opacity: 0; transform: scale(var(--pk-from, .6)) rotate(var(--pk-rot, 0deg)); }
-  60% { opacity: 1; }
-  to { opacity: 1; transform: none; }
-}
-
 .pk-head,
 #lu-sockets {
-  --pk-from: .85;
-  animation: pk-in var(--pk-head-ms, 220ms) ease-out both;
+  --reveal-scale: .85;
+  animation: reveal-in var(--pk-head-ms, 220ms) ease-out both;
 }
 
 .pk-slot {
-  animation: pk-in var(--pk-card-ms, 320ms) cubic-bezier(.34, 1.56, .64, 1) both;
+  --reveal-rotation: var(--pk-rot, 0deg);
+  animation: reveal-in var(--pk-card-ms, 320ms) cubic-bezier(.34, 1.56, .64, 1) both;
   animation-delay: calc(var(--pk-i, 0) * var(--pk-stagger-ms, 70ms));
 }
 
 /* 動畫期間卡片不接受點擊（誤觸防護），點擊與快捷鍵在 TS 另有一道檢查。 */
-#picker.pk-revealing .pk-card { pointer-events: none; }
+.pk-revealing .pk-card { pointer-events: none; }
 
 /* 減少動態效果：只保留 150 ms 淡入，不縮放也不旋轉。 */
 #picker.motion-reduced::before,
-#picker.motion-reduced .pk-head,
-#picker.motion-reduced #lu-sockets,
-#picker.motion-reduced .pk-slot {
-  animation: pk-fade-in var(--pk-fade-ms, 150ms) ease-out both;
-  animation-delay: 0s;
+.motion-reduced :is(.pk-head, #lu-sockets, .pk-slot) {
+  animation: fade-in var(--pk-fade-ms, 150ms) ease-out both;
 }
 
 .pk-inner {
@@ -76,7 +62,7 @@
 
 #pk-title {
   margin: 0;
-  font-size: 30px;
+  font-size: var(--pk-title-size, 30px);
   font-weight: 900;
   letter-spacing: 1px;
   color: #fff;
@@ -117,37 +103,15 @@
 .sockets { display: flex; gap: 4px; }
 
 .skill-slot {
-  position: relative;
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid var(--ro-slot-border);
-  border-radius: 9px;
-  background: var(--ro-slot);
-  box-shadow: inset 0 1px #fff, 0 1px 2px #0003;
 }
 
-.skill-slot img { width: 24px; height: 24px; image-rendering: pixelated; }
-.skill-slot.basic { border-color: var(--ro-blue-2); border-radius: 50%; background: linear-gradient(#f3f7ff, #d3e0f8); }
-.skill-slot.passive { border-color: #6fa8cf; background: linear-gradient(#f4faff, #dbecf8); }
-.skill-slot.empty { border: 1px dashed #a9b4d2; background: #ffffff80; box-shadow: none; color: #a9b4d2; font-size: 18px; font-weight: 800; }
-.slot-sep { width: 1px; margin: 4px 2px; background: linear-gradient(transparent, var(--ro-slot-border), transparent); }
+.skill-slot.empty { color: #a9b4d2; font-size: 18px; font-weight: 800; }
 
-.lvl {
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
-  min-width: 13px;
-  padding: 0 3px;
-  border-radius: 6px;
-  color: #fff;
-  background: #3a559ad9;
-  font-size: var(--fs-xs);
-  font-weight: 900;
-  line-height: 13px;
-  text-align: center;
-}
+.lvl { background: #3a559ad9; }
 
 #pk-cards { display: flex; justify-content: center; flex-wrap: wrap; gap: 26px; padding: 26px 30px; }
 .pk-slot { --q: var(--quality-accent); display: flex; flex-direction: column; width: min(210px, calc((100vw - 84px) / var(--pk-scale) / var(--n) - 26px)); }
@@ -182,9 +146,10 @@
   .pk-card:hover:not(.focused) { z-index: 1; transform: translateY(-8px) scale(1.04); }
 }
 
-.pk-key, .pk-badge, .pk-mark { position: absolute; font-weight: 900; }
+.pk-badge, .pk-mark { position: absolute; font-weight: 900; }
 
 .pk-key {
+  position: absolute;
   top: 10px;
   left: 10px;
   display: grid;
@@ -245,21 +210,21 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 84px;
-  height: 84px;
+  width: var(--pk-art-size, 84px);
+  height: var(--pk-art-size, 84px);
   margin-bottom: 4px;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 40%, #fff 30%, color-mix(in srgb, var(--q) 30%, #dfe8f8));
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--q) 60%, #fff), 0 4px 10px #24304f33;
 }
 
-.pk-art img { width: 52px; height: 52px; image-rendering: pixelated; filter: drop-shadow(0 3px 3px #0005); }
+.pk-art img { width: var(--pk-icon-size, 52px); height: var(--pk-icon-size, 52px); image-rendering: pixelated; filter: drop-shadow(0 3px 3px #0005); }
 .pk-copy { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; overflow-wrap: anywhere; }
-.pk-name { color: var(--ro-blue-3); font-size: var(--fs-xl); font-weight: 900; line-height: 1.2; }
+.pk-name { color: var(--ro-blue-3); font-size: var(--pk-name-size, var(--fs-xl)); font-weight: 900; line-height: 1.2; }
 .pk-sub { color: var(--ro-muted); font-size: var(--fs-md); font-weight: 800; }
-.pk-lines { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--ro-line); font-size: var(--fs-md); font-weight: 700; line-height: 1.4; }
+.pk-lines { display: flex; flex-direction: column; gap: var(--pk-line-gap, 6px); margin-top: var(--pk-line-margin, 4px); padding-top: var(--pk-line-padding, 10px); border-top: 1px solid var(--ro-line); font-size: var(--fs-md); font-weight: 700; line-height: 1.4; }
 /* 使用者 2026-12-08：第二行（目前值）用灰色小字。 */
-.pk-lines > span + span { color: var(--ro-muted); font-size: var(--fs-sm); font-weight: 700; }
+.pk-lines > span + span { color: var(--ro-muted); font-size: var(--fs-sm); }
 
 #pk-bar, .pk-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .pk-acts { margin-top: 12px; gap: 10px 5px; }
@@ -306,48 +271,60 @@
    `--pk-viewport-scale` 會與它相乘（1280×800 時 1.32），卡片過大而超出畫面下緣。 */
 
 @media (max-width: 720px) and (orientation: portrait) {
-  #pk-title { font-size: 24px; }
+  .pk-inner {
+    --pk-title-size: 24px;
+    --pk-art-size: 64px;
+    --pk-icon-size: 42px;
+    --pk-name-size: var(--fs-lg);
+    --pk-line-gap: 3px;
+    --pk-line-margin: 0;
+    --pk-line-padding: 6px;
+  }
   #pk-cards { flex-direction: column; flex-wrap: nowrap; gap: 18px; width: min(420px, calc((100vw - 24px) / var(--pk-scale))); padding: 14px 6px 24px; }
   .pk-slot { width: 100%; }
   .pk-card { display: grid; gap: 12px; min-height: 110px; padding: 16px 12px 12px; text-align: left; }
-  .pk-card:has(.pk-art) { grid-template-columns: 64px minmax(0, 1fr); }
-  .pk-art { width: 64px; height: 64px; margin: 0; }
-  .pk-art img { width: 42px; height: 42px; }
+  .pk-card:has(.pk-art) { grid-template-columns: var(--pk-art-size) minmax(0, 1fr); }
+  .pk-art { margin: 0; }
   .pk-badge { top: -10px; left: 14px; transform: none; }
   .pk-key { top: 13px; }
-  .pk-name { font-size: var(--fs-lg); }
-  .pk-lines { gap: 3px; margin-top: 0; padding-top: 6px; }
   .pk-card:has(.pk-ribbon) .pk-copy > :is(.pk-name, .pk-sub) { padding-inline-end: 38px; }
 }
 
 @media (max-width: 720px) and (orientation: portrait) and (max-height: 760px) {
-  .pk-inner { gap: 6px; padding-top: 8px; }
-  #pk-title { font-size: 20px; }
+  .pk-inner {
+    --pk-title-size: 20px;
+    --pk-art-size: 46px;
+    --pk-icon-size: 32px;
+    --pk-name-size: var(--fs-md);
+    --pk-line-gap: 2px;
+    --pk-line-margin: 2px;
+    --pk-line-padding: 4px;
+    gap: 6px;
+    padding-top: 8px;
+  }
   #pk-cards { gap: 12px; padding-block: 10px 16px; }
   .pk-card { min-height: 0; padding: 12px 10px 8px; }
-  .pk-card:has(.pk-art) { grid-template-columns: 46px minmax(0, 1fr); }
-  .pk-art { width: 46px; height: 46px; }
-  .pk-art img { width: 32px; height: 32px; }
   /* 原作 @93321 同一段：`#picker #lu-sockets small{display:none}`、`.pk-name{fs-md}`、`.pk-lines{margin-top:2px;padding-top:4px;gap:2px}`、`.pk-badge{fs-xs;top:-9px;padding:1px 10px}`。 */
   #lu-sockets small { display: none; }
-  .pk-name { font-size: var(--fs-md); }
-  .pk-lines { margin-top: 2px; padding-top: 4px; gap: 2px; }
   .pk-badge { font-size: var(--fs-xs); top: -9px; padding: 1px 10px; }
 }
 
 /* 原作 main-hOcO6pzu.css @93811 `@media(max-height:500px)and (orientation:landscape)`。 */
 @media (max-height: 500px) and (orientation: landscape) {
-  .pk-inner { gap: 6px; padding: 8px 0; }
-  #pk-title { font-size: 20px; }
+  .pk-inner {
+    --pk-title-size: 20px;
+    --pk-art-size: 56px;
+    --pk-icon-size: 36px;
+    --pk-name-size: var(--fs-lg);
+    --pk-line-gap: 3px;
+    --pk-line-padding: 6px;
+    gap: 6px;
+    padding: 8px 0;
+  }
   #lu-sockets { display: none; }
   #pk-cards { gap: 16px; padding: 16px 12px; flex-wrap: nowrap; }
   .pk-slot { width: min(190px, calc((100vw - 60px) / var(--pk-scale) / var(--n) - 16px)); }
   .pk-card { min-height: 0; padding: 18px 10px 10px; gap: 2px; }
-  .pk-art { width: 56px; height: 56px; }
-  .pk-art img { width: 36px; height: 36px; }
-  .pk-name { font-size: var(--fs-lg); }
-  .pk-lines { margin-top: 4px; padding-top: 6px; gap: 3px; }
-  .pk-lines li { font-size: var(--fs-sm); }
   #pk-hint { display: none; }
   #pk-bar { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
 }

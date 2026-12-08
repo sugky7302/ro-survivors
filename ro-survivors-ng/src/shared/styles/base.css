@@ -131,6 +131,13 @@ html.touch body {
   }
 }
 
+/* 分段淡入的縮放進場。使用端可設定起始比例與旋轉角度。 */
+@keyframes reveal-in {
+  from { opacity: 0; transform: scale(var(--reveal-scale, .6)) rotate(var(--reveal-rotation, 0deg)); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

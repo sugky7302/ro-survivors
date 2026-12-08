@@ -1,18 +1,5 @@
-.run-slot {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--ro-slot-border);
-  border-radius: 9px;
-  background: var(--ro-slot);
-  box-shadow: inset 0 1px #fff;
-}
-
-.run-slot img { width: 24px; height: 24px; image-rendering: pixelated; }
-.run-slot.empty { border: 1px dashed #a9b4d2; color: #a9b4d2; background: #ffffff80; box-shadow: none; font-size: 15px; font-weight: 800; }
+.run-slot { display: grid; flex: none; place-items: center; }
+.run-slot.empty { color: #a9b4d2; font-size: 15px; font-weight: 800; }
 .run-slot.locked span { filter: grayscale(1); opacity: .6; font-size: 13px; }
 .run-slot.pending { border: 1px solid #a07ae0; background: #f3ecff; color: #7a4fd0; box-shadow: 0 0 6px #a07ae0b3; font-size: 17px; }
 

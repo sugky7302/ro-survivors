@@ -21,7 +21,6 @@
 }
 
 .skill-slot {
-  position: relative;
   width: 46px;
   height: 46px;
   flex: none;
@@ -29,32 +28,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--ro-slot);
-  border: 1px solid var(--ro-slot-border);
-  border-radius: 12px;
-  box-shadow: inset 0 1px #fff, 0 1px 2px #0003;
+  --ro-skill-slot-radius: 12px;
 }
 
 .skill-slot.ready {
   box-shadow: inset 0 0 0 1px #8fd0ff, 0 0 6px #8fd0ffb3, 0 1px 2px #0003;
 }
 
-.skill-slot.basic {
-  border-color: var(--ro-blue-2);
-  background: linear-gradient(#f3f7ff, #d3e0f8);
-  border-radius: 50%;
-}
-
-.skill-slot.passive {
-  border-color: #6fa8cf;
-  background: linear-gradient(#f4faff, #dbecf8);
-}
-
-.skill-slot.empty {
-  background: #ffffff80;
-  border: 1px dashed #a9b4d2;
-  box-shadow: none;
-}
 
 .skill-slot.empty span {
   color: #a9b4d2;
@@ -63,17 +43,13 @@
 }
 
 .slot-sep {
-  width: 1px;
   align-self: stretch;
-  margin: 4px 2px;
-  background: linear-gradient(transparent, var(--ro-slot-border), transparent);
 }
 
 .skill-slot img {
   display: block;
   width: 32px;
   height: 32px;
-  image-rendering: pixelated;
 }
 
 .skill-name {
@@ -109,17 +85,6 @@
 }
 
 .skill-slot .lvl {
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
-  min-width: 13px;
-  padding: 0 3px;
-  border-radius: 6px;
-  text-align: center;
-  font-size: var(--fs-xs);
-  font-weight: 900;
-  line-height: 13px;
-  color: #fff;
   background: #3b5598e6;
   box-shadow: 0 0 0 1px #fff;
 }
@@ -137,24 +102,11 @@
 
 .run-slot,
 .run-stats-btn {
-  position: relative;
   box-sizing: border-box;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  background: var(--ro-slot);
-  border: 1px solid var(--ro-slot-border);
-  box-shadow: inset 0 1px #fff;
-}
-
-.run-slot.empty {
-  background: #ffffff80;
-  border: 1px dashed #a9b4d2;
-  box-shadow: none;
 }
 
 .run-slot.empty span {
@@ -186,7 +138,6 @@
 .run-slot img {
   width: 24px;
   height: 24px;
-  image-rendering: pixelated;
 }
 
 .run-slot .lvl {
