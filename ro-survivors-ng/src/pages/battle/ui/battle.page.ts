@@ -507,6 +507,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     });
   }
 
+  /** 載入戰鬥場景與行走格，建立模擬器並在畫面就緒後啟動迴圈。 */
   private async startBattle(): Promise<void> {
     // 每局重新產生結算 ID（原作每局 settleId 唯一，避免第二層被當成重複結算）。
     this.runSettleId = newRunSettleId();
@@ -615,17 +616,22 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (size) this.clickBounds = { x0: 0, y0: 0, x1: size.width, y1: size.height };
       if (map && isStoryId(stageId)) this.story = new StoryController(stageId, map, (x, y) => scene.isWalkable(x, y));
       const story = this.story;
+      const walkCells = this.walkGrid ? {
+        cellSize: this.walkGrid.cellSize, originX: this.walkGrid.originX, originY: this.walkGrid.originY,
+      } : undefined;
       const fieldBounds = !story && size && stageId !== 'endless' ? {
         width: size.width,
         height: size.height,
         spawnX: script.spawnCell ? (script.spawnCell[0] + 0.5) * CELL_SIZE / 2 : size.width / 2,
         spawnY: script.spawnCell ? (script.spawnCell[1] + 0.5) * CELL_SIZE / 2 : size.height / 2,
         isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
+        walkCells,
       } : undefined;
       const baseInit: BattleInitConfig = story ? {
         ...config, expandedContent, seed: this.recordSeed, mapBounds: {
           width: story.width, height: story.height, spawnX: story.spawn.x, spawnY: story.spawn.y,
           isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
+          walkCells,
         },
       } : replay ? {
         ...config,
@@ -923,7 +929,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         clickPath: this.clickPath,
       });
       this.clickPath = resolved.clickPath;
-      const battleInput: BattleInput = { moveX: resolved.moveX, moveY: resolved.moveY };
+      // 塔的重播存檔只記方向輸入，點地路徑上限交由一般地圖使用。
+      const waypoint = this.stageId !== 'endless' && this.walkGrid && resolved.clickPath?.[0];
+      const battleInput: BattleInput = {
+        moveX: resolved.moveX,
+        moveY: resolved.moveY,
+        ...(waypoint && { waypointDistance: Math.hypot(waypoint.x - before.player.x, waypoint.y - before.player.y) }),
+      };
       if (this.stageId === 'endless') {
         appendReplayInput(this.recordRuns, battleInput.moveX, battleInput.moveY);
         this.recordTick += 1;

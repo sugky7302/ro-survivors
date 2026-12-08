@@ -3,7 +3,8 @@ import type { RunSnapshotV1 } from '@entities/run-session';
 import type { ExpandedStatusId } from '@entities/status-effect';
 import type { BattleBossArea, BattleBossAttackTelegraph, BattleBossBlade, BattleBossTrace, BattleBossZone, BattleEvent, BattleMapBounds, BattleMonsterState } from '../battle-state';
 import { createMulberry32 } from '../deterministic-rng';
-import { connectedWalkablePoints, NEAREST_WALKABLE_CELL, nearestWalkablePoint } from '../nearest-walkable';
+import { connectedWalkablePoints, groundChargeDistance, hasWalkableLine, nearestWalkablePoint, sweepGroundMotion } from '../nearest-walkable';
+import { nonNegativeNumber, snapshotRecord } from '../pyramid-snapshot';
 import { isShamanCaster, type RuntimeMonster } from '../wave-spawner';
 import { BOSS_CAST_SOUNDS, bossAttackDefinitions, bossPhaseDefinitions, type BossAttack, type BossPhaseAttack } from './catalog';
 import type { BossCast, BossDamage, Factory, Impact, PersistentArea, Point } from './cast';
@@ -99,28 +100,9 @@ function walkableLanding(bounds: BattleMapBounds, origin: Point, target: Point):
   return isWalkable(nearest.x, nearest.y) ? nearest : { x: origin.x, y: origin.y };
 }
 
-/** 衝鋒依行走格尺寸細分，逐段解析碰撞與沿牆滑動。 */
+/** 將地面衝鋒限制在沿線可通過的範圍。 */
 function sweepDash(bounds: BattleMapBounds, from: Point, to: Point): Point {
-  if (!bounds.isWalkable) return to;
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (NEAREST_WALKABLE_CELL / 4)));
-  let { x, y } = from;
-  for (let i = 0; i < steps; i++) {
-    const nextX = x + dx / steps;
-    const nextY = y + dy / steps;
-    if (bounds.isWalkable(nextX, nextY)) {
-      x = nextX;
-      y = nextY;
-    } else if (dx !== 0 && bounds.isWalkable(nextX, y)) {
-      x = nextX;
-    } else if (dy !== 0 && bounds.isWalkable(x, nextY)) {
-      y = nextY;
-    } else {
-      break;
-    }
-  }
-  return { x, y };
+  return sweepGroundMotion(bounds, from, to, false);
 }
 
 function controlled(monster: RuntimeMonster): boolean {
@@ -187,6 +169,39 @@ export class BossAttackController {
     const throne = brain?.throne ?? this.resumedThrones.get(monster);
     return (brain?.burrow?.until ?? 0) > now || (brain?.flight?.until ?? 0) > now
       || Boolean(brain?.bell && !brain.bell.tolled) || Boolean(throne && throne.mode !== 'fight');
+  }
+
+  /** 保存頭目及施法者仍有效的施放鎖與招式冷卻，不保留已失效的畫面事件。 */
+  snapshotPyramidBrain(monster: RuntimeMonster, now: number) {
+    const brain = this.brains.get(monster);
+    return {
+      hitGrace: Math.max(0, (this.trueDamageReadyAt.get(monster) ?? now) - now) / 1000,
+      ...(brain && {
+        gcd: Math.max(0, brain.globalReadyAt - now) / 1000,
+        busy: Math.max(0, brain.lockedUntil - now) / 1000,
+        cooldowns: brain.attacks.map((attack, index) => ({
+          skill: attack.nameKey, remaining: Math.max(0, (brain.readyAt[index] ?? now) - now) / 1000,
+        })),
+      }),
+    };
+  }
+
+  /** 以現行招式名稱比對冷卻，並保留原本的施放鎖。 */
+  resumePyramidBrain(monster: RuntimeMonster, raw: unknown, now: number, tier3: boolean): void {
+    const saved = snapshotRecord(raw);
+    if (saved?.['v'] !== 1 || (monster.tier === 'normal' && !isShamanCaster(monster))) return;
+    const grace = Math.min(3, nonNegativeNumber(saved['hitGrace']));
+    if (grace > 0) this.trueDamageReadyAt.set(monster, now + grace * 1000);
+    if (!Array.isArray(saved['cooldowns']) && typeof saved['gcd'] !== 'number' && typeof saved['busy'] !== 'number') return;
+    const brain = this.createBrain(monster, now, true, false, true, tier3, 'pyramid');
+    brain.globalReadyAt = now + Math.min(30, nonNegativeNumber(saved['gcd'])) * 1000;
+    brain.lockedUntil = now + Math.min(30, nonNegativeNumber(saved['busy'])) * 1000;
+    const cooldowns = (Array.isArray(saved['cooldowns']) ? saved['cooldowns'] : []).map(snapshotRecord);
+    brain.attacks.forEach((attack, index) => {
+      const entry = cooldowns.find((slot) => slot?.['skill'] === attack.nameKey);
+      if (entry) brain.readyAt[index] = now + Math.min(300, nonNegativeNumber(entry['remaining'])) * 1000;
+    });
+    this.brains.set(monster, brain);
   }
 
   snapshotBell(monster: RuntimeMonster, indexOf: (monster: RuntimeMonster) => number) {
@@ -458,6 +473,7 @@ export class BossAttackController {
     }
   }
 
+  /** 為一次招式建立場地查詢和延遲動作介面。 */
   private cast(
     monster: RuntimeMonster, brain: Brain, host: BossAttackHost, run: Factory, target: Point,
   ): number {
@@ -588,6 +604,8 @@ export class BossAttackController {
         };
       },
       isWalkable: (point) => host.bounds.isWalkable?.(point.x, point.y) ?? true,
+      groundChargeDistance: (origin, angle, length) => groundChargeDistance(host.bounds, origin, angle, length),
+      clearLine: (origin, target) => hasWalkableLine(host.bounds.isWalkable, origin.x, origin.y, target.x, target.y, host.bounds.walkCells),
       jumpLanding: safePoint,
       hit: hitArea,
       during,

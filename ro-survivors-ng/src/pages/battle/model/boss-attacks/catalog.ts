@@ -173,6 +173,7 @@ interface FirePatch {
   readonly multiplier: number;
 }
 
+/** 先計算牆前落點，再依同一距離建立預警、位移和沿線特效。 */
 function lineCharge(
   length: number, width: number, windupMs: number, damage: number,
   material: ChargeMaterial = 'dust', trail?: FirePatch, streak = false,
@@ -182,15 +183,16 @@ function lineCharge(
     const aim = cast.aim();
     const angle = Math.atan2(aim.y - origin.y, aim.x - origin.x);
     const travelMs = 280;
-    const destination = { x: origin.x + Math.cos(angle) * length, y: origin.y + Math.sin(angle) * length };
+    const distance = cast.groundChargeDistance?.(origin, angle, length) ?? length;
+    const destination = { x: origin.x + Math.cos(angle) * distance, y: origin.y + Math.sin(angle) * distance };
     cast.face(aim);
-    const area = { kind: 'line', ...origin, angle, radius: length, width } as const;
+    const area = { kind: 'line', ...origin, angle, radius: distance, width } as const;
     cast.warn(area, windupMs, damage, undefined, () => {
       cast.attack();
       cast.move(origin, destination, 0, travelMs, 'dash');
       if (material === 'gold') cast.areaEffect(area, 'gold_dash');
       if (streak) cast.areaEffect(area, 'charge');
-      const count = Math.max(2, Math.round(length / (width * 1.6)));
+      const count = Math.max(2, Math.round(distance / (width * 1.6)));
       for (let i = 0; i < count; i++) {
         cast.at((i + 0.5) / count * travelMs, () => {
           const point = cast.origin();
@@ -198,6 +200,9 @@ function lineCharge(
           if (trail) firePatch(cast, point, width * 0.55, trail);
         });
       }
+    }, () => {
+      const target = cast.liveAim();
+      return !!target && (cast.clearLine?.(origin, target) ?? true);
     });
     return windupMs + travelMs + 200;
   };

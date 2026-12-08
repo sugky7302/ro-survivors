@@ -15,6 +15,7 @@ import type { PetCollection } from '@entities/pet';
 import type { RunSnapshotV1 } from '@entities/run-session';
 import type { ExpandedStatusId } from '@entities/status-effect';
 import type { TowerProgress } from '@entities/tower';
+import type { WalkCellGeometry } from '@shared/lib/walk-grid';
 
 /** 戰鬥模擬生命週期狀態 */
 export type BattlePhase = 'running' | 'paused' | 'picker' | 'victory' | 'defeat';
@@ -23,6 +24,8 @@ export type BattlePhase = 'running' | 'paused' | 'picker' | 'victory' | 'defeat'
 export interface BattleInput {
   readonly moveX: number;
   readonly moveY: number;
+  /** 點擊移動在此步內可前進的最遠距離。 */
+  readonly waypointDistance?: number;
   /** 選用：手動瞄準方向（單位向量），未提供時自動鎖定最近敵人或朝向移動方向 */
   readonly aimX?: number;
   readonly aimY?: number;
@@ -37,6 +40,7 @@ export interface BattleMapBounds {
   readonly spawnX: number;
   readonly spawnY: number;
   readonly isWalkable?: (x: number, y: number) => boolean;
+  readonly walkCells?: WalkCellGeometry;
 }
 
 /** 角色實戰完整屬性表（對齊 bundle bJ） */
@@ -452,6 +456,7 @@ export interface BattleZoneState {
 export type BattlePickupKind =
   | 'gem'
   | 'meat'
+  | 'magnet'
   | 'zeny'
   | 'chest'
   | 'gear'

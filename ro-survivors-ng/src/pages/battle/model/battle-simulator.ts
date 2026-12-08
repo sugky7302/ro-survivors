@@ -62,9 +62,13 @@ import { bounceThrowStone, hitDeityArea } from './skill-deity-effects';
 import type { DeityDash, Vending, SkillPoint } from './skill-execution-host';
 import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
 import {
+  capturePyramidMonster, capturePyramidPlayer, nonNegativeNumber, restorePyramidMonster,
+  restorePyramidPlayer, snapshotRecord, type RuntimeBuff,
+} from './pyramid-snapshot';
+import {
   FESTIVAL_RARE_BOSS, FESTIVAL_RITUAL_MS, festivalRareAtStart, restoreFestivalRare, startFestivalRitual,
 } from './festival-rare';
-import { nearestWalkablePoint } from './nearest-walkable';
+import { connectedWalkablePoints, nearestWalkablePoint, sweepGroundMotion } from './nearest-walkable';
 import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
 import { BossAttackController } from './boss-attacks/controller';
 import { THRONE_FINAL_AT_MS } from './boss-attacks/goblin-throne';
@@ -214,16 +218,9 @@ import {
   tickWaveSpawner,
   toPublicMonsterState,
   triggerTier3Revenge,
+  recomputeMonsterT3Damage,
   updateMonstersMovementAndAttacks,
 } from './wave-spawner';
-
-interface RuntimeBuff {
-  readonly id: string;
-  value: number;
-  remainingMs: number;
-  durationMs: number;
-  stacks: number;
-}
 
 interface ProjectileCarry {
   readonly kind: 'drag' | 'vortex';
@@ -331,8 +328,9 @@ const SKILL_EFFECT_SHAKES: Readonly<Record<string, readonly [durationMs: number,
 };
 
 /** 預設純 TypeScript 戰鬥模擬器實作 */
-const RUN_PICKUP_KINDS = new Set(['gem', 'meat', 'zeny', 'chest', 'gear', 'card', 'egg', 'jewel', 'ball', 'shrine']);
+const RUN_PICKUP_KINDS = new Set(['gem', 'meat', 'zeny', 'chest', 'gear', 'card', 'egg', 'jewel', 'ball', 'shrine', 'magnet']);
 
+/** 管理純 TypeScript 戰鬥模擬的執行期狀態與續玩快照。 */
 export class DefaultBattleSimulator implements BattleSimulator {
   private config!: BattleInitConfig;
   private rng = createMulberry32(0);
@@ -865,7 +863,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       dtMs: clampedDtMs,
       playerX: this.playerX,
       playerY: this.playerY,
-      playerDead: this.dead,
+      playerDead: this.dead || this.buffs.some(({ id }) => id === 'hidden'),
       bounds: this.mapBounds,
       difficulty: this.difficulty,
       poisonSlow: this.stats.poisonSlow,
@@ -881,7 +879,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         allowFieldOnlyAttacks: !this.endless,
         fieldStageId: this.config.isStory || this.endless ? undefined : this.waveState.script.stageId,
         target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
-        pullPlayer: ({ x, y }) => this.resolvePlayerPosition(x, y),
+        pullPlayer: ({ x, y }) => this.resolvePlayerPosition(x, y, false),
         hurt: (damage, trueDamage = false, source = monster) => this.hurtPlayer(damage, source, trueDamage),
         inflictPlayerStatus: (statusId, chance) => this.applyPlayerExpandedStatus(statusId, chance),
         startThroneClock: this.waveState.script.stageId === 'goblin_throne' ? () => {
@@ -1264,9 +1262,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     if (source === 'deity') {
-      this.pendingPicker = null;
-      this.phase = 'running';
-      this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
+      this.finishSkillDeityPicker();
       return;
     }
 
@@ -1486,12 +1482,20 @@ export class DefaultBattleSimulator implements BattleSimulator {
       return this.getState();
     }
     this.setSkillDeity(skillId);
-    if (this.phase === 'picker' && this.pendingPicker?.source === 'deity') {
+    if (this.phase === 'picker' && this.pendingPicker?.source === 'deity') this.finishSkillDeityPicker();
+    return this.getState();
+  }
+
+  /** 金字塔選完神祇後先處理尚未選完的一般升級。 */
+  private finishSkillDeityPicker(): void {
+    if (this.waveState.script.stageId === 'pyramid' && !this.isBankMode() && this.pendingLevelUps > 0) {
+      this.openLevelPicker('level');
+      this.resolveAutomaticPicker();
+    } else {
       this.pendingPicker = null;
       this.phase = 'running';
       this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
     }
-    return this.getState();
   }
 
   setPaused(paused: boolean): BattleState {
@@ -1654,6 +1658,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       dmgMax.set(skillId, entry.maxHit);
     }
 
+    const pyramid = this.waveState.script.stageId === 'pyramid';
     const activeBosses = this.monsters.filter((m) => !m.dead && (m.tier === 'mini' || m.tier === 'mvp'));
     const bosses = activeBosses.map((m) => {
       const moonBell = this.bossAttacks.snapshotBell(m, (guardian) => activeBosses.indexOf(guardian));
@@ -1667,6 +1672,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         maxHp: Math.round(m.maxHp),
         ...(m.bossPhase ? { bossPhase: m.bossPhase } : {}),
         ...(m.enraged ? { enraged: true } : {}),
+        ...(pyramid ? { combat: this.capturePyramidCombat(m) } : {}),
         ...(moonBell ? { moonBell } : {}),
         ...(geffenEncounter ? { geffenEncounter } : {}),
         ...(goblinThrone ? { goblinThrone } : {}),
@@ -1681,6 +1687,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         x: p.x,
         y: p.y,
         value: p.value,
+        ...(pyramid ? { magnet: p.magnetizing, vacuum: p.vacuum } : {}),
         ...(p.itemId !== undefined ? { ref: p.itemId } : {}),
         ...(p.quality !== undefined ? { quality: p.quality } : {}),
         ...(p.jewelKey !== undefined ? { jewel: p.jewelKey } : {}),
@@ -1698,6 +1705,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.autoSelectSkills ? { autoPick: 1 as const } : {}),
         ...(this.autoSelectChests ? { autoChest: 1 as const } : {}),
         ...(this.skillDeityPending ? { skillDeityPending: 1 as const } : {}),
+        ...(pyramid ? {
+          pyramidPlayer: {
+            ...capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, this.pendingPicker?.source === 'deity'),
+            ...(this.shield > 0 ? { shieldHp: this.shield } : {}),
+            ...(this.bastion && this.bastion.expiresMs > this.elapsedMs ? {
+              bastion: { remaining: this.bastion.remaining, absorbed: this.bastion.absorbed,
+                remainingMs: this.bastion.expiresMs - this.elapsedMs },
+            } : {}),
+          },
+          ...(this.difficulty.totem === 1 || this.difficulty.caster === 1 ? { pyramidModifiers: this.capturePyramidModifiers() } : {}),
+          ...(this.lootUntilMs !== null ? { closeAt: this.lootUntilMs / 1000 } : {}),
+        } : {}),
         hp: Math.round(this.hp),
         zeny: this.zeny,
         kills: this.kills,
@@ -1794,6 +1813,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   fromSnapshot(snapshot: RunSnapshotV1, config: BattleInitConfig): BattleState {
     const restored = restoreRunSnapshot(snapshot);
     const snap = restored.snapshot;
+    const pyramid = snap.stage === 'pyramid';
 
     const restoredDifficulty = snap.difficulty
       ? normalizeDifficulty(snap.difficulty as Partial<DifficultyConfig>)
@@ -1861,8 +1881,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const focused = snap.perks?.['focused'];
     if (Array.isArray(focused)) for (const id of focused) if (typeof id === 'string') this.focusedIds.add(id);
 
-    this.playerX = snap.player.x;
-    this.playerY = snap.player.y;
+    const { isWalkable, width, height } = this.mapBounds;
+    const point = pyramid && isWalkable
+      ? nearestWalkablePoint(isWalkable, width, height, snap.player.x, snap.player.y) : snap.player;
+    this.playerX = point.x;
+    this.playerY = point.y;
     this.charBaseExpGained = snap.charExp.base ?? 0;
     this.charJobExpGained = snap.charExp.job ?? 0;
     this.charTrackBaseLevel = snap.charExp.level ?? config.character.level;
@@ -1889,6 +1912,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.skills.unshift(createRuntimeSkillSlot(this.loadout.basicSkillId, true));
     }
 
+    const pyramidPlayer = pyramid ? restorePyramidPlayer(snap.pyramidPlayer, this.skills) : undefined;
+    if (pyramidPlayer) {
+      this.buffs = pyramidPlayer.buffs;
+      this.invulnMs = pyramidPlayer.shieldMs;
+      const player = snapshotRecord(snap.pyramidPlayer);
+      this.shield = nonNegativeNumber(player?.['shieldHp']);
+      const bastion = snapshotRecord(player?.['bastion']);
+      const remaining = nonNegativeNumber(bastion?.['remaining']);
+      const remainingMs = nonNegativeNumber(bastion?.['remainingMs']);
+      if (remaining > 0 && remainingMs > 0) {
+        this.bastion = { remaining, absorbed: nonNegativeNumber(bastion?.['absorbed']), expiresMs: this.elapsedMs + remainingMs };
+      }
+    }
     this.skillSlots = snap.slots.filter((s): s is string => typeof s === 'string');
 
     // 還原被動技能
@@ -1955,16 +1991,20 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     // 還原場上 Boss 與拾取物
+    const reachable = pyramid && isWalkable
+      ? connectedWalkablePoints(isWalkable, width, height, this.playerX, this.playerY) : undefined;
     const restoredBosses: (RuntimeMonster | undefined)[] = [];
     for (const [index, b] of snap.bosses.entries()) {
       const defId = typeof b['id'] === 'string' ? b['id'] : null;
       if (!defId) continue;
+      const x = typeof b['x'] === 'number' && Number.isFinite(b['x']) ? b['x'] : this.playerX + 320;
+      const y = typeof b['y'] === 'number' && Number.isFinite(b['y']) ? b['y'] : this.playerY;
+      const position = reachable ? nearestWalkablePoint(reachable, width, height, x, y) : { x, y };
       const boss = createRuntimeMonster({
         id: this.nextEntityId++,
         defId,
         stats: this.waveState.script.bosses.find(({ id }) => id === defId)?.stats,
-        x: typeof b['x'] === 'number' ? b['x'] : this.playerX + 320,
-        y: typeof b['y'] === 'number' ? b['y'] : this.playerY,
+        ...position,
         elapsedSec: snap.time,
         difficulty: this.difficulty,
         stageTier: this.waveState.script.stageTier,
@@ -1979,6 +2019,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           boss.bossPhase = bossPhase;
         }
         if (b['enraged'] === true) boss.enraged = true;
+        if (pyramid) this.restorePyramidCombat(boss, b['combat']);
         restoredBosses[index] = boss;
         this.monsters.push(boss);
       }
@@ -1992,11 +2033,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
         (id, point, quiet) => this.spawnEncounterMinion(id, point, quiet));
     });
 
+    if (pyramid) {
+      this.restorePyramidModifiers(snap, reachable);
+      if (this.lootUntilMs === null && typeof snap.closeAt === 'number' && Number.isFinite(snap.closeAt) && snap.closeAt >= 0
+        && snap.bosses.length === 0 && this.waveState.nextBossIndex >= this.waveState.script.bosses.length) {
+        this.lootUntilMs = Math.max(this.elapsedMs, snap.closeAt * 1000);
+        this.victoryGraceMs = this.lootUntilMs - this.elapsedMs;
+      }
+    }
+
     for (const p of snap.pickups) {
       const rawKind = p['kind'];
       const gemIcon = isGemIcon(rawKind) ? rawKind : undefined;
       const kind = gemIcon ? 'gem' : rawKind === 'loot' ? 'gear' : rawKind === 'drop' ? 'jewel' : rawKind;
       if (typeof kind !== 'string' || !RUN_PICKUP_KINDS.has(kind)) continue;
+      if (pyramid && (![p['x'], p['y']].every((value) => typeof value === 'number' && Number.isFinite(value))
+        || (p['value'] !== undefined && nonNegativeNumber(p['value'], -1) < 0))) continue;
       const itemId = p['ref'] ?? p['itemId'];
       const jewel = p['jewel'] ?? p['jewelKey'];
       const ball = p['ball'] ?? p['ballIndex'];
@@ -2011,8 +2063,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         quality: typeof p['quality'] === 'number' ? p['quality'] : undefined,
         jewelKey: typeof jewel === 'string' ? jewel : undefined,
         ballIndex: ball === 0 || ball === 1 || ball === 2 ? ball : undefined,
-        magnetizing: false,
-        vacuum: false,
+        magnetizing: pyramid && (p['magnet'] === true || (p['vacuum'] === undefined && this.lootUntilMs !== null && kind !== 'chest')),
+        vacuum: pyramid && (p['vacuum'] === true || (p['vacuum'] === undefined && this.lootUntilMs !== null && kind !== 'chest')),
         dead: false,
       });
       if (kind === 'egg' && typeof itemId === 'number') {
@@ -2082,11 +2134,96 @@ export class DefaultBattleSimulator implements BattleSimulator {
       });
       this.phase = 'picker';
       this.pendingChestCost = hand.source === 'chest' ? hand.chestCost ?? 0 : 0;
-    } else if (this.pendingLevelUps > 0 && !this.isBankMode()) {
+    } else if (!(pyramidPlayer?.deityOpen && this.askSkillDeity()) && this.pendingLevelUps > 0 && !this.isBankMode()) {
       this.openLevelPicker('level');
     }
     this.resolveAutomaticPicker();
     return this.getState();
+  }
+
+  /** 組合限時狀態和頭目冷卻。續玩時丟棄場上未結算的招式事件。 */
+  private capturePyramidCombat(monster: RuntimeMonster) {
+    return {
+      v: 1,
+      ...capturePyramidMonster(monster),
+      ...this.bossAttacks.snapshotPyramidBrain(monster, this.elapsedMs),
+    };
+  }
+
+  /** 先還原已生效的頭目狀態，再建立控制器及剩餘冷卻。 */
+  private restorePyramidCombat(monster: RuntimeMonster, raw: unknown): void {
+    restorePyramidMonster(monster, raw);
+    recomputeMonsterT3Damage(monster);
+    this.bossAttacks.resumePyramidBrain(monster, raw, this.elapsedMs, this.difficulty.bossUp === 1);
+  }
+
+  /** 記錄兩種詞綴單位、生成時程，以及每座圖騰尚未發出脈衝的時間。 */
+  private capturePyramidModifiers() {
+    const seconds = this.elapsedMs / 1000;
+    const active = this.monsters.filter((monster) => monster.isT3Unit && !monster.dead);
+    /** 擷取重新建立單位所需的現行數值。 */
+    const captureUnit = (monster: RuntimeMonster) => ({
+      id: monster.defId, x: monster.x, y: monster.y, hp: monster.hp, maxHp: monster.maxHp,
+      damage: monster.baseDamage, speedMult: monster.speedMult, combat: this.capturePyramidCombat(monster),
+    });
+    return {
+      v: 1,
+      minute: Math.floor(seconds / 60),
+      mvp: this.waveState.script.bosses.slice(0, this.waveState.nextBossIndex).some(({ id }) => getMonster(id)?.tier === 'mvp'),
+      nextTotemAt: Number.isFinite(this.waveState.t3TotemTimerSec) ? this.waveState.t3TotemTimerSec : null,
+      nextCasterAt: Number.isFinite(this.waveState.t3CasterTimerSec) ? this.waveState.t3CasterTimerSec : null,
+      totems: active.filter((monster) => monster.defId === 't3_totem').map((monster) => ({
+        ...captureUnit(monster), pulseIn: Math.max(0, (monster.pyramidTotemPulseAtSec ?? seconds) - seconds),
+      })),
+      casters: active.filter((monster) => monster.defId === 't3_caster').map(captureUnit),
+    };
+  }
+
+  /** 從尚未發生的詞綴輪次續玩。舊快照無法推定的場上單位維持空白。 */
+  private restorePyramidModifiers(snapshot: RunSnapshotV1, reachable: BattleMapBounds['isWalkable']): void {
+    const { width, height } = this.mapBounds;
+    const saved = snapshotRecord(snapshot.pyramidModifiers);
+    const valid = saved?.['v'] === 1;
+    const seconds = this.elapsedMs / 1000;
+    const nextOddMinute = (Math.floor((seconds + 60) / T3_CASTER_INTERVAL_SEC) * T3_CASTER_INTERVAL_SEC) + 60;
+    this.waveState.t3TotemTimerSec = valid ? nonNegativeNumber(saved['nextTotemAt'], nextOddMinute) : nextOddMinute;
+    if (valid) this.waveState.t3CasterTimerSec = nonNegativeNumber(saved['nextCasterAt'], this.waveState.t3CasterTimerSec);
+    if (saved?.['mvp'] === true
+      || this.waveState.script.bosses.slice(0, this.waveState.nextBossIndex).some(({ id }) => getMonster(id)?.tier === 'mvp')) {
+      this.waveState.t3TotemTimerSec = this.waveState.t3CasterTimerSec = Infinity;
+      return;
+    }
+    if (!valid) return;
+    for (const [enabled, key, id] of [
+      [this.difficulty.totem, 'totems', 't3_totem'],
+      [this.difficulty.caster, 'casters', 't3_caster'],
+    ] as const) {
+      const units = saved[key];
+      if (enabled !== 1 || !Array.isArray(units)) continue;
+      for (const raw of units.slice(0, Math.ceil(this.waveState.script.runLengthSec / T3_CASTER_INTERVAL_SEC))) {
+        const unit = snapshotRecord(raw);
+        if (unit?.['id'] !== id) continue;
+        const x = nonNegativeNumber(unit['x'], -1);
+        const y = nonNegativeNumber(unit['y'], -1);
+        const hp = nonNegativeNumber(unit['hp']);
+        const maxHp = nonNegativeNumber(unit['maxHp']);
+        if (x < 0 || x >= width || y < 0 || y >= height || !hp || !maxHp) continue;
+        const position = reachable ? nearestWalkablePoint(reachable, width, height, x, y) : { x, y };
+        if (reachable && !reachable(position.x, position.y)) continue;
+        const monster = createRuntimeMonster({
+          id: this.nextEntityId++, defId: id, ...position, elapsedSec: seconds, difficulty: this.difficulty,
+          stageTier: this.waveState.script.stageTier, gemExpMult: this.waveState.script.gemExpMult, elite: true, isT3Unit: true,
+        });
+        if (!monster) continue;
+        monster.maxHp = maxHp;
+        monster.hp = Math.min(hp, maxHp);
+        monster.baseDamage = nonNegativeNumber(unit['damage'], monster.baseDamage);
+        monster.speedMult = Math.min(10, nonNegativeNumber(unit['speedMult'], monster.speedMult));
+        if (id === 't3_totem') monster.pyramidTotemPulseAtSec = seconds + Math.min(10, nonNegativeNumber(unit['pulseIn']));
+        this.restorePyramidCombat(monster, unit['combat']);
+        this.monsters.push(monster);
+      }
+    }
   }
 
   // ── 內部輔助方法 ──────────────────────────────────────────────────────────
@@ -2298,6 +2435,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     for (const fn of due) fn();
   }
 
+  /** 依角色狀態與輸入投影位移，點地移動至多前進到目前路徑點。 */
   private updatePlayerMovement(
     dtSec: number,
     input: BattleInput,
@@ -2338,7 +2476,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.stats.speedMult *
       (1 + buffs.speed) *
       Math.max(0.25, 1 - effectiveBuffSlow) *
-      effectiveStatusMoveMult;
+      effectiveStatusMoveMult *
+      (this.buffs.some(({ id }) => id === 'hidden') ? 1.3 : 1);
 
     this.playerVx = mx * speed;
     this.playerVy = my * speed;
@@ -2361,22 +2500,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.aimY = this.facingY;
     }
 
-    this.resolvePlayerPosition(this.playerX + this.playerVx * dtSec, this.playerY + this.playerVy * dtSec);
+    const requested = Math.hypot(this.playerVx, this.playerVy) * dtSec;
+    const stepSec = input.waypointDistance !== undefined && requested > input.waypointDistance
+      ? dtSec * input.waypointDistance / requested : dtSec;
+    this.resolvePlayerPosition(this.playerX + this.playerVx * stepSec, this.playerY + this.playerVy * stepSec);
   }
 
-  private resolvePlayerPosition(x: number, y: number): void {
+  /** 套用場地邊界及行走格碰撞。拉扯與衝鋒在牆前停下。 */
+  private resolvePlayerPosition(x: number, y: number, slide = true): void {
     const pad = PLAYER_COLLISION_RADIUS;
-    const nextX = Math.max(pad, Math.min(this.mapBounds.width - pad, x));
-    const nextY = Math.max(pad, Math.min(this.mapBounds.height - pad, y));
-
-    if (!this.mapBounds.isWalkable || this.mapBounds.isWalkable(nextX, nextY)) {
-      this.playerX = nextX;
-      this.playerY = nextY;
-    } else {
-      // 單軸滑牆處理
-      if (this.mapBounds.isWalkable(nextX, this.playerY)) this.playerX = nextX;
-      else if (this.mapBounds.isWalkable(this.playerX, nextY)) this.playerY = nextY;
-    }
+    const to = {
+      x: Math.max(pad, Math.min(this.mapBounds.width - pad, x)),
+      y: Math.max(pad, Math.min(this.mapBounds.height - pad, y)),
+    };
+    const position = sweepGroundMotion(this.mapBounds, { x: this.playerX, y: this.playerY }, to, slide);
+    this.playerX = position.x;
+    this.playerY = position.y;
   }
 
   private updatePlayerRegen(
@@ -2611,6 +2750,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     };
   }
 
+  /** 沿地面逐步移動衝鋒中的角色，結束時在實際可達落點結算。 */
   private advanceDeityDash(dtSec: number): void {
     const dash = this.deityDash!;
     const { effect } = dash;
@@ -2618,18 +2758,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     dash.ageMs = Math.min(effect.durationMs, dash.ageMs + dtSec * 1000);
     const progress = dash.ageMs / effect.durationMs;
     const distance = effect.distance * ((1 - oldProgress) ** 2 - (1 - progress) ** 2);
-    const pad = PLAYER_COLLISION_RADIUS;
-    const x = Math.max(pad, Math.min(this.mapBounds.width - pad, this.playerX + effect.dirX * distance));
-    const y = Math.max(pad, Math.min(this.mapBounds.height - pad, this.playerY + effect.dirY * distance));
-    const isWalkable = this.mapBounds.isWalkable;
-    if (!isWalkable || isWalkable(x, y)) {
-      this.playerX = x;
-      this.playerY = y;
-    } else if (isWalkable(x, this.playerY)) {
-      this.playerX = x;
-    } else if (isWalkable(this.playerX, y)) {
-      this.playerY = y;
-    }
+    this.resolvePlayerPosition(this.playerX + effect.dirX * distance, this.playerY + effect.dirY * distance, false);
     this.playerVx = this.playerVy = 0;
     this.moving = progress < 1;
     this.stillTimeSec = 0;
@@ -2692,8 +2821,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
             const dy = target.y - origin.y;
             const distance = Math.hypot(dx, dy) || 1;
             const factor = 1 - Math.max(0, distance - 22) / distance * progress;
-            monster.x = origin.x + dx * factor;
-            monster.y = origin.y + dy * factor;
+            Object.assign(monster, sweepGroundMotion(this.mapBounds, monster, {
+              x: origin.x + dx * factor, y: origin.y + dy * factor,
+            }, false));
             monster.kx = monster.ky = 0;
             if (step === 8) {
               monster.statuses.stunMs = Math.max(monster.statuses.stunMs, 500);
@@ -2902,8 +3032,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
             const monster = this.monsters.find((candidate) => candidate.id === target.id && !candidate.dead);
             if (!monster) return;
             const progress = 1 - (1 - step / 15) ** 3;
-            monster.x = target.x + (endX - target.x) * progress;
-            monster.y = target.y + (endY - target.y) * progress;
+            Object.assign(monster, sweepGroundMotion(this.mapBounds, monster, {
+              x: target.x + (endX - target.x) * progress, y: target.y + (endY - target.y) * progress,
+            }, false));
             monster.kx = monster.ky = 0;
             monster.statuses.stunMs = Math.max(monster.statuses.stunMs, 100);
           },
@@ -4415,6 +4546,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return true;
   }
 
+  /** 發放地面獎勵，吸鐵只改變場上其他拾取物的吸附狀態。 */
   private collectPickup(p: RuntimePickup, silent = false): void {
     this.events.push({
       type: 'pickup',
@@ -4428,6 +4560,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
     switch (p.kind) {
       case 'gem':
         this.gainRunExp(p.value);
+        break;
+      case 'magnet':
+        for (const pickup of this.pickups) {
+          if (pickup.dead || pickup.kind === 'magnet' || pickup.kind === 'meat' || pickup.kind === 'chest') continue;
+          pickup.magnetizing = pickup.vacuum = true;
+        }
+        this.events.push({ type: 'sfx', sound: 'ef_blessing', volume: 0.5 });
         break;
       case 'meat':
         this.healPlayer(p.value * this.stats.potionMult);

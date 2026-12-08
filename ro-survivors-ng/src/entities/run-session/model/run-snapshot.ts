@@ -33,6 +33,7 @@ export interface RunPlayerStatusSnapshot {
   readonly stacks: number;
 }
 
+/** 本局續玩資料。金字塔的版本化欄位可省略，讓既有快照繼續可讀。 */
 export interface RunSnapshotV1 {
   readonly v: 1;
   readonly savedAt?: number;
@@ -44,6 +45,9 @@ export interface RunSnapshotV1 {
   readonly pendingLevelUps?: number;
   readonly autoPick?: 1;
   readonly skillDeityPending?: 1;
+  readonly pyramidPlayer?: JsonRecord;
+  readonly pyramidModifiers?: JsonRecord;
+  readonly closeAt?: number;
   readonly autoChest?: 1;
   readonly banked?: readonly unknown[];
   readonly hp?: number;

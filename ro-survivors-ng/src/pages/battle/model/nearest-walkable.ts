@@ -9,25 +9,65 @@
  * 依曼哈頓環（Chebyshev 外圈）向外搜尋，回傳第一個可行走格的格子中心。
  */
 
+import { canWalkStep, clearWalkableSegment, type Point, type WalkCellGeometry } from '@shared/lib/walk-grid';
+import type { BattleMapBounds } from './battle-state';
+
 export const NEAREST_WALKABLE_CELL = 32;
 
 /** 原作 walk.lineClear 每三分之一行走格檢查一次，包含終點。 */
 export function hasWalkableLine(
-  isWalkable: ((x: number, y: number) => boolean) | undefined,
-  fromX: number,
-  fromY: number,
-  toX: number,
-  toY: number,
+  isWalkable: BattleMapBounds['isWalkable'],
+  fromX: number, fromY: number, toX: number, toY: number,
+  cells?: WalkCellGeometry,
 ): boolean {
-  if (!isWalkable) return true;
-  const dx = toX - fromX;
-  const dy = toY - fromY;
-  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (NEAREST_WALKABLE_CELL / 3)));
-  for (let i = 1; i <= steps; i++) {
-    const progress = i / steps;
-    if (!isWalkable(fromX + dx * progress, fromY + dy * progress)) return false;
+  return !isWalkable || clearWalkableSegment(isWalkable, fromX, fromY, toX, toY, cells);
+}
+
+/** 逐段解析地面位移。一般步行沿牆滑動，拉扯在第一道障礙前停下。 */
+export function sweepGroundMotion(bounds: BattleMapBounds, from: Point, to: Point, slide: boolean): Point {
+  const { isWalkable, walkCells } = bounds;
+  if (!isWalkable) return to;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / ((walkCells?.cellSize ?? NEAREST_WALKABLE_CELL) / 4)));
+  let { x, y } = from;
+  for (let i = 0; i < steps; i++) {
+    const nextX = x + dx / steps;
+    const nextY = y + dy / steps;
+    if (canWalkStep(isWalkable, x, y, nextX, nextY, walkCells)) {
+      x = nextX;
+      y = nextY;
+    } else if (slide && dx !== 0 && isWalkable(nextX, y)) {
+      x = nextX;
+    } else if (slide && dy !== 0 && isWalkable(x, nextY)) {
+      y = nextY;
+    } else {
+      break;
+    }
   }
-  return true;
+  return { x, y };
+}
+
+/** 原作 pyramidChargeDistance 以八個世界單位前進，決定警示與衝鋒可到達的距離。 */
+export function groundChargeDistance(bounds: BattleMapBounds, from: Point, angle: number, requested: number): number {
+  const { isWalkable, walkCells } = bounds;
+  if (!isWalkable) return requested;
+  if (!Number.isFinite(requested) || requested <= 0 || !Number.isFinite(angle)) return 0;
+  const dx = Math.cos(angle);
+  const dy = Math.sin(angle);
+  let distance = 0;
+  let { x, y } = from;
+  while (distance < requested) {
+    const next = Math.min(requested, distance + (walkCells?.cellSize ?? NEAREST_WALKABLE_CELL) / 4);
+    const nextX = from.x + dx * next;
+    const nextY = from.y + dy * next;
+    if (nextX <= 0 || nextX >= bounds.width || nextY <= 0 || nextY >= bounds.height
+      || !canWalkStep(isWalkable, x, y, nextX, nextY, walkCells)) break;
+    distance = next;
+    x = nextX;
+    y = nextY;
+  }
+  return distance;
 }
 
 /** 原作 walk.reachable。從玩家所在格查詢候選落點是否在相連的可行走區。 */
@@ -69,6 +109,7 @@ export function connectedWalkablePoints(
   };
 }
 
+/** 從阻擋格向外尋找最近的可行走格中心。 */
 export function nearestWalkablePoint(
   isWalkable: (x: number, y: number) => boolean,
   width: number,

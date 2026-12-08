@@ -37,6 +37,7 @@ export interface BossMinion extends Point {
   dead: boolean;
 }
 
+/** 把頭目招式與戰鬥場地相接，提供施放期間的座標、碰撞與效果操作。 */
 export interface BossCast {
   readonly rng: () => number;
   origin(): Point;
@@ -58,6 +59,10 @@ export interface BossCast {
     impact?: AreaImpact, onImpact?: () => void, shouldHit?: () => boolean, onHit?: () => void,
   ): { move(point: Point): void; cancel(): void };
   isWalkable(point: Point): boolean;
+  /** 地面衝鋒在牆前可走的距離，供預警和位移共用。 */
+  groundChargeDistance?(origin: Point, angle: number, length: number): number;
+  /** 檢查衝鋒與目標間的牆面阻擋。 */
+  clearLine?(origin: Point, target: Point): boolean;
   hit(area: BattleBossArea, damage: BossDamage): void;
   during(durationMs: number, action: (elapsedMs: number, dtMs: number) => void): void;
   travel(target: Point): void;

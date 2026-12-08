@@ -14,7 +14,7 @@ import { getSpecialStageById, getStageById } from '@entities/stage';
 import { bossAttackDefinitions, bossPhaseDefinitions } from './boss-attacks/catalog';
 import { THRONE_CENTER, THRONE_PERCH, THRONE_RADIUS } from './boss-attacks/goblin-throne';
 import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
-import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint } from './nearest-walkable';
+import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint, sweepGroundMotion } from './nearest-walkable';
 import {
   DEFAULT_ELITE_INTERVAL_SEC,
   DEFAULT_HORDE_INTERVAL_SEC,
@@ -94,6 +94,7 @@ export interface RuntimeMonster {
   readonly gemMult: number;
   hitFlashMs: number;
   attackCooldownMs: number;
+  pyramidTotemPulseAtSec?: number;
   rangedAnimLeftMs?: number;
   telegraph: MutableTelegraph | null;
   rangedImpact?: { readonly x: number; readonly y: number; readonly radius: number; remainingMs: number };
@@ -572,7 +573,8 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
 
   if (!host.isStory) {
     tickFestivalRare(state, host);
-    if (script.stageTier >= 3 && difficulty.caster === 1) tickShamanCaster(state, host);
+    if (script.stageTier >= 3 && difficulty.caster === 1) tickShamanCaster(state, pyramid ? { ...host, bounds: spawnBounds } : host);
+    if (pyramid && difficulty.totem === 1) tickPyramidTotems(state, { ...host, bounds: spawnBounds });
   }
 
   // 3. 推進排程中的流星雨（0s 預警 → 0.5s 特效 → 1.15s 落地傷害與擊殺非頭目，對齊 `Co.meteorRain`）
@@ -722,7 +724,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   }
 
   // 7. Tier 3 圖騰脈衝
-  if (script.stageTier >= 3 && difficulty.totem === 1) {
+  if (!pyramid && script.stageTier >= 3 && difficulty.totem === 1) {
     state.t3PulseTimerSec -= dtSec;
     if (state.t3PulseTimerSec <= 0) {
       state.t3PulseTimerSec = T3_TOTEM.every;
@@ -769,20 +771,55 @@ function tickShamanCaster(state: WaveSpawnerState, host: SpawnTickHost): void {
   if (host.elapsedSec < scheduled || scheduled >= script.runLengthSec) return;
   state.t3CasterTimerSec += T3_CASTER_INTERVAL_SEC;
 
+  spawnShamanUnit(host, script, 't3_caster', scheduled);
+}
+
+/** 金字塔在奇數分鐘生成圖騰。每座圖騰有獨立脈衝時刻，最終頭目出場時清除。 */
+function tickPyramidTotems(state: WaveSpawnerState, host: SpawnTickHost): void {
+  const { script } = state;
+  const totems = host.monsters.filter((monster) => monster.defId === 't3_totem' && !monster.dead);
+  if (script.bosses.slice(0, state.nextBossIndex).some(({ id }) => getMonster(id)?.tier === 'mvp')) {
+    state.t3TotemTimerSec = Infinity;
+    for (const totem of totems) host.onDismissShaman?.(totem);
+    return;
+  }
+  const scheduled = state.t3TotemTimerSec;
+  if (host.elapsedSec >= scheduled && scheduled < script.runLengthSec) {
+    state.t3TotemTimerSec += T3_CASTER_INTERVAL_SEC;
+    const totem = spawnShamanUnit(host, script, 't3_totem', scheduled);
+    if (totem) totem.pyramidTotemPulseAtSec = host.elapsedSec + T3_TOTEM.every;
+  }
+  for (const totem of totems) {
+    if (totem.pyramidTotemPulseAtSec === undefined || host.elapsedSec < totem.pyramidTotemPulseAtSec) continue;
+    totem.pyramidTotemPulseAtSec = host.elapsedSec + T3_TOTEM.every;
+    for (const monster of host.monsters) {
+      if (monster.dead || monster.isT3Unit) continue;
+      monster.statuses.totemArmorMs = Math.max(monster.statuses.totemArmorMs, T3_TOTEM.secs * 1000);
+      recomputeMonsterT3Damage(monster);
+    }
+    host.emitFx(totem.x, totem.y, 220, 'fx_t3_totem', 600);
+  }
+}
+
+/** 依關卡時間建立詞綴單位並沿用精英與頭目控制器。 */
+function spawnShamanUnit(
+  host: SpawnTickHost, script: ResolvedStageScript, defId: 't3_caster' | 't3_totem', scheduled: number,
+): RuntimeMonster | undefined {
   const candidate = pickSpawnPoint(host.playerX, host.playerY, host.bounds, 1100, 1500, host.rng);
   const { isWalkable, width, height } = host.bounds;
   const point = isWalkable ? nearestWalkablePoint(isWalkable, width, height, candidate.x, candidate.y) : candidate;
   if (isWalkable && !isWalkable(point.x, point.y)) return;
-  const caster = createRuntimeMonster({
-    id: host.nextMonsterId(), defId: 't3_caster', ...point, elapsedSec: host.elapsedSec,
+  const unit = createRuntimeMonster({
+    id: host.nextMonsterId(), defId, ...point, elapsedSec: host.elapsedSec,
     difficulty: host.difficulty, stageTier: script.stageTier, gemExpMult: script.gemExpMult, elite: true, isT3Unit: true,
   });
-  if (!caster) return;
+  if (!unit) return;
   const finalMinute = Math.max(2, Math.ceil(script.runLengthSec / 60) - 1);
   const progress = Math.min(1, (scheduled / 60 - 1) / (finalMinute - 1));
-  caster.hp = caster.maxHp = Math.round(20_000 + (1_100_000 - 20_000) * progress);
-  host.addMonster(caster);
-  host.onAnnounce?.('¡{name} ha aparecido!', { name: caster.def.name });
+  unit.hp = unit.maxHp = Math.round(20_000 + (1_100_000 - 20_000) * progress);
+  host.addMonster(unit);
+  host.onAnnounce?.('¡{name} ha aparecido!', { name: unit.def.name });
+  return unit;
 }
 
 /**
@@ -977,7 +1014,7 @@ export function updateMonstersMovementAndAttacks(
       m.ky *= knockDecay;
       continue;
     }
-    if (m.dead || shamanCaster || host.isBossObject?.(m)) continue;
+    if (m.dead || shamanCaster || m.defId === 't3_totem' || host.isBossObject?.(m)) continue;
 
     const stopped =
       m.statuses.stunMs > 0 ||
@@ -1010,7 +1047,7 @@ export function updateMonstersMovementAndAttacks(
 
     const ranged = m.def.ranged;
     const inRangedHold = !silenced && ranged && !decoy && !blinded && !playerDead && dist < ranged.range * 0.85
-      && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY);
+      && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY, bounds.walkCells);
     if (inRangedHold) speed = 0;
 
     const vx = dirX * speed + m.kx;
@@ -1020,10 +1057,7 @@ export function updateMonstersMovementAndAttacks(
 
     const nextX = Math.max(24, Math.min(bounds.width - 24, m.x + vx * dtSec));
     const nextY = Math.max(24, Math.min(bounds.height - 24, m.y + vy * dtSec));
-    if (!bounds.isWalkable || bounds.isWalkable(nextX, nextY)) {
-      m.x = nextX;
-      m.y = nextY;
-    }
+    Object.assign(m, sweepGroundMotion(bounds, m, { x: nextX, y: nextY }, true));
 
     m.kx *= knockDecay;
     m.ky *= knockDecay;
@@ -1034,7 +1068,8 @@ export function updateMonstersMovementAndAttacks(
     if (playerDead || stopped || blinded) continue;
 
     // 近戰接觸攻擊（對齊 `M < p.def.radius + 16 && p.attackCd <= 0`）
-    if (!hasBossAttacks && m.damage > 0 && dist < m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0) {
+    if (!hasBossAttacks && m.damage > 0 && dist < m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0
+      && hasWalkableLine(bounds.isWalkable, m.x, m.y, decoy?.x ?? playerX, decoy?.y ?? playerY, bounds.walkCells)) {
       m.attackCooldownMs = MONSTER_MELEE_COOLDOWN_SEC * 1000;
       if (decoy) host.onDecoyHit?.(m);
       else host.onMonsterMeleeHit(m);
@@ -1044,7 +1079,7 @@ export function updateMonstersMovementAndAttacks(
 
     // 遠程攻擊預警（對齊 `p.def.ranged`；沉默期間禁止發動遠程／投射物技能）
     if (!silenced && ranged && dist < ranged.range && dist >= m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0
-      && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY)) {
+      && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY, bounds.walkCells)) {
       m.attackCooldownMs = Math.round(ranged.cd * (0.85 + rng() * 0.3) * 1000);
       m.rangedAnimLeftMs = RANGED_ANIMATION_MS;
       const sound = RANGED_ATTACK_SOUNDS[m.defId];

@@ -100,21 +100,49 @@ export function nearestWalkableCell(grid: WalkGrid, x: number, y: number): { x: 
   return { x, y };
 }
 
-/** 直線可行走檢查（原作 `lineClear`：以 cellSize/3 步長取樣）。 */
-export function lineClear(
-  grid: WalkGrid,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
+/** 行走格大小與原點，供世界座標的碰撞查詢使用。 */
+export type WalkCellGeometry = Pick<WalkGrid, 'cellSize' | 'originX' | 'originY'>;
+
+const DEFAULT_WALK_CELLS: WalkCellGeometry = { cellSize: 32 };
+
+/** 斜向穿越行走格時，終點與兩側正交格都須可走。 */
+export function canWalkStep(
+  walkable: (x: number, y: number) => boolean,
+  x: number, y: number, nextX: number, nextY: number,
+  cells = DEFAULT_WALK_CELLS,
 ): boolean {
-  const dist = Math.hypot(x2 - x1, y2 - y1);
-  const steps = Math.max(1, Math.ceil(dist / (grid.cellSize / 3)));
-  for (let r = 1; r <= steps; r += 1) {
-    const t = r / steps;
-    if (!isWalkableCell(grid, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t)) return false;
+  if (!walkable(nextX, nextY)) return false;
+  const { cellSize, originX = 0, originY = 0 } = cells;
+  return Math.floor((x - originX) / cellSize) === Math.floor((nextX - originX) / cellSize)
+    || Math.floor((y - originY) / cellSize) === Math.floor((nextY - originY) / cellSize)
+    || (walkable(nextX, y) && walkable(x, nextY));
+}
+
+/** 沿直線每三分之一格檢查視線，並禁止經過封閉的牆角。 */
+export function clearWalkableSegment(
+  walkable: (x: number, y: number) => boolean,
+  x1: number, y1: number, x2: number, y2: number,
+  cells = DEFAULT_WALK_CELLS,
+): boolean {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (cells.cellSize / 3)));
+  let x = x1;
+  let y = y1;
+  for (let i = 1; i <= steps; i++) {
+    const upTo = i / steps;
+    const nextX = x1 + dx * upTo;
+    const nextY = y1 + dy * upTo;
+    if (!canWalkStep(walkable, x, y, nextX, nextY, cells)) return false;
+    x = nextX;
+    y = nextY;
   }
   return true;
+}
+
+/** 檢查行走格上的直線，用於尋路和路徑平滑。 */
+export function lineClear(grid: WalkGrid, x1: number, y1: number, x2: number, y2: number): boolean {
+  return clearWalkableSegment((x, y) => isWalkableCell(grid, x, y), x1, y1, x2, y2, grid);
 }
 
 /** 判斷斜向移動是否被兩側正格阻擋（原作 `$&&C&&(!c[M*r+L]||!c[T*r+k])`）。 */
