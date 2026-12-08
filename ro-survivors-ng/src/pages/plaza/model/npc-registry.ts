@@ -1,10 +1,11 @@
 /** 普隆德拉廣場的 NPC 註冊資料。來源：build/main-B5fPZH1M.js 的 `addNpc(...)`。 */
 
+/** 廣場角色的場景位置與翻譯 key。 */
 export interface PlazaNpc {
   readonly id: string;
   readonly spriteId: string;
-  readonly name: string;
-  readonly actionLabel: string;
+  readonly nameKey: string;
+  readonly actionKey: string;
   /** RO 座標 X。 */
   readonly roX: number;
   /** RO 座標 Z。 */
@@ -25,19 +26,20 @@ export const PLAZA_MAP_ID = 'prontera_plaza';
 /** 玩家起始 RO 座標。來源：main-B5fPZH1M.js 的 `this.spot(0, 330)`。 */
 export const PLAZA_START = { roX: 0, roZ: 330 } as const;
 
+/** 依地圖佈局排列的 NPC 與互動翻譯 key。 */
 export const PLAZA_NPCS: readonly PlazaNpc[] = [
-  { id: 'captain', spriteId: 'npc_knight', name: 'Capitán de expediciones', actionLabel: 'Hablar con el capitán', roX: 141, roZ: 378, direction: 0 },
-  { id: 'vendor', spriteId: 'npc_vendor', name: 'Vendedor de minerales', actionLabel: 'Hablar con el vendedor', roX: 475, roZ: 584, direction: 3 },
-  { id: 'smith', spriteId: 'npc_smith', name: 'Herrero Hollgrehenn', actionLabel: 'Hablar con el herrero', roX: 652, roZ: 408, direction: 3 },
-  { id: 'jeweler', spriteId: 'npc_jeweler', name: 'Joyero', actionLabel: 'Hablar con el joyero', roX: 560, roZ: 496, direction: 3 },
-  { id: 'petkeeper', spriteId: 'npc_petkeeper', name: 'Cuidadora de pets', actionLabel: 'Hablar con la cuidadora', roX: -250, roZ: 352, direction: 6 },
-  { id: 'stylist', spriteId: 'npc_stylist', name: 'Estilista', actionLabel: 'Hablar con el estilista', roX: -475, roZ: 584, direction: 5 },
-  { id: 'librarian', spriteId: 'npc_librarian', name: 'Bibliotecario', actionLabel: 'Hablar con el bibliotecario', roX: -211, roZ: 910, direction: 0 },
-  { id: 'chronicle', spriteId: 'npc_minister', name: 'Cronista de hazañas', actionLabel: 'Hablar con el cronista', roX: -153, roZ: 384, direction: 6 },
-  { id: 'festival', spriteId: 'npc_lantern_girl', name: 'Anfitriona del Festival', actionLabel: 'Hablar con la anfitriona', roX: 377, roZ: 135, direction: 0 },
-  { id: 'tower', spriteId: 'npc_tower', name: 'Guardián de la Torre', actionLabel: 'Hablar con el guardián', roX: -652, roZ: 408, direction: 7 },
-  { id: 'armory', spriteId: 'npc_weapons', name: 'Armero', actionLabel: 'Hablar con el armero', roX: 362, roZ: 720, direction: 3 },
-  { id: 'kafra', spriteId: 'npc_kafra', name: 'Kafra de presets', actionLabel: 'Hablar con la Kafra', roX: -362, roZ: 720, direction: 5 },
+  { id: 'captain', spriteId: 'npc_knight', nameKey: 'npc.names.captain', actionKey: 'npc.interact.captain', roX: 141, roZ: 378, direction: 0 },
+  { id: 'vendor', spriteId: 'npc_vendor', nameKey: 'npc.names.vendor', actionKey: 'npc.interact.vendor', roX: 475, roZ: 584, direction: 3 },
+  { id: 'smith', spriteId: 'npc_smith', nameKey: 'npc.names.smith', actionKey: 'npc.interact.smith', roX: 652, roZ: 408, direction: 3 },
+  { id: 'jeweler', spriteId: 'npc_jeweler', nameKey: 'npc.names.jeweler', actionKey: 'npc.interact.jeweler', roX: 560, roZ: 496, direction: 3 },
+  { id: 'petkeeper', spriteId: 'npc_petkeeper', nameKey: 'npc.names.petkeeper', actionKey: 'npc.interact.petkeeper', roX: -250, roZ: 352, direction: 6 },
+  { id: 'stylist', spriteId: 'npc_stylist', nameKey: 'npc.names.stylist', actionKey: 'npc.interact.stylist', roX: -475, roZ: 584, direction: 5 },
+  { id: 'librarian', spriteId: 'npc_librarian', nameKey: 'npc.names.librarian', actionKey: 'npc.interact.librarian', roX: -211, roZ: 910, direction: 0 },
+  { id: 'chronicle', spriteId: 'npc_minister', nameKey: 'npc.names.chronicle', actionKey: 'npc.interact.chronicle', roX: -153, roZ: 384, direction: 6 },
+  { id: 'festival', spriteId: 'npc_lantern_girl', nameKey: 'npc.names.festival', actionKey: 'npc.interact.festival', roX: 377, roZ: 135, direction: 0 },
+  { id: 'tower', spriteId: 'npc_tower', nameKey: 'npc.names.tower', actionKey: 'npc.interact.tower', roX: -652, roZ: 408, direction: 7 },
+  { id: 'armory', spriteId: 'npc_weapons', nameKey: 'npc.names.armory', actionKey: 'npc.interact.armory', roX: 362, roZ: 720, direction: 3 },
+  { id: 'kafra', spriteId: 'npc_kafra', nameKey: 'npc.names.kafra', actionKey: 'npc.interact.kafra', roX: -362, roZ: 720, direction: 5 },
 ];
 
 /** 依 id 查詢 NPC。 */

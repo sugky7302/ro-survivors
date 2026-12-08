@@ -151,7 +151,7 @@ export function applyLoadoutPreset(
   if (statsValid) {
     nextStats = candidateStats;
   } else {
-    warnings.push({ key: 'Las estadísticas no caben: se quedan las de ahora.' });
+    warnings.push({ key: 'npc.kafra.warning.invalidStats' });
   }
 
   // 2. 天賦與二轉專精驗證
@@ -159,7 +159,7 @@ export function applyLoadoutPreset(
   const isSecondRank = (TALENT_JOB_META[job]?.rank ?? 1) >= 2;
   const legacyBaseJob = isSecondRank && preset.j === getJobLineage(job)[0] && preset.sp === undefined;
   if (preset.j !== job && !legacyBaseJob) {
-    warnings.push({ key: 'Los talentos son de otro job: se quedan los de ahora.' });
+    warnings.push({ key: 'npc.kafra.warning.otherJob' });
   } else if (
     isSecondRank &&
     character.spec !== undefined &&
@@ -167,7 +167,7 @@ export function applyLoadoutPreset(
     preset.sp !== character.spec
   ) {
     warnings.push({
-      key: 'Los talentos son de otra especialización: se quedan los de ahora (cambiarla se hace en el panel).',
+      key: 'npc.kafra.warning.otherSpec',
     });
   } else {
     const effectiveSpec = character.spec ?? preset.sp;
@@ -192,7 +192,7 @@ export function applyLoadoutPreset(
     const unplaced = rawEntries.reduce((sum, [id, pts]) => sum + pts - (sanitized[id] ?? 0), 0);
     if (unplaced > 0) {
       warnings.push({
-        key: '{n} puntos de talento no se han podido poner.',
+        key: 'npc.kafra.warning.unspentTalents',
         args: { n: unplaced },
       });
     }
@@ -211,7 +211,7 @@ export function applyLoadoutPreset(
     if (!gear) {
       const def = getEquipmentById(itemId);
       warnings.push({
-        key: 'Ya no tienes {item}.',
+        key: 'npc.kafra.warning.missingItem',
         args: { item: translateName(def?.name ?? `#${itemId}`) },
       });
       continue;
@@ -219,7 +219,7 @@ export function applyLoadoutPreset(
     const holder = otherChars.find((c) => Object.values(c.equipped).includes(uid));
     if (holder) {
       warnings.push({
-        key: '{item} lo lleva {char}.',
+        key: 'npc.kafra.warning.wornByOther',
         args: { item: gearName(gear), char: holder.name },
       });
       continue;
@@ -230,7 +230,7 @@ export function applyLoadoutPreset(
     const alreadyEquipped = Object.values(nextEquipped).includes(uid);
     if (!slotOk || !jobOk || alreadyEquipped) {
       warnings.push({
-        key: 'No puedes ponerte {item}.',
+        key: 'npc.kafra.warning.cannotEquip',
         args: { item: gearName(gear) },
       });
       continue;
@@ -243,7 +243,7 @@ export function applyLoadoutPreset(
       const equippedWep = stash.inventory.find((item) => item.uid === nextEquipped['weapon']);
       if (equippedWep && isTwoHandedWeapon(getEquipmentById(equippedWep.itemId))) {
         warnings.push({
-          key: 'No puedes ponerte {item}.',
+          key: 'npc.kafra.warning.cannotEquip',
           args: { item: gearName(gear) },
         });
         continue;
@@ -319,7 +319,7 @@ export function applyLoadoutPreset(
       } else {
         const cardDef = getCardById(wanted);
         warnings.push({
-          key: 'Te falta {card}.',
+          key: 'npc.kafra.warning.missingCard',
           args: { card: lookupItemName(cardDef?.name ?? `#${wanted}`, locale) },
         });
       }
@@ -332,7 +332,7 @@ export function applyLoadoutPreset(
     if (!context.isValidClothDye || context.isValidClothDye(preset.d)) {
       nextLook = { ...character.look, cloth: preset.d };
     } else {
-      warnings.push({ key: 'Ese tinte ya no lo puede llevar: se queda el de ahora.' });
+      warnings.push({ key: 'npc.kafra.warning.dyeUnavailable' });
     }
   }
 
@@ -344,7 +344,7 @@ export function applyLoadoutPreset(
     } else {
       const pDef = petDefinition(preset.p);
       warnings.push({
-        key: 'Ya no tienes a {pet}.',
+        key: 'npc.kafra.warning.missingPet',
         args: { pet: pDef?.id ?? preset.p },
       });
     }

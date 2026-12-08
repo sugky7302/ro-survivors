@@ -29,16 +29,16 @@ export interface ArmoryPurchaseEvent {
   template: `
     <ro-window
       class="armory-window"
-      [windowTitle]="'Armero' | translate"
+      [windowTitle]="'npc.names.armory' | translate"
       [closable]="true"
-      [closeLabel]="'Cerrar' | translate"
+      [closeLabel]="'global.close' | translate"
       (closed)="closed.emit()"
     >
       <div class="armory-body">
         @if (weapons().length > 0) {
           <p class="armory-intro">
             {{
-              '¿Has vendido el arma con la que empezaste? Te hago otra igual para {who} por {price}.'
+              'npc.armory.replacementOffer'
                 | translate: { who: character().name, price: formattedPrice() }
             }}
           </p>
@@ -49,10 +49,10 @@ export interface ArmoryPurchaseEvent {
                 <img class="armory-icon" [src]="itemIcon(weapon.id)" alt="" />
                 <div class="armory-info">
                   <b>{{ weaponName(weapon.id) }}</b>
-                  <small>{{ 'Arma de inicio' | translate }}</small>
+                  <small>{{ 'npc.armory.startingWeapon' | translate }}</small>
                 </div>
                 <span class="armory-qty">
-                  {{ 'tienes {n}' | translate: { n: ownedCount(weapon.id) } }}
+                  {{ 'npc.inventory.ownedAmount' | translate: { n: ownedCount(weapon.id) } }}
                 </span>
                 <button
                   roButton
@@ -61,30 +61,30 @@ export interface ArmoryPurchaseEvent {
                   [disabled]="stash().kafra < price"
                   (click)="buy(weapon.id)"
                 >
-                  {{ price }} {{ 'Puntos Kafra' | translate }}
+                  {{ price }} {{ 'npc.currency.kafra' | translate }}
                 </button>
               </div>
             }
           </div>
         } @else {
           <p class="armory-intro">
-            {{ 'No tengo ningún arma que pueda llevar {who}.' | translate: { who: character().name } }}
+            {{ 'npc.armory.noCompatibleWeapon' | translate: { who: character().name } }}
           </p>
         }
 
         @if (lastPurchasedItemId(); as boughtId) {
           <p class="armory-feedback" role="status">
             {{
-              'Has comprado {what} por {price}. Lo tienes en el inventario de {who}.'
+              'npc.armory.purchaseSuccess'
                 | translate: { what: weaponName(boughtId), price: formattedPrice(), who: character().name }
             }}
           </p>
         }
 
         <div class="armory-footer">
-          <span class="armory-kafra">{{ stash().kafra }} {{ 'Puntos Kafra' | translate }}</span>
+          <span class="armory-kafra">{{ stash().kafra }} {{ 'npc.currency.kafra' | translate }}</span>
           <button roButton type="button" (click)="closed.emit()">
-            {{ 'Cerrar' | translate }}
+            {{ 'global.close' | translate }}
           </button>
         </div>
       </div>
@@ -176,7 +176,7 @@ export class ArmoryDialogComponent {
   protected readonly lastPurchasedItemId = signal<number | null>(null);
   protected readonly weapons = computed(() => listArmoryWeaponsForCharacter(this.character()));
   protected readonly formattedPrice = computed(
-    () => `${ARMORY_WEAPON_PRICE} ${this.i18n.translate('Puntos Kafra')}`,
+    () => `${ARMORY_WEAPON_PRICE} ${this.i18n.translate('npc.currency.kafra')}`,
   );
 
   constructor() {

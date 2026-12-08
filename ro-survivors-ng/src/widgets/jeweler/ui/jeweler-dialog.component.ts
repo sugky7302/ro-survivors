@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import type { AccountStash, GearInstance } from '@entities/account-stash';
 import type { Character } from '@entities/character';
+import { JobId } from '@entities/job';
 import {
   formatItemDisplayName,
   getEquipmentById,
@@ -67,21 +68,23 @@ export interface JewelerChangeEvent {
   readonly stash: AccountStash;
 }
 
-const COLOR_NAME_ES: Readonly<Record<JewelColor, string>> = {
-  g: 'Esmeralda',
-  r: 'Rubí',
-  y: 'Citrino',
-  o: 'Topacio',
-  b: 'Aguamarina',
+/** 各寶石顏色的顯示翻譯 key。 */
+const COLOR_NAME_KEYS: Readonly<Record<JewelColor, string>> = {
+  [JewelColor.Emerald]: 'npc.jeweler.color.emerald',
+  [JewelColor.Ruby]: 'npc.jeweler.color.ruby',
+  [JewelColor.Citrine]: 'npc.jeweler.color.citrine',
+  [JewelColor.Topaz]: 'npc.jeweler.color.topaz',
+  [JewelColor.Aquamarine]: 'npc.jeweler.color.aquamarine',
 };
 
+/** 可在寶石製作面板選擇的基礎職業。 */
 const BASE_JOBS: readonly JewelBaseJobId[] = [
-  'swordsman',
-  'mage',
-  'archer',
-  'acolyte',
-  'thief',
-  'merchant',
+  JobId.Swordsman,
+  JobId.Mage,
+  JobId.Archer,
+  JobId.Acolyte,
+  JobId.Thief,
+  JobId.Merchant,
 ];
 
 interface OwnedJewelRow {
@@ -102,15 +105,15 @@ interface OwnedJewelRow {
   template: `
     <ro-window
       class="jw-window"
-      [windowTitle]="'Joyero' | translate"
+      [windowTitle]="'npc.names.jeweler' | translate"
       [closable]="false"
     >
       <div class="jw-top">
         <ro-tabs id="jw-tabs" [tabs]="tabItems()" [(activeId)]="activeTab" />
         @if (hasTier3Content()) {
           <div id="jw-wallet" class="jw-wallet">
-            <span>{{ 'Gem dust' | translate }}: <b>{{ stash().dust ?? 0 }}</b></span>
-            <span>{{ 'Puntos Kafra' | translate }}: <b>{{ stash().kafra }}</b></span>
+            <span>{{ 'npc.jeweler.gemDust' | translate }}: <b>{{ stash().dust ?? 0 }}</b></span>
+            <span>{{ 'npc.currency.kafra' | translate }}: <b>{{ stash().kafra }}</b></span>
           </div>
         }
       </div>
@@ -121,7 +124,7 @@ interface OwnedJewelRow {
           @if (socketableGear().length === 0) {
             <div class="empty-note jw-empty">
               {{
-                'No tienes piezas de tier 3. Solo el equipo de los stages de tier 3 tiene hueco para gemas.'
+                'npc.jeweler.noGear'
                   | translate
               }}
             </div>
@@ -181,12 +184,12 @@ interface OwnedJewelRow {
                       variant="danger"
                       (click)="onRemoveFromHole(gear.uid, curKey)"
                     >
-                      {{ 'Quitar' | translate }}
+                      {{ 'npc.jeweler.unequip' | translate }}
                     </button>
                   </div>
                 }
 
-                <div class="sub-head">{{ 'Engarzar' | translate }}</div>
+                <div class="sub-head">{{ 'npc.jeweler.socket' | translate }}</div>
                 <div class="jewel-list">
                   @for (j of compatibleOwnedJewels(); track j.key) {
                     <button
@@ -200,7 +203,7 @@ interface OwnedJewelRow {
                       <span class="j-qty">×{{ j.count }}</span>
                     </button>
                   } @empty {
-                    <div class="empty-note">{{ 'No tienes gemas. Las verdes caen de los jefes de los stages de tier 3.' | translate }}</div>
+                    <div class="empty-note">{{ 'npc.jeweler.noJewels' | translate }}</div>
                   }
                 </div>
               }
@@ -236,7 +239,7 @@ interface OwnedJewelRow {
                     [class.active]="craftJob() === jb"
                     (click)="selectCraftJob(jb)"
                   >
-                    {{ jb | translate }}
+                    {{ ('npc.jeweler.job.' + jb) | translate }}
                   </button>
                 }
               </div>
@@ -277,9 +280,9 @@ interface OwnedJewelRow {
             </div>
 
             <div class="cost-box">
-              <span>{{ 'Gem dust' | translate }}: <b>{{ craftDustCost }}</b></span>
+              <span>{{ 'npc.jeweler.gemDust' | translate }}: <b>{{ craftDustCost }}</b></span>
               <span>·</span>
-              <span>{{ 'Puntos Kafra' | translate }}: <b>{{ craftKafraCost }}</b></span>
+              <span>{{ 'npc.currency.kafra' | translate }}: <b>{{ craftKafraCost }}</b></span>
             </div>
 
             @if (lastCraftedKey(); as crafted) {
@@ -296,7 +299,7 @@ interface OwnedJewelRow {
           <div class="break-layout">
             @if (hasHighRarityMarked()) {
               <div class="break-warn">
-                {{ 'Hay gemas épicas o legendarias entre las marcadas.' | translate }}
+                {{ 'npc.jeweler.highRarityWarning' | translate }}
               </div>
             }
 
@@ -337,10 +340,10 @@ interface OwnedJewelRow {
 
       <div roWindowFooter class="btn-row pad">
         <button id="jw-close" type="button" roButton (click)="closed.emit()">
-          {{ 'Cerrar' | translate }}
+          {{ 'global.close' | translate }}
         </button>
         @if (activeTab() === 'break' && breakDustPreview() > 0) {
-          <span class="dust-preview">+{{ breakDustPreview() }} {{ 'Gem dust' | translate }}</span>
+          <span class="dust-preview">+{{ breakDustPreview() }} {{ 'npc.jeweler.gemDust' | translate }}</span>
         }
         <span class="spacer"></span>
         @if (activeTab() === 'craft') {
@@ -351,7 +354,7 @@ interface OwnedJewelRow {
             [disabled]="!canCraft()"
             (click)="onCraftClick()"
           >
-            {{ 'Craftear' | translate }}
+            {{ 'npc.jeweler.craft' | translate }}
           </button>
         } @else if (activeTab() === 'break') {
           <button
@@ -361,7 +364,7 @@ interface OwnedJewelRow {
             [disabled]="breakDustPreview() <= 0"
             (click)="onBreakClick()"
           >
-            {{ 'Romper' | translate }}
+            {{ 'npc.jeweler.break' | translate }}
           </button>
         }
       </div>
@@ -717,9 +720,9 @@ export class JewelerDialogComponent {
 
   readonly tabItems = computed<readonly RoTabItem[]>(() => {
     const all: RoTabItem[] = [
-      { id: 'set', label: this.i18n.translate('Engarzar') },
-      { id: 'craft', label: this.i18n.translate('Craftear') },
-      { id: 'break', label: this.i18n.translate('Romper') },
+      { id: 'set', label: this.i18n.translate('npc.jeweler.socket') },
+      { id: 'craft', label: this.i18n.translate('npc.jeweler.craft') },
+      { id: 'break', label: this.i18n.translate('npc.jeweler.break') },
     ];
     return this.hasTier3Content() ? all : [all[0]!];
   });
@@ -865,8 +868,9 @@ export class JewelerDialogComponent {
     this.craftWhat.set(what);
   }
 
+  /** 取得目前顏色的寶石名稱翻譯 key。 */
   colorLabelKey(c: JewelColor): string {
-    return COLOR_NAME_ES[c];
+    return COLOR_NAME_KEYS[c];
   }
 
   utilLabel(u: JewelUtilityKind): string {
@@ -908,7 +912,7 @@ export class JewelerDialogComponent {
   formatJewelLabel(key: string): string {
     const parsed = parseJewelKey(key);
     if (!parsed) return key;
-    const stone = this.i18n.translate(COLOR_NAME_ES[parsed.color]);
+    const stone = this.i18n.translate(COLOR_NAME_KEYS[parsed.color]);
     const whatLabel =
       parsed.color === JewelColor.Ruby || parsed.color === JewelColor.Citrine
         ? parsed.what
@@ -935,14 +939,14 @@ export class JewelerDialogComponent {
     if (existing) {
       void this.overlay
         .openDialog({
-          title: this.i18n.translate('Engarzar'),
+          title: this.i18n.translate('npc.jeweler.socket'),
           message: this.i18n.translate(
-            'La gema que tiene ahora ({what}) se romperá y no te dará nada.',
+            'npc.jeweler.replacementWarning',
             { what: this.formatJewelLabel(existing) },
           ),
           actions: [
-            { id: 'ok', label: this.i18n.translate('Engarzar'), danger: true },
-            { id: 'cancel', label: this.i18n.translate('Cerrar') },
+            { id: 'ok', label: this.i18n.translate('npc.jeweler.socket'), danger: true },
+            { id: 'cancel', label: this.i18n.translate('global.close') },
           ],
         })
         .then((id) => {
@@ -956,14 +960,14 @@ export class JewelerDialogComponent {
   onRemoveFromHole(gearUid: string, existingKey: string): void {
     void this.overlay
       .openDialog({
-        title: this.i18n.translate('Quitar'),
+        title: this.i18n.translate('npc.jeweler.unequip'),
         message: this.i18n.translate(
-          'La gema que tiene ahora ({what}) se romperá y no te dará nada.',
+          'npc.jeweler.replacementWarning',
           { what: this.formatJewelLabel(existingKey) },
         ),
         actions: [
-          { id: 'ok', label: this.i18n.translate('Quitar'), danger: true },
-          { id: 'cancel', label: this.i18n.translate('Cerrar') },
+          { id: 'ok', label: this.i18n.translate('npc.jeweler.unequip'), danger: true },
+          { id: 'cancel', label: this.i18n.translate('global.close') },
         ],
       })
       .then((id) => {

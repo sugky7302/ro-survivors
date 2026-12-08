@@ -40,8 +40,8 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
   imports: [RoWindowComponent, RoButtonDirective, TranslatePipe, StylistFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <dialog #dialog [attr.aria-label]="'Estilista' | translate" (cancel)="close($event)">
-      <ro-window class="stylist-window" [windowTitle]="'Estilista' | translate">
+    <dialog #dialog [attr.aria-label]="'npc.names.stylist' | translate" (cancel)="close($event)">
+      <ro-window class="stylist-window" [windowTitle]="'npc.names.stylist' | translate">
         @if (state().character; as character) {
           <ro-stylist-form
             #stylist
@@ -55,7 +55,7 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
             (applied)="saveLook($event)"
           />
         } @else {
-          <p role="status">{{ 'Selecciona un personaje' | translate }}</p>
+          <p role="status">{{ 'npc.stylist.selectCharacter' | translate }}</p>
         }
         <div roWindowFooter class="btn-row pad">
           <button
@@ -65,11 +65,11 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
             [disabled]="!stylist()?.changed()"
             (click)="stylist()?.reset()"
           >
-            {{ 'Deshacer' | translate }}
+            {{ 'npc.stylist.undo' | translate }}
           </button>
           <span class="spacer"></span>
           <button id="st-close" roButton type="button" (click)="close()">
-            {{ 'Cerrar' | translate }}
+            {{ 'global.close' | translate }}
           </button>
           <button
             id="st-ok"
@@ -79,7 +79,7 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
             [disabled]="!stylist()?.canApply()"
             (click)="stylist()?.apply()"
           >
-            {{ 'Aplicar' | translate }}
+            {{ 'npc.stylist.apply' | translate }}
           </button>
         </div>
       </ro-window>
@@ -153,9 +153,9 @@ export class CosmeticsComponent {
           ],
         ]),
       );
-      this.message.set('¡Listo! Te queda genial.');
+      this.message.set('npc.stylist.saved');
     } catch {
-      this.message.set('No se pudieron guardar los cambios.');
+      this.message.set('global.saveChangesFailed');
     }
   }
 

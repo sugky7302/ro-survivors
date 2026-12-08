@@ -47,9 +47,10 @@ import {
 } from '@entities/save-game';
 import { petName, PetPreviewComponent } from '@features/manage-pets';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { ItemNamePipe, monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
+import { petkeeperNameKey } from '../model/petkeeper-name-key';
 import { PetTrainingPanelComponent } from './pet-training-panel.component';
 
 @Component({
@@ -80,11 +81,15 @@ export class PetKeeperComponent {
 
   protected readonly tab = signal<string>('acc');
   protected readonly message = signal('');
-  protected readonly name = petName;
+  /** 顯示名牌或帶有怪物語境的寵物名稱。 */
+  protected name(id: string, context: 'name' | 'monster' = 'name'): string {
+    const key = petkeeperNameKey(id, context);
+    return key ? this.i18n.t(key) : petName(id);
+  }
   protected readonly price = PET_ACCESSORY_PRICE;
   protected readonly tabs = computed(() => [
-    { id: 'acc', label: this.translate.transform('Accesorios') },
-    { id: 'evo', label: this.translate.transform('Evoluciones') },
+    { id: 'acc', label: this.translate.transform('pet.keeper.accessories') },
+    { id: 'evo', label: this.translate.transform('pet.keeper.evolutions') },
     { id: 'skills', label: this.translate.transform('pet.training.title') },
   ]);
   protected readonly state = computed(() => {
@@ -96,7 +101,7 @@ export class PetKeeperComponent {
         stash: normalizeAccountStash(),
         collection: { pets: {} },
         kills: {},
-        error: 'No se pudo cargar la partida.',
+        error: 'global.saveLoadFailed',
       };
     }
   });
@@ -144,7 +149,7 @@ export class PetKeeperComponent {
     return !pet || pet.intimacy < PET_INTIMACY_TIERS[1].min;
   }
   protected formatKafra(n: number): string {
-    return this.translate.transform('{n} Puntos Kafra', {
+    return this.translate.transform('npc.currency.kafraAmount', {
       n: n.toLocaleString(this.i18n.locale()),
     });
   }
@@ -157,17 +162,17 @@ export class PetKeeperComponent {
   /** 顯示目前寵物的配件購買條件或加成。 */
   protected accessoryHint(id: string): string {
     const pet = this.state().collection.pets[id];
-    const name = this.translate.transform(monsterNameKey(petName(id)));
-    if (!pet) return this.translate.transform('Necesitas a {pet}.', { pet: name });
+    const name = this.name(id, 'monster');
+    if (!pet) return this.translate.transform('pet.keeper.missingPet', { pet: name });
     if (pet.acc)
-      return this.translate.transform('Puesto: bonus ×{m}', { m: PET_ACCESSORY_MULTIPLIER });
+      return this.translate.transform('pet.keeper.accessoryWorn', { m: PET_ACCESSORY_MULTIPLIER });
     if (pet.intimacy < PET_INTIMACY_TIERS[1].min)
-      return this.translate.transform('{pet} tiene que estar en Cordial ({n}/{min}).', {
+      return this.translate.transform('pet.keeper.needsCordial', {
         pet: name,
         n: pet.intimacy,
         min: PET_INTIMACY_TIERS[1].min,
       });
-    return this.translate.transform('Bonus del pet ×{m}', { m: PET_ACCESSORY_MULTIPLIER });
+    return this.translate.transform('pet.keeper.accessoryBonus', { m: PET_ACCESSORY_MULTIPLIER });
   }
 
   protected canEvolve(id: string): boolean {
@@ -179,18 +184,18 @@ export class PetKeeperComponent {
   protected evolutionHint(pet: PetDefinition): string {
     const { collection, kills } = this.state();
     const result = evolvePet(collection, pet.id, kills, 0);
-    const parent = this.translate.transform(monsterNameKey(petName(pet.from ?? '')));
-    if (result.ok) return this.translate.transform('¡Listo para evolucionar!');
+    const parent = this.name(pet.from ?? '', 'monster');
+    if (result.ok) return this.translate.transform('pet.keeper.readyToEvolve');
     switch (result.reason) {
       case 'already-owned':
-        return this.translate.transform('Ya lo tienes.');
+        return this.translate.transform('pet.keeper.alreadyOwned');
       case 'missing-parent':
-        return this.translate.transform('Necesitas a {pet}.', { pet: parent });
+        return this.translate.transform('pet.keeper.missingPet', { pet: parent });
       case 'not-loyal':
-        return this.translate.transform('{pet} tiene que estar en Leal.', { pet: parent });
+        return this.translate.transform('pet.keeper.needsLoyal', { pet: parent });
       case 'not-enough-kills':
-        return this.translate.transform('Vence a {m} {n} veces ({k}/{n}).', {
-          m: this.translate.transform(monsterNameKey(petName(pet.id))),
+        return this.translate.transform('pet.keeper.killProgress', {
+          m: this.name(pet.id, 'monster'),
           n: PET_EVOLUTION_KILLS,
           k: kills[pet.id] ?? 0,
         });
@@ -213,13 +218,13 @@ export class PetKeeperComponent {
         ]),
       );
       this.message.set(
-        this.translate.transform('¡{pet} ya lleva su {acc}!', {
-          pet: this.translate.transform(monsterNameKey(petName(pet.id))),
+        this.translate.transform('pet.keeper.accessoryPurchased', {
+          pet: this.name(pet.id, 'monster'),
           acc: this.i18n.itemName(this.item(pet.acc ?? 0)),
         }),
       );
     } catch {
-      this.message.set(this.translate.transform('No se pudieron guardar los cambios.'));
+      this.message.set(this.translate.transform('global.saveChangesFailed'));
     }
   }
 
@@ -231,12 +236,12 @@ export class PetKeeperComponent {
       if (!result.ok) return;
       patchProgressValues(this.storage, new Map([[PET_STORAGE_KEY, result.collection]]));
       this.message.set(
-        this.translate.transform('¡Ha nacido {pet}! Llévalo desde la pestaña Pets del personaje.', {
-          pet: this.translate.transform(monsterNameKey(petName(id))),
+        this.translate.transform('pet.keeper.evolutionSuccess', {
+          pet: this.name(id, 'monster'),
         }),
       );
     } catch {
-      this.message.set(this.translate.transform('No se pudieron guardar los cambios.'));
+      this.message.set(this.translate.transform('global.saveChangesFailed'));
     }
   }
 
@@ -249,7 +254,7 @@ export class PetKeeperComponent {
       const result = changePetTraining(collection.training ?? EMPTY_PET_TRAINING, stash.zeny ?? 0, choice, delta);
       if (result) this.saveTraining(collection, stash, result.training, result.zeny);
     } catch {
-      this.message.set(this.i18n.translate('No se pudieron guardar los cambios.'));
+      this.message.set(this.i18n.translate('global.saveChangesFailed'));
     }
   }
 
@@ -261,7 +266,7 @@ export class PetKeeperComponent {
       const zeny = (stash.zeny ?? 0) + refund;
       if (refund > 0 && Number.isSafeInteger(zeny)) this.saveTraining(collection, stash, EMPTY_PET_TRAINING, zeny);
     } catch {
-      this.message.set(this.i18n.translate('No se pudieron guardar los cambios.'));
+      this.message.set(this.i18n.translate('global.saveChangesFailed'));
     }
   }
 

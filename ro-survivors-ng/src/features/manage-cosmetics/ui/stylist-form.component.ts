@@ -50,8 +50,8 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
               roButton
               size="small"
               type="button"
-              [attr.title]="'Girar' | translate"
-              [attr.aria-label]="'Girar' | translate"
+              [attr.title]="'npc.stylist.rotate' | translate"
+              [attr.aria-label]="'npc.stylist.rotate' | translate"
               (click)="rotate(1)"
             >
               ⟲
@@ -61,8 +61,8 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
               roButton
               size="small"
               type="button"
-              [attr.title]="'Girar' | translate"
-              [attr.aria-label]="'Girar' | translate"
+              [attr.title]="'npc.stylist.rotate' | translate"
+              [attr.aria-label]="'npc.stylist.rotate' | translate"
               (click)="rotate(-1)"
             >
               ⟳
@@ -71,14 +71,14 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
         </div>
         <div class="form-col">
           <div class="field">
-            <span class="field-label">{{ 'Peinado' | translate }}</span>
+            <span class="field-label">{{ 'npc.stylist.hairstyle' | translate }}</span>
             <div class="stepper">
               <button
                 id="st-hair-prev"
                 roButton
                 size="small"
                 type="button"
-                [attr.aria-label]="'Anterior' | translate"
+                [attr.aria-label]="'global.previous' | translate"
                 (click)="stepHair(-1)"
               >
                 ◀
@@ -89,7 +89,7 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
                 roButton
                 size="small"
                 type="button"
-                [attr.aria-label]="'Siguiente' | translate"
+                [attr.aria-label]="'global.next' | translate"
                 (click)="stepHair(1)"
               >
                 ▶
@@ -97,7 +97,7 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
             </div>
           </div>
           <div class="field">
-            <span class="field-label">{{ 'Color de pelo' | translate }}</span>
+            <span class="field-label">{{ 'npc.stylist.hairColor' | translate }}</span>
             <div id="st-haircolors" class="swatches">
               @for (row of hairColors(); track row) {
                 <button
@@ -116,7 +116,7 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
             </div>
           </div>
           <div class="field">
-            <span class="field-label">{{ 'Color de ropa' | translate }}</span>
+            <span class="field-label">{{ 'npc.stylist.clothesColor' | translate }}</span>
             <div id="st-clothcolors" class="swatches">
               @for (dye of dyes(); track dye.row) {
                 <button
@@ -143,13 +143,13 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
               🔒 <b>{{ dyeName(locked) }}</b
               >: {{ dyeLockReason(locked) }}.
               <span class="muted">{{
-                'Puedes verlo en la vista previa, pero aún no aplicarlo.' | translate
+                'npc.stylist.lockedPreview' | translate
               }}</span>
             } @else if (statusText()) {
               <b>{{ statusText() | translate }}</b>
             } @else {
               <span class="muted">{{
-                'Cambia el peinado, el color de pelo y el de la ropa cuando quieras, sin coste. El color de ropa se conserva al cambiar de job.'
+                'npc.stylist.appearanceHint'
                   | translate
               }}</span>
             }
@@ -387,12 +387,13 @@ export class StylistFormComponent {
 
   protected hairColorLabel(row: number): string {
     return row === 0
-      ? this.i18n.translate('Original')
-      : this.i18n.translate('Color {n}', { n: row });
+      ? this.i18n.translate('npc.stylist.original')
+      : this.i18n.translate('npc.stylist.color', { n: row });
   }
 
+  /** 顯示預設顏色或素材清單中的染色名稱。 */
   protected dyeName(dye: DyeChoice): string {
-    return this.i18n.translate(dye.label, { n: dye.row });
+    return dye.labelKey ? this.i18n.t(dye.labelKey, { n: dye.row }) : dye.label;
   }
 
   protected dyeLockReason(dye: DyeChoice): string {

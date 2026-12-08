@@ -27,8 +27,6 @@
   "improveConcentrationDuraUn45MasYTieneUn15Menos": "Concentrar dura 45% mais e tem 15% menos recarga.",
   "incansable": "Incansável",
   "incendio": "Incêndio",
-  "incluyeNPiezaEpicaOLegendaria": "Inclui {n} peça épica ou lendária.",
-  "incluyeNPiezasEpicasOLegendarias": "Inclui {n} peças épicas ou lendárias.",
   "indianFillet": "Indian Fillet",
   "infiltrator": "Infiltrator",
   "informareAPronteraCuandoEsteisPreparadosVolver": "Vou informar Prontera. Quando estiverem preparados, voltarão atrás dele. Por enquanto, tomem: vocês mereceram.",
@@ -76,6 +74,5 @@
   "ironFistCard": "Iron Fist Card",
   "isis": "Isis",
   "islaDelBarcoHundido": "Ilha do Navio Naufragado",
-  "itemEstaEnElChatEscribeElMensajeAlCerrarLaVent": "{item} está no chat: escreva a mensagem ao fechar a janela.",
-  "itemLoLlevaChar": "{char} está usando {item}."
+  "itemEstaEnElChatEscribeElMensajeAlCerrarLaVent": "{item} está no chat: escreva a mensagem ao fechar a janela."
 }

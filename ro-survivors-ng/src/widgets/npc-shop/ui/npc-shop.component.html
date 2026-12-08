@@ -1,10 +1,10 @@
-<dialog #dialog [attr.aria-label]="'Vendedor de minerales' | translate" (cancel)="close($event)">
-  <ro-window class="shop-window" [windowTitle]="'Vendedor de minerales' | translate">
+<dialog #dialog [attr.aria-label]="'npc.names.vendor' | translate" (cancel)="close($event)">
+  <ro-window class="shop-window" [windowTitle]="'npc.names.vendor' | translate">
     <div class="shop-top">
       <ro-tabs
         [tabs]="tabs()"
         [(activeId)]="tab"
-        [ariaLabel]="'Vendedor de minerales' | translate"
+        [ariaLabel]="'npc.names.vendor' | translate"
       />
       <span id="shop-kafra" class="kafra">{{ points(current().stash.kafra) }}</span>
     </div>
@@ -16,8 +16,8 @@
         <p>
           {{
             (sale.count === 1
-              ? '¿Me vendes {n} objeto por {price}?'
-              : '¿Me vendes {n} objetos por {price}?'
+              ? 'npc.shop.confirmSellOne'
+              : 'npc.shop.confirmSellMany'
             ) | translate: { n: sale.count, price: points(sale.total) }
           }}
         </p>
@@ -25,8 +25,8 @@
           <p class="warn-note">
             {{
               (sale.highRarity === 1
-                ? 'Incluye {n} pieza épica o legendaria.'
-                : 'Incluye {n} piezas épicas o legendarias.'
+                ? 'npc.shop.sellHighRarityOne'
+                : 'npc.shop.sellHighRarityMany'
               ) | translate: { n: sale.highRarity }
             }}
           </p>
@@ -35,8 +35,8 @@
           <p class="warn-note">
             {{
               (sale.withJewels === 1
-                ? '{n} pieza lleva gemas: se pierden al venderla.'
-                : '{n} piezas llevan gemas: se pierden al venderlas.'
+                ? 'npc.shop.sellWithJewelsOne'
+                : 'npc.shop.sellWithJewelsMany'
               ) | translate: { n: sale.withJewels }
             }}
           </p>
@@ -44,7 +44,7 @@
       </div>
     } @else if (tab() === 'sell') {
       <div id="shop-sell">
-        <div id="shop-filters" class="inv-filters" role="group" [attr.aria-label]="'Equipo' | translate">
+        <div id="shop-filters" class="inv-filters" role="group" [attr.aria-label]="'npc.shop.equipment' | translate">
           @for (category of categoryChips(); track category.id) {
             <button
               type="button"
@@ -54,7 +54,7 @@
               [disabled]="category.count === 0 && category.id !== 'all'"
               (click)="selectCategory(category.id)"
             >
-              {{ category.name | translate }} <small>{{ category.count }}</small>
+              {{ category.key | translate }} <small>{{ category.count }}</small>
             </button>
           }
         </div>
@@ -76,7 +76,7 @@
           </div>
         }
         <div id="shop-quality" class="shop-quality">
-          <span class="muted">{{ 'Marcar por calidad:' | translate }}</span>
+          <span class="muted">{{ 'npc.shop.selectByQuality' | translate }}</span>
           @for (quality of qualityChips(); track quality.index) {
             <button
               type="button"
@@ -86,7 +86,7 @@
               [disabled]="quality.count === 0"
               (click)="toggleQuality(quality.index)"
             >
-              {{ quality.name | translate }} <small>{{ quality.count }}</small>
+              {{ quality.key | translate }} <small>{{ quality.count }}</small>
             </button>
           }
           <button
@@ -97,11 +97,11 @@
             [disabled]="sellableVisibleCount() === 0"
             (click)="toggleAllSellable()"
           >
-            {{ 'Marcar todo' | translate }} <small>{{ sellableVisibleCount() }}</small>
+            {{ 'npc.shop.selectAll' | translate }} <small>{{ sellableVisibleCount() }}</small>
           </button>
           @if (quote().count > 0) {
             <button type="button" class="inv-chip" data-q="none" (click)="clearSelection()">
-              {{ 'Desmarcar todo' | translate }}
+              {{ 'npc.shop.clearSelection' | translate }}
             </button>
           }
         </div>
@@ -144,7 +144,7 @@
             </button>
           }
           @if (visibleGear().length === 0 && visibleCards().length === 0) {
-            <div class="empty-note">{{ 'No tienes nada de este tipo para vender.' | translate }}</div>
+            <div class="empty-note">{{ 'npc.shop.emptyCategory' | translate }}</div>
           }
         </div>
         <div id="shop-info" class="info-panel" role="status">
@@ -152,7 +152,7 @@
             <span>{{ message() }}</span>
           } @else {
             <span class="muted">{{
-              'Haz clic en lo que quieras vender para marcarlo. En las cartas, cada clic marca una copia más. Lo que lleva puesto algún personaje o está protegido no se puede vender.'
+              'npc.shop.sellHint'
                 | translate
             }}</span>
           }
@@ -166,10 +166,10 @@
               <img [src]="gearIcon(ore.id)" alt="" />
               <div class="ore-detail">
                 <b>{{ ore.label | itemName }}</b
-                ><small>{{ ore.hint | translate }}</small>
+                ><small>{{ ore.hintKey | translate }}</small>
               </div>
               <span class="qty-tag">{{
-                'tienes {n}' | translate: { n: formatNum(current().stash.materials[ore.id] ?? 0) }
+                'npc.inventory.ownedAmount' | translate: { n: formatNum(current().stash.materials[ore.id] ?? 0) }
               }}</span>
               <div class="ore-buy">
                 @for (quantity of quantities; track quantity) {
@@ -179,7 +179,7 @@
                     type="button"
                     [disabled]="current().stash.kafra < orePrice(ore.id) * quantity"
                     [attr.aria-label]="
-                      ('Comprar' | translate) +
+                      ('npc.trade.buy' | translate) +
                       ' ×' +
                       quantity +
                       ' · ' +
@@ -199,7 +199,7 @@
             <span>{{ message() }}</span>
           } @else {
             <span class="muted">{{
-              'Minerales para refinar el equipo. Para refinar, habla con el herrero Hollgrehenn en la plaza.'
+              'npc.shop.oreHint'
                 | translate
             }}</span>
           }
@@ -210,19 +210,19 @@
       <span id="shop-total" class="shop-total">
         @if (tab() === 'sell' && quote().count > 0) {
           {{
-            (quote().count === 1 ? '{n} seleccionado' : '{n} seleccionados')
+            (quote().count === 1 ? 'npc.shop.selectedOne' : 'npc.shop.selectedMany')
               | translate: { n: quote().count }
           }}
-          · <b>{{ formatNum(quote().total) }}</b> {{ 'Puntos Kafra' | translate }}
+          · <b>{{ formatNum(quote().total) }}</b> {{ 'npc.currency.kafra' | translate }}
         }
       </span>
       <span class="spacer"></span>
       <button id="shop-close" roButton type="button" (click)="close()">
-        {{ (confirmation() ? 'Cancelar' : 'Cerrar') | translate }}
+        {{ (confirmation() ? 'global.cancel' : 'global.close') | translate }}
       </button>
       @if (confirmation(); as sale) {
         <button id="shop-sell-btn" roButton variant="danger" type="button" (click)="confirmSale(sale)">
-          {{ 'Vender' | translate }}
+          {{ 'npc.shop.sell' | translate }}
         </button>
       } @else if (tab() === 'sell') {
         <button
@@ -233,7 +233,7 @@
           [disabled]="!quote().count"
           (click)="confirmation.set(quote())"
         >
-          {{ 'Vender' | translate }}
+          {{ 'npc.shop.sell' | translate }}
         </button>
       }
     </div>

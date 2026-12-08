@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 import {
   ACCOUNT_STASH_STORAGE_KEY,
@@ -112,6 +115,7 @@ describe('ArmoryDialogComponent 與廣場接線', () => {
     TestBed.configureTestingModule({});
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['npc']);
 
     const hero = normalizeCharacter(makeChar({ id: 'dlg-1', name: '索爾', job: 'merchant' }));
     const stash = normalizeAccountStash({

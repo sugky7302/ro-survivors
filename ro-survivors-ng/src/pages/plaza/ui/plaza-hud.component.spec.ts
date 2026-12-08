@@ -3,11 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { TranslateService } from '@shared/lib/i18n';
 import { PLAZA_NPCS } from '../model/npc-registry';
 import { PlazaHudComponent } from './plaza-hud.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 describe('PlazaHudComponent', () => {
-  async function createHud(nearNpcId?: string, promptLabel = 'Hablar con el capitán') {
+  async function createHud(nearNpcId?: string, promptLabel = 'npc.interact.captain') {
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['plaza', 'npc']);
     const fixture = TestBed.createComponent(PlazaHudComponent);
     fixture.componentRef.setInput('npcs', PLAZA_NPCS.slice(0, 3));
     fixture.componentRef.setInput('playerName', 'Legacy Marina');
@@ -36,7 +40,7 @@ describe('PlazaHudComponent', () => {
   });
 
   it('靠近 NPC 時顯示單顆深藍膠囊互動鈕（含 <kbd>空格</kbd>）且點擊會觸發 interact', async () => {
-    const { hud, el } = await createHud('captain', 'Hablar con el capitán');
+    const { hud, el } = await createHud('captain', 'npc.interact.captain');
     const onInteract = vi.fn();
     hud.interact.subscribe(onInteract);
 

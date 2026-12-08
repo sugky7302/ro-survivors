@@ -54,9 +54,9 @@ interface PresetSlotCardVm {
     <div class="overlay preset-backdrop" data-click-audio-exception="backdrop" (click)="onBackdropClick($event)">
       <ro-window
         class="chronicle-window"
-        [windowTitle]="'Kafra de presets' | translate"
+        [windowTitle]="'npc.names.kafra' | translate"
         [closable]="true"
-        [closeLabel]="'Cerrar' | translate"
+        [closeLabel]="'global.close' | translate"
         (closed)="closed.emit()"
       >
         <div class="ps-list">
@@ -80,7 +80,7 @@ interface PresetSlotCardVm {
                     variant="primary"
                     (click)="commitRename(card.index)"
                   >
-                    {{ 'Guardar' | translate }}
+                    {{ 'npc.kafra.save' | translate }}
                   </button>
                   <button
                     type="button"
@@ -88,7 +88,7 @@ interface PresetSlotCardVm {
                     size="small"
                     (click)="cancelRename()"
                   >
-                    {{ 'Cerrar' | translate }}
+                    {{ 'global.close' | translate }}
                   </button>
                 } @else {
                   <b class="ps-title">{{ card.title }}</b>
@@ -96,7 +96,7 @@ interface PresetSlotCardVm {
                     <button
                       type="button"
                       class="ps-pen"
-                      [attr.aria-label]="'Cambiar de nombre' | translate"
+                      [attr.aria-label]="'npc.kafra.rename' | translate"
                       (click)="startRename(card.index, card.slot.name)"
                     >
                       ✎
@@ -121,14 +121,14 @@ interface PresetSlotCardVm {
                 <div class="ps-meta">
                   <span>{{ card.statSummary }}</span>
                   <span>·</span>
-                  <span>{{ 'Job' | translate }}: {{ card.talentPoints }}</span>
+                  <span>{{ 'npc.kafra.job' | translate }}: {{ card.talentPoints }}</span>
                   @if (card.slot.data.p) {
                     <span>·</span>
-                    <span>{{ 'Pets' | translate }}: {{ card.slot.data.p }}</span>
+                    <span>{{ 'npc.kafra.pets' | translate }}: {{ card.slot.data.p }}</span>
                   }
                 </div>
               } @else {
-                <div class="ps-empty-hint">{{ 'Vacío' | translate }}</div>
+                <div class="ps-empty-hint">{{ 'npc.kafra.empty' | translate }}</div>
               }
 
               <footer class="ps-actions">
@@ -141,7 +141,7 @@ interface PresetSlotCardVm {
                   data-action="load"
                   (click)="onLoad(card.index)"
                 >
-                  {{ 'Cargar' | translate }}
+                  {{ 'npc.kafra.load' | translate }}
                 </button>
                 <button
                   type="button"
@@ -150,7 +150,7 @@ interface PresetSlotCardVm {
                   data-action="save"
                   (click)="onSave(card.index)"
                 >
-                  {{ 'Guardar' | translate }}
+                  {{ 'npc.kafra.save' | translate }}
                 </button>
                 @if (card.slot) {
                   <button
@@ -160,7 +160,7 @@ interface PresetSlotCardVm {
                     data-action="clear"
                     (click)="onClear(card.index)"
                   >
-                    {{ 'Vaciar' | translate }}
+                    {{ 'npc.kafra.clear' | translate }}
                   </button>
                 }
               </footer>
@@ -179,7 +179,7 @@ interface PresetSlotCardVm {
         <div roWindowFooter class="btn-row pad">
           <span class="spacer"></span>
           <button type="button" roButton (click)="closed.emit()">
-            {{ 'Cerrar' | translate }}
+            {{ 'global.close' | translate }}
           </button>
         </div>
       </ro-window>
@@ -359,7 +359,7 @@ export class LoadoutPresetsDialogComponent {
 
     return ([0, 1, 2] as const).map((index) => {
       const slot = list[index] ?? null;
-      const title = slot?.name || this.i18n.translate('Preset {n}', { n: index + 1 });
+      const title = slot?.name || this.i18n.translate('npc.kafra.slotName', { n: index + 1 });
       if (!slot) {
         return {
           index,
@@ -425,11 +425,11 @@ export class LoadoutPresetsDialogComponent {
     if (existing) {
       void this.overlay
         .openDialog({
-          title: this.i18n.translate('Guardar'),
-          message: existing.name || this.i18n.translate('Preset {n}', { n: slotIndex + 1 }),
+          title: this.i18n.translate('npc.kafra.save'),
+          message: existing.name || this.i18n.translate('npc.kafra.slotName', { n: slotIndex + 1 }),
           actions: [
-            { id: 'save', label: this.i18n.translate('Guardar'), primary: true },
-            { id: 'cancel', label: this.i18n.translate('Cerrar') },
+            { id: 'save', label: this.i18n.translate('npc.kafra.save'), primary: true },
+            { id: 'cancel', label: this.i18n.translate('global.close') },
           ],
         })
         .then((actionId) => {

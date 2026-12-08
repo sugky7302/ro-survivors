@@ -12,8 +12,6 @@
   "yaNoEstasEnElGrupoVuelvesABLBTuLobbyDeAntes": "你已經不在隊伍裡了。要回到你之前的大廳<b>{l}</b>嗎？",
   "yaNoSePuedeJugarComoInvitadoCreaTuCuentaGratis": "已無法再以訪客身分遊玩。建立你的帳號（免費、不需要電子郵件），你訪客帳號的所有進度都會轉移到新帳號：角色、裝備、卡片與卡普拉點數。",
   "yaNoSePuedeJugarComoInvitadoCreaTuCuentaYConse": "已無法再以訪客身分遊玩。建立帳號後，你的所有進度都會保留。",
-  "yaNoTienesAPet": "你已經沒有 {pet} 了。",
-  "yaNoTienesItem": "你已經沒有 {item} 了。",
   "yaNoTienesList": "你已不再擁有：{list}。",
   "yaNoTienesLoNecesarioParaHacerlo": "你已不再擁有執行此操作所需的東西。",
   "yaNoTienesTodoLoQueOfrecesCancelaElComercio": "你已不再擁有所有提供的物品：請取消交易。",

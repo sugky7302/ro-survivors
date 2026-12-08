@@ -1,1 +1,221 @@
-{}
+{
+  "armory": {
+    "noCompatibleWeapon": "我這裡沒有 {who} 能用的武器。",
+    "purchaseSuccess": "你用 {price} 買了 {what}，已放進 {who} 的物品欄。",
+    "replacementOffer": "賣掉了一開始的武器嗎？我可以用 {price} 幫 {who} 再打一把一模一樣的。",
+    "startingWeapon": "初始武器"
+  },
+  "blacksmith": {
+    "atMaximum": "已達上限（+{n}）。",
+    "chooseGear": "選擇你要精煉的物品。",
+    "confirmRisk": "成功率 {p}%。若失敗，{what}會連同卡片一起損毀消失。確定嗎？",
+    "empty": "你沒有可以精煉的物品。",
+    "equipped": "已裝備",
+    "ore": {
+      "1010": "強化武器金屬-級數一",
+      "1011": "強化武器金屬-級數二",
+      "7619": "濃縮鋁",
+      "7620": "濃縮神之金屬",
+      "984": "神之金屬",
+      "985": "鋁"
+    },
+    "refine": "精煉",
+    "refineFailure": "精煉失敗：{what}損毀了。",
+    "refineSuccess": "+{n}：精煉成功！",
+    "refineTo": "精煉至 +{n}",
+    "refinedPreview": "已精煉至 +{n}",
+    "riskGemLoss": "寶石也會一起消失。",
+    "riskHint": "成功率 {p}%。若失敗，物品會連同卡片一起損毀消失。",
+    "safeHint": "+{n} 以內安全：不會失敗。",
+    "safeLimit": "安全精煉至 +{n}"
+  },
+  "currency": {
+    "kafra": "卡普拉點數",
+    "kafraAmount": "{n} 卡普拉點數"
+  },
+  "interact": {
+    "armory": "與武器商人交談",
+    "captain": "與隊長交談",
+    "chronicle": "與記錄者交談",
+    "festival": "與主持人交談",
+    "jeweler": "與珠寶商交談",
+    "kafra": "與卡普拉交談",
+    "librarian": "與圖書館員交談",
+    "petkeeper": "與寵物管理員交談",
+    "smith": "與鐵匠交談",
+    "stylist": "與造型師交談",
+    "tower": "與守護者交談",
+    "vendor": "與商人交談"
+  },
+  "inventory": {
+    "filter": {
+      "all": "全部",
+      "armors": "防具",
+      "weapons": "武器"
+    },
+    "ownedAmount": "你有 {n} 個",
+    "quality": {
+      "0": "普通",
+      "1": "優良",
+      "2": "稀有",
+      "3": "史詩",
+      "4": "傳說",
+      "5": "聖物",
+      "unknown": "正常"
+    },
+    "slot": {
+      "accessory": "飾品",
+      "armor": "護甲",
+      "garment": "披肩",
+      "head": "頭飾",
+      "shield": "盾牌",
+      "shoes": "鞋子",
+      "weapon": "武器"
+    }
+  },
+  "jeweler": {
+    "break": "粉碎",
+    "color": {
+      "aquamarine": "海藍寶",
+      "citrine": "黃水晶",
+      "emerald": "祖母綠",
+      "ruby": "紅寶石",
+      "topaz": "黃玉"
+    },
+    "craft": "製作",
+    "gemDust": "寶石粉",
+    "highRarityWarning": "標記的寶石中有史詩或傳說品質。",
+    "job": {
+      "acolyte": "acolyte",
+      "archer": "archer",
+      "mage": "mage",
+      "merchant": "merchant",
+      "swordsman": "swordsman",
+      "thief": "thief"
+    },
+    "noGear": "你沒有第 3 階裝備。只有第 3 階關卡的裝備有寶石孔。",
+    "noJewels": "你沒有寶石。綠色寶石會從第 3 階關卡的頭目身上掉落。",
+    "replacementWarning": "目前的寶石（{what}）會碎掉，不會得到任何東西。",
+    "socket": "鑲嵌",
+    "unequip": "卸下"
+  },
+  "kafra": {
+    "clear": "清空",
+    "empty": "空",
+    "job": "職業",
+    "load": "載入",
+    "pets": "寵物",
+    "rename": "更改名稱",
+    "save": "儲存",
+    "slotName": "預設組合 {n}",
+    "warning": {
+      "cannotEquip": "你無法裝備 {item}。",
+      "dyeUnavailable": "已無法使用那個染色：保留目前的染色。",
+      "invalidStats": "素質點數不夠：保留目前的素質。",
+      "missingCard": "你缺少 {card}。",
+      "missingItem": "你已經沒有 {item} 了。",
+      "missingPet": "你已經沒有 {pet} 了。",
+      "otherJob": "天賦屬於其他職業：保留目前的天賦。",
+      "otherSpec": "天賦屬於其他專精：保留目前的天賦（專精請在面板中更換）。",
+      "unspentTalents": "有 {n} 點天賦無法配置。",
+      "wornByOther": "{item} 正由 {char} 裝備中。"
+    }
+  },
+  "names": {
+    "armory": "武器商人",
+    "captain": "遠征隊長",
+    "chronicle": "事蹟記錄者",
+    "festival": "節慶主持人",
+    "jeweler": "珠寶商",
+    "kafra": "預設組合卡普拉",
+    "librarian": "圖書館員",
+    "petkeeper": "寵物管理員",
+    "smith": "鐵匠忽克連",
+    "stylist": "造型師",
+    "tower": "塔之守護者",
+    "vendor": "礦石商人"
+  },
+  "shop": {
+    "category": {
+      "acc": "飾品",
+      "all": "全部",
+      "armor": "護甲",
+      "cards": "卡片",
+      "garment": "披肩",
+      "head": "頭部",
+      "shield": "盾牌",
+      "shoes": "鞋子",
+      "weapon": "武器"
+    },
+    "clearSelection": "取消全部選取",
+    "confirmSellMany": "要以 {price} 賣給我 {n} 件物品嗎？",
+    "confirmSellOne": "要以 {price} 賣給我 {n} 件物品嗎？",
+    "deselectedItemMany": "已取消選取 {n} 件物品。",
+    "deselectedItemOne": "已取消選取 {n} 件物品。",
+    "deselectedQualityMany": "已取消選取 {n} 件{q}物品。",
+    "deselectedQualityOne": "已取消選取 {n} 件{q}物品。",
+    "emptyCategory": "你沒有這類可以販賣的物品。",
+    "equipment": "裝備",
+    "inventoryChanged": "背包已變更。",
+    "ore": {
+      "1010": "可將任何物品從 +1 精煉到 +4",
+      "1011": "可將任何物品從 +5 精煉到 +7",
+      "984": "可將武器從 +8 精煉到 +10",
+      "985": "可將鎧甲、盾牌、披肩、鞋子與頭飾從 +8 精煉到 +10"
+    },
+    "oreHint": "用來精煉裝備的礦石。要精煉，請找廣場上的鐵匠忽克連。",
+    "protected": "已保護。要販賣請先在物品欄解除保護。",
+    "purchaseSuccess": "你以 {price} 買了 {n} 個{what}。",
+    "selectAll": "全部選取",
+    "selectByQuality": "依品質選取：",
+    "selectedItemMany": "已選取 {n} 件物品。",
+    "selectedItemOne": "已選取 {n} 件物品。",
+    "selectedMany": "已選 {n} 件",
+    "selectedOne": "已選 {n} 件",
+    "selectedQualityMany": "已選取 {n} 件{q}物品。",
+    "selectedQualityOne": "已選取 {n} 件{q}物品。",
+    "sell": "販賣",
+    "sellCount": "販賣 {k}／擁有 {have}",
+    "sellHighRarityMany": "其中包含 {n} 件史詩或傳說物品。",
+    "sellHighRarityOne": "其中包含 {n} 件史詩或傳說物品。",
+    "sellHint": "點擊想賣的物品來標記。卡片每點一次多標記一張。角色身上穿戴或已保護的物品無法販賣。",
+    "sellWithJewelsMany": "{n} 件裝備有寶石：賣出時會一起消失。",
+    "sellWithJewelsOne": "{n} 件裝備有寶石：賣出時會一起消失。",
+    "soldMany": "你賣出了 {n} 件物品：{gain}。",
+    "soldOne": "你賣出了 {n} 件物品：{gain}。",
+    "unitPrice": "每個 {n} 卡普拉點數",
+    "wornBy": "{who} 裝備中。卸下後才能販賣。"
+  },
+  "stylist": {
+    "appearanceHint": "隨時免費更換髮型、髮色與服裝顏色。轉職後服裝顏色會保留。",
+    "apply": "套用",
+    "clothesColor": "服裝顏色",
+    "color": "顏色 {n}",
+    "dye": {
+      "11": "橘色",
+      "14": "水綠色",
+      "18": "灰藍色",
+      "21": "深紅色",
+      "23": "Black Guard",
+      "31": "Shadow",
+      "32": "Blood Savage",
+      "33": "Bronze Sentry"
+    },
+    "festivalUnlock": "在龍之城燈籠祭擊敗蛇王一次後解鎖。",
+    "hairColor": "髮色",
+    "hairstyle": "髮型",
+    "lockedPreview": "你可以在預覽中看到，但目前還無法套用。",
+    "original": "原色",
+    "previewFailed": "No se pudo cargar la vista previa.",
+    "rotate": "旋轉",
+    "saved": "完成！很適合你。",
+    "selectCharacter": "Selecciona un personaje",
+    "specialDye": "特殊染料：之後解鎖",
+    "towerUnlock": "通過無盡之塔第 {n} 層後解鎖",
+    "undo": "復原"
+  },
+  "trade": {
+    "bought": "已購買",
+    "buy": "購買"
+  }
+}

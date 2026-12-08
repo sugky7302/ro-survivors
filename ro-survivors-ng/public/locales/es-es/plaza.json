@@ -30,5 +30,42 @@
   },
   "legacyT": {
     "tienesN": "tienes {n}"
+  },
+  "hud": {
+    "fountainSquare": "Plaza de la fuente",
+    "interact": "Hablar",
+    "prontera": "Prontera",
+    "space": "Espacio",
+    "switchCharacter": "Cambiar personaje"
+  },
+  "town": {
+    "discard": "Descartar",
+    "discardRewards": "Cobras lo que llevabas: <b>+{exp}</b> EXP base y <b>+{job}</b> EXP de job, y el botín que habías conseguido.",
+    "entering": "Entrando en Prontera…",
+    "loadFailed": "No se pudo cargar el juego. Pulsa para reintentar.",
+    "resume": "Continuar",
+    "runDiscarded": "Partida descartada",
+    "stage": {
+      "byalan": "Isla de Byalan",
+      "endless": "Endless Tower",
+      "geffen": "Campos de Geffen",
+      "goblinCamp": "Campamento goblin",
+      "goblinThrone": "Trono goblin",
+      "louyang": "Festival de los Faroles",
+      "maze": "Bosque Laberinto",
+      "mvpArena": "Desafío de Ms008",
+      "orcVillage": "Aldea orca",
+      "payon": "Bosque de Payon",
+      "payonCave": "Cueva de Payon",
+      "prontera": "Campos de Prontera",
+      "prtCastle": "Castillo de Prontera",
+      "pyramid": "Pirámides de Morroc",
+      "sewer": "Alcantarillas de Prontera",
+      "sunken": "Barco hundido",
+      "sunkenStory": "Barco hundido (historia)",
+      "toyFactory": "Fábrica de juguetes"
+    },
+    "suspendedMessage": "Dejaste una partida en <b>{stage}</b> en el minuto <b>{t}</b> (Nv {lv}). ¿Quieres seguir desde ahí?",
+    "suspendedTitle": "Partida a medias"
   }
 }

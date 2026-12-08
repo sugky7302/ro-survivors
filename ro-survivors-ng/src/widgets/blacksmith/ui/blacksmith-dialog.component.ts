@@ -33,7 +33,7 @@ import {
   getSafeRefineLevel,
   isTwoHandedWeapon,
   type GearAffix,
-  type GearSlotKind,
+  GearSlotKind,
 } from '@entities/item';
 import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
 import { getSkill } from '@entities/skill';
@@ -55,22 +55,22 @@ export interface BlacksmithChangeEvent {
 
 type SmithFilter = 'all' | 'weapon' | 'armor';
 
-/** 原作 D7 / a$：裝備欄位顯示名（西班牙來源鍵）。 */
-const GEAR_SLOT_NAMES: Readonly<Record<GearSlotKind, string>> = {
-  head_top: 'Casco',
-  head_mid: 'Casco',
-  head_low: 'Casco',
-  armor: 'Armadura',
-  weapon: 'Arma',
-  shield: 'Escudo',
-  garment: 'Capa',
-  shoes: 'Calzado',
-  acc: 'Accesorio',
+/** 原作 D7 / a$：裝備欄位的翻譯 key。 */
+const GEAR_SLOT_KEYS: Readonly<Record<GearSlotKind, string>> = {
+  [GearSlotKind.HeadTop]: 'npc.inventory.slot.head',
+  [GearSlotKind.HeadMid]: 'npc.inventory.slot.head',
+  [GearSlotKind.HeadLow]: 'npc.inventory.slot.head',
+  [GearSlotKind.Armor]: 'npc.inventory.slot.armor',
+  [GearSlotKind.Weapon]: 'npc.inventory.slot.weapon',
+  [GearSlotKind.Shield]: 'npc.inventory.slot.shield',
+  [GearSlotKind.Garment]: 'npc.inventory.slot.garment',
+  [GearSlotKind.Shoes]: 'npc.inventory.slot.shoes',
+  [GearSlotKind.Acc]: 'npc.inventory.slot.accessory',
 };
 
 interface SmithTab {
   readonly id: SmithFilter;
-  readonly name: string;
+  readonly nameKey: string;
   readonly count: number;
   readonly disabled: boolean;
 }
@@ -89,9 +89,9 @@ interface GainRow {
   template: `
     <ro-window
       class="smith-window"
-      [windowTitle]="'Herrero Hollgrehenn' | translate"
+      [windowTitle]="'npc.names.smith' | translate"
       [closable]="true"
-      [closeLabel]="'Cerrar' | translate"
+      [closeLabel]="'global.close' | translate"
       (closed)="closed.emit()"
     >
       <div class="smith-body">
@@ -105,7 +105,7 @@ interface GainRow {
                 [disabled]="tab.disabled"
                 (click)="selectFilter(tab.id)"
               >
-                {{ tab.name | translate }} <small>{{ tab.count }}</small>
+                {{ tab.nameKey | translate }} <small>{{ tab.count }}</small>
               </button>
             }
           </div>
@@ -129,7 +129,7 @@ interface GainRow {
                 </span>
                 <span class="cand-info">
                   <b class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ displayName(gear) }}</b>
-                  <small>{{ statusText(gear) | translate }}</small>
+                  <small>{{ statusKey(gear) | translate }}</small>
                 </span>
                 <span class="cand-side">
                   @if (gear.cards.length) {
@@ -139,7 +139,7 @@ interface GainRow {
                 </span>
               </button>
             } @empty {
-              <div class="empty-note">{{ 'No tienes nada que se pueda refinar.' | translate }}</div>
+              <div class="empty-note">{{ 'npc.blacksmith.empty' | translate }}</div>
             }
           </div>
         </aside>
@@ -159,7 +159,7 @@ interface GainRow {
                   </div>
                   <span class="muted">
                     {{ qualityText(gear) }} · {{ slotAndTier(gear) }} ·
-                    {{ 'Seguro hasta +{n}' | translate: { n: info.safeLevel } }}
+                    {{ 'npc.blacksmith.safeLimit' | translate: { n: info.safeLevel } }}
                   </span>
                   @if (baseStatsText(gear, info.currentLevel); as stats) {
                     <div class="base-stats">{{ stats }}</div>
@@ -173,8 +173,8 @@ interface GainRow {
                     <img [src]="oreUrl" alt="" />
                   }
                   <span class="cand-info">
-                    <b>{{ oreName(info.oreId) | translate }}</b>
-                    <small>{{ 'tienes {n}' | translate: { n: info.oreOwned } }}</small>
+                    <b>{{ oreName(info.oreId) }}</b>
+                    <small>{{ 'npc.inventory.ownedAmount' | translate: { n: info.oreOwned } }}</small>
                   </span>
                   @if (info.currentLevel < info.maxLevel) {
                     <span class="pct">{{ info.successRate }}%</span>
@@ -195,23 +195,23 @@ interface GainRow {
               </div>
 
               @if (info.currentLevel >= info.maxLevel) {
-                <div class="ref-safe">{{ 'Ya está al máximo (+{n}).' | translate: { n: info.maxLevel } }}</div>
+                <div class="ref-safe">{{ 'npc.blacksmith.atMaximum' | translate: { n: info.maxLevel } }}</div>
               } @else if (info.successRate >= 100) {
-                <div class="ref-safe">{{ 'Seguro hasta +{n}: no puede fallar.' | translate: { n: info.safeLevel } }}</div>
+                <div class="ref-safe">{{ 'npc.blacksmith.safeHint' | translate: { n: info.safeLevel } }}</div>
               } @else {
                 <div class="ref-warn">
                   {{
-                    '{p}% de éxito. Si falla, la pieza se rompe y se pierde junto con sus cartas.'
+                    'npc.blacksmith.riskHint'
                       | translate: { p: info.successRate }
                   }}
                   @if (hasJewels(gear)) {
-                    {{ 'También se pierden sus gemas.' | translate }}
+                    {{ 'npc.blacksmith.riskGemLoss' | translate }}
                   }
                 </div>
               }
 
               @if (gainRows(gear, info); as rows) {
-                <div class="box-title">{{ 'Al subir a +{n}' | translate: { n: info.nextLevel } }}</div>
+                <div class="box-title">{{ 'npc.blacksmith.refinedPreview' | translate: { n: info.nextLevel } }}</div>
                 <div class="ref-gain">
                   @for (row of rows; track $index) {
                     <span [class.same]="row.same">{{ row.k ? row.k + ' ' : '' }}{{ row.x }}</span>
@@ -226,14 +226,14 @@ interface GainRow {
               }
             }
           } @else {
-            <div class="empty-note">{{ 'Elige la pieza que quieres refinar.' | translate }}</div>
+            <div class="empty-note">{{ 'npc.blacksmith.chooseGear' | translate }}</div>
           }
         </section>
       </div>
 
       <div roWindowFooter class="btn-row pad">
         <button type="button" roButton (click)="closed.emit()">
-          {{ 'Cerrar' | translate }}
+          {{ 'global.close' | translate }}
         </button>
         <span class="spacer"></span>
         <button
@@ -245,12 +245,12 @@ interface GainRow {
         >
           @if (preview(); as info) {
             @if (info.currentLevel >= info.maxLevel) {
-              {{ 'Refinar' | translate }} (+{{ info.maxLevel }})
+              {{ 'npc.blacksmith.refine' | translate }} (+{{ info.maxLevel }})
             } @else {
-              {{ 'Refinar a +{n}' | translate: { n: info.nextLevel } }}
+              {{ 'npc.blacksmith.refineTo' | translate: { n: info.nextLevel } }}
             }
           } @else {
-            {{ 'Refinar' | translate }}
+            {{ 'npc.blacksmith.refine' | translate }}
           }
         </button>
       </div>
@@ -688,9 +688,9 @@ export class BlacksmithDialogComponent {
       else if (kind === 'armor') counts.armor += 1;
     }
     return [
-      { id: 'all', name: 'Todo', count: counts.all, disabled: false },
-      { id: 'weapon', name: 'Armas', count: counts.weapon, disabled: counts.weapon === 0 },
-      { id: 'armor', name: 'Armaduras', count: counts.armor, disabled: counts.armor === 0 },
+      { id: 'all', nameKey: 'npc.inventory.filter.all', count: counts.all, disabled: false },
+      { id: 'weapon', nameKey: 'npc.inventory.filter.weapons', count: counts.weapon, disabled: counts.weapon === 0 },
+      { id: 'armor', nameKey: 'npc.inventory.filter.armors', count: counts.armor, disabled: counts.armor === 0 },
     ];
   });
 
@@ -731,10 +731,11 @@ export class BlacksmithDialogComponent {
   }
 
 
-  statusText(gear: GearInstance): string {
-    if (this.isEquipped(gear.uid)) return 'Equipado';
+  /** 取得裝備中的狀態或欄位翻譯 key。 */
+  statusKey(gear: GearInstance): string {
+    if (this.isEquipped(gear.uid)) return 'npc.blacksmith.equipped';
     const slot = getEquipmentById(gear.itemId)?.slot;
-    return slot ? GEAR_SLOT_NAMES[slot] : '';
+    return slot ? GEAR_SLOT_KEYS[slot] : '';
   }
 
   filledCards(gear: GearInstance): number {
@@ -770,13 +771,15 @@ export class BlacksmithDialogComponent {
     );
   }
 
+  /** 顯示精煉面板的裝備品質。 */
   qualityText(gear: GearInstance): string {
-    return this.i18n.translate(getRarityByIndex(gear.quality ?? 0).name);
+    return this.i18n.t(`npc.inventory.quality.${getRarityByIndex(gear.quality ?? 0).index}`);
   }
 
+  /** 顯示裝備類型及階級。 */
   slotAndTier(gear: GearInstance): string {
     const kind = getRefineKind(getEquipmentById(gear.itemId));
-    const slotKey = kind === 'armor' ? 'Armadura' : 'Arma';
+    const slotKey = kind === 'armor' ? 'npc.inventory.slot.armor' : 'npc.inventory.slot.weapon';
     return `${this.i18n.translate(slotKey)} · Tier ${getEffectiveItemTier(gear)}`;
   }
 
@@ -835,8 +838,10 @@ export class BlacksmithDialogComponent {
     return Number.isInteger(value) ? String(value) : value.toFixed(1);
   }
 
+  /** 查找精煉礦石名稱。未知的礦石仍以 ID 顯示。 */
   oreName(oreId: number): string {
-    return REFINE_ORES.find((o) => o.id === oreId)?.name ?? `#${oreId}`;
+    const ore = REFINE_ORES.find((entry) => entry.id === oreId);
+    return ore ? this.i18n.t(`npc.blacksmith.ore.${ore.id}`) : `#${oreId}`;
   }
 
   onRefineClick(): void {
@@ -855,12 +860,12 @@ export class BlacksmithDialogComponent {
       if (outcome.success) {
         this.lastMessage.set({
           ok: true,
-          text: this.i18n.translate('+{n}: ¡refine con éxito!', { n: outcome.newRefine }),
+          text: this.i18n.translate('npc.blacksmith.refineSuccess', { n: outcome.newRefine }),
         });
       } else {
         this.lastMessage.set({
           ok: false,
-          text: this.i18n.translate('El refine ha fallado: {what} se ha roto.', {
+          text: this.i18n.translate('npc.blacksmith.refineFailure', {
             what: this.displayName(gear),
           }),
         });
@@ -875,17 +880,17 @@ export class BlacksmithDialogComponent {
     if (info.canBreak) {
       void this.overlay
         .openDialog({
-          title: this.i18n.translate('Refinar'),
+          title: this.i18n.translate('npc.blacksmith.refine'),
           message: this.i18n.translate(
-            '{p}% de éxito. Si falla, {what} se rompe y se pierde con sus cartas. ¿Seguro?',
+            'npc.blacksmith.confirmRisk',
             {
               p: info.successRate,
               what: this.displayName(gear),
             },
           ),
           actions: [
-            { id: 'go', label: this.i18n.translate('Refinar'), danger: true },
-            { id: 'cancel', label: this.i18n.translate('Cerrar') },
+            { id: 'go', label: this.i18n.translate('npc.blacksmith.refine'), danger: true },
+            { id: 'cancel', label: this.i18n.translate('global.close') },
           ],
         })
         .then((id) => {

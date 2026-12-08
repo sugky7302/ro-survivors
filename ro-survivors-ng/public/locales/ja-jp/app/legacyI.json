@@ -27,8 +27,6 @@
   "improveConcentrationDuraUn45MasYTieneUn15Menos": "集中力向上の持続時間+45%、クールタイム-15%。",
   "incansable": "不屈",
   "incendio": "野火",
-  "incluyeNPiezaEpicaOLegendaria": "エピックまたはレジェンダリーの装備が{n}個含まれています。",
-  "incluyeNPiezasEpicasOLegendarias": "エピックまたはレジェンダリーの装備が{n}個含まれています。",
   "indianFillet": "Indian Fillet",
   "infiltrator": "Infiltrator",
   "informareAPronteraCuandoEsteisPreparadosVolver": "私はプロンテラに報告します。準備ができたら、奴を追ってまた行ってもらいます。今はこれを。あなたにはその資格があります。",
@@ -76,6 +74,5 @@
   "ironFistCard": "Iron Fist Card",
   "isis": "イシス",
   "islaDelBarcoHundido": "沈没船の島",
-  "itemEstaEnElChatEscribeElMensajeAlCerrarLaVent": "{item}をチャットに入れました。ウィンドウを閉じてからメッセージを書いてください。",
-  "itemLoLlevaChar": "{item}は{char}が装備しています。"
+  "itemEstaEnElChatEscribeElMensajeAlCerrarLaVent": "{item}をチャットに入れました。ウィンドウを閉じてからメッセージを書いてください。"
 }

@@ -6,11 +6,13 @@ import ts from 'typescript';
 export const translationKeyPattern = /^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/;
 const migratedPrefix = /^(?:global\.|pet\.training\.)/;
 const k2Paths = /^src\/(?:app|shared\/ui|pages\/(?:title|character-select|legal|credits)|features\/(?:settings|save-transfer|character-create|read-changelog|legal-notice|auto-backup)|widgets\/(?:options|entry-toolbar))\//;
+const k3Paths = /^src\/(?:pages\/plaza\/|widgets\/(?:petkeeper|npc-shop|blacksmith|jeweler|cosmetics)\/|features\/(?:loadout-presets|npc-shop)\/|features\/manage-cosmetics\/(?:model\/stylist\.ts|ui\/(?:stylist-form|character-paperdoll)\.component\.ts)$)/;
+const k3KeyPrefix = /^(?:plaza|npc|pet)\./;
 const k2KeyPrefix = /^(?:title|settings|character|job|skill|equipment|attribute)\./;
 
 /** 判斷這個檔案是否已完成多層 key 遷移。 */
 export function isStrictTranslationFile(file) {
-  return k2Paths.test(file);
+  return k2Paths.test(file) || k3Paths.test(file);
 }
 
 /** 在 TS 與 Angular 樣板中收集可靜態判定的翻譯字串及其使用位置。 */
@@ -61,7 +63,8 @@ function scanTypeScript(content, file, add) {
       }
     }
     if (ts.isStringLiteralLike(node) && (migratedPrefix.test(node.text)
-      || isStrictTranslationFile(file) && k2KeyPrefix.test(node.text) && translationKeyPattern.test(node.text))) {
+      || (k2Paths.test(file) && k2KeyPrefix.test(node.text) || k3Paths.test(file) && k3KeyPrefix.test(node.text))
+        && translationKeyPattern.test(node.text))) {
       add(node.text, lineAt(node));
     }
     if (ts.isPropertyAssignment(node) && node.name.getText(source).replace(/['"]/g, '') === 'template'

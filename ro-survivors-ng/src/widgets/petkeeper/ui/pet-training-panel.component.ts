@@ -11,9 +11,9 @@ import {
   type PetTrainingId,
   type PetTrainingOffer,
 } from '@entities/pet';
-import { petName } from '@features/manage-pets';
 import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets';
-import { formatLocale, monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { petkeeperNameKey } from '../model/petkeeper-name-key';
 import { RoButtonDirective } from '@shared/ui';
 
 /** 寵物技能的三個介面分類。 */
@@ -89,7 +89,7 @@ export class PetTrainingPanelComponent {
           };
           const owned = Object.hasOwn(this.collection().pets, id);
           return {
-            choice, offer, title: skill.name, label: monsterNameKey(petName(id)), icon: skill.icon,
+            choice, offer, title: skill.name, label: petkeeperNameKey(id, 'monster') ?? '', icon: skill.icon,
             description: this.i18n.t(EFFECT_KEYS[skill.kind], args),
             owned, hint: this.cardHint(offer, skill.name, owned),
           };

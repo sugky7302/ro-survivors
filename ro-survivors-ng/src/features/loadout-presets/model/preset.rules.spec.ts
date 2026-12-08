@@ -124,8 +124,8 @@ describe('features/loadout-presets 方案擷取與套用純規則', () => {
     });
 
     const keys = applied.warnings.map((w) => w.key);
-    expect(keys).toContain('Ya no tienes {item}.');
-    expect(keys).toContain('Te falta {card}.');
-    expect(keys).toContain('Ya no tienes a {pet}.');
+    expect(keys).toContain('npc.kafra.warning.missingItem');
+    expect(keys).toContain('npc.kafra.warning.missingCard');
+    expect(keys).toContain('npc.kafra.warning.missingPet');
   });
 });

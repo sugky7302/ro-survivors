@@ -1,1 +1,221 @@
-{}
+{
+  "armory": {
+    "noCompatibleWeapon": "{who}が使える武器はありません。",
+    "purchaseSuccess": "{what}を{price}で購入しました。{who}のインベントリに入っています。",
+    "replacementOffer": "最初の武器を売ってしまいましたか？ {price}で{who}に同じものを作ってあげますよ。",
+    "startingWeapon": "初期武器"
+  },
+  "blacksmith": {
+    "atMaximum": "すでに最大です（+{n}）。",
+    "chooseGear": "精錬する装備を選んでください。",
+    "confirmRisk": "成功率{p}%。失敗すると{what}は壊れ、カードと一緒に失われます。よろしいですか？",
+    "empty": "精錬できるものがありません。",
+    "equipped": "装備中",
+    "ore": {
+      "1010": "強化武器金屬-級數一",
+      "1011": "強化武器金屬-級數二",
+      "7619": "濃縮鋁",
+      "7620": "濃縮神之金屬",
+      "984": "神之金屬",
+      "985": "鋁"
+    },
+    "refine": "精錬",
+    "refineFailure": "精錬失敗：{what}が壊れました。",
+    "refineSuccess": "+{n}：精錬成功！",
+    "refineTo": "+{n}に精錬",
+    "refinedPreview": "+{n}精錬時",
+    "riskGemLoss": "宝石も失われます。",
+    "riskHint": "成功率{p}%。失敗すると装備は壊れ、カードと一緒に失われます。",
+    "safeHint": "+{n}まで安全：失敗しません。",
+    "safeLimit": "+{n}まで安全"
+  },
+  "currency": {
+    "kafra": "カプラポイント",
+    "kafraAmount": "カプラポイント {n}"
+  },
+  "interact": {
+    "armory": "武器商人と話す",
+    "captain": "隊長と話す",
+    "chronicle": "記録者と話す",
+    "festival": "案内人と話す",
+    "jeweler": "宝石商と話す",
+    "kafra": "カプラと話す",
+    "librarian": "司書と話す",
+    "petkeeper": "ペット飼育係と話す",
+    "smith": "鍛冶屋と話す",
+    "stylist": "スタイリストと話す",
+    "tower": "守護者と話す",
+    "vendor": "商人と話す"
+  },
+  "inventory": {
+    "filter": {
+      "all": "すべて",
+      "armors": "防具",
+      "weapons": "武器"
+    },
+    "ownedAmount": "所持{n}",
+    "quality": {
+      "0": "コモン",
+      "1": "アンコモン",
+      "2": "レア",
+      "3": "エピック",
+      "4": "レジェンダリー",
+      "5": "レリック",
+      "unknown": "通常"
+    },
+    "slot": {
+      "accessory": "アクセサリー",
+      "armor": "アーマー",
+      "garment": "肩",
+      "head": "頭装備",
+      "shield": "盾",
+      "shoes": "靴",
+      "weapon": "武器"
+    }
+  },
+  "jeweler": {
+    "break": "砕く",
+    "color": {
+      "aquamarine": "アクアマリン",
+      "citrine": "シトリン",
+      "emerald": "エメラルド",
+      "ruby": "ルビー",
+      "topaz": "トパーズ"
+    },
+    "craft": "作る",
+    "gemDust": "宝石の粉",
+    "highRarityWarning": "選択中にエピックかレジェンドの宝石があります。",
+    "job": {
+      "acolyte": "acolyte",
+      "archer": "archer",
+      "mage": "mage",
+      "merchant": "merchant",
+      "swordsman": "swordsman",
+      "thief": "thief"
+    },
+    "noGear": "ティア3の装備がありません。宝石の穴があるのはティア3ステージの装備だけです。",
+    "noJewels": "宝石がありません。緑の宝石はティア3ステージのボスが落とします。",
+    "replacementWarning": "今の宝石（{what}）は砕け、何も得られません。",
+    "socket": "はめ込む",
+    "unequip": "外す"
+  },
+  "kafra": {
+    "clear": "空にする",
+    "empty": "空き",
+    "job": "Job",
+    "load": "読み込む",
+    "pets": "ペット",
+    "rename": "名前を変更",
+    "save": "保存",
+    "slotName": "プリセット{n}",
+    "warning": {
+      "cannotEquip": "{item}を装備できません。",
+      "dyeUnavailable": "その染料はもう使えません：今のままにします。",
+      "invalidStats": "ステータスが収まりません：今のままにします。",
+      "missingCard": "{card}がありません。",
+      "missingItem": "{item}はもう持っていません。",
+      "missingPet": "{pet}はもういません。",
+      "otherJob": "タレントが別の職業のものです：今のままにします。",
+      "otherSpec": "タレントが別の専門化のものです：今のままにします（専門化はパネルで変更できます）。",
+      "unspentTalents": "タレントポイント{n}点を振れませんでした。",
+      "wornByOther": "{item}は{char}が装備しています。"
+    }
+  },
+  "names": {
+    "armory": "武器商人",
+    "captain": "遠征隊長",
+    "chronicle": "偉業の記録者",
+    "festival": "灯籠祭りの案内人",
+    "jeweler": "宝石商",
+    "kafra": "プリセットカプラ",
+    "librarian": "司書",
+    "petkeeper": "ペット飼育係",
+    "smith": "鍛冶屋ホルグレン",
+    "stylist": "スタイリスト",
+    "tower": "タワーの守護者",
+    "vendor": "鉱石商人"
+  },
+  "shop": {
+    "category": {
+      "acc": "アクセサリー",
+      "all": "すべて",
+      "armor": "アーマー",
+      "cards": "カード",
+      "garment": "肩",
+      "head": "頭",
+      "shield": "盾",
+      "shoes": "靴",
+      "weapon": "武器"
+    },
+    "clearSelection": "選択解除",
+    "confirmSellMany": "{n}個のアイテムを{price}で売ってくれるかい？",
+    "confirmSellOne": "{n}個のアイテムを{price}で売ってくれるかい？",
+    "deselectedItemMany": "{n}個のアイテムの選択を解除しました。",
+    "deselectedItemOne": "{n}個のアイテムの選択を解除しました。",
+    "deselectedQualityMany": "{q}のアイテム{n}個の選択を解除しました。",
+    "deselectedQualityOne": "{q}のアイテム{n}個の選択を解除しました。",
+    "emptyCategory": "売れるものがありません。",
+    "equipment": "装備",
+    "inventoryChanged": "インベントリが変更されました。",
+    "ore": {
+      "1010": "あらゆる装備を+1～+4に精錬",
+      "1011": "あらゆる装備を+5～+7に精錬",
+      "984": "武器を+8～+10に精錬",
+      "985": "鎧・盾・肩・靴・頭装備を+8～+10に精錬"
+    },
+    "oreHint": "装備の精錬用の鉱石です。精錬するには広場の鍛冶屋ホルグレンに話しかけてください。",
+    "protected": "保護中。売るにはインベントリで保護を解除してください。",
+    "purchaseSuccess": "{what}を{n}個、{price}で購入しました。",
+    "selectAll": "すべて選択",
+    "selectByQuality": "品質で選択：",
+    "selectedItemMany": "{n}個のアイテムを選択しました。",
+    "selectedItemOne": "{n}個のアイテムを選択しました。",
+    "selectedMany": "{n}個選択",
+    "selectedOne": "{n}個選択",
+    "selectedQualityMany": "{q}のアイテムを{n}個選択しました。",
+    "selectedQualityOne": "{q}のアイテムを{n}個選択しました。",
+    "sell": "売る",
+    "sellCount": "{have}個中{k}個を売却",
+    "sellHighRarityMany": "エピックまたはレジェンダリーの装備が{n}個含まれています。",
+    "sellHighRarityOne": "エピックまたはレジェンダリーの装備が{n}個含まれています。",
+    "sellHint": "売りたいものをクリックして選択します。カードはクリックするたびに1枚ずつ追加されます。キャラクターが装備中のものや保護されたものは売れません。",
+    "sellWithJewelsMany": "{n}個の装備に宝石があります：売ると失われます。",
+    "sellWithJewelsOne": "{n}個の装備に宝石があります：売ると失われます。",
+    "soldMany": "{n}個のアイテムを売却しました：{gain}。",
+    "soldOne": "{n}個のアイテムを売却しました：{gain}。",
+    "unitPrice": "各{n}カプラポイント",
+    "wornBy": "{who}が装備中。売るには外してください。"
+  },
+  "stylist": {
+    "appearanceHint": "髪型、髪の色、服の色をいつでも無料で変更できます。服の色は転職しても変わりません。",
+    "apply": "適用",
+    "clothesColor": "服の色",
+    "color": "カラー{n}",
+    "dye": {
+      "11": "オレンジ",
+      "14": "アクアグリーン",
+      "18": "アッシュブルー",
+      "21": "クリムゾン",
+      "23": "Black Guard",
+      "31": "闇",
+      "32": "ブラッドサベージ",
+      "33": "Bronze Sentry"
+    },
+    "festivalUnlock": "ランタン祭りでエビルスネイクロードを倒すと解放されます。",
+    "hairColor": "髪の色",
+    "hairstyle": "髪型",
+    "lockedPreview": "プレビューでは見られますが、まだ適用できません。",
+    "original": "オリジナル",
+    "previewFailed": "No se pudo cargar la vista previa.",
+    "rotate": "回転",
+    "saved": "完成です！よくお似合いですよ。",
+    "selectCharacter": "Selecciona un personaje",
+    "specialDye": "特別な染料：後で解放されます",
+    "towerUnlock": "エンドレスタワーの{n}階をクリアすると解放",
+    "undo": "元に戻す"
+  },
+  "trade": {
+    "bought": "購入済み",
+    "buy": "買う"
+  }
+}

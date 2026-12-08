@@ -5,6 +5,9 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { TranslateService } from '@shared/lib/i18n';
 import { OverlayService } from '@shared/ui';
 import { JewelerDialogComponent } from './jeweler-dialog.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 const hero = createCharacter(
   { name: 'Marina', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
@@ -15,6 +18,7 @@ describe('JewelerDialogComponent', () => {
   it('無第 3 階裝備與寶石時隱藏製作／粉碎分頁與錢包，顯示原作提示句', async () => {
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['npc']);
     const fixture = TestBed.createComponent(JewelerDialogComponent);
     fixture.componentRef.setInput('character', hero);
     fixture.componentRef.setInput('stash', normalizeAccountStash({ kafra: 256, inventory: [] }));
@@ -35,6 +39,7 @@ describe('JewelerDialogComponent', () => {
   it('擁有第 3 階裝備或寶石粉時顯示全部三個分頁與錢包', async () => {
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['npc']);
     const fixture = TestBed.createComponent(JewelerDialogComponent);
     fixture.componentRef.setInput('character', hero);
     fixture.componentRef.setInput(
@@ -54,6 +59,7 @@ describe('JewelerDialogComponent', () => {
   it('移除已鑲嵌寶石時跳出銷毀確認且不返還庫存／粉塵；粉碎分頁依品質 0..4 給 20/40/70/100/160 並對史詩／傳說顯示警示', async () => {
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['npc']);
     const overlay = TestBed.inject(OverlayService);
     const fixture = TestBed.createComponent(JewelerDialogComponent);
     const emitted: { stash: ReturnType<typeof normalizeAccountStash> }[] = [];

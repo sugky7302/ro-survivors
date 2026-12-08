@@ -30,27 +30,27 @@ export interface ProjectedNpcHead {
           <div class="lobby-name self" data-player-label>{{ name }}</div>
         }
         @for (npc of npcs(); track npc.id) {
-          <div class="lobby-name npc" [attr.data-npc-label]="npc.id">{{ npc.name | translate }}</div>
+          <div class="lobby-name npc" [attr.data-npc-label]="npc.id">{{ npc.nameKey | translate }}</div>
         }
       </div>
 
       <div id="lobby-place">
-        <b>{{ 'Prontera' | translate }}</b>
-        <small>{{ 'Plaza de la fuente' | translate }}</small>
+        <b>{{ 'plaza.hud.prontera' | translate }}</b>
+        <small>{{ 'plaza.hud.fountainSquare' | translate }}</small>
       </div>
 
       <div id="lobby-actions">
         <button type="button" class="ro-btn" id="lobby-char" (click)="characterPanel.emit()">
-          {{ 'Personaje' | translate }} <kbd class="desktop-only">C</kbd>
+          {{ 'global.character' | translate }} <kbd class="desktop-only">C</kbd>
         </button>
         <button type="button" class="ro-btn" id="lobby-switch" (click)="switchCharacter.emit()">
-          {{ 'Cambiar personaje' | translate }} <kbd class="desktop-only">X</kbd>
+          {{ 'plaza.hud.switchCharacter' | translate }} <kbd class="desktop-only">X</kbd>
         </button>
         <button
           type="button"
           class="ro-btn"
           id="lobby-options"
-          [attr.aria-label]="'Opciones' | translate"
+          [attr.aria-label]="'global.options' | translate"
           (click)="options.emit()"
         >
           ⚙ <kbd class="desktop-only">Esc</kbd>
@@ -64,7 +64,7 @@ export interface ProjectedNpcHead {
           [attr.data-npc]="npcId"
           (click)="interact.emit(npcId)"
         >
-          {{ promptLabel() | translate }} <kbd class="desktop-only">{{ 'Espacio' | translate }}</kbd>
+          {{ promptLabel() | translate }} <kbd class="desktop-only">{{ 'plaza.hud.space' | translate }}</kbd>
         </button>
       }
     </div>

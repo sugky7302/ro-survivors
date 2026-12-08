@@ -44,10 +44,10 @@ interface PaperdollFrame {
       [width]="width()"
       [height]="height()"
       role="img"
-      [attr.aria-label]="'Personaje' | translate"
+      [attr.aria-label]="'global.character' | translate"
     ></canvas>
     @if (failed()) {
-      <small role="status">{{ 'No se pudo cargar la vista previa.' | translate }}</small>
+      <small role="status">{{ 'npc.stylist.previewFailed' | translate }}</small>
     }
   `,
   styles: `

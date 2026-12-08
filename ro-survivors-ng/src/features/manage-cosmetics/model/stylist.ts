@@ -7,6 +7,7 @@ import { characterBodyKey } from './paperdoll-appearance';
 export interface DyeChoice {
   readonly row: number;
   readonly label: string;
+  readonly labelKey?: string;
   readonly color?: string;
   readonly locked: boolean;
   readonly lockReasonKey?: string;
@@ -18,7 +19,7 @@ const SPECIAL_DYE_SPECS: ReadonlyArray<readonly [string, string]> = [
   ['Blood Savage', ''],
   ['Bronze Sentry', ''],
   ['Black Guard', ''],
-  ['Shadow', 'Se desbloquea al derrotar a Evil Snake Lord en el Festival de los Faroles.'],
+  ['Shadow', 'npc.stylist.festivalUnlock'],
 ];
 
 function specialDyeOrder(name: string): number {
@@ -32,10 +33,18 @@ function resolveLockReason(
 ): { readonly key: string; readonly args?: Readonly<Record<string, number>> } {
   const towerReward = TOWER_DYE_REWARDS.find(({ name }) => name === dyeName);
   if (towerReward) {
-    return { key: 'Se desbloquea al superar el piso {n} de la Endless Tower', args: { n: towerReward.floor } };
+    return { key: 'npc.stylist.towerUnlock', args: { n: towerReward.floor } };
   }
   const spec = dyeName ? SPECIAL_DYE_SPECS.find(([key]) => key === dyeName)?.[1] : undefined;
-  return { key: spec || 'Tinte especial: se consigue más adelante' };
+  return { key: spec || 'npc.stylist.specialDye' };
+}
+
+/** 正式素材清單內可翻譯的染色 ID。 */
+const localizedDyes = new Set([11, 14, 18, 21, 23, 31, 32, 33]);
+
+/** 為已登記的染色選擇翻譯 key。 */
+function dyeNameKey(id: number): string | undefined {
+  return localizedDyes.has(id) ? `npc.stylist.dye.${id}` : undefined;
 }
 
 /** 依已保存的染色與最高通過樓層列出可使用的服裝調色盤。 */
@@ -65,7 +74,8 @@ export function stylistDyes(
     const reason = locked ? resolveLockReason(dye?.name) : undefined;
     return {
       row,
-      label: row === 0 ? 'Original' : (dye?.name ?? 'Color {n}'),
+      label: dye?.name ?? '',
+      labelKey: row === 0 ? 'npc.stylist.original' : dye ? dyeNameKey(dye.id) : 'npc.stylist.color',
       color: dye ? `rgb(${dye.rgb.join(' ')})` : undefined,
       locked,
       lockReasonKey: reason?.key,

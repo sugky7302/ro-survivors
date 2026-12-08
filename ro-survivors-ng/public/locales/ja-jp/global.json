@@ -41,5 +41,6 @@
   "window": {
     "defaultCloseLabel": "關閉"
   },
-  "confirm": "OK"
+  "confirm": "OK",
+  "character": "キャラクター"
 }

@@ -41,5 +41,6 @@
   "window": {
     "defaultCloseLabel": "關閉"
   },
-  "confirm": "確定"
+  "confirm": "確定",
+  "character": "角色"
 }

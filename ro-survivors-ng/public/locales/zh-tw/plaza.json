@@ -30,5 +30,42 @@
   },
   "legacyT": {
     "tienesN": "你有 {n} 個"
+  },
+  "hud": {
+    "fountainSquare": "噴泉廣場",
+    "interact": "交談",
+    "prontera": "普隆德拉",
+    "space": "空格",
+    "switchCharacter": "切換角色"
+  },
+  "town": {
+    "discard": "捨棄",
+    "discardRewards": "你帶走已獲得的東西：<b>+{exp}</b> 基本經驗、<b>+{job}</b> 職業經驗與找到的戰利品。",
+    "entering": "正在進入普隆德拉…",
+    "loadFailed": "遊戲無法載入。按此重試。",
+    "resume": "繼續",
+    "runDiscarded": "已捨棄本局",
+    "stage": {
+      "byalan": "柏伊亞嵐島",
+      "endless": "魔物終結塔",
+      "geffen": "吉芬原野",
+      "goblinCamp": "哥布靈營地",
+      "goblinThrone": "哥布靈王座",
+      "louyang": "燈籠節",
+      "maze": "普隆德拉迷宮",
+      "mvpArena": "Ms008的挑戰",
+      "orcVillage": "獸人村",
+      "payon": "斐揚森林",
+      "payonCave": "斐揚洞穴",
+      "prontera": "普隆德拉原野",
+      "prtCastle": "普隆德拉城",
+      "pyramid": "夢羅克金字塔",
+      "sewer": "普隆德拉地下水道",
+      "sunken": "失事輪",
+      "sunkenStory": "失事輪（劇情）",
+      "toyFactory": "玩具工廠"
+    },
+    "suspendedMessage": "你在<b>{stage}</b>第<b>{t}</b>分鐘（Lv {lv}）離開了一局。要從那裡繼續嗎？",
+    "suspendedTitle": "未完成的一局"
   }
 }

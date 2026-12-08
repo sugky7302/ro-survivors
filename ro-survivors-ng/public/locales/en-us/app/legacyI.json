@@ -27,8 +27,6 @@
   "improveConcentrationDuraUn45MasYTieneUn15Menos": "Improve Concentration lasts 45% longer and has 15% less cooldown.",
   "incansable": "Tireless",
   "incendio": "Wildfire",
-  "incluyeNPiezaEpicaOLegendaria": "This includes {n} epic or legendary item.",
-  "incluyeNPiezasEpicasOLegendarias": "This includes {n} epic or legendary items.",
   "indianFillet": "Indian Fillet",
   "infiltrator": "Infiltrator",
   "informareAPronteraCuandoEsteisPreparadosVolver": "I'll report to Prontera. When you're ready, you'll go back for him. For now, here: you've earned this.",
@@ -76,6 +74,5 @@
   "ironFistCard": "Iron Fist Card",
   "isis": "Isis",
   "islaDelBarcoHundido": "Sunken Ship Island",
-  "itemEstaEnElChatEscribeElMensajeAlCerrarLaVent": "{item} is in the chat: write your message after closing the window.",
-  "itemLoLlevaChar": "{char} is wearing {item}."
+  "itemEstaEnElChatEscribeElMensajeAlCerrarLaVent": "{item} is in the chat: write your message after closing the window."
 }

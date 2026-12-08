@@ -12,8 +12,6 @@
   "yaNoEstasEnElGrupoVuelvesABLBTuLobbyDeAntes": "パーティから抜けました。前のロビー<b>{l}</b>に戻りますか？",
   "yaNoSePuedeJugarComoInvitadoCreaTuCuentaGratis": "ゲストでのプレイは終了しました。メールアドレス不要・無料でアカウントを作成すると、ゲストの進行状況はすべて新しいアカウントに引き継がれます：キャラクター、装備、カード、カプラポイント。",
   "yaNoSePuedeJugarComoInvitadoCreaTuCuentaYConse": "ゲストでのプレイは終了しました。アカウントを作成すれば、進行状況はすべて引き継がれます。",
-  "yaNoTienesAPet": "{pet}はもういません。",
-  "yaNoTienesItem": "{item}はもう持っていません。",
   "yaNoTienesList": "もう持っていません：{list}。",
   "yaNoTienesLoNecesarioParaHacerlo": "それを行うのに必要なものがもうありません。",
   "yaNoTienesTodoLoQueOfrecesCancelaElComercio": "提示したものの一部をもう持っていません。取引をキャンセルしてください。",

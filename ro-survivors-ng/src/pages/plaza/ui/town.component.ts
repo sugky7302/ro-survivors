@@ -17,12 +17,12 @@ import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
 import { fetchAssetManifest } from '@shared/lib/assets';
 import type { AssetManifest } from '@shared/lib/assets';
-import { TranslatePipe } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { patchProgressValues, progressRevision, readProgressValue, type ProgressKey } from '@entities/save-game';
 import { PET_STORAGE_KEY, parsePetCollection, petSpriteId } from '@entities/pet';
-import { getStageById, getStageDisplayName, STAGES } from '@entities/stage';
+import { getStageById, getSpecialStageById, getStageDisplayName, STAGES } from '@entities/stage';
 import { getJob } from '@entities/job';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
 import {
@@ -88,8 +88,8 @@ type TownWindow = (typeof NPC_WINDOWS)[keyof typeof NPC_WINDOWS] | 'character' |
 const PLAYER_SPEED = 320;
 
 /** 普隆德拉廣場頁面（路由 'town'）。 */
-/** 原作 `Gt.fail` 的載入失敗訊息 key。 */
-const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
+/** 廣場載入失敗的翻譯 key。 */
+const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
 
 @Component({
   selector: 'app-town',
@@ -112,7 +112,7 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
     <div class="town-root">
       <canvas #battleCanvas class="town-canvas" [style.visibility]="sceneVisible() ? null : 'hidden'"></canvas>
       @if (!sceneVisible() && !error()) {
-        <div class="town-loading" role="status">{{ 'Entrando en Prontera…' | translate }}</div>
+        <div class="town-loading" role="status">{{ 'plaza.town.entering' | translate }}</div>
       }
       <plaza-hud
         [npcs]="plazaNpcs"
@@ -191,15 +191,15 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
           }
           @case ('suspended') {
             @if (suspended(); as snapshot) {
-              <ro-window [windowTitle]="'Partida a medias' | translate" [closable]="true"
-                [closeLabel]="'Cerrar' | translate" (closed)="closeWindow()">
-                <p [innerHTML]="'Dejaste una partida en <b>{stage}</b> en el minuto <b>{t}</b> (Nv {lv}). ¿Quieres seguir desde ahí?' | translate: {
-                  stage: stageName(snapshot.stage) | translate, t: runTime(snapshot.time), lv: snapshot.level ?? 1
+              <ro-window [windowTitle]="'plaza.town.suspendedTitle' | translate" [closable]="true"
+                [closeLabel]="'global.close' | translate" (closed)="closeWindow()">
+                <p [innerHTML]="'plaza.town.suspendedMessage' | translate: {
+                  stage: stageName(snapshot.stage), t: runTime(snapshot.time), lv: snapshot.level ?? 1
                 }"></p>
                 <div class="resume-actions">
                   <button roButton type="button" [disabled]="!canResumeStage(snapshot.stage)"
-                    (click)="resumeRun()">{{ 'Continuar' | translate }}</button>
-                  <button roButton type="button" (click)="discardRun()">{{ 'Descartar' | translate }}</button>
+                    (click)="resumeRun()">{{ 'plaza.town.resume' | translate }}</button>
+                  <button roButton type="button" (click)="discardRun()">{{ 'plaza.town.discard' | translate }}</button>
                 </div>
               </ro-window>
             }
@@ -217,9 +217,9 @@ const LOAD_FAILED_KEY = 'No se pudo cargar el juego. Pulsa para reintentar.';
         <aside class="town-notice" role="status">
           <p>{{ message.title | translate }}</p>
           @if (message.exp !== undefined) {
-            <p [innerHTML]="'Cobras lo que llevabas: <b>+{exp}</b> EXP base y <b>+{job}</b> EXP de job, y el botín que habías conseguido.' | translate: { exp: message.exp, job: message.job ?? 0 }"></p>
+            <p [innerHTML]="'plaza.town.discardRewards' | translate: { exp: message.exp, job: message.job ?? 0 }"></p>
           }
-          <button roButton type="button" (click)="notice.set(null)">{{ 'Cerrar' | translate }}</button>
+          <button roButton type="button" (click)="notice.set(null)">{{ 'global.close' | translate }}</button>
         </aside>
       }
     }
@@ -248,7 +248,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     ? PLAZA_NPCS
     : PLAZA_NPCS.filter((npc) => npc.id !== 'festival');
   protected readonly nearNpcId = signal<string | undefined>(undefined);
-  protected readonly promptLabel = signal('Hablar');
+  /** 靠近 NPC 時的互動翻譯 key。 */
+  protected readonly promptLabel = signal('plaza.hud.interact');
   protected readonly error = signal<string | undefined>(undefined);
   @ViewChild('dialog') private dialogRef?: ElementRef<HTMLDialogElement>;
 
@@ -327,8 +328,17 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected readonly sceneVisible = signal(false);
   protected readonly suspended = signal<ReturnType<RunProgress['read']>>(null);
   protected readonly notice = signal<{ title: string; exp?: number; job?: number } | null>(null);
-  protected readonly stageName = getStageDisplayName;
+  /** 查找續玩提示中的關卡名稱。未知的舊存檔保留既有顯示名稱。 */
+  protected stageName(id: string): string {
+    const stageId = id || 'prontera';
+    const known = getSpecialStageById(stageId)
+      || getStageById(stageId, true)
+      || STAGES.some(({ story }) => story === stageId);
+    return known ? this.i18n.t(`plaza.town.stage.${localeKeySegment(stageId)}`) : getStageDisplayName(stageId);
+  }
   private readonly manifest = signal<AssetManifest | null>(null);
+  /** 廣場與 NPC 提示使用的翻譯服務。 */
+  private readonly i18n = inject(TranslateService);
   private destroyed = false;
   private readonly walkGridLoad = new AbortController();
   private pendingLaunch?: { stageId: string; extra: Record<string, number> };
@@ -533,7 +543,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     try {
       patchProgressValues(this.storage, values);
     } catch {
-      this.notice.set({ title: 'No se pudieron guardar los cambios.' });
+      this.notice.set({ title: 'global.saveChangesFailed' });
     }
   }
 
@@ -566,7 +576,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       this.runs.skipStory(this.characterId, stage, choice);
       this.openStageWindow();
     } catch {
-      this.notice.set({ title: 'No se pudieron guardar los cambios.' });
+      this.notice.set({ title: 'global.saveChangesFailed' });
     }
   }
 
@@ -642,9 +652,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
         return;
       }
       this.openWindow('stages');
-      if (snapshot) this.notice.set({ title: 'Partida descartada', exp: snapshot.charExp.base ?? 0, job: snapshot.charExp.job ?? 0 });
+      if (snapshot) this.notice.set({ title: 'plaza.town.runDiscarded', exp: snapshot.charExp.base ?? 0, job: snapshot.charExp.job ?? 0 });
     } catch {
-      this.notice.set({ title: 'No se pudieron guardar los cambios.' });
+      this.notice.set({ title: 'global.saveChangesFailed' });
     }
   }
 
@@ -661,7 +671,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
         try {
           patchProgressValues(this.storage, new Map([[ACCOUNT_STASH_STORAGE_KEY, consumed.stash]]));
         } catch {
-          this.notice.set({ title: 'No se pudieron guardar los cambios.' });
+          this.notice.set({ title: 'global.saveChangesFailed' });
           return;
         }
       } else {
@@ -842,7 +852,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     if (nearId !== this.nearNpcId()) {
       this.zone.run(() => {
         this.nearNpcId.set(nearId);
-        this.promptLabel.set(nearId ? (plazaNpc(nearId)?.actionLabel ?? 'Hablar') : 'Hablar');
+        this.promptLabel.set(nearId ? (plazaNpc(nearId)?.actionKey ?? 'plaza.hud.interact') : 'plaza.hud.interact');
       });
     }
     if (confirm && nearId) {

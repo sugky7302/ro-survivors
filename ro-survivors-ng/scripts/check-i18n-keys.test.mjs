@@ -65,3 +65,18 @@ test('已遷移的樣板與 TS 拒絕括號內的原文，其他切片沿用相�
     '已遷移介面必須使用語言 key，收到 "確定！"。',
   ]);
 });
+
+test('K3 拒絕廣場與 NPC 的原文呼叫，後續階段保留相容層', (t) => {
+  const { root, write } = makeFixture(t);
+  write('src/pages/plaza/ui/town.html', "{{ '與卡普拉交談' | translate }}");
+  write('src/widgets/npc-shop/ui/shop.ts', "translate.transform('Vender.');");
+  write('src/features/loadout-presets/ui/presets.ts', "i18n.t('Preset {n}');");
+  write('src/features/manage-cosmetics/ui/cosmetic-wardrobe.component.html', "{{ 'Aún no tienes cosméticos.' | translate }}");
+  write('src/widgets/towerkeeper/ui/tower.html', "{{ 'Torre sin fin' | translate }}");
+  const { errors } = checkI18nKeys(root);
+  assert.deepEqual(errors.map(({ message }) => message).sort(), [
+    '已遷移介面必須使用語言 key，收到 "Preset {n}"。',
+    '已遷移介面必須使用語言 key，收到 "Vender."。',
+    '已遷移介面必須使用語言 key，收到 "與卡普拉交談"。',
+  ]);
+});

@@ -5,6 +5,9 @@ import { CHARACTER_STORAGE_KEY, type CharacterV1 } from '@entities/character';
 import { TranslateService } from '@shared/lib/i18n';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { NpcShopComponent } from './npc-shop.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 const hero: CharacterV1 = {
   id: 'shop-hero',
@@ -39,6 +42,7 @@ describe('NpcShopComponent', () => {
     });
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['npc']);
     const fixture = TestBed.createComponent(NpcShopComponent);
     fixture.componentRef.setInput('characterId', hero.id);
     fixture.detectChanges();

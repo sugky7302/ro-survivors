@@ -1,1 +1,221 @@
-{}
+{
+  "armory": {
+    "noCompatibleWeapon": "Não tenho nenhuma arma que {who} possa usar.",
+    "purchaseSuccess": "Você comprou {what} por {price}. Está no inventário de {who}.",
+    "replacementOffer": "Vendeu a arma com que você começou? Faço outra igual para {who} por {price}.",
+    "startingWeapon": "Arma inicial"
+  },
+  "blacksmith": {
+    "atMaximum": "Já está no máximo (+{n}).",
+    "chooseGear": "Escolha a peça que você quer refinar.",
+    "confirmRisk": "{p}% de sucesso. Se falhar, {what} quebra e se perde com as cartas. Tem certeza?",
+    "empty": "Você não tem nada que possa ser refinado.",
+    "equipped": "Equipado",
+    "ore": {
+      "1010": "強化武器金屬-級數一",
+      "1011": "強化武器金屬-級數二",
+      "7619": "濃縮鋁",
+      "7620": "濃縮神之金屬",
+      "984": "神之金屬",
+      "985": "鋁"
+    },
+    "refine": "Refinar",
+    "refineFailure": "O refino falhou: {what} quebrou.",
+    "refineSuccess": "+{n}: refino bem-sucedido!",
+    "refineTo": "Refinar para +{n}",
+    "refinedPreview": "Ao subir para +{n}",
+    "riskGemLoss": "As gemas dela também se perdem.",
+    "riskHint": "{p}% de sucesso. Se falhar, a peça quebra e se perde junto com as cartas.",
+    "safeHint": "Seguro até +{n}: não pode falhar.",
+    "safeLimit": "Seguro até +{n}"
+  },
+  "currency": {
+    "kafra": "Pontos Kafra",
+    "kafraAmount": "{n} Pontos Kafra"
+  },
+  "interact": {
+    "armory": "Falar com o vendedor de armas",
+    "captain": "Falar com o capitão",
+    "chronicle": "Falar com o cronista",
+    "festival": "Falar com a anfitriã",
+    "jeweler": "Falar com o joalheiro",
+    "kafra": "Falar com a Kafra",
+    "librarian": "Falar com o bibliotecário",
+    "petkeeper": "Falar com a cuidadora",
+    "smith": "Falar com o ferreiro",
+    "stylist": "Falar com o estilista",
+    "tower": "Falar com o guardião",
+    "vendor": "Falar com o mercador"
+  },
+  "inventory": {
+    "filter": {
+      "all": "Tudo",
+      "armors": "Armaduras",
+      "weapons": "Armas"
+    },
+    "ownedAmount": "você tem {n}",
+    "quality": {
+      "0": "Comum",
+      "1": "Incomum",
+      "2": "Raro",
+      "3": "Épico",
+      "4": "Lendário",
+      "5": "Relíquia",
+      "unknown": "Normal"
+    },
+    "slot": {
+      "accessory": "Acessório",
+      "armor": "Armadura",
+      "garment": "Capa",
+      "head": "Elmo",
+      "shield": "Escudo",
+      "shoes": "Calçados",
+      "weapon": "Arma"
+    }
+  },
+  "jeweler": {
+    "break": "Quebrar",
+    "color": {
+      "aquamarine": "Água-marinha",
+      "citrine": "Citrino",
+      "emerald": "Esmeralda",
+      "ruby": "Rubi",
+      "topaz": "Topázio"
+    },
+    "craft": "Criar",
+    "gemDust": "Pó de gema",
+    "highRarityWarning": "Há gemas épicas ou lendárias entre as marcadas.",
+    "job": {
+      "acolyte": "acolyte",
+      "archer": "archer",
+      "mage": "mage",
+      "merchant": "merchant",
+      "swordsman": "swordsman",
+      "thief": "thief"
+    },
+    "noGear": "Você não tem peças de tier 3. Só o equipamento dos stages de tier 3 tem encaixe de gema.",
+    "noJewels": "Você não tem gemas. As verdes caem dos chefes dos stages de tier 3.",
+    "replacementWarning": "A gema que ela tem agora ({what}) vai quebrar e não te dará nada.",
+    "socket": "Engastar",
+    "unequip": "Desequipar"
+  },
+  "kafra": {
+    "clear": "Esvaziar",
+    "empty": "Vazio",
+    "job": "Job",
+    "load": "Carregar",
+    "pets": "Mascotes",
+    "rename": "Mudar de nome",
+    "save": "Salvar",
+    "slotName": "Preset {n}",
+    "warning": {
+      "cannotEquip": "Você não pode equipar {item}.",
+      "dyeUnavailable": "Essa tintura não pode mais ser usada: fica a atual.",
+      "invalidStats": "Os atributos não cabem: ficam os atuais.",
+      "missingCard": "Falta {card}.",
+      "missingItem": "Você não tem mais {item}.",
+      "missingPet": "Você não tem mais {pet}.",
+      "otherJob": "Os talentos são de outra classe: ficam os atuais.",
+      "otherSpec": "Os talentos são de outra especialização: ficam os atuais (mude-a no painel).",
+      "unspentTalents": "{n} pontos de talento não puderam ser colocados.",
+      "wornByOther": "{char} está usando {item}."
+    }
+  },
+  "names": {
+    "armory": "Vendedor de Armas",
+    "captain": "Capitão de Expedições",
+    "chronicle": "Cronista de Feitos",
+    "festival": "Anfitriã do Festival",
+    "jeweler": "Joalheiro",
+    "kafra": "Kafra de Presets",
+    "librarian": "Bibliotecário",
+    "petkeeper": "Cuidadora de Mascotes",
+    "smith": "Ferreiro Hollgrehenn",
+    "stylist": "Estilista",
+    "tower": "Guardião da Torre",
+    "vendor": "Mercador de Minérios"
+  },
+  "shop": {
+    "category": {
+      "acc": "Acessórios",
+      "all": "Tudo",
+      "armor": "Armadura",
+      "cards": "Cartas",
+      "garment": "Capa",
+      "head": "Cabeça",
+      "shield": "Escudo",
+      "shoes": "Calçados",
+      "weapon": "Armas"
+    },
+    "clearSelection": "Desmarcar tudo",
+    "confirmSellMany": "Me vende {n} itens por {price}?",
+    "confirmSellOne": "Me vende {n} item por {price}?",
+    "deselectedItemMany": "{n} itens desmarcados.",
+    "deselectedItemOne": "{n} item desmarcado.",
+    "deselectedQualityMany": "{n} itens de qualidade {q} desmarcados.",
+    "deselectedQualityOne": "{n} item de qualidade {q} desmarcado.",
+    "emptyCategory": "Você não tem nada deste tipo para vender.",
+    "equipment": "Equipamento",
+    "inventoryChanged": "O inventário mudou.",
+    "ore": {
+      "1010": "Refina qualquer peça de +1 a +4",
+      "1011": "Refina qualquer peça de +5 a +7",
+      "984": "Refina armas de +8 a +10",
+      "985": "Refina armaduras, escudos, capas, calçados e elmos de +8 a +10"
+    },
+    "oreHint": "Minérios para refinar o equipamento. Para refinar, fale com o ferreiro Hollgrehenn na praça.",
+    "protected": "Protegido. Tire a proteção no inventário para vender.",
+    "purchaseSuccess": "Você comprou {n} {what} por {price}.",
+    "selectAll": "Marcar tudo",
+    "selectByQuality": "Marcar por qualidade:",
+    "selectedItemMany": "{n} itens marcados.",
+    "selectedItemOne": "{n} item marcado.",
+    "selectedMany": "{n} selecionados",
+    "selectedOne": "{n} selecionado",
+    "selectedQualityMany": "{n} itens de qualidade {q} marcados.",
+    "selectedQualityOne": "{n} item de qualidade {q} marcado.",
+    "sell": "Vender",
+    "sellCount": "você vende {k} de {have}",
+    "sellHighRarityMany": "Inclui {n} peças épicas ou lendárias.",
+    "sellHighRarityOne": "Inclui {n} peça épica ou lendária.",
+    "sellHint": "Clique no que quiser vender para marcar. Nas cartas, cada clique marca mais uma cópia. O que algum personagem está usando ou está protegido não pode ser vendido.",
+    "sellWithJewelsMany": "{n} peças têm gemas: elas se perdem ao vendê-las.",
+    "sellWithJewelsOne": "{n} peça tem gemas: elas se perdem ao vendê-la.",
+    "soldMany": "Você vendeu {n} itens: {gain}.",
+    "soldOne": "Você vendeu {n} item: {gain}.",
+    "unitPrice": "{n} Pontos Kafra cada uma",
+    "wornBy": "equipado por {who}. Desequipe para poder vender."
+  },
+  "stylist": {
+    "appearanceHint": "Mude o penteado, a cor do cabelo e a cor da roupa quando quiser, de graça. A cor da roupa é mantida quando você muda de classe.",
+    "apply": "Aplicar",
+    "clothesColor": "Cor da roupa",
+    "color": "Cor {n}",
+    "dye": {
+      "11": "Laranja",
+      "14": "Verde-água",
+      "18": "Azul acinzentado",
+      "21": "Carmesim",
+      "23": "Black Guard",
+      "31": "Sombrio",
+      "32": "Selvagem Sangrento",
+      "33": "Bronze Sentry"
+    },
+    "festivalUnlock": "Desbloqueado ao derrotar Evil Snake Lord no Festival das Lanternas.",
+    "hairColor": "Cor do cabelo",
+    "hairstyle": "Penteado",
+    "lockedPreview": "Você pode vê-la na prévia, mas ainda não pode aplicá-la.",
+    "original": "Original",
+    "previewFailed": "No se pudo cargar la vista previa.",
+    "rotate": "Girar",
+    "saved": "Pronto! Ficou ótimo em você.",
+    "selectCharacter": "Selecciona un personaje",
+    "specialDye": "Tintura especial: obtida mais adiante",
+    "towerUnlock": "Desbloqueada ao concluir o andar {n} da Torre sem Fim",
+    "undo": "Desfazer"
+  },
+  "trade": {
+    "bought": "Comprado",
+    "buy": "Comprar"
+  }
+}

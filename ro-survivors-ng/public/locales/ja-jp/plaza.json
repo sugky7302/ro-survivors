@@ -30,5 +30,42 @@
   },
   "legacyT": {
     "tienesN": "所持{n}"
+  },
+  "hud": {
+    "fountainSquare": "噴水広場",
+    "interact": "話す",
+    "prontera": "Prontera",
+    "space": "スペース",
+    "switchCharacter": "キャラクター変更"
+  },
+  "town": {
+    "discard": "破棄",
+    "discardRewards": "獲得していたものを受け取ります：ベースEXP <b>+{exp}</b>、ジョブEXP <b>+{job}</b>、そして手に入れた戦利品。",
+    "entering": "プロンテラに入っています…",
+    "loadFailed": "ゲームを読み込めませんでした。押して再試行してください。",
+    "resume": "再開",
+    "runDiscarded": "ランを破棄しました",
+    "stage": {
+      "byalan": "バイラン島",
+      "endless": "エンドレスタワー",
+      "geffen": "ゲフェンフィールド",
+      "goblinCamp": "ゴブリンの野営地",
+      "goblinThrone": "ゴブリンの玉座",
+      "louyang": "灯籠祭り",
+      "maze": "迷宮の森",
+      "mvpArena": "Ms008の挑戦",
+      "orcVillage": "オーク村",
+      "payon": "フェイヨンの森",
+      "payonCave": "フェイヨン洞窟",
+      "prontera": "プロンテラフィールド",
+      "prtCastle": "プロンテラ城",
+      "pyramid": "モロクのピラミッド",
+      "sewer": "プロンテラ地下水路",
+      "sunken": "沈没船",
+      "sunkenStory": "Barco hundido (historia)",
+      "toyFactory": "おもちゃ工場"
+    },
+    "suspendedMessage": "<b>{stage}</b>の<b>{t}</b>分目（Lv {lv}）でランを中断しています。そこから続けますか？",
+    "suspendedTitle": "中断したラン"
   }
 }

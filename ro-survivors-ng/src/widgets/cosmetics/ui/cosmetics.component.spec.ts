@@ -7,6 +7,9 @@ import { AssetManifestService, type AssetManifest } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { CosmeticsComponent } from './cosmetics.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 const hero: CharacterV1 = {
   id: 'st-hero',
@@ -68,6 +71,7 @@ describe('CosmeticsComponent（造型師）', () => {
     });
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['npc']);
     const fixture = TestBed.createComponent(CosmeticsComponent);
     fixture.componentRef.setInput('characterId', hero.id);
     fixture.detectChanges();

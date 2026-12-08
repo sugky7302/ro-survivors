@@ -30,5 +30,42 @@
   },
   "legacyT": {
     "tienesN": "you have {n}"
+  },
+  "hud": {
+    "fountainSquare": "Fountain Square",
+    "interact": "Talk",
+    "prontera": "Prontera",
+    "space": "Space",
+    "switchCharacter": "Switch character"
+  },
+  "town": {
+    "discard": "Discard",
+    "discardRewards": "You collect what you had: <b>+{exp}</b> base EXP, <b>+{job}</b> job EXP and the loot you had found.",
+    "entering": "Entering Prontera…",
+    "loadFailed": "The game could not load. Press to try again.",
+    "resume": "Resume",
+    "runDiscarded": "Run discarded",
+    "stage": {
+      "byalan": "Byalan Island",
+      "endless": "Endless Tower",
+      "geffen": "Geffen Fields",
+      "goblinCamp": "Goblin Camp",
+      "goblinThrone": "Goblin Throne",
+      "louyang": "Lantern Festival",
+      "maze": "Labyrinth Forest",
+      "mvpArena": "Ms008's Challenge",
+      "orcVillage": "Orc Village",
+      "payon": "Payon Forest",
+      "payonCave": "Payon Cave",
+      "prontera": "Prontera Fields",
+      "prtCastle": "Prontera Castle",
+      "pyramid": "Morroc Pyramids",
+      "sewer": "Prontera Culverts",
+      "sunken": "Sunken Ship",
+      "sunkenStory": "Sunken Ship (story)",
+      "toyFactory": "Toy Factory"
+    },
+    "suspendedMessage": "You left a run in <b>{stage}</b> at minute <b>{t}</b> (Lv {lv}). Do you want to continue from there?",
+    "suspendedTitle": "Unfinished run"
   }
 }

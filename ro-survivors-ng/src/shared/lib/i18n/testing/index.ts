@@ -7,6 +7,9 @@ import esAttribute from '../../../../../public/locales/es-es/attribute.json';
 import esJob from '../../../../../public/locales/es-es/job.json';
 import esSkill from '../../../../../public/locales/es-es/skill.json';
 import esEquipment from '../../../../../public/locales/es-es/equipment.json';
+import esPet from '../../../../../public/locales/es-es/pet.json';
+import esPlaza from '../../../../../public/locales/es-es/plaza.json';
+import esNpc from '../../../../../public/locales/es-es/npc.json';
 import enGlobal from '../../../../../public/locales/en-us/global.json';
 import enTitle from '../../../../../public/locales/en-us/title.json';
 import enCharacter from '../../../../../public/locales/en-us/character.json';
@@ -15,6 +18,9 @@ import enAttribute from '../../../../../public/locales/en-us/attribute.json';
 import enJob from '../../../../../public/locales/en-us/job.json';
 import enSkill from '../../../../../public/locales/en-us/skill.json';
 import enEquipment from '../../../../../public/locales/en-us/equipment.json';
+import enPet from '../../../../../public/locales/en-us/pet.json';
+import enPlaza from '../../../../../public/locales/en-us/plaza.json';
+import enNpc from '../../../../../public/locales/en-us/npc.json';
 import zhGlobal from '../../../../../public/locales/zh-tw/global.json';
 import zhTitle from '../../../../../public/locales/zh-tw/title.json';
 import zhCharacter from '../../../../../public/locales/zh-tw/character.json';
@@ -23,6 +29,9 @@ import zhAttribute from '../../../../../public/locales/zh-tw/attribute.json';
 import zhJob from '../../../../../public/locales/zh-tw/job.json';
 import zhSkill from '../../../../../public/locales/zh-tw/skill.json';
 import zhEquipment from '../../../../../public/locales/zh-tw/equipment.json';
+import zhPet from '../../../../../public/locales/zh-tw/pet.json';
+import zhPlaza from '../../../../../public/locales/zh-tw/plaza.json';
+import zhNpc from '../../../../../public/locales/zh-tw/npc.json';
 import ptGlobal from '../../../../../public/locales/pt-br/global.json';
 import ptTitle from '../../../../../public/locales/pt-br/title.json';
 import ptCharacter from '../../../../../public/locales/pt-br/character.json';
@@ -31,6 +40,9 @@ import ptAttribute from '../../../../../public/locales/pt-br/attribute.json';
 import ptJob from '../../../../../public/locales/pt-br/job.json';
 import ptSkill from '../../../../../public/locales/pt-br/skill.json';
 import ptEquipment from '../../../../../public/locales/pt-br/equipment.json';
+import ptPet from '../../../../../public/locales/pt-br/pet.json';
+import ptPlaza from '../../../../../public/locales/pt-br/plaza.json';
+import ptNpc from '../../../../../public/locales/pt-br/npc.json';
 import jaGlobal from '../../../../../public/locales/ja-jp/global.json';
 import jaTitle from '../../../../../public/locales/ja-jp/title.json';
 import jaCharacter from '../../../../../public/locales/ja-jp/character.json';
@@ -39,6 +51,9 @@ import jaAttribute from '../../../../../public/locales/ja-jp/attribute.json';
 import jaJob from '../../../../../public/locales/ja-jp/job.json';
 import jaSkill from '../../../../../public/locales/ja-jp/skill.json';
 import jaEquipment from '../../../../../public/locales/ja-jp/equipment.json';
+import jaPet from '../../../../../public/locales/ja-jp/pet.json';
+import jaPlaza from '../../../../../public/locales/ja-jp/plaza.json';
+import jaNpc from '../../../../../public/locales/ja-jp/npc.json';
 
 const catalogues = new Map<string, unknown>([
   // es-es 的已發佈領域。
@@ -50,6 +65,9 @@ const catalogues = new Map<string, unknown>([
   ['locales/es-es/job.json', esJob],
   ['locales/es-es/skill.json', esSkill],
   ['locales/es-es/equipment.json', esEquipment],
+  ['locales/es-es/pet.json', esPet],
+  ['locales/es-es/plaza.json', esPlaza],
+  ['locales/es-es/npc.json', esNpc],
   // en-us 的已發佈領域。
   ['locales/en-us/global.json', enGlobal],
   ['locales/en-us/title.json', enTitle],
@@ -59,6 +77,9 @@ const catalogues = new Map<string, unknown>([
   ['locales/en-us/job.json', enJob],
   ['locales/en-us/skill.json', enSkill],
   ['locales/en-us/equipment.json', enEquipment],
+  ['locales/en-us/pet.json', enPet],
+  ['locales/en-us/plaza.json', enPlaza],
+  ['locales/en-us/npc.json', enNpc],
   // zh-tw 的已發佈領域。
   ['locales/zh-tw/global.json', zhGlobal],
   ['locales/zh-tw/title.json', zhTitle],
@@ -68,6 +89,9 @@ const catalogues = new Map<string, unknown>([
   ['locales/zh-tw/job.json', zhJob],
   ['locales/zh-tw/skill.json', zhSkill],
   ['locales/zh-tw/equipment.json', zhEquipment],
+  ['locales/zh-tw/pet.json', zhPet],
+  ['locales/zh-tw/plaza.json', zhPlaza],
+  ['locales/zh-tw/npc.json', zhNpc],
   // pt-br 的已發佈領域。
   ['locales/pt-br/global.json', ptGlobal],
   ['locales/pt-br/title.json', ptTitle],
@@ -77,6 +101,9 @@ const catalogues = new Map<string, unknown>([
   ['locales/pt-br/job.json', ptJob],
   ['locales/pt-br/skill.json', ptSkill],
   ['locales/pt-br/equipment.json', ptEquipment],
+  ['locales/pt-br/pet.json', ptPet],
+  ['locales/pt-br/plaza.json', ptPlaza],
+  ['locales/pt-br/npc.json', ptNpc],
   // ja-jp 的已發佈領域。
   ['locales/ja-jp/global.json', jaGlobal],
   ['locales/ja-jp/title.json', jaTitle],
@@ -86,6 +113,9 @@ const catalogues = new Map<string, unknown>([
   ['locales/ja-jp/job.json', jaJob],
   ['locales/ja-jp/skill.json', jaSkill],
   ['locales/ja-jp/equipment.json', jaEquipment],
+  ['locales/ja-jp/pet.json', jaPet],
+  ['locales/ja-jp/plaza.json', jaPlaza],
+  ['locales/ja-jp/npc.json', jaNpc],
 ]);
 
 /** 讓元件測試用相同的正式 JSON，並隔離瀏覽器的語系檔請求。 */

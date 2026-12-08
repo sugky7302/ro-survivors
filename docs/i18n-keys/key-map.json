@@ -161,7 +161,8 @@
     ],
     "Accesorio": [
       "equipment.slot.acc1",
-      "equipment.slot.acc2"
+      "equipment.slot.acc2",
+      "npc.inventory.slot.accessory"
     ],
     "Accesorio: una utilidad de una skill de tu job, a elegir entre las que le sirven (celeridad, área, alcance o perforación).": [
       "app.legacyA.accesorioUnaUtilidadDeUnaSkillDeTuJobAElegirEn"
@@ -269,7 +270,7 @@
       "app.legacyA.agresividad"
     ],
     "Aguamarina": [
-      "app.legacyA.aguamarina"
+      "npc.jeweler.color.aquamarine"
     ],
     "Aguanta el asalto orco junto al rey: {time}": [
       "app.legacyA.aguantaElAsaltoOrcoJuntoAlReyTime"
@@ -620,7 +621,7 @@
       "character.create.action.walk"
     ],
     "Anfitriona del Festival": [
-      "app.legacyA.anfitrionaDelFestival"
+      "npc.names.festival"
     ],
     "Angel's Reincarnation": [
       "app.legacyA.angelSReincarnation"
@@ -635,7 +636,7 @@
       "app.legacyA.angelicProtection"
     ],
     "Angeling": [
-      "app.legacyA.angeling"
+      "pet.keeper.name.angeling"
     ],
     "Angelring Card": [
       "app.legacyA.angelringCard"
@@ -689,7 +690,7 @@
       "app.legacyA.aplastar"
     ],
     "Aplicar": [
-      "app.legacyA.aplicar"
+      "npc.stylist.apply"
     ],
     "Apple of Archer": [
       "app.legacyA.appleOfArcher"
@@ -1043,7 +1044,8 @@
       "app.legacyA.argosCard"
     ],
     "Arma": [
-      "equipment.slot.weapon"
+      "equipment.slot.weapon",
+      "npc.inventory.slot.weapon"
     ],
     "Arma a dos manos: sus gemas rinden el doble.": [
       "app.legacyA.armaADosManosSusGemasRindenElDoble"
@@ -1059,7 +1061,9 @@
     ],
     "Armadura": [
       "character.create.armor",
-      "equipment.slot.armor"
+      "equipment.slot.armor",
+      "npc.inventory.slot.armor",
+      "npc.shop.category.armor"
     ],
     "Armadura, capa y zapatos: HP máximo, regeneración o reducción de daño.": [
       "app.legacyA.armaduraCapaYZapatosHpMaximoRegeneracionOReduc"
@@ -1068,10 +1072,11 @@
       "app.legacyA.armaduraRota"
     ],
     "Armaduras": [
-      "app.legacyA.armaduras"
+      "npc.inventory.filter.armors"
     ],
     "Armas": [
-      "app.legacyA.armas"
+      "npc.inventory.filter.weapons",
+      "npc.shop.category.weapon"
     ],
     "¡Arqueros!": [
       "app.legacyA.arqueros"
@@ -1528,7 +1533,8 @@
       "app.legacyA.azul"
     ],
     "Azul ceniza": [
-      "character.dye.19.name"
+      "character.dye.19.name",
+      "npc.stylist.dye.18"
     ],
     "<b>{name}</b> quiere comerciar contigo.": [
       "app.legacyB.bNameBQuiereComerciarContigo"
@@ -1546,7 +1552,7 @@
       "app.legacyB.bNameBTeInvitaASuGrupoEnBLBSiAceptasTeCambi"
     ],
     "Baby Desert Wolf": [
-      "app.legacyB.babyDesertWolf"
+      "pet.keeper.name.babyDesertWolf"
     ],
     "Baby Desert Wolf Card": [
       "app.legacyB.babyDesertWolfCard"
@@ -1900,7 +1906,8 @@
       "app.legacyB.blitzBeatYDetectingTuHalconCazaContigoYSenalaA"
     ],
     "Blood Savage": [
-      "character.dye.23.name"
+      "character.dye.23.name",
+      "npc.stylist.dye.32"
     ],
     "Bloody Roar": [
       "app.legacyB.bloodyRoar"
@@ -1945,7 +1952,7 @@
       "app.legacyB.boneHelm"
     ],
     "Bongun": [
-      "app.legacyB.bongun"
+      "pet.keeper.name.bonGun"
     ],
     "Bongun Card": [
       "app.legacyB.bongunCard"
@@ -2182,7 +2189,7 @@
       "app.legacyC.caballeriaSagrada"
     ],
     "Cabeza": [
-      "app.legacyC.cabeza"
+      "npc.shop.category.head"
     ],
     "Cabeza (abajo)": [
       "equipment.slot.headLow"
@@ -2329,7 +2336,7 @@
       "app.legacyC.cadaOleadaSuperadaDaPuntosDeLaTorreMasEnLasDeJXb014fd49e6"
     ],
     "Cada pet puede llevar su accesorio de RO cuando llega a Cordial. Los Puntos Kafra se ganan vendiendo equipo y cartas.": [
-      "app.legacyC.cadaPetPuedeLlevarSuAccesorioDeRoCuandoLlegaAC"
+      "pet.keeper.accessoryHint"
     ],
     "Cada piso superado da puntos de la torre (más en los de jefes y en los más altos). Las mejoras son permanentes y cada rango cuesta más que el anterior (las más fuertes tienen tope); solo cuentan en la torre.": [
       "app.legacyC.cadaPisoSuperadoDaPuntosDeLaTorreMasEnLosDeJef"
@@ -2473,10 +2480,12 @@
       "app.legacyC.caltropsEnvenena0DeDanoPorSegundo"
     ],
     "Calzado": [
-      "equipment.slot.shoes"
+      "equipment.slot.shoes",
+      "npc.inventory.slot.shoes",
+      "npc.shop.category.shoes"
     ],
     "Cambia el peinado, el color de pelo y el de la ropa cuando quieras, sin coste. El color de ropa se conserva al cambiar de job.": [
-      "app.legacyC.cambiaElPeinadoElColorDePeloYElDeLaRopaCuandoQ"
+      "npc.stylist.appearanceHint"
     ],
     "Cambia las cartas de una subida de nivel o de un cofre por otras nuevas.": [
       "app.legacyC.cambiaLasCartasDeUnaSubidaDeNivelODeUnCofrePor"
@@ -2500,7 +2509,7 @@
       "app.legacyC.cambiarDeLobby"
     ],
     "Cambiar de nombre": [
-      "app.legacyC.cambiarDeNombre"
+      "npc.kafra.rename"
     ],
     "Cambiar de pestaña en las ventanas": [
       "app.legacyC.cambiarDePestanaEnLasVentanas"
@@ -2603,7 +2612,9 @@
       "app.legacyC.cap"
     ],
     "Capa": [
-      "equipment.slot.garment"
+      "equipment.slot.garment",
+      "npc.inventory.slot.garment",
+      "npc.shop.category.garment"
     ],
     "Caparazón de oro": [
       "app.legacyC.caparazonDeOro"
@@ -2612,7 +2623,7 @@
       "app.legacyC.capeOfAncientLord"
     ],
     "Capitán de expediciones": [
-      "app.legacyC.capitanDeExpediciones"
+      "npc.names.captain"
     ],
     "Capitán de la guardia": [
       "app.legacyC.capitanDeLaGuardia"
@@ -2663,13 +2674,14 @@
       "app.legacyC.cargandoLaDemo"
     ],
     "Cargar": [
-      "app.legacyC.cargar"
+      "npc.kafra.load"
     ],
     "Cargas con el carro hacia donde vas, inmune al daño: arrollas a los que pillas y los apartas a los lados para abrirte paso. Al frenar aturdes {0} s a los que tienes a {1} m.": [
       "app.legacyC.cargasConElCarroHaciaDondeVasInmuneAlDanoArrol"
     ],
     "Carmesí": [
-      "character.dye.20.name"
+      "character.dye.20.name",
+      "npc.stylist.dye.21"
     ],
     "Carrera rabiosa": [
       "app.legacyC.carreraRabiosa"
@@ -2711,7 +2723,8 @@
       "app.legacyC.cartRushLlegaUn0MasLejosYAlFrenarTieneUn1DePro"
     ],
     "Cartas": [
-      "character.save.cards"
+      "character.save.cards",
+      "npc.shop.category.cards"
     ],
     "Cartas de minis": [
       "app.legacyC.cartasDeMinis"
@@ -2741,7 +2754,7 @@
       "app.legacyC.cartero"
     ],
     "Casco": [
-      "app.legacyC.casco"
+      "npc.inventory.slot.head"
     ],
     "Casco (las tres partes): crítico, celeridad, área o daño crítico.": [
       "app.legacyC.cascoLasTresPartesCriticoCeleridadAreaODanoCri"
@@ -2759,7 +2772,7 @@
       "app.legacyC.castigo"
     ],
     "Cat O' Nine Tails": [
-      "app.legacyC.catONineTails"
+      "pet.keeper.name.catONineTail"
     ],
     "Cat O' Nine Tails Card": [
       "app.legacyC.catONineTailsCard"
@@ -2999,7 +3012,7 @@
       "app.legacyC.chungE"
     ],
     "Citrino": [
-      "app.legacyC.citrino"
+      "npc.jeweler.color.citrine"
     ],
     "Clasificación mensual": [
       "app.legacyC.clasificacionMensual"
@@ -3131,13 +3144,16 @@
       "app.legacyC.colmillosDelRey"
     ],
     "Color de pelo": [
-      "character.create.hairColor"
+      "character.create.hairColor",
+      "npc.stylist.hairColor"
     ],
     "Color de ropa": [
-      "character.create.clothColor"
+      "character.create.clothColor",
+      "npc.stylist.clothesColor"
     ],
     "Color {n}": [
-      "character.create.numberedColor"
+      "character.create.numberedColor",
+      "npc.stylist.color"
     ],
     "Coluceo: el pulso de Heal se repite {0} veces más, una por segundo, con un {1}% de su curación y un {2}% de su daño": [
       "app.legacyC.coluceoElPulsoDeHealSeRepite0VecesMasUnaPorSeg"
@@ -3236,10 +3252,10 @@
       "app.legacyC.compraTuEquipoYCartasACambioDePuntosKafraYVend"
     ],
     "Comprado": [
-      "app.legacyC.comprado"
+      "npc.trade.bought"
     ],
     "Comprar": [
-      "app.legacyC.comprar"
+      "npc.trade.buy"
     ],
     "Compraventa, de todos los canales de la plaza": [
       "app.legacyC.compraventaDeTodosLosCanalesDeLaPlaza"
@@ -3254,7 +3270,7 @@
       "app.legacyC.comprobarRespuestas"
     ],
     "Común": [
-      "app.legacyC.comun"
+      "npc.inventory.quality.0"
     ],
     "Con A Drum on the Battlefield e Invulnerable Siegfried activos a la vez haces +15% de daño.": [
       "app.legacyC.conADrumOnTheBattlefieldEInvulnerableSiegfried"
@@ -3651,7 +3667,7 @@
       "app.legacyC.croar"
     ],
     "Cronista de hazañas": [
-      "app.legacyC.cronistaDeHazanas"
+      "npc.names.chronicle"
     ],
     "Cronista y modo historia": [
       "app.legacyC.cronistaYModoHistoria"
@@ -4260,22 +4276,22 @@
       "app.legacyD.desenvaine"
     ],
     "Deshacer": [
-      "app.legacyD.deshacer"
+      "npc.stylist.undo"
     ],
     "Desmarcado {n} objeto.": [
-      "app.legacyD.desmarcadoNObjeto"
+      "npc.shop.deselectedItemOne"
     ],
     "Desmarcado {n} objeto de calidad {q}.": [
-      "app.legacyD.desmarcadoNObjetoDeCalidadQ"
+      "npc.shop.deselectedQualityOne"
     ],
     "Desmarcados {n} objetos.": [
-      "app.legacyD.desmarcadosNObjetos"
+      "npc.shop.deselectedItemMany"
     ],
     "Desmarcados {n} objetos de calidad {q}.": [
-      "app.legacyD.desmarcadosNObjetosDeCalidadQ"
+      "npc.shop.deselectedQualityMany"
     ],
     "Desmarcar todo": [
-      "app.legacyD.desmarcarTodo"
+      "npc.shop.clearSelection"
     ],
     "Desperado: +30% de daño, +1 pulso.": [
       "app.legacyD.desperado30DeDano1Pulso"
@@ -4530,7 +4546,7 @@
       "app.legacyD.dobleCasteoSeguroQuedan0"
     ],
     "Dokebi": [
-      "app.legacyD.dokebi"
+      "pet.keeper.name.dokebi"
     ],
     "Dokkaebi Card": [
       "app.legacyD.dokkaebiCard"
@@ -4668,7 +4684,7 @@
       "app.legacyD.drakeHaDespertadoYSuTripulacionConElPeroLeHemo"
     ],
     "Drops": [
-      "app.legacyD.drops"
+      "pet.keeper.name.drops"
     ],
     "Drops Card": [
       "app.legacyD.dropsCard"
@@ -4917,7 +4933,7 @@
       "app.legacyE.elHerreroYaNoLoUsa"
     ],
     "El inventario ha cambiado.": [
-      "app.legacyE.elInventarioHaCambiado"
+      "npc.shop.inventoryChanged"
     ],
     "El job de este personaje no coincide con el que tiene apuntado el servidor.": [
       "app.legacyE.elJobDeEstePersonajeNoCoincideConElQueTieneApu"
@@ -5601,7 +5617,7 @@
       "app.legacyE.enfurecidos"
     ],
     "Engarzar": [
-      "app.legacyE.engarzar"
+      "npc.jeweler.socket"
     ],
     "Engarzar gema": [
       "app.legacyE.engarzarGema"
@@ -5679,7 +5695,7 @@
       "app.legacyE.epiclesisAlSecarseElCharcoBrotaUnArbolDeLuz0SM"
     ],
     "Épico": [
-      "app.legacyE.epico"
+      "npc.inventory.quality.3"
     ],
     "Equipado en {slot}": [
       "app.legacyE.equipadoEnSlot"
@@ -5809,7 +5825,9 @@
       "app.legacyE.escribesDemasiadoRapidoEsperaUnMomento"
     ],
     "Escudo": [
-      "equipment.slot.shield"
+      "equipment.slot.shield",
+      "npc.inventory.slot.shield",
+      "npc.shop.category.shield"
     ],
     "Escudos voladores": [
       "app.legacyE.escudosVoladores"
@@ -5848,7 +5866,7 @@
       "app.legacyE.esePersonajeEsTuyo"
     ],
     "Ese tinte ya no lo puede llevar: se queda el de ahora.": [
-      "app.legacyE.eseTinteYaNoLoPuedeLlevarSeQuedaElDeAhora"
+      "npc.kafra.warning.dyeUnavailable"
     ],
     "Ese usuario ya existe.": [
       "app.legacyE.eseUsuarioYaExiste"
@@ -5881,7 +5899,7 @@
       "app.legacyE.esmaYEstinElEspirituComoArma"
     ],
     "Esmeralda": [
-      "app.legacyE.esmeralda"
+      "npc.jeweler.color.emerald"
     ],
     "¿Eso era parte del plan?": [
       "app.legacyE.esoEraParteDelPlan"
@@ -6088,7 +6106,7 @@
       "app.legacyE.estelaDeHieloPorElSueloQueCongelaAlEnemigoNoHa"
     ],
     "Estilista": [
-      "app.legacyE.estilista"
+      "npc.names.stylist"
     ],
     "Estin cubre más, frena y sale más a menudo, y deja un remolino.": [
       "app.legacyE.estinCubreMasFrenaYSaleMasAMenudoYDejaUnRemoli"
@@ -6178,7 +6196,7 @@
       "app.legacyE.evasion"
     ],
     "Evil Snake Lord": [
-      "app.legacyE.evilSnakeLord"
+      "pet.keeper.name.darkSnakeLord"
     ],
     "Evil Wings": [
       "app.legacyE.evilWings"
@@ -6286,7 +6304,7 @@
       "app.legacyF.faltanLosOtrosDosVamosABuscarlos"
     ],
     "Familiar": [
-      "app.legacyF.familiar"
+      "pet.keeper.name.familiar"
     ],
     "Familiar Card": [
       "app.legacyF.familiarCard"
@@ -6679,7 +6697,7 @@
       "app.legacyG.gearscoreMasBajoDelGrupoGsNameNecesarioNeed"
     ],
     "Gem dust": [
-      "app.legacyG.gemDust"
+      "npc.jeweler.gemDust"
     ],
     "Gemas": [
       "app.legacyG.gemas"
@@ -6700,7 +6718,8 @@
       "app.legacyG.ghostringCard"
     ],
     "Girar": [
-      "character.create.rotate"
+      "character.create.rotate",
+      "npc.stylist.rotate"
     ],
     "Girar la cámara": [
       "app.legacyG.girarLaCamara"
@@ -6754,7 +6773,7 @@
       "app.legacyG.goblinKingCard"
     ],
     "Goblin Leader": [
-      "app.legacyG.goblinLeader"
+      "pet.keeper.name.goblinLeader"
     ],
     "Goblin Leader Card": [
       "app.legacyG.goblinLeaderCard"
@@ -7150,7 +7169,7 @@
       "app.legacyG.guardandoLaPartidaAnterior"
     ],
     "Guardar": [
-      "app.legacyG.guardar"
+      "npc.kafra.save"
     ],
     "Guardar partida": [
       "app.legacyG.guardarPartida"
@@ -7186,7 +7205,7 @@
       "app.legacyG.guardian"
     ],
     "Guardián de la Torre": [
-      "app.legacyG.guardianDeLaTorre"
+      "npc.names.tower"
     ],
     "¡Guardias!": [
       "app.legacyG.guardias"
@@ -7237,43 +7256,43 @@
       "app.legacyH.hablaConLain"
     ],
     "Hablar": [
-      "app.legacyH.hablar"
+      "plaza.hud.interact"
     ],
     "Hablar con el armero": [
-      "app.legacyH.hablarConElArmero"
+      "npc.interact.armory"
     ],
     "Hablar con el bibliotecario": [
-      "app.legacyH.hablarConElBibliotecario"
+      "npc.interact.librarian"
     ],
     "Hablar con el capitán": [
-      "app.legacyH.hablarConElCapitan"
+      "npc.interact.captain"
     ],
     "Hablar con el cronista": [
-      "app.legacyH.hablarConElCronista"
+      "npc.interact.chronicle"
     ],
     "Hablar con el estilista": [
-      "app.legacyH.hablarConElEstilista"
+      "npc.interact.stylist"
     ],
     "Hablar con el guardián": [
-      "app.legacyH.hablarConElGuardian"
+      "npc.interact.tower"
     ],
     "Hablar con el herrero": [
-      "app.legacyH.hablarConElHerrero"
+      "npc.interact.smith"
     ],
     "Hablar con el joyero": [
-      "app.legacyH.hablarConElJoyero"
+      "npc.interact.jeweler"
     ],
     "Hablar con el vendedor": [
-      "app.legacyH.hablarConElVendedor"
+      "npc.interact.vendor"
     ],
     "Hablar con la anfitriona": [
-      "app.legacyH.hablarConLaAnfitriona"
+      "npc.interact.festival"
     ],
     "Hablar con la cuidadora": [
-      "app.legacyH.hablarConLaCuidadora"
+      "npc.interact.petkeeper"
     ],
     "Hablar con la Kafra": [
-      "app.legacyH.hablarConLaKafra"
+      "npc.interact.kafra"
     ],
     "Hablar con {name}": [
       "app.legacyH.hablarConName"
@@ -7387,7 +7406,7 @@
       "app.legacyH.hasCambiadoAlCanalC"
     ],
     "Has comprado {n} {what} por {price}.": [
-      "app.legacyH.hasCompradoNWhatPorPrice"
+      "npc.shop.purchaseSuccess"
     ],
     "¡Has conseguido {what}!": [
       "app.legacyH.hasConseguidoWhat"
@@ -7444,10 +7463,10 @@
       "app.legacyH.hasVencidoATodosLosJefesTuBaphometCardPremioTe"
     ],
     "Has vendido {n} objeto: {gain}.": [
-      "app.legacyH.hasVendidoNObjetoGain"
+      "npc.shop.soldOne"
     ],
     "Has vendido {n} objetos: {gain}.": [
-      "app.legacyH.hasVendidoNObjetosGain"
+      "npc.shop.soldMany"
     ],
     "¿Has visto, Lain? ¡Invitados por el rey en persona! Después de lo del barco ya somos famosos.": [
       "app.legacyH.hasVistoLainInvitadosPorElReyEnPersonaDespuesD"
@@ -7462,13 +7481,13 @@
       "app.legacyH.hayGalletasAlFinal"
     ],
     "Hay gemas épicas o legendarias entre las marcadas.": [
-      "app.legacyH.hayGemasEpicasOLegendariasEntreLasMarcadas"
+      "npc.jeweler.highRarityWarning"
     ],
     "Hay una versión nueva del juego: recarga la página para entrar en la torre.": [
       "app.legacyH.hayUnaVersionNuevaDelJuegoRecargaLaPaginaParaE"
     ],
     "Haz clic en lo que quieras vender para marcarlo. En las cartas, cada clic marca una copia más. Lo que lleva puesto algún personaje o está protegido no se puede vender.": [
-      "app.legacyH.hazClicEnLoQueQuierasVenderParaMarcarloEnLasCa"
+      "npc.shop.sellHint"
     ],
     "Haz clic en una gema para marcar todas las que tienes de ella; otro clic las desmarca. Con el clic derecho quitas una. El número de abajo es el gem dust que da cada una.": [
       "app.legacyH.hazClicEnUnaGemaParaMarcarTodasLasQueTienesDeE"
@@ -7791,7 +7810,7 @@
       "app.legacyH.hydraCard"
     ],
     "Hyegun": [
-      "app.legacyH.hyegun"
+      "pet.keeper.name.hyegun"
     ],
     "Ice Falchion": [
       "app.legacyI.iceFalchion"
@@ -7881,10 +7900,10 @@
       "app.legacyI.incendio"
     ],
     "Incluye {n} pieza épica o legendaria.": [
-      "app.legacyI.incluyeNPiezaEpicaOLegendaria"
+      "npc.shop.sellHighRarityOne"
     ],
     "Incluye {n} piezas épicas o legendarias.": [
-      "app.legacyI.incluyeNPiezasEpicasOLegendarias"
+      "npc.shop.sellHighRarityMany"
     ],
     "Indian Fillet": [
       "app.legacyI.indianFillet"
@@ -8034,7 +8053,7 @@
       "app.legacyI.itemEstaEnElChatEscribeElMensajeAlCerrarLaVent"
     ],
     "{item} lo lleva {char}.": [
-      "app.legacyI.itemLoLlevaChar"
+      "npc.kafra.warning.wornByOther"
     ],
     "Jacket": [
       "app.legacyJ.jacket"
@@ -8085,7 +8104,8 @@
       "app.legacyJ.joJoJoMasAlmasParaMiTripulacionEstePistoleroYa"
     ],
     "Job": [
-      "character.create.job"
+      "character.create.job",
+      "npc.kafra.job"
     ],
     "Job al máximo": [
       "app.legacyJ.jobAlMaximo"
@@ -8118,7 +8138,7 @@
       "app.legacyJ.jotunheim"
     ],
     "Joyero": [
-      "app.legacyJ.joyero"
+      "npc.names.jeweler"
     ],
     "Judex: la columna se queda {0} s en el suelo y cada {1} s golpea a todos los de su área con un {2}% del golpe (también las columnas de Juicio divino)": [
       "app.legacyJ.judexLaColumnaSeQueda0SEnElSueloYCada1SGolpeaA"
@@ -8232,7 +8252,7 @@
       "app.legacyK.kaahiYKaupeCurarteConCadaGolpeYEsquivarLosQueI"
     ],
     "Kafra de presets": [
-      "app.legacyK.kafraDePresets"
+      "npc.names.kafra"
     ],
     "Kaiser Knuckle": [
       "app.legacyK.kaiserKnuckle"
@@ -8436,7 +8456,7 @@
       "app.legacyL.laExpedicion"
     ],
     "La gema que tiene ahora ({what}) se romperá y no te dará nada.": [
-      "app.legacyL.laGemaQueTieneAhoraWhatSeRomperaYNoTeDaraNada"
+      "npc.jeweler.replacementWarning"
     ],
     "La Gracia de Heal hace un {0}% más de daño": [
       "app.legacyL.laGraciaDeHealHaceUn0MasDeDano"
@@ -9105,7 +9125,7 @@
       "app.legacyL.lasElitesSueltanCofresAbrirlosCuestaZenyYTeDan"
     ],
     "Las estadísticas no caben: se quedan las de ahora.": [
-      "app.legacyL.lasEstadisticasNoCabenSeQuedanLasDeAhora"
+      "npc.kafra.warning.invalidStats"
     ],
     "Las historias no se pueden jugar en grupo: sal del grupo para jugarlas. Si otro personaje de tu cuenta ya la ha superado, puedes saltarla y llevarte su recompensa (sin EXP).": [
       "app.legacyL.lasHistoriasNoSePuedenJugarEnGrupoSalDelGrupoP"
@@ -9180,7 +9200,7 @@
       "app.legacyL.legendaria"
     ],
     "Legendario": [
-      "app.legacyL.legendario"
+      "npc.inventory.quality.4"
     ],
     "Legendario ×{n}": [
       "app.legacyL.legendarioN"
@@ -9255,7 +9275,7 @@
       "app.legacyL.listo"
     ],
     "¡Listo! Te queda genial.": [
-      "app.legacyL.listoTeQuedaGenial"
+      "npc.stylist.saved"
     ],
     "¡Listo!": [
       "app.legacyL.listoXcd675612a7"
@@ -9387,7 +9407,7 @@
       "app.legacyL.loLlevaWhoQuitaseloDesdeSuPersonajeParaUsarloA"
     ],
     "lo lleva {who}. Quítaselo para poder venderlo.": [
-      "app.legacyL.loLlevaWhoQuitaseloParaPoderVenderlo"
+      "npc.shop.wornBy"
     ],
     "Lo que cuenta para toda la cuenta": [
       "app.legacyL.loQueCuentaParaTodaLaCuenta"
@@ -10101,7 +10121,7 @@
       "app.legacyL.losPetrificadosRecibenUn100DeDanoDeCualquierFu"
     ],
     "Los pets de los jefes nacen evolucionando al de antes: con él en Leal y el jefe vencido varias veces. El de antes se queda.": [
-      "app.legacyL.losPetsDeLosJefesNacenEvolucionandoAlDeAntesCo"
+      "pet.keeper.evolutionHint"
     ],
     "Los pets son de la cuenta: su huevo cae de su monstruo y cada personaje lleva uno, que le sigue en partida y le da su bonus.": [
       "app.legacyL.losPetsSonDeLaCuentaSuHuevoCaeDeSuMonstruoYCad"
@@ -10476,10 +10496,10 @@
       "app.legacyL.losSenaladosPorDetectingRecibenUn8MasDeDano"
     ],
     "Los talentos son de otra especialización: se quedan los de ahora (cambiarla se hace en el panel).": [
-      "app.legacyL.losTalentosSonDeOtraEspecializacionSeQuedanLos"
+      "npc.kafra.warning.otherSpec"
     ],
     "Los talentos son de otro job: se quedan los de ahora.": [
-      "app.legacyL.losTalentosSonDeOtroJobSeQuedanLosDeAhora"
+      "npc.kafra.warning.otherJob"
     ],
     "Los venenos de skills distintas se suman sobre el mismo enemigo. Sin este talento, solo hace daño el más fuerte.": [
       "app.legacyL.losVenenosDeSkillsDistintasSeSumanSobreElMismo"
@@ -10518,7 +10538,7 @@
       "app.legacyL.lunaDeFuego"
     ],
     "Lunatic": [
-      "app.legacyL.lunatic"
+      "pet.keeper.name.lunatic"
     ],
     "Lunatic Card": [
       "app.legacyL.lunaticCard"
@@ -10743,25 +10763,25 @@
       "app.legacyM.marcaArcanaLosMonstruosQueArrastraElPulsoQueda"
     ],
     "Marcado {n} objeto.": [
-      "app.legacyM.marcadoNObjeto"
+      "npc.shop.selectedItemOne"
     ],
     "Marcado {n} objeto de calidad {q}.": [
-      "app.legacyM.marcadoNObjetoDeCalidadQ"
+      "npc.shop.selectedQualityOne"
     ],
     "Marcados {n} objetos.": [
-      "app.legacyM.marcadosNObjetos"
+      "npc.shop.selectedItemMany"
     ],
     "Marcados {n} objetos de calidad {q}.": [
-      "app.legacyM.marcadosNObjetosDeCalidadQ"
+      "npc.shop.selectedQualityMany"
     ],
     "Marcar": [
       "app.legacyM.marcar"
     ],
     "Marcar por calidad:": [
-      "app.legacyM.marcarPorCalidad"
+      "npc.shop.selectByQuality"
     ],
     "Marcar todo": [
-      "app.legacyM.marcarTodo"
+      "npc.shop.selectAll"
     ],
     "Marcha": [
       "app.legacyM.marcha"
@@ -10860,7 +10880,7 @@
       "character.save.pets"
     ],
     "Mastering": [
-      "app.legacyM.mastering"
+      "pet.keeper.name.mastering"
     ],
     "Mastering Card": [
       "app.legacyM.masteringCard"
@@ -10929,10 +10949,10 @@
       "app.legacyM.mePartoEnPorings"
     ],
     "¿Me vendes {n} objeto por {price}?": [
-      "app.legacyM.meVendesNObjetoPorPrice"
+      "npc.shop.confirmSellOne"
     ],
     "¿Me vendes {n} objetos por {price}?": [
-      "app.legacyM.meVendesNObjetosPorPrice"
+      "npc.shop.confirmSellMany"
     ],
     "Mecánicas": [
       "app.legacyM.mecanicas"
@@ -11127,7 +11147,7 @@
       "app.legacyM.minerales"
     ],
     "Minerales para refinar el equipo. Para refinar, habla con el herrero Hollgrehenn en la plaza.": [
-      "app.legacyM.mineralesParaRefinarElEquipoParaRefinarHablaCo"
+      "npc.shop.oreHint"
     ],
     "Mini Glasses": [
       "app.legacyM.miniGlasses"
@@ -11217,7 +11237,7 @@
       "app.legacyM.montasTuPecoPecoVasUn30MasRapidoYSeActivanLosT"
     ],
     "Moonlight Flower": [
-      "app.legacyM.moonlightFlower"
+      "pet.keeper.name.moonlight"
     ],
     "Moonlight Flower Card": [
       "app.legacyM.moonlightFlowerCard"
@@ -11265,7 +11285,7 @@
       "app.legacyM.mummy"
     ],
     "Munak": [
-      "app.legacyM.munak"
+      "pet.keeper.name.munak"
     ],
     "Munak Card": [
       "app.legacyM.munakCard"
@@ -11358,13 +11378,13 @@
       "app.legacyN.nMinerales"
     ],
     "{n} pieza lleva gemas: se pierden al venderla.": [
-      "app.legacyN.nPiezaLlevaGemasSePierdenAlVenderla"
+      "npc.shop.sellWithJewelsOne"
     ],
     "{n} piezas": [
       "app.legacyN.nPiezas"
     ],
     "{n} piezas llevan gemas: se pierden al venderlas.": [
-      "app.legacyN.nPiezasLlevanGemasSePierdenAlVenderlas"
+      "npc.shop.sellWithJewelsMany"
     ],
     "{n} por comprobar (+{p})": [
       "app.legacyN.nPorComprobarP"
@@ -11391,16 +11411,16 @@
       "app.legacyN.nPuntosDeTalento"
     ],
     "{n} puntos de talento no se han podido poner.": [
-      "app.legacyN.nPuntosDeTalentoNoSeHanPodidoPoner"
+      "npc.kafra.warning.unspentTalents"
     ],
     "{n} puntos de talento": [
       "app.legacyN.nPuntosDeTalentoX82c81ef3ed"
     ],
     "{n} Puntos Kafra": [
-      "app.legacyN.nPuntosKafra"
+      "npc.currency.kafraAmount"
     ],
     "{n} Puntos Kafra cada una": [
-      "app.legacyN.nPuntosKafraCadaUna"
+      "npc.shop.unitPrice"
     ],
     "{n} puntos libres": [
       "app.legacyN.nPuntosLibres"
@@ -11412,10 +11432,10 @@
       "app.legacyN.nSParaElegirCarta"
     ],
     "{n} seleccionado": [
-      "app.legacyN.nSeleccionado"
+      "npc.shop.selectedOne"
     ],
     "{n} seleccionados": [
-      "app.legacyN.nSeleccionados"
+      "npc.shop.selectedMany"
     ],
     "+{n} {unit} en {skill}.": [
       "app.legacyN.nUnitEnSkill"
@@ -11571,7 +11591,8 @@
       "app.legacyN.napalmVulcanElGolpeSeRepite0VecesMasYMaldiceLo"
     ],
     "Naranja": [
-      "character.dye.17.name"
+      "character.dye.17.name",
+      "npc.stylist.dye.11"
     ],
     "Necesita permiso para volver a escribir": [
       "settings.backup.needsPermission"
@@ -11637,7 +11658,7 @@
       "app.legacyN.niflheim"
     ],
     "Nine Tail": [
-      "app.legacyN.nineTail"
+      "pet.keeper.name.nineTail"
     ],
     "Nine Tail Card": [
       "app.legacyN.nineTailCard"
@@ -11739,7 +11760,7 @@
       "app.legacyN.noPuedesIrAEseStageConElGrupo"
     ],
     "No puedes ponerte {item}.": [
-      "app.legacyN.noPuedesPonerteItem"
+      "npc.kafra.warning.cannotEquip"
     ],
     "No puedo entrar en ese stage: {why}": [
       "app.legacyN.noPuedoEntrarEnEseStageWhy"
@@ -11793,7 +11814,7 @@
       "global.saveLoadFailed"
     ],
     "No se pudo cargar la vista previa.": [
-      "app.legacyN.noSePudoCargarLaVistaPrevia"
+      "npc.stylist.previewFailed"
     ],
     "No se pudo conectar con el servidor.": [
       "app.legacyN.noSePudoConectarConElServidor"
@@ -11862,7 +11883,7 @@
       "app.legacyN.noTienesEsaCarta"
     ],
     "No tienes gemas. Las verdes caen de los jefes de los stages de tier 3.": [
-      "app.legacyN.noTienesGemasLasVerdesCaenDeLosJefesDeLosStage"
+      "npc.jeweler.noJewels"
     ],
     "No tienes gemas que vayan en esta pieza. Puedes craftearlas en la pestaña Craftear.": [
       "app.legacyN.noTienesGemasQueVayanEnEstaPiezaPuedesCraftear"
@@ -11871,7 +11892,7 @@
       "app.legacyN.noTienesNadaConLoQueComparar"
     ],
     "No tienes nada de este tipo para vender.": [
-      "app.legacyN.noTienesNadaDeEsteTipoParaVender"
+      "npc.shop.emptyCategory"
     ],
     "No tienes nada de esto que puedas dar.": [
       "app.legacyN.noTienesNadaDeEstoQuePuedasDar"
@@ -11880,7 +11901,7 @@
       "app.legacyN.noTienesNadaDeEstoQuePuedasDarleSeComerciaLoCo"
     ],
     "No tienes piezas de tier 3. Solo el equipo de los stages de tier 3 tiene hueco para gemas.": [
-      "app.legacyN.noTienesPiezasDeTier3SoloElEquipoDeLosStagesDe"
+      "npc.jeweler.noGear"
     ],
     "No todo el grupo puede entrar en este stage:": [
       "app.legacyN.noTodoElGrupoPuedeEntrarEnEsteStage"
@@ -11901,7 +11922,7 @@
       "app.legacyN.noooYAhoraQuienMeDaDeComer"
     ],
     "Normal": [
-      "app.legacyN.normal"
+      "npc.inventory.quality.unknown"
     ],
     "¡Nos vemos al amanecer, camino de Geffen!": [
       "app.legacyN.nosVemosAlAmanecerCaminoDeGeffen"
@@ -17506,7 +17527,8 @@
       "app.legacyO.orideconArmasEluniumResto"
     ],
     "Original": [
-      "character.create.originalColor"
+      "character.create.originalColor",
+      "npc.stylist.original"
     ],
     "¡Os espero dentro... si es que llegáis! ¡Me adelanto!": [
       "app.legacyO.osEsperoDentroSiEsQueLlegaisMeAdelanto"
@@ -17629,7 +17651,7 @@
       "app.legacyP.partidaDelGrupo"
     ],
     "Partida descartada": [
-      "app.legacyP.partidaDescartada"
+      "plaza.town.runDiscarded"
     ],
     "Partida en pausa.": [
       "app.legacyP.partidaEnPausa"
@@ -17728,7 +17750,8 @@
       "app.legacyP.pecopecoEggCard"
     ],
     "Peinado": [
-      "character.create.hairStyle"
+      "character.create.hairStyle",
+      "npc.stylist.hairstyle"
     ],
     "Penetración": [
       "app.legacyP.penetracion"
@@ -17767,7 +17790,7 @@
       "app.legacyP.persistente"
     ],
     "Personaje": [
-      "app.legacyP.personaje"
+      "global.character"
     ],
     "Personaje de pruebas: empieza a Nv {lv} y Job Lv {jl}, con todos sus puntos por repartir y equipo legendario de unos {gs} de gearscore.": [
       "app.legacyP.personajeDePruebasEmpiezaANvLvYJobLvJlConTodos"
@@ -17816,7 +17839,7 @@
       "app.legacyP.peticiones"
     ],
     "Petite": [
-      "app.legacyP.petite"
+      "pet.keeper.name.petite"
     ],
     "Petrificado": [
       "app.legacyP.petrificado"
@@ -17825,7 +17848,7 @@
       "app.legacyP.petrificar"
     ],
     "Pets": [
-      "app.legacyP.pets"
+      "npc.kafra.pets"
     ],
     "Ph.D Hat": [
       "app.legacyP.phDHat"
@@ -17873,7 +17896,7 @@
       "app.legacyP.picardia"
     ],
     "Picky": [
-      "app.legacyP.picky"
+      "pet.keeper.name.picky"
     ],
     "Picky Card": [
       "app.legacyP.pickyCard"
@@ -18083,7 +18106,7 @@
       "app.legacyP.pocionDeVida"
     ],
     "Poco común": [
-      "app.legacyP.pocoComun"
+      "npc.inventory.quality.1"
     ],
     "× Poder": [
       "app.legacyP.poder"
@@ -18101,7 +18124,7 @@
       "app.legacyP.poisonBombEnvenena0DeDanoPorSegundo"
     ],
     "Poison Spore": [
-      "app.legacyP.poisonSpore"
+      "pet.keeper.name.poisonSpore"
     ],
     "Poison Spore Card": [
       "app.legacyP.poisonSporeCard"
@@ -18122,7 +18145,7 @@
       "app.legacyP.pooPooHat"
     ],
     "Poporing": [
-      "app.legacyP.poporing"
+      "pet.keeper.name.poporing"
     ],
     "PoPoring Card": [
       "app.legacyP.poporingCard"
@@ -18143,7 +18166,7 @@
       "app.legacyP.porTalento"
     ],
     "Poring": [
-      "app.legacyP.poring"
+      "pet.keeper.name.poring"
     ],
     "Poring Card": [
       "app.legacyP.poringCard"
@@ -18212,7 +18235,7 @@
       "app.legacyP.premioX988f75851f"
     ],
     "Preset {n}": [
-      "app.legacyP.presetN"
+      "npc.kafra.slotName"
     ],
     "Preset {n} puesto.": [
       "app.legacyP.presetNPuesto"
@@ -18302,7 +18325,7 @@
       "app.legacyP.protegidoElVendedorNoLoCompraYNoSePuedeTirar"
     ],
     "Protegido. Quítale la protección en el inventario para venderlo.": [
-      "app.legacyP.protegidoQuitaleLaProteccionEnElInventarioPara"
+      "npc.shop.protected"
     ],
     "Proveedor": [
       "app.legacyP.proveedor"
@@ -18356,7 +18379,7 @@
       "app.legacyP.puedesEmpezarEnCualquierOleadaHastaLaMasAltaAL"
     ],
     "Puedes verlo en la vista previa, pero aún no aplicarlo.": [
-      "app.legacyP.puedesVerloEnLaVistaPreviaPeroAunNoAplicarlo"
+      "npc.stylist.lockedPreview"
     ],
     "Puesto": [
       "app.legacyP.puesto"
@@ -18647,7 +18670,7 @@
       "app.legacyR.rara"
     ],
     "Raro": [
-      "app.legacyR.raro"
+      "npc.inventory.quality.2"
     ],
     "Rastreador": [
       "app.legacyR.rastreador"
@@ -18767,16 +18790,16 @@
       "app.legacyR.reduceALaMitadLaRalentizacionYLaMaldicion"
     ],
     "Refina armaduras, escudos, capas, calzado y cascos de +8 a +10": [
-      "app.legacyR.refinaArmadurasEscudosCapasCalzadoYCascosDe8A1"
+      "npc.shop.ore.985"
     ],
     "Refina armas de +8 a +10": [
-      "app.legacyR.refinaArmasDe8A10"
+      "npc.shop.ore.984"
     ],
     "Refina cualquier pieza de +1 a +4": [
-      "app.legacyR.refinaCualquierPiezaDe1A4"
+      "npc.shop.ore.1010"
     ],
     "Refina cualquier pieza de +5 a +7": [
-      "app.legacyR.refinaCualquierPiezaDe5A7"
+      "npc.shop.ore.1011"
     ],
     "Refina el equipo hasta +10 con minerales. Cuidado: a partir de +5 puede romperse.": [
       "app.legacyR.refinaElEquipoHasta10ConMineralesCuidadoAParti"
@@ -18812,7 +18835,7 @@
       "app.legacyR.rejillaChamanica"
     ],
     "Relic": [
-      "app.legacyR.relic"
+      "npc.inventory.quality.5"
     ],
     "Reloj de arena": [
       "app.legacyR.relojDeArena"
@@ -18944,7 +18967,7 @@
       "app.legacyR.roboDeMoralCadaEnemigoDesmoralizadoTeDa0DeDano"
     ],
     "Rocker": [
-      "app.legacyR.rocker"
+      "pet.keeper.name.rocker"
     ],
     "Rocker Card": [
       "app.legacyR.rockerCard"
@@ -18974,7 +18997,7 @@
       "app.legacyR.rompeGemasPorGemDustCrafteaGemasNuevasYLasEnga"
     ],
     "Romper": [
-      "app.legacyR.romper"
+      "npc.jeweler.break"
     ],
     "Romper gemas": [
       "app.legacyR.romperGemas"
@@ -18992,7 +19015,7 @@
       "app.legacyR.roto"
     ],
     "Rubí": [
-      "app.legacyR.rubi"
+      "npc.jeweler.color.ruby"
     ],
     "Rueda del ratón": [
       "app.legacyR.ruedaDelRaton"
@@ -19301,7 +19324,7 @@
       "app.legacyS.santuario"
     ],
     "Savage Babe": [
-      "app.legacyS.savageBabe"
+      "pet.keeper.name.savageBabe"
     ],
     "Savage Bebe Card": [
       "app.legacyS.savageBebeCard"
@@ -19331,10 +19354,10 @@
       "app.legacyS.seConsiguenYSeMejoranSubiendoDeNivelEnLaPartid"
     ],
     "Se desbloquea al derrotar a Evil Snake Lord en el Festival de los Faroles.": [
-      "app.legacyS.seDesbloqueaAlDerrotarAEvilSnakeLordEnElFestiv"
+      "npc.stylist.festivalUnlock"
     ],
     "Se desbloquea al superar el piso {n} de la Endless Tower": [
-      "app.legacyS.seDesbloqueaAlSuperarElPisoNDeLaEndlessTower"
+      "npc.stylist.towerUnlock"
     ],
     "Se desbloquea al superar Shadow Niff (próximamente)": [
       "app.legacyS.seDesbloqueaAlSuperarShadowNiffProximamente"
@@ -19439,7 +19462,7 @@
       "app.legacyS.seleccionaUnObjetoOUnaCartaDobleClicEnUnObjeto"
     ],
     "Selecciona un personaje": [
-      "app.legacyS.seleccionaUnPersonaje"
+      "npc.stylist.selectCharacter"
     ],
     "Selecciona una carta para ver lo que da.": [
       "app.legacyS.seleccionaUnaCartaParaVerLoQueDa"
@@ -19469,7 +19492,8 @@
       "character.create.sex"
     ],
     "Shadow": [
-      "character.dye.22.name"
+      "character.dye.22.name",
+      "npc.stylist.dye.31"
     ],
     "Shadowstep salta a {0} enemigos más (si no hay más, repite sobre el mismo). Cada salto deja un círculo de Caltrops donde apareces, aunque no tengas la skill. Tras el último salto, tus ataques básicos hacen el {1}% de su daño durante {2} s.": [
       "app.legacyS.shadowstepSaltaA0EnemigosMasSiNoHayMasRepiteSo"
@@ -19922,7 +19946,7 @@
       "app.legacyS.smasher"
     ],
     "Smokie": [
-      "app.legacyS.smokie"
+      "pet.keeper.name.smokie"
     ],
     "Smokie Card": [
       "app.legacyS.smokieCard"
@@ -19943,7 +19967,7 @@
       "app.legacyS.socio"
     ],
     "Sohee": [
-      "app.legacyS.sohee"
+      "pet.keeper.name.sohee"
     ],
     "Sohee Card": [
       "app.legacyS.soheeCard"
@@ -20165,7 +20189,7 @@
       "app.legacyS.spiritOfTheBardAndDancer"
     ],
     "Spore": [
-      "app.legacyS.spore"
+      "pet.keeper.name.spore"
     ],
     "Spore Card": [
       "app.legacyS.sporeCard"
@@ -20576,7 +20600,7 @@
       "app.legacyT.teCurasUn0DelDanoQueHaceElSangradoX3cda484de4"
     ],
     "Te falta {card}.": [
-      "app.legacyT.teFaltaCard"
+      "npc.kafra.warning.missingCard"
     ],
     "Te guardo el sitio en Prontera…": [
       "app.legacyT.teGuardoElSitioEnProntera"
@@ -20795,7 +20819,7 @@
       "app.legacyT.tinteEspecialParaTodosTusPersonajesPonteloEnEl"
     ],
     "Tinte especial: se consigue más adelante": [
-      "app.legacyT.tinteEspecialSeConsigueMasAdelante"
+      "npc.stylist.specialDye"
     ],
     "Tipo de gema": [
       "app.legacyT.tipoDeGema"
@@ -20951,7 +20975,7 @@
       "app.legacyT.todosTusVenenosDuran5SMas"
     ],
     "Topacio": [
-      "app.legacyT.topacio"
+      "npc.jeweler.color.topaz"
     ],
     "tope": [
       "app.legacyT.tope"
@@ -21821,7 +21845,7 @@
       "app.legacyV.vPulsos"
     ],
     "Vaciar": [
-      "app.legacyV.vaciar"
+      "npc.kafra.clear"
     ],
     "¿Vaciar el preset {n}? No toca lo que llevas puesto.": [
       "app.legacyV.vaciarElPresetNNoTocaLoQueLlevasPuesto"
@@ -21830,7 +21854,7 @@
       "app.legacyV.vaciarPreset"
     ],
     "Vacío": [
-      "app.legacyV.vacio"
+      "npc.kafra.empty"
     ],
     "vacío. Equipa algo del inventario con doble clic.": [
       "app.legacyV.vacioEquipaAlgoDelInventarioConDobleClic"
@@ -21938,7 +21962,7 @@
       "app.legacyV.venceAMNVecesEnS"
     ],
     "Vence a {m} {n} veces ({k}/{n}).": [
-      "app.legacyV.venceAMNVecesKN"
+      "pet.keeper.killProgress"
     ],
     "Vence a {m} por primera vez.": [
       "app.legacyV.venceAMPorPrimeraVez"
@@ -21959,10 +21983,10 @@
       "app.legacyV.vendeLosAccesoriosDeTusPetsYLosHaceEvolucionar"
     ],
     "Vendedor de minerales": [
-      "app.legacyV.vendedorDeMinerales"
+      "npc.names.vendor"
     ],
     "vendes {k} de {have}": [
-      "app.legacyV.vendesKDeHave"
+      "npc.shop.sellCount"
     ],
     "Vending dura un +{0}%.": [
       "app.legacyV.vendingDuraUn0"
@@ -22067,7 +22091,8 @@
       "app.legacyV.verde"
     ],
     "Verde agua": [
-      "character.dye.18.name"
+      "character.dye.18.name",
+      "npc.stylist.dye.14"
     ],
     "Verit": [
       "app.legacyV.verit"
@@ -22338,7 +22363,7 @@
       "app.legacyW.westernGrace"
     ],
     "Whisper": [
-      "app.legacyW.whisper"
+      "pet.keeper.name.whisper"
     ],
     "Whisper Card": [
       "app.legacyW.whisperCard"
@@ -22353,7 +22378,7 @@
       "app.legacyW.wikiDifficultyRango"
     ],
     "Willow": [
-      "app.legacyW.willow"
+      "pet.keeper.name.willow"
     ],
     "Willow Card": [
       "app.legacyW.willowCard"
@@ -22437,10 +22462,10 @@
       "app.legacyY.yaNoSePuedeJugarComoInvitadoCreaTuCuentaYConse"
     ],
     "Ya no tienes a {pet}.": [
-      "app.legacyY.yaNoTienesAPet"
+      "npc.kafra.warning.missingPet"
     ],
     "Ya no tienes {item}.": [
-      "app.legacyY.yaNoTienesItem"
+      "npc.kafra.warning.missingItem"
     ],
     "Ya no tienes: {list}.": [
       "app.legacyY.yaNoTienesList"
@@ -22612,7 +22637,8 @@
       "battle.legacyC.carta"
     ],
     "Continuar": [
-      "battle.legacyC.continuar"
+      "battle.legacyC.continuar",
+      "plaza.town.resume"
     ],
     "Demo": [
       "battle.legacyD.demo"
@@ -22802,13 +22828,15 @@
       "character.legacyE.encajarCartas"
     ],
     "Equipado": [
-      "character.legacyE.equipado"
+      "character.legacyE.equipado",
+      "npc.blacksmith.equipped"
     ],
     "Equipar": [
       "character.legacyE.equipar"
     ],
     "Equipo": [
-      "character.legacyE.equipo"
+      "character.legacyE.equipo",
+      "npc.shop.equipment"
     ],
     "escala": [
       "character.legacyE.escala"
@@ -22892,7 +22920,8 @@
       "character.legacyP.proteger"
     ],
     "Quitar": [
-      "character.legacyQ.quitar"
+      "character.legacyQ.quitar",
+      "npc.jeweler.unequip"
     ],
     "Quitar cartas": [
       "character.legacyQ.quitarCartas"
@@ -22934,13 +22963,16 @@
       "character.select.playTime"
     ],
     "Todo": [
-      "character.legacyT.todo"
+      "character.legacyT.todo",
+      "npc.inventory.filter.all",
+      "npc.shop.category.all"
     ],
     "Un survivors inspirado en Ragnarok Online": [
       "global.brand.subtitle"
     ],
     "Vender": [
-      "character.legacyV.vender"
+      "character.legacyV.vender",
+      "npc.shop.sell"
     ],
     "Wiki": [
       "global.wiki"
@@ -22962,46 +22994,60 @@
       "equipment.985.description"
     ],
     "Al subir a +{n}": [
-      "equipment.legacyA.alSubirAN"
+      "equipment.legacyA.alSubirAN",
+      "npc.blacksmith.refinedPreview"
     ],
     "El refine ha fallado: {what} se ha roto.": [
-      "equipment.legacyE.elRefineHaFalladoWhatSeHaRoto"
+      "equipment.legacyE.elRefineHaFalladoWhatSeHaRoto",
+      "npc.blacksmith.refineFailure"
     ],
     "Elige la pieza que quieres refinar.": [
-      "equipment.legacyE.eligeLaPiezaQueQuieresRefinar"
+      "equipment.legacyE.eligeLaPiezaQueQuieresRefinar",
+      "npc.blacksmith.chooseGear"
     ],
     "Herrero Hollgrehenn": [
-      "equipment.legacyH.herreroHollgrehenn"
+      "equipment.legacyH.herreroHollgrehenn",
+      "npc.names.smith"
     ],
     "+{n}: ¡refine con éxito!": [
-      "equipment.legacyN.nRefineConExito"
+      "equipment.legacyN.nRefineConExito",
+      "npc.blacksmith.refineSuccess"
     ],
     "No tienes nada que se pueda refinar.": [
-      "equipment.legacyN.noTienesNadaQueSePuedaRefinar"
+      "equipment.legacyN.noTienesNadaQueSePuedaRefinar",
+      "npc.blacksmith.empty"
     ],
     "{p}% de éxito. Si falla, la pieza se rompe y se pierde junto con sus cartas.": [
-      "equipment.legacyP.pDeExitoSiFallaLaPiezaSeRompeYSePierdeJuntoCon"
+      "equipment.legacyP.pDeExitoSiFallaLaPiezaSeRompeYSePierdeJuntoCon",
+      "npc.blacksmith.riskHint"
     ],
     "{p}% de éxito. Si falla, {what} se rompe y se pierde con sus cartas. ¿Seguro?": [
-      "equipment.legacyP.pDeExitoSiFallaWhatSeRompeYSePierdeConSusCarta"
+      "equipment.legacyP.pDeExitoSiFallaWhatSeRompeYSePierdeConSusCarta",
+      "npc.blacksmith.confirmRisk"
     ],
     "Refinar": [
-      "equipment.legacyR.refinar"
+      "equipment.legacyR.refinar",
+      "npc.blacksmith.refine"
     ],
     "Refinar a +{n}": [
-      "equipment.legacyR.refinarAN"
+      "equipment.legacyR.refinarAN",
+      "npc.blacksmith.refineTo"
     ],
     "Seguro hasta +{n}": [
-      "equipment.legacyS.seguroHastaN"
+      "equipment.legacyS.seguroHastaN",
+      "npc.blacksmith.safeLimit"
     ],
     "Seguro hasta +{n}: no puede fallar.": [
-      "equipment.legacyS.seguroHastaNNoPuedeFallar"
+      "equipment.legacyS.seguroHastaNNoPuedeFallar",
+      "npc.blacksmith.safeHint"
     ],
     "También se pierden sus gemas.": [
-      "equipment.legacyT.tambienSePierdenSusGemas"
+      "equipment.legacyT.tambienSePierdenSusGemas",
+      "npc.blacksmith.riskGemLoss"
     ],
     "Ya está al máximo (+{n}).": [
-      "equipment.legacyY.yaEstaAlMaximoN"
+      "equipment.legacyY.yaEstaAlMaximoN",
+      "npc.blacksmith.atMaximum"
     ],
     "Abrir": [
       "festival.legacyA.abrir"
@@ -23019,13 +23065,15 @@
       "festival.legacyC.coleccionNMax"
     ],
     "Conseguido": [
-      "festival.legacyC.conseguido"
+      "festival.legacyC.conseguido",
+      "pet.keeper.obtained"
     ],
     "¡Cosmético nuevo!": [
       "festival.legacyC.cosmeticoNuevo"
     ],
     "Craftear": [
-      "festival.legacyC.craftear"
+      "festival.legacyC.craftear",
+      "npc.jeweler.craft"
     ],
     "Encender incienso": [
       "festival.legacyE.encenderIncienso"
@@ -23286,51 +23334,66 @@
       "map.sunkenDeck.name"
     ],
     "Accesorios": [
+      "npc.shop.category.acc",
+      "pet.keeper.accessories",
       "pet.legacyA.accesorios"
     ],
     "Al salir del huevo (Neutral)": [
       "pet.legacyA.alSalirDelHuevoNeutral"
     ],
     "Bloqueado": [
+      "pet.keeper.locked",
       "pet.legacyB.bloqueado"
     ],
     "Bonus del pet ×{m}": [
+      "pet.keeper.accessoryBonus",
       "pet.legacyB.bonusDelPetM"
     ],
     "Cuidadora de pets": [
+      "npc.names.petkeeper",
       "pet.legacyC.cuidadoraDePets"
     ],
     "Evolucionar": [
+      "pet.keeper.evolve",
       "pet.legacyE.evolucionar"
     ],
     "Evoluciones": [
+      "pet.keeper.evolutions",
       "pet.legacyE.evoluciones"
     ],
     "¡Ha nacido {pet}! Llévalo desde la pestaña Pets del personaje.": [
+      "pet.keeper.evolutionSuccess",
       "pet.legacyH.haNacidoPetLlevaloDesdeLaPestanaPetsDelPersona"
     ],
     "Intimidad": [
       "pet.legacyI.intimidad"
     ],
     "¡Listo para evolucionar!": [
+      "pet.keeper.readyToEvolve",
       "pet.legacyL.listoParaEvolucionar"
     ],
     "Necesitas a {pet}.": [
+      "pet.keeper.missingPet",
       "pet.legacyN.necesitasAPet"
     ],
     "{pet} tiene que estar en Cordial ({n}/{min}).": [
+      "pet.keeper.needsCordial",
       "pet.legacyP.petTieneQueEstarEnCordialNMin"
     ],
     "{pet} tiene que estar en Leal.": [
+      "pet.keeper.needsLoyal",
       "pet.legacyP.petTieneQueEstarEnLeal"
     ],
     "¡{pet} ya lleva su {acc}!": [
+      "pet.keeper.accessoryPurchased",
       "pet.legacyP.petYaLlevaSuAcc"
     ],
     "Puesto: bonus ×{m}": [
+      "pet.keeper.accessoryWorn",
       "pet.legacyP.puestoBonusM"
     ],
     "Ya lo tienes.": [
+      "pet.keeper.alreadyOwned",
       "pet.legacyY.yaLoTienes"
     ],
     "pet.training.categories": [
@@ -23523,51 +23586,67 @@
       "pet.training.zeny"
     ],
     "Arma de inicio": [
+      "npc.armory.startingWeapon",
       "plaza.legacyA.armaDeInicio"
     ],
     "Armero": [
+      "npc.names.armory",
       "plaza.legacyA.armero"
     ],
     "Cambiar personaje": [
+      "plaza.hud.switchCharacter",
       "plaza.legacyC.cambiarPersonaje"
     ],
     "Cobras lo que llevabas: <b>+{exp}</b> EXP base y <b>+{job}</b> EXP de job, y el botín que habías conseguido.": [
-      "plaza.legacyC.cobrasLoQueLlevabasBExpBExpBaseYBJobBExpDe"
+      "plaza.legacyC.cobrasLoQueLlevabasBExpBExpBaseYBJobBExpDe",
+      "plaza.town.discardRewards"
     ],
     "Dejaste una partida en <b>{stage}</b> en el minuto <b>{t}</b> (Nv {lv}). ¿Quieres seguir desde ahí?": [
-      "plaza.legacyD.dejasteUnaPartidaEnBStageBEnElMinutoBTBNvLv"
+      "plaza.legacyD.dejasteUnaPartidaEnBStageBEnElMinutoBTBNvLv",
+      "plaza.town.suspendedMessage"
     ],
     "Descartar": [
-      "plaza.legacyD.descartar"
+      "plaza.legacyD.descartar",
+      "plaza.town.discard"
     ],
     "Entrando en Prontera…": [
-      "plaza.legacyE.entrandoEnProntera"
+      "plaza.legacyE.entrandoEnProntera",
+      "plaza.town.entering"
     ],
     "Espacio": [
+      "plaza.hud.space",
       "plaza.legacyE.espacio"
     ],
     "Has comprado {what} por {price}. Lo tienes en el inventario de {who}.": [
+      "npc.armory.purchaseSuccess",
       "plaza.legacyH.hasCompradoWhatPorPriceLoTienesEnElInventarioD"
     ],
     "¿Has vendido el arma con la que empezaste? Te hago otra igual para {who} por {price}.": [
+      "npc.armory.replacementOffer",
       "plaza.legacyH.hasVendidoElArmaConLaQueEmpezasteTeHagoOtraIgu"
     ],
     "No tengo ningún arma que pueda llevar {who}.": [
+      "npc.armory.noCompatibleWeapon",
       "plaza.legacyN.noTengoNingunArmaQuePuedaLlevarWho"
     ],
     "Partida a medias": [
-      "plaza.legacyP.partidaAMedias"
+      "plaza.legacyP.partidaAMedias",
+      "plaza.town.suspendedTitle"
     ],
     "Plaza de la fuente": [
+      "plaza.hud.fountainSquare",
       "plaza.legacyP.plazaDeLaFuente"
     ],
     "Prontera": [
+      "plaza.hud.prontera",
       "plaza.legacyP.prontera"
     ],
     "Puntos Kafra": [
+      "npc.currency.kafra",
       "plaza.legacyP.puntosKafra"
     ],
     "tienes {n}": [
+      "npc.inventory.ownedAmount",
       "plaza.legacyT.tienesN"
     ],
     "Aceptar": [
@@ -24367,27 +24446,32 @@
       "skill.zenyRain.name"
     ],
     "Isla de Byalan": [
+      "plaza.town.stage.byalan",
       "stage.byalan.name"
     ],
     "Mazmorra de Izlude": [
       "stage.byalan.place"
     ],
     "Endless Tower": [
+      "plaza.town.stage.endless",
       "stage.endless.name"
     ],
     "Campos de Geffen": [
+      "plaza.town.stage.geffen",
       "stage.geffen.name"
     ],
     "Alrededores de Geffen": [
       "stage.geffen.place"
     ],
     "Campamento goblin": [
+      "plaza.town.stage.goblinCamp",
       "stage.goblinCamp.name"
     ],
     "Bosque de Geffen": [
       "stage.goblinCamp.place"
     ],
     "Trono goblin": [
+      "plaza.town.stage.goblinThrone",
       "stage.goblinThrone.name"
     ],
     "Montes de Geffen": [
@@ -24451,6 +24535,7 @@
       "stage.legacyV.venceAMvp"
     ],
     "Festival de los Faroles": [
+      "plaza.town.stage.louyang",
       "stage.louyang.name"
     ],
     "Louyang": [
@@ -24460,72 +24545,84 @@
       "stage.maze.description"
     ],
     "Bosque Laberinto": [
+      "plaza.town.stage.maze",
       "stage.maze.name"
     ],
     "Norte de Prontera": [
       "stage.maze.place"
     ],
     "Desafío de Ms008": [
+      "plaza.town.stage.mvpArena",
       "stage.mvpArena.name"
     ],
     "Recorre la aldea orca y derrota a Orc Hero.": [
       "stage.orcVillage.description"
     ],
     "Aldea orca": [
+      "plaza.town.stage.orcVillage",
       "stage.orcVillage.name"
     ],
     "Este de Geffen": [
       "stage.orcVillage.place"
     ],
     "Bosque de Payon": [
+      "plaza.town.stage.payon",
       "stage.payon.name"
     ],
     "Alrededores de Payon": [
       "stage.payon.place"
     ],
     "Cueva de Payon": [
+      "plaza.town.stage.payonCave",
       "stage.payonCave.name"
     ],
     "Bajo las montañas de Payon": [
       "stage.payonCave.place"
     ],
     "Campos de Prontera": [
+      "plaza.town.stage.prontera",
       "stage.prontera.name"
     ],
     "Al sur de Prontera": [
       "stage.prontera.place"
     ],
     "Castillo de Prontera": [
+      "plaza.town.stage.prtCastle",
       "stage.prtCastle.name"
     ],
     "Sala del trono": [
       "stage.prtCastle.place"
     ],
     "Pirámides de Morroc": [
+      "plaza.town.stage.pyramid",
       "stage.pyramid.name"
     ],
     "Desierto de Morroc": [
       "stage.pyramid.place"
     ],
     "Alcantarillas de Prontera": [
+      "plaza.town.stage.sewer",
       "stage.sewer.name"
     ],
     "Bajo las calles de Prontera": [
       "stage.sewer.place"
     ],
     "Barco hundido": [
+      "plaza.town.stage.sunken",
       "stage.sunken.name"
     ],
     "Costa de Alberta": [
       "stage.sunken.place"
     ],
     "Barco hundido (historia)": [
+      "plaza.town.stage.sunkenStory",
       "stage.sunkenStory.name"
     ],
     "Cruza Lutie y derrota a Garm y Stormy Knight.": [
       "stage.toyFactory.description"
     ],
     "Fábrica de juguetes": [
+      "plaza.town.stage.toyFactory",
       "stage.toyFactory.name"
     ],
     "Lutie": [
@@ -27456,6 +27553,7 @@
       "talent.sage0P5.name"
     ],
     "Bibliotecario": [
+      "npc.names.librarian",
       "talent.sage0P6.name"
     ],
     "Campo amplio": [
@@ -28649,6 +28747,7 @@
       "title.play"
     ],
     "No se pudo cargar el juego. Pulsa para reintentar.": [
+      "plaza.town.loadFailed",
       "title.loadingFailed"
     ],
     "RO Survivors es un fan game no oficial y gratuito, sin anuncios ni compras. No está afiliado, patrocinado ni respaldado por Gravity Co., Ltd. ni por Lee Myoung-Jin (studio DTDS). Ragnarok Online y sus personajes, gráficos y músicas son propiedad de sus respectivos dueños. © Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS).": [
@@ -29499,10 +29598,12 @@
       "title.publication.back.en"
     ],
     "Black Guard": [
-      "character.dye.21.name"
+      "character.dye.21.name",
+      "npc.stylist.dye.23"
     ],
     "Bronze Sentry": [
-      "character.dye.24.name"
+      "character.dye.24.name",
+      "npc.stylist.dye.33"
     ],
     "Credits": [
       "title.publication.credits.en"
@@ -29596,6 +29697,42 @@
     ],
     "關閉": [
       "global.window.defaultCloseLabel"
+    ],
+    "acolyte": [
+      "npc.jeweler.job.acolyte"
+    ],
+    "archer": [
+      "npc.jeweler.job.archer"
+    ],
+    "mage": [
+      "npc.jeweler.job.mage"
+    ],
+    "merchant": [
+      "npc.jeweler.job.merchant"
+    ],
+    "swordsman": [
+      "npc.jeweler.job.swordsman"
+    ],
+    "thief": [
+      "npc.jeweler.job.thief"
+    ],
+    "強化武器金屬-級數一": [
+      "npc.blacksmith.ore.1010"
+    ],
+    "強化武器金屬-級數二": [
+      "npc.blacksmith.ore.1011"
+    ],
+    "濃縮神之金屬": [
+      "npc.blacksmith.ore.7620"
+    ],
+    "濃縮鋁": [
+      "npc.blacksmith.ore.7619"
+    ],
+    "神之金屬": [
+      "npc.blacksmith.ore.984"
+    ],
+    "鋁": [
+      "npc.blacksmith.ore.985"
     ]
   },
   "item": {
@@ -31410,7 +31547,8 @@
       "monster.ancientMummy.name"
     ],
     "Angeling": [
-      "monster.angeling.name"
+      "monster.angeling.name",
+      "pet.keeper.monster.angeling"
     ],
     "Argiope": [
       "monster.argiope.name",
@@ -31424,7 +31562,8 @@
       "monster.argos.name"
     ],
     "Baby Desert Wolf": [
-      "monster.babyDesertWolf.name"
+      "monster.babyDesertWolf.name",
+      "pet.keeper.monster.babyDesertWolf"
     ],
     "Garm Baby": [
       "monster.babyHatii.name"
@@ -31442,13 +31581,15 @@
       "monster.bigfoot.name"
     ],
     "Bongun": [
-      "monster.bonGun.name"
+      "monster.bonGun.name",
+      "pet.keeper.monster.bonGun"
     ],
     "Cat O": [
       "monster.catO.name"
     ],
     "Cat O' Nine Tails": [
-      "monster.catONineTail.name"
+      "monster.catONineTail.name",
+      "pet.keeper.monster.catONineTail"
     ],
     "Chonchon": [
       "monster.chonchon.name"
@@ -31484,7 +31625,8 @@
       "monster.dancingDragon.name"
     ],
     "Evil Snake Lord": [
-      "monster.darkSnakeLord.name"
+      "monster.darkSnakeLord.name",
+      "pet.keeper.monster.darkSnakeLord"
     ],
     "Deviace": [
       "monster.deviace.name"
@@ -31493,7 +31635,8 @@
       "monster.deviling.name"
     ],
     "Dokebi": [
-      "monster.dokebi.name"
+      "monster.dokebi.name",
+      "pet.keeper.monster.dokebi"
     ],
     "Dragon Fly": [
       "monster.dragonFly.name",
@@ -31509,7 +31652,8 @@
       "monster.drake.name"
     ],
     "Drops": [
-      "monster.drops.name"
+      "monster.drops.name",
+      "pet.keeper.monster.drops"
     ],
     "Eclipse": [
       "monster.eclipse.name"
@@ -31524,7 +31668,8 @@
       "monster.fabre.name"
     ],
     "Familiar": [
-      "monster.familiar.name"
+      "monster.familiar.name",
+      "pet.keeper.monster.familiar"
     ],
     "Flora": [
       "monster.flora.name"
@@ -31551,7 +31696,8 @@
       "monster.goblinKingT.name"
     ],
     "Goblin Leader": [
-      "monster.goblinLeader.name"
+      "monster.goblinLeader.name",
+      "pet.keeper.monster.goblinLeader"
     ],
     "Goblin Steamrider": [
       "monster.goblinSteam.name",
@@ -31582,7 +31728,8 @@
       "monster.hydra.name"
     ],
     "Hyegun": [
-      "monster.hyegun.name"
+      "monster.hyegun.name",
+      "pet.keeper.monster.hyegun"
     ],
     "Ice Titan": [
       "monster.iceTitan.name"
@@ -31646,7 +31793,8 @@
       "monster.livePeachTree.name"
     ],
     "Lunatic": [
-      "monster.lunatic.name"
+      "monster.lunatic.name",
+      "pet.keeper.monster.lunatic"
     ],
     "Mandragora": [
       "monster.mandragora.name"
@@ -31661,7 +31809,8 @@
       "monster.marse.name"
     ],
     "Mastering": [
-      "monster.mastering.name"
+      "monster.mastering.name",
+      "pet.keeper.monster.mastering"
     ],
     "Matyr": [
       "monster.matyr.name"
@@ -31676,19 +31825,22 @@
       "monster.minorous.name"
     ],
     "Moonlight Flower": [
-      "monster.moonlight.name"
+      "monster.moonlight.name",
+      "pet.keeper.monster.moonlight"
     ],
     "Mummy": [
       "monster.mummy.name"
     ],
     "Munak": [
-      "monster.munak.name"
+      "monster.munak.name",
+      "pet.keeper.monster.munak"
     ],
     "Myst Case": [
       "monster.mystCase.name"
     ],
     "Nine Tail": [
-      "monster.nineTail.name"
+      "monster.nineTail.name",
+      "pet.keeper.monster.nineTail"
     ],
     "Obeaune": [
       "monster.obeaune.name"
@@ -31725,13 +31877,15 @@
     ],
     "Petite": [
       "monster.petite.name",
-      "monster.petiteSky.name"
+      "monster.petiteSky.name",
+      "pet.keeper.monster.petite"
     ],
     "Phen": [
       "monster.phen.name"
     ],
     "Picky": [
-      "monster.picky.name"
+      "monster.picky.name",
+      "pet.keeper.monster.picky"
     ],
     "Pirate Skeleton": [
       "monster.pirateSkel.name"
@@ -31740,13 +31894,16 @@
       "monster.plankton.name"
     ],
     "Poison Spore": [
-      "monster.poisonSpore.name"
+      "monster.poisonSpore.name",
+      "pet.keeper.monster.poisonSpore"
     ],
     "Poporing": [
-      "monster.poporing.name"
+      "monster.poporing.name",
+      "pet.keeper.monster.poporing"
     ],
     "Poring": [
-      "monster.poring.name"
+      "monster.poring.name",
+      "pet.keeper.monster.poring"
     ],
     "Pupa": [
       "monster.pupa.name"
@@ -31755,13 +31912,15 @@
       "monster.riceCakeBoy.name"
     ],
     "Rocker": [
-      "monster.rocker.name"
+      "monster.rocker.name",
+      "pet.keeper.monster.rocker"
     ],
     "Roda Frog": [
       "monster.rodaFrog.name"
     ],
     "Savage Babe": [
-      "monster.savageBabe.name"
+      "monster.savageBabe.name",
+      "pet.keeper.monster.savageBabe"
     ],
     "Sidewinder": [
       "monster.sideWinder.name"
@@ -31782,16 +31941,19 @@
       "monster.skeletonGeneral.name"
     ],
     "Smokie": [
-      "monster.smokie.name"
+      "monster.smokie.name",
+      "pet.keeper.monster.smokie"
     ],
     "Boa": [
       "monster.snake.name"
     ],
     "Sohee": [
-      "monster.sohee.name"
+      "monster.sohee.name",
+      "pet.keeper.monster.sohee"
     ],
     "Spore": [
-      "monster.spore.name"
+      "monster.spore.name",
+      "pet.keeper.monster.spore"
     ],
     "Spring Rabbit": [
       "monster.springRabbit.name"
@@ -31857,10 +32019,12 @@
       "monster.wanderer.name"
     ],
     "Whisper": [
-      "monster.whisper.name"
+      "monster.whisper.name",
+      "pet.keeper.monster.whisper"
     ],
     "Willow": [
-      "monster.willow.name"
+      "monster.willow.name",
+      "pet.keeper.monster.willow"
     ],
     "Wolf": [
       "monster.wolf.name"
@@ -33743,116 +33907,1361 @@
     "title.welcome": {
       "source": "Geffen te espera",
       "context": "text"
+    },
+    "global.character": {
+      "source": "Personaje",
+      "context": "text"
+    },
+    "npc.armory.noCompatibleWeapon": {
+      "source": "No tengo ningún arma que pueda llevar {who}.",
+      "context": "text"
+    },
+    "npc.armory.purchaseSuccess": {
+      "source": "Has comprado {what} por {price}. Lo tienes en el inventario de {who}.",
+      "context": "text"
+    },
+    "npc.armory.replacementOffer": {
+      "source": "¿Has vendido el arma con la que empezaste? Te hago otra igual para {who} por {price}.",
+      "context": "text"
+    },
+    "npc.armory.startingWeapon": {
+      "source": "Arma de inicio",
+      "context": "text"
+    },
+    "npc.blacksmith.atMaximum": {
+      "source": "Ya está al máximo (+{n}).",
+      "context": "text"
+    },
+    "npc.blacksmith.chooseGear": {
+      "source": "Elige la pieza que quieres refinar.",
+      "context": "text"
+    },
+    "npc.blacksmith.confirmRisk": {
+      "source": "{p}% de éxito. Si falla, {what} se rompe y se pierde con sus cartas. ¿Seguro?",
+      "context": "text"
+    },
+    "npc.blacksmith.empty": {
+      "source": "No tienes nada que se pueda refinar.",
+      "context": "text"
+    },
+    "npc.blacksmith.equipped": {
+      "source": "Equipado",
+      "context": "text"
+    },
+    "npc.blacksmith.ore.1010": {
+      "source": "強化武器金屬-級數一",
+      "context": "text"
+    },
+    "npc.blacksmith.ore.1011": {
+      "source": "強化武器金屬-級數二",
+      "context": "text"
+    },
+    "npc.blacksmith.ore.7619": {
+      "source": "濃縮鋁",
+      "context": "text"
+    },
+    "npc.blacksmith.ore.7620": {
+      "source": "濃縮神之金屬",
+      "context": "text"
+    },
+    "npc.blacksmith.ore.984": {
+      "source": "神之金屬",
+      "context": "text"
+    },
+    "npc.blacksmith.ore.985": {
+      "source": "鋁",
+      "context": "text"
+    },
+    "npc.blacksmith.refine": {
+      "source": "Refinar",
+      "context": "text"
+    },
+    "npc.blacksmith.refineFailure": {
+      "source": "El refine ha fallado: {what} se ha roto.",
+      "context": "text"
+    },
+    "npc.blacksmith.refineSuccess": {
+      "source": "+{n}: ¡refine con éxito!",
+      "context": "text"
+    },
+    "npc.blacksmith.refineTo": {
+      "source": "Refinar a +{n}",
+      "context": "text"
+    },
+    "npc.blacksmith.refinedPreview": {
+      "source": "Al subir a +{n}",
+      "context": "text"
+    },
+    "npc.blacksmith.riskGemLoss": {
+      "source": "También se pierden sus gemas.",
+      "context": "text"
+    },
+    "npc.blacksmith.riskHint": {
+      "source": "{p}% de éxito. Si falla, la pieza se rompe y se pierde junto con sus cartas.",
+      "context": "text"
+    },
+    "npc.blacksmith.safeHint": {
+      "source": "Seguro hasta +{n}: no puede fallar.",
+      "context": "text"
+    },
+    "npc.blacksmith.safeLimit": {
+      "source": "Seguro hasta +{n}",
+      "context": "text"
+    },
+    "npc.currency.kafra": {
+      "source": "Puntos Kafra",
+      "context": "text"
+    },
+    "npc.currency.kafraAmount": {
+      "source": "{n} Puntos Kafra",
+      "context": "text"
+    },
+    "npc.interact.armory": {
+      "source": "Hablar con el armero",
+      "context": "text"
+    },
+    "npc.interact.captain": {
+      "source": "Hablar con el capitán",
+      "context": "text"
+    },
+    "npc.interact.chronicle": {
+      "source": "Hablar con el cronista",
+      "context": "text"
+    },
+    "npc.interact.festival": {
+      "source": "Hablar con la anfitriona",
+      "context": "text"
+    },
+    "npc.interact.jeweler": {
+      "source": "Hablar con el joyero",
+      "context": "text"
+    },
+    "npc.interact.kafra": {
+      "source": "Hablar con la Kafra",
+      "context": "text"
+    },
+    "npc.interact.librarian": {
+      "source": "Hablar con el bibliotecario",
+      "context": "text"
+    },
+    "npc.interact.petkeeper": {
+      "source": "Hablar con la cuidadora",
+      "context": "text"
+    },
+    "npc.interact.smith": {
+      "source": "Hablar con el herrero",
+      "context": "text"
+    },
+    "npc.interact.stylist": {
+      "source": "Hablar con el estilista",
+      "context": "text"
+    },
+    "npc.interact.tower": {
+      "source": "Hablar con el guardián",
+      "context": "text"
+    },
+    "npc.interact.vendor": {
+      "source": "Hablar con el vendedor",
+      "context": "text"
+    },
+    "npc.inventory.filter.all": {
+      "source": "Todo",
+      "context": "text"
+    },
+    "npc.inventory.filter.armors": {
+      "source": "Armaduras",
+      "context": "text"
+    },
+    "npc.inventory.filter.weapons": {
+      "source": "Armas",
+      "context": "text"
+    },
+    "npc.inventory.ownedAmount": {
+      "source": "tienes {n}",
+      "context": "text"
+    },
+    "npc.inventory.quality.0": {
+      "source": "Común",
+      "context": "text"
+    },
+    "npc.inventory.quality.1": {
+      "source": "Poco común",
+      "context": "text"
+    },
+    "npc.inventory.quality.2": {
+      "source": "Raro",
+      "context": "text"
+    },
+    "npc.inventory.quality.3": {
+      "source": "Épico",
+      "context": "text"
+    },
+    "npc.inventory.quality.4": {
+      "source": "Legendario",
+      "context": "text"
+    },
+    "npc.inventory.quality.5": {
+      "source": "Relic",
+      "context": "text"
+    },
+    "npc.inventory.quality.unknown": {
+      "source": "Normal",
+      "context": "text"
+    },
+    "npc.inventory.slot.accessory": {
+      "source": "Accesorio",
+      "context": "text"
+    },
+    "npc.inventory.slot.armor": {
+      "source": "Armadura",
+      "context": "text"
+    },
+    "npc.inventory.slot.garment": {
+      "source": "Capa",
+      "context": "text"
+    },
+    "npc.inventory.slot.head": {
+      "source": "Casco",
+      "context": "text"
+    },
+    "npc.inventory.slot.shield": {
+      "source": "Escudo",
+      "context": "text"
+    },
+    "npc.inventory.slot.shoes": {
+      "source": "Calzado",
+      "context": "text"
+    },
+    "npc.inventory.slot.weapon": {
+      "source": "Arma",
+      "context": "text"
+    },
+    "npc.jeweler.break": {
+      "source": "Romper",
+      "context": "text"
+    },
+    "npc.jeweler.color.aquamarine": {
+      "source": "Aguamarina",
+      "context": "text"
+    },
+    "npc.jeweler.color.citrine": {
+      "source": "Citrino",
+      "context": "text"
+    },
+    "npc.jeweler.color.emerald": {
+      "source": "Esmeralda",
+      "context": "text"
+    },
+    "npc.jeweler.color.ruby": {
+      "source": "Rubí",
+      "context": "text"
+    },
+    "npc.jeweler.color.topaz": {
+      "source": "Topacio",
+      "context": "text"
+    },
+    "npc.jeweler.craft": {
+      "source": "Craftear",
+      "context": "text"
+    },
+    "npc.jeweler.gemDust": {
+      "source": "Gem dust",
+      "context": "text"
+    },
+    "npc.jeweler.highRarityWarning": {
+      "source": "Hay gemas épicas o legendarias entre las marcadas.",
+      "context": "text"
+    },
+    "npc.jeweler.job.acolyte": {
+      "source": "acolyte",
+      "context": "text"
+    },
+    "npc.jeweler.job.archer": {
+      "source": "archer",
+      "context": "text"
+    },
+    "npc.jeweler.job.mage": {
+      "source": "mage",
+      "context": "text"
+    },
+    "npc.jeweler.job.merchant": {
+      "source": "merchant",
+      "context": "text"
+    },
+    "npc.jeweler.job.swordsman": {
+      "source": "swordsman",
+      "context": "text"
+    },
+    "npc.jeweler.job.thief": {
+      "source": "thief",
+      "context": "text"
+    },
+    "npc.jeweler.noGear": {
+      "source": "No tienes piezas de tier 3. Solo el equipo de los stages de tier 3 tiene hueco para gemas.",
+      "context": "text"
+    },
+    "npc.jeweler.noJewels": {
+      "source": "No tienes gemas. Las verdes caen de los jefes de los stages de tier 3.",
+      "context": "text"
+    },
+    "npc.jeweler.replacementWarning": {
+      "source": "La gema que tiene ahora ({what}) se romperá y no te dará nada.",
+      "context": "text"
+    },
+    "npc.jeweler.socket": {
+      "source": "Engarzar",
+      "context": "text"
+    },
+    "npc.jeweler.unequip": {
+      "source": "Quitar",
+      "context": "text"
+    },
+    "npc.kafra.clear": {
+      "source": "Vaciar",
+      "context": "text"
+    },
+    "npc.kafra.empty": {
+      "source": "Vacío",
+      "context": "text"
+    },
+    "npc.kafra.job": {
+      "source": "Job",
+      "context": "text"
+    },
+    "npc.kafra.load": {
+      "source": "Cargar",
+      "context": "text"
+    },
+    "npc.kafra.pets": {
+      "source": "Pets",
+      "context": "text"
+    },
+    "npc.kafra.rename": {
+      "source": "Cambiar de nombre",
+      "context": "text"
+    },
+    "npc.kafra.save": {
+      "source": "Guardar",
+      "context": "text"
+    },
+    "npc.kafra.slotName": {
+      "source": "Preset {n}",
+      "context": "text"
+    },
+    "npc.kafra.warning.cannotEquip": {
+      "source": "No puedes ponerte {item}.",
+      "context": "text"
+    },
+    "npc.kafra.warning.dyeUnavailable": {
+      "source": "Ese tinte ya no lo puede llevar: se queda el de ahora.",
+      "context": "text"
+    },
+    "npc.kafra.warning.invalidStats": {
+      "source": "Las estadísticas no caben: se quedan las de ahora.",
+      "context": "text"
+    },
+    "npc.kafra.warning.missingCard": {
+      "source": "Te falta {card}.",
+      "context": "text"
+    },
+    "npc.kafra.warning.missingItem": {
+      "source": "Ya no tienes {item}.",
+      "context": "text"
+    },
+    "npc.kafra.warning.missingPet": {
+      "source": "Ya no tienes a {pet}.",
+      "context": "text"
+    },
+    "npc.kafra.warning.otherJob": {
+      "source": "Los talentos son de otro job: se quedan los de ahora.",
+      "context": "text"
+    },
+    "npc.kafra.warning.otherSpec": {
+      "source": "Los talentos son de otra especialización: se quedan los de ahora (cambiarla se hace en el panel).",
+      "context": "text"
+    },
+    "npc.kafra.warning.unspentTalents": {
+      "source": "{n} puntos de talento no se han podido poner.",
+      "context": "text"
+    },
+    "npc.kafra.warning.wornByOther": {
+      "source": "{item} lo lleva {char}.",
+      "context": "text"
+    },
+    "npc.names.armory": {
+      "source": "Armero",
+      "context": "text"
+    },
+    "npc.names.captain": {
+      "source": "Capitán de expediciones",
+      "context": "text"
+    },
+    "npc.names.chronicle": {
+      "source": "Cronista de hazañas",
+      "context": "text"
+    },
+    "npc.names.festival": {
+      "source": "Anfitriona del Festival",
+      "context": "text"
+    },
+    "npc.names.jeweler": {
+      "source": "Joyero",
+      "context": "text"
+    },
+    "npc.names.kafra": {
+      "source": "Kafra de presets",
+      "context": "text"
+    },
+    "npc.names.librarian": {
+      "source": "Bibliotecario",
+      "context": "text"
+    },
+    "npc.names.petkeeper": {
+      "source": "Cuidadora de pets",
+      "context": "text"
+    },
+    "npc.names.smith": {
+      "source": "Herrero Hollgrehenn",
+      "context": "text"
+    },
+    "npc.names.stylist": {
+      "source": "Estilista",
+      "context": "text"
+    },
+    "npc.names.tower": {
+      "source": "Guardián de la Torre",
+      "context": "text"
+    },
+    "npc.names.vendor": {
+      "source": "Vendedor de minerales",
+      "context": "text"
+    },
+    "npc.shop.category.acc": {
+      "source": "Accesorios",
+      "context": "text"
+    },
+    "npc.shop.category.all": {
+      "source": "Todo",
+      "context": "text"
+    },
+    "npc.shop.category.armor": {
+      "source": "Armadura",
+      "context": "text"
+    },
+    "npc.shop.category.cards": {
+      "source": "Cartas",
+      "context": "text"
+    },
+    "npc.shop.category.garment": {
+      "source": "Capa",
+      "context": "text"
+    },
+    "npc.shop.category.head": {
+      "source": "Cabeza",
+      "context": "text"
+    },
+    "npc.shop.category.shield": {
+      "source": "Escudo",
+      "context": "text"
+    },
+    "npc.shop.category.shoes": {
+      "source": "Calzado",
+      "context": "text"
+    },
+    "npc.shop.category.weapon": {
+      "source": "Armas",
+      "context": "text"
+    },
+    "npc.shop.clearSelection": {
+      "source": "Desmarcar todo",
+      "context": "text"
+    },
+    "npc.shop.confirmSellMany": {
+      "source": "¿Me vendes {n} objetos por {price}?",
+      "context": "text"
+    },
+    "npc.shop.confirmSellOne": {
+      "source": "¿Me vendes {n} objeto por {price}?",
+      "context": "text"
+    },
+    "npc.shop.deselectedItemMany": {
+      "source": "Desmarcados {n} objetos.",
+      "context": "text"
+    },
+    "npc.shop.deselectedItemOne": {
+      "source": "Desmarcado {n} objeto.",
+      "context": "text"
+    },
+    "npc.shop.deselectedQualityMany": {
+      "source": "Desmarcados {n} objetos de calidad {q}.",
+      "context": "text"
+    },
+    "npc.shop.deselectedQualityOne": {
+      "source": "Desmarcado {n} objeto de calidad {q}.",
+      "context": "text"
+    },
+    "npc.shop.emptyCategory": {
+      "source": "No tienes nada de este tipo para vender.",
+      "context": "text"
+    },
+    "npc.shop.equipment": {
+      "source": "Equipo",
+      "context": "text"
+    },
+    "npc.shop.inventoryChanged": {
+      "source": "El inventario ha cambiado.",
+      "context": "text"
+    },
+    "npc.shop.ore.1010": {
+      "source": "Refina cualquier pieza de +1 a +4",
+      "context": "text"
+    },
+    "npc.shop.ore.1011": {
+      "source": "Refina cualquier pieza de +5 a +7",
+      "context": "text"
+    },
+    "npc.shop.ore.984": {
+      "source": "Refina armas de +8 a +10",
+      "context": "text"
+    },
+    "npc.shop.ore.985": {
+      "source": "Refina armaduras, escudos, capas, calzado y cascos de +8 a +10",
+      "context": "text"
+    },
+    "npc.shop.oreHint": {
+      "source": "Minerales para refinar el equipo. Para refinar, habla con el herrero Hollgrehenn en la plaza.",
+      "context": "text"
+    },
+    "npc.shop.protected": {
+      "source": "Protegido. Quítale la protección en el inventario para venderlo.",
+      "context": "text"
+    },
+    "npc.shop.purchaseSuccess": {
+      "source": "Has comprado {n} {what} por {price}.",
+      "context": "text"
+    },
+    "npc.shop.selectAll": {
+      "source": "Marcar todo",
+      "context": "text"
+    },
+    "npc.shop.selectByQuality": {
+      "source": "Marcar por calidad:",
+      "context": "text"
+    },
+    "npc.shop.selectedItemMany": {
+      "source": "Marcados {n} objetos.",
+      "context": "text"
+    },
+    "npc.shop.selectedItemOne": {
+      "source": "Marcado {n} objeto.",
+      "context": "text"
+    },
+    "npc.shop.selectedMany": {
+      "source": "{n} seleccionados",
+      "context": "text"
+    },
+    "npc.shop.selectedOne": {
+      "source": "{n} seleccionado",
+      "context": "text"
+    },
+    "npc.shop.selectedQualityMany": {
+      "source": "Marcados {n} objetos de calidad {q}.",
+      "context": "text"
+    },
+    "npc.shop.selectedQualityOne": {
+      "source": "Marcado {n} objeto de calidad {q}.",
+      "context": "text"
+    },
+    "npc.shop.sell": {
+      "source": "Vender",
+      "context": "text"
+    },
+    "npc.shop.sellCount": {
+      "source": "vendes {k} de {have}",
+      "context": "text"
+    },
+    "npc.shop.sellHighRarityMany": {
+      "source": "Incluye {n} piezas épicas o legendarias.",
+      "context": "text"
+    },
+    "npc.shop.sellHighRarityOne": {
+      "source": "Incluye {n} pieza épica o legendaria.",
+      "context": "text"
+    },
+    "npc.shop.sellHint": {
+      "source": "Haz clic en lo que quieras vender para marcarlo. En las cartas, cada clic marca una copia más. Lo que lleva puesto algún personaje o está protegido no se puede vender.",
+      "context": "text"
+    },
+    "npc.shop.sellWithJewelsMany": {
+      "source": "{n} piezas llevan gemas: se pierden al venderlas.",
+      "context": "text"
+    },
+    "npc.shop.sellWithJewelsOne": {
+      "source": "{n} pieza lleva gemas: se pierden al venderla.",
+      "context": "text"
+    },
+    "npc.shop.soldMany": {
+      "source": "Has vendido {n} objetos: {gain}.",
+      "context": "text"
+    },
+    "npc.shop.soldOne": {
+      "source": "Has vendido {n} objeto: {gain}.",
+      "context": "text"
+    },
+    "npc.shop.unitPrice": {
+      "source": "{n} Puntos Kafra cada una",
+      "context": "text"
+    },
+    "npc.shop.wornBy": {
+      "source": "lo lleva {who}. Quítaselo para poder venderlo.",
+      "context": "text"
+    },
+    "npc.stylist.appearanceHint": {
+      "source": "Cambia el peinado, el color de pelo y el de la ropa cuando quieras, sin coste. El color de ropa se conserva al cambiar de job.",
+      "context": "text"
+    },
+    "npc.stylist.apply": {
+      "source": "Aplicar",
+      "context": "text"
+    },
+    "npc.stylist.clothesColor": {
+      "source": "Color de ropa",
+      "context": "text"
+    },
+    "npc.stylist.color": {
+      "source": "Color {n}",
+      "context": "text"
+    },
+    "npc.stylist.dye.11": {
+      "source": "Naranja",
+      "context": "text"
+    },
+    "npc.stylist.dye.14": {
+      "source": "Verde agua",
+      "context": "text"
+    },
+    "npc.stylist.dye.18": {
+      "source": "Azul ceniza",
+      "context": "text"
+    },
+    "npc.stylist.dye.21": {
+      "source": "Carmesí",
+      "context": "text"
+    },
+    "npc.stylist.dye.23": {
+      "source": "Black Guard",
+      "context": "text"
+    },
+    "npc.stylist.dye.31": {
+      "source": "Shadow",
+      "context": "text"
+    },
+    "npc.stylist.dye.32": {
+      "source": "Blood Savage",
+      "context": "text"
+    },
+    "npc.stylist.dye.33": {
+      "source": "Bronze Sentry",
+      "context": "text"
+    },
+    "npc.stylist.festivalUnlock": {
+      "source": "Se desbloquea al derrotar a Evil Snake Lord en el Festival de los Faroles.",
+      "context": "text"
+    },
+    "npc.stylist.hairColor": {
+      "source": "Color de pelo",
+      "context": "text"
+    },
+    "npc.stylist.hairstyle": {
+      "source": "Peinado",
+      "context": "text"
+    },
+    "npc.stylist.lockedPreview": {
+      "source": "Puedes verlo en la vista previa, pero aún no aplicarlo.",
+      "context": "text"
+    },
+    "npc.stylist.original": {
+      "source": "Original",
+      "context": "text"
+    },
+    "npc.stylist.previewFailed": {
+      "source": "No se pudo cargar la vista previa.",
+      "context": "text"
+    },
+    "npc.stylist.rotate": {
+      "source": "Girar",
+      "context": "text"
+    },
+    "npc.stylist.saved": {
+      "source": "¡Listo! Te queda genial.",
+      "context": "text"
+    },
+    "npc.stylist.selectCharacter": {
+      "source": "Selecciona un personaje",
+      "context": "text"
+    },
+    "npc.stylist.specialDye": {
+      "source": "Tinte especial: se consigue más adelante",
+      "context": "text"
+    },
+    "npc.stylist.towerUnlock": {
+      "source": "Se desbloquea al superar el piso {n} de la Endless Tower",
+      "context": "text"
+    },
+    "npc.stylist.undo": {
+      "source": "Deshacer",
+      "context": "text"
+    },
+    "npc.trade.bought": {
+      "source": "Comprado",
+      "context": "text"
+    },
+    "npc.trade.buy": {
+      "source": "Comprar",
+      "context": "text"
+    },
+    "pet.keeper.accessories": {
+      "source": "Accesorios",
+      "context": "text"
+    },
+    "pet.keeper.accessoryBonus": {
+      "source": "Bonus del pet ×{m}",
+      "context": "text"
+    },
+    "pet.keeper.accessoryHint": {
+      "source": "Cada pet puede llevar su accesorio de RO cuando llega a Cordial. Los Puntos Kafra se ganan vendiendo equipo y cartas.",
+      "context": "text"
+    },
+    "pet.keeper.accessoryPurchased": {
+      "source": "¡{pet} ya lleva su {acc}!",
+      "context": "text"
+    },
+    "pet.keeper.accessoryWorn": {
+      "source": "Puesto: bonus ×{m}",
+      "context": "text"
+    },
+    "pet.keeper.alreadyOwned": {
+      "source": "Ya lo tienes.",
+      "context": "text"
+    },
+    "pet.keeper.evolutionHint": {
+      "source": "Los pets de los jefes nacen evolucionando al de antes: con él en Leal y el jefe vencido varias veces. El de antes se queda.",
+      "context": "text"
+    },
+    "pet.keeper.evolutionSuccess": {
+      "source": "¡Ha nacido {pet}! Llévalo desde la pestaña Pets del personaje.",
+      "context": "text"
+    },
+    "pet.keeper.evolutions": {
+      "source": "Evoluciones",
+      "context": "text"
+    },
+    "pet.keeper.evolve": {
+      "source": "Evolucionar",
+      "context": "text"
+    },
+    "pet.keeper.killProgress": {
+      "source": "Vence a {m} {n} veces ({k}/{n}).",
+      "context": "text"
+    },
+    "pet.keeper.locked": {
+      "source": "Bloqueado",
+      "context": "text"
+    },
+    "pet.keeper.missingPet": {
+      "source": "Necesitas a {pet}.",
+      "context": "text"
+    },
+    "pet.keeper.monster.angeling": {
+      "source": "Angeling",
+      "context": "monster"
+    },
+    "pet.keeper.monster.babyDesertWolf": {
+      "source": "Baby Desert Wolf",
+      "context": "monster"
+    },
+    "pet.keeper.monster.bonGun": {
+      "source": "Bongun",
+      "context": "monster"
+    },
+    "pet.keeper.monster.catONineTail": {
+      "source": "Cat O' Nine Tails",
+      "context": "monster"
+    },
+    "pet.keeper.monster.darkSnakeLord": {
+      "source": "Evil Snake Lord",
+      "context": "monster"
+    },
+    "pet.keeper.monster.dokebi": {
+      "source": "Dokebi",
+      "context": "monster"
+    },
+    "pet.keeper.monster.drops": {
+      "source": "Drops",
+      "context": "monster"
+    },
+    "pet.keeper.monster.familiar": {
+      "source": "Familiar",
+      "context": "monster"
+    },
+    "pet.keeper.monster.goblinLeader": {
+      "source": "Goblin Leader",
+      "context": "monster"
+    },
+    "pet.keeper.monster.hyegun": {
+      "source": "Hyegun",
+      "context": "monster"
+    },
+    "pet.keeper.monster.lunatic": {
+      "source": "Lunatic",
+      "context": "monster"
+    },
+    "pet.keeper.monster.mastering": {
+      "source": "Mastering",
+      "context": "monster"
+    },
+    "pet.keeper.monster.moonlight": {
+      "source": "Moonlight Flower",
+      "context": "monster"
+    },
+    "pet.keeper.monster.munak": {
+      "source": "Munak",
+      "context": "monster"
+    },
+    "pet.keeper.monster.nineTail": {
+      "source": "Nine Tail",
+      "context": "monster"
+    },
+    "pet.keeper.monster.petite": {
+      "source": "Petite",
+      "context": "monster"
+    },
+    "pet.keeper.monster.picky": {
+      "source": "Picky",
+      "context": "monster"
+    },
+    "pet.keeper.monster.poisonSpore": {
+      "source": "Poison Spore",
+      "context": "monster"
+    },
+    "pet.keeper.monster.poporing": {
+      "source": "Poporing",
+      "context": "monster"
+    },
+    "pet.keeper.monster.poring": {
+      "source": "Poring",
+      "context": "monster"
+    },
+    "pet.keeper.monster.rocker": {
+      "source": "Rocker",
+      "context": "monster"
+    },
+    "pet.keeper.monster.savageBabe": {
+      "source": "Savage Babe",
+      "context": "monster"
+    },
+    "pet.keeper.monster.smokie": {
+      "source": "Smokie",
+      "context": "monster"
+    },
+    "pet.keeper.monster.sohee": {
+      "source": "Sohee",
+      "context": "monster"
+    },
+    "pet.keeper.monster.spore": {
+      "source": "Spore",
+      "context": "monster"
+    },
+    "pet.keeper.monster.whisper": {
+      "source": "Whisper",
+      "context": "monster"
+    },
+    "pet.keeper.monster.willow": {
+      "source": "Willow",
+      "context": "monster"
+    },
+    "pet.keeper.name.angeling": {
+      "source": "Angeling",
+      "context": "text"
+    },
+    "pet.keeper.name.babyDesertWolf": {
+      "source": "Baby Desert Wolf",
+      "context": "text"
+    },
+    "pet.keeper.name.bonGun": {
+      "source": "Bongun",
+      "context": "text"
+    },
+    "pet.keeper.name.catONineTail": {
+      "source": "Cat O' Nine Tails",
+      "context": "text"
+    },
+    "pet.keeper.name.darkSnakeLord": {
+      "source": "Evil Snake Lord",
+      "context": "text"
+    },
+    "pet.keeper.name.dokebi": {
+      "source": "Dokebi",
+      "context": "text"
+    },
+    "pet.keeper.name.drops": {
+      "source": "Drops",
+      "context": "text"
+    },
+    "pet.keeper.name.familiar": {
+      "source": "Familiar",
+      "context": "text"
+    },
+    "pet.keeper.name.goblinLeader": {
+      "source": "Goblin Leader",
+      "context": "text"
+    },
+    "pet.keeper.name.hyegun": {
+      "source": "Hyegun",
+      "context": "text"
+    },
+    "pet.keeper.name.lunatic": {
+      "source": "Lunatic",
+      "context": "text"
+    },
+    "pet.keeper.name.mastering": {
+      "source": "Mastering",
+      "context": "text"
+    },
+    "pet.keeper.name.moonlight": {
+      "source": "Moonlight Flower",
+      "context": "text"
+    },
+    "pet.keeper.name.munak": {
+      "source": "Munak",
+      "context": "text"
+    },
+    "pet.keeper.name.nineTail": {
+      "source": "Nine Tail",
+      "context": "text"
+    },
+    "pet.keeper.name.petite": {
+      "source": "Petite",
+      "context": "text"
+    },
+    "pet.keeper.name.picky": {
+      "source": "Picky",
+      "context": "text"
+    },
+    "pet.keeper.name.poisonSpore": {
+      "source": "Poison Spore",
+      "context": "text"
+    },
+    "pet.keeper.name.poporing": {
+      "source": "Poporing",
+      "context": "text"
+    },
+    "pet.keeper.name.poring": {
+      "source": "Poring",
+      "context": "text"
+    },
+    "pet.keeper.name.rocker": {
+      "source": "Rocker",
+      "context": "text"
+    },
+    "pet.keeper.name.savageBabe": {
+      "source": "Savage Babe",
+      "context": "text"
+    },
+    "pet.keeper.name.smokie": {
+      "source": "Smokie",
+      "context": "text"
+    },
+    "pet.keeper.name.sohee": {
+      "source": "Sohee",
+      "context": "text"
+    },
+    "pet.keeper.name.spore": {
+      "source": "Spore",
+      "context": "text"
+    },
+    "pet.keeper.name.whisper": {
+      "source": "Whisper",
+      "context": "text"
+    },
+    "pet.keeper.name.willow": {
+      "source": "Willow",
+      "context": "text"
+    },
+    "pet.keeper.needsCordial": {
+      "source": "{pet} tiene que estar en Cordial ({n}/{min}).",
+      "context": "text"
+    },
+    "pet.keeper.needsLoyal": {
+      "source": "{pet} tiene que estar en Leal.",
+      "context": "text"
+    },
+    "pet.keeper.obtained": {
+      "source": "Conseguido",
+      "context": "text"
+    },
+    "pet.keeper.readyToEvolve": {
+      "source": "¡Listo para evolucionar!",
+      "context": "text"
+    },
+    "plaza.hud.fountainSquare": {
+      "source": "Plaza de la fuente",
+      "context": "text"
+    },
+    "plaza.hud.interact": {
+      "source": "Hablar",
+      "context": "text"
+    },
+    "plaza.hud.prontera": {
+      "source": "Prontera",
+      "context": "text"
+    },
+    "plaza.hud.space": {
+      "source": "Espacio",
+      "context": "text"
+    },
+    "plaza.hud.switchCharacter": {
+      "source": "Cambiar personaje",
+      "context": "text"
+    },
+    "plaza.town.discard": {
+      "source": "Descartar",
+      "context": "text"
+    },
+    "plaza.town.discardRewards": {
+      "source": "Cobras lo que llevabas: <b>+{exp}</b> EXP base y <b>+{job}</b> EXP de job, y el botín que habías conseguido.",
+      "context": "text"
+    },
+    "plaza.town.entering": {
+      "source": "Entrando en Prontera…",
+      "context": "text"
+    },
+    "plaza.town.loadFailed": {
+      "source": "No se pudo cargar el juego. Pulsa para reintentar.",
+      "context": "text"
+    },
+    "plaza.town.resume": {
+      "source": "Continuar",
+      "context": "text"
+    },
+    "plaza.town.runDiscarded": {
+      "source": "Partida descartada",
+      "context": "text"
+    },
+    "plaza.town.stage.byalan": {
+      "source": "Isla de Byalan",
+      "context": "text"
+    },
+    "plaza.town.stage.endless": {
+      "source": "Endless Tower",
+      "context": "text"
+    },
+    "plaza.town.stage.geffen": {
+      "source": "Campos de Geffen",
+      "context": "text"
+    },
+    "plaza.town.stage.goblinCamp": {
+      "source": "Campamento goblin",
+      "context": "text"
+    },
+    "plaza.town.stage.goblinThrone": {
+      "source": "Trono goblin",
+      "context": "text"
+    },
+    "plaza.town.stage.louyang": {
+      "source": "Festival de los Faroles",
+      "context": "text"
+    },
+    "plaza.town.stage.maze": {
+      "source": "Bosque Laberinto",
+      "context": "text"
+    },
+    "plaza.town.stage.mvpArena": {
+      "source": "Desafío de Ms008",
+      "context": "text"
+    },
+    "plaza.town.stage.orcVillage": {
+      "source": "Aldea orca",
+      "context": "text"
+    },
+    "plaza.town.stage.payon": {
+      "source": "Bosque de Payon",
+      "context": "text"
+    },
+    "plaza.town.stage.payonCave": {
+      "source": "Cueva de Payon",
+      "context": "text"
+    },
+    "plaza.town.stage.prontera": {
+      "source": "Campos de Prontera",
+      "context": "text"
+    },
+    "plaza.town.stage.prtCastle": {
+      "source": "Castillo de Prontera",
+      "context": "text"
+    },
+    "plaza.town.stage.pyramid": {
+      "source": "Pirámides de Morroc",
+      "context": "text"
+    },
+    "plaza.town.stage.sewer": {
+      "source": "Alcantarillas de Prontera",
+      "context": "text"
+    },
+    "plaza.town.stage.sunken": {
+      "source": "Barco hundido",
+      "context": "text"
+    },
+    "plaza.town.stage.sunkenStory": {
+      "source": "Barco hundido (historia)",
+      "context": "text"
+    },
+    "plaza.town.stage.toyFactory": {
+      "source": "Fábrica de juguetes",
+      "context": "text"
+    },
+    "plaza.town.suspendedMessage": {
+      "source": "Dejaste una partida en <b>{stage}</b> en el minuto <b>{t}</b> (Nv {lv}). ¿Quieres seguir desde ahí?",
+      "context": "text"
+    },
+    "plaza.town.suspendedTitle": {
+      "source": "Partida a medias",
+      "context": "text"
     }
   },
   "retired": [
     "app.legacyA.accesorio",
     "app.legacyA.activa",
+    "app.legacyA.aguamarina",
     "app.legacyA.aleatorio",
     "app.legacyA.alta",
     "app.legacyA.ambiente",
     "app.legacyA.anadeContenidoDeRoQueNoEstabaEnElOriginalEleme",
     "app.legacyA.andar",
+    "app.legacyA.anfitrionaDelFestival",
+    "app.legacyA.angeling",
     "app.legacyA.anterior",
     "app.legacyA.apagadoElJuegoNoHaceCasoAlMandoAunqueEsteConec",
+    "app.legacyA.aplicar",
     "app.legacyA.arma",
     "app.legacyA.armadura",
+    "app.legacyA.armaduras",
+    "app.legacyA.armas",
     "app.legacyA.atacar",
     "app.legacyA.avisoLegalNormasYPrivacidad",
     "app.legacyA.azulCeniza",
+    "app.legacyB.babyDesertWolf",
     "app.legacyB.baja",
     "app.legacyB.bloodSavage",
+    "app.legacyB.bongun",
+    "app.legacyC.cabeza",
     "app.legacyC.cabezaAbajo",
     "app.legacyC.cabezaArriba",
     "app.legacyC.cabezaMedio",
+    "app.legacyC.cadaPetPuedeLlevarSuAccesorioDeRoCuandoLlegaAC",
     "app.legacyC.calzado",
+    "app.legacyC.cambiaElPeinadoElColorDePeloYElDeLaRopaCuandoQ",
     "app.legacyC.cambiarCarpeta",
+    "app.legacyC.cambiarDeNombre",
     "app.legacyC.cancelar",
     "app.legacyC.capa",
+    "app.legacyC.capitanDeExpediciones",
+    "app.legacyC.cargar",
     "app.legacyC.carmesi",
     "app.legacyC.cartas",
+    "app.legacyC.casco",
+    "app.legacyC.catONineTails",
     "app.legacyC.cerrar",
+    "app.legacyC.citrino",
     "app.legacyC.colorDePelo",
     "app.legacyC.colorDeRopa",
     "app.legacyC.colorN",
     "app.legacyC.combate",
+    "app.legacyC.comprado",
+    "app.legacyC.comprar",
+    "app.legacyC.comun",
     "app.legacyC.contenidoAmpliado",
     "app.legacyC.cosmeticos",
     "app.legacyC.coste",
     "app.legacyC.crear",
     "app.legacyC.crearPersonaje",
     "app.legacyC.creditos",
+    "app.legacyC.cronistaDeHazanas",
     "app.legacyC.cuandoCambiasDePestanaODeApp",
     "app.legacyD.dancer",
     "app.legacyD.danoDelAcolyteIntCaminoDePriestStrCaminoDeMonk",
     "app.legacyD.descargarJson",
     "app.legacyD.descargarRespaldo",
+    "app.legacyD.deshacer",
+    "app.legacyD.desmarcadoNObjeto",
+    "app.legacyD.desmarcadoNObjetoDeCalidadQ",
+    "app.legacyD.desmarcadosNObjetos",
+    "app.legacyD.desmarcadosNObjetosDeCalidadQ",
+    "app.legacyD.desmarcarTodo",
+    "app.legacyD.dokebi",
+    "app.legacyD.drops",
     "app.legacyE.efectos",
     "app.legacyE.elDanoQueHacesYRecibesSobreLosPersonajes",
+    "app.legacyE.elInventarioHaCambiado",
     "app.legacyE.elNombreDebeTenerEntre2Y16LetrasNumerosEspacio",
     "app.legacyE.elegirCarpetaDeCopia",
     "app.legacyE.eligeUnArchivoJsonDeRoSurvivorsCompatible",
     "app.legacyE.emblematica",
     "app.legacyE.empiezaConElAtaqueDeSuArma",
     "app.legacyE.enLa1ASubida",
+    "app.legacyE.engarzar",
+    "app.legacyE.epico",
     "app.legacyE.equiparVenderYSubirEstadisticas",
     "app.legacyE.escudo",
     "app.legacyE.eseNombreNoEstaPermitido",
+    "app.legacyE.eseTinteYaNoLoPuedeLlevarSeQuedaElDeAhora",
+    "app.legacyE.esmeralda",
     "app.legacyE.estadisticas",
     "app.legacyE.esteNavegadorNoPermiteElegirUnaCarpetaUsaExpor",
+    "app.legacyE.estilista",
+    "app.legacyE.evilSnakeLord",
     "app.legacyE.exportarPartida",
+    "app.legacyF.familiar",
     "app.legacyF.fechaDelRespaldo",
+    "app.legacyG.gemDust",
     "app.legacyG.girar",
+    "app.legacyG.goblinLeader",
     "app.legacyG.graficos",
+    "app.legacyG.guardar",
+    "app.legacyG.guardianDeLaTorre",
     "app.legacyH.habilidades",
     "app.legacyH.habilidadesGolpesMonstruosYBotin",
+    "app.legacyH.hablar",
+    "app.legacyH.hablarConElArmero",
+    "app.legacyH.hablarConElBibliotecario",
+    "app.legacyH.hablarConElCapitan",
+    "app.legacyH.hablarConElCronista",
+    "app.legacyH.hablarConElEstilista",
+    "app.legacyH.hablarConElGuardian",
+    "app.legacyH.hablarConElHerrero",
+    "app.legacyH.hablarConElJoyero",
+    "app.legacyH.hablarConElVendedor",
+    "app.legacyH.hablarConLaAnfitriona",
+    "app.legacyH.hablarConLaCuidadora",
+    "app.legacyH.hablarConLaKafra",
+    "app.legacyH.hasCompradoNWhatPorPrice",
+    "app.legacyH.hasVendidoNObjetoGain",
+    "app.legacyH.hasVendidoNObjetosGain",
+    "app.legacyH.hayGemasEpicasOLegendariasEntreLasMarcadas",
+    "app.legacyH.hazClicEnLoQueQuierasVenderParaMarcarloEnLasCa",
     "app.legacyH.historialCompleto",
     "app.legacyH.hombre",
+    "app.legacyH.hyegun",
     "app.legacyI.importarPartida",
+    "app.legacyI.incluyeNPiezaEpicaOLegendaria",
+    "app.legacyI.incluyeNPiezasEpicasOLegendarias",
     "app.legacyI.interfaz",
+    "app.legacyI.itemLoLlevaChar",
     "app.legacyJ.job",
+    "app.legacyJ.joyero",
     "app.legacyJ.juego",
+    "app.legacyK.kafraDePresets",
     "app.legacyL.laActualizacionDeHoyNoSePuedeMostrarVuelveACar",
+    "app.legacyL.laGemaQueTieneAhoraWhatSeRomperaYNoTeDaraNada",
     "app.legacyL.lanzar",
+    "app.legacyL.lasEstadisticasNoCabenSeQuedanLasDeAhora",
+    "app.legacyL.legendario",
     "app.legacyL.limitarFps",
+    "app.legacyL.listoTeQuedaGenial",
     "app.legacyL.lluviaYRelampagos",
+    "app.legacyL.loLlevaWhoQuitaseloParaPoderVenderlo",
+    "app.legacyL.losPetsDeLosJefesNacenEvolucionandoAlDeAntesCo",
+    "app.legacyL.losTalentosSonDeOtraEspecializacionSeQuedanLos",
+    "app.legacyL.losTalentosSonDeOtroJobSeQuedanLosDeAhora",
+    "app.legacyL.lunatic",
     "app.legacyM.magnumBreakMeteoritosYOtrosGolpesFuertes",
+    "app.legacyM.marcadoNObjeto",
+    "app.legacyM.marcadoNObjetoDeCalidadQ",
+    "app.legacyM.marcadosNObjetos",
+    "app.legacyM.marcadosNObjetosDeCalidadQ",
+    "app.legacyM.marcarPorCalidad",
+    "app.legacyM.marcarTodo",
     "app.legacyM.mascotas",
+    "app.legacyM.mastering",
     "app.legacyM.max",
+    "app.legacyM.meVendesNObjetoPorPrice",
+    "app.legacyM.meVendesNObjetosPorPrice",
     "app.legacyM.media",
+    "app.legacyM.mineralesParaRefinarElEquipoParaRefinarHablaCo",
+    "app.legacyM.moonlightFlower",
     "app.legacyM.moverAqui",
     "app.legacyM.mujer",
+    "app.legacyM.munak",
     "app.legacyM.musica",
+    "app.legacyN.nPiezaLlevaGemasSePierdenAlVenderla",
+    "app.legacyN.nPiezasLlevanGemasSePierdenAlVenderlas",
+    "app.legacyN.nPuntosDeTalentoNoSeHanPodidoPoner",
+    "app.legacyN.nPuntosKafra",
+    "app.legacyN.nPuntosKafraCadaUna",
+    "app.legacyN.nSeleccionado",
+    "app.legacyN.nSeleccionados",
     "app.legacyN.naranja",
     "app.legacyN.necesitaPermisoParaVolverAEscribir",
+    "app.legacyN.nineTail",
+    "app.legacyN.noPuedesPonerteItem",
     "app.legacyN.noSePudoCambiarElIdioma",
     "app.legacyN.noSePudoCargarElJuego",
     "app.legacyN.noSePudoCargarLaPartida",
+    "app.legacyN.noSePudoCargarLaVistaPrevia",
     "app.legacyN.noSePudoCrearElPersonaje",
     "app.legacyN.noSePudoEscribirLaCopia",
     "app.legacyN.noSePudoExportarLaPartida",
     "app.legacyN.noSePudoImportarLaPartida",
     "app.legacyN.noSePudoIniciarLaPartida",
+    "app.legacyN.noTienesGemasLasVerdesCaenDeLosJefesDeLosStage",
+    "app.legacyN.noTienesNadaDeEsteTipoParaVender",
+    "app.legacyN.noTienesPiezasDeTier3SoloElEquipoDeLosStagesDe",
     "app.legacyN.nombre",
+    "app.legacyN.normal",
     "app.legacyN.novedades",
     "app.legacyN.novedadesDeHoy",
     "app.legacyN.novedadesSinLeer",
     "app.legacyN.numerosDeDano",
     "app.legacyN.numerosEnLineaRecta",
     "app.legacyO.original",
+    "app.legacyP.partidaDescartada",
     "app.legacyP.partidaImportada",
     "app.legacyP.partidasEnCurso",
     "app.legacyP.pausaAutomatica",
     "app.legacyP.pausaLaPartidaAlCambiarDePestanaODeApp",
     "app.legacyP.peinado",
+    "app.legacyP.personaje",
     "app.legacyP.personajes",
+    "app.legacyP.petite",
+    "app.legacyP.pets",
+    "app.legacyP.picky",
     "app.legacyP.piezasDeEquipo",
+    "app.legacyP.pocoComun",
+    "app.legacyP.poisonSpore",
+    "app.legacyP.poporing",
+    "app.legacyP.poring",
+    "app.legacyP.presetN",
     "app.legacyP.prontoHabraNovedades",
+    "app.legacyP.protegidoQuitaleLaProteccionEnElInventarioPara",
+    "app.legacyP.puedesVerloEnLaVistaPreviaPeroAunNoAplicarlo",
     "app.legacyP.puntosRestantes",
     "app.legacyQ.quieto",
+    "app.legacyR.raro",
+    "app.legacyR.refinaArmadurasEscudosCapasCalzadoYCascosDe8A1",
+    "app.legacyR.refinaArmasDe8A10",
+    "app.legacyR.refinaCualquierPiezaDe1A4",
+    "app.legacyR.refinaCualquierPiezaDe5A7",
     "app.legacyR.reintentar",
+    "app.legacyR.relic",
     "app.legacyR.respaldarEImportar",
+    "app.legacyR.rocker",
+    "app.legacyR.romper",
+    "app.legacyR.rubi",
+    "app.legacyS.savageBabe",
+    "app.legacyS.seDesbloqueaAlDerrotarAEvilSnakeLordEnElFestiv",
+    "app.legacyS.seDesbloqueaAlSuperarElPisoNDeLaEndlessTower",
     "app.legacyS.seDescargaraUnaCopiaYDespuesSeReemplazaraLaPar",
+    "app.legacyS.seleccionaUnPersonaje",
     "app.legacyS.sentado",
     "app.legacyS.sexo",
     "app.legacyS.shadow",
@@ -33861,22 +35270,37 @@
     "app.legacyS.sinConfigurar",
     "app.legacyS.sinEquipoPuesto",
     "app.legacyS.slotVacio",
+    "app.legacyS.smokie",
+    "app.legacyS.sohee",
     "app.legacyS.sonido",
+    "app.legacyS.spore",
     "app.legacyS.statDeEllaSaleElDanoDelJob",
     "app.legacyS.subenDerechosYSeDesvanecenEnVezDelArcoDeRo",
     "app.legacyT.tambienConLaTeclaM",
+    "app.legacyT.teFaltaCard",
     "app.legacyT.temasDePronteraLosCamposYLosMvp",
     "app.legacyT.temblorDePantalla",
+    "app.legacyT.tinteEspecialSeConsigueMasAdelante",
     "app.legacyT.todoElSonidoDelJuego",
+    "app.legacyT.topacio",
     "app.legacyT.tormentasYDestellosEnLosMapasDeExterior",
     "app.legacyU.usarMando",
+    "app.legacyV.vaciar",
+    "app.legacyV.vacio",
     "app.legacyV.vale",
     "app.legacyV.velocidad",
+    "app.legacyV.venceAMNVecesKN",
+    "app.legacyV.vendedorDeMinerales",
+    "app.legacyV.vendesKDeHave",
     "app.legacyV.verdeAgua",
     "app.legacyV.vientoTormentasYAnimales",
     "app.legacyV.volumenGeneral",
     "app.legacyV.volverALaPortada",
+    "app.legacyW.whisper",
+    "app.legacyW.willow",
     "app.legacyY.yaExisteUnPersonajeConEseNombre",
+    "app.legacyY.yaNoTienesAPet",
+    "app.legacyY.yaNoTienesItem",
     "character.legacyB.borrar",
     "character.legacyB.borrarAWhoSePerderanSusRecordsYSuEquipoInicial",
     "character.legacyB.borrarPersonaje",

@@ -27,8 +27,6 @@
   "improveConcentrationDuraUn45MasYTieneUn15Menos": "心神凝聚持續時間延長 45%，冷卻減少 15%。",
   "incansable": "不知疲倦",
   "incendio": "野火",
-  "incluyeNPiezaEpicaOLegendaria": "其中包含 {n} 件史詩或傳說物品。",
-  "incluyeNPiezasEpicasOLegendarias": "其中包含 {n} 件史詩或傳說物品。",
   "indianFillet": "印地安髮帶",
   "infiltrator": "刺殺拳刃",
   "informareAPronteraCuandoEsteisPreparadosVolver": "我會向普隆德拉報告。等你準備好，就回去找他。現在，拿著：這是你應得的。",
@@ -76,6 +74,5 @@
   "ironFistCard": "Iron Fist卡片",
   "isis": "蛇女",
   "islaDelBarcoHundido": "沉船附近島嶼",
-  "itemEstaEnElChatEscribeElMensajeAlCerrarLaVent": "{item} 已放入聊天：關閉視窗後即可輸入訊息。",
-  "itemLoLlevaChar": "{item} 正由 {char} 裝備中。"
+  "itemEstaEnElChatEscribeElMensajeAlCerrarLaVent": "{item} 已放入聊天：關閉視窗後即可輸入訊息。"
 }

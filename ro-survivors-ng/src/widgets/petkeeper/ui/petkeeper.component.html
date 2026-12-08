@@ -1,14 +1,14 @@
-<dialog #dialog [class.training-open]="tab() === 'skills'" [attr.aria-label]="'Cuidadora de pets' | translate" (cancel)="close($event)">
-  <ro-window class="chronicle-window" [windowTitle]="'Cuidadora de pets' | translate">
+<dialog #dialog [class.training-open]="tab() === 'skills'" [attr.aria-label]="'npc.names.petkeeper' | translate" (cancel)="close($event)">
+  <ro-window class="chronicle-window" [windowTitle]="'npc.names.petkeeper' | translate">
     <div class="shop-top">
-      <ro-tabs [tabs]="tabs()" [(activeId)]="tab" [ariaLabel]="'Cuidadora de pets' | translate" />
+      <ro-tabs [tabs]="tabs()" [(activeId)]="tab" [ariaLabel]="'npc.names.petkeeper' | translate" />
       @if (tab() === 'skills') {
         <span class="kafra">{{ formatZeny(state().stash.zeny ?? 0) }}</span>
       } @else {
         <span id="pk-kafra" class="kafra">{{ formatKafra(state().stash.kafra) }}</span>
       }
     </div>
-    <div id="pk-list" class="chr-list pk-list" role="tabpanel" [attr.aria-label]="tab() === 'skills' ? ('pet.training.title' | translate) : ('Cuidadora de pets' | translate)">
+    <div id="pk-list" class="chr-list pk-list" role="tabpanel" [attr.aria-label]="tab() === 'skills' ? ('pet.training.title' | translate) : ('npc.names.petkeeper' | translate)">
       @if (tab() === 'acc') {
         @for (pet of accessories(); track pet.id) {
           @let bought = !!state().collection.pets[pet.id]?.acc;
@@ -17,14 +17,14 @@
             <div class="chr-info">
               <b
                 >{{ item(pet.acc ?? 0) | itemName }}
-                <small>· {{ name(pet.id) | translate }}</small></b
+                <small>· {{ name(pet.id) }}</small></b
               >
               <small>{{ accessoryHint(pet.id) }}</small>
             </div>
             @if (bought) {
-              <span class="chr-maxed">{{ 'Comprado' | translate }}</span>
+              <span class="chr-maxed">{{ 'npc.trade.bought' | translate }}</span>
             } @else if (accessoryLocked(pet.id)) {
-              <span class="chr-maxed pk-locked">{{ 'Bloqueado' | translate }}</span>
+              <span class="chr-maxed pk-locked">{{ 'pet.keeper.locked' | translate }}</span>
             } @else {
               <button
                 roButton
@@ -34,7 +34,7 @@
                 [disabled]="!canBuy(pet.id)"
                 (click)="buy(pet)"
               >
-                {{ 'Comprar' | translate }} · {{ price }}
+                {{ 'npc.trade.buy' | translate }} · {{ price }}
               </button>
             }
           </div>
@@ -45,11 +45,11 @@
           <div class="chr-ach" [class.done]="hasPet">
             <span class="pk-icon"><ro-pet-preview [sprite]="pet.id + '_pet'" [size]="30" /></span>
             <div class="chr-info">
-              <b>{{ name(pet.from ?? '') | translate }} → {{ name(pet.id) | translate }}</b>
+              <b>{{ name(pet.from ?? '') }} → {{ name(pet.id) }}</b>
               <small>{{ evolutionHint(pet) }}</small>
             </div>
             @if (hasPet) {
-              <span class="chr-maxed">{{ 'Conseguido' | translate }}</span>
+              <span class="chr-maxed">{{ 'pet.keeper.obtained' | translate }}</span>
             } @else {
               <button
                 roButton
@@ -59,7 +59,7 @@
                 [disabled]="!canEvolve(pet.id)"
                 (click)="evolve(pet.id)"
               >
-                {{ 'Evolucionar' | translate }}
+                {{ 'pet.keeper.evolve' | translate }}
               </button>
             }
           </div>
@@ -76,8 +76,8 @@
         <span class="muted">
           {{
             (tab() === 'acc'
-              ? 'Cada pet puede llevar su accesorio de RO cuando llega a Cordial. Los Puntos Kafra se ganan vendiendo equipo y cartas.'
-              : 'Los pets de los jefes nacen evolucionando al de antes: con él en Leal y el jefe vencido varias veces. El de antes se queda.'
+              ? 'pet.keeper.accessoryHint'
+              : 'pet.keeper.evolutionHint'
             ) | translate
           }}
         </span>
@@ -86,7 +86,7 @@
     <div roWindowFooter class="btn-row pad">
       <span class="spacer"></span
       ><button id="pk-close" roButton type="button" (click)="close()">
-        {{ 'Cerrar' | translate }}
+        {{ 'global.close' | translate }}
       </button>
     </div>
   </ro-window>

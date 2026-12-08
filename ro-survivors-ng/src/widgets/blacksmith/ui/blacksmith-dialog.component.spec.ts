@@ -6,6 +6,9 @@ import { TranslateService } from '@shared/lib/i18n';
 import { AssetManifestService } from '@shared/lib/assets';
 import { describe, expect, it } from 'vitest';
 import { BlacksmithDialogComponent } from './blacksmith-dialog.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 function makeChar() {
   return createCharacter(
@@ -20,10 +23,14 @@ function makeChar() {
   );
 }
 
-function setup() {
+/** 建立西班牙語的鐵匠面板。 */
+async function setup() {
   TestBed.configureTestingModule({
     providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
   });
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('es');
+  await i18n.preloadDomains(['npc']);
   const fixture = TestBed.createComponent(BlacksmithDialogComponent);
   const character = { ...makeChar(), equipped: { weapon: 'w1' } };
   const stash = normalizeAccountStash({
@@ -41,13 +48,13 @@ function setup() {
 }
 
 describe('ro-blacksmith-dialog 原作版面', () => {
-  it('分頁標籤帶數量（全部/武器/防具），依完整可精煉清單計數', () => {
-    const { fixture } = setup();
+  it('分頁標籤帶數量（全部/武器/防具），依完整可精煉清單計數', async () => {
+    const { fixture } = await setup();
     const component = fixture.componentInstance;
-    expect(component.filterTabs().map((t) => [t.id, t.name, t.count, t.disabled])).toEqual([
-      ['all', 'Todo', 3, false],
-      ['weapon', 'Armas', 2, false],
-      ['armor', 'Armaduras', 1, false],
+    expect(component.filterTabs().map((t) => [t.id, t.nameKey, t.count, t.disabled])).toEqual([
+      ['all', 'npc.inventory.filter.all', 3, false],
+      ['weapon', 'npc.inventory.filter.weapons', 2, false],
+      ['armor', 'npc.inventory.filter.armors', 1, false],
     ]);
 
     const root: HTMLElement = fixture.nativeElement;
@@ -59,8 +66,8 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     expect(chips[2]?.hasAttribute('disabled')).toBe(false);
   });
 
-  it('開啟時不預選物品：右側顯示提示、精煉按鈕停用', () => {
-    const { fixture } = setup();
+  it('開啟時不預選物品：右側顯示提示、精煉按鈕停用', async () => {
+    const { fixture } = await setup();
     expect(fixture.componentInstance.selectedGear()).toBeNull();
 
     const root: HTMLElement = fixture.nativeElement;
@@ -72,9 +79,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
   });
 
   it('物品列顯示名稱、已裝備狀態、卡槽 ◆◇ 與 GS；未裝備顯示部位名', async () => {
-    const { fixture } = setup();
-    await TestBed.inject(TranslateService).setLocale('es');
-    fixture.detectChanges();
+    const { fixture } = await setup();
     const root: HTMLElement = fixture.nativeElement;
     const rows = Array.from(root.querySelectorAll<HTMLElement>('.cand'));
     expect(rows).toHaveLength(3);
@@ -90,15 +95,15 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     expect(texts.some((text) => text.includes('Armadura'))).toBe(true);
   });
 
-  it('數量為 0 的防具分頁停用', () => {
-    const { fixture, stash } = setup();
+  it('數量為 0 的防具分頁停用', async () => {
+    const { fixture, stash } = await setup();
     fixture.componentRef.setInput('stash', normalizeAccountStash({
       inventory: stash.inventory.filter((gear) => gear.itemId !== 2302),
       materials: stash.materials,
     }));
     fixture.detectChanges();
     expect(fixture.componentInstance.filterTabs()[2]).toEqual({
-      id: 'armor', name: 'Armaduras', count: 0, disabled: true,
+      id: 'armor', nameKey: 'npc.inventory.filter.armors', count: 0, disabled: true,
     });
     const chips = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.inv-chip'));
     expect(chips[2]?.hasAttribute('disabled')).toBe(true);
@@ -161,10 +166,11 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     ]);
   });
 
-  it('超過 +4 顯示爆裝風險警告與成功率（90%）；達 +10 時顯示滿級並停用精煉按鈕', () => {
+  it('超過 +4 顯示爆裝風險警告與成功率（90%）；達 +10 時顯示滿級並停用精煉按鈕', async () => {
     TestBed.configureTestingModule({
       providers: [{ provide: AssetManifestService, useValue: { manifest: () => null } }],
     });
+    await TestBed.inject(TranslateService).preloadDomains(['npc']);
     const fixture = TestBed.createComponent(BlacksmithDialogComponent);
     const character = makeChar();
     const stash = normalizeAccountStash({

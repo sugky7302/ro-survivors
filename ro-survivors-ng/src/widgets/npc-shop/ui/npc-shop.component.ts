@@ -45,12 +45,15 @@ import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n'
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
 
+/** 販售面板共用背包分類，並加入卡片分類。 */
 const categories = [
   ...INVENTORY_CATEGORIES.filter(({ id }) => id !== 'mats'),
-  { id: 'cards', name: 'Cartas', slots: [] },
+  { id: 'cards', slots: [] },
 ] as const;
-const loadError = 'No se pudo cargar la partida.';
-const saveError = 'No se pudieron guardar los cambios.';
+/** 讀取販售資料失敗的翻譯 key。 */
+const loadError = 'global.saveLoadFailed';
+/** 保存交易失敗的翻譯 key。 */
+const saveError = 'global.saveChangesFailed';
 
 @Component({
   selector: 'ro-npc-shop',
@@ -82,8 +85,8 @@ export class NpcShopComponent {
   protected readonly quantities = [1, 10] as const;
   protected readonly qualities = RARITIES;
   protected readonly tabs = computed(() => [
-    { id: 'sell', label: this.translate.transform('Vender') },
-    { id: 'buy', label: this.translate.transform('Comprar') },
+    { id: 'sell', label: this.translate.transform('npc.shop.sell') },
+    { id: 'buy', label: this.translate.transform('npc.trade.buy') },
   ]);
 
   protected readonly current = computed(() => {
@@ -140,7 +143,7 @@ export class NpcShopComponent {
               ({ item, tier }) =>
                 (!slots || slots.includes(item.slot)) && this.tierMatches(tier),
             ).length + (cat.id === 'all' ? tierMatchedCards.length : 0);
-      return { ...cat, count };
+      return { ...cat, key: `npc.shop.category.${cat.id}`, count };
     });
   });
   protected readonly tierChips = computed(() => {
@@ -182,12 +185,12 @@ export class NpcShopComponent {
   protected readonly qualityChips = computed(() => {
     const picked = this.selectedGear();
     const sellable = this.visibleGear().filter((row) => !row.blocked);
-    return RARITIES.map((rarity, index) => {
+    return RARITIES.map(({ index }) => {
       const matching = sellable.filter((row) => row.quality === index);
       const pickedCount = matching.filter((row) => picked.has(row.gear.uid)).length;
       return {
         index,
-        name: rarity.name,
+        key: `npc.inventory.quality.${index}`,
         count: matching.length,
         picked: pickedCount,
         allPicked: matching.length > 0 && pickedCount === matching.length,
@@ -238,7 +241,7 @@ export class NpcShopComponent {
     return n.toLocaleString(this.i18n.locale());
   }
   protected points(n: number): string {
-    return this.translate.transform('{n} Puntos Kafra', {
+    return this.translate.transform('npc.currency.kafraAmount', {
       n: this.formatNum(n),
     });
   }
@@ -259,13 +262,13 @@ export class NpcShopComponent {
     if (!row) return;
     if (row.wornBy) {
       this.message.set(
-        `${this.i18n.itemName(row.item.name)}: ${this.translate.transform('lo lleva {who}. Quítaselo para poder venderlo.', { who: row.wornBy })}`,
+        `${this.i18n.itemName(row.item.name)}: ${this.translate.transform('npc.shop.wornBy', { who: row.wornBy })}`,
       );
       return;
     }
     if (row.safe) {
       this.message.set(
-        `${this.i18n.itemName(row.item.name)}: ${this.translate.transform('Protegido. Quítale la protección en el inventario para venderlo.')}`,
+        `${this.i18n.itemName(row.item.name)}: ${this.translate.transform('npc.shop.protected')}`,
       );
       return;
     }
@@ -274,7 +277,7 @@ export class NpcShopComponent {
     else next.add(uid);
     this.selectedGear.set(next);
     this.message.set(
-      `${this.i18n.itemName(row.item.name)} · ${this.translate.transform(RARITIES[row.quality]?.name ?? 'Normal')} · ${this.points(computeItemSellPrice(row.gear))}`,
+      `${this.i18n.itemName(row.item.name)} · ${this.i18n.t(RARITIES[row.quality] ? `npc.inventory.quality.${row.quality}` : 'npc.inventory.quality.unknown')} · ${this.points(computeItemSellPrice(row.gear))}`,
     );
   }
 
@@ -289,16 +292,16 @@ export class NpcShopComponent {
     }
     this.selectedGear.set(next);
     const n = eligible.length;
-    const q = this.translate.transform(RARITIES[quality]?.name ?? 'Normal');
+    const q = this.i18n.t(RARITIES[quality] ? `npc.inventory.quality.${quality}` : 'npc.inventory.quality.unknown');
     this.message.set(
       this.translate.transform(
         remove
           ? n === 1
-            ? 'Desmarcado {n} objeto de calidad {q}.'
-            : 'Desmarcados {n} objetos de calidad {q}.'
+            ? 'npc.shop.deselectedQualityOne'
+            : 'npc.shop.deselectedQualityMany'
           : n === 1
-            ? 'Marcado {n} objeto de calidad {q}.'
-            : 'Marcados {n} objetos de calidad {q}.',
+            ? 'npc.shop.selectedQualityOne'
+            : 'npc.shop.selectedQualityMany',
         { n, q },
       ),
     );
@@ -319,11 +322,11 @@ export class NpcShopComponent {
       this.translate.transform(
         remove
           ? n === 1
-            ? 'Desmarcado {n} objeto.'
-            : 'Desmarcados {n} objetos.'
+            ? 'npc.shop.deselectedItemOne'
+            : 'npc.shop.deselectedItemMany'
           : n === 1
-            ? 'Marcado {n} objeto.'
-            : 'Marcados {n} objetos.',
+            ? 'npc.shop.selectedItemOne'
+            : 'npc.shop.selectedItemMany',
         { n },
       ),
     );
@@ -342,7 +345,7 @@ export class NpcShopComponent {
     else next.delete(id);
     this.selectedCards.set(next);
     this.message.set(
-      `${this.i18n.itemName(name)} · ${this.translate.transform('{n} Puntos Kafra cada una', { n: this.formatNum(shopCardPrice(id)) })} · ${this.translate.transform('vendes {k} de {have}', { k: count, have: owned })}`,
+      `${this.i18n.itemName(name)} · ${this.translate.transform('npc.shop.unitPrice', { n: this.formatNum(shopCardPrice(id)) })} · ${this.translate.transform('npc.shop.sellCount', { k: count, have: owned })}`,
     );
   }
 
@@ -352,7 +355,7 @@ export class NpcShopComponent {
       const next = sellSelection(stash, id, roster, this.selection(), quote);
       if (next.status === 'changed') {
         this.confirmation.set(next.quote.count ? next.quote : null);
-        this.message.set(this.translate.transform('El inventario ha cambiado.'));
+        this.message.set(this.translate.transform('npc.shop.inventoryChanged'));
         return;
       }
       if (next.status === 'invalid') {
@@ -367,8 +370,8 @@ export class NpcShopComponent {
       this.message.set(
         this.translate.transform(
           quote.count === 1
-            ? 'Has vendido {n} objeto: {gain}.'
-            : 'Has vendido {n} objetos: {gain}.',
+            ? 'npc.shop.soldOne'
+            : 'npc.shop.soldMany',
           { n: quote.count, gain: this.points(quote.total) },
         ),
       );
@@ -387,12 +390,12 @@ export class NpcShopComponent {
       const price = this.points(getRefineOrePrice(id) * quantity);
       this.message.set(
         ore
-          ? this.translate.transform('Has comprado {n} {what} por {price}.', {
+          ? this.translate.transform('npc.shop.purchaseSuccess', {
               n: quantity,
               what: this.i18n.itemName(ore.label),
               price,
             })
-          : this.translate.transform('Comprado'),
+          : this.translate.transform('npc.trade.bought'),
       );
     } catch {
       this.message.set(this.translate.transform(saveError));

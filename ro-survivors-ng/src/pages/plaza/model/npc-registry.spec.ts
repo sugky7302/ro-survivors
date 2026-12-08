@@ -7,16 +7,16 @@ describe('npc-registry', () => {
     expect(PLAZA_NPCS).toHaveLength(12);
     expect(plazaNpc('armory')).toMatchObject({
       spriteId: 'npc_weapons',
-      name: 'Armero',
-      actionLabel: 'Hablar con el armero',
+      nameKey: 'npc.names.armory',
+      actionKey: 'npc.interact.armory',
       roX: 362,
       roZ: 720,
       direction: 3,
     });
     expect(plazaNpc('kafra')).toMatchObject({
       spriteId: 'npc_kafra',
-      name: 'Kafra de presets',
-      actionLabel: 'Hablar con la Kafra',
+      nameKey: 'npc.names.kafra',
+      actionKey: 'npc.interact.kafra',
       roX: -362,
       roZ: 720,
       direction: 5,
@@ -26,8 +26,8 @@ describe('npc-registry', () => {
   it('接近原作圖書館員位置時提供百科的 NPC 互動入口', () => {
     expect(plazaNpc('librarian')).toMatchObject({
       spriteId: 'npc_librarian',
-      name: 'Bibliotecario',
-      actionLabel: 'Hablar con el bibliotecario',
+      nameKey: 'npc.names.librarian',
+      actionKey: 'npc.interact.librarian',
       roX: -211,
       roZ: 910,
       direction: 0,

@@ -1,1 +1,221 @@
-{}
+{
+  "armory": {
+    "noCompatibleWeapon": "I don't have any weapon {who} can use.",
+    "purchaseSuccess": "You bought {what} for {price}. It's in {who}'s inventory.",
+    "replacementOffer": "Sold the weapon you started with? I'll make {who} another one just like it for {price}.",
+    "startingWeapon": "Starting weapon"
+  },
+  "blacksmith": {
+    "atMaximum": "Already at the maximum (+{n}).",
+    "chooseGear": "Choose the item you want to refine.",
+    "confirmRisk": "{p}% success. If it fails, {what} breaks and is lost with its cards. Are you sure?",
+    "empty": "You have nothing that can be refined.",
+    "equipped": "Equipped",
+    "ore": {
+      "1010": "強化武器金屬-級數一",
+      "1011": "強化武器金屬-級數二",
+      "7619": "濃縮鋁",
+      "7620": "濃縮神之金屬",
+      "984": "神之金屬",
+      "985": "鋁"
+    },
+    "refine": "Refine",
+    "refineFailure": "The refine failed: {what} broke.",
+    "refineSuccess": "+{n}: refine successful!",
+    "refineTo": "Refine to +{n}",
+    "refinedPreview": "Refined to +{n}",
+    "riskGemLoss": "Its gems are lost too.",
+    "riskHint": "{p}% success. If it fails, the item breaks and is lost along with its cards.",
+    "safeHint": "Safe up to +{n}: it cannot fail.",
+    "safeLimit": "Safe up to +{n}"
+  },
+  "currency": {
+    "kafra": "Kafra Points",
+    "kafraAmount": "{n} Kafra Points"
+  },
+  "interact": {
+    "armory": "Talk to the weapon dealer",
+    "captain": "Talk to the captain",
+    "chronicle": "Talk to the chronicler",
+    "festival": "Talk to the host",
+    "jeweler": "Talk to the jeweler",
+    "kafra": "Talk to the Kafra",
+    "librarian": "Talk to the librarian",
+    "petkeeper": "Talk to the pet keeper",
+    "smith": "Talk to the blacksmith",
+    "stylist": "Talk to the stylist",
+    "tower": "Talk to the guardian",
+    "vendor": "Talk to the merchant"
+  },
+  "inventory": {
+    "filter": {
+      "all": "All",
+      "armors": "Armor",
+      "weapons": "Weapons"
+    },
+    "ownedAmount": "you have {n}",
+    "quality": {
+      "0": "Common",
+      "1": "Uncommon",
+      "2": "Rare",
+      "3": "Epic",
+      "4": "Legendary",
+      "5": "Relic",
+      "unknown": "Normal"
+    },
+    "slot": {
+      "accessory": "Accessory",
+      "armor": "Armor",
+      "garment": "Garment",
+      "head": "Headgear",
+      "shield": "Shield",
+      "shoes": "Footgear",
+      "weapon": "Weapon"
+    }
+  },
+  "jeweler": {
+    "break": "Break",
+    "color": {
+      "aquamarine": "Aquamarine",
+      "citrine": "Citrine",
+      "emerald": "Emerald",
+      "ruby": "Ruby",
+      "topaz": "Topaz"
+    },
+    "craft": "Craft",
+    "gemDust": "Gem dust",
+    "highRarityWarning": "There are epic or legendary gems among the marked ones.",
+    "job": {
+      "acolyte": "acolyte",
+      "archer": "archer",
+      "mage": "mage",
+      "merchant": "merchant",
+      "swordsman": "swordsman",
+      "thief": "thief"
+    },
+    "noGear": "You have no tier 3 pieces. Only gear from tier 3 stages has a gem socket.",
+    "noJewels": "You have no gems. Green ones drop from the bosses of tier 3 stages.",
+    "replacementWarning": "The gem it has now ({what}) will break and give you nothing.",
+    "socket": "Socket",
+    "unequip": "Unequip"
+  },
+  "kafra": {
+    "clear": "Clear",
+    "empty": "Empty",
+    "job": "Job",
+    "load": "Load",
+    "pets": "Pets",
+    "rename": "Change name",
+    "save": "Save",
+    "slotName": "Preset {n}",
+    "warning": {
+      "cannotEquip": "You can't equip {item}.",
+      "dyeUnavailable": "That dye can't be worn anymore: your current one stays.",
+      "invalidStats": "The stats don't fit: your current ones stay.",
+      "missingCard": "You're missing {card}.",
+      "missingItem": "You no longer have {item}.",
+      "missingPet": "You no longer have {pet}.",
+      "otherJob": "The talents are from another job: your current ones stay.",
+      "otherSpec": "The talents are from another specialization: your current ones stay (change it in the panel).",
+      "unspentTalents": "{n} talent points couldn't be placed.",
+      "wornByOther": "{char} is wearing {item}."
+    }
+  },
+  "names": {
+    "armory": "Weapon Dealer",
+    "captain": "Expedition Captain",
+    "chronicle": "Chronicler of Deeds",
+    "festival": "Festival Host",
+    "jeweler": "Jeweler",
+    "kafra": "Preset Kafra",
+    "librarian": "Librarian",
+    "petkeeper": "Pet Keeper",
+    "smith": "Hollgrehenn the Blacksmith",
+    "stylist": "Stylist",
+    "tower": "Tower Guardian",
+    "vendor": "Ore Merchant"
+  },
+  "shop": {
+    "category": {
+      "acc": "Accessories",
+      "all": "All",
+      "armor": "Armor",
+      "cards": "Cards",
+      "garment": "Garment",
+      "head": "Head",
+      "shield": "Shield",
+      "shoes": "Footgear",
+      "weapon": "Weapons"
+    },
+    "clearSelection": "Clear selection",
+    "confirmSellMany": "Will you sell me {n} items for {price}?",
+    "confirmSellOne": "Will you sell me {n} item for {price}?",
+    "deselectedItemMany": "Unselected {n} items.",
+    "deselectedItemOne": "Unselected {n} item.",
+    "deselectedQualityMany": "Deselected {n} {q} items.",
+    "deselectedQualityOne": "Deselected {n} {q} item.",
+    "emptyCategory": "You have nothing of this kind to sell.",
+    "equipment": "Equipment",
+    "inventoryChanged": "The inventory has changed.",
+    "ore": {
+      "1010": "Refines any item from +1 to +4",
+      "1011": "Refines any item from +5 to +7",
+      "984": "Refines weapons from +8 to +10",
+      "985": "Refines armor, shields, garments, footgear and headgear from +8 to +10"
+    },
+    "oreHint": "Ores to refine your equipment. To refine, talk to Hollgrehenn the blacksmith in the square.",
+    "protected": "Protected. Remove the protection in the inventory to sell it.",
+    "purchaseSuccess": "You bought {n} {what} for {price}.",
+    "selectAll": "Select all",
+    "selectByQuality": "Select by quality:",
+    "selectedItemMany": "Selected {n} items.",
+    "selectedItemOne": "Selected {n} item.",
+    "selectedMany": "{n} selected",
+    "selectedOne": "{n} selected",
+    "selectedQualityMany": "Selected {n} {q} items.",
+    "selectedQualityOne": "Selected {n} {q} item.",
+    "sell": "Sell",
+    "sellCount": "selling {k} of {have}",
+    "sellHighRarityMany": "This includes {n} epic or legendary items.",
+    "sellHighRarityOne": "This includes {n} epic or legendary item.",
+    "sellHint": "Click what you want to sell to mark it. On cards, each click marks one more copy. Anything a character is wearing or that is protected can't be sold.",
+    "sellWithJewelsMany": "{n} pieces have gems: they are lost when sold.",
+    "sellWithJewelsOne": "{n} piece has gems: they are lost when sold.",
+    "soldMany": "You sold {n} items: {gain}.",
+    "soldOne": "You sold {n} item: {gain}.",
+    "unitPrice": "{n} Kafra Points each",
+    "wornBy": "worn by {who}. Unequip it to be able to sell it."
+  },
+  "stylist": {
+    "appearanceHint": "Change your hairstyle, hair color and clothes color whenever you like, free of charge. The clothes color stays when you change job.",
+    "apply": "Apply",
+    "clothesColor": "Clothes color",
+    "color": "Color {n}",
+    "dye": {
+      "11": "Orange",
+      "14": "Aqua green",
+      "18": "Ash blue",
+      "21": "Crimson",
+      "23": "Black Guard",
+      "31": "Shadow",
+      "32": "Blood Savage",
+      "33": "Bronze Sentry"
+    },
+    "festivalUnlock": "Unlocked by defeating Evil Snake Lord in the Lantern Festival.",
+    "hairColor": "Hair color",
+    "hairstyle": "Hairstyle",
+    "lockedPreview": "You can see it in the preview, but you cannot apply it yet.",
+    "original": "Original",
+    "previewFailed": "No se pudo cargar la vista previa.",
+    "rotate": "Rotate",
+    "saved": "All done! Looks great on you.",
+    "selectCharacter": "Selecciona un personaje",
+    "specialDye": "Special dye: unlocked later on",
+    "towerUnlock": "Unlocked by clearing floor {n} of the Endless Tower",
+    "undo": "Undo"
+  },
+  "trade": {
+    "bought": "Bought",
+    "buy": "Buy"
+  }
+}

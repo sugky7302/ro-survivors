@@ -9,14 +9,15 @@ import {
 } from '@entities/item';
 import { getMonster } from '@entities/monster';
 
+/** 商店的礦石列表與說明翻譯 key。 */
 export const SHOP_ORES = [
-  { id: 1010, label: 'Phracon', hint: 'Refina cualquier pieza de +1 a +4' },
-  { id: 1011, label: 'Emveretarcon', hint: 'Refina cualquier pieza de +5 a +7' },
-  { id: 984, label: 'Oridecon', hint: 'Refina armas de +8 a +10' },
+  { id: 1010, label: 'Phracon', hintKey: 'npc.shop.ore.1010' },
+  { id: 1011, label: 'Emveretarcon', hintKey: 'npc.shop.ore.1011' },
+  { id: 984, label: 'Oridecon', hintKey: 'npc.shop.ore.984' },
   {
     id: 985,
     label: 'Elunium',
-    hint: 'Refina armaduras, escudos, capas, calzado y cascos de +8 a +10',
+    hintKey: 'npc.shop.ore.985',
   },
 ] as const;
 export type ShopOreId = (typeof SHOP_ORES)[number]['id'];

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, type CharacterV1 } from '@entities/character';
 import { PET_CATALOG, PET_STORAGE_KEY, petSignature } from '@entities/pet';
@@ -8,17 +8,9 @@ import { AssetManifestService, type AssetManifest } from '@shared/lib/assets';
 import { supportedLocales, TranslateService } from '@shared/lib/i18n';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { PetKeeperComponent } from './petkeeper.component';
-import englishPet from '../../../../public/locales/en-us/pet.json';
-import japanesePet from '../../../../public/locales/ja-jp/pet.json';
-import portuguesePet from '../../../../public/locales/pt-br/pet.json';
-import spanishPet from '../../../../public/locales/es-es/pet.json';
-import chinesePet from '../../../../public/locales/zh-tw/pet.json';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 
-const petFiles = new Map<string, unknown>([
-  ['locales/en-us/pet.json', englishPet], ['locales/es-es/pet.json', spanishPet],
-  ['locales/ja-jp/pet.json', japanesePet], ['locales/pt-br/pet.json', portuguesePet],
-  ['locales/zh-tw/pet.json', chinesePet],
-]);
+useLocaleFixtures();
 
 const hero: CharacterV1 = {
   id: 'pk-hero',
@@ -44,7 +36,6 @@ const fakeManifest = {
 
 /** 開啟使用繁體中文與獨立存檔的寵物管理員。 */
 async function showPetKeeper(storage: ReturnType<typeof createBrowserStorage>) {
-  vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve(Response.json(petFiles.get(url) ?? {}))));
   TestBed.configureTestingModule({
     providers: [
       { provide: LOCAL_STORAGE_PORT, useValue: storage },
@@ -60,7 +51,7 @@ async function showPetKeeper(storage: ReturnType<typeof createBrowserStorage>) {
     ],
   });
   const i18n = TestBed.inject(TranslateService);
-  await i18n.preloadDomains(['pet']);
+  await i18n.preloadDomains(['pet', 'npc']);
   const fixture = TestBed.createComponent(PetKeeperComponent);
   fixture.detectChanges();
   return fixture;
@@ -69,7 +60,6 @@ async function showPetKeeper(storage: ReturnType<typeof createBrowserStorage>) {
 
 afterEach(() => {
   sessionStorage.clear();
-  vi.unstubAllGlobals();
 });
 
 describe('PetKeeperComponent', () => {
