@@ -126,9 +126,7 @@ export class WikiSkillsComponent {
       const castLabel = this.formatCastLabel(skill, baseDex);
       const subtitle = castLabel ? (typeLabel ? `${typeLabel} · ${castLabel}` : castLabel) : typeLabel;
       const tags = skill.tags.map((tag) => this.i18n.translate(SKILL_TAG_LABEL_KEYS[tag]));
-      const source = SKILL_WIKI_DESC_KEYS[skill.id];
-      const descKey = source?.startsWith('skill.') ? source
-        : source || skill.desc ? `wiki.skill.${localeKeySegment(skill.id)}.description` : '';
+      const descKey = SKILL_WIKI_DESC_KEYS[skill.id] ?? skill.desc ?? '';
       const targetHtml = this.formatTargetHtml(skill.id);
       return [{ id: skill.id, name: `skill.${localeKeySegment(skill.id)}.name`, icon: skill.icon, subtitle, tags, descKey, targetHtml }];
     });

@@ -3,7 +3,7 @@ import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, Elemen
 import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets';
 import { translateBattleLabel, TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 import { placeRoTooltip } from '@shared/ui';
-import { SKILL_TAG_LABEL_KEYS, SKILL_TYPE_WIKI_META } from '../model/data/skill-wiki-meta.data';
+import { SKILL_TAG_LABEL_KEYS, SKILL_TYPE_WIKI_META } from '../model/skill-wiki-meta';
 import { getSkill, getSkillTags } from '../model/skill-rules';
 import { baseSkillTooltipRows, skillTooltipDescription, type SkillTooltipData } from '../model/skill-tooltip';
 
@@ -105,7 +105,9 @@ export class SkillTooltipComponent {
 
   protected readonly name = computed(() => this.label(this.data().nameKey ?? this.skill()?.name ?? this.data().id));
   protected readonly originalName = computed(() => {
-    const name = this.skill()?.name;
+    const key = this.skill()?.originalNameKey;
+    if (!key) return '';
+    const name = this.i18n.t(key);
     return name === this.name() ? '' : name;
   });
   protected readonly icon = computed(() => {
@@ -118,7 +120,8 @@ export class SkillTooltipComponent {
     this.data().id, this.i18n.locale(), (key, args) => this.label(key, args), this.data().level,
   ));
 
-  protected readonly description = computed(() => this.data().descriptionKey || skillTooltipDescription(this.data().id));
+  protected readonly description = computed(() => this.data().descriptionKey
+    || skillTooltipDescription(this.data().id, this.placement() === 'above' ? 'battle' : 'general'));
   protected readonly tags = computed(() => {
     const tags = (this.data().tags ?? getSkillTags(this.data().id)).map((tag) => SKILL_TAG_LABEL_KEYS[tag]);
     return this.data().id.startsWith('atk_') ? [...tags, 'skill.tooltip.basicAttack'] : tags;

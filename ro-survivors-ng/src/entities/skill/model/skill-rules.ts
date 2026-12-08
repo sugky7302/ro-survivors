@@ -1,10 +1,15 @@
 import type { JobId } from '@entities/job/@x/skill';
 import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
-import { SKILL_LEVEL_TABLE } from './data/skill-levels.data';
+import skillLevelData from '../data/skill-levels.data.json';
 import skillPoolData from '../data/skill-pools.data.json';
 import type { JobSkillPool } from './skill-pools.schema';
-import { SKILLS } from './data/skills.data';
-import { SkillTag, type SkillDef, type SkillEffect, type SkillKind } from './skill';
+import skillCatalog from '../data/skills.data.json';
+import { SkillTag, type SkillKind } from './skill';
+import type { SkillDef, SkillEffect } from './skills.schema';
+import type { SkillLevelTable } from './skill-levels.schema';
+
+const SKILLS = skillCatalog.skills as readonly SkillDef[];
+const SKILL_LEVEL_TABLE: SkillLevelTable = skillLevelData.levels;
 
 // 建置會驗證技能池 JSON。在此保留精確的 JobId 型別，執行期直接讀取資料。
 const jobSkillPools = skillPoolData.pools as readonly JobSkillPool[];

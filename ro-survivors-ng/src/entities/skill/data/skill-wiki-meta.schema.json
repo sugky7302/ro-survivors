@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./skill-wiki-meta.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "types": {
+      "readOnly": true,
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "single",
+              "aoe",
+              "projectile",
+              "zone",
+              "multi",
+              "buff",
+              "control",
+              "orbit"
+            ]
+          },
+          "labelKey": {
+            "type": "string",
+            "pattern": "^skill(?:\\.[a-zA-Z0-9]+)+$"
+          },
+          "aspects": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dmg",
+                "cd",
+                "area",
+                "reach",
+                "count",
+                "targets",
+                "pierce",
+                "speed",
+                "duration",
+                "effect"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "labelKey",
+          "aspects"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tagLabelKeys": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "single",
+          "area",
+          "melee",
+          "ranged_strike",
+          "physical",
+          "magic",
+          "neutral",
+          "fire",
+          "water",
+          "wind",
+          "earth",
+          "holy",
+          "ghost",
+          "projectile",
+          "ground",
+          "aura",
+          "persistent",
+          "multi",
+          "burst",
+          "buff",
+          "pierce",
+          "return",
+          "orbit",
+          "summon",
+          "healing"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^skill(?:\\.[a-zA-Z0-9]+)+$"
+      },
+      "required": [
+        "single",
+        "area",
+        "melee",
+        "ranged_strike",
+        "physical",
+        "magic",
+        "neutral",
+        "fire",
+        "water",
+        "wind",
+        "earth",
+        "holy",
+        "ghost",
+        "projectile",
+        "ground",
+        "aura",
+        "persistent",
+        "multi",
+        "burst",
+        "buff",
+        "pierce",
+        "return",
+        "orbit",
+        "summon",
+        "healing"
+      ]
+    },
+    "descriptions": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^skill(?:\\.[a-zA-Z0-9]+)+$"
+      }
+    },
+    "basicDescriptions": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^skill(?:\\.[a-zA-Z0-9]+)+$"
+      }
+    },
+    "basicBattleDescriptions": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^skill(?:\\.[a-zA-Z0-9]+)+$"
+      }
+    },
+    "targets": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "area"
+          },
+          {
+            "type": "string",
+            "const": "pierce"
+          },
+          {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "grows": {
+                "type": "boolean"
+              },
+              "cardMax": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "n",
+              "grows",
+              "cardMax"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "types",
+    "tagLabelKeys",
+    "descriptions",
+    "basicDescriptions",
+    "basicBattleDescriptions",
+    "targets"
+  ],
+  "additionalProperties": false
+}

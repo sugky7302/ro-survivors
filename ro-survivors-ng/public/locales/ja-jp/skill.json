@@ -361,397 +361,499 @@
   },
   "abracadabra": {
     "name": "アブラカダブラ",
-    "tooltipDescription": "ランダムな魔法：隕石の雨、氷の炸裂、群れへの雷、回復、敵を引き寄せてスタンさせる重力、または幸運の一撃（6秒間ダメージ+30%）。"
+    "tooltipDescription": "ランダムな魔法：隕石の雨、氷の炸裂、群れへの雷、回復、敵を引き寄せてスタンさせる重力、または幸運の一撃（6秒間ダメージ+30%）。",
+    "originalName": "Abracadabra"
   },
   "acidTerror": {
     "name": "アシッドテラー",
-    "tooltipDescription": "最も近い敵へ酸の瓶を投げる：大ダメージを与え、アーマーを腐食させる（5秒間受けるダメージ+15%）。"
+    "tooltipDescription": "最も近い敵へ酸の瓶を投げる：大ダメージを与え、アーマーを腐食させる（5秒間受けるダメージ+15%）。",
+    "originalName": "Acid Terror"
   },
   "angelus": {
-    "name": "エンジェラス"
+    "name": "エンジェラス",
+    "originalName": "Angelus"
   },
   "aquaBenedicta": {
     "name": "アクアベネディクタ",
-    "tooltipDescription": "最も近い敵集団に聖水を撒きます。水たまりは6秒間持続し、上にいる敵に毎秒ダメージを与え、自分が中にいる間は回復します。"
+    "tooltipDescription": "最も近い敵集団に聖水を撒きます。水たまりは6秒間持続し、上にいる敵に毎秒ダメージを与え、自分が中にいる間は回復します。",
+    "originalName": "Aqua Benedicta"
   },
   "arcaneShot": {
     "name": "アルカナショット",
-    "tooltipDescription": "射程内で最も大きな集団の中心に秘術の矢を放ちます。着弾するとパルスが発生し、周囲のモンスター（ボス以外）を一気に引き寄せます。"
+    "tooltipDescription": "射程内で最も大きな集団の中心に秘術の矢を放ちます。着弾するとパルスが発生し、周囲のモンスター（ボス以外）を一気に引き寄せます。",
+    "originalName": "Arcane Shot"
   },
   "arrowRain": {
     "name": "アローレイン",
-    "tooltipDescription": "空へ矢を斉射し、少し後にマークした集団へ降り注ぎます。"
+    "tooltipDescription": "空へ矢を斉射し、少し後にマークした集団へ降り注ぎます。",
+    "originalName": "Arrow Rain"
   },
   "arrowRepel": {
     "name": "アローリペル",
-    "tooltipDescription": "すべての敵を貫き、遠くへ吹き飛ばす巨大な矢。複数放った場合、各敵に満額のダメージを与えるのは最初に当たった1本だけで、残りは50%。"
+    "tooltipDescription": "すべての敵を貫き、遠くへ吹き飛ばす巨大な矢。複数放った場合、各敵に満額のダメージを与えるのは最初に当たった1本だけで、残りは50%。",
+    "originalName": "Arrow Repel"
   },
   "arrowShower": {
     "name": "アローシャワー",
-    "tooltipDescription": "集団に向けて扇状に矢を放ち、前方の敵すべてに命中させてノックバックします。2回斉射します。レベルとカードで最大5回まで。1回ごとに前回より10%ダメージが下がります。範囲による射程の伸びは徐々に小さくなります。"
+    "tooltipDescription": "集団に向けて扇状に矢を放ち、前方の敵すべてに命中させてノックバックします。2回斉射します。レベルとカードで最大5回まで。1回ごとに前回より10%ダメージが下がります。範囲による射程の伸びは徐々に小さくなります。",
+    "originalName": "Arrow Shower"
   },
   "arrowVulcan": {
     "name": "アローバルカン",
-    "tooltipDescription": "最も近い敵へ超高速の矢を5連射。"
+    "tooltipDescription": "最も近い敵へ超高速の矢を5連射。",
+    "originalName": "Arrow Vulcan"
   },
   "asuraStrike": {
     "name": "阿修羅覇凰拳",
-    "tooltipDescription": "全身の気を一撃の拳に込め、射程内で最も強い敵に叩き込む。"
+    "tooltipDescription": "全身の気を一撃の拳に込め、射程内で最も強い敵に叩き込む。",
+    "originalName": "Asura Strike"
   },
   "autoBerserk": {
-    "name": "オートバーサーク"
+    "name": "オートバーサーク",
+    "originalName": "Auto Berserk"
   },
   "autoCounter": {
     "name": "カウンターアタック",
-    "tooltipDescription": "敵から攻撃されると強烈な反撃を返す（周囲の敵には弱めの反撃）。"
+    "tooltipDescription": "敵から攻撃されると強烈な反撃を返す（周囲の敵には弱めの反撃）。",
+    "originalName": "Counter Attack"
   },
   "autoGuard": {
     "name": "オートガード",
-    "tooltipDescription": "12秒間、受ける攻撃の25%を盾が防ぐ（ダメージなし）。盾が必要。"
+    "tooltipDescription": "12秒間、受ける攻撃の25%を盾が防ぐ（ダメージなし）。盾が必要。",
+    "originalName": "Auto Guard"
   },
   "axeBoomerang": {
     "name": "アックスブーメラン",
-    "tooltipDescription": "回転する斧を投げる：すべての敵を貫通して戻ってくる。"
+    "tooltipDescription": "回転する斧を投げる：すべての敵を貫通して戻ってくる。",
+    "originalName": "Axe Boomerang"
   },
   "axeTornado": {
     "name": "アックストルネード",
-    "tooltipDescription": "武器を構えて3回転：1回転ごとに周囲の敵にダメージを与えて押しのける。"
+    "tooltipDescription": "武器を構えて3回転：1回転ごとに周囲の敵にダメージを与えて押しのける。",
+    "originalName": "Axe Tornado"
   },
   "backStab": {
     "name": "バックスタブ",
-    "tooltipDescription": "最も近い敵の背後に現れ、強烈な一刺しを見舞う。"
+    "tooltipDescription": "最も近い敵の背後に現れ、強烈な一刺しを見舞う。",
+    "originalName": "Back Stab"
   },
   "bash": {
     "name": "バッシュ",
-    "tooltipDescription": "最も近い敵に強力な一撃。ダメージ強化カードでスタン確率が付く。"
+    "tooltipDescription": "最も近い敵に強力な一撃。ダメージ強化カードでスタン確率が付く。",
+    "originalName": "Bash"
   },
   "beastStrafing": {
     "name": "ビーストストレイフィング",
-    "tooltipDescription": "射程内で最も強い敵へ重い矢を2本：ボス・エリートへのダメージ+50%。"
+    "tooltipDescription": "射程内で最も強い敵へ重い矢を2本：ボス・エリートへのダメージ+50%。",
+    "originalName": "Beast Strafing"
   },
   "benedictio": {
     "name": "聖体降福",
-    "tooltipDescription": "周囲の地面を祝福：近くの敵にダメージ（不死・闇属性に有効）を与え、5秒間受けるダメージ+15%。"
+    "tooltipDescription": "周囲の地面を祝福：近くの敵にダメージ（不死・闇属性に有効）を与え、5秒間受けるダメージ+15%。",
+    "originalName": "Benedictio"
   },
   "blessing": {
     "name": "ブレッシング",
-    "tooltipDescription": "12秒間自分を祝福：与ダメージ増加、詠唱速度上昇。"
+    "tooltipDescription": "12秒間自分を祝福：与ダメージ増加、詠唱速度上昇。",
+    "originalName": "Blessing"
   },
   "blitzBeat": {
     "name": "ブリッツビート",
-    "tooltipDescription": "鷹がランダムな敵に3回急降下し、周囲の敵にもダメージを与える。"
+    "tooltipDescription": "鷹がランダムな敵に3回急降下し、周囲の敵にもダメージを与える。",
+    "originalName": "Blitz Beat"
   },
   "bowlingBash": {
     "name": "ボウリングバッシュ",
-    "tooltipDescription": "最も近い敵に両手剣で2回攻撃し、吹き飛ばします：その後ろにいる敵は攻撃の60%を受けて弾き飛ばされます。"
+    "tooltipDescription": "最も近い敵に両手剣で2回攻撃し、吹き飛ばします：その後ろにいる敵は攻撃の60%を受けて弾き飛ばされます。",
+    "originalName": "Bowling Bash"
   },
   "brandishSpear": {
     "name": "ブランディッシュスピア",
-    "tooltipDescription": "ペコの上から正面を武器で薙ぎ払う：扇状範囲の敵にダメージを与えて押しのける。"
+    "tooltipDescription": "ペコの上から正面を武器で薙ぎ払う：扇状範囲の敵にダメージを与えて押しのける。",
+    "originalName": "Brandish Spear"
   },
   "callHomunculus": {
     "name": "コールホムンクルス",
-    "tooltipDescription": "ホムンクルスを18秒間呼び出す：ついてきて、毎秒1回最も近い敵に飛びかかる。"
+    "tooltipDescription": "ホムンクルスを18秒間呼び出す：ついてきて、毎秒1回最も近い敵に飛びかかる。",
+    "originalName": "Call Homunculus"
   },
   "callSpirits": {
     "name": "気功",
-    "tooltipDescription": "気弾を召喚し、8秒間周囲を旋回させて触れた敵に命中させる。"
+    "tooltipDescription": "気弾を召喚し、8秒間周囲を旋回させて触れた敵に命中させる。",
+    "originalName": "Call Spirits"
   },
   "caltrops": {
     "name": "マキビシ",
-    "tooltipDescription": "自分と敵の間にマキビシを円形にまく。踏んだ敵はダメージを受けて鈍足になる。"
+    "tooltipDescription": "自分と敵の間にマキビシを円形にまく。踏んだ敵はダメージを受けて鈍足になる。",
+    "originalName": "Caltrops"
   },
   "cartRevolution": {
     "name": "カートレボリューション",
-    "tooltipDescription": "カートを敵に叩きつけ、周囲の敵全員に命中させて吹き飛ばします。"
+    "tooltipDescription": "カートを敵に叩きつけ、周囲の敵全員に命中させて吹き飛ばします。",
+    "originalName": "Cart Revolution"
   },
   "cartRush": {
     "name": "カートラッシュ",
-    "tooltipDescription": "進行方向へカートで突進し、その間はダメージを受けません。巻き込んだ敵を轢いて左右に押しのけ、道を切り開きます。止まると3m以内の敵を1秒間スタンさせます。"
+    "tooltipDescription": "進行方向へカートで突進し、その間はダメージを受けません。巻き込んだ敵を轢いて左右に押しのけ、道を切り開きます。止まると3m以内の敵を1秒間スタンさせます。",
+    "originalName": "Cart Rush"
   },
   "chainAction": {
-    "name": "チェーンアクション"
+    "name": "チェーンアクション",
+    "originalName": "Chain Action"
   },
   "chainCombo": {
     "name": "連打掌",
-    "tooltipDescription": "最も近い敵へ怒涛の4連撃。"
+    "tooltipDescription": "最も近い敵へ怒涛の4連撃。",
+    "originalName": "Chain Combo"
   },
   "chargeAttack": {
     "name": "チャージアタック",
-    "tooltipDescription": "ペコが6m以内で最も強い敵に突撃：遠いほど強く命中（最大2倍）し、スタンさせる。"
+    "tooltipDescription": "ペコが6m以内で最も強い敵に突撃：遠いほど強く命中（最大2倍）し、スタンさせる。",
+    "originalName": "Charge Attack"
   },
   "chemicalProtection": {
     "name": "ケミカルプロテクション",
-    "tooltipDescription": "15秒間、受けるダメージ-12%、アーマー+1。"
+    "tooltipDescription": "15秒間、受けるダメージ-12%、アーマー+1。",
+    "originalName": "Chemical Protection"
   },
   "cicada": {
-    "name": "空蝉"
+    "name": "空蝉",
+    "originalName": "Cicada Skin Shed"
   },
   "claymoreTrap": {
     "name": "クレイモアートラップ",
-    "tooltipDescription": "敵の近くに罠を2個設置：最初に踏まれた罠が炸裂し、周囲すべてにダメージ。持続12秒。"
+    "tooltipDescription": "敵の近くに罠を2個設置：最初に踏まれた罠が炸裂し、周囲すべてにダメージ。持続12秒。",
+    "originalName": "Claymore Trap"
   },
   "cloaking": {
     "name": "クローキング",
-    "tooltipDescription": "4秒間透明になる：敵から攻撃されず、移動速度+20%、ダメージ+20%。"
+    "tooltipDescription": "4秒間透明になる：敵から攻撃されず、移動速度+20%、ダメージ+20%。",
+    "originalName": "Cloaking"
   },
   "coldbolt": {
     "name": "コールドボルト",
-    "tooltipDescription": "空から氷の矢が降り注ぎ、鈍足にします（凍結を習得することもできます）。Lvごとにボルトが1本増えます。"
+    "tooltipDescription": "空から氷の矢が降り注ぎ、鈍足にします（凍結を習得することもできます）。Lvごとにボルトが1本増えます。",
+    "originalName": "Cold Bolt"
   },
   "comboFinish": {
     "name": "猛龍拳",
-    "tooltipDescription": "最も近い敵へ壊滅的なとどめの一撃：炸裂して周囲すべてにダメージ。"
+    "tooltipDescription": "最も近い敵へ壊滅的なとどめの一撃：炸裂して周囲すべてにダメージ。",
+    "originalName": "Combo Finish"
   },
   "concentration": {
     "name": "集中力向上",
-    "tooltipDescription": "10秒間：AGIとDEX+12%。"
+    "tooltipDescription": "10秒間：AGIとDEX+12%。",
+    "originalName": "Improve Concentration"
   },
   "counterKick": {
     "name": "カウンター蹴り",
-    "tooltipDescription": "攻撃を受けると（3.6秒ごとに）範囲ダメージで反撃します。"
+    "tooltipDescription": "攻撃を受けると（3.6秒ごとに）範囲ダメージで反撃します。",
+    "originalName": "Counter Kick"
   },
   "crazyUproar": {
     "name": "大声歌唱",
-    "tooltipDescription": "雄叫び：次の3回のスキルがさらに1体の敵に届きます。"
+    "tooltipDescription": "雄叫び：次の3回のスキルがさらに1体の敵に届きます。",
+    "originalName": "Crazy Uproar"
   },
   "daggerThrowing": {
-    "name": "手裏剣修練"
+    "name": "手裏剣修練",
+    "originalName": "Dagger Throwing Practice"
   },
   "decreaseAgi": {
     "name": "速度減少",
-    "tooltipDescription": "周囲の敵を鈍足にし、少量の聖属性ダメージを与える波動。ホーリーライトとルアフは鈍足状態の敵へのダメージ+30%。"
+    "tooltipDescription": "周囲の敵を鈍足にし、少量の聖属性ダメージを与える波動。ホーリーライトとルアフは鈍足状態の敵へのダメージ+30%。",
+    "originalName": "Decrease AGI"
   },
   "deluge": {
     "name": "デリュージ",
-    "tooltipDescription": "足元を8秒間水浸しにする：中にいる間、毎秒HPの2%回復。踏んだ敵はずぶ濡れになる（鈍足になり、少しダメージを受ける）。"
+    "tooltipDescription": "足元を8秒間水浸しにする：中にいる間、毎秒HPの2%回復。踏んだ敵はずぶ濡れになる（鈍足になり、少しダメージを受ける）。",
+    "originalName": "Deluge"
   },
   "demonBane": {
-    "name": "デーモンベイン"
+    "name": "デーモンベイン",
+    "originalName": "Demon Bane"
   },
   "demonstration": {
     "name": "デモンストレーション",
-    "tooltipDescription": "集団に火炎瓶を投げる：地面が6秒間燃え、踏んだ敵を焼く。"
+    "tooltipDescription": "集団に火炎瓶を投げる：地面が6秒間燃え、踏んだ敵を焼く。",
+    "originalName": "Demonstration"
   },
   "demoralizingShout": {
     "name": "デモラライズシャウト",
-    "tooltipDescription": "叫びで近くの敵の士気を下げます。6秒間、与えるダメージが20%減ります。少しダメージも与えます。"
+    "tooltipDescription": "叫びで近くの敵の士気を下げます。6秒間、与えるダメージが20%減ります。少しダメージも与えます。",
+    "originalName": "Demoralizing Shout"
   },
   "desperado": {
     "name": "デスペラード",
-    "tooltipDescription": "周囲のあらゆる方向に撃ちまくります。"
+    "tooltipDescription": "周囲のあらゆる方向に撃ちまくります。",
+    "originalName": "Desperado"
   },
   "detecting": {
     "name": "ディテクティング",
-    "tooltipDescription": "鷹が視界内で最も強い敵3体をマーク：6秒間受けるダメージ+20%。"
+    "tooltipDescription": "鷹が視界内で最も強い敵3体をマーク：6秒間受けるダメージ+20%。",
+    "originalName": "Detecting"
   },
   "discount": {
-    "name": "安く買う"
+    "name": "安く買う",
+    "originalName": "Discount"
   },
   "dissonance": {
     "name": "不協和音",
-    "tooltipDescription": "ひどい演奏（またはダンス）：不協和音のパルス4回で近くの敵にダメージ。"
+    "tooltipDescription": "ひどい演奏（またはダンス）：不協和音のパルス4回で近くの敵にダメージ。",
+    "originalName": "Dissonance"
   },
   "divestWeapon": {
     "name": "ストリップウェポン",
-    "tooltipDescription": "射程内で最も強い敵2体を武装解除：8秒間与えるダメージ-35%。"
+    "tooltipDescription": "射程内で最も強い敵2体を武装解除：8秒間与えるダメージ-35%。",
+    "originalName": "Divest Weapon"
   },
   "divineProtection": {
-    "name": "ディバインプロテクション"
+    "name": "ディバインプロテクション",
+    "originalName": "Divine Protection"
   },
   "doubleAttack": {
-    "name": "ダブルアタック"
+    "name": "ダブルアタック",
+    "originalName": "Double Attack"
   },
   "doubleStrafe": {
     "name": "ダブルストレイフィング",
-    "tooltipDescription": "弧を描く矢を左右交互に、最も近い敵へ超高速で連射します。"
+    "tooltipDescription": "弧を描く矢を左右交互に、最も近い敵へ超高速で連射します。",
+    "originalName": "Double Strafe"
   },
   "drumBattlefield": {
     "name": "戦太鼓の響き",
-    "tooltipDescription": "12秒間：ダメージ+12%、アーマー+1。"
+    "tooltipDescription": "12秒間：ダメージ+12%、アーマー+1。",
+    "originalName": "A Drum on the Battlefield"
   },
   "earthSpike": {
     "name": "アーススパイク",
-    "tooltipDescription": "最も近い敵の足元から岩の棘が突き出し、宙に打ち上げる。レベルごとに棘+1。"
+    "tooltipDescription": "最も近い敵の足元から岩の棘が突き出し、宙に打ち上げる。レベルごとに棘+1。",
+    "originalName": "Earth Spike"
   },
   "enchantPoison": {
     "name": "エンチャントポイズン",
-    "tooltipDescription": "12秒間、すべての物理攻撃が毒を付与（3秒間毎秒5.5ダメージ、ATKで増加）。"
+    "tooltipDescription": "12秒間、すべての物理攻撃が毒を付与（3秒間毎秒5.5ダメージ、ATKで増加）。",
+    "originalName": "Enchant Poison"
   },
   "endure": {
     "name": "インデュア",
-    "tooltipDescription": "攻撃に耐える：8秒間、被ダメージ-24%。"
+    "tooltipDescription": "攻撃に耐える：8秒間、被ダメージ-24%。",
+    "originalName": "Endure"
   },
   "energyCoat": {
-    "name": "エナジーコート"
+    "name": "エナジーコート",
+    "originalName": "Energy Coat"
   },
   "enlargeWeight": {
     "name": "所持限界量増加",
-    "tooltipDescription": "HPが20%を切るとカートを据え、最大HPの20%を回復して周囲の敵を押し返し、4秒間被ダメージ-80%になりますが、移動速度が25%低下します。"
+    "tooltipDescription": "HPが20%を切るとカートを据え、最大HPの20%を回復して周囲の敵を押し返し、4秒間被ダメージ-80%になりますが、移動速度が25%低下します。",
+    "originalName": "Enlarge Weight Limit"
   },
   "envenom": {
     "name": "インベナム",
-    "tooltipDescription": "毒を与える素早い突き（継続ダメージ）。弓装備時は毒の矢を放つ。"
+    "tooltipDescription": "毒を与える素早い突き（継続ダメージ）。弓装備時は毒の矢を放つ。",
+    "originalName": "Envenom"
   },
   "esma": {
     "name": "エスマ",
-    "tooltipDescription": "最も近い敵へ霊の雷。レベルごとに雷+1。"
+    "tooltipDescription": "最も近い敵へ霊の雷。レベルごとに雷+1。",
+    "originalName": "Esma"
   },
   "estin": {
     "name": "エスティン",
-    "tooltipDescription": "最も近い敵へ霊風の突風：周囲の敵にダメージを与えて押しのける。"
+    "tooltipDescription": "最も近い敵へ霊風の突風：周囲の敵にダメージを与えて押しのける。",
+    "originalName": "Estin"
   },
   "estun": {
     "name": "エスタン",
-    "tooltipDescription": "視界内で最も強い敵へ霊撃：スタンさせる。"
+    "tooltipDescription": "視界内で最も強い敵へ霊撃：スタンさせる。",
+    "originalName": "Estun"
   },
   "fallingStar": {
     "name": "流星落下",
-    "tooltipDescription": "ランダムな敵に星が4つ降り注ぎ、周囲で炸裂する。"
+    "tooltipDescription": "ランダムな敵に星が4つ降り注ぎ、周囲で炸裂する。",
+    "originalName": "Falling Star"
   },
   "fanOfKnives": {
     "name": "ファンオブナイブズ",
-    "tooltipDescription": "周囲にナイフを扇状に2回続けて投げ、近くの敵すべてに命中させる。カードで最大3回まで。1回ごとに前回より20%ダメージが下がる。"
+    "tooltipDescription": "周囲にナイフを扇状に2回続けて投げ、近くの敵すべてに命中させる。カードで最大3回まで。1回ごとに前回より20%ダメージが下がる。",
+    "originalName": "Fan of Knives"
   },
   "fingerOffensive": {
     "name": "指弾",
-    "tooltipDescription": "最も近い敵へ気弾を3連続で放つ。"
+    "tooltipDescription": "最も近い敵へ気弾を3連続で放つ。",
+    "originalName": "Finger Offensive"
   },
   "fireArrow": {
     "name": "ファイアーアロー",
-    "tooltipDescription": "最も近い敵へ放物線を描く炎の矢を放ちます。火の玉のように炸裂して着弾地点の敵にダメージを与えて炎上させ、さらに外側へ飛び散った炎が周囲の敵を炎上させます。"
+    "tooltipDescription": "最も近い敵へ放物線を描く炎の矢を放ちます。火の玉のように炸裂して着弾地点の敵にダメージを与えて炎上させ、さらに外側へ飛び散った炎が周囲の敵を炎上させます。",
+    "originalName": "Flecha ígnea"
   },
   "firePillar": {
     "name": "ファイアーピラー",
-    "tooltipDescription": "敵の集団の足元から火柱が噴き上がり、4回連続で焼く。"
+    "tooltipDescription": "敵の集団の足元から火柱が噴き上がり、4回連続で焼く。",
+    "originalName": "Fire Pillar"
   },
   "fireWall": {
     "name": "ファイアーウォール",
-    "tooltipDescription": "自分と敵の間に炎の壁を作ります。中にいる敵は移動速度が25%低下します。"
+    "tooltipDescription": "自分と敵の間に炎の壁を作ります。中にいる敵は移動速度が25%低下します。",
+    "originalName": "Fire Wall"
   },
   "firebolt": {
     "name": "ファイアーボルト",
-    "tooltipDescription": "空から火の玉が近くのランダムな敵に降り注ぎます。Lvごとにボルトが1本増えます。"
+    "tooltipDescription": "空から火の玉が近くのランダムな敵に降り注ぎます。Lvごとにボルトが1本増えます。",
+    "originalName": "Fire Bolt"
   },
   "flamingPetals": {
     "name": "紅炎華",
-    "tooltipDescription": "集団に降り注ぐ炎の花びら。"
+    "tooltipDescription": "集団に降り注ぐ炎の花びら。",
+    "originalName": "Flaming Petals"
   },
   "frostDiver": {
     "name": "フロストダイバー",
-    "tooltipDescription": "地面を走る氷の軌跡で敵を凍結させます。ダメージはなく、足止め専用です。"
+    "tooltipDescription": "地面を走る氷の軌跡で敵を凍結させます。ダメージはなく、足止め専用です。",
+    "originalName": "Frost Diver"
   },
   "frostNova": {
     "name": "フロストノヴァ",
-    "tooltipDescription": "周囲に氷の炸裂：近くの敵にダメージを与え、2秒間凍結させる。"
+    "tooltipDescription": "周囲に氷の炸裂：近くの敵にダメージを与え、2秒間凍結させる。",
+    "originalName": "Frost Nova"
   },
   "fullMoonKick": {
     "name": "満月脚",
-    "tooltipDescription": "満月のような回し蹴り：周囲の敵すべてにダメージを与えて押しのける。"
+    "tooltipDescription": "満月のような回し蹴り：周囲の敵すべてにダメージを与えて押しのける。",
+    "originalName": "Full Moon Kick"
   },
   "fury": {
     "name": "爆裂波動",
-    "tooltipDescription": "精神を解放：12秒間、クリティカル+10%、ヘイスト+10。"
+    "tooltipDescription": "精神を解放：12秒間、クリティカル+10%、ヘイスト+10。",
+    "originalName": "Fury"
   },
   "graffiti": {
     "name": "グラフィティ",
-    "tooltipDescription": "敵の集団の足元に7秒間ペイント：踏んだ敵は鈍足になり、少しダメージを受け、受けるすべてのダメージ+10%。"
+    "tooltipDescription": "敵の集団の足元に7秒間ペイント：踏んだ敵は鈍足になり、少しダメージを受け、受けるすべてのダメージ+10%。",
+    "originalName": "Graffiti"
   },
   "grandCross": {
     "name": "グランドクロス",
-    "tooltipDescription": "周囲に大きな光の十字：強力な聖属性ダメージ（不死・闇属性に有効）。ただし現在HPの8%を消費。"
+    "tooltipDescription": "周囲に大きな光の十字：強力な聖属性ダメージ（不死・闇属性に有効）。ただし現在HPの8%を消費。",
+    "originalName": "Grand Cross"
   },
   "greed": {
     "name": "グリード",
-    "tooltipDescription": "周囲の戦利品を一気に回収し、強欲が近くの敵を打つ（少しZenyを得る）。"
+    "tooltipDescription": "周囲の戦利品を一気に回収し、強欲が近くの敵を打つ（少しZenyを得る）。",
+    "originalName": "Greed"
   },
   "grimtooth": {
     "name": "グリムトゥース",
-    "tooltipDescription": "正面一直線に影の刃が地面から突き出す：列の敵すべてにダメージ。"
+    "tooltipDescription": "正面一直線に影の刃が地面から突き出す：列の敵すべてにダメージ。",
+    "originalName": "Grimtooth"
   },
   "groundDrift": {
     "name": "グラウンドドリフト",
-    "tooltipDescription": "集団の上で爆発するグレネード。"
+    "tooltipDescription": "集団の上で爆発するグレネード。",
+    "originalName": "Ground Drift"
   },
   "heal": {
     "name": "ヒール",
-    "tooltipDescription": "光のパルス：自分を回復し、周囲の敵にダメージを与えます（不死・闇属性に有効）。HP満タン時の余剰回復は恩寵として蓄積され、次のヒールで追加ダメージとして放出されます（最大+100%）。"
+    "tooltipDescription": "光のパルス：自分を回復し、周囲の敵にダメージを与えます（不死・闇属性に有効）。HP満タン時の余剰回復は恩寵として蓄積され、次のヒールで追加ダメージとして放出されます（最大+100%）。",
+    "originalName": "Heal"
   },
   "heavensDrive": {
     "name": "ヘヴンズドライブ",
-    "tooltipDescription": "敵の集団の足元で大地が棘となって炸裂：押しのける5回のパルス。"
+    "tooltipDescription": "敵の集団の足元で大地が棘となって炸裂：押しのける5回のパルス。",
+    "originalName": "Heaven's Drive"
   },
   "heelDrop": {
     "name": "下段蹴り",
-    "tooltipDescription": "最も近い敵にかかと落としを当て、1.1秒間スタンさせます。"
+    "tooltipDescription": "最も近い敵にかかと落としを当て、1.1秒間スタンさせます。",
+    "originalName": "Heel Drop"
   },
   "hiding": {
     "name": "ハイディング",
-    "tooltipDescription": "一定時間ごとに1.8秒間身を隠します。敵から攻撃されず、移動速度が上がります。姿を現した後、4秒間与ダメージが10%増加します。"
+    "tooltipDescription": "一定時間ごとに1.8秒間身を隠します。敵から攻撃されず、移動速度が上がります。姿を現した後、4秒間与ダメージが10%増加します。",
+    "originalName": "Hiding"
   },
   "hindsight": {
     "name": "オートスペル",
-    "tooltipDescription": "10秒間、通常攻撃ごとに30%の確率でターゲットにファイアーボルト、コールドボルト、ライトニングボルトのいずれかを放つ（MATKで増加）。"
+    "tooltipDescription": "10秒間、通常攻撃ごとに30%の確率でターゲットにファイアーボルト、コールドボルト、ライトニングボルトのいずれかを放つ（MATKで増加）。",
+    "originalName": "Hindsight"
   },
   "holyCross": {
     "name": "ホーリークロス",
-    "tooltipDescription": "最も近い敵へ聖なる光の十字斬り2回（不死・闇属性に有効）。"
+    "tooltipDescription": "最も近い敵へ聖なる光の十字斬り2回（不死・闇属性に有効）。",
+    "originalName": "Holy Cross"
   },
   "holyLight": {
     "name": "ホーリーライト",
-    "tooltipDescription": "視界内のボスに、いなければ最も大きな敵集団に聖なる光の柱を落とします。周囲にも届く非常に強力な一撃です（不死・闇属性に有効）。"
+    "tooltipDescription": "視界内のボスに、いなければ最も大きな敵集団に聖なる光の柱を落とします。周囲にも届く非常に強力な一撃です（不死・闇属性に有効）。",
+    "originalName": "Holy Light"
   },
   "holySmite": {
     "name": "ホーリースマイト",
-    "tooltipDescription": "最も近い敵に祝福されたメイスの一撃を叩き込みます。強烈な物理攻撃で一瞬スタンさせます。命中した敵1体ごとに武器を祝福し、次からの通常攻撃のダメージ+50%、周囲に届く聖なる波動を放ちます。メイス、ナックル、本のいずれかが必要です。"
+    "tooltipDescription": "最も近い敵に祝福されたメイスの一撃を叩き込みます。強烈な物理攻撃で一瞬スタンさせます。命中した敵1体ごとに武器を祝福し、次からの通常攻撃のダメージ+50%、周囲に届く聖なる波動を放ちます。メイス、ナックル、本のいずれかが必要です。",
+    "originalName": "Golpe sagrado"
   },
   "homunculus": {
-    "name": "バニルミルト"
+    "name": "バニルミルト",
+    "originalName": "Vanilmirth"
   },
   "hpRecovery": {
     "name": "HP回復力向上",
-    "tooltipDescription": "10秒間、毎秒最大HPの1%を回復します。HPが80%未満のときだけ発動します。"
+    "tooltipDescription": "10秒間、毎秒最大HPの1%を回復します。HPが80%未満のときだけ発動します。",
+    "originalName": "Increase HP Recovery"
   },
   "huuma": {
     "name": "風魔手裏剣投げ",
-    "tooltipDescription": "すべてを貫きながら往復する巨大な手裏剣。"
+    "tooltipDescription": "すべてを貫きながら往復する巨大な手裏剣。",
+    "originalName": "Throw Huuma Shuriken"
   },
   "impositio": {
     "name": "イムポシティオマヌス",
-    "tooltipDescription": "15秒間、与えるダメージ+10%。"
+    "tooltipDescription": "15秒間、与えるダメージ+10%。",
+    "originalName": "Impositio Manus"
   },
   "improveDodge": {
-    "name": "回避率増加"
+    "name": "回避率増加",
+    "originalName": "Improve Dodge"
   },
   "increaseAgi": {
-    "name": "速度増加"
+    "name": "速度増加",
+    "originalName": "Increase AGI"
   },
   "intimidate": {
     "name": "インティミデイト",
-    "tooltipDescription": "最も近い敵をつかんで遠くへ投げ飛ばす：ダメージと1秒スタン。"
+    "tooltipDescription": "最も近い敵をつかんで遠くへ投げ飛ばす：ダメージと1秒スタン。",
+    "originalName": "Intimidate"
   },
   "jupitelThunder": {
     "name": "ユピテルサンダー",
-    "tooltipDescription": "最も近い敵へ雷球：大ダメージを与えて遠くへ吹き飛ばす。敵1体を貫通。"
+    "tooltipDescription": "最も近い敵へ雷球：大ダメージを与えて遠くへ吹き飛ばす。敵1体を貫通。",
+    "originalName": "Jupitel Thunder"
   },
   "kaahi": {
     "name": "カアヒ",
-    "tooltipDescription": "15秒間、攻撃を受けるたびに最大HPの2%回復。"
+    "tooltipDescription": "15秒間、攻撃を受けるたびに最大HPの2%回復。",
+    "originalName": "Kaahi"
   },
   "kaizel": {
     "name": "カイゼル",
-    "tooltipDescription": "30秒間、致命傷を受けてもHP半分で立ち上がる（1回）。"
+    "tooltipDescription": "30秒間、致命傷を受けてもHP半分で立ち上がる（1回）。",
+    "originalName": "Kaizel"
   },
   "kaupe": {
     "name": "カウプ",
-    "tooltipDescription": "精霊が次に受ける攻撃3回から守ってくれる（ダメージなし）。"
+    "tooltipDescription": "精霊が次に受ける攻撃3回から守ってくれる（ダメージなし）。",
+    "originalName": "Kaupe"
   },
   "kihop": {
-    "name": "キホップ"
+    "name": "キホップ",
+    "originalName": "Kihop"
   },
   "kunai": {
     "name": "苦無投げ",
-    "tooltipDescription": "非常に速い苦無を扇状に投げます。"
+    "tooltipDescription": "非常に速い苦無を扇状に投げます。",
+    "originalName": "Throw Kunai"
   },
   "legacyA": {
     "ahoraV": "（現在 {v}）",
@@ -792,296 +894,373 @@
   },
   "lightning": {
     "name": "ライトニングボルト",
-    "tooltipDescription": "ランダムな敵に雷を落とします。Lvごとにボルトが1本増えます。"
+    "tooltipDescription": "ランダムな敵に雷を落とします。Lvごとにボルトが1本増えます。",
+    "originalName": "Lightning Bolt"
   },
   "lightningStrike": {
     "name": "雷撃砕",
-    "tooltipDescription": "周囲への放電。"
+    "tooltipDescription": "周囲への放電。",
+    "originalName": "Lightning Strike"
   },
   "lokisVeil": {
     "name": "ロキの叫び",
-    "tooltipDescription": "足元に8秒間ヴェールを広げる：中の敵は暗闇になり、与えるダメージが半減。"
+    "tooltipDescription": "足元に8秒間ヴェールを広げる：中の敵は暗闇になり、与えるダメージが半減。",
+    "originalName": "Loki's Veil"
   },
   "lordOfVermilion": {
     "name": "ロードオブヴァーミリオン",
-    "tooltipDescription": "広大な範囲に雷が降り続く：何度も命中し、敵を暗闇にすることがある。"
+    "tooltipDescription": "広大な範囲に雷が降り続く：何度も命中し、敵を暗闇にすることがある。",
+    "originalName": "Lord of Vermilion"
   },
   "lullaby": {
     "name": "子守歌",
-    "tooltipDescription": "子守歌で近くの敵を2.5秒間睡眠させる（ボスは半分）。"
+    "tooltipDescription": "子守歌で近くの敵を2.5秒間睡眠させる（ボスは半分）。",
+    "originalName": "Lullaby"
   },
   "madnessCanceller": {
-    "name": "マッドネスキャンセラー"
+    "name": "マッドネスキャンセラー",
+    "originalName": "Madness Canceller"
   },
   "magnificat": {
     "name": "マニピカット",
-    "tooltipDescription": "12秒間：ヘイスト+30。"
+    "tooltipDescription": "12秒間：ヘイスト+30。",
+    "originalName": "Magnificat"
   },
   "magnum": {
     "name": "マグナムブレイク",
-    "tooltipDescription": "周囲に炎の爆発を起こし、敵を押し返します。"
+    "tooltipDescription": "周囲に炎の爆発を起こし、敵を押し返します。",
+    "originalName": "Magnum Break"
   },
   "magnusExorcismus": {
     "name": "マグヌスエクソシズム",
-    "tooltipDescription": "聖なる十字が範囲に6回降り注ぐ：中のすべてに大ダメージ（不死・闇属性に有効）。"
+    "tooltipDescription": "聖なる十字が範囲に6回降り注ぐ：中のすべてに大ダメージ（不死・闇属性に有効）。",
+    "originalName": "Magnus Exorcismus"
   },
   "makingArrow": {
-    "name": "矢作成"
+    "name": "矢作成",
+    "originalName": "Arrow Crafting"
   },
   "mammonite": {
     "name": "メマーナイト",
-    "tooltipDescription": "最も近い敵にZenyの強烈な一撃を与えます。"
+    "tooltipDescription": "最も近い敵にZenyの強烈な一撃を与えます。",
+    "originalName": "Mammonite"
   },
   "meteorStorm": {
     "name": "メテオストーム",
-    "tooltipDescription": "敵の集団にランダムで隕石が降り注ぐ：それぞれ範囲で炸裂し、スタンさせることがある。"
+    "tooltipDescription": "敵の集団にランダムで隕石が降り注ぐ：それぞれ範囲で炸裂し、スタンさせることがある。",
+    "originalName": "Meteor Storm"
   },
   "mildWind": {
-    "name": "柔らかな風"
+    "name": "柔らかな風",
+    "originalName": "Mild Wind"
   },
   "napalm": {
     "name": "ナパームビート",
-    "tooltipDescription": "最も近い敵とその周囲に霊的な一撃を与えます。直後に霊の残響が範囲内の敵を0.8秒スタンさせます（ボスを除く）。"
+    "tooltipDescription": "最も近い敵とその周囲に霊的な一撃を与えます。直後に霊の残響が範囲内の敵を0.8秒スタンさせます（ボスを除く）。",
+    "originalName": "Napalm Beat"
   },
   "newMoonKick": {
     "name": "朔月脚",
-    "tooltipDescription": "射程内で最も強い敵に飛びかかり、強烈な蹴りで着地。着地直後の一瞬はダメージ無効。"
+    "tooltipDescription": "射程内で最も強い敵に飛びかかり、強烈な蹴りで着地。着地直後の一瞬はダメージ無効。",
+    "originalName": "New Moon Kick"
   },
   "ninjaSoul": {
-    "name": "念"
+    "name": "念",
+    "originalName": "Soul"
   },
   "oreDiscovery": {
     "name": "鉱石発見",
-    "tooltipDescription": "敵の集団に鉱石の雨：6個の岩が命中して押しのける。"
+    "tooltipDescription": "敵の集団に鉱石の雨：6個の岩が命中して押しのける。",
+    "originalName": "Ore Discovery"
   },
   "overcharge": {
-    "name": "高く売る"
+    "name": "高く売る",
+    "originalName": "Overcharge"
   },
   "owlsEye": {
-    "name": "フクロウの目"
+    "name": "フクロウの目",
+    "originalName": "Owl's Eye"
   },
   "peacefulBreak": {
-    "name": "安らかな休息"
+    "name": "安らかな休息",
+    "originalName": "Peaceful Break"
   },
   "peco": {
     "description": "騎乗中：敵の間を駆け抜けると踏みつける。",
     "name": "ペコペコ",
-    "tooltipDescription": "騎乗中：敵の間を駆け抜けると踏みつける。"
+    "tooltipDescription": "騎乗中：敵の間を駆け抜けると踏みつける。",
+    "originalName": "Peco Peco"
   },
   "phantasmicArrow": {
     "name": "ファンタズミックアロー",
-    "tooltipDescription": "巨大な幻影の矢：すべての敵を貫通し、遠くへ吹き飛ばす。"
+    "tooltipDescription": "巨大な幻影の矢：すべての敵を貫通し、遠くへ吹き飛ばす。",
+    "originalName": "Phantasmic Arrow"
   },
   "pierce": {
     "name": "ピアース",
-    "tooltipDescription": "最も近い敵へ3連続の突き。"
+    "tooltipDescription": "最も近い敵へ3連続の突き。",
+    "originalName": "Pierce"
   },
   "poisonBomb": {
     "name": "ポイズンボム",
-    "tooltipDescription": "敵の集団に毒の瓶を投げつけます。破裂すると全員にダメージを与え、4.5秒間強力な毒を与えます。"
+    "tooltipDescription": "敵の集団に毒の瓶を投げつけます。破裂すると全員にダメージを与え、4.5秒間強力な毒を与えます。",
+    "originalName": "Poison Bomb"
   },
   "potionPitcher": {
     "name": "ポーションピッチャー",
-    "tooltipDescription": "傷を負うと自分にポーションを投げ、最大HPの18%回復。"
+    "tooltipDescription": "傷を負うと自分にポーションを投げ、最大HPの18%回復。",
+    "originalName": "Potion Pitcher"
   },
   "provoke": {
     "name": "プロボック",
-    "tooltipDescription": "近くの敵を挑発します。5秒間、受けるダメージが+20%になります。"
+    "tooltipDescription": "近くの敵を挑発します。5秒間、受けるダメージが+20%になります。",
+    "originalName": "Provoke"
   },
   "pushcart": {
-    "name": "プッシュカート"
+    "name": "プッシュカート",
+    "originalName": "Pushcart"
   },
   "raid": {
     "name": "サプライズアタック",
-    "tooltipDescription": "周囲を斬りつける：近くの敵にダメージを与えて1.5秒間暗闇にし、4秒間受けるダメージ+10%。"
+    "tooltipDescription": "周囲を斬りつける：近くの敵にダメージを与えて1.5秒間暗闇にし、4秒間受けるダメージ+10%。",
+    "originalName": "Raid"
   },
   "rapidShower": {
     "name": "ラピッドシャワー",
-    "tooltipDescription": "最も近い敵への連射。"
+    "tooltipDescription": "最も近い敵への連射。",
+    "originalName": "Rapid Shower"
   },
   "retreat": {
     "name": "リトリート",
-    "tooltipDescription": "最も近い敵から後方へ跳び退き、着地と同時に直線上の敵すべてを貫く強力な矢を放ちます。1.5秒間ダメージを受けません。"
+    "tooltipDescription": "最も近い敵から後方へ跳び退き、着地と同時に直線上の敵すべてを貫く強力な矢を放ちます。1.5秒間ダメージを受けません。",
+    "originalName": "Retirada"
   },
   "roundhouse": {
     "name": "回し蹴り",
-    "tooltipDescription": "回し蹴りで周囲の敵を攻撃し、吹き飛ばします。"
+    "tooltipDescription": "回し蹴りで周囲の敵を攻撃し、吹き飛ばします。",
+    "originalName": "Roundhouse"
   },
   "rushQuake": {
     "name": "ラッシュクエイク",
-    "tooltipDescription": "全力で地面を叩く：衝撃波が周囲の敵すべてにダメージを与え、スタンさせることがある。"
+    "tooltipDescription": "全力で地面を叩く：衝撃波が周囲の敵すべてにダメージを与え、スタンさせることがある。",
+    "originalName": "Rush Quake"
   },
   "ruwach": {
     "name": "ルアフ",
-    "tooltipDescription": "盾のように10秒間自分の周りを回る光のオーブ。触れた敵にダメージを与えて押しのけ、回り続けます（不死・闇属性に有効）。ATKとMATKの高い方で強化されます。"
+    "tooltipDescription": "盾のように10秒間自分の周りを回る光のオーブ。触れた敵にダメージを与えて押しのけ、回り続けます（不死・闇属性に有効）。ATKとMATKの高い方で強化されます。",
+    "originalName": "Ruwach"
   },
   "safetyWall": {
     "name": "セイフティウォール",
-    "tooltipDescription": "光の障壁が身を包み、次に受ける攻撃3回を吸収する。"
+    "tooltipDescription": "光の障壁が身を包み、次に受ける攻撃3回を吸収する。",
+    "originalName": "Safety Wall"
   },
   "sanctuary": {
     "name": "サンクチュアリ",
-    "tooltipDescription": "足元を8秒間聖別する：中にいる間、毎秒HPの1.5%回復。踏んだ敵は焼かれる（不死・闇属性に有効）。"
+    "tooltipDescription": "足元を8秒間聖別する：中にいる間、毎秒HPの1.5%回復。踏んだ敵は焼かれる（不死・闇属性に有効）。",
+    "originalName": "Sanctuary"
   },
   "sandAttack": {
     "name": "砂まき",
-    "tooltipDescription": "砂を扇状に投げつけ、前方の敵すべてにダメージを与えて2.3秒間暗闇にします（暗闇状態の敵は攻撃せずにさまよいます）。"
+    "tooltipDescription": "砂を扇状に投げつけ、前方の敵すべてにダメージを与えて2.3秒間暗闇にします（暗闇状態の敵は攻撃せずにさまよいます）。",
+    "originalName": "Sand Attack"
   },
   "sandman": {
     "name": "サンドマン",
-    "tooltipDescription": "敵の集団に魔法の砂をまく：2.5秒間睡眠（ボスは半分）。"
+    "tooltipDescription": "敵の集団に魔法の砂をまく：2.5秒間睡眠（ボスは半分）。",
+    "originalName": "Sandman"
   },
   "shadowstep": {
     "name": "シャドウステップ",
-    "tooltipDescription": "近くで最も強い敵の背後に現れてスタンさせる。2秒間Flee+15%、移動速度+50%。跳躍するたびに0.5秒間ダメージ無効。"
+    "tooltipDescription": "近くで最も強い敵の背後に現れてスタンさせる。2秒間Flee+15%、移動速度+50%。跳躍するたびに0.5秒間ダメージ無効。",
+    "originalName": "Shadowstep"
   },
   "shieldBash": {
     "name": "シールドバッシュ",
-    "tooltipDescription": "最も近い敵に光の盾を飛ばし、通り抜けたものすべてに攻撃します。複数飛ばした場合、各敵に満額のダメージを与えるのは最初に当たった1枚だけで、残りは25%。盾が必要です。"
+    "tooltipDescription": "最も近い敵に光の盾を飛ばし、通り抜けたものすべてに攻撃します。複数飛ばした場合、各敵に満額のダメージを与えるのは最初に当たった1枚だけで、残りは25%。盾が必要です。",
+    "originalName": "Shield Bash"
   },
   "shieldBoomerang": {
     "name": "シールドブーメラン",
-    "tooltipDescription": "盾を投げる：通過したものすべてに命中し、腕に戻る。盾が必要。"
+    "tooltipDescription": "盾を投げる：通過したものすべてに命中し、腕に戻る。盾が必要。",
+    "originalName": "Shield Boomerang"
   },
   "shieldCharge": {
     "name": "シールドチャージ",
-    "tooltipDescription": "最も近い敵へ盾で突進：ペコが突き進み、直線上の敵すべてに命中、押しのけ、スタンさせることがある。盾が必要。"
+    "tooltipDescription": "最も近い敵へ盾で突進：ペコが突き進み、直線上の敵すべてに命中、押しのけ、スタンさせることがある。盾が必要。",
+    "originalName": "Shield Charge"
   },
   "shuriken": {
     "name": "手裏剣投げ",
-    "tooltipDescription": "貫通する手裏剣。"
+    "tooltipDescription": "貫通する手裏剣。",
+    "originalName": "Throw Shuriken"
   },
   "siegfried": {
     "name": "不死身のジークフリード",
-    "tooltipDescription": "10秒間、受けるダメージ-15%。"
+    "tooltipDescription": "10秒間、受けるダメージ-15%。",
+    "originalName": "Invulnerable Siegfried"
   },
   "sight": {
     "name": "サイト",
-    "tooltipDescription": "10秒間自分の周りを回り、触れたものを焼く炎。燃えている間、3秒ごとに中距離まで飛び出して戻り、通過したものすべてを焼きます。"
+    "tooltipDescription": "10秒間自分の周りを回り、触れたものを焼く炎。燃えている間、3秒ごとに中距離まで飛び出して戻り、通過したものすべてを焼きます。",
+    "originalName": "Sight"
   },
   "signumCrucis": {
     "name": "シグナムクルシス",
-    "tooltipDescription": "6秒間、周囲の地面を聖なる円で清めます。毎秒、内側の敵にダメージを与えてマークします。マークされた敵は聖属性スキルすべてから受けるダメージが増加します（不死・闇属性に有効）。"
+    "tooltipDescription": "6秒間、周囲の地面を聖なる円で清めます。毎秒、内側の敵にダメージを与えてマークします。マークされた敵は聖属性スキルすべてから受けるダメージが増加します（不死・闇属性に有効）。",
+    "originalName": "Signum Crucis"
   },
   "singleAction": {
-    "name": "シングルアクション"
+    "name": "シングルアクション",
+    "originalName": "Single Action"
   },
   "snakeEye": {
-    "name": "スネークアイ"
+    "name": "スネークアイ",
+    "originalName": "Snake Eye"
   },
   "solarBurst": {
     "name": "太陽爆発",
-    "tooltipDescription": "正面に扇状の太陽の炎：届いた敵すべてに大きな火属性ダメージ。"
+    "tooltipDescription": "正面に扇状の太陽の炎：届いた敵すべてに大きな火属性ダメージ。",
+    "originalName": "Solar Burst"
   },
   "sonicBlow": {
     "name": "ソニックブロー",
-    "tooltipDescription": "最も近い敵へ一瞬で8回斬りつける。"
+    "tooltipDescription": "最も近い敵へ一瞬で8回斬りつける。",
+    "originalName": "Sonic Blow"
   },
   "soulStrike": {
     "name": "ソウルストライク",
-    "tooltipDescription": "魂が弧を描いて敵へ飛んでいきます（念属性に有効）。Lvごとに魂が1つ増えます。"
+    "tooltipDescription": "魂が弧を描いて敵へ飛んでいきます（念属性に有効）。Lvごとに魂が1つ増えます。",
+    "originalName": "Soul Strike"
   },
   "spRecovery": {
-    "name": "SP回復力向上"
+    "name": "SP回復力向上",
+    "originalName": "Increase SP Recovery"
   },
   "spearBoomerang": {
     "name": "スピアブーメラン",
-    "tooltipDescription": "槍を投げる：すべての敵を貫通して手元に戻る。"
+    "tooltipDescription": "槍を投げる：すべての敵を貫通して手元に戻る。",
+    "originalName": "Spear Boomerang"
   },
   "spearQuicken": {
     "name": "スピアクイッケン",
-    "tooltipDescription": "10秒間：ヘイスト+25、クリティカル+4%。"
+    "tooltipDescription": "10秒間：ヘイスト+25、クリティカル+4%。",
+    "originalName": "Spear Quicken"
   },
   "spreadAttack": {
     "name": "スプレッドアタック",
-    "tooltipDescription": "周囲の敵全員に当たるショットガンの一撃。"
+    "tooltipDescription": "周囲の敵全員に当たるショットガンの一撃。",
+    "originalName": "Spread Attack"
   },
   "sprint": {
     "name": "タイリギ",
-    "tooltipDescription": "走り出す：5秒間、速度+35%。"
+    "tooltipDescription": "走り出す：5秒間、速度+35%。",
+    "originalName": "Sprint"
   },
   "steal": {
-    "name": "スティール"
+    "name": "スティール",
+    "originalName": "Steal"
   },
   "stealCoin": {
     "name": "スティールコイン",
-    "tooltipDescription": "最も近い敵への素早い一撃でZenyを盗む（モンスターに応じて3以上）。"
+    "tooltipDescription": "最も近い敵への素早い一撃でZenyを盗む（モンスターに応じて3以上）。",
+    "originalName": "Steal Coin"
   },
   "stoneCurse": {
-    "name": "ストーンカース"
+    "name": "ストーンカース",
+    "originalName": "Stone Curse"
   },
   "stormGust": {
     "name": "ストームガスト",
-    "tooltipDescription": "集団に巨大な吹雪：押し返す氷の連撃で、凍結させることがある。"
+    "tooltipDescription": "集団に巨大な吹雪：押し返す氷の連撃で、凍結させることがある。",
+    "originalName": "Storm Gust"
   },
   "summonFlora": {
     "name": "バイオプラント",
-    "tooltipDescription": "自分の横にマンドラゴラを14秒間植える：近づいた敵に噛みつく。"
+    "tooltipDescription": "自分の横にマンドラゴラを14秒間植える：近づいた敵に噛みつく。",
+    "originalName": "Summon Flora"
   },
   "swordDance": {
     "name": "ソードダンス",
-    "tooltipDescription": "剣の舞：自分から広がり、3つの斬撃のパルスとなって段々遠くまで届きます。近くの敵はすべてを受けますが、満額のダメージは最初の1回だけで、残りは80%です。"
+    "tooltipDescription": "剣の舞：自分から広がり、3つの斬撃のパルスとなって段々遠くまで届きます。近くの敵はすべてを受けますが、満額のダメージは最初の1回だけで、残りは80%です。",
+    "originalName": "Sword Dance"
   },
   "swordMastery": {
-    "name": "片手剣修練"
+    "name": "片手剣修練",
+    "originalName": "Sword Mastery"
   },
   "throwStone": {
     "name": "石投げ",
-    "tooltipDescription": "最も近い敵に石を投げつけます。しっかりした一撃でスタンさせます。"
+    "tooltipDescription": "最も近い敵に石を投げつけます。しっかりした一撃でスタンさせます。",
+    "originalName": "Throw Stone"
   },
   "thunderstorm": {
     "name": "サンダーストーム",
-    "tooltipDescription": "敵の集団に雷の嵐を起こします。"
+    "tooltipDescription": "敵の集団に雷の嵐を起こします。",
+    "originalName": "Thunderstorm"
   },
   "tornadoKick": {
     "name": "旋風蹴り",
-    "tooltipDescription": "回転蹴りで周囲を攻撃し、ノックバックさせます。"
+    "tooltipDescription": "回転蹴りで周囲を攻撃し、ノックバックさせます。",
+    "originalName": "Tornado Kick"
   },
   "tracking": {
     "name": "トラッキング",
-    "tooltipDescription": "視界内で最も強い敵への精密射撃。"
+    "tooltipDescription": "視界内で最も強い敵への精密射撃。",
+    "originalName": "Tracking"
   },
   "tripleAction": {
     "name": "トリプルアクション",
-    "tooltipDescription": "扇状の3連射。"
+    "tooltipDescription": "扇状の3連射。",
+    "originalName": "Triple Action"
   },
   "twoHand": {
-    "name": "両手剣修練"
+    "name": "両手剣修練",
+    "originalName": "Two-Hand Mastery"
   },
   "union": {
     "name": "太陽と月と星の融合",
-    "tooltipDescription": "15秒間：ダメージ+20%、ヘイスト+20、移動速度+15%。現在HPの10%を消費。"
+    "tooltipDescription": "15秒間：ダメージ+20%、ヘイスト+20、移動速度+15%。現在HPの10%を消費。",
+    "originalName": "Union of the Sun, Moon and Stars"
   },
   "vending": {
     "name": "露店開設",
-    "tooltipDescription": "自動販売機を設置します。一番近い敵40体が3.5秒間それに群がり、攻撃を受けるたびにカプセルを吐き出して敵の1体の上で爆発させます。円の中のボスは群がってこないため、0.5秒ごとにカプセルを投げつけます。その後Zenyの雨となって破裂し、周囲にダメージを与えます。円の3分の1までは満額で、そこから遠いほど小さくなります（端では50%）。設置されていた1秒ごとにダメージが4%上がります。"
+    "tooltipDescription": "自動販売機を設置します。一番近い敵40体が3.5秒間それに群がり、攻撃を受けるたびにカプセルを吐き出して敵の1体の上で爆発させます。円の中のボスは群がってこないため、0.5秒ごとにカプセルを投げつけます。その後Zenyの雨となって破裂し、周囲にダメージを与えます。円の3分の1までは満額で、そこから遠いほど小さくなります（端では50%）。設置されていた1秒ごとにダメージが4%上がります。",
+    "originalName": "Vending"
   },
   "venomDust": {
     "name": "ベナムダスト",
-    "tooltipDescription": "敵の集団に毒の粉をまく：霧は6秒間残り、通過した敵すべてを強力な毒状態にする。"
+    "tooltipDescription": "敵の集団に毒の粉をまく：霧は6秒間残り、通過した敵すべてを強力な毒状態にする。",
+    "originalName": "Venom Dust"
   },
   "venomKnife": {
     "name": "ベナムナイフ",
-    "tooltipDescription": "最も近い敵へ毒ナイフを投げる：敵1体を貫通し、強力な毒を付与。"
+    "tooltipDescription": "最も近い敵へ毒ナイフを投げる：敵1体を貫通し、強力な毒を付与。",
+    "originalName": "Venom Knife"
   },
   "volcano": {
     "name": "ボルケーノ",
-    "tooltipDescription": "足元に8秒間火の領域を展開：中の敵を焼き、自分が領域内にいる間ダメージ+10%。"
+    "tooltipDescription": "足元に8秒間火の領域を展開：中の敵を焼き、自分が領域内にいる間ダメージ+10%。",
+    "originalName": "Volcano"
   },
   "vulturesEye": {
-    "name": "ワシの目"
+    "name": "ワシの目",
+    "originalName": "Vulture's Eye"
   },
   "warmthSun": {
     "name": "太陽の温もり",
-    "tooltipDescription": "太陽の熱が8秒間身を包む：近づく敵を焼いて押しのける。"
+    "tooltipDescription": "太陽の熱が8秒間身を包む：近づく敵を焼いて押しのける。",
+    "originalName": "Warmth of the Sun"
   },
   "weaponPerfection": {
     "name": "ウェポンパーフェクション",
-    "tooltipDescription": "14秒間、与えるダメージ+12%、ボス・エリートにはさらに+20%。"
+    "tooltipDescription": "14秒間、与えるダメージ+12%、ボス・エリートにはさらに+20%。",
+    "originalName": "Weapon Perfection"
   },
   "zenyRain": {
     "name": "ゼニーレイン",
-    "tooltipDescription": "指定範囲にZenyの雨を降らせます。3回のパルス。各敵に最初に当たったパルスが1.2秒間スタンさせ、すべてのパルスで10秒間、命中した敵へのメマーナイトのダメージ+50%。ボスはスタンしませんが、その間すべての被ダメージが30%増加します。"
+    "tooltipDescription": "指定範囲にZenyの雨を降らせます。3回のパルス。各敵に最初に当たったパルスが1.2秒間スタンさせ、すべてのパルスで10秒間、命中した敵へのメマーナイトのダメージ+50%。ボスはスタンしませんが、その間すべての被ダメージが30%増加します。",
+    "originalName": "Zeny Rain"
   },
   "tooltip": {
     "targets": "対象数",
@@ -1148,5 +1327,92 @@
     "potionDrop": "ポーションドロップ率",
     "potionEffect": "ポーション効果",
     "stationaryRegen": "静止時HP回復"
+  },
+  "effectLabel": {
+    "stun": "スタン",
+    "haste": "ヘイスト",
+    "stunChance": "スタン確率",
+    "blockChance": "ブロック確率",
+    "freezeChance": "凍結確率",
+    "blindChance": "暗闇確率",
+    "duration": "持続時間",
+    "damageTaken": "追加被ダメージ",
+    "sleep": "睡眠"
+  },
+  "atkBow": {
+    "tooltipDescription": "最も近い敵に矢を放ちます。",
+    "battleTooltipDescription": "Dispara una flecha al enemigo más cercano."
+  },
+  "atkGun": {
+    "tooltipDescription": "最も近い敵に弾丸を撃ちます。",
+    "battleTooltipDescription": "Dispara una bala al enemigo más cercano."
+  },
+  "atkShuriken": {
+    "tooltipDescription": "敵1体を貫く手裏剣を投げます。",
+    "battleTooltipDescription": "Lanza un shuriken que atraviesa a un enemigo."
+  },
+  "atkRod": {
+    "tooltipDescription": "最も近い敵への魔法弾。",
+    "battleTooltipDescription": "Proyectil mágico hacia el enemigo más cercano."
+  },
+  "atkInfused": {
+    "tooltipDescription": "付与属性の魔法弾（ダメージ+75%、火：ターゲット+1、氷：貫通率+20%、雷：弾+2）。複数付与時はすべての効果を1発にまとめてダメージ増加（2つで+150%、3つで+225%）。",
+    "battleTooltipDescription": "Proyectil mágico del elemento infusionado (+75% de daño; fuego +1 objetivo, hielo +20% de perforación, rayo +2 proyectiles); con varias infusiones, las combina en un solo disparo con todo y más daño (+150% con dos, +225% con tres)."
+  },
+  "atkSword": {
+    "tooltipDescription": "最も近い敵への斬撃。",
+    "battleTooltipDescription": "Tajo al enemigo más cercano."
+  },
+  "atkTwohand": {
+    "tooltipDescription": "遅く非常に強力な斬撃。",
+    "battleTooltipDescription": "Tajo lento y muy potente."
+  },
+  "atkAxe": {
+    "tooltipDescription": "敵を押し返す重い斧の一撃。",
+    "battleTooltipDescription": "Hachazo pesado que empuja al enemigo."
+  },
+  "atkAxe2": {
+    "tooltipDescription": "敵を押し返す、遅く強烈な斧の一撃。",
+    "battleTooltipDescription": "Hachazo lento y brutal que empuja al enemigo."
+  },
+  "atkSpear": {
+    "tooltipDescription": "最も近い敵への長い突き。",
+    "battleTooltipDescription": "Estocada larga al enemigo más cercano."
+  },
+  "atkLance": {
+    "tooltipDescription": "長く非常に強力な突き。",
+    "battleTooltipDescription": "Estocada larga y muy potente."
+  },
+  "atkDagger": {
+    "tooltipDescription": "最も近い敵への非常に速い連続突き。",
+    "battleTooltipDescription": "Puñaladas muy rápidas al enemigo más cercano."
+  },
+  "atkBlunt": {
+    "tooltipDescription": "押し返す重い打撃。",
+    "battleTooltipDescription": "Golpe contundente que empuja."
+  },
+  "atkFist": {
+    "tooltipDescription": "近距離での素早いパンチとキック。",
+    "battleTooltipDescription": "Golpes y patadas rápidos a corta distancia."
+  },
+  "atkKatar": {
+    "tooltipDescription": "二刀同時：最も近い敵へ素早く連撃。",
+    "battleTooltipDescription": "Dos cuchillas a la vez: golpes rápidos al enemigo más cercano."
+  },
+  "atkKnuckle": {
+    "tooltipDescription": "最も近い敵へ超高速の拳打。",
+    "battleTooltipDescription": "Puñetazos muy rápidos al enemigo más cercano."
+  },
+  "atkBook": {
+    "tooltipDescription": "本で殴り、敵を押し返す。",
+    "battleTooltipDescription": "Golpe con el libro que empuja al enemigo."
+  },
+  "atkInstrument": {
+    "tooltipDescription": "最も近い敵へ飛んでいく音符。",
+    "battleTooltipDescription": "Una nota que vuela hasta el enemigo más cercano."
+  },
+  "atkWhip": {
+    "tooltipDescription": "最も近い敵へ長い鞭の一撃。",
+    "battleTooltipDescription": "Latigazo largo al enemigo más cercano."
   }
 }

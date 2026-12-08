@@ -1525,7 +1525,8 @@
       "hud.status.stun"
     ],
     "Aturdimiento": [
-      "equipment.affix.stunChance"
+      "equipment.affix.stunChance",
+      "skill.effectLabel.stun"
     ],
     "Aturdir": [
       "app.legacyA.aturdir",
@@ -4330,7 +4331,8 @@
     ],
     "Daño extra que reciben": [
       "app.legacyD.danoExtraQueReciben",
-      "battle.dataLabel.extraDamageTakenXba45205a"
+      "battle.dataLabel.extraDamageTakenXba45205a",
+      "skill.effectLabel.damageTaken"
     ],
     "Daño por golpe": [
       "app.legacyD.danoPorGolpe",
@@ -4904,10 +4906,14 @@
       "talent.taekwonBranch2.name"
     ],
     "Dispara una bala al enemigo más cercano.": [
-      "app.legacyD.disparaUnaBalaAlEnemigoMasCercano"
+      "app.legacyD.disparaUnaBalaAlEnemigoMasCercano",
+      "skill.atkGun.tooltipDescription",
+      "skill.atkGun.battleTooltipDescription"
     ],
     "Dispara una flecha al enemigo más cercano.": [
-      "app.legacyD.disparaUnaFlechaAlEnemigoMasCercano"
+      "app.legacyD.disparaUnaFlechaAlEnemigoMasCercano",
+      "skill.atkBow.tooltipDescription",
+      "skill.atkBow.battleTooltipDescription"
     ],
     "Disparas en todas direcciones a tu alrededor.": [
       "skill.desperado.tooltipDescription",
@@ -5090,7 +5096,9 @@
       "hud.status.sleep"
     ],
     "Dos cuchillas a la vez: golpes rápidos al enemigo más cercano.": [
-      "app.legacyD.dosCuchillasALaVezGolpesRapidosAlEnemigoMasCer"
+      "app.legacyD.dosCuchillasALaVezGolpesRapidosAlEnemigoMasCer",
+      "skill.atkKatar.tooltipDescription",
+      "skill.atkKatar.battleTooltipDescription"
     ],
     "Dos dedos": [
       "app.legacyD.dosDedos"
@@ -5231,7 +5239,8 @@
     ],
     "Duración": [
       "app.legacyD.duracion",
-      "battle.dataLabel.durationX3cdc779b"
+      "battle.dataLabel.durationX3cdc779b",
+      "skill.effectLabel.duration"
     ],
     "Duración de la provocación": [
       "app.legacyD.duracionDeLaProvocacion"
@@ -6780,10 +6789,14 @@
       "app.legacyE.estocadaEnLineaRectaGolpeaATodaLaFilaDeEnemigo"
     ],
     "Estocada larga al enemigo más cercano.": [
-      "app.legacyE.estocadaLargaAlEnemigoMasCercano"
+      "app.legacyE.estocadaLargaAlEnemigoMasCercano",
+      "skill.atkSpear.tooltipDescription",
+      "skill.atkSpear.battleTooltipDescription"
     ],
     "Estocada larga y muy potente.": [
-      "app.legacyE.estocadaLargaYMuyPotente"
+      "app.legacyE.estocadaLargaYMuyPotente",
+      "skill.atkLance.tooltipDescription",
+      "skill.atkLance.battleTooltipDescription"
     ],
     "Estocada múltiple": [
       "app.legacyE.estocadaMultiple"
@@ -7549,10 +7562,14 @@
       "app.legacyG.golpeADistancia"
     ],
     "Golpe con el libro que empuja al enemigo.": [
-      "app.legacyG.golpeConElLibroQueEmpujaAlEnemigo"
+      "app.legacyG.golpeConElLibroQueEmpujaAlEnemigo",
+      "skill.atkBook.tooltipDescription",
+      "skill.atkBook.battleTooltipDescription"
     ],
     "Golpe contundente que empuja.": [
-      "app.legacyG.golpeContundenteQueEmpuja"
+      "app.legacyG.golpeContundenteQueEmpuja",
+      "skill.atkBlunt.tooltipDescription",
+      "skill.atkBlunt.battleTooltipDescription"
     ],
     "Golpe de espíritu al enemigo más fuerte a la vista: lo aturde.": [
       "skill.estun.tooltipDescription",
@@ -7655,7 +7672,9 @@
       "talent.thiefBranch1.description"
     ],
     "Golpes y patadas rápidos a corta distancia.": [
-      "app.legacyG.golpesYPatadasRapidosACortaDistancia"
+      "app.legacyG.golpesYPatadasRapidosACortaDistancia",
+      "skill.atkFist.tooltipDescription",
+      "skill.atkFist.battleTooltipDescription"
     ],
     "Gracia: tu siguiente Heal hace +{0}% de daño": [
       "app.legacyG.graciaTuSiguienteHealHace0DeDano"
@@ -8119,10 +8138,14 @@
       "battle.dataLabel.axeCleaveX437cdc95"
     ],
     "Hachazo lento y brutal que empuja al enemigo.": [
-      "app.legacyH.hachazoLentoYBrutalQueEmpujaAlEnemigo"
+      "app.legacyH.hachazoLentoYBrutalQueEmpujaAlEnemigo",
+      "skill.atkAxe2.tooltipDescription",
+      "skill.atkAxe2.battleTooltipDescription"
     ],
     "Hachazo pesado que empuja al enemigo.": [
-      "app.legacyH.hachazoPesadoQueEmpujaAlEnemigo"
+      "app.legacyH.hachazoPesadoQueEmpujaAlEnemigo",
+      "skill.atkAxe.tooltipDescription",
+      "skill.atkAxe.battleTooltipDescription"
     ],
     "Haedong Gum": [
       "equipment.1128.presetName",
@@ -9515,7 +9538,9 @@
       "app.legacyL.lanzaQueVuelve"
     ],
     "Lanza un shuriken que atraviesa a un enemigo.": [
-      "app.legacyL.lanzaUnShurikenQueAtraviesaAUnEnemigo"
+      "app.legacyL.lanzaUnShurikenQueAtraviesaAUnEnemigo",
+      "skill.atkShuriken.tooltipDescription",
+      "skill.atkShuriken.battleTooltipDescription"
     ],
     "lanzagranadas": [
       "app.legacyL.lanzagranadas"
@@ -10084,7 +10109,9 @@
       "app.legacyL.latigazoDeCola"
     ],
     "Latigazo largo al enemigo más cercano.": [
-      "app.legacyL.latigazoLargoAlEnemigoMasCercano"
+      "app.legacyL.latigazoLargoAlEnemigoMasCercano",
+      "skill.atkWhip.tooltipDescription",
+      "skill.atkWhip.battleTooltipDescription"
     ],
     "látigo": [
       "app.legacyL.latigo"
@@ -21813,19 +21840,23 @@
     ],
     "Probabilidad de aturdir": [
       "app.legacyP.probabilidadDeAturdir",
-      "battle.dataLabel.stunChanceX10f79469"
+      "battle.dataLabel.stunChanceX10f79469",
+      "skill.effectLabel.stunChance"
     ],
     "Probabilidad de bloquear": [
       "app.legacyP.probabilidadDeBloquear",
-      "battle.dataLabel.blockChanceXe348fcc0"
+      "battle.dataLabel.blockChanceXe348fcc0",
+      "skill.effectLabel.blockChance"
     ],
     "Probabilidad de cegar": [
       "app.legacyP.probabilidadDeCegar",
-      "battle.dataLabel.blindChanceX28e1ba83"
+      "battle.dataLabel.blindChanceX28e1ba83",
+      "skill.effectLabel.blindChance"
     ],
     "Probabilidad de congelar": [
       "app.legacyP.probabilidadDeCongelar",
-      "battle.dataLabel.freezeChanceX1526aa6b"
+      "battle.dataLabel.freezeChanceX1526aa6b",
+      "skill.effectLabel.freezeChance"
     ],
     "Probabilidad de crítico": [
       "app.legacyP.probabilidadDeCritico"
@@ -21899,10 +21930,14 @@
       "wiki.skillType.projectile"
     ],
     "Proyectil mágico del elemento infusionado (+75% de daño; fuego +1 objetivo, hielo +20% de perforación, rayo +2 proyectiles); con varias infusiones, las combina en un solo disparo con todo y más daño (+150% con dos, +225% con tres).": [
-      "app.legacyP.proyectilMagicoDelElementoInfusionado75DeDanoF"
+      "app.legacyP.proyectilMagicoDelElementoInfusionado75DeDanoF",
+      "skill.atkInfused.tooltipDescription",
+      "skill.atkInfused.battleTooltipDescription"
     ],
     "Proyectil mágico hacia el enemigo más cercano.": [
-      "app.legacyP.proyectilMagicoHaciaElEnemigoMasCercano"
+      "app.legacyP.proyectilMagicoHaciaElEnemigoMasCercano",
+      "skill.atkRod.tooltipDescription",
+      "skill.atkRod.battleTooltipDescription"
     ],
     "proyectil": [
       "app.legacyP.proyectilXb0c83e5f43",
@@ -21980,13 +22015,17 @@
       "wiki.skill.envenom.description"
     ],
     "Puñaladas muy rápidas al enemigo más cercano.": [
-      "app.legacyP.punaladasMuyRapidasAlEnemigoMasCercano"
+      "app.legacyP.punaladasMuyRapidasAlEnemigoMasCercano",
+      "skill.atkDagger.tooltipDescription",
+      "skill.atkDagger.battleTooltipDescription"
     ],
     "Puñetazo de roble": [
       "app.legacyP.punetazoDeRoble"
     ],
     "Puñetazos muy rápidos al enemigo más cercano.": [
-      "app.legacyP.punetazosMuyRapidosAlEnemigoMasCercano"
+      "app.legacyP.punetazosMuyRapidosAlEnemigoMasCercano",
+      "skill.atkKnuckle.tooltipDescription",
+      "skill.atkKnuckle.battleTooltipDescription"
     ],
     "Puños encadenados": [
       "app.legacyP.punosEncadenados"
@@ -24161,7 +24200,8 @@
     ],
     "Sueño": [
       "app.legacyS.sueno",
-      "battle.dataLabel.sleepXacdb4d28"
+      "battle.dataLabel.sleepXacdb4d28",
+      "skill.effectLabel.sleep"
     ],
     "Suerte: +0,3% de crítico, +0,1% de Flee y +0,05% de doble casteo por punto.": [
       "app.legacyS.suerte03DeCritico01DeFleeY005DeDobleCasteoPorP",
@@ -24295,7 +24335,9 @@
       "equipment.1958.presetName"
     ],
     "Tajo al enemigo más cercano.": [
-      "app.legacyT.tajoAlEnemigoMasCercano"
+      "app.legacyT.tajoAlEnemigoMasCercano",
+      "skill.atkSword.tooltipDescription",
+      "skill.atkSword.battleTooltipDescription"
     ],
     "Tajo del caudillo": [
       "app.legacyT.tajoDelCaudillo",
@@ -24306,7 +24348,9 @@
       "battle.dataLabel.generalSCleaveXfd47c4b2"
     ],
     "Tajo lento y muy potente.": [
-      "app.legacyT.tajoLentoYMuyPotente"
+      "app.legacyT.tajoLentoYMuyPotente",
+      "skill.atkTwohand.tooltipDescription",
+      "skill.atkTwohand.battleTooltipDescription"
     ],
     "Tajo lento y potente que empuja al enemigo.": [
       "app.legacyT.tajoLentoYPotenteQueEmpujaAlEnemigo"
@@ -25521,7 +25565,9 @@
       "app.legacyU.unaNanaQueDuerme0SALosEnemigosCercanosLosJefes"
     ],
     "Una nota que vuela hasta el enemigo más cercano.": [
-      "app.legacyU.unaNotaQueVuelaHastaElEnemigoMasCercano"
+      "app.legacyU.unaNotaQueVuelaHastaElEnemigoMasCercano",
+      "skill.atkInstrument.tooltipDescription",
+      "skill.atkInstrument.battleTooltipDescription"
     ],
     "¿Una poción, quizá?": [
       "app.legacyU.unaPocionQuiza",
@@ -27918,374 +27964,476 @@
     ],
     "Abracadabra": [
       "skill.abracadabra.name",
-      "talent.sage2S2.name"
+      "talent.sage2S2.name",
+      "skill.abracadabra.originalName"
     ],
     "Acid Terror": [
       "skill.acidTerror.name",
-      "talent.alchemist0S1.name"
+      "talent.alchemist0S1.name",
+      "skill.acidTerror.originalName"
     ],
     "Angelus": [
       "skill.angelus.name",
-      "talent.acolyte0Angelus.name"
+      "talent.acolyte0Angelus.name",
+      "skill.angelus.originalName"
     ],
     "Aqua Benedicta": [
-      "skill.aquaBenedicta.name"
+      "skill.aquaBenedicta.name",
+      "skill.aquaBenedicta.originalName"
     ],
     "Arcane Shot": [
-      "skill.arcaneShot.name"
+      "skill.arcaneShot.name",
+      "skill.arcaneShot.originalName"
     ],
     "Arrow Rain": [
-      "skill.arrowRain.name"
+      "skill.arrowRain.name",
+      "skill.arrowRain.originalName"
     ],
     "Arrow Repel": [
-      "skill.arrowRepel.name"
+      "skill.arrowRepel.name",
+      "skill.arrowRepel.originalName"
     ],
     "Arrow Shower": [
-      "skill.arrowShower.name"
+      "skill.arrowShower.name",
+      "skill.arrowShower.originalName"
     ],
     "Arrow Vulcan": [
       "skill.arrowVulcan.name",
-      "talent.bard0S1.name"
+      "talent.bard0S1.name",
+      "skill.arrowVulcan.originalName"
     ],
     "Asura Strike": [
       "skill.asuraStrike.name",
-      "talent.monk2S2.name"
+      "talent.monk2S2.name",
+      "skill.asuraStrike.originalName"
     ],
     "Auto Berserk": [
       "skill.autoBerserk.name",
-      "talent.swordsman1AutoBerserk.name"
+      "talent.swordsman1AutoBerserk.name",
+      "skill.autoBerserk.originalName"
     ],
     "Counter Attack": [
       "skill.autoCounter.name",
-      "talent.knight2S1.name"
+      "talent.knight2S1.name",
+      "skill.autoCounter.originalName"
     ],
     "Auto Guard": [
       "skill.autoGuard.name",
-      "talent.crusader2S2.name"
+      "talent.crusader2S2.name",
+      "skill.autoGuard.originalName"
     ],
     "Axe Boomerang": [
       "skill.axeBoomerang.name",
-      "talent.blacksmith0S2.name"
+      "talent.blacksmith0S2.name",
+      "skill.axeBoomerang.originalName"
     ],
     "Axe Tornado": [
       "skill.axeTornado.name",
-      "talent.blacksmith0S1.name"
+      "talent.blacksmith0S1.name",
+      "skill.axeTornado.originalName"
     ],
     "Back Stab": [
       "skill.backStab.name",
-      "talent.rogue0S1.name"
+      "talent.rogue0S1.name",
+      "skill.backStab.originalName"
     ],
     "Bash": [
-      "skill.bash.name"
+      "skill.bash.name",
+      "skill.bash.originalName"
     ],
     "Beast Strafing": [
       "skill.beastStrafing.name",
-      "talent.hunter2BeastStrafing.name"
+      "talent.hunter2BeastStrafing.name",
+      "skill.beastStrafing.originalName"
     ],
     "Benedictio": [
       "skill.benedictio.name",
-      "talent.priest1S1.name"
+      "talent.priest1S1.name",
+      "skill.benedictio.originalName"
     ],
     "Blessing": [
-      "skill.blessing.name"
+      "skill.blessing.name",
+      "skill.blessing.originalName"
     ],
     "Blitz Beat": [
       "skill.blitzBeat.name",
-      "talent.hunter0Blitz.name"
+      "talent.hunter0Blitz.name",
+      "skill.blitzBeat.originalName"
     ],
     "Bowling Bash": [
       "skill.bowlingBash.name",
-      "talent.knight2S2.name"
+      "talent.knight2S2.name",
+      "skill.bowlingBash.originalName"
     ],
     "Brandish Spear": [
       "skill.brandishSpear.name",
-      "talent.knight0S1.name"
+      "talent.knight0S1.name",
+      "skill.brandishSpear.originalName"
     ],
     "Call Homunculus": [
       "skill.callHomunculus.name",
-      "talent.alchemist1S1.name"
+      "talent.alchemist1S1.name",
+      "skill.callHomunculus.originalName"
     ],
     "Call Spirits": [
       "skill.callSpirits.name",
-      "talent.monk0S1.name"
+      "talent.monk0S1.name",
+      "skill.callSpirits.originalName"
     ],
     "Caltrops": [
-      "skill.caltrops.name"
+      "skill.caltrops.name",
+      "skill.caltrops.originalName"
     ],
     "Cart Revolution": [
-      "skill.cartRevolution.name"
+      "skill.cartRevolution.name",
+      "skill.cartRevolution.originalName"
     ],
     "Cart Rush": [
-      "skill.cartRush.name"
+      "skill.cartRush.name",
+      "skill.cartRush.originalName"
     ],
     "Chain Action": [
       "skill.chainAction.name",
-      "talent.gunslinger0ChainAction.name"
+      "talent.gunslinger0ChainAction.name",
+      "skill.chainAction.originalName"
     ],
     "Chain Combo": [
       "skill.chainCombo.name",
-      "talent.monk1S1.name"
+      "talent.monk1S1.name",
+      "skill.chainCombo.originalName"
     ],
     "Charge Attack": [
       "skill.chargeAttack.name",
-      "talent.knight0S2.name"
+      "talent.knight0S2.name",
+      "skill.chargeAttack.originalName"
     ],
     "Chemical Protection": [
       "skill.chemicalProtection.name",
-      "talent.alchemist2S2.name"
+      "talent.alchemist2S2.name",
+      "skill.chemicalProtection.originalName"
     ],
     "Cicada Skin Shed": [
       "skill.cicada.name",
-      "talent.ninja2Cicada.name"
+      "talent.ninja2Cicada.name",
+      "skill.cicada.originalName"
     ],
     "Claymore Trap": [
       "skill.claymoreTrap.name",
-      "talent.hunter1Claymore.name"
+      "talent.hunter1Claymore.name",
+      "skill.claymoreTrap.originalName"
     ],
     "Cloaking": [
       "skill.cloaking.name",
-      "talent.assassin2S1.name"
+      "talent.assassin2S1.name",
+      "skill.cloaking.originalName"
     ],
     "Cold Bolt": [
-      "skill.coldbolt.name"
+      "skill.coldbolt.name",
+      "skill.coldbolt.originalName"
     ],
     "Combo Finish": [
       "skill.comboFinish.name",
-      "talent.monk1S2.name"
+      "talent.monk1S2.name",
+      "skill.comboFinish.originalName"
     ],
     "Improve Concentration": [
-      "skill.concentration.name"
+      "skill.concentration.name",
+      "skill.concentration.originalName"
     ],
     "Counter Kick": [
-      "skill.counterKick.name"
+      "skill.counterKick.name",
+      "skill.counterKick.originalName"
     ],
     "Crazy Uproar": [
-      "skill.crazyUproar.name"
+      "skill.crazyUproar.name",
+      "skill.crazyUproar.originalName"
     ],
     "Dagger Throwing Practice": [
       "skill.daggerThrowing.name",
-      "talent.ninja0DaggerThrowing.name"
+      "talent.ninja0DaggerThrowing.name",
+      "skill.daggerThrowing.originalName"
     ],
     "Decrease AGI": [
-      "skill.decreaseAgi.name"
+      "skill.decreaseAgi.name",
+      "skill.decreaseAgi.originalName"
     ],
     "Deluge": [
       "skill.deluge.name",
-      "talent.sage0S2.name"
+      "talent.sage0S2.name",
+      "skill.deluge.originalName"
     ],
     "Demon Bane": [
       "skill.demonBane.name",
-      "talent.acolyte1DemonBane.name"
+      "talent.acolyte1DemonBane.name",
+      "skill.demonBane.originalName"
     ],
     "Demonstration": [
       "skill.demonstration.name",
-      "talent.alchemist0S2.name"
+      "talent.alchemist0S2.name",
+      "skill.demonstration.originalName"
     ],
     "Demoralizing Shout": [
-      "skill.demoralizingShout.name"
+      "skill.demoralizingShout.name",
+      "skill.demoralizingShout.originalName"
     ],
     "Desperado": [
-      "skill.desperado.name"
+      "skill.desperado.name",
+      "skill.desperado.originalName"
     ],
     "Detecting": [
       "skill.detecting.name",
-      "talent.hunter0Detecting.name"
+      "talent.hunter0Detecting.name",
+      "skill.detecting.originalName"
     ],
     "Discount": [
       "skill.discount.name",
-      "talent.merchant0Discount.name"
+      "talent.merchant0Discount.name",
+      "skill.discount.originalName"
     ],
     "Dissonance": [
       "skill.dissonance.name",
-      "talent.bard0S2.name"
+      "talent.bard0S2.name",
+      "skill.dissonance.originalName"
     ],
     "Divest Weapon": [
       "skill.divestWeapon.name",
-      "talent.rogue1S1.name"
+      "talent.rogue1S1.name",
+      "skill.divestWeapon.originalName"
     ],
     "Divine Protection": [
       "skill.divineProtection.name",
-      "talent.acolyte0DivineProtection.name"
+      "talent.acolyte0DivineProtection.name",
+      "skill.divineProtection.originalName"
     ],
     "Double Attack": [
       "skill.doubleAttack.name",
-      "talent.thief1DoubleAttack.name"
+      "talent.thief1DoubleAttack.name",
+      "skill.doubleAttack.originalName"
     ],
     "Double Strafe": [
-      "skill.doubleStrafe.name"
+      "skill.doubleStrafe.name",
+      "skill.doubleStrafe.originalName"
     ],
     "A Drum on the Battlefield": [
       "skill.drumBattlefield.name",
-      "talent.bard2S1.name"
+      "talent.bard2S1.name",
+      "skill.drumBattlefield.originalName"
     ],
     "Earth Spike": [
       "skill.earthSpike.name",
-      "talent.sage1S1.name"
+      "talent.sage1S1.name",
+      "skill.earthSpike.originalName"
     ],
     "Enchant Poison": [
       "skill.enchantPoison.name",
-      "talent.assassin1S1.name"
+      "talent.assassin1S1.name",
+      "skill.enchantPoison.originalName"
     ],
     "Endure": [
-      "skill.endure.name"
+      "skill.endure.name",
+      "skill.endure.originalName"
     ],
     "Energy Coat": [
       "skill.energyCoat.name",
-      "talent.mage1EnergyCoat.name"
+      "talent.mage1EnergyCoat.name",
+      "skill.energyCoat.originalName"
     ],
     "Enlarge Weight Limit": [
-      "skill.enlargeWeight.name"
+      "skill.enlargeWeight.name",
+      "skill.enlargeWeight.originalName"
     ],
     "Envenom": [
-      "skill.envenom.name"
+      "skill.envenom.name",
+      "skill.envenom.originalName"
     ],
     "Esma": [
       "skill.esma.name",
-      "talent.soulLinker0S1.name"
+      "talent.soulLinker0S1.name",
+      "skill.esma.originalName"
     ],
     "Estin": [
       "skill.estin.name",
-      "talent.soulLinker0S2.name"
+      "talent.soulLinker0S2.name",
+      "skill.estin.originalName"
     ],
     "Estun": [
       "skill.estun.name",
-      "talent.soulLinker1S1.name"
+      "talent.soulLinker1S1.name",
+      "skill.estun.originalName"
     ],
     "Falling Star": [
       "skill.fallingStar.name",
-      "talent.starGladiator2S1.name"
+      "talent.starGladiator2S1.name",
+      "skill.fallingStar.originalName"
     ],
     "Fan of Knives": [
-      "skill.fanOfKnives.name"
+      "skill.fanOfKnives.name",
+      "skill.fanOfKnives.originalName"
     ],
     "Finger Offensive": [
       "skill.fingerOffensive.name",
-      "talent.monk0S2.name"
+      "talent.monk0S2.name",
+      "skill.fingerOffensive.originalName"
     ],
     "Flecha ígnea": [
-      "skill.fireArrow.name"
+      "skill.fireArrow.name",
+      "skill.fireArrow.originalName"
     ],
     "Fire Pillar": [
       "skill.firePillar.name",
-      "talent.wizard0S2.name"
+      "talent.wizard0S2.name",
+      "skill.firePillar.originalName"
     ],
     "Fire Wall": [
-      "skill.fireWall.name"
+      "skill.fireWall.name",
+      "skill.fireWall.originalName"
     ],
     "Fire Bolt": [
-      "skill.firebolt.name"
+      "skill.firebolt.name",
+      "skill.firebolt.originalName"
     ],
     "Flaming Petals": [
-      "skill.flamingPetals.name"
+      "skill.flamingPetals.name",
+      "skill.flamingPetals.originalName"
     ],
     "Frost Diver": [
-      "skill.frostDiver.name"
+      "skill.frostDiver.name",
+      "skill.frostDiver.originalName"
     ],
     "Frost Nova": [
       "skill.frostNova.name",
-      "talent.wizard1S1.name"
+      "talent.wizard1S1.name",
+      "skill.frostNova.originalName"
     ],
     "Full Moon Kick": [
       "skill.fullMoonKick.name",
-      "talent.starGladiator1S1.name"
+      "talent.starGladiator1S1.name",
+      "skill.fullMoonKick.originalName"
     ],
     "Fury": [
       "skill.fury.name",
-      "talent.monk2S1.name"
+      "talent.monk2S1.name",
+      "skill.fury.originalName"
     ],
     "Graffiti": [
       "skill.graffiti.name",
-      "talent.rogue2S2.name"
+      "talent.rogue2S2.name",
+      "skill.graffiti.originalName"
     ],
     "Grand Cross": [
       "skill.grandCross.name",
-      "talent.crusader1S2.name"
+      "talent.crusader1S2.name",
+      "skill.grandCross.originalName"
     ],
     "Greed": [
       "skill.greed.name",
-      "talent.blacksmith2S1.name"
+      "talent.blacksmith2S1.name",
+      "skill.greed.originalName"
     ],
     "Grimtooth": [
       "skill.grimtooth.name",
-      "talent.assassin0S2.name"
+      "talent.assassin0S2.name",
+      "skill.grimtooth.originalName"
     ],
     "Ground Drift": [
-      "skill.groundDrift.name"
+      "skill.groundDrift.name",
+      "skill.groundDrift.originalName"
     ],
     "Heal": [
-      "skill.heal.name"
+      "skill.heal.name",
+      "skill.heal.originalName"
     ],
     "Heaven's Drive": [
       "skill.heavensDrive.name",
-      "talent.sage1S2.name"
+      "talent.sage1S2.name",
+      "skill.heavensDrive.originalName"
     ],
     "Heel Drop": [
-      "skill.heelDrop.name"
+      "skill.heelDrop.name",
+      "skill.heelDrop.originalName"
     ],
     "Hiding": [
-      "skill.hiding.name"
+      "skill.hiding.name",
+      "skill.hiding.originalName"
     ],
     "Hindsight": [
       "skill.hindsight.name",
-      "talent.sage2S1.name"
+      "talent.sage2S1.name",
+      "skill.hindsight.originalName"
     ],
     "Holy Cross": [
       "skill.holyCross.name",
-      "talent.crusader1S1.name"
+      "talent.crusader1S1.name",
+      "skill.holyCross.originalName"
     ],
     "Holy Light": [
-      "skill.holyLight.name"
+      "skill.holyLight.name",
+      "skill.holyLight.originalName"
     ],
     "Golpe sagrado": [
-      "skill.holySmite.name"
+      "skill.holySmite.name",
+      "skill.holySmite.originalName"
     ],
     "Vanilmirth": [
-      "skill.homunculus.name"
+      "skill.homunculus.name",
+      "skill.homunculus.originalName"
     ],
     "Increase HP Recovery": [
-      "skill.hpRecovery.name"
+      "skill.hpRecovery.name",
+      "skill.hpRecovery.originalName"
     ],
     "Throw Huuma Shuriken": [
-      "skill.huuma.name"
+      "skill.huuma.name",
+      "skill.huuma.originalName"
     ],
     "Impositio Manus": [
       "skill.impositio.name",
-      "talent.priest2S1.name"
+      "talent.priest2S1.name",
+      "skill.impositio.originalName"
     ],
     "Improve Dodge": [
       "skill.improveDodge.name",
-      "talent.thief2ImproveDodge.name"
+      "talent.thief2ImproveDodge.name",
+      "skill.improveDodge.originalName"
     ],
     "Increase AGI": [
       "skill.increaseAgi.name",
-      "talent.acolyte2IncreaseAgi.name"
+      "talent.acolyte2IncreaseAgi.name",
+      "skill.increaseAgi.originalName"
     ],
     "Intimidate": [
       "skill.intimidate.name",
-      "talent.rogue1S2.name"
+      "talent.rogue1S2.name",
+      "skill.intimidate.originalName"
     ],
     "Jupitel Thunder": [
       "skill.jupitelThunder.name",
-      "talent.wizard2S1.name"
+      "talent.wizard2S1.name",
+      "skill.jupitelThunder.originalName"
     ],
     "Kaahi": [
       "skill.kaahi.name",
-      "talent.soulLinker2S1.name"
+      "talent.soulLinker2S1.name",
+      "skill.kaahi.originalName"
     ],
     "Kaizel": [
       "skill.kaizel.name",
-      "talent.soulLinker1S2.name"
+      "talent.soulLinker1S2.name",
+      "skill.kaizel.originalName"
     ],
     "Kaupe": [
       "skill.kaupe.name",
-      "talent.soulLinker2S2.name"
+      "talent.soulLinker2S2.name",
+      "skill.kaupe.originalName"
     ],
     "Kihop": [
       "skill.kihop.name",
-      "talent.taekwon1Kihop.name"
+      "talent.taekwon1Kihop.name",
+      "skill.kihop.originalName"
     ],
     "Throw Kunai": [
-      "skill.kunai.name"
+      "skill.kunai.name",
+      "skill.kunai.originalName"
     ],
     "Ahora {v}": [
       "skill.legacyA.ahoraV",
@@ -28363,79 +28511,99 @@
       "achievement.perk.reroll.name"
     ],
     "Lightning Bolt": [
-      "skill.lightning.name"
+      "skill.lightning.name",
+      "skill.lightning.originalName"
     ],
     "Lightning Strike": [
-      "skill.lightningStrike.name"
+      "skill.lightningStrike.name",
+      "skill.lightningStrike.originalName"
     ],
     "Loki's Veil": [
       "skill.lokisVeil.name",
-      "talent.bard1S2.name"
+      "talent.bard1S2.name",
+      "skill.lokisVeil.originalName"
     ],
     "Lord of Vermilion": [
       "skill.lordOfVermilion.name",
-      "talent.wizard2S2.name"
+      "talent.wizard2S2.name",
+      "skill.lordOfVermilion.originalName"
     ],
     "Lullaby": [
       "skill.lullaby.name",
-      "talent.bard1S1.name"
+      "talent.bard1S1.name",
+      "skill.lullaby.originalName"
     ],
     "Madness Canceller": [
       "skill.madnessCanceller.name",
-      "talent.gunslinger1Madness.name"
+      "talent.gunslinger1Madness.name",
+      "skill.madnessCanceller.originalName"
     ],
     "Magnificat": [
       "skill.magnificat.name",
-      "talent.priest2S2.name"
+      "talent.priest2S2.name",
+      "skill.magnificat.originalName"
     ],
     "Magnum Break": [
-      "skill.magnum.name"
+      "skill.magnum.name",
+      "skill.magnum.originalName"
     ],
     "Magnus Exorcismus": [
       "skill.magnusExorcismus.name",
-      "talent.priest1S2.name"
+      "talent.priest1S2.name",
+      "skill.magnusExorcismus.originalName"
     ],
     "Arrow Crafting": [
       "skill.makingArrow.name",
-      "talent.archer2ArrowCrafting.name"
+      "talent.archer2ArrowCrafting.name",
+      "skill.makingArrow.originalName"
     ],
     "Mammonite": [
-      "skill.mammonite.name"
+      "skill.mammonite.name",
+      "skill.mammonite.originalName"
     ],
     "Meteor Storm": [
       "skill.meteorStorm.name",
-      "talent.wizard0S1.name"
+      "talent.wizard0S1.name",
+      "skill.meteorStorm.originalName"
     ],
     "Mild Wind": [
       "skill.mildWind.name",
-      "talent.taekwon0MildWind.name"
+      "talent.taekwon0MildWind.name",
+      "skill.mildWind.originalName"
     ],
     "Napalm Beat": [
-      "skill.napalm.name"
+      "skill.napalm.name",
+      "skill.napalm.originalName"
     ],
     "New Moon Kick": [
       "skill.newMoonKick.name",
-      "talent.starGladiator1S2.name"
+      "talent.starGladiator1S2.name",
+      "skill.newMoonKick.originalName"
     ],
     "Soul": [
       "skill.ninjaSoul.name",
-      "talent.ninja1NinjaSoul.name"
+      "talent.ninja1NinjaSoul.name",
+      "skill.ninjaSoul.originalName"
     ],
     "Ore Discovery": [
       "skill.oreDiscovery.name",
-      "talent.blacksmith2S2.name"
+      "talent.blacksmith2S2.name",
+      "skill.oreDiscovery.originalName"
     ],
     "Overcharge": [
       "skill.overcharge.name",
-      "talent.merchant0Overcharge.name"
+      "talent.merchant0Overcharge.name",
+      "skill.overcharge.originalName"
     ],
     "Owl's Eye": [
       "skill.owlsEye.name",
-      "talent.archer0OwlsEye.name"
+      "talent.archer0OwlsEye.name",
+      "skill.owlsEye.originalName"
     ],
     "Peaceful Break": [
       "skill.peacefulBreak.name",
-      "talent.taekwon2PeacefulBreak.name"
+      "talent.taekwon2PeacefulBreak.name",
+      "skill.peacefulBreak.originalName"
     ],
     "Tu montura: pisotea a los enemigos al cabalgar entre ellos.": [
       "skill.peco.description",
@@ -28444,209 +28612,266 @@
     ],
     "Peco Peco": [
       "skill.peco.name",
-      "wiki.guide.pecoPeco"
+      "wiki.guide.pecoPeco",
+      "skill.peco.originalName"
     ],
     "Phantasmic Arrow": [
       "skill.phantasmicArrow.name",
-      "talent.hunter2Phantasmic.name"
+      "talent.hunter2Phantasmic.name",
+      "skill.phantasmicArrow.originalName"
     ],
     "Pierce": [
       "skill.pierce.name",
-      "talent.knight1S1.name"
+      "talent.knight1S1.name",
+      "skill.pierce.originalName"
     ],
     "Poison Bomb": [
-      "skill.poisonBomb.name"
+      "skill.poisonBomb.name",
+      "skill.poisonBomb.originalName"
     ],
     "Potion Pitcher": [
       "skill.potionPitcher.name",
-      "talent.alchemist2S1.name"
+      "talent.alchemist2S1.name",
+      "skill.potionPitcher.originalName"
     ],
     "Provoke": [
-      "skill.provoke.name"
+      "skill.provoke.name",
+      "skill.provoke.originalName"
     ],
     "Pushcart": [
       "skill.pushcart.name",
-      "talent.merchant1Pushcart.name"
+      "talent.merchant1Pushcart.name",
+      "skill.pushcart.originalName"
     ],
     "Raid": [
       "skill.raid.name",
-      "talent.rogue0S2.name"
+      "talent.rogue0S2.name",
+      "skill.raid.originalName"
     ],
     "Rapid Shower": [
-      "skill.rapidShower.name"
+      "skill.rapidShower.name",
+      "skill.rapidShower.originalName"
     ],
     "Retirada": [
-      "skill.retreat.name"
+      "skill.retreat.name",
+      "skill.retreat.originalName"
     ],
     "Roundhouse": [
-      "skill.roundhouse.name"
+      "skill.roundhouse.name",
+      "skill.roundhouse.originalName"
     ],
     "Rush Quake": [
       "skill.rushQuake.name",
-      "talent.blacksmith1S2.name"
+      "talent.blacksmith1S2.name",
+      "skill.rushQuake.originalName"
     ],
     "Ruwach": [
-      "skill.ruwach.name"
+      "skill.ruwach.name",
+      "skill.ruwach.originalName"
     ],
     "Safety Wall": [
       "skill.safetyWall.name",
-      "talent.priest0S2.name"
+      "talent.priest0S2.name",
+      "skill.safetyWall.originalName"
     ],
     "Sanctuary": [
       "skill.sanctuary.name",
-      "talent.priest0S1.name"
+      "talent.priest0S1.name",
+      "skill.sanctuary.originalName"
     ],
     "Sand Attack": [
-      "skill.sandAttack.name"
+      "skill.sandAttack.name",
+      "skill.sandAttack.originalName"
     ],
     "Sandman": [
       "skill.sandman.name",
-      "talent.hunter1Sandman.name"
+      "talent.hunter1Sandman.name",
+      "skill.sandman.originalName"
     ],
     "Shadowstep": [
-      "skill.shadowstep.name"
+      "skill.shadowstep.name",
+      "skill.shadowstep.originalName"
     ],
     "Shield Bash": [
       "skill.shieldBash.name",
-      "wiki.guide.shieldBash"
+      "wiki.guide.shieldBash",
+      "skill.shieldBash.originalName"
     ],
     "Shield Boomerang": [
       "skill.shieldBoomerang.name",
-      "talent.crusader2S1.name"
+      "talent.crusader2S1.name",
+      "skill.shieldBoomerang.originalName"
     ],
     "Shield Charge": [
       "skill.shieldCharge.name",
-      "talent.crusader0S2.name"
+      "talent.crusader0S2.name",
+      "skill.shieldCharge.originalName"
     ],
     "Throw Shuriken": [
-      "skill.shuriken.name"
+      "skill.shuriken.name",
+      "skill.shuriken.originalName"
     ],
     "Invulnerable Siegfried": [
       "skill.siegfried.name",
-      "talent.bard2S2.name"
+      "talent.bard2S2.name",
+      "skill.siegfried.originalName"
     ],
     "Sight": [
-      "skill.sight.name"
+      "skill.sight.name",
+      "skill.sight.originalName"
     ],
     "Signum Crucis": [
-      "skill.signumCrucis.name"
+      "skill.signumCrucis.name",
+      "skill.signumCrucis.originalName"
     ],
     "Single Action": [
       "skill.singleAction.name",
-      "talent.gunslinger2SingleAction.name"
+      "talent.gunslinger2SingleAction.name",
+      "skill.singleAction.originalName"
     ],
     "Snake Eye": [
       "skill.snakeEye.name",
-      "talent.gunslinger2SnakeEye.name"
+      "talent.gunslinger2SnakeEye.name",
+      "skill.snakeEye.originalName"
     ],
     "Solar Burst": [
       "skill.solarBurst.name",
-      "talent.starGladiator0S2.name"
+      "talent.starGladiator0S2.name",
+      "skill.solarBurst.originalName"
     ],
     "Sonic Blow": [
       "skill.sonicBlow.name",
-      "talent.assassin0S1.name"
+      "talent.assassin0S1.name",
+      "skill.sonicBlow.originalName"
     ],
     "Soul Strike": [
-      "skill.soulStrike.name"
+      "skill.soulStrike.name",
+      "skill.soulStrike.originalName"
     ],
     "Increase SP Recovery": [
       "skill.spRecovery.name",
-      "talent.mage1FrostDmg.name"
+      "talent.mage1FrostDmg.name",
+      "skill.spRecovery.originalName"
     ],
     "Spear Boomerang": [
       "skill.spearBoomerang.name",
-      "talent.knight1S2.name"
+      "talent.knight1S2.name",
+      "skill.spearBoomerang.originalName"
     ],
     "Spear Quicken": [
       "skill.spearQuicken.name",
-      "talent.crusader0S1.name"
+      "talent.crusader0S1.name",
+      "skill.spearQuicken.originalName"
     ],
     "Spread Attack": [
-      "skill.spreadAttack.name"
+      "skill.spreadAttack.name",
+      "skill.spreadAttack.originalName"
     ],
     "Sprint": [
-      "skill.sprint.name"
+      "skill.sprint.name",
+      "skill.sprint.originalName"
     ],
     "Steal": [
-      "skill.steal.name"
+      "skill.steal.name",
+      "skill.steal.originalName"
     ],
     "Steal Coin": [
       "skill.stealCoin.name",
-      "talent.rogue2S1.name"
+      "talent.rogue2S1.name",
+      "skill.stealCoin.originalName"
     ],
     "Stone Curse": [
       "skill.stoneCurse.name",
-      "talent.mage2StoneCurse.name"
+      "talent.mage2StoneCurse.name",
+      "skill.stoneCurse.originalName"
     ],
     "Storm Gust": [
       "skill.stormGust.name",
-      "talent.wizard1S2.name"
+      "talent.wizard1S2.name",
+      "skill.stormGust.originalName"
     ],
     "Summon Flora": [
       "skill.summonFlora.name",
-      "talent.alchemist1S2.name"
+      "talent.alchemist1S2.name",
+      "skill.summonFlora.originalName"
     ],
     "Sword Dance": [
-      "skill.swordDance.name"
+      "skill.swordDance.name",
+      "skill.swordDance.originalName"
     ],
     "Sword Mastery": [
       "skill.swordMastery.name",
-      "talent.swordsman0SwordMastery.name"
+      "talent.swordsman0SwordMastery.name",
+      "skill.swordMastery.originalName"
     ],
     "Throw Stone": [
-      "skill.throwStone.name"
+      "skill.throwStone.name",
+      "skill.throwStone.originalName"
     ],
     "Thunderstorm": [
-      "skill.thunderstorm.name"
+      "skill.thunderstorm.name",
+      "skill.thunderstorm.originalName"
     ],
     "Tornado Kick": [
-      "skill.tornadoKick.name"
+      "skill.tornadoKick.name",
+      "skill.tornadoKick.originalName"
     ],
     "Tracking": [
-      "skill.tracking.name"
+      "skill.tracking.name",
+      "skill.tracking.originalName"
     ],
     "Triple Action": [
-      "skill.tripleAction.name"
+      "skill.tripleAction.name",
+      "skill.tripleAction.originalName"
     ],
     "Two-Hand Mastery": [
       "skill.twoHand.name",
-      "talent.swordsman0TwoHand.name"
+      "talent.swordsman0TwoHand.name",
+      "skill.twoHand.originalName"
     ],
     "Union of the Sun, Moon and Stars": [
       "skill.union.name",
-      "talent.starGladiator2S2.name"
+      "talent.starGladiator2S2.name",
+      "skill.union.originalName"
     ],
     "Vending": [
       "skill.vending.name",
-      "wiki.guide.vending"
+      "wiki.guide.vending",
+      "skill.vending.originalName"
     ],
     "Venom Dust": [
       "skill.venomDust.name",
-      "talent.assassin1S2.name"
+      "talent.assassin1S2.name",
+      "skill.venomDust.originalName"
     ],
     "Venom Knife": [
       "skill.venomKnife.name",
-      "talent.assassin2S2.name"
+      "talent.assassin2S2.name",
+      "skill.venomKnife.originalName"
     ],
     "Volcano": [
       "skill.volcano.name",
-      "talent.sage0S1.name"
+      "talent.sage0S1.name",
+      "skill.volcano.originalName"
     ],
     "Vulture's Eye": [
       "skill.vulturesEye.name",
-      "talent.archer0VulturesEye.name"
+      "talent.archer0VulturesEye.name",
+      "skill.vulturesEye.originalName"
     ],
     "Warmth of the Sun": [
       "skill.warmthSun.name",
-      "talent.starGladiator0S1.name"
+      "talent.starGladiator0S1.name",
+      "skill.warmthSun.originalName"
     ],
     "Weapon Perfection": [
       "skill.weaponPerfection.name",
-      "talent.blacksmith1S1.name"
+      "talent.blacksmith1S1.name",
+      "skill.weaponPerfection.originalName"
     ],
     "Zeny Rain": [
-      "skill.zenyRain.name"
+      "skill.zenyRain.name",
+      "skill.zenyRain.originalName"
     ],
     "Isla de Byalan": [
       "plaza.town.stage.byalan",
@@ -33345,7 +33570,8 @@
       "equipment.affix.cd",
       "wiki.legacyC.celeridad",
       "wiki.guide.haste",
-      "tower.upgrade.haste.name"
+      "tower.upgrade.haste.name",
+      "skill.effectLabel.haste"
     ],
     "clic": [
       "wiki.legacyC.clic",
@@ -86386,6 +86612,910 @@
     },
     "job.soulLinker.statWindowName": {
       "source": "Soul Linker",
+      "context": "text"
+    },
+    "skill.brandishSpear.originalName": {
+      "source": "Brandish Spear",
+      "context": "text"
+    },
+    "skill.chargeAttack.originalName": {
+      "source": "Charge Attack",
+      "context": "text"
+    },
+    "skill.effectLabel.stun": {
+      "source": "Aturdimiento",
+      "context": "text"
+    },
+    "skill.pierce.originalName": {
+      "source": "Pierce",
+      "context": "text"
+    },
+    "skill.spearBoomerang.originalName": {
+      "source": "Spear Boomerang",
+      "context": "text"
+    },
+    "skill.autoCounter.originalName": {
+      "source": "Counter Attack",
+      "context": "text"
+    },
+    "skill.bowlingBash.originalName": {
+      "source": "Bowling Bash",
+      "context": "text"
+    },
+    "skill.spearQuicken.originalName": {
+      "source": "Spear Quicken",
+      "context": "text"
+    },
+    "skill.effectLabel.haste": {
+      "source": "Celeridad",
+      "context": "text"
+    },
+    "skill.shieldCharge.originalName": {
+      "source": "Shield Charge",
+      "context": "text"
+    },
+    "skill.effectLabel.stunChance": {
+      "source": "Probabilidad de aturdir",
+      "context": "text"
+    },
+    "skill.holyCross.originalName": {
+      "source": "Holy Cross",
+      "context": "text"
+    },
+    "skill.grandCross.originalName": {
+      "source": "Grand Cross",
+      "context": "text"
+    },
+    "skill.shieldBoomerang.originalName": {
+      "source": "Shield Boomerang",
+      "context": "text"
+    },
+    "skill.autoGuard.originalName": {
+      "source": "Auto Guard",
+      "context": "text"
+    },
+    "skill.effectLabel.blockChance": {
+      "source": "Probabilidad de bloquear",
+      "context": "text"
+    },
+    "skill.meteorStorm.originalName": {
+      "source": "Meteor Storm",
+      "context": "text"
+    },
+    "skill.firePillar.originalName": {
+      "source": "Fire Pillar",
+      "context": "text"
+    },
+    "skill.frostNova.originalName": {
+      "source": "Frost Nova",
+      "context": "text"
+    },
+    "skill.effectLabel.freezeChance": {
+      "source": "Probabilidad de congelar",
+      "context": "text"
+    },
+    "skill.stormGust.originalName": {
+      "source": "Storm Gust",
+      "context": "text"
+    },
+    "skill.jupitelThunder.originalName": {
+      "source": "Jupitel Thunder",
+      "context": "text"
+    },
+    "skill.lordOfVermilion.originalName": {
+      "source": "Lord of Vermilion",
+      "context": "text"
+    },
+    "skill.effectLabel.blindChance": {
+      "source": "Probabilidad de cegar",
+      "context": "text"
+    },
+    "skill.volcano.originalName": {
+      "source": "Volcano",
+      "context": "text"
+    },
+    "skill.deluge.originalName": {
+      "source": "Deluge",
+      "context": "text"
+    },
+    "skill.earthSpike.originalName": {
+      "source": "Earth Spike",
+      "context": "text"
+    },
+    "skill.heavensDrive.originalName": {
+      "source": "Heaven's Drive",
+      "context": "text"
+    },
+    "skill.hindsight.originalName": {
+      "source": "Hindsight",
+      "context": "text"
+    },
+    "skill.effectLabel.duration": {
+      "source": "Duración",
+      "context": "text"
+    },
+    "skill.abracadabra.originalName": {
+      "source": "Abracadabra",
+      "context": "text"
+    },
+    "skill.blitzBeat.originalName": {
+      "source": "Blitz Beat",
+      "context": "text"
+    },
+    "skill.detecting.originalName": {
+      "source": "Detecting",
+      "context": "text"
+    },
+    "skill.effectLabel.damageTaken": {
+      "source": "Daño extra que reciben",
+      "context": "text"
+    },
+    "skill.claymoreTrap.originalName": {
+      "source": "Claymore Trap",
+      "context": "text"
+    },
+    "skill.sandman.originalName": {
+      "source": "Sandman",
+      "context": "text"
+    },
+    "skill.effectLabel.sleep": {
+      "source": "Sueño",
+      "context": "text"
+    },
+    "skill.beastStrafing.originalName": {
+      "source": "Beast Strafing",
+      "context": "text"
+    },
+    "skill.phantasmicArrow.originalName": {
+      "source": "Phantasmic Arrow",
+      "context": "text"
+    },
+    "skill.arrowVulcan.originalName": {
+      "source": "Arrow Vulcan",
+      "context": "text"
+    },
+    "skill.dissonance.originalName": {
+      "source": "Dissonance",
+      "context": "text"
+    },
+    "skill.lullaby.originalName": {
+      "source": "Lullaby",
+      "context": "text"
+    },
+    "skill.lokisVeil.originalName": {
+      "source": "Loki's Veil",
+      "context": "text"
+    },
+    "skill.drumBattlefield.originalName": {
+      "source": "A Drum on the Battlefield",
+      "context": "text"
+    },
+    "skill.siegfried.originalName": {
+      "source": "Invulnerable Siegfried",
+      "context": "text"
+    },
+    "skill.sanctuary.originalName": {
+      "source": "Sanctuary",
+      "context": "text"
+    },
+    "skill.safetyWall.originalName": {
+      "source": "Safety Wall",
+      "context": "text"
+    },
+    "skill.benedictio.originalName": {
+      "source": "Benedictio",
+      "context": "text"
+    },
+    "skill.magnusExorcismus.originalName": {
+      "source": "Magnus Exorcismus",
+      "context": "text"
+    },
+    "skill.impositio.originalName": {
+      "source": "Impositio Manus",
+      "context": "text"
+    },
+    "skill.magnificat.originalName": {
+      "source": "Magnificat",
+      "context": "text"
+    },
+    "skill.callSpirits.originalName": {
+      "source": "Call Spirits",
+      "context": "text"
+    },
+    "skill.fingerOffensive.originalName": {
+      "source": "Finger Offensive",
+      "context": "text"
+    },
+    "skill.chainCombo.originalName": {
+      "source": "Chain Combo",
+      "context": "text"
+    },
+    "skill.comboFinish.originalName": {
+      "source": "Combo Finish",
+      "context": "text"
+    },
+    "skill.fury.originalName": {
+      "source": "Fury",
+      "context": "text"
+    },
+    "skill.asuraStrike.originalName": {
+      "source": "Asura Strike",
+      "context": "text"
+    },
+    "skill.sonicBlow.originalName": {
+      "source": "Sonic Blow",
+      "context": "text"
+    },
+    "skill.grimtooth.originalName": {
+      "source": "Grimtooth",
+      "context": "text"
+    },
+    "skill.enchantPoison.originalName": {
+      "source": "Enchant Poison",
+      "context": "text"
+    },
+    "skill.venomDust.originalName": {
+      "source": "Venom Dust",
+      "context": "text"
+    },
+    "skill.cloaking.originalName": {
+      "source": "Cloaking",
+      "context": "text"
+    },
+    "skill.venomKnife.originalName": {
+      "source": "Venom Knife",
+      "context": "text"
+    },
+    "skill.backStab.originalName": {
+      "source": "Back Stab",
+      "context": "text"
+    },
+    "skill.raid.originalName": {
+      "source": "Raid",
+      "context": "text"
+    },
+    "skill.divestWeapon.originalName": {
+      "source": "Divest Weapon",
+      "context": "text"
+    },
+    "skill.intimidate.originalName": {
+      "source": "Intimidate",
+      "context": "text"
+    },
+    "skill.stealCoin.originalName": {
+      "source": "Steal Coin",
+      "context": "text"
+    },
+    "skill.graffiti.originalName": {
+      "source": "Graffiti",
+      "context": "text"
+    },
+    "skill.axeTornado.originalName": {
+      "source": "Axe Tornado",
+      "context": "text"
+    },
+    "skill.axeBoomerang.originalName": {
+      "source": "Axe Boomerang",
+      "context": "text"
+    },
+    "skill.weaponPerfection.originalName": {
+      "source": "Weapon Perfection",
+      "context": "text"
+    },
+    "skill.rushQuake.originalName": {
+      "source": "Rush Quake",
+      "context": "text"
+    },
+    "skill.greed.originalName": {
+      "source": "Greed",
+      "context": "text"
+    },
+    "skill.oreDiscovery.originalName": {
+      "source": "Ore Discovery",
+      "context": "text"
+    },
+    "skill.acidTerror.originalName": {
+      "source": "Acid Terror",
+      "context": "text"
+    },
+    "skill.demonstration.originalName": {
+      "source": "Demonstration",
+      "context": "text"
+    },
+    "skill.callHomunculus.originalName": {
+      "source": "Call Homunculus",
+      "context": "text"
+    },
+    "skill.summonFlora.originalName": {
+      "source": "Summon Flora",
+      "context": "text"
+    },
+    "skill.potionPitcher.originalName": {
+      "source": "Potion Pitcher",
+      "context": "text"
+    },
+    "skill.chemicalProtection.originalName": {
+      "source": "Chemical Protection",
+      "context": "text"
+    },
+    "skill.warmthSun.originalName": {
+      "source": "Warmth of the Sun",
+      "context": "text"
+    },
+    "skill.solarBurst.originalName": {
+      "source": "Solar Burst",
+      "context": "text"
+    },
+    "skill.fullMoonKick.originalName": {
+      "source": "Full Moon Kick",
+      "context": "text"
+    },
+    "skill.newMoonKick.originalName": {
+      "source": "New Moon Kick",
+      "context": "text"
+    },
+    "skill.fallingStar.originalName": {
+      "source": "Falling Star",
+      "context": "text"
+    },
+    "skill.union.originalName": {
+      "source": "Union of the Sun, Moon and Stars",
+      "context": "text"
+    },
+    "skill.esma.originalName": {
+      "source": "Esma",
+      "context": "text"
+    },
+    "skill.estin.originalName": {
+      "source": "Estin",
+      "context": "text"
+    },
+    "skill.estun.originalName": {
+      "source": "Estun",
+      "context": "text"
+    },
+    "skill.kaizel.originalName": {
+      "source": "Kaizel",
+      "context": "text"
+    },
+    "skill.kaahi.originalName": {
+      "source": "Kaahi",
+      "context": "text"
+    },
+    "skill.kaupe.originalName": {
+      "source": "Kaupe",
+      "context": "text"
+    },
+    "skill.bash.originalName": {
+      "source": "Bash",
+      "context": "text"
+    },
+    "skill.magnum.originalName": {
+      "source": "Magnum Break",
+      "context": "text"
+    },
+    "skill.swordDance.originalName": {
+      "source": "Sword Dance",
+      "context": "text"
+    },
+    "skill.provoke.originalName": {
+      "source": "Provoke",
+      "context": "text"
+    },
+    "skill.demoralizingShout.originalName": {
+      "source": "Demoralizing Shout",
+      "context": "text"
+    },
+    "skill.shieldBash.originalName": {
+      "source": "Shield Bash",
+      "context": "text"
+    },
+    "skill.endure.originalName": {
+      "source": "Endure",
+      "context": "text"
+    },
+    "skill.hpRecovery.originalName": {
+      "source": "Increase HP Recovery",
+      "context": "text"
+    },
+    "skill.firebolt.originalName": {
+      "source": "Fire Bolt",
+      "context": "text"
+    },
+    "skill.coldbolt.originalName": {
+      "source": "Cold Bolt",
+      "context": "text"
+    },
+    "skill.lightning.originalName": {
+      "source": "Lightning Bolt",
+      "context": "text"
+    },
+    "skill.soulStrike.originalName": {
+      "source": "Soul Strike",
+      "context": "text"
+    },
+    "skill.napalm.originalName": {
+      "source": "Napalm Beat",
+      "context": "text"
+    },
+    "skill.fireWall.originalName": {
+      "source": "Fire Wall",
+      "context": "text"
+    },
+    "skill.frostDiver.originalName": {
+      "source": "Frost Diver",
+      "context": "text"
+    },
+    "skill.sight.originalName": {
+      "source": "Sight",
+      "context": "text"
+    },
+    "skill.thunderstorm.originalName": {
+      "source": "Thunderstorm",
+      "context": "text"
+    },
+    "skill.doubleStrafe.originalName": {
+      "source": "Double Strafe",
+      "context": "text"
+    },
+    "skill.arrowShower.originalName": {
+      "source": "Arrow Shower",
+      "context": "text"
+    },
+    "skill.arrowRain.originalName": {
+      "source": "Arrow Rain",
+      "context": "text"
+    },
+    "skill.retreat.originalName": {
+      "source": "Retirada",
+      "context": "text"
+    },
+    "skill.arcaneShot.originalName": {
+      "source": "Arcane Shot",
+      "context": "text"
+    },
+    "skill.fireArrow.originalName": {
+      "source": "Flecha ígnea",
+      "context": "text"
+    },
+    "skill.arrowRepel.originalName": {
+      "source": "Arrow Repel",
+      "context": "text"
+    },
+    "skill.concentration.originalName": {
+      "source": "Improve Concentration",
+      "context": "text"
+    },
+    "skill.heal.originalName": {
+      "source": "Heal",
+      "context": "text"
+    },
+    "skill.holyLight.originalName": {
+      "source": "Holy Light",
+      "context": "text"
+    },
+    "skill.ruwach.originalName": {
+      "source": "Ruwach",
+      "context": "text"
+    },
+    "skill.decreaseAgi.originalName": {
+      "source": "Decrease AGI",
+      "context": "text"
+    },
+    "skill.signumCrucis.originalName": {
+      "source": "Signum Crucis",
+      "context": "text"
+    },
+    "skill.aquaBenedicta.originalName": {
+      "source": "Aqua Benedicta",
+      "context": "text"
+    },
+    "skill.blessing.originalName": {
+      "source": "Blessing",
+      "context": "text"
+    },
+    "skill.holySmite.originalName": {
+      "source": "Golpe sagrado",
+      "context": "text"
+    },
+    "skill.envenom.originalName": {
+      "source": "Envenom",
+      "context": "text"
+    },
+    "skill.sandAttack.originalName": {
+      "source": "Sand Attack",
+      "context": "text"
+    },
+    "skill.throwStone.originalName": {
+      "source": "Throw Stone",
+      "context": "text"
+    },
+    "skill.hiding.originalName": {
+      "source": "Hiding",
+      "context": "text"
+    },
+    "skill.poisonBomb.originalName": {
+      "source": "Poison Bomb",
+      "context": "text"
+    },
+    "skill.shadowstep.originalName": {
+      "source": "Shadowstep",
+      "context": "text"
+    },
+    "skill.fanOfKnives.originalName": {
+      "source": "Fan of Knives",
+      "context": "text"
+    },
+    "skill.caltrops.originalName": {
+      "source": "Caltrops",
+      "context": "text"
+    },
+    "skill.mammonite.originalName": {
+      "source": "Mammonite",
+      "context": "text"
+    },
+    "skill.cartRevolution.originalName": {
+      "source": "Cart Revolution",
+      "context": "text"
+    },
+    "skill.crazyUproar.originalName": {
+      "source": "Crazy Uproar",
+      "context": "text"
+    },
+    "skill.enlargeWeight.originalName": {
+      "source": "Enlarge Weight Limit",
+      "context": "text"
+    },
+    "skill.zenyRain.originalName": {
+      "source": "Zeny Rain",
+      "context": "text"
+    },
+    "skill.cartRush.originalName": {
+      "source": "Cart Rush",
+      "context": "text"
+    },
+    "skill.vending.originalName": {
+      "source": "Vending",
+      "context": "text"
+    },
+    "skill.tornadoKick.originalName": {
+      "source": "Tornado Kick",
+      "context": "text"
+    },
+    "skill.heelDrop.originalName": {
+      "source": "Heel Drop",
+      "context": "text"
+    },
+    "skill.roundhouse.originalName": {
+      "source": "Roundhouse",
+      "context": "text"
+    },
+    "skill.counterKick.originalName": {
+      "source": "Counter Kick",
+      "context": "text"
+    },
+    "skill.sprint.originalName": {
+      "source": "Sprint",
+      "context": "text"
+    },
+    "skill.shuriken.originalName": {
+      "source": "Throw Shuriken",
+      "context": "text"
+    },
+    "skill.kunai.originalName": {
+      "source": "Throw Kunai",
+      "context": "text"
+    },
+    "skill.huuma.originalName": {
+      "source": "Throw Huuma Shuriken",
+      "context": "text"
+    },
+    "skill.flamingPetals.originalName": {
+      "source": "Flaming Petals",
+      "context": "text"
+    },
+    "skill.lightningStrike.originalName": {
+      "source": "Lightning Strike",
+      "context": "text"
+    },
+    "skill.tripleAction.originalName": {
+      "source": "Triple Action",
+      "context": "text"
+    },
+    "skill.rapidShower.originalName": {
+      "source": "Rapid Shower",
+      "context": "text"
+    },
+    "skill.spreadAttack.originalName": {
+      "source": "Spread Attack",
+      "context": "text"
+    },
+    "skill.desperado.originalName": {
+      "source": "Desperado",
+      "context": "text"
+    },
+    "skill.groundDrift.originalName": {
+      "source": "Ground Drift",
+      "context": "text"
+    },
+    "skill.tracking.originalName": {
+      "source": "Tracking",
+      "context": "text"
+    },
+    "skill.swordMastery.originalName": {
+      "source": "Sword Mastery",
+      "context": "text"
+    },
+    "skill.twoHand.originalName": {
+      "source": "Two-Hand Mastery",
+      "context": "text"
+    },
+    "skill.autoBerserk.originalName": {
+      "source": "Auto Berserk",
+      "context": "text"
+    },
+    "skill.spRecovery.originalName": {
+      "source": "Increase SP Recovery",
+      "context": "text"
+    },
+    "skill.energyCoat.originalName": {
+      "source": "Energy Coat",
+      "context": "text"
+    },
+    "skill.stoneCurse.originalName": {
+      "source": "Stone Curse",
+      "context": "text"
+    },
+    "skill.owlsEye.originalName": {
+      "source": "Owl's Eye",
+      "context": "text"
+    },
+    "skill.vulturesEye.originalName": {
+      "source": "Vulture's Eye",
+      "context": "text"
+    },
+    "skill.makingArrow.originalName": {
+      "source": "Arrow Crafting",
+      "context": "text"
+    },
+    "skill.increaseAgi.originalName": {
+      "source": "Increase AGI",
+      "context": "text"
+    },
+    "skill.angelus.originalName": {
+      "source": "Angelus",
+      "context": "text"
+    },
+    "skill.divineProtection.originalName": {
+      "source": "Divine Protection",
+      "context": "text"
+    },
+    "skill.demonBane.originalName": {
+      "source": "Demon Bane",
+      "context": "text"
+    },
+    "skill.doubleAttack.originalName": {
+      "source": "Double Attack",
+      "context": "text"
+    },
+    "skill.improveDodge.originalName": {
+      "source": "Improve Dodge",
+      "context": "text"
+    },
+    "skill.steal.originalName": {
+      "source": "Steal",
+      "context": "text"
+    },
+    "skill.overcharge.originalName": {
+      "source": "Overcharge",
+      "context": "text"
+    },
+    "skill.discount.originalName": {
+      "source": "Discount",
+      "context": "text"
+    },
+    "skill.pushcart.originalName": {
+      "source": "Pushcart",
+      "context": "text"
+    },
+    "skill.peacefulBreak.originalName": {
+      "source": "Peaceful Break",
+      "context": "text"
+    },
+    "skill.kihop.originalName": {
+      "source": "Kihop",
+      "context": "text"
+    },
+    "skill.mildWind.originalName": {
+      "source": "Mild Wind",
+      "context": "text"
+    },
+    "skill.daggerThrowing.originalName": {
+      "source": "Dagger Throwing Practice",
+      "context": "text"
+    },
+    "skill.cicada.originalName": {
+      "source": "Cicada Skin Shed",
+      "context": "text"
+    },
+    "skill.ninjaSoul.originalName": {
+      "source": "Soul",
+      "context": "text"
+    },
+    "skill.singleAction.originalName": {
+      "source": "Single Action",
+      "context": "text"
+    },
+    "skill.snakeEye.originalName": {
+      "source": "Snake Eye",
+      "context": "text"
+    },
+    "skill.chainAction.originalName": {
+      "source": "Chain Action",
+      "context": "text"
+    },
+    "skill.madnessCanceller.originalName": {
+      "source": "Madness Canceller",
+      "context": "text"
+    },
+    "skill.peco.originalName": {
+      "source": "Peco Peco",
+      "context": "text"
+    },
+    "skill.homunculus.originalName": {
+      "source": "Vanilmirth",
+      "context": "text"
+    },
+    "skill.atkBow.tooltipDescription": {
+      "source": "Dispara una flecha al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkGun.tooltipDescription": {
+      "source": "Dispara una bala al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkShuriken.tooltipDescription": {
+      "source": "Lanza un shuriken que atraviesa a un enemigo.",
+      "context": "text"
+    },
+    "skill.atkRod.tooltipDescription": {
+      "source": "Proyectil mágico hacia el enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkInfused.tooltipDescription": {
+      "source": "Proyectil mágico del elemento infusionado (+75% de daño; fuego +1 objetivo, hielo +20% de perforación, rayo +2 proyectiles); con varias infusiones, las combina en un solo disparo con todo y más daño (+150% con dos, +225% con tres).",
+      "context": "text"
+    },
+    "skill.atkSword.tooltipDescription": {
+      "source": "Tajo al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkTwohand.tooltipDescription": {
+      "source": "Tajo lento y muy potente.",
+      "context": "text"
+    },
+    "skill.atkAxe.tooltipDescription": {
+      "source": "Hachazo pesado que empuja al enemigo.",
+      "context": "text"
+    },
+    "skill.atkAxe2.tooltipDescription": {
+      "source": "Hachazo lento y brutal que empuja al enemigo.",
+      "context": "text"
+    },
+    "skill.atkSpear.tooltipDescription": {
+      "source": "Estocada larga al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkLance.tooltipDescription": {
+      "source": "Estocada larga y muy potente.",
+      "context": "text"
+    },
+    "skill.atkDagger.tooltipDescription": {
+      "source": "Puñaladas muy rápidas al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkBlunt.tooltipDescription": {
+      "source": "Golpe contundente que empuja.",
+      "context": "text"
+    },
+    "skill.atkFist.tooltipDescription": {
+      "source": "Golpes y patadas rápidos a corta distancia.",
+      "context": "text"
+    },
+    "skill.atkKatar.tooltipDescription": {
+      "source": "Dos cuchillas a la vez: golpes rápidos al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkKnuckle.tooltipDescription": {
+      "source": "Puñetazos muy rápidos al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkBook.tooltipDescription": {
+      "source": "Golpe con el libro que empuja al enemigo.",
+      "context": "text"
+    },
+    "skill.atkInstrument.tooltipDescription": {
+      "source": "Una nota que vuela hasta el enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkWhip.tooltipDescription": {
+      "source": "Latigazo largo al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkBow.battleTooltipDescription": {
+      "source": "Dispara una flecha al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkGun.battleTooltipDescription": {
+      "source": "Dispara una bala al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkShuriken.battleTooltipDescription": {
+      "source": "Lanza un shuriken que atraviesa a un enemigo.",
+      "context": "text"
+    },
+    "skill.atkRod.battleTooltipDescription": {
+      "source": "Proyectil mágico hacia el enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkInfused.battleTooltipDescription": {
+      "source": "Proyectil mágico del elemento infusionado (+75% de daño; fuego +1 objetivo, hielo +20% de perforación, rayo +2 proyectiles); con varias infusiones, las combina en un solo disparo con todo y más daño (+150% con dos, +225% con tres).",
+      "context": "text"
+    },
+    "skill.atkSword.battleTooltipDescription": {
+      "source": "Tajo al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkTwohand.battleTooltipDescription": {
+      "source": "Tajo lento y muy potente.",
+      "context": "text"
+    },
+    "skill.atkAxe.battleTooltipDescription": {
+      "source": "Hachazo pesado que empuja al enemigo.",
+      "context": "text"
+    },
+    "skill.atkAxe2.battleTooltipDescription": {
+      "source": "Hachazo lento y brutal que empuja al enemigo.",
+      "context": "text"
+    },
+    "skill.atkSpear.battleTooltipDescription": {
+      "source": "Estocada larga al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkLance.battleTooltipDescription": {
+      "source": "Estocada larga y muy potente.",
+      "context": "text"
+    },
+    "skill.atkDagger.battleTooltipDescription": {
+      "source": "Puñaladas muy rápidas al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkBlunt.battleTooltipDescription": {
+      "source": "Golpe contundente que empuja.",
+      "context": "text"
+    },
+    "skill.atkFist.battleTooltipDescription": {
+      "source": "Golpes y patadas rápidos a corta distancia.",
+      "context": "text"
+    },
+    "skill.atkKatar.battleTooltipDescription": {
+      "source": "Dos cuchillas a la vez: golpes rápidos al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkKnuckle.battleTooltipDescription": {
+      "source": "Puñetazos muy rápidos al enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkBook.battleTooltipDescription": {
+      "source": "Golpe con el libro que empuja al enemigo.",
+      "context": "text"
+    },
+    "skill.atkInstrument.battleTooltipDescription": {
+      "source": "Una nota que vuela hasta el enemigo más cercano.",
+      "context": "text"
+    },
+    "skill.atkWhip.battleTooltipDescription": {
+      "source": "Latigazo largo al enemigo más cercano.",
       "context": "text"
     }
   },

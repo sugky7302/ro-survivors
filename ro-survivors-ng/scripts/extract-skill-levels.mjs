@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// 由原作 bundle 產生 src/entities/skill/model/data/skill-levels.data.ts。
+// 由原作 bundle 產生 src/entities/skill/data/skill-levels.data.json。
 // 用法：node scripts/extract-skill-levels.mjs <soul_linker-*.js> <輸出檔>
 // 在 node 中載入原作模組（瀏覽器 API 以最小的 stub 取代、網路一律拒絕），
 // 對每個技能呼叫 create()，設定 level = 1..maxLevel，讀取 cfg 的數值與 cooldown()/pulseRoom()。
 import { writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const [bundle, output] = process.argv.slice(2);
@@ -55,16 +55,10 @@ for (const id of Object.keys(registry).sort()) {
     .sort(([a], [b]) => a.localeCompare(b));
   if (varying.length) table[id] = Object.fromEntries(varying);
 }
-const lines = [
-  '/**',
-  ' * 技能每一級的數值（只列出會隨等級改變的欄位）。',
-  ' * 由 scripts/extract-skill-levels.mjs 從原作 soul_linker 產生；不要手動修改。',
-  ' */',
-  'export const SKILL_LEVEL_TABLE: Readonly<Record<string, Readonly<Record<string, readonly number[]>>>> = {',
-  ...Object.entries(table).map(([id, cols]) =>
-    `  ${id}: { ${Object.entries(cols).map(([k, v]) => `${k}: [${v.join(', ')}]`).join(', ')} },`),
-  '};',
-  '',
-];
-writeFileSync(output, lines.join('\n'));
+const data = {
+  $schema: './skill-levels.schema.json',
+  $source: `ro-survivors-frontend-2026-12-02/build/${basename(bundle)}，由 scripts/extract-skill-levels.mjs 擷取各技能隨等級改變的欄位。`,
+  levels: table,
+};
+writeFileSync(output, JSON.stringify(data, null, 2) + '\n');
 console.log(`寫入 ${Object.keys(table).length} 個技能 → ${output}`);

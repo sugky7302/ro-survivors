@@ -361,397 +361,499 @@
   },
   "abracadabra": {
     "name": "Abracadabra",
-    "tooltipDescription": "Um feitiço ao acaso: chuva de meteoros, explosão de gelo, raios sobre a horda, cura, gravidade que junta e atordoa os inimigos ou um golpe de sorte (+30% de dano por 6 s)."
+    "tooltipDescription": "Um feitiço ao acaso: chuva de meteoros, explosão de gelo, raios sobre a horda, cura, gravidade que junta e atordoa os inimigos ou um golpe de sorte (+30% de dano por 6 s).",
+    "originalName": "Abracadabra"
   },
   "acidTerror": {
     "name": "Terror Ácido",
-    "tooltipDescription": "Você arremessa um frasco de ácido no inimigo mais próximo: muito dano e corrói a armadura dele (recebe 15% mais dano por 5 s)."
+    "tooltipDescription": "Você arremessa um frasco de ácido no inimigo mais próximo: muito dano e corrói a armadura dele (recebe 15% mais dano por 5 s).",
+    "originalName": "Acid Terror"
   },
   "angelus": {
-    "name": "Angelus"
+    "name": "Angelus",
+    "originalName": "Angelus"
   },
   "aquaBenedicta": {
     "name": "Aqua Benedicta",
-    "tooltipDescription": "Você derrama água benta sobre o grupo de inimigos mais próximo: a poça dura 6 s, causa dano a cada segundo aos inimigos sobre ela e cura você enquanto permanecer dentro."
+    "tooltipDescription": "Você derrama água benta sobre o grupo de inimigos mais próximo: a poça dura 6 s, causa dano a cada segundo aos inimigos sobre ela e cura você enquanto permanecer dentro.",
+    "originalName": "Aqua Benedicta"
   },
   "arcaneShot": {
     "name": "Disparo Arcano",
-    "tooltipDescription": "Um disparo arcano no centro do maior grupo ao alcance: ao atingir, libera um pulso que puxa os monstros próximos (exceto chefes) em sua direção."
+    "tooltipDescription": "Um disparo arcano no centro do maior grupo ao alcance: ao atingir, libera um pulso que puxa os monstros próximos (exceto chefes) em sua direção.",
+    "originalName": "Arcane Shot"
   },
   "arrowRain": {
     "name": "Chuva de Setas",
-    "tooltipDescription": "Você dispara uma salva de flechas para o céu, que logo cai sobre o grupo marcado."
+    "tooltipDescription": "Você dispara uma salva de flechas para o céu, que logo cai sobre o grupo marcado.",
+    "originalName": "Arrow Rain"
   },
   "arrowRepel": {
     "name": "Disparo Violento",
-    "tooltipDescription": "Flecha enorme que atravessa todos e os empurra para longe. Se você disparar várias, só a primeira que atinge cada inimigo causa o dano inteiro; as outras causam 50%."
+    "tooltipDescription": "Flecha enorme que atravessa todos e os empurra para longe. Se você disparar várias, só a primeira que atinge cada inimigo causa o dano inteiro; as outras causam 50%.",
+    "originalName": "Arrow Repel"
   },
   "arrowShower": {
     "name": "Chuva de Flechas",
-    "tooltipDescription": "Um leque de flechas contra o grupo: atinge todos à sua frente e os empurra. Dispara 2 salvas. Com níveis e cartas, até 5 salvas; cada uma causa 10% menos que a anterior. A área o alonga cada vez menos."
+    "tooltipDescription": "Um leque de flechas contra o grupo: atinge todos à sua frente e os empurra. Dispara 2 salvas. Com níveis e cartas, até 5 salvas; cada uma causa 10% menos que a anterior. A área o alonga cada vez menos.",
+    "originalName": "Arrow Shower"
   },
   "arrowVulcan": {
     "name": "Vulcão de Flechas",
-    "tooltipDescription": "Rajada de cinco flechas muito rápidas no inimigo mais próximo."
+    "tooltipDescription": "Rajada de cinco flechas muito rápidas no inimigo mais próximo.",
+    "originalName": "Arrow Vulcan"
   },
   "asuraStrike": {
     "name": "Punho Supremo de Asura",
-    "tooltipDescription": "Você concentra todo o seu ki num único soco brutal contra o inimigo mais forte ao alcance."
+    "tooltipDescription": "Você concentra todo o seu ki num único soco brutal contra o inimigo mais forte ao alcance.",
+    "originalName": "Asura Strike"
   },
   "autoBerserk": {
-    "name": "Instinto de Sobrevivência"
+    "name": "Instinto de Sobrevivência",
+    "originalName": "Auto Berserk"
   },
   "autoCounter": {
     "name": "Contra-Ataque",
-    "tooltipDescription": "Quando um inimigo acerta você, você devolve um contra-ataque muito forte (e um menor em quem está ao redor)."
+    "tooltipDescription": "Quando um inimigo acerta você, você devolve um contra-ataque muito forte (e um menor em quem está ao redor).",
+    "originalName": "Counter Attack"
   },
   "autoGuard": {
     "name": "Bloqueio",
-    "tooltipDescription": "Por 12 s seu escudo bloqueia 25% dos golpes que você recebe (eles não causam nada). Requer escudo."
+    "tooltipDescription": "Por 12 s seu escudo bloqueia 25% dos golpes que você recebe (eles não causam nada). Requer escudo.",
+    "originalName": "Auto Guard"
   },
   "axeBoomerang": {
     "name": "Arremesso de Machado",
-    "tooltipDescription": "Você arremessa um machado giratório que atravessa todos os inimigos e volta."
+    "tooltipDescription": "Você arremessa um machado giratório que atravessa todos os inimigos e volta.",
+    "originalName": "Axe Boomerang"
   },
   "axeTornado": {
     "name": "Fúria do Furacão",
-    "tooltipDescription": "Você gira com a arma três vezes: cada volta causa dano e afasta os inimigos ao seu redor."
+    "tooltipDescription": "Você gira com a arma três vezes: cada volta causa dano e afasta os inimigos ao seu redor.",
+    "originalName": "Axe Tornado"
   },
   "backStab": {
     "name": "Apunhalar",
-    "tooltipDescription": "Você aparece nas costas do inimigo mais próximo e dá uma apunhalada muito forte."
+    "tooltipDescription": "Você aparece nas costas do inimigo mais próximo e dá uma apunhalada muito forte.",
+    "originalName": "Back Stab"
   },
   "bash": {
     "name": "Golpe Fulminante",
-    "tooltipDescription": "Golpe poderoso contra o inimigo mais próximo. As cartas de dano dão chance de atordoar."
+    "tooltipDescription": "Golpe poderoso contra o inimigo mais próximo. As cartas de dano dão chance de atordoar.",
+    "originalName": "Bash"
   },
   "beastStrafing": {
     "name": "Ataque da Fera",
-    "tooltipDescription": "Duas flechas pesadas no inimigo mais forte ao alcance: +50% de dano contra chefes e elites."
+    "tooltipDescription": "Duas flechas pesadas no inimigo mais forte ao alcance: +50% de dano contra chefes e elites.",
+    "originalName": "Beast Strafing"
   },
   "benedictio": {
     "name": "Benedictio Sanctissimi Sacramenti",
-    "tooltipDescription": "Você abençoa o chão ao seu redor: causa dano aos inimigos próximos (eficaz contra mortos-vivos e sombra) e os faz receber 15% mais dano por 5 s."
+    "tooltipDescription": "Você abençoa o chão ao seu redor: causa dano aos inimigos próximos (eficaz contra mortos-vivos e sombra) e os faz receber 15% mais dano por 5 s.",
+    "originalName": "Benedictio"
   },
   "blessing": {
     "name": "Bênção",
-    "tooltipDescription": "Você se abençoa por 12 s: mais dano e conjuração mais rápida."
+    "tooltipDescription": "Você se abençoa por 12 s: mais dano e conjuração mais rápida.",
+    "originalName": "Blessing"
   },
   "blitzBeat": {
     "name": "Ataque Aéreo",
-    "tooltipDescription": "Seu falcão mergulha três vezes sobre um inimigo ao acaso e também causa dano a quem está ao redor."
+    "tooltipDescription": "Seu falcão mergulha três vezes sobre um inimigo ao acaso e também causa dano a quem está ao redor.",
+    "originalName": "Blitz Beat"
   },
   "bowlingBash": {
     "name": "Impacto de Tyr",
-    "tooltipDescription": "Dois golpes de espada de duas mãos no inimigo mais próximo que o lançam pelos ares: quem está atrás recebe 60% do golpe e é arremessado."
+    "tooltipDescription": "Dois golpes de espada de duas mãos no inimigo mais próximo que o lançam pelos ares: quem está atrás recebe 60% do golpe e é arremessado.",
+    "originalName": "Bowling Bash"
   },
   "brandishSpear": {
     "name": "Brandir Lança",
-    "tooltipDescription": "Do Peco, você varre com a arma tudo o que está à sua frente: causa dano e afasta os inimigos do leque."
+    "tooltipDescription": "Do Peco, você varre com a arma tudo o que está à sua frente: causa dano e afasta os inimigos do leque.",
+    "originalName": "Brandish Spear"
   },
   "callHomunculus": {
     "name": "Criar Homunculus",
-    "tooltipDescription": "Você chama seu homúnculo por 18 s: ele segue você e salta sobre o inimigo mais próximo uma vez por segundo."
+    "tooltipDescription": "Você chama seu homúnculo por 18 s: ele segue você e salta sobre o inimigo mais próximo uma vez por segundo.",
+    "originalName": "Call Homunculus"
   },
   "callSpirits": {
     "name": "Invocar Esfera Espiritual",
-    "tooltipDescription": "Você invoca esferas espirituais que giram ao seu redor por 8 s e atingem os inimigos que tocam."
+    "tooltipDescription": "Você invoca esferas espirituais que giram ao seu redor por 8 s e atingem os inimigos que tocam.",
+    "originalName": "Call Spirits"
   },
   "caltrops": {
     "name": "Estrepes",
-    "tooltipDescription": "Você espalha um círculo de estrepes entre você e os inimigos: quem pisa recebe dano e fica mais lento."
+    "tooltipDescription": "Você espalha um círculo de estrepes entre você e os inimigos: quem pisa recebe dano e fica mais lento.",
+    "originalName": "Caltrops"
   },
   "cartRevolution": {
     "name": "Cavalo-de-Pau",
-    "tooltipDescription": "Você lança seu carrinho contra um inimigo: atinge todos ao redor e os arremessa para longe."
+    "tooltipDescription": "Você lança seu carrinho contra um inimigo: atinge todos ao redor e os arremessa para longe.",
+    "originalName": "Cart Revolution"
   },
   "cartRush": {
     "name": "Investida do Carrinho",
-    "tooltipDescription": "Você avança com o carrinho na direção em que anda, imune a dano: atropela quem estiver no caminho e o empurra para os lados para abrir passagem. Ao parar, atordoa por 1 s os inimigos a até 3 m."
+    "tooltipDescription": "Você avança com o carrinho na direção em que anda, imune a dano: atropela quem estiver no caminho e o empurra para os lados para abrir passagem. Ao parar, atordoa por 1 s os inimigos a até 3 m.",
+    "originalName": "Cart Rush"
   },
   "chainAction": {
-    "name": "Reação em Cadeia"
+    "name": "Reação em Cadeia",
+    "originalName": "Chain Action"
   },
   "chainCombo": {
     "name": "Combo Quádruplo",
-    "tooltipDescription": "Quatro golpes rapidíssimos no inimigo mais próximo."
+    "tooltipDescription": "Quatro golpes rapidíssimos no inimigo mais próximo.",
+    "originalName": "Chain Combo"
   },
   "chargeAttack": {
     "name": "Avanço Ofensivo",
-    "tooltipDescription": "O Peco investe contra o inimigo mais forte a até 6 m: bate mais forte quanto mais longe ele estava (até o dobro) e o atordoa."
+    "tooltipDescription": "O Peco investe contra o inimigo mais forte a até 6 m: bate mais forte quanto mais longe ele estava (até o dobro) e o atordoa.",
+    "originalName": "Charge Attack"
   },
   "chemicalProtection": {
     "name": "Proteção Química",
-    "tooltipDescription": "Por 15 s você recebe 12% menos dano e tem +1 de armadura."
+    "tooltipDescription": "Por 15 s você recebe 12% menos dano e tem +1 de armadura.",
+    "originalName": "Chemical Protection"
   },
   "cicada": {
-    "name": "Troca de Pele"
+    "name": "Troca de Pele",
+    "originalName": "Cicada Skin Shed"
   },
   "claymoreTrap": {
     "name": "Armadilha Explosiva",
-    "tooltipDescription": "Você deixa 2 armadilhas perto dos inimigos: a primeira em que pisarem explode e causa dano a todos ao redor. Duram 12 s."
+    "tooltipDescription": "Você deixa 2 armadilhas perto dos inimigos: a primeira em que pisarem explode e causa dano a todos ao redor. Duram 12 s.",
+    "originalName": "Claymore Trap"
   },
   "cloaking": {
     "name": "Furtividade",
-    "tooltipDescription": "Você fica invisível por 4 s: os inimigos não tocam em você, você fica 20% mais rápido e causa 20% mais dano."
+    "tooltipDescription": "Você fica invisível por 4 s: os inimigos não tocam em você, você fica 20% mais rápido e causa 20% mais dano.",
+    "originalName": "Cloaking"
   },
   "coldbolt": {
     "name": "Lanças de Gelo",
-    "tooltipDescription": "Lanças de gelo caem do céu e reduzem a velocidade (podem aprender a congelar). Cada nível adiciona mais uma lança."
+    "tooltipDescription": "Lanças de gelo caem do céu e reduzem a velocidade (podem aprender a congelar). Cada nível adiciona mais uma lança.",
+    "originalName": "Cold Bolt"
   },
   "comboFinish": {
     "name": "O Último Dragão",
-    "tooltipDescription": "Golpe final devastador no inimigo mais próximo: explode e causa dano a todos ao redor."
+    "tooltipDescription": "Golpe final devastador no inimigo mais próximo: explode e causa dano a todos ao redor.",
+    "originalName": "Combo Finish"
   },
   "concentration": {
     "name": "Concentrar",
-    "tooltipDescription": "Por 10 s: +12% de AGI e DES."
+    "tooltipDescription": "Por 10 s: +12% de AGI e DES.",
+    "originalName": "Improve Concentration"
   },
   "counterKick": {
     "name": "Contrachute",
-    "tooltipDescription": "Ao receber um golpe, você contra-ataca (a cada 3,6 s) com dano em área."
+    "tooltipDescription": "Ao receber um golpe, você contra-ataca (a cada 3,6 s) com dano em área.",
+    "originalName": "Counter Kick"
   },
   "crazyUproar": {
     "name": "Grito de Guerra",
-    "tooltipDescription": "Grito de Guerra: suas próximas 3 habilidades atingem mais 1 inimigo."
+    "tooltipDescription": "Grito de Guerra: suas próximas 3 habilidades atingem mais 1 inimigo.",
+    "originalName": "Crazy Uproar"
   },
   "daggerThrowing": {
-    "name": "Perícia com Shuriken"
+    "name": "Perícia com Shuriken",
+    "originalName": "Dagger Throwing Practice"
   },
   "decreaseAgi": {
     "name": "Diminuir Agilidade",
-    "tooltipDescription": "Uma onda que reduz a velocidade dos inimigos ao redor e causa um pouco de dano sagrado. Luz Divina e Revelação causam +30% de dano a inimigos lentos."
+    "tooltipDescription": "Uma onda que reduz a velocidade dos inimigos ao redor e causa um pouco de dano sagrado. Luz Divina e Revelação causam +30% de dano a inimigos lentos.",
+    "originalName": "Decrease AGI"
   },
   "deluge": {
     "name": "Dilúvio",
-    "tooltipDescription": "Você inunda o chão aos seus pés por 8 s: enquanto estiver dentro, você recupera 2% do HP por segundo, e os inimigos que pisam ficam encharcados (mais lentos e recebem um pouco de dano)."
+    "tooltipDescription": "Você inunda o chão aos seus pés por 8 s: enquanto estiver dentro, você recupera 2% do HP por segundo, e os inimigos que pisam ficam encharcados (mais lentos e recebem um pouco de dano).",
+    "originalName": "Deluge"
   },
   "demonBane": {
-    "name": "Flagelo do Mal"
+    "name": "Flagelo do Mal",
+    "originalName": "Demon Bane"
   },
   "demonstration": {
     "name": "Fogo Grego",
-    "tooltipDescription": "Você arremessa uma garrafa incendiária sobre um grupo: o chão queima por 6 s e queima quem pisa."
+    "tooltipDescription": "Você arremessa uma garrafa incendiária sobre um grupo: o chão queima por 6 s e queima quem pisa.",
+    "originalName": "Demonstration"
   },
   "demoralizingShout": {
     "name": "Grito Desmoralizante",
-    "tooltipDescription": "Um grito que desmoraliza os inimigos próximos: eles causam 20% menos dano por 6 s. Também causa um pouco de dano a eles."
+    "tooltipDescription": "Um grito que desmoraliza os inimigos próximos: eles causam 20% menos dano por 6 s. Também causa um pouco de dano a eles.",
+    "originalName": "Demoralizing Shout"
   },
   "desperado": {
     "name": "Desperado",
-    "tooltipDescription": "Você dispara em todas as direções ao seu redor."
+    "tooltipDescription": "Você dispara em todas as direções ao seu redor.",
+    "originalName": "Desperado"
   },
   "detecting": {
     "name": "Alerta",
-    "tooltipDescription": "Seu falcão marca os 3 inimigos mais fortes à vista: eles recebem 20% mais dano por 6 s."
+    "tooltipDescription": "Seu falcão marca os 3 inimigos mais fortes à vista: eles recebem 20% mais dano por 6 s.",
+    "originalName": "Detecting"
   },
   "discount": {
-    "name": "Desconto"
+    "name": "Desconto",
+    "originalName": "Discount"
   },
   "dissonance": {
     "name": "Dissonância",
-    "tooltipDescription": "Você toca (ou dança) algo horrível: quatro pulsos de notas dissonantes causam dano aos inimigos próximos."
+    "tooltipDescription": "Você toca (ou dança) algo horrível: quatro pulsos de notas dissonantes causam dano aos inimigos próximos.",
+    "originalName": "Dissonance"
   },
   "divestWeapon": {
     "name": "Remover Arma",
-    "tooltipDescription": "Você desarma os 2 inimigos mais fortes ao alcance: eles causam 35% menos dano por 8 s."
+    "tooltipDescription": "Você desarma os 2 inimigos mais fortes ao alcance: eles causam 35% menos dano por 8 s.",
+    "originalName": "Divest Weapon"
   },
   "divineProtection": {
-    "name": "Proteção Divina"
+    "name": "Proteção Divina",
+    "originalName": "Divine Protection"
   },
   "doubleAttack": {
-    "name": "Ataque Duplo"
+    "name": "Ataque Duplo",
+    "originalName": "Double Attack"
   },
   "doubleStrafe": {
     "name": "Rajada de Flechas",
-    "tooltipDescription": "Uma salva muito rápida de flechas que seguem uma trajetória curva até o inimigo mais próximo, alternando os lados."
+    "tooltipDescription": "Uma salva muito rápida de flechas que seguem uma trajetória curva até o inimigo mais próximo, alternando os lados.",
+    "originalName": "Double Strafe"
   },
   "drumBattlefield": {
     "name": "Rufar dos Tambores",
-    "tooltipDescription": "Por 12 s: +12% de dano e +1 de armadura."
+    "tooltipDescription": "Por 12 s: +12% de dano e +1 de armadura.",
+    "originalName": "A Drum on the Battlefield"
   },
   "earthSpike": {
     "name": "Coluna de Pedra",
-    "tooltipDescription": "Espinhos de rocha brotam sob o inimigo mais próximo e o lançam pelos ares. Cada nível adiciona um espinho."
+    "tooltipDescription": "Espinhos de rocha brotam sob o inimigo mais próximo e o lançam pelos ares. Cada nível adiciona um espinho.",
+    "originalName": "Earth Spike"
   },
   "enchantPoison": {
     "name": "Envenenar Arma",
-    "tooltipDescription": "Por 12 s, todos os seus golpes físicos envenenam (5,5 de dano por segundo por 3 s, cresce com o ATQ)."
+    "tooltipDescription": "Por 12 s, todos os seus golpes físicos envenenam (5,5 de dano por segundo por 3 s, cresce com o ATQ).",
+    "originalName": "Enchant Poison"
   },
   "endure": {
     "name": "Vigor",
-    "tooltipDescription": "Você resiste aos golpes: -24% de dano recebido por 8 s."
+    "tooltipDescription": "Você resiste aos golpes: -24% de dano recebido por 8 s.",
+    "originalName": "Endure"
   },
   "energyCoat": {
-    "name": "Proteção Arcana"
+    "name": "Proteção Arcana",
+    "originalName": "Energy Coat"
   },
   "enlargeWeight": {
     "name": "Aumentar Capacidade de Carga",
-    "tooltipDescription": "Com menos de 20% de HP, você finca o carrinho no chão: recupera 20% do HP máximo, afasta todos ao redor e recebe -80% de dano por 4 s, mas fica 25% mais lento."
+    "tooltipDescription": "Com menos de 20% de HP, você finca o carrinho no chão: recupera 20% do HP máximo, afasta todos ao redor e recebe -80% de dano por 4 s, mas fica 25% mais lento.",
+    "originalName": "Enlarge Weight Limit"
   },
   "envenom": {
     "name": "Envenenar",
-    "tooltipDescription": "Estocada rápida que envenena (dano ao longo do tempo). Com arco, dispara uma flecha venenosa."
+    "tooltipDescription": "Estocada rápida que envenena (dano ao longo do tempo). Com arco, dispara uma flecha venenosa.",
+    "originalName": "Envenom"
   },
   "esma": {
     "name": "Esma",
-    "tooltipDescription": "Raios espirituais sobre o inimigo mais próximo. Cada nível adiciona mais um raio."
+    "tooltipDescription": "Raios espirituais sobre o inimigo mais próximo. Cada nível adiciona mais um raio.",
+    "originalName": "Esma"
   },
   "estin": {
     "name": "Estin",
-    "tooltipDescription": "Rajada de vento espiritual sobre o inimigo mais próximo: causa dano e afasta quem está ao redor."
+    "tooltipDescription": "Rajada de vento espiritual sobre o inimigo mais próximo: causa dano e afasta quem está ao redor.",
+    "originalName": "Estin"
   },
   "estun": {
     "name": "Estun",
-    "tooltipDescription": "Golpe espiritual no inimigo mais forte à vista: atordoa."
+    "tooltipDescription": "Golpe espiritual no inimigo mais forte à vista: atordoa.",
+    "originalName": "Estun"
   },
   "fallingStar": {
     "name": "Chuva Estelar",
-    "tooltipDescription": "Quatro estrelas caem sobre inimigos ao acaso e explodem ao redor."
+    "tooltipDescription": "Quatro estrelas caem sobre inimigos ao acaso e explodem ao redor.",
+    "originalName": "Falling Star"
   },
   "fanOfKnives": {
     "name": "Leque de Facas",
-    "tooltipDescription": "Você lança dois leques de facas seguidos ao seu redor, que atingem todos os inimigos próximos. Com cartas, até 3 leques; cada um causa 20% menos que o anterior."
+    "tooltipDescription": "Você lança dois leques de facas seguidos ao seu redor, que atingem todos os inimigos próximos. Com cartas, até 3 leques; cada um causa 20% menos que o anterior.",
+    "originalName": "Fan of Knives"
   },
   "fingerOffensive": {
     "name": "Disparo de Esferas Espirituais",
-    "tooltipDescription": "Você dispara três esferas espirituais seguidas contra o inimigo mais próximo."
+    "tooltipDescription": "Você dispara três esferas espirituais seguidas contra o inimigo mais próximo.",
+    "originalName": "Finger Offensive"
   },
   "fireArrow": {
     "name": "Flecha de Fogo",
-    "tooltipDescription": "Uma flecha de fogo lançada em arco contra o inimigo mais próximo: explode como uma bola de fogo que causa dano e incendeia tudo no impacto, espalhando fogo mais adiante e queimando os inimigos ao redor."
+    "tooltipDescription": "Uma flecha de fogo lançada em arco contra o inimigo mais próximo: explode como uma bola de fogo que causa dano e incendeia tudo no impacto, espalhando fogo mais adiante e queimando os inimigos ao redor.",
+    "originalName": "Flecha ígnea"
   },
   "firePillar": {
     "name": "Coluna de Fogo",
-    "tooltipDescription": "Uma coluna de fogo brota sob um grupo de inimigos e os queima quatro vezes seguidas."
+    "tooltipDescription": "Uma coluna de fogo brota sob um grupo de inimigos e os queima quatro vezes seguidas.",
+    "originalName": "Fire Pillar"
   },
   "fireWall": {
     "name": "Barreira de Fogo",
-    "tooltipDescription": "Ergue uma barreira de fogo entre você e os inimigos. Quem está dentro fica 25% mais lento."
+    "tooltipDescription": "Ergue uma barreira de fogo entre você e os inimigos. Quem está dentro fica 25% mais lento.",
+    "originalName": "Fire Wall"
   },
   "firebolt": {
     "name": "Lanças de Fogo",
-    "tooltipDescription": "Bolas de fogo caem do céu sobre inimigos próximos aleatórios. Cada nível adiciona mais uma bola."
+    "tooltipDescription": "Bolas de fogo caem do céu sobre inimigos próximos aleatórios. Cada nível adiciona mais uma bola.",
+    "originalName": "Fire Bolt"
   },
   "flamingPetals": {
     "name": "Pétalas Flamejantes",
-    "tooltipDescription": "Pétalas de fogo caem sobre um grupo."
+    "tooltipDescription": "Pétalas de fogo caem sobre um grupo.",
+    "originalName": "Flaming Petals"
   },
   "frostDiver": {
     "name": "Rajada Congelante",
-    "tooltipDescription": "Rastro de gelo pelo chão que congela o inimigo. Não causa dano: apenas controla os inimigos."
+    "tooltipDescription": "Rastro de gelo pelo chão que congela o inimigo. Não causa dano: apenas controla os inimigos.",
+    "originalName": "Frost Diver"
   },
   "frostNova": {
     "name": "Congelar",
-    "tooltipDescription": "Explosão de gelo ao seu redor: causa dano e congela os inimigos próximos por 2 s."
+    "tooltipDescription": "Explosão de gelo ao seu redor: causa dano e congela os inimigos próximos por 2 s.",
+    "originalName": "Frost Nova"
   },
   "fullMoonKick": {
     "name": "Chute Lunar",
-    "tooltipDescription": "Chute giratório como uma lua cheia: causa dano e afasta todos os inimigos ao seu redor."
+    "tooltipDescription": "Chute giratório como uma lua cheia: causa dano e afasta todos os inimigos ao seu redor.",
+    "originalName": "Full Moon Kick"
   },
   "fury": {
     "name": "Fúria Interior",
-    "tooltipDescription": "Você liberta o seu espírito: por 12 s, +10% de crítico e +10 de Aceleração."
+    "tooltipDescription": "Você liberta o seu espírito: por 12 s, +10% de crítico e +10 de Aceleração.",
+    "originalName": "Fury"
   },
   "graffiti": {
     "name": "Graffiti",
-    "tooltipDescription": "Você pinta o chão sob um grupo de inimigos por 7 s: quem pisa fica mais lento, recebe um pouco de dano e 10% mais de tudo."
+    "tooltipDescription": "Você pinta o chão sob um grupo de inimigos por 7 s: quem pisa fica mais lento, recebe um pouco de dano e 10% mais de tudo.",
+    "originalName": "Graffiti"
   },
   "grandCross": {
     "name": "Crux Magnum",
-    "tooltipDescription": "Grande cruz de luz ao seu redor: muito dano sagrado (eficaz contra mortos-vivos e sombra), mas custa 8% do seu HP atual."
+    "tooltipDescription": "Grande cruz de luz ao seu redor: muito dano sagrado (eficaz contra mortos-vivos e sombra), mas custa 8% do seu HP atual.",
+    "originalName": "Grand Cross"
   },
   "greed": {
     "name": "Ganância",
-    "tooltipDescription": "Você recolhe de uma vez todo o saque ao redor e sua ganância atinge os inimigos próximos (eles dão um pouco de zeny)."
+    "tooltipDescription": "Você recolhe de uma vez todo o saque ao redor e sua ganância atinge os inimigos próximos (eles dão um pouco de zeny).",
+    "originalName": "Greed"
   },
   "grimtooth": {
     "name": "Tocaia",
-    "tooltipDescription": "Lâminas de sombra brotam do chão em linha reta à sua frente: causam dano a toda a fileira de inimigos."
+    "tooltipDescription": "Lâminas de sombra brotam do chão em linha reta à sua frente: causam dano a toda a fileira de inimigos.",
+    "originalName": "Grimtooth"
   },
   "groundDrift": {
     "name": "Mina do Justiceiro",
-    "tooltipDescription": "Granada que explode sobre um grupo."
+    "tooltipDescription": "Granada que explode sobre um grupo.",
+    "originalName": "Ground Drift"
   },
   "heal": {
     "name": "Curar",
-    "tooltipDescription": "Um pulso de luz: cura você e causa dano aos inimigos ao redor (eficaz contra mortos-vivos e sombra). A cura que excede o HP máximo é armazenada como Graça: seu próximo Curar a libera como dano extra (até +100%)."
+    "tooltipDescription": "Um pulso de luz: cura você e causa dano aos inimigos ao redor (eficaz contra mortos-vivos e sombra). A cura que excede o HP máximo é armazenada como Graça: seu próximo Curar a libera como dano extra (até +100%).",
+    "originalName": "Heal"
   },
   "heavensDrive": {
     "name": "Fúria da Terra",
-    "tooltipDescription": "A terra explode em espinhos sob um grupo de inimigos: cinco pulsos que os afastam."
+    "tooltipDescription": "A terra explode em espinhos sob um grupo de inimigos: cinco pulsos que os afastam.",
+    "originalName": "Heaven's Drive"
   },
   "heelDrop": {
     "name": "Patada Voadora",
-    "tooltipDescription": "Golpe de calcanhar contra o inimigo mais próximo que o atordoa por 1,1 s."
+    "tooltipDescription": "Golpe de calcanhar contra o inimigo mais próximo que o atordoa por 1,1 s.",
+    "originalName": "Heel Drop"
   },
   "hiding": {
     "name": "Esconderijo",
-    "tooltipDescription": "Periodicamente, você se esconde por 1,8 s: os inimigos não podem tocar você e sua velocidade aumenta. Ao sair, você causa 10% mais dano por 4 s."
+    "tooltipDescription": "Periodicamente, você se esconde por 1,8 s: os inimigos não podem tocar você e sua velocidade aumenta. Ao sair, você causa 10% mais dano por 4 s.",
+    "originalName": "Hiding"
   },
   "hindsight": {
     "name": "Desejo Arcano",
-    "tooltipDescription": "Por 10 s, cada ataque básico tem 30% de chance de lançar Lanças de Fogo, Lanças de Gelo ou Relâmpago no alvo (escala com o ATQM)."
+    "tooltipDescription": "Por 10 s, cada ataque básico tem 30% de chance de lançar Lanças de Fogo, Lanças de Gelo ou Relâmpago no alvo (escala com o ATQM).",
+    "originalName": "Hindsight"
   },
   "holyCross": {
     "name": "Crux Divinum",
-    "tooltipDescription": "Dois cortes em cruz de luz sagrada no inimigo mais próximo (eficaz contra mortos-vivos e sombra)."
+    "tooltipDescription": "Dois cortes em cruz de luz sagrada no inimigo mais próximo (eficaz contra mortos-vivos e sombra).",
+    "originalName": "Holy Cross"
   },
   "holyLight": {
     "name": "Luz Divina",
-    "tooltipDescription": "Uma coluna de luz sagrada sobre os chefes à vista ou, se não houver nenhum, sobre o maior grupo de inimigos: um golpe muito forte que também atinge os que estão ao redor (eficaz contra mortos-vivos e sombra)."
+    "tooltipDescription": "Uma coluna de luz sagrada sobre os chefes à vista ou, se não houver nenhum, sobre o maior grupo de inimigos: um golpe muito forte que também atinge os que estão ao redor (eficaz contra mortos-vivos e sombra).",
+    "originalName": "Holy Light"
   },
   "holySmite": {
     "name": "Golpe Sagrado",
-    "tooltipDescription": "Um golpe de maça abençoada contra o inimigo mais próximo: um golpe físico brutal que o atordoa brevemente. Abençoa sua arma para cada inimigo atingido: seus próximos ataques básicos causam +50% de dano e liberam uma onda sagrada que atinge os inimigos ao redor. Requer maça, soqueira ou livro."
+    "tooltipDescription": "Um golpe de maça abençoada contra o inimigo mais próximo: um golpe físico brutal que o atordoa brevemente. Abençoa sua arma para cada inimigo atingido: seus próximos ataques básicos causam +50% de dano e liberam uma onda sagrada que atinge os inimigos ao redor. Requer maça, soqueira ou livro.",
+    "originalName": "Golpe sagrado"
   },
   "homunculus": {
-    "name": "Vanilmirth"
+    "name": "Vanilmirth",
+    "originalName": "Vanilmirth"
   },
   "hpRecovery": {
     "name": "Aumentar Recuperação de HP",
-    "tooltipDescription": "Você regenera 1% da sua vida máxima por segundo durante 10 s. Só é lançada com menos de 80% de vida."
+    "tooltipDescription": "Você regenera 1% da sua vida máxima por segundo durante 10 s. Só é lançada com menos de 80% de vida.",
+    "originalName": "Increase HP Recovery"
   },
   "huuma": {
     "name": "Arremessar Huuma",
-    "tooltipDescription": "Shuriken gigante que vai e volta, atravessando tudo."
+    "tooltipDescription": "Shuriken gigante que vai e volta, atravessando tudo.",
+    "originalName": "Throw Huuma Shuriken"
   },
   "impositio": {
     "name": "Impositio Manus",
-    "tooltipDescription": "Por 15 s você causa 10% mais dano."
+    "tooltipDescription": "Por 15 s você causa 10% mais dano.",
+    "originalName": "Impositio Manus"
   },
   "improveDodge": {
-    "name": "Perícia em Esquiva"
+    "name": "Perícia em Esquiva",
+    "originalName": "Improve Dodge"
   },
   "increaseAgi": {
-    "name": "Aumentar Agilidade"
+    "name": "Aumentar Agilidade",
+    "originalName": "Increase AGI"
   },
   "intimidate": {
     "name": "Rapto",
-    "tooltipDescription": "Você agarra o inimigo mais próximo e o arremessa para bem longe: dano e atordoamento de 1 s."
+    "tooltipDescription": "Você agarra o inimigo mais próximo e o arremessa para bem longe: dano e atordoamento de 1 s.",
+    "originalName": "Intimidate"
   },
   "jupitelThunder": {
     "name": "Trovão de Júpiter",
-    "tooltipDescription": "Esfera de raio no inimigo mais próximo: muito dano e o arremessa para longe. Atravessa um inimigo."
+    "tooltipDescription": "Esfera de raio no inimigo mais próximo: muito dano e o arremessa para longe. Atravessa um inimigo.",
+    "originalName": "Jupitel Thunder"
   },
   "kaahi": {
     "name": "Kaahi",
-    "tooltipDescription": "Por 15 s, cada golpe que você recebe recupera 2% do seu HP máximo."
+    "tooltipDescription": "Por 15 s, cada golpe que você recebe recupera 2% do seu HP máximo.",
+    "originalName": "Kaahi"
   },
   "kaizel": {
     "name": "Kaizel",
-    "tooltipDescription": "Por 30 s, se um golpe fosse matar você, você se levanta com metade do HP (uma vez)."
+    "tooltipDescription": "Por 30 s, se um golpe fosse matar você, você se levanta com metade do HP (uma vez).",
+    "originalName": "Kaizel"
   },
   "kaupe": {
     "name": "Kaupe",
-    "tooltipDescription": "Um espírito desvia você dos próximos 3 golpes que receber (eles não causam nada)."
+    "tooltipDescription": "Um espírito desvia você dos próximos 3 golpes que receber (eles não causam nada).",
+    "originalName": "Kaupe"
   },
   "kihop": {
-    "name": "Kihop"
+    "name": "Kihop",
+    "originalName": "Kihop"
   },
   "kunai": {
     "name": "Arremessar Kunai",
-    "tooltipDescription": "Leque de kunais muito rápidas."
+    "tooltipDescription": "Leque de kunais muito rápidas.",
+    "originalName": "Throw Kunai"
   },
   "legacyA": {
     "ahoraV": "(Agora {v})",
@@ -792,296 +894,373 @@
   },
   "lightning": {
     "name": "Relâmpago",
-    "tooltipDescription": "Relâmpagos atingem inimigos aleatórios. Cada nível adiciona mais um relâmpago."
+    "tooltipDescription": "Relâmpagos atingem inimigos aleatórios. Cada nível adiciona mais um relâmpago.",
+    "originalName": "Lightning Bolt"
   },
   "lightningStrike": {
     "name": "Descarga Elétrica",
-    "tooltipDescription": "Descarga elétrica ao seu redor."
+    "tooltipDescription": "Descarga elétrica ao seu redor.",
+    "originalName": "Lightning Strike"
   },
   "lokisVeil": {
     "name": "Lamento de Loki",
-    "tooltipDescription": "Você estende um véu de 8 s aos seus pés: os inimigos dentro ficam cegos e causam metade do dano."
+    "tooltipDescription": "Você estende um véu de 8 s aos seus pés: os inimigos dentro ficam cegos e causam metade do dano.",
+    "originalName": "Loki's Veil"
   },
   "lordOfVermilion": {
     "name": "Ira de Thor",
-    "tooltipDescription": "Raios sem parar sobre uma área enorme: atingem muitas vezes e podem cegar os inimigos."
+    "tooltipDescription": "Raios sem parar sobre uma área enorme: atingem muitas vezes e podem cegar os inimigos.",
+    "originalName": "Lord of Vermilion"
   },
   "lullaby": {
     "name": "Cantiga de Ninar",
-    "tooltipDescription": "Uma canção de ninar que faz os inimigos próximos dormirem por 2,5 s (os chefes, metade)."
+    "tooltipDescription": "Uma canção de ninar que faz os inimigos próximos dormirem por 2,5 s (os chefes, metade).",
+    "originalName": "Lullaby"
   },
   "madnessCanceller": {
-    "name": "Resistência Final"
+    "name": "Resistência Final",
+    "originalName": "Madness Canceller"
   },
   "magnificat": {
     "name": "Magnificat",
-    "tooltipDescription": "Por 12 s: +30 de Aceleração."
+    "tooltipDescription": "Por 12 s: +30 de Aceleração.",
+    "originalName": "Magnificat"
   },
   "magnum": {
     "name": "Impacto Explosivo",
-    "tooltipDescription": "Explosão de fogo ao seu redor que afasta os inimigos."
+    "tooltipDescription": "Explosão de fogo ao seu redor que afasta os inimigos.",
+    "originalName": "Magnum Break"
   },
   "magnusExorcismus": {
     "name": "Magnus Exorcismus",
-    "tooltipDescription": "Cruzes sagradas caem seis vezes sobre uma área: muito dano a tudo o que está dentro (eficaz contra mortos-vivos e sombra)."
+    "tooltipDescription": "Cruzes sagradas caem seis vezes sobre uma área: muito dano a tudo o que está dentro (eficaz contra mortos-vivos e sombra).",
+    "originalName": "Magnus Exorcismus"
   },
   "makingArrow": {
-    "name": "Fabricar Flechas"
+    "name": "Fabricar Flechas",
+    "originalName": "Arrow Crafting"
   },
   "mammonite": {
     "name": "Mammonita",
-    "tooltipDescription": "Golpe de zeny muito poderoso contra o inimigo mais próximo."
+    "tooltipDescription": "Golpe de zeny muito poderoso contra o inimigo mais próximo.",
+    "originalName": "Mammonite"
   },
   "meteorStorm": {
     "name": "Chuva de Meteoros",
-    "tooltipDescription": "Meteoros caem ao acaso sobre um grupo de inimigos: cada um explode em área e pode atordoar."
+    "tooltipDescription": "Meteoros caem ao acaso sobre um grupo de inimigos: cada um explode em área e pode atordoar.",
+    "originalName": "Meteor Storm"
   },
   "mildWind": {
-    "name": "Brisa Leve"
+    "name": "Brisa Leve",
+    "originalName": "Mild Wind"
   },
   "napalm": {
     "name": "Ataque Espiritual",
-    "tooltipDescription": "Golpe fantasmagórico contra o inimigo mais próximo e os que estão ao redor. Um instante depois, um eco fantasma atordoa por 0,8 s os da área (exceto chefes)."
+    "tooltipDescription": "Golpe fantasmagórico contra o inimigo mais próximo e os que estão ao redor. Um instante depois, um eco fantasma atordoa por 0,8 s os da área (exceto chefes).",
+    "originalName": "Napalm Beat"
   },
   "newMoonKick": {
     "name": "Eclipse Lunar",
-    "tooltipDescription": "Você salta sobre o inimigo mais forte ao alcance e cai com um chute brutal; logo depois de cair você fica imune a dano por um instante."
+    "tooltipDescription": "Você salta sobre o inimigo mais forte ao alcance e cai com um chute brutal; logo depois de cair você fica imune a dano por um instante.",
+    "originalName": "New Moon Kick"
   },
   "ninjaSoul": {
-    "name": "Aura Ninja"
+    "name": "Aura Ninja",
+    "originalName": "Soul"
   },
   "oreDiscovery": {
     "name": "Encontrar Minério",
-    "tooltipDescription": "Uma chuva de minério cai sobre um grupo de inimigos: seis rochas que atingem e afastam."
+    "tooltipDescription": "Uma chuva de minério cai sobre um grupo de inimigos: seis rochas que atingem e afastam.",
+    "originalName": "Ore Discovery"
   },
   "overcharge": {
-    "name": "Superfaturar"
+    "name": "Superfaturar",
+    "originalName": "Overcharge"
   },
   "owlsEye": {
-    "name": "Olhos de Coruja"
+    "name": "Olhos de Coruja",
+    "originalName": "Owl's Eye"
   },
   "peacefulBreak": {
-    "name": "Trégua Rápida"
+    "name": "Trégua Rápida",
+    "originalName": "Peaceful Break"
   },
   "peco": {
     "description": "Sua montaria: pisoteia os inimigos ao cavalgar entre eles.",
     "name": "Peco Peco",
-    "tooltipDescription": "Sua montaria: pisoteia os inimigos ao cavalgar entre eles."
+    "tooltipDescription": "Sua montaria: pisoteia os inimigos ao cavalgar entre eles.",
+    "originalName": "Peco Peco"
   },
   "phantasmicArrow": {
     "name": "Flecha Fantasma",
-    "tooltipDescription": "Flecha fantasma enorme: atravessa todos os inimigos e os arremessa para bem longe."
+    "tooltipDescription": "Flecha fantasma enorme: atravessa todos os inimigos e os arremessa para bem longe.",
+    "originalName": "Phantasmic Arrow"
   },
   "pierce": {
     "name": "Perfurar",
-    "tooltipDescription": "Três estocadas seguidas no inimigo mais próximo."
+    "tooltipDescription": "Três estocadas seguidas no inimigo mais próximo.",
+    "originalName": "Pierce"
   },
   "poisonBomb": {
     "name": "Bomba de Veneno",
-    "tooltipDescription": "Você lança um frasco de veneno contra um grupo de inimigos: ele explode, causando dano e envenenando gravemente todos por 4,5 s."
+    "tooltipDescription": "Você lança um frasco de veneno contra um grupo de inimigos: ele explode, causando dano e envenenando gravemente todos por 4,5 s.",
+    "originalName": "Poison Bomb"
   },
   "potionPitcher": {
     "name": "Arremessar Poção",
-    "tooltipDescription": "Quando está ferido, você toma uma poção que recupera 18% do HP máximo."
+    "tooltipDescription": "Quando está ferido, você toma uma poção que recupera 18% do HP máximo.",
+    "originalName": "Potion Pitcher"
   },
   "provoke": {
     "name": "Provocar",
-    "tooltipDescription": "Provoca os inimigos próximos: eles recebem +20% de dano por 5 s."
+    "tooltipDescription": "Provoca os inimigos próximos: eles recebem +20% de dano por 5 s.",
+    "originalName": "Provoke"
   },
   "pushcart": {
-    "name": "Usar Carrinho"
+    "name": "Usar Carrinho",
+    "originalName": "Pushcart"
   },
   "raid": {
     "name": "Ataque Surpresa",
-    "tooltipDescription": "Cortes ao seu redor: causam dano aos inimigos próximos, cegam por 1,5 s e eles recebem 10% mais dano por 4 s."
+    "tooltipDescription": "Cortes ao seu redor: causam dano aos inimigos próximos, cegam por 1,5 s e eles recebem 10% mais dano por 4 s.",
+    "originalName": "Raid"
   },
   "rapidShower": {
     "name": "Rajada Certeira",
-    "tooltipDescription": "Rajada de balas contra o inimigo mais próximo."
+    "tooltipDescription": "Rajada de balas contra o inimigo mais próximo.",
+    "originalName": "Rapid Shower"
   },
   "retreat": {
     "name": "Recuo",
-    "tooltipDescription": "Você salta para trás, afastando-se do inimigo mais próximo, e ao pousar dispara uma flecha poderosa que atravessa todos em linha reta. Você fica imune a dano por 1,5 s."
+    "tooltipDescription": "Você salta para trás, afastando-se do inimigo mais próximo, e ao pousar dispara uma flecha poderosa que atravessa todos em linha reta. Você fica imune a dano por 1,5 s.",
+    "originalName": "Retirada"
   },
   "roundhouse": {
     "name": "Rasteira",
-    "tooltipDescription": "Chute circular que atinge e arremessa os inimigos ao redor."
+    "tooltipDescription": "Chute circular que atinge e arremessa os inimigos ao redor.",
+    "originalName": "Roundhouse"
   },
   "rushQuake": {
     "name": "Avanço Sísmico",
-    "tooltipDescription": "Você golpeia o chão com toda a força: a onda causa dano e pode atordoar todos os inimigos ao redor."
+    "tooltipDescription": "Você golpeia o chão com toda a força: a onda causa dano e pode atordoar todos os inimigos ao redor.",
+    "originalName": "Rush Quake"
   },
   "ruwach": {
     "name": "Revelação",
-    "tooltipDescription": "Orbes de luz giram ao seu redor por 10 s como um escudo: causam dano e afastam os inimigos que tocam, e continuam girando (eficaz contra mortos-vivos e sombra). Escala com seu ATQ ou ATQM, o que for maior."
+    "tooltipDescription": "Orbes de luz giram ao seu redor por 10 s como um escudo: causam dano e afastam os inimigos que tocam, e continuam girando (eficaz contra mortos-vivos e sombra). Escala com seu ATQ ou ATQM, o que for maior.",
+    "originalName": "Ruwach"
   },
   "safetyWall": {
     "name": "Escudo Mágico",
-    "tooltipDescription": "Uma barreira de luz envolve você e absorve os próximos 3 golpes que receber."
+    "tooltipDescription": "Uma barreira de luz envolve você e absorve os próximos 3 golpes que receber.",
+    "originalName": "Safety Wall"
   },
   "sanctuary": {
     "name": "Santuário",
-    "tooltipDescription": "Você consagra o chão aos seus pés por 8 s: enquanto estiver dentro, você recupera 1,5% do HP por segundo, e os inimigos que pisam se queimam (eficaz contra mortos-vivos e sombra)."
+    "tooltipDescription": "Você consagra o chão aos seus pés por 8 s: enquanto estiver dentro, você recupera 1,5% do HP por segundo, e os inimigos que pisam se queimam (eficaz contra mortos-vivos e sombra).",
+    "originalName": "Sanctuary"
   },
   "sandAttack": {
     "name": "Chutar Areia",
-    "tooltipDescription": "Você lança um leque de areia: causa dano a todos os inimigos à sua frente e os cega por 2,3 s (inimigos cegos vagam sem atacar)."
+    "tooltipDescription": "Você lança um leque de areia: causa dano a todos os inimigos à sua frente e os cega por 2,3 s (inimigos cegos vagam sem atacar).",
+    "originalName": "Sand Attack"
   },
   "sandman": {
     "name": "Armadilha Sonífera",
-    "tooltipDescription": "Você joga areia mágica sobre um grupo de inimigos: eles dormem por 2,5 s (os chefes, metade)."
+    "tooltipDescription": "Você joga areia mágica sobre um grupo de inimigos: eles dormem por 2,5 s (os chefes, metade).",
+    "originalName": "Sandman"
   },
   "shadowstep": {
     "name": "Passo das Sombras",
-    "tooltipDescription": "Você aparece nas costas do inimigo mais forte por perto e o atordoa; por 2 s você tem 15% mais Esquiva e fica 50% mais rápido. Depois de cada salto você fica imune a dano por 0,5 s."
+    "tooltipDescription": "Você aparece nas costas do inimigo mais forte por perto e o atordoa; por 2 s você tem 15% mais Esquiva e fica 50% mais rápido. Depois de cada salto você fica imune a dano por 0,5 s.",
+    "originalName": "Shadowstep"
   },
   "shieldBash": {
     "name": "Golpe de Escudo",
-    "tooltipDescription": "Você projeta um escudo de luz contra o inimigo mais próximo, atingindo tudo em seu caminho. Se você lançar vários, só o primeiro que atinge cada inimigo causa o dano inteiro; os outros causam 25%. Requer um escudo."
+    "tooltipDescription": "Você projeta um escudo de luz contra o inimigo mais próximo, atingindo tudo em seu caminho. Se você lançar vários, só o primeiro que atinge cada inimigo causa o dano inteiro; os outros causam 25%. Requer um escudo.",
+    "originalName": "Shield Bash"
   },
   "shieldBoomerang": {
     "name": "Escudo Bumerangue",
-    "tooltipDescription": "Você arremessa o escudo: ele atinge tudo o que atravessa e volta para o seu braço. Requer escudo."
+    "tooltipDescription": "Você arremessa o escudo: ele atinge tudo o que atravessa e volta para o seu braço. Requer escudo.",
+    "originalName": "Shield Boomerang"
   },
   "shieldCharge": {
     "name": "Punição Divina",
-    "tooltipDescription": "Você investe com o escudo contra o inimigo mais próximo: o Peco avança e atinge, afasta e pode atordoar todos na linha. Requer escudo."
+    "tooltipDescription": "Você investe com o escudo contra o inimigo mais próximo: o Peco avança e atinge, afasta e pode atordoar todos na linha. Requer escudo.",
+    "originalName": "Shield Charge"
   },
   "shuriken": {
     "name": "Arremessar Shuriken",
-    "tooltipDescription": "Shurikens perfurantes."
+    "tooltipDescription": "Shurikens perfurantes.",
+    "originalName": "Throw Shuriken"
   },
   "siegfried": {
     "name": "Ode a Siegfried",
-    "tooltipDescription": "Por 10 s você recebe 15% menos dano."
+    "tooltipDescription": "Por 10 s você recebe 15% menos dano.",
+    "originalName": "Invulnerable Siegfried"
   },
   "sight": {
     "name": "Chama Reveladora",
-    "tooltipDescription": "Chamas que giram ao seu redor por 10 s e queimam o que tocam. Enquanto estão acesas, a cada 3 s disparam até média distância e voltam, queimando tudo o que cruzam."
+    "tooltipDescription": "Chamas que giram ao seu redor por 10 s e queimam o que tocam. Enquanto estão acesas, a cada 3 s disparam até média distância e voltam, queimando tudo o que cruzam.",
+    "originalName": "Sight"
   },
   "signumCrucis": {
     "name": "Signum Crucis",
-    "tooltipDescription": "Você consagra o chão ao redor com um círculo sagrado por 6 s: a cada segundo, causa dano e marca os inimigos dentro dele. Inimigos marcados recebem mais dano de todas as suas habilidades sagradas (eficaz contra mortos-vivos e sombra)."
+    "tooltipDescription": "Você consagra o chão ao redor com um círculo sagrado por 6 s: a cada segundo, causa dano e marca os inimigos dentro dele. Inimigos marcados recebem mais dano de todas as suas habilidades sagradas (eficaz contra mortos-vivos e sombra).",
+    "originalName": "Signum Crucis"
   },
   "singleAction": {
-    "name": "Ataque Concentrado"
+    "name": "Ataque Concentrado",
+    "originalName": "Single Action"
   },
   "snakeEye": {
-    "name": "Olhos de Serpente"
+    "name": "Olhos de Serpente",
+    "originalName": "Snake Eye"
   },
   "solarBurst": {
     "name": "Explosão Solar",
-    "tooltipDescription": "Uma labareda solar em leque à sua frente: muito dano de fogo em todos os inimigos que atinge."
+    "tooltipDescription": "Uma labareda solar em leque à sua frente: muito dano de fogo em todos os inimigos que atinge.",
+    "originalName": "Solar Burst"
   },
   "sonicBlow": {
     "name": "Lâminas Destruidoras",
-    "tooltipDescription": "Oito cortes em um instante no inimigo mais próximo."
+    "tooltipDescription": "Oito cortes em um instante no inimigo mais próximo.",
+    "originalName": "Sonic Blow"
   },
   "soulStrike": {
     "name": "Espíritos Anciões",
-    "tooltipDescription": "Almas seguem uma trajetória curva até o inimigo (eficaz contra fantasmas). Cada nível adiciona mais uma alma."
+    "tooltipDescription": "Almas seguem uma trajetória curva até o inimigo (eficaz contra fantasmas). Cada nível adiciona mais uma alma.",
+    "originalName": "Soul Strike"
   },
   "spRecovery": {
-    "name": "Aumentar Recuperação de SP"
+    "name": "Aumentar Recuperação de SP",
+    "originalName": "Increase SP Recovery"
   },
   "spearBoomerang": {
     "name": "Lança Bumerangue",
-    "tooltipDescription": "Você arremessa a lança: ela atravessa todos os inimigos e volta para as suas mãos."
+    "tooltipDescription": "Você arremessa a lança: ela atravessa todos os inimigos e volta para as suas mãos.",
+    "originalName": "Spear Boomerang"
   },
   "spearQuicken": {
     "name": "Rapidez com Lança",
-    "tooltipDescription": "Por 10 s: +25 de Aceleração e +4% de crítico."
+    "tooltipDescription": "Por 10 s: +25 de Aceleração e +4% de crítico.",
+    "originalName": "Spear Quicken"
   },
   "spreadAttack": {
     "name": "Disparo Espalhado",
-    "tooltipDescription": "Disparo de espingarda que atinge todos ao seu redor."
+    "tooltipDescription": "Disparo de espingarda que atinge todos ao seu redor.",
+    "originalName": "Spread Attack"
   },
   "sprint": {
     "name": "Corrida",
-    "tooltipDescription": "Você começa a correr: +35% de velocidade por 5 s."
+    "tooltipDescription": "Você começa a correr: +35% de velocidade por 5 s.",
+    "originalName": "Sprint"
   },
   "steal": {
-    "name": "Furto"
+    "name": "Furto",
+    "originalName": "Steal"
   },
   "stealCoin": {
     "name": "Afanar",
-    "tooltipDescription": "Golpe rápido no inimigo mais próximo que rouba zeny (3 ou mais, conforme o monstro)."
+    "tooltipDescription": "Golpe rápido no inimigo mais próximo que rouba zeny (3 ou mais, conforme o monstro).",
+    "originalName": "Steal Coin"
   },
   "stoneCurse": {
-    "name": "Petrificar"
+    "name": "Petrificar",
+    "originalName": "Stone Curse"
   },
   "stormGust": {
     "name": "Nevasca",
-    "tooltipDescription": "Nevasca enorme sobre um grupo: muitos golpes de gelo que empurram e podem congelar."
+    "tooltipDescription": "Nevasca enorme sobre um grupo: muitos golpes de gelo que empurram e podem congelar.",
+    "originalName": "Storm Gust"
   },
   "summonFlora": {
     "name": "Criar Monstro Planta",
-    "tooltipDescription": "Você planta uma Mandrágora ao seu lado por 14 s: ela morde os inimigos que se aproximam."
+    "tooltipDescription": "Você planta uma Mandrágora ao seu lado por 14 s: ela morde os inimigos que se aproximam.",
+    "originalName": "Summon Flora"
   },
   "swordDance": {
     "name": "Dança de Espadas",
-    "tooltipDescription": "Dança de espadas: expande-se a partir de você em três pulsos de cortes, cada um alcançando mais longe. Inimigos próximos recebem todos os pulsos, mas só o primeiro causa o dano inteiro; os outros causam 80%."
+    "tooltipDescription": "Dança de espadas: expande-se a partir de você em três pulsos de cortes, cada um alcançando mais longe. Inimigos próximos recebem todos os pulsos, mas só o primeiro causa o dano inteiro; os outros causam 80%.",
+    "originalName": "Sword Dance"
   },
   "swordMastery": {
-    "name": "Perícia com Espada"
+    "name": "Perícia com Espada",
+    "originalName": "Sword Mastery"
   },
   "throwStone": {
     "name": "Arremessar Pedra",
-    "tooltipDescription": "Lança uma pedra contra o inimigo mais próximo: um golpe forte que o atordoa."
+    "tooltipDescription": "Lança uma pedra contra o inimigo mais próximo: um golpe forte que o atordoa.",
+    "originalName": "Throw Stone"
   },
   "thunderstorm": {
     "name": "Tempestade de Raios",
-    "tooltipDescription": "Tempestade elétrica sobre um grupo de inimigos."
+    "tooltipDescription": "Tempestade elétrica sobre um grupo de inimigos.",
+    "originalName": "Thunderstorm"
   },
   "tornadoKick": {
     "name": "Chute do Tornado",
-    "tooltipDescription": "Chute giratório que atinge e empurra os inimigos ao redor."
+    "tooltipDescription": "Chute giratório que atinge e empurra os inimigos ao redor.",
+    "originalName": "Tornado Kick"
   },
   "tracking": {
     "name": "Rastrear o Alvo",
-    "tooltipDescription": "Disparo preciso contra o inimigo mais forte à vista."
+    "tooltipDescription": "Disparo preciso contra o inimigo mais forte à vista.",
+    "originalName": "Tracking"
   },
   "tripleAction": {
     "name": "Ataque Triplo",
-    "tooltipDescription": "Três disparos em leque."
+    "tooltipDescription": "Três disparos em leque.",
+    "originalName": "Triple Action"
   },
   "twoHand": {
-    "name": "Perícia com Espada de Duas Mãos"
+    "name": "Perícia com Espada de Duas Mãos",
+    "originalName": "Two-Hand Mastery"
   },
   "union": {
     "name": "União Solar, Lunar e Estelar",
-    "tooltipDescription": "Por 15 s: +20% de dano, +20 de Aceleração e +15% de velocidade. Custa 10% do seu HP atual."
+    "tooltipDescription": "Por 15 s: +20% de dano, +20 de Aceleração e +15% de velocidade. Custa 10% do seu HP atual.",
+    "originalName": "Union of the Sun, Moon and Stars"
   },
   "vending": {
     "name": "Comércio",
-    "tooltipDescription": "Você instala uma máquina de venda: os 40 inimigos mais próximos vão atrás dela por 3,5 s, e cada golpe que ela recebe a faz soltar uma cápsula que explode sobre um deles. Os chefes dentro do círculo, que não vão atrás dela, levam uma a cada 0,5 s. Depois ela explode numa chuva de zeny que causa dano a quem estiver ao redor, dano inteiro até um terço do círculo e depois menos quanto mais longe (50% na borda), com 4% a mais de dano por cada segundo que durou."
+    "tooltipDescription": "Você instala uma máquina de venda: os 40 inimigos mais próximos vão atrás dela por 3,5 s, e cada golpe que ela recebe a faz soltar uma cápsula que explode sobre um deles. Os chefes dentro do círculo, que não vão atrás dela, levam uma a cada 0,5 s. Depois ela explode numa chuva de zeny que causa dano a quem estiver ao redor, dano inteiro até um terço do círculo e depois menos quanto mais longe (50% na borda), com 4% a mais de dano por cada segundo que durou.",
+    "originalName": "Vending"
   },
   "venomDust": {
     "name": "Névoa Tóxica",
-    "tooltipDescription": "Você espalha pó venenoso sobre um grupo de inimigos: a nuvem dura 6 s e envenena forte todos que passam por ela."
+    "tooltipDescription": "Você espalha pó venenoso sobre um grupo de inimigos: a nuvem dura 6 s e envenena forte todos que passam por ela.",
+    "originalName": "Venom Dust"
   },
   "venomKnife": {
     "name": "Faca Envenenada",
-    "tooltipDescription": "Você arremessa uma faca envenenada no inimigo mais próximo: atravessa um e envenena forte."
+    "tooltipDescription": "Você arremessa uma faca envenenada no inimigo mais próximo: atravessa um e envenena forte.",
+    "originalName": "Venom Knife"
   },
   "volcano": {
     "name": "Vulcão",
-    "tooltipDescription": "Você ergue um campo de fogo aos seus pés por 8 s: queima os inimigos que estão dentro e, enquanto estiver nele, você causa +10% de dano."
+    "tooltipDescription": "Você ergue um campo de fogo aos seus pés por 8 s: queima os inimigos que estão dentro e, enquanto estiver nele, você causa +10% de dano.",
+    "originalName": "Volcano"
   },
   "vulturesEye": {
-    "name": "Olhos de Águia"
+    "name": "Olhos de Águia",
+    "originalName": "Vulture's Eye"
   },
   "warmthSun": {
     "name": "Calor Solar",
-    "tooltipDescription": "O calor do sol envolve você por 8 s: queima e afasta os inimigos que se aproximam."
+    "tooltipDescription": "O calor do sol envolve você por 8 s: queima e afasta os inimigos que se aproximam.",
+    "originalName": "Warmth of the Sun"
   },
   "weaponPerfection": {
     "name": "Manejo Perfeito",
-    "tooltipDescription": "Por 14 s você causa 12% mais dano, e 20% mais contra chefes e elites."
+    "tooltipDescription": "Por 14 s você causa 12% mais dano, e 20% mais contra chefes e elites.",
+    "originalName": "Weapon Perfection"
   },
   "zenyRain": {
     "name": "Chuva de Zeny",
-    "tooltipDescription": "Você faz chover zeny numa área: 3 pulsos: o primeiro que atinge cada inimigo o atordoa por 1,2 s e todos, por 10 s, fazem Mammonita causar +50% de dano nos atingidos. Os chefes não ficam atordoados: nesse tempo recebem 30% mais dano de tudo."
+    "tooltipDescription": "Você faz chover zeny numa área: 3 pulsos: o primeiro que atinge cada inimigo o atordoa por 1,2 s e todos, por 10 s, fazem Mammonita causar +50% de dano nos atingidos. Os chefes não ficam atordoados: nesse tempo recebem 30% mais dano de tudo.",
+    "originalName": "Zeny Rain"
   },
   "tooltip": {
     "targets": "Alvos",
@@ -1148,5 +1327,92 @@
     "potionDrop": "Chance de obtenção de poções",
     "potionEffect": "Efeito das poções",
     "stationaryRegen": "Recuperação de HP sem se mover"
+  },
+  "effectLabel": {
+    "stun": "Atordoamento",
+    "haste": "Aceleração",
+    "stunChance": "Chance de atordoar",
+    "blockChance": "Chance de bloquear",
+    "freezeChance": "Chance de congelar",
+    "blindChance": "Chance de cegar",
+    "duration": "Duração",
+    "damageTaken": "Dano extra recebido",
+    "sleep": "Sono"
+  },
+  "atkBow": {
+    "tooltipDescription": "Dispara uma flecha contra o inimigo mais próximo.",
+    "battleTooltipDescription": "Dispara una flecha al enemigo más cercano."
+  },
+  "atkGun": {
+    "tooltipDescription": "Dispara uma bala contra o inimigo mais próximo.",
+    "battleTooltipDescription": "Dispara una bala al enemigo más cercano."
+  },
+  "atkShuriken": {
+    "tooltipDescription": "Lança uma shuriken que atravessa um inimigo.",
+    "battleTooltipDescription": "Lanza un shuriken que atraviesa a un enemigo."
+  },
+  "atkRod": {
+    "tooltipDescription": "Projétil mágico contra o inimigo mais próximo.",
+    "battleTooltipDescription": "Proyectil mágico hacia el enemigo más cercano."
+  },
+  "atkInfused": {
+    "tooltipDescription": "Projétil mágico do elemento infundido (+75% de dano; fogo +1 alvo, gelo +20% de perfuração, raio +2 projéteis); com várias infusões, combina-as num só disparo com tudo e mais dano (+150% com duas, +225% com três).",
+    "battleTooltipDescription": "Proyectil mágico del elemento infusionado (+75% de daño; fuego +1 objetivo, hielo +20% de perforación, rayo +2 proyectiles); con varias infusiones, las combina en un solo disparo con todo y más daño (+150% con dos, +225% con tres)."
+  },
+  "atkSword": {
+    "tooltipDescription": "Corte contra o inimigo mais próximo.",
+    "battleTooltipDescription": "Tajo al enemigo más cercano."
+  },
+  "atkTwohand": {
+    "tooltipDescription": "Corte lento e muito poderoso.",
+    "battleTooltipDescription": "Tajo lento y muy potente."
+  },
+  "atkAxe": {
+    "tooltipDescription": "Golpe pesado de machado que empurra o inimigo.",
+    "battleTooltipDescription": "Hachazo pesado que empuja al enemigo."
+  },
+  "atkAxe2": {
+    "tooltipDescription": "Golpe lento e brutal de machado que empurra o inimigo.",
+    "battleTooltipDescription": "Hachazo lento y brutal que empuja al enemigo."
+  },
+  "atkSpear": {
+    "tooltipDescription": "Estocada de longo alcance contra o inimigo mais próximo.",
+    "battleTooltipDescription": "Estocada larga al enemigo más cercano."
+  },
+  "atkLance": {
+    "tooltipDescription": "Estocada de longo alcance muito poderosa.",
+    "battleTooltipDescription": "Estocada larga y muy potente."
+  },
+  "atkDagger": {
+    "tooltipDescription": "Estocadas muito rápidas contra o inimigo mais próximo.",
+    "battleTooltipDescription": "Puñaladas muy rápidas al enemigo más cercano."
+  },
+  "atkBlunt": {
+    "tooltipDescription": "Golpe contundente que empurra o alvo.",
+    "battleTooltipDescription": "Golpe contundente que empuja."
+  },
+  "atkFist": {
+    "tooltipDescription": "Socos e chutes rápidos a curta distância.",
+    "battleTooltipDescription": "Golpes y patadas rápidos a corta distancia."
+  },
+  "atkKatar": {
+    "tooltipDescription": "Duas lâminas ao mesmo tempo: golpes rápidos no inimigo mais próximo.",
+    "battleTooltipDescription": "Dos cuchillas a la vez: golpes rápidos al enemigo más cercano."
+  },
+  "atkKnuckle": {
+    "tooltipDescription": "Socos muito rápidos no inimigo mais próximo.",
+    "battleTooltipDescription": "Puñetazos muy rápidos al enemigo más cercano."
+  },
+  "atkBook": {
+    "tooltipDescription": "Golpe com o livro que empurra o inimigo.",
+    "battleTooltipDescription": "Golpe con el libro que empuja al enemigo."
+  },
+  "atkInstrument": {
+    "tooltipDescription": "Uma nota que voa até o inimigo mais próximo.",
+    "battleTooltipDescription": "Una nota que vuela hasta el enemigo más cercano."
+  },
+  "atkWhip": {
+    "tooltipDescription": "Chicotada longa no inimigo mais próximo.",
+    "battleTooltipDescription": "Latigazo largo al enemigo más cercano."
   }
 }

@@ -1,0 +1,617 @@
+{
+  "$schema": "./skill-wiki-meta.schema.json",
+  "$source": "ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js（Build 7e733d390），HU、jJ、EQ、Ye、Ae 及 Eo（普攻說明）。",
+  "types": [
+    {
+      "type": "single",
+      "aspects": [
+        "dmg",
+        "cd",
+        "count",
+        "reach"
+      ],
+      "labelKey": "skill.picker.types.singleTarget"
+    },
+    {
+      "type": "multi",
+      "aspects": [
+        "dmg",
+        "cd",
+        "count"
+      ],
+      "labelKey": "skill.picker.types.multiTarget"
+    },
+    {
+      "type": "projectile",
+      "aspects": [
+        "dmg",
+        "cd",
+        "count",
+        "targets",
+        "pierce",
+        "speed",
+        "area"
+      ],
+      "labelKey": "skill.picker.types.projectile"
+    },
+    {
+      "type": "aoe",
+      "aspects": [
+        "dmg",
+        "cd",
+        "area",
+        "count"
+      ],
+      "labelKey": "skill.picker.types.area"
+    },
+    {
+      "type": "control",
+      "aspects": [
+        "cd",
+        "area"
+      ],
+      "labelKey": "skill.picker.types.control"
+    },
+    {
+      "type": "zone",
+      "aspects": [
+        "dmg",
+        "cd",
+        "count",
+        "area",
+        "duration"
+      ],
+      "labelKey": "skill.picker.types.zone"
+    },
+    {
+      "type": "orbit",
+      "aspects": [
+        "dmg",
+        "cd",
+        "count",
+        "area",
+        "speed",
+        "duration"
+      ],
+      "labelKey": "skill.picker.types.orbital"
+    },
+    {
+      "type": "buff",
+      "aspects": [
+        "cd",
+        "duration"
+      ],
+      "labelKey": "skill.picker.types.buff"
+    }
+  ],
+  "tagLabelKeys": {
+    "melee": "skill.tag.melee",
+    "projectile": "skill.tag.projectile",
+    "ranged_strike": "skill.tag.rangedStrike",
+    "aura": "skill.tag.aura",
+    "ground": "skill.tag.ground",
+    "orbit": "skill.tag.orbit",
+    "buff": "skill.tag.buff",
+    "single": "skill.tag.single",
+    "multi": "skill.tag.multi",
+    "area": "skill.tag.area",
+    "pierce": "skill.tag.pierce",
+    "return": "skill.tag.return",
+    "burst": "skill.tag.burst",
+    "persistent": "skill.tag.persistent",
+    "physical": "skill.tag.physical",
+    "magic": "skill.tag.magic",
+    "neutral": "skill.tag.neutral",
+    "fire": "skill.tag.fire",
+    "water": "skill.tag.water",
+    "wind": "skill.tag.wind",
+    "earth": "skill.tag.earth",
+    "holy": "skill.tag.holy",
+    "ghost": "skill.tag.ghost",
+    "summon": "skill.tag.summon",
+    "healing": "skill.tag.healing"
+  },
+  "descriptions": {
+    "abracadabra": "skill.abracadabra.tooltipDescription",
+    "acid_terror": "skill.acidTerror.tooltipDescription",
+    "aqua_benedicta": "skill.aquaBenedicta.tooltipDescription",
+    "arcane_shot": "skill.arcaneShot.tooltipDescription",
+    "arrow_rain": "skill.arrowRain.tooltipDescription",
+    "arrow_repel": "skill.arrowRepel.tooltipDescription",
+    "arrow_shower": "skill.arrowShower.tooltipDescription",
+    "arrow_vulcan": "skill.arrowVulcan.tooltipDescription",
+    "asura_strike": "skill.asuraStrike.tooltipDescription",
+    "auto_counter": "skill.autoCounter.tooltipDescription",
+    "auto_guard": "skill.autoGuard.tooltipDescription",
+    "axe_boomerang": "skill.axeBoomerang.tooltipDescription",
+    "axe_tornado": "skill.axeTornado.tooltipDescription",
+    "back_stab": "skill.backStab.tooltipDescription",
+    "bash": "skill.bash.tooltipDescription",
+    "beast_strafing": "skill.beastStrafing.tooltipDescription",
+    "benedictio": "skill.benedictio.tooltipDescription",
+    "blessing": "skill.blessing.tooltipDescription",
+    "blitz_beat": "skill.blitzBeat.tooltipDescription",
+    "bowling_bash": "skill.bowlingBash.tooltipDescription",
+    "brandish_spear": "skill.brandishSpear.tooltipDescription",
+    "call_homunculus": "skill.callHomunculus.tooltipDescription",
+    "call_spirits": "skill.callSpirits.tooltipDescription",
+    "caltrops": "skill.caltrops.tooltipDescription",
+    "cart_revolution": "skill.cartRevolution.tooltipDescription",
+    "cart_rush": "skill.cartRush.tooltipDescription",
+    "chain_combo": "skill.chainCombo.tooltipDescription",
+    "charge_attack": "skill.chargeAttack.tooltipDescription",
+    "chemical_protection": "skill.chemicalProtection.tooltipDescription",
+    "claymore_trap": "skill.claymoreTrap.tooltipDescription",
+    "cloaking": "skill.cloaking.tooltipDescription",
+    "coldbolt": "skill.coldbolt.tooltipDescription",
+    "combo_finish": "skill.comboFinish.tooltipDescription",
+    "concentration": "skill.concentration.tooltipDescription",
+    "counter_kick": "skill.counterKick.tooltipDescription",
+    "crazy_uproar": "skill.crazyUproar.tooltipDescription",
+    "decrease_agi": "skill.decreaseAgi.tooltipDescription",
+    "deluge": "skill.deluge.tooltipDescription",
+    "demonstration": "skill.demonstration.tooltipDescription",
+    "demoralizing_shout": "skill.demoralizingShout.tooltipDescription",
+    "desperado": "skill.desperado.tooltipDescription",
+    "detecting": "skill.detecting.tooltipDescription",
+    "dissonance": "skill.dissonance.tooltipDescription",
+    "divest_weapon": "skill.divestWeapon.tooltipDescription",
+    "double_strafe": "skill.doubleStrafe.tooltipDescription",
+    "drum_battlefield": "skill.drumBattlefield.tooltipDescription",
+    "earth_spike": "skill.earthSpike.tooltipDescription",
+    "enchant_poison": "skill.enchantPoison.tooltipDescription",
+    "endure": "skill.endure.tooltipDescription",
+    "enlarge_weight": "skill.enlargeWeight.tooltipDescription",
+    "envenom": "skill.envenom.tooltipDescription",
+    "esma": "skill.esma.tooltipDescription",
+    "estin": "skill.estin.tooltipDescription",
+    "estun": "skill.estun.tooltipDescription",
+    "falling_star": "skill.fallingStar.tooltipDescription",
+    "fan_of_knives": "skill.fanOfKnives.tooltipDescription",
+    "finger_offensive": "skill.fingerOffensive.tooltipDescription",
+    "fire_arrow": "skill.fireArrow.tooltipDescription",
+    "fire_pillar": "skill.firePillar.tooltipDescription",
+    "fire_wall": "skill.fireWall.tooltipDescription",
+    "firebolt": "skill.firebolt.tooltipDescription",
+    "flaming_petals": "skill.flamingPetals.tooltipDescription",
+    "frost_diver": "skill.frostDiver.tooltipDescription",
+    "frost_nova": "skill.frostNova.tooltipDescription",
+    "full_moon_kick": "skill.fullMoonKick.tooltipDescription",
+    "fury": "skill.fury.tooltipDescription",
+    "graffiti": "skill.graffiti.tooltipDescription",
+    "grand_cross": "skill.grandCross.tooltipDescription",
+    "greed": "skill.greed.tooltipDescription",
+    "grimtooth": "skill.grimtooth.tooltipDescription",
+    "ground_drift": "skill.groundDrift.tooltipDescription",
+    "heal": "skill.heal.tooltipDescription",
+    "heavens_drive": "skill.heavensDrive.tooltipDescription",
+    "heel_drop": "skill.heelDrop.tooltipDescription",
+    "hiding": "skill.hiding.tooltipDescription",
+    "hindsight": "skill.hindsight.tooltipDescription",
+    "holy_cross": "skill.holyCross.tooltipDescription",
+    "holy_light": "skill.holyLight.tooltipDescription",
+    "holy_smite": "skill.holySmite.tooltipDescription",
+    "hp_recovery": "skill.hpRecovery.tooltipDescription",
+    "huuma": "skill.huuma.tooltipDescription",
+    "impositio": "skill.impositio.tooltipDescription",
+    "intimidate": "skill.intimidate.tooltipDescription",
+    "jupitel_thunder": "skill.jupitelThunder.tooltipDescription",
+    "kaahi": "skill.kaahi.tooltipDescription",
+    "kaizel": "skill.kaizel.tooltipDescription",
+    "kaupe": "skill.kaupe.tooltipDescription",
+    "kunai": "skill.kunai.tooltipDescription",
+    "lightning": "skill.lightning.tooltipDescription",
+    "lightning_strike": "skill.lightningStrike.tooltipDescription",
+    "lokis_veil": "skill.lokisVeil.tooltipDescription",
+    "lord_of_vermilion": "skill.lordOfVermilion.tooltipDescription",
+    "lullaby": "skill.lullaby.tooltipDescription",
+    "magnificat": "skill.magnificat.tooltipDescription",
+    "magnum": "skill.magnum.tooltipDescription",
+    "magnus_exorcismus": "skill.magnusExorcismus.tooltipDescription",
+    "mammonite": "skill.mammonite.tooltipDescription",
+    "meteor_storm": "skill.meteorStorm.tooltipDescription",
+    "napalm": "skill.napalm.tooltipDescription",
+    "new_moon_kick": "skill.newMoonKick.tooltipDescription",
+    "ore_discovery": "skill.oreDiscovery.tooltipDescription",
+    "phantasmic_arrow": "skill.phantasmicArrow.tooltipDescription",
+    "pierce": "skill.pierce.tooltipDescription",
+    "poison_bomb": "skill.poisonBomb.tooltipDescription",
+    "potion_pitcher": "skill.potionPitcher.tooltipDescription",
+    "provoke": "skill.provoke.tooltipDescription",
+    "raid": "skill.raid.tooltipDescription",
+    "rapid_shower": "skill.rapidShower.tooltipDescription",
+    "retreat": "skill.retreat.tooltipDescription",
+    "roundhouse": "skill.roundhouse.tooltipDescription",
+    "rush_quake": "skill.rushQuake.tooltipDescription",
+    "ruwach": "skill.ruwach.tooltipDescription",
+    "safety_wall": "skill.safetyWall.tooltipDescription",
+    "sanctuary": "skill.sanctuary.tooltipDescription",
+    "sand_attack": "skill.sandAttack.tooltipDescription",
+    "sandman": "skill.sandman.tooltipDescription",
+    "shadowstep": "skill.shadowstep.tooltipDescription",
+    "shield_bash": "skill.shieldBash.tooltipDescription",
+    "shield_boomerang": "skill.shieldBoomerang.tooltipDescription",
+    "shield_charge": "skill.shieldCharge.tooltipDescription",
+    "shuriken": "skill.shuriken.tooltipDescription",
+    "siegfried": "skill.siegfried.tooltipDescription",
+    "sight": "skill.sight.tooltipDescription",
+    "signum_crucis": "skill.signumCrucis.tooltipDescription",
+    "solar_burst": "skill.solarBurst.tooltipDescription",
+    "sonic_blow": "skill.sonicBlow.tooltipDescription",
+    "soul_strike": "skill.soulStrike.tooltipDescription",
+    "spear_boomerang": "skill.spearBoomerang.tooltipDescription",
+    "spear_quicken": "skill.spearQuicken.tooltipDescription",
+    "spread_attack": "skill.spreadAttack.tooltipDescription",
+    "sprint": "skill.sprint.tooltipDescription",
+    "steal_coin": "skill.stealCoin.tooltipDescription",
+    "storm_gust": "skill.stormGust.tooltipDescription",
+    "summon_flora": "skill.summonFlora.tooltipDescription",
+    "sword_dance": "skill.swordDance.tooltipDescription",
+    "throw_stone": "skill.throwStone.tooltipDescription",
+    "thunderstorm": "skill.thunderstorm.tooltipDescription",
+    "tornado_kick": "skill.tornadoKick.tooltipDescription",
+    "tracking": "skill.tracking.tooltipDescription",
+    "triple_action": "skill.tripleAction.tooltipDescription",
+    "union": "skill.union.tooltipDescription",
+    "vending": "skill.vending.tooltipDescription",
+    "venom_dust": "skill.venomDust.tooltipDescription",
+    "venom_knife": "skill.venomKnife.tooltipDescription",
+    "volcano": "skill.volcano.tooltipDescription",
+    "warmth_sun": "skill.warmthSun.tooltipDescription",
+    "weapon_perfection": "skill.weaponPerfection.tooltipDescription",
+    "zeny_rain": "skill.zenyRain.tooltipDescription"
+  },
+  "basicDescriptions": {
+    "atk_bow": "skill.atkBow.tooltipDescription",
+    "atk_gun": "skill.atkGun.tooltipDescription",
+    "atk_shuriken": "skill.atkShuriken.tooltipDescription",
+    "atk_rod": "skill.atkRod.tooltipDescription",
+    "atk_infused": "skill.atkInfused.tooltipDescription",
+    "atk_sword": "skill.atkSword.tooltipDescription",
+    "atk_twohand": "skill.atkTwohand.tooltipDescription",
+    "atk_axe": "skill.atkAxe.tooltipDescription",
+    "atk_axe2": "skill.atkAxe2.tooltipDescription",
+    "atk_spear": "skill.atkSpear.tooltipDescription",
+    "atk_lance": "skill.atkLance.tooltipDescription",
+    "atk_dagger": "skill.atkDagger.tooltipDescription",
+    "atk_blunt": "skill.atkBlunt.tooltipDescription",
+    "atk_fist": "skill.atkFist.tooltipDescription",
+    "atk_katar": "skill.atkKatar.tooltipDescription",
+    "atk_knuckle": "skill.atkKnuckle.tooltipDescription",
+    "atk_book": "skill.atkBook.tooltipDescription",
+    "atk_instrument": "skill.atkInstrument.tooltipDescription",
+    "atk_whip": "skill.atkWhip.tooltipDescription"
+  },
+  "basicBattleDescriptions": {
+    "atk_bow": "skill.atkBow.battleTooltipDescription",
+    "atk_gun": "skill.atkGun.battleTooltipDescription",
+    "atk_shuriken": "skill.atkShuriken.battleTooltipDescription",
+    "atk_rod": "skill.atkRod.battleTooltipDescription",
+    "atk_infused": "skill.atkInfused.battleTooltipDescription",
+    "atk_sword": "skill.atkSword.battleTooltipDescription",
+    "atk_twohand": "skill.atkTwohand.battleTooltipDescription",
+    "atk_axe": "skill.atkAxe.battleTooltipDescription",
+    "atk_axe2": "skill.atkAxe2.battleTooltipDescription",
+    "atk_spear": "skill.atkSpear.battleTooltipDescription",
+    "atk_lance": "skill.atkLance.battleTooltipDescription",
+    "atk_dagger": "skill.atkDagger.battleTooltipDescription",
+    "atk_blunt": "skill.atkBlunt.battleTooltipDescription",
+    "atk_fist": "skill.atkFist.battleTooltipDescription",
+    "atk_katar": "skill.atkKatar.battleTooltipDescription",
+    "atk_knuckle": "skill.atkKnuckle.battleTooltipDescription",
+    "atk_book": "skill.atkBook.battleTooltipDescription",
+    "atk_instrument": "skill.atkInstrument.battleTooltipDescription",
+    "atk_whip": "skill.atkWhip.battleTooltipDescription"
+  },
+  "targets": {
+    "abracadabra": "area",
+    "acid_terror": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "aqua_benedicta": "area",
+    "arcane_shot": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 3
+    },
+    "arrow_rain": "area",
+    "arrow_repel": "pierce",
+    "arrow_shower": "area",
+    "arrow_vulcan": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "asura_strike": {
+      "n": 1,
+      "grows": false,
+      "cardMax": 0
+    },
+    "auto_counter": "area",
+    "axe_boomerang": "pierce",
+    "axe_tornado": "area",
+    "back_stab": {
+      "n": 1,
+      "grows": false,
+      "cardMax": 0
+    },
+    "bash": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "beast_strafing": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "benedictio": "area",
+    "blitz_beat": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 0
+    },
+    "bowling_bash": "pierce",
+    "brandish_spear": "area",
+    "call_spirits": "area",
+    "caltrops": "area",
+    "cart_revolution": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "cart_rush": "pierce",
+    "chain_combo": {
+      "n": 1,
+      "grows": false,
+      "cardMax": 0
+    },
+    "charge_attack": {
+      "n": 1,
+      "grows": false,
+      "cardMax": 0
+    },
+    "claymore_trap": "area",
+    "coldbolt": {
+      "n": 2,
+      "grows": true,
+      "cardMax": 4
+    },
+    "combo_finish": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "counter_kick": "area",
+    "decrease_agi": "area",
+    "deluge": "area",
+    "demonstration": "area",
+    "demoralizing_shout": "area",
+    "desperado": "area",
+    "detecting": {
+      "n": 3,
+      "grows": true,
+      "cardMax": 0
+    },
+    "dissonance": "area",
+    "divest_weapon": {
+      "n": 2,
+      "grows": true,
+      "cardMax": 0
+    },
+    "double_strafe": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "earth_spike": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "envenom": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "esma": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "estin": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "estun": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "falling_star": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "fan_of_knives": "area",
+    "finger_offensive": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "fire_arrow": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "fire_pillar": "area",
+    "fire_wall": "area",
+    "firebolt": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "flaming_petals": "area",
+    "frost_diver": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 2
+    },
+    "frost_nova": "area",
+    "full_moon_kick": "area",
+    "graffiti": "area",
+    "grand_cross": "area",
+    "greed": "area",
+    "grimtooth": "area",
+    "ground_drift": "area",
+    "heavens_drive": "area",
+    "heel_drop": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "holy_cross": {
+      "n": 1,
+      "grows": false,
+      "cardMax": 0
+    },
+    "holy_light": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "holy_smite": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "huuma": "pierce",
+    "intimidate": {
+      "n": 1,
+      "grows": false,
+      "cardMax": 0
+    },
+    "jupitel_thunder": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "kunai": "pierce",
+    "lightning": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "lightning_strike": "area",
+    "lord_of_vermilion": "area",
+    "lullaby": "area",
+    "magnum": "area",
+    "magnus_exorcismus": "area",
+    "mammonite": {
+      "n": 1,
+      "grows": false,
+      "cardMax": 0
+    },
+    "meteor_storm": "area",
+    "napalm": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "new_moon_kick": {
+      "n": 1,
+      "grows": false,
+      "cardMax": 0
+    },
+    "ore_discovery": "area",
+    "phantasmic_arrow": "pierce",
+    "pierce": {
+      "n": 1,
+      "grows": false,
+      "cardMax": 0
+    },
+    "poison_bomb": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "provoke": "area",
+    "raid": "area",
+    "rapid_shower": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "retreat": "pierce",
+    "roundhouse": "area",
+    "rush_quake": "area",
+    "ruwach": "area",
+    "sanctuary": "area",
+    "sand_attack": "area",
+    "sandman": "area",
+    "shadowstep": {
+      "n": 1,
+      "grows": false,
+      "cardMax": 0
+    },
+    "shield_bash": "pierce",
+    "shield_boomerang": "pierce",
+    "shield_charge": "pierce",
+    "shuriken": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "sight": "area",
+    "signum_crucis": "area",
+    "solar_burst": "area",
+    "sonic_blow": {
+      "n": 1,
+      "grows": false,
+      "cardMax": 0
+    },
+    "soul_strike": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "spear_boomerang": "pierce",
+    "spread_attack": "area",
+    "steal_coin": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "storm_gust": "area",
+    "sword_dance": "area",
+    "throw_stone": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 1
+    },
+    "thunderstorm": "area",
+    "tornado_kick": "area",
+    "tracking": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "triple_action": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "venom_dust": "area",
+    "venom_knife": {
+      "n": 1,
+      "grows": true,
+      "cardMax": 4
+    },
+    "volcano": "area",
+    "warmth_sun": "area",
+    "zeny_rain": "area"
+  }
+}

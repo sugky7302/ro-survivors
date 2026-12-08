@@ -268,7 +268,8 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const skill = isNewSkill && skillId ? getSkill(skillId) : undefined;
     const source = isNewSkill && skillId ? PICKER_SKILL_COPY[skillId] : undefined;
     const title = this.label(choice.titleKey);
-    const originalName = skill && skill.name !== title ? '(' + skill.name + ')' : '';
+    const sourceName = skill ? this.i18n.t(skill.originalNameKey) : '';
+    const originalName = sourceName && sourceName !== title ? '(' + sourceName + ')' : '';
     const typeKey = source?.typeKey ?? choice.subKey;
     const subtype = typeKey ? this.label(typeKey, choice.descriptionArgs) : '';
     const subtitle = [originalName, subtype].filter(Boolean).join(' · ');

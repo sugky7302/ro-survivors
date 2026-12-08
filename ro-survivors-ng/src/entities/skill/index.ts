@@ -8,11 +8,10 @@ export {
   SKILL_TYPE_WIKI_META,
   SKILL_WIKI_DESC_KEYS,
   SKILL_WIKI_TARGET_INFO,
-  type SkillTypeWikiMeta,
-  SkillUpgradeAspect,
-  type SkillWikiTargetInfo,
-} from './model/data/skill-wiki-meta.data';
-export { type SkillCast, SkillCastMode, type SkillDef, type SkillEffect, SkillKind, SkillTag, SkillType } from './model/skill';
+} from './model/skill-wiki-meta';
+export type { SkillTypeWikiMeta, SkillWikiTargetInfo } from './model/skill-wiki-meta.schema';
+export { SkillCastMode, SkillKind, SkillRegKind, SkillTag, SkillType, SkillUpgradeAspect } from './model/skill';
+export type { SkillCast, SkillDef, SkillEffect } from './model/skills.schema';
 export type { JobSkillPool } from './model/skill-pools.schema';
 export {
   baseSkillTooltipRows, formatSkillTooltipStats, skillTooltipDescription,
@@ -32,6 +31,7 @@ export {
   getSkillCountUnit, isMeleeBasicSkill, PROJECTILE_CAP_SKILLS, ZERO_COUNT_SKILLS, SkillCountUnit,
 } from './model/skill-count-unit';
 export { skillBurstCount, skillPrimaryCount, skillTooltipStatsRows, type SkillTooltipStat } from './model/skill-tooltip-stats';
-export { SKILL_REGISTRY, SkillRegKind, type SkillRegistryEntry } from './model/data/skill-registry.data';
+export { SKILL_REGISTRY } from './model/skill-registry';
+export type { SkillRegistryEntry } from './model/skill-registry.schema';
 
 export { skillCountLabelKey } from './model/skill-tooltip-stats';

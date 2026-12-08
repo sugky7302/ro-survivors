@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./skill-registry.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entries": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "weapon",
+              "passive"
+            ]
+          },
+          "regKind": {
+            "type": "string",
+            "enum": [
+              "Ae",
+              "Ye",
+              "Ct",
+              "YT",
+              "basic"
+            ]
+          },
+          "bundlePos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "className": {
+            "type": "string"
+          },
+          "isCustomOnFire": {
+            "type": "boolean"
+          },
+          "conePct": {
+            "type": "number"
+          },
+          "coneDeg": {
+            "type": "number"
+          },
+          "slamRadius": {
+            "type": "number"
+          },
+          "stagger": {
+            "type": "number"
+          },
+          "zoneSlow": {
+            "type": "boolean"
+          },
+          "needEnemies": {
+            "type": "boolean"
+          },
+          "lowHpThreshold": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "regKind",
+          "bundlePos",
+          "className",
+          "isCustomOnFire"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "entries"
+  ],
+  "additionalProperties": false
+}

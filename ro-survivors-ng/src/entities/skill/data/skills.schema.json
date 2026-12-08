@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./skills.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "skills": {
+      "readOnly": true,
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^skill\\.[a-zA-Z0-9]+\\.name$"
+          },
+          "originalNameKey": {
+            "type": "string",
+            "pattern": "^skill\\.[a-zA-Z0-9]+\\.originalName$"
+          },
+          "icon": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "active",
+              "basic",
+              "passive",
+              "companion"
+            ]
+          },
+          "cd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "single",
+              "aoe",
+              "projectile",
+              "zone",
+              "multi",
+              "buff",
+              "control",
+              "orbit"
+            ]
+          },
+          "tags": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "single",
+                "area",
+                "melee",
+                "ranged_strike",
+                "physical",
+                "magic",
+                "neutral",
+                "fire",
+                "water",
+                "wind",
+                "earth",
+                "holy",
+                "ghost",
+                "projectile",
+                "ground",
+                "aura",
+                "persistent",
+                "multi",
+                "burst",
+                "buff",
+                "pierce",
+                "return",
+                "orbit",
+                "summon",
+                "healing"
+              ]
+            }
+          },
+          "cast": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "area"
+                ]
+              },
+              "element": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "mode",
+              "element"
+            ],
+            "additionalProperties": false
+          },
+          "effects": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "readOnly": true,
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "^skill\\.effectLabel\\.[a-zA-Z0-9]+$"
+                },
+                "base": {
+                  "type": "number"
+                },
+                "step": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "fmt": {
+                  "type": "string",
+                  "enum": [
+                    "s",
+                    "pct",
+                    "n"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "base",
+                "fmt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "maxRank": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "desc": {
+            "type": "string",
+            "pattern": "^skill\\.[a-zA-Z0-9]+\\.tooltipDescription$"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "originalNameKey",
+          "icon",
+          "kind",
+          "tags"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "skills"
+  ],
+  "additionalProperties": false
+}

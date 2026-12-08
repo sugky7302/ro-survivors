@@ -1,0 +1,2735 @@
+{
+  "$schema": "./skills.schema.json",
+  "$source": "ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js（Build 7e733d390），Ae、Ye、Ct、YT 技能註冊項目。",
+  "skills": [
+    {
+      "id": "brandish_spear",
+      "icon": "pr_brandishspear",
+      "kind": "active",
+      "cd": 8,
+      "type": "aoe",
+      "tags": [
+        "melee",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.brandishSpear.name",
+      "originalNameKey": "skill.brandishSpear.originalName"
+    },
+    {
+      "id": "charge_attack",
+      "icon": "kn_chargeatk",
+      "kind": "active",
+      "cd": 9,
+      "type": "single",
+      "tags": [
+        "melee",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.chargeAttack.name",
+      "originalNameKey": "skill.chargeAttack.originalName",
+      "effects": [
+        {
+          "key": "stun",
+          "base": 0.8,
+          "step": 0.15,
+          "fmt": "s",
+          "label": "skill.effectLabel.stun"
+        }
+      ]
+    },
+    {
+      "id": "pierce",
+      "icon": "kn_pierce",
+      "kind": "active",
+      "cd": 4.5,
+      "type": "single",
+      "tags": [
+        "melee",
+        "single",
+        "burst",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.pierce.name",
+      "originalNameKey": "skill.pierce.originalName"
+    },
+    {
+      "id": "spear_boomerang",
+      "icon": "kn_spearboomerang",
+      "kind": "active",
+      "cd": 7,
+      "type": "projectile",
+      "tags": [
+        "melee",
+        "projectile",
+        "pierce",
+        "return",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.spearBoomerang.name",
+      "originalNameKey": "skill.spearBoomerang.originalName"
+    },
+    {
+      "id": "auto_counter",
+      "icon": "kn_autocounter",
+      "kind": "active",
+      "cd": 5,
+      "type": "aoe",
+      "tags": [
+        "melee",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.autoCounter.name",
+      "originalNameKey": "skill.autoCounter.originalName"
+    },
+    {
+      "id": "bowling_bash",
+      "icon": "kn_bowlingbash",
+      "kind": "active",
+      "cd": 6,
+      "type": "single",
+      "tags": [
+        "melee",
+        "single",
+        "burst",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.bowlingBash.name",
+      "originalNameKey": "skill.bowlingBash.originalName"
+    },
+    {
+      "id": "spear_quicken",
+      "icon": "cr_spearquicken",
+      "kind": "active",
+      "cd": 24,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.spearQuicken.name",
+      "originalNameKey": "skill.spearQuicken.originalName",
+      "effects": [
+        {
+          "key": "haste",
+          "base": 25,
+          "step": 4,
+          "max": 60,
+          "fmt": "n",
+          "label": "skill.effectLabel.haste"
+        }
+      ]
+    },
+    {
+      "id": "shield_charge",
+      "icon": "cr_shieldcharge",
+      "kind": "active",
+      "cd": 9,
+      "type": "aoe",
+      "tags": [
+        "melee",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.shieldCharge.name",
+      "originalNameKey": "skill.shieldCharge.originalName",
+      "effects": [
+        {
+          "key": "stun",
+          "base": 0.3,
+          "step": 0.1,
+          "max": 0.9,
+          "fmt": "pct",
+          "label": "skill.effectLabel.stunChance"
+        }
+      ]
+    },
+    {
+      "id": "holy_cross",
+      "icon": "cr_holycross",
+      "kind": "active",
+      "cd": 5,
+      "type": "single",
+      "tags": [
+        "melee",
+        "single",
+        "burst",
+        "physical",
+        "holy"
+      ],
+      "name": "skill.holyCross.name",
+      "originalNameKey": "skill.holyCross.originalName"
+    },
+    {
+      "id": "grand_cross",
+      "icon": "cr_grandcross",
+      "kind": "active",
+      "cd": 12,
+      "type": "aoe",
+      "tags": [
+        "healing",
+        "aura",
+        "area",
+        "melee",
+        "physical",
+        "holy"
+      ],
+      "cast": {
+        "mode": "area",
+        "element": "holy"
+      },
+      "name": "skill.grandCross.name",
+      "originalNameKey": "skill.grandCross.originalName"
+    },
+    {
+      "id": "shield_boomerang",
+      "icon": "cr_shieldboomerang",
+      "kind": "active",
+      "cd": 6,
+      "type": "projectile",
+      "tags": [
+        "melee",
+        "projectile",
+        "pierce",
+        "return",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.shieldBoomerang.name",
+      "originalNameKey": "skill.shieldBoomerang.originalName"
+    },
+    {
+      "id": "auto_guard",
+      "icon": "cr_autoguard",
+      "kind": "active",
+      "cd": 26,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.autoGuard.name",
+      "originalNameKey": "skill.autoGuard.originalName",
+      "effects": [
+        {
+          "key": "block",
+          "base": 0.25,
+          "step": 0.03,
+          "max": 0.55,
+          "fmt": "pct",
+          "label": "skill.effectLabel.blockChance"
+        }
+      ]
+    },
+    {
+      "id": "meteor_storm",
+      "icon": "wz_meteor",
+      "kind": "active",
+      "cd": 14,
+      "type": "aoe",
+      "tags": [
+        "ground",
+        "area",
+        "magic",
+        "fire"
+      ],
+      "cast": {
+        "mode": "area",
+        "element": "fire"
+      },
+      "name": "skill.meteorStorm.name",
+      "originalNameKey": "skill.meteorStorm.originalName",
+      "effects": [
+        {
+          "key": "stun",
+          "base": 0.1,
+          "step": 0.05,
+          "max": 0.6,
+          "fmt": "pct",
+          "label": "skill.effectLabel.stunChance"
+        }
+      ]
+    },
+    {
+      "id": "fire_pillar",
+      "icon": "wz_firepillar",
+      "kind": "active",
+      "cd": 9,
+      "type": "aoe",
+      "tags": [
+        "ground",
+        "area",
+        "magic",
+        "fire"
+      ],
+      "cast": {
+        "mode": "area",
+        "element": "fire"
+      },
+      "name": "skill.firePillar.name",
+      "originalNameKey": "skill.firePillar.originalName"
+    },
+    {
+      "id": "frost_nova",
+      "icon": "wz_frostnova",
+      "kind": "active",
+      "cd": 12,
+      "type": "aoe",
+      "tags": [
+        "aura",
+        "area",
+        "magic",
+        "water"
+      ],
+      "cast": {
+        "mode": "single",
+        "element": "water"
+      },
+      "name": "skill.frostNova.name",
+      "originalNameKey": "skill.frostNova.originalName",
+      "effects": [
+        {
+          "key": "freeze",
+          "base": 0.6,
+          "step": 0.06,
+          "max": 1,
+          "fmt": "pct",
+          "label": "skill.effectLabel.freezeChance"
+        }
+      ]
+    },
+    {
+      "id": "storm_gust",
+      "icon": "wz_stormgust",
+      "kind": "active",
+      "cd": 16,
+      "type": "aoe",
+      "tags": [
+        "ground",
+        "area",
+        "magic",
+        "water"
+      ],
+      "cast": {
+        "mode": "area",
+        "element": "water"
+      },
+      "name": "skill.stormGust.name",
+      "originalNameKey": "skill.stormGust.originalName",
+      "effects": [
+        {
+          "key": "freeze",
+          "base": 0.12,
+          "step": 0.03,
+          "max": 0.45,
+          "fmt": "pct",
+          "label": "skill.effectLabel.freezeChance"
+        }
+      ]
+    },
+    {
+      "id": "jupitel_thunder",
+      "icon": "wz_jupitel",
+      "kind": "active",
+      "cd": 6,
+      "type": "projectile",
+      "tags": [
+        "projectile",
+        "single",
+        "magic",
+        "wind"
+      ],
+      "cast": {
+        "mode": "single",
+        "element": "wind"
+      },
+      "name": "skill.jupitelThunder.name",
+      "originalNameKey": "skill.jupitelThunder.originalName"
+    },
+    {
+      "id": "lord_of_vermilion",
+      "icon": "wz_vermilion",
+      "kind": "active",
+      "cd": 18,
+      "type": "aoe",
+      "tags": [
+        "ground",
+        "area",
+        "magic",
+        "wind"
+      ],
+      "cast": {
+        "mode": "area",
+        "element": "wind"
+      },
+      "name": "skill.lordOfVermilion.name",
+      "originalNameKey": "skill.lordOfVermilion.originalName",
+      "effects": [
+        {
+          "key": "blind",
+          "base": 0.15,
+          "step": 0.05,
+          "max": 0.6,
+          "fmt": "pct",
+          "label": "skill.effectLabel.blindChance"
+        }
+      ]
+    },
+    {
+      "id": "volcano",
+      "icon": "sa_volcano",
+      "kind": "active",
+      "cd": 18,
+      "type": "zone",
+      "tags": [
+        "ground",
+        "area",
+        "persistent",
+        "magic",
+        "fire"
+      ],
+      "cast": {
+        "mode": "area",
+        "element": "fire"
+      },
+      "name": "skill.volcano.name",
+      "originalNameKey": "skill.volcano.originalName"
+    },
+    {
+      "id": "deluge",
+      "icon": "sa_deluge",
+      "kind": "active",
+      "cd": 20,
+      "type": "zone",
+      "tags": [
+        "healing",
+        "ground",
+        "area",
+        "persistent",
+        "magic",
+        "water"
+      ],
+      "cast": {
+        "mode": "area",
+        "element": "water"
+      },
+      "name": "skill.deluge.name",
+      "originalNameKey": "skill.deluge.originalName"
+    },
+    {
+      "id": "earth_spike",
+      "icon": "wz_earthspike",
+      "kind": "active",
+      "cd": 6,
+      "type": "multi",
+      "tags": [
+        "ranged_strike",
+        "multi",
+        "burst",
+        "magic",
+        "earth"
+      ],
+      "cast": {
+        "mode": "single",
+        "element": "earth"
+      },
+      "name": "skill.earthSpike.name",
+      "originalNameKey": "skill.earthSpike.originalName"
+    },
+    {
+      "id": "heavens_drive",
+      "icon": "wz_heavendrive",
+      "kind": "active",
+      "cd": 11,
+      "type": "aoe",
+      "tags": [
+        "ground",
+        "area",
+        "magic",
+        "earth"
+      ],
+      "cast": {
+        "mode": "area",
+        "element": "earth"
+      },
+      "name": "skill.heavensDrive.name",
+      "originalNameKey": "skill.heavensDrive.originalName"
+    },
+    {
+      "id": "hindsight",
+      "icon": "sa_autospell",
+      "kind": "active",
+      "cd": 22,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.hindsight.name",
+      "originalNameKey": "skill.hindsight.originalName",
+      "effects": [
+        {
+          "key": "time",
+          "base": 10,
+          "step": 1.5,
+          "fmt": "s",
+          "label": "skill.effectLabel.duration"
+        }
+      ]
+    },
+    {
+      "id": "abracadabra",
+      "icon": "sa_abracadabra",
+      "kind": "active",
+      "cd": 14,
+      "type": "aoe",
+      "tags": [
+        "healing",
+        "aura",
+        "area",
+        "magic",
+        "neutral"
+      ],
+      "name": "skill.abracadabra.name",
+      "originalNameKey": "skill.abracadabra.originalName"
+    },
+    {
+      "id": "blitz_beat",
+      "icon": "ht_blitzbeat",
+      "kind": "active",
+      "cd": 6,
+      "type": "multi",
+      "tags": [
+        "summon",
+        "ranged_strike",
+        "multi",
+        "burst",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.blitzBeat.name",
+      "originalNameKey": "skill.blitzBeat.originalName"
+    },
+    {
+      "id": "detecting",
+      "icon": "ht_detecting",
+      "kind": "active",
+      "cd": 15,
+      "type": "control",
+      "tags": [
+        "aura",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.detecting.name",
+      "originalNameKey": "skill.detecting.originalName",
+      "effects": [
+        {
+          "key": "mark",
+          "base": 0.2,
+          "step": 0.04,
+          "max": 0.5,
+          "fmt": "pct",
+          "label": "skill.effectLabel.damageTaken"
+        }
+      ]
+    },
+    {
+      "id": "claymore_trap",
+      "icon": "ht_claymoretrap",
+      "kind": "active",
+      "cd": 10,
+      "type": "zone",
+      "tags": [
+        "ground",
+        "area",
+        "persistent",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.claymoreTrap.name",
+      "originalNameKey": "skill.claymoreTrap.originalName"
+    },
+    {
+      "id": "sandman",
+      "icon": "ht_sandman",
+      "kind": "active",
+      "cd": 14,
+      "type": "control",
+      "tags": [
+        "ground",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.sandman.name",
+      "originalNameKey": "skill.sandman.originalName",
+      "effects": [
+        {
+          "key": "sleep",
+          "base": 2.5,
+          "step": 0.3,
+          "fmt": "s",
+          "label": "skill.effectLabel.sleep"
+        }
+      ]
+    },
+    {
+      "id": "beast_strafing",
+      "icon": "ht_beastbane",
+      "kind": "active",
+      "cd": 5,
+      "type": "projectile",
+      "tags": [
+        "projectile",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.beastStrafing.name",
+      "originalNameKey": "skill.beastStrafing.originalName"
+    },
+    {
+      "id": "phantasmic_arrow",
+      "icon": "ht_phantasmic",
+      "kind": "active",
+      "cd": 9,
+      "type": "projectile",
+      "tags": [
+        "projectile",
+        "pierce",
+        "physical",
+        "ghost"
+      ],
+      "name": "skill.phantasmicArrow.name",
+      "originalNameKey": "skill.phantasmicArrow.originalName"
+    },
+    {
+      "id": "arrow_vulcan",
+      "icon": "cg_arrowvulcan",
+      "kind": "active",
+      "cd": 6,
+      "type": "projectile",
+      "tags": [
+        "projectile",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.arrowVulcan.name",
+      "originalNameKey": "skill.arrowVulcan.originalName"
+    },
+    {
+      "id": "dissonance",
+      "icon": "ba_dissonance",
+      "kind": "active",
+      "cd": 9,
+      "type": "aoe",
+      "tags": [
+        "aura",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.dissonance.name",
+      "originalNameKey": "skill.dissonance.originalName"
+    },
+    {
+      "id": "lullaby",
+      "icon": "bd_lullaby",
+      "kind": "active",
+      "cd": 16,
+      "type": "control",
+      "tags": [
+        "aura",
+        "area",
+        "neutral"
+      ],
+      "name": "skill.lullaby.name",
+      "originalNameKey": "skill.lullaby.originalName"
+    },
+    {
+      "id": "lokis_veil",
+      "icon": "bd_rokisweil",
+      "kind": "active",
+      "cd": 22,
+      "type": "control",
+      "tags": [
+        "ground",
+        "area",
+        "persistent",
+        "neutral"
+      ],
+      "name": "skill.lokisVeil.name",
+      "originalNameKey": "skill.lokisVeil.originalName"
+    },
+    {
+      "id": "drum_battlefield",
+      "icon": "bd_drumbattlefield",
+      "kind": "active",
+      "cd": 24,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.drumBattlefield.name",
+      "originalNameKey": "skill.drumBattlefield.originalName"
+    },
+    {
+      "id": "siegfried",
+      "icon": "bd_siegfried",
+      "kind": "active",
+      "cd": 26,
+      "type": "buff",
+      "tags": [
+        "healing",
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.siegfried.name",
+      "originalNameKey": "skill.siegfried.originalName"
+    },
+    {
+      "id": "sanctuary",
+      "icon": "pr_sanctuary",
+      "kind": "active",
+      "cd": 20,
+      "type": "zone",
+      "tags": [
+        "healing",
+        "ground",
+        "area",
+        "persistent",
+        "magic",
+        "holy"
+      ],
+      "name": "skill.sanctuary.name",
+      "originalNameKey": "skill.sanctuary.originalName"
+    },
+    {
+      "id": "safety_wall",
+      "icon": "pr_safetywall",
+      "kind": "active",
+      "cd": 18,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.safetyWall.name",
+      "originalNameKey": "skill.safetyWall.originalName"
+    },
+    {
+      "id": "benedictio",
+      "icon": "pr_benedictio",
+      "kind": "active",
+      "cd": 8,
+      "type": "aoe",
+      "tags": [
+        "aura",
+        "area",
+        "magic",
+        "holy"
+      ],
+      "cast": {
+        "mode": "single",
+        "element": "holy"
+      },
+      "name": "skill.benedictio.name",
+      "originalNameKey": "skill.benedictio.originalName"
+    },
+    {
+      "id": "magnus_exorcismus",
+      "icon": "pr_magnus",
+      "kind": "active",
+      "cd": 16,
+      "type": "aoe",
+      "tags": [
+        "ground",
+        "area",
+        "magic",
+        "holy"
+      ],
+      "cast": {
+        "mode": "area",
+        "element": "holy"
+      },
+      "name": "skill.magnusExorcismus.name",
+      "originalNameKey": "skill.magnusExorcismus.originalName"
+    },
+    {
+      "id": "impositio",
+      "icon": "pr_impositio",
+      "kind": "active",
+      "cd": 24,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.impositio.name",
+      "originalNameKey": "skill.impositio.originalName"
+    },
+    {
+      "id": "magnificat",
+      "icon": "pr_magnificat",
+      "kind": "active",
+      "cd": 28,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.magnificat.name",
+      "originalNameKey": "skill.magnificat.originalName",
+      "effects": [
+        {
+          "key": "haste",
+          "base": 30,
+          "step": 4,
+          "max": 70,
+          "fmt": "n",
+          "label": "skill.effectLabel.haste"
+        }
+      ]
+    },
+    {
+      "id": "call_spirits",
+      "icon": "mo_callspirits",
+      "kind": "active",
+      "cd": 14,
+      "type": "orbit",
+      "tags": [
+        "orbit",
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.callSpirits.name",
+      "originalNameKey": "skill.callSpirits.originalName"
+    },
+    {
+      "id": "finger_offensive",
+      "icon": "mo_fingeroffensive",
+      "kind": "active",
+      "cd": 6,
+      "type": "projectile",
+      "tags": [
+        "melee",
+        "projectile",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.fingerOffensive.name",
+      "originalNameKey": "skill.fingerOffensive.originalName"
+    },
+    {
+      "id": "chain_combo",
+      "icon": "mo_chaincombo",
+      "kind": "active",
+      "cd": 5,
+      "type": "single",
+      "tags": [
+        "melee",
+        "single",
+        "burst",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.chainCombo.name",
+      "originalNameKey": "skill.chainCombo.originalName"
+    },
+    {
+      "id": "combo_finish",
+      "icon": "mo_combofinish",
+      "kind": "active",
+      "cd": 9,
+      "type": "aoe",
+      "tags": [
+        "melee",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.comboFinish.name",
+      "originalNameKey": "skill.comboFinish.originalName"
+    },
+    {
+      "id": "fury",
+      "icon": "mo_explosionspirits",
+      "kind": "active",
+      "cd": 24,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.fury.name",
+      "originalNameKey": "skill.fury.originalName"
+    },
+    {
+      "id": "asura_strike",
+      "icon": "mo_extremityfist",
+      "kind": "active",
+      "cd": 22,
+      "type": "single",
+      "tags": [
+        "melee",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cast": {
+        "mode": "single",
+        "element": "neutral"
+      },
+      "name": "skill.asuraStrike.name",
+      "originalNameKey": "skill.asuraStrike.originalName"
+    },
+    {
+      "id": "sonic_blow",
+      "icon": "as_sonicblow",
+      "kind": "active",
+      "cd": 7,
+      "type": "single",
+      "tags": [
+        "melee",
+        "single",
+        "burst",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.sonicBlow.name",
+      "originalNameKey": "skill.sonicBlow.originalName"
+    },
+    {
+      "id": "grimtooth",
+      "icon": "as_grimtooth",
+      "kind": "active",
+      "cd": 6,
+      "type": "aoe",
+      "tags": [
+        "melee",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.grimtooth.name",
+      "originalNameKey": "skill.grimtooth.originalName"
+    },
+    {
+      "id": "enchant_poison",
+      "icon": "as_enchantpoison",
+      "kind": "active",
+      "cd": 20,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.enchantPoison.name",
+      "originalNameKey": "skill.enchantPoison.originalName"
+    },
+    {
+      "id": "venom_dust",
+      "icon": "as_venomdust",
+      "kind": "active",
+      "cd": 12,
+      "type": "zone",
+      "tags": [
+        "ground",
+        "area",
+        "persistent",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.venomDust.name",
+      "originalNameKey": "skill.venomDust.originalName"
+    },
+    {
+      "id": "cloaking",
+      "icon": "as_cloaking",
+      "kind": "active",
+      "cd": 18,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.cloaking.name",
+      "originalNameKey": "skill.cloaking.originalName"
+    },
+    {
+      "id": "venom_knife",
+      "icon": "as_venomknife",
+      "kind": "active",
+      "cd": 5,
+      "type": "projectile",
+      "tags": [
+        "melee",
+        "projectile",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.venomKnife.name",
+      "originalNameKey": "skill.venomKnife.originalName"
+    },
+    {
+      "id": "back_stab",
+      "icon": "rg_backstap",
+      "kind": "active",
+      "cd": 6,
+      "type": "single",
+      "tags": [
+        "melee",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.backStab.name",
+      "originalNameKey": "skill.backStab.originalName"
+    },
+    {
+      "id": "raid",
+      "icon": "rg_raid",
+      "kind": "active",
+      "cd": 9,
+      "type": "aoe",
+      "tags": [
+        "aura",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.raid.name",
+      "originalNameKey": "skill.raid.originalName"
+    },
+    {
+      "id": "divest_weapon",
+      "icon": "rg_stripweapon",
+      "kind": "active",
+      "cd": 13,
+      "type": "control",
+      "tags": [
+        "aura",
+        "single",
+        "neutral"
+      ],
+      "name": "skill.divestWeapon.name",
+      "originalNameKey": "skill.divestWeapon.originalName"
+    },
+    {
+      "id": "intimidate",
+      "icon": "rg_intimidate",
+      "kind": "active",
+      "cd": 8,
+      "type": "single",
+      "tags": [
+        "melee",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.intimidate.name",
+      "originalNameKey": "skill.intimidate.originalName"
+    },
+    {
+      "id": "steal_coin",
+      "icon": "rg_stealcoin",
+      "kind": "active",
+      "cd": 5,
+      "type": "single",
+      "tags": [
+        "melee",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.stealCoin.name",
+      "originalNameKey": "skill.stealCoin.originalName"
+    },
+    {
+      "id": "graffiti",
+      "icon": "rg_graffiti",
+      "kind": "active",
+      "cd": 14,
+      "type": "zone",
+      "tags": [
+        "ground",
+        "area",
+        "persistent",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.graffiti.name",
+      "originalNameKey": "skill.graffiti.originalName"
+    },
+    {
+      "id": "axe_tornado",
+      "icon": "nc_axetornado",
+      "kind": "active",
+      "cd": 8,
+      "type": "aoe",
+      "tags": [
+        "aura",
+        "area",
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.axeTornado.name",
+      "originalNameKey": "skill.axeTornado.originalName"
+    },
+    {
+      "id": "axe_boomerang",
+      "icon": "nc_axeboomerang",
+      "kind": "active",
+      "cd": 7,
+      "type": "projectile",
+      "tags": [
+        "melee",
+        "projectile",
+        "pierce",
+        "return",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.axeBoomerang.name",
+      "originalNameKey": "skill.axeBoomerang.originalName"
+    },
+    {
+      "id": "weapon_perfection",
+      "icon": "bs_weaponperfect",
+      "kind": "active",
+      "cd": 24,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.weaponPerfection.name",
+      "originalNameKey": "skill.weaponPerfection.originalName"
+    },
+    {
+      "id": "rush_quake",
+      "icon": "mt_rush_quake",
+      "kind": "active",
+      "cd": 12,
+      "type": "aoe",
+      "tags": [
+        "aura",
+        "area",
+        "melee",
+        "physical",
+        "earth"
+      ],
+      "name": "skill.rushQuake.name",
+      "originalNameKey": "skill.rushQuake.originalName",
+      "effects": [
+        {
+          "key": "stun",
+          "base": 0.4,
+          "step": 0.08,
+          "max": 1,
+          "fmt": "pct",
+          "label": "skill.effectLabel.stunChance"
+        }
+      ]
+    },
+    {
+      "id": "greed",
+      "icon": "bs_greed",
+      "kind": "active",
+      "cd": 16,
+      "type": "aoe",
+      "tags": [
+        "aura",
+        "area",
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.greed.name",
+      "originalNameKey": "skill.greed.originalName"
+    },
+    {
+      "id": "ore_discovery",
+      "icon": "bs_findingore",
+      "kind": "active",
+      "cd": 11,
+      "type": "aoe",
+      "tags": [
+        "ground",
+        "area",
+        "melee",
+        "physical",
+        "earth"
+      ],
+      "name": "skill.oreDiscovery.name",
+      "originalNameKey": "skill.oreDiscovery.originalName"
+    },
+    {
+      "id": "acid_terror",
+      "icon": "am_acidterror",
+      "kind": "active",
+      "cd": 6,
+      "type": "projectile",
+      "tags": [
+        "melee",
+        "projectile",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.acidTerror.name",
+      "originalNameKey": "skill.acidTerror.originalName"
+    },
+    {
+      "id": "demonstration",
+      "icon": "am_demonstration",
+      "kind": "active",
+      "cd": 12,
+      "type": "zone",
+      "tags": [
+        "ground",
+        "area",
+        "persistent",
+        "physical",
+        "fire"
+      ],
+      "name": "skill.demonstration.name",
+      "originalNameKey": "skill.demonstration.originalName"
+    },
+    {
+      "id": "call_homunculus",
+      "icon": "am_callhomun",
+      "kind": "active",
+      "cd": 26,
+      "type": "orbit",
+      "tags": [
+        "orbit",
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.callHomunculus.name",
+      "originalNameKey": "skill.callHomunculus.originalName"
+    },
+    {
+      "id": "summon_flora",
+      "icon": "am_cannibalize",
+      "kind": "active",
+      "cd": 16,
+      "type": "zone",
+      "tags": [
+        "summon",
+        "ground",
+        "area",
+        "persistent",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.summonFlora.name",
+      "originalNameKey": "skill.summonFlora.originalName"
+    },
+    {
+      "id": "potion_pitcher",
+      "icon": "am_potionpitcher",
+      "kind": "active",
+      "cd": 14,
+      "type": "buff",
+      "tags": [
+        "healing",
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.potionPitcher.name",
+      "originalNameKey": "skill.potionPitcher.originalName"
+    },
+    {
+      "id": "chemical_protection",
+      "icon": "am_cp_armor",
+      "kind": "active",
+      "cd": 26,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.chemicalProtection.name",
+      "originalNameKey": "skill.chemicalProtection.originalName"
+    },
+    {
+      "id": "warmth_sun",
+      "icon": "sg_sun_warm",
+      "kind": "active",
+      "cd": 16,
+      "type": "zone",
+      "tags": [
+        "aura",
+        "area",
+        "persistent",
+        "melee",
+        "physical",
+        "fire"
+      ],
+      "name": "skill.warmthSun.name",
+      "originalNameKey": "skill.warmthSun.originalName"
+    },
+    {
+      "id": "solar_burst",
+      "icon": "sj_solarburst",
+      "kind": "active",
+      "cd": 9,
+      "type": "aoe",
+      "tags": [
+        "melee",
+        "area",
+        "physical",
+        "fire"
+      ],
+      "name": "skill.solarBurst.name",
+      "originalNameKey": "skill.solarBurst.originalName"
+    },
+    {
+      "id": "full_moon_kick",
+      "icon": "sj_fullmoonkick",
+      "kind": "active",
+      "cd": 9,
+      "type": "aoe",
+      "tags": [
+        "aura",
+        "area",
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.fullMoonKick.name",
+      "originalNameKey": "skill.fullMoonKick.originalName"
+    },
+    {
+      "id": "new_moon_kick",
+      "icon": "sj_newmoonkick",
+      "kind": "active",
+      "cd": 8,
+      "type": "single",
+      "tags": [
+        "melee",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.newMoonKick.name",
+      "originalNameKey": "skill.newMoonKick.originalName"
+    },
+    {
+      "id": "falling_star",
+      "icon": "sj_fallingstar",
+      "kind": "active",
+      "cd": 8,
+      "type": "multi",
+      "tags": [
+        "melee",
+        "multi",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.fallingStar.name",
+      "originalNameKey": "skill.fallingStar.originalName"
+    },
+    {
+      "id": "union",
+      "icon": "sg_fusion",
+      "kind": "active",
+      "cd": 40,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.union.name",
+      "originalNameKey": "skill.union.originalName"
+    },
+    {
+      "id": "esma",
+      "icon": "sl_sma",
+      "kind": "active",
+      "cd": 5,
+      "type": "multi",
+      "tags": [
+        "ranged_strike",
+        "multi",
+        "burst",
+        "magic",
+        "ghost"
+      ],
+      "cast": {
+        "mode": "single",
+        "element": "ghost"
+      },
+      "name": "skill.esma.name",
+      "originalNameKey": "skill.esma.originalName"
+    },
+    {
+      "id": "estin",
+      "icon": "sl_stin",
+      "kind": "active",
+      "cd": 6,
+      "type": "aoe",
+      "tags": [
+        "ranged_strike",
+        "area",
+        "magic",
+        "wind"
+      ],
+      "cast": {
+        "mode": "single",
+        "element": "wind"
+      },
+      "name": "skill.estin.name",
+      "originalNameKey": "skill.estin.originalName"
+    },
+    {
+      "id": "estun",
+      "icon": "sl_stun",
+      "kind": "active",
+      "cd": 6,
+      "type": "single",
+      "tags": [
+        "ranged_strike",
+        "single",
+        "magic",
+        "neutral"
+      ],
+      "cast": {
+        "mode": "single",
+        "element": "neutral"
+      },
+      "name": "skill.estun.name",
+      "originalNameKey": "skill.estun.originalName",
+      "effects": [
+        {
+          "key": "stun",
+          "base": 1.4,
+          "step": 0.2,
+          "fmt": "s",
+          "label": "skill.effectLabel.stun"
+        }
+      ]
+    },
+    {
+      "id": "kaizel",
+      "icon": "sl_kaizel",
+      "kind": "active",
+      "cd": 60,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.kaizel.name",
+      "originalNameKey": "skill.kaizel.originalName"
+    },
+    {
+      "id": "kaahi",
+      "icon": "sl_kaahi",
+      "kind": "active",
+      "cd": 24,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.kaahi.name",
+      "originalNameKey": "skill.kaahi.originalName"
+    },
+    {
+      "id": "kaupe",
+      "icon": "sl_kaupe",
+      "kind": "active",
+      "cd": 20,
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.kaupe.name",
+      "originalNameKey": "skill.kaupe.originalName"
+    },
+    {
+      "id": "bash",
+      "icon": "sm_bash",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cd": 0.9,
+      "name": "skill.bash.name",
+      "originalNameKey": "skill.bash.originalName"
+    },
+    {
+      "id": "magnum",
+      "icon": "sm_magnum",
+      "kind": "basic",
+      "tags": [
+        "aura",
+        "area",
+        "melee",
+        "physical",
+        "fire"
+      ],
+      "cd": 4,
+      "name": "skill.magnum.name",
+      "originalNameKey": "skill.magnum.originalName"
+    },
+    {
+      "id": "sword_dance",
+      "icon": "kn_brandishspear",
+      "kind": "basic",
+      "tags": [
+        "aura",
+        "area",
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "cd": 9,
+      "name": "skill.swordDance.name",
+      "originalNameKey": "skill.swordDance.originalName"
+    },
+    {
+      "id": "provoke",
+      "icon": "sm_provoke",
+      "kind": "basic",
+      "tags": [
+        "aura",
+        "area",
+        "neutral"
+      ],
+      "cd": 6,
+      "name": "skill.provoke.name",
+      "originalNameKey": "skill.provoke.originalName"
+    },
+    {
+      "id": "demoralizing_shout",
+      "icon": "dc_scream",
+      "kind": "basic",
+      "tags": [
+        "aura",
+        "area",
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "cd": 6,
+      "name": "skill.demoralizingShout.name",
+      "originalNameKey": "skill.demoralizingShout.originalName"
+    },
+    {
+      "id": "shield_bash",
+      "icon": "sm_shieldbash",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "projectile",
+        "pierce",
+        "physical",
+        "neutral"
+      ],
+      "cd": 10,
+      "name": "skill.shieldBash.name",
+      "originalNameKey": "skill.shieldBash.originalName"
+    },
+    {
+      "id": "endure",
+      "icon": "sm_endure",
+      "kind": "basic",
+      "tags": [
+        "healing",
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.endure.name",
+      "originalNameKey": "skill.endure.originalName"
+    },
+    {
+      "id": "hp_recovery",
+      "icon": "sm_recovery",
+      "kind": "basic",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.hpRecovery.name",
+      "originalNameKey": "skill.hpRecovery.originalName"
+    },
+    {
+      "id": "firebolt",
+      "icon": "mg_firebolt",
+      "kind": "basic",
+      "tags": [
+        "ranged_strike",
+        "multi",
+        "burst",
+        "magic",
+        "fire"
+      ],
+      "cd": 1.3,
+      "name": "skill.firebolt.name",
+      "originalNameKey": "skill.firebolt.originalName"
+    },
+    {
+      "id": "coldbolt",
+      "icon": "mg_coldbolt",
+      "kind": "basic",
+      "tags": [
+        "ranged_strike",
+        "multi",
+        "burst",
+        "magic",
+        "water"
+      ],
+      "cd": 1.6,
+      "name": "skill.coldbolt.name",
+      "originalNameKey": "skill.coldbolt.originalName"
+    },
+    {
+      "id": "lightning",
+      "icon": "mg_lightningbolt",
+      "kind": "basic",
+      "tags": [
+        "ranged_strike",
+        "multi",
+        "burst",
+        "magic",
+        "wind"
+      ],
+      "cd": 2.2,
+      "name": "skill.lightning.name",
+      "originalNameKey": "skill.lightning.originalName"
+    },
+    {
+      "id": "soul_strike",
+      "icon": "mg_soulstrike",
+      "kind": "basic",
+      "tags": [
+        "ranged_strike",
+        "multi",
+        "burst",
+        "magic",
+        "ghost"
+      ],
+      "cd": 1.7,
+      "name": "skill.soulStrike.name",
+      "originalNameKey": "skill.soulStrike.originalName"
+    },
+    {
+      "id": "napalm",
+      "icon": "mg_napalmbeat",
+      "kind": "basic",
+      "tags": [
+        "ranged_strike",
+        "area",
+        "magic",
+        "ghost"
+      ],
+      "cd": 1.2,
+      "name": "skill.napalm.name",
+      "originalNameKey": "skill.napalm.originalName"
+    },
+    {
+      "id": "fire_wall",
+      "icon": "mg_firewall",
+      "kind": "basic",
+      "tags": [
+        "ground",
+        "area",
+        "persistent",
+        "magic",
+        "fire"
+      ],
+      "cd": 5,
+      "name": "skill.fireWall.name",
+      "originalNameKey": "skill.fireWall.originalName"
+    },
+    {
+      "id": "frost_diver",
+      "icon": "mg_frostdiver",
+      "kind": "basic",
+      "tags": [
+        "ranged_strike",
+        "single",
+        "magic",
+        "water"
+      ],
+      "cd": 2.4,
+      "name": "skill.frostDiver.name",
+      "originalNameKey": "skill.frostDiver.originalName"
+    },
+    {
+      "id": "sight",
+      "icon": "mg_sight",
+      "kind": "basic",
+      "tags": [
+        "orbit",
+        "magic",
+        "fire"
+      ],
+      "name": "skill.sight.name",
+      "originalNameKey": "skill.sight.originalName"
+    },
+    {
+      "id": "thunderstorm",
+      "icon": "mg_thunderstorm",
+      "kind": "basic",
+      "tags": [
+        "ground",
+        "area",
+        "magic",
+        "wind"
+      ],
+      "cd": 5,
+      "name": "skill.thunderstorm.name",
+      "originalNameKey": "skill.thunderstorm.originalName"
+    },
+    {
+      "id": "double_strafe",
+      "icon": "ac_double",
+      "kind": "basic",
+      "tags": [
+        "projectile",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cd": 0.9,
+      "name": "skill.doubleStrafe.name",
+      "originalNameKey": "skill.doubleStrafe.originalName"
+    },
+    {
+      "id": "arrow_shower",
+      "icon": "ac_shower",
+      "kind": "basic",
+      "tags": [
+        "ranged_strike",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "cd": 3.2,
+      "name": "skill.arrowShower.name",
+      "originalNameKey": "skill.arrowShower.originalName"
+    },
+    {
+      "id": "arrow_rain",
+      "icon": "ac_arrowrain",
+      "kind": "basic",
+      "tags": [
+        "ground",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "cd": 3.2,
+      "name": "skill.arrowRain.name",
+      "originalNameKey": "skill.arrowRain.originalName"
+    },
+    {
+      "id": "retreat",
+      "icon": "ac_retreat",
+      "kind": "basic",
+      "tags": [
+        "projectile",
+        "single",
+        "pierce",
+        "physical",
+        "neutral"
+      ],
+      "cd": 3,
+      "name": "skill.retreat.name",
+      "originalNameKey": "skill.retreat.originalName"
+    },
+    {
+      "id": "arcane_shot",
+      "icon": "ac_arcaneshot",
+      "kind": "basic",
+      "tags": [
+        "ranged_strike",
+        "single",
+        "physical",
+        "ghost"
+      ],
+      "cd": 2.6,
+      "name": "skill.arcaneShot.name",
+      "originalNameKey": "skill.arcaneShot.originalName"
+    },
+    {
+      "id": "fire_arrow",
+      "icon": "ac_firearrow",
+      "kind": "basic",
+      "tags": [
+        "ranged_strike",
+        "area",
+        "physical",
+        "fire"
+      ],
+      "cd": 2.8,
+      "name": "skill.fireArrow.name",
+      "originalNameKey": "skill.fireArrow.originalName"
+    },
+    {
+      "id": "arrow_repel",
+      "icon": "ac_chargearrow",
+      "kind": "basic",
+      "tags": [
+        "projectile",
+        "pierce",
+        "physical",
+        "neutral"
+      ],
+      "cd": 3,
+      "name": "skill.arrowRepel.name",
+      "originalNameKey": "skill.arrowRepel.originalName"
+    },
+    {
+      "id": "concentration",
+      "icon": "ac_concentration",
+      "kind": "basic",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.concentration.name",
+      "originalNameKey": "skill.concentration.originalName"
+    },
+    {
+      "id": "heal",
+      "icon": "al_heal",
+      "kind": "basic",
+      "tags": [
+        "healing",
+        "aura",
+        "area",
+        "magic",
+        "holy"
+      ],
+      "name": "skill.heal.name",
+      "originalNameKey": "skill.heal.originalName"
+    },
+    {
+      "id": "holy_light",
+      "icon": "al_holylight",
+      "kind": "basic",
+      "tags": [
+        "ranged_strike",
+        "multi",
+        "magic",
+        "holy"
+      ],
+      "cd": 2.5,
+      "name": "skill.holyLight.name",
+      "originalNameKey": "skill.holyLight.originalName"
+    },
+    {
+      "id": "ruwach",
+      "icon": "al_ruwach",
+      "kind": "basic",
+      "tags": [
+        "orbit",
+        "magic",
+        "holy"
+      ],
+      "name": "skill.ruwach.name",
+      "originalNameKey": "skill.ruwach.originalName"
+    },
+    {
+      "id": "decrease_agi",
+      "icon": "al_decagi",
+      "kind": "basic",
+      "tags": [
+        "aura",
+        "area",
+        "magic",
+        "holy"
+      ],
+      "cd": 5,
+      "name": "skill.decreaseAgi.name",
+      "originalNameKey": "skill.decreaseAgi.originalName"
+    },
+    {
+      "id": "signum_crucis",
+      "icon": "al_crucis",
+      "kind": "basic",
+      "tags": [
+        "ground",
+        "area",
+        "persistent",
+        "magic",
+        "holy"
+      ],
+      "cd": 15,
+      "name": "skill.signumCrucis.name",
+      "originalNameKey": "skill.signumCrucis.originalName"
+    },
+    {
+      "id": "aqua_benedicta",
+      "icon": "al_holywater",
+      "kind": "basic",
+      "tags": [
+        "healing",
+        "ground",
+        "area",
+        "persistent",
+        "magic",
+        "holy"
+      ],
+      "cd": 14,
+      "name": "skill.aquaBenedicta.name",
+      "originalNameKey": "skill.aquaBenedicta.originalName"
+    },
+    {
+      "id": "blessing",
+      "icon": "al_blessing",
+      "kind": "basic",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.blessing.name",
+      "originalNameKey": "skill.blessing.originalName"
+    },
+    {
+      "id": "holy_smite",
+      "icon": "pr_macemastery",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "single",
+        "physical",
+        "holy"
+      ],
+      "cd": 5,
+      "name": "skill.holySmite.name",
+      "originalNameKey": "skill.holySmite.originalName"
+    },
+    {
+      "id": "envenom",
+      "icon": "tf_poison",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cd": 0.5,
+      "name": "skill.envenom.name",
+      "originalNameKey": "skill.envenom.originalName"
+    },
+    {
+      "id": "sand_attack",
+      "icon": "tf_sprinklesand",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "area",
+        "physical",
+        "earth"
+      ],
+      "cd": 2.4,
+      "name": "skill.sandAttack.name",
+      "originalNameKey": "skill.sandAttack.originalName"
+    },
+    {
+      "id": "throw_stone",
+      "icon": "tf_throwstone",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "projectile",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cd": 2.5,
+      "name": "skill.throwStone.name",
+      "originalNameKey": "skill.throwStone.originalName"
+    },
+    {
+      "id": "hiding",
+      "icon": "tf_hiding",
+      "kind": "basic",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.hiding.name",
+      "originalNameKey": "skill.hiding.originalName"
+    },
+    {
+      "id": "poison_bomb",
+      "icon": "tf_poisonbomb",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "cd": 11.5,
+      "name": "skill.poisonBomb.name",
+      "originalNameKey": "skill.poisonBomb.originalName"
+    },
+    {
+      "id": "shadowstep",
+      "icon": "tf_shadowstep",
+      "kind": "basic",
+      "tags": [
+        "buff",
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.shadowstep.name",
+      "originalNameKey": "skill.shadowstep.originalName"
+    },
+    {
+      "id": "fan_of_knives",
+      "icon": "tf_fanofknives",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "aura",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "cd": 5,
+      "name": "skill.fanOfKnives.name",
+      "originalNameKey": "skill.fanOfKnives.originalName"
+    },
+    {
+      "id": "caltrops",
+      "icon": "tf_caltrops",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "ground",
+        "area",
+        "persistent",
+        "physical",
+        "neutral"
+      ],
+      "cd": 9,
+      "name": "skill.caltrops.name",
+      "originalNameKey": "skill.caltrops.originalName"
+    },
+    {
+      "id": "mammonite",
+      "icon": "mc_mammonite",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cd": 4.5,
+      "name": "skill.mammonite.name",
+      "originalNameKey": "skill.mammonite.originalName"
+    },
+    {
+      "id": "cart_revolution",
+      "icon": "mc_cartrevolution",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "cd": 9,
+      "name": "skill.cartRevolution.name",
+      "originalNameKey": "skill.cartRevolution.originalName"
+    },
+    {
+      "id": "crazy_uproar",
+      "icon": "mc_loud",
+      "kind": "basic",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.crazyUproar.name",
+      "originalNameKey": "skill.crazyUproar.originalName"
+    },
+    {
+      "id": "enlarge_weight",
+      "icon": "mc_inccarry",
+      "kind": "basic",
+      "tags": [
+        "healing",
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.enlargeWeight.name",
+      "originalNameKey": "skill.enlargeWeight.originalName"
+    },
+    {
+      "id": "zeny_rain",
+      "icon": "mc_zenyrain",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "ground",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "cd": 9,
+      "name": "skill.zenyRain.name",
+      "originalNameKey": "skill.zenyRain.originalName"
+    },
+    {
+      "id": "cart_rush",
+      "icon": "mc_cartrush",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.cartRush.name",
+      "originalNameKey": "skill.cartRush.originalName"
+    },
+    {
+      "id": "vending",
+      "icon": "mc_vending",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "ground",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.vending.name",
+      "originalNameKey": "skill.vending.originalName"
+    },
+    {
+      "id": "tornado_kick",
+      "icon": "tk_stormkick",
+      "kind": "basic",
+      "tags": [
+        "aura",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "cd": 2.2,
+      "name": "skill.tornadoKick.name",
+      "originalNameKey": "skill.tornadoKick.originalName"
+    },
+    {
+      "id": "heel_drop",
+      "icon": "tk_downkick",
+      "kind": "basic",
+      "tags": [
+        "melee",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cd": 2.6,
+      "name": "skill.heelDrop.name",
+      "originalNameKey": "skill.heelDrop.originalName"
+    },
+    {
+      "id": "roundhouse",
+      "icon": "tk_turnkick",
+      "kind": "basic",
+      "tags": [
+        "aura",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "cd": 1.8,
+      "name": "skill.roundhouse.name",
+      "originalNameKey": "skill.roundhouse.originalName"
+    },
+    {
+      "id": "counter_kick",
+      "icon": "tk_counter",
+      "kind": "basic",
+      "tags": [
+        "aura",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "name": "skill.counterKick.name",
+      "originalNameKey": "skill.counterKick.originalName"
+    },
+    {
+      "id": "sprint",
+      "icon": "tk_run",
+      "kind": "basic",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.sprint.name",
+      "originalNameKey": "skill.sprint.originalName"
+    },
+    {
+      "id": "shuriken",
+      "icon": "nj_syuriken",
+      "kind": "basic",
+      "tags": [
+        "projectile",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cd": 0.8,
+      "name": "skill.shuriken.name",
+      "originalNameKey": "skill.shuriken.originalName"
+    },
+    {
+      "id": "kunai",
+      "icon": "nj_kunai",
+      "kind": "basic",
+      "tags": [
+        "projectile",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cd": 1.2,
+      "name": "skill.kunai.name",
+      "originalNameKey": "skill.kunai.originalName"
+    },
+    {
+      "id": "huuma",
+      "icon": "nj_huuma",
+      "kind": "basic",
+      "tags": [
+        "projectile",
+        "pierce",
+        "return",
+        "physical",
+        "neutral"
+      ],
+      "cd": 3,
+      "name": "skill.huuma.name",
+      "originalNameKey": "skill.huuma.originalName"
+    },
+    {
+      "id": "flaming_petals",
+      "icon": "nj_kouenka",
+      "kind": "basic",
+      "tags": [
+        "ground",
+        "area",
+        "magic",
+        "fire"
+      ],
+      "cd": 2.8,
+      "name": "skill.flamingPetals.name",
+      "originalNameKey": "skill.flamingPetals.originalName"
+    },
+    {
+      "id": "lightning_strike",
+      "icon": "nj_raigekisai",
+      "kind": "basic",
+      "tags": [
+        "aura",
+        "area",
+        "magic",
+        "wind"
+      ],
+      "cd": 4,
+      "name": "skill.lightningStrike.name",
+      "originalNameKey": "skill.lightningStrike.originalName"
+    },
+    {
+      "id": "triple_action",
+      "icon": "gs_tripleaction",
+      "kind": "basic",
+      "tags": [
+        "projectile",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cd": 1,
+      "name": "skill.tripleAction.name",
+      "originalNameKey": "skill.tripleAction.originalName"
+    },
+    {
+      "id": "rapid_shower",
+      "icon": "gs_rapidshower",
+      "kind": "basic",
+      "tags": [
+        "projectile",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cd": 1.6,
+      "name": "skill.rapidShower.name",
+      "originalNameKey": "skill.rapidShower.originalName"
+    },
+    {
+      "id": "spread_attack",
+      "icon": "gs_spreadattack",
+      "kind": "basic",
+      "tags": [
+        "aura",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "cd": 1.8,
+      "name": "skill.spreadAttack.name",
+      "originalNameKey": "skill.spreadAttack.originalName"
+    },
+    {
+      "id": "desperado",
+      "icon": "gs_desperado",
+      "kind": "basic",
+      "tags": [
+        "aura",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "cd": 4.5,
+      "name": "skill.desperado.name",
+      "originalNameKey": "skill.desperado.originalName"
+    },
+    {
+      "id": "ground_drift",
+      "icon": "gs_grounddrift",
+      "kind": "basic",
+      "tags": [
+        "ground",
+        "area",
+        "physical",
+        "neutral"
+      ],
+      "cd": 3.2,
+      "name": "skill.groundDrift.name",
+      "originalNameKey": "skill.groundDrift.originalName"
+    },
+    {
+      "id": "tracking",
+      "icon": "gs_tracking",
+      "kind": "basic",
+      "tags": [
+        "ranged_strike",
+        "single",
+        "physical",
+        "neutral"
+      ],
+      "cd": 3.5,
+      "name": "skill.tracking.name",
+      "originalNameKey": "skill.tracking.originalName"
+    },
+    {
+      "id": "sword_mastery",
+      "icon": "sm_sword",
+      "kind": "passive",
+      "tags": [
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.swordMastery.name",
+      "originalNameKey": "skill.swordMastery.originalName"
+    },
+    {
+      "id": "two_hand",
+      "icon": "sm_twohand",
+      "kind": "passive",
+      "tags": [
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.twoHand.name",
+      "originalNameKey": "skill.twoHand.originalName"
+    },
+    {
+      "id": "auto_berserk",
+      "icon": "sm_autoberserk",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 3,
+      "name": "skill.autoBerserk.name",
+      "originalNameKey": "skill.autoBerserk.originalName"
+    },
+    {
+      "id": "sp_recovery",
+      "icon": "mg_srecovery",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.spRecovery.name",
+      "originalNameKey": "skill.spRecovery.originalName"
+    },
+    {
+      "id": "energy_coat",
+      "icon": "mg_energycoat",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.energyCoat.name",
+      "originalNameKey": "skill.energyCoat.originalName"
+    },
+    {
+      "id": "stone_curse",
+      "icon": "mg_stonecurse",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.stoneCurse.name",
+      "originalNameKey": "skill.stoneCurse.originalName"
+    },
+    {
+      "id": "owls_eye",
+      "icon": "ac_owl",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.owlsEye.name",
+      "originalNameKey": "skill.owlsEye.originalName"
+    },
+    {
+      "id": "vultures_eye",
+      "icon": "ac_vulture",
+      "kind": "passive",
+      "tags": [
+        "ranged_strike",
+        "physical",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.vulturesEye.name",
+      "originalNameKey": "skill.vulturesEye.originalName"
+    },
+    {
+      "id": "making_arrow",
+      "icon": "ac_makingarrow",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 2,
+      "name": "skill.makingArrow.name",
+      "originalNameKey": "skill.makingArrow.originalName"
+    },
+    {
+      "id": "increase_agi",
+      "icon": "al_incagi",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.increaseAgi.name",
+      "originalNameKey": "skill.increaseAgi.originalName"
+    },
+    {
+      "id": "angelus",
+      "icon": "al_angelus",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.angelus.name",
+      "originalNameKey": "skill.angelus.originalName"
+    },
+    {
+      "id": "divine_protection",
+      "icon": "al_dp",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.divineProtection.name",
+      "originalNameKey": "skill.divineProtection.originalName"
+    },
+    {
+      "id": "demon_bane",
+      "icon": "al_demonbane",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.demonBane.name",
+      "originalNameKey": "skill.demonBane.originalName"
+    },
+    {
+      "id": "double_attack",
+      "icon": "tf_double",
+      "kind": "passive",
+      "tags": [
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.doubleAttack.name",
+      "originalNameKey": "skill.doubleAttack.originalName"
+    },
+    {
+      "id": "improve_dodge",
+      "icon": "tf_miss",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.improveDodge.name",
+      "originalNameKey": "skill.improveDodge.originalName"
+    },
+    {
+      "id": "steal",
+      "icon": "tf_steal",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.steal.name",
+      "originalNameKey": "skill.steal.originalName"
+    },
+    {
+      "id": "overcharge",
+      "icon": "mc_overcharge",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.overcharge.name",
+      "originalNameKey": "skill.overcharge.originalName"
+    },
+    {
+      "id": "discount",
+      "icon": "mc_discount",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.discount.name",
+      "originalNameKey": "skill.discount.originalName"
+    },
+    {
+      "id": "pushcart",
+      "icon": "mc_pushcart",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.pushcart.name",
+      "originalNameKey": "skill.pushcart.originalName"
+    },
+    {
+      "id": "peaceful_break",
+      "icon": "tk_hptime",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.peacefulBreak.name",
+      "originalNameKey": "skill.peacefulBreak.originalName"
+    },
+    {
+      "id": "kihop",
+      "icon": "tk_power",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.kihop.name",
+      "originalNameKey": "skill.kihop.originalName"
+    },
+    {
+      "id": "mild_wind",
+      "icon": "tk_sevenwind",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.mildWind.name",
+      "originalNameKey": "skill.mildWind.originalName"
+    },
+    {
+      "id": "dagger_throwing",
+      "icon": "nj_tobidougu",
+      "kind": "passive",
+      "tags": [
+        "melee",
+        "physical",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.daggerThrowing.name",
+      "originalNameKey": "skill.daggerThrowing.originalName"
+    },
+    {
+      "id": "cicada",
+      "icon": "nj_utsusemi",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.cicada.name",
+      "originalNameKey": "skill.cicada.originalName"
+    },
+    {
+      "id": "ninja_soul",
+      "icon": "nj_nen",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.ninjaSoul.name",
+      "originalNameKey": "skill.ninjaSoul.originalName"
+    },
+    {
+      "id": "single_action",
+      "icon": "gs_singleaction",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.singleAction.name",
+      "originalNameKey": "skill.singleAction.originalName"
+    },
+    {
+      "id": "snake_eye",
+      "icon": "gs_snakeeye",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.snakeEye.name",
+      "originalNameKey": "skill.snakeEye.originalName"
+    },
+    {
+      "id": "chain_action",
+      "icon": "gs_chainaction",
+      "kind": "passive",
+      "tags": [
+        "ranged_strike",
+        "physical",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.chainAction.name",
+      "originalNameKey": "skill.chainAction.originalName"
+    },
+    {
+      "id": "madness_canceller",
+      "icon": "gs_madnesscancel",
+      "kind": "passive",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "maxRank": 5,
+      "name": "skill.madnessCanceller.name",
+      "originalNameKey": "skill.madnessCanceller.originalName"
+    },
+    {
+      "id": "peco",
+      "icon": "kn_riding",
+      "kind": "companion",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.peco.name",
+      "originalNameKey": "skill.peco.originalName",
+      "desc": "skill.peco.tooltipDescription"
+    },
+    {
+      "id": "homunculus",
+      "icon": "am_callhomun",
+      "kind": "companion",
+      "tags": [
+        "persistent",
+        "neutral"
+      ],
+      "name": "skill.homunculus.name",
+      "originalNameKey": "skill.homunculus.originalName"
+    }
+  ]
+}

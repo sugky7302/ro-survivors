@@ -25,16 +25,16 @@
   },
   {
     "id": "skill.catalog",
-    "source": "src/entities/skill/model/data/skills.data.ts",
-    "field": "SKILLS",
+    "source": "src/entities/skill/data/skills.data.json",
+    "field": "skills",
     "mode": "numbers",
     "count": 200,
     "sha256": "3177dbe6eacfcc736f3285316daaacc02b9aa03aa6a72a775d8e73cfbd95cb54"
   },
   {
     "id": "skill.levels",
-    "source": "src/entities/skill/model/data/skill-levels.data.ts",
-    "field": "SKILL_LEVEL_TABLE",
+    "source": "src/entities/skill/data/skill-levels.data.json",
+    "field": "levels",
     "mode": "numbers",
     "count": 1330,
     "sha256": "87dcaa4e6a91bc84cee71294cbcf7bb0fa433cb11599754fd0ffe97cec251b5a"
@@ -230,5 +230,37 @@
     "mode": "values",
     "count": 3,
     "sha256": "7ecc21943f36de06a74c9f9a496b521e6be97a98006d57197ad9f4f1574d0b88"
+  },
+  {
+    "id": "skill.levelsFull",
+    "source": "src/entities/skill/data/skill-levels.data.json",
+    "field": "levels",
+    "mode": "values",
+    "count": 95,
+    "sha256": "51c4e72076432575a65062a83df9e3a8c4fb3a86aee8f3ee779e0fd3c2a73f84"
+  },
+  {
+    "id": "skill.wikiTags",
+    "source": "src/entities/skill/data/skill-wiki-meta.data.json",
+    "field": "tagLabelKeys",
+    "mode": "values",
+    "count": 25,
+    "sha256": "1bef9dc995af6edbb1177650263e8f9bc85056f57bbe4ffd7e328f5cda2b8f59"
+  },
+  {
+    "id": "skill.wikiTargets",
+    "source": "src/entities/skill/data/skill-wiki-meta.data.json",
+    "field": "targets",
+    "mode": "values",
+    "count": 117,
+    "sha256": "0988a1558e7218bfdfcd9aa57f4ae21bd514094e0a103b575a5ceba815ebff6b"
+  },
+  {
+    "id": "skill.registry",
+    "source": "src/entities/skill/data/skill-registry.data.json",
+    "field": "entries",
+    "mode": "values",
+    "count": 199,
+    "sha256": "880a15b3eeb6f5f6046c0b97c20a9c7de3ff389a4034c4259f21b328a66dd0c5"
   }
 ]
