@@ -23,7 +23,8 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
       <p class="stat-sub" data-testid="battle-stat-sub">
         {{ view().characterName }} · {{ view().jobLabel }} · Lv {{ view().level }}
       </p>
-      <div class="stat-scroll" data-testid="battle-stat-rows">
+      <div class="stat-scroll" data-testid="battle-stat-rows" tabindex="0" role="region"
+        [attr.aria-label]="'battle.stats.title' | translate">
         <table class="stat-table">
           <thead>
             <tr>
@@ -42,6 +43,12 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
                 <td [class.positive]="row.gear > 0">{{ format(row.gear, row.unit) }}</td>
                 <td [class.positive]="row.run > 0">{{ format(row.run, row.unit) }}</td>
                 <td class="total">{{ format(row.total, row.unit) }}</td>
+              </tr>
+            }
+            @for (metric of view().metrics ?? []; track metric.label) {
+              <tr class="stat-metric">
+                <th scope="row">{{ metric.label | translate }}</th>
+                <td colspan="4">{{ metric.value }}</td>
               </tr>
             }
           </tbody>
@@ -67,6 +74,7 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
     .stat-scroll {
       max-height: min(46vh, 340px);
       overflow-y: auto;
+      overflow-x: auto;
       overscroll-behavior: contain;
       border: 1px solid var(--ro-line);
       border-radius: 10px;
@@ -113,6 +121,11 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
 
     .stat-table td {
       color: var(--ro-text);
+    }
+
+    .stat-table .stat-metric th,
+    .stat-table .stat-metric td {
+      white-space: normal;
     }
 
     .stat-table td.positive {

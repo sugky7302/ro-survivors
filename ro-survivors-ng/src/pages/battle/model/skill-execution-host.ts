@@ -9,6 +9,21 @@ export interface SkillGroundCast {
   readonly area: NonNullable<BattleCastVisual['area']>;
 }
 
+/** 儲存一次回音，以便不同施放交錯執行。 */
+export interface PendingSkillEcho {
+  remainingMs: number;
+  readonly aimX: number;
+  readonly aimY: number;
+  readonly groundCast?: SkillGroundCast;
+  readonly copyIndex: 1 | 2 | 3;
+}
+
+/** 把發動時的倍率與額外回音標記帶到實際命中。 */
+export interface SkillHitContext {
+  readonly attackMultiplier?: number;
+  readonly extraEcho?: true;
+}
+
 /** 內部可變主動技能槽位執行期資料 */
 export interface RuntimeSkillSlot {
   readonly id: string;
@@ -22,6 +37,8 @@ export interface RuntimeSkillSlot {
   groundCast?: SkillGroundCast | null;
   echoGroundCast?: SkillGroundCast;
   echoDelayMs: number;
+  /** 新規則可同時等待多個回音。 */
+  echoes?: PendingSkillEcho[];
   echoAimX: number;
   echoAimY: number;
   mods: BattleSkillModDelta;
@@ -57,6 +74,8 @@ export interface SkillExecutionHost {
   readonly derived: BattleDerivedPower;
   readonly buffs: ActiveBuffSnapshot;
   readonly easyMode: boolean;
+  /** 缺少或為 false 時沿用既有冷卻和回音流程。 */
+  readonly overflowRules?: boolean;
   readonly rng: () => number;
 
   findNearestEnemy(maxRange: number): SkillTargetRef | null;
@@ -66,6 +85,7 @@ export interface SkillExecutionHost {
   findRandomEnemies(count: number, maxRange: number): SkillTargetRef[];
 
   dealDirectDamage(params: {
+    readonly hitContext?: SkillHitContext;
     readonly targetId: number;
     readonly rawDamage: number;
     readonly skillId: string;
@@ -81,6 +101,7 @@ export interface SkillExecutionHost {
   }): void;
 
   spawnProjectile(params: {
+    readonly hitContext?: SkillHitContext;
     readonly skillId: string;
     readonly isBasic: boolean;
     readonly x: number;
@@ -98,6 +119,7 @@ export interface SkillExecutionHost {
   }): void;
 
   spawnZone(params: {
+    readonly hitContext?: SkillHitContext;
     readonly skillId: string;
     readonly kind: 'aoe' | 'ground' | 'aura' | 'orbit' | 'totem' | 'wall';
     readonly x: number;

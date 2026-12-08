@@ -13,6 +13,7 @@ import { canCardFitGearSlot, getCardById, scoreCardSlots, stripAllCards } from '
 import {
   PRIMARY_STATS,
   AGI_HASTE_PER_POINT,
+  DEX_DOUBLE_CAST_PER_POINT, LUK_DOUBLE_CAST_PER_POINT, OVERFLOW_CRIT_BASE,
   type Character,
   type PrimaryStat,
 } from '@entities/character';
@@ -156,7 +157,7 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
     damageMult: 1,
     damageReduction: 0,
     critChance: 0.03,
-    critMult: 1.6,
+    critMult: OVERFLOW_CRIT_BASE,
     flee: 0,
     speedMult: 1,
     areaMult: 1,
@@ -276,7 +277,7 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
     def: Math.round(defFinal * 10) / 10,
     damageReductionPct: Math.round(totalDr * 1000) / 10,
     critChancePct: Math.round(totalCrit * 1000) / 10,
-    critMultPct: Math.round((stats['critMult'] ?? 1.6) * 100),
+    critMultPct: Math.round((stats['critMult'] ?? OVERFLOW_CRIT_BASE) * 100),
     fleePct: Math.round(totalFlee * 1000) / 10,
     speedMultPct: Math.round(totalSpeed * 100),
     areaMultPct: Math.round((stats['areaMult'] ?? 1) * 100),
@@ -289,7 +290,8 @@ export function computeCharacterStats(character: Character, stash: AccountStash)
     expMultPct: Math.round((stats['expMult'] ?? 1) * 100),
     zenyMultPct: Math.round((stats['zenyMult'] ?? 1) * 100),
     piercePct: Math.round((stats['pierceChance'] ?? 0) * 1000) / 10,
-    doubleChancePct: Math.round((stats['doubleChance'] ?? 0) * 1000) / 10,
+    doubleChancePct: Math.round(((stats['doubleChance'] ?? 0) + dex * DEX_DOUBLE_CAST_PER_POINT
+      + luk * LUK_DOUBLE_CAST_PER_POINT) * 1000) / 10,
     bossEliteMultPct: Math.round((stats['bossEliteMult'] ?? 1) * 100),
     bossUndeadMultPct: Math.round((stats['bossUndeadMult'] ?? 1) * 100),
     reachMultPct: Math.round((stats['reachMult'] ?? 1) * 100),

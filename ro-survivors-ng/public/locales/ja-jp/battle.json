@@ -118,6 +118,21 @@
     "speedMult": "移動速度",
     "pickupRadius": "回収範囲",
     "flee": "回避",
-    "doubleChance": "命中（追撃）"
+    "doubleChance": "多重発動率"
+  },
+  "overflow": {
+    "basicCritical": "通常攻撃のクリティカル段階",
+    "unavailable": "対象外",
+    "critical": "クリティカル段階",
+    "normalHit": "通常 {chance}",
+    "criticalTier": "第{tier}段階 {chance}（×{multiplier}）",
+    "distribution": "{raw}｜{outcomes}",
+    "attackRate": "毎秒の通常攻撃回数",
+    "perSecond": "{rate} 回／秒",
+    "attackDamage": "通常攻撃の超過倍率",
+    "multicast": "発動回数の分布",
+    "castCount": "{count} 回 {chance}",
+    "expectedCasts": "期待発動回数",
+    "casts": "{count} 回"
   }
 }

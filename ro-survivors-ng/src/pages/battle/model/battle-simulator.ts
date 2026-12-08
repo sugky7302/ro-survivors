@@ -6,7 +6,7 @@
 
 import type { GearInstance } from '@entities/account-stash';
 import type { PerkId } from '@entities/achievement';
-import { JOB_LEVEL_CAP, grantExperience, jobExperienceToNext, type LevelProgress } from '@entities/character';
+import { JOB_LEVEL_CAP, OVERFLOW_CRIT_BASE, grantExperience, jobExperienceToNext, type LevelProgress } from '@entities/character';
 import { normalizeDifficulty, type DifficultyConfig, type DifficultyPace } from '@entities/difficulty';
 import { getJob } from '@entities/job';
 import {
@@ -66,11 +66,11 @@ import {
 } from './skill-deity';
 
 import { bounceThrowStone, hitDeityArea } from './skill-deity-effects';
-import type { DeityDash, Vending, SkillPoint } from './skill-execution-host';
+import type { DeityDash, SkillHitContext, Vending, SkillPoint } from './skill-execution-host';
 import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
 import {
   capturePyramidMonster, capturePyramidPlayer, nonNegativeNumber, restorePyramidMonster,
-  restorePyramidPlayer, snapshotRecord, type RuntimeBuff,
+  restorePyramidPlayer, restoreOverflowWeapon, snapshotRecord, type RuntimeBuff,
 } from './pyramid-snapshot';
 import {
   FESTIVAL_RARE_BOSS, FESTIVAL_RITUAL_MS, festivalRareAtStart, restoreFestivalRare, startFestivalRitual,
@@ -100,6 +100,7 @@ import {
   JOB_CAP_DECAY_BASE,
   JOB_EXP_RATIO,
   LUK_CRIT_PER_POINT,
+  BASE_CRIT_MULT,
   LUK_DOUBLE_PER_POINT,
   LUK_FLEE_PER_POINT,
   MAX_STEP_SEC,
@@ -249,6 +250,8 @@ interface ProjectileCarry {
 }
 
 interface RuntimeProjectile {
+  /** 延遲命中保留發動時的來源與倍率。 */
+  readonly hitContext?: SkillHitContext;
   readonly id: number;
   readonly skillId: string;
   readonly isBasic: boolean;
@@ -274,6 +277,8 @@ interface RuntimeProjectile {
 
 /** 記錄地面與召喚效果的脈衝時間，以及陷阱剩餘觸發次數。 */
 interface RuntimeZone {
+  /** 延遲命中保留發動時的來源與倍率。 */
+  readonly hitContext?: SkillHitContext;
   readonly id: number;
   readonly skillId: string;
   readonly owner: 'player' | 'monster';
@@ -505,11 +510,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private summary: BattleSummary | null = null;
   private endless: MutableEndlessState | null = null;
   private expandedContent = false;
+  /** 本局規則於開局或讀取存檔時決定。 */
+  private overflowRules = true;
   private storyActor?: BattleMonsterState;
 
   /** 初始化一局獨立戰鬥，重設前一局的選取設定。 */
   init(config: BattleInitConfig): BattleState {
     this.config = config;
+    this.overflowRules = config.overflowRules !== false;
     this.expandedContent = Boolean(config.expandedContent);
     this.seed = config.seed ?? 0;
     this.rng = config.rng ?? createMulberry32(this.seed);
@@ -874,6 +882,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         monsterIsBoss: m.tier !== MonsterTier.Normal,
         easyMode,
         holdDots: this.bossAttacks.isHidden(m, this.elapsedMs),
+        burnCritAdjustment: this.overflowRules ? BASE_CRIT_MULT - OVERFLOW_CRIT_BASE : 0,
         rng: this.rng,
       });
       for (const tick of dotTicks) {
@@ -1045,7 +1054,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   getSkillTooltipStats(id: string): ReturnType<typeof skillTooltipStats> {
     const slot = this.skills.find((skill) => skill.id === id);
     return slot && skillTooltipStats(
-      slot, this.skills, this.stats, this.derived, this.getBuffSnapshot(), this.difficulty.easy === 1,
+      slot, this.skills, this.stats, this.derived, this.getBuffSnapshot(), this.difficulty.easy === 1, this.overflowRules,
     );
   }
 
@@ -1154,6 +1163,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     return {
       phase: this.phase,
+      ...(this.overflowRules && { overflowRules: true as const }),
       difficulty: this.difficulty,
       autoPick: this.autoSelectSkills,
       autoChest: this.autoSelectChests,
@@ -1769,6 +1779,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return captureRunSnapshot(
       {
         stage: this.waveState.script.stageId,
+        ...(this.overflowRules && { overflowRules: 1 as const }),
         time: Number((this.elapsedMs / 1000).toFixed(3)),
         level: this.level,
         exp: Math.floor(this.exp),
@@ -1853,6 +1864,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
         weapons: this.skills.map((s) => ({
           id: s.id,
           history: s.history.map((h) => ({ ...h })),
+          ...(this.overflowRules && { overflow: {
+            cooldownMs: Math.max(0, s.cooldownMs), maxCooldownMs: s.maxCooldownMs,
+            casts: s.casts, echoes: s.echoes,
+          } }),
         })),
         slots: [...this.skillSlots],
         passives: Object.entries(this.passives),
@@ -1895,6 +1910,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.init({
       ...config,
       stageId: snap.stage,
+      overflowRules: snap.overflowRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
         typeof snap.expandedContent === 'boolean'
@@ -1985,6 +2001,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           }
         }
       }
+      if (this.overflowRules) restoreOverflowWeapon(w['overflow'], slot);
       this.skills.push(slot);
     }
     if (!this.skills.some((s) => s.isBasic)) {
@@ -2335,6 +2352,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       passives: this.passives,
       runItems: this.toItemKeyedRunItems(),
       agiDexBuff: this.getBuffSnapshot().agiDex,
+      overflowRules: this.overflowRules,
       easyMode: this.difficulty.easy === 1,
       expandedContent: this.expandedContent,
     });
@@ -2371,6 +2389,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       passives: this.passives,
       runItems: this.toItemKeyedRunItems(),
       agiDexBuff: this.getBuffSnapshot().agiDex,
+      overflowRules: this.overflowRules,
       easyMode: this.difficulty.easy === 1,
       expandedContent: this.expandedContent,
       battleStats: this.stats,
@@ -2670,6 +2689,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       derived: this.derived,
       buffs,
       easyMode: this.difficulty.easy === 1,
+      overflowRules: this.overflowRules,
       rng: this.rng,
 
       sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
@@ -2724,6 +2744,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           skillId: params.skillId,
           part: params.part,
           feedbackDelayMs: params.feedbackDelayMs,
+          hitContext: params.hitContext,
           isBasic: params.isBasic,
           element: params.element,
           hitFlags: params.hitFlags,
@@ -2758,6 +2779,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           element: p.element,
           fx: p.fx,
           hitFlags: p.hitFlags,
+          hitContext: p.hitContext,
           returning: p.returning,
           hitIds: new Set<number>(),
         };
@@ -2782,6 +2804,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           nearestTargetDelayMs: z.nearestTargetDelayMs,
           trapTriggers: z.trapTriggers,
           rawDamagePerTick: z.rawDamagePerTick,
+          hitContext: z.hitContext,
           healPerTick: z.healPerTick,
           element: z.element,
           fx: z.fx,
@@ -3233,6 +3256,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           rawDamage: p.amount,
           skillId: p.skillId,
           part: p.part === 'Oratio' ? p.part : undefined,
+          autoCast: p.skillId === 'hindsight' || p.part === 'Halcón libre',
           isBasic: false,
           element: p.element ?? 'neutral',
           fromX: p.fromX ?? this.playerX,
@@ -3519,6 +3543,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     readonly skillId: string;
     readonly part?: string;
     readonly feedbackDelayMs?: number;
+    readonly hitContext?: SkillHitContext;
+    readonly autoCast?: boolean;
     readonly isBasic: boolean;
     readonly element: string;
     readonly hitFlags?: SkillHitFlags;
@@ -3527,6 +3553,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }): void {
     const { monster } = params;
     if (!this.canTargetMonster(monster)) return;
+    const extraEcho = params.hitContext?.extraEcho === true;
+    const suppressProcs = extraEcho || (this.overflowRules && params.autoCast === true);
     const guardReduction = this.bossAttacks.guardReduction(monster, this.elapsedMs);
 
     const buffs = this.getBuffSnapshot();
@@ -3546,7 +3574,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       monsterIsBoss: monster.tier !== MonsterTier.Normal,
       monsterIsElite: monster.elite,
       monsterStatuses: monster.statuses,
-      consumeFervor: () => this.spendBuff('fervor'),
+      consumeFervor: suppressProcs ? undefined : () => this.spendBuff('fervor'),
     });
     const zenyRank = monster.statuses.zenyMarkMs > 0 ? this.deityRankFor('zeny_rain') : 0;
     const skillZenyBonus = params.hitFlags?.['zenyBonus'];
@@ -3575,6 +3603,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     const result = computeSkillDamage({
       rawDamage: effectiveRawDamage,
+      overflowRules: this.overflowRules,
+      attackMultiplier: params.hitContext?.attackMultiplier,
       skillId: params.skillId,
       isBasic: params.isBasic,
       element: params.element,
@@ -3627,31 +3657,38 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (typeof zenyMark === 'number' && zenyMark > 0 && this.deityRankFor('zeny_rain') > 0) {
       monster.statuses.zenyMarkMs = Math.max(monster.statuses.zenyMarkMs, zenyMark * 1000);
     }
+    const hpBeforeHit = monster.hp;
+    const baseDamage = result.damageBeforeOverflow ?? result.amount;
     this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, params.element,
-      undefined, params.part, params.feedbackDelayMs);
-    runHitHooks(
-      this.buildTalentHookHost(buffs),
-      this.toHitHookTarget(monster),
-      result.amount,
-      { skillId: params.skillId, isBasic: params.isBasic, crit: result.crit, part: params.part },
-    );
+      undefined, params.part, params.feedbackDelayMs, result.critTier, suppressProcs);
+    if (!suppressProcs) {
+      runHitHooks(
+        this.buildTalentHookHost(buffs),
+        this.toHitHookTarget(monster),
+        baseDamage,
+        { skillId: params.skillId, isBasic: params.isBasic, crit: result.crit, part: params.part },
+      );
+    }
     if (result.lifestealHeal > 0) {
-      this.healPlayer(result.lifestealHeal, false);
+      const rate = result.lifestealHeal / baseDamage;
+      const addedDamage = Math.min(result.amount, hpBeforeHit) - Math.min(baseDamage, hpBeforeHit);
+      const heal = extraEcho ? Math.min(baseDamage, hpBeforeHit) * rate : result.lifestealHeal + addedDamage * rate;
+      this.healPlayer(heal, false);
     }
 
-    if (params.skillId === 'throw_stone' && !params.part && this.deityRankFor('throw_stone') > 0) {
-      bounceThrowStone(this.buildSkillHost(buffs), monster, result.amount, new Set([monster.id]));
+    if (!suppressProcs && params.skillId === 'throw_stone' && !params.part && this.deityRankFor('throw_stone') > 0) {
+      bounceThrowStone(this.buildSkillHost(buffs), monster, baseDamage, new Set([monster.id]));
     }
 
     const chargeRank = this.buffs.find((buff) => buff.id === 'swordDanceCharge')?.value ?? 0;
-    if (params.isBasic && chargeRank > 0 && !params.part) {
-      this.dischargeSwordDance(monster, result.amount, chargeRank);
+    if (!suppressProcs && params.isBasic && chargeRank > 0 && !params.part) {
+      this.dischargeSwordDance(monster, baseDamage, chargeRank);
     }
 
     if (!monster.dead) {
       const { knockForce } = applyHitStatuses({
         statuses: monster.statuses,
-        hitDamage: result.amount,
+        hitDamage: baseDamage,
         crit: result.crit,
         skillId: params.skillId,
         hitFlags: params.hitFlags,
@@ -3663,7 +3700,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         rng: this.rng,
       });
 
-      if (this.expandedContent) {
+      if (this.expandedContent && !suppressProcs) {
         this.tryInflictMonsterExpandedStatuses(monster);
       }
 
@@ -3677,7 +3714,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const oratioMark = params.hitFlags?.['oratioMark'];
       const oratioBurst = params.hitFlags?.['oratioBurst'];
       if (typeof oratioMark === 'number' && typeof oratioBurst === 'number') {
-        this.applyMonsterSignum(monster.id, oratioMark, 2, result.amount * oratioBurst);
+        this.applyMonsterSignum(monster.id, oratioMark, 2, baseDamage * oratioBurst);
       }
       if (params.skillId === 'ruwach' && this.deityRankFor('ruwach') > 0) {
         this.applyDeityStatus(monster.id, 'ruwach', { blind: 2 }, params.fromX, params.fromY);
@@ -3690,9 +3727,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
           this.healPlayer(this.stats.maxHp * 0.002);
         }
       }
-      if (params.skillId !== 'magnum' && this.buffs.some((buff) => buff.id === 'igniteWeapon')) {
+      if (!suppressProcs && params.skillId !== 'magnum' && this.buffs.some((buff) => buff.id === 'igniteWeapon')) {
         const duration = queryTalentExt(this.derived, 'magnumInferno') > 0 ? 5 : 10;
-        this.applyMonsterBurn(monster.id, result.amount, duration, 'magnum');
+        this.applyMonsterBurn(monster.id, baseDamage, duration, 'magnum');
       }
     }
   }
@@ -3734,6 +3771,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     status?: 'poison' | 'burn' | 'bleed',
     part?: string,
     feedbackDelayMs?: number,
+    critTier?: number,
+    suppressProcs = false,
   ): void {
     if (!this.canTargetMonster(monster) || amount <= 0) return;
     const clampedDamage = Math.min(monster.hp, amount);
@@ -3748,6 +3787,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       y: monster.y,
       amount,
       crit,
+      ...(critTier !== undefined && { critTier }),
       isPlayerTarget: false,
       skillId,
       element,
@@ -3770,7 +3810,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }, feedbackDelayMs);
 
     if (killed) {
-      this.killMonster(monster);
+      this.killMonster(monster, suppressProcs);
     } else {
       this.bossAttacks.reactToDamage(monster, this.elapsedMs);
     }
@@ -3817,7 +3857,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   /** 處理怪物擊殺，依關卡規則記錄本局獎勵與地面掉落。 */
-  private killMonster(monster: RuntimeMonster): void {
+  private killMonster(monster: RuntimeMonster, suppressProcs = false): void {
     if (monster.dead) return;
     monster.dead = true;
     monster.hp = 0;
@@ -3841,7 +3881,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const provokedUntil = this.provokedUntil.get(monster.id) ?? 0;
     this.provokedUntil.delete(monster.id);
     if (provokedUntil > this.elapsedMs) this.healPlayer(this.stats.maxHp * 0.02);
-    runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
+    if (!suppressProcs) runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
 
     if (monster.statuses.zenyMarkMs > 0 && this.deityRankFor('zeny_rain') > 0) {
       const mammonite = this.skills.find((slot) => slot.id === 'mammonite');
@@ -4042,6 +4082,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           rawDamage: p.rawDamage,
           skillId: p.skillId,
           isBasic: p.isBasic,
+          hitContext: p.hitContext,
           element: p.element,
           hitFlags: carry ? { ...p.hitFlags, knock: 0 } : p.hitFlags,
           fromX: p.x,
@@ -4125,6 +4166,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     for (const victim of victims) {
       host.dealDirectDamage({
         targetId: victim.id, skillId: projectile.skillId, rawDamage, isBasic: false,
+        hitContext: projectile.hitContext?.extraEcho ? { extraEcho: true } : undefined,
         part: vortex ? 'Vórtice' : 'Aplastamiento (talento)', element: projectile.element, hitFlags,
         fromX: x, fromY: y,
       });
@@ -4232,6 +4274,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       rawDamage: zone.rawDamagePerTick,
       skillId: zone.skillId,
       isBasic: false,
+      hitContext: zone.hitContext,
       element: zone.element,
       hitFlags: zone.hitFlags,
       fromX: zone.x,

@@ -1,8 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@shared/lib/i18n';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { BattleStatWindowComponent } from './battle-stat-window.component';
 import type { BattleStatWindowView } from '../model/battle-stat-window.view';
+
+useLocaleFixtures();
 
 const view: BattleStatWindowView = {
   characterName: 'Marina',
@@ -16,7 +19,9 @@ const view: BattleStatWindowView = {
 
 async function openWindow(data: BattleStatWindowView = view) {
   await TestBed.configureTestingModule({ imports: [BattleStatWindowComponent] }).compileComponents();
-  await TestBed.inject(TranslateService).setLocale('zh-TW');
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('zh-TW');
+  await i18n.preloadDomains(['battle']);
   const fixture = TestBed.createComponent(BattleStatWindowComponent);
   fixture.componentRef.setInput('view', data);
   fixture.detectChanges();
@@ -36,6 +41,17 @@ describe('戰鬥角色資訊視窗', () => {
     const crit = root.querySelector<HTMLElement>('tr[data-stat="critChance"]')!;
     expect([...crit.querySelectorAll('td')].map((td) => td.textContent?.trim()))
       .toEqual(['5%', '2%', '4%', '11%']);
+  });
+
+  it('有效倍率使用整列寬度，保留來源欄位的標題', async () => {
+    const { root } = await openWindow({
+      ...view,
+      metrics: [{ label: 'battle.overflow.attackRate', value: '7.14 次／秒' }],
+    });
+    const metric = root.querySelector('.stat-metric')!;
+    expect(metric.querySelector('th')?.textContent?.trim()).toBe('每秒普攻次數');
+    expect(metric.querySelector('td')?.getAttribute('colspan')).toBe('4');
+    expect(metric.textContent).toContain('7.14 次／秒');
   });
 
   it('內容可捲動，關閉鈕送出 close', async () => {

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, vi } from 'vitest';
+import esBattle from '../../../../../public/locales/es-es/battle.json';
 import esGlobal from '../../../../../public/locales/es-es/global.json';
 import esTitle from '../../../../../public/locales/es-es/title.json';
 import esCharacter from '../../../../../public/locales/es-es/character.json';
@@ -13,6 +14,7 @@ import esTalent from '../../../../../public/locales/es-es/talent.json';
 import esCard from '../../../../../public/locales/es-es/card.json';
 import esPlaza from '../../../../../public/locales/es-es/plaza.json';
 import esNpc from '../../../../../public/locales/es-es/npc.json';
+import enBattle from '../../../../../public/locales/en-us/battle.json';
 import enGlobal from '../../../../../public/locales/en-us/global.json';
 import enTitle from '../../../../../public/locales/en-us/title.json';
 import enCharacter from '../../../../../public/locales/en-us/character.json';
@@ -27,6 +29,7 @@ import enTalent from '../../../../../public/locales/en-us/talent.json';
 import enCard from '../../../../../public/locales/en-us/card.json';
 import enPlaza from '../../../../../public/locales/en-us/plaza.json';
 import enNpc from '../../../../../public/locales/en-us/npc.json';
+import zhBattle from '../../../../../public/locales/zh-tw/battle.json';
 import zhGlobal from '../../../../../public/locales/zh-tw/global.json';
 import zhTitle from '../../../../../public/locales/zh-tw/title.json';
 import zhCharacter from '../../../../../public/locales/zh-tw/character.json';
@@ -41,6 +44,7 @@ import zhTalent from '../../../../../public/locales/zh-tw/talent.json';
 import zhCard from '../../../../../public/locales/zh-tw/card.json';
 import zhPlaza from '../../../../../public/locales/zh-tw/plaza.json';
 import zhNpc from '../../../../../public/locales/zh-tw/npc.json';
+import ptBattle from '../../../../../public/locales/pt-br/battle.json';
 import ptGlobal from '../../../../../public/locales/pt-br/global.json';
 import ptTitle from '../../../../../public/locales/pt-br/title.json';
 import ptCharacter from '../../../../../public/locales/pt-br/character.json';
@@ -55,6 +59,7 @@ import ptTalent from '../../../../../public/locales/pt-br/talent.json';
 import ptCard from '../../../../../public/locales/pt-br/card.json';
 import ptPlaza from '../../../../../public/locales/pt-br/plaza.json';
 import ptNpc from '../../../../../public/locales/pt-br/npc.json';
+import jaBattle from '../../../../../public/locales/ja-jp/battle.json';
 import jaGlobal from '../../../../../public/locales/ja-jp/global.json';
 import jaTitle from '../../../../../public/locales/ja-jp/title.json';
 import jaCharacter from '../../../../../public/locales/ja-jp/character.json';
@@ -73,6 +78,7 @@ import jaNpc from '../../../../../public/locales/ja-jp/npc.json';
 const catalogues = new Map<string, unknown>([
   // es-es 的已發佈領域。
   ['locales/es-es/global.json', esGlobal],
+  ['locales/es-es/battle.json', esBattle],
   ['locales/es-es/title.json', esTitle],
   ['locales/es-es/character.json', esCharacter],
   ['locales/es-es/settings.json', esSettings],
@@ -88,6 +94,7 @@ const catalogues = new Map<string, unknown>([
   ['locales/es-es/npc.json', esNpc],
   // en-us 的已發佈領域。
   ['locales/en-us/global.json', enGlobal],
+  ['locales/en-us/battle.json', enBattle],
   ['locales/en-us/title.json', enTitle],
   ['locales/en-us/character.json', enCharacter],
   ['locales/en-us/settings.json', enSettings],
@@ -103,6 +110,7 @@ const catalogues = new Map<string, unknown>([
   ['locales/en-us/npc.json', enNpc],
   // zh-tw 的已發佈領域。
   ['locales/zh-tw/global.json', zhGlobal],
+  ['locales/zh-tw/battle.json', zhBattle],
   ['locales/zh-tw/title.json', zhTitle],
   ['locales/zh-tw/character.json', zhCharacter],
   ['locales/zh-tw/settings.json', zhSettings],
@@ -118,6 +126,7 @@ const catalogues = new Map<string, unknown>([
   ['locales/zh-tw/npc.json', zhNpc],
   // pt-br 的已發佈領域。
   ['locales/pt-br/global.json', ptGlobal],
+  ['locales/pt-br/battle.json', ptBattle],
   ['locales/pt-br/title.json', ptTitle],
   ['locales/pt-br/character.json', ptCharacter],
   ['locales/pt-br/settings.json', ptSettings],
@@ -133,6 +142,7 @@ const catalogues = new Map<string, unknown>([
   ['locales/pt-br/npc.json', ptNpc],
   // ja-jp 的已發佈領域。
   ['locales/ja-jp/global.json', jaGlobal],
+  ['locales/ja-jp/battle.json', jaBattle],
   ['locales/ja-jp/title.json', jaTitle],
   ['locales/ja-jp/character.json', jaCharacter],
   ['locales/ja-jp/settings.json', jaSettings],

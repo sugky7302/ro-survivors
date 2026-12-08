@@ -118,6 +118,21 @@
     "speedMult": "Velocidad",
     "pickupRadius": "Recogida",
     "flee": "Evasión",
-    "doubleChance": "Golpe doble"
+    "doubleChance": "Prob. de lanzamiento múltiple"
+  },
+  "overflow": {
+    "basicCritical": "Niveles de crítico del ataque básico",
+    "unavailable": "No se aplica",
+    "critical": "Niveles de crítico",
+    "normalHit": "Normal {chance}",
+    "criticalTier": "Nivel {tier} {chance} (×{multiplier})",
+    "distribution": "{raw} | {outcomes}",
+    "attackRate": "Ataques básicos por segundo",
+    "perSecond": "{rate}/s",
+    "attackDamage": "Exceso de velocidad de ataque",
+    "multicast": "Distribución de lanzamientos",
+    "castCount": "{count} lanzamientos {chance}",
+    "expectedCasts": "Lanzamientos esperados",
+    "casts": "{count}"
   }
 }

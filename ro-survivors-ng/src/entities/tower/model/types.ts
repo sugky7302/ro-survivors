@@ -110,6 +110,8 @@ export interface LocalTowerReplay {
   readonly seed: number;
   /** 舊紀錄未填欄位，播放時以 30 Hz 推進。 */
   readonly tickRate?: 30 | 60;
+  /** 錄製時的溢出規則。缺省時播放舊規則。 */
+  readonly overflowRules?: 1;
   readonly totalTicks: number;
   readonly runs: readonly TowerReplayInputRun[];
   readonly picks: readonly TowerReplayPick[];

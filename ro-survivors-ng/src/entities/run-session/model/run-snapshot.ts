@@ -36,6 +36,8 @@ export interface RunPlayerStatusSnapshot {
 /** 本局續玩資料。金字塔的版本化欄位可省略，讓既有快照繼續可讀。 */
 export interface RunSnapshotV1 {
   readonly v: 1;
+  /** 既有存檔沒有欄位，續玩沿用舊戰鬥規則。 */
+  readonly overflowRules?: 1;
   readonly savedAt?: number;
   readonly stage: string;
   readonly time: number;

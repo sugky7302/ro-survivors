@@ -70,11 +70,12 @@ function sparkColor(element: string | undefined): number {
   }
 }
 
+/** 高階暴擊以少量額外火花提示，沿用原本的色彩與群組上限。 */
 export function hitSparkGroups(hits: readonly MonsterHit[], reducedMotion: boolean): readonly HitSpark[] {
   return hits.slice(0, MAX_HIT_SPARK_GROUPS_PER_FRAME).map((hit) => ({
     x: hit.x,
     y: hit.y,
-    count: (hit.crit ? 10 : 8) / (reducedMotion ? 2 : 1),
+    count: (hit.crit ? 10 + 2 * Math.min(2, Math.max(0, (hit.critTier ?? 1) - 1)) : 8) / (reducedMotion ? 2 : 1),
     durationMs: hit.crit ? 280 : 240,
     color: sparkColor(hit.element),
   }));

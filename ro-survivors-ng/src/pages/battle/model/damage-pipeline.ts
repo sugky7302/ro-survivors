@@ -13,6 +13,7 @@ import {
   type CardAttackModifier,
   type CardDefenseModifier,
 } from '@entities/card';
+import { overflowCriticalMultiplier, rollOverflow } from '@entities/character';
 import { getMonsterAttributes, getOriginalMonsterAttributes, MonsterElement, MonsterRace } from '@entities/monster';
 import {
   BLEED_DURATION_SEC,
@@ -337,6 +338,10 @@ export function computePlayerDamageMultiplier(
 }
 
 export interface ComputeSkillDamageParams {
+  /** 使用可溢出的暴擊階級。 */
+  readonly overflowRules?: boolean;
+  /** 自然普攻發動時決定的傷害倍率。 */
+  readonly attackMultiplier?: number;
   readonly rawDamage: number;
   readonly skillId: string;
   readonly isBasic: boolean;
@@ -364,6 +369,10 @@ export interface ComputeSkillDamageParams {
 }
 
 export interface SkillDamageResult {
+  /** 只在溢出提高傷害時回傳，用於同一擊的副作用。 */
+  readonly damageBeforeOverflow?: number;
+  /** 新規則的暴擊階級。 */
+  readonly critTier?: number;
   readonly amount: number;
   readonly crit: boolean;
   readonly elementMult: number;
@@ -443,9 +452,12 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   const sleepCritBonus = params.expandedContent && monsterStatuses.sleepMs > 0 ? 0.5 : 0;
   const critChance =
     stats.critChance + buffs.crit + (hitFlags?.critBonus ?? 0) + blessCritBonus + sleepCritBonus;
-  const crit = params.rng() < critChance;
+  const roll = params.rng();
+  const critTier = params.overflowRules ? rollOverflow(critChance, roll) : Number(roll < critChance);
+  const crit = critTier > 0;
   if (crit) {
-    mult *= stats.critMult + buffs.trueSight + (hitFlags?.critDmg ?? 0);
+    const criticalMultiplier = stats.critMult + buffs.trueSight + (hitFlags?.critDmg ?? 0);
+    mult *= params.overflowRules ? overflowCriticalMultiplier(critTier, criticalMultiplier) : criticalMultiplier;
   }
 
   // 天賦 damageMult 鉤子群（19 個 ha.damageMult 鉤子彙總倍率）
@@ -465,11 +477,17 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
     }
   }
 
-  const amount = Math.max(1, Math.round(params.rawDamage * mult));
+  const rawAmount = params.rawDamage * mult;
+  const baseAmount = Math.max(1, Math.round(rawAmount));
+  const amount = Math.max(1, Math.round(rawAmount * (params.attackMultiplier ?? 1)));
   const totalLifesteal = stats.lifesteal + buffs.lifesteal;
-  const lifestealHeal = totalLifesteal > 0 ? amount * totalLifesteal : 0;
+  const lifestealHeal = totalLifesteal > 0 ? baseAmount * totalLifesteal : 0;
 
-  return { amount, crit, elementMult: elemMult, lifestealHeal };
+  return {
+    amount, crit, elementMult: elemMult, lifestealHeal,
+    ...(amount > baseAmount && { damageBeforeOverflow: baseAmount }),
+    ...(params.overflowRules && crit && { critTier }),
+  };
 }
 
 export interface ComputePlayerHurtParams {
@@ -702,6 +720,8 @@ export function tickMonsterStatuses(params: {
   readonly monsterIsBoss: boolean;
   readonly easyMode: boolean;
   readonly holdDots?: boolean;
+  /** 保留持續傷害原有的一階暴擊基礎。 */
+  readonly burnCritAdjustment?: number;
   readonly rng: () => number;
 }): DotTickDamage[] {
   const { statuses, dtMs, stats, derived, buffs, monsterIsBoss, easyMode, rng } = params;
@@ -788,7 +808,7 @@ export function tickMonsterStatuses(params: {
       const crit = derived.burnCrit > 0 && rng() < stats.critChance + buffs.crit;
       const dmg = Math.max(
         1,
-        Math.round(statuses.burnDps * DOT_TICK_INTERVAL_SEC * (crit ? stats.critMult : 1)),
+        Math.round(statuses.burnDps * DOT_TICK_INTERVAL_SEC * (crit ? stats.critMult + (params.burnCritAdjustment ?? 0) : 1)),
       );
       ticks.push({ status: 'burn', skillId: statuses.burnSrc, amount: dmg, crit, bleedHeal: 0 });
     }

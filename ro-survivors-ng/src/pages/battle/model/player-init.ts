@@ -1,3 +1,4 @@
+import { OVERFLOW_CRIT_BASE } from '@entities/character';
 /**
  * 角色戰鬥開場與即時屬性合成器（純函式）。
  * 整合：角色六維素質、職業基礎值、裝備（含精煉與稀有隱性詞條）、裝備詞綴、卡片、寶石、
@@ -151,6 +152,8 @@ export interface ComputedBattleStats {
 
 /** 單次屬性重算輸入參數 */
 export interface ComputeStatsInput {
+  /** 套用新版戰鬥的一階暴擊基礎值。 */
+  readonly overflowRules?: boolean;
   readonly character: Character;
   readonly stash: AccountStash;
   readonly pets?: PetCollection;
@@ -553,7 +556,7 @@ function resolvePerks(
 }
 
 /** 建立職業基礎數值物件（對齊 soul_linker `bJ(jobDef)`） */
-function createBaseStats(jobDef: JobDef | undefined): MutableStats {
+function createBaseStats(jobDef: JobDef | undefined, critMult: number): MutableStats {
   return {
     str: 1,
     agi: 1,
@@ -571,7 +574,7 @@ function createBaseStats(jobDef: JobDef | undefined): MutableStats {
     damageMult: 1,
     damageReduction: 0,
     critChance: BASE_CRIT_CHANCE,
-    critMult: BASE_CRIT_MULT,
+    critMult,
     doubleChance: 0,
     pierceChance: 0,
     flee: 0,
@@ -648,7 +651,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const baseJobDef = getJob(character.job) ?? activeJobDef;
   const jobRank: 1 | 2 = (activeJobDef?.rank === 2 ? 2 : 1);
 
-  const stats = createBaseStats(baseJobDef);
+  const stats = createBaseStats(baseJobDef, input.overflowRules ? OVERFLOW_CRIT_BASE : BASE_CRIT_MULT);
   const skillMods: Record<string, MutableSkillMod> = {};
   const ext: Record<string, number> = {};
   const skillHitMods: Record<string, Record<string, number | boolean | string | undefined>> = {};

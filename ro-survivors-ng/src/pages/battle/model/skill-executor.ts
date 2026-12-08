@@ -6,6 +6,7 @@
  * 零 Angular / Three.js / DOM 依賴。
  */
 
+import { BASIC_ATTACK_CAP_MS, basicAttackOverflow, rollOverflow } from '@entities/character';
 import {
   CARD_MELEE_BASIC_TARGET_CAP,
   CARD_PROJECTILE_CAP,
@@ -79,7 +80,7 @@ import {
   startStampede,
 } from './skill-deity-effects';
 import { findClusterSpot, type ClusterSpot } from './cluster-targeting';
-import type { RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
+import type { RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillHitContext, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
 
 export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
 
@@ -260,9 +261,26 @@ export function computeSkillCooldownMs(
   up = slot.mods,
 ): number {
   const eff = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
-  const totalHaste = stats.haste + eff.cdBonus + buffs.haste / 100 + buffs.adrenaline / 100;
-  const cdSec = spec.cdBase * hasteFactor(totalHaste);
-  return Math.max(120, Math.round(cdSec * 1000));
+  return Math.max(120, Math.round(rawSkillCooldownMs(spec, stats, buffs, eff.cdBonus)));
+}
+
+/** 取保留小數及未受下限影響的冷卻，供自然普攻判定溢出。 */
+function rawSkillCooldownMs(spec: ActiveSkillSpec, stats: BattlePlayerStats, buffs: ActiveBuffSnapshot, cdBonus: number): number {
+  const totalHaste = stats.haste + cdBonus + buffs.haste / 100 + buffs.adrenaline / 100;
+  return 1000 * (spec.cdBase * hasteFactor(totalHaste));
+}
+
+/** 依武器、裝備與臨時加速計算此發自然普攻。 */
+function readAttackSpeed(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost) {
+  if (!host.overflowRules || !slot.isBasic) return undefined;
+  const up = host.sharedSkillUpgrades?.(slot).up;
+  const { cdBonus } = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, up);
+  return basicAttackOverflow(rawSkillCooldownMs(spec, host.stats, host.buffs, cdBonus));
+}
+
+/** 檢查該技能能否排回音。 */
+function canEcho(spec: ActiveSkillSpec): boolean {
+  return spec.type !== SkillType.Buff && spec.type !== SkillType.Orbit && !spec.noRepeat;
 }
 
 /** 原作 o4 使用與施放相同的冷卻、詠唱與有效技能修飾。 */
@@ -273,18 +291,32 @@ export function skillTooltipStats(
   derived: BattleDerivedPower,
   buffs: ActiveBuffSnapshot,
   easyMode: boolean,
+  overflowRules = false,
 ): BattleSkillTooltipStats | undefined {
   const spec = getActiveSkillSpec(slot.id);
   if (!spec) return undefined;
   const { rank, up } = sharedSkillUpgrades(slot, skills, derived);
   const mods = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
+  const attack = overflowRules && slot.isBasic
+    ? basicAttackOverflow(rawSkillCooldownMs(spec, stats, buffs, mods.cdBonus)) : undefined;
   const totalDamageFactor = stats.damageMult * mods.dmgFactor;
   const reach = mods.reachFactor * stats.reachMult;
   const castSeconds = castTimeSeconds(skillBaseCastTime(spec), spec.castKind, stats.dex, stats.castHaste);
   return {
     damagePerHit: Math.max(0, spec.dmgBase * totalDamageFactor),
     damageBonus: totalDamageFactor - 1,
-    cooldownMs: computeSkillCooldownMs(slot, spec, stats, derived, buffs, easyMode, up),
+    cooldownMs: attack?.cooldownMs ?? computeSkillCooldownMs(slot, spec, stats, derived, buffs, easyMode, up),
+    ...(overflowRules && {
+      overflow: {
+        critChance: stats.critChance + buffs.crit + (spec.hit?.critBonus ?? 0)
+          + (derived.skillHitMods[spec.id]?.critBonus ?? 0)
+          + (slot.isBasic && buffs.blessing > 0 ? (derived.ext['blessCrit'] ?? 0) : 0),
+        critMultiplier: stats.critMult + buffs.trueSight + (spec.hit?.critDmg ?? 0)
+          + (derived.skillHitMods[spec.id]?.critDmg ?? 0),
+        doubleChance: canEcho(spec) ? stats.doubleChance : undefined,
+        attack,
+      },
+    }),
     baseCooldownMs: spec.cdBase * 1000,
     castSeconds,
     detail: skillTooltipStatsRows(spec, {
@@ -710,7 +742,7 @@ function executeDedicatedSkill(
       if (deityRank > 0 && host.startDeityDash) {
         return startStampede(host, eff.reachFactor, eff.dmgFactor, hitFlags, () => {
           const rushCart = ie('rushCart');
-          if (rushCart > 0 && host.rng() < rushCart) host.freeDeityCast?.('cart_revolution');
+          if (rushCart > 0 && host.freeDeityCast && host.rng() < rushCart) host.freeDeityCast('cart_revolution');
         });
       }
       const targets = host.findEnemiesInRadius(host.playerX + host.facingX * 90, host.playerY + host.facingY * 90, 110 * host.stats.areaMult * eff.areaFactor);
@@ -2578,6 +2610,7 @@ export function tickSkillSlot(
     return;
   }
 
+  if (slot.echoes?.length) tickSkillEchoes(slot, dtMs, host);
   if (slot.echoDelayMs > 0) {
     slot.echoDelayMs -= dtMs;
     if (slot.echoDelayMs <= 0) {
@@ -2606,7 +2639,8 @@ export function tickSkillSlot(
   }
 
   slot.cooldownMs -= dtMs;
-  if (slot.cooldownMs > 0) return;
+  const atAttackCap = host.overflowRules && slot.isBasic && slot.maxCooldownMs === BASIC_ATTACK_CAP_MS;
+  if (slot.cooldownMs > (atAttackCap ? 1e-6 : 0)) return;
 
   const castTime = skillBaseCastTime(spec);
   const castSec = castTimeSeconds(castTime, spec.castKind, host.stats.dex, host.stats.castHaste);
@@ -2660,7 +2694,10 @@ function releaseSkill(
   host: SkillExecutionHost,
   groundCast?: SkillGroundCast,
 ): void {
-  const fired = executeActiveSkill(slot, host, undefined, undefined, groundCast);
+  const attack = readAttackSpeed(slot, spec, host);
+  const damageMultiplier = attack?.damageMultiplier ?? 1;
+  const castHost = damageMultiplier > 1 ? withSkillHitContext(host, { attackMultiplier: damageMultiplier }) : host;
+  const fired = executeActiveSkill(slot, castHost, undefined, undefined, groundCast);
   if (!fired) {
     slot.cooldownMs = 150;
     return;
@@ -2669,13 +2706,17 @@ function releaseSkill(
   slot.casts += 1;
   host.onSkillCastComplete?.(spec.id);
 
-  startSkillCooldown(slot, spec, host);
+  startSkillCooldown(slot, spec, host, attack);
 
   if (usesMarketCry(slot, spec)) host.spendBuff?.('marketCry');
 
-  const canRepeat = spec.type !== SkillType.Buff && spec.type !== SkillType.Orbit && !spec.noRepeat;
-  const windWalk = canRepeat && !slot.isBasic && host.spendBuff?.('windWalk');
-  if (canRepeat && (windWalk || host.rng() < host.stats.doubleChance)) {
+  if (!canEcho(spec)) return;
+  const windWalk = !slot.isBasic && host.spendBuff?.('windWalk');
+  const chance = host.stats.doubleChance;
+  if (host.overflowRules) {
+    const count = windWalk && chance <= 1 ? 1 : Math.max(windWalk ? 1 : 0, rollOverflow(chance, host.rng(), 3));
+    scheduleSkillEchoes(slot, host, count, groundCast);
+  } else if (windWalk || host.rng() < chance) {
     slot.echoDelayMs = Math.round(DOUBLE_CAST_ECHO_DELAY_SEC * 1000);
     slot.echoAimX = host.aimX;
     slot.echoAimY = host.aimY;
@@ -2683,12 +2724,59 @@ function releaseSkill(
   }
 }
 
+/** 以到期順序保存每次施放的回音。相同到期時間保留施放先後。 */
+function scheduleSkillEchoes(
+  slot: RuntimeSkillSlot, host: SkillExecutionHost, count: number, groundCast?: SkillGroundCast,
+): void {
+  if (count === 0) return;
+  const echoes = (slot.echoes ??= []);
+  for (const copyIndex of [1, 2, 3] as const) {
+    if (copyIndex > count) break;
+    const remainingMs = copyIndex * DOUBLE_CAST_ECHO_DELAY_SEC * 1000;
+    echoes.push({ remainingMs, aimX: host.aimX, aimY: host.aimY, groundCast, copyIndex });
+  }
+  echoes.sort((a, b) => a.remainingMs - b.remainingMs);
+}
+
+/** 到期的回音直接執行技能，不重新啟動冷卻或排回音。 */
+function tickSkillEchoes(slot: RuntimeSkillSlot, dtMs: number, host: SkillExecutionHost): void {
+  const echoes = slot.echoes!;
+  for (const echo of echoes) echo.remainingMs -= dtMs;
+  while (echoes[0] && echoes[0].remainingMs <= 1e-6) {
+    const { aimX, aimY, groundCast, copyIndex } = echoes.shift()!;
+    const echoHost = copyIndex === 1
+      ? { ...host, consumeSelfHp: undefined }
+      : withSkillHitContext(host, { extraEcho: true });
+    executeActiveSkill(slot, echoHost, { x: aimX, y: aimY }, undefined, groundCast);
+  }
+}
+
+/** 保留發動時的倍率和來源，即使命中發生在之後的模擬步。 */
+function withSkillHitContext(host: SkillExecutionHost, hitContext: SkillHitContext): SkillExecutionHost {
+  return {
+    ...host,
+    ...(hitContext.extraEcho && {
+      consumeSelfHp: undefined, freeDeityCast: undefined, castFrostDiverBolt: undefined,
+    }),
+    dealDirectDamage: (hit) => host.dealDirectDamage({
+      ...hit, ...((hitContext.extraEcho || (hit.isBasic && !hit.part)) && { hitContext }),
+    }),
+    spawnProjectile: (projectile) => host.spawnProjectile({
+      ...projectile, ...((hitContext.extraEcho || projectile.isBasic) && { hitContext }),
+    }),
+    spawnZone: (zone) => host.spawnZone({ ...zone, ...(hitContext.extraEcho && { hitContext }) }),
+  };
+}
+
 function usesMarketCry(slot: RuntimeSkillSlot, spec: ActiveSkillSpec): boolean {
   return !slot.isBasic && spec.type !== SkillType.Buff && spec.type !== SkillType.Orbit && spec.id !== 'zeny_rain';
 }
 
-function startSkillCooldown(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost): void {
-  const cdMs = computeSkillCooldownMs(
+/** 受攻速上限約束時保留固定步跨過到期點的零頭。 */
+function startSkillCooldown(
+  slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost, attack?: ReturnType<typeof readAttackSpeed>,
+): void {
+  const cdMs = (attack?.cooldownMs ?? computeSkillCooldownMs(
     slot,
     spec,
     host.stats,
@@ -2696,7 +2784,7 @@ function startSkillCooldown(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host:
     host.buffs,
     host.easyMode,
     host.sharedSkillUpgrades?.(slot).up,
-  ) + (host.extraSkillCooldownMs?.(spec.id) ?? 0);
+  )) + (host.extraSkillCooldownMs?.(spec.id) ?? 0);
   slot.maxCooldownMs = cdMs;
-  slot.cooldownMs = cdMs;
+  slot.cooldownMs = cdMs + (attack?.capped ? Math.min(0, slot.cooldownMs) : 0);
 }

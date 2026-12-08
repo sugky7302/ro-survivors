@@ -118,6 +118,21 @@
     "speedMult": "移動速度",
     "pickupRadius": "拾取範圍",
     "flee": "迴避",
-    "doubleChance": "命中（追打）"
+    "doubleChance": "多重施放率"
+  },
+  "overflow": {
+    "basicCritical": "普攻暴擊階級",
+    "unavailable": "不適用",
+    "critical": "暴擊階級",
+    "normalHit": "普通 {chance}",
+    "criticalTier": "第 {tier} 階 {chance}（×{multiplier}）",
+    "distribution": "{raw}｜{outcomes}",
+    "attackRate": "每秒普攻次數",
+    "perSecond": "{rate} 次／秒",
+    "attackDamage": "普攻溢出倍率",
+    "multicast": "施放次數分布",
+    "castCount": "{count} 次 {chance}",
+    "expectedCasts": "期望施放次數",
+    "casts": "{count} 次"
   }
 }

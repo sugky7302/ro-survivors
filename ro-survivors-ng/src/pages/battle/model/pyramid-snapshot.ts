@@ -66,6 +66,29 @@ function restoreGroundCast(raw: unknown): SkillGroundCast | undefined {
   return { origin: { x: originX, y: originY }, area: { x, y, radius } };
 }
 
+/** 還原新版技能的冷卻與各筆待執行回音。 */
+export function restoreOverflowWeapon(raw: unknown, slot: RuntimeSkillSlot): void {
+  const saved = snapshotRecord(raw);
+  if (!saved) return;
+  slot.cooldownMs = nonNegativeNumber(saved['cooldownMs'], slot.cooldownMs);
+  slot.maxCooldownMs = nonNegativeNumber(saved['maxCooldownMs'], slot.maxCooldownMs);
+  slot.casts = Math.trunc(nonNegativeNumber(saved['casts'], slot.casts));
+  if (!Array.isArray(saved['echoes'])) return;
+  slot.echoes = [];
+  for (const rawEcho of saved['echoes'].slice(0, 24)) {
+    const echo = snapshotRecord(rawEcho);
+    if (!echo) continue;
+    const copyIndex = echo['copyIndex'];
+    const remainingMs = nonNegativeNumber(echo['remainingMs'], Infinity);
+    const aimX = echo['aimX'];
+    const aimY = echo['aimY'];
+    if ((copyIndex !== 1 && copyIndex !== 2 && copyIndex !== 3) || remainingMs > 750
+      || typeof aimX !== 'number' || typeof aimY !== 'number' || !Number.isFinite(aimX) || !Number.isFinite(aimY)) continue;
+    slot.echoes.push({ copyIndex, remainingMs, aimX, aimY, groundCast: restoreGroundCast(echo['groundCast']) });
+  }
+  slot.echoes.sort((a, b) => a.remainingMs - b.remainingMs);
+}
+
 /** 以已儲存的實際增益與冷卻重建角色，避免重新施放技能。 */
 export function restorePyramidPlayer(raw: unknown, slots: RuntimeSkillSlot[]) {
   const saved = snapshotRecord(raw);

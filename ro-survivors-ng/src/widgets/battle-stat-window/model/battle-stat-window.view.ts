@@ -19,6 +19,8 @@ export interface BattleStatRowView {
 /** 角色資訊視窗的完整顯示資料。 */
 export interface BattleStatWindowView {
   readonly rows: readonly BattleStatRowView[];
+  /** 不分來源相加的實際速度與機率分布。 */
+  readonly metrics?: readonly { readonly label: string; readonly value: string }[];
   /** 角色名稱與職業，顯示在視窗副標。 */
   readonly characterName: string;
   readonly jobLabel: string;

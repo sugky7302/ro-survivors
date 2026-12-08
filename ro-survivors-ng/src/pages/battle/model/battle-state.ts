@@ -151,6 +151,13 @@ export interface BattleSkillTooltipStats {
   readonly castSeconds: number;
   readonly detail: readonly SkillTooltipStat[];
   readonly effects: readonly { key: string; value: number }[];
+  /** 由戰鬥計算的實際機率與武器速度。 */
+  readonly overflow?: {
+    readonly critChance: number;
+    readonly critMultiplier: number;
+    readonly doubleChance?: number;
+    readonly attack?: { readonly attacksPerSecond: number; readonly damageMultiplier: number };
+  };
 }
 
 /** 詠唱的屬性光柱及落點提示，僅供場景呈現。 */
@@ -712,6 +719,8 @@ export type BattleEvent =
       readonly y: number;
       readonly amount: number;
       readonly crit: boolean;
+      /** 同一次命中的暴擊階級。 */
+      readonly critTier?: number;
       readonly isPlayerTarget: boolean;
       readonly skillId: string;
       readonly element?: string;
@@ -866,6 +875,8 @@ export interface BattlePetState {
 
 /** 提供渲染、操作與結算所需的當前戰況唯讀狀態。 */
 export interface BattleState {
+  /** 新開局啟用。舊快照和舊重播省略。 */
+  readonly overflowRules?: true;
   readonly phase: BattlePhase;
   readonly difficulty: DifficultyConfig;
   readonly autoPick?: boolean;
@@ -953,6 +964,8 @@ export interface BattleStatBreakdownRow {
 
 /** 戰鬥初始化設定 */
 export interface BattleInitConfig {
+  /** 舊重播和舊快照直接指定 false。 */
+  readonly overflowRules?: boolean;
   readonly character: Character;
   readonly stash: AccountStash;
   readonly stageId: string;

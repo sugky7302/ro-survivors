@@ -33,3 +33,7 @@ export {
   RUN_LEVEL_HP_PER_LEVEL,
   RUN_SKILL_SLOTS,
 } from './model/combat-constants';
+
+export {
+  BASIC_ATTACK_CAP_MS, OVERFLOW_CRIT_BASE, basicAttackOverflow, overflowCriticalMultiplier, overflowOutcomes, rollOverflow,
+} from './model/combat-overflow';

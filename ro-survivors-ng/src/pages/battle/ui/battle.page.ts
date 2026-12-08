@@ -29,7 +29,7 @@ import {
   type AssetManifest,
   type PaperdollEquipmentLook,
 } from '@shared/lib/assets';
-import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext, statBudget } from '@entities/character';
+import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext, overflowCriticalMultiplier, overflowOutcomes, statBudget } from '@entities/character';
 import { activeAchievementPerks } from '@entities/achievement';
 import type { DifficultyPace } from '@entities/difficulty';
 import { getRarityByIndex } from '@entities/item';
@@ -127,6 +127,7 @@ import {
   type BattlePickerState,
   type BattleEndlessState,
   type BattleInitConfig,
+  type BattleSkillTooltipStats,
   type BattleInput,
   type BattleSimulator,
   type BattleSkillDamageEntry,
@@ -708,6 +709,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         towerMaxFloor: replay.maxFloor,
         seed: replay.seed,
         rng: createDeterministicRng(replay.seed),
+        overflowRules: replay.overflowRules === 1,
       } : stageId === 'endless' ? {
         ...config,
         expandedContent,
@@ -1476,9 +1478,67 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const value = effect.fmt === 's' ? seconds(current) : effect.fmt === 'pct' ? percent(current) : format(current);
       rows.push({ label: effect.label, value });
     }
+    if (info.overflow) {
+      rows.push(...this.buildOverflowRows(info.overflow, locale));
+      return rows;
+    }
     if (crit > 0) rows.push({ label: 'Crítico', value: percent(crit) });
     if (doubleCast > 0 && metadata?.type !== SkillType.Buff && metadata?.type !== SkillType.Orbit) {
       rows.push({ label: 'Doble casteo', value: percent(doubleCast) });
+    }
+    return rows;
+  }
+
+  /** 讓技能提示與角色視窗共用相同的有效機率、倍率和次數格式。 */
+  private buildOverflowRows(
+    overflow: NonNullable<BattleSkillTooltipStats['overflow']>,
+    locale: string,
+    criticalLabel = 'battle.overflow.critical',
+  ): SkillTooltipRow[] {
+    const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format;
+    const percent = (chance: number) => format(chance * 100) + '%';
+    const critical = overflowOutcomes(overflow.critChance).map(({ count, chance }) =>
+      count === 0
+        ? this.translate.translate('battle.overflow.normalHit', { chance: percent(chance) })
+        : this.translate.translate('battle.overflow.criticalTier', {
+          tier: format(count), chance: percent(chance),
+          multiplier: format(overflowCriticalMultiplier(count, overflow.critMultiplier)),
+        }),
+    );
+    const rows: SkillTooltipRow[] = [{
+      label: criticalLabel,
+      value: this.translate.translate('battle.overflow.distribution', {
+        raw: percent(overflow.critChance), outcomes: critical.join(' · '),
+      }),
+    }];
+    if (overflow.attack) {
+      rows.push({
+        label: 'battle.overflow.attackRate',
+        value: this.translate.translate('battle.overflow.perSecond', { rate: format(overflow.attack.attacksPerSecond) }),
+      }, {
+        label: 'battle.overflow.attackDamage',
+        value: '×' + format(overflow.attack.damageMultiplier),
+      });
+    }
+    if (overflow.doubleChance !== undefined) {
+      const amounts = overflowOutcomes(overflow.doubleChance, 3);
+      const casts = amounts.map(({ count, chance }) =>
+        this.translate.translate('battle.overflow.castCount', { count: format(1 + count), chance: percent(chance) }));
+      const expected = amounts.reduce((sum, { count, chance }) => sum + (1 + count) * chance, 0);
+      rows.push({
+        label: 'battle.overflow.multicast',
+        value: this.translate.translate('battle.overflow.distribution', {
+          raw: percent(overflow.doubleChance), outcomes: casts.join(' · '),
+        }),
+      }, {
+        label: 'battle.overflow.expectedCasts',
+        value: this.translate.translate('battle.overflow.casts', { count: format(expected) }),
+      });
+    } else {
+      rows.push({
+        label: 'battle.overflow.multicast',
+        value: this.translate.translate('battle.overflow.unavailable'),
+      });
     }
     return rows;
   }
@@ -1657,8 +1717,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const rows = simulator.statBreakdown().map<BattleStatRowView>((row) => ({
       key: row.key, base: row.base, gear: row.gear, run: row.run, total: row.total, unit: row.unit,
     }));
+    const basic = state.player.skills.find((slot) => slot.isBasic);
+    const overflow = state.overflowRules && basic ? simulator.getSkillTooltipStats(basic.id)?.overflow : undefined;
     return {
       rows,
+      ...(overflow && { metrics: this.buildOverflowRows(
+        overflow, formatLocale(this.translate.locale(), 'interface'), 'battle.overflow.basicCritical',
+      ) }),
       characterName: state.player.name,
       jobLabel: getJob(state.player.promotionId ?? state.player.jobId)?.name ?? state.player.jobId,
       level: state.player.level,
@@ -2100,6 +2165,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           score: summary.endless.score,
           seed: this.recordSeed,
           tickRate: SIMULATION_HZ,
+          ...(this.state?.overflowRules && { overflowRules: 1 as const }),
           totalTicks: this.recordTick,
           runs: [...this.recordRuns],
           picks: [...this.recordPicks],
