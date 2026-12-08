@@ -1,6 +1,6 @@
 /** 技能神祇的施放效果。來源：soul_linker-JI7_ZzFw.js。 */
 import type { SkillHitFlags } from '@entities/skill';
-import { thunderstormImpactSound } from './battle-skill-audio';
+import { skillCastVolume, thunderstormImpactSound } from './battle-skill-audio';
 import type { SkillExecutionHost, SkillPoint, SkillTargetRef } from './skill-execution-host';
 
 /** 原作 U9 逐幀套用緩速（30 fps）。原作以 FX 每幀回呼，非固定 150 ms 脈衝。 */
@@ -169,7 +169,7 @@ export function fireDeityLine(
         targetId: target.id, skillId: area.skillId, part, rawDamage: area.rawDamage,
         isBasic: false, element: area.element, hitFlags, fromX: area.x, fromY: area.y,
       });
-      if (part === 'Retreat') host.emitSfx('hit_arrow', 0.4);
+      if (part === 'Retreat') host.emitSfx('hit_arrow', skillCastVolume('hit_arrow', 0.4));
     });
   }
 }
@@ -253,10 +253,10 @@ export function startStampede(
           fromX: target.x + dirY * side * 10, fromY: target.y - dirX * side * 10,
         });
       }
-      if (contacts.length > 0) host.emitSfx('ef_hit2', 0.4, 3);
+      if (contacts.length > 0) host.emitSfx('ef_hit2', skillCastVolume('ef_hit2', 0.4), 3);
     },
     onLand: (point) => {
-      host.emitSfx('ef_magnumbreak', 0.45, 2);
+      host.emitSfx('ef_magnumbreak', skillCastVolume('ef_magnumbreak', 0.45), 2);
       const center = { x: point.x + dirX * 34, y: point.y + dirY * 34 };
       host.emitFx(center.x, center.y, 110, 'fx_stampede', 450);
       hitDeityArea(host, { ...center, radius: 110, skillId: 'cart_rush',
@@ -282,7 +282,7 @@ export function startStampede(
   }) ?? false;
   if (launched) {
     host.applyBuff('immune', 1, 360);
-    host.emitSfx('ef_magnumbreak', 0.35, 2);
+    host.emitSfx('ef_magnumbreak', skillCastVolume('ef_magnumbreak', 0.35), 2);
   }
   return launched;
 }

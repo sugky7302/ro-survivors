@@ -6,6 +6,7 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { skillLevelValue } from '@entities/skill';
 
 import { castTimeSeconds, hasteFactor } from './battle-constants';
+import { SIGHT_CONTACT_SFX, skillCastVolume, skillHitVolume } from './battle-skill-audio';
 import { createBattleSimulator, DefaultBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator, BattleSkillUpgradeEntry, BattleTestMonsterSpec } from './battle-state';
 import {
@@ -21,6 +22,9 @@ import { createRuntimeSkillSlot, executeActiveSkill, getSkillCountCardsRemaining
 const SPAWN = 1200;
 const STEP_MS = 25;
 const roll = (): number => 0.5;
+
+/** 命中變體 `hit_fist1..4` 在音量規則下共用同一個音量。 */
+const hitVolume = skillHitVolume('hit_fist1');
 
 const COOLDOWN_CARD: BattleSkillUpgradeEntry = { aspect: 'cd', rarity: 0, amount: 0.02 };
 
@@ -147,7 +151,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     let pendingSound: BattleEvent | undefined;
     let checkedHits = 0;
     for (const event of events) {
-      if (event.type === 'sfx' && event.volume === 0.3 && event.limit === 4) pendingSound = event;
+      if (event.type === 'sfx' && event.volume === hitVolume && event.limit === 4) pendingSound = event;
       if (event.type !== 'damage') continue;
       if (event.skillId === id && !event.status) {
         expect(pendingSound).toMatchObject({
@@ -164,7 +168,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const { sim } = startBattle('firebolt', 9);
     addTarget(sim, 140);
     const cast = new Set(['ef_firearrow', 'ef_firearrow2', 'ef_firearrow3']);
-    const impact = { type: 'sfx', sound: 'ef_firehit', volume: 0.3, limit: 3 };
+    const impact = { type: 'sfx', sound: 'ef_firehit', volume: skillHitVolume('ef_firehit'), limit: 3 };
     const castFrames: number[] = [];
     const impactFrames: number[] = [];
     const variants = new Set<string>();
@@ -172,7 +176,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
       for (const event of step(sim, 1)) {
         if (event.type !== 'sfx') continue;
         if (cast.has(event.sound)) {
-          expect(event).toMatchObject({ volume: 0.35, limit: 4 });
+          expect(event).toMatchObject({ volume: skillCastVolume('ef_firearrow', 0.35), limit: 4 });
           castFrames.push(frame);
           variants.add(event.sound);
         }
@@ -190,7 +194,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
   it('雷擊首發落地播放 ef_lightbolt，同次施放的後續落點只播命中變體', () => {
     const { sim } = startBattle('lightning', 9);
     addTarget(sim, 140);
-    const initial = { type: 'sfx', sound: 'ef_lightbolt', volume: 0.4, limit: 3 };
+    const initial = { type: 'sfx', sound: 'ef_lightbolt', volume: skillCastVolume('ef_lightbolt', 0.4), limit: 3 };
     const strikeFrames: number[] = [];
     const soundFrames: number[] = [];
     const damageFrames: number[] = [];
@@ -203,7 +207,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
           expect(event).toEqual(initial);
           soundFrames.push(frame);
         }
-        if (impact.test(event.sound) && event.volume === 0.3 && event.limit === 4) strikeFrames.push(frame);
+        if (impact.test(event.sound) && event.volume === hitVolume && event.limit === 4) strikeFrames.push(frame);
       }
     }
     expect(damageFrames).toHaveLength(3);
@@ -212,15 +216,15 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
   });
 
   it.each([
-    ['endure', 'ef_endure', 0.5, undefined],
-    ['hp_recovery', 'heal', 0.4, undefined],
-    ['concentration', 'ac_concentration', 0.5, undefined],
-    ['heal', 'heal', 0.5, undefined],
-    ['blessing', 'ef_blessing', 0.5, undefined],
-    ['hiding', 'ef_hiding', 0.5, undefined],
-    ['crazy_uproar', 'mc_loud', 0.5, undefined],
-    ['hindsight', 'ef_beginspell', 0.5, undefined],
-    ['vending', 'ef_coin2', 0.5, 2],
+    ['endure', 'ef_endure', skillCastVolume('ef_endure'), undefined],
+    ['hp_recovery', 'heal', skillCastVolume('heal', 0.4), undefined],
+    ['concentration', 'ac_concentration', skillCastVolume('ac_concentration'), undefined],
+    ['heal', 'heal', skillCastVolume('heal'), undefined],
+    ['blessing', 'ef_blessing', skillCastVolume('ef_blessing'), undefined],
+    ['hiding', 'ef_hiding', skillCastVolume('ef_hiding'), undefined],
+    ['crazy_uproar', 'mc_loud', skillCastVolume('mc_loud'), undefined],
+    ['hindsight', 'ef_beginspell', skillCastVolume('ef_beginspell'), undefined],
+    ['vending', 'ef_coin2', skillCastVolume('ef_coin2'), 2],
   ] as const)('%s 的閉包出手聲符合原作實測', (id, sound, volume, limit) => {
     const { sim, config, stats } = startBattle(id, 1);
     sim.fromSnapshot({ ...sim.toSnapshot(0), hp: Math.round(stats.maxHp * 0.45) }, config);
@@ -236,11 +240,12 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const events = step(sim, 120);
     const hits = hitAmounts(events, 'blitz_beat');
     expect(hits.length).toBeGreaterThan(0);
+    // 每次俯衝只播一次出手箭聲（技能出手音量），每個受擊目標各一次命中聲。
     expect(events.filter((event) => event.type === 'sfx' && event.sound === 'hit_arrow')).toEqual(
-      hits.map(() => ({ type: 'sfx', sound: 'hit_arrow', volume: 0.35 })),
+      hits.map(() => ({ type: 'sfx', sound: 'hit_arrow', volume: skillCastVolume('hit_arrow', 0.35) })),
     );
     expect(events.filter((event) => event.type === 'sfx' && event.sound === 'ef_hit2')).toEqual(
-      hits.map(() => ({ type: 'sfx', sound: 'ef_hit2', volume: 0.3, limit: 3 })),
+      hits.map(() => ({ type: 'sfx', sound: 'ef_hit2', volume: skillHitVolume('ef_hit2'), limit: 3 })),
     );
   });
 
@@ -262,13 +267,16 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     }
     expect(triggered).toBe(true);
     random = elementRoll;
-    const castEvent = { type: 'sfx', sound: cast, volume: 0.3, limit: 3 };
+    const castEvent = { type: 'sfx', sound: cast, volume: skillCastVolume(cast, 0.3), limit: 3 };
     expect(step(sim, 5)).not.toContainEqual(castEvent);
     const hit = step(sim, 1);
     expect(hitAmounts(hit, 'hindsight')).toHaveLength(1);
     expect(hit).toContainEqual(castEvent);
     expect(hit).toContainEqual({
-      type: 'sfx', sound: expect.stringMatching(new RegExp('^(' + variants.join('|') + ')$')), volume: 0.3, limit,
+      type: 'sfx',
+      sound: expect.stringMatching(new RegExp('^(' + variants.join('|') + ')$')),
+      volume: skillHitVolume(variants[0]),
+      limit,
     });
   });
 
@@ -277,7 +285,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     addTarget(sim, 120, { hp: 1 });
     const events = step(sim, 160);
     expect(events).toContainEqual(expect.objectContaining({ type: 'sfx', sound: expect.stringMatching(/^ef_firearrow[23]?$/) }));
-    expect(events).toContainEqual({ type: 'sfx', sound: 'ef_firehit', volume: 0.3, limit: 3 });
+    expect(events).toContainEqual({ type: 'sfx', sound: 'ef_firehit', volume: skillHitVolume('ef_firehit'), limit: 3 });
     expect(events).toContainEqual({ type: 'sfx', sound: 'poring_die', volume: 0.3, limit: 3 });
   });
 
@@ -289,8 +297,12 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
       launch = step(sim, 1);
       if (launch.some((event) => event.type === 'fx' && event.fx === 'fx_coldbolt')) break;
     }
-    const impact = { type: 'sfx', sound: expect.stringMatching(/^hit_fist[34]$/), volume: 0.5, limit: 4 };
-    const cast = { type: 'sfx', sound: expect.stringMatching(/^ef_icearrow[123]$/), volume: 0.6, limit: 4 };
+    const impact = {
+      type: 'sfx', sound: expect.stringMatching(/^hit_fist[34]$/), volume: skillHitVolume('hit_fist3'), limit: 4,
+    };
+    /** 出手聲依變體輪替，每個變體的 RMS 不同，音量以各自的規則值比對。 */
+    const castOf = (sound: string) => ({ type: 'sfx', sound, volume: skillCastVolume(sound, 0.6), limit: 4 });
+    const cast = { ...castOf('ef_icearrow1'), sound: expect.stringMatching(/^ef_icearrow[123]$/) };
     expect(launch).toContainEqual(cast);
     expect(launch).not.toContainEqual(impact);
     const flight = step(sim, 17);
@@ -300,7 +312,10 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const castSounds = [...launch, ...flight, ...landing, ...step(sim, 20)].filter(
       (event) => event.type === 'sfx' && event.sound.startsWith('ef_icearrow'),
     );
-    expect(castSounds).toEqual([cast, cast]);
+    expect(castSounds.map((event) => ({ ...event, volume: undefined }))).toEqual(
+      castSounds.map((event) => ({ ...event, volume: undefined })),
+    );
+    expect(castSounds).toEqual(castSounds.map((event) => castOf((event as { sound: string }).sound)));
     // 兩發使用不同的變體，代表有輪替而不是固定同一個音效。
     expect(new Set(castSounds.map((event) => (event as { sound: string }).sound)).size).toBe(2);
   });
@@ -308,7 +323,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
   it('火狩接觸敵人時才發出短促命中聲', () => {
     const { sim } = startBattle('sight', 1);
     addTarget(sim, 260);
-    const contact = { type: 'sfx', sound: 'ef_firehit', volume: 0.2, limit: 2 };
+    const contact = { type: 'sfx', sound: SIGHT_CONTACT_SFX.sound, volume: SIGHT_CONTACT_SFX.volume, limit: 2 };
     expect(step(sim, 16)).not.toContainEqual(contact);
     expect(step(sim, 20)).not.toContainEqual(contact);
     const orb = sim.getState().zones.find((zone) => zone.skillId === 'sight')!;
@@ -327,7 +342,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
       if (launch.some((event) => event.type === 'fx' && event.fx === 'fx_soul_strike')) break;
     }
     const cast = expect.objectContaining({ type: 'sfx', sound: 'ef_soulstrike' });
-    const hit = { type: 'sfx', sound: 'ef_hit2', volume: 0.3, limit: 3 };
+    const hit = { type: 'sfx', sound: 'ef_hit2', volume: skillHitVolume('ef_hit2'), limit: 3 };
     const lens = expect.objectContaining({ type: 'fx', fx: 'fx_soul_strike_hit', x: SPAWN + 125, y: SPAWN });
     expect(launch).toContainEqual(cast);
     expect(launch).not.toContainEqual(hit);
@@ -344,16 +359,18 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     addTarget(sim, 125);
     const events = step(sim, 110);
     expect(events).toContainEqual(expect.objectContaining({ type: 'damage', skillId: 'arrow_repel' }));
-    expect(events).toContainEqual({ type: 'sfx', sound: 'hit_arrow', volume: 0.3, limit: 3 });
+    expect(events).toContainEqual({ type: 'sfx', sound: 'hit_arrow', volume: skillHitVolume('hit_arrow'), limit: 3 });
   });
 
-  it('法杖的投射物只有擊中怪物時才播放原作命中聲', () => {
+  it('法杖的投射物只有擊中怪物時才播放命中聲，且不再與火箭術共用 ef_firehit', () => {
     const { sim } = startBattle('atk_rod', 1);
-    expect(step(sim, 20)).not.toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_firehit' }));
+    const rodHit = { type: 'sfx', sound: 'ef_hit2', volume: 0.3, limit: 3 };
+    expect(step(sim, 20)).not.toContainEqual(rodHit);
     addTarget(sim, 125);
     const events = step(sim, 100);
     expect(events).toContainEqual(expect.objectContaining({ type: 'damage', skillId: 'atk_rod' }));
-    expect(events).toContainEqual({ type: 'sfx', sound: 'ef_firehit', volume: 0.3, limit: 3 });
+    expect(events).toContainEqual(rodHit);
+    expect(events).not.toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_firehit' }));
   });
 
   it.each([1, 8])('Sword Dance 第 %i 階維持第 1 級首波半徑與傷害', (rank) => {
@@ -368,7 +385,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
 
   it('詠唱開始時只送出一次普通起始音，詠唱完成時播放原有技能音', () => {
     const { sim } = startBattle('firebolt', 1);
-    const beginning = { type: 'sfx', sound: 'ef_beginspell', volume: 0.35, limit: 2 };
+    const beginning = { type: 'sfx', sound: 'ef_beginspell', volume: skillCastVolume('ef_beginspell', 0.35), limit: 2 };
     expect(step(sim, 16)).not.toContainEqual(beginning);
     addTarget(sim, 125);
     expect(step(sim, 6).filter((event) => event.type === 'sfx')).toEqual([beginning]);
@@ -418,7 +435,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const { sim } = startBattle('endure', 1);
     addTarget(sim, 125);
     const events = step(sim, 16);
-    expect(events).toContainEqual({ type: 'sfx', sound: 'ef_endure', volume: 0.5 });
+    expect(events).toContainEqual({ type: 'sfx', sound: 'ef_endure', volume: skillCastVolume('ef_endure') });
     expect(events).not.toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_beginspell' }));
   });
 
@@ -477,13 +494,13 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const host = engine['buildSkillHost'](engine['getBuffSnapshot']());
     expect(executeActiveSkill(createRuntimeSkillSlot(id, false), host)).toBe(true);
     const events = step(sim, 48);
-    const cast = { type: 'sfx', sound: 'magician_thunderstorm', volume: 0.45, limit: 2 };
+    const cast = { type: 'sfx', sound: 'magician_thunderstorm', volume: skillCastVolume('magician_thunderstorm', 0.45), limit: 2 };
     const impacts = events.flatMap((event) => event.type === 'sfx' && /^hit_fist[123]$/.test(event.sound) ? [event] : []);
     const strikeCount = 7;
     expect(events.filter((event) => event.type === 'sfx' && event.sound === cast.sound)).toEqual([cast]);
     expect(impacts).toHaveLength(strikeCount);
     expect(new Set(impacts.map((event) => event.sound))).toEqual(new Set(['hit_fist1', 'hit_fist2', 'hit_fist3']));
-    expect(impacts).toEqual(impacts.map(({ sound }) => ({ type: 'sfx', sound, volume: 0.55, limit: 4 })));
+    expect(impacts).toEqual(impacts.map(({ sound }) => ({ type: 'sfx', sound, volume: skillHitVolume(sound), limit: 4 })));
     expect(hitAmounts(events, id)).toHaveLength(strikeCount * targets);
   });
 

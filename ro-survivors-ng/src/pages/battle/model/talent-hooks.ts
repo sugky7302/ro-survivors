@@ -26,6 +26,7 @@ import {
   STEP_CAST_BUFF_HOOKS,
 } from './data/talent-effects.data';
 import { type BattleDerivedPower, queryTalentExt } from './player-init';
+import { skillCastVolume } from './battle-skill-audio';
 
 // ── 原作鉤子常數（標註 bundle 識別名稱） ────────────────────────────────────
 
@@ -685,7 +686,7 @@ export function runHitHooks(
 /** 播放自動防禦的格擋聲，並觸發已取得的格擋天賦。 */
 export function resolveAutoGuardBlock(host: TalentHookActionHost): void {
   const { derived } = host;
-  host.emitSfx?.('ef_shieldpress', 0.35, 2);
+  host.emitSfx?.('ef_shieldpress', skillCastVolume('ef_shieldpress', 0.35), 2);
   const guardBurst = queryTalentExt(derived, 'guardBurst');
   if (guardBurst > 0) {
     host.emitFx(host.playerX, host.playerY, 90, 'fx_guard_burst', 300);
@@ -822,7 +823,7 @@ export function runHurtHooks(
   if (dmg >= host.playerHp && buffs.kaizel && host.spendBuff('kaizel')) {
     const healPct = 0.5 + queryTalentExt(derived, 'kaizelHeal');
     host.healPlayer(host.playerMaxHp * healPct);
-    host.emitSfx?.('ef_angelus', 0.6);
+    host.emitSfx?.('ef_angelus', skillCastVolume('ef_angelus', 0.6));
     return { damage: 0, kaizelSaved: true };
   }
 

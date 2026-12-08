@@ -86,3 +86,15 @@ type BgmId = 'title' | 'prontera' | 'field' | 'boss' | 'byalan' | 'endless'
 
 - `ambient` 與 `ui` 的具體音檔對應未逐一確認。
 - BGM loop 是否無縫（fade）未從 bundle 還原。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 狀態 |
+|---|---|---|---|
+| 2026-12-08 | 手杖（`atk_rod`）的命中聲不要和火箭術共用 `ef_firehit`，會蓋過火箭術 | 原作手杖命中也用 `ef_firehit`；新版改用較輕、無火系尾音的 `ef_hit2`（與鈍器、拳套同一組撞擊聲，明顯不同於火箭的音效） | 已完成（`wave216`） |
+| 2026-12-08 | 所有技能的出手聲與命中聲都要加大，不只火箭術 | 原作技能音量偏小、各素材響度差異大。新版統一基準：技能出手 0.6、技能命中 0.5、普攻命中 0.3，再依素材 RMS（dBFS）只補不減地正規化（最多 +9 dB，結果夾在 1 以下） | 已完成（`wave216`） |
+| 2026-12-08 | 普攻命中要維持比技能小，讓技能聽得出來 | 原作普攻與技能命中多為同級音量；新版普攻固定 0.3，技能命中至少 0.5 | 已完成（`wave216`） |
+
+- 音量規則實作在 `pages/battle/model/battle-skill-audio.ts`（`skillCastVolume()`／`skillHitVolume()`／
+  `BASIC_HIT_VOLUME`），RMS 由 `ffmpeg volumedetect` 對 `assets/sounds/*.wav` 量測後寫成表。
+- 怪物、介面、拾取音效不受影響（`emitRangedSound` 等怪物音效維持原音量）。

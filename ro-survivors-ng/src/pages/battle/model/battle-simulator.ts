@@ -181,7 +181,7 @@ import {
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import {
   BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, ELEMENT_BOLT_FLIGHT_MS, ELEMENT_BOLT_SKILLS,
-  HINDSIGHT_BOLT_AUDIO, SIGHT_PULSE_SFX, SOUL_STRIKE_FLIGHT_MS,
+  HINDSIGHT_BOLT_AUDIO, SIGHT_PULSE_SFX, skillCastVolume, skillHitVolume, SOUL_STRIKE_FLIGHT_MS,
 } from './battle-skill-audio';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
 import {
@@ -957,6 +957,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           this.hurtPlayer(damage, monster, false);
         }
       },
+      // 怪物遠程攻擊音效維持原音量（使用者要求只加大技能音效）。
       emitRangedSound: (sound) => this.events.push({ type: 'sfx', sound, volume: 0.3, limit: 3 }),
       onMonsterShootArrow: (monster, tx, ty, speed, range, fx) => {
         const dx = tx - monster.x;
@@ -2918,7 +2919,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const radius = 180 * this.stats.areaMult;
     this.events.push(
       { type: 'boss_area_fx', area: { kind: 'circle', ...center, radius }, style: 'blaze' },
-      { type: 'sfx', sound: 'ef_firehit', volume: 0.45, limit: 3 },
+      { type: 'sfx', sound: 'ef_firehit', volume: skillCastVolume('ef_firehit', 0.45), limit: 3 },
     );
     this.emitShake(180, 5);
     const host = this.buildSkillHost(this.getBuffSnapshot());
@@ -3028,7 +3029,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           const host = this.buildSkillHost(this.getBuffSnapshot());
           this.events.push(
             { type: 'fx', x, y, radius: 55, fx: 'fx_vending_capsule_impact', strKey: 'fx_vending_capsule_impact' },
-            { type: 'sfx', sound: 'ef_hit2', volume: 0.3, limit: 3 },
+            { type: 'sfx', sound: 'ef_hit2', volume: skillHitVolume('ef_hit2'), limit: 3 },
           );
           for (const enemy of host.findEnemiesInRadius(x, y, 55)) {
             if (skill.marked) host.applyVendMark?.(enemy.id, 10);
@@ -3558,7 +3559,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     if (result.amount <= 0) return;
     const hindsightCast = params.skillId === 'hindsight' ? HINDSIGHT_BOLT_AUDIO[params.element]?.cast : undefined;
-    if (hindsightCast) this.events.push({ type: 'sfx', sound: hindsightCast, volume: 0.3, limit: 3 });
+    if (hindsightCast) this.events.push({ type: 'sfx', sound: hindsightCast, volume: skillCastVolume(hindsightCast, 0.3), limit: 3 });
     const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
     const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
       typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
@@ -4051,7 +4052,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const rawDamage = projectile.rawDamage * (vortex ? carry.multiplier : 0.4 + carry.multiplier * count);
     this.events.push(
       { type: 'boss_area_fx', area: { kind: 'circle', x, y, radius }, style: vortex ? 'wave' : 'charge' },
-      { type: 'sfx', sound: vortex ? 'ef_magnumbreak' : 'ef_shieldpress', volume: vortex ? 0.45 : 0.5, limit: 2 },
+      {
+        type: 'sfx',
+        sound: vortex ? 'ef_magnumbreak' : 'ef_shieldpress',
+        volume: vortex ? skillCastVolume('ef_magnumbreak', 0.45) : skillCastVolume('ef_shieldpress'),
+        limit: 2,
+      },
     );
     this.emitShake(vortex ? 200 : 160, vortex ? 5 : 3 + Math.min(count, 6));
 
@@ -4146,7 +4152,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (zone.trapTriggers !== undefined) {
       if (!this.monsters.some((monster) => !monster.dead &&
         Math.hypot(monster.x - zone.x, monster.y - zone.y) <= 32)) return;
-      this.events.push({ type: 'sfx', sound: 'ef_firehit', volume: 0.5, limit: 3 });
+      this.events.push({ type: 'sfx', sound: 'ef_firehit', volume: skillCastVolume('ef_firehit'), limit: 3 });
       zone.trapTriggers--;
       // 每個陷阱每次爆炸只播放一聲。重裝後以 200 ms 間隔恢復偵測。
       if (zone.trapTriggers === 0) zone.ttlMs = 0;
@@ -4558,7 +4564,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private handlePlayerDeath(buffs: ActiveBuffSnapshot): void {
     if (buffs.kaizel || this.revivesUsed < this.stats.revives) {
       if (buffs.kaizel) {
-        this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: 0.6 });
+        this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: skillCastVolume('ef_angelus', 0.6) });
         this.buffs = this.buffs.filter((b) => b.id !== 'kaizel');
       } else {
         this.revivesUsed += 1;
