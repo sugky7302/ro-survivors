@@ -486,6 +486,10 @@ export class BossAttackController {
         const { id, ...spriteOptions } = impact.sprite;
         host.emit({ type: 'fx', ...point, radius, fx: id, sprite: id, spriteOptions });
       }
+      if (impact.groundSprite) {
+        const { id, ...groundSprite } = impact.groundSprite;
+        host.emit({ type: 'fx', ...point, radius, fx: id, groundSprite });
+      }
       if (impact.fx) {
         host.emit({ type: 'fx', ...point, radius, fx: impact.fx, strKey: impact.fx, durationMs: 400 });
       }

@@ -380,6 +380,14 @@ function emberRain(
   };
 }
 
+/** 原作 _f。水花與地刺在同一落點，分別依落點半徑縮放。 */
+function tentacleImpact(radius: number): Impact {
+  return { groundSprite: {
+    id: 'fx_hydra_atk', scale: Math.max(0.8, radius / 40), playbackRate: 2.2,
+    str: { id: 'str_waterhit', scale: Math.max(0.5, radius / 70) },
+  } };
+}
+
 /** 原作 pO。每列依序預警。整次施放只能命中一次。 */
 function tentacleRows(cast: BossCast): number {
   const origin = cast.origin();
@@ -403,7 +411,8 @@ function tentacleRows(cast: BossCast): number {
       } as const;
       cast.at(row * 180, () => {
         if (!cast.isWalkable(area)) return;
-        const impact: AreaImpact = column === 0 ? { ...WATER_RING, volume: 0.3 } : { areaFx: 'wave_inner' };
+        const effect = tentacleImpact(area.radius);
+        const impact = column === 0 ? { ...effect, sound: 'water_spray', volume: 0.3, limit: 3 } : effect;
         cast.warn(area, 900, 1.8, impact, undefined, hitOnce);
       });
     }
@@ -423,7 +432,15 @@ function crossWaves(cast: BossCast): number {
       x: center.x - Math.cos(direction) * 380, y: center.y - Math.sin(direction) * 380,
     } as const;
     cast.at(wave * 700, () => {
-      cast.warn(area, 1100, 2.2, { ...WAVE, areaFx: 'wave_cross', volume: 0.4 }, () => cast.attack());
+      cast.warn(area, 1100, 2.2, { sound: 'waves', volume: 0.4, limit: 2, shake: WAVE.shake }, () => {
+        cast.attack();
+        const radius = area.width * 0.6;
+        const impact = tentacleImpact(radius);
+        for (let index = 0; index <= 4; index++) {
+          const distance = area.radius * index / 4;
+          cast.effect({ x: area.x + Math.cos(direction) * distance, y: area.y + Math.sin(direction) * distance }, radius, impact);
+        }
+      });
     });
   }
   return 2100;
@@ -433,10 +450,18 @@ function crossWaves(cast: BossCast): number {
 function innerWave(cast: BossCast): number {
   const center = cast.aim();
   cast.face(center);
-  cast.warn({ kind: 'ring', ...center, radius: 230, innerRadius: 95 }, 1300, 2, { ...WATER_RING, volume: 0.45 }, () => {
+  const outer = { kind: 'ring', ...center, radius: 230, innerRadius: 95 } as const;
+  cast.warn(outer, 1300, 2, { sound: 'water_spray', volume: 0.45, limit: 3 }, () => {
     cast.attack();
+    const distance = (outer.radius + outer.innerRadius) / 2;
+    const radius = (outer.radius - outer.innerRadius) * 0.6;
+    const impact = tentacleImpact(radius);
+    for (let index = 0; index < 10; index++) {
+      const angle = index * Math.PI * 2 / 10;
+      cast.effect({ x: center.x + Math.cos(angle) * distance, y: center.y + Math.sin(angle) * distance }, radius, impact);
+    }
     cast.warn({ kind: 'circle', ...center, radius: 95 }, 900, 2.5, {
-      areaFx: 'wave_inner', shake: { durationMs: 300, magnitude: 5 },
+      ...tentacleImpact(95), areaFx: 'wave_inner', shake: { durationMs: 300, magnitude: 5 },
     });
   });
   return 2500;

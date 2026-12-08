@@ -20,6 +20,7 @@
 | 怪物音效（attack/damage/die/move） | `assets/sounds/*.wav`：`poring_attack.wav`、`baphomet_breath.wav`、`anacondaq_die.wav` 等 |
 | 怪物弱點／抗性顯示 | `build/soul_linker-JI7_ZzFw.js`：`"Débil a":"Weak to"`、`"Resiste":"Resists"` |
 | 精靈圖集含 `image`、`frames`、`actions` | `assets/sprites/*.json`（`t28` §2.2） |
+| 海葵遠程攻擊先預警 1.5 秒，接著顯示地刺。120 毫秒後依原落點判定命中。 | `main-B5fPZH1M.js` 的 `groundWarning` 和 `updateEnemies`。提示開始時播放 `hydra_attack.wav`。`fx_hydra_atk.json` 有 12 個影格、13 個播放位置。以 2.2 倍速度播放約 591 毫秒，末段淡出。 |
 
 ## 4. FSD 結構
 
@@ -116,3 +117,4 @@ interface MonsterState {
 | 2026-12-08 | 一般怪物和頭目死亡時原地漸亮化光，接著淡出。 | 新版取代死亡飛行與碎片。一般 620 毫秒、頭目 760 毫秒。 | [30eeeae](https://github.com/sugky7302/ro-survivors/commit/30eeeaeaefcbdd1aaf8f146b3be8bc7b41c01b8e) | 已完成 |
 | 2026-12-08 | 核對怪物與角色的顯示比例，修正怪物偏大。 | 原作按圖集比例和基底倍率繪製。一般精英只乘一次 1.35，小頭目與 MVP 沿用資料倍率。修正版移除渲染端重複倍率和怪物的角色像素補償。 | 第 232 批修正並比對普隆德拉原野。 |
 | 2026-12-08 | 修正羅達蛙動作，抽查波利、魔菇、瘋兔、搖滾蝗蟲及樹精。 | 依原作的鏡頭相對八方向、圖集影格、錨點及動作週期播放。怪物仍在原地化光淡出，期間播放原作死亡影格。 | 第 232 批修正。 |
+| 2026-12-08 | 修正海葵只顯示提示圈。檢查使用同類地面攻擊的怪物。 | 依原作在角色前方播放落點精靈。恢復卡倫三種招式的地刺與水花。新版沿用既有提示圈移除時機與通用玩家受傷音效。 | 待提交（t24 補） | 已完成（第 238 批） |

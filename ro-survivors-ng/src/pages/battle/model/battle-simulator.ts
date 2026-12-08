@@ -1001,8 +1001,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
           hitIds: new Set<number>(),
         });
       },
-      emitFx: (x, y, radius, fx, durationMs) => {
-        this.events.push({ type: 'fx', x, y, radius, fx, durationMs, sprite: fx });
+      emitGroundImpact: (x, y, radius, fx) => {
+        this.events.push({ type: 'fx', x, y, radius, fx, groundSprite: { scale: 1.15, playbackRate: 2.2 } });
       },
     });
 

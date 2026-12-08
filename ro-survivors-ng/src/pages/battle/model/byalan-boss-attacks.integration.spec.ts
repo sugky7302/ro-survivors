@@ -260,6 +260,7 @@ describe('Kraken 的常規招式', () => {
     const remaining = step(sim, 900);
     expect(hits(remaining, 'kraken')).toHaveLength(0);
     expect(soundCount([...first, ...remaining], 'water_spray')).toBe(6);
+    expect([...first, ...remaining].filter(event => event.type === 'fx' && event.groundSprite)).toHaveLength(18);
   });
 
   it('Latigazo cruzado 以固定中心依序預警兩條相差 90 度的水浪', () => {
@@ -279,6 +280,7 @@ describe('Kraken 的常規招式', () => {
       expect(hits(impact, 'kraken')).toHaveLength(1);
       expect(impact).toContainEqual({ type: 'sfx', sound: 'waves', volume: 0.4, limit: 2 });
       expect(shakes(impact)).toEqual([{ type: 'shake', durationMs: 250, magnitude: 4 }]);
+      expect(impact.filter(event => event.type === 'fx' && event.groundSprite)).toHaveLength(5);
     }
   });
 
@@ -307,10 +309,14 @@ describe('Kraken 的常規招式', () => {
     expect(hits(outer, 'kraken')).toHaveLength(0);
     expect(outer).toContainEqual({ type: 'sfx', sound: 'water_spray', volume: 0.45, limit: 3 });
     expect(shakes(outer)).toEqual([]);
+    expect(outer.filter(event => event.type === 'fx' && event.groundSprite)).toHaveLength(10);
     expect(boss()?.bossTelegraphs).toMatchObject([{ kind: 'circle', x: CENTER, y: CENTER, radius: 95, totalMs: 900 }]);
     const inner = step(sim, 900);
     expect(hits(inner, 'kraken')).toHaveLength(1);
     expect(shakes(inner)).toEqual([{ type: 'shake', durationMs: 300, magnitude: 5 }]);
+    expect(inner).toContainEqual(expect.objectContaining({ type: 'fx', x: CENTER, y: CENTER,
+      fx: 'fx_hydra_atk', groundSprite: { scale: 95 / 40, playbackRate: 2.2,
+        str: { id: 'str_waterhit', scale: 95 / 70 } } }));
   });
 
   it('Vórtice del abismo 向中心拉動，範圍外、中心 20 內與到期後不拉動', () => {

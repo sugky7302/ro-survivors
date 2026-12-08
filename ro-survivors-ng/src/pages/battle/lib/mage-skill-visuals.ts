@@ -5,7 +5,7 @@ import {
 } from '@shared/lib/assets';
 import { createSpriteAtlasTexture, SpriteBillboard, spriteFrameRect } from '@shared/lib/world-renderer';
 import { ELEMENT_BOLT_FLIGHT_MS, LIGHTNING_STR_START_MS, SOUL_STRIKE_FLIGHT_MS } from '../model/battle-skill-audio';
-import type { BattleEvent, BattleZoneState } from '../model/battle-state';
+import type { BattleEvent, BattleZoneState, MonsterGroundSprite } from '../model/battle-state';
 
 type Point = { readonly x: number; readonly y: number };
 type VisualEvent = Extract<BattleEvent, { type: 'fx' }>;
@@ -26,6 +26,9 @@ const LENS_SKILLS = new Set([
 ]);
 /** 提前解碼兩種雷術及命中貼圖，讓第一次施放也能從指定影格開始。 */
 const TIMED_STR_IDS = ['str_lightning', 'str_thunderstorm', 'str_windhit1', 'str_windhit2', 'str_windhit3'];
+// 原作先繪製角色，再疊上落地精靈。順序須高於角色的各紙娃娃圖層。
+const MONSTER_GROUND_RENDER_ORDER = 20;
+const MONSTER_GROUND_PRELOAD = ['fx_hydra_atk', 'fx_mandragora_atk', 'fx_firepillar'];
 const FIRE_BOLT_FRAMES = Array.from({ length: 6 }, (_, i) => `tex_firebolt${i + 1}`);
 
 /** soul_linker Hu。落下弧線用二次時間，貼圖每 30 ms 換格。 */
@@ -56,7 +59,7 @@ export function mageSoulPose(source: Point, target: Point, index: number, progre
   };
 }
 
-/** 一轉魔法師的短時特效與持續地面特效。外觀素材由既有 manifest 載入。 */
+/** 管理技能與怪物落地攻擊的短時特效，以及技能持續區域。 */
 export class MageSkillVisuals {
   private readonly effects: Visual[] = [];
   private readonly sightOrbs = new Map<number, SpriteBillboard>();
@@ -67,6 +70,8 @@ export class MageSkillVisuals {
   private activeWallIds = new Set<number>();
   private readonly wallPositions = new Map<number, Point>();
   private readonly textures = new Map<string | HTMLImageElement | HTMLCanvasElement, THREE.Texture>();
+  private readonly groundAtlases = new Map<string, SpriteAsset>();
+  private readonly groundTextures = new Map<SpriteAsset, THREE.Texture>();
   private readonly str = new Map<string, Promise<StrAnimationAsset>>();
   /** 播放已解碼的 STR 時立即建立圖層。 */
   private readonly readyStr = new Map<string, StrAnimationAsset>();
@@ -85,6 +90,7 @@ export class MageSkillVisuals {
   private readonly cameraUp = new THREE.Vector3();
   private disposed = false;
 
+  /** 使用場景相機和地形高度對齊特效。 */
   constructor(
     private readonly group: THREE.Group,
     private readonly manifest: AssetManifest,
@@ -94,9 +100,23 @@ export class MageSkillVisuals {
     for (const id of TIMED_STR_IDS) {
       if (this.manifest.str?.[id]) void this.loadStr(id).catch(() => undefined);
     }
+    for (const id of MONSTER_GROUND_PRELOAD) {
+      void this.loadGroundAtlas(id).catch(() => undefined);
+    }
   }
 
+  /** 將一次戰鬥事件轉成獨立播放的畫面。 */
   add(event: VisualEvent, player: Point): void {
+    if (event.groundSprite) {
+      const options = event.groundSprite;
+      const ready = this.groundAtlases.get(event.fx);
+      if (ready) this.addGroundImpact(event, ready, options);
+      else void this.loadGroundAtlas(event.fx).then((asset) => {
+        if (asset && !this.disposed) this.addGroundImpact(event, asset, options);
+      }).catch(() => undefined);
+      if (options.str) this.addStr(options.str.id, event, options.str.scale);
+      return;
+    }
     switch (event.fx) {
       case 'fx_firebolt': this.addBolt(event, FIRE_BOLT_FRAMES); break;
       case 'fx_coldbolt': this.addBolt(event, ['tex_icearrow']); break;
@@ -117,6 +137,61 @@ export class MageSkillVisuals {
       case 'fx_meteor_storm': this.addStr(`str_meteor${this.meteorIndex++ % 4 + 1}`, event, event.radius / 70); break;
       case 'fx_sightrasher': this.addFireHit(event, 0.6 * event.radius / 48); break;
     }
+  }
+
+  /** 尋找地面攻擊的圖集。初次播放前共用預載結果。 */
+  private async loadGroundAtlas(id: string): Promise<SpriteAsset | undefined> {
+    const existing = this.groundAtlases.get(id);
+    if (existing) return existing;
+    const path = this.manifest.sprites?.[id];
+    if (!path) return undefined;
+    const asset = await loadSpriteAsset(path);
+    if (!this.disposed) this.groundAtlases.set(id, asset);
+    return asset;
+  }
+
+  /** 在落點上疊一段圖集動畫。影格時間與末段淡出依原作單次特效。 */
+  private addGroundImpact(point: Point, asset: SpriteAsset, options: MonsterGroundSprite): void {
+    const action = asset.data.actions['a0'];
+    const frames = action?.dirs[0];
+    if (!action || !frames?.length) return;
+    const frameMs = Math.max(1, action.delay) / options.playbackRate;
+    const duration = frameMs * frames.length;
+    const billboard = new SpriteBillboard(asset.image);
+    let texture = this.groundTextures.get(asset);
+    if (!texture) {
+      texture = createSpriteAtlasTexture(asset.image);
+      this.groundTextures.set(asset, texture);
+    }
+    billboard.setTexture(asset.image, texture);
+    const mesh = billboard.object3d;
+    const material = mesh.material as THREE.MeshBasicMaterial;
+    mesh.name = 'monster-ground-impact';
+    mesh.renderOrder = MONSTER_GROUND_RENDER_ORDER;
+    // 地刺按落點投影在角色和地面上。地形深度不裁掉同一落點的圖集影格。
+    material.depthTest = false;
+    mesh.visible = false;
+    mesh.position.set(point.x, this.ground(point.x, point.y) + 2, point.y + 2);
+    this.group.add(mesh);
+    this.effects.push({
+      age: 0,
+      duration,
+      frame: (age, opacity) => {
+        const entry = frames[Math.floor(age / frameMs)];
+        const frame = asset.data.frames[typeof entry === 'number' ? entry : entry?.[0] ?? -1];
+        if (!frame) return;
+        billboard.setFrame(spriteFrameRect(frame));
+        // setFrame 會重設縮放，須在切換影格後套用倍率。
+        mesh.scale.setScalar(options.scale);
+        billboard.faceCamera(this.camera);
+        mesh.visible = true;
+        material.opacity = opacity * Math.min(1, (duration - age) / (duration * 0.2));
+      },
+      dispose: () => {
+        mesh.removeFromParent();
+        billboard.dispose();
+      },
+    });
   }
 
   addImpact(event: Extract<BattleEvent, { type: 'damage' }>): void {
@@ -371,6 +446,9 @@ export class MageSkillVisuals {
     this.textures.clear();
     this.str.clear();
     this.readyStr.clear();
+    this.groundAtlases.clear();
+    for (const texture of this.groundTextures.values()) texture.dispose();
+    this.groundTextures.clear();
     this.wallPositions.clear();
     this.pendingWalls.clear();
   }

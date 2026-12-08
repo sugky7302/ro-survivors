@@ -142,3 +142,42 @@ it('火狩直接命中時載入短火焰，脈衝使用獨立的特效事件', a
     visuals.dispose();
   }
 });
+
+it('怪物落地精靈在角色前方播放圖集影格、縮放與淡出，結束後回收', async () => {
+  const group = new THREE.Group();
+  const camera = new THREE.PerspectiveCamera();
+  camera.rotation.x = -0.6;
+  const manifest = { sprites: { fx_hydra_atk: 'sprites/fx_hydra_atk.json' } } as unknown as AssetManifest;
+  const image = document.createElement('canvas');
+  image.width = 64;
+  image.height = 32;
+  vi.spyOn(sharedSpriteLoader, 'load').mockResolvedValue({
+    image,
+    data: { actions: { a0: { delay: 100, dirs: [[0, 1]], sounds: {} } },
+      frames: [[0, 0, 16, 16, 8, 8], [16, 0, 16, 32, 8, 24]] },
+  });
+  const effects = new MageSkillVisuals(group, manifest, () => 34, camera);
+  const event = { type: 'fx', x: 62, y: 71, radius: 38, fx: 'fx_hydra_atk',
+    groundSprite: { scale: 1.15, playbackRate: 2.2 } } as const;
+  effects.add(event, { x: 65, y: 72 });
+  await Promise.resolve();
+  await Promise.resolve();
+  effects.update(50, 0.8);
+  const mesh = group.getObjectByName('monster-ground-impact') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  expect(mesh).toBeDefined();
+  expect(mesh.renderOrder).toBeGreaterThan(10);
+  expect(mesh.material.depthTest).toBe(false);
+  expect(mesh.position.toArray()).toEqual([62, 36, 73]);
+  expect(mesh.scale.x).toBeCloseTo(1.15);
+  expect(mesh.material.opacity).toBe(0.8);
+  expect(mesh.quaternion.equals(camera.quaternion)).toBe(true);
+  effects.update(32, 0.8);
+  expect(mesh.geometry.getAttribute('uv').getX(0)).toBe(0.25);
+  effects.update(10, 0.8);
+  expect(mesh.material.opacity).toBeLessThan(0.8);
+  const dispose = vi.spyOn(mesh.geometry, 'dispose');
+  effects.update(0, 0.8);
+  expect(group.children).toHaveLength(0);
+  expect(dispose).toHaveBeenCalledOnce();
+  effects.dispose();
+});

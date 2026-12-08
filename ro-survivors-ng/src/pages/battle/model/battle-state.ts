@@ -711,7 +711,14 @@ export interface BattleSummary {
   readonly endless?: BattleEndlessSummary;
 }
 
-/** 渲染層（t27）與 HUD／音效（t26）消費的單步事件流 */
+/** 從地面落點向上播放的圖集特效，選擇性疊加同位置的 STR。 */
+export interface MonsterGroundSprite {
+  readonly scale: number;
+  readonly playbackRate: number;
+  readonly str?: { readonly id: string; readonly scale: number };
+}
+
+/** 戰鬥模擬輸出給畫面與音效的單次事件。 */
 export type BattleEvent =
   | {
       readonly type: 'damage';
@@ -749,6 +756,7 @@ export type BattleEvent =
       readonly strKey?: string;
       readonly sprite?: string;
       readonly spriteOptions?: { readonly scale: number; readonly playbackRate: number };
+      readonly groundSprite?: MonsterGroundSprite;
       readonly angle?: number;
       readonly durationMs?: number;
       readonly targetX?: number;

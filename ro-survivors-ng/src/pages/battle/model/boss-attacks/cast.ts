@@ -1,7 +1,7 @@
 import type { MonsterSummonSpec } from '@entities/monster';
 import type { ExpandedStatusId } from '@entities/status-effect';
 
-import type { BattleBossArea, BattleBossAreaFx, BattleBossBlade, BattleBossTrace, BattleBossTraceArea, BattleBossZone, BossWarningTint } from '../battle-state';
+import type { BattleBossArea, BattleBossAreaFx, BattleBossBlade, BattleBossTrace, BattleBossTraceArea, BattleBossZone, BossWarningTint, MonsterGroundSprite } from '../battle-state';
 
 export interface Point {
   readonly x: number;
@@ -12,6 +12,7 @@ export interface Point {
 export interface Impact {
   readonly fx?: string;
   readonly sprite?: { readonly id: string; readonly scale: number; readonly playbackRate: number };
+  readonly groundSprite?: MonsterGroundSprite & { readonly id: string };
   readonly sound?: string;
   readonly volume?: number;
   readonly limit?: number;

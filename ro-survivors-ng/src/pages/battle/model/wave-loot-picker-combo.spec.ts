@@ -197,7 +197,7 @@ describe('wave-spawner 波次、精英、獸潮、頭目與 Tier 3', () => {
       },
       onMonsterRangedHit: () => {},
       onMonsterShootArrow: () => {},
-      emitFx: () => {},
+      emitGroundImpact: () => {},
     });
 
     expect(meleeHits).toBe(1);

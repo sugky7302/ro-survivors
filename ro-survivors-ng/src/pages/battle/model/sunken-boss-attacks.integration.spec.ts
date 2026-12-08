@@ -71,7 +71,8 @@ describe('Penomena 的通用遠程攻擊', () => {
     expect(hits(impactFx, 'penomena')).toHaveLength(0);
     expect(start).toContainEqual({ type: 'sfx', sound: 'hydra_attack', volume: 0.3, limit: 3 });
     expect(boss()?.attackCooldownMs).toBe(1453);
-    expect(impactFx).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_hydra_atk' }));
+    expect(impactFx).toContainEqual({ type: 'fx', fx: 'fx_hydra_atk', x: CENTER, y: CENTER, radius: 54,
+      groundSprite: { scale: 1.15, playbackRate: 2.2 } });
     expect(hits(step(sim, 110, 10), 'penomena')).toHaveLength(0);
     expect(hits(step(sim, 10, 10), 'penomena')).toHaveLength(1);
   });
@@ -88,7 +89,10 @@ describe('Penomena 的通用遠程攻擊', () => {
     expect(soundCount(step(sim, 50), 'hydra_attack')).toBe(1);
     expect(boss()?.telegraph).toMatchObject({ x: CENTER, y: CENTER, radius: 54, remainingMs: 1300 });
     sim.moveStoryPlayer(CENTER, CENTER + 55);
-    expect(hits(step(sim, 1420, 10), 'penomena')).toHaveLength(0);
+    const missed = step(sim, 1420, 10);
+    expect(hits(missed, 'penomena')).toHaveLength(0);
+    expect(missed).toContainEqual(expect.objectContaining({ type: 'fx', x: CENTER, y: CENTER,
+      fx: 'fx_hydra_atk', groundSprite: { scale: 1.15, playbackRate: 2.2 } }));
   });
 
   it('通用遠程預警還在進行時，Penomena 仍能開始獨立的頭目招式', () => {

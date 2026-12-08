@@ -901,6 +901,7 @@ export function triggerTier3Revenge(
   return buffed;
 }
 
+/** 提供怪物追蹤、攻擊判定與落點演出的當步狀態。 */
 export interface MonsterUpdateHost {
   readonly dtSec: number;
   readonly dtMs: number;
@@ -926,7 +927,7 @@ export interface MonsterUpdateHost {
     range: number,
     fx: string,
   ): void;
-  emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number): void;
+  emitGroundImpact(x: number, y: number, radius: number, fx: string): void;
 }
 
 /** 原作 mJ.setState 的怪物動作長度。 */
@@ -1009,7 +1010,7 @@ export function updateMonstersMovementAndAttacks(
             if (tg.isArrow) {
               host.onMonsterShootArrow(m, tg.x, tg.y, tg.arrowSpeed, (m.def.ranged?.range ?? 0) * 1.3, tg.fx);
             } else {
-              host.emitFx(tg.x, tg.y, tg.radius, tg.fx, 400);
+              host.emitGroundImpact(tg.x, tg.y, tg.radius, tg.fx);
               const remainingMs = tg.windupMs + tg.remainingMs;
               if (remainingMs > 0.001) {
                 m.rangedImpact = { x: tg.x, y: tg.y, radius: tg.radius, remainingMs };
