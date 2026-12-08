@@ -37,6 +37,7 @@ import { festivalRitualAreas } from '../model/festival-rare';
 import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite-fight';
 import { BattleHitFeedback, criticalNumberScale, type MonsterImpactPose } from './battle-hit-feedback';
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
+import { BattleCosmeticPhysics, cosmeticDeaths, nearbyDropSource, type CosmeticDeath } from './battle-cosmetic-physics';
 import { CastleEliteFightView } from './castle-elite-fight-view';
 import { KoboldDuelVisual } from './kobold-duel-visual';
 import { MageSkillVisuals } from './mage-skill-visuals';
@@ -382,6 +383,10 @@ export class BattleScene {
   private readonly fxLayer = new THREE.Group();
   private readonly hitFeedback = new BattleHitFeedback();
   private readonly hitSparks: BattleHitSparks;
+  private cosmeticPhysics?: BattleCosmeticPhysics;
+  private cosmeticPhysicsLoading = false;
+  private lastPhysicsElapsedMs?: number;
+  private readonly pendingCorpses = new Map<number, { death: CosmeticDeath; player: { x: number; y: number } }>();
   private readonly mageVisuals: MageSkillVisuals;
   private readonly effects = new Map<EffectMesh, EffectStyle>();
   private screenShake = DEFAULT_PREFERENCES.screenShake;
@@ -588,6 +593,26 @@ export class BattleScene {
       ...state, player, storyActor: undefined, monsters: [], pickups: [], projectiles: [], zones: [], vendingMachines: [],
     } : state;
     const reducedMotion = this.reducedMotion?.matches ?? false;
+    const hideCosmetics = reducedMotion || Boolean(cinematicPlayer);
+    const physicsPaused = state.phase !== 'running' || Boolean(globalThis.document?.hidden);
+    if (!hideCosmetics && !physicsPaused) this.loadCosmeticPhysics();
+    const physics = hideCosmetics ? undefined : this.cosmeticPhysics;
+    if (hideCosmetics) this.pendingCorpses.clear();
+    if (this.cosmeticPhysics) {
+      if ((this.lastPhysicsElapsedMs ?? 0) > state.wave.elapsedMs) {
+        this.cosmeticPhysics.clear();
+        this.pendingCorpses.clear();
+      }
+      this.lastPhysicsElapsedMs = state.wave.elapsedMs;
+      this.cosmeticPhysics.step(frameMs / 1000, hideCosmetics, physicsPaused);
+    }
+    const deaths = physics && !globalThis.document?.hidden ? cosmeticDeaths(events) : [];
+    for (const death of deaths) {
+      if (death.critical || death.tier !== 'normal') physics?.scatter(death);
+      if (death.tier === 'normal' && this.monsterBillboards.has(death.monsterId)) {
+        this.pendingCorpses.set(death.monsterId, { death, player: { x: player.x, y: player.y } });
+      }
+    }
     if (cinematicPlayer) this.hitFeedback.clear();
     const sparks = this.hitFeedback.consume(visibleState, cinematicPlayer ? [] : events, timestamp, reducedMotion);
     for (const spark of sparks) {
@@ -601,7 +626,8 @@ export class BattleScene {
     this.mageVisuals.syncWalls(visibleState.zones, skillVisualDt, this.fxOpacity);
     this.renderZones(visibleState);
     this.renderVending(visibleState);
-    this.renderPickups(visibleState);
+    this.renderPickups(visibleState, deaths);
+    physics?.paint(this.world.cameraRef, this.fxOpacity);
     this.renderTelegraphs(visibleState);
     if (castle) this.prepareCastleEliteFight();
     this.renderEvents(events, visibleState, timestamp);
@@ -808,6 +834,8 @@ export class BattleScene {
     this.mageVisuals.dispose();
     this.hitFeedback.clear();
     this.hitSparks.dispose();
+    this.cosmeticPhysics?.dispose();
+    this.pendingCorpses.clear();
     for (const marker of this.storyMarkers) {
       marker.removeFromParent();
       marker.geometry.dispose();
@@ -945,6 +973,16 @@ export class BattleScene {
     return load;
   }
 
+  private loadCosmeticPhysics(): void {
+    if (this.cosmeticPhysicsLoading) return;
+    this.cosmeticPhysicsLoading = true;
+    void BattleCosmeticPhysics.create(this.fxLayer, (x, y) => this.terrain?.heightAt(x, y) ?? 0)
+      .then((physics) => {
+        if (this.disposed) physics.dispose();
+        else this.cosmeticPhysics = physics;
+      }).catch(() => undefined);
+  }
+
   private renderMonsters(state: BattleState, now: number, timestamp: number, reducedMotion: boolean): void {
     const seen = new Set<number>();
     const actors = state.storyActor ? [...state.monsters, state.storyActor] : state.monsters;
@@ -1019,8 +1057,15 @@ export class BattleScene {
           billboard.faceCamera(this.world.cameraRef);
           continue;
         }
-        this.world.sceneRef.remove(billboard.object3d);
-        billboard.dispose();
+        const flight = this.pendingCorpses.get(id);
+        this.pendingCorpses.delete(id);
+        if (flight && this.cosmeticPhysics && billboard.object3d.visible) {
+          flash.value = 0;
+          this.cosmeticPhysics.launchCorpse(flight.death, flight.player, billboard);
+        } else {
+          billboard.object3d.removeFromParent();
+          billboard.dispose();
+        }
         this.monsterBillboards.delete(id);
       }
     }
@@ -1192,7 +1237,7 @@ export class BattleScene {
     this.vendingViews.delete(id);
   }
 
-  private renderPickups(state: BattleState): void {
+  private renderPickups(state: BattleState, deaths: readonly CosmeticDeath[]): void {
     const seen = new Set<number>();
     for (const pickup of state.pickups) {
       seen.add(pickup.id);
@@ -1201,10 +1246,14 @@ export class BattleScene {
         billboard = new SpriteBillboard(document.createElement('canvas'));
         this.pickupBillboards.set(pickup.id, billboard);
         this.world.sceneRef.add(billboard.object3d);
-        void this.applyPickupIcon(billboard, pickup);
+        void this.applyPickupIcon(billboard, pickup).catch(() => undefined);
+        const source = pickup.magnetizing ? undefined : nearbyDropSource(pickup, deaths);
+        if (source) this.cosmeticPhysics?.bouncePickup(pickup, source);
       }
       const ground = this.terrain?.heightAt(pickup.x, pickup.y) ?? 0;
-      billboard.object3d.position.set(pickup.x, ground + 8, pickup.y);
+      if (pickup.magnetizing) this.cosmeticPhysics?.forgetPickup(pickup.id);
+      if (this.cosmeticPhysics) this.cosmeticPhysics.placePickup(pickup, ground, billboard.object3d.position);
+      else billboard.object3d.position.set(pickup.x, ground + 8, pickup.y);
       billboard.faceCamera(this.world.cameraRef);
 
       // 地面光柱特效（對齊 `main-B5fPZH1M.js` `dropPickup` `@653115`：`world3d.addBeam(x, y, Ue[quality].color)`）
@@ -1233,6 +1282,7 @@ export class BattleScene {
         this.world.sceneRef.remove(billboard.object3d);
         billboard.dispose();
         this.pickupBillboards.delete(id);
+        this.cosmeticPhysics?.forgetPickup(id);
       }
     }
     for (const [id, beam] of this.pickupBeams) {
@@ -1252,11 +1302,12 @@ export class BattleScene {
     } else if ((pickup.kind === 'gear' || pickup.kind === 'egg') && pickup.itemId !== undefined) {
       url = resolveManifestItemIconUrl(this.manifest, pickup.itemId) ?? undefined;
     } else {
-      const iconId = pickup.kind === 'zeny' ? 'zeny_mark' : pickup.kind;
+      const iconId = pickupIconKey(pickup);
       url = resolveManifestIconUrl(this.manifest, iconId) ?? this.manifest.icons[iconId];
     }
     if (!url) return;
     const icon = await loadImage(url);
+    if (this.disposed || this.pickupBillboards.get(pickup.id) !== billboard) return;
     billboard.setTexture(icon);
     billboard.setFrame({ x: 0, y: 0, w: icon.width, h: icon.height, originX: icon.width / 2, originY: icon.height / 2 });
     billboard.object3d.visible = true;
@@ -1705,6 +1756,13 @@ export class BattleScene {
     mesh.geometry.dispose();
     mesh.material.dispose();
   }
+}
+
+/** 原作 dropGem 依經驗值選擇寶石外觀。 */
+export function pickupIconKey(pickup: Pick<BattlePickupState, 'kind' | 'value'>): string {
+  if (pickup.kind !== 'gem') return pickup.kind;
+  if (pickup.value <= 2) return 'gem_blue';
+  return pickup.value <= 10 ? 'gem_yellow' : 'gem_red';
 }
 
 /** 依原作 `dropPickup`（`@653115`）計算高價值掉落（寶石／裝備／卡片／寵物蛋／扭蛋球）之地面光柱色碼。 */
