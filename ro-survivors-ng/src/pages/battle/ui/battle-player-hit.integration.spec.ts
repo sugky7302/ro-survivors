@@ -37,6 +37,8 @@ function setUp(expandedContent = false) {
     simulator,
     scene: { render: renderScene },
     battleSfx: { playSfx },
+    chat: { combat: vi.fn(), flush: vi.fn(), system: vi.fn() },
+    translate: { translate: (key: string) => key },
     throttleHud: vi.fn(),
     activeReplay: () => null,
     reward: () => null,

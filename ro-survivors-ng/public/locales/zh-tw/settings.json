@@ -74,6 +74,8 @@
     "controls": "操作"
   },
   "game": {
+    "cheatsEnabled": "啟用作弊指令",
+    "cheatsEnabledHint": "在聊天輸入 /help 查看指令。作弊局的永久進度不會保存。",
     "damageNumbers": "傷害數字",
     "damageNumbersHint": "在角色上方顯示造成與受到的傷害",
     "straightNumbers": "直線傷害數字",

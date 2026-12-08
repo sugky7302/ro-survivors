@@ -103,6 +103,7 @@
 | E16 | `run-snapshot` | 未完成關卡快照、繼續、捨棄 | `entities/run-session` 加 `features` | 保留 | t26 #4、`run.v1.*` |
 | E17 | `endless-tower` | 無盡之塔、樓層、Deity、詛咒、塔內強化、塔 HUD、倍速 | `widgets` 加 `features/tower-*` | 簡化（移除線上排行榜，重播只播放本機紀錄） | t27 §6.3、§10、t28 #14 |
 | E18 | `overflow-mechanics` | 暴擊率、普攻速度與雙重詠唱的溢出 | `entities/character` 加 `pages/battle` | 規格中 | [第 229 批計畫](../overflow-mechanics/PLAN.md) |
+| E19 | `chat-log` | 廣場與戰鬥的本機訊息、測試指令與作弊局續玩 | `entities/chat-log`、`features/cheat-commands`、`widgets/chat-log` | 本機功能 | [第 239 批計畫](../chat-log/PLAN.md) |
 
 ## F. 單機版建議移除
 
@@ -111,7 +112,7 @@
 | 功能 | 證據來源 |
 |---|---|
 | 線上帳號、訪客 session、安全問題、密碼復原 | t26 #5、#6、t28 #5 |
-| 大廳分流、聊天、表情、好友、組隊、玩家檢視、交易、信箱 | t26 #18、#19、t28 #25、#26 |
+| 大廳分流、線上聊天、表情、好友、組隊、玩家檢視、交易、信箱 | t26 #18、#19、t28 #25、#26 |
 | 組隊掉落擲骰（Need、Greed、Pass） | t28 #15 |
 | 線上排行榜與他人重播 | t28 #14 |
 | 反作弊與 banhammer 動畫 | t28 #28、§3.2 註 |

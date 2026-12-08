@@ -1,0 +1,103 @@
+{
+  "title": "聊天紀錄",
+  "channels": "頻道",
+  "filter": "篩選戰鬥訊息",
+  "height": "調整高度",
+  "collapse": "收合",
+  "input": "輸入訊息或 /help",
+  "send": "送出",
+  "empty": "目前沒有訊息",
+  "channel": {
+    "all": "全部",
+    "system": "系統",
+    "battle": "戰鬥",
+    "general": "一般"
+  },
+  "category": {
+    "dealt": "打出傷害",
+    "received": "受到傷害",
+    "avoid": "閃避與格擋",
+    "kill": "擊殺",
+    "heal": "治療",
+    "drain": "吸血"
+  },
+  "command": {
+    "suggestions": "符合的指令：{list}",
+    "helpIntro": "測試指令。用過作弊指令後，本局永久進度一律不保留。",
+    "disabled": "作弊指令已停用。",
+    "unknown": "未知指令 /{name}。請輸入 /help。",
+    "usage": "用法 {usage}",
+    "applied": "已執行 {name}。本局永久進度不會保存。",
+    "unavailable": "目前無法使用這個指令。",
+    "battleOnly": "請先進入戰鬥再使用作弊指令。",
+    "unknownTarget": "找不到指令指定的目標。請確認識別碼。"
+  },
+  "help": {
+    "help": "{usage} — 列出指令。",
+    "lv": "{usage} — 設定局內等級。",
+    "exp": "{usage} — 增加局內經驗。",
+    "zeny": "{usage} — 設定局內金幣。",
+    "hp": "{usage} — 補滿生命。",
+    "god": "{usage} — 切換無敵。",
+    "kill": "{usage} — 清除畫面怪物。",
+    "spawn": "{usage} — 生成怪物，指定數量及精英或頭目。",
+    "boss": "{usage} — 召喚本關首領。",
+    "skill": "{usage} — 取得技能並設定等級。",
+    "item": "{usage} — 取得局內裝備或素材。",
+    "card": "{usage} — 取得局內卡片。",
+    "stat": "{usage} — 設定局內能力值。",
+    "time": "{usage} — 跳到指定關卡時間。",
+    "speed": "{usage} — 設定本局速度。",
+    "levelup": "{usage} — 開啟升級選單。",
+    "chest": "{usage} — 生成寶箱。",
+    "crit": "{usage} — 設定暴擊率。",
+    "double": "{usage} — 設定多重施放率。"
+  },
+  "combat": {
+    "environment": "環境",
+    "received": "受到 {target} 的 {amount} 點傷害（{count} 次）",
+    "dealt": "以 {skill} 對 {target} 造成 {amount} 點{element}傷害（{count} 次）",
+    "critical": "以 {skill} 對 {target} 造成 {amount} 點{element}傷害（第 {crit} 階暴擊，{count} 次）",
+    "blocked": "格擋 {target}（{count} 次）",
+    "dodged": "閃避 {target}（{count} 次）",
+    "heal": "回復 {amount} 點生命",
+    "drain": "吸取 {amount} 點生命",
+    "kill": "擊敗 {target}（{count} 隻）"
+  },
+  "element": {
+    "neutral": "無屬性",
+    "fire": "火屬性",
+    "water": "水屬性",
+    "ice": "冰屬性",
+    "wind": "風屬性",
+    "earth": "地屬性",
+    "holy": "聖屬性",
+    "shadow": "暗屬性",
+    "dark": "暗屬性",
+    "poison": "毒屬性",
+    "ghost": "念屬性",
+    "undead": "不死屬性",
+    "normal": "無屬性",
+    "electric": "雷屬性",
+    "lightning": "雷屬性"
+  },
+  "system": {
+    "itemCount": "取得 {item} ×{n}。",
+    "version": "目前版本 {version}",
+    "backupOk": "自動備份成功。",
+    "backupFailed": "自動備份失敗。",
+    "bossSpawn": "首領出現：{target}。",
+    "bossDefeated": "首領已擊敗：{target}。",
+    "horde": "怪物群出現。",
+    "level": "局內升至 Lv {n}。",
+    "chest": "已開啟寶箱。",
+    "floor": "通過無盡之塔第 {n} 層。",
+    "item": "取得 {item}。",
+    "skill": "取得技能 {skill}。",
+    "achievement": "達成成就 {name}。",
+    "quest": "任務已完成。"
+  },
+  "summary": {
+    "cheated": "作弊局：本局進度不會保存。"
+  }
+}

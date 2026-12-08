@@ -27,6 +27,7 @@ import { storyPayout, type StoryRewardChoice } from './story-rewards';
 export interface RunRewards extends CharacterRunResult {
   /** 選用：本局結算唯一識別碼，避免重試或重複呼叫 `settle()` 時重複發獎。 */
   readonly settleId?: string;
+  readonly cheated?: boolean;
   readonly gear: readonly unknown[];
   readonly cards: readonly number[];
   readonly eggs: readonly number[];
@@ -44,24 +45,54 @@ export interface RunRewards extends CharacterRunResult {
   };
 }
 
+/** 作弊續玩使用永久進度白名單之外的本機鍵。 */
+function cheatRunKey(characterId: string): string {
+  return runSnapshotKey(characterId).replace('.run.', '.cheat-run.');
+}
+
+/** 維護可續玩的快照與一次性的永久結算。 */
 @Injectable({ providedIn: 'root' })
 export class RunProgress {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly characters = inject(CharacterRepository);
   private readonly settledIds = new Set<string>();
 
+  /** 優先找目前的作弊局續玩。其他功能只能讀到正常快照或作弊標記。 */
   read(characterId: string): RunSnapshotV1 | null {
+    const local = this.storage.read(cheatRunKey(characterId));
+    const cheated = local === null ? null : decodeRunSnapshot(local);
+    if (cheated?.cheat) return cheated;
     const raw = this.storage.read(runSnapshotKey(characterId));
     return raw === null ? null : decodeRunSnapshot(raw);
   }
 
+  /** 保存可續玩的戰況。轉入作弊後刪除同場的正常版本。 */
   suspend(characterId: string, snapshot: RunSnapshotV1): void {
-    this.storage.write(runSnapshotKey(characterId), encodeRunSnapshot(snapshot));
+    const normal = runSnapshotKey(characterId);
+    const local = cheatRunKey(characterId);
+    if (snapshot.cheat) {
+      this.storage.write(local, encodeRunSnapshot(snapshot));
+      this.storage.remove(normal);
+    } else {
+      this.storage.write(normal, encodeRunSnapshot(snapshot));
+      this.storage.remove(local);
+    }
   }
 
+  /** 結束作弊局時只清理續玩資料。 */
+  clearCheatRun(characterId: string): void {
+    this.storage.remove(runSnapshotKey(characterId));
+    this.storage.remove(cheatRunKey(characterId));
+  }
+
+  /** 放棄續玩。作弊局只移除本機快照。 */
   discard(characterId: string): RunSnapshotV1 | null {
     const snapshot = this.read(characterId);
     if (!snapshot) return null;
+    if (snapshot.cheat) {
+      this.clearCheatRun(characterId);
+      return snapshot;
+    }
     const run = discardedRunResult(snapshot);
     this.settle(characterId, {
       ...run, gear: run.loot, kafra: 0,
@@ -112,6 +143,10 @@ export class RunProgress {
 
   /** 以單次交易結算經驗與獎勵。首次完成城堡轉職時，二轉從 Job Lv 1 開始。 */
   settle(characterId: string, rewards: RunRewards, consumeSnapshot = true): void {
+    if (rewards.cheated || (consumeSnapshot && this.read(characterId)?.cheat)) {
+      this.clearCheatRun(characterId);
+      return;
+    }
     if (rewards.settleId && this.settledIds.has(rewards.settleId)) return;
     const roster = this.characters.read();
     const savedCharacter = roster.find(({ id }) => id === characterId);
@@ -188,6 +223,9 @@ export class RunProgress {
       const previous = normalizeAchievements(saved, roster.map(normalizeCharacter));
       const progress = settleAchievementRun(previous, { ...rewards, characterId, job: updatedCharacter.job });
       let normalized = normalizeAchievements(progress, [updatedCharacter]);
+      if (stage === 'louyang' && (rewards.killsBy?.['dark_snake_lord'] ?? 0) > 0) {
+        normalized = unlockAchievementDye(normalized, SHADOW_DYE);
+      }
       // 原作 syncStandaloneTowerDyes 依全帳號已通過的樓層補登獎勵。
       const bestFloor = bestClearedTowerFloor([...roster, updatedCharacter]);
       let dyeReward = nextTowerDyeReward(bestFloor, normalized.dyes);

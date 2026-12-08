@@ -74,6 +74,8 @@
     "controls": "Controles"
   },
   "game": {
+    "cheatsEnabled": "Activar comandos de trucos",
+    "cheatsEnabledHint": "Escribe /help en el chat. Las partidas con trucos no guardan progreso permanente.",
     "damageNumbers": "Números de daño",
     "damageNumbersHint": "El daño que haces y recibes sobre los personajes",
     "straightNumbers": "Números en línea recta",

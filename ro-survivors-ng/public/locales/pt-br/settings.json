@@ -74,6 +74,8 @@
     "controls": "Controles"
   },
   "game": {
+    "cheatsEnabled": "Ativar comandos de truques",
+    "cheatsEnabledHint": "Digite /help no bate-papo. Partidas com truques não salvam progresso permanente.",
     "damageNumbers": "Números de dano",
     "damageNumbersHint": "Dano causado e recebido, exibido sobre os personagens",
     "straightNumbers": "Números de dano em linha reta",

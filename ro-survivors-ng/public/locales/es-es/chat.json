@@ -1,0 +1,103 @@
+{
+  "title": "Registro de chat",
+  "channels": "Canales",
+  "filter": "Filtrar mensajes de combate",
+  "height": "Cambiar altura",
+  "collapse": "Plegar",
+  "input": "Escribe un mensaje o /help",
+  "send": "Enviar",
+  "empty": "Aún no hay mensajes",
+  "channel": {
+    "all": "Todo",
+    "system": "Sistema",
+    "battle": "Combate",
+    "general": "General"
+  },
+  "category": {
+    "dealt": "Daño infligido",
+    "received": "Daño recibido",
+    "avoid": "Esquivas y bloqueos",
+    "kill": "Bajas",
+    "heal": "Curación",
+    "drain": "Robo de vida"
+  },
+  "command": {
+    "suggestions": "Comandos coincidentes: {list}",
+    "helpIntro": "Comandos de prueba. Si usas un truco, el progreso permanente de la partida no se guarda.",
+    "disabled": "Los trucos están desactivados.",
+    "unknown": "Comando desconocido /{name}. Escribe /help.",
+    "usage": "Uso: {usage}",
+    "applied": "Se ejecutó {name}. El progreso permanente no se guardará.",
+    "unavailable": "Este comando no está disponible ahora.",
+    "battleOnly": "Entra en combate para usar trucos.",
+    "unknownTarget": "No se encontró el objetivo. Revisa el ID."
+  },
+  "help": {
+    "help": "{usage} — Lista los comandos.",
+    "lv": "{usage} — Fija el nivel de la partida.",
+    "exp": "{usage} — Añade experiencia de partida.",
+    "zeny": "{usage} — Fija el zeny de la partida.",
+    "hp": "{usage} — Restaura todos los PV.",
+    "god": "{usage} — Alterna la invulnerabilidad.",
+    "kill": "{usage} — Elimina los monstruos del campo.",
+    "spawn": "{usage} — Invoca monstruos con cantidad y rango opcionales.",
+    "boss": "{usage} — Invoca al jefe de la fase.",
+    "skill": "{usage} — Obtén una habilidad y fija su nivel.",
+    "item": "{usage} — Obtén equipo o materiales para esta partida.",
+    "card": "{usage} — Obtén una carta para esta partida.",
+    "stat": "{usage} — Fija un atributo de la partida.",
+    "time": "{usage} — Salta a un tiempo de la fase.",
+    "speed": "{usage} — Fija la velocidad de la partida.",
+    "levelup": "{usage} — Abre la selección de subida de nivel.",
+    "chest": "{usage} — Genera un cofre.",
+    "crit": "{usage} — Fija la probabilidad crítica.",
+    "double": "{usage} — Fija la probabilidad de lanzamiento múltiple."
+  },
+  "combat": {
+    "environment": "Entorno",
+    "received": "{target} te hizo {amount} de daño ({count} golpes)",
+    "dealt": "{skill} hizo {amount} de daño de {element} a {target} ({count} golpes)",
+    "critical": "{skill} hizo {amount} de daño de {element} a {target} (crítico nivel {crit}, {count} golpes)",
+    "blocked": "Bloqueaste a {target} ({count} veces)",
+    "dodged": "Esquivaste a {target} ({count} veces)",
+    "heal": "Recuperaste {amount} PV",
+    "drain": "Robaste {amount} PV",
+    "kill": "Derrotaste a {target} ({count})"
+  },
+  "element": {
+    "neutral": "neutro",
+    "fire": "fuego",
+    "water": "agua",
+    "ice": "hielo",
+    "wind": "viento",
+    "earth": "tierra",
+    "holy": "sagrado",
+    "shadow": "oscuridad",
+    "dark": "oscuridad",
+    "poison": "veneno",
+    "ghost": "fantasma",
+    "undead": "no muerto",
+    "normal": "neutro",
+    "electric": "rayo",
+    "lightning": "rayo"
+  },
+  "system": {
+    "itemCount": "Obtuviste {item} ×{n}.",
+    "version": "Versión actual {version}",
+    "backupOk": "Copia automática completada.",
+    "backupFailed": "Falló la copia automática.",
+    "bossSpawn": "Apareció el jefe {target}.",
+    "bossDefeated": "Jefe derrotado: {target}.",
+    "horde": "Apareció una horda.",
+    "level": "Alcanzaste el nivel {n} en la partida.",
+    "chest": "Cofre abierto.",
+    "floor": "Superaste el piso {n} de la Torre Infinita.",
+    "item": "Obtuviste {item}.",
+    "skill": "Aprendiste {skill}.",
+    "achievement": "Logro desbloqueado: {name}.",
+    "quest": "Misión completada."
+  },
+  "summary": {
+    "cheated": "Partida con trucos: no se guardará el progreso."
+  }
+}

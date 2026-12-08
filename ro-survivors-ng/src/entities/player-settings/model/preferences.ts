@@ -20,6 +20,7 @@ export interface PlayerPreferences extends AudioConfig {
   readonly fpsLimit: (typeof FRAME_RATES)[number];
   readonly weatherFx: boolean;
   readonly gamepad: boolean;
+  readonly cheatsEnabled: boolean;
   /** 擴充內容開關（遊戲設定預設開啟，舊存檔缺欄位時視為開啟；模擬器仍預設關閉）。 */
   readonly expandedContent: boolean;
 }
@@ -39,6 +40,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   fpsLimit: 60,
   weatherFx: true,
   gamepad: true,
+  cheatsEnabled: true,
   expandedContent: true,
 };
 
@@ -50,7 +52,7 @@ export function resolveFpsLimit(preferences: Pick<PlayerPreferences, 'fpsCap' | 
 const RESET_FIELDS = {
   sound: ['master', 'music', 'sfx', 'ambient', 'ui', 'muted', 'muteHidden'],
   graphics: ['fxOpacity', 'fxQuality', 'resolution', 'fpsCap', 'fpsLimit', 'weatherFx'],
-  game: ['damageNumbers', 'straightNumbers', 'screenShake', 'autoPause', 'uiScale', 'expandedContent'],
+  game: ['damageNumbers', 'straightNumbers', 'screenShake', 'autoPause', 'uiScale', 'expandedContent', 'cheatsEnabled'],
   controls: ['gamepad'],
   lang: [],
 } as const satisfies Record<string, readonly (keyof PlayerPreferences)[]>;
@@ -94,6 +96,7 @@ export function normalizePreferences(
     fpsLimit: select('fpsLimit', FRAME_RATES, 60),
     weatherFx: bool('weatherFx'),
     gamepad: bool('gamepad'),
+    cheatsEnabled: bool('cheatsEnabled'),
     expandedContent: bool('expandedContent'),
   };
 }

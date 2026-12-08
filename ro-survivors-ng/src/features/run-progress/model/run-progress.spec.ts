@@ -6,7 +6,7 @@ import { ACHIEVEMENT_STORAGE_KEY } from '@entities/achievement';
 import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, CharacterRepository, jobExperienceToNext, normalizeCharacter, type CharacterV1 } from '@entities/character';
 import { type RunSnapshotV1 } from '@entities/run-session';
 import { PET_STORAGE_KEY } from '@entities/pet';
-import { readProgressValue } from '@entities/save-game';
+import { readProgressEntries, readProgressValue } from '@entities/save-game';
 import { allocateTalent, getJobTalents, getRemainingTalentPoints } from '@entities/talent';
 import { RunProgress } from './run-progress';
 
@@ -54,6 +54,25 @@ describe('RunProgress', () => {
     expect(run.grantClearedTowerDyes(character.id, 60)).toEqual([]);
     expect(readProgressValue(storage, ACHIEVEMENT_STORAGE_KEY))
       .toEqual({ dyes: ['Bronze Sentry', 'Blood Savage', 'Black Guard'] });
+  });
+
+  it.each(['discard', 'settle'] as const)('作弊局可續玩，%s 後永久進度和備份完全不含本局成果', (mode) => {
+    const { run, storage } = setup();
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ zeny: 42, cards: { 4001: 1 } }));
+    storage.write(ACHIEVEMENT_STORAGE_KEY, JSON.stringify({ runs: 3, dyes: ['Shadow'] }));
+    const before = [...readProgressEntries(storage)];
+    run.suspend(character.id, { ...originalSnapshot, stage: 'endless', zeny: 5000,
+      cheat: { commands: ['zeny', 'item', 'spawn'], towerFloor: 30 } });
+    expect(run.read(character.id)?.cheat).toMatchObject({ commands: ['zeny', 'item', 'spawn'], towerFloor: 30 });
+    expect([...readProgressEntries(storage)]).toEqual(before);
+    if (mode === 'discard') run.discard(character.id);
+    else run.settle(character.id, {
+      gear: originalSnapshot.runLoot, cards: [4001], eggs: [], zeny: 5000,
+      win: true, level: 30, time: 120, kills: 50, baseExp: 500, jobExp: 300,
+      endless: { highestClearedFloor: 30, score: 3000, pointsEarned: 100 }, cheated: true,
+    });
+    expect(run.read(character.id)).toBeNull();
+    expect([...readProgressEntries(storage)]).toEqual(before);
   });
 
   it('讓已二轉的舊角色用本局經驗提升二轉職業等級', () => {

@@ -1,4 +1,7 @@
 {
+  "chat": [
+    "chat.json"
+  ],
   "global": [
     "global.json"
   ],

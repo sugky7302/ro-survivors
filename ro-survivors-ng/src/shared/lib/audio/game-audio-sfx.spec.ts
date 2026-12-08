@@ -71,6 +71,20 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
     vi.unstubAllGlobals();
   });
 
+  it('海葵攻擊預載不播放，起音重用預載資料並套用原作音量', async () => {
+    audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muted: false });
+    const url = 'assets/sounds/hydra_attack.wav';
+    audio.preloadSfx(url);
+    audio.preloadSfx(url);
+    expect(fetchAudio).toHaveBeenCalledTimes(1);
+    expect(createContext).not.toHaveBeenCalled();
+    expect(started).toBe(0);
+    await audio.playSfx(url, { volume: 0.3, limit: 3 });
+    expect(fetchAudio).toHaveBeenCalledTimes(1);
+    expect(started).toBe(1);
+    expect(gains.at(-1)?.gain.value).toBe(0.3);
+  });
+
   it('同音效第 4 次（上限 3）不播放，結束後可再播放', async () => {
     audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muted: false });
     const url = 'sounds/poring_die.wav';

@@ -1,3 +1,8 @@
+import { readProgressValue } from '@entities/save-game';
+import { ChatLog } from '@entities/chat-log';
+import type { CheatCommand } from '@features/cheat-commands';
+import { ChatLogComponent } from '@widgets/chat-log';
+import { battleChatSkill, recordBattleChat } from '../model/battle-chat-log';
 import { BattlePickerChoiceKind, BattlePickupKind } from '../model/battle-state';
 import {
   AfterViewInit,
@@ -29,8 +34,8 @@ import {
   type AssetManifest,
   type PaperdollEquipmentLook,
 } from '@shared/lib/assets';
-import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext, overflowCriticalMultiplier, overflowOutcomes, statBudget } from '@entities/character';
-import { activeAchievementPerks } from '@entities/achievement';
+import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext, normalizeCharacter, overflowCriticalMultiplier, overflowOutcomes, statBudget } from '@entities/character';
+import { ACHIEVEMENT_STORAGE_KEY, activeAchievementPerks, completedAchievements, normalizeAchievements, type AchievementProgress } from '@entities/achievement';
 import type { DifficultyPace } from '@entities/difficulty';
 import { getRarityByIndex } from '@entities/item';
 import { getMonster, MonsterTier } from '@entities/monster';
@@ -89,7 +94,7 @@ import { battleChestCost } from '../model/battle-constants';
 import { buildChestSlots } from '../model/chest-slots.rules';
 import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
 import { STORY_MAPS } from '../model/story/story-data';
-import { resolveStageScript } from '../model/wave-spawner';
+import { RANGED_ATTACK_SOUNDS, resolveStageScript } from '../model/wave-spawner';
 import { buildPickerSkillSlots, pickerProgressLevel } from '../model/picker-view.rules';
 import { minimapGridCoord, minimapFindArea, minimapAreaCoord, SUNKEN_STORY_AREAS } from '../model/minimap.rules';
 import { BattleScene, loadBattlePaperdollAppearance } from '../lib/battle-scene';
@@ -174,7 +179,7 @@ export function bindBattleSceneTranslator(
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
 @Component({
   selector: 'app-battle',
-  imports: [LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleStatWindowComponent],
+  imports: [ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleStatWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="battle-root">
@@ -211,6 +216,10 @@ export function bindBattleSceneTranslator(
           <battle-stat-window battleHudStats class="battle-stats-panel" [view]="stats" (close)="closeStatsWindow()" />
         }
       </battle-hud>
+      @if (sceneVisible() && !activeReplay()) {
+        <ro-chat-log class="in-battle" (command)="applyChatCommand($event)"
+          (composerFocus)="focusBattleChat()" />
+      }
       <div class="battle-announcements">
         <div id="announce" role="status" [class.show]="hordeAnnouncement()"
           [attr.aria-hidden]="hordeAnnouncement() ? null : 'true'">
@@ -494,6 +503,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly difficulty = inject(DifficultyRepository);
   private readonly runs = inject(RunProgress);
   private readonly characters = inject(CharacterRepository);
+  @ViewChild(ChatLogComponent) private chatPanel?: ChatLogComponent;
+  private readonly chat = inject(ChatLog);
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly translate = inject(TranslateService);
   private readonly audio = inject(MenuAudio);
@@ -539,6 +550,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private destroyed = false;
   private loadedOnce = false;
   private querySub: { unsubscribe(): void } | null = null;
+  private cheatStepCarry = 0;
   private lastCheckpoint = 0;
   private lastDpsAt = 0;
   private baseInitConfig: BattleInitConfig | null = null;
@@ -608,8 +620,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.backToTown();
       return;
     }
-    const requestedFloor = replay ? replay.startFloor : Number(query.get('floor')) || undefined;
     const snapshot = replay ? null : this.runs.read(character.id);
+    const requestedFloor = replay ? replay.startFloor : Number(query.get('floor')) || snapshot?.cheat?.towerFloor;
     const resume = !replay && query.get('resume') === '1' && snapshot?.stage === stageId;
     this.towerFloorMode = stageId === 'endless' && requestedFloor !== undefined && requestedFloor > 1;
     this.towerSaveUsedFlag = stageId === 'endless' && resume;
@@ -651,6 +663,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const manifest = await fetchAssetManifest();
       if (this.destroyed) return;
       this.manifest = manifest;
+      for (const sound of new Set(Object.values(RANGED_ATTACK_SOUNDS))) {
+        const url = resolveManifestSoundUrl(manifest, sound);
+        if (url) this.battleSfx.preloadSfx(url);
+      }
       const expandedContent = config.expandedContent;
       const script = resolveStageScript(stageId, expandedContent);
       const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : script.mapId;
@@ -789,6 +805,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.chestCostNoticeTimer = undefined;
     this.chestCostNotice.set(null);
     this.loop?.stop();
+    this.chat.flush(performance.now(), true);
     this.loop = null;
     this.input?.detach();
     this.input = null;
@@ -807,6 +824,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.settled = false;
     this.settlementAttempted = false;
     this.lastCheckpoint = 0;
+    this.cheatStepCarry = 0;
     this.lastDpsAt = 0;
     this.lastHudAt = 0;
     this.towerFloorMode = false;
@@ -869,10 +887,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   @HostListener('window:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
-    if (target?.tagName === 'INPUT' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (target?.tagName === 'INPUT' || target?.closest('[data-chat-panel]') || event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (this.showOptions() || this.dialogue() || this.reward() || this.hasActiveDropReveal()) return;
     const key = event.key.toLowerCase();
-    if (key === 'k') {
+    if (key === 'enter' && this.chatPanel && this.state?.phase === BattlePhase.Running && !this.statsOpen()) {
+      event.preventDefault();
+      this.chatPanel.focusComposer();
+    } else if (key === 'k') {
       event.preventDefault();
       this.toggleDps();
     } else if (key === 'b') {
@@ -883,6 +904,36 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       event.preventDefault();
       this.toggleStatsWindow();
     }
+  }
+
+  /** 交還鍵盤給聊天面板。先清除移動按鍵與滑鼠路徑。 */
+  protected focusBattleChat(): void {
+    this.input?.clearKeyboard();
+    this.clickPath = [];
+    this.mouseHold = false;
+  }
+
+  /** 將命令交給模擬器。第一次作弊就覆寫舊的正常續玩快照。 */
+  protected applyChatCommand(command: CheatCommand): void {
+    if (!this.simulator || !this.state || this.state.summary || this.activeReplay()) {
+      this.chat.system('chat.command.unavailable');
+      return;
+    }
+    if (!this.preferences.preferences().cheatsEnabled) { this.chat.system('chat.command.disabled'); return; }
+    const first = !this.state.cheat;
+    const input = command.kind === 'item' && this.manifest?.items[command.id]
+      ? { ...command, knownMaterial: true as const } : command;
+    const error = this.simulator.applyCheat(input);
+    if (error) { this.chat.system(error); return; }
+    this.state = this.simulator.getState();
+    if (first) this.checkpoint();
+    this.chat.system('chat.command.applied', { name: `/${command.kind}` });
+    if (command.kind === 'item') {
+      const name = this.manifest?.items[command.id]?.name;
+      this.chat.system('chat.system.itemCount', { n: command.count, item: this.translate.translate(name ?? String(command.id)) });
+    }
+    this.syncState();
+    this.throttleHud(this.state);
   }
 
   /** 原作戰鬥 `qT`：滑鼠左鍵點擊移動，按住時每 0.12s 重新取點，放開停止。 */
@@ -1000,8 +1051,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (intent.camera.rotateAxis !== 0) this.scene.rotateAxis(intent.camera.rotateAxis, STEP_MS / 1000);
     }
 
-    const steps = this.stageId === 'endless' ? this.towerSpeed()
+    let steps: number = this.stageId === 'endless' ? this.towerSpeed()
       : regularBattle ? this.state.difficulty.pace ?? 1 : 1;
+    const cheatSpeed = this.state.cheat?.speed;
+    if (cheatSpeed !== undefined) {
+      const total = cheatSpeed + this.cheatStepCarry;
+      steps = Math.floor(total + 1e-9);
+      this.cheatStepCarry = Math.max(0, total - steps);
+    }
     runBattleSteps(steps, () => {
       const before = this.state!;
       if (before.phase !== BattlePhase.Running) return false;
@@ -1254,11 +1311,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   private captureAllowed(): boolean {
-    if (this.activeReplay() || this.stageId === 'endless') return false;
+    if (this.activeReplay() || (this.stageId === 'endless' && !this.state?.cheat)) return false;
     const state = this.state;
     return !!state && !!this.characterId && canCaptureRun({
       characterId: this.characterId, stage: state.wave.stageId, state: state.phase,
-      dead: state.player.dead, settled: this.settled || !!state.summary, story: !!this.story,
+      dead: state.player.dead, settled: this.settled || !!state.summary, story: !!this.story, cheated: !!state.cheat,
     });
   }
 
@@ -1281,6 +1338,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!scene || !simulator || !state) return;
     const story = this.story;
     const battleEvents = simulator.drainEvents();
+    if (!this.activeReplay()) {
+      recordBattleChat(this.chat, battleEvents, this.translate, this.manifest ?? undefined);
+      this.chat.flush(performance.now());
+    }
     const cinematicEvents = story?.drainCinematicEvents();
     const events = cinematicEvents?.length ? [...battleEvents, ...cinematicEvents] : battleEvents;
     if (!state.player.dead && hasPlayerImpact(battleEvents)) {
@@ -1296,9 +1357,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       }
       if (event.type === 'monster_die') {
         story?.defeated(event.defId, event);
-        if (event.defId === 'dark_snake_lord') this.grantFestivalShadow();
       }
-      if (event.type === 'tower_floor_clear') this.grantClearedTowerDyes(event.floor);
       if (event.type === 'loot_message' && !this.activeReplay()) {
         this.showLootToast(this.translate.translate(event.key, event.args));
       }
@@ -1339,8 +1398,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     else if (!paused) {
       this.renderAlpha = replayRate < 1 ? Math.min(1, this.replayAcc + tick.alpha * replayRate) : tick.alpha;
     }
-    const speed = demo ? this.replaySpeed() : this.stageId === 'endless' ? this.towerSpeed()
-      : story ? 1 : state.difficulty.pace ?? 1;
+    const speed = demo ? this.replaySpeed() : state.cheat?.speed ?? (this.stageId === 'endless' ? this.towerSpeed()
+      : story ? 1 : state.difficulty.pace ?? 1);
     const visualDelta = paused || this.presentationPaused ? 0 : tick.renderDeltaMs;
     this.presentationPaused = paused;
     const visualState = this.interpolation.sample(this.previousBattleState, state, this.renderAlpha);
@@ -1860,7 +1919,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (this.stageId === 'endless' && !this.activeReplay()) {
       this.recordPicks.push({ tick: this.recordTick, choiceIndex: index });
     }
+    const before = this.state?.player.skills;
     this.state = this.simulator.choosePickerOption(index);
+    if (before && !this.activeReplay()) {
+      for (const skill of this.state.player.skills) {
+        if (!before.some(entry => entry.id === skill.id)) {
+          this.chat.system('chat.system.skill', { skill: battleChatSkill(this.translate, skill.id) });
+        }
+      }
+    }
     this.picker.set(this.state.pendingPicker);
   }
 
@@ -1905,31 +1972,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const id = this.overlay.showToast({ text, tone, durationMs: 2700 });
     this.lootToastIds.push(id);
     if (this.lootToastIds.length > 4) this.overlay.dismissToast(this.lootToastIds.shift()!);
-  }
-
-  /** 在正式元宵節戰鬥中即時保存首次取得的 Shadow 染色。 */
-  private grantFestivalShadow(): void {
-    if (!this.characterId || this.stageId !== 'louyang' || this.story || this.activeReplay()) return;
-    try {
-      if (this.runs.grantFestivalShadow(this.characterId)) {
-        this.overlay.showToast({ text: this.translate.translate('Tinte Shadow desbloqueado.'), durationMs: 2700 });
-      }
-    } catch {
-      // 儲存暫時失敗時，結算會依本局的頭目擊殺紀錄補登染色。
-    }
-  }
-
-  /** 通過樓層時保存塔染色。重播期間不發放獎勵。 */
-  private grantClearedTowerDyes(floor: number): void {
-    if (!this.characterId || this.stageId !== 'endless' || this.activeReplay()) return;
-    try {
-      const names = this.runs.grantClearedTowerDyes(this.characterId, floor);
-      for (const name of names) {
-        this.overlay.showToast({ text: this.translate.translate('Tinte desbloqueado: {name}', { name }), durationMs: 2700 });
-      }
-    } catch {
-      // 儲存暫時失敗時，結算依最高通過樓層補登染色。
-    }
   }
 
   private enqueueDropReveals(items: readonly DropRevealItemView[]): void {
@@ -2085,6 +2127,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
     return {
       victory: s.victory,
+      cheatCommands: s.cheat?.commands,
       elapsedMs: s.elapsedMs,
       levelReached: s.levelReached,
       kills: s.kills,
@@ -2146,12 +2189,26 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!summary || !this.characterId || this.activeReplay()) return false;
     if (this.settled) return true;
     try {
+      const savedAchievements = () => normalizeAchievements(
+        readProgressValue(this.storage, ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined,
+        this.characters.read().map(normalizeCharacter),
+      );
+      const achievementsBefore = summary.cheat ? [] : completedAchievements(savedAchievements());
       this.runs.settle(this.characterId, {
         ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined),
         settleId: this.runSettleId,
         storyChoice: this.rewardChoice,
+        cheated: !!summary.cheat,
       }, !this.story);
-      if (summary.endless && !this.replaySaved && this.character) {
+      if (!summary.cheat) {
+        for (const achievement of completedAchievements(savedAchievements())) {
+          if (!achievementsBefore.some(row => row.id === achievement.id)) {
+            this.chat.system('chat.system.achievement', { name: this.translate.translate(achievement.name) });
+          }
+        }
+        if (this.story?.finished) this.chat.system('chat.system.quest');
+      }
+      if (!summary.cheat && summary.endless && !this.replaySaved && this.character) {
         this.replaySaved = true;
         const equippedItemIds = Object.values(this.character.equipped)
           .map((uid) => this.baseInitConfig?.stash.inventory.find((g) => g.uid === uid)?.itemId)

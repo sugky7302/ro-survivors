@@ -175,3 +175,25 @@ describe('InputRouter 觸控', () => {
     router.detach();
   });
 });
+
+it('聊天面板中的按鍵不會觸發動作，聚焦時也能放開先前按住的鍵', () => {
+  const router = new InputRouter(window, { gamepadEnabled: false });
+  const panel = document.createElement('section');
+  const field = document.createElement('input');
+  panel.setAttribute('data-chat-panel', '');
+  panel.append(field);
+  document.body.append(panel);
+  router.attach();
+  try {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' }));
+    expect(router.readIntent().move.y).not.toBe(0);
+    router.clearKeyboard();
+    for (const code of ['KeyW', 'Escape', 'Enter']) {
+      field.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
+    }
+    expect(router.readIntent()).toMatchObject({ move: { x: 0, y: 0 }, pause: false, confirm: false });
+  } finally {
+    panel.remove();
+    router.detach();
+  }
+});

@@ -1,0 +1,53 @@
+:host {
+  position: absolute;
+  z-index: 6;
+  inset-inline-start: max(12px, env(safe-area-inset-left));
+  inset-block-end: var(--chat-bottom, 14px);
+  inline-size: min(358px, calc(100% - 24px));
+  color: #172e59;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.chat-panel, .chat-launch { pointer-events: auto; }
+.chat-panel {
+  overflow: hidden;
+  border: 1px solid #5476a7;
+  border-radius: 10px;
+  background: rgb(232 241 255 / 92%);
+  color: #173159;
+  box-shadow: 0 2px 7px #06163145;
+}
+header, .chat-controls, .chat-tabs, form { display: flex; }
+header { background: #d4e4fa; border-block-end: 1px solid #84a1ca; }
+.chat-tabs { flex: 1; overflow-x: auto; }
+button { color: inherit; cursor: pointer; font: inherit; }
+header button { flex: none; position: relative; border: 0; padding: 6px; min-block-size: 29px; background: transparent; }
+header button:hover { background: #edf5ff; }
+[aria-selected='true']::after { content: ''; position: absolute; inset: auto 4px 0; border-bottom: 3px solid #23518e; }
+.chat-controls { border-inline-start: 1px solid #abc0df; }
+.chat-controls button { min-inline-size: 28px; }
+.badge { display: inline-block; color: white; background: #2d558b; border-radius: 9px; padding-inline: 4px; font-size: 11px; }
+.chat-scroll { block-size: min(114px, 27dvh); overflow: auto; overscroll-behavior: contain; padding: 3px 8px; }
+[data-height='1'] .chat-scroll { block-size: min(178px, 37dvh); }
+[data-height='2'] .chat-scroll { block-size: min(255px, 48dvh); }
+.chat-line { padding-block: 2px; overflow-wrap: anywhere; }
+.chat-line[data-channel='battle'] { color: #303f62; }
+.channel-name { margin-inline-end: 6px; font-size: 11px; color: #375d89; }
+.chat-empty { margin: 6px 0; color: #455d7b; }
+.chat-filters { display: flex; flex-wrap: wrap; padding: 3px 7px; gap: 2px 8px; border-block-end: 1px solid #adc4e1; }
+.chat-filters label { white-space: nowrap; }
+form { border-block-start: 1px solid #aac1e3; padding: 4px; gap: 4px; }
+form input { flex: 1; min-inline-size: 0; padding-inline: 6px; border: 1px solid #6685ad; border-radius: 5px; }
+form button, .chat-launch { border: 1px solid #5476a7; border-radius: 6px; background: #e6efff; padding: 4px 8px; }
+.chat-launch { min-block-size: 34px; box-shadow: 0 2px 7px #06163145; }
+:focus-visible { outline: 2px solid #154b99; outline-offset: -2px; }
+@media (max-width: 1120px) {
+  :host(.in-battle) { inset-block-end: 91px; }
+}
+@media (max-width: 720px), (pointer: coarse) {
+  :host { z-index: 8; }
+  form input { font-size: 1rem; }
+  .chat-launch, form button { min-block-size: 44px; }
+}

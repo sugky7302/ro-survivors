@@ -5,6 +5,10 @@
  */
 
 import type { GearInstance } from '@entities/account-stash';
+import { getCardById } from '@entities/card';
+import { getEquipmentById } from '@entities/item';
+import { getSkill } from '@entities/skill';
+import type { CheatCommand } from '@features/cheat-commands';
 import type { PerkId } from '@entities/achievement';
 import { JOB_LEVEL_CAP, OVERFLOW_CRIT_BASE, grantExperience, jobExperienceToNext, type LevelProgress } from '@entities/character';
 import { normalizeDifficulty, type DifficultyConfig, type DifficultyPace } from '@entities/difficulty';
@@ -28,6 +32,7 @@ import {
   captureRunSnapshot,
   festivalBallsFromSnapshot,
   restoreRunSnapshot,
+  type RunCheatState,
   type RunItemSnapshot,
   type RunPlayerStatusSnapshot,
   type RunSnapshotV1,
@@ -517,10 +522,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
   /** 本局規則於開局或讀取存檔時決定。 */
   private overflowRules = true;
   private storyActor?: BattleMonsterState;
+  private cheat?: RunCheatState;
 
   /** 初始化一局獨立戰鬥，重設前一局的選取設定。 */
   init(config: BattleInitConfig): BattleState {
     this.config = config;
+    this.cheat = undefined;
     this.overflowRules = config.overflowRules !== false;
     this.expandedContent = Boolean(config.expandedContent);
     this.seed = config.seed ?? 0;
@@ -1170,6 +1177,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     return {
       phase: this.phase,
+      ...(this.cheat && { cheat: this.cheat }),
       ...(this.overflowRules && { overflowRules: true as const }),
       difficulty: this.difficulty,
       autoPick: this.autoSelectSkills,
@@ -1730,6 +1738,96 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return monster.id;
   }
 
+  /** 執行局內命令。確認目標存在後才將本局標記為作弊局。 */
+  applyCheat(command: CheatCommand): string | null {
+    if (this.summary || this.dead) return 'chat.command.unavailable';
+    const boss = this.endless?.spec.bosses.at(-1)?.id ?? this.waveState.script.bosses.at(-1)?.id;
+    if ((command.kind === 'spawn' && !getMonster(command.id)) ||
+      (command.kind === 'boss' && (!boss || !getMonster(boss))) ||
+      (command.kind === 'skill' && !getSkill(command.id)) ||
+      (command.kind === 'item' && !command.knownMaterial && !getEquipmentById(command.id)) ||
+      (command.kind === 'card' && !getCardById(command.amount))) return 'chat.command.unknownTarget';
+    const previous = this.cheat;
+    this.cheat = { ...previous, commands: [...new Set([...(previous?.commands ?? []), command.kind])] };
+    switch (command.kind) {
+      case 'lv':
+        this.level = command.amount;
+        this.expNext = expRequiredForLevel(this.level);
+        this.exp = 0;
+        this.recomputeStats(false);
+        this.events.push({ type: 'level_up', level: this.level });
+        break;
+      case 'exp': this.gainRunExp(command.amount); break;
+      case 'zeny': this.zeny = command.amount; break;
+      case 'hp': this.healPlayer(this.stats.maxHp); break;
+      case 'god': this.cheat = { ...this.cheat, god: !previous?.god }; break;
+      case 'kill':
+        for (const monster of [...this.monsters]) if (!monster.dead) this.killMonster(monster, true);
+        break;
+      case 'boss': this.spawnCheatMonster(boss!, 1, 'boss'); break;
+      case 'spawn': this.spawnCheatMonster(command.id, command.count, command.variant); break;
+      case 'skill': {
+        const slot = this.skills.find(skill => skill.id === command.id) ?? createRuntimeSkillSlot(command.id, false);
+        if (!this.skills.includes(slot)) {
+          this.skills.push(slot);
+          this.skillSlots.push(command.id);
+        }
+        slot.level = command.level;
+        break;
+      }
+      case 'item':
+        if (!getEquipmentById(command.id)) {
+          const materials = this.cheat.materials ?? {};
+          this.cheat = { ...this.cheat, materials: { ...materials, [command.id]: (materials[command.id] ?? 0) + command.count } };
+          break;
+        }
+        for (let index = 0; index < command.count; index++) {
+          this.lootGear.push({ uid: `cheat-${this.nextEntityId++}`, itemId: command.id, quality: 0, cards: [] });
+        }
+        break;
+      case 'card': this.lootCards.push(command.amount); break;
+      case 'stat':
+        this.cheat = { ...this.cheat, attributes: { ...previous?.attributes, [command.stat]: command.amount } };
+        this.recomputeStats(false);
+        break;
+      case 'time': this.elapsedMs = command.amount * 1000; break;
+      case 'speed': this.cheat = { ...this.cheat, speed: command.amount }; break;
+      case 'levelup':
+        this.level += 1;
+        this.exp = 0;
+        this.expNext = expRequiredForLevel(this.level);
+        this.pendingLevelUps += 1;
+        this.recomputeStats(false);
+        this.events.push({ type: 'level_up', level: this.level });
+        this.openLevelPicker('level');
+        break;
+      case 'chest': {
+        const choices = this.rollCurrentChestChoices();
+        if (choices.length) {
+          this.chestsOpened += 1;
+          this.events.push({ type: 'chest_open' });
+          this.openChestPicker(choices, 0);
+        } else this.gainRunExp(30);
+        break;
+      }
+      case 'crit': case 'double':
+        this.cheat = { ...this.cheat, [command.kind]: command.amount / 100 };
+        this.overflowRules = true;
+        this.recomputeStats(false);
+        break;
+    }
+    return null;
+  }
+
+  /** 在玩家附近的可行走位置生成指定怪物。 */
+  private spawnCheatMonster(id: string, count: number, variant?: 'elite' | 'boss'): void {
+    for (let index = 0; index < count; index++) {
+      const point = pickSpawnPoint(this.playerX, this.playerY, this.mapBounds, 135, 310, this.rng);
+      this.spawnTestMonster({ defId: id, ...point, elite: variant === 'elite',
+        ...(variant === 'boss' && { tier: MonsterTier.Mvp }) });
+    }
+  }
+
   /** 將目前進度、難度及自動選取設定封裝為可續玩的快照。 */
   toSnapshot(savedAt = Date.now()): RunSnapshotV1 {
     const runItemMap = new Map<string, RunItemSnapshot>();
@@ -1787,6 +1885,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
       {
         stage: this.waveState.script.stageId,
         ...(this.overflowRules && { overflowRules: 1 as const }),
+        ...(this.cheat && { cheat: {
+          ...this.cheat, ...(this.endless && {
+            towerFloor: this.endless.spec.floor, towerScore: this.endless.score,
+            towerHighest: this.endless.highestClearedFloor,
+          }),
+        } }),
         time: Number((this.elapsedMs / 1000).toFixed(3)),
         level: this.level,
         exp: Math.floor(this.exp),
@@ -1917,6 +2021,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.init({
       ...config,
       stageId: snap.stage,
+      towerStartFloor: snap.cheat?.towerFloor ?? config.towerStartFloor,
       overflowRules: snap.overflowRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
@@ -1925,6 +2030,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
           : Boolean(config.expandedContent),
     });
 
+    this.cheat = snap.cheat;
+    if (this.endless && snap.cheat) {
+      this.endless.score = snap.cheat.towerScore ?? 0;
+      this.endless.highestClearedFloor = snap.cheat.towerHighest ?? 0;
+    }
     this.elapsedMs = Math.max(0, snap.time * 1000);
     this.level = Math.max(1, snap.level ?? 1);
     this.exp = Math.max(0, snap.exp ?? 0);
@@ -2361,7 +2471,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const prevMaxHp = initial ? 0 : this.stats?.maxHp ?? 0;
     this.syncSkillDeity();
     const computed = computeBattleStats({
-      character: this.config.character,
+      character: this.cheat?.attributes ? {
+        ...this.config.character, stats: { ...this.config.character.stats, ...this.cheat.attributes },
+      } : this.config.character,
       stash: this.config.stash,
       pets: this.config.pets,
       achievementProgress: this.config.achievementProgress,
@@ -2377,7 +2489,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const baseStats = this.endless
       ? applyTowerUpgradesToStats(computed.stats, this.endless.towerUps)
       : computed.stats;
-    this.stats = baseStats;
+    this.stats = this.cheat ? {
+      ...baseStats, critChance: this.cheat.crit ?? baseStats.critChance,
+      doubleChance: this.cheat.double ?? baseStats.doubleChance,
+    } : baseStats;
     this.derived = computed.derived;
     this.loadout = computed.loadout;
     this.applySkillDeityModifiers();
@@ -3691,7 +3806,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const rate = result.lifestealHeal / baseDamage;
       const addedDamage = Math.min(result.amount, hpBeforeHit) - Math.min(baseDamage, hpBeforeHit);
       const heal = extraEcho ? Math.min(baseDamage, hpBeforeHit) * rate : result.lifestealHeal + addedDamage * rate;
+      const hp = this.hp;
       this.healPlayer(heal, false);
+      if (this.hp > hp) this.events.push({ type: 'life_drain', amount: this.hp - hp });
     }
 
     if (!suppressProcs && params.skillId === 'throw_stone' && !params.part && this.deityRankFor('throw_stone') > 0) {
@@ -3808,6 +3925,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       crit,
       ...(critTier !== undefined && { critTier }),
       isPlayerTarget: false,
+      targetDefId: monster.defId,
       skillId,
       element,
       status,
@@ -4321,7 +4439,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const nextList: typeof this.playerStatuses = [];
     for (const active of this.playerStatuses) {
       const tick = tickActiveStatus(active, dtSec, this.hp, this.stats.maxHp);
-      if (tick.damage > 0 && !this.pyramidLootProtected()) {
+      if (tick.damage > 0 && !this.cheat?.god && !this.pyramidLootProtected()) {
         const isReducedDot =
           dotReduction > 0 &&
           (active.id === 'poison' || active.id === 'bleed' || active.id === 'petrify');
@@ -4509,7 +4627,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     attackerDefIdOverride?: string,
     melee = false,
   ): void {
-    if (this.dead || this.invulnMs > 0 || this.pyramidLootProtected()) return;
+    if (this.cheat?.god || this.dead || this.invulnMs > 0 || this.pyramidLootProtected()) return;
 
     const buffs = this.getBuffSnapshot();
     const statusMods = this.getPlayerStatusModifiers();
@@ -4577,6 +4695,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       rng: this.rng,
     });
 
+    if (res.dodged || res.blocked || res.consumedKaupe || res.guarded) {
+      this.events.push({ type: 'player_avoid', blocked: !res.dodged, defId: attackerDefId });
+    }
     if (res.consumedKaupe) {
       if (this.spendBuff('kaupe')) {
         resolveKaupeCounter(this.buildTalentHookHost(buffs), attacker ? this.toHitHookTarget(attacker) : undefined);
@@ -4793,6 +4914,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     // 原作在一般模式先擲出內容。所有選項用盡時只給經驗，不收費或提高下次價格。
     const choices = banking ? [] : this.rollCurrentChestChoices();
     if (!banking && choices.length === 0) {
+      this.events.push({ type: 'chest_open' });
       this.gainRunExp(30);
       return true;
     }
@@ -4801,6 +4923,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const paid = free ? 0 : cost;
     this.zeny -= paid;
     this.chestsOpened += 1;
+    this.events.push({ type: 'chest_open' });
     if (banking) {
       this.bankedChestCosts.push(paid);
       this.events.push(
@@ -5363,6 +5486,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.summary = {
       victory,
       aborted,
+      ...(this.cheat && { cheat: this.cheat }),
       stageId: this.waveState.script.stageId,
       elapsedMs: Math.round(this.elapsedMs),
       levelReached: this.level,

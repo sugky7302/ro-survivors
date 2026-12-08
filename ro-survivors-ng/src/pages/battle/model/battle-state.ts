@@ -1,3 +1,5 @@
+import type { RunCheatState } from '@entities/run-session';
+import type { CheatCommand } from '@features/cheat-commands';
 /**
  * 戰鬥模擬核心公開契約（純 TypeScript，零 Angular / Three.js / DOM 依賴）。
  * 供渲染層（t27）、戰鬥 HUD（t26）與無畫面單元測試共同消費。
@@ -691,6 +693,7 @@ export interface BattleEndlessSummary {
 
 /** 本局勝負結算摘要（供 pause-summary 與角色存檔結算使用） */
 export interface BattleSummary {
+  readonly cheat?: RunCheatState;
   readonly victory: boolean;
   readonly aborted: boolean;
   readonly stageId: string;
@@ -732,11 +735,15 @@ export type BattleEvent =
       /** 同一次命中的暴擊階級。 */
       readonly critTier?: number;
       readonly isPlayerTarget: boolean;
+      readonly targetDefId?: string;
       readonly skillId: string;
       readonly element?: string;
       readonly status?: 'poison' | 'burn' | 'bleed';
       readonly part?: string;
     }
+  | { readonly type: 'player_avoid'; readonly blocked: boolean; readonly defId?: string }
+  | { readonly type: 'life_drain'; readonly amount: number }
+  | { readonly type: 'chest_open' }
   | { readonly type: 'heal'; readonly x: number; readonly y: number; readonly amount: number }
   | { readonly type: 'shake'; readonly durationMs: number; readonly magnitude: number }
   | { readonly type: 'boss_cast'; readonly monsterId: number; readonly nameKey: string }
@@ -886,6 +893,7 @@ export interface BattlePetState {
 
 /** 提供渲染、操作與結算所需的當前戰況唯讀狀態。 */
 export interface BattleState {
+  readonly cheat?: RunCheatState;
   /** 新開局啟用。舊快照和舊重播省略。 */
   readonly overflowRules?: true;
   readonly phase: BattlePhase;
@@ -1012,6 +1020,8 @@ export interface BattleInitConfig {
 
 /** 戰鬥模擬器公開介面（純 TypeScript 類別實作） */
 export interface BattleSimulator {
+  /** 執行驗證過的局內指令。失敗時回傳系統訊息 key。 */
+  applyCheat(command: CheatCommand): string | null;
   /** 初始化新的一場戰鬥 */
   init(config: BattleInitConfig): BattleState;
   /** 推進固定步長模擬（dtMs 單位為毫秒，內部會夾限單步上限避免數值爆走） */

@@ -54,6 +54,7 @@ export interface PauseSummaryView {
   readonly isJobMaxLevel: boolean;
   /** 已轉職（原作轉職後 job 條為空）。 */
   /** go-items：裝備、寶石、節慶球。 */
+  readonly cheatCommands?: readonly string[];
   readonly lootItems: readonly SummaryLootItemView[];
   /** go-cards：卡片。 */
   readonly lootCards: readonly SummaryLootItemView[];
@@ -118,14 +119,19 @@ export interface PauseSummaryView {
                   <div class="go-chip"><span>{{ 'Pisos superados' | translate }}</span><b>{{ tower.clearedFloors }}</b></div>
                   <div class="go-chip"><span>{{ 'Puntos de la torre' | translate }}</span><b>+{{ tower.pointsEarned }}</b></div>
                   <div class="go-chip"><span>{{ 'Puntos libres' | translate }}</span><b>{{ tower.freePoints }}</b></div>
-                  @if (tower.floorsNext !== null) {
+                  @if (tower.floorsNext !== null && !s.cheatCommands?.length) {
                     <button roButton type="button" (click)="continueFloor.emit(tower.startFloor + tower.clearedFloors)">{{ 'Seguir en el piso {n}' | translate: { n: tower.startFloor + tower.clearedFloors } }}</button>
                   }
                 }
               </div>
             </section>
 
-            @if (s.hasExp) {
+            @if (s.cheatCommands?.length) {
+              <p class="go-box" role="status">{{ 'chat.summary.cheated' | translate }}<br />
+                @for (name of s.cheatCommands; track name) { <code>/{{ name }} </code> }
+              </p>
+            }
+            @if (s.hasExp && !s.cheatCommands?.length) {
               <section class="go-box">
                 <div class="go-box-title"><span>{{ 'Experiencia' | translate }}</span></div>
                 <div class="go-exp">

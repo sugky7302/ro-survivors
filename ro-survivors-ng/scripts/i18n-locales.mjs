@@ -10,7 +10,7 @@ export const localeFolders = { es: 'es-es', en: 'en-us', 'zh-TW': 'zh-tw', 'pt-B
 export const domains = [
   'global', 'app', 'title', 'settings', 'plaza', 'npc', 'character', 'attribute', 'equipment',
   'card', 'skill', 'talent', 'job', 'pet', 'monster', 'battle', 'hud', 'stage', 'map', 'wiki',
-  'achievement', 'festival', 'tower',
+  'achievement', 'festival', 'tower', 'chat',
 ];
 const splitThreshold = 200_000;
 const root = fileURLToPath(new URL('..', import.meta.url));

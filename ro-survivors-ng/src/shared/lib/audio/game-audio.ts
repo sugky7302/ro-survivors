@@ -18,6 +18,7 @@ export class GameAudio {
   private readonly nextSfxAt = new Map<string, number>();
   private bgm: HTMLAudioElement | null = null;
   private currentBgm: BgmId | null = null;
+  private readonly preloadedSfx = new Map<string, Promise<ArrayBuffer | null>>();
   private readonly bufferCache = new Map<string, AudioBuffer>();
 
   constructor(config: AudioConfig = DEFAULT_AUDIO_CONFIG) {
@@ -97,6 +98,16 @@ export class GameAudio {
       this.bgm.removeAttribute('src');
       this.bgm.load();
     }
+  }
+
+  /** 提前取得音效資料。首次播放時再使用已解鎖的 AudioContext 解碼。 */
+  preloadSfx(url: string): void {
+    if (this.disposed || this.bufferCache.has(url) || this.preloadedSfx.has(url)) return;
+    const preload = this.fetchSfx(url).catch(() => null);
+    this.preloadedSfx.set(url, preload);
+    void preload.then(data => {
+      if (!data && this.preloadedSfx.get(url) === preload) this.preloadedSfx.delete(url);
+    });
   }
 
   /** 播放一個 SFX（依 URL 載入並解碼）。
@@ -203,6 +214,7 @@ export class GameAudio {
     this.ctx = null;
     this.gains.clear();
     this.bufferCache.clear();
+    this.preloadedSfx.clear();
     this.nextSfxAt.clear();
   }
 
@@ -222,15 +234,27 @@ export class GameAudio {
     }
   }
 
+  /** 取得音效資料。請求失敗時由下一次音效事件重試。 */
+  private async fetchSfx(url: string): Promise<ArrayBuffer | null> {
+    const response = await fetch(url);
+    return response.ok ? response.arrayBuffer() : null;
+  }
+
+  /** 取用預載資料或即時下載。解碼後由下一次播放重用。 */
   private async loadBuffer(url: string): Promise<AudioBuffer | null> {
     const cached = this.bufferCache.get(url);
     if (cached) return cached;
-    if (!this.ctx) return null;
-    const response = await fetch(url);
-    if (!response.ok) return null;
-    const arrayBuffer = await response.arrayBuffer();
-    const buffer = await this.ctx.decodeAudioData(arrayBuffer);
-    this.bufferCache.set(url, buffer);
+    const ctx = this.ctx;
+    if (!ctx) return null;
+    if (!this.preloadedSfx.has(url)) this.preloadSfx(url);
+    const data = await this.preloadedSfx.get(url);
+    if (!data || this.disposed) return null;
+    const ready = this.bufferCache.get(url);
+    if (ready) return ready;
+    // WebAudio 解碼會移轉 ArrayBuffer。各播放者保留自己的讀本。
+    const buffer = await ctx.decodeAudioData(data.slice(0));
+    if (!this.disposed) this.bufferCache.set(url, buffer);
+    this.preloadedSfx.delete(url);
     return buffer;
   }
 }

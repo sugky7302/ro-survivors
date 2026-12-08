@@ -1,0 +1,103 @@
+{
+  "title": "Registro de bate-papo",
+  "channels": "Canais",
+  "filter": "Filtrar mensagens de combate",
+  "height": "Alterar altura",
+  "collapse": "Recolher",
+  "input": "Digite uma mensagem ou /help",
+  "send": "Enviar",
+  "empty": "Ainda não há mensagens",
+  "channel": {
+    "all": "Tudo",
+    "system": "Sistema",
+    "battle": "Combate",
+    "general": "Geral"
+  },
+  "category": {
+    "dealt": "Dano causado",
+    "received": "Dano recebido",
+    "avoid": "Esquiva e bloqueio",
+    "kill": "Abates",
+    "heal": "Cura",
+    "drain": "Roubo de vida"
+  },
+  "command": {
+    "suggestions": "Comandos correspondentes: {list}",
+    "helpIntro": "Comandos de teste. Se você usar um truque, o progresso permanente da partida não será salvo.",
+    "disabled": "Os truques estão desativados.",
+    "unknown": "Comando desconhecido /{name}. Digite /help.",
+    "usage": "Uso: {usage}",
+    "applied": "{name} foi executado. O progresso permanente não será salvo.",
+    "unavailable": "Este comando não está disponível agora.",
+    "battleOnly": "Entre em combate para usar truques.",
+    "unknownTarget": "O alvo não foi encontrado. Confira o ID."
+  },
+  "help": {
+    "help": "{usage} — Lista os comandos.",
+    "lv": "{usage} — Define o nível da partida.",
+    "exp": "{usage} — Adiciona experiência à partida.",
+    "zeny": "{usage} — Define o zeny da partida.",
+    "hp": "{usage} — Restaura todo o HP.",
+    "god": "{usage} — Alterna a invulnerabilidade.",
+    "kill": "{usage} — Remove os monstros do campo.",
+    "spawn": "{usage} — Invoca monstros com quantidade e categoria opcionais.",
+    "boss": "{usage} — Invoca o chefe da fase.",
+    "skill": "{usage} — Concede uma habilidade e define seu nível.",
+    "item": "{usage} — Concede equipamento ou materiais para esta partida.",
+    "card": "{usage} — Concede uma carta para esta partida.",
+    "stat": "{usage} — Define um atributo da partida.",
+    "time": "{usage} — Avança para um tempo da fase.",
+    "speed": "{usage} — Define a velocidade da partida.",
+    "levelup": "{usage} — Abre a seleção de subida de nível.",
+    "chest": "{usage} — Gera um baú.",
+    "crit": "{usage} — Define a chance de crítico.",
+    "double": "{usage} — Define a chance de conjuração múltipla."
+  },
+  "combat": {
+    "environment": "Ambiente",
+    "received": "{target} causou {amount} de dano em você ({count} acertos)",
+    "dealt": "{skill} causou {amount} de dano de {element} em {target} ({count} acertos)",
+    "critical": "{skill} causou {amount} de dano de {element} em {target} (crítico de nível {crit}, {count} acertos)",
+    "blocked": "Bloqueou {target} ({count} vezes)",
+    "dodged": "Esquivou de {target} ({count} vezes)",
+    "heal": "Recuperou {amount} HP",
+    "drain": "Roubou {amount} HP",
+    "kill": "Derrotou {target} ({count})"
+  },
+  "element": {
+    "neutral": "neutro",
+    "fire": "fogo",
+    "water": "água",
+    "ice": "gelo",
+    "wind": "vento",
+    "earth": "terra",
+    "holy": "sagrado",
+    "shadow": "trevas",
+    "dark": "trevas",
+    "poison": "veneno",
+    "ghost": "fantasma",
+    "undead": "morto-vivo",
+    "normal": "neutro",
+    "electric": "raio",
+    "lightning": "raio"
+  },
+  "system": {
+    "itemCount": "Obteve {item} ×{n}.",
+    "version": "Versão atual {version}",
+    "backupOk": "Backup automático concluído.",
+    "backupFailed": "Falha no backup automático.",
+    "bossSpawn": "O chefe {target} apareceu.",
+    "bossDefeated": "Chefe derrotado: {target}.",
+    "horde": "Uma horda apareceu.",
+    "level": "Você chegou ao nível {n} da partida.",
+    "chest": "Baú aberto.",
+    "floor": "Você concluiu o andar {n} da Torre Sem Fim.",
+    "item": "Obteve {item}.",
+    "skill": "Aprendeu {skill}.",
+    "achievement": "Conquista desbloqueada: {name}.",
+    "quest": "Missão concluída."
+  },
+  "summary": {
+    "cheated": "Partida com truques: o progresso não será salvo."
+  }
+}

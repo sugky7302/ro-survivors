@@ -1,0 +1,162 @@
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, Injector, output, signal, viewChild } from '@angular/core';
+import { CHAT_CHANNELS, ChatChannel, ChatLog, COMBAT_CATEGORIES } from '@entities/chat-log';
+import { PlayerPreferencesRepository } from '@entities/player-settings';
+import { CHEAT_USAGE, parseCheatCommand, type CheatCommand } from '@features/cheat-commands';
+import { AutoBackupService, AutoBackupStatus } from '@features/auto-backup';
+import { APP_BUILD_INFO, formatSplashVersion } from '@shared/ui';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+
+/** 共用的本機聊天面板。頁面負責將已驗證的命令交給目前戰鬥。 */
+@Component({
+  selector: 'ro-chat-log',
+  imports: [TranslatePipe],
+  templateUrl: './chat-log.component.html',
+  styleUrl: './chat-log.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { 'data-chat-panel': '' },
+})
+export class ChatLogComponent {
+  protected readonly log = inject(ChatLog);
+  private readonly preferences = inject(PlayerPreferencesRepository);
+  private readonly injector = inject(Injector);
+  private readonly input = viewChild<ElementRef<HTMLInputElement>>('composer');
+  private readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
+  protected readonly media = globalThis.matchMedia?.('(max-width: 720px), (pointer: coarse)');
+  protected readonly mobile = signal(Boolean(this.media?.matches));
+  protected readonly categories = COMBAT_CATEGORIES;
+  protected readonly tabs = CHAT_CHANNELS;
+  protected readonly filterOpen = signal(false);
+  protected readonly text = signal('');
+  private readonly history: string[] = [];
+  private historyIndex = 0;
+  private draft = '';
+  private followsNewest = true;
+  readonly command = output<CheatCommand>();
+  readonly composerFocus = output<void>();
+
+  /** 記住裝置的初始收合方式。 */
+  constructor() {
+    const translate = inject(TranslateService);
+    void translate.preloadDomains(['chat']);
+    const version = formatSplashVersion(inject(APP_BUILD_INFO));
+    this.log.systemOnce(version, 'chat.system.version', { version });
+    const backup = inject(AutoBackupService);
+    effect(() => {
+      const view = backup.view();
+      if (view.lastBackupAt) this.log.systemOnce(`backup/${view.lastBackupAt}`, 'chat.system.backupOk');
+      if (view.status === AutoBackupStatus.Failed) this.log.systemOnce(`backup/error/${view.lastError}/${view.lastBackupAt}`, 'chat.system.backupFailed');
+    });
+    this.log.setMobile(this.mobile());
+    const listener = (event: MediaQueryListEvent) => {
+      this.mobile.set(event.matches);
+      this.log.setMobile(event.matches);
+    };
+    this.media?.addEventListener('change', listener);
+    effect(() => {
+      this.log.linesForTab();
+      if (this.followsNewest) afterNextRender(() => this.scrollToEnd(), { injector: this.injector });
+    });
+    inject(DestroyRef).onDestroy(() => this.media?.removeEventListener('change', listener));
+  }
+
+  /** 回傳目前裝置上實際套用的收合狀態。 */
+  protected collapsed(): boolean { return this.log.preferences().collapsed ?? this.mobile(); }
+
+  /** 由頁面的 Enter 快捷鍵展開並聚焦。 */
+  focusComposer(): void {
+    if (!this.collapsed()) { this.input()?.nativeElement.focus(); return; }
+    this.log.collapse(false);
+    afterNextRender(() => this.input()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  /** 切換分頁並移到最新一筆。 */
+  protected select(tab: ChatChannel): void {
+    this.log.select(tab);
+    this.followsNewest = true;
+    afterNextRender(() => this.scrollToEnd(), { injector: this.injector });
+  }
+
+  /** 支援無 focusgroup 的瀏覽器，讓方向鍵與首末鍵移動選取。 */
+  protected tabKey(event: KeyboardEvent, tab: ChatChannel): void {
+    const index = this.tabs.indexOf(tab);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? this.tabs.length - 1
+      : event.key === 'ArrowLeft' ? (index + this.tabs.length - 1) % this.tabs.length
+      : event.key === 'ArrowRight' ? (index + 1) % this.tabs.length : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.select(this.tabs[next]!);
+    const list = (event.target as HTMLElement).closest('[role=tablist]');
+    (list?.querySelectorAll<HTMLButtonElement>('button')[next])?.focus();
+  }
+
+  /** 輸入法組字時保留原生 Enter 行為。Esc 先讓輸入框失焦。 */
+  protected composerKey(event: KeyboardEvent): void {
+    event.stopPropagation();
+    if (event.isComposing) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.input()?.nativeElement.blur();
+    } else if (event.key === 'Tab' && !event.shiftKey && /^\/[a-z]*$/i.test(this.text())) {
+      const matches = Object.keys(CHEAT_USAGE).filter(key => `/${key}`.startsWith(this.text().toLowerCase()));
+      if (matches.length === 1 && this.text() !== `/${matches[0]}`) {
+        event.preventDefault();
+        this.text.set(`/${matches[0]} `);
+      } else if (matches.length > 1) {
+        event.preventDefault();
+        this.log.system('chat.command.suggestions', { list: matches.map(name => `/${name}`).join(', ') });
+        this.select(ChatChannel.System);
+      }
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      if (!this.history.length) return;
+      event.preventDefault();
+      if (this.historyIndex === this.history.length) this.draft = this.text();
+      const offset = event.key === 'ArrowUp' ? -1 : 1;
+      this.historyIndex = Math.max(0, Math.min(this.history.length, this.historyIndex + offset));
+      this.text.set(this.history[this.historyIndex] ?? this.draft);
+    }
+  }
+
+  /** 純文字以一般訊息顯示。命令解析結果與說明進入系統頻道。 */
+  protected submit(event: SubmitEvent): void {
+    event.preventDefault();
+    const value = this.text().trim();
+    if (!value) return;
+    this.text.set('');
+    const composer = this.input()?.nativeElement;
+    if (composer) composer.value = '';
+    this.draft = '';
+    if (!value.startsWith('/')) {
+      this.log.general(value);
+      if (this.log.selected() !== ChatChannel.All) this.select(ChatChannel.General);
+      return;
+    }
+    if (this.history.at(-1) !== value) this.history.push(value);
+    if (this.history.length > 50) this.history.shift();
+    this.historyIndex = this.history.length;
+    this.select(ChatChannel.System);
+    const result = parseCheatCommand(value, this.preferences.preferences().cheatsEnabled);
+    switch (result.kind) {
+      case 'command': this.command.emit(result.command); break;
+      case 'help':
+        this.log.system('chat.command.helpIntro');
+        for (const name of Object.keys(CHEAT_USAGE)) this.log.system(`chat.help.${name}`, { usage: CHEAT_USAGE[name as keyof typeof CHEAT_USAGE] });
+        break;
+      case 'disabled': this.log.system('chat.command.disabled'); break;
+      case 'unknown': this.log.system('chat.command.unknown', { name: result.name }); break;
+      case 'usage': this.log.system('chat.command.usage', { usage: result.usage }); break;
+    }
+  }
+
+  /** 使用者往上捲動時保留閱讀位置。 */
+  protected onScroll(): void {
+    const element = this.scroll()?.nativeElement;
+    if (element) this.followsNewest = element.scrollHeight - element.scrollTop - element.clientHeight < 56;
+  }
+
+  /** 將目前分頁捲至最新一筆。 */
+  private scrollToEnd(): void {
+    const element = this.scroll()?.nativeElement;
+    if (element) element.scrollTop = element.scrollHeight;
+  }
+}

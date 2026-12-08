@@ -938,8 +938,8 @@ export interface MonsterUpdateHost {
 export const MONSTER_ATTACK_ANIMATION_MS = 450;
 export const MONSTER_HURT_ANIMATION_MS = 220;
 
-// 原作精靈 attack 動作的第一個音效。
-const RANGED_ATTACK_SOUNDS: Readonly<Record<string, string>> = {
+// 原作精靈 attack 動作的第一個音效。擴充的三種射手沒有可播放的音檔。
+export const RANGED_ATTACK_SOUNDS: Readonly<Record<string, string>> = {
   mandragora: 'mandragora_attack',
   hydra: 'hydra_attack',
   penomena: 'hydra_attack',

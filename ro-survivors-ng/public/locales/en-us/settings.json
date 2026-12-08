@@ -74,6 +74,8 @@
     "controls": "Controls"
   },
   "game": {
+    "cheatsEnabled": "Enable cheat commands",
+    "cheatsEnabledHint": "Type /help in chat. Cheat runs never save permanent progress.",
     "damageNumbers": "Damage numbers",
     "damageNumbersHint": "Damage dealt and taken, shown over characters",
     "straightNumbers": "Straight damage numbers",

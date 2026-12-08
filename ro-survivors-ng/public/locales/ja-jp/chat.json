@@ -1,0 +1,103 @@
+{
+  "title": "チャットログ",
+  "channels": "チャンネル",
+  "filter": "戦闘メッセージを絞り込む",
+  "height": "高さを変更",
+  "collapse": "折りたたむ",
+  "input": "メッセージまたは /help を入力",
+  "send": "送信",
+  "empty": "メッセージはありません",
+  "channel": {
+    "all": "すべて",
+    "system": "システム",
+    "battle": "戦闘",
+    "general": "一般"
+  },
+  "category": {
+    "dealt": "与ダメージ",
+    "received": "被ダメージ",
+    "avoid": "回避と防御",
+    "kill": "撃破",
+    "heal": "回復",
+    "drain": "吸収"
+  },
+  "command": {
+    "suggestions": "候補のコマンド：{list}",
+    "helpIntro": "テスト用コマンドです。チートを使うと今回の永続進行は保存されません。",
+    "disabled": "チートコマンドは無効です。",
+    "unknown": "不明なコマンド /{name}。/help を入力してください。",
+    "usage": "使い方：{usage}",
+    "applied": "{name} を実行しました。永続進行は保存されません。",
+    "unavailable": "現在このコマンドは使えません。",
+    "battleOnly": "チートコマンドは戦闘中に使えます。",
+    "unknownTarget": "対象が見つかりません。ID を確認してください。"
+  },
+  "help": {
+    "help": "{usage} — コマンドを表示します。",
+    "lv": "{usage} — 今回のレベルを設定します。",
+    "exp": "{usage} — 今回の経験値を追加します。",
+    "zeny": "{usage} — 今回のゼニーを設定します。",
+    "hp": "{usage} — HP を全回復します。",
+    "god": "{usage} — 無敵を切り替えます。",
+    "kill": "{usage} — 場のモンスターを倒します。",
+    "spawn": "{usage} — モンスターを召喚します。数と種類を指定できます。",
+    "boss": "{usage} — ステージボスを召喚します。",
+    "skill": "{usage} — スキルを取得してレベルを設定します。",
+    "item": "{usage} — 今回の装備や素材を取得します。",
+    "card": "{usage} — 今回のカードを取得します。",
+    "stat": "{usage} — 今回の能力値を設定します。",
+    "time": "{usage} — ステージ時間を変更します。",
+    "speed": "{usage} — 今回の速度を設定します。",
+    "levelup": "{usage} — レベルアップ選択画面を開きます。",
+    "chest": "{usage} — 宝箱を出現させます。",
+    "crit": "{usage} — クリティカル率を設定します。",
+    "double": "{usage} — 多重詠唱率を設定します。"
+  },
+  "combat": {
+    "environment": "環境",
+    "received": "{target} から {amount} ダメージ（{count} 回）",
+    "dealt": "{skill} で {target} に {element}属性 {amount} ダメージ（{count} 回）",
+    "critical": "{skill} で {target} に {element}属性 {amount} ダメージ（第 {crit} 段階のクリティカル、{count} 回）",
+    "blocked": "{target} の攻撃を防御（{count} 回）",
+    "dodged": "{target} の攻撃を回避（{count} 回）",
+    "heal": "HP を {amount} 回復",
+    "drain": "HP を {amount} 吸収",
+    "kill": "{target} を撃破（{count} 体）"
+  },
+  "element": {
+    "neutral": "無",
+    "fire": "火",
+    "water": "水",
+    "ice": "氷",
+    "wind": "風",
+    "earth": "地",
+    "holy": "聖",
+    "shadow": "闇",
+    "dark": "闇",
+    "poison": "毒",
+    "ghost": "念",
+    "undead": "不死",
+    "normal": "無",
+    "electric": "雷",
+    "lightning": "雷"
+  },
+  "system": {
+    "itemCount": "{item} を {n} 個取得しました。",
+    "version": "現在のバージョン {version}",
+    "backupOk": "自動バックアップが完了しました。",
+    "backupFailed": "自動バックアップに失敗しました。",
+    "bossSpawn": "ボス出現：{target}。",
+    "bossDefeated": "ボス撃破：{target}。",
+    "horde": "モンスターの群れが出現しました。",
+    "level": "今回のレベルが {n} になりました。",
+    "chest": "宝箱を開けました。",
+    "floor": "エンドレスタワーの第 {n} 階を突破しました。",
+    "item": "{item} を取得しました。",
+    "skill": "{skill} を習得しました。",
+    "achievement": "実績達成：{name}。",
+    "quest": "クエスト完了。"
+  },
+  "summary": {
+    "cheated": "チートを使ったため、今回の進行は保存されません。"
+  }
+}

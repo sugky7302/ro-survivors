@@ -1,0 +1,103 @@
+{
+  "title": "Chat log",
+  "channels": "Channels",
+  "filter": "Filter combat messages",
+  "height": "Change height",
+  "collapse": "Collapse",
+  "input": "Type a message or /help",
+  "send": "Send",
+  "empty": "No messages yet",
+  "channel": {
+    "all": "All",
+    "system": "System",
+    "battle": "Battle",
+    "general": "General"
+  },
+  "category": {
+    "dealt": "Damage dealt",
+    "received": "Damage taken",
+    "avoid": "Dodges and blocks",
+    "kill": "Kills",
+    "heal": "Healing",
+    "drain": "Life steal"
+  },
+  "command": {
+    "suggestions": "Matching commands: {list}",
+    "helpIntro": "Test commands. Using a cheat command prevents this run from saving permanent progress.",
+    "disabled": "Cheat commands are disabled.",
+    "unknown": "Unknown command /{name}. Type /help.",
+    "usage": "Usage: {usage}",
+    "applied": "Ran {name}. Permanent progress will not be saved.",
+    "unavailable": "This command is unavailable right now.",
+    "battleOnly": "Enter battle to use cheat commands.",
+    "unknownTarget": "Target not found. Check the ID."
+  },
+  "help": {
+    "help": "{usage} — List commands.",
+    "lv": "{usage} — Set run level.",
+    "exp": "{usage} — Add run experience.",
+    "zeny": "{usage} — Set run zeny.",
+    "hp": "{usage} — Restore full HP.",
+    "god": "{usage} — Toggle invulnerability.",
+    "kill": "{usage} — Clear monsters from the field.",
+    "spawn": "{usage} — Spawn monsters with an optional count and elite or boss rank.",
+    "boss": "{usage} — Spawn this stage’s boss.",
+    "skill": "{usage} — Grant a skill and set its level.",
+    "item": "{usage} — Grant equipment or materials for this run.",
+    "card": "{usage} — Grant a card for this run.",
+    "stat": "{usage} — Set a run attribute.",
+    "time": "{usage} — Jump to a stage time.",
+    "speed": "{usage} — Set game speed for this run.",
+    "levelup": "{usage} — Open the level-up picker.",
+    "chest": "{usage} — Spawn a chest.",
+    "crit": "{usage} — Set critical chance.",
+    "double": "{usage} — Set multicast chance."
+  },
+  "combat": {
+    "environment": "Environment",
+    "received": "{target} dealt {amount} damage to you ({count} hits)",
+    "dealt": "{skill} dealt {amount} {element} damage to {target} ({count} hits)",
+    "critical": "{skill} dealt {amount} {element} damage to {target} (tier {crit} critical, {count} hits)",
+    "blocked": "Blocked {target} ({count} times)",
+    "dodged": "Dodged {target} ({count} times)",
+    "heal": "Recovered {amount} HP",
+    "drain": "Stole {amount} HP",
+    "kill": "Defeated {target} ({count})"
+  },
+  "element": {
+    "neutral": "neutral",
+    "fire": "fire",
+    "water": "water",
+    "ice": "ice",
+    "wind": "wind",
+    "earth": "earth",
+    "holy": "holy",
+    "shadow": "dark",
+    "dark": "dark",
+    "poison": "poison",
+    "ghost": "ghost",
+    "undead": "undead",
+    "normal": "neutral",
+    "electric": "lightning",
+    "lightning": "lightning"
+  },
+  "system": {
+    "itemCount": "Obtained {item} ×{n}.",
+    "version": "Current build {version}",
+    "backupOk": "Automatic backup completed.",
+    "backupFailed": "Automatic backup failed.",
+    "bossSpawn": "Boss appeared: {target}.",
+    "bossDefeated": "Boss defeated: {target}.",
+    "horde": "A horde appeared.",
+    "level": "Reached run level {n}.",
+    "chest": "Chest opened.",
+    "floor": "Cleared Endless Tower floor {n}.",
+    "item": "Obtained {item}.",
+    "skill": "Learned {skill}.",
+    "achievement": "Achievement unlocked: {name}.",
+    "quest": "Quest completed."
+  },
+  "summary": {
+    "cheated": "Cheat run: progress from this run will not be saved."
+  }
+}

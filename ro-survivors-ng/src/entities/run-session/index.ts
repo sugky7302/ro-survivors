@@ -1,3 +1,4 @@
+export type { RunCheatState } from './model/run-snapshot';
 export {
   RUN_SNAPSHOT_PREFIX, canCaptureRun, captureRunSnapshot, decodeRunSnapshot, discardedRunResult, encodeRunSnapshot,
   festivalBallForDefeat, festivalBallsFromSnapshot, isRunSnapshotV1, isRunStage, restoreRunSnapshot, runSnapshotKey,

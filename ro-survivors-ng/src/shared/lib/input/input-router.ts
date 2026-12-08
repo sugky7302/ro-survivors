@@ -44,12 +44,19 @@ export class InputRouter {
     this.gamepadEnabled = enabled;
   }
 
+  /** 放開遊戲按鍵。聊天獲得鍵盤焦點時丟棄尚未處理的按鍵。 */
+  clearKeyboard(): void {
+    this.pressed.clear();
+    this.pauseQueued = this.muteQueued = this.confirmQueued = false;
+  }
+
   attach(): void {
     if (this.attached) return;
     this.attached = true;
 
     const win = this.target instanceof Window ? this.target : window;
     const keydown = (event: KeyboardEvent): void => {
+      if (event.defaultPrevented || event.isComposing || (event.target instanceof Element && event.target.closest('[data-chat-panel]'))) return;
       const action = keyAction(event.code);
       if (action === 'pause') this.pauseQueued = true;
       else if (action === 'mute') this.muteQueued = true;

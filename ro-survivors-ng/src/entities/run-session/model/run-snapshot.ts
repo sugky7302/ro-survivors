@@ -33,11 +33,26 @@ export interface RunPlayerStatusSnapshot {
   readonly stacks: number;
 }
 
+/** 只存在作弊局的狀態。備份白名單不收錄這類快照。 */
+export interface RunCheatState {
+  readonly commands: readonly string[];
+  readonly attributes?: Readonly<Partial<Record<'str' | 'agi' | 'vit' | 'int' | 'dex' | 'luk', number>>>;
+  readonly god?: boolean;
+  readonly materials?: Readonly<Record<string, number>>;
+  readonly crit?: number;
+  readonly double?: number;
+  readonly speed?: number;
+  readonly towerFloor?: number;
+  readonly towerScore?: number;
+  readonly towerHighest?: number;
+}
+
 /** 本局續玩資料。金字塔的版本化欄位可省略，讓既有快照繼續可讀。 */
 export interface RunSnapshotV1 {
   readonly v: 1;
   /** 既有存檔沒有欄位，續玩沿用舊戰鬥規則。 */
   readonly overflowRules?: 1;
+  readonly cheat?: RunCheatState;
   readonly savedAt?: number;
   readonly stage: string;
   readonly time: number;
@@ -107,8 +122,20 @@ function isRecord(value: unknown): value is JsonRecord {
 
 export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean = isRunStage): value is RunSnapshotV1 {
   if (!isRecord(value) || value['v'] !== 1 || typeof value['stage'] !== 'string' ||
-    !isStage(value['stage']) || typeof value['time'] !== 'number' ||
+    (!isStage(value['stage']) && !(value['stage'] === 'endless' && isRecord(value['cheat']))) || typeof value['time'] !== 'number' ||
     !Number.isFinite(value['time']) || value['time'] < 0) return false;
+  const cheat = value['cheat'];
+  if (cheat !== undefined && (!isRecord(cheat) || !Array.isArray(cheat['commands']) ||
+    !cheat['commands'].length || !cheat['commands'].every(name => typeof name === 'string' && /^[a-z]+$/.test(name)) ||
+    Object.entries(cheat).some(([key, field]) => {
+      if (key === 'commands') return false;
+      if (key === 'god') return typeof field !== 'boolean';
+      if (key === 'materials') return !isRecord(field) || Object.entries(field).some(([id, n]) =>
+        !/^\d+$/.test(id) || typeof n !== 'number' || !Number.isSafeInteger(n) || n <= 0);
+      if (key === 'attributes') return !isRecord(field) || Object.entries(field).some(([id, n]) =>
+        !['str', 'agi', 'vit', 'int', 'dex', 'luk'].includes(id) || typeof n !== 'number' || !Number.isFinite(n));
+      return typeof field !== 'number' || !Number.isFinite(field) || field < 0;
+    }))) return false;
   const player = value['player'];
   const weapons = value['weapons'];
   const items = value['runItems'];
@@ -165,10 +192,14 @@ export interface RunCaptureConditions {
   readonly story?: boolean;
   readonly coop?: boolean;
   readonly endless?: boolean;
+  readonly cheated?: boolean;
 }
 
 export function canCaptureRun(conditions: RunCaptureConditions): boolean {
   const stage = RUN_SNAPSHOT_STAGES.find(({ id }) => id === conditions.stage);
+  if (conditions.cheated && (stage || conditions.stage === 'endless')) {
+    return characterIdPattern.test(conditions.characterId) && !conditions.dead && !conditions.settled;
+  }
   return !!stage && !('story' in stage) && characterIdPattern.test(conditions.characterId) &&
     conditions.characterId !== 'dev' && conditions.state !== 'over' &&
     !conditions.dead && !conditions.settled && !conditions.story && !conditions.coop && !conditions.endless;

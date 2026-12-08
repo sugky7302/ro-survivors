@@ -4,6 +4,7 @@
  */
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { createSaveV1, progressRevision, readProgressEntries, serializeSaveV1 } from '@entities/save-game';
+import { decodeRunSnapshot, RUN_SNAPSHOT_PREFIX } from '@entities/run-session';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { AutoBackupController } from './auto-backup-controller';
 import { AutoBackupStatus, type AutoBackupState } from './backup.types';
@@ -58,7 +59,14 @@ export class AutoBackupService {
       storage: { keys: () => this.localStorage.keys(), read: (key) => this.localStorage.read(key) },
       handleStore: this.handleStore,
       picker: browserDirectoryPicker(),
-      serializeSave: (now) => serializeSaveV1(createSaveV1(readProgressEntries(this.localStorage), now)),
+      serializeSave: (now) => {
+        const entries = new Map(readProgressEntries(this.localStorage));
+        for (const [key, raw] of entries) {
+          // 本機作弊續玩鍵本來就不在白名單內。匯入過舊格式時也排除帶作弊標記的快照。
+          if (key.startsWith(RUN_SNAPSHOT_PREFIX) && decodeRunSnapshot(raw)?.cheat) entries.delete(key);
+        }
+        return serializeSaveV1(createSaveV1(entries, now));
+      },
       onChange: (next) => this.state.set(next),
     });
     this.controller = controller;

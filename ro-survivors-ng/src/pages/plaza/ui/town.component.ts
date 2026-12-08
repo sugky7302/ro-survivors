@@ -1,3 +1,5 @@
+import { ChatLog } from '@entities/chat-log';
+import { ChatLogComponent } from '@widgets/chat-log';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -95,7 +97,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
 @Component({
   selector: 'app-town',
   imports: [
-    PlazaHudComponent,
+    ChatLogComponent, PlazaHudComponent,
     ArmoryDialogComponent,
     BlacksmithDialogComponent,
     JewelerDialogComponent,
@@ -125,6 +127,10 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
         (switchCharacter)="goCharacters()"
         (options)="openOptions()"
       />
+      @if (sceneVisible()) {
+        <ro-chat-log [style.--chat-bottom]="'18px'" (command)="chat.system('chat.command.battleOnly')"
+          (composerFocus)="focusTownChat()" />
+      }
       @if (error()) {
         <button type="button" class="town-error" (click)="retryLoad()">{{ error()! | translate }}</button>
       }
@@ -261,6 +267,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly runs = inject(RunProgress);
   private readonly audio = inject(MenuAudio);
+  @ViewChild(ChatLogComponent) private chatPanel?: ChatLogComponent;
+  protected readonly chat = inject(ChatLog);
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly fpsLimit = computed(() => resolveFpsLimit(this.preferences.preferences()));
   private readonly characterId = this.route.snapshot.queryParamMap.get('characterId') ?? this.characters.activeId();
@@ -472,8 +480,22 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.pendingLaunch = undefined;
   }
 
+  /** 將目前的鍵盤與點擊移動交還聊天。 */
+  protected focusTownChat(): void {
+    this.input?.clearKeyboard();
+    this.clickPath = null;
+    this.clickTalkToId = null;
+  }
+
+  /** 先處理聊天 Enter，再依廣場視窗狀態處理快捷鍵。 */
   @HostListener('window:keydown', ['$event'])
   protected onWindowKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.isComposing || (event.target instanceof Element && event.target.closest('[data-chat-panel]'))) return;
+    if (!this.isDialogOpen() && this.chatPanel && event.key === 'Enter' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      this.chatPanel.focusComposer();
+      return;
+    }
     if (event.key === 'Escape' && this.activeWindow() === 'options') {
       event.preventDefault();
       this.closeWindow();
@@ -592,7 +614,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected enterTower(floor: number): void {
     if (!this.characterId || !this.towerEligible() || this.towerMaxFloor() <= 0) return;
     const clamped = Math.max(1, Math.min(this.towerMaxFloor(), Math.trunc(floor)));
-    this.enterBattle('endless', { floor: clamped });
+    this.offerRunOrEnter('endless', { floor: clamped });
   }
 
   protected watchTowerReplay(replayId: string): void {
@@ -626,6 +648,12 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected launch(stageId: string, story = false, incense = false): void {
     if (!this.characterId) return;
     const extra = { ...(story && { story: 1 }), ...(incense && { incense: 1 }) };
+    this.offerRunOrEnter(stageId, extra);
+  }
+
+  /** 提供尚未結束的正常或作弊局續玩，再接受新場次。 */
+  private offerRunOrEnter(stageId: string, extra: Record<string, number>): void {
+    if (!this.characterId) return;
     const snapshot = this.runs.read(this.characterId);
     if (snapshot) {
       this.pendingLaunch = { stageId, extra };
@@ -657,7 +685,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
         return;
       }
       this.openWindow('stages');
-      if (snapshot) this.notice.set({ title: 'plaza.town.runDiscarded', exp: snapshot.charExp.base ?? 0, job: snapshot.charExp.job ?? 0 });
+      if (snapshot?.cheat) this.chat.system('chat.summary.cheated');
+      else if (snapshot) this.notice.set({ title: 'plaza.town.runDiscarded', exp: snapshot.charExp.base ?? 0, job: snapshot.charExp.job ?? 0 });
     } catch {
       this.notice.set({ title: 'global.saveChangesFailed' });
     }
