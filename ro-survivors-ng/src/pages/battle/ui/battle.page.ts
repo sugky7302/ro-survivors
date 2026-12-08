@@ -304,7 +304,8 @@ export function bindBattleSceneTranslator(
       .battle-hud { --hud-dps-width: 228px; position: absolute; inset: 0; color: #fff; pointer-events: none; display: block; }
       #announce {
         position: absolute;
-        top: 30%;
+        /* 使用者要求：放在計時器與人物的正中間（1280×800 約 y=150，原作為 30%） */
+        top: 19%;
         inset-inline: 0;
         padding: 0 12px;
         text-align: center;
@@ -324,7 +325,7 @@ export function bindBattleSceneTranslator(
       }
       #announce.show { opacity: 1; transform: none; }
       @media (max-width: 720px), (max-height: 500px) {
-        #announce { top: 28%; font-size: var(--fs-xl); }
+        #announce { top: 18%; font-size: var(--fs-xl); }
       }
       .dps-meter { min-inline-size: 0; inline-size: var(--hud-dps-width); pointer-events: auto; }
       @media (721px <= width < 1100px) {
