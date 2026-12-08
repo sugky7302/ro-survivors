@@ -45,7 +45,8 @@
   "confirm": "確定",
   "character": "角色",
   "statDelta": {
-    "current": "目前 {value}"
+    "current": "目前 {value}",
+    "after": "（→ {value}）"
   },
   "runItemEffect": {
     "regen": {
@@ -77,8 +78,8 @@
       "text": "{value} 金幣獲得量"
     },
     "discovery": {
-      "label": "發現率",
-      "text": "{value} 發現率"
+      "label": "尋寶率",
+      "text": "{value} 尋寶率"
     },
     "moveSpeed": {
       "label": "移動速度",

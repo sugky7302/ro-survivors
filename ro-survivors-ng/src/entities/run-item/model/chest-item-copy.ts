@@ -76,7 +76,10 @@ export function chestCardCopy(
       effectRows.push({
         label: translate(`global.runItemEffect.${effect.kind}.label`),
         amount: formatRunItemEffectValue(effect, next - (current ?? 0), locale),
-        ...(current === undefined ? {} : { current: formatRunItemEffectValue(effect, current, locale) }),
+        ...(current === undefined ? {} : {
+          current: formatRunItemEffectValue(effect, current, locale),
+          after: formatRunItemEffectValue(effect, next, locale),
+        }),
       });
     }
   }

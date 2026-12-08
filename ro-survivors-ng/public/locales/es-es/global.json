@@ -45,7 +45,8 @@
   "confirm": "Vale",
   "character": "Personaje",
   "statDelta": {
-    "current": "Actual {value}"
+    "current": "Actual {value}",
+    "after": "(→ {value})"
   },
   "runItemEffect": {
     "regen": {

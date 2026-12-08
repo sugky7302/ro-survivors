@@ -15,8 +15,8 @@ it('多效果強化分別格式化目標數和傷害，目前為零仍保留數�
   ]);
   expect(pickerSkillEffects(choice, undefined, (key) => key, 'zh-TW')).toEqual({
     effectRows: [
-      { label: 'skill.tooltip.targets', amount: '+2', current: '+0' },
-      { label: 'global.runItemEffect.damage.label', amount: '+25%', current: '+18%' },
+      { label: 'skill.tooltip.targets', amount: '+2', current: '+0', after: '+2' },
+      { label: 'global.runItemEffect.damage.label', amount: '+25%', current: '+18%', after: '+43%' },
     ],
     lines: [],
   });
@@ -25,7 +25,7 @@ it('多效果強化分別格式化目標數和傷害，目前為零仍保留數�
 it('舊快照若缺少數值行，從升級欄位恢復，複合片段分列', () => {
   const persisted = { ...upgradeChoice(undefined), aspect: 'count', amount: 1 } as const;
   expect(pickerSkillEffects(persisted, undefined, (key) => key, 'en').effectRows).toEqual([
-    { label: 'skill.tooltip.targets', amount: '+1', current: '+0' },
+    { label: 'skill.tooltip.targets', amount: '+1', current: '+0', after: '+1' },
   ]);
   const composite = upgradeChoice([{
     part: { aspect: 'targets', amount: 0, parts: [
@@ -37,8 +37,8 @@ it('舊快照若缺少數值行，從升級欄位恢復，複合片段分列', (
   }]);
   expect(pickerSkillEffects(composite, undefined, (key) => key, 'en')).toEqual({
     effectRows: [
-      { label: 'skill.tooltip.targets', amount: '+1', current: '+2' },
-      { label: 'global.runItemEffect.damage.label', amount: '+18%', current: '+0%' },
+      { label: 'skill.tooltip.targets', amount: '+1', current: '+2', after: '+3' },
+      { label: 'global.runItemEffect.damage.label', amount: '+18%', current: '+0%', after: '+18%' },
     ],
     lines: ['Efecto más fuerte'],
   });

@@ -96,6 +96,7 @@ export function pickerSkillEffects(
       label: translate(labelKey),
       amount: formatSignedStatValue(after - before, locale, unit),
       current: formatSignedStatValue(before, locale, unit),
+      after: formatSignedStatValue(after, locale, unit),
     });
   }
   return { effectRows, lines };
