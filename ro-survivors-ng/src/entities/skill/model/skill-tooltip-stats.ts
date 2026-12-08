@@ -58,6 +58,7 @@ const WORLD_UNITS_PER_METER = 60;
 interface SkillTooltipModifiers {
   readonly rank?: number;
   readonly count?: number;
+  readonly countCapped?: boolean;
   readonly targets?: number;
   readonly area?: number;
   readonly areaCapped?: boolean;
@@ -94,7 +95,7 @@ export function skillTooltipStatsRows(spec: ActiveSkillSpec, mods: SkillTooltipM
   if (hasPrimaryCount) {
     const base = skillPrimaryCount(spec);
     const total = skillPrimaryCount(spec, (mods.count ?? 0) + (spec.type === SkillType.Single ? mods.targets ?? 0 : 0));
-    rows.push({ labelKey: COUNT_LABELS[unit], value: total, bonus: total - base });
+    rows.push({ labelKey: COUNT_LABELS[unit], value: total, bonus: total - base, ...(mods.countCapped && { capped: true }) });
   }
   if (spec.type === SkillType.Multi && (spec.burst !== undefined || spec.isBolt)) {
     const base = skillBurstCount(spec, 1);

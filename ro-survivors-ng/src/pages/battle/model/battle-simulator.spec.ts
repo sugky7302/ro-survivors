@@ -4,6 +4,7 @@ import type { GearInstance } from '@entities/account-stash';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats, jobExperienceToNext } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { ForgeQuality, rollForgePilot } from '@entities/item';
 import { decodeRunSnapshot, encodeRunSnapshot, isRunSnapshotV1 } from '@entities/run-session';
 
 import { createBattleSimulator } from './battle-simulator';
@@ -477,5 +478,28 @@ describe('快照還原保留傷害彙整', () => {
     sim2.fromSnapshot(snap, createTestConfig({ rng: createSeededRng(42) }));
     const after = sim2.getState().damageLog;
     expect(after.map((e) => e.totalDamage)).toEqual(before.map((e) => e.totalDamage));
+  });
+});
+
+describe('新制裝備續玩', () => {
+  it('新快照鎖定入場裝備，舊快照維持既有規則', () => {
+    const base = createTestConfig();
+    const shield = rollForgePilot({
+      itemId: 2104, uid: 'new-shield', quality: ForgeQuality.Epic, cards: [], jewels: ['r.bash.2'],
+    }, () => 0)!;
+    const config = {
+      ...base, character: { ...base.character, equipped: { ...base.character.equipped, shield: shield.uid } },
+      stash: { ...base.stash, inventory: [...base.stash.inventory, shield] },
+    };
+    const sim = createBattleSimulator();
+    sim.init(config);
+    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot()))!;
+    expect(saved.forgeLoadout?.gear).toContainEqual(shield);
+    sim.fromSnapshot(saved, base);
+    expect(sim.toSnapshot().forgeLoadout).toEqual(saved.forgeLoadout);
+
+    const { forgeLoadout: _loadout, ...legacy } = saved;
+    sim.fromSnapshot(legacy, config);
+    expect(sim.toSnapshot().forgeLoadout).toBeUndefined();
   });
 });

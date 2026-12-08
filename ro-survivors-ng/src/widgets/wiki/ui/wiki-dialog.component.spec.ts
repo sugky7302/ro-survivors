@@ -266,7 +266,8 @@ it('技能章顯示類型強化表、投射物貫穿提示框與可切換的全�
   expect(wiki.page.querySelectorAll('#wk-skill-types tbody tr')).toHaveLength(SKILL_TYPE_WIKI_META.length);
   expect(wiki.text('.wk-tip.info')).toContain('75%');
   const cards = [...wiki.page.querySelectorAll('#wk-skill-list .wk-skill')];
-  expect(cards.map((card) => card.querySelectorAll('.wk-tag').length)).toEqual([4, 5, 5, 5, 3, 5, 2, 2]);
+  expect(cards.map((card) => card.querySelectorAll('.wk-tag').length)).toEqual([4, 5, 5, 5, 3, 5, 3, 2]);
+  expect(wiki.text('[data-sk="endure"] .wk-tag')).toBe('治療');
   expect(wiki.text('[data-sk="bash"] .wk-tag')).toBe('近戰');
   expect(cards.every((card) => card.querySelector('.wk-skill-head small')?.textContent?.trim())).toBe(true);
   expect(wiki.page.querySelector('[data-sk="bash"] .wk-skill-tgt')).toBeTruthy();

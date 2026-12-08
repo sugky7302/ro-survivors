@@ -1,8 +1,9 @@
 import {
   FORGE_AFFIX_BANDS, FORGE_FIXED_STATS, FORGE_MAX_REFINE, FORGE_MILESTONES, FORGE_PILOT,
-  FORGE_PITY_POINTS, FORGE_QUALITIES, FORGE_RANDOM_STATS, FORGE_SHIELD_SKILLS, FORGE_STEPS,
-  ForgeQuality, type ForgeStep,
+  FORGE_PITY_POINTS, FORGE_QUALITIES, FORGE_RANDOM_STATS, FORGE_SHIELD_EFFECTS, FORGE_STEPS,
+  ForgeQuality, type ForgeQualityRule, type ForgeStep,
 } from './forge.data';
+import { ForgeSkillEffectKind } from './forge-skill-effect';
 import { EQUIPMENT_CATALOG } from './data/equipment.data';
 import { GearSlotKind, SecondaryAffixStat, type GearAffix, type GearInstance, type RefineKind } from './types';
 
@@ -58,9 +59,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isForgeRoll(value: unknown): value is ForgeRoll {
   const fraction = (n: unknown) => typeof n === 'number' && n >= 0 && n < 1;
   if (!isRecord(value) || !fraction(value['tierRoll']) || !fraction(value['valueRoll'])) return false;
-  return value['stat'] === 'skill'
-    ? (FORGE_SHIELD_SKILLS as readonly unknown[]).includes(value['skill'])
-    : (FORGE_RANDOM_STATS as readonly unknown[]).includes(value['stat']) && value['skill'] === undefined;
+  return isBaseForgeRoll(value) || FORGE_SHIELD_EFFECTS.some((effect) =>
+    effect.stat === value['stat'] && ('skill' in effect ? effect.skill : undefined) === value['skill']);
+}
+
+/** 基本候選沒有技能或元素目標。 */
+function isBaseForgeRoll(roll: { readonly stat?: unknown; readonly skill?: unknown }): boolean {
+  return (FORGE_RANDOM_STATS as readonly unknown[]).includes(roll.stat) && roll.skill === undefined;
+}
+
+/** 檢查此品質是否允許指定的效果。 */
+function allowsForgeRoll(roll: ForgeRoll, rule: ForgeQualityRule): boolean {
+  return isBaseForgeRoll(roll) || FORGE_SHIELD_EFFECTS.some((effect) =>
+    effect.stat === roll.stat && ('skill' in effect ? effect.skill : undefined) === roll.skill && rule.kinds.includes(effect.kind));
 }
 
 /** 取得已達成門檻後的品質，滿品質時不再升階。 */
@@ -80,8 +91,9 @@ export function readForgeState(gear: Pick<GearInstance, 'itemId' | 'forge' | 're
   const state = data as unknown as ForgeState;
   const rule = FORGE_QUALITIES[forgeQualityAt(state.startQuality, level)];
   const picked = state.rolls.map(rollKey);
-  const specials = state.rolls.filter(({ stat }) => stat === 'skill').length;
-  if (new Set(picked).size !== picked.length || specials > rule.specialLimit) return undefined;
+  const specials = state.rolls.filter((roll) => !isBaseForgeRoll(roll)).length;
+  if (new Set(picked).size !== picked.length || specials > rule.specialLimit ||
+      !state.rolls.every((roll) => allowsForgeRoll(roll, rule))) return undefined;
   const locks = state.locks ?? [];
   if (!Array.isArray(locks) || locks.length > 2 || new Set(locks).size !== locks.length ||
       !locks.every((index) => Number.isInteger(index) && index >= 0 && index < state.rolls.length) ||
@@ -93,7 +105,7 @@ export function readForgeState(gear: Pick<GearInstance, 'itemId' | 'forge' | 're
     if (pending || !isRecord(reroll) || !Number.isInteger(reroll.index) || reroll.index < 0 ||
         reroll.index >= state.rolls.length || locks.includes(reroll.index) || used >= FORGE_REROLL_LIMIT ||
         !rule.specialLimit ||
-        !validChoices(reroll.choices, state.rolls.filter((_, index) => index !== reroll.index), rule.specialLimit)) return undefined;
+        !validChoices(reroll.choices, state.rolls.filter((_, index) => index !== reroll.index), rule)) return undefined;
   }
   if (pending === undefined) return state.rolls.length === rule.random ? state : undefined;
   const grew = rule.random > FORGE_QUALITIES[forgeQualityAt(state.startQuality, level - 1)].random;
@@ -101,21 +113,21 @@ export function readForgeState(gear: Pick<GearInstance, 'itemId' | 'forge' | 're
   const withinSlots = pending.conversion === true
     ? !!state.legacy && state.rolls.length < rule.random
     : grew && state.rolls.length === rule.random - 1;
-  return withinSlots && validChoices(pending.choices, state.rolls, rule.specialLimit) ? state : undefined;
+  return withinSlots && validChoices(pending.choices, state.rolls, rule) ? state : undefined;
 }
 
 /** 確認候選未占用同件裝備既有的效果與特殊詞條額度。 */
-function validChoices(choices: unknown, rolls: readonly ForgeRoll[], specialLimit: number): choices is ForgeChoices {
+function validChoices(choices: unknown, rolls: readonly ForgeRoll[], rule: ForgeQualityRule): choices is ForgeChoices {
   if (!Array.isArray(choices) || choices.length !== 3 || !choices.every(isForgeRoll)) return false;
   const used = new Set(rolls.map(rollKey));
-  const allowedSpecial = rolls.filter((roll) => roll.stat === 'skill').length < specialLimit;
+  const allowedSpecial = rolls.filter((roll) => !isBaseForgeRoll(roll)).length < rule.specialLimit;
   return new Set(choices.map(rollKey)).size === 3 &&
-    choices.every((roll) => !used.has(rollKey(roll)) && (roll.stat !== 'skill' || allowedSpecial));
+    choices.every((roll) => !used.has(rollKey(roll)) && allowsForgeRoll(roll, rule) && (isBaseForgeRoll(roll) || allowedSpecial));
 }
 
 /** 取得已存詞條的效果鍵，同種指定技能不能重複占槽。 */
-export function rollKey(roll: ForgeRoll): string {
-  return roll.skill ?? roll.stat;
+export function rollKey(roll: Pick<ForgeRoll, 'stat' | 'skill'>): string {
+  return roll.skill ? (roll.stat === 'skill' ? roll.skill : `${roll.stat}:${roll.skill}`) : roll.stat;
 }
 
 /** 把保存的詞條依當前品質轉成既有裝備計算可讀的形狀。 */
@@ -124,21 +136,25 @@ export function forgeAffixAt(quality: ForgeQuality, roll: ForgeRoll, fixed = fal
   const tier = !fixed && roll.tierRoll >= 0.75 ? maxTier : minTier;
   const band = roll.stat === SecondaryAffixStat.Hp ? FORGE_AFFIX_BANDS.hp
     : roll.stat === SecondaryAffixStat.Armor ? FORGE_AFFIX_BANDS.armorTenths
+    : roll.stat === ForgeSkillEffectKind.Healing ? FORGE_AFFIX_BANDS.healing
+    : roll.stat === ForgeSkillEffectKind.Element || roll.stat === ForgeSkillEffectKind.Summon ? FORGE_AFFIX_BANDS.elementDamage
     : roll.stat === 'skill' ? FORGE_AFFIX_BANDS.skillPercent : FORGE_AFFIX_BANDS.primary;
   const [low, high] = band[tier - 1]!;
   const amount = fixed ? Math.round((low + high) / 2) : low + Math.floor(roll.valueRoll * (high - low + 1));
-  const scale = roll.stat === 'skill' ? 100 : roll.stat === SecondaryAffixStat.Armor ? 10 : 1;
+  const scale = roll.stat === SecondaryAffixStat.Armor ? 10
+    : band === FORGE_AFFIX_BANDS.hp || band === FORGE_AFFIX_BANDS.primary ? 1 : 100;
   return { stat: roll.stat, value: amount / scale, ...(roll.skill ? { skill: roll.skill } : {}) };
 }
 
 /** 產生尚未擁有的詞條候選。每項的分位會保存以支援升階。 */
 function rollChoices(quality: ForgeQuality, rolls: readonly ForgeRoll[], count: number, rng: () => number): ForgeRoll[] {
   const pool: { stat: GearAffix['stat']; skill?: string }[] = FORGE_RANDOM_STATS.map((stat) => ({ stat }));
-  if (rolls.filter(({ stat }) => stat === 'skill').length < FORGE_QUALITIES[quality].specialLimit) {
-    pool.push(...FORGE_SHIELD_SKILLS.map((skill) => ({ stat: 'skill' as const, skill })));
+  const rule = FORGE_QUALITIES[quality];
+  if (rolls.filter((roll) => !isBaseForgeRoll(roll)).length < rule.specialLimit) {
+    pool.push(...FORGE_SHIELD_EFFECTS.filter(({ kind }) => rule.kinds.includes(kind)).map(({ kind: _kind, ...effect }) => effect));
   }
   const used = new Set(rolls.map(rollKey));
-  const available = pool.filter(({ stat, skill }) => !used.has(skill ?? stat));
+  const available = pool.filter((effect) => !used.has(rollKey(effect)));
   return Array.from({ length: count }, () => {
     const effect = available.splice(Math.floor(rng() * available.length), 1)[0]!;
     return { ...effect, tierRoll: rng(), valueRoll: rng() };

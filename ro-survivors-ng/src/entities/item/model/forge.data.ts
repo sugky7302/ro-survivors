@@ -1,3 +1,4 @@
+import { ForgeSkillEffectKind } from './forge-skill-effect';
 import { PrimaryAffixStat, SecondaryAffixStat, type RefineOreId } from './types';
 
 /** 新制品質沿用色票與存檔的數值位置。 */
@@ -96,10 +97,23 @@ export const FORGE_RANDOM_STATS = [
 /** 首批指定技能只包含可用盾牌施放的傷害技能。 */
 export const FORGE_SHIELD_SKILLS = ['shield_bash', 'shield_charge', 'holy_cross', 'grand_cross', 'shield_boomerang'] as const;
 
+/** 裝備已登錄的元素目標。 */
+export const FORGE_SKILL_ELEMENTS = ['fire', 'water', 'wind', 'earth', 'holy'] as const;
+
+/** 測試盾牌可抽到的條件詞條，依品質分流。 */
+export const FORGE_SHIELD_EFFECTS = [
+  ...FORGE_SHIELD_SKILLS.map((skill) => ({ stat: 'skill' as const, skill, kind: ForgeAffixKind.Skill })),
+  ...FORGE_SKILL_ELEMENTS.map((skill) => ({ stat: ForgeSkillEffectKind.Element, skill, kind: ForgeAffixKind.Element })),
+  { stat: ForgeSkillEffectKind.Summon, kind: ForgeAffixKind.Summon },
+  { stat: ForgeSkillEffectKind.Healing, kind: ForgeAffixKind.Healing },
+] as const;
+
 /** 方案 C 的屬性、護甲、HP 和指定技能數值區間。 */
 export const FORGE_AFFIX_BANDS = {
   primary: [[1, 2], [3, 4], [5, 6], [7, 8]],
   hp: [[6, 10], [11, 18], [19, 28], [29, 40]],
   armorTenths: [[4, 8], [9, 14], [15, 20], [21, 28]],
   skillPercent: [[5, 7], [8, 10], [11, 13], [14, 16]],
+  elementDamage: [[6, 7], [8, 10], [11, 13], [14, 16]],
+  healing: [[3, 4], [5, 6], [7, 8], [9, 10]],
 } as const;

@@ -487,7 +487,7 @@ export class CharacterPanelComponent {
 
   onStripCardsFromGear(uid: string): void {
     const gear = this.stash().inventory.find((g) => g.uid === uid);
-    if (!gear) return;
+    if (!gear || gear.forge !== undefined) return;
     const stripped = stripAllCards(gear.cards, this.stash().cards);
     if (stripped.removedCount === 0) return;
     const nextStash: AccountStash = {
@@ -525,7 +525,7 @@ export class CharacterPanelComponent {
 
   onSocketCard(gearUid: string, slotIndex: number, cardId: number): void {
     const gear = this.stash().inventory.find((g) => g.uid === gearUid);
-    if (!gear) return;
+    if (!gear || gear.forge !== undefined) return;
     const def = getEquipmentById(gear.itemId);
     if (!def) return;
     const res = socketCard(gear.cards, this.stash().cards, slotIndex, cardId, def.slot);
@@ -542,7 +542,7 @@ export class CharacterPanelComponent {
 
   onUnsocketCard(gearUid: string, slotIndex: number): void {
     const gear = this.stash().inventory.find((g) => g.uid === gearUid);
-    if (!gear) return;
+    if (!gear || gear.forge !== undefined) return;
     const res = unsocketCard(gear.cards, this.stash().cards, slotIndex);
     if (!res.changed) return;
     const nextStash: AccountStash = {

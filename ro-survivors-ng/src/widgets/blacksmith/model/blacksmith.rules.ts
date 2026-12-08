@@ -6,6 +6,8 @@ import type { AccountStash, EquipmentReference, GearInstance } from '@entities/a
 import type { Character } from '@entities/character';
 import {
   MAX_REFINE_LEVEL,
+  ForgeSocketKind,
+  quoteForgeSocket,
   beginForgeReroll,
   finishForgeReroll,
   forgeRerollCost,
@@ -321,4 +323,37 @@ export function payForgeLock(stash: AccountStash, gear: GearInstance, index: num
 /** 只置換鑄造成功的裝備實例。 */
 function replaceForgeGear(stash: AccountStash, gear: GearInstance): AccountStash {
   return { ...stash, inventory: stash.inventory.map((entry) => entry.uid === gear.uid ? gear : entry) };
+}
+
+/** 取得開孔前的材料餘額和價格。 */
+export function getBlacksmithSocketOffer(gear: GearInstance, stash: AccountStash, kind: ForgeSocketKind) {
+  const quote = quoteForgeSocket(gear, kind);
+  if (!quote) return undefined;
+  const owned = quote.material === undefined ? stash.runeFragments ?? 0 : stash.materials[quote.material] ?? 0;
+  return { ...quote, owned, available: quote.opened < quote.limit && owned >= quote.count && (stash.zeny ?? 0) >= quote.zeny };
+}
+
+/** 驗證最新裝備與餘額，同時開啟一個空孔並扣除費用。 */
+export function openBlacksmithSocket(
+  stash: AccountStash, gear: GearInstance, kind: ForgeSocketKind,
+  characterId: string, otherCharacters: readonly EquipmentReference[],
+): AccountStash | undefined {
+  if (stash.inventory.find(({ uid }) => uid === gear.uid) !== gear || !isRefinableGear(gear, characterId) ||
+      otherCharacters.some(({ id, equipped }) => id !== characterId && Object.values(equipped).includes(gear.uid))) return undefined;
+  const offer = getBlacksmithSocketOffer(gear, stash, kind);
+  if (!offer?.available) return undefined;
+
+  const materials = { ...stash.materials };
+  if (offer.material !== undefined) {
+    const left = offer.owned - offer.count;
+    if (left > 0) materials[offer.material] = left;
+    else delete materials[offer.material];
+  }
+  const result = kind === ForgeSocketKind.Card ? { ...gear, cards: [...gear.cards, null] }
+    : kind === ForgeSocketKind.Jewel ? { ...gear, jewels: [...(gear.jewels ?? []), null] }
+    : { ...gear, runes: [...(gear.runes ?? []), null] };
+  return {
+    ...replaceForgeGear(stash, result), materials, zeny: (stash.zeny ?? 0) - offer.zeny,
+    ...(offer.material === undefined && { runeFragments: offer.owned - offer.count }),
+  };
 }

@@ -3,6 +3,7 @@
  * 裝備職業限制沿用公開的職業識別碼。
  */
 import type { JobId } from '@entities/job/@x/item';
+import type { ForgeSkillEffectKind } from './forge-skill-effect';
 
 
 /** 角色身上的 10 個裝備欄位 ID（含雙飾品欄 acc1 / acc2） */
@@ -171,6 +172,7 @@ export type AffixStatKey =
   | PrimaryAffixStat
   | SecondaryAffixStat
   | LegacyAffixStat
+  | ForgeSkillEffectKind
   | 'skill'
   | 'basic';
 
@@ -179,6 +181,8 @@ export interface GearAffix {
   readonly stat: AffixStatKey;
   readonly value: number;
   readonly skill?: string;
+  /** 條件修飾同時要求的技能標籤。 */
+  readonly tags?: readonly string[];
 }
 
 /** 裝備實例（存檔格式與 save-transfer.js 相容） */

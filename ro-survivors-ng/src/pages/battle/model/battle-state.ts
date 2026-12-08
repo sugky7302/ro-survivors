@@ -1,3 +1,4 @@
+import type { ForgeSkillEffect } from '@entities/item';
 import type { RunCheatState } from '@entities/run-session';
 import type { CheatCommand } from '@features/cheat-commands';
 /**
@@ -122,6 +123,12 @@ export interface BattlePlayerStats {
   readonly extraGemChance: number;
   /** 技能專屬增幅（來自裝備詞綴、寶石與天賦，skillId -> 數值修飾） */
   readonly skillMods: Readonly<Record<string, Readonly<BattleSkillModDelta>>>;
+  /** 新制戰鬥獨立記錄裝備部分，避免把天賦計入預算。 */
+  readonly equipmentSkillMods?: Readonly<Record<string, Readonly<BattleSkillModDelta>>>;
+  /** 依實際命中元素和技能能力結算的裝備效果。 */
+  readonly forgeSkillAffixes?: readonly ForgeSkillEffect[];
+  /** 裝備提供的全域增發。其餘全域發數來自原本的天賦與局內效果。 */
+  readonly gearProjectiles?: number;
 }
 
 /** 單一技能之詞綴／天賦／寶石／升級增量 */
@@ -985,6 +992,8 @@ export interface BattleStatBreakdownRow {
 export interface BattleInitConfig {
   /** 舊重播和舊快照直接指定 false。 */
   readonly overflowRules?: boolean;
+  /** 舊有續玩快照要求保留原技能修飾規則。 */
+  readonly forgeSkillRules?: boolean;
   readonly character: Character;
   readonly stash: AccountStash;
   readonly stageId: string;

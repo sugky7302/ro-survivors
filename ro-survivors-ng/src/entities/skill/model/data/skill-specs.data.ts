@@ -3,7 +3,7 @@
  * 來源：build/soul_linker-JI7_ZzFw.js（Build 7e733d390），識別名稱：`mod.g`（`we`）。
  */
 
-import type { SkillCastMode, SkillTag, SkillType } from '../skill';
+import { SkillTag, type SkillCastMode, type SkillType } from '../skill';
 
 /** 戰鬥規格使用的技能原型相容名稱。 */
 export type ActiveSkillArchetype = SkillType;
@@ -331,6 +331,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "sm_endure",
     "type": "buff",
     "tags": [
+      SkillTag.Healing,
       "buff"
     ],
     "cdBase": 25,
@@ -1024,6 +1025,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "al_heal",
     "type": "aoe",
     "tags": [
+      SkillTag.Healing,
       "aura",
       "area",
       "magic",
@@ -1209,6 +1211,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "al_holywater",
     "type": "zone",
     "tags": [
+      SkillTag.Healing,
       "ground",
       "area",
       "persistent",
@@ -1752,6 +1755,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "mc_inccarry",
     "type": "buff",
     "tags": [
+      SkillTag.Healing,
       "buff"
     ],
     "cdBase": 50,
@@ -3387,6 +3391,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "cr_grandcross",
     "type": "aoe",
     "tags": [
+      SkillTag.Healing,
       "aura",
       "area",
       "melee",
@@ -3788,6 +3793,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "sa_deluge",
     "type": "zone",
     "tags": [
+      SkillTag.Healing,
       "ground",
       "area",
       "persistent",
@@ -3924,6 +3930,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "sa_abracadabra",
     "type": "aoe",
     "tags": [
+      SkillTag.Healing,
       "aura",
       "area",
       "magic",
@@ -3950,6 +3957,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "ht_blitzbeat",
     "type": "multi",
     "tags": [
+      SkillTag.Summon,
       "ranged_strike",
       "multi",
       "burst",
@@ -4296,6 +4304,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "bd_siegfried",
     "type": "buff",
     "tags": [
+      SkillTag.Healing,
       "buff"
     ],
     "cdBase": 26,
@@ -4319,6 +4328,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "pr_sanctuary",
     "type": "zone",
     "tags": [
+      SkillTag.Healing,
       "ground",
       "area",
       "persistent",
@@ -5386,6 +5396,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "am_cannibalize",
     "type": "zone",
     "tags": [
+      SkillTag.Summon,
       "ground",
       "area",
       "persistent",
@@ -5416,6 +5427,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "icon": "am_potionpitcher",
     "type": "buff",
     "tags": [
+      SkillTag.Healing,
       "buff"
     ],
     "cdBase": 14,

@@ -1,19 +1,19 @@
 {
   "984": {
     "description": "精煉武器從 +8 至 +10",
-    "name": "神之金屬"
+    "name": "Oridecon"
   },
   "985": {
     "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
-    "name": "鋁"
+    "name": "Elunium"
   },
   "1010": {
     "description": "精煉任何裝備從 +1 至 +4",
-    "name": "強化武器金屬-級數一"
+    "name": "Phracon"
   },
   "1011": {
     "description": "精煉任何裝備從 +5 至 +7",
-    "name": "強化武器金屬-級數二"
+    "name": "Emveretarcon"
   },
   "1101": {
     "name": "Sword",
@@ -1498,11 +1498,11 @@
   },
   "7619": {
     "description": "鐵匠已不再使用此礦石",
-    "name": "濃縮鋁"
+    "name": "Enriched Elunium"
   },
   "7620": {
     "description": "鐵匠已不再使用此礦石",
-    "name": "濃縮神之金屬"
+    "name": "Enriched Oridecon"
   },
   "13001": {
     "name": "Dragon Killer",
@@ -2626,7 +2626,10 @@
       "legendary": "Legendary",
       "artifact": "Artifact",
       "heirloom": "Heirloom"
-    }
+    },
+    "skillElement": "{element} skill damage +{percent}%",
+    "skillSummon": "Summon attack damage +{percent}%",
+    "skillHealing": "Skill healing +{percent}%"
   },
   "discard": {
     "title": "Discard equipment",
@@ -2649,5 +2652,22 @@
       "anotherOwner": "It belongs to another character.",
       "cardOverflow": "Your album is full; the cards cannot return."
     }
+  },
+  "sockets": {
+    "openTitle": "Open sockets",
+    "card": "Card socket",
+    "jewel": "Jewel socket",
+    "rune": "Rune socket",
+    "openFor": "Open · {count} × {material} + {zeny} Zeny",
+    "owned": "Owned: {count}",
+    "fragments": "Rune Fragment",
+    "gear": "Socketed equipment",
+    "empty": "Empty",
+    "markRemoval": "Remove for {zeny} Zeny",
+    "insert": "Insert from storage",
+    "noCompatible": "Storage has no compatible items.",
+    "removeFor": "Review removal · {zeny} Zeny",
+    "removeTitle": "Remove selected items",
+    "removeHint": "Spend {zeny} Zeny to return the selected items to storage."
   }
 }

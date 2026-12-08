@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
-import { readForgeState } from '@entities/item';
-import { payForgeLock, payForgeReroll, settleForgeReroll } from './blacksmith.rules';
+import { ForgeQuality, ForgeSocketKind, readForgeState, rollForgePilot } from '@entities/item';
+import { openBlacksmithSocket, payForgeLock, payForgeReroll, settleForgeReroll } from './blacksmith.rules';
 
 /** 建立已解鎖兩條隨機詞條的稀有盾牌。 */
 function makeWorkshopStock() {
@@ -53,5 +53,21 @@ describe('鐵匠鑄造', () => {
       expect(stash.zeny).toBe(next.zeny);
     }
     expect(payForgeReroll(stash, stash.inventory[0]!, 0)).toBeUndefined();
+  });
+});
+
+describe('新制開孔', () => {
+  it('按序開孔、扣除材料與 Zeny，並保留既有符文', () => {
+    const gear = rollForgePilot({ uid: 'socket-test', itemId: 2104, quality: ForgeQuality.Epic, cards: [], runes: ['poringGel'] }, () => 0)!;
+    const stash = normalizeAccountStash({ inventory: [gear], materials: { 1011: 1, 985: 1 }, runeFragments: 4, zeny: 1220 });
+    const first = openBlacksmithSocket(stash, gear, ForgeSocketKind.Card, 'a', [])!;
+    expect(first.inventory[0]?.cards).toEqual([null]);
+    expect(first.materials[1011]).toBeUndefined();
+    expect(openBlacksmithSocket(first, first.inventory[0]!, ForgeSocketKind.Card, 'a', [])).toBeUndefined();
+    const second = openBlacksmithSocket(first, first.inventory[0]!, ForgeSocketKind.Jewel, 'a', [])!;
+    const third = openBlacksmithSocket(second, second.inventory[0]!, ForgeSocketKind.Rune, 'a', [])!;
+    expect(third.inventory[0]).toMatchObject({ jewels: [null], runes: ['poringGel', null] });
+    expect(third).toMatchObject({ materials: {}, runeFragments: 0, zeny: 0 });
+    expect(openBlacksmithSocket(stash, gear, ForgeSocketKind.Card, 'a', [{ id: 'b', equipped: { shield: gear.uid } }])).toBeUndefined();
   });
 });

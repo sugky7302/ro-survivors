@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
-import { skillLevelValue } from '@entities/skill';
+import { ForgeSkillEffectKind } from '@entities/item';
+import { skillLevelValue, SkillTag } from '@entities/skill';
+import { createEmptySkillMod } from './battle-constants';
 
 import { skillCastVolume } from './battle-skill-audio';
 import { EMPTY_BUFF_SNAPSHOT } from './damage-pipeline';
@@ -13,6 +15,7 @@ import {
   type SkillExecutionHost,
   type SkillTargetRef,
   applySkillUpgrade,
+  computeEffectiveSkillMod,
   computeSkillCooldownMs,
   counterPlayerHit,
   createRuntimeSkillSlot,
@@ -721,4 +724,65 @@ describe('技能說明視窗的目前數值', () => {
     });
   });
 
+});
+
+describe('新制裝備技能結算', () => {
+  it('先將總傷害和半徑限制在技能基準，再執行實際冷卻下限', () => {
+    const { host } = createMockHost();
+    const slot = createRuntimeSkillSlot('storm_gust', false);
+    const spec = ACTIVE_SKILL_SPECS[slot.id]!;
+    const bonus = { ...createEmptySkillMod(), dmg: 0.9, area: 0.9, cd: 10 };
+    const base = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, false);
+    const baseCooldown = computeSkillCooldownMs(slot, spec, host.stats, host.derived, host.buffs, false);
+    const stats = { ...host.stats, skillMods: { [slot.id]: bonus }, equipmentSkillMods: { [slot.id]: bonus } };
+    const equipment = computeEffectiveSkillMod(slot, spec, stats, host.derived, false);
+    expect(equipment.dmgFactor / base.dmgFactor).toBeCloseTo(1.35);
+    expect(equipment.areaFactor / base.areaFactor).toBeCloseTo(1.30);
+    expect(computeSkillCooldownMs(slot, spec, stats, host.derived, host.buffs, false) / baseCooldown).toBeCloseTo(0.8, 3);
+
+    const cards = { ...bonus, dmg: 10, area: 10, cd: 100 };
+    const combined = computeEffectiveSkillMod(slot, spec, stats, host.derived, true, cards);
+    expect(combined.dmgFactor / base.dmgFactor).toBeCloseTo(2.5);
+    expect(combined.areaFactor / base.areaFactor).toBeLessThanOrEqual(1.8);
+    expect(computeSkillCooldownMs(slot, spec, stats, host.derived, host.buffs, true, cards) / baseCooldown).toBeCloseTo(0.4, 3);
+  });
+
+  it('穿透增發分攤原施放傷害並標記額外發數的裝備觸發', () => {
+    const { host } = createMockHost();
+    const slot = createRuntimeSkillSlot('arrow_repel', false);
+    const ordinary = vi.fn();
+    const extra = vi.fn();
+    expect(executeActiveSkill(slot, { ...host, spawnProjectile: ordinary })).toBe(true);
+    const stats = {
+      ...host.stats, equipmentSkillMods: {},
+      forgeSkillAffixes: [{ stat: ForgeSkillEffectKind.Projectile, skill: slot.id, value: 2 }],
+    };
+    expect(executeActiveSkill(slot, { ...host, stats, spawnProjectile: extra })).toBe(true);
+    expect(extra).toHaveBeenCalledTimes(2);
+    expect(extra.mock.calls[0]![0]).toMatchObject({ pierce: ordinary.mock.calls[0]![0].pierce });
+    expect(extra.mock.calls[1]![0].hitContext).toEqual({ suppressEquipmentProcs: true });
+    expect(extra.mock.calls.reduce((total, [projectile]) => total + projectile.rawDamage, 0)).toBeCloseTo(ordinary.mock.calls[0]![0].rawDamage);
+  });
+
+  it('抽到火元素的隨機技能改用火傷詞條，治療只提高治療量', () => {
+    const { host } = createMockHost(true);
+    const slot = createRuntimeSkillSlot('abracadabra', false);
+    const stats = {
+      ...host.stats, equipmentSkillMods: {},
+      forgeSkillAffixes: [
+        { stat: ForgeSkillEffectKind.Element, skill: SkillTag.Fire, value: 0.2 },
+        { stat: ForgeSkillEffectKind.Healing, value: 0.1 },
+      ],
+    };
+    const ordinary = vi.fn();
+    const boosted = vi.fn();
+    executeActiveSkill(slot, { ...host, rng: () => 0, dealDirectDamage: ordinary });
+    executeActiveSkill(slot, { ...host, stats, rng: () => 0, dealDirectDamage: boosted });
+    expect(boosted.mock.calls[0]![0].rawDamage / ordinary.mock.calls[0]![0].rawDamage).toBeCloseTo(1.2);
+    const baseHeal = vi.fn();
+    const gearHeal = vi.fn();
+    executeActiveSkill(slot, { ...host, rng: () => 0.5, healPlayer: baseHeal });
+    executeActiveSkill(slot, { ...host, stats, rng: () => 0.5, healPlayer: gearHeal });
+    expect(gearHeal.mock.calls[0]![0] / baseHeal.mock.calls[0]![0]).toBeCloseTo(1.1);
+  });
 });

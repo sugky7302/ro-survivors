@@ -10,6 +10,7 @@ import {
   getEquipmentById,
   getRareImplicitEffects,
 } from './equipment.rules';
+import { ForgeSkillEffectKind } from './forge-skill-effect';
 import { readForgeState } from './forge.rules';
 import { getRefineMultiplier } from './refine.rules';
 import type { GearAffix } from './types';
@@ -54,6 +55,21 @@ const RARE_IMPLICIT_PERCENT = new Set<string>([
 export interface GearAffixLine {
   readonly text: string;
   readonly starred: boolean;
+}
+
+/** 翻譯新制裝備的條件技能效果，供詞條候選與裝備說明共用。 */
+export function formatForgeSkillAffix(affix: GearAffix, translate: Translator): string | undefined {
+  const { stat, skill, value } = affix;
+  const percent = Math.round(value * 100);
+  switch (stat) {
+    case ForgeSkillEffectKind.Element:
+      return translate('equipment.forge.skillElement', { element: translate(`skill.tag.${skill}`), percent });
+    case ForgeSkillEffectKind.Summon:
+    case ForgeSkillEffectKind.Healing:
+      return translate(`equipment.forge.${stat}`, { percent });
+    default:
+      return undefined;
+  }
 }
 
 /** 將效果值格式化為整數百分點。 */
@@ -131,6 +147,8 @@ function formatAffix(
   translate: Translator,
   skillName?: (skillId: string) => string,
 ): string {
+  const forgeText = formatForgeSkillAffix(affix, translate);
+  if (forgeText) return forgeText;
   if (affix.stat === 'skill' && affix.skill) {
     const name = translate(skillName ? skillName(affix.skill) : affix.skill);
     return `+${fmtPercent(affix.value * refineMult)}% ${name}`;

@@ -25,6 +25,7 @@ import {
   forgeRerollCost,
   FORGE_QUALITIES,
   forgeAffixAt,
+  formatForgeSkillAffix,
   forgeQualityAt,
   forgeStepAt,
   readForgeState,
@@ -44,6 +45,8 @@ import {
   isTwoHandedWeapon,
   type GearAffix,
   GearSlotKind,
+  type ForgeSocketQuote,
+  ForgeSocketKind,
 } from '@entities/item';
 import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
 import { getSkill } from '@entities/skill';
@@ -54,6 +57,8 @@ import {
   craftForgeOre,
   forgeOreRecipe,
   getBlacksmithRefinePreview,
+  getBlacksmithSocketOffer,
+  openBlacksmithSocket,
   settleForgeAffix,
   payForgeLock,
   payForgeReroll,
@@ -229,6 +234,21 @@ interface GainRow {
                     </div>
                   </fieldset>
                 } @else {
+                  <fieldset class="forge-options" data-forge-sockets>
+                    <legend>{{ 'equipment.sockets.openTitle' | translate }}</legend>
+                    @for (offer of socketOffers(); track offer.kind) {
+                      <div class="forge-socket-offer">
+                        <span>{{ (('equipment.sockets.' + offer.kind) | translate) }} {{ offer.opened }}/{{ offer.limit }}</span>
+                        @if (offer.opened < offer.limit) {
+                          <button type="button" roButton size="small" [attr.data-open-socket]="offer.kind"
+                            [disabled]="!offer.available || saving()" (click)="onOpenSocket(offer.kind)">
+                            {{ 'equipment.sockets.openFor' | translate: { count: offer.count, material: socketMaterial(offer), zeny: offer.zeny } }}
+                          </button>
+                          <small>{{ 'equipment.sockets.owned' | translate: { count: offer.owned } }}</small>
+                        }
+                      </div>
+                    }
+                  </fieldset>
                   @if (FORGE_QUALITIES[forge.quality].specialLimit) {
                     <div class="forge-actions">
                       <button type="button" roButton size="small" data-open-craft (click)="craftOpen.set(!craftOpen())">
@@ -670,6 +690,8 @@ interface GainRow {
       justify-content: flex-end;
     }
 
+    .forge-socket-offer { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 4px 0; }
+
     .forge-workshop {
       display: grid;
       gap: 6px;
@@ -941,6 +963,29 @@ export class BlacksmithDialogComponent {
     return gear ? getBlacksmithRefinePreview(gear, this.stash()) : null;
   });
 
+  /** 顯示三類孔位庫存、價格及開孔資格。 */
+  readonly socketOffers = computed(() => {
+    const gear = this.selectedGear();
+    if (!gear) return [];
+    return Object.values(ForgeSocketKind).flatMap((kind) => {
+      const offer = getBlacksmithSocketOffer(gear, this.stash(), kind);
+      return offer ? [offer] : [];
+    });
+  });
+
+  /** 依資源種類翻譯開孔材料。 */
+  socketMaterial(offer: ForgeSocketQuote): string {
+    return offer.material === undefined ? this.i18n.t('equipment.sockets.fragments') : this.oreName(offer.material);
+  }
+
+  /** 把開孔及費用一起交給廣場保存。 */
+  onOpenSocket(kind: ForgeSocketKind): void {
+    const gear = this.selectedGear();
+    if (!gear || this.saving()) return;
+    const stash = openBlacksmithSocket(this.stash(), gear, kind, this.character().id, this.otherCharacters());
+    if (stash) this.emitStash(stash);
+  }
+
   selectFilter(id: SmithFilter): void {
     if (this.filter() === id) return;
     this.filter.set(id);
@@ -1026,6 +1071,8 @@ export class BlacksmithDialogComponent {
   /** 顯示玩家選擇後會取得的效果。 */
   forgeAffixText(quality: ForgeQuality, choice: ForgeRoll): string {
     const affix = forgeAffixAt(quality, choice);
+    const forgeText = formatForgeSkillAffix(affix, (key, args) => this.i18n.t(key, args));
+    if (forgeText) return forgeText;
     if (affix.skill) {
       return this.i18n.t('equipment.forge.skillDamage', {
         skill: this.i18n.t(`skill.${localeKeySegment(affix.skill)}.name`), percent: Math.round(affix.value * 100),
@@ -1100,7 +1147,7 @@ export class BlacksmithDialogComponent {
   /** 查找精煉礦石名稱。未知的礦石仍以 ID 顯示。 */
   oreName(oreId: number): string {
     const ore = REFINE_ORES.find((entry) => entry.id === oreId);
-    return ore ? this.i18n.t(`npc.blacksmith.ore.${ore.id}`) : `#${oreId}`;
+    return ore ? this.i18n.t(`equipment.${ore.id}.name`) : `#${oreId}`;
   }
 
   readonly oreRecipe = computed(() => {

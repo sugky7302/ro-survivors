@@ -1,19 +1,19 @@
 {
   "984": {
     "description": "精煉武器從 +8 至 +10",
-    "name": "神之金屬"
+    "name": "オリデオコン"
   },
   "985": {
     "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
-    "name": "鋁"
+    "name": "エルニウム"
   },
   "1010": {
     "description": "精煉任何裝備從 +1 至 +4",
-    "name": "強化武器金屬-級數一"
+    "name": "プラコン"
   },
   "1011": {
     "description": "精煉任何裝備從 +5 至 +7",
-    "name": "強化武器金屬-級數二"
+    "name": "エンベルタコン"
   },
   "1101": {
     "name": "ソード",
@@ -1498,11 +1498,11 @@
   },
   "7619": {
     "description": "鐵匠已不再使用此礦石",
-    "name": "濃縮鋁"
+    "name": "濃縮エルニウム"
   },
   "7620": {
     "description": "鐵匠已不再使用此礦石",
-    "name": "濃縮神之金屬"
+    "name": "濃縮オリデオコン"
   },
   "13001": {
     "name": "ドラゴンキラー",
@@ -2626,7 +2626,10 @@
       "legendary": "レジェンド",
       "artifact": "アーティファクト",
       "heirloom": "家宝"
-    }
+    },
+    "skillElement": "{element}属性スキルダメージ +{percent}%",
+    "skillSummon": "召喚体の攻撃ダメージ +{percent}%",
+    "skillHealing": "スキルの回復量 +{percent}%"
   },
   "discard": {
     "title": "装備を捨てる",
@@ -2649,5 +2652,22 @@
       "anotherOwner": "他のキャラ専用の装備です。",
       "cardOverflow": "図鑑がいっぱいでカードを戻せません。"
     }
+  },
+  "sockets": {
+    "openTitle": "スロットを開ける",
+    "card": "カードスロット",
+    "jewel": "宝石スロット",
+    "rune": "ルーンスロット",
+    "openFor": "開放 · {material} ×{count} ＋ {zeny} Zeny",
+    "owned": "所持数 {count}",
+    "fragments": "ルーンの欠片",
+    "gear": "スロット付き装備",
+    "empty": "空き",
+    "markRemoval": "{zeny} Zeny で取り外す",
+    "insert": "倉庫から装着",
+    "noCompatible": "倉庫に対応するアイテムがありません。",
+    "removeFor": "取り外しを確認 · {zeny} Zeny",
+    "removeTitle": "選択したアイテムを取り外す",
+    "removeHint": "{zeny} Zeny を支払い、選択したアイテムを倉庫に戻します。"
   }
 }

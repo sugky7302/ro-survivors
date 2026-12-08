@@ -404,7 +404,7 @@ export function stripEquippedCards(character: Character, stash: AccountStash): A
   const equipped = new Set(Object.values(character.equipped));
   let cards = stash.cards;
   const inventory = stash.inventory.map((gear) => {
-    if (!equipped.has(gear.uid)) return gear;
+    if (!equipped.has(gear.uid) || gear.forge !== undefined) return gear;
     const stripped = stripAllCards(gear.cards, cards);
     if (!stripped.removedCount) return gear;
     cards = stripped.stock;
@@ -419,7 +419,7 @@ export function moveEquippedCards(stash: AccountStash, fromUid: string, toUid: s
   const from = stash.inventory.find(({ uid }) => uid === fromUid);
   const to = stash.inventory.find(({ uid }) => uid === toUid);
   const slot = to && getEquipmentById(to.itemId)?.slot;
-  if (!from || !to || !slot) return stash;
+  if (!from || !to || !slot || from.forge !== undefined || to.forge !== undefined) return stash;
   const toCards = [...to.cards];
   let moved = false;
   const fromCards = from.cards.map((id) => {

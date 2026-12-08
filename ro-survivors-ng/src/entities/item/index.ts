@@ -100,7 +100,7 @@ export {
 } from './model/equipment.rules';
 
 export { getGearStatEffects } from './model/gear-effects.rules';
-export { buildGearAffixLines, type GearAffixLine } from './model/gear-affix-lines';
+export { buildGearAffixLines, formatForgeSkillAffix, type GearAffixLine } from './model/gear-affix-lines';
 
 export {
   attemptRefine,
@@ -157,3 +157,13 @@ export {
 } from './model/forge-conversion.rules';
 export type { ForgeConversionPreview } from './model/forge-conversion.rules';
 export { forgeV1Quality, projectForgeGearV1 } from './model/forge-projection.rules';
+export {
+  FORGE_SOCKET_REMOVAL_COST,
+  ForgeSocketKind,
+  forgeSocketContents,
+  forgeSocketLimit,
+  forgeSocketQuality,
+  quoteForgeSocket,
+  type ForgeSocketQuote,
+} from './model/forge-sockets.rules';
+export { ForgeSkillEffectKind, isForgeSkillEffectKind, type ForgeSkillEffect } from './model/forge-skill-effect';

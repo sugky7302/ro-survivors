@@ -2626,7 +2626,10 @@
       "legendary": "傳說",
       "artifact": "神兵",
       "heirloom": "傳家寶"
-    }
+    },
+    "skillElement": "{element}屬性技能傷害 +{percent}%",
+    "skillSummon": "召喚物主動攻擊傷害 +{percent}%",
+    "skillHealing": "技能治療量 +{percent}%"
   },
   "discard": {
     "title": "丟棄裝備",
@@ -2649,5 +2652,22 @@
       "anotherOwner": "這是其他角色的專屬裝備。",
       "cardOverflow": "卡片冊已滿，無法退回卡片。"
     }
+  },
+  "sockets": {
+    "openTitle": "開孔",
+    "card": "卡片孔",
+    "jewel": "寶石孔",
+    "rune": "符文孔",
+    "openFor": "開孔 · {material} ×{count} ＋ {zeny} Zeny",
+    "owned": "持有 {count} 個",
+    "fragments": "符文碎片",
+    "gear": "有孔裝備",
+    "empty": "空孔",
+    "markRemoval": "拆卸需 {zeny} Zeny",
+    "insert": "從倉庫鑲入",
+    "noCompatible": "倉庫沒有可鑲入的物品。",
+    "removeFor": "確認拆卸 · {zeny} Zeny",
+    "removeTitle": "拆卸所選物品",
+    "removeHint": "支付 {zeny} Zeny，將所選物品退回倉庫。"
   }
 }

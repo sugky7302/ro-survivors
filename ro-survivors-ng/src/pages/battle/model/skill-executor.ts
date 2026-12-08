@@ -79,6 +79,10 @@ import {
   scheduleJudex,
   startStampede,
 } from './skill-deity-effects';
+import {
+  FORGE_SKILL_CAPS, canForgeAddProjectile, canForgeAdjustCooldown, canForgeAdjustRadius,
+  forgeDamageFactor, forgeProjectileCounts, forgeSkillEffects,
+} from './forge-skill-budget';
 import { findClusterSpot, type ClusterSpot } from './cluster-targeting';
 import { compareTargetPriority } from './target-priority';
 import type { RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillHitContext, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
@@ -202,6 +206,7 @@ export function computeEffectiveSkillMod(
   derived: BattleDerivedPower,
   easyMode: boolean,
   up = slot.mods,
+  element = spec.element,
 ): {
   readonly dmgFactor: number;
   readonly cdBonus: number;
@@ -213,6 +218,12 @@ export function computeEffectiveSkillMod(
   readonly speedBonus: number;
   readonly durationFactor: number;
   readonly effectRank: number;
+  readonly forge?: {
+    readonly healing: number;
+    readonly baseDamageFactor: number;
+    readonly gearProjectiles: number;
+    readonly areaCapped: boolean;
+  };
 } {
   const gearMod = stats.skillMods[slot.id] ?? createEmptySkillMod();
 
@@ -221,13 +232,24 @@ export function computeEffectiveSkillMod(
 
   const power = computeSkillPower(spec, derived);
   const kickMultiplier = TAEKWON_KICK_IDS.has(slot.id) ? TAEKWON_KICK_DAMAGE_MULTIPLIER : 1;
-  const dmgFactor = (1 + gearMod.dmg + upDmg) * power * spec.dmgScale * kickMultiplier;
-  const cdBonus = gearMod.cd + upCd;
+  const equipment = stats.equipmentSkillMods?.[slot.id];
+  const tagged = stats.equipmentSkillMods && forgeSkillEffects(stats.forgeSkillAffixes ?? [], spec, element);
+  const baseDmgFactor = power * spec.dmgScale * kickMultiplier;
+  const talentDamage = gearMod.dmg - (equipment?.dmg ?? 0);
+  const dmgFactor = (tagged ? forgeDamageFactor(talentDamage, (equipment?.dmg ?? 0) + tagged.damage, upDmg)
+    : 1 + gearMod.dmg + upDmg) * baseDmgFactor;
+  const cdBonus = gearMod.cd + upCd - (tagged && !canForgeAdjustCooldown(spec) ? equipment?.cd ?? 0 : 0);
 
   const areaRunTotal = stats.areaRun + up.area;
-  const areaFactor =
-    (1 + stats.areaBase + gearMod.area + diminishCurve(areaRunTotal, DIMINISH_AREA_RUN)) /
-    Math.max(0.01, stats.areaMult);
+  const areaRun = diminishCurve(areaRunTotal, DIMINISH_AREA_RUN);
+  const radiusBase = 1 + stats.areaBase + gearMod.area - (equipment?.area ?? 0);
+  const radiusBeforeCards = radiusBase + diminishCurve(stats.areaRun, DIMINISH_AREA_RUN);
+  const gearRadius = (equipment?.area ?? 0) + (tagged?.area ?? 0);
+  const scaledRadius = tagged && canForgeAdjustRadius(spec)
+    ? Math.min(radiusBeforeCards * FORGE_SKILL_CAPS.combinedArea,
+        radiusBase + Math.min(radiusBeforeCards * FORGE_SKILL_CAPS.area, gearRadius) + areaRun)
+    : 1 + stats.areaBase + (tagged ? gearMod.area - (equipment?.area ?? 0) : gearMod.area) + areaRun;
+  const areaFactor = scaledRadius / Math.max(0.01, stats.areaMult);
 
   const reachFactor = 1 + gearMod.reach + up.reach;
   const countBonus = Math.round(gearMod.count + up.count);
@@ -248,7 +270,31 @@ export function computeEffectiveSkillMod(
     speedBonus,
     durationFactor,
     effectRank,
+    ...(tagged && { forge: {
+      healing: 1 + Math.min(FORGE_SKILL_CAPS.healing, tagged.healing),
+      baseDamageFactor: (1 + talentDamage) * baseDmgFactor,
+      gearProjectiles: Math.max(0, (equipment?.count ?? 0) + tagged.count),
+      areaCapped: canForgeAdjustRadius(spec) && (gearRadius > radiusBeforeCards * FORGE_SKILL_CAPS.area ||
+        scaledRadius >= radiusBeforeCards * FORGE_SKILL_CAPS.combinedArea),
+    } }),
   };
+}
+
+/** 合併已學技能原生發數、局內卡片及裝備。 */
+function effectiveProjectileCounts(spec: ActiveSkillSpec, stats: BattlePlayerStats, mods: ReturnType<typeof computeEffectiveSkillMod>) {
+  const ordinary = skillPrimaryCount(spec, mods.countBonus + stats.extraProjectiles);
+  if (!mods.forge) return { native: ordinary, total: ordinary, capped: false };
+  const gearProjectiles = stats.gearProjectiles ?? 0;
+  const nonGearCount = stats.extraProjectiles - gearProjectiles;
+  const equipmentCount = stats.equipmentSkillMods?.[spec.id]?.count ?? 0;
+  const baseline = skillPrimaryCount(spec, (stats.skillMods[spec.id]?.count ?? 0) - equipmentCount);
+  const withoutEquipment = skillPrimaryCount(spec, mods.countBonus + nonGearCount - equipmentCount);
+  if (getSkillCountUnit(spec.id) !== SkillCountUnit.Projectile) {
+    return { native: withoutEquipment, total: withoutEquipment, capped: false };
+  }
+  const budgetedGearCount = canForgeAddProjectile(spec) ? mods.forge.gearProjectiles + gearProjectiles : 0;
+  const counts = forgeProjectileCounts(baseline, withoutEquipment, budgetedGearCount);
+  return { ...counts, capped: budgetedGearCount >= 1 && counts.total === counts.native };
 }
 
 /** 計算技能最終冷卻（毫秒，對齊 `Weapon.finalCooldown`） */
@@ -262,7 +308,18 @@ export function computeSkillCooldownMs(
   up = slot.mods,
 ): number {
   const eff = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
-  return Math.max(120, Math.round(rawSkillCooldownMs(spec, stats, buffs, eff.cdBonus)));
+  if (!stats.equipmentSkillMods || !canForgeAdjustCooldown(spec)) {
+    return Math.max(120, Math.round(rawSkillCooldownMs(spec, stats, buffs, eff.cdBonus)));
+  }
+  const gearHaste = stats.equipmentSkillMods[slot.id]?.cd ?? 0;
+  const talentHaste = (stats.skillMods[slot.id]?.cd ?? 0) - gearHaste;
+  const base = rawSkillCooldownMs(spec, stats, buffs, talentHaste);
+  const withEquipment = rawSkillCooldownMs(spec, stats, buffs, talentHaste + gearHaste);
+  const taggedReduction = forgeSkillEffects(stats.forgeSkillAffixes ?? [], spec, spec.element).cd;
+  const equipment = Math.max(base * (1 - FORGE_SKILL_CAPS.cooldown), withEquipment * Math.max(0, 1 - taggedReduction));
+  const withCards = rawSkillCooldownMs(spec, stats, buffs, eff.cdBonus);
+  const combined = Math.max(base * FORGE_SKILL_CAPS.combinedCooldown, equipment * withCards / withEquipment);
+  return Math.max(120, Math.round(combined));
 }
 
 /** 取保留小數及未受下限影響的冷卻，供自然普攻判定溢出。 */
@@ -301,6 +358,7 @@ export function skillTooltipStats(
   const attack = overflowRules && slot.isBasic
     ? basicAttackOverflow(rawSkillCooldownMs(spec, stats, buffs, mods.cdBonus)) : undefined;
   const totalDamageFactor = stats.damageMult * mods.dmgFactor;
+  const projectileCounts = spec.type === SkillType.Projectile ? effectiveProjectileCounts(spec, stats, mods) : undefined;
   const reach = mods.reachFactor * stats.reachMult;
   const castSeconds = castTimeSeconds(skillBaseCastTime(spec), spec.castKind, stats.dex, stats.castHaste);
   return {
@@ -322,10 +380,11 @@ export function skillTooltipStats(
     castSeconds,
     detail: skillTooltipStatsRows(spec, {
       rank,
-      count: mods.countBonus + (spec.type === SkillType.Projectile ? stats.extraProjectiles : 0),
+      count: projectileCounts ? projectileCounts.total - skillPrimaryCount(spec) : mods.countBonus,
+      countCapped: projectileCounts?.capped,
       targets: mods.targetsBonus,
       area: spec.aspects.includes('area') ? mods.areaFactor * stats.areaMult - 1 : 0,
-      areaCapped: slot.mods.area >= UPGRADE_ASPECT_SPECS.area.max - 1e-9,
+      areaCapped: mods.forge?.areaCapped || slot.mods.area >= UPGRADE_ASPECT_SPECS.area.max - 1e-9,
       splashAreaFactor: mods.areaFactor * stats.areaMult,
       reach: spec.aspects.includes('reach')
         ? spec.range ? (spec.range * reach + 30) / (spec.range + 30) - 1 : reach - 1
@@ -562,11 +621,9 @@ function executeDedicatedSkill(
     }
 
     case 'heal': {
-      const healAmount =
-        getEffectVal(spec, 'heal', eff.effectRank, 13) *
-        (1 + host.stats.int * 0.04) *
-        eff.dmgFactor *
-        0.5;
+      const healBase = getEffectVal(spec, 'heal', eff.effectRank, 13) * (1 + host.stats.int * 0.04) * 0.5;
+      const healAmount = healBase * (eff.forge?.baseDamageFactor ?? eff.dmgFactor);
+      const damageAmount = healBase * eff.dmgFactor;
       const r = scaledSkillArea(spec.radius ?? 140, host, eff.areaFactor);
       const near = host.findEnemiesInRadius(host.playerX, host.playerY, r);
       const hasFountain = ie('fountain') > 0;
@@ -581,7 +638,7 @@ function executeDedicatedSkill(
       for (const target of near) {
         host.dealDirectDamage({
           targetId: target.id,
-          rawDamage: Math.max(8, healAmount),
+          rawDamage: Math.max(8, damageAmount),
           skillId: spec.id,
           isBasic: false,
           element: 'holy',
@@ -602,7 +659,7 @@ function executeDedicatedSkill(
             radius: 75 * host.stats.areaMult * eff.areaFactor,
             ttlMs: Math.round(5000 * eff.durationFactor * groundDurFactor),
             tickMs: 1000,
-            rawDamagePerTick: Math.max(6, healAmount * 0.5),
+            rawDamagePerTick: Math.max(6, damageAmount * 0.5),
             healPerTick: Math.max(6, Math.round(healAmount * 0.35)),
             element: 'holy',
             fx: 'fx_heal',
@@ -612,7 +669,7 @@ function executeDedicatedSkill(
       if (deityRank > 0) {
         scheduleColuceo(host, {
           x: host.playerX, y: host.playerY, radius: r, skillId: spec.id,
-          rawDamage: Math.max(8, healAmount), element: 'holy', hitFlags: { knock: 30 },
+          rawDamage: Math.max(8, damageAmount), element: 'holy', hitFlags: { knock: 30 },
         }, healAmount, deityRank);
       }
       host.emitFx(host.playerX, host.playerY, r, 'fx_heal', 500);
@@ -2006,6 +2063,35 @@ function findBoltFallback(
   return best;
 }
 
+/** 將條件傷害與治療效果放在實際事件邊界。延後發動的事件共用當次施放的數值。 */
+function withForgeSkillEvents(
+  host: SkillExecutionHost, spec: ActiveSkillSpec, eff: ReturnType<typeof computeEffectiveSkillMod>,
+  slot: RuntimeSkillSlot, up?: BattleSkillModDelta,
+): SkillExecutionHost {
+  if (!eff.forge) return host;
+  const healing = eff.forge.healing;
+  const damageFor = (id: string, element: string, damage: number): number => {
+    if (id !== spec.id || element === spec.element || eff.dmgFactor === 0) return damage;
+    const actual = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, up, element);
+    return damage * actual.dmgFactor / eff.dmgFactor;
+  };
+  return {
+    ...host,
+    healPlayer: (amount) => host.healPlayer(amount * healing),
+    dealDirectDamage: (event) => host.dealDirectDamage(event.finalDamage ? event : {
+      ...event, rawDamage: damageFor(event.skillId, event.element, event.rawDamage),
+    }),
+    spawnProjectile: (event) => host.spawnProjectile({
+      ...event, rawDamage: damageFor(event.skillId, event.element, event.rawDamage),
+    }),
+    spawnZone: (event) => host.spawnZone({
+      ...event,
+      rawDamagePerTick: damageFor(event.skillId, event.element, event.rawDamagePerTick),
+      healPerTick: event.healPerTick === undefined ? undefined : event.healPerTick * healing,
+    }),
+  };
+}
+
 /** 執行單一技能（涵蓋全部 168 主動／普攻技能，先檢查專屬行為再走 8 種原型標準管線） */
 export function executeActiveSkill(
   slot: RuntimeSkillSlot,
@@ -2025,7 +2111,9 @@ export function executeActiveSkill(
   const baseValue = (key: string): number | undefined => skillLevelValue(spec.id, key, 1);
   const deityRank = host.deityRank?.(spec.id) ?? 0;
   const upgrades = host.sharedSkillUpgrades?.(slot);
-  const effective = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, upgrades?.up);
+  const upAtCast = upgrades?.up ?? slot.mods;
+  const effective = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, upAtCast);
+  host = withForgeSkillEvents(host, spec, effective, slot, upAtCast);
   const marketCry = usesMarketCry(slot, spec) ? host.readBuff?.('marketCry') ?? 0 : 0;
   const eff = marketCry > 0 ? {
     ...effective,
@@ -2406,7 +2494,9 @@ export function executeActiveSkill(
       const dirY = aimOverride ? aimOverride.y : target ? target.y - host.playerY : host.aimY;
       const baseAngle = Math.atan2(dirY, dirX);
 
-      const totalCount = skillPrimaryCount(spec, eff.countBonus + host.stats.extraProjectiles);
+      const projectileCounts = effectiveProjectileCounts(spec, host.stats, eff);
+      const totalCount = projectileCounts.total;
+      const damagePerProjectile = rawDamage * (projectileCounts.native / totalCount);
       const spread = spec.spread ?? (totalCount > 1 ? 0.16 : 0);
       const speed = (spec.speed ?? 480) * host.stats.projSpeedMult * (1 + eff.speedBonus);
       const lifeSec = (spec.life ?? Math.max(0.45, reach / Math.max(120, speed))) * eff.durationFactor;
@@ -2431,7 +2521,8 @@ export function executeActiveSkill(
             radius: projectileRadius,
             ttlMs: Math.round(lifeSec * 1000),
             pierce: basePierce + extraPierce + eff.targetsBonus,
-            rawDamage,
+            rawDamage: damagePerProjectile,
+            ...(i >= projectileCounts.native && !shieldRing && { hitContext: { suppressEquipmentProcs: true } }),
             element: spec.element,
             fx: `fx_${spec.id}`,
             hitFlags,
@@ -2831,7 +2922,7 @@ function withSkillHitContext(host: SkillExecutionHost, hitContext: SkillHitConte
       ...hit, ...((hitContext.extraEcho || (hit.isBasic && !hit.part)) && { hitContext }),
     }),
     spawnProjectile: (projectile) => host.spawnProjectile({
-      ...projectile, ...((hitContext.extraEcho || projectile.isBasic) && { hitContext }),
+      ...projectile, ...((hitContext.extraEcho || projectile.isBasic) && { hitContext: { ...projectile.hitContext, ...hitContext } }),
     }),
     spawnZone: (zone) => host.spawnZone({ ...zone, ...(hitContext.extraEcho && { hitContext }) }),
   };

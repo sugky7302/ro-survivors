@@ -4,9 +4,9 @@
  * 升級／寶箱選卡、連擊、勝負結算與 RunSnapshotV1 快照還原。
  */
 
-import type { GearInstance } from '@entities/account-stash';
+import { isGearInstance, type GearInstance } from '@entities/account-stash';
 import { getCardById } from '@entities/card';
-import { getEquipmentById } from '@entities/item';
+import { getEquipmentById, readForgeState } from '@entities/item';
 import { getSkill } from '@entities/skill';
 import type { CheatCommand } from '@features/cheat-commands';
 import type { PerkId } from '@entities/achievement';
@@ -521,12 +521,23 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private expandedContent = false;
   /** 本局規則於開局或讀取存檔時決定。 */
   private overflowRules = true;
+  /** 開局時鎖定新制裝備及其詞條和孔位。 */
+  private forgeLoadout?: NonNullable<RunSnapshotV1['forgeLoadout']>;
   private storyActor?: BattleMonsterState;
   private cheat?: RunCheatState;
 
   /** 初始化一局獨立戰鬥，重設前一局的選取設定。 */
   init(config: BattleInitConfig): BattleState {
-    this.config = config;
+    const equipped = config.character.equipped;
+    const equipmentIds = new Set(Object.values(equipped));
+    const gear = config.stash.inventory.filter(({ uid }) => equipmentIds.has(uid));
+    this.forgeLoadout = config.forgeSkillRules !== false && gear.some((entry) => readForgeState(entry))
+      ? structuredClone({ equipped, gear }) : undefined;
+    this.config = this.forgeLoadout ? {
+      ...config,
+      character: { ...config.character, equipped: this.forgeLoadout.equipped },
+      stash: { ...config.stash, inventory: gear.map((entry) => structuredClone(entry)) },
+    } : config;
     this.cheat = undefined;
     this.overflowRules = config.overflowRules !== false;
     this.expandedContent = Boolean(config.expandedContent);
@@ -1885,6 +1896,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       {
         stage: this.waveState.script.stageId,
         ...(this.overflowRules && { overflowRules: 1 as const }),
+        ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
         ...(this.cheat && { cheat: {
           ...this.cheat, ...(this.endless && {
             towerFloor: this.endless.spec.floor, towerScore: this.endless.score,
@@ -2018,8 +2030,15 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ? normalizeDifficulty(snap.difficulty as Partial<DifficultyConfig>)
       : config.difficulty;
 
+    const locked = snap.forgeLoadout;
+    const lockedGear = locked?.gear.filter(isGearInstance);
+    const compatible = locked && lockedGear && lockedGear.length === locked.gear.length &&
+      Object.values(locked.equipped).every((uid) => lockedGear.some((gear) => gear.uid === uid));
     this.init({
       ...config,
+      ...(compatible && { character: { ...config.character, equipped: locked.equipped },
+        stash: { ...config.stash, inventory: lockedGear } }),
+      forgeSkillRules: Boolean(compatible),
       stageId: snap.stage,
       towerStartFloor: snap.cheat?.towerFloor ?? config.towerStartFloor,
       overflowRules: snap.overflowRules === 1,
@@ -2483,6 +2502,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       runItems: this.toItemKeyedRunItems(),
       agiDexBuff: this.getBuffSnapshot().agiDex,
       overflowRules: this.overflowRules,
+      forgeSkillRules: this.config.forgeSkillRules,
       easyMode: this.difficulty.easy === 1,
       expandedContent: this.expandedContent,
     });
@@ -3690,7 +3710,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const { monster } = params;
     if (!this.canTargetMonster(monster)) return;
     const extraEcho = params.hitContext?.extraEcho === true;
-    const suppressProcs = extraEcho || (this.overflowRules && params.autoCast === true);
+    const suppressProcs = extraEcho || params.hitContext?.suppressEquipmentProcs === true || (this.overflowRules && params.autoCast === true);
     const guardReduction = this.bossAttacks.guardReduction(monster, this.elapsedMs);
 
     const buffs = this.getBuffSnapshot();
@@ -4306,7 +4326,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     for (const victim of victims) {
       host.dealDirectDamage({
         targetId: victim.id, skillId: projectile.skillId, rawDamage, isBasic: false,
-        hitContext: projectile.hitContext?.extraEcho ? { extraEcho: true } : undefined,
+        hitContext: projectile.hitContext,
         part: vortex ? 'Vórtice' : 'Aplastamiento (talento)', element: projectile.element, hitFlags,
         fromX: x, fromY: y,
       });

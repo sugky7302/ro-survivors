@@ -9,6 +9,8 @@ export interface GearInstance {
   readonly cards: readonly (number | null)[];
   readonly affixes?: readonly unknown[];
   readonly jewels?: readonly unknown[];
+  /** 依順序保存已開符文孔。空孔保存為 null。 */
+  readonly runes?: readonly (string | null)[];
   readonly owner?: string;
   readonly safe?: boolean;
   readonly refine?: number;
@@ -33,6 +35,10 @@ export interface AccountStashV1 {
   readonly dust?: number;
   readonly unlocks?: readonly string[];
   readonly prizeEnd?: number;
+  /** 單機擴充貨幣。v1 投影時省略。 */
+  readonly runeFragments?: number;
+  /** 單機存檔保存從裝備卸下的符文。 */
+  readonly runes?: Readonly<Record<string, number>>;
 }
 
 export interface AccountStash extends AccountStashV1 {
@@ -55,15 +61,17 @@ export function isGearInstance(value: unknown): value is GearInstance {
   return isRecord(value) && typeof value['uid'] === 'string' && isCount(value['itemId']) &&
     Array.isArray(value['cards']) && value['cards'].every((card) => card === null || isCount(card)) &&
     (value['affixes'] === undefined || Array.isArray(value['affixes'])) &&
-    (value['jewels'] === undefined || Array.isArray(value['jewels']));
+    (value['jewels'] === undefined || Array.isArray(value['jewels'])) &&
+    (value['runes'] === undefined || (Array.isArray(value['runes']) &&
+      value['runes'].every((rune) => rune === null || typeof rune === 'string')));
 }
 
 /** 驗證共用倉庫與選用貨幣欄位的存檔形狀。 */
 export function isAccountStashV1(value: unknown): value is AccountStashV1 {
-  return isRecord(value) && ['cards', 'materials', 'jewels'].every((key) => {
+  return isRecord(value) && ['cards', 'materials', 'jewels', 'runes'].every((key) => {
     const map = value[key];
     return map === undefined || (isRecord(map) && Object.values(map).every(isCount));
-  }) && ['kafra', 'dust', 'zeny'].every((key) => value[key] === undefined || isCount(value[key])) &&
+  }) && ['kafra', 'dust', 'zeny', 'runeFragments'].every((key) => value[key] === undefined || isCount(value[key])) &&
     (value['inventory'] === undefined || (Array.isArray(value['inventory']) && value['inventory'].every(isGearInstance))) &&
     (value['unlocks'] === undefined || Array.isArray(value['unlocks']));
 }

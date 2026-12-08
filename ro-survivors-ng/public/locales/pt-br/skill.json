@@ -1108,6 +1108,8 @@
     "basicAttack": "Ataque básico"
   },
   "tag": {
+    "summon": "Invocação",
+    "healing": "Cura",
     "melee": "Corpo a corpo",
     "projectile": "Projétil",
     "rangedStrike": "Golpe à distância",

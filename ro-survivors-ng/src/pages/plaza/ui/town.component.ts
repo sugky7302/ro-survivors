@@ -148,7 +148,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
               (purchased)="onArmoryPurchased($event.stash)" (closed)="closeWindow()" />
           }
           @case ('jeweler') {
-            <ro-jeweler-dialog [character]="character" [stash]="stash()"
+            <ro-jeweler-dialog [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
               (stashChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
           @case ('festival') {

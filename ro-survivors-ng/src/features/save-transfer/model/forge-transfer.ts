@@ -29,6 +29,7 @@ export function projectForgeArchive(
   const characters = data[SAVE_CHARACTERS_KEY];
   const stock = isAccountStashV1(account) ? account
     : account === undefined && isCharacterRosterV1(characters) ? migrateLegacyStash(characters) : {};
+  const { runeFragments: _fragments, runes: _runes, ...legacyStock } = stock;
   const cards = { ...stock.cards };
   const jewels = { ...stock.jewels };
   const differences: ForgeV1Difference[] = [];
@@ -61,11 +62,14 @@ export function projectForgeArchive(
   }
   for (const key of Object.keys(data) as (keyof typeof data)[]) {
     const run = data[key];
-    if (!key.startsWith('ro-survivors.run.v1.') || !isSaveRecord(run) || !Array.isArray(run['runLoot'])) continue;
-    data[key] = { ...run, runLoot: run['runLoot'].map((entry) => isGearInstance(entry) ? project(entry) : entry) };
+    if (!key.startsWith('ro-survivors.run.v1.') || !isSaveRecord(run)) continue;
+    const { forgeLoadout: _loadout, ...legacyRun } = run;
+    data[key] = { ...legacyRun, ...(Array.isArray(run['runLoot']) && {
+      runLoot: run['runLoot'].map((entry) => isGearInstance(entry) ? project(entry) : entry),
+    }) };
   }
-  if (differences.length) {
-    data[ACCOUNT_STASH_STORAGE_KEY] = { ...stock, ...(inventory ? { inventory } : {}), cards, jewels };
+  if (differences.length || _fragments !== undefined || _runes !== undefined) {
+    data[ACCOUNT_STASH_STORAGE_KEY] = { ...legacyStock, ...(inventory ? { inventory } : {}), cards, jewels };
   }
   return { save: { ...save, data }, differences };
 }

@@ -23,6 +23,10 @@ import {
 } from '@entities/card';
 import type { Character } from '@entities/character';
 import {
+  isForgeSkillEffectKind,
+  ForgeSkillEffectKind,
+  readForgeState,
+  type ForgeSkillEffect,
   GearSlotKind,
   BASIC_ATTACK_SKILL_ID,
   EQUIPMENT_SLOTS,
@@ -39,12 +43,15 @@ import {
   JEWEL_FIXED_STAT_TO_PLAYER_STAT,
   JEWEL_TWO_HANDED_MULTIPLIER,
   getJewelValue,
+  getJewelRequiredJob,
+  canSocketJewelInSlot,
   parseJewelKey,
   JewelColor,
   JewelUtilityKind,
 } from '@entities/jewel';
 import { getJob, type JobDef } from '@entities/job';
 import { petBonuses, type PetCollection } from '@entities/pet';
+import { ACTIVE_SKILL_SPECS, getJobSkillPool } from '@entities/skill';
 import { TALENT_CATALOG, getJobLineage, type TalentStartSkill } from '@entities/talent';
 
 import {
@@ -154,6 +161,8 @@ export interface ComputedBattleStats {
 export interface ComputeStatsInput {
   /** 套用新版戰鬥的一階暴擊基礎值。 */
   readonly overflowRules?: boolean;
+  /** 舊快照續玩時保留原規則。 */
+  readonly forgeSkillRules?: boolean;
   readonly character: Character;
   readonly stash: AccountStash;
   readonly pets?: PetCollection;
@@ -688,6 +697,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
 
   // 3. 裝備基礎值、精煉、靜態詞條、稀有隱性、詞綴、卡片、寶石
   const jobLineage = getJobLineage(activeJobId);
+  const useForgeSkillRules = input.forgeSkillRules !== false && equipped.some(({ instance }) => readForgeState(instance));
+  const forgeSkillAffixes: ForgeSkillEffect[] = [];
   const equippedCardIds: number[] = [];
   for (const { instance } of equipped) {
     const def = getEquipmentById(instance.itemId);
@@ -707,6 +718,18 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     // 3d. 技能／普攻傷害詞綴（受精煉倍率）
     const refineMult = getGearAffixRefineMultiplier(instance);
     const typedAffixes = (instance.affixes ?? []) as readonly GearAffix[];
+    if (useForgeSkillRules && readForgeState(instance)) {
+      for (const { stat, value, skill, tags } of typedAffixes) {
+        if (!isForgeSkillEffectKind(stat) || !Number.isFinite(value)) continue;
+        if (stat === ForgeSkillEffectKind.Projectile) {
+          const spec = skill ? ACTIVE_SKILL_SPECS[skill] : undefined;
+          if (!spec || !jobLineage.some((job) => getJobSkillPool(job).includes(spec.id)) ||
+              (spec.needsShield && !hasShield) || (spec.weapons && (!weaponType || !spec.weapons.includes(weaponType)))) continue;
+        }
+        if (tags !== undefined && (!Array.isArray(tags) || !tags.every((tag) => typeof tag === 'string'))) continue;
+        forgeSkillAffixes.push({ stat, value, skill, tags });
+      }
+    }
     const skillAffixes = getSkillDamageAffixes(typedAffixes, refineMult);
     for (const sa of skillAffixes) {
       const key = sa.skill === BASIC_ATTACK_SKILL_ID ? basicSkillId : sa.skill;
@@ -734,6 +757,10 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
         if (typeof jewelKey !== 'string' || !jewelKey) continue;
         const parsed = parseJewelKey(jewelKey);
         if (!parsed) continue;
+        if (useForgeSkillRules && instance.forge !== undefined) {
+          const requiredJob = getJewelRequiredJob(parsed);
+          if (!canSocketJewelInSlot(parsed.color, def.slot) || (requiredJob && !jobLineage.includes(requiredJob))) continue;
+        }
         const val = getJewelValue(parsed, twoHandedMult);
         if (parsed.color === JewelColor.Aquamarine || parsed.color === JewelColor.Topaz || parsed.color === JewelColor.Emerald) {
           const statKey =
@@ -760,6 +787,10 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       }
     }
   }
+
+  const gearProjectiles = useForgeSkillRules ? stats.extraProjectiles : undefined;
+  const equipmentSkillMods = useForgeSkillRules
+    ? Object.fromEntries(Object.entries(skillMods).map(([id, mod]) => [id, { ...mod }])) : undefined;
 
   // 4. 天賦（屬性增量、技能修飾、起始技能、習得技能）
   const learnedSkills: string[] = [];
@@ -1066,6 +1097,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     freeChest: stats.freeChest,
     extraGemChance: stats.extraGemChance,
     skillMods,
+    ...(equipmentSkillMods && { equipmentSkillMods, forgeSkillAffixes, gearProjectiles }),
   };
 
   const derived: BattleDerivedPower = {

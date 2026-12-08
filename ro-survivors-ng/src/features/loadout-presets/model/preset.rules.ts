@@ -58,7 +58,7 @@ export function captureLoadoutPreset(
     const gear = stash.inventory.find((item) => item.uid === uid);
     if (!gear) continue;
     equippedMap[slot.id] = [gear.uid, gear.itemId];
-    if (gear.cards.length > 0) {
+    if (gear.forge === undefined && gear.cards.length > 0) {
       cardsMap[gear.uid] = [...gear.cards];
     }
   }
@@ -270,7 +270,7 @@ export function applyLoadoutPreset(
   const tryBorrowCard = (cardId: number): boolean => {
     for (const donorUid of borrowCandidates) {
       const donor = inventoryMap.get(donorUid);
-      if (!donor) continue;
+      if (!donor || donor.forge !== undefined) continue;
       const desired = presetCards[donorUid];
       const idx = donor.cards.findIndex(
         (cid, slotIdx) => cid === cardId && (desired?.[slotIdx] ?? null) !== cardId,
@@ -290,7 +290,7 @@ export function applyLoadoutPreset(
   // 先拔除目標裝備上與方案不符的卡片
   for (const [uid, targetCards] of Object.entries(presetCards)) {
     const gear = inventoryMap.get(uid);
-    if (!gear || !nextEquippedSet.has(uid) || !Array.isArray(targetCards)) continue;
+    if (!gear || gear.forge !== undefined || !nextEquippedSet.has(uid) || !Array.isArray(targetCards)) continue;
     let slots = gear.cards;
     for (let idx = 0; idx < slots.length; idx++) {
       if (slots[idx] !== null && slots[idx] !== (targetCards[idx] ?? null)) {
@@ -307,7 +307,7 @@ export function applyLoadoutPreset(
   // 逐孔鑲嵌方案卡片（庫存不足時嘗試借卡）
   for (const [uid, targetCards] of Object.entries(presetCards)) {
     const gear = inventoryMap.get(uid);
-    if (!gear || !nextEquippedSet.has(uid) || !Array.isArray(targetCards)) continue;
+    if (!gear || gear.forge !== undefined || !nextEquippedSet.has(uid) || !Array.isArray(targetCards)) continue;
     const def = getEquipmentById(gear.itemId);
     if (!def) continue;
     let slots = gear.cards;

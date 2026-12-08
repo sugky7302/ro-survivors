@@ -13,16 +13,21 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { AccountStash, GearInstance } from '@entities/account-stash';
+import type { AccountStash, EquipmentReference, GearInstance } from '@entities/account-stash';
+import { getCardById, getExpandedCardById } from '@entities/card';
 import type { Character } from '@entities/character';
 import { JobId } from '@entities/job';
 import {
+  ForgeSocketKind,
+  FORGE_SOCKET_REMOVAL_COST,
+  forgeSocketContents,
   formatItemDisplayName,
   getEquipmentById,
   getRarityByIndex,
   type GearAffix,
 } from '@entities/item';
 import {
+  JEWEL_BASIC_SKILL_PREFIX,
   JEWEL_BREAK_DUST,
   JEWEL_COLORS,
   JEWEL_COLOR_META,
@@ -46,7 +51,7 @@ import {
   type ParsedJewel,
 } from '@entities/jewel';
 import { AssetManifestService, resolveManifestIconUrl, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import {
   OverlayService,
   RoButtonDirective,
@@ -56,6 +61,13 @@ import {
 } from '@shared/ui';
 import {
   breakJewelsInStash,
+  canInsertForgeSocket,
+  canManageForgeSockets,
+  forgeSocketRemovalCost,
+  insertForgeSocket,
+  removeForgeSockets,
+  type ForgeSocketAddress,
+  type ForgeSocketRemoval,
   craftTargetedJewelInStash,
   isJewelSocketableGear,
   jewelSocketCount,
@@ -98,6 +110,19 @@ interface OwnedJewelRow {
   readonly iconUrl: string | null;
 }
 
+/** 孔位識別與目前顯示的鑲嵌物。 */
+interface ForgeHoleRow extends ForgeSocketAddress {
+  readonly id: string;
+  readonly value: string | number | null;
+}
+
+/** 保留按下確認時的孔位和值，避免選擇改變後拆錯孔。 */
+interface PendingSocketRemoval {
+  readonly uid: string;
+  readonly selection: readonly ForgeSocketRemoval[];
+  readonly cost: number;
+}
+
 @Component({
   selector: 'ro-jeweler-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -131,7 +156,7 @@ interface OwnedJewelRow {
           } @else {
           <div class="jw-split">
             <aside class="jw-side">
-              <div class="sub-head">Tier 3+ ({{ socketableGear().length }})</div>
+              <div class="sub-head">{{ 'equipment.sockets.gear' | translate }} ({{ socketableGear().length }})</div>
               <div class="cand-list">
                 @for (gear of socketableGear(); track gear.uid) {
                   <button
@@ -146,7 +171,7 @@ interface OwnedJewelRow {
                       }
                     </span>
                     <span class="cand-name" [class]="rarityCls(gear)">{{ gearName(gear) }}</span>
-                    <span class="hole-badge">{{ holesOf(gear).length }}</span>
+                    <span class="hole-badge">{{ gear.forge === undefined ? holesOf(gear).length : forgeHoles(gear).length }}</span>
                   </button>
                 }
               </div>
@@ -156,6 +181,55 @@ interface OwnedJewelRow {
               @if (selectedGear(); as gear) {
                 <div class="gear-title" [class]="rarityCls(gear)">{{ gearName(gear) }}</div>
 
+                @if (gear.forge !== undefined) {
+                  <p class="muted">{{ 'equipment.forge.balance' | translate: { zeny: stash().zeny ?? 0 } }}</p>
+                  <div class="forge-holes" data-forge-holes>
+                    @for (hole of forgeHoles(gear); track hole.id) {
+                      <div class="forge-hole">
+                        <button type="button" roButton size="small" [attr.data-forge-hole]="hole.id"
+                          [attr.aria-pressed]="forgeHole()?.id === hole.id" (click)="forgeHoleId.set(hole.id)">
+                          {{ ('equipment.sockets.' + hole.kind) | translate }} {{ hole.index + 1 }}
+                          · {{ socketName(hole) }}
+                        </button>
+                        @if (hole.value !== null) {
+                          <label>
+                            <input type="checkbox" [checked]="isMarked(hole.id)" (change)="toggleRemove(hole.id)" />
+                            {{ 'equipment.sockets.markRemoval' | translate: { zeny: removalPrice[hole.kind] } }}
+                          </label>
+                        }
+                      </div>
+                    }
+                  </div>
+                  @if (forgeHole(); as hole) {
+                    @if (hole.value === null && hole.kind !== socketKind.Rune) {
+                      <div class="sub-head">{{ 'equipment.sockets.insert' | translate }}</div>
+                      <div class="jewel-list">
+                        @for (entry of forgeChoices(); track entry.value) {
+                          <button type="button" class="jewel-row" (click)="insert(gear, hole, entry.value)">
+                            <span class="j-name">{{ entry.label }}</span>
+                            <span class="j-qty">×{{ entry.count }}</span>
+                          </button>
+                        } @empty {
+                          <div class="empty-note">{{ 'equipment.sockets.noCompatible' | translate }}</div>
+                        }
+                      </div>
+                    }
+                  }
+                  <button type="button" roButton size="small" data-forge-remove
+                    [disabled]="markedHoles().length === 0 || (stash().zeny ?? 0) < removalCost()"
+                    (click)="confirmRemoval(confirmation, gear)">
+                    {{ 'equipment.sockets.removeFor' | translate: { zeny: removalCost() } }}
+                  </button>
+                  <dialog #confirmation class="socket-confirmation" aria-labelledby="socket-confirm-title"
+                    (close)="settleRemoval(confirmation)">
+                    <h1 id="socket-confirm-title">{{ 'equipment.sockets.removeTitle' | translate }}</h1>
+                    <p>{{ 'equipment.sockets.removeHint' | translate: { zeny: pendingRemoval()?.cost ?? 0 } }}</p>
+                    <form method="dialog">
+                      <button roButton value="cancel" autofocus>{{ 'global.close' | translate }}</button>
+                      <button roButton value="confirm" variant="primary">{{ 'equipment.sockets.removeTitle' | translate }}</button>
+                    </form>
+                  </dialog>
+                } @else {
                 <div class="hole-row">
                   @for (key of holesOf(gear); track $index) {
                     <button
@@ -206,6 +280,7 @@ interface OwnedJewelRow {
                     <div class="empty-note">{{ 'npc.jeweler.noJewels' | translate }}</div>
                   }
                 </div>
+                }
               }
             </section>
           </div>
@@ -443,6 +518,14 @@ interface OwnedJewelRow {
     }
 
     .cand-list,
+    .forge-holes { display: grid; gap: 5px; margin-block: 8px; }
+    .forge-hole { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .forge-hole button[aria-pressed="true"] { outline: 2px solid var(--ro-green); }
+    .socket-confirmation { max-width: min(420px, 90vw); color: var(--ro-ink); background: var(--ro-panel); border: 1px solid var(--ro-line); }
+    .socket-confirmation form { display: flex; gap: 8px; justify-content: end; }
+    .socket-confirmation:modal, .socket-confirmation::backdrop { overscroll-behavior: contain; }
+    .socket-confirmation::backdrop { overflow: hidden; }
+
     .jewel-list {
       display: flex;
       flex-direction: column;
@@ -684,6 +767,8 @@ export class JewelerDialogComponent {
 
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
+  /** 檢查其他角色正在穿戴的裝備。 */
+  readonly otherCharacters = input<readonly EquipmentReference[]>([]);
 
   readonly stashChanged = output<JewelerChangeEvent>();
   readonly closed = output<void>();
@@ -713,7 +798,7 @@ export class JewelerDialogComponent {
 
   readonly hasTier3Content = computed(
     () =>
-      this.socketableGear().length > 0 ||
+      this.socketableGear().some((gear) => jewelSocketCount(gear) > 0) ||
       this.allOwnedJewels().length > 0 ||
       (this.stash().dust ?? 0) > 0,
   );
@@ -727,8 +812,110 @@ export class JewelerDialogComponent {
     return this.hasTier3Content() ? all : [all[0]!];
   });
 
+  /** 新制孔位選擇獨立於舊制寶石索引。 */
+  readonly forgeHoleId = signal<string | null>(null);
+  /** 本輪待拆卸的孔位。 */
+  readonly removalIds = signal<readonly string[]>([]);
+  /** 確認中使用的原始拆卸內容。 */
+  readonly pendingRemoval = signal<PendingSocketRemoval | null>(null);
+  /** 孔位種類及費用提供給範本。 */
+  readonly socketKind = ForgeSocketKind;
+  /** 每一件鑲嵌物的拆卸費。 */
+  readonly removalPrice = FORGE_SOCKET_REMOVAL_COST;
+
+  /** 依各類孔位的原順序建立顯示列。 */
+  forgeHoles(gear: GearInstance): readonly ForgeHoleRow[] {
+    return Object.values(ForgeSocketKind).flatMap((kind) =>
+      forgeSocketContents(gear, kind).map((value, index) => ({ id: `${kind}-${index}`, kind, index, value })));
+  }
+
+  /** 切換裝備後預設選擇第一孔。 */
+  readonly forgeHole = computed(() => {
+    const gear = this.selectedGear();
+    if (!gear || gear.forge === undefined) return undefined;
+    const holes = this.forgeHoles(gear);
+    return holes.find(({ id }) => id === this.forgeHoleId()) ?? holes[0];
+  });
+
+  /** 只列出可鑲入目前空孔的已持有物件。 */
+  readonly forgeChoices = computed(() => {
+    const gear = this.selectedGear();
+    const hole = this.forgeHole();
+    if (!gear || !hole || hole.value !== null) return [];
+    const character = this.character();
+    const stock = hole.kind === ForgeSocketKind.Card ? this.stash().cards
+      : hole.kind === ForgeSocketKind.Jewel ? this.stash().jewels ?? {} : {};
+    return Object.entries(stock).flatMap(([key, count]) => {
+      const value = hole.kind === ForgeSocketKind.Card ? Number(key) : key;
+      return count > 0 && canInsertForgeSocket(gear, hole, value, character.promotion ?? character.job)
+        ? [{ value, count, label: this.socketName({ ...hole, value }) }] : [];
+    });
+  });
+
+  /** 把所選孔位的目前鑲嵌物傳給報價與確認。 */
+  readonly markedHoles = computed<readonly ForgeSocketRemoval[]>(() => {
+    const gear = this.selectedGear();
+    if (!gear || gear.forge === undefined) return [];
+    return this.forgeHoles(gear).flatMap(({ id, kind, index, value }) =>
+      value !== null && this.isMarked(id) ? [{ kind, index, value }] : []);
+  });
+
+  /** 顯示這一批拆卸的總費用。 */
+  readonly removalCost = computed(() => forgeSocketRemovalCost(this.markedHoles()));
+
+  /** 翻譯鑲入的卡片、寶石或空孔。已保存的符文使用其 ID。 */
+  socketName({ kind, value }: ForgeHoleRow): string {
+    if (value === null) return this.i18n.t('equipment.sockets.empty');
+    if (kind === ForgeSocketKind.Jewel && typeof value === 'string') return this.formatJewelLabel(value);
+    if (kind === ForgeSocketKind.Card && typeof value === 'number') {
+      const card = getCardById(value) ?? getExpandedCardById(value);
+      if (card) return this.i18n.itemName(card.englishName ?? card.name);
+    }
+    return String(value);
+  }
+
+  /** 檢查該孔是否在目前拆卸選擇中。 */
+  isMarked(id: string): boolean {
+    return this.removalIds().includes(id);
+  }
+
+  /** 勾選或取消單一孔位。 */
+  toggleRemove(id: string): void {
+    this.removalIds.update((ids) => ids.includes(id) ? ids.filter((key) => key !== id) : [...ids, id]);
+  }
+
+  /** 提交有效的鑲嵌變更。 */
+  insert(gear: GearInstance, hole: ForgeSocketAddress, value: string | number): void {
+    const stash = insertForgeSocket(this.stash(), gear, hole, value, this.character(), this.otherCharacters());
+    if (stash) this.stashChanged.emit({ stash });
+  }
+
+  /** 在原生對話框中確認總費用。 */
+  confirmRemoval(dialog: HTMLDialogElement, gear: GearInstance): void {
+    const selection = this.markedHoles();
+    if (selection.length === 0 || dialog.open) return;
+    this.pendingRemoval.set({ uid: gear.uid, selection, cost: this.removalCost() });
+    dialog.showModal();
+  }
+
+  /** 確認後以最新庫存重新驗證並結算整批。 */
+  settleRemoval(dialog: HTMLDialogElement): void {
+    const confirmed = dialog.returnValue === 'confirm';
+    dialog.returnValue = '';
+    const request = this.pendingRemoval();
+    this.pendingRemoval.set(null);
+    if (!confirmed || !request) return;
+    const gear = this.stash().inventory.find(({ uid }) => uid === request.uid);
+    if (!gear) return;
+    const stash = removeForgeSockets(this.stash(), gear, request.selection, this.character().id, this.otherCharacters());
+    if (!stash) return;
+    this.removalIds.set([]);
+    this.stashChanged.emit({ stash });
+  }
+
   readonly socketableGear = computed<readonly GearInstance[]>(() =>
-    this.stash().inventory.filter((g) => isJewelSocketableGear(g)),
+    this.stash().inventory.filter((gear) => gear.forge === undefined ? isJewelSocketableGear(gear)
+      : canManageForgeSockets(gear, this.character().id, this.otherCharacters()) && this.forgeHoles(gear).length > 0),
   );
 
   readonly selectedGear = computed<GearInstance | null>(() => {
@@ -831,6 +1018,7 @@ export class JewelerDialogComponent {
   );
 
   constructor() {
+    void this.i18n.preloadDomains(['equipment', 'skill']);
     effect(() => {
       if (!this.hasTier3Content() && this.activeTab() !== this.defaultTab) {
         this.activeTab.set(this.defaultTab);
@@ -851,6 +1039,8 @@ export class JewelerDialogComponent {
   }
 
   selectGear(uid: string): void {
+    this.forgeHoleId.set(null);
+    this.removalIds.set([]);
     this.selectedGearUid.set(uid);
     this.selectedHole.set(0);
   }
@@ -915,7 +1105,8 @@ export class JewelerDialogComponent {
     const stone = this.i18n.translate(COLOR_NAME_KEYS[parsed.color]);
     const whatLabel =
       parsed.color === JewelColor.Ruby || parsed.color === JewelColor.Citrine
-        ? parsed.what
+        ? this.i18n.t(parsed.what.startsWith(JEWEL_BASIC_SKILL_PREFIX)
+            ? 'equipment.affix.basic' : `skill.${localeKeySegment(parsed.what)}.name`)
         : (JEWEL_FIXED_STAT_LABELS[parsed.what as FixedJewelStatKey] ?? parsed.what);
     return parsed.util ? `${stone} · ${whatLabel} (${JEWEL_UTILITY_LABELS[parsed.util]})` : `${stone} · ${whatLabel}`;
   }

@@ -1,19 +1,19 @@
 {
   "984": {
     "description": "精煉武器從 +8 至 +10",
-    "name": "神之金屬"
+    "name": "Oridecon"
   },
   "985": {
     "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
-    "name": "鋁"
+    "name": "Elunium"
   },
   "1010": {
     "description": "精煉任何裝備從 +1 至 +4",
-    "name": "強化武器金屬-級數一"
+    "name": "Phracon"
   },
   "1011": {
     "description": "精煉任何裝備從 +5 至 +7",
-    "name": "強化武器金屬-級數二"
+    "name": "Emveretarcon"
   },
   "1101": {
     "name": "Sword",
@@ -1498,11 +1498,11 @@
   },
   "7619": {
     "description": "鐵匠已不再使用此礦石",
-    "name": "濃縮鋁"
+    "name": "Elunium enriquecido"
   },
   "7620": {
     "description": "鐵匠已不再使用此礦石",
-    "name": "濃縮神之金屬"
+    "name": "Oridecon enriquecido"
   },
   "13001": {
     "name": "Dragon Killer",
@@ -2626,7 +2626,10 @@
       "legendary": "Legendario",
       "artifact": "Artefacto",
       "heirloom": "Reliquia familiar"
-    }
+    },
+    "skillElement": "Daño de habilidad de {element} +{percent}%",
+    "skillSummon": "Daño de ataques de invocación +{percent}%",
+    "skillHealing": "Curación de habilidad +{percent}%"
   },
   "discard": {
     "title": "Tirar objeto",
@@ -2649,5 +2652,22 @@
       "anotherOwner": "Es de otro personaje.",
       "cardOverflow": "Tu álbum está lleno; las cartas no pueden volver."
     }
+  },
+  "sockets": {
+    "openTitle": "Abrir ranuras",
+    "card": "Ranura de carta",
+    "jewel": "Ranura de gema",
+    "rune": "Ranura de runa",
+    "openFor": "Abrir · {count} × {material} + {zeny} Zeny",
+    "owned": "En reserva: {count}",
+    "fragments": "Fragmento de runa",
+    "gear": "Equipo con ranuras",
+    "empty": "Vacía",
+    "markRemoval": "Extraer por {zeny} Zeny",
+    "insert": "Insertar desde el almacén",
+    "noCompatible": "El almacén no tiene objetos compatibles.",
+    "removeFor": "Revisar extracción · {zeny} Zeny",
+    "removeTitle": "Extraer objetos seleccionados",
+    "removeHint": "Paga {zeny} Zeny para devolver los objetos seleccionados al almacén."
   }
 }

@@ -64,6 +64,8 @@ export const SKILL_TAG_LABEL_KEYS: Readonly<Record<SkillTag, string>> = {
   earth: 'skill.tag.earth',
   holy: 'skill.tag.holy',
   ghost: 'skill.tag.ghost',
+  summon: 'skill.tag.summon',
+  healing: 'skill.tag.healing',
 };
 
 export type SkillWikiTargetInfo =

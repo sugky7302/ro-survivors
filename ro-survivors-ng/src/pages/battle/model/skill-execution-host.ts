@@ -22,6 +22,8 @@ export interface PendingSkillEcho {
 export interface SkillHitContext {
   readonly attackMultiplier?: number;
   readonly extraEcho?: true;
+  /** 增發命中可傷害怪物，但不增加裝備觸發次數。 */
+  readonly suppressEquipmentProcs?: true;
 }
 
 /** 內部可變主動技能槽位執行期資料 */

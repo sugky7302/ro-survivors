@@ -49,6 +49,8 @@ export const SkillTag = {
   Pierce: 'pierce',
   Return: 'return',
   Orbit: 'orbit',
+  Summon: 'summon',
+  Healing: 'healing',
 } as const;
 /** 由 SkillTag 常數取得可用值。 */
 export type SkillTag = (typeof SkillTag)[keyof typeof SkillTag];
