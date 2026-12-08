@@ -70,6 +70,8 @@ export interface PickerChestSlotsView {
 /** 三選一覆蓋層的顯示資料。 */
 export interface PickerView {
   readonly isTower?: boolean;
+  /** 真正的神祇選單提供升階間隔。塔內一般樓層選卡省略。 */
+  readonly deityRankInterval?: number;
   readonly choices: readonly PickerChoiceView[];
   readonly source?: 'level' | 'bank' | 'chest' | 'shrine' | 'deity';
   readonly level?: number;

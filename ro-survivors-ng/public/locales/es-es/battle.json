@@ -1348,5 +1348,14 @@
     "archersFireX5a22e4b4": "¡Arqueros, disparad!",
     "epicX62001a82": "Épica",
     "epicXbf103e36": "Épico"
+  },
+  "skillDeity": {
+    "interval": "Dedica una sola habilidad. Su Deity sube un rango cada {levels} niveles.",
+    "basic": "La Deity aumenta el daño y la celeridad del ataque básico.",
+    "coldBolt": "Frío intenso: cada golpe tiene un {chance}% de probabilidad de infligir el doble de daño, incluso si el objetivo no está congelado.",
+    "fireWall": "Muro giratorio: el muro de fuego gira alrededor de su centro a 45 grados por segundo.",
+    "thunderstorm": "Lord of Vermilion: la tormenta termina con una descarga en toda el área. Cada pulso aporta a la descarga un {damage}% del daño de un pulso.",
+    "fireBolt": "Brasas: cada lanzamiento de Fire Bolt aumenta un {bonus}% el daño de las quemaduras durante {seconds} s, hasta un {cap}%.",
+    "fallback": "Las bonificaciones de la Deity aumentan con el rango."
   }
 }

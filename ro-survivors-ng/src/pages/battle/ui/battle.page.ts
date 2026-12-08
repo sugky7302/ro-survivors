@@ -4,6 +4,7 @@ import type { CheatCommand } from '@features/cheat-commands';
 import { ChatLogComponent } from '@widgets/chat-log';
 import { battleChatSkill, recordBattleChat } from '../model/battle-chat-log';
 import { BattlePickerChoiceKind, BattlePickupKind } from '../model/battle-state';
+import { SKILL_DEITY_RULE } from '../model/skill-deity';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -1828,9 +1829,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!p) return null;
     const player = this.state?.player;
     const manifest = this.manifest;
-    const translateFn = (text: string): string => this.label(text);
+    const translateFn: Translator = (key, args) => this.label(key, args);
     const choices = p.choices.map((choice) => {
-      const skill = choice.kind === BattlePickerChoiceKind.UpgradeSkill ? player?.skills.find((s) => s.id === choice.targetId) : undefined;
+      const skill = choice.kind === BattlePickerChoiceKind.UpgradeSkill || choice.kind === BattlePickerChoiceKind.Deity
+        ? player?.skills.find((s) => s.id === choice.targetId) : undefined;
       const flags = pickerChoiceFlags(choice, skill);
       const descriptionArgs = choice.kind === BattlePickerChoiceKind.RunItem
         ? { ...choice.descriptionArgs, value: choice.descriptionArgs?.['value'] ?? choice.amount ?? 0.1 }
@@ -1905,6 +1907,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       ...p,
       choices,
       isTower: this.stageId === 'endless',
+      deityRankInterval: p.choices.some((choice) => choice.kind === BattlePickerChoiceKind.Deity)
+        ? SKILL_DEITY_RULE.every : undefined,
       canAutoSelectChests: p.source === 'chest' && player
         ? hasAutoChestChoice(p.choices, player.runItemSlots)
         : false,

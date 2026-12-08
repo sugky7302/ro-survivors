@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import type { BattlePickerChoice } from './battle-state';
 import { pickerSkillEffects } from './picker-effect-rows';
 
@@ -42,4 +42,22 @@ it('舊快照若缺少數值行，從升級欄位恢復，複合片段分列', (
     ],
     lines: ['Efecto más fuerte'],
   });
+});
+
+it.each([
+  ['coldbolt', 'global.runItemEffect.damage.label', '+15%', 'coldBolt', { chance: 20 }],
+  ['fire_wall', 'skill.upgradeEffect.duration', '+25%', 'fireWall', undefined],
+  ['thunderstorm', 'global.runItemEffect.area.label', '+12%', 'thunderstorm', { damage: 15 }],
+  ['firebolt', 'global.runItemEffect.damage.label', '+15%', 'fireBolt', { bonus: 1, seconds: 4, cap: 20 }],
+  ['atk_rod', 'global.runItemEffect.haste.label', '+5', 'basic', undefined],
+] as const)('神祇卡 %s 產生正式效果列與技能專屬說明', (skillId, label, amount, description, args) => {
+  const choice: BattlePickerChoice = {
+    id: 'deity:' + skillId, kind: 'deity', targetId: skillId, rarity: 4,
+    titleKey: skillId, descriptionKey: 'skill.picker.chooseDeity', descriptionArgs: { n: 1 }, icon: '',
+  };
+  const translate = vi.fn((key: string) => key);
+  const copy = pickerSkillEffects(choice, undefined, translate, 'zh-TW');
+  expect(copy.effectRows).toEqual(expect.arrayContaining([expect.objectContaining({ label, amount, after: amount })]));
+  expect(copy.lines).toEqual(['battle.skillDeity.' + description]);
+  if (args) expect(translate).toHaveBeenCalledWith('battle.skillDeity.' + description, args);
 });

@@ -17,7 +17,7 @@
         <div id="pk-gain"><span aria-hidden="true">▲</span> {{ 'skill.picker.levelGains' | translate: gain }}</div>
       }
       @if (subtitleKey(); as subtitle) {
-        <p id="pk-sub">{{ subtitle | translate: chestArgs() }}</p>
+        <p id="pk-sub">{{ subtitle | translate: subtitleArgs() }}</p>
       }
     </header>
 

@@ -1,7 +1,9 @@
-import { ACTIVE_SKILL_SPECS, getSkillCountUnit, skillCountLabelKey, SkillType } from '@entities/skill';
+import { ACTIVE_SKILL_SPECS, deityEffectTexts, getSkillCountUnit, skillCountLabelKey, SkillType } from '@entities/skill';
 import { formatSignedStatValue, type Locale, type Translator } from '@shared/lib/i18n';
 import type { StatDeltaRow } from '@shared/ui';
 import { BattlePickerChoiceKind, type BattlePickerChoice, type BattlePickerUpgradeLine, type BattleSkillSlotState } from './battle-state';
+import { computeSkillDeityMod, thunderstormDeityDamagePerPulse } from './skill-deity';
+import { FIREBOLT_BURN_RAMP_MAX, FIREBOLT_BURN_RAMP_PER, FIREBOLT_BURN_RAMP_SECS } from './talent-hooks';
 
 /** 卡片上的數值標籤、倍率和單位。倍率將模型值換成顯示點數。 */
 type ValueSpec = readonly [labelKey: string, scale: number, unit?: 'percent'];
@@ -58,6 +60,42 @@ function upgradeLines(choice: BattlePickerChoice, skill: BattleSkillSlotState | 
   }];
 }
 
+/** 依神祇階級列出可比較的神祇加成。卡片會合計技能目前的同類加成。 */
+function deityUpgradeLines(choice: BattlePickerChoice, skill: BattleSkillSlotState | undefined, rank: number): BattlePickerUpgradeLine[] {
+  const effects = computeSkillDeityMod(choice.targetId, rank);
+  return Object.entries(effects?.mod ?? {}).flatMap(([aspect, amount]) => amount ? [{
+    part: { aspect, amount },
+    current: modifier(skill, aspect),
+    base: 0,
+  }] : []);
+}
+
+const ORIGINAL_STAT_LINE = /^\+\d+%? (?:de (?:daño|área|perforación|Celeridad|duración|velocidad de giro|alcance cuerpo a cuerpo|velocidad de proyectil)|proyectiles?|objetivos?|cargas?|orbes?|pulsos?)$/u;
+
+/** 描述各技能的神祇行為。可比較的加成由共用效果列呈現。 */
+function deityDescription(skillId: string, rank: number, translate: Translator): readonly string[] {
+  const key = 'battle.skillDeity.';
+  if (skillId.startsWith('atk_')) return [translate(key + 'basic')];
+  switch (skillId) {
+    case 'coldbolt': {
+      const chance = Number(computeSkillDeityMod(skillId, rank)?.hit['deepFreezeChance'] ?? 0);
+      return [translate(key + 'coldBolt', { chance: Math.round(chance * 100) })];
+    }
+    case 'fire_wall': return [translate(key + 'fireWall')];
+    case 'thunderstorm': return [translate(key + 'thunderstorm', {
+      damage: Math.round(thunderstormDeityDamagePerPulse(rank) * 100),
+    })];
+    case 'firebolt': return [translate(key + 'fireBolt', {
+      bonus: FIREBOLT_BURN_RAMP_PER * 100, seconds: FIREBOLT_BURN_RAMP_SECS,
+      cap: FIREBOLT_BURN_RAMP_PER * FIREBOLT_BURN_RAMP_MAX * 100,
+    })];
+    default: {
+      const original = deityEffectTexts(skillId, rank);
+      return deityEffectTexts(skillId, rank, translate).filter((_, index) => !ORIGINAL_STAT_LINE.test(original[index] ?? ''));
+    }
+  }
+}
+
 /** 去掉複合效果的外層，讓每個數值查找同一屬性的目前值。 */
 function flattenLine(line: BattlePickerUpgradeLine, skill: BattleSkillSlotState | undefined): BattlePickerUpgradeLine[] {
   const { part } = line;
@@ -75,9 +113,12 @@ export function pickerSkillEffects(
   choice: BattlePickerChoice, skill: BattleSkillSlotState | undefined, translate: Translator, locale: Locale,
 ): { readonly effectRows: readonly StatDeltaRow[]; readonly lines: readonly string[] } {
   const effectRows: StatDeltaRow[] = [];
-  const lines: string[] = [];
+  const deity = choice.kind === BattlePickerChoiceKind.Deity;
+  const rank = Math.max(1, Number(choice.descriptionArgs?.['n']) || 1);
+  const lines = deity ? [...deityDescription(choice.targetId, rank, translate)] : [];
+  const upgrades = deity ? deityUpgradeLines(choice, skill, rank) : upgradeLines(choice, skill);
   const speed = ACTIVE_SKILL_SPECS[choice.targetId]?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed';
-  for (const line of upgradeLines(choice, skill).flatMap((entry) => flattenLine(entry, skill))) {
+  for (const line of upgrades.flatMap((entry) => flattenLine(entry, skill))) {
     const { part } = line;
     if (part.aspect === 'effect') {
       lines.push(translate(part.text ?? 'skill.picker.strongerEffect'));
@@ -99,5 +140,6 @@ export function pickerSkillEffects(
       after: formatSignedStatValue(after, locale, unit),
     });
   }
+  if (deity && !effectRows.length && !lines.length) lines.push(translate('battle.skillDeity.fallback'));
   return { effectRows, lines };
 }

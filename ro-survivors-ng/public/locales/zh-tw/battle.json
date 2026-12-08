@@ -1348,5 +1348,14 @@
     "archersFireX5a22e4b4": "弓箭手，放箭！",
     "epicX62001a82": "史詩",
     "epicXbf103e36": "史詩"
+  },
+  "skillDeity": {
+    "interval": "只能奉獻一項技能。每升 {levels} 級，神祇提升一階。",
+    "basic": "神祇強化普攻的傷害與急速。",
+    "coldBolt": "極寒：每次命中有 {chance}% 機率造成兩倍傷害，即使目標沒有凍結。",
+    "fireWall": "旋轉火牆：火牆存在時，每秒繞中心旋轉 45 度。",
+    "thunderstorm": "怒雷強擊：雷爆術結束時在整個範圍落雷。每次原有脈衝為這道落雷提供相當於單次脈衝 {damage}% 的傷害。",
+    "fireBolt": "餘燼：每次施放火箭術使燃燒傷害提高 {bonus}%，持續 {seconds} 秒，最多提高 {cap}%。",
+    "fallback": "神祇加成隨階級提升。"
   }
 }

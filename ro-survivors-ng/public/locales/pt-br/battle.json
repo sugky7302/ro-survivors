@@ -1348,5 +1348,14 @@
     "archersFireX5a22e4b4": "Arqueiros, atirem!",
     "epicX62001a82": "Épica",
     "epicXbf103e36": "Épico"
+  },
+  "skillDeity": {
+    "interval": "Dedique uma única habilidade. Sua Divindade sobe um grau a cada {levels} níveis.",
+    "basic": "A Divindade aumenta o dano e a celeridade dos ataques básicos.",
+    "coldBolt": "Frio intenso: cada acerto tem {chance}% de chance de causar o dobro de dano, mesmo contra alvos que não estejam congelados.",
+    "fireWall": "Muralha giratória: a muralha de fogo gira em torno do próprio centro a 45 graus por segundo.",
+    "thunderstorm": "Ira de Thor: a tempestade termina com uma descarga em toda a área. Cada pulso anterior soma à descarga {damage}% do dano de um pulso.",
+    "fireBolt": "Brasas: cada conjuração de Lanças de Fogo aumenta o dano das queimaduras em {bonus}% por {seconds} s, até {cap}%.",
+    "fallback": "Os bônus da Divindade aumentam com o grau."
   }
 }

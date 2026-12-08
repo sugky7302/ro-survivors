@@ -19,6 +19,11 @@ export function skillDeityRankForLevel(level: number): number {
   return 1 + Math.floor((lv - SKILL_DEITY_RULE.level) / SKILL_DEITY_RULE.every);
 }
 
+/** 依原作 nT 計算怒雷強擊中每個脈衝的傷害比例。 */
+export function thunderstormDeityDamagePerPulse(rank: number): number {
+  return 0.15 + 0.01 * (rank - 1);
+}
+
 /** 單一技能在指定 Deity 階級下的數值修飾與命中旗標（對齊 `kp.deityMod(e)`）。 */
 export interface SkillDeityMod {
   readonly mod: Partial<BattleSkillModDelta>;

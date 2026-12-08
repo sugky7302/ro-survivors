@@ -1348,5 +1348,14 @@
     "archersFireX5a22e4b4": "Archers, fire!",
     "epicX62001a82": "Epic",
     "epicXbf103e36": "Epic"
+  },
+  "skillDeity": {
+    "interval": "Dedicate one skill. Its Deity gains a rank every {levels} levels.",
+    "basic": "The Deity grants basic attacks extra damage and haste.",
+    "coldBolt": "Intense Cold: each hit has a {chance}% chance to deal double damage, even against unfrozen targets.",
+    "fireWall": "Rotating Wall: the fire wall rotates around its center at 45 degrees per second.",
+    "thunderstorm": "Lord of Vermilion: the storm ends with a strike across its entire area. Each preceding pulse adds {damage}% of one pulse’s damage to the final strike.",
+    "fireBolt": "Embers: each Fire Bolt cast increases burn damage by {bonus}% for {seconds} seconds, up to {cap}%.",
+    "fallback": "Deity bonuses grow with rank."
   }
 }

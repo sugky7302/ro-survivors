@@ -5378,7 +5378,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         targetId: skillId,
         rarity: 4,
         titleKey: spec?.name ?? skillId,
-        descriptionKey: 'skill.picker.chooseDeity',
+        descriptionKey: '',
         descriptionArgs: { n: rank },
         icon: spec?.icon ?? '',
         badgeKey: 'skill.picker.deity',

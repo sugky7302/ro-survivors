@@ -6,7 +6,7 @@ import {
 } from '@entities/character';
 import { ForgeQuality, getRarityByIndex } from '@entities/item';
 import { chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
-import { deityEffectTexts, getSkill, SkillTooltipDirective } from '@entities/skill';
+import { getSkill, SkillTooltipDirective } from '@entities/skill';
 import { translateBattleLabel, BattleLabelPipe, formatLocale, TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 import { RoQualityTooltipDirective, StatDeltaRowsComponent } from '@shared/ui';
 import { PICKER_SKILL_COPY } from '../model/picker-skill-copy';
@@ -124,13 +124,17 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
         : this.cards().some((card) => card.isNewSkill);
       return hasFreeSlot ? 'skill.picker.chooseASkill' : 'skill.picker.upgradeASkill';
     }
+    if (view.deityRankInterval !== undefined) return 'battle.skillDeity.interval';
     if (view.source === 'chest') {
       return view.chestCost === undefined ? 'skill.picker.chooseAnItem' : 'skill.picker.chooseAPieceCostZeny';
     }
     return '';
   });
 
-  protected readonly chestArgs = computed(() => ({ cost: this.picker().chestCost ?? 0 }));
+  protected readonly subtitleArgs = computed(() => ({
+    cost: this.picker().chestCost ?? 0,
+    levels: this.picker().deityRankInterval ?? 0,
+  }));
 
   protected readonly gainArgs = computed(() => {
     const level = this.picker().level;
@@ -258,6 +262,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   private buildCard(choice: PickerChoiceView) {
     const [kind, id] = choice.id.split(':');
     const skillId = choice.targetId ?? id;
+    const deity = kind === 'deity';
     const isNewSkill = this.isLevelPicker() &&
       (kind === 'new' || kind === 'passive' || choice.freshKey === 'skill.picker.newSkill');
     const skill = isNewSkill && skillId ? getSkill(skillId) : undefined;
@@ -270,18 +275,21 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const descriptionKey = source?.descriptionKey ?? choice.descriptionKey;
     const effectRows = isNewSkill ? [] : choice.effectRows ?? [];
     const lines = choice.lines?.length ? choice.lines
-      : effectRows.length === 0 && descriptionKey && descriptionKey !== 'skill.picker.newSkill' && descriptionKey !== typeKey
-        ? [this.label(descriptionKey, choice.descriptionArgs)] : [];
+      : deity
+        ? (effectRows.length ? [] : [this.i18n.translate('battle.skillDeity.fallback')])
+        : effectRows.length === 0 && descriptionKey && descriptionKey !== 'skill.picker.newSkill' && descriptionKey !== typeKey
+          ? [this.label(descriptionKey, choice.descriptionArgs)] : [];
 
-    const rarity = this.cardRarity(choice.rarity);
+    const rarity = deity ? getRarityByIndex(ForgeQuality.Epic) : this.cardRarity(choice.rarity);
     const quality = rarity.index;
     const deityRank = Number(choice.descriptionArgs?.['n'] ?? 1);
-    const tooltip = kind === 'deity' && skillId ? runItemTooltip({
+    const tooltip = deity ? runItemTooltip({
       slot: 'skill',
       title,
       quality,
       icon: this.iconUrl(choice.icon),
-      lines: deityEffectTexts(skillId, deityRank, (key) => this.label(key)),
+      lines,
+      effectRows,
       stacks: deityRank,
     }, (key, args) => this.label(key, args)) : this.picker().isTower ? {
       title, quality,
