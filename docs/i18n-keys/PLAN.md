@@ -4,8 +4,8 @@
 
 - 程式與樣板只使用語言 key，不再使用某一種語言的原文當作 key。
   例如 `{{ 'global.version' | translate }}`，不是 `{{ 'Versión nueva' | translate }}`。
-- 每個語系的文字放在一份 JSON：`ro-survivors-ng/public/locales/<語系>/translate.json`。
-- JSON 使用多層結構，key 用 `.` 分隔層級。
+- 每個語系的文字依領域分成多份 JSON：`ro-survivors-ng/public/locales/<語系>/<領域>.json`，例如 `equipment.json`、`attribute.json`、`skill.json`、`pet.json`。不集中在單一檔案，避免檔案過大。
+- key 的第一段就是領域，也就是檔名；其餘各段是檔內的多層結構。
 - 預設語系與缺字時的後備語系都是繁體中文（`zh-tw`）。
 
 這是使用者的決定（2026-12-08），取代原本「以西班牙文原文為 key、缺字時顯示西班牙文」的做法。
@@ -27,31 +27,47 @@
 
 設定中儲存的舊 Locale id 要能自動對應到新的語系資料夾，玩家不需要重新選語言。
 
-## 4. JSON 格式
+## 4. JSON 格式與領域檔
+
+key `pet.training.title` 放在 `public/locales/zh-tw/pet.json`，檔內省略第一段 `pet`：
 
 ```json
 {
-  "global": {
-    "version": "新版本",
-    "reload": "重新載入"
-  },
-  "pet": {
-    "training": {
-      "title": "寵物技能"
-    }
+  "training": {
+    "title": "寵物技能",
+    "refund": "退回 {n} Zeny"
   }
 }
 ```
 
+領域檔（第一段 key）：
+
+| 領域檔 | 內容 |
+|---|---|
+| `global.json` | 共用按鈕、通用詞、PWA 提示、錯誤訊息 |
+| `app.json`、`title.json`、`settings.json` | 外層介面、標題畫面、設定 |
+| `plaza.json`、`npc.json` | 廣場與 NPC 對話 |
+| `character.json` | 角色視窗各分頁 |
+| `attribute.json` | 素質（STR、AGI…）、屬性、種族、體型等詞彙 |
+| `equipment.json` | 裝備、道具、精煉、插卡相關 |
+| `card.json` | 卡片 |
+| `skill.json` | 技能名稱、說明、升級文字 |
+| `talent.json`、`job.json` | 天賦、職業 |
+| `pet.json` | 寵物、寵物技能 |
+| `monster.json` | 怪物名稱與分類 |
+| `battle.json`、`hud.json` | 戰鬥、HUD、升級選單、暫停結算 |
+| `stage.json`、`map.json` | 選關、地圖、關卡 |
+| `wiki.json`、`achievement.json`、`festival.json`、`tower.json` | 百科、成就、節慶、無盡之塔 |
+
+- 單一領域檔超過約 200 KB 時，再依第二段拆成子檔（例如 `skill.json` 拆成 `skill/swordman.json`），key 不變。
 - key 全部使用小寫英文與數字，單字之間用 camelCase，例如 `pet.training.needPet`。
-- 第一層是領域：`global`（共用按鈕與通用詞）、`app`、`title`、`plaza`、`battle`、`hud`、`stage`、`character`、`pet`、`wiki`、`settings`、`skill`、`monster`、`item`、`card`、`talent`、`job`、`map` 等。
 - 資料類 key 使用 `<分類>.<id>.<欄位>`，例如 `skill.firebolt.name`、`monster.poring.name`。
-- 變數用 `{名稱}`，例如 `"pet.training.refund": "退回 {n} Zeny"`。
-- 複數與數字格式沿用現有的 `locale-format` 規則。
+- 變數用 `{名稱}`。複數與數字格式沿用現有的 `locale-format` 規則。
 
 ## 5. 載入與後備
 
-- 啟動時（`provideAppInitializer`）以 `fetch` 載入目前語系與 `zh-tw` 兩份 JSON；兩者相同時只載入一次。
+- 啟動時（`provideAppInitializer`）載入目前語系與 `zh-tw` 的 `global.json`。
+- 其他領域檔依路由需求預先載入：每個路由宣告需要的領域（例如戰鬥頁需要 `battle`、`hud`、`skill`、`monster`），在進入路由前以 resolver 平行載入目前語系與 `zh-tw`，載入完才顯示畫面，避免閃爍。已載入的領域留在記憶體。
 - 查找順序：目前語系 → `zh-tw` → key 本身。開發模式在 console 警告缺字。
 - 切換語言時載入新語系，不重新整理頁面。
 - Service worker 要把 `locales/**` 加入預先快取，離線也能使用。
@@ -70,7 +86,7 @@
 | 階段 | 內容 |
 |---|---|
 | K0 | 基礎建設：JSON 載入器、多層 key 查找、後備 `zh-tw`、pipe／service 支援 key、service worker 快取、檢查腳本、快照工具。暫時保留舊的原文 key 查找作為相容層，讓後續可以分批遷移。 |
-| K1 | 產生器：把現有 TS 字典（`shared/lib/i18n/data/*.ts`）轉成五份 JSON，依呼叫位置自動命名 key，並產生「原文 → key」對照表。 |
+| K1 | 產生器：把現有 TS 字典（`shared/lib/i18n/data/*.ts`）依領域轉成各語系的領域檔，依呼叫位置自動命名 key，並產生「原文 → key」對照表。 |
 | K2 | `app`、`title`、`settings`、`global` 等外層介面改用 key。 |
 | K3 | 廣場與 NPC 對話（plaza、petkeeper、商店、鐵匠、珠寶商）。 |
 | K4 | 角色視窗（裝備、背包、卡片、寵物、外觀、狀態、職業、天賦）。 |
@@ -84,7 +100,7 @@
 ## 8. 驗收條件
 
 - 程式中沒有以任何語言原文當作翻譯 key 的呼叫。
-- `public/locales/` 下五個語系都有 `translate.json`，結構一致。
+- `public/locales/` 下五個語系都有相同的領域檔，結構一致。
 - 預設語系是繁體中文；缺字時顯示繁體中文。
 - 離線可以切換語言。
 - 五個語系的畫面文字與遷移前相同（使用者另外要求修改的文字除外）。
