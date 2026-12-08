@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import {
   TALENT_POINTS_PER_ROW,
+  talentRowRequirement,
   canAllocateTalent,
   getBranchSpentPoints,
   getConflictingPath,
@@ -581,7 +582,8 @@ export class TalentTreeBoardComponent {
       const dimmed = spec !== undefined && spec !== branch.index;
 
       const tiers = Array.from({ length: Math.max(0, rows - 1) }, (_, idx) => {
-        const needed = (idx + 1) * TALENT_POINTS_PER_ROW;
+        // 原作 talentRowRequirement：騎乘分支（騎士／十字軍第 0 分支）第 2 列 2 點、第 5 列 19 點。
+        const needed = talentRowRequirement(jobId, branch.index, idx + 1);
         return {
           topPct: ((idx + 1) / rows) * 100,
           needed,
@@ -699,7 +701,7 @@ export class TalentTreeBoardComponent {
     if (node.row > 0 && !meetsRowRequirement(node, alloc)) {
       warns.push(
         this.i18n.translate('Requiere {n} puntos en {branch}.', {
-          n: node.row * TALENT_POINTS_PER_ROW,
+          n: talentRowRequirement(node.job, node.branch, node.row),
           branch: this.i18n.translate(branchName),
         }),
       );

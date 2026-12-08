@@ -21,9 +21,11 @@ import {
   getTalentTreeColumns,
   hasInvalidJobOrOverBudget,
   isAllocationTreeValid,
+  meetsRowRequirement,
   resetJobTalents,
   resetSpecialization,
   sanitizeTalentAllocations,
+  talentRowRequirement,
 } from '../index';
 
 describe('entities/talent 靜態資料完整性', () => {
@@ -161,5 +163,91 @@ describe('entities/talent 血統點數預算與基本加退點規則', () => {
     const mixed = { [swRow0.id]: 1, 'knight.0.dummy': 0 };
     expect(resetJobTalents(mixed, 'swordsman')).toEqual({});
     expect(getTalentDescription(getTalentById(swRow0.id)!, 1).length).toBeGreaterThan(0);
+  });
+});
+
+describe('騎乘職業的天賦列需求（上游 6641016，U8）', () => {
+  // 原作 `talentRowRequirement`（soul_linker `function gm(` 區段）：
+  // 只有 knight 與 crusader 的第 0 分支不同 → 第 2 列 2 點、第 5 列 19 點；其餘 row * 5。
+  const ordinary = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45];
+  const mounted = [0, 2, 10, 15, 19, 25, 30, 35, 40, 45];
+
+  it('只有騎士與十字軍第 0 分支的第 2、5 列不同', () => {
+    const jobs = [
+      'novice', 'swordsman', 'knight', 'crusader', 'wizard', 'sage', 'hunter', 'bard',
+      'priest', 'monk', 'assassin', 'rogue', 'blacksmith', 'alchemist', 'taekwon',
+      'ninja', 'gunslinger', 'star_gladiator', 'soul_linker',
+    ];
+    for (const job of jobs) {
+      for (let branch = 0; branch < 3; branch++) {
+        const actual = Array.from({ length: 10 }, (_, row) => talentRowRequirement(job, branch, row));
+        const expected = (job === 'knight' || job === 'crusader') && branch === 0 ? mounted : ordinary;
+        expect(actual, `${job} 分支 ${branch}`).toEqual(expected);
+      }
+    }
+  });
+
+  it('第 2 列在 2 點時解鎖、只有 1 點時仍鎖住', () => {
+    for (const job of ['knight', 'crusader']) {
+      const rowOne = getJobTalents(job).find((n) => n.branch === 0 && n.row === 1)!;
+      const two = { [`${job}.0.s1`]: 1, [`${job}.0.p0`]: 1 };
+      expect(meetsRowRequirement(rowOne, two), `${job} 2 點`).toBe(true);
+
+      const one = { [`${job}.0.p0`]: 1 };
+      expect(meetsRowRequirement(rowOne, one), `${job} 1 點`).toBe(false);
+      expect(canAllocateTalent(rowOne, job, 50, one)).toBe(false);
+    }
+  });
+
+  it('第 5 列在 19 點時解鎖，18 點時仍鎖住（任一互斥路線都相同）', () => {
+    for (const job of ['knight', 'crusader']) {
+      const rowFour = getJobTalents(job).find((n) => n.branch === 0 && n.row === 4)!;
+      // 第 0~3 列的前置投資：s1(1) + p0(1) + p1(5) + p2(5) + 路線 s1a1(3)+s1a2(3) = 18，
+      // 再加 s2(1) 為 19。
+      const base = {
+        [`${job}.0.s1`]: 1,
+        [`${job}.0.p0`]: 1,
+        [`${job}.0.p1`]: 5,
+        [`${job}.0.p2`]: 5,
+        [`${job}.0.s1a1`]: 3,
+        [`${job}.0.s1a2`]: 3,
+      };
+      expect(Object.values(base).reduce((sum, n) => sum + n, 0)).toBe(18);
+      expect(meetsRowRequirement(rowFour, base), `${job} 18 點`).toBe(false);
+
+      const nineteen = { ...base, [`${job}.0.s2`]: 1 };
+      expect(Object.values(nineteen).reduce((sum, n) => sum + n, 0)).toBe(19);
+      expect(meetsRowRequirement(rowFour, nineteen), `${job} 19 點`).toBe(true);
+      const rowFourSkill = getJobTalents(job).find((n) => n.branch === 0 && n.row === 4 && n.id.endsWith('s2a1'))!;
+      expect(meetsRowRequirement(rowFourSkill, nineteen)).toBe(true);
+    }
+  });
+
+  it('同列、後列與其他分支的點數不能充抵騎乘分支的需求', () => {
+    const job = 'knight';
+    const rowFour = getJobTalents(job).find((n) => n.branch === 0 && n.row === 4)!;
+    const points = {
+      [`${job}.0.p0`]: 1,
+      [`${job}.0.p1`]: 5,
+      [`${job}.0.p2`]: 5,
+      [`${job}.0.s1a1`]: 3,
+      [`${job}.0.s1a2`]: 3,
+      // 同列（第 5 列）與其他分支的點數不算前置投資。
+      [`${job}.0.p3`]: 2,
+      [`${job}.1.p0`]: 5,
+    };
+    expect(meetsRowRequirement(rowFour, points)).toBe(false);
+  });
+
+  it('非騎乘分支仍維持每列 5 點門檻', () => {
+    const knightBranch1 = getJobTalents('knight').filter((n) => n.branch === 1);
+    const rowTwo = knightBranch1.find((n) => n.row === 2)!;
+    const five = Object.fromEntries(
+      knightBranch1.filter((n) => n.row < 2).map((n) => [n.id, Math.min(n.maxRank, 5)]),
+    );
+    expect(Object.values(five).reduce((sum, n) => sum + n, 0)).toBeGreaterThanOrEqual(10);
+    expect(meetsRowRequirement(rowTwo, five)).toBe(true);
+    const fourPoints = { [Object.keys(five)[0]!]: 4 };
+    expect(meetsRowRequirement(getJobTalents('knight').find((n) => n.branch === 1 && n.row === 1)!, fourPoints)).toBe(false);
   });
 });

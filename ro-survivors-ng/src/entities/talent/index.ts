@@ -37,6 +37,7 @@ export {
   getTalentPointsBudget,
   getTalentTreeColumns,
   getTotalSpentPoints,
+  talentRowRequirement,
   hasInvalidJobOrOverBudget,
   hasNoPathConflict,
   isAllocationTreeValid,

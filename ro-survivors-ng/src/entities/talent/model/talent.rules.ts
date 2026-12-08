@@ -147,7 +147,25 @@ export function hasInvalidJobOrOverBudget(
   );
 }
 
-/** 檢查節點是否滿足所在列的點數門檻（同分支前置列總點數 >= row * 5，對應 bundle o5） */
+/**
+ * 每一列需要的同分支前置點數（原作 `talentRowRequirement`，soul_linker `function gm(` 區段）。
+ * 原作：`if (branch===0 && (job==='knight'||job==='crusader')) { if (row===1) return 2; if (row===4) return 19; }`
+ * 其餘為 `row * JT`（JT = 5）。騎士與十字軍的第 0 分支是騎乘分支（Riding 只需 1 點），
+ * 因此第 2 列只要 2 點、第 5 列只要 19 點就解鎖。
+ */
+export function talentRowRequirement(
+  job: string,
+  branch: number,
+  row: number,
+): number {
+  if (branch === 0 && (job === 'knight' || job === 'crusader')) {
+    if (row === 1) return 2;
+    if (row === 4) return 19;
+  }
+  return row * TALENT_POINTS_PER_ROW;
+}
+
+/** 檢查節點是否滿足所在列的點數門檻（同分支前置列總點數 >= 該列需求，對應 bundle o5） */
 export function meetsRowRequirement(
   node: TalentNodeDefinition,
   allocations: TalentAllocationMap,
@@ -155,7 +173,7 @@ export function meetsRowRequirement(
   return (
     getBranchSpentPoints(node.job, node.branch, allocations) -
       getSpentPointsFromRow(node, allocations) >=
-    node.row * TALENT_POINTS_PER_ROW
+    talentRowRequirement(node.job, node.branch, node.row)
   );
 }
 
@@ -268,7 +286,7 @@ export function canDeallocateTalent(
     .every(
       (other) =>
         getBranchSpentPoints(node.job, node.branch, next) - getSpentPointsFromRow(other, next) >=
-          other.row * TALENT_POINTS_PER_ROW && meetsPrerequisites(other, next),
+          talentRowRequirement(other.job, other.branch, other.row) && meetsPrerequisites(other, next),
     );
 }
 
