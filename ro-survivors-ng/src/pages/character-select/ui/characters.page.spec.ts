@@ -12,6 +12,9 @@ import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { CharactersComponent } from './characters.page';
 import { measurePaperdollBounds } from '@shared/lib/assets';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 const manifest: AssetManifest = {
   sprites: {},
@@ -58,7 +61,7 @@ it('B2/B4 由選角匯入與再匯出 v1，刷新欄位與摘要，重開後保�
     downloads.push(this.download);
   });
   try {
-    await TestBed.inject(TranslateService).initialize();
+    await TestBed.inject(TranslateService).preloadDomains(['character', 'job', 'equipment']);
     const fixture = TestBed.createComponent(CharactersComponent);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
@@ -345,7 +348,7 @@ describe('本機角色選擇頁', () => {
           },
         ],
       }).compileComponents();
-      await TestBed.inject(TranslateService).setLocale('zh-TW');
+      await TestBed.inject(TranslateService).preloadDomains(['character', 'job']);
       const fixture = TestBed.createComponent(CharactersComponent);
       fixture.detectChanges();
       await fixture.whenStable();

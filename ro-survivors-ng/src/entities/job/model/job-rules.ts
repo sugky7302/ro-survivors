@@ -1,3 +1,4 @@
+import { localeKeySegment } from '@shared/lib/i18n';
 import { JOBS } from './data/jobs.data';
 import type { JobDef, JobId } from './job';
 
@@ -29,4 +30,12 @@ export function getFirstJobs(): readonly JobDef[] {
 /** 回傳職業的起始武器技能 id。 */
 export function getStartSkill(id: JobId): string | undefined {
   return getJob(id)?.start;
+}
+
+/** 取得職業名稱、女性名稱或介紹的多層翻譯 key。 */
+export function jobTranslationKey(
+  job: JobDef,
+  field: 'name' | 'femaleName' | 'description' = 'name',
+): string {
+  return `job.${localeKeySegment(job.id)}.${field}`;
 }

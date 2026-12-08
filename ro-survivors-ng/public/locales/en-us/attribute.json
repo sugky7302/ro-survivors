@@ -30,5 +30,13 @@
     "large": "Large",
     "medium": "Medium",
     "small": "Small"
+  },
+  "stat": {
+    "str": "STR",
+    "agi": "AGI",
+    "vit": "VIT",
+    "int": "INT",
+    "dex": "DEX",
+    "luk": "LUK"
   }
 }

@@ -5,6 +5,9 @@ import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
 import { describe, expect, it } from 'vitest';
 import { ExpandedContentSetting, readExpandedContentSetting } from '../model/expanded-content';
 import { SettingsComponent } from './settings.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 function memoryStorage(initial: Record<string, string> = {}): StoragePort {
   const map = new Map<string, string>(Object.entries(initial));
@@ -25,7 +28,7 @@ describe('SettingsComponent 與 ExpandedContentSetting（擴充內容設定）',
       providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }],
     });
     const i18n = TestBed.inject(TranslateService);
-    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['settings']);
     const expanded = TestBed.inject(ExpandedContentSetting);
     expect(expanded.isEnabled()).toBe(true);
 
@@ -71,7 +74,7 @@ describe('SettingsComponent 與 ExpandedContentSetting（擴充內容設定）',
     });
     const i18n = TestBed.inject(TranslateService);
 
-    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['settings']);
     expect(i18n.translate('Contenido ampliado')).toBe('擴充內容');
     expect(i18n.translate('Ampliado')).toBe('擴充');
     expect(i18n.translate('+15% de daño a Grande')).toBe('對大型目標傷害 +15%');

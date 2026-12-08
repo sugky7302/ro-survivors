@@ -1,9 +1,45 @@
 {
   "later": "あとで",
-  "legacyR": {
-    "roSurvivorsCom": "ro-survivors.com"
-  },
+  "legacyR": {},
   "newVersion": "新バージョン",
   "reload": "再読み込み",
-  "updateDescription": "ゲームの新しいバージョンがあります。ページを再読み込みして適用してください。タイトル画面でダウンロードされ、すぐに戻れます。"
+  "updateDescription": "ゲームの新しいバージョンがあります。ページを再読み込みして適用してください。タイトル画面でダウンロードされ、すぐに戻れます。",
+  "backup": {
+    "reauthorize": "自動バックアップを再有効化"
+  },
+  "name": "名前",
+  "previous": "Anterior",
+  "next": "Siguiente",
+  "gameLoadFailed": "No se pudo cargar el juego.",
+  "retry": "再試行",
+  "cancel": "キャンセル",
+  "create": "作成",
+  "music": "BGM",
+  "loading": "読み込み中…",
+  "close": "閉じる",
+  "options": "設定",
+  "auto": "自動",
+  "language": "言語",
+  "move": "移動",
+  "accept": "承諾",
+  "saveChangesFailed": "変更を保存できませんでした。",
+  "understood": "了解",
+  "brand": {
+    "subtitle": "ラグナロクオンラインに着想を得たサバイバーズゲーム",
+    "website": "ro-survivors.com"
+  },
+  "delete": "削除",
+  "rename": "名前変更",
+  "sort": "並び替え",
+  "wiki": "ウィキ",
+  "credits": "クレジット",
+  "backToTitle": "タイトル画面に戻る",
+  "talents": "タレント",
+  "install": "インストール",
+  "version": "バージョン{v}",
+  "saveLoadFailed": "ゲームを読み込めませんでした。",
+  "window": {
+    "defaultCloseLabel": "關閉"
+  },
+  "confirm": "OK"
 }

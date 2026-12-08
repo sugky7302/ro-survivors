@@ -1,24 +1,71 @@
 {
-  "legacyA": {
-    "abrirEnUnaPaginaAparte": "Abrir en una página aparte ↗",
-    "actualizandoP": "Actualizando… {p}%"
+  "legacyA": {},
+  "legacyC": {},
+  "legacyE": {},
+  "legacyG": {},
+  "legacyJ": {},
+  "legacyN": {},
+  "legacyR": {},
+  "news": {
+    "title": "Novedades",
+    "unread": "Novedades sin leer",
+    "empty": "Pronto habrá novedades.",
+    "today": "Novedades de hoy",
+    "unavailable": "La actualización de hoy no se puede mostrar. Vuelve a cargar la página más tarde.",
+    "history": "Historial completo"
   },
-  "legacyC": {
-    "cargandoP": "Cargando… {p}%"
+  "legal": {
+    "notice": "Aviso legal, normas y privacidad",
+    "footer": "RO Survivors es un fan game no oficial y gratuito, sin anuncios ni compras. No está afiliado, patrocinado ni respaldado por Gravity Co., Ltd. ni por Lee Myoung-Jin (studio DTDS). Ragnarok Online y sus personajes, gráficos y músicas son propiedad de sus respectivos dueños. © Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS).",
+    "openPage": "Abrir en una página aparte ↗"
   },
-  "legacyE": {
-    "eligeJobEmpunaTuArmaYAguantaLaHordaSinDescarga": "Elige job, empuña tu arma y aguanta la horda. Sin descargas."
-  },
-  "legacyG": {
-    "geffenTeEspera": "Geffen te espera"
-  },
-  "legacyJ": {
-    "jugar": "¡Jugar!"
-  },
-  "legacyN": {
-    "noSePudoCargarElJuegoPulsaParaReintentar": "No se pudo cargar el juego. Pulsa para reintentar."
-  },
-  "legacyR": {
-    "roSurvivorsEsUnFanGameNoOficialYGratuitoSinAnu": "RO Survivors es un fan game no oficial y gratuito, sin anuncios ni compras. No está afiliado, patrocinado ni respaldado por Gravity Co., Ltd. ni por Lee Myoung-Jin (studio DTDS). Ragnarok Online y sus personajes, gráficos y músicas son propiedad de sus respectivos dueños. © Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS)."
+  "updating": "Actualizando… {p}%",
+  "welcome": "Geffen te espera",
+  "invitation": "Elige job, empuña tu arma y aguanta la horda. Sin descargas.",
+  "loadingProgress": "Cargando… {p}%",
+  "play": "¡Jugar!",
+  "loadingFailed": "No se pudo cargar el juego. Pulsa para reintentar.",
+  "languageChangeFailed": "No se pudo cambiar el idioma.",
+  "publication": {
+    "edition": {
+      "es": "RO Survivors es un juego de fans independiente. Esta edición de código abierto se juega en solitario y funciona con los datos del navegador.",
+      "en": "RO Survivors is an independent fan game. This open-source edition is single-player and runs with data stored in the browser.",
+      "zhTw": "RO Survivors 是獨立同人遊戲。此開源版本提供單機遊玩，並使用瀏覽器中的資料。"
+    },
+    "storage": {
+      "es": "El navegador guarda la partida y las preferencias en este dispositivo. Puedes exportar o importar tu partida desde la selección de personaje.",
+      "en": "Your browser stores progress and preferences on this device. You can export or import a save from character selection.",
+      "zhTw": "瀏覽器會在這台裝置儲存遊戲進度與偏好。你可以在角色選擇頁匯出或匯入存檔。"
+    },
+    "ownership": {
+      "es": "Ragnarok Online, sus personajes, gráficos y sonidos pertenecen a sus respectivos titulares. Los recursos de terceros conservan sus licencias y avisos originales.",
+      "en": "Ragnarok Online, its characters, graphics and sounds belong to their respective owners. Third-party assets retain their original licenses and notices.",
+      "zhTw": "《仙境傳說》及其角色、圖像與音效均屬各自權利人所有。第三方素材適用各自的原始授權與聲明。"
+    },
+    "originalAuthor": {
+      "es": "El juego original fue creado y diseñado por Reven4nt. Esta edición independiente reconstruye el cliente para jugar en solitario.",
+      "en": "Reven4nt designed and created the original game. This independent edition rebuilds the client for single-player play.",
+      "zhTw": "原版遊戲由 Reven4nt 設計與創作。此獨立版本重寫遊戲客戶端，以支援單機遊玩。"
+    },
+    "affiliation": {
+      "es": "Esta edición no está afiliada ni cuenta con el respaldo de Gravity Co., Ltd. ni de Lee Myoung-Jin (studio DTDS).",
+      "en": "This edition is neither affiliated with nor endorsed by Gravity Co., Ltd. or Lee Myoung-Jin (studio DTDS).",
+      "zhTw": "此版本與 Gravity Co., Ltd. 或 Lee Myoung-Jin（studio DTDS）沒有隸屬關係，也未獲其背書。"
+    },
+    "legal": {
+      "es": "Aviso legal, normas y privacidad",
+      "en": "Legal notice, rules and privacy",
+      "zhTw": "法律聲明、規則與隱私"
+    },
+    "credits": {
+      "es": "Créditos",
+      "en": "Credits",
+      "zhTw": "製作名單"
+    },
+    "back": {
+      "es": "Volver a la portada",
+      "en": "Back to the title screen",
+      "zhTw": "返回標題畫面"
+    }
   }
 }

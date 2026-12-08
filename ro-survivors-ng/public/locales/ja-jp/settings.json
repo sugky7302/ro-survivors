@@ -1,63 +1,100 @@
 {
-  "legacyA": {
-    "aceptar": "承諾",
-    "auto": "自動"
+  "legacyA": {},
+  "legacyC": {},
+  "legacyD": {},
+  "legacyE": {},
+  "legacyG": {},
+  "legacyI": {},
+  "legacyM": {},
+  "legacyN": {},
+  "legacyO": {},
+  "legacyP": {},
+  "legacyR": {},
+  "legacyS": {},
+  "legacyT": {},
+  "legacyU": {},
+  "legacyV": {},
+  "backup": {
+    "title": "自動バックアップ",
+    "hint": "セーブをパソコンのフォルダーに保存します",
+    "folder": "フォルダー: {name}",
+    "lastCopy": "最終バックアップ: {time}",
+    "changeFolder": "フォルダーを変更",
+    "chooseFolder": "バックアップ先フォルダーを選ぶ",
+    "disable": "自動バックアップを停止",
+    "importHint": "セーブを失ったときは、キャラクター選択画面の「セーブを読み込む」でバックアップ先フォルダーのファイルを選んでください。",
+    "active": "有効",
+    "needsPermission": "書き込みの許可が必要です",
+    "writeFailed": "バックアップを書き込めませんでした",
+    "unconfigured": "未設定",
+    "unsupported": "このブラウザーではフォルダーを選べません。キャラクター選択画面の「セーブを書き出す」を使ってください。"
   },
-  "legacyC": {
-    "calidadDeLosEfectos": "エフェクトの品質",
-    "carpetaName": "フォルダー: {name}",
-    "copiaDeSeguridadAutomatica": "自動バックアップ"
+  "graphics": {
+    "effectOpacity": "エフェクトの不透明度",
+    "effectOpacityHint": "スキルと攻撃。ボスの警告と戦利品は常にはっきり表示されます",
+    "effectsQuality": "エフェクトの品質",
+    "resolution": "解像度",
+    "fpsCap": "FPS上限",
+    "interfaceScale": "インターフェースのサイズ",
+    "interfaceScaleHint": "ウィンドウ、HUD、テキスト",
+    "limitFps": "FPSを制限",
+    "weather": "雨と稲妻",
+    "weatherHint": "屋外マップの嵐と閃光"
   },
-  "legacyD": {
-    "desactivarLaCopiaAutomatica": "自動バックアップを停止"
+  "languageHint": "ゲームとウィンドウのテキスト",
+  "controls": {
+    "keyboard": "Teclado",
+    "pause": "ポーズ",
+    "gamepad": "コントローラー",
+    "leftStick": "左スティック",
+    "useGamepad": "コントローラーを使う",
+    "useGamepadHint": "オフにすると、接続されていてもコントローラーを無視します（このブラウザのみ）"
   },
-  "legacyE": {
-    "enSafariTocaBCompartirBYLuegoBAnadirAPantallaD": "Safariで<b>共有</b>をタップし、<b>ホーム画面に追加</b>を選んでください。ゲームがアプリのように全画面で開きます。",
-    "entendido": "了解"
+  "sound": {
+    "muteAll": "すべてミュート",
+    "master": "マスター音量",
+    "masterHint": "ゲームのすべての音",
+    "musicHint": "プロンテラ、フィールド、MVPのテーマ",
+    "effects": "効果音",
+    "effectsHint": "スキル、攻撃、モンスター、戦利品",
+    "ambient": "環境音",
+    "ambientHint": "風、嵐、動物",
+    "interface": "インターフェース",
+    "interfaceHint": "装備、売却、ステータス上げ",
+    "muteKeyHint": "Mキーでも切り替え",
+    "muteBackground": "バックグラウンドでミュート",
+    "muteBackgroundHint": "タブやアプリを切り替えたとき"
   },
-  "legacyG": {
-    "guardaTuPartidaEnUnaCarpetaDeTuOrdenador": "セーブをパソコンのフォルダーに保存します"
+  "installHelp": "Safariで<b>共有</b>をタップし、<b>ホーム画面に追加</b>を選んでください。ゲームがアプリのように全画面で開きます。",
+  "restoreDefaults": "初期設定に戻す",
+  "tab": {
+    "sound": "サウンド",
+    "graphics": "グラフィック",
+    "game": "ゲーム",
+    "controls": "操作"
   },
-  "legacyI": {
-    "idioma": "言語",
-    "instalar": "インストール"
+  "game": {
+    "damageNumbers": "ダメージ表示",
+    "damageNumbersHint": "与ダメージと被ダメージをキャラクターの上に表示",
+    "straightNumbers": "ダメージ表示を直線に",
+    "straightNumbersHint": "ROの弧を描く動きではなく、まっすぐ上がって消えます",
+    "screenShake": "画面の揺れ",
+    "screenShakeHint": "マグナムブレイク、隕石などの強烈な攻撃",
+    "autoPause": "自動ポーズ",
+    "autoPauseHint": "タブやアプリを切り替えるとランを一時停止します",
+    "expandedContent": "拡張コンテンツ",
+    "expandedContentHint": "原作になかったROの要素（属性、カードなど）を追加します"
   },
-  "legacyM": {
-    "mando": "コントローラー",
-    "mover": "移動"
+  "quality": {
+    "high": "高",
+    "medium": "中",
+    "low": "低"
   },
-  "legacyN": {
-    "noSePudieronGuardarLosCambios": "変更を保存できませんでした。"
-  },
-  "legacyO": {
-    "opacidadDeLosEfectos": "エフェクトの不透明度",
-    "opciones": "設定"
-  },
-  "legacyP": {
-    "pausa": "ポーズ"
-  },
-  "legacyR": {
-    "reactivarLaCopiaAutomatica": "自動バックアップを再有効化",
-    "resolucion": "解像度"
-  },
-  "legacyS": {
-    "siPierdesLaPartidaUsaImportarPartidaEnLaSelecc": "セーブを失ったときは、キャラクター選択画面の「セーブを読み込む」でバックアップ先フォルダーのファイルを選んでください。",
-    "silenciarTodo": "すべてミュート",
-    "skillsYGolpesLosAvisosDeLosJefesYElBotinSiempr": "スキルと攻撃。ボスの警告と戦利品は常にはっきり表示されます",
-    "stickIzquierdo": "左スティック"
-  },
-  "legacyT": {
-    "tamanoDeLaInterfaz": "インターフェースのサイズ",
-    "teclado": "Teclado",
-    "textosDelJuegoYDeLasVentanas": "ゲームとウィンドウのテキスト",
-    "topeDeFps": "FPS上限"
-  },
-  "legacyU": {
-    "ultimaCopiaTime": "最終バックアップ: {time}"
-  },
-  "legacyV": {
-    "valoresPorDefecto": "初期設定に戻す",
-    "ventanasHudYTextos": "ウィンドウ、HUD、テキスト",
-    "versionV": "バージョン{v}"
+  "languageNames": {
+    "es": "Español",
+    "en": "English",
+    "zhTw": "繁體中文",
+    "ptBr": "Português (BR)",
+    "ja": "日本語"
   }
 }

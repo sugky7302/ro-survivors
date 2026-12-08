@@ -1,15 +1,16 @@
 import { inject, Pipe } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import type { Locale, TranslationArgs } from '@shared/lib/i18n';
 
-const titles = {
-  'Aviso legal, normas y privacidad': ['Legal notice, rules and privacy', '法律聲明、規則與隱私'],
-  Créditos: ['Credits', '製作名單'],
-  'Volver a la portada': ['Back to the title screen', '返回標題畫面'],
-} as const;
+const publicationTitles = new Map([
+  ['title.legal.notice', 'legal'],
+  ['global.credits', 'credits'],
+  ['global.backToTitle', 'back'],
+]);
 
+/** 決定法律頁使用的出版語系。 */
 export function resolvePublicationLocale(
   requested: string | null,
   current: Locale,
@@ -21,18 +22,20 @@ export function resolvePublicationLocale(
   return current === 'es' || current === 'zh-TW' ? current : 'en';
 }
 
+/** 依網址選擇法律頁與製作名單的出版語系鍵。 */
 @Pipe({ name: 'translate', pure: false })
 export class PublicationTranslatePipe extends TranslatePipe {
   private readonly query = toSignal(inject(ActivatedRoute).queryParamMap);
   private readonly service = inject(TranslateService);
 
+  /** 讓導覽文字與出版內容共用同一語系選擇。 */
   override transform(key: string, args?: TranslationArgs): string {
-    if (!Object.hasOwn(titles, key)) return super.transform(key, args);
+    const title = publicationTitles.get(key);
+    if (!title) return super.transform(key, args);
     const locale = resolvePublicationLocale(
       this.query()?.get('lang') ?? null,
       this.service.locale(),
     );
-    if (locale === 'es') return key;
-    return titles[key as keyof typeof titles][locale === 'en' ? 0 : 1];
+    return super.transform(`title.publication.${title}.${localeKeySegment(locale)}`, args);
   }
 }

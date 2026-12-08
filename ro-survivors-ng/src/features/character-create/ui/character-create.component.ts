@@ -31,10 +31,10 @@ import type {
   CharacterV1,
   PrimaryStat,
 } from '@entities/character';
-import { getJob, type JobDef, type JobScaling } from '@entities/job';
+import { getJob, jobTranslationKey, type JobDef, type JobScaling } from '@entities/job';
 import { getJobSkillPool, getSkill, SkillTooltipDirective, type SkillDef } from '@entities/skill';
 import { AssetManifestService, getDyeDefinitions, resolveManifestIconUrl } from '@shared/lib/assets';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import {
   clothChoices,
@@ -48,17 +48,17 @@ import type { PreviewAction } from './character-preview.component';
 import { PaletteSwatchComponent } from './palette-swatch.component';
 
 const actions: readonly { id: PreviewAction; label: string }[] = [
-  { id: 'idle', label: 'Quieto' },
-  { id: 'walk', label: 'Andar' },
-  { id: 'ready', label: 'Combate' },
-  { id: 'attack', label: 'Atacar' },
-  { id: 'cast', label: 'Lanzar' },
-  { id: 'sit', label: 'Sentado' },
+  { id: 'idle', label: 'character.create.action.idle' },
+  { id: 'walk', label: 'character.create.action.walk' },
+  { id: 'ready', label: 'character.create.action.ready' },
+  { id: 'attack', label: 'character.create.action.attack' },
+  { id: 'cast', label: 'character.create.action.cast' },
+  { id: 'sit', label: 'character.create.action.sit' },
 ];
 const nameErrors = {
-  'invalid-name': 'El nombre debe tener entre 2 y 16 letras, números, espacios, _ o -.',
-  'blocked-name': 'Ese nombre no está permitido.',
-  'duplicate-name': 'Ya existe un personaje con ese nombre.',
+  'invalid-name': 'character.name.invalid',
+  'blocked-name': 'character.name.blocked',
+  'duplicate-name': 'character.name.duplicate',
 };
 
 /** 依原作 eG：由職業攻擊類型決定主屬性。 */
@@ -74,7 +74,7 @@ const SPECIAL_MAIN_STATS: Readonly<
 > = {
   acolyte: {
     stats: ['int', 'str'],
-    noteKey: 'Daño del Acolyte: INT camino de Priest, STR camino de Monk.',
+    noteKey: 'character.create.acolyteDamageStat',
   },
 };
 
@@ -92,6 +92,7 @@ const SPECIAL_MAIN_STATS: Readonly<
   templateUrl: './character-create.component.html',
   styleUrl: './character-create.component.css',
 })
+/** 提供創角資料輸入、外觀預覽及本地化說明。 */
 export class CharacterCreateComponent {
   readonly slot = input.required<number>();
   readonly characters = input.required<readonly CharacterV1[]>();
@@ -138,10 +139,10 @@ export class CharacterCreateComponent {
   protected readonly mainStatNote = computed(() => {
     const jobId = this.job();
     const special = SPECIAL_MAIN_STATS[jobId];
-    if (special) return this.i18n.translate(special.noteKey);
+    if (special) return this.i18n.t(special.noteKey);
     const stat = this.mainStats()[0].toUpperCase();
-    const jobName = this.i18n.translate(this.label(jobId));
-    return this.i18n.translate('{stat}: de ella sale el daño del {job}.', { stat, job: jobName });
+    const jobName = this.label(jobId);
+    return this.i18n.t('character.create.damageStat', { stat, job: jobName });
   });
   protected readonly hairList = computed(() => hairChoices(this.assets.manifest(), this.look().gender));
   protected readonly hairCounter = computed(() => {
@@ -150,8 +151,8 @@ export class CharacterCreateComponent {
     return `${(index >= 0 ? index : 0) + 1} / ${list.length}`;
   });
   protected readonly displayError = computed(() => {
-    const raw = this.error() || this.storageError();
-    return raw ? this.i18n.translate(raw) : '';
+    const key = this.error() || this.storageError();
+    return key ? this.i18n.t(key) : '';
   });
 
   protected readonly hairPart = computed(
@@ -186,8 +187,20 @@ export class CharacterCreateComponent {
       });
   }
 
-  protected label(job: CharacterJobId): string {
-    return getJob(job)?.name ?? job;
+  /** 顯示職業在創角畫面的通用名稱。 */
+  protected label(id: CharacterJobId): string {
+    const job = getJob(id);
+    return job ? this.i18n.t(jobTranslationKey(job)) : id;
+  }
+
+  /** 共用技能圖示的替代文字與顯示名稱。 */
+  protected skillName(skill: SkillDef): string {
+    return this.i18n.t(`skill.${localeKeySegment(skill.id)}.name`);
+  }
+
+  /** 顯示角色素質的既有縮寫。 */
+  protected statName(stat: PrimaryStat): string {
+    return this.i18n.t(`attribute.stat.${stat}`);
   }
 
   protected description(): string {
@@ -208,7 +221,8 @@ export class CharacterCreateComponent {
 
   /** 取得職業按鈕的本地化說明。 */
   protected jobTitle(jobId: CharacterJobId): string {
-    return this.i18n.translate(getJob(jobId)?.desc ?? '');
+    const job = getJob(jobId);
+    return job?.desc ? this.i18n.t(jobTranslationKey(job, 'description')) : '';
   }
 
   /** 選擇一轉職業，並以該職業的可用外觀更新預覽。 */
@@ -229,13 +243,15 @@ export class CharacterCreateComponent {
     this.updateLook({ ...look, hair: choices[index] });
   }
 
+  /** 依調色盤列識別基礎顏色與成就染料的譯文。 */
   protected swatchLabel(row: number, cloth = false): string {
     const manifest = this.assets.manifest();
     const dye =
       cloth && manifest
         ? getDyeDefinitions(manifest).find((entry) => entry.row === row)
         : undefined;
-    return row === 0 ? 'Original' : (dye?.name ?? 'Color {n}');
+    return row === 0 ? 'character.create.originalColor'
+      : dye ? `character.dye.${dye.row}.name` : 'character.create.numberedColor';
   }
 
   protected rotate(step: number): void {

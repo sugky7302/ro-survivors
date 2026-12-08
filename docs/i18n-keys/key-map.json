@@ -160,7 +160,8 @@
       "app.legacyA.acabarPartida"
     ],
     "Accesorio": [
-      "app.legacyA.accesorio"
+      "equipment.slot.acc1",
+      "equipment.slot.acc2"
     ],
     "Accesorio: una utilidad de una skill de tu job, a elegir entre las que le sirven (celeridad, área, alcance o perforación).": [
       "app.legacyA.accesorioUnaUtilidadDeUnaSkillDeTuJobAElegirEn"
@@ -205,7 +206,7 @@
       "app.legacyA.acidTerrorYDemonstrationAcidosQueCorroenYBotel"
     ],
     "Activa": [
-      "app.legacyA.activa"
+      "settings.backup.active"
     ],
     "Activa los mecanismos de la barrera ({n}/3)": [
       "app.legacyA.activaLosMecanismosDeLaBarreraN3"
@@ -541,7 +542,7 @@
       "app.legacyA.alcanceYVelocidad"
     ],
     "Aleatorio": [
-      "app.legacyA.aleatorio"
+      "character.create.randomize"
     ],
     "Alejar minimapa": [
       "app.legacyA.alejarMinimapa"
@@ -571,13 +572,13 @@
       "app.legacyA.alquimiaSagrada"
     ],
     "Alta": [
-      "app.legacyA.alta"
+      "settings.quality.high"
     ],
     "Amarilla": [
       "app.legacyA.amarilla"
     ],
     "Ambiente": [
-      "app.legacyA.ambiente"
+      "settings.sound.ambient"
     ],
     "ametralladora": [
       "app.legacyA.ametralladora"
@@ -595,7 +596,7 @@
       "app.legacyA.amigosEnProntera"
     ],
     "Añade contenido de RO que no estaba en el original (elementos, cartas, etc.)": [
-      "app.legacyA.anadeContenidoDeRoQueNoEstabaEnElOriginalEleme"
+      "settings.game.expandedContentHint"
     ],
     "Añade lo que quieras dar y pulsa OK. Si algo cambia, hay que volver a dar el OK.": [
       "app.legacyA.anadeLoQueQuierasDarYPulsaOkSiAlgoCambiaHayQue"
@@ -616,7 +617,7 @@
       "app.legacyA.andanadaReal"
     ],
     "Andar": [
-      "app.legacyA.andar"
+      "character.create.action.walk"
     ],
     "Anfitriona del Festival": [
       "app.legacyA.anfitrionaDelFestival"
@@ -655,7 +656,7 @@
       "app.legacyA.annoyedMask"
     ],
     "Anterior": [
-      "app.legacyA.anterior"
+      "global.previous"
     ],
     "Antes de salir eliges también cómo subes de nivel. «Al momento»: la partida se para en cada nivel y cada cofre. «Acumular»: los niveles y los cofres se guardan sin parar la partida y el botón «Subidas» (tecla B) dice cuántos llevas; al pulsarlo eliges todos seguidos, primero los cofres y luego los niveles, y no se cierra hasta el último. Los cofres se pagan al cogerlos (con su posibilidad de salir gratis) y sus cartas salen al abrirlos; la cura de cada nivel llega al subir. Si caes con subidas guardadas, se pierden. En grupo lo elige el líder y es él quien las abre, a la vez para todos (cada uno elige las suyas); si se va, las abre el siguiente líder. En las historias y en la Endless Tower se sube nivel a nivel.": [
       "app.legacyA.antesDeSalirEligesTambienComoSubesDeNivelAlMom"
@@ -667,7 +668,7 @@
       "app.legacyA.antesEligeUnaEspecializacionConElBotonDeSuRama"
     ],
     "Apagado, el juego no hace caso al mando aunque esté conectado (solo en este navegador)": [
-      "app.legacyA.apagadoElJuegoNoHaceCasoAlMandoAunqueEsteConec"
+      "settings.controls.useGamepadHint"
     ],
     "Apareces a la espalda del enemigo más cercano y le das una puñalada muy fuerte.": [
       "app.legacyA.aparecesALaEspaldaDelEnemigoMasCercanoYLeDasUn"
@@ -1042,7 +1043,7 @@
       "app.legacyA.argosCard"
     ],
     "Arma": [
-      "app.legacyA.arma"
+      "equipment.slot.weapon"
     ],
     "Arma a dos manos: sus gemas rinden el doble.": [
       "app.legacyA.armaADosManosSusGemasRindenElDoble"
@@ -1057,7 +1058,8 @@
       "app.legacyA.armaYEscudoDanoDeUnaSkillDeTuJobODelAtaqueBasi"
     ],
     "Armadura": [
-      "app.legacyA.armadura"
+      "character.create.armor",
+      "equipment.slot.armor"
     ],
     "Armadura, capa y zapatos: HP máximo, regeneración o reducción de daño.": [
       "app.legacyA.armaduraCapaYZapatosHpMaximoRegeneracionOReduc"
@@ -1237,7 +1239,7 @@
       "app.legacyA.asuraStrikeSalpicadura50DelDanoA2MCreceConElAr"
     ],
     "Atacar": [
-      "app.legacyA.atacar"
+      "character.create.action.attack"
     ],
     "Ataque: Arco": [
       "app.legacyA.ataqueArco"
@@ -1450,7 +1452,8 @@
       "app.legacyA.avisoDelEquipoDeRoSurvivors"
     ],
     "Aviso legal, normas y privacidad": [
-      "app.legacyA.avisoLegalNormasYPrivacidad"
+      "title.legal.notice",
+      "title.publication.legal.es"
     ],
     "Axe": [
       "app.legacyA.axe"
@@ -1525,7 +1528,7 @@
       "app.legacyA.azul"
     ],
     "Azul ceniza": [
-      "app.legacyA.azulCeniza"
+      "character.dye.19.name"
     ],
     "<b>{name}</b> quiere comerciar contigo.": [
       "app.legacyB.bNameBQuiereComerciarContigo"
@@ -1585,7 +1588,7 @@
       "app.legacyB.bahQuedaosConEsaChatarraElReyDeLosGoblinsVolve"
     ],
     "Baja": [
-      "app.legacyB.baja"
+      "settings.quality.low"
     ],
     "Baja a la bodega por la escalera": [
       "app.legacyB.bajaALaBodegaPorLaEscalera"
@@ -1897,7 +1900,7 @@
       "app.legacyB.blitzBeatYDetectingTuHalconCazaContigoYSenalaA"
     ],
     "Blood Savage": [
-      "app.legacyB.bloodSavage"
+      "character.dye.23.name"
     ],
     "Bloody Roar": [
       "app.legacyB.bloodyRoar"
@@ -2182,16 +2185,16 @@
       "app.legacyC.cabeza"
     ],
     "Cabeza (abajo)": [
-      "app.legacyC.cabezaAbajo"
+      "equipment.slot.headLow"
     ],
     "Cabeza (arriba)": [
-      "app.legacyC.cabezaArriba"
+      "equipment.slot.headTop"
     ],
     "Cabeza (arriba, medio, abajo)": [
       "app.legacyC.cabezaArribaMedioAbajo"
     ],
     "Cabeza (medio)": [
-      "app.legacyC.cabezaMedio"
+      "equipment.slot.headMid"
     ],
     "Cada {0} s, aunque no ataques, el ataque básico suma +{1} de Celeridad y +{2}% de daño, hasta +{3}%; luego vuelve a empezar": [
       "app.legacyC.cada0SAunqueNoAtaquesElAtaqueBasicoSuma1DeCele"
@@ -2470,7 +2473,7 @@
       "app.legacyC.caltropsEnvenena0DeDanoPorSegundo"
     ],
     "Calzado": [
-      "app.legacyC.calzado"
+      "equipment.slot.shoes"
     ],
     "Cambia el peinado, el color de pelo y el de la ropa cuando quieras, sin coste. El color de ropa se conserva al cambiar de job.": [
       "app.legacyC.cambiaElPeinadoElColorDePeloYElDeLaRopaCuandoQ"
@@ -2485,7 +2488,7 @@
       "app.legacyC.cambiar"
     ],
     "Cambiar carpeta": [
-      "app.legacyC.cambiarCarpeta"
+      "settings.backup.changeFolder"
     ],
     "Cambiar de canal (Tab)": [
       "app.legacyC.cambiarDeCanalTab"
@@ -2578,7 +2581,8 @@
       "app.legacyC.canalesDeChat"
     ],
     "Cancelar": [
-      "app.legacyC.cancelar"
+      "character.save.cancel",
+      "global.cancel"
     ],
     "Cancelar salida": [
       "app.legacyC.cancelarSalida"
@@ -2599,7 +2603,7 @@
       "app.legacyC.cap"
     ],
     "Capa": [
-      "app.legacyC.capa"
+      "equipment.slot.garment"
     ],
     "Caparazón de oro": [
       "app.legacyC.caparazonDeOro"
@@ -2665,7 +2669,7 @@
       "app.legacyC.cargasConElCarroHaciaDondeVasInmuneAlDanoArrol"
     ],
     "Carmesí": [
-      "app.legacyC.carmesi"
+      "character.dye.20.name"
     ],
     "Carrera rabiosa": [
       "app.legacyC.carreraRabiosa"
@@ -2707,7 +2711,7 @@
       "app.legacyC.cartRushLlegaUn0MasLejosYAlFrenarTieneUn1DePro"
     ],
     "Cartas": [
-      "app.legacyC.cartas"
+      "character.save.cards"
     ],
     "Cartas de minis": [
       "app.legacyC.cartasDeMinis"
@@ -2809,7 +2813,7 @@
       "app.legacyC.cercoReal"
     ],
     "Cerrar": [
-      "app.legacyC.cerrar"
+      "global.close"
     ],
     "Cerrar chat": [
       "app.legacyC.cerrarChat"
@@ -3127,13 +3131,13 @@
       "app.legacyC.colmillosDelRey"
     ],
     "Color de pelo": [
-      "app.legacyC.colorDePelo"
+      "character.create.hairColor"
     ],
     "Color de ropa": [
-      "app.legacyC.colorDeRopa"
+      "character.create.clothColor"
     ],
     "Color {n}": [
-      "app.legacyC.colorN"
+      "character.create.numberedColor"
     ],
     "Coluceo: el pulso de Heal se repite {0} veces más, una por segundo, con un {1}% de su curación y un {2}% de su daño": [
       "app.legacyC.coluceoElPulsoDeHealSeRepite0VecesMasUnaPorSeg"
@@ -3151,7 +3155,7 @@
       "app.legacyC.combatKnife"
     ],
     "Combate": [
-      "app.legacyC.combate"
+      "character.create.action.ready"
     ],
     "Combo Finish: +40% de daño, +15% de área.": [
       "app.legacyC.comboFinish40DeDano15DeArea"
@@ -3448,7 +3452,7 @@
       "app.legacyC.contagioElMonstruoQueMuerePorLaFlechaIgneaGolp"
     ],
     "Contenido ampliado": [
-      "app.legacyC.contenidoAmpliado"
+      "settings.game.expandedContent"
     ],
     "Contesta las 5 preguntas de seguridad.": [
       "app.legacyC.contestaLas5PreguntasDeSeguridad"
@@ -3514,10 +3518,10 @@
       "app.legacyC.cosmeticoParaTodosTusPersonajesPonteloEnLaPest"
     ],
     "Cosméticos": [
-      "app.legacyC.cosmeticos"
+      "character.save.cosmetics"
     ],
     "coste": [
-      "app.legacyC.coste"
+      "character.create.statCost"
     ],
     "Cotton Shirt": [
       "app.legacyC.cottonShirt"
@@ -3601,7 +3605,7 @@
       "app.legacyC.creandoLaGema"
     ],
     "Crear": [
-      "app.legacyC.crear"
+      "global.create"
     ],
     "Crear cuenta": [
       "app.legacyC.crearCuenta"
@@ -3613,7 +3617,7 @@
       "app.legacyC.crearMiCuenta"
     ],
     "Crear personaje": [
-      "app.legacyC.crearPersonaje"
+      "character.create.heading"
     ],
     "Crecer con el personaje": [
       "app.legacyC.crecerConElPersonaje"
@@ -3622,7 +3626,8 @@
       "app.legacyC.crecidaDelLago"
     ],
     "Créditos": [
-      "app.legacyC.creditos"
+      "global.credits",
+      "title.publication.credits.es"
     ],
     "Crescent Scythe": [
       "app.legacyC.crescentScythe"
@@ -3691,7 +3696,7 @@
       "app.legacyC.cualquierPiezaStrAgiVitIntDexOLuk"
     ],
     "Cuando cambias de pestaña o de app": [
-      "app.legacyC.cuandoCambiasDePestanaODeApp"
+      "settings.sound.muteBackgroundHint"
     ],
     "Cuando Kaupe esquiva un golpe, el atacante recibe {0} de daño (crece con el MATK)": [
       "app.legacyC.cuandoKaupeEsquivaUnGolpeElAtacanteRecibe0DeDa"
@@ -3805,7 +3810,7 @@
       "app.legacyD.damascus"
     ],
     "Dancer": [
-      "app.legacyD.dancer"
+      "job.bard.femaleName"
     ],
     "Dancing Dragon": [
       "app.legacyD.dancingDragon"
@@ -3850,7 +3855,7 @@
       "app.legacyD.danoDeUnaSkillArmaYEscudo"
     ],
     "Daño del Acolyte: INT camino de Priest, STR camino de Monk.": [
-      "app.legacyD.danoDelAcolyteIntCaminoDePriestStrCaminoDeMonk"
+      "character.create.acolyteDamageStat"
     ],
     "Daño del buff": [
       "app.legacyD.danoDelBuff"
@@ -4204,10 +4209,10 @@
       "app.legacyD.descargaElectricaATuAlrededor"
     ],
     "Descargar JSON": [
-      "app.legacyD.descargarJson"
+      "character.save.downloadJson"
     ],
     "Descargar respaldo": [
-      "app.legacyD.descargarRespaldo"
+      "character.save.downloadBackup"
     ],
     "Desconectado": [
       "app.legacyD.desconectado"
@@ -4819,7 +4824,7 @@
       "app.legacyE.efectoMasFuerte"
     ],
     "Efectos": [
-      "app.legacyE.efectos"
+      "settings.sound.effects"
     ],
     "¡Eh, que te están pegando!": [
       "app.legacyE.ehQueTeEstanPegando"
@@ -4867,7 +4872,7 @@
       "app.legacyE.elDanoExtraDeBeastStrafingAJefesYElitesPasaDe5"
     ],
     "El daño que haces y recibes sobre los personajes": [
-      "app.legacyE.elDanoQueHacesYRecibesSobreLosPersonajes"
+      "settings.game.damageNumbersHint"
     ],
     "El doble casteo afecta a las cápsulas de Vending: cada una puede salir dos veces.": [
       "app.legacyE.elDobleCasteoAfectaALasCapsulasDeVendingCadaUn"
@@ -4969,7 +4974,7 @@
       "app.legacyE.elMundoYLosEfectosSeDibujanConMenosPixelesMasF"
     ],
     "El nombre debe tener entre 2 y 16 letras, números, espacios, _ o -.": [
-      "app.legacyE.elNombreDebeTenerEntre2Y16LetrasNumerosEspacio"
+      "character.name.invalid"
     ],
     "El nombre {who} ya lo usa otro jugador. Elige otro para seguir con este personaje.": [
       "app.legacyE.elNombreWhoYaLoUsaOtroJugadorEligeOtroParaSegu"
@@ -5089,7 +5094,7 @@
       "app.legacyE.elegirAUnJugadorDeAlrededorEnPronteraASuMenu"
     ],
     "Elegir carpeta de copia": [
-      "app.legacyE.elegirCarpetaDeCopia"
+      "settings.backup.chooseFolder"
     ],
     "Elegir o hablar con un NPC": [
       "app.legacyE.elegirOHablarConUnNpc"
@@ -5137,7 +5142,7 @@
       "app.legacyE.eligeTuRetrato"
     ],
     "Elige un archivo JSON de RO Survivors compatible.": [
-      "app.legacyE.eligeUnArchivoJsonDeRoSurvivorsCompatible"
+      "character.save.invalidFile"
     ],
     "Elige un lobby": [
       "app.legacyE.eligeUnLobby"
@@ -5236,7 +5241,7 @@
       "app.legacyE.embistesConElEscudoHaciaElEnemigoMasCercanoElP"
     ],
     "Emblemática": [
-      "app.legacyE.emblematica"
+      "character.create.signature"
     ],
     "Emotes": [
       "app.legacyE.emotes"
@@ -5251,7 +5256,7 @@
       "app.legacyE.empezarUnaPartidaNuevaCierraLaGuardadaCuentaLo"
     ],
     "Empieza con el ataque de su arma": [
-      "app.legacyE.empiezaConElAtaqueDeSuArma"
+      "character.create.weaponAttackHint"
     ],
     "Empieza en": [
       "app.legacyE.empiezaEn"
@@ -5503,7 +5508,7 @@
       "app.legacyE.enGrupoLaPartidaNoSePara"
     ],
     "en la 1.ª subida": [
-      "app.legacyE.enLa1ASubida"
+      "character.create.firstLevelUp"
     ],
     "En la partida del grupo": [
       "app.legacyE.enLaPartidaDelGrupo"
@@ -5680,19 +5685,23 @@
       "app.legacyE.equipadoEnSlot"
     ],
     "Equipar, vender y subir estadísticas": [
-      "app.legacyE.equiparVenderYSubirEstadisticas"
+      "settings.sound.interfaceHint"
     ],
     "EQUIPMENT_CATALOG.1252.name\u0004Katar": [
-      "app.legacyE.equipmentCatalog1252NameKatar"
+      "app.legacyE.equipmentCatalog1252NameKatar",
+      "equipment.saveLine.1252"
     ],
     "EQUIPMENT_CATALOG.1253.name\u0004Katar": [
-      "app.legacyE.equipmentCatalog1253NameKatar"
+      "app.legacyE.equipmentCatalog1253NameKatar",
+      "equipment.saveLine.1253"
     ],
     "EQUIPMENT_CATALOG.13011.name\u0004Asura": [
-      "app.legacyE.equipmentCatalog13011NameAsura"
+      "app.legacyE.equipmentCatalog13011NameAsura",
+      "equipment.saveLine.13011"
     ],
     "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross": [
-      "app.legacyE.equipmentCatalog1528NameGrandCross"
+      "app.legacyE.equipmentCatalog1528NameGrandCross",
+      "equipment.saveLine.1528"
     ],
     "Equipo, cartas y Puntos Kafra, con chat entre los dos. Hace falta OK y confirmación de ambos. Las dos cuentas tienen que tener al menos 3 días y cada una puede hacer 5 comercios al día. El comercio es equitativo: cada cosa vale 1,7 veces lo que paga por ella el vendedor (una pieza, también sus cartas encajadas) y cada Punto Kafra vale 1, y solo se cierra si lo que da cada uno vale lo mismo, con un 10 % de diferencia como mucho. Se comercia lo conseguido en partidas desde las reglas nuevas que nunca te has puesto: al equiparte una pieza queda ligada a tu cuenta. Las legendarias también, con balance como lo demás. Afinidad: con un amigo, cada día que jugáis juntos un stage en grupo y cae el MVP suma 1 punto (hasta 30) y, si pasan 3 días sin hacerlo, resta 1 por día; borrar al amigo la pierde. Con puntos, el comercio entre los dos no pide balance: equipo común a los 2, poco común a los 4, raro a los 8, cartas de monstruos normales a los 12, equipo épico a los 15, cartas de minis a los 18, equipo legendario a los 25 y cartas de MVP a los 30. Los Puntos Kafra cuentan siempre. Lo que recibes en un comercio ya no se puede volver a dar, y los minerales no se intercambian.": [
       "app.legacyE.equipoCartasYPuntosKafraConChatEntreLosDosHace"
@@ -5800,7 +5809,7 @@
       "app.legacyE.escribesDemasiadoRapidoEsperaUnMomento"
     ],
     "Escudo": [
-      "app.legacyE.escudo"
+      "equipment.slot.shield"
     ],
     "Escudos voladores": [
       "app.legacyE.escudosVoladores"
@@ -5830,7 +5839,7 @@
       "app.legacyE.eseJugadorYaNoEstaEnLaPlaza"
     ],
     "Ese nombre no está permitido.": [
-      "app.legacyE.eseNombreNoEstaPermitido"
+      "character.name.blocked"
     ],
     "Ese nombre ya lo usa otro jugador.": [
       "app.legacyE.eseNombreYaLoUsaOtroJugador"
@@ -5989,7 +5998,7 @@
       "app.legacyE.estaVezNoTeLlevasNada"
     ],
     "Estadísticas": [
-      "app.legacyE.estadisticas"
+      "character.create.stats"
     ],
     "Estadísticas de RO": [
       "app.legacyE.estadisticasDeRo"
@@ -6055,7 +6064,7 @@
       "app.legacyE.esteNavegadorNoHaPodidoGuardarTuPartidaPuedeQu"
     ],
     "Este navegador no permite elegir una carpeta. Usa «Exportar partida» en la selección de personaje.": [
-      "app.legacyE.esteNavegadorNoPermiteElegirUnaCarpetaUsaExpor"
+      "settings.backup.unsupported"
     ],
     "Este pasillo va hacia el este del barco. De ahí sale un aire helado...": [
       "app.legacyE.estePasilloVaHaciaElEsteDelBarcoDeAhiSaleUnAir"
@@ -6217,7 +6226,7 @@
       "app.legacyE.explosionDeFuegoATuAlrededorQueRepeleEnemigos"
     ],
     "Exportar partida": [
-      "app.legacyE.exportarPartida"
+      "character.save.export"
     ],
     "Expulsar": [
       "app.legacyE.expulsar"
@@ -6298,7 +6307,7 @@
       "app.legacyF.favorDivino"
     ],
     "Fecha del respaldo": [
-      "app.legacyF.fechaDelRespaldo"
+      "character.save.backupDate"
     ],
     "Female Thiefbug Card": [
       "app.legacyF.femaleThiefbugCard"
@@ -6691,7 +6700,7 @@
       "app.legacyG.ghostringCard"
     ],
     "Girar": [
-      "app.legacyG.girar"
+      "character.create.rotate"
     ],
     "Girar la cámara": [
       "app.legacyG.girarLaCamara"
@@ -6937,7 +6946,7 @@
       "app.legacyG.graffitiSeRecargaUn375MasRapido"
     ],
     "Gráficos": [
-      "app.legacyG.graficos"
+      "settings.tab.graphics"
     ],
     "Gran carga": [
       "app.legacyG.granCarga"
@@ -7219,10 +7228,10 @@
       "app.legacyH.habilidad"
     ],
     "Habilidades": [
-      "app.legacyH.habilidades"
+      "character.create.skills"
     ],
     "Habilidades, golpes, monstruos y botín": [
-      "app.legacyH.habilidadesGolpesMonstruosYBotin"
+      "settings.sound.effectsHint"
     ],
     "Habla con Lain": [
       "app.legacyH.hablaConLain"
@@ -7618,7 +7627,7 @@
       "app.legacyH.historiaSuperada"
     ],
     "Historial completo": [
-      "app.legacyH.historialCompleto"
+      "title.news.history"
     ],
     "Historias en solitario": [
       "app.legacyH.historiasEnSolitario"
@@ -7693,7 +7702,7 @@
       "app.legacyH.holySmite"
     ],
     "♂ Hombre": [
-      "app.legacyH.hombre"
+      "character.create.male"
     ],
     "homúnculo": [
       "app.legacyH.homunculo"
@@ -7759,13 +7768,15 @@
       "app.legacyH.hunterFly"
     ],
     "Hurricane Fury": [
-      "app.legacyH.hurricaneFury"
+      "app.legacyH.hurricaneFury",
+      "equipment.saveLine.1377"
     ],
     "Hurto": [
       "app.legacyH.hurto"
     ],
     "Huuma Blaze Shuriken": [
-      "app.legacyH.huumaBlazeShuriken"
+      "app.legacyH.huumaBlazeShuriken",
+      "equipment.saveLine.13303"
     ],
     "Huuma Giant Wheel Shuriken": [
       "app.legacyH.huumaGiantWheelShuriken"
@@ -7801,7 +7812,7 @@
       "app.legacyI.imparable"
     ],
     "Importar partida": [
-      "app.legacyI.importarPartida"
+      "character.save.import"
     ],
     "Impositio Manus da más daño, dura más y se renueva antes, hasta no apagarse.": [
       "app.legacyI.impositioManusDaMasDanoDuraMasYSeRenuevaAntesH"
@@ -7912,7 +7923,7 @@
       "app.legacyI.inteligencia3MatkPorPuntoDanoYCuracionDeLosJob"
     ],
     "Interfaz": [
-      "app.legacyI.interfaz"
+      "settings.sound.interface"
     ],
     "Intimidate alcanza a más, más a menudo y aturde, hasta lanzarlos unos contra otros.": [
       "app.legacyI.intimidateAlcanzaAMasMasAMenudoYAturdeHastaLan"
@@ -8074,7 +8085,7 @@
       "app.legacyJ.joJoJoMasAlmasParaMiTripulacionEstePistoleroYa"
     ],
     "Job": [
-      "app.legacyJ.job"
+      "character.create.job"
     ],
     "Job al máximo": [
       "app.legacyJ.jobAlMaximo"
@@ -8131,7 +8142,7 @@
       "app.legacyJ.juegasSoloHasSalidoDelLobbyTocaElCartelDeArrib"
     ],
     "Juego": [
-      "app.legacyJ.juego"
+      "settings.tab.game"
     ],
     "Jugad juntos en grupo un stage al día hasta que caiga el MVP: +1 punto. Si pasan 3 días sin hacerlo, baja 1 punto por día.": [
       "app.legacyJ.jugadJuntosEnGrupoUnStageAlDiaHastaQueCaigaElM"
@@ -8380,7 +8391,7 @@
       "app.legacyL.lEstaLlenoEligeOtroLobby"
     ],
     "La actualización de hoy no se puede mostrar. Vuelve a cargar la página más tarde.": [
-      "app.legacyL.laActualizacionDeHoyNoSePuedeMostrarVuelveACar"
+      "title.news.unavailable"
     ],
     "¡La barrera se ha disuelto!": [
       "app.legacyL.laBarreraSeHaDisuelto"
@@ -8590,7 +8601,7 @@
       "app.legacyL.lanzagranadas"
     ],
     "Lanzar": [
-      "app.legacyL.lanzar"
+      "character.create.action.cast"
     ],
     "Lanzar A Drum on the Battlefield te da un 15% más de daño durante 8 s.": [
       "app.legacyL.lanzarADrumOnTheBattlefieldTeDaUn15MasDeDanoDu"
@@ -9232,7 +9243,7 @@
       "app.legacyL.lightningStrikeRalentiza1S"
     ],
     "Limitar FPS": [
-      "app.legacyL.limitarFps"
+      "settings.graphics.limitFps"
     ],
     "Linaje completo": [
       "app.legacyL.linajeCompleto"
@@ -9349,7 +9360,7 @@
       "app.legacyL.lluviaRapida"
     ],
     "Lluvia y relámpagos": [
-      "app.legacyL.lluviaYRelampagos"
+      "settings.graphics.weather"
     ],
     "Lo aparta de ti. Los jefes no se empujan.": [
       "app.legacyL.loApartaDeTiLosJefesNoSeEmpujan"
@@ -10609,7 +10620,7 @@
       "app.legacyM.magnumBreakHaceUn75MenosDeDanoAlGolpearPeroQue"
     ],
     "Magnum Break, meteoritos y otros golpes fuertes": [
-      "app.legacyM.magnumBreakMeteoritosYOtrosGolpesFuertes"
+      "settings.game.screenShakeHint"
     ],
     "Magnum Break tiene un {0}% de aturdir.": [
       "app.legacyM.magnumBreakTieneUn0DeAturdir"
@@ -10846,7 +10857,7 @@
       "app.legacyM.masZenyMasExpYCofresMasBaratos"
     ],
     "Mascotas": [
-      "app.legacyM.mascotas"
+      "character.save.pets"
     ],
     "Mastering": [
       "app.legacyM.mastering"
@@ -10894,7 +10905,7 @@
       "app.legacyM.matyr"
     ],
     "máx.": [
-      "app.legacyM.max"
+      "character.create.statMax"
     ],
     "Máximo": [
       "app.legacyM.maximo"
@@ -10930,7 +10941,7 @@
       "app.legacyM.mecanismoActivadoN3"
     ],
     "Media": [
-      "app.legacyM.media"
+      "settings.quality.medium"
     ],
     "Megingjord": [
       "app.legacyM.megingjord"
@@ -11224,7 +11235,7 @@
       "app.legacyM.morningStar"
     ],
     "Mover aquí": [
-      "app.legacyM.moverAqui"
+      "character.select.moveHere"
     ],
     "Moverse (joystick)": [
       "app.legacyM.moverseJoystick"
@@ -11248,7 +11259,7 @@
       "app.legacyM.muffler"
     ],
     "♀ Mujer": [
-      "app.legacyM.mujer"
+      "character.create.female"
     ],
     "Mummy": [
       "app.legacyM.mummy"
@@ -11275,7 +11286,7 @@
       "app.legacyM.muroGiratorioElMuroDeFuegoGiraDespacioSobreSuC"
     ],
     "Música": [
-      "app.legacyM.musica"
+      "global.music"
     ],
     "Muspelheim": [
       "app.legacyM.muspelheim"
@@ -11560,10 +11571,10 @@
       "app.legacyN.napalmVulcanElGolpeSeRepite0VecesMasYMaldiceLo"
     ],
     "Naranja": [
-      "app.legacyN.naranja"
+      "character.dye.17.name"
     ],
     "Necesita permiso para volver a escribir": [
-      "app.legacyN.necesitaPermisoParaVolverAEscribir"
+      "settings.backup.needsPermission"
     ],
     "Necesitas {have}/{cost} zeny para abrir el cofre": [
       "app.legacyN.necesitasHaveCostZenyParaAbrirElCofre"
@@ -11773,13 +11784,13 @@
       "app.legacyN.noSeHaPodidoHacerVuelveAAbrirElJoyeroEIntental"
     ],
     "No se pudo cambiar el idioma.": [
-      "app.legacyN.noSePudoCambiarElIdioma"
+      "title.languageChangeFailed"
     ],
     "No se pudo cargar el juego.": [
-      "app.legacyN.noSePudoCargarElJuego"
+      "global.gameLoadFailed"
     ],
     "No se pudo cargar la partida.": [
-      "app.legacyN.noSePudoCargarLaPartida"
+      "global.saveLoadFailed"
     ],
     "No se pudo cargar la vista previa.": [
       "app.legacyN.noSePudoCargarLaVistaPrevia"
@@ -11791,19 +11802,19 @@
       "app.legacyN.noSePudoConectarConElServidorLosPresetsNecesit"
     ],
     "No se pudo crear el personaje.": [
-      "app.legacyN.noSePudoCrearElPersonaje"
+      "character.create.failed"
     ],
     "No se pudo escribir la copia": [
-      "app.legacyN.noSePudoEscribirLaCopia"
+      "settings.backup.writeFailed"
     ],
     "No se pudo exportar la partida.": [
-      "app.legacyN.noSePudoExportarLaPartida"
+      "character.save.exportFailed"
     ],
     "No se pudo importar la partida.": [
-      "app.legacyN.noSePudoImportarLaPartida"
+      "character.save.importFailed"
     ],
     "No se pudo iniciar la partida.": [
-      "app.legacyN.noSePudoIniciarLaPartida"
+      "character.select.startFailed"
     ],
     "No se puede conectar con el grupo: juegas solo.": [
       "app.legacyN.noSePuedeConectarConElGrupoJuegasSolo"
@@ -11881,7 +11892,7 @@
       "app.legacyN.noche"
     ],
     "Nombre": [
-      "app.legacyN.nombre"
+      "global.name"
     ],
     "Nombre del personaje": [
       "app.legacyN.nombreDelPersonaje"
@@ -11908,13 +11919,13 @@
       "app.legacyN.novaGelida"
     ],
     "Novedades": [
-      "app.legacyN.novedades"
+      "title.news.title"
     ],
     "Novedades de hoy": [
-      "app.legacyN.novedadesDeHoy"
+      "title.news.today"
     ],
     "Novedades sin leer": [
-      "app.legacyN.novedadesSinLeer"
+      "title.news.unread"
     ],
     "Novice": [
       "app.legacyN.novice"
@@ -11965,10 +11976,10 @@
       "app.legacyN.numeroDeEventos"
     ],
     "Números de daño": [
-      "app.legacyN.numerosDeDano"
+      "settings.game.damageNumbers"
     ],
     "Números en línea recta": [
-      "app.legacyN.numerosEnLineaRecta"
+      "settings.game.straightNumbers"
     ],
     "nunca 0": [
       "app.legacyN.nunca0"
@@ -17287,7 +17298,8 @@
       "app.legacyO.ocultoLosEnemigosNoTeTocan"
     ],
     "Odin's Blessing": [
-      "app.legacyO.odinSBlessing"
+      "app.legacyO.odinSBlessing",
+      "equipment.saveLine.2353"
     ],
     "of Agility": [
       "app.legacyO.ofAgility"
@@ -17494,7 +17506,7 @@
       "app.legacyO.orideconArmasEluniumResto"
     ],
     "Original": [
-      "app.legacyO.original"
+      "character.create.originalColor"
     ],
     "¡Os espero dentro... si es que llegáis! ¡Me adelanto!": [
       "app.legacyO.osEsperoDentroSiEsQueLlegaisMeAdelanto"
@@ -17629,7 +17641,7 @@
       "app.legacyP.partidaGuardadaPuedesSeguirlaDesdeElGuardianDeX85e43f6ebb"
     ],
     "Partida importada.": [
-      "app.legacyP.partidaImportada"
+      "character.save.imported"
     ],
     "Partida local (no cuenta)": [
       "app.legacyP.partidaLocalNoCuenta"
@@ -17644,7 +17656,7 @@
       "app.legacyP.partidaTerminada"
     ],
     "Partidas en curso": [
-      "app.legacyP.partidasEnCurso"
+      "character.save.suspendedRuns"
     ],
     "Partimos hacia los campos de Geffen al amanecer.": [
       "app.legacyP.partimosHaciaLosCamposDeGeffenAlAmanecer"
@@ -17698,13 +17710,13 @@
       "app.legacyP.patadasGiratoriasQueBarrenTodo"
     ],
     "Pausa automática": [
-      "app.legacyP.pausaAutomatica"
+      "settings.game.autoPause"
     ],
     "Pausa / cerrar ventana": [
       "app.legacyP.pausaCerrarVentana"
     ],
     "Pausa la partida al cambiar de pestaña o de app": [
-      "app.legacyP.pausaLaPartidaAlCambiarDePestanaODeApp"
+      "settings.game.autoPauseHint"
     ],
     "Peco de guerra": [
       "app.legacyP.pecoDeGuerra"
@@ -17716,7 +17728,7 @@
       "app.legacyP.pecopecoEggCard"
     ],
     "Peinado": [
-      "app.legacyP.peinado"
+      "character.create.hairStyle"
     ],
     "Penetración": [
       "app.legacyP.penetracion"
@@ -17767,7 +17779,8 @@
       "app.legacyP.personajeEnPronteraAnadirCartasALaPiezaDeUnaCa"
     ],
     "Personajes": [
-      "app.legacyP.personajes"
+      "character.save.characters",
+      "character.select.characters"
     ],
     "Personajes {n}/{max}": [
       "app.legacyP.personajesNMax"
@@ -17899,7 +17912,7 @@
       "app.legacyP.piezas"
     ],
     "Piezas de equipo": [
-      "app.legacyP.piezasDeEquipo"
+      "character.save.gearPieces"
     ],
     "Pike": [
       "app.legacyP.pike"
@@ -18271,7 +18284,7 @@
       "app.legacyP.pronteraPatrolBadge"
     ],
     "Pronto habrá novedades.": [
-      "app.legacyP.prontoHabraNovedades"
+      "title.news.empty"
     ],
     "Proponer al grupo": [
       "app.legacyP.proponerAlGrupo"
@@ -18415,7 +18428,7 @@
       "app.legacyP.puntosGanados"
     ],
     "Puntos restantes:": [
-      "app.legacyP.puntosRestantes"
+      "character.create.pointsRemaining"
     ],
     "Pupa": [
       "app.legacyP.pupa"
@@ -18487,7 +18500,7 @@
       "app.legacyQ.quiereSerTuAmigo"
     ],
     "Quieto": [
-      "app.legacyQ.quieto"
+      "character.create.action.idle"
     ],
     "Química": [
       "app.legacyQ.quimica"
@@ -18793,7 +18806,7 @@
       "app.legacyR.reiniciarTodosLosTalentosRecuperasTodosLosPunt"
     ],
     "Reintentar": [
-      "app.legacyR.reintentar"
+      "global.retry"
     ],
     "Rejilla chamánica": [
       "app.legacyR.rejillaChamanica"
@@ -18853,7 +18866,7 @@
       "app.legacyR.resetearPorNPk"
     ],
     "Respaldar e importar": [
-      "app.legacyR.respaldarEImportar"
+      "character.save.backupAndImport"
     ],
     "Respuestas correctas. Elige tu contraseña nueva.": [
       "app.legacyR.respuestasCorrectasEligeTuContrasenaNueva"
@@ -19330,7 +19343,7 @@
       "app.legacyS.seDesbloqueaEnLaEndlessTowerProximamente"
     ],
     "Se descargará una copia y después se reemplazará la partida de este navegador.": [
-      "app.legacyS.seDescargaraUnaCopiaYDespuesSeReemplazaraLaPar"
+      "character.save.replaceWarning"
     ],
     "Se desorienta y deja de perseguirte bien.": [
       "app.legacyS.seDesorientaYDejaDePerseguirteBien"
@@ -19444,7 +19457,7 @@
       "app.legacyS.senorDeLaTormenta"
     ],
     "Sentado": [
-      "app.legacyS.sentado"
+      "character.create.action.sit"
     ],
     "Serpiente de veneno": [
       "app.legacyS.serpienteDeVeneno"
@@ -19453,10 +19466,10 @@
       "app.legacyS.servidorLleno"
     ],
     "Sexo": [
-      "app.legacyS.sexo"
+      "character.create.sex"
     ],
     "Shadow": [
-      "app.legacyS.shadow"
+      "character.dye.22.name"
     ],
     "Shadowstep salta a {0} enemigos más (si no hay más, repite sobre el mismo). Cada salto deja un círculo de Caltrops donde apareces, aunque no tengas la skill. Tras el último salto, tus ataques básicos hacen el {1}% de su daño durante {2} s.": [
       "app.legacyS.shadowstepSaltaA0EnemigosMasSiNoHayMasRepiteSo"
@@ -19669,7 +19682,7 @@
       "app.legacyS.siguesEnPieLosDemasNoSeMueven"
     ],
     "Siguiente": [
-      "app.legacyS.siguiente"
+      "global.next"
     ],
     "Siguiente a {p}: {what}": [
       "app.legacyS.siguienteAPWhat"
@@ -19687,7 +19700,7 @@
       "app.legacyS.silenciar"
     ],
     "Silenciar en segundo plano": [
-      "app.legacyS.silenciarEnSegundoPlano"
+      "settings.sound.muteBackground"
     ],
     "Silentium: mientras están ralentizados, los enemigos hacen un {0}% menos de daño y reciben un {1}% más": [
       "app.legacyS.silentiumMientrasEstanRalentizadosLosEnemigosH"
@@ -19726,7 +19739,7 @@
       "app.legacyS.sinConexionXbced910038"
     ],
     "Sin configurar": [
-      "app.legacyS.sinConfigurar"
+      "settings.backup.unconfigured"
     ],
     "Sin cuenta: partida local de pruebas, no cuenta (solo en desarrollo).": [
       "app.legacyS.sinCuentaPartidaLocalDePruebasNoCuentaSoloEnDe"
@@ -19750,7 +19763,7 @@
       "app.legacyS.sinEquipo"
     ],
     "Sin equipo puesto": [
-      "app.legacyS.sinEquipoPuesto"
+      "character.save.noEquipment"
     ],
     "Sin huecos para cartas.": [
       "app.legacyS.sinHuecosParaCartas"
@@ -19903,7 +19916,7 @@
       "app.legacyS.slotSoloEstaPartida"
     ],
     "Slot vacío": [
-      "app.legacyS.slotVacio"
+      "character.select.emptySlot"
     ],
     "Smasher": [
       "app.legacyS.smasher"
@@ -20056,7 +20069,7 @@
       "app.legacyS.sonicBlowYGrimtoothCuchilladasQueNoSeVenVenir"
     ],
     "Sonido": [
-      "app.legacyS.sonido"
+      "settings.tab.sound"
     ],
     "Soul Drain": [
       "app.legacyS.soulDrain"
@@ -20209,7 +20222,7 @@
       "app.legacyS.stat"
     ],
     "{stat}: de ella sale el daño del {job}.": [
-      "app.legacyS.statDeEllaSaleElDanoDelJob"
+      "character.create.damageStat"
     ],
     "Stat principal · cualquier pieza": [
       "app.legacyS.statPrincipalCualquierPieza"
@@ -20332,7 +20345,7 @@
       "app.legacyS.subeUnPetALeal"
     ],
     "Suben derechos y se desvanecen, en vez del arco de RO": [
-      "app.legacyS.subenDerechosYSeDesvanecenEnVezDelArcoDeRo"
+      "settings.game.straightNumbersHint"
     ],
     "¡Súbete a una piedra!": [
       "app.legacyS.subeteAUnaPiedra"
@@ -20530,7 +20543,7 @@
       "app.legacyT.talonazosYPatadasQueAturden"
     ],
     "También con la tecla M": [
-      "app.legacyT.tambienConLaTeclaM"
+      "settings.sound.muteKeyHint"
     ],
     "Tapa palabrotas e insultos en el chat; lo más grave se tapa siempre": [
       "app.legacyT.tapaPalabrotasEInsultosEnElChatLoMasGraveSeTap"
@@ -20611,10 +20624,10 @@
       "app.legacyT.teletransporte"
     ],
     "Temas de Prontera, los campos y los MVP": [
-      "app.legacyT.temasDePronteraLosCamposYLosMvp"
+      "settings.sound.musicHint"
     ],
     "Temblor de pantalla": [
-      "app.legacyT.temblorDePantalla"
+      "settings.game.screenShake"
     ],
     "Templo de Byalan": [
       "app.legacyT.temploDeByalan"
@@ -20860,7 +20873,7 @@
       "app.legacyT.todaviaNoTengoNadaALaVenta"
     ],
     "Todo el sonido del juego": [
-      "app.legacyT.todoElSonidoDelJuego"
+      "settings.sound.masterHint"
     ],
     "todo el veneno, de cualquier skill": [
       "app.legacyT.todoElVenenoDeCualquierSkill"
@@ -20977,7 +20990,7 @@
       "app.legacyT.tormentaReal"
     ],
     "Tormentas y destellos en los mapas de exterior": [
-      "app.legacyT.tormentasYDestellosEnLosMapasDeExterior"
+      "settings.graphics.weatherHint"
     ],
     "Tornado Kick: +30% de daño, +20% de área.": [
       "app.legacyT.tornadoKick30DeDano20DeArea"
@@ -21673,7 +21686,7 @@
       "app.legacyU.unosCuantosPecesYEsqueletosPodridosEstoEsPanCo"
     ],
     "Usar mando": [
-      "app.legacyU.usarMando"
+      "settings.controls.useGamepad"
     ],
     "Usuario": [
       "app.legacyU.usuario"
@@ -21838,7 +21851,7 @@
       "app.legacyV.vagabondWolf"
     ],
     "Vale": [
-      "app.legacyV.vale"
+      "global.confirm"
     ],
     "Valkyrie Armor": [
       "app.legacyV.valkyrieArmor"
@@ -21889,7 +21902,7 @@
       "app.legacyV.velo"
     ],
     "Velocidad": [
-      "app.legacyV.velocidad"
+      "character.create.speed"
     ],
     "Velocidad de giro": [
       "app.legacyV.velocidadDeGiro"
@@ -22054,7 +22067,7 @@
       "app.legacyV.verde"
     ],
     "Verde agua": [
-      "app.legacyV.verdeAgua"
+      "character.dye.18.name"
     ],
     "Verit": [
       "app.legacyV.verit"
@@ -22090,7 +22103,7 @@
       "app.legacyV.vienesAPorEllaSuAlmaYaEsMiaYLaTuyaTambienLoSer"
     ],
     "Viento, tormentas y animales": [
-      "app.legacyV.vientoTormentasYAnimales"
+      "settings.sound.ambientHint"
     ],
     "Vigor": [
       "app.legacyV.vigor"
@@ -22147,7 +22160,7 @@
       "app.legacyV.volcanoYDelugeCamposEnElSueloQueTeRefuerzanMie"
     ],
     "Volumen general": [
-      "app.legacyV.volumenGeneral"
+      "settings.sound.master"
     ],
     "Volver": [
       "app.legacyV.volver"
@@ -22168,7 +22181,8 @@
       "app.legacyV.volverALaPlaza"
     ],
     "Volver a la portada": [
-      "app.legacyV.volverALaPortada"
+      "global.backToTitle",
+      "title.publication.back.es"
     ],
     "Volver atrás": [
       "app.legacyV.volverAtras"
@@ -22387,7 +22401,7 @@
       "app.legacyY.yTomaEstoLaInsigniaDeLaPatrullaDePronteraEnGef"
     ],
     "Ya existe un personaje con ese nombre.": [
-      "app.legacyY.yaExisteUnPersonajeConEseNombre"
+      "character.name.duplicate"
     ],
     "Ya has denunciado a este jugador hace poco.": [
       "app.legacyY.yaHasDenunciadoAEsteJugadorHacePoco"
@@ -22591,7 +22605,8 @@
       "battle.legacyC.cambiar1231"
     ],
     "Cargando…": [
-      "battle.legacyC.cargando"
+      "battle.legacyC.cargando",
+      "global.loading"
     ],
     "Carta": [
       "battle.legacyC.carta"
@@ -22711,7 +22726,8 @@
       "battle.legacyS.subesAJobLvLv"
     ],
     "Talentos": [
-      "battle.legacyT.talentos"
+      "battle.legacyT.talentos",
+      "global.talents"
     ],
     "Terminar la partida": [
       "battle.legacyT.terminarLaPartida"
@@ -22747,13 +22763,13 @@
       "character.legacyA.anadirCartas"
     ],
     "Borrar": [
-      "character.legacyB.borrar"
+      "global.delete"
     ],
     "¿Borrar a {who}? Se perderán sus récords y su equipo inicial.": [
-      "character.legacyB.borrarAWhoSePerderanSusRecordsYSuEquipoInicial"
+      "character.select.deleteConfirmation"
     ],
     "Borrar personaje": [
-      "character.legacyB.borrarPersonaje"
+      "character.select.deleteTitle"
     ],
     "Cambiar equipo": [
       "character.legacyC.cambiarEquipo"
@@ -22777,7 +22793,7 @@
       "character.legacyD.dejarlas"
     ],
     "Elige el hueco nuevo de {who}. Si está ocupado, los dos personajes se cambian de sitio.": [
-      "character.legacyE.eligeElHuecoNuevoDeWhoSiEstaOcupadoLosDosPerso"
+      "character.select.movePrompt"
     ],
     "En partida": [
       "character.legacyE.enPartida"
@@ -22807,7 +22823,7 @@
       "character.legacyG.gearscore"
     ],
     "{h} h {m} min": [
-      "character.legacyH.hHMMin"
+      "character.select.timeHoursMinutes"
     ],
     "Hecho": [
       "character.legacyH.hecho"
@@ -22819,19 +22835,19 @@
       "character.legacyI.inventario"
     ],
     "Jugar": [
-      "character.legacyJ.jugar"
+      "character.select.play"
     ],
     "lo lleva {who}": [
       "character.legacyL.loLlevaWho"
     ],
     "{m} min": [
-      "character.legacyM.mMin"
+      "character.select.timeMinutes"
     ],
     "Monstruos": [
-      "character.legacyM.monstruos"
+      "character.select.monsterKills"
     ],
     "{n} victorias": [
-      "character.legacyN.nVictorias"
+      "character.select.wins"
     ],
     "Nada equipado en esta ranura.": [
       "character.legacyN.nadaEquipadoEnEstaRanura"
@@ -22846,22 +22862,22 @@
       "character.legacyN.noTienesPuntosKafraSuficientes"
     ],
     "Nv récord en partida": [
-      "character.legacyN.nvRecordEnPartida"
+      "character.select.bestRunLevel"
     ],
     "2nd job": [
       "character.legacyNumber.2ndJob"
     ],
     "Ordenar": [
-      "character.legacyO.ordenar"
+      "global.sort"
     ],
     "Ordenar por clase y nivel": [
-      "character.legacyO.ordenarPorClaseYNivel"
+      "character.select.sortHint"
     ],
     "Para esta ranura": [
       "character.legacyP.paraEstaRanura"
     ],
     "Partidas": [
-      "character.legacyP.partidas"
+      "character.select.runs"
     ],
     "Pasa el ratón por un objeto de la lista (o tócalo) para ver qué ganas y qué pierdes.": [
       "character.legacyP.pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ"
@@ -22891,10 +22907,10 @@
       "character.legacyR.reiniciarEstadisticas"
     ],
     "Renombrar": [
-      "character.legacyR.renombrar"
+      "global.rename"
     ],
     "Selección de personaje": [
-      "character.legacyS.seleccionDePersonaje"
+      "character.select.heading"
     ],
     "Selecciona un objeto para ver sus estadísticas.": [
       "character.legacyS.seleccionaUnObjetoParaVerSusEstadisticas"
@@ -22903,7 +22919,7 @@
       "character.legacyS.siCambiasPor"
     ],
     "Slot vacío. Pulsa <b>Crear</b> para hacer un personaje nuevo.": [
-      "character.legacyS.slotVacioPulsaBCrearBParaHacerUnPersonajeNuevo"
+      "character.select.emptySlotHint"
     ],
     "Solo lo nuevo": [
       "character.legacyS.soloLoNuevo"
@@ -22915,19 +22931,19 @@
       "character.legacyS.subirClicDerechoEnSubir10Bajar"
     ],
     "Tiempo jugado": [
-      "character.legacyT.tiempoJugado"
+      "character.select.playTime"
     ],
     "Todo": [
       "character.legacyT.todo"
     ],
     "Un survivors inspirado en Ragnarok Online": [
-      "character.legacyU.unSurvivorsInspiradoEnRagnarokOnline"
+      "global.brand.subtitle"
     ],
     "Vender": [
       "character.legacyV.vender"
     ],
     "Wiki": [
-      "character.legacyW.wiki"
+      "global.wiki"
     ],
     "精煉任何裝備從 +1 至 +4": [
       "equipment.1010.description"
@@ -23045,7 +23061,7 @@
       "global.later"
     ],
     "ro-survivors.com": [
-      "global.legacyR.roSurvivorsCom"
+      "global.brand.website"
     ],
     "Versión nueva": [
       "global.newVersion"
@@ -23555,97 +23571,97 @@
       "plaza.legacyT.tienesN"
     ],
     "Aceptar": [
-      "settings.legacyA.aceptar"
+      "global.accept"
     ],
     "Auto": [
-      "settings.legacyA.auto"
+      "global.auto"
     ],
     "Calidad de los efectos": [
-      "settings.legacyC.calidadDeLosEfectos"
+      "settings.graphics.effectsQuality"
     ],
     "Carpeta: {name}": [
-      "settings.legacyC.carpetaName"
+      "settings.backup.folder"
     ],
     "Copia de seguridad automática": [
-      "settings.legacyC.copiaDeSeguridadAutomatica"
+      "settings.backup.title"
     ],
     "Desactivar la copia automática": [
-      "settings.legacyD.desactivarLaCopiaAutomatica"
+      "settings.backup.disable"
     ],
     "En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.": [
-      "settings.legacyE.enSafariTocaBCompartirBYLuegoBAnadirAPantallaD"
+      "settings.installHelp"
     ],
     "Entendido": [
-      "settings.legacyE.entendido"
+      "global.understood"
     ],
     "Guarda tu partida en una carpeta de tu ordenador": [
-      "settings.legacyG.guardaTuPartidaEnUnaCarpetaDeTuOrdenador"
+      "settings.backup.hint"
     ],
     "Idioma": [
-      "settings.legacyI.idioma"
+      "global.language"
     ],
     "Instalar": [
-      "settings.legacyI.instalar"
+      "global.install"
     ],
     "Mando": [
-      "settings.legacyM.mando"
+      "settings.controls.gamepad"
     ],
     "Mover": [
-      "settings.legacyM.mover"
+      "global.move"
     ],
     "No se pudieron guardar los cambios.": [
-      "settings.legacyN.noSePudieronGuardarLosCambios"
+      "global.saveChangesFailed"
     ],
     "Opacidad de los efectos": [
-      "settings.legacyO.opacidadDeLosEfectos"
+      "settings.graphics.effectOpacity"
     ],
     "Opciones": [
-      "settings.legacyO.opciones"
+      "global.options"
     ],
     "Pausa": [
-      "settings.legacyP.pausa"
+      "settings.controls.pause"
     ],
     "Reactivar la copia automática": [
-      "settings.legacyR.reactivarLaCopiaAutomatica"
+      "global.backup.reauthorize"
     ],
     "Resolución": [
-      "settings.legacyR.resolucion"
+      "settings.graphics.resolution"
     ],
     "Si pierdes la partida, usa «Importar partida» en la selección de personaje y elige el archivo de la carpeta de copia.": [
-      "settings.legacyS.siPierdesLaPartidaUsaImportarPartidaEnLaSelecc"
+      "settings.backup.importHint"
     ],
     "Silenciar todo": [
-      "settings.legacyS.silenciarTodo"
+      "settings.sound.muteAll"
     ],
     "Skills y golpes; los avisos de los jefes y el botín siempre se ven enteros": [
-      "settings.legacyS.skillsYGolpesLosAvisosDeLosJefesYElBotinSiempr"
+      "settings.graphics.effectOpacityHint"
     ],
     "Stick izquierdo": [
-      "settings.legacyS.stickIzquierdo"
+      "settings.controls.leftStick"
     ],
     "Tamaño de la interfaz": [
-      "settings.legacyT.tamanoDeLaInterfaz"
+      "settings.graphics.interfaceScale"
     ],
     "Teclado": [
-      "settings.legacyT.teclado"
+      "settings.controls.keyboard"
     ],
     "Textos del juego y de las ventanas": [
-      "settings.legacyT.textosDelJuegoYDeLasVentanas"
+      "settings.languageHint"
     ],
     "Tope de FPS": [
-      "settings.legacyT.topeDeFps"
+      "settings.graphics.fpsCap"
     ],
     "Última copia: {time}": [
-      "settings.legacyU.ultimaCopiaTime"
+      "settings.backup.lastCopy"
     ],
     "Valores por defecto": [
-      "settings.legacyV.valoresPorDefecto"
+      "settings.restoreDefaults"
     ],
     "Ventanas, HUD y textos": [
-      "settings.legacyV.ventanasHudYTextos"
+      "settings.graphics.interfaceScaleHint"
     ],
     "Versión {v}": [
-      "settings.legacyV.versionV"
+      "global.version"
     ],
     "Abracadabra": [
       "skill.abracadabra.name",
@@ -28615,28 +28631,28 @@
       "talent.wizard2S2b3.name"
     ],
     "Abrir en una página aparte ↗": [
-      "title.legacyA.abrirEnUnaPaginaAparte"
+      "title.legal.openPage"
     ],
     "Actualizando… {p}%": [
-      "title.legacyA.actualizandoP"
+      "title.updating"
     ],
     "Cargando… {p}%": [
-      "title.legacyC.cargandoP"
+      "title.loadingProgress"
     ],
     "Elige job, empuña tu arma y aguanta la horda. Sin descargas.": [
-      "title.legacyE.eligeJobEmpunaTuArmaYAguantaLaHordaSinDescarga"
+      "title.invitation"
     ],
     "Geffen te espera": [
-      "title.legacyG.geffenTeEspera"
+      "title.welcome"
     ],
     "¡Jugar!": [
-      "title.legacyJ.jugar"
+      "title.play"
     ],
     "No se pudo cargar el juego. Pulsa para reintentar.": [
-      "title.legacyN.noSePudoCargarElJuegoPulsaParaReintentar"
+      "title.loadingFailed"
     ],
     "RO Survivors es un fan game no oficial y gratuito, sin anuncios ni compras. No está afiliado, patrocinado ni respaldado por Gravity Co., Ltd. ni por Lee Myoung-Jin (studio DTDS). Ragnarok Online y sus personajes, gráficos y músicas son propiedad de sus respectivos dueños. © Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS).": [
-      "title.legacyR.roSurvivorsEsUnFanGameNoOficialYGratuitoSinAnu"
+      "title.legal.footer"
     ],
     "Abierto desde el principio": [
       "wiki.legacyA.abiertoDesdeElPrincipio"
@@ -28843,6 +28859,7 @@
       "wiki.legacyC.control"
     ],
     "Controles": [
+      "settings.tab.controls",
       "wiki.legacyC.controles"
     ],
     "coste = 30 + 25·n + 1,5·n² zeny (n = cofres ya abiertos)": [
@@ -29474,6 +29491,111 @@
     ],
     "wiki-controls\u0004flechas": [
       "wiki.legacyW.wikiControlsFlechas"
+    ],
+    "AGI": [
+      "attribute.stat.agi"
+    ],
+    "Back to the title screen": [
+      "title.publication.back.en"
+    ],
+    "Black Guard": [
+      "character.dye.21.name"
+    ],
+    "Bronze Sentry": [
+      "character.dye.24.name"
+    ],
+    "Credits": [
+      "title.publication.credits.en"
+    ],
+    "DEX": [
+      "attribute.stat.dex"
+    ],
+    "El juego original fue creado y diseñado por Reven4nt. Esta edición independiente reconstruye el cliente para jugar en solitario.": [
+      "title.publication.originalAuthor.es"
+    ],
+    "El navegador guarda la partida y las preferencias en este dispositivo. Puedes exportar o importar tu partida desde la selección de personaje.": [
+      "title.publication.storage.es"
+    ],
+    "English": [
+      "settings.languageNames.en"
+    ],
+    "Español": [
+      "settings.languageNames.es"
+    ],
+    "Esta edición no está afiliada ni cuenta con el respaldo de Gravity Co., Ltd. ni de Lee Myoung-Jin (studio DTDS).": [
+      "title.publication.affiliation.es"
+    ],
+    "INT": [
+      "attribute.stat.int"
+    ],
+    "LUK": [
+      "attribute.stat.luk"
+    ],
+    "Legal notice, rules and privacy": [
+      "title.publication.legal.en"
+    ],
+    "Português (BR)": [
+      "settings.languageNames.ptBr"
+    ],
+    "RO Survivors es un juego de fans independiente. Esta edición de código abierto se juega en solitario y funciona con los datos del navegador.": [
+      "title.publication.edition.es"
+    ],
+    "RO Survivors is an independent fan game. This open-source edition is single-player and runs with data stored in the browser.": [
+      "title.publication.edition.en"
+    ],
+    "RO Survivors 是獨立同人遊戲。此開源版本提供單機遊玩，並使用瀏覽器中的資料。": [
+      "title.publication.edition.zhTw"
+    ],
+    "Ragnarok Online, its characters, graphics and sounds belong to their respective owners. Third-party assets retain their original licenses and notices.": [
+      "title.publication.ownership.en"
+    ],
+    "Ragnarok Online, sus personajes, gráficos y sonidos pertenecen a sus respectivos titulares. Los recursos de terceros conservan sus licencias y avisos originales.": [
+      "title.publication.ownership.es"
+    ],
+    "Reven4nt designed and created the original game. This independent edition rebuilds the client for single-player play.": [
+      "title.publication.originalAuthor.en"
+    ],
+    "STR": [
+      "attribute.stat.str"
+    ],
+    "This edition is neither affiliated with nor endorsed by Gravity Co., Ltd. or Lee Myoung-Jin (studio DTDS).": [
+      "title.publication.affiliation.en"
+    ],
+    "VIT": [
+      "attribute.stat.vit"
+    ],
+    "Your browser stores progress and preferences on this device. You can export or import a save from character selection.": [
+      "title.publication.storage.en"
+    ],
+    "《仙境傳說》及其角色、圖像與音效均屬各自權利人所有。第三方素材適用各自的原始授權與聲明。": [
+      "title.publication.ownership.zhTw"
+    ],
+    "原版遊戲由 Reven4nt 設計與創作。此獨立版本重寫遊戲客戶端，以支援單機遊玩。": [
+      "title.publication.originalAuthor.zhTw"
+    ],
+    "日本語": [
+      "settings.languageNames.ja"
+    ],
+    "此版本與 Gravity Co., Ltd. 或 Lee Myoung-Jin（studio DTDS）沒有隸屬關係，也未獲其背書。": [
+      "title.publication.affiliation.zhTw"
+    ],
+    "法律聲明、規則與隱私": [
+      "title.publication.legal.zhTw"
+    ],
+    "瀏覽器會在這台裝置儲存遊戲進度與偏好。你可以在角色選擇頁匯出或匯入存檔。": [
+      "title.publication.storage.zhTw"
+    ],
+    "繁體中文": [
+      "settings.languageNames.zhTw"
+    ],
+    "製作名單": [
+      "title.publication.credits.zhTw"
+    ],
+    "返回標題畫面": [
+      "title.publication.back.zhTw"
+    ],
+    "關閉": [
+      "global.window.defaultCloseLabel"
     ]
   },
   "item": {
@@ -31752,5 +31874,2067 @@
     "Zombie": [
       "monster.zombie.name"
     ]
-  }
+  },
+  "migrated": {
+    "attribute.stat.agi": {
+      "source": "AGI",
+      "context": "text"
+    },
+    "attribute.stat.dex": {
+      "source": "DEX",
+      "context": "text"
+    },
+    "attribute.stat.int": {
+      "source": "INT",
+      "context": "text"
+    },
+    "attribute.stat.luk": {
+      "source": "LUK",
+      "context": "text"
+    },
+    "attribute.stat.str": {
+      "source": "STR",
+      "context": "text"
+    },
+    "attribute.stat.vit": {
+      "source": "VIT",
+      "context": "text"
+    },
+    "character.create.acolyteDamageStat": {
+      "source": "Daño del Acolyte: INT camino de Priest, STR camino de Monk.",
+      "context": "text"
+    },
+    "character.create.action.attack": {
+      "source": "Atacar",
+      "context": "text"
+    },
+    "character.create.action.cast": {
+      "source": "Lanzar",
+      "context": "text"
+    },
+    "character.create.action.idle": {
+      "source": "Quieto",
+      "context": "text"
+    },
+    "character.create.action.ready": {
+      "source": "Combate",
+      "context": "text"
+    },
+    "character.create.action.sit": {
+      "source": "Sentado",
+      "context": "text"
+    },
+    "character.create.action.walk": {
+      "source": "Andar",
+      "context": "text"
+    },
+    "character.create.armor": {
+      "source": "Armadura",
+      "context": "text"
+    },
+    "character.create.clothColor": {
+      "source": "Color de ropa",
+      "context": "text"
+    },
+    "character.create.damageStat": {
+      "source": "{stat}: de ella sale el daño del {job}.",
+      "context": "text"
+    },
+    "character.create.failed": {
+      "source": "No se pudo crear el personaje.",
+      "context": "text"
+    },
+    "character.create.female": {
+      "source": "♀ Mujer",
+      "context": "text"
+    },
+    "character.create.firstLevelUp": {
+      "source": "en la 1.ª subida",
+      "context": "text"
+    },
+    "character.create.hairColor": {
+      "source": "Color de pelo",
+      "context": "text"
+    },
+    "character.create.hairStyle": {
+      "source": "Peinado",
+      "context": "text"
+    },
+    "character.create.heading": {
+      "source": "Crear personaje",
+      "context": "text"
+    },
+    "character.create.job": {
+      "source": "Job",
+      "context": "text"
+    },
+    "character.create.male": {
+      "source": "♂ Hombre",
+      "context": "text"
+    },
+    "character.create.numberedColor": {
+      "source": "Color {n}",
+      "context": "text"
+    },
+    "character.create.originalColor": {
+      "source": "Original",
+      "context": "text"
+    },
+    "character.create.pointsRemaining": {
+      "source": "Puntos restantes:",
+      "context": "text"
+    },
+    "character.create.randomize": {
+      "source": "Aleatorio",
+      "context": "text"
+    },
+    "character.create.rotate": {
+      "source": "Girar",
+      "context": "text"
+    },
+    "character.create.sex": {
+      "source": "Sexo",
+      "context": "text"
+    },
+    "character.create.signature": {
+      "source": "Emblemática",
+      "context": "text"
+    },
+    "character.create.skills": {
+      "source": "Habilidades",
+      "context": "text"
+    },
+    "character.create.speed": {
+      "source": "Velocidad",
+      "context": "text"
+    },
+    "character.create.statCost": {
+      "source": "coste",
+      "context": "text"
+    },
+    "character.create.statMax": {
+      "source": "máx.",
+      "context": "text"
+    },
+    "character.create.stats": {
+      "source": "Estadísticas",
+      "context": "text"
+    },
+    "character.create.weaponAttackHint": {
+      "source": "Empieza con el ataque de su arma",
+      "context": "text"
+    },
+    "character.dye.17.name": {
+      "source": "Naranja",
+      "context": "text"
+    },
+    "character.dye.18.name": {
+      "source": "Verde agua",
+      "context": "text"
+    },
+    "character.dye.19.name": {
+      "source": "Azul ceniza",
+      "context": "text"
+    },
+    "character.dye.20.name": {
+      "source": "Carmesí",
+      "context": "text"
+    },
+    "character.dye.21.name": {
+      "source": "Black Guard",
+      "context": "text"
+    },
+    "character.dye.22.name": {
+      "source": "Shadow",
+      "context": "text"
+    },
+    "character.dye.23.name": {
+      "source": "Blood Savage",
+      "context": "text"
+    },
+    "character.dye.24.name": {
+      "source": "Bronze Sentry",
+      "context": "text"
+    },
+    "character.name.blocked": {
+      "source": "Ese nombre no está permitido.",
+      "context": "text"
+    },
+    "character.name.duplicate": {
+      "source": "Ya existe un personaje con ese nombre.",
+      "context": "text"
+    },
+    "character.name.invalid": {
+      "source": "El nombre debe tener entre 2 y 16 letras, números, espacios, _ o -.",
+      "context": "text"
+    },
+    "character.save.backupAndImport": {
+      "source": "Respaldar e importar",
+      "context": "save"
+    },
+    "character.save.backupDate": {
+      "source": "Fecha del respaldo",
+      "context": "save"
+    },
+    "character.save.cancel": {
+      "source": "Cancelar",
+      "context": "save"
+    },
+    "character.save.cards": {
+      "source": "Cartas",
+      "context": "save"
+    },
+    "character.save.characters": {
+      "source": "Personajes",
+      "context": "save"
+    },
+    "character.save.cosmetics": {
+      "source": "Cosméticos",
+      "context": "save"
+    },
+    "character.save.downloadBackup": {
+      "source": "Descargar respaldo",
+      "context": "save"
+    },
+    "character.save.downloadJson": {
+      "source": "Descargar JSON",
+      "context": "save"
+    },
+    "character.save.export": {
+      "source": "Exportar partida",
+      "context": "save"
+    },
+    "character.save.exportFailed": {
+      "source": "No se pudo exportar la partida.",
+      "context": "save"
+    },
+    "character.save.gearPieces": {
+      "source": "Piezas de equipo",
+      "context": "save"
+    },
+    "character.save.import": {
+      "source": "Importar partida",
+      "context": "save"
+    },
+    "character.save.importFailed": {
+      "source": "No se pudo importar la partida.",
+      "context": "save"
+    },
+    "character.save.imported": {
+      "source": "Partida importada.",
+      "context": "save"
+    },
+    "character.save.invalidFile": {
+      "source": "Elige un archivo JSON de RO Survivors compatible.",
+      "context": "save"
+    },
+    "character.save.noEquipment": {
+      "source": "Sin equipo puesto",
+      "context": "save"
+    },
+    "character.save.pets": {
+      "source": "Mascotas",
+      "context": "save"
+    },
+    "character.save.replaceWarning": {
+      "source": "Se descargará una copia y después se reemplazará la partida de este navegador.",
+      "context": "save"
+    },
+    "character.save.suspendedRuns": {
+      "source": "Partidas en curso",
+      "context": "save"
+    },
+    "character.select.bestRunLevel": {
+      "source": "Nv récord en partida",
+      "context": "text"
+    },
+    "character.select.characters": {
+      "source": "Personajes",
+      "context": "text"
+    },
+    "character.select.deleteConfirmation": {
+      "source": "¿Borrar a {who}? Se perderán sus récords y su equipo inicial.",
+      "context": "text"
+    },
+    "character.select.deleteTitle": {
+      "source": "Borrar personaje",
+      "context": "text"
+    },
+    "character.select.emptySlot": {
+      "source": "Slot vacío",
+      "context": "text"
+    },
+    "character.select.emptySlotHint": {
+      "source": "Slot vacío. Pulsa <b>Crear</b> para hacer un personaje nuevo.",
+      "context": "text"
+    },
+    "character.select.heading": {
+      "source": "Selección de personaje",
+      "context": "text"
+    },
+    "character.select.monsterKills": {
+      "source": "Monstruos",
+      "context": "text"
+    },
+    "character.select.moveHere": {
+      "source": "Mover aquí",
+      "context": "text"
+    },
+    "character.select.movePrompt": {
+      "source": "Elige el hueco nuevo de {who}. Si está ocupado, los dos personajes se cambian de sitio.",
+      "context": "text"
+    },
+    "character.select.play": {
+      "source": "Jugar",
+      "context": "text"
+    },
+    "character.select.playTime": {
+      "source": "Tiempo jugado",
+      "context": "text"
+    },
+    "character.select.runs": {
+      "source": "Partidas",
+      "context": "text"
+    },
+    "character.select.sortHint": {
+      "source": "Ordenar por clase y nivel",
+      "context": "text"
+    },
+    "character.select.startFailed": {
+      "source": "No se pudo iniciar la partida.",
+      "context": "text"
+    },
+    "character.select.timeHoursMinutes": {
+      "source": "{h} h {m} min",
+      "context": "text"
+    },
+    "character.select.timeMinutes": {
+      "source": "{m} min",
+      "context": "text"
+    },
+    "character.select.wins": {
+      "source": "{n} victorias",
+      "context": "text"
+    },
+    "equipment.saveLine.1252": {
+      "source": "EQUIPMENT_CATALOG.1252.name\u0004Katar",
+      "context": "saveEquipment"
+    },
+    "equipment.saveLine.1253": {
+      "source": "EQUIPMENT_CATALOG.1253.name\u0004Katar",
+      "context": "saveEquipment"
+    },
+    "equipment.saveLine.13011": {
+      "source": "EQUIPMENT_CATALOG.13011.name\u0004Asura",
+      "context": "saveEquipment"
+    },
+    "equipment.saveLine.13303": {
+      "source": "Huuma Blaze Shuriken",
+      "context": "saveEquipment"
+    },
+    "equipment.saveLine.1377": {
+      "source": "Hurricane Fury",
+      "context": "saveEquipment"
+    },
+    "equipment.saveLine.1528": {
+      "source": "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross",
+      "context": "saveEquipment"
+    },
+    "equipment.saveLine.2353": {
+      "source": "Odin's Blessing",
+      "context": "saveEquipment"
+    },
+    "equipment.slot.acc1": {
+      "source": "Accesorio",
+      "context": "text"
+    },
+    "equipment.slot.acc2": {
+      "source": "Accesorio",
+      "context": "text"
+    },
+    "equipment.slot.armor": {
+      "source": "Armadura",
+      "context": "text"
+    },
+    "equipment.slot.garment": {
+      "source": "Capa",
+      "context": "text"
+    },
+    "equipment.slot.headLow": {
+      "source": "Cabeza (abajo)",
+      "context": "text"
+    },
+    "equipment.slot.headMid": {
+      "source": "Cabeza (medio)",
+      "context": "text"
+    },
+    "equipment.slot.headTop": {
+      "source": "Cabeza (arriba)",
+      "context": "text"
+    },
+    "equipment.slot.shield": {
+      "source": "Escudo",
+      "context": "text"
+    },
+    "equipment.slot.shoes": {
+      "source": "Calzado",
+      "context": "text"
+    },
+    "equipment.slot.weapon": {
+      "source": "Arma",
+      "context": "text"
+    },
+    "global.accept": {
+      "source": "Aceptar",
+      "context": "text"
+    },
+    "global.auto": {
+      "source": "Auto",
+      "context": "text"
+    },
+    "global.backToTitle": {
+      "source": "Volver a la portada",
+      "context": "text"
+    },
+    "global.backup.reauthorize": {
+      "source": "Reactivar la copia automática",
+      "context": "text"
+    },
+    "global.brand.subtitle": {
+      "source": "Un survivors inspirado en Ragnarok Online",
+      "context": "text"
+    },
+    "global.brand.website": {
+      "source": "ro-survivors.com",
+      "context": "text"
+    },
+    "global.cancel": {
+      "source": "Cancelar",
+      "context": "text"
+    },
+    "global.close": {
+      "source": "Cerrar",
+      "context": "text"
+    },
+    "global.confirm": {
+      "source": "Vale",
+      "context": "save"
+    },
+    "global.create": {
+      "source": "Crear",
+      "context": "text"
+    },
+    "global.credits": {
+      "source": "Créditos",
+      "context": "text"
+    },
+    "global.delete": {
+      "source": "Borrar",
+      "context": "text"
+    },
+    "global.gameLoadFailed": {
+      "source": "No se pudo cargar el juego.",
+      "context": "text"
+    },
+    "global.install": {
+      "source": "Instalar",
+      "context": "text"
+    },
+    "global.language": {
+      "source": "Idioma",
+      "context": "text"
+    },
+    "global.loading": {
+      "source": "Cargando…",
+      "context": "text"
+    },
+    "global.move": {
+      "source": "Mover",
+      "context": "text"
+    },
+    "global.music": {
+      "source": "Música",
+      "context": "text"
+    },
+    "global.name": {
+      "source": "Nombre",
+      "context": "text"
+    },
+    "global.next": {
+      "source": "Siguiente",
+      "context": "text"
+    },
+    "global.options": {
+      "source": "Opciones",
+      "context": "text"
+    },
+    "global.previous": {
+      "source": "Anterior",
+      "context": "text"
+    },
+    "global.rename": {
+      "source": "Renombrar",
+      "context": "text"
+    },
+    "global.retry": {
+      "source": "Reintentar",
+      "context": "text"
+    },
+    "global.saveChangesFailed": {
+      "source": "No se pudieron guardar los cambios.",
+      "context": "text"
+    },
+    "global.saveLoadFailed": {
+      "source": "No se pudo cargar la partida.",
+      "context": "text"
+    },
+    "global.sort": {
+      "source": "Ordenar",
+      "context": "text"
+    },
+    "global.talents": {
+      "source": "Talentos",
+      "context": "text"
+    },
+    "global.understood": {
+      "source": "Entendido",
+      "context": "text"
+    },
+    "global.version": {
+      "source": "Versión {v}",
+      "context": "text"
+    },
+    "global.wiki": {
+      "source": "Wiki",
+      "context": "text"
+    },
+    "global.window.defaultCloseLabel": {
+      "source": "關閉",
+      "context": "windowDefault"
+    },
+    "job.acolyte.description": {
+      "source": "Se cura y castiga a los no-muertos.",
+      "context": "text"
+    },
+    "job.acolyte.name": {
+      "source": "Acolyte",
+      "context": "text"
+    },
+    "job.alchemist.description": {
+      "source": "Ácidos, botellas de fuego, plantas y su homúnculo.",
+      "context": "text"
+    },
+    "job.alchemist.name": {
+      "source": "Alchemist",
+      "context": "text"
+    },
+    "job.archer.description": {
+      "source": "Rápido, dispara flechas que perforan.",
+      "context": "text"
+    },
+    "job.archer.name": {
+      "source": "Archer",
+      "context": "text"
+    },
+    "job.assassin.description": {
+      "source": "Katares, venenos y golpes desde las sombras.",
+      "context": "text"
+    },
+    "job.assassin.name": {
+      "source": "Assassin",
+      "context": "text"
+    },
+    "job.bard.description": {
+      "source": "Canciones y danzas que te refuerzan y desconciertan a la horda.",
+      "context": "text"
+    },
+    "job.bard.femaleName": {
+      "source": "Dancer",
+      "context": "text"
+    },
+    "job.bard.name": {
+      "source": "Bard",
+      "context": "text"
+    },
+    "job.blacksmith.description": {
+      "source": "Herrero: martillazos que aturden y fuerza bruta forjada.",
+      "context": "text"
+    },
+    "job.blacksmith.name": {
+      "source": "Blacksmith",
+      "context": "text"
+    },
+    "job.crusader.description": {
+      "source": "Guerrero sagrado sobre su Peco: escudo, fe y golpes de luz.",
+      "context": "text"
+    },
+    "job.crusader.name": {
+      "source": "Crusader",
+      "context": "text"
+    },
+    "job.gunslinger.description": {
+      "source": "Ráfagas de balas en abanico.",
+      "context": "text"
+    },
+    "job.gunslinger.name": {
+      "source": "Gunslinger",
+      "context": "text"
+    },
+    "job.hunter.description": {
+      "source": "Cazador con halcón y trampas.",
+      "context": "text"
+    },
+    "job.hunter.name": {
+      "source": "Hunter",
+      "context": "text"
+    },
+    "job.knight.description": {
+      "source": "Caballero montado en Peco Peco: lanzas y espadones con mucho alcance.",
+      "context": "text"
+    },
+    "job.knight.name": {
+      "source": "Knight",
+      "context": "text"
+    },
+    "job.mage.description": {
+      "source": "Frágil pero letal a distancia.",
+      "context": "text"
+    },
+    "job.mage.name": {
+      "source": "Mage",
+      "context": "text"
+    },
+    "job.merchant.description": {
+      "source": "Golpes de zeny devastadores, pero lentos.",
+      "context": "text"
+    },
+    "job.merchant.name": {
+      "source": "Merchant",
+      "context": "text"
+    },
+    "job.monk.description": {
+      "source": "Puños, esferas espirituales y combos hasta el Asura Strike.",
+      "context": "text"
+    },
+    "job.monk.name": {
+      "source": "Monk",
+      "context": "text"
+    },
+    "job.ninja.description": {
+      "source": "Lluvia de shurikens.",
+      "context": "text"
+    },
+    "job.ninja.name": {
+      "source": "Ninja",
+      "context": "text"
+    },
+    "job.priest.description": {
+      "source": "Sanación, bendiciones y exorcismo.",
+      "context": "text"
+    },
+    "job.priest.name": {
+      "source": "Priest",
+      "context": "text"
+    },
+    "job.rogue.description": {
+      "source": "Pícaro: puñaladas por la espalda, despojos y trucos sucios.",
+      "context": "text"
+    },
+    "job.rogue.name": {
+      "source": "Rogue",
+      "context": "text"
+    },
+    "job.sage.description": {
+      "source": "Erudito de los elementos: campos mágicos, tierra y conjuros automáticos.",
+      "context": "text"
+    },
+    "job.sage.name": {
+      "source": "Sage",
+      "context": "text"
+    },
+    "job.soulLinker.description": {
+      "source": "Conjuros de espíritu y protecciones Ka.",
+      "context": "text"
+    },
+    "job.soulLinker.name": {
+      "source": "Soul Linker",
+      "context": "text"
+    },
+    "job.starGladiator.description": {
+      "source": "El poder del sol, la luna y las estrellas en cada patada.",
+      "context": "text"
+    },
+    "job.starGladiator.name": {
+      "source": "Star Gladiator",
+      "context": "text"
+    },
+    "job.swordsman.description": {
+      "source": "Mucha vida y armadura. Golpes potentes cuerpo a cuerpo.",
+      "context": "text"
+    },
+    "job.swordsman.name": {
+      "source": "Swordsman",
+      "context": "text"
+    },
+    "job.taekwon.description": {
+      "source": "Patadas giratorias que barren a la horda.",
+      "context": "text"
+    },
+    "job.taekwon.name": {
+      "source": "Taekwon",
+      "context": "text"
+    },
+    "job.thief.description": {
+      "source": "Muy rápido. Puñaladas que envenenan.",
+      "context": "text"
+    },
+    "job.thief.name": {
+      "source": "Thief",
+      "context": "text"
+    },
+    "job.wizard.description": {
+      "source": "Magia de destrucción masiva: meteoros, ventiscas y tormentas.",
+      "context": "text"
+    },
+    "job.wizard.name": {
+      "source": "Wizard",
+      "context": "text"
+    },
+    "settings.backup.active": {
+      "source": "Activa",
+      "context": "text"
+    },
+    "settings.backup.changeFolder": {
+      "source": "Cambiar carpeta",
+      "context": "text"
+    },
+    "settings.backup.chooseFolder": {
+      "source": "Elegir carpeta de copia",
+      "context": "text"
+    },
+    "settings.backup.disable": {
+      "source": "Desactivar la copia automática",
+      "context": "text"
+    },
+    "settings.backup.folder": {
+      "source": "Carpeta: {name}",
+      "context": "text"
+    },
+    "settings.backup.hint": {
+      "source": "Guarda tu partida en una carpeta de tu ordenador",
+      "context": "text"
+    },
+    "settings.backup.importHint": {
+      "source": "Si pierdes la partida, usa «Importar partida» en la selección de personaje y elige el archivo de la carpeta de copia.",
+      "context": "text"
+    },
+    "settings.backup.lastCopy": {
+      "source": "Última copia: {time}",
+      "context": "text"
+    },
+    "settings.backup.needsPermission": {
+      "source": "Necesita permiso para volver a escribir",
+      "context": "text"
+    },
+    "settings.backup.title": {
+      "source": "Copia de seguridad automática",
+      "context": "text"
+    },
+    "settings.backup.unconfigured": {
+      "source": "Sin configurar",
+      "context": "text"
+    },
+    "settings.backup.unsupported": {
+      "source": "Este navegador no permite elegir una carpeta. Usa «Exportar partida» en la selección de personaje.",
+      "context": "text"
+    },
+    "settings.backup.writeFailed": {
+      "source": "No se pudo escribir la copia",
+      "context": "text"
+    },
+    "settings.controls.gamepad": {
+      "source": "Mando",
+      "context": "text"
+    },
+    "settings.controls.keyboard": {
+      "source": "Teclado",
+      "context": "text"
+    },
+    "settings.controls.leftStick": {
+      "source": "Stick izquierdo",
+      "context": "text"
+    },
+    "settings.controls.pause": {
+      "source": "Pausa",
+      "context": "text"
+    },
+    "settings.controls.useGamepad": {
+      "source": "Usar mando",
+      "context": "text"
+    },
+    "settings.controls.useGamepadHint": {
+      "source": "Apagado, el juego no hace caso al mando aunque esté conectado (solo en este navegador)",
+      "context": "text"
+    },
+    "settings.game.autoPause": {
+      "source": "Pausa automática",
+      "context": "text"
+    },
+    "settings.game.autoPauseHint": {
+      "source": "Pausa la partida al cambiar de pestaña o de app",
+      "context": "text"
+    },
+    "settings.game.damageNumbers": {
+      "source": "Números de daño",
+      "context": "text"
+    },
+    "settings.game.damageNumbersHint": {
+      "source": "El daño que haces y recibes sobre los personajes",
+      "context": "text"
+    },
+    "settings.game.expandedContent": {
+      "source": "Contenido ampliado",
+      "context": "text"
+    },
+    "settings.game.expandedContentHint": {
+      "source": "Añade contenido de RO que no estaba en el original (elementos, cartas, etc.)",
+      "context": "text"
+    },
+    "settings.game.screenShake": {
+      "source": "Temblor de pantalla",
+      "context": "text"
+    },
+    "settings.game.screenShakeHint": {
+      "source": "Magnum Break, meteoritos y otros golpes fuertes",
+      "context": "text"
+    },
+    "settings.game.straightNumbers": {
+      "source": "Números en línea recta",
+      "context": "text"
+    },
+    "settings.game.straightNumbersHint": {
+      "source": "Suben derechos y se desvanecen, en vez del arco de RO",
+      "context": "text"
+    },
+    "settings.graphics.effectOpacity": {
+      "source": "Opacidad de los efectos",
+      "context": "text"
+    },
+    "settings.graphics.effectOpacityHint": {
+      "source": "Skills y golpes; los avisos de los jefes y el botín siempre se ven enteros",
+      "context": "text"
+    },
+    "settings.graphics.effectsQuality": {
+      "source": "Calidad de los efectos",
+      "context": "text"
+    },
+    "settings.graphics.fpsCap": {
+      "source": "Tope de FPS",
+      "context": "text"
+    },
+    "settings.graphics.interfaceScale": {
+      "source": "Tamaño de la interfaz",
+      "context": "text"
+    },
+    "settings.graphics.interfaceScaleHint": {
+      "source": "Ventanas, HUD y textos",
+      "context": "text"
+    },
+    "settings.graphics.limitFps": {
+      "source": "Limitar FPS",
+      "context": "text"
+    },
+    "settings.graphics.resolution": {
+      "source": "Resolución",
+      "context": "text"
+    },
+    "settings.graphics.weather": {
+      "source": "Lluvia y relámpagos",
+      "context": "text"
+    },
+    "settings.graphics.weatherHint": {
+      "source": "Tormentas y destellos en los mapas de exterior",
+      "context": "text"
+    },
+    "settings.installHelp": {
+      "source": "En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.",
+      "context": "text"
+    },
+    "settings.languageHint": {
+      "source": "Textos del juego y de las ventanas",
+      "context": "text"
+    },
+    "settings.languageNames.en": {
+      "source": "English",
+      "context": "text"
+    },
+    "settings.languageNames.es": {
+      "source": "Español",
+      "context": "text"
+    },
+    "settings.languageNames.ja": {
+      "source": "日本語",
+      "context": "text"
+    },
+    "settings.languageNames.ptBr": {
+      "source": "Português (BR)",
+      "context": "text"
+    },
+    "settings.languageNames.zhTw": {
+      "source": "繁體中文",
+      "context": "text"
+    },
+    "settings.quality.high": {
+      "source": "Alta",
+      "context": "text"
+    },
+    "settings.quality.low": {
+      "source": "Baja",
+      "context": "text"
+    },
+    "settings.quality.medium": {
+      "source": "Media",
+      "context": "text"
+    },
+    "settings.restoreDefaults": {
+      "source": "Valores por defecto",
+      "context": "text"
+    },
+    "settings.sound.ambient": {
+      "source": "Ambiente",
+      "context": "text"
+    },
+    "settings.sound.ambientHint": {
+      "source": "Viento, tormentas y animales",
+      "context": "text"
+    },
+    "settings.sound.effects": {
+      "source": "Efectos",
+      "context": "text"
+    },
+    "settings.sound.effectsHint": {
+      "source": "Habilidades, golpes, monstruos y botín",
+      "context": "text"
+    },
+    "settings.sound.interface": {
+      "source": "Interfaz",
+      "context": "text"
+    },
+    "settings.sound.interfaceHint": {
+      "source": "Equipar, vender y subir estadísticas",
+      "context": "text"
+    },
+    "settings.sound.master": {
+      "source": "Volumen general",
+      "context": "text"
+    },
+    "settings.sound.masterHint": {
+      "source": "Todo el sonido del juego",
+      "context": "text"
+    },
+    "settings.sound.musicHint": {
+      "source": "Temas de Prontera, los campos y los MVP",
+      "context": "text"
+    },
+    "settings.sound.muteAll": {
+      "source": "Silenciar todo",
+      "context": "text"
+    },
+    "settings.sound.muteBackground": {
+      "source": "Silenciar en segundo plano",
+      "context": "text"
+    },
+    "settings.sound.muteBackgroundHint": {
+      "source": "Cuando cambias de pestaña o de app",
+      "context": "text"
+    },
+    "settings.sound.muteKeyHint": {
+      "source": "También con la tecla M",
+      "context": "text"
+    },
+    "settings.tab.controls": {
+      "source": "Controles",
+      "context": "text"
+    },
+    "settings.tab.game": {
+      "source": "Juego",
+      "context": "text"
+    },
+    "settings.tab.graphics": {
+      "source": "Gráficos",
+      "context": "text"
+    },
+    "settings.tab.sound": {
+      "source": "Sonido",
+      "context": "text"
+    },
+    "skill.abracadabra.name": {
+      "source": "Abracadabra",
+      "context": "text"
+    },
+    "skill.acidTerror.name": {
+      "source": "Acid Terror",
+      "context": "text"
+    },
+    "skill.angelus.name": {
+      "source": "Angelus",
+      "context": "text"
+    },
+    "skill.aquaBenedicta.name": {
+      "source": "Aqua Benedicta",
+      "context": "text"
+    },
+    "skill.arcaneShot.name": {
+      "source": "Arcane Shot",
+      "context": "text"
+    },
+    "skill.arrowRain.name": {
+      "source": "Arrow Rain",
+      "context": "text"
+    },
+    "skill.arrowRepel.name": {
+      "source": "Arrow Repel",
+      "context": "text"
+    },
+    "skill.arrowShower.name": {
+      "source": "Arrow Shower",
+      "context": "text"
+    },
+    "skill.arrowVulcan.name": {
+      "source": "Arrow Vulcan",
+      "context": "text"
+    },
+    "skill.asuraStrike.name": {
+      "source": "Asura Strike",
+      "context": "text"
+    },
+    "skill.autoBerserk.name": {
+      "source": "Auto Berserk",
+      "context": "text"
+    },
+    "skill.autoCounter.name": {
+      "source": "Counter Attack",
+      "context": "text"
+    },
+    "skill.autoGuard.name": {
+      "source": "Auto Guard",
+      "context": "text"
+    },
+    "skill.axeBoomerang.name": {
+      "source": "Axe Boomerang",
+      "context": "text"
+    },
+    "skill.axeTornado.name": {
+      "source": "Axe Tornado",
+      "context": "text"
+    },
+    "skill.backStab.name": {
+      "source": "Back Stab",
+      "context": "text"
+    },
+    "skill.bash.name": {
+      "source": "Bash",
+      "context": "text"
+    },
+    "skill.beastStrafing.name": {
+      "source": "Beast Strafing",
+      "context": "text"
+    },
+    "skill.benedictio.name": {
+      "source": "Benedictio",
+      "context": "text"
+    },
+    "skill.blessing.name": {
+      "source": "Blessing",
+      "context": "text"
+    },
+    "skill.blitzBeat.name": {
+      "source": "Blitz Beat",
+      "context": "text"
+    },
+    "skill.bowlingBash.name": {
+      "source": "Bowling Bash",
+      "context": "text"
+    },
+    "skill.brandishSpear.name": {
+      "source": "Brandish Spear",
+      "context": "text"
+    },
+    "skill.callHomunculus.name": {
+      "source": "Call Homunculus",
+      "context": "text"
+    },
+    "skill.callSpirits.name": {
+      "source": "Call Spirits",
+      "context": "text"
+    },
+    "skill.caltrops.name": {
+      "source": "Caltrops",
+      "context": "text"
+    },
+    "skill.cartRevolution.name": {
+      "source": "Cart Revolution",
+      "context": "text"
+    },
+    "skill.cartRush.name": {
+      "source": "Cart Rush",
+      "context": "text"
+    },
+    "skill.chainAction.name": {
+      "source": "Chain Action",
+      "context": "text"
+    },
+    "skill.chainCombo.name": {
+      "source": "Chain Combo",
+      "context": "text"
+    },
+    "skill.chargeAttack.name": {
+      "source": "Charge Attack",
+      "context": "text"
+    },
+    "skill.chemicalProtection.name": {
+      "source": "Chemical Protection",
+      "context": "text"
+    },
+    "skill.cicada.name": {
+      "source": "Cicada Skin Shed",
+      "context": "text"
+    },
+    "skill.claymoreTrap.name": {
+      "source": "Claymore Trap",
+      "context": "text"
+    },
+    "skill.cloaking.name": {
+      "source": "Cloaking",
+      "context": "text"
+    },
+    "skill.coldbolt.name": {
+      "source": "Cold Bolt",
+      "context": "text"
+    },
+    "skill.comboFinish.name": {
+      "source": "Combo Finish",
+      "context": "text"
+    },
+    "skill.concentration.name": {
+      "source": "Improve Concentration",
+      "context": "text"
+    },
+    "skill.counterKick.name": {
+      "source": "Counter Kick",
+      "context": "text"
+    },
+    "skill.crazyUproar.name": {
+      "source": "Crazy Uproar",
+      "context": "text"
+    },
+    "skill.daggerThrowing.name": {
+      "source": "Dagger Throwing Practice",
+      "context": "text"
+    },
+    "skill.decreaseAgi.name": {
+      "source": "Decrease AGI",
+      "context": "text"
+    },
+    "skill.deluge.name": {
+      "source": "Deluge",
+      "context": "text"
+    },
+    "skill.demonBane.name": {
+      "source": "Demon Bane",
+      "context": "text"
+    },
+    "skill.demonstration.name": {
+      "source": "Demonstration",
+      "context": "text"
+    },
+    "skill.demoralizingShout.name": {
+      "source": "Demoralizing Shout",
+      "context": "text"
+    },
+    "skill.desperado.name": {
+      "source": "Desperado",
+      "context": "text"
+    },
+    "skill.detecting.name": {
+      "source": "Detecting",
+      "context": "text"
+    },
+    "skill.discount.name": {
+      "source": "Discount",
+      "context": "text"
+    },
+    "skill.dissonance.name": {
+      "source": "Dissonance",
+      "context": "text"
+    },
+    "skill.divestWeapon.name": {
+      "source": "Divest Weapon",
+      "context": "text"
+    },
+    "skill.divineProtection.name": {
+      "source": "Divine Protection",
+      "context": "text"
+    },
+    "skill.doubleAttack.name": {
+      "source": "Double Attack",
+      "context": "text"
+    },
+    "skill.doubleStrafe.name": {
+      "source": "Double Strafe",
+      "context": "text"
+    },
+    "skill.drumBattlefield.name": {
+      "source": "A Drum on the Battlefield",
+      "context": "text"
+    },
+    "skill.earthSpike.name": {
+      "source": "Earth Spike",
+      "context": "text"
+    },
+    "skill.enchantPoison.name": {
+      "source": "Enchant Poison",
+      "context": "text"
+    },
+    "skill.endure.name": {
+      "source": "Endure",
+      "context": "text"
+    },
+    "skill.energyCoat.name": {
+      "source": "Energy Coat",
+      "context": "text"
+    },
+    "skill.enlargeWeight.name": {
+      "source": "Enlarge Weight Limit",
+      "context": "text"
+    },
+    "skill.envenom.name": {
+      "source": "Envenom",
+      "context": "text"
+    },
+    "skill.esma.name": {
+      "source": "Esma",
+      "context": "text"
+    },
+    "skill.estin.name": {
+      "source": "Estin",
+      "context": "text"
+    },
+    "skill.estun.name": {
+      "source": "Estun",
+      "context": "text"
+    },
+    "skill.fallingStar.name": {
+      "source": "Falling Star",
+      "context": "text"
+    },
+    "skill.fanOfKnives.name": {
+      "source": "Fan of Knives",
+      "context": "text"
+    },
+    "skill.fingerOffensive.name": {
+      "source": "Finger Offensive",
+      "context": "text"
+    },
+    "skill.fireArrow.name": {
+      "source": "Flecha ígnea",
+      "context": "text"
+    },
+    "skill.firePillar.name": {
+      "source": "Fire Pillar",
+      "context": "text"
+    },
+    "skill.fireWall.name": {
+      "source": "Fire Wall",
+      "context": "text"
+    },
+    "skill.firebolt.name": {
+      "source": "Fire Bolt",
+      "context": "text"
+    },
+    "skill.flamingPetals.name": {
+      "source": "Flaming Petals",
+      "context": "text"
+    },
+    "skill.frostDiver.name": {
+      "source": "Frost Diver",
+      "context": "text"
+    },
+    "skill.frostNova.name": {
+      "source": "Frost Nova",
+      "context": "text"
+    },
+    "skill.fullMoonKick.name": {
+      "source": "Full Moon Kick",
+      "context": "text"
+    },
+    "skill.fury.name": {
+      "source": "Fury",
+      "context": "text"
+    },
+    "skill.graffiti.name": {
+      "source": "Graffiti",
+      "context": "text"
+    },
+    "skill.grandCross.name": {
+      "source": "Grand Cross",
+      "context": "text"
+    },
+    "skill.greed.name": {
+      "source": "Greed",
+      "context": "text"
+    },
+    "skill.grimtooth.name": {
+      "source": "Grimtooth",
+      "context": "text"
+    },
+    "skill.groundDrift.name": {
+      "source": "Ground Drift",
+      "context": "text"
+    },
+    "skill.heal.name": {
+      "source": "Heal",
+      "context": "text"
+    },
+    "skill.heavensDrive.name": {
+      "source": "Heaven's Drive",
+      "context": "text"
+    },
+    "skill.heelDrop.name": {
+      "source": "Heel Drop",
+      "context": "text"
+    },
+    "skill.hiding.name": {
+      "source": "Hiding",
+      "context": "text"
+    },
+    "skill.hindsight.name": {
+      "source": "Hindsight",
+      "context": "text"
+    },
+    "skill.holyCross.name": {
+      "source": "Holy Cross",
+      "context": "text"
+    },
+    "skill.holyLight.name": {
+      "source": "Holy Light",
+      "context": "text"
+    },
+    "skill.holySmite.name": {
+      "source": "Golpe sagrado",
+      "context": "text"
+    },
+    "skill.homunculus.name": {
+      "source": "Vanilmirth",
+      "context": "text"
+    },
+    "skill.hpRecovery.name": {
+      "source": "Increase HP Recovery",
+      "context": "text"
+    },
+    "skill.huuma.name": {
+      "source": "Throw Huuma Shuriken",
+      "context": "text"
+    },
+    "skill.impositio.name": {
+      "source": "Impositio Manus",
+      "context": "text"
+    },
+    "skill.improveDodge.name": {
+      "source": "Improve Dodge",
+      "context": "text"
+    },
+    "skill.increaseAgi.name": {
+      "source": "Increase AGI",
+      "context": "text"
+    },
+    "skill.intimidate.name": {
+      "source": "Intimidate",
+      "context": "text"
+    },
+    "skill.jupitelThunder.name": {
+      "source": "Jupitel Thunder",
+      "context": "text"
+    },
+    "skill.kaahi.name": {
+      "source": "Kaahi",
+      "context": "text"
+    },
+    "skill.kaizel.name": {
+      "source": "Kaizel",
+      "context": "text"
+    },
+    "skill.kaupe.name": {
+      "source": "Kaupe",
+      "context": "text"
+    },
+    "skill.kihop.name": {
+      "source": "Kihop",
+      "context": "text"
+    },
+    "skill.kunai.name": {
+      "source": "Throw Kunai",
+      "context": "text"
+    },
+    "skill.lightning.name": {
+      "source": "Lightning Bolt",
+      "context": "text"
+    },
+    "skill.lightningStrike.name": {
+      "source": "Lightning Strike",
+      "context": "text"
+    },
+    "skill.lokisVeil.name": {
+      "source": "Loki's Veil",
+      "context": "text"
+    },
+    "skill.lordOfVermilion.name": {
+      "source": "Lord of Vermilion",
+      "context": "text"
+    },
+    "skill.lullaby.name": {
+      "source": "Lullaby",
+      "context": "text"
+    },
+    "skill.madnessCanceller.name": {
+      "source": "Madness Canceller",
+      "context": "text"
+    },
+    "skill.magnificat.name": {
+      "source": "Magnificat",
+      "context": "text"
+    },
+    "skill.magnum.name": {
+      "source": "Magnum Break",
+      "context": "text"
+    },
+    "skill.magnusExorcismus.name": {
+      "source": "Magnus Exorcismus",
+      "context": "text"
+    },
+    "skill.makingArrow.name": {
+      "source": "Arrow Crafting",
+      "context": "text"
+    },
+    "skill.mammonite.name": {
+      "source": "Mammonite",
+      "context": "text"
+    },
+    "skill.meteorStorm.name": {
+      "source": "Meteor Storm",
+      "context": "text"
+    },
+    "skill.mildWind.name": {
+      "source": "Mild Wind",
+      "context": "text"
+    },
+    "skill.napalm.name": {
+      "source": "Napalm Beat",
+      "context": "text"
+    },
+    "skill.newMoonKick.name": {
+      "source": "New Moon Kick",
+      "context": "text"
+    },
+    "skill.ninjaSoul.name": {
+      "source": "Soul",
+      "context": "text"
+    },
+    "skill.oreDiscovery.name": {
+      "source": "Ore Discovery",
+      "context": "text"
+    },
+    "skill.overcharge.name": {
+      "source": "Overcharge",
+      "context": "text"
+    },
+    "skill.owlsEye.name": {
+      "source": "Owl's Eye",
+      "context": "text"
+    },
+    "skill.peacefulBreak.name": {
+      "source": "Peaceful Break",
+      "context": "text"
+    },
+    "skill.peco.name": {
+      "source": "Peco Peco",
+      "context": "text"
+    },
+    "skill.phantasmicArrow.name": {
+      "source": "Phantasmic Arrow",
+      "context": "text"
+    },
+    "skill.pierce.name": {
+      "source": "Pierce",
+      "context": "text"
+    },
+    "skill.poisonBomb.name": {
+      "source": "Poison Bomb",
+      "context": "text"
+    },
+    "skill.potionPitcher.name": {
+      "source": "Potion Pitcher",
+      "context": "text"
+    },
+    "skill.provoke.name": {
+      "source": "Provoke",
+      "context": "text"
+    },
+    "skill.pushcart.name": {
+      "source": "Pushcart",
+      "context": "text"
+    },
+    "skill.raid.name": {
+      "source": "Raid",
+      "context": "text"
+    },
+    "skill.rapidShower.name": {
+      "source": "Rapid Shower",
+      "context": "text"
+    },
+    "skill.retreat.name": {
+      "source": "Retirada",
+      "context": "text"
+    },
+    "skill.roundhouse.name": {
+      "source": "Roundhouse",
+      "context": "text"
+    },
+    "skill.rushQuake.name": {
+      "source": "Rush Quake",
+      "context": "text"
+    },
+    "skill.ruwach.name": {
+      "source": "Ruwach",
+      "context": "text"
+    },
+    "skill.safetyWall.name": {
+      "source": "Safety Wall",
+      "context": "text"
+    },
+    "skill.sanctuary.name": {
+      "source": "Sanctuary",
+      "context": "text"
+    },
+    "skill.sandAttack.name": {
+      "source": "Sand Attack",
+      "context": "text"
+    },
+    "skill.sandman.name": {
+      "source": "Sandman",
+      "context": "text"
+    },
+    "skill.shadowstep.name": {
+      "source": "Shadowstep",
+      "context": "text"
+    },
+    "skill.shieldBash.name": {
+      "source": "Shield Bash",
+      "context": "text"
+    },
+    "skill.shieldBoomerang.name": {
+      "source": "Shield Boomerang",
+      "context": "text"
+    },
+    "skill.shieldCharge.name": {
+      "source": "Shield Charge",
+      "context": "text"
+    },
+    "skill.shuriken.name": {
+      "source": "Throw Shuriken",
+      "context": "text"
+    },
+    "skill.siegfried.name": {
+      "source": "Invulnerable Siegfried",
+      "context": "text"
+    },
+    "skill.sight.name": {
+      "source": "Sight",
+      "context": "text"
+    },
+    "skill.signumCrucis.name": {
+      "source": "Signum Crucis",
+      "context": "text"
+    },
+    "skill.singleAction.name": {
+      "source": "Single Action",
+      "context": "text"
+    },
+    "skill.snakeEye.name": {
+      "source": "Snake Eye",
+      "context": "text"
+    },
+    "skill.solarBurst.name": {
+      "source": "Solar Burst",
+      "context": "text"
+    },
+    "skill.sonicBlow.name": {
+      "source": "Sonic Blow",
+      "context": "text"
+    },
+    "skill.soulStrike.name": {
+      "source": "Soul Strike",
+      "context": "text"
+    },
+    "skill.spRecovery.name": {
+      "source": "Increase SP Recovery",
+      "context": "text"
+    },
+    "skill.spearBoomerang.name": {
+      "source": "Spear Boomerang",
+      "context": "text"
+    },
+    "skill.spearQuicken.name": {
+      "source": "Spear Quicken",
+      "context": "text"
+    },
+    "skill.spreadAttack.name": {
+      "source": "Spread Attack",
+      "context": "text"
+    },
+    "skill.sprint.name": {
+      "source": "Sprint",
+      "context": "text"
+    },
+    "skill.steal.name": {
+      "source": "Steal",
+      "context": "text"
+    },
+    "skill.stealCoin.name": {
+      "source": "Steal Coin",
+      "context": "text"
+    },
+    "skill.stoneCurse.name": {
+      "source": "Stone Curse",
+      "context": "text"
+    },
+    "skill.stormGust.name": {
+      "source": "Storm Gust",
+      "context": "text"
+    },
+    "skill.summonFlora.name": {
+      "source": "Summon Flora",
+      "context": "text"
+    },
+    "skill.swordDance.name": {
+      "source": "Sword Dance",
+      "context": "text"
+    },
+    "skill.swordMastery.name": {
+      "source": "Sword Mastery",
+      "context": "text"
+    },
+    "skill.throwStone.name": {
+      "source": "Throw Stone",
+      "context": "text"
+    },
+    "skill.thunderstorm.name": {
+      "source": "Thunderstorm",
+      "context": "text"
+    },
+    "skill.tornadoKick.name": {
+      "source": "Tornado Kick",
+      "context": "text"
+    },
+    "skill.tracking.name": {
+      "source": "Tracking",
+      "context": "text"
+    },
+    "skill.tripleAction.name": {
+      "source": "Triple Action",
+      "context": "text"
+    },
+    "skill.twoHand.name": {
+      "source": "Two-Hand Mastery",
+      "context": "text"
+    },
+    "skill.union.name": {
+      "source": "Union of the Sun, Moon and Stars",
+      "context": "text"
+    },
+    "skill.vending.name": {
+      "source": "Vending",
+      "context": "text"
+    },
+    "skill.venomDust.name": {
+      "source": "Venom Dust",
+      "context": "text"
+    },
+    "skill.venomKnife.name": {
+      "source": "Venom Knife",
+      "context": "text"
+    },
+    "skill.volcano.name": {
+      "source": "Volcano",
+      "context": "text"
+    },
+    "skill.vulturesEye.name": {
+      "source": "Vulture's Eye",
+      "context": "text"
+    },
+    "skill.warmthSun.name": {
+      "source": "Warmth of the Sun",
+      "context": "text"
+    },
+    "skill.weaponPerfection.name": {
+      "source": "Weapon Perfection",
+      "context": "text"
+    },
+    "skill.zenyRain.name": {
+      "source": "Zeny Rain",
+      "context": "text"
+    },
+    "title.invitation": {
+      "source": "Elige job, empuña tu arma y aguanta la horda. Sin descargas.",
+      "context": "text"
+    },
+    "title.languageChangeFailed": {
+      "source": "No se pudo cambiar el idioma.",
+      "context": "text"
+    },
+    "title.legal.footer": {
+      "source": "RO Survivors es un fan game no oficial y gratuito, sin anuncios ni compras. No está afiliado, patrocinado ni respaldado por Gravity Co., Ltd. ni por Lee Myoung-Jin (studio DTDS). Ragnarok Online y sus personajes, gráficos y músicas son propiedad de sus respectivos dueños. © Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS).",
+      "context": "text"
+    },
+    "title.legal.notice": {
+      "source": "Aviso legal, normas y privacidad",
+      "context": "text"
+    },
+    "title.legal.openPage": {
+      "source": "Abrir en una página aparte ↗",
+      "context": "text"
+    },
+    "title.loadingFailed": {
+      "source": "No se pudo cargar el juego. Pulsa para reintentar.",
+      "context": "text"
+    },
+    "title.loadingProgress": {
+      "source": "Cargando… {p}%",
+      "context": "text"
+    },
+    "title.news.empty": {
+      "source": "Pronto habrá novedades.",
+      "context": "text"
+    },
+    "title.news.history": {
+      "source": "Historial completo",
+      "context": "text"
+    },
+    "title.news.title": {
+      "source": "Novedades",
+      "context": "text"
+    },
+    "title.news.today": {
+      "source": "Novedades de hoy",
+      "context": "text"
+    },
+    "title.news.unavailable": {
+      "source": "La actualización de hoy no se puede mostrar. Vuelve a cargar la página más tarde.",
+      "context": "text"
+    },
+    "title.news.unread": {
+      "source": "Novedades sin leer",
+      "context": "text"
+    },
+    "title.play": {
+      "source": "¡Jugar!",
+      "context": "text"
+    },
+    "title.publication.affiliation.en": {
+      "source": "This edition is neither affiliated with nor endorsed by Gravity Co., Ltd. or Lee Myoung-Jin (studio DTDS).",
+      "context": "publicationBody"
+    },
+    "title.publication.affiliation.es": {
+      "source": "Esta edición no está afiliada ni cuenta con el respaldo de Gravity Co., Ltd. ni de Lee Myoung-Jin (studio DTDS).",
+      "context": "publicationBody"
+    },
+    "title.publication.affiliation.zhTw": {
+      "source": "此版本與 Gravity Co., Ltd. 或 Lee Myoung-Jin（studio DTDS）沒有隸屬關係，也未獲其背書。",
+      "context": "publicationBody"
+    },
+    "title.publication.back.en": {
+      "source": "Back to the title screen",
+      "context": "publicationNavigation"
+    },
+    "title.publication.back.es": {
+      "source": "Volver a la portada",
+      "context": "publicationNavigation"
+    },
+    "title.publication.back.zhTw": {
+      "source": "返回標題畫面",
+      "context": "publicationNavigation"
+    },
+    "title.publication.credits.en": {
+      "source": "Credits",
+      "context": "publicationNavigation"
+    },
+    "title.publication.credits.es": {
+      "source": "Créditos",
+      "context": "publicationNavigation"
+    },
+    "title.publication.credits.zhTw": {
+      "source": "製作名單",
+      "context": "publicationNavigation"
+    },
+    "title.publication.edition.en": {
+      "source": "RO Survivors is an independent fan game. This open-source edition is single-player and runs with data stored in the browser.",
+      "context": "publicationBody"
+    },
+    "title.publication.edition.es": {
+      "source": "RO Survivors es un juego de fans independiente. Esta edición de código abierto se juega en solitario y funciona con los datos del navegador.",
+      "context": "publicationBody"
+    },
+    "title.publication.edition.zhTw": {
+      "source": "RO Survivors 是獨立同人遊戲。此開源版本提供單機遊玩，並使用瀏覽器中的資料。",
+      "context": "publicationBody"
+    },
+    "title.publication.legal.en": {
+      "source": "Legal notice, rules and privacy",
+      "context": "publicationNavigation"
+    },
+    "title.publication.legal.es": {
+      "source": "Aviso legal, normas y privacidad",
+      "context": "publicationNavigation"
+    },
+    "title.publication.legal.zhTw": {
+      "source": "法律聲明、規則與隱私",
+      "context": "publicationNavigation"
+    },
+    "title.publication.originalAuthor.en": {
+      "source": "Reven4nt designed and created the original game. This independent edition rebuilds the client for single-player play.",
+      "context": "publicationBody"
+    },
+    "title.publication.originalAuthor.es": {
+      "source": "El juego original fue creado y diseñado por Reven4nt. Esta edición independiente reconstruye el cliente para jugar en solitario.",
+      "context": "publicationBody"
+    },
+    "title.publication.originalAuthor.zhTw": {
+      "source": "原版遊戲由 Reven4nt 設計與創作。此獨立版本重寫遊戲客戶端，以支援單機遊玩。",
+      "context": "publicationBody"
+    },
+    "title.publication.ownership.en": {
+      "source": "Ragnarok Online, its characters, graphics and sounds belong to their respective owners. Third-party assets retain their original licenses and notices.",
+      "context": "publicationBody"
+    },
+    "title.publication.ownership.es": {
+      "source": "Ragnarok Online, sus personajes, gráficos y sonidos pertenecen a sus respectivos titulares. Los recursos de terceros conservan sus licencias y avisos originales.",
+      "context": "publicationBody"
+    },
+    "title.publication.ownership.zhTw": {
+      "source": "《仙境傳說》及其角色、圖像與音效均屬各自權利人所有。第三方素材適用各自的原始授權與聲明。",
+      "context": "publicationBody"
+    },
+    "title.publication.storage.en": {
+      "source": "Your browser stores progress and preferences on this device. You can export or import a save from character selection.",
+      "context": "publicationBody"
+    },
+    "title.publication.storage.es": {
+      "source": "El navegador guarda la partida y las preferencias en este dispositivo. Puedes exportar o importar tu partida desde la selección de personaje.",
+      "context": "publicationBody"
+    },
+    "title.publication.storage.zhTw": {
+      "source": "瀏覽器會在這台裝置儲存遊戲進度與偏好。你可以在角色選擇頁匯出或匯入存檔。",
+      "context": "publicationBody"
+    },
+    "title.updating": {
+      "source": "Actualizando… {p}%",
+      "context": "text"
+    },
+    "title.welcome": {
+      "source": "Geffen te espera",
+      "context": "text"
+    }
+  },
+  "retired": [
+    "app.legacyA.accesorio",
+    "app.legacyA.activa",
+    "app.legacyA.aleatorio",
+    "app.legacyA.alta",
+    "app.legacyA.ambiente",
+    "app.legacyA.anadeContenidoDeRoQueNoEstabaEnElOriginalEleme",
+    "app.legacyA.andar",
+    "app.legacyA.anterior",
+    "app.legacyA.apagadoElJuegoNoHaceCasoAlMandoAunqueEsteConec",
+    "app.legacyA.arma",
+    "app.legacyA.armadura",
+    "app.legacyA.atacar",
+    "app.legacyA.avisoLegalNormasYPrivacidad",
+    "app.legacyA.azulCeniza",
+    "app.legacyB.baja",
+    "app.legacyB.bloodSavage",
+    "app.legacyC.cabezaAbajo",
+    "app.legacyC.cabezaArriba",
+    "app.legacyC.cabezaMedio",
+    "app.legacyC.calzado",
+    "app.legacyC.cambiarCarpeta",
+    "app.legacyC.cancelar",
+    "app.legacyC.capa",
+    "app.legacyC.carmesi",
+    "app.legacyC.cartas",
+    "app.legacyC.cerrar",
+    "app.legacyC.colorDePelo",
+    "app.legacyC.colorDeRopa",
+    "app.legacyC.colorN",
+    "app.legacyC.combate",
+    "app.legacyC.contenidoAmpliado",
+    "app.legacyC.cosmeticos",
+    "app.legacyC.coste",
+    "app.legacyC.crear",
+    "app.legacyC.crearPersonaje",
+    "app.legacyC.creditos",
+    "app.legacyC.cuandoCambiasDePestanaODeApp",
+    "app.legacyD.dancer",
+    "app.legacyD.danoDelAcolyteIntCaminoDePriestStrCaminoDeMonk",
+    "app.legacyD.descargarJson",
+    "app.legacyD.descargarRespaldo",
+    "app.legacyE.efectos",
+    "app.legacyE.elDanoQueHacesYRecibesSobreLosPersonajes",
+    "app.legacyE.elNombreDebeTenerEntre2Y16LetrasNumerosEspacio",
+    "app.legacyE.elegirCarpetaDeCopia",
+    "app.legacyE.eligeUnArchivoJsonDeRoSurvivorsCompatible",
+    "app.legacyE.emblematica",
+    "app.legacyE.empiezaConElAtaqueDeSuArma",
+    "app.legacyE.enLa1ASubida",
+    "app.legacyE.equiparVenderYSubirEstadisticas",
+    "app.legacyE.escudo",
+    "app.legacyE.eseNombreNoEstaPermitido",
+    "app.legacyE.estadisticas",
+    "app.legacyE.esteNavegadorNoPermiteElegirUnaCarpetaUsaExpor",
+    "app.legacyE.exportarPartida",
+    "app.legacyF.fechaDelRespaldo",
+    "app.legacyG.girar",
+    "app.legacyG.graficos",
+    "app.legacyH.habilidades",
+    "app.legacyH.habilidadesGolpesMonstruosYBotin",
+    "app.legacyH.historialCompleto",
+    "app.legacyH.hombre",
+    "app.legacyI.importarPartida",
+    "app.legacyI.interfaz",
+    "app.legacyJ.job",
+    "app.legacyJ.juego",
+    "app.legacyL.laActualizacionDeHoyNoSePuedeMostrarVuelveACar",
+    "app.legacyL.lanzar",
+    "app.legacyL.limitarFps",
+    "app.legacyL.lluviaYRelampagos",
+    "app.legacyM.magnumBreakMeteoritosYOtrosGolpesFuertes",
+    "app.legacyM.mascotas",
+    "app.legacyM.max",
+    "app.legacyM.media",
+    "app.legacyM.moverAqui",
+    "app.legacyM.mujer",
+    "app.legacyM.musica",
+    "app.legacyN.naranja",
+    "app.legacyN.necesitaPermisoParaVolverAEscribir",
+    "app.legacyN.noSePudoCambiarElIdioma",
+    "app.legacyN.noSePudoCargarElJuego",
+    "app.legacyN.noSePudoCargarLaPartida",
+    "app.legacyN.noSePudoCrearElPersonaje",
+    "app.legacyN.noSePudoEscribirLaCopia",
+    "app.legacyN.noSePudoExportarLaPartida",
+    "app.legacyN.noSePudoImportarLaPartida",
+    "app.legacyN.noSePudoIniciarLaPartida",
+    "app.legacyN.nombre",
+    "app.legacyN.novedades",
+    "app.legacyN.novedadesDeHoy",
+    "app.legacyN.novedadesSinLeer",
+    "app.legacyN.numerosDeDano",
+    "app.legacyN.numerosEnLineaRecta",
+    "app.legacyO.original",
+    "app.legacyP.partidaImportada",
+    "app.legacyP.partidasEnCurso",
+    "app.legacyP.pausaAutomatica",
+    "app.legacyP.pausaLaPartidaAlCambiarDePestanaODeApp",
+    "app.legacyP.peinado",
+    "app.legacyP.personajes",
+    "app.legacyP.piezasDeEquipo",
+    "app.legacyP.prontoHabraNovedades",
+    "app.legacyP.puntosRestantes",
+    "app.legacyQ.quieto",
+    "app.legacyR.reintentar",
+    "app.legacyR.respaldarEImportar",
+    "app.legacyS.seDescargaraUnaCopiaYDespuesSeReemplazaraLaPar",
+    "app.legacyS.sentado",
+    "app.legacyS.sexo",
+    "app.legacyS.shadow",
+    "app.legacyS.siguiente",
+    "app.legacyS.silenciarEnSegundoPlano",
+    "app.legacyS.sinConfigurar",
+    "app.legacyS.sinEquipoPuesto",
+    "app.legacyS.slotVacio",
+    "app.legacyS.sonido",
+    "app.legacyS.statDeEllaSaleElDanoDelJob",
+    "app.legacyS.subenDerechosYSeDesvanecenEnVezDelArcoDeRo",
+    "app.legacyT.tambienConLaTeclaM",
+    "app.legacyT.temasDePronteraLosCamposYLosMvp",
+    "app.legacyT.temblorDePantalla",
+    "app.legacyT.todoElSonidoDelJuego",
+    "app.legacyT.tormentasYDestellosEnLosMapasDeExterior",
+    "app.legacyU.usarMando",
+    "app.legacyV.vale",
+    "app.legacyV.velocidad",
+    "app.legacyV.verdeAgua",
+    "app.legacyV.vientoTormentasYAnimales",
+    "app.legacyV.volumenGeneral",
+    "app.legacyV.volverALaPortada",
+    "app.legacyY.yaExisteUnPersonajeConEseNombre",
+    "character.legacyB.borrar",
+    "character.legacyB.borrarAWhoSePerderanSusRecordsYSuEquipoInicial",
+    "character.legacyB.borrarPersonaje",
+    "character.legacyE.eligeElHuecoNuevoDeWhoSiEstaOcupadoLosDosPerso",
+    "character.legacyH.hHMMin",
+    "character.legacyJ.jugar",
+    "character.legacyM.mMin",
+    "character.legacyM.monstruos",
+    "character.legacyN.nVictorias",
+    "character.legacyN.nvRecordEnPartida",
+    "character.legacyO.ordenar",
+    "character.legacyO.ordenarPorClaseYNivel",
+    "character.legacyP.partidas",
+    "character.legacyR.renombrar",
+    "character.legacyS.seleccionDePersonaje",
+    "character.legacyS.slotVacioPulsaBCrearBParaHacerUnPersonajeNuevo",
+    "character.legacyT.tiempoJugado",
+    "character.legacyU.unSurvivorsInspiradoEnRagnarokOnline",
+    "character.legacyW.wiki",
+    "global.legacyR.roSurvivorsCom",
+    "settings.legacyA.aceptar",
+    "settings.legacyA.auto",
+    "settings.legacyC.calidadDeLosEfectos",
+    "settings.legacyC.carpetaName",
+    "settings.legacyC.copiaDeSeguridadAutomatica",
+    "settings.legacyD.desactivarLaCopiaAutomatica",
+    "settings.legacyE.enSafariTocaBCompartirBYLuegoBAnadirAPantallaD",
+    "settings.legacyE.entendido",
+    "settings.legacyG.guardaTuPartidaEnUnaCarpetaDeTuOrdenador",
+    "settings.legacyI.idioma",
+    "settings.legacyI.instalar",
+    "settings.legacyM.mando",
+    "settings.legacyM.mover",
+    "settings.legacyN.noSePudieronGuardarLosCambios",
+    "settings.legacyO.opacidadDeLosEfectos",
+    "settings.legacyO.opciones",
+    "settings.legacyP.pausa",
+    "settings.legacyR.reactivarLaCopiaAutomatica",
+    "settings.legacyR.resolucion",
+    "settings.legacyS.siPierdesLaPartidaUsaImportarPartidaEnLaSelecc",
+    "settings.legacyS.silenciarTodo",
+    "settings.legacyS.skillsYGolpesLosAvisosDeLosJefesYElBotinSiempr",
+    "settings.legacyS.stickIzquierdo",
+    "settings.legacyT.tamanoDeLaInterfaz",
+    "settings.legacyT.teclado",
+    "settings.legacyT.textosDelJuegoYDeLasVentanas",
+    "settings.legacyT.topeDeFps",
+    "settings.legacyU.ultimaCopiaTime",
+    "settings.legacyV.valoresPorDefecto",
+    "settings.legacyV.ventanasHudYTextos",
+    "settings.legacyV.versionV",
+    "title.legacyA.abrirEnUnaPaginaAparte",
+    "title.legacyA.actualizandoP",
+    "title.legacyC.cargandoP",
+    "title.legacyE.eligeJobEmpunaTuArmaYAguantaLaHordaSinDescarga",
+    "title.legacyG.geffenTeEspera",
+    "title.legacyJ.jugar",
+    "title.legacyN.noSePudoCargarElJuegoPulsaParaReintentar",
+    "title.legacyR.roSurvivorsEsUnFanGameNoOficialYGratuitoSinAnu"
+  ]
 }

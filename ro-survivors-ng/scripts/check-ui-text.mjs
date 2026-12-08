@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { flattenCatalog, readLocaleTree } from './i18n-locales.mjs';
 
 const LETTER = /\p{L}/u;
 const exceptionsUrl = new URL('./ui-text-exceptions.json', import.meta.url);
@@ -15,7 +16,7 @@ const EXCLUDED = /(?:^|\/)src\/shared\/lib\/i18n\/|(?:^|\/)model\/data\//;
 const SPEC_FILE = /\.spec\.ts$/;
 
 /** 讀取 zh-tw.ts、recovered-inline.ts、standalone.ts 與 expansion.ts 的翻譯鍵集合（西班牙文 key 為物件鍵）。 */
-function loadTranslateKeys() {
+function loadTranslateKeys(projectRoot) {
   const keys = new Set();
   for (const url of [zhKeysUrl, inlineKeysUrl, standaloneKeysUrl, expansionKeysUrl]) {
     const source = fs.readFileSync(url, 'utf8');
@@ -25,6 +26,11 @@ function loadTranslateKeys() {
         keys.add(JSON.parse(`"${m[1]}"`));
       }
     }
+  }
+  const index = path.join(projectRoot, 'public/locales/index.json');
+  if (fs.existsSync(index)) {
+    const layout = JSON.parse(fs.readFileSync(index, 'utf8'));
+    for (const key of flattenCatalog(readLocaleTree(projectRoot, 'zh-tw', layout)).keys()) keys.add(key);
   }
   return keys;
 }
@@ -123,7 +129,7 @@ function scanSourceStrings(sourceText, filename) {
 }
 
 export function checkUiText(projectRoot, files) {
-  const translateKeys = loadTranslateKeys();
+  const translateKeys = loadTranslateKeys(projectRoot);
   const exceptions = JSON.parse(fs.readFileSync(exceptionsUrl, 'utf8'));
   const inspected = files.filter((file) => !EXCLUDED.test(file) && !SPEC_FILE.test(file));
   const diagnostics = [];

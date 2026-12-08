@@ -30,5 +30,13 @@
     "large": "大型",
     "medium": "中型",
     "small": "小型"
+  },
+  "stat": {
+    "str": "STR",
+    "agi": "AGI",
+    "vit": "VIT",
+    "int": "INT",
+    "dex": "DEX",
+    "luk": "LUK"
   }
 }

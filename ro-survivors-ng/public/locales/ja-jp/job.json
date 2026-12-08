@@ -17,7 +17,8 @@
   },
   "bard": {
     "description": "自分を強化し、群れを惑わす歌と踊り。",
-    "name": "バード"
+    "name": "バード",
+    "femaleName": "ダンサー"
   },
   "blacksmith": {
     "description": "鍛冶屋：スタンさせるハンマーの一撃と鍛え上げた怪力。",

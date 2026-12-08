@@ -1,63 +1,100 @@
 {
-  "legacyA": {
-    "aceptar": "接受",
-    "auto": "自動"
+  "legacyA": {},
+  "legacyC": {},
+  "legacyD": {},
+  "legacyE": {},
+  "legacyG": {},
+  "legacyI": {},
+  "legacyM": {},
+  "legacyN": {},
+  "legacyO": {},
+  "legacyP": {},
+  "legacyR": {},
+  "legacyS": {},
+  "legacyT": {},
+  "legacyU": {},
+  "legacyV": {},
+  "backup": {
+    "title": "自動備份",
+    "hint": "把存檔備份到電腦上的資料夾",
+    "folder": "資料夾：{name}",
+    "lastCopy": "最後備份：{time}",
+    "changeFolder": "變更資料夾",
+    "chooseFolder": "選擇備份資料夾",
+    "disable": "停用自動備份",
+    "importHint": "如果存檔遺失，請用角色選擇畫面的「匯入存檔」選擇備份資料夾中的檔案。",
+    "active": "已啟用",
+    "needsPermission": "需要重新授權才能寫入",
+    "writeFailed": "備份寫入失敗",
+    "unconfigured": "未設定",
+    "unsupported": "這個瀏覽器不支援選擇資料夾。請改用角色選擇畫面的「匯出存檔」。"
   },
-  "legacyC": {
-    "calidadDeLosEfectos": "特效品質",
-    "carpetaName": "資料夾：{name}",
-    "copiaDeSeguridadAutomatica": "自動備份"
+  "graphics": {
+    "effectOpacity": "特效透明度",
+    "effectOpacityHint": "技能與打擊；頭目警告與掉寶永遠完整顯示",
+    "effectsQuality": "特效品質",
+    "resolution": "解析度",
+    "fpsCap": "FPS 上限",
+    "interfaceScale": "介面大小",
+    "interfaceScaleHint": "視窗、HUD 與文字",
+    "limitFps": "限制 FPS",
+    "weather": "雨與閃電",
+    "weatherHint": "戶外地圖的暴風雨與閃光"
   },
-  "legacyD": {
-    "desactivarLaCopiaAutomatica": "停用自動備份"
+  "languageHint": "遊戲與視窗文字",
+  "controls": {
+    "keyboard": "Teclado",
+    "pause": "暫停",
+    "gamepad": "手把",
+    "leftStick": "左搖桿",
+    "useGamepad": "使用手把",
+    "useGamepadHint": "關閉時，即使已連接手把，遊戲也不會理會它（僅限此瀏覽器）"
   },
-  "legacyE": {
-    "enSafariTocaBCompartirBYLuegoBAnadirAPantallaD": "在 Safari 中點擊<b>分享</b>，再點<b>加入主畫面</b>。遊戲會像 App 一樣全螢幕開啟。",
-    "entendido": "知道了"
+  "sound": {
+    "muteAll": "全部靜音",
+    "master": "主音量",
+    "masterHint": "遊戲所有聲音",
+    "musicHint": "普隆德拉、野外與 MVP 主題曲",
+    "effects": "效果音",
+    "effectsHint": "技能、打擊、怪物與掉寶",
+    "ambient": "環境音",
+    "ambientHint": "風聲、暴風雨與動物",
+    "interface": "介面",
+    "interfaceHint": "裝備、販賣與提升素質",
+    "muteKeyHint": "也可按 M 鍵",
+    "muteBackground": "背景時靜音",
+    "muteBackgroundHint": "切換分頁或 App 時"
   },
-  "legacyG": {
-    "guardaTuPartidaEnUnaCarpetaDeTuOrdenador": "把存檔備份到電腦上的資料夾"
+  "installHelp": "在 Safari 中點擊<b>分享</b>，再點<b>加入主畫面</b>。遊戲會像 App 一樣全螢幕開啟。",
+  "restoreDefaults": "恢復預設值",
+  "tab": {
+    "sound": "音效",
+    "graphics": "畫面",
+    "game": "遊戲",
+    "controls": "操作"
   },
-  "legacyI": {
-    "idioma": "語言",
-    "instalar": "安裝"
+  "game": {
+    "damageNumbers": "傷害數字",
+    "damageNumbersHint": "在角色上方顯示造成與受到的傷害",
+    "straightNumbers": "直線傷害數字",
+    "straightNumbersHint": "直直往上飄並淡出，而非 RO 的拋物線",
+    "screenShake": "畫面震動",
+    "screenShakeHint": "怒爆、隕石等重擊",
+    "autoPause": "自動暫停",
+    "autoPauseHint": "切換分頁或 App 時暫停遊戲",
+    "expandedContent": "擴充內容",
+    "expandedContentHint": "加入原作沒有的 RO 內容（屬性、卡片等）"
   },
-  "legacyM": {
-    "mando": "手把",
-    "mover": "移動"
+  "quality": {
+    "high": "高",
+    "medium": "中",
+    "low": "低"
   },
-  "legacyN": {
-    "noSePudieronGuardarLosCambios": "無法儲存變更。"
-  },
-  "legacyO": {
-    "opacidadDeLosEfectos": "特效透明度",
-    "opciones": "選項"
-  },
-  "legacyP": {
-    "pausa": "暫停"
-  },
-  "legacyR": {
-    "reactivarLaCopiaAutomatica": "重新啟用自動備份",
-    "resolucion": "解析度"
-  },
-  "legacyS": {
-    "siPierdesLaPartidaUsaImportarPartidaEnLaSelecc": "如果存檔遺失，請用角色選擇畫面的「匯入存檔」選擇備份資料夾中的檔案。",
-    "silenciarTodo": "全部靜音",
-    "skillsYGolpesLosAvisosDeLosJefesYElBotinSiempr": "技能與打擊；頭目警告與掉寶永遠完整顯示",
-    "stickIzquierdo": "左搖桿"
-  },
-  "legacyT": {
-    "tamanoDeLaInterfaz": "介面大小",
-    "teclado": "Teclado",
-    "textosDelJuegoYDeLasVentanas": "遊戲與視窗文字",
-    "topeDeFps": "FPS 上限"
-  },
-  "legacyU": {
-    "ultimaCopiaTime": "最後備份：{time}"
-  },
-  "legacyV": {
-    "valoresPorDefecto": "恢復預設值",
-    "ventanasHudYTextos": "視窗、HUD 與文字",
-    "versionV": "版本 {v}"
+  "languageNames": {
+    "es": "Español",
+    "en": "English",
+    "zhTw": "繁體中文",
+    "ptBr": "Português (BR)",
+    "ja": "日本語"
   }
 }

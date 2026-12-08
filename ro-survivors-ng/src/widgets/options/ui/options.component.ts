@@ -16,28 +16,28 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
   imports: [SettingsComponent, AutoBackupSettingsComponent, RoWindowComponent, RoButtonDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <dialog #options id="options" [attr.aria-label]="'Opciones' | translate" (cancel)="close($event)">
-      <ro-window class="options-window" [windowTitle]="'Opciones' | translate">
+    <dialog #options id="options" [attr.aria-label]="'global.options' | translate" (cancel)="close($event)">
+      <ro-window class="options-window" [windowTitle]="'global.options' | translate">
         <app-settings #settings>
           <ro-auto-backup-settings settingsAutoBackup />
         </app-settings>
         <div roWindowFooter class="btn-row pad opt-footer">
           @if (settings.canReset()) {
             <button roButton type="button" id="opt-defaults" (click)="settings.reset()">
-              {{ 'Valores por defecto' | translate }}
+              {{ 'settings.restoreDefaults' | translate }}
             </button>
           }
           @if (settings.canInstall()) {
             <button roButton type="button" id="opt-install" (click)="settings.install()">
-              {{ 'Instalar' | translate }}
+              {{ 'global.install' | translate }}
             </button>
           }
           <span class="spacer"></span>
           <button roButton variant="primary" type="button" id="opt-close" (click)="close()">
-            {{ 'Cerrar' | translate }}
+            {{ 'global.close' | translate }}
           </button>
           <small class="opt-version" id="opt-version">
-            {{ 'Versión {v}' | translate: { v: settings.versionLabel() } }}
+            {{ 'global.version' | translate: { v: settings.versionLabel() } }}
           </small>
         </div>
       </ro-window>
@@ -70,6 +70,7 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
     }
   `,
 })
+/** 呈現可重用的設定視窗及頁尾操作。 */
 export class OptionsComponent {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('options');
   readonly closed = output<void>();

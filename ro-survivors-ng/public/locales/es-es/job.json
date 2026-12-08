@@ -17,7 +17,8 @@
   },
   "bard": {
     "description": "Canciones y danzas que te refuerzan y desconciertan a la horda.",
-    "name": "Bard"
+    "name": "Bard",
+    "femaleName": "Dancer"
   },
   "blacksmith": {
     "description": "Herrero: martillazos que aturden y fuerza bruta forjada.",

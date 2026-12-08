@@ -1,63 +1,100 @@
 {
-  "legacyA": {
-    "aceptar": "Aceptar",
-    "auto": "Auto"
+  "legacyA": {},
+  "legacyC": {},
+  "legacyD": {},
+  "legacyE": {},
+  "legacyG": {},
+  "legacyI": {},
+  "legacyM": {},
+  "legacyN": {},
+  "legacyO": {},
+  "legacyP": {},
+  "legacyR": {},
+  "legacyS": {},
+  "legacyT": {},
+  "legacyU": {},
+  "legacyV": {},
+  "backup": {
+    "title": "Copia de seguridad automática",
+    "hint": "Guarda tu partida en una carpeta de tu ordenador",
+    "folder": "Carpeta: {name}",
+    "lastCopy": "Última copia: {time}",
+    "changeFolder": "Cambiar carpeta",
+    "chooseFolder": "Elegir carpeta de copia",
+    "disable": "Desactivar la copia automática",
+    "importHint": "Si pierdes la partida, usa «Importar partida» en la selección de personaje y elige el archivo de la carpeta de copia.",
+    "active": "Activa",
+    "needsPermission": "Necesita permiso para volver a escribir",
+    "writeFailed": "No se pudo escribir la copia",
+    "unconfigured": "Sin configurar",
+    "unsupported": "Este navegador no permite elegir una carpeta. Usa «Exportar partida» en la selección de personaje."
   },
-  "legacyC": {
-    "calidadDeLosEfectos": "Calidad de los efectos",
-    "carpetaName": "Carpeta: {name}",
-    "copiaDeSeguridadAutomatica": "Copia de seguridad automática"
+  "graphics": {
+    "effectOpacity": "Opacidad de los efectos",
+    "effectOpacityHint": "Skills y golpes; los avisos de los jefes y el botín siempre se ven enteros",
+    "effectsQuality": "Calidad de los efectos",
+    "resolution": "Resolución",
+    "fpsCap": "Tope de FPS",
+    "interfaceScale": "Tamaño de la interfaz",
+    "interfaceScaleHint": "Ventanas, HUD y textos",
+    "limitFps": "Limitar FPS",
+    "weather": "Lluvia y relámpagos",
+    "weatherHint": "Tormentas y destellos en los mapas de exterior"
   },
-  "legacyD": {
-    "desactivarLaCopiaAutomatica": "Desactivar la copia automática"
+  "languageHint": "Textos del juego y de las ventanas",
+  "controls": {
+    "keyboard": "Teclado",
+    "pause": "Pausa",
+    "gamepad": "Mando",
+    "leftStick": "Stick izquierdo",
+    "useGamepad": "Usar mando",
+    "useGamepadHint": "Apagado, el juego no hace caso al mando aunque esté conectado (solo en este navegador)"
   },
-  "legacyE": {
-    "enSafariTocaBCompartirBYLuegoBAnadirAPantallaD": "En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.",
-    "entendido": "Entendido"
+  "sound": {
+    "muteAll": "Silenciar todo",
+    "master": "Volumen general",
+    "masterHint": "Todo el sonido del juego",
+    "musicHint": "Temas de Prontera, los campos y los MVP",
+    "effects": "Efectos",
+    "effectsHint": "Habilidades, golpes, monstruos y botín",
+    "ambient": "Ambiente",
+    "ambientHint": "Viento, tormentas y animales",
+    "interface": "Interfaz",
+    "interfaceHint": "Equipar, vender y subir estadísticas",
+    "muteKeyHint": "También con la tecla M",
+    "muteBackground": "Silenciar en segundo plano",
+    "muteBackgroundHint": "Cuando cambias de pestaña o de app"
   },
-  "legacyG": {
-    "guardaTuPartidaEnUnaCarpetaDeTuOrdenador": "Guarda tu partida en una carpeta de tu ordenador"
+  "installHelp": "En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.",
+  "restoreDefaults": "Valores por defecto",
+  "tab": {
+    "sound": "Sonido",
+    "graphics": "Gráficos",
+    "game": "Juego",
+    "controls": "Controles"
   },
-  "legacyI": {
-    "idioma": "Idioma",
-    "instalar": "Instalar"
+  "game": {
+    "damageNumbers": "Números de daño",
+    "damageNumbersHint": "El daño que haces y recibes sobre los personajes",
+    "straightNumbers": "Números en línea recta",
+    "straightNumbersHint": "Suben derechos y se desvanecen, en vez del arco de RO",
+    "screenShake": "Temblor de pantalla",
+    "screenShakeHint": "Explosión Magnum, meteoritos y otros golpes fuertes",
+    "autoPause": "Pausa automática",
+    "autoPauseHint": "Pausa la partida al cambiar de pestaña o de app",
+    "expandedContent": "Contenido ampliado",
+    "expandedContentHint": "Añade contenido de RO que no estaba en el original (elementos, cartas, etc.)"
   },
-  "legacyM": {
-    "mando": "Mando",
-    "mover": "Mover"
+  "quality": {
+    "high": "Alta",
+    "medium": "Media",
+    "low": "Baja"
   },
-  "legacyN": {
-    "noSePudieronGuardarLosCambios": "No se pudieron guardar los cambios."
-  },
-  "legacyO": {
-    "opacidadDeLosEfectos": "Opacidad de los efectos",
-    "opciones": "Opciones"
-  },
-  "legacyP": {
-    "pausa": "Pausa"
-  },
-  "legacyR": {
-    "reactivarLaCopiaAutomatica": "Reactivar la copia automática",
-    "resolucion": "Resolución"
-  },
-  "legacyS": {
-    "siPierdesLaPartidaUsaImportarPartidaEnLaSelecc": "Si pierdes la partida, usa «Importar partida» en la selección de personaje y elige el archivo de la carpeta de copia.",
-    "silenciarTodo": "Silenciar todo",
-    "skillsYGolpesLosAvisosDeLosJefesYElBotinSiempr": "Skills y golpes; los avisos de los jefes y el botín siempre se ven enteros",
-    "stickIzquierdo": "Stick izquierdo"
-  },
-  "legacyT": {
-    "tamanoDeLaInterfaz": "Tamaño de la interfaz",
-    "teclado": "Teclado",
-    "textosDelJuegoYDeLasVentanas": "Textos del juego y de las ventanas",
-    "topeDeFps": "Tope de FPS"
-  },
-  "legacyU": {
-    "ultimaCopiaTime": "Última copia: {time}"
-  },
-  "legacyV": {
-    "valoresPorDefecto": "Valores por defecto",
-    "ventanasHudYTextos": "Ventanas, HUD y textos",
-    "versionV": "Versión {v}"
+  "languageNames": {
+    "es": "Español",
+    "en": "English",
+    "zhTw": "繁體中文",
+    "ptBr": "Português (BR)",
+    "ja": "日本語"
   }
 }

@@ -1,9 +1,9 @@
 <div id="save-transfer-actions">
   <button roButton size="small" type="button" (click)="requestExport()">
-    {{ 'Exportar partida' | translate }}
+    {{ 'character.save.export' | translate }}
   </button>
   <button roButton size="small" type="button" [disabled]="busy()" (click)="fileInput.click()">
-    {{ 'Importar partida' | translate }}
+    {{ 'character.save.import' | translate }}
   </button>
   <input
     #fileInput
@@ -16,28 +16,28 @@
 <dialog #preview [attr.aria-label]="title() | translate" (cancel)="close($event)">
   <ro-window [windowTitle]="title() | translate">
     @if (save(); as archive) {
-      <p>{{ 'Fecha del respaldo' | translate }} · {{ date(archive) }}</p>
+      <p>{{ 'character.save.backupDate' | translate }} · {{ date(archive) }}</p>
       <p>
-        {{ 'Personajes' | translate }} {{ characters().length }} ·
-        {{ 'Partidas en curso' | translate }} {{ summary().runs }}
+        {{ 'character.save.characters' | translate }} {{ characters().length }} ·
+        {{ 'character.save.suspendedRuns' | translate }} {{ summary().runs }}
       </p>
       @if (intent() === 'export') {
         <p>
-          {{ 'Piezas de equipo' | translate }} {{ summary().gear }} · {{ 'Cartas' | translate }}
-          {{ summary().cards }} · {{ 'Mascotas' | translate }} {{ summary().pets }} ·
-          {{ 'Cosméticos' | translate }} {{ summary().cosmetics }}
+          {{ 'character.save.gearPieces' | translate }} {{ summary().gear }} · {{ 'character.save.cards' | translate }}
+          {{ summary().cards }} · {{ 'character.save.pets' | translate }} {{ summary().pets }} ·
+          {{ 'character.save.cosmetics' | translate }} {{ summary().cosmetics }}
         </p>
         @for (character of characters(); track character.id; let first = $first) {
           <details [open]="first">
             <summary>
-              {{ character.name }} · {{ job(character) | translate }} · Base Lv
+              {{ character.name }} · {{ job(character) }} · Base Lv
               {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}
             </summary>
             <ul>
               @for (item of equipment(character); track $index) {
-                <li>{{ item | translate }}</li>
+                <li>{{ item }}</li>
               } @empty {
-                <li>{{ 'Sin equipo puesto' | translate }}</li>
+                <li>{{ 'character.save.noEquipment' | translate }}</li>
               }
             </ul>
           </details>
@@ -46,14 +46,14 @@
         <ul>
           @for (character of characters(); track character.id) {
             <li>
-              {{ character.name }} · {{ job(character) | translate }} · Lv
+              {{ character.name }} · {{ job(character) }} · Lv
               {{ character.level ?? 1 }}
             </li>
           }
         </ul>
         <p>
           {{
-            'Se descargará una copia y después se reemplazará la partida de este navegador.'
+            'character.save.replaceWarning'
               | translate
           }}
         </p>
@@ -61,16 +61,16 @@
     } @else {
       <p role="status">{{ message() | translate }}</p>
       @if (backup(); as file) {
-        <a [href]="file.url" [download]="file.filename">{{ 'Descargar respaldo' | translate }}</a>
+        <a [href]="file.url" [download]="file.filename">{{ 'character.save.downloadBackup' | translate }}</a>
       }
     }
     <div roWindowFooter class="btn-row pad">
       <button roButton type="button" (click)="close()">
-        {{ (save() ? 'Cancelar' : 'Cerrar') | translate }}
+        {{ (save() ? 'character.save.cancel' : 'global.close') | translate }}
       </button>
       @if (save()) {
         <button roButton variant="primary" type="button" (click)="confirm()">
-          {{ (intent() === 'export' ? 'Descargar JSON' : 'Respaldar e importar') | translate }}
+          {{ (intent() === 'export' ? 'character.save.downloadJson' : 'character.save.backupAndImport') | translate }}
         </button>
       }
     </div>

@@ -1,5 +1,5 @@
-<dialog #dialog [attr.aria-label]="'Crear personaje' | translate" (cancel)="close($event)">
-  <ro-window class="create-window" [windowTitle]="'Crear personaje' | translate">
+<dialog #dialog [attr.aria-label]="'character.create.heading' | translate" (cancel)="close($event)">
+  <ro-window class="create-window" [windowTitle]="'character.create.heading' | translate">
     <form id="character-create-form" (submit)="submit($event)" novalidate>
       <div class="create-body">
         <div class="preview-col">
@@ -16,7 +16,7 @@
               roButton
               size="small"
               type="button"
-              [attr.aria-label]="'Girar' | translate"
+              [attr.aria-label]="'character.create.rotate' | translate"
               (click)="rotate(1)"
             >
               ⟲
@@ -28,7 +28,7 @@
               roButton
               size="small"
               type="button"
-              [attr.aria-label]="'Girar' | translate"
+              [attr.aria-label]="'character.create.rotate' | translate"
               (click)="rotate(-1)"
             >
               ⟳
@@ -36,33 +36,33 @@
           </div>
           @if (selectedJob(); as currentJob) {
             <div id="cc-jobinfo" class="info-panel">
-              <b>{{ currentJob.name | translate }}</b> — {{ currentJob.desc | translate }}<br />
-              HP <b>{{ currentJob.hp }}</b> · {{ 'Velocidad' | translate }}
-              <b>{{ currentJob.speed }}</b> · {{ 'Armadura' | translate }}
+              <b>{{ label(currentJob.id) }}</b> — {{ jobTitle(currentJob.id) }}<br />
+              HP <b>{{ currentJob.hp }}</b> · {{ 'character.create.speed' | translate }}
+              <b>{{ currentJob.speed }}</b> · {{ 'character.create.armor' | translate }}
               <b>{{ currentJob.armor }}</b><br />
-              {{ 'Empieza con el ataque de su arma' | translate }} ·
-              {{ 'Emblemática' | translate }}:
+              {{ 'character.create.weaponAttackHint' | translate }} ·
+              {{ 'character.create.signature' | translate }}:
               @if (startSkill(); as start) {
                 @if (iconUrl(start.icon); as url) {
                   <img
                     class="tree-icon"
                     [src]="url"
-                    [alt]="start.name | translate"
+                    [alt]="skillName(start)"
                     tabindex="0" [roSkillTooltip]="start.id"
                   />
                 }
-                <b>{{ start.name | translate }}</b>
+                <b>{{ skillName(start) }}</b>
               }
-              ({{ 'en la 1.ª subida' | translate }})
+              ({{ 'character.create.firstLevelUp' | translate }})
               @if (jobSkills().length) {
                 <div class="tree">
-                  <span>{{ 'Habilidades' | translate }}</span>
+                  <span>{{ 'character.create.skills' | translate }}</span>
                   @for (skill of jobSkills(); track skill.id) {
                     @if (iconUrl(skill.icon); as url) {
                       <img
                         class="tree-icon"
                         [src]="url"
-                        [alt]="skill.name | translate"
+                        [alt]="skillName(skill)"
                         tabindex="0" [roSkillTooltip]="skill.id"
                       />
                     }
@@ -74,7 +74,7 @@
         </div>
         <div class="form-col">
           <label class="field"
-            >{{ 'Nombre' | translate }}
+            >{{ 'global.name' | translate }}
             <input
               #nameInput
               id="cc-name"
@@ -88,7 +88,7 @@
             />
           </label>
           <fieldset class="field">
-            <legend>{{ 'Sexo' | translate }}</legend>
+            <legend>{{ 'character.create.sex' | translate }}</legend>
             <div class="seg">
               <button
                 roButton
@@ -99,7 +99,7 @@
                 [attr.aria-pressed]="look().gender === 'm'"
                 (click)="updateLook({ ...look(), gender: 'm' })"
               >
-                {{ '♂ Hombre' | translate }}
+                {{ 'character.create.male' | translate }}
               </button>
               <button
                 roButton
@@ -110,12 +110,12 @@
                 [attr.aria-pressed]="look().gender === 'f'"
                 (click)="updateLook({ ...look(), gender: 'f' })"
               >
-                {{ '♀ Mujer' | translate }}
+                {{ 'character.create.female' | translate }}
               </button>
             </div>
           </fieldset>
           <fieldset class="field">
-            <legend>{{ 'Job' | translate }}</legend>
+            <legend>{{ 'character.create.job' | translate }}</legend>
             <div id="cc-jobs">
               @for (entry of jobs; track entry.id) {
                 <button
@@ -131,19 +131,19 @@
                   @if (jobIconUrl(entry.id); as url) {
                     <img [src]="url" alt="" />
                   }
-                  <span>{{ label(entry.id) | translate }}</span>
+                  <span>{{ label(entry.id) }}</span>
                 </button>
               }
             </div>
           </fieldset>
           <fieldset class="field">
-            <legend>{{ 'Peinado' | translate }}</legend>
+            <legend>{{ 'character.create.hairStyle' | translate }}</legend>
             <div class="stepper">
               <button
                 roButton
                 size="small"
                 type="button"
-                [attr.aria-label]="'Anterior' | translate"
+                [attr.aria-label]="'global.previous' | translate"
                 (click)="stepHair(-1)"
               >
                 ◀
@@ -153,7 +153,7 @@
                 roButton
                 size="small"
                 type="button"
-                [attr.aria-label]="'Siguiente' | translate"
+                [attr.aria-label]="'global.next' | translate"
                 (click)="stepHair(1)"
               >
                 ▶
@@ -161,7 +161,7 @@
             </div>
           </fieldset>
           <fieldset class="field">
-            <legend>{{ 'Color de pelo' | translate }}</legend>
+            <legend>{{ 'character.create.hairColor' | translate }}</legend>
             <div id="cc-haircolors" class="swatches">
               @for (row of hairSwatches(); track row) {
                 <button
@@ -180,7 +180,7 @@
             </div>
           </fieldset>
           <fieldset class="field">
-            <legend>{{ 'Color de ropa' | translate }}</legend>
+            <legend>{{ 'character.create.clothColor' | translate }}</legend>
             <div id="cc-clothcolors" class="swatches">
               @for (row of clothSwatches(); track row) {
                 <button
@@ -200,9 +200,9 @@
           </fieldset>
           <fieldset class="field">
             <legend class="cc-stats-legend">
-              <span>{{ 'Estadísticas' | translate }}</span>
+              <span>{{ 'character.create.stats' | translate }}</span>
               <span class="cc-stat-left">
-                {{ 'Puntos restantes:' | translate }}
+                {{ 'character.create.pointsRemaining' | translate }}
                 <b id="cc-stat-left">{{ statPoints() }}</b>
               </span>
             </legend>
@@ -214,7 +214,7 @@
                   [attr.data-uid]="'stat-' + stat"
                 >
                   <b>
-                    {{ stat.toUpperCase() | translate }}@if (isMainStat(stat)) {
+                    {{ statName(stat) }}@if (isMainStat(stat)) {
                       <i aria-hidden="true">★</i>
                     }
                   </b>
@@ -241,9 +241,9 @@
                   </button>
                   <small class="cc-stat-cost">
                     @if (stats()[stat] < statMax) {
-                      {{ 'coste' | translate }} {{ statCost(stat) }}
+                      {{ 'character.create.statCost' | translate }} {{ statCost(stat) }}
                     } @else {
-                      {{ 'máx.' | translate }}
+                      {{ 'character.create.statMax' | translate }}
                     }
                   </small>
                 </div>
@@ -255,9 +255,9 @@
           </fieldset>
           @if (assetError()) {
             <p class="error" role="status">
-              {{ 'No se pudo cargar el juego.' | translate }}
+              {{ 'global.gameLoadFailed' | translate }}
               <button roButton type="button" (click)="loadAssets()">
-                {{ 'Reintentar' | translate }}
+                {{ 'global.retry' | translate }}
               </button>
             </p>
           }
@@ -268,9 +268,9 @@
       </div>
     </form>
     <div roWindowFooter class="btn-row pad">
-      <button roButton type="button" (click)="randomize()">{{ 'Aleatorio' | translate }}</button>
+      <button roButton type="button" (click)="randomize()">{{ 'character.create.randomize' | translate }}</button>
       <span class="spacer"></span>
-      <button roButton type="button" (click)="close()">{{ 'Cancelar' | translate }}</button>
+      <button roButton type="button" (click)="close()">{{ 'global.cancel' | translate }}</button>
       <button
         roButton
         variant="primary"
@@ -278,7 +278,7 @@
         form="character-create-form"
         [disabled]="busy() || assetError()"
       >
-        {{ 'Crear' | translate }}
+        {{ 'global.create' | translate }}
       </button>
     </div>
   </ro-window>

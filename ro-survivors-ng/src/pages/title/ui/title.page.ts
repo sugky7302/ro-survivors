@@ -47,6 +47,7 @@ type TitleState = { phase: 'loading'; percent: number } | { phase: 'ready' } | {
   templateUrl: './title.page.html',
   styleUrl: './title.page.css',
 })
+/** 提供遊戲入口與啟動狀態。 */
 export class TitlePageComponent {
   private readonly assets = inject(AssetManifestService);
   private readonly audio = inject(MenuAudio);

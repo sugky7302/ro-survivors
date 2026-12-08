@@ -3,11 +3,7 @@
     "ampliado": "擴充",
     "anadirCartas": "插卡"
   },
-  "legacyB": {
-    "borrar": "刪除",
-    "borrarAWhoSePerderanSusRecordsYSuEquipoInicial": "要刪除 {who} 嗎？其紀錄與初始裝備將會遺失。",
-    "borrarPersonaje": "刪除角色"
-  },
+  "legacyB": {},
   "legacyC": {
     "cambiarEquipo": "更換裝備",
     "clicAnadirPuntoClicDerechoQuitar": "點擊：加點 · 右鍵：移除",
@@ -20,7 +16,6 @@
     "dejarlas": "保留"
   },
   "legacyE": {
-    "eligeElHuecoNuevoDeWhoSiEstaOcupadoLosDosPerso": "選擇 {who} 的新位置。若已有角色，兩個角色會交換位置。",
     "enPartida": "本局中",
     "encajarCartas": "插入卡片",
     "equipado": "已裝備",
@@ -34,41 +29,29 @@
     "gearscore": "裝備分數"
   },
   "legacyH": {
-    "hHMMin": "{h} 小時 {m} 分",
     "hecho": "完成"
   },
   "legacyI": {
     "instantaneo": "瞬發",
     "inventario": "背包"
   },
-  "legacyJ": {
-    "jugar": "開始遊戲"
-  },
+  "legacyJ": {},
   "legacyL": {
     "loLlevaWho": "{who} 裝備中"
   },
-  "legacyM": {
-    "mMin": "{m} 分",
-    "monstruos": "怪物"
-  },
+  "legacyM": {},
   "legacyN": {
-    "nVictorias": "{n} 勝",
     "nadaEquipadoEnEstaRanura": "此欄位未裝備任何物品。",
     "noCambiaNingunaEstadistica": "素質沒有變化。",
     "noTienesNadaParaEstaRanura": "你沒有適合此欄位的物品。",
-    "noTienesPuntosKafraSuficientes": "你的卡普拉點數不足。",
-    "nvRecordEnPartida": "最佳本局等級"
+    "noTienesPuntosKafraSuficientes": "你的卡普拉點數不足。"
   },
   "legacyNumber": {
     "2ndJob": "二轉"
   },
-  "legacyO": {
-    "ordenar": "排序",
-    "ordenarPorClaseYNivel": "依職業與等級排序"
-  },
+  "legacyO": {},
   "legacyP": {
     "paraEstaRanura": "此欄位",
-    "partidas": "遊玩次數",
     "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "將滑鼠移到（或點擊）清單中的物品，查看增減的數值。",
     "pasarCartas": "移動卡片",
     "pierdes": "失去",
@@ -81,34 +64,133 @@
   },
   "legacyR": {
     "reiniciarEspecializacion": "重置專精",
-    "reiniciarEstadisticas": "重置素質",
-    "renombrar": "改名"
+    "reiniciarEstadisticas": "重置素質"
   },
   "legacyS": {
-    "seleccionDePersonaje": "角色選擇",
     "seleccionaUnObjetoParaVerSusEstadisticas": "選擇物品以查看素質。",
     "siCambiasPor": "若換成",
-    "slotVacioPulsaBCrearBParaHacerUnPersonajeNuevo": "空欄位。按<b>建立</b>來創建新角色。",
     "soloLoNuevo": "僅限新物品",
     "soloMiJob": "僅限我的職業",
     "subirClicDerechoEnSubir10Bajar": "+：提升 · 在 + 上按右鍵：提升 10 · −：降低"
   },
   "legacyT": {
-    "tiempoJugado": "遊玩時間",
     "todo": "全部"
   },
-  "legacyU": {
-    "unSurvivorsInspiradoEnRagnarokOnline": "仙境傳說風格的生存遊戲"
-  },
+  "legacyU": {},
   "legacyV": {
     "vender": "販賣"
   },
-  "legacyW": {
-    "wiki": "Wiki"
-  },
+  "legacyW": {},
   "cards": {
     "empty": "沒有卡片。每種怪物都會掉落自己的卡片。",
     "emptyFilter": "沒有這類物品。",
     "emptySocket": "你沒有適合這類裝備的卡片。"
+  },
+  "create": {
+    "heading": "建立角色",
+    "rotate": "旋轉",
+    "speed": "速度",
+    "armor": "護甲",
+    "weaponAttackHint": "初始武器攻擊",
+    "signature": "招牌技能",
+    "firstLevelUp": "第 1 次升級時",
+    "skills": "技能",
+    "sex": "性別",
+    "male": "♂ 男性",
+    "female": "♀ 女性",
+    "job": "職業",
+    "hairStyle": "髮型",
+    "hairColor": "髮色",
+    "clothColor": "服裝顏色",
+    "stats": "素質",
+    "pointsRemaining": "剩餘點數：",
+    "statCost": "費用",
+    "statMax": "最大",
+    "randomize": "隨機",
+    "damageStat": "{stat}：你的{job}用它造成傷害。",
+    "failed": "無法建立角色。",
+    "action": {
+      "idle": "待機",
+      "walk": "走路",
+      "ready": "戰鬥",
+      "attack": "攻擊",
+      "cast": "詠唱",
+      "sit": "坐下"
+    },
+    "acolyteDamageStat": "服事的傷害：往神官走用 INT，往武僧走用 STR。",
+    "originalColor": "原色",
+    "numberedColor": "顏色 {n}"
+  },
+  "save": {
+    "export": "匯出存檔",
+    "import": "匯入存檔",
+    "backupDate": "存檔時間",
+    "characters": "角色",
+    "suspendedRuns": "未完成的關卡",
+    "gearPieces": "裝備",
+    "cards": "卡片",
+    "pets": "寵物",
+    "cosmetics": "外觀",
+    "noEquipment": "未穿戴裝備",
+    "replaceWarning": "確認後會先下載備份，再取代這個瀏覽器的存檔。",
+    "downloadBackup": "下載原有存檔備份",
+    "cancel": "取消",
+    "downloadJson": "下載 JSON",
+    "backupAndImport": "備份並匯入",
+    "importFailed": "無法匯入存檔。",
+    "imported": "存檔已匯入。",
+    "exportFailed": "無法匯出存檔。",
+    "invalidFile": "請選擇相容的 RO Survivors JSON 存檔。"
+  },
+  "select": {
+    "heading": "角色選擇",
+    "characters": "角色",
+    "moveHere": "移到這裡",
+    "emptySlot": "空欄位",
+    "movePrompt": "選擇 {who} 的新位置。若已有角色，兩個角色會交換位置。",
+    "runs": "遊玩次數",
+    "wins": "{n} 勝",
+    "bestRunLevel": "最佳本局等級",
+    "monsterKills": "怪物",
+    "playTime": "遊玩時間",
+    "emptySlotHint": "空欄位。按<b>建立</b>來創建新角色。",
+    "sortHint": "依職業與等級排序",
+    "play": "開始遊戲",
+    "deleteTitle": "刪除角色",
+    "deleteConfirmation": "要刪除 {who} 嗎？其紀錄與初始裝備將會遺失。",
+    "timeHoursMinutes": "{h} 小時 {m} 分",
+    "timeMinutes": "{m} 分",
+    "startFailed": "無法開始遊戲。"
+  },
+  "name": {
+    "invalid": "名稱需為 2 到 16 個字元，可用字母、數字、空格、_ 或 -。",
+    "blocked": "不允許使用該名稱。",
+    "duplicate": "已有同名角色。"
+  },
+  "dye": {
+    "17": {
+      "name": "橘色"
+    },
+    "18": {
+      "name": "水綠色"
+    },
+    "19": {
+      "name": "灰藍色"
+    },
+    "20": {
+      "name": "深紅色"
+    },
+    "21": {
+      "name": "Black Guard"
+    },
+    "22": {
+      "name": "Shadow"
+    },
+    "23": {
+      "name": "Blood Savage"
+    },
+    "24": {
+      "name": "Bronze Sentry"
+    }
   }
 }

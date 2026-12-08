@@ -1,9 +1,13 @@
+import { TranslateService } from '@shared/lib/i18n';
 import { TestBed } from '@angular/core/testing';
 import { PlayerPreferencesRepository } from '@entities/player-settings';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { APP_BUILD_INFO } from '@shared/ui';
 import { expect, it } from 'vitest';
 import { OptionsComponent } from './options.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 const settingsKey = 'ro-survivors:settings';
 
@@ -100,7 +104,7 @@ it('B5 依序開啟選角、廣場與戰鬥共用的設定視窗，讀取同一�
   }
 });
 
-it('撥桿具 role="switch" 與可切換語意，恢復預設值位於頁尾左側並從 APP_BUILD_INFO 顯示版本', () => {
+it('撥桿具 role="switch" 與可切換語意，恢復預設值位於頁尾左側並從 APP_BUILD_INFO 顯示版本', async () => {
   let saved = JSON.stringify({ lang: 'es', muted: false });
   TestBed.configureTestingModule({
     providers: [
@@ -120,6 +124,7 @@ it('撥桿具 role="switch" 與可切換語意，恢復預設值位於頁尾左�
       },
     ],
   });
+  await TestBed.inject(TranslateService).preloadDomains(['settings']);
   const descriptor = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
     configurable: true,

@@ -17,7 +17,8 @@
   },
   "bard": {
     "description": "Songs and dances that empower you and bewilder the horde.",
-    "name": "Bard"
+    "name": "Bard",
+    "femaleName": "Dancer"
   },
   "blacksmith": {
     "description": "A smith: stunning hammer blows and forged brute force.",

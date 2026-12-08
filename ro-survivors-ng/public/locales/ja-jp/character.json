@@ -3,11 +3,7 @@
     "ampliado": "拡張",
     "anadirCartas": "カードを挿す"
   },
-  "legacyB": {
-    "borrar": "削除",
-    "borrarAWhoSePerderanSusRecordsYSuEquipoInicial": "{who}を削除しますか？ 記録と初期装備が失われます。",
-    "borrarPersonaje": "キャラクター削除"
-  },
+  "legacyB": {},
   "legacyC": {
     "cambiarEquipo": "装備変更",
     "clicAnadirPuntoClicDerechoQuitar": "クリック：ポイント追加 · 右クリック：削除",
@@ -20,7 +16,6 @@
     "dejarlas": "そのままにする"
   },
   "legacyE": {
-    "eligeElHuecoNuevoDeWhoSiEstaOcupadoLosDosPerso": "{who} の新しい枠を選んでください。使用中の枠なら、2人の位置が入れ替わります。",
     "enPartida": "ラン中",
     "encajarCartas": "カードを挿す",
     "equipado": "装備中",
@@ -34,41 +29,29 @@
     "gearscore": "ギアスコア"
   },
   "legacyH": {
-    "hHMMin": "{h}時間{m}分",
     "hecho": "完了"
   },
   "legacyI": {
     "instantaneo": "無詠唱",
     "inventario": "インベントリ"
   },
-  "legacyJ": {
-    "jugar": "プレイ"
-  },
+  "legacyJ": {},
   "legacyL": {
     "loLlevaWho": "{who}が装備中"
   },
-  "legacyM": {
-    "mMin": "{m}分",
-    "monstruos": "モンスター"
-  },
+  "legacyM": {},
   "legacyN": {
-    "nVictorias": "{n}勝",
     "nadaEquipadoEnEstaRanura": "このスロットには何も装備していません。",
     "noCambiaNingunaEstadistica": "ステータスの変化はありません。",
     "noTienesNadaParaEstaRanura": "このスロットに装備できるものがありません。",
-    "noTienesPuntosKafraSuficientes": "カプラポイントが足りません。",
-    "nvRecordEnPartida": "ラン最高Lv"
+    "noTienesPuntosKafraSuficientes": "カプラポイントが足りません。"
   },
   "legacyNumber": {
     "2ndJob": "2次職"
   },
-  "legacyO": {
-    "ordenar": "並び替え",
-    "ordenarPorClaseYNivel": "職業とレベルで並べ替え"
-  },
+  "legacyO": {},
   "legacyP": {
     "paraEstaRanura": "このスロット用",
-    "partidas": "ラン数",
     "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "リストのアイテムにカーソルを合わせる（またはタップする）と、増減が確認できます。",
     "pasarCartas": "カードを移す",
     "pierdes": "失うもの",
@@ -81,34 +64,133 @@
   },
   "legacyR": {
     "reiniciarEspecializacion": "専門化リセット",
-    "reiniciarEstadisticas": "ステータスリセット",
-    "renombrar": "名前変更"
+    "reiniciarEstadisticas": "ステータスリセット"
   },
   "legacyS": {
-    "seleccionDePersonaje": "キャラクター選択",
     "seleccionaUnObjetoParaVerSusEstadisticas": "アイテムを選択するとステータスが表示されます。",
     "siCambiasPor": "交換すると",
-    "slotVacioPulsaBCrearBParaHacerUnPersonajeNuevo": "空きスロット。<b>作成</b>を押して新しいキャラクターを作りましょう。",
     "soloLoNuevo": "新着のみ",
     "soloMiJob": "自分の職業のみ",
     "subirClicDerechoEnSubir10Bajar": "+：上げる · +を右クリック：10上げる · −：下げる"
   },
   "legacyT": {
-    "tiempoJugado": "プレイ時間",
     "todo": "すべて"
   },
-  "legacyU": {
-    "unSurvivorsInspiradoEnRagnarokOnline": "ラグナロクオンラインに着想を得たサバイバーズゲーム"
-  },
+  "legacyU": {},
   "legacyV": {
     "vender": "売る"
   },
-  "legacyW": {
-    "wiki": "ウィキ"
-  },
+  "legacyW": {},
   "cards": {
     "empty": "カードがありません。モンスターはそれぞれ自分のカードをドロップすることがあります。",
     "emptyFilter": "この種類のものはありません。",
     "emptySocket": "この種類の装備に挿せるカードがありません。"
+  },
+  "create": {
+    "heading": "キャラクター作成",
+    "rotate": "回転",
+    "speed": "速度",
+    "armor": "アーマー",
+    "weaponAttackHint": "武器の攻撃からスタート",
+    "signature": "代名詞",
+    "firstLevelUp": "最初のレベルアップで",
+    "skills": "スキル",
+    "sex": "性別",
+    "male": "♂ 男性",
+    "female": "♀ 女性",
+    "job": "Job",
+    "hairStyle": "髪型",
+    "hairColor": "髪の色",
+    "clothColor": "服の色",
+    "stats": "ステータス",
+    "pointsRemaining": "残りポイント：",
+    "statCost": "コスト",
+    "statMax": "最大",
+    "randomize": "ランダム",
+    "damageStat": "{stat}：{job}はこれでダメージを与えます。",
+    "failed": "キャラクターを作成できませんでした。",
+    "action": {
+      "idle": "待機",
+      "walk": "歩き",
+      "ready": "戦闘",
+      "attack": "攻撃",
+      "cast": "詠唱",
+      "sit": "座り"
+    },
+    "acolyteDamageStat": "アコライトのダメージ：プリースト系ならINT、モンク系ならSTR。",
+    "originalColor": "オリジナル",
+    "numberedColor": "カラー{n}"
+  },
+  "save": {
+    "export": "セーブを書き出す",
+    "import": "セーブを読み込む",
+    "backupDate": "保存日時",
+    "characters": "キャラクター",
+    "suspendedRuns": "中断中のプレイ",
+    "gearPieces": "装備",
+    "cards": "カード",
+    "pets": "ペット",
+    "cosmetics": "外見",
+    "noEquipment": "装備なし",
+    "replaceWarning": "このブラウザーのセーブを置き換える前に、バックアップをダウンロードします。",
+    "downloadBackup": "バックアップをダウンロード",
+    "cancel": "キャンセル",
+    "downloadJson": "JSON をダウンロード",
+    "backupAndImport": "バックアップして読み込む",
+    "importFailed": "セーブを読み込めませんでした。",
+    "imported": "セーブを読み込みました。",
+    "exportFailed": "セーブを書き出せませんでした。",
+    "invalidFile": "対応する RO Survivors の JSON セーブを選んでください。"
+  },
+  "select": {
+    "heading": "キャラクター選択",
+    "characters": "キャラクター",
+    "moveHere": "ここへ移動",
+    "emptySlot": "空きスロット",
+    "movePrompt": "{who} の新しい枠を選んでください。使用中の枠なら、2人の位置が入れ替わります。",
+    "runs": "ラン数",
+    "wins": "{n}勝",
+    "bestRunLevel": "ラン最高Lv",
+    "monsterKills": "モンスター",
+    "playTime": "プレイ時間",
+    "emptySlotHint": "空きスロット。<b>作成</b>を押して新しいキャラクターを作りましょう。",
+    "sortHint": "職業とレベルで並べ替え",
+    "play": "プレイ",
+    "deleteTitle": "キャラクター削除",
+    "deleteConfirmation": "{who}を削除しますか？ 記録と初期装備が失われます。",
+    "timeHoursMinutes": "{h}時間{m}分",
+    "timeMinutes": "{m}分",
+    "startFailed": "ゲームを開始できませんでした。"
+  },
+  "name": {
+    "invalid": "名前は2〜16文字の英字、数字、スペース、_、-で入力してください。",
+    "blocked": "その名前は使用できません。",
+    "duplicate": "その名前のキャラクターはすでに存在します。"
+  },
+  "dye": {
+    "17": {
+      "name": "オレンジ"
+    },
+    "18": {
+      "name": "アクアグリーン"
+    },
+    "19": {
+      "name": "アッシュブルー"
+    },
+    "20": {
+      "name": "クリムゾン"
+    },
+    "21": {
+      "name": "Black Guard"
+    },
+    "22": {
+      "name": "闇"
+    },
+    "23": {
+      "name": "ブラッドサベージ"
+    },
+    "24": {
+      "name": "Bronze Sentry"
+    }
   }
 }

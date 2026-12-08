@@ -4,11 +4,11 @@
   <ro-brand
     class="sp-logo"
     variant="splash"
-    [subtitle]="'Un survivors inspirado en Ragnarok Online' | translate"
+    [subtitle]="'global.brand.subtitle' | translate"
   >
     @if (updating() !== null) {
       <p class="sp-update" role="status">
-        {{ 'Actualizando… {p}%' | translate: { p: updating() ?? 0 } }}
+        {{ 'title.updating' | translate: { p: updating() ?? 0 } }}
       </p>
     }
   </ro-brand>
@@ -20,21 +20,21 @@
       class="sp-backup-reauth"
       (click)="backup.reauthorize()"
     >
-      {{ 'Reactivar la copia automática' | translate }}
+      {{ 'global.backup.reauthorize' | translate }}
     </button>
   }
-  <ro-window class="sp-card" [windowTitle]="'Geffen te espera' | translate">
+  <ro-window class="sp-card" [windowTitle]="'title.welcome' | translate">
     <div class="sp-pane">
       <div class="sp-feat">
         <img src="assets/items/1101.png" alt="" />
-        <span>{{ 'Elige job, empuña tu arma y aguanta la horda. Sin descargas.' | translate }}</span>
+        <span>{{ 'title.invitation' | translate }}</span>
       </div>
       @if (state(); as current) {
         @switch (current.phase) {
           @case ('loading') {
             <button roButton variant="primary" type="button" id="sp-play" class="sp-submit" disabled>
               <i class="sp-fill" [style.width.%]="current.percent" aria-hidden="true"></i>
-              <span>{{ 'Cargando… {p}%' | translate: { p: current.percent } }}</span>
+              <span>{{ 'title.loadingProgress' | translate: { p: current.percent } }}</span>
             </button>
           }
           @case ('ready') {
@@ -47,15 +47,15 @@
               [disabled]="navigating()"
               (click)="play()"
             >
-              <span>{{ '¡Jugar!' | translate }}</span>
+              <span>{{ 'title.play' | translate }}</span>
             </button>
           }
           @case ('failed') {
             <p class="sp-error" role="status">
-              {{ 'No se pudo cargar el juego. Pulsa para reintentar.' | translate }}
+              {{ 'title.loadingFailed' | translate }}
             </p>
             <button roButton variant="primary" type="button" id="sp-play" class="sp-submit" (click)="load()">
-              <span>{{ 'Reintentar' | translate }}</span>
+              <span>{{ 'global.retry' | translate }}</span>
             </button>
           }
         }
@@ -67,16 +67,16 @@
   <footer class="sp-foot">
     <p class="sp-legal">
       {{
-        'RO Survivors es un fan game no oficial y gratuito, sin anuncios ni compras. No está afiliado, patrocinado ni respaldado por Gravity Co., Ltd. ni por Lee Myoung-Jin (studio DTDS). Ragnarok Online y sus personajes, gráficos y músicas son propiedad de sus respectivos dueños. © Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS).'
+        'title.legal.footer'
           | translate
       }}
     </p>
     <p class="sp-meta">
       <button type="button" class="sp-link" id="sp-legal-link" (click)="legal.showModal()">
-        {{ 'Aviso legal, normas y privacidad' | translate }}
+        {{ 'title.legal.notice' | translate }}
       </button>
       <span aria-hidden="true"> · </span>
-      <a routerLink="/credits">{{ 'Créditos' | translate }}</a>
+      <a routerLink="/credits">{{ 'global.credits' | translate }}</a>
       <span aria-hidden="true"> · </span>
       <span lang="zh-Hant">{{ originalAuthorNote }}</span>
     </p>
@@ -84,17 +84,17 @@
   <dialog
     #legal
     class="legal-window"
-    [attr.aria-label]="'Aviso legal, normas y privacidad' | translate"
+    [attr.aria-label]="'title.legal.notice' | translate"
   >
-    <ro-window [windowTitle]="'Aviso legal, normas y privacidad' | translate">
+    <ro-window [windowTitle]="'title.legal.notice' | translate">
       <app-legal-notice />
       <div roWindowFooter class="btn-row pad">
         <a routerLink="/legal" data-click-audio-exception="text-link" (click)="legal.close()">{{
-          'Abrir en una página aparte ↗' | translate
+          'title.legal.openPage' | translate
         }}</a>
         <span class="spacer"></span>
         <button roButton variant="primary" type="button" (click)="legal.close()">
-          {{ 'Cerrar' | translate }}
+          {{ 'global.close' | translate }}
         </button>
       </div>
     </ro-window>
@@ -102,7 +102,7 @@
   <dialog
     #wiki
     class="wiki-window"
-    [attr.aria-label]="'Wiki' | translate"
+    [attr.aria-label]="'global.wiki' | translate"
     (cancel)="closeWiki($event)"
   >
     @if (showWiki()) {

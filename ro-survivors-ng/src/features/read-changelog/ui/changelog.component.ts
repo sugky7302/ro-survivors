@@ -36,21 +36,21 @@ function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
         [class.fresh]="unread()"
         (click)="open()"
       >
-        {{ 'Novedades' | translate }}
+        {{ 'title.news.title' | translate }}
         @if (unread()) {
-          <span class="visually-hidden">{{ 'Novedades sin leer' | translate }}</span>
+          <span class="visually-hidden">{{ 'title.news.unread' | translate }}</span>
         }
       </button>
     }
-    <dialog #dialog id="news-popup" [attr.aria-label]="'Novedades' | translate" (cancel)="close($event)">
-      <ro-window class="news-window" [windowTitle]="'Novedades' | translate" [padded]="false">
+    <dialog #dialog id="news-popup" [attr.aria-label]="'title.news.title' | translate" (cancel)="close($event)">
+      <ro-window class="news-window" [windowTitle]="'title.news.title' | translate" [padded]="false">
         <div class="news-main">
           @if (releases().length) {
             <div
               class="news-tabs"
               id="news-tabs"
               role="tablist"
-              [attr.aria-label]="'Novedades' | translate"
+              [attr.aria-label]="'title.news.title' | translate"
             >
               @for (note of releases(); track $index) {
                 <button
@@ -78,7 +78,7 @@ function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
               <div [innerHTML]="note.html"></div>
             } @else {
               <p class="news-empty">
-                {{ (loading() ? 'Cargando…' : 'Pronto habrá novedades.') | translate }}
+                {{ (loading() ? 'global.loading' : 'title.news.empty') | translate }}
               </p>
             }
           </section>
@@ -86,7 +86,7 @@ function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
         <div roWindowFooter class="btn-row pad">
           <span class="spacer"></span>
           <button roButton variant="primary" type="button" id="news-close" (click)="close()">
-            {{ 'Cerrar' | translate }}
+            {{ 'global.close' | translate }}
           </button>
         </div>
       </ro-window>
@@ -326,6 +326,7 @@ function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
     }
   `,
 })
+/** 顯示可切換版本的更新公告。 */
 export class ChangelogComponent {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');

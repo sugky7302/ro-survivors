@@ -15,26 +15,26 @@ import { AutoBackupService } from '../model/auto-backup.service';
   template: `
     <section class="ab-block">
       <header>
-        <b>{{ 'Copia de seguridad automática' | translate }}</b>
-        <small>{{ 'Guarda tu partida en una carpeta de tu ordenador' | translate }}</small>
+        <b>{{ 'settings.backup.title' | translate }}</b>
+        <small>{{ 'settings.backup.hint' | translate }}</small>
       </header>
 
       @if (!backup.supported()) {
-        <p class="ab-note">{{ unsupportedKey() | translate }}</p>
+        <p class="ab-note">{{ unsupportedMessage() ?? ('settings.backup.unsupported' | translate) }}</p>
       } @else {
         <p class="ab-status" [attr.data-status]="state().status">{{ statusKey() | translate }}</p>
         @if (state().folderName; as folder) {
           <p class="ab-meta">
-            {{ 'Carpeta: {name}' | translate: { name: folder } }}
+            {{ 'settings.backup.folder' | translate: { name: folder } }}
             @if (state().lastBackupAt; as at) {
-              <span> · {{ 'Última copia: {time}' | translate: { time: (at | date: 'short') ?? '' } }}</span>
+              <span> · {{ 'settings.backup.lastCopy' | translate: { time: (at | date: 'short') ?? '' } }}</span>
             }
           </p>
         }
 
         <div class="ab-actions">
           <button roButton type="button" data-testid="auto-backup-choose" (click)="backup.chooseFolder()">
-            {{ (state().folderName ? 'Cambiar carpeta' : 'Elegir carpeta de copia') | translate }}
+            {{ (state().folderName ? 'settings.backup.changeFolder' : 'settings.backup.chooseFolder') | translate }}
           </button>
           @if (backup.needsPermission()) {
             <button
@@ -44,18 +44,18 @@ import { AutoBackupService } from '../model/auto-backup.service';
               data-testid="auto-backup-reauthorize"
               (click)="backup.reauthorize()"
             >
-              {{ 'Reactivar la copia automática' | translate }}
+              {{ 'global.backup.reauthorize' | translate }}
             </button>
           }
           @if (state().folderName) {
             <button roButton type="button" data-testid="auto-backup-disable" (click)="backup.disable()">
-              {{ 'Desactivar la copia automática' | translate }}
+              {{ 'settings.backup.disable' | translate }}
             </button>
           }
         </div>
 
         <p class="ab-note">
-          {{ 'Si pierdes la partida, usa «Importar partida» en la selección de personaje y elige el archivo de la carpeta de copia.' | translate }}
+          {{ 'settings.backup.importHint' | translate }}
         </p>
       }
     </section>
@@ -82,6 +82,7 @@ import { AutoBackupService } from '../model/auto-backup.service';
     .ab-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   `,
 })
+/** 顯示設定視窗的備份狀態及操作。 */
 export class AutoBackupSettingsComponent {
   readonly backup = inject(AutoBackupService);
   /** 呼叫端可覆寫不支援時的說明。 */
@@ -92,19 +93,15 @@ export class AutoBackupSettingsComponent {
   protected readonly statusKey = computed(() => {
     switch (this.state().status) {
       case 'enabled':
-        return 'Activa';
+        return 'settings.backup.active';
       case 'needs-permission':
-        return 'Necesita permiso para volver a escribir';
+        return 'settings.backup.needsPermission';
       case 'failed':
-        return 'No se pudo escribir la copia';
+        return 'settings.backup.writeFailed';
       default:
-        return 'Sin configurar';
+        return 'settings.backup.unconfigured';
     }
   });
 
-  protected readonly unsupportedKey = computed(
-    () =>
-      this.unsupportedMessage()
-      ?? 'Este navegador no permite elegir una carpeta. Usa «Exportar partida» en la selección de personaje.',
-  );
+
 }

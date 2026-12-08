@@ -1578,5 +1578,26 @@
   },
   "yggdrasilBerry": {
     "name": "Fruto de Yggdrasil"
+  },
+  "slot": {
+    "headTop": "Cabeça (topo)",
+    "headMid": "Cabeça (meio)",
+    "headLow": "Cabeça (baixo)",
+    "armor": "Armadura",
+    "weapon": "Arma",
+    "shield": "Escudo",
+    "garment": "Capa",
+    "shoes": "Calçados",
+    "acc1": "Acessório",
+    "acc2": "Acessório"
+  },
+  "saveLine": {
+    "1252": "Katar",
+    "1253": "Katar",
+    "1377": "{slot} · Fúria do Furacão",
+    "1528": "Crux Magnum",
+    "2353": "{slot} · Bênção de Odin",
+    "13011": "Asura",
+    "13303": "{slot} · Shuriken de Fogo Huuma"
   }
 }

@@ -3,11 +3,7 @@
     "ampliado": "Expanded",
     "anadirCartas": "Add cards"
   },
-  "legacyB": {
-    "borrar": "Delete",
-    "borrarAWhoSePerderanSusRecordsYSuEquipoInicial": "Delete {who}? Their records and starter gear will be lost.",
-    "borrarPersonaje": "Delete character"
-  },
+  "legacyB": {},
   "legacyC": {
     "cambiarEquipo": "Change gear",
     "clicAnadirPuntoClicDerechoQuitar": "Click: add point · Right click: remove",
@@ -20,7 +16,6 @@
     "dejarlas": "Leave them"
   },
   "legacyE": {
-    "eligeElHuecoNuevoDeWhoSiEstaOcupadoLosDosPerso": "Choose the new slot for {who}. If it is taken, the two characters swap places.",
     "enPartida": "In a run",
     "encajarCartas": "Socket cards",
     "equipado": "Equipped",
@@ -34,41 +29,29 @@
     "gearscore": "Gearscore"
   },
   "legacyH": {
-    "hHMMin": "{h} h {m} min",
     "hecho": "Done"
   },
   "legacyI": {
     "instantaneo": "instant",
     "inventario": "Inventory"
   },
-  "legacyJ": {
-    "jugar": "Play"
-  },
+  "legacyJ": {},
   "legacyL": {
     "loLlevaWho": "worn by {who}"
   },
-  "legacyM": {
-    "mMin": "{m} min",
-    "monstruos": "Monsters"
-  },
+  "legacyM": {},
   "legacyN": {
-    "nVictorias": "{n} wins",
     "nadaEquipadoEnEstaRanura": "Nothing equipped in this slot.",
     "noCambiaNingunaEstadistica": "No stat changes.",
     "noTienesNadaParaEstaRanura": "You don't have anything for this slot.",
-    "noTienesPuntosKafraSuficientes": "You do not have enough Kafra Points.",
-    "nvRecordEnPartida": "Best run level"
+    "noTienesPuntosKafraSuficientes": "You do not have enough Kafra Points."
   },
   "legacyNumber": {
     "2ndJob": "2nd job"
   },
-  "legacyO": {
-    "ordenar": "Sort",
-    "ordenarPorClaseYNivel": "Sort by class and level"
-  },
+  "legacyO": {},
   "legacyP": {
     "paraEstaRanura": "For this slot",
-    "partidas": "Runs",
     "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "Hover over (or tap) an item in the list to see what you gain and lose.",
     "pasarCartas": "Move cards",
     "pierdes": "You lose",
@@ -81,34 +64,133 @@
   },
   "legacyR": {
     "reiniciarEspecializacion": "Reset specialization",
-    "reiniciarEstadisticas": "Reset stats",
-    "renombrar": "Rename"
+    "reiniciarEstadisticas": "Reset stats"
   },
   "legacyS": {
-    "seleccionDePersonaje": "Character select",
     "seleccionaUnObjetoParaVerSusEstadisticas": "Select an item to see its stats.",
     "siCambiasPor": "If you switch to",
-    "slotVacioPulsaBCrearBParaHacerUnPersonajeNuevo": "Empty slot. Press <b>Create</b> to make a new character.",
     "soloLoNuevo": "Only new",
     "soloMiJob": "Only my job",
     "subirClicDerechoEnSubir10Bajar": "+: raise · Right click on +: raise 10 · −: lower"
   },
   "legacyT": {
-    "tiempoJugado": "Play time",
     "todo": "All"
   },
-  "legacyU": {
-    "unSurvivorsInspiradoEnRagnarokOnline": "A Ragnarok Online–inspired survivors game"
-  },
+  "legacyU": {},
   "legacyV": {
     "vender": "Sell"
   },
-  "legacyW": {
-    "wiki": "Wiki"
-  },
+  "legacyW": {},
   "cards": {
     "empty": "No cards. Every monster can drop its own.",
     "emptyFilter": "Nothing of this kind.",
     "emptySocket": "You don't have cards that fit this kind of gear."
+  },
+  "create": {
+    "heading": "Create character",
+    "rotate": "Rotate",
+    "speed": "Speed",
+    "armor": "Armor",
+    "weaponAttackHint": "Starts with its weapon attack",
+    "signature": "Signature",
+    "firstLevelUp": "on the 1st level-up",
+    "skills": "Skills",
+    "sex": "Gender",
+    "male": "♂ Male",
+    "female": "♀ Female",
+    "job": "Job",
+    "hairStyle": "Hairstyle",
+    "hairColor": "Hair color",
+    "clothColor": "Clothes color",
+    "stats": "Stats",
+    "pointsRemaining": "Points left:",
+    "statCost": "cost",
+    "statMax": "max",
+    "randomize": "Random",
+    "damageStat": "{stat}: your {job} deals damage with it.",
+    "failed": "Couldn't create the character.",
+    "action": {
+      "idle": "Idle",
+      "walk": "Walk",
+      "ready": "Combat",
+      "attack": "Attack",
+      "cast": "Cast",
+      "sit": "Sit"
+    },
+    "acolyteDamageStat": "Acolyte damage: INT on the way to Priest, STR on the way to Monk.",
+    "originalColor": "Original",
+    "numberedColor": "Color {n}"
+  },
+  "save": {
+    "export": "Export save",
+    "import": "Import save",
+    "backupDate": "Save date",
+    "characters": "Characters",
+    "suspendedRuns": "Suspended runs",
+    "gearPieces": "Gear pieces",
+    "cards": "Cards",
+    "pets": "Pets",
+    "cosmetics": "Cosmetics",
+    "noEquipment": "No equipment worn",
+    "replaceWarning": "A backup will download before the save in this browser is replaced.",
+    "downloadBackup": "Download backup",
+    "cancel": "Cancel",
+    "downloadJson": "Download JSON",
+    "backupAndImport": "Back up and import",
+    "importFailed": "The save could not be imported.",
+    "imported": "Save imported.",
+    "exportFailed": "The save could not be exported.",
+    "invalidFile": "Choose a compatible RO Survivors JSON save."
+  },
+  "select": {
+    "heading": "Character select",
+    "characters": "Characters",
+    "moveHere": "Move here",
+    "emptySlot": "Empty slot",
+    "movePrompt": "Choose the new slot for {who}. If it is taken, the two characters swap places.",
+    "runs": "Runs",
+    "wins": "{n} wins",
+    "bestRunLevel": "Best run level",
+    "monsterKills": "Monsters",
+    "playTime": "Play time",
+    "emptySlotHint": "Empty slot. Press <b>Create</b> to make a new character.",
+    "sortHint": "Sort by class and level",
+    "play": "Play",
+    "deleteTitle": "Delete character",
+    "deleteConfirmation": "Delete {who}? Their records and starter gear will be lost.",
+    "timeHoursMinutes": "{h} h {m} min",
+    "timeMinutes": "{m} min",
+    "startFailed": "Couldn't start the game."
+  },
+  "name": {
+    "invalid": "The name must be 2 to 16 letters, numbers, spaces, _ or -.",
+    "blocked": "That name is not allowed.",
+    "duplicate": "A character with that name already exists."
+  },
+  "dye": {
+    "17": {
+      "name": "Orange"
+    },
+    "18": {
+      "name": "Aqua green"
+    },
+    "19": {
+      "name": "Ash blue"
+    },
+    "20": {
+      "name": "Crimson"
+    },
+    "21": {
+      "name": "Black Guard"
+    },
+    "22": {
+      "name": "Shadow"
+    },
+    "23": {
+      "name": "Blood Savage"
+    },
+    "24": {
+      "name": "Bronze Sentry"
+    }
   }
 }

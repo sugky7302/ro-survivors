@@ -4,6 +4,9 @@ import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SaveTransferComponent } from './save-transfer.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 const accountKey = 'ro-survivors.account.v1';
 const settingsKey = 'ro-survivors:settings';
@@ -48,7 +51,7 @@ describe('存檔傳輸視窗', () => {
     TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: {
       keys: () => [...values.keys()], read: (key: string) => values.get(key) ?? null, write, remove,
     } }] });
-    await TestBed.inject(TranslateService).initialize();
+    await TestBed.inject(TranslateService).preloadDomains(['character', 'job', 'equipment']);
     const fixture = TestBed.createComponent(SaveTransferComponent);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;

@@ -1578,5 +1578,26 @@
   },
   "yggdrasilBerry": {
     "name": "Yggdrasil Berry"
+  },
+  "slot": {
+    "headTop": "Head (top)",
+    "headMid": "Head (mid)",
+    "headLow": "Head (low)",
+    "armor": "Armor",
+    "weapon": "Weapon",
+    "shield": "Shield",
+    "garment": "Garment",
+    "shoes": "Footgear",
+    "acc1": "Accessory",
+    "acc2": "Accessory"
+  },
+  "saveLine": {
+    "1252": "Katar",
+    "1253": "Katar",
+    "1377": "{slot} · Hurricane Fury",
+    "1528": "Grand Cross",
+    "2353": "{slot} · Odin's Blessing",
+    "13011": "Asura",
+    "13303": "{slot} · Huuma Blaze Shuriken"
   }
 }

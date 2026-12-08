@@ -1,9 +1,45 @@
 {
   "later": "稍後",
-  "legacyR": {
-    "roSurvivorsCom": "ro-survivors.com"
-  },
+  "legacyR": {},
   "newVersion": "新版本",
   "reload": "重新整理",
-  "updateDescription": "遊戲有新版本。重新整理頁面即可取得：會在標題畫面下載，接著就能回到遊戲。"
+  "updateDescription": "遊戲有新版本。重新整理頁面即可取得：會在標題畫面下載，接著就能回到遊戲。",
+  "backup": {
+    "reauthorize": "重新啟用自動備份"
+  },
+  "name": "名稱",
+  "previous": "Anterior",
+  "next": "Siguiente",
+  "gameLoadFailed": "No se pudo cargar el juego.",
+  "retry": "重試",
+  "cancel": "取消",
+  "create": "建立",
+  "music": "音樂",
+  "loading": "載入中…",
+  "close": "關閉",
+  "options": "選項",
+  "auto": "自動",
+  "language": "語言",
+  "move": "移動",
+  "accept": "接受",
+  "saveChangesFailed": "無法儲存變更。",
+  "understood": "知道了",
+  "brand": {
+    "subtitle": "仙境傳說風格的生存遊戲",
+    "website": "ro-survivors.com"
+  },
+  "delete": "刪除",
+  "rename": "改名",
+  "sort": "排序",
+  "wiki": "Wiki",
+  "credits": "製作名單",
+  "backToTitle": "返回標題畫面",
+  "talents": "天賦",
+  "install": "安裝",
+  "version": "版本 {v}",
+  "saveLoadFailed": "無法載入遊戲。",
+  "window": {
+    "defaultCloseLabel": "關閉"
+  },
+  "confirm": "確定"
 }

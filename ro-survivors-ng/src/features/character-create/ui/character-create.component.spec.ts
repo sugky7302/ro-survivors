@@ -5,6 +5,9 @@ import { AssetManifestService, sharedSpriteLoader, type SpriteAsset } from '@sha
 import { TranslateService } from '@shared/lib/i18n';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CharacterCreateComponent } from './character-create.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 function buildTestManifest(options?: { withHeads?: boolean }) {
   const icons: Record<string, string> = {};
@@ -109,6 +112,7 @@ async function createSut(options?: { locale?: 'es' | 'zh-TW'; withHeads?: boolea
   });
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale(options?.locale ?? 'zh-TW');
+  await i18n.preloadDomains(['character', 'job', 'skill', 'attribute']);
   const fixture = TestBed.createComponent(CharacterCreateComponent);
   fixture.componentRef.setInput('slot', 2);
   fixture.componentRef.setInput('characters', []);

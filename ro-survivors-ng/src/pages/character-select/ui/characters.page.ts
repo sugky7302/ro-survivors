@@ -27,7 +27,7 @@ import {
   type CosmeticCollection,
   type WornCosmetics,
 } from '@entities/cosmetics';
-import { getJob } from '@entities/job';
+import { getJob, jobTranslationKey } from '@entities/job';
 import { CharacterCreateComponent } from '@features/character-create';
 import { LocalPresetRepository } from '@features/loadout-presets';
 import { SaveTransferComponent } from '@features/save-transfer';
@@ -53,9 +53,9 @@ import { SlotCharacterPreviewComponent } from './slot-character-preview.componen
 const dragCharacterType = 'text/x-ro-char';
 
 const renameErrors = {
-  'invalid-name': 'El nombre debe tener entre 2 y 16 letras, números, espacios, _ o -.',
-  'blocked-name': 'Ese nombre no está permitido.',
-  'duplicate-name': 'Ya existe un personaje con ese nombre.',
+  'invalid-name': 'character.name.invalid',
+  'blocked-name': 'character.name.blocked',
+  'duplicate-name': 'character.name.duplicate',
 };
 
 @Component({
@@ -78,6 +78,7 @@ const renameErrors = {
   templateUrl: './characters.page.html',
   styleUrl: './characters.page.css',
 })
+/** 管理角色欄位及進入廣場的流程。 */
 export class CharactersComponent {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly repository = inject(CharacterRepository);
@@ -128,6 +129,7 @@ export class CharactersComponent {
     afterNextRender(() => this.refresh());
   }
 
+  /** 重新讀取角色與帳號資料，並保留指定的選取。 */
   protected refresh(preferredId: string | null = null): void {
     try {
       const characters = this.repository.read();
@@ -143,7 +145,7 @@ export class CharactersComponent {
       this.selectedSlot.set(preferred?.slot ?? this.firstSlot(characters));
     } catch {
       this.loadingFailed.set(true);
-      this.error.set('No se pudo cargar la partida.');
+      this.error.set('global.saveLoadFailed');
     }
   }
 
@@ -151,20 +153,23 @@ export class CharactersComponent {
     return character.promotion ?? (character.job === 'novice' ? 'swordsman' : character.job);
   }
 
+  /** 保留角色選擇對女性職業名稱的偏好。 */
   protected jobLabel(character: CharacterV1): string {
-    const job = getJob(this.bodyKey(character));
-    return (character.look.gender === 'f' && job?.nameF) || job?.name || this.bodyKey(character);
+    const id = this.bodyKey(character);
+    const job = getJob(id);
+    return job ? this.i18n.t(jobTranslationKey(job, character.look.gender === 'f' && job.nameF ? 'femaleName' : 'name')) : id;
   }
 
   protected wornFor(character: CharacterV1): WornCosmetics {
     return wornCosmetics(this.cosmetics(), character.id);
   }
 
+  /** 依遊玩時間選擇時分或分鐘的譯文。 */
   protected playTime(character: CharacterV1): string {
     const minutes = Math.floor((character.record.totalTime ?? 0) / 60);
     return minutes >= 60
-      ? this.i18n.translate('{h} h {m} min', { h: Math.floor(minutes / 60), m: minutes % 60 })
-      : this.i18n.translate('{m} min', { m: minutes });
+      ? this.i18n.t('character.select.timeHoursMinutes', { h: Math.floor(minutes / 60), m: minutes % 60 })
+      : this.i18n.t('character.select.timeMinutes', { m: minutes });
   }
 
   protected pick(slot: number): void {
@@ -193,6 +198,7 @@ export class CharactersComponent {
     this.moveTo(characterId, slot);
   }
 
+  /** 儲存角色在名單中的新欄位。 */
   private moveTo(characterId: string, slot: number): void {
     try {
       const characters = this.repository.read();
@@ -200,7 +206,7 @@ export class CharactersComponent {
       this.repository.save(moveCharacter(characters, characterId, slot));
       this.refresh(characterId);
     } catch {
-      this.error.set('No se pudieron guardar los cambios.');
+      this.error.set('global.saveChangesFailed');
     }
   }
 
@@ -226,7 +232,7 @@ export class CharactersComponent {
       this.creating.set(null);
       this.refresh(created.id);
     } catch {
-      this.creationError.set('No se pudo crear el personaje.');
+      this.creationError.set('character.create.failed');
     }
   }
 
@@ -234,13 +240,14 @@ export class CharactersComponent {
     this.moving.set(this.moving() ? null : (this.selected()?.id ?? null));
   }
 
+  /** 依職業與等級重新排列角色欄位。 */
   protected sort(): void {
     const selected = this.selected()?.id ?? null;
     try {
       this.repository.save(sortCharacters(this.repository.read()));
       this.refresh(selected);
     } catch {
-      this.error.set('No se pudieron guardar los cambios.');
+      this.error.set('global.saveChangesFailed');
     }
   }
 
@@ -252,6 +259,7 @@ export class CharactersComponent {
     this.renameDialog().nativeElement.showModal();
   }
 
+  /** 驗證並儲存新角色名稱。 */
   protected confirmRename(event: Event): void {
     event.preventDefault();
     const selected = this.selected();
@@ -267,7 +275,7 @@ export class CharactersComponent {
       this.renameDialog().nativeElement.close();
       this.refresh(selected.id);
     } catch {
-      this.dialogError.set('No se pudieron guardar los cambios.');
+      this.dialogError.set('global.saveChangesFailed');
     }
   }
 
@@ -277,6 +285,7 @@ export class CharactersComponent {
     this.deleteDialog().nativeElement.showModal();
   }
 
+  /** 刪除已確認的角色及其配裝。 */
   protected confirmDelete(): void {
     const selected = this.selected();
     if (!selected) return;
@@ -287,10 +296,11 @@ export class CharactersComponent {
       this.deleteDialog().nativeElement.close();
       this.refresh();
     } catch {
-      this.dialogError.set('No se pudieron guardar los cambios.');
+      this.dialogError.set('global.saveChangesFailed');
     }
   }
 
+  /** 準備選定角色並進入廣場。 */
   protected async play(): Promise<void> {
     const selected = this.selected();
     if (!selected || this.moving() || this.navigating() || this.loadingFailed()) return;
@@ -313,10 +323,10 @@ export class CharactersComponent {
       }
       this.repository.select(selected.id);
       if (!(await this.router.navigate(['/town'], { queryParams: { characterId: selected.id } }))) {
-        this.error.set('No se pudo iniciar la partida.');
+        this.error.set('character.select.startFailed');
       }
     } catch {
-      this.error.set('No se pudo iniciar la partida.');
+      this.error.set('character.select.startFailed');
     } finally {
       this.navigating.set(false);
     }

@@ -3,11 +3,7 @@
     "ampliado": "Ampliado",
     "anadirCartas": "Añadir cartas"
   },
-  "legacyB": {
-    "borrar": "Borrar",
-    "borrarAWhoSePerderanSusRecordsYSuEquipoInicial": "¿Borrar a {who}? Se perderán sus récords y su equipo inicial.",
-    "borrarPersonaje": "Borrar personaje"
-  },
+  "legacyB": {},
   "legacyC": {
     "cambiarEquipo": "Cambiar equipo",
     "clicAnadirPuntoClicDerechoQuitar": "Clic: añadir punto · Clic derecho: quitar",
@@ -20,7 +16,6 @@
     "dejarlas": "Dejarlas"
   },
   "legacyE": {
-    "eligeElHuecoNuevoDeWhoSiEstaOcupadoLosDosPerso": "Elige el hueco nuevo de {who}. Si está ocupado, los dos personajes se cambian de sitio.",
     "enPartida": "En partida",
     "encajarCartas": "Encajar cartas",
     "equipado": "Equipado",
@@ -34,41 +29,29 @@
     "gearscore": "Gearscore"
   },
   "legacyH": {
-    "hHMMin": "{h} h {m} min",
     "hecho": "Hecho"
   },
   "legacyI": {
     "instantaneo": "instantáneo",
     "inventario": "Inventario"
   },
-  "legacyJ": {
-    "jugar": "Jugar"
-  },
+  "legacyJ": {},
   "legacyL": {
     "loLlevaWho": "lo lleva {who}"
   },
-  "legacyM": {
-    "mMin": "{m} min",
-    "monstruos": "Monstruos"
-  },
+  "legacyM": {},
   "legacyN": {
-    "nVictorias": "{n} victorias",
     "nadaEquipadoEnEstaRanura": "Nada equipado en esta ranura.",
     "noCambiaNingunaEstadistica": "No cambia ninguna estadística.",
     "noTienesNadaParaEstaRanura": "No tienes nada para esta ranura.",
-    "noTienesPuntosKafraSuficientes": "No tienes Puntos Kafra suficientes.",
-    "nvRecordEnPartida": "Nv récord en partida"
+    "noTienesPuntosKafraSuficientes": "No tienes Puntos Kafra suficientes."
   },
   "legacyNumber": {
     "2ndJob": "2nd job"
   },
-  "legacyO": {
-    "ordenar": "Ordenar",
-    "ordenarPorClaseYNivel": "Ordenar por clase y nivel"
-  },
+  "legacyO": {},
   "legacyP": {
     "paraEstaRanura": "Para esta ranura",
-    "partidas": "Partidas",
     "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "Pasa el ratón por un objeto de la lista (o tócalo) para ver qué ganas y qué pierdes.",
     "pasarCartas": "Pasar cartas",
     "pierdes": "Pierdes",
@@ -81,34 +64,133 @@
   },
   "legacyR": {
     "reiniciarEspecializacion": "Reiniciar especialización",
-    "reiniciarEstadisticas": "Reiniciar estadísticas",
-    "renombrar": "Renombrar"
+    "reiniciarEstadisticas": "Reiniciar estadísticas"
   },
   "legacyS": {
-    "seleccionDePersonaje": "Selección de personaje",
     "seleccionaUnObjetoParaVerSusEstadisticas": "Selecciona un objeto para ver sus estadísticas.",
     "siCambiasPor": "Si cambias por",
-    "slotVacioPulsaBCrearBParaHacerUnPersonajeNuevo": "Slot vacío. Pulsa <b>Crear</b> para hacer un personaje nuevo.",
     "soloLoNuevo": "Solo lo nuevo",
     "soloMiJob": "Solo mi job",
     "subirClicDerechoEnSubir10Bajar": "+: subir · Clic derecho en +: subir 10 · −: bajar"
   },
   "legacyT": {
-    "tiempoJugado": "Tiempo jugado",
     "todo": "Todo"
   },
-  "legacyU": {
-    "unSurvivorsInspiradoEnRagnarokOnline": "Un survivors inspirado en Ragnarok Online"
-  },
+  "legacyU": {},
   "legacyV": {
     "vender": "Vender"
   },
-  "legacyW": {
-    "wiki": "Wiki"
-  },
+  "legacyW": {},
   "cards": {
     "empty": "Sin cartas. Cada monstruo puede soltar la suya.",
     "emptyFilter": "Nada de este tipo.",
     "emptySocket": "No tienes cartas que encajen en este tipo de equipo."
+  },
+  "create": {
+    "heading": "Crear personaje",
+    "rotate": "Girar",
+    "speed": "Velocidad",
+    "armor": "Armadura",
+    "weaponAttackHint": "Empieza con el ataque de su arma",
+    "signature": "Emblemática",
+    "firstLevelUp": "en la 1.ª subida",
+    "skills": "Habilidades",
+    "sex": "Sexo",
+    "male": "♂ Hombre",
+    "female": "♀ Mujer",
+    "job": "Job",
+    "hairStyle": "Peinado",
+    "hairColor": "Color de pelo",
+    "clothColor": "Color de ropa",
+    "stats": "Estadísticas",
+    "pointsRemaining": "Puntos restantes:",
+    "statCost": "coste",
+    "statMax": "máx.",
+    "randomize": "Aleatorio",
+    "damageStat": "{stat}: de ella sale el daño del {job}.",
+    "failed": "No se pudo crear el personaje.",
+    "action": {
+      "idle": "Quieto",
+      "walk": "Andar",
+      "ready": "Combate",
+      "attack": "Atacar",
+      "cast": "Lanzar",
+      "sit": "Sentado"
+    },
+    "acolyteDamageStat": "Daño del Acolyte: INT camino de Priest, STR camino de Monk.",
+    "originalColor": "Original",
+    "numberedColor": "Color {n}"
+  },
+  "save": {
+    "export": "Exportar partida",
+    "import": "Importar partida",
+    "backupDate": "Fecha del respaldo",
+    "characters": "Personajes",
+    "suspendedRuns": "Partidas en curso",
+    "gearPieces": "Piezas de equipo",
+    "cards": "Cartas",
+    "pets": "Mascotas",
+    "cosmetics": "Cosméticos",
+    "noEquipment": "Sin equipo puesto",
+    "replaceWarning": "Se descargará una copia y después se reemplazará la partida de este navegador.",
+    "downloadBackup": "Descargar respaldo",
+    "cancel": "Cancelar",
+    "downloadJson": "Descargar JSON",
+    "backupAndImport": "Respaldar e importar",
+    "importFailed": "No se pudo importar la partida.",
+    "imported": "Partida importada.",
+    "exportFailed": "No se pudo exportar la partida.",
+    "invalidFile": "Elige un archivo JSON de RO Survivors compatible."
+  },
+  "select": {
+    "heading": "Selección de personaje",
+    "characters": "Personajes",
+    "moveHere": "Mover aquí",
+    "emptySlot": "Slot vacío",
+    "movePrompt": "Elige el hueco nuevo de {who}. Si está ocupado, los dos personajes se cambian de sitio.",
+    "runs": "Partidas",
+    "wins": "{n} victorias",
+    "bestRunLevel": "Nv récord en partida",
+    "monsterKills": "Monstruos",
+    "playTime": "Tiempo jugado",
+    "emptySlotHint": "Slot vacío. Pulsa <b>Crear</b> para hacer un personaje nuevo.",
+    "sortHint": "Ordenar por clase y nivel",
+    "play": "Jugar",
+    "deleteTitle": "Borrar personaje",
+    "deleteConfirmation": "¿Borrar a {who}? Se perderán sus récords y su equipo inicial.",
+    "timeHoursMinutes": "{h} h {m} min",
+    "timeMinutes": "{m} min",
+    "startFailed": "No se pudo iniciar la partida."
+  },
+  "name": {
+    "invalid": "El nombre debe tener entre 2 y 16 letras, números, espacios, _ o -.",
+    "blocked": "Ese nombre no está permitido.",
+    "duplicate": "Ya existe un personaje con ese nombre."
+  },
+  "dye": {
+    "17": {
+      "name": "Naranja"
+    },
+    "18": {
+      "name": "Verde agua"
+    },
+    "19": {
+      "name": "Azul ceniza"
+    },
+    "20": {
+      "name": "Carmesí"
+    },
+    "21": {
+      "name": "Black Guard"
+    },
+    "22": {
+      "name": "Shadow"
+    },
+    "23": {
+      "name": "Blood Savage"
+    },
+    "24": {
+      "name": "Bronze Sentry"
+    }
   }
 }

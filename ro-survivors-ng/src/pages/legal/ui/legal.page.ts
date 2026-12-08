@@ -16,12 +16,12 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main>
-      <ro-window [windowTitle]="'Aviso legal, normas y privacidad' | translate">
+      <ro-window [windowTitle]="'title.legal.notice' | translate">
         <app-legal-notice [requestedLanguage]="params()?.get('lang') ?? null" />
         <nav roWindowFooter class="btn-row pad">
-          <a roButton routerLink="/">{{ 'Volver a la portada' | translate }}</a>
+          <a roButton routerLink="/">{{ 'global.backToTitle' | translate }}</a>
           <a roButton routerLink="/credits" queryParamsHandling="preserve">{{
-            'Créditos' | translate
+            'global.credits' | translate
           }}</a>
         </nav>
       </ro-window>
@@ -42,6 +42,7 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
     }
   `,
 })
+/** 顯示選定出版語系的法律聲明。 */
 export class LegalPage {
   protected readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
 }

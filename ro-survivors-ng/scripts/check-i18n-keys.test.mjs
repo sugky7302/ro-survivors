@@ -32,7 +32,8 @@ function makeFixture(t) {
 
 test('收集 Angular 與 TS 用到的多層 key，容許 K8 前的原文相容層', (t) => {
   const { root, write } = makeFixture(t);
-  write('src/app/app.html', "{{ ('global.newVersion' | translate) }} {{ 'Versión nueva' | translate }}");
+  write('src/app/app.html', "{{ ('global.newVersion' | translate) }}");
+  write('src/pages/battle/ui/battle.html', "{{ 'Versión nueva' | translate }}");
   write('src/app/app.ts', "i18n.t('pet.training.title');");
   assert.deepEqual(checkI18nKeys(root), { count: 2, warnings: [], errors: [] });
   write('src/app/app.html', "{{ 'global.missingInHtml' | translate }}");
@@ -50,4 +51,17 @@ test('繁中空值為錯誤，其他語系缺少子檔中的文字則列清單',
   const { errors, warnings } = checkI18nKeys(root);
   assert.ok(errors.some(({ message }) => message.includes('翻譯為空 global.newVersion')));
   assert.ok(warnings.some(({ file, message }) => file.endsWith('/en-us') && message.includes('pet.training.title')));
+});
+
+test('已遷移的樣板與 TS 拒絕括號內的原文，其他切片沿用相容層', (t) => {
+  const { root, write } = makeFixture(t);
+  write('src/features/settings/ui/settings.html', "{{ (enabled ? 'Cancelar' : '確定！') | translate }}");
+  write('src/shared/ui/component.ts', "i18n.t(ready ? 'global.newVersion' : 'Cargando…');");
+  write('src/pages/battle/ui/battle.html', "{{ 'Cancelar' | translate }}");
+  const { errors } = checkI18nKeys(root);
+  assert.deepEqual(errors.map(({ message }) => message).sort(), [
+    '已遷移介面必須使用語言 key，收到 "Cancelar"。',
+    '已遷移介面必須使用語言 key，收到 "Cargando…"。',
+    '已遷移介面必須使用語言 key，收到 "確定！"。',
+  ]);
 });

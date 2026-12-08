@@ -3,9 +3,11 @@
  * 來源：ro-survivors-frontend-2026-12-02/build/main-hOcO6pzu.css（.ro-window / .ro-title / .ro-body）。
  */
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@shared/lib/i18n';
 
 @Component({
   selector: 'ro-window',
+  imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ro-window',
@@ -20,7 +22,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
           <button
             type="button"
             class="ro-window-close"
-            [attr.aria-label]="closeLabel()"
+            [attr.aria-label]="closeLabel() ?? ('global.window.defaultCloseLabel' | translate)"
             (click)="closed.emit()"
           >
             ×
@@ -60,10 +62,11 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     }
   `,
 })
+/** 呈現共用視窗與可選的關閉操作。 */
 export class RoWindowComponent {
   readonly windowTitle = input<string>('');
   readonly closable = input<boolean>(false);
-  readonly closeLabel = input<string>('關閉');
+  readonly closeLabel = input<string | null>(null);
   readonly padded = input<boolean>(true);
   readonly width = input<string | null>(null);
 

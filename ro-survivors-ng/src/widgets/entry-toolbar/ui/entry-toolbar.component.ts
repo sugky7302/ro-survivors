@@ -23,12 +23,12 @@ import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@share
     '(document:click)': 'onDocumentClick($event)',
   },
   template: `
-    <nav class="sp-top" id="sp-top" [attr.aria-label]="'Opciones' | translate">
+    <nav class="sp-top" id="sp-top" [attr.aria-label]="'global.options' | translate">
       <button type="button" class="sp-news-btn" id="wiki-btn" (click)="wiki.emit()">
-        {{ 'Wiki' | translate }}
+        {{ 'global.wiki' | translate }}
       </button>
       <a class="sp-news-btn sp-dl-btn" id="talents-btn" routerLink="/talents">
-        {{ 'Talentos' | translate }}
+        {{ 'global.talents' | translate }}
       </a>
       <app-changelog />
       <div class="sp-lang" id="sp-lang" #langRoot>
@@ -38,7 +38,7 @@ import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@share
           class="sp-lang-btn"
           aria-haspopup="listbox"
           [attr.aria-expanded]="langOpen()"
-          [attr.aria-label]="'Idioma' | translate"
+          [attr.aria-label]="'global.language' | translate"
           (click)="toggleLang($event)"
           (keydown)="onLangBtnKeydown($event)"
         >
@@ -50,7 +50,7 @@ import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@share
             #langList
             class="sp-lang-list"
             role="listbox"
-            [attr.aria-label]="'Idioma' | translate"
+            [attr.aria-label]="'global.language' | translate"
             (keydown)="onLangListKeydown($event)"
           >
             @for (option of locales; track option.id) {
@@ -70,7 +70,7 @@ import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@share
       </div>
       @if (error()) {
         <small class="sp-lang-err" role="status">{{
-          'No se pudo cambiar el idioma.' | translate
+          'title.languageChangeFailed' | translate
         }}</small>
       }
     </nav>
@@ -184,6 +184,7 @@ import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@share
     }
   `,
 })
+/** 提供入口頁面共用的導覽與語系選單。 */
 export class EntryToolbarComponent {
   readonly wiki = output<void>();
   private readonly i18n = inject(TranslateService);

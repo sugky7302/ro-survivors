@@ -1,9 +1,45 @@
 {
   "later": "Later",
-  "legacyR": {
-    "roSurvivorsCom": "ro-survivors.com"
-  },
+  "legacyR": {},
   "newVersion": "New version",
   "reload": "Reload",
-  "updateDescription": "There is a new version of the game. Reload the page to get it: it downloads on the title screen and you jump back in."
+  "updateDescription": "There is a new version of the game. Reload the page to get it: it downloads on the title screen and you jump back in.",
+  "backup": {
+    "reauthorize": "Re-enable automatic backup"
+  },
+  "name": "Name",
+  "previous": "Anterior",
+  "next": "Siguiente",
+  "gameLoadFailed": "No se pudo cargar el juego.",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "create": "Create",
+  "music": "Music",
+  "loading": "Loading…",
+  "close": "Close",
+  "options": "Options",
+  "auto": "Auto",
+  "language": "Language",
+  "move": "Move",
+  "accept": "Accept",
+  "saveChangesFailed": "Couldn't save the changes.",
+  "understood": "Got it",
+  "brand": {
+    "subtitle": "A Ragnarok Online–inspired survivors game",
+    "website": "ro-survivors.com"
+  },
+  "delete": "Delete",
+  "rename": "Rename",
+  "sort": "Sort",
+  "wiki": "Wiki",
+  "credits": "Credits",
+  "backToTitle": "Back to the title screen",
+  "talents": "Talents",
+  "install": "Install",
+  "version": "Version {v}",
+  "saveLoadFailed": "Couldn't load the game.",
+  "window": {
+    "defaultCloseLabel": "關閉"
+  },
+  "confirm": "OK"
 }

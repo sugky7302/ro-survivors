@@ -17,7 +17,8 @@
   },
   "bard": {
     "description": "Canções e danças que fortalecem você e desnorteiam a horda.",
-    "name": "Bardo"
+    "name": "Bardo",
+    "femaleName": "Odalisca"
   },
   "blacksmith": {
     "description": "Ferreiro: marretadas que atordoam e força bruta forjada.",

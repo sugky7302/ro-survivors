@@ -12,19 +12,19 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', resolve: { translations: preloadTranslations('title') }, loadComponent: () => import('@pages/title').then((m) => m.TitlePageComponent) },
   {
     path: 'characters',
-    resolve: { translations: preloadTranslations('character', 'settings', 'skill') },
+    resolve: { translations: preloadTranslations('character', 'settings', 'skill', 'title', 'job', 'equipment', 'attribute') },
     loadComponent: () => import('@pages/character-select').then((m) => m.CharactersComponent),
   },
-  { path: 'battle', resolve: { translations: preloadTranslations('battle', 'hud', 'skill', 'monster') }, loadComponent: () => import('@pages/battle').then((m) => m.BattlePage) },
+  { path: 'battle', resolve: { translations: preloadTranslations('battle', 'hud', 'skill', 'monster', 'settings') }, loadComponent: () => import('@pages/battle').then((m) => m.BattlePage) },
   // 城鎮會開角色視窗（卡片、背包等分頁），所以一併預先載入 character 領域。
-  { path: 'town', resolve: { translations: preloadTranslations('plaza', 'npc', 'pet', 'skill', 'character') }, loadComponent: () => import('@pages/plaza').then((m) => m.TownComponent) },
+  { path: 'town', resolve: { translations: preloadTranslations('plaza', 'npc', 'pet', 'skill', 'character', 'settings') }, loadComponent: () => import('@pages/plaza').then((m) => m.TownComponent) },
   {
     path: 'talents',
     resolve: { translations: preloadTranslations('talent', 'job', 'skill') },
     loadComponent: () =>
       import('@pages/talent-calculator').then((m) => m.TalentCalculatorPageComponent),
   },
-  { path: 'credits', resolve: { translations: preloadTranslations('app') }, loadComponent: () => import('@pages/credits').then((m) => m.CreditsPage) },
-  { path: 'legal', resolve: { translations: preloadTranslations('app') }, loadComponent: () => import('@pages/legal').then((m) => m.LegalPage) },
+  { path: 'credits', resolve: { translations: preloadTranslations('title') }, loadComponent: () => import('@pages/credits').then((m) => m.CreditsPage) },
+  { path: 'legal', resolve: { translations: preloadTranslations('title') }, loadComponent: () => import('@pages/legal').then((m) => m.LegalPage) },
   { path: '**', redirectTo: '' },
 ];

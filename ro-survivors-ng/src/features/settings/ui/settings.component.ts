@@ -7,7 +7,7 @@ import {
   UI_SCALES,
 } from '@entities/player-settings';
 import type { PlayerPreferences, SettingsTab } from '@entities/player-settings';
-import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { isLocale, localeKeySegment, localeOptions, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import {
   APP_BUILD_INFO,
   formatOptionsVersion,
@@ -21,39 +21,39 @@ type KeyOfType<T> = {
 }[keyof PlayerPreferences];
 
 const sound = [
-  { key: 'master', label: 'Volumen general', hint: 'Todo el sonido del juego' },
-  { key: 'music', label: 'Música', hint: 'Temas de Prontera, los campos y los MVP' },
-  { key: 'sfx', label: 'Efectos', hint: 'Habilidades, golpes, monstruos y botín' },
-  { key: 'ambient', label: 'Ambiente', hint: 'Viento, tormentas y animales' },
-  { key: 'ui', label: 'Interfaz', hint: 'Equipar, vender y subir estadísticas' },
+  { key: 'master', label: 'settings.sound.master', hint: 'settings.sound.masterHint' },
+  { key: 'music', label: 'Música', hint: 'settings.sound.musicHint' },
+  { key: 'sfx', label: 'settings.sound.effects', hint: 'settings.sound.effectsHint' },
+  { key: 'ambient', label: 'settings.sound.ambient', hint: 'settings.sound.ambientHint' },
+  { key: 'ui', label: 'settings.sound.interface', hint: 'settings.sound.interfaceHint' },
 ] as const;
 const tabs = [
-  { id: 'sound', label: 'Sonido' },
-  { id: 'graphics', label: 'Gráficos' },
-  { id: 'game', label: 'Juego' },
+  { id: 'sound', label: 'settings.tab.sound' },
+  { id: 'graphics', label: 'settings.tab.graphics' },
+  { id: 'game', label: 'settings.tab.game' },
   { id: 'lang', label: 'Idioma' },
-  { id: 'controls', label: 'Controles' },
+  { id: 'controls', label: 'settings.tab.controls' },
 ] as const;
 const game = [
   {
     key: 'damageNumbers',
-    label: 'Números de daño',
-    hint: 'El daño que haces y recibes sobre los personajes',
+    label: 'settings.game.damageNumbers',
+    hint: 'settings.game.damageNumbersHint',
   },
   {
     key: 'straightNumbers',
-    label: 'Números en línea recta',
-    hint: 'Suben derechos y se desvanecen, en vez del arco de RO',
+    label: 'settings.game.straightNumbers',
+    hint: 'settings.game.straightNumbersHint',
   },
   {
     key: 'screenShake',
-    label: 'Temblor de pantalla',
-    hint: 'Magnum Break, meteoritos y otros golpes fuertes',
+    label: 'settings.game.screenShake',
+    hint: 'settings.game.screenShakeHint',
   },
   {
     key: 'autoPause',
-    label: 'Pausa automática',
-    hint: 'Pausa la partida al cambiar de pestaña o de app',
+    label: 'settings.game.autoPause',
+    hint: 'settings.game.autoPauseHint',
   },
 ] as const;
 
@@ -65,6 +65,7 @@ const game = [
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css',
 })
+/** 顯示並保存遊戲偏好。 */
 export class SettingsComponent {
   private readonly i18n = inject(TranslateService);
   private readonly translate = inject(TranslatePipe);
@@ -74,13 +75,15 @@ export class SettingsComponent {
   protected readonly current = this.repository.preferences;
   protected readonly saveFailed = this.repository.saveFailed;
   protected readonly locale = this.i18n.locale;
-  protected readonly locales = localeOptions;
+  protected readonly locales = localeOptions.map(({ id }) => ({
+    id, label: `settings.languageNames.${localeKeySegment(id)}`,
+  }));
   protected readonly sounds = sound;
   protected readonly game = game;
   protected readonly scales = UI_SCALES;
   protected readonly fps = FRAME_RATES;
   protected readonly quality = QUALITY_OPTIONS;
-  protected readonly qualityLabels = { high: 'Alta', mid: 'Media', low: 'Baja' };
+  protected readonly qualityLabels = { high: 'settings.quality.high', mid: 'settings.quality.medium', low: 'settings.quality.low' };
   protected readonly tab = signal<SettingsTab>('sound');
   protected readonly tabs = computed(() =>
     tabs.map((entry) => ({ ...entry, label: this.translate.transform(entry.label) })),

@@ -27,7 +27,7 @@ export type RoBrandVariant = 'splash' | 'compact';
         <!-- 原作 .sp-tags（main-hOcO6pzu.css）：BETA 與站名兩格。 -->
         <div class="brand-tags">
           <span class="brand-tag">BETA</span>
-          <span class="brand-tag light">{{ 'ro-survivors.com' | translate }}</span>
+          <span class="brand-tag light">{{ 'global.brand.website' | translate }}</span>
         </div>
       }
       <ng-content />

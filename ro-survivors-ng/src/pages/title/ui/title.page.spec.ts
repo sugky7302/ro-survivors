@@ -7,6 +7,9 @@ import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { APP_BUILD_INFO } from '@shared/ui';
 import { MenuAudio } from '@features/settings';
 import { TitlePageComponent } from './title.page';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 describe('標題入口', () => {
   it('B1 載入失敗顯示錯誤與重試，就緒後只要求進入選角一次', async () => {
@@ -24,7 +27,7 @@ describe('標題入口', () => {
           { provide: MenuAudio, useValue: audio },
         ],
       }).compileComponents();
-      await TestBed.inject(TranslateService).setLocale('zh-TW');
+      await TestBed.inject(TranslateService).preloadDomains(['title']);
       const fixture = TestBed.createComponent(TitlePageComponent);
       const host = fixture.nativeElement as HTMLElement;
       const navigation = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -70,7 +73,7 @@ describe('標題入口', () => {
           },
         ],
       }).compileComponents();
-      await TestBed.inject(TranslateService).setLocale('zh-TW');
+      await TestBed.inject(TranslateService).preloadDomains(['title']);
       const fixture = TestBed.createComponent(TitlePageComponent);
       fixture.detectChanges();
       await fixture.whenStable();
@@ -124,7 +127,7 @@ describe('標題入口', () => {
           { provide: MenuAudio, useValue: { start: vi.fn(), stop: vi.fn() } },
         ],
       }).compileComponents();
-      await TestBed.inject(TranslateService).setLocale('zh-TW');
+      await TestBed.inject(TranslateService).preloadDomains(['title']);
       const fixture = TestBed.createComponent(TitlePageComponent);
       const host = fixture.nativeElement as HTMLElement;
       fixture.detectChanges();

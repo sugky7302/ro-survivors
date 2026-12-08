@@ -1,63 +1,100 @@
 {
-  "legacyA": {
-    "aceptar": "Accept",
-    "auto": "Auto"
+  "legacyA": {},
+  "legacyC": {},
+  "legacyD": {},
+  "legacyE": {},
+  "legacyG": {},
+  "legacyI": {},
+  "legacyM": {},
+  "legacyN": {},
+  "legacyO": {},
+  "legacyP": {},
+  "legacyR": {},
+  "legacyS": {},
+  "legacyT": {},
+  "legacyU": {},
+  "legacyV": {},
+  "backup": {
+    "title": "Automatic backup",
+    "hint": "Save your run into a folder on your computer",
+    "folder": "Folder: {name}",
+    "lastCopy": "Last backup: {time}",
+    "changeFolder": "Change folder",
+    "chooseFolder": "Choose backup folder",
+    "disable": "Turn off automatic backup",
+    "importHint": "If you lose your save, use “Import save” on the character select screen and pick the file from the backup folder.",
+    "active": "On",
+    "needsPermission": "Needs permission to write again",
+    "writeFailed": "The backup could not be written",
+    "unconfigured": "Not set up",
+    "unsupported": "This browser cannot pick a folder. Use “Export save” on the character select screen instead."
   },
-  "legacyC": {
-    "calidadDeLosEfectos": "Effect quality",
-    "carpetaName": "Folder: {name}",
-    "copiaDeSeguridadAutomatica": "Automatic backup"
+  "graphics": {
+    "effectOpacity": "Effect opacity",
+    "effectOpacityHint": "Skills and hits; boss warnings and loot always stay fully visible",
+    "effectsQuality": "Effect quality",
+    "resolution": "Resolution",
+    "fpsCap": "FPS cap",
+    "interfaceScale": "Interface size",
+    "interfaceScaleHint": "Windows, HUD and text",
+    "limitFps": "Limit FPS",
+    "weather": "Rain and lightning",
+    "weatherHint": "Storms and flashes on outdoor maps"
   },
-  "legacyD": {
-    "desactivarLaCopiaAutomatica": "Turn off automatic backup"
+  "languageHint": "Game and window texts",
+  "controls": {
+    "keyboard": "Teclado",
+    "pause": "Pause",
+    "gamepad": "Controller",
+    "leftStick": "Left stick",
+    "useGamepad": "Use controller",
+    "useGamepadHint": "When off, the game ignores the controller even if it is plugged in (only in this browser)"
   },
-  "legacyE": {
-    "enSafariTocaBCompartirBYLuegoBAnadirAPantallaD": "In Safari, tap <b>Share</b> and then <b>Add to Home Screen</b>. The game will open full screen, like an app.",
-    "entendido": "Got it"
+  "sound": {
+    "muteAll": "Mute all",
+    "master": "Master volume",
+    "masterHint": "All game sound",
+    "musicHint": "Prontera, field and MVP themes",
+    "effects": "Effects",
+    "effectsHint": "Skills, hits, monsters and loot",
+    "ambient": "Ambience",
+    "ambientHint": "Wind, storms and wildlife",
+    "interface": "Interface",
+    "interfaceHint": "Equipping, selling and raising stats",
+    "muteKeyHint": "Also with the M key",
+    "muteBackground": "Mute in background",
+    "muteBackgroundHint": "When you switch tabs or apps"
   },
-  "legacyG": {
-    "guardaTuPartidaEnUnaCarpetaDeTuOrdenador": "Save your run into a folder on your computer"
+  "installHelp": "In Safari, tap <b>Share</b> and then <b>Add to Home Screen</b>. The game will open full screen, like an app.",
+  "restoreDefaults": "Restore defaults",
+  "tab": {
+    "sound": "Sound",
+    "graphics": "Graphics",
+    "game": "Game",
+    "controls": "Controls"
   },
-  "legacyI": {
-    "idioma": "Language",
-    "instalar": "Install"
+  "game": {
+    "damageNumbers": "Damage numbers",
+    "damageNumbersHint": "Damage dealt and taken, shown over characters",
+    "straightNumbers": "Straight damage numbers",
+    "straightNumbersHint": "They rise straight up and fade, instead of the RO arc",
+    "screenShake": "Screen shake",
+    "screenShakeHint": "Magnum Break, meteors and other heavy hits",
+    "autoPause": "Auto-pause",
+    "autoPauseHint": "Pauses the run when you switch tabs or apps",
+    "expandedContent": "Expanded content",
+    "expandedContentHint": "Adds RO content not in the original (elements, cards, etc.)"
   },
-  "legacyM": {
-    "mando": "Controller",
-    "mover": "Move"
+  "quality": {
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
   },
-  "legacyN": {
-    "noSePudieronGuardarLosCambios": "Couldn't save the changes."
-  },
-  "legacyO": {
-    "opacidadDeLosEfectos": "Effect opacity",
-    "opciones": "Options"
-  },
-  "legacyP": {
-    "pausa": "Pause"
-  },
-  "legacyR": {
-    "reactivarLaCopiaAutomatica": "Re-enable automatic backup",
-    "resolucion": "Resolution"
-  },
-  "legacyS": {
-    "siPierdesLaPartidaUsaImportarPartidaEnLaSelecc": "If you lose your save, use “Import save” on the character select screen and pick the file from the backup folder.",
-    "silenciarTodo": "Mute all",
-    "skillsYGolpesLosAvisosDeLosJefesYElBotinSiempr": "Skills and hits; boss warnings and loot always stay fully visible",
-    "stickIzquierdo": "Left stick"
-  },
-  "legacyT": {
-    "tamanoDeLaInterfaz": "Interface size",
-    "teclado": "Teclado",
-    "textosDelJuegoYDeLasVentanas": "Game and window texts",
-    "topeDeFps": "FPS cap"
-  },
-  "legacyU": {
-    "ultimaCopiaTime": "Last backup: {time}"
-  },
-  "legacyV": {
-    "valoresPorDefecto": "Restore defaults",
-    "ventanasHudYTextos": "Windows, HUD and text",
-    "versionV": "Version {v}"
+  "languageNames": {
+    "es": "Español",
+    "en": "English",
+    "zhTw": "繁體中文",
+    "ptBr": "Português (BR)",
+    "ja": "日本語"
   }
 }

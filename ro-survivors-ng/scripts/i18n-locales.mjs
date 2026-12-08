@@ -180,8 +180,14 @@ function locationDomain(file) {
   return domains.includes(domain) ? domain : 'app';
 }
 
+/** 讀取已發佈的來源對照。初次產生時可使用空白對照。 */
+function readKeyMap() {
+  const file = path.join(root, '../docs/i18n-keys/key-map.json');
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+}
+
 /** 解析所有字典條目，保留原翻譯優先順序及物品、怪物各自的語境。 */
-async function sourceEntries() {
+async function sourceEntries(registry) {
   const modules = new Map();
   const from = (file) => loadSourceModule(`${library}/${file}.ts`, modules);
   const { loadTranslator, monsterNameKey } = from('catalog');
@@ -218,6 +224,7 @@ async function sourceEntries() {
   for (const { text } of usage) if (!translationKeyPattern.test(text) && text) source.text.add(text);
   const data = collectDataKeys();
   for (const [type, text] of data) source[type].add(text);
+  for (const { source: text } of Object.values(registry.migrated ?? {})) source.text.add(text);
   const migratedVersion = fs.readFileSync(path.join(root, 'src/app/app.html'), 'utf8').includes('global.newVersion');
   const snapshot = {};
   for (const locale of Object.keys(localeFolders)) {
@@ -235,7 +242,7 @@ async function sourceEntries() {
     }
     snapshot[locale] = byType;
   }
-  return { snapshot, locations, data };
+  return { snapshot, locations, data, current };
 }
 
 /** 選出可讀的 key，發生同名時以來源字串雜湊保留兩筆。 */
@@ -273,29 +280,64 @@ function assignKeys(snapshot, locations, data) {
   }
 }
 
+/** 沿用已發佈的對照，避免重產時因呼叫點移動而重新命名。 */
+function preserveAssignments(generated, registry, snapshot, published) {
+  const assignments = new Map();
+  const registered = new Set();
+  const retired = new Set(registry.retired ?? []);
+  for (const type of ['text', 'item', 'monster']) {
+    for (const [text, keys] of Object.entries(registry[type] ?? {})) {
+      if (!Object.hasOwn(snapshot['zh-TW'][type], text)) continue;
+      registered.add(`${type}\0${text}`);
+      for (const key of keys) if (!retired.has(key)) assignments.set(key, { type, text });
+    }
+  }
+  for (const key of published.keys()) {
+    if (!assignments.has(key) && !retired.has(key)) assignments.set(key, { published: true });
+  }
+  for (const [key, entry] of generated) {
+    if (!assignments.has(key) && !registered.has(entry.token) && !retired.has(key)) assignments.set(key, entry);
+  }
+  return assignments;
+}
+
 /** 產出五份目錄與分語境的原文對照，並提供可逐項比較的快照。 */
-async function main(command, output) {
-  if (!output || !['snapshot', 'generate'].includes(command)) throw new Error('用法：i18n-locales.mjs snapshot <檔案> 或 generate <key-map.json>');
-  const { snapshot, locations, data } = await sourceEntries();
+async function main(command, output, mode) {
+  if (!output || !['snapshot', 'generate'].includes(command)) throw new Error('用法：i18n-locales.mjs snapshot <檔案> [migrated] 或 generate <key-map.json>');
+  const registry = readKeyMap();
+  const { snapshot, locations, data, current } = await sourceEntries(registry);
   if (command === 'snapshot') {
-    fs.writeFileSync(output, JSON.stringify(snapshot, null, 2) + '\n');
+    if (mode === 'migrated') {
+      const keys = Object.keys(registry.migrated ?? {}).sort();
+      const values = Object.fromEntries(Object.entries(current).map(([locale, catalog]) =>
+        [locale, Object.fromEntries(keys.map((key) => [key, catalog.get(key) ?? null]))]));
+      fs.writeFileSync(output, json(values));
+      console.log(`已擷取 ${keys.length} 個已遷移的 key × 5 語系。`);
+      return;
+    }
+    fs.writeFileSync(output, json(snapshot));
     console.log(`已擷取 ${Object.values(snapshot['zh-TW']).reduce((count, values) => count + Object.keys(values).length, 0)} 個來源條目 × 5 語系。`);
     return;
   }
-  const assignments = assignKeys(snapshot, locations, data);
+  const assignments = preserveAssignments(assignKeys(snapshot, locations, data), registry, snapshot, current['zh-TW']);
   const keyMap = { text: Object.create(null), item: Object.create(null), monster: Object.create(null) };
   const trees = new Map();
   for (const [locale, folder] of Object.entries(localeFolders)) {
     const tree = Object.create(null);
     for (const key of [...assignments.keys()].sort()) {
-      const { type, text } = assignments.get(key);
-      writeNested(tree, key, snapshot[locale][type][text]);
-      if (locale === 'zh-TW') (keyMap[type][text] ??= []).push(key);
+      const { type, text, published } = assignments.get(key);
+      const textValue = published || Object.hasOwn(registry.migrated ?? {}, key)
+        ? current[locale].get(key) : snapshot[locale][type][text];
+      if (textValue === undefined) throw new Error(`已遷移的 key ${key} 缺少 ${locale} 譯文。`);
+      writeNested(tree, key, textValue);
+      if (locale === 'zh-TW' && !published) (keyMap[type][text] ??= []).push(key);
     }
     trees.set(folder, tree);
   }
   writeDomains(trees);
-  fs.writeFileSync(output, JSON.stringify(keyMap, null, 2) + '\n');
+  if (registry.migrated) keyMap.migrated = registry.migrated;
+  if (registry.retired) keyMap.retired = registry.retired;
+  fs.writeFileSync(output, json(keyMap));
   console.log(`已產生 ${assignments.size} 個 key × 5 語系。`);
 }
 
@@ -334,5 +376,5 @@ function writeDomains(trees) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  await main(process.argv[2], process.argv[3]);
+  await main(process.argv[2], process.argv[3], process.argv[4]);
 }

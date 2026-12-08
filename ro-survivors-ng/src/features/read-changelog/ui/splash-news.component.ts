@@ -15,7 +15,7 @@ import { ChangelogComponent } from './changelog.component';
   template: `
     <section class="ro-window sp-today" id="sp-today" [attr.aria-labelledby]="'sp-today-title'">
       <div class="ro-title sp-today-heading">
-        <h2 id="sp-today-title">{{ 'Novedades de hoy' | translate }}</h2>
+        <h2 id="sp-today-title">{{ 'title.news.today' | translate }}</h2>
         @if (release(); as current) {
           <span class="sp-today-meta">{{ meta() }}</span>
         }
@@ -33,13 +33,13 @@ import { ChangelogComponent } from './changelog.component';
           </ul>
         } @else {
           <p class="sp-today-state" role="status">
-            {{ 'La actualización de hoy no se puede mostrar. Vuelve a cargar la página más tarde.' | translate }}
+            {{ 'title.news.unavailable' | translate }}
           </p>
         }
       </div>
       <div class="sp-today-actions">
         <button roButton type="button" id="sp-today-more" (click)="openHistory()">
-          {{ 'Historial completo' | translate }}
+          {{ 'title.news.history' | translate }}
         </button>
       </div>
     </section>
@@ -132,6 +132,7 @@ import { ChangelogComponent } from './changelog.component';
     }
   `,
 })
+/** 顯示標題頁的最新更新預覽。 */
 export class SplashNewsComponent {
   private readonly i18n = inject(TranslateService);
   private readonly newsRef = viewChild.required(ChangelogComponent);

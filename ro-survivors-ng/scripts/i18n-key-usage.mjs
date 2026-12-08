@@ -1,10 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { AST, BindingPipe, Conditional, LiteralPrimitive, parseTemplate } from '@angular/compiler';
+import { AST, BindingPipe, Conditional, LiteralPrimitive, ParenthesizedExpression, parseTemplate } from '@angular/compiler';
 import ts from 'typescript';
 
 export const translationKeyPattern = /^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/;
 const migratedPrefix = /^(?:global\.|pet\.training\.)/;
+const k2Paths = /^src\/(?:app|shared\/ui|pages\/(?:title|character-select|legal|credits)|features\/(?:settings|save-transfer|character-create|read-changelog|legal-notice|auto-backup)|widgets\/(?:options|entry-toolbar))\//;
+const k2KeyPrefix = /^(?:title|settings|character|job|skill|equipment|attribute)\./;
+
+/** 判斷這個檔案是否已完成多層 key 遷移。 */
+export function isStrictTranslationFile(file) {
+  return k2Paths.test(file);
+}
 
 /** 在 TS 與 Angular 樣板中收集可靜態判定的翻譯字串及其使用位置。 */
 export function collectKeyUses(root) {
@@ -16,7 +23,14 @@ export function collectKeyUses(root) {
     const file = path.relative(root, absolute).replaceAll('\\', '/');
     if (file.startsWith('src/shared/lib/i18n/')) continue;
     const content = fs.readFileSync(absolute, 'utf8');
-    const add = (text, line) => uses.push({ text, file, line });
+    const seen = new Set();
+    /** 合併同一處作為翻譯輸入與 key 定義的結果。 */
+    const add = (text, line) => {
+      const token = `${line}:${text}`;
+      if (seen.has(token)) return;
+      seen.add(token);
+      uses.push({ text, file, line });
+    };
     if (file.endsWith('.html')) scanTemplate(content, file, 1, add);
     else scanTypeScript(content, file, add);
   }
@@ -28,16 +42,28 @@ function scanTypeScript(content, file, add) {
   const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true);
   const lineAt = (node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
 
+  /** 收集括號及三元運算內的靜態翻譯輸入。 */
+  function addArgument(value) {
+    if (!value) return;
+    if (ts.isParenthesizedExpression(value)) addArgument(value.expression);
+    else if (ts.isConditionalExpression(value)) {
+      addArgument(value.whenTrue);
+      addArgument(value.whenFalse);
+    } else if (ts.isStringLiteralLike(value)) add(value.text, lineAt(value));
+  }
+
   /** 走訪 TS 節點，保留各項使用位置。 */
   function visit(node) {
     if (ts.isCallExpression(node)) {
       const method = ts.isPropertyAccessExpression(node.expression) ? node.expression.name.text : node.expression.getText(source);
       if (['translate', 't', 'transform'].includes(method)) {
-        const value = node.arguments[0];
-        if (value && ts.isStringLiteralLike(value) && !migratedPrefix.test(value.text)) add(value.text, lineAt(value));
+        addArgument(node.arguments[0]);
       }
     }
-    if (ts.isStringLiteralLike(node) && migratedPrefix.test(node.text)) add(node.text, lineAt(node));
+    if (ts.isStringLiteralLike(node) && (migratedPrefix.test(node.text)
+      || isStrictTranslationFile(file) && k2KeyPrefix.test(node.text) && translationKeyPattern.test(node.text))) {
+      add(node.text, lineAt(node));
+    }
     if (ts.isPropertyAssignment(node) && node.name.getText(source).replace(/['"]/g, '') === 'template'
       && ts.isStringLiteralLike(node.initializer)) {
       scanTemplate(node.initializer.text, file, lineAt(node.initializer), add);
@@ -58,6 +84,8 @@ function scanTemplate(content, file, firstLine, add) {
     if (node instanceof LiteralPrimitive && typeof node.value === 'string') {
       const offset = node.sourceSpan.start;
       add(node.value, firstLine + content.slice(0, offset).split('\n').length - 1);
+    } else if (node instanceof ParenthesizedExpression) {
+      addInput(node.expression);
     } else if (node instanceof Conditional) {
       addInput(node.trueExp);
       addInput(node.falseExp);

@@ -40,3 +40,8 @@ export function detectLocale(language = ''): Locale {
   if (code.startsWith('ja')) return 'ja';
   return 'en';
 }
+
+/** 將既有的語系與資料 ID 轉為 key 的 camelCase 片段。 */
+export function localeKeySegment(id: string): string {
+  return id.toLowerCase().replace(/[-_]([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
+}

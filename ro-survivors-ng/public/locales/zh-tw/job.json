@@ -17,7 +17,8 @@
   },
   "bard": {
     "description": "強化你並迷惑怪物群的歌曲與舞蹈。",
-    "name": "吟遊詩人"
+    "name": "吟遊詩人",
+    "femaleName": "舞孃"
   },
   "blacksmith": {
     "description": "鐵匠：致暈的錘擊與鍛造出的蠻力。",

@@ -10,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { getJob } from '@entities/job';
+import { getJob, jobTranslationKey } from '@entities/job';
 import { EQUIPMENT_SLOTS, getEquipmentById } from '@entities/item';
 import type { CharacterV1 } from '@entities/character';
 import {
@@ -21,20 +21,23 @@ import {
 } from '@entities/save-game';
 import type { SaveV1 } from '@entities/save-game';
 import { runSnapshotKey } from '@entities/run-session';
-import { TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
-import { SaveTranslatePipe } from './save-translate.pipe';
 import { createTransferSave, readTransferSave, transferBackup } from '../model/transfer-save';
 import { buildSavePreviewCounts, previewCharacters, previewGear } from '../model/preview.rules';
 
+// 匯出預覽的原有詞彙覆蓋。這七件道具在原有匯出預覽使用特別的整行譯文。
+const saveEquipmentLines = new Set([1252, 1253, 1377, 1528, 2353, 13011, 13303]);
+
 @Component({
   selector: 'app-save-transfer',
-  imports: [RoButtonDirective, RoWindowComponent, SaveTranslatePipe],
+  imports: [RoButtonDirective, RoWindowComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './save-transfer.component.html',
   styleUrl: './save-transfer.component.css',
 })
+/** 提供存檔匯入與匯出的預覽和確認流程。 */
 export class SaveTransferComponent {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly document = inject(DOCUMENT);
@@ -54,7 +57,7 @@ export class SaveTransferComponent {
   /** 原作概況列（角色、未完成關卡、裝備、卡片、寵物、外觀）。 */
   protected readonly summary = computed(() => buildSavePreviewCounts(this.save()));
   protected readonly title = computed(() =>
-    this.intent() === 'export' ? 'Exportar partida' : 'Importar partida',
+    this.intent() === 'export' ? 'character.save.export' : 'character.save.import',
   );
 
   constructor() {
@@ -67,10 +70,11 @@ export class SaveTransferComponent {
     try {
       this.save.set(createTransferSave(this.storage, new Date()));
     } catch {
-      this.message.set('No se pudo exportar la partida.');
+      this.message.set('character.save.exportFailed');
     }
   }
 
+  /** 讀取使用者選擇的存檔並顯示匯入預覽。 */
   protected async readFile(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     input.value = '';
@@ -85,12 +89,13 @@ export class SaveTransferComponent {
     } catch {
       if (this.destroy.destroyed) return;
       this.open('import');
-      this.message.set('Elige un archivo JSON de RO Survivors compatible.');
+      this.message.set('character.save.invalidFile');
     } finally {
       this.busy.set(false);
     }
   }
 
+  /** 下載匯出檔，或先下載備份再匯入存檔。 */
   protected confirm(): void {
     const save = this.save();
     if (!save) return;
@@ -107,12 +112,12 @@ export class SaveTransferComponent {
         this.download(file);
       });
       this.imported.emit();
-      this.message.set('Partida importada.');
+      this.message.set('character.save.imported');
     } catch {
       this.message.set(
         this.intent() === 'export'
-          ? 'No se pudo exportar la partida.'
-          : 'No se pudo importar la partida.',
+          ? 'character.save.exportFailed'
+          : 'character.save.importFailed',
       );
     }
     this.save.set(null);
@@ -122,11 +127,10 @@ export class SaveTransferComponent {
     return new Date(save.exportedAt).toLocaleString(this.i18n.locale());
   }
 
+  /** 顯示匯出及匯入預覽的職業名稱。 */
   protected job(character: CharacterV1): string {
-    return (
-      getJob(character.promotion ?? (character.job === 'novice' ? 'swordsman' : character.job))
-        ?.name ?? character.job
-    );
+    const job = getJob(character.promotion ?? (character.job === 'novice' ? 'swordsman' : character.job));
+    return job ? this.i18n.t(jobTranslationKey(job)) : character.job;
   }
 
   /**
@@ -134,13 +138,17 @@ export class SaveTransferComponent {
    * 由 `TranslateService.itemName` 產生，與角色面板一致）。
    */
   protected equipment(character: CharacterV1): readonly string[] {
-    const labels = new Map<string, string>(EQUIPMENT_SLOTS.map((slot) => [slot.id as string, slot.name as string]));
+    const slots = new Set<string>(EQUIPMENT_SLOTS.map(({ id }) => id));
     return Object.entries(character.equipped ?? {}).flatMap(([slot, uid]) => {
       if (typeof uid !== 'string' || !uid) return [];
       const gear = this.gear().find((entry) => entry.uid === uid);
       if (!gear) return [];
-      const name = this.i18n.itemName(getEquipmentById(gear.itemId)?.name ?? String(gear.itemId));
-      const label = this.i18n.translate(labels.get(slot) ?? slot);
+      const label = slots.has(slot) ? this.i18n.t(`equipment.slot.${localeKeySegment(slot)}`) : slot;
+      if (saveEquipmentLines.has(gear.itemId)) {
+        return [this.i18n.t(`equipment.saveLine.${gear.itemId}`, { slot: label })];
+      }
+      const item = getEquipmentById(gear.itemId);
+      const name = item ? this.i18n.t(`equipment.${item.id}.name`) : String(gear.itemId);
       return [`${label} · ${name}`];
     });
   }

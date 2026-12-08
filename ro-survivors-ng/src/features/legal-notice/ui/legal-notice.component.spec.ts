@@ -3,11 +3,15 @@ import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { expect, it, vi } from 'vitest';
 import { LegalNoticeComponent } from './legal-notice.component';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+
+useLocaleFixtures();
 
 it('B6 法律聲明與製作名單隨語系顯示文件，未提供的語系使用英文', async () => {
   TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: { read: () => null, write: vi.fn() } }] });
   const fixture = TestBed.createComponent(LegalNoticeComponent);
   const i18n = TestBed.inject(TranslateService);
+  await i18n.preloadDomains(['title']);
   const root: HTMLElement = fixture.nativeElement;
   for (const [locale, articleLang, storage, licenses] of [
     ['es', 'es', 'El navegador guarda', 'recursos de terceros'],
