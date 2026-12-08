@@ -6,6 +6,7 @@
  */
 
 import {
+  migrateStandalonePromotion,
   normalizeCharacter,
   settleCharacterRun,
   type Character,
@@ -72,11 +73,11 @@ export function canSkipStory(
 
 /**
  * 依原作 `aW` + `Rw` 計算跳過故事後的角色進度變化（純函式，不讀寫 storage）：
- * - `baseExp = 0`、`jobExp = 0`（角色等級與經驗完全不變）。
+ * - `baseExp = 0`、`jobExp = 0`（跳過故事不給經驗）。
  * - `skipped = true`（不增加 `runs`、`wins`、`totalTime`）。
  * - `stagesCleared` 加入 `storyId`。
  * - `sunken_story`（`story: true, storyOnly: false`）：不寫入 `drake` 至 `mvpsDefeated`，解鎖一般 `sunken`（`storyOk = true`），不越級解鎖 `byalan`。
- * - `prt_castle`（`storyOnly: true`）：寫入 `high_orc` 至 `mvpsDefeated` 並記錄二轉 `promotion`，關閉 `prt_castle`（`closed = true`）並解鎖下一關 `geffen`（`mvpOk = true`）。
+ * - `prt_castle`（`storyOnly: true`）：寫入 `high_orc`，轉職後從 Job Lv 1 開始，並解鎖 `geffen`。
  */
 export function settleStorySkip(
   character: Character,
@@ -101,11 +102,11 @@ export function settleStorySkip(
     countMvps: recordsFinalMvp,
   });
 
-  const updated: Character = {
+  const updated = migrateStandalonePromotion({
     ...settled,
     stagesCleared: [...new Set([...(settled.stagesCleared ?? []), storyId])],
     ...(storyId === 'prt_castle' && promotion && !normalized.promotion ? { promotion } : {}),
-  };
+  });
 
   return {
     character: updated,

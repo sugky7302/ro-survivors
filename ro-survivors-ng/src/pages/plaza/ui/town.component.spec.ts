@@ -317,8 +317,10 @@ describe('TownComponent', () => {
     const after = town2['activeCharacter']()!;
     expect(after.level).toBe(20);
     expect(after.exp).toBe(77);
-    expect(after.jobLevel).toBe(15);
-    expect(after.jobExp).toBe(33);
+    expect(after).toMatchObject({
+      job: 'knight', jobLevel: 1, jobExp: 0,
+      standalonePromotion: { version: 1, baseJob: 'swordsman', baseJobLevel: 15, baseJobExp: 33 },
+    });
     expect(after.stagesCleared).toContain('prt_castle');
     expect(after.mvpsDefeated).toContain('high_orc');
     expect(after.promotion).toBe('knight');

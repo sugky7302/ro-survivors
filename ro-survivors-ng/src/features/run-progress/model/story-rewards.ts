@@ -1,4 +1,4 @@
-import type { Character, CharacterJobId } from '@entities/character';
+import { characterJob, type Character, type CharacterJobId } from '@entities/character';
 import { getEquipmentById } from '@entities/item';
 import { getSecondJobs } from '@entities/job';
 import { getStageMaxLevel, getStageTier } from '@entities/stage';
@@ -17,10 +17,11 @@ export interface StoryRewardChoice {
   readonly promotion?: CharacterJobId;
 }
 
+/** 依一轉職系提供沉船故事的武器選項，並略過已領取武器的角色。 */
 export function storyWeaponIds(character: Character, stageId: string): readonly number[] {
   const awarded = character['storyWeaponIds'];
   if (stageId !== 'sunken_story' || character['storyWeapon'] || (Array.isArray(awarded) && awarded.length)) return [];
-  return STORY_WEAPONS[character.job] ?? [];
+  return STORY_WEAPONS[characterJob(character.job)?.base ?? character.job] ?? [];
 }
 
 export function storyPromotions(character: Character, stageId: string) {

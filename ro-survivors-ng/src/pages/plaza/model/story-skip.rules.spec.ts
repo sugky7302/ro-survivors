@@ -114,8 +114,10 @@ describe('story-skip.rules（對齊原作 P3 / aW / Rw / Ym）', () => {
     expect(result.recordsFinalMvp).toBe(true);
     expect(result.character.level).toBe(before.level);
     expect(result.character.exp).toBe(before.exp);
-    expect(result.character.jobLevel).toBe(before.jobLevel);
-    expect(result.character.jobExp).toBe(before.jobExp);
+    expect(result.character).toMatchObject({
+      job: 'knight', jobLevel: 1, jobExp: 0,
+      standalonePromotion: { version: 1, baseJob: 'swordsman', baseJobLevel: before.jobLevel, baseJobExp: before.jobExp },
+    });
     expect(result.character.record.runs).toBe(before.record.runs);
     expect(result.character.record.wins).toBe(before.record.wins);
     expect(result.character.stagesCleared).toContain('prt_castle');

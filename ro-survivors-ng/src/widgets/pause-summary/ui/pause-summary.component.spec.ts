@@ -24,7 +24,6 @@ function summary(overrides: Partial<PauseSummaryView> = {}): PauseSummaryView {
     talentPointsGained: 0,
     jobExpRatio: 0.5,
     isJobMaxLevel: false,
-    isPromoted: false,
     lootItems: [],
     lootCards: [],
     dps: [],
@@ -162,6 +161,7 @@ describe('PauseSummaryComponent', () => {
     const text = root.textContent ?? '';
     expect(text).toContain('¡Subes a Base Lv');
     expect(text).toContain('¡Subes a Job Lv');
+    expect(root.querySelector<HTMLElement>('.bar.exp.job > div')?.style.width).toBe('50%');
   });
 
   it('一般關卡暫停選單只顯示三個按鈕，Salir al menú 依 canSuspend 發出 suspend 或 abort', async () => {

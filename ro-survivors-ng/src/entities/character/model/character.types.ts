@@ -38,6 +38,15 @@ interface LegacyEquipmentV1 {
   readonly [key: string]: unknown;
 }
 
+/** 原作單機版保存的一轉職業進度。二轉職業的經驗使用角色主欄位。 */
+export interface StandalonePromotion {
+  readonly version: 1;
+  readonly baseJob: CharacterJobId;
+  readonly baseJobLevel: number;
+  readonly baseJobExp: number;
+}
+
+/** 原作 v1 的角色存檔，亦接受遷移前以 `promotion` 標示二轉的記錄。 */
 export interface CharacterV1 {
   readonly id: string;
   readonly name: string;
@@ -56,6 +65,7 @@ export interface CharacterV1 {
   readonly equipped?: Readonly<Record<string, string>>;
   readonly starterGiven?: boolean;
   readonly promotion?: CharacterJobId;
+  readonly standalonePromotion?: StandalonePromotion;
   readonly pet?: string;
   readonly spec?: number;
   readonly stagesCleared?: readonly string[];

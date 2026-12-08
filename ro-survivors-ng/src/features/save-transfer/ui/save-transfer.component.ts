@@ -14,9 +14,7 @@ import { getJob } from '@entities/job';
 import { EQUIPMENT_SLOTS, getEquipmentById } from '@entities/item';
 import type { CharacterV1 } from '@entities/character';
 import {
-  createSaveV1,
   MAX_SAVE_BYTES,
-  readProgressEntries,
   SAVE_CHARACTERS_KEY,
   saveV1Filename,
   serializeSaveV1,
@@ -27,7 +25,7 @@ import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { SaveTranslatePipe } from './save-translate.pipe';
-import { readTransferSave, transferBackup } from '../model/transfer-save';
+import { createTransferSave, readTransferSave, transferBackup } from '../model/transfer-save';
 import { buildSavePreviewCounts, previewCharacters, previewGear } from '../model/preview.rules';
 
 @Component({
@@ -63,10 +61,11 @@ export class SaveTransferComponent {
     this.destroy.onDestroy(() => this.releaseUrls());
   }
 
+  /** 開啟匯出預覽，預先備妥原作相容的角色進度。 */
   protected requestExport(): void {
     this.open('export');
     try {
-      this.save.set(createSaveV1(readProgressEntries(this.storage), new Date()));
+      this.save.set(createTransferSave(this.storage, new Date()));
     } catch {
       this.message.set('No se pudo exportar la partida.');
     }

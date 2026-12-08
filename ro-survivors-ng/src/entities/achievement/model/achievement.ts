@@ -21,12 +21,14 @@ export interface AchievementProgress {
   readonly dyes: readonly number[];
 }
 
+/** 成就計數所需的角色等級、歷史進度及場次紀錄。 */
 export interface AchievementCharacter {
   readonly id: string;
   readonly job: string;
   readonly promotion?: string;
   readonly level: number;
   readonly jobLevel: number;
+  readonly standalonePromotion?: { readonly baseJobLevel: number };
   readonly stagesCleared?: readonly string[];
   readonly mvpsDefeated?: readonly string[];
   readonly record: { readonly totalKills: number; readonly runs: number; readonly wins: number };
@@ -65,6 +67,7 @@ const perks = new Map<PerkId, (typeof ACHIEVEMENT_PERKS)[number]>(ACHIEVEMENT_PE
 const emptyInputs: AchievementInputs = { pets: [], loyalPets: [] };
 const unique = <T>(values: readonly T[]) => [...new Set(values)];
 
+/** 由角色記錄合併成就進度，保留已達到的一轉與二轉職業等級。 */
 export function normalizeAchievements(
   saved: Partial<AchievementProgress> = {}, characters: readonly AchievementCharacter[] = [],
 ): AchievementProgress {
@@ -85,7 +88,10 @@ export function normalizeAchievements(
     promotions: unique([...(saved.promotions ?? []), ...eligible.flatMap(({ promotion }) => promotion ? [promotion] : [])]),
     jobs: unique([...(saved.jobs ?? []), ...eligible.filter(({ record }) => record.runs > 0).map(({ job }) => job)]),
     maxLevel: eligible.reduce((max, { level }) => Math.max(max, level), saved.maxLevel ?? 0),
-    maxJobLevel: eligible.reduce((max, { jobLevel }) => Math.max(max, jobLevel), saved.maxJobLevel ?? 0),
+    maxJobLevel: eligible.reduce((max, { jobLevel, standalonePromotion }) => {
+      const priorLevel = standalonePromotion?.baseJobLevel ?? 0;
+      return Math.max(max, jobLevel, Number.isSafeInteger(priorLevel) ? priorLevel : 0);
+    }, saved.maxJobLevel ?? 0),
     perks: { ...saved.perks }, perksOff: [...(saved.perksOff ?? [])],
     seen: [...(saved.seen ?? [])], dyes: [...(saved.dyes ?? [])],
   };

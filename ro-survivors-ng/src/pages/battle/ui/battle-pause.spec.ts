@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { signal } from '@angular/core';
+import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
+import { getJob } from '@entities/job';
+import type { PauseSummaryView } from '@widgets/pause-summary';
+import type { BattleSummary } from '../model/battle-state';
 import { BattlePage } from './battle.page';
 
 /** 用頁面原型呼叫實際的 togglePause／resume／openOptions／closeOptions，省略 DOM、場景與模擬器。 */
@@ -95,5 +99,36 @@ describe('戰鬥頁暫停選單', () => {
     page.state = { phase: 'running', summary: true };
     page.togglePause();
     expect(page.state!.phase).toBe('running');
+  });
+});
+
+describe('戰鬥頁結算職業經驗', () => {
+  const base = createCharacter(
+    { name: '騎士', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+    { id: 'job-summary', createdAt: 1, characters: [] },
+  );
+  const knight = { ...base, job: 'knight', promotion: 'knight' } as const;
+  const result: BattleSummary = {
+    victory: true, aborted: false, stageId: 'geffen', elapsedMs: 60_000,
+    levelReached: 4, kills: 4, bossKills: 0, bestCombo: 0,
+    baseExpGained: 10, jobExpGained: 15, zenyEarned: 0, kafraEarned: 0,
+    mvpsDefeated: [], lootGear: [], lootCards: [], lootEggs: [], lootJewels: [],
+    runBalls: [], killsByMonster: {}, damageBySkill: [],
+  };
+
+  it.each([
+    { before: knight, after: { ...knight, jobLevel: 2, jobExp: 5 }, earned: 15, gained: 1, ratio: 0.5 },
+    { before: { ...base, jobLevel: 35 }, after: knight, earned: 0, gained: 0, ratio: 0 },
+  ])('依結算後的職業顯示經驗與天賦點', ({ before, after, earned, gained, ratio }) => {
+    const page = Object.assign(Object.create(BattlePage.prototype) as {
+      toSummaryView(summary: BattleSummary): PauseSummaryView,
+    }, {
+      character: before, characters: { read: () => [after] },
+      translate: { translate: (key: string) => key, locale: () => 'es' }, manifest: null, state: null,
+    });
+    expect(page.toSummaryView(result)).toMatchObject({
+      jobName: getJob('knight')?.name, jobExpGained: earned,
+      newJobLevel: after.jobLevel, jobLevelsGained: gained, talentPointsGained: gained, jobExpRatio: ratio,
+    });
   });
 });

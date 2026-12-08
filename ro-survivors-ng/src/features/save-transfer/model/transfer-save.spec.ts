@@ -7,7 +7,7 @@ import {
 } from '@entities/save-game';
 import type { ProgressKey } from '@entities/save-game';
 import type { StoragePort } from '@shared/lib/storage';
-import { readTransferSave, transferBackup } from './transfer-save';
+import { createTransferSave, readTransferSave, transferBackup } from './transfer-save';
 
 const now = new Date('2026-12-01T06:02:03Z');
 const legacyCharacter = {
@@ -36,6 +36,46 @@ function memory(entries: Map<string, string>): StoragePort {
 }
 
 describe('v1 存檔傳輸', () => {
+  it('舊二轉存檔往返時保留一轉經驗、二轉配點與未完成關卡', () => {
+    const hero = {
+      ...legacyCharacter, job: 'swordsman', promotion: 'knight',
+      level: 65, exp: 430, jobLevel: 38, jobExp: 183, levelRules: 5,
+      talents: { 'swordsman.0.tempered': 2, 'knight.0.s1': 1, 'knight.0.p0': 1 },
+      spec: 0, equipped: { weapon: 'sword' }, stagesCleared: ['prt_castle'],
+      record: { runs: 12, wins: 3, totalKills: 450 }, pet: 'poring',
+    };
+    const runKey = 'ro-survivors.run.v1.base';
+    const snapshot = {
+      v: 1, stage: 'geffen', time: 41, player: { x: 11, y: 18 }, charExp: { base: 15, job: 9 },
+      slots: [], weapons: [], passives: [], passiveRank: [], runItems: [],
+      runLoot: [], runCards: [], bosses: [], pickups: [],
+    };
+    const source = memory(new Map([
+      [SAVE_CHARACTERS_KEY, JSON.stringify([hero])],
+      [runKey, JSON.stringify(snapshot)],
+    ]));
+    const expected = {
+      ...hero, job: 'knight', jobLevel: 2, jobExp: 0,
+      standalonePromotion: { version: 1, baseJob: 'swordsman', baseJobLevel: 38, baseJobExp: 183 },
+    };
+    const exported = createTransferSave(source, now);
+    expect(exported.data[SAVE_CHARACTERS_KEY]).toEqual([expected]);
+    const fromOld = readTransferSave(serializeSaveV1(createSaveV1(new Map([
+      [SAVE_CHARACTERS_KEY, JSON.stringify([hero])],
+      [runKey, JSON.stringify(snapshot)],
+    ]), now)));
+    expect(fromOld).toEqual(exported);
+
+    const target = memory(new Map());
+    transferBackup(target, readTransferSave(serializeSaveV1(exported)), now, () => undefined);
+    expect(createTransferSave(target, now)).toEqual(exported);
+    expect(target.read(runKey)).toBe(JSON.stringify(snapshot));
+
+    const played = { ...expected, jobLevel: 8, jobExp: 12 };
+    target.write(SAVE_CHARACTERS_KEY, JSON.stringify([played]));
+    expect(readTransferSave(serializeSaveV1(createTransferSave(target, now))).data[SAVE_CHARACTERS_KEY]).toEqual([played]);
+  });
+
   it('接受 BOM 和舊 novice 存檔，輸出原作的空存檔與備份檔名', () => {
     expect(readTransferSave('\uFEFF' + serializeSaveV1(old))).toEqual(old);
     expect(readTransferSave(serializeSaveV1(empty)).data).toEqual({ [SAVE_CHARACTERS_KEY]: [] });

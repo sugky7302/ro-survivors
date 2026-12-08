@@ -3,7 +3,7 @@ import {
   ACCOUNT_STASH_STORAGE_KEY, isGearInstance, readAccountStash, type GearInstance,
 } from '@entities/account-stash';
 import {
-  CHARACTER_STORAGE_KEY, CharacterRepository, normalizeCharacter, settleCharacterRun, type CharacterRunResult,
+  CHARACTER_STORAGE_KEY, CharacterRepository, migrateStandalonePromotion, normalizeCharacter, settleCharacterRun, type CharacterRunResult,
 } from '@entities/character';
 import {
   ACHIEVEMENT_STORAGE_KEY, normalizeAchievements, settleAchievementRun, unlockAchievementDye, type AchievementProgress,
@@ -81,6 +81,7 @@ export class RunProgress {
     }, false);
   }
 
+  /** 以單次交易結算經驗與獎勵。首次完成城堡轉職時，二轉從 Job Lv 1 開始。 */
   settle(characterId: string, rewards: RunRewards, consumeSnapshot = true): void {
     if (rewards.settleId && this.settledIds.has(rewards.settleId)) return;
     const roster = this.characters.read();
@@ -89,11 +90,17 @@ export class RunProgress {
 
     const stage = rewards.stage;
     const stageFinalBoss = stage ? (getStageById(stage, true) ?? getSpecialStageById(stage))?.mvp?.id : undefined;
-    const character = settleCharacterRun(normalizeCharacter(savedCharacter), {
-      ...rewards, stageFinalBoss, countMvps: stage !== 'sunken_story' && stage !== 'mvp_arena',
-    });
+    const previousCharacter = normalizeCharacter(savedCharacter);
     const story = rewards.completedStory;
-    const payout = story ? storyPayout(normalizeCharacter(savedCharacter), story, rewards.storyChoice ?? {}) : undefined;
+    const payout = story ? storyPayout(previousCharacter, story, rewards.storyChoice ?? {}) : undefined;
+    const promoted = payout?.promotion
+      ? migrateStandalonePromotion({ ...previousCharacter, promotion: payout.promotion })
+      : previousCharacter;
+    const character = settleCharacterRun(promoted, {
+      ...rewards, stageFinalBoss, countMvps: stage !== 'sunken_story' && stage !== 'mvp_arena',
+      // 原作 Pc 在城堡首次轉職的結算把本場職業經驗設為 0。
+      jobExp: promoted.job === previousCharacter.job ? rewards.jobExp : 0,
+    });
     const nextTower = rewards.endless
       ? recordTowerRunProgress(
           readTowerProgress(character['endless']) ?? createTowerProgress(),
@@ -106,7 +113,6 @@ export class RunProgress {
       ...(story ? {
         stagesCleared: [...new Set([...(character.stagesCleared ?? []), story])],
         ...(payout?.weapon && { storyWeapon: true, storyWeaponIds: [payout.weapon] }),
-        ...(payout?.promotion && { promotion: payout.promotion }),
       } : {}),
       ...(nextTower ? { endless: nextTower } : {}),
     };

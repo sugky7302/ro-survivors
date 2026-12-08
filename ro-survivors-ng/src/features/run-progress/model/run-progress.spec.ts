@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { ACCOUNT_STASH_STORAGE_KEY, readAccountStash } from '@entities/account-stash';
 import { ACHIEVEMENT_STORAGE_KEY } from '@entities/achievement';
-import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, CharacterRepository, normalizeCharacter, type CharacterV1 } from '@entities/character';
+import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, CharacterRepository, jobExperienceToNext, normalizeCharacter, type CharacterV1 } from '@entities/character';
 import { type RunSnapshotV1 } from '@entities/run-session';
 import { PET_STORAGE_KEY } from '@entities/pet';
 import { readProgressValue } from '@entities/save-game';
@@ -34,6 +34,19 @@ const originalSnapshot: RunSnapshotV1 = {
 afterEach(() => sessionStorage.clear());
 
 describe('RunProgress', () => {
+  it('讓已二轉的舊角色用本局經驗提升二轉職業等級', () => {
+    const { run, chars, storage } = setup([{ ...character, promotion: 'knight', jobLevel: 20, jobExp: 7 }]);
+    run.settle(character.id, {
+      gear: [], cards: [], eggs: [], win: true,
+      time: 60, level: 4, kills: 5, baseExp: 0, jobExp: 11,
+    });
+    expect(chars.read()[0]).toMatchObject({
+      job: 'knight', promotion: 'knight', jobLevel: 2, jobExp: 1,
+      standalonePromotion: { version: 1, baseJob: 'swordsman', baseJobLevel: 20, baseJobExp: 7 },
+    });
+    expect(readProgressValue(storage, ACHIEVEMENT_STORAGE_KEY)).toMatchObject({ maxJobLevel: 20 });
+  });
+
   it('以原作 v1 快照結算裝備、卡片、經驗與擊殺紀錄，重試不會重複領取', () => {
     const { storage, run, chars } = setup();
     storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 650, cards: { 4001: 1 } }));
@@ -62,7 +75,9 @@ describe('RunProgress', () => {
 
     const [updated] = chars.read();
     expect(updated).toMatchObject({
-      promotion: 'knight', exp: 0, jobExp: 0, stagesCleared: ['prt_castle'], mvpsDefeated: ['high_orc'],
+      job: 'knight', promotion: 'knight', exp: 0, jobLevel: 1, jobExp: 0,
+      standalonePromotion: { version: 1, baseJob: 'swordsman', baseJobLevel: 10, baseJobExp: 0 },
+      stagesCleared: ['prt_castle'], mvpsDefeated: ['high_orc'],
       record: { runs: 0, wins: 0 },
     });
     expect(readAccountStash(storage, chars.read()).inventory).toMatchObject([{ itemId: 22847 }]);
@@ -73,17 +88,21 @@ describe('RunProgress', () => {
     const firstJobTalent = getJobTalents('swordsman').find((node) => node.row === 0 && !node.req)!;
     const secondJobTalent = getJobTalents('knight').find((node) => node.branch === 0 && node.row === 0 && !node.req)!;
     const { run, chars } = setup([{
-      ...character, jobLevel: 50, talents: { [firstJobTalent.id]: 2 },
+      ...character, jobLevel: 35, jobExp: 7, talents: { [firstJobTalent.id]: 2 },
     }]);
 
     run.settle(character.id, {
       stage: 'prt_castle', completedStory: 'prt_castle', storyChoice: { promotion: 'knight' },
-      win: true, level: 20, time: 90, kills: 15, baseExp: 0, jobExp: 0,
+      win: true, level: 20, time: 90, kills: 15, baseExp: 33, jobExp: 300,
       mvps: ['high_orc'], gear: [], cards: [], eggs: [],
     });
 
     const saved = normalizeCharacter(chars.read()[0]);
-    expect(saved).toMatchObject({ job: 'swordsman', promotion: 'knight', talents: { [firstJobTalent.id]: 2 } });
+    expect(saved).toMatchObject({
+      job: 'knight', promotion: 'knight', level: 12, exp: 33, jobLevel: 1, jobExp: 0,
+      standalonePromotion: { version: 1, baseJob: 'swordsman', baseJobLevel: 35, baseJobExp: 7 },
+      talents: { [firstJobTalent.id]: 2 },
+    });
     const remainingFirstJobPoints = getRemainingTalentPoints('knight', saved.jobLevel, saved.talents, 'swordsman');
     expect(remainingFirstJobPoints).toBe(48);
     expect(allocateTalent(secondJobTalent.id, 'knight', saved.jobLevel, saved.talents)).toEqual({
@@ -91,6 +110,19 @@ describe('RunProgress', () => {
       spec: secondJobTalent.branch,
       talents: { [firstJobTalent.id]: 2, [secondJobTalent.id]: 1 },
     });
+  });
+
+  it('以二轉上限結算並清空溢出經驗，保留一轉歷史', () => {
+    const original = { version: 1, baseJob: 'swordsman', baseJobLevel: 37, baseJobExp: 8 } as const;
+    const { run, chars } = setup([{
+      ...character, job: 'knight', promotion: 'knight', jobLevel: 49,
+      jobExp: jobExperienceToNext(49) - 1, standalonePromotion: original,
+    }]);
+    run.settle(character.id, {
+      gear: [], cards: [], eggs: [], win: true,
+      time: 60, level: 4, kills: 5, baseExp: 0, jobExp: 20,
+    });
+    expect(chars.read()[0]).toMatchObject({ jobLevel: 50, jobExp: 0, standalonePromotion: original });
   });
 
   it('E1 跳過沉船只發放一次所選武器與故事解鎖，不增加經驗或場次', () => {

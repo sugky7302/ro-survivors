@@ -120,21 +120,59 @@ export function createCharacter(draft: CharacterDraft, context: CharacterCreatio
   };
 }
 
-export function normalizeCharacter(saved: CharacterV1): Character {
-  const job = saved.job === 'novice' ? 'swordsman' : saved.job;
+/** 依目前經驗表換算存檔的基本等級與當前職業等級。 */
+function normalizedGrowth(saved: CharacterV1, job: CharacterJobId) {
   const jobCap = JOB_LEVEL_CAP[characterJob(job)?.rank ?? 1];
   const experience = (value: number | undefined) => typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
-  const progress = migrateCharacterGrowth({
+  return migrateCharacterGrowth({
     level: Math.min(saved.level ?? 1, BASE_LEVEL_CAP), exp: experience(saved.exp),
     jobLevel: Math.min(saved.jobLevel ?? 1, jobCap), jobExp: experience(saved.jobExp),
   }, saved.levelRules ?? 1, jobCap);
+}
+
+/** 將舊式二轉角色轉成原作單機格式。已遷移的角色直接保留二轉進度。 */
+export function migrateStandalonePromotion(saved: Character): Character;
+/** 轉換角色存檔時保留其他欄位與已配置的天賦。 */
+export function migrateStandalonePromotion(saved: CharacterV1): CharacterV1;
+/** 保存一轉進度，並為已有二轉配點的舊角色保留所需的最低職業等級。 */
+export function migrateStandalonePromotion(saved: CharacterV1): CharacterV1 {
+  const baseJob = saved.job === 'novice' ? 'swordsman' : saved.job;
+  const promotion = saved.promotion ? characterJob(saved.promotion) : undefined;
+  if (saved.id === 'dev' || saved['dev'] || promotion?.rank !== 2 || promotion.base !== baseJob) return saved;
+
+  const progress = normalizedGrowth(saved, baseJob);
+  // 原作天賦識別碼以職業及句點起首。原作讀檔會裁減超出職業等級的配點。
+  const prefix = `${promotion.id}.`;
+  const spent = Object.entries(saved.talents ?? {}).reduce((total, [id, points]) =>
+    id.startsWith(prefix) && isCount(points) ? total + points : total, 0);
+
+  return {
+    ...saved,
+    level: progress.level, exp: progress.exp,
+    levelRules: Math.max(CURRENT_LEVEL_RULES, saved.levelRules ?? 0),
+    standalonePromotion: saved.standalonePromotion ?? {
+      version: 1, baseJob, baseJobLevel: progress.jobLevel, baseJobExp: progress.jobExp,
+    },
+    job: promotion.id,
+    jobLevel: Math.max(1, Math.min(spent, JOB_LEVEL_CAP[2])),
+    jobExp: 0,
+  };
+}
+
+/** 為遊戲流程補齊角色欄位，並正規化原作與舊單機存檔。 */
+export function normalizeCharacter(input: CharacterV1): Character {
+  const saved = migrateStandalonePromotion(input);
+  const job = saved.job === 'novice' ? 'swordsman' : saved.job;
+  const progress = normalizedGrowth(saved, job);
   const stats = Object.fromEntries(PRIMARY_STATS.map((stat) => {
     const value = Number(saved.stats?.[stat]);
     return [stat, Number.isFinite(value) ? Math.max(STAT_MINIMUM, Math.min(STAT_MAXIMUM, Math.floor(value))) : STAT_MINIMUM];
   })) as Record<keyof CharacterStats, number>;
   const oldDyes: Readonly<Record<number, number>> = { 4: 1, 5: 2, 6: 3, 7: 1, 8: 2 };
   const cloth = saved.look.cloth >= 4 && saved.look.cloth < 17 ? oldDyes[saved.look.cloth] ?? 0 : saved.look.cloth;
-  const promotion = saved.promotion && characterJob(saved.promotion)?.base === job ? saved.promotion : undefined;
+  const promotedJob = saved.promotion ? characterJob(saved.promotion) : undefined;
+  const promotion = promotedJob?.rank === 2 && (promotedJob.id === job || promotedJob.base === job)
+    ? promotedJob.id : undefined;
 
   return {
     ...saved, ...progress, job, promotion, look: { ...saved.look, cloth },
@@ -164,11 +202,14 @@ export function removeCharacter<T extends CharacterV1>(characters: readonly T[],
   return characters.filter((character) => character.id !== id);
 }
 
+/** 依一轉職系及二轉職業排序，並更新角色欄位。 */
 export function sortCharacters<T extends CharacterV1>(characters: readonly T[]): readonly T[] {
   const order = ({ job, promotion }: T) => {
-    const index = firstJobOrder.indexOf(job);
+    const reference = characterJob(job);
+    const index = firstJobOrder.indexOf(reference?.base ?? job);
+    const secondJob = promotion ?? (reference?.rank === 2 ? reference.id : undefined);
     return (index < 0 ? firstJobOrder.length : index) * 100 +
-      (promotion ? promotionOrder.indexOf(promotion) + 1 : 0);
+      (secondJob ? promotionOrder.indexOf(secondJob) + 1 : 0);
   };
   return [...characters].sort((left, right) => order(left) - order(right) ||
     (right.level ?? 1) - (left.level ?? 1) || (left.createdAt ?? 0) - (right.createdAt ?? 0))
@@ -189,13 +230,16 @@ export interface CharacterRunResult {
   readonly mvps?: readonly string[];
 }
 
-export function settleCharacterRun(character: Character, result: CharacterRunResult): Character {
+/** 將一局的經驗與紀錄結算到當前職業。保留開發角色的舊式二轉規則。 */
+export function settleCharacterRun(input: Character, result: CharacterRunResult): Character {
+  const character = migrateStandalonePromotion(input);
   const { record } = character;
+  const rank = characterJob(character.job)?.rank ?? 1;
   const level = grantExperience(character, Math.round(result.baseExp), BASE_LEVEL_CAP, baseExperienceToNext);
   const job = grantExperience(
     { level: character.jobLevel, exp: character.jobExp },
-    character.promotion ? 0 : Math.round(result.jobExp),
-    JOB_LEVEL_CAP[characterJob(character.job)?.rank ?? 1],
+    character.promotion && rank === 1 ? 0 : Math.round(result.jobExp),
+    JOB_LEVEL_CAP[rank],
     jobExperienceToNext,
   );
   const mvps = result.mvps ?? [];

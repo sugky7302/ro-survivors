@@ -1809,6 +1809,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return this.towerSaveUsedFlag;
   }
 
+  /** 使用結算後的角色進度顯示職業名稱、等級與經驗條。 */
   private toSummaryView(s: BattleSummary | null): PauseSummaryView | null {
     if (!s) return null;
     const translateFn = (key: string): string => this.translate.translate(key);
@@ -1819,19 +1820,24 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     // 升級結果：以結算前後的角色差值計算（與 settleCharacterRun 同一份結算，避免兩份邏輯）。
     const before = this.character;
     const after = before ? this.characters.read().find((c) => c.id === before.id) : undefined;
+    const current = after ?? before;
     const oldLevel = before?.level ?? 1;
-    const oldJobLevel = before?.jobLevel ?? 1;
+    const jobChanged = before !== undefined && current?.job !== before.job;
+    const oldJobLevel = jobChanged ? 1 : (before?.jobLevel ?? 1);
     const newLevel = after?.level ?? oldLevel;
     const newJobLevel = after?.jobLevel ?? oldJobLevel;
-    const promoted = !!before?.promotion;
-    const jobName = before
-      ? this.translate.translate(getJob((before.promotion ?? before.job) as JobId)?.name ?? before.job)
+    const jobId = current?.promotion ?? current?.job;
+    const job = jobId && jobId !== 'novice' ? getJob(jobId) : undefined;
+    const jobName = jobId
+      ? this.translate.translate((current?.look.gender === 'f' ? job?.nameF : undefined) ?? job?.name ?? jobId)
       : '';
-    const rank = before ? (characterJob(before.job)?.rank ?? 1) : 1;
+    const rank = current ? (characterJob(current.job)?.rank ?? 1) : 1;
+    const locksJobExperience = Boolean(current?.promotion) && rank === 1;
+    const jobExpGained = jobChanged || locksJobExperience ? 0 : s.jobExpGained;
     const baseCap = BASE_LEVEL_CAP;
-    const jobCap = JOB_LEVEL_CAP[rank as 1 | 2 | 3];
+    const jobCap = JOB_LEVEL_CAP[rank];
     const isBaseMax = newLevel >= baseCap;
-    const isJobMax = newJobLevel >= jobCap;
+    const isJobMax = !locksJobExperience && newJobLevel >= jobCap;
 
     return {
       victory: s.victory,
@@ -1847,13 +1853,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       statPointsGained: statBudget(newLevel) - statBudget(oldLevel),
       baseExpRatio: isBaseMax ? 1 : ((after?.exp ?? 0) / baseExperienceToNext(newLevel)),
       isBaseMaxLevel: isBaseMax,
-      jobExpGained: promoted ? 0 : s.jobExpGained,
+      jobExpGained,
       jobLevelsGained: newJobLevel - oldJobLevel,
       newJobLevel,
       talentPointsGained: newJobLevel - oldJobLevel,
-      jobExpRatio: promoted ? 0 : (isJobMax ? 1 : ((after?.jobExp ?? 0) / jobExperienceToNext(newJobLevel))),
+      jobExpRatio: locksJobExperience ? 0 : (isJobMax ? 1 : ((after?.jobExp ?? 0) / jobExperienceToNext(newJobLevel))),
       isJobMaxLevel: isJobMax,
-      isPromoted: promoted,
       lootItems,
       lootCards,
       ...(runItems.length > 0 ? { runItems } : {}),

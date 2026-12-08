@@ -35,6 +35,7 @@ export interface SummaryDpsView {
 }
 
 /** 暫停選單與結算畫面（對齊原作 `#pause` 與 `#gameover`）。 */
+/** 戰鬥結算介面使用的經驗、戰利品與統計資料。 */
 export interface PauseSummaryView {
   readonly victory: boolean;
   readonly elapsedMs: number;
@@ -60,7 +61,6 @@ export interface PauseSummaryView {
   readonly jobExpRatio: number;
   readonly isJobMaxLevel: boolean;
   /** 已轉職（原作轉職後 job 條為空）。 */
-  readonly isPromoted: boolean;
   /** go-items：裝備、寶石、節慶球。 */
   readonly lootItems: readonly SummaryLootItemView[];
   /** go-cards：卡片。 */
@@ -143,11 +143,7 @@ export interface PauseSummaryView {
                   @if (s.jobLevelsGained > 0) {
                     <span class="levelup-msg">{{ '¡Subes a Job Lv {lv}!' | translate: { lv: s.newJobLevel } }} {{ (s.talentPointsGained > 1 ? '+{n} puntos de talento' : '+{n} punto de talento') | translate: { n: s.talentPointsGained } }}</span>
                   }
-                  @if (s.isPromoted) {
-                    <div class="bar exp job"></div>
-                  } @else {
-                    <div class="bar exp job" [class.full]="s.isJobMaxLevel"><div [style.width.%]="expPct(s.jobExpRatio)"></div></div>
-                  }
+                  <div class="bar exp job" [class.full]="s.isJobMaxLevel"><div [style.width.%]="expPct(s.jobExpRatio)"></div></div>
                 </div>
               </section>
             }

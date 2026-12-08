@@ -3,7 +3,7 @@ export type {
 } from './model/character.types';
 export {
   CHARACTER_JOB_REFERENCES, CHARACTER_STORAGE_KEY, DEFAULT_CHARACTER_LOOK, MAX_CHARACTERS, characterJob, createCharacter,
-  isCharacterRosterV1, isCharacterV1, moveCharacter, normalizeCharacter, removeCharacter, renameCharacter,
+  isCharacterRosterV1, isCharacterV1, migrateStandalonePromotion, moveCharacter, normalizeCharacter, removeCharacter, renameCharacter,
   settleCharacterRun, sortCharacters,
 } from './model/character';
 export type { CharacterCreation, CharacterJobReference, CharacterRunResult } from './model/character';

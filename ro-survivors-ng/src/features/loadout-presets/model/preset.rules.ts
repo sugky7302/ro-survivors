@@ -155,7 +155,7 @@ export function applyLoadoutPreset(
   // 2. 天賦與二轉專精驗證
   const job = character.promotion ?? character.job;
   const isSecondRank = (TALENT_JOB_META[job]?.rank ?? 1) >= 2;
-  const legacyBaseJob = character.promotion && preset.j === character.job && preset.sp === undefined;
+  const legacyBaseJob = isSecondRank && preset.j === getJobLineage(job)[0] && preset.sp === undefined;
   if (preset.j !== job && !legacyBaseJob) {
     warnings.push({ key: 'Los talentos son de otro job: se quedan los de ahora.' });
   } else if (
