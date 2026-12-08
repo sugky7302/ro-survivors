@@ -9,6 +9,7 @@ import {
 import { TranslatePipe } from '@shared/lib/i18n';
 import type { BattleHudView } from '../model/battle-hud.view';
 import type { CooldownSample } from '../model/cooldown-progress';
+import { hpBarTone } from '../model/hp-bar-color';
 import { BattleHudBottomBarComponent } from './battle-hud-bottom-bar.component';
 import { BattleHudMinimapComponent } from './battle-hud-minimap.component';
 
@@ -39,7 +40,12 @@ const MAX_BOSS_ROWS = 6;
         <div class="hud-bars">
           <div id="hud-name" class="hud-name"><span data-testid="hud-name">{{ view().playerName }}</span> <small>{{ view().jobLabel | translate }}</small></div>
           <div class="bar hp" data-testid="hud-hp" [class.low]="hpPct() < 25">
-            <div [style.width.%]="hpPct()" [style.--hp-l]="hpLightness() + '%'"></div>
+            <div
+              [style.width.%]="hpPct()"
+              [style.--hp-h]="hpTone().h"
+              [style.--hp-s]="hpTone().s + '%'"
+              [style.--hp-l]="hpTone().l + '%'"
+            ></div>
             <span class="hp-text" data-testid="hud-hp-text">{{ hpText() }}</span>
           </div>
           <div class="hud-exp">
@@ -200,10 +206,11 @@ export class BattleHudComponent {
     return v.maxHp > 0 ? Math.max(0, Math.min(100, (v.hp / v.maxHp) * 100)) : 0;
   }
 
-  /** 原作 `--hp-l = round(22 + 0.4*k)`，k = hp%。 */
-  protected hpLightness(): number {
-    return Math.round(22 + 0.4 * this.hpPct());
-  }
+  /**
+   * 原作 `--hp-l = round(22 + 0.4*k)`（k = hp%），色相／飽和度依血量內插：
+   * 50% 以上為原作藍（212），50→25% 轉橘、25→0% 轉紅（使用者 2026-12-08）。
+   */
+  protected readonly hpTone = computed(() => hpBarTone(this.hpPct() / 100));
 
   /** 原作 `hp-text = \`\${ceil(hp)} / \${max}\``。 */
   protected hpText(): string {

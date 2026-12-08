@@ -132,14 +132,34 @@
   inset: 0;
 }
 
+/* 使用者 2026-12-08：血條與經驗條採用扁平樣式（不用立體突出效果）：
+   圓角矩形、半透明深藍實心槽底、1px 細邊，填色是單色（血條）或極淡的水平漸層。
+   血條顏色仍照原作（hue 212／亮度 22+0.4k）並依血量轉橘、轉紅，
+   換色靠 `background-color` 的 transition，因此不會在門檻跳色。 */
+.bar.hp,
+.bar.exp {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  /* 槽底：半透明深藍實心 + 1px 細邊（扁平，無內陰影）。 */
+  background: rgb(20 30 52 / 82%);
+  border: 1px solid rgb(12 20 38 / 55%);
+  border-radius: 999px;
+}
+
 .bar.hp {
   height: 16px;
   margin-top: 6px;
   border-radius: 8px;
 }
 
+/* 血條填色：單色（h/s/l 由 `hpBarTone()` 依血量算出）+ 極淡的水平漸層。
+   只有 `background-color` 參與 transition，漸層本身不會跟著跳色。 */
 .bar.hp > div {
-  background: linear-gradient(90deg, hsl(216 75% calc(var(--hp-l) - 10%)), hsl(212 85% var(--hp-l)) 70%, hsl(206 95% calc(var(--hp-l) + 14%)));
+  background-color: hsl(var(--hp-h) var(--hp-s) var(--hp-l));
+  background-image: linear-gradient(90deg, rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
+  border-radius: inherit;
+  transition: background-color 320ms ease-out;
 }
 
 .bar.hp.low > div {
@@ -177,7 +197,9 @@
 }
 
 .bar.exp > div {
+  /* 原作經驗條顏色（#2465d6 → #3ea2f2 → #8ee0ff），扁平填色、不變色。 */
   background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, #8ee0ff);
+  border-radius: inherit;
 }
 
 .hud-exp span:last-child {

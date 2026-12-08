@@ -189,6 +189,25 @@ async function stitchSideBySide(cdp, leftBuf, rightBuf, { screen, profile }) {
   return Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64');
 }
 
+/** 26 的 HP 比例示範：把快照血量調成指定比例（原作與新版共用同一份快照格式）。
+ *  快照本身不含 stats，最大生命必須由實戰 HUD 讀到（`maxHp`）；缺值時退回「快照血量即滿血」。 */
+function makeHudSnapshotPatch(snap, options) {
+  const ratio = Math.max(0, Math.min(1, Number(options?.ratio ?? 1)));
+  const max = Number(options?.maxHp) > 0 ? Number(options.maxHp) : snap.hp;
+  const maxHp = Number.isFinite(max) && max > 0 ? max : 1;
+  snap.hp = Math.max(1, Math.min(maxHp, Math.round(maxHp * ratio)));
+  return snap;
+}
+
+/** 讀取戰鬥 HUD 上的「目前 / 最大」生命文字，作為 26 血量比例的換算基準。 */
+async function readHudHp(cdp, textSelector) {
+  return cdp.evaluate((sel) => {
+    const text = document.querySelector(sel)?.textContent ?? '';
+    const m = /(\d+)\s*\/\s*(\d+)/.exec(text);
+    return m ? { hp: Number(m[1]), maxHp: Number(m[2]) } : null;
+  }, textSelector);
+}
+
 /** 28 升級選卡：設定 pendingLevelUps=1，原作 restore() 與新版 fromSnapshot() 皆於第 0 幀直接開選卡。 */
 function makeLevelUpSnapshotPatch(snap) {
   snap.level = Math.max(snap.level ?? 1, 2);
@@ -419,10 +438,13 @@ async function captureOriginalBattle(origUrl, profile, savePath, screens) {
   };
 
   let baseSnapJson = null;
+  // 26 的血量比例需要「最大生命」，快照沒有 stats，所以由 ensureBaseSnap 的實戰 HUD 讀回來。
+  let baseMaxHp = null;
   const ensureBaseSnap = async () => {
     if (baseSnapJson) return baseSnapJson;
     await origStartFreshBattle(cdp, origUrl);
     await cdp.wait(300);
+    baseMaxHp = (await readHudHp(cdp, '#hp-text'))?.maxHp ?? null;
     await origOpenPause(cdp);
     await cdp.click('#btn-quit');
     await cdp.wait('#lobby-ui:not(.hidden)', { timeoutMs: 20_000 });
@@ -457,8 +479,17 @@ async function captureOriginalBattle(origUrl, profile, savePath, screens) {
     // 26. 戰鬥 HUD
     if (screens.has('26-battle-hud')) {
       await tryStep('26-battle-hud', async () => {
-        await origStartFreshBattle(cdp, origUrl);
-        await cdp.wait(800);
+        if (process.env.QA_HP_RATIO) {
+          const base = await ensureBaseSnap();
+          const options = { ratio: Number(process.env.QA_HP_RATIO), maxHp: baseMaxHp };
+          await origResumeWithPatch(cdp, origUrl, base, makeHudSnapshotPatch, options);
+          await cdp.wait('#hud:not(.hidden)', { timeoutMs: 25_000 });
+          await cdp.wait(900);
+          console.log(`  [ORIG ${profile.id}] hp 比例 ${options.ratio}（maxHp=${baseMaxHp}）: ${JSON.stringify(await readHudHp(cdp, '#hp-text'))}`);
+        } else {
+          await origStartFreshBattle(cdp, origUrl);
+          await cdp.wait(800);
+        }
         await snap('26-battle-hud');
         // 不需要 QA hook：用玩家血條的實際寬度推算 pixelScale（原作 50 世界單位寬，main @584176）。
         let barInfo = null;
@@ -492,6 +523,7 @@ async function captureOriginalBattle(origUrl, profile, savePath, screens) {
           await origStartFreshBattle(cdp, origUrl);
           await cdp.wait(400);
         }
+        baseMaxHp = (await readHudHp(cdp, '#hp-text'))?.maxHp ?? baseMaxHp;
         await origOpenPause(cdp);
         await cdp.wait(250);
         await snap('27-battle-pause');
@@ -664,10 +696,13 @@ async function captureAngularBattle(ngUrl, profile, savePath, screens) {
   };
 
   let baseSnapJson = null;
+  // 26 的血量比例需要「最大生命」，快照沒有 stats，所以由 ensureBaseSnap 的實戰 HUD 讀回來。
+  let baseMaxHp = null;
   const ensureBaseSnap = async () => {
     if (baseSnapJson) return baseSnapJson;
     await ngOpenFreshBattle(cdp, ngUrl);
     await cdp.wait(300);
+    baseMaxHp = (await readHudHp(cdp, '[data-testid="hud-hp-text"]'))?.maxHp ?? null;
     await cdp.pressKey('Escape');
     await cdp.wait(NG_PAUSE_QUIT_SEL, { timeoutMs: 10_000 });
     await cdp.click(NG_PAUSE_QUIT_SEL);
@@ -706,8 +741,17 @@ async function captureAngularBattle(ngUrl, profile, savePath, screens) {
     // 26. 戰鬥 HUD
     if (screens.has('26-battle-hud')) {
       await tryStep('26-battle-hud', async () => {
-        await ngOpenFreshBattle(cdp, ngUrl);
-        await cdp.wait(600);
+        if (process.env.QA_HP_RATIO) {
+          const base = await ensureBaseSnap();
+          const options = { ratio: Number(process.env.QA_HP_RATIO), maxHp: baseMaxHp };
+          await ngResumeWithPatch(cdp, ngUrl, base, makeHudSnapshotPatch, options);
+          await ngWaitBattleReady(cdp);
+          await cdp.wait(700);
+          console.log(`  [NG   ${profile.id}] hp 比例 ${options.ratio}（maxHp=${baseMaxHp}）: ${JSON.stringify(await readHudHp(cdp, '[data-testid="hud-hp-text"]'))}`);
+        } else {
+          await ngOpenFreshBattle(cdp, ngUrl);
+          await cdp.wait(600);
+        }
         await snap('26-battle-hud');
         const px = await measureBattlePlayerPixelsSafe(
           cdp,
@@ -732,6 +776,7 @@ async function captureAngularBattle(ngUrl, profile, savePath, screens) {
           await ngOpenFreshBattle(cdp, ngUrl);
           await cdp.wait(400);
         }
+        baseMaxHp = (await readHudHp(cdp, '[data-testid="hud-hp-text"]'))?.maxHp ?? baseMaxHp;
         await cdp.pressKey('Escape');
         await cdp.wait(NG_PAUSE_QUIT_SEL, { timeoutMs: 10_000 });
         await cdp.wait(250);
