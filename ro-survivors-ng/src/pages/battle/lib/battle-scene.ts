@@ -674,6 +674,7 @@ export class BattleScene {
     else this.castVisuals.render(player.skills ?? [], player.x, player.y, skillVisualDt, this.fxOpacity);
     this.mapTorches?.render(this.terrain?.firePoints ?? [], player, this.world.cameraRef, skillVisualDt, this.fxOpacity);
     this.mageVisuals.syncWalls(visibleState.zones, skillVisualDt, this.fxOpacity);
+    this.mageVisuals.syncSightOrbs(visibleState.zones, this.fxOpacity);
     this.renderZones(visibleState);
     this.renderVending(visibleState);
     this.renderPickups(visibleState, deaths, now, reducedMotion);
@@ -1296,10 +1297,11 @@ export class BattleScene {
     }
   }
 
+  /** 當技能沒有專用精靈或特效時，繪製區域的地面圓圈。 */
   private renderZones(state: BattleState): void {
     const seen = new Set<number>();
     for (const zone of state.zones) {
-      if (this.mageVisuals.hasWall(zone.id)) continue;
+      if (this.mageVisuals.hasWall(zone.id) || this.mageVisuals.hasSightOrb(zone.id)) continue;
       seen.add(zone.id);
       let mesh = this.zoneMeshes.get(zone.id);
       if (!mesh) {

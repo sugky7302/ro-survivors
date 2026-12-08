@@ -167,7 +167,9 @@ import {
   type TalentHookRuntimeState,
 } from './talent-hooks';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
-import { BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, SOUL_STRIKE_FLIGHT_MS } from './battle-skill-audio';
+import {
+  BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, ELEMENT_BOLT_FLIGHT_MS, SIGHT_PULSE_SFX, SOUL_STRIKE_FLIGHT_MS,
+} from './battle-skill-audio';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from './data/skill-specs.data';
 import {
   type RuntimePickup,
@@ -3517,16 +3519,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (result.amount <= 0) return;
     const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
     const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
-      typeof soundOverride === 'string' ? soundOverride : undefined, params.element);
+      typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
     if (params.skillId === 'soul_strike') {
       const { x, y } = monster;
       // 傷害仍在本步結算。命中音與光紋在畫面中的聖靈飛抵時一起發出。
       this.scheduled.push({ delayMs: SOUL_STRIKE_FLIGHT_MS, fn: () => {
         this.events.push({ type: 'fx', x, y, radius: 30, fx: 'fx_soul_strike_hit' });
-        if (hitSound) this.events.push({ type: 'sfx', ...hitSound, volume: 0.3 });
+        if (hitSound) this.events.push({ type: 'sfx', ...hitSound });
       } });
     } else if (hitSound) {
-      this.events.push({ type: 'sfx', ...hitSound, volume: 0.3 });
+      const event = { type: 'sfx', ...hitSound } as const;
+      if (params.skillId === 'coldbolt' && !params.part) {
+        // 保留既有命中計算，音效從出手起算到冰箭動畫落地。
+        this.scheduled.push({ delayMs: ELEMENT_BOLT_FLIGHT_MS, fn: () => { this.events.push(event); } });
+      } else {
+        this.events.push(event);
+      }
     }
     if (guardReduction > 0) this.bossAttacks.markGuardHit(monster, this.elapsedMs);
 
@@ -4017,7 +4025,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** 推進區域位置與命中計時，同一步中的火狩脈衝共用一個起音。 */
   private updateZones(dtSec: number, dtMs: number): void {
+    let sightPulsePlayed = false;
     for (let i = this.zones.length - 1; i >= 0; i--) {
       const z = this.zones[i]!;
       z.ttlMs -= dtMs;
@@ -4044,6 +4054,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
       if (z.sightPulse && z.nextSightPulseMs !== undefined && this.elapsedMs >= z.nextSightPulseMs) {
         z.nextSightPulseMs += 2000;
+        if (!sightPulsePlayed) {
+          this.events.push({ type: 'sfx', ...SIGHT_PULSE_SFX });
+          sightPulsePlayed = true;
+        }
         const host = this.buildSkillHost(this.getBuffSnapshot());
         host.emitFx(z.x, z.y, z.sightPulse.radius, 'fx_sightrasher', 450);
         hitDeityArea(host, { x: z.x, y: z.y, radius: z.sightPulse.radius, rawDamage: z.sightPulse.damage,

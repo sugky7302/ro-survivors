@@ -459,7 +459,7 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
     "burst": 1,
     "burstGap": 0.45,
     "target": "random",
-    "sound": "ef_icearrow1",
+    "sound": "ef_icearrow",
     "hit": {
       "slow": 1.7
     }

@@ -140,6 +140,34 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(events).toContainEqual({ type: 'sfx', sound: 'poring_die', volume: 0.3, limit: 3 });
   });
 
+  it('冰箭術出手時播放 ef_icearrow，落地後才播放原作的命中聲', () => {
+    const { sim } = startBattle('coldbolt', 1);
+    addTarget(sim, 140);
+    let launch: readonly BattleEvent[] = [];
+    for (let i = 0; i < 140; i++) {
+      launch = step(sim, 1);
+      if (launch.some((event) => event.type === 'fx' && event.fx === 'fx_coldbolt')) break;
+    }
+    const impact = expect.objectContaining({ type: 'sfx', sound: expect.stringMatching(/^hit_fist[34]$/) });
+    expect(launch).toContainEqual({ type: 'sfx', sound: 'ef_icearrow', volume: 0.35, limit: 4 });
+    expect(launch).not.toContainEqual(impact);
+    expect(step(sim, 17)).not.toContainEqual(impact);
+    expect(step(sim, 1)).toContainEqual(impact);
+  });
+
+  it('火狩接觸敵人時才發出短促命中聲', () => {
+    const { sim } = startBattle('sight', 1);
+    addTarget(sim, 260);
+    const contact = { type: 'sfx', sound: 'ef_firehit', volume: 0.2, limit: 2 };
+    expect(step(sim, 16)).not.toContainEqual(contact);
+    expect(step(sim, 20)).not.toContainEqual(contact);
+    const orb = sim.getState().zones.find((zone) => zone.skillId === 'sight')!;
+    addTarget(sim, 0, { x: orb.x, y: orb.y });
+    const hit = step(sim, 5);
+    expect(hit).toContainEqual(expect.objectContaining({ type: 'damage', skillId: 'sight' }));
+    expect(hit).toContainEqual(contact);
+  });
+
   it('聖靈召喚的出手聲與彈道抵達後的命中演出分開', () => {
     const { sim } = startBattle('soul_strike', 1);
     addTarget(sim, 125);

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { sharedStrLoader, type AssetManifest, type StrAnimationAsset } from '@shared/lib/assets';
+import { sharedSpriteLoader, sharedStrLoader, type AssetManifest, type StrAnimationAsset } from '@shared/lib/assets';
 import type { BattleZoneState } from '../model/battle-state';
 import { MageSkillVisuals, mageBoltPose, mageSoulPose } from './mage-skill-visuals';
 
@@ -74,4 +74,70 @@ it('心靈爆破立即顯示地面脈衝並於期限內清除', () => {
   expect(pulse.material.opacity).toBeLessThan(0.5);
   effects.update(1, 0.5);
   expect(group.children).toHaveLength(0);
+});
+
+it('火狩共用原作圖集，火球逐格更新並對齊插值後的碰撞位置', async () => {
+  const group = new THREE.Group();
+  const manifest = { sprites: { fx_sight: 'sprites/fx_sight.json' } } as unknown as AssetManifest;
+  const image = new Image(80, 40);
+  const loader = vi.spyOn(sharedSpriteLoader, 'load').mockResolvedValue({
+    image,
+    data: {
+      image: 'fx_sight.png',
+      frames: [[0, 0, 30, 40, 15, 20], [30, 0, 25, 35, 12, 17]],
+      actions: { a0: { delay: 100, dirs: [[0, 1]], sounds: {} } },
+    },
+  });
+  const visuals = new MageSkillVisuals(group, manifest, (x) => x / 10, new THREE.PerspectiveCamera());
+  const orb: BattleZoneState = {
+    id: 1, skillId: 'sight', owner: 'player', kind: 'orbit', x: 80, y: 20,
+    radius: 32, ttlMs: 10000, maxTtlMs: 10000, fx: 'fx_sight', element: 'fire',
+  };
+  const other = { ...orb, id: 2, x: -60 };
+  try {
+    visuals.syncSightOrbs([orb, other], 1);
+    await Promise.resolve();
+    visuals.syncSightOrbs([orb, other], 1);
+    expect(loader).toHaveBeenCalledExactlyOnceWith('sprites/fx_sight.json', 0, 'assets/');
+    const [first, second] = group.children as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[];
+    expect(first!.position.toArray()).toEqual([80, 33, 20]);
+    expect(first!.material.map).toBe(second!.material.map);
+    expect(first!.material.blending).toBe(THREE.AdditiveBlending);
+    expect(first!.scale.x).toBe(1.8);
+    const startUv = first!.geometry.getAttribute('uv').getX(0);
+
+    visuals.syncSightOrbs([{ ...orb, x: 110, y: 40, ttlMs: 9900 }], 0.5);
+    expect(first!.geometry.getAttribute('uv').getX(0)).toBeGreaterThan(startUv);
+    expect(first!.position.toArray()).toEqual([110, 36, 40]);
+    expect(first!.material.opacity).toBe(0.5);
+    expect(visuals.hasSightOrb(other.id)).toBe(false);
+    expect(group.children).toEqual([first]);
+    visuals.syncSightOrbs([], 1);
+    expect(group.children).toHaveLength(0);
+  } finally {
+    visuals.dispose();
+  }
+});
+
+it('火狩直接命中時載入短火焰，脈衝使用獨立的特效事件', async () => {
+  const group = new THREE.Group();
+  const assets = {
+    str: { str_firehit1: 'str/str_firehit1/str.json', str_firehit2: 'str/str_firehit2/str.json' },
+  } as unknown as AssetManifest;
+  const asset: StrAnimationAsset = {
+    id: 'str_firehit', data: { fps: 60, maxKey: 2, layers: [{ tex: [], keys: [] }] }, images: [[]],
+  };
+  const load = vi.spyOn(sharedStrLoader, 'loadAnimation').mockResolvedValue(asset);
+  const visuals = new MageSkillVisuals(group, assets, () => 0, new THREE.PerspectiveCamera());
+  const hit = { type: 'damage', skillId: 'sight', x: 80, y: 20, amount: 5, crit: false, isPlayerTarget: false } as const;
+  try {
+    visuals.addImpact(hit);
+    visuals.addImpact({ ...hit, part: 'Sightrasher' });
+    visuals.add({ type: 'fx', x: 80, y: 20, radius: 90, fx: 'fx_sightrasher' }, hit);
+    await Promise.resolve();
+    expect(load.mock.calls.map(([, id]) => id)).toEqual(['str_firehit1', 'str_firehit2']);
+    expect(group.children).toHaveLength(2);
+  } finally {
+    visuals.dispose();
+  }
 });

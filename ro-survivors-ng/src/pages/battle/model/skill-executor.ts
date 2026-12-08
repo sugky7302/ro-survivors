@@ -2338,10 +2338,13 @@ export function executeActiveSkill(
       const dy = first.y - host.playerY;
       const len = Math.hypot(dx, dy) || 1;
 
+      const soundPerBolt = spec.id === 'coldbolt';
       const strikeCount = (targetOverride ? 1 : totalTargets) * burst;
       for (let i = 0; i < strikeCount; i++) {
         const target = pool[Math.floor(i / burst) % pool.length]!;
+        /** 冰箭每發出手時播放一段發射聲，命中聲交給傷害流程。 */
         const strike = (): void => {
+          if (soundPerBolt && spec.sound) host.emitSfx(spec.sound, 0.35, 4);
           host.dealDirectDamage({
             targetId: target.id,
             rawDamage,
@@ -2365,7 +2368,7 @@ export function executeActiveSkill(
       }
 
       host.emitSkillCast(spec.id, dx / len, dy / len, true);
-      if (spec.sound) host.emitSfx(spec.sound, 0.45);
+      if (spec.sound && !soundPerBolt) host.emitSfx(spec.sound, 0.45);
       return true;
     }
 
@@ -2403,6 +2406,7 @@ export function executeActiveSkill(
     }
 
     case 'orbit': {
+      const isSight = spec.id === 'sight';
       const orbCount = Math.max(1, (count ?? 2) + eff.countBonus);
       const orbitRadius = (radius ?? 90) * host.stats.areaMult * eff.areaFactor;
       const durationMs = Math.round((duration ?? 8) * 1000 * eff.durationFactor);
@@ -2426,14 +2430,14 @@ export function executeActiveSkill(
           orbitAngle: angle,
           orbitRadius,
           orbitSpeed,
-          sightPulse: spec.id === 'sight' && deityRank > 0
+          sightPulse: isSight && deityRank > 0
             ? { radius: 90 * host.stats.areaMult, damage: rawDamage * (0.35 + 0.02 * (deityRank - 1)) }
             : undefined,
         });
       }
 
       host.emitSkillCast(spec.id, host.facingX, host.facingY, true);
-      if (spec.sound) host.emitSfx(spec.sound, 0.45);
+      if (spec.sound) host.emitSfx(spec.sound, isSight ? 0.35 : 0.45, isSight ? 2 : undefined);
       return true;
     }
   }

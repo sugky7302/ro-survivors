@@ -1,16 +1,19 @@
 import * as THREE from 'three';
 import {
-  loadSpriteAsset, resolveManifestFxTextureUrl, sampleStrAnimation, sharedStrLoader, strAnimationDuration,
-  type AssetManifest, type StrAnimationAsset,
+  loadSpriteAsset, resolveManifestFxTextureUrl, resolveManifestSpritePath, sampleStrAnimation, sharedStrLoader,
+  strAnimationDuration, type AssetManifest, type SpriteAsset, type StrAnimationAsset,
 } from '@shared/lib/assets';
-import { SOUL_STRIKE_FLIGHT_MS } from '../model/battle-skill-audio';
+import { createSpriteAtlasTexture, SpriteBillboard, spriteFrameRect } from '@shared/lib/world-renderer';
+import { ELEMENT_BOLT_FLIGHT_MS, SOUL_STRIKE_FLIGHT_MS } from '../model/battle-skill-audio';
 import type { BattleEvent, BattleZoneState } from '../model/battle-state';
 
 type Point = { readonly x: number; readonly y: number };
 type VisualEvent = Extract<BattleEvent, { type: 'fx' }>;
 type Visual = { age: number; duration: number; frame: (age: number, opacity: number) => void; dispose: () => void };
 
-const BOLT_DURATION = 450;
+const BOLT_DURATION = ELEMENT_BOLT_FLIGHT_MS;
+const SIGHT_BILLBOARD_HEIGHT = 25;
+const SIGHT_BILLBOARD_SCALE = 1.8;
 const BOLT_OFFSET = 2.2 * 32;
 const BOLT_FALL_HEIGHT = 640;
 const SOUL_TRAIL_DELAY = 20;
@@ -54,6 +57,9 @@ export function mageSoulPose(source: Point, target: Point, index: number, progre
 /** 一轉魔法師的短時特效與持續地面特效。外觀素材由既有 manifest 載入。 */
 export class MageSkillVisuals {
   private readonly effects: Visual[] = [];
+  private readonly sightOrbs = new Map<number, SpriteBillboard>();
+  private sightAssetLoad?: Promise<void>;
+  private sightArt?: { readonly asset: SpriteAsset; readonly texture: THREE.Texture };
   private readonly walls = new Map<number, Visual>();
   private readonly pendingWalls = new Set<number>();
   private activeWallIds = new Set<number>();
@@ -96,6 +102,7 @@ export class MageSkillVisuals {
         break;
       case 'fx_soul_strike_hit': this.addLens(event); break;
       case 'fx_thunderstorm': this.addStr('str_thunderstorm', event, 0.84); break;
+      case 'fx_sightrasher': this.addFireHit(event, 0.6 * event.radius / 48); break;
     }
   }
 
@@ -106,6 +113,9 @@ export class MageSkillVisuals {
     }
     switch (event.skillId) {
       case 'firebolt': this.addFireHit(event); break;
+      case 'sight':
+        if (!event.part) this.addFireHit(event);
+        break;
       case 'jupitel_thunder': this.addStr('str_lightning', event, 0.5); break;
       case 'acid_terror': this.addStr('str_venomsplasher', event, 0.5); break;
       case 'venom_knife': this.addVenomHit(event); break;
@@ -120,8 +130,9 @@ export class MageSkillVisuals {
     }
   }
 
-  private addFireHit(point: Point): void {
-    this.addStr(`str_firehit${this.fireHitIndex++ % 3 + 1}`, point, 0.55);
+  /** 以原作 Ci 的火焰 STR 在命中位置播放短時特效。 */
+  private addFireHit(point: Point, scale = 0.55): void {
+    this.addStr(`str_firehit${this.fireHitIndex++ % 3 + 1}`, point, scale);
   }
 
   private addLens(point: Point): void {
@@ -223,6 +234,65 @@ export class MageSkillVisuals {
     });
   }
 
+  /** 火球使用插值後的碰撞位置，並以區域存活時間選取原作影格。 */
+  syncSightOrbs(zones: readonly BattleZoneState[], opacity: number): void {
+    const sightZones = zones.filter((zone) => zone.kind === 'orbit' && zone.skillId === 'sight');
+    const art = this.sightArt;
+    if (!art) {
+      if (sightZones.length > 0) this.loadSightAsset();
+      return;
+    }
+    const action = art.asset.data.actions['a0'];
+    const frames = action?.dirs[0];
+    if (!action || !frames?.length) return;
+
+    const active = new Set(sightZones.map((zone) => zone.id));
+    for (const [id, orb] of this.sightOrbs) {
+      if (active.has(id)) continue;
+      orb.object3d.removeFromParent();
+      orb.dispose();
+      this.sightOrbs.delete(id);
+    }
+    for (const zone of sightZones) {
+      const age = Math.max(0, zone.maxTtlMs - zone.ttlMs);
+      const entry = frames[Math.floor(age / Math.max(1, action.delay)) % frames.length];
+      const frame = entry === undefined ? undefined : art.asset.data.frames[Array.isArray(entry) ? entry[0]! : entry];
+      if (!frame) continue;
+
+      let orb = this.sightOrbs.get(zone.id);
+      if (!orb) {
+        orb = new SpriteBillboard(art.asset.image);
+        orb.setTexture(art.asset.image, art.texture);
+        (orb.object3d.material as THREE.MeshBasicMaterial).blending = THREE.AdditiveBlending;
+        orb.object3d.name = 'sight-orb';
+        this.group.add(orb.object3d);
+        this.sightOrbs.set(zone.id, orb);
+      }
+      orb.setFrame(spriteFrameRect(frame));
+      orb.object3d.scale.setScalar(SIGHT_BILLBOARD_SCALE);
+      orb.faceCamera(this.camera);
+      orb.object3d.position.set(zone.x, this.ground(zone.x, zone.y) + SIGHT_BILLBOARD_HEIGHT, zone.y);
+      (orb.object3d.material as THREE.MeshBasicMaterial).opacity = opacity;
+    }
+  }
+
+  /** 素材準備完成後，火球取代一般區域圓圈。 */
+  hasSightOrb(id: number): boolean {
+    return this.sightOrbs.has(id);
+  }
+
+  /** 為全部火球載入同一份圖集。 */
+  private loadSightAsset(): void {
+    if (this.sightAssetLoad) return;
+    const path = resolveManifestSpritePath(this.manifest, 'fx_sight');
+    if (!path) return;
+    this.sightAssetLoad = loadSpriteAsset(path).then((asset) => {
+      if (!this.disposed) {
+        this.sightArt = { asset, texture: createSpriteAtlasTexture(asset.image) };
+      }
+    }).catch(() => undefined);
+  }
+
   /** soul_linker Fire Wall 的每個火焰格各自播放 STR，跟隨模擬位置與存活時間。 */
   syncWalls(zones: readonly BattleZoneState[], dt: number, opacity: number): void {
     this.activeWallIds = new Set(zones.filter((zone) => zone.skillId === 'fire_wall').map((zone) => zone.id));
@@ -271,8 +341,15 @@ export class MageSkillVisuals {
     }
   }
 
+  /** 回收場景建立的火球精靈、共用圖集及其餘特效。 */
   dispose(): void {
     this.disposed = true;
+    for (const orb of this.sightOrbs.values()) {
+      orb.object3d.removeFromParent();
+      orb.dispose();
+    }
+    this.sightOrbs.clear();
+    this.sightArt?.texture.dispose();
     for (const effect of this.effects) effect.dispose();
     for (const wall of this.walls.values()) wall.dispose();
     for (const texture of this.textures.values()) texture.dispose();
