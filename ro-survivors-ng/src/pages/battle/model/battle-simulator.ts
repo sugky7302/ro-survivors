@@ -6,6 +6,7 @@
 
 import type { GearInstance } from '@entities/account-stash';
 import type { PerkId } from '@entities/achievement';
+import { JOB_LEVEL_CAP, grantExperience, jobExperienceToNext, type LevelProgress } from '@entities/character';
 import type { DifficultyConfig } from '@entities/difficulty';
 import { normalizeDifficulty } from '@entities/difficulty';
 import { getJob } from '@entities/job';
@@ -387,7 +388,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private charBaseExpGained = 0;
   private charJobExpGained = 0;
   private charTrackBaseLevel = 1;
-  private charTrackJobLevel = 1;
+  private charJobProgress: LevelProgress = { level: 1, exp: 0 };
+  private charJobLimit: number = JOB_LEVEL_CAP[1];
 
   // 屬性、衍生威力、配置
   private stats!: BattlePlayerState['stats'];
@@ -535,7 +537,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.charBaseExpGained = 0;
     this.charJobExpGained = 0;
     this.charTrackBaseLevel = config.character.level;
-    this.charTrackJobLevel = config.character.jobLevel;
+    this.charJobProgress = { level: config.character.jobLevel, exp: config.character.jobExp };
 
     this.skills = [];
     this.skillSlots = [];
@@ -608,6 +610,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     const jobDef = getJob(config.character.promotion ?? config.character.job) ?? getJob(config.character.job);
+    this.charJobLimit = JOB_LEVEL_CAP[jobDef?.rank ?? 1];
     this.playerBaseSpeed = jobDef?.speed ?? 140;
 
     // 1. 計算開場屬性
@@ -1715,7 +1718,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         player: { x: this.playerX, y: this.playerY },
         charExp: {
           base: Math.round(this.charBaseExpGained),
-          job: Math.round(this.charJobExpGained),
+          // 經驗折減關卡保留小數，續玩時才能重建相同的職業進度。
+          job: this.waveState.script.jobCap === undefined ? Math.round(this.charJobExpGained) : this.charJobExpGained,
           level: this.charTrackBaseLevel,
           exp: this.config.character.exp,
         },
@@ -1824,6 +1828,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.charBaseExpGained = snap.charExp.base ?? 0;
     this.charJobExpGained = snap.charExp.job ?? 0;
     this.charTrackBaseLevel = snap.charExp.level ?? config.character.level;
+    if (this.waveState.script.jobCap !== undefined) {
+      this.advanceCharacterJob(this.charJobExpGained);
+    }
 
     // 還原技能槽與升級歷程
     this.skills = [];
@@ -3591,9 +3598,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
         levelDiffExpPenalty(this.charTrackBaseLevel, monster.def.level);
       this.charBaseExpGained += baseGain;
 
-      const overCap = this.charTrackJobLevel - stageCap;
+      const overCap = this.charJobProgress.level - stageCap;
       const jobPenalty = overCap < 0 ? 1 : JOB_CAP_DECAY_BASE ** (overCap + 1);
-      this.charJobExpGained += baseGain * JOB_EXP_RATIO * (script.jobExpMult ?? 1) * jobPenalty;
+      const jobGain = baseGain * JOB_EXP_RATIO * (script.jobExpMult ?? 1) * jobPenalty;
+      this.charJobExpGained += jobGain;
+      if (script.jobCap !== undefined) this.advanceCharacterJob(jobGain);
     }
 
     // Tier 3 復仇觸發
@@ -3641,6 +3650,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
       x: monster.x,
       y: monster.y,
     });
+  }
+
+  /** 原作 Iw.addJob。這一局實得的職業經驗決定下次擊殺採用的門檻。 */
+  private advanceCharacterJob(gain: number): void {
+    this.charJobProgress = grantExperience(this.charJobProgress, gain, this.charJobLimit, jobExperienceToNext);
   }
 
   private updateProjectiles(dtSec: number, dtMs: number): void {

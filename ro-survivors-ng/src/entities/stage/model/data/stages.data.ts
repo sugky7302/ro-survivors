@@ -809,6 +809,7 @@ export const STAGES: readonly StageDefinition[] = [
     "map": "gef_fild08",
     "runLength": 540,
     "jobCap": 20,
+    "jobExp": 3,
     "gemExp": 0.42,
     "waves": [
       {
@@ -912,7 +913,8 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "gef_fild09_sur",
     "runLength": 540,
-    "jobCap": 20,
+    "jobCap": 26,
+    "jobExp": 3,
     "gemExp": 0.68,
     "waves": [
       {
@@ -1022,7 +1024,8 @@ export const STAGES: readonly StageDefinition[] = [
     },
     "map": "goblin_pit",
     "runLength": 540,
-    "jobCap": 20,
+    "jobCap": 32,
+    "jobExp": 3,
     "gemExp": 1,
     "waves": [
       {

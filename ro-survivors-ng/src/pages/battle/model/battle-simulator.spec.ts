@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import type { GearInstance } from '@entities/account-stash';
 import { normalizeAccountStash } from '@entities/account-stash';
-import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
+import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats, jobExperienceToNext } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { decodeRunSnapshot, encodeRunSnapshot, isRunSnapshotV1 } from '@entities/run-session';
 
 import { createBattleSimulator } from './battle-simulator';
-import type { BattleInitConfig } from './battle-state';
+import type { BattleInitConfig, BattleSimulator } from './battle-state';
+import { resolveStageScript } from './wave-spawner';
 
 function createSeededRng(seed = 20261206): () => number {
   let s = seed >>> 0;
@@ -56,6 +57,61 @@ function createTestConfig(overrides: Partial<BattleInitConfig> = {}): BattleInit
     ...overrides,
   };
 }
+
+function killSteamrider(sim: BattleSimulator): void {
+  const { player } = sim.getState();
+  const id = sim.spawnTestMonster({ defId: 'goblin_steam', x: player.x + 40, y: player.y, hp: 1, bornAtSec: -1 });
+  expect(id).not.toBeNull();
+  for (let frame = 0; frame < 70; frame++) {
+    const state = sim.step(50, { moveX: 0, moveY: 0 });
+    if (sim.drainEvents().some((event) => event.type === 'monster_die' && event.monsterId === id)) return;
+    if (state.phase === 'picker' && state.pendingPicker) sim.choosePickerOption(0);
+  }
+  throw new Error('測試中的哥布靈蒸汽騎士沒有被普攻擊倒。');
+}
+
+describe('後期關卡職業經驗門檻（原作 ec5e6d2）', () => {
+  it.each([
+    ['geffen', 20, 3],
+    ['goblin_camp', 26, 3],
+    ['goblin_throne', 32, 3],
+    ['pyramid', 38, 3.2],
+  ] as const)('%s 在 Job Lv %i 達門檻時即開始折減', (stageId, jobCap, jobExpMult) => {
+    expect(resolveStageScript(stageId)).toMatchObject({ jobCap, jobExpMult });
+    for (const [offset, penalty] of [[-1, 1], [0, 0.1], [1, 0.01]]) {
+      const config = createTestConfig({ stageId });
+      const character = { ...config.character, promotion: 'knight' as const, jobLevel: jobCap + offset };
+      const sim = createBattleSimulator();
+      sim.init({ ...config, character });
+      killSteamrider(sim);
+      const gain = sim.toSnapshot(0).charExp;
+      expect(gain.base).toBe(25);
+      expect(gain.job).toBeCloseTo(25.2 * 1.275 * jobExpMult * penalty, 6);
+    }
+  });
+
+  it('同一局升到門檻後，繼續遊玩或從存檔恢復都折減下次擊殺的經驗', () => {
+    const setup = createTestConfig({ stageId: 'goblin_camp' });
+    const config: BattleInitConfig = {
+      ...setup,
+      character: { ...setup.character, promotion: 'knight', jobLevel: 25, jobExp: jobExperienceToNext(25) - 1 },
+    };
+    const sim = createBattleSimulator();
+    sim.init(config);
+    killSteamrider(sim);
+    const snap = sim.toSnapshot(0);
+    const fullGain = 25.2 * 1.275 * 3;
+    expect(snap.charExp.job).toBeCloseTo(fullGain, 6);
+
+    const decoded = decodeRunSnapshot(encodeRunSnapshot(snap))!;
+    const resumed = createBattleSimulator();
+    resumed.fromSnapshot(decoded, config);
+    for (const run of [sim, resumed]) {
+      killSteamrider(run);
+      expect(run.toSnapshot(0).charExp.job).toBeCloseTo(fullGain * 1.1, 6);
+    }
+  });
+});
 
 describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
   it('支援決定性移動、可行走邊界夾限、暫停與恢復', () => {
