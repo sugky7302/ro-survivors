@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./skill-pools.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pools": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "enum": [
+              "swordsman",
+              "mage",
+              "archer",
+              "acolyte",
+              "merchant",
+              "thief",
+              "taekwon",
+              "ninja",
+              "gunslinger",
+              "knight",
+              "crusader",
+              "wizard",
+              "sage",
+              "hunter",
+              "bard",
+              "priest",
+              "monk",
+              "assassin",
+              "rogue",
+              "blacksmith",
+              "alchemist",
+              "star_gladiator",
+              "soul_linker"
+            ]
+          },
+          "skills": {
+            "readOnly": true,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"
+            }
+          }
+        },
+        "required": [
+          "jobId",
+          "skills"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "pools"
+  ],
+  "additionalProperties": false
+}

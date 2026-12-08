@@ -31,8 +31,8 @@
 
 ### 3.2 翻譯 key
 
-- 格式：`<分類>.<id>.<欄位>`，例如 `skill.fire_bolt.name`、`skill.fire_bolt.desc`、`monster.poring.name`。
-- 文字中的變數用 `{名稱}` 佔位，例如 `skill.fire_bolt.rank`：`"+{n}% 傷害"`。
+- 格式：`<分類>.<id>.<欄位>`，例如 `skill.firebolt.name`、`skill.firebolt.desc`、`monster.poring.name`。
+- 文字中的變數用 `{名稱}` 佔位，例如 `skill.firebolt.rank`：`"+{n}% 傷害"`。
 - 繁體中文是預設與後備語系。`zh-tw/` 下的領域檔必須包含所有 key。其他語言缺少 key 時，改用繁體中文顯示。
 - 介面上固定的文字（不在資料檔裡的）不在這次範圍內，仍沿用現有的翻譯方式。
 
@@ -50,7 +50,7 @@
 
 | 階段 | 內容 |
 |---|---|
-| D0 | 基礎建設：由 t24 執行 `pnpm add zod`、JSON 匯入設定、zod 驗證與 JSON Schema 產生腳本、`data` segment 的邊界規則、渲染回歸測試的基準 |
+| D0 | 第 245 批交件。完成靜態 JSON 匯入、zod 驗證、JSON Schema 產生、`data` 邊界及回歸快照。以 `skill-pools` 示範。 |
 | D1 | 翻譯 key 系統：由 `docs/i18n-keys/PLAN.md` 的 K0、K1 完成，這裡不重複實作 |
 | D2 | 怪物（`monsters`、`monster-attributes`、`monster-cards` 等） |
 | D3 | 技能（`skills`、`skill-levels`、`skill-pools`、`skill-wiki-meta`） |
@@ -62,18 +62,25 @@
 
 每個階段各自 commit。每次 commit 前，完整測試和渲染回歸測試都必須通過。
 
-## 5. 時機
+## 5. 使用方式
 
-目前的第 167 到 169 批（金字塔、升級選單、人物動畫與技能特效）會修改資料檔。這些批次完成後才開始 D0，以免互相衝突。
+1. 遷移一份資料時，先將該資料的來源和匯出欄位登錄到 `ro-survivors-ng/docs/data-baseline.json`。用 `node scripts/check-data-baseline.mjs --write` 擷取遷移前的基準。
+2. 在 slice 的 `model/<名稱>.schema.ts` 預設匯出 zod schema。由 `z.infer` 匯出型別。在 `data/<名稱>.data.json` 保存資料、`$source` 及 `"$schema": "./<名稱>.schema.json"`。
+3. 從同 slice 的 `model/` 靜態匯入資料。用 `import type` 引入 schema 推導的型別。執行期間直接查讀資料。
+4. 在 `ro-survivors-ng/` 執行 `pnpm run generate:data-schemas`。將產生檔和資料提交在同一份變更。
+5. 將快照的來源和欄位指向遷移後的資料。以 `pnpm run check:data` 確認 JSON、JSON Schema 和原資料指紋都相符。
+
+數值快照保存每個欄位的路徑和數值。完整值快照也保留 ID 和陣列順序。`skill-pools` 用完整值快照確認九個職業的選卡順序一致。其他已登錄表格涵蓋怪物、技能、職業、天賦、關卡、無盡之塔、裝備、卡片、寵物、成就和戰鬥資料。含語系文字的後續遷移另用 K0／K1 比對五語系顯示。
 
 ## 6. 使用者決定與偏離原作
 
 | 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
 | --- | --- | --- | --- | --- |
 | 2026-12-08 | 技能、怪物、道具等資料只保存穩定的翻譯 key。 | 依資料 ID 組合多層 key，與靜態 JSON 遷移一起執行。 | 待實作 | 待辦（K7、D2～D8） |
-| 2026-12-08 | 靜態資料改用 slice 下的 `*.data.json`，以靜態 import 讀取。原作來源寫入 `$source`。 | 新版將資料與規則分開。語系文字另存領域檔。 | [01724d3](https://github.com/sugky7302/ro-survivors/commit/01724d33f57c12a85b366cb83402e53d39bf1a70)、[eec7c10](https://github.com/sugky7302/ro-survivors/commit/eec7c10620138a87bc0ac30e8e272af1fb673778)、[e7431e2](https://github.com/sugky7302/ro-survivors/commit/e7431e203b3170967ca61f7e7149a625c8b832c5)（規格） | 已完成規格；待辦（D0、D2～D8） |
-| 2026-12-08 | 以 zod schema 驗證各類資料並產生 TypeScript 型別與 JSON Schema。 | 新版以同一份 schema 為來源。測試和建置驗證資料。 | [1c31c47](https://github.com/sugky7302/ro-survivors/commit/1c31c47dcb6eb813680c509247c83e85c4469efa)（規格） | 已完成規格；待辦（D0） |
+| 2026-12-08 | 靜態資料改用 slice 下的 `*.data.json`，以靜態 import 讀取。原作來源寫入 `$source`。 | 新版將資料與規則分開。語系文字另存領域檔。 | [01724d3](https://github.com/sugky7302/ro-survivors/commit/01724d33f57c12a85b366cb83402e53d39bf1a70)、[eec7c10](https://github.com/sugky7302/ro-survivors/commit/eec7c10620138a87bc0ac30e8e272af1fb673778)、[e7431e2](https://github.com/sugky7302/ro-survivors/commit/e7431e203b3170967ca61f7e7149a625c8b832c5)（規格） | D0 已交件；待辦（D2～D8） |
+| 2026-12-08 | 以 zod schema 驗證各類資料並產生 TypeScript 型別與 JSON Schema。 | 新版以同一份 schema 為來源。測試和建置驗證資料。 | [1c31c47](https://github.com/sugky7302/ro-survivors/commit/1c31c47dcb6eb813680c509247c83e85c4469efa)（規格） | 已交件（第 245 批） |
 | 2026-12-08 | 靜態資料遷移共用語言 key 載入與驗證機制。 | D1 由 K0、K1 提供。同一套目錄供介面和資料使用。 | [259a21d](https://github.com/sugky7302/ro-survivors/commit/259a21de8288909cb123d9aa9e200bb522bd46a5) | 已完成（D1） |
 | 2026-12-08 | 以靜態 JSON 遷移怪物、技能、天賦、職業、關卡、波次、難度及無盡之塔。 | 依 slice 分批驗證資料和五語系顯示。 | 待實作 | 待辦（D2～D5） |
 | 2026-12-08 | 以靜態 JSON 遷移道具、卡片、珠寶、裝備、寵物、外觀、成就及戰鬥表格。 | 在資料檔保留穩定 ID 與來源欄位。 | 待實作 | 待辦（D6、D7） |
 | 2026-12-08 | 把更新紀錄及其餘語系文字移入 public/locales/。 | 這一階段與翻譯 key 遷移合併執行。 | 待實作 | 待辦（D8、K7、K8） |
+| 2026-12-09 | 建立靜態資料驗證、JSON Schema 和遷移前回歸基準。 | 新版以建置和測試驗證靜態資料。以技能池示範同步載入。 | 待提交 | 已交件（第 245 批） |

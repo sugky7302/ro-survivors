@@ -13,7 +13,7 @@ export {
   type SkillWikiTargetInfo,
 } from './model/data/skill-wiki-meta.data';
 export { type SkillCast, SkillCastMode, type SkillDef, type SkillEffect, SkillKind, SkillTag, SkillType } from './model/skill';
-export type { JobSkillPool } from './model/data/skill-pools.data';
+export type { JobSkillPool } from './model/skill-pools.schema';
 export {
   baseSkillTooltipRows, formatSkillTooltipStats, skillTooltipDescription,
   type SkillTooltipData, type SkillTooltipRow,

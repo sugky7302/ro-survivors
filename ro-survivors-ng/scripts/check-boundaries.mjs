@@ -11,12 +11,14 @@ const LAYERS = ['shared', 'entities', 'features', 'widgets', 'pages', 'app'];
 const SLICED_LAYERS = new Set(['entities', 'features', 'widgets', 'pages']);
 const SOURCE_EXTENSIONS = /\.(?:ts|tsx|mts|cts)$/;
 
+/** 將依賴圖中的檔案路徑統一為專案相對路徑。 */
 function normalizeFile(value) {
     const normalized = String(value).replaceAll('\\', '/');
     const sourceStart = normalized.indexOf('/src/');
     return path.posix.normalize(sourceStart >= 0 ? normalized.slice(sourceStart + 1) : normalized.replace(/^\.\//, ''));
 }
 
+/** 從路徑取得層、slice、segment 及公開入口。 */
 function boundaryFor(file) {
     const normalized = normalizeFile(file);
     if (normalized === 'src/main.ts') return { file: normalized, layer: 'bootstrap', rank: 6, slice: null };
@@ -24,7 +26,7 @@ function boundaryFor(file) {
     const layer = parts[0] === 'src' ? parts[1] : null;
     if (!LAYERS.includes(layer)) return { file: normalized, layer: null, rank: -1, slice: null };
     const slice = SLICED_LAYERS.has(layer) ? parts[2] : null;
-    return { file: normalized, layer, rank: LAYERS.indexOf(layer), slice, publicApi: slice ? `src/${layer}/${slice}/index.ts` : null };
+    return { file: normalized, layer, rank: LAYERS.indexOf(layer), slice, segment: slice ? parts[3] : null, publicApi: slice ? `src/${layer}/${slice}/index.ts` : null };
 }
 
 /** 允許指定實體只從相對應的公開介面引用共用職業識別碼。 */
@@ -72,6 +74,13 @@ export function validateGraph(graph) {
             add({ code: 'CROSS_SLICE_IMPORT', ...location, message: `同層 Slice 不可互相引用：${from.slice} → ${to.slice}。請由較高層組合。` });
         }
         const sameSlice = from.layer === to.layer && from.slice === to.slice;
+        if (to.segment === 'data' && !(sameSlice && from.segment === 'model')) {
+            add({ code: 'PRIVATE_DATA_IMPORT', ...location, message: 'data 只能由同一 slice 的 model 匯入。' });
+        }
+        if (to.file.endsWith('.schema.ts') && edge.kind !== 'type-import'
+            && !/\.(?:spec|schema)\.ts$/.test(from.file)) {
+            add({ code: 'DATA_SCHEMA_RUNTIME_IMPORT', ...location, message: '正式程式只能引用資料 schema 的型別。' });
+        }
         if (to.publicApi && !sameSlice && !jobIdCrossReference && edge.to !== to.publicApi) {
             add({ code: 'PRIVATE_IMPORT', ...location, message: `跨 Slice 引用必須通過公開介面 ${to.publicApi}。` });
         }
@@ -120,17 +129,26 @@ export function validateGraph(graph) {
 export function extractModuleSpecifiers(sourceText, fileName = 'source.ts') {
     const source = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true);
     const references = [];
+    /** 保留模組參照種類，供邊界錯誤指出位置。 */
     function record(node, value, kind) {
         const position = source.getLineAndCharacterOfPosition(node.getStart(source));
         references.push({ specifier: value, kind, line: position.line + 1 });
     }
+    /** 擷取所有模組參照，包括純型別引用。 */
     function visit(node) {
         if (ts.isImportDeclaration(node) && ts.isStringLiteralLike(node.moduleSpecifier)) {
-            record(node, node.moduleSpecifier.text, 'import');
+            const clause = node.importClause;
+            const bindings = clause?.namedBindings;
+            const typeOnly = clause?.isTypeOnly || !clause?.name && bindings && ts.isNamedImports(bindings)
+                && bindings.elements.length > 0 && bindings.elements.every((entry) => entry.isTypeOnly);
+            record(node, node.moduleSpecifier.text, typeOnly ? 'type-import' : 'import');
         } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) {
-            record(node, node.moduleSpecifier.text, 'export');
+            const clause = node.exportClause;
+            const typeOnly = node.isTypeOnly || clause && ts.isNamedExports(clause)
+                && clause.elements.length > 0 && clause.elements.every((entry) => entry.isTypeOnly);
+            record(node, node.moduleSpecifier.text, typeOnly ? 'type-import' : 'export');
         } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference) && node.moduleReference.expression && ts.isStringLiteralLike(node.moduleReference.expression)) {
-            record(node, node.moduleReference.expression.text, 'import');
+            record(node, node.moduleReference.expression.text, node.isTypeOnly ? 'type-import' : 'import');
         } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteralLike(node.argument.literal)) {
             record(node, node.argument.literal.text, 'type-import');
         } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {

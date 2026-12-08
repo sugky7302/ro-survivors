@@ -1,0 +1,162 @@
+[
+  {
+    "id": "monster.catalog",
+    "source": "src/entities/monster/model/data/monsters.data.ts",
+    "field": "MONSTERS",
+    "mode": "numbers",
+    "count": 967,
+    "sha256": "16f406999ac771f7009648147dccdcfc8c0db27d90084d4fbfb83251cbea5bab"
+  },
+  {
+    "id": "monster.attributes",
+    "source": "src/entities/monster/model/data/monster-attributes.data.ts",
+    "field": "MONSTER_ATTRIBUTES",
+    "mode": "numbers",
+    "count": 141,
+    "sha256": "bfc20950bb7e4d57d685c2842456068d5acae48580635650fa0a6a612212cbf8"
+  },
+  {
+    "id": "monster.cards",
+    "source": "src/entities/monster/model/data/monster-cards.data.ts",
+    "field": "MONSTER_CARDS",
+    "mode": "values",
+    "count": 117,
+    "sha256": "bac131dcaf229574c7da92f131981582f316e57036c9fdc6064003f14e0f59d0"
+  },
+  {
+    "id": "skill.catalog",
+    "source": "src/entities/skill/model/data/skills.data.ts",
+    "field": "SKILLS",
+    "mode": "numbers",
+    "count": 200,
+    "sha256": "3177dbe6eacfcc736f3285316daaacc02b9aa03aa6a72a775d8e73cfbd95cb54"
+  },
+  {
+    "id": "skill.levels",
+    "source": "src/entities/skill/model/data/skill-levels.data.ts",
+    "field": "SKILL_LEVEL_TABLE",
+    "mode": "numbers",
+    "count": 1330,
+    "sha256": "87dcaa4e6a91bc84cee71294cbcf7bb0fa433cb11599754fd0ffe97cec251b5a"
+  },
+  {
+    "id": "skill.activeSpecs",
+    "source": "src/entities/skill/model/data/skill-specs.data.ts",
+    "field": "ACTIVE_SKILL_SPECS",
+    "mode": "numbers",
+    "count": 1547,
+    "sha256": "d7c14f92a54c68df4f9886a0659325ddd9a49aed0991a74a0533d4cd4b252f02"
+  },
+  {
+    "id": "skill.passiveSpecs",
+    "source": "src/entities/skill/model/data/skill-specs.data.ts",
+    "field": "PASSIVE_SKILL_SPECS",
+    "mode": "numbers",
+    "count": 40,
+    "sha256": "f7fe9c063f4a16965a97c0a4e9b475f3f4d4af2997ac4d3062ecaef94e3113d8"
+  },
+  {
+    "id": "skill.pools",
+    "source": "src/entities/skill/data/skill-pools.data.json",
+    "field": "pools",
+    "mode": "values",
+    "count": 9,
+    "sha256": "0f14f14e0b73d6c097bbc1c19a91cce7db6f72747256e68a6f0cb419cd3fb4bc"
+  },
+  {
+    "id": "job.catalog",
+    "source": "src/entities/job/model/data/jobs.data.ts",
+    "field": "JOBS",
+    "mode": "numbers",
+    "count": 92,
+    "sha256": "2d13c933beded8aefeebdbbabcba1d7a49136b1a0db51b63cb267010517f0f66"
+  },
+  {
+    "id": "talent.catalog",
+    "source": "src/entities/talent/model/data/talents.data.ts",
+    "field": "TALENT_CATALOG",
+    "mode": "numbers",
+    "count": 7135,
+    "sha256": "bb0356de44fed5485d85a060272228e061808cacfe478b5edd9299decb52630f"
+  },
+  {
+    "id": "stage.catalog",
+    "source": "src/entities/stage/model/data/stages.data.ts",
+    "field": "STAGES",
+    "mode": "numbers",
+    "count": 392,
+    "sha256": "b24af5ced727745fcbcf1e1942ecf844c4b0b8405b2d819d55865bb2e93d56af"
+  },
+  {
+    "id": "stage.expanded",
+    "source": "src/entities/stage/model/data/expanded-stages.data.ts",
+    "field": "EXPANDED_STAGES",
+    "mode": "numbers",
+    "count": 97,
+    "sha256": "7904913e7a5cef21488f1622e2d623b4f3d469bb70d2a145004fddf4804e3835"
+  },
+  {
+    "id": "tower.catalog",
+    "source": "src/entities/tower/model/data/tower-catalog.data.ts",
+    "field": "TOWER_SOURCE_DATA",
+    "mode": "numbers",
+    "count": 246,
+    "sha256": "d447be4c8c945d52b1bb355f60379953d990a30fe14a00f6be298965c89b379a"
+  },
+  {
+    "id": "item.catalog",
+    "source": "src/entities/item/model/data/equipment.data.ts",
+    "field": "EQUIPMENT_CATALOG",
+    "mode": "numbers",
+    "count": 1496,
+    "sha256": "f7e3f77be4706204d8683a3eecf04a79d5167d2f4606ed5b182b430a9302ca14"
+  },
+  {
+    "id": "card.catalog",
+    "source": "src/entities/card/model/data/cards.data.ts",
+    "field": "CARD_CATALOG",
+    "mode": "numbers",
+    "count": 408,
+    "sha256": "7a67d475c07e8378755b9b47f16ad2162ee33211cd4ada740d1f91b79511da85"
+  },
+  {
+    "id": "pet.catalog",
+    "source": "src/entities/pet/model/data/pet-catalog.data.ts",
+    "field": "PET_DEFINITIONS",
+    "mode": "numbers",
+    "count": 100,
+    "sha256": "929c8f0ec54fc9e3d41ef830c3dcc95e8b8a0490b15f0a46179d0676f49ad43a"
+  },
+  {
+    "id": "achievement.catalog",
+    "source": "src/entities/achievement/model/data/achievement-catalog.data.ts",
+    "field": "ACHIEVEMENT_DEFINITIONS",
+    "mode": "numbers",
+    "count": 318,
+    "sha256": "31e8f4035e0e959148d8f6206abba3badadb1351fd523c79edfdb25032629235"
+  },
+  {
+    "id": "battle.monsterGear",
+    "source": "src/pages/battle/model/data/battle-tables.data.ts",
+    "field": "MONSTER_GEAR_DROPS",
+    "mode": "numbers",
+    "count": 554,
+    "sha256": "466584b97237c74e1c5c1f87eed2c258b17e479bc4df3a80859fb4516a62d8ce"
+  },
+  {
+    "id": "battle.runItemSpecs",
+    "source": "src/pages/battle/model/data/battle-tables.data.ts",
+    "field": "RUN_ITEM_SPECS",
+    "mode": "numbers",
+    "count": 219,
+    "sha256": "5ad3c4bb1122d216d4521c79eb5e70a2d24c79c44313ff9f83d72acaa4c7808d"
+  },
+  {
+    "id": "battle.talentEffects",
+    "source": "src/pages/battle/model/data/talent-effects.data.ts",
+    "field": "TALENT_EFFECT_DETAILS",
+    "mode": "numbers",
+    "count": 1202,
+    "sha256": "08fb8107b2d7b66e251a221aa52e912444a04e99f1e664fab6399ad8a01b49de"
+  }
+]

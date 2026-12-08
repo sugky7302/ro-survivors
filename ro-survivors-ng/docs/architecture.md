@@ -7,7 +7,7 @@
 - 使用 Angular 22（standalone 元件、signals、zoneless、OnPush）。
 - 使用 pnpm。套件版本以 `pnpm-lock.yaml` 為準。
 - 單元測試使用 `ng test`（Vitest）。
-- `pnpm run check` 依序執行邊界檢查、正式建置與測試。每次提交前都必須通過。
+- `pnpm run check` 依序執行邊界檢查、靜態資料工具測試、正式建置與單元測試。建置和單元測試開始前會驗證資料、JSON Schema 和回歸快照。
 
 ## AD-2 Feature-Sliced Design
 
@@ -17,6 +17,7 @@
 - 外部只透過 slice 的 `index.ts` 引用。
 - 頁面優先。只有一處使用的流程留在該頁面，不建立空的 feature 或 widget。
 - 使用路徑別名：`@app/*`、`@pages/*`、`@widgets/*`、`@features/*`、`@entities/*`、`@shared/*`。
+- Slice 的 `data/` segment 只供同一 slice 的 `model/` 匯入。外部透過公開介面使用資料規則或型別。
 - `scripts/check-boundaries.mjs` 檢查以上規則。
 
 ## AD-3 渲染
@@ -29,8 +30,11 @@
 ## AD-4 遊戲資料
 
 - 職業、技能、怪物、物品、卡片、關卡與天賦等靜態資料，由原作 bundle 擷取。
-- 擷取後的資料存成型別化的 TypeScript 模組，放在對應 entity 的 `model/data/`。
-- 每份資料檔的開頭註明來源 bundle 的檔名與識別名稱。
+- JSON 資料存於各 slice 的 `data/*.data.json`。在 `$source` 記錄來源 bundle 和識別名稱。在 `$schema` 指向同目錄的 JSON Schema。
+- 每類資料的 zod schema 放在 `model/*.schema.ts`。以 `z.infer` 匯出資料型別，由 `pnpm run generate:data-schemas` 產生 JSON Schema。
+- `model/` 靜態匯入 JSON 與 schema 推導的型別。正式程式以 `import type` 取用型別。資料驗證在建置和測試時執行。
+- 依語系顯示的資料欄位保存語言 key。語系文字放在 `public/locales/`。
+- `docs/data-baseline.json` 記錄各遷移階段的資料指紋。D2～D7 遷移時比對原數值。
 - 數值規則寫成純函式，並附上單元測試。
 
 ### 列舉型別
