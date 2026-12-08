@@ -139,6 +139,35 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(events).toContainEqual({ type: 'sfx', sound: 'poring_die', volume: 0.3, limit: 3 });
   });
 
+  it('聖靈召喚的出手聲與彈道抵達後的命中演出分開', () => {
+    const { sim } = startBattle('soul_strike', 1);
+    addTarget(sim, 125);
+    let launch: readonly BattleEvent[] = [];
+    for (let i = 0; i < 180; i++) {
+      launch = step(sim, 1);
+      if (launch.some((event) => event.type === 'fx' && event.fx === 'fx_soul_strike')) break;
+    }
+    const cast = expect.objectContaining({ type: 'sfx', sound: 'ef_soulstrike' });
+    const hit = { type: 'sfx', sound: 'ef_hit2', volume: 0.3, limit: 3 };
+    const lens = expect.objectContaining({ type: 'fx', fx: 'fx_soul_strike_hit', x: SPAWN + 125, y: SPAWN });
+    expect(launch).toContainEqual(cast);
+    expect(launch).not.toContainEqual(hit);
+    expect(launch).not.toContainEqual(lens);
+    expect(step(sim, 9)).not.toContainEqual(hit);
+    const arrival = step(sim, 1);
+    expect(arrival).toContainEqual(hit);
+    expect(arrival).toContainEqual(lens);
+    expect(arrival).not.toContainEqual(cast);
+  });
+
+  it('衝鋒箭命中時播放原作箭矢擊中聲', () => {
+    const { sim } = startBattle('arrow_repel', 1);
+    addTarget(sim, 125);
+    const events = step(sim, 110);
+    expect(events).toContainEqual(expect.objectContaining({ type: 'damage', skillId: 'arrow_repel' }));
+    expect(events).toContainEqual({ type: 'sfx', sound: 'hit_arrow', volume: 0.3, limit: 3 });
+  });
+
   it('法杖的投射物只有擊中怪物時才播放原作命中聲', () => {
     const { sim } = startBattle('atk_rod', 1);
     expect(step(sim, 20)).not.toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_firehit' }));

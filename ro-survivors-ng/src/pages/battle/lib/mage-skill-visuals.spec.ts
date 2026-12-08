@@ -29,7 +29,9 @@ it('靈魂攻擊從施放者出發，經弧線抵達目標', () => {
 
 it('雷擊術與雷爆術載入不同 STR；火焰之壁隨格位移動與移除', async () => {
   const group = new THREE.Group();
-  const manifest = {} as AssetManifest;
+  const manifest = {
+    str: Object.fromEntries(['str_lightning', 'str_windhit1', 'str_thunderstorm', 'str_firewall1'].map((id) => [id, `str/${id}/str.json`])),
+  } as AssetManifest;
   const asset: StrAnimationAsset = {
     id: 'test',
     data: { fps: 60, maxKey: 2, layers: [{ tex: [], keys: [] }] },

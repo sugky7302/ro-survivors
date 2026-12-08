@@ -1,4 +1,8 @@
 const FISTS = ['hit_fist1', 'hit_fist2', 'hit_fist3', 'hit_fist4'] as const;
+/** 原作 x8 的聖靈頭部飛行時間。只用於命中演出。 */
+export const SOUL_STRIKE_FLIGHT_MS = 250;
+
+const ARROW_HIT = 'hit_arrow';
 const WIND_HITS = ['hit_fist1', 'hit_fist2', 'hit_fist3'] as const;
 
 /** soul_linker Eo 的普攻出手聲。只有既有技能資料缺少聲音時才使用。 */
@@ -20,16 +24,26 @@ export const BASIC_ATTACK_CAST_SOUNDS: Readonly<Record<string, string>> = {
 const HIT_SOUNDS: Readonly<Record<string, string | readonly string[]>> = {
   atk_fist: FISTS,
   atk_knuckle: FISTS,
-  atk_bow: 'hit_arrow',
+  atk_bow: ARROW_HIT,
+  double_strafe: ARROW_HIT,
+  arrow_repel: ARROW_HIT,
+  beast_strafing: ARROW_HIT,
+  phantasmic_arrow: ARROW_HIT,
+  arrow_vulcan: ARROW_HIT,
   atk_instrument: 'hit_fist2',
   atk_rod: 'ef_firehit',
   coldbolt: ['hit_fist3', 'hit_fist4'],
   lightning: WIND_HITS,
+  jupitel_thunder: ['hit_fist1', 'hit_fist2'],
   thunderstorm: WIND_HITS,
 };
 
-export function battleSkillHitSound(skillId: string, variant: number, explicit?: string) {
-  const sounds = explicit ?? HIT_SOUNDS[skillId];
+export function battleSkillHitSound(skillId: string, variant: number, explicit?: string, element?: string) {
+  // 原作 Q9 依注入屬性選擇命中音。未指定屬性時，eK 預設火屬性。
+  const infused = skillId === 'atk_infused'
+    ? element === 'wind' ? WIND_HITS : element === 'water' ? 'ef_frostdiver2' : 'ef_firehit'
+    : undefined;
+  const sounds = explicit ?? HIT_SOUNDS[skillId] ?? infused;
   if (!sounds) return undefined;
   if (typeof sounds === 'string') return { sound: sounds, limit: 3 };
   return { sound: sounds[variant % sounds.length]!, limit: 4 };

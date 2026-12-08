@@ -3,6 +3,7 @@ import {
   loadSpriteAsset, resolveManifestFxTextureUrl, sampleStrAnimation, sharedStrLoader, strAnimationDuration,
   type AssetManifest, type StrAnimationAsset,
 } from '@shared/lib/assets';
+import { SOUL_STRIKE_FLIGHT_MS } from '../model/battle-skill-audio';
 import type { BattleEvent, BattleZoneState } from '../model/battle-state';
 
 type Point = { readonly x: number; readonly y: number };
@@ -12,9 +13,14 @@ type Visual = { age: number; duration: number; frame: (age: number, opacity: num
 const BOLT_DURATION = 450;
 const BOLT_OFFSET = 2.2 * 32;
 const BOLT_FALL_HEIGHT = 640;
-const SOUL_DURATION = 250;
 const SOUL_TRAIL_DELAY = 20;
 const SOUL_TRAIL_COUNT = 5;
+const LENS_SECTORS = [17, 67, 117, 167, 217, 272, 317, 350] as const;
+// 原作 Ft 與 Ba.LENS 使用同一組光紋。
+const LENS_SKILLS = new Set([
+  'napalm', 'holy_light', 'atk_bow', 'double_strafe', 'arrow_repel', 'throw_stone', 'shuriken', 'kunai', 'huuma',
+  'atk_shuriken', 'spear_boomerang', 'beast_strafing', 'phantasmic_arrow', 'arrow_vulcan', 'finger_offensive', 'axe_boomerang',
+]);
 const FIRE_BOLT_FRAMES = Array.from({ length: 6 }, (_, i) => `tex_firebolt${i + 1}`);
 
 /** soul_linker Hu。落下弧線用二次時間，貼圖每 30 ms 換格。 */
@@ -61,6 +67,10 @@ export class MageSkillVisuals {
   private soulIndex = 0;
   private boltIndex = 0;
   private windIndex = 0;
+  private impactIndex = 0;
+  private fireHitIndex = 0;
+  private readonly cameraRight = new THREE.Vector3();
+  private readonly cameraUp = new THREE.Vector3();
   private disposed = false;
 
   constructor(
@@ -79,9 +89,138 @@ export class MageSkillVisuals {
         this.addStr(`str_windhit${this.windIndex++ % 3 + 1}`, event, 0.55);
         break;
       case 'fx_napalm': this.addNapalm(event); break;
-      case 'fx_soul_strike': this.addSoul({ x: player.x, y: player.y }, event, this.soulIndex++); break;
+      case 'fx_soul_strike':
+        this.fileTexture('tex_lens1');
+        this.fileTexture('tex_lens2');
+        this.addSoul({ x: player.x, y: player.y }, event, this.soulIndex++);
+        break;
+      case 'fx_soul_strike_hit': this.addLens(event); break;
       case 'fx_thunderstorm': this.addStr('str_thunderstorm', event, 0.84); break;
     }
+  }
+
+  addImpact(event: Extract<BattleEvent, { type: 'damage' }>): void {
+    if (LENS_SKILLS.has(event.skillId)) {
+      this.addLens(event);
+      return;
+    }
+    switch (event.skillId) {
+      case 'firebolt': this.addFireHit(event); break;
+      case 'jupitel_thunder': this.addStr('str_lightning', event, 0.5); break;
+      case 'acid_terror': this.addStr('str_venomsplasher', event, 0.5); break;
+      case 'venom_knife': this.addVenomHit(event); break;
+      case 'shield_bash': this.addShieldHit(event, 2); break;
+      case 'shield_boomerang':
+      case 'shield_charge': this.addShieldHit(event, 1); break;
+      case 'atk_infused':
+        if (event.element === 'wind') this.addStr(`str_windhit${this.windIndex++ % 3 + 1}`, event, 0.55);
+        else if (event.element === 'water') this.addStr('str_freeze', event, 0.55);
+        else this.addFireHit(event);
+        break;
+    }
+  }
+
+  private addFireHit(point: Point): void {
+    this.addStr(`str_firehit${this.fireHitIndex++ % 3 + 1}`, point, 0.55);
+  }
+
+  private addLens(point: Point): void {
+    const textures = [this.fileTexture('tex_lens1'), this.fileTexture('tex_lens2')];
+    if (!textures[0] || !textures[1]) return;
+    const index = this.impactIndex++;
+    const rays = LENS_SECTORS.map((degrees, i) => {
+      const sprite = this.sprite(THREE.AdditiveBlending);
+      const angle = THREE.MathUtils.degToRad(degrees + (index * 13 + i * 11) % 19 - 9);
+      sprite.name = 'skill-hit-lens';
+      sprite.material.map = textures[i % 2]!;
+      sprite.material.rotation = -angle;
+      sprite.center.set(0.5, 0);
+      return { sprite, angle, life: 200 + (index * 31 + i * 53) % 150 };
+    });
+    this.effects.push({
+      age: 0,
+      duration: 350,
+      frame: (age, opacity) => {
+        this.cameraRight.setFromMatrixColumn(this.camera.matrixWorld, 0);
+        this.cameraUp.setFromMatrixColumn(this.camera.matrixWorld, 1);
+        for (const { sprite, angle, life } of rays) {
+          const progress = Math.min(1, age / life);
+          sprite.visible = progress < 1 && Boolean(sprite.material.map?.image);
+          if (!sprite.visible) continue;
+          sprite.scale.set(32 - 30 * progress, 10 + 55 * progress, 1);
+          sprite.material.opacity = (1 - progress) * opacity;
+          this.place(sprite, point.x, point.y, 30);
+          const spread = 6 + 10 * progress;
+          sprite.position.addScaledVector(this.cameraRight, Math.sin(angle) * spread);
+          sprite.position.addScaledVector(this.cameraUp, Math.cos(angle) * spread);
+        }
+      },
+      dispose: () => this.removeSprites(rays.map(({ sprite }) => sprite)),
+    });
+  }
+
+  private addVenomHit(point: Point): void {
+    const texture = this.fileTexture('tex_pok1');
+    if (!texture) return;
+    const sprites = Array.from({ length: 8 }, () => this.sprite(THREE.AdditiveBlending));
+    for (const sprite of sprites) {
+      sprite.material.map = texture;
+      sprite.material.color.setHex(0xc89cf0);
+    }
+    this.effects.push({
+      age: 0,
+      duration: 800,
+      frame: (age, opacity) => {
+        const image = texture.image as HTMLImageElement | undefined;
+        if (!image) return;
+        this.cameraRight.setFromMatrixColumn(this.camera.matrixWorld, 0);
+        this.cameraUp.setFromMatrixColumn(this.camera.matrixWorld, 1);
+        for (const [i, sprite] of sprites.entries()) {
+          const delay = (i * 37) % 320;
+          const progress = THREE.MathUtils.clamp((age - delay) / (800 - delay), 0, 1);
+          sprite.visible = progress > 0;
+          sprite.material.opacity = Math.min(progress / 0.2, (1 - progress) / 0.8) * opacity;
+          sprite.scale.set(image.width * 0.4, image.height * 0.4, 1);
+          this.place(sprite, point.x, point.y, 0);
+          sprite.position.addScaledVector(this.cameraRight, (i * 19) % 64 - 32);
+          sprite.position.addScaledVector(this.cameraUp, (i * 11) % 32 + (52 + i * 12) * progress);
+        }
+      },
+      dispose: () => this.removeSprites(sprites),
+    });
+  }
+
+  private addShieldHit(point: Point, size: number): void {
+    const group = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 32), new THREE.MeshBasicMaterial({
+      color: 0xffd25a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    const bar = new THREE.PlaneGeometry(3, 1);
+    const light = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const vertical = new THREE.Mesh(bar, light);
+    const horizontal = new THREE.Mesh(bar, light);
+    horizontal.rotation.z = Math.PI / 2;
+    group.add(ring, vertical, horizontal);
+    group.position.set(point.x, this.ground(point.x, point.y) + 2, point.y);
+    this.group.add(group);
+    this.effects.push({
+      age: 0,
+      duration: 260,
+      frame: (age, opacity) => {
+        const progress = age / 260;
+        group.quaternion.copy(this.camera.quaternion);
+        ring.scale.setScalar((8 + 22 * progress) * size);
+        vertical.scale.y = horizontal.scale.y = 28 * size * (1 - progress / 2);
+        ring.material.opacity = light.opacity = (1 - progress) * opacity;
+      },
+      dispose: () => {
+        group.removeFromParent();
+        ring.geometry.dispose();
+        ring.material.dispose();
+        bar.dispose();
+        light.dispose();
+      },
+    });
   }
 
   /** soul_linker Fire Wall 的每個火焰格各自播放 STR，跟隨模擬位置與存活時間。 */
@@ -213,6 +352,7 @@ export class MageSkillVisuals {
   }
 
   private addStr(id: string, point: Point, scale: number): void {
+    if (!this.manifest.str?.[id]) return;
     void this.loadStr(id).then((asset) => {
       if (!this.disposed) this.effects.push(this.makeStr(asset, () => point, scale));
     }).catch(() => undefined);
@@ -328,10 +468,10 @@ export class MageSkillVisuals {
       }
       this.effects.push({
         age: 0,
-        duration: SOUL_DURATION + (SOUL_TRAIL_COUNT - 1) * SOUL_TRAIL_DELAY,
+        duration: SOUL_STRIKE_FLIGHT_MS + (SOUL_TRAIL_COUNT - 1) * SOUL_TRAIL_DELAY,
         frame: (age, opacity) => {
           for (const [i, sprite] of sprites.entries()) {
-            const progress = (age - i * SOUL_TRAIL_DELAY) / SOUL_DURATION;
+            const progress = (age - i * SOUL_TRAIL_DELAY) / SOUL_STRIKE_FLIGHT_MS;
             sprite.visible = progress > 0 && progress < 1;
             if (!sprite.visible) continue;
             const pose = mageSoulPose(source, target, index, progress);

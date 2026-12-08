@@ -36,9 +36,10 @@ import {
 import { festivalRitualAreas } from '../model/festival-rare';
 import { gemIconForValue } from '../model/loot-system';
 import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite-fight';
-import { BattleHitFeedback, criticalNumberScale, type MonsterImpactPose } from './battle-hit-feedback';
+import { BattleHitFeedback, criticalNumberScale, isDirectMonsterHit, type MonsterImpactPose } from './battle-hit-feedback';
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
 import { BattleCastBars } from './battle-cast-bars';
+import { BossWarningMaterial } from './boss-warning-material';
 import { createRodProjectileTexture } from './rod-projectile';
 import { BattleCosmeticPhysics, cosmeticDeaths, nearbyDropSource, type CosmeticDeath } from './battle-cosmetic-physics';
 import { CastleEliteFightView } from './castle-elite-fight-view';
@@ -351,7 +352,6 @@ const BOSS_TRACE_COLORS: Readonly<Record<BattleBossTrace['style'], number>> = {
   ink_frame: 0x321040, ink_clean: 0xe8d8bc, ink_water: 0x75ceff,
 };
 
-const WARNING_TINT = { poison: 0x73d24d, safe: 0x77ef86, shadow: 0x703b8c, tier3: 0xad60ef } as const;
 
 type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'> & {
   readonly expiresAtMs?: number;
@@ -1681,17 +1681,19 @@ export class BattleScene {
     const area = boss ?? { kind: 'circle', x: warning.x, y: warning.y, radius: warning.radius };
     let mesh = this.telegraphMeshes.get(id);
     if (!mesh) {
-      mesh = new THREE.Mesh(bossAreaGeometry(area, true), new THREE.MeshBasicMaterial({
-        color: boss?.tint ? WARNING_TINT[boss.tint] : 0xff2222,
+      mesh = new THREE.Mesh(bossAreaGeometry(area, !boss), boss ? new BossWarningMaterial() : new THREE.MeshBasicMaterial({
+        color: 0xff2222,
         transparent: true,
         side: THREE.DoubleSide,
         depthWrite: false,
       }));
+      if (boss) mesh.renderOrder = 1;
       this.telegraphMeshes.set(id, mesh);
       this.world.sceneRef.add(mesh);
     }
-    this.placeBossArea(mesh, area, 1);
-    mesh.material.opacity = telegraphOpacity(warning.remainingMs, warning.totalMs);
+    this.placeBossArea(mesh, area, boss ? 1.5 : 1);
+    if (boss && mesh.material instanceof BossWarningMaterial) mesh.material.update(boss);
+    else mesh.material.opacity = telegraphOpacity(warning.remainingMs, warning.totalMs);
   }
 
   private placeBossArea(mesh: EffectMesh, area: BattleBossArea, lift: number): void {
@@ -1704,6 +1706,7 @@ export class BattleScene {
   private renderEvents(events: readonly BattleEvent[], state: BattleState, timestamp: number): void {
     for (const event of events) {
       if (event.type === 'damage' || event.type === 'heal') {
+        if (isDirectMonsterHit(event)) this.mageVisuals.addImpact(event);
         this.spawnDamageNumber(event.x, event.y, event.amount, damageNumberColor(event),
           event.type === 'damage' && event.crit ? timestamp : undefined);
       } else if (event.type === 'fx') {

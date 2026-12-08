@@ -162,7 +162,7 @@ import {
   type TalentHookRuntimeState,
 } from './talent-hooks';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
-import { BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound } from './battle-skill-audio';
+import { BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, SOUL_STRIKE_FLIGHT_MS } from './battle-skill-audio';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from './data/skill-specs.data';
 import {
   type RuntimePickup,
@@ -3312,8 +3312,17 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (result.amount <= 0) return;
     const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
     const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
-      typeof soundOverride === 'string' ? soundOverride : undefined);
-    if (hitSound) this.events.push({ type: 'sfx', ...hitSound, volume: 0.3 });
+      typeof soundOverride === 'string' ? soundOverride : undefined, params.element);
+    if (params.skillId === 'soul_strike') {
+      const { x, y } = monster;
+      // 傷害仍在本步結算。命中音與光紋在畫面中的聖靈飛抵時一起發出。
+      this.scheduled.push({ delayMs: SOUL_STRIKE_FLIGHT_MS, fn: () => {
+        this.events.push({ type: 'fx', x, y, radius: 30, fx: 'fx_soul_strike_hit' });
+        if (hitSound) this.events.push({ type: 'sfx', ...hitSound, volume: 0.3 });
+      } });
+    } else if (hitSound) {
+      this.events.push({ type: 'sfx', ...hitSound, volume: 0.3 });
+    }
     if (guardReduction > 0) this.bossAttacks.markGuardHit(monster, this.elapsedMs);
 
     // 擴充模式（E3）：睡眠怪物受到直接傷害立即驚醒（本擊已於 computeSkillDamage 套用 +50% 暴擊率）

@@ -250,6 +250,8 @@ describe('BattleScene 畫面設定', () => {
       scene.render({ ...emptyState, monsters: [boss] }, []);
       const line = scene['telegraphMeshes'].get('boss:1')!;
       const cone = scene['telegraphMeshes'].get('boss:2')!;
+      expect(line.material.depthTest).toBe(false);
+      expect(cone.material.depthTest).toBe(false);
       line.updateMatrixWorld(true);
       cone.updateMatrixWorld(true);
       const lineEnd = line.localToWorld(new Vector3(210, 0, 0));
