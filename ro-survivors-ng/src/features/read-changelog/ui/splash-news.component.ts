@@ -55,6 +55,7 @@ import { ChangelogComponent } from './changelog.component';
       flex-direction: column;
       box-sizing: border-box;
       width: min(100%, 640px);
+      zoom: var(--sp-news-zoom, 1);
       min-width: 0;
       color: var(--ro-text);
     }

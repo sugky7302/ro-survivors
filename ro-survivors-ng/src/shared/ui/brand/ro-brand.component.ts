@@ -98,7 +98,7 @@ export type RoBrandVariant = 'splash' | 'compact';
       -webkit-text-fill-color: transparent;
     }
     .brand.splash .brand-ro {
-      font-size: clamp(64px, 10vw, 150px);
+      font-size: var(--ro-brand-splash-ro-size, clamp(64px, 10vw, 150px));
       filter: drop-shadow(2px 0 0 #5a3206) drop-shadow(-2px 0 0 #5a3206)
         drop-shadow(0 -2px 0 #5a3206) drop-shadow(0 4px 0 #5a3206)
         drop-shadow(0 10px 14px rgb(40 30 10 / 0.4));
@@ -123,7 +123,7 @@ export type RoBrandVariant = 'splash' | 'compact';
     }
     .brand.splash .brand-sub {
       padding: 0.12em 1.1em 0.1em;
-      font-size: clamp(24px, 3.6vw, 54px);
+      font-size: var(--ro-brand-splash-name-size, clamp(24px, 3.6vw, 54px));
       filter: drop-shadow(0 8px 10px rgb(20 40 110 / 0.35));
     }
     .brand.compact .brand-sub {
@@ -139,7 +139,7 @@ export type RoBrandVariant = 'splash' | 'compact';
       text-shadow: none;
     }
     .brand.splash .brand-pill {
-      font-size: clamp(13px, 1.3vw, 18px);
+      font-size: var(--ro-brand-splash-subtitle-size, clamp(13px, 1.3vw, 18px));
       letter-spacing: 0.5px;
       padding: 6px 14px;
       box-shadow: 0 2px 8px rgb(36 65 142 / 0.18);
