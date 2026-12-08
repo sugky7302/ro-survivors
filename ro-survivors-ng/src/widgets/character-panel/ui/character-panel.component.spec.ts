@@ -6,6 +6,7 @@ import { isAccountStashV1, normalizeAccountStash, type AccountStashV1 } from '@e
 import { createCharacter, initialStats, isCharacterV1, type Character } from '@entities/character';
 import { getJobTalents } from '@entities/talent';
 import { LocalPresetRepository, captureLoadoutPreset } from '@features/loadout-presets';
+import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { OverlayService } from '@shared/ui';
 import { CharacterPanelComponent } from '../index';
@@ -77,9 +78,11 @@ async function answer(fixture: ComponentFixture<CharacterPanelComponent>, action
 }
 
 describe('CharacterPanelComponent', () => {
-  it('C3 預設裝備並切換 7 個分頁，點數只在對應分頁顯示', () => {
+  it('C3 預設裝備並切換七個分頁，兩種未分配點數保持可見', async () => {
     const { fixture } = createFixture();
     const el = fixture.nativeElement as HTMLElement;
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    fixture.detectChanges();
 
     const tabs = el.querySelectorAll('[role="tab"]');
     expect(tabs.length).toBe(7);
@@ -94,10 +97,44 @@ describe('CharacterPanelComponent', () => {
       selectTab(fixture, index);
       expect(el.querySelector(selector)).toBeTruthy();
       expect(el.querySelectorAll('[role="tab"]')[index].getAttribute('aria-selected')).toBe('true');
-      const [statPoints, talentPoints] = el.querySelectorAll<HTMLElement>('.cp-header .points-pill');
-      expect(statPoints.style.visibility).toBe(index === 5 ? 'visible' : 'hidden');
-      expect(talentPoints.style.visibility).toBe(index === 6 ? 'visible' : 'hidden');
+      expect(el.querySelector('[data-points="stats"]')?.textContent?.trim()).toBe('剩餘點數： 80');
+      expect(el.querySelector('[data-points="talents"]')?.textContent?.trim()).toBe('10 天賦點數');
     }
+  });
+
+  it('各自依點數隱藏零值，七個分頁均顯示剩餘點數', async () => {
+    const { fixture, character } = createFixture();
+    const root: HTMLElement = fixture.nativeElement;
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    const firstTalent = getJobTalents('swordsman').find((node) => node.row === 0 && !node.req)!;
+    const spentStats = { ...initialStats(), str: 9, agi: 9, vit: 9 };
+    const availableStats = { ...initialStats(), str: 16, dex: 6 };
+    const cases = [
+      { stats: spentStats, talents: { [firstTalent.id]: 1 }, visible: [] },
+      { stats: spentStats, talents: {}, visible: ['1 天賦點數'] },
+      { stats: availableStats, talents: { [firstTalent.id]: 1 }, visible: ['剩餘點數： 3'] },
+      { stats: availableStats, talents: {}, visible: ['剩餘點數： 3', '1 天賦點數'] },
+    ];
+
+    for (const { stats, talents, visible } of cases) {
+      fixture.componentRef.setInput('character', { ...character, level: 1, jobLevel: 1, stats, talents });
+      fixture.detectChanges();
+      for (let tab = 0; tab < 7; tab++) {
+        selectTab(fixture, tab);
+        expect([...root.querySelectorAll('.cp-header .points-pill')].map((pill) => pill.textContent?.trim())).toEqual(visible);
+      }
+    }
+  });
+
+  it('點選標頭的素質與天賦點數會切換到對應分頁', () => {
+    const { fixture } = createFixture();
+    const root: HTMLElement = fixture.nativeElement;
+    click(fixture, '[data-points="stats"]');
+    expect(fixture.componentInstance.activeTab()).toBe('stats');
+    expect(root.querySelector('ro-stats-tab')).toBeTruthy();
+    click(fixture, '[data-points="talents"]');
+    expect(fixture.componentInstance.activeTab()).toBe('talents');
+    expect(root.querySelector('ro-talents-tab')).toBeTruthy();
   });
 
   it('C3 裝備與背包標記本職未讀裝備，查看單件才清除其標記', () => {
@@ -377,14 +414,14 @@ describe('CharacterPanelComponent', () => {
 
     // 2. 素質分頁：數值為 1 時 − 按鈕停用；+ STR 後剩餘點數減少且受影響的衍生屬性顯示 ▲，− STR 後顯示 ▼
     selectTab(fixture, 5);
-    const statPillBefore = root.querySelectorAll<HTMLElement>('.cp-header .points-pill')[0].textContent;
+    const statPillBefore = root.querySelector('[data-points="stats"]')?.textContent;
     const minusStr = () => root.querySelector<HTMLButtonElement>('#cp-prim button[aria-label="− STR"]')!;
     const plusStr = () => root.querySelector<HTMLButtonElement>('#cp-prim button[aria-label="+ STR"]')!;
     expect(minusStr().disabled).toBe(true);
     expect(plusStr().disabled).toBe(false);
 
     click(fixture, '#cp-prim button[aria-label="+ STR"]');
-    expect(root.querySelectorAll<HTMLElement>('.cp-header .points-pill')[0].textContent).not.toBe(statPillBefore);
+    expect(root.querySelector('[data-points="stats"]')?.textContent).not.toBe(statPillBefore);
     expect(minusStr().disabled).toBe(false);
     expect(root.querySelector('#cp-derived .derived-item.hit.up dd')?.textContent).toContain('▲');
 
@@ -398,7 +435,7 @@ describe('CharacterPanelComponent', () => {
 
     // 3. 天賦分頁：懸停未達前置條件的節點，Tooltip 顯示鎖定原因（.req）；投點後頁首天賦點數減少
     selectTab(fixture, 6);
-    const talentPillBefore = root.querySelectorAll<HTMLElement>('.cp-header .points-pill')[1].textContent;
+    const talentPillBefore = root.querySelector('[data-points="talents"]')?.textContent;
     const lockedNode = getJobTalents('swordsman').find((n) => !!n.req)!;
     const lockedBtn = root.querySelector<HTMLButtonElement>(`[data-talent-id="${lockedNode.id}"]`)!;
     expect(lockedBtn.classList.contains('locked')).toBe(true);
@@ -408,7 +445,7 @@ describe('CharacterPanelComponent', () => {
 
     const openNode = getJobTalents('swordsman').find((n) => n.row === 0 && !n.req)!;
     click(fixture, `[data-talent-id="${openNode.id}"]`);
-    expect(root.querySelectorAll<HTMLElement>('.cp-header .points-pill')[1].textContent).not.toBe(talentPillBefore);
+    expect(root.querySelector('[data-points="talents"]')?.textContent).not.toBe(talentPillBefore);
   });
 });
 

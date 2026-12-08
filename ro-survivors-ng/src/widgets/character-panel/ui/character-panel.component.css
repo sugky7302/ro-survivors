@@ -54,7 +54,13 @@ ro-character-panel {
     white-space: nowrap;
   }
 
+  .cp-points {
+    justify-self: end;
+  }
+
   .points-pill {
+    cursor: pointer;
+    font-family: inherit;
     font-weight: 800;
     font-size: var(--fs-xs);
     padding: 2px 10px;
@@ -65,10 +71,9 @@ ro-character-panel {
     border: 1px solid #bccdf2;
   }
 
-  .points-pill.none {
-    color: var(--ro-muted);
-    background: var(--ro-panel-2);
-    border-color: var(--ro-line);
+  .points-pill:focus-visible {
+    outline: 2px solid var(--ro-blue-2);
+    outline-offset: 2px;
   }
 
   .cp-tabrow {

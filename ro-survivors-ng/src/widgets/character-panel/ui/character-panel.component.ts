@@ -127,12 +127,12 @@ import { TalentsTabComponent } from './talents-tab.component';
           <div [style.width.%]="baseExpPct()"></div>
         </div>
         <div class="muted exp-text">{{ baseExpText() }}</div>
-        <div
-          class="points-pill"
-          [class.none]="statPointsLeft() === 0"
-          [style.visibility]="activeTab() === 'stats' ? 'visible' : 'hidden'"
-        >
-          {{ 'Puntos restantes:' | translate }} {{ statPointsLeft() }}
+        <div class="cp-points">
+          @if (statPointsLeft() > 0) {
+            <button type="button" class="points-pill" data-points="stats" (click)="onTabChange('stats')">
+              {{ 'Puntos restantes:' | translate }} {{ statPointsLeft() }}
+            </button>
+          }
         </div>
 
         <b class="cp-lv">Job Lv {{ character().jobLevel }}</b>
@@ -140,12 +140,12 @@ import { TalentsTabComponent } from './talents-tab.component';
           <div [style.width.%]="jobExpPct()"></div>
         </div>
         <div class="muted exp-text">{{ jobExpText() }}</div>
-        <div
-          class="points-pill"
-          [class.none]="talentPointsLeft() === 0"
-          [style.visibility]="activeTab() === 'talents' ? 'visible' : 'hidden'"
-        >
-          {{ talentPointsText() }}
+        <div class="cp-points">
+          @if (talentPointsLeft() > 0) {
+            <button type="button" class="points-pill" data-points="talents" (click)="onTabChange('talents')">
+              {{ talentPointsText() }}
+            </button>
+          }
         </div>
       </div>
 
