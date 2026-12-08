@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./talent-effects.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "details": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "extByRank": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "readOnly": true,
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1
+              },
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          },
+          "gearStat": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "weapons": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "statByRank": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "readOnly": true,
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                }
+              },
+              "extByRank": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "readOnly": true,
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "required": [
+              "weapons"
+            ],
+            "additionalProperties": false
+          },
+          "modHitSkill": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modHitByRank": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "readOnly": true,
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1
+              },
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "boolean",
+                  "string"
+                ]
+              }
+            }
+          },
+          "modAlso": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "modOwn": {
+            "readOnly": true,
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "finAutoHooks": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string",
+            "minLength": 1
+          },
+          "chance": {
+            "type": "number"
+          },
+          "mult": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "skill",
+          "chance",
+          "mult"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "finFieldHooks": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pctPerSec": {
+            "type": "number"
+          },
+          "secs": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "skill",
+          "pctPerSec",
+          "secs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "finChainSkills": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "finExecuteHooks": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hp": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "skill",
+          "hp"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "finRefreshSkills": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "finLeechHooks": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string",
+            "minLength": 1
+          },
+          "v": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "skill",
+          "v"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "finEmpowerHooks": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string",
+            "minLength": 1
+          },
+          "buff": {
+            "type": "string",
+            "minLength": 1
+          },
+          "v": {
+            "type": "number"
+          },
+          "secs": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "skill",
+          "buff",
+          "v",
+          "secs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "stepCastBuffHooks": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "k": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skill": {
+            "type": "string",
+            "minLength": 1
+          },
+          "buff": {
+            "type": "string",
+            "minLength": 1
+          },
+          "secs": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "k",
+          "skill",
+          "buff",
+          "secs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "allBundleTalentExtKeys": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "details",
+    "finAutoHooks",
+    "finFieldHooks",
+    "finChainSkills",
+    "finExecuteHooks",
+    "finRefreshSkills",
+    "finLeechHooks",
+    "finEmpowerHooks",
+    "stepCastBuffHooks",
+    "allBundleTalentExtKeys"
+  ],
+  "additionalProperties": false
+}

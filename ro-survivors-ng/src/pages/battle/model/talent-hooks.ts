@@ -25,7 +25,7 @@ import {
   FIN_LEECH_HOOKS,
   FIN_REFRESH_SKILLS,
   STEP_CAST_BUFF_HOOKS,
-} from './data/talent-effects.data';
+} from './talent-effects';
 import { type BattleDerivedPower, queryTalentExt } from './player-init';
 import { skillCastVolume } from './battle-skill-audio';
 

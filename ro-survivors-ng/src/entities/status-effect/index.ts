@@ -28,12 +28,12 @@ export {
   STATUS_DOT_INTERVAL_SEC,
   STATUS_LABEL_KEYS,
   STATUS_RESISTANCE_CAP_STAT,
-} from './model/data/expanded-statuses.data';
+} from './model/expanded-statuses';
 export {
   HARD_CC_IMMUNITY_SEC,
   MONSTER_STATUS_ATTACKS,
   MONSTER_STATUS_ATTACK_LIST,
-} from './model/data/monster-status-attacks.data';
+} from './model/monster-status-attacks';
 
 export {
   applyDamageToActiveStatuses,

@@ -59,7 +59,7 @@ import {
   gearDropRate,
 } from './battle-constants';
 import { type BattleGemIcon, type BattleMapBounds, BattlePickupKind, type BattlePickupState } from './battle-state';
-import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from './data/battle-tables.data';
+import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from './battle-tables';
 import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint } from './nearest-walkable';
 import type { RuntimeMonster } from './wave-spawner';
 

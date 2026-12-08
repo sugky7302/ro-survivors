@@ -21,7 +21,7 @@ import {
   type BattleSkillSlotState,
 } from './battle-state';
 import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
-import { RUN_ITEM_SPECS } from './data/battle-tables.data';
+import { RUN_ITEM_SPECS } from './battle-tables';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, getJobSkillPool } from '@entities/skill';
 import { rollQualityIndex } from './loot-system';
 import { getSkillAspectRemaining, type RuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';

@@ -6,11 +6,11 @@
 import {
   EXPANDED_STATUS_CATALOG,
   STATUS_RESISTANCE_CAP_STAT,
-} from './data/expanded-statuses.data';
+} from './expanded-statuses';
 import {
   MONSTER_STATUS_ATTACKS,
   MONSTER_STATUS_ATTACK_LIST,
-} from './data/monster-status-attacks.data';
+} from './monster-status-attacks';
 import {
   EXPANDED_STATUS_IDS,
   StatusEffectCategory,

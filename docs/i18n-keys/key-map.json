@@ -1369,18 +1369,21 @@
     ],
     "Ataque: Arco": [
       "app.legacyA.ataqueArco",
-      "battle.dataLabel.attackBowX7a6249fd"
+      "battle.dataLabel.attackBowX7a6249fd",
+      "skill.atkBow.battleName"
     ],
     "Ataque: Arma a dos manos": [
       "app.legacyA.ataqueArmaADosManos"
     ],
     "Ataque: Arma de fuego": [
       "app.legacyA.ataqueArmaDeFuego",
-      "battle.dataLabel.attackGunX8dd14b72"
+      "battle.dataLabel.attackGunX8dd14b72",
+      "skill.atkGun.battleName"
     ],
     "Ataque: Báculo": [
       "app.legacyA.ataqueBaculo",
-      "battle.dataLabel.attackRodXf982f9fd"
+      "battle.dataLabel.attackRodXf982f9fd",
+      "skill.atkRod.battleName"
     ],
     "Ataque básico": [
       "equipment.affix.basic",
@@ -1399,71 +1402,88 @@
     ],
     "Ataque: Daga": [
       "app.legacyA.ataqueDaga",
-      "battle.dataLabel.attackDaggerXd406ef15"
+      "battle.dataLabel.attackDaggerXd406ef15",
+      "skill.atkDagger.battleName"
     ],
     "Ataque: Espada": [
       "app.legacyA.ataqueEspada",
-      "battle.dataLabel.attackSwordX3456387e"
+      "battle.dataLabel.attackSwordX3456387e",
+      "skill.atkSword.battleName"
     ],
     "Ataque: Espada a dos manos": [
       "app.legacyA.ataqueEspadaADosManos",
-      "battle.dataLabel.attackTwoHandedSwordXe1040436"
+      "battle.dataLabel.attackTwoHandedSwordXe1040436",
+      "skill.atkTwohand.battleName"
     ],
     "Ataque: Hacha": [
       "app.legacyA.ataqueHacha",
-      "battle.dataLabel.attackAxeX5e6367b8"
+      "battle.dataLabel.attackAxeX5e6367b8",
+      "skill.atkAxe.battleName"
     ],
     "Ataque: Hacha a dos manos": [
       "app.legacyA.ataqueHachaADosManos",
-      "battle.dataLabel.attackTwoHandedAxeX45f0cef0"
+      "battle.dataLabel.attackTwoHandedAxeX45f0cef0",
+      "skill.atkAxe2.battleName"
     ],
     "Ataque: Huuma": [
       "app.legacyA.ataqueHuuma",
-      "battle.dataLabel.attackHuumaX32fff727"
+      "battle.dataLabel.attackHuumaX32fff727",
+      "skill.atkShuriken.battleName"
     ],
     "Ataque: Infusión elemental": [
       "app.legacyA.ataqueInfusionElemental",
-      "battle.dataLabel.attackElementalInfusionX17242dbf"
+      "battle.dataLabel.attackElementalInfusionX17242dbf",
+      "skill.atkInfused.battleName"
     ],
     "Ataque: Infusión elemental (cuerpo a cuerpo)": [
       "app.legacyA.ataqueInfusionElementalCuerpoACuerpo",
-      "battle.dataLabel.attackElementalInfusionMeleeX89c65f88"
+      "battle.dataLabel.attackElementalInfusionMeleeX89c65f88",
+      "skill.atkInfusedMelee.battleName"
     ],
     "Ataque: Instrumento": [
       "app.legacyA.ataqueInstrumento",
-      "battle.dataLabel.attackInstrumentX582a152c"
+      "battle.dataLabel.attackInstrumentX582a152c",
+      "skill.atkInstrument.battleName"
     ],
     "Ataque: Katar": [
       "app.legacyA.ataqueKatar",
-      "battle.dataLabel.attackKatarXe5e5d775"
+      "battle.dataLabel.attackKatarXe5e5d775",
+      "skill.atkKatar.battleName"
     ],
     "Ataque: Lanza": [
       "app.legacyA.ataqueLanza",
-      "battle.dataLabel.attackSpearX7bf399b1"
+      "battle.dataLabel.attackSpearX7bf399b1",
+      "skill.atkSpear.battleName"
     ],
     "Ataque: Lanza a dos manos": [
       "app.legacyA.ataqueLanzaADosManos",
-      "battle.dataLabel.attackTwoHandedSpearX78dd72e6"
+      "battle.dataLabel.attackTwoHandedSpearX78dd72e6",
+      "skill.atkLance.battleName"
     ],
     "Ataque: Látigo": [
       "app.legacyA.ataqueLatigo",
-      "battle.dataLabel.attackWhipX4670d50d"
+      "battle.dataLabel.attackWhipX4670d50d",
+      "skill.atkWhip.battleName"
     ],
     "Ataque: Libro": [
       "app.legacyA.ataqueLibro",
-      "battle.dataLabel.attackBookX3866c5a0"
+      "battle.dataLabel.attackBookX3866c5a0",
+      "skill.atkBook.battleName"
     ],
     "Ataque: Maza": [
       "app.legacyA.ataqueMaza",
-      "battle.dataLabel.attackMaceXcb78f146"
+      "battle.dataLabel.attackMaceXcb78f146",
+      "skill.atkBlunt.battleName"
     ],
     "Ataque: Nudillos": [
       "app.legacyA.ataqueNudillos",
-      "battle.dataLabel.attackKnucklesX9c37731a"
+      "battle.dataLabel.attackKnucklesX9c37731a",
+      "skill.atkKnuckle.battleName"
     ],
     "Ataque: Puños": [
       "app.legacyA.ataquePunos",
-      "battle.dataLabel.attackFistsX82fc84b0"
+      "battle.dataLabel.attackFistsX82fc84b0",
+      "skill.atkFist.battleName"
     ],
     "Ataques básicos al {0}% de daño": [
       "app.legacyA.ataquesBasicosAl0DeDano"
@@ -1526,7 +1546,8 @@
     ],
     "Aturdido": [
       "app.legacyA.aturdido",
-      "hud.status.stun"
+      "hud.status.stun",
+      "battle.status.stun.label"
     ],
     "Aturdimiento": [
       "equipment.affix.stunChance",
@@ -3129,7 +3150,8 @@
     ],
     "Cegado": [
       "app.legacyC.cegado",
-      "hud.status.blind"
+      "hud.status.blind",
+      "battle.status.blind.label"
     ],
     "Cegar": [
       "app.legacyC.cegar",
@@ -3796,7 +3818,8 @@
     ],
     "Congelado": [
       "app.legacyC.congelado",
-      "hud.status.freeze"
+      "hud.status.freeze",
+      "battle.status.freeze.label"
     ],
     "Congelar": [
       "app.legacyC.congelar",
@@ -5114,7 +5137,8 @@
     ],
     "Dormido": [
       "app.legacyD.dormido",
-      "hud.status.sleep"
+      "hud.status.sleep",
+      "battle.status.sleep.label"
     ],
     "Dos cuchillas a la vez: golpes rápidos al enemigo más cercano.": [
       "app.legacyD.dosCuchillasALaVezGolpesRapidosAlEnemigoMasCer",
@@ -6302,7 +6326,8 @@
     ],
     "Envenenado": [
       "app.legacyE.envenenado",
-      "hud.status.poison"
+      "hud.status.poison",
+      "battle.status.poison.label"
     ],
     "Envenom apuñala a un enemigo más y hace +{0}% de daño.": [
       "app.legacyE.envenomApunalaAUnEnemigoMasYHace0DeDano"
@@ -11736,7 +11761,8 @@
     ],
     "Maldito": [
       "app.legacyM.maldito",
-      "hud.status.curse"
+      "hud.status.curse",
+      "battle.status.curse.label"
     ],
     "Mammonite aturde con un {0}% de probabilidad.": [
       "app.legacyM.mammoniteAturdeConUn0DeProbabilidad"
@@ -21352,7 +21378,8 @@
     ],
     "Petrificado": [
       "app.legacyP.petrificado",
-      "hud.status.petrify"
+      "hud.status.petrify",
+      "battle.status.petrify.label"
     ],
     "Petrificar": [
       "app.legacyP.petrificar",
@@ -21722,7 +21749,8 @@
       "app.legacyP.podrasEntrarDentroDeT"
     ],
     "Poison": [
-      "app.legacyP.poison"
+      "app.legacyP.poison",
+      "battle.status.poison.name"
     ],
     "Poison Bomb envenena +{0} de daño por segundo.": [
       "app.legacyP.poisonBombEnvenena0DeDanoPorSegundo"
@@ -23086,7 +23114,8 @@
     ],
     "Sangrando": [
       "app.legacyS.sangrando",
-      "hud.status.bleed"
+      "hud.status.bleed",
+      "battle.status.bleed.label"
     ],
     "Sangre caliente": [
       "app.legacyS.sangreCaliente"
@@ -23518,7 +23547,8 @@
     ],
     "Silenciado": [
       "app.legacyS.silenciado",
-      "hud.status.silence"
+      "hud.status.silence",
+      "battle.status.silence.label"
     ],
     "Silenciado por spam: podrás volver a escribir en {n} min.": [
       "app.legacyS.silenciadoPorSpamPodrasVolverAEscribirEnNMin"
@@ -28858,7 +28888,8 @@
     "Stone Curse": [
       "skill.stoneCurse.name",
       "talent.mage2StoneCurse.name",
-      "skill.stoneCurse.originalName"
+      "skill.stoneCurse.originalName",
+      "battle.status.petrify.name"
     ],
     "Storm Gust": [
       "skill.stormGust.name",
@@ -37207,6 +37238,27 @@
     ],
     "貫穿": [
       "equipment.catalogText.t523c3f85233a"
+    ],
+    "Sleep": [
+      "battle.status.sleep.name"
+    ],
+    "Curse": [
+      "battle.status.curse.name"
+    ],
+    "Silence": [
+      "battle.status.silence.name"
+    ],
+    "Stun": [
+      "battle.status.stun.name"
+    ],
+    "Freeze": [
+      "battle.status.freeze.name"
+    ],
+    "Blind": [
+      "battle.status.blind.name"
+    ],
+    "Bleeding": [
+      "battle.status.bleed.name"
     ]
   },
   "item": {
@@ -88456,6 +88508,158 @@
     },
     "equipment.catalogText.t9fc252c8f717": {
       "source": "Llegada",
+      "context": "text"
+    },
+    "skill.atkBow.battleName": {
+      "source": "Ataque: Arco",
+      "context": "text"
+    },
+    "skill.atkGun.battleName": {
+      "source": "Ataque: Arma de fuego",
+      "context": "text"
+    },
+    "skill.atkShuriken.battleName": {
+      "source": "Ataque: Huuma",
+      "context": "text"
+    },
+    "skill.atkRod.battleName": {
+      "source": "Ataque: Báculo",
+      "context": "text"
+    },
+    "skill.atkInfused.battleName": {
+      "source": "Ataque: Infusión elemental",
+      "context": "text"
+    },
+    "skill.atkInfusedMelee.battleName": {
+      "source": "Ataque: Infusión elemental (cuerpo a cuerpo)",
+      "context": "text"
+    },
+    "skill.atkSword.battleName": {
+      "source": "Ataque: Espada",
+      "context": "text"
+    },
+    "skill.atkTwohand.battleName": {
+      "source": "Ataque: Espada a dos manos",
+      "context": "text"
+    },
+    "skill.atkAxe.battleName": {
+      "source": "Ataque: Hacha",
+      "context": "text"
+    },
+    "skill.atkAxe2.battleName": {
+      "source": "Ataque: Hacha a dos manos",
+      "context": "text"
+    },
+    "skill.atkSpear.battleName": {
+      "source": "Ataque: Lanza",
+      "context": "text"
+    },
+    "skill.atkLance.battleName": {
+      "source": "Ataque: Lanza a dos manos",
+      "context": "text"
+    },
+    "skill.atkDagger.battleName": {
+      "source": "Ataque: Daga",
+      "context": "text"
+    },
+    "skill.atkBlunt.battleName": {
+      "source": "Ataque: Maza",
+      "context": "text"
+    },
+    "skill.atkFist.battleName": {
+      "source": "Ataque: Puños",
+      "context": "text"
+    },
+    "skill.atkKatar.battleName": {
+      "source": "Ataque: Katar",
+      "context": "text"
+    },
+    "skill.atkKnuckle.battleName": {
+      "source": "Ataque: Nudillos",
+      "context": "text"
+    },
+    "skill.atkBook.battleName": {
+      "source": "Ataque: Libro",
+      "context": "text"
+    },
+    "skill.atkInstrument.battleName": {
+      "source": "Ataque: Instrumento",
+      "context": "text"
+    },
+    "skill.atkWhip.battleName": {
+      "source": "Ataque: Látigo",
+      "context": "text"
+    },
+    "battle.status.stun.label": {
+      "source": "Aturdido",
+      "context": "text"
+    },
+    "battle.status.freeze.label": {
+      "source": "Congelado",
+      "context": "text"
+    },
+    "battle.status.petrify.label": {
+      "source": "Petrificado",
+      "context": "text"
+    },
+    "battle.status.sleep.label": {
+      "source": "Dormido",
+      "context": "text"
+    },
+    "battle.status.poison.label": {
+      "source": "Envenenado",
+      "context": "text"
+    },
+    "battle.status.curse.label": {
+      "source": "Maldito",
+      "context": "text"
+    },
+    "battle.status.silence.label": {
+      "source": "Silenciado",
+      "context": "text"
+    },
+    "battle.status.blind.label": {
+      "source": "Cegado",
+      "context": "text"
+    },
+    "battle.status.bleed.label": {
+      "source": "Sangrando",
+      "context": "text"
+    },
+    "battle.status.sleep.name": {
+      "source": "Sleep",
+      "context": "text"
+    },
+    "battle.status.curse.name": {
+      "source": "Curse",
+      "context": "text"
+    },
+    "battle.status.silence.name": {
+      "source": "Silence",
+      "context": "text"
+    },
+    "battle.status.stun.name": {
+      "source": "Stun",
+      "context": "text"
+    },
+    "battle.status.freeze.name": {
+      "source": "Freeze",
+      "context": "text"
+    },
+    "battle.status.petrify.name": {
+      "source": "Stone Curse",
+      "context": "text"
+    },
+    "battle.status.poison.name": {
+      "source": "Poison",
+      "context": "text"
+    },
+    "battle.status.blind.name": {
+      "source": "Blind",
+      "context": "text"
+    },
+    "battle.status.bleed.name": {
+      "source": "Bleeding",
       "context": "text"
     }
   },

@@ -35,7 +35,7 @@ export {
   FIN_REFRESH_SKILLS,
   STEP_CAST_BUFF_HOOKS,
   TALENT_EFFECT_DETAILS,
-} from './data/talent-effects.data';
+} from './talent-effects';
 export type {
   FinAutoHookSpec,
   FinEmpowerHookSpec,
@@ -45,7 +45,7 @@ export type {
   StepCastBuffHookSpec,
   TalentEffectDetail,
   TalentGearStatDetail,
-} from './data/talent-effects.data';
+} from './talent-effects';
 export { SKILL_REGISTRY } from '@entities/skill';
 export type { SkillRegKind, SkillRegistryEntry } from '@entities/skill';
 export {
@@ -94,12 +94,12 @@ export {
   MONSTER_CARD_DROPS,
   MONSTER_GEAR_DROPS,
   RUN_ITEM_SPECS,
-} from './data/battle-tables.data';
+} from './battle-tables';
 export type {
   MonsterGearDropEntry,
   RunItemSpec,
   RunItemStatRatio,
-} from './data/battle-tables.data';
+} from './battle-tables';
 export {
   createWaveSpawnerState,
   createRuntimeMonster,

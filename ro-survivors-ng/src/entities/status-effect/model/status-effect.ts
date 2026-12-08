@@ -3,78 +3,14 @@
  * 屬性、種族與階級字面聯集與 `@entities/monster` 結構相容，遵守 FSD entities 不可跨 slice 匯入規則。
  */
 
-export const EXPANDED_STATUS_IDS = [
-  'sleep',
-  'curse',
-  'silence',
-  'stun',
-  'freeze',
-  'petrify',
-  'poison',
-  'blind',
-  'bleed',
-] as const;
+import type {
+  ExpandedStatusId, StatusDirection, StatusTargetElement, StatusTargetRace, StatusTargetTier,
+} from './status-identifiers';
 
-export type ExpandedStatusId = (typeof EXPANDED_STATUS_IDS)[number];
-
-/** 異常狀態作用方向：區分「玩家對怪物」與「怪物對玩家」。 */
-export const StatusDirection = {
-  PlayerToMonster: 'player_to_monster',
-  MonsterToPlayer: 'monster_to_player',
-} as const;
-/** 由 StatusDirection 常數取得可用值。 */
-export type StatusDirection = (typeof StatusDirection)[keyof typeof StatusDirection];
-
-/** 異常狀態效果大類。 */
-export const StatusEffectCategory = {
-  HardCc: 'hard_cc',
-  Control: 'control',
-  Debuff: 'debuff',
-  Dot: 'dot',
-} as const;
-/** 由 StatusEffectCategory 常數取得可用值。 */
-export type StatusEffectCategory = (typeof StatusEffectCategory)[keyof typeof StatusEffectCategory];
-
-/** 與 `@entities/monster` `MonsterElement` 結構相容的十大屬性。 */
-export const StatusTargetElement = {
-  Neutral: 'neutral',
-  Water: 'water',
-  Earth: 'earth',
-  Fire: 'fire',
-  Wind: 'wind',
-  Poison: 'poison',
-  Holy: 'holy',
-  Shadow: 'shadow',
-  Ghost: 'ghost',
-  Undead: 'undead',
-} as const;
-/** 由 StatusTargetElement 常數取得可用值。 */
-export type StatusTargetElement = (typeof StatusTargetElement)[keyof typeof StatusTargetElement];
-
-/** 與 `@entities/monster` `MonsterRace` 結構相容的十大種族。 */
-export const StatusTargetRace = {
-  Formless: 'formless',
-  Undead: 'undead',
-  Brute: 'brute',
-  Plant: 'plant',
-  Insect: 'insect',
-  Fish: 'fish',
-  Demon: 'demon',
-  Demihuman: 'demihuman',
-  Angel: 'angel',
-  Dragon: 'dragon',
-} as const;
-/** 由 StatusTargetRace 常數取得可用值。 */
-export type StatusTargetRace = (typeof StatusTargetRace)[keyof typeof StatusTargetRace];
-
-/** 與 `@entities/monster` `MonsterTier` 結構相容的怪物階級。 */
-export const StatusTargetTier = {
-  Normal: 'normal',
-  Mini: 'mini',
-  Mvp: 'mvp',
-} as const;
-/** 由 StatusTargetTier 常數取得可用值。 */
-export type StatusTargetTier = (typeof StatusTargetTier)[keyof typeof StatusTargetTier];
+export {
+  EXPANDED_STATUS_IDS, StatusDirection, StatusEffectCategory, StatusTargetElement, StatusTargetRace, StatusTargetTier,
+  type ExpandedStatusId,
+} from './status-identifiers';
 
 /**
  * 抗性計算權重：每一點素質對應的抗性分（滿 100 分即 100% 抗性）。
@@ -133,35 +69,7 @@ export interface StatusModifierConfig {
 }
 
 /** 單一擴充異常狀態的靜態定義。 */
-export interface ExpandedStatusDefinition {
-  readonly id: ExpandedStatusId;
-  /** 英文 RO 標準名稱（不含中文字串，以符合資料檔語系檢查）。 */
-  readonly name: string;
-  readonly category: StatusEffectCategory;
-  /** 標記屬於擴充內容，非原作既有規則。 */
-  readonly expanded: true;
-  /** 原作完全沒有、故於 E3 屬於擴充內容的作用方向清單。 */
-  readonly expandedDirections: readonly StatusDirection[];
-  /** 換算為本遊戲節奏後的基本持續秒數。 */
-  readonly baseDurationSec: number;
-  /** 同狀態是否可堆疊層數（RO 通用異常狀態皆不可疊層，重複施加取較長剩餘時間）。 */
-  readonly stackable: boolean;
-  readonly maxStacks: number;
-  /** 免疫此狀態的怪物階級（RO 頭目協議：mini / mvp 皆免疫）。 */
-  readonly immuneTiers: readonly StatusTargetTier[];
-  /** 免疫此狀態的防禦屬性（如不死屬性免疫冰凍／石化／睡眠／中毒／詛咒／出血；毒屬性免疫中毒）。 */
-  readonly immuneElements: readonly StatusTargetElement[];
-  /** 免疫此狀態的種族（如不死種族）。 */
-  readonly immuneRaces: readonly StatusTargetRace[];
-  /** 計算觸發抗性（0..1）所用的素質權重。 */
-  readonly chanceResistanceWeights: StatusStatWeights;
-  /** 計算持續時間縮減（0..1）所用的素質權重（詛咒獨立由 VIT 縮減）。 */
-  readonly durationResistanceWeights: StatusStatWeights;
-  readonly dot?: StatusDotConfig;
-  readonly modifiers: StatusModifierConfig;
-  /** 資料來源紀錄（ASCII）。 */
-  readonly source: string;
-}
+export type { ExpandedStatusDefinition } from './expanded-statuses.schema';
 
 /** 目標用於抗性計算的素質快照（與 `BattlePlayerStats` 相容）。 */
 export interface StatusTargetStats {
@@ -256,14 +164,7 @@ export interface StatusTickResult {
 }
 
 /** 一般怪物攻擊附帶擴充異常狀態的靜態對應（每個怪物最多一種、頭目不列入）。 */
-export interface MonsterStatusAttack {
-  readonly monsterId: string;
-  readonly statusId: ExpandedStatusId;
-  /** 基礎觸發機率（0.05..0.10，先經目標免疫與抗性折減後判定）。 */
-  readonly chance: number;
-  /** RO 技能／出處來源（ASCII）。 */
-  readonly source: string;
-}
+export type { MonsterStatusAttack } from './monster-status-attacks.schema';
 
 /** 彙總多個啟動中異常狀態後的最終修正值。 */
 export interface AggregatedStatusModifiers {

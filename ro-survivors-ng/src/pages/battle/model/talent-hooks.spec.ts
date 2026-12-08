@@ -23,7 +23,7 @@ import {
   FIN_REFRESH_SKILLS,
   STEP_CAST_BUFF_HOOKS,
   TALENT_EFFECT_DETAILS,
-} from './data/talent-effects.data';
+} from './talent-effects';
 import { computeBattleStats, type BattleDerivedPower } from './player-init';
 import {
   HANDLED_TALENT_EXT_KEYS,

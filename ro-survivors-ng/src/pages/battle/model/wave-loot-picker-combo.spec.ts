@@ -21,7 +21,7 @@ import {
   updatePickups,
 } from './loot-system';
 import { rollChestChoices, rollLevelUpChoices } from './picker-system';
-import { RUN_ITEM_SPECS } from './data/battle-tables.data';
+import { RUN_ITEM_SPECS } from './battle-tables';
 import { createRuntimeSkillSlot } from './skill-executor';
 import {
   type RuntimeMonster,

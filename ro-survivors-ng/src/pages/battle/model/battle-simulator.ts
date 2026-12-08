@@ -187,7 +187,7 @@ import {
   type TalentHookActionHost,
   type TalentHookRuntimeState,
 } from './talent-hooks';
-import { RUN_ITEM_SPECS } from './data/battle-tables.data';
+import { RUN_ITEM_SPECS } from './battle-tables';
 import {
   BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, COLD_BOLT_ICE_HIT_SFX,
   HINDSIGHT_BOLT_AUDIO, SIGHT_PULSE_SFX, skillCastVolume, skillHitVolume,

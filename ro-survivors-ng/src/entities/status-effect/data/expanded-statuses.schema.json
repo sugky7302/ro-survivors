@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./expanded-statuses.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resistanceCapStat": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "dotIntervalSec": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "labelKeys": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "sleep",
+          "curse",
+          "silence",
+          "stun",
+          "freeze",
+          "petrify",
+          "poison",
+          "blind",
+          "bleed"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^battle(?:\\.[a-zA-Z0-9]+)+$"
+      },
+      "required": [
+        "sleep",
+        "curse",
+        "silence",
+        "stun",
+        "freeze",
+        "petrify",
+        "poison",
+        "blind",
+        "bleed"
+      ]
+    },
+    "statuses": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "sleep",
+          "curse",
+          "silence",
+          "stun",
+          "freeze",
+          "petrify",
+          "poison",
+          "blind",
+          "bleed"
+        ]
+      },
+      "additionalProperties": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "sleep",
+              "curse",
+              "silence",
+              "stun",
+              "freeze",
+              "petrify",
+              "poison",
+              "blind",
+              "bleed"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^battle(?:\\.[a-zA-Z0-9]+)+$"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "hard_cc",
+              "control",
+              "debuff",
+              "dot"
+            ]
+          },
+          "expanded": {
+            "type": "boolean",
+            "const": true
+          },
+          "expandedDirections": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "player_to_monster",
+                "monster_to_player"
+              ]
+            }
+          },
+          "baseDurationSec": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "stackable": {
+            "type": "boolean"
+          },
+          "maxStacks": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "immuneTiers": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "normal",
+                "mini",
+                "mvp"
+              ]
+            }
+          },
+          "immuneElements": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "water",
+                "earth",
+                "fire",
+                "wind",
+                "poison",
+                "holy",
+                "shadow",
+                "ghost",
+                "undead"
+              ]
+            }
+          },
+          "immuneRaces": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "formless",
+                "undead",
+                "brute",
+                "plant",
+                "insect",
+                "fish",
+                "demon",
+                "demihuman",
+                "angel",
+                "dragon"
+              ]
+            }
+          },
+          "chanceResistanceWeights": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "vit": {
+                "type": "number"
+              },
+              "int": {
+                "type": "number"
+              },
+              "agi": {
+                "type": "number"
+              },
+              "luk": {
+                "type": "number"
+              },
+              "mdefOrInt": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "durationResistanceWeights": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "vit": {
+                "type": "number"
+              },
+              "int": {
+                "type": "number"
+              },
+              "agi": {
+                "type": "number"
+              },
+              "luk": {
+                "type": "number"
+              },
+              "mdefOrInt": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "dot": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "intervalSec": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "maxHpRatioPerTick": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "minDamage": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minHpFloorRatio": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "lethal": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "intervalSec",
+              "maxHpRatioPerTick",
+              "minDamage",
+              "minHpFloorRatio",
+              "lethal"
+            ],
+            "additionalProperties": false
+          },
+          "modifiers": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "incapacitated": {
+                "type": "boolean"
+              },
+              "cannotCastSkills": {
+                "type": "boolean"
+              },
+              "wakeOnDamage": {
+                "type": "boolean"
+              },
+              "blockNaturalRegen": {
+                "type": "boolean"
+              },
+              "fleeMult": {
+                "type": "number"
+              },
+              "hitMult": {
+                "type": "number"
+              },
+              "atkMult": {
+                "type": "number"
+              },
+              "defMult": {
+                "type": "number"
+              },
+              "moveSpeedMult": {
+                "type": "number"
+              },
+              "lukOverride": {
+                "type": "number"
+              },
+              "incomingCritBonus": {
+                "type": "number"
+              },
+              "visionScale": {
+                "type": "number"
+              },
+              "elementOverride": {
+                "type": "string",
+                "enum": [
+                  "water",
+                  "earth"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "expanded",
+          "expandedDirections",
+          "baseDurationSec",
+          "stackable",
+          "maxStacks",
+          "immuneTiers",
+          "immuneElements",
+          "immuneRaces",
+          "chanceResistanceWeights",
+          "durationResistanceWeights",
+          "modifiers",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "required": [
+        "sleep",
+        "curse",
+        "silence",
+        "stun",
+        "freeze",
+        "petrify",
+        "poison",
+        "blind",
+        "bleed"
+      ]
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "resistanceCapStat",
+    "dotIntervalSec",
+    "labelKeys",
+    "statuses"
+  ],
+  "additionalProperties": false
+}

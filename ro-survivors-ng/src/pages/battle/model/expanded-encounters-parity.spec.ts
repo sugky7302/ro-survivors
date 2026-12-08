@@ -6,7 +6,7 @@ import {
   getStageEncounters,
   listStages,
 } from '@entities/stage';
-import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from './data/battle-tables.data';
+import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from './battle-tables';
 
 describe('E6 擴充頭目掉寶顯示資料與實戰掉落表一致性', () => {
   it('關閉擴充時 getStageEncounters(false) 與原作 STAGE_ENCOUNTERS 完全相同', () => {

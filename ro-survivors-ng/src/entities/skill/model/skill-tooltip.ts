@@ -1,5 +1,5 @@
 import { formatLocale, type Locale, type TranslationArgs, type Translator } from '@shared/lib/i18n';
-import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS } from './skill-specs';
 import { BASIC_SKILL_BATTLE_DESCRIPTIONS, BASIC_SKILL_DESCRIPTIONS, SKILL_WIKI_DESC_KEYS } from './skill-wiki-meta';
 import { getSkill } from './skill-rules';
 import type { SkillTag, SkillType } from './skill';

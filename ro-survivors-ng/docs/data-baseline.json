@@ -41,16 +41,16 @@
   },
   {
     "id": "skill.activeSpecs",
-    "source": "src/entities/skill/model/data/skill-specs.data.ts",
-    "field": "ACTIVE_SKILL_SPECS",
+    "source": "src/entities/skill/data/skill-specs.data.json",
+    "field": "active",
     "mode": "numbers",
     "count": 1547,
     "sha256": "d7c14f92a54c68df4f9886a0659325ddd9a49aed0991a74a0533d4cd4b252f02"
   },
   {
     "id": "skill.passiveSpecs",
-    "source": "src/entities/skill/model/data/skill-specs.data.ts",
-    "field": "PASSIVE_SKILL_SPECS",
+    "source": "src/entities/skill/data/skill-specs.data.json",
+    "field": "passive",
     "mode": "numbers",
     "count": 40,
     "sha256": "f7fe9c063f4a16965a97c0a4e9b475f3f4d4af2997ac4d3062ecaef94e3113d8"
@@ -137,24 +137,24 @@
   },
   {
     "id": "battle.monsterGear",
-    "source": "src/pages/battle/model/data/battle-tables.data.ts",
-    "field": "MONSTER_GEAR_DROPS",
+    "source": "src/pages/battle/data/battle-tables.data.json",
+    "field": "gearDrops",
     "mode": "numbers",
     "count": 554,
     "sha256": "466584b97237c74e1c5c1f87eed2c258b17e479bc4df3a80859fb4516a62d8ce"
   },
   {
     "id": "battle.runItemSpecs",
-    "source": "src/pages/battle/model/data/battle-tables.data.ts",
-    "field": "RUN_ITEM_SPECS",
+    "source": "src/pages/battle/data/battle-tables.data.json",
+    "field": "runItems",
     "mode": "numbers",
     "count": 219,
     "sha256": "5ad3c4bb1122d216d4521c79eb5e70a2d24c79c44313ff9f83d72acaa4c7808d"
   },
   {
     "id": "battle.talentEffects",
-    "source": "src/pages/battle/model/data/talent-effects.data.ts",
-    "field": "TALENT_EFFECT_DETAILS",
+    "source": "src/pages/battle/data/talent-effects.data.json",
+    "field": "details",
     "mode": "numbers",
     "count": 1202,
     "sha256": "08fb8107b2d7b66e251a221aa52e912444a04e99f1e664fab6399ad8a01b49de"
@@ -470,5 +470,101 @@
     "mode": "numbers",
     "count": 18,
     "sha256": "aaf29eb49042053447636c7be10285a76b0926a4f5e34bdfc6af829a826efdbe"
+  },
+  {
+    "id": "battle.monsterCards",
+    "source": "src/pages/battle/data/battle-tables.data.json",
+    "field": "cardDrops",
+    "mode": "values",
+    "count": 129,
+    "sha256": "80fb8cf89af3e28a49a594850a329738d934763f3618c9017cb9d2d2436b34af"
+  },
+  {
+    "id": "battle.fin.auto.hooks",
+    "source": "src/pages/battle/data/talent-effects.data.json",
+    "field": "finAutoHooks",
+    "mode": "values",
+    "count": 18,
+    "sha256": "5022c90628ce15cf26d31c1fca3776b6ead9edd3eb99ff3e5260e0801a7fe0ba"
+  },
+  {
+    "id": "battle.fin.field.hooks",
+    "source": "src/pages/battle/data/talent-effects.data.json",
+    "field": "finFieldHooks",
+    "mode": "values",
+    "count": 9,
+    "sha256": "19d3d462c04c25dac0867d116cb61fc3ecd04ff87975247f0c53502317362059"
+  },
+  {
+    "id": "battle.fin.chain.skills",
+    "source": "src/pages/battle/data/talent-effects.data.json",
+    "field": "finChainSkills",
+    "mode": "values",
+    "count": 11,
+    "sha256": "5feb426e85cb7070e53c6848edf6809c50ffd177af010ecfa3f1c02f90112a50"
+  },
+  {
+    "id": "battle.fin.execute.hooks",
+    "source": "src/pages/battle/data/talent-effects.data.json",
+    "field": "finExecuteHooks",
+    "mode": "values",
+    "count": 5,
+    "sha256": "5bfd9aed571c0bc66360444b838d827f34e8f55a520d6943c20d1feedd423b6e"
+  },
+  {
+    "id": "battle.fin.refresh.skills",
+    "source": "src/pages/battle/data/talent-effects.data.json",
+    "field": "finRefreshSkills",
+    "mode": "values",
+    "count": 4,
+    "sha256": "33e2dbf78ac5260e26c4a325065bd4edff1ec12b1ef30658218530aa98ef6578"
+  },
+  {
+    "id": "battle.fin.leech.hooks",
+    "source": "src/pages/battle/data/talent-effects.data.json",
+    "field": "finLeechHooks",
+    "mode": "values",
+    "count": 5,
+    "sha256": "427905b0ead03ce82ae74a8cca38d3e00c909313ecb7bd1424d845d443094946"
+  },
+  {
+    "id": "battle.fin.empower.hooks",
+    "source": "src/pages/battle/data/talent-effects.data.json",
+    "field": "finEmpowerHooks",
+    "mode": "values",
+    "count": 6,
+    "sha256": "4535b5ddb860f88e3c580dcfec568ad0846a5a75ce2a55905407bbc626912c0b"
+  },
+  {
+    "id": "battle.step.cast.buff.hooks",
+    "source": "src/pages/battle/data/talent-effects.data.json",
+    "field": "stepCastBuffHooks",
+    "mode": "values",
+    "count": 50,
+    "sha256": "791f47b2f64bfd795189402a1e04a78f85949cbda7b00d306c6805f8853bae4c"
+  },
+  {
+    "id": "battle.all.bundle.talent.ext.keys",
+    "source": "src/pages/battle/data/talent-effects.data.json",
+    "field": "allBundleTalentExtKeys",
+    "mode": "values",
+    "count": 221,
+    "sha256": "c394840dcd50d48642801611efa5233cb3d84fd548da548d34729c806bb5204e"
+  },
+  {
+    "id": "status.catalog",
+    "source": "src/entities/status-effect/data/expanded-statuses.data.json",
+    "field": "statuses",
+    "mode": "numbers",
+    "count": 81,
+    "sha256": "cb71417de5d4be5917e738d5d74b737624871530ecc309d25747b464ad9c99bc"
+  },
+  {
+    "id": "status.monsterAttacks",
+    "source": "src/entities/status-effect/data/monster-status-attacks.data.json",
+    "field": "attacks",
+    "mode": "values",
+    "count": 36,
+    "sha256": "65ea5df8c240d0b1b5efabb4107327d51e26cf046c3470b72cb26ed10732da1a"
   }
 ]

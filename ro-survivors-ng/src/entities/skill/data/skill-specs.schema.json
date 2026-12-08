@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./skill-specs.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "active": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^skill(?:\\.[a-zA-Z0-9]+)+$"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "single",
+              "aoe",
+              "projectile",
+              "zone",
+              "multi",
+              "buff",
+              "control",
+              "orbit"
+            ]
+          },
+          "tags": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "single",
+                    "area",
+                    "melee",
+                    "ranged_strike",
+                    "physical",
+                    "magic",
+                    "neutral",
+                    "fire",
+                    "water",
+                    "wind",
+                    "earth",
+                    "holy",
+                    "ghost",
+                    "projectile",
+                    "ground",
+                    "aura",
+                    "persistent",
+                    "multi",
+                    "burst",
+                    "buff",
+                    "pierce",
+                    "return",
+                    "orbit",
+                    "summon",
+                    "healing"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "cast",
+                    "hybrid",
+                    "basic"
+                  ]
+                }
+              ]
+            }
+          },
+          "cdBase": {
+            "type": "number"
+          },
+          "dmgBase": {
+            "type": "number"
+          },
+          "dmgScale": {
+            "type": "number"
+          },
+          "castTime": {
+            "type": "number"
+          },
+          "castKind": {
+            "type": "string",
+            "enum": [
+              "single",
+              "area"
+            ]
+          },
+          "element": {
+            "type": "string",
+            "minLength": 1
+          },
+          "isBolt": {
+            "type": "boolean"
+          },
+          "countStep": {
+            "type": "number"
+          },
+          "basicExp": {
+            "type": "number"
+          },
+          "noRepeat": {
+            "type": "boolean"
+          },
+          "needsShield": {
+            "type": "boolean"
+          },
+          "weapons": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "aspects": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "range": {
+            "type": "number"
+          },
+          "radius": {
+            "type": "number"
+          },
+          "count": {
+            "type": "number"
+          },
+          "speed": {
+            "type": "number"
+          },
+          "life": {
+            "type": "number"
+          },
+          "duration": {
+            "type": "number"
+          },
+          "tick": {
+            "type": "number"
+          },
+          "ticks": {
+            "type": "number"
+          },
+          "pierce": {
+            "type": "number"
+          },
+          "burst": {
+            "type": "number"
+          },
+          "burstGap": {
+            "type": "number"
+          },
+          "spread": {
+            "type": "number"
+          },
+          "splash": {
+            "type": "number"
+          },
+          "splashPct": {
+            "type": "number"
+          },
+          "grow": {
+            "type": "number"
+          },
+          "repeatHit": {
+            "type": "number"
+          },
+          "aim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sound": {
+            "type": "string",
+            "minLength": 1
+          },
+          "effects": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "readOnly": true,
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "base": {
+                  "type": "number"
+                },
+                "step": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "key",
+                "base",
+                "step"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hit": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "stun": {
+                "type": "number"
+              },
+              "freeze": {
+                "type": "number"
+              },
+              "slow": {
+                "type": "number"
+              },
+              "slowTime": {
+                "type": "number"
+              },
+              "burn": {
+                "type": "number"
+              },
+              "burnTime": {
+                "type": "number"
+              },
+              "bleed": {
+                "type": "number"
+              },
+              "bleedDps": {
+                "type": "number"
+              },
+              "poison": {
+                "type": "number"
+              },
+              "poisonDps": {
+                "type": "number"
+              },
+              "mark": {
+                "type": "number"
+              },
+              "markTime": {
+                "type": "number"
+              },
+              "knock": {
+                "type": "number"
+              },
+              "pull": {
+                "type": "number"
+              },
+              "weak": {
+                "type": "number"
+              },
+              "weakTime": {
+                "type": "number"
+              },
+              "blind": {
+                "type": "number"
+              },
+              "critBonus": {
+                "type": "number"
+              },
+              "critDmg": {
+                "type": "number"
+              },
+              "frozenBonus": {
+                "type": "number"
+              },
+              "undeadMult": {
+                "type": "number"
+              },
+              "normalMult": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": {
+              "type": [
+                "number",
+                "boolean",
+                "string"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "type",
+          "tags",
+          "cdBase",
+          "dmgBase",
+          "dmgScale",
+          "castTime",
+          "castKind",
+          "element",
+          "isBolt",
+          "countStep",
+          "basicExp",
+          "noRepeat",
+          "aspects"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "passive": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^skill(?:\\.[a-zA-Z0-9]+)+$"
+          },
+          "icon": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stats": {
+            "readOnly": true,
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "stats"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "active",
+    "passive"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./monster-status-attacks.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hardCcImmunitySec": {
+      "type": "number",
+      "minimum": 0
+    },
+    "attacks": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "monsterId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statusId": {
+            "type": "string",
+            "enum": [
+              "sleep",
+              "curse",
+              "silence",
+              "stun",
+              "freeze",
+              "petrify",
+              "poison",
+              "blind",
+              "bleed"
+            ]
+          },
+          "chance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "monsterId",
+          "statusId",
+          "chance",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "hardCcImmunitySec",
+    "attacks"
+  ],
+  "additionalProperties": false
+}

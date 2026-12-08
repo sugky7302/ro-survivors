@@ -6,7 +6,7 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleInitConfig } from './battle-state';
-import { RUN_ITEM_SPECS } from './data/battle-tables.data';
+import { RUN_ITEM_SPECS } from './battle-tables';
 
 const CENTER = 4096;
 const IDLE = { moveX: 0, moveY: 0 };

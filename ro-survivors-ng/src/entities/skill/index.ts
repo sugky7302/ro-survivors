@@ -26,7 +26,7 @@ export {
   type PassiveSkillSpec,
   type SkillEffectParam,
   type SkillHitFlags,
-} from './model/data/skill-specs.data';
+} from './model/skill-specs';
 export {
   getSkillCountUnit, isMeleeBasicSkill, PROJECTILE_CAP_SKILLS, ZERO_COUNT_SKILLS, SkillCountUnit,
 } from './model/skill-count-unit';

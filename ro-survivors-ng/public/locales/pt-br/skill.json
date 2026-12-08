@@ -1341,78 +1341,699 @@
   },
   "atkBow": {
     "tooltipDescription": "Dispara uma flecha contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Dispara una flecha al enemigo más cercano."
+    "battleTooltipDescription": "Dispara una flecha al enemigo más cercano.",
+    "battleName": "Ataque: Arco"
   },
   "atkGun": {
     "tooltipDescription": "Dispara uma bala contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Dispara una bala al enemigo más cercano."
+    "battleTooltipDescription": "Dispara una bala al enemigo más cercano.",
+    "battleName": "Ataque: Arma de fogo"
   },
   "atkShuriken": {
     "tooltipDescription": "Lança uma shuriken que atravessa um inimigo.",
-    "battleTooltipDescription": "Lanza un shuriken que atraviesa a un enemigo."
+    "battleTooltipDescription": "Lanza un shuriken que atraviesa a un enemigo.",
+    "battleName": "Ataque: Huuma"
   },
   "atkRod": {
     "tooltipDescription": "Projétil mágico contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Proyectil mágico hacia el enemigo más cercano."
+    "battleTooltipDescription": "Proyectil mágico hacia el enemigo más cercano.",
+    "battleName": "Ataque: Cajado"
   },
   "atkInfused": {
     "tooltipDescription": "Projétil mágico do elemento infundido (+75% de dano; fogo +1 alvo, gelo +20% de perfuração, raio +2 projéteis); com várias infusões, combina-as num só disparo com tudo e mais dano (+150% com duas, +225% com três).",
-    "battleTooltipDescription": "Proyectil mágico del elemento infusionado (+75% de daño; fuego +1 objetivo, hielo +20% de perforación, rayo +2 proyectiles); con varias infusiones, las combina en un solo disparo con todo y más daño (+150% con dos, +225% con tres)."
+    "battleTooltipDescription": "Proyectil mágico del elemento infusionado (+75% de daño; fuego +1 objetivo, hielo +20% de perforación, rayo +2 proyectiles); con varias infusiones, las combina en un solo disparo con todo y más daño (+150% con dos, +225% con tres).",
+    "battleName": "Ataque: Infusão Elemental"
   },
   "atkSword": {
     "tooltipDescription": "Corte contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Tajo al enemigo más cercano."
+    "battleTooltipDescription": "Tajo al enemigo más cercano.",
+    "battleName": "Ataque: Espada"
   },
   "atkTwohand": {
     "tooltipDescription": "Corte lento e muito poderoso.",
-    "battleTooltipDescription": "Tajo lento y muy potente."
+    "battleTooltipDescription": "Tajo lento y muy potente.",
+    "battleName": "Ataque: Espada de duas mãos"
   },
   "atkAxe": {
     "tooltipDescription": "Golpe pesado de machado que empurra o inimigo.",
-    "battleTooltipDescription": "Hachazo pesado que empuja al enemigo."
+    "battleTooltipDescription": "Hachazo pesado que empuja al enemigo.",
+    "battleName": "Ataque: Machado"
   },
   "atkAxe2": {
     "tooltipDescription": "Golpe lento e brutal de machado que empurra o inimigo.",
-    "battleTooltipDescription": "Hachazo lento y brutal que empuja al enemigo."
+    "battleTooltipDescription": "Hachazo lento y brutal que empuja al enemigo.",
+    "battleName": "Ataque: Machado de duas mãos"
   },
   "atkSpear": {
     "tooltipDescription": "Estocada de longo alcance contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Estocada larga al enemigo más cercano."
+    "battleTooltipDescription": "Estocada larga al enemigo más cercano.",
+    "battleName": "Ataque: Lança"
   },
   "atkLance": {
     "tooltipDescription": "Estocada de longo alcance muito poderosa.",
-    "battleTooltipDescription": "Estocada larga y muy potente."
+    "battleTooltipDescription": "Estocada larga y muy potente.",
+    "battleName": "Ataque: Lança de duas mãos"
   },
   "atkDagger": {
     "tooltipDescription": "Estocadas muito rápidas contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Puñaladas muy rápidas al enemigo más cercano."
+    "battleTooltipDescription": "Puñaladas muy rápidas al enemigo más cercano.",
+    "battleName": "Ataque: Adaga"
   },
   "atkBlunt": {
     "tooltipDescription": "Golpe contundente que empurra o alvo.",
-    "battleTooltipDescription": "Golpe contundente que empuja."
+    "battleTooltipDescription": "Golpe contundente que empuja.",
+    "battleName": "Ataque: Maça"
   },
   "atkFist": {
     "tooltipDescription": "Socos e chutes rápidos a curta distância.",
-    "battleTooltipDescription": "Golpes y patadas rápidos a corta distancia."
+    "battleTooltipDescription": "Golpes y patadas rápidos a corta distancia.",
+    "battleName": "Ataque: Punhos"
   },
   "atkKatar": {
     "tooltipDescription": "Duas lâminas ao mesmo tempo: golpes rápidos no inimigo mais próximo.",
-    "battleTooltipDescription": "Dos cuchillas a la vez: golpes rápidos al enemigo más cercano."
+    "battleTooltipDescription": "Dos cuchillas a la vez: golpes rápidos al enemigo más cercano.",
+    "battleName": "Ataque: Katar"
   },
   "atkKnuckle": {
     "tooltipDescription": "Socos muito rápidos no inimigo mais próximo.",
-    "battleTooltipDescription": "Puñetazos muy rápidos al enemigo más cercano."
+    "battleTooltipDescription": "Puñetazos muy rápidos al enemigo más cercano.",
+    "battleName": "Ataque: Soqueiras"
   },
   "atkBook": {
     "tooltipDescription": "Golpe com o livro que empurra o inimigo.",
-    "battleTooltipDescription": "Golpe con el libro que empuja al enemigo."
+    "battleTooltipDescription": "Golpe con el libro que empuja al enemigo.",
+    "battleName": "Ataque: Livro"
   },
   "atkInstrument": {
     "tooltipDescription": "Uma nota que voa até o inimigo mais próximo.",
-    "battleTooltipDescription": "Una nota que vuela hasta el enemigo más cercano."
+    "battleTooltipDescription": "Una nota que vuela hasta el enemigo más cercano.",
+    "battleName": "Ataque: Instrumento"
   },
   "atkWhip": {
     "tooltipDescription": "Chicotada longa no inimigo mais próximo.",
-    "battleTooltipDescription": "Latigazo largo al enemigo más cercano."
+    "battleTooltipDescription": "Latigazo largo al enemigo más cercano.",
+    "battleName": "Ataque: Chicote"
+  },
+  "catalogSource": {
+    "bash": {
+      "name": "Bash"
+    },
+    "magnum": {
+      "name": "Magnum Break"
+    },
+    "swordDance": {
+      "name": "Sword Dance"
+    },
+    "provoke": {
+      "name": "Provoke"
+    },
+    "demoralizingShout": {
+      "name": "Demoralizing Shout"
+    },
+    "shieldBash": {
+      "name": "Shield Bash"
+    },
+    "endure": {
+      "name": "Endure"
+    },
+    "hpRecovery": {
+      "name": "Increase HP Recovery"
+    },
+    "firebolt": {
+      "name": "Fire Bolt"
+    },
+    "coldbolt": {
+      "name": "Cold Bolt"
+    },
+    "lightning": {
+      "name": "Lightning Bolt"
+    },
+    "soulStrike": {
+      "name": "Soul Strike"
+    },
+    "napalm": {
+      "name": "Napalm Beat"
+    },
+    "fireWall": {
+      "name": "Fire Wall"
+    },
+    "frostDiver": {
+      "name": "Frost Diver"
+    },
+    "sight": {
+      "name": "Sight"
+    },
+    "thunderstorm": {
+      "name": "Thunderstorm"
+    },
+    "doubleStrafe": {
+      "name": "Double Strafe"
+    },
+    "arrowShower": {
+      "name": "Arrow Shower"
+    },
+    "arrowRain": {
+      "name": "Arrow Rain"
+    },
+    "retreat": {
+      "name": "Retirada"
+    },
+    "arcaneShot": {
+      "name": "Arcane Shot"
+    },
+    "fireArrow": {
+      "name": "Flecha ígnea"
+    },
+    "arrowRepel": {
+      "name": "Arrow Repel"
+    },
+    "concentration": {
+      "name": "Improve Concentration"
+    },
+    "heal": {
+      "name": "Heal"
+    },
+    "holyLight": {
+      "name": "Holy Light"
+    },
+    "ruwach": {
+      "name": "Ruwach"
+    },
+    "decreaseAgi": {
+      "name": "Decrease AGI"
+    },
+    "signumCrucis": {
+      "name": "Signum Crucis"
+    },
+    "aquaBenedicta": {
+      "name": "Aqua Benedicta"
+    },
+    "blessing": {
+      "name": "Blessing"
+    },
+    "holySmite": {
+      "name": "Golpe sagrado"
+    },
+    "envenom": {
+      "name": "Envenom"
+    },
+    "sandAttack": {
+      "name": "Sand Attack"
+    },
+    "throwStone": {
+      "name": "Throw Stone"
+    },
+    "hiding": {
+      "name": "Hiding"
+    },
+    "poisonBomb": {
+      "name": "Poison Bomb"
+    },
+    "shadowstep": {
+      "name": "Shadowstep"
+    },
+    "fanOfKnives": {
+      "name": "Fan of Knives"
+    },
+    "caltrops": {
+      "name": "Caltrops"
+    },
+    "mammonite": {
+      "name": "Mammonite"
+    },
+    "cartRevolution": {
+      "name": "Cart Revolution"
+    },
+    "crazyUproar": {
+      "name": "Crazy Uproar"
+    },
+    "enlargeWeight": {
+      "name": "Enlarge Weight Limit"
+    },
+    "zenyRain": {
+      "name": "Zeny Rain"
+    },
+    "cartRush": {
+      "name": "Cart Rush"
+    },
+    "vending": {
+      "name": "Vending"
+    },
+    "tornadoKick": {
+      "name": "Tornado Kick"
+    },
+    "heelDrop": {
+      "name": "Heel Drop"
+    },
+    "roundhouse": {
+      "name": "Roundhouse"
+    },
+    "counterKick": {
+      "name": "Counter Kick"
+    },
+    "sprint": {
+      "name": "Sprint"
+    },
+    "shuriken": {
+      "name": "Throw Shuriken"
+    },
+    "kunai": {
+      "name": "Throw Kunai"
+    },
+    "huuma": {
+      "name": "Throw Huuma Shuriken"
+    },
+    "flamingPetals": {
+      "name": "Flaming Petals"
+    },
+    "lightningStrike": {
+      "name": "Lightning Strike"
+    },
+    "tripleAction": {
+      "name": "Triple Action"
+    },
+    "rapidShower": {
+      "name": "Rapid Shower"
+    },
+    "spreadAttack": {
+      "name": "Spread Attack"
+    },
+    "desperado": {
+      "name": "Desperado"
+    },
+    "groundDrift": {
+      "name": "Ground Drift"
+    },
+    "tracking": {
+      "name": "Tracking"
+    },
+    "atkBow": {
+      "battleName": "Ataque: Arco"
+    },
+    "atkGun": {
+      "battleName": "Ataque: Arma de fuego"
+    },
+    "atkShuriken": {
+      "battleName": "Ataque: Huuma"
+    },
+    "atkRod": {
+      "battleName": "Ataque: Báculo"
+    },
+    "atkInfused": {
+      "battleName": "Ataque: Infusión elemental"
+    },
+    "atkInfusedMelee": {
+      "battleName": "Ataque: Infusión elemental (cuerpo a cuerpo)"
+    },
+    "atkSword": {
+      "battleName": "Ataque: Espada"
+    },
+    "atkTwohand": {
+      "battleName": "Ataque: Espada a dos manos"
+    },
+    "atkAxe": {
+      "battleName": "Ataque: Hacha"
+    },
+    "atkAxe2": {
+      "battleName": "Ataque: Hacha a dos manos"
+    },
+    "atkSpear": {
+      "battleName": "Ataque: Lanza"
+    },
+    "atkLance": {
+      "battleName": "Ataque: Lanza a dos manos"
+    },
+    "atkDagger": {
+      "battleName": "Ataque: Daga"
+    },
+    "atkBlunt": {
+      "battleName": "Ataque: Maza"
+    },
+    "atkFist": {
+      "battleName": "Ataque: Puños"
+    },
+    "atkKatar": {
+      "battleName": "Ataque: Katar"
+    },
+    "atkKnuckle": {
+      "battleName": "Ataque: Nudillos"
+    },
+    "atkBook": {
+      "battleName": "Ataque: Libro"
+    },
+    "atkInstrument": {
+      "battleName": "Ataque: Instrumento"
+    },
+    "atkWhip": {
+      "battleName": "Ataque: Látigo"
+    },
+    "brandishSpear": {
+      "name": "Brandish Spear"
+    },
+    "chargeAttack": {
+      "name": "Charge Attack"
+    },
+    "pierce": {
+      "name": "Pierce"
+    },
+    "spearBoomerang": {
+      "name": "Spear Boomerang"
+    },
+    "autoCounter": {
+      "name": "Counter Attack"
+    },
+    "bowlingBash": {
+      "name": "Bowling Bash"
+    },
+    "spearQuicken": {
+      "name": "Spear Quicken"
+    },
+    "shieldCharge": {
+      "name": "Shield Charge"
+    },
+    "holyCross": {
+      "name": "Holy Cross"
+    },
+    "grandCross": {
+      "name": "Grand Cross"
+    },
+    "shieldBoomerang": {
+      "name": "Shield Boomerang"
+    },
+    "autoGuard": {
+      "name": "Auto Guard"
+    },
+    "meteorStorm": {
+      "name": "Meteor Storm"
+    },
+    "firePillar": {
+      "name": "Fire Pillar"
+    },
+    "frostNova": {
+      "name": "Frost Nova"
+    },
+    "stormGust": {
+      "name": "Storm Gust"
+    },
+    "jupitelThunder": {
+      "name": "Jupitel Thunder"
+    },
+    "lordOfVermilion": {
+      "name": "Lord of Vermilion"
+    },
+    "volcano": {
+      "name": "Volcano"
+    },
+    "deluge": {
+      "name": "Deluge"
+    },
+    "earthSpike": {
+      "name": "Earth Spike"
+    },
+    "heavensDrive": {
+      "name": "Heaven's Drive"
+    },
+    "hindsight": {
+      "name": "Hindsight"
+    },
+    "abracadabra": {
+      "name": "Abracadabra"
+    },
+    "blitzBeat": {
+      "name": "Blitz Beat"
+    },
+    "detecting": {
+      "name": "Detecting"
+    },
+    "claymoreTrap": {
+      "name": "Claymore Trap"
+    },
+    "sandman": {
+      "name": "Sandman"
+    },
+    "beastStrafing": {
+      "name": "Beast Strafing"
+    },
+    "phantasmicArrow": {
+      "name": "Phantasmic Arrow"
+    },
+    "arrowVulcan": {
+      "name": "Arrow Vulcan"
+    },
+    "dissonance": {
+      "name": "Dissonance"
+    },
+    "lullaby": {
+      "name": "Lullaby"
+    },
+    "lokisVeil": {
+      "name": "Loki's Veil"
+    },
+    "drumBattlefield": {
+      "name": "A Drum on the Battlefield"
+    },
+    "siegfried": {
+      "name": "Invulnerable Siegfried"
+    },
+    "sanctuary": {
+      "name": "Sanctuary"
+    },
+    "safetyWall": {
+      "name": "Safety Wall"
+    },
+    "benedictio": {
+      "name": "Benedictio"
+    },
+    "magnusExorcismus": {
+      "name": "Magnus Exorcismus"
+    },
+    "impositio": {
+      "name": "Impositio Manus"
+    },
+    "magnificat": {
+      "name": "Magnificat"
+    },
+    "callSpirits": {
+      "name": "Call Spirits"
+    },
+    "fingerOffensive": {
+      "name": "Finger Offensive"
+    },
+    "chainCombo": {
+      "name": "Chain Combo"
+    },
+    "comboFinish": {
+      "name": "Combo Finish"
+    },
+    "fury": {
+      "name": "Fury"
+    },
+    "asuraStrike": {
+      "name": "Asura Strike"
+    },
+    "sonicBlow": {
+      "name": "Sonic Blow"
+    },
+    "grimtooth": {
+      "name": "Grimtooth"
+    },
+    "enchantPoison": {
+      "name": "Enchant Poison"
+    },
+    "venomDust": {
+      "name": "Venom Dust"
+    },
+    "cloaking": {
+      "name": "Cloaking"
+    },
+    "venomKnife": {
+      "name": "Venom Knife"
+    },
+    "backStab": {
+      "name": "Back Stab"
+    },
+    "raid": {
+      "name": "Raid"
+    },
+    "divestWeapon": {
+      "name": "Divest Weapon"
+    },
+    "intimidate": {
+      "name": "Intimidate"
+    },
+    "stealCoin": {
+      "name": "Steal Coin"
+    },
+    "graffiti": {
+      "name": "Graffiti"
+    },
+    "axeTornado": {
+      "name": "Axe Tornado"
+    },
+    "axeBoomerang": {
+      "name": "Axe Boomerang"
+    },
+    "weaponPerfection": {
+      "name": "Weapon Perfection"
+    },
+    "rushQuake": {
+      "name": "Rush Quake"
+    },
+    "greed": {
+      "name": "Greed"
+    },
+    "oreDiscovery": {
+      "name": "Ore Discovery"
+    },
+    "acidTerror": {
+      "name": "Acid Terror"
+    },
+    "demonstration": {
+      "name": "Demonstration"
+    },
+    "callHomunculus": {
+      "name": "Call Homunculus"
+    },
+    "summonFlora": {
+      "name": "Summon Flora"
+    },
+    "potionPitcher": {
+      "name": "Potion Pitcher"
+    },
+    "chemicalProtection": {
+      "name": "Chemical Protection"
+    },
+    "warmthSun": {
+      "name": "Warmth of the Sun"
+    },
+    "solarBurst": {
+      "name": "Solar Burst"
+    },
+    "fullMoonKick": {
+      "name": "Full Moon Kick"
+    },
+    "newMoonKick": {
+      "name": "New Moon Kick"
+    },
+    "fallingStar": {
+      "name": "Falling Star"
+    },
+    "union": {
+      "name": "Union of the Sun, Moon and Stars"
+    },
+    "esma": {
+      "name": "Esma"
+    },
+    "estin": {
+      "name": "Estin"
+    },
+    "estun": {
+      "name": "Estun"
+    },
+    "kaizel": {
+      "name": "Kaizel"
+    },
+    "kaahi": {
+      "name": "Kaahi"
+    },
+    "kaupe": {
+      "name": "Kaupe"
+    },
+    "swordMastery": {
+      "name": "Sword Mastery"
+    },
+    "twoHand": {
+      "name": "Two-Hand Mastery"
+    },
+    "autoBerserk": {
+      "name": "Auto Berserk"
+    },
+    "spRecovery": {
+      "name": "Increase SP Recovery"
+    },
+    "energyCoat": {
+      "name": "Energy Coat"
+    },
+    "stoneCurse": {
+      "name": "Stone Curse"
+    },
+    "owlsEye": {
+      "name": "Owl's Eye"
+    },
+    "vulturesEye": {
+      "name": "Vulture's Eye"
+    },
+    "makingArrow": {
+      "name": "Arrow Crafting"
+    },
+    "increaseAgi": {
+      "name": "Increase AGI"
+    },
+    "angelus": {
+      "name": "Angelus"
+    },
+    "divineProtection": {
+      "name": "Divine Protection"
+    },
+    "demonBane": {
+      "name": "Demon Bane"
+    },
+    "doubleAttack": {
+      "name": "Double Attack"
+    },
+    "improveDodge": {
+      "name": "Improve Dodge"
+    },
+    "steal": {
+      "name": "Steal"
+    },
+    "overcharge": {
+      "name": "Overcharge"
+    },
+    "discount": {
+      "name": "Discount"
+    },
+    "pushcart": {
+      "name": "Pushcart"
+    },
+    "peacefulBreak": {
+      "name": "Peaceful Break"
+    },
+    "kihop": {
+      "name": "Kihop"
+    },
+    "mildWind": {
+      "name": "Mild Wind"
+    },
+    "daggerThrowing": {
+      "name": "Dagger Throwing Practice"
+    },
+    "cicada": {
+      "name": "Cicada Skin Shed"
+    },
+    "ninjaSoul": {
+      "name": "Soul"
+    },
+    "singleAction": {
+      "name": "Single Action"
+    },
+    "snakeEye": {
+      "name": "Snake Eye"
+    },
+    "chainAction": {
+      "name": "Chain Action"
+    },
+    "madnessCanceller": {
+      "name": "Madness Canceller"
+    },
+    "peco": {
+      "name": "Peco Peco"
+    },
+    "homunculus": {
+      "name": "Vanilmirth"
+    }
+  },
+  "atkInfusedMelee": {
+    "battleName": "Ataque: Infusão elemental (corpo a corpo)"
   }
 }

@@ -1357,5 +1357,136 @@
     "thunderstorm": "Ira de Thor: a tempestade termina com uma descarga em toda a área. Cada pulso anterior soma à descarga {damage}% do dano de um pulso.",
     "fireBolt": "Brasas: cada conjuração de Lanças de Fogo aumenta o dano das queimaduras em {bonus}% por {seconds} s, até {cap}%.",
     "fallback": "Os bônus da Divindade aumentam com o grau."
+  },
+  "catalogSource": {
+    "dataLabel": {
+      "regenerationPotionX1b532d36": "Poción de regeneración",
+      "cooldownPotionX579321bd": "Poción de enfriamiento",
+      "lifePotionX5e95a80a": "Poción de vida",
+      "armorPotionX6041ede7": "Poción de armadura",
+      "areaPotionX0365f6af": "Poción de área",
+      "gatheringPotionXedacd7b3": "Poción de recolección",
+      "potionOfGreedX49d2673e": "Poción de la avaricia",
+      "potionOfDiscoveryX205cb63a": "Poción de descubrimiento",
+      "speedPotionXe8fca6ac": "Poción de velocidad",
+      "castingPotionXf2de67f0": "Poción de casteo",
+      "reachPotionX01e0a425": "Poción de alcance",
+      "damagePotionXf5a6e102": "Poción de daño",
+      "criticalElixirX677c06d9": "Elixir de crítico",
+      "damageElixirX448c474f": "Elixir de daño",
+      "lifeElixirX53115ee5": "Elixir de vida",
+      "criticalDamageElixirXc48745ff": "Elixir de daño crítico",
+      "elixirOfSurpriseX9c5b3ab1": "Elixir de sorpresa",
+      "damageOverTimeElixirX572a60b4": "Elixir de daño en el tiempo",
+      "fleeElixirXc2e7f9c1": "Elixir de Flee",
+      "castingElixirX612dd88a": "Elixir de casteo",
+      "areaElixirX2cece6e2": "Elixir de área",
+      "armorElixirXc207010d": "Elixir de armadura",
+      "blessingOfDamageX1b3f170d": "Bendición de daño",
+      "blessingOfRegenerationX96531765": "Bendición de regeneración",
+      "blessingOfCooldownX8ff1b999": "Bendición de enfriamiento",
+      "vampiricBlessingX765b89b7": "Bendición vampírica",
+      "blessingOfDoubleCastX861eadba": "Bendición de doble casteo",
+      "blessingOfPlentyX55e83307": "Bendición de la abundancia",
+      "blessingOfCastingX639268fc": "Bendición de casteo",
+      "blessingOfAreaX0c62f944": "Bendición de área",
+      "blessingOfReachX021001f9": "Bendición de alcance",
+      "blessingOfWisdomX28657034": "Bendición de la sabiduría",
+      "strDishXce02af0b": "Plato de STR",
+      "agiDishX08907638": "Plato de AGI",
+      "vitDishX026a8379": "Plato de VIT",
+      "intDishX7ed08e60": "Plato de INT",
+      "dexDishXf3bd4fab": "Plato de DEX",
+      "lukDishX0354cf2c": "Plato de LUK",
+      "artifactOfAvariceX78631388": "Artefacto de la avaricia",
+      "artifactOfWarX638265ed": "Artefacto de la guerra",
+      "artifactOfTheExecutionerX4d8ac712": "Artefacto del verdugo",
+      "artifactOfMightX5f0ac29d": "Artefacto de la fuerza",
+      "artifactOfThoughtXcea69e86": "Artefacto del pensamiento",
+      "artifactOfMemoryXead3d535": "Artefacto de la memoria",
+      "artifactOfTheBulwarkX86c5df39": "Artefacto del baluarte",
+      "artifactOfTheWindX13c7f1c1": "Artefacto del viento",
+      "artifactOfLifeX18e2f0ea": "Artefacto de la vida",
+      "artifactOfWisdomX27c0ae6e": "Artefacto de la sabiduría",
+      "artifactOfBindingXa0dff88e": "Artefacto de la atadura",
+      "artifactOfTrickeryX60ae57ed": "Artefacto del engaño",
+      "artifactOfTormentX662102d9": "Artefacto del tormento"
+    },
+    "status": {
+      "stun": {
+        "label": "Aturdido",
+        "name": "Stun"
+      },
+      "freeze": {
+        "label": "Congelado",
+        "name": "Freeze"
+      },
+      "petrify": {
+        "label": "Petrificado",
+        "name": "Stone Curse"
+      },
+      "sleep": {
+        "label": "Dormido",
+        "name": "Sleep"
+      },
+      "poison": {
+        "label": "Envenenado",
+        "name": "Poison"
+      },
+      "curse": {
+        "label": "Maldito",
+        "name": "Curse"
+      },
+      "silence": {
+        "label": "Silenciado",
+        "name": "Silence"
+      },
+      "blind": {
+        "label": "Cegado",
+        "name": "Blind"
+      },
+      "bleed": {
+        "label": "Sangrando",
+        "name": "Bleeding"
+      }
+    }
+  },
+  "status": {
+    "stun": {
+      "label": "Atordoamento",
+      "name": "Stun"
+    },
+    "freeze": {
+      "label": "Congelamento",
+      "name": "Freeze"
+    },
+    "petrify": {
+      "label": "Petrificação",
+      "name": "Petrificar"
+    },
+    "sleep": {
+      "label": "Sono",
+      "name": "Sleep"
+    },
+    "poison": {
+      "label": "Envenenamento",
+      "name": "Veneno"
+    },
+    "curse": {
+      "label": "Maldição",
+      "name": "Curse"
+    },
+    "silence": {
+      "label": "Silêncio",
+      "name": "Silence"
+    },
+    "blind": {
+      "label": "Cegueira",
+      "name": "Blind"
+    },
+    "bleed": {
+      "label": "Sangramento",
+      "name": "Bleeding"
+    }
   }
 }

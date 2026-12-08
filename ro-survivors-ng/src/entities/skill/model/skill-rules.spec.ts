@@ -4,7 +4,7 @@ import { TranslateService } from '@shared/lib/i18n';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { effectValue, getJobSkillPool, getSkill, getSkillTags, hasTag, skillsByKind } from './skill-rules';
 
-import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './skill-specs';
 import { skills as SKILLS } from '../data/skills.data.json';
 import { SkillTag } from './skill';
 import { skillTooltipDescription } from './skill-tooltip';

@@ -5,7 +5,7 @@ import { getMonster, type MonsterTier } from '@entities/monster';
 
 import { CARD_DROP_RATE_BOSS, CARD_DROP_RATE_MOB } from './battle-constants';
 import { createMulberry32 } from './deterministic-rng';
-import { MONSTER_CARD_DROPS } from './data/battle-tables.data';
+import { MONSTER_CARD_DROPS } from './battle-tables';
 import { rollMonsterDeathDrops, updatePickups, type PickupUpdateHost, type RuntimePickup } from './loot-system';
 import type { RuntimeMonster } from './wave-spawner';
 

@@ -1,0 +1,223 @@
+{
+  "$schema": "./monster-status-attacks.schema.json",
+  "$source": "E3 擴充怪物攻擊狀態比對表與硬控免疫秒數。",
+  "hardCcImmunitySec": 2,
+  "attacks": [
+    {
+      "monsterId": "poison_spore",
+      "statusId": "poison",
+      "chance": 0.1,
+      "source": "RO mob_skill_db: NPC_POISONATTACK"
+    },
+    {
+      "monsterId": "argiope",
+      "statusId": "poison",
+      "chance": 0.1,
+      "source": "RO mob_skill_db: NPC_POISONATTACK"
+    },
+    {
+      "monsterId": "argiope_spawn",
+      "statusId": "poison",
+      "chance": 0.06,
+      "source": "RO Argiope brood: NPC_POISONATTACK"
+    },
+    {
+      "monsterId": "argos",
+      "statusId": "poison",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: NPC_POISONATTACK"
+    },
+    {
+      "monsterId": "poporing",
+      "statusId": "poison",
+      "chance": 0.07,
+      "source": "RO mob_skill_db: NPC_POISONATTACK"
+    },
+    {
+      "monsterId": "snake",
+      "statusId": "poison",
+      "chance": 0.07,
+      "source": "RO Boa mob_skill_db: NPC_POISONATTACK"
+    },
+    {
+      "monsterId": "cramp",
+      "statusId": "poison",
+      "chance": 0.06,
+      "source": "RO mob_skill_db: NPC_POISONATTACK"
+    },
+    {
+      "monsterId": "marina",
+      "statusId": "freeze",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: MG_FROSTDIVER"
+    },
+    {
+      "monsterId": "marse",
+      "statusId": "freeze",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: MG_FROSTDIVER"
+    },
+    {
+      "monsterId": "vadon",
+      "statusId": "freeze",
+      "chance": 0.06,
+      "source": "RO Byalan water monster frost proc"
+    },
+    {
+      "monsterId": "merman",
+      "statusId": "freeze",
+      "chance": 0.07,
+      "source": "RO Byalan water monster frost proc"
+    },
+    {
+      "monsterId": "obeaune",
+      "statusId": "petrify",
+      "chance": 0.07,
+      "source": "RO mob_skill_db: MG_STONECURSE"
+    },
+    {
+      "monsterId": "stone_shooter",
+      "statusId": "petrify",
+      "chance": 0.06,
+      "source": "RO Stone Shooter stone barrage trait"
+    },
+    {
+      "monsterId": "elder_willow",
+      "statusId": "sleep",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: NPC_SLEEPATTACK"
+    },
+    {
+      "monsterId": "plankton",
+      "statusId": "sleep",
+      "chance": 0.07,
+      "source": "RO mob_skill_db: NPC_SLEEPATTACK"
+    },
+    {
+      "monsterId": "worm_tail",
+      "statusId": "sleep",
+      "chance": 0.06,
+      "source": "RO mob_skill_db: NPC_SLEEPATTACK"
+    },
+    {
+      "monsterId": "skeleton",
+      "statusId": "stun",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: NPC_STUNATTACK"
+    },
+    {
+      "monsterId": "skel_soldier",
+      "statusId": "stun",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: SM_BASH / stun"
+    },
+    {
+      "monsterId": "orc_skeleton",
+      "statusId": "stun",
+      "chance": 0.07,
+      "source": "RO mob_skill_db: NPC_STUNATTACK"
+    },
+    {
+      "monsterId": "pirate_skel",
+      "statusId": "stun",
+      "chance": 0.07,
+      "source": "RO mob_skill_db: SM_BASH / stun"
+    },
+    {
+      "monsterId": "bigfoot",
+      "statusId": "stun",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: NPC_STUNATTACK"
+    },
+    {
+      "monsterId": "iron_fist",
+      "statusId": "stun",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: NPC_STUNATTACK"
+    },
+    {
+      "monsterId": "whisper",
+      "statusId": "curse",
+      "chance": 0.09,
+      "source": "RO mob_skill_db: NPC_CURSEATTACK"
+    },
+    {
+      "monsterId": "zombie",
+      "statusId": "curse",
+      "chance": 0.07,
+      "source": "RO mob_skill_db: NPC_CURSEATTACK"
+    },
+    {
+      "monsterId": "munak",
+      "statusId": "curse",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: NPC_CURSEATTACK"
+    },
+    {
+      "monsterId": "bon_gun",
+      "statusId": "curse",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: NPC_CURSEATTACK"
+    },
+    {
+      "monsterId": "sohee",
+      "statusId": "silence",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: NPC_SILENCEATTACK"
+    },
+    {
+      "monsterId": "phen",
+      "statusId": "silence",
+      "chance": 0.07,
+      "source": "RO mob_skill_db: NPC_SILENCEATTACK"
+    },
+    {
+      "monsterId": "dokebi",
+      "statusId": "silence",
+      "chance": 0.07,
+      "source": "RO mob_skill_db: NPC_SILENCEATTACK"
+    },
+    {
+      "monsterId": "familiar",
+      "statusId": "blind",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: NPC_BLINDATTACK"
+    },
+    {
+      "monsterId": "drainliar",
+      "statusId": "blind",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: NPC_BLINDATTACK"
+    },
+    {
+      "monsterId": "horong",
+      "statusId": "blind",
+      "chance": 0.07,
+      "source": "RO mob_skill_db: NPC_BLINDATTACK"
+    },
+    {
+      "monsterId": "wolf",
+      "statusId": "bleed",
+      "chance": 0.07,
+      "source": "RO Wolf laceration / NPC_BLEEDING"
+    },
+    {
+      "monsterId": "the_paper",
+      "statusId": "bleed",
+      "chance": 0.08,
+      "source": "RO mob_skill_db: NPC_BLEEDING"
+    },
+    {
+      "monsterId": "kobold",
+      "statusId": "bleed",
+      "chance": 0.07,
+      "source": "RO Kobold axe bleed / NPC_BLEEDING"
+    },
+    {
+      "monsterId": "skel_archer",
+      "statusId": "bleed",
+      "chance": 0.07,
+      "source": "RO Archer Skeleton arrow / NPC_BLEEDING"
+    }
+  ]
+}

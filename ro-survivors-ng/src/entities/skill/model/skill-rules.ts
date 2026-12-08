@@ -1,5 +1,5 @@
 import type { JobId } from '@entities/job/@x/skill';
-import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS } from './skill-specs';
 import skillLevelData from '../data/skill-levels.data.json';
 import skillPoolData from '../data/skill-pools.data.json';
 import type { JobSkillPool } from './skill-pools.schema';

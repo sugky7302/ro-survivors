@@ -88,10 +88,10 @@ import {
 } from './battle-constants';
 import type { BattlePlayerStats, BattleSkillModDelta } from './battle-state';
 import { EXPANDED_RUN_ITEM_SPECS, runItemStatBonus } from '@entities/run-item';
-import { RUN_ITEM_SPECS } from './data/battle-tables.data';
+import { RUN_ITEM_SPECS } from './battle-tables';
 import { PASSIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
 import { passiveBonuses, type PassiveProgress } from './passive-upgrade';
-import { TALENT_EFFECT_DETAILS } from './data/talent-effects.data';
+import { TALENT_EFFECT_DETAILS } from './talent-effects';
 
 /** 內建戰鬥衍生倍率（含職階威力曲線、基礎普攻跳階與二轉係數，供 damage-pipeline 使用） */
 export interface BattleDerivedPower {

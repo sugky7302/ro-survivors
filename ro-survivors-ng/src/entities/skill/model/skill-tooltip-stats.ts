@@ -1,6 +1,6 @@
 import { SkillType } from './skill';
 import { SKILL_REGISTRY } from './skill-registry';
-import type { ActiveSkillSpec } from './data/skill-specs.data';
+import type { ActiveSkillSpec } from './skill-specs';
 import { getSkillCountUnit, SkillCountUnit } from './skill-count-unit';
 import { skillLevelValue } from './skill-rules';
 

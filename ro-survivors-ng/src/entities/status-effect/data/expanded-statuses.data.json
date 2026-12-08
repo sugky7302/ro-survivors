@@ -1,0 +1,357 @@
+{
+  "$schema": "./expanded-statuses.schema.json",
+  "$source": "E3 擴充狀態的 RO 規則與遊戲內抗性、持續時間及倍率。",
+  "resistanceCapStat": 100,
+  "dotIntervalSec": 0.5,
+  "labelKeys": {
+    "stun": "battle.status.stun.label",
+    "freeze": "battle.status.freeze.label",
+    "petrify": "battle.status.petrify.label",
+    "sleep": "battle.status.sleep.label",
+    "poison": "battle.status.poison.label",
+    "curse": "battle.status.curse.label",
+    "silence": "battle.status.silence.label",
+    "blind": "battle.status.blind.label",
+    "bleed": "battle.status.bleed.label"
+  },
+  "statuses": {
+    "sleep": {
+      "id": "sleep",
+      "category": "hard_cc",
+      "expanded": true,
+      "expandedDirections": [
+        "player_to_monster",
+        "monster_to_player"
+      ],
+      "baseDurationSec": 4,
+      "stackable": false,
+      "maxStacks": 1,
+      "immuneTiers": [
+        "mini",
+        "mvp"
+      ],
+      "immuneElements": [
+        "undead"
+      ],
+      "immuneRaces": [
+        "undead"
+      ],
+      "chanceResistanceWeights": {
+        "int": 1,
+        "luk": 0.3333333333333333
+      },
+      "durationResistanceWeights": {
+        "int": 1,
+        "luk": 0.3333333333333333
+      },
+      "modifiers": {
+        "incapacitated": true,
+        "fleeMult": 0,
+        "wakeOnDamage": true,
+        "incomingCritBonus": 0.5
+      },
+      "source": "RO status rules (roidv.com / iRO Wiki / rAthena status.cpp, 2026-12-07)",
+      "name": "battle.status.sleep.name"
+    },
+    "curse": {
+      "id": "curse",
+      "category": "debuff",
+      "expanded": true,
+      "expandedDirections": [
+        "player_to_monster",
+        "monster_to_player"
+      ],
+      "baseDurationSec": 6,
+      "stackable": false,
+      "maxStacks": 1,
+      "immuneTiers": [
+        "mini",
+        "mvp"
+      ],
+      "immuneElements": [
+        "undead"
+      ],
+      "immuneRaces": [
+        "undead"
+      ],
+      "chanceResistanceWeights": {
+        "luk": 1
+      },
+      "durationResistanceWeights": {
+        "vit": 1
+      },
+      "modifiers": {
+        "lukOverride": 0,
+        "atkMult": 0.75,
+        "moveSpeedMult": 0.6
+      },
+      "source": "RO status rules (roidv.com / iRO Wiki / rAthena status.cpp, 2026-12-07)",
+      "name": "battle.status.curse.name"
+    },
+    "silence": {
+      "id": "silence",
+      "category": "control",
+      "expanded": true,
+      "expandedDirections": [
+        "player_to_monster",
+        "monster_to_player"
+      ],
+      "baseDurationSec": 4,
+      "stackable": false,
+      "maxStacks": 1,
+      "immuneTiers": [
+        "mini",
+        "mvp"
+      ],
+      "immuneElements": [],
+      "immuneRaces": [],
+      "chanceResistanceWeights": {
+        "int": 1,
+        "luk": 0.3333333333333333
+      },
+      "durationResistanceWeights": {
+        "int": 1,
+        "luk": 0.3333333333333333
+      },
+      "modifiers": {
+        "cannotCastSkills": true
+      },
+      "source": "RO status rules (roidv.com / iRO Wiki / rAthena status.cpp, 2026-12-07)",
+      "name": "battle.status.silence.name"
+    },
+    "stun": {
+      "id": "stun",
+      "category": "hard_cc",
+      "expanded": true,
+      "expandedDirections": [
+        "monster_to_player"
+      ],
+      "baseDurationSec": 1.5,
+      "stackable": false,
+      "maxStacks": 1,
+      "immuneTiers": [
+        "mini",
+        "mvp"
+      ],
+      "immuneElements": [],
+      "immuneRaces": [],
+      "chanceResistanceWeights": {
+        "vit": 1,
+        "luk": 0.3333333333333333
+      },
+      "durationResistanceWeights": {
+        "vit": 1,
+        "luk": 0.3333333333333333
+      },
+      "modifiers": {
+        "incapacitated": true,
+        "fleeMult": 0
+      },
+      "source": "RO status rules (roidv.com / iRO Wiki / rAthena status.cpp, 2026-12-07)",
+      "name": "battle.status.stun.name"
+    },
+    "freeze": {
+      "id": "freeze",
+      "category": "hard_cc",
+      "expanded": true,
+      "expandedDirections": [
+        "player_to_monster",
+        "monster_to_player"
+      ],
+      "baseDurationSec": 2,
+      "stackable": false,
+      "maxStacks": 1,
+      "immuneTiers": [
+        "mini",
+        "mvp"
+      ],
+      "immuneElements": [
+        "undead"
+      ],
+      "immuneRaces": [
+        "undead"
+      ],
+      "chanceResistanceWeights": {
+        "mdefOrInt": 1,
+        "luk": 0.3333333333333333
+      },
+      "durationResistanceWeights": {
+        "mdefOrInt": 1,
+        "luk": 0.3333333333333333
+      },
+      "modifiers": {
+        "incapacitated": true,
+        "fleeMult": 0,
+        "defMult": 0.5,
+        "wakeOnDamage": true,
+        "elementOverride": "water"
+      },
+      "source": "RO status rules (roidv.com / iRO Wiki / rAthena status.cpp, 2026-12-07)",
+      "name": "battle.status.freeze.name"
+    },
+    "petrify": {
+      "id": "petrify",
+      "category": "hard_cc",
+      "expanded": true,
+      "expandedDirections": [
+        "monster_to_player"
+      ],
+      "baseDurationSec": 2.5,
+      "stackable": false,
+      "maxStacks": 1,
+      "immuneTiers": [
+        "mini",
+        "mvp"
+      ],
+      "immuneElements": [
+        "undead"
+      ],
+      "immuneRaces": [
+        "undead"
+      ],
+      "chanceResistanceWeights": {
+        "mdefOrInt": 1,
+        "luk": 0.3333333333333333
+      },
+      "durationResistanceWeights": {
+        "mdefOrInt": 1,
+        "luk": 0.3333333333333333
+      },
+      "dot": {
+        "intervalSec": 0.5,
+        "maxHpRatioPerTick": 0.005,
+        "minDamage": 1,
+        "minHpFloorRatio": 0.25,
+        "lethal": false
+      },
+      "modifiers": {
+        "incapacitated": true,
+        "defMult": 0.5,
+        "wakeOnDamage": true,
+        "elementOverride": "earth"
+      },
+      "source": "RO status rules (roidv.com / iRO Wiki / rAthena status.cpp, 2026-12-07)",
+      "name": "battle.status.petrify.name"
+    },
+    "poison": {
+      "id": "poison",
+      "category": "dot",
+      "expanded": true,
+      "expandedDirections": [
+        "monster_to_player"
+      ],
+      "baseDurationSec": 6,
+      "stackable": false,
+      "maxStacks": 1,
+      "immuneTiers": [
+        "mini",
+        "mvp"
+      ],
+      "immuneElements": [
+        "undead",
+        "poison"
+      ],
+      "immuneRaces": [
+        "undead"
+      ],
+      "chanceResistanceWeights": {
+        "vit": 1,
+        "luk": 0.3333333333333333
+      },
+      "durationResistanceWeights": {
+        "vit": 1,
+        "luk": 0.3333333333333333
+      },
+      "dot": {
+        "intervalSec": 0.5,
+        "maxHpRatioPerTick": 0.015,
+        "minDamage": 1,
+        "minHpFloorRatio": 0.25,
+        "lethal": false
+      },
+      "modifiers": {
+        "defMult": 0.75,
+        "blockNaturalRegen": true
+      },
+      "source": "RO status rules (roidv.com / iRO Wiki / rAthena status.cpp, 2026-12-07)",
+      "name": "battle.status.poison.name"
+    },
+    "blind": {
+      "id": "blind",
+      "category": "debuff",
+      "expanded": true,
+      "expandedDirections": [
+        "monster_to_player"
+      ],
+      "baseDurationSec": 5,
+      "stackable": false,
+      "maxStacks": 1,
+      "immuneTiers": [
+        "mini",
+        "mvp"
+      ],
+      "immuneElements": [],
+      "immuneRaces": [],
+      "chanceResistanceWeights": {
+        "vit": 0.5,
+        "int": 0.5,
+        "luk": 0.3333333333333333
+      },
+      "durationResistanceWeights": {
+        "vit": 0.5,
+        "int": 0.5,
+        "luk": 0.3333333333333333
+      },
+      "modifiers": {
+        "hitMult": 0.75,
+        "fleeMult": 0.75,
+        "visionScale": 0.6
+      },
+      "source": "RO status rules (roidv.com / iRO Wiki / rAthena status.cpp, 2026-12-07)",
+      "name": "battle.status.blind.name"
+    },
+    "bleed": {
+      "id": "bleed",
+      "category": "dot",
+      "expanded": true,
+      "expandedDirections": [
+        "monster_to_player"
+      ],
+      "baseDurationSec": 8,
+      "stackable": false,
+      "maxStacks": 1,
+      "immuneTiers": [
+        "mini",
+        "mvp"
+      ],
+      "immuneElements": [
+        "undead"
+      ],
+      "immuneRaces": [
+        "undead"
+      ],
+      "chanceResistanceWeights": {
+        "vit": 0.5,
+        "agi": 0.5,
+        "luk": 0.3333333333333333
+      },
+      "durationResistanceWeights": {
+        "vit": 0.5,
+        "agi": 0.5,
+        "luk": 0.3333333333333333
+      },
+      "dot": {
+        "intervalSec": 0.5,
+        "maxHpRatioPerTick": 0.01,
+        "minDamage": 1,
+        "minHpFloorRatio": 0,
+        "lethal": true
+      },
+      "modifiers": {
+        "blockNaturalRegen": true
+      },
+      "source": "RO status rules (roidv.com / iRO Wiki / rAthena status.cpp, 2026-12-07)",
+      "name": "battle.status.bleed.name"
+    }
+  }
+}

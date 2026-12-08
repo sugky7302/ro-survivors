@@ -1,5 +1,5 @@
 import { SkillType } from './skill';
-import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
+import { ACTIVE_SKILL_SPECS } from './skill-specs';
 
 /** 原作技能計數單位（`soul_linker-JI7_ZzFw.js` `Mn.countUnit()` 及各子類）。 */
 export const SkillCountUnit = {
