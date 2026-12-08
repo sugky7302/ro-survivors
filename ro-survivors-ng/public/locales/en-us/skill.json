@@ -772,5 +772,20 @@
     "earth": "Earth",
     "holy": "Holy",
     "ghost": "Ghost"
+  },
+  "upgradeEffect": {
+    "duration": "Duration",
+    "projectileSpeed": "Projectile speed",
+    "orbitSpeed": "Orbit speed",
+    "splash": "Splash damage",
+    "cone": "Cone damage",
+    "bossUndeadDamage": "Damage against bosses and Undead",
+    "damageReduction": "Damage reduction",
+    "extraGemChance": "Extra experience gem chance",
+    "lowHpDamage": "Damage at low HP",
+    "petrifyChance": "Petrification chance",
+    "potionDrop": "Potion drop chance",
+    "potionEffect": "Potion effect",
+    "stationaryRegen": "HP recovery while stationary"
   }
 }

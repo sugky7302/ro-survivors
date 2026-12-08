@@ -3,6 +3,7 @@ import { sumRunItemPoints } from './run-item-bonuses';
 import { EXPANDED_RUN_ITEM_LIST } from './data/expanded-run-items.data';
 import { formatRunItemEffectText, formatRunItemEffectValue, type ChestItemEffect } from './run-item-effect';
 import type { Locale, Translator } from '@shared/lib/i18n';
+import type { StatDeltaRow } from '@shared/ui';
 import { resolveRunItemIconUrl } from '@shared/lib/assets';
 
 // 原作 main 的 uf 與 soul_linker 的 cm。普通卡採用中性色膠囊與白底。
@@ -42,31 +43,42 @@ export function chestItemIcon(itemId: string | null | undefined, fallback = ''):
   return fallback;
 }
 
-/** 依累積強化值與本次抽選值組合已翻譯的道具效果。 */
+/** 依已持有道具與本次抽選值，提供效果列及固定說明。 */
 export function chestCardCopy(
   itemId: string | undefined,
   amount: string | number | undefined,
   previous: readonly number[],
   translate: Translator,
   locale: Locale = 'zh-TW',
-): { readonly slot: Category; readonly typeKey: string; readonly lines: readonly string[] } | undefined {
+): {
+  readonly slot: Category;
+  readonly typeKey: string;
+  readonly lines: readonly string[];
+  readonly effectRows: readonly StatDeltaRow[];
+} | undefined {
   const item = itemId ? items.get(itemId) : undefined;
   if (!item) return undefined;
   const value = typeof amount === 'number' && Number.isFinite(amount) ? amount : undefined;
   const rolls = value === undefined ? previous : [...previous, value];
-
-  return {
-    slot: item.slot,
-    typeKey: categories[item.slot],
-    lines: rolls.length === 0 ? [] : item.effects.map((effect) => {
-      if (effect.kind === 'halfSlowAndCurse') return formatRunItemEffectText(effect, translate);
+  const effectRows: StatDeltaRow[] = [];
+  const lines: string[] = [];
+  if (rolls.length) {
+    for (const effect of item.effects) {
+      if (effect.kind === 'halfSlowAndCurse') {
+        lines.push(formatRunItemEffectText(effect, translate));
+        continue;
+      }
       const sign = effect.min < 0 ? -1 : 1;
-      const next = formatRunItemEffectValue(effect, sumRunItemPoints(rolls, effect.scale) * sign, locale);
-      const before = value !== undefined && previous.length
-        ? formatRunItemEffectValue(effect, sumRunItemPoints(previous, effect.scale) * sign, locale)
-        : next;
-      const display = before === next ? next : before + ' → ' + next;
-      return formatRunItemEffectText(effect, translate, display);
-    }),
-  };
+      const next = sumRunItemPoints(rolls, effect.scale) * sign;
+      const current = value !== undefined && previous.length
+        ? sumRunItemPoints(previous, effect.scale) * sign
+        : undefined;
+      effectRows.push({
+        label: translate(`global.runItemEffect.${effect.kind}.label`),
+        amount: formatRunItemEffectValue(effect, next - (current ?? 0), locale),
+        ...(current === undefined ? {} : { current: formatRunItemEffectValue(effect, current, locale) }),
+      });
+    }
+  }
+  return { slot: item.slot, typeKey: categories[item.slot], lines, effectRows };
 }

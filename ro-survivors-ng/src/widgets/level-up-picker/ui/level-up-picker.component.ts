@@ -8,7 +8,7 @@ import { ForgeQuality, getRarityByIndex } from '@entities/item';
 import { chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
 import { deityEffectTexts, getSkill, SkillTooltipDirective } from '@entities/skill';
 import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoQualityTooltipDirective } from '@shared/ui';
+import { RoQualityTooltipDirective, StatDeltaRowsComponent } from '@shared/ui';
 import { PICKER_SKILL_COPY } from '../model/picker-skill-copy';
 import type { PickerChoiceView, PickerView } from '../model/picker-view';
 
@@ -25,11 +25,16 @@ const REDUCED_MOTION_MS = 150;
 /** 原作 ml、Gw 與 _b 的選卡呈現。所有選卡操作都交給戰鬥控制器。 */
 @Component({
   selector: 'level-up-picker',
-  imports: [TranslatePipe, RoQualityTooltipDirective, SkillTooltipDirective],
+  imports: [TranslatePipe, RoQualityTooltipDirective, SkillTooltipDirective, StatDeltaRowsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './level-up-picker.component.html',
-  styleUrls: ['./level-up-picker.component.css', './level-up-picker-chest.css', './level-up-picker-aura.css'],
+  styleUrls: [
+    './level-up-picker.component.css',
+    './level-up-picker-chest.css',
+    './level-up-picker-aura.css',
+    './level-up-picker-effects.css',
+  ],
 })
 export class LevelUpPickerComponent implements OnInit, OnDestroy {
   private readonly i18n = inject(TranslateService);
@@ -92,7 +97,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   protected readonly showAutoChests = computed(() => this.isChestPicker() && this.picker().canAutoSelectChests === true);
 
   protected readonly cards = computed(() => this.picker().choices.map((choice) =>
-    this.isChestPicker() ? this.buildChestCard(choice) : this.buildCard(choice),
+    this.isChestPicker() || choice.id.startsWith('run_item:') ? this.buildChestCard(choice) : this.buildCard(choice),
   ));
 
   protected readonly titleKey = computed(() => {
@@ -210,7 +215,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   /** 將寶箱項目的既有品質套用到卡片外框及品質標籤。 */
   private buildChestCard(choice: PickerChoiceView) {
     const itemId = choice.targetId ?? choice.id.split(':')[1];
-    const item = this.chestBar()?.slots.find((slot) => slot.state === 'filled' && slot.itemId === itemId);
+    const item = this.picker().chestSlots?.entries.find((slot) => slot.state === 'filled' && slot.itemId === itemId);
     const quality = this.cardRarity(choice.rarity);
     const copy = chestCardCopy(itemId, choice.descriptionArgs?.['value'], item?.values ?? [],
       (key, args) => this.i18n.translate(key, args), this.i18n.locale());
@@ -218,6 +223,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const typeKey = copy?.typeKey ?? choice.subKey;
     const title = item ? name + ' +' + ((item.level ?? 0) + 1) : name;
     const lines = choice.lines?.length ? choice.lines : copy?.lines ?? [];
+    const effectRows = copy?.effectRows ?? [];
     const icon = chestItemIcon(itemId, choice.icon);
     const tooltip = copy ? runItemTooltip({
       slot: copy.slot,
@@ -225,6 +231,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       icon: this.iconUrl(icon),
       quality: quality.index,
       lines,
+      effectRows,
       stacks: (item?.values?.length ?? 0) + 1,
     }, (key, args) => this.i18n.translate(key, args)) : null;
     return {
@@ -235,7 +242,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       freshKey: item ? undefined : '¡NUEVO!',
       title,
       subtitle: typeKey ? this.i18n.translate(typeKey) : '',
-      lines, tooltip,
+      lines, effectRows, tooltip,
       quality: quality.index,
       actionable: true,
     };
@@ -255,8 +262,9 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const subtype = typeKey ? this.i18n.translate(typeKey, choice.descriptionArgs) : '';
     const subtitle = [originalName, subtype].filter(Boolean).join(' · ');
     const descriptionKey = source?.descriptionKey ?? choice.descriptionKey;
+    const effectRows = isNewSkill ? [] : choice.effectRows ?? [];
     const lines = choice.lines?.length ? choice.lines
-      : descriptionKey && descriptionKey !== '¡NUEVA!' && descriptionKey !== typeKey
+      : effectRows.length === 0 && descriptionKey && descriptionKey !== '¡NUEVA!' && descriptionKey !== typeKey
         ? [this.i18n.translate(descriptionKey, choice.descriptionArgs)] : [];
 
     const rarity = this.cardRarity(choice.rarity);
@@ -274,7 +282,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       body: {
         subtitle: subtitle || this.i18n.translate('hud.runTooltip.towerUpgrade'),
         icon: this.iconUrl(choice.icon),
-        lines,
+        lines, effectRows,
       },
     } : null;
 
@@ -285,7 +293,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
         ? rarity.name
         : choice.badgeKey ?? (isNewSkill ? 'Habilidad' : undefined),
       freshKey: choice.freshKey ?? (isNewSkill ? '¡NUEVA!' : undefined),
-      title, subtitle, lines, tooltip,
+      title, subtitle, lines, effectRows, tooltip,
       quality,
       actionable: kind !== 'heal' && choice.titleKey !== 'Carne',
     };

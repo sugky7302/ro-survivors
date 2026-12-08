@@ -3,6 +3,7 @@
  * 來源：docs/ui-kit/PLAN.md、build/main-B5fPZH1M.js（qe / ga / toast / t4）。
  */
 import type { TemplateRef } from '@angular/core';
+import type { StatDeltaRow } from '../stat-delta-rows.component';
 
 export interface DialogAction {
   readonly id: string;
@@ -49,6 +50,7 @@ export interface TooltipDetails {
   readonly subtitle?: string;
   readonly icon?: string;
   readonly lines?: readonly string[];
+  readonly effectRows?: readonly StatDeltaRow[];
   readonly rows?: readonly { readonly label: string; readonly value: string }[];
 }
 

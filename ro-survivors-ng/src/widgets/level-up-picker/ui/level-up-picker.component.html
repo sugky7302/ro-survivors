@@ -113,6 +113,9 @@
                 @if (card.subtitle) {
                   <small class="pk-sub">{{ card.subtitle }}</small>
                 }
+                @if (card.effectRows.length) {
+                  <ro-stat-delta-rows class="pk-effects" [rows]="card.effectRows" />
+                }
                 @if (card.lines.length) {
                   <span class="pk-lines" role="list">
                     @for (line of card.lines; track $index) {

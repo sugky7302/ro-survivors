@@ -44,6 +44,9 @@
   },
   "confirm": "確定",
   "character": "角色",
+  "statDelta": {
+    "current": "目前 {value}"
+  },
   "runItemEffect": {
     "regen": {
       "label": "回血量（每 5 秒）",

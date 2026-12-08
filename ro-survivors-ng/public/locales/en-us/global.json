@@ -44,6 +44,9 @@
   },
   "confirm": "OK",
   "character": "Character",
+  "statDelta": {
+    "current": "Current {value}"
+  },
   "runItemEffect": {
     "regen": {
       "label": "HP recovery every 5 s",

@@ -33,8 +33,10 @@ describe('picker-chest-copy E4 擴充料理圖示與五語系文案', () => {
         }
         const copy = chestCardCopy(item.id, midValue, [], translate, locale);
         expect(copy, `${locale} ${item.id} 應產生卡片文案`).toBeDefined();
-        expect(copy!.lines.length, `${locale} ${item.id} 應有效果行`).toBeGreaterThan(0);
-        for (const line of copy!.lines) {
+        expect(copy!.effectRows.length, `${locale} ${item.id} 應有效果行`).toBeGreaterThan(0);
+        const allLines = [...copy!.lines, ...copy!.effectRows.map((row) => row.label + ' ' + row.amount)];
+        expect(copy!.effectRows.every((row) => row.current === undefined)).toBe(true);
+        for (const line of allLines) {
           expect(line).not.toContain('global.runItemEffect');
           expect(line).not.toContain('{value}');
           expect(line).not.toContain('{0}');
@@ -49,8 +51,8 @@ describe('picker-chest-copy E4 擴充料理圖示與五語系文案', () => {
     await i18n.setLocale('zh-TW');
     const yggCopy = chestCardCopy('p_yggdrasil_brew', 0.35, [], translate);
     expect(yggCopy).toBeDefined();
-    expect(yggCopy!.lines[0]).toContain('35%');
-    expect(yggCopy!.lines[0]).toContain('20%');
-    expect(yggCopy!.lines[0]).toContain('1');
+    expect(yggCopy!.effectRows[0]).toMatchObject({ amount: '+35%' });
+    expect(yggCopy!.effectRows[0].label).toContain('20%');
+    expect(yggCopy!.effectRows[0].label).toContain('每局一次');
   });
 });

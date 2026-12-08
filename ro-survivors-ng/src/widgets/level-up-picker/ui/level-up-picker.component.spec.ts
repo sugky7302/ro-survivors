@@ -399,7 +399,9 @@ describe('LevelUpPickerComponent', () => {
     expect(textOf('.run-refine')).toBe('+0');
     expect(textOf('.run-slot.pending')).toBe('!');
     expect(textOf('.pk-slot:first-child .pk-name')).toBe('傷害藥水 +1');
-    expect(textOf('.pk-slot:first-child .pk-lines')).toBe('+18% → +36% 傷害');
+    expect(textOf('.pk-slot:first-child .delta-label')).toBe('傷害');
+    expect(textOf('.pk-slot:first-child .delta-amount')).toBe('+18%');
+    expect(textOf('.pk-slot:first-child .delta-current')).toBe('目前 +18%');
     expect(root.querySelector('.pk-slot:first-child .pk-ribbon')).toBeNull();
 
     fixture.componentRef.setInput('picker', {
@@ -423,10 +425,55 @@ describe('LevelUpPickerComponent', () => {
     expect(cards.map((card) => card.querySelector('.pk-art img')?.getAttribute('src')))
       .toEqual(['assets/runitems/p_dmg.png', 'assets/runitems/b_reach.png', 'assets/items/12207.png']);
     expect(textOf('.pk-name')).toBe('傷害藥水');
-    expect(textOf('.pk-lines')).toBe('+18% 傷害');
-    expect(textOf('.pk-slot:nth-child(2) .pk-lines')).toBe('+18% 近戰攻擊範圍');
-    expect(textOf('.pk-slot:nth-child(3) .pk-lines')).toBe('+1 VIT');
+    expect(cards.map((card) => card.querySelector('.delta-label')?.textContent)).toEqual(['傷害', '近戰攻擊範圍', 'VIT']);
+    expect(cards.map((card) => card.querySelector('.delta-amount')?.textContent)).toEqual(['+18%', '+18%', '+1']);
+    expect(root.querySelectorAll('.delta-current')).toHaveLength(0);
     expect(cards.map((card) => card.querySelector('.pk-ribbon')?.textContent)).toEqual(['新！', '新！', '新！']);
+  });
+
+  it('記憶神器分三列顯示增加量與目前值，料理與新道具沿用相同版面', async () => {
+    const view = chestPicker();
+    const choices = [
+      { id: 'run_item:g_memory:4', targetId: 'g_memory', titleKey: 'Artefacto de la memoria',
+        descriptionKey: 'deity', descriptionArgs: { value: 12 }, icon: '6600', rarity: 4 },
+      { id: 'run_item:d_dex:2', titleKey: 'Plato de DEX', descriptionKey: 'dish',
+        descriptionArgs: { value: 1 }, icon: '12205', rarity: 2 },
+      view.choices[0],
+    ];
+    const slots = view.chestSlots!;
+    const entries = slots.entries.map((slot) => slot.slot === 'deity'
+      ? { ...slot, state: 'filled' as const, itemId: 'g_memory', values: [16] }
+      : slot.slot === 'dish' ? { ...slot, state: 'filled' as const, itemId: 'd_dex', values: [2] } : slot);
+    const { root } = await openPicker({ ...view, choices, chestSlots: { ...slots, entries } });
+    const rows = [...root.querySelectorAll('.pk-slot .delta-row')];
+    const copy = rows.map((row) => ['.delta-label', '.delta-amount', '.delta-current'].map(
+      (selector) => row.querySelector(selector)?.textContent?.trim(),
+    ));
+    expect(copy).toEqual([
+      ['DEX', '+1', '目前 +2'],
+      ['貫穿機率', '+1%', '目前 +2%'],
+      ['穿透後下一目標傷害', '+3%', '目前 +4%'],
+      ['DEX', '+1', '目前 +2'],
+      ['傷害', '+18%', undefined],
+    ]);
+  });
+
+  it('技能卡共用效果列，新技能只顯示說明', async () => {
+    const view = picker();
+    const choices = [
+      view.choices[0],
+      { ...view.choices[1], lines: undefined, effectRows: [{ label: '目標數', amount: '+1', current: '+0' }] },
+      { id: 'passive_up:pushcart:2', titleKey: 'Pushcart', descriptionKey: 'Nv {n}', icon: 'mc_pushcart',
+        effectRows: [
+          { label: '傷害', amount: '+5%', current: '+5%' },
+          { label: '最大 HP', amount: '+15', current: '+15' },
+        ] },
+    ];
+    const { root, textOf } = await openPicker({ ...view, choices });
+    expect(root.querySelector('.pk-slot:first-child .delta-row')).toBeNull();
+    expect(textOf('.pk-slot:first-child .pk-lines')).toContain('最近的敵人');
+    expect(textOf('.pk-slot:nth-child(2) .delta-current')).toBe('目前 +0');
+    expect(root.querySelectorAll('.pk-slot:nth-child(3) .delta-row')).toHaveLength(2);
   });
 
   it('寶箱只在控制器提供操作時顯示可點擊的自動寶箱', async () => {

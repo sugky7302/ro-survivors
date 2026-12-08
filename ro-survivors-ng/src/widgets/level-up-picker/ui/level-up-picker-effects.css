@@ -1,0 +1,8 @@
+.pk-effects {
+  --delta-row-gap: var(--pk-line-gap, 6px);
+  margin-block-start: var(--pk-line-margin, 4px);
+  padding-block-start: var(--pk-line-padding, 10px);
+  border-block-start: 1px solid var(--ro-line);
+  font-size: var(--fs-md);
+}
+.pk-effects + .pk-lines { border-block-start: 0; padding-block-start: 0; }

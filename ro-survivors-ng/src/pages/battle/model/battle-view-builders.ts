@@ -235,6 +235,7 @@ export function buildRunItemHudView(
       const t = input.translate;
       const isSkillDeity = Boolean(skillSpec) || slotId === BattleRunItemSlotId.Skill;
       const cooldown = isSkillDeity ? input.skillCooldowns?.find(({ id }) => id === entry.item) : undefined;
+      const copy = t && !isSkillDeity ? chestCardCopy(entry.item, undefined, entry.vals, t, input.locale) : undefined;
       const tooltip = t && runItemTooltip({
         slot: isSkillDeity ? 'skill' : slotId,
         title: t('hud.runTooltip.itemTitle', { name: t(nameKey), level }),
@@ -242,7 +243,8 @@ export function buildRunItemHudView(
         quality: rarity.index,
         lines: isSkillDeity
           ? deityEffectTexts(entry.item, entry.vals.length, t)
-          : chestCardCopy(entry.item, undefined, entry.vals, t, input.locale)?.lines ?? [],
+          : copy?.lines ?? [],
+        effectRows: copy?.effectRows,
         stacks: entry.vals.length,
         cooldown: cooldown && { currentMs: cooldown.cooldownMs, totalMs: cooldown.maxCooldownMs },
       }, t);

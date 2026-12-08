@@ -223,8 +223,7 @@
 .pk-name { color: var(--ro-blue-3); font-size: var(--pk-name-size, var(--fs-xl)); font-weight: 900; line-height: 1.2; }
 .pk-sub { color: var(--ro-muted); font-size: var(--fs-md); font-weight: 800; }
 .pk-lines { display: flex; flex-direction: column; gap: var(--pk-line-gap, 6px); margin-top: var(--pk-line-margin, 4px); padding-top: var(--pk-line-padding, 10px); border-top: 1px solid var(--ro-line); font-size: var(--fs-md); font-weight: 700; line-height: 1.4; }
-/* 使用者 2026-12-08：第二行（目前值）用灰色小字。 */
-.pk-lines > span + span { color: var(--ro-muted); font-size: var(--fs-sm); }
+
 
 #pk-bar, .pk-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .pk-acts { margin-top: 12px; gap: 10px 5px; }

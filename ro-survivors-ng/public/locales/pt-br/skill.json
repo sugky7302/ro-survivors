@@ -772,5 +772,20 @@
     "earth": "Terra",
     "holy": "Sagrado",
     "ghost": "Fantasma"
+  },
+  "upgradeEffect": {
+    "duration": "Duração",
+    "projectileSpeed": "Velocidade dos projéteis",
+    "orbitSpeed": "Velocidade de rotação",
+    "splash": "Dano em área de impacto",
+    "cone": "Dano em cone",
+    "bossUndeadDamage": "Dano contra chefes e mortos-vivos",
+    "damageReduction": "Redução de dano",
+    "extraGemChance": "Chance de gema de EXP adicional",
+    "lowHpDamage": "Dano com HP baixo",
+    "petrifyChance": "Chance de petrificação",
+    "potionDrop": "Chance de obtenção de poções",
+    "potionEffect": "Efeito das poções",
+    "stationaryRegen": "Recuperação de HP sem se mover"
   }
 }

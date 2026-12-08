@@ -33,3 +33,5 @@ export {
 } from './model/skill-count-unit';
 export { skillBurstCount, skillPrimaryCount, skillTooltipStatsRows, type SkillTooltipStat } from './model/skill-tooltip-stats';
 export { SKILL_REGISTRY, SkillRegKind, type SkillRegistryEntry } from './model/data/skill-registry.data';
+
+export { skillCountLabelKey } from './model/skill-tooltip-stats';

@@ -44,6 +44,9 @@
   },
   "confirm": "Vale",
   "character": "Personaje",
+  "statDelta": {
+    "current": "Actual {value}"
+  },
   "runItemEffect": {
     "regen": {
       "label": "HP cada 5 s",

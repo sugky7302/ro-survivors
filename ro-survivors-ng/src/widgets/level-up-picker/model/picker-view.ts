@@ -1,4 +1,4 @@
-import type { QualityTooltipContent } from '@shared/ui';
+import type { QualityTooltipContent, StatDeltaRow } from '@shared/ui';
 import type { SkillTooltipRow } from '@entities/skill';
 
 /** 三選一卡片的顯示資料。戰鬥頁的 BattlePickerState 在結構上符合此型別。 */
@@ -17,6 +17,8 @@ export interface PickerChoiceView {
   readonly subKey?: string;
   /** 說明行。 */
   readonly lines?: readonly string[];
+  /** 由戰鬥頁提供的技能強化效果。 */
+  readonly effectRows?: readonly StatDeltaRow[];
   /** 稀有度（0 為普通）。 */
   readonly rarity?: number;
   readonly focused?: boolean;

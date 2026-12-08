@@ -1,5 +1,5 @@
 import type { Translator } from '@shared/lib/i18n';
-import type { QualityTooltipContent } from '@shared/ui';
+import type { QualityTooltipContent, StatDeltaRow } from '@shared/ui';
 
 /** 局內道具的固定槽位，另包含技能神祇。 */
 export type RunItemTooltipSlot = 'potion' | 'elixir' | 'blessing' | 'dish' | 'deity' | 'skill';
@@ -11,6 +11,7 @@ interface RunItemTooltipInput {
   readonly icon?: string;
   readonly quality: number;
   readonly lines: readonly string[];
+  readonly effectRows?: readonly StatDeltaRow[];
   readonly stacks?: number;
   readonly cooldown?: { readonly currentMs: number; readonly totalMs: number };
 }
@@ -38,6 +39,7 @@ export function runItemTooltip(item: RunItemTooltipInput, t: Translator): Qualit
       icon: item.icon,
       subtitle: t('hud.runTooltip.categoryForRun', { category }),
       lines: item.lines,
+      ...(item.effectRows?.length ? { effectRows: item.effectRows } : {}),
       rows,
     },
   };

@@ -110,6 +110,7 @@ import { DpsMeterComponent, buildDpsViewFromEntries, type DpsView } from '@widge
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
 import { zd } from '../model/upgrade-text';
+import { pickerSkillEffects } from '../model/picker-effect-rows';
 import {
   BattlePhase,
   PASSIVE_SKILL_SPECS,
@@ -1760,26 +1761,21 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const choices = p.choices.map((choice) => {
       const skill = choice.kind === BattlePickerChoiceKind.UpgradeSkill ? player?.skills.find((s) => s.id === choice.targetId) : undefined;
       const flags = pickerChoiceFlags(choice, skill);
+      const descriptionArgs = choice.kind === BattlePickerChoiceKind.RunItem
+        ? { ...choice.descriptionArgs, value: choice.descriptionArgs?.['value'] ?? choice.amount ?? 0.1 }
+        : choice.descriptionArgs;
       return {
         id: choice.id,
         titleKey: choice.titleKey,
         descriptionKey: choice.descriptionKey,
-        descriptionArgs: choice.descriptionArgs,
+        descriptionArgs,
         icon: choice.targetId.startsWith('atk_') && player?.weaponItemId && manifest
           ? (resolveManifestItemIconUrl(manifest, player.weaponItemId) ?? choice.icon)
           : this.pickerIcon(choice.icon),
         badgeKey: choice.badgeKey,
         freshKey: choice.freshKey,
         subKey: choice.subKey,
-        // 第一行直接使用擲出的加成。第二行只格式化目前值。
-        lines: choice.lines?.flatMap(({ part, current, base }) => {
-          const speedUnit = getActiveSkillSpec(choice.targetId)?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed';
-          const countUnit = getSkillCountUnit(choice.targetId);
-          const delta = zd(part, speedUnit, '', translateFn, countUnit);
-          if (part.aspect === 'effect') return [delta];
-          const value = zd({ ...part, amount: base + current }, speedUnit, '', translateFn, countUnit);
-          return [delta, this.translate.translate('Ahora {v}', { v: value })];
-        }),
+        ...pickerSkillEffects(choice, skill, translateFn, this.translate.locale()),
         rarity: choice.rarity,
         focused: choice.focused,
         ...flags,
@@ -1819,7 +1815,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
     // 寶箱模式傳入 chestSlots（共用 buildRunItemHudView 的欄位加 vals）
     let chestSlots: PickerView['chestSlots'];
-    if (p.source === 'chest' && player) {
+    if (player && (p.source === 'chest' || p.choices.some((choice) => choice.kind === BattlePickerChoiceKind.RunItem))) {
       chestSlots = buildChestSlots(
         {
           runItemSlots: player.runItemSlots,

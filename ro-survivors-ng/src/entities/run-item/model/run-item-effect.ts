@@ -1,4 +1,4 @@
-import { formatLocale, type Locale, type Translator } from '@shared/lib/i18n';
+import { formatSignedStatValue, type Locale, type Translator } from '@shared/lib/i18n';
 
 /** 具有可累加數值的寶箱效果識別碼。 */
 type NumericEffectKind =
@@ -51,14 +51,7 @@ export type ChestItemEffect = NumericChestItemEffect | { readonly kind: 'halfSlo
 
 /** 用目前語系格式化帶正負號的效果值。百分比以百分點傳入。 */
 export function formatRunItemEffectValue(effect: NumericChestItemEffect, value: number, locale: Locale): string {
-  const options: Intl.NumberFormatOptions = { signDisplay: 'always', maximumFractionDigits: 2 };
-  if (effect.unit === 'percent') {
-    return new Intl.NumberFormat(formatLocale(locale, 'interface'), { ...options, style: 'percent' }).format(value / 100);
-  }
-  if (effect.unit === 'meter') {
-    return new Intl.NumberFormat(formatLocale(locale, 'interface'), { ...options, style: 'unit', unit: 'meter' }).format(value);
-  }
-  return new Intl.NumberFormat(formatLocale(locale, 'interface'), options).format(value);
+  return formatSignedStatValue(value, locale, effect.unit, 2);
 }
 
 /** 一次代入已格式化的數值，讓各語系自行安排效果名稱與數字的順序。 */

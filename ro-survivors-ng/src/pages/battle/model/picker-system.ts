@@ -45,28 +45,20 @@ export interface LevelPickerRollContext {
   readonly rng: () => number;
 }
 
-/**
- * 被動技能的屬性鍵對應升級文字面向（`PASSIVE_SKILL_SPECS[id].stats` → 原作 `pP` 的 aspect）。
- * 只收錄已有現成翻譯字串的屬性；沒有對應面向的被動維持只顯示標題。
- */
+// 沿用已存入暫停快照的三個原作升級方向。其他欄位使用被動屬性名稱。
 const PASSIVE_STAT_ASPECT: Readonly<Record<string, string>> = {
   damageMult: 'dmg',
   areaMult: 'area',
   haste: 'cd',
 };
 
-/**
- * 組出被動技能升級卡的說明行。
- *
- * 卡片使用已擲出的增加量與目前值。沒有對應文字面向時只顯示標題。
- */
-function passiveUpgradeLines(bonuses: PassiveBonuses, current: PassiveBonuses): BattlePickerChoice['lines'] {
-  for (const [stat, amount] of Object.entries(bonuses)) {
-    const aspect = PASSIVE_STAT_ASPECT[stat];
-    if (!aspect || amount <= 0) continue;
-    return [{ part: { aspect, amount }, current: current[stat] ?? 0, base: 0 }];
-  }
-  return undefined;
+/** 逐項保留被動加成及升級前的值，供抽卡和續戰共用。 */
+export function passiveUpgradeLines(bonuses: PassiveBonuses, current: PassiveBonuses): NonNullable<BattlePickerChoice['lines']> {
+  return Object.entries(bonuses).map(([stat, amount]) => ({
+    part: { aspect: PASSIVE_STAT_ASPECT[stat] ?? stat, amount },
+    current: current[stat] ?? 0,
+    base: 0,
+  }));
 }
 
 /** 依 Focus 權重（3 倍）從候選清單抽出一張並移除（對齊 `Co.takeChoice`） */
@@ -216,7 +208,7 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       focused: ctx.focusedIds.has(passiveId),
       badgeKey: RARITIES[rarity]?.name ?? 'Común',
       subKey: 'Nv {n}',
-      ...(lines ? { lines } : {}),
+      lines,
     });
   }
 

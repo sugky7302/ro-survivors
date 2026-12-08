@@ -16,12 +16,13 @@ import {
 } from '@angular/core';
 import { RoButtonDirective } from '../ro-button';
 import { RoWindowComponent } from '../ro-window';
+import { StatDeltaRowsComponent } from '../stat-delta-rows.component';
 import { OverlayService, clampTooltipPosition } from './overlay-state';
 import { layoutRoTooltip } from './tooltip-placement';
 
 @Component({
   selector: 'ro-overlay-host',
-  imports: [NgTemplateOutlet, RoWindowComponent, RoButtonDirective],
+  imports: [NgTemplateOutlet, RoWindowComponent, RoButtonDirective, StatDeltaRowsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown.escape)': 'onEscape($event)',
@@ -100,6 +101,11 @@ import { layoutRoTooltip } from './tooltip-placement';
             @for (line of tip.body?.lines; track $index) { <li>{{ line }}</li> }
           </ul>
         }
+        @if (tip.body?.effectRows; as rows) {
+          @if (rows.length) {
+            <ro-stat-delta-rows class="tooltip-effects" [rows]="rows" />
+          }
+        }
         @if (tip.body?.rows?.length) {
           <dl class="tooltip-rows">
             @for (row of tip.body?.rows; track $index) {
@@ -159,6 +165,7 @@ import { layoutRoTooltip } from './tooltip-placement';
     .tooltip-heading img { inline-size: 26px; block-size: 26px; object-fit: contain; image-rendering: pixelated; }
     .tooltip-heading small { color: var(--ro-muted); }
     .tooltip-lines { padding-inline-start: 18px; margin: 8px 0 0; }
+    .tooltip-effects { margin-block-start: 8px; }
     .tooltip-rows { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 7px 0 0; }
     .tooltip-rows dd { margin: 0; text-align: end; font-weight: 700; }
 

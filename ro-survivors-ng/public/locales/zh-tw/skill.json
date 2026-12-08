@@ -772,5 +772,20 @@
     "earth": "地",
     "holy": "神聖",
     "ghost": "念"
+  },
+  "upgradeEffect": {
+    "duration": "持續時間",
+    "projectileSpeed": "投射物速度",
+    "orbitSpeed": "迴旋速度",
+    "splash": "濺射傷害",
+    "cone": "錐形範圍傷害",
+    "bossUndeadDamage": "對首領與不死族傷害",
+    "damageReduction": "傷害減免",
+    "extraGemChance": "額外經驗結晶機率",
+    "lowHpDamage": "低生命時傷害",
+    "petrifyChance": "石化機率",
+    "potionDrop": "藥水掉落率",
+    "potionEffect": "藥水效果",
+    "stationaryRegen": "站立時回復 HP"
   }
 }

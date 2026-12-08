@@ -200,6 +200,7 @@ import {
   canBanishUpgrade,
   canRerollCard,
   createPickerState,
+  passiveUpgradeLines,
   rollChestChoices,
   rollLevelUpChoices,
 } from './picker-system';
@@ -2230,6 +2231,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (hand) {
       this.pendingPicker = createPickerState({
         ...hand,
+        choices: hand.choices.map((choice) => this.restorePassivePickerChoice(choice)),
         rerollsLeft: this.perksLeft.reroll,
         rerollCardsLeft: hand.rerollCardsLeft ?? this.perksLeft.reroll_card,
         banishesLeft: this.perksLeft.banish,
@@ -2245,6 +2247,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
     this.resolveAutomaticPicker();
     return this.getState();
+  }
+
+  /** 舊快照的被動升級可能只存第一項效果，續戰時依已保存的選擇和累積值補全。 */
+  private restorePassivePickerChoice(choice: BattlePickerChoice): BattlePickerChoice {
+    if (choice.kind !== BattlePickerChoiceKind.Passive || (this.passiveRanks[choice.targetId] ?? 0) === 0) return choice;
+    const spec = PASSIVE_SKILL_SPECS[choice.targetId];
+    if (!spec) return choice;
+    const current = passiveBonuses(spec.stats, this.passives[choice.targetId]);
+    const bonuses = choice.passiveBonuses ?? rollPassiveBonuses(spec.stats, choice.amount ?? 1);
+    return { ...choice, lines: passiveUpgradeLines(bonuses, current) };
   }
 
   /** 組合限時狀態和頭目冷卻。續玩時丟棄場上未結算的招式事件。 */

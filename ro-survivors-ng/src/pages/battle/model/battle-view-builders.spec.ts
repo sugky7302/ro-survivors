@@ -300,9 +300,13 @@ describe('局內道具的詳細提示', () => {
       translate: (key, args) => i18n.translate(key, args),
       locale: i18n.locale(),
     }, MOCK_MANIFEST);
-    const lines = bundle.slots.find((slot) => slot.itemId === 'g_memory')?.tooltip?.body?.lines;
-    expect(lines).toEqual(['+2 DEX', '+2% 貫穿機率', '+6% 穿透後下一目標傷害']);
-    expect(lines?.join(' ')).not.toMatch(/de daño|de zeny|de crítico|máximo|cada|velocidad/u);
+    const rows = bundle.slots.find((slot) => slot.itemId === 'g_memory')?.tooltip?.body?.effectRows;
+    expect(rows).toEqual([
+      { label: 'DEX', amount: '+2' },
+      { label: '貫穿機率', amount: '+2%' },
+      { label: '穿透後下一目標傷害', amount: '+6%' },
+    ]);
+    expect(rows?.map(({ label }) => label).join(' ')).not.toMatch(/de daño|de zeny|de crítico|máximo|cada|velocidad/u);
   });
 
   it('所有寶箱道具都提供原作效果、品質與累積層數', () => {
@@ -314,7 +318,7 @@ describe('局內道具的詳細提示', () => {
       const tooltip = bundle.slots.find((slot) => slot.itemId === item.id)?.tooltip;
       expect(tooltip?.quality, item.id).toBe(3);
       expect(tooltip?.body?.subtitle, item.id).toContain('hud.runTooltip.category.' + item.slot);
-      expect(tooltip?.body?.lines?.length, item.id).toBeGreaterThan(0);
+      expect(tooltip?.body?.effectRows?.length, item.id).toBeGreaterThan(0);
       expect(tooltip?.body?.rows, item.id).toContainEqual({ label: 'hud.runTooltip.stacks', value: '2' });
     }
   });

@@ -44,6 +44,9 @@
   },
   "confirm": "OK",
   "character": "Personagem",
+  "statDelta": {
+    "current": "Atual {value}"
+  },
   "runItemEffect": {
     "regen": {
       "label": "Recuperação de HP a cada 5 s",

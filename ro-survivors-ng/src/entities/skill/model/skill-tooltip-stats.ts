@@ -46,6 +46,11 @@ const COUNT_LABELS: Readonly<Record<SkillCountUnit, string>> = {
   carga: 'skill.tooltip.charges',
 };
 
+/** 取得介面通用的技能計數標籤。 */
+export function skillCountLabelKey(unit: SkillCountUnit): string {
+  return COUNT_LABELS[unit];
+}
+
 /** 原作 Hs 的世界距離。 */
 const WORLD_UNITS_PER_METER = 60;
 

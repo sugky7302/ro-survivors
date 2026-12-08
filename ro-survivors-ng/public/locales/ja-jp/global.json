@@ -44,6 +44,9 @@
   },
   "confirm": "OK",
   "character": "キャラクター",
+  "statDelta": {
+    "current": "現在 {value}"
+  },
   "runItemEffect": {
     "regen": {
       "label": "HP回復（5秒ごと）",
