@@ -5,6 +5,9 @@ import {
   type PetTrainingId,
 } from './pet-training-config';
 
+/** 需要先購買的技能，或目前互斥的技能。 */
+type PetTrainingBlock = { readonly reason: 'prerequisite' | 'exclusive'; readonly id: PetTrainingId };
+
 /** 供管理員顯示操作成本及先決條件。 */
 export interface PetTrainingOffer {
   readonly level: number;
@@ -12,8 +15,13 @@ export interface PetTrainingOffer {
   readonly price?: number;
   readonly refund?: number;
   readonly blocked: boolean;
+  readonly blockedBy?: PetTrainingBlock;
   readonly dependent: boolean;
+  readonly dependents: readonly PetTrainingChoice[];
 }
+
+/** 需要先解鎖寵物拾取的技能。 */
+const GATHER_DEPENDENTS: readonly PetTrainingId[] = ['leash', 'paws', 'crystal', 'gold'];
 
 export const EMPTY_PET_TRAINING: PetTraining = Object.freeze({
   shared: Object.freeze({}), signatures: Object.freeze({}),
@@ -86,19 +94,28 @@ export function petTrainingOffer(training: PetTraining, choice: PetTrainingChoic
     const active = Boolean(training.shared.instinct);
     return {
       level: active ? extra + 1 : 0, max: 3, price: PET_SIGNATURE_COST[extra],
-      refund: PET_SIGNATURE_COST[extra - 1], blocked: !active, dependent: false,
+      refund: PET_SIGNATURE_COST[extra - 1], blocked: !active,
+      blockedBy: active ? undefined : { reason: 'prerequisite', id: 'instinct' },
+      dependent: false, dependents: [],
     };
   }
   const { shared, signatures } = training;
   const id = choice.shared;
   const costs = PET_TRAINING_COST[id];
   const level = shared[id] ?? 0;
-  const requiresFetch = id === 'leash' || id === 'paws' || id === 'crystal' || id === 'gold';
-  const blocked = (requiresFetch && !shared.gather)
-    || (id === 'crystal' && Boolean(shared.gold)) || (id === 'gold' && Boolean(shared.crystal));
-  const dependent = (id === 'gather' && Boolean(shared.leash || shared.paws || shared.crystal || shared.gold))
-    || (id === 'instinct' && Object.values(signatures).some((rank) => rank > 0));
-  return { level, max: costs.length, price: costs[level], refund: costs[level - 1], blocked, dependent };
+  const requiresGather = GATHER_DEPENDENTS.includes(id) && !shared.gather;
+  const exclusive = id === 'crystal' && shared.gold ? 'gold' : id === 'gold' && shared.crystal ? 'crystal' : undefined;
+  const blockedBy: PetTrainingBlock | undefined = requiresGather ? { reason: 'prerequisite', id: 'gather' }
+    : exclusive ? { reason: 'exclusive', id: exclusive } : undefined;
+  const dependents: PetTrainingChoice[] = id === 'gather'
+    ? GATHER_DEPENDENTS.filter((skill) => shared[skill]).map((skill) => ({ shared: skill }))
+    : id === 'instinct'
+      ? PET_CATALOG.filter(({ id: pet }) => (signatures[pet] ?? 0) > 0).map(({ id: pet }) => ({ pet }))
+      : [];
+  return {
+    level, max: costs.length, price: costs[level], refund: costs[level - 1],
+    blocked: Boolean(blockedBy), blockedBy, dependent: dependents.length > 0, dependents,
+  };
 }
 
 /** 計算一次升降級的帳號結果。先決條件不符時不產生帳務動作。 */

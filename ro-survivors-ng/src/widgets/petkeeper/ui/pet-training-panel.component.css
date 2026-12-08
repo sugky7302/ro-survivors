@@ -15,11 +15,9 @@ nav {
   background: var(--ro-panel-2);
 }
 .reset {
+  flex-direction: column;
+  gap: 3px;
   margin-top: 10px;
-}
-.reset small {
-  display: block;
-  margin-top: 3px;
 }
 .training-cards {
   display: grid;

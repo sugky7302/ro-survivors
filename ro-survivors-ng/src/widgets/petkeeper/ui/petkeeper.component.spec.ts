@@ -3,9 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, type CharacterV1 } from '@entities/character';
-import { PET_STORAGE_KEY } from '@entities/pet';
+import { PET_CATALOG, PET_STORAGE_KEY, petSignature } from '@entities/pet';
 import { AssetManifestService, type AssetManifest } from '@shared/lib/assets';
-import { TranslateService } from '@shared/lib/i18n';
+import { supportedLocales, TranslateService } from '@shared/lib/i18n';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { PetKeeperComponent } from './petkeeper.component';
 
@@ -83,6 +83,90 @@ describe('PetKeeperComponent', () => {
     expect(el.querySelectorAll('#pk-list button').length).toBe(0);
     expect(el.querySelector('#pk-kafra')?.classList.contains('kafra')).toBe(true);
   });
+  it('五個語系都載入完整的寵物技能名稱、效果、操作及提示', async () => {
+    const storage = createBrowserStorage(() => sessionStorage);
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ zeny: 3000 }));
+    storage.write(PET_STORAGE_KEY, JSON.stringify({
+      pets: Object.fromEntries(PET_CATALOG.map(({ id }) => [id, { intimacy: 250 }])),
+      training: { shared: { gather: 1, leash: 1, instinct: 1 }, signatures: { poring: 1 } },
+    }));
+    const fixture = await showPetKeeper(storage);
+    const root: HTMLElement = fixture.nativeElement;
+    const i18n = TestBed.inject(TranslateService);
+    const skills = PET_CATALOG.map(({ id }) => petSignature(id));
+    const signatures = skills.map(({ name }) => name);
+    const effects = [...new Set(skills.map(({ kind }) => `effect.${kind}`))];
+    const shared = ['gather', 'leash', 'paws', 'crystal', 'gold', 'instinct'];
+    const keys = [
+      ...[
+        'title', 'categories', 'section.gather', 'section.preference', 'section.signature', 'damage',
+        'zeny', 'rank', 'max', 'plus', 'minus', 'reset', 'refund', 'needPet', 'prerequisite', 'exclusive',
+        'dependent', 'needZeny', 'saved', ...effects, ...shared.flatMap((id) => [id, `${id}.desc`]),
+      ].map((key) => `pet.training.${key}`),
+      ...signatures,
+    ];
+    expect(signatures).toHaveLength(27);
+    expect(keys).toHaveLength(63);
+    await i18n.setLocale('en');
+    const english = new Map(keys.map((key) => [key, i18n.translate(key)]));
+    root.querySelectorAll<HTMLButtonElement>('[role=tab]')[2].click();
+    fixture.detectChanges();
+
+    for (const locale of supportedLocales) {
+      await i18n.setLocale(locale);
+      fixture.detectChanges();
+      for (const key of keys) {
+        const translated = i18n.translate(key).trim();
+        expect(translated, `${locale} /${key}`).toBeTruthy();
+        expect(translated, `${locale} /${key}`).not.toBe(key);
+        if (locale !== 'en' && key !== 'pet.training.zeny') {
+          expect(translated, `${locale} /${key}`).not.toBe(english.get(key));
+        }
+      }
+
+      const categories = root.querySelectorAll<HTMLButtonElement>('ro-pet-training-panel nav button');
+      for (let index = 0; index < 3; index++) {
+        categories[index].click();
+        fixture.detectChanges();
+        const panel = root.querySelector('ro-pet-training-panel')!;
+        expect(panel.textContent).not.toMatch(/pet\.training\.|世界單位|world units|250 unidades|ワールド単位|\{\w+\}/i);
+      }
+      const cards = [...root.querySelectorAll('.training-card')];
+      expect(cards).toHaveLength(28);
+      expect(cards.slice(1).map((card) => card.querySelector('b')?.textContent?.trim())).toEqual(
+        signatures.map((key) => i18n.translate(key)),
+      );
+      expect(cards.every((card) => card.querySelector('p')?.textContent?.trim())).toBe(true);
+    }
+  });
+
+  it('退階提示指向實際依賴技能及正確階級，並連結到停用的退階按鈕', async () => {
+    const storage = createBrowserStorage(() => sessionStorage);
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ zeny: 1 }));
+    storage.write(PET_STORAGE_KEY, JSON.stringify({
+      pets: { poring: { intimacy: 250 }, lunatic: { intimacy: 250 } },
+      training: { shared: { gather: 1, leash: 1, paws: 2, instinct: 1 }, signatures: { poring: 1 } },
+    }));
+    const fixture = await showPetKeeper(storage);
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelectorAll<HTMLButtonElement>('[role=tab]')[2].click();
+    fixture.detectChanges();
+    const cards = () => [...root.querySelectorAll<HTMLLIElement>('.training-card')];
+    const firstHint = () => cards()[0].querySelector('.training-hint')!;
+    const minus = () => cards()[0].querySelector<HTMLButtonElement>('.training-actions button')!;
+    expect(firstHint().textContent).toBe('先把長繩和快爪降到 0 階，才能退回寵物撿結晶。');
+    expect(minus().disabled).toBe(true);
+    expect(minus().getAttribute('aria-describedby')).toBe(firstHint().id);
+    expect(cards()[1].querySelector('.training-hint')?.textContent).toBe('還差 319 金幣才能升級。');
+
+    root.querySelectorAll<HTMLButtonElement>('ro-pet-training-panel nav button')[2].click();
+    fixture.detectChanges();
+    expect(firstHint().textContent).toBe('先把柔軟療癒降到 1 階，才能退回寵物本能。');
+    expect(minus().getAttribute('aria-describedby')).toBe(firstHint().id);
+  });
+
   it('技能分頁依互斥規則更新可用選項，退款保留寵物及原有貨幣', async () => {
     const storage = createBrowserStorage(() => sessionStorage);
     storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
@@ -98,6 +182,7 @@ describe('PetKeeperComponent', () => {
     expect(tabs[2].getAttribute('aria-selected')).toBe('true');
     expect(cards()).toHaveLength(3);
     expect(plus(cards()[1]).disabled).toBe(true);
+    expect(cards()[1].querySelector('.training-hint')?.textContent).toBe('先解鎖寵物撿結晶，才能升級這項技能。');
     plus(cards()[0]).click();
     fixture.detectChanges();
     plus(cards()[1]).click();
@@ -109,6 +194,7 @@ describe('PetKeeperComponent', () => {
     plus(cards()[0]).click();
     fixture.detectChanges();
     expect(plus(cards()[1]).disabled).toBe(true);
+    expect(cards()[1].querySelector('.training-hint')?.textContent).toBe('先把結晶牧者降到 0 階，才能解鎖這項技能。');
     expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!).zeny).toBe(570);
     el.querySelector<HTMLButtonElement>('ro-pet-training-panel .reset')!.click();
     fixture.detectChanges();

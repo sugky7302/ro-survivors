@@ -10,6 +10,6 @@ export type {
 export { parsePetCollection } from './model/read-pet-collection';
 export {
   changePetTraining, EMPTY_PET_TRAINING, petFetchStats, petFollowPosition, petSignature,
-  petTrainingOffer, petTrainingRefund, readPetTraining,
+  petTrainingOffer, petTrainingRefund, readPetTraining, type PetTrainingOffer,
 } from './model/pet-training';
 export type { PetTraining, PetTrainingChoice, PetTrainingId } from './model/pet-training-config';
