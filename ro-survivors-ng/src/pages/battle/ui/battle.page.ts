@@ -1026,8 +1026,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       return;
     }
     this.previousCastleFrame = undefined;
-    if (intent.pause && this.statsOpen()) this.closeStatsWindow();
-    else if (intent.pause && !this.showOptions()) this.togglePause();
+    if (intent.pause && !this.showOptions() && !this.picker() && !this.state.summary) {
+      if (this.state.phase !== BattlePhase.Paused && this.statsOpen()) this.closeStatsWindow();
+      else this.togglePause();
+    }
     if (this.state.summary) return;
 
     // 觸控輕點 → 點擊移動（原作 KE.tap → moveTo）。

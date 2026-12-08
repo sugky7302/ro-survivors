@@ -346,7 +346,8 @@ export class StageSelectDialogComponent {
 
   /** Escape 先關閉怪物提示，保留選關視窗和焦點。 */
   private readonly onTooltipEscape = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || event.defaultPrevented || !this.monsterTooltip()) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || event.repeat ||
+      this.difficultyOpen() || !this.monsterTooltip()) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     this.closeMonsterTooltip();

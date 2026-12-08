@@ -50,6 +50,7 @@ export class InputRouter {
     this.pauseQueued = this.muteQueued = this.confirmQueued = false;
   }
 
+  /** 開始收集遊戲輸入。重複呼叫時沿用已註冊的監聽。 */
   attach(): void {
     if (this.attached) return;
     this.attached = true;
@@ -58,8 +59,15 @@ export class InputRouter {
     const keydown = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.isComposing || (event.target instanceof Element && event.target.closest('[data-chat-panel]'))) return;
       const action = keyAction(event.code);
-      if (action === 'pause') this.pauseQueued = true;
-      else if (action === 'mute') this.muteQueued = true;
+      if (action === 'pause') {
+        if (event.repeat) {
+          event.preventDefault();
+          return;
+        }
+        // 原生對話框開啟時，由瀏覽器把 Esc 轉成最上層對話框的 cancel。
+        if (win.document.querySelector('dialog[open]')) return;
+        this.pauseQueued = true;
+      } else if (action === 'mute') this.muteQueued = true;
       else if (action === 'confirm') this.confirmQueued = true;
       else if (action) this.pressed.add(event.code);
       if (action) event.preventDefault();

@@ -20,6 +20,8 @@ import {
 } from '@widgets/festival';
 import { TOWER_BLOCKS } from '@entities/tower';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { OverlayService } from '@shared/ui';
+import { By } from '@angular/platform-browser';
 import { TownComponent } from './town.component';
 
 const hero: CharacterV1 = {
@@ -27,6 +29,7 @@ const hero: CharacterV1 = {
   look: { gender: 'm', cloth: 0, hair: 1, hairColor: 0 }, record: {},
 };
 
+/** 建立廣場測試環境，並分隔各案例的存檔。 */
 function setup(
   snapshot: RunSnapshotV1 | null = null,
   materials: Record<number, number> = {},
@@ -46,7 +49,7 @@ function setup(
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(TownComponent);
-  return { town: fixture.componentInstance, storage, navigate, run };
+  return { fixture, town: fixture.componentInstance, storage, navigate, run };
 }
 
 afterEach(() => sessionStorage.clear());
@@ -219,6 +222,36 @@ describe('TownComponent', () => {
     });
   });
 
+  it('城鎮的 Esc 依序關閉確認框與角色面板，最後才開啟設定', async () => {
+    vi.spyOn(TownComponent.prototype, 'ngAfterViewInit').mockResolvedValue();
+    const { fixture, town } = setup();
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const dialog = root.querySelector('dialog')!;
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = () => { dialog.open = false; };
+    town['openCharacterPanel']();
+    fixture.detectChanges();
+    const panel = fixture.debugElement.query(By.css('ro-character-panel'));
+    const overlay = panel.injector.get(OverlayService);
+    const confirmation = overlay.openDialog({ title: '確認', actions: [{ id: 'cancel', label: '取消' }] });
+    fixture.detectChanges();
+    root.querySelector('ro-overlay-host dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(await confirmation).toBeNull();
+    expect(town['activeWindow']()).toBe('character');
+    expect(dialog.open).toBe(true);
+    fixture.detectChanges();
+
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    // jsdom 不會將 Esc 轉成原生 cancel 事件。
+    if (panel.nativeElement.dispatchEvent(escape) && dialog.open) {
+      dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    }
+    expect(town['activeWindow']()).toBeNull();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    expect(town['activeWindow']()).toBe('options');
+  });
+
   it('快捷鍵 C / X / Esc / Space 正常觸發，輸入框聚焦或對話框開啟時不觸發', () => {
     const { town, navigate } = setup();
 
@@ -243,11 +276,10 @@ describe('TownComponent', () => {
     expect(navigate).not.toHaveBeenCalled();
     town['closeWindow']();
 
-    // Esc 開啟選項，再按一次 Esc 關閉選項
+    // 沒有對話框時，Esc 開啟選項。
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(town['activeWindow']()).toBe('options');
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(town['activeWindow']()).toBeNull();
+    town['closeWindow']();
 
     // 靠近 NPC 時按空白鍵互動
     town['nearNpcId'].set('captain');

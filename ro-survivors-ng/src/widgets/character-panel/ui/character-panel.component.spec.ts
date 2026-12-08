@@ -366,7 +366,7 @@ describe('CharacterPanelComponent', () => {
     fixture.componentRef.setInput('character', { ...character, stats: { ...character.stats, str: 4 } });
     fixture.detectChanges();
     click(fixture, '.ps-card[data-slot="0"] [data-action="save"]');
-    expect(root.querySelector('ro-overlay-host [role="dialog"]')).toBeTruthy();
+    expect(root.querySelector('ro-overlay-host dialog')).toBeTruthy();
     await answer(fixture, 'cancel');
     expect(repo.listForCharacter(character.id)[0]?.data.s[0]).toBe(1);
     click(fixture, '.ps-card[data-slot="0"] [data-action="save"]');

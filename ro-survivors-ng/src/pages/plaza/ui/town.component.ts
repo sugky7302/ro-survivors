@@ -487,18 +487,23 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.clickTalkToId = null;
   }
 
-  /** 先處理聊天 Enter，再依廣場視窗狀態處理快捷鍵。 */
+  /** 只在沒有覆蓋層時執行廣場快捷鍵，讓原生對話框接收關閉請求。 */
   @HostListener('window:keydown', ['$event'])
   protected onWindowKeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.isComposing || (event.target instanceof Element && event.target.closest('[data-chat-panel]'))) return;
-    if (!this.isDialogOpen() && this.chatPanel && event.key === 'Enter' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (event.key === 'Escape' && event.repeat) {
       event.preventDefault();
-      this.chatPanel.focusComposer();
       return;
     }
-    if (event.key === 'Escape' && this.activeWindow() === 'options') {
+    const dialogOpen = this.isDialogOpen();
+    if (event.key === 'Escape' && !dialogOpen && this.notice()) {
       event.preventDefault();
-      this.closeWindow();
+      this.notice.set(null);
+      return;
+    }
+    if (!dialogOpen && this.chatPanel && event.key === 'Enter' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      this.chatPanel.focusComposer();
       return;
     }
     const action = resolvePlazaShortcut({
@@ -508,7 +513,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       metaKey: event.metaKey,
       altKey: event.altKey,
       target: event.target,
-      dialogOpen: this.isDialogOpen(),
+      dialogOpen,
       hasNearNpc: Boolean(this.nearNpcId()),
     });
     if (!action) return;

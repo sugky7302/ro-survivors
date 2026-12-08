@@ -92,3 +92,4 @@ interface PlazaSession { characterId: string; mapId: 'prontera_plaza'; nearNpcId
 | 2026-12-08 | 地形與精靈畫好才顯示場景。轉場避免閃綠畫面。 | 沿用原作藍色載入背景。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7) | 已完成 |
 | 2026-12-08 | 把寵物的平常跟隨位置移得更遠。 | 新版廣場與戰鬥使用 80 世界單位的側後方停靠點。受地形阻擋時調整。 | [aa27330](https://github.com/sugky7302/ro-survivors/commit/aa2733074fcc8281f6ed7afdbba80a88d4afe842) | 已完成 |
 | 2026-12-08 | 廣場與 NPC 使用語言 key，維持原有五語系文字。 | 把廣場、商店、寵物管理員、鐵匠與珠寶匠遷移至領域檔。 | [7e8b0d0](https://github.com/sugky7302/ro-survivors/commit/7e8b0d0cacb94b6cf0add5016040d86eb3bb868f) | 已完成（K3） |
+| 2026-12-08 | Esc 每次只關閉最上層視窗或提示。廣場沒有覆蓋層時才開啟設定。 | 沿用原作的關閉優先順序。由原生對話框處理城鎮、NPC 與共用確認框的關閉請求。 | 待提交 | 已實作（第 235 批） |

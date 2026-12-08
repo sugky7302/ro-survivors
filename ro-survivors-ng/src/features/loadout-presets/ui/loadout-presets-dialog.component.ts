@@ -71,7 +71,7 @@ interface PresetSlotCardVm {
                     [value]="editingName()"
                     (input)="onNameInput($event)"
                     (keydown.enter)="commitRename(card.index)"
-                    (keydown.escape)="cancelRename()"
+                    (keydown.escape)="cancelRename($event)"
                   />
                   <button
                     type="button"
@@ -472,7 +472,9 @@ export class LoadoutPresetsDialogComponent {
     this.editingSlot.set(null);
   }
 
-  cancelRename(): void {
+  /** 離開名稱編輯。若由 Esc 觸發，保留配裝視窗。 */
+  cancelRename(event?: Event): void {
+    event?.preventDefault();
     this.editingSlot.set(null);
   }
 }

@@ -114,7 +114,9 @@ export class SkillTooltipDirective {
       this.scheduleClose();
     }, { signal });
     doc.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return;
+      if (event.target instanceof Element &&
+        event.target.closest('dialog[open]') !== this.trigger.closest('dialog[open]')) return;
       event.preventDefault();
       event.stopPropagation();
       this.close();

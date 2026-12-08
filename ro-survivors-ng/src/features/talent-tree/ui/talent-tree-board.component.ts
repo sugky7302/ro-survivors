@@ -110,6 +110,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
   selector: 'ro-talent-tree-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe],
+  host: { '(document:keydown.escape)': 'dismissTooltip($event)' },
   template: `
     <div class="trees" (mouseleave)="clearHover()">
       @for (tree of branchVms(); track tree.branch.index) {
@@ -192,7 +193,6 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
                 [attr.data-talent-id]="item.node.id"
                 [attr.aria-label]="nodeNameKey(item.node) | translate"
                 [attr.aria-describedby]="hovered()?.node?.id === item.node.id ? instanceId() + '-tip' : null"
-                (keydown.escape)="dismissTooltip($event)"
                 (click)="onNodeClick($event, item.node)"
                 (contextmenu)="onNodeContextMenu($event, item.node)"
                 (mouseenter)="onNodeHover($event, item.node)"
@@ -588,6 +588,7 @@ export class TalentTreeBoardComponent {
   readonly hovered = signal<HoveredTooltipState | null>(null);
   private readonly tipBox = viewChild<ElementRef<HTMLElement>>('tipBox');
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly effectiveCurrentJob = computed(() => this.currentJobId() ?? this.treeJobId());
 
@@ -817,7 +818,10 @@ export class TalentTreeBoardComponent {
 
   /** 有技能提示時先關閉提示，避免 Escape 一併關閉角色視窗。 */
   protected dismissTooltip(event: Event): void {
-    if (!this.hovered()) return;
+    if (!this.showTooltip() || !this.hovered() || event.defaultPrevented) return;
+    if (event instanceof KeyboardEvent && event.repeat) return;
+    if (event.target instanceof Element &&
+      event.target.closest('dialog[open]') !== this.host.closest('dialog[open]')) return;
     event.preventDefault();
     event.stopPropagation();
     this.clearHover();

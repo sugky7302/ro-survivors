@@ -197,3 +197,35 @@ it('聊天面板中的按鍵不會觸發動作，聚焦時也能放開先前按�
     router.detach();
   }
 });
+
+describe('InputRouter Esc', () => {
+  it('保留原生對話框或已使用的 Esc，只將獨立按鍵排入暫停', () => {
+    const router = new InputRouter(window);
+    const dialog = document.createElement('dialog');
+    document.body.append(dialog);
+    router.attach();
+    try {
+      dialog.open = true;
+      const modalEscape = new KeyboardEvent('keydown', {
+        key: 'Escape', code: 'Escape', bubbles: true, cancelable: true,
+      });
+      dialog.dispatchEvent(modalEscape);
+      expect(modalEscape.defaultPrevented).toBe(false);
+      expect(router.readIntent().pause).toBe(false);
+      dialog.open = false;
+
+      const consumed = new KeyboardEvent('keydown', { code: 'Escape', cancelable: true });
+      consumed.preventDefault();
+      window.dispatchEvent(consumed);
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', repeat: true }));
+      expect(router.readIntent().pause).toBe(false);
+
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+      expect(router.readIntent().pause).toBe(true);
+      expect(router.readIntent().pause).toBe(false);
+    } finally {
+      router.detach();
+      dialog.remove();
+    }
+  });
+});

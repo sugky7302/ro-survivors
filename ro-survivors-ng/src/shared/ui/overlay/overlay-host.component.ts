@@ -9,7 +9,6 @@ import {
   Component,
   ElementRef,
   computed,
-  effect,
   inject,
   viewChild,
   viewChildren,
@@ -24,16 +23,13 @@ import { layoutRoTooltip } from './tooltip-placement';
   selector: 'ro-overlay-host',
   imports: [NgTemplateOutlet, RoWindowComponent, RoButtonDirective, StatDeltaRowsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '(document:keydown.escape)': 'onEscape($event)',
-  },
   template: `
     @if (overlay.activeDialog(); as active) {
-      <div
-        class="overlay"
-        role="dialog"
-        aria-modal="true"
+      <dialog
+        #dialogPanel
+        class="overlay dialog-overlay"
         [attr.aria-label]="active.request.title"
+        (cancel)="onCancel($event)"
         data-click-audio-exception="backdrop" (click)="onBackdropClick($event)"
       >
         <ro-window
@@ -57,14 +53,14 @@ import { layoutRoTooltip } from './tooltip-placement';
                 roButton
                 [variant]="action.danger ? 'danger' : action.primary ? 'primary' : 'default'"
                 [disabled]="!!action.disabled"
-                (click)="overlay.closeTopDialog(action.id)"
+                (click)="completeDialog(action.id)"
               >
                 {{ action.label }}
               </button>
             }
           </div>
         </ro-window>
-      </div>
+      </dialog>
     }
 
     @if (overlay.toasts().length > 0) {
@@ -141,6 +137,21 @@ import { layoutRoTooltip } from './tooltip-placement';
     }
   `,
   styles: `
+    .dialog-overlay {
+      color: inherit;
+      margin: 0;
+      border: 0;
+      box-sizing: border-box;
+      inline-size: 100%;
+      block-size: 100%;
+      max-inline-size: none;
+      max-block-size: none;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-overlay:not([open]) { display: none; }
+    .dialog-overlay::backdrop { background: transparent; overflow: hidden; overscroll-behavior: contain; }
+
     .dialog-message {
       margin: 0;
       line-height: 1.55;
@@ -185,8 +196,10 @@ import { layoutRoTooltip } from './tooltip-placement';
     }
   `,
 })
+/** 將共用覆蓋層堆疊的頂層確認框掛到瀏覽器的原生對話框堆疊。 */
 export class OverlayHostComponent {
   readonly overlay = inject(OverlayService);
+  private readonly dialogPanel = viewChild<ElementRef<HTMLDialogElement>>('dialogPanel');
   private readonly tooltipPanel = viewChild<ElementRef<HTMLElement>>('tooltipPanel');
 
   private readonly actionButtons = viewChildren<ElementRef<HTMLButtonElement>>(
@@ -209,10 +222,12 @@ export class OverlayHostComponent {
       if (anchor && panel) layoutRoTooltip(anchor, panel);
     });
     // 對話框開啟後自動聚焦最後一個可用動作按鈕（對應原作 lastElementChild.focus()）
-    effect(() => {
-      const dialog = this.overlay.activeDialog();
+    afterRenderEffect(() => {
+      const active = this.overlay.activeDialog();
+      const dialog = this.dialogPanel()?.nativeElement;
+      if (!active || !dialog) return;
+      if (!dialog.open) dialog.showModal?.();
       const buttons = this.actionButtons();
-      if (!dialog || buttons.length === 0) return;
       for (let index = buttons.length - 1; index >= 0; index--) {
         const element = buttons[index]?.nativeElement;
         if (element && !element.disabled) {
@@ -223,19 +238,26 @@ export class OverlayHostComponent {
     });
   }
 
+  /** 在允許取消的確認框上，點擊視窗外區域等同取消。 */
   onBackdropClick(event: MouseEvent): void {
     const active = this.overlay.activeDialog();
     if (!active || active.request.dismissible === false) return;
     if (event.target === event.currentTarget) {
-      this.overlay.closeTopDialog(null);
+      this.completeDialog(null);
     }
   }
 
-  onEscape(event: Event): void {
-    const active = this.overlay.activeDialog();
-    if (!active || active.request.dismissible === false) return;
+  /** 接收瀏覽器傳給最上層原生對話框的關閉請求。 */
+  onCancel(event: Event): void {
     event.preventDefault();
-    this.overlay.closeTopDialog(null);
+    if (this.overlay.activeDialog()?.request.dismissible !== false) this.completeDialog(null);
+  }
+
+  /** 結束最上層請求。若下方還有確認框，保留原生對話框以維持焦點範圍。 */
+  completeDialog(actionId: string | null): void {
+    const dialog = this.dialogPanel()?.nativeElement;
+    if (dialog?.open && this.overlay.dialogs().length === 1) dialog.close();
+    this.overlay.closeTopDialog(actionId);
   }
 
   clampPercent(ratio: number): number {

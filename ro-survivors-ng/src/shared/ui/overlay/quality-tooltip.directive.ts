@@ -14,7 +14,6 @@ let tooltipSequence = 0;
     '(pointercancel)': 'cancelTouch()',
     '(focus)': 'focus($event)',
     '(blur)': 'blur()',
-    '(keydown.escape)': 'hide()',
   },
 })
 export class RoQualityTooltipDirective implements OnDestroy {
@@ -33,7 +32,7 @@ export class RoQualityTooltipDirective implements OnDestroy {
   private content?: QualityTooltipContent;
   private pinned = false;
   private suppressTouchClick = false;
-  private describedBy: string | null = null;
+  private describedBy?: string | null;
 
   /** 同步開啟中的提示，並先處理選卡的第一下觸控。 */
   constructor() {
@@ -86,6 +85,8 @@ export class RoQualityTooltipDirective implements OnDestroy {
   private show(): void {
     const content = this.roQualityTooltip();
     if (this.qualityTooltipCustom() || !content?.title) return;
+    const detailed = Boolean(content.body);
+    if (this.listeners && detailed !== Boolean(this.content?.body)) this.stopListening();
     const { left, bottom } = this.host.getBoundingClientRect();
     this.content = content;
     this.active = {
@@ -93,25 +94,30 @@ export class RoQualityTooltipDirective implements OnDestroy {
       ...(content.body ? { anchor: this.host, id: this.id } : {}),
       x: left, y: bottom + 6,
     };
-    if (content.body && !this.listeners) this.listenForDismissal();
+    if (!this.listeners) this.listenForDismissal(detailed);
     this.overlay.showTooltip(this.active);
   }
 
-  /** 建立無障礙描述關連，並監聽視窗外的輸入。 */
-  private listenForDismissal(): void {
-    this.describedBy = this.host.getAttribute('aria-describedby');
-    this.host.setAttribute('aria-describedby', [this.describedBy, this.id].filter(Boolean).join(' '));
+  /** 讓顯示中的提示先接收 Esc。詳細提示也具有描述關聯與外部點擊關閉。 */
+  private listenForDismissal(detailed: boolean): void {
     this.listeners = new AbortController();
     const { signal } = this.listeners;
     const document = this.host.ownerDocument;
-    document.addEventListener('pointerdown', (event) => {
-      if (!event.composedPath().includes(this.host)) this.hide();
-    }, { capture: true, signal });
     document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || this.active !== this.overlay.tooltip()) return;
+      if (event.key !== 'Escape' || event.defaultPrevented || event.repeat ||
+        this.overlay.activeDialog() || this.active !== this.overlay.tooltip()) return;
+      if (event.target instanceof Element &&
+        event.target.closest('dialog[open]') !== this.host.closest('dialog[open]')) return;
       event.preventDefault();
       event.stopPropagation();
       this.hide();
+    }, { capture: true, signal });
+    if (!detailed) return;
+
+    this.describedBy = this.host.getAttribute('aria-describedby');
+    this.host.setAttribute('aria-describedby', [this.describedBy, this.id].filter(Boolean).join(' '));
+    document.addEventListener('pointerdown', (event) => {
+      if (!event.composedPath().includes(this.host)) this.hide();
     }, { capture: true, signal });
     const refresh = () => this.show();
     const viewport = document.defaultView?.visualViewport;
@@ -133,16 +139,20 @@ export class RoQualityTooltipDirective implements OnDestroy {
   /** 關閉這個元素開啟的提示並復原描述關連。 */
   protected hide(): void {
     if (this.active && this.active === this.overlay.tooltip()) this.overlay.hideTooltip();
-    if (this.listeners) {
-      if (this.describedBy == null) this.host.removeAttribute('aria-describedby');
-      else this.host.setAttribute('aria-describedby', this.describedBy);
-      this.listeners.abort();
-      this.listeners = undefined;
-    }
+    this.stopListening();
     this.active = undefined;
     this.content = undefined;
     this.suppressTouchClick = false;
     this.pinned = false;
+  }
+
+  /** 釋放這次開啟的監聽，並還原由詳細提示設定的描述關聯。 */
+  private stopListening(): void {
+    this.listeners?.abort();
+    this.listeners = undefined;
+    if (this.describedBy === null) this.host.removeAttribute('aria-describedby');
+    else if (this.describedBy !== undefined) this.host.setAttribute('aria-describedby', this.describedBy);
+    this.describedBy = undefined;
   }
 
   /** 元素銷毀時清除其提示和事件。 */

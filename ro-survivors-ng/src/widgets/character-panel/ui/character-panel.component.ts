@@ -114,7 +114,7 @@ import { TalentsTabComponent } from './talents-tab.component';
     PetRosterComponent,
   ],
   host: {
-    '(document:keydown.escape)': 'onEscape($event)',
+    '(keydown.escape)': 'onNestedEscape($event)',
   },
   template: `
     <ro-window
@@ -373,10 +373,11 @@ export class CharacterPanelComponent {
     ];
   });
 
-  /** 由最上層確認視窗優先處理 Escape。 */
-  onEscape(event: Event): void {
-    if (document.querySelector('.conversion-dialog[open]')) return;
+  /** 關閉面板內的配裝或鑲嵌覆蓋層。面板本身由外層對話框的 cancel 事件關閉。 */
+  onNestedEscape(event: Event): void {
     if (event.defaultPrevented || this.overlay.activeDialog()) return;
+    if (event instanceof KeyboardEvent && event.repeat) return;
+    if (event.target instanceof Element && event.target.closest('.conversion-dialog[open]')) return;
     if (this.presetsOpen()) {
       event.preventDefault();
       this.presetsOpen.set(false);
@@ -385,9 +386,7 @@ export class CharacterPanelComponent {
     if (this.socketTargetUid()) {
       event.preventDefault();
       this.socketTargetUid.set(null);
-      return;
     }
-    this.closed.emit();
   }
 
   onTabChange(tabId: string): void {

@@ -179,7 +179,8 @@ export class SummaryLootComponent {
 
   /** Escape 優先關閉提示，讓暫停畫面保持開啟。 */
   private readonly onEscape = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || event.defaultPrevented || !this.active()) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || event.repeat || !this.active() ||
+      this.document.querySelector('dialog[open]')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     this.close();

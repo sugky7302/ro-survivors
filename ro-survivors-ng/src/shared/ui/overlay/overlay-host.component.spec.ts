@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { OverlayHostComponent, OverlayService } from './index';
+import { OverlayHostComponent, OverlayService, type QualityTooltipContent } from './index';
 import { RoQualityTooltipDirective } from './quality-tooltip.directive';
 
 describe('ui-kit/OverlayHostComponent', () => {
@@ -18,6 +18,11 @@ describe('ui-kit/OverlayHostComponent', () => {
     const fixture = TestBed.createComponent(OverlayHostComponent);
     fixture.detectChanges();
 
+    // jsdom 尚未提供 showModal 和 close。此案例以 open 模擬其同步狀態。
+    Object.defineProperties(HTMLDialogElement.prototype, {
+      showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true; } },
+      close: { configurable: true, value(this: HTMLDialogElement) { this.open = false; } },
+    });
     const pendingResult = service.openDialog({
       title: '確認重置',
       message: '要重置所有素質嗎？',
@@ -35,12 +40,14 @@ describe('ui-kit/OverlayHostComponent', () => {
     expect(document.activeElement).toBe(buttons[1]);
 
     // 按 Escape 取消並還原焦點回 trigger
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.nativeElement.querySelector('dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
     fixture.detectChanges();
 
     expect(await pendingResult).toBeNull();
     expect(document.activeElement).toBe(trigger);
 
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
     trigger.remove();
   });
 
@@ -63,13 +70,13 @@ describe('ui-kit/OverlayHostComponent', () => {
     expect(element.querySelector('.tooltip')?.textContent).toContain('狂擊 Lv.10');
     expect(element.querySelector('.loading-text')?.textContent?.trim()).toBe('載入地圖');
 
-    const buttons = element.querySelectorAll<HTMLButtonElement>('[role="dialog"] button');
+    const buttons = element.querySelectorAll<HTMLButtonElement>('dialog button');
     buttons[1].click();
     expect(await confirmPromise).toBe(true);
 
     service.clearAll();
     fixture.detectChanges();
-    expect(element.querySelector('[role="dialog"]')).toBeNull();
+    expect(element.querySelector('dialog')).toBeNull();
     expect(element.querySelector('.toast')).toBeNull();
     expect(element.querySelector('.tooltip')).toBeNull();
     expect(element.querySelector('.loading-overlay')).toBeNull();
@@ -87,7 +94,7 @@ describe('ui-kit/OverlayHostComponent', () => {
   `,
 })
 class QualityTooltipFixture {
-  readonly tip = signal({ title: '測試道具', quality: 3, body: { lines: ['+4 INT'] } });
+  readonly tip = signal<QualityTooltipContent>({ title: '測試道具', quality: 3, body: { lines: ['+4 INT'] } });
   picks = 0;
 }
 
@@ -112,6 +119,24 @@ describe('詳細品質提示', () => {
     fixture.detectChanges();
     expect(escape.defaultPrevented).toBe(true);
     expect(popup()).toBeNull();
+    expect(trigger.getAttribute('aria-describedby')).toBe('help');
+  });
+
+  it('游標顯示簡短品質提示時，其他按鈕上的 Esc 先關閉提示', () => {
+    const fixture = TestBed.createComponent(QualityTooltipFixture);
+    fixture.componentInstance.tip.set({ title: '測試品質名稱', quality: 2 });
+    fixture.detectChanges();
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('#item');
+    const other: HTMLButtonElement = fixture.nativeElement.querySelector('#other');
+    other.focus();
+    trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    const overlay = TestBed.inject(OverlayService);
+    expect(overlay.tooltip()?.title).toBe('測試品質名稱');
+
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    other.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(overlay.tooltip()).toBeNull();
     expect(trigger.getAttribute('aria-describedby')).toBe('help');
   });
 
