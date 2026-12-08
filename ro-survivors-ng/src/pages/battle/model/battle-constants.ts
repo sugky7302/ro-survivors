@@ -233,6 +233,14 @@ export const SECOND_JOB_SKILL_SLOTS = 5;
 export const RARITY_UPGRADE_MULTS: readonly number[] = [1, 1.25, 1.5, 2, 3];
 export const RARITY_BASE_WEIGHTS: readonly number[] = [55, 26, 12, 5.5, 1.5];
 
+/**
+ * 技能傷害升級每階的增加量（普通到傳說依序為 +10%、+20%、+30%、+45%、+60%）。
+ *
+ * 這是使用者指定的數值（2026-12-08），取代原作以 `xu.dmg.base × cm` 算出的
+ * +20%、+25%、+30%、+40%、+60%。其他升級維度仍使用 `RARITY_UPGRADE_MULTS`。
+ */
+export const DMG_UPGRADE_BY_RARITY: readonly number[] = [0.1, 0.2, 0.3, 0.45, 0.6];
+
 export interface UpgradeAspectSpec {
   readonly base: number;
   readonly max: number;

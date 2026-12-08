@@ -18,6 +18,7 @@ import {
   DIMINISH_AREA_RUN,
   DIMINISH_SKILL_MODS,
   DOUBLE_CAST_ECHO_DELAY_SEC,
+  DMG_UPGRADE_BY_RARITY,
   RARITY_UPGRADE_MULTS,
   TAEKWON_KICK_DAMAGE_MULTIPLIER,
   TAEKWON_KICK_IDS,
@@ -465,7 +466,9 @@ export function rollSkillUpgrade(
     ? integerAspectGain(clampedRarity) * (chosen === 'count' ? Math.max(1, spec.countStep || 1) : 1)
     : chosen === 'pierce'
       ? rule.base * (clampedRarity + 1)
-      : rule.base * rarityMult;
+      : chosen === 'dmg'
+        ? (DMG_UPGRADE_BY_RARITY[clampedRarity] ?? rule.base * rarityMult)
+        : rule.base * rarityMult;
 
   const remaining = getSkillAspectRemaining(slot, spec, chosen);
   const amount = Number(
