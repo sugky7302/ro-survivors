@@ -29,6 +29,7 @@ import {
   hasteFactor,
   integerAspectGain,
 } from './battle-constants';
+import { ELEMENT_BOLT_FLIGHT_MS, FIRE_BOLT_CAST_SOUNDS } from './battle-skill-audio';
 import type {
   BattleCastVisual,
   BattlePlayerStats,
@@ -609,7 +610,7 @@ function executeDedicatedSkill(
         host.applyBuff('regen', (1.5 + 0.25 * (deityRank - 1)) * (1 + host.stats.matk / 150), dur);
       }
       host.emitFx(host.playerX, host.playerY, 70, 'fx_blessing', 600);
-      host.emitSfx('ef_blessing', 0.45);
+      host.emitSfx('ef_blessing', 0.5);
       return true;
     }
 
@@ -770,7 +771,7 @@ function executeDedicatedSkill(
         hitFlags, marked: ie('greatMerchant') > 0,
         doubleChance: ie('vendDouble') > 0 ? host.stats.doubleChance : 0,
       });
-      host.emitSfx('ef_coin2', 0.5);
+      host.emitSfx('ef_coin2', 0.5, 2);
       return true;
     }
 
@@ -1043,16 +1044,21 @@ function executeDedicatedSkill(
       const target = host.findNearestEnemy(420);
       if (!target) return false;
       const hits = deadly ? 1 : 2 + Math.max(0, eff.countBonus);
+      const strikeFlags = { ...hitFlags, sound: 'ef_hit2' };
       for (let i = 0; i < hits; i++) {
+        /** 每次俯衝只播一次出手聲。每個實際受擊目標播放命中聲。 */
         const strike = (): void => {
-          for (const e of host.findEnemiesInRadius(target.x, target.y, radius)) {
+          const targets = host.findEnemiesInRadius(target.x, target.y, radius);
+          if (targets.length === 0) return;
+          host.emitSfx('hit_arrow', deadly ? 0.6 : 0.35);
+          for (const e of targets) {
             host.dealDirectDamage({
               targetId: e.id,
               rawDamage: 15 * eff.dmgFactor * (deadly ? 2 : 1),
               skillId: spec.id,
               isBasic: false,
               element: 'neutral',
-              hitFlags,
+              hitFlags: strikeFlags,
               fromX: target.x,
               fromY: target.y,
             });
@@ -2338,13 +2344,28 @@ export function executeActiveSkill(
       const dy = first.y - host.playerY;
       const len = Math.hypot(dx, dy) || 1;
 
-      const soundPerBolt = spec.id === 'coldbolt';
+      const fireBolt = spec.id === 'firebolt';
+      const coldBolt = spec.id === 'coldbolt';
+      const lightningBolt = spec.id === 'lightning';
+      const castIndex = slot.casts;
       const strikeCount = (targetOverride ? 1 : totalTargets) * burst;
       for (let i = 0; i < strikeCount; i++) {
         const target = pool[Math.floor(i / burst) % pool.length]!;
-        /** 冰箭每發出手時播放一段發射聲，命中聲交給傷害流程。 */
+        /** 每發依技能時點送出聲音與特效，保留現行傷害結算。 */
         const strike = (): void => {
-          if (soundPerBolt && spec.sound) host.emitSfx(spec.sound, 0.35, 4);
+          if (fireBolt) {
+            // 依施放與發射序號輪替，避免消耗戰鬥亂數。
+            const variant = (castIndex + i) % FIRE_BOLT_CAST_SOUNDS.length;
+            host.emitSfx(FIRE_BOLT_CAST_SOUNDS[variant]!, 0.35, 4);
+          } else if (coldBolt && spec.sound) {
+            host.emitSfx(spec.sound, 0.35, 4);
+          }
+          if (lightningBolt) {
+            host.scheduleAction(ELEMENT_BOLT_FLIGHT_MS, () => {
+              host.emitFx(target.x, target.y, 40, 'fx_lightning', 300);
+              if (i === 0 && spec.sound) host.emitSfx(spec.sound, 0.4, 3);
+            });
+          }
           host.dealDirectDamage({
             targetId: target.id,
             rawDamage,
@@ -2355,7 +2376,7 @@ export function executeActiveSkill(
             fromX: host.playerX,
             fromY: host.playerY,
           });
-          host.emitFx(target.x, target.y, 40, `fx_${spec.id}`, 300);
+          if (!lightningBolt) host.emitFx(target.x, target.y, 40, `fx_${spec.id}`, 300);
           if (spec.id === 'holy_light' && deityRank > 0) {
             scheduleJudex(host, {
               x: target.x, y: target.y, radius: (spec.splash ?? 80) * host.stats.areaMult * eff.areaFactor,
@@ -2368,7 +2389,7 @@ export function executeActiveSkill(
       }
 
       host.emitSkillCast(spec.id, dx / len, dy / len, true);
-      if (spec.sound && !soundPerBolt) host.emitSfx(spec.sound, 0.45);
+      if (spec.sound && !fireBolt && !coldBolt && !lightningBolt) host.emitSfx(spec.sound, 0.45);
       return true;
     }
 

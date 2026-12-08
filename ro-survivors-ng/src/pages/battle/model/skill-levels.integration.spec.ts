@@ -29,6 +29,7 @@ function startBattle(
   id: string,
   rank: number,
   card: BattleSkillUpgradeEntry = COOLDOWN_CARD,
+  rng: () => number = roll,
 ) {
   const config: BattleInitConfig = {
     character: createCharacter(
@@ -41,7 +42,7 @@ function startBattle(
     isStory: true,
     mapBounds: { width: 2400, height: 2400, spawnX: SPAWN, spawnY: SPAWN, isWalkable: () => true },
     testInitialSkills: [id],
-    rng: roll,
+    rng,
   };
   const sim = createBattleSimulator();
   sim.init(config);
@@ -58,6 +59,7 @@ function startBattle(
   return { sim, config, stats: player.stats };
 }
 
+/** 在指定距離建立可連續承受測試傷害的目標。 */
 function addTarget(sim: BattleSimulator, distance: number, overrides: Partial<BattleTestMonsterSpec> = {}): void {
   expect(sim.spawnTestMonster({
     defId: 'poring',
@@ -69,6 +71,7 @@ function addTarget(sim: BattleSimulator, distance: number, overrides: Partial<Ba
   })).not.toBeNull();
 }
 
+/** 固定步進模擬，回傳期間發出的實際戰鬥事件。 */
 function step(sim: BattleSimulator, steps: number): readonly BattleEvent[] {
   for (let i = 0; i < steps; i++) sim.step(STEP_MS, { moveX: 0, moveY: 0 });
   return sim.drainEvents();
@@ -131,11 +134,149 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config)));
   });
 
+  it.each([
+    ['tornado_kick', [1, 2, 3, 4]], ['heel_drop', [1, 2, 3, 4]], ['roundhouse', [1, 2, 3, 4]],
+    ['call_spirits', [1, 2, 3, 4]], ['chain_combo', [1, 2, 3, 4]], ['full_moon_kick', [1, 2, 3, 4]],
+    ['frost_nova', [3, 4]], ['storm_gust', [3, 4]], ['lord_of_vermilion', [1, 2, 3]],
+    ['estin', [1, 2, 3]], ['dissonance', [1, 2]],
+  ] as const)('%s 實戰命中播放原作變體、音量與上限', (id, variants) => {
+    const { sim } = startBattle(id, 1);
+    addTarget(sim, id === 'call_spirits' ? 62 : 38);
+    const events = step(sim, 360);
+    expect(hitAmounts(events, id).length).toBeGreaterThan(0);
+    let pendingSound: BattleEvent | undefined;
+    let checkedHits = 0;
+    for (const event of events) {
+      if (event.type === 'sfx' && event.volume === 0.3 && event.limit === 4) pendingSound = event;
+      if (event.type !== 'damage') continue;
+      if (event.skillId === id && !event.status) {
+        expect(pendingSound).toMatchObject({
+          sound: expect.stringMatching(new RegExp('^hit_fist[' + variants.join('') + ']$')),
+        });
+        checkedHits++;
+      }
+      pendingSound = undefined;
+    }
+    expect(checkedHits).toBeGreaterThan(0);
+  });
+
+  it('火箭術每發出手播出變體，落地後才播放命中聲', () => {
+    const { sim } = startBattle('firebolt', 9);
+    addTarget(sim, 140);
+    const cast = new Set(['ef_firearrow', 'ef_firearrow2', 'ef_firearrow3']);
+    const impact = { type: 'sfx', sound: 'ef_firehit', volume: 0.3, limit: 3 };
+    const castFrames: number[] = [];
+    const impactFrames: number[] = [];
+    const variants = new Set<string>();
+    for (let frame = 1; frame <= 150; frame++) {
+      for (const event of step(sim, 1)) {
+        if (event.type !== 'sfx') continue;
+        if (cast.has(event.sound)) {
+          expect(event).toMatchObject({ volume: 0.35, limit: 4 });
+          castFrames.push(frame);
+          variants.add(event.sound);
+        }
+        if (event.sound === impact.sound) {
+          expect(event).toEqual(impact);
+          impactFrames.push(frame);
+        }
+      }
+    }
+    expect(castFrames).toHaveLength(3);
+    expect(variants).toEqual(cast);
+    expect(impactFrames).toEqual(castFrames.map((frame) => frame + 18));
+  });
+
+  it('雷擊首發落地播放 ef_lightbolt，同次施放的後續落點只播命中變體', () => {
+    const { sim } = startBattle('lightning', 9);
+    addTarget(sim, 140);
+    const initial = { type: 'sfx', sound: 'ef_lightbolt', volume: 0.4, limit: 3 };
+    const strikeFrames: number[] = [];
+    const soundFrames: number[] = [];
+    const damageFrames: number[] = [];
+    const impact = /^hit_fist[123]$/;
+    for (let frame = 1; frame <= 155; frame++) {
+      for (const event of step(sim, 1)) {
+        if (event.type === 'damage' && event.skillId === 'lightning') damageFrames.push(frame);
+        if (event.type !== 'sfx') continue;
+        if (event.sound === initial.sound) {
+          expect(event).toEqual(initial);
+          soundFrames.push(frame);
+        }
+        if (impact.test(event.sound) && event.volume === 0.3 && event.limit === 4) strikeFrames.push(frame);
+      }
+    }
+    expect(damageFrames).toHaveLength(3);
+    expect(strikeFrames).toEqual(damageFrames.map((frame) => frame + 18));
+    expect(soundFrames).toEqual(strikeFrames.slice(0, 1));
+  });
+
+  it.each([
+    ['endure', 'ef_endure', 0.5, undefined],
+    ['hp_recovery', 'heal', 0.4, undefined],
+    ['concentration', 'ac_concentration', 0.5, undefined],
+    ['heal', 'heal', 0.5, undefined],
+    ['blessing', 'ef_blessing', 0.5, undefined],
+    ['hiding', 'ef_hiding', 0.5, undefined],
+    ['crazy_uproar', 'mc_loud', 0.5, undefined],
+    ['hindsight', 'ef_beginspell', 0.5, undefined],
+    ['vending', 'ef_coin2', 0.5, 2],
+  ] as const)('%s 的閉包出手聲符合原作實測', (id, sound, volume, limit) => {
+    const { sim, config, stats } = startBattle(id, 1);
+    sim.fromSnapshot({ ...sim.toSnapshot(0), hp: Math.round(stats.maxHp * 0.45) }, config);
+    addTarget(sim, 55);
+    expect(step(sim, 120)).toContainEqual({
+      type: 'sfx', sound, volume, ...(limit === undefined ? {} : { limit }),
+    });
+  });
+
+  it('獵鷹突擊在各次俯衝播放箭聲，並為每個受擊目標播放命中聲', () => {
+    const { sim } = startBattle('blitz_beat', 1);
+    addTarget(sim, 140);
+    const events = step(sim, 120);
+    const hits = hitAmounts(events, 'blitz_beat');
+    expect(hits.length).toBeGreaterThan(0);
+    expect(events.filter((event) => event.type === 'sfx' && event.sound === 'hit_arrow')).toEqual(
+      hits.map(() => ({ type: 'sfx', sound: 'hit_arrow', volume: 0.35 })),
+    );
+    expect(events.filter((event) => event.type === 'sfx' && event.sound === 'ef_hit2')).toEqual(
+      hits.map(() => ({ type: 'sfx', sound: 'ef_hit2', volume: 0.3, limit: 3 })),
+    );
+  });
+
+  it.each([
+    [0.15, 'ef_firearrow', ['ef_firehit'], 3],
+    [0.45, 'ef_icearrow1', ['hit_fist3'], 4],
+    [0.85, 'ef_lightbolt', ['hit_fist1', 'hit_fist2', 'hit_fist3'], 4],
+  ] as const)('自動念咒抽到 %s 時播放對應的元素出手聲與命中聲', (elementRoll, cast, variants, limit) => {
+    let random = 0.15;
+    const { sim } = startBattle('hindsight', 1, COOLDOWN_CARD, () => random);
+    addTarget(sim, 45);
+    let ready = false;
+    let triggered = false;
+    for (let i = 0; i < 180 && !triggered; i++) {
+      for (const event of step(sim, 1)) {
+        if (event.type === 'sfx' && event.sound === 'ef_beginspell') ready = true;
+        if (ready && event.type === 'damage' && event.skillId?.startsWith('atk_')) triggered = true;
+      }
+    }
+    expect(triggered).toBe(true);
+    random = elementRoll;
+    const castEvent = { type: 'sfx', sound: cast, volume: 0.3, limit: 3 };
+    expect(step(sim, 5)).not.toContainEqual(castEvent);
+    const hit = step(sim, 1);
+    expect(hitAmounts(hit, 'hindsight')).toHaveLength(1);
+    expect(hit).toContainEqual(castEvent);
+    expect(hit).toContainEqual({
+      type: 'sfx', sound: expect.stringMatching(new RegExp('^(' + variants.join('|') + ')$')), volume: 0.3, limit,
+    });
+  });
+
   it('火箭術的施放聲、命中聲與怪物死亡聲各自發出', () => {
     const { sim } = startBattle('firebolt', 1);
     addTarget(sim, 120, { hp: 1 });
     const events = step(sim, 160);
-    expect(events).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_firearrow' }));
+    expect(events).toContainEqual(expect.objectContaining({ type: 'sfx', sound: expect.stringMatching(/^ef_firearrow[23]?$/) }));
     expect(events).toContainEqual({ type: 'sfx', sound: 'ef_firehit', volume: 0.3, limit: 3 });
     expect(events).toContainEqual({ type: 'sfx', sound: 'poring_die', volume: 0.3, limit: 3 });
   });

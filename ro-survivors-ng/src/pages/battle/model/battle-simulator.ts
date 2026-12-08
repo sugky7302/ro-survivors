@@ -168,7 +168,8 @@ import {
 } from './talent-hooks';
 import { RUN_ITEM_SPECS } from './data/battle-tables.data';
 import {
-  BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, ELEMENT_BOLT_FLIGHT_MS, SIGHT_PULSE_SFX, SOUL_STRIKE_FLIGHT_MS,
+  BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, ELEMENT_BOLT_FLIGHT_MS, ELEMENT_BOLT_SKILLS,
+  HINDSIGHT_BOLT_AUDIO, SIGHT_PULSE_SFX, SOUL_STRIKE_FLIGHT_MS,
 } from './battle-skill-audio';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from './data/skill-specs.data';
 import {
@@ -3432,6 +3433,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** 結算一次玩家傷害與命中效果。延遲的音效只影響呈現時點。 */
   private damageMonsterWithPipeline(params: {
     readonly monster: RuntimeMonster;
     readonly rawDamage: number;
@@ -3517,6 +3519,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     });
 
     if (result.amount <= 0) return;
+    const hindsightCast = params.skillId === 'hindsight' ? HINDSIGHT_BOLT_AUDIO[params.element]?.cast : undefined;
+    if (hindsightCast) this.events.push({ type: 'sfx', sound: hindsightCast, volume: 0.3, limit: 3 });
     const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
     const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
       typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
@@ -3529,8 +3533,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       } });
     } else if (hitSound) {
       const event = { type: 'sfx', ...hitSound } as const;
-      if (params.skillId === 'coldbolt' && !params.part) {
-        // 保留既有命中計算，音效從出手起算到冰箭動畫落地。
+      if (!params.part && ELEMENT_BOLT_SKILLS.has(params.skillId)) {
+        // 元素箭的傷害仍在本步結算。命中聲與畫面落點一起發出。
         this.scheduled.push({ delayMs: ELEMENT_BOLT_FLIGHT_MS, fn: () => { this.events.push(event); } });
       } else {
         this.events.push(event);

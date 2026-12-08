@@ -1,14 +1,34 @@
 const FISTS = ['hit_fist1', 'hit_fist2', 'hit_fist3', 'hit_fist4'] as const;
+const ICE_HITS = ['hit_fist3', 'hit_fist4'] as const;
+const SHORT_WIND_HITS = ['hit_fist1', 'hit_fist2'] as const;
+
+/** 原作 kt 的火箭出手聲。各發彈道各選一個變體。 */
+export const FIRE_BOLT_CAST_SOUNDS = ['ef_firearrow', 'ef_firearrow2', 'ef_firearrow3'] as const;
+
 /** 原作 x8 的聖靈頭部飛行時間。只用於命中演出。 */
 export const SOUL_STRIKE_FLIGHT_MS = 250;
 
 /** 原作 kt 的元素箭飛行時間。命中聲在箭矢落地時播放。 */
 export const ELEMENT_BOLT_FLIGHT_MS = 450;
+
+/** 這三種元素箭的命中聲對齊畫面落點。 */
+export const ELEMENT_BOLT_SKILLS: ReadonlySet<string> = new Set(['firebolt', 'coldbolt', 'lightning']);
+
 export const SIGHT_CONTACT_SFX = { sound: 'ef_firehit', volume: 0.2, limit: 2 } as const;
 export const SIGHT_PULSE_SFX = { sound: 'ef_firehit', volume: 0.3, limit: 2 } as const;
 
 const ARROW_HIT = 'hit_arrow';
 const WIND_HITS = ['hit_fist1', 'hit_fist2', 'hit_fist3'] as const;
+
+/** 原作 y$ 的自動念咒音效。屬性決定出手聲與後續命中聲。 */
+export const HINDSIGHT_BOLT_AUDIO: Readonly<Partial<Record<string, {
+  readonly cast: string;
+  readonly hit: string | readonly string[];
+}>>> = {
+  fire: { cast: 'ef_firearrow', hit: 'ef_firehit' },
+  water: { cast: 'ef_icearrow1', hit: ['hit_fist3'] },
+  wind: { cast: 'ef_lightbolt', hit: WIND_HITS },
+};
 
 /** soul_linker Eo 的普攻出手聲。只有既有技能資料缺少聲音時才使用。 */
 export const BASIC_ATTACK_CAST_SOUNDS: Readonly<Record<string, string>> = {
@@ -37,10 +57,21 @@ const HIT_SOUNDS: Readonly<Record<string, string | readonly string[]>> = {
   arrow_vulcan: ARROW_HIT,
   atk_instrument: 'hit_fist2',
   atk_rod: 'ef_firehit',
-  coldbolt: ['hit_fist3', 'hit_fist4'],
+  tornado_kick: FISTS,
+  heel_drop: FISTS,
+  roundhouse: FISTS,
+  call_spirits: FISTS,
+  chain_combo: FISTS,
+  full_moon_kick: FISTS,
+  coldbolt: ICE_HITS,
+  frost_nova: ICE_HITS,
+  storm_gust: ICE_HITS,
   lightning: WIND_HITS,
-  jupitel_thunder: ['hit_fist1', 'hit_fist2'],
   thunderstorm: WIND_HITS,
+  lord_of_vermilion: WIND_HITS,
+  estin: WIND_HITS,
+  jupitel_thunder: SHORT_WIND_HITS,
+  dissonance: SHORT_WIND_HITS,
 };
 
 /** 取得直接命中的音效。火狩環繞接觸與神祇脈衝使用各自的播放規則。 */
@@ -52,7 +83,8 @@ export function battleSkillHitSound(
   const infused = skillId === 'atk_infused'
     ? element === 'wind' ? WIND_HITS : element === 'water' ? 'ef_frostdiver2' : 'ef_firehit'
     : undefined;
-  const sounds = explicit ?? HIT_SOUNDS[skillId] ?? infused;
+  const hindsight = skillId === 'hindsight' && element ? HINDSIGHT_BOLT_AUDIO[element]?.hit : undefined;
+  const sounds = explicit ?? HIT_SOUNDS[skillId] ?? infused ?? hindsight;
   if (!sounds) return undefined;
   if (typeof sounds === 'string') return { sound: sounds, volume: 0.3, limit: 3 };
   return { sound: sounds[variant % sounds.length]!, volume: 0.3, limit: 4 };
