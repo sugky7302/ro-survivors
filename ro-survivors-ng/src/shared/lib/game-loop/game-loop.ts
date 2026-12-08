@@ -20,6 +20,7 @@ export class GameLoop {
   private lastTime: number | null = null;
   private lastRenderTime: number | null = null;
   private renderIntervalMs = 0;
+  private pendingRenderMs = 0;
   private elapsedMs = 0;
   private frameId: number | null = null;
   private _running = false;
@@ -64,10 +65,12 @@ export class GameLoop {
     this.lastTime = null;
     this.lastRenderTime = null;
     this.accumulatorMs = 0;
+    this.pendingRenderMs = 0;
   }
 
   pause(): void {
     this._paused = true;
+    this.pendingRenderMs = 0;
   }
 
   resume(): void {
@@ -93,12 +96,15 @@ export class GameLoop {
     const deltaMs = Math.max(0, Math.min(rawDeltaMs, this.maxDeltaMs));
     if (this._paused) return;
     this.elapsedMs += deltaMs;
+    this.pendingRenderMs += deltaMs;
     const acc = accumulateFixedSteps(this.accumulatorMs, deltaMs, this.fixedStepMs, this.maxSteps);
     this.accumulatorMs = acc.accumulatorMs;
     const state = (): TickState => ({
       deltaMs,
       elapsedMs: this.elapsedMs,
       fixedSteps: acc.fixedSteps,
+      alpha: acc.accumulatorMs / this.fixedStepMs,
+      renderDeltaMs: this.pendingRenderMs,
       running: this._running,
     });
     for (let i = 0; i < acc.fixedSteps; i += 1) {
@@ -112,7 +118,9 @@ export class GameLoop {
         // 原作 Ticker 保留幀間餘數，避免時間戳的小數誤差累積成降速。
         this.lastRenderTime += Math.floor((sinceRender + 1e-6) / this.renderIntervalMs) * this.renderIntervalMs;
       }
-      this.options.onRender?.(state());
+      const renderState = state();
+      this.pendingRenderMs = 0;
+      this.options.onRender?.(renderState);
     }
   }
 
@@ -130,6 +138,7 @@ export class GameLoop {
   private handleVisibility = (): void => {
     this.lastTime = null;
     this.lastRenderTime = null;
+    this.pendingRenderMs = 0;
     if (globalThis.document?.hidden) this.cancelScheduledFrame();
     else this.scheduleFrame();
   };

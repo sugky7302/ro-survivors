@@ -12,7 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { GameLoop } from '@shared/lib/game-loop';
+import { GameLoop, type TickState } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
 import { ORBIT_CAMERA } from '@shared/lib/orbit-camera';
 import { MOUSE_FOLLOW_INTERVAL, stepMouseFollow } from '@shared/lib/click-move';
@@ -58,6 +58,8 @@ import { RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
 import { hasPlayerImpact } from '../lib/player-hit-feedback';
+import { BattleInterpolation, interpolateCastle } from '../lib/battle-interpolation';
+import type { CastleSceneFrame } from '../model/story/castle-elite-fight';
 import { resolveBattleBgmTrack } from '../model/battle-audio';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
 import { canBattleClickMove, computeBattleClickPath, resolveBattleMoveInput, type BattleClickBounds } from '../model/click-move';
@@ -113,7 +115,8 @@ import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-s
 import { FU } from '../model/upgrade-text';
 import type { BattlePhase, BattlePickerState } from '../model/index';
 
-const STEP_MS = 1000 / 30;
+const SIMULATION_HZ = 60;
+const STEP_MS = 1000 / SIMULATION_HZ;
 /** HUD 更新間隔（ms）。原作每幀比對後更新 DOM；這裡以 10 Hz 節流 signals。 */
 const HUD_INTERVAL_MS = 100;
 /** DPS 面板更新間隔（ms），原作 `fR=500`。 */
@@ -394,6 +397,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private recordSeed = 0;
   private recordStartedAt = 0;
   private recordTick = 0;
+  private readonly interpolation = new BattleInterpolation();
+  private previousBattleState?: BattleState;
+  private previousCastleFrame?: CastleSceneFrame;
+  private renderAlpha = 1;
+  private presentationPaused = false;
   private recordRuns: TowerReplayInputRun[] = [];
   private recordPicks: TowerReplayPick[] = [];
   private replaySaved = false;
@@ -585,7 +593,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.loop = new GameLoop({
         fixedStepMs: STEP_MS,
         onUpdate: () => this.step(),
-        onRender: () => this.render(),
+        onRender: (tick) => this.render(tick),
       });
       this.loop.setFpsLimit(resolveFpsLimit(this.preferences.preferences()));
       this.loop.start();
@@ -627,6 +635,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.towerSaveUsedFlag = false;
     this.replayAcc = 0;
     this.replayPickCursor = 0;
+    this.resetInterpolation();
     this.recordSeed = 0;
     this.recordStartedAt = 0;
     this.recordTick = 0;
@@ -745,6 +754,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.clickPath = computeBattleClickPath(this.walkGrid, bounds, this.state.player, { x, y });
   }
 
+  private resetInterpolation(): void {
+    this.previousBattleState = undefined;
+    this.previousCastleFrame = undefined;
+    this.renderAlpha = 1;
+    this.presentationPaused = false;
+  }
+
   private step(): void {
     const simulator = this.simulator;
     const input = this.input;
@@ -763,6 +779,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       return;
     }
     if (this.story?.playingCutscene) {
+      this.previousBattleState = undefined;
+      this.previousCastleFrame = this.story.frame;
       this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
       if (this.story.dialogue || !this.story.playingCutscene) {
         this.refreshStory();
@@ -770,6 +788,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       }
       return;
     }
+    this.previousCastleFrame = undefined;
     if (intent.pause && !this.showOptions()) this.togglePause();
     if (this.state.summary) return;
 
@@ -804,6 +823,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     });
     this.clickPath = resolved.clickPath;
     const battleInput: BattleInput = { moveX: resolved.moveX, moveY: resolved.moveY };
+    const before = this.state;
     const steps = this.stageId === 'endless' && this.state.phase === 'running' ? this.towerSpeed() : 1;
     for (let i = 0; i < steps; i++) {
       if (this.state.phase !== 'running') break;
@@ -813,6 +833,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       }
       this.state = simulator.step(STEP_MS, battleInput);
     }
+    if (this.state.wave.elapsedMs !== before.wave.elapsedMs) this.previousBattleState = before;
     if (this.story && this.state.phase === 'running') {
       this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
     }
@@ -825,15 +846,22 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   private stepReplay(demo: LocalTowerReplay, simulator: BattleSimulator): void {
     if (!this.replayPlaying() || !this.state) return;
-    this.replayAcc = Math.min(this.replayAcc + this.replaySpeed(), 48);
+    const before = this.state;
+    const firstTick = this.replayTick();
+    this.replayAcc = Math.min(this.replayAcc + this.replayTicksPerStep(demo), 48);
     while (this.replayAcc >= 1 && this.replayTick() < demo.totalTicks && !this.state.summary) {
       this.replayAcc -= 1;
       this.advanceOneReplayTick(demo, simulator);
     }
+    if (this.replayTick() !== firstTick) this.previousBattleState = before;
     if (this.replayTick() >= demo.totalTicks || this.state.summary) {
       this.replayPlaying.set(false);
     }
     this.syncState();
+  }
+
+  private replayTicksPerStep(demo: LocalTowerReplay): number {
+    return this.replaySpeed() * (demo.tickRate ?? 30) / SIMULATION_HZ;
   }
 
   private advanceOneReplayTick(demo: LocalTowerReplay, simulator: BattleSimulator): void {
@@ -848,7 +876,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.state = simulator.choosePickerOption(0);
     }
     const sample = sampleReplayInputAtTick(demo.runs, tick);
-    this.state = simulator.step(STEP_MS, { moveX: sample.moveX, moveY: sample.moveY });
+    // 舊重播的輸入、選卡與隨機序列都依原本的步長執行。
+    this.state = simulator.step(1000 / (demo.tickRate ?? 30), { moveX: sample.moveX, moveY: sample.moveY });
     this.replayTick.set(tick + 1);
   }
 
@@ -910,6 +939,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.advanceOneReplayTick(demo, simulator);
     }
     this.replayAcc = 0;
+    this.resetInterpolation();
     this.replayPlaying.set(wasPlaying && this.replayTick() < demo.totalTicks);
     this.syncState();
   }
@@ -924,7 +954,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private applyStoryCommand(command: StoryCommand | undefined): void {
     const simulator = this.simulator;
     if (!command || !simulator) return;
-    if (command.type === 'warp') this.state = simulator.moveStoryPlayer(command.point.x, command.point.y);
+    if (command.type === 'warp') {
+      this.previousBattleState = undefined;
+      this.state = simulator.moveStoryPlayer(command.point.x, command.point.y);
+    }
     if (command.type === 'boss') this.state = simulator.spawnStoryBoss(command.id, command.point.x, command.point.y);
     if (command.type === 'high-orc-cue') {
       this.state = simulator.playStoryHighOrcCue(command.phase, command.point.x, command.point.y);
@@ -1028,7 +1061,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
   }
 
-  private render(): void {
+  private render(tick: TickState): void {
     const scene = this.scene;
     const simulator = this.simulator;
     const state = this.state;
@@ -1062,7 +1095,21 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (pendingReveals.length > 0) {
       this.enqueueDropReveals(pendingReveals);
     }
-    scene.render(state, events, story?.frame);
+    const demo = this.activeReplay();
+    const replayFinished = demo && this.replayTick() >= demo.totalTicks;
+    const paused = state.phase !== 'running' || this.reward() !== null || this.hasActiveDropReveal()
+      || Boolean(story?.dialogue) || (demo !== null && !this.replayPlaying());
+    const replayRate = demo ? this.replayTicksPerStep(demo) : 1;
+    if (state.summary || state.player.dead || replayFinished) this.renderAlpha = 1;
+    else if (!paused) {
+      this.renderAlpha = replayRate < 1 ? Math.min(1, this.replayAcc + tick.alpha * replayRate) : tick.alpha;
+    }
+    const speed = demo ? this.replaySpeed() : this.stageId === 'endless' ? this.towerSpeed() : 1;
+    const visualDelta = paused || this.presentationPaused ? 0 : tick.renderDeltaMs;
+    this.presentationPaused = paused;
+    const visualState = this.interpolation.sample(this.previousBattleState, state, this.renderAlpha);
+    const castle = interpolateCastle(this.previousCastleFrame, story?.frame, this.renderAlpha);
+    scene.render(visualState, events, castle, { deltaMs: visualDelta, speed });
     // Cooldown sweeps repaint every frame for smooth 60 fps rotation; the rest of the HUD stays at HUD_INTERVAL_MS.
     this.hudRef?.paintCooldowns(state.player.skills);
     this.throttleHud(state);
@@ -1649,6 +1696,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           floorReached: Math.max(summary.endless.highestClearedFloor, summary.endless.startFloor),
           score: summary.endless.score,
           seed: this.recordSeed,
+          tickRate: SIMULATION_HZ,
           totalTicks: this.recordTick,
           runs: [...this.recordRuns],
           picks: [...this.recordPicks],

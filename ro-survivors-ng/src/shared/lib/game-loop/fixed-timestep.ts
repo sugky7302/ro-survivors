@@ -19,8 +19,9 @@ export function accumulateFixedSteps(
 ): FixedStepResult {
   let acc = accumulatorMs + deltaMs;
   let steps = 0;
-  while (acc >= fixedStepMs && steps < maxSteps) {
-    acc -= fixedStepMs;
+  // rAF 的小數時間戳可能剛好落在固定步進邊界前的浮點誤差範圍。
+  while (acc + 1e-8 >= fixedStepMs && steps < maxSteps) {
+    acc = Math.max(0, acc - fixedStepMs);
     steps += 1;
   }
   if (steps >= maxSteps) {

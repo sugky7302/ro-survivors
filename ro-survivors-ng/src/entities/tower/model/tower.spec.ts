@@ -139,6 +139,7 @@ describe('tower 強化', () => {
     expect(sampleReplayInputAtTick(runs, 1)).toEqual({ moveX: 1, moveY: 0 });
     expect(sampleReplayInputAtTick(runs, 2)).toEqual({ moveX: 0, moveY: -1 });
     expect(formatReplayClock(900)).toBe('0:30');
+    expect(formatReplayClock(1800, 1 / 60)).toBe('0:30');
 
     const storage = createBrowserStorage(() => sessionStorage);
     const replay: LocalTowerReplay = {
@@ -171,5 +172,8 @@ describe('tower 強化', () => {
     expect(readLocalTowerReplays(storage)).toHaveLength(1);
     expect(findLocalTowerReplay(storage, 'demo-1')?.score).toBe(48500);
     expect(bestTowerRecordForCharacter(readLocalTowerReplays(storage), 'hero-1')?.floor).toBe(12);
+    saveLocalTowerReplay(storage, { ...replay, id: 'demo-60', tickRate: 60 });
+    expect(findLocalTowerReplay(storage, 'demo-1')?.tickRate).toBeUndefined();
+    expect(findLocalTowerReplay(storage, 'demo-60')?.tickRate).toBe(60);
   });
 });

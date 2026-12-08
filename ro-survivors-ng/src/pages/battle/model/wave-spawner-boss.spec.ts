@@ -64,3 +64,28 @@ describe('頭目登場通告與逾時狂暴', () => {
     expect(meteorAnnounce).toBe(true);
   });
 });
+
+it.each([30, 60])('以 %i Hz 逐步推進，流星的特效與命中仍依實際毫秒觸發', (rate) => {
+  const script = resolveStageScript('prontera');
+  const state = createWaveSpawnerState(script, DEFAULT_DIFFICULTY);
+  state.pendingMeteors.push({
+    x: 1200, y: 1200, radius: 100, elapsedMs: 0, overSecAtSpawn: 0, fxEmitted: false,
+  });
+  let fxAt = 0;
+  let hitsAt = 0;
+  const host: Parameters<typeof tickWaveSpawner>[1] = {
+    elapsedSec: 0, dtSec: 1 / rate, playerX: 1200, playerY: 1200, bounds: DEFAULT_MAP_BOUNDS,
+    difficulty: DEFAULT_DIFFICULTY, isStory: true, monsters: [], rng: () => 0.5,
+    nextMonsterId: () => 1, addMonster: () => {},
+    onBossAnnounce: () => {}, onBossEnrage: () => {}, onHordeAnnounce: () => {}, onMeteorHurtPlayer: () => {},
+    emitFx: () => { fxAt = host.elapsedSec; },
+    onMeteorImpact: () => { hitsAt = host.elapsedSec; },
+  };
+  for (let tick = 1; tick <= rate * 2; tick++) {
+    tickWaveSpawner(state, { ...host, elapsedSec: tick / rate,
+      emitFx: () => { fxAt = tick / rate; }, onMeteorImpact: () => { hitsAt = tick / rate; },
+    });
+  }
+  expect(fxAt).toBeCloseTo(0.5);
+  expect(hitsAt).toBeCloseTo(Math.ceil(1.15 * rate) / rate);
+});

@@ -5,7 +5,11 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
 import { createBattleSimulator } from '../model/battle-simulator';
+import type { TickState } from '@shared/lib/game-loop';
+import { BattleInterpolation } from '../lib/battle-interpolation';
 import { BattlePage } from './battle.page';
+
+const frame: TickState = { alpha: 0.5, elapsedMs: 10, deltaMs: 10, renderDeltaMs: 10, fixedSteps: 0, running: true };
 
 function setUp(expandedContent = false) {
   const simulator = createBattleSimulator();
@@ -25,7 +29,7 @@ function setUp(expandedContent = false) {
   const renderScene = vi.fn();
   const playSfx = vi.fn(async () => {});
   const page = Object.assign(Object.create(BattlePage.prototype) as {
-    render(): void;
+    render(tick: TickState): void;
     state: ReturnType<typeof simulator.getState>;
   }, {
     state: initial,
@@ -33,6 +37,10 @@ function setUp(expandedContent = false) {
     scene: { render: renderScene },
     battleSfx: { playSfx },
     throttleHud: vi.fn(),
+    activeReplay: () => null,
+    reward: () => null,
+    hasActiveDropReveal: () => false,
+    interpolation: new BattleInterpolation(),
   });
   return { simulator, page, renderScene, playSfx };
 }
@@ -44,11 +52,11 @@ describe('玩家受傷回饋', () => {
     simulator.spawnTestMonster({ defId: 'marine_sphere', x: x + 40, y, hp: 50_000, bornAtSec: -10 });
     page.state = simulator.step(100, { moveX: 0, moveY: 0 });
     expect(page.state.player.hp).toBeLessThan(hp);
-    page.render();
+    page.render(frame);
     expect(renderScene).toHaveBeenCalledWith(page.state, expect.arrayContaining([
       expect.objectContaining({ type: 'damage', isPlayerTarget: true }),
-    ]), undefined);
-    page.render();
+    ]), undefined, { deltaMs: frame.renderDeltaMs, speed: 1 });
+    page.render(frame);
     expect(playSfx).toHaveBeenCalledExactlyOnceWith('battle/player-impact.wav', { volume: 0.45, limit: 1 });
   });
 
@@ -59,7 +67,7 @@ describe('玩家受傷回饋', () => {
     simulator.spawnTestMonster({ defId: 'marine_sphere', x: x + 40, y, hp: 50_000, bornAtSec: -10 });
     page.state = simulator.step(100, { moveX: 0, moveY: 0 });
     expect(page.state.player.hp).toBe(hp);
-    page.render();
+    page.render(frame);
     expect(renderScene.mock.calls[0]?.[1]).not.toContainEqual(expect.objectContaining({
       type: 'damage', isPlayerTarget: true,
     }));

@@ -154,6 +154,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         floorReached: item['floorReached'],
         score: item['score'],
         seed: item['seed'] >>> 0,
+        ...(item['tickRate'] === 30 || item['tickRate'] === 60 ? { tickRate: item['tickRate'] } : {}),
         totalTicks,
         runs,
         picks,

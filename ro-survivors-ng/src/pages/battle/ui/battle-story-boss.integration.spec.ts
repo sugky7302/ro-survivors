@@ -67,6 +67,10 @@ describe('沉船故事的頭目出場與對話', () => {
       for (let i = 0; i < frames; i++) frame.step();
     }
 
+    function playFor(seconds: number) {
+      play(Math.round(seconds * 60));
+    }
+
     function finishDialogue() {
       confirm = true;
       for (let i = 0; i < 12 && story.dialogue; i++) frame.step();
@@ -83,7 +87,7 @@ describe('沉船故事的頭目出場與對話', () => {
       const eventCount = events.length;
       expect(story.dialogue).toBeDefined();
       expect(frame.state.monsters.some((monster) => monster.defId === defId)).toBe(false);
-      play(120);
+      playFor(4);
       expect(frame.state.wave.elapsedMs).toBe(before);
       expect(events.slice(eventCount)).toEqual([]);
 
@@ -91,9 +95,9 @@ describe('沉船故事的頭目出場與對話', () => {
       const boss = frame.state.monsters.find((monster) => monster.defId === defId);
       expect(boss).toBeDefined();
       move({ x: boss!.x - 540, y: boss!.y });
-      play(74);
+      playFor(74 / 30);
       expect(events.some((event) => event.type === 'boss_cast' && event.monsterId === boss?.id)).toBe(false);
-      play(17);
+      playFor(17 / 30);
       expect(events).toContainEqual(expect.objectContaining({ type: 'boss_cast', monsterId: boss!.id }));
     }
 
@@ -110,7 +114,7 @@ describe('沉船故事的頭目出場與對話', () => {
       const boss = frame.state.monsters.find((monster) => monster.defId === 'ghostring');
       if (!boss) break;
       move({ x: boss.x + 4, y: boss.y });
-      play(15);
+      playFor(0.5);
     }
     expect(events.some((event) => event.type === 'monster_die' && event.defId === 'ghostring')).toBe(true);
     finishDialogue();
@@ -121,7 +125,7 @@ describe('沉船故事的頭目出場與對話', () => {
     finishDialogue();
     for (const cell of LOCK_CELLS) {
       move(storyPoint(cell));
-      play(46);
+      playFor(46 / 30);
     }
     finishDialogue();
     move(storyPoint(SUNKEN_CELLS.drake));

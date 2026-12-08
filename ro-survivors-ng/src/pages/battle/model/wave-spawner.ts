@@ -476,16 +476,18 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   }
 
   // 3. 推進排程中的流星雨（0s 預警 → 0.5s 特效 → 1.15s 落地傷害與擊殺非頭目，對齊 `Co.meteorRain`）
-  const dtMs = Math.round(dtSec * 1000);
+  const dtMs = dtSec * 1000;
   for (let i = state.pendingMeteors.length - 1; i >= 0; i--) {
     const meteor = state.pendingMeteors[i]!;
     meteor.elapsedMs += dtMs;
-    if (!meteor.fxEmitted && meteor.elapsedMs >= METEOR_FX_DELAY_MS) {
+    // 固定步長的小數誤差不應延後正好落在同一計時邊界的特效。
+    const ageMs = meteor.elapsedMs + 1e-6;
+    if (!meteor.fxEmitted && ageMs >= METEOR_FX_DELAY_MS) {
       meteor.fxEmitted = true;
       host.emitFx(meteor.x, meteor.y, meteor.radius, 'str_meteor', 650);
       host.emitSfx?.('meteor', 0.4);
     }
-    if (meteor.elapsedMs >= METEOR_IMPACT_DELAY_MS) {
+    if (ageMs >= METEOR_IMPACT_DELAY_MS) {
       const hpFraction = 0.15 + meteor.overSecAtSpawn * 0.02;
       if (host.onMeteorImpact) {
         host.onMeteorImpact(meteor.x, meteor.y, meteor.radius, hpFraction);

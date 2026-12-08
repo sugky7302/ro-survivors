@@ -337,7 +337,7 @@ const BOSS_TRACE_COLORS: Readonly<Record<BattleBossTrace['style'], number>> = {
 const WARNING_TINT = { poison: 0x73d24d, safe: 0x77ef86, shadow: 0x703b8c, tier3: 0xad60ef } as const;
 
 type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'> & {
-  readonly expiry?: ReturnType<typeof setTimeout>;
+  readonly expiresAtMs?: number;
   readonly fixedOpacity: boolean;
 };
 type BossFlightEvent = Extract<BattleEvent, { type: 'boss_bubble' | 'boss_ember' | 'boss_festival_projectile' }>;
@@ -408,7 +408,8 @@ export class BattleScene {
   private viewportHeight = 800;
   private readonly projVec = new THREE.Vector3();
   private readonly camFwd = new THREE.Vector3();
-  private lastTime = 0;
+  private lastTime: number | null = null;
+  private visualTimeMs?: number;
   private storyHurtUntil = 0;
   private castleView?: CastleEliteFightView;
   private activeThemeId: string | null = null;
@@ -519,12 +520,20 @@ export class BattleScene {
   }
 
   /** 依狀態與事件渲染一幀。 */
-  render(state: BattleState, events: readonly BattleEvent[], castle?: CastleSceneFrame): void {
+  render(state: BattleState, events: readonly BattleEvent[], castle?: CastleSceneFrame, timing?: { readonly deltaMs: number; readonly speed: number }): void {
     if (this.disposed) return;
-    const now = performance.now();
-    const dtSec = this.lastTime ? Math.min(0.1, (now - this.lastTime) / 1000) : 0;
-    this.lastTime = now;
-    this.terrain?.update(dtSec);
+    const timestamp = performance.now();
+    const fallbackDelta = this.lastTime === null ? 0 : Math.max(0, Math.min(100, timestamp - this.lastTime));
+    this.lastTime = timestamp;
+    const frameMs = timing?.deltaMs ?? fallbackDelta;
+    const deltaMs = frameMs * (timing?.speed ?? 1);
+    const dtSec = deltaMs / 1000;
+    const now = (this.visualTimeMs ?? timestamp) + deltaMs;
+    this.visualTimeMs = now;
+    this.terrain?.update(frameMs / 1000);
+    for (const [mesh, effect] of this.effects) {
+      if (effect.expiresAtMs !== undefined && now >= effect.expiresAtMs) this.removeEffect(mesh);
+    }
 
     this.renderInkVignette(state.monsters.some((monster) => monster.bossInkVision));
     const cinematicPlayer = castle?.player;
@@ -546,7 +555,7 @@ export class BattleScene {
     }
     const shake = shakeOffset(now, this.shakeMagnitude);
     if (castle?.camera) this.applyCastleCamera(castle.camera, shake);
-    else this.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y, dtSec);
+    else this.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y, frameMs / 1000);
 
     const themeId = state.endless?.themeId;
     if (themeId && themeId !== this.activeThemeId) {
@@ -572,7 +581,7 @@ export class BattleScene {
     if (castle) this.prepareCastleEliteFight();
     this.renderEvents(events, visibleState);
     this.castleView?.render(castle?.actors ?? [], this.world.cameraRef, this.fxOpacity, dtSec * 1000);
-    this.updateBossFlights(dtSec * 1000, state);
+    this.updateBossFlights(deltaMs, state);
     this.updateRangedSprites(dtSec * 1000);
     this.mageVisuals.update(skillVisualDt, this.fxOpacity);
 
@@ -815,7 +824,6 @@ export class BattleScene {
     const player = state.player;
     const { body, head, equipment, pet } = appearance;
     const direction = battlePlayerDirection(player, this.cameraYaw);
-    const time = state.wave.elapsedMs;
     const castStarted = player.castAnimMs > this.previousCastMs;
     const attackStarted = player.attackAnimMs > this.previousAttackMs;
     this.previousCastMs = player.castAnimMs;
@@ -823,13 +831,13 @@ export class BattleScene {
     if (castStarted || attackStarted) {
       this.playerPose = {
         action: castStarted ? 'cast' : selectEquipmentAttackAction(equipment),
-        until: time + PAPERDOLL_CAST_CYCLE_MS,
+        until: now + PAPERDOLL_CAST_CYCLE_MS,
       };
     }
-    const activePose = !player.dead && this.playerPose && time < this.playerPose.until ? this.playerPose : undefined;
+    const activePose = !player.dead && this.playerPose && now < this.playerPose.until ? this.playerPose : undefined;
     const action = now < this.storyHurtUntil ? 'hurt' : activePose?.action ?? battlePlayerAction(player, equipment);
     const oneShot = activePose?.action === action;
-    const elapsed = this.playerAnimation.elapsed(action, time, oneShot && (castStarted || attackStarted));
+    const elapsed = this.playerAnimation.elapsed(action, now, oneShot && (castStarted || attackStarted));
     const duration = oneShot ? PAPERDOLL_CAST_CYCLE_MS : action === 'walk' ? PAPERDOLL_WALK_CYCLE_MS : undefined;
     const tick = paperdollAnimationFrame(body.data, action, direction, elapsed, duration, !oneShot && !player.dead);
     const layers = composePaperdollLayers(body, head, equipment, action, direction, tick);
@@ -1575,8 +1583,8 @@ export class BattleScene {
 
   private addEffect(mesh: EffectMesh, lifetimeMs?: number, fixedOpacity = false): void {
     const { opacity, transparent, depthWrite } = mesh.material;
-    const expiry = lifetimeMs === undefined ? undefined : setTimeout(() => this.removeEffect(mesh), lifetimeMs);
-    const style = { opacity, transparent, depthWrite, expiry, fixedOpacity };
+    const expiresAtMs = lifetimeMs === undefined ? undefined : (this.visualTimeMs ?? 0) + lifetimeMs;
+    const style = { opacity, transparent, depthWrite, expiresAtMs, fixedOpacity };
     this.effects.set(mesh, style);
     this.applyEffectOpacity(mesh, style);
     this.fxLayer.add(mesh);
@@ -1597,7 +1605,6 @@ export class BattleScene {
   private removeEffect(mesh: EffectMesh): void {
     const style = this.effects.get(mesh);
     if (!style) return;
-    clearTimeout(style.expiry);
     this.effects.delete(mesh);
     mesh.removeFromParent();
     mesh.geometry.dispose();

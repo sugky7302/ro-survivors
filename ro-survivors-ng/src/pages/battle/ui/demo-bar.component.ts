@@ -255,8 +255,9 @@ export class DemoBarComponent {
   readonly showBuild = signal(false);
   readonly speeds = TOWER_DEMO_SPEEDS;
 
-  readonly currentClock = computed(() => formatReplayClock(this.tick()));
-  readonly totalClock = computed(() => formatReplayClock(this.totalTicks()));
+  private readonly stepSec = computed(() => 1 / (this.replay().tickRate ?? 30));
+  readonly currentClock = computed(() => formatReplayClock(this.tick(), this.stepSec()));
+  readonly totalClock = computed(() => formatReplayClock(this.totalTicks(), this.stepSec()));
   readonly progressPct = computed(() => {
     const total = this.totalTicks();
     if (total <= 0) return 0;

@@ -101,6 +101,8 @@ export interface LocalTowerReplay {
   readonly floorReached: number;
   readonly score: number;
   readonly seed: number;
+  /** 舊紀錄未填欄位，播放時以 30 Hz 推進。 */
+  readonly tickRate?: 30 | 60;
   readonly totalTicks: number;
   readonly runs: readonly TowerReplayInputRun[];
   readonly picks: readonly TowerReplayPick[];

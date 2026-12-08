@@ -50,6 +50,49 @@ describe('GameLoop', () => {
     loop.stop();
   });
 
+  it.each([60, 120, 144])('以 %i Hz 時間戳驅動時每秒固定推進 60 步，alpha 保持在 [0, 1)', (refreshHz) => {
+    const alphas: number[] = [];
+    const { loop, updates } = makeLoop({
+      fixedStepMs: 1000 / 60,
+      onRender: state => alphas.push(state.alpha),
+    });
+    loop.start();
+    for (let index = 0; index <= refreshHz; index++) loop.advance(index * 1000 / refreshHz);
+    expect(updates).toHaveLength(60);
+    expect(alphas.every(alpha => alpha >= 0 && alpha < 1)).toBe(true);
+    if (refreshHz === 120) expect(alphas[3]).toBeCloseTo(0.5);
+    loop.stop();
+  });
+
+  it('暫停保留未滿一步的 alpha。恢復時略過暫停時間，渲染限頻時合計可見時間', () => {
+    const alphas: number[] = [];
+    const deltas: number[] = [];
+    const { loop, updates } = makeLoop({ onRender: state => {
+      alphas.push(state.alpha);
+      deltas.push(state.renderDeltaMs);
+    } });
+    loop.start();
+    loop.advance(0);
+    loop.advance(8);
+    loop.pause();
+    loop.advance(300);
+    expect(alphas).toEqual([0, 0.5]);
+    expect(updates).toHaveLength(0);
+    loop.resume();
+    loop.advance(400);
+    expect(alphas.at(-1)).toBe(0.5);
+    expect(deltas.at(-1)).toBe(0);
+
+    loop.setFpsLimit(30);
+    loop.advance(408);
+    loop.advance(424);
+    loop.advance(440);
+    loop.advance(448);
+    expect(updates).toHaveLength(3);
+    expect(deltas.slice(-2)).toEqual([8, 40]);
+    loop.stop();
+  });
+
   it('stop 後不再接受推進', () => {
     const { loop, updates } = makeLoop();
     loop.start();

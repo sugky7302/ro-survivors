@@ -251,7 +251,7 @@ describe('E17 無盡之塔戰鬥模擬與結算整合', () => {
     expect(achievements.dyes).toContain(32);
   });
 
-  it('本機決定性重播：相同種子與 RLE 輸入重播得到完全一致的座標、血量與分數', () => {
+  it.each([30, 60])('本機決定性重播（%i Hz）：相同種子與 RLE 輸入得到完全一致的座標、血量與分數', (rate) => {
     const knight = createKnight();
     const seed = 987654321;
     const baseCfg: BattleInitConfig = {
@@ -264,25 +264,28 @@ describe('E17 無盡之塔戰鬥模擬與結算整合', () => {
       towerProgress: createTowerProgress(),
     };
 
-    // 1. 錄製 180 ticks
+    const totalTicks = rate * 6;
+    const stepMs = 1000 / rate;
+
+    // 1. 錄製 6 秒
     const live = createBattleSimulator();
     live.init({ ...baseCfg, rng: createSeededRng(seed) });
     const runs: TowerReplayInputRun[] = [];
-    for (let tick = 0; tick < 180; tick++) {
-      const mx = tick < 60 ? 1 : tick < 120 ? 0 : -1;
-      const my = tick < 90 ? 1 : -1;
+    for (let tick = 0; tick < totalTicks; tick++) {
+      const mx = tick < rate * 2 ? 1 : tick < rate * 4 ? 0 : -1;
+      const my = tick < rate * 3 ? 1 : -1;
       appendReplayInput(runs, mx, my);
-      const st = live.step(1000 / 30, { moveX: mx, moveY: my });
+      const st = live.step(stepMs, { moveX: mx, moveY: my });
       if (st.phase === 'picker') live.choosePickerOption(0);
     }
     const liveEnd = live.getState();
 
-    // 2. 重播 180 ticks
+    // 2. 以相同固定步長重播 6 秒
     const replay = createBattleSimulator();
     replay.init({ ...baseCfg, rng: createSeededRng(seed) });
-    for (let tick = 0; tick < 180; tick++) {
+    for (let tick = 0; tick < totalTicks; tick++) {
       const input = sampleReplayInputAtTick(runs, tick);
-      const st = replay.step(1000 / 30, input);
+      const st = replay.step(stepMs, input);
       if (st.phase === 'picker') replay.choosePickerOption(0);
     }
     const replayEnd = replay.getState();

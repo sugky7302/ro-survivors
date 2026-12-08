@@ -114,15 +114,15 @@ describe('BattleScene 畫面設定', () => {
     const cast: BattleEvent = { type: 'fx', x: 120, y: 100, fx: 'test', radius: 16, strKey: 'test' };
     try {
       scene.render(state, [cast]);
-      const fx = scene['fxLayer'];
-      const [projectileMesh, zoneMesh, castMesh] = fx.children as Mesh[];
+      const effects = scene['effects'];
+      const [projectileMesh, zoneMesh, castMesh] = effects.keys();
       const material = projectileMesh.material as MeshBasicMaterial;
       const zone = zoneMesh.material as MeshBasicMaterial;
       const skill = castMesh.material as MeshBasicMaterial;
       const warning = scene['telegraphMeshes'].get(3)!.material as MeshBasicMaterial;
       const loot = scene['pickupBeams'].get(4)!.material as MeshBasicMaterial;
       const warningOpacity = warning.opacity;
-      expect(fx.children).toHaveLength(3);
+      expect(effects.size).toBe(3);
       expect(material.opacity).toBe(1);
       expect(material.depthWrite).toBe(true);
       expect(material.transparent).toBe(false);
@@ -151,7 +151,11 @@ describe('BattleScene 畫面設定', () => {
 
       const dispose = vi.spyOn(skill, 'dispose');
       vi.advanceTimersByTime(400);
-      expect(fx.children).toHaveLength(3);
+      scene.render({ ...state, projectiles: [projectile, { ...projectile, id: 5 }] }, [], undefined, { deltaMs: 0, speed: 1 });
+      expect(effects.has(castMesh)).toBe(true);
+      expect(dispose).not.toHaveBeenCalled();
+      scene.render({ ...state, projectiles: [projectile, { ...projectile, id: 5 }] }, [], undefined, { deltaMs: 200, speed: 2 });
+      expect(effects.size).toBe(3);
       expect(dispose).toHaveBeenCalledOnce();
     } finally {
       scene.dispose();
@@ -190,7 +194,6 @@ describe('BattleScene 畫面設定', () => {
   });
 
   it('環形預警和命中特效都保留內環安全區', async () => {
-    vi.useFakeTimers();
     const scene = await createScene();
     const area = { kind: 'ring', x: 100, y: 100, radius: 320, innerRadius: 160 } as const;
     const boss = {
@@ -212,11 +215,11 @@ describe('BattleScene 畫面設定', () => {
 
       scene.render(emptyState, [{ type: 'boss_area_fx', style: 'wave', area }]);
       expect(scene['telegraphMeshes'].has('boss:1')).toBe(false);
-      const [impact] = scene['fxLayer'].children as Mesh[];
+      const [impact] = scene['effects'].keys();
       expect(projectsOnto(impact!, 180)).toBe(false);
       expect(projectsOnto(impact!, 340)).toBe(true);
-      vi.advanceTimersByTime(800);
-      expect(scene['fxLayer'].children).toHaveLength(0);
+      scene.render(emptyState, [], undefined, { deltaMs: 800, speed: 1 });
+      expect(scene['effects'].size).toBe(0);
     } finally {
       scene.dispose();
     }

@@ -8,6 +8,10 @@ export interface TickState {
   elapsedMs: number;
   /** 本幀執行的固定步數。 */
   fixedSteps: number;
+  /** 固定步進後剩餘的時間比例，供渲染插值。 */
+  alpha: number;
+  /** 距上一次渲染的可見時間，含 FPS 上限略過的幀。 */
+  renderDeltaMs: number;
   /** 迴圈是否仍在執行。 */
   running: boolean;
 }

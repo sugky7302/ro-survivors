@@ -190,6 +190,24 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
     expect(restoredState.loot.zeny).toBe(sim.getState().loot.zeny);
   });
 
+  it('以 60 Hz 續玩 30 Hz 建立的快照，保留經過時間與座標', () => {
+    const oldRun = createBattleSimulator();
+    const config = createTestConfig({ isStory: true });
+    const start = oldRun.init(config);
+    const move = { moveX: 1, moveY: 0 };
+    for (let i = 0; i < 30; i++) oldRun.step(1000 / 30, move);
+    const snapshot = decodeRunSnapshot(encodeRunSnapshot(oldRun.toSnapshot(0)));
+    expect(snapshot?.time).toBeCloseTo(1);
+
+    const continued = createBattleSimulator();
+    const resume = continued.fromSnapshot(snapshot!, config);
+    expect(resume.wave.elapsedMs).toBe(1000);
+    expect(resume.player.x).toBeCloseTo(oldRun.getState().player.x);
+    for (let i = 0; i < 60; i++) continued.step(1000 / 60, move);
+    expect(continued.getState().wave.elapsedMs).toBe(2000);
+    expect(continued.getState().player.x - resume.player.x).toBeCloseTo(resume.player.x - start.player.x);
+  });
+
   it('abort() 立即進入敗北並產出含經驗、擊殺與傷害統計的 BattleSummary', () => {
     const sim = createBattleSimulator();
     sim.init(createTestConfig());
