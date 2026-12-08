@@ -1,0 +1,2873 @@
+{
+  "$schema": "./cards.schema.json",
+  "$source": "soul_linker-JI7_ZzFw.js 的 Zt、bG、x0 與原作卡片素材。",
+  "catalog": {
+    "CARD_ART_ALIASES": {
+      "94147": 4147,
+      "94148": 4147,
+      "95061": 4060,
+      "95062": 4060,
+      "95063": 4060,
+      "95064": 4060,
+      "95065": 4060,
+      "95092": 4091,
+      "95093": 4091
+    },
+    "CARD_FILTER_SLOTS": [
+      {
+        "id": "all",
+        "label": "card.catalogText.tcf018dc8ec83"
+      },
+      {
+        "id": "weapon",
+        "label": "card.filter.weapon"
+      },
+      {
+        "id": "headgear",
+        "label": "card.catalogText.ta7f468919b08"
+      },
+      {
+        "id": "armor",
+        "label": "card.filter.armor"
+      },
+      {
+        "id": "shield",
+        "label": "card.filter.shield"
+      },
+      {
+        "id": "garment",
+        "label": "card.filter.garment"
+      },
+      {
+        "id": "shoes",
+        "label": "card.filter.shoes"
+      },
+      {
+        "id": "accessory",
+        "label": "card.filter.accessory"
+      }
+    ],
+    "CARD_CATALOG": {
+      "4001": {
+        "id": 4001,
+        "name": "card.4001.name",
+        "englishName": "card.4001.name",
+        "monster": "poring",
+        "compound": "armor",
+        "tier": 1,
+        "image": "cards/4001.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4001.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4001.effect.2"
+          }
+        ]
+      },
+      "4002": {
+        "id": 4002,
+        "name": "card.4002.name",
+        "englishName": "card.4002.name",
+        "monster": "fabre",
+        "compound": "armor",
+        "tier": 1,
+        "image": "cards/4002.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 30
+              }
+            ],
+            "text": "card.4002.effect.1"
+          }
+        ]
+      },
+      "4003": {
+        "id": 4003,
+        "name": "card.4003.name",
+        "englishName": "card.4003.name",
+        "monster": "pupa",
+        "compound": "armor",
+        "tier": 1,
+        "image": "cards/4003.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 40
+              }
+            ],
+            "text": "card.4003.effect.1"
+          }
+        ]
+      },
+      "4004": {
+        "id": 4004,
+        "name": "card.4004.name",
+        "englishName": "card.4004.name",
+        "monster": "drops",
+        "compound": "accessory",
+        "tier": 1,
+        "image": "cards/4004.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "projSpeedMult",
+                "value": 0.06
+              }
+            ],
+            "text": "card.4004.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4004.effect.2"
+          }
+        ]
+      },
+      "4006": {
+        "id": 4006,
+        "name": "card.4006.name",
+        "englishName": "card.4006.name",
+        "monster": "lunatic",
+        "compound": "garment",
+        "tier": 1,
+        "image": "cards/4006.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4006.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4006.effect.2"
+          }
+        ]
+      },
+      "4007": {
+        "id": 4007,
+        "name": "card.4007.name",
+        "englishName": "card.4007.name",
+        "monster": "peco_egg",
+        "compound": "armor",
+        "tier": 1,
+        "image": "cards/4007.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4007.effect.1"
+          }
+        ]
+      },
+      "4008": {
+        "id": 4008,
+        "name": "card.4008.name",
+        "englishName": "card.4008.name",
+        "monster": "picky",
+        "compound": "armor",
+        "tier": 1,
+        "image": "cards/4008.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4004.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 10
+              }
+            ],
+            "text": "card.4008.effect.2"
+          }
+        ]
+      },
+      "4009": {
+        "id": 4009,
+        "name": "card.4009.name",
+        "englishName": "card.4009.name",
+        "monster": "chonchon",
+        "compound": "garment",
+        "tier": 1,
+        "image": "cards/4009.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4009.effect.1"
+          }
+        ]
+      },
+      "4010": {
+        "id": 4010,
+        "name": "card.4010.name",
+        "englishName": "card.4010.name",
+        "monster": "willow",
+        "compound": "headgear",
+        "tier": 2,
+        "image": "cards/4010.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "haste",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4010.effect.1"
+          }
+        ]
+      },
+      "4012": {
+        "id": 4012,
+        "name": "card.4012.name",
+        "englishName": "card.4012.name",
+        "monster": "thief_bug_egg",
+        "compound": "armor",
+        "tier": 1,
+        "image": "cards/4012.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 25
+              }
+            ],
+            "text": "card.4012.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 1
+              }
+            ],
+            "text": "card.4012.effect.2"
+          }
+        ]
+      },
+      "4014": {
+        "id": 4014,
+        "name": "card.4014.name",
+        "englishName": "card.4014.name",
+        "monster": "roda_frog",
+        "compound": "armor",
+        "tier": 1,
+        "image": "cards/4014.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 40
+              }
+            ],
+            "text": "card.4003.effect.1"
+          }
+        ]
+      },
+      "4015": {
+        "id": 4015,
+        "name": "card.4015.name",
+        "englishName": "card.4015.name",
+        "monster": "condor",
+        "compound": "accessory",
+        "tier": 1,
+        "image": "cards/4015.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4015.effect.1"
+          }
+        ]
+      },
+      "4016": {
+        "id": 4016,
+        "name": "card.4016.name",
+        "englishName": "card.4016.name",
+        "monster": "thief_bug",
+        "compound": "armor",
+        "tier": 1,
+        "image": "cards/4016.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4001.effect.1"
+          }
+        ]
+      },
+      "4017": {
+        "id": 4017,
+        "name": "card.4017.name",
+        "englishName": "card.4017.name",
+        "monster": "savage_babe",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4017.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "stunChance",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4017.effect.1"
+          }
+        ]
+      },
+      "4019": {
+        "id": 4019,
+        "name": "card.4019.name",
+        "englishName": "card.4019.name",
+        "monster": "hornet",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4019.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4004.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.01
+              }
+            ],
+            "text": "card.4019.effect.2"
+          }
+        ]
+      },
+      "4020": {
+        "id": 4020,
+        "name": "card.4020.name",
+        "englishName": "card.4020.name",
+        "monster": "familiar",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4020.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "stunChance",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4020.effect.1"
+          }
+        ]
+      },
+      "4021": {
+        "id": 4021,
+        "name": "card.4021.name",
+        "englishName": "card.4021.name",
+        "monster": "rocker",
+        "compound": "accessory",
+        "tier": 1,
+        "image": "cards/4021.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4021.effect.1"
+          }
+        ]
+      },
+      "4022": {
+        "id": 4022,
+        "name": "card.4022.name",
+        "englishName": "card.4022.name",
+        "monster": "spore",
+        "compound": "armor",
+        "tier": 2,
+        "image": "cards/4022.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 2
+              }
+            ],
+            "text": "card.4022.effect.1"
+          }
+        ]
+      },
+      "4023": {
+        "id": 4023,
+        "name": "card.4023.name",
+        "englishName": "card.4023.name",
+        "monster": "baby_desert_wolf",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4023.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "haste",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4023.effect.1"
+          }
+        ]
+      },
+      "4024": {
+        "id": 4024,
+        "name": "card.4024.name",
+        "englishName": "card.4024.name",
+        "monster": "plankton",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4024.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "stunChance",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4024.effect.1"
+          }
+        ]
+      },
+      "4025": {
+        "id": 4025,
+        "name": "card.4025.name",
+        "englishName": "card.4025.name",
+        "monster": "skeleton",
+        "compound": "weapon",
+        "tier": 2,
+        "image": "cards/4025.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4021.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "stunChance",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4025.effect.2"
+          }
+        ]
+      },
+      "4026": {
+        "id": 4026,
+        "name": "card.4026.name",
+        "englishName": "card.4026.name",
+        "monster": "thief_bug_female",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4026.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4001.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4026.effect.2"
+          }
+        ]
+      },
+      "4027": {
+        "id": 4027,
+        "name": "card.4027.name",
+        "englishName": "card.4027.name",
+        "monster": "kukre",
+        "compound": "accessory",
+        "tier": 1,
+        "image": "cards/4027.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "agi",
+                "value": 2
+              }
+            ],
+            "text": "card.4027.effect.1"
+          }
+        ]
+      },
+      "4028": {
+        "id": 4028,
+        "name": "card.4028.name",
+        "englishName": "card.4028.name",
+        "monster": "tarou",
+        "compound": "accessory",
+        "tier": 1,
+        "image": "cards/4028.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "str",
+                "value": 2
+              }
+            ],
+            "text": "card.4028.effect.1"
+          }
+        ]
+      },
+      "4029": {
+        "id": 4029,
+        "name": "card.4029.name",
+        "englishName": "card.4029.name",
+        "monster": "wolf",
+        "compound": "weapon",
+        "tier": 2,
+        "image": "cards/4029.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4004.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4001.effect.2"
+          }
+        ]
+      },
+      "4030": {
+        "id": 4030,
+        "name": "card.4030.name",
+        "englishName": "card.4030.name",
+        "monster": "mandragora",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4030.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4030.effect.1"
+          }
+        ]
+      },
+      "4033": {
+        "id": 4033,
+        "name": "card.4033.name",
+        "englishName": "card.4033.name",
+        "monster": "poporing",
+        "compound": "headgear",
+        "tier": 2,
+        "image": "cards/4033.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "regen",
+                "value": 0.5
+              }
+            ],
+            "text": "card.4033.effect.1"
+          }
+        ]
+      },
+      "4034": {
+        "id": 4034,
+        "name": "card.4034.name",
+        "englishName": "card.4034.name",
+        "monster": "worm_tail",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4034.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "dex",
+                "value": 2
+              }
+            ],
+            "text": "card.4034.effect.1"
+          }
+        ]
+      },
+      "4035": {
+        "id": 4035,
+        "name": "card.4035.name",
+        "englishName": "card.4035.name",
+        "monster": "hydra",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4035.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4030.effect.1"
+          }
+        ]
+      },
+      "4037": {
+        "id": 4037,
+        "name": "card.4037.name",
+        "englishName": "card.4037.name",
+        "monster": "snake",
+        "compound": "weapon",
+        "tier": 2,
+        "image": "cards/4037.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4006.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4026.effect.2"
+          }
+        ]
+      },
+      "4038": {
+        "id": 4038,
+        "name": "card.4038.name",
+        "englishName": "card.4038.name",
+        "monster": "zombie",
+        "compound": "armor",
+        "tier": 2,
+        "image": "cards/4038.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "regen",
+                "value": 1
+              }
+            ],
+            "text": "card.4038.effect.1"
+          }
+        ]
+      },
+      "4040": {
+        "id": 4040,
+        "name": "card.4040.name",
+        "englishName": "card.4040.name",
+        "monster": "creamy",
+        "compound": "accessory",
+        "tier": 1,
+        "image": "cards/4040.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4040.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4006.effect.2"
+          }
+        ]
+      },
+      "4041": {
+        "id": 4041,
+        "name": "card.4041.name",
+        "englishName": "card.4041.name",
+        "monster": "coco",
+        "compound": "headgear",
+        "tier": 3,
+        "image": "cards/4041.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 1
+              }
+            ],
+            "text": "card.4012.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 20
+              }
+            ],
+            "text": "card.4041.effect.2"
+          }
+        ]
+      },
+      "4044": {
+        "id": 4044,
+        "name": "card.4044.name",
+        "englishName": "card.4044.name",
+        "monster": "smokie",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4044.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "pickupRadius",
+                "value": 15.6
+              }
+            ],
+            "text": "card.4044.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4044.effect.2"
+          }
+        ]
+      },
+      "4047": {
+        "id": 4047,
+        "name": "card.4047.name",
+        "englishName": "card.4047.name",
+        "monster": "ghostring",
+        "compound": "armor",
+        "tier": 1,
+        "image": "cards/4047.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.12
+              }
+            ],
+            "text": "card.4047.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "regen",
+                "value": -0.5
+              }
+            ],
+            "text": "card.4047.effect.2"
+          }
+        ]
+      },
+      "4048": {
+        "id": 4048,
+        "name": "card.4048.name",
+        "englishName": "card.4048.name",
+        "monster": "poison_spore",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4048.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "str",
+                "value": 2
+              }
+            ],
+            "text": "card.4028.effect.1"
+          }
+        ]
+      },
+      "4049": {
+        "id": 4049,
+        "name": "card.4049.name",
+        "englishName": "card.4049.name",
+        "monster": "vadon",
+        "compound": "weapon",
+        "tier": 2,
+        "image": "cards/4049.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4030.effect.1"
+          }
+        ]
+      },
+      "4052": {
+        "id": 4052,
+        "name": "card.4052.name",
+        "englishName": "card.4052.name",
+        "monster": "elder_willow",
+        "compound": "headgear",
+        "tier": 2,
+        "image": "cards/4052.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "int",
+                "value": 2
+              }
+            ],
+            "text": "card.4052.effect.1"
+          }
+        ]
+      },
+      "4054": {
+        "id": 4054,
+        "name": "card.4054.name",
+        "englishName": "card.4054.name",
+        "monster": "angeling",
+        "compound": "armor",
+        "tier": 2,
+        "image": "cards/4054.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 60
+              }
+            ],
+            "text": "card.4054.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 2
+              }
+            ],
+            "text": "card.4022.effect.1"
+          }
+        ]
+      },
+      "4055": {
+        "id": 4055,
+        "name": "card.4055.name",
+        "englishName": "card.4055.name",
+        "monster": "marina",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4055.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "stunChance",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4017.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4026.effect.2"
+          }
+        ]
+      },
+      "4060": {
+        "id": 4060,
+        "name": "card.4060.name",
+        "englishName": "card.4060.name",
+        "monster": "goblin",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4060.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4060.effect.1"
+          }
+        ]
+      },
+      "4061": {
+        "id": 4061,
+        "name": "card.4061.name",
+        "englishName": "card.4061.name",
+        "monster": "cornutus",
+        "compound": "armor",
+        "tier": 2,
+        "image": "cards/4061.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 1
+              }
+            ],
+            "text": "card.4012.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4007.effect.1"
+          }
+        ]
+      },
+      "4066": {
+        "id": 4066,
+        "name": "card.4066.name",
+        "englishName": "card.4066.name",
+        "monster": "orc_warrior",
+        "compound": "shield",
+        "tier": 2,
+        "image": "cards/4066.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4066.effect.1"
+          }
+        ]
+      },
+      "4069": {
+        "id": 4069,
+        "name": "card.4069.name",
+        "englishName": "card.4069.name",
+        "monster": "drainliar",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4069.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4030.effect.1"
+          }
+        ]
+      },
+      "4073": {
+        "id": 4073,
+        "name": "card.4073.name",
+        "englishName": "card.4073.name",
+        "monster": "pirate_skel",
+        "compound": "accessory",
+        "tier": 1,
+        "image": "cards/4073.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "zenyMult",
+                "value": 0.15
+              }
+            ],
+            "text": "card.4073.effect.1"
+          }
+        ]
+      },
+      "4074": {
+        "id": 4074,
+        "name": "card.4074.name",
+        "englishName": "card.4074.name",
+        "monster": "bigfoot",
+        "compound": "shield",
+        "tier": 2,
+        "image": "cards/4074.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4007.effect.1"
+          }
+        ]
+      },
+      "4075": {
+        "id": 4075,
+        "name": "card.4075.name",
+        "englishName": "card.4075.name",
+        "monster": "argos",
+        "compound": "shield",
+        "tier": 3,
+        "image": "cards/4075.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 1
+              }
+            ],
+            "text": "card.4012.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4075.effect.2"
+          }
+        ]
+      },
+      "4077": {
+        "id": 4077,
+        "name": "card.4077.name",
+        "englishName": "card.4077.name",
+        "monster": "phen",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4077.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "haste",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4077.effect.1"
+          }
+        ]
+      },
+      "4080": {
+        "id": 4080,
+        "name": "card.4080.name",
+        "englishName": "card.4080.name",
+        "monster": "flora",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4080.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4030.effect.1"
+          }
+        ]
+      },
+      "4084": {
+        "id": 4084,
+        "name": "card.4084.name",
+        "englishName": "card.4084.name",
+        "monster": "marine_sphere",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4084.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "areaMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4084.effect.1"
+          }
+        ]
+      },
+      "4085": {
+        "id": 4085,
+        "name": "card.4085.name",
+        "englishName": "card.4085.name",
+        "monster": "orc_skeleton",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4085.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "bossUndeadMult",
+                "value": 0.12
+              }
+            ],
+            "text": "card.4085.effect.1"
+          }
+        ]
+      },
+      "4086": {
+        "id": 4086,
+        "name": "card.4086.name",
+        "englishName": "card.4086.name",
+        "monster": "skel_soldier",
+        "compound": "weapon",
+        "tier": 2,
+        "image": "cards/4086.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4086.effect.1"
+          }
+        ]
+      },
+      "4089": {
+        "id": 4089,
+        "name": "card.4089.name",
+        "englishName": "card.4089.name",
+        "monster": "sword_fish",
+        "compound": "armor",
+        "tier": 1,
+        "image": "cards/4089.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 1
+              }
+            ],
+            "text": "card.4012.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4007.effect.1"
+          }
+        ]
+      },
+      "4090": {
+        "id": 4090,
+        "name": "card.4090.name",
+        "englishName": "card.4090.name",
+        "monster": "munak",
+        "compound": "shield",
+        "tier": 2,
+        "image": "cards/4090.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 2
+              }
+            ],
+            "text": "card.4022.effect.1"
+          }
+        ]
+      },
+      "4091": {
+        "id": 4091,
+        "name": "card.4091.name",
+        "englishName": "card.4091.name",
+        "monster": "kobold",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4091.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4086.effect.1"
+          }
+        ]
+      },
+      "4093": {
+        "id": 4093,
+        "name": "card.4093.name",
+        "englishName": "card.4093.name",
+        "monster": "obeaune",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4093.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 25
+              }
+            ],
+            "text": "card.4012.effect.1"
+          }
+        ]
+      },
+      "4094": {
+        "id": 4094,
+        "name": "card.4094.name",
+        "englishName": "card.4094.name",
+        "monster": "skel_archer",
+        "compound": "weapon",
+        "tier": 2,
+        "image": "cards/4094.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4001.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4094.effect.2"
+          }
+        ]
+      },
+      "4095": {
+        "id": 4095,
+        "name": "card.4095.name",
+        "englishName": "card.4095.name",
+        "monster": "marse",
+        "compound": "garment",
+        "tier": 2,
+        "image": "cards/4095.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4015.effect.1"
+          }
+        ]
+      },
+      "4098": {
+        "id": 4098,
+        "name": "card.4098.name",
+        "englishName": "card.4098.name",
+        "monster": "dokebi",
+        "compound": "armor",
+        "tier": 2,
+        "image": "cards/4098.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4098.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4098.effect.2"
+          }
+        ]
+      },
+      "4100": {
+        "id": 4100,
+        "name": "card.4100.name",
+        "englishName": "card.4100.name",
+        "monster": "sohee",
+        "compound": "shoes",
+        "tier": 2,
+        "image": "cards/4100.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "haste",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4077.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 15
+              }
+            ],
+            "text": "card.4100.effect.2"
+          }
+        ]
+      },
+      "4102": {
+        "id": 4102,
+        "name": "card.4102.name",
+        "englishName": "card.4102.name",
+        "monster": "whisper",
+        "compound": "garment",
+        "tier": 1,
+        "image": "cards/4102.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4102.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": -0.04
+              }
+            ],
+            "text": "card.4102.effect.2"
+          }
+        ]
+      },
+      "4103": {
+        "id": 4103,
+        "name": "card.4103.name",
+        "englishName": "card.4103.name",
+        "monster": "horong",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4103.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "areaMult",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4103.effect.1"
+          }
+        ]
+      },
+      "4111": {
+        "id": 4111,
+        "name": "card.4111.name",
+        "englishName": "card.4111.name",
+        "monster": "strouf",
+        "compound": "weapon",
+        "tier": 2,
+        "image": "cards/4111.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "bossEliteMult",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4111.effect.1"
+          }
+        ]
+      },
+      "4114": {
+        "id": 4114,
+        "name": "card.4114.name",
+        "englishName": "card.4114.name",
+        "monster": "argiope",
+        "compound": "armor",
+        "tier": 3,
+        "image": "cards/4114.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 1
+              }
+            ],
+            "text": "card.4012.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 25
+              }
+            ],
+            "text": "card.4012.effect.1"
+          }
+        ]
+      },
+      "4118": {
+        "id": 4118,
+        "name": "card.4118.name",
+        "englishName": "card.4118.name",
+        "monster": "petite",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4118.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4030.effect.1"
+          }
+        ]
+      },
+      "4120": {
+        "id": 4120,
+        "name": "card.4120.name",
+        "englishName": "card.4120.name",
+        "monster": "petite_sky",
+        "compound": "shield",
+        "tier": 3,
+        "image": "cards/4120.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4120.effect.1"
+          }
+        ]
+      },
+      "4123": {
+        "id": 4123,
+        "name": "card.4123.name",
+        "englishName": "card.4123.name",
+        "monster": "eddga",
+        "compound": "shoes",
+        "tier": 2,
+        "image": "cards/4123.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.12
+              }
+            ],
+            "text": "card.4123.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 2
+              }
+            ],
+            "text": "card.4022.effect.1"
+          }
+        ]
+      },
+      "4125": {
+        "id": 4125,
+        "name": "card.4125.name",
+        "englishName": "card.4125.name",
+        "monster": "deviace",
+        "compound": "weapon",
+        "tier": 2,
+        "image": "cards/4125.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.06
+              }
+            ],
+            "text": "card.4125.effect.1"
+          }
+        ]
+      },
+      "4128": {
+        "id": 4128,
+        "name": "card.4128.name",
+        "englishName": "card.4128.name",
+        "monster": "golden_thief_bug",
+        "compound": "shield",
+        "tier": 1,
+        "image": "cards/4128.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.15
+              }
+            ],
+            "text": "card.4128.effect.1"
+          }
+        ]
+      },
+      "4131": {
+        "id": 4131,
+        "name": "card.4131.name",
+        "englishName": "card.4131.name",
+        "monster": "moonlight",
+        "compound": "shoes",
+        "tier": 2,
+        "image": "cards/4131.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4131.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "regenMoving",
+                "value": 0.6
+              }
+            ],
+            "text": "card.4131.effect.2"
+          }
+        ]
+      },
+      "4137": {
+        "id": 4137,
+        "name": "card.4137.name",
+        "englishName": "card.4137.name",
+        "monster": "drake",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4137.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "bossEliteMult",
+                "value": 0.15
+              }
+            ],
+            "text": "card.4137.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4030.effect.1"
+          }
+        ]
+      },
+      "4143": {
+        "id": 4143,
+        "name": "card.4143.name",
+        "englishName": "card.4143.name",
+        "monster": "orc_hero",
+        "compound": "headgear",
+        "tier": 3,
+        "image": "cards/4143.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 3
+              }
+            ],
+            "text": "card.4143.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 40
+              }
+            ],
+            "text": "card.4003.effect.1"
+          }
+        ]
+      },
+      "4144": {
+        "id": 4144,
+        "name": "card.4144.name",
+        "englishName": "card.4144.name",
+        "monster": "osiris",
+        "compound": "accessory",
+        "tier": 3,
+        "image": "cards/4144.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "revives",
+                "value": 1
+              }
+            ],
+            "text": "card.4144.effect.1"
+          }
+        ]
+      },
+      "4147": {
+        "id": 4147,
+        "name": "card.4147.name",
+        "englishName": "card.4147.name",
+        "monster": "baphomet",
+        "compound": "weapon",
+        "tier": 1,
+        "image": "cards/4147.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "areaMult",
+                "value": 0.2
+              }
+            ],
+            "text": "card.4147.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.1
+              }
+            ],
+            "text": "card.300297.effect.1"
+          }
+        ]
+      },
+      "4155": {
+        "id": 4155,
+        "name": "card.4155.name",
+        "englishName": "card.4155.name",
+        "monster": "goblin_leader",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4155.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4060.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4006.effect.1"
+          }
+        ]
+      },
+      "4156": {
+        "id": 4156,
+        "name": "card.4156.name",
+        "englishName": "card.4156.name",
+        "monster": "goblin_steam",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4156.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4001.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critMult",
+                "value": 0.1
+              }
+            ],
+            "text": "card.4156.effect.2"
+          }
+        ]
+      },
+      "4157": {
+        "id": 4157,
+        "name": "card.4157.name",
+        "englishName": "card.4157.name",
+        "monster": "goblin_archer",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4157.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4001.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critMult",
+                "value": 0.1
+              }
+            ],
+            "text": "card.4156.effect.2"
+          }
+        ]
+      },
+      "4159": {
+        "id": 4159,
+        "name": "card.4159.name",
+        "englishName": "card.4159.name",
+        "monster": "nine_tail",
+        "compound": "garment",
+        "tier": 2,
+        "image": "cards/4159.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "agi",
+                "value": 2
+              }
+            ],
+            "text": "card.4027.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.025
+              }
+            ],
+            "text": "card.4159.effect.2"
+          }
+        ]
+      },
+      "4172": {
+        "id": 4172,
+        "name": "card.4172.name",
+        "englishName": "card.4172.name",
+        "monster": "the_paper",
+        "compound": "weapon",
+        "tier": 2,
+        "image": "cards/4172.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critMult",
+                "value": 0.2
+              }
+            ],
+            "text": "card.4172.effect.1"
+          }
+        ]
+      },
+      "4174": {
+        "id": 4174,
+        "name": "card.4174.name",
+        "englishName": "card.4174.name",
+        "monster": "deviling",
+        "compound": "garment",
+        "tier": 2,
+        "image": "cards/4174.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.12
+              }
+            ],
+            "text": "card.4174.effect.1"
+          }
+        ]
+      },
+      "4178": {
+        "id": 4178,
+        "name": "card.4178.name",
+        "englishName": "card.4178.name",
+        "monster": "dragon_tail",
+        "compound": "garment",
+        "tier": 2,
+        "image": "cards/4178.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4040.effect.1"
+          }
+        ]
+      },
+      "4179": {
+        "id": 4179,
+        "name": "card.4179.name",
+        "englishName": "card.4179.name",
+        "monster": "dragon_fly",
+        "compound": "garment",
+        "tier": 1,
+        "image": "cards/4179.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "agi",
+                "value": 1
+              }
+            ],
+            "text": "card.4179.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4006.effect.2"
+          }
+        ]
+      },
+      "4183": {
+        "id": 4183,
+        "name": "card.4183.name",
+        "englishName": "card.4183.name",
+        "monster": "vagabond_wolf",
+        "compound": "garment",
+        "tier": 2,
+        "image": "cards/4183.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "str",
+                "value": 1
+              }
+            ],
+            "text": "card.4183.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4021.effect.1"
+          }
+        ]
+      },
+      "4195": {
+        "id": 4195,
+        "name": "card.4195.name",
+        "englishName": "card.4195.name",
+        "monster": "leaf_cat",
+        "compound": "armor",
+        "tier": 2,
+        "image": "cards/4195.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4195.effect.1"
+          }
+        ]
+      },
+      "4197": {
+        "id": 4197,
+        "name": "card.4197.name",
+        "englishName": "card.4197.name",
+        "monster": "mastering",
+        "compound": "accessory",
+        "tier": 1,
+        "image": "cards/4197.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.06
+              }
+            ],
+            "text": "card.4197.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4006.effect.1"
+          }
+        ]
+      },
+      "4199": {
+        "id": 4199,
+        "name": "card.4199.name",
+        "englishName": "card.4199.name",
+        "monster": "merman",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4199.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "regen",
+                "value": 0.6
+              }
+            ],
+            "text": "card.4199.effect.1"
+          }
+        ]
+      },
+      "4210": {
+        "id": 4210,
+        "name": "card.4210.name",
+        "englishName": "card.4210.name",
+        "monster": "wanderer",
+        "compound": "shoes",
+        "tier": 2,
+        "image": "cards/4210.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.06
+              }
+            ],
+            "text": "card.4197.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4040.effect.1"
+          }
+        ]
+      },
+      "4211": {
+        "id": 4211,
+        "name": "card.4211.name",
+        "englishName": "card.4211.name",
+        "monster": "vocal",
+        "compound": "headgear",
+        "tier": 1,
+        "image": "cards/4211.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.06
+              }
+            ],
+            "text": "card.4211.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4001.effect.1"
+          }
+        ]
+      },
+      "4212": {
+        "id": 4212,
+        "name": "card.4212.name",
+        "englishName": "card.4212.name",
+        "monster": "bon_gun",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4212.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "vit",
+                "value": 2
+              }
+            ],
+            "text": "card.4212.effect.1"
+          }
+        ]
+      },
+      "4217": {
+        "id": 4217,
+        "name": "card.4217.name",
+        "englishName": "card.4217.name",
+        "monster": "live_peach_tree",
+        "compound": "headgear",
+        "tier": 2,
+        "image": "cards/4217.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "regen",
+                "value": 1.2
+              }
+            ],
+            "text": "card.4217.effect.1"
+          }
+        ]
+      },
+      "4221": {
+        "id": 4221,
+        "name": "card.4221.name",
+        "englishName": "card.4221.name",
+        "monster": "skeleton_general",
+        "compound": "shoes",
+        "tier": 2,
+        "image": "cards/4221.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.06
+              }
+            ],
+            "text": "card.4211.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "bossUndeadMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4221.effect.2"
+          }
+        ]
+      },
+      "4225": {
+        "id": 4225,
+        "name": "card.4225.name",
+        "englishName": "card.4225.name",
+        "monster": "stone_shooter",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4225.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4030.effect.1"
+          }
+        ]
+      },
+      "4227": {
+        "id": 4227,
+        "name": "card.4227.name",
+        "englishName": "card.4227.name",
+        "monster": "spring_rabbit",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4227.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "potionMult",
+                "value": 0.5
+              }
+            ],
+            "text": "card.4227.effect.1"
+          }
+        ]
+      },
+      "4239": {
+        "id": 4239,
+        "name": "card.4239.name",
+        "englishName": "card.4239.name",
+        "monster": "iron_fist",
+        "compound": "weapon",
+        "tier": 2,
+        "image": "cards/4239.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "expMult",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4239.effect.1"
+          }
+        ]
+      },
+      "4259": {
+        "id": 4259,
+        "name": "card.4259.name",
+        "englishName": "card.4259.name",
+        "monster": "wooden_golem",
+        "compound": "armor",
+        "tier": 2,
+        "image": "cards/4259.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 2
+              }
+            ],
+            "text": "card.4022.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "regen",
+                "value": 1
+              }
+            ],
+            "text": "card.4038.effect.1"
+          }
+        ]
+      },
+      "4266": {
+        "id": 4266,
+        "name": "card.4266.name",
+        "englishName": "card.4266.name",
+        "monster": "eclipse",
+        "compound": "garment",
+        "tier": 1,
+        "image": "cards/4266.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 50
+              }
+            ],
+            "text": "card.4266.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 1
+              }
+            ],
+            "text": "card.4012.effect.2"
+          }
+        ]
+      },
+      "4283": {
+        "id": 4283,
+        "name": "card.4283.name",
+        "englishName": "card.4283.name",
+        "monster": "greatest_general",
+        "compound": "accessory",
+        "tier": 2,
+        "image": "cards/4283.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 30
+              }
+            ],
+            "text": "card.4002.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 1
+              }
+            ],
+            "text": "card.4012.effect.2"
+          }
+        ]
+      },
+      "4287": {
+        "id": 4287,
+        "name": "card.4287.name",
+        "englishName": "card.4287.name",
+        "monster": "kapha",
+        "compound": "garment",
+        "tier": 2,
+        "image": "cards/4287.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.04
+              }
+            ],
+            "text": "card.4120.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 30
+              }
+            ],
+            "text": "card.4002.effect.1"
+          }
+        ]
+      },
+      "4290": {
+        "id": 4290,
+        "name": "card.4290.name",
+        "englishName": "card.4290.name",
+        "monster": "cat_o_nine_tail",
+        "compound": "shoes",
+        "tier": 2,
+        "image": "cards/4290.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 50
+              }
+            ],
+            "text": "card.4266.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "regen",
+                "value": 0.5
+              }
+            ],
+            "text": "card.4033.effect.1"
+          }
+        ]
+      },
+      "4291": {
+        "id": 4291,
+        "name": "card.4291.name",
+        "englishName": "card.4291.name",
+        "monster": "kobold_leader",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4291.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4060.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4006.effect.1"
+          }
+        ]
+      },
+      "4292": {
+        "id": 4292,
+        "name": "card.4292.name",
+        "englishName": "card.4292.name",
+        "monster": "kobold_archer",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4292.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4001.effect.2"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critMult",
+                "value": 0.1
+              }
+            ],
+            "text": "card.4156.effect.2"
+          }
+        ]
+      },
+      "4296": {
+        "id": 4296,
+        "name": "card.4296.name",
+        "englishName": "card.4296.name",
+        "monster": "cramp",
+        "compound": "headgear",
+        "tier": 1,
+        "image": "cards/4296.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "zenyMult",
+                "value": 0.12
+              }
+            ],
+            "text": "card.4296.effect.1"
+          }
+        ]
+      },
+      "4306": {
+        "id": 4306,
+        "name": "card.4306.name",
+        "englishName": "card.4306.name",
+        "monster": "toad",
+        "compound": "garment",
+        "tier": 1,
+        "image": "cards/4306.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4015.effect.1"
+          }
+        ]
+      },
+      "4314": {
+        "id": 4314,
+        "name": "card.4314.name",
+        "englishName": "card.4314.name",
+        "monster": "penomena",
+        "compound": "shield",
+        "tier": 1,
+        "image": "cards/4314.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.06
+              }
+            ],
+            "text": "card.4314.effect.1"
+          }
+        ]
+      },
+      "4328": {
+        "id": 4328,
+        "name": "card.4328.name",
+        "englishName": "card.4328.name",
+        "monster": "hyegun",
+        "compound": "garment",
+        "tier": 2,
+        "image": "cards/4328.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.06
+              }
+            ],
+            "text": "card.4314.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4001.effect.1"
+          }
+        ]
+      },
+      "4330": {
+        "id": 4330,
+        "name": "card.4330.name",
+        "englishName": "card.4330.name",
+        "monster": "dark_snake_lord",
+        "compound": "headgear",
+        "tier": 1,
+        "image": "cards/4330.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "int",
+                "value": 3
+              }
+            ],
+            "text": "card.4330.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "haste",
+                "value": 0.06
+              }
+            ],
+            "text": "card.4330.effect.2"
+          }
+        ]
+      },
+      "4372": {
+        "id": 4372,
+        "name": "card.4372.name",
+        "englishName": "card.4372.name",
+        "monster": "bacsojin",
+        "compound": "headgear",
+        "tier": 2,
+        "image": "cards/4372.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHpPct",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4372.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "regen",
+                "value": 1
+              }
+            ],
+            "text": "card.4038.effect.1"
+          }
+        ]
+      },
+      "4524": {
+        "id": 4524,
+        "name": "card.4524.name",
+        "englishName": "card.4524.name",
+        "monster": "king_dramoh",
+        "compound": "headgear",
+        "tier": 2,
+        "image": "cards/4524.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "str",
+                "value": 2
+              }
+            ],
+            "text": "card.4028.effect.1"
+          }
+        ]
+      },
+      "4525": {
+        "id": 4525,
+        "name": "card.4525.name",
+        "englishName": "card.4525.name",
+        "monster": "kraken",
+        "compound": "garment",
+        "tier": 2,
+        "image": "cards/4525.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4102.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4006.effect.1"
+          }
+        ]
+      },
+      "94147": {
+        "id": 94147,
+        "name": "card.94147.name",
+        "monster": "baphomet",
+        "compound": "weapon",
+        "tier": 1,
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "areaMult",
+                "value": 0.2
+              }
+            ],
+            "text": "card.4147.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.1
+              }
+            ],
+            "text": "card.300297.effect.1"
+          }
+        ]
+      },
+      "94148": {
+        "id": 94148,
+        "name": "card.94148.name",
+        "monster": "baphomet",
+        "compound": "weapon",
+        "tier": 1,
+        "bonuses": []
+      },
+      "95061": {
+        "id": 95061,
+        "name": "card.95061.name",
+        "monster": "goblin_1",
+        "compound": "weapon",
+        "tier": 3,
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.04
+              }
+            ],
+            "text": "card.95061.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critMult",
+                "value": 0.08
+              }
+            ],
+            "text": "card.95061.effect.2"
+          }
+        ]
+      },
+      "95062": {
+        "id": 95062,
+        "name": "card.95062.name",
+        "monster": "goblin_2",
+        "compound": "armor",
+        "tier": 3,
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHp",
+                "value": 30
+              }
+            ],
+            "text": "card.4002.effect.1"
+          }
+        ]
+      },
+      "95063": {
+        "id": 95063,
+        "name": "card.95063.name",
+        "monster": "goblin_3",
+        "compound": "shoes",
+        "tier": 3,
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4009.effect.1"
+          }
+        ]
+      },
+      "95064": {
+        "id": 95064,
+        "name": "card.95064.name",
+        "monster": "goblin_4",
+        "compound": "shield",
+        "tier": 3,
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4007.effect.1"
+          }
+        ]
+      },
+      "95065": {
+        "id": 95065,
+        "name": "card.95065.name",
+        "monster": "goblin_5",
+        "compound": "garment",
+        "tier": 3,
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4001.effect.1"
+          }
+        ]
+      },
+      "95092": {
+        "id": 95092,
+        "name": "card.95092.name",
+        "monster": "kobold_2",
+        "compound": "headgear",
+        "tier": 3,
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "haste",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4010.effect.1"
+          }
+        ]
+      },
+      "95093": {
+        "id": 95093,
+        "name": "card.95093.name",
+        "monster": "kobold_3",
+        "compound": "accessory",
+        "tier": 3,
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4030.effect.1"
+          }
+        ]
+      },
+      "300297": {
+        "id": 300297,
+        "name": "card.300297.name",
+        "englishName": "card.300297.name",
+        "monster": "goblin_king",
+        "compound": "shoes",
+        "tier": 3,
+        "image": "cards/300297.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.1
+              }
+            ],
+            "text": "card.300297.effect.1"
+          }
+        ]
+      }
+    }
+  }
+}

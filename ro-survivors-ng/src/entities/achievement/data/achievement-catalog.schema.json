@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./achievement-catalog.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "ACHIEVEMENT_CATEGORIES": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "stages",
+                  "jobs",
+                  "bosses",
+                  "hunt",
+                  "pets",
+                  "feats"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ACHIEVEMENT_DEFINITIONS": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "stages",
+                  "jobs",
+                  "bosses",
+                  "hunt",
+                  "pets",
+                  "feats"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "description": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "goal": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "measure": {
+                "readOnly": true,
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "field"
+                      },
+                      "field": {
+                        "type": "string",
+                        "enum": [
+                          "maxLevel",
+                          "maxJobLevel",
+                          "totalKills",
+                          "runs",
+                          "wins"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "field"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "count"
+                      },
+                      "field": {
+                        "type": "string",
+                        "enum": [
+                          "stages",
+                          "promotions",
+                          "jobs",
+                          "pets",
+                          "loyalPets"
+                        ]
+                      },
+                      "ids": {
+                        "readOnly": true,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "field"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "kills",
+                          "distinct-kills"
+                        ]
+                      },
+                      "ids": {
+                        "readOnly": true,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "ids"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "vars": {
+                "readOnly": true,
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "readOnly": true,
+                      "type": "object",
+                      "properties": {
+                        "monsterId": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "monsterId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "readOnly": true,
+                      "type": "object",
+                      "properties": {
+                        "monsterIds": {
+                          "readOnly": true,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "monsterIds"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "reward": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "category",
+              "id",
+              "name",
+              "description",
+              "points",
+              "goal",
+              "measure",
+              "vars"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ACHIEVEMENT_PERKS": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "reroll",
+                  "reroll_card",
+                  "banish",
+                  "banish_up",
+                  "focus"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "desc": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "cost": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "icon",
+              "desc",
+              "cost"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "ACHIEVEMENT_CATEGORIES",
+        "ACHIEVEMENT_DEFINITIONS",
+        "ACHIEVEMENT_PERKS"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

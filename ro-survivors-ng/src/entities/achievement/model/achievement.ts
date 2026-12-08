@@ -1,10 +1,10 @@
 import type { JobId } from '@entities/job/@x/achievement';
-import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_DEFINITIONS, ACHIEVEMENT_PERKS } from './data/achievement-catalog.data';
+import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_DEFINITIONS, ACHIEVEMENT_PERKS } from './achievement-data';
+import type { AchievementDefinition, PerkId } from './achievement-catalog.schema';
 
 export const ACHIEVEMENT_STORAGE_KEY = 'ro-survivors.achievements.v1';
 export const FOCUS_WEIGHT_MULTIPLIER = 3;
-export type AchievementCategory = (typeof ACHIEVEMENT_CATEGORIES)[number]['id'];
-export type PerkId = (typeof ACHIEVEMENT_PERKS)[number]['id'];
+export type { AchievementCategory, AchievementDefinition, AchievementVariable, PerkId } from './achievement-catalog.schema';
 
 /** 帳號成就與獎勵。染色接受舊版編號及原作名稱。 */
 export interface AchievementProgress {
@@ -41,28 +41,6 @@ export interface AchievementInputs {
   // 呼叫端僅提供成就可計入的非隱藏寵物 ID。
   readonly pets: readonly string[];
   readonly loyalPets: readonly string[];
-}
-
-type Counter = 'maxLevel' | 'maxJobLevel' | 'totalKills' | 'runs' | 'wins';
-type List = 'stages' | 'promotions' | 'jobs' | 'pets' | 'loyalPets';
-type Measure =
-  | { readonly kind: 'field'; readonly field: Counter }
-  | { readonly kind: 'count'; readonly field: List; readonly ids?: readonly string[] }
-  | { readonly kind: 'kills' | 'distinct-kills'; readonly ids: readonly string[] };
-
-export type AchievementVariable = string | number |
-  { readonly monsterId: string } | { readonly monsterIds: readonly string[] };
-
-export interface AchievementDefinition {
-  readonly category: AchievementCategory;
-  readonly id: string;
-  readonly name: string;
-  readonly description: string;
-  readonly points: number;
-  readonly goal: number;
-  readonly measure: Measure;
-  readonly vars: Readonly<Partial<Record<string, AchievementVariable>>>;
-  readonly reward?: number;
 }
 
 export const ACHIEVEMENT_CATALOG: readonly AchievementDefinition[] = ACHIEVEMENT_DEFINITIONS;

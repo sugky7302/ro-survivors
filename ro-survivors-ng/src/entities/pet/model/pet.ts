@@ -1,5 +1,6 @@
 import type { PetTraining } from './pet-training-config';
-import { PET_DEFINITIONS, type PetId } from './data/pet-catalog.data';
+import { PET_DEFINITIONS } from './pet-catalog';
+import type { PetBonus, PetDefinition, PetId } from './pet-catalog.schema';
 
 export const PET_STORAGE_KEY = 'ro-survivors.pets.v1';
 // 來源：build/main-B5fPZH1M.js 的 fb、D5、O_、tl、gn、Wn 與 Si。
@@ -17,21 +18,8 @@ export const PET_INTIMACY_TIERS = [
   { name: 'Leal', quality: 2, min: 910, multiplier: 1 },
 ] as const;
 
-export type { PetId } from './data/pet-catalog.data';
-type PetStat = (typeof PET_DEFINITIONS)[number]['bonuses'][number]['stat'];
-
-export interface PetBonus { readonly stat: PetStat; readonly value: number }
-
-export interface PetDefinition {
-  readonly id: PetId;
-  readonly egg: number;
-  readonly acc?: number;
-  readonly from?: PetId;
-  readonly bonuses: readonly PetBonus[];
-  readonly secret?: boolean;
-  readonly scale?: number;
-  readonly accessorySprite?: boolean;
-}
+export type { PetBonus, PetDefinition, PetId } from './pet-catalog.schema';
+type PetStat = PetBonus['stat'];
 
 export interface PetEntry { readonly intimacy: number; readonly at?: number; readonly acc?: boolean }
 /** 帳號共用的寵物收藏與訓練紀錄。 */

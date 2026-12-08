@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./run-items.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "RUN_ITEMS": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "slot": {
+                "type": "string",
+                "enum": [
+                  "potion",
+                  "elixir",
+                  "blessing"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "icon": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "curve": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "slot",
+              "name",
+              "icon"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "RUN_ITEMS"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

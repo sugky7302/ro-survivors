@@ -1,0 +1,465 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./rarity.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "EQUIPMENT_SLOTS": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "head_top",
+                  "head_mid",
+                  "head_low",
+                  "armor",
+                  "weapon",
+                  "shield",
+                  "garment",
+                  "shoes",
+                  "acc1",
+                  "acc2"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "gear": {
+                "type": "string",
+                "enum": [
+                  "head_top",
+                  "head_mid",
+                  "head_low",
+                  "armor",
+                  "weapon",
+                  "shield",
+                  "garment",
+                  "shoes",
+                  "acc"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "gear"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "TWO_HANDED_WEAPON_TYPES": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "PIERCE_ELIGIBLE_WEAPON_TYPES": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "RARITIES": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "number",
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "nameF": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "cls": {
+                "type": "string",
+                "enum": [
+                  "r0",
+                  "r1",
+                  "r2",
+                  "r3",
+                  "r4",
+                  "r5"
+                ]
+              },
+              "mult": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "baseMult": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "index",
+              "name",
+              "nameF",
+              "cls",
+              "mult",
+              "baseMult",
+              "weight"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "WEAPON_CARD_SLOTS_BY_RARITY": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "ARMOR_CARD_SLOTS_BY_RARITY": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "ITEM_TIERS": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "tier": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 1
+                  },
+                  {
+                    "type": "number",
+                    "const": 2
+                  },
+                  {
+                    "type": "number",
+                    "const": 3
+                  }
+                ]
+              },
+              "mult": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "weaponMult": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "tier",
+              "mult",
+              "weaponMult"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "WEAPON_BASE_DAMAGE_RANGE": {
+          "readOnly": true,
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "RELIC_ITEM_IDS": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "PRIMARY_AFFIXES": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "str",
+              "agi",
+              "vit",
+              "int",
+              "dex",
+              "luk"
+            ]
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "stat": {
+                "type": "string",
+                "minLength": 1
+              },
+              "suffix": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "label": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              }
+            },
+            "required": [
+              "stat",
+              "suffix",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "required": [
+            "str",
+            "agi",
+            "vit",
+            "int",
+            "dex",
+            "luk"
+          ]
+        },
+        "PRIMARY_AFFIX_BASE_VALUE": {
+          "type": "number"
+        },
+        "SECONDARY_AFFIXES": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "crit",
+              "pierce",
+              "cd",
+              "area",
+              "hp",
+              "armor",
+              "spd",
+              "flee",
+              "discovery"
+            ]
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "stat": {
+                "type": "string",
+                "minLength": 1
+              },
+              "base": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              }
+            },
+            "required": [
+              "stat",
+              "base",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "required": [
+            "crit",
+            "pierce",
+            "cd",
+            "area",
+            "hp",
+            "armor",
+            "spd",
+            "flee",
+            "discovery"
+          ]
+        },
+        "LEGACY_AFFIX_STAT_MAP": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "dmg",
+              "cast",
+              "regen",
+              "pickup",
+              "exp",
+              "zeny",
+              "dodge"
+            ]
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "stat": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scale": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "stat",
+              "scale"
+            ],
+            "additionalProperties": false
+          },
+          "required": [
+            "dmg",
+            "cast",
+            "regen",
+            "pickup",
+            "exp",
+            "zeny",
+            "dodge"
+          ]
+        },
+        "OFFENSIVE_AFFIX_POOL": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "crit",
+              "pierce",
+              "cd",
+              "area",
+              "hp",
+              "armor",
+              "spd",
+              "flee",
+              "discovery"
+            ]
+          }
+        },
+        "DEFENSIVE_AFFIX_POOL": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "crit",
+              "pierce",
+              "cd",
+              "area",
+              "hp",
+              "armor",
+              "spd",
+              "flee",
+              "discovery"
+            ]
+          }
+        },
+        "AFFIX_SLOTS_BY_RARITY": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "SKILL_AFFIX_DAMAGE_RANGE": {
+          "readOnly": true,
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "BASIC_AFFIX_BASE_VALUE": {
+          "type": "number"
+        },
+        "BASIC_ATTACK_SKILL_ID": {
+          "type": "string",
+          "const": "basic"
+        }
+      },
+      "required": [
+        "EQUIPMENT_SLOTS",
+        "TWO_HANDED_WEAPON_TYPES",
+        "PIERCE_ELIGIBLE_WEAPON_TYPES",
+        "RARITIES",
+        "WEAPON_CARD_SLOTS_BY_RARITY",
+        "ARMOR_CARD_SLOTS_BY_RARITY",
+        "ITEM_TIERS",
+        "WEAPON_BASE_DAMAGE_RANGE",
+        "RELIC_ITEM_IDS",
+        "PRIMARY_AFFIXES",
+        "PRIMARY_AFFIX_BASE_VALUE",
+        "SECONDARY_AFFIXES",
+        "LEGACY_AFFIX_STAT_MAP",
+        "OFFENSIVE_AFFIX_POOL",
+        "DEFENSIVE_AFFIX_POOL",
+        "AFFIX_SLOTS_BY_RARITY",
+        "SKILL_AFFIX_DAMAGE_RANGE",
+        "BASIC_AFFIX_BASE_VALUE",
+        "BASIC_ATTACK_SKILL_ID"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

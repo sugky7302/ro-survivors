@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./cards.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "CARD_CATALOG": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "englishName": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "monster": {
+                "type": "string",
+                "minLength": 1
+              },
+              "compound": {
+                "type": "string",
+                "enum": [
+                  "weapon",
+                  "headgear",
+                  "armor",
+                  "shield",
+                  "garment",
+                  "shoes",
+                  "accessory"
+                ]
+              },
+              "tier": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "image": {
+                "type": "string"
+              },
+              "bonuses": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "readOnly": true,
+                  "type": "object",
+                  "properties": {
+                    "effects": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "readOnly": true,
+                        "type": "object",
+                        "properties": {
+                          "stat": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "stat",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "text": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                    }
+                  },
+                  "required": [
+                    "effects",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "monster",
+              "compound",
+              "tier",
+              "bonuses"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "CARD_ART_ALIASES": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "CARD_FILTER_SLOTS": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "all"
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "weapon",
+                      "headgear",
+                      "armor",
+                      "shield",
+                      "garment",
+                      "shoes",
+                      "accessory"
+                    ]
+                  }
+                ]
+              },
+              "label": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "CARD_CATALOG",
+        "CARD_ART_ALIASES",
+        "CARD_FILTER_SLOTS"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

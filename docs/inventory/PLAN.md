@@ -119,3 +119,9 @@ export interface InventoryFilterState {
 
 - 初始裝備（`starter`）與受保護裝備（`_w(account, uid)`）的完整判斷條件（是否涵蓋其他角色穿戴中裝備），須再核對 `main-B5fPZH1M.js` 中 `_w` 的實作細節。
 - `account.v1.unlocks` 陣列中全部合法解鎖鍵名須與 `jobs`、`cosmetics`、`achievements` 盤點結果統一核對。
+
+## 使用者決定與偏離原作
+
+| 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | 背包分類、排序及共用物品清單改用 JSON。 | 新版保留分類及排序的排列和語系顯示。 | 待提交 | 已交件（D6、第 256 批） |

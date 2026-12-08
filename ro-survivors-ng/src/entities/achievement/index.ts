@@ -7,4 +7,4 @@ export type {
   AchievementCategory, AchievementCharacter, AchievementDefinition, AchievementInputs, AchievementProgress,
   AchievementRun, AchievementVariable, PerkId,
 } from './model/achievement';
-export { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_PERKS } from './model/data/achievement-catalog.data';
+export { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_PERKS } from './model/achievement-data';

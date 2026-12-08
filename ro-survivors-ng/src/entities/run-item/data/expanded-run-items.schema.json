@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./expanded-run-items.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "EXPANDED_RUN_ITEM_LIST": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "slot": {
+                "type": "string",
+                "enum": [
+                  "potion",
+                  "elixir",
+                  "blessing",
+                  "dish"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "icon": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "range": {
+                "readOnly": true,
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "unit": {
+                "type": "boolean"
+              },
+              "expanded": {
+                "type": "boolean",
+                "const": true
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "displayEffects": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "readOnly": true,
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "regen",
+                            "haste",
+                            "maxHp",
+                            "armor",
+                            "area",
+                            "pickup",
+                            "zeny",
+                            "discovery",
+                            "moveSpeed",
+                            "castSpeed",
+                            "meleeReach",
+                            "damage",
+                            "crit",
+                            "critDamage",
+                            "dotDamage",
+                            "flee",
+                            "damageTaken",
+                            "regenRatio",
+                            "lifesteal",
+                            "doubleCast",
+                            "exp",
+                            "str",
+                            "agi",
+                            "vit",
+                            "int",
+                            "dex",
+                            "luk",
+                            "pierce",
+                            "pierceDamage",
+                            "fleeDamage",
+                            "statusResist",
+                            "statusDamageTaken",
+                            "elementDamageTaken",
+                            "lowHpHeal"
+                          ]
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "max": {
+                          "type": "number"
+                        },
+                        "scale": {
+                          "type": "number"
+                        },
+                        "unit": {
+                          "type": "string",
+                          "enum": [
+                            "percent",
+                            "meter"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "min",
+                        "max",
+                        "scale"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "readOnly": true,
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "halfSlowAndCurse"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "effects": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "readOnly": true,
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "ratio": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "ratio"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "slot",
+              "name",
+              "icon",
+              "range",
+              "unit",
+              "expanded",
+              "source",
+              "displayEffects",
+              "effects"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "EXPANDED_RUN_ITEM_LIST"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

@@ -3,7 +3,7 @@
  * 不依賴其他 entity slice，不存取全域 DOM / localStorage。
  */
 
-import { EQUIPMENT_CATALOG, RARE_IMPLICIT_DEFINITIONS, RARE_IMPLICIT_MAP } from './data/equipment.data';
+import { EQUIPMENT_CATALOG, RARE_IMPLICIT_DEFINITIONS, RARE_IMPLICIT_MAP } from './equipment';
 import { lookupItemName } from '@shared/lib/i18n/item-names';
 import {
   AFFIX_SLOTS_BY_RARITY,
@@ -21,7 +21,7 @@ import {
   SECONDARY_AFFIXES,
   TWO_HANDED_WEAPON_TYPES,
   WEAPON_CARD_SLOTS_BY_RARITY,
-} from './data/rarity.data';
+} from './rarity';
 import {
   type EquipmentDefinition,
   type EquipmentSlotDefinition,

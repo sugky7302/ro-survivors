@@ -1,8 +1,9 @@
-import { COSMETIC_DEFINITIONS } from './data/cosmetic-catalog.data';
+import { COSMETIC_DEFINITIONS } from './cosmetic-catalog';
+import { COSMETIC_SLOTS } from './cosmetic-slots';
+import type { CosmeticDefinition } from './cosmetic-catalog.schema';
 
 export const COSMETICS_STORAGE_KEY = 'ro-survivors.cosmetics.v1';
-// 來源：build/soul_linker-JI7_ZzFw.js 的 zf、_P、DX 與 ef。
-export const COSMETIC_SLOTS = ['head_top', 'head_mid', 'head_low', 'weapon', 'shield'] as const;
+export { COSMETIC_SLOTS } from './cosmetic-slots';
 const headSlots = ['head_top', 'head_mid', 'head_low'] as const;
 export const COSMETIC_HIDE = 0;
 export const COSMETIC_KILL_GOAL = 200;
@@ -14,16 +15,7 @@ export interface CosmeticCollection {
   readonly owned: readonly number[];
   readonly worn: Readonly<Record<string, WornCosmetics>>;
 }
-export interface CosmeticDefinition {
-  readonly id: number;
-  readonly slot: CosmeticSlot;
-  readonly covers?: readonly CosmeticSlot[];
-  readonly kills?: readonly string[];
-  readonly drop?: readonly string[];
-  readonly ball?: number;
-  readonly tower?: number;
-  readonly wtype?: string;
-}
+export type { CosmeticDefinition } from './cosmetic-catalog.schema';
 
 export const COSMETIC_CATALOG: readonly CosmeticDefinition[] = COSMETIC_DEFINITIONS;
 const lookup = new Map(COSMETIC_CATALOG.map((definition) => [definition.id, definition]));

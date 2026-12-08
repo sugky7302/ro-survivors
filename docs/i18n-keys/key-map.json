@@ -1165,7 +1165,8 @@
       "character.inventory.category.weapon",
       "npc.inventory.filter.weapons",
       "npc.shop.category.weapon",
-      "talent.swordsmanBranch0.name"
+      "talent.swordsmanBranch0.name",
+      "equipment.catalogText.t0d2836af7b32"
     ],
     "¡Arqueros!": [
       "app.legacyA.arqueros"
@@ -1951,47 +1952,56 @@
     "Bendición de alcance": [
       "app.legacyB.bendicionDeAlcance",
       "battle.dataLabel.blessingOfReachX021001f9",
-      "wiki.runItem.bReach"
+      "wiki.runItem.bReach",
+      "equipment.catalogText.taa43937f7915"
     ],
     "Bendición de área": [
       "app.legacyB.bendicionDeArea",
       "battle.dataLabel.blessingOfAreaX0c62f944",
-      "wiki.runItem.bArea"
+      "wiki.runItem.bArea",
+      "equipment.catalogText.t5d1d4fe32d80"
     ],
     "Bendición de casteo": [
       "app.legacyB.bendicionDeCasteo",
       "battle.dataLabel.blessingOfCastingX639268fc",
-      "wiki.runItem.bCast"
+      "wiki.runItem.bCast",
+      "equipment.catalogText.t6dfa86bcfc8c"
     ],
     "Bendición de daño": [
       "app.legacyB.bendicionDeDano",
       "battle.dataLabel.blessingOfDamageX1b3f170d",
-      "wiki.runItem.bDmg"
+      "wiki.runItem.bDmg",
+      "equipment.catalogText.t020f9ad4c8c2"
     ],
     "Bendición de doble casteo": [
       "app.legacyB.bendicionDeDobleCasteo",
       "battle.dataLabel.blessingOfDoubleCastX861eadba",
-      "wiki.runItem.bDouble"
+      "wiki.runItem.bDouble",
+      "equipment.catalogText.t13c1c29f686c"
     ],
     "Bendición de enfriamiento": [
       "app.legacyB.bendicionDeEnfriamiento",
       "battle.dataLabel.blessingOfCooldownX8ff1b999",
-      "wiki.runItem.bCd"
+      "wiki.runItem.bCd",
+      "equipment.catalogText.te22fe507211b"
     ],
     "Bendición de la abundancia": [
       "app.legacyB.bendicionDeLaAbundancia",
       "battle.dataLabel.blessingOfPlentyX55e83307",
-      "wiki.runItem.bPlenty"
+      "wiki.runItem.bPlenty",
+      "equipment.catalogText.tb253681fe007"
     ],
     "Bendición de la sabiduría": [
       "app.legacyB.bendicionDeLaSabiduria",
       "battle.dataLabel.blessingOfWisdomX28657034",
-      "wiki.runItem.bWisdom"
+      "wiki.runItem.bWisdom",
+      "equipment.catalogText.t0a4fddccaec3"
     ],
     "Bendición de regeneración": [
       "app.legacyB.bendicionDeRegeneracion",
       "battle.dataLabel.blessingOfRegenerationX96531765",
-      "wiki.runItem.bRegen"
+      "wiki.runItem.bRegen",
+      "equipment.catalogText.tf1d00d3c73d6"
     ],
     "Bendición protectora": [
       "app.legacyB.bendicionProtectora"
@@ -1999,7 +2009,8 @@
     "Bendición vampírica": [
       "app.legacyB.bendicionVampirica",
       "battle.dataLabel.vampiricBlessingX765b89b7",
-      "wiki.runItem.bLifesteal"
+      "wiki.runItem.bLifesteal",
+      "equipment.catalogText.t5b18a14652ab"
     ],
     "Benedictio aturde con un 12% de probabilidad.": [
       "talent.priest1S1b3.description.2"
@@ -2376,7 +2387,8 @@
     ],
     "Brebaje de Yggdrasil": [
       "app.legacyB.brebajeDeYggdrasil",
-      "battle.dataLabel.yggdrasilBrewX1065a905"
+      "battle.dataLabel.yggdrasilBrewX1065a905",
+      "equipment.catalogText.t8e15ae49a567"
     ],
     "Brisingamen": [
       "equipment.2630.presetName"
@@ -2453,7 +2465,8 @@
     "Cabeza": [
       "card.filter.headgear",
       "character.inventory.category.head",
-      "npc.shop.category.head"
+      "npc.shop.category.head",
+      "equipment.catalogText.ta236628a7570"
     ],
     "Cabeza (abajo)": [
       "equipment.slot.headLow"
@@ -2650,7 +2663,8 @@
     ],
     "Caldo de panacea": [
       "app.legacyC.caldoDePanacea",
-      "battle.dataLabel.panaceaBrothXb3c34db4"
+      "battle.dataLabel.panaceaBrothXb3c34db4",
+      "equipment.catalogText.t5a76deebbf2a"
     ],
     "Calidades": [
       "app.legacyC.calidades",
@@ -3058,7 +3072,8 @@
     ],
     "Casco": [
       "npc.inventory.slot.head",
-      "wiki.guide.headgear"
+      "wiki.guide.headgear",
+      "card.catalogText.ta7f468919b08"
     ],
     "Casco (las tres partes): crítico, celeridad, área o daño crítico.": [
       "app.legacyC.cascoLasTresPartesCriticoCeleridadAreaODanoCri",
@@ -3629,7 +3644,8 @@
     "Común": [
       "npc.inventory.quality.0",
       "battle.dataLabel.commonXbd857ac9",
-      "wiki.rarity.0"
+      "wiki.rarity.0",
+      "equipment.catalogText.t28c997c093ef"
     ],
     "Con A Drum on the Battlefield e Invulnerable Siegfried activos a la vez haces +15% de daño.": [
       "talent.bard2S2bf.description.1"
@@ -5773,52 +5789,62 @@
     "Elixir de área": [
       "app.legacyE.elixirDeArea",
       "battle.dataLabel.areaElixirX2cece6e2",
-      "wiki.runItem.eArea"
+      "wiki.runItem.eArea",
+      "equipment.catalogText.t42517ce36d67"
     ],
     "Elixir de armadura": [
       "app.legacyE.elixirDeArmadura",
       "battle.dataLabel.armorElixirXc207010d",
-      "wiki.runItem.eArmor"
+      "wiki.runItem.eArmor",
+      "equipment.catalogText.tb238b5add3c9"
     ],
     "Elixir de casteo": [
       "app.legacyE.elixirDeCasteo",
       "battle.dataLabel.castingElixirX612dd88a",
-      "wiki.runItem.eCast"
+      "wiki.runItem.eCast",
+      "equipment.catalogText.t52db3a82f74c"
     ],
     "Elixir de crítico": [
       "app.legacyE.elixirDeCritico",
       "battle.dataLabel.criticalElixirX677c06d9",
-      "wiki.runItem.eCrit"
+      "wiki.runItem.eCrit",
+      "equipment.catalogText.t83e0b5670c2d"
     ],
     "Elixir de daño": [
       "app.legacyE.elixirDeDano",
       "battle.dataLabel.damageElixirX448c474f",
-      "wiki.runItem.eDmg"
+      "wiki.runItem.eDmg",
+      "equipment.catalogText.t8e6ce539f242"
     ],
     "Elixir de daño crítico": [
       "app.legacyE.elixirDeDanoCritico",
       "battle.dataLabel.criticalDamageElixirXc48745ff",
-      "wiki.runItem.eCritdmg"
+      "wiki.runItem.eCritdmg",
+      "equipment.catalogText.t9081a27db103"
     ],
     "Elixir de daño en el tiempo": [
       "app.legacyE.elixirDeDanoEnElTiempo",
       "battle.dataLabel.damageOverTimeElixirX572a60b4",
-      "wiki.runItem.eDot"
+      "wiki.runItem.eDot",
+      "equipment.catalogText.t6cce3b439127"
     ],
     "Elixir de Flee": [
       "app.legacyE.elixirDeFlee",
       "battle.dataLabel.fleeElixirXc2e7f9c1",
-      "wiki.runItem.eDodge"
+      "wiki.runItem.eDodge",
+      "equipment.catalogText.t40f22a2e3448"
     ],
     "Elixir de sorpresa": [
       "app.legacyE.elixirDeSorpresa",
       "battle.dataLabel.elixirOfSurpriseX9c5b3ab1",
-      "wiki.runItem.eSurprise"
+      "wiki.runItem.eSurprise",
+      "equipment.catalogText.t0ec2bedf273d"
     ],
     "Elixir de vida": [
       "app.legacyE.elixirDeVida",
       "battle.dataLabel.lifeElixirX53115ee5",
-      "wiki.runItem.eHp"
+      "wiki.runItem.eHp",
+      "equipment.catalogText.t430fa24ea245"
     ],
     "Elven Ears": [
       "equipment.2286.presetName",
@@ -6298,7 +6324,8 @@
     ],
     "Épica": [
       "app.legacyE.epica",
-      "battle.dataLabel.epicX62001a82"
+      "battle.dataLabel.epicX62001a82",
+      "equipment.catalogText.tcc789ee03b9d"
     ],
     "Epiclesis: al secarse el charco brota un árbol de luz {0} s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a {1} enemigos (más con los objetivos extra) con un {2}% del daño de un pulso": [
       "app.legacyE.epiclesisAlSecarseElCharcoBrotaUnArbolDeLuz0SM"
@@ -6306,7 +6333,8 @@
     "Épico": [
       "npc.inventory.quality.3",
       "battle.dataLabel.epicXbf103e36",
-      "wiki.rarity.3"
+      "wiki.rarity.3",
+      "equipment.catalogText.tc3518f08845c"
     ],
     "Equipado en {slot}": [
       "app.legacyE.equipadoEnSlot"
@@ -6812,7 +6840,8 @@
     ],
     "Estofado de aliento de dragón": [
       "app.legacyE.estofadoDeAlientoDeDragon",
-      "battle.dataLabel.dragonBreathStewX5118b106"
+      "battle.dataLabel.dragonBreathStewX5118b106",
+      "equipment.catalogText.t47feec2db129"
     ],
     "Estrellas": [
       "talent.starGladiatorBranch2.name"
@@ -10146,12 +10175,14 @@
     ],
     "Legendaria": [
       "app.legacyL.legendaria",
-      "battle.dataLabel.legendaryX644b4719"
+      "battle.dataLabel.legendaryX644b4719",
+      "equipment.catalogText.t9d61bdabc0ab"
     ],
     "Legendario": [
       "npc.inventory.quality.4",
       "battle.dataLabel.legendaryX266daded",
-      "wiki.rarity.4"
+      "wiki.rarity.4",
+      "equipment.catalogText.t15f9148c7de1"
     ],
     "Legendario ×{n}": [
       "app.legacyL.legendarioN"
@@ -10270,7 +10301,8 @@
       "achievement.entryText.reachJobLvNWithAnyCharacter"
     ],
     "Llegada": [
-      "character.inventory.sort.new"
+      "character.inventory.sort.new",
+      "equipment.catalogText.t9fc252c8f717"
     ],
     "Lleno": [
       "app.legacyL.lleno"
@@ -11960,7 +11992,8 @@
       "talent.hunter0KillOrder.description.1"
     ],
     "Materiales": [
-      "character.inventory.category.mats"
+      "character.inventory.category.mats",
+      "equipment.catalogText.t06318b5bd5be"
     ],
     "MATK del equipo": [
       "app.legacyM.matkDelEquipo",
@@ -12272,7 +12305,8 @@
     ],
     "Mochi de artemisa": [
       "app.legacyM.mochiDeArtemisa",
-      "battle.dataLabel.mugwortMochiXff685e3d"
+      "battle.dataLabel.mugwortMochiXff685e3d",
+      "equipment.catalogText.teddd79647cee"
     ],
     "Mochi pegajoso": [
       "app.legacyM.mochiPegajoso",
@@ -21244,7 +21278,8 @@
     ],
     "Pergamino de agilidad": [
       "app.legacyP.pergaminoDeAgilidad",
-      "battle.dataLabel.agilityBlessingScrollXdba56cb0"
+      "battle.dataLabel.agilityBlessingScrollXdba56cb0",
+      "equipment.catalogText.t6e05909ed6df"
     ],
     "Pero el mar siempre cobra sus deudas. ¡Nos volveremos a ver!": [
       "app.legacyP.peroElMarSiempreCobraSusDeudasNosVolveremosAVe",
@@ -21601,67 +21636,80 @@
     "Poción de alcance": [
       "app.legacyP.pocionDeAlcance",
       "battle.dataLabel.reachPotionX01e0a425",
-      "wiki.runItem.pReach"
+      "wiki.runItem.pReach",
+      "equipment.catalogText.t9aa077f5cf37"
     ],
     "Poción de área": [
       "app.legacyP.pocionDeArea",
       "battle.dataLabel.areaPotionX0365f6af",
-      "wiki.runItem.pArea"
+      "wiki.runItem.pArea",
+      "equipment.catalogText.te76869fbe6b1"
     ],
     "Poción de armadura": [
       "app.legacyP.pocionDeArmadura",
       "battle.dataLabel.armorPotionX6041ede7",
-      "wiki.runItem.pArmor"
+      "wiki.runItem.pArmor",
+      "equipment.catalogText.t317864a54096"
     ],
     "Poción de casteo": [
       "app.legacyP.pocionDeCasteo",
       "battle.dataLabel.castingPotionXf2de67f0",
-      "wiki.runItem.pCast"
+      "wiki.runItem.pCast",
+      "equipment.catalogText.t190878d610cb"
     ],
     "Poción de daño": [
       "app.legacyP.pocionDeDano",
       "battle.dataLabel.damagePotionXf5a6e102",
-      "wiki.runItem.pDmg"
+      "wiki.runItem.pDmg",
+      "equipment.catalogText.t8e28dfefecdb"
     ],
     "Poción de descubrimiento": [
       "app.legacyP.pocionDeDescubrimiento",
       "battle.dataLabel.potionOfDiscoveryX205cb63a",
-      "wiki.runItem.pDiscovery"
+      "wiki.runItem.pDiscovery",
+      "equipment.catalogText.t5b2136789a32"
     ],
     "Poción de enfriamiento": [
       "app.legacyP.pocionDeEnfriamiento",
       "battle.dataLabel.cooldownPotionX579321bd",
-      "wiki.runItem.pCd"
+      "wiki.runItem.pCd",
+      "equipment.catalogText.teb1fcce2e202"
     ],
     "Poción de la avaricia": [
       "app.legacyP.pocionDeLaAvaricia",
       "battle.dataLabel.potionOfGreedX49d2673e",
-      "wiki.runItem.pGreed"
+      "wiki.runItem.pGreed",
+      "equipment.catalogText.tab374ac7593d"
     ],
     "Poción de recolección": [
       "app.legacyP.pocionDeRecoleccion",
       "battle.dataLabel.gatheringPotionXedacd7b3",
-      "wiki.runItem.pPickup"
+      "wiki.runItem.pPickup",
+      "equipment.catalogText.td154490ed5d6"
     ],
     "Poción de regeneración": [
       "app.legacyP.pocionDeRegeneracion",
       "battle.dataLabel.regenerationPotionX1b532d36",
-      "wiki.runItem.pRegen"
+      "wiki.runItem.pRegen",
+      "equipment.catalogText.t31f08d5a5219"
     ],
     "Poción de velocidad": [
       "app.legacyP.pocionDeVelocidad",
       "battle.dataLabel.speedPotionXe8fca6ac",
-      "wiki.runItem.pSpeed"
+      "wiki.runItem.pSpeed",
+      "equipment.catalogText.tc4527f603ff3"
     ],
     "Poción de vida": [
       "app.legacyP.pocionDeVida",
       "battle.dataLabel.lifePotionX5e95a80a",
-      "wiki.runItem.pHp"
+      "wiki.runItem.pHp",
+      "equipment.catalogText.t4dd2a5fedf4b"
     ],
     "Poco común": [
       "npc.inventory.quality.1",
       "battle.dataLabel.uncommonXc3d5fb02",
-      "wiki.rarity.1"
+      "wiki.rarity.1",
+      "equipment.catalogText.teb2eab7e5118"
     ],
     "× Poder": [
       "app.legacyP.poder",
@@ -22303,12 +22351,14 @@
     ],
     "Rara": [
       "app.legacyR.rara",
-      "battle.dataLabel.rareX9cfc071d"
+      "battle.dataLabel.rareX9cfc071d",
+      "equipment.catalogText.ta85eb2712d98"
     ],
     "Raro": [
       "npc.inventory.quality.2",
       "battle.dataLabel.rareXf0177155",
-      "wiki.rarity.2"
+      "wiki.rarity.2",
+      "equipment.catalogText.t4cdc95fa0ba9"
     ],
     "Rastreador": [
       "app.legacyR.rastreador"
@@ -22496,7 +22546,8 @@
     "Relic": [
       "npc.inventory.quality.5",
       "battle.dataLabel.relicXeb50eb73",
-      "wiki.rarity.5"
+      "wiki.rarity.5",
+      "equipment.catalogText.t00d9420243a8"
     ],
     "Reloj de arena": [
       "app.legacyR.relojDeArena"
@@ -24667,7 +24718,8 @@
       "app.legacyT.tienesUnaPartidaAMediasAlSalirSeCobraLoQueLlev"
     ],
     "Tier": [
-      "character.inventory.sort.tier"
+      "character.inventory.sort.tier",
+      "equipment.catalogText.tfdc77859670a"
     ],
     "{tier} en {n}": [
       "app.legacyT.tierEnN"
@@ -26797,7 +26849,8 @@
       "battle.legacyP.puntuacion",
       "character.inventory.sort.gs",
       "battle.ui.score",
-      "tower.keeper.score"
+      "tower.keeper.score",
+      "equipment.catalogText.tdbb862e31ed1"
     ],
     "raro": [
       "battle.legacyR.raro",
@@ -27113,7 +27166,9 @@
       "character.legacyT.todo",
       "npc.inventory.filter.all",
       "npc.shop.category.all",
-      "achievement.chronicle.all"
+      "achievement.chronicle.all",
+      "card.catalogText.tcf018dc8ec83",
+      "equipment.catalogText.tcf018dc8ec83"
     ],
     "Un survivors inspirado en Ragnarok Online": [
       "global.brand.subtitle"
@@ -27560,7 +27615,8 @@
       "npc.shop.category.acc",
       "pet.keeper.accessories",
       "pet.legacyA.accesorios",
-      "wiki.guide.accessories"
+      "wiki.guide.accessories",
+      "equipment.catalogText.t54986b1e0efc"
     ],
     "Al salir del huevo (Neutral)": [
       "pet.legacyA.alSalirDelHuevoNeutral",
@@ -33548,7 +33604,8 @@
     "Calidad": [
       "character.inventory.sort.quality",
       "wiki.legacyC.calidad",
-      "wiki.guide.quality"
+      "wiki.guide.quality",
+      "equipment.catalogText.tbc2993d61625"
     ],
     "cápsulas de {0}": [
       "wiki.legacyC.capsulasDe0",
@@ -34499,7 +34556,8 @@
     "AGI": [
       "attribute.stat.agi",
       "pet.bonus.agi",
-      "wiki.guide.agi"
+      "wiki.guide.agi",
+      "equipment.catalogText.ta13395b14b42"
     ],
     "Back to the title screen": [
       "title.publication.back.en"
@@ -34518,7 +34576,8 @@
     "DEX": [
       "attribute.stat.dex",
       "pet.bonus.dex",
-      "wiki.guide.dex"
+      "wiki.guide.dex",
+      "equipment.catalogText.tca9a5e50a221"
     ],
     "El juego original fue creado y diseñado por Reven4nt. Esta edición independiente reconstruye el cliente para jugar en solitario.": [
       "title.publication.originalAuthor.es"
@@ -34538,12 +34597,14 @@
     "INT": [
       "attribute.stat.int",
       "pet.bonus.int",
-      "wiki.guide.int"
+      "wiki.guide.int",
+      "equipment.catalogText.t6267f37775c0"
     ],
     "LUK": [
       "attribute.stat.luk",
       "pet.bonus.luk",
-      "wiki.guide.luk"
+      "wiki.guide.luk",
+      "equipment.catalogText.td103d89e2df2"
     ],
     "Legal notice, rules and privacy": [
       "title.publication.legal.en"
@@ -34572,7 +34633,8 @@
     "STR": [
       "attribute.stat.str",
       "pet.bonus.str",
-      "wiki.guide.str"
+      "wiki.guide.str",
+      "equipment.catalogText.t57b783f810ac"
     ],
     "This edition is neither affiliated with nor endorsed by Gravity Co., Ltd. or Lee Myoung-Jin (studio DTDS).": [
       "title.publication.affiliation.en"
@@ -34580,7 +34642,8 @@
     "VIT": [
       "attribute.stat.vit",
       "pet.bonus.vit",
-      "wiki.guide.vit"
+      "wiki.guide.vit",
+      "equipment.catalogText.t22bc1ec22d58"
     ],
     "Your browser stores progress and preferences on this device. You can export or import a save from character selection.": [
       "title.publication.storage.en"
@@ -34634,22 +34697,28 @@
       "npc.jeweler.job.thief"
     ],
     "強化武器金屬-級數一": [
-      "npc.blacksmith.ore.1010"
+      "npc.blacksmith.ore.1010",
+      "equipment.catalogText.t3a772567c7d5"
     ],
     "強化武器金屬-級數二": [
-      "npc.blacksmith.ore.1011"
+      "npc.blacksmith.ore.1011",
+      "equipment.catalogText.t5602a535f355"
     ],
     "濃縮神之金屬": [
-      "npc.blacksmith.ore.7620"
+      "npc.blacksmith.ore.7620",
+      "equipment.catalogText.t9b78e7d2f51e"
     ],
     "濃縮鋁": [
-      "npc.blacksmith.ore.7619"
+      "npc.blacksmith.ore.7619",
+      "equipment.catalogText.t2c713aad4c1f"
     ],
     "神之金屬": [
-      "npc.blacksmith.ore.984"
+      "npc.blacksmith.ore.984",
+      "equipment.catalogText.tdf77a231087e"
     ],
     "鋁": [
-      "npc.blacksmith.ore.985"
+      "npc.blacksmith.ore.985",
+      "equipment.catalogText.t47be778b5dcb"
     ],
     "MATK": [
       "attribute.derived.matk",
@@ -37033,6 +37102,111 @@
     ],
     "Pago por adelantado: la marca da un 24% más a Mammonite (con Saldo, también a Cart Revolution) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento": [
       "wiki.deity.70.9"
+    ],
+    "力量": [
+      "equipment.catalogText.t6c06f562fa21"
+    ],
+    "敏捷": [
+      "equipment.catalogText.taee21f66adc8"
+    ],
+    "體質": [
+      "equipment.catalogText.tfda2f872edeb"
+    ],
+    "智力": [
+      "equipment.catalogText.t42f1b14c1bca"
+    ],
+    "靈巧": [
+      "equipment.catalogText.t2a210d5bcca0"
+    ],
+    "幸運": [
+      "equipment.catalogText.t520e2ca33c2b"
+    ],
+    "爆擊": [
+      "equipment.catalogText.t546baf50fa85"
+    ],
+    "貫穿機率": [
+      "equipment.catalogText.tc2ea99e16af8"
+    ],
+    "冷卻縮減": [
+      "equipment.catalogText.t4f42f23cb105"
+    ],
+    "範圍": [
+      "equipment.catalogText.t3d4bce390590"
+    ],
+    "最大 HP": [
+      "equipment.catalogText.t09e5d295d045"
+    ],
+    "護甲": [
+      "equipment.catalogText.t88db19c0799a"
+    ],
+    "移動速度": [
+      "equipment.catalogText.t66d0b2da0548"
+    ],
+    "迴避": [
+      "equipment.catalogText.tfe184a955bad"
+    ],
+    "尋寶率": [
+      "equipment.catalogText.t51bb95f1315a"
+    ],
+    "祖母綠": [
+      "equipment.catalogText.t22553909f7bf"
+    ],
+    "綠色": [
+      "equipment.catalogText.tdb6bec120e64"
+    ],
+    "主屬性 · 任何部位皆可鑲嵌": [
+      "equipment.catalogText.t1cc6d9786489"
+    ],
+    "紅寶石": [
+      "equipment.catalogText.t4144a28abd3c"
+    ],
+    "紅色": [
+      "equipment.catalogText.t858840faacca"
+    ],
+    "單一技能傷害 · 武器與盾牌": [
+      "equipment.catalogText.t96a19851ee46"
+    ],
+    "黃水晶": [
+      "equipment.catalogText.t5b44d5b48ec9"
+    ],
+    "黃色": [
+      "equipment.catalogText.t055b393ec7d8"
+    ],
+    "單一技能機能 · 飾品": [
+      "equipment.catalogText.t61435df10e60"
+    ],
+    "黃玉": [
+      "equipment.catalogText.t6be18e5b0294"
+    ],
+    "橘色": [
+      "equipment.catalogText.tc287617e9015"
+    ],
+    "攻擊副屬性 · 頭飾": [
+      "equipment.catalogText.t04ff280b25cf"
+    ],
+    "海藍寶": [
+      "equipment.catalogText.t086fe3715281"
+    ],
+    "藍色": [
+      "equipment.catalogText.t62836399b345"
+    ],
+    "防禦屬性 · 護甲、披肩與鞋子": [
+      "equipment.catalogText.t5e23da33b79a"
+    ],
+    "爆擊傷害": [
+      "equipment.catalogText.ta8ddc47ce684"
+    ],
+    "HP 回復": [
+      "equipment.catalogText.t7196bbe1511e"
+    ],
+    "傷害減免": [
+      "equipment.catalogText.td6889a6db702"
+    ],
+    "距離": [
+      "equipment.catalogText.t853b96884247"
+    ],
+    "貫穿": [
+      "equipment.catalogText.t523c3f85233a"
     ]
   },
   "item": {
@@ -87846,6 +88020,442 @@
     },
     "tower.upgrade.lifesteal.replayName": {
       "source": "Robo de vida",
+      "context": "text"
+    },
+    "equipment.catalogText.t28c997c093ef": {
+      "source": "Común",
+      "context": "text"
+    },
+    "equipment.catalogText.teb2eab7e5118": {
+      "source": "Poco común",
+      "context": "text"
+    },
+    "equipment.catalogText.t4cdc95fa0ba9": {
+      "source": "Raro",
+      "context": "text"
+    },
+    "equipment.catalogText.ta85eb2712d98": {
+      "source": "Rara",
+      "context": "text"
+    },
+    "equipment.catalogText.tc3518f08845c": {
+      "source": "Épico",
+      "context": "text"
+    },
+    "equipment.catalogText.tcc789ee03b9d": {
+      "source": "Épica",
+      "context": "text"
+    },
+    "equipment.catalogText.t15f9148c7de1": {
+      "source": "Legendario",
+      "context": "text"
+    },
+    "equipment.catalogText.t9d61bdabc0ab": {
+      "source": "Legendaria",
+      "context": "text"
+    },
+    "equipment.catalogText.t00d9420243a8": {
+      "source": "Relic",
+      "context": "text"
+    },
+    "equipment.catalogText.t6c06f562fa21": {
+      "source": "力量",
+      "context": "text"
+    },
+    "equipment.catalogText.taee21f66adc8": {
+      "source": "敏捷",
+      "context": "text"
+    },
+    "equipment.catalogText.tfda2f872edeb": {
+      "source": "體質",
+      "context": "text"
+    },
+    "equipment.catalogText.t42f1b14c1bca": {
+      "source": "智力",
+      "context": "text"
+    },
+    "equipment.catalogText.t2a210d5bcca0": {
+      "source": "靈巧",
+      "context": "text"
+    },
+    "equipment.catalogText.t520e2ca33c2b": {
+      "source": "幸運",
+      "context": "text"
+    },
+    "equipment.catalogText.t546baf50fa85": {
+      "source": "爆擊",
+      "context": "text"
+    },
+    "equipment.catalogText.tc2ea99e16af8": {
+      "source": "貫穿機率",
+      "context": "text"
+    },
+    "equipment.catalogText.t4f42f23cb105": {
+      "source": "冷卻縮減",
+      "context": "text"
+    },
+    "equipment.catalogText.t3d4bce390590": {
+      "source": "範圍",
+      "context": "text"
+    },
+    "equipment.catalogText.t09e5d295d045": {
+      "source": "最大 HP",
+      "context": "text"
+    },
+    "equipment.catalogText.t88db19c0799a": {
+      "source": "護甲",
+      "context": "text"
+    },
+    "equipment.catalogText.t66d0b2da0548": {
+      "source": "移動速度",
+      "context": "text"
+    },
+    "equipment.catalogText.tfe184a955bad": {
+      "source": "迴避",
+      "context": "text"
+    },
+    "equipment.catalogText.t51bb95f1315a": {
+      "source": "尋寶率",
+      "context": "text"
+    },
+    "equipment.catalogText.t3a772567c7d5": {
+      "source": "強化武器金屬-級數一",
+      "context": "text"
+    },
+    "equipment.1010.description": {
+      "source": "精煉任何裝備從 +1 至 +4",
+      "context": "text"
+    },
+    "equipment.catalogText.t5602a535f355": {
+      "source": "強化武器金屬-級數二",
+      "context": "text"
+    },
+    "equipment.1011.description": {
+      "source": "精煉任何裝備從 +5 至 +7",
+      "context": "text"
+    },
+    "equipment.catalogText.tdf77a231087e": {
+      "source": "神之金屬",
+      "context": "text"
+    },
+    "equipment.984.description": {
+      "source": "精煉武器從 +8 至 +10",
+      "context": "text"
+    },
+    "equipment.catalogText.t47be778b5dcb": {
+      "source": "鋁",
+      "context": "text"
+    },
+    "equipment.985.description": {
+      "source": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
+      "context": "text"
+    },
+    "equipment.catalogText.t9b78e7d2f51e": {
+      "source": "濃縮神之金屬",
+      "context": "text"
+    },
+    "equipment.7619.description": {
+      "source": "鐵匠已不再使用此礦石",
+      "context": "text"
+    },
+    "equipment.catalogText.t2c713aad4c1f": {
+      "source": "濃縮鋁",
+      "context": "text"
+    },
+    "card.catalogText.tcf018dc8ec83": {
+      "source": "Todo",
+      "context": "text"
+    },
+    "card.catalogText.ta7f468919b08": {
+      "source": "Casco",
+      "context": "text"
+    },
+    "equipment.catalogText.t22553909f7bf": {
+      "source": "祖母綠",
+      "context": "text"
+    },
+    "equipment.catalogText.tdb6bec120e64": {
+      "source": "綠色",
+      "context": "text"
+    },
+    "equipment.catalogText.t1cc6d9786489": {
+      "source": "主屬性 · 任何部位皆可鑲嵌",
+      "context": "text"
+    },
+    "equipment.catalogText.t4144a28abd3c": {
+      "source": "紅寶石",
+      "context": "text"
+    },
+    "equipment.catalogText.t858840faacca": {
+      "source": "紅色",
+      "context": "text"
+    },
+    "equipment.catalogText.t96a19851ee46": {
+      "source": "單一技能傷害 · 武器與盾牌",
+      "context": "text"
+    },
+    "equipment.catalogText.t5b44d5b48ec9": {
+      "source": "黃水晶",
+      "context": "text"
+    },
+    "equipment.catalogText.t055b393ec7d8": {
+      "source": "黃色",
+      "context": "text"
+    },
+    "equipment.catalogText.t61435df10e60": {
+      "source": "單一技能機能 · 飾品",
+      "context": "text"
+    },
+    "equipment.catalogText.t6be18e5b0294": {
+      "source": "黃玉",
+      "context": "text"
+    },
+    "equipment.catalogText.tc287617e9015": {
+      "source": "橘色",
+      "context": "text"
+    },
+    "equipment.catalogText.t04ff280b25cf": {
+      "source": "攻擊副屬性 · 頭飾",
+      "context": "text"
+    },
+    "equipment.catalogText.t086fe3715281": {
+      "source": "海藍寶",
+      "context": "text"
+    },
+    "equipment.catalogText.t62836399b345": {
+      "source": "藍色",
+      "context": "text"
+    },
+    "equipment.catalogText.t5e23da33b79a": {
+      "source": "防禦屬性 · 護甲、披肩與鞋子",
+      "context": "text"
+    },
+    "equipment.catalogText.t57b783f810ac": {
+      "source": "STR",
+      "context": "text"
+    },
+    "equipment.catalogText.ta13395b14b42": {
+      "source": "AGI",
+      "context": "text"
+    },
+    "equipment.catalogText.t22bc1ec22d58": {
+      "source": "VIT",
+      "context": "text"
+    },
+    "equipment.catalogText.t6267f37775c0": {
+      "source": "INT",
+      "context": "text"
+    },
+    "equipment.catalogText.tca9a5e50a221": {
+      "source": "DEX",
+      "context": "text"
+    },
+    "equipment.catalogText.td103d89e2df2": {
+      "source": "LUK",
+      "context": "text"
+    },
+    "equipment.catalogText.ta8ddc47ce684": {
+      "source": "爆擊傷害",
+      "context": "text"
+    },
+    "equipment.catalogText.t7196bbe1511e": {
+      "source": "HP 回復",
+      "context": "text"
+    },
+    "equipment.catalogText.td6889a6db702": {
+      "source": "傷害減免",
+      "context": "text"
+    },
+    "equipment.catalogText.t853b96884247": {
+      "source": "距離",
+      "context": "text"
+    },
+    "equipment.catalogText.t523c3f85233a": {
+      "source": "貫穿",
+      "context": "text"
+    },
+    "equipment.catalogText.t5d1d4fe32d80": {
+      "source": "Bendición de área",
+      "context": "text"
+    },
+    "equipment.catalogText.t6dfa86bcfc8c": {
+      "source": "Bendición de casteo",
+      "context": "text"
+    },
+    "equipment.catalogText.te22fe507211b": {
+      "source": "Bendición de enfriamiento",
+      "context": "text"
+    },
+    "equipment.catalogText.t020f9ad4c8c2": {
+      "source": "Bendición de daño",
+      "context": "text"
+    },
+    "equipment.catalogText.t13c1c29f686c": {
+      "source": "Bendición de doble casteo",
+      "context": "text"
+    },
+    "equipment.catalogText.t5b18a14652ab": {
+      "source": "Bendición vampírica",
+      "context": "text"
+    },
+    "equipment.catalogText.tb253681fe007": {
+      "source": "Bendición de la abundancia",
+      "context": "text"
+    },
+    "equipment.catalogText.taa43937f7915": {
+      "source": "Bendición de alcance",
+      "context": "text"
+    },
+    "equipment.catalogText.tf1d00d3c73d6": {
+      "source": "Bendición de regeneración",
+      "context": "text"
+    },
+    "equipment.catalogText.t0a4fddccaec3": {
+      "source": "Bendición de la sabiduría",
+      "context": "text"
+    },
+    "equipment.catalogText.t42517ce36d67": {
+      "source": "Elixir de área",
+      "context": "text"
+    },
+    "equipment.catalogText.tb238b5add3c9": {
+      "source": "Elixir de armadura",
+      "context": "text"
+    },
+    "equipment.catalogText.t52db3a82f74c": {
+      "source": "Elixir de casteo",
+      "context": "text"
+    },
+    "equipment.catalogText.t83e0b5670c2d": {
+      "source": "Elixir de crítico",
+      "context": "text"
+    },
+    "equipment.catalogText.t9081a27db103": {
+      "source": "Elixir de daño crítico",
+      "context": "text"
+    },
+    "equipment.catalogText.t8e6ce539f242": {
+      "source": "Elixir de daño",
+      "context": "text"
+    },
+    "equipment.catalogText.t40f22a2e3448": {
+      "source": "Elixir de Flee",
+      "context": "text"
+    },
+    "equipment.catalogText.t6cce3b439127": {
+      "source": "Elixir de daño en el tiempo",
+      "context": "text"
+    },
+    "equipment.catalogText.t430fa24ea245": {
+      "source": "Elixir de vida",
+      "context": "text"
+    },
+    "equipment.catalogText.t0ec2bedf273d": {
+      "source": "Elixir de sorpresa",
+      "context": "text"
+    },
+    "equipment.catalogText.te76869fbe6b1": {
+      "source": "Poción de área",
+      "context": "text"
+    },
+    "equipment.catalogText.t317864a54096": {
+      "source": "Poción de armadura",
+      "context": "text"
+    },
+    "equipment.catalogText.t190878d610cb": {
+      "source": "Poción de casteo",
+      "context": "text"
+    },
+    "equipment.catalogText.teb1fcce2e202": {
+      "source": "Poción de enfriamiento",
+      "context": "text"
+    },
+    "equipment.catalogText.t5b2136789a32": {
+      "source": "Poción de descubrimiento",
+      "context": "text"
+    },
+    "equipment.catalogText.t8e28dfefecdb": {
+      "source": "Poción de daño",
+      "context": "text"
+    },
+    "equipment.catalogText.tab374ac7593d": {
+      "source": "Poción de la avaricia",
+      "context": "text"
+    },
+    "equipment.catalogText.t4dd2a5fedf4b": {
+      "source": "Poción de vida",
+      "context": "text"
+    },
+    "equipment.catalogText.td154490ed5d6": {
+      "source": "Poción de recolección",
+      "context": "text"
+    },
+    "equipment.catalogText.t9aa077f5cf37": {
+      "source": "Poción de alcance",
+      "context": "text"
+    },
+    "equipment.catalogText.t31f08d5a5219": {
+      "source": "Poción de regeneración",
+      "context": "text"
+    },
+    "equipment.catalogText.tc4527f603ff3": {
+      "source": "Poción de velocidad",
+      "context": "text"
+    },
+    "equipment.catalogText.teddd79647cee": {
+      "source": "Mochi de artemisa",
+      "context": "text"
+    },
+    "equipment.catalogText.t6e05909ed6df": {
+      "source": "Pergamino de agilidad",
+      "context": "text"
+    },
+    "equipment.catalogText.t5a76deebbf2a": {
+      "source": "Caldo de panacea",
+      "context": "text"
+    },
+    "equipment.catalogText.t47feec2db129": {
+      "source": "Estofado de aliento de dragón",
+      "context": "text"
+    },
+    "equipment.catalogText.t8e15ae49a567": {
+      "source": "Brebaje de Yggdrasil",
+      "context": "text"
+    },
+    "equipment.catalogText.tcf018dc8ec83": {
+      "source": "Todo",
+      "context": "text"
+    },
+    "equipment.catalogText.t0d2836af7b32": {
+      "source": "Armas",
+      "context": "text"
+    },
+    "equipment.catalogText.ta236628a7570": {
+      "source": "Cabeza",
+      "context": "text"
+    },
+    "equipment.catalogText.t54986b1e0efc": {
+      "source": "Accesorios",
+      "context": "text"
+    },
+    "equipment.catalogText.t06318b5bd5be": {
+      "source": "Materiales",
+      "context": "text"
+    },
+    "equipment.catalogText.tdbb862e31ed1": {
+      "source": "Puntuación",
+      "context": "text"
+    },
+    "equipment.catalogText.tbc2993d61625": {
+      "source": "Calidad",
+      "context": "text"
+    },
+    "equipment.catalogText.tfdc77859670a": {
+      "source": "Tier",
+      "context": "text"
+    },
+    "equipment.catalogText.t9fc252c8f717": {
+      "source": "Llegada",
       "context": "text"
     }
   },

@@ -10,3 +10,4 @@ export { TranslateService } from './translate.service';
 export type { TranslationDomain } from './locale-catalog-loader';
 export { translateBattleLabel } from './battle-label';
 export { BattleLabelPipe } from './battle-label.pipe';
+export { restoreCatalogSource } from './catalog-source';

@@ -1,0 +1,208 @@
+{
+  "$schema": "./run-items.schema.json",
+  "$source": "soul_linker-JI7_ZzFw.js 的藥水、靈藥與祝福。",
+  "catalog": {
+    "RUN_ITEMS": [
+      {
+        "id": "b_area",
+        "slot": "blessing",
+        "name": "equipment.catalogText.t5d1d4fe32d80",
+        "icon": 715
+      },
+      {
+        "id": "b_cast",
+        "slot": "blessing",
+        "name": "equipment.catalogText.t6dfa86bcfc8c",
+        "icon": 717
+      },
+      {
+        "id": "b_cd",
+        "slot": "blessing",
+        "name": "equipment.catalogText.te22fe507211b",
+        "icon": 12220,
+        "curve": "haste"
+      },
+      {
+        "id": "b_dmg",
+        "slot": "blessing",
+        "name": "equipment.catalogText.t020f9ad4c8c2",
+        "icon": 12215,
+        "curve": "damageMult"
+      },
+      {
+        "id": "b_double",
+        "slot": "blessing",
+        "name": "equipment.catalogText.t13c1c29f686c",
+        "icon": 12219
+      },
+      {
+        "id": "b_lifesteal",
+        "slot": "blessing",
+        "name": "equipment.catalogText.t5b18a14652ab",
+        "icon": 12279
+      },
+      {
+        "id": "b_plenty",
+        "slot": "blessing",
+        "name": "equipment.catalogText.tb253681fe007",
+        "icon": 12315
+      },
+      {
+        "id": "b_reach",
+        "slot": "blessing",
+        "name": "equipment.catalogText.taa43937f7915",
+        "icon": 686
+      },
+      {
+        "id": "b_regen",
+        "slot": "blessing",
+        "name": "equipment.catalogText.tf1d00d3c73d6",
+        "icon": 12303
+      },
+      {
+        "id": "b_wisdom",
+        "slot": "blessing",
+        "name": "equipment.catalogText.t0a4fddccaec3",
+        "icon": 7433,
+        "curve": "expMult"
+      },
+      {
+        "id": "e_area",
+        "slot": "elixir",
+        "name": "equipment.catalogText.t42517ce36d67",
+        "icon": 12114
+      },
+      {
+        "id": "e_armor",
+        "slot": "elixir",
+        "name": "equipment.catalogText.tb238b5add3c9",
+        "icon": 526
+      },
+      {
+        "id": "e_cast",
+        "slot": "elixir",
+        "name": "equipment.catalogText.t52db3a82f74c",
+        "icon": 12299
+      },
+      {
+        "id": "e_crit",
+        "slot": "elixir",
+        "name": "equipment.catalogText.t83e0b5670c2d",
+        "icon": 645
+      },
+      {
+        "id": "e_critdmg",
+        "slot": "elixir",
+        "name": "equipment.catalogText.t9081a27db103",
+        "icon": 522,
+        "curve": "critMult"
+      },
+      {
+        "id": "e_dmg",
+        "slot": "elixir",
+        "name": "equipment.catalogText.t8e6ce539f242",
+        "icon": 7308,
+        "curve": "damageMult"
+      },
+      {
+        "id": "e_dodge",
+        "slot": "elixir",
+        "name": "equipment.catalogText.t40f22a2e3448",
+        "icon": 525
+      },
+      {
+        "id": "e_dot",
+        "slot": "elixir",
+        "name": "equipment.catalogText.t6cce3b439127",
+        "icon": 506
+      },
+      {
+        "id": "e_hp",
+        "slot": "elixir",
+        "name": "equipment.catalogText.t430fa24ea245",
+        "icon": 607
+      },
+      {
+        "id": "e_surprise",
+        "slot": "elixir",
+        "name": "equipment.catalogText.t0ec2bedf273d",
+        "icon": 12259
+      },
+      {
+        "id": "p_area",
+        "slot": "potion",
+        "name": "equipment.catalogText.te76869fbe6b1",
+        "icon": 505
+      },
+      {
+        "id": "p_armor",
+        "slot": "potion",
+        "name": "equipment.catalogText.t317864a54096",
+        "icon": 502
+      },
+      {
+        "id": "p_cast",
+        "slot": "potion",
+        "name": "equipment.catalogText.t190878d610cb",
+        "icon": 547
+      },
+      {
+        "id": "p_cd",
+        "slot": "potion",
+        "name": "equipment.catalogText.teb1fcce2e202",
+        "icon": 656,
+        "curve": "haste"
+      },
+      {
+        "id": "p_discovery",
+        "slot": "potion",
+        "name": "equipment.catalogText.t5b2136789a32",
+        "icon": 501
+      },
+      {
+        "id": "p_dmg",
+        "slot": "potion",
+        "name": "equipment.catalogText.t8e28dfefecdb",
+        "icon": 657,
+        "curve": "damageMult"
+      },
+      {
+        "id": "p_greed",
+        "slot": "potion",
+        "name": "equipment.catalogText.tab374ac7593d",
+        "icon": 546
+      },
+      {
+        "id": "p_hp",
+        "slot": "potion",
+        "name": "equipment.catalogText.t4dd2a5fedf4b",
+        "icon": 504,
+        "curve": "maxHp"
+      },
+      {
+        "id": "p_pickup",
+        "slot": "potion",
+        "name": "equipment.catalogText.td154490ed5d6",
+        "icon": 545
+      },
+      {
+        "id": "p_reach",
+        "slot": "potion",
+        "name": "equipment.catalogText.t9aa077f5cf37",
+        "icon": 503
+      },
+      {
+        "id": "p_regen",
+        "slot": "potion",
+        "name": "equipment.catalogText.t31f08d5a5219",
+        "icon": 501
+      },
+      {
+        "id": "p_speed",
+        "slot": "potion",
+        "name": "equipment.catalogText.tc4527f603ff3",
+        "icon": 12016
+      }
+    ]
+  }
+}

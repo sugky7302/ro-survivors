@@ -1,0 +1,111 @@
+{
+  "$schema": "./inventory-options.schema.json",
+  "$source": "原作背包分類與排序、礦石、節慶材料及新手裝備清單。",
+  "catalog": {
+    "INVENTORY_CATEGORIES": [
+      {
+        "id": "all",
+        "name": "equipment.catalogText.tcf018dc8ec83",
+        "slots": null
+      },
+      {
+        "id": "weapon",
+        "name": "equipment.catalogText.t0d2836af7b32",
+        "slots": [
+          "weapon"
+        ]
+      },
+      {
+        "id": "head",
+        "name": "equipment.catalogText.ta236628a7570",
+        "slots": [
+          "head_top",
+          "head_mid",
+          "head_low"
+        ]
+      },
+      {
+        "id": "armor",
+        "name": "equipment.affix.armor",
+        "slots": [
+          "armor"
+        ]
+      },
+      {
+        "id": "shield",
+        "name": "equipment.slot.shield",
+        "slots": [
+          "shield"
+        ]
+      },
+      {
+        "id": "garment",
+        "name": "equipment.slot.garment",
+        "slots": [
+          "garment"
+        ]
+      },
+      {
+        "id": "shoes",
+        "name": "equipment.slot.shoes",
+        "slots": [
+          "shoes"
+        ]
+      },
+      {
+        "id": "acc",
+        "name": "equipment.catalogText.t54986b1e0efc",
+        "slots": [
+          "acc"
+        ]
+      },
+      {
+        "id": "mats",
+        "name": "equipment.catalogText.t06318b5bd5be",
+        "slots": null
+      }
+    ],
+    "INVENTORY_SORT_OPTIONS": [
+      {
+        "id": "gs",
+        "name": "equipment.catalogText.tdbb862e31ed1"
+      },
+      {
+        "id": "quality",
+        "name": "equipment.catalogText.tbc2993d61625"
+      },
+      {
+        "id": "tier",
+        "name": "equipment.catalogText.tfdc77859670a"
+      },
+      {
+        "id": "new",
+        "name": "equipment.catalogText.t9fc252c8f717"
+      }
+    ],
+    "ORE_IDS": [
+      1010,
+      1011,
+      984,
+      985,
+      7620,
+      7619
+    ],
+    "FESTIVAL_FRAGMENT_IDS": [
+      22682,
+      6481,
+      11723
+    ],
+    "LEGACY_STARTER_ITEM_IDS": [
+      1101,
+      2101,
+      2301,
+      1601,
+      1701,
+      1501,
+      1201,
+      1301,
+      13101
+    ]
+  }
+}

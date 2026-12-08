@@ -105,32 +105,32 @@
   },
   {
     "id": "item.catalog",
-    "source": "src/entities/item/model/data/equipment.data.ts",
-    "field": "EQUIPMENT_CATALOG",
+    "source": "src/entities/item/data/equipment.data.json",
+    "field": "catalog.EQUIPMENT_CATALOG",
     "mode": "numbers",
     "count": 1496,
     "sha256": "f7e3f77be4706204d8683a3eecf04a79d5167d2f4606ed5b182b430a9302ca14"
   },
   {
     "id": "card.catalog",
-    "source": "src/entities/card/model/data/cards.data.ts",
-    "field": "CARD_CATALOG",
+    "source": "src/entities/card/data/cards.data.json",
+    "field": "catalog.CARD_CATALOG",
     "mode": "numbers",
     "count": 408,
     "sha256": "7a67d475c07e8378755b9b47f16ad2162ee33211cd4ada740d1f91b79511da85"
   },
   {
     "id": "pet.catalog",
-    "source": "src/entities/pet/model/data/pet-catalog.data.ts",
-    "field": "PET_DEFINITIONS",
+    "source": "src/entities/pet/data/pet-catalog.data.json",
+    "field": "catalog.PET_DEFINITIONS",
     "mode": "numbers",
     "count": 100,
     "sha256": "929c8f0ec54fc9e3d41ef830c3dcc95e8b8a0490b15f0a46179d0676f49ad43a"
   },
   {
     "id": "achievement.catalog",
-    "source": "src/entities/achievement/model/data/achievement-catalog.data.ts",
-    "field": "ACHIEVEMENT_DEFINITIONS",
+    "source": "src/entities/achievement/data/achievement-catalog.data.json",
+    "field": "catalog.ACHIEVEMENT_DEFINITIONS",
     "mode": "numbers",
     "count": 318,
     "sha256": "31e8f4035e0e959148d8f6206abba3badadb1351fd523c79edfdb25032629235"
@@ -366,5 +366,109 @@
     "mode": "values",
     "count": 17,
     "sha256": "e844a5a70113c2d855587820e00e59102cc0bc3a324bbb8b4e2dc8209d80a58c"
+  },
+  {
+    "id": "d6.equipment",
+    "source": "src/entities/item/data/equipment.data.json",
+    "field": "catalog",
+    "mode": "numbers",
+    "count": 1523,
+    "sha256": "ea83ba644097719b00fe86a8f3c424c3cd9464fb4f400b43ca65161be82479fd"
+  },
+  {
+    "id": "d6.rarity",
+    "source": "src/entities/item/data/rarity.data.json",
+    "field": "catalog",
+    "mode": "numbers",
+    "count": 88,
+    "sha256": "d1e5101271d324b83b4699f41db85474003b191fa6f9ad1735fde8d810737895"
+  },
+  {
+    "id": "d6.refine",
+    "source": "src/entities/item/data/refine.data.json",
+    "field": "catalog",
+    "mode": "numbers",
+    "count": 68,
+    "sha256": "a968c97e63539675bfcfe91ac4c3c282b230abc1f309b60fcf2c4834390f4352"
+  },
+  {
+    "id": "d6.cards",
+    "source": "src/entities/card/data/cards.data.json",
+    "field": "catalog",
+    "mode": "numbers",
+    "count": 417,
+    "sha256": "60f90b94220b5930d3b3fd7e183727a1754a1e547ed46d49b73afe56fd26f21a"
+  },
+  {
+    "id": "d6.expanded-cards",
+    "source": "src/entities/card/data/expanded-cards.data.json",
+    "field": "catalog",
+    "mode": "numbers",
+    "count": 33,
+    "sha256": "784ca432df88e8ad2f1431081622f6f50c78a08193b9b132528d2ed7e59d0909"
+  },
+  {
+    "id": "d6.jewels",
+    "source": "src/entities/jewel/data/jewels.data.json",
+    "field": "catalog",
+    "mode": "numbers",
+    "count": 106,
+    "sha256": "e6be7f67bd6d0ae7ca110a6495ebe2cb76386c0398aa23b06c07965a0c63d79e"
+  },
+  {
+    "id": "d6.run-items",
+    "source": "src/entities/run-item/data/run-items.data.json",
+    "field": "catalog",
+    "mode": "numbers",
+    "count": 32,
+    "sha256": "41fa58f18159c81d1a6f7042fdb85f0d53645efd8b0092fa1ccc929d790b238a"
+  },
+  {
+    "id": "d6.expanded-run-items",
+    "source": "src/entities/run-item/data/expanded-run-items.data.json",
+    "field": "catalog",
+    "mode": "numbers",
+    "count": 40,
+    "sha256": "1599670b006043e653b71dfd3fb905ed163c4849a0a48b528070cfc48fd06ee4"
+  },
+  {
+    "id": "d6.pet-catalog",
+    "source": "src/entities/pet/data/pet-catalog.data.json",
+    "field": "catalog",
+    "mode": "values",
+    "count": 1,
+    "sha256": "3a12be64d88b9b5a5bcdc54f42b4630930db329231880dc77f5bea34cc746d01"
+  },
+  {
+    "id": "d6.pet-training",
+    "source": "src/entities/pet/data/pet-training.data.json",
+    "field": "catalog",
+    "mode": "numbers",
+    "count": 91,
+    "sha256": "f207198fbe1f1aa5cd237b95fc889f6dde1a020257541fef400c1d453676dbff"
+  },
+  {
+    "id": "d6.cosmetic-catalog",
+    "source": "src/entities/cosmetics/data/cosmetic-catalog.data.json",
+    "field": "catalog",
+    "mode": "numbers",
+    "count": 265,
+    "sha256": "7a5c4ba03262fb0ddb15f35ae21c3bb61ee76990c08cec79059bfe0b12213d59"
+  },
+  {
+    "id": "d6.achievement-catalog",
+    "source": "src/entities/achievement/data/achievement-catalog.data.json",
+    "field": "catalog",
+    "mode": "values",
+    "count": 3,
+    "sha256": "b74221da1c30d5f5c27519e6e1dfb1de42768f72eb41ecc37c571886b0bf5942"
+  },
+  {
+    "id": "d6.inventory-options",
+    "source": "src/entities/account-stash/data/inventory-options.data.json",
+    "field": "catalog",
+    "mode": "numbers",
+    "count": 18,
+    "sha256": "aaf29eb49042053447636c7be10285a76b0926a4f5e34bdfc6af829a826efdbe"
   }
 ]

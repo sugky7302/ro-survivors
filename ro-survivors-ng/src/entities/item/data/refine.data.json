@@ -1,0 +1,124 @@
+{
+  "$schema": "./refine.schema.json",
+  "$source": "main-B5fPZH1M.js 的精煉機率、礦石常數與武器權重。",
+  "catalog": {
+    "MAX_REFINE_LEVEL": 10,
+    "REFINE_SUCCESS_RATES": [
+      100,
+      100,
+      100,
+      100,
+      90,
+      80,
+      60,
+      40,
+      30,
+      20
+    ],
+    "SAFE_REFINE_LEVEL": 4,
+    "REFINE_STAT_STEPS": [
+      0.04,
+      0.04,
+      0.04,
+      0.04,
+      0.06,
+      0.06,
+      0.06,
+      0.12,
+      0.12,
+      0.12
+    ],
+    "REFINE_ORE_IDS": {
+      "phracon": 1010,
+      "emveretarcon": 1011,
+      "oridecon": 984,
+      "elunium": 985,
+      "enrichedOridecon": 7620,
+      "enrichedElunium": 7619
+    },
+    "REFINE_ORE_PRICES": {
+      "984": 350,
+      "985": 250,
+      "1010": 15,
+      "1011": 40
+    },
+    "REFINE_ORES": [
+      {
+        "id": 1010,
+        "key": "phracon",
+        "name": "equipment.catalogText.t3a772567c7d5",
+        "price": 15,
+        "description": "equipment.1010.description"
+      },
+      {
+        "id": 1011,
+        "key": "emveretarcon",
+        "name": "equipment.catalogText.t5602a535f355",
+        "price": 40,
+        "description": "equipment.1011.description"
+      },
+      {
+        "id": 984,
+        "key": "oridecon",
+        "name": "equipment.catalogText.tdf77a231087e",
+        "price": 350,
+        "description": "equipment.984.description"
+      },
+      {
+        "id": 985,
+        "key": "elunium",
+        "name": "equipment.catalogText.t47be778b5dcb",
+        "price": 250,
+        "description": "equipment.985.description"
+      },
+      {
+        "id": 7620,
+        "key": "enrichedOridecon",
+        "name": "equipment.catalogText.t9b78e7d2f51e",
+        "price": null,
+        "description": "equipment.7619.description"
+      },
+      {
+        "id": 7619,
+        "key": "enrichedElunium",
+        "name": "equipment.catalogText.t2c713aad4c1f",
+        "price": null,
+        "description": "equipment.7619.description"
+      }
+    ],
+    "WEAPON_TYPE_POWER_WEIGHTS": {
+      "단검": 0,
+      "너클": 0.15,
+      "채찍": 0.15,
+      "악기": 0.2,
+      "책": 0.25,
+      "롯드": 0.3,
+      "클럽": 0.3,
+      "검": 0.35,
+      "창": 0.4,
+      "도끼": 0.45,
+      "활": 0.55,
+      "권총": 0.55,
+      "라이플": 0.7,
+      "카타르": 0.75,
+      "수리검": 0.75,
+      "샷건": 0.85,
+      "양손검": 0.9,
+      "양손창": 0.95,
+      "양손도끼": 1
+    },
+    "MAGIC_WEAPON_TYPES": [
+      "롯드",
+      "책"
+    ],
+    "MAGIC_WEAPON_ATK_RATIO": 0.4,
+    "SLOT_BASE_DEF": {
+      "armor": 4,
+      "shield": 3,
+      "head_top": 2,
+      "garment": 2,
+      "shoes": 2
+    },
+    "DEF_FORMULA_CONSTANT": 80
+  }
+}

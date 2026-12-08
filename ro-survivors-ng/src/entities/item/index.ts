@@ -30,7 +30,7 @@ export {
   EQUIPMENT_CATALOG,
   RARE_IMPLICIT_DEFINITIONS,
   RARE_IMPLICIT_MAP,
-} from './model/data/equipment.data';
+} from './model/equipment';
 
 export {
   AFFIX_SLOTS_BY_RARITY,
@@ -52,7 +52,7 @@ export {
   TWO_HANDED_WEAPON_TYPES,
   WEAPON_BASE_DAMAGE_RANGE,
   WEAPON_CARD_SLOTS_BY_RARITY,
-} from './model/data/rarity.data';
+} from './model/rarity';
 
 export {
   DEF_FORMULA_CONSTANT,
@@ -67,7 +67,7 @@ export {
   SAFE_REFINE_LEVEL,
   SLOT_BASE_DEF,
   WEAPON_TYPE_POWER_WEIGHTS,
-} from './model/data/refine.data';
+} from './model/refine';
 
 export {
   areAffixesValid,

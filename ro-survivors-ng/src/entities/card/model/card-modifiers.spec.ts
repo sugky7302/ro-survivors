@@ -10,7 +10,7 @@ import {
   type ExpandedCardDefinition,
 } from './card-modifiers';
 import { getOriginalCardExpandedStatusInflicts } from './card.rules';
-import { EXPANDED_CARD_CATALOG, ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS } from './data/expanded-cards.data';
+import { EXPANDED_CARD_CATALOG, ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS } from './expanded-card-catalog';
 
 describe('擴充卡片種族／屬性／體型傷害倍率（RO 同類相加、不同類相乘）', () => {
   it('沒有擴充卡片、沒有目標或條件不符時倍率皆為 1', () => {

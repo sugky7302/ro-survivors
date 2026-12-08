@@ -1,6 +1,6 @@
 import { chestItemsByGroup } from './chest-item-descriptions';
 import { sumRunItemPoints } from './run-item-bonuses';
-import { EXPANDED_RUN_ITEM_LIST } from './data/expanded-run-items.data';
+import { EXPANDED_RUN_ITEM_LIST } from './expanded-run-item-data';
 import { formatRunItemEffectText, formatRunItemEffectValue, type ChestItemEffect } from './run-item-effect';
 import type { Locale, Translator } from '@shared/lib/i18n';
 import type { StatDeltaRow } from '@shared/ui';

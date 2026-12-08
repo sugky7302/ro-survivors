@@ -1,4 +1,4 @@
-import { LEGACY_STARTER_ITEM_IDS } from './data/inventory-options.data';
+import { LEGACY_STARTER_ITEM_IDS } from './inventory-options';
 
 export const ACCOUNT_STASH_STORAGE_KEY = 'ro-survivors.account.v1';
 

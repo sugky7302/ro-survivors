@@ -17,7 +17,7 @@ import {
   JEWEL_MIN_ITEM_TIER,
   JEWEL_SKILL_TABLE,
   JEWEL_VALUE_CURVES,
-} from './data/jewels.data';
+} from './jewel-data';
 import {
   type FixedJewelStatKey,
   type JewelBaseJobId,

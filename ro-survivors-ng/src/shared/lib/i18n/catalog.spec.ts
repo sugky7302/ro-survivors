@@ -1,5 +1,6 @@
 import { createTranslator, loadTranslator } from './catalog';
 import { lookupItemName } from './item-names';
+import { restoreCatalogSource } from './catalog-source';
 import { detectLocale, formatLocale, supportedLocales, type Locale } from './index';
 
 describe('語系與區域格式', () => {
@@ -16,6 +17,15 @@ describe('語系與區域格式', () => {
     expect(formatLocale('en')).toBe('en-GB');
     expect(formatLocale('en', 'interface')).toBe('en-US');
     expect(formatLocale('zh-TW')).toBe('zh-TW');
+  });
+});
+
+describe('靜態目錄來源相容', () => {
+  it('只還原指定領域的舊版名稱及巢狀詞條', () => {
+    const catalog = { catalogSource: { 1104: { name: 'Falchion', effect: { 1: '+1 ATK' } } } };
+    const item = { name: 'equipment.1104.name', effects: ['equipment.1104.effect.1', 'card.1104.name'] };
+    expect(restoreCatalogSource(item, 'equipment', catalog))
+      .toEqual({ name: 'Falchion', effects: ['+1 ATK', 'card.1104.name'] });
   });
 });
 

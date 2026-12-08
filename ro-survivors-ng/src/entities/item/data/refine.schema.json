@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./refine.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "MAX_REFINE_LEVEL": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "REFINE_SUCCESS_RATES": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "SAFE_REFINE_LEVEL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "REFINE_STAT_STEPS": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "REFINE_ORE_IDS": {
+          "readOnly": true,
+          "type": "object",
+          "properties": {
+            "phracon": {
+              "type": "number",
+              "const": 1010
+            },
+            "emveretarcon": {
+              "type": "number",
+              "const": 1011
+            },
+            "oridecon": {
+              "type": "number",
+              "const": 984
+            },
+            "elunium": {
+              "type": "number",
+              "const": 985
+            },
+            "enrichedOridecon": {
+              "type": "number",
+              "const": 7620
+            },
+            "enrichedElunium": {
+              "type": "number",
+              "const": 7619
+            }
+          },
+          "required": [
+            "phracon",
+            "emveretarcon",
+            "oridecon",
+            "elunium",
+            "enrichedOridecon",
+            "enrichedElunium"
+          ],
+          "additionalProperties": false
+        },
+        "REFINE_ORE_PRICES": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "REFINE_ORES": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number",
+                "enum": [
+                  1010,
+                  1011,
+                  984,
+                  985,
+                  7620,
+                  7619
+                ]
+              },
+              "key": {
+                "type": "string",
+                "enum": [
+                  "phracon",
+                  "emveretarcon",
+                  "oridecon",
+                  "elunium",
+                  "enrichedOridecon",
+                  "enrichedElunium"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "price": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "description": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "name",
+              "price",
+              "description"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "WEAPON_TYPE_POWER_WEIGHTS": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "MAGIC_WEAPON_TYPES": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "MAGIC_WEAPON_ATK_RATIO": {
+          "type": "number"
+        },
+        "SLOT_BASE_DEF": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "head_top",
+              "head_mid",
+              "head_low",
+              "armor",
+              "weapon",
+              "shield",
+              "garment",
+              "shoes",
+              "acc"
+            ]
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "DEF_FORMULA_CONSTANT": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "MAX_REFINE_LEVEL",
+        "REFINE_SUCCESS_RATES",
+        "SAFE_REFINE_LEVEL",
+        "REFINE_STAT_STEPS",
+        "REFINE_ORE_IDS",
+        "REFINE_ORE_PRICES",
+        "REFINE_ORES",
+        "WEAPON_TYPE_POWER_WEIGHTS",
+        "MAGIC_WEAPON_TYPES",
+        "MAGIC_WEAPON_ATK_RATIO",
+        "SLOT_BASE_DEF",
+        "DEF_FORMULA_CONSTANT"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

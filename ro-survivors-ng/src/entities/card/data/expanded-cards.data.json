@@ -1,0 +1,241 @@
+{
+  "$schema": "./expanded-cards.schema.json",
+  "$source": "擴充卡片的 RO 來源、掉落與攻防修飾。",
+  "catalog": {
+    "EXPANDED_CARD_CATALOG": {
+      "4071": {
+        "id": 4071,
+        "name": "card.4071.name",
+        "englishName": "card.4071.name",
+        "monster": "orc_zombie",
+        "compound": "garment",
+        "tier": 2,
+        "image": "expansion/cards/4071.png",
+        "expanded": true,
+        "source": "RO official (roidv.com / RateMyServer: Garment, Undead property resistance +30%, FLEE +5)",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4015.effect.1"
+          }
+        ],
+        "defenseModifiers": [
+          {
+            "kind": "elementResist",
+            "target": "undead",
+            "value": 0.3,
+            "expanded": true,
+            "text": "card.4071.effect.2"
+          }
+        ]
+      },
+      "4116": {
+        "id": 4116,
+        "name": "card.4116.name",
+        "englishName": "card.4116.name",
+        "monster": "isis",
+        "compound": "garment",
+        "tier": 2,
+        "image": "expansion/cards/4116.png",
+        "expanded": true,
+        "source": "RO official (roidv.com / RateMyServer: Garment, Shadow property resistance +30%, FLEE +5)",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4015.effect.1"
+          }
+        ],
+        "defenseModifiers": [
+          {
+            "kind": "elementResist",
+            "target": "shadow",
+            "value": 0.3,
+            "expanded": true,
+            "text": "card.4116.effect.2"
+          }
+        ]
+      },
+      "4126": {
+        "id": 4126,
+        "name": "card.4126.name",
+        "englishName": "card.4126.name",
+        "monster": "minorous",
+        "compound": "weapon",
+        "tier": 2,
+        "image": "expansion/cards/4126.png",
+        "expanded": true,
+        "source": "RO official (roidv.com / RateMyServer: Weapon, +15% damage to Large size, ATK +5)",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "atk",
+                "value": 5
+              }
+            ],
+            "text": "card.4126.effect.1"
+          }
+        ],
+        "attackModifiers": [
+          {
+            "kind": "size",
+            "target": "large",
+            "value": 0.15,
+            "expanded": true,
+            "text": "card.4126.effect.2"
+          }
+        ]
+      },
+      "4188": {
+        "id": 4188,
+        "name": "card.4188.name",
+        "englishName": "card.4188.name",
+        "monster": "leib_olmai",
+        "compound": "headgear",
+        "tier": 2,
+        "image": "expansion/cards/4188.png",
+        "expanded": true,
+        "source": "RO official (roidv.com / RateMyServer / Divine Pride: Headgear, Fire property resistance +10%; Red Blood drop omitted)",
+        "bonuses": [],
+        "defenseModifiers": [
+          {
+            "kind": "elementResist",
+            "target": "fire",
+            "value": 0.1,
+            "expanded": true,
+            "text": "card.4188.effect.1"
+          }
+        ]
+      },
+      "4318": {
+        "id": 4318,
+        "name": "card.4318.name",
+        "englishName": "card.4318.name",
+        "monster": "stormy_knight",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "expansion/cards/4318.png",
+        "expanded": true,
+        "source": "RO official (iRO Wiki / RateMyServer / roidv.com: Weapon, 20% chance to Freeze target on physical attack; 2% auto-cast Lv1 Storm Gust not implemented)",
+        "bonuses": [],
+        "statusInflicts": [
+          {
+            "statusId": "freeze",
+            "chance": 0.2,
+            "expanded": true,
+            "text": "card.4318.effect.1"
+          }
+        ]
+      },
+      "4324": {
+        "id": 4324,
+        "name": "card.4324.name",
+        "englishName": "card.4324.name",
+        "monster": "hatii",
+        "compound": "armor",
+        "tier": 3,
+        "image": "expansion/cards/4324.png",
+        "expanded": true,
+        "source": "RO official (iRO Wiki / RateMyServer / roidv.com: Armor, 50% chance to Freeze melee physical attacker when hit; Garm Baby set bonus not implemented)",
+        "bonuses": [],
+        "statusOnHitTaken": [
+          {
+            "statusId": "freeze",
+            "chance": 0.5,
+            "melee": true,
+            "expanded": true,
+            "text": "card.4324.effect.1"
+          }
+        ]
+      },
+      "4340": {
+        "id": 4340,
+        "name": "card.4340.name",
+        "englishName": "card.4340.name",
+        "monster": "teddy_bear",
+        "compound": "shield",
+        "tier": 2,
+        "image": "expansion/cards/4340.png",
+        "expanded": true,
+        "source": "RO official (roidv.com / Divine Pride: Shield, -30% damage from Undead race)",
+        "bonuses": [],
+        "defenseModifiers": [
+          {
+            "kind": "raceResist",
+            "target": "undead",
+            "value": 0.3,
+            "expanded": true,
+            "text": "card.4340.effect.1"
+          }
+        ]
+      },
+      "4375": {
+        "id": 4375,
+        "name": "card.4375.name",
+        "englishName": "card.4375.name",
+        "monster": "orc_baby",
+        "compound": "garment",
+        "tier": 2,
+        "image": "expansion/cards/4375.png",
+        "expanded": true,
+        "source": "RO official (roidv.com / Divine Pride: Garment, Neutral property resistance +10%, FLEE +10; +9 refine bonus deferred)",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.1
+              }
+            ],
+            "text": "card.4375.effect.1"
+          }
+        ],
+        "defenseModifiers": [
+          {
+            "kind": "elementResist",
+            "target": "neutral",
+            "value": 0.1,
+            "expanded": true,
+            "text": "card.4375.effect.2"
+          }
+        ]
+      }
+    },
+    "EXPANDED_CARD_DROPS": [
+      {
+        "monsterId": "stormy_knight",
+        "cardId": 4318,
+        "slot": "weapon",
+        "tier": 3,
+        "expanded": true
+      },
+      {
+        "monsterId": "hatii",
+        "cardId": 4324,
+        "slot": "armor",
+        "tier": 3,
+        "expanded": true
+      }
+    ],
+    "ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS": {
+      "4024": [
+        {
+          "statusId": "sleep",
+          "chance": 0.05,
+          "expanded": true,
+          "text": "card.4024.expandedEffect.1"
+        }
+      ]
+    }
+  }
+}

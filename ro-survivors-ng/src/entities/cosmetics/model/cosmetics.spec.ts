@@ -28,7 +28,8 @@ describe('外觀收藏規則', () => {
     expect(festivalCosmeticIds(1)).not.toContain(2270);
     expect(nextTowerCosmetic(empty, 100)).toBeUndefined();
     const tower: readonly CosmeticDefinition[] = [
-      { id: 2, slot: 'head_mid', tower: 2 }, { id: 1, slot: 'head_top', tower: 1 },
+      { id: 2, slot: 'head_mid', tower: 2, nameKey: 'equipment.2.wardrobeName' },
+      { id: 1, slot: 'head_top', tower: 1, nameKey: 'equipment.1.wardrobeName' },
     ];
     expect(nextTowerCosmetic(empty, 2, tower)).toBe(1);
     expect(nextTowerCosmetic({ ...empty, owned: [1] }, 2, tower)).toBe(2);

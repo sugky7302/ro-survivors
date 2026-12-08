@@ -1,0 +1,470 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./jewels.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "JEWEL_COLORS": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "g",
+              "r",
+              "y",
+              "o",
+              "b"
+            ]
+          }
+        },
+        "JEWEL_MIN_ITEM_TIER": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "JEWEL_DOUBLE_SOCKET_MIN_QUALITY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "JEWEL_TWO_HANDED_MULTIPLIER": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "JEWEL_EASY_MODE_DROP_CHANCE": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "JEWEL_BASIC_SKILL_PREFIX": {
+          "type": "string",
+          "minLength": 1
+        },
+        "JEWEL_COLOR_META": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "g",
+              "r",
+              "y",
+              "o",
+              "b"
+            ]
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "color": {
+                "type": "string",
+                "enum": [
+                  "g",
+                  "r",
+                  "y",
+                  "o",
+                  "b"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "colorLabel": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "css": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "allowedSlots": {
+                "anyOf": [
+                  {
+                    "readOnly": true,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "description": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              }
+            },
+            "required": [
+              "color",
+              "name",
+              "colorLabel",
+              "icon",
+              "css",
+              "allowedSlots",
+              "description"
+            ],
+            "additionalProperties": false
+          },
+          "required": [
+            "g",
+            "r",
+            "y",
+            "o",
+            "b"
+          ]
+        },
+        "JEWEL_FIXED_STATS": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "g",
+              "o",
+              "b"
+            ]
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "str",
+                "agi",
+                "vit",
+                "int",
+                "dex",
+                "luk",
+                "crit",
+                "cd",
+                "area",
+                "critDmg",
+                "hp",
+                "regen",
+                "dr"
+              ]
+            }
+          },
+          "required": [
+            "g",
+            "o",
+            "b"
+          ]
+        },
+        "JEWEL_FIXED_STAT_TO_PLAYER_STAT": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "str",
+              "agi",
+              "vit",
+              "int",
+              "dex",
+              "luk",
+              "crit",
+              "cd",
+              "area",
+              "critDmg",
+              "hp",
+              "regen",
+              "dr"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": [
+            "str",
+            "agi",
+            "vit",
+            "int",
+            "dex",
+            "luk",
+            "crit",
+            "cd",
+            "area",
+            "critDmg",
+            "hp",
+            "regen",
+            "dr"
+          ]
+        },
+        "JEWEL_FIXED_STAT_LABELS": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "str",
+              "agi",
+              "vit",
+              "int",
+              "dex",
+              "luk",
+              "crit",
+              "cd",
+              "area",
+              "critDmg",
+              "hp",
+              "regen",
+              "dr"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+          },
+          "required": [
+            "str",
+            "agi",
+            "vit",
+            "int",
+            "dex",
+            "luk",
+            "crit",
+            "cd",
+            "area",
+            "critDmg",
+            "hp",
+            "regen",
+            "dr"
+          ]
+        },
+        "JEWEL_UTILITY_LABELS": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "haste",
+              "area",
+              "reach",
+              "pierce"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+          },
+          "required": [
+            "haste",
+            "area",
+            "reach",
+            "pierce"
+          ]
+        },
+        "JEWEL_VALUE_CURVES": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 5,
+            "maxItems": 5
+          }
+        },
+        "JEWEL_SKILL_TABLE": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "swordsman",
+              "mage",
+              "archer",
+              "acolyte",
+              "thief",
+              "merchant"
+            ]
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "readOnly": true,
+              "type": "object",
+              "properties": {
+                "dmg": {
+                  "type": "boolean"
+                },
+                "utils": {
+                  "readOnly": true,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "haste",
+                      "area",
+                      "reach",
+                      "pierce"
+                    ]
+                  }
+                },
+                "legacy": {
+                  "readOnly": true,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "haste",
+                      "area",
+                      "reach",
+                      "pierce"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "dmg",
+                "utils"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "swordsman",
+            "mage",
+            "archer",
+            "acolyte",
+            "thief",
+            "merchant"
+          ]
+        },
+        "JEWEL_BREAK_DUST": {
+          "readOnly": true,
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "JEWEL_CRAFT_DUST_COST": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "JEWEL_CRAFT_KAFRA_COST": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "JEWEL_CRAFT_QUALITY_ODDS": {
+          "readOnly": true,
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 5,
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "JEWEL_COLORS",
+        "JEWEL_MIN_ITEM_TIER",
+        "JEWEL_DOUBLE_SOCKET_MIN_QUALITY",
+        "JEWEL_TWO_HANDED_MULTIPLIER",
+        "JEWEL_EASY_MODE_DROP_CHANCE",
+        "JEWEL_BASIC_SKILL_PREFIX",
+        "JEWEL_COLOR_META",
+        "JEWEL_FIXED_STATS",
+        "JEWEL_FIXED_STAT_TO_PLAYER_STAT",
+        "JEWEL_FIXED_STAT_LABELS",
+        "JEWEL_UTILITY_LABELS",
+        "JEWEL_VALUE_CURVES",
+        "JEWEL_SKILL_TABLE",
+        "JEWEL_BREAK_DUST",
+        "JEWEL_CRAFT_DUST_COST",
+        "JEWEL_CRAFT_KAFRA_COST",
+        "JEWEL_CRAFT_QUALITY_ODDS"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

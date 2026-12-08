@@ -1,0 +1,552 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./expanded-cards.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "EXPANDED_CARD_CATALOG": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "englishName": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "monster": {
+                "type": "string",
+                "minLength": 1
+              },
+              "compound": {
+                "type": "string",
+                "enum": [
+                  "weapon",
+                  "headgear",
+                  "armor",
+                  "shield",
+                  "garment",
+                  "shoes",
+                  "accessory"
+                ]
+              },
+              "tier": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "image": {
+                "type": "string"
+              },
+              "bonuses": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "readOnly": true,
+                  "type": "object",
+                  "properties": {
+                    "effects": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "readOnly": true,
+                        "type": "object",
+                        "properties": {
+                          "stat": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "stat",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "text": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                    }
+                  },
+                  "required": [
+                    "effects",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "expanded": {
+                "type": "boolean",
+                "const": true
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "attackModifiers": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "element"
+                        },
+                        "target": {
+                          "type": "string",
+                          "enum": [
+                            "neutral",
+                            "water",
+                            "earth",
+                            "fire",
+                            "wind",
+                            "poison",
+                            "holy",
+                            "shadow",
+                            "ghost",
+                            "undead"
+                          ]
+                        },
+                        "value": {
+                          "type": "number"
+                        },
+                        "expanded": {
+                          "type": "boolean"
+                        },
+                        "text": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "target",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "race"
+                        },
+                        "target": {
+                          "type": "string",
+                          "enum": [
+                            "formless",
+                            "undead",
+                            "brute",
+                            "plant",
+                            "insect",
+                            "fish",
+                            "demon",
+                            "demihuman",
+                            "angel",
+                            "dragon"
+                          ]
+                        },
+                        "value": {
+                          "type": "number"
+                        },
+                        "expanded": {
+                          "type": "boolean"
+                        },
+                        "text": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "target",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "size"
+                        },
+                        "target": {
+                          "type": "string",
+                          "enum": [
+                            "small",
+                            "medium",
+                            "large"
+                          ]
+                        },
+                        "value": {
+                          "type": "number"
+                        },
+                        "expanded": {
+                          "type": "boolean"
+                        },
+                        "text": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "target",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "defenseModifiers": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "elementResist"
+                        },
+                        "target": {
+                          "type": "string",
+                          "enum": [
+                            "neutral",
+                            "water",
+                            "earth",
+                            "fire",
+                            "wind",
+                            "poison",
+                            "holy",
+                            "shadow",
+                            "ghost",
+                            "undead"
+                          ]
+                        },
+                        "value": {
+                          "type": "number"
+                        },
+                        "expanded": {
+                          "type": "boolean"
+                        },
+                        "text": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "target",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "raceResist"
+                        },
+                        "target": {
+                          "type": "string",
+                          "enum": [
+                            "formless",
+                            "undead",
+                            "brute",
+                            "plant",
+                            "insect",
+                            "fish",
+                            "demon",
+                            "demihuman",
+                            "angel",
+                            "dragon"
+                          ]
+                        },
+                        "value": {
+                          "type": "number"
+                        },
+                        "expanded": {
+                          "type": "boolean"
+                        },
+                        "text": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "target",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "sizeResist"
+                        },
+                        "target": {
+                          "type": "string",
+                          "enum": [
+                            "small",
+                            "medium",
+                            "large"
+                          ]
+                        },
+                        "value": {
+                          "type": "number"
+                        },
+                        "expanded": {
+                          "type": "boolean"
+                        },
+                        "text": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "target",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "statusInflicts": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "readOnly": true,
+                  "type": "object",
+                  "properties": {
+                    "statusId": {
+                      "type": "string",
+                      "enum": [
+                        "sleep",
+                        "curse",
+                        "silence",
+                        "freeze"
+                      ]
+                    },
+                    "chance": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "expanded": {
+                      "type": "boolean"
+                    },
+                    "text": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                    }
+                  },
+                  "required": [
+                    "statusId",
+                    "chance"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "statusOnHitTaken": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "readOnly": true,
+                  "type": "object",
+                  "properties": {
+                    "statusId": {
+                      "type": "string",
+                      "enum": [
+                        "sleep",
+                        "curse",
+                        "silence",
+                        "freeze"
+                      ]
+                    },
+                    "chance": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "expanded": {
+                      "type": "boolean"
+                    },
+                    "text": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                    },
+                    "melee": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "statusId",
+                    "chance"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "monster",
+              "compound",
+              "tier",
+              "bonuses",
+              "expanded",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "EXPANDED_CARD_DROPS": {
+          "readOnly": true,
+          "type": "array",
+          "items": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "monsterId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cardId": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "slot": {
+                "type": "string",
+                "enum": [
+                  "weapon",
+                  "headgear",
+                  "armor",
+                  "shield",
+                  "garment",
+                  "shoes",
+                  "accessory"
+                ]
+              },
+              "tier": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "expanded": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "monsterId",
+              "cardId",
+              "slot",
+              "tier",
+              "expanded"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "readOnly": true,
+              "type": "object",
+              "properties": {
+                "statusId": {
+                  "type": "string",
+                  "enum": [
+                    "sleep",
+                    "curse",
+                    "silence",
+                    "freeze"
+                  ]
+                },
+                "chance": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "expanded": {
+                  "type": "boolean"
+                },
+                "text": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                }
+              },
+              "required": [
+                "statusId",
+                "chance"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "required": [
+        "EXPANDED_CARD_CATALOG",
+        "EXPANDED_CARD_DROPS",
+        "ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

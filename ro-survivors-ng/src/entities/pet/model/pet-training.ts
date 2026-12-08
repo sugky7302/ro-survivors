@@ -1,5 +1,5 @@
 import { PET_CATALOG, type PetId } from './pet';
-import { PET_SIGNATURES } from './data/pet-training.data';
+import { PET_SIGNATURES } from './pet-training-data';
 import {
   PET_SIGNATURE_COST, PET_TRAINING_COST, type PetSignatureDefinition, type PetTraining, type PetTrainingChoice,
   type PetTrainingId,

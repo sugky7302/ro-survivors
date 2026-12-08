@@ -88,3 +88,4 @@ interface EquippedPet { pet?: string }
 | 2026-12-08 | 把寵物的平常跟隨位置移得更遠。 | 新版廣場與戰鬥使用 80 世界單位的側後方停靠點。受地形阻擋時調整。 | [aa27330](https://github.com/sugky7302/ro-survivors/commit/aa2733074fcc8281f6ed7afdbba80a88d4afe842) | 已完成 |
 | 2026-12-08 | 在寵物管理員開放訓練。解鎖後寵物會撿回角色範圍外的經驗結晶與金幣。 | 原作沒有寵物訓練與協助拾取。新版以寵物管理員承接指定入口。 | [aa27330](https://github.com/sugky7302/ro-survivors/commit/aa2733074fcc8281f6ed7afdbba80a88d4afe842) | 已完成 |
 | 2026-12-08 | 加入可升降階的拾取訓練與每種寵物的專屬技能。在本機存檔保存。 | 新增帳號 Zeny 錢包、技能價格、前置條件、退費與重置。 | [aa27330](https://github.com/sugky7302/ro-survivors/commit/aa2733074fcc8281f6ed7afdbba80a88d4afe842) | 已完成 |
+| 2026-12-09 | 寵物圖鑑及專屬技能改用 JSON。 | 新版保留既有寵物識別碼、冷卻、成長與語言 key。 | 待提交 | 已交件（D6、第 256 批） |

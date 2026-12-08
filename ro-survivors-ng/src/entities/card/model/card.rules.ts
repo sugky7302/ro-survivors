@@ -4,12 +4,12 @@
  */
 
 import type { CardStatusInflictModifier, ExpandedCardDefinition } from './card-modifiers';
-import { CARD_ART_ALIASES, CARD_CATALOG } from './data/cards.data';
+import { CARD_ART_ALIASES, CARD_CATALOG } from './card-catalog';
 import {
   EXPANDED_CARD_CATALOG,
   EXPANDED_CARD_DROPS,
   ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
-} from './data/expanded-cards.data';
+} from './expanded-card-catalog';
 import type {
   CardCompoundSlot,
   CardDefinition,

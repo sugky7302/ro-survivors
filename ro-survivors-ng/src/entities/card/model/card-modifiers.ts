@@ -1,3 +1,4 @@
+import { CardTargetElement, CardTargetRace, CardTargetSize, CardStatusInflictId } from './card-identifiers';
 /**
  * 擴充內容（E2）卡片種族／屬性／體型傷害倍率與抗性減傷純規則。
  *
@@ -14,48 +15,7 @@
  *   種族／屬性／體型聯集型別與 `@entities/monster` 結構相容，高層可直接傳入 `MonsterAttributes`。
  */
 
-import type { CardDefinition } from './types';
-
-/** 與 `@entities/monster` `MonsterElement` 結構相容之 RO 十大屬性識別碼。 */
-export const CardTargetElement = {
-  Neutral: 'neutral',
-  Water: 'water',
-  Earth: 'earth',
-  Fire: 'fire',
-  Wind: 'wind',
-  Poison: 'poison',
-  Holy: 'holy',
-  Shadow: 'shadow',
-  Ghost: 'ghost',
-  Undead: 'undead',
-} as const;
-/** 由 CardTargetElement 常數取得可用值。 */
-export type CardTargetElement = (typeof CardTargetElement)[keyof typeof CardTargetElement];
-
-/** 與 `@entities/monster` `MonsterRace` 結構相容之 RO 十大種族識別碼。 */
-export const CardTargetRace = {
-  Formless: 'formless',
-  Undead: 'undead',
-  Brute: 'brute',
-  Plant: 'plant',
-  Insect: 'insect',
-  Fish: 'fish',
-  Demon: 'demon',
-  Demihuman: 'demihuman',
-  Angel: 'angel',
-  Dragon: 'dragon',
-} as const;
-/** 由 CardTargetRace 常數取得可用值。 */
-export type CardTargetRace = (typeof CardTargetRace)[keyof typeof CardTargetRace];
-
-/** 與 `@entities/monster` `MonsterSize` 結構相容之 RO 三種體型識別碼。 */
-export const CardTargetSize = {
-  Small: 'small',
-  Medium: 'medium',
-  Large: 'large',
-} as const;
-/** 由 CardTargetSize 常數取得可用值。 */
-export type CardTargetSize = (typeof CardTargetSize)[keyof typeof CardTargetSize];
+import type { ExpandedCardDefinition } from './expanded-cards.schema';
 
 /** 受擊目標之種族、屬性、體型資訊（與 `MonsterAttributes` 結構相容）。 */
 export interface CardTargetProfile {
@@ -79,16 +39,6 @@ export type CardDefenseModifier =
 /** 擴充卡片可攜帶的條件式戰鬥修正（皆屬擴充內容 E2）。 */
 export type CardTargetModifier = CardAttackModifier | CardDefenseModifier;
 
-/** 擴充卡片對一般怪物可施加的 E3 玩家對怪物異常狀態（與 `@entities/status-effect` 結構相容）。 */
-export const CardStatusInflictId = {
-  Sleep: 'sleep',
-  Curse: 'curse',
-  Silence: 'silence',
-  Freeze: 'freeze',
-} as const;
-/** 由 CardStatusInflictId 常數取得可用值。 */
-export type CardStatusInflictId = (typeof CardStatusInflictId)[keyof typeof CardStatusInflictId];
-
 /** 擴充卡片命中怪物時附帶異常狀態的觸發詞綴（`chance` 為 0..1 基礎機率）。 */
 export interface CardStatusInflictModifier {
   readonly statusId: CardStatusInflictId;
@@ -107,15 +57,7 @@ export interface CardStatusOnHitTakenModifier {
 }
 
 /** 擴充卡片靜態定義（獨立於原作 `CARD_CATALOG`，一律帶 `expanded: true` 與 RO 來源紀錄）。 */
-export interface ExpandedCardDefinition extends CardDefinition {
-  readonly expanded: true;
-  /** RO 官方效果與台版譯名核對來源說明。 */
-  readonly source: string;
-  readonly attackModifiers?: readonly CardAttackModifier[];
-  readonly defenseModifiers?: readonly CardDefenseModifier[];
-  readonly statusInflicts?: readonly CardStatusInflictModifier[];
-  readonly statusOnHitTaken?: readonly CardStatusOnHitTakenModifier[];
-}
+export type { ExpandedCardDefinition } from './expanded-cards.schema';
 
 /**
  * 依裝備插槽上的卡片編號列表收集擴充卡片的攻擊／防禦修正。
@@ -304,3 +246,5 @@ export function computeCardDefenseReduction(
 ): number {
   return 1 - computeCardDefenseMultiplier(modifiers, incoming, expanded);
 }
+
+export { CardTargetElement, CardTargetRace, CardTargetSize, CardStatusInflictId } from './card-identifiers';

@@ -28,7 +28,7 @@ export function fingerprintData(root, tables) {
   const load = createStaticModuleLoader(root);
   return tables.map((table) => {
     const { field, mode, source } = table;
-    const value = load(source)[field];
+    const value = field.split('.').reduce((entry, key) => entry?.[key], load(source));
     if (!value || typeof value !== 'object') throw new Error(`${source} 缺少資料欄位 ${field}。`);
     if (mode !== 'values' && mode !== 'numbers') throw new Error(`${table.id} 的快照模式無效。`);
     const captured = mode === 'numbers' ? collectNumbers(value) : canonicalValue(value);

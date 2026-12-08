@@ -5,7 +5,7 @@ import { readForgeState } from './forge.rules';
  * 獨立成檔以避免 equipment.rules ↔ refine.rules 循環依賴。
  */
 
-import { EQUIPMENT_CATALOG } from './data/equipment.data';
+import { EQUIPMENT_CATALOG } from './equipment';
 import {
   getAffixStatEffects,
   getEffectiveItemTier,

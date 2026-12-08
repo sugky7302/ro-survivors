@@ -1,0 +1,663 @@
+{
+  "$schema": "./jewels.schema.json",
+  "$source": "main-B5fPZH1M.js 的 bd、h_、fw、hy、Ti、Gr、Ul、Tr、Ar、A5 與寶石常數。",
+  "catalog": {
+    "JEWEL_COLORS": [
+      "g",
+      "r",
+      "y",
+      "o",
+      "b"
+    ],
+    "JEWEL_MIN_ITEM_TIER": 3,
+    "JEWEL_DOUBLE_SOCKET_MIN_QUALITY": 5,
+    "JEWEL_TWO_HANDED_MULTIPLIER": 2,
+    "JEWEL_EASY_MODE_DROP_CHANCE": 0.33,
+    "JEWEL_BASIC_SKILL_PREFIX": "basic",
+    "JEWEL_COLOR_META": {
+      "g": {
+        "color": "g",
+        "name": "equipment.catalogText.t22553909f7bf",
+        "colorLabel": "equipment.catalogText.tdb6bec120e64",
+        "icon": "jewel_g",
+        "css": "#3ddc5a",
+        "allowedSlots": null,
+        "description": "equipment.catalogText.t1cc6d9786489"
+      },
+      "r": {
+        "color": "r",
+        "name": "equipment.catalogText.t4144a28abd3c",
+        "colorLabel": "equipment.catalogText.t858840faacca",
+        "icon": "jewel_r",
+        "css": "#e8434a",
+        "allowedSlots": [
+          "weapon",
+          "shield"
+        ],
+        "description": "equipment.catalogText.t96a19851ee46"
+      },
+      "y": {
+        "color": "y",
+        "name": "equipment.catalogText.t5b44d5b48ec9",
+        "colorLabel": "equipment.catalogText.t055b393ec7d8",
+        "icon": "jewel_y",
+        "css": "#e0b21a",
+        "allowedSlots": [
+          "acc"
+        ],
+        "description": "equipment.catalogText.t61435df10e60"
+      },
+      "o": {
+        "color": "o",
+        "name": "equipment.catalogText.t6be18e5b0294",
+        "colorLabel": "equipment.catalogText.tc287617e9015",
+        "icon": "jewel_o",
+        "css": "#ff9a2e",
+        "allowedSlots": [
+          "head_top",
+          "head_mid",
+          "head_low"
+        ],
+        "description": "equipment.catalogText.t04ff280b25cf"
+      },
+      "b": {
+        "color": "b",
+        "name": "equipment.catalogText.t086fe3715281",
+        "colorLabel": "equipment.catalogText.t62836399b345",
+        "icon": "jewel_b",
+        "css": "#3aa8e8",
+        "allowedSlots": [
+          "armor",
+          "garment",
+          "shoes"
+        ],
+        "description": "equipment.catalogText.t5e23da33b79a"
+      }
+    },
+    "JEWEL_FIXED_STATS": {
+      "g": [
+        "str",
+        "agi",
+        "vit",
+        "int",
+        "dex",
+        "luk"
+      ],
+      "o": [
+        "crit",
+        "cd",
+        "area",
+        "critDmg"
+      ],
+      "b": [
+        "hp",
+        "regen",
+        "dr"
+      ]
+    },
+    "JEWEL_FIXED_STAT_TO_PLAYER_STAT": {
+      "str": "str",
+      "agi": "agi",
+      "vit": "vit",
+      "int": "int",
+      "dex": "dex",
+      "luk": "luk",
+      "crit": "critChance",
+      "cd": "haste",
+      "area": "areaMult",
+      "critDmg": "critMult",
+      "hp": "maxHp",
+      "regen": "regen",
+      "dr": "damageReduction"
+    },
+    "JEWEL_FIXED_STAT_LABELS": {
+      "str": "equipment.catalogText.t57b783f810ac",
+      "agi": "equipment.catalogText.ta13395b14b42",
+      "vit": "equipment.catalogText.t22bc1ec22d58",
+      "int": "equipment.catalogText.t6267f37775c0",
+      "dex": "equipment.catalogText.tca9a5e50a221",
+      "luk": "equipment.catalogText.td103d89e2df2",
+      "crit": "equipment.catalogText.t546baf50fa85",
+      "cd": "equipment.catalogText.t4f42f23cb105",
+      "area": "equipment.catalogText.t3d4bce390590",
+      "critDmg": "equipment.catalogText.ta8ddc47ce684",
+      "hp": "equipment.catalogText.t09e5d295d045",
+      "regen": "equipment.catalogText.t7196bbe1511e",
+      "dr": "equipment.catalogText.td6889a6db702"
+    },
+    "JEWEL_UTILITY_LABELS": {
+      "haste": "equipment.catalogText.t4f42f23cb105",
+      "area": "equipment.catalogText.t3d4bce390590",
+      "reach": "equipment.catalogText.t853b96884247",
+      "pierce": "equipment.catalogText.t523c3f85233a"
+    },
+    "JEWEL_VALUE_CURVES": {
+      "str": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "agi": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "vit": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "int": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "dex": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "luk": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "crit": [
+        0.01,
+        0.015,
+        0.02,
+        0.025,
+        0.03
+      ],
+      "cd": [
+        0.02,
+        0.025,
+        0.03,
+        0.04,
+        0.06
+      ],
+      "area": [
+        0.03,
+        0.04,
+        0.05,
+        0.06,
+        0.09
+      ],
+      "critDmg": [
+        0.05,
+        0.06,
+        0.075,
+        0.1,
+        0.15
+      ],
+      "hp": [
+        15,
+        19,
+        23,
+        30,
+        45
+      ],
+      "regen": [
+        0.5,
+        0.6,
+        0.75,
+        1,
+        1.5
+      ],
+      "dr": [
+        0.005,
+        0.0075,
+        0.01,
+        0.0125,
+        0.015
+      ],
+      "dmg": [
+        0.04,
+        0.05,
+        0.06,
+        0.08,
+        0.12
+      ],
+      "u:haste": [
+        0.04,
+        0.05,
+        0.06,
+        0.08,
+        0.12
+      ],
+      "u:area": [
+        0.05,
+        0.06,
+        0.08,
+        0.1,
+        0.15
+      ],
+      "u:reach": [
+        0.05,
+        0.06,
+        0.08,
+        0.1,
+        0.15
+      ],
+      "u:pierce": [
+        0.01,
+        0.02,
+        0.03,
+        0.04,
+        0.05
+      ]
+    },
+    "JEWEL_SKILL_TABLE": {
+      "swordsman": {
+        "basic": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "reach"
+          ]
+        },
+        "bash": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "reach"
+          ]
+        },
+        "magnum": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "sword_dance": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "provoke": {
+          "dmg": false,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "demoralizing_shout": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "shield_bash": {
+          "dmg": true,
+          "utils": [
+            "haste"
+          ],
+          "legacy": [
+            "pierce"
+          ]
+        },
+        "endure": {
+          "dmg": false,
+          "utils": [
+            "haste"
+          ]
+        },
+        "hp_recovery": {
+          "dmg": false,
+          "utils": [
+            "haste"
+          ]
+        }
+      },
+      "mage": {
+        "basic": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "pierce"
+          ]
+        },
+        "napalm": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "fire_wall": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "thunderstorm": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "firebolt": {
+          "dmg": true,
+          "utils": [
+            "haste"
+          ]
+        },
+        "coldbolt": {
+          "dmg": true,
+          "utils": [
+            "haste"
+          ]
+        },
+        "lightning": {
+          "dmg": true,
+          "utils": [
+            "haste"
+          ]
+        },
+        "soul_strike": {
+          "dmg": true,
+          "utils": [
+            "haste"
+          ]
+        },
+        "frost_diver": {
+          "dmg": false,
+          "utils": [
+            "haste"
+          ]
+        },
+        "sight": {
+          "dmg": true,
+          "utils": [
+            "haste"
+          ]
+        }
+      },
+      "archer": {
+        "basic": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "pierce"
+          ]
+        },
+        "double_strafe": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "pierce"
+          ]
+        },
+        "arrow_repel": {
+          "dmg": true,
+          "utils": [
+            "haste"
+          ],
+          "legacy": [
+            "pierce"
+          ]
+        },
+        "retreat": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "pierce"
+          ]
+        },
+        "arrow_shower": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "arrow_rain": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "fire_arrow": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "arcane_shot": {
+          "dmg": true,
+          "utils": [
+            "haste"
+          ]
+        },
+        "concentration": {
+          "dmg": false,
+          "utils": [
+            "haste"
+          ]
+        }
+      },
+      "acolyte": {
+        "basic": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "reach",
+            "pierce"
+          ]
+        },
+        "holy_smite": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "reach"
+          ]
+        },
+        "heal": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "decrease_agi": {
+          "dmg": false,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "signum_crucis": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "aqua_benedicta": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "holy_light": {
+          "dmg": true,
+          "utils": [
+            "haste"
+          ]
+        },
+        "ruwach": {
+          "dmg": true,
+          "utils": [
+            "haste"
+          ]
+        },
+        "blessing": {
+          "dmg": false,
+          "utils": [
+            "haste"
+          ]
+        }
+      },
+      "thief": {
+        "basic": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "reach"
+          ]
+        },
+        "envenom": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "reach"
+          ]
+        },
+        "sand_attack": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area",
+            "reach"
+          ]
+        },
+        "poison_bomb": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area",
+            "reach"
+          ]
+        },
+        "fan_of_knives": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "caltrops": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "throw_stone": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "pierce"
+          ]
+        },
+        "shadowstep": {
+          "dmg": false,
+          "utils": [
+            "haste"
+          ]
+        },
+        "hiding": {
+          "dmg": false,
+          "utils": [
+            "haste"
+          ]
+        }
+      },
+      "merchant": {
+        "basic": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "reach"
+          ]
+        },
+        "mammonite": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "reach"
+          ]
+        },
+        "cart_revolution": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area",
+            "reach"
+          ]
+        },
+        "cart_rush": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area",
+            "reach"
+          ]
+        },
+        "zeny_rain": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "vending": {
+          "dmg": true,
+          "utils": [
+            "haste",
+            "area"
+          ]
+        },
+        "crazy_uproar": {
+          "dmg": false,
+          "utils": [
+            "haste"
+          ]
+        },
+        "enlarge_weight": {
+          "dmg": false,
+          "utils": [
+            "haste"
+          ]
+        }
+      }
+    },
+    "JEWEL_BREAK_DUST": [
+      20,
+      40,
+      70,
+      100,
+      160
+    ],
+    "JEWEL_CRAFT_DUST_COST": 100,
+    "JEWEL_CRAFT_KAFRA_COST": 1000,
+    "JEWEL_CRAFT_QUALITY_ODDS": [
+      35,
+      30,
+      20,
+      11.5,
+      3.5
+    ]
+  }
+}

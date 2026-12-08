@@ -1,0 +1,166 @@
+{
+  "$schema": "./expanded-run-items.schema.json",
+  "$source": "擴充 E4 寶箱道具、料理與可累加效果。",
+  "catalog": {
+    "EXPANDED_RUN_ITEM_LIST": [
+      {
+        "id": "d_mugwort_mochi",
+        "slot": "dish",
+        "name": "equipment.catalogText.teddd79647cee",
+        "icon": 554,
+        "range": [
+          0.1,
+          0.2
+        ],
+        "unit": false,
+        "expanded": true,
+        "source": "RO Mochi (item 554) adapted for E4 dish slot",
+        "displayEffects": [
+          {
+            "kind": "statusResist",
+            "min": 10,
+            "max": 20,
+            "scale": 100,
+            "unit": "percent"
+          }
+        ],
+        "effects": [
+          {
+            "key": "ext.statusResist",
+            "ratio": 1
+          }
+        ]
+      },
+      {
+        "id": "b_agi_scroll",
+        "slot": "blessing",
+        "name": "equipment.catalogText.t6e05909ed6df",
+        "icon": 12216,
+        "range": [
+          0.05,
+          0.15
+        ],
+        "unit": false,
+        "expanded": true,
+        "source": "RO Increase Agility Lv10 Scroll (item 12216) adapted for E4 blessing slot",
+        "displayEffects": [
+          {
+            "kind": "moveSpeed",
+            "min": 5,
+            "max": 15,
+            "scale": 100,
+            "unit": "percent"
+          },
+          {
+            "kind": "flee",
+            "min": 2,
+            "max": 6,
+            "scale": 40,
+            "unit": "percent"
+          },
+          {
+            "kind": "halfSlowAndCurse"
+          }
+        ],
+        "effects": [
+          {
+            "key": "speedMult",
+            "ratio": 1
+          },
+          {
+            "key": "flee",
+            "ratio": 0.4
+          },
+          {
+            "key": "ext.slowResistHalf",
+            "ratio": 1
+          }
+        ]
+      },
+      {
+        "id": "e_panacea_broth",
+        "slot": "elixir",
+        "name": "equipment.catalogText.t5a76deebbf2a",
+        "icon": 525,
+        "range": [
+          0.3,
+          0.5
+        ],
+        "unit": false,
+        "expanded": true,
+        "source": "RO Panacea (item 525) adapted for E4 elixir slot",
+        "displayEffects": [
+          {
+            "kind": "statusDamageTaken",
+            "min": -30,
+            "max": -50,
+            "scale": 100,
+            "unit": "percent"
+          }
+        ],
+        "effects": [
+          {
+            "key": "ext.statusDotReduction",
+            "ratio": 1
+          }
+        ]
+      },
+      {
+        "id": "d_dragon_stew",
+        "slot": "dish",
+        "name": "equipment.catalogText.t47feec2db129",
+        "icon": 12204,
+        "range": [
+          0.1,
+          0.2
+        ],
+        "unit": false,
+        "expanded": true,
+        "source": "RO Dragon Breath Cocktail (item 12204) adapted for E4 elemental dish slot",
+        "displayEffects": [
+          {
+            "kind": "elementDamageTaken",
+            "min": -10,
+            "max": -20,
+            "scale": 100,
+            "unit": "percent"
+          }
+        ],
+        "effects": [
+          {
+            "key": "ext.elem4Reduction",
+            "ratio": 1
+          }
+        ]
+      },
+      {
+        "id": "p_yggdrasil_brew",
+        "slot": "potion",
+        "name": "equipment.catalogText.t8e15ae49a567",
+        "icon": 607,
+        "range": [
+          0.25,
+          0.45
+        ],
+        "unit": false,
+        "expanded": true,
+        "source": "RO Yggdrasil Berry (item 607) adapted for E4 potion slot",
+        "displayEffects": [
+          {
+            "kind": "lowHpHeal",
+            "min": 25,
+            "max": 45,
+            "scale": 100,
+            "unit": "percent"
+          }
+        ],
+        "effects": [
+          {
+            "key": "ext.yggdrasilBrewHeal",
+            "ratio": 1
+          }
+        ]
+      }
+    ]
+  }
+}

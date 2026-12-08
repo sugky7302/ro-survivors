@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./pet-training.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "PET_SIGNATURES": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "poring",
+              "lunatic",
+              "drops",
+              "picky",
+              "savage_babe",
+              "baby_desert_wolf",
+              "rocker",
+              "familiar",
+              "mastering",
+              "whisper",
+              "spore",
+              "poison_spore",
+              "poporing",
+              "smokie",
+              "dokebi",
+              "nine_tail",
+              "willow",
+              "angeling",
+              "munak",
+              "bon_gun",
+              "sohee",
+              "hyegun",
+              "cat_o_nine_tail",
+              "moonlight",
+              "petite",
+              "goblin_leader",
+              "dark_snake_lord"
+            ]
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "heal",
+                  "damage",
+                  "slow",
+                  "shield",
+                  "speed"
+                ]
+              },
+              "value": {
+                "type": "number"
+              },
+              "growth": {
+                "type": "number"
+              },
+              "cooldown": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "duration": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "element": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name",
+              "icon",
+              "kind",
+              "value",
+              "growth",
+              "cooldown"
+            ],
+            "additionalProperties": false
+          },
+          "required": [
+            "poring",
+            "lunatic",
+            "drops",
+            "picky",
+            "savage_babe",
+            "baby_desert_wolf",
+            "rocker",
+            "familiar",
+            "mastering",
+            "whisper",
+            "spore",
+            "poison_spore",
+            "poporing",
+            "smokie",
+            "dokebi",
+            "nine_tail",
+            "willow",
+            "angeling",
+            "munak",
+            "bon_gun",
+            "sohee",
+            "hyegun",
+            "cat_o_nine_tail",
+            "moonlight",
+            "petite",
+            "goblin_leader",
+            "dark_snake_lord"
+          ]
+        }
+      },
+      "required": [
+        "PET_SIGNATURES"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

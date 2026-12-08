@@ -9,8 +9,8 @@ import { forgeQualityAt, readForgeState } from './forge.rules';
  * 卡片與寶石的分數由較高層計算後以數值參數傳入，職業成長類型則內建於 JOB_SCALING_BY_ID 查表。
  */
 
-import { EQUIPMENT_CATALOG } from './data/equipment.data';
-import { BASIC_ATTACK_SKILL_ID } from './data/rarity.data';
+import { EQUIPMENT_CATALOG } from './equipment';
+import { BASIC_ATTACK_SKILL_ID } from './rarity';
 import {
   getEffectiveItemTier,
   getSkillDamageAffixes,

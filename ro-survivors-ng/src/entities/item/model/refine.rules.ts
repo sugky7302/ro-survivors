@@ -5,8 +5,8 @@ import { forgeRefineMultiplier, forgeQualityAt, readForgeState } from './forge.r
  * 所有函式皆為無副作用純函式；精煉失敗不降級，但超過安全值（+4）失敗會爆裝銷毀。
  */
 
-import { EQUIPMENT_CATALOG } from './data/equipment.data';
-import { ITEM_TIERS, WEAPON_BASE_DAMAGE_RANGE } from './data/rarity.data';
+import { EQUIPMENT_CATALOG } from './equipment';
+import { ITEM_TIERS, WEAPON_BASE_DAMAGE_RANGE } from './rarity';
 import {
   DEF_FORMULA_CONSTANT,
   MAGIC_WEAPON_ATK_RATIO,
@@ -19,7 +19,7 @@ import {
   SAFE_REFINE_LEVEL,
   SLOT_BASE_DEF,
   WEAPON_TYPE_POWER_WEIGHTS,
-} from './data/refine.data';
+} from './refine';
 import {
   getEffectiveItemTier,
   getRarityByIndex,

@@ -1,83 +1,22 @@
+import type { PrimaryAffixStat, SecondaryAffixStat, LegacyAffixStat } from './item-identifiers';
 /**
  * 裝備實體型別定義。
  * 裝備職業限制沿用公開的職業識別碼。
  */
-import type { JobId } from '@entities/job/@x/item';
 import type { ForgeSkillEffectKind } from './forge-skill-effect';
 
 
-/** 角色身上的 10 個裝備欄位 ID（含雙飾品欄 acc1 / acc2） */
-export const EquipmentSlotId = {
-  HeadTop: 'head_top',
-  HeadMid: 'head_mid',
-  HeadLow: 'head_low',
-  Armor: 'armor',
-  Weapon: 'weapon',
-  Shield: 'shield',
-  Garment: 'garment',
-  Shoes: 'shoes',
-  Acc1: 'acc1',
-  Acc2: 'acc2',
-} as const;
-/** 由 EquipmentSlotId 常數取得可用值。 */
-export type EquipmentSlotId = (typeof EquipmentSlotId)[keyof typeof EquipmentSlotId];
-
-/** 裝備定義上的歸屬欄位種類（acc1 / acc2 共用 'acc'） */
-export const GearSlotKind = {
-  HeadTop: 'head_top',
-  HeadMid: 'head_mid',
-  HeadLow: 'head_low',
-  Armor: 'armor',
-  Weapon: 'weapon',
-  Shield: 'shield',
-  Garment: 'garment',
-  Shoes: 'shoes',
-  Acc: 'acc',
-} as const;
-/** 由 GearSlotKind 常數取得可用值。 */
-export type GearSlotKind = (typeof GearSlotKind)[keyof typeof GearSlotKind];
-
 /** 裝備欄位中繼資料 */
-export interface EquipmentSlotDefinition {
-  readonly id: EquipmentSlotId;
-  readonly name: string;
-  readonly gear: GearSlotKind;
-}
-
-/** 裝備稀有度／品質索引（0=普通 .. 4=傳說, 5=聖物） */
-export const RarityIndex = {
-  Common: 0,
-  Uncommon: 1,
-  Rare: 2,
-  Epic: 3,
-  Legendary: 4,
-  Relic: 5,
-} as const;
-/** 由 RarityIndex 常數取得可用值。 */
-export type RarityIndex = (typeof RarityIndex)[keyof typeof RarityIndex];
+export type { EquipmentSlotDefinition } from './rarity.schema';
 
 /** 稀有度定義 */
-export interface RarityDefinition {
-  readonly index: RarityIndex;
-  readonly name: string;
-  readonly nameF: string;
-  readonly cls: 'r0' | 'r1' | 'r2' | 'r3' | 'r4' | 'r5';
-  readonly color: number;
-  readonly hex: string;
-  readonly mult: number;
-  readonly baseMult: number;
-  readonly weight: number;
-}
+export type { RarityDefinition } from './rarity.schema';
 
 /** 裝備階級（Tier 1..3） */
 export type ItemTier = 1 | 2 | 3;
 
 /** 裝備階級倍率定義 */
-export interface ItemTierDefinition {
-  readonly tier: ItemTier;
-  readonly mult: number;
-  readonly weaponMult: number;
-}
+export type { ItemTierDefinition } from './rarity.schema';
 
 /** 職業成長主軸（用於裝備分數權重，避免跨 entity 匯入 job） */
 export const JobScalingKind = {
@@ -89,83 +28,16 @@ export const JobScalingKind = {
 export type JobScalingKind = (typeof JobScalingKind)[keyof typeof JobScalingKind];
 
 /** 單一數值加成（對角色屬性表的線性增量） */
-export interface ItemStatEffect {
-  readonly stat: string;
-  readonly value: number;
-}
+export type { ItemStatEffect } from './equipment.schema';
 
 /** 裝備靜態詞條／效果定義 */
-export interface ItemBonusDefinition {
-  readonly effects: readonly ItemStatEffect[];
-  readonly text: string;
-}
+export type { ItemBonusDefinition } from './equipment.schema';
 
 /** 裝備原生基礎數值（來自 bundle Lo[id].base） */
-export interface ItemBaseStats {
-  readonly atk?: number;
-  readonly matk?: number;
-  readonly def?: number;
-  readonly wlv?: number;
-  readonly elv?: number;
-}
+export type { ItemBaseStats } from './equipment.schema';
 
 /** 靜態裝備定義（對應 bundle Lo[id] 與 manifest.items[id]） */
-export interface EquipmentDefinition {
-  readonly id: number;
-  readonly name: string;
-  readonly englishName?: string;
-  readonly icon?: string;
-  readonly slot: GearSlotKind;
-  readonly cardSlots: number;
-  readonly bonuses: readonly ItemBonusDefinition[];
-  readonly base?: ItemBaseStats;
-  readonly starter?: boolean;
-  readonly rare?: boolean;
-  readonly relic?: boolean;
-  readonly jobs?: readonly JobId[];
-  readonly wtype?: string;
-  readonly covers?: readonly GearSlotKind[];
-}
-
-/** 主屬性詞綴鍵值 */
-export const PrimaryAffixStat = {
-  Str: 'str',
-  Agi: 'agi',
-  Vit: 'vit',
-  Int: 'int',
-  Dex: 'dex',
-  Luk: 'luk',
-} as const;
-/** 由 PrimaryAffixStat 常數取得可用值。 */
-export type PrimaryAffixStat = (typeof PrimaryAffixStat)[keyof typeof PrimaryAffixStat];
-
-/** 副屬性詞綴鍵值 */
-export const SecondaryAffixStat = {
-  Crit: 'crit',
-  Pierce: 'pierce',
-  Cd: 'cd',
-  Area: 'area',
-  Hp: 'hp',
-  Armor: 'armor',
-  Spd: 'spd',
-  Flee: 'flee',
-  Discovery: 'discovery',
-} as const;
-/** 由 SecondaryAffixStat 常數取得可用值。 */
-export type SecondaryAffixStat = (typeof SecondaryAffixStat)[keyof typeof SecondaryAffixStat];
-
-/** 舊版相容詞綴鍵值 */
-export const LegacyAffixStat = {
-  Dmg: 'dmg',
-  Cast: 'cast',
-  Regen: 'regen',
-  Pickup: 'pickup',
-  Exp: 'exp',
-  Zeny: 'zeny',
-  Dodge: 'dodge',
-} as const;
-/** 由 LegacyAffixStat 常數取得可用值。 */
-export type LegacyAffixStat = (typeof LegacyAffixStat)[keyof typeof LegacyAffixStat];
+export type { EquipmentDefinition } from './equipment.schema';
 
 /** 裝備隨機詞綴的 stat 欄位允許值 */
 export type AffixStatKey =
@@ -207,19 +79,7 @@ export type RefineKind = 'weapon' | 'armor';
 export type RefineOreId = 1010 | 1011 | 984 | 985 | 7620 | 7619;
 
 /** 精煉礦石定義 */
-export interface RefineOreDefinition {
-  readonly id: RefineOreId;
-  readonly key:
-    | 'phracon'
-    | 'emveretarcon'
-    | 'oridecon'
-    | 'elunium'
-    | 'enrichedOridecon'
-    | 'enrichedElunium';
-  readonly name: string;
-  readonly price: number | null;
-  readonly description: string;
-}
+export type { RefineOreDefinition } from './refine.schema';
 
 /** 單次精煉結算結果（純函式回傳，不就地修改原實例） */
 export interface RefineAttemptResult {
@@ -248,8 +108,6 @@ export interface SkillDamageAffix {
 }
 
 /** 稀有裝備階級隱性加成定義（對應 bundle YO） */
-export interface RareImplicitDefinition {
-  readonly key: string;
-  readonly stat: string;
-  readonly baseValue: number;
-}
+export type { RareImplicitDefinition } from './equipment.schema';
+
+export { EquipmentSlotId, GearSlotKind, RarityIndex, PrimaryAffixStat, SecondaryAffixStat, LegacyAffixStat } from './item-identifiers';

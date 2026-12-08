@@ -1,11 +1,11 @@
 import {
   AFFIX_SLOTS_BY_RARITY, DEFENSIVE_AFFIX_POOL, PRIMARY_AFFIX_BASE_VALUE, SECONDARY_AFFIXES, SKILL_AFFIX_DAMAGE_RANGE,
-} from './data/rarity.data';
+} from './rarity';
 import {
   getCardSlotCount, getOffensiveAffixPool, getTierDefinition, isPrimaryAffixStat, isRelicItem, isSecondaryAffixStat,
 } from './equipment.rules';
 import { ForgeQuality } from './forge.data';
-import { MAX_REFINE_LEVEL } from './data/refine.data';
+import { MAX_REFINE_LEVEL } from './refine';
 import type { GearAffix, GearInstance } from './types';
 
 /** 依原作槽位和階級上限選取可表示的新制詞條。 */

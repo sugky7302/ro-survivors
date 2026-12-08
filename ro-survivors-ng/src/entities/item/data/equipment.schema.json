@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./equipment.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "EQUIPMENT_CATALOG": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "englishName": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "slot": {
+                "type": "string",
+                "enum": [
+                  "head_top",
+                  "head_mid",
+                  "head_low",
+                  "armor",
+                  "weapon",
+                  "shield",
+                  "garment",
+                  "shoes",
+                  "acc"
+                ]
+              },
+              "cardSlots": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "bonuses": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "readOnly": true,
+                  "type": "object",
+                  "properties": {
+                    "effects": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "readOnly": true,
+                        "type": "object",
+                        "properties": {
+                          "stat": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "stat",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "text": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9]+)+$"
+                    }
+                  },
+                  "required": [
+                    "effects",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "base": {
+                "readOnly": true,
+                "type": "object",
+                "properties": {
+                  "atk": {
+                    "type": "number"
+                  },
+                  "matk": {
+                    "type": "number"
+                  },
+                  "def": {
+                    "type": "number"
+                  },
+                  "wlv": {
+                    "type": "number"
+                  },
+                  "elv": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "starter": {
+                "type": "boolean"
+              },
+              "rare": {
+                "type": "boolean"
+              },
+              "relic": {
+                "type": "boolean"
+              },
+              "jobs": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "swordsman",
+                    "mage",
+                    "archer",
+                    "acolyte",
+                    "merchant",
+                    "thief",
+                    "taekwon",
+                    "ninja",
+                    "gunslinger",
+                    "knight",
+                    "crusader",
+                    "wizard",
+                    "sage",
+                    "hunter",
+                    "bard",
+                    "priest",
+                    "monk",
+                    "assassin",
+                    "rogue",
+                    "blacksmith",
+                    "alchemist",
+                    "star_gladiator",
+                    "soul_linker"
+                  ]
+                }
+              },
+              "wtype": {
+                "type": "string",
+                "minLength": 1
+              },
+              "covers": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "head_top",
+                    "head_mid",
+                    "head_low",
+                    "armor",
+                    "weapon",
+                    "shield",
+                    "garment",
+                    "shoes",
+                    "acc"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "slot",
+              "cardSlots",
+              "bonuses"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "RARE_IMPLICIT_DEFINITIONS": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "stat": {
+                "type": "string",
+                "minLength": 1
+              },
+              "baseValue": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "key",
+              "stat",
+              "baseValue"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "RARE_IMPLICIT_MAP": {
+          "readOnly": true,
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "required": [
+        "EQUIPMENT_CATALOG",
+        "RARE_IMPLICIT_DEFINITIONS",
+        "RARE_IMPLICIT_MAP"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

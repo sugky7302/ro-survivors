@@ -1,5 +1,5 @@
 import type { AccountStash, GearInstance } from './account-stash';
-import { FESTIVAL_FRAGMENT_IDS, INVENTORY_CATEGORIES, INVENTORY_SORT_OPTIONS, ORE_IDS } from './data/inventory-options.data';
+import { FESTIVAL_FRAGMENT_IDS, INVENTORY_CATEGORIES, INVENTORY_SORT_OPTIONS, ORE_IDS } from './inventory-options';
 
 export type InventoryCategory = (typeof INVENTORY_CATEGORIES)[number]['id'];
 export type InventorySortKey = (typeof INVENTORY_SORT_OPTIONS)[number]['id'];

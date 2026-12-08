@@ -806,6 +806,9 @@
     "presetName": "Diver Goggles",
     "wardrobeName": "Diver Goggles"
   },
+  "2206": {
+    "wardrobeName": "Wedding Veil"
+  },
   "2207": {
     "name": "Fancy Flower",
     "presetName": "Fancy Flower",
@@ -965,6 +968,9 @@
     "name": "Pipe",
     "presetName": "Pipe",
     "wardrobeName": "Pipe"
+  },
+  "2270": {
+    "wardrobeName": "Romantic Leaf"
   },
   "2272": {
     "name": "Stop Post",
@@ -1467,6 +1473,12 @@
     "presetName": "Bongun Hat",
     "wardrobeName": "Bongun Hat"
   },
+  "5062": {
+    "wardrobeName": "Straw Hat"
+  },
+  "5064": {
+    "wardrobeName": "Smokie Leaf"
+  },
   "5087": {
     "name": "Poker Face",
     "presetName": "Poker Face",
@@ -1487,14 +1499,122 @@
     "presetName": "Goblin Leader Mask",
     "wardrobeName": "Goblin Leader Mask"
   },
+  "5092": {
+    "wardrobeName": "Coif"
+  },
+  "5098": {
+    "wardrobeName": "Tiger Mask"
+  },
   "5113": {
     "name": "Angry Snarl",
     "presetName": "Angry Snarl",
     "wardrobeName": "Angry Snarl"
   },
+  "5126": {
+    "wardrobeName": "Morpheus's Bandana"
+  },
+  "5132": {
+    "wardrobeName": "Angelring Hat"
+  },
+  "5149": {
+    "wardrobeName": "Silver Tiara"
+  },
   "5167": {
     "name": "Munak Hat",
     "presetName": "Munak Hat"
+  },
+  "5177": {
+    "wardrobeName": "Mythical Lion Mask"
+  },
+  "5213": {
+    "wardrobeName": "Black Bunny Band"
+  },
+  "5214": {
+    "wardrobeName": "Moonlight Flower Hat"
+  },
+  "5252": {
+    "wardrobeName": "Drooping Ninetail"
+  },
+  "5254": {
+    "wardrobeName": "Devilring Hat"
+  },
+  "5255": {
+    "wardrobeName": "Triple Poring Hat"
+  },
+  "5285": {
+    "wardrobeName": "Vane Hairpin"
+  },
+  "5312": {
+    "wardrobeName": "Ayothaya King's Hat"
+  },
+  "5360": {
+    "wardrobeName": "Wickebine's Black Cat Ears"
+  },
+  "5364": {
+    "wardrobeName": "Evil Snake Lord Hat"
+  },
+  "5366": {
+    "wardrobeName": "King's Hat"
+  },
+  "5367": {
+    "wardrobeName": "Yao Jun Hat"
+  },
+  "5370": {
+    "wardrobeName": "Orchid Hairband"
+  },
+  "5380": {
+    "wardrobeName": "Fish Head Hat"
+  },
+  "5411": {
+    "wardrobeName": "White Snake Hat"
+  },
+  "5451": {
+    "wardrobeName": "Gold Dragon Helm"
+  },
+  "5452": {
+    "wardrobeName": "Silver Dragon Helm"
+  },
+  "5453": {
+    "wardrobeName": "Copper Dragon Helm"
+  },
+  "5464": {
+    "wardrobeName": "Bacsojin Doll Hat"
+  },
+  "5473": {
+    "wardrobeName": "Crab Nipper Hat"
+  },
+  "5498": {
+    "wardrobeName": "Wandering Wolf King Helmet"
+  },
+  "5504": {
+    "wardrobeName": "RO 5th Wedding Anniversary"
+  },
+  "5508": {
+    "wardrobeName": "Shark Hat"
+  },
+  "5527": {
+    "wardrobeName": "Lunatic Hat"
+  },
+  "5528": {
+    "wardrobeName": "Frog Prince Hat"
+  },
+  "5531": {
+    "wardrobeName": "Baby Dragon Hat"
+  },
+  "5554": {
+    "wardrobeName": "Octopus Hat"
+  },
+  "5678": {
+    "wardrobeName": "Musical Note Headband"
+  },
+  "5867": {
+    "wardrobeName": "Sleeping Cat"
+  },
+  "5870": {
+    "wardrobeName": "Bunny Egg Shell"
+  },
+  "5911": {
+    "wardrobeName": "Costume Imperial Feather"
   },
   "7619": {
     "description": "鐵匠已不再使用此礦石",
@@ -1600,15 +1720,33 @@
     "name": "Fire Brand",
     "presetName": "Fire Brand"
   },
+  "18555": {
+    "wardrobeName": "Dragon General Helm"
+  },
+  "18655": {
+    "wardrobeName": "Dragonfly Monocle"
+  },
   "18677": {
     "name": "Cherry Twig in Mouth",
     "presetName": "Cherry Twig in Mouth",
     "wardrobeName": "Cherry Twig in Mouth"
   },
+  "18691": {
+    "wardrobeName": "Ascension Black Dragon"
+  },
+  "18703": {
+    "wardrobeName": "Stem in Mouth"
+  },
+  "18707": {
+    "wardrobeName": "Maneater Flower Hat"
+  },
   "18713": {
     "name": "Monkey Fur Hat",
     "presetName": "Monkey Fur Hat",
     "wardrobeName": "Monkey Fur Hat"
+  },
+  "18718": {
+    "wardrobeName": "Rose Hairband"
   },
   "18725": {
     "name": "Rabbit Knit Hat",
@@ -1624,6 +1762,39 @@
     "name": "Dragon Claw Helm",
     "presetName": "Dragon Claw Helm",
     "wardrobeName": "Dragon Claw Helm"
+  },
+  "19023": {
+    "wardrobeName": "Queen Scaraba Crown"
+  },
+  "19040": {
+    "wardrobeName": "Bamboo Leaf Hat"
+  },
+  "19103": {
+    "wardrobeName": "Ancient King's Crown"
+  },
+  "19465": {
+    "wardrobeName": "Yellow Cherry Blossom Hat"
+  },
+  "19998": {
+    "wardrobeName": "Costume Dragon Turtle Hat"
+  },
+  "19999": {
+    "wardrobeName": "Mouse Hat"
+  },
+  "20033": {
+    "wardrobeName": "Costume Monk Crown"
+  },
+  "20081": {
+    "wardrobeName": "Costume Metal Dragon Helm"
+  },
+  "20110": {
+    "wardrobeName": "Costume Coiledup Snake Hat"
+  },
+  "20450": {
+    "wardrobeName": "Costume Gram Peony"
+  },
+  "20490": {
+    "wardrobeName": "Costume Full Blossom Sakura Hairpin (Blue)"
   },
   "20813": {
     "name": "Manteau of Survival",
@@ -1646,6 +1817,48 @@
   "28560": {
     "name": "Yin Yang Talisman",
     "presetName": "Yin Yang Talisman"
+  },
+  "31123": {
+    "wardrobeName": "Ghostring Tall Hat"
+  },
+  "31766": {
+    "wardrobeName": "Costume Peony Hair Ornament"
+  },
+  "31798": {
+    "wardrobeName": "Costume Baby Panda"
+  },
+  "31799": {
+    "wardrobeName": "Costume Pretty White Bear Ears"
+  },
+  "31865": {
+    "wardrobeName": "Costume Signon Princess Wave (Purple)"
+  },
+  "400374": {
+    "wardrobeName": "Crown of Good and Evil(Dragon Knight)"
+  },
+  "400633": {
+    "wardrobeName": "Costume Chic Peony"
+  },
+  "400725": {
+    "wardrobeName": "Ghost Ship Captain's Hat"
+  },
+  "400745": {
+    "wardrobeName": "Costume Dragon Warrior Hat"
+  },
+  "400919": {
+    "wardrobeName": "Costume Petal Hood"
+  },
+  "400965": {
+    "wardrobeName": "Costume Holy Veil"
+  },
+  "410212": {
+    "wardrobeName": "Costume Little Abyss Dragon"
+  },
+  "410229": {
+    "wardrobeName": "Costume Snake God's Crystal"
+  },
+  "420225": {
+    "wardrobeName": "Octopus Leg In Mouth"
   },
   "acc1": {
     "name": "Accesorio"
@@ -2307,219 +2520,6 @@
     "13011": "Asura",
     "13303": "{slot} · Huuma Shuriken llameante"
   },
-  "18555": {
-    "wardrobeName": "Dragon General Helm"
-  },
-  "18655": {
-    "wardrobeName": "Dragonfly Monocle"
-  },
-  "18691": {
-    "wardrobeName": "Ascension Black Dragon"
-  },
-  "18703": {
-    "wardrobeName": "Stem in Mouth"
-  },
-  "18707": {
-    "wardrobeName": "Maneater Flower Hat"
-  },
-  "18718": {
-    "wardrobeName": "Rose Hairband"
-  },
-  "19023": {
-    "wardrobeName": "Queen Scaraba Crown"
-  },
-  "19040": {
-    "wardrobeName": "Bamboo Leaf Hat"
-  },
-  "19103": {
-    "wardrobeName": "Ancient King's Crown"
-  },
-  "19465": {
-    "wardrobeName": "Yellow Cherry Blossom Hat"
-  },
-  "19998": {
-    "wardrobeName": "Costume Dragon Turtle Hat"
-  },
-  "19999": {
-    "wardrobeName": "Mouse Hat"
-  },
-  "20033": {
-    "wardrobeName": "Costume Monk Crown"
-  },
-  "20081": {
-    "wardrobeName": "Costume Metal Dragon Helm"
-  },
-  "20110": {
-    "wardrobeName": "Costume Coiledup Snake Hat"
-  },
-  "20450": {
-    "wardrobeName": "Costume Gram Peony"
-  },
-  "20490": {
-    "wardrobeName": "Costume Full Blossom Sakura Hairpin (Blue)"
-  },
-  "2206": {
-    "wardrobeName": "Wedding Veil"
-  },
-  "2270": {
-    "wardrobeName": "Romantic Leaf"
-  },
-  "31123": {
-    "wardrobeName": "Ghostring Tall Hat"
-  },
-  "31766": {
-    "wardrobeName": "Costume Peony Hair Ornament"
-  },
-  "31798": {
-    "wardrobeName": "Costume Baby Panda"
-  },
-  "31799": {
-    "wardrobeName": "Costume Pretty White Bear Ears"
-  },
-  "31865": {
-    "wardrobeName": "Costume Signon Princess Wave (Purple)"
-  },
-  "400374": {
-    "wardrobeName": "Crown of Good and Evil(Dragon Knight)"
-  },
-  "400633": {
-    "wardrobeName": "Costume Chic Peony"
-  },
-  "400725": {
-    "wardrobeName": "Ghost Ship Captain's Hat"
-  },
-  "400745": {
-    "wardrobeName": "Costume Dragon Warrior Hat"
-  },
-  "400919": {
-    "wardrobeName": "Costume Petal Hood"
-  },
-  "400965": {
-    "wardrobeName": "Costume Holy Veil"
-  },
-  "410212": {
-    "wardrobeName": "Costume Little Abyss Dragon"
-  },
-  "410229": {
-    "wardrobeName": "Costume Snake God's Crystal"
-  },
-  "420225": {
-    "wardrobeName": "Octopus Leg In Mouth"
-  },
-  "5062": {
-    "wardrobeName": "Straw Hat"
-  },
-  "5064": {
-    "wardrobeName": "Smokie Leaf"
-  },
-  "5092": {
-    "wardrobeName": "Coif"
-  },
-  "5098": {
-    "wardrobeName": "Tiger Mask"
-  },
-  "5126": {
-    "wardrobeName": "Morpheus's Bandana"
-  },
-  "5132": {
-    "wardrobeName": "Angelring Hat"
-  },
-  "5149": {
-    "wardrobeName": "Silver Tiara"
-  },
-  "5177": {
-    "wardrobeName": "Mythical Lion Mask"
-  },
-  "5213": {
-    "wardrobeName": "Black Bunny Band"
-  },
-  "5214": {
-    "wardrobeName": "Moonlight Flower Hat"
-  },
-  "5252": {
-    "wardrobeName": "Drooping Ninetail"
-  },
-  "5254": {
-    "wardrobeName": "Devilring Hat"
-  },
-  "5255": {
-    "wardrobeName": "Triple Poring Hat"
-  },
-  "5285": {
-    "wardrobeName": "Vane Hairpin"
-  },
-  "5312": {
-    "wardrobeName": "Ayothaya King's Hat"
-  },
-  "5360": {
-    "wardrobeName": "Wickebine's Black Cat Ears"
-  },
-  "5364": {
-    "wardrobeName": "Evil Snake Lord Hat"
-  },
-  "5366": {
-    "wardrobeName": "King's Hat"
-  },
-  "5367": {
-    "wardrobeName": "Yao Jun Hat"
-  },
-  "5370": {
-    "wardrobeName": "Orchid Hairband"
-  },
-  "5380": {
-    "wardrobeName": "Fish Head Hat"
-  },
-  "5411": {
-    "wardrobeName": "White Snake Hat"
-  },
-  "5451": {
-    "wardrobeName": "Gold Dragon Helm"
-  },
-  "5452": {
-    "wardrobeName": "Silver Dragon Helm"
-  },
-  "5453": {
-    "wardrobeName": "Copper Dragon Helm"
-  },
-  "5464": {
-    "wardrobeName": "Bacsojin Doll Hat"
-  },
-  "5473": {
-    "wardrobeName": "Crab Nipper Hat"
-  },
-  "5498": {
-    "wardrobeName": "Wandering Wolf King Helmet"
-  },
-  "5504": {
-    "wardrobeName": "RO 5th Wedding Anniversary"
-  },
-  "5508": {
-    "wardrobeName": "Shark Hat"
-  },
-  "5527": {
-    "wardrobeName": "Lunatic Hat"
-  },
-  "5528": {
-    "wardrobeName": "Frog Prince Hat"
-  },
-  "5531": {
-    "wardrobeName": "Baby Dragon Hat"
-  },
-  "5554": {
-    "wardrobeName": "Octopus Hat"
-  },
-  "5678": {
-    "wardrobeName": "Musical Note Headband"
-  },
-  "5867": {
-    "wardrobeName": "Sleeping Cat"
-  },
-  "5870": {
-    "wardrobeName": "Bunny Egg Shell"
-  },
-  "5911": {
-    "wardrobeName": "Costume Imperial Feather"
-  },
   "actions": {
     "equip": "Equipar",
     "unequip": "Quitar"
@@ -2669,5 +2669,1306 @@
     "removeFor": "Revisar extracción · {zeny} Zeny",
     "removeTitle": "Extraer objetos seleccionados",
     "removeHint": "Paga {zeny} Zeny para devolver los objetos seleccionados al almacén."
+  },
+  "catalogSource": {
+    "984": {
+      "description": "精煉武器從 +8 至 +10"
+    },
+    "985": {
+      "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10"
+    },
+    "1010": {
+      "description": "精煉任何裝備從 +1 至 +4"
+    },
+    "1011": {
+      "description": "精煉任何裝備從 +5 至 +7"
+    },
+    "1101": {
+      "name": "Sword"
+    },
+    "1104": {
+      "name": "Falchion"
+    },
+    "1105": {
+      "name": "Falchion"
+    },
+    "1107": {
+      "name": "Blade"
+    },
+    "1108": {
+      "name": "Blade"
+    },
+    "1110": {
+      "name": "Rapier"
+    },
+    "1117": {
+      "name": "Katana"
+    },
+    "1118": {
+      "name": "Katana"
+    },
+    "1124": {
+      "name": "Orcish Sword",
+      "effect": {
+        "1": "+10% de daño",
+        "2": "+30 HP máximo"
+      }
+    },
+    "1125": {
+      "name": "Ring Pommel Saber"
+    },
+    "1126": {
+      "name": "Saber"
+    },
+    "1127": {
+      "name": "Saber"
+    },
+    "1128": {
+      "name": "Haedong Gum"
+    },
+    "1131": {
+      "name": "Ice Falchion",
+      "effect": {
+        "2": "+5 de Celeridad"
+      }
+    },
+    "1133": {
+      "name": "Fire Brand"
+    },
+    "1135": {
+      "name": "Cutlus"
+    },
+    "1138": {
+      "name": "Mysteltainn",
+      "effect": {
+        "1": "+15% de daño",
+        "2": "+10% de daño a jefes y no-muertos"
+      }
+    },
+    "1152": {
+      "name": "Slayer"
+    },
+    "1158": {
+      "name": "Two-Handed Sword"
+    },
+    "1163": {
+      "name": "Claymore"
+    },
+    "1166": {
+      "name": "Dragon Slayer"
+    },
+    "1189": {
+      "name": "Krasnaya"
+    },
+    "1201": {
+      "name": "Knife"
+    },
+    "1202": {
+      "name": "Knife"
+    },
+    "1207": {
+      "name": "Main Gauche"
+    },
+    "1208": {
+      "name": "Main Gauche"
+    },
+    "1209": {
+      "name": "Main Gauche"
+    },
+    "1210": {
+      "name": "Dirk"
+    },
+    "1213": {
+      "name": "Dagger"
+    },
+    "1214": {
+      "name": "Dagger"
+    },
+    "1216": {
+      "name": "Stiletto"
+    },
+    "1217": {
+      "name": "Stiletto"
+    },
+    "1218": {
+      "name": "Stiletto"
+    },
+    "1219": {
+      "name": "Gladius"
+    },
+    "1220": {
+      "name": "Gladius"
+    },
+    "1221": {
+      "name": "Gladius"
+    },
+    "1222": {
+      "name": "Damascus",
+      "effect": {
+        "1": "+8% de daño",
+        "2": "+4% de crítico"
+      }
+    },
+    "1228": {
+      "name": "Combat Knife"
+    },
+    "1234": {
+      "name": "Moonlight Sword"
+    },
+    "1250": {
+      "name": "Jur",
+      "effect": {
+        "1": "+7% de daño",
+        "2": "+5% de crítico"
+      }
+    },
+    "1252": {
+      "name": "EQUIPMENT_CATALOG.1252.name\u0004Katar",
+      "displayName": "Katar"
+    },
+    "1253": {
+      "name": "EQUIPMENT_CATALOG.1253.name\u0004Katar",
+      "displayName": "Katar",
+      "effect": {
+        "2": "+6% de crítico"
+      }
+    },
+    "1254": {
+      "name": "Jamadhar",
+      "effect": {
+        "2": "+3% de doble casteo"
+      }
+    },
+    "1256": {
+      "name": "Katar of Cold Icicle",
+      "effect": {
+        "2": "+4 de Celeridad"
+      }
+    },
+    "1258": {
+      "name": "Katar of Raging Blaze"
+    },
+    "1261": {
+      "name": "Infiltrator",
+      "effect": {
+        "1": "+12% de daño",
+        "2": "+5% de doble casteo"
+      }
+    },
+    "1262": {
+      "name": "Loki's Nail"
+    },
+    "1265": {
+      "name": "Bloody Roar",
+      "effect": {
+        "1": "+16% de daño"
+      }
+    },
+    "1277": {
+      "name": "Katar of Raging Blaze"
+    },
+    "1301": {
+      "name": "Axe"
+    },
+    "1302": {
+      "name": "Axe"
+    },
+    "1304": {
+      "name": "Orcish Axe"
+    },
+    "1309": {
+      "name": "Orcish Axe"
+    },
+    "1351": {
+      "name": "Battle Axe"
+    },
+    "1352": {
+      "name": "Battle Axe"
+    },
+    "1355": {
+      "name": "Hammer"
+    },
+    "1370": {
+      "name": "Doom Slayer",
+      "effect": {
+        "2": "-4% de velocidad de movimiento"
+      }
+    },
+    "1377": {
+      "name": "Hurricane Fury"
+    },
+    "1402": {
+      "name": "Javelin"
+    },
+    "1405": {
+      "name": "Spear"
+    },
+    "1407": {
+      "name": "Pike"
+    },
+    "1408": {
+      "name": "Pike"
+    },
+    "1409": {
+      "name": "Pike"
+    },
+    "1413": {
+      "name": "Gungnir"
+    },
+    "1416": {
+      "name": "Tjungkuletti"
+    },
+    "1452": {
+      "name": "Guisarme"
+    },
+    "1460": {
+      "name": "Trident"
+    },
+    "1461": {
+      "name": "Trident"
+    },
+    "1466": {
+      "name": "Crescent Scythe",
+      "effect": {
+        "2": "+10% de área"
+      }
+    },
+    "1477": {
+      "name": "Spectral Spear"
+    },
+    "1479": {
+      "name": "Spectral Spear"
+    },
+    "1501": {
+      "name": "Club"
+    },
+    "1502": {
+      "name": "Club"
+    },
+    "1504": {
+      "name": "Mace",
+      "effect": {
+        "1": "+6% de daño",
+        "2": "+2% de aturdir al golpear"
+      }
+    },
+    "1505": {
+      "name": "Mace"
+    },
+    "1506": {
+      "name": "Mace"
+    },
+    "1508": {
+      "name": "Smasher"
+    },
+    "1511": {
+      "name": "Flail"
+    },
+    "1513": {
+      "name": "Morning Star"
+    },
+    "1517": {
+      "name": "Sword Mace"
+    },
+    "1518": {
+      "name": "Sword Mace"
+    },
+    "1519": {
+      "name": "Chain",
+      "effect": {
+        "2": "+3% de aturdir al golpear"
+      }
+    },
+    "1524": {
+      "name": "Golden Mace"
+    },
+    "1525": {
+      "name": "Long Mace"
+    },
+    "1528": {
+      "name": "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross",
+      "displayName": "Grand Cross",
+      "effect": {
+        "2": "+12% de daño a jefes y no-muertos"
+      }
+    },
+    "1530": {
+      "name": "Mjolnir"
+    },
+    "1550": {
+      "name": "Book"
+    },
+    "1553": {
+      "name": "Book of Billows",
+      "effect": {
+        "2": "+5 de rapidez de casteo"
+      }
+    },
+    "1555": {
+      "name": "Book of Blazing Sun"
+    },
+    "1557": {
+      "name": "Book of Apocalypse",
+      "effect": {
+        "1": "+14% de daño"
+      }
+    },
+    "1558": {
+      "name": "Girl's Diary",
+      "effect": {
+        "2": "+0,6 HP/s"
+      }
+    },
+    "1601": {
+      "name": "Rod"
+    },
+    "1602": {
+      "name": "Rod"
+    },
+    "1604": {
+      "name": "Wand"
+    },
+    "1607": {
+      "name": "Staff"
+    },
+    "1610": {
+      "name": "Arc Wand"
+    },
+    "1612": {
+      "name": "Arc Wand"
+    },
+    "1613": {
+      "name": "Mighty Staff"
+    },
+    "1648": {
+      "name": "Staff of Bordeaux"
+    },
+    "1663": {
+      "name": "Staff of Bordeaux"
+    },
+    "1701": {
+      "name": "Bow"
+    },
+    "1702": {
+      "name": "Bow"
+    },
+    "1704": {
+      "name": "Composite Bow"
+    },
+    "1707": {
+      "name": "Great Bow"
+    },
+    "1708": {
+      "name": "Great Bow"
+    },
+    "1710": {
+      "name": "Cross Bow"
+    },
+    "1711": {
+      "name": "Cross Bow"
+    },
+    "1718": {
+      "name": "Hunter Bow"
+    },
+    "1722": {
+      "name": "Ballista"
+    },
+    "1724": {
+      "name": "Dragon Wing"
+    },
+    "1734": {
+      "name": "Orc Archer Bow"
+    },
+    "1801": {
+      "name": "Waghnak",
+      "effect": {
+        "2": "+3% de crítico"
+      }
+    },
+    "1803": {
+      "name": "Knuckle Dusters",
+      "effect": {
+        "2": "+3 de Celeridad"
+      }
+    },
+    "1805": {
+      "name": "Studded Knuckles"
+    },
+    "1806": {
+      "name": "Studded Knuckles"
+    },
+    "1809": {
+      "name": "Claw"
+    },
+    "1812": {
+      "name": "Finger"
+    },
+    "1813": {
+      "name": "Kaiser Knuckle",
+      "effect": {
+        "2": "+10% de daño con poca vida"
+      }
+    },
+    "1901": {
+      "name": "Violin"
+    },
+    "1905": {
+      "name": "Lute",
+      "effect": {
+        "2": "+5% de área"
+      }
+    },
+    "1909": {
+      "name": "Harp"
+    },
+    "1913": {
+      "name": "Electric Guitar"
+    },
+    "1950": {
+      "name": "Rope",
+      "effect": {
+        "2": "+3% de velocidad de movimiento"
+      }
+    },
+    "1954": {
+      "name": "Wire Whip"
+    },
+    "1958": {
+      "name": "Tail Whip"
+    },
+    "1964": {
+      "name": "Chemeti Whip"
+    },
+    "2101": {
+      "name": "Guard"
+    },
+    "2102": {
+      "name": "Guard"
+    },
+    "2103": {
+      "name": "Buckler"
+    },
+    "2104": {
+      "name": "Buckler"
+    },
+    "2107": {
+      "name": "Mirror Shield"
+    },
+    "2108": {
+      "name": "Mirror Shield"
+    },
+    "2110": {
+      "name": "Holy Guard"
+    },
+    "2114": {
+      "name": "Stone Buckler"
+    },
+    "2115": {
+      "name": "Valkyrie Shield",
+      "effect": {
+        "1": "+2 de armadura",
+        "2": "-4% de daño recibido"
+      }
+    },
+    "2116": {
+      "name": "Angelic Guard"
+    },
+    "2124": {
+      "name": "Thorny Buckler"
+    },
+    "2201": {
+      "name": "Sunglasses"
+    },
+    "2205": {
+      "name": "Diver Goggles"
+    },
+    "2207": {
+      "name": "Fancy Flower"
+    },
+    "2209": {
+      "name": "Ribbon"
+    },
+    "2211": {
+      "name": "Bandana"
+    },
+    "2212": {
+      "name": "Eye Patch"
+    },
+    "2213": {
+      "name": "Kitty Band"
+    },
+    "2214": {
+      "name": "Bunny Band"
+    },
+    "2220": {
+      "name": "Hat"
+    },
+    "2221": {
+      "name": "Hat"
+    },
+    "2226": {
+      "name": "Cap"
+    },
+    "2227": {
+      "name": "Cap"
+    },
+    "2234": {
+      "name": "Tiara",
+      "effect": {
+        "2": "+2% de crítico"
+      }
+    },
+    "2235": {
+      "name": "Crown"
+    },
+    "2244": {
+      "name": "Big Ribbon"
+    },
+    "2245": {
+      "name": "Sweet Gent"
+    },
+    "2246": {
+      "name": "Golden Gear"
+    },
+    "2247": {
+      "name": "Romantic Gent"
+    },
+    "2248": {
+      "name": "Western Grace"
+    },
+    "2250": {
+      "name": "Cute Ribbon"
+    },
+    "2251": {
+      "name": "Monk Hat"
+    },
+    "2252": {
+      "name": "Wizard Hat"
+    },
+    "2253": {
+      "name": "Sunflower"
+    },
+    "2254": {
+      "name": "Angel Wings"
+    },
+    "2255": {
+      "name": "Evil Wings"
+    },
+    "2256": {
+      "name": "Majestic Goat"
+    },
+    "2257": {
+      "name": "Unicorn Horn"
+    },
+    "2260": {
+      "name": "Mini Glasses"
+    },
+    "2262": {
+      "name": "Clown Nose"
+    },
+    "2263": {
+      "name": "Zorro Mask"
+    },
+    "2264": {
+      "name": "Munak Hat"
+    },
+    "2265": {
+      "name": "Gangster Mask"
+    },
+    "2268": {
+      "name": "Pipe"
+    },
+    "2272": {
+      "name": "Stop Post"
+    },
+    "2274": {
+      "name": "Ghost Bandana"
+    },
+    "2275": {
+      "name": "Red Bandana"
+    },
+    "2276": {
+      "name": "Eagle Eyes"
+    },
+    "2277": {
+      "name": "Nurse Cap"
+    },
+    "2280": {
+      "name": "Sakkat"
+    },
+    "2282": {
+      "name": "Halo"
+    },
+    "2285": {
+      "name": "Apple of Archer"
+    },
+    "2286": {
+      "name": "Elven Ears"
+    },
+    "2287": {
+      "name": "Pirate Bandana"
+    },
+    "2288": {
+      "name": "Mr. Scream"
+    },
+    "2289": {
+      "name": "Poo Poo Hat"
+    },
+    "2291": {
+      "name": "Butterfly Mask"
+    },
+    "2292": {
+      "name": "Welding Mask"
+    },
+    "2296": {
+      "name": "Binoculars"
+    },
+    "2297": {
+      "name": "Goblin Mask"
+    },
+    "2298": {
+      "name": "Green Feeler"
+    },
+    "2299": {
+      "name": "Orc Helm"
+    },
+    "2301": {
+      "name": "Cotton Shirt"
+    },
+    "2302": {
+      "name": "Cotton Shirt"
+    },
+    "2303": {
+      "name": "Jacket"
+    },
+    "2304": {
+      "name": "Jacket"
+    },
+    "2305": {
+      "name": "Adventurer's Suit"
+    },
+    "2306": {
+      "name": "Adventurer's Suit"
+    },
+    "2307": {
+      "name": "Mantle"
+    },
+    "2308": {
+      "name": "Mantle"
+    },
+    "2311": {
+      "name": "Mink Coat",
+      "effect": {
+        "1": "+60 HP máximo"
+      }
+    },
+    "2314": {
+      "name": "Chain Mail"
+    },
+    "2316": {
+      "name": "Full Plate"
+    },
+    "2320": {
+      "name": "Formal Suit"
+    },
+    "2321": {
+      "name": "Silk Robe"
+    },
+    "2322": {
+      "name": "Silk Robe"
+    },
+    "2323": {
+      "name": "Scapulare"
+    },
+    "2324": {
+      "name": "Scapulare"
+    },
+    "2328": {
+      "name": "Wooden Mail"
+    },
+    "2329": {
+      "name": "Wooden Mail"
+    },
+    "2330": {
+      "name": "Tights"
+    },
+    "2333": {
+      "name": "Silver Robe"
+    },
+    "2335": {
+      "name": "Thief Clothes"
+    },
+    "2336": {
+      "name": "Thief Clothes"
+    },
+    "2337": {
+      "name": "Ninja Suit"
+    },
+    "2353": {
+      "name": "Odin's Blessing",
+      "effect": {
+        "1": "+50 HP máximo",
+        "3": "+1 de armadura"
+      }
+    },
+    "2355": {
+      "name": "Angelic Protection"
+    },
+    "2357": {
+      "name": "Valkyrie Armor"
+    },
+    "2359": {
+      "name": "Ninja Suit"
+    },
+    "2367": {
+      "name": "Sniping Suit",
+      "effect": {
+        "2": "+3% de daño"
+      }
+    },
+    "2399": {
+      "name": "Dragon Vest"
+    },
+    "2402": {
+      "name": "Sandals"
+    },
+    "2403": {
+      "name": "Shoes"
+    },
+    "2404": {
+      "name": "Shoes"
+    },
+    "2405": {
+      "name": "Boots"
+    },
+    "2406": {
+      "name": "Boots"
+    },
+    "2410": {
+      "name": "Sleipnir"
+    },
+    "2411": {
+      "name": "Greaves"
+    },
+    "2418": {
+      "name": "Vidar's Boots",
+      "effect": {
+        "1": "+70 HP máximo"
+      }
+    },
+    "2419": {
+      "name": "Goibne's Greaves",
+      "effect": {
+        "2": "+5% de velocidad de movimiento"
+      }
+    },
+    "2420": {
+      "name": "Angel's Reincarnation"
+    },
+    "2424": {
+      "name": "Tidal Shoes"
+    },
+    "2502": {
+      "name": "Hood"
+    },
+    "2503": {
+      "name": "Muffler"
+    },
+    "2504": {
+      "name": "Muffler"
+    },
+    "2505": {
+      "name": "Manteau"
+    },
+    "2506": {
+      "name": "Manteau"
+    },
+    "2507": {
+      "name": "Cape of Ancient Lord"
+    },
+    "2509": {
+      "name": "Manteau of Survival"
+    },
+    "2511": {
+      "name": "Skeleton Manteau"
+    },
+    "2515": {
+      "name": "Eagle Wing",
+      "effect": {
+        "2": "+3% de Flee"
+      }
+    },
+    "2526": {
+      "name": "Coat of Dragon Scale"
+    },
+    "2527": {
+      "name": "Dragon Breath"
+    },
+    "2553": {
+      "name": "Dragon Manteau"
+    },
+    "2603": {
+      "name": "Necklace"
+    },
+    "2604": {
+      "name": "Glove"
+    },
+    "2605": {
+      "name": "Brooch"
+    },
+    "2607": {
+      "name": "Clip"
+    },
+    "2608": {
+      "name": "Rosary"
+    },
+    "2609": {
+      "name": "Skull Ring"
+    },
+    "2610": {
+      "name": "Gold Ring"
+    },
+    "2614": {
+      "name": "Eye of Dullahan",
+      "effect": {
+        "3": "+4% de daño"
+      }
+    },
+    "2615": {
+      "name": "Safety Ring"
+    },
+    "2616": {
+      "name": "Critical Ring"
+    },
+    "2617": {
+      "name": "Celebrant's Mitten"
+    },
+    "2619": {
+      "name": "Bow Thimble"
+    },
+    "2620": {
+      "name": "Rogue's Treasure"
+    },
+    "2623": {
+      "name": "Necklace",
+      "effect": {
+        "1": "+15% de daño de venenos, quemaduras y sangrados"
+      }
+    },
+    "2625": {
+      "name": "Brooch"
+    },
+    "2626": {
+      "name": "Rosary"
+    },
+    "2627": {
+      "name": "Belt"
+    },
+    "2629": {
+      "name": "Megingjord"
+    },
+    "2630": {
+      "name": "Brisingamen"
+    },
+    "2666": {
+      "name": "Lantern of Hope"
+    },
+    "2678": {
+      "name": "Ring of Flame Lord"
+    },
+    "2679": {
+      "name": "Ring of Resonance"
+    },
+    "2700": {
+      "name": "Red Silk Seal"
+    },
+    "2708": {
+      "name": "Chinese Handicraft"
+    },
+    "2715": {
+      "name": "Skull Ring"
+    },
+    "2986": {
+      "name": "Snake Ring"
+    },
+    "5008": {
+      "name": "Puppy Love"
+    },
+    "5010": {
+      "name": "Indian Fillet"
+    },
+    "5012": {
+      "name": "Ph.D Hat"
+    },
+    "5013": {
+      "name": "Lord Kaho's Horn"
+    },
+    "5017": {
+      "name": "Bone Helm"
+    },
+    "5019": {
+      "name": "Corsair"
+    },
+    "5035": {
+      "name": "Poring Hat"
+    },
+    "5038": {
+      "name": "Deviruchi Hat"
+    },
+    "5046": {
+      "name": "Bongun Hat"
+    },
+    "5087": {
+      "name": "Poker Face"
+    },
+    "5088": {
+      "name": "Surprised Mask"
+    },
+    "5089": {
+      "name": "Annoyed Mask"
+    },
+    "5090": {
+      "name": "Goblin Leader Mask"
+    },
+    "5113": {
+      "name": "Angry Snarl"
+    },
+    "5167": {
+      "name": "Munak Hat"
+    },
+    "7619": {
+      "description": "鐵匠已不再使用此礦石"
+    },
+    "13001": {
+      "effect": {
+        "2": "+8% de daño a jefes y no-muertos"
+      },
+      "name": "Dragon Killer"
+    },
+    "13006": {
+      "name": "Khukri"
+    },
+    "13007": {
+      "name": "Jitte"
+    },
+    "13011": {
+      "name": "EQUIPMENT_CATALOG.13011.name\u0004Asura",
+      "displayName": "Asura"
+    },
+    "13030": {
+      "name": "Dragon Killer"
+    },
+    "13046": {
+      "name": "Krieg"
+    },
+    "13101": {
+      "name": "Six Shooter"
+    },
+    "13104": {
+      "name": "Garrison"
+    },
+    "13150": {
+      "name": "Branch"
+    },
+    "13151": {
+      "name": "Cyclone"
+    },
+    "13152": {
+      "name": "Cyclone"
+    },
+    "13156": {
+      "name": "Gate Keeper",
+      "effect": {
+        "2": "+8% de área"
+      }
+    },
+    "13160": {
+      "effect": {
+        "2": "+1 proyectil"
+      },
+      "name": "Destroyer"
+    },
+    "13301": {
+      "effect": {
+        "2": "+6% de área"
+      },
+      "name": "Huuma Giant Wheel Shuriken"
+    },
+    "13303": {
+      "effect": {
+        "1": "+13% de daño",
+        "2": "+8% de velocidad de proyectil"
+      },
+      "name": "Huuma Blaze Shuriken"
+    },
+    "13420": {
+      "name": "Red Lotus Sword"
+    },
+    "13435": {
+      "name": "Fire Brand"
+    },
+    "18677": {
+      "name": "Cherry Twig in Mouth"
+    },
+    "18713": {
+      "name": "Monkey Fur Hat"
+    },
+    "18725": {
+      "name": "Rabbit Knit Hat"
+    },
+    "18753": {
+      "name": "Rice Dumpling Hat"
+    },
+    "18893": {
+      "name": "Dragon Claw Helm"
+    },
+    "20813": {
+      "effect": {
+        "1": "+40 HP máximo",
+        "2": "+0,3 HP/s"
+      },
+      "name": "Manteau of Survival"
+    },
+    "22847": {
+      "name": "Prontera Patrol Badge",
+      "effect": {
+        "1": "+8% de HP máximo",
+        "2": "+3 de armadura",
+        "3": "-5% de daño recibido",
+        "4": "+5% de daño"
+      }
+    },
+    "28560": {
+      "name": "Yin Yang Talisman"
+    },
+    "slot": {
+      "headTop": "Cabeza (arriba)",
+      "headMid": "Cabeza (medio)",
+      "headLow": "Cabeza (abajo)",
+      "weapon": "Arma",
+      "shield": "Escudo",
+      "garment": "Capa",
+      "shoes": "Calzado",
+      "acc1": "Accesorio"
+    },
+    "affix": {
+      "armor": "Armadura"
+    },
+    "catalogText": {
+      "t28c997c093ef": "Común",
+      "teb2eab7e5118": "Poco común",
+      "t4cdc95fa0ba9": "Raro",
+      "ta85eb2712d98": "Rara",
+      "tc3518f08845c": "Épico",
+      "tcc789ee03b9d": "Épica",
+      "t15f9148c7de1": "Legendario",
+      "t9d61bdabc0ab": "Legendaria",
+      "t00d9420243a8": "Relic",
+      "t6c06f562fa21": "力量",
+      "taee21f66adc8": "敏捷",
+      "tfda2f872edeb": "體質",
+      "t42f1b14c1bca": "智力",
+      "t2a210d5bcca0": "靈巧",
+      "t520e2ca33c2b": "幸運",
+      "t546baf50fa85": "爆擊",
+      "tc2ea99e16af8": "貫穿機率",
+      "t4f42f23cb105": "冷卻縮減",
+      "t3d4bce390590": "範圍",
+      "t09e5d295d045": "最大 HP",
+      "t88db19c0799a": "護甲",
+      "t66d0b2da0548": "移動速度",
+      "tfe184a955bad": "迴避",
+      "t51bb95f1315a": "尋寶率",
+      "t3a772567c7d5": "強化武器金屬-級數一",
+      "t5602a535f355": "強化武器金屬-級數二",
+      "tdf77a231087e": "神之金屬",
+      "t47be778b5dcb": "鋁",
+      "t9b78e7d2f51e": "濃縮神之金屬",
+      "t2c713aad4c1f": "濃縮鋁",
+      "t22553909f7bf": "祖母綠",
+      "tdb6bec120e64": "綠色",
+      "t1cc6d9786489": "主屬性 · 任何部位皆可鑲嵌",
+      "t4144a28abd3c": "紅寶石",
+      "t858840faacca": "紅色",
+      "t96a19851ee46": "單一技能傷害 · 武器與盾牌",
+      "t5b44d5b48ec9": "黃水晶",
+      "t055b393ec7d8": "黃色",
+      "t61435df10e60": "單一技能機能 · 飾品",
+      "t6be18e5b0294": "黃玉",
+      "tc287617e9015": "橘色",
+      "t04ff280b25cf": "攻擊副屬性 · 頭飾",
+      "t086fe3715281": "海藍寶",
+      "t62836399b345": "藍色",
+      "t5e23da33b79a": "防禦屬性 · 護甲、披肩與鞋子",
+      "t57b783f810ac": "STR",
+      "ta13395b14b42": "AGI",
+      "t22bc1ec22d58": "VIT",
+      "t6267f37775c0": "INT",
+      "tca9a5e50a221": "DEX",
+      "td103d89e2df2": "LUK",
+      "ta8ddc47ce684": "爆擊傷害",
+      "t7196bbe1511e": "HP 回復",
+      "td6889a6db702": "傷害減免",
+      "t853b96884247": "距離",
+      "t523c3f85233a": "貫穿",
+      "t5d1d4fe32d80": "Bendición de área",
+      "t6dfa86bcfc8c": "Bendición de casteo",
+      "te22fe507211b": "Bendición de enfriamiento",
+      "t020f9ad4c8c2": "Bendición de daño",
+      "t13c1c29f686c": "Bendición de doble casteo",
+      "t5b18a14652ab": "Bendición vampírica",
+      "tb253681fe007": "Bendición de la abundancia",
+      "taa43937f7915": "Bendición de alcance",
+      "tf1d00d3c73d6": "Bendición de regeneración",
+      "t0a4fddccaec3": "Bendición de la sabiduría",
+      "t42517ce36d67": "Elixir de área",
+      "tb238b5add3c9": "Elixir de armadura",
+      "t52db3a82f74c": "Elixir de casteo",
+      "t83e0b5670c2d": "Elixir de crítico",
+      "t9081a27db103": "Elixir de daño crítico",
+      "t8e6ce539f242": "Elixir de daño",
+      "t40f22a2e3448": "Elixir de Flee",
+      "t6cce3b439127": "Elixir de daño en el tiempo",
+      "t430fa24ea245": "Elixir de vida",
+      "t0ec2bedf273d": "Elixir de sorpresa",
+      "te76869fbe6b1": "Poción de área",
+      "t317864a54096": "Poción de armadura",
+      "t190878d610cb": "Poción de casteo",
+      "teb1fcce2e202": "Poción de enfriamiento",
+      "t5b2136789a32": "Poción de descubrimiento",
+      "t8e28dfefecdb": "Poción de daño",
+      "tab374ac7593d": "Poción de la avaricia",
+      "t4dd2a5fedf4b": "Poción de vida",
+      "td154490ed5d6": "Poción de recolección",
+      "t9aa077f5cf37": "Poción de alcance",
+      "t31f08d5a5219": "Poción de regeneración",
+      "tc4527f603ff3": "Poción de velocidad",
+      "teddd79647cee": "Mochi de artemisa",
+      "t6e05909ed6df": "Pergamino de agilidad",
+      "t5a76deebbf2a": "Caldo de panacea",
+      "t47feec2db129": "Estofado de aliento de dragón",
+      "t8e15ae49a567": "Brebaje de Yggdrasil",
+      "tcf018dc8ec83": "Todo",
+      "t0d2836af7b32": "Armas",
+      "ta236628a7570": "Cabeza",
+      "t54986b1e0efc": "Accesorios",
+      "t06318b5bd5be": "Materiales",
+      "tdbb862e31ed1": "Puntuación",
+      "tbc2993d61625": "Calidad",
+      "tfdc77859670a": "Tier",
+      "t9fc252c8f717": "Llegada"
+    },
+    "affixSuffix": {
+      "str": "of Strength",
+      "agi": "of Agility",
+      "vit": "of Vitality",
+      "int": "of Intelligence",
+      "dex": "of Dexterity",
+      "luk": "of Luck"
+    }
+  },
+  "catalogText": {
+    "t28c997c093ef": "Común",
+    "teb2eab7e5118": "Poco común",
+    "t4cdc95fa0ba9": "Raro",
+    "ta85eb2712d98": "Rara",
+    "tc3518f08845c": "Épico",
+    "tcc789ee03b9d": "Épica",
+    "t15f9148c7de1": "Legendario",
+    "t9d61bdabc0ab": "Legendaria",
+    "t00d9420243a8": "Relic",
+    "t6c06f562fa21": "力量",
+    "taee21f66adc8": "敏捷",
+    "tfda2f872edeb": "體質",
+    "t42f1b14c1bca": "智力",
+    "t2a210d5bcca0": "靈巧",
+    "t520e2ca33c2b": "幸運",
+    "t546baf50fa85": "爆擊",
+    "tc2ea99e16af8": "貫穿機率",
+    "t4f42f23cb105": "冷卻縮減",
+    "t3d4bce390590": "範圍",
+    "t09e5d295d045": "最大 HP",
+    "t88db19c0799a": "護甲",
+    "t66d0b2da0548": "移動速度",
+    "tfe184a955bad": "迴避",
+    "t51bb95f1315a": "尋寶率",
+    "t3a772567c7d5": "強化武器金屬-級數一",
+    "t5602a535f355": "強化武器金屬-級數二",
+    "tdf77a231087e": "神之金屬",
+    "t47be778b5dcb": "鋁",
+    "t9b78e7d2f51e": "濃縮神之金屬",
+    "t2c713aad4c1f": "濃縮鋁",
+    "t22553909f7bf": "祖母綠",
+    "tdb6bec120e64": "綠色",
+    "t1cc6d9786489": "主屬性 · 任何部位皆可鑲嵌",
+    "t4144a28abd3c": "紅寶石",
+    "t858840faacca": "紅色",
+    "t96a19851ee46": "單一技能傷害 · 武器與盾牌",
+    "t5b44d5b48ec9": "黃水晶",
+    "t055b393ec7d8": "黃色",
+    "t61435df10e60": "單一技能機能 · 飾品",
+    "t6be18e5b0294": "黃玉",
+    "tc287617e9015": "橘色",
+    "t04ff280b25cf": "攻擊副屬性 · 頭飾",
+    "t086fe3715281": "海藍寶",
+    "t62836399b345": "藍色",
+    "t5e23da33b79a": "防禦屬性 · 護甲、披肩與鞋子",
+    "t57b783f810ac": "STR",
+    "ta13395b14b42": "AGI",
+    "t22bc1ec22d58": "VIT",
+    "t6267f37775c0": "INT",
+    "tca9a5e50a221": "DEX",
+    "td103d89e2df2": "LUK",
+    "ta8ddc47ce684": "爆擊傷害",
+    "t7196bbe1511e": "HP 回復",
+    "td6889a6db702": "傷害減免",
+    "t853b96884247": "距離",
+    "t523c3f85233a": "貫穿",
+    "t5d1d4fe32d80": "Bendición de área",
+    "t6dfa86bcfc8c": "Bendición de casteo",
+    "te22fe507211b": "Bendición de enfriamiento",
+    "t020f9ad4c8c2": "Bendición de daño",
+    "t13c1c29f686c": "Bendición de doble casteo",
+    "t5b18a14652ab": "Bendición vampírica",
+    "tb253681fe007": "Bendición de la abundancia",
+    "taa43937f7915": "Bendición de alcance",
+    "tf1d00d3c73d6": "Bendición de regeneración",
+    "t0a4fddccaec3": "Bendición de la sabiduría",
+    "t42517ce36d67": "Elixir de área",
+    "tb238b5add3c9": "Elixir de armadura",
+    "t52db3a82f74c": "Elixir de casteo",
+    "t83e0b5670c2d": "Elixir de crítico",
+    "t9081a27db103": "Elixir de daño crítico",
+    "t8e6ce539f242": "Elixir de daño",
+    "t40f22a2e3448": "Elixir de Flee",
+    "t6cce3b439127": "Elixir de daño en el tiempo",
+    "t430fa24ea245": "Elixir de vida",
+    "t0ec2bedf273d": "Elixir de sorpresa",
+    "te76869fbe6b1": "Poción de área",
+    "t317864a54096": "Poción de armadura",
+    "t190878d610cb": "Poción de casteo",
+    "teb1fcce2e202": "Poción de enfriamiento",
+    "t5b2136789a32": "Poción de descubrimiento",
+    "t8e28dfefecdb": "Poción de daño",
+    "tab374ac7593d": "Poción de la avaricia",
+    "t4dd2a5fedf4b": "Poción de vida",
+    "td154490ed5d6": "Poción de recolección",
+    "t9aa077f5cf37": "Poción de alcance",
+    "t31f08d5a5219": "Poción de regeneración",
+    "tc4527f603ff3": "Poción de velocidad",
+    "teddd79647cee": "Mochi de artemisa",
+    "t6e05909ed6df": "Pergamino de agilidad",
+    "t5a76deebbf2a": "Caldo de panacea",
+    "t47feec2db129": "Estofado de aliento de dragón",
+    "t8e15ae49a567": "Brebaje de Yggdrasil",
+    "tcf018dc8ec83": "Todo",
+    "t0d2836af7b32": "Armas",
+    "ta236628a7570": "Cabeza",
+    "t54986b1e0efc": "Accesorios",
+    "t06318b5bd5be": "Materiales",
+    "tdbb862e31ed1": "Puntuación",
+    "tbc2993d61625": "Calidad",
+    "tfdc77859670a": "Tier",
+    "t9fc252c8f717": "Llegada"
   }
 }

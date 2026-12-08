@@ -4,7 +4,7 @@ import {
   ForgeQuality, type ForgeQualityRule, type ForgeStep,
 } from './forge.data';
 import { ForgeSkillEffectKind } from './forge-skill-effect';
-import { EQUIPMENT_CATALOG } from './data/equipment.data';
+import { EQUIPMENT_CATALOG } from './equipment';
 import { GearSlotKind, SecondaryAffixStat, type GearAffix, type GearInstance, type RefineKind } from './types';
 
 /** 將效果與擲值分位保存在實例。升階時只變更數值區間。 */

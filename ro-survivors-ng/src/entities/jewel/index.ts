@@ -32,7 +32,7 @@ export {
   JEWEL_TWO_HANDED_MULTIPLIER,
   JEWEL_UTILITY_LABELS,
   JEWEL_VALUE_CURVES,
-} from './model/data/jewels.data';
+} from './model/jewel-data';
 
 export {
   breakJewels,

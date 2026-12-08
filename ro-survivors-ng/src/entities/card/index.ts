@@ -12,13 +12,13 @@ export {
   type CardTransferResult,
 } from './model/types';
 
-export { CARD_CATALOG, CARD_FILTER_SLOTS } from './model/data/cards.data';
+export { CARD_CATALOG, CARD_FILTER_SLOTS } from './model/card-catalog';
 export {
   EXPANDED_CARD_CATALOG,
   EXPANDED_CARD_DROPS,
   ORIGINAL_CARD_EXPANDED_STATUS_INFLICTS,
-} from './model/data/expanded-cards.data';
-export type { ExpandedCardDrop } from './model/data/expanded-cards.data';
+} from './model/expanded-card-catalog';
+export type { ExpandedCardDrop } from './model/expanded-cards.schema';
 
 export {
   canCardFitGearSlot,

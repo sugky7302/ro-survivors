@@ -117,8 +117,9 @@ export class CosmeticWardrobeComponent {
 
   /** 讀取外觀名稱的文字語境。未登記的素材沿用原有名稱。 */
   protected name(id: number): string {
-    return cosmeticDefinition(id)
-      ? this.translate.transform(`equipment.${id}.wardrobeName`)
+    const definition = cosmeticDefinition(id);
+    return definition
+      ? this.translate.transform(definition.nameKey)
       : getEquipmentById(id)?.name ?? this.assets.manifest()?.items[id]?.name ?? String(id);
   }
 

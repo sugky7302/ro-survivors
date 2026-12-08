@@ -1,4 +1,4 @@
-import { RUN_ITEMS } from './data/run-items.data';
+import { RUN_ITEMS } from './run-item-data';
 import { type RunItemDef, RunItemSlot } from './run-item';
 
 /** 依 id 查詢局內道具。 */
