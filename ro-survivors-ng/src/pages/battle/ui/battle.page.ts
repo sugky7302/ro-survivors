@@ -190,9 +190,16 @@ export function bindBattleSceneTranslator(
           <dps-meter battleHudDps class="dps-meter" [view]="dpsView()" />
         }
       </battle-hud>
-      <div id="announce" role="status" [class.show]="hordeAnnouncement()"
-        [attr.aria-hidden]="hordeAnnouncement() ? null : 'true'">
-        {{ '¡Una horda te rodea!' | translate }}
+      <div class="battle-announcements">
+        <div id="announce" role="status" [class.show]="hordeAnnouncement()"
+          [attr.aria-hidden]="hordeAnnouncement() ? null : 'true'">
+          {{ 'battle.legacyU.unaHordaTeRodea' | translate }}
+        </div>
+        <div id="chest-cost-notice" role="status" [class.show]="chestCostNotice()">
+          @if (chestCostNotice(); as amounts) {
+            {{ 'battle.chest.insufficientZeny' | translate: amounts }}
+          }
+        </div>
       </div>
       @if (endlessView(); as tower) {
         <aside id="endless-hud" class="endless-hud">
@@ -322,13 +329,19 @@ export function bindBattleSceneTranslator(
       .tc-btn svg { display: block; flex: none; }
       .tc-pause { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 60; }
       .battle-hud { --hud-dps-width: 228px; position: absolute; inset: 0; color: #fff; pointer-events: none; display: block; }
-      #announce {
+      .battle-announcements {
         position: absolute;
-        /* 使用者要求：放在計時器與人物的正中間（1280×800 約 y=150，原作為 30%） */
-        top: 19%;
+        /* 公告共用上方起點，兩則同時出現時由版面配置保留間距。 */
+        inset-block-start: 19%;
         inset-inline: 0;
-        padding: 0 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-inline: 12px;
         text-align: center;
+        pointer-events: none;
+      }
+      #announce {
         font-size: var(--fs-3xl);
         font-weight: 900;
         letter-spacing: 1px;
@@ -341,11 +354,29 @@ export function bindBattleSceneTranslator(
         opacity: 0;
         transform: scale(.9);
         transition: opacity .4s, transform .4s cubic-bezier(.2, 1.6, .4, 1);
-        pointer-events: none;
       }
+      #announce:not(.show) { position: absolute; visibility: hidden; }
       #announce.show { opacity: 1; transform: none; }
+      #chest-cost-notice { position: absolute; }
+      #chest-cost-notice.show {
+        position: static;
+        align-self: center;
+        max-inline-size: 100%;
+        padding-block: 4px;
+        padding-inline: clamp(12px, 4vw, 36px);
+        color: #283e78;
+        background: linear-gradient(90deg, transparent, #f8f9fd 12%, #f8f9fd 88%, transparent);
+        font-size: var(--fs-2xl);
+        font-weight: 800;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
       @media (max-width: 720px), (max-height: 500px) {
-        #announce { top: 18%; font-size: var(--fs-xl); }
+        .battle-announcements { inset-block-start: 18%; }
+        #announce, #chest-cost-notice.show { font-size: var(--fs-xl); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #announce { transition: none; }
       }
       .dps-meter { min-inline-size: 0; inline-size: var(--hud-dps-width); pointer-events: auto; }
       @media (721px <= width < 1100px) {
@@ -408,6 +439,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   );
   protected readonly endlessView = signal<BattleEndlessState | null>(null);
   protected readonly hordeAnnouncement = signal(false);
+  protected readonly chestCostNotice = signal<{ readonly have: number; readonly cost: number } | null>(null);
   protected readonly towerSpeed = signal<TowerSpeed>(1);
   protected readonly shortcutView = signal<BattleShortcutView | null>(null, {
     equal: (a, b) => a?.speed === b?.speed && a?.autoPick === b?.autoPick
@@ -464,6 +496,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly mouseCleanups: Array<() => void> = [];
   private lastHudAt = 0;
   private hordeAnnouncementTimer?: ReturnType<typeof setTimeout>;
+  private chestCostNoticeTimer?: ReturnType<typeof setTimeout>;
   private story?: StoryController;
   private character?: Character;
   private rewardChoice?: StoryRewardChoice;
@@ -712,10 +745,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.battleSfx.dispose();
   }
 
+  /** 停止目前戰鬥並清除只屬於這一局的畫面與公告。 */
   private teardownBattle(): void {
     clearTimeout(this.hordeAnnouncementTimer);
     this.hordeAnnouncementTimer = undefined;
     this.hordeAnnouncement.set(false);
+    clearTimeout(this.chestCostNoticeTimer);
+    this.chestCostNoticeTimer = undefined;
+    this.chestCostNotice.set(null);
     this.loop?.stop();
     this.loop = null;
     this.input?.detach();
@@ -1225,6 +1262,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (event.type === 'loot_message' && !this.activeReplay()) {
         this.showLootToast(this.translate.translate(event.key, event.args));
       }
+      if (event.type === 'chest_insufficient_zeny' && !this.activeReplay()) {
+        this.showChestCostNotice(event.have, event.cost);
+      }
       if (event.type === 'horde_announce') this.showHordeAnnouncement(event.durationMs);
       if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
       if (event.type === 'sfx' && this.manifest) {
@@ -1282,6 +1322,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.lastDpsAt = now;
       this.dpsView.set(this.buildDpsView(state.damageLog, state.wave.elapsedMs / 1000));
     }
+  }
+
+  /** 顯示目前金額與開箱價格。再次觸發時沿用同一列並重啟顯示時間。 */
+  private showChestCostNotice(have: number, cost: number): void {
+    clearTimeout(this.chestCostNoticeTimer);
+    this.chestCostNotice.set({ have, cost });
+    this.chestCostNoticeTimer = setTimeout(() => this.chestCostNotice.set(null), 2700);
   }
 
   private showHordeAnnouncement(durationMs: number): void {

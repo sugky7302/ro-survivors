@@ -29,7 +29,7 @@ import {
   hasteFactor,
   integerAspectGain,
 } from './battle-constants';
-import { ELEMENT_BOLT_FLIGHT_MS, FIRE_BOLT_CAST_SOUNDS } from './battle-skill-audio';
+import { ELEMENT_BOLT_FLIGHT_MS, FIRE_BOLT_CAST_SOUNDS, thunderstormImpactSound } from './battle-skill-audio';
 import type {
   BattleCastVisual,
   BattlePlayerStats,
@@ -2151,10 +2151,11 @@ export function executeActiveSkill(
         // 原作 Z7 在箭雨開始時標記散布區，並於 1.95 秒後移除。
         host.emitFx(centerX, centerY, waveBaseRadius + (scatterRadius ?? 0), 'fx_arrow_rain_circle', 1950);
       }
-      if (spec.id === 'thunderstorm') {
+      const thunderstorm = spec.id === 'thunderstorm';
+      if (thunderstorm) {
         // soul_linker Cn 的 fxStart，在整組雷暴開始時播放一次 STR。
         host.emitFx(centerX, centerY, waveBaseRadius, 'fx_thunderstorm', 1000);
-        if (!spec.sound) host.emitSfx('magician_thunderstorm', 0.45);
+        if (!spec.sound) host.emitSfx('magician_thunderstorm', 0.45, 2);
       }
       const bouncingCart = spec.id === 'cart_revolution' && deityRank > 0;
       const zenyRain = spec.id === 'zeny_rain' && deityRank > 0;
@@ -2178,6 +2179,7 @@ export function executeActiveSkill(
         }
       }
 
+      /** 在落點結算傷害。同一道落雷命中多個目標時只播放一次音效。 */
       const applyWave = (waveIdx: number): void => {
         let waveX = centerX;
         let waveY = centerY;
@@ -2189,6 +2191,10 @@ export function executeActiveSkill(
         }
         const waveRadius = waveBaseRadius * (1 + (spec.grow ?? 0) * waveIdx);
         const enemies = host.findEnemiesInRadius(waveX, waveY, waveRadius);
+        if (thunderstorm && enemies.length > 0) {
+          const { sound, volume, limit } = thunderstormImpactSound(waveIdx);
+          host.emitSfx(sound, volume, limit);
+        }
         const waveDmg = rawDamage * (waveIdx === 0 ? 1 : spec.repeatHit ?? 1) * (greaterFan ? 1.3 : 1);
         for (const e of enemies) {
           host.dealDirectDamage({
@@ -2203,7 +2209,7 @@ export function executeActiveSkill(
           });
           if (zenyRain) zenyHits.add(e.id);
         }
-        if (spec.id !== 'thunderstorm') {
+        if (!thunderstorm) {
           host.emitFx(waveX, waveY, waveRadius, zenyRain ? 'fx_zeny_advance_pulse' : `fx_${spec.id}`, 450);
         }
         if (bouncingCart && waveIdx === 0) {
@@ -2390,8 +2396,9 @@ export function executeActiveSkill(
             // 依施放與發射序號輪替，避免消耗戰鬥亂數。
             const variant = (castIndex + i) % FIRE_BOLT_CAST_SOUNDS.length;
             host.emitSfx(FIRE_BOLT_CAST_SOUNDS[variant]!, 0.35, 4);
-          } else if (coldBolt && spec.sound) {
-            host.emitSfx(spec.sound, 0.35, 4);
+          } else if (coldBolt) {
+            // 依使用者指定，每發使用同一個冰箭術出手音效。
+            host.emitSfx('ef_icearrow1', 0.35, 4);
           }
           if (lightningBolt) {
             host.scheduleAction(ELEMENT_BOLT_FLIGHT_MS, () => {

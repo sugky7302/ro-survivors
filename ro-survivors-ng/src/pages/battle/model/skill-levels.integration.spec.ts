@@ -6,7 +6,7 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { skillLevelValue } from '@entities/skill';
 
 import { castTimeSeconds, hasteFactor } from './battle-constants';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator, DefaultBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator, BattleSkillUpgradeEntry, BattleTestMonsterSpec } from './battle-state';
 import {
   EMPTY_BUFF_SNAPSHOT,
@@ -16,7 +16,7 @@ import {
 } from './damage-pipeline';
 import { ACTIVE_SKILL_SPECS } from './data/skill-specs.data';
 import { computeBattleStats } from './player-init';
-import { createRuntimeSkillSlot, getSkillCountCardsRemaining } from './skill-executor';
+import { createRuntimeSkillSlot, executeActiveSkill, getSkillCountCardsRemaining } from './skill-executor';
 
 const SPAWN = 1200;
 const STEP_MS = 25;
@@ -281,7 +281,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(events).toContainEqual({ type: 'sfx', sound: 'poring_die', volume: 0.3, limit: 3 });
   });
 
-  it('冰箭術出手時播放 ef_icearrow，落地後才播放原作的命中聲', () => {
+  it('冰箭術每發固定使用 ef_icearrow1，落地後才播放原作的命中聲', () => {
     const { sim } = startBattle('coldbolt', 1);
     addTarget(sim, 140);
     let launch: readonly BattleEvent[] = [];
@@ -289,11 +289,18 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
       launch = step(sim, 1);
       if (launch.some((event) => event.type === 'fx' && event.fx === 'fx_coldbolt')) break;
     }
-    const impact = expect.objectContaining({ type: 'sfx', sound: expect.stringMatching(/^hit_fist[34]$/) });
-    expect(launch).toContainEqual({ type: 'sfx', sound: 'ef_icearrow', volume: 0.35, limit: 4 });
+    const impact = { type: 'sfx', sound: expect.stringMatching(/^hit_fist[34]$/), volume: 0.3, limit: 4 };
+    const cast = { type: 'sfx', sound: 'ef_icearrow1', volume: 0.35, limit: 4 };
+    expect(launch).toContainEqual(cast);
     expect(launch).not.toContainEqual(impact);
-    expect(step(sim, 17)).not.toContainEqual(impact);
-    expect(step(sim, 1)).toContainEqual(impact);
+    const flight = step(sim, 17);
+    expect(flight).not.toContainEqual(impact);
+    const landing = step(sim, 1);
+    expect(landing).toContainEqual(impact);
+    const castSounds = [...launch, ...flight, ...landing, ...step(sim, 20)].filter(
+      (event) => event.type === 'sfx' && event.sound.startsWith('ef_icearrow'),
+    );
+    expect(castSounds).toEqual([cast, cast]);
   });
 
   it('火狩接觸敵人時才發出短促命中聲', () => {
@@ -455,6 +462,27 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const amounts = hitAmounts(step(sim, 160), id);
     expect(amounts).toHaveLength(rank);
     expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config)));
+  });
+
+  it.each([1, 6])('雷暴術在 %i 個重疊目標旁仍為每道落雷播放一次命中聲', (targets) => {
+    const id = 'thunderstorm';
+    const { sim } = startBattle(id, 1, COOLDOWN_CARD, () => 0);
+    for (let i = 0; i < targets; i++) addTarget(sim, 120, { y: SPAWN + i - 2 });
+    const engine = sim as DefaultBattleSimulator;
+    // 保留真實技能執行器與傷害流程，停止技能自動重複施放和關卡增援。
+    engine['skills'].length = 0;
+    engine['waveState'].mvpEnrageAtSec = Infinity;
+    const host = engine['buildSkillHost'](engine['getBuffSnapshot']());
+    expect(executeActiveSkill(createRuntimeSkillSlot(id, false), host)).toBe(true);
+    const events = step(sim, 48);
+    const cast = { type: 'sfx', sound: 'magician_thunderstorm', volume: 0.45, limit: 2 };
+    const impacts = events.flatMap((event) => event.type === 'sfx' && /^hit_fist[123]$/.test(event.sound) ? [event] : []);
+    const strikeCount = 7;
+    expect(events.filter((event) => event.type === 'sfx' && event.sound === cast.sound)).toEqual([cast]);
+    expect(impacts).toHaveLength(strikeCount);
+    expect(new Set(impacts.map((event) => event.sound))).toEqual(new Set(['hit_fist1', 'hit_fist2', 'hit_fist3']));
+    expect(impacts).toEqual(impacts.map(({ sound }) => ({ type: 'sfx', sound, volume: 0.55, limit: 4 })));
+    expect(hitAmounts(events, id)).toHaveLength(strikeCount * targets);
   });
 
   it.each([-1, 1])('雷爆術最遠落雷與怪物碰撞半徑的邊界偏移 %i', (edgeOffset) => {

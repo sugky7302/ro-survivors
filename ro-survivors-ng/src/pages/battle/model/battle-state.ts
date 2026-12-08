@@ -790,6 +790,7 @@ export type BattleEvent =
       readonly key: string;
       readonly args?: Readonly<Record<string, string | number>>;
     }
+  | { readonly type: 'chest_insufficient_zeny'; readonly have: number; readonly cost: number }
   | { readonly type: 'horde_announce'; readonly durationMs: number }
   | { readonly type: 'level_up'; readonly level: number }
   | {

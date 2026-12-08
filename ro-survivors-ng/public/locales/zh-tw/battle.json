@@ -1,4 +1,7 @@
 {
+  "chest": {
+    "insufficientZeny": "開啟寶箱需要 {have}/{cost} 金幣"
+  },
   "legacyB": {
     "build": "配置"
   },

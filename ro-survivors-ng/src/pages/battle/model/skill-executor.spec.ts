@@ -497,7 +497,8 @@ it('雷爆術只在中心發出一次特效，保留七段傷害判定', () => {
   flushScheduled();
   expect(counts().directHits).toBe(7);
   expect(emitFx).toHaveBeenCalledExactlyOnceWith(1060, 1000, expect.any(Number), 'fx_thunderstorm', 1000);
-  expect(emitSfx).toHaveBeenCalledExactlyOnceWith('magician_thunderstorm', 0.45);
+  const castSounds = emitSfx.mock.calls.filter(([sound]) => sound === 'magician_thunderstorm');
+  expect(castSounds).toEqual([['magician_thunderstorm', 0.45, 2]]);
 });
 
 describe('上游 0a645e6 技能傷害平衡', () => {

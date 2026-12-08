@@ -1,4 +1,7 @@
 {
+  "chest": {
+    "insufficientZeny": "Necesitas {have}/{cost} zeny para abrir el cofre"
+  },
   "legacyB": {
     "build": "Build"
   },

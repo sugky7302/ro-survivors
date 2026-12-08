@@ -4647,10 +4647,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const cost = this.getChestCost();
     if (this.zeny < cost) {
       if (this.elapsedMs >= this.nextChestMessageAtMs) {
-        this.events.push({
-          type: 'loot_message', key: 'Necesitas {have}/{cost} zeny para abrir el cofre',
-          args: { have: this.zeny, cost },
-        });
+        this.events.push({ type: 'chest_insufficient_zeny', have: this.zeny, cost });
         this.nextChestMessageAtMs = this.elapsedMs + 2500;
       }
       return false;

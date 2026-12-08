@@ -75,12 +75,16 @@ const HIT_SOUNDS: Readonly<Record<string, string | readonly string[]>> = {
   frost_nova: ICE_HITS,
   storm_gust: ICE_HITS,
   lightning: WIND_HITS,
-  thunderstorm: WIND_HITS,
   lord_of_vermilion: WIND_HITS,
   estin: WIND_HITS,
   jupitel_thunder: SHORT_WIND_HITS,
   dissonance: SHORT_WIND_HITS,
 };
+
+/** 單道雷暴術落雷共用一次起音。變體依落雷序號輪替，讓密集命中保有清楚的節奏。 */
+export function thunderstormImpactSound(strikeIndex: number) {
+  return { sound: WIND_HITS[strikeIndex % WIND_HITS.length]!, volume: 0.55, limit: 4 };
+}
 
 /** 取得直接命中的音效。火狩環繞接觸與神祇脈衝使用各自的播放規則。 */
 export function battleSkillHitSound(

@@ -1,4 +1,5 @@
 /** 技能神祇的施放效果。來源：soul_linker-JI7_ZzFw.js。 */
+import { thunderstormImpactSound } from './battle-skill-audio';
 import type { SkillHitFlags } from './data/skill-specs.data';
 import type { SkillExecutionHost, SkillPoint, SkillTargetRef } from './skill-execution-host';
 
@@ -59,6 +60,10 @@ export function endDeityScatter(
       // nT(rank)=.15+.01*(rank-1)，依本次施放的總脈衝數放大。
       host.scheduleAction(delayMs, () => {
         host.emitFx(area.x, area.y, area.radius, 'fx_lord_of_vermilion', 450);
+        if (host.findEnemiesInRadius(area.x, area.y, area.radius).length > 0) {
+          const { sound, volume, limit } = thunderstormImpactSound(pulses);
+          host.emitSfx(sound, volume, limit);
+        }
         hitDeityArea(host, {
           ...area,
           rawDamage: area.rawDamage * (0.15 + 0.01 * (rank - 1)) * pulses,

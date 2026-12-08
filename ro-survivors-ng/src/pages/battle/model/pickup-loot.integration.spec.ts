@@ -150,11 +150,11 @@ describe('經驗結晶與寶箱的戰鬥流程', () => {
     expect(chest).toMatchObject({ x: CENTER + 55, magnetizing: false });
     expect(sim.step(16, IDLE).pickups).toContainEqual(expect.objectContaining({ id: chest!.id, x: chest!.x }));
     /** 只讀取玩家會看到的掉落提示。 */
-    const messages = () => sim.drainEvents().filter((event) => event.type === 'loot_message');
+    const messages = () => sim.drainEvents().filter((event) => event.type === 'chest_insufficient_zeny');
     expect(messages()).toEqual([]);
     for (let tick = 0; tick < 15; tick++) sim.step(16, { moveX: 1, moveY: 0 });
     expect(messages()).toEqual([
-      expect.objectContaining({ key: 'Necesitas {have}/{cost} zeny para abrir el cofre', args: { have: expect.any(Number), cost: 30 } }),
+      { type: 'chest_insufficient_zeny', have: expect.any(Number), cost: 30 },
     ]);
     const close = sim.getState();
     expect(close).toMatchObject({ phase: 'running', loot: { chestsOpened: 0 } });
