@@ -17,6 +17,8 @@ import { getRefineMultiplier } from './refine.rules';
 import type { GearAffix } from './types';
 import type { Translator } from '@shared/lib/i18n/catalog';
 
+const AFFIX_NUMBER_FORMAT = new Intl.NumberFormat('en', { useGrouping: false, maximumFractionDigits: 1 });
+
 const PRIMARY_STAT_KEYS = new Set(['str', 'agi', 'vit', 'int', 'dex', 'luk']);
 
 const AFFIX_LABEL_KEYS: Readonly<Record<string, string>> = {
@@ -50,7 +52,7 @@ const AFFIX_PERCENT_STATS = new Set<string>([
   'dmg', 'exp', 'zeny', 'dodge',
 ]);
 
-const RARE_IMPLICIT_LABELS: Readonly<Record<string, string>> = {
+const EFFECT_LABEL_KEYS: Readonly<Record<string, string>> = {
   str: 'attribute.stat.str',
   agi: 'attribute.stat.agi',
   vit: 'attribute.stat.vit',
@@ -74,6 +76,8 @@ const RARE_IMPLICIT_LABELS: Readonly<Record<string, string>> = {
   lowHpDamage: 'equipment.affix.lowHpDamage',
   maxHp: 'equipment.affix.hp',
   maxHpPct: 'equipment.affix.hp',
+  expMult: 'equipment.affix.exp',
+  pierceChance: 'equipment.affix.pierce',
   pickupRadius: 'equipment.affix.pickup',
   potionMult: 'equipment.affix.potionMult',
   projSpeedMult: 'equipment.affix.projSpeedMult',
@@ -84,10 +88,10 @@ const RARE_IMPLICIT_LABELS: Readonly<Record<string, string>> = {
   zenyMult: 'equipment.affix.zeny',
 };
 
-const RARE_IMPLICIT_PERCENT = new Set<string>([
+const EFFECT_PERCENT_STATS = new Set<string>([
   'areaMult', 'bossUndeadMult', 'critChance', 'critMult', 'damageMult',
   'damageReduction', 'discovery', 'dotDmg', 'doubleChance', 'flee',
-  'lowHpDamage', 'maxHpPct', 'potionMult', 'projSpeedMult', 'reachMult',
+  'expMult', 'lowHpDamage', 'maxHpPct', 'pierceChance', 'potionMult', 'projSpeedMult', 'reachMult',
   'speedMult', 'stunChance', 'zenyMult',
 ]);
 
@@ -121,12 +125,18 @@ export function formatForgeSkillAffix(affix: GearAffix, translate: Translator): 
 
 /** 將內部比例換算成畫面上的百分點。 */
 function fmtPercent(value: number): string {
-  return fmtFlat(value * 100);
+  return formatGearAffixValue(value * 100);
 }
 
-/** 保留詞條精度，去除浮點運算產生的尾數。 */
-function fmtFlat(value: number): string {
-  return String(Number(value.toPrecision(12)));
+/** 將顯示值四捨五入到一位小數，省略尾零。非零加成至少顯示 0.1。 */
+export function formatGearAffixValue(value: number): string {
+  const rounded = AFFIX_NUMBER_FORMAT.format(Number(value.toPrecision(12)));
+  return value !== 0 && (rounded === '0' || rounded === '-0') ? String(Math.sign(value) / 10) : rounded;
+}
+
+/** 將已換算的裝備效果或差值顯示為其屬性的百分點或固定點數。 */
+export function formatGearStatEffect(stat: string, value: number, translate: Translator): string {
+  return formatLabeled(stat, value, EFFECT_LABEL_KEYS, EFFECT_PERCENT_STATS, translate);
 }
 
 /** 顯示原作順序的詞綴與精煉後數值。新制顯示實例已套用品質的詞條。 */
@@ -165,7 +175,7 @@ export function buildGearAffixLines(
   for (const effect of getRareImplicitEffects(gear.itemId, tier)) {
     const refined = effect.value * refineMult;
     lines.push({
-      text: formatLabeled(effect.stat, refined, RARE_IMPLICIT_LABELS, RARE_IMPLICIT_PERCENT, translate),
+      text: formatGearStatEffect(effect.stat, refined, translate),
       source: 'fixed',
     });
   }
@@ -191,7 +201,7 @@ function formatLabeled(
     return `+${fmtPercent(value)}% ${label}`;
   }
   const points = stat === 'haste' || stat === 'castHaste' ? value * 100 : value;
-  return `+${fmtFlat(PRIMARY_STAT_KEYS.has(stat) ? Math.round(points) : points)} ${label}`;
+  return `+${formatGearAffixValue(PRIMARY_STAT_KEYS.has(stat) ? Math.round(points) : points)} ${label}`;
 }
 
 /** 依詞綴類型取得語系 key 並套用精煉倍率。 */

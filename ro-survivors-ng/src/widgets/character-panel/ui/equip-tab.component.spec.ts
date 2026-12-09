@@ -109,9 +109,9 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(gear.uid).toBe('w1');
 
     const lines = component.affixLines(gear);
-    expect(lines.some((l) => l.source === 'fixed' && l.text === '+1.12% Área')).toBe(true);
+    expect(lines.some((l) => l.source === 'fixed' && l.text === '+1.1% Área')).toBe(true);
     expect(lines.some((l) => l.source === 'random' && l.text.includes('+3 STR'))).toBe(true);
-    expect(lines.some((l) => l.source === 'random' && l.text.includes('+2.24%') && l.text.includes('Crítico'))).toBe(true);
+    expect(lines.some((l) => l.source === 'random' && l.text.includes('+2.2%') && l.text.includes('Crítico'))).toBe(true);
 
     const slots = component.cardSlots(gear);
     expect(slots).toHaveLength(2);
@@ -119,7 +119,7 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(slots[1]?.filled).toBe(false);
 
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('.bon-list')?.textContent).toContain('◆ +1.12% Área');
+    expect(root.querySelector('.bon-list')?.textContent).toContain('◆ +1.1% Área');
     expect(root.querySelector('.bon-list')?.textContent).toContain('◇ +3 STR');
     expect(root.querySelector('.card-slot.filled')).toBeTruthy();
     expect(root.querySelectorAll('.card-slot').length).toBe(2);
@@ -140,6 +140,8 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(root.querySelector('.cmp-head .diff-pill')).toBeTruthy();
     const delta = component.comparisonDelta()!;
     expect(delta.gain.length + delta.lose.length).toBeGreaterThan(0);
+    expect(delta.lose).toContain('+2.2% Crítico');
+    expect(root.querySelector('.cmp-sec.down')?.textContent).toContain('+2.2% Crítico');
     expect(root.querySelector('.cmp-sec.up, .cmp-sec.down')).toBeTruthy();
   });
 });

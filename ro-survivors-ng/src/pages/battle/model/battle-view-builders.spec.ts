@@ -153,7 +153,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
         itemId: 1104,
         quality: 4,
         tier: 1,
-        affixes: [{ stat: 'str', value: 3 }, { stat: 'crit', value: 0.05 }],
+        affixes: [{ stat: 'str', value: 3 }, { stat: 'crit', value: 0.0005 }],
       },
       MOCK_MANIFEST,
       localeFixtureTranslator('es'),
@@ -167,6 +167,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
       iconUrl: 'assets/items/1104.png',
     });
     expect(gearView.details?.some((d) => d.args?.['v'] === 3 && d.args?.['stat'] === 'STR')).toBe(true);
+    expect(gearView.details).toContainEqual({ key: 'battle.ui.vStat', args: { v: 0.1, stat: 'Crítico' } });
 
     const cardView = buildDropRevealItemView(
       { type: 'drop_reveal', id: 'card_1', kind: 'card', itemId: 4001, quality: 2 },

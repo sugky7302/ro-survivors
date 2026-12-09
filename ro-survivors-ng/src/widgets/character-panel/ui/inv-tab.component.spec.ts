@@ -101,7 +101,7 @@ it('C5 不預選物品、已裝備 E 徽章、卡普拉文字與詞綴明細', a
   fixture.detectChanges();
   expect(root.querySelector('.detail-actions .danger')?.hasAttribute('disabled')).toBe(true);
   const lines = root.querySelector('.bonus-list')?.textContent;
-  expect(lines).toContain('◆ +1.12%');
+  expect(lines).toContain('◆ +1.1%');
   expect(lines).toContain('◇ +3 STR');
 });
 

@@ -20,6 +20,7 @@ import {
 import {
   buildGearAffixLines,
   formatGearAffixLine,
+  formatGearAffixValue,
   computeRefinedBaseStats,
   EQUIPMENT_SLOTS,
   formatItemDisplayName,
@@ -367,21 +368,22 @@ function isGearAffix(value: unknown): value is GearAffix {
   );
 }
 
+/** 使用共用精度格式化掉落揭曉的詞綴數值。 */
 function formatAffixDetail(
   affix: GearAffix,
   translate: TranslateFn = (k) => k,
 ): { readonly key: string; readonly args?: TranslationArgs } {
   if (affix.stat === 'skill' && affix.skill) {
     const skillName = getActiveSkillSpec(affix.skill)?.name ?? affix.skill;
-    const pct = Math.round(affix.value * 100);
+    const pct = Number(formatGearAffixValue(affix.value * 100));
     return { key: 'battle.ui.vStat', args: { v: pct, stat: translate(skillName) } };
   }
   const statKey = AFFIX_LABEL_KEYS[affix.stat] ?? affix.stat;
   if (AFFIX_PERCENT_STATS.has(affix.stat)) {
-    const pct = Math.round(affix.value * 100);
+    const pct = Number(formatGearAffixValue(affix.value * 100));
     return { key: 'battle.ui.vStat', args: { v: pct, stat: translate(statKey) } };
   }
-  const val = Math.round(affix.value);
+  const val = Number(formatGearAffixValue(affix.value));
   return { key: 'battle.ui.vStatX9973b0', args: { v: val, stat: translate(statKey) } };
 }
 

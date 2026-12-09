@@ -22,6 +22,7 @@ import {
   activeRuneWord,
   buildKeyedGearAffixLines,
   formatGearAffixLine,
+  formatGearStatEffect,
   matchRuneWord,
   canEquipInSlot,
   computeRefinedBaseStats,
@@ -904,6 +905,7 @@ export class EquipTabComponent {
     const cand = this.comparedCandidate();
     if (!cand) return null;
     const cur = this.currentEquippedGear();
+    /** 逐項加總相同屬性，保留完整精度直到比較結果顯示。 */
     const toMap = (gear: GearInstance | null): Map<string, number> => {
       const map = new Map<string, number>();
       if (!gear) return map;
@@ -911,27 +913,17 @@ export class EquipTabComponent {
       if (base.atk) map.set('ATK', base.atk);
       if (base.matk) map.set('MATK', base.matk);
       if (base.def) map.set('DEF', base.def);
-      const effects = getGearStatEffects(gear);
-      for (const [k, v] of Object.entries(effects)) {
-        if (typeof v === 'number' && Number.isFinite(v) && v !== 0) {
-          map.set(k, (map.get(k) ?? 0) + v);
+      for (const { stat, value } of getGearStatEffects(gear)) {
+        if (Number.isFinite(value) && value !== 0) {
+          map.set(stat, (map.get(stat) ?? 0) + value);
         }
       }
       return map;
     };
-    const formatDelta = (key: string, absVal: number): string => {
-      const pctKeys = new Set([
-        'crit', 'critDmg', 'area', 'dmg', 'damage', 'speed', 'flee', 'dr',
-        'pierce', 'double', 'exp', 'zeny', 'discovery', 'hpPct', 'haste', 'castHaste',
-      ]);
-      const label = key.toUpperCase() === key ? key : this.i18n.t(`attribute.gearDelta.${key}`);
-      if (pctKeys.has(key)) {
-        const pct = Math.round(absVal * 100);
-        return `+${pct}% ${label}`;
-      }
-      const rounded = Math.round(absVal);
-      return `+${rounded} ${label}`;
-    };
+    /** 基礎攻防沿用整數格式，詞綴差值以實際效果的單位顯示。 */
+    const formatDelta = (key: string, absVal: number): string => key.toUpperCase() === key
+      ? `+${Math.round(absVal)} ${key}`
+      : formatGearStatEffect(key, absVal, (label) => this.i18n.t(label));
     const curMap = toMap(cur);
     const nextMap = toMap(cand.gear);
     const keys = new Set([...curMap.keys(), ...nextMap.keys()]);

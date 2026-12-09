@@ -164,7 +164,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     const rows = fixture.componentInstance.gainRows(gear, preview as Parameters<BlacksmithDialogComponent['gainRows']>[1]);
     expect(rows).toEqual([
       { k: 'ATK', x: '39', y: '41', same: false },
-      { k: '', x: '◆ +1.12% 範圍', y: '◆ +1.16% 範圍', same: false },
+      { k: '', x: '◆ +1.1% 範圍', y: '◆ +1.2% 範圍', same: false },
       { k: '', x: '◇ +3 STR', y: '◇ +3 STR', same: true },
     ]);
   });
