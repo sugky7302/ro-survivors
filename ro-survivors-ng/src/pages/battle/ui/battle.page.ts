@@ -770,6 +770,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         seed: replay.seed,
         rng: createDeterministicRng(replay.seed),
         overflowRules: replay.overflowRules === 1,
+        skillPoolRules: replay.skillPoolRules === 1,
       } : stageId === 'endless' ? {
         ...config,
         expandedContent,
@@ -2325,6 +2326,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           seed: this.recordSeed,
           tickRate: SIMULATION_HZ,
           ...(this.state?.overflowRules && { overflowRules: 1 as const }),
+          ...(this.state?.skillPoolRules && { skillPoolRules: 1 as const }),
           totalTicks: this.recordTick,
           runs: [...this.recordRuns],
           picks: [...this.recordPicks],

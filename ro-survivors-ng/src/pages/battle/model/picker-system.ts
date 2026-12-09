@@ -8,6 +8,7 @@ import { FOCUS_WEIGHT_MULTIPLIER } from '@entities/achievement';
 import { RUN_LEVEL_CARD_CHOICES } from '@entities/character';
 import { RARITIES } from '@entities/item';
 import { getStartSkill, type JobId } from '@entities/job';
+import { getJobLineage } from '@entities/talent';
 
 import { RARITY_UPGRADE_MULTS } from './battle-constants';
 import { passiveBonuses, rollPassiveBonuses, type PassiveBonuses, type PassiveProgress } from './passive-upgrade';
@@ -26,9 +27,12 @@ import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, getJobSkillPool } from '@entit
 import { rollQualityIndex } from './loot-system';
 import { getSkillAspectRemaining, type RuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
 
+/** 升級選卡的局內狀態；舊局可指定保留原始候選順序。 */
 export interface LevelPickerRollContext {
   readonly jobId: JobId;
   readonly promotionId?: JobId;
+  /** 舊快照和舊重播指定 false，沿用以儲存欄位查詢的候選。 */
+  readonly skillPoolRules?: boolean;
   readonly maxSkills: number;
   readonly learnedTalentSkills: readonly string[];
   readonly weaponType?: string;
@@ -83,16 +87,10 @@ function takeWeightedChoice(
 function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
   if (ctx.slots.length >= ctx.maxSkills) return [];
 
-  const poolSet = new Set<string>();
-  const basePool = getJobSkillPool(ctx.jobId);
-  for (const id of basePool) poolSet.add(id);
-  if (ctx.promotionId) {
-    const promoPool = getJobSkillPool(ctx.promotionId);
-    for (const id of promoPool) poolSet.add(id);
-  }
-  for (const id of ctx.learnedTalentSkills) {
-    poolSet.add(id);
-  }
+  const jobs = ctx.skillPoolRules === false
+    ? [ctx.jobId, ...(ctx.promotionId ? [ctx.promotionId] : [])]
+    : getJobLineage(ctx.promotionId ?? ctx.jobId);
+  const poolSet = new Set([...jobs.flatMap(getJobSkillPool), ...ctx.learnedTalentSkills]);
 
   const owned = new Set<string>([
     ...ctx.activeSkills.map((s) => s.id),
@@ -236,7 +234,7 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
   const picked: BattlePickerChoice[] = [];
 
   // 第一格優先確保起始職業技能（若尚未選擇任何技能槽）
-  const startSkill = getStartSkill(ctx.jobId);
+  const startSkill = getStartSkill(ctx.skillPoolRules === false ? ctx.jobId : ctx.promotionId ?? ctx.jobId);
   const startIdx = startSkill ? fresh.findIndex((c) => c.targetId === startSkill) : -1;
   if (startIdx >= 0 && ctx.slots.length === 0) {
     picked.push(fresh.splice(startIdx, 1)[0]!);

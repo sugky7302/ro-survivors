@@ -101,6 +101,8 @@ export interface LocalTowerReplay {
   readonly tickRate?: 30 | 60;
   /** 錄製時的溢出規則。缺省時播放舊規則。 */
   readonly overflowRules?: 1;
+  /** 錄製時的職系技能池規則。缺省時用舊候選及順序重播。 */
+  readonly skillPoolRules?: 1;
   readonly totalTicks: number;
   readonly runs: readonly TowerReplayInputRun[];
   readonly picks: readonly TowerReplayPick[];

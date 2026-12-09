@@ -57,6 +57,8 @@ export interface RunSnapshotV1 {
   readonly v: 1;
   /** 既有存檔沒有欄位，續玩沿用舊戰鬥規則。 */
   readonly overflowRules?: 1;
+  /** 缺省時續玩沿用舊技能池，避免重抽或解鎖不同候選。 */
+  readonly skillPoolRules?: 1;
   /** 保留同局的結算識別碼，續玩仍用原值。 */
   readonly runId?: string;
   /** 新制戰鬥保存入場裝備，續玩時使用同一份孔位和詞條。 */

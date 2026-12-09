@@ -1190,6 +1190,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       phase: this.phase,
       ...(this.cheat && { cheat: this.cheat }),
       ...(this.overflowRules && { overflowRules: true as const }),
+      ...(this.config.skillPoolRules !== false && { skillPoolRules: true as const }),
       difficulty: this.difficulty,
       autoPick: this.autoSelectSkills,
       autoChest: this.autoSelectChests,
@@ -1896,6 +1897,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       {
         stage: this.waveState.script.stageId,
         ...(this.overflowRules && { overflowRules: 1 as const }),
+        ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
         ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
         ...(this.cheat && { cheat: {
           ...this.cheat, ...(this.endless && {
@@ -2042,6 +2044,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stageId: snap.stage,
       towerStartFloor: snap.cheat?.towerFloor ?? config.towerStartFloor,
       overflowRules: snap.overflowRules === 1,
+      skillPoolRules: snap.skillPoolRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
         typeof snap.expandedContent === 'boolean'
@@ -5128,10 +5131,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** 用本局上鎖的技能池規則抽卡。塔樓可提供獨立的固定 RNG。 */
   private rollCurrentLevelChoices(rngOverride?: () => number): BattlePickerChoice[] {
     return rollLevelUpChoices({
       jobId: this.config.character.job,
       promotionId: this.config.character.promotion,
+      skillPoolRules: this.config.skillPoolRules,
       maxSkills: maxSkillSlotsForRank(this.derived.jobRank),
       learnedTalentSkills: this.loadout.learnedSkills,
       weaponType: this.loadout.weaponType,
