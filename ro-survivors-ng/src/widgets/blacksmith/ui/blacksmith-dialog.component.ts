@@ -33,6 +33,7 @@ import {
   type ForgeRoll,
   REFINE_ORES,
   buildGearAffixLines,
+  formatGearAffixLine,
   calculateItemGearScore,
   computeRefinedBaseStats,
   formatItemDisplayName,
@@ -1163,10 +1164,6 @@ export class BlacksmithDialogComponent {
     const next = computeRefinedBaseStats(gear, info.nextLevel);
     const max = computeRefinedBaseStats(gear, info.maxLevel);
 
-    const curLines = info.forge ? [] : buildGearAffixLines({ ...gear, refine: info.currentLevel }, translate, skillName);
-    const nextLines = info.forge ? [] : buildGearAffixLines({ ...gear, refine: info.nextLevel }, translate, skillName);
-    const maxLines = info.forge ? [] : buildGearAffixLines({ ...gear, refine: info.maxLevel }, translate, skillName);
-
     const rows: GainRow[] = [];
     const push = (k: string, x: string, y: string, mx: string): void => {
       if (x !== mx) rows.push({ k, x, y, same: x === y });
@@ -1174,12 +1171,17 @@ export class BlacksmithDialogComponent {
     push('ATK', String(cur.atk), String(next.atk), String(max.atk));
     push('MATK', String(cur.matk), String(next.matk), String(max.matk));
     push('DEF', this.fmtDef(cur.def), this.fmtDef(next.def), this.fmtDef(max.def));
+    if (info.forge) return rows;
 
+    /** 顯示各精煉等級的屬性標記與實際數值。 */
+    const affixTextAt = (refine: number): string[] =>
+      buildGearAffixLines({ ...gear, refine }, translate, skillName).map(formatGearAffixLine);
+    const curLines = affixTextAt(info.currentLevel);
+    const nextLines = affixTextAt(info.nextLevel);
+    const maxLines = affixTextAt(info.maxLevel);
     const len = Math.max(curLines.length, nextLines.length, maxLines.length);
-    const fmtLine = (line?: { readonly text: string; readonly starred: boolean }): string =>
-      line ? (line.starred ? `★ ${line.text}` : line.text) : '';
     for (let i = 0; i < len; i++) {
-      push('', fmtLine(curLines[i]), fmtLine(nextLines[i]), fmtLine(maxLines[i]));
+      push('', curLines[i] ?? '', nextLines[i] ?? '', maxLines[i] ?? '');
     }
     return rows;
   }

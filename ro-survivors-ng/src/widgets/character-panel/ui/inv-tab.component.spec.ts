@@ -100,8 +100,9 @@ it('C5 不預選物品、已裝備 E 徽章、卡普拉文字與詞綴明細', a
   root.querySelector<HTMLButtonElement>('[data-uid="w1"]')!.click();
   fixture.detectChanges();
   expect(root.querySelector('.detail-actions .danger')?.hasAttribute('disabled')).toBe(true);
-  const lines = root.querySelectorAll('.bonus-list li');
-  expect(Array.from(lines, (li) => li.textContent?.trim()).some((t) => t?.includes('★'))).toBe(true);
+  const lines = root.querySelector('.bonus-list')?.textContent;
+  expect(lines).toContain('◆ +1.12%');
+  expect(lines).toContain('◇ +3 STR');
 });
 
 it('裝備丟棄：一般裝備一段確認、貴重裝備兩段確認、取消不變、穿戴中停用', async () => {

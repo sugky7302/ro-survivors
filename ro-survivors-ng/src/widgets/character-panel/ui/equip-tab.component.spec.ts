@@ -99,7 +99,7 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(listIndex).toBeGreaterThan(baseIndex);
   });
 
-  it('詳細欄顯示詞綴（★ 稀有內建詞條）與卡槽 ◇／已填', async () => {
+  it('詳細欄分開標示固定與隨機屬性，並顯示卡槽狀態', async () => {
     const { fixture } = await setup();
     const component = fixture.componentInstance;
     component.selectedSlot.set('weapon');
@@ -109,9 +109,9 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(gear.uid).toBe('w1');
 
     const lines = component.affixLines(gear);
-    expect(lines.some((l) => l.starred && l.text === '+1.12% Área')).toBe(true);
-    expect(lines.some((l) => !l.starred && l.text.includes('+3 STR'))).toBe(true);
-    expect(lines.some((l) => !l.starred && l.text.includes('+2.24%') && l.text.includes('Crítico'))).toBe(true);
+    expect(lines.some((l) => l.source === 'fixed' && l.text === '+1.12% Área')).toBe(true);
+    expect(lines.some((l) => l.source === 'random' && l.text.includes('+3 STR'))).toBe(true);
+    expect(lines.some((l) => l.source === 'random' && l.text.includes('+2.24%') && l.text.includes('Crítico'))).toBe(true);
 
     const slots = component.cardSlots(gear);
     expect(slots).toHaveLength(2);
@@ -119,6 +119,8 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(slots[1]?.filled).toBe(false);
 
     const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.bon-list')?.textContent).toContain('◆ +1.12% Área');
+    expect(root.querySelector('.bon-list')?.textContent).toContain('◇ +3 STR');
     expect(root.querySelector('.card-slot.filled')).toBeTruthy();
     expect(root.querySelectorAll('.card-slot').length).toBe(2);
   });

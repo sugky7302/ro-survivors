@@ -2876,6 +2876,7 @@
     "unequip": "Desequipar"
   },
   "affix": {
+    "markerLegend": "◆ Atributos fixos · ◇ Atributos aleatórios",
     "area": "Área",
     "armor": "Armadura",
     "basic": "Ataque básico",

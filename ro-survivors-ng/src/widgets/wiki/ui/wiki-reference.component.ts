@@ -10,6 +10,7 @@ import {
 } from '@entities/card';
 import {
   buildKeyedGearAffixLines,
+  formatGearAffixLine,
   EQUIPMENT_CATALOG, equipmentGroupId,
   EQUIPMENT_SLOTS,
   isRelicItem,
@@ -258,15 +259,15 @@ export class WikiReferenceComponent {
     const tiers = [...new Set(allDrops.map((d) => stages[d.stageIndex].tier))].sort((a, b) => a - b);
     const t: TranslateService['translate'] = (key, args) => this.i18n.translate(key, args);
 
-    const starLines = tiers
+    const fixedLines = tiers
       .map((tier) => {
         const texts = [
           ...new Set(
             groupIds.flatMap((id) =>
               buildKeyedGearAffixLines({ itemId: id, tier, refine: 0 }, t,
                 (skillId) => `skill.${localeKeySegment(skillId)}.name`)
-                .filter((line) => line.starred)
-                .map((line) => line.text.replace(/^★\s*/, '')),
+                .filter((line) => line.source === 'fixed')
+                .map(formatGearAffixLine),
             ),
           ),
         ];
@@ -299,7 +300,7 @@ export class WikiReferenceComponent {
       displayName,
       englishName: this.assets.manifest()?.items[firstId]?.name ?? displayName,
       isSeason,
-      starLines,
+      fixedLines,
       stageDrops,
       sourcesText: stageDrops.map((s) => `${s.stageName} ${s.sources}`).join(' '),
     };

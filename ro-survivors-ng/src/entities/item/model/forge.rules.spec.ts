@@ -78,8 +78,12 @@ describe('方案 C 裝備規則', () => {
         .map((stat) => ({ stat, tierRoll: 0, valueRoll: 0 }));
       const gear = materializeForge(base, 0, { version: 1, startQuality: quality, failures: 0, rolls });
       expect(gear.affixes).toHaveLength(fixed + FORGE_QUALITIES[quality].random);
-      expect(buildGearAffixLines(gear, (key) => key)
-        .every(({ text }) => Number(text.match(/^\+([\d.]+)/)?.[1]) > 0)).toBe(true);
+      const lines = buildGearAffixLines(gear, (key) => key);
+      expect(lines.every(({ text }) => Number(text.match(/^\+([\d.]+)/)?.[1]) > 0)).toBe(true);
+      expect(lines.map(({ source }) => source)).toEqual([
+        ...Array(fixed).fill('fixed'),
+        ...Array(rolls.length).fill('random'),
+      ]);
     }
   });
 

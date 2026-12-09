@@ -19,6 +19,7 @@ import {
 } from '@entities/card';
 import {
   buildGearAffixLines,
+  formatGearAffixLine,
   computeRefinedBaseStats,
   EQUIPMENT_SLOTS,
   formatItemDisplayName,
@@ -490,7 +491,7 @@ function buildGearLootDetails(
     rarity,
     def?.starter ? translate('battle.ui.starterGear') : `Tier ${getEffectiveItemTier(gear)}`,
     slot ? translate(slot.name) : '',
-    def?.rare ? `★ ${translate('battle.ui.rare')}` : '',
+    def?.rare ? translate('battle.ui.rare') : '',
   ].filter(Boolean).join(' · ');
   const base = computeRefinedBaseStats(gear);
   const number = new Intl.NumberFormat(formatLocale(locale, 'interface'), { maximumFractionDigits: 0 });
@@ -512,7 +513,7 @@ function buildGearLootDetails(
     stats,
     refine > 0 ? translate('battle.loot.refineMultiplier', { n: refine, m: percent.format(getRefineMultiplier(refine)) }) : '',
     ...buildGearAffixLines(gear, translate, (id) => getActiveSkillSpec(id)?.name ?? id)
-      .map(({ text, starred }) => starred ? `★ ${text}` : text),
+      .map(formatGearAffixLine),
     cards.length ? `${translate('battle.ui.cards')} · ${cards.join(', ')}` : '',
     empty > 0 ? translate('battle.ui.nFreeCardSockets', { n: empty }) : '',
   ].filter(Boolean);

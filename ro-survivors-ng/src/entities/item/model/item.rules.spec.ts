@@ -181,17 +181,22 @@ describe('entities/item 裝備規則', () => {
     const haste = getGearStatEffects(gear).find((effect) => effect.stat === 'haste')?.value;
     expect(haste).toBe(0.01);
     expect(buildGearAffixLines(gear, localeFixtureTranslator('zh-TW'))).toEqual([
-      { text: '+1 冷卻縮減', starred: true },
-      { text: '+1 VIT', starred: false },
+      { text: '+1 冷卻縮減', source: 'fixed' },
+      { text: '+1 VIT', source: 'random' },
     ]);
+  });
+
+  it('目錄自帶的效果屬於固定屬性', () => {
+    const lines = buildGearAffixLines({ itemId: 1124 }, (key) => key);
+    expect(lines).toContainEqual({ text: 'equipment.1124.effect.1', source: 'fixed' });
   });
 
   it('精煉後的內建與隨機冷卻縮減都保留實際點數', () => {
     const gear = { itemId: 2250, tier: 1, refine: 3, affixes: [{ stat: 'cd', value: 0.02 }] };
     expect(getGearStatEffects(gear).map(({ value }) => value)).toEqual([0.01 * 1.12, 0.02 * 1.12]);
     expect(buildGearAffixLines(gear, localeFixtureTranslator('zh-TW'))).toEqual([
-      { text: '+1.12 冷卻縮減', starred: true },
-      { text: '+2.24 冷卻縮減', starred: false },
+      { text: '+1.12 冷卻縮減', source: 'fixed' },
+      { text: '+2.24 冷卻縮減', source: 'random' },
     ]);
   });
 
@@ -201,9 +206,9 @@ describe('entities/item 裝備規則', () => {
       affixes: [{ stat: 'armor', value: 0.4 }, { stat: 'regen', value: 0.1 }, { stat: 'crit', value: 0.012 }],
     };
     expect(buildGearAffixLines(gear, (key) => key)).toEqual([
-      { text: '+0.4 equipment.affix.armor', starred: false },
-      { text: '+0.1 equipment.affix.regen', starred: false },
-      { text: '+1.2% equipment.affix.crit', starred: false },
+      { text: '+0.4 equipment.affix.armor', source: 'random' },
+      { text: '+0.1 equipment.affix.regen', source: 'random' },
+      { text: '+1.2% equipment.affix.crit', source: 'random' },
     ]);
   });
 
@@ -212,8 +217,9 @@ describe('entities/item 裝備規則', () => {
       const effects = getRareImplicitEffects(itemId, tier);
       expect(effects.length).toBeGreaterThan(0);
       expect(effects.every(({ value }) => value > 0)).toBe(true);
-      const lines = buildGearAffixLines({ itemId, tier }, (key) => key).filter(({ starred }) => starred);
+      const lines = buildGearAffixLines({ itemId, tier }, (key) => key).slice(-effects.length);
       expect(lines).toHaveLength(effects.length);
+      expect(lines.every(({ source }) => source === 'fixed')).toBe(true);
       expect(lines.every(({ text }) => Number(text.match(/^\+([\d.]+)/)?.[1]) > 0)).toBe(true);
     }
   });

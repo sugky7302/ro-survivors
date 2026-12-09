@@ -21,6 +21,7 @@ import type { WornCosmetics } from '@entities/cosmetics';
 import {
   activeRuneWord,
   buildKeyedGearAffixLines,
+  formatGearAffixLine,
   matchRuneWord,
   canEquipInSlot,
   computeRefinedBaseStats,
@@ -224,11 +225,14 @@ interface CardSlotVm {
                 </div>
               }
               @if (affixLines(eq); as lines) {
-                <ul class="bon-list">
-                  @for (line of lines; track $index) {
-                    <li [class.star]="line.starred">{{ line.starred ? '★ ' : '' }}{{ line.text }}</li>
-                  }
-                </ul>
+                @if (lines.length) {
+                  <small class="muted">{{ 'equipment.affix.markerLegend' | translate }}</small>
+                  <ul class="bon-list" role="list">
+                    @for (line of lines; track $index) {
+                      <li [class.accent]="line.source === 'fixed' || line.source === 'rune-word'">{{ affixLineText(line) }}</li>
+                    }
+                  </ul>
+                }
               }
               @if (cardSlots(eq); as slots) {
                 <button class="card-slots click" type="button" [attr.aria-label]="'equipment.panel.addCards' | translate" (click)="openSocketCards.emit(eq.uid)">
@@ -586,7 +590,7 @@ interface CardSlotVm {
       color: var(--ro-muted);
     }
 
-    .bon-list li.star {
+    .bon-list li.accent {
       color: var(--ro-blue-3);
       font-weight: 800;
     }
@@ -1005,7 +1009,7 @@ export class EquipTabComponent {
     const quality = this.i18n.t(getRarityByIndex(gear.quality ?? 0).name);
     const tier = def?.starter ? '' : `Tier ${getEffectiveItemTier(gear)} · `;
     const slot = this.i18n.translate(SLOT_LABEL_KEYS[slotId]);
-    const rare = def?.rare ? ` · ★ ${this.i18n.translate('equipment.panel.rare')}` : '';
+    const rare = def?.rare ? ` · ${this.i18n.translate('equipment.panel.rare')}` : '';
     const starter = def?.starter ? ` · ${this.i18n.translate('equipment.panel.starterGear')}` : '';
     return `${quality} · ${tier}${slot}${rare}${starter}`;
   }
@@ -1027,7 +1031,7 @@ export class EquipTabComponent {
           this.baseStatsSummary(gear),
           ...this.affixLines(gear)
             .filter(({ text }) => text)
-            .map(({ text, starred }) => starred ? `★ ${text}` : text),
+            .map(formatGearAffixLine),
         ],
       },
     };
@@ -1053,11 +1057,14 @@ export class EquipTabComponent {
     return activeRuneWord(character.equipped, this.stash().inventory, character.runeWordChoice)?.uid;
   });
 
-  /** 原作 Ri()：靜態詞條 → 稀有內建詞條（★）→ 隨機詞綴（共用 buildKeyedGearAffixLines）。 */
+  /** 整理固定屬性、隨機屬性與實例已鑲嵌的符文效果。 */
   affixLines(gear: GearInstance) {
     return buildKeyedGearAffixLines(gear, (key, args) => this.i18n.t(key, args),
       (id) => getSkill(id) ? `skill.${localeKeySegment(id)}.name` : id);
   }
+
+  /** 在裝備明細沿用裝備提示的屬性標記。 */
+  readonly affixLineText = formatGearAffixLine;
 
   cardSlots(gear: GearInstance): CardSlotVm[] {
     const manifest = this.manifestService.manifest();

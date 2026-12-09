@@ -2876,6 +2876,7 @@
     "unequip": "卸下"
   },
   "affix": {
+    "markerLegend": "◆ 固定屬性 · ◇ 隨機屬性",
     "area": "範圍",
     "armor": "護甲",
     "basic": "普通攻擊",

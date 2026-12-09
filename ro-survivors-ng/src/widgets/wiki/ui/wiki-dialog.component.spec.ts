@@ -310,9 +310,11 @@ it('進度章顯示 Base EXP 對數曲線與經驗表、各關卡 Job Lv 上限�
   expect(capRows[geffen].cells[1].textContent?.trim()).toBe('二轉 Job Lv 20');
 });
 
-it('各部位裝備章支援部位分頁、★ 詞條與關卡掉落來源', async () => {
+it('各部位裝備章顯示屬性圖例、固定屬性與關卡掉落來源', async () => {
   const equip = await openWikiSection('equip');
   expect(equip.page.textContent).toContain('🏮');
+  expect(equip.page.textContent).toContain('◆ 固定屬性 · ◇ 隨機屬性');
+  expect(equip.page.querySelector('.wk-gear .wk-star')?.textContent).toContain('◆');
   expect(equip.page.querySelectorAll('[data-equip-slot]').length).toBeGreaterThanOrEqual(8);
   expect(equip.page.querySelectorAll('.wk-gear').length).toBeGreaterThan(0);
   equip.click('[data-equip-slot="shield"]');

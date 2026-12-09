@@ -1,7 +1,8 @@
 @if (section() === 'equip') {
   <section class="stg-sec wk-box">
     <h4 class="box-title">{{ 'wiki.guide.eachPieceS' | translate }}</h4>
-    <p class="wk-p" [innerHTML]="'wiki.guide.manyPiecesCarrySomethingOfTheirOwnTakenFromWh' | translate"></p>
+    <p class="wk-p"><strong>{{ 'equipment.affix.markerLegend' | translate }}</strong></p>
+    <p class="wk-p">{{ 'wiki.guide.manyPiecesCarrySomethingOfTheirOwnTakenFromWh' | translate }}</p>
     <p class="wk-p">{{ 'wiki.guide.lanternFestivalGearDroppedByItsMonstersManySh' | translate }}</p>
   </section>
 
@@ -34,10 +35,10 @@
                     <small class="wk-fest">🏮 {{ 'wiki.guide.festival' | translate }}</small>
                   }
                 </b>
-                @if (item.starLines.length) {
-                  @for (star of item.starLines; track star.tier) {
+                @if (item.fixedLines.length) {
+                  @for (line of item.fixedLines; track line.tier) {
                     <span class="wk-star">
-                      @if (star.showTier) { <em class="quality-name" [attr.data-quality]="star.tier - 1">T{{ star.tier }}</em> }★ {{ star.text }}
+                      @if (line.showTier) { <em class="quality-name" [attr.data-quality]="line.tier - 1">T{{ line.tier }}</em> }{{ line.text }}
                     </span>
                   }
                 } @else {

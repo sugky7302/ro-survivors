@@ -108,7 +108,7 @@ describe('CharacterPanelComponent', () => {
       quality: 1,
       body: {
         subtitle: '優良 · Tier 2 · 護甲',
-        lines: expect.arrayContaining(['DEF 8', '★ +2% 傷害減免', '+4 INT']),
+        lines: expect.arrayContaining(['DEF 8', '◆ +2% 傷害減免', '◇ +4 INT']),
       },
     });
     expect(root.querySelector('.eq-info > .muted')?.textContent).toContain('稀有 · Tier 1 · 武器');
@@ -130,7 +130,7 @@ describe('CharacterPanelComponent', () => {
       quality: 3,
       body: {
         subtitle: expect.stringContaining('史詩 · Tier 3 · 護甲'),
-        lines: expect.arrayContaining([expect.stringMatching(/^DEF \d+$/u), '+6 STR']),
+        lines: expect.arrayContaining([expect.stringMatching(/^DEF \d+$/u), '◇ +6 STR']),
       },
     });
     candidate.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));

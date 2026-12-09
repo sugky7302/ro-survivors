@@ -1,6 +1,6 @@
 /**
  * 裝備詞綴明細共用規則（對齊原作 Ri / #cp-eq-current）。
- * 回傳「靜態詞條 → 稀有內建（★）→ 隨機詞綴」文字清單；數值照原作 VX 取精煉後的值，
+ * 先列出固定屬性，再列出隨機屬性。數值照原作 VX 取精煉後的值，
  * 固定值、百分點與加速點數沿用戰鬥數值。
  */
 
@@ -11,7 +11,8 @@ import {
   getRareImplicitEffects,
 } from './equipment.rules';
 import { ForgeSkillEffectKind } from './forge-skill-effect';
-import { readForgeState } from './forge.rules';
+import { FORGE_QUALITIES } from './forge.data';
+import { forgeQualityAt, readForgeState } from './forge.rules';
 import { getRefineMultiplier } from './refine.rules';
 import type { GearAffix } from './types';
 import type { Translator } from '@shared/lib/i18n/catalog';
@@ -90,10 +91,17 @@ const RARE_IMPLICIT_PERCENT = new Set<string>([
   'speedMult', 'stunChance', 'zenyMult',
 ]);
 
-/** 一列裝備詞綴及其內建詞綴標記。 */
+/** 一列裝備效果及其來源。符文效果另記來源，以區別裝備本身的屬性。 */
 export interface GearAffixLine {
   readonly text: string;
-  readonly starred: boolean;
+  readonly source: 'fixed' | 'random' | 'rune' | 'rune-word';
+}
+
+/** 把裝備屬性加上固定或隨機標記，供清單及文字提示共用。 */
+export function formatGearAffixLine(line: GearAffixLine): string {
+  if (line.source === 'fixed') return `◆ ${line.text}`;
+  if (line.source === 'random') return `◇ ${line.text}`;
+  return line.text;
 }
 
 /** 翻譯新制裝備的條件技能效果，供詞條候選與裝備說明共用。 */
@@ -133,10 +141,14 @@ export function buildGearAffixLines(
   translate: Translator,
   skillName?: (skillId: string) => string,
 ): GearAffixLine[] {
-  if (readForgeState(gear)) {
-    return ((gear.affixes ?? []) as readonly GearAffix[]).map((affix) => ({
+  const forge = readForgeState(gear);
+  if (forge) {
+    const quality = forgeQualityAt(forge.startQuality, gear.refine ?? 0);
+    const fixedSlots = FORGE_QUALITIES[quality].fixed;
+    return ((gear.affixes ?? []) as readonly GearAffix[]).map((affix, index) => ({
       text: formatAffix(affix, 1, translate, skillName),
-      starred: false,
+      // materializeForge 依序保存固定欄位與已取得的隨機欄位。
+      source: index < fixedSlots ? 'fixed' : 'random',
     }));
   }
   const lines: GearAffixLine[] = [];
@@ -146,21 +158,21 @@ export function buildGearAffixLines(
 
   // 靜態詞條（翻譯鍵，原作 vL 亦乘精煉倍率，但文字為固定描述）
   for (const bonus of def?.bonuses ?? []) {
-    lines.push({ text: translate(bonus.text), starred: false });
+    lines.push({ text: translate(bonus.text), source: 'fixed' });
   }
 
-  // 稀有內建詞條（★，乘精煉倍率）
+  // 稀有內建詞條也屬於固定屬性，並套用精煉倍率。
   for (const effect of getRareImplicitEffects(gear.itemId, tier)) {
     const refined = effect.value * refineMult;
     lines.push({
       text: formatLabeled(effect.stat, refined, RARE_IMPLICIT_LABELS, RARE_IMPLICIT_PERCENT, translate),
-      starred: true,
+      source: 'fixed',
     });
   }
 
   // 隨機詞綴（主要素質乘倍率後取整）
   for (const affix of (gear.affixes ?? []) as readonly GearAffix[]) {
-    lines.push({ text: formatAffix(affix, refineMult, translate, skillName), starred: false });
+    lines.push({ text: formatAffix(affix, refineMult, translate, skillName), source: 'random' });
   }
 
   return lines;

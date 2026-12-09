@@ -52,7 +52,7 @@ import {
   computeGearSellPrice,
   findOtherHolderName,
 } from '../model/character-panel.rules';
-import { buildKeyedGearAffixLines } from '@entities/item';
+import { buildKeyedGearAffixLines, formatGearAffixLine } from '@entities/item';
 import { getSkill } from '@entities/skill';
 
 @Component({
@@ -198,11 +198,14 @@ import { getSkill } from '@entities/skill';
             <span class="quality-name" [attr.data-quality]="tierOf(gear) - 1">Tier {{ tierOf(gear) }}</span> · {{ baseStatsText(gear) }}
           </div>
           @if (affixLines(gear); as lines) {
-            <ul class="bonus-list">
-              @for (line of lines; track $index) {
-                <li [class.star]="line.starred">{{ line.starred ? '★ ' : '' }}{{ line.text }}</li>
-              }
-            </ul>
+            @if (lines.length) {
+              <small class="detail-meta">{{ 'equipment.affix.markerLegend' | translate }}</small>
+              <ul class="bonus-list" role="list">
+                @for (line of lines; track $index) {
+                  <li [class.accent]="line.source === 'fixed' || line.source === 'rune-word'">{{ affixLineText(line) }}</li>
+                }
+              </ul>
+            }
           }
           <div class="detail-meta">
             {{ 'character.tabs.cards' | translate }}: {{ filledCards(gear) }}/{{ maxCards(gear) }}
@@ -605,12 +608,13 @@ import { getSkill } from '@entities/skill';
 
     .bonus-list {
       margin: 0;
-      padding-left: 16px;
+      padding: 0;
+      list-style: none;
       font-size: var(--fs-xs);
       color: var(--ro-text);
     }
 
-    .bonus-list li.star {
+    .bonus-list li.accent {
       color: var(--ro-blue-3);
       font-weight: 800;
     }
@@ -906,10 +910,14 @@ export class InvTabComponent {
     return def ? def.bonuses.map((b) => b.text) : [];
   }
 
+  /** 整理裝備本身的屬性與已鑲嵌的符文效果。 */
   affixLines(gear: GearInstance) {
     return buildKeyedGearAffixLines(gear, (key, args) => this.i18n.t(key, args),
       (id) => getSkill(id) ? `skill.${localeKeySegment(id)}.name` : id);
   }
+
+  /** 在倉庫明細沿用裝備提示的屬性標記。 */
+  readonly affixLineText = formatGearAffixLine;
 
   filledCards(gear: GearInstance): number {
     return gear.cards.filter((c) => c !== null).length;

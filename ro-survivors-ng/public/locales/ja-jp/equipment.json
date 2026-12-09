@@ -2876,6 +2876,7 @@
     "unequip": "外す"
   },
   "affix": {
+    "markerLegend": "◆ 固定属性 · ◇ ランダム属性",
     "area": "範囲",
     "armor": "アーマー",
     "basic": "通常攻撃",

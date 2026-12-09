@@ -101,7 +101,7 @@ export {
 } from './model/equipment.rules';
 
 export { getGearStatEffects } from './model/gear-effects.rules';
-export { buildGearAffixLines, formatForgeSkillAffix, type GearAffixLine } from './model/gear-affix-lines';
+export { buildGearAffixLines, formatForgeSkillAffix, formatGearAffixLine, type GearAffixLine } from './model/gear-affix-lines';
 
 export {
   attemptRefine,

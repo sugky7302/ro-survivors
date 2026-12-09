@@ -2876,6 +2876,7 @@
     "unequip": "Unequip"
   },
   "affix": {
+    "markerLegend": "◆ Fixed attributes · ◇ Random attributes",
     "area": "Area",
     "armor": "Armor",
     "basic": "Basic attack",

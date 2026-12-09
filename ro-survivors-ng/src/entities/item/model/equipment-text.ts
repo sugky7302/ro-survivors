@@ -119,11 +119,11 @@ export function buildKeyedGearAffixLines(
     if (!isRuneId(id)) continue;
     lines.push({ text: translate('equipment.rune.detail', {
       name: translate(RUNES[id].nameKey), effect: translate(RUNES[id].effectKey),
-    }), starred: false });
+    }), source: 'rune' });
   }
   const word = matchRuneWord({ ...gear, cards: gear.cards ?? [] });
   if (word) lines.push({ text: translate('equipment.rune.detail', {
     name: translate(word.nameKey), effect: translate(word.effectKey),
-  }), starred: true });
+  }), source: 'rune-word' });
   return lines;
 }
