@@ -15,7 +15,7 @@
 
 import type { AccountStash } from '@entities/account-stash';
 import type { AchievementProgress, PerkId } from '@entities/achievement';
-import { overflowCriticalMultiplier, overflowOutcomes, type Character } from '@entities/character';
+import { OVERFLOW_CRIT_BASE, overflowCriticalMultiplier, overflowOutcomes, type Character } from '@entities/character';
 import type { PetCollection } from '@entities/pet';
 
 import type { BattlePlayerStats, BattleStatBreakdownRow } from './battle-state';
@@ -67,7 +67,7 @@ const ROW_SPECS: readonly RowSpec[] = [
   { key: 'matk', unit: 'flat' },
   { key: 'armor', unit: 'flat' },
   { key: 'critChance', unit: 'percent' },
-  { key: 'critMult', unit: 'percent' },
+  { key: 'critMult', unit: 'percent', baseline: OVERFLOW_CRIT_BASE },
   { key: 'damageMult', unit: 'percent', baseline: 1 },
   { key: 'damageReduction', unit: 'percent' },
   { key: 'haste', unit: 'percent' },
@@ -142,9 +142,10 @@ function yieldPercent(locale: string, chance: number): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(chance * 100) + '%';
 }
 
-/** 格式化暴擊效益：只列機率大於 0 的暴擊階，以「倍率x．機率%」由低階到高階排列，與雙重詠唱效益一致。 */
+/** 格式化暴擊效益：只列機率大於 0 的暴擊階，以「倍率x．機率%」由低階到高階排列，與雙重詠唱效益一致。
+ * 倍率沿用戰鬥實際使用的公式，最多三位小數（暴擊傷害 +15% 時為 1.65x／2.75x）。 */
 export function formatCriticalYield(critChance: number, critMultiplier: number, locale: string): string {
-  const multFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format;
+  const multFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format;
   return overflowOutcomes(critChance)
     .filter(({ count, chance }) => count > 0 && chance > 0)
     .map(({ count, chance }) =>

@@ -142,7 +142,7 @@ function chestEffectValue(kind: string, { stats, derived: { ext } }: PickerPlaye
     case 'meleeReach': return stats.reachMult;
     case 'damage': return stats.damageMult - battleStatDisplayBaseline('damageMult');
     case 'crit': return stats.critChance;
-    case 'critDamage': return stats.critMult;
+    case 'critDamage': return stats.critMult - battleStatDisplayBaseline('critMult');
     case 'dotDamage': return stats.dotDmg;
     case 'flee': return stats.flee;
     case 'damageTaken': return 1 - stats.damageReduction;

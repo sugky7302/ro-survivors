@@ -111,6 +111,8 @@ describe('角色資訊分項（使用者 2026-12-08）', () => {
       runItems: {},
       easyMode: false,
       expandedContent: false,
+      // 新局的暴擊基準為 1.5 倍（溢出規則）；舊局是 1.6 倍。
+      overflowRules: true,
     };
     const rows = buildBattleStatBreakdown({
       ...input,
@@ -123,13 +125,17 @@ describe('角色資訊分項（使用者 2026-12-08）', () => {
     }
     // 沒有任何加成時，傷害加成顯示 0%。
     expect(rows.find((row) => row.key === 'damageMult')?.total).toBe(0);
+    // 暴擊傷害以 0% 為基準，基礎暴擊（1.5 倍）顯示為 +0%。
+    expect(rows.find((row) => row.key === 'critMult')?.total).toBe(0);
   });
 
-  it('暴擊效益只列機率大於 0 的階，以「倍率x．機率%」由高倍率到低倍率', () => {
+  it('暴擊效益只列機率大於 0 的階，以「倍率x．機率%」由低階到高階，倍率最多三位小數', () => {
     expect(formatCriticalYield(0.036, 1.5, 'zh-TW')).toBe('1.5x．3.6%');
     expect(formatCriticalYield(1.5, 1.5, 'zh-TW')).toBe('1.5x．50% | 2.5x．50%');
-    // 倍率最多兩位小數並去掉多餘的 0。
-    expect(formatCriticalYield(1.5, 1.75, 'zh-TW')).toBe('1.75x．50% | 2.92x．50%');
+    // 暴擊傷害 +15%：沿用戰鬥公式 1.5×1.1=1.65、2.5×1.1=2.75。
+    expect(formatCriticalYield(1.5, 1.65, 'zh-TW')).toBe('1.65x．50% | 2.75x．50%');
+    // 暴擊傷害 +25%：1.75x 與 2.917x（2.5×1.1666…），尾端多餘的 0 會去除。
+    expect(formatCriticalYield(1.5, 1.75, 'zh-TW')).toBe('1.75x．50% | 2.917x．50%');
   });
 
   it('雙重詠唱效益只列機率大於 0 的 2x／3x／4x，全部為 0 顯示「—」', () => {
