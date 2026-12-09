@@ -1525,7 +1525,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       mvpEnrageAtMs: state.wave.mvpEnrageAtMs,
       lootUntilMs: state.wave.lootUntilMs,
       bosses: buildHudBosses(state.wave.activeBossIds, state.monsters),
-      playerStatuses: buildPlayerStatusHud(player, (key, args) => this.label(key, args)),
+      playerStatuses: buildPlayerStatusHud(player, (key, args) => this.label(key, args), state.soulCharge ?? 0),
       kills: state.wave.kills,
       zeny: state.loot.zeny,
       chestCost: battleChestCost(state.wave.stageId, state.loot.chestsOpened, player.stats.chestDiscount),
@@ -1554,6 +1554,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           maxCooldownMs: slot.maxCooldownMs,
           isBasic: slot.isBasic,
           level: slot.level,
+          ...(slot.id === 'soul_strike' && (state.soulCharge ?? 0) > 0
+            ? { soulCharge: state.soulCharge! } : {}),
           tooltip: {
             id: slot.id, nameKey: spec?.name ?? slot.id, icon, level: slot.level, type: spec?.type,
             tags: getSkillTags(slot.id),

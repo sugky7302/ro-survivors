@@ -11,6 +11,7 @@
     "categoryForRun": "{category} · 僅限本局",
     "itemTitle": "{name} +{level}",
     "stacks": "層數",
+    "soulChargeEffect": "下次聖靈召喚追加 {n} 個目標",
     "stackCounter": "×{count}",
     "cooldown": "冷卻",
     "cooldownValue": "剩 {remaining}／{total} 秒",
@@ -70,7 +71,8 @@
     }
   },
   "skills": {
-    "emptySlot": "空欄位"
+    "emptySlot": "空欄位",
+    "soulCharge": "靈魂充能 {n} 層"
   },
   "controls": {
     "runStats": "本局素質"
@@ -91,7 +93,8 @@
     "curse": "詛咒",
     "silence": "沉默",
     "blind": "黑暗",
-    "bleed": "出血"
+    "bleed": "出血",
+    "soulCharge": "靈魂充能"
   },
   "countdown": {
     "loot": "剩餘拾取戰利品時間",

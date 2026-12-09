@@ -17,6 +17,8 @@ export interface SkillCooldownView {
   readonly isPassive?: boolean;
   /** 技能等級（原作右下角 `.lvl`）。 */
   readonly level?: number;
+  /** 聖靈召喚目前累積的靈魂充能層數，顯示在左下角小徽章；0 層時省略。 */
+  readonly soulCharge?: number;
   readonly tooltip?: SkillTooltipData;
 }
 
@@ -84,6 +86,10 @@ export interface PlayerStatusHudView {
   readonly remainingSec: number;
   readonly stacks?: number;
   readonly isBuff?: boolean;
+  /** 覆寫左側圖示；未提供時增益顯示「+」、異常狀態使用內建符號。 */
+  readonly icon?: string;
+  /** 層數變動時重新播放入場動畫（減少動態效果時不播放）。 */
+  readonly animateOnStackChange?: boolean;
   readonly tooltip?: QualityTooltipContent;
 }
 

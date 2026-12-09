@@ -949,6 +949,8 @@ export interface BattleState {
   readonly damagePotionRules?: true;
   /** 本局執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）。舊快照與舊重播省略。 */
   readonly deityCombatRules?: true;
+  /** 聖靈召喚神祇已累積、尚未用掉的靈魂充能層數；0 層時省略。 */
+  readonly soulCharge?: number;
   readonly phase: BattlePhase;
   readonly difficulty: DifficultyConfig;
   readonly autoPick?: boolean;

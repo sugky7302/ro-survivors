@@ -11,6 +11,7 @@
     "categoryForRun": "{category} · This run only",
     "itemTitle": "{name} +{level}",
     "stacks": "Stacks",
+    "soulChargeEffect": "Your next Soul Strike gains {n} extra targets",
     "stackCounter": "×{count}",
     "cooldown": "Cooldown",
     "cooldownValue": "{remaining} / {total} s",
@@ -70,7 +71,8 @@
     }
   },
   "skills": {
-    "emptySlot": "Free slot"
+    "emptySlot": "Free slot",
+    "soulCharge": "Soul Charge {n}"
   },
   "controls": {
     "runStats": "Run stats"
@@ -91,7 +93,8 @@
     "curse": "Curse",
     "silence": "Silence",
     "blind": "Blind",
-    "bleed": "Bleeding"
+    "bleed": "Bleeding",
+    "soulCharge": "Soul Charge"
   },
   "countdown": {
     "loot": "Time left to pick up the loot",

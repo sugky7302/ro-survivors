@@ -52,6 +52,23 @@
 .status-blind { border-color: #8b8f9c; background: rgb(22 24 30 / 92%); }
 .status-bleed { border-color: #ff5b5b; background: rgb(86 16 16 / 90%); }
 
+/* 聖靈召喚神祇的靈魂充能：紫色系，和異常狀態的紅黃藍區隔。 */
+.status-soulCharge { border-color: #c9b3ff; background: rgb(52 32 104 / 92%); }
+.status-soulCharge .status-icon { color: #e5d9ff; }
+
+/* 層數變動時播一次短促的放大，減少動態效果時不播放（使用者 2026-12-09）。 */
+.status-pop { animation: status-stack-pop 260ms ease-out; }
+
+@keyframes status-stack-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-pop { animation: none; }
+}
+
 /* 窄螢幕（寬 ≤720px 或高 ≤500px）往左上收，跟 `.basic-info` 一起縮。 */
 @media (max-width: 720px), (max-height: 500px) {
   .hud-statuses { left: 8px; top: 76px; max-width: 222px; gap: 4px; }

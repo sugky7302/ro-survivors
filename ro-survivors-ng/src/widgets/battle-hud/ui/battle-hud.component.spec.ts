@@ -331,6 +331,31 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(bash.querySelector('.cdt')?.textContent).toBe('1');
   });
 
+  it('聖靈召喚的靈魂充能顯示在技能格左下角，和右下角的等級分開', async () => {
+    const fixture = await render({
+      skills: [
+        { id: 'soul_strike', nameKey: 'skill.soulStrike.name', icon: '', cooldownMs: 0, maxCooldownMs: 3500, level: 5, soulCharge: 3 },
+        { id: 'bash', nameKey: 'skill.bash.name', icon: '', cooldownMs: 0, maxCooldownMs: 3000, level: 2 },
+      ],
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    const soul = root.querySelector<HTMLElement>('[data-testid="cd-soul_strike"]')!;
+    const badge = soul.querySelector<HTMLElement>('.soul-charge')!;
+    expect(badge.textContent?.trim()).toBe('3');
+    expect(badge.getAttribute('data-soul-charge')).toBe('soul_strike');
+    expect(badge.getAttribute('title')).toBeTruthy();
+    // 等級徽章與充能徽章分開存在。
+    expect(soul.querySelector('.lvl')?.textContent?.trim()).toBe('5');
+    expect(root.querySelector('[data-testid="cd-bash"] .soul-charge')).toBeNull();
+  });
+
+  it('沒有充能時不顯示技能格的充能徽章', async () => {
+    const fixture = await render({
+      skills: [{ id: 'soul_strike', nameKey: 'skill.soulStrike.name', icon: '', cooldownMs: 0, maxCooldownMs: 3500, level: 5 }],
+    });
+    expect(fixture.nativeElement.querySelector('.soul-charge')).toBeNull();
+  });
+
   it('玩家無擴充異常狀態時不顯示狀態列；有狀態時顯示名稱、圖示與剩餘秒數，並支援四語系', async () => {
     const empty = await render({ playerStatuses: [] });
     expect(empty.nativeElement.querySelector('[data-testid="hud-player-statuses"]')).toBeNull();
@@ -370,6 +395,30 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     fixture.detectChanges();
     expect(root.querySelector('[data-status="poison"] .status-name')?.textContent).toBe('毒');
     expect(root.querySelector('[data-status="curse"] .status-name')?.textContent).toBe('呪い');
+  });
+
+  it('靈魂充能在狀態列顯示圖示與層數，層數變動時重建元素以重播動畫', async () => {
+    const fixture = await render({
+      playerStatuses: [
+        { id: 'soulCharge', labelKey: 'hud.status.soulCharge', remainingSec: 9e12, stacks: 2, isBuff: true, icon: '✦', animateOnStackChange: true },
+      ],
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    const badge = root.querySelector<HTMLElement>('[data-status="soulCharge"]')!;
+    expect(badge.querySelector('.status-icon')?.textContent?.trim()).toBe('✦');
+    expect(badge.querySelector('.status-time')?.textContent).toBe('×2');
+    expect(badge.classList.contains('status-pop')).toBe(true);
+    expect(badge.classList.contains('status-buff')).toBe(true);
+    expect(badge.getAttribute('data-stacks')).toBe('2');
+
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    fixture.detectChanges();
+    expect(badge.querySelector('.status-name')?.textContent).toBe('靈魂充能');
+  });
+
+  it('靈魂充能 0 層時不顯示狀態列', async () => {
+    const fixture = await render({ playerStatuses: [] });
+    expect(fixture.nativeElement.querySelector('[data-testid="hud-player-statuses"]')).toBeNull();
   });
 });
 

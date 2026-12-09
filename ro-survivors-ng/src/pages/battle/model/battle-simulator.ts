@@ -1260,6 +1260,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
       ...(this.deityCombatRules && { deityCombatRules: true as const }),
+      ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
       difficulty: this.difficulty,
       autoPick: this.autoSelectSkills,
       autoChest: this.autoSelectChests,

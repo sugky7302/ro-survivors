@@ -11,7 +11,7 @@ import { PlayerPreferencesRepository } from '@entities/player-settings';
 import { formatCompactNumber } from '@shared/lib/number-format';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { RoQualityTooltipDirective } from '@shared/ui';
-import type { BattleHudView } from '../model/battle-hud.view';
+import type { BattleHudView, PlayerStatusHudView } from '../model/battle-hud.view';
 import type { CooldownSample } from '../model/cooldown-progress';
 import { hpBarTone } from '../model/hp-bar-color';
 import { BattleHudBottomBarComponent } from './battle-hud-bottom-bar.component';
@@ -72,11 +72,13 @@ const MAX_BOSS_ROWS = 6;
 
       @if (view().playerStatuses?.length) {
         <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
-          @for (status of view().playerStatuses; track status.id) {
+          @for (status of view().playerStatuses; track statusKey(status)) {
             <span class="status-badge" [attr.data-status]="status.id" [class]="'status-badge status-' + status.id"
-              [class.status-buff]="status.isBuff" tabindex="0" [attr.aria-label]="status.labelKey | translate"
+              [class.status-buff]="status.isBuff" [class.status-pop]="status.animateOnStackChange === true"
+              [attr.data-stacks]="status.stacks ?? null"
+              tabindex="0" [attr.aria-label]="status.labelKey | translate"
               [roQualityTooltip]="status.tooltip ?? null">
-              <span class="status-icon" aria-hidden="true">{{ status.isBuff ? '+' : statusIcon(status.id) }}</span>
+              <span class="status-icon" aria-hidden="true">{{ status.icon ?? (status.isBuff ? '+' : statusIcon(status.id)) }}</span>
               <span class="status-name">{{ status.labelKey | translate }}</span>
               <span class="status-time">{{ status.stacks === undefined ? formatStatusSec(status.remainingSec) : ('hud.runTooltip.stackCounter' | translate: { count: status.stacks }) }}</span>
             </span>
@@ -252,6 +254,11 @@ export class BattleHudComponent {
   protected expText(): string {
     const v = this.view();
     return v.expNext > 0 ? `${((v.exp / v.expNext) * 100).toFixed(1)}%` : '0.0%';
+  }
+
+  /** 會隨層數變動的狀態以「id:層數」識別，讓 Angular 重建元素並重播一次入場動畫。 */
+  protected statusKey(status: PlayerStatusHudView): string {
+    return status.animateOnStackChange === true ? `${status.id}:${status.stacks ?? 0}` : status.id;
   }
 
   protected statusIcon(id: string): string {

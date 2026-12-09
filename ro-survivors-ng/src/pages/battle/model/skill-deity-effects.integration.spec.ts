@@ -5,6 +5,7 @@ import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats, type Character }
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
 import { createBattleSimulator } from './battle-simulator';
+import { buildPlayerStatusHud } from './player-status-hud';
 import type { BattleEvent, BattleInitConfig, BattleSimulator, BattleTestMonsterSpec } from './battle-state';
 
 const CENTER = 1200;
@@ -703,6 +704,10 @@ describe('神祇戰鬥效果（極寒、連鎖閃電、靈魂充能）', () => {
     const afterKills = sim.toSnapshot();
     expect(afterKills.deityCombatRules).toBe(1);
     expect(afterKills.soulCharge).toBe(1);
+    // 狀態列以同一個層數顯示，0 層時不會出現。
+    const hud = () => buildPlayerStatusHud(sim.getState().player, (key) => key, sim.getState().soulCharge ?? 0);
+    expect(sim.getState().soulCharge).toBe(1);
+    expect(hud().find((status) => status.id === 'soulCharge')?.stacks).toBe(1);
 
     // 下一次施放把充能換成追加目標：一次擊殺 2 隻。
     const events: BattleEvent[] = [];
@@ -715,11 +720,14 @@ describe('神祇戰鬥效果（極寒、連鎖閃電、靈魂充能）', () => {
     // 這 2 次擊殺重新累積充能。
     expect(sim.toSnapshot().soulCharge).toBe(2);
 
-    // 續玩快照保留充能與神祇戰鬥旗標。
+    // 續玩快照保留充能與神祇戰鬥旗標，狀態列沿用還原後的層數。
     const resumed = createBattleSimulator();
     resumed.fromSnapshot(sim.toSnapshot(), config);
     expect(resumed.toSnapshot().soulCharge).toBe(2);
     expect(resumed.toSnapshot().deityCombatRules).toBe(1);
+    expect(buildPlayerStatusHud(
+      resumed.getState().player, (key) => key, resumed.getState().soulCharge ?? 0,
+    ).find((status) => status.id === 'soulCharge')?.stacks).toBe(2);
 
     // 舊快照沒有神祇戰鬥旗標時不還原充能。
     const legacy = createBattleSimulator();

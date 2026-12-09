@@ -36,6 +36,11 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
           @if (skill.level != null) {
             <span class="lvl">{{ skill.level }}</span>
           }
+          @if (skill.soulCharge) {
+            <span class="soul-charge" [attr.data-soul-charge]="skill.id"
+              [attr.aria-label]="'hud.skills.soulCharge' | translate: { n: skill.soulCharge }"
+              [title]="'hud.skills.soulCharge' | translate: { n: skill.soulCharge }">{{ skill.soulCharge }}</span>
+          }
         </div>
         @if (skill.isBasic) {
           <div class="slot-sep" aria-hidden="true"></div>

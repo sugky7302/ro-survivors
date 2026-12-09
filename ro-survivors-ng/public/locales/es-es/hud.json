@@ -11,6 +11,7 @@
     "categoryForRun": "{category} · Solo esta partida",
     "itemTitle": "{name} +{level}",
     "stacks": "Acumulaciones",
+    "soulChargeEffect": "Tu próximo Soul Strike gana {n} objetivos extra",
     "stackCounter": "×{count}",
     "cooldown": "Enfriamiento",
     "cooldownValue": "{remaining} / {total} s",
@@ -70,7 +71,8 @@
     }
   },
   "skills": {
-    "emptySlot": "Hueco libre"
+    "emptySlot": "Hueco libre",
+    "soulCharge": "Carga de almas {n}"
   },
   "controls": {
     "runStats": "Estadísticas de la partida"
@@ -91,7 +93,8 @@
     "curse": "Maldito",
     "silence": "Silenciado",
     "blind": "Cegado",
-    "bleed": "Sangrando"
+    "bleed": "Sangrando",
+    "soulCharge": "Carga de almas"
   },
   "countdown": {
     "loot": "Tiempo para recoger el botín",

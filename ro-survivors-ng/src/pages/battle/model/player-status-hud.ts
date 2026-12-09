@@ -97,10 +97,17 @@ function buffView(buff: BattleBuffState, t: Translator): PlayerStatusHudView | u
   };
 }
 
-/** 收集 HUD 中可定位的增益與異常狀態，並附上當前時間和層數。 */
-export function buildPlayerStatusHud(player: BattlePlayerState, t: Translator): PlayerStatusHudView[] {
+/**
+ * 收集 HUD 中可定位的增益與異常狀態，並附上當前時間和層數。
+ * `soulCharge` 為聖靈召喚神祇的充能層數，0 層時不產生圖示（原作以 buff 條顯示）。
+ */
+export function buildPlayerStatusHud(
+  player: BattlePlayerState,
+  t: Translator,
+  soulCharge = 0,
+): PlayerStatusHudView[] {
   const buffs = player.buffs.flatMap((buff) => buffView(buff, t) ?? []);
-  return [...buffs, ...(player.statuses ?? []).map((status) => {
+  const statuses: PlayerStatusHudView[] = [...buffs, ...(player.statuses ?? []).map((status) => {
     const labelKey = `hud.status.${status.id}`;
     return {
       id: status.id,
@@ -116,4 +123,26 @@ export function buildPlayerStatusHud(player: BattlePlayerState, t: Translator): 
       },
     };
   })];
+  if (soulCharge > 0) {
+    const labelKey = 'hud.status.soulCharge';
+    statuses.push({
+      id: 'soulCharge',
+      labelKey,
+      // 充能沒有時間限制，HUD 只會顯示層數。
+      remainingSec: Number.MAX_SAFE_INTEGER / 1000,
+      stacks: soulCharge,
+      isBuff: true,
+      icon: '✦',
+      animateOnStackChange: true,
+      tooltip: {
+        title: t(labelKey),
+        body: {
+          subtitle: t('hud.runTooltip.buff'),
+          lines: [t('hud.runTooltip.soulChargeEffect', { n: soulCharge })],
+          rows: [{ label: t('hud.runTooltip.stacks'), value: String(soulCharge) }],
+        },
+      },
+    });
+  }
+  return statuses;
 }
