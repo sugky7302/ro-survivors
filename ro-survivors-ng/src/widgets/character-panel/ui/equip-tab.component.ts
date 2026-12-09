@@ -20,6 +20,7 @@ import type { Character } from '@entities/character';
 import type { WornCosmetics } from '@entities/cosmetics';
 import {
   activeRuneWord,
+  buildKeyedGearAffixLines,
   matchRuneWord,
   canEquipInSlot,
   computeRefinedBaseStats,
@@ -37,14 +38,13 @@ import {
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoQualityTooltipDirective } from '@shared/ui';
+import { RoButtonDirective, RoQualityTooltipDirective, type QualityTooltipContent } from '@shared/ui';
 import { CharacterPaperdollComponent } from '@features/manage-cosmetics';
 import {
   canJobEquipItem,
   computeGearInstanceScore,
   findOtherHolderName,
 } from '../model/character-panel.rules';
-import { buildKeyedGearAffixLines } from '@entities/item';
 import { getSkill } from '@entities/skill';
 
 /** 原作 z()：左欄與右欄的欄位順序。 */
@@ -78,12 +78,14 @@ const SLOT_LABEL_KEYS: Readonly<Record<EquipmentSlotId, string>> = {
   [EquipmentSlotId.Acc2]: 'equipment.slot.accessory',
 };
 
+/** 呈現裝備欄的品名與數值。空欄沒有裝備提示。 */
 interface SlotCardVm {
   readonly id: EquipmentSlotId;
   readonly labelKey: string;
   readonly gear: GearInstance | null;
   readonly name: string;
   readonly iconUrl: string | null;
+  readonly tooltip: QualityTooltipContent | null;
   readonly rarityCls: string;
   readonly score: number;
   readonly filledCards: number;
@@ -91,10 +93,12 @@ interface SlotCardVm {
   readonly socketText: string;
 }
 
+/** 呈現可放入選取欄位的裝備、比較分數及詳細提示。 */
 interface CandidateGearVm {
   readonly gear: GearInstance;
   readonly name: string;
   readonly iconUrl: string | null;
+  readonly tooltip: QualityTooltipContent;
   readonly rarityCls: string;
   readonly score: number;
   readonly diff: number;
@@ -107,6 +111,7 @@ interface CardSlotVm {
   readonly imageUrl: string | null;
 }
 
+/** 顯示已裝備欄與候選裝備，並從實際裝備資料提供比較與提示。 */
 @Component({
   selector: 'ro-equip-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -120,7 +125,7 @@ interface CardSlotVm {
             class="equip-slot"
             [class.sel]="selectedSlot() === slot.id"
             [attr.data-slot]="slot.id"
-            [roQualityTooltip]="slot.gear ? { title: slot.name, quality: slot.gear.quality ?? 0 } : null"
+            [roQualityTooltip]="slot.tooltip"
             (click)="selectSlot(slot.id)"
             (contextmenu)="onSlotContextMenu($event, slot)"
           >
@@ -169,7 +174,7 @@ interface CardSlotVm {
             class="equip-slot"
             [class.sel]="selectedSlot() === slot.id"
             [attr.data-slot]="slot.id"
-            [roQualityTooltip]="slot.gear ? { title: slot.name, quality: slot.gear.quality ?? 0 } : null"
+            [roQualityTooltip]="slot.tooltip"
             (click)="selectSlot(slot.id)"
             (contextmenu)="onSlotContextMenu($event, slot)"
           >
@@ -317,7 +322,7 @@ interface CardSlotVm {
               [class]="'q' + (cand.gear.quality ?? 0)"
               [class.sel]="hoveredCandidateUid() === cand.gear.uid"
               [class.worn]="!!cand.holder"
-              [roQualityTooltip]="{ title: cand.name, quality: cand.gear.quality ?? 0 }"
+              [roQualityTooltip]="cand.tooltip"
               (mouseenter)="hoveredCandidateUid.set(cand.gear.uid)"
               (focus)="hoveredCandidateUid.set(cand.gear.uid)"
               data-ui-click tabindex="0"
@@ -796,6 +801,7 @@ export class EquipTabComponent {
   });
   readonly selectedSlotLabelKey = computed(() => SLOT_LABEL_KEYS[this.selectedSlot()]);
 
+  /** 由配裝與倉庫解析欄位的畫面資料。已裝備的提示使用該欄位。 */
   private buildSlotVm(slotId: EquipmentSlotId): SlotCardVm {
     const char = this.character();
     const uid = char.equipped[slotId];
@@ -808,6 +814,7 @@ export class EquipTabComponent {
         gear: null,
         name: '',
         iconUrl: null,
+        tooltip: null,
         rarityCls: 'r0',
         score: 0,
         filledCards: 0,
@@ -817,12 +824,15 @@ export class EquipTabComponent {
     }
     const filledCards = gear.cards.filter((c) => c !== null).length;
     const maxCards = getCardSlotCount(gear.itemId, gear.quality ?? 0, gear);
+    const name = this.displayName(gear);
+    const iconUrl = manifest ? resolveManifestItemIconUrl(manifest, gear.itemId) : null;
     return {
       id: slotId,
       labelKey: SLOT_LABEL_KEYS[slotId],
       gear,
-      name: this.displayName(gear),
-      iconUrl: manifest ? resolveManifestItemIconUrl(manifest, gear.itemId) : null,
+      name,
+      iconUrl,
+      tooltip: this.buildGearTooltip(gear, slotId, name, iconUrl),
       rarityCls: getRarityByIndex(gear.quality ?? 0).cls,
       score: computeGearInstanceScore(gear, char.job),
       filledCards,
@@ -858,10 +868,13 @@ export class EquipTabComponent {
       })
       .map((gear) => {
         const score = computeGearInstanceScore(gear, char.job);
+        const name = this.displayName(gear);
+        const iconUrl = manifest ? resolveManifestItemIconUrl(manifest, gear.itemId) : null;
         return {
           gear,
-          name: this.displayName(gear),
-          iconUrl: manifest ? resolveManifestItemIconUrl(manifest, gear.itemId) : null,
+          name,
+          iconUrl,
+          tooltip: this.buildGearTooltip(gear, slotId, name, iconUrl),
           rarityCls: getRarityByIndex(gear.quality ?? 0).cls,
           score,
           diff: score - currentScore,
@@ -986,14 +999,38 @@ export class EquipTabComponent {
     return getCardSlotCount(gear.itemId, gear.quality ?? 0, gear);
   }
 
-  metaText(gear: GearInstance): string {
+  /** 格式化裝備品質、階級及欄位。比較區預設使用目前選取的欄位。 */
+  metaText(gear: GearInstance, slotId = this.selectedSlot()): string {
     const def = getEquipmentById(gear.itemId);
     const quality = this.i18n.t(`npc.inventory.quality.${getRarityByIndex(gear.quality ?? 0).index}`);
     const tier = def?.starter ? '' : `Tier ${getEffectiveItemTier(gear)} · `;
-    const slot = this.i18n.translate(this.selectedSlotLabelKey());
+    const slot = this.i18n.translate(SLOT_LABEL_KEYS[slotId]);
     const rare = def?.rare ? ` · ★ ${this.i18n.translate('equipment.panel.rare')}` : '';
     const starter = def?.starter ? ` · ${this.i18n.translate('equipment.panel.starterGear')}` : '';
     return `${quality} · ${tier}${slot}${rare}${starter}`;
+  }
+
+  /** 組成共用提示需要的資料，沿用比較區的精煉數值及詞條格式。 */
+  private buildGearTooltip(
+    gear: GearInstance,
+    slotId: EquipmentSlotId,
+    title: string,
+    iconUrl: string | null,
+  ): QualityTooltipContent {
+    return {
+      title,
+      quality: getRarityByIndex(gear.quality ?? 0).index,
+      body: {
+        subtitle: this.metaText(gear, slotId),
+        icon: iconUrl ?? undefined,
+        lines: [
+          this.baseStatsSummary(gear),
+          ...this.affixLines(gear)
+            .filter(({ text }) => text)
+            .map(({ text, starred }) => starred ? `★ ${text}` : text),
+        ],
+      },
+    };
   }
 
   baseStatsSummary(gear: GearInstance): string {

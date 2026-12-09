@@ -84,6 +84,65 @@ async function answer(fixture: ComponentFixture<CharacterPanelComponent>, action
 }
 
 describe('CharacterPanelComponent', () => {
+  it('使用實際裝備元件顯示詳細提示，並於切換或離開時關閉', async () => {
+    const { fixture } = await createFixture({ equipped: { armor: 'worn' } }, { inventory: [
+      { uid: 'worn', itemId: 2355, tier: 2, quality: 1, cards: [null], affixes: [{ stat: 'int', value: 4 }] },
+      { uid: 'spare', itemId: 2357, tier: 3, quality: 3, cards: [], affixes: [{ stat: 'str', value: 6 }] },
+    ] });
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    fixture.detectChanges();
+    const overlay = fixture.debugElement.injector.get(OverlayService);
+    const root: HTMLElement = fixture.nativeElement;
+    const armor = root.querySelector<HTMLButtonElement>('[data-slot="armor"]')!;
+    const weapon = root.querySelector<HTMLButtonElement>('[data-slot="weapon"]')!;
+
+    // 預設選取武器時，護甲提示仍要顯示護甲欄的資料。
+    armor.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    fixture.detectChanges();
+    expect(overlay.tooltip()).toMatchObject({
+      anchor: armor,
+      title: '智力之天使之守護',
+      quality: 1,
+      body: {
+        subtitle: expect.stringContaining('Tier 2 · 護甲'),
+        lines: expect.arrayContaining(['DEF 8', '★ +2% 傷害減免', '+4 INT']),
+      },
+    });
+    expect(armor.getAttribute('aria-describedby')).toBe(overlay.tooltip()?.id);
+    armor.focus();
+    armor.click();
+    fixture.detectChanges();
+    armor.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+    fixture.detectChanges();
+    expect(overlay.tooltip()).toBeNull();
+    expect(armor.hasAttribute('aria-describedby')).toBe(false);
+
+    const candidate = root.querySelector<HTMLElement>('.cand')!;
+    candidate.focus();
+    fixture.detectChanges();
+    expect(overlay.tooltip()).toMatchObject({
+      anchor: candidate,
+      title: expect.stringContaining('巴基力的鎧甲'),
+      quality: 3,
+      body: {
+        subtitle: expect.stringContaining('Tier 3 · 護甲'),
+        lines: expect.arrayContaining([expect.stringMatching(/^DEF \d+$/u), '+6 STR']),
+      },
+    });
+    candidate.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(overlay.tooltip()).toBeNull();
+    expect(document.activeElement).toBe(candidate);
+
+    weapon.focus();
+    expect(overlay.tooltip()).toBeNull();
+    candidate.focus();
+    selectTab(fixture, 1);
+    expect(overlay.tooltip()).toBeNull();
+    expect(candidate.isConnected).toBe(false);
+  });
+
   it('C3 預設裝備並切換七個分頁，兩種未分配點數保持可見', async () => {
     const { fixture } = await createFixture();
     const el = fixture.nativeElement as HTMLElement;
