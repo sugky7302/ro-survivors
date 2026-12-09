@@ -150,5 +150,6 @@
     "locked": "未解鎖",
     "cleared": "已通關",
     "available": "可挑戰"
-  }
+  },
+  "tierLabel": "第 {n} 階"
 }

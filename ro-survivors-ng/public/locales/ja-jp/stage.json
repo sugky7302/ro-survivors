@@ -150,5 +150,6 @@
     "locked": "ロック中",
     "cleared": "クリア済み",
     "available": "挑戦可能"
-  }
+  },
+  "tierLabel": "第 {n} 階級"
 }

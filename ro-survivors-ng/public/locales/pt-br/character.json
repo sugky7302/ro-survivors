@@ -181,16 +181,16 @@
       "name": "Carmesim"
     },
     "21": {
-      "name": "Black Guard"
+      "name": "Guarda negra"
     },
     "22": {
-      "name": "Sombrio"
+      "name": "Sombra"
     },
     "23": {
       "name": "Selvagem Sangrento"
     },
     "24": {
-      "name": "Bronze Sentry"
+      "name": "Sentinela de bronze"
     }
   },
   "cosmetics": {
@@ -262,5 +262,8 @@
     "job": "Job",
     "pets": "Mascotes",
     "status": "Status"
+  },
+  "profile": {
+    "title": "Perfil"
   }
 }

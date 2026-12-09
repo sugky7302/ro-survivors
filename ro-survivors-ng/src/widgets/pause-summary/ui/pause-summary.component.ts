@@ -105,7 +105,7 @@ export interface PauseSummaryView {
             <section class="go-box">
               <div class="go-box-title"><span>{{ 'battle.summary.run' | translate }}</span></div>
               <div class="go-chips">
-                <div class="go-chip"><span>Job</span><b>{{ s.jobName }}</b></div>
+                <div class="go-chip"><span>{{ 'battle.summary.job' | translate }}</span><b>{{ s.jobName }}</b></div>
                 <div class="go-chip"><span>{{ 'battle.summary.time' | translate }}</span><b>{{ clock(s.elapsedMs) }}</b></div>
                 <div class="go-chip"><span>{{ 'battle.summary.runLevel' | translate }}</span><b>{{ s.levelReached }}</b></div>
                 <div class="go-chip"><span>{{ 'battle.summary.monsters' | translate }}</span><b>{{ s.kills }}</b></div>

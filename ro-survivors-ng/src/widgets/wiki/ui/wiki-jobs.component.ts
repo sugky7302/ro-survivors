@@ -88,8 +88,7 @@ export class WikiJobsComponent {
     const base = selected.job.base ? getJob(selected.job.base) : undefined;
     const skills = ownSkillIds(selected.job).flatMap((id) => {
       const skill = getSkill(id);
-      const effects = deityEffectTexts(id, this.rank(), (key) => this.i18n.translate(key),
-        (effect, index) => `wiki.deity.${effect}.${index}`);
+      const effects = deityEffectTexts(id, this.rank(), (key) => this.i18n.translate(key));
       return skill && effects.length ? [{ skill, effects }] : [];
     });
     return {

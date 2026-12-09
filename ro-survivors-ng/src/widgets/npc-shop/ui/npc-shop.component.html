@@ -60,7 +60,7 @@
         </div>
         @if (tierChips().length > 0) {
           <div id="shop-tiers" class="shop-quality">
-            <span class="muted">Tier:</span>
+            <span class="muted">{{ 'npc.shop.tierFilter' | translate }}</span>
             @for (tier of tierChips(); track tier.tier) {
               <button
                 type="button"

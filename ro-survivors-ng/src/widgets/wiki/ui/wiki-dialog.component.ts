@@ -434,7 +434,7 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
                   <article class="wk-stage" [attr.data-stage]="stage.id" [class.soon]="!stage.map" [style.background-image]="bannerArt(stage.id)">
                     <div class="wk-stage-top">
                       <span class="wk-stage-level">Lv {{ stage.levels }}</span>
-                      <span>Tier {{ stage.tier }}</span>
+                      <span>{{ 'stage.tierLabel' | translate: { n: stage.tier } }}</span>
                       @if (stage.story || stage.storyOnly) {
                         <span>{{ 'wiki.guide.story' | translate }}</span>
                       }

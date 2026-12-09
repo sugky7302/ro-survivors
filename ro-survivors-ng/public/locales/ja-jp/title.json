@@ -8,7 +8,7 @@
   "legacyR": {},
   "news": {
     "title": "お知らせ",
-    "unread": "Novedades sin leer",
+    "unread": "未読のお知らせ",
     "empty": "お知らせは近日公開。",
     "today": "本日のアップデート",
     "unavailable": "本日の更新を表示できません。しばらくしてから再読み込みしてください。",
@@ -17,7 +17,8 @@
   "legal": {
     "notice": "法的事項・ルール・プライバシー",
     "footer": "RO Survivors は非公式の無料ファンゲームで、広告も課金もありません。Gravity Co., Ltd. およびイ・ミョンジン（studio DTDS）とは一切関係がなく、後援・承認も受けていません。ラグナロクオンラインおよびそのキャラクター、グラフィック、音楽はそれぞれの権利者に帰属します。© Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS).",
-    "openPage": "別ページで開く ↗"
+    "openPage": "別ページで開く ↗",
+    "originalAuthor": "原作者：Reven4nt"
   },
   "updating": "更新中… {p}%",
   "welcome": "ゲフェンが待っている",

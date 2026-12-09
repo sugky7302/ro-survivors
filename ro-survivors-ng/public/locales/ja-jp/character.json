@@ -181,16 +181,16 @@
       "name": "クリムゾン"
     },
     "21": {
-      "name": "Black Guard"
+      "name": "黒の衛兵"
     },
     "22": {
-      "name": "闇"
+      "name": "影"
     },
     "23": {
       "name": "ブラッドサベージ"
     },
     "24": {
-      "name": "Bronze Sentry"
+      "name": "青銅の歩哨"
     }
   },
   "cosmetics": {
@@ -262,5 +262,8 @@
     "job": "Job",
     "pets": "ペット",
     "status": "ステータス"
+  },
+  "profile": {
+    "title": "プロフィール"
   }
 }

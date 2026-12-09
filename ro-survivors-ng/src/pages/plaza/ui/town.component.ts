@@ -418,7 +418,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
         scene.ready,
         this.loadLook(scene, manifest, character),
         this.i18n.preloadDomains([
-          ...WIKI_TRANSLATION_DOMAINS, 'talent', 'tower',
+          ...WIKI_TRANSLATION_DOMAINS, 'talent', 'tower', 'chat',
         ]),
       ]);
       if (this.destroyed || this.scene !== scene) return;

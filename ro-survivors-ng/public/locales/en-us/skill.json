@@ -1341,97 +1341,97 @@
   },
   "atkBow": {
     "tooltipDescription": "Shoots an arrow at the nearest enemy.",
-    "battleTooltipDescription": "Dispara una flecha al enemigo más cercano.",
+    "battleTooltipDescription": "Fires an arrow at the nearest enemy.",
     "battleName": "Attack: Bow"
   },
   "atkGun": {
     "tooltipDescription": "Shoots a bullet at the nearest enemy.",
-    "battleTooltipDescription": "Dispara una bala al enemigo más cercano.",
+    "battleTooltipDescription": "Fires a bullet at the nearest enemy.",
     "battleName": "Attack: Gun"
   },
   "atkShuriken": {
     "tooltipDescription": "Throws a shuriken that pierces one enemy.",
-    "battleTooltipDescription": "Lanza un shuriken que atraviesa a un enemigo.",
+    "battleTooltipDescription": "Throws a shuriken that pierces one enemy.",
     "battleName": "Attack: Huuma"
   },
   "atkRod": {
     "tooltipDescription": "Magic projectile at the nearest enemy.",
-    "battleTooltipDescription": "Proyectil mágico hacia el enemigo más cercano.",
+    "battleTooltipDescription": "Fires a magic projectile at the nearest enemy.",
     "battleName": "Attack: Rod"
   },
   "atkInfused": {
     "tooltipDescription": "Magic projectile of the infused element (+75% damage; fire +1 target, ice +20% pierce chance, lightning +2 projectiles); with several infusions, combines them into a single shot with everything and more damage (+150% with two, +225% with three).",
-    "battleTooltipDescription": "Proyectil mágico del elemento infusionado (+75% de daño; fuego +1 objetivo, hielo +20% de perforación, rayo +2 proyectiles); con varias infusiones, las combina en un solo disparo con todo y más daño (+150% con dos, +225% con tres).",
+    "battleTooltipDescription": "Fires an infused magic projectile (+75% damage; fire: +1 target, ice: +20% pierce, lightning: +2 projectiles). Multiple infusions combine their effects in one shot with +150% damage for two or +225% for three.",
     "battleName": "Attack: Elemental Infusion"
   },
   "atkSword": {
     "tooltipDescription": "Slash at the nearest enemy.",
-    "battleTooltipDescription": "Tajo al enemigo más cercano.",
+    "battleTooltipDescription": "Slashes the nearest enemy.",
     "battleName": "Attack: Sword"
   },
   "atkTwohand": {
     "tooltipDescription": "Slow, very powerful slash.",
-    "battleTooltipDescription": "Tajo lento y muy potente.",
+    "battleTooltipDescription": "Delivers a slow, powerful slash.",
     "battleName": "Attack: Two-handed sword"
   },
   "atkAxe": {
     "tooltipDescription": "Heavy axe blow that pushes the enemy back.",
-    "battleTooltipDescription": "Hachazo pesado que empuja al enemigo.",
+    "battleTooltipDescription": "Delivers a heavy axe blow that knocks the enemy back.",
     "battleName": "Attack: Axe"
   },
   "atkAxe2": {
     "tooltipDescription": "Slow, brutal axe blow that pushes the enemy back.",
-    "battleTooltipDescription": "Hachazo lento y brutal que empuja al enemigo.",
+    "battleTooltipDescription": "Delivers a slow, brutal axe blow that knocks the enemy back.",
     "battleName": "Attack: Two-handed axe"
   },
   "atkSpear": {
     "tooltipDescription": "Long thrust at the nearest enemy.",
-    "battleTooltipDescription": "Estocada larga al enemigo más cercano.",
+    "battleTooltipDescription": "Thrusts at the nearest enemy from long range.",
     "battleName": "Attack: Spear"
   },
   "atkLance": {
     "tooltipDescription": "Long, very powerful thrust.",
-    "battleTooltipDescription": "Estocada larga y muy potente.",
+    "battleTooltipDescription": "Delivers a powerful long-range thrust.",
     "battleName": "Attack: Two-handed spear"
   },
   "atkDagger": {
     "tooltipDescription": "Very fast stabs at the nearest enemy.",
-    "battleTooltipDescription": "Puñaladas muy rápidas al enemigo más cercano.",
+    "battleTooltipDescription": "Stabs the nearest enemy very quickly.",
     "battleName": "Attack: Dagger"
   },
   "atkBlunt": {
     "tooltipDescription": "Blunt blow that pushes back.",
-    "battleTooltipDescription": "Golpe contundente que empuja.",
+    "battleTooltipDescription": "Delivers a blunt strike that knocks the enemy back.",
     "battleName": "Attack: Mace"
   },
   "atkFist": {
     "tooltipDescription": "Fast punches and kicks at close range.",
-    "battleTooltipDescription": "Golpes y patadas rápidos a corta distancia.",
+    "battleTooltipDescription": "Delivers quick punches and kicks at close range.",
     "battleName": "Attack: Fists"
   },
   "atkKatar": {
     "tooltipDescription": "Two blades at once: quick strikes on the nearest enemy.",
-    "battleTooltipDescription": "Dos cuchillas a la vez: golpes rápidos al enemigo más cercano.",
+    "battleTooltipDescription": "Strikes the nearest enemy quickly with both blades at once.",
     "battleName": "Attack: Katar"
   },
   "atkKnuckle": {
     "tooltipDescription": "Very fast punches on the nearest enemy.",
-    "battleTooltipDescription": "Puñetazos muy rápidos al enemigo más cercano.",
+    "battleTooltipDescription": "Punches the nearest enemy very quickly.",
     "battleName": "Attack: Knuckles"
   },
   "atkBook": {
     "tooltipDescription": "A blow with the book that pushes the enemy back.",
-    "battleTooltipDescription": "Golpe con el libro que empuja al enemigo.",
+    "battleTooltipDescription": "Knocks the enemy back with a book.",
     "battleName": "Attack: Book"
   },
   "atkInstrument": {
     "tooltipDescription": "A note that flies to the nearest enemy.",
-    "battleTooltipDescription": "Una nota que vuela hasta el enemigo más cercano.",
+    "battleTooltipDescription": "Sends a musical note toward the nearest enemy.",
     "battleName": "Attack: Instrument"
   },
   "atkWhip": {
     "tooltipDescription": "Long whip lash on the nearest enemy.",
-    "battleTooltipDescription": "Latigazo largo al enemigo más cercano.",
+    "battleTooltipDescription": "Whips the nearest enemy from long range.",
     "battleName": "Attack: Whip"
   },
   "catalogSource": {

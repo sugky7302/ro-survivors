@@ -184,7 +184,8 @@
     "soldMany": "{n}個のアイテムを売却しました：{gain}。",
     "soldOne": "{n}個のアイテムを売却しました：{gain}。",
     "unitPrice": "各{n}カプラポイント",
-    "wornBy": "{who}が装備中。売るには外してください。"
+    "wornBy": "{who}が装備中。売るには外してください。",
+    "tierFilter": "階級："
   },
   "stylist": {
     "appearanceHint": "髪型、髪の色、服の色をいつでも無料で変更できます。服の色は転職しても変わりません。",
@@ -196,20 +197,20 @@
       "14": "アクアグリーン",
       "18": "アッシュブルー",
       "21": "クリムゾン",
-      "23": "Black Guard",
-      "31": "闇",
+      "23": "黒の衛兵",
+      "31": "影",
       "32": "ブラッドサベージ",
-      "33": "Bronze Sentry"
+      "33": "青銅の歩哨"
     },
     "festivalUnlock": "ランタン祭りでエビルスネイクロードを倒すと解放されます。",
     "hairColor": "髪の色",
     "hairstyle": "髪型",
     "lockedPreview": "プレビューでは見られますが、まだ適用できません。",
     "original": "オリジナル",
-    "previewFailed": "No se pudo cargar la vista previa.",
+    "previewFailed": "プレビューを読み込めませんでした。",
     "rotate": "回転",
     "saved": "完成です！よくお似合いですよ。",
-    "selectCharacter": "Selecciona un personaje",
+    "selectCharacter": "キャラクターを選択",
     "specialDye": "特別な染料：後で解放されます",
     "towerUnlock": "エンドレスタワーの{n}階をクリアすると解放",
     "undo": "元に戻す"

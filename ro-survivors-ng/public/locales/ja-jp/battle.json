@@ -181,7 +181,7 @@
     "deityChosenOnReachingLvN": "神格：Lv {n} 到達時に選択",
     "vStat": "+{v}% {stat}",
     "vStatX9973b0": "+{v} {stat}",
-    "cuadroDeDano": "Cuadro de daño",
+    "cuadroDeDano": "ダメージ内訳",
     "rankN": "ランク{n}",
     "freeChest": "宝箱が無料!",
     "nameLine": "{name}: «{line}»",
@@ -262,7 +262,8 @@
     "youReachedJobLvLv": "ジョブLv {lv}に上がった！",
     "nTalentPoints": "タレントポイント+{n}",
     "nTalentPoint": "タレントポイント+{n}",
-    "backToCharacter": "キャラクターに戻る"
+    "backToCharacter": "キャラクターに戻る",
+    "job": "職業"
   },
   "announcement": {
     "theEvilSnakeLordHasAwakened": "エビルスネークロードが目覚めた！",

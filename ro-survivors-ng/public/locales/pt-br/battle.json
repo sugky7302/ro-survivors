@@ -181,7 +181,7 @@
     "deityChosenOnReachingLvN": "Divindade: escolhida ao chegar ao Nv {n}",
     "vStat": "+{v}% {stat}",
     "vStatX9973b0": "+{v} {stat}",
-    "cuadroDeDano": "Cuadro de daño",
+    "cuadroDeDano": "Quadro de dano",
     "rankN": "Grau {n}",
     "freeChest": "Baú grátis!",
     "nameLine": "{name}: «{line}»",
@@ -262,7 +262,8 @@
     "youReachedJobLvLv": "Você alcançou o nível de classe {lv}!",
     "nTalentPoints": "+{n} pontos de talento",
     "nTalentPoint": "+{n} ponto de talento",
-    "backToCharacter": "Voltar ao personagem"
+    "backToCharacter": "Voltar ao personagem",
+    "job": "Classe"
   },
   "announcement": {
     "theEvilSnakeLordHasAwakened": "O Evil Snake Lord despertou!",

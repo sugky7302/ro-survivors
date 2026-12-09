@@ -10,7 +10,7 @@
   },
   "name": "Nome",
   "previous": "Anterior",
-  "next": "Siguiente",
+  "next": "Próximo",
   "gameLoadFailed": "No se pudo cargar el juego.",
   "retry": "Tentar de novo",
   "cancel": "Cancelar",
@@ -40,7 +40,7 @@
   "version": "Versão {v}",
   "saveLoadFailed": "Não foi possível carregar o jogo.",
   "window": {
-    "defaultCloseLabel": "關閉"
+    "defaultCloseLabel": "Fechar"
   },
   "confirm": "OK",
   "character": "Personagem",
@@ -197,5 +197,8 @@
     "skipDescription": "Outro personagem da sua conta já concluiu esta história. Se você pular, recebe a recompensa como se a tivesse concluído, mas sem EXP.",
     "skip": "Pular história",
     "continue": "Continuar"
+  },
+  "tabs": {
+    "navigation": "Navegação por abas"
   }
 }

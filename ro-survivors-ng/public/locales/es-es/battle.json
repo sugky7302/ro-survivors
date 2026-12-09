@@ -262,7 +262,8 @@
     "youReachedJobLvLv": "¡Subes a Job Lv {lv}!",
     "nTalentPoints": "+{n} puntos de talento",
     "nTalentPoint": "+{n} punto de talento",
-    "backToCharacter": "Volver al personaje"
+    "backToCharacter": "Volver al personaje",
+    "job": "Clase"
   },
   "announcement": {
     "theEvilSnakeLordHasAwakened": "¡El Evil Snake Lord ha despertado!",

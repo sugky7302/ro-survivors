@@ -181,7 +181,7 @@
     "deityChosenOnReachingLvN": "Deity: chosen on reaching Lv {n}",
     "vStat": "+{v}% {stat}",
     "vStatX9973b0": "+{v} {stat}",
-    "cuadroDeDano": "Cuadro de daño",
+    "cuadroDeDano": "Damage breakdown",
     "rankN": "Rank {n}",
     "freeChest": "Free chest!",
     "nameLine": "{name}: «{line}»",
@@ -262,7 +262,8 @@
     "youReachedJobLvLv": "You reached Job Lv {lv}!",
     "nTalentPoints": "+{n} talent points",
     "nTalentPoint": "+{n} talent point",
-    "backToCharacter": "Back to character"
+    "backToCharacter": "Back to character",
+    "job": "Job"
   },
   "announcement": {
     "theEvilSnakeLordHasAwakened": "The Evil Snake Lord has awakened!",

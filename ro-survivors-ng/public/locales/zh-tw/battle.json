@@ -181,7 +181,7 @@
     "deityChosenOnReachingLvN": "神祇：達到 Lv {n} 時選擇",
     "vStat": "+{v}% {stat}",
     "vStatX9973b0": "+{v} {stat}",
-    "cuadroDeDano": "Cuadro de daño",
+    "cuadroDeDano": "本局傷害",
     "rankN": "等級 {n}",
     "freeChest": "免費寶箱！",
     "nameLine": "{name}: «{line}»",
@@ -262,7 +262,8 @@
     "youReachedJobLvLv": "你達到了職業等級 {lv}！",
     "nTalentPoints": "+{n} 天賦點數",
     "nTalentPoint": "+{n} 天賦點數",
-    "backToCharacter": "返回角色"
+    "backToCharacter": "返回角色",
+    "job": "職業"
   },
   "announcement": {
     "theEvilSnakeLordHasAwakened": "蛇王甦醒了！",

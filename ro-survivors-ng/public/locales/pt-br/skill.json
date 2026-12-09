@@ -1341,97 +1341,97 @@
   },
   "atkBow": {
     "tooltipDescription": "Dispara uma flecha contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Dispara una flecha al enemigo más cercano.",
+    "battleTooltipDescription": "Dispara uma flecha contra o inimigo mais próximo.",
     "battleName": "Ataque: Arco"
   },
   "atkGun": {
     "tooltipDescription": "Dispara uma bala contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Dispara una bala al enemigo más cercano.",
+    "battleTooltipDescription": "Dispara uma bala contra o inimigo mais próximo.",
     "battleName": "Ataque: Arma de fogo"
   },
   "atkShuriken": {
     "tooltipDescription": "Lança uma shuriken que atravessa um inimigo.",
-    "battleTooltipDescription": "Lanza un shuriken que atraviesa a un enemigo.",
+    "battleTooltipDescription": "Lança uma shuriken que perfura um inimigo.",
     "battleName": "Ataque: Huuma"
   },
   "atkRod": {
     "tooltipDescription": "Projétil mágico contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Proyectil mágico hacia el enemigo más cercano.",
+    "battleTooltipDescription": "Dispara um projétil mágico contra o inimigo mais próximo.",
     "battleName": "Ataque: Cajado"
   },
   "atkInfused": {
     "tooltipDescription": "Projétil mágico do elemento infundido (+75% de dano; fogo +1 alvo, gelo +20% de perfuração, raio +2 projéteis); com várias infusões, combina-as num só disparo com tudo e mais dano (+150% com duas, +225% com três).",
-    "battleTooltipDescription": "Proyectil mágico del elemento infusionado (+75% de daño; fuego +1 objetivo, hielo +20% de perforación, rayo +2 proyectiles); con varias infusiones, las combina en un solo disparo con todo y más daño (+150% con dos, +225% con tres).",
+    "battleTooltipDescription": "Dispara um projétil mágico imbuído (+75% de dano; fogo: +1 alvo, gelo: +20% de perfuração, raio: +2 projéteis). Várias infusões combinam seus efeitos em um disparo, com +150% de dano para duas ou +225% para três.",
     "battleName": "Ataque: Infusão Elemental"
   },
   "atkSword": {
     "tooltipDescription": "Corte contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Tajo al enemigo más cercano.",
+    "battleTooltipDescription": "Golpeia com a espada o inimigo mais próximo.",
     "battleName": "Ataque: Espada"
   },
   "atkTwohand": {
     "tooltipDescription": "Corte lento e muito poderoso.",
-    "battleTooltipDescription": "Tajo lento y muy potente.",
+    "battleTooltipDescription": "Desfere um corte lento e poderoso.",
     "battleName": "Ataque: Espada de duas mãos"
   },
   "atkAxe": {
     "tooltipDescription": "Golpe pesado de machado que empurra o inimigo.",
-    "battleTooltipDescription": "Hachazo pesado que empuja al enemigo.",
+    "battleTooltipDescription": "Desfere uma machadada pesada que repele o inimigo.",
     "battleName": "Ataque: Machado"
   },
   "atkAxe2": {
     "tooltipDescription": "Golpe lento e brutal de machado que empurra o inimigo.",
-    "battleTooltipDescription": "Hachazo lento y brutal que empuja al enemigo.",
+    "battleTooltipDescription": "Desfere uma machadada lenta e brutal que repele o inimigo.",
     "battleName": "Ataque: Machado de duas mãos"
   },
   "atkSpear": {
     "tooltipDescription": "Estocada de longo alcance contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Estocada larga al enemigo más cercano.",
+    "battleTooltipDescription": "Estoca o inimigo mais próximo a longa distância.",
     "battleName": "Ataque: Lança"
   },
   "atkLance": {
     "tooltipDescription": "Estocada de longo alcance muito poderosa.",
-    "battleTooltipDescription": "Estocada larga y muy potente.",
+    "battleTooltipDescription": "Desfere uma estocada poderosa de longo alcance.",
     "battleName": "Ataque: Lança de duas mãos"
   },
   "atkDagger": {
     "tooltipDescription": "Estocadas muito rápidas contra o inimigo mais próximo.",
-    "battleTooltipDescription": "Puñaladas muy rápidas al enemigo más cercano.",
+    "battleTooltipDescription": "Apunhala muito rápido o inimigo mais próximo.",
     "battleName": "Ataque: Adaga"
   },
   "atkBlunt": {
     "tooltipDescription": "Golpe contundente que empurra o alvo.",
-    "battleTooltipDescription": "Golpe contundente que empuja.",
+    "battleTooltipDescription": "Desfere um golpe contundente que repele o inimigo.",
     "battleName": "Ataque: Maça"
   },
   "atkFist": {
     "tooltipDescription": "Socos e chutes rápidos a curta distância.",
-    "battleTooltipDescription": "Golpes y patadas rápidos a corta distancia.",
+    "battleTooltipDescription": "Dá socos e chutes rápidos a curta distância.",
     "battleName": "Ataque: Punhos"
   },
   "atkKatar": {
     "tooltipDescription": "Duas lâminas ao mesmo tempo: golpes rápidos no inimigo mais próximo.",
-    "battleTooltipDescription": "Dos cuchillas a la vez: golpes rápidos al enemigo más cercano.",
+    "battleTooltipDescription": "Ataca rapidamente o inimigo mais próximo com as duas lâminas ao mesmo tempo.",
     "battleName": "Ataque: Katar"
   },
   "atkKnuckle": {
     "tooltipDescription": "Socos muito rápidos no inimigo mais próximo.",
-    "battleTooltipDescription": "Puñetazos muy rápidos al enemigo más cercano.",
+    "battleTooltipDescription": "Dá socos muito rápidos no inimigo mais próximo.",
     "battleName": "Ataque: Soqueiras"
   },
   "atkBook": {
     "tooltipDescription": "Golpe com o livro que empurra o inimigo.",
-    "battleTooltipDescription": "Golpe con el libro que empuja al enemigo.",
+    "battleTooltipDescription": "Repele o inimigo com uma pancada de livro.",
     "battleName": "Ataque: Livro"
   },
   "atkInstrument": {
     "tooltipDescription": "Uma nota que voa até o inimigo mais próximo.",
-    "battleTooltipDescription": "Una nota que vuela hasta el enemigo más cercano.",
+    "battleTooltipDescription": "Envia uma nota musical ao inimigo mais próximo.",
     "battleName": "Ataque: Instrumento"
   },
   "atkWhip": {
     "tooltipDescription": "Chicotada longa no inimigo mais próximo.",
-    "battleTooltipDescription": "Latigazo largo al enemigo más cercano.",
+    "battleTooltipDescription": "Chicoteia o inimigo mais próximo a longa distância.",
     "battleName": "Ataque: Chicote"
   },
   "catalogSource": {

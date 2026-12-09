@@ -8,7 +8,7 @@
   "legacyR": {},
   "news": {
     "title": "最新消息",
-    "unread": "Novedades sin leer",
+    "unread": "未讀更新",
     "empty": "最新消息即將推出。",
     "today": "今日更新",
     "unavailable": "今日更新暫時無法顯示，請稍後重新整理。",
@@ -17,7 +17,8 @@
   "legal": {
     "notice": "法律聲明、規則與隱私",
     "footer": "RO Survivors 是非官方的免費同人遊戲，無廣告也無內購。與 Gravity Co., Ltd. 或李命進（studio DTDS）無任何關聯，亦未受其贊助或認可。仙境傳說及其角色、圖像與音樂屬於各自的權利人。© Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS).",
-    "openPage": "在獨立頁面開啟 ↗"
+    "openPage": "在獨立頁面開啟 ↗",
+    "originalAuthor": "原作者為R大"
   },
   "updating": "更新中… {p}%",
   "welcome": "吉芬在等著你",

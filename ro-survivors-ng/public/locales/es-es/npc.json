@@ -184,7 +184,8 @@
     "soldMany": "Has vendido {n} objetos: {gain}.",
     "soldOne": "Has vendido {n} objeto: {gain}.",
     "unitPrice": "{n} Puntos Kafra cada una",
-    "wornBy": "lo lleva {who}. Quítaselo para poder venderlo."
+    "wornBy": "lo lleva {who}. Quítaselo para poder venderlo.",
+    "tierFilter": "Grado:"
   },
   "stylist": {
     "appearanceHint": "Cambia el peinado, el color de pelo y el de la ropa cuando quieras, sin coste. El color de ropa se conserva al cambiar de job.",
@@ -196,10 +197,10 @@
       "14": "Verde agua",
       "18": "Azul ceniza",
       "21": "Carmesí",
-      "23": "Black Guard",
-      "31": "Shadow",
-      "32": "Blood Savage",
-      "33": "Bronze Sentry"
+      "23": "Guardia negra",
+      "31": "Sombra",
+      "32": "Salvaje sangriento",
+      "33": "Centinela de bronce"
     },
     "festivalUnlock": "Se desbloquea al derrotar a Evil Snake Lord en el Festival de los Faroles.",
     "hairColor": "Color de pelo",

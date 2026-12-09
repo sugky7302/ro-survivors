@@ -43,7 +43,7 @@
   },
   "languageHint": "ゲームとウィンドウのテキスト",
   "controls": {
-    "keyboard": "Teclado",
+    "keyboard": "キーボード",
     "pause": "ポーズ",
     "gamepad": "コントローラー",
     "leftStick": "左スティック",

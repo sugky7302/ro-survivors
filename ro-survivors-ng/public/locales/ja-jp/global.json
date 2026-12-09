@@ -9,8 +9,8 @@
     "reauthorize": "自動バックアップを再有効化"
   },
   "name": "名前",
-  "previous": "Anterior",
-  "next": "Siguiente",
+  "previous": "前へ",
+  "next": "次へ",
   "gameLoadFailed": "No se pudo cargar el juego.",
   "retry": "再試行",
   "cancel": "キャンセル",
@@ -40,7 +40,7 @@
   "version": "バージョン{v}",
   "saveLoadFailed": "ゲームを読み込めませんでした。",
   "window": {
-    "defaultCloseLabel": "關閉"
+    "defaultCloseLabel": "閉じる"
   },
   "confirm": "OK",
   "character": "キャラクター",
@@ -197,5 +197,8 @@
     "skipDescription": "アカウントの別のキャラクターがこのストーリーをクリア済みです。スキップすると、クリアしたときと同じ報酬を受け取れますが、EXPは入りません。",
     "skip": "ストーリーをスキップ",
     "continue": "再開"
+  },
+  "tabs": {
+    "navigation": "タブナビゲーション"
   }
 }

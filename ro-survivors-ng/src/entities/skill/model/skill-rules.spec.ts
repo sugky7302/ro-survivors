@@ -29,13 +29,15 @@ describe('skill-rules', () => {
     expect(charge?.type).toBe('single');
   });
 
-  it('技能原名與普攻提示沿用不同顯示位置的既有文字', async () => {
+  it('技能原名保留，兩種普攻提示皆使用目前語系', async () => {
     const i18n = TestBed.inject(TranslateService);
     await i18n.preloadDomains(['skill']);
     await i18n.setLocale('zh-TW');
     expect(i18n.t(getSkill('charge_attack')!.originalNameKey)).toBe('Charge Attack');
     expect(i18n.t(skillTooltipDescription('atk_bow'))).toBe('向最近的敵人射出一支箭。');
-    expect(i18n.t(skillTooltipDescription('atk_bow', 'battle'))).toBe('Dispara una flecha al enemigo más cercano.');
+    expect(i18n.t(skillTooltipDescription('atk_bow', 'battle'))).toBe('向最近的敵人射出一支箭。');
+    await i18n.setLocale('en');
+    expect(i18n.t(skillTooltipDescription('atk_bow', 'battle'))).toBe('Fires an arrow at the nearest enemy.');
   });
 
   it('基本武器攻擊（basic）收錄職業起始技能', () => {

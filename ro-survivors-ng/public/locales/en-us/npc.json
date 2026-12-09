@@ -184,7 +184,8 @@
     "soldMany": "You sold {n} items: {gain}.",
     "soldOne": "You sold {n} item: {gain}.",
     "unitPrice": "{n} Kafra Points each",
-    "wornBy": "worn by {who}. Unequip it to be able to sell it."
+    "wornBy": "worn by {who}. Unequip it to be able to sell it.",
+    "tierFilter": "Tier:"
   },
   "stylist": {
     "appearanceHint": "Change your hairstyle, hair color and clothes color whenever you like, free of charge. The clothes color stays when you change job.",
@@ -206,10 +207,10 @@
     "hairstyle": "Hairstyle",
     "lockedPreview": "You can see it in the preview, but you cannot apply it yet.",
     "original": "Original",
-    "previewFailed": "No se pudo cargar la vista previa.",
+    "previewFailed": "Could not load the preview.",
     "rotate": "Rotate",
     "saved": "All done! Looks great on you.",
-    "selectCharacter": "Selecciona un personaje",
+    "selectCharacter": "Select a character",
     "specialDye": "Special dye: unlocked later on",
     "towerUnlock": "Unlocked by clearing floor {n} of the Endless Tower",
     "undo": "Undo"

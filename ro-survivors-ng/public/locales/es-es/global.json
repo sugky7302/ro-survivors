@@ -40,7 +40,7 @@
   "version": "Versión {v}",
   "saveLoadFailed": "No se pudo cargar la partida.",
   "window": {
-    "defaultCloseLabel": "關閉"
+    "defaultCloseLabel": "Cerrar"
   },
   "confirm": "Vale",
   "character": "Personaje",
@@ -197,5 +197,8 @@
     "skipDescription": "Otro personaje de tu cuenta ya ha superado esta historia. Si la saltas, te llevas su recompensa como si la hubieras superado, pero sin EXP.",
     "skip": "Saltar historia",
     "continue": "Continuar"
+  },
+  "tabs": {
+    "navigation": "Navegación por pestañas"
   }
 }

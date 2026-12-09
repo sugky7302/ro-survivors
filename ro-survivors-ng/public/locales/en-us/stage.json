@@ -150,5 +150,6 @@
     "locked": "Locked",
     "cleared": "Cleared",
     "available": "Available"
-  }
+  },
+  "tierLabel": "Tier {n}"
 }

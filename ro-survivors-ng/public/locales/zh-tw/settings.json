@@ -43,7 +43,7 @@
   },
   "languageHint": "遊戲與視窗文字",
   "controls": {
-    "keyboard": "Teclado",
+    "keyboard": "鍵盤",
     "pause": "暫停",
     "gamepad": "手把",
     "leftStick": "左搖桿",

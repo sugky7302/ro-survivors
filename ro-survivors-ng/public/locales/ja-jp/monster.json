@@ -157,8 +157,8 @@
   },
   "goblinKing": {
     "name": "ゴブリンキング",
-    "announcementName": "Goblin King",
-    "fleeLine": "¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!"
+    "announcementName": "ゴブリンキング",
+    "fleeLine": "ふん！そんなガラクタはくれてやる……ゴブリン王は戻ってくるぞ。そのときは後悔するがいい！"
   },
   "goblinKingT": {
     "name": "ゴブリンキング"
@@ -237,22 +237,22 @@
   },
   "koboldAxe": {
     "name": "アックスコボルド",
-    "announcementName": "Axe Kobold"
+    "announcementName": "アックスコボルド"
   },
   "koboldBanner": {
     "name": "コボルドの軍旗"
   },
   "koboldHammer": {
     "name": "ハンマーコボルド",
-    "announcementName": "Hammer Kobold"
+    "announcementName": "ハンマーコボルド"
   },
   "koboldLeader": {
     "name": "コボルドリーダー",
-    "announcementName": "Kobold Leader"
+    "announcementName": "コボルドリーダー"
   },
   "koboldMace": {
     "name": "メイスコボルド",
-    "announcementName": "Mace Kobold"
+    "announcementName": "メイスコボルド"
   },
   "koboldRunner": {
     "name": "コボルド"
@@ -382,7 +382,7 @@
   },
   "riceCakeBoy": {
     "name": "ライスケーキボーイ",
-    "announcementName": "Rice Cake Boy"
+    "announcementName": "ライスケーキボーイ"
   },
   "rocker": {
     "name": "ロッカー"
@@ -425,7 +425,7 @@
   },
   "springRabbit": {
     "name": "スプリングラビット",
-    "announcementName": "Spring Rabbit"
+    "announcementName": "スプリングラビット"
   },
   "stoneShooter": {
     "name": "ストーンシューター"
@@ -441,26 +441,26 @@
   },
   "t3Caster": {
     "name": "シャーマニック・キャスター",
-    "announcementName": "Shamanistic Caster"
+    "announcementName": "シャーマニック・キャスター"
   },
   "t3Totem": {
     "name": "シャーマニック・トーテム",
-    "announcementName": "Shamanistic Totem"
+    "announcementName": "シャーマニック・トーテム"
   },
   "tarou": {
     "name": "タロウ"
   },
   "tarouBite": {
     "name": "バイティングタロウ",
-    "announcementName": "Biting Tarou"
+    "announcementName": "バイティングタロウ"
   },
   "tarouBurrow": {
     "name": "バロウイングタロウ",
-    "announcementName": "Burrowing Tarou"
+    "announcementName": "バロウイングタロウ"
   },
   "tarouPlague": {
     "name": "プレイグタロウ",
-    "announcementName": "Plague Tarou"
+    "announcementName": "プレイグタロウ"
   },
   "thePaper": {
     "name": "ザ・ペーパー"

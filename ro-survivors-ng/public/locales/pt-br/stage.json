@@ -150,5 +150,6 @@
     "locked": "Bloqueado",
     "cleared": "Concluído",
     "available": "Disponível"
-  }
+  },
+  "tierLabel": "Nível {n}"
 }

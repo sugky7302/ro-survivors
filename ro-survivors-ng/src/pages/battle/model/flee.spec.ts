@@ -40,7 +40,7 @@ function spawnFleeingKing(sim: ReturnType<typeof createBattleSimulator>): void {
 }
 
 describe('goblin_king 低血逃跑的公告與音效（原作 Co.killEnemy）', () => {
-  it('哥布林王逃跑以語言 key 發佈，聊天沿用名稱與台詞原稿', async () => {
+  it('哥布林王逃跑以語言 key 發佈，聊天顯示目前語系的名稱與台詞', async () => {
     const sim = initSim();
     spawnFleeingKing(sim);
     sim.step(50, { moveX: 0, moveY: 0 });
@@ -67,8 +67,8 @@ describe('goblin_king 低血逃跑的公告與音效（原作 Co.killEnemy）', 
     recordBattleChat(chat, events, i18n);
     const message = chat.linesForTab().find(({ key }) => key === 'battle.ui.nameLine');
     expect(message?.args).toEqual({
-      name: 'Goblin King',
-      line: '¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!',
+      name: '哥布靈王',
+      line: '哼！那堆破爛就送你們吧……哥布靈國王會回來，到時你們就會後悔！',
     });
   });
 

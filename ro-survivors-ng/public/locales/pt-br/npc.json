@@ -184,7 +184,8 @@
     "soldMany": "Você vendeu {n} itens: {gain}.",
     "soldOne": "Você vendeu {n} item: {gain}.",
     "unitPrice": "{n} Pontos Kafra cada uma",
-    "wornBy": "equipado por {who}. Desequipe para poder vender."
+    "wornBy": "equipado por {who}. Desequipe para poder vender.",
+    "tierFilter": "Nível:"
   },
   "stylist": {
     "appearanceHint": "Mude o penteado, a cor do cabelo e a cor da roupa quando quiser, de graça. A cor da roupa é mantida quando você muda de classe.",
@@ -196,20 +197,20 @@
       "14": "Verde-água",
       "18": "Azul acinzentado",
       "21": "Carmesim",
-      "23": "Black Guard",
-      "31": "Sombrio",
-      "32": "Selvagem Sangrento",
-      "33": "Bronze Sentry"
+      "23": "Guarda negra",
+      "31": "Sombra",
+      "32": "Selvagem sangrento",
+      "33": "Sentinela de bronze"
     },
     "festivalUnlock": "Desbloqueado ao derrotar Evil Snake Lord no Festival das Lanternas.",
     "hairColor": "Cor do cabelo",
     "hairstyle": "Penteado",
     "lockedPreview": "Você pode vê-la na prévia, mas ainda não pode aplicá-la.",
     "original": "Original",
-    "previewFailed": "No se pudo cargar la vista previa.",
+    "previewFailed": "Não foi possível carregar a prévia.",
     "rotate": "Girar",
     "saved": "Pronto! Ficou ótimo em você.",
-    "selectCharacter": "Selecciona un personaje",
+    "selectCharacter": "Selecione um personagem",
     "specialDye": "Tintura especial: obtida mais adiante",
     "towerUnlock": "Desbloqueada ao concluir o andar {n} da Torre sem Fim",
     "undo": "Desfazer"

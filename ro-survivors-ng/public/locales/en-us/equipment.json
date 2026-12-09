@@ -2543,7 +2543,7 @@
     "extraProjectiles": "Projectiles",
     "flee": "Evasion",
     "hp": "Max HP",
-    "lowHpDamage": "Daño a baja vida",
+    "lowHpDamage": "Damage at low HP",
     "pickup": "Alcance de recogida",
     "pierce": "Pierce",
     "potionMult": "Curación de pociones",

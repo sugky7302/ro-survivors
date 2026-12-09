@@ -10,6 +10,7 @@ import {
   model,
   viewChildren,
 } from '@angular/core';
+import { TranslatePipe } from '@shared/lib/i18n';
 
 export interface RoTabItem {
   readonly id: string;
@@ -21,9 +22,10 @@ export interface RoTabItem {
 
 @Component({
   selector: 'ro-tabs',
+  imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="tabs" role="tablist" [attr.aria-label]="ariaLabel()">
+    <div class="tabs" role="tablist" [attr.aria-label]="ariaLabel() ?? ('global.tabs.navigation' | translate)">
       @for (tab of tabs(); track tab.id) {
         <button
           #tabButton
@@ -61,10 +63,11 @@ export interface RoTabItem {
     }
   `,
 })
+/** 為使用同一內容區域的頁籤提供選取與鍵盤導覽。 */
 export class RoTabsComponent {
   readonly tabs = input.required<readonly RoTabItem[]>();
   readonly activeId = model<string>('');
-  readonly ariaLabel = input<string>('頁籤導覽');
+  readonly ariaLabel = input<string>();
 
   private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
 

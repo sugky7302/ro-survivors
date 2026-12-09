@@ -1,0 +1,656 @@
+{
+  "0": {
+    "0": "+15% de daño",
+    "1": "+30% de daño",
+    "2": "+45% de daño",
+    "3": "+60% de daño",
+    "4": "+75% de daño",
+    "5": "+90% de daño",
+    "6": "+105% de daño",
+    "7": "+120% de daño",
+    "8": "+135% de daño",
+    "9": "+150% de daño"
+  },
+  "1": {
+    "0": "+18% de área",
+    "1": "+21% de área",
+    "2": "+24% de área",
+    "3": "+27% de área",
+    "4": "+30% de área",
+    "5": "+33% de área",
+    "6": "+36% de área",
+    "7": "+39% de área",
+    "8": "+42% de área",
+    "9": "+45% de área"
+  },
+  "2": {
+    "0": "Los objetivos sangran un 22% del golpe en 3 s",
+    "1": "Los objetivos sangran un 24% del golpe en 3 s",
+    "2": "Los objetivos sangran un 26% del golpe en 3 s",
+    "3": "Los objetivos sangran un 28% del golpe en 3 s",
+    "4": "Los objetivos sangran un 30% del golpe en 3 s",
+    "5": "Los objetivos sangran un 32% del golpe en 3 s",
+    "6": "Los objetivos sangran un 34% del golpe en 3 s",
+    "7": "Los objetivos sangran un 36% del golpe en 3 s",
+    "8": "Los objetivos sangran un 38% del golpe en 3 s",
+    "9": "Los objetivos sangran un 40% del golpe en 3 s"
+  },
+  "3": {
+    "0": "+1 proyectil",
+    "1": "+1 proyectil",
+    "2": "+2 proyectiles",
+    "3": "+2 proyectiles",
+    "4": "+3 proyectiles",
+    "5": "+3 proyectiles",
+    "6": "+4 proyectiles",
+    "7": "+4 proyectiles",
+    "8": "+5 proyectiles",
+    "9": "+5 proyectiles"
+  },
+  "4": {
+    "0": "+10% de perforación"
+  },
+  "5": {
+    "0": "Salpicadura: 16% del daño a 2 m",
+    "1": "Salpicadura: 17% del daño a 2 m",
+    "2": "Salpicadura: 18% del daño a 2 m",
+    "3": "Salpicadura: 19% del daño a 2 m",
+    "4": "Salpicadura: 20% del daño a 2 m",
+    "5": "Salpicadura: 21% del daño a 2 m",
+    "6": "Salpicadura: 22% del daño a 2 m",
+    "7": "Salpicadura: 23% del daño a 2 m",
+    "8": "Salpicadura: 24% del daño a 2 m",
+    "9": "Salpicadura: 25% del daño a 2 m"
+  },
+  "6": {
+    "0": "+12% de área",
+    "1": "+14% de área",
+    "2": "+16% de área",
+    "3": "+18% de área",
+    "4": "+20% de área",
+    "5": "+22% de área",
+    "6": "+24% de área",
+    "7": "+26% de área",
+    "8": "+28% de área",
+    "9": "+30% de área"
+  },
+  "7": {
+    "0": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 80% del daño de un pulso",
+    "1": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 88% del daño de un pulso",
+    "2": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 96% del daño de un pulso",
+    "3": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 104% del daño de un pulso",
+    "4": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 112% del daño de un pulso",
+    "5": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 120% del daño de un pulso",
+    "6": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 128% del daño de un pulso",
+    "7": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 136% del daño de un pulso",
+    "8": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 144% del daño de un pulso",
+    "9": "Epiclesis: al secarse el charco brota un árbol de luz 5 s (más con la duración del charco) que te cura un poco si estás cerca y cada segundo lanza rayos a 3 enemigos (más con los objetivos extra) con un 152% del daño de un pulso"
+  },
+  "8": {
+    "0": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 20% más de daño de todo",
+    "1": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 22% más de daño de todo",
+    "2": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 24% más de daño de todo",
+    "3": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 26% más de daño de todo",
+    "4": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 28% más de daño de todo",
+    "5": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 30% más de daño de todo",
+    "6": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 32% más de daño de todo",
+    "7": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 34% más de daño de todo",
+    "8": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 36% más de daño de todo",
+    "9": "Marca arcana: los monstruos que arrastra el pulso quedan marcados 4 s y reciben un 38% más de daño de todo"
+  },
+  "9": {
+    "0": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 50% del daño de un pulso cada 0,4 s",
+    "1": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 55% del daño de un pulso cada 0,4 s",
+    "2": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 60% del daño de un pulso cada 0,4 s",
+    "3": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 65% del daño de un pulso cada 0,4 s",
+    "4": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 70% del daño de un pulso cada 0,4 s",
+    "5": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 75% del daño de un pulso cada 0,4 s",
+    "6": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 80% del daño de un pulso cada 0,4 s",
+    "7": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 85% del daño de un pulso cada 0,4 s",
+    "8": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 90% del daño de un pulso cada 0,4 s",
+    "9": "Campo de flechas: al acabar la lluvia, las flechas se quedan clavadas 4 s; lo que cruce el área se ralentiza y recibe un 95% del daño de un pulso cada 0,4 s"
+  },
+  "10": {
+    "0": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 150% de su daño a todos los de alrededor (a 8 como mucho)",
+    "1": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 160% de su daño a todos los de alrededor (a 8 como mucho)",
+    "2": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 170% de su daño a todos los de alrededor (a 8 como mucho)",
+    "3": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 180% de su daño a todos los de alrededor (a 8 como mucho)",
+    "4": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 190% de su daño a todos los de alrededor (a 8 como mucho)",
+    "5": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 200% de su daño a todos los de alrededor (a 8 como mucho)",
+    "6": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 210% de su daño a todos los de alrededor (a 8 como mucho)",
+    "7": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 220% de su daño a todos los de alrededor (a 8 como mucho)",
+    "8": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 230% de su daño a todos los de alrededor (a 8 como mucho)",
+    "9": "Vórtice: el disparo ya no empuja: arrastra consigo a los monstruos que pilla cerca (salvo jefes) durante 10 m y al final estalla en un remolino que hace un 240% de su daño a todos los de alrededor (a 8 como mucho)"
+  },
+  "11": {
+    "0": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 20% del daño de esa andanada y ralentiza 1,5 s",
+    "1": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 22% del daño de esa andanada y ralentiza 1,5 s",
+    "2": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 24% del daño de esa andanada y ralentiza 1,5 s",
+    "3": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 26% del daño de esa andanada y ralentiza 1,5 s",
+    "4": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 28% del daño de esa andanada y ralentiza 1,5 s",
+    "5": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 30% del daño de esa andanada y ralentiza 1,5 s",
+    "6": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 32% del daño de esa andanada y ralentiza 1,5 s",
+    "7": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 34% del daño de esa andanada y ralentiza 1,5 s",
+    "8": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 36% del daño de esa andanada y ralentiza 1,5 s",
+    "9": "Galerna: cada andanada suelta un eco de viento que llega un 15% más lejos, hace un 38% del daño de esa andanada y ralentiza 1,5 s"
+  },
+  "12": {
+    "0": "+20% de daño",
+    "1": "+40% de daño",
+    "2": "+60% de daño",
+    "3": "+80% de daño",
+    "4": "+100% de daño",
+    "5": "+120% de daño",
+    "6": "+140% de daño",
+    "7": "+160% de daño",
+    "8": "+180% de daño",
+    "9": "+200% de daño"
+  },
+  "13": {
+    "0": "Salpicadura: 21% del daño a 3 m",
+    "1": "Salpicadura: 22% del daño a 3 m",
+    "2": "Salpicadura: 23% del daño a 3 m",
+    "3": "Salpicadura: 24% del daño a 3 m",
+    "4": "Salpicadura: 25% del daño a 3 m",
+    "5": "Salpicadura: 26% del daño a 3 m",
+    "6": "Salpicadura: 27% del daño a 3 m",
+    "7": "Salpicadura: 28% del daño a 3 m",
+    "8": "Salpicadura: 29% del daño a 3 m",
+    "9": "Salpicadura: 30% del daño a 3 m"
+  },
+  "14": {
+    "0": "+12 de Celeridad",
+    "1": "+24 de Celeridad",
+    "2": "+36 de Celeridad",
+    "3": "+48 de Celeridad",
+    "4": "+60 de Celeridad",
+    "5": "+72 de Celeridad",
+    "6": "+84 de Celeridad",
+    "7": "+96 de Celeridad",
+    "8": "+108 de Celeridad",
+    "9": "+120 de Celeridad"
+  },
+  "15": {
+    "0": "+50% de duración",
+    "1": "+75% de duración",
+    "2": "+100% de duración",
+    "3": "+125% de duración",
+    "4": "+150% de duración",
+    "5": "+175% de duración",
+    "6": "+200% de duración",
+    "7": "+225% de duración",
+    "8": "+250% de duración",
+    "9": "+275% de duración"
+  },
+  "16": {
+    "0": "+1 objetivo",
+    "1": "+1 objetivo",
+    "2": "+1 objetivo",
+    "3": "+2 objetivos",
+    "4": "+2 objetivos",
+    "5": "+2 objetivos",
+    "6": "+3 objetivos",
+    "7": "+3 objetivos",
+    "8": "+3 objetivos",
+    "9": "+4 objetivos"
+  },
+  "17": {
+    "0": "Guardia del golpe: cada enemigo que golpea Golpe fuerte te da 0,5 s de un 10% menos de daño recibido (los de un mismo Golpe fuerte se suman)"
+  },
+  "18": {
+    "0": "Los objetivos reciben un 17% más de daño durante 4 s",
+    "1": "Los objetivos reciben un 19% más de daño durante 4 s",
+    "2": "Los objetivos reciben un 21% más de daño durante 4 s",
+    "3": "Los objetivos reciben un 23% más de daño durante 4 s",
+    "4": "Los objetivos reciben un 25% más de daño durante 4 s",
+    "5": "Los objetivos reciben un 27% más de daño durante 4 s",
+    "6": "Los objetivos reciben un 29% más de daño durante 4 s",
+    "7": "Los objetivos reciben un 31% más de daño durante 4 s",
+    "8": "Los objetivos reciben un 33% más de daño durante 4 s",
+    "9": "Los objetivos reciben un 35% más de daño durante 4 s"
+  },
+  "19": {
+    "0": "Clementia: mientras dura Bendición, regeneras vida poco a poco"
+  },
+  "20": {
+    "0": "+1 carga",
+    "1": "+1 carga",
+    "2": "+2 cargas",
+    "3": "+2 cargas",
+    "4": "+3 cargas",
+    "5": "+3 cargas",
+    "6": "+4 cargas",
+    "7": "+4 cargas",
+    "8": "+5 cargas",
+    "9": "+5 cargas"
+  },
+  "21": {
+    "0": "+10% de velocidad de giro",
+    "1": "+20% de velocidad de giro",
+    "2": "+30% de velocidad de giro",
+    "3": "+40% de velocidad de giro",
+    "4": "+50% de velocidad de giro",
+    "5": "+60% de velocidad de giro",
+    "6": "+70% de velocidad de giro",
+    "7": "+80% de velocidad de giro",
+    "8": "+90% de velocidad de giro",
+    "9": "+100% de velocidad de giro"
+  },
+  "22": {
+    "0": "+1 orbe",
+    "1": "+1 orbe",
+    "2": "+2 orbes",
+    "3": "+2 orbes",
+    "4": "+3 orbes",
+    "5": "+3 orbes",
+    "6": "+4 orbes",
+    "7": "+4 orbes",
+    "8": "+5 orbes",
+    "9": "+5 orbes"
+  },
+  "23": {
+    "0": "+25% de duración",
+    "1": "+30% de duración",
+    "2": "+35% de duración",
+    "3": "+40% de duración",
+    "4": "+45% de duración",
+    "5": "+50% de duración",
+    "6": "+55% de duración",
+    "7": "+60% de duración",
+    "8": "+65% de duración",
+    "9": "+70% de duración"
+  },
+  "24": {
+    "0": "+50% de área",
+    "1": "+52% de área",
+    "2": "+54% de área",
+    "3": "+56% de área",
+    "4": "+58% de área",
+    "5": "+60% de área",
+    "6": "+62% de área",
+    "7": "+64% de área",
+    "8": "+66% de área",
+    "9": "+68% de área"
+  },
+  "25": {
+    "0": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 22% del golpe cada 3 s hasta que el monstruo muere (hasta 6 heridas)",
+    "1": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 24% del golpe cada 3 s hasta que el monstruo muere (hasta 8 heridas)",
+    "2": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 26% del golpe cada 3 s hasta que el monstruo muere (hasta 10 heridas)",
+    "3": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 28% del golpe cada 3 s hasta que el monstruo muere (hasta 12 heridas)",
+    "4": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 30% del golpe cada 3 s hasta que el monstruo muere (hasta 14 heridas)",
+    "5": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 32% del golpe cada 3 s hasta que el monstruo muere (hasta 16 heridas)",
+    "6": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 34% del golpe cada 3 s hasta que el monstruo muere (hasta 18 heridas)",
+    "7": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 36% del golpe cada 3 s hasta que el monstruo muere (hasta 20 heridas)",
+    "8": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 38% del golpe cada 3 s hasta que el monstruo muere (hasta 22 heridas)",
+    "9": "Herida sin cerrar: cada golpe de los abrojos abre una herida que sangra un 40% del golpe cada 3 s hasta que el monstruo muere (hasta 24 heridas)"
+  },
+  "26": {
+    "0": "Carro de rebote: al caer, el carro rebota a 2 enemigos más, buscando los más lejanos que aún no ha golpeado, y el primer bote hace un 60% de su daño y el segundo un 30% (un 50% menos a los que ya ha golpeado)"
+  },
+  "27": {
+    "0": "+20% de alcance cuerpo a cuerpo"
+  },
+  "28": {
+    "0": "Estampida: al frenar, el carro choca y suelta una onda con un 60% de su daño; deja un rastro de polvo 3 s que ralentiza un 50% a quien lo pise"
+  },
+  "29": {
+    "0": "+1 objetivo",
+    "1": "+1 objetivo",
+    "2": "+2 objetivos",
+    "3": "+2 objetivos",
+    "4": "+3 objetivos",
+    "5": "+3 objetivos",
+    "6": "+4 objetivos",
+    "7": "+4 objetivos",
+    "8": "+5 objetivos",
+    "9": "+5 objetivos"
+  },
+  "30": {
+    "0": "11% de congelar 1,5 s",
+    "1": "12% de congelar 1,5 s",
+    "2": "13% de congelar 1,5 s",
+    "3": "14% de congelar 1,5 s",
+    "4": "15% de congelar 1,5 s",
+    "5": "16% de congelar 1,5 s",
+    "6": "17% de congelar 1,5 s",
+    "7": "18% de congelar 1,5 s",
+    "8": "19% de congelar 1,5 s",
+    "9": "20% de congelar 1,5 s"
+  },
+  "31": {
+    "0": "+5% de probabilidad de crítico mientras dura Concentración"
+  },
+  "32": {
+    "0": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 50% más de daño",
+    "1": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 55% más de daño",
+    "2": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 60% más de daño",
+    "3": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 65% más de daño",
+    "4": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 70% más de daño",
+    "5": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 75% más de daño",
+    "6": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 80% más de daño",
+    "7": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 85% más de daño",
+    "8": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 90% más de daño",
+    "9": "Vista verdadera: mientras dura Concentración, tus disparos tienen un 10% más de probabilidad de perforar y tus críticos hacen un 95% más de daño"
+  },
+  "33": {
+    "0": "Grito de mercado: una carga más y las skills que gastan carga hacen un 15% más de daño",
+    "1": "Grito de mercado: una carga más y las skills que gastan carga hacen un 18% más de daño",
+    "2": "Grito de mercado: una carga más y las skills que gastan carga hacen un 21% más de daño",
+    "3": "Grito de mercado: una carga más y las skills que gastan carga hacen un 24% más de daño",
+    "4": "Grito de mercado: una carga más y las skills que gastan carga hacen un 27% más de daño",
+    "5": "Grito de mercado: una carga más y las skills que gastan carga hacen un 30% más de daño",
+    "6": "Grito de mercado: una carga más y las skills que gastan carga hacen un 33% más de daño",
+    "7": "Grito de mercado: una carga más y las skills que gastan carga hacen un 36% más de daño",
+    "8": "Grito de mercado: una carga más y las skills que gastan carga hacen un 39% más de daño",
+    "9": "Grito de mercado: una carga más y las skills que gastan carga hacen un 42% más de daño"
+  },
+  "34": {
+    "0": "+10 de Celeridad",
+    "1": "+20 de Celeridad",
+    "2": "+30 de Celeridad",
+    "3": "+40 de Celeridad",
+    "4": "+50 de Celeridad",
+    "5": "+60 de Celeridad",
+    "6": "+70 de Celeridad",
+    "7": "+80 de Celeridad",
+    "8": "+90 de Celeridad",
+    "9": "+100 de Celeridad"
+  },
+  "35": {
+    "0": "Silentium: mientras están ralentizados, los enemigos hacen un 15% menos de daño y reciben un 15% más",
+    "1": "Silentium: mientras están ralentizados, los enemigos hacen un 17% menos de daño y reciben un 17% más",
+    "2": "Silentium: mientras están ralentizados, los enemigos hacen un 19% menos de daño y reciben un 19% más",
+    "3": "Silentium: mientras están ralentizados, los enemigos hacen un 21% menos de daño y reciben un 21% más",
+    "4": "Silentium: mientras están ralentizados, los enemigos hacen un 23% menos de daño y reciben un 23% más",
+    "5": "Silentium: mientras están ralentizados, los enemigos hacen un 25% menos de daño y reciben un 25% más",
+    "6": "Silentium: mientras están ralentizados, los enemigos hacen un 27% menos de daño y reciben un 27% más",
+    "7": "Silentium: mientras están ralentizados, los enemigos hacen un 29% menos de daño y reciben un 29% más",
+    "8": "Silentium: mientras están ralentizados, los enemigos hacen un 31% menos de daño y reciben un 31% más",
+    "9": "Silentium: mientras están ralentizados, los enemigos hacen un 33% menos de daño y reciben un 33% más"
+  },
+  "36": {
+    "0": "Los objetivos arden con un 28% del golpe en 3 s",
+    "1": "Los objetivos arden con un 31% del golpe en 3 s",
+    "2": "Los objetivos arden con un 34% del golpe en 3 s",
+    "3": "Los objetivos arden con un 37% del golpe en 3 s",
+    "4": "Los objetivos arden con un 40% del golpe en 3 s",
+    "5": "Los objetivos arden con un 43% del golpe en 3 s",
+    "6": "Los objetivos arden con un 46% del golpe en 3 s",
+    "7": "Los objetivos arden con un 49% del golpe en 3 s",
+    "8": "Los objetivos arden con un 52% del golpe en 3 s",
+    "9": "Los objetivos arden con un 55% del golpe en 3 s"
+  },
+  "37": {
+    "0": "+15% de área",
+    "1": "+18% de área",
+    "2": "+21% de área",
+    "3": "+24% de área",
+    "4": "+27% de área",
+    "5": "+30% de área",
+    "6": "+33% de área",
+    "7": "+36% de área",
+    "8": "+39% de área",
+    "9": "+42% de área"
+  },
+  "38": {
+    "0": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +20%)",
+    "1": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +22%)",
+    "2": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +24%)",
+    "3": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +26%)",
+    "4": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +28%)",
+    "5": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +30%)",
+    "6": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +32%)",
+    "7": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +34%)",
+    "8": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +36%)",
+    "9": "Robo de moral: cada enemigo desmoralizado te da +2% de daño durante 6 s (hasta +38%)"
+  },
+  "39": {
+    "0": "+25% de área",
+    "1": "+30% de área",
+    "2": "+35% de área",
+    "3": "+40% de área",
+    "4": "+45% de área",
+    "5": "+50% de área",
+    "6": "+55% de área",
+    "7": "+60% de área",
+    "8": "+65% de área",
+    "9": "+70% de área"
+  },
+  "40": {
+    "0": "Tiro certero: la última flecha de cada salva sale recta, con un 60% del daño de una flecha y un 25% más de crítico, y atraviesa a todos los que hay en línea hasta 6 m detrás del objetivo (a los jefes, sin el crítico)"
+  },
+  "41": {
+    "0": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 20% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+    "1": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 25% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+    "2": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 30% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+    "3": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 35% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+    "4": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 40% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+    "5": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 45% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+    "6": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 50% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+    "7": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 55% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+    "8": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 60% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar",
+    "9": "Bastión: mientras dura Aguante, una cúpula absorbe daño por un 65% de tu vida máxima; al romperse o acabarse estalla, devuelve el doble de lo absorbido a los enemigos cercanos y lanza gratis un Grito desmoralizador y un Provocar"
+  },
+  "42": {
+    "0": "+25% de duración"
+  },
+  "43": {
+    "0": "Carro acorazado: al saltar te cura un 15% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "1": "Carro acorazado: al saltar te cura un 17% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "2": "Carro acorazado: al saltar te cura un 19% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "3": "Carro acorazado: al saltar te cura un 21% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "4": "Carro acorazado: al saltar te cura un 23% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "5": "Carro acorazado: al saltar te cura un 25% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "6": "Carro acorazado: al saltar te cura un 27% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "7": "Carro acorazado: al saltar te cura un 29% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "8": "Carro acorazado: al saltar te cura un 31% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "9": "Carro acorazado: al saltar te cura un 33% de tu vida máxima y, mientras dura, los que te golpean salen despedidos"
+  },
+  "44": {
+    "0": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 20% más fuerte, hasta 3 veces",
+    "1": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 25% más fuerte, hasta 3 veces",
+    "2": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 30% más fuerte, hasta 3 veces",
+    "3": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 35% más fuerte, hasta 3 veces",
+    "4": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 40% más fuerte, hasta 3 veces",
+    "5": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 45% más fuerte, hasta 3 veces",
+    "6": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 50% más fuerte, hasta 3 veces",
+    "7": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 55% más fuerte, hasta 3 veces",
+    "8": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 60% más fuerte, hasta 3 veces",
+    "9": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 65% más fuerte, hasta 3 veces"
+  },
+  "45": {
+    "0": "11% de aturdir 1 s",
+    "1": "12% de aturdir 1 s",
+    "2": "13% de aturdir 1 s",
+    "3": "14% de aturdir 1 s",
+    "4": "15% de aturdir 1 s",
+    "5": "16% de aturdir 1 s",
+    "6": "17% de aturdir 1 s",
+    "7": "18% de aturdir 1 s",
+    "8": "19% de aturdir 1 s",
+    "9": "20% de aturdir 1 s"
+  },
+  "46": {
+    "0": "+1 pulso",
+    "1": "+1 pulso",
+    "2": "+2 pulsos",
+    "3": "+2 pulsos",
+    "4": "+3 pulsos",
+    "5": "+3 pulsos",
+    "6": "+4 pulsos",
+    "7": "+4 pulsos",
+    "8": "+5 pulsos",
+    "9": "+5 pulsos"
+  },
+  "47": {
+    "0": "Abanico mayor: los abanicos son un 35% más grandes de base y el primero pega 130% más; los demás, que pegan menos que el anterior, suben con él"
+  },
+  "48": {
+    "0": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 15% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+    "1": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 20% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+    "2": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 25% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+    "3": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 30% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+    "4": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 35% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+    "5": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 40% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+    "6": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 45% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+    "7": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 50% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+    "8": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 55% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
+    "9": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 60% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar"
+  },
+  "49": {
+    "0": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 50% de su daño",
+    "1": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 55% de su daño",
+    "2": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 60% de su daño",
+    "3": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 65% de su daño",
+    "4": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 70% de su daño",
+    "5": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 75% de su daño",
+    "6": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 80% de su daño",
+    "7": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 85% de su daño",
+    "8": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 90% de su daño",
+    "9": "Coluceo: el pulso de Curación se repite 2 veces más, una por segundo, con un 30% de su curación y un 95% de su daño"
+  },
+  "50": {
+    "0": "+50% de duración del daño al salir",
+    "1": "+75% de duración del daño al salir",
+    "2": "+100% de duración del daño al salir",
+    "3": "+125% de duración del daño al salir",
+    "4": "+150% de duración del daño al salir",
+    "5": "+175% de duración del daño al salir",
+    "6": "+200% de duración del daño al salir",
+    "7": "+225% de duración del daño al salir",
+    "8": "+250% de duración del daño al salir",
+    "9": "+275% de duración del daño al salir"
+  },
+  "51": {
+    "0": "Bomba de humo: al ocultarte sueltas una nube de humo que ciega 2 s a los enemigos de alrededor y los aparta"
+  },
+  "52": {
+    "0": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 25% del golpe (también las columnas de Juicio divino)",
+    "1": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 28% del golpe (también las columnas de Juicio divino)",
+    "2": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 31% del golpe (también las columnas de Juicio divino)",
+    "3": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 34% del golpe (también las columnas de Juicio divino)",
+    "4": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 37% del golpe (también las columnas de Juicio divino)",
+    "5": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 40% del golpe (también las columnas de Juicio divino)",
+    "6": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 43% del golpe (también las columnas de Juicio divino)",
+    "7": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 46% del golpe (también las columnas de Juicio divino)",
+    "8": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 49% del golpe (también las columnas de Juicio divino)",
+    "9": "Judex: la columna se queda 2 s en el suelo y cada 0,5 s golpea a todos los de su área con un 52% del golpe (también las columnas de Juicio divino)"
+  },
+  "53": {
+    "0": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 60% del golpe",
+    "1": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 65% del golpe",
+    "2": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 70% del golpe",
+    "3": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 75% del golpe",
+    "4": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 80% del golpe",
+    "5": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 85% del golpe",
+    "6": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 90% del golpe",
+    "7": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 95% del golpe",
+    "8": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 100% del golpe",
+    "9": "Luz dúplice: 2 golpes bendecidos más, y en cada uno cae además una luz sagrada sobre el objetivo con un 105% del golpe"
+  },
+  "54": {
+    "0": "Raíz de Yggdrasil: planta un círculo de vida donde la lanzas; dentro te curas el doble y recibes un 15% menos de daño"
+  },
+  "55": {
+    "0": "Arma encendida: durante 5 s tras cada Explosión Magnum, los golpes de tus ataques básicos y de tus otras skills queman un 100% de su daño en 10 s (con Magnum infernal, en 5 s)"
+  },
+  "56": {
+    "0": "Nube tóxica: donde revienta el frasco queda una nube 4 s que envenena y ralentiza a los que la cruzan"
+  },
+  "57": {
+    "0": "Cadenas del campeón: Provocar arrastra hacia ti a los provocados (salvo jefes); los que mueren provocados te curan un 2% de tu vida máxima"
+  },
+  "58": {
+    "0": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 30% más rápido durante 4 s",
+    "1": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 33% más rápido durante 4 s",
+    "2": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 36% más rápido durante 4 s",
+    "3": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 39% más rápido durante 4 s",
+    "4": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 42% más rápido durante 4 s",
+    "5": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 45% más rápido durante 4 s",
+    "6": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 48% más rápido durante 4 s",
+    "7": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 51% más rápido durante 4 s",
+    "8": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 54% más rápido durante 4 s",
+    "9": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 57% más rápido durante 4 s"
+  },
+  "59": {
+    "0": "Adoramus: los orbes ciegan 2 s a los que tocan y te curan un <1% de tu vida máxima por cada uno (como mucho un 1% por segundo)"
+  },
+  "60": {
+    "0": "Tormenta de arena: la arena se queda flotando 3 s delante de ti; ciega a los que la cruzan y los ralentiza un 50% durante 3 s"
+  },
+  "61": {
+    "0": "Danza de sombras: al aparecer estalla una onda de sombra que aturde a todos los de alrededor"
+  },
+  "62": {
+    "0": "+10% de daño",
+    "1": "+20% de daño",
+    "2": "+30% de daño",
+    "3": "+40% de daño",
+    "4": "+50% de daño",
+    "5": "+60% de daño",
+    "6": "+70% de daño",
+    "7": "+80% de daño",
+    "8": "+90% de daño",
+    "9": "+100% de daño"
+  },
+  "63": {
+    "0": "+100% de velocidad de proyectil"
+  },
+  "64": {
+    "0": "Muralla de escudos: lanza todos sus escudos (escudos por cada objetivo) a la vez en círculo a tu alrededor, repartidos por igual, sin apuntar a nadie"
+  },
+  "65": {
+    "0": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 150% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+    "1": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 165% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+    "2": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 180% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+    "3": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 195% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+    "4": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 210% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+    "5": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 225% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+    "6": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 240% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+    "7": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 255% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+    "8": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 270% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)",
+    "9": "Oratio: la marca da un 10% más, y el enemigo que muere marcado estalla en luz: hace 285% el daño de un pulso a los de alrededor y los marca (a 3 como mucho por estallido, y cada estallido de la cadena hace un 30% del anterior)"
+  },
+  "66": {
+    "0": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 60% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+    "1": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 65% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+    "2": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 70% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+    "3": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 75% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+    "4": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 80% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+    "5": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 85% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+    "6": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 90% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+    "7": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 95% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+    "8": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 100% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto",
+    "9": "Al acabar el baile, el arma se carga de rayo 5 s: los ataques básicos hacen un 105% más de daño eléctrico, que salta a 4 enemigos más perdiendo un 20% en cada salto"
+  },
+  "67": {
+    "0": "Rebote: la piedra rebota a 2 enemigos cercanos más con un 70% de su daño y también los aturde"
+  },
+  "68": {
+    "0": "+20% de duración",
+    "1": "+25% de duración",
+    "2": "+30% de duración",
+    "3": "+35% de duración",
+    "4": "+40% de duración",
+    "5": "+45% de duración",
+    "6": "+50% de duración",
+    "7": "+55% de duración",
+    "8": "+60% de duración",
+    "9": "+65% de duración"
+  },
+  "69": {
+    "0": "Clientela: los monstruos van un 40% más rápido hacia la máquina y los atrae desde un 50% más lejos (el reventón no llega más lejos)"
+  },
+  "70": {
+    "0": "Pago por adelantado: la marca da un 15% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+    "1": "Pago por adelantado: la marca da un 16% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+    "2": "Pago por adelantado: la marca da un 17% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+    "3": "Pago por adelantado: la marca da un 18% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+    "4": "Pago por adelantado: la marca da un 19% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+    "5": "Pago por adelantado: la marca da un 20% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+    "6": "Pago por adelantado: la marca da un 21% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+    "7": "Pago por adelantado: la marca da un 22% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+    "8": "Pago por adelantado: la marca da un 23% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento",
+    "9": "Pago por adelantado: la marca da un 24% más a Mammonita (con Saldo, también a Revolución del carro) y los marcados que mueren sueltan zeny y le quitan 1 s de enfriamiento"
+  }
+}

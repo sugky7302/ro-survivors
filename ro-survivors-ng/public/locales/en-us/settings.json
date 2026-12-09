@@ -43,7 +43,7 @@
   },
   "languageHint": "Game and window texts",
   "controls": {
-    "keyboard": "Teclado",
+    "keyboard": "Keyboard",
     "pause": "Pause",
     "gamepad": "Controller",
     "leftStick": "Left stick",

@@ -181,16 +181,16 @@
       "name": "深紅色"
     },
     "21": {
-      "name": "Black Guard"
+      "name": "黑衛"
     },
     "22": {
-      "name": "Shadow"
+      "name": "暗影"
     },
     "23": {
-      "name": "Blood Savage"
+      "name": "黑衛"
     },
     "24": {
-      "name": "Bronze Sentry"
+      "name": "青銅哨兵"
     }
   },
   "cosmetics": {
@@ -262,5 +262,8 @@
     "job": "職業",
     "pets": "寵物",
     "status": "狀態"
+  },
+  "profile": {
+    "title": "個人資料"
   }
 }

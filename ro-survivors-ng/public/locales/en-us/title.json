@@ -8,7 +8,7 @@
   "legacyR": {},
   "news": {
     "title": "News",
-    "unread": "Novedades sin leer",
+    "unread": "Unread news",
     "empty": "News coming soon.",
     "today": "Today's update",
     "unavailable": "Today's update cannot be shown. Reload the page later.",
@@ -17,7 +17,8 @@
   "legal": {
     "notice": "Legal notice, rules and privacy",
     "footer": "RO Survivors is an unofficial, free fan game with no ads or purchases. It is not affiliated with, sponsored or endorsed by Gravity Co., Ltd. or Lee Myoung-Jin (studio DTDS). Ragnarok Online and its characters, graphics and music belong to their respective owners. © Gravity Co., Ltd. & Lee Myoung-Jin (studio DTDS).",
-    "openPage": "Open as a separate page ↗"
+    "openPage": "Open as a separate page ↗",
+    "originalAuthor": "Original creator: Reven4nt"
   },
   "updating": "Updating… {p}%",
   "welcome": "Geffen awaits",

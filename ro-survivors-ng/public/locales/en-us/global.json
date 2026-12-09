@@ -9,8 +9,8 @@
     "reauthorize": "Re-enable automatic backup"
   },
   "name": "Name",
-  "previous": "Anterior",
-  "next": "Siguiente",
+  "previous": "Previous",
+  "next": "Next",
   "gameLoadFailed": "No se pudo cargar el juego.",
   "retry": "Retry",
   "cancel": "Cancel",
@@ -40,7 +40,7 @@
   "version": "Version {v}",
   "saveLoadFailed": "Couldn't load the game.",
   "window": {
-    "defaultCloseLabel": "關閉"
+    "defaultCloseLabel": "Close"
   },
   "confirm": "OK",
   "character": "Character",
@@ -197,5 +197,8 @@
     "skipDescription": "Another character on your account has already cleared this story. If you skip it, you get its reward as if you had cleared it, but no EXP.",
     "skip": "Skip story",
     "continue": "Resume"
+  },
+  "tabs": {
+    "navigation": "Tab navigation"
   }
 }

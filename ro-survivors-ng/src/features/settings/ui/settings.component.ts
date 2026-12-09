@@ -31,7 +31,7 @@ const tabs = [
   { id: 'sound', label: 'settings.tab.sound' },
   { id: 'graphics', label: 'settings.tab.graphics' },
   { id: 'game', label: 'settings.tab.game' },
-  { id: 'lang', label: 'Idioma' },
+  { id: 'lang', label: 'global.language' },
   { id: 'controls', label: 'settings.tab.controls' },
 ] as const;
 const game = [

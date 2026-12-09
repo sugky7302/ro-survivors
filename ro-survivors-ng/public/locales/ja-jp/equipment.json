@@ -2543,7 +2543,7 @@
     "extraProjectiles": "弾",
     "flee": "回避",
     "hp": "最大HP",
-    "lowHpDamage": "Daño a baja vida",
+    "lowHpDamage": "低HP時のダメージ",
     "pickup": "Alcance de recogida",
     "pierce": "貫通",
     "potionMult": "Curación de pociones",

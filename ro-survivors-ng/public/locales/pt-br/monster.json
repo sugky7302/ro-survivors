@@ -157,8 +157,8 @@
   },
   "goblinKing": {
     "name": "Rei Goblin",
-    "announcementName": "Goblin King",
-    "fleeLine": "¡Bah! Quedaos con esa chatarra... ¡El rey de los goblins volverá, y entonces os arrepentiréis!"
+    "announcementName": "Rei Goblin",
+    "fleeLine": "Bah! Fiquem com essa sucata... O Rei dos Goblins vai voltar, e vocês vão se arrepender!"
   },
   "goblinKingT": {
     "name": "Rei Goblin"
@@ -237,22 +237,22 @@
   },
   "koboldAxe": {
     "name": "Kobold do Machado",
-    "announcementName": "Axe Kobold"
+    "announcementName": "Kobold do Machado"
   },
   "koboldBanner": {
     "name": "Estandarte Kobold"
   },
   "koboldHammer": {
     "name": "Kobold do Martelo",
-    "announcementName": "Hammer Kobold"
+    "announcementName": "Kobold do Martelo"
   },
   "koboldLeader": {
     "name": "Líder Kobold",
-    "announcementName": "Kobold Leader"
+    "announcementName": "Líder Kobold"
   },
   "koboldMace": {
     "name": "Kobold da Maça",
-    "announcementName": "Mace Kobold"
+    "announcementName": "Kobold da Maça"
   },
   "koboldRunner": {
     "name": "Kobold"
@@ -382,7 +382,7 @@
   },
   "riceCakeBoy": {
     "name": "Menino Bolinho de Arroz",
-    "announcementName": "Rice Cake Boy"
+    "announcementName": "Menino Bolinho de Arroz"
   },
   "rocker": {
     "name": "Rocker"
@@ -425,7 +425,7 @@
   },
   "springRabbit": {
     "name": "Coelho da Primavera",
-    "announcementName": "Spring Rabbit"
+    "announcementName": "Coelho da Primavera"
   },
   "stoneShooter": {
     "name": "Atirador de Pedras"
@@ -441,26 +441,26 @@
   },
   "t3Caster": {
     "name": "Conjurador Xamânico",
-    "announcementName": "Shamanistic Caster"
+    "announcementName": "Conjurador Xamânico"
   },
   "t3Totem": {
     "name": "Totem Xamânico",
-    "announcementName": "Shamanistic Totem"
+    "announcementName": "Totem Xamânico"
   },
   "tarou": {
     "name": "Tarou"
   },
   "tarouBite": {
     "name": "Tarou Mordedor",
-    "announcementName": "Biting Tarou"
+    "announcementName": "Tarou Mordedor"
   },
   "tarouBurrow": {
     "name": "Tarou Escavador",
-    "announcementName": "Burrowing Tarou"
+    "announcementName": "Tarou Escavador"
   },
   "tarouPlague": {
     "name": "Tarou Pestilento",
-    "announcementName": "Plague Tarou"
+    "announcementName": "Tarou Pestilento"
   },
   "thePaper": {
     "name": "O Papel"

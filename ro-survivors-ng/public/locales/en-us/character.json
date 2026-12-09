@@ -262,5 +262,8 @@
     "job": "Job",
     "pets": "Pets",
     "status": "Status"
+  },
+  "profile": {
+    "title": "Profile"
   }
 }

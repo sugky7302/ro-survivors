@@ -783,7 +783,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       await Promise.all([
         scene.setPlayerLook(config.character.look, parts, pet),
         scene.prepareMonsters(state),
-        this.translate.preloadDomains(['job', 'stage', 'festival']),
+        this.translate.preloadDomains(['job', 'stage', 'festival', 'chat']),
         theme ? scene.setTerrainTheme(theme).catch(() => undefined) : undefined,
       ]);
       if (this.destroyed || this.scene !== scene) return;

@@ -10,6 +10,7 @@
 - `play-through.mjs`：完整遊玩驗收腳本，涵蓋標題、建角、廣場、選關、戰鬥、結算、NPC、匯出與匯入。第 20 至 36 點由 `play-through-expansion.mjs` 驗證擴充開關、城堡精銳戰、四個擴充關卡、續玩後的 MVP 預警、料理與冰凍圖示。每個檢查點都截圖，並檢查 console 錯誤及對外請求。
 - `compare-screens.mjs`：原作與新版畫面並排比對腳本。自動啟動 `serve-original.py` 與 `serve.py`，於 `1280×800` 與 `390×844`、`es` 與 `zh-TW` 下匯入同一份 `ro-survivors-save` v1 存檔，依序拍攝所有主要畫面並合成左原作、右新版的 PNG。
 - `compare-battle.mjs`：戰鬥畫面（`26-battle-hud`、`27-battle-pause`、`28-battle-levelup`、`29-battle-chest`、`30-battle-summary`）專用並排比對腳本。每個畫面皆先離開舊戰鬥（避免 `pagehide` 覆寫快照）再獨立寫入快照並直達目標狀態（`pendingLevelUps=1` 觸發升級選卡、玩家中心寶箱觸發寶箱選卡、`nextBoss=99` 觸發結算），預設拍攝 `desktop-zh`（`1280×800`）與 `mobile-zh`（`390×844`）並合成並排圖。
+- `i18n-screens.mjs`：在繁中與英文擷取主要畫面的文字、控制項名稱與提示。遇到原始 key、常見原始 ID、未代入的欄位或辨識出的外語即回報。
 
 ## 執行需求
 
@@ -55,3 +56,13 @@ node qa/play-through.mjs --url http://127.0.0.1:4173
 - `--out <目錄>`（或環境變數 `QA_OUT_DIR`）：指定檢查點截圖輸出目錄；未指定時會自動建立系統暫存目錄並在開頭印出路徑。
 
 驗收全部通過時會以結束碼 `0` 退出；若發生任一檢查點失敗、console error 或對外網路請求，會印出詳細錯誤並以非零結束碼退出。
+
+### 語系畫面掃描
+
+在本機開發建置就緒後，執行：
+
+```bash
+QA_BASE_URL=http://127.0.0.1:4173 QA_I18N_REPORT=/tmp/i18n-screens.json node qa/i18n-screens.mjs
+```
+
+每個語系使用獨立的暫時 Chrome 設定檔。節慶使用測試入口開啟。戰鬥使用測試角色觸發選卡與結算。掃描遇到漏譯或畫面未開啟時，以非零結束碼退出。省略 `QA_I18N_REPORT` 時，只輸出檢查結果。

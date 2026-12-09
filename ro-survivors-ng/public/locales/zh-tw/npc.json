@@ -184,7 +184,8 @@
     "soldMany": "你賣出了 {n} 件物品：{gain}。",
     "soldOne": "你賣出了 {n} 件物品：{gain}。",
     "unitPrice": "每個 {n} 卡普拉點數",
-    "wornBy": "{who} 裝備中。卸下後才能販賣。"
+    "wornBy": "{who} 裝備中。卸下後才能販賣。",
+    "tierFilter": "階級："
   },
   "stylist": {
     "appearanceHint": "隨時免費更換髮型、髮色與服裝顏色。轉職後服裝顏色會保留。",
@@ -196,20 +197,20 @@
       "14": "水綠色",
       "18": "灰藍色",
       "21": "深紅色",
-      "23": "Black Guard",
-      "31": "Shadow",
-      "32": "Blood Savage",
-      "33": "Bronze Sentry"
+      "23": "黑衛",
+      "31": "暗影",
+      "32": "血蠻",
+      "33": "青銅哨兵"
     },
     "festivalUnlock": "在龍之城燈籠祭擊敗蛇王一次後解鎖。",
     "hairColor": "髮色",
     "hairstyle": "髮型",
     "lockedPreview": "你可以在預覽中看到，但目前還無法套用。",
     "original": "原色",
-    "previewFailed": "No se pudo cargar la vista previa.",
+    "previewFailed": "無法載入預覽。",
     "rotate": "旋轉",
     "saved": "完成！很適合你。",
-    "selectCharacter": "Selecciona un personaje",
+    "selectCharacter": "選擇一個角色",
     "specialDye": "特殊染料：之後解鎖",
     "towerUnlock": "通過無盡之塔第 {n} 層後解鎖",
     "undo": "復原"

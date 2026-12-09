@@ -26,7 +26,7 @@ import { MonsterPortraitComponent } from './monster-portrait.component';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <aside id="profile-bar" [attr.aria-label]="'Perfil' | translate">
+    <aside id="profile-bar" [attr.aria-label]="'character.profile.title' | translate">
       <button
         type="button"
         id="pb-portrait"

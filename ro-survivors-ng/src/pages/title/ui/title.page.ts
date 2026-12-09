@@ -56,8 +56,6 @@ export class TitlePageComponent {
   private readonly wiki = viewChild.required<ElementRef<HTMLDialogElement>>('wiki');
   private loadRequest = 0;
   protected readonly versionText = formatSplashVersion(inject(APP_BUILD_INFO));
-  /** 原作 index.html:832 固定呈現之原作者署名。 */
-  protected readonly originalAuthorNote = '原作者為R大';
   protected readonly updating = inject(PwaChannel).progress;
   protected readonly state = signal<TitleState>({ phase: 'loading', percent: 0 });
   protected readonly navigating = signal(false);
