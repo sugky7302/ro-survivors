@@ -6,11 +6,11 @@ export interface StatDeltaRow {
   readonly label: string;
   readonly amount: string;
   readonly current?: string;
-  /** 選取後的總值；有值時在增加量後以灰字顯示「（→ 總值）」。 */
+  /** 選取後的總值；與原值一起顯示於比較括號。 */
   readonly after?: string;
 }
 
-/** 選卡與說明視窗共用的效果列：每個效果一行「名稱 +N（→ M）」，置中；多個效果逐行排列。 */
+/** 選卡與說明視窗共用的效果列：每個效果一行「名稱 +N（原值 → 新值）」，置中；多個效果逐行排列。 */
 @Component({
   selector: 'ro-stat-delta-rows',
   imports: [TranslatePipe],
@@ -21,7 +21,9 @@ export interface StatDeltaRow {
         <span class="delta-row" role="listitem">
           <span class="delta-label">{{ row.label }}</span>
           <strong class="delta-amount">{{ row.amount }}</strong>
-          @if (row.after !== undefined) {
+          @if (row.current !== undefined && row.after !== undefined) {
+            <span class="delta-after">{{ 'global.statDelta.change' | translate: { before: row.current, after: row.after } }}</span>
+          } @else if (row.after !== undefined) {
             <span class="delta-after">{{ 'global.statDelta.after' | translate: { value: row.after } }}</span>
           }
         </span>
@@ -34,7 +36,7 @@ export interface StatDeltaRow {
     .delta-row { line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
     .delta-label { margin-inline-end: .3em; }
     .delta-amount { font-weight: 800; }
-    .delta-after { margin-inline-start: .2em; color: var(--ro-muted); font-weight: 500; }
+    .delta-after { margin-inline-start: .2em; color: var(--ro-muted); font-size: .85em; font-weight: 500; white-space: nowrap; }
   `,
 })
 export class StatDeltaRowsComponent {

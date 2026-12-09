@@ -44,6 +44,8 @@
   "confirm": "OK",
   "character": "Personagem",
   "statDelta": {
+    "change": "({before} → {after})",
+    "seconds": "{value} s",
     "current": "Atual {value}",
     "after": "(→ {value})"
   },
@@ -161,6 +163,7 @@
       "text": "{value} Chance de perfuração"
     },
     "pierceDamage": {
+      "pickerLabel": "Dano após perfurar",
       "label": "Dano ao próximo alvo após perfurar",
       "text": "{value} Dano ao próximo alvo após perfurar"
     },

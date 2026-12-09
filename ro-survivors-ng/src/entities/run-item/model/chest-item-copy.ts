@@ -1,8 +1,8 @@
 import { chestItemsByGroup } from './chest-item-descriptions';
 import { sumRunItemPoints } from './run-item-bonuses';
 import { EXPANDED_RUN_ITEM_LIST } from './expanded-run-item-data';
-import { formatRunItemEffectText, formatRunItemEffectValue, type ChestItemEffect } from './run-item-effect';
-import type { Locale, Translator } from '@shared/lib/i18n';
+import { formatRunItemEffectText, formatRunItemEffectValue, type ChestItemEffect, type NumericChestItemEffect } from './run-item-effect';
+import { formatStatValue, type Locale, type Translator } from '@shared/lib/i18n';
 import type { StatDeltaRow } from '@shared/ui';
 import { resolveRunItemIconUrl } from '@shared/lib/assets';
 
@@ -43,13 +43,15 @@ export function chestItemIcon(itemId: string | null | undefined, fallback = ''):
   return fallback;
 }
 
-/** 依已持有道具與本次抽選值，提供效果列及固定說明。 */
+/** 依已持有道具與本次抽選值，提提供效果列及固定說明。選卡傳入實際前後值。 */
 export function chestCardCopy(
   itemId: string | undefined,
   amount: string | number | undefined,
   previous: readonly number[],
   translate: Translator,
   locale: Locale = 'zh-TW',
+  totals?: (kind: NumericChestItemEffect['kind']) =>
+    { readonly before: number; readonly after: number; readonly unit?: NumericChestItemEffect['unit'] } | undefined,
 ): {
   readonly slot: Category;
   readonly typeKey: string;
@@ -70,15 +72,19 @@ export function chestCardCopy(
       }
       const sign = effect.min < 0 ? -1 : 1;
       const next = sumRunItemPoints(rolls, effect.scale) * sign;
-      const current = value !== undefined && previous.length
-        ? sumRunItemPoints(previous, effect.scale) * sign
-        : undefined;
+      const projected = value === undefined ? undefined : totals?.(effect.kind);
+      const current = value !== undefined && previous.length ? sumRunItemPoints(previous, effect.scale) * sign : undefined;
+      const added = value === undefined ? next : sumRunItemPoints([value], effect.scale) * sign;
       effectRows.push({
-        label: translate(`global.runItemEffect.${effect.kind}.label`),
-        amount: formatRunItemEffectValue(effect, next - (current ?? 0), locale),
-        ...(current === undefined ? {} : {
-          current: formatRunItemEffectValue(effect, current, locale),
-          after: formatRunItemEffectValue(effect, next, locale),
+        label: translate(projected && effect.kind === 'pierceDamage'
+          ? 'global.runItemEffect.pierceDamage.pickerLabel' : `global.runItemEffect.${effect.kind}.label`),
+        amount: formatRunItemEffectValue(effect, added, locale),
+        ...(projected ? {
+          current: formatStatValue(projected.before, locale, projected.unit),
+          after: formatStatValue(projected.after, locale, projected.unit),
+        } : current === undefined ? {} : {
+          current: formatStatValue(current, locale, effect.unit),
+          after: formatStatValue(next, locale, effect.unit),
         }),
       });
     }

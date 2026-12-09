@@ -78,6 +78,11 @@ const ROW_SPECS: readonly RowSpec[] = [
   { key: 'doubleChance', unit: 'percent' },
 ];
 
+/** 取得角色資訊與升級卡共用的顯示基準。 */
+export function battleStatDisplayBaseline(key: keyof BattlePlayerStats): number {
+  return ROW_SPECS.find((row) => row.key === key)?.baseline ?? 0;
+}
+
 /** 把統計值換成顯示用的整數（先減去基準值，百分比再乘 100）。 */
 function toDisplay(
   stats: BattlePlayerStats,

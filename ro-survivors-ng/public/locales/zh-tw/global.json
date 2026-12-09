@@ -44,6 +44,8 @@
   "confirm": "確定",
   "character": "角色",
   "statDelta": {
+    "change": "（{before} → {after}）",
+    "seconds": "{value} 秒",
     "current": "目前 {value}",
     "after": "（→ {value}）"
   },
@@ -161,6 +163,7 @@
       "text": "{value} 貫穿機率"
     },
     "pierceDamage": {
+      "pickerLabel": "穿透後傷害",
       "label": "穿透後下一目標傷害",
       "text": "{value} 穿透後下一目標傷害"
     },

@@ -126,6 +126,7 @@ import {
   expRequiredForLevel,
   levelDiffExpPenalty,
   maxSkillSlotsForRank,
+  createEmptySkillMod,
 } from './battle-constants';
 import {
   BattlePhase,
@@ -149,6 +150,7 @@ import {
   type BattleSkillDamageEntry,
   type BattleSkillUpgradeEntry,
   type BattleStatBreakdownRow,
+  type PickerEffectPreview,
   type BattleState,
   type BattleSummary,
   type BattleTestMonsterSpec,
@@ -211,10 +213,12 @@ import {
   rollChestChoices,
   rollLevelUpChoices,
 } from './picker-system';
-import { passiveBonuses, rollPassiveBonuses, type PassiveProgress } from './passive-upgrade';
+import { passiveBonuses, rollPassiveBonuses, type PassiveBonuses, type PassiveProgress } from './passive-upgrade';
 import {
   type BattleDerivedPower,
   type BattleLoadoutSummary,
+  type ComputedBattleStats,
+  addSkillMod,
   computeBattleStats,
   queryTalentExt,
 } from './player-init';
@@ -372,6 +376,9 @@ const SKILL_EFFECT_SHAKES: Readonly<Record<string, readonly [durationMs: number,
 /** 預設純 TypeScript 戰鬥模擬器實作 */
 const RUN_PICKUP_KINDS = new Set(['gem', 'meat', 'zeny', 'chest', 'gear', 'card', 'egg', 'jewel', 'ball', 'shrine', 'magnet']);
 
+/** 戰鬥中按槽位保存的道具及其每次取得的數值。 */
+type RuntimeRunItemSlots = Map<BattleRunItemSlotId, { item: string; vals: number[]; quality: number }>;
+
 /** 管理純 TypeScript 戰鬥模擬的執行期狀態與續玩快照。 */
 export class DefaultBattleSimulator implements BattleSimulator {
   private config!: BattleInitConfig;
@@ -449,11 +456,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private skillSlots: string[] = [];
   private passives: Record<string, PassiveProgress> = {};
   private passiveRanks: Record<string, number> = {};
-  /** 原作 `kp.slots`：以槽位 ID 為鍵的 Map，每格最多一件道具（`soul_linker-JI7_ZzFw.js` `@2590760`）。 */
-  private runItemSlots = new Map<
-    BattleRunItemSlotId,
-    { item: string; vals: number[]; quality: number }
-  >();
+  /** 原作 `kp.slots`：每格最多一件道具。 */
+  private runItemSlots: RuntimeRunItemSlots = new Map();
   private buffs: RuntimeBuff[] = [];
   /** 擴充模式：玩家進行中的異常狀態（非擴充模式始終為空）。 */
   private playerStatuses: {
@@ -1091,6 +1095,41 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return slot && skillTooltipStats(
       slot, this.skills, this.stats, this.derived, this.getBuffSnapshot(), this.difficulty.easy === 1, this.overflowRules,
     );
+  }
+
+  /** 用正式技能及角色規則預算單張卡。預覽不改動技能歷程、道具槽或隨機狀態。 */
+  previewPickerChoice(choice: BattlePickerChoice): PickerEffectPreview | undefined {
+    const { targetId, kind, amount, aspect, rarity } = choice;
+    const before = { stats: this.stats, derived: this.derived };
+    if (kind === BattlePickerChoiceKind.Passive) {
+      const next = this.nextPassiveBonuses(choice);
+      if (!next) return undefined;
+      return { player: { before, after: this.calculateStats({ ...this.passives, [targetId]: next }) } };
+    }
+    if (kind === BattlePickerChoiceKind.RunItem) {
+      const slotId = this.resolveRunItemSlot(choice.descriptionKey, targetId);
+      if (!slotId) return undefined;
+      const slots = new Map(this.runItemSlots);
+      this.chooseRunItem(slotId, targetId, amount ?? 0.1, rarity, slots);
+      return { player: { before, after: this.calculateStats(this.passives, slots) } };
+    }
+
+    const slot = this.skills.find((skill) => skill.id === targetId);
+    if (kind === BattlePickerChoiceKind.NewSkill || kind === BattlePickerChoiceKind.UpgradeSkill || kind === BattlePickerChoiceKind.Deity) {
+      if (!slot && kind !== BattlePickerChoiceKind.NewSkill) return undefined;
+      const projected = slot ? { ...slot, history: [...slot.history] } : createRuntimeSkillSlot(targetId, false);
+      if (kind === BattlePickerChoiceKind.UpgradeSkill && aspect && amount !== undefined) {
+        applySkillUpgrade(projected, { aspect, amount, rarity });
+      }
+      const skills = slot ? this.skills.map((skill) => skill === slot ? projected : skill) : [...this.skills, projected];
+      const after = kind === BattlePickerChoiceKind.Deity
+        ? this.calculateStats(this.passives, new Map(this.runItemSlots).set('skill', this.skillDeitySlot(targetId)))
+        : before;
+      const modified = skillTooltipStats(projected, skills, after.stats, after.derived, this.getBuffSnapshot(),
+        this.difficulty.easy === 1, this.overflowRules);
+      if (modified) return { skill: { before: this.getSkillTooltipStats(targetId), after: modified } };
+    }
+    return undefined;
   }
 
   /** 提供頁面目前戰鬥及各局快捷設定的唯讀狀態。 */
@@ -2518,9 +2557,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return this.difficulty.bank === 1 && !this.config.isStory && !this.endless;
   }
 
-  private recomputeStats(initial: boolean): void {
-    const prevMaxHp = initial ? 0 : this.stats?.maxHp ?? 0;
-    this.syncSkillDeity();
+  /** 以同一套規則計算正式戰鬥或預覽的角色數值。 */
+  private calculateStats(
+    passives: Readonly<Record<string, PassiveProgress>> = this.passives,
+    slots = this.runItemSlots,
+  ): ComputedBattleStats {
     const computed = computeBattleStats({
       character: this.cheat?.attributes ? {
         ...this.config.character, stats: { ...this.config.character.stats, ...this.cheat.attributes },
@@ -2530,8 +2571,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       achievementProgress: this.config.achievementProgress,
       activePerks: this.config.activePerks,
       runLevel: this.level,
-      passives: this.passives,
-      runItems: this.toItemKeyedRunItems(),
+      passives,
+      runItems: this.toItemKeyedRunItems(slots),
       agiDexBuff: this.getBuffSnapshot().agiDex,
       overflowRules: this.overflowRules,
       forgeSkillRules: this.config.forgeSkillRules,
@@ -2542,13 +2583,25 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const baseStats = this.endless
       ? applyTowerUpgradesToStats(computed.stats, this.endless.towerUps)
       : computed.stats;
-    this.stats = this.cheat ? {
+    const stats = this.cheat ? {
       ...baseStats, critChance: this.cheat.crit ?? baseStats.critChance,
       doubleChance: this.cheat.double ?? baseStats.doubleChance,
     } : baseStats;
+    const entry = this.getSkillDeityEntry(slots);
+    return {
+      ...computed,
+      ...(entry ? this.statsWithSkillDeity({ stats, derived: computed.derived }, entry.item, entry.vals.length) : { stats }),
+    };
+  }
+
+  /** 更新實際屬性，並按最大生命值的變動調整剩餘生命。 */
+  private recomputeStats(initial: boolean): void {
+    const prevMaxHp = initial ? 0 : this.stats?.maxHp ?? 0;
+    this.syncSkillDeity();
+    const computed = this.calculateStats();
+    this.stats = computed.stats;
     this.derived = computed.derived;
     this.loadout = computed.loadout;
-    this.applySkillDeityModifiers();
 
     if (!initial && prevMaxHp > 0) {
       if (this.stats.maxHp > prevMaxHp) {
@@ -5292,6 +5345,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.phase = 'picker';
   }
 
+  /** 將升級卡的被動加成合併至現有進度，並支援舊存檔倍率。 */
+  private nextPassiveBonuses(choice: BattlePickerChoice): PassiveBonuses | undefined {
+    const spec = PASSIVE_SKILL_SPECS[choice.targetId];
+    if (!spec) return undefined;
+    const current = passiveBonuses(spec.stats, this.passives[choice.targetId]);
+    const bonuses = choice.passiveBonuses ?? rollPassiveBonuses(spec.stats, choice.amount ?? 1);
+    return Object.fromEntries(Object.keys(spec.stats).map((stat) => [stat, (current[stat] ?? 0) + (bonuses[stat] ?? 0)]));
+  }
+
+  /** 更新已選卡片改動的戰鬥進度。 */
   private applyPickerChoice(choice: BattlePickerChoice): void {
     switch (choice.kind) {
       case BattlePickerChoiceKind.Heal:
@@ -5322,13 +5385,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
         break;
       }
       case BattlePickerChoiceKind.Passive: {
-        const spec = PASSIVE_SKILL_SPECS[choice.targetId];
-        if (isPassiveSkill(choice.targetId) && spec) {
-          const current = passiveBonuses(spec.stats, this.passives[choice.targetId]);
-          const bonuses = choice.passiveBonuses ?? rollPassiveBonuses(spec.stats, choice.amount ?? 1);
-          this.passives[choice.targetId] = Object.fromEntries(Object.keys(spec.stats).map((stat) => [
-            stat, (current[stat] ?? 0) + (bonuses[stat] ?? 0),
-          ]));
+        const next = this.nextPassiveBonuses(choice);
+        if (isPassiveSkill(choice.targetId) && next) {
+          this.passives[choice.targetId] = next;
           this.passiveRanks[choice.targetId] = (this.passiveRanks[choice.targetId] ?? 0) + 1;
           if (!this.skillSlots.includes(choice.targetId)) {
             this.skillSlots.push(choice.targetId);
@@ -5339,10 +5398,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       }
       case BattlePickerChoiceKind.RunItem: {
         const val = choice.amount ?? 0.1;
-        const spec =
-          RUN_ITEM_SPECS[choice.targetId] ??
-          (this.expandedContent ? EXPANDED_RUN_ITEM_SPECS[choice.targetId] : undefined);
-        const slotId = this.resolveRunItemSlot(spec?.slot ?? choice.descriptionKey, choice.targetId);
+        const slotId = this.resolveRunItemSlot(choice.descriptionKey, choice.targetId);
         if (slotId) {
           this.chooseRunItem(slotId, choice.targetId, val, choice.rarity);
           this.recomputeStats(false);
@@ -5425,17 +5481,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
     itemId: string,
     value: number,
     quality: number,
+    slots = this.runItemSlots,
   ): void {
-    const existing = this.runItemSlots.get(slot);
-    if (existing && existing.item === itemId) {
-      existing.vals.push(value);
-      existing.quality = Math.max(existing.quality, quality);
-    } else {
-      this.runItemSlots.set(slot, { item: itemId, vals: [value], quality });
-    }
+    const existing = slots.get(slot);
+    const sameItem = existing?.item === itemId;
+    slots.set(slot, {
+      item: itemId,
+      vals: sameItem ? [...existing.vals, value] : [value],
+      quality: sameItem ? Math.max(existing.quality, quality) : quality,
+    });
   }
 
+  /** 優先依道具規格決定槽位，舊卡沒有對應規格時使用保存欄位。 */
   private resolveRunItemSlot(slotOrKey: string | undefined, itemId: string): BattleRunItemSlotId | null {
+    const spec =
+      RUN_ITEM_SPECS[itemId] ?? (this.expandedContent ? EXPANDED_RUN_ITEM_SPECS[itemId] : undefined);
+    if (spec) return spec.slot;
     if (
       slotOrKey === 'potion' ||
       slotOrKey === 'elixir' ||
@@ -5446,15 +5507,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
     ) {
       return slotOrKey;
     }
-    const spec =
-      RUN_ITEM_SPECS[itemId] ?? (this.expandedContent ? EXPANDED_RUN_ITEM_SPECS[itemId] : undefined);
-    return spec ? spec.slot : null;
+    return null;
   }
 
-  private getSkillDeityEntry(): { item: string; vals: number[]; quality: number } | undefined {
-    const skillSlot = this.runItemSlots.get('skill');
+  /** 查找現行技能神祇，並讀取仍放在神器槽的舊存檔。 */
+  private getSkillDeityEntry(slots = this.runItemSlots) {
+    const skillSlot = slots.get('skill');
     if (skillSlot) return skillSlot;
-    const deitySlot = this.runItemSlots.get('deity');
+    const deitySlot = slots.get('deity');
     return deitySlot && !RUN_ITEM_SPECS[deitySlot.item] && !EXPANDED_RUN_ITEM_SPECS[deitySlot.item]
       ? deitySlot
       : undefined;
@@ -5530,14 +5590,15 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 原作 `Co.setSkillDeity(e)`（`main-B5fPZH1M.js` `@569360`）。 */
   private setSkillDeity(skillId: string): void {
-    const rank = Math.max(1, skillDeityRankForLevel(this.level));
-    this.runItemSlots.set('skill', {
-      item: skillId,
-      vals: Array.from({ length: rank }, () => 1),
-      quality: 4,
-    });
+    this.runItemSlots.set('skill', this.skillDeitySlot(skillId));
     this.skillDeityPending = false;
     this.recomputeStats(false);
+  }
+
+  /** 建立技能神祇槽位，預覽及確認均依目前等級選用階級。 */
+  private skillDeitySlot(skillId: string) {
+    const rank = Math.max(1, skillDeityRankForLevel(this.level));
+    return { item: skillId, vals: Array.from({ length: rank }, () => 1), quality: 4 };
   }
 
   /** 原作 `Co.syncSkillDeity()`（`main-B5fPZH1M.js` `@569496`）：依 `JJ(level)` 每 10 級自動升階。 */
@@ -5550,58 +5611,33 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
-  /** 將已選技能 Deity 的 `dM` 增幅合併至 `stats.skillMods` 與 `derived.skillHitMods`（對齊 `main @561789`）。 */
-  private applySkillDeityModifiers(): void {
-    const entry = this.getSkillDeityEntry();
-    if (!entry) return;
-    const rank = entry.vals.length;
-    const deity = computeSkillDeityMod(entry.item, rank);
-    if (!deity) return;
-
-    const prevMod = this.stats.skillMods[entry.item] ?? {
-      dmg: 0, cd: 0, area: 0, reach: 0, count: 0, targets: 0, pierce: 0, speed: 0, duration: 0, effect: 0,
-    };
-    const mergedMod = {
-      dmg: prevMod.dmg + (deity.mod.dmg ?? 0),
-      cd: prevMod.cd + (deity.mod.cd ?? 0),
-      area: prevMod.area + (deity.mod.area ?? 0),
-      reach: prevMod.reach + (deity.mod.reach ?? 0),
-      count: prevMod.count + (deity.mod.count ?? 0),
-      targets: prevMod.targets + (deity.mod.targets ?? 0),
-      pierce: prevMod.pierce + (deity.mod.pierce ?? 0),
-      speed: prevMod.speed + (deity.mod.speed ?? 0),
-      duration: prevMod.duration + (deity.mod.duration ?? 0),
-      effect: prevMod.effect + (deity.mod.effect ?? 0),
-    };
-    this.stats = {
-      ...this.stats,
-      skillMods: {
-        ...this.stats.skillMods,
-        [entry.item]: mergedMod,
-      },
-    };
-    if (Object.keys(deity.hit).length > 0) {
-      const prevHit = this.derived.skillHitMods[entry.item] ?? {};
-      this.derived = {
-        ...this.derived,
+  /** 將技能神祇的修飾合併到指定的計算結果。 */
+  private statsWithSkillDeity(
+    base: Pick<ComputedBattleStats, 'stats' | 'derived'>, skillId: string, rank: number,
+  ): Pick<ComputedBattleStats, 'stats' | 'derived'> {
+    const deity = computeSkillDeityMod(skillId, rank);
+    if (!deity) return base;
+    const { stats, derived } = base;
+    const mod = addSkillMod(stats.skillMods[skillId] ?? createEmptySkillMod(), deity.mod);
+    return {
+      stats: { ...stats, skillMods: { ...stats.skillMods, [skillId]: mod } },
+      derived: Object.keys(deity.hit).length ? {
+        ...derived,
         skillHitMods: {
-          ...this.derived.skillHitMods,
-          [entry.item]: { ...prevHit, ...deity.hit },
+          ...derived.skillHitMods,
+          [skillId]: { ...derived.skillHitMods[skillId], ...deity.hit },
         },
-      };
-    }
+      } : derived,
+    };
   }
 
-  private toItemKeyedRunItems(): Readonly<
+  /** 以道具 ID 索引局內槽位，供屬性規則讀取。 */
+  private toItemKeyedRunItems(slots = this.runItemSlots): Readonly<
     Record<string, { readonly stacks: number; readonly vals: readonly number[]; readonly quality: number }>
   > {
     const out: Record<string, { readonly stacks: number; readonly vals: readonly number[]; readonly quality: number }> = {};
-    for (const entry of this.runItemSlots.values()) {
-      out[entry.item] = {
-        stacks: entry.vals.length,
-        vals: [...entry.vals],
-        quality: entry.quality,
-      };
+    for (const entry of slots.values()) {
+      out[entry.item] = { stacks: entry.vals.length, vals: [...entry.vals], quality: entry.quality };
     }
     return out;
   }

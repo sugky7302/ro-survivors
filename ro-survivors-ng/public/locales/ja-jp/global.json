@@ -44,6 +44,8 @@
   "confirm": "OK",
   "character": "キャラクター",
   "statDelta": {
+    "change": "（{before} → {after}）",
+    "seconds": "{value}秒",
     "current": "現在 {value}",
     "after": "（→ {value}）"
   },
@@ -161,6 +163,7 @@
       "text": "{value} 貫通率"
     },
     "pierceDamage": {
+      "pickerLabel": "貫通後ダメージ",
       "label": "貫通後の次の対象へのダメージ",
       "text": "{value} 貫通後の次の対象へのダメージ"
     },

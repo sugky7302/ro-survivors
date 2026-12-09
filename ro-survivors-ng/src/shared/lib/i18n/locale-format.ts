@@ -11,8 +11,14 @@ export function formatLocale(locale: Locale, variant: 'core' | 'interface' = 'co
 export function formatSignedStatValue(
   value: number, locale: Locale, unit?: 'percent' | 'meter', maximumFractionDigits = 0,
 ): string {
+  return formatStatValue(value, locale, unit, { signDisplay: 'always', maximumFractionDigits });
+}
+
+/** 依目前語系格式化實際數值。百分比以百分點傳入。 */
+export function formatStatValue(
+  value: number, locale: Locale, unit?: 'percent' | 'meter', options: Intl.NumberFormatOptions = { maximumFractionDigits: 0 },
+): string {
   const normalized = value === 0 ? 0 : value;
-  const options: Intl.NumberFormatOptions = { signDisplay: 'always', maximumFractionDigits };
   if (unit === 'percent') {
     return new Intl.NumberFormat(formatLocale(locale, 'interface'), { ...options, style: 'percent' }).format(normalized / 100);
   }

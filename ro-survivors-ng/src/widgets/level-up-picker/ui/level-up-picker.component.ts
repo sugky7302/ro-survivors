@@ -233,7 +233,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const typeKey = copy?.typeKey ?? choice.subKey;
     const title = item ? name + ' +' + ((item.level ?? 0) + 1) : name;
     const lines = choice.lines?.length ? choice.lines : copy?.lines ?? [];
-    const effectRows = copy?.effectRows ?? [];
+    const effectRows = choice.effectRows?.length ? choice.effectRows : copy?.effectRows ?? [];
     const icon = chestItemIcon(itemId, choice.icon);
     const tooltip = copy ? runItemTooltip({
       slot: copy.slot,
@@ -274,11 +274,11 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const subtype = typeKey ? this.label(typeKey, choice.descriptionArgs) : '';
     const subtitle = [originalName, subtype].filter(Boolean).join(' · ');
     const descriptionKey = source?.descriptionKey ?? choice.descriptionKey;
-    const effectRows = isNewSkill ? [] : choice.effectRows ?? [];
+    const effectRows = choice.effectRows ?? [];
     const lines = choice.lines?.length ? choice.lines
       : deity
         ? (effectRows.length ? [] : [this.i18n.translate('battle.skillDeity.fallback')])
-        : effectRows.length === 0 && descriptionKey && descriptionKey !== 'skill.picker.newSkill' && descriptionKey !== typeKey
+        : (isNewSkill || effectRows.length === 0) && descriptionKey && descriptionKey !== 'skill.picker.newSkill' && descriptionKey !== typeKey
           ? [this.label(descriptionKey, choice.descriptionArgs)] : [];
 
     const rarity = deity ? getRarityByIndex(ForgeQuality.Epic) : this.cardRarity(choice.rarity);

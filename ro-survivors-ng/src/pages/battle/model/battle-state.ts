@@ -154,6 +154,18 @@ export interface BattleSkillUpgradeEntry {
   readonly effectArgs?: Readonly<Record<string, string | number>>;
 }
 
+/** 同一次選卡計算所需的角色屬性與擴充效果。 */
+export interface PickerPlayerValues {
+  readonly stats: BattlePlayerStats;
+  readonly derived: { readonly ext: Readonly<Record<string, number>> };
+}
+
+/** 比較選卡前與套用該卡後的實際戰鬥數值。 */
+export interface PickerEffectPreview {
+  readonly skill?: { readonly before?: BattleSkillTooltipStats; readonly after: BattleSkillTooltipStats };
+  readonly player?: { readonly before: PickerPlayerValues; readonly after: PickerPlayerValues };
+}
+
 /** 原作 o4 讀取的目前戰鬥數值。 */
 export interface BattleSkillTooltipStats {
   readonly damagePerHit: number;
@@ -1068,6 +1080,7 @@ export interface BattleSimulator {
   getState(): BattleState;
   /** 角色資訊視窗的四欄分項（角色自帶／裝備／局內／總計），總計等於戰鬥實際值。 */
   statBreakdown(): readonly BattleStatBreakdownRow[];
+  previewPickerChoice(choice: BattlePickerChoice): PickerEffectPreview | undefined;
   /** 已習得的主動技能可查詢目前戰鬥數值。 */
   getSkillTooltipStats(skillId: string): BattleSkillTooltipStats | undefined;
   /** 取出並清空自上次呼叫以來累積的所有渲染／音效／HUD 事件 */

@@ -44,6 +44,8 @@
   "confirm": "Vale",
   "character": "Personaje",
   "statDelta": {
+    "change": "({before} → {after})",
+    "seconds": "{value} s",
     "current": "Actual {value}",
     "after": "(→ {value})"
   },
@@ -161,6 +163,7 @@
       "text": "{value} Probabilidad de perforación"
     },
     "pierceDamage": {
+      "pickerLabel": "Daño tras perforar",
       "label": "Daño al siguiente objetivo tras perforar",
       "text": "{value} Daño al siguiente objetivo tras perforar"
     },

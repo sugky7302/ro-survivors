@@ -401,7 +401,7 @@ describe('LevelUpPickerComponent', () => {
     expect(textOf('.pk-slot:first-child .pk-name')).toBe('傷害藥水 +1');
     expect(textOf('.pk-slot:first-child .delta-label')).toBe('傷害');
     expect(textOf('.pk-slot:first-child .delta-amount')).toBe('+18%');
-    expect(textOf('.pk-slot:first-child .delta-after')).toBe('（→ +36%）');
+    expect(textOf('.pk-slot:first-child .delta-after')).toBe('（18% → 36%）');
     expect(root.querySelector('.pk-slot:first-child .pk-ribbon')).toBeNull();
 
     fixture.componentRef.setInput('picker', {
@@ -480,19 +480,19 @@ describe('LevelUpPickerComponent', () => {
       (selector) => row.querySelector(selector)?.textContent?.trim(),
     ));
     expect(copy).toEqual([
-      ['DEX', '+1', '（→ +3）'],
-      ['貫穿機率', '+1%', '（→ +3%）'],
-      ['穿透後下一目標傷害', '+3%', '（→ +7%）'],
-      ['DEX', '+1', '（→ +3）'],
+      ['DEX', '+1', '（2 → 3）'],
+      ['貫穿機率', '+1%', '（2% → 3%）'],
+      ['穿透後下一目標傷害', '+3%', '（4% → 7%）'],
+      ['DEX', '+1', '（2 → 3）'],
       ['傷害', '+18%', undefined],
     ]);
   });
 
-  it('技能卡共用效果列，新技能只顯示說明', async () => {
+  it('技能卡共用效果列，新技能保留說明並直接顯示計數', async () => {
     const view = picker();
     const choices = [
-      view.choices[0],
-      { ...view.choices[1], lines: undefined, effectRows: [{ label: '目標數', amount: '+1', current: '+0', after: '+1' }] },
+      { ...view.choices[0], effectRows: [{ label: '目標數', amount: '1' }] },
+      { ...view.choices[1], lines: undefined, effectRows: [{ label: '目標數', amount: '+1', current: '1', after: '2' }] },
       { id: 'passive_up:pushcart:2', titleKey: 'skill.pushcart.name', descriptionKey: 'skill.legacyN.nvN', icon: 'mc_pushcart',
         effectRows: [
           { label: '傷害', amount: '+5%', current: '+5%' },
@@ -500,9 +500,10 @@ describe('LevelUpPickerComponent', () => {
         ] },
     ];
     const { root, textOf } = await openPicker({ ...view, choices });
-    expect(root.querySelector('.pk-slot:first-child .delta-row')).toBeNull();
+    expect(textOf('.pk-slot:first-child .delta-amount')).toBe('1');
+    expect(root.querySelector('.pk-slot:first-child .delta-after')).toBeNull();
     expect(textOf('.pk-slot:first-child .pk-lines')).toContain('最近的敵人');
-    expect(textOf('.pk-slot:nth-child(2) .delta-after')).toBe('（→ +1）');
+    expect(textOf('.pk-slot:nth-child(2) .delta-after')).toBe('（1 → 2）');
     expect(root.querySelectorAll('.pk-slot:nth-child(3) .delta-row')).toHaveLength(2);
   });
 

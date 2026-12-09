@@ -44,6 +44,8 @@
   "confirm": "OK",
   "character": "Character",
   "statDelta": {
+    "change": "({before} → {after})",
+    "seconds": "{value} s",
     "current": "Current {value}",
     "after": "(→ {value})"
   },
@@ -161,6 +163,7 @@
       "text": "{value} Pierce chance"
     },
     "pierceDamage": {
+      "pickerLabel": "Pierce damage",
       "label": "Damage to the next target after piercing",
       "text": "{value} Damage to the next target after piercing"
     },

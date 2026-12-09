@@ -1898,7 +1898,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         icon,
         rarity: 2 + index,
       };
-      const effectRows = pickerSkillEffects(choice, undefined, translateFn, this.translate.locale()).effectRows;
+      const effectRows = pickerSkillEffects(choice, translateFn, this.translate.locale()).effectRows;
       const lines = effectRows.length ? [] : [this.label(skill.desc ?? skill.name)];
       return { ...choice, lines, effectRows };
     });
@@ -1938,7 +1938,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         badgeKey: choice.badgeKey,
         freshKey: choice.freshKey,
         subKey: choice.subKey,
-        ...pickerSkillEffects(choice, skill, translateFn, this.translate.locale()),
+        ...pickerSkillEffects(choice, translateFn, this.translate.locale(), this.simulator?.previewPickerChoice(choice)),
         rarity: choice.rarity,
         focused: choice.focused,
         ...flags,

@@ -91,10 +91,12 @@ export function skillTooltipStatsRows(spec: ActiveSkillSpec, mods: SkillTooltipM
   const unit = spec.type === SkillType.Projectile ? SkillCountUnit.Projectile
     : spec.type === SkillType.Multi ? SkillCountUnit.Target : getSkillCountUnit(spec.id);
   const hasPrimaryCount = spec.type === SkillType.Multi || spec.type === SkillType.Projectile || spec.type === SkillType.Zone
-    || spec.type === SkillType.Orbit || spec.aspects.includes('count') || spec.ticks !== undefined;
+    || spec.type === SkillType.Orbit || spec.aspects.includes('count') || spec.ticks !== undefined
+    || (spec.type === SkillType.Single && (mods.targets ?? 0) > 0);
   if (hasPrimaryCount) {
     const base = skillPrimaryCount(spec);
-    const total = skillPrimaryCount(spec, (mods.count ?? 0) + (spec.type === SkillType.Single ? mods.targets ?? 0 : 0));
+    const extraTargets = spec.type === SkillType.Single || spec.type === SkillType.Multi ? mods.targets ?? 0 : 0;
+    const total = skillPrimaryCount(spec, (mods.count ?? 0) + extraTargets);
     rows.push({ labelKey: COUNT_LABELS[unit], value: total, bonus: total - base, ...(mods.countCapped && { capped: true }) });
   }
   if (spec.type === SkillType.Multi && (spec.burst !== undefined || spec.isBolt)) {
