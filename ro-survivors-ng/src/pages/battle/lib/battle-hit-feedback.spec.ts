@@ -218,13 +218,20 @@ describe('暴擊浮字', () => {
     }
   });
 
-  it('逐段更新各目標的同一張貼圖。末段總額用無描邊黃字，暴擊仍有獨立浮字', () => {
+  it('累計與總額重用同一張無描邊貼圖和柔和陰影，暴擊保留獨立浮字', () => {
     const paints: { text: string; color: string }[] = [];
+    const shadows: { color: string; blur: number; composite: string }[] = [];
     const strokeText = vi.fn();
     const clearRect = vi.fn();
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return {
-        canvas: this, strokeText, clearRect, fillStyle: '',
+        canvas: this, strokeText, clearRect, fillStyle: '', save: vi.fn(), restore: vi.fn(),
+        /** 記錄累計貼圖使用的陰影與合成方式。 */
+        drawImage(this: CanvasRenderingContext2D) {
+          shadows.push({
+            color: this.shadowColor, blur: this.shadowBlur, composite: this.globalCompositeOperation,
+          });
+        },
         /** 記錄重繪數字的字串與色票。 */
         fillText(this: CanvasRenderingContext2D, text: string) {
           paints.push({ text, color: String(this.fillStyle) });
@@ -256,10 +263,16 @@ describe('暴擊浮字', () => {
       expect(paints).toEqual(expect.arrayContaining([
         { text: '100K', color: '#ffffff' }, { text: '300K', color: '#ffffff' }, { text: '600K', color: '#ffffff' },
       ]));
+      expect(strokeText).toHaveBeenCalledTimes(1);
+      expect(shadows).toHaveLength(10);
       strokeText.mockClear();
       numbers.update(0, false, camera, 650);
-      expect(paints.slice(-2)).toEqual([{ text: '600K', color: '#ffe066' }, { text: '110K', color: '#ffe066' }]);
+      expect(paints.slice(-2)).toEqual([{ text: '600K', color: '#e6ff00' }, { text: '110K', color: '#e6ff00' }]);
       expect(strokeText).not.toHaveBeenCalled();
+      expect(shadows).toEqual(Array.from({ length: 7 }, () => [
+        { color: '#101420', blur: 3, composite: 'destination-over' },
+        { color: 'rgba(16, 20, 32, 0.65)', blur: 2, composite: 'destination-over' },
+      ]).flat());
       numbers.update(79, false, camera, 729);
       expect(first.position.y).toBe(92);
       numbers.update(1, false, camera, 730);
@@ -275,7 +288,10 @@ describe('暴擊浮字', () => {
 
   it('混合暴擊時累計值讓開星爆，暴擊保留在原錨點', () => {
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
-      return { canvas: this, clearRect: vi.fn(), strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
+      return {
+        canvas: this, clearRect: vi.fn(), strokeText: vi.fn(), fillText: vi.fn(),
+        drawImage: vi.fn(), save: vi.fn(), restore: vi.fn(),
+      } as unknown as CanvasRenderingContext2D;
     });
     const drawImage = vi.fn();
     const overlay = { save: vi.fn(), restore: vi.fn(), drawImage } as unknown as CanvasRenderingContext2D;
@@ -301,7 +317,10 @@ describe('暴擊浮字', () => {
 
   it('單段累計結束後移入 WebGL 批次，Canvas 2D 繼續繪製多段總額', () => {
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
-      return { canvas: this, clearRect: vi.fn(), strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
+      return {
+        canvas: this, clearRect: vi.fn(), strokeText: vi.fn(), fillText: vi.fn(),
+        drawImage: vi.fn(), save: vi.fn(), restore: vi.fn(),
+      } as unknown as CanvasRenderingContext2D;
     });
     const scene = new Scene();
     const batches = new BattleSpriteBatches(scene);

@@ -67,7 +67,7 @@ interface PendingDamageTotal {
   hits: number;
   finishAtMs: number;
   text?: string;
-  yellow?: boolean;
+  finished?: boolean;
 }
 
 /** 回傳正在繪製的怪物位置，讓待跳出的數字跟隨目標。 */
@@ -99,6 +99,7 @@ const NORMAL_PIXEL_SCALE = 0.8 * CRITICAL_HEIGHT / CRITICAL_CANVAS_HEIGHT;
 const NORMAL_CANVAS_WIDTH = 80;
 const NORMAL_CANVAS_HEIGHT = 40;
 const TOTAL_CANVAS_WIDTH = 384;
+const TOTAL_COLOR = '#e6ff00';
 const TOTAL_HOLD_MS = 80;
 const TOTAL_HEAD_LIFT = 92;
 const NORMAL_HEIGHT = NORMAL_CANVAS_HEIGHT * NORMAL_PIXEL_SCALE;
@@ -240,7 +241,7 @@ export class BattleDamageNumbers {
       existing.startX = event.x;
       existing.startY = this.heightAt(event.x, event.y) + TOTAL_HEAD_LIFT;
       existing.startZ = event.y;
-      this.paintTotal(existing, false);
+      this.paintTotal(existing, 'accumulating');
       existing.sprite.visible = true;
       return true;
     }
@@ -260,7 +261,7 @@ export class BattleDamageNumbers {
     sprite.scale.set(number.width, NORMAL_HEIGHT, 1);
     // 首段若為暴擊，先只顯示原有暴擊字。第二段成立時才顯示其累計值。
     sprite.visible = !tier;
-    this.paintTotal(number, false);
+    this.paintTotal(number, 'accumulating');
     if (!this.criticalOnOverlay) this.addWorldNumber(sprite);
     this.numbers.push(number);
     if (!targets) {
@@ -271,19 +272,37 @@ export class BattleDamageNumbers {
     return true;
   }
 
-  /** 更新同一張累計紋理。末段總額沿用一階暴擊色，省略描邊及星爆。 */
-  private paintTotal(number: DamageNumber, finished: boolean): void {
+  /** 重繪累計紋理。累計與總額共用柔和陰影，單段結束時換回一般浮字。 */
+  private paintTotal(number: DamageNumber, phase: 'accumulating' | 'finished' | 'single'): void {
     const { surface, pending } = number;
     if (!surface || !pending) return;
     const text = formatCompactNumber(pending.amount, this.preferences.numberDisplay);
-    const yellow = finished && pending.hits > 1;
-    if (text === pending.text && yellow === pending.yellow) return;
+    const finished = phase === 'finished';
+    const single = phase === 'single';
+    if (!single && text === pending.text && finished === pending.finished) return;
     pending.text = text;
-    pending.yellow = yellow;
+    pending.finished = finished;
     const { context, texture } = surface;
     context.clearRect(0, 0, TOTAL_CANVAS_WIDTH, NORMAL_CANVAS_HEIGHT);
-    number.ink = this.paintNumber(context, text, yellow ? CRITICAL_COLORS[0] : '#ffffff', 0, 0, !yellow);
+    number.ink = this.paintNumber(context, text, finished ? TOTAL_COLOR : '#ffffff', 0, 0, single);
+    if (!single) this.paintTotalShadow(context);
     texture.needsUpdate = true;
+  }
+
+  /** 以合成後的字形產生柔和陰影，讓像素字、縮寫與備援文字共用相同輪廓。 */
+  private paintTotalShadow(context: CanvasRenderingContext2D): void {
+    context.save();
+    context.globalCompositeOperation = 'destination-over';
+    context.shadowColor = '#101420';
+    context.shadowBlur = 3;
+    context.shadowOffsetX = -context.canvas.width;
+    // 把字形副本移出畫布，只將模糊的陰影合成到既有字形後方。
+    context.drawImage(context.canvas, context.canvas.width, 0);
+    // 補強貼近筆畫的陰影，讓亮雪背景上的字緣保持可辨識。
+    context.shadowColor = 'rgba(16, 20, 32, 0.65)';
+    context.shadowBlur = 2;
+    context.drawImage(context.canvas, context.canvas.width, 0);
+    context.restore();
   }
 
   /** 更新正在顯示的浮字。暫停時傳入零，讓文字停於同一影格。 */
@@ -302,7 +321,9 @@ export class BattleDamageNumbers {
           number.startY = this.heightAt(target.x, target.z) + TOTAL_HEAD_LIFT;
           number.startZ = target.z;
         }
-        if (pending.hits > 1 && !pending.yellow && elapsedMs >= pending.finishAtMs) this.paintTotal(number, true);
+        if (pending.hits > 1 && !pending.finished && elapsedMs >= pending.finishAtMs) {
+          this.paintTotal(number, 'finished');
+        }
         if (elapsedMs < pending.finishAtMs + TOTAL_HOLD_MS) {
           sprite.position.set(number.startX, number.startY, number.startZ);
           this.numbers[kept++] = number;
@@ -313,6 +334,7 @@ export class BattleDamageNumbers {
           continue;
         }
         if (pending.hits === 1) {
+          this.paintTotal(number, 'single');
           number.startY += 60 - TOTAL_HEAD_LIFT;
           if (this.criticalOnOverlay) this.addWorldNumber(sprite);
         }
@@ -499,7 +521,7 @@ export class BattleDamageNumbers {
     this.atlas = loadedAtlas.value;
   }
 
-  /** 共用著色圖集。總額黃字使用去除原圖黑色描邊的版本。 */
+  /** 共用著色圖集。累計與總額使用去除原圖黑色描邊的版本。 */
   private tintedGlyphs(color: string, outlined: boolean): HTMLCanvasElement | undefined {
     const image = this.atlas?.image;
     if (!image) return undefined;
