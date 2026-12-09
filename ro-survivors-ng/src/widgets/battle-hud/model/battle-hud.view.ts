@@ -80,16 +80,16 @@ export interface BossHudView {
   readonly maxHp: number;
 }
 
-/** 擴充模式：玩家身上異常狀態的 HUD 徽章資料。 */
+/** 戰鬥 HUD 的單一狀態圖示與品質提示。 */
 export interface PlayerStatusHudView {
   readonly id: string;
-  /** 語系鍵（西班牙文鍵，經 TranslatePipe 轉譯）。 */
   readonly labelKey: string;
-  readonly remainingSec: number;
+  /** 已存在於原作素材目錄的圖示網址。 */
+  readonly iconUrl: string;
+  /** 無時限的效果省略倒數資料。比例介於零與一。 */
+  readonly countdown?: { readonly ratio: number; readonly expiring: boolean };
   readonly stacks?: number;
   readonly isBuff?: boolean;
-  /** 覆寫左側圖示；未提供時增益顯示「+」、異常狀態使用內建符號。 */
-  readonly icon?: string;
   /** 層數變動時重新播放入場動畫（減少動態效果時不播放）。 */
   readonly animateOnStackChange?: boolean;
   readonly tooltip?: QualityTooltipContent;

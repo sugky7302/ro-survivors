@@ -36,81 +36,109 @@ const MAX_BOSS_ROWS = 6;
   styleUrl: './battle-hud.component.css',
   template: `
     <div id="hud" class="hud" data-testid="battle-hud">
-      <div id="basic-info" class="basic-info">
-        <div class="basic-info-row">
-        <div class="hud-portrait" aria-hidden="true">
-          @if (view().portraitUrl; as portrait) {
-            <img id="hud-portrait" class="hud-portrait-img" [src]="portrait" alt="" />
-          } @else {
-            <span class="hud-initial">{{ initial() }}</span>
-          }
-          <span class="hud-lv" data-testid="hud-level">Lv <b id="lv">{{ view().level }}</b></span>
-        </div>
-        <div class="hud-bars">
-          <div id="hud-name" class="hud-name"><span data-testid="hud-name">{{ view().playerName }}</span> <small>{{ view().jobLabel | translate }}</small></div>
-          <div class="bar hp" data-testid="hud-hp" [class.low]="hpPct() < 25">
-            <div
-              [style.width.%]="hpPct()"
-              [style.--hp-h]="hpTone().h"
-              [style.--hp-s]="hpTone().s + '%'"
-              [style.--hp-l]="hpTone().l + '%'"
-            ></div>
-            <span class="hp-text" data-testid="hud-hp-text">{{ hpText() }}</span>
+      <div class="hud-top">
+        <div class="hud-top-layout">
+          <div id="basic-info" class="basic-info">
+            <div class="basic-info-row">
+              <div class="hud-portrait" aria-hidden="true">
+                @if (view().portraitUrl; as portrait) {
+                  <img id="hud-portrait" class="hud-portrait-img" [src]="portrait" alt="" />
+                } @else {
+                  <span class="hud-initial">{{ initial() }}</span>
+                }
+                <span class="hud-lv" data-testid="hud-level">Lv <b id="lv">{{ view().level }}</b></span>
+              </div>
+              <div class="hud-bars">
+                <div id="hud-name" class="hud-name"><span data-testid="hud-name">{{ view().playerName }}</span> <small>{{ view().jobLabel | translate }}</small></div>
+                <div class="bar hp" data-testid="hud-hp" [class.low]="hpPct() < 25">
+                  <div
+                    [style.width.%]="hpPct()"
+                    [style.--hp-h]="hpTone().h"
+                    [style.--hp-s]="hpTone().s + '%'"
+                    [style.--hp-l]="hpTone().l + '%'"
+                  ></div>
+                  <span class="hp-text" data-testid="hud-hp-text">{{ hpText() }}</span>
+                </div>
+                <div class="hud-exp">
+                  <span>EXP</span>
+                  <div class="bar exp" data-testid="hud-exp"><div [style.width.%]="expPct()"></div></div>
+                  <span>{{ expText() }}</span>
+                </div>
+              </div>
+            </div>
+            <!-- 使用者 2026-12-08：角色資訊視窗的入口放在血量／經驗面板正下方，旁邊標示快捷鍵 C。 -->
+            <battle-hud-stats-button [open]="view().statsOpen === true" (toggle)="toggleStats.emit()" />
           </div>
-          <div class="hud-exp">
-            <span>EXP</span>
-            <div class="bar exp" data-testid="hud-exp"><div [style.width.%]="expPct()"></div></div>
-            <span>{{ expText() }}</span>
+
+          <div id="timer-box" class="timer-box" data-testid="hud-timer">
+            @let time = clock();
+            <div id="timer" class="timer" [class.mvp]="time.mvp" [class.loot]="time.urgent"
+              [title]="time.label | translate">{{ time.text }}</div>
+            <div class="hud-chips">
+              <span class="chip" id="kills" data-testid="hud-kills">☠ {{ view().kills }}</span>
+              <span class="chip" id="zeny" data-testid="hud-zeny">
+                @if (view().zenyIcon; as zIcon) {
+                  <img id="zeny-icon" [src]="zIcon" alt="" />
+                }
+                <span id="zeny-text">{{ numberText(view().zeny ?? 0) }} z</span>
+                @if (view().chestCost != null) {
+                  <small id="chest-cost">{{ 'hud.display.chestNZ' | translate: { n: view().chestCost! } }}</small>
+                }
+              </span>
+            </div>
+            @if (view().weatherLabel; as weather) {
+              <div id="weather" data-testid="hud-weather">{{ weather }}</div>
+            }
+            @if (view().banking) {
+              <button type="button" id="bank-btn" class="ro-btn small bank-btn" data-testid="hud-bank" [disabled]="view().bankCount === 0" (click)="bank.emit()">
+                {{ 'hud.display.levelUps' | translate }} <b>{{ view().bankCount }}</b> <kbd class="desktop-only">B</kbd>
+              </button>
+            }
+          </div>
+
+          <div class="hud-map-panels">
+            <div class="hud-map-controls"><ng-content select="[battleHudControls]" /></div>
+            @if (view().playerStatuses?.length) {
+              <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
+                @for (row of statusRows(); track $index) {
+                  @if (row.length) {
+                    <div class="status-row">
+                      @for (status of row; track statusKey(status)) {
+                        <span class="status-badge" role="img" tabindex="0"
+                          [attr.data-status]="status.id" [attr.aria-label]="status.labelKey | translate"
+                          [class.status-debuff]="!status.isBuff" [class.status-pop]="status.animateOnStackChange"
+                          [class.status-expiring]="status.countdown?.expiring"
+                          [attr.data-stacks]="status.stacks ?? null"
+                          [roQualityTooltip]="status.tooltip ?? null">
+                          <img class="status-icon" [src]="status.iconUrl" alt="" />
+                          @if (status.countdown; as countdown) {
+                            <span class="status-sweep" aria-hidden="true" [style.--status-remaining]="countdown.ratio"></span>
+                          }
+                          @if (status.stacks; as stacks) {
+                            <span class="status-stacks" aria-hidden="true">{{ stacks }}</span>
+                          }
+                        </span>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            }
+            <div class="hud-map-column">
+              @if (view().minimap; as mm) {
+                <battle-hud-minimap
+                  [minimap]="mm"
+                  [dpsOpen]="view().dpsOpen ?? false"
+                  (toggleDps)="toggleDps.emit()"
+                />
+              }
+              <ng-content select="[battleHudDps]" />
+            </div>
           </div>
         </div>
-        </div>
-        <!-- 使用者 2026-12-08：角色資訊視窗的入口放在血量／經驗面板正下方，旁邊標示快捷鍵 C。 -->
-        <battle-hud-stats-button [open]="view().statsOpen === true" (toggle)="toggleStats.emit()" />
       </div>
 
       <ng-content select="[battleHudStats]" />
-
-      @if (view().playerStatuses?.length) {
-        <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
-          @for (status of view().playerStatuses; track statusKey(status)) {
-            <span class="status-badge" [attr.data-status]="status.id" [class]="'status-badge status-' + status.id"
-              [class.status-buff]="status.isBuff" [class.status-pop]="status.animateOnStackChange === true"
-              [attr.data-stacks]="status.stacks ?? null"
-              tabindex="0" [attr.aria-label]="status.labelKey | translate"
-              [roQualityTooltip]="status.tooltip ?? null">
-              <span class="status-icon" aria-hidden="true">{{ status.icon ?? (status.isBuff ? '+' : statusIcon(status.id)) }}</span>
-              <span class="status-name">{{ status.labelKey | translate }}</span>
-              <span class="status-time">{{ status.stacks === undefined ? formatStatusSec(status.remainingSec) : ('hud.runTooltip.stackCounter' | translate: { count: status.stacks }) }}</span>
-            </span>
-          }
-        </div>
-      }
-
-      <div id="timer-box" class="timer-box" data-testid="hud-timer">
-        @let time = clock();
-        <div id="timer" class="timer" [class.mvp]="time.mvp" [class.loot]="time.urgent"
-          [title]="time.label | translate">{{ time.text }}</div>
-        <div class="hud-chips">
-          <span class="chip" id="kills" data-testid="hud-kills">☠ {{ view().kills }}</span>
-          <span class="chip" id="zeny" data-testid="hud-zeny">
-            @if (view().zenyIcon; as zIcon) {
-              <img id="zeny-icon" [src]="zIcon" alt="" />
-            }
-            <span id="zeny-text">{{ numberText(view().zeny ?? 0) }} z</span>
-            @if (view().chestCost != null) {
-              <small id="chest-cost">{{ 'hud.display.chestNZ' | translate: { n: view().chestCost! } }}</small>
-            }
-          </span>
-        </div>
-        @if (view().weatherLabel; as weather) {
-          <div id="weather" data-testid="hud-weather">{{ weather }}</div>
-        }
-        @if (view().banking) {
-          <button type="button" id="bank-btn" class="ro-btn small bank-btn" data-testid="hud-bank" [disabled]="view().bankCount === 0" (click)="bank.emit()">
-            {{ 'hud.display.levelUps' | translate }} <b>{{ view().bankCount }}</b> <kbd class="desktop-only">B</kbd>
-          </button>
-        }
-      </div>
 
       @if (view().playerBar; as pb) {
         <div id="player-bar" class="player-bar" data-testid="hud-player-bar"
@@ -154,18 +182,6 @@ const MAX_BOSS_ROWS = 6;
         (pickDeity)="pickDeity.emit()"
         (runStats)="runStats.emit()"
       />
-
-      <div class="hud-map-panels">
-        <ng-content select="[battleHudControls]" />
-        <ng-content select="[battleHudDps]" />
-        @if (view().minimap; as mm) {
-          <battle-hud-minimap
-            [minimap]="mm"
-            [dpsOpen]="view().dpsOpen ?? false"
-            (toggleDps)="toggleDps.emit()"
-          />
-        }
-      </div>
     </div>
   `,
 })
@@ -256,27 +272,14 @@ export class BattleHudComponent {
     return v.expNext > 0 ? `${((v.exp / v.expNext) * 100).toFixed(1)}%` : '0.0%';
   }
 
+  /** 增益與異常分列，各列維持戰鬥模型提供的套用順序。 */
+  protected readonly statusRows = computed(() => {
+    const statuses = this.view().playerStatuses ?? [];
+    return [statuses.filter((status) => status.isBuff), statuses.filter((status) => !status.isBuff)];
+  });
+
   /** 會隨層數變動的狀態以「id:層數」識別，讓 Angular 重建元素並重播一次入場動畫。 */
   protected statusKey(status: PlayerStatusHudView): string {
     return status.animateOnStackChange === true ? `${status.id}:${status.stacks ?? 0}` : status.id;
-  }
-
-  protected statusIcon(id: string): string {
-    switch (id) {
-      case 'stun': return '⚡';
-      case 'freeze': return '❄';
-      case 'petrify': return '◆';
-      case 'sleep': return '☾';
-      case 'poison': return '☠';
-      case 'curse': return '✦';
-      case 'silence': return '⊘';
-      case 'blind': return '◉';
-      case 'bleed': return '💧';
-      default: return '●';
-    }
-  }
-
-  protected formatStatusSec(sec: number): string {
-    return `${Math.max(0.1, sec).toFixed(1)}s`;
   }
 }

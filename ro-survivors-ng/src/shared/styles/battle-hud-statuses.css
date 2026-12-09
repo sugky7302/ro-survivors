@@ -1,77 +1,83 @@
-/**
- * 戰鬥 HUD 的玩家狀態列（增益／異常）、血條文字、天氣與累積升級按鈕樣式。
- *
- * 使用者 2026-12-08：`battle-hud.component.css` 超過 Angular 的 8 kB 元件樣式預算，
- * 這幾組樣式只作用在 HUD 內、沒有與其他元件共用選擇器，因此原封不動搬到全域樣式，
- * 讓元件樣式回到預算內；因為 DOM 結構沒有變動（元素仍是 `.hud` 的直接子節點，
- * `zoom: var(--ui)` 照舊套用），畫面與搬移前逐像素相同。
- */
+/** 戰鬥 HUD 的玩家狀態列、血條文字及累積升級按鈕。 */
 
 .hud-statuses {
-  position: absolute;
-  left: 12px;
-  top: 96px;
-  max-width: 310px;
+  display: grid;
+  gap: 4px;
+  max-block-size: 148px;
+  min-inline-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.status-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  direction: rtl;
+  gap: 4px;
 }
 
 .status-badge {
+  position: relative;
+  direction: ltr;
+  flex: 0 0 34px;
+  block-size: 34px;
   pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: var(--fs-xs);
-  font-weight: 800;
+  border: 2px solid #52729c;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px #000a;
+  background: #182437;
+}
+
+.status-debuff { border-color: #ed535b; }
+
+.status-badge:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.status-icon {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  image-rendering: pixelated;
+  border-radius: 2px;
+}
+
+.status-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: conic-gradient(transparent calc((1 - var(--status-remaining)) * 1turn), rgb(7 9 15 / 57%) 0);
+  pointer-events: none;
+}
+
+.status-stacks {
+  position: absolute;
+  inset-inline-end: 1px;
+  inset-block-end: 0;
   color: #fff;
-  background: rgb(26 24 44 / 88%);
-  border: 1px solid rgb(255 255 255 / 32%);
-  box-shadow: 0 2px 5px rgb(0 0 0 / 45%);
-  text-shadow: 1px 1px 0 rgb(0 0 0 / 70%);
+  text-shadow: -1px -1px #000, 1px -1px #000, -1px 1px #000, 1px 1px #000;
+  font-size: var(--fs-sm);
+  line-height: 1;
+  font-weight: 900;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  pointer-events: none;
 }
 
-.status-time {
-  opacity: 0.9;
-  font-weight: 700;
-}
-
-.status-buff { border-color: #b9e3f5; background: rgb(30 66 105 / 90%); }
-
-.status-stun { border-color: #ffd34d; background: rgb(88 64 12 / 90%); }
-.status-freeze { border-color: #7ee0ff; background: rgb(16 58 88 / 90%); }
-.status-petrify { border-color: #b5b0a6; background: rgb(58 55 50 / 90%); }
-.status-sleep { border-color: #b79dff; background: rgb(48 34 86 / 90%); }
-.status-poison { border-color: #9e6dff; background: rgb(58 22 86 / 90%); }
-.status-curse { border-color: #ff6e8a; background: rgb(74 16 32 / 90%); }
-.status-silence { border-color: #d2dbe8; background: rgb(42 50 64 / 90%); }
-.status-blind { border-color: #8b8f9c; background: rgb(22 24 30 / 92%); }
-.status-bleed { border-color: #ff5b5b; background: rgb(86 16 16 / 90%); }
-
-/* 聖靈召喚神祇的靈魂充能：紫色系，和異常狀態的紅黃藍區隔。 */
-.status-soulCharge { border-color: #c9b3ff; background: rgb(52 32 104 / 92%); }
-.status-soulCharge .status-icon { color: #e5d9ff; }
-
-/* 層數變動時播一次短促的放大，減少動態效果時不播放（使用者 2026-12-09）。 */
 .status-pop { animation: status-stack-pop 260ms ease-out; }
+.status-expiring .status-icon { animation: status-expiring 550ms ease-in-out infinite alternate; }
 
 @keyframes status-stack-pop {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.18); }
-  100% { transform: scale(1); }
+  35% { transform: scale(1.12); }
+}
+
+@keyframes status-expiring {
+  to { opacity: 0.45; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .status-pop { animation: none; }
-}
-
-/* 窄螢幕（寬 ≤720px 或高 ≤500px）往左上收，跟 `.basic-info` 一起縮。 */
-@media (max-width: 720px), (max-height: 500px) {
-  .hud-statuses { left: 8px; top: 76px; max-width: 222px; gap: 4px; }
+  .status-pop,
+  .status-expiring .status-icon { animation: none; }
 }
 
 .hp-text {

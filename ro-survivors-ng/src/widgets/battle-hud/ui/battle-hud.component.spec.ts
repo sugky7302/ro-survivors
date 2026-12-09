@@ -306,6 +306,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
 
     const dpsBtn = root.querySelector<HTMLButtonElement>('#dps-toggle')!;
     expect(dpsBtn.classList.contains('on')).toBe(true);
+    expect(dpsBtn.getAttribute('aria-pressed')).toBe('true');
     dpsBtn.click();
     expect(dpsClicks).toBe(1);
 
@@ -356,15 +357,17 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(fixture.nativeElement.querySelector('.soul-charge')).toBeNull();
   });
 
-  it('玩家無擴充異常狀態時不顯示狀態列；有狀態時顯示名稱、圖示與剩餘秒數，並支援四語系', async () => {
+  it('玩家無擴充異常狀態時不顯示狀態列；有狀態時顯示圖示、倒數與無障礙名稱，並支援四語系', async () => {
     const empty = await render({ playerStatuses: [] });
     expect(empty.nativeElement.querySelector('[data-testid="hud-player-statuses"]')).toBeNull();
     TestBed.resetTestingModule();
 
     const fixture = await render({
       playerStatuses: [
-        { id: 'poison', labelKey: 'hud.status.poison', remainingSec: 4.25 },
-        { id: 'curse', labelKey: 'hud.status.curse', remainingSec: 3.1 },
+        { id: 'poison', labelKey: 'hud.status.poison', iconUrl: 'assets/icons/tf_poison.png',
+          countdown: { ratio: .5, expiring: false } },
+        { id: 'curse', labelKey: 'hud.status.curse', iconUrl: 'assets/icons/curse_breathless.png',
+          countdown: { ratio: .2, expiring: true }, stacks: 2 },
       ],
     });
     const translate = TestBed.inject(TranslateService);
@@ -372,48 +375,51 @@ describe('BattleHudComponent 戰鬥狀態', () => {
 
     const statusBar = root.querySelector('[data-testid="hud-player-statuses"]');
     expect(statusBar).toBeTruthy();
-    expect(root.querySelector('[data-status="poison"] .status-time')?.textContent).toBe('4.3s');
-    expect(root.querySelector('[data-status="curse"] .status-time')?.textContent).toBe('3.1s');
+    expect(root.querySelector<HTMLElement>('[data-status="poison"] .status-sweep')?.style
+      .getPropertyValue('--status-remaining')).toBe('0.5');
+    expect(root.querySelector('[data-status="poison"] .status-stacks')).toBeNull();
+    expect(root.querySelector('[data-status="curse"].status-debuff.status-expiring .status-stacks')?.textContent).toBe('2');
 
     // 驗證四語系（zh-TW / en / es / ja）皆正確翻譯
     await translate.setLocale('zh-TW');
     fixture.detectChanges();
-    expect(root.querySelector('[data-status="poison"] .status-name')?.textContent).toBe('中毒');
-    expect(root.querySelector('[data-status="curse"] .status-name')?.textContent).toBe('詛咒');
+    expect(root.querySelector('[data-status="poison"]')?.getAttribute('aria-label')).toBe('中毒');
+    expect(root.querySelector('[data-status="curse"]')?.getAttribute('aria-label')).toBe('詛咒');
 
     await translate.setLocale('en');
     fixture.detectChanges();
-    expect(root.querySelector('[data-status="poison"] .status-name')?.textContent).toBe('Poison');
-    expect(root.querySelector('[data-status="curse"] .status-name')?.textContent).toBe('Curse');
+    expect(root.querySelector('[data-status="poison"]')?.getAttribute('aria-label')).toBe('Poison');
+    expect(root.querySelector('[data-status="curse"]')?.getAttribute('aria-label')).toBe('Curse');
 
     await translate.setLocale('es');
     fixture.detectChanges();
-    expect(root.querySelector('[data-status="poison"] .status-name')?.textContent).toBe('Envenenado');
-    expect(root.querySelector('[data-status="curse"] .status-name')?.textContent).toBe('Maldito');
+    expect(root.querySelector('[data-status="poison"]')?.getAttribute('aria-label')).toBe('Envenenado');
+    expect(root.querySelector('[data-status="curse"]')?.getAttribute('aria-label')).toBe('Maldito');
 
     await translate.setLocale('ja');
     fixture.detectChanges();
-    expect(root.querySelector('[data-status="poison"] .status-name')?.textContent).toBe('毒');
-    expect(root.querySelector('[data-status="curse"] .status-name')?.textContent).toBe('呪い');
+    expect(root.querySelector('[data-status="poison"]')?.getAttribute('aria-label')).toBe('毒');
+    expect(root.querySelector('[data-status="curse"]')?.getAttribute('aria-label')).toBe('呪い');
   });
 
   it('靈魂充能在狀態列顯示圖示與層數，層數變動時重建元素以重播動畫', async () => {
     const fixture = await render({
       playerStatuses: [
-        { id: 'soulCharge', labelKey: 'hud.status.soulCharge', remainingSec: 9e12, stacks: 2, isBuff: true, icon: '✦', animateOnStackChange: true },
+        { id: 'soulCharge', labelKey: 'hud.status.soulCharge', iconUrl: 'assets/icons/mg_soulstrike.png', stacks: 2, isBuff: true, animateOnStackChange: true },
       ],
     });
     const root: HTMLElement = fixture.nativeElement;
     const badge = root.querySelector<HTMLElement>('[data-status="soulCharge"]')!;
-    expect(badge.querySelector('.status-icon')?.textContent?.trim()).toBe('✦');
-    expect(badge.querySelector('.status-time')?.textContent).toBe('×2');
+    expect(badge.querySelector('.status-icon')?.getAttribute('src')).toBe('assets/icons/mg_soulstrike.png');
+    expect(badge.querySelector('.status-sweep')).toBeNull();
+    expect(badge.querySelector('.status-stacks')?.textContent).toBe('2');
     expect(badge.classList.contains('status-pop')).toBe(true);
-    expect(badge.classList.contains('status-buff')).toBe(true);
+    expect(badge.classList.contains('status-debuff')).toBe(false);
     expect(badge.getAttribute('data-stacks')).toBe('2');
 
     await TestBed.inject(TranslateService).setLocale('zh-TW');
     fixture.detectChanges();
-    expect(badge.querySelector('.status-name')?.textContent).toBe('靈魂充能');
+    expect(badge.getAttribute('aria-label')).toBe('靈魂充能');
   });
 
   it('靈魂充能 0 層時不顯示狀態列', async () => {

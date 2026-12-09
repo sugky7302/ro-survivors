@@ -552,6 +552,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private deityCombatRules = true;
   /** 聖靈召喚神祇累積的靈魂充能層數，下次施放時轉為追加目標並清空。 */
   private soulCharge = 0;
+  private soulChargeAppliedAtMs = 0;
   /** 是否套用「首領不是必掉裝備」的機率上限；舊續玩與舊重播為 false。 */
   private bossLootRules = true;
   /** 依新局、快照或重播版本決定一般裝備池。 */
@@ -601,6 +602,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.stageMixPoolRules = config.stageMixPoolRules === true;
     this.deityCombatRules = config.deityCombatRules !== false;
     this.soulCharge = 0;
+    this.soulChargeAppliedAtMs = 0;
     this.bossLootRules = config.bossLootRules !== false;
     this.zeroDamageSkillRules = config.zeroDamageSkillRules !== false;
     this.expandedContent = Boolean(config.expandedContent);
@@ -1312,7 +1314,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.skillLevelAffixRules && { skillLevelAffixRules: true as const }),
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: true as const }),
       ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
-      ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
+      ...(this.soulCharge > 0 && {
+        soulCharge: this.soulCharge,
+        soulChargeAgeMs: Math.max(0, this.elapsedMs - this.soulChargeAppliedAtMs),
+      }),
       difficulty: this.difficulty,
       autoPick: this.autoSelectSkills,
       autoChest: this.autoSelectChests,
@@ -2237,6 +2242,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.skillDeityPending = snap.skillDeityPending === 1;
     this.soulCharge = this.deityCombatRules && typeof snap.soulCharge === 'number' && Number.isSafeInteger(snap.soulCharge)
       ? Math.max(0, snap.soulCharge) : 0;
+    this.soulChargeAppliedAtMs = this.elapsedMs;
     this.bankedLevels = this.isBankMode() ? this.pendingLevelUps : 0;
     if (this.isBankMode() && Array.isArray(snap.banked)) {
       this.bankedChestCosts = snap.banked
@@ -4048,6 +4054,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** 結算技能命中，並在擊殺後更新會影響後續施放的觸發狀態。 */
   private damageMonsterWithPipeline(params: {
     readonly monster: RuntimeMonster;
     readonly rawDamage: number;
@@ -4186,7 +4193,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
       undefined, params.part, params.feedbackDelayMs, result.critTier, suppressProcs, params.numberSeries);
     // 聖靈召喚神祇「靈魂充能」：每次擊殺累積 1 層，原作在確認目標倒下後立即加層。
-    if (this.deityCombatRules && params.hitFlags?.['soulCharge'] && monster.dead) this.soulCharge += 1;
+    if (this.deityCombatRules && params.hitFlags?.['soulCharge'] && monster.dead) {
+      this.soulCharge += 1;
+      this.soulChargeAppliedAtMs = this.elapsedMs;
+    }
     if (!suppressProcs) {
       runHitHooks(
         this.buildTalentHookHost(buffs),

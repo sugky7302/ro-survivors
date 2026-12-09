@@ -978,6 +978,8 @@ export interface BattleState {
   readonly meatPickupRules?: true;
   /** 聖靈召喚神祇已累積、尚未用掉的靈魂充能層數；0 層時省略。 */
   readonly soulCharge?: number;
+  /** 距最近一次獲得靈魂充能的戰鬥時間，供 HUD 排序。 */
+  readonly soulChargeAgeMs?: number;
   /** 本局套用「首領不是必掉裝備」的機率上限。舊快照與舊重播省略。 */
   readonly bossLootRules?: true;
   /** 本局使用部位詞綴。未設定時沿用舊池。 */

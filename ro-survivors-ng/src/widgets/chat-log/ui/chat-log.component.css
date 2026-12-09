@@ -185,6 +185,7 @@ header .chat-controls button[aria-label]:nth-child(2) {
 
 .chat-scroll {
   block-size: var(--chat-h, 190px);
+  max-block-size: var(--chat-scroll-limit, none);
   overflow: auto;
   overscroll-behavior: contain;
   padding: 6px 9px;

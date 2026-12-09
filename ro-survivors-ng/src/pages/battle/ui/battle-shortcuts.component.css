@@ -3,8 +3,6 @@
   display: block;
   position: relative;
   z-index: 6;
-  flex: 0 0 56px;
-  margin-inline-end: -4px;
   pointer-events: auto;
 }
 
@@ -95,15 +93,20 @@ svg {
 }
 
 @media (pointer: coarse) {
-  :host { --battle-target: 44px; margin-block-start: 52px; }
+  :host { --battle-target: max(30px, calc(44px / var(--ui))); }
 }
 
-@media (max-width: 720px) and (orientation: portrait) {
-  :host {
-    --battle-target: 44px;
-    position: fixed;
-    top: 108px;
-    left: max(8px, env(safe-area-inset-left));
-    margin: 0;
+@container battle-hud (width < 440px) {
+  :host { --battle-target: max(25px, calc(40px / var(--ui))); }
+  #battle-controls {
+    inline-size: min(100%, 172px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .battle-auto-controls { display: contents; }
+  #battle-auto-title { display: none; }
+  button {
+    font-size: var(--fs-xs);
+    padding-block: 1px;
+    white-space: normal;
   }
 }

@@ -376,7 +376,7 @@ export function bindBattleSceneTranslator(
       .tc-btn.down { transform: scale(0.92); color: #fff; background: linear-gradient(#8fb0ee, #4d6fbf); }
       .tc-btn svg { display: block; flex: none; }
       .tc-pause { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 60; }
-      .battle-hud { --hud-dps-width: 228px; position: absolute; inset: 0; color: #fff; pointer-events: none; display: block; }
+      .battle-hud { position: absolute; inset: 0; color: #fff; pointer-events: none; display: block; }
       .battle-announcements {
         position: absolute;
         /* 公告共用上方起點，兩則同時出現時由版面配置保留間距。 */
@@ -426,12 +426,10 @@ export function bindBattleSceneTranslator(
       @media (prefers-reduced-motion: reduce) {
         #announce { transition: none; }
       }
-      .dps-meter { min-inline-size: 0; inline-size: var(--hud-dps-width); pointer-events: auto; }
-      @media (721px <= width < 1100px) {
-        .dps-meter { margin-block-start: 56px; }
-      }
-      @media (max-width: 720px) {
-        .dps-meter { margin-block-start: 108px; }
+      .dps-meter { min-inline-size: 0; pointer-events: auto; }
+      @media (max-width: 520px) and (orientation: portrait) {
+        /* 較矮的直式視窗保留上方 HUD 及底部技能列，聊天內容在各自的區域捲動。 */
+        .in-battle { --chat-scroll-limit: max(44px, calc(100dvh - max(455px, 61dvh) - 183px)); }
       }
       .battle-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); }
       .story-quest { position: absolute; top: 44px; left: 8px; color: #fff; background: rgb(0 0 0 / 70%); padding: 6px 10px; border-radius: 4px; }
@@ -1551,7 +1549,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       mvpEnrageAtMs: state.wave.mvpEnrageAtMs,
       lootUntilMs: state.wave.lootUntilMs,
       bosses: buildHudBosses(state.wave.activeBossIds, state.monsters),
-      playerStatuses: buildPlayerStatusHud(player, (key, args) => this.label(key, args), state.soulCharge ?? 0),
+      playerStatuses: buildPlayerStatusHud(
+        player, (key, args) => this.label(key, args), state.soulCharge, state.soulChargeAgeMs,
+      ),
       kills: state.wave.kills,
       zeny: state.loot.zeny,
       chestCost: battleChestCost(state.wave.stageId, state.loot.chestsOpened, player.stats.chestDiscount),
