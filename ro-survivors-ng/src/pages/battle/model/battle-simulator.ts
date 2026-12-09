@@ -212,6 +212,10 @@ import {
   autoChestChoice,
   canBanishUpgrade,
   canRerollCard,
+  chestChoiceKey,
+  chestRerollOverlap,
+  rollChestSlotChoice,
+  CHEST_REROLL_ATTEMPTS,
   createPickerState,
   passiveUpgradeLines,
   rollChestChoices,
@@ -1291,6 +1295,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
       ...(this.stageMixPoolRules && { stageMixPoolRules: true as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
+      ...(this.config.chestRerollRules !== false && { chestRerollRules: true as const }),
       ...(this.deityCombatRules && { deityCombatRules: true as const }),
       ...(this.bossLootRules && { bossLootRules: true as const }),
       ...(this.affixPoolRules && { affixPoolRules: true as const }),
@@ -1476,8 +1481,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
     this.perksLeft.reroll -= 1;
     const source = this.pendingPicker.source;
-    const choices =
-      source === 'chest' ? this.rollCurrentChestChoices() : this.rollCurrentLevelChoices();
+    // 原作 rerollChest 只從寶箱池重抽，並盡量避開目前這一手；升級選單維持原本的技能池。
+    const choices = source === 'chest'
+      ? this.rerollChestChoices(this.pendingPicker.choices, this.chestRerollRules)
+      : this.rollCurrentLevelChoices();
     this.pendingPicker = createPickerState({
       source,
       level: this.pendingPicker.level,
@@ -1633,10 +1640,20 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
     const target = this.pendingPicker.choices[index];
     if (!target || !canRerollCard(target)) return this.getState();
+    const chestSource = this.pendingPicker.source === 'chest';
+    let chosen: BattlePickerChoice | undefined;
+    if (chestSource && this.chestRerollRules) {
+      // 原作 rerollChestCard：只重骰同一格；抽不到不同的結果時維持原卡且不扣次數。
+      if (target.kind !== BattlePickerChoiceKind.RunItem) return this.getState();
+      chosen = this.rollChestSlotReplacement(target);
+      if (!chosen) return this.getState();
+    } else {
+      // 舊續玩與舊重播維持原本的技能池重抽結果。
+      const rolled = this.rollCurrentLevelChoices();
+      chosen = rolled.find((c) => c.targetId === target.targetId) ?? rolled[0];
+    }
     this.perksLeft.reroll_card -= 1;
-    const rolled = this.rollCurrentLevelChoices();
-    const replacement = rolled.find((c) => c.targetId === target.targetId) ?? rolled[0];
-    const choices = this.pendingPicker.choices.map((c, i) => (i === index && replacement ? replacement : c));
+    const choices = this.pendingPicker.choices.map((c, i) => (i === index && chosen ? chosen : c));
     this.pendingPicker = createPickerState({
       source: this.pendingPicker.source,
       level: this.pendingPicker.level,
@@ -1659,6 +1676,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       return this.getState();
     }
     const target = this.pendingPicker.choices[index];
+    // 原作寶箱卡沒有「放逐強化」：新規則直接忽略，避免把技能強化混進寶箱選單。
+    if (this.pendingPicker.source === 'chest' && this.chestRerollRules) return this.getState();
     if (!target || !canBanishUpgrade(target)) return this.getState();
     this.perksLeft.banish_up -= 1;
     const key = `${target.targetId}:${String(target.aspect)}`;
@@ -2011,6 +2030,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
         ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
         ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
+        ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
         ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
         ...(this.bossLootRules && { bossLootRules: 1 as const }),
         ...(this.affixPoolRules && { affixPoolRules: 1 as const, affixLoadout: this.affixLoadout }),
@@ -2171,6 +2191,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       earlyExpRules: snap.earlyExpRules === 1,
       stageMixPoolRules: snap.stageMixPoolRules === 1,
       damagePotionRules: snap.damagePotionRules === 1,
+      chestRerollRules: snap.chestRerollRules === 1,
       deityCombatRules: snap.deityCombatRules === 1,
       bossLootRules: snap.bossLootRules === 1,
       affixPoolRules: snap.affixPoolRules === 1,
@@ -5515,6 +5536,45 @@ export class DefaultBattleSimulator implements BattleSimulator {
       focusedIds: this.focusedIds,
       rng: rngOverride ?? this.rng,
     });
+  }
+
+  /** 寶箱重抽是否採用只從寶箱池抽的新規則；舊續玩與舊重播維持原行為。 */
+  private get chestRerollRules(): boolean {
+    return this.config.chestRerollRules !== false;
+  }
+
+  /** 整手重抽寶箱：最多重骰 {@link CHEST_REROLL_ATTEMPTS} 次，取與目前組合重疊最低的一手。 */
+  private rerollChestChoices(
+    previous: readonly BattlePickerChoice[], useNewRules: boolean,
+  ): BattlePickerChoice[] {
+    if (!useNewRules) return this.rollCurrentChestChoices();
+    let best: BattlePickerChoice[] = previous.slice();
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (let attempt = 0; attempt < CHEST_REROLL_ATTEMPTS; attempt++) {
+      const rolled = this.rollCurrentChestChoices();
+      const score = chestRerollOverlap(rolled, previous);
+      if (score < bestScore) {
+        best = rolled;
+        bestScore = score;
+      }
+      if (score === 0) break;
+    }
+    return best;
+  }
+
+  /** 單卡重抽寶箱：只重骰同一格，抽到與原卡不同的結果才回傳。 */
+  private rollChestSlotReplacement(target: BattlePickerChoice): BattlePickerChoice | undefined {
+    const slot = target.descriptionKey as Parameters<typeof rollChestSlotChoice>[1];
+    return rollChestSlotChoice({
+      discovery: this.stats.discovery,
+      easyMode: this.difficulty.easy === 1,
+      banishedIds: this.banishedIds,
+      focusedIds: this.focusedIds,
+      occupiedSlots: this.runItemSlots,
+      expandedContent: this.expandedContent,
+      damagePotionRules: this.config.damagePotionRules,
+      rng: this.rng,
+    }, slot, chestChoiceKey(target));
   }
 
   private rollCurrentChestChoices(): BattlePickerChoice[] {

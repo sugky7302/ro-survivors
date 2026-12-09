@@ -481,6 +481,70 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
     expect(final.player.level).toBeGreaterThanOrEqual(2);
   });
 
+  it('寶箱選單的「重抽」只從寶箱池抽，不會出現技能卡', () => {
+    const sim = createBattleSimulator();
+    sim.init(createTestConfig({ activePerks: ['reroll', 'reroll_card', 'banish', 'banish_up', 'focus'] }));
+    sim.applyCheat({ kind: 'chest' });
+    const opened = sim.getState().pendingPicker!;
+    expect(opened.source).toBe('chest');
+    expect(opened.choices.every((choice) => choice.kind === 'run_item')).toBe(true);
+
+    // 整手重抽：仍全部是寶箱道具卡。
+    const rerolled = sim.rerollPicker().pendingPicker!;
+    expect(rerolled.choices.length).toBeGreaterThan(0);
+    expect(rerolled.choices.every((choice) => choice.kind === 'run_item')).toBe(true);
+    expect(rerolled.rerollsLeft).toBe(opened.rerollsLeft - 1);
+
+    // 單卡重抽：仍留在同一格，不會換成技能卡。
+    const before = rerolled.choices[0]!;
+    const after = sim.rerollCard(0).pendingPicker!;
+    const replaced = after.choices[0]!;
+    expect(replaced.kind).toBe('run_item');
+    expect(replaced.descriptionKey).toBe(before.descriptionKey);
+    expect(after.rerollCardsLeft).toBe(rerolled.rerollCardsLeft - 1);
+    expect(after.choices.filter((choice) => choice.kind !== 'run_item')).toHaveLength(0);
+
+    // 寶箱卡不提供放逐強化。
+    const beforeBanish = sim.getState().pendingPicker!.banishUpsLeft;
+    sim.banishUpgrade(0);
+    expect(sim.getState().pendingPicker!.banishUpsLeft).toBe(beforeBanish);
+  });
+
+  it('升級選單的重抽仍從技能池抽', () => {
+    const sim = createBattleSimulator();
+    sim.init(createTestConfig({ activePerks: ['reroll', 'reroll_card'] }));
+    sim.applyCheat({ kind: 'levelup' });
+    const opened = sim.getState().pendingPicker!;
+    expect(opened.source).toBe('level');
+    const rerolled = sim.rerollPicker().pendingPicker!;
+    expect(rerolled.choices.length).toBeGreaterThan(0);
+    expect(rerolled.choices.every((choice) => choice.kind !== 'run_item')).toBe(true);
+  });
+
+  it('舊續玩沒有 chestRerollRules 時沿用舊的單卡重抽行為，快照往返保留新旗標', () => {
+    // 舊行為：寶箱的單卡重抽會抽到技能池，因此結果不再是寶箱卡。
+    const legacySim = createBattleSimulator();
+    legacySim.init(createTestConfig({ activePerks: ['reroll_card'], chestRerollRules: false }));
+    legacySim.applyCheat({ kind: 'chest' });
+    const legacyAfter = legacySim.rerollCard(0).pendingPicker!;
+    expect(legacyAfter.choices[0]!.kind).not.toBe('run_item');
+
+    // 新規則：整手與單卡重抽都留在寶箱池。
+    const fresh = createBattleSimulator();
+    fresh.init(createTestConfig({ activePerks: ['reroll', 'reroll_card'] }));
+    fresh.applyCheat({ kind: 'chest' });
+    expect(fresh.rerollPicker().pendingPicker!.choices.every((choice) => choice.kind === 'run_item')).toBe(true);
+    expect(fresh.rerollCard(0).pendingPicker!.choices[0]!.kind).toBe('run_item');
+
+    // 快照保留新旗標，重播與續玩都能沿用同一規則。
+    const snapshot = fresh.toSnapshot();
+    expect(snapshot.chestRerollRules).toBe(1);
+    expect(isRunSnapshotV1(snapshot)).toBe(true);
+    const restored = createBattleSimulator();
+    restored.fromSnapshot(snapshot, createTestConfig());
+    expect(restored.getState().chestRerollRules).toBe(true);
+  });
+
   it('累積模式只在非劇情關卡啟用（原作 banking 排除 isStory）', () => {
     const normal = createBattleSimulator();
     normal.init(createTestConfig({ difficulty: { ...DEFAULT_DIFFICULTY, bank: 1 } }));

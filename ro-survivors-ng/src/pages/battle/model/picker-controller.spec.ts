@@ -6,7 +6,11 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { PerkId } from '@entities/achievement';
 
 import { createBattleSimulator } from './battle-simulator';
-import { autoChestChoice, canBanishUpgrade, canRerollCard, pickerChoiceFlags } from './picker-system';
+import {
+  autoChestChoice, canBanishUpgrade, canRerollCard, chestChoiceKey, chestRerollOverlap, pickerChoiceFlags,
+  rollChestChoices, rollChestSlotChoice,
+} from './picker-system';
+import { RUN_ITEM_SPECS } from './battle-tables';
 
 function initSim(perks: readonly PerkId[] = ['reroll', 'banish', 'focus', 'reroll_card', 'banish_up']) {
   const sim = createBattleSimulator();
@@ -88,9 +92,14 @@ describe('續戰舊快照相容與自動技能範圍', () => {
       pendingPicker: { source: string; choices: Array<{ id: string; kind: string; targetId: string; rarity: number; titleKey: string; descriptionKey: string; icon: string; aspect?: string; amount?: number }>; chestCost?: number; rerollsLeft: number; rerollCardsLeft: number; banishesLeft: number; banishUpsLeft: number; focusesLeft: number; focusedIds: string[]; banishedIds: string[] };
       phase: string;
     };
+    // 用真實的寶箱卡（藥水格），單卡重抽才會在同一格找到候選。
+    const potionSpec = Object.values(RUN_ITEM_SPECS).find((entry) => entry.slot === 'potion')!;
     internal.pendingPicker = {
       source: 'chest',
-      choices: [{ id: 'run_item:p_regen:1', kind: 'run_item', targetId: 'p_regen', rarity: 1, titleKey: 'p', descriptionKey: 'p', icon: '1' }],
+      choices: [{
+        id: `run_item:${potionSpec.id}:1`, kind: 'run_item', targetId: potionSpec.id, rarity: 1,
+        titleKey: potionSpec.name, descriptionKey: 'potion', icon: '1',
+      }],
       rerollsLeft: 0, rerollCardsLeft: 1, banishesLeft: 0, banishUpsLeft: 1, focusesLeft: 0, focusedIds: [], banishedIds: [],
     };
     internal.phase = 'picker';
@@ -195,5 +204,45 @@ describe('setAutoSelectChests（原作自動寶箱）', () => {
     sim.setAutoSelectChests(true);
     // level picker 應保持（若無待選等級則 running；此處 pendingLevelUps>0 → 仍 picker）
     expect(sim.getState().pendingPicker?.source).not.toBe('chest');
+  });
+});
+
+describe('寶箱重抽只從寶箱池抽（原作 rerollChest / rerollChestCard）', () => {
+  const ctx = (rngValues: number[] = []) => {
+    let index = 0;
+    return {
+      discovery: 0,
+      easyMode: false,
+      banishedIds: new Set<string>(),
+      focusedIds: new Set<string>(),
+      rng: () => rngValues[index++ % Math.max(1, rngValues.length)] ?? 0.5,
+    };
+  };
+
+  it('重抽鍵包含格位、道具與品質，重疊分數同卡 2 分、同道具 1 分', () => {
+    const base = { id: 'a', kind: 'run_item', targetId: 'p_dmg', rarity: 1, titleKey: 't', descriptionKey: 'potion', icon: '' } as const;
+    expect(chestChoiceKey(base)).toBe('potion|p_dmg|1');
+    expect(chestChoiceKey({ ...base, rarity: 2 })).not.toBe(chestChoiceKey(base));
+    expect(chestRerollOverlap([base], [base])).toBe(2);
+    expect(chestRerollOverlap([{ ...base, rarity: 3 }], [base])).toBe(1);
+    expect(chestRerollOverlap([{ ...base, targetId: 'p_atk' }], [base])).toBe(0);
+  });
+
+  it('單卡重抽只回傳同一格的寶箱卡，並避開原本那張', () => {
+    const previous = rollChestChoices(ctx([0.1])).find((choice) => choice.descriptionKey === 'potion')!;
+    const replacement = rollChestSlotChoice(ctx([0.9, 0.2, 0.4]), 'potion', chestChoiceKey(previous))!;
+    expect(replacement.kind).toBe('run_item');
+    expect(replacement.descriptionKey).toBe('potion');
+    expect(chestChoiceKey(replacement)).not.toBe(chestChoiceKey(previous));
+  });
+
+  it('該格沒有候選時回傳 undefined，呼叫端不會扣重抽次數', () => {
+    const blocked = ctx([0.5]);
+    const spec = Object.values(RUN_ITEM_SPECS).find((entry) => (entry as { slot?: string }).slot === 'elixir') as { id: string } | undefined;
+    if (!spec) return;
+    (blocked as { banishedIds: Set<string> }).banishedIds.add(spec.id);
+    // 已佔用該格且該道具被放逐時，該格沒有候選。
+    const occupied = new Map([['elixir', { item: spec.id, refine: 0 }]]) as never;
+    expect(rollChestSlotChoice({ ...blocked, occupiedSlots: occupied }, 'elixir', 'x')).toBeUndefined();
   });
 });

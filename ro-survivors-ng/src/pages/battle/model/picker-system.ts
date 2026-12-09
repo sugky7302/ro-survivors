@@ -269,6 +269,9 @@ export interface ChestPickerRollContext {
   readonly rng: () => number;
 }
 
+/** 重抽時最多重骰的次數（對齊原作 `$A = 12`）。 */
+export const CHEST_REROLL_ATTEMPTS = 12;
+
 const CHEST_ROLL_SLOTS: readonly Exclude<BattleRunItemSlotId, 'skill'>[] = [
   'potion',
   'elixir',
@@ -328,32 +331,104 @@ export function rollChestChoices(ctx: ChestPickerRollContext): BattlePickerChoic
       }
     }
 
-    const rarity = rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
-    const ratio = rarity / 4;
-    const rawVal = chosen.range[0] + (chosen.range[1] - chosen.range[0]) * ratio;
-    const scale = chosen.unit ? 1 : 100;
-    const potionPoints = chosen.id === 'p_dmg' && ctx.damagePotionRules !== false
-      ? DAMAGE_POTION_QUALITY_POINTS.at(rarity)
-      : undefined;
-    const value = potionPoints === undefined
-      ? Math.max(1, Math.round(rawVal * scale + 1e-9)) / scale
-      : potionPoints / 100;
-
-    picked.push({
-      id: `run_item:${chosen.id}:${rarity}`,
-      kind: 'run_item',
-      targetId: chosen.id,
-      rarity,
-      titleKey: chosen.name,
-      descriptionKey: chosen.slot,
-      descriptionArgs: { value },
-      icon: String(chosen.icon),
-      amount: value,
-      focused: ctx.focusedIds.has(chosen.id),
-    });
+    picked.push(createChestChoice(ctx, slot, chosen));
   }
 
   return picked;
+}
+
+/** 建立單張寶箱卡牌：品質、數值與顯示欄位（對齊原作 `kp.rollSlot` 的單格結果）。 */
+function createChestChoice(
+  ctx: ChestPickerRollContext,
+  slot: Exclude<BattleRunItemSlotId, 'skill'>,
+  chosen: (typeof RUN_ITEM_SPECS)[string],
+): BattlePickerChoice {
+  const rarity = rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
+  const ratio = rarity / 4;
+  const rawVal = chosen.range[0] + (chosen.range[1] - chosen.range[0]) * ratio;
+  const scale = chosen.unit ? 1 : 100;
+  const potionPoints = chosen.id === 'p_dmg' && ctx.damagePotionRules !== false
+    ? DAMAGE_POTION_QUALITY_POINTS.at(rarity)
+    : undefined;
+  const value = potionPoints === undefined
+    ? Math.max(1, Math.round(rawVal * scale + 1e-9)) / scale
+    : potionPoints / 100;
+
+  return {
+    id: `run_item:${chosen.id}:${rarity}`,
+    kind: 'run_item',
+    targetId: chosen.id,
+    rarity,
+    titleKey: chosen.name,
+    descriptionKey: slot,
+    descriptionArgs: { value },
+    icon: String(chosen.icon),
+    amount: value,
+    focused: ctx.focusedIds.has(chosen.id),
+  };
+}
+
+/** 單卡重抽可比較的鍵：同格、同道具、同品質視為同一張卡（對齊原作 `eM`）。 */
+export function chestChoiceKey(choice: BattlePickerChoice): string {
+  return `${choice.descriptionKey}|${choice.targetId}|${choice.rarity}`;
+}
+
+/**
+ * 只重抽指定格位的單張寶箱卡（對齊原作 `rerollChestCard`）。
+ * 抽到與原卡不同的結果才回傳；該格沒有候選時回傳 undefined，呼叫端不扣次數。
+ */
+export function rollChestSlotChoice(
+  ctx: ChestPickerRollContext,
+  slot: Exclude<BattleRunItemSlotId, 'skill'>,
+  previousKey: string,
+  attempts = CHEST_REROLL_ATTEMPTS,
+): BattlePickerChoice | undefined {
+  const specById = (id: string) =>
+    RUN_ITEM_SPECS[id] ?? (ctx.expandedContent ? EXPANDED_RUN_ITEM_SPECS[id] : undefined);
+  const allSpecs = ctx.expandedContent
+    ? [...Object.values(RUN_ITEM_SPECS), ...EXPANDED_RUN_ITEM_LIST]
+    : Object.values(RUN_ITEM_SPECS);
+  const existing = ctx.occupiedSlots?.get(slot);
+  const existingSpec = existing ? specById(existing.item) : undefined;
+  const candidates = existing && existingSpec
+    ? (ctx.banishedIds.has(existing.item) ? [] : [existingSpec])
+    : allSpecs.filter((spec) => spec.slot === slot && !ctx.banishedIds.has(spec.id));
+  if (candidates.length === 0) return undefined;
+
+  const totalWeight = candidates.reduce(
+    (sum, candidate) => sum + (ctx.focusedIds.has(candidate.id) ? FOCUS_WEIGHT_MULTIPLIER : 1),
+    0,
+  );
+  let result: BattlePickerChoice | undefined;
+  for (let attempt = 0; attempt < Math.max(1, attempts); attempt++) {
+    let r = ctx.rng() * totalWeight;
+    let chosen = candidates[candidates.length - 1]!;
+    for (const candidate of candidates) {
+      r -= ctx.focusedIds.has(candidate.id) ? FOCUS_WEIGHT_MULTIPLIER : 1;
+      if (r < 0) {
+        chosen = candidate;
+        break;
+      }
+    }
+    result = createChestChoice(ctx, slot, chosen);
+    if (chestChoiceKey(result) !== previousKey) break;
+  }
+  return result;
+}
+
+/** 整手重抽與原組合的重疊分數：同一張卡 2 分、同道具不同品質 1 分（對齊原作 `aM`）。 */
+export function chestRerollOverlap(
+  rolled: readonly BattlePickerChoice[],
+  previous: readonly BattlePickerChoice[],
+): number {
+  const keys = new Set(previous.map(chestChoiceKey));
+  const items = new Set(previous.map((choice) => choice.targetId));
+  let score = 0;
+  for (const choice of rolled) {
+    if (keys.has(chestChoiceKey(choice))) score += 2;
+    else if (items.has(choice.targetId)) score += 1;
+  }
+  return score;
 }
 
 /** 建立 BattlePickerState 快照物件 */

@@ -70,6 +70,8 @@ export interface RunSnapshotV1 {
   readonly stageMixPoolRules?: 1;
   /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */
   readonly damagePotionRules?: 1;
+  /** 本局寶箱重抽只從寶箱池抽。舊快照省略時沿用舊行為。 */
+  readonly chestRerollRules?: 1;
   /** 本局執行冰箭術極寒、雷擊術連鎖與聖靈召喚充能。舊快照省略時沿用舊戰鬥行為。 */
   readonly deityCombatRules?: 1;
   /** 滿 HP 時保留地上的肉。缺省時維持舊版拾取規則。 */
@@ -183,6 +185,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
   if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
   if (value['affixPoolRules'] !== undefined && value['affixPoolRules'] !== 1) return false;
+  if (value['chestRerollRules'] !== undefined && value['chestRerollRules'] !== 1) return false;
   if (value['affixLoadout'] !== undefined && !isLoadoutRecord(value['affixLoadout'])) return false;
   if (value['bossLootRules'] !== undefined && value['bossLootRules'] !== 1) return false;
   if (value['zeroDamageSkillRules'] !== undefined && value['zeroDamageSkillRules'] !== 1) return false;

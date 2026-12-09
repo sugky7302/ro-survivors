@@ -792,6 +792,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         skillPoolRules: replay.skillPoolRules === 1,
         earlyExpRules: replay.earlyExpRules === 1,
         damagePotionRules: replay.damagePotionRules === 1,
+        chestRerollRules: replay.chestRerollRules === 1,
         deityCombatRules: replay.deityCombatRules === 1,
         bossLootRules: replay.bossLootRules === 1,
         affixPoolRules: replay.affixPoolRules === 1,
@@ -2446,6 +2447,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.earlyExpRules && { earlyExpRules: 1 as const }),
           ...(this.state?.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
           ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),
+          ...(this.state?.chestRerollRules && { chestRerollRules: 1 as const }),
           ...(this.state?.deityCombatRules && { deityCombatRules: 1 as const }),
           ...(this.state?.bossLootRules && { bossLootRules: 1 as const }),
           ...(this.state?.affixPoolRules && {

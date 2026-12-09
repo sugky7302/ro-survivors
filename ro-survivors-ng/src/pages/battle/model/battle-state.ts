@@ -951,6 +951,8 @@ export interface BattleState {
   readonly stageMixPoolRules?: true;
   /** 場次使用新版傷害藥水倍率，供錄製重播保存。 */
   readonly damagePotionRules?: true;
+  /** 本局寶箱重抽只從寶箱池抽（新規則）。缺少欄位時沿用舊行為。 */
+  readonly chestRerollRules?: true;
   /** 本局執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）。舊快照與舊重播省略。 */
   readonly deityCombatRules?: true;
   /** 本局以 HP 是否全滿決定能否拾取肉，供重播保存。 */
@@ -1062,6 +1064,8 @@ export interface BattleInitConfig {
   readonly stageMixPoolRules?: boolean;
   /** 舊續玩與重播傳入 false。新場次預設使用新版倍率。 */
   readonly damagePotionRules?: boolean;
+  /** 寶箱重抽是否使用新規則；舊續玩與舊重播為 false。 */
+  readonly chestRerollRules?: boolean;
   /** 舊續玩與舊重播指定 false，不執行神祇的戰鬥效果。 */
   readonly deityCombatRules?: boolean;
   /** 舊續玩與舊重播指定 false，沿用原作首領必掉的高難度飽和規則。 */

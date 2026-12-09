@@ -115,6 +115,7 @@ export interface LocalTowerReplay {
   readonly bossLootRules?: 1;
   /** 錄製時使用部位詞綴池。缺少欄位時沿用舊池。 */
   readonly affixPoolRules?: number;
+  readonly chestRerollRules?: 1;
   /** 入場裝備實例與引用，包含各實例使用的詞綴、卡片與孔位。 */
   readonly affixLoadout?: LoadoutRecord;
   /** 錄製時讓原作 0 傷害技能不造成傷害。缺少欄位時沿用舊版退回傷害。 */
