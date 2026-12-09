@@ -485,6 +485,23 @@ describe('LevelUpPickerComponent', () => {
     expect(cards.map((card) => card.querySelector('.pk-ribbon')?.textContent)).toEqual(['新！', '新！', '新！']);
   });
 
+  it.each([[0, 10], [1, 15], [2, 20], [3, 25], [4, 30]])(
+    '傷害藥水品質 %i 的寶箱卡面顯示 +%i%%',
+    async (rarity, percent) => {
+      const view = chestPicker();
+      const { root } = await openPicker({
+        ...view,
+        choices: [{
+          ...view.choices[0]!, id: `run_item:p_dmg:${rarity}`, rarity,
+          descriptionArgs: { value: percent / 100 },
+        }],
+      });
+      const card = root.querySelector('.pk-slot');
+      expect(card?.getAttribute('data-quality')).toBe(String(rarity));
+      expect(card?.querySelector('.delta-amount')?.textContent).toBe(`+${percent}%`);
+    },
+  );
+
   it('記憶神器分三列顯示增加量與選取後總值，料理與新道具沿用相同版面', async () => {
     const view = chestPicker();
     const choices = [

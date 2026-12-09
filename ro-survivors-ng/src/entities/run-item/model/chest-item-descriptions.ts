@@ -1,6 +1,9 @@
 // 來源：soul_linker-JI7_ZzFw.js 的 mt、mc、rn。效果區間保留原作數值，比例則沿用局內強化規則。
 import type { ChestItemEffect } from './run-item-effect';
 
+/** 傷害藥水的新局倍率，以普通至最高品質的百分點表示。 */
+export const DAMAGE_POTION_QUALITY_POINTS = [10, 15, 20, 25, 30] as const;
+
 /** 原作寶箱道具的分類槽位。 */
 type ChestItemGroup = 'potion' | 'elixir' | 'blessing' | 'dish' | 'deity';
 
@@ -25,7 +28,13 @@ const CHEST_ITEMS: readonly ChestItemDescription[] = [
   { id: 'p_speed', name: "Poción de velocidad", slot: 'potion', icon: 12016, effects: [{ kind: 'moveSpeed', min: 10, max: 20, scale: 100, unit: 'percent' }] },
   { id: 'p_cast', name: "Poción de casteo", slot: 'potion', icon: 547, effects: [{ kind: 'castSpeed', min: 6, max: 15, scale: 100 }] },
   { id: 'p_reach', name: "Poción de alcance", slot: 'potion', icon: 503, effects: [{ kind: 'meleeReach', min: 10, max: 20, scale: 100, unit: 'percent' }] },
-  { id: 'p_dmg', name: "Poción de daño", slot: 'potion', icon: 657, effects: [{ kind: 'damage', min: 18, max: 40, scale: 100, unit: 'percent' }] },
+  {
+    id: 'p_dmg', name: "Poción de daño", slot: 'potion', icon: 657,
+    effects: [{
+      kind: 'damage', min: DAMAGE_POTION_QUALITY_POINTS[0], max: DAMAGE_POTION_QUALITY_POINTS[4],
+      scale: 100, unit: 'percent', qualityPoints: DAMAGE_POTION_QUALITY_POINTS,
+    }],
+  },
   { id: 'e_crit', name: "Elixir de crítico", slot: 'elixir', icon: 645, effects: [{ kind: 'crit', min: 1, max: 5, scale: 100, unit: 'percent' }] },
   { id: 'e_dmg', name: "Elixir de daño", slot: 'elixir', icon: 7308, effects: [{ kind: 'damage', min: 10, max: 20, scale: 100, unit: 'percent' }] },
   { id: 'e_hp', name: "Elixir de vida", slot: 'elixir', icon: 607, effects: [{ kind: 'maxHp', min: 15, max: 30, scale: 1 }] },

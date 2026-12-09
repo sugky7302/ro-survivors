@@ -43,6 +43,8 @@ export interface NumericChestItemEffect {
   readonly min: number;
   readonly max: number;
   readonly scale: number;
+  /** 需要明列各品質的效果，依品質從低到高提供顯示值。 */
+  readonly qualityPoints?: readonly number[];
   readonly unit?: 'percent' | 'meter';
 }
 
@@ -59,8 +61,13 @@ export function formatRunItemEffectText(effect: ChestItemEffect, translate: Tran
   return translate(`global.runItemEffect.${effect.kind}.text`, value === undefined ? undefined : { value });
 }
 
-/** 用同一組效果定義向百科說明寶箱兩端的原作數值。 */
+/** 顯示寶箱效果的區間。單一效果提供完整品質值時，依序顯示各品質。 */
 export function chestItemEffectRange(effects: readonly ChestItemEffect[], translate: Translator, locale: Locale): string {
+  const effect = effects[0];
+  if (effects.length === 1 && effect && effect.kind !== 'halfSlowAndCurse' && effect.qualityPoints) {
+    const qualityValues = effect.qualityPoints.map((value) => formatRunItemEffectValue(effect, value, locale));
+    return formatRunItemEffectText(effect, translate, qualityValues.join(' / '));
+  }
   /** 在範圍兩端選取各效果的數值。 */
   const format = (edge: 'min' | 'max'): string => effects
     .map((effect) => formatRunItemEffectText(effect, translate, effect.kind === 'halfSlowAndCurse'

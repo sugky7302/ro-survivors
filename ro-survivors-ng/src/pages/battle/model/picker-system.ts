@@ -21,7 +21,7 @@ import {
   type BattleSkillModDelta,
   type BattleSkillSlotState,
 } from './battle-state';
-import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
+import { DAMAGE_POTION_QUALITY_POINTS, EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
 import { RUN_ITEM_SPECS } from './battle-tables';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, getJobSkillPool } from '@entities/skill';
 import { rollQualityIndex } from './loot-system';
@@ -262,6 +262,8 @@ export interface ChestPickerRollContext {
   readonly focusedIds: ReadonlySet<string>;
   /** 原作 `kp.slots`：已佔槽位時該格只會骰出同一件道具以疊加精煉，不會出現同類第二件。 */
   readonly occupiedSlots?: ReadonlyMap<BattleRunItemSlotId, BattleRunItemSlotEntry>;
+  /** 舊續玩及重播以 false 保留傷害藥水的原作區間。 */
+  readonly damagePotionRules?: boolean;
   /** 啟用擴充內容（E4）：開啟時將 5 種擴充料理／消耗品加入寶箱池，關閉時維持原作池且不耗額外亂數。 */
   readonly expandedContent?: boolean;
   readonly rng: () => number;
@@ -330,7 +332,12 @@ export function rollChestChoices(ctx: ChestPickerRollContext): BattlePickerChoic
     const ratio = rarity / 4;
     const rawVal = chosen.range[0] + (chosen.range[1] - chosen.range[0]) * ratio;
     const scale = chosen.unit ? 1 : 100;
-    const value = Math.max(1, Math.round(rawVal * scale + 1e-9)) / scale;
+    const potionPoints = chosen.id === 'p_dmg' && ctx.damagePotionRules !== false
+      ? DAMAGE_POTION_QUALITY_POINTS.at(rarity)
+      : undefined;
+    const value = potionPoints === undefined
+      ? Math.max(1, Math.round(rawVal * scale + 1e-9)) / scale
+      : potionPoints / 100;
 
     picked.push({
       id: `run_item:${chosen.id}:${rarity}`,

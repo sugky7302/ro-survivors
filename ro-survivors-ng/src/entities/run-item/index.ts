@@ -1,6 +1,6 @@
 export { getRunItem, isBlessing, isElixir, isPotion, runItemsBySlot } from './model/run-item-rules';
 export { chestCost } from './model/chest-cost';
-export { chestItemsByGroup } from './model/chest-item-descriptions';
+export { DAMAGE_POTION_QUALITY_POINTS, chestItemsByGroup } from './model/chest-item-descriptions';
 export { chestItemEffectRange } from './model/run-item-effect';
 export { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from './model/expanded-run-item-data';
 export { ExpandedRunItemSlot } from './model/run-item';

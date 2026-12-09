@@ -177,5 +177,10 @@ describe('tower 強化', () => {
     expect(findLocalTowerReplay(storage, 'demo-60')).toMatchObject({ tickRate: 60, skillPoolRules: 1, earlyExpRules: 1 });
     expect(findLocalTowerReplay(storage, 'demo-1')?.skillPoolRules).toBeUndefined();
     expect(findLocalTowerReplay(storage, 'demo-1')?.earlyExpRules).toBeUndefined();
+    expect(findLocalTowerReplay(storage, 'demo-1')?.damagePotionRules).toBeUndefined();
+    saveLocalTowerReplay(storage, { ...replay, id: 'demo-potion', damagePotionRules: 1 });
+    expect(findLocalTowerReplay(storage, 'demo-potion')).toMatchObject({
+      damagePotionRules: 1, seed: replay.seed, picks: replay.picks,
+    });
   });
 });

@@ -390,3 +390,53 @@ it('每種原作與擴充寶箱道具都會擲出五階整數固定值或百分�
     }
   }
 });
+
+
+it('傷害藥水的新舊倍率各自鎖定五階，並保留其他傷害道具的原值', () => {
+  const expected = {
+    p_dmg: [10, 15, 20, 25, 30],
+    p_area: [18, 24, 29, 35, 40],
+    e_dmg: [10, 13, 15, 18, 20],
+    b_dmg: [18, 24, 29, 35, 40],
+  };
+  for (const [id, points] of Object.entries(expected)) {
+    const banishedIds = new Set(Object.keys(RUN_ITEM_SPECS).filter((item) => item !== id));
+    for (const [quality, random] of [0.02, 0.65, 0.86, 0.952, 0.999].entries()) {
+      const context = {
+        discovery: 0, easyMode: false, banishedIds, focusedIds: new Set<string>(), rng: () => random,
+      };
+      const [candidate] = rollChestChoices(context);
+      const [legacy] = rollChestChoices({ ...context, damagePotionRules: false });
+      const oldPoints = id === 'p_dmg' ? expected.p_area[quality]! : points[quality]!;
+      expect(candidate).toMatchObject({
+        id: `run_item:${id}:${quality}`,
+        amount: points[quality]! / 100, descriptionArgs: { value: points[quality]! / 100 },
+      });
+      expect(legacy).toMatchObject({
+        id: candidate!.id, amount: oldPoints / 100, descriptionArgs: { value: oldPoints / 100 },
+      });
+    }
+  }
+});
+
+it('固定種子的兩套倍率保留選卡索引、其他掉落與亂數進度', () => {
+  /** 依同一初始種子依序重建各次抽選，並讀取下一個亂數。 */
+  function trace(damagePotionRules: boolean) {
+    const rng = createSeededRng(305);
+    const context = {
+      discovery: 0, easyMode: false, banishedIds: new Set<string>(), focusedIds: new Set(['p_dmg']),
+      rng, damagePotionRules,
+    };
+    const choices = Array.from({ length: 32 }, () => rollChestChoices(context));
+    return { choices, followingRoll: rng() };
+  }
+  const legacy = trace(false);
+  const candidate = trace(true);
+  expect(trace(false)).toEqual(legacy);
+  expect(legacy.choices.flat().some((choice) => choice.targetId === 'p_dmg')).toBe(true);
+  expect(candidate.followingRoll).toBe(legacy.followingRoll);
+  expect(candidate.choices.map((row) => row.map(({ id }) => id)))
+    .toEqual(legacy.choices.map((row) => row.map(({ id }) => id)));
+  expect(candidate.choices.flat().filter(({ targetId }) => targetId !== 'p_dmg'))
+    .toEqual(legacy.choices.flat().filter(({ targetId }) => targetId !== 'p_dmg'));
+});

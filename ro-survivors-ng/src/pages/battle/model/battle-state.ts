@@ -944,6 +944,8 @@ export interface BattleState {
   readonly skillPoolRules?: true;
   /** 本局使用調降後的前期經驗門檻。 */
   readonly earlyExpRules?: true;
+  /** 場次使用新版傷害藥水倍率，供錄製重播保存。 */
+  readonly damagePotionRules?: true;
   readonly phase: BattlePhase;
   readonly difficulty: DifficultyConfig;
   readonly autoPick?: boolean;
@@ -1039,6 +1041,8 @@ export interface BattleInitConfig {
   readonly skillPoolRules?: boolean;
   /** 舊續玩與舊重播指定 false，使用原作經驗曲線。 */
   readonly earlyExpRules?: boolean;
+  /** 舊續玩與重播傳入 false。新場次預設使用新版倍率。 */
+  readonly damagePotionRules?: boolean;
   /** 舊有續玩快照要求保留原技能修飾規則。 */
   readonly forgeSkillRules?: boolean;
   readonly character: Character;

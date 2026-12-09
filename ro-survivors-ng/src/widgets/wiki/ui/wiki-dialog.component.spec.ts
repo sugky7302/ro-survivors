@@ -223,6 +223,8 @@ it('繁中百科的神器及道具效果顯示語系數字與名稱', async () =
   const drops = [...wiki.page.querySelectorAll('.wk-slot-box .wk-item small')];
   expect(drops.length).toBeGreaterThan(30);
   expect(drops.map((node) => node.textContent).join(' ')).not.toMatch(fragments);
+  const damagePotion = wiki.page.querySelector('img[src$="/runitems/p_dmg.png"]')?.closest('.wk-item');
+  expect(damagePotion?.querySelector('small')?.textContent).toContain('+10% / +15% / +20% / +25% / +30%');
 });
 
 it('神祇章切換職業與階級時更新效果及神器清單', async () => {

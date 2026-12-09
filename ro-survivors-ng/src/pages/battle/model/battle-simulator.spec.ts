@@ -116,6 +116,49 @@ describe('局內前期經驗規則', () => {
   });
 });
 
+describe('傷害藥水候選倍率與續玩相容性', () => {
+  it('新局寶箱採候選倍率，新快照保留規則及已抽到的手牌', () => {
+    const sim = createBattleSimulator();
+    let draws: number[] = [];
+    const config = createTestConfig({ rng: () => draws.shift() ?? 0.02 });
+    sim.init(config);
+    draws = [0.02, 0.99, 0.02];
+    expect(sim.applyCheat({ kind: 'chest' })).toBeNull();
+    expect(sim.getState().pendingPicker?.choices[0]).toMatchObject({ targetId: 'p_dmg', rarity: 0, amount: 0.1 });
+
+    const snapshot = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1)))!;
+    expect(snapshot.damagePotionRules).toBe(1);
+    const restored = sim.fromSnapshot(snapshot, config);
+    expect(restored.damagePotionRules).toBe(true);
+    expect(restored.pendingPicker?.choices[0]).toMatchObject({ targetId: 'p_dmg', amount: 0.1 });
+    expect(sim.choosePickerOption(0).player.runItemSlots.potion?.vals).toEqual([0.1]);
+  });
+
+  it.each(['potion', 'p_dmg'])('舊快照以 %s 為鍵時保留既有藥水、原倍率重抽與已開手牌', (key) => {
+    const sim = createBattleSimulator();
+    const config = createTestConfig({ rng: () => 0.02 });
+    const initial = sim.init(config);
+    const legacy = sim.fromSnapshot({
+      ...sim.toSnapshot(1), damagePotionRules: undefined,
+      runItems: [[key, { vals: [0.24, 0.4], ...(key === 'potion' && { item: 'p_dmg', quality: 4 }) }]],
+    }, config);
+
+    expect(legacy.damagePotionRules).toBeUndefined();
+    expect(legacy.player.runItemSlots.potion?.vals).toEqual([0.24, 0.4]);
+    expect(legacy.player.stats.damageMult - initial.player.stats.damageMult).toBeCloseTo(0.64);
+    expect(sim.applyCheat({ kind: 'chest' })).toBeNull();
+    expect(sim.getState().pendingPicker?.choices[0]).toMatchObject({ targetId: 'p_dmg', rarity: 0, amount: 0.18 });
+
+    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(2)))!;
+    expect(saved.damagePotionRules).toBeUndefined();
+    const restored = sim.fromSnapshot(saved, config);
+    expect(restored.pendingPicker?.choices[0]).toMatchObject({ targetId: 'p_dmg', amount: 0.18 });
+    const chosen = sim.choosePickerOption(0);
+    expect(chosen.player.runItemSlots.potion?.vals).toEqual([0.24, 0.4, 0.18]);
+    expect(chosen.player.stats.damageMult - initial.player.stats.damageMult).toBeCloseTo(0.82);
+  });
+});
+
 describe('後期關卡職業經驗門檻（原作 ec5e6d2）', () => {
   it.each([
     [1, 32, undefined], [11, 32, undefined], [12, 3, undefined], [13, 0, 12],

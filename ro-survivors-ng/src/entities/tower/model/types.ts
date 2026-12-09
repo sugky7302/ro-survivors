@@ -105,6 +105,8 @@ export interface LocalTowerReplay {
   readonly skillPoolRules?: 1;
   /** 錄製時使用調降後的前期經驗曲線。缺少欄位時維持原作曲線。 */
   readonly earlyExpRules?: 1;
+  /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */
+  readonly damagePotionRules?: 1;
   readonly totalTicks: number;
   readonly runs: readonly TowerReplayInputRun[];
   readonly picks: readonly TowerReplayPick[];

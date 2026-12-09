@@ -1247,6 +1247,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.overflowRules && { overflowRules: true as const }),
       ...(this.config.skillPoolRules !== false && { skillPoolRules: true as const }),
       ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
+      ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
       difficulty: this.difficulty,
       autoPick: this.autoSelectSkills,
       autoChest: this.autoSelectChests,
@@ -1959,6 +1960,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }),
         ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
         ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
+        ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
         ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
         ...(this.cheat && { cheat: {
           ...this.cheat, ...(this.endless && {
@@ -2111,6 +2113,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       secondJobSkillRules: snap.secondJobSkillRules === 1,
       skillPoolRules: snap.skillPoolRules === 1,
       earlyExpRules: snap.earlyExpRules === 1,
+      damagePotionRules: snap.damagePotionRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
         typeof snap.expandedContent === 'boolean'
@@ -5340,6 +5343,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       focusedIds: this.focusedIds,
       occupiedSlots: this.runItemSlots,
       expandedContent: this.expandedContent,
+      damagePotionRules: this.config.damagePotionRules,
       rng: this.rng,
     });
   }

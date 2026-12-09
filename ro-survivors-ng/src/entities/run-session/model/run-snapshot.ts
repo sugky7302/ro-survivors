@@ -65,6 +65,8 @@ export interface RunSnapshotV1 {
   readonly skillPoolRules?: 1;
   /** 本局使用調降後的前期經驗曲線。缺少欄位時使用原作曲線。 */
   readonly earlyExpRules?: 1;
+  /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */
+  readonly damagePotionRules?: 1;
   /** 保留同局的結算識別碼，續玩仍用原值。 */
   readonly runId?: string;
   /** 新制戰鬥保存入場裝備，續玩時使用同一份孔位和詞條。 */

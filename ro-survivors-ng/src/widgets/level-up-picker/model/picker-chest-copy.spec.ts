@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { EXPANDED_RUN_ITEM_LIST } from '@entities/run-item';
 import { TranslateService, type Translator } from '@shared/lib/i18n';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
-import { chestCardCopy, chestItemIcon } from '@entities/run-item';
+import { chestCardCopy, chestItemEffectRange, chestItemIcon, chestItemsByGroup } from '@entities/run-item';
 
 useLocaleFixtures();
 
@@ -56,4 +56,23 @@ describe('picker-chest-copy E4 擴充料理圖示與五語系文案', () => {
     expect(yggCopy!.effectRows[0].label).toContain('20%');
     expect(yggCopy!.effectRows[0].label).toContain('每局一次');
   });
+});
+
+
+it('五語系的傷害藥水百科依品質顯示與寶箱效果列相同的數字', async () => {
+  const i18n = TestBed.inject(TranslateService);
+  const translate: Translator = (key, args) => i18n.translate(key, args);
+  const potion = chestItemsByGroup('potion').find(({ id }) => id === 'p_dmg')!;
+  for (const locale of ['zh-TW', 'en', 'es', 'ja', 'pt-BR'] as const) {
+    await i18n.setLocale(locale);
+    const amounts = [0.1, 0.15, 0.2, 0.25, 0.3].map((amount) =>
+      chestCardCopy('p_dmg', amount, [], translate, locale)!.effectRows[0]!.amount);
+    const encyclopedia = chestItemEffectRange(potion.effects, translate, locale);
+    expect(encyclopedia).toContain(amounts.join(' / '));
+    expect(encyclopedia).not.toContain('global.runItemEffect.');
+    const upgraded = chestCardCopy('p_dmg', 0.1, [0.24, 0.4], translate, locale)!.effectRows[0]!;
+    expect(upgraded.amount).toBe(amounts[0]);
+    expect(upgraded.current).toMatch(/64/);
+    expect(upgraded.after).toMatch(/74/);
+  }
 });

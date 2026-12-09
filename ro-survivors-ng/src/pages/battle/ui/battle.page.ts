@@ -773,6 +773,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         overflowRules: replay.overflowRules === 1,
         skillPoolRules: replay.skillPoolRules === 1,
         earlyExpRules: replay.earlyExpRules === 1,
+        damagePotionRules: replay.damagePotionRules === 1,
       } : stageId === 'endless' ? {
         ...config,
         expandedContent,
@@ -2385,6 +2386,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.overflowRules && { overflowRules: 1 as const }),
           ...(this.state?.skillPoolRules && { skillPoolRules: 1 as const }),
           ...(this.state?.earlyExpRules && { earlyExpRules: 1 as const }),
+          ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),
           totalTicks: this.recordTick,
           runs: [...this.recordRuns],
           picks: [...this.recordPicks],
