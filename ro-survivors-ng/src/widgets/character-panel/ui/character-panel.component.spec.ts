@@ -15,6 +15,7 @@ import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 
 useLocaleFixtures();
 
+/** 建立角色視窗測試環境，只預載角色功能使用的語系領域。 */
 async function createFixture(overrides?: Partial<Character>, savedStash?: AccountStashV1) {
   const created = createCharacter(
     {
@@ -44,7 +45,7 @@ async function createFixture(overrides?: Partial<Character>, savedStash?: Accoun
   } }] });
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('es');
-  await i18n.preloadDomains(['character', 'equipment', 'attribute', 'card', 'job', 'talent', 'skill', 'pet', 'monster', 'npc']);
+  await i18n.preloadDomains(['character', 'equipment', 'attribute', 'card', 'job', 'talent', 'skill', 'pet', 'monster']);
   const fixture = TestBed.createComponent(CharacterPanelComponent);
   fixture.componentRef.setInput('character', character);
   fixture.componentRef.setInput('stash', stash);
@@ -85,9 +86,10 @@ async function answer(fixture: ComponentFixture<CharacterPanelComponent>, action
 
 describe('CharacterPanelComponent', () => {
   it('使用實際裝備元件顯示詳細提示，並於切換或離開時關閉', async () => {
-    const { fixture } = await createFixture({ equipped: { armor: 'worn' } }, { inventory: [
+    const { fixture } = await createFixture({ equipped: { armor: 'worn', weapon: 'weapon' } }, { inventory: [
       { uid: 'worn', itemId: 2355, tier: 2, quality: 1, cards: [null], affixes: [{ stat: 'int', value: 4 }] },
       { uid: 'spare', itemId: 2357, tier: 3, quality: 3, cards: [], affixes: [{ stat: 'str', value: 6 }] },
+      { uid: 'weapon', itemId: 1104, tier: 1, quality: 2, cards: [null] },
     ] });
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
@@ -95,7 +97,7 @@ describe('CharacterPanelComponent', () => {
     const overlay = fixture.debugElement.injector.get(OverlayService);
     const root: HTMLElement = fixture.nativeElement;
     const armor = root.querySelector<HTMLButtonElement>('[data-slot="armor"]')!;
-    const weapon = root.querySelector<HTMLButtonElement>('[data-slot="weapon"]')!;
+    const emptySlot = root.querySelector<HTMLButtonElement>('[data-slot="head_mid"]')!;
 
     // 預設選取武器時，護甲提示仍要顯示護甲欄的資料。
     armor.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
@@ -105,10 +107,11 @@ describe('CharacterPanelComponent', () => {
       title: '智力之天使之守護',
       quality: 1,
       body: {
-        subtitle: expect.stringContaining('Tier 2 · 護甲'),
+        subtitle: '優良 · Tier 2 · 護甲',
         lines: expect.arrayContaining(['DEF 8', '★ +2% 傷害減免', '+4 INT']),
       },
     });
+    expect(root.querySelector('.eq-info > .muted')?.textContent).toContain('稀有 · Tier 1 · 武器');
     expect(armor.getAttribute('aria-describedby')).toBe(overlay.tooltip()?.id);
     armor.focus();
     armor.click();
@@ -126,7 +129,7 @@ describe('CharacterPanelComponent', () => {
       title: expect.stringContaining('巴基力的鎧甲'),
       quality: 3,
       body: {
-        subtitle: expect.stringContaining('Tier 3 · 護甲'),
+        subtitle: expect.stringContaining('史詩 · Tier 3 · 護甲'),
         lines: expect.arrayContaining([expect.stringMatching(/^DEF \d+$/u), '+6 STR']),
       },
     });
@@ -135,7 +138,7 @@ describe('CharacterPanelComponent', () => {
     expect(overlay.tooltip()).toBeNull();
     expect(document.activeElement).toBe(candidate);
 
-    weapon.focus();
+    emptySlot.focus();
     expect(overlay.tooltip()).toBeNull();
     candidate.focus();
     selectTab(fixture, 1);

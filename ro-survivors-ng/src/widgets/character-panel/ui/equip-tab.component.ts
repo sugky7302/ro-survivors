@@ -1002,7 +1002,7 @@ export class EquipTabComponent {
   /** 格式化裝備品質、階級及欄位。比較區預設使用目前選取的欄位。 */
   metaText(gear: GearInstance, slotId = this.selectedSlot()): string {
     const def = getEquipmentById(gear.itemId);
-    const quality = this.i18n.t(`npc.inventory.quality.${getRarityByIndex(gear.quality ?? 0).index}`);
+    const quality = this.i18n.t(getRarityByIndex(gear.quality ?? 0).name);
     const tier = def?.starter ? '' : `Tier ${getEffectiveItemTier(gear)} · `;
     const slot = this.i18n.translate(SLOT_LABEL_KEYS[slotId]);
     const rare = def?.rare ? ` · ★ ${this.i18n.translate('equipment.panel.rare')}` : '';
