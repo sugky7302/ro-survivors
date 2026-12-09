@@ -43,13 +43,13 @@ describe('DpsMeterComponent', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0].classList.contains('dark')).toBe(true);
     expect(rows[0].classList.contains('full')).toBe(true);
-    expect(rows[0].textContent).toContain('18K');
+    expect(rows[0].textContent).toContain('18000');
     expect(rows[0].textContent).toContain('900');
     expect(rows[0].textContent).toContain('90%');
     expect(rows[1].textContent).toContain('2000');
     expect(rows[1].textContent).toContain('200');
     expect(rows[1].textContent).toContain('10%');
-    expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('20K');
+    expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('20000');
     expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('667');
 
     // 懸停第一列應顯示最高單擊（4200）與開始時間（0:10）。
