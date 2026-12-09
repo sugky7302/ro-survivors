@@ -961,6 +961,8 @@ export interface BattleState {
   readonly bossLootRules?: true;
   /** 本局使用部位詞綴。未設定時沿用舊池。 */
   readonly affixPoolRules?: true;
+  /** 本局讓原作 0 傷害技能不套用退回傷害。舊快照與舊重播省略。 */
+  readonly zeroDamageSkillRules?: true;
   readonly phase: BattlePhase;
   readonly difficulty: DifficultyConfig;
   readonly autoPick?: boolean;
@@ -1068,6 +1070,8 @@ export interface BattleInitConfig {
   readonly affixPoolRules?: boolean;
   /** 續玩或重播使用錄製的入場裝備。 */
   readonly affixLoadout?: import('@shared/lib/storage').LoadoutRecord;
+  /** 舊續玩與舊重播指定 false，dmgBase 0 的技能沿用舊版 14 點基礎傷害。 */
+  readonly zeroDamageSkillRules?: boolean;
   /** 新局預設在滿 HP 時保留肉。舊續玩與舊重播傳入 false。 */
   readonly meatPickupRules?: boolean;
   /** 舊有續玩快照要求保留原技能修飾規則。 */

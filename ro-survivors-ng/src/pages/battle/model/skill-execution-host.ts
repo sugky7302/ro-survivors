@@ -83,6 +83,8 @@ export interface SkillExecutionHost {
   readonly overflowRules?: boolean;
   /** 缺少或為 false 時不執行神祇的戰鬥效果（連鎖閃電、靈魂充能）。 */
   readonly deityCombatRules?: boolean;
+  /** 缺少或為 false 時，dmgBase 0 的技能沿用舊版 14 點基礎傷害。 */
+  readonly zeroDamageSkillRules?: boolean;
   readonly rng: () => number;
 
   /** 先篩選玩家射程，再依優先層級選目標。同層選較近者。 */

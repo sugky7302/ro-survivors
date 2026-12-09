@@ -190,6 +190,21 @@ export const GEAR_DROP_GLOBAL_MULT = 3;
  * 新版保留難度加成，但把首領單次擲骰限制在 90%，確保首領仍可能不掉裝備。
  */
 export const BOSS_GEAR_CHANCE_MAX = 0.9;
+
+/**
+ * 原作本體 0 傷害、只提供控制、增益、召喚或輔助效果的技能。
+ * `skill-specs.data.json` 的 `dmgBase` 都是 0，執行器不可套用舊版 14 點退回傷害
+ * （使用者 2026-12-09：「冰凍術是不是有傷害？」）。二轉技能等原作有傷害、
+ * 只是資料省略 `dmgBase` 的技能不在這份清單，仍保留退回傷害。
+ * 對照：`soul_linker` 的 `Ye("frost_diver"…, dmg:F(0))`、`Ye("provoke"…, dmg:F(0))`，
+ * 其餘為 buff／control／zone 的專屬處理器（sanctuary、volcano、deluge 等）。
+ * Vending 的爆炸、Heal 對不死系的傷害與 Hindsight 觸發的自動念咒仍屬原作傷害，不列入。
+ */
+export const ZERO_DAMAGE_SKILL_IDS: ReadonlySet<string> = new Set([
+  'frost_diver', 'provoke', 'detecting', 'sandman', 'lullaby', 'lokis_veil', 'divest_weapon',
+  'sanctuary', 'shadowstep', 'enchant_poison', 'warmth_sun',
+  'volcano', 'deluge', 'graffiti', 'abracadabra', 'call_homunculus', 'summon_flora',
+]);
 /** 普通怪掉錢／掉寶箱／掉磁鐵／掉肉機率，來源：main `killEnemy` */
 export const MOB_ZENY_DROP_CHANCE = 0.22;
 export const MOB_CHEST_DROP_CHANCE = 0.0025; // f7

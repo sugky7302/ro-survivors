@@ -50,6 +50,7 @@ import {
   hasteFactor,
   integerAspectGain,
 } from './battle-constants';
+import { ZERO_DAMAGE_SKILL_IDS } from './battle-constants';
 import {
   COLD_BOLT_CAST_SOUNDS,
   COLD_BOLT_CAST_VOLUME,
@@ -2260,7 +2261,10 @@ export function executeActiveSkill(
     dmgFactor: effective.dmgFactor * (1 + marketCry),
     countBonus: effective.countBonus + 1,
   } : effective;
-  const baseDmg = spec.dmgBase > 0 ? spec.dmgBase : 14;
+  // 原作 dmg 為 0 的技能（冰凍術、挑釁、治療、輔助區域等）本體不造成傷害；
+  // 二轉技能等原作有傷害、只是資料省略 dmgBase 者仍沿用 14 點基礎傷害。
+  const zeroDamage = host.zeroDamageSkillRules !== false && ZERO_DAMAGE_SKILL_IDS.has(spec.id);
+  const baseDmg = spec.dmgBase > 0 ? spec.dmgBase : zeroDamage ? 0 : 14;
   const rawDamage = baseDmg * eff.dmgFactor;
   const hitFlags = mergeSkillHitFlags(spec.hit, host.derived.skillHitMods[spec.id]);
 

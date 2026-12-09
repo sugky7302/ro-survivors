@@ -129,6 +129,7 @@ import {
   levelDiffExpPenalty,
   maxSkillSlotsForRank,
   createEmptySkillMod,
+  ZERO_DAMAGE_SKILL_IDS,
 } from './battle-constants';
 import {
   BattlePhase,
@@ -551,6 +552,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private affixPoolRules = true;
   /** 新局的入場裝備供續玩及重播重用。 */
   private affixLoadout?: NonNullable<RunSnapshotV1['affixLoadout']>;
+  /** 是否讓原作 0 傷害技能不套用 14 點退回傷害；舊續玩與舊重播為 false。 */
+  private zeroDamageSkillRules = true;
   /** 開局時鎖定新制裝備及其詞條和孔位。 */
   private forgeLoadout?: NonNullable<RunSnapshotV1['forgeLoadout']>;
   private storyActor?: BattleMonsterState;
@@ -590,6 +593,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.deityCombatRules = config.deityCombatRules !== false;
     this.soulCharge = 0;
     this.bossLootRules = config.bossLootRules !== false;
+    this.zeroDamageSkillRules = config.zeroDamageSkillRules !== false;
     this.expandedContent = Boolean(config.expandedContent);
     this.seed = config.seed ?? 0;
     this.rng = config.rng ?? createMulberry32(this.seed);
@@ -1290,6 +1294,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.deityCombatRules && { deityCombatRules: true as const }),
       ...(this.bossLootRules && { bossLootRules: true as const }),
       ...(this.affixPoolRules && { affixPoolRules: true as const }),
+      ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: true as const }),
       ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
       ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
       difficulty: this.difficulty,
@@ -2009,6 +2014,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
         ...(this.bossLootRules && { bossLootRules: 1 as const }),
         ...(this.affixPoolRules && { affixPoolRules: 1 as const, affixLoadout: this.affixLoadout }),
+        ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
         ...(this.config.meatPickupRules !== false && { meatPickupRules: 1 as const }),
         ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
         ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
@@ -2169,6 +2175,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       bossLootRules: snap.bossLootRules === 1,
       affixPoolRules: snap.affixPoolRules === 1,
       affixLoadout: snap.affixLoadout,
+      zeroDamageSkillRules: snap.zeroDamageSkillRules === 1,
       meatPickupRules: snap.meatPickupRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
@@ -3051,6 +3058,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       easyMode: this.difficulty.easy === 1,
       overflowRules: this.overflowRules,
       deityCombatRules: this.deityCombatRules,
+      zeroDamageSkillRules: this.zeroDamageSkillRules,
       rng: this.rng,
       secondJobSkillRules: this.secondJobSkillRules,
       sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
@@ -3937,6 +3945,42 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   /** 結算一次玩家傷害與命中效果。部分近戰技能延後呈現命中。 */
+  /**
+   * 套用 0 傷害技能的命中效果：只播放命中音效並套用凍結、標記等狀態。
+   * 不產生傷害事件、不計入傷害統計，也不消耗暴擊相關亂數（新版規則由 `zeroDamageSkillRules` 控制）。
+   */
+  private applyZeroDamageHit(
+    monster: RuntimeMonster,
+    params: { readonly skillId: string; readonly element: string; readonly part?: string; readonly feedbackDelayMs?: number; readonly hitFlags?: SkillHitFlags; readonly fromX: number; readonly fromY: number },
+  ): void {
+    const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
+    const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
+      typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
+    if (hitSound) this.emitHitFeedback(() => this.events.push({ type: 'sfx', ...hitSound }), params.feedbackDelayMs);
+    if (monster.dead) return;
+    const lowHp = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk);
+    const { knockForce } = applyHitStatuses({
+      statuses: monster.statuses,
+      hitDamage: 0,
+      crit: false,
+      skillId: params.skillId,
+      hitFlags: params.hitFlags,
+      stats: this.stats,
+      derived: this.derived,
+      lowHp,
+      monsterIsBoss: monster.tier !== MonsterTier.Normal,
+      burnRampMult: getBurnRampMultiplier(this.hookState, this.elapsedMs / 1000),
+      rng: this.rng,
+    });
+    if (knockForce > 0 && monster.tier === MonsterTier.Normal) {
+      const dx = monster.x - params.fromX;
+      const dy = monster.y - params.fromY;
+      const len = Math.hypot(dx, dy) || 1;
+      monster.kx += (dx / len) * knockForce;
+      monster.ky += (dy / len) * knockForce;
+    }
+  }
+
   private damageMonsterWithPipeline(params: {
     readonly monster: RuntimeMonster;
     readonly rawDamage: number;
@@ -3953,6 +3997,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }): void {
     const { monster } = params;
     if (!this.canTargetMonster(monster)) return;
+    // 原作 dmg 0 的技能（`Ye("frost_diver"…, dmg:F(0))`）只套用命中狀態，不造成傷害。
+    const zeroDamageHit = this.zeroDamageSkillRules &&
+      (params.rawDamage <= 0 || ZERO_DAMAGE_SKILL_IDS.has(params.skillId));
+    if (zeroDamageHit) {
+      this.applyZeroDamageHit(monster, params);
+      return;
+    }
     const extraEcho = params.hitContext?.extraEcho === true;
     const suppressProcs = extraEcho || params.hitContext?.suppressEquipmentProcs === true || (this.overflowRules && params.autoCast === true);
     const guardReduction = this.bossAttacks.guardReduction(monster, this.elapsedMs);

@@ -640,9 +640,12 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const id = 'frost_diver';
     const { sim } = startBattle(id, rank);
     addTarget(sim, 75);
-    for (let i = 0; i < 120; i++) {
-      if (hitAmounts(step(sim, 1), id).length > 0) break;
+    // 冰凍術本體 0 傷害（原作 dmg:F(0)），改以凍結狀態判斷命中時機。
+    for (let i = 0; i < 600; i++) {
+      step(sim, 1);
+      if ((sim.getState().monsters[0]?.statuses.freezeMs ?? 0) > 0) break;
     }
+    expect(hitAmounts([], id)).toHaveLength(0);
     const freezeMs = 2250;
     expect(sim.getState().monsters[0]?.statuses.freezeMs).toBeCloseTo(freezeMs - STEP_MS);
   });

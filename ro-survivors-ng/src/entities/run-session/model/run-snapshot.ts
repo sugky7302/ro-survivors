@@ -82,6 +82,8 @@ export interface RunSnapshotV1 {
   readonly affixPoolRules?: 1;
   /** 入場實例與孔位資料，供新規則續玩。 */
   readonly affixLoadout?: LoadoutRecord;
+  /** 1 = 原作 0 傷害技能不套用退回傷害。舊快照省略時沿用舊版的 14 點基礎傷害。 */
+  readonly zeroDamageSkillRules?: 1;
   /** 保留同局的結算識別碼，續玩仍用原值。 */
   readonly runId?: string;
   /** 新制戰鬥保存入場裝備，續玩時使用同一份孔位和詞條。 */
@@ -183,6 +185,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['affixPoolRules'] !== undefined && value['affixPoolRules'] !== 1) return false;
   if (value['affixLoadout'] !== undefined && !isLoadoutRecord(value['affixLoadout'])) return false;
   if (value['bossLootRules'] !== undefined && value['bossLootRules'] !== 1) return false;
+  if (value['zeroDamageSkillRules'] !== undefined && value['zeroDamageSkillRules'] !== 1) return false;
   if (value['meatPickupRules'] !== undefined && value['meatPickupRules'] !== 1) return false;
   if (value['soulCharge'] !== undefined &&
     (typeof value['soulCharge'] !== 'number' || !Number.isSafeInteger(value['soulCharge']) || value['soulCharge'] < 0)) {
