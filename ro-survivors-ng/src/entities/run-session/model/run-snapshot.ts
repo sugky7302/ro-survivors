@@ -66,6 +66,8 @@ export interface RunSnapshotV1 {
   readonly skillPoolRules?: 1;
   /** 本局使用調降後的前期經驗曲線。缺少欄位時使用原作曲線。 */
   readonly earlyExpRules?: 1;
+  /** 本局一般生成從整關怪物聯集抽（原作 mixPool）。缺少欄位時沿用逐波怪物池。 */
+  readonly stageMixPoolRules?: 1;
   /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */
   readonly damagePotionRules?: 1;
   /** 本局執行冰箭術極寒、雷擊術連鎖與聖靈召喚充能。舊快照省略時沿用舊戰鬥行為。 */

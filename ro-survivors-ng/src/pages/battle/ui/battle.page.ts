@@ -715,7 +715,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         if (url) this.battleSfx.preloadSfx(url);
       }
       const expandedContent = config.expandedContent;
-      const script = resolveStageScript(stageId, expandedContent);
+      // 舊續玩與舊重播沒有旗標，沿用原本的逐波怪物池。
+      // TODO: docs/run-exp/PLAN.md - 原作 mixPool 會改變全關卡的怪物組成，
+      // 等專屬批次重新校正依生成順序的整合測試後再把新局預設改為 true。
+      const stageMixPoolRules = replay
+        ? replay.stageMixPoolRules === 1
+        : resume && snapshot ? snapshot.stageMixPoolRules === 1 : false;
+      const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules);
       const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : script.mapId;
       this.mapId = mapId;
       const mapUrl = resolveManifestMapUrl(manifest, mapId);
@@ -806,7 +812,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         expandedContent,
         seed: this.recordSeed,
       };
-      this.baseInitConfig = baseInit;
+      this.baseInitConfig = { ...baseInit, stageMixPoolRules };
       this.simulator = createBattleSimulator();
       if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
       this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, baseInit) : this.simulator.init(baseInit);
@@ -2437,6 +2443,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.overflowRules && { overflowRules: 1 as const }),
           ...(this.state?.skillPoolRules && { skillPoolRules: 1 as const }),
           ...(this.state?.earlyExpRules && { earlyExpRules: 1 as const }),
+          ...(this.state?.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
           ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),
           ...(this.state?.deityCombatRules && { deityCombatRules: 1 as const }),
           ...(this.state?.bossLootRules && { bossLootRules: 1 as const }),

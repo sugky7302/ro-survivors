@@ -107,6 +107,8 @@ export interface LocalTowerReplay {
   readonly skillPoolRules?: 1;
   /** 錄製時使用調降後的前期經驗曲線。缺少欄位時維持原作曲線。 */
   readonly earlyExpRules?: 1;
+  /** 本局一般生成從整關怪物聯集抽（原作 mixPool）。缺少欄位時沿用逐波怪物池。 */
+  readonly stageMixPoolRules?: 1;
   /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */
   readonly damagePotionRules?: 1;
   /** 錄製時套用首領裝備機率上限。缺少欄位時沿用原作的高難度飽和規則。 */

@@ -947,6 +947,8 @@ export interface BattleState {
   readonly skillPoolRules?: true;
   /** 本局使用調降後的前期經驗門檻。 */
   readonly earlyExpRules?: true;
+  /** 本局一般生成與獸潮從整關怪物聯集抽（原作 mixPool）。舊快照和舊重播省略。 */
+  readonly stageMixPoolRules?: true;
   /** 場次使用新版傷害藥水倍率，供錄製重播保存。 */
   readonly damagePotionRules?: true;
   /** 本局執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）。舊快照與舊重播省略。 */
@@ -1054,6 +1056,8 @@ export interface BattleInitConfig {
   readonly skillPoolRules?: boolean;
   /** 舊續玩與舊重播指定 false，使用原作經驗曲線。 */
   readonly earlyExpRules?: boolean;
+  /** 舊續玩與舊重播指定 false，沿用逐波怪物池。 */
+  readonly stageMixPoolRules?: boolean;
   /** 舊續玩與重播傳入 false。新場次預設使用新版倍率。 */
   readonly damagePotionRules?: boolean;
   /** 舊續玩與舊重播指定 false，不執行神祇的戰鬥效果。 */

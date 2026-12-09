@@ -17,6 +17,7 @@ import {
 } from '@entities/stage';
 
 import { bossAttackDefinitions, bossPhaseDefinitions } from './boss-attacks/catalog';
+import { STORY_MAPS } from './story/story-data';
 import { THRONE_CENTER, THRONE_PERCH, THRONE_RADIUS } from './boss-attacks/goblin-throne';
 import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
 import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint, sweepGroundMotion } from './nearest-walkable';
@@ -68,6 +69,13 @@ export interface ResolvedStageScript {
   readonly waves: readonly StageWaveDefinition[];
   readonly bosses: readonly (StageBossSpawn & { readonly t: number })[];
   readonly defaultPool: readonly string[];
+  /**
+   * 原作 `mixPool`：整關所有波次怪物池的聯集（僅普通怪物）。
+   * 有值時一般生成與獸潮都從這裡抽，波次池只決定血量與傷害的基準。
+   */
+  readonly mixPool?: readonly string[];
+  /** 各波次怪物池的平均血量與傷害，供 `mixPool` 模式的縮放（原作 `waveRef`）。 */
+  readonly waveRefs?: readonly { readonly hp: number; readonly damage: number }[];
   readonly eliteMonsterId?: string;
 }
 
@@ -184,7 +192,16 @@ export interface WaveSpawnerState {
 }
 
 /** 解析關卡 ID。職業經驗門檻獨立於倍率，劇情關沿用所屬關卡的門檻。 */
-export function resolveStageScript(stageId: string, expandedContent = false): ResolvedStageScript {
+/**
+ * 解析關卡腳本。
+ *
+ * `mixPoolRules` 為原作 `mixPool` 行為（整關怪物聯集生成）。目前預設關閉，
+ * 因為它會改變所有關卡的怪物組成與既有整合測試的生成順序；
+ * 待重新校正那些測試後再於新局預設開啟（見 docs/run-exp/PLAN.md）。
+ */
+export function resolveStageScript(
+  stageId: string, expandedContent = false, mixPoolRules = false,
+): ResolvedStageScript {
   const stage = getStageById(stageId, expandedContent);
   const special = stage ? undefined : getSpecialStageById(stageId);
   const jobCap = stage?.jobCap ?? special?.jobCap
@@ -205,6 +222,27 @@ export function resolveStageScript(stageId: string, expandedContent = false): Re
     (stage?.waves && stage.waves.length > 0 ? stage.waves : special?.waves) ?? [
       { from: 0, to: runLengthSec, pool: defaultPool, perSecond: 1.5, maxAlive: 50 },
     ];
+
+  // 原作 `Co`：非故事、非無盡且有多個波次時，整關怪物池取聯集，
+  // 一般生成與獸潮都從聯集抽；波次池只保留血量與傷害基準。
+  const isStoryStage = Boolean(stage?.story) || stageId in STORY_MAPS;
+  const mixPoolActive = mixPoolRules && !isStoryStage && stageId !== 'endless' && waves.length > 1;
+  const mixPool = mixPoolActive
+    ? [...new Set(waves.flatMap((wave) => wave.pool))]
+      .filter((id) => getMonster(id)?.tier === MonsterTier.Normal)
+    : undefined;
+  const waveRefs = mixPoolActive
+    ? waves.map((wave) => {
+      const pool = wave.pool
+        .map((id) => getMonster(id))
+        .filter((monster): monster is MonsterDef => monster?.tier === MonsterTier.Normal);
+      const size = Math.max(1, pool.length);
+      return {
+        hp: pool.reduce((sum, monster) => sum + monster.hp, 0) / size,
+        damage: pool.reduce((sum, monster) => sum + monster.damage, 0) / size,
+      };
+    })
+    : undefined;
 
   const rawBosses: StageBossSpawn[] = [];
   if (stage) {
@@ -239,6 +277,8 @@ export function resolveStageScript(stageId: string, expandedContent = false): Re
     waves,
     bosses,
     defaultPool,
+    ...(mixPool && mixPool.length > 0 && { mixPool }),
+    ...(waveRefs && { waveRefs }),
     ...(stage?.eliteMonsterId && { eliteMonsterId: stage.eliteMonsterId }),
   };
 }
@@ -339,6 +379,12 @@ export function pickSpawnPoint(
 }
 
 /** 建立一隻經過難度／波次／精英／Tier 3 縮放的怪物實例（對齊 `Co.spawnEnemy`） */
+/** 依經過秒數取得目前波次索引；超出範圍時沿用最後一波（原作 `Co.spawnEnemy`）。 */
+function waveRefIndex(waves: readonly StageWaveDefinition[], elapsedSec: number): number {
+  const index = waves.findIndex((wave) => elapsedSec >= wave.from && elapsedSec < wave.to);
+  return index < 0 ? Math.max(0, waves.length - 1) : index;
+}
+
 export function createRuntimeMonster(params: {
   readonly id: number;
   readonly defId: string;
@@ -369,8 +415,16 @@ export function createRuntimeMonster(params: {
   const mobDmgMult = scaleByTier3Modifiers(params.difficulty.damage, t3Count);
   const timeGrowth = isBoss ? 1 : 1 + params.elapsedSec / DEFAULT_HP_GROWTH_SEC;
 
-  let hp = def.hp * timeGrowth * mobHpMult * NON_ENDLESS_HP_FACTOR;
-  let dmg = def.damage * mobDmgMult;
+  // 原作 `Co.spawnEnemy`：mixPool 模式下以目前波次池的平均血量／傷害縮放，
+  // 讓「整關怪物都會出現」的同時維持各波次的難度曲線。
+  const waveRef = !isBoss && params.script?.mixPool
+    ? params.script.waveRefs?.[waveRefIndex(params.script.waves, params.elapsedSec)]
+    : undefined;
+  const waveHpScale = waveRef && def.hp > 0 ? waveRef.hp / def.hp : 1;
+  const waveDamageScale = waveRef && def.damage > 0 ? waveRef.damage / def.damage : 1;
+
+  let hp = def.hp * waveHpScale * timeGrowth * mobHpMult * NON_ENDLESS_HP_FACTOR;
+  let dmg = def.damage * waveDamageScale * mobDmgMult;
   let gemMult = params.gemExpMult;
   const speedMult = params.speedMult ?? 1;
 
@@ -666,7 +720,8 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   // 4. 更新目前波次
   const { index, wave } = findCurrentWave(script, elapsedSec);
   state.waveIndex = index;
-  const pool = wave.pool.length > 0 ? wave.pool : script.defaultPool;
+  // 原作 `Co`：有 mixPool 時一般生成也從整關聯集抽。
+  const pool = script.mixPool ?? (wave.pool.length > 0 ? wave.pool : script.defaultPool);
 
   // 5. 獸潮生成（對齊 `Co.horde` 與王座的 `hordeAtWalls`）
   const eventsMult = Math.max(0.25, difficulty.events);

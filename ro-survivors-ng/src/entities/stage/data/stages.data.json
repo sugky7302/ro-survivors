@@ -138,7 +138,8 @@
         }
       ],
       "name": "stage.prontera.name",
-      "place": "stage.prontera.place"
+      "place": "stage.prontera.place",
+      "jobExp": 0.25
     },
     {
       "id": "sewer",
@@ -238,7 +239,8 @@
         }
       ],
       "name": "stage.sewer.name",
-      "place": "stage.sewer.place"
+      "place": "stage.sewer.place",
+      "jobExp": 1.0
     },
     {
       "id": "sunken",
@@ -331,7 +333,8 @@
         }
       ],
       "name": "stage.sunken.name",
-      "place": "stage.sunken.place"
+      "place": "stage.sunken.place",
+      "jobExp": 2.0
     },
     {
       "id": "byalan",
@@ -441,7 +444,8 @@
         }
       ],
       "name": "stage.byalan.name",
-      "place": "stage.byalan.place"
+      "place": "stage.byalan.place",
+      "jobExp": 1.8
     },
     {
       "id": "payon",
@@ -578,7 +582,9 @@
         }
       ],
       "name": "stage.payon.name",
-      "place": "stage.payon.place"
+      "place": "stage.payon.place",
+      "jobExp": 2.2,
+      "charExp": 0.02
     },
     {
       "id": "payon_cave",
@@ -694,7 +700,9 @@
         }
       ],
       "name": "stage.payonCave.name",
-      "place": "stage.payonCave.place"
+      "place": "stage.payonCave.place",
+      "jobExp": 3.0,
+      "charExp": 0.02
     },
     {
       "id": "prt_castle",
@@ -1334,7 +1342,8 @@
         }
       ],
       "name": "stage.louyang.name",
-      "place": "stage.louyang.place"
+      "place": "stage.louyang.place",
+      "jobExp": 3.0
     }
   ],
   "specials": {

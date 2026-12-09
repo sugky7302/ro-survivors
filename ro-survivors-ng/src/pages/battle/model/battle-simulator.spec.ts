@@ -234,7 +234,7 @@ describe('地上的肉與 HP', () => {
 
 describe('後期關卡職業經驗門檻（原作 ec5e6d2）', () => {
   it.each([
-    [1, 32, undefined], [11, 32, undefined], [12, 3, undefined], [13, 0, 12],
+    [1, 8, undefined], [11, 8, undefined], [12, 1, undefined], [13, 0, 12],
   ])('普隆德拉 Job Lv %i 的角色取得 %i Job 經驗', (jobLevel, jobExpGained, zeroJobExpStageCap) => {
     const config = createTestConfig();
     const sim = createBattleSimulator();
@@ -257,17 +257,18 @@ describe('後期關卡職業經驗門檻（原作 ec5e6d2）', () => {
   });
 
   it.each([
-    { stageId: 'prontera', job: 'knight', jobLevel: 1, expected: 0, cap: { level: 12, rank: 1 } },
-    { stageId: 'payon_cave', job: 'knight', jobLevel: 1, expected: 0, cap: { level: 49, rank: 1 } },
-    { stageId: 'geffen', job: 'knight', jobLevel: 1, expected: 96, cap: undefined },
-    { stageId: 'geffen', job: 'swordsman', jobLevel: 49, expected: 96, cap: undefined },
-  ] as const)('$stageId 對 $job Job Lv $jobLevel 以累計等級比較門檻', ({ stageId, job, jobLevel, expected, cap }) => {
+    // payon_cave 的原作 charExp 為 0.02，基礎經驗只有 1。
+    { stageId: 'prontera', job: 'knight', jobLevel: 1, base: 25, expected: 0, cap: { level: 12, rank: 1 } },
+    { stageId: 'payon_cave', job: 'knight', jobLevel: 1, base: 1, expected: 0, cap: { level: 49, rank: 1 } },
+    { stageId: 'geffen', job: 'knight', jobLevel: 1, base: 25, expected: 96, cap: undefined },
+    { stageId: 'geffen', job: 'swordsman', jobLevel: 49, base: 25, expected: 96, cap: undefined },
+  ] as const)('$stageId 對 $job Job Lv $jobLevel 以累計等級比較門檻', ({ stageId, job, jobLevel, base, expected, cap }) => {
     const config = createTestConfig({ stageId });
     const sim = createBattleSimulator();
     sim.init({ ...config, character: { ...config.character, job, jobLevel } });
     killSteamrider(sim);
     const summary = sim.abort();
-    expect(summary).toMatchObject({ baseExpGained: 25, jobExpGained: expected });
+    expect(summary).toMatchObject({ baseExpGained: base, jobExpGained: expected });
     expect(summary.zeroJobExpStageCap).toEqual(cap);
   });
 
@@ -619,7 +620,8 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
   ])('無天賦時前期經驗規則 $earlyExpRules 維持固定種子的 60 秒戰鬥結果',
     ({ earlyExpRules, expected }) => {
       const sim = createBattleSimulator();
-      sim.init(createTestConfig({ rng: createSeededRng(42), earlyExpRules }));
+      // 舊重播同時沒有 mixPool 旗標，沿用逐波怪物池。
+      sim.init(createTestConfig({ rng: createSeededRng(42), earlyExpRules, stageMixPoolRules: earlyExpRules }));
       for (let i = 0; i < 1800; i++) {
         const state = sim.step(33, { moveX: Math.sin(i / 90), moveY: Math.cos(i / 70) });
         if (state.phase === 'picker') sim.choosePickerOption(0);
