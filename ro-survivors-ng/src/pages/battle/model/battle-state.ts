@@ -799,6 +799,8 @@ export type BattleEvent =
       readonly targetDefId?: string;
       readonly numberSeries?: DamageNumberSeries;
       readonly numberTargetId?: number;
+      /** 累計浮字沿用這次命中已算出的屬性倍率判斷色票。 */
+      readonly numberElementMult?: number;
       readonly numberFinishedAtMs?: number;
       readonly skillId: string;
       readonly element?: string;

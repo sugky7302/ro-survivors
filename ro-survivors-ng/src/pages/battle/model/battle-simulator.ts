@@ -4218,7 +4218,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const hpBeforeHit = monster.hp;
     const baseDamage = result.damageBeforeOverflow ?? result.amount;
     this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
-      undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs, params.numberSeries);
+      undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs, params.numberSeries, result.elementMult);
     // 聖靈召喚神祇「靈魂充能」：每次擊殺累積 1 層，原作在確認目標倒下後立即加層。
     if (this.deityCombatRules && params.hitFlags?.['soulCharge'] && monster.dead) {
       this.soulCharge += 1;
@@ -4379,6 +4379,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     critTier?: number,
     suppressProcs = false,
     numberSeries?: DamageNumberSeries,
+    numberElementMult?: number,
   ): void {
     if (!this.canTargetMonster(monster) || amount <= 0) return;
     const clampedDamage = Math.min(monster.hp, amount);
@@ -4397,6 +4398,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       isPlayerTarget: false,
       targetDefId: monster.defId,
       ...(numberSeries && { numberSeries, numberTargetId: monster.id }),
+      ...(numberSeries && numberElementMult !== undefined && numberElementMult !== 1 && { numberElementMult }),
       ...(numberSeries && killed && { numberFinishedAtMs: this.elapsedMs + (feedbackDelayMs ?? 0) }),
       skillId,
       element,

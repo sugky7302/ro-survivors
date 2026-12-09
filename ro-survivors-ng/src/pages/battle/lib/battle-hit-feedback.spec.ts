@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Matrix4, PerspectiveCamera, Scene, Sprite } from 'three';
+import { Matrix4, PerspectiveCamera, Scene, Sprite, Vector3 } from 'three';
 import type { AssetManifest } from '@shared/lib/assets';
 import { BattleDamageNumbers, criticalNumberPose, criticalNumberStyle } from './battle-damage-numbers';
 import { BattleSpriteBatches } from './battle-sprite-batches';
@@ -111,14 +111,59 @@ describe('暴擊浮字', () => {
     expect(criticalNumberPose(1500, 1, false, false).opacity).toBe(0);
   });
 
-  it('一般傷害浮字預設走原作拋物線，開啟直線模式才直線上飄', () => {
-    const arc = criticalNumberPose(160, 0, false, false);
-    expect(arc.lift).toBeGreaterThan(0);
-    expect(arc.drift).toBeGreaterThan(0);
-    expect(criticalNumberPose(1500, 0, false, false).lift).toBeLessThan(0);
-    const straight = criticalNumberPose(160, 0, true, false);
-    expect(straight.drift).toBe(0);
-    expect(straight.lift).toBeGreaterThan(0);
+  it('拋物線依原作飛行 1500 毫秒，結尾不夾住高度', () => {
+    for (const tier of [0, 1]) {
+      const quarter = criticalNumberPose(250, tier, false, false);
+      expect(quarter.lift).toBeCloseTo(50.661616);
+      expect(quarter.drift).toBeCloseTo(43.333333);
+      expect(quarter.scale).toBeCloseTo(2.125 * 5 / 6);
+      expect(quarter.opacity).toBeCloseTo(5 / 6);
+      expect(criticalNumberPose(1000, tier, false, false).lift).toBeCloseTo(-193.333333);
+      expect(criticalNumberPose(1500, tier, false, false)).toEqual({
+        lift: -430, drift: 260, scale: 0, opacity: 0,
+      });
+    }
+  });
+
+  it('直線模式依實際行進時間上升與平移，最後四成才淡出', () => {
+    expect(criticalNumberPose(540, 0, true, false, 20)).toMatchObject({ scale: 1, opacity: 1 });
+    const pose = criticalNumberPose(720, 0, true, false, -20);
+    expect(pose.lift).toBeCloseTo(43.2);
+    expect(pose.drift).toBeCloseTo(-14.4);
+    expect(pose.opacity).toBeCloseTo(0.5);
+    expect(criticalNumberPose(900, 0, true, false, 20)).toEqual({ lift: 54, drift: 18, scale: 1, opacity: 0 });
+    expect(criticalNumberPose(150, 0, true, false, 10, 600)).toEqual({ lift: 36, drift: 6, scale: 1, opacity: 1 });
+    expect(criticalNumberPose(540, 0, true, true, 20)).toEqual({ lift: 0, drift: 0, scale: 1, opacity: 1 });
+  });
+
+  it('相機俯角影響垂直位移，水平位移與大小採用地面比例上限', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return { canvas: this, strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 8);
+    const camera = new PerspectiveCamera(45, 1.6, 1, 30000);
+    camera.position.set(350, 170, 360);
+    camera.lookAt(HIT.x, 32, HIT.y);
+    camera.updateMatrixWorld();
+    const pixels = 400 / Math.tan(camera.fov * Math.PI / 360);
+    try {
+      numbers.add({ ...HIT, crit: true }, '#ffffff', 0);
+      numbers.update(500, false, camera.matrixWorld, 500, undefined, pixels);
+      const [sprite] = scene.children as Sprite[];
+      const liftScale = 1 / Math.max(0.5, camera.matrixWorld.elements[5]);
+      const groundDepth = -new Vector3(HIT.x, 8, HIT.y).applyMatrix4(camera.matrixWorldInverse).z;
+      const anchored = new Vector3(HIT.x, 8 + (60 + 140 - 290 / 3) * liftScale, HIT.y).project(camera);
+      const groundScale = Math.min(2.5, pixels / groundDepth);
+      const actual = sprite!.position.clone().project(camera);
+      expect((actual.x - anchored.x) * 640).toBeCloseTo(260 / 3 * groundScale);
+      expect(actual.y).toBeCloseTo(anchored.y, 10);
+      const raisedDepth = -sprite!.position.clone().applyMatrix4(camera.matrixWorldInverse).z;
+      expect(sprite!.scale.y * pixels / raisedDepth).toBeCloseTo(72 * 2.125 * 2 / 3 * groundScale);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
   });
 
   it('一般傷害、治療與受傷的字級為同時點一階暴擊的八成', () => {
@@ -242,21 +287,13 @@ describe('暴擊浮字', () => {
     }
   });
 
-  it('累計固定在同一錨點，舊字先淡出才換字，總額顯示後才起飛', () => {
+  it('累計沿用同一浮字，更新時年齡最多為 150 毫秒並逐幀收回彈大比例', () => {
     const paints: { text: string; color: string }[] = [];
-    const shadows: { color: string; blur: number; composite: string }[] = [];
-    const strokeText = vi.fn();
-    const clearRect = vi.fn();
+    const drawImage = vi.fn();
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return {
-        canvas: this, strokeText, clearRect, fillStyle: '', save: vi.fn(), restore: vi.fn(),
-        /** 記錄累計貼圖使用的陰影與合成方式。 */
-        drawImage(this: CanvasRenderingContext2D) {
-          shadows.push({
-            color: this.shadowColor, blur: this.shadowBlur, composite: this.globalCompositeOperation,
-          });
-        },
-        /** 記錄重繪數字的字串與色票。 */
+        canvas: this, strokeText: vi.fn(), clearRect: vi.fn(), drawImage,
+        /** 記錄累計重繪的色票。 */
         fillText(this: CanvasRenderingContext2D, text: string) {
           paints.push({ text, color: String(this.fillStyle) });
         },
@@ -265,101 +302,73 @@ describe('暴擊浮字', () => {
     const scene = new Scene();
     const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
     const camera = new Matrix4();
-    const series = { endsAtMs: 650 };
-    const firebolt = { ...HIT, skillId: 'firebolt', numberSeries: series, numberTargetId: 1 };
+    const hit = { ...HIT, skillId: 'firebolt', numberSeries: { endsAtMs: 700 }, numberTargetId: 1 };
     try {
+      const burst = new Image(80, 50);
+      Object.defineProperty(numbers, 'burst', { value: burst });
       numbers.applySettings({ numberDisplay: 'compact' });
-      numbers.add({ ...firebolt, amount: 100_000 }, '#fff', 450);
-      const first = scene.children[0] as Sprite;
-      const texture = first.material.map;
-      const height = first.scale.y;
-      numbers.add({ ...firebolt, numberTargetId: 2, x: 140, amount: 60_000 }, '#fff', 450);
-      numbers.update(100, false, camera, 550, () => ({ x: 102, y: 0, z: 200 }));
-      expect(first.position.toArray()).toEqual([102, 92, 200]);
+      numbers.add({ ...hit, amount: 100_000 }, '#ffffff', 0);
+      const sprite = scene.children[0] as Sprite;
+      const texture = sprite.material.map;
+      const height = sprite.scale.y;
+      numbers.update(400, false, camera, 400);
+      numbers.add({ ...hit, x: HIT.x + 70, amount: 200_000, numberElementMult: 1.5 }, '#ffffff', 400, 400);
+      numbers.update(0, false, camera, 400);
+      const reset = criticalNumberPose(150, 0, false, false);
+      expect(sprite.position.x).toBeCloseTo(HIT.x + reset.drift);
+      expect(sprite.scale.y).toBeCloseTo(height * reset.scale * 1.35);
+      expect(sprite.material.opacity).toBeCloseTo(reset.opacity);
 
-      numbers.add({ ...firebolt, amount: 200_000, crit: true, critTier: 2 }, '#fff', 550, 550);
-      numbers.add({ ...firebolt, numberTargetId: 2, x: 140, amount: 50_000 }, '#fff', 550, 550);
-      const anchor = [100, 92, 200];
-      numbers.update(0, false, camera, 550);
-      numbers.update(16, false, camera, 566);
-      expect(first.material.opacity).toBeCloseTo(0.5);
-      expect(first.position.toArray()).toEqual(anchor);
-      expect(paints).not.toContainEqual({ text: '300K', color: '#ffffff' });
-
-      numbers.update(16, false, camera, 582);
-      expect(first.material.opacity).toBe(0);
-      expect(paints).toContainEqual({ text: '300K', color: '#ffffff' });
-      numbers.update(16, false, camera, 598);
-      expect(first.material.opacity).toBeCloseTo(0.5);
-      numbers.update(16, false, camera, 614);
-      expect(first.material.opacity).toBe(1);
-      expect(first.position.toArray()).toEqual(anchor);
-      expect(scene.children).toHaveLength(3);
-      expect(scene.children[2]?.renderOrder).toBe(21);
-      expect(first.material.map).toBe(texture);
-      expect(first.scale.y).toBe(height);
-      expect(strokeText).toHaveBeenCalledTimes(1);
-      strokeText.mockClear();
-
-      numbers.add({ ...firebolt, amount: 120_000 }, '#fff', 650, 650);
-      numbers.add({ ...firebolt, amount: 180_000 }, '#fff', 650, 650);
-      numbers.update(36, false, camera, 650);
-      numbers.update(31, false, camera, 681);
-      expect(first.position.toArray()).toEqual(anchor);
-      expect(paints).not.toContainEqual({ text: '600K', color: '#f6ff02' });
-      numbers.update(1, false, camera, 682);
-      expect(first.material.opacity).toBe(0);
-      expect(paints.slice(-2)).toEqual([{ text: '600K', color: '#f6ff02' }, { text: '110K', color: '#f6ff02' }]);
-      numbers.update(32, false, camera, 714);
-      expect(first.material.opacity).toBe(1);
-      expect(strokeText).not.toHaveBeenCalled();
-      expect(shadows).toEqual(Array.from({ length: 6 }, () => [
-        { color: '#101420', blur: 3, composite: 'destination-over' },
-        { color: 'rgba(16, 20, 32, 0.65)', blur: 2, composite: 'destination-over' },
-      ]).flat());
-      numbers.update(79, false, camera, 793);
-      expect(first.position.toArray()).toEqual(anchor);
-      numbers.update(1, false, camera, 794);
-      numbers.update(120, false, camera, 914);
-      expect(first.position.y).toBeGreaterThan(92);
-      expect(first.material.map).toBe(texture);
-      expect(clearRect).toHaveBeenCalledTimes(6);
+      numbers.update(70, false, camera, 470);
+      expect(sprite.scale.y).toBeCloseTo(height * criticalNumberPose(220, 0, false, false).scale * 1.175);
+      numbers.update(70, false, camera, 540);
+      expect(sprite.scale.y).toBeCloseTo(height * criticalNumberPose(290, 0, false, false).scale);
+      numbers.add({ ...hit, amount: 100_000, numberElementMult: 0.75 }, '#ffffff', 600, 600);
+      numbers.add({ ...hit, amount: 100_000, crit: true, critTier: 3 }, '#ffffff', 650, 650);
+      numbers.add({ ...hit, amount: 100_000, numberFinishedAtMs: 700 }, '#ffffff', 700, 700);
+      expect(paints).toEqual([
+        { text: '100K', color: '#ffffff' }, { text: '300K', color: '#ff9a4a' },
+        { text: '400K', color: '#a8b0b8' }, { text: '500K', color: '#ffe066' },
+        { text: '600K', color: '#ffe066' },
+      ]);
+      expect(drawImage.mock.calls.map(([source]) => source)).toEqual([burst, burst]);
+      expect(scene.children).toEqual([sprite]);
+      expect(sprite.material.map).toBe(texture);
+      numbers.update(1350, false, camera, 2050);
+      expect(scene.children).toHaveLength(0);
     } finally {
       numbers.dispose();
       canvas.mockRestore();
     }
   });
 
-  it('混合暴擊時累計值讓開星爆，暴擊保留在原錨點', () => {
+  it('直線累計重設年齡時保留已行進的位置與亂數速度', () => {
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
-      return {
-        canvas: this, clearRect: vi.fn(), strokeText: vi.fn(), fillText: vi.fn(),
-        drawImage: vi.fn(), save: vi.fn(), restore: vi.fn(),
-      } as unknown as CanvasRenderingContext2D;
+      return { canvas: this, strokeText: vi.fn(), clearRect: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
     });
-    const drawImage = vi.fn();
-    const overlay = { save: vi.fn(), restore: vi.fn(), drawImage } as unknown as CanvasRenderingContext2D;
-    const numbers = new BattleDamageNumbers(new Scene(), { icons: {}, sprites: {} } as AssetManifest, () => 0, true);
-    const hit = { ...HIT, numberSeries: { endsAtMs: 100 }, numberTargetId: 1 };
+    const random = vi.spyOn(globalThis.crypto, 'getRandomValues').mockReturnValue(new Uint32Array([0xc0000000]));
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    const hit = { ...HIT, numberSeries: { endsAtMs: 650 }, numberTargetId: 1 };
+    const camera = new Matrix4();
     try {
-      numbers.add(hit, '#fff', 0);
-      numbers.add({ ...hit, crit: true }, '#fff', 100);
-      const project = () => ({ x: 320, y: 240, scale: 3 });
-      numbers.drawCritical(overlay, 640, 480, project);
-      numbers.drawTotals(overlay, project);
-      expect(drawImage).toHaveBeenCalledTimes(2);
-      const [critical, total] = drawImage.mock.calls;
-      expect(critical![2] + critical![4] / 2).toBe(240);
-      const criticalInkTop = 240 - critical![4] * 32 / 96 / 2;
-      const totalInkBottom = total![2] + total![4] / 2 + total![4] * 32 / 40 / 2;
-      expect(totalInkBottom).toBeLessThan(criticalInkTop);
+      numbers.applySettings({ straightNumbers: true });
+      numbers.add(hit, '#ffffff', 0);
+      const sprite = scene.children[0] as Sprite;
+      numbers.update(500, false, camera, 500);
+      numbers.add(hit, '#ffffff', 500, 500);
+      numbers.update(100, false, camera, 600);
+      expect(random).toHaveBeenCalledTimes(1);
+      expect(sprite.position.toArray()).toEqual([HIT.x + 6, 96, HIT.y]);
+      expect(sprite.material.opacity).toBe(1);
     } finally {
       numbers.dispose();
       canvas.mockRestore();
+      random.mockRestore();
     }
   });
 
-  it('單段累計結束後移入 WebGL 批次，Canvas 2D 繼續繪製多段總額', () => {
+  it('減少動態效果時單段結束後移入 WebGL，累計維持頭頂位置', () => {
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return {
         canvas: this, clearRect: vi.fn(), strokeText: vi.fn(), fillText: vi.fn(),
@@ -377,7 +386,7 @@ describe('暴擊浮字', () => {
       numbers.add(hit, '#fff', 0);
       numbers.add({ ...hit, numberTargetId: 2 }, '#fff', 0);
       numbers.add({ ...hit, numberTargetId: 2 }, '#fff', 100);
-      numbers.update(0, false, camera.matrixWorld, 180);
+      numbers.update(0, true, camera.matrixWorld, 180);
       numbers.drawTotals(overlay, () => ({ x: 320, y: 240, scale: 1 }));
       batches.prepare(camera);
       expect(drawImage).toHaveBeenCalledTimes(1);

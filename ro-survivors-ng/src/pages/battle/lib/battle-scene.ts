@@ -605,6 +605,7 @@ export class BattleScene {
   // 原作 `Vt.zoom` 由廣場沿用：大廳建構子 `ut.targetZoom=Math.max(ut.targetZoom,.3)`
   // （main @847491），戰鬥不會重置，所以正常流程進入戰鬥時 zoom = 0.3、距離 ZH(0.3) ≈ 1603。
   private cameraZoom = 0.3;
+  private numberLiftScale = 1;
   private targetZoom = 0.3;
   private viewportWidth = 1280;
   private viewportHeight = 800;
@@ -873,8 +874,10 @@ export class BattleScene {
     this.updateRangedSprites(dtSec * 1000);
     this.mageVisuals.update(skillVisualDt, this.fxOpacity);
 
-    this.damageNumbers.update(deltaMs, reducedMotion, this.world.cameraRef.matrixWorld, elapsedMs,
-      (id) => this.monsterBillboards.get(id)?.groundAnchor);
+    const numberCamera = this.world.cameraRef;
+    const focalLengthPx = this.viewportHeight / (2 * Math.tan(numberCamera.fov * Math.PI / 360));
+    this.damageNumbers.update(deltaMs, reducedMotion, numberCamera.matrixWorld, elapsedMs,
+      (id) => this.monsterBillboards.get(id)?.groundAnchor, focalLengthPx, this.numberLiftScale);
     this.renderCombatOverlay(visibleState);
     if (cinematicPlayer || player.dead) this.multiCastRemainingMs = 0;
     this.renderMultiCastNotice(
@@ -1025,6 +1028,8 @@ export class BattleScene {
     const fovMin = 10;
     const fovMax = 45;
     const pitch = farPitch + (nearPitch - farPitch) * Math.pow(zoom, 1.4);
+    // 原作 spriteLift 取預定俯角。地形抬高鏡頭時仍使用同一換算。
+    this.numberLiftScale = 1 / Math.max(0.5, Math.cos(pitch));
     const t = Math.min(1, zoom / 0.7);
     const fov = fovMin + (fovMax - fovMin) * t * t * (3 - 2 * t);
     const baseDist = farDist * Math.pow(nearDist / farDist, zoom);
@@ -1067,6 +1072,7 @@ export class BattleScene {
     cam.up.set(0, 1, 0);
     cam.lookAt(camera.target.x, ground + 32, camera.target.y);
     cam.updateMatrixWorld();
+    this.numberLiftScale = 1 / Math.max(0.5, cam.matrixWorld.elements[5]);
   }
 
   /** 回收場景網格與貼圖，允許呼叫端重複清理。 */
