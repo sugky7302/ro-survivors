@@ -47,6 +47,14 @@
             "type": "number",
             "minimum": 0
           },
+          "mobHp": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "mobAtk": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
           "reward": {
             "type": "number",
             "minimum": 0

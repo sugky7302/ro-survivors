@@ -33,6 +33,9 @@ const common = z.strictObject({
   jobCap: z.number().int().nonnegative().optional(),
   charExp: z.number().nonnegative().optional(),
   gemExp: z.number().nonnegative().optional(),
+  /** 原作 `script.mobHp`／`script.mobAtk`：關卡層級的怪物血量與傷害倍率。 */
+  mobHp: z.number().positive().optional(),
+  mobAtk: z.number().positive().optional(),
   reward: z.number().nonnegative().optional(),
   storyOnly: z.boolean().optional(),
   season: z.boolean().optional(),

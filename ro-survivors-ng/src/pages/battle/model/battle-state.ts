@@ -987,6 +987,8 @@ export interface BattleState {
   readonly earlyExpRules?: true;
   /** 本局一般生成與獸潮從整關怪物聯集抽（原作 mixPool）。舊快照和舊重播省略。 */
   readonly stageMixPoolRules?: true;
+  /** 本局套用原作怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）。舊快照和舊重播省略。 */
+  readonly monsterScalingRules?: true;
   /** 場次使用新版傷害藥水倍率，供錄製重播保存。 */
   readonly damagePotionRules?: true;
   /** 本局寶箱重抽只從寶箱池抽（新規則）。缺少欄位時沿用舊行為。 */
@@ -1104,6 +1106,8 @@ export interface BattleInitConfig {
   readonly earlyExpRules?: boolean;
   /** 舊續玩與舊重播指定 false，沿用逐波怪物池。 */
   readonly stageMixPoolRules?: boolean;
+  /** 新局套用原作的怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）；舊續玩與舊重播為 false。 */
+  readonly monsterScalingRules?: boolean;
   /** 輸出 `char_exp` 除錯事件（作弊局一律輸出）。 */
   readonly debugEvents?: boolean;
   /** 舊續玩與重播傳入 false。新場次預設使用新版倍率。 */

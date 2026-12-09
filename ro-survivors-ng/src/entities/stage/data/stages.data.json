@@ -981,7 +981,9 @@
         }
       ],
       "name": "stage.goblinCamp.name",
-      "place": "stage.goblinCamp.place"
+      "place": "stage.goblinCamp.place",
+      "mobHp": 0.791,
+      "mobAtk": 0.857
     },
     {
       "id": "goblin_throne",
@@ -1076,7 +1078,9 @@
         }
       ],
       "name": "stage.goblinThrone.name",
-      "place": "stage.goblinThrone.place"
+      "place": "stage.goblinThrone.place",
+      "mobHp": 0.791,
+      "mobAtk": 0.857
     },
     {
       "id": "pyramid",
@@ -1218,7 +1222,9 @@
         }
       ],
       "name": "stage.pyramid.name",
-      "place": "stage.pyramid.place"
+      "place": "stage.pyramid.place",
+      "mobHp": 0.791,
+      "mobAtk": 0.857
     },
     {
       "id": "louyang",

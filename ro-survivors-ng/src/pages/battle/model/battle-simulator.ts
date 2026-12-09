@@ -548,6 +548,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private overflowRules = true;
   /** 新局一般生成從整關怪物聯集抽（原作 mixPool）；舊續玩與舊重播缺少旗標時沿用逐波怪物池。 */
   private stageMixPoolRules = true;
+  /** 新局套用原作怪物縮放；舊續玩與舊重播缺少旗標時沿用滿值傷害。 */
+  private monsterScalingRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
   private deityCombatRules = true;
   /** 聖靈召喚神祇累積的靈魂充能層數，下次施放時轉為追加目標並清空。 */
@@ -600,6 +602,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.cheat = undefined;
     this.overflowRules = config.overflowRules !== false;
     this.stageMixPoolRules = config.stageMixPoolRules !== false;
+    this.monsterScalingRules = config.monsterScalingRules !== false;
     this.deityCombatRules = config.deityCombatRules !== false;
     this.soulCharge = 0;
     this.soulChargeAppliedAtMs = 0;
@@ -615,7 +618,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.difficulty = normalizeDifficulty({ ...config.difficulty });
 
     // 模擬器自行解析腳本時也要帶入版本旗標，否則舊續玩與舊重播會拿到 mixPool。
-    const script = resolveStageScript(config.stageId, this.expandedContent, config.stageMixPoolRules !== false);
+    const script = resolveStageScript(config.stageId, this.expandedContent, config.stageMixPoolRules !== false, config.monsterScalingRules !== false);
     this.secondJobSkillRules = config.secondJobSkillRules !== false && this.expandedContent &&
       !config.isStory && config.stageId !== 'endless' && !script.isArena;
     this.waveState = createWaveSpawnerState(script, this.difficulty);
@@ -1315,6 +1318,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.config.skillPoolRules !== false && { skillPoolRules: true as const }),
       ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
       ...(this.stageMixPoolRules && { stageMixPoolRules: true as const }),
+      ...(this.monsterScalingRules && { monsterScalingRules: true as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
       ...(this.config.chestRerollRules !== false && { chestRerollRules: true as const }),
       ...(this.deityCombatRules && { deityCombatRules: true as const }),
@@ -2054,6 +2058,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
         ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
         ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
+        ...(this.monsterScalingRules && { monsterScalingRules: 1 as const }),
         ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
         ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
         ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
@@ -2216,6 +2221,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       skillPoolRules: snap.skillPoolRules === 1,
       earlyExpRules: snap.earlyExpRules === 1,
       stageMixPoolRules: snap.stageMixPoolRules === 1,
+      monsterScalingRules: snap.monsterScalingRules === 1,
       damagePotionRules: snap.damagePotionRules === 1,
       chestRerollRules: snap.chestRerollRules === 1,
       deityCombatRules: snap.deityCombatRules === 1,

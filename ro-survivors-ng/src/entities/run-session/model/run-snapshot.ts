@@ -68,6 +68,8 @@ export interface RunSnapshotV1 {
   readonly earlyExpRules?: 1;
   /** 本局一般生成從整關怪物聯集抽（原作 mixPool）。缺少欄位時沿用逐波怪物池。 */
   readonly stageMixPoolRules?: 1;
+  /** 本局套用原作怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）。缺少欄位時沿用滿值傷害。 */
+  readonly monsterScalingRules?: 1;
   /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */
   readonly damagePotionRules?: 1;
   /** 本局寶箱重抽只從寶箱池抽。舊快照省略時沿用舊行為。 */

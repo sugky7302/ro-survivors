@@ -3,7 +3,7 @@ import { ChatLog } from '@entities/chat-log';
 import type { CheatCommand } from '@features/cheat-commands';
 import { ChatLogComponent } from '@widgets/chat-log';
 import { battleChatSkill, recordBattleChat } from '../model/battle-chat-log';
-import { BattlePickerChoice, BattlePickerChoiceKind, BattlePickupKind } from '../model/battle-state';
+import { BattlePickerChoice, BattlePickerChoiceKind, BattlePickupKind, type BattleEvent } from '../model/battle-state';
 import { SKILL_DEITY_RULE } from '../model/skill-deity';
 import {
   AfterViewInit,
@@ -578,6 +578,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private settlementAttempted = false;
   private runSettleId = newRunSettleId();
   private destroyed = false;
+  /** `?debug=events` 時把 `char_exp` 事件寫進 `window.__charExpLog`（只在除錯模式生效）。 */
+  private debugEvents: boolean = false;
   private loadedOnce = false;
   private querySub: { unsubscribe(): void } | null = null;
   private cheatStepCarry = 0;
@@ -642,6 +644,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
     this.characterId = character.id;
     const stageId = query.get('stageId') ?? 'prontera';
+    // 除錯模式：把每殺經驗寫進 window.__charExpLog 供 QA 讀取。
+    this.debugEvents = query.get('debug') === 'events';
     this.stageId = stageId;
     this.compactDrops.set(readCompactDrops(this.storage));
     const replayId = query.get('replayId');
@@ -720,7 +724,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const stageMixPoolRules = replay
         ? replay.stageMixPoolRules === 1
         : resume && snapshot ? snapshot.stageMixPoolRules === 1 : true;
-      const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules);
+      // 新局套用原作怪物縮放；舊續玩與舊重播缺少旗標時沿用滿值傷害。
+      const monsterScalingRules = replay
+        ? replay.monsterScalingRules === 1
+        : resume && snapshot ? snapshot.monsterScalingRules === 1 : true;
+      const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules, monsterScalingRules);
       const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : script.mapId;
       this.mapId = mapId;
       const mapUrl = resolveManifestMapUrl(manifest, mapId);
@@ -814,10 +822,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         expandedContent,
         seed: this.recordSeed,
       };
-      this.baseInitConfig = { ...baseInit, stageMixPoolRules };
+      this.baseInitConfig = {
+        ...baseInit, stageMixPoolRules, monsterScalingRules,
+        ...(this.debugEvents && { debugEvents: true }),
+      };
       this.simulator = createBattleSimulator();
       if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
-      this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, baseInit) : this.simulator.init(baseInit);
+      // 除錯旗標必須在 init 之前放進設定，模擬器才會輸出 char_exp 事件。
+      const initConfig: BattleInitConfig = this.debugEvents ? { ...baseInit, debugEvents: true } : baseInit;
+      this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, initConfig) : this.simulator.init(initConfig);
       this.lastCheckpoint = this.state.wave.elapsedMs;
       this.syncState();
       this.refreshStory();
@@ -1405,6 +1418,20 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * 把 `char_exp` 除錯事件累積到 `window.__charExpLog`。
+   *
+   * 只在 `?debug=events` 時呼叫，正常遊玩不會建立這個全域陣列。
+   */
+  private recordExpDebug(events: readonly BattleEvent[]): void {
+    const logs = events.filter((event) => event.type === 'char_exp');
+    if (logs.length === 0) return;
+    const target = this.canvasRef.nativeElement.ownerDocument.defaultView as
+      (Window & { __charExpLog?: unknown[] }) | null;
+    if (!target) return;
+    (target.__charExpLog ??= []).push(...logs);
+  }
+
   /** 消費戰鬥事件，並以最新模擬狀態繪製畫面。 */
   private render(tick: TickState): void {
     const scene = this.scene;
@@ -1413,6 +1440,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!scene || !simulator || !state) return;
     const story = this.story;
     const battleEvents = simulator.drainEvents();
+    if (this.debugEvents) this.recordExpDebug(battleEvents);
     if (!this.activeReplay()) {
       recordBattleChat(this.chat, battleEvents, this.translate, this.manifest ?? undefined);
       this.chat.flush(performance.now());
@@ -2468,6 +2496,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.skillPoolRules && { skillPoolRules: 1 as const }),
           ...(this.state?.earlyExpRules && { earlyExpRules: 1 as const }),
           ...(this.state?.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
+          ...(this.state?.monsterScalingRules && { monsterScalingRules: 1 as const }),
           ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),
           ...(this.state?.chestRerollRules && { chestRerollRules: 1 as const }),
           ...(this.state?.deityCombatRules && { deityCombatRules: 1 as const }),

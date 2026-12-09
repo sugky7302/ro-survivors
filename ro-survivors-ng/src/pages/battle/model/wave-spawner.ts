@@ -65,6 +65,12 @@ export interface ResolvedStageScript {
   readonly charExpMult: number;
   readonly gemExpMult: number;
   readonly isSeason: boolean;
+  /** 新局套用原作的怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）；舊續玩與舊重播為 false。 */
+  readonly monsterScalingRules?: boolean;
+  /** 關卡層級怪物血量倍率（原作 `script.mobHp`）。 */
+  readonly mobHpMult?: number;
+  /** 關卡層級怪物傷害倍率（原作 `script.mobAtk`）。 */
+  readonly mobAtkMult?: number;
   readonly isArena: boolean;
   readonly waves: readonly StageWaveDefinition[];
   readonly bosses: readonly (StageBossSpawn & { readonly t: number })[];
@@ -199,7 +205,7 @@ export interface WaveSpawnerState {
  * 舊續玩與舊重播解析腳本時傳 false，沿用逐波怪物池。
  */
 export function resolveStageScript(
-  stageId: string, expandedContent = false, mixPoolRules = true,
+  stageId: string, expandedContent = false, mixPoolRules = true, monsterScalingRules = true,
 ): ResolvedStageScript {
   const stage = getStageById(stageId, expandedContent);
   const special = stage ? undefined : getSpecialStageById(stageId);
@@ -274,6 +280,9 @@ export function resolveStageScript(
     gemExpMult,
     isSeason,
     isArena,
+    ...(monsterScalingRules && { monsterScalingRules: true as const }),
+    ...(stage?.mobHp !== undefined && { mobHpMult: stage.mobHp }),
+    ...(stage?.mobAtk !== undefined && { mobAtkMult: stage.mobAtk }),
     waves,
     bosses,
     defaultPool,
@@ -379,6 +388,19 @@ export function pickSpawnPoint(
   return { x: fallbackX, y: fallbackY };
 }
 
+/** 原作 `Co.spawnEnemy` 的 `g.damage`：怪物傷害在開場 450 秒內由 30% 爬升到 100%。 */
+const MOB_DAMAGE_RAMP_BASE = 0.3;
+const MOB_DAMAGE_RAMP_SEC = 450;
+
+/**
+ * 怪物前期傷害爬升倍率（原作 `g.damage = 0.3 + 0.7 * min(1, time / 450)`）。
+ *
+ * 只在 `monsterScalingRules` 開啟時套用；舊續玩與舊重播沿用原本的滿值傷害。
+ */
+export function mobDamageRamp(elapsedSec: number): number {
+  return MOB_DAMAGE_RAMP_BASE + (1 - MOB_DAMAGE_RAMP_BASE) * Math.min(1, Math.max(0, elapsedSec) / MOB_DAMAGE_RAMP_SEC);
+}
+
 /** 依經過秒數取得目前波次索引；超出範圍時沿用最後一波（原作 `Co.spawnEnemy`）。 */
 function waveRefIndex(waves: readonly StageWaveDefinition[], elapsedSec: number): number {
   const index = waves.findIndex((wave) => elapsedSec >= wave.from && elapsedSec < wave.to);
@@ -426,8 +448,16 @@ export function createRuntimeMonster(params: {
   // 角色 Base／Job 經驗取怪物原始 exp。只有結晶倍率採用原作的 b。
   const waveGemScale = waveRef && def.exp > 0 ? waveRef.exp / def.exp : 1;
 
-  let hp = def.hp * waveHpScale * timeGrowth * mobHpMult * NON_ENDLESS_HP_FACTOR;
-  let dmg = def.damage * waveDamageScale * mobDmgMult;
+  // 原作 `script.mobHp`／`script.mobAtk` 是關卡層級的怪物血量與傷害倍率（例如 payon_cave 系列 0.791／0.857）。
+  const script = params.script;
+  const monsterScaling = script?.monsterScalingRules === true;
+  const stageHpMult = monsterScaling ? (script?.mobHpMult ?? 1) : 1;
+  const stageDamageMult = monsterScaling ? (script?.mobAtkMult ?? 1) : 1;
+
+  let hp = def.hp * waveHpScale * timeGrowth * mobHpMult * stageHpMult * NON_ENDLESS_HP_FACTOR;
+  let dmg = def.damage * waveDamageScale * mobDmgMult * stageDamageMult;
+  // 原作 `g.damage`：開場怪物傷害只有 30%，450 秒後才到 100%。
+  if (monsterScaling && !isBoss) dmg *= mobDamageRamp(params.elapsedSec);
   let gemRamp = 1;
   const speedMult = params.speedMult ?? 1;
 

@@ -686,7 +686,11 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
     ({ earlyExpRules, expected }) => {
       const sim = createBattleSimulator();
       // 舊重播同時沒有 mixPool 旗標，沿用逐波怪物池。
-      sim.init(createTestConfig({ rng: createSeededRng(42), earlyExpRules, stageMixPoolRules: earlyExpRules }));
+      // 舊重播同時沒有怪物縮放旗標，沿用原本的滿值傷害。
+      sim.init(createTestConfig({
+        rng: createSeededRng(42), earlyExpRules,
+        stageMixPoolRules: earlyExpRules, monsterScalingRules: earlyExpRules,
+      }));
       for (let i = 0; i < 1800; i++) {
         const state = sim.step(33, { moveX: Math.sin(i / 90), moveY: Math.cos(i / 70) });
         if (state.phase === 'picker') sim.choosePickerOption(0);
