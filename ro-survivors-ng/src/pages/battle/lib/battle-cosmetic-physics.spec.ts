@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MeshBasicMaterial, NearestFilter, PerspectiveCamera, Scene, Vector3 } from 'three';
+import { CircleGeometry, MeshBasicMaterial, NearestFilter, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { createSpriteAtlasTexture } from '@shared/lib/world-renderer';
 import { BattleScene, pickupIconKey } from './battle-scene';
 import type { BattlePickupState } from '../model/battle-state';
@@ -21,6 +21,37 @@ describe('戰鬥掉落物的物理效果', () => {
     expect(pickupIconKey({ kind: 'gem', value: 3 })).toBe('gem_yellow');
     expect(pickupIconKey({ kind: 'gem', value: 10 })).toBe('gem_yellow');
     expect(pickupIconKey({ kind: 'gem', value: 11 })).toBe('gem_red');
+  });
+
+  it('三色結晶共用 0.75 倍顯示尺寸，寶箱和掉落物影子沿用原倍率', () => {
+    const image = document.createElement('canvas');
+    image.width = 24;
+    image.height = 24;
+    const asset = { image, frame: { x: 0, y: 0, w: 24, h: 24, originX: 12, originY: 20 } };
+    const world = { sceneRef: new Scene(), cameraRef: new PerspectiveCamera() };
+    const disc = new CircleGeometry();
+    const scene: BattleScene = Object.assign(Object.create(BattleScene.prototype), {
+      world, pickupViews: new Map(), pickupBeams: new Map(), pickupDisc: disc, pickupShadow: new MeshBasicMaterial(),
+      pickupTextures: new Map(['gem_blue', 'gem_yellow', 'gem_red', 'chest_wood'].map((key) => [key, asset])),
+    });
+    scene['renderPickups']({
+      pickups: [
+        { ...pickup, id: 1, value: 2 },
+        { ...pickup, id: 2, value: 3 },
+        { ...pickup, id: 3, value: 11 },
+        { ...pickup, id: 4, kind: 'chest' },
+      ],
+    }, [], 1000, false);
+
+    for (const id of [1, 2, 3, 4]) {
+      const { billboard, shadow } = scene['pickupViews'].get(id)!;
+      const scale = id === 4 ? 1.6 : 0.75;
+      expect(billboard.object3d.scale.toArray()).toEqual([scale, scale, scale]);
+      expect(shadow?.scale.toArray()).toEqual([9, 3.5, 1]);
+    }
+    scene['renderPickups']({ pickups: [] }, [], 1000, false);
+    scene['pickupShadow'].dispose();
+    disc.dispose();
   });
 
   it('地上金幣共用最近鄰貼圖，循環六格並在減少動態效果時回到第一格', () => {
@@ -45,9 +76,9 @@ describe('戰鬥掉落物的物理效果', () => {
     for (const elapsed of [0, 99, 100, 200, 300, 400, 500, 600]) {
       scene['renderPickups'](state, [], 1000 + elapsed, false);
       expect(coin.coin?.frame).toBe(Math.floor(elapsed / 100) % 6);
+      expect(mesh.scale.toArray()).toEqual([1.25, 1.25, 1.25]);
     }
     expect(mesh.visible).toBe(true);
-    expect(mesh.scale.x).toBe(2.5);
     expect(material.map).toBe(texture);
     expect(material.map?.minFilter).toBe(NearestFilter);
     expect(material.map?.magFilter).toBe(NearestFilter);
@@ -59,6 +90,7 @@ describe('戰鬥掉落物的物理效果', () => {
     expect(coin.coin?.frame).toBe(0);
     scene['renderPickups'](state, [], 1900, true);
     expect(coin.coin?.frame).toBe(0);
+    expect(mesh.scale.toArray()).toEqual([1.25, 1.25, 1.25]);
     expect(mesh.visible).toBe(true);
     scene['renderPickups']({ pickups: [] }, [], 2000, false);
     expect(world.sceneRef.children).toHaveLength(0);

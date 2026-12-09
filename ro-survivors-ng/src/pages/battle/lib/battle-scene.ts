@@ -454,7 +454,11 @@ type PickupVisual = {
   readonly coin?: { readonly startMs: number; frame?: number };
 };
 
-const PICKUP_COIN_SCALE = 2.5;
+/** 三種地上結晶都以原圖示的 75% 顯示。 */
+const PICKUP_GEM_SCALE = 0.75;
+
+/** 金幣以第 291 批顯示尺寸的一半繪製，所有旋轉影格共用倍率。 */
+const PICKUP_COIN_SCALE = 1.25;
 
 /** 場景所有精靈共用同一圖集。一般外觀共用材質，受擊與特殊色調使用個別材質。 */
 interface MonsterAtlas {
@@ -1710,7 +1714,7 @@ export class BattleScene {
       const { image, frame } = texture;
       billboard.setTexture(image);
       billboard.setFrame({ ...frame, originX: frame.w / 2, originY: frame.h * 0.8 });
-      billboard.object3d.scale.setScalar(pickup.kind === BattlePickupKind.Chest ? 1.6 : 1);
+      billboard.object3d.scale.setScalar(pickup.kind === BattlePickupKind.Chest ? 1.6 : PICKUP_GEM_SCALE);
       billboard.object3d.visible = true;
     };
     if (this.pickupTextures.has(key)) loadFrame();
