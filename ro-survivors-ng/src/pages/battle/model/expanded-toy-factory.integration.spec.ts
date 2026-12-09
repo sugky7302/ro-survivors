@@ -344,8 +344,11 @@ describe('E6-4 冰暴騎士與卡崙 7 招固定種子驗證（預警、命中�
     const { fight, cast } = findCastAt('stormy_knight', 161, 600, 'Ventisca');
     expect(cast.zones).toHaveLength(1);
     expect(cast.zones[0]).toMatchObject({ style: 'vortex', radius: 270 });
-    expect(cast.warnings).toHaveLength(1);
-    expect(cast.warnings[0]).toMatchObject({ kind: 'circle', radius: 82 });
+    expect(cast.warnings).toHaveLength(2);
+    expect(cast.warnings).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: 'circle', radius: 270, remainingMs: 1000 }),
+      expect.objectContaining({ kind: 'circle', radius: 82, remainingMs: 1100 }),
+    ]));
 
     // t=4000 漩渦第一次持續傷害（0.55×）與緩速（0.35）；t=4100 第一道冰霜命中（1.7×）並附帶 1/3 機率冰凍
     fight.tick(4000);

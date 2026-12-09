@@ -3683,6 +3683,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
         playerDead: this.dead,
       });
       if (fuse.detonated) {
+        // 爆發特效表示引信已觸發。玩家閃避時也要顯示爆發位置。
+        this.events.push({
+          type: 'boss_area_fx',
+          style: fuse.isInk ? 'ink_burst' : 'wave',
+          area: { kind: 'ring', x: m.x, y: m.y, radius: fuse.blastRadius, innerRadius: fuse.blastRadius * 0.7 },
+        });
         if (fuse.hitsPlayer) {
           this.hurtPlayer(fuse.damage, m, false);
         }

@@ -6,6 +6,7 @@ import type { BattleEvent } from '../battle-state';
 import { createRuntimeMonster } from '../wave-spawner';
 import { BossAttackController } from './controller';
 
+/** 以可控目標與時鐘觀察頭目招式，並保留當步送出的事件。 */
 function setup(defId: string, seed: number, tier?: MonsterTier, gcdMultiplier = 1) {
   const bounds = { width: 3000, height: 3000, spawnX: 1500, spawnY: 1500 };
   const monster = createRuntimeMonster({
@@ -18,6 +19,7 @@ function setup(defId: string, seed: number, tier?: MonsterTier, gcdMultiplier = 
   let distance = 0;
   let hasTarget = true;
   let events: BattleEvent[] = [];
+  let damage: number[] = [];
 
   return {
     boss,
@@ -25,10 +27,11 @@ function setup(defId: string, seed: number, tier?: MonsterTier, gcdMultiplier = 
     setTarget: (next: boolean) => { hasTarget = next; },
     tick(nowMs: number) {
       events = [];
+      damage = [];
       const locked = controller.update(boss, {
         nowMs, bounds, gcdMultiplier, cadence: 1, allowSummons: true, endless: false,
         target: () => hasTarget ? { x: boss.x - distance, y: boss.y } : undefined,
-        hurt: () => undefined,
+        hurt: (amount) => damage.push(amount),
         emit: (event) => events.push(event),
         spawn: () => true,
         spawnBellGuardian: () => undefined,
@@ -38,6 +41,8 @@ function setup(defId: string, seed: number, tier?: MonsterTier, gcdMultiplier = 
         shakes: events.filter((event) => event.type === 'shake'),
         locked,
         warnings: controller.view(boss, nowMs)?.bossTelegraphs ?? [],
+        areaEffects: events.filter((event) => event.type === 'boss_area_fx'),
+        damage,
       };
     },
   };
@@ -140,6 +145,27 @@ describe('頭目招式排程', () => {
       { type: 'shake', durationMs: 200, magnitude: 7 },
     ]);
     expect(fight.tick(5000).shakes).toEqual([]);
+  });
+
+  it('冰暴騎士在暴風雪第一波傷害前標出完整範圍，並在預警結束時顯示爆發', () => {
+    const fight = setup('stormy_knight', 0);
+    fight.setDistance(650);
+    const cast = fight.tick(3000);
+    expect(cast.casts).toEqual(['Ventisca']);
+    expect(cast.warnings).toContainEqual(expect.objectContaining({ radius: 270, remainingMs: 1000 }));
+    expect(cast.areaEffects).toEqual([]);
+
+    const windingUp = fight.tick(3999);
+    expect(windingUp.warnings).toContainEqual(expect.objectContaining({ radius: 270, remainingMs: 1 }));
+    expect(windingUp.damage).toEqual([]);
+    const burst = fight.tick(4000);
+    expect(burst.warnings.map(({ radius }) => radius)).not.toContain(270);
+    expect(burst.warnings.map(({ radius }) => radius)).toContain(82);
+    expect(burst.areaEffects).toEqual([
+      { type: 'boss_area_fx', style: 'wave', area: { kind: 'circle', x: 850, y: 1500, radius: 270 } },
+    ]);
+    expect(burst.damage).toEqual([fight.boss.damage * 0.55]);
+    expect(fight.tick(4001).areaEffects).toEqual([]);
   });
 
   it('相同種子產生相同的選招與落點', () => {

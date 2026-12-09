@@ -40,15 +40,18 @@ const WIND_CUTTER_IMPACT: AreaImpact = {
   shake: { durationMs: 180, magnitude: 4 },
 };
 
-/** 冰暴騎士 1：暴風雪（Storm Gust）— 目標處建立持續緩速漩渦，並落下 9 道冰霜打擊（RO 暴風雪第 3 次命中冰凍 → 每次命中約 1/3 機率冰凍）。 */
+/** 在第一波漩渦傷害前標示完整範圍。各道冰霜打擊另有落點及冰凍判定。 */
 export const stormGust: Factory = (cast: BossCast) => {
   const center = cast.aim();
+  const vortexArea = { kind: 'circle', ...center, radius: 270 } as const;
+  const vortexDamage = { intervalMs: 600, delayMs: 400, multiplier: 0.55 };
   cast.face(center);
   cast.attack();
-  cast.persist({ kind: 'circle', ...center, radius: 270 }, 3600, {
+  cast.warn(vortexArea, vortexDamage.intervalMs + vortexDamage.delayMs, 0, { areaFx: 'wave' });
+  cast.persist(vortexArea, 3600, {
     style: 'vortex',
     slow: 0.35,
-    damage: { intervalMs: 600, delayMs: 400, multiplier: 0.55 },
+    damage: vortexDamage,
   });
   for (let i = 0; i < 9; i++) {
     cast.at(i * 220, () => {

@@ -238,7 +238,7 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     expect(state.monsters.some((m) => m.defId === 'thief_bug')).toBe(true);
   });
 
-  it('海洋球自爆（marine_sphere）：引信 10 秒到期時自爆並對範圍內玩家造成傷害', () => {
+  it('海洋球引信到期時只顯示一次爆發特效並傷害範圍內的玩家', () => {
     const sim = createBattleSimulator();
     sim.init(makeConfig({ seed: 707 }));
     const beforeHp = sim.getState().player.hp;
@@ -254,7 +254,31 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     const state = sim.getState();
     expect(state.monsters.some((m) => m.id === sphereId)).toBe(false);
     expect(state.player.hp).toBeLessThan(beforeHp);
-    expect(sim.drainEvents().some((event) => event.type === 'shake')).toBe(false);
+    const events = sim.drainEvents();
+    expect(events.filter((event) => event.type === 'boss_area_fx')).toEqual([
+      { type: 'boss_area_fx', style: 'wave', area: {
+        kind: 'ring', x: expect.any(Number), y: 1200, innerRadius: 84, radius: 120,
+      } },
+    ]);
+    expect(events.some((event) => event.type === 'shake')).toBe(false);
+    sim.step(50, { moveX: 0, moveY: 0 });
+    expect(sim.drainEvents().some((event) => event.type === 'boss_area_fx')).toBe(false);
+  });
+
+  it('墨蛇引信到期時即使沒有命中玩家，仍在爆發位置顯示墨圈', () => {
+    const sim = createBattleSimulator();
+    sim.init(makeConfig({ seed: 707 }));
+    const beforeHp = sim.getState().player.hp;
+    sim.spawnTestMonster({ defId: 'ink_snake', x: 1550, y: 1200, hp: 50_000, bornAtSec: -7 });
+
+    sim.step(50, { moveX: 0, moveY: 0 });
+
+    expect(sim.getState().player.hp).toBe(beforeHp);
+    expect(sim.drainEvents().filter((event) => event.type === 'boss_area_fx')).toEqual([
+      { type: 'boss_area_fx', style: 'ink_burst', area: {
+        kind: 'ring', x: expect.any(Number), y: 1200, innerRadius: expect.closeTo(92.4), radius: 132,
+      } },
+    ]);
   });
 
   it('曼陀羅草破土上限（mandragora cap = 6）：場上已有 6 隻時波次不再生成第 7 隻', () => {
