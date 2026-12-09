@@ -14,6 +14,18 @@ export function formatSignedStatValue(
   return formatStatValue(value, locale, unit, { signDisplay: 'always', maximumFractionDigits });
 }
 
+/** 先以顯示精度取整前後值，再以相同精度計算差值。 */
+export function roundStatComparison(before: number, after: number, fractionDigits = 0) {
+  const scale = 10 ** fractionDigits;
+  const beforeUnits = Math.sign(before) * Math.round(Math.abs(before) * scale);
+  const afterUnits = Math.sign(after) * Math.round(Math.abs(after) * scale);
+  return {
+    before: beforeUnits / scale,
+    after: afterUnits / scale,
+    amount: (afterUnits - beforeUnits) / scale,
+  };
+}
+
 /** 依目前語系格式化實際數值。百分比以百分點傳入。 */
 export function formatStatValue(
   value: number, locale: Locale, unit?: 'percent' | 'meter', options: Intl.NumberFormatOptions = { maximumFractionDigits: 0 },

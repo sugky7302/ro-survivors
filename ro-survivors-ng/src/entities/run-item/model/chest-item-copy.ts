@@ -2,7 +2,7 @@ import { chestItemsByGroup } from './chest-item-descriptions';
 import { sumRunItemPoints } from './run-item-bonuses';
 import { EXPANDED_RUN_ITEM_LIST } from './expanded-run-item-data';
 import { formatRunItemEffectText, formatRunItemEffectValue, type ChestItemEffect, type NumericChestItemEffect } from './run-item-effect';
-import { formatStatValue, type Locale, type Translator } from '@shared/lib/i18n';
+import { formatSignedStatValue, formatStatValue, roundStatComparison, type Locale, type Translator } from '@shared/lib/i18n';
 import type { StatDeltaRow } from '@shared/ui';
 import { resolveRunItemIconUrl } from '@shared/lib/assets';
 
@@ -34,6 +34,12 @@ const items = new Map<string, ChestCopyEntry>([
   ...EXPANDED_RUN_ITEM_LIST.map((item) => [item.id, { ...item, effects: item.displayEffects }] as const),
 ]);
 
+/** 用戰鬥中的有效倍率差表示的道具效果。 */
+const MULTIPLIER_EFFECTS = new Set<NumericChestItemEffect['kind']>([
+  'area', 'zeny', 'moveSpeed', 'meleeReach', 'damage', 'critDamage', 'dotDamage', 'damageTaken',
+  'exp', 'pierceDamage', 'fleeDamage', 'statusDamageTaken', 'elementDamageTaken',
+]);
+
 /** 原作 Li 優先使用 potion、elixir 和 blessing 的專用 runitems 素材（擴充 E4 道具一律走 items/<id>.png）。 */
 export function chestItemIcon(itemId: string | null | undefined, fallback = ''): string {
   const item = itemId ? items.get(itemId) : undefined;
@@ -43,7 +49,7 @@ export function chestItemIcon(itemId: string | null | undefined, fallback = ''):
   return fallback;
 }
 
-/** 依已持有道具與本次抽選值，提提供效果列及固定說明。選卡傳入實際前後值。 */
+/** 依已持有道具與本次抽選值提供效果列。選卡可傳入有效倍率與數值的前後比較。 */
 export function chestCardCopy(
   itemId: string | undefined,
   amount: string | number | undefined,
@@ -73,15 +79,20 @@ export function chestCardCopy(
       const sign = effect.min < 0 ? -1 : 1;
       const next = sumRunItemPoints(rolls, effect.scale) * sign;
       const projected = value === undefined ? undefined : totals?.(effect.kind);
+      const projectedDelta = projected && (
+        MULTIPLIER_EFFECTS.has(effect.kind) || (effect.kind === 'maxHp' && effect.unit === 'percent')
+      ) ? roundStatComparison(projected.before, projected.after) : undefined;
       const current = value !== undefined && previous.length ? sumRunItemPoints(previous, effect.scale) * sign : undefined;
       const added = value === undefined ? next : sumRunItemPoints([value], effect.scale) * sign;
       effectRows.push({
         label: translate(projected && effect.kind === 'pierceDamage'
           ? 'global.runItemEffect.pierceDamage.pickerLabel' : `global.runItemEffect.${effect.kind}.label`),
-        amount: formatRunItemEffectValue(effect, added, locale),
+        amount: projectedDelta
+          ? formatSignedStatValue(projectedDelta.amount, locale, projected?.unit)
+          : formatRunItemEffectValue(effect, added, locale),
         ...(projected ? {
-          current: formatStatValue(projected.before, locale, projected.unit),
-          after: formatStatValue(projected.after, locale, projected.unit),
+          current: formatStatValue(projectedDelta?.before ?? projected.before, locale, projected.unit),
+          after: formatStatValue(projectedDelta?.after ?? projected.after, locale, projected.unit),
         } : current === undefined ? {} : {
           current: formatStatValue(current, locale, effect.unit),
           after: formatStatValue(next, locale, effect.unit),

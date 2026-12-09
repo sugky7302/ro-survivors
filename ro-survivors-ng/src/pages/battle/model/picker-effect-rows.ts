@@ -1,6 +1,6 @@
 import { ACTIVE_SKILL_SPECS, deityEffectTexts, getSkill, getSkillCountUnit, skillCountLabelKey, SkillType, SkillCountUnit, type ActiveSkillSpec } from '@entities/skill';
 import { chestCardCopy } from '@entities/run-item';
-import { formatSignedStatValue, formatStatValue, type Locale, type Translator } from '@shared/lib/i18n';
+import { formatSignedStatValue, formatStatValue, roundStatComparison, type Locale, type Translator } from '@shared/lib/i18n';
 import type { StatDeltaRow } from '@shared/ui';
 import { BattlePickerChoiceKind, type BattlePickerChoice, type BattlePickerUpgradeLine, type BattleSkillTooltipStats,
   type PickerEffectPreview, type PickerPlayerValues, type BattlePlayerStats } from './battle-state';
@@ -87,20 +87,22 @@ type EffectComparison = {
   readonly unit?: 'percent' | 'seconds';
   readonly labelKey?: string;
   readonly amount?: number;
+  readonly useDisplayedDelta?: boolean;
 };
 
-/** 依實際技能數值比較升級前後。射程加成採畫面顯示的倍率差。 */
+/** 依實際技能數值比較升級前後，標記須依有效倍率或時間表示的效果。 */
 function skillComparison(
   aspect: string, labelKey: string, skill: NonNullable<PickerEffectPreview['skill']>, spec: ActiveSkillSpec | undefined,
 ): EffectComparison | undefined {
   const { before, after } = skill;
   if (!before) return undefined;
   if (aspect === 'dmg') {
-    return { before: (1 + before.damageBonus) * 100, after: (1 + after.damageBonus) * 100, unit: 'percent' };
+    return { before: (1 + before.damageBonus) * 100, after: (1 + after.damageBonus) * 100,
+      unit: 'percent', useDisplayedDelta: true };
   }
   if (aspect === 'cd') {
     return { before: before.cooldownMs / 1000, after: after.cooldownMs / 1000, unit: 'seconds',
-      amount: (after.cooldownMs / before.cooldownMs - 1) * 100, labelKey: 'battle.ui.cooldown' };
+      labelKey: 'battle.ui.cooldown', useDisplayedDelta: true };
   }
   const detail = ({
     area: 'skill.tooltip.area', reach: 'skill.tooltip.reach', pierce: 'skill.tooltip.pierceChance',
@@ -115,21 +117,25 @@ function skillComparison(
     return { before: current, after: next, amount: next - current };
   }
   if (after.detail.some((row) => row.labelKey === detail && 'value' in row && row.format === 'seconds')) {
-    return { before: previous ?? next, after: next, unit: 'seconds' };
+    return { before: previous ?? next, after: next, unit: 'seconds', useDisplayedDelta: true };
   }
-  const multiplier = ['area', 'reach', 'projSpeed', 'orbitSpeed', 'duration'].includes(aspect) ? 1 : 0;
+  const useDisplayedDelta = ['area', 'reach', 'projSpeed', 'orbitSpeed', 'duration'].includes(aspect);
+  const multiplier = useDisplayedDelta ? 1 : 0;
   const current = ((previous ?? 0) + multiplier) * 100;
   const projected = (next + multiplier) * 100;
-  return {
-    before: current, after: projected, unit: 'percent',
-    ...(aspect === 'reach' && { amount: Math.round(projected) - Math.round(current) }),
-  };
+  return { before: current, after: projected, unit: 'percent', useDisplayedDelta };
 }
 
 /** 被動升級沿用舊存檔的識別碼，實際總值取自角色屬性。 */
 const PASSIVE_PREVIEW_FIELDS: Readonly<Partial<Record<string, keyof BattlePlayerStats>>> = {
   dmg: 'damageMult', cd: 'haste', cast: 'castHaste', area: 'areaMult', moveSpeed: 'speedMult',
 };
+
+/** 被動效果的有效乘數。素質、機率、減傷點數和固定值仍顯示卡片加成。 */
+const PLAYER_MULTIPLIERS = new Set<keyof BattlePlayerStats>([
+  'damageMult', 'areaMult', 'speedMult', 'projSpeedMult', 'expMult',
+  'bossUndeadMult', 'lowHpDamage', 'potionDropMult', 'potionMult',
+]);
 
 /** 依寶箱道具所修改的戰鬥欄位讀取實際值。公開顯示名稱可與儲存欄位不同。 */
 function chestEffectValue(kind: string, { stats, derived: { ext } }: PickerPlayerValues): number | undefined {
@@ -226,12 +232,15 @@ export function pickerSkillEffects(
         if (before === undefined || after === undefined || before === after) continue;
         const unit = effect.fmt === 's' ? 'seconds' : effect.fmt === 'pct' ? 'percent' : undefined;
         const scale = unit === 'percent' ? 100 : 1;
-        const amount = formatSignedStatValue((after - before) * scale, locale, unit === 'percent' ? unit : undefined,
+        const displayed = effect.label === 'skill.effectLabel.damageTaken'
+          ? roundStatComparison(before * scale, after * scale)
+          : { before: before * scale, after: after * scale, amount: (after - before) * scale };
+        const amount = formatSignedStatValue(displayed.amount, locale, unit === 'percent' ? unit : undefined,
           unit === 'seconds' ? 1 : 0);
         effectRows.push({
           label: translate(effect.label), amount: unit === 'seconds' ? translate('global.statDelta.seconds', { value: amount }) : amount,
-          current: formatComparison(before * scale, locale, translate, unit),
-          after: formatComparison(after * scale, locale, translate, unit),
+          current: formatComparison(displayed.before, locale, translate, unit),
+          after: formatComparison(displayed.after, locale, translate, unit),
         });
       }
       if (part.text || !effectRows.length) lines.push(translate(part.text ?? 'skill.picker.strongerEffect', part.textArgs));
@@ -251,20 +260,27 @@ export function pickerSkillEffects(
       const after = preview.player.after.stats[stat];
       const baseline = battleStatDisplayBaseline(stat);
       if (typeof before === 'number' && typeof after === 'number') {
-        comparison = { before: (before - baseline) * scale, after: (after - baseline) * scale, unit };
+        comparison = { before: (before - baseline) * scale, after: (after - baseline) * scale, unit,
+          useDisplayedDelta: PLAYER_MULTIPLIERS.has(stat) };
       }
     }
     if (preview?.player && comparison && choice.freshKey === 'skill.picker.newSkill') {
       effectRows.push({ label: translate(labelKey), amount: formatComparison(comparison.after, locale, translate, comparison.unit) });
       continue;
     }
+    const comparisonUnit = comparison?.unit ?? unit;
+    const isTime = comparisonUnit === 'seconds';
+    const displayed = comparison?.useDisplayedDelta
+      ? roundStatComparison(comparison.before, comparison.after, isTime ? 1 : 0)
+      : comparison;
+    const amount = formatSignedStatValue(displayed?.amount ?? part.amount * scale, locale,
+      isTime ? undefined : comparisonUnit, isTime ? 1 : 0);
     effectRows.push({
       label: translate(comparison?.labelKey ?? labelKey),
-      amount: formatSignedStatValue(comparison?.amount ?? part.amount * scale, locale,
-        comparison?.unit === 'seconds' && aspect === 'cd' ? 'percent' : unit),
-      ...(comparison ? {
-        current: formatComparison(comparison.before, locale, translate, comparison.unit ?? unit),
-        after: formatComparison(comparison.after, locale, translate, comparison.unit ?? unit),
+      amount: isTime ? translate('global.statDelta.seconds', { value: amount }) : amount,
+      ...(displayed ? {
+        current: formatComparison(displayed.before, locale, translate, comparisonUnit),
+        after: formatComparison(displayed.after, locale, translate, comparisonUnit),
       } : {}),
     });
   }

@@ -3,6 +3,7 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { EquipmentSlotId } from '@entities/item';
+import { JobId } from '@entities/job';
 import { localeFixtureTranslator } from '@shared/lib/i18n/testing';
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleInitConfig, BattlePickerChoice } from './battle-state';
@@ -80,8 +81,10 @@ it('無專屬效果的技能神祇卡以數值列說明加成', () => {
 });
 
 /** 建立可由 v1 手牌走正常選卡入口的測試戰鬥。 */
-function battleWithHand(choice: BattlePickerChoice, source: 'level' | 'chest' = 'level', weaponItemId?: number) {
-  const character = createCharacter({ name: 'QA', job: 'mage', slot: 0, look: DEFAULT_CHARACTER_LOOK,
+function battleWithHand(
+  choice: BattlePickerChoice, source: 'level' | 'chest' = 'level', weaponItemId?: number, job: JobId = JobId.Mage,
+) {
+  const character = createCharacter({ name: 'QA', job, slot: 0, look: DEFAULT_CHARACTER_LOOK,
     stats: initialStats() }, { id: 'qa', createdAt: 1, characters: [] });
   const weapon = weaponItemId === undefined ? undefined : { uid: 'qa-weapon', itemId: weaponItemId, cards: [] };
   const config: BattleInitConfig = {
@@ -113,6 +116,46 @@ it('短劍射程卡以實際射程顯示加成和前後值，選取後沿用同�
   expect(sim.getSkillTooltipStats('atk_dagger')).toEqual(preview.skill?.after);
 });
 
+it('短劍史詩傷害卡顯示有效倍率的差，並沿用原本的戰鬥預覽', () => {
+  const choice = { ...upgradeChoice(undefined), id: 'up:atk_dagger:dmg:3', targetId: 'atk_dagger',
+    aspect: 'dmg', amount: .45, rarity: 3 } as const;
+  const sim = battleWithHand(choice, 'level', 1201, JobId.Swordsman);
+  sim.applyCheat({ kind: 'lv', amount: 5 });
+  const before = sim.toSnapshot(1);
+  const preview = sim.previewPickerChoice(choice)!;
+  expect(pickerSkillEffects(choice, localeFixtureTranslator('zh-TW'), 'zh-TW', preview).effectRows).toEqual([
+    { label: '傷害', amount: '+51%', current: '112%', after: '163%' },
+  ]);
+  expect(sim.toSnapshot(1)).toEqual(before);
+  sim.choosePickerOption(0);
+  expect(sim.getSkillTooltipStats('atk_dagger')).toEqual(preview.skill?.after);
+});
+
+it.each([
+  [.12, .624, '162%', '+50%'],
+  [.124, .628, '163%', '+51%'],
+] as const)('短劍傷害加成由 %f 至 %f，以已取整的倍率相減', (before, after, displayAfter, amount) => {
+  const choice = { ...upgradeChoice(undefined), id: 'up:atk_dagger:dmg:3', targetId: 'atk_dagger',
+    aspect: 'dmg', amount: .45, rarity: 3 } as const;
+  const skill = battleWithHand(choice, 'level', 1201).getSkillTooltipStats('atk_dagger')!;
+  const copy = pickerSkillEffects(choice, (key) => key, 'en', {
+    skill: { before: { ...skill, damageBonus: before }, after: { ...skill, damageBonus: after } },
+  });
+  expect(copy.effectRows[0]).toMatchObject({ amount, current: '112%', after: displayAfter });
+});
+
+it('神器同列顯示乘算的傷害差值和既有的加算暴擊率', () => {
+  const choice: BattlePickerChoice = {
+    ...upgradeChoice(undefined), id: 'run_item:g_war:0', kind: 'run_item', targetId: 'g_war',
+    descriptionKey: 'deity', amount: 10, rarity: 0,
+  };
+  const sim = battleWithHand(choice, 'chest');
+  sim.applyCheat({ kind: 'lv', amount: 5 });
+  const copy = pickerSkillEffects(choice, localeFixtureTranslator('zh-TW'), 'zh-TW', sim.previewPickerChoice(choice));
+  expect(copy.effectRows[0]).toMatchObject({ amount: '+11%', current: '12%', after: '23%' });
+  expect(copy.effectRows[1]).toMatchObject({ amount: '+1%' });
+});
+
 it('聖靈召喚目標數使用實際的 1 → 2，預覽不改動目前戰鬥', () => {
   const choice = { ...upgradeChoice(undefined), targetId: 'soul_strike', aspect: 'count', amount: 1 } as const;
   const sim = battleWithHand(choice);
@@ -125,16 +168,17 @@ it('聖靈召喚目標數使用實際的 1 → 2，預覽不改動目前戰鬥',
   expect(sim.getSkillTooltipStats('soul_strike')).toEqual(preview.skill?.after);
 });
 
-it('冷卻顯示減少的百分比與一位小數，並保留其他語系的小數分隔符號', () => {
-  const choice = { ...upgradeChoice(undefined), targetId: 'fire_wall', aspect: 'cd', amount: .05 } as const;
+it('冷卻顯示取整後的秒差，並保留西文的小數分隔符號', () => {
+  const choice = { ...upgradeChoice(undefined), targetId: 'fire_wall', aspect: 'cd', amount: .2 } as const;
   const sim = battleWithHand(choice);
   const preview = sim.previewPickerChoice(choice)!;
   const before = preview.skill!.before!.cooldownMs;
   const after = preview.skill!.after.cooldownMs;
   const copy = pickerSkillEffects(choice, localeFixtureTranslator('es'), 'es', preview);
   expect(after).toBeLessThan(before);
+  const delta = (Math.round(after / 100) - Math.round(before / 100)) / 10;
   expect(copy.effectRows[0]).toMatchObject({
-    amount: expect.stringMatching(/^[-−]/),
+    amount: `${delta.toLocaleString('es-ES')} s`,
     current: expect.stringMatching(/,\d s$/),
     after: expect.stringMatching(/,\d s$/),
   });
@@ -190,8 +234,13 @@ it('技能神祇的時間加成與實際持續時間採用同一套規則', () =
   const sim = battleWithHand(choice);
   const preview = sim.previewPickerChoice(choice)!;
   const copy = pickerSkillEffects(choice, localeFixtureTranslator('zh-TW'), 'zh-TW', preview);
+  const [before, after] = [preview.skill!.before!, preview.skill!.after].map((stats) => {
+    const row = stats.detail.find((stat) => stat.labelKey === 'skill.tooltip.duration')!;
+    return Math.round(('value' in row ? row.value : NaN) * 10);
+  });
   expect(copy.effectRows).toContainEqual({
-    label: '持續時間', amount: '+25%', current: expect.stringMatching(/\.\d 秒$/), after: expect.stringMatching(/\.\d 秒$/),
+    label: '持續時間', amount: `+${(after - before) / 10} 秒`,
+    current: `${(before / 10).toFixed(1)} 秒`, after: `${(after / 10).toFixed(1)} 秒`,
   });
   sim.choosePickerOption(0);
   expect(sim.getSkillTooltipStats('fire_wall')).toEqual(preview.skill?.after);
