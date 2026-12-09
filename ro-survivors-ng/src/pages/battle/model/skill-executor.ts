@@ -412,6 +412,8 @@ export function skillTooltipStats(
   const mods = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
   const attack = overflowRules && slot.isBasic
     ? basicAttackOverflow(rawSkillCooldownMs(spec, stats, buffs, mods.cdBonus)) : undefined;
+  const effectiveCardDamage = easyMode ? slot.mods.dmg
+    : diminishCurve(up.dmg, DIMINISH_SKILL_MODS.dmg) - diminishCurve(up.dmg - slot.mods.dmg, DIMINISH_SKILL_MODS.dmg);
   const totalDamageFactor = stats.damageMult * mods.dmgFactor;
   const projectileCounts = spec.type === SkillType.Projectile ? effectiveProjectileCounts(spec, stats, mods) : undefined;
   const reach = mods.reachFactor * stats.reachMult;
@@ -420,6 +422,8 @@ export function skillTooltipStats(
     ...(gearLevel && { gearLevel }),
     damagePerHit: Math.max(0, spec.dmgBase * totalDamageFactor),
     damageBonus: totalDamageFactor - 1,
+    cardUpgrades: slot.mods,
+    effectiveCardDamage,
     cooldownMs: attack?.cooldownMs ?? computeSkillCooldownMs(slot, spec, stats, derived, buffs, easyMode, up),
     ...(overflowRules && {
       overflow: {

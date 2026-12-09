@@ -1590,7 +1590,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
             id: slot.id, nameKey: spec?.name ?? slot.id, icon, level: slot.level, type: spec?.type,
             tags: getSkillTags(slot.id),
             rows: this.buildSkillTooltipRows(slot.id, player.stats.critChance, player.stats.doubleChance),
-            upgrades: mergeUpgradeHistory(slot.history).map((upgrade) => formatUpgradeHistory(
+            upgrades: mergeUpgradeHistory(slot.history).filter(({ aspect }) => aspect !== 'dmg').map((upgrade) => formatUpgradeHistory(
               upgrade, spec?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
               getSkillCountUnit(slot.id), (key, args) => this.label(key, args),
             )),
@@ -1629,6 +1629,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
     if (info.damagePerHit > 0) rows.push({ label: 'battle.ui.damagePerHit', value: '~' + format(info.damagePerHit, 0) });
     rows.push({ label: 'battle.damage.totalDamage', value: signedPct(info.damageBonus) });
+    const cardDamage = info.cardUpgrades?.dmg ?? 0;
+    if (cardDamage > 0) {
+      const effective = info.effectiveCardDamage ?? cardDamage;
+      const note = cardDamage - effective > 1e-8
+        ? ' (' + this.label('global.statDelta.effective', { value: signedPct(effective) }) + ')' : '';
+      rows.push({ label: 'battle.ui.runDamageCards', value: signedPct(cardDamage) + note });
+    }
     const cdReduction = info.baseCooldownMs > 0 ? info.cooldownMs / info.baseCooldownMs - 1 : 0;
     rows.push({
       label: 'battle.ui.cooldown',

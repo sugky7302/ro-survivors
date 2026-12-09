@@ -44,6 +44,7 @@
   "confirm": "OK",
   "character": "キャラクター",
   "statDelta": {
+    "effective": "実効 {value}",
     "change": "（{before} → {after}）",
     "seconds": "{value}秒",
     "current": "現在 {value}",

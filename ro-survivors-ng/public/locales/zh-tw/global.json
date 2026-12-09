@@ -44,6 +44,7 @@
   "confirm": "確定",
   "character": "角色",
   "statDelta": {
+    "effective": "實際 {value}",
     "change": "（{before} → {after}）",
     "seconds": "{value} 秒",
     "current": "目前 {value}",

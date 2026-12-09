@@ -29,7 +29,7 @@ import {
   MonsterTier,
 } from '@entities/monster';
 import { PET_CATALOG, PetSignatureKind } from '@entities/pet';
-import { EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
+import { EXPANDED_RUN_ITEM_SPECS, runItemStatBonus } from '@entities/run-item';
 import { stageJobRank } from '@entities/stage';
 import {
   captureRunSnapshot,
@@ -1165,14 +1165,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (kind === BattlePickerChoiceKind.Passive) {
       const next = this.nextPassiveBonuses(choice);
       if (!next) return undefined;
-      return { player: { before, after: this.calculateStats({ ...this.passives, [targetId]: next }) } };
+      return { player: {
+        before,
+        after: this.calculateStats({ ...this.passives, [targetId]: next }),
+        runCardsBefore: this.playerRunCardBonuses(),
+      } };
     }
     if (kind === BattlePickerChoiceKind.RunItem) {
       const slotId = this.resolveRunItemSlot(choice.descriptionKey, targetId);
       if (!slotId) return undefined;
       const slots = new Map(this.runItemSlots);
       this.chooseRunItem(slotId, targetId, amount ?? 0.1, rarity, slots);
-      return { player: { before, after: this.calculateStats(this.passives, slots) } };
+      return { player: {
+        before,
+        after: this.calculateStats(this.passives, slots),
+        runCardsBefore: this.playerRunCardBonuses(),
+      } };
     }
 
     const slot = this.skills.find((skill) => skill.id === targetId);
@@ -5964,6 +5972,26 @@ export class DefaultBattleSimulator implements BattleSimulator {
         },
       } : derived,
     };
+  }
+
+  /** 加總本局被動及寶箱卡在遞減前的點數，供選卡顯示。 */
+  private playerRunCardBonuses(): Readonly<Record<string, number>> {
+    const totals: Record<string, number> = {};
+    for (const [id, progress] of Object.entries(this.passives)) {
+      const spec = PASSIVE_SKILL_SPECS[id];
+      if (!spec || (typeof progress === 'number' && progress <= 0)) continue;
+      for (const [key, amount] of Object.entries(passiveBonuses(spec.stats, progress))) {
+        totals[key] = (totals[key] ?? 0) + amount;
+      }
+    }
+    for (const [slot, { item, vals }] of this.runItemSlots) {
+      if (slot === 'deity' || slot === 'skill') continue;
+      const spec = RUN_ITEM_SPECS[item] ?? (this.expandedContent ? EXPANDED_RUN_ITEM_SPECS[item] : undefined);
+      for (const effect of spec?.effects ?? []) {
+        totals[effect.key] = (totals[effect.key] ?? 0) + runItemStatBonus(vals, effect);
+      }
+    }
+    return totals;
   }
 
   /** 以道具 ID 索引局內槽位，供屬性規則讀取。 */

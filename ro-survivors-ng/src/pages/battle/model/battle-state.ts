@@ -165,7 +165,12 @@ export interface PickerPlayerValues {
 /** 比較選卡前與套用該卡後的實際戰鬥數值。 */
 export interface PickerEffectPreview {
   readonly skill?: { readonly before?: BattleSkillTooltipStats; readonly after: BattleSkillTooltipStats };
-  readonly player?: { readonly before: PickerPlayerValues; readonly after: PickerPlayerValues };
+  readonly player?: {
+    readonly before: PickerPlayerValues;
+    readonly after: PickerPlayerValues;
+    /** 被動卡與非神器寶箱卡在遞減前的屬性加總。 */
+    readonly runCardsBefore?: Readonly<Record<string, number>>;
+  };
 }
 
 /** 分別保留局內、共享及裝備等級。 */
@@ -182,6 +187,10 @@ export interface BattleSkillTooltipStats {
   readonly gearLevel?: BattleSkillLevelBreakdown;
   readonly damagePerHit: number;
   readonly damageBonus: number;
+  /** 此技能自己的局內升級卡加總，供卡片與技能說明顯示。 */
+  readonly cardUpgrades?: BattleSkillModDelta;
+  /** 此技能的傷害卡經遞減後貢獻的加成。 */
+  readonly effectiveCardDamage?: number;
   readonly cooldownMs: number;
   readonly baseCooldownMs: number;
   readonly castSeconds: number;

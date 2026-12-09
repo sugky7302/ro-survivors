@@ -8,6 +8,8 @@ export interface StatDeltaRow {
   readonly current?: string;
   /** 選取後的總值；與原值一起顯示於比較括號。 */
   readonly after?: string;
+  /** 累計值受遞減時顯示的實際生效值。 */
+  readonly annotation?: string;
 }
 
 /** 置中顯示選卡與說明視窗的效果。空間不足時將比較值放到下一行。 */
@@ -23,10 +25,17 @@ export interface StatDeltaRow {
             <span class="delta-label">{{ row.label }}</span>
             <strong class="delta-amount">{{ row.amount }}</strong>
           </span>
-          @if (row.current !== undefined && row.after !== undefined) {
-            <span class="delta-after">{{ 'global.statDelta.change' | translate: { before: row.current, after: row.after } }}</span>
-          } @else if (row.after !== undefined) {
-            <span class="delta-after">{{ 'global.statDelta.after' | translate: { value: row.after } }}</span>
+          @if (row.after !== undefined) {
+            <span class="delta-comparison">
+              @if (row.current !== undefined) {
+                <span class="delta-after">{{ 'global.statDelta.change' | translate: { before: row.current, after: row.after } }}</span>
+              } @else {
+                <span class="delta-after">{{ 'global.statDelta.after' | translate: { value: row.after } }}</span>
+              }
+              @if (row.annotation !== undefined) {
+                <span class="delta-annotation">{{ row.annotation }}</span>
+              }
+            </span>
           }
         </span>
       }
@@ -55,7 +64,16 @@ export interface StatDeltaRow {
     }
     .delta-label { min-inline-size: 0; overflow-wrap: anywhere; }
     .delta-amount { font-weight: 800; white-space: nowrap; }
-    .delta-after {
+    .delta-comparison {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0 .5em;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    .delta-after, .delta-annotation {
       min-inline-size: 0;
       max-inline-size: 100%;
       overflow-wrap: anywhere;

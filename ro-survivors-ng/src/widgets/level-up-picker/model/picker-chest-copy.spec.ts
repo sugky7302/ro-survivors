@@ -77,10 +77,10 @@ it('五語系的傷害藥水百科依品質顯示與寶箱效果列相同的數�
   }
 });
 
-it('乘算生命藥水以實際生命差顯示，固定值生命靈藥以抽選值顯示', () => {
-  const projected = () => ({ before: 145, after: 160 });
-  const potion = chestCardCopy('p_hp', .1, [], (key) => key, 'zh-TW', projected)!;
-  const elixir = chestCardCopy('e_hp', 14, [], (key) => key, 'zh-TW', projected)!;
-  expect(potion.effectRows[0]).toMatchObject({ amount: '+15', current: '145', after: '160' });
-  expect(elixir.effectRows[0]).toMatchObject({ amount: '+14', current: '145', after: '160' });
+it('生命藥水與生命靈藥都採用局內卡片加總，並保留各自單位', () => {
+  const runCards = () => 35;
+  const potion = chestCardCopy('p_hp', .1, [], (key) => key, 'zh-TW', runCards)!;
+  const elixir = chestCardCopy('e_hp', 14, [], (key) => key, 'zh-TW', runCards)!;
+  expect(potion.effectRows[0]).toMatchObject({ amount: '+10%', current: '+35%', after: '+45%' });
+  expect(elixir.effectRows[0]).toMatchObject({ amount: '+14', current: '35', after: '49' });
 });

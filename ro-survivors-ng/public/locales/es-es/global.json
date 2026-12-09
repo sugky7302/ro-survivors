@@ -44,6 +44,7 @@
   "confirm": "Vale",
   "character": "Personaje",
   "statDelta": {
+    "effective": "Efectivo {value}",
     "change": "({before} → {after})",
     "seconds": "{value} s",
     "current": "Actual {value}",
